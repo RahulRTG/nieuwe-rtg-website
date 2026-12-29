@@ -3,8 +3,8 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-29",
-  "commit": "ac7c8ac0b",
-  "seconden": 9.9,
+  "commit": "92998bdeb",
+  "seconden": 9.6,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -391,6 +391,7 @@
     "public/apps/isolatie-tabellen.js",
     "public/apps/isolatie.js",
     "public/apps/kantoren-atelier3d.js",
+    "public/apps/kantoren-bankingos.js",
     "public/apps/kantoren-collectieboek.js",
     "public/apps/kantoren-commissie.js",
     "public/apps/kantoren-moderatie.js",
@@ -997,6 +998,9 @@
     "public/apps/werk/ai-toggle.js",
     "public/apps/werk/app.js",
     "public/apps/werk/bedrijfsprofiel.js",
+    "public/apps/werk/besparing-beeld.js",
+    "public/apps/werk/besparing-formulieren.js",
+    "public/apps/werk/besparing.js",
     "public/apps/werk/bijstand.js",
     "public/apps/werk/command-broker.js",
     "public/apps/werk/command-catalogus.js",
@@ -1697,6 +1701,7 @@
     "server/backupketenstand.js",
     "server/backupstand.js",
     "server/bedrijf/aansluiting.js",
+    "server/bedrijf/bankingos.js",
     "server/bedrijf/bedrijfsprofiel.js",
     "server/bedrijf/beeld-consolidatie.js",
     "server/bedrijf/beeld.js",
@@ -2389,8 +2394,18 @@
     "server/kern/bank/uitgang.js",
     "server/kern/bank/walletbrug.js",
     "server/kern/bank/zakelijk.js",
+    "server/kern/bankingos/afrekening.js",
+    "server/kern/bankingos/besluiten.js",
+    "server/kern/bankingos/invoer.js",
+    "server/kern/bankingos/lijstafstemming.js",
+    "server/kern/bankingos/maandafstemming.js",
+    "server/kern/bankingos/metingen.js",
+    "server/kern/bankingos/rekenen.js",
+    "server/kern/bankingos/uitvoer.js",
+    "server/kern/bankingos/voorwaarden.js",
     "server/kern/bankpositie.js",
     "server/kern/bankregie/autorisatie.js",
+    "server/kern/bankregie/geldmodel.js",
     "server/kern/bankregie/index.js",
     "server/kern/bankregie/instellingen.js",
     "server/kern/bankregie/nood.js",
@@ -5811,6 +5826,7 @@
     "server/lib/idemring.js",
     "server/lib/idemsleutels-aankomst.js",
     "server/lib/idemsleutels-afleidrest.js",
+    "server/lib/idemsleutels-bankingos.js",
     "server/lib/idemsleutels-basis.js",
     "server/lib/idemsleutels-beelden.js",
     "server/lib/idemsleutels-beraad.js",
@@ -5941,6 +5957,7 @@
     "server/lib/mutatiecontracten-appstore-samen.js",
     "server/lib/mutatiecontracten-arrival.js",
     "server/lib/mutatiecontracten-assetaanvraag.js",
+    "server/lib/mutatiecontracten-bankingos.js",
     "server/lib/mutatiecontracten-bedrijfsvoorstellen.js",
     "server/lib/mutatiecontracten-beelden.js",
     "server/lib/mutatiecontracten-beleidsmotor.js",
@@ -6638,6 +6655,7 @@
     "server/routes/kantoren/connect.js",
     "server/routes/kantoren/doossleutels.js",
     "server/routes/kantoren/geld.js",
+    "server/routes/kantoren/geld/bankingos.js",
     "server/routes/kantoren/geld/capgezondheid.js",
     "server/routes/kantoren/geld/commercie.js",
     "server/routes/kantoren/geld/commissie.js",
@@ -8182,6 +8200,9 @@
      "pad": "server/kern/bank"
     },
     {
+     "pad": "server/kern/bankingos"
+    },
+    {
      "pad": "server/kern/bankregie"
     },
     {
@@ -9069,18 +9090,18 @@
  },
  "grens": "Dit register kent GEEN symbool-naar-symboolaanroepen: een naam in aanroeppositie is geen verwijzing. De kanten hier zijn require-kanten, en die wijzen naar een bestand dat bestaat.",
  "gemeten": {
-  "bestandenGezien": 7405,
-  "gelezen": 7043,
+  "bestandenGezien": 7423,
+  "gelezen": 7061,
   "nietGelezen": 362,
   "waarvanBundeldeel": 362,
   "waarvanParsefout": 0,
-  "symbolen": 34499,
-  "bestandenMetUitvoer": 5857,
-  "uitvoerMetNamen": 2638,
+  "symbolen": 34596,
+  "bestandenMetUitvoer": 5871,
+  "uitvoerMetNamen": 2646,
   "uitvoerOnvolledig": 13,
-  "uitvoerZonderNamen": 3206,
-  "zonderUitvoer": 1186,
-  "requireKanten": 11378
+  "uitvoerZonderNamen": 3212,
+  "zonderUitvoer": 1190,
+  "requireKanten": 11418
  },
  "nietGelezen": [
   {
@@ -14449,6 +14470,57 @@
    ]
   },
   {
+   "bestand": "server/bedrijf/bankingos.js",
+   "symbolen": [
+    {
+     "naam": "nu",
+     "soort": "pijl",
+     "lijn": 18,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "stuur",
+     "soort": "pijl",
+     "lijn": 20,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "facturen",
+     "soort": "pijl",
+     "lijn": 21,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "poort",
+     "soort": "functie",
+     "lijn": 23,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "een",
+     "soort": "pijl",
+     "lijn": 33,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": {
+    "vorm": "functie",
+    "namen": null
+   },
+   "requires": [
+    "server/kern/bankingos/afrekening.js",
+    "server/kern/bankingos/besluiten.js",
+    "server/kern/bankingos/uitvoer.js",
+    "server/kern/bankingos/voorwaarden.js",
+    "server/kern/tijdzone.js",
+    "server/lib/klok.js"
+   ],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/bedrijf/index.js"
+   ]
+  },
+  {
    "bestand": "server/bedrijf/bedrijfsprofiel.js",
    "symbolen": [
     {
@@ -16112,6 +16184,7 @@
    },
    "requires": [
     "server/bedrijf/aansluiting.js",
+    "server/bedrijf/bankingos.js",
     "server/bedrijf/bedrijfsprofiel.js",
     "server/bedrijf/beeld.js",
     "server/bedrijf/besluit.js",
@@ -45327,43 +45400,43 @@
     {
      "naam": "kredieten",
      "soort": "functie",
-     "lijn": 13,
+     "lijn": 14,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "publiek",
      "soort": "pijl",
-     "lijn": 14,
+     "lijn": 15,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "aanvraag",
      "soort": "functie",
-     "lijn": 17,
+     "lijn": 18,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "lijst",
      "soort": "functie",
-     "lijn": 32,
+     "lijn": 33,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "openstaand",
      "soort": "functie",
-     "lijn": 37,
+     "lijn": 38,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "besluit",
      "soort": "functie",
-     "lijn": 42,
+     "lijn": 43,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "aflossing",
      "soort": "functie",
-     "lijn": 56,
+     "lijn": 57,
      "geexporteerd": "onbekend"
     }
    ],
@@ -45793,7 +45866,7 @@
     {
      "naam": "dekWallet",
      "soort": "functie",
-     "lijn": 84,
+     "lijn": 87,
      "geexporteerd": "onbekend"
     }
    ],
@@ -45847,6 +45920,485 @@
    "extern": [],
    "gebruiktDoor": [
     "server/kern/bank/index.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/bankingos/afrekening.js",
+   "symbolen": [
+    {
+     "naam": "cent",
+     "soort": "pijl",
+     "lijn": 13,
+     "geexporteerd": false
+    },
+    {
+     "naam": "facturenVan",
+     "soort": "pijl",
+     "lijn": 15,
+     "geexporteerd": false
+    },
+    {
+     "naam": "codeVan",
+     "soort": "pijl",
+     "lijn": 17,
+     "geexporteerd": false
+    },
+    {
+     "naam": "refVan",
+     "soort": "pijl",
+     "lijn": 18,
+     "geexporteerd": true
+    },
+    {
+     "naam": "gefactureerd",
+     "soort": "pijl",
+     "lijn": 19,
+     "geexporteerd": false
+    },
+    {
+     "naam": "incl",
+     "soort": "pijl",
+     "lijn": 21,
+     "geexporteerd": false
+    },
+    {
+     "naam": "vak",
+     "soort": "pijl",
+     "lijn": 22,
+     "geexporteerd": false
+    },
+    {
+     "naam": "beeld",
+     "soort": "functie",
+     "lijn": 25,
+     "geexporteerd": true
+    },
+    {
+     "naam": "boek",
+     "soort": "functie",
+     "lijn": 34,
+     "geexporteerd": true
+    }
+   ],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "VERKOPER",
+     "beeld",
+     "boek",
+     "refVan"
+    ]
+   },
+   "requires": [
+    "server/kern/bankingos/rekenen.js",
+    "server/kern/bankingos/voorwaarden.js",
+    "server/kern/tijdzone.js"
+   ],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/bedrijf/bankingos.js",
+    "server/routes/kantoren/geld/bankingos.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/bankingos/besluiten.js",
+   "symbolen": [
+    {
+     "naam": "pak",
+     "soort": "pijl",
+     "lijn": 11,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "spoor",
+     "soort": "pijl",
+     "lijn": 14,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "vind",
+     "soort": "pijl",
+     "lijn": 18,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "open",
+     "soort": "functie",
+     "lijn": 19,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "geldig",
+     "soort": "functie",
+     "lijn": 26,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "project",
+     "soort": "functie",
+     "lijn": 30,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "periode",
+     "soort": "functie",
+     "lijn": 35,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "reden",
+     "soort": "pijl",
+     "lijn": 40,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": {
+    "vorm": "functie",
+    "namen": null
+   },
+   "requires": [
+    "server/kern/bankingos/invoer.js",
+    "server/kern/bankingos/metingen.js",
+    "server/kern/bankingos/rekenen.js",
+    "server/kern/bankingos/voorwaarden.js",
+    "server/kern/ogen.js",
+    "server/lib/keten.js"
+   ],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/bedrijf/bankingos.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/bankingos/invoer.js",
+   "symbolen": [
+    {
+     "naam": "centen",
+     "soort": "pijl",
+     "lijn": 10,
+     "geexporteerd": false
+    },
+    {
+     "naam": "uniek",
+     "soort": "pijl",
+     "lijn": 12,
+     "geexporteerd": false
+    },
+    {
+     "naam": "nulmeting",
+     "soort": "functie",
+     "lijn": 14,
+     "geexporteerd": true
+    },
+    {
+     "naam": "periode",
+     "soort": "functie",
+     "lijn": 51,
+     "geexporteerd": true
+    }
+   ],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "nulmeting",
+     "periode"
+    ]
+   },
+   "requires": [
+    "server/kern/bankingos/rekenen.js",
+    "server/kern/bankingos/voorwaarden.js"
+   ],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/bankingos/besluiten.js",
+    "server/kern/bankingos/metingen.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/bankingos/lijstafstemming.js",
+   "symbolen": [
+    {
+     "naam": "lees",
+     "soort": "functie",
+     "lijn": 21,
+     "geexporteerd": false
+    },
+    {
+     "naam": "vergelijk",
+     "soort": "functie",
+     "lijn": 34,
+     "geexporteerd": true
+    },
+    {
+     "naam": "kaart",
+     "soort": "pijl",
+     "lijn": 38,
+     "geexporteerd": false
+    },
+    {
+     "naam": "meld",
+     "soort": "pijl",
+     "lijn": 44,
+     "geexporteerd": false
+    }
+   ],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "MAX_RIJEN",
+     "UITLEG",
+     "vergelijk"
+    ]
+   },
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/bankingos/maandafstemming.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/bankingos/maandafstemming.js",
+   "symbolen": [
+    {
+     "naam": "volumeUit",
+     "soort": "pijl",
+     "lijn": 8,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": {
+    "vorm": "functie",
+    "namen": null
+   },
+   "requires": [
+    "server/kern/bankingos/lijstafstemming.js",
+    "server/kern/bankingos/rekenen.js",
+    "server/kern/bankingos/voorwaarden.js"
+   ],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/bankingos/metingen.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/bankingos/metingen.js",
+   "symbolen": [
+    {
+     "naam": "meet",
+     "soort": "functie",
+     "lijn": 12,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": {
+    "vorm": "functie",
+    "namen": null
+   },
+   "requires": [
+    "server/kern/bankingos/invoer.js",
+    "server/kern/bankingos/maandafstemming.js",
+    "server/kern/bankingos/rekenen.js",
+    "server/kern/bankingos/voorwaarden.js",
+    "server/kern/ogen.js"
+   ],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/bankingos/besluiten.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/bankingos/rekenen.js",
+   "symbolen": [
+    {
+     "naam": "B",
+     "soort": "pijl",
+     "lijn": 11,
+     "geexporteerd": false
+    },
+    {
+     "naam": "maandnr",
+     "soort": "pijl",
+     "lijn": 13,
+     "geexporteerd": true
+    },
+    {
+     "naam": "maandVan",
+     "soort": "pijl",
+     "lijn": 14,
+     "geexporteerd": true
+    },
+    {
+     "naam": "maanden",
+     "soort": "pijl",
+     "lijn": 15,
+     "geexporteerd": true
+    },
+    {
+     "naam": "deel",
+     "soort": "functie",
+     "lijn": 18,
+     "geexporteerd": false
+    },
+    {
+     "naam": "normkosten",
+     "soort": "functie",
+     "lijn": 25,
+     "geexporteerd": true
+    },
+    {
+     "naam": "berekenPeriode",
+     "soort": "functie",
+     "lijn": 32,
+     "geexporteerd": true
+    },
+    {
+     "naam": "som",
+     "soort": "pijl",
+     "lijn": 37,
+     "geexporteerd": false
+    },
+    {
+     "naam": "hoogstens",
+     "soort": "pijl",
+     "lijn": 53,
+     "geexporteerd": true
+    },
+    {
+     "naam": "recht",
+     "soort": "functie",
+     "lijn": 56,
+     "geexporteerd": true
+    },
+    {
+     "naam": "telt",
+     "soort": "functie",
+     "lijn": 64,
+     "geexporteerd": true
+    },
+    {
+     "naam": "stand",
+     "soort": "functie",
+     "lijn": 71,
+     "geexporteerd": true
+    }
+   ],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "SOORT_AFTREK",
+     "berekenPeriode",
+     "hoogstens",
+     "maandVan",
+     "maanden",
+     "maandnr",
+     "normkosten",
+     "recht",
+     "stand",
+     "telt"
+    ]
+   },
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/bankingos/afrekening.js",
+    "server/kern/bankingos/besluiten.js",
+    "server/kern/bankingos/invoer.js",
+    "server/kern/bankingos/maandafstemming.js",
+    "server/kern/bankingos/metingen.js",
+    "server/kern/bankingos/voorwaarden.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/bankingos/uitvoer.js",
+   "symbolen": [
+    {
+     "naam": "json",
+     "soort": "functie",
+     "lijn": 14,
+     "geexporteerd": true
+    },
+    {
+     "naam": "rekenblad",
+     "soort": "functie",
+     "lijn": 17,
+     "geexporteerd": true
+    }
+   ],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "FORMULE",
+     "json",
+     "rekenblad"
+    ]
+   },
+   "requires": [
+    "server/kern/factuur.js",
+    "server/lib/keten.js"
+   ],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/bedrijf/bankingos.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/bankingos/voorwaarden.js",
+   "symbolen": [
+    {
+     "naam": "fout",
+     "soort": "pijl",
+     "lijn": 12,
+     "geexporteerd": true
+    },
+    {
+     "naam": "tekst",
+     "soort": "pijl",
+     "lijn": 13,
+     "geexporteerd": true
+    },
+    {
+     "naam": "lees",
+     "soort": "functie",
+     "lijn": 15,
+     "geexporteerd": true
+    },
+    {
+     "naam": "hash",
+     "soort": "pijl",
+     "lijn": 44,
+     "geexporteerd": true
+    },
+    {
+     "naam": "getekend",
+     "soort": "pijl",
+     "lijn": 45,
+     "geexporteerd": true
+    }
+   ],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "MODULES",
+     "fout",
+     "getekend",
+     "hash",
+     "lees",
+     "tekst"
+    ]
+   },
+   "requires": [
+    "server/kern/bankingos/rekenen.js",
+    "server/lib/keten.js"
+   ],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/bedrijf/bankingos.js",
+    "server/kern/bankingos/afrekening.js",
+    "server/kern/bankingos/besluiten.js",
+    "server/kern/bankingos/invoer.js",
+    "server/kern/bankingos/maandafstemming.js",
+    "server/kern/bankingos/metingen.js",
+    "server/routes/kantoren/geld/bankingos.js"
    ]
   },
   {
@@ -45936,6 +46488,50 @@
    "requires": [
     "server/db/blijvend.js"
    ],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/bankregie/index.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/bankregie/geldmodel.js",
+   "symbolen": [
+    {
+     "naam": "geldmodel",
+     "soort": "pijl",
+     "lijn": 35,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "terugstorting",
+     "soort": "pijl",
+     "lijn": 40,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "nieuwSaldoDicht",
+     "soort": "pijl",
+     "lijn": 42,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "geldmodelZet",
+     "soort": "functie",
+     "lijn": 44,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "geldmodelBeeld",
+     "soort": "pijl",
+     "lijn": 71,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": {
+    "vorm": "functie",
+    "namen": null
+   },
+   "requires": [],
    "extern": [],
    "gebruiktDoor": [
     "server/kern/bankregie/index.js"
@@ -46049,13 +46645,13 @@
     {
      "naam": "ledenZet",
      "soort": "functie",
-     "lijn": 127,
+     "lijn": 129,
      "geexporteerd": false
     },
     {
      "naam": "overzicht",
      "soort": "functie",
-     "lijn": 129,
+     "lijn": 135,
      "geexporteerd": false
     }
    ],
@@ -46068,6 +46664,7 @@
    },
    "requires": [
     "server/kern/bankregie/autorisatie.js",
+    "server/kern/bankregie/geldmodel.js",
     "server/kern/bankregie/instellingen.js",
     "server/kern/bankregie/nood.js",
     "server/kern/bankregie/stand.js",
@@ -46177,18 +46774,6 @@
      "naam": "partnerRailZet",
      "soort": "functie",
      "lijn": 37,
-     "geexporteerd": "onbekend"
-    },
-    {
-     "naam": "terugstorting",
-     "soort": "pijl",
-     "lijn": 74,
-     "geexporteerd": "onbekend"
-    },
-    {
-     "naam": "terugstortingZet",
-     "soort": "functie",
-     "lijn": 75,
      "geexporteerd": "onbekend"
     }
    ],
@@ -48278,19 +48863,19 @@
     {
      "naam": "werkwoordVan",
      "soort": "functie",
-     "lijn": 64,
+     "lijn": 66,
      "geexporteerd": true
     },
     {
      "naam": "kamerVan",
      "soort": "functie",
-     "lijn": 97,
+     "lijn": 99,
      "geexporteerd": true
     },
     {
      "naam": "kamerTelling",
      "soort": "functie",
-     "lijn": 124,
+     "lijn": 126,
      "geexporteerd": true
     }
    ],
@@ -82482,6 +83067,7 @@
    ],
    "extern": [],
    "gebruiktDoor": [
+    "server/kern/bankingos/uitvoer.js",
     "server/kern/commercie/commissiefactuur.js",
     "server/routes/bank.js",
     "server/routes/office/toegang.js",
@@ -144463,6 +145049,8 @@
    "requires": [],
    "extern": [],
    "gebruiktDoor": [
+    "server/kern/bankingos/besluiten.js",
+    "server/kern/bankingos/metingen.js",
     "server/kern/fiscaal/preflight.js",
     "server/kern/overheid/kantoor-invordering.js",
     "server/kern/overheid/naheffing.js",
@@ -153901,15 +154489,27 @@
      "geexporteerd": false
     },
     {
+     "naam": "modelDicht",
+     "soort": "pijl",
+     "lijn": 45,
+     "geexporteerd": false
+    },
+    {
+     "naam": "koppelGeldmodel",
+     "soort": "pijl",
+     "lijn": 46,
+     "geexporteerd": false
+    },
+    {
      "naam": "weiger",
      "soort": "functie",
-     "lijn": 41,
+     "lijn": 48,
      "geexporteerd": false
     },
     {
      "naam": "maakConnectBoeking",
      "soort": "functie",
-     "lijn": 77,
+     "lijn": 85,
      "geexporteerd": true
     }
    ],
@@ -194468,7 +195068,8 @@
     "server/kern/tenant/lezen.js",
     "server/kern/tenant/register.js",
     "server/kern/tenant/uitgang.js",
-    "server/kern/tenant/vergeten.js"
+    "server/kern/tenant/vergeten.js",
+    "server/routes/kantoren/geld/bankingos.js"
    ]
   },
   {
@@ -196626,6 +197227,7 @@
    "extern": [],
    "gebruiktDoor": [
     "server/accounts/profiel.js",
+    "server/bedrijf/bankingos.js",
     "server/bedrijf/ondernemen.js",
     "server/foundation/gasten/gezinsagenda.js",
     "server/foundation/gasten/keuken.js",
@@ -196646,6 +197248,7 @@
     "server/kern/autoverkoop/showroom.js",
     "server/kern/baby.js",
     "server/kern/balans.js",
+    "server/kern/bankingos/afrekening.js",
     "server/kern/berichten/ai.js",
     "server/kern/bestemmingsaanbod.js",
     "server/kern/beveiliging.js",
@@ -217272,6 +217875,21 @@
    ]
   },
   {
+   "bestand": "server/lib/idemsleutels-bankingos.js",
+   "symbolen": [],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "SLEUTELS"
+    ]
+   },
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/lib/idemsleutels.js"
+   ]
+  },
+  {
    "bestand": "server/lib/idemsleutels-basis.js",
    "symbolen": [],
    "uitvoer": {
@@ -218777,6 +219395,7 @@
    "requires": [
     "server/lib/idemsleutels-aankomst.js",
     "server/lib/idemsleutels-afleidrest.js",
+    "server/lib/idemsleutels-bankingos.js",
     "server/lib/idemsleutels-basis.js",
     "server/lib/idemsleutels-beelden.js",
     "server/lib/idemsleutels-bescherming.js",
@@ -219146,6 +219765,9 @@
     "server/db/verzoekspoor.js",
     "server/inzagelog-lezen.js",
     "server/inzagelog.js",
+    "server/kern/bankingos/besluiten.js",
+    "server/kern/bankingos/uitvoer.js",
+    "server/kern/bankingos/voorwaarden.js",
     "server/kern/beraad/ronde.js",
     "server/kern/beraad/tijdlijn.js",
     "server/kern/democratie/kwestie.js",
@@ -219165,7 +219787,8 @@
     "server/lib/handelingsspoor.js",
     "server/pg/verzoekinlog.js",
     "server/pg/verzoekmerge-wissing.js",
-    "server/pg/verzoekspoor-handelingen.js"
+    "server/pg/verzoekspoor-handelingen.js",
+    "server/routes/kantoren/geld/bankingos.js"
    ]
   },
   {
@@ -219213,6 +219836,7 @@
     "server/archiefregels.js",
     "server/backupketenstand.js",
     "server/backupstand.js",
+    "server/bedrijf/bankingos.js",
     "server/bedrijf/handeling-bevestiging.js",
     "server/bedrijf/handeling.js",
     "server/bedrijf/sleutels.js",
@@ -219512,6 +220136,7 @@
     "server/routes/gast/eten.js",
     "server/routes/ik.js",
     "server/routes/isolatie.js",
+    "server/routes/kantoren/geld/bankingos.js",
     "server/routes/kantoren/integraties.js",
     "server/routes/member/herstelkanaal.js",
     "server/routes/member/partneraanmelding.js",
@@ -220334,6 +220959,34 @@
    "extern": [],
    "gebruiktDoor": [
     "server/lib/mutatiecontracten-teruggave.js"
+   ]
+  },
+  {
+   "bestand": "server/lib/mutatiecontracten-bankingos.js",
+   "symbolen": [
+    {
+     "naam": "zet",
+     "soort": "pijl",
+     "lijn": 10,
+     "geexporteerd": false
+    },
+    {
+     "naam": "leest",
+     "soort": "pijl",
+     "lijn": 12,
+     "geexporteerd": false
+    }
+   ],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "CONTRACTEN"
+    ]
+   },
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/lib/mutatiecontracten.js"
    ]
   },
   {
@@ -224333,6 +224986,7 @@
     "server/lib/mutatiecontracten-afstemming.js",
     "server/lib/mutatiecontracten-appstore-lus.js",
     "server/lib/mutatiecontracten-appstore-samen.js",
+    "server/lib/mutatiecontracten-bankingos.js",
     "server/lib/mutatiecontracten-bedrijfsvoorstellen.js",
     "server/lib/mutatiecontracten-beraad.js",
     "server/lib/mutatiecontracten-beschermzaak.js",
@@ -231379,6 +232033,7 @@
     "server/routes/kantoren/bank.js",
     "server/routes/kantoren/connect.js",
     "server/routes/kantoren/geld.js",
+    "server/routes/kantoren/geld/bankingos.js",
     "server/routes/kantoren/geld/commercie.js",
     "server/routes/kantoren/geld/commissie.js",
     "server/routes/kantoren/integraties.js",
@@ -242707,6 +243362,53 @@
    ]
   },
   {
+   "bestand": "server/routes/kantoren/geld/bankingos.js",
+   "symbolen": [
+    {
+     "naam": "wie",
+     "soort": "pijl",
+     "lijn": 18,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "nu",
+     "soort": "pijl",
+     "lijn": 18,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "stuur",
+     "soort": "pijl",
+     "lijn": 19,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "commit",
+     "soort": "pijl",
+     "lijn": 21,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": {
+    "vorm": "functie",
+    "namen": null
+   },
+   "requires": [
+    "server/kern/bankingos/afrekening.js",
+    "server/kern/bankingos/voorwaarden.js",
+    "server/kern/tenant/opslag.js",
+    "server/lib/keten.js",
+    "server/lib/klok.js",
+    "server/opzet/envelop.js"
+   ],
+   "extern": [
+    "crypto"
+   ],
+   "gebruiktDoor": [
+    "server/routes/kantoren/geld.js"
+   ]
+  },
+  {
    "bestand": "server/routes/kantoren/geld/capgezondheid.js",
    "symbolen": [],
    "uitvoer": {
@@ -242837,6 +243539,7 @@
     "server/kern/commercie/claims.js",
     "server/kern/tijdzone.js",
     "server/opzet/envelop.js",
+    "server/routes/kantoren/geld/bankingos.js",
     "server/routes/kantoren/geld/commercie.js",
     "server/routes/kantoren/geld/commissie.js",
     "server/routes/kantoren/geld/terugval.js",
@@ -287555,6 +288258,57 @@
    "gebruiktDoor": []
   },
   {
+   "bestand": "public/apps/kantoren-bankingos.js",
+   "symbolen": [
+    {
+     "naam": "esc",
+     "soort": "functie",
+     "lijn": 6,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "euro",
+     "soort": "functie",
+     "lijn": 7,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "veld",
+     "soort": "functie",
+     "lijn": 12,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "kaart",
+     "soort": "functie",
+     "lijn": 14,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "formulier",
+     "soort": "functie",
+     "lijn": 25,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "laad",
+     "soort": "functie",
+     "lijn": 35,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "opnieuw",
+     "soort": "functie",
+     "lijn": 37,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": null,
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": []
+  },
+  {
    "bestand": "public/apps/kantoren-collectieboek.js",
    "symbolen": [
     {
@@ -314430,6 +315184,201 @@
      "naam": "actueel",
      "soort": "functie",
      "lijn": 9,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": null,
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": []
+  },
+  {
+   "bestand": "public/apps/werk/besparing-beeld.js",
+   "symbolen": [
+    {
+     "naam": "euro",
+     "soort": "pijl",
+     "lijn": 6,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "knop",
+     "soort": "pijl",
+     "lijn": 9,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "cijfer",
+     "soort": "pijl",
+     "lijn": 10,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "naam",
+     "soort": "pijl",
+     "lijn": 11,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "meting",
+     "soort": "functie",
+     "lijn": 13,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "afstemming",
+     "soort": "functie",
+     "lijn": 28,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "project",
+     "soort": "functie",
+     "lijn": 33,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "overeenkomst",
+     "soort": "functie",
+     "lijn": 41,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": null,
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": []
+  },
+  {
+   "bestand": "public/apps/werk/besparing-formulieren.js",
+   "symbolen": [
+    {
+     "naam": "centen",
+     "soort": "pijl",
+     "lijn": 6,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "veld",
+     "soort": "pijl",
+     "lijn": 7,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "kies",
+     "soort": "pijl",
+     "lijn": 8,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "vorm",
+     "soort": "pijl",
+     "lijn": 10,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "groep",
+     "soort": "pijl",
+     "lijn": 12,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "erbij",
+     "soort": "pijl",
+     "lijn": 13,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "POST",
+     "soort": "pijl",
+     "lijn": 14,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "GRENS",
+     "soort": "pijl",
+     "lijn": 17,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "AFTREK",
+     "soort": "pijl",
+     "lijn": 19,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "project",
+     "soort": "pijl",
+     "lijn": 24,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "nulmeting",
+     "soort": "pijl",
+     "lijn": 27,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "periode",
+     "soort": "functie",
+     "lijn": 31,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "afstemming",
+     "soort": "pijl",
+     "lijn": 42,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "groepen",
+     "soort": "pijl",
+     "lijn": 46,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "kenmerk",
+     "soort": "pijl",
+     "lijn": 47,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "lijst",
+     "soort": "functie",
+     "lijn": 48,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "lees",
+     "soort": "functie",
+     "lijn": 58,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": null,
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": []
+  },
+  {
+   "bestand": "public/apps/werk/besparing.js",
+   "symbolen": [
+    {
+     "naam": "laad",
+     "soort": "functie",
+     "lijn": 9,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "verstuur",
+     "soort": "functie",
+     "lijn": 17,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "vraag",
+     "soort": "functie",
+     "lijn": 24,
      "geexporteerd": "onbekend"
     }
    ],

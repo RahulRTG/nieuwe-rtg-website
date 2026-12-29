@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-29T10:12:55.035Z",
-    "commit": "6a3d5ead70",
+    "op": "2026-12-29T10:22:39.479Z",
+    "commit": "c4054b47ad",
     "boomVuil": false,
-    "boomAnders": 8,
+    "boomAnders": 3,
     "instrument": "scripts/plaatsvorm.js",
     "node": "v24.18.0",
     "invoer": {
@@ -2275,6 +2275,7 @@
         "server/kern/notities-lezen.js",
         "server/kern/notities-opslag.js",
         "server/kern/notities-vergeten.js",
+        "server/kern/notities-vink.js",
         "server/kern/notities.js",
         "server/kern/objectlaag/caps.js",
         "server/kern/objectlaag/event.js",

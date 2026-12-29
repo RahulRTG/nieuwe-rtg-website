@@ -23,7 +23,8 @@ module.exports = sctx => {
   function poort(req, res, recht) {
     res.set('Cache-Control', 'private, no-store');
     const g = werkPoort(req, res); if (!g) return null;
-    const mag = recht ? g.rechten.includes(recht) && !g.alleenLezen : g.rechten.includes('geld') || g.rechten.includes('cijfer');
+    /* Lezen vraagt hetzelfde recht als meten: hier staan kostenposten en bewijsstukken. */
+    const mag = g.rechten.includes(recht || 'geld') && !(recht && g.alleenLezen);
     if (g.directie || g.l.extern || !mag) {
       stuur(res, { ...V.fout('Dit vraagt een persoonlijk account met het recht "' + (recht || 'geld') + '".', 403), recht: recht || 'geld' }); return null;
     }

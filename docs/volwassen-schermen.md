@@ -3054,3 +3054,52 @@ releasekwalificatie. EAP, Trust Anchor en de verlopen APPWERKT-bewijzen blijven
 onder hun afzonderlijke kwalificatiegrenzen vallen. Geen merge of livepublicatie.
 
 De uiteindelijke browserproef na build slaagt (`.review/festival-browser-release.log`). Build (`.review/festival-build-release.log`), DS-controle met 250 schermen (`.review/festival-ds-final.log`) en alle 78 repositoryregels (`.review/festival-check-final.log`) slagen. Een eerdere herhaling is door ENOSPC onderbroken en telt niet als bewijs. Voor het vastleggen zijn 509 oude, niet geopende routekaart-testmappen opgeruimd (380 MiB). De melding over 912 verlopen APPWERKT-bewijzen blijft open.
+
+
+## Gemeente en Rechtbank — acht werkbladen, 29 december 2026
+
+Gemeente (Melden, Burgerzaken, Vergunningen, Afval & meer) en Rechtbank
+(Zittingsrol, Zaken, Beroepen, Signalen) gebruiken de centrale DS-root. Hun
+losse stijlblokken en legacybladen zijn verwijderd. De stand is **252
+HTML-schermen gemigreerd, 80 van de oorspronkelijke 332 resterend**; acht
+werkbladen zijn hier twee HTML-schermen, geen acht extra migraties.
+
+De gedeelde werkruimte heeft dunne selectielijnen, terughoudende knoppen,
+wereldkleuren en logische richtingseigenschappen. Werkoverzicht en griffie-hulp
+zijn uitklapbaar zodat de taak op mobiel vooraan staat. De bestaande centrale
+Rahul-ingang blijft eigenaar van zijn ondersteuning. Edge navigeert naar alle
+acht werkbladen en biedt passende voorbereiding voor melding, afspraak,
+vergunning, afvalkalender, rolcontrole en zaak. Voorbereiding verplaatst alleen
+de focus; de bestaande formulieren en serverrechten blijven eigenaar van
+indienen en besluiten. Een uitspraak blijft een menselijke handeling.
+
+Een gemeentemelding wordt pas als ontvangen getoond wanneer het antwoord de
+melding met kenmerk bevestigt. Bij een ongeldig antwoord blijft de invoer staan
+met een onzekere uitkomst; er is geen automatische herhaling. Een onleesbaar
+meldingenoverzicht wordt niet als een lege lijst gepresenteerd of als oude
+export aangeboden. Dit is een gerichte verbetering van deze meldingsketen,
+geen kwalificatie van alle gemeentelijke mutaties.
+
+De gerichte reeks slaagt met **25 unieke tests**: één nieuwe DS-browserproef,
+twee bestaande browserproeven voor modelvrije rolcontrole en 22 HTTP-tests
+voor Gemeente, Rechtbank en de bestaande PDA-keten
+(`.review/burgerrecht-tests-final.log`). De browserproef controleert alle acht
+standen, de uitgeklapte overzichts- en hulpruimte en beide toegangsschermen op
+telefoon, tablet en desktop, drie modi, RTL en één centrale Edge. De acht
+werkbladen zijn ook op 200% tekstgrootte gecontroleerd. Voorbereiding zonder
+mutatie, daadwerkelijke meldingopslag, teruglezen na heropenen, onzekere
+ontvangst, onbekende lijststatus en afmelden zijn inbegrepen. De bestaande
+rolproeven bewaken onder meer late antwoorden na datumwisseling en afmelden.
+Beelden: `.review/burgerrecht-beelden/`.
+
+De drie browserproeven slagen opnieuw na build
+(`.review/burgerrecht-browser-final.log`); dit zijn geen extra unieke tests.
+Dit is lokale scherm- en domeinvalidatie. Productiekwalificatie van EAP,
+Trust Anchor en het gehele platform wordt hiermee niet geclaimd. Geen merge
+of livepublicatie.
+
+Build (`.review/burgerrecht-build-final.log`), DS-controle met 252 schermen
+(`.review/burgerrecht-ds-final.log`) en alle 78 repositoryregels
+(`.review/burgerrecht-check-final.log`) slagen. De eerdere controle wees twee
+oude hulpklasse-afhankelijkheden aan; die zijn vervangen door DS-klassen.
+De bestaande melding over 912 verlopen APPWERKT-bewijzen blijft open.

@@ -205,7 +205,10 @@
     "bedrijfsborden",
     "identiteitsregie",
     "thuisbediening",
-    "festival"
+    "festival",
+    "gemeente",
+    "rechtbank",
+    "burgerrecht"
   ],
   "themabaar": [
     "--ds-grond",
@@ -552,6 +555,8 @@
     "public/apps/mijn-relaties.html": "test/identiteitsregie-ds.e2e.js",
     "public/apps/home.html": "test/thuisbediening-ds.e2e.js",
     "public/apps/foundation/veilig.html": "test/thuisbediening-ds.e2e.js",
-    "public/apps/festival.html": "test/festival-ds.e2e.js"
+    "public/apps/festival.html": "test/festival-ds.e2e.js",
+    "public/apps/gemeente.html": "test/burgerrecht-ds.e2e.js",
+    "public/apps/rechtbank.html": "test/burgerrecht-ds.e2e.js"
   }
 }

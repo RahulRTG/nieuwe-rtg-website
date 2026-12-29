@@ -64,6 +64,7 @@ const R = [
   ['rechten', 'Wat mag ik op welke leeftijd', 'geld', 'tiener', '/apps/foundation/rechten.html', 'Werken, geld, school en zorg per leeftijd, met de werktijden erbij.'],
 
   // ---- veilig & gezond ----
+  ['veilig', 'Veilig thuis', 'veilig', 'gezin', '/apps/foundation/veilig.html', 'Vrijwillig je gezinsstatus delen, de laatste berichten bekijken en een hulpvraag voorbereiden.'],
   ['veilig-vertrouwd', 'Veilig & Vertrouwd', 'veilig', 'gezin', '/apps/foundation/veilig-vertrouwd.html', 'Uw kring, uw keuzes en hulp wanneer dat nodig is.'],
   ['gezondheid-welzijn', 'Gezondheid & Welzijn', 'veilig', 'gezin', '/apps/foundation/gezondheid-welzijn.html', 'Vandaag, uw eigen ritme en echte zorgcontacten rustig bij elkaar.'],
   ['gezondheid', 'Gezondheidsmaatje', 'veilig', 'gezin', '/apps/foundation/gezondheid.html', 'Medicijnen, afspraken en groeicurve.'],

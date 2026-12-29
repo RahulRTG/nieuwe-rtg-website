@@ -1,117 +1,67 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RTG Home Kit</title>
 <link rel="icon" href="/icons/pas-rtg.svg">
-<link href="/fonts/fonts.css" rel="stylesheet">
-  <link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  :root{--bg:var(--rtg-bg);--card:var(--rtg-card);--line:var(--rtg-line);--txt:var(--rtg-txt);--muted:var(--rtg-muted);--soft:var(--rtg-soft);--gold:#A98F1C;}
-  *{margin:0;padding:0;box-sizing:border-box;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:3rem;}
-  h1,h2,h3{font-family:'Bodoni Moda',serif;font-weight:500;}
-  header{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 88%,transparent));backdrop-filter:blur(8px);padding:1rem 1.1rem .7rem;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:.8rem;}
-  header .ey{font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));}
-  .terug{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:0;padding:.4rem .7rem;font:inherit;font-size:.8rem;text-decoration:none;}
-  main{padding:1.1rem;max-width:920px;margin:0 auto;}
-  .stil{color:var(--muted);font-size:.88rem;line-height:1.6;}
-  .rij{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;}
-  .knop{background:var(--gold);color:#000;border:none;border-radius:0;padding:.55rem 1rem;font:600 .88rem Inter,sans-serif;cursor:pointer;}
-  .knop.stil2{background:transparent;color:var(--txt);border:1px solid var(--line);font-weight:500;}
-  .veld{background:#0C0C0B;border:1px solid #333;border-radius:0;color:var(--txt);font:inherit;font-size:.92rem;padding:.55rem .75rem;}
-  .kop2{display:flex;align-items:baseline;gap:.6rem;border-bottom:1px solid var(--line);padding-bottom:.4rem;margin:1.4rem 0 .8rem;}
-  .kop2 h2{font-size:1.1rem;}
-  .kop2 .n{font-size:.72rem;color:var(--soft);letter-spacing:.1em;text-transform:uppercase;}
-  .apparaten{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:.7rem;}
-  .ap{background:var(--card);border:1px solid var(--line);border-radius:0;padding:.8rem .9rem;display:flex;flex-direction:column;gap:.45rem;}
-  .ap.actief{border-color:var(--gold);}
-  .ap .naam{display:flex;align-items:center;gap:.5rem;font-weight:600;font-size:.92rem;}
-  .ap .staat{font-size:.76rem;color:var(--soft);}
-  .schuif{width:100%;accent-color:var(--gold);}
-  .wissel{margin-left:auto;background:#333;border:none;border-radius:0;width:2.6rem;height:1.4rem;position:relative;cursor:pointer;}
-  .wissel::after{content:'';position:absolute;top:.15rem;left:.15rem;width:1.1rem;height:1.1rem;border-radius:50%;background:#999;transition:left .15s,background .15s;}
-  .wissel.aan{background:var(--gold);}
-  .wissel.aan::after{left:1.35rem;background:#000;}
-  .scenes{display:flex;gap:.6rem;flex-wrap:wrap;}
-  .scene{background:var(--card);border:1px solid var(--line);border-radius:0;padding:.7rem .9rem;display:flex;flex-direction:column;gap:.3rem;min-width:12rem;}
-  .scene b{font-size:.92rem;}
-  .scene small{color:var(--soft);font-size:.76rem;line-height:1.4;}
-  .maker{background:var(--card);border:1px solid var(--line);border-radius:0;padding:1rem 1.1rem;margin-top:.6rem;}
-  .voorstel{border:1px solid var(--gold);border-radius:0;padding:.8rem .9rem;margin-top:.7rem;}
-  .voorstel ul{margin:.4rem 0 0 1.1rem;font-size:.82rem;color:var(--muted);line-height:1.6;}
-  .melding{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);background:#000;border:1px solid var(--gold);color:var(--txt);padding:.55rem .9rem;border-radius:0;font-size:.82rem;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90%;z-index:30;}
-  .inlog{max-width:420px;margin:4rem auto;text-align:center;}
-  .inlog a{color:var(--rtg-leesgoud,var(--gold));}
-  .deel{font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted,var(--zacht,#8A8680));margin:1.6rem 0 .5rem;}
-</style>
-<link href="/shared/dagkleur.css" rel="stylesheet">
+
+
+
+
+
 <script src="/shared/deelmenu.js" defer></script>
-<script src="/shared/seizoen.js" defer></script>
+
 <script src="/shared/glyf.js"></script>
-<link href="/shared/ios.css" rel="stylesheet">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-12itpbj:not(#_#_#_){color:var(--rtg-leesgoud,var(--gold))}
-.s-14jo6ez:not(#_#_#_){font-family:'Bodoni Moda',serif}
-.s-1cv8ghr:not(#_#_#_){flex:1;min-width:12rem}
-.s-1pv2lmv:not(#_#_#_){color:var(--soft)}
-.s-7myv37:not(#_#_#_){margin-left:auto}
-.s-cd9ewb:not(#_#_#_){margin:.3rem 0 .6rem}
-.s-hfkoqo:not(#_#_#_){font-size:1.35rem}
-.s-m3b83:not(#_#_#_){margin-bottom:0.5rem}
-.s-oil8rv:not(#_#_#_){font-size:.95rem}
-.s-rykahu:not(#_#_#_){padding:1rem 0}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
+
+
+
+
+
+
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js" defer></script>
+<script src="/apps/thuisbediening.js" defer></script>
 </head>
-<body data-rtg-context-bron="home" class="rtg-stijl" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
+<body data-rtg-context-bron="home" class="ds-scherm ds-homekit" data-ds-schermtype="taak" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-basis__spring" href="#main">Naar de inhoud</a>
 <header>
   <a class="terug" href="/apps/wonen.html" aria-label="Terug naar mijn thuis">← Mijn thuis</a>
-  <div><div class="ey">Uw huis, één bediening</div><h1 class="s-hfkoqo">RTG Home Kit</h1></div>
+  <div><div class="ey">Uw huis, één bediening</div><h1 class="homekit-vorm-7">RTG Home Kit</h1></div>
 </header>
 <main id="main" role="main">
+<nav class="thuis-acties" aria-label="In dit scherm"><button data-thuis-doel="wens" data-ds-actie="Scène voorbereiden">Scène voorbereiden</button><button data-thuis-doel="merkenKop" data-ds-actie="Merken bekijken">Merken bekijken</button><button data-thuis-doel="kamers" data-ds-actie="Apparaten bekijken">Apparaten bekijken</button></nav>
   <p class="stil">Geregistreerde demoapparaten per kamer. Deze bediening bevestigt geen fysieke aansturing. Kies een vaste scène; u bekijkt, bewaart en start altijd zelf. Sloten bedient u altijd los van scènes.</p>
 
-  <div class="deel">Scènes</div>
-  <div class="kop2"><h2>✶ Scènes</h2><span class="n">één tik, heel het huis</span><button class="knop stil2 s-7myv37" id="allesUit">Alles uit</button></div>
+
+  <div class="kop2"><h2>Scènes</h2><span class="n">één tik, heel het huis</span><button class="knop stil2 homekit-vorm-5" id="allesUit">Alles uit</button></div>
   <div class="scenes" id="scenes"><span class="stil">Laden…</span></div>
   <div class="maker">
-    <b class="s-oil8rv">Nieuwe scène</b>
-    <p class="stil s-cd9ewb">Zes vaste scènes, automatisch zonder AI. Geen vrije wensinterpretatie. Het voorstel verandert nog geen apparaatstand.</p>
+    <b class="homekit-vorm-9">Nieuwe scène</b>
+    <p class="stil homekit-vorm-6">Zes vaste scènes, automatisch zonder AI. Geen vrije wensinterpretatie. Het voorstel verandert nog geen apparaatstand.</p>
     <div class="rij rtg-duimeind">
-      <select class="veld s-1cv8ghr" id="wens" aria-label="Vaste scène">
+      <select class="veld homekit-vorm-3" id="wens" aria-label="Vaste scène">
         <option value="filmavond">Filmavond</option><option value="welterusten">Welterusten</option>
         <option value="ochtend">Rustige ochtend</option><option value="werk">Aan het werk</option>
         <option value="weg">Iedereen weg</option><option value="diner">Romantisch diner</option>
       </select>
-      <button class="knop" id="maak" data-hoofdactie>✶ Toon route</button>
+      <button class="knop" id="maak" data-hoofdactie>Bekijk voorstel</button>
     </div>
     <div class="voorstel" id="voorstel" hidden></div>
   </div>
 
-  <div class="deel">Merken</div>
-  <div class="kop2"><h2>Merken</h2><span class="n">werkt met RTG Home Kit · elk merk kan aansluiten</span></div>
-  <p class="stil s-m3b83">Verbind een merk en zijn apparaten verschijnen meteen in uw kamers en scènes. Ontkoppelen haalt ze net zo netjes weer weg. Elk RTG-partnermerk kan zich via de open koppelstandaard aanmelden.</p>
+
+  <div class="kop2"><h2 id="merkenKop" tabindex="-1">Merken</h2><span class="n">werkt met RTG Home Kit · elk merk kan aansluiten</span></div>
+  <p class="stil homekit-vorm-8">Verbind een merk en zijn apparaten verschijnen meteen in uw kamers en scènes. Ontkoppelen haalt ze net zo netjes weer weg. Elk RTG-partnermerk kan zich via de open koppelstandaard aanmelden.</p>
   <div class="scenes" id="merken"><span class="stil">Laden…</span></div>
 
-  <div class="deel">Kamers</div>
-  <div id="kamers"><p class="stil s-rykahu">De woning laadt…</p></div>
+
+  <div id="kamers" tabindex="-1"><p class="stil homekit-vorm-10">De woning laadt…</p></div>
 </main>
 <div class="melding" id="melding" role="status"></div>
 <script src="/shared/uitvoer.js"></script>
@@ -124,9 +74,9 @@ const api = (pad, body) => fetch(pad, { method:'POST', headers:{'Content-Type':'
   .then(async r => { const d = await r.json().catch(()=>({})); if(!r.ok) throw new Error(d.error||'Er ging iets mis.'); return d; });
 
 if (!TOKEN) {
-  $('#main').innerHTML = '<div class="inlog"><h2 class="s-14jo6ez">Log eerst in</h2>'+
-    '<p class="stil h-mt60">De Home Kit hoort bij je RTG-account. Open de app en log in.</p>'+
-    '<p class="h-mt100"><a href="/apps/app.html">Naar de app →</a></p></div>';
+  $('#main').innerHTML = '<div class="inlog"><h2 class="homekit-vorm-2">Log eerst in</h2>'+
+    '<p class="stil thuis-afstand">De Home Kit hoort bij je RTG-account. Open de app en log in.</p>'+
+    '<p class="thuis-afstand"><a href="/apps/app.html">Naar de app →</a></p></div>';
 } else { laad(); }
 
 let HUIS = null, VOORSTEL = null, MERKEN = [], SCENE_GENERATIE = 0;
@@ -160,10 +110,10 @@ async function laad(){
 }
 function tekenMerken(){
   $('#merken').innerHTML = MERKEN.length ? MERKEN.map(m =>
-    '<div class="scene"'+(m.verbonden?' style="border-color:var(--gold);"':'')+'><b>'+RTGGlyf.tekst(m.icon)+' '+esc(m.naam)+
-    (m.partner?' <small class="s-12itpbj">partner</small>':'')+'</b>'+
+    '<div class="scene'+(m.verbonden?' verbonden':'')+'"><b>'+RTGGlyf.tekst(m.icon)+' '+esc(m.naam)+
+    (m.partner?' <small class="homekit-vorm-1">partner</small>':'')+'</b>'+
     '<small>'+esc(m.soort)+' · '+m.aantal+' apparaten · '+esc(m.uitleg)+'</small>'+
-    '<div class="rij h-mt30">'+
+    '<div class="rij thuis-afstand">'+
     (m.verbonden ? '<button class="knop stil2 mlos" data-id="'+esc(m.id)+'">Ontkoppel</button>'
                  : '<button class="knop mvast" data-id="'+esc(m.id)+'">Verbind</button>')+'</div></div>').join('')
     : '<span class="stil">Nog geen merken aangesloten.</span>';
@@ -225,7 +175,7 @@ function tekenKamers(){
 function tekenScenes(){
   $('#scenes').innerHTML = HUIS.scenes.length ? HUIS.scenes.map(s =>
     '<div class="scene"><b>'+esc(s.naam)+'</b><small>'+esc(s.uitleg||'')+' ('+s.aantal+' apparaten)</small>'+
-    '<div class="rij h-mt30"><button class="knop scstart" data-id="'+esc(s.id)+'">Start</button>'+
+    '<div class="rij thuis-afstand"><button class="knop scstart" data-id="'+esc(s.id)+'">Start</button>'+
     '<button class="knop stil2 scweg" data-id="'+esc(s.id)+'">Weg</button></div></div>').join('')
     : '<span class="stil">Nog geen scènes. Kies hieronder een vast sjabloon of stel de standen zelf samen.</span>';
   $('#scenes').querySelectorAll('.scstart').forEach(b => b.addEventListener('click', async () => {
@@ -256,18 +206,18 @@ $('#maak').addEventListener('click', async () => {
     if (!VOORSTEL) {
       const kaart = r.werkkaart || {};
       $('#voorstel').innerHTML = '<b>AI-vrije werkkaart · bron: '+esc(r.bron || 'handmatige scène-stappen')+'</b>'+
-        '<p class="stil h-mt20">'+esc(kaart.tekst || 'Kies zelf de apparaatstanden en maak daarna een scène met een eigen naam.')+'</p>';
+        '<p class="stil thuis-afstand">'+esc(kaart.tekst || 'Kies zelf de apparaatstanden en maak daarna een scène met een eigen naam.')+'</p>';
       $('#maak').disabled = false;
       return;
     }
     const alle = HUIS ? HUIS.kamers.flatMap(k => k.apparaten) : [];
     const herkomst = r.ai === false
-      ? ' <small class="s-1pv2lmv">(AI-vrij vast sjabloon · bron: '+esc(r.bron || 'vaste scènes')+')</small>'
+      ? ' <small class="homekit-vorm-4">(AI-vrij vast sjabloon · bron: '+esc(r.bron || 'vaste scènes')+')</small>'
       : '';
-    $('#voorstel').innerHTML = '<b>✶ '+esc(VOORSTEL.naam)+'</b>'+herkomst+
-      '<p class="stil h-mt20">'+esc(VOORSTEL.uitleg)+'</p>'+
+    $('#voorstel').innerHTML = '<b>'+esc(VOORSTEL.naam)+'</b>'+herkomst+
+      '<p class="stil thuis-afstand">'+esc(VOORSTEL.uitleg)+'</p>'+
       '<ul>'+Object.entries(VOORSTEL.standen).map(([id,s]) => { const a = alle.find(x => x.id === id); return '<li>'+esc(a?a.naam:id)+': '+esc(JSON.stringify(s).replace(/[{}"]/g,'').replace(/,/g,', ').replace(/aan:true/,'aan').replace(/aan:false/,'uit'))+'</li>'; }).join('')+'</ul>'+
-      '<div class="rij h-mt60"><button class="knop" id="vBewaar">Bewaar als scène</button><span class="stil">Sloten doet u altijd zelf; die zitten er nooit in.</span></div>';
+      '<div class="rij thuis-afstand"><button class="knop" id="vBewaar">Bewaar als scène</button><span class="stil">Sloten doet u altijd zelf; die zitten er nooit in.</span></div>';
     $('#vBewaar').addEventListener('click', async () => {
       if (!actueel()) return;
       const knop = $('#vBewaar'), voorstel = VOORSTEL;

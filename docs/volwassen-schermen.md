@@ -2970,3 +2970,51 @@ grens. Geen merge of livepublicatie.
 Build slaagt (`.review/idregie-build-release.log`), de centrale DS-controle
 meldt geen schendingen en 247 schermen (`.review/idregie-ds-correct.log`),
 en alle 78 repositoryregels slagen (`.review/idregie-check-final.log`).
+
+## Home Kit en Veilig thuis — 29 december 2026
+
+`home.html` en `foundation/veilig.html` zijn aangesloten op de centrale
+DS-root en Edge. De oude stijlblokken, losse stijlbladen en de oude levende
+achtergrond van Veilig thuis zijn verwijderd. De ontwerpratel is met twee
+schermen aangescherpt: **249 gemigreerde schermen, 83 van de oorspronkelijke
+332 resterend**. Beide schermen delen de component `thuisbediening`;
+Foundation behoudt de bestaande sessiebalk en toegangsdeur.
+
+Home Kit biedt via Edge de bestaande scènekeuze, merken en apparaten.
+Voorbereiden verandert geen apparaatstand. Bewaren en starten blijven aparte
+bronhandelingen; dit betreft geregistreerde demoapparaten en bewijst geen
+fysieke aansturing. De apparaatbediening en domeinservers zijn behouden.
+
+Edge opent in Veilig thuis de gezinsstatus, gezinsberichten of hulpvraag.
+Deze voorbereidingen vragen geen locatie en versturen niets. De bestaande
+route ontbrak in de veilige Foundation-catalogus en bleef daardoor achter
+de serverdeur gesloten; hij is als gezinsruimte geregistreerd onder dezelfde
+centrale toegangscontrole. Zonder geldige sessie blijft toegang geweigerd.
+Een hulpvraag voegt alleen na een afzonderlijke keuze de locatie toe.
+
+De voorzijde meldt delen pas na `ok: true` van de bron. Een mislukt overzicht
+is geen leeg gezin of bewijs dat delen is gestopt. Een opgeslagen hulpvraag
+wordt niet als gelezen voorgesteld. Het noodbericht is een controleerbaar
+concept voor de Berichten-app, zonder claim over satelliettransport of
+bezorging. De browserproef leest de opgeslagen hulpvraag met een ander
+gezinsprofiel terug.
+
+De gerichte reeks slaagt met **19 unieke tests**: twee nieuwe DS-browserproeven,
+twee bestaande Home Kit-browserproeven, zeven Home Kit-domeinproeven en acht
+Foundation-toegangsproeven (`.review/thuis-verified-tests.log`). Na het compacter
+maken van de mobiele navigatie slagen beide DS-browserproeven opnieuw
+(`.review/thuis-compact-tests.log`; geen twee extra unieke tests). De reeks
+controleert telefoon, tablet, desktop, drie thema's, RTL, 200% tekstgrootte,
+precies één Edge, voorbereiding zonder mutatie, heropenen, echte opslag,
+afgeschermde toegang, geweigerde locatie en ongeldige of mislukte antwoorden.
+Beelden staan in `.review/thuis-beelden/`.
+
+Dit is lokale scherm- en domeinvalidatie. Fysieke apparaten, bezorging buiten
+RTG en productie-/releasekwalificatie van EAP, Edge en Trust Anchor vallen
+niet onder deze bewijslast.
+
+Build (`.review/thuis-build-release.log`), de DS-controle met 249 schermen
+(`.review/thuis-ds-release.log`) en alle 78 repositoryregels
+(`.review/thuis-check-final.log`) slagen. De bestaande melding over 912
+vervallen APPWERKT-bewijzen blijft zichtbaar en wordt niet als releasebewijs
+gepresenteerd.

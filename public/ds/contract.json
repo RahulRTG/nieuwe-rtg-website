@@ -203,7 +203,8 @@
     "verkenning",
     "loket",
     "bedrijfsborden",
-    "identiteitsregie"
+    "identiteitsregie",
+    "thuisbediening"
   ],
   "themabaar": [
     "--ds-grond",
@@ -547,6 +548,8 @@
     "public/apps/techniek.html": "test/bedrijfsborden-ds.e2e.js",
     "public/apps/scherm.html": "test/bedrijfsborden-ds.e2e.js",
     "public/apps/rtgid.html": "test/identiteitsregie-ds.e2e.js",
-    "public/apps/mijn-relaties.html": "test/identiteitsregie-ds.e2e.js"
+    "public/apps/mijn-relaties.html": "test/identiteitsregie-ds.e2e.js",
+    "public/apps/home.html": "test/thuisbediening-ds.e2e.js",
+    "public/apps/foundation/veilig.html": "test/thuisbediening-ds.e2e.js"
   }
 }

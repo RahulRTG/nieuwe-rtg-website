@@ -62,6 +62,7 @@ function maakVoorzieningen() {
   };
   const FOTO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
   // een Word-bestand van een alinea, gemaakt met de schrijver van RTG Office
+  const OPNAME = 'data:audio/webm;base64,' + Buffer.from('1a45dfa380185380678a1654ae6b85ae83838102', 'hex').toString('base64'); // het kleinste geluidsspoor dat de keuring herkent
   const VRAGEN = 'data:text/xml;base64,' + Buffer.from('<quiz><question type="shortanswer"><questiontext><text>2 + 2 =</text></questiontext><answer fraction="100"><text>4</text></answer></question></quiz>').toString('base64');
   const WORD = 'data:application/zip;base64,' + require('../../server/kern/office/zip').pak({
     'word/document.xml': '<w:document xmlns:w="w"><w:body><w:p><w:r><w:t>Een korte uitleg.</w:t></w:r></w:p></w:body></w:document>' }).toString('base64');
@@ -117,6 +118,11 @@ function maakVoorzieningen() {
     [p('opdracht/bijlage/toon')]: vanKind,
     [p('opdracht/bijlage/wis')]: vanLeraar,
     [p('opdracht/bijlage/lees')]: vanLeraar,
+    [p('opdracht/feedback-opname')]: vak(async (x) => {
+      const { opdrachtId } = await ingeleverd(x);
+      const o = (await x.roep('/school/opdracht/lijst', x.leraar)).opdrachten.find(q => q.id === opdrachtId);
+      return { opdrachtId, inzendingId: o.inzendingen[0].id, over: 'Ik zeg dat het goed is.', dataUrl: OPNAME };
+    }),
     [p('opdracht/beoordeel')]: vak(async (x) => {
       const { opdrachtId } = await ingeleverd(x);
       const o = (await x.roep('/school/opdracht/lijst', x.leraar)).opdrachten.find(q => q.id === opdrachtId);

@@ -126,3 +126,55 @@ test('van opnemen tot nakijken: versleuteld bewaard, alleen voor wie erbij hoort
   assert.match((await mijn()).bijlagen[1].weg, /leraar/);
   assert.deepEqual((await mijn()).bijlagen.map(b => b.over), ['Ik lees bladzijde 3 voor.', undefined], 'de beschrijving gaat met de opname weg');
 });
+
+test('gesproken feedback: pas te horen met het oordeel, altijd met woorden, en alleen voor wie erbij hoort', async () => {
+  const opdrachtId = await opdracht({ magBijlagen: false });
+  assert.equal((await inleveren(0, opdrachtId, 'Mijn werk.')).status, 200);
+  const inz = async () => (await kl('/api/foundation/school/opdracht/lijst')).body.opdrachten.find(o => o.id === opdrachtId).inzendingen[0].id;
+  const inzendingId = await inz(), voor = bestanden().length;
+  const spreek = (buf, mime, over, extra) => kl('/api/foundation/school/opdracht/feedback-opname', Object.assign({ opdrachtId, inzendingId, dataUrl: url(buf, mime), over }, extra));
+  const zin = 'Ik zeg dat je inleiding sterk is.';
+  assert.match((await spreek(B.geluidWebm, 'audio/webm', '')).body.error, /niet kan horen/);
+  assert.equal((await spreek(Buffer.from('geen opname, maar tekst'), 'audio/webm', zin)).status, 400);
+  assert.equal((await spreek(B.geluidWebm, 'audio/webm', zin, { klasCode: klas2.code })).status, 404);
+  assert.equal((await kind(0, '/api/foundation/school/opdracht/feedback-opname', { opdrachtId, inzendingId, dataUrl: url(B.geluidWebm, 'audio/webm'), over: zin })).status, 403, 'een leerling spreekt niets in');
+  const a = await spreek(B.geluidWebm, 'audio/webm', zin), v = await spreek(B.videoWebm, 'video/webm', 'Ik wijs je tweede alinea aan.');
+  assert.deepEqual([a.body.bijlage && a.body.bijlage.soort, v.body.bijlage && v.body.bijlage.soort], ['geluid', 'video'], JSON.stringify([a.body, v.body]));
+  assert.equal((await spreek(B.geluidWebm, 'audio/webm', zin)).body.bijlage.id, a.body.bijlage.id, 'dezelfde opname is dezelfde');
+  assert.equal(bestanden().length, voor + 2);
+
+  const id = a.body.bijlage.id;
+  assert.deepEqual((await mijn(0, opdrachtId)).gesproken, [], 'nog niet vastgelegd');
+  assert.equal((await toon(0, opdrachtId, id)).status, 404);
+  assert.equal((await lees(opdrachtId, id)).status, 200, 'de leraar luistert terug');
+  assert.equal((await kind(0, '/api/foundation/school/opdracht/bijlage/weg', { opdrachtId, bijlageId: id })).status, 404, 'de leerling haalt hem niet weg');
+
+  const beoordeel = (extra) => kl('/api/foundation/school/opdracht/beoordeel', Object.assign({ opdrachtId, inzendingId }, extra));
+  assert.equal((await beoordeel({ terug: true })).status, 200, 'gesproken uitleg is ook uitleg');
+  assert.deepEqual((await mijn(0, opdrachtId)).gesproken.map(b => [b.soort, b.over]), [['geluid', zin], ['video', 'Ik wijs je tweede alinea aan.']]);
+  assert.match((await toon(0, opdrachtId, id)).body.dataUrl, /^data:audio\/webm;base64,/);
+  assert.equal((await ouder(0, '/api/foundation/school/opdracht/bijlage/toon', { opdrachtId, bijlageId: id })).status, 200);
+  assert.equal((await toon(1, opdrachtId, id)).status, 404, 'een klasgenoot niet');
+  assert.equal((await spreek(B.geluidMp4, 'audio/mp4', zin)).status, 409, 'het werk ligt nu bij de leerling');
+
+  // later alsnog iets inspreken: bij hetzelfde oordeel gaat het ook door
+  await inleveren(0, opdrachtId, 'Mijn betere werk.');
+  assert.equal((await beoordeel({ cijfer: 8, feedback: 'Mooi.' })).status, 200);
+  assert.equal((await spreek(B.geluidMp4, 'audio/mp4', zin)).status, 200);
+  assert.equal((await mijn(0, opdrachtId)).gesproken.length, 2);
+  assert.equal((await spreek(B.videoWebm, 'video/webm', 'Een andere zin hierbij.')).status, 200, 'dezelfde opname telt niet mee voor de grens');
+  assert.equal((await beoordeel({ cijfer: 8, feedback: 'Mooi.' })).body.ongewijzigd, false);
+  assert.equal((await mijn(0, opdrachtId)).gesproken.length, 3);
+  assert.equal((await kl('/api/foundation/school/opdracht/bijlage/wis', { opdrachtId, bijlageId: id })).status, 200);
+  assert.match((await mijn(0, opdrachtId)).gesproken[0].weg, /leraar/);
+  assert.equal(bestanden().length, voor + 2);
+});
+
+test('gesproken feedback verloopt na het oordeel, en wat nooit doorging veel eerder', () => {
+  const dag = 86400000, t = Date.parse('2027-06-01'), iso = (n) => new Date(t - n * dag).toISOString();
+  const o = { bijlagen: { b: { id: 'b', voor: 'w', vrij: true, klaar: true, ref: 'x', at: iso(20) } }, werk: { w: { id: 'w', versies: [], beoordeling: { at: iso(100) } } } };
+  assert.equal(R.verlopen(o, o.bijlagen.b, t, 180), false);
+  assert.equal(R.verlopen(o, o.bijlagen.b, t, 90), true);
+  o.bijlagen.b.vrij = false;
+  assert.equal(R.verlopen(o, o.bijlagen.b, t, 180), true, 'na een week stil gewist');
+});

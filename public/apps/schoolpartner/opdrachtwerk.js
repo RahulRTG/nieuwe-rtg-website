@@ -35,6 +35,7 @@ window.SPart.opdrachtwerk = function (oid, wid, TEGEN, klaar) {
       }).join('') +
       '<textarea class="ds-schoolschrijf veld h-mt50" id="opdFeedback" rows="3" maxlength="2000" placeholder="Feedback" aria-label="Feedback">' +
         esc(b.feedback || (w.stand === 'terug' && r.body.inzending.terug ? r.body.inzending.terug.feedback : '')) + '</textarea>' +
+      P.gesproken.vak(w, bijlagen) +
       '<div class="rij h-mt50"><input class="veld h-kolom9" id="opdCijfer" type="number" min="1" max="10" step="0.1" placeholder="Cijfer" aria-label="Cijfer" value="' + (b.cijfer || '') + '">' +
       '<span class="stil" id="opdVoorstel"></span>' +
       (w.stand === 'terug' ? '<span class="tag">wacht op een nieuwe versie</span>'
@@ -45,7 +46,9 @@ window.SPart.opdrachtwerk = function (oid, wid, TEGEN, klaar) {
           '<label class="stil"><input type="checkbox" data-tegen="' + esc(f.id) + '"' + (TEGEN[oid].indexOf(f.id) >= 0 ? ' checked' : '') + '> tegenhouden</label></div>';
       }).join('') + '</div>';
 
-    vak.querySelectorAll('[data-bijlees]').forEach(function (k) {
+    bindKijk(vak); bindWis(vak);
+    P.gesproken.bind(vak, oid, wid, bijlagen, function (plek) { bindKijk(plek); bindWis(plek); });
+    function bindKijk(deel) { deel.querySelectorAll('[data-bijlees]').forEach(function (k) {
       k.addEventListener('click', function () {
         var plek = k.parentNode.nextElementSibling;
         if (plek.firstChild) { plek.textContent = ''; return; }
@@ -54,10 +57,10 @@ window.SPart.opdrachtwerk = function (oid, wid, TEGEN, klaar) {
           window.toonSchoolbijlage(r2.body, plek);
         });
       });
-    });
-    vak.querySelectorAll('[data-bijwis]').forEach(function (k) {
+    }); }
+    function bindWis(deel) { deel.querySelectorAll('[data-bijwis]').forEach(function (k) {
       k.addEventListener('click', function () {
-        if (!window.confirm('Deze bijlage voorgoed weghalen? De leerling ziet dat u dat deed.')) return;
+        if (!window.confirm(k.closest('[data-gesproken]') ? 'Deze opname voorgoed weghalen?' : 'Deze bijlage voorgoed weghalen? De leerling ziet dat u dat deed.')) return;
         kl('/school/opdracht/bijlage/wis', { opdrachtId: oid, bijlageId: k.dataset.bijwis }).then(function (r2) {
           if (r2.body.error) return meld(r2.body.error);
           meld('De bijlage is weg.');
@@ -67,7 +70,7 @@ window.SPart.opdrachtwerk = function (oid, wid, TEGEN, klaar) {
           rij.firstChild.textContent += ': weggehaald door de leraar';
         });
       });
-    });
+    }); }
 
     function scores() {
       var uit = {};

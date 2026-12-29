@@ -50,6 +50,7 @@ const SLEUTELS = {
   'POST /api/foundation/school/opdracht/bijlage/kies': { nietIdempotent: true,
     waarom: 'de route herkent dezelfde foto aan de inhoud en geeft dan dezelfde bijlage terug, zolang die er nog is' },
   'POST /api/foundation/school/opdracht/bijlage/weg': { nietIdempotent: true, waarom: 'zet een stand: weg blijft weg, en de poort hoort elke keer te kijken' },
+  'POST /api/foundation/school/opdracht/feedback-opname': { nietIdempotent: true, waarom: 'dezelfde opname wordt herkend aan zijn inhoud, en het bestand staat buiten de database' },
   'POST /api/foundation/school/opdracht/bijlage/wis': { nietIdempotent: true, waarom: 'zet een stand: weg blijft weg, en de poort hoort elke keer te kijken' },
   'POST /api/foundation/school/directie/bijlagetermijn': { nietIdempotent: true, waarom: 'zet een stand, en telt elke keer opnieuw hoeveel bijlagen er dan verdwijnen' },
   'POST /api/foundation/school/opdracht/bijlage/toon': { leest: true },

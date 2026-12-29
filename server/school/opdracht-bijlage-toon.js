@@ -25,8 +25,9 @@ module.exports = (sctx, { opdrachtVan, opslag, dicht }) => {
     const v = klasLeerling(req, res, false); if (!v) return;
     const x = opdrachtVan(v.k, req, res); if (!x) return;
     const b = eigenVeld(x.o.bijlagen || {}, String(req.body.bijlageId || ''));
-    const w = b && R.werkMet(x.o, b.id);
-    if (!b || !(b.door === v.l.sleutel || (w && w.leden.includes(v.l.sleutel)))) return res.status(404).json({ error: 'Bijlage niet gevonden.' });
+    const w = b && R.werkBij(x.o, b);
+    // feedback die de leraar nog niet doorgaf, bestaat voor de leerling niet
+    if (!b || (b.voor && !b.vrij) || !(b.door === v.l.sleutel || (w && w.leden.includes(v.l.sleutel)))) return res.status(404).json({ error: 'Bijlage niet gevonden.' });
     return stuur(res, b);
   });
 
@@ -35,7 +36,7 @@ module.exports = (sctx, { opdrachtVan, opslag, dicht }) => {
     const k = klasVan(req, res); if (!k) return;
     const x = opdrachtVan(k, req, res); if (!x) return;
     const b = eigenVeld(x.o.bijlagen || {}, String(req.body.bijlageId || ''));
-    if (!b || !R.werkMet(x.o, b.id)) return res.status(404).json({ error: 'Bijlage niet gevonden.' });
+    if (!b || !R.werkBij(x.o, b)) return res.status(404).json({ error: 'Bijlage niet gevonden.' });
     return stuur(res, b);
   });
 };

@@ -4,9 +4,9 @@
 window.SPart = window.SPart || {};
 window.SPart.watals = function (vak, vraag, esc, meld) {
   'use strict';
-  var gegevens = null;
-  var euro = function (c) { return (c / 100).toLocaleString('nl-NL', { style: 'currency', currency: 'EUR' }); };
-  var getal = function (n) { return Number(n).toLocaleString('nl-NL'); };
+  var gegevens = null, taal = document.documentElement.lang || undefined;
+  var euro = function (c) { return (c / 100).toLocaleString(taal, { style: 'currency', currency: 'EUR' }); };
+  var getal = function (n) { return Number(n).toLocaleString(taal); };
   var meer = function (n, een, veel) { return getal(n) + ' ' + (n === 1 ? een : veel); };
   var rij = function (links, rechts) { return '<div class="item"><span>' + links + '</span><span class="stil">' + rechts + '</span></div>'; };
   var invoer = function (id, label, hint) {

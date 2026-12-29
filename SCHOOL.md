@@ -42,7 +42,7 @@ Gemeten op 19 augustus 2026, na de schermenronde van deze dag.
 |---|---|---|
 | schooladministratie (server) | 104 modules, **272 endpoints** | `server/school/` |
 | schermen | leraar, directie, gezin, campus, bibliotheek | `public/apps/schoolpartner*`, `public/apps/foundation/school*` |
-| dekking | **272 van 272** endpoints verantwoord (269 met een scherm, 3 in OPEN) | `test/schoolschermen.test.js` |
+| dekking | **274 van 274** endpoints verantwoord (271 met een scherm, 3 in OPEN) | `test/schoolschermen.test.js` |
 | rollen en rechten | 15 rollen, recht per handeling, inzagejournaal met verplichte reden | `school/rollen.js` |
 | leerstofmotor | **195 leerdoelen** (181 met eigen opgaven, 14 met een opdracht), 71 opgavengeneratoren, referentieniveaus 1F-4F | `kern/leerstof*.js` |
 | de Fabric | voorkennisgraaf, meerdere uitlegvormen en een eigen meting per doel, gekeurd bij het opstarten | `kern/leerstof-fabric.js` |
@@ -406,7 +406,7 @@ worden -- door de school, door ons, door een toezichthouder.
 | Een AI-tekst die iets vaststelt wordt gemeld | keuring op besluitende zinsdelen | **ja** -- de tekst wordt gemeld, niet stil bijgeschaafd |
 | Geen hulpvraag raakt zoek | SLA + opvolgbewijs | **ja** sinds 19 augustus 2026 (`test/opvolging.test.js`), met mutatie beproefd |
 | 114 talen | vertaaldekking, gerekend uit de tabel zelf | **dekking ja** (`test/taaldekking.test.js`): 114 talen in het register, 113 van de 113 doeltalen met alle 30 kernwoorden; **kwaliteit ongemeten** -- er is nog nooit een spreker langs deze tabel gelopen |
-| Elk endpoint heeft een scherm | registertoets | **ja**, 272 van 272 (gemeten 29 december 2026; 269 met een scherm, 3 met naam en reden in OPEN -- zie test/schoolschermen.test.js) |
+| Elk endpoint heeft een scherm | registertoets | **ja**, 274 van 274 (gemeten 29 december 2026; 271 met een scherm, 3 met naam en reden in OPEN -- zie test/schoolschermen.test.js) |
 | Een leerling ziet vooraf waarop wordt gelet | rubric in het antwoord vóór het inleveren | **ja** (`test/schoollesruimte.test.js`) |
 | Anoniem beoordelen lekt geen naam | geen naam en geen sleutel in lijst of inzending tot het oordeel er is | **ja** (`test/schoollesruimte.test.js`) |
 | Feedback van een klasgenoot gaat eerst langs de leraar | niets bereikt een leerling vóór de vrijgave | **ja** (`test/schoollesruimte.test.js`) |
@@ -1118,6 +1118,14 @@ staat in `school/bijlage-opname.js`; bewaren, tonen en wissen gaan als bij een f
 - **Beproefd** met opnames uit Chromium en met kleine bestanden uit ffmpeg. Een
   iPhone en Firefox zijn niet geprobeerd. Een opname uit de ene browser speelt soms
   niet in een oude andere; dan staat er een download.
+
+### Gesproken feedback van de leraar
+
+Bij het nakijken neemt de leraar geluid of video op, met dezelfde opnameknop als de
+leerling (`public/shared/schoolopname.js`). De regels staan in
+`school/opdracht-gesproken.js`: een zin in woorden is verplicht, hooguit drie opnames
+per werk, en de leerling hoort ze pas als het oordeel is vastgelegd of het werk
+teruggaat. Bewaren en wissen gaan als bij een bijlage van de leerling.
 
 ### Bestaand lesmateriaal invoeren
 

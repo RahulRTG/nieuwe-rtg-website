@@ -68,6 +68,7 @@ const CONTRACTEN = Object.fromEntries([
   zet('opdracht/peer-geef', LEERLING, 'schrijft alleen zolang er nog niets staat, daarna 409; de herhaling zelf is niet apart gemeten'),
   zetBij('opdracht/bijlage/kies', LEERLING, 'dezelfde foto een tweede keer geeft dezelfde bijlage terug en geen tweede bestand'),
   zetBij('opdracht/bijlage/weg', LEERLING, 'de tweede keer staat hij al op weg; er blijft geen bestand over'),
+  zetBij('opdracht/feedback-opname', KLAS, 'dezelfde opname een tweede keer geeft dezelfde terug en geen tweede bestand (test/schoolopname.test.js)'),
   zetBij('opdracht/bijlage/wis', KLAS, 'de tweede keer staat hij al op weg; er blijft geen bestand over'),
   zetBij('directie/bijlagetermijn', DIRECTIE, 'dezelfde termijn een tweede keer geeft ongewijzigd en geen tweede regel in het journaal'),
   leestWatals,

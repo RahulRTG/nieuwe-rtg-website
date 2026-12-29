@@ -63,6 +63,10 @@ function keurVoor(o, buf, mime) {
 const alle = (o) => Object.values(o.bijlagen || {});
 const leeft = (b) => !!(b && b.klaar && b.ref && !b.wissen);
 const werkMet = (o, id) => inzendingen(o).find(w => w.versies.some(v => (v.bijlagen || []).includes(id))) || null;
+/* Gesproken feedback van de leraar staat bij dezelfde bijlagen, met `voor`: het
+   werk waar zij over gaat. Pas met het oordeel of het terugsturen is zij `vrij`. */
+const werkBij = (o, b) => (b.voor ? (Object.hasOwn(o.werk || {}, b.voor) ? o.werk[b.voor] : null) : werkMet(o, b.id));
+const gesproken = (o, w) => alle(o).filter(b => b.voor === w.id && b.klaar);
 // de eigen bijlagen die nog in geen enkele versie zitten
 const klaargezet = (o, sleutel) => alle(o).filter(b => b.door === sleutel && leeft(b) && !werkMet(o, b.id));
 
@@ -72,14 +76,15 @@ const REDEN = { leerling: 'weggehaald door de leerling', leraar: 'weggehaald doo
 const toonbaar = (o, ids) => (ids || []).map(id => {
   const b = Object.hasOwn(o.bijlagen || {}, id) ? o.bijlagen[id] : null;
   const uit = { id, soort: b ? b.soort : 'foto', weg: leeft(b) ? null : REDEN[b && b.wissen] || 'niet meer beschikbaar' };
+  if (b && b.voor) uit.vrij = !!b.vrij;
   if (!uit.weg && b.over) uit.over = b.over; // wat er te horen of te zien is, in woorden
   return uit;
 });
 
 function verlopen(o, b, t, naOordeel) {
   const na = (iso, dagen) => t - Date.parse(iso) > dagen * DAG;
-  const w = werkMet(o, b.id);
-  if (!w) return na(b.at, TERMIJN.nietIngeleverd);
+  const w = werkBij(o, b);
+  if (!w || (b.voor && !b.vrij)) return na(b.at, TERMIJN.nietIngeleverd);
   return w.beoordeling ? na(w.beoordeling.at, naOordeel || TERMIJN.naOordeel) : na(b.at, TERMIJN.zonderOordeel);
 }
 
@@ -97,5 +102,5 @@ function kies(o, w, sleutel, ruw) {
   return { ids };
 }
 
-module.exports = { keurBytes, keurVoor, opnameVan, magIets, alle, leeft, werkMet, klaargezet, toonbaar, verlopen, kies,
+module.exports = { keurBytes, keurVoor, opnameVan, magIets, alle, leeft, werkMet, werkBij, gesproken, klaargezet, toonbaar, verlopen, kies,
   PER_VERSIE, PER_LEERLING, MAX_BYTES, TERMIJN, KEUZES, inWoorden, termijnVan };

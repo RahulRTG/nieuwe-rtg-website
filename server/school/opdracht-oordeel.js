@@ -3,6 +3,7 @@
 const { randomInt } = require('node:crypto');
 const { leesScores, voorstel } = require('../kern/rubric');
 const { verdeel, MINIMUM_PEER } = require('../kern/opdracht');
+const { gesproken, leeft } = require('./bijlage-regels');
 
 // Fisher-Yates met een echte bron: een voorspelbare kring is geen anonieme kring
 function schud(rij) {
@@ -45,11 +46,16 @@ module.exports = (sctx, { opdrachtVan }) => {
     if (!w) return res.status(404).json({ error: 'Inzending niet gevonden.' });
     const feedback = schoon(req.body.feedback, 2000);
     const door = beoordelaar(k, req.body);
+    /* Gesproken feedback gaat mee met het oordeel, en telt als feedback: er
+       staat altijd in woorden bij wat er gezegd wordt. */
+    const stem = gesproken(o, w).filter(leeft), nieuweStem = stem.filter(b => !b.vrij);
+    const geefVrij = () => { for (const b of nieuweStem) b.vrij = true; };
 
     if (req.body.terug === true) {
       if (w.stand === 'beoordeeld') return res.status(409).json({ error: 'Dit werk is al beoordeeld; stel het oordeel bij in plaats van het terug te sturen.' });
-      if (!feedback) return res.status(400).json({ error: 'Schrijf erbij wat er beter kan. Terug zonder uitleg helpt niemand.' });
+      if (!feedback && !nieuweStem.length) return res.status(400).json({ error: 'Schrijf erbij wat er beter kan. Terug zonder uitleg helpt niemand.' });
       w.stand = 'terug'; w.terug = { feedback, door, at: nu() };
+      geefVrij();
       save();
       return res.json({ ok: true, stand: 'terug' });
     }
@@ -61,14 +67,17 @@ module.exports = (sctx, { opdrachtVan }) => {
     const wil = req.body.cijfer;
     const cijfer = wil == null || wil === '' ? null : Math.round(Number(wil) * 10) / 10;
     if (cijfer !== null && !(cijfer >= 1 && cijfer <= 10)) return res.status(400).json({ error: 'Een cijfer is van 1 t/m 10.' });
-    if (cijfer === null && !feedback) return res.status(400).json({ error: 'Geef een cijfer, feedback, of allebei.' });
+    if (cijfer === null && !feedback && !stem.length) return res.status(400).json({ error: 'Geef een cijfer, feedback, of allebei.' });
 
     /* Twee keer tikken is geen tweede oordeel. Is het hetzelfde en staat het
        cijfer nog in het boek, dan verandert er niets, ook geen tijdstip. */
     const oud = w.beoordeling, nieuw = { scores: sc.scores, feedback, cijfer, door };
     const inBoek = cijfer === null || (k.cijfers || []).some(c => c.inzendingId === w.id);
-    if (oud && inBoek && JSON.stringify(Object.assign({}, oud, { at: 0 })) === JSON.stringify(Object.assign({}, nieuw, { at: 0 })))
-      return res.json({ ok: true, stand: w.stand, cijfer, voorstel: vs, ongewijzigd: true });
+    if (oud && inBoek && JSON.stringify(Object.assign({}, oud, { at: 0 })) === JSON.stringify(Object.assign({}, nieuw, { at: 0 }))) {
+      if (nieuweStem.length) { geefVrij(); save(); }
+      return res.json({ ok: true, stand: w.stand, cijfer, voorstel: vs, ongewijzigd: !nieuweStem.length });
+    }
+    geefVrij();
     w.stand = 'beoordeeld'; w.terug = null;
     w.beoordeling = Object.assign(nieuw, { at: nu() });
     /* Bijstellen VERVANGT het cijfer in het boek; een tweede regel zou dubbel

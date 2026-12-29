@@ -78,7 +78,7 @@ module.exports = ({ crypto, save, findSupplier, bewerkCollectie, bonnen, bonErbi
     const oud = Date.now() - Date.parse(bon.kwijting.at);
     if (eigen && oud < HERHAALD_MS) return { ok: true, sale: eigen, herhaald: true };
     return { status: 409, code: 'AL_BETAALD', error: 'Deze klant betaalde precies dit mandje ' + geleden(oud) + ' al: ' +
-      inEuro(bon.total) + '. Reken het alleen nog eens af als het een tweede verkoop is.' };
+      inEuro(bon.total) + '.' };
   }
 
   /* `hervat`: deze bon lag al vast, dus eerst de vraag wat er van zijn betaling geworden is. */

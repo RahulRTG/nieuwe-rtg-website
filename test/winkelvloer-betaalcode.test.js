@@ -112,7 +112,7 @@ async function eindeMislukt(k, code, extra) {
 }
 const vraagt = (r, wanneer) => {
   assert.deepEqual([r.status, r.body.code], [409, 'AL_BETAALD']);
-  assert.match(r.body.error, new RegExp('^Deze klant betaalde precies dit mandje ' + wanneer + ' al: € 40,00\\. Reken het alleen nog eens af als het een tweede verkoop is'));
+  assert.match(r.body.error, new RegExp('^Deze klant betaalde precies dit mandje ' + wanneer + ' al: € 40,00\\.$'));
 };
 /* Het antwoord valt weg: het grootboek boekte, en de kassa hoorde het niet. */
 async function wegval(k, code, extra) {
@@ -217,13 +217,15 @@ test('sluiten twee pogingen dezelfde bon tegelijk, dan is er een factuur, en hoo
   vraagt(await k.koop(await k.code()), 'zojuist');   // en wie het toch doet, betaalt niet nog eens
   eenVerkoop(k);
 });
-test('was een ander net eerder klaar met deze bon, dan is dat gewoon goed', async t => {
-  const k = await winkel(t), code = await k.code();
-  await eindeMislukt(k, code);
-  let ander; k.ogen.vanBon = async (a, echt) => { const u = await echt(); k.ogen.vanBon = null; ander = await k.koop(code); return u; };
-  const r = await k.koop(code);
-  assert.deepEqual([ander.status, r.status, r.body.herhaald], [200, 200, true]);
-  eenVerkoop(k);
+test('was een ander net eerder klaar met deze bon, hier of op een andere server, dan is dat gewoon goed', async t => {
+  const sluit = d => { const b = d.MODE[0]; b.kwijting = { at: new Date().toISOString(), codes: [b.betaling.code], merk: 'daar' }; b.betaler = 'Kobalt'; delete b.betaling; };
+  for (const klaar of [(k, code) => k.koop(code), k => k.ander('posSales', sluit)]) {
+    const k = await winkel(t), code = await k.code();
+    await eindeMislukt(k, code);
+    k.ogen.vanBon = async (a, echt) => { const u = await echt(); k.ogen.vanBon = null; await klaar(k, code); return u; };
+    const r = await k.koop(code);
+    assert.deepEqual([r.status, r.body.herhaald, k.open(), k.voorraad(), k.geld()], [200, true, 0, 4, [vanKobalt]]);
+  }
 });
 test('sluit de klant de bon terwijl een manager hem terugdraait, dan gebeurt er een van de twee', async t => {
   const k = await winkel(t), code = await k.code();

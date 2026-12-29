@@ -8143,6 +8143,7 @@
       "server/routes/member/handel/uitjes.js",
       "server/routes/member/handel/vastgoed.js",
       "server/routes/member/handel/winkel.js",
+      "server/routes/member/herstelkanaal.js",
       "server/routes/member/kopen/tickets.js",
       "server/routes/member/onderneming-geld.js",
       "server/routes/member/onderneming.js",

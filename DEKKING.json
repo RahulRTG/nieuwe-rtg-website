@@ -1,10 +1,10 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2026-12-29T15:58:49.228Z",
-    "commit": "ac284e65f4e49e0de6f8c1e7e1bf54f271ee6a14",
+    "op": "2026-12-29T19:46:56.687Z",
+    "commit": "a12ed94692bc8a5d549280b53964daacd6422f3f",
     "broncommit": null,
-    "routesToen": 5807
+    "routesToen": 5811
   },
   "herkomst": {
     "soort": "geimporteerde-waarnemingsunie",
@@ -13,13 +13,13 @@
     "bestanden": [
       {
         "pad": "dekking-bestaand.lijst",
-        "bytes": 187981,
-        "sha256": "8892bc007bb14942ec8ca7c34befbb2e0884c4712828719e9c8d91a0476e27f0"
+        "bytes": 188251,
+        "sha256": "d37277f84e4756b7ab13d42adb74c3b5660ec5fc2c7a1473fe0b37fe7b1d7188"
       },
       {
-        "pad": "dekking-835-terugboeken.lijst",
-        "bytes": 32669,
-        "sha256": "7782c63ca42db221bf812fe2d31161f5945285893db1275d904a571b2fa6febb"
+        "pad": "dekking-geldherstel.lijst",
+        "bytes": 22772,
+        "sha256": "1f6634b2f9d42e898ba0a3b15d5fd70fd78807b8f7e48ba001c8ddf5b9de751b"
       }
     ],
     "suiteStatus": null
@@ -2507,6 +2507,7 @@
     "POST /api/office/asset/aanvraag/beslis",
     "POST /api/office/asset/aanvragen",
     "POST /api/office/asset/fees",
+    "POST /api/office/asset/fees/opties",
     "POST /api/office/asset/overzicht",
     "POST /api/office/asset/terugkoop",
     "POST /api/office/asset/terugkoop/opties",
@@ -2865,6 +2866,8 @@
     "POST /api/office/pay/bewijs",
     "POST /api/office/pay/factuurcorrectie",
     "GET /api/office/pay/factuurcorrectie/gronden",
+    "POST /api/office/pay/factuurcorrectie/opties",
+    "POST /api/office/pay/factuurcorrectie/zoek",
     "POST /api/office/payroll/aangifte",
     "POST /api/office/payroll/aangifte/aansluiting",
     "POST /api/office/payroll/aangifte/indienen",
@@ -2904,6 +2907,7 @@
     "POST /api/office/prijsgarantie/afwijzen",
     "POST /api/office/prijsgarantie/erken",
     "POST /api/office/prijsgarantie/rechtzetten",
+    "POST /api/office/rahul",
     "POST /api/office/rampbeeld",
     "POST /api/office/rampbeeld/ai",
     "POST /api/office/rampbeeld/evaluatie",

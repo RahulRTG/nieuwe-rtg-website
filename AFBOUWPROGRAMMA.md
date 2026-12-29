@@ -1817,12 +1817,12 @@ geblokkeerd item zegt welke voorwaarde aantoonbaar vervuld moet zijn. Valt een
 item op dezelfde regel als een gelezen markering, dan wint het besluitbestand.
 
 **De stand bij lezing** (levende getallen uit `APPWERKT.json`, bijgehouden door
-`npm run getallen`): over <!--getal:toezeg.documenten-->184<!--/getal-->
-documenten zijn er <!--getal:toezeg.toegezegd-->898<!--/getal--> onderdelen
+`npm run getallen`): over <!--getal:toezeg.documenten-->188<!--/getal-->
+documenten zijn er <!--getal:toezeg.toegezegd-->937<!--/getal--> onderdelen
 `toegezegd`, <!--getal:toezeg.afgewezen-->20<!--/getal-->
-`afgewezen-met-grens`, <!--getal:toezeg.besluit-->89<!--/getal-->
+`afgewezen-met-grens`, <!--getal:toezeg.besluit-->94<!--/getal-->
 `vraagt-besluit` en <!--getal:toezeg.extern-->10<!--/getal--> `extern`.
-Daarnaast liggen er <!--getal:toezeg.proza-->221<!--/getal--> markeringen in
+Daarnaast liggen er <!--getal:toezeg.proza-->238<!--/getal--> markeringen in
 lopende tekst die bewust niet zijn gelezen.
 
 **Wat hij niet is.** Geen tweede belofteregister: `BELOFTE.json` zegt of de

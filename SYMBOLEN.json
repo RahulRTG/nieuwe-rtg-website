@@ -3,8 +3,8 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-29",
-  "commit": "ac284e65",
-  "seconden": 9.8,
+  "commit": "a12ed946",
+  "seconden": 10.5,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -379,6 +379,10 @@
     "public/apps/isolatie-ontsluiting.js",
     "public/apps/isolatie-tabellen.js",
     "public/apps/isolatie.js",
+    "public/apps/kantoor-geld/context.js",
+    "public/apps/kantoor-geld/factuur.js",
+    "public/apps/kantoor-geld/kern.js",
+    "public/apps/kantoor-geld/overig.js",
     "public/apps/kantoren-atelier3d.js",
     "public/apps/kantoren-collectieboek.js",
     "public/apps/kantoren-reisteruggave.js",
@@ -1252,7 +1256,9 @@
     "public/shared/interface/world-presentation.js",
     "public/shared/interface/world-widget-copy.js",
     "public/shared/interface/world-widget-data.js",
+    "public/shared/interface/world-widget-geld.js",
     "public/shared/interface/world-widget-live.js",
+    "public/shared/interface/world-widget-nodig.js",
     "public/shared/interface/world-widget-surfaces.js",
     "public/shared/ios.js",
     "public/shared/ios/ios-01.js",
@@ -1328,6 +1334,10 @@
     "public/shared/rahul-tab-entry/01.js",
     "public/shared/rahul-tab.js",
     "public/shared/rahul-tab/approval.js",
+    "public/shared/rahul-tab/brengen.js",
+    "public/shared/rahul-tab/brengen/01-zoek.js",
+    "public/shared/rahul-tab/brengen/02-aankomst.js",
+    "public/shared/rahul-tab/brengen/03-reis.js",
     "public/shared/rahul-tab/dialog.js",
     "public/shared/rahul-tab/helpers.js",
     "public/shared/rahul-tab/inkt.js",
@@ -3038,6 +3048,7 @@
     "server/kern/factuurcorrectie-gronden.js",
     "server/kern/factuurcorrectie.js",
     "server/kern/factuurcorrectie/afdracht.js",
+    "server/kern/factuurcorrectie/keur.js",
     "server/kern/factuursaldo.js",
     "server/kern/festival/artiest.js",
     "server/kern/festival/bezetting.js",
@@ -3458,6 +3469,7 @@
     "server/kern/kantoor/tweedehandtekening.js",
     "server/kern/kantoor/uitnodiging.js",
     "server/kern/kantoorgesprek.js",
+    "server/kern/kantoorrahul.js",
     "server/kern/kantoorwereld.js",
     "server/kern/kantoorwissen.js",
     "server/kern/kappen.js",
@@ -4305,6 +4317,7 @@
     "server/kern/onderneming/mallprofiel.js",
     "server/kern/onderneming/meter.js",
     "server/kern/onderneming/offertebouw.js",
+    "server/kern/onderneming/omzetmaand.js",
     "server/kern/onderneming/ontwerper.js",
     "server/kern/onderneming/oprichting.js",
     "server/kern/onderneming/oprichtingsvoorwaarden.js",
@@ -4312,6 +4325,7 @@
     "server/kern/onderneming/pijplijn-opvolging.js",
     "server/kern/onderneming/pijplijn.js",
     "server/kern/onderneming/plan.js",
+    "server/kern/onderneming/ploeg.js",
     "server/kern/onderneming/rechtsvorm-angelsaksisch.js",
     "server/kern/onderneming/rechtsvorm-be.js",
     "server/kern/onderneming/rechtsvorm-de.js",
@@ -5873,6 +5887,7 @@
     "server/lib/mutatiecontracten-geld-tegenboeking.js",
     "server/lib/mutatiecontracten-geld.js",
     "server/lib/mutatiecontracten-geldgrens.js",
+    "server/lib/mutatiecontracten-geldherstel.js",
     "server/lib/mutatiecontracten-gelduit.js",
     "server/lib/mutatiecontracten-gezinsdeur.js",
     "server/lib/mutatiecontracten-gezinstoken.js",
@@ -6518,6 +6533,7 @@
     "server/routes/kantoren/bureaus.js",
     "server/routes/kantoren/connect.js",
     "server/routes/kantoren/doossleutels.js",
+    "server/routes/kantoren/factuurcorrectie.js",
     "server/routes/kantoren/geld.js",
     "server/routes/kantoren/geld/capgezondheid.js",
     "server/routes/kantoren/geld/commercie.js",
@@ -6527,6 +6543,7 @@
     "server/routes/kantoren/integraties-proef.js",
     "server/routes/kantoren/integraties.js",
     "server/routes/kantoren/magnaat-leren.js",
+    "server/routes/kantoren/rahul.js",
     "server/routes/kantoren/redactie.js",
     "server/routes/kantoren/regie-schakel.js",
     "server/routes/kantoren/regie-toegang.js",
@@ -6724,7 +6741,6 @@
     "server/routes/overheid-bieb.js",
     "server/routes/overheid.js",
     "server/routes/papieren-deur.js",
-    "server/routes/pay-correctie.js",
     "server/routes/pay-tegoed.js",
     "server/routes/pay-terug.js",
     "server/routes/pay-waarde.js",
@@ -7514,6 +7530,9 @@
      "pad": "public/apps/juridisch"
     },
     {
+     "pad": "public/apps/kantoor-geld"
+    },
+    {
      "pad": "public/apps/kassa"
     },
     {
@@ -7821,6 +7840,9 @@
     },
     {
      "pad": "public/shared/rahul-tab-entry"
+    },
+    {
+     "pad": "public/shared/rahul-tab/brengen"
     },
     {
      "pad": "public/shared/rahul-tab/style-base"
@@ -8884,18 +8906,18 @@
  },
  "grens": "Dit register kent GEEN symbool-naar-symboolaanroepen: een naam in aanroeppositie is geen verwijzing. De kanten hier zijn require-kanten, en die wijzen naar een bestand dat bestaat.",
  "gemeten": {
-  "bestandenGezien": 7250,
-  "gelezen": 6908,
-  "nietGelezen": 342,
-  "waarvanBundeldeel": 342,
+  "bestandenGezien": 7266,
+  "gelezen": 6922,
+  "nietGelezen": 344,
+  "waarvanBundeldeel": 344,
   "waarvanParsefout": 0,
-  "symbolen": 33775,
-  "bestandenMetUitvoer": 5762,
-  "uitvoerMetNamen": 2584,
+  "symbolen": 33884,
+  "bestandenMetUitvoer": 5769,
+  "uitvoerMetNamen": 2588,
   "uitvoerOnvolledig": 13,
-  "uitvoerZonderNamen": 3165,
-  "zonderUitvoer": 1146,
-  "requireKanten": 11091
+  "uitvoerZonderNamen": 3168,
+  "zonderUitvoer": 1153,
+  "requireKanten": 11112
  },
  "nietGelezen": [
   {
@@ -10321,7 +10343,7 @@
   {
    "bestand": "public/shared/interface/world-desktop-frame/00.js",
    "reden": "bundeldeel: begint middenin een programma en is pas samengevoegd te lezen (scripts/bundel.js)",
-   "melding": "parsefout regel 80: verwacht '}' bij <eof>"
+   "melding": "parsefout regel 83: verwacht '}' bij <eof>"
   },
   {
    "bestand": "public/shared/interface/world-desktop-frame/01.js",
@@ -10396,7 +10418,7 @@
   {
    "bestand": "public/shared/metgezel/metgezel-00.js",
    "reden": "bundeldeel: begint middenin een programma en is pas samengevoegd te lezen (scripts/bundel.js)",
-   "melding": "parsefout regel 67: verwacht '}' bij <eof>"
+   "melding": "parsefout regel 72: verwacht '}' bij <eof>"
   },
   {
    "bestand": "public/shared/metgezel/metgezel-03b.js",
@@ -10429,6 +10451,16 @@
    "melding": "parsefout regel 14: onverwacht token bij \"}\""
   },
   {
+   "bestand": "public/shared/rahul-tab/brengen/01-zoek.js",
+   "reden": "bundeldeel: begint middenin een programma en is pas samengevoegd te lezen (scripts/bundel.js)",
+   "melding": "parsefout regel 92: verwacht '}' bij <eof>"
+  },
+  {
+   "bestand": "public/shared/rahul-tab/brengen/03-reis.js",
+   "reden": "bundeldeel: begint middenin een programma en is pas samengevoegd te lezen (scripts/bundel.js)",
+   "melding": "parsefout regel 110: onverwacht token bij \"}\""
+  },
+  {
    "bestand": "public/shared/rahul-tab/style-base/01-tab-kop.js",
    "reden": "bundeldeel: begint middenin een programma en is pas samengevoegd te lezen (scripts/bundel.js)",
    "melding": "parsefout regel 37: onverwacht token bij <eof>"
@@ -10441,12 +10473,12 @@
   {
    "bestand": "public/shared/rahul-tab-entry/00.js",
    "reden": "bundeldeel: begint middenin een programma en is pas samengevoegd te lezen (scripts/bundel.js)",
-   "melding": "parsefout regel 43: verwacht '}' bij <eof>"
+   "melding": "parsefout regel 44: verwacht '}' bij <eof>"
   },
   {
    "bestand": "public/shared/rahul-tab-entry/01.js",
    "reden": "bundeldeel: begint middenin een programma en is pas samengevoegd te lezen (scripts/bundel.js)",
-   "melding": "parsefout regel 85: onverwacht token bij \"}\""
+   "melding": "parsefout regel 99: onverwacht token bij \"}\""
   },
   {
    "bestand": "public/shared/rahulpoort/rahulpoort-01.js",
@@ -13475,6 +13507,7 @@
     "node:crypto"
    ],
    "gebruiktDoor": [
+    "server/routes/kantoren/rahul.js",
     "server/routes/member/persoonlijk-rahul-handmatig.js",
     "server/routes/member/persoonlijk-rahul.js",
     "server/routes/supplier/ai/index.js"
@@ -13751,6 +13784,7 @@
    "extern": [],
    "gebruiktDoor": [
     "server/opzet/beschikbaarheidsroutes.js",
+    "server/routes/kantoren/rahul.js",
     "server/routes/member/assistent.js",
     "server/routes/member/persoonlijk-rahul-handmatig.js",
     "server/routes/member/persoonlijk-rahul.js",
@@ -38578,6 +38612,7 @@
    ],
    "extern": [],
    "gebruiktDoor": [
+    "server/kern/kantoorrahul.js",
     "server/opzet/aanbouw2.js",
     "server/routes/office/register.js"
    ]
@@ -66695,6 +66730,7 @@
     "server/kern/kantoor/geldbevoegdheid.js",
     "server/kern/kantoor/geldketen/omkeerpoort.js",
     "server/routes/kantoren/bank-incasso-risico.js",
+    "server/routes/kantoren/factuurcorrectie.js",
     "server/routes/kantoren/reisteruggave.js",
     "server/routes/kantoren/terugkoop.js"
    ]
@@ -74910,6 +74946,7 @@
    ],
    "extern": [],
    "gebruiktDoor": [
+    "server/kern/onderneming/ploeg.js",
     "server/routes/staff/collega.js",
     "server/routes/staff/dienst-klok.js",
     "server/routes/staff/dienst.js"
@@ -81542,6 +81579,52 @@
    ]
   },
   {
+   "bestand": "server/kern/factuurcorrectie/keur.js",
+   "symbolen": [
+    {
+     "naam": "ontvangenCenten",
+     "soort": "pijl",
+     "lijn": 14,
+     "geexporteerd": true
+    },
+    {
+     "naam": "keurOpgave",
+     "soort": "functie",
+     "lijn": 16,
+     "geexporteerd": true
+    },
+    {
+     "naam": "keurFactuur",
+     "soort": "functie",
+     "lijn": 24,
+     "geexporteerd": true
+    },
+    {
+     "naam": "kiesbaar",
+     "soort": "pijl",
+     "lijn": 36,
+     "geexporteerd": true
+    }
+   ],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "keurFactuur",
+     "keurOpgave",
+     "kiesbaar",
+     "ontvangenCenten"
+    ]
+   },
+   "requires": [
+    "server/kern/factuurcorrectie-gronden.js"
+   ],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/factuurcorrectie.js",
+    "server/routes/kantoren/factuurcorrectie.js"
+   ]
+  },
+  {
    "bestand": "server/kern/factuurcorrectie-gronden.js",
    "symbolen": [],
    "uitvoer": {
@@ -81556,7 +81639,8 @@
    "extern": [],
    "gebruiktDoor": [
     "server/kern/factuurcorrectie.js",
-    "server/routes/pay-correctie.js"
+    "server/kern/factuurcorrectie/keur.js",
+    "server/routes/kantoren/factuurcorrectie.js"
    ]
   },
   {
@@ -81565,25 +81649,19 @@
     {
      "naam": "maakFactuurCorrectie",
      "soort": "functie",
-     "lijn": 50,
+     "lijn": 51,
      "geexporteerd": true
-    },
-    {
-     "naam": "ontvangenCenten",
-     "soort": "pijl",
-     "lijn": 55,
-     "geexporteerd": false
     },
     {
      "naam": "corrigeerFactuur",
      "soort": "functie",
-     "lijn": 57,
+     "lijn": 54,
      "geexporteerd": false
     },
     {
      "naam": "werk",
      "soort": "pijl",
-     "lijn": 98,
+     "lijn": 88,
      "geexporteerd": false
     }
    ],
@@ -81598,7 +81676,8 @@
    },
    "requires": [
     "server/kern/factuurcorrectie-gronden.js",
-    "server/kern/factuurcorrectie/afdracht.js"
+    "server/kern/factuurcorrectie/afdracht.js",
+    "server/kern/factuurcorrectie/keur.js"
    ],
    "extern": [],
    "gebruiktDoor": [
@@ -101674,6 +101753,58 @@
    "extern": [],
    "gebruiktDoor": [
     "server/opzet/kernlaag6b.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/kantoorrahul.js",
+   "symbolen": [
+    {
+     "naam": "meer",
+     "soort": "pijl",
+     "lijn": 37,
+     "geexporteerd": false
+    },
+    {
+     "naam": "kaal",
+     "soort": "pijl",
+     "lijn": 48,
+     "geexporteerd": false
+    },
+    {
+     "naam": "kamerPlek",
+     "soort": "functie",
+     "lijn": 51,
+     "geexporteerd": false
+    },
+    {
+     "naam": "aandachtTekst",
+     "soort": "functie",
+     "lijn": 62,
+     "geexporteerd": true
+    },
+    {
+     "naam": "antwoord",
+     "soort": "functie",
+     "lijn": 75,
+     "geexporteerd": true
+    }
+   ],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "LET",
+     "PLEKKEN",
+     "SCHERM",
+     "aandachtTekst",
+     "antwoord"
+    ]
+   },
+   "requires": [
+    "server/kern/appgids.js"
+   ],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/routes/kantoren/rahul.js"
    ]
   },
   {
@@ -143501,37 +143632,37 @@
     {
      "naam": "maandStart",
      "soort": "pijl",
-     "lijn": 48,
+     "lijn": 49,
      "geexporteerd": false
     },
     {
      "naam": "cijfers",
      "soort": "functie",
-     "lijn": 53,
+     "lijn": 54,
      "geexporteerd": false
     },
     {
      "naam": "planBron",
      "soort": "functie",
-     "lijn": 89,
+     "lijn": 88,
      "geexporteerd": false
     },
     {
      "naam": "gezondheid",
      "soort": "functie",
-     "lijn": 96,
+     "lijn": 95,
      "geexporteerd": false
     },
     {
      "naam": "geen",
      "soort": "pijl",
-     "lijn": 98,
+     "lijn": 97,
      "geexporteerd": false
     },
     {
      "naam": "dagbeeld",
      "soort": "functie",
-     "lijn": 141,
+     "lijn": 140,
      "geexporteerd": false
     }
    ],
@@ -143545,6 +143676,7 @@
    "requires": [
     "server/kern/onderneming/dagbeeld-acties.js",
     "server/kern/onderneming/meter.js",
+    "server/kern/onderneming/omzetmaand.js",
     "server/kern/tijdzone.js"
    ],
    "extern": [],
@@ -144327,6 +144459,7 @@
     "server/kern/onderneming/oprichting.js",
     "server/kern/onderneming/pijplijn.js",
     "server/kern/onderneming/plan.js",
+    "server/kern/onderneming/ploeg.js",
     "server/kern/onderneming/regie.js",
     "server/kern/onderneming/relaties.js",
     "server/kern/onderneming/simulatie.js",
@@ -144488,6 +144621,36 @@
    "extern": [],
    "gebruiktDoor": [
     "server/kern/vakwerk/pro.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/onderneming/omzetmaand.js",
+   "symbolen": [
+    {
+     "naam": "som",
+     "soort": "pijl",
+     "lijn": 19,
+     "geexporteerd": false
+    },
+    {
+     "naam": "omzetmaand",
+     "soort": "functie",
+     "lijn": 21,
+     "geexporteerd": true
+    }
+   ],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "omzetmaand"
+    ]
+   },
+   "requires": [
+    "server/kern/tijdzone.js"
+   ],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/onderneming/dagbeeld.js"
    ]
   },
   {
@@ -144769,6 +144932,31 @@
    "extern": [],
    "gebruiktDoor": [
     "server/kern/knelpunt/aanvoer-ondernemen.js",
+    "server/kern/onderneming/lagen.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/onderneming/ploeg.js",
+   "symbolen": [
+    {
+     "naam": "ploeg",
+     "soort": "functie",
+     "lijn": 29,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": {
+    "vorm": "functie",
+    "namen": null
+   },
+   "requires": [
+    "server/kern/dienst-opslag.js",
+    "server/kern/payroll/inplanbaar.js",
+    "server/kern/personeel.js",
+    "server/kern/tijdzone.js"
+   ],
+   "extern": [],
+   "gebruiktDoor": [
     "server/kern/onderneming/lagen.js"
    ]
   },
@@ -151998,6 +152186,7 @@
     "server/kern/festival/dienst.js",
     "server/opzet/kernlaag2c.js",
     "server/opzet/kernlaag6.js",
+    "server/opzet/ondernemingslaag.js",
     "server/server.js"
    ]
   },
@@ -152763,6 +152952,7 @@
     "server/kern/beveiliging/rooster/vervallen.js",
     "server/kern/festival/dienst.js",
     "server/kern/mobiliteit/bestuurder.js",
+    "server/kern/onderneming/ploeg.js",
     "server/kern/ov/dienst.js",
     "server/kern/personeel.js",
     "server/opzet/kernlaag2c.js"
@@ -154201,6 +154391,7 @@
    ],
    "extern": [],
    "gebruiktDoor": [
+    "server/kern/onderneming/ploeg.js",
     "server/opzet/kernlaag2c.js",
     "server/server.js"
    ]
@@ -156247,6 +156438,7 @@
     "server/kern/werkplaats.js",
     "server/opzet/kernlaag7.js",
     "server/routes/geldrahul.js",
+    "server/routes/kantoren/rahul.js",
     "server/routes/levenmentor.js",
     "server/routes/member/nieuws.js",
     "server/routes/member/persoonlijk-rahul-stuur.js",
@@ -194179,7 +194371,9 @@
     "server/kern/onderneming/belasting.js",
     "server/kern/onderneming/dagbeeld.js",
     "server/kern/onderneming/grootboek.js",
+    "server/kern/onderneming/omzetmaand.js",
     "server/kern/onderneming/ouderdom.js",
+    "server/kern/onderneming/ploeg.js",
     "server/kern/ov/dienst.js",
     "server/kern/overheid/btwtoezicht.js",
     "server/kern/overheid/index.js",
@@ -194228,6 +194422,7 @@
     "server/routes/bank.js",
     "server/routes/doos-rapport.js",
     "server/routes/festival/gereed.js",
+    "server/routes/kantoren/assets.js",
     "server/routes/kantoren/geld.js",
     "server/routes/member/kopen/tickets.js",
     "server/routes/member/voertuigen/charter.js",
@@ -210878,6 +211073,7 @@
     "server/middleware/ai-browser-beleid.js",
     "server/routes/geldrahul.js",
     "server/routes/huis.js",
+    "server/routes/kantoren/rahul.js",
     "server/routes/member/assistent.js",
     "server/routes/member/nieuws.js",
     "server/routes/member/persoonlijk-rahul.js",
@@ -218702,6 +218898,21 @@
    ]
   },
   {
+   "bestand": "server/lib/mutatiecontracten-geldherstel.js",
+   "symbolen": [],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "CONTRACTEN"
+    ]
+   },
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/lib/mutatiecontracten-teruggave.js"
+   ]
+  },
+  {
    "bestand": "server/lib/mutatiecontracten-gelduit.js",
    "symbolen": [
     {
@@ -220811,6 +221022,7 @@
    },
    "requires": [
     "server/lib/mutatiecontracten-assetaanvraag.js",
+    "server/lib/mutatiecontracten-geldherstel.js",
     "server/lib/mutatiecontracten-horeca-correctie.js",
     "server/lib/mutatiecontracten-horecateruggave.js",
     "server/lib/mutatiecontracten-reisteruggave.js",
@@ -230845,6 +231057,7 @@
     "server/kern/betrouwbaarheid.js",
     "server/kern/onderneming/index.js",
     "server/kern/onderneming/rechtsvormwacht.js",
+    "server/kern/payroll/afwezig-laat.js",
     "server/kern/werkvormen.js",
     "server/lib/klokbeurt.js",
     "server/opzet/kernlaag4b-concern.js"
@@ -239412,12 +239625,20 @@
   },
   {
    "bestand": "server/routes/kantoren/assets.js",
-   "symbolen": [],
+   "symbolen": [
+    {
+     "naam": "ronde",
+     "soort": "pijl",
+     "lijn": 33,
+     "geexporteerd": "onbekend"
+    }
+   ],
    "uitvoer": {
     "vorm": "functie",
     "namen": null
    },
    "requires": [
+    "server/kern/tijdzone.js",
     "server/routes/kantoren/terugkoop.js"
    ],
    "extern": [],
@@ -239782,6 +240003,60 @@
    ]
   },
   {
+   "bestand": "server/routes/kantoren/factuurcorrectie.js",
+   "symbolen": [
+    {
+     "naam": "euro",
+     "soort": "pijl",
+     "lijn": 30,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "binding",
+     "soort": "pijl",
+     "lijn": 31,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "onderwerpVan",
+     "soort": "pijl",
+     "lijn": 32,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "blik",
+     "soort": "functie",
+     "lijn": 34,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "boek",
+     "soort": "pijl",
+     "lijn": 43,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "noteer",
+     "soort": "pijl",
+     "lijn": 46,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": {
+    "vorm": "functie",
+    "namen": null
+   },
+   "requires": [
+    "server/kern/commercie/besluit.js",
+    "server/kern/factuurcorrectie-gronden.js",
+    "server/kern/factuurcorrectie/keur.js"
+   ],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/routes/kantoren/index.js"
+   ]
+  },
+  {
    "bestand": "server/routes/kantoren/geld/capgezondheid.js",
    "symbolen": [],
    "uitvoer": {
@@ -239940,7 +240215,9 @@
     "server/routes/kantoren/betaalproviders.js",
     "server/routes/kantoren/bureaus.js",
     "server/routes/kantoren/connect.js",
+    "server/routes/kantoren/factuurcorrectie.js",
     "server/routes/kantoren/magnaat-leren.js",
+    "server/routes/kantoren/rahul.js",
     "server/routes/kantoren/regie.js",
     "server/routes/kantoren/reisbureau.js",
     "server/routes/kantoren/reisketen.js",
@@ -240052,6 +240329,50 @@
     "namen": null
    },
    "requires": [],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/routes/kantoren/index.js"
+   ]
+  },
+  {
+   "bestand": "server/routes/kantoren/rahul.js",
+   "symbolen": [
+    {
+     "naam": "telling",
+     "soort": "pijl",
+     "lijn": 17,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "tellingen",
+     "soort": "pijl",
+     "lijn": 18,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "kamers",
+     "soort": "pijl",
+     "lijn": 25,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "viaModel",
+     "soort": "functie",
+     "lijn": 27,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": {
+    "vorm": "functie",
+    "namen": null
+   },
+   "requires": [
+    "server/ai-live-twin.js",
+    "server/ai-stand.js",
+    "server/kern/kantoorrahul.js",
+    "server/kern/rahul.js",
+    "server/lib/ai-vrij.js"
+   ],
    "extern": [],
    "gebruiktDoor": [
     "server/routes/kantoren/index.js"
@@ -245482,21 +245803,6 @@
    ]
   },
   {
-   "bestand": "server/routes/pay-correctie.js",
-   "symbolen": [],
-   "uitvoer": {
-    "vorm": "functie",
-    "namen": null
-   },
-   "requires": [
-    "server/kern/factuurcorrectie-gronden.js"
-   ],
-   "extern": [],
-   "gebruiktDoor": [
-    "server/routes/pay.js"
-   ]
-  },
-  {
    "bestand": "server/routes/pay-tegoed.js",
    "symbolen": [],
    "uitvoer": {
@@ -245603,7 +245909,6 @@
     "namen": null
    },
    "requires": [
-    "server/routes/pay-correctie.js",
     "server/routes/pay-tegoed.js",
     "server/routes/pay-terug.js",
     "server/routes/pay-waarde.js",
@@ -267733,1525 +268038,1525 @@
     {
      "naam": "openZoek",
      "soort": "functie",
-     "lijn": 5764,
+     "lijn": 5765,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "ccSync",
      "soort": "functie",
-     "lijn": 5779,
+     "lijn": 5780,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "zetHelder",
      "soort": "functie",
-     "lijn": 5863,
+     "lijn": 5864,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "zetWiebel",
      "soort": "functie",
-     "lijn": 5879,
+     "lijn": 5880,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "personalDoelLabel",
      "soort": "functie",
-     "lijn": 5898,
+     "lijn": 5899,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "personalIndelingLabel",
      "soort": "functie",
-     "lijn": 5899,
+     "lijn": 5900,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "personalKnop",
      "soort": "functie",
-     "lijn": 5901,
+     "lijn": 5902,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "personalTeken",
      "soort": "functie",
-     "lijn": 5905,
+     "lijn": 5906,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "openPersonal",
      "soort": "functie",
-     "lijn": 5917,
+     "lijn": 5918,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "laat",
      "soort": "pijl",
-     "lijn": 5963,
+     "lijn": 5964,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "actieveTab",
      "soort": "functie",
-     "lijn": 5969,
+     "lijn": 5970,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "sync",
      "soort": "functie",
-     "lijn": 5970,
+     "lijn": 5971,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "bouwAlsAnders",
      "soort": "pijl",
-     "lijn": 5994,
+     "lijn": 5995,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "naarHome",
      "soort": "pijl",
-     "lijn": 6008,
+     "lijn": 6009,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "pillLos",
      "soort": "pijl",
-     "lijn": 6035,
+     "lijn": 6036,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "verf",
      "soort": "pijl",
-     "lijn": 6070,
+     "lijn": 6071,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "bannerToon",
      "soort": "functie",
-     "lijn": 6085,
+     "lijn": 6086,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "bannerWeg",
      "soort": "functie",
-     "lijn": 6106,
+     "lijn": 6107,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "gidsToegang",
      "soort": "functie",
-     "lijn": 6131,
+     "lijn": 6132,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "gidsContext",
      "soort": "functie",
-     "lijn": 6136,
+     "lijn": 6137,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "gidsOpen",
      "soort": "functie",
-     "lijn": 6142,
+     "lijn": 6143,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "gidsKeuzes",
      "soort": "functie",
-     "lijn": 6150,
+     "lijn": 6151,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "gidsCommando",
      "soort": "functie",
-     "lijn": 6153,
+     "lijn": 6154,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "osCommando",
      "soort": "functie",
-     "lijn": 6176,
+     "lijn": 6177,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "kaal",
      "soort": "pijl",
-     "lijn": 6195,
+     "lijn": 6196,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "draadBel",
      "soort": "functie",
-     "lijn": 6301,
+     "lijn": 6302,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "draadTips",
      "soort": "functie",
-     "lijn": 6320,
+     "lijn": 6321,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "osRahulOpent",
      "soort": "functie",
-     "lijn": 6337,
+     "lijn": 6338,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "osRahulVraag",
      "soort": "functie",
-     "lijn": 6376,
+     "lijn": 6377,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "zet",
      "soort": "pijl",
-     "lijn": 6384,
+     "lijn": 6385,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "osRahulKijkt",
      "soort": "functie",
-     "lijn": 6443,
+     "lijn": 6444,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "wereldBij",
      "soort": "functie",
-     "lijn": 6489,
+     "lijn": 6490,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "systeemBij",
      "soort": "functie",
-     "lijn": 6532,
+     "lijn": 6533,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "heelRtgZoek",
      "soort": "functie",
-     "lijn": 6562,
+     "lijn": 6563,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "urlVan",
      "soort": "pijl",
-     "lijn": 6569,
+     "lijn": 6570,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "zonderQuery",
      "soort": "pijl",
-     "lijn": 6600,
+     "lijn": 6601,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "edgeGids",
      "soort": "functie",
-     "lijn": 6614,
+     "lijn": 6615,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "edgeAdres",
      "soort": "functie",
-     "lijn": 6619,
+     "lijn": 6620,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "edgeReady",
      "soort": "functie",
-     "lijn": 6627,
+     "lijn": 6628,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "edgeCatalogRows",
      "soort": "functie",
-     "lijn": 6637,
+     "lijn": 6638,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "edgeResultaten",
      "soort": "functie",
-     "lijn": 6647,
+     "lijn": 6648,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "isAan",
      "soort": "functie",
-     "lijn": 6747,
+     "lijn": 6748,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "laadBoardroom",
      "soort": "functie",
-     "lijn": 6752,
+     "lijn": 6753,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "zetWall",
      "soort": "functie",
-     "lijn": 6781,
+     "lijn": 6782,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "toon",
      "soort": "functie",
-     "lijn": 6841,
+     "lijn": 6842,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "openSound",
      "soort": "functie",
-     "lijn": 6850,
+     "lijn": 6851,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "bedien",
      "soort": "functie",
-     "lijn": 6855,
+     "lijn": 6856,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "tRide",
      "soort": "pijl",
-     "lijn": 6887,
+     "lijn": 6888,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "renderLive",
      "soort": "functie",
-     "lijn": 6889,
+     "lijn": 6890,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "renderLiveStart",
      "soort": "functie",
-     "lijn": 6897,
+     "lijn": 6898,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "renderAssets",
      "soort": "functie",
-     "lijn": 6930,
+     "lijn": 6931,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "posVan",
      "soort": "pijl",
-     "lijn": 6938,
+     "lijn": 6939,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "renderFluister",
      "soort": "functie",
-     "lijn": 7067,
+     "lijn": 7068,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "oud",
      "soort": "pijl",
-     "lijn": 7071,
+     "lijn": 7072,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "wisHerstelBijSessie",
      "soort": "functie",
-     "lijn": 7162,
+     "lijn": 7163,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "maakFluisterWisHerstel",
      "soort": "functie",
-     "lijn": 7166,
+     "lijn": 7167,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "binding",
      "soort": "pijl",
-     "lijn": 7168,
+     "lijn": 7169,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "actueel",
      "soort": "pijl",
-     "lijn": 7169,
+     "lijn": 7170,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "reset",
      "soort": "functie",
-     "lijn": 7170,
+     "lijn": 7171,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "stand",
      "soort": "functie",
-     "lijn": 7171,
+     "lijn": 7172,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "vang",
      "soort": "functie",
-     "lijn": 7175,
+     "lijn": 7176,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "bevestig",
      "soort": "functie",
-     "lijn": 7181,
+     "lijn": 7182,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "sluit",
      "soort": "functie",
-     "lijn": 7196,
+     "lijn": 7197,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "fluisterHerstelHtml",
      "soort": "functie",
-     "lijn": 7199,
+     "lijn": 7200,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "naarFluisterKop",
      "soort": "functie",
-     "lijn": 7213,
+     "lijn": 7214,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "verversFluisterHerstel",
      "soort": "functie",
-     "lijn": 7217,
+     "lijn": 7218,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "bindFluisterHerstel",
      "soort": "functie",
-     "lijn": 7221,
+     "lijn": 7222,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "renderZorg",
      "soort": "functie",
-     "lijn": 7233,
+     "lijn": 7234,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "huidigePositie",
      "soort": "functie",
-     "lijn": 7271,
+     "lijn": 7272,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "startLive",
      "soort": "functie",
-     "lijn": 7278,
+     "lijn": 7279,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "projectPoints",
      "soort": "functie",
-     "lijn": 7286,
+     "lijn": 7287,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "renderLivePanel",
      "soort": "functie",
-     "lijn": 7297,
+     "lijn": 7298,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "stopLive",
      "soort": "functie",
-     "lijn": 7400,
+     "lijn": 7401,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "requestTaxi",
      "soort": "functie",
-     "lijn": 7406,
+     "lijn": 7407,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "verstuurRit",
      "soort": "functie",
-     "lijn": 7416,
+     "lijn": 7417,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "shareMyLocation",
      "soort": "functie",
-     "lijn": 7444,
+     "lijn": 7445,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "stopSim",
      "soort": "functie",
-     "lijn": 7453,
+     "lijn": 7454,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "simulateRide",
      "soort": "functie",
-     "lijn": 7454,
+     "lijn": 7455,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "lvTekst",
      "soort": "pijl",
-     "lijn": 7476,
+     "lijn": 7477,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "openMenu",
      "soort": "functie",
-     "lijn": 7477,
+     "lijn": 7478,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "renderMenuSheet",
      "soort": "functie",
-     "lijn": 7498,
+     "lijn": 7499,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "deur",
      "soort": "pijl",
-     "lijn": 7616,
+     "lijn": 7617,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "retailMenuBlock",
      "soort": "functie",
-     "lijn": 7684,
+     "lijn": 7685,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "bindRetailMenu",
      "soort": "functie",
-     "lijn": 7730,
+     "lijn": 7731,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "placeOrder",
      "soort": "functie",
-     "lijn": 7773,
+     "lijn": 7774,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "payOrder",
      "soort": "functie",
-     "lijn": 7810,
+     "lijn": 7811,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "loadCv",
      "soort": "functie",
-     "lijn": 7836,
+     "lijn": 7837,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "renderCvCard",
      "soort": "functie",
-     "lijn": 7840,
+     "lijn": 7841,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "openCvSheet",
      "soort": "functie",
-     "lijn": 7860,
+     "lijn": 7861,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "closeCvSheet",
      "soort": "functie",
-     "lijn": 7872,
+     "lijn": 7873,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "memberApply",
      "soort": "functie",
-     "lijn": 7886,
+     "lijn": 7887,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "loadVacatures",
      "soort": "functie",
-     "lijn": 7902,
+     "lijn": 7903,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "renderVacatures",
      "soort": "functie",
-     "lijn": 7912,
+     "lijn": 7913,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "isApplied",
      "soort": "pijl",
-     "lijn": 7919,
+     "lijn": 7920,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "applyVac",
      "soort": "functie",
-     "lijn": 7948,
+     "lijn": 7949,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "apMsgHtml",
      "soort": "functie",
-     "lijn": 7965,
+     "lijn": 7966,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "ensureApChatEl",
      "soort": "functie",
-     "lijn": 7971,
+     "lijn": 7972,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "laadApplyChat",
      "soort": "functie",
-     "lijn": 7987,
+     "lijn": 7988,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "openApplyChat",
      "soort": "functie",
-     "lijn": 7995,
+     "lijn": 7996,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "closeApplyChat",
      "soort": "functie",
-     "lijn": 8001,
+     "lijn": 8002,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "sendApplyChat",
      "soort": "functie",
-     "lijn": 8002,
+     "lijn": 8003,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "tDept",
      "soort": "pijl",
-     "lijn": 8010,
+     "lijn": 8011,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "openPChat",
      "soort": "functie",
-     "lijn": 8011,
+     "lijn": 8012,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "renderPChatDepts",
      "soort": "functie",
-     "lijn": 8023,
+     "lijn": 8024,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "closePChat",
      "soort": "functie",
-     "lijn": 8035,
+     "lijn": 8036,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "loadPChat",
      "soort": "functie",
-     "lijn": 8040,
+     "lijn": 8041,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "renderPChat",
      "soort": "functie",
-     "lijn": 8047,
+     "lijn": 8048,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "sendPChat",
      "soort": "functie",
-     "lijn": 8063,
+     "lijn": 8064,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "sparBlokHtml",
      "soort": "functie",
-     "lijn": 8089,
+     "lijn": 8090,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "bindSparBlok",
      "soort": "functie",
-     "lijn": 8109,
+     "lijn": 8110,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "park",
      "soort": "pijl",
-     "lijn": 8124,
+     "lijn": 8125,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "showGlow",
      "soort": "functie",
-     "lijn": 8137,
+     "lijn": 8138,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "renderVerifyBanner",
      "soort": "functie",
-     "lijn": 8156,
+     "lijn": 8157,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "laadPaspoortInbox",
      "soort": "functie",
-     "lijn": 8202,
+     "lijn": 8203,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "renderPaspoortInbox",
      "soort": "functie",
-     "lijn": 8211,
+     "lijn": 8212,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "renderHome",
      "soort": "functie",
-     "lijn": 8239,
+     "lijn": 8240,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "renderHomeGuest",
      "soort": "functie",
-     "lijn": 8323,
+     "lijn": 8324,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "loadGuestHistory",
      "soort": "functie",
-     "lijn": 8359,
+     "lijn": 8360,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "gezinSleutel",
      "soort": "functie",
-     "lijn": 8392,
+     "lijn": 8393,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "syncGezinContext",
      "soort": "functie",
-     "lijn": 8396,
+     "lijn": 8397,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "gezinGeldig",
      "soort": "functie",
-     "lijn": 8406,
+     "lijn": 8407,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "esc",
      "soort": "functie",
-     "lijn": 8407,
+     "lijn": 8408,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "renderFoundation",
      "soort": "functie",
-     "lijn": 8408,
+     "lijn": 8409,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "rtfBerichtHtml",
      "soort": "functie",
-     "lijn": 8435,
+     "lijn": 8436,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "renderGezin",
      "soort": "functie",
-     "lijn": 8440,
+     "lijn": 8441,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "laadGezinChat",
      "soort": "functie",
-     "lijn": 8459,
+     "lijn": 8460,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "geldig",
      "soort": "pijl",
-     "lijn": 8461,
+     "lijn": 8462,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "grtMsgHtml",
      "soort": "functie",
-     "lijn": 8480,
+     "lijn": 8481,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "scrollGrt",
      "soort": "functie",
-     "lijn": 8481,
+     "lijn": 8482,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "openGrtThread",
      "soort": "functie",
-     "lijn": 8482,
+     "lijn": 8483,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "grtStuur",
      "soort": "functie",
-     "lijn": 8495,
+     "lijn": 8496,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "onGrtChat",
      "soort": "functie",
-     "lijn": 8496,
+     "lijn": 8497,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "telHref",
      "soort": "pijl",
-     "lijn": 8497,
+     "lijn": 8498,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "geleden",
      "soort": "functie",
-     "lijn": 8498,
+     "lijn": 8499,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "datumKort",
      "soort": "functie",
-     "lijn": 8499,
+     "lijn": 8500,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "laadGezinInfo",
      "soort": "functie",
-     "lijn": 8500,
+     "lijn": 8501,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "geldig",
      "soort": "pijl",
-     "lijn": 8502,
+     "lijn": 8503,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "infoRij",
      "soort": "functie",
-     "lijn": 8532,
+     "lijn": 8533,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "rtfReply",
      "soort": "functie",
-     "lijn": 8533,
+     "lijn": 8534,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "rtfOntkoppel",
      "soort": "functie",
-     "lijn": 8541,
+     "lijn": 8542,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "rtfKoppelStart",
      "soort": "functie",
-     "lijn": 8553,
+     "lijn": 8554,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "urlB64ToUint8",
      "soort": "functie",
-     "lijn": 8564,
+     "lijn": 8565,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "ensurePush",
      "soort": "functie",
-     "lijn": 8569,
+     "lijn": 8570,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "renderTrip",
      "soort": "functie",
-     "lijn": 8588,
+     "lijn": 8589,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "uitleg",
      "soort": "pijl",
-     "lijn": 8592,
+     "lijn": 8593,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "renderAgenda",
      "soort": "functie",
-     "lijn": 8616,
+     "lijn": 8617,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "dagNaam",
      "soort": "pijl",
-     "lijn": 8627,
+     "lijn": 8628,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "executePay",
      "soort": "functie",
-     "lijn": 8647,
+     "lijn": 8648,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "payWithFaceId",
      "soort": "functie",
-     "lijn": 8668,
+     "lijn": 8669,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "muntStop",
      "soort": "functie",
-     "lijn": 8710,
+     "lijn": 8711,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "openMuntSheet",
      "soort": "functie",
-     "lijn": 8712,
+     "lijn": 8713,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "muntVraag",
      "soort": "functie",
-     "lijn": 8734,
+     "lijn": 8735,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "betaalPartner",
      "soort": "functie",
-     "lijn": 8779,
+     "lijn": 8780,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "dpLees",
      "soort": "pijl",
-     "lijn": 8800,
+     "lijn": 8801,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "betaalVerzoekPay",
      "soort": "functie",
-     "lijn": 8825,
+     "lijn": 8826,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "laadBetaalVerzoeken",
      "soort": "functie",
-     "lijn": 8833,
+     "lijn": 8834,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "renderPay",
      "soort": "functie",
-     "lijn": 8838,
+     "lijn": 8839,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "eurC",
      "soort": "pijl",
-     "lijn": 8847,
+     "lijn": 8848,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "specRow",
      "soort": "pijl",
-     "lijn": 8848,
+     "lijn": 8849,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "bizSpec",
      "soort": "pijl",
-     "lijn": 8850,
+     "lijn": 8851,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "isContrib",
      "soort": "pijl",
-     "lijn": 8869,
+     "lijn": 8870,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "tegel",
      "soort": "pijl",
-     "lijn": 8875,
+     "lijn": 8876,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "jaarVan",
      "soort": "pijl",
-     "lijn": 8890,
+     "lijn": 8891,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "chip",
      "soort": "pijl",
-     "lijn": 8895,
+     "lijn": 8896,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "renderPunten",
      "soort": "functie",
-     "lijn": 8975,
+     "lijn": 8976,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "kaart",
      "soort": "pijl",
-     "lijn": 8991,
+     "lijn": 8992,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "renderGiftcards",
      "soort": "functie",
-     "lijn": 9038,
+     "lijn": 9039,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "renderBoekhouder",
      "soort": "functie",
-     "lijn": 9079,
+     "lijn": 9080,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "rij",
      "soort": "pijl",
-     "lijn": 9145,
+     "lijn": 9146,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "aiOpener",
      "soort": "functie",
-     "lijn": 9169,
+     "lijn": 9170,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "aiAnswer",
      "soort": "functie",
-     "lijn": 9207,
+     "lijn": 9208,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "bubble",
      "soort": "functie",
-     "lijn": 9246,
+     "lijn": 9247,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "escHtml",
      "soort": "pijl",
-     "lijn": 9255,
+     "lijn": 9256,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "voorstelChips",
      "soort": "functie",
-     "lijn": 9258,
+     "lijn": 9259,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "ask",
      "soort": "functie",
-     "lijn": 9276,
+     "lijn": 9277,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "eigenChatMode",
      "soort": "functie",
-     "lijn": 9326,
+     "lijn": 9327,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "renderChatMsgs",
      "soort": "functie",
-     "lijn": 9330,
+     "lijn": 9331,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "renderChat",
      "soort": "functie",
-     "lijn": 9363,
+     "lijn": 9364,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "kiesPartnerEnBetaal",
      "soort": "functie",
-     "lijn": 9370,
+     "lijn": 9371,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "chatSend",
      "soort": "functie",
-     "lijn": 9389,
+     "lijn": 9390,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "verwerkWebsiteAanvraag",
      "soort": "functie",
-     "lijn": 9439,
+     "lijn": 9440,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "standaardChips",
      "soort": "functie",
-     "lijn": 9482,
+     "lijn": 9483,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "renderAI",
      "soort": "functie",
-     "lijn": 9489,
+     "lijn": 9490,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "zakOpen",
      "soort": "functie",
-     "lijn": 9510,
+     "lijn": 9511,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "zakDicht",
      "soort": "functie",
-     "lijn": 9511,
+     "lijn": 9512,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "zakStatusKnop",
      "soort": "pijl",
-     "lijn": 9520,
+     "lijn": 9521,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "zakProfielKaart",
      "soort": "functie",
-     "lijn": 9526,
+     "lijn": 9527,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "zakRender",
      "soort": "functie",
-     "lijn": 9547,
+     "lijn": 9548,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "zoek",
      "soort": "pijl",
-     "lijn": 9584,
+     "lijn": 9585,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "laad",
      "soort": "pijl",
-     "lijn": 9609,
+     "lijn": 9610,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "kaart",
      "soort": "pijl",
-     "lijn": 9611,
+     "lijn": 9612,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "opt",
      "soort": "pijl",
-     "lijn": 9644,
+     "lijn": 9645,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "veld",
      "soort": "pijl",
-     "lijn": 9679,
+     "lijn": 9680,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "agendaBadgeLid",
      "soort": "functie",
-     "lijn": 9721,
+     "lijn": 9722,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "laadAgendaLid",
      "soort": "functie",
-     "lijn": 9732,
+     "lijn": 9733,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "agendaToeLid",
      "soort": "functie",
-     "lijn": 9733,
+     "lijn": 9734,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "renderAgendaLid",
      "soort": "functie",
-     "lijn": 9735,
+     "lijn": 9736,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "dagLbl",
      "soort": "pijl",
-     "lijn": 9739,
+     "lijn": 9740,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "doe",
      "soort": "pijl",
-     "lijn": 9751,
+     "lijn": 9752,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "laadFacturenLid",
      "soort": "functie",
-     "lijn": 9756,
+     "lijn": 9757,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "renderFacturenLid",
      "soort": "functie",
-     "lijn": 9757,
+     "lijn": 9758,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "doe",
      "soort": "pijl",
-     "lijn": 9771,
+     "lijn": 9772,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "factStandLid",
      "soort": "functie",
-     "lijn": 9792,
+     "lijn": 9793,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "met",
      "soort": "pijl",
-     "lijn": 9794,
+     "lijn": 9795,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "laadVooruit",
      "soort": "functie",
-     "lijn": 9818,
+     "lijn": 9819,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "renderVooruit",
      "soort": "functie",
-     "lijn": 9822,
+     "lijn": 9823,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "dagLbl",
-     "soort": "pijl",
-     "lijn": 9833,
-     "geexporteerd": "onbekend"
-    },
-    {
-     "naam": "regel",
      "soort": "pijl",
      "lijn": 9834,
      "geexporteerd": "onbekend"
     },
     {
+     "naam": "regel",
+     "soort": "pijl",
+     "lijn": 9835,
+     "geexporteerd": "onbekend"
+    },
+    {
      "naam": "laadPostDatums",
      "soort": "functie",
-     "lijn": 9874,
+     "lijn": 9875,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "renderPostDatums",
      "soort": "functie",
-     "lijn": 9878,
+     "lijn": 9879,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "dagLbl",
      "soort": "pijl",
-     "lijn": 9893,
+     "lijn": 9894,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "opnieuw",
      "soort": "pijl",
-     "lijn": 9915,
+     "lijn": 9916,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "renderKluisLid",
      "soort": "functie",
-     "lijn": 9931,
+     "lijn": 9932,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "boOpen",
      "soort": "functie",
-     "lijn": 9957,
+     "lijn": 9958,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "boDicht",
      "soort": "functie",
-     "lijn": 9958,
+     "lijn": 9959,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "naarTab",
      "soort": "pijl",
-     "lijn": 9962,
+     "lijn": 9963,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "boRender",
      "soort": "functie",
-     "lijn": 9964,
+     "lijn": 9965,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "kaart",
-     "soort": "pijl",
-     "lijn": 9967,
-     "geexporteerd": "onbekend"
-    },
-    {
-     "naam": "rij",
      "soort": "pijl",
      "lijn": 9968,
      "geexporteerd": "onbekend"
     },
     {
-     "naam": "knopje",
+     "naam": "rij",
      "soort": "pijl",
      "lijn": 9969,
      "geexporteerd": "onbekend"
     },
     {
+     "naam": "knopje",
+     "soort": "pijl",
+     "lijn": 9970,
+     "geexporteerd": "onbekend"
+    },
+    {
      "naam": "knop",
      "soort": "pijl",
-     "lijn": 10026,
+     "lijn": 10027,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "bind",
      "soort": "pijl",
-     "lijn": 10051,
+     "lijn": 10052,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "zegelStijlEenmalig",
      "soort": "functie",
-     "lijn": 10076,
+     "lijn": 10077,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "sluitZegel",
      "soort": "functie",
-     "lijn": 10105,
+     "lijn": 10106,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "openZegel",
      "soort": "functie",
-     "lijn": 10106,
+     "lijn": 10107,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "maakZegel",
      "soort": "functie",
-     "lijn": 10122,
+     "lijn": 10123,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "labelVoor",
      "soort": "pijl",
-     "lijn": 10141,
+     "lijn": 10142,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "tik",
      "soort": "functie",
-     "lijn": 10154,
+     "lijn": 10155,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "scanRoute",
      "soort": "functie",
-     "lijn": 10225,
+     "lijn": 10226,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "openEtalage",
      "soort": "functie",
-     "lijn": 10266,
+     "lijn": 10267,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "eur2",
      "soort": "pijl",
-     "lijn": 10279,
+     "lijn": 10280,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "renderSalon",
      "soort": "functie",
-     "lijn": 10323,
+     "lijn": 10324,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "toonSalonCode",
      "soort": "functie",
-     "lijn": 10330,
+     "lijn": 10331,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "sluit",
      "soort": "pijl",
-     "lijn": 10352,
+     "lijn": 10353,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "salonClaimBediening",
      "soort": "functie",
-     "lijn": 10361,
+     "lijn": 10362,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "laadOntmoet",
      "soort": "functie",
-     "lijn": 10574,
+     "lijn": 10575,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "stopOntmoetTimer",
      "soort": "functie",
-     "lijn": 10582,
+     "lijn": 10583,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "beheerOntmoetTimer",
      "soort": "functie",
-     "lijn": 10584,
+     "lijn": 10585,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "ontmoetPositie",
      "soort": "functie",
-     "lijn": 10590,
+     "lijn": 10591,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "ontmoetTick",
      "soort": "functie",
-     "lijn": 10601,
+     "lijn": 10602,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "ontmoetActBtns",
      "soort": "functie",
-     "lijn": 10613,
+     "lijn": 10614,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "renderOntmoet",
      "soort": "functie",
-     "lijn": 10619,
+     "lijn": 10620,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "kaart",
      "soort": "pijl",
-     "lijn": 10623,
+     "lijn": 10624,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "bindOntmoet",
      "soort": "functie",
-     "lijn": 10701,
+     "lijn": 10702,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "ontmoetKies",
      "soort": "functie",
-     "lijn": 10729,
+     "lijn": 10730,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "ontmoetTeken",
      "soort": "functie",
-     "lijn": 10735,
+     "lijn": 10736,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "ontmoetStop",
      "soort": "functie",
-     "lijn": 10741,
+     "lijn": 10742,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "ontmoetSos",
      "soort": "functie",
-     "lijn": 10745,
+     "lijn": 10746,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "ontmoetSosLive",
      "soort": "functie",
-     "lijn": 10756,
+     "lijn": 10757,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "ontmoetSosStop",
      "soort": "functie",
-     "lijn": 10770,
+     "lijn": 10771,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "opOntmoetSignaal",
      "soort": "functie",
-     "lijn": 10774,
+     "lijn": 10775,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "laadVakbewijs",
      "soort": "functie",
-     "lijn": 10891,
+     "lijn": 10892,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "stand",
      "soort": "pijl",
-     "lijn": 10913,
+     "lijn": 10914,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "vakIndienen",
      "soort": "functie",
-     "lijn": 10948,
+     "lijn": 10949,
      "geexporteerd": "onbekend"
     }
    ],
@@ -282213,6 +282518,132 @@
      "naam": "laad",
      "soort": "functie",
      "lijn": 143,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": null,
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": []
+  },
+  {
+   "bestand": "public/apps/kantoor-geld/context.js",
+   "symbolen": [
+    {
+     "naam": "zeg",
+     "soort": "functie",
+     "lijn": 6,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": null,
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": []
+  },
+  {
+   "bestand": "public/apps/kantoor-geld/factuur.js",
+   "symbolen": [
+    {
+     "naam": "optie",
+     "soort": "functie",
+     "lijn": 7,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "gekozen",
+     "soort": "functie",
+     "lijn": 10,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "gevolg",
+     "soort": "functie",
+     "lijn": 11,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "toon",
+     "soort": "functie",
+     "lijn": 19,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "zoek",
+     "soort": "functie",
+     "lijn": 31,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": null,
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": []
+  },
+  {
+   "bestand": "public/apps/kantoor-geld/kern.js",
+   "symbolen": [
+    {
+     "naam": "euro",
+     "soort": "functie",
+     "lijn": 10,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "$",
+     "soort": "functie",
+     "lijn": 11,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "kaal",
+     "soort": "functie",
+     "lijn": 13,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "goed",
+     "soort": "functie",
+     "lijn": 20,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "api",
+     "soort": "functie",
+     "lijn": 25,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "metVinger",
+     "soort": "functie",
+     "lijn": 27,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "poort",
+     "soort": "functie",
+     "lijn": 33,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "formulier",
+     "soort": "functie",
+     "lijn": 38,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": null,
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": []
+  },
+  {
+   "bestand": "public/apps/kantoor-geld/overig.js",
+   "symbolen": [
+    {
+     "naam": "toonStand",
+     "soort": "functie",
+     "lijn": 32,
      "geexporteerd": "onbekend"
     }
    ],
@@ -310418,21 +310849,33 @@
      "geexporteerd": "onbekend"
     },
     {
-     "naam": "lijst",
+     "naam": "handelingen",
      "soort": "functie",
-     "lijn": 104,
+     "lijn": 107,
      "geexporteerd": "onbekend"
     },
     {
-     "naam": "teken",
+     "naam": "haalDoen",
      "soort": "functie",
      "lijn": 112,
      "geexporteerd": "onbekend"
     },
     {
+     "naam": "lijst",
+     "soort": "functie",
+     "lijn": 117,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "teken",
+     "soort": "functie",
+     "lijn": 125,
+     "geexporteerd": "onbekend"
+    },
+    {
      "naam": "app",
      "soort": "functie",
-     "lijn": 133,
+     "lijn": 147,
      "geexporteerd": "onbekend"
     }
    ],
@@ -310501,49 +310944,49 @@
     {
      "naam": "lees",
      "soort": "functie",
-     "lijn": 64,
+     "lijn": 66,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "toon",
      "soort": "functie",
-     "lijn": 88,
+     "lijn": 90,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "meld",
      "soort": "functie",
-     "lijn": 93,
+     "lijn": 95,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "plan",
      "soort": "functie",
-     "lijn": 104,
+     "lijn": 106,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "inBeeld",
      "soort": "functie",
-     "lijn": 111,
+     "lijn": 113,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "slim",
      "soort": "functie",
-     "lijn": 116,
+     "lijn": 118,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "leest",
      "soort": "functie",
-     "lijn": 134,
+     "lijn": 136,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "volg",
      "soort": "functie",
-     "lijn": 141,
+     "lijn": 143,
      "geexporteerd": "onbekend"
     }
    ],
@@ -310738,31 +311181,37 @@
     {
      "naam": "appmenuActie",
      "soort": "functie",
-     "lijn": 38,
+     "lijn": 36,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "voegAppmenuActiesToe",
      "soort": "functie",
-     "lijn": 47,
+     "lijn": 45,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "systeemActies",
      "soort": "functie",
-     "lijn": 60,
+     "lijn": 58,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "vraagRahul",
      "soort": "functie",
-     "lijn": 105,
+     "lijn": 103,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "nietGeopend",
      "soort": "functie",
-     "lijn": 107,
+     "lijn": 105,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "vraag",
+     "soort": "functie",
+     "lijn": 127,
      "geexporteerd": "onbekend"
     },
     {
@@ -315121,7 +315570,7 @@
     {
      "naam": "deelUit",
      "soort": "functie",
-     "lijn": 181,
+     "lijn": 185,
      "geexporteerd": "onbekend"
     }
    ],
@@ -315202,31 +315651,31 @@
     {
      "naam": "deelUit",
      "soort": "functie",
-     "lijn": 279,
+     "lijn": 283,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "herscan",
      "soort": "functie",
-     "lijn": 298,
+     "lijn": 302,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "wacht",
      "soort": "functie",
-     "lijn": 326,
+     "lijn": 330,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "volgHash",
      "soort": "functie",
-     "lijn": 380,
+     "lijn": 384,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "begin",
      "soort": "functie",
-     "lijn": 385,
+     "lijn": 389,
      "geexporteerd": "onbekend"
     }
    ],
@@ -320845,43 +321294,43 @@
     {
      "naam": "close",
      "soort": "functie",
-     "lijn": 49,
+     "lijn": 52,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "ready",
      "soort": "functie",
-     "lijn": 54,
+     "lijn": 57,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "failed",
      "soort": "functie",
-     "lijn": 78,
+     "lijn": 81,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "open",
      "soort": "functie",
-     "lijn": 83,
+     "lijn": 86,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "controls",
      "soort": "functie",
-     "lijn": 105,
+     "lijn": 108,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "actions",
      "soort": "functie",
-     "lijn": 134,
+     "lijn": 137,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "prepare",
      "soort": "functie",
-     "lijn": 152,
+     "lijn": 155,
      "geexporteerd": "onbekend"
     }
    ],
@@ -320914,7 +321363,7 @@
     {
      "naam": "edge",
      "soort": "functie",
-     "lijn": 85,
+     "lijn": 87,
      "geexporteerd": "onbekend"
     }
    ],
@@ -321093,55 +321542,88 @@
     {
      "naam": "date",
      "soort": "functie",
-     "lijn": 14,
+     "lijn": 15,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "session",
      "soort": "functie",
-     "lijn": 16,
+     "lijn": 17,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "previewAvailable",
      "soort": "functie",
-     "lijn": 19,
+     "lijn": 20,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "scope",
      "soort": "functie",
-     "lijn": 24,
+     "lijn": 25,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "changed",
      "soort": "functie",
-     "lijn": 28,
+     "lijn": 29,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "deel",
+     "soort": "functie",
+     "lijn": 32,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "invalidate",
      "soort": "functie",
-     "lijn": 39,
+     "lijn": 43,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "storage",
      "soort": "functie",
-     "lijn": 42,
+     "lijn": 46,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "read",
      "soort": "functie",
-     "lijn": 46,
+     "lijn": 50,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "stillCurrent",
      "soort": "functie",
-     "lijn": 50,
+     "lijn": 54,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": null,
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": []
+  },
+  {
+   "bestand": "public/shared/interface/world-widget-geld.js",
+   "symbolen": [
+    {
+     "naam": "euro",
+     "soort": "functie",
+     "lijn": 6,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "saldo",
+     "soort": "functie",
+     "lijn": 7,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "onderneming",
+     "soort": "functie",
+     "lijn": 16,
      "geexporteerd": "onbekend"
     }
    ],
@@ -321154,21 +321636,72 @@
    "bestand": "public/shared/interface/world-widget-live.js",
    "symbolen": [
     {
+     "naam": "doen",
+     "soort": "functie",
+     "lijn": 15,
+     "geexporteerd": "onbekend"
+    },
+    {
      "naam": "load",
      "soort": "functie",
-     "lijn": 12,
+     "lijn": 33,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "fallback",
      "soort": "functie",
-     "lijn": 32,
+     "lijn": 53,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "refresh",
      "soort": "functie",
-     "lijn": 48,
+     "lijn": 69,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "terug",
+     "soort": "functie",
+     "lijn": 71,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": null,
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": []
+  },
+  {
+   "bestand": "public/shared/interface/world-widget-nodig.js",
+   "symbolen": [
+    {
+     "naam": "zetOpen",
+     "soort": "functie",
+     "lijn": 22,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "leeg",
+     "soort": "functie",
+     "lijn": 23,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "plaats",
+     "soort": "functie",
+     "lijn": 24,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "toon",
+     "soort": "functie",
+     "lijn": 30,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "kies",
+     "soort": "functie",
+     "lijn": 45,
      "geexporteerd": "onbekend"
     }
    ],
@@ -321259,21 +321792,15 @@
      "geexporteerd": "onbekend"
     },
     {
-     "naam": "money",
+     "naam": "documents",
      "soort": "functie",
      "lijn": 65,
      "geexporteerd": "onbekend"
     },
     {
-     "naam": "documents",
-     "soort": "functie",
-     "lijn": 74,
-     "geexporteerd": "onbekend"
-    },
-    {
      "naam": "render",
      "soort": "functie",
-     "lijn": 77,
+     "lijn": 68,
      "geexporteerd": "onbekend"
     }
    ],
@@ -323116,73 +323643,73 @@
     {
      "naam": "esc",
      "soort": "functie",
-     "lijn": 66,
+     "lijn": 71,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "maakEl",
      "soort": "functie",
-     "lijn": 71,
+     "lijn": 76,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "maakSleepbaar",
      "soort": "functie",
-     "lijn": 79,
+     "lijn": 84,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "klem",
      "soort": "functie",
-     "lijn": 82,
+     "lijn": 87,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "zet",
      "soort": "functie",
-     "lijn": 87,
+     "lijn": 92,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "veiligeIdem",
      "soort": "functie",
-     "lijn": 129,
+     "lijn": 134,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "api",
      "soort": "functie",
-     "lijn": 135,
+     "lijn": 140,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "toonSamen",
      "soort": "functie",
-     "lijn": 150,
+     "lijn": 155,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "zetKamer",
      "soort": "functie",
-     "lijn": 155,
+     "lijn": 160,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "meldHier",
      "soort": "functie",
-     "lijn": 159,
+     "lijn": 164,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "teken",
      "soort": "functie",
-     "lijn": 165,
+     "lijn": 170,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "banner",
      "soort": "functie",
-     "lijn": 221,
+     "lijn": 226,
      "geexporteerd": "onbekend"
     }
    ],
@@ -324651,27 +325178,366 @@
      "geexporteerd": "onbekend"
     },
     {
+     "naam": "onderAntwoord",
+     "soort": "functie",
+     "lijn": 13,
+     "geexporteerd": "onbekend"
+    },
+    {
      "naam": "clear",
      "soort": "functie",
-     "lijn": 11,
+     "lijn": 22,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "pastBij",
      "soort": "functie",
-     "lijn": 12,
+     "lijn": 23,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "show",
      "soort": "functie",
-     "lijn": 16,
+     "lijn": 27,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "confirm",
      "soort": "functie",
-     "lijn": 28,
+     "lijn": 39,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": {
+    "vorm": "anders",
+    "namen": null
+   },
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": []
+  },
+  {
+   "bestand": "public/shared/rahul-tab/brengen/02-aankomst.js",
+   "symbolen": [
+    {
+     "naam": "zichtbaar",
+     "soort": "functie",
+     "lijn": 3,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "etiket",
+     "soort": "functie",
+     "lijn": 4,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "knopVan",
+     "soort": "functie",
+     "lijn": 6,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "tabVan",
+     "soort": "functie",
+     "lijn": 14,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "bereikbaar",
+     "soort": "functie",
+     "lijn": 22,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "ontsluit",
+     "soort": "functie",
+     "lijn": 34,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "vind",
+     "soort": "functie",
+     "lijn": 45,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "meldAankomst",
+     "soort": "functie",
+     "lijn": 56,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "kom",
+     "soort": "functie",
+     "lijn": 68,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "probeer",
+     "soort": "functie",
+     "lijn": 70,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "komInKader",
+     "soort": "functie",
+     "lijn": 91,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": null,
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": []
+  },
+  {
+   "bestand": "public/shared/rahul-tab/brengen.js",
+   "symbolen": [
+    {
+     "naam": "kaal",
+     "soort": "functie",
+     "lijn": 27,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "woorden",
+     "soort": "functie",
+     "lijn": 29,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "veilig",
+     "soort": "functie",
+     "lijn": 30,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "opdracht",
+     "soort": "functie",
+     "lijn": 31,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "stam",
+     "soort": "functie",
+     "lijn": 34,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "past",
+     "soort": "functie",
+     "lijn": 35,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "raakt",
+     "soort": "functie",
+     "lijn": 37,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "zoek",
+     "soort": "functie",
+     "lijn": 44,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "weeg",
+     "soort": "functie",
+     "lijn": 47,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "kort",
+     "soort": "functie",
+     "lijn": 65,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "ontdek",
+     "soort": "functie",
+     "lijn": 82,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "pad",
+     "soort": "functie",
+     "lijn": 85,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "plekVan",
+     "soort": "functie",
+     "lijn": 90,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "zichtbaar",
+     "soort": "functie",
+     "lijn": 94,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "etiket",
+     "soort": "functie",
+     "lijn": 95,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "knopVan",
+     "soort": "functie",
+     "lijn": 97,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "tabVan",
+     "soort": "functie",
+     "lijn": 105,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "bereikbaar",
+     "soort": "functie",
+     "lijn": 113,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "ontsluit",
+     "soort": "functie",
+     "lijn": 125,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "vind",
+     "soort": "functie",
+     "lijn": 136,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "meldAankomst",
+     "soort": "functie",
+     "lijn": 147,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "kom",
+     "soort": "functie",
+     "lijn": 159,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "probeer",
+     "soort": "functie",
+     "lijn": 161,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "komInKader",
+     "soort": "functie",
+     "lijn": 182,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "volg",
+     "soort": "functie",
+     "lijn": 201,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "onbewaard",
+     "soort": "functie",
+     "lijn": 207,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "naar",
+     "soort": "functie",
+     "lijn": 208,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "kort",
+     "soort": "functie",
+     "lijn": 210,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "mag",
+     "soort": "functie",
+     "lijn": 229,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "pak",
+     "soort": "functie",
+     "lijn": 235,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "haal",
+     "soort": "functie",
+     "lijn": 240,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "plekken",
+     "soort": "functie",
+     "lijn": 245,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "opNaam",
+     "soort": "functie",
+     "lijn": 250,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "start",
+     "soort": "functie",
+     "lijn": 256,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "naam",
+     "soort": "functie",
+     "lijn": 264,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "knoppen",
+     "soort": "functie",
+     "lijn": 265,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "hier",
+     "soort": "functie",
+     "lijn": 280,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "bij",
+     "soort": "functie",
+     "lijn": 287,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "handeling",
+     "soort": "functie",
+     "lijn": 295,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "vanScherm",
+     "soort": "functie",
+     "lijn": 297,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "punt",
+     "soort": "functie",
+     "lijn": 298,
      "geexporteerd": "onbekend"
     }
    ],
@@ -324728,37 +325594,37 @@
     {
      "naam": "noot",
      "soort": "functie",
-     "lijn": 90,
+     "lijn": 92,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "bericht",
      "soort": "functie",
-     "lijn": 101,
+     "lijn": 103,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "werk",
      "soort": "functie",
-     "lijn": 110,
+     "lijn": 112,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "begin",
      "soort": "functie",
-     "lijn": 127,
+     "lijn": 129,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "wis",
      "soort": "functie",
-     "lijn": 135,
+     "lijn": 137,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "actueel",
      "soort": "functie",
-     "lijn": 145,
+     "lijn": 147,
      "geexporteerd": "onbekend"
     }
    ],
@@ -324837,45 +325703,69 @@
    "bestand": "public/shared/rahul-tab/session.js",
    "symbolen": [
     {
-     "naam": "principal",
+     "naam": "kantoor",
      "soort": "functie",
-     "lijn": 12,
+     "lijn": 15,
      "geexporteerd": "onbekend"
     },
     {
-     "naam": "owner",
+     "naam": "ingang",
+     "soort": "functie",
+     "lijn": 20,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "lees",
      "soort": "functie",
      "lijn": 21,
      "geexporteerd": "onbekend"
     },
     {
-     "naam": "clean",
+     "naam": "vragen",
      "soort": "functie",
      "lijn": 27,
      "geexporteerd": "onbekend"
     },
     {
+     "naam": "principal",
+     "soort": "functie",
+     "lijn": 30,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "owner",
+     "soort": "functie",
+     "lijn": 40,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "clean",
+     "soort": "functie",
+     "lijn": 46,
+     "geexporteerd": "onbekend"
+    },
+    {
      "naam": "create",
      "soort": "functie",
-     "lijn": 33,
+     "lijn": 52,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "clear",
      "soort": "functie",
-     "lijn": 34,
+     "lijn": 53,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "read",
      "soort": "functie",
-     "lijn": 35,
+     "lijn": 54,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "write",
      "soort": "functie",
-     "lijn": 46,
+     "lijn": 65,
      "geexporteerd": "onbekend"
     }
    ],
@@ -324990,67 +325880,79 @@
     {
      "naam": "tekst",
      "soort": "functie",
-     "lijn": 36,
+     "lijn": 37,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "context",
      "soort": "functie",
-     "lijn": 37,
+     "lijn": 38,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "voorstellen",
      "soort": "functie",
-     "lijn": 38,
+     "lijn": 39,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "render",
      "soort": "functie",
-     "lijn": 39,
+     "lijn": 40,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "voeg",
      "soort": "functie",
-     "lijn": 40,
+     "lijn": 41,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "beslissingen",
      "soort": "functie",
-     "lijn": 41,
+     "lijn": 42,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "synchroniseer",
      "soort": "functie",
-     "lijn": 42,
+     "lijn": 43,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "focusNaOpen",
      "soort": "functie",
-     "lijn": 44,
+     "lijn": 45,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "meld",
+     "soort": "functie",
+     "lijn": 57,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "open",
      "soort": "functie",
-     "lijn": 55,
+     "lijn": 58,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "contextKlaar",
      "soort": "functie",
-     "lijn": 60,
+     "lijn": 63,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "plek",
+     "soort": "functie",
+     "lijn": 66,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "vraag",
      "soort": "functie",
-     "lijn": 61,
+     "lijn": 67,
      "geexporteerd": "onbekend"
     }
    ],
@@ -330765,67 +331667,67 @@
     {
      "naam": "handelingen",
      "soort": "functie",
-     "lijn": 108,
+     "lijn": 110,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "doeHandeling",
      "soort": "functie",
-     "lijn": 121,
+     "lijn": 123,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "eldersVoor",
      "soort": "functie",
-     "lijn": 147,
+     "lijn": 149,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "teken",
      "soort": "functie",
-     "lijn": 158,
+     "lijn": 160,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "bouw",
      "soort": "functie",
-     "lijn": 203,
+     "lijn": 205,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "vooraf",
      "soort": "functie",
-     "lijn": 241,
+     "lijn": 243,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "laadElders",
      "soort": "functie",
-     "lijn": 248,
+     "lijn": 250,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "open",
      "soort": "functie",
-     "lijn": 256,
+     "lijn": 258,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "sluit",
      "soort": "functie",
-     "lijn": 271,
+     "lijn": 273,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "greepje",
      "soort": "functie",
-     "lijn": 276,
+     "lijn": 278,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "start",
      "soort": "functie",
-     "lijn": 291,
+     "lijn": 293,
      "geexporteerd": "onbekend"
     }
    ],
@@ -335957,7 +336859,7 @@
     {
      "naam": "bewaar",
      "soort": "pijl",
-     "lijn": 121,
+     "lijn": 123,
      "geexporteerd": "onbekend"
     }
    ],

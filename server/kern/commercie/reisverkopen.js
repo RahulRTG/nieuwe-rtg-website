@@ -7,6 +7,10 @@
    onderdeel eigen deel; anders kon een bureau zichzelf als leverancier invullen en
    op nul uitkomen.
 
+   EEN GEANNULEERD ONDERDEEL TELT NIET MEE, ook niet als het bureau annuleringskosten
+   houdt (par. 9.3.4). Annuleren kan alleen voor levering en de commissie komt erna, dus
+   er hoeft nooit commissie terug.
+
    RTG'S EIGEN REIZEN HOREN HIER NIET. Die hebben geen zaakcode als verkoper, en RTG
    rekent zichzelf geen commissie. Ook de leverancier in een reis betaalt hier niets:
    hij verkoopt aan het bureau en niet aan het lid.
@@ -23,11 +27,14 @@ const eigenDeelVan = (p, verkoperCode) =>
 function alsVerkoop(a) {
   const k = a && a.keten, code = k && k.verkoper && k.verkoper.supplierCode;
   if (!code || !k.akkoord || !k.offerte || k.akkoord.offerteHash !== k.offerte.hash) return null;
+  const weg = new Set((k.leveringen || []).filter(p => p.status === 'geannuleerd').map(p => p.id));
+  const delen = k.offerte.onderdelen.filter(p => !weg.has(p.id));
+  if (!delen.length) return null;
   const betaald = !!k.betaling && k.betaling.status === 'betaald';
   return { ref: a.ref, titel: a.titel, supplierCode: code, at: k.akkoord.at, customerTier: k.akkoord.koperPas || null,
     paid: betaald, paidAt: betaald ? k.betaling.at : null, status: a.status, refunded: false,
-    price: k.offerte.totaalCenten / 100,
-    delen: k.offerte.onderdelen.map(p => ({ centen: eigenDeelVan(p, code), btwGebied: p.btwGebied || null })) };
+    price: delen.reduce((s, p) => s + p.centen, 0) / 100,
+    delen: delen.map(p => ({ centen: eigenDeelVan(p, code), btwGebied: p.btwGebied || null })) };
 }
 
 /* `aanvragen` geeft de ketenrijen, `afspraken` bewaart de stand per reis. */

@@ -23,7 +23,7 @@
         var lijst = node('ul');
         a.regels.forEach(function (p) { lijst.appendChild(node('li', p.wat + ' · ' + p.naam + ' · ' + p.levering +
           ' · contractbedrag leverancier ' + geld(p.leverancierCenten) + ' · uitbetaald ' + geld(p.uitbetaaldCenten))); });
-        inhoud.append(lijst, w.RTGReisCommissie.kaart(a.commissie), node('p', 'Providerkosten: ' + geld(a.pspKostenCenten) + ' · terugbetaald: ' + geld(a.terugbetaaldCenten)),
+        inhoud.append(lijst, w.RTGReisCommissie.kaart(a.commissie), node('p', 'Providerkosten: ' + geld(a.pspKostenCenten) + ' · terugbetaald: ' + geld(a.terugbetaaldCenten) + (a.terugTeBetalenCenten ? ' · nog terug te betalen: ' + geld(a.terugTeBetalenCenten) : '')),
           node('p', a.uitleg), node('p', 'Beleid ' + a.beleid.versie + ': ' + a.beleid.providerkeuze));
         a.blokkades.forEach(function (b) { inhoud.appendChild(node('p', b)); });
       } catch (e) { if (vak.isConnected) inhoud.textContent = e.message || 'Controle onbekend. Vernieuw de bron.'; }

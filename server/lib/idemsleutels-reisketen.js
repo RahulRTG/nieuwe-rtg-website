@@ -8,6 +8,8 @@ const SLEUTELS = {
   'POST /api/reisbureau/keten/akkoord': eigen,
   'POST /api/reisbureau/keten/betaal': eigen,
   'POST /api/reisbureau/keten/nazorg': eigen,
+  'POST /api/reisbureau/keten/nazorg/akkoord': eigen,
+  'POST /api/supplier/reisbureau/keten/teruggave': eigen,
   'POST /api/reisbureau/keten/programma/feedback': eigen,
   'POST /api/office/reisbureau/keten': { leest: true },
   'POST /api/office/reisbureau/keten/afrekening': { leest: true },

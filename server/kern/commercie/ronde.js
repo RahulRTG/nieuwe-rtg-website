@@ -47,7 +47,7 @@ const { voer } = require('../../db/achtergrondverzoek');
    voor te staan. */
 const VERLENGVENSTER_DAGEN = 45;
 
-function maakRonde({ fees, contracten, tegoed, verrekening, commissies, allocatie, boekAsync, melden, env, nu }) {
+function maakRonde({ fees, contracten, tegoed, verrekening, commissies, reisteruggaven, allocatie, boekAsync, melden, env, nu }) {
   const tijd = nu || klok.nu;
   const omgeving = env || process.env;
 
@@ -141,6 +141,8 @@ function maakRonde({ fees, contracten, tegoed, verrekening, commissies, allocati
     await stap('verrekening', verreken);
     /* 5. De commissie op geleverde verkopen, en de teruggave na een terugbetaling. */
     await stap('commissie', () => (commissies ? commissies.verrekenCommissie({}) : { overgeslagen: 'geen commissielaag' }));
+    /* 5b. Terugbetalingen van geannuleerde reisonderdelen die nog openstaan. */
+    await stap('reisteruggaven', () => (reisteruggaven ? reisteruggaven() : { overgeslagen: 'geen reisketen' }));
     /* 6. En de factuur daarover, als de maand voorbij is. Eigen stap: een factuur die
        vastloopt, houdt het inhouden niet tegen. */
     await stap('commissiefacturen', () => (commissies ? commissies.factureerCommissie({}) : { overgeslagen: 'geen commissielaag' }));

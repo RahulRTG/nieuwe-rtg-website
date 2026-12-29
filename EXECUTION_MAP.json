@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-29T12:35:42.369Z",
-   "commit": "5b317480f",
+   "op": "2026-12-29T12:45:05.667Z",
+   "commit": "a711ee1d8",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -2085,6 +2085,7 @@
      "server/kern/leren/projecten.js",
      "server/kern/leren/schrijven.js",
      "server/kern/leren/vergeten.js",
+     "server/kern/lescasus.js",
      "server/kern/lesconcept.js",
      "server/kern/lesmaker-leerlijn.js",
      "server/kern/lesmaker.js",
@@ -5577,6 +5578,7 @@
      "server/school/leerlijn.js",
      "server/school/leerplan.js",
      "server/school/les.js",
+     "server/school/lesmateriaal-casus.js",
      "server/school/lesmateriaal-herkomst.js",
      "server/school/lesmateriaal-kopie.js",
      "server/school/lesmateriaal-leerling.js",
@@ -7093,7 +7095,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "4004082457fbf127",
+  "ROUTEBRON.json": "ecfa5c72d4214585",
   "IDEMPROEF.json": "efc157569f27aec1",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "9fc436fd198d7b81",
@@ -7175,10 +7177,10 @@
   }
  },
  "telling": {
-  "capabilities": 5722,
+  "capabilities": 5723,
   "bereikbaarPerRol": 181,
   "conflicten": 0,
-  "zonderHerhaalproef": 38,
+  "zonderHerhaalproef": 39,
   "zonderBronregistratie": 0,
   "historischNietAangeboden": 0,
   "metBesluit": 171,
@@ -21827,6 +21829,19 @@
    "bereik": "verboden"
   },
   {
+   "pad": "/api/foundation/school/module/casus",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/school/lesmateriaal-casus.js",
+    "regel": 11,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
+   "bereik": "verboden"
+  },
+  {
    "pad": "/api/foundation/school/module/kopieer",
    "rol": "",
    "bronregistratie": {
@@ -21911,7 +21926,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/lesmateriaal-leerling.js",
-    "regel": 12,
+    "regel": 14,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -21924,7 +21939,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/lesmateriaal-leerling.js",
-    "regel": 25,
+    "regel": 27,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -22108,7 +22123,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/opdracht.js",
-    "regel": 111,
+    "regel": 109,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -22121,7 +22136,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/opdracht.js",
-    "regel": 100,
+    "regel": 98,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -22134,7 +22149,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/opdracht.js",
-    "regel": 69,
+    "regel": 67,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -22264,7 +22279,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/opdracht.js",
-    "regel": 60,
+    "regel": 58,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -22277,7 +22292,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/opdracht.js",
-    "regel": 139,
+    "regel": 137,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -22290,7 +22305,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/opdracht.js",
-    "regel": 126,
+    "regel": 124,
     "samengesteld": false
    },
    "herhaling": "beschermd",

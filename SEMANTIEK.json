@@ -1217,7 +1217,7 @@
           "bestanden": [
             "server/kern/lesroute.js"
           ],
-          "leden": 6,
+          "leden": 7,
           "voorbeeld": [
             "uitleg",
             "link",
@@ -3970,5 +3970,5 @@
       ]
     }
   ],
-  "bestanden": 5699
+  "bestanden": 5701
 }

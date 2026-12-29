@@ -1,16 +1,16 @@
 {
  "stempel": {
-  "op": "2026-12-29T12:35:33.632Z",
-  "commit": "5b317480f",
+  "op": "2026-12-29T12:44:57.184Z",
+  "commit": "a711ee1d8",
   "boomVuil": false,
-  "boomAnders": 1,
+  "boomAnders": 0,
   "instrument": "scripts/handlerwacht.js",
   "node": "v22.24.0"
  },
  "uitleg": "Per schrijfroute ZONDER bewakerslaag: roept de handler een bekende gezagsfunctie aan, en gebeurt dat voor het eerste antwoord? Dit is geen oordeel over de controle zelf -- alleen of er een staat. Zie de kop van scripts/handlerwacht.js voor de drie uitkomsten en waarom nietGelezen apart telt.",
  "gemeten": {
-  "zonderBewakerslaag": 733,
-  "bewaakt": 645,
+  "zonderBewakerslaag": 734,
+  "bewaakt": 646,
   "openbaarMetReden": 45,
   "eigenControle": 26,
   "sleutelDoorgegeven": 10,
@@ -100,7 +100,7 @@
   },
   {
    "naam": "klasLeerling",
-   "aantal": 9
+   "aantal": 10
   },
   {
    "naam": "viaBeheerOfDirectie",
@@ -2801,6 +2801,12 @@
    "wacht": "personeelVan"
   },
   {
+   "sleutel": "POST /api/foundation/school/module/casus",
+   "bestand": "server/school/lesmateriaal-casus.js:11",
+   "staat": "bewaakt",
+   "wacht": "klasLeerling"
+  },
+  {
    "sleutel": "POST /api/foundation/school/module/kopieer",
    "bestand": "server/school/lesmateriaal.js:141",
    "staat": "bewaakt",
@@ -2838,13 +2844,13 @@
   },
   {
    "sleutel": "POST /api/foundation/school/module/mijn",
-   "bestand": "server/school/lesmateriaal-leerling.js:12",
+   "bestand": "server/school/lesmateriaal-leerling.js:14",
    "staat": "bewaakt",
    "wacht": "klasLeerling"
   },
   {
    "sleutel": "POST /api/foundation/school/module/stuk-af",
-   "bestand": "server/school/lesmateriaal-leerling.js:25",
+   "bestand": "server/school/lesmateriaal-leerling.js:27",
    "staat": "bewaakt",
    "wacht": "klasLeerling"
   },
@@ -2928,19 +2934,19 @@
   },
   {
    "sleutel": "POST /api/foundation/school/opdracht/inzending",
-   "bestand": "server/school/opdracht.js:111",
+   "bestand": "server/school/opdracht.js:109",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/opdracht/lijst",
-   "bestand": "server/school/opdracht.js:100",
+   "bestand": "server/school/opdracht.js:98",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/opdracht/maak",
-   "bestand": "server/school/opdracht.js:69",
+   "bestand": "server/school/opdracht.js:67",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
@@ -3000,19 +3006,19 @@
   },
   {
    "sleutel": "POST /api/foundation/school/opdracht/rubric-concept",
-   "bestand": "server/school/opdracht.js:60",
+   "bestand": "server/school/opdracht.js:58",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/opdracht/sluit",
-   "bestand": "server/school/opdracht.js:139",
+   "bestand": "server/school/opdracht.js:137",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/opdracht/uitstel",
-   "bestand": "server/school/opdracht.js:126",
+   "bestand": "server/school/opdracht.js:124",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },

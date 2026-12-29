@@ -640,9 +640,9 @@
       ],
       "blastRadius": {
         "sourceOwners": 38,
-        "kernelModules": 251,
-        "mutationContracts": 1232,
-        "routes": 1262,
+        "kernelModules": 252,
+        "mutationContracts": 1233,
+        "routes": 1263,
         "screens": 93,
         "dataSchema": "pas na product/juridisch besluit",
         "newSharedPrimitive": "geen",

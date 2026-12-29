@@ -12,8 +12,8 @@
   },
   "measured": {
     "capabilities": 229,
-    "routes": 5829,
-    "mutationContracts": 5700,
+    "routes": 5830,
+    "mutationContracts": 5701,
     "screens": 330
   },
   "classifications": [
@@ -42,11 +42,11 @@
   },
   "semanticSurfaces": {
     "evidenceLevel": "STATIC_SOURCE_CANDIDATE_NOT_LEARNING_PROOF",
-    "kernelFiles": 3590,
+    "kernelFiles": 3591,
     "kernelGroups": [
       {
         "group": "_root",
-        "files": 777
+        "files": 778
       },
       {
         "group": "aanmeldingen",
@@ -1976,6 +1976,7 @@
       "server/kern/leren/overhoren/lijsten.js",
       "server/kern/leren/projecten.js",
       "server/kern/leren/schrijven.js",
+      "server/kern/lescasus.js",
       "server/kern/lesmaker.js",
       "server/kern/lesroute.js",
       "server/kern/levensband/banden.js",
@@ -3951,6 +3952,7 @@
       "server/school/leerlijn-klas.js",
       "server/school/leerlijn.js",
       "server/school/les.js",
+      "server/school/lesmateriaal-casus.js",
       "server/school/lesmateriaal-leerling.js",
       "server/school/lesmateriaal-meelezen.js",
       "server/school/lesmateriaal.js",
@@ -6397,6 +6399,7 @@
       "server/kern/leren/projecten-plan.js",
       "server/kern/leren/projecten.js",
       "server/kern/leren/schrijven.js",
+      "server/kern/lescasus.js",
       "server/kern/lesconcept.js",
       "server/kern/lesmaker.js",
       "server/kern/leverancier.js",
@@ -18763,11 +18766,11 @@
         "/api/foundation"
       ],
       "behaviourEvidence": {
-        "routeCount": 427,
-        "mutationRoutes": 399,
-        "declaredMutationSemantics": 200,
-        "sourceFileCount": 106,
-        "kernelDependencyCount": 160,
+        "routeCount": 428,
+        "mutationRoutes": 400,
+        "declaredMutationSemantics": 201,
+        "sourceFileCount": 107,
+        "kernelDependencyCount": 161,
         "screenCount": 26,
         "sourceFiles": [
           "server/foundation.js",
@@ -18787,7 +18790,7 @@
           "server/foundation/gezinsuitnodiging.js",
           "server/foundation/gezondheidstoestemming.js"
         ],
-        "sourceFilesOmitted": 90,
+        "sourceFilesOmitted": 91,
         "kernelDependencies": [
           "server/kern/agenda-ics.js",
           "server/kern/agenda-idempotentie.js",
@@ -18814,7 +18817,7 @@
           "server/kern/command/sensorstilte-koppelingen.js",
           "server/kern/command/sensorstilte.js"
         ],
-        "kernelDependenciesOmitted": 136,
+        "kernelDependenciesOmitted": 137,
         "screens": [
           "public/apps/app.html",
           "public/apps/foundation/babyboek.html",
@@ -18909,11 +18912,11 @@
         "/api/foundation/school"
       ],
       "behaviourEvidence": {
-        "routeCount": 274,
-        "mutationRoutes": 273,
-        "declaredMutationSemantics": 149,
-        "sourceFileCount": 79,
-        "kernelDependencyCount": 140,
+        "routeCount": 275,
+        "mutationRoutes": 274,
+        "declaredMutationSemantics": 150,
+        "sourceFileCount": 80,
+        "kernelDependencyCount": 141,
         "screenCount": 0,
         "sourceFiles": [
           "server/school/aandacht.js",
@@ -18933,7 +18936,7 @@
           "server/school/directie.js",
           "server/school/dossier.js"
         ],
-        "sourceFilesOmitted": 63,
+        "sourceFilesOmitted": 64,
         "kernelDependencies": [
           "server/kern/ai/contextpakket.js",
           "server/kern/auditboek/sleutels.js",
@@ -18960,7 +18963,7 @@
           "server/kern/commercie/tegoed/plafond.js",
           "server/kern/commercie/tegoed/rij.js"
         ],
-        "kernelDependenciesOmitted": 116,
+        "kernelDependenciesOmitted": 117,
         "screens": [],
         "screensOmitted": 0,
         "signals": [

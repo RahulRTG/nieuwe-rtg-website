@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-29T12:35:42.369Z",
-  "commit": "5b317480f",
+  "op": "2026-12-29T12:45:05.667Z",
+  "commit": "a711ee1d8",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -2083,6 +2083,7 @@
     "server/kern/leren/projecten.js",
     "server/kern/leren/schrijven.js",
     "server/kern/leren/vergeten.js",
+    "server/kern/lescasus.js",
     "server/kern/lesconcept.js",
     "server/kern/lesmaker-leerlijn.js",
     "server/kern/lesmaker.js",
@@ -5575,6 +5576,7 @@
     "server/school/leerlijn.js",
     "server/school/leerplan.js",
     "server/school/les.js",
+    "server/school/lesmateriaal-casus.js",
     "server/school/lesmateriaal-herkomst.js",
     "server/school/lesmateriaal-kopie.js",
     "server/school/lesmateriaal-leerling.js",
@@ -7101,9 +7103,9 @@
  },
  "grens": "Een verschil is pas een TEGENSPRAAK als beide betrokken bestanden stilstaan sinds het stempel van het andere register. Verschilt de leeftijd, dan vergelijk je twee momenten -- dat wordt hier apart geteld en nooit als tegenspraak gepresenteerd.",
  "gemeten": {
-  "routerRoutes": 5833,
+  "routerRoutes": 5834,
   "routerRoutesZonderBestand": 4,
-  "routerRoutesMetBestand": 5829,
+  "routerRoutesMetBestand": 5830,
   "bronRoutesMetBestand": 5360,
   "beideKennen": 5025,
   "gelijk": 5025,
@@ -7111,7 +7113,7 @@
   "waarvanVerouderd": 0,
   "waarvanTegenspraak": 0,
   "waarvanNietVastTeStellen": 0,
-  "alleenRouter": 804,
+  "alleenRouter": 805,
   "alleenBron": 335,
   "toetsbaarPct": 86.2
  },
@@ -8371,6 +8373,7 @@
   "POST /api/foundation/school/mededeling",
   "POST /api/foundation/school/mijn",
   "POST /api/foundation/school/mijn-rechten",
+  "POST /api/foundation/school/module/casus",
   "POST /api/foundation/school/module/kopieer",
   "POST /api/foundation/school/module/lijst",
   "POST /api/foundation/school/module/maak",
@@ -19807,6 +19810,12 @@
    "samengesteld": false
   },
   {
+   "route": "POST /api/foundation/school/module/casus",
+   "bestand": "server/school/lesmateriaal-casus.js",
+   "regel": 11,
+   "samengesteld": false
+  },
+  {
    "route": "POST /api/foundation/school/module/kopieer",
    "bestand": "server/school/lesmateriaal.js",
    "regel": 141,
@@ -19845,13 +19854,13 @@
   {
    "route": "POST /api/foundation/school/module/mijn",
    "bestand": "server/school/lesmateriaal-leerling.js",
-   "regel": 12,
+   "regel": 14,
    "samengesteld": false
   },
   {
    "route": "POST /api/foundation/school/module/stuk-af",
    "bestand": "server/school/lesmateriaal-leerling.js",
-   "regel": 25,
+   "regel": 27,
    "samengesteld": false
   },
   {
@@ -19935,19 +19944,19 @@
   {
    "route": "POST /api/foundation/school/opdracht/inzending",
    "bestand": "server/school/opdracht.js",
-   "regel": 111,
+   "regel": 109,
    "samengesteld": false
   },
   {
    "route": "POST /api/foundation/school/opdracht/lijst",
    "bestand": "server/school/opdracht.js",
-   "regel": 100,
+   "regel": 98,
    "samengesteld": false
   },
   {
    "route": "POST /api/foundation/school/opdracht/maak",
    "bestand": "server/school/opdracht.js",
-   "regel": 69,
+   "regel": 67,
    "samengesteld": false
   },
   {
@@ -20007,19 +20016,19 @@
   {
    "route": "POST /api/foundation/school/opdracht/rubric-concept",
    "bestand": "server/school/opdracht.js",
-   "regel": 60,
+   "regel": 58,
    "samengesteld": false
   },
   {
    "route": "POST /api/foundation/school/opdracht/sluit",
    "bestand": "server/school/opdracht.js",
-   "regel": 139,
+   "regel": 137,
    "samengesteld": false
   },
   {
    "route": "POST /api/foundation/school/opdracht/uitstel",
    "bestand": "server/school/opdracht.js",
-   "regel": 126,
+   "regel": 124,
    "samengesteld": false
   },
   {

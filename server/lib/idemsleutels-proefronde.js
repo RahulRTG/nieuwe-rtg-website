@@ -36,35 +36,6 @@ const SLEUTELS = {
   'POST /api/foundation/school/opdracht/maak': { zelfdeVerzoek: true },     // titel, verplicht
   'POST /api/foundation/school/module/maak': { zelfdeVerzoek: true },       // titel, verplicht
   'POST /api/foundation/school/invoer/neem': { zelfdeVerzoek: true },       // modules en gebruiksrecht, allebei verplicht
-  'POST /api/foundation/school/vraag/bewaar': { zelfdeVerzoek: true, nietMet: 'vraagId' }, // nieuwe vragen; met vraagId werkt hij een vraag bij
-  'POST /api/foundation/school/vraag/deel': { nietIdempotent: true,
-    waarom: 'zet een vraag bij de klas of bij de school; delen, terughalen en weer delen moet elke keer doorgaan, en de tweede keer hetzelfde verplaatst niets' },
-  'POST /api/foundation/school/module/meelees-vraag': { nietIdempotent: true, waarom: 'na een wijziging vraagt dezelfde leraar met dezelfde oproep opnieuw; staat de vraag nog open, dan verandert er niets' },
-  'POST /api/foundation/school/module/meelees-oordeel': { nietIdempotent: true, waarom: 'gaat een les terug naar een eerdere tekst, dan is hetzelfde oordeel weer nieuw; de route zelf legt een geldend oordeel niet twee keer vast' },
-  'POST /api/foundation/school/module/meelees-lijst': { leest: true },
-  'POST /api/foundation/school/directie/meelezen': { nietIdempotent: true, waarom: 'een stand aan of uit; heen en terug moet elke keer doorgaan, en dezelfde stand geeft ongewijzigd' },
-  'POST /api/foundation/school/leerlijn/zet': { zelfdeVerzoek: true, nietMet: 'leerlijnId' }, // naam, verplicht; met leerlijnId werkt hij bij
-  'POST /api/foundation/school/leerlijn/les': { nietIdempotent: true, waarom: 'gaat een les terug naar een eerdere tekst, dan hoort dezelfde oproep opnieuw te werken; staat hij er al zo in, dan verandert er niets' },
-  'POST /api/foundation/school/leerlijn/stand': { nietIdempotent: true, waarom: 'sluiten, openen en weer sluiten moet elke keer doorgaan; dezelfde stand geeft ongewijzigd' },
-  'POST /api/foundation/school/leerlijn/start': { nietIdempotent: true, waarom: 'na het weghalen van een les zet dezelfde oproep hem terug; staat alles er al, dan verandert er niets' },
-  'POST /api/foundation/school/leerlijn/lijst': { leest: true },
-  'POST /api/foundation/school/leerlijn/open': { leest: true },
-  'POST /api/foundation/school/leerlijn/klas': { leest: true },
-  'POST /api/foundation/school/vraag/weg': { zelfdeVerzoek: true },        // op id, en een id komt nooit terug
-  'POST /api/foundation/school/vraag/lees': { nietIdempotent: true,
-    waarom: 'geeft een voorstel en bewaart niets in de klas; alleen de virusscanner noteert elke keuring, en die hoort elke keer te kijken' },
-  'POST /api/foundation/school/invoer/lees': { nietIdempotent: true,
-    waarom: 'geeft een voorstel en bewaart niets in de klas; alleen de virusscanner noteert elke keuring, en die hoort elke keer te kijken' },
-  'POST /api/foundation/school/module/kopieer': { zelfdeVerzoek: true },    // klas, bronklas en module, alle drie verplicht
-  /* Bijlagen bij een opdracht (28 december 2026). De route herkent een
-     herhaling zelf; een bewaard antwoord zou een foto noemen die intussen weg is. */
-  'POST /api/foundation/school/opdracht/bijlage/kies': { nietIdempotent: true,
-    waarom: 'de route herkent dezelfde foto aan de inhoud en geeft dan dezelfde bijlage terug, zolang die er nog is' },
-  'POST /api/foundation/school/opdracht/bijlage/weg': { nietIdempotent: true, waarom: 'zet een stand: weg blijft weg, en de poort hoort elke keer te kijken' },
-  'POST /api/foundation/school/opdracht/bijlage/wis': { nietIdempotent: true, waarom: 'zet een stand: weg blijft weg, en de poort hoort elke keer te kijken' },
-  'POST /api/foundation/school/directie/bijlagetermijn': { nietIdempotent: true, waarom: 'zet een stand, en telt elke keer opnieuw hoeveel bijlagen er dan verdwijnen' },
-  'POST /api/foundation/school/opdracht/bijlage/toon': { leest: true },
-  'POST /api/foundation/school/opdracht/bijlage/lees': { leest: true },
   'POST /api/foundation/school/excursie/maak': { zelfdeVerzoek: true },     // titel, verplicht
   'POST /api/foundation/school/bijdrage/maak': { zelfdeVerzoek: true },     // titel + bedrag, allebei verplicht
   /* De telefoonboom BOUWT OPNIEUW uit de huidige klaslijst en zet het alarm op

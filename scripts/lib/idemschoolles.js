@@ -143,7 +143,7 @@ function maakVoorzieningen() {
       return Object.assign({ klasCode: l.klasCode, moduleId: l.moduleId, merk: l.merk, akkoord: true }, wie);
     }),
     [p('directie/meelezen')]: vak(async (x) => ({ schoolCode: x.w.schoolCode, beheerToken: x.w.schoolBeheerToken, verplicht: false })),
-    [p('leerlijn/zet')]: vak(async (x) => ({ schoolCode: x.w.schoolCode, personeelToken: x.w.personeelToken, naam: vers('leerlijn'), blokken: [{ titel: 'Blok 1' }] })),
+    [p('leerlijn/zet')]: vak(async (x) => ({ schoolCode: x.w.schoolCode, personeelToken: x.w.personeelToken, naam: vers('leerlijn'), soort: 'leerlijn', blokken: [{ titel: 'Blok 1' }] })),
     [p('leerlijn/les')]: vak((x) => lijn(x, null)),
     [p('leerlijn/stand')]: vak(async (x) => (await lijn(x, false)).besluit),
     [p('leerlijn/start')]: vak(async (x) => ({ leerlijnId: (await lijn(x, true)).over.leerlijnId, klasCode: (await metLeerjaar(x)).klasCode })),

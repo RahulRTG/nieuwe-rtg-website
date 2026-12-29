@@ -119,6 +119,7 @@ Object.assign(SLEUTELS,
   require('./idemsleutels-kaleronde-b').SLEUTELS,
   /* De zesentwintig die de uitgebreide proefopstelling zichtbaar maakte. */
   require('./idemsleutels-proefronde').SLEUTELS,
+  require('./idemsleutels-schoollesruimte').SLEUTELS,
   /* De tien uit de objectronde: het werkdossier van een onderzoek en drie erbuiten. */
   require('./idemsleutels-objectronde').SLEUTELS,
   /* De beschermlaag, de knelpuntmotor, de ouderingang op de kinderopvang en de

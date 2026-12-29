@@ -6,7 +6,7 @@
    Drie vormen, en het verschil staat er per route bij:
    - STAND   schrijft een stand; de tweede keer staat er al wat er hoort;
    - EENMAAL maakt iets, en de herhaling wordt opgevangen door de verklaring in
-             ./idemsleutels-proefronde.js (zelfdeVerzoek);
+             ./idemsleutels-schoollesruimte.js en ./idemsleutels-proefronde.js (zelfdeVerzoek);
    - leest() schrijft niets, ook al is het een POST.
    Een route waarvan de herhaling NIET is gemeten, zegt dat hier ook. */
 'use strict';

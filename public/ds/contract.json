@@ -219,7 +219,8 @@
     "magnaatwerk",
     "foundation-organisatie",
     "foundation-kansen",
-    "foundation-uitvoering"
+    "foundation-uitvoering",
+    "foundation-spelwereld"
   ],
   "themabaar": [
     "--ds-grond",
@@ -583,6 +584,9 @@
     "public/apps/foundation/markt.html": "test/foundation-kansen-ds.e2e.js",
     "public/apps/foundation/werk.html": "test/foundation-kansen-ds.e2e.js",
     "public/apps/foundation/os.html": "test/foundation-uitvoering-ds.e2e.js",
-    "public/apps/foundation/os-bestuur.html": "test/foundation-uitvoering-ds.e2e.js"
+    "public/apps/foundation/os-bestuur.html": "test/foundation-uitvoering-ds.e2e.js",
+    "public/apps/foundation/speeltuin.html": "test/foundation-spelwereld-ds.e2e.js",
+    "public/apps/foundation/speelhal.html": "test/foundation-spelwereld-ds.e2e.js",
+    "public/apps/foundation/arena.html": "test/foundation-spelwereld-ds.e2e.js"
   }
 }

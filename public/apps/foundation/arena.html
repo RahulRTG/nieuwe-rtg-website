@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -9,157 +9,51 @@
 <link rel="manifest" href="/manifests/foundation.webmanifest">
 <link rel="apple-touch-icon" href="/icons/foundation.svg">
 <link rel="icon" href="/icons/foundation.svg" type="image/svg+xml">
-<link rel="stylesheet" href="stijl.css">
-<script src="palet.js"></script>
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  /* De Arena voor 13 t/m 17: donker met neon, en echte tegenstanders */
-  :root{--a-nacht:#0E1220;--a-diep:#161B2E;--a-cyaan:#35E0D4;--a-magenta:#F25CA8;
-    --a-lime:#B7F04B;--a-amber:#F6B93B;--a-paars:#7C6CF0;--a-tekst:#EAF0FF;--a-mat:#8E97B8;}
-  html,body{height:100%;}
-  body{overflow:hidden;background:var(--a-nacht);color:var(--a-tekst);}
-  #doek{position:fixed;inset:0;display:block;}
-  .scherm{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;
-    justify-content:flex-start;gap:.8rem;padding:1.2rem;overflow-y:auto;}
-  .scherm[hidden]{display:none;}
-  .scherm::before{content:'';flex:1 0 .2rem;}
-  .scherm::after{content:'';flex:1 0 .2rem;}
-  h1{font-family:var(--serif);font-weight:500;font-size:2rem;margin:0;}
-  .sub{color:var(--a-mat);text-align:center;margin-bottom:.6rem;max-width:26rem;}
-  .kaart-a{width:min(26rem,92vw);border:0;border-radius:0;padding:1.05rem 1.25rem;cursor:pointer;
-    display:flex;align-items:center;gap:1rem;font:inherit;text-align:left;background:var(--a-diep);
-    color:var(--a-tekst);border-left:5px solid var(--a-cyaan);}
-  .kaart-a b{font-size:1.25rem;display:block;}
-  .kaart-a span{font-size:.9rem;color:var(--a-mat);}
-  .kaart-a svg{width:2.9rem;height:2.9rem;flex:0 0 auto;}
-  .kaart-a.m2{border-left-color:var(--a-magenta);}
-  .kaart-a.m3{border-left-color:var(--a-lime);}
-  .kaart-a.m4{border-left-color:var(--a-amber);}
-  .kaart-a.m5{border-left-color:var(--a-paars);}
-  .duelbadge{margin-left:auto;background:rgba(53,224,212,.12);color:var(--a-cyaan);border-radius:0;
-    padding:.2rem .7rem;font-size:.78rem;font-weight:700;white-space:nowrap;}
-  .m2 .duelbadge{background:rgba(242,92,168,.12);color:var(--a-magenta);}
-  .rand{background:transparent;border:2px solid var(--a-mat);color:var(--a-mat);border-radius:0;
-    padding:.55rem 1.3rem;font:inherit;font-size:.95rem;cursor:pointer;margin-top:.4rem;}
-  .neon{background:var(--a-cyaan);border:0;color:#062522;border-radius:0;padding:.8rem 2rem;
-    font:inherit;font-size:1.1rem;font-weight:800;cursor:pointer;box-shadow:0 0 24px rgba(53,224,212,.35);}
-  .neon[disabled]{opacity:.4;box-shadow:none;cursor:default;}
-  .bovenrij{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;gap:.7rem;padding:.8rem 1rem;}
-  .bovenrij[hidden]{display:none;}
-  .terugknop{background:rgba(14,18,32,.85);border:2px solid var(--a-cyaan);color:var(--a-tekst);border-radius:0;
-    padding:.5rem 1.05rem;font:inherit;font-size:.95rem;font-weight:700;cursor:pointer;}
-  .kop-info{flex:1;text-align:center;font-weight:700;font-size:1.05rem;}
-  .uitnodiging{width:min(26rem,92vw);background:rgba(242,92,168,.1);border:1px solid var(--a-magenta);
-    border-radius:0;padding:.75rem 1rem;display:flex;align-items:center;gap:.7rem;font-size:.95rem;}
-  .uitnodiging button{margin-left:auto;background:var(--a-magenta);border:0;color:#2C0617;border-radius:0;
-    padding:.45rem 1rem;font:inherit;font-weight:700;cursor:pointer;}
-  .keuze{width:min(26rem,92vw);display:flex;flex-direction:column;gap:.45rem;}
-  .keuze h3{margin:.4rem 0 .1rem;font-size:.95rem;color:var(--a-mat);text-transform:uppercase;letter-spacing:.08em;}
-  .persoon{display:flex;align-items:center;gap:.7rem;background:var(--a-diep);border-radius:0;
-    padding:.65rem .9rem;cursor:pointer;border:2px solid transparent;}
-  .persoon.aan{border-color:var(--a-lime);}
-  .persoon .wie{font-weight:700;}
-  .persoon .waar{margin-left:auto;font-size:.8rem;color:var(--a-mat);}
-  .persoon .vink{width:1.3rem;text-align:center;color:var(--a-lime);font-weight:800;}
-  /* het duel zelf */
-  .som{font-size:clamp(2.6rem,10vw,4rem);font-weight:800;letter-spacing:.03em;text-shadow:0 0 30px rgba(53,224,212,.45);}
-  .invoer{min-height:3.2rem;font-size:2.2rem;font-weight:800;color:var(--a-amber);letter-spacing:.06em;}
-  .toetsen{display:grid;grid-template-columns:repeat(3,minmax(4.6rem,5.6rem));gap:.55rem;}
-  .toetsen button{font:inherit;font-size:1.5rem;font-weight:800;padding:.85rem 0;border-radius:0;border:0;
-    background:var(--a-diep);color:var(--a-tekst);cursor:pointer;}
-  .toetsen .ok{background:var(--a-lime);color:#1D2B06;}
-  .toetsen .wis{color:var(--a-magenta);font-size:1.1rem;}
-  .stand{width:min(26rem,92vw);display:flex;flex-direction:column;gap:.3rem;font-size:.92rem;}
-  .stand .rij{display:flex;gap:.6rem;align-items:center;background:rgba(255,255,255,.04);border-radius:0;padding:.4rem .8rem;}
-  .stand .rij b{flex:1;font-weight:700;}
-  .stand .rij.ik b{color:var(--a-cyaan);}
-  .voortgang{color:var(--a-mat);}
-  /* het stoplicht van het reactieduel */
-  #licht{width:min(22rem,86vw);height:min(22rem,52vh);border-radius:0;display:flex;align-items:center;
-    justify-content:center;font-size:1.5rem;font-weight:800;cursor:pointer;user-select:none;
-    background:var(--a-diep);transition:background .12s;}
-  #licht.rood{background:#8E2043;}
-  #licht.groen{background:#3E9A2E;box-shadow:0 0 60px rgba(183,240,75,.5);}
-  .tijden{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;color:var(--a-amber);font-weight:700;}
-  .uitslagkop{font-size:1.7rem;font-weight:800;text-align:center;}
-  /* het geheugenduel: vier vakken die oplichten */
-  .pads{display:grid;grid-template-columns:repeat(2,minmax(7.2rem,8.8rem));gap:.8rem;}
-  .pad{height:7.2rem;border:0;border-radius:0;cursor:pointer;opacity:.4;transition:opacity .12s;}
-  .pad.aan{opacity:1;}
-  .pad.p0{background:var(--a-cyaan);}
-  .pad.p1{background:var(--a-magenta);}
-  .pad.p2{background:var(--a-lime);}
-  .pad.p3{background:var(--a-amber);}
-  .pad.p0.aan{box-shadow:0 0 34px rgba(53,224,212,.6);}
-  .pad.p1.aan{box-shadow:0 0 34px rgba(242,92,168,.6);}
-  .pad.p2.aan{box-shadow:0 0 34px rgba(183,240,75,.6);}
-  .pad.p3.aan{box-shadow:0 0 34px rgba(246,185,59,.6);}
-  .fb{min-height:1.6rem;font-weight:700;}
-  .fb.goed{color:var(--a-lime);}
-  .fb.fout{color:var(--a-magenta);}
-</style>
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/ios.css" rel="stylesheet">
-<link rel="stylesheet" href="premium.css">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-14ck55u:not(#_#_#_){text-decoration:none}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
-<script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
-<script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js" defer></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-edge-2-state="compact" data-rtg-edge-2-auto="false" data-rtg-layout="standard">
-<main id="main">
-<canvas id="doek" aria-hidden="true"></canvas>
+<body class="ds-scherm ds-foundation ds-foundation-afwerking ds-foundation-spelwereld ds-arena" data-ds-schermtype="collectie" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-skip" href="#main">Naar de inhoud</a>
+<main id="main" tabindex="-1">
 
 <div class="bovenrij" hidden id="bovenrij">
-  <button class="terugknop" id="terugMenu" type="button">← Stop</button>
+  <button class="terugknop" id="terugMenu" data-ds-actie="Spel stoppen" type="button">← Stop</button>
   <div class="kop-info" id="kopInfo" aria-live="polite"></div>
 </div>
 
-<div class="scherm" id="sMenu" role="main">
+<div class="scherm" id="sMenu">
   <h1>De Arena</h1>
   <div class="sub">Snelle duels tegen je vrienden of klasgenoten -- of train solo. Alles telt alleen binnen het potje; er bestaat geen ranglijst.</div>
   <div id="uitnodigingen" class="keuze" aria-live="polite"></div>
-  <button class="kaart-a" data-start="flits-multi" type="button">
+  <button class="kaart-a" data-start="flits-multi" data-ds-actie="Flitsduel voorbereiden" type="button">
     <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M26 4L12 28h9l-3 16 18-26h-10l6-14z" fill="#35E0D4"/></svg>
     <span><b>Flitsduel</b><span>Tien sommen, wie rekent het snelst goed?</span></span>
     <span class="duelbadge">2-4 spelers</span>
   </button>
-  <button class="kaart-a m2" data-start="reactie-multi" type="button">
+  <button class="kaart-a m2" data-start="reactie-multi" data-ds-actie="Reactieduel voorbereiden" type="button">
     <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17" fill="none" stroke="#F25CA8" stroke-width="4"/><circle cx="24" cy="24" r="7" fill="#F25CA8"/></svg>
     <span><b>Reactieduel</b><span>Rood... rood... GROEN: wie tikt het eerst?</span></span>
     <span class="duelbadge">2-4 spelers</span>
   </button>
-  <button class="kaart-a m5" data-start="geheugen-multi" type="button">
+  <button class="kaart-a m5" data-start="geheugen-multi" data-ds-actie="Geheugenduel voorbereiden" type="button">
     <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="7" width="15" height="15" rx="4" fill="#7C6CF0"/><rect x="26" y="7" width="15" height="15" rx="4" fill="#35E0D4" opacity=".8"/><rect x="7" y="26" width="15" height="15" rx="4" fill="#B7F04B" opacity=".8"/><rect x="26" y="26" width="15" height="15" rx="4" fill="#F25CA8" opacity=".8"/></svg>
     <span><b>Geheugenduel</b><span>Kijk de reeks af en tik hem foutloos na</span></span>
     <span class="duelbadge">2-4 spelers</span>
   </button>
-  <button class="kaart-a m3" data-start="flits-solo" type="button">
+  <button class="kaart-a m3" data-start="flits-solo" data-ds-actie="Sprint solo oefenen" type="button">
     <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 36l8-10 6 6 12-16" stroke="#B7F04B" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
     <span><b>Sprint solo</b><span>Tien sommen tegen jezelf, gewoon oefenen</span></span>
   </button>
-  <button class="kaart-a m4" data-start="reactie-solo" type="button">
+  <button class="kaart-a m4" data-start="reactie-solo" data-ds-actie="Reflex solo oefenen" type="button">
     <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 8v10M24 8a16 16 0 1 1-11 4.7" stroke="#F6B93B" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
     <span><b>Reflex solo</b><span>Vijf ronden stoplicht, meet je reactie</span></span>
   </button>
-  <a class="kaart-a m5 s-14ck55u" href="/apps/spelen.html">
+  <a class="kaart-a m5" href="/apps/spelen.html">
     <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="8" width="14" height="14" rx="3" fill="#7C6CF0"/><rect x="26" y="26" width="14" height="14" rx="3" fill="#7C6CF0" opacity=".55"/><rect x="26" y="8" width="14" height="14" rx="3" fill="#7C6CF0" opacity=".3"/><rect x="8" y="26" width="14" height="14" rx="3" fill="#7C6CF0" opacity=".8"/></svg>
     <span><b>Bordspellen</b><span>Dammen, Rummi, Pesten en meer, ook samen</span></span>
   </a>
-  <button class="rand" id="naarhuis" type="button">Terug naar de app</button>
+  <button class="rand" id="naarhuis" data-ds-actie="Terug naar Foundation" type="button">Terug naar de app</button>
 </div>
 
 <div class="scherm" id="sKies" hidden>
@@ -167,13 +61,13 @@
   <div class="sub">Kies 1 tot 3 tegenstanders. Klasgenoten zien alleen je codenaam.</div>
   <div class="keuze" id="kiesLijst" aria-live="polite">Even laden...</div>
   <button class="neon" id="kiesStart" type="button" disabled>Start het duel</button>
-  <button class="rand" data-terug type="button">Toch niet</button>
+  <button class="rand" data-terug data-ds-actie="Terug naar de spelkeuze" type="button">Toch niet</button>
 </div>
 
 <div class="scherm" id="sWacht" hidden>
   <h1>De uitdaging is verstuurd</h1>
   <div class="sub" id="wachtWie">We wachten tot iedereen er is...</div>
-  <button class="rand" data-terug type="button">Terug naar het menu</button>
+  <button class="rand" data-terug data-ds-actie="Terug naar de spelkeuze" type="button">Terug naar het menu</button>
 </div>
 
 <div class="scherm" id="sFlits" hidden>
@@ -213,7 +107,7 @@
   <div class="uitslagkop" id="uitslagKop"></div>
   <div class="sub" id="uitslagSub"></div>
   <div class="stand" id="uitslagStand"></div>
-  <button class="neon" data-terug type="button">Terug naar het menu</button>
+  <button class="neon" data-terug data-ds-actie="Terug naar de spelkeuze" type="button">Terug naar het menu</button>
 </div>
 
 </main>
@@ -235,31 +129,6 @@
     return;
   }
 
-  /* ---------- de sterrenhemel op de achtergrond ---------- */
-  const doek = $('#doek'), ctx = doek.getContext('2d');
-  let W = 0, H = 0, STER = [];
-  function maat() {
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    W = window.innerWidth; H = window.innerHeight;
-    doek.width = W * dpr; doek.height = H * dpr;
-    doek.style.width = W + 'px'; doek.style.height = H + 'px';
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    STER = [];
-    for (let i = 0; i < 70; i++) STER.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.6 + .4, s: Math.random() * .25 + .05 });
-  }
-  window.addEventListener('resize', maat);
-  maat();
-  (function hemel() {
-    ctx.fillStyle = '#0E1220'; ctx.fillRect(0, 0, W, H);
-    for (const s of STER) {
-      s.y += s.s; if (s.y > H) { s.y = -2; s.x = Math.random() * W; }
-      ctx.globalAlpha = .5; ctx.fillStyle = '#8E97B8';
-      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-    requestAnimationFrame(hemel);
-  })();
-
   /* ---------- api en schermwissel ---------- */
   async function api(actie, body) {
     const r = await fetch('/api/rtf/spel/' + actie, { method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -269,10 +138,20 @@
     return d;
   }
   const SCHERMEN = ['sMenu', 'sKies', 'sWacht', 'sFlits', 'sReactie', 'sGeheugen', 'sUitslag'];
+  const wachters = new Set();
+  function later(werk, ms) {
+    const id = setTimeout(() => { wachters.delete(id); werk(); }, ms);
+    wachters.add(id); return id;
+  }
   let potje = null, modus = 'solo', soort = 'flits', pollT = null;
   function toon(id) {
+    wachters.forEach(clearTimeout); wachters.clear();
+    document.querySelectorAll('.pad.aan').forEach(p => p.classList.remove('aan'));
+    document.querySelectorAll('.fb').forEach(p => { p.className = 'fb'; p.textContent = ''; });
     SCHERMEN.forEach(s => { $('#' + s).hidden = s !== id; });
     $('#bovenrij').hidden = id === 'sMenu';
+    const doel = $('#' + id); doel.setAttribute('tabindex', '-1'); doel.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: 'instant' });
     if (id === 'sMenu') { potje = null; clearInterval(pollT); laadUitnodigingen(); }
   }
   document.querySelectorAll('[data-terug]').forEach(b => b.addEventListener('click', () => toon('sMenu')));
@@ -334,7 +213,8 @@
       if (!rijen.length) return;
       const h = document.createElement('h3'); h.textContent = kop; lijst.append(h);
       for (const p of rijen) {
-        const rij = document.createElement('div');
+        const rij = document.createElement('button');
+        rij.type = 'button'; rij.setAttribute('aria-pressed', 'false');
         rij.className = 'persoon'; rij.dataset.key = p.key; rij.dataset.bron = bron;
         rij.innerHTML = '<span class="vink"></span><span class="wie"></span><span class="waar"></span>';
         rij.querySelector('.wie').textContent = p.codename || p.codenaam;
@@ -342,6 +222,7 @@
         rij.addEventListener('click', () => {
           if (gekozen.has(p.key)) { gekozen.delete(p.key); rij.classList.remove('aan'); rij.querySelector('.vink').textContent = ''; }
           else if (gekozen.size < 3) { gekozen.add(p.key); rij.classList.add('aan'); rij.querySelector('.vink').textContent = '✓'; }
+          rij.setAttribute('aria-pressed', String(gekozen.has(p.key)));
           $('#kiesStart').disabled = !gekozen.size;
         });
         lijst.append(rij);
@@ -443,7 +324,7 @@
     standRijen($('#flitsStand'), i => st.stand[i].af + '/' + st.tot + ' af · ' + st.stand[i].goed + ' goed');
   }
   const fb = (el, goed, tekst) => { el.textContent = tekst; el.className = 'fb ' + (goed ? 'goed' : 'fout');
-    setTimeout(() => { el.textContent = ' '; el.className = 'fb'; }, 900); };
+    later(() => { el.textContent = ' '; el.className = 'fb'; }, 900); };
   $('#flitsToetsen').addEventListener('click', async (e) => {
     const t = e.target.closest('button'); if (!t) return;
     if (t.dataset.t === 'wis') { invoer = ''; }
@@ -497,7 +378,7 @@
   function rondeStart(wacht) {
     fase = 'rood'; licht.className = 'rood'; licht.textContent = 'Wacht op groen...';
     clearTimeout(wachtT);
-    wachtT = setTimeout(() => { fase = 'groen'; groenOm = performance.now(); licht.className = 'groen'; licht.textContent = 'TIK!'; }, wacht);
+    wachtT = later(() => { fase = 'groen'; groenOm = performance.now(); licht.className = 'groen'; licht.textContent = 'TIK!'; }, wacht);
   }
   async function rondeKlaar(ms, vals) {
     fase = 'idle'; clearTimeout(wachtT);
@@ -506,15 +387,15 @@
       licht.className = ''; licht.textContent = vals ? 'Te vroeg! (1500 ms straf)' : ms + ' ms';
       if (soloTijden.length >= 5) {
         const tot = soloTijden.reduce((a, b) => a + b, 0);
-        return setTimeout(() => soloUitslag('Reflex solo', 'Totaal ' + tot + ' ms over 5 ronden', soloTijden.map(t => t + ' ms')), 700);
+        return later(() => soloUitslag('Reflex solo', 'Totaal ' + tot + ' ms over 5 ronden', soloTijden.map(t => t + ' ms')), 700);
       }
-      return setTimeout(reactieToonSolo, 700);
+      return later(reactieToonSolo, 700);
     }
     try {
       const r = await api('zet', { id: potje.id, zet: vals ? { actie: 'tik', vals: true } : { actie: 'tik', ms } });
       licht.className = ''; licht.textContent = r.vals ? 'Te vroeg! (1500 ms straf)' : r.ms + ' ms';
-      if (r.potje) { potje = r.potje; if (potje.status === 'klaar') return setTimeout(toonUitslag, 700); }
-      setTimeout(reactieToonStaat, 700);
+      if (r.potje) { potje = r.potje; if (potje.status === 'klaar') return later(toonUitslag, 700); }
+      later(reactieToonStaat, 700);
     } catch (e) { reactieToonStaat(); }
   }
   function lichtTik() {
@@ -553,7 +434,7 @@
           return;
         }
         const pad = document.querySelector('.pad.p' + st.reeks[i]);
-        if (pad) { pad.classList.add('aan'); setTimeout(() => pad.classList.remove('aan'), 420); }
+        if (pad) { pad.classList.add('aan'); later(() => pad.classList.remove('aan'), 420); }
         i++;
       }, 620);
     }
@@ -563,15 +444,15 @@
     if (!pad || gehFase !== 'doe' || !potje) return;
     const st = potje.staat || {};
     if (!st.reeks) return;
-    pad.classList.add('aan'); setTimeout(() => pad.classList.remove('aan'), 200);
+    pad.classList.add('aan'); later(() => pad.classList.remove('aan'), 200);
     gehInvoer.push(Number(pad.dataset.p));
     if (gehInvoer.length < st.reeks.length) return;
     gehFase = 'wacht';
     try {
       const r = await api('zet', { id: potje.id, zet: { actie: 'reeks', r: gehInvoer } });
       fb($('#gehFb'), r.goedWas, r.goedWas ? 'Foutloos!' : 'Net niet -- dit was hem: ' + r.juistR.map(k => k + 1).join(' '));
-      if (r.potje) { potje = r.potje; if (potje.status === 'klaar') return setTimeout(toonUitslag, 1100); }
-      setTimeout(gehToon, 1100);
+      if (r.potje) { potje = r.potje; if (potje.status === 'klaar') return later(toonUitslag, 1100); }
+      later(gehToon, 1100);
     } catch (e2) { gehToon(); }
   });
 
@@ -613,6 +494,5 @@
 <!-- Deze drie spelschermen dragen sessie.js niet (ze hebben geen
      gezinsdeur nodig), maar wel dezelfde wereldbalk als de rest. -->
 <script src="sessie.js" defer></script>
-<script src="premium.js" defer></script>
 </body>
 </html>

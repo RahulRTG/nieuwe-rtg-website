@@ -1,0 +1,67 @@
+/* De spelkeuze volgt RTG; kleurbetekenis en tekenwerk in een spel blijven bij dat spel. */
+@layer rtg.component {
+.ds-foundation-spelwereld{background:var(--ds-grond);color:var(--ds-inkt);font:1rem/1.6 var(--ds-letter-tekst);padding-block-end:calc(8rem + env(safe-area-inset-bottom));}
+.ds-foundation-spelwereld main{min-inline-size:0;}
+.ds-foundation-spelwereld :is(.menu,.scherm){position:relative;display:flex;flex-direction:column;align-items:stretch;gap:var(--ds-ruimte-4);inline-size:min(100%,38rem);margin-inline:auto;padding:clamp(1rem,4vw,2.5rem);}
+.ds-foundation-spelwereld :is(.menu,.scherm) > *{min-inline-size:0;max-inline-size:100%;overflow-wrap:anywhere;}
+.ds-foundation-spelwereld :is(.menu.weg,[hidden]){display:none;}
+.ds-foundation-spelwereld :is(h1,h2){font:400 clamp(2rem,4vw,3rem)/1.15 var(--ds-letter-display);margin-block:var(--ds-ruimte-4);}
+.ds-foundation-spelwereld .sub{color:var(--ds-inkt-zacht);margin-block-end:var(--ds-ruimte-4);}
+.ds-foundation-spelwereld main :is(button,a){font:inherit;color:var(--ds-inkt);min-block-size:var(--ds-doel);max-inline-size:100%;cursor:pointer;text-decoration:none;}
+.ds-foundation-spelwereld main button{background:transparent;border:0;border-block-end:1px solid var(--ds-lijnkleur);padding:var(--ds-ruimte-3);border-radius:var(--ds-radius-inhoud);}
+.ds-foundation-spelwereld main :is(button,a):focus-visible{outline:2px solid var(--ds-focus);outline-offset:3px;}
+.ds-foundation-spelwereld main button:hover{background:var(--ds-oppervlak-zacht);border-color:var(--ds-detail-goud);}
+.ds-foundation-spelwereld main button:disabled{opacity:.5;cursor:not-allowed;}
+.ds-foundation-spelwereld :is(.spelkaartje,.kaart-a){display:flex;align-items:center;gap:var(--ds-ruimte-4);text-align:start;padding:var(--ds-ruimte-4);border-block-end:1px solid var(--ds-lijnkleur);border-inline-start:1px solid var(--ds-detail-goud);}
+.ds-foundation-spelwereld :is(.spelkaartje,.kaart-a) b{display:block;font:400 1.65rem/1.2 var(--ds-letter-display);margin-block-end:var(--ds-ruimte-2);}
+.ds-foundation-spelwereld :is(.spelkaartje,.kaart-a) span span{display:block;color:var(--ds-inkt-zacht);}
+.ds-foundation-spelwereld :is(.spelkaartje,.kaart-a) svg{inline-size:2.5rem;block-size:2.5rem;flex-shrink:0;}
+.ds-foundation-spelwereld :is(.k2,.h2k,.m2){border-inline-start-color:var(--ds-detail-groen);}
+.ds-foundation-spelwereld :is(.k3,.h3k,.m3){border-inline-start-color:var(--ds-detail-rood);}
+.ds-foundation-spelwereld :is(.k4,.h4k,.m4){border-inline-start-color:var(--ds-detail-blauw);}
+.ds-foundation-spelwereld .duelbadge{font-size:.875rem;color:var(--ds-inkt-zacht);margin-inline-start:auto;}
+.ds-foundation-spelwereld .bovenrij{display:flex;align-items:center;gap:var(--ds-ruimte-3);padding:var(--ds-ruimte-3);background:var(--ds-grond);border-block-end:1px solid var(--ds-lijnkleur);}
+.ds-foundation-spelwereld :is(.opdracht,.kop-info){flex:1;min-inline-size:0;}
+.ds-foundation-spelwereld .bovenrij[hidden]{display:none;}
+.ds-foundation-spelwereld #doek{position:fixed;inset-block-start:0;inset-inline-start:0;inline-size:100%;block-size:calc(100dvh - 8rem - env(safe-area-inset-bottom));display:block;touch-action:none;cursor:pointer;}
+.ds-foundation-spelwereld:not(.ds-spel-actief) #doek{visibility:hidden;}
+.ds-foundation-spelwereld.ds-spel-actief{overflow:hidden;}
+.ds-foundation-spelwereld.ds-spel-actief .bovenrij{position:fixed;inset-block-start:0;inset-inline:0;z-index:6;}
+.ds-foundation-spelwereld .kwastrij{position:fixed;inset-block-end:calc(8rem + env(safe-area-inset-bottom));inset-inline:0;z-index:6;display:flex;justify-content:center;}
+.ds-foundation-spelwereld .kwastrij button{background:var(--ds-grond);}
+.ds-foundation-spelwereld .kwastrij[hidden]{display:none;}
+.ds-foundation-spelwereld .keuze{display:flex;flex-direction:column;gap:var(--ds-ruimte-3);}
+.ds-foundation-spelwereld .keuze h3{font-size:1rem;font-weight:500;}
+.ds-foundation-spelwereld .persoon{display:flex;align-items:center;gap:var(--ds-ruimte-3);text-align:start;}
+.ds-foundation-spelwereld .persoon.aan{border-color:var(--ds-detail-groen);background:var(--ds-detail-groen-vlak);}
+.ds-foundation-spelwereld .persoon .waar{margin-inline-start:auto;color:var(--ds-inkt-zacht);}
+.ds-foundation-spelwereld .uitnodiging{padding-block:var(--ds-ruimte-4);border-block-end:1px solid var(--ds-lijnkleur);}
+.ds-foundation-spelwereld .uitnodiging button{margin-inline-start:var(--ds-ruimte-3);}
+.ds-foundation-spelwereld :is(.som,.invoer){font:400 clamp(2rem,6vw,3rem)/1.25 var(--ds-letter-display);text-align:center;min-block-size:1.3em;}
+.ds-foundation-spelwereld .toetsen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--ds-ruimte-3);}
+.ds-foundation-spelwereld .toetsen button{font-size:1.5rem;min-block-size:3.5rem;}
+.ds-foundation-spelwereld .toetsen .ok{border-color:var(--ds-detail-groen);}
+.ds-foundation-spelwereld .toetsen .wis{border-color:var(--ds-detail-rood);}
+.ds-foundation-spelwereld :is(.voortgang,.tijden){color:var(--ds-inkt-zacht);}
+.ds-foundation-spelwereld :is(.stand .rij,.tijden){display:flex;flex-wrap:wrap;gap:var(--ds-ruimte-3);padding-block:var(--ds-ruimte-2);}
+.ds-foundation-spelwereld .stand .rij b{flex:1;}
+.ds-foundation-spelwereld .fb{min-block-size:1.6rem;}
+.ds-foundation-spelwereld .fb.goed{border-inline-start:1px solid var(--ds-detail-groen);padding-inline-start:var(--ds-ruimte-3);}
+.ds-foundation-spelwereld .fb.fout{border-inline-start:1px solid var(--ds-detail-rood);padding-inline-start:var(--ds-ruimte-3);}
+.ds-foundation-spelwereld #licht{display:grid;place-items:center;min-block-size:12rem;border:1px solid var(--ds-lijnkleur);padding:var(--ds-ruimte-4);cursor:pointer;text-align:center;}
+.ds-foundation-spelwereld #licht.rood{background:var(--ds-detail-rood-vlak);border-color:var(--ds-detail-rood);}
+.ds-foundation-spelwereld #licht.groen{background:var(--ds-detail-groen-vlak);border-color:var(--ds-detail-groen);}
+.ds-foundation-spelwereld .pads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ds-ruimte-4);}
+.ds-foundation-spelwereld .pad{block-size:7rem;min-block-size:7rem;border:1px solid var(--ds-lijnkleur);}
+.ds-foundation-spelwereld .pad.p0{background:var(--ds-detail-blauw-vlak);}
+.ds-foundation-spelwereld .pad.p1{background:var(--ds-detail-rood-vlak);}
+.ds-foundation-spelwereld .pad.p2{background:var(--ds-detail-groen-vlak);}
+.ds-foundation-spelwereld .pad.p3{background:var(--ds-detail-goud-vlak);}
+.ds-foundation-spelwereld .pad.aan{outline:3px solid var(--ds-focus);outline-offset:3px;}
+.ds-foundation-spelwereld .uitslagkop{font:400 2rem/1.2 var(--ds-letter-display);}
+.ds-foundation-spelwereld .ds-wereldnav{margin-inline:var(--ds-ruimte-4);border-block-start:1px solid var(--ds-lijnkleur);}
+.ds-foundation-spelwereld .ds-wereldnav .ds-knop{background:transparent;border:0;border-block-end:1px solid transparent;box-shadow:none;}
+.ds-foundation-spelwereld .ds-wereldnav [aria-current]{border-block-end-color:var(--ds-detail-rood);}
+.ds-foundation-spelwereld .ds-wereldnav .ds-knop:hover{border-block-end-color:var(--ds-detail-goud);}
+@media(max-width:30rem){.ds-foundation-spelwereld .kaart-a{flex-wrap:wrap;}.ds-foundation-spelwereld .duelbadge{margin-inline-start:0;}}
+}

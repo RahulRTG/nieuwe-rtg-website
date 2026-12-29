@@ -3428,3 +3428,49 @@ Build, DS-controle en alle 78 repositoryregels slagen; zie
 `.review/foundation-uitvoering-ds-final.log` en
 `.review/foundation-uitvoering-check-final.log`. De bestaande melding over
 912 verlopen APPWERKT-bewijzen blijft open.
+
+### Speeltuin, Speelhal en Arena — 29 december 2026
+
+De drie spelwerelden sluiten aan op de DS-root en `foundation-spelwereld`.
+De zes Speeltuin-spellen en zeven Speelhal-spellen delen een rustige
+spelkeuze met dunne kleuraccenten. De bestaande tekeningen, kleuren die
+onderdeel zijn van de spelopdracht en spelregels blijven bij de spellen.
+Het canvas laat ruimte onderaan vrij voor Edge; terugkeer herstelt de focus
+op het gekozen spel. De toverkwast houdt een afzonderlijke knop voor een
+nieuw vel. De decoratieve, permanent geanimeerde Arena-achtergrond vervalt.
+
+Edge opent lokale spellen, bereidt duels voor en biedt de bestaande
+stopbediening. Voorbereiden verstuurt geen uitnodiging. Arena-tegenstanders
+zijn native knoppen met selectiestatus; de server bepaalt wie in de kring
+hoort. Uitnodigen en aannemen blijven expliciete bronacties. Uitgestelde
+Arena-callbacks worden bij een schermwissel ingetrokken, zodat stoppen niet
+later alsnog een oud uitslagscherm opent.
+
+Zeven nieuwe browserproeven controleren alle dertien canvas-spelvormen,
+een volledige solo-sprint, drie duelvoorbereidingen zonder verzending,
+reactietimers na stoppen en de gezinsdeur. Met twee echte testgezinnen in
+een bevestigde klas worden flits-, reactie- en geheugenduels voorbereid,
+uitgenodigd, aangenomen en beëindigd; de uitslag wordt bij de domeinserver
+teruggelezen. Codenamen blijven de zichtbare identiteit. De proeven meten
+de spelkeuze en Arena-standen op 390/820/1440 px, drie kleurmodi, RTL en
+200% tekst. De canvas-bediening is op 390 px gecontroleerd, inclusief
+ruimte voor Edge en het wissen van een tekening; dit is geen bewijs van
+volledige toetsenbordtoegang tot ieder canvas-spel.
+
+Drie bestaande browserregressies dekken Memorie, Tellen en Kleuren.
+Achttien domeinproeven dekken Arena en de appstore-spelaansluiting.
+Bewijs: `.review/foundation-spelwereld-browser-final.log`,
+`.review/foundation-spelwereld-domain.log` en
+`.review/foundation-spelwereld-beelden/`.
+
+De migratie komt op 270 van 332 HTML-schermen; 62 blijven over. Dit is
+lokaal bewijs voor deze spelwerelden, geen platformbrede productie- of
+EAP/Trust Anchor-kwalificatie. Geen merge of uitrol.
+
+Definitieve lokale controle: 28 unieke tests geslaagd (18 domein, 10 browser).
+De tien browserproeven slagen opnieuw na de afwerking van de navigatie en
+geheugenvakken (`.review/foundation-spelwereld-browser-afwerking.log`).
+Build, DS-controle en alle 78 repositoryregels slagen op de laatste code;
+zie `.review/foundation-spelwereld-ds-final.log` en
+`.review/foundation-spelwereld-check-afwerking.log`. De bestaande melding
+over 912 verlopen APPWERKT-bewijzen blijft open.

@@ -1392,3 +1392,23 @@ met de hand bijgehouden.
 - Geld verlaat het huis nooit vanuit een voorstel, een widget of een keten.
 - Een link met een vaste naam (`#doe=pay.gZet`) wijst alleen aan; hij kan van iedereen komen.
 - Geen tweede actielijst, geen eigen widgetlogica en geen eigen uitvoerder.
+
+### 16.5 De verbinding als geheel nagelopen (29 december 2026)
+
+De eigenaar vroeg geen nieuwe motor maar bewijs, op zes punten. De proef is
+`test/ecosysteem-verbinding.e2e.js`, met een echt lid in een echte browser. Zij loopt
+langs Agenda, Notities, Pay, de widgets en Rahul; zij loopt **niet** elk scherm af.
+
+| vraag | uitkomst | wat er is hersteld of nog open staat |
+|---|---|---|
+| Blijft de context? | **ja, in de proef** | wie van app wisselt in de werkruimte, houdt wat hij typte. Verlaat Rahul de hele pagina, dan vraagt hij het nu eerst |
+| Ziet iedereen dezelfde stand? | **ja, bij teruggaan** | alle widgets lezen opnieuw na werk in een app of na een handeling van Rahul; eerst las alleen de eigen widget. Tussen twee schermen die tegelijk open staan is het geen live beeld: een widget leest opnieuw als u terugkomt |
+| Gelden overal dezelfde rechten? | **ja, in de proef** | app, widget en Rahul weigeren dezelfde onbekende sessie. Handelingen van kantoor en zaak staan niet bij een lid |
+| Kunt u terug? | **terug: ja. Ongedaan maken: per functie** | een algemene "maak ongedaan" bestaat niet (EXECUTIE.md) |
+| Doet een nieuwe functie vanzelf mee? | **ja, als vindbare handeling** | een nieuwe knop laat de controle zakken tot hij in het register staat. Zelf uitvoeren door Rahul blijft een besluit per route |
+| Kan het oude weg? | **ja, voor een deel** | zie hieronder |
+
+**Wat weg kan.** Zes schermen (camera, gemeente, mall, muziek, overheid, uitgaan)
+hebben nog een eigen Rahul-vraagvak dat rechtstreeks `/api/fluister` aanroept en alleen
+de tekst toont. Een voorstel dat Rahul ter bevestiging klaarzet, ziet u daar niet. Ze
+horen naar de ene ingang; pas daarna gaat de eigen code eruit.

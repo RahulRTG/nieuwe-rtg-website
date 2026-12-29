@@ -39,6 +39,7 @@
         if (opts.owner() !== owner || !pastBij(context)) { clear(); return false; }
         if (!response.ok || data.error) throw new Error(data.error || 'Bevestiging mislukt.');
         if (win.RTGLiveTwin) win.RTGLiveTwin.bevestigd(data);
+        if (win.document && win.CustomEvent) win.document.dispatchEvent(new win.CustomEvent('rtg-widget-changed', { detail: { alle: true } }));
         opts.add('rahul', 'U heeft het exacte voorstel bevestigd en de server heeft het ' + (data.ok === true ? 'uitgevoerd.' : 'geweigerd.'));
         open.shift(); var world = path.indexOf('/staff/') >= 0 ? 'staff' : path.indexOf('/member/') >= 0 ? 'member' : 'supplier';
         show({ goedkeuringen: open, goedkeuringWereld: world }, auth, world === 'member', owner, context); return true;

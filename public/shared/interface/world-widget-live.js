@@ -2,7 +2,7 @@
 (function (w, d) {
   'use strict';
   w.RTGWidgetLive = function (app, root, o) {
-    var U = w.RTGDesktopUI, T = w.RTGWidgetCopy, offset = o.state.offset || 0, revision = 0;
+    var U = w.RTGDesktopUI, T = w.RTGWidgetCopy, offset = o.state.offset || 0, revision = 0, gelezen = 0;
     var ui = w.RTGWidgetSurfaces(app, root, { state:o.state, compact: o.compact, open: o.open, days: function () { return offset; },
       offset: function (delta) { offset = Math.max(0, Math.min(28, offset + delta)); o.state.offset = offset; load(false); }, run: o.run,
       changed: function (id) { d.dispatchEvent(new CustomEvent('rtg-widget-changed', { detail: { id: id } })); } });
@@ -14,10 +14,12 @@
        een gast of een dichte bron: daar gaat eerst de app zelf over. */
     function doen() {
       var B = w.RTGRahulBrengen, versie = revision;
-      if (!B || !w.RTGIdentityRuntime || !w.RTGIdentityRuntime().authenticated()) return;
+      /* Rahul laadt na de widgets; is hij er nog niet, dan zodra hij er is. */
+      if (!B) { d.addEventListener('rtg-rahul-brengen', function () { if (versie === revision && root.isConnected) doen(); }, { once: true }); return; }
+      if (!w.RTGIdentityRuntime || !w.RTGIdentityRuntime().authenticated()) return;
       B.vanScherm(w, app.url).then(function (lijst) {
         if (!lijst.length || versie !== revision || !root.isConnected) return;
-        var meer = U.el('details', 'wd-date-controls'); meer.appendChild(ui.copy('summary', '', 'doen'));
+        var meer = U.el('details', 'wd-doen'); meer.appendChild(ui.copy('summary', '', 'doen'));
         lijst.forEach(function (h) {
           var b = U.el('button', 'wd-text-button', h.label); b.type = 'button'; b.dataset.rtgHandeling = h.id;
           b.onclick = function () { B.handeling(w, h, function () { o.open(); }); }; meer.appendChild(b);
@@ -33,7 +35,7 @@
       root.appendChild(ui.copy('p', 'wd-widget-empty', 'loading'));
       o.run('desktop.widget.read', { id: app.id, offset: offset, fresh: fresh }).then(function (j) {
         if (version !== revision || !root.isConnected) return;
-        ui.render(j); root.dataset.state = 'ready';
+        ui.render(j); root.dataset.state = 'ready'; gelezen = Date.now();
         var time = U.el('time', 'wd-widget-updated'), at = new Date(j.widgetReadAt); time.dateTime = at.toISOString();
         time.textContent = T('current') + ' ' + new Intl.DateTimeFormat(d.documentElement.lang || 'nl', { hour: '2-digit', minute: '2-digit' }).format(at);
         root.appendChild(time); doen();
@@ -64,8 +66,10 @@
       if (!app.sections.length) root.appendChild(ui.copy('p', 'wd-widget-empty', 'empty'));
       if (!o.compact) root.appendChild(ui.open('browse'));
     }
-    function refresh(e) { if (!root.isConnected) return; if (e.detail && e.detail.id === app.id) load(true); }
-    if (supported) { load(false); d.addEventListener('rtg-widget-changed', refresh); } else { fallback(); doen(); }
-    return { destroy: function () { revision++; d.removeEventListener('rtg-widget-changed', refresh); } };
+    function refresh(e) { if (!root.isConnected) return; if (e.detail && (e.detail.alle || e.detail.id === app.id)) load(true); }
+    /* Terug na een ander tabblad of toestel: wat ouder is dan een halve minuut opnieuw lezen. */
+    function terug() { if (!d.hidden && root.isConnected && Date.now() - gelezen > 30000) load(true); }
+    if (supported) { load(false); d.addEventListener('rtg-widget-changed', refresh); d.addEventListener('visibilitychange', terug); } else { fallback(); doen(); }
+    return { destroy: function () { revision++; d.removeEventListener('rtg-widget-changed', refresh); d.removeEventListener('visibilitychange', terug); } };
   };
 })(window, document);

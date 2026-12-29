@@ -63,6 +63,7 @@
         plek(kantoor?d.plekken:plekken,q);
         if(token)RTGRahulTabHelpers.werk(d,page,token);
         beslissingen().show(d,auth,!!token,sessieOwner,c);
+        if(d&&d.gedaan)document.dispatchEvent(new CustomEvent('rtg-widget-changed',{detail:{alle:true}}));
         if(d&&d.gedaan)page.querySelector('[data-done]').textContent='Laatste opdracht uitgevoerd en vastgelegd';
       }catch(e){
         await synchroniseer();

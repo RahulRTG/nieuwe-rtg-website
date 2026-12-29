@@ -39,7 +39,10 @@
     function collapse() {
       if (current) {
         var id = new URL(current.url, w.location.origin).pathname.slice(6).replace(/\.html/g, '').replace(/[^a-z0-9]+/g, '-');
-        d.dispatchEvent(new CustomEvent('rtg-widget-changed', { detail: { id: id } }));
+        /* Alle widgets, niet alleen deze: een notitie met een datum maakt ook een afspraak. */
+        d.dispatchEvent(new CustomEvent('rtg-widget-changed', { detail: { id: id, alle: true } }));
+        /* De widget tekent zich opnieuw; de knop waar u vandaan kwam is dan een andere. */
+        if (!returnFocus || !returnFocus.isConnected) returnFocus = o.favorites.querySelector('[data-widget="' + id + '"] .wd-widget-open');
       }
       current = null; o.surface.hidden = true; o.home.hidden = false; o.favorites.hidden = false;
       o.root.classList.remove('wd-expanded'); entries.forEach(function (x) { x.frame.hidden = true; });

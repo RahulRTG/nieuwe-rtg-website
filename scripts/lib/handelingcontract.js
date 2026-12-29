@@ -36,7 +36,8 @@ function voorWie(url, perScherm) {
   for (const s of perScherm) {
     if (s.bestand !== basis && !s.bestand.startsWith(map)) continue;
     for (const p of [...s.exact, ...s.voorvoegsels]) {
-      soort.add(/^\/api\/(?:office|kantoor|boardroom|command)\b/.test(p) ? 'kantoor' : /^\/api\/(?:supplier|staff|pda)\b/.test(p) ? 'zaak' : '');
+      if (/^\/api\/(?:health|webauthn|account)\b/.test(p)) continue; // van elk scherm, zegt niets over wie het bedient
+      soort.add(/^\/api\/(?!member\/)(?:[\w-]+\/)?(?:office|(?:rtf)?kantoor|boardroom|command)(?:\/|$)/.test(p) ? 'kantoor' : /^\/api\/(?:supplier|staff|pda)\b/.test(p) ? 'zaak' : '');
     }
   }
   return soort.size === 1 ? [...soort][0] : '';

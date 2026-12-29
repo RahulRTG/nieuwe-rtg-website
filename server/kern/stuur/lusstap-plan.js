@@ -14,7 +14,7 @@ const { compileer } = require('./plan');
 const { voorspelMet } = require('./gevolgcontract/voorspelling');
 const { bouw: bouwPlanTwin } = require('./plantweeling');
 
-module.exports = function planStap(t, { wereld, acties, spoor }) {
+module.exports = function planStap(t, { wereld, acties, spoor, paden }) {
   /* HET PLAN EN DE VOORSPELLING REIZEN SAMEN TERUG MAAR ZIJN TWEE DINGEN:
      ./plan.js weegt de bevoegdheid, ./gevolg.js zegt uit een eerdere meting wat
      de stappen aanraakten. Het plan bezit de voorspelling niet (EXECUTIE.md
@@ -27,7 +27,9 @@ module.exports = function planStap(t, { wereld, acties, spoor }) {
      gebeurt en wat er bij een mislukking achterblijft. De samenstelling hoort
      hier en niet in een van de twee: gevolgcontract laadt gevolg, dus
      omgekeerd zou een kring zijn. */
-  const gewogen = compileer(t.input || {}, wereld);
+  // Dezelfde actuele opdrachtgrens als kaart en doe; nooit uit modelinvoer.
+  const toegestaan = typeof paden === 'function' ? paden() : [];
+  const gewogen = compileer(t.input || {}, wereld, { toegestanePaden: toegestaan });
   /* DE COMPILER DIE NEE ZEGT, HEEFT GEDRAAID. Hier stond `uitvoerbaar ?
      PASS : NOT_RUN`, en dat is in strijd met de betekenis die ./spoor.js
      zelf aan NOT_RUN geeft: "hij was aan de beurt en deed terecht niets".

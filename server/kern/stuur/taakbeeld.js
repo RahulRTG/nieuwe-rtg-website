@@ -62,7 +62,7 @@ function planBeeld(plan, plafond) {
   if (!plan) return null;
   const vooruitblik = vooruitblikVanPlan(plan);
   const stappen = (plan.stappen || []).map((s) => {
-    const boven = !s.bezwaar && s.niveau !== NIVEAUS.verboden && plafond && typeof plafond.mag === 'function' && !plafond.mag(s.capability);
+    const boven = s.niveau !== NIVEAUS.verboden && plafond && typeof plafond.mag === 'function' && !plafond.mag(s.capability);
     if (boven) s = Object.assign({}, s, { bezwaar: 'deze vraag mag alleen ' + (plafond.trede || 'tonen') + '; dit klaarzetten vraagt een ruimer plafond' });
     const geblokkeerd = s.niveau === NIVEAUS.verboden || !!s.bezwaar;
     const soort = boven ? 'plafond' : s.niveau === NIVEAUS.verboden ? 'beleid' : 'anders';

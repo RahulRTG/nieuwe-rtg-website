@@ -42,7 +42,7 @@ module.exports = function maakLusstap({ stuurRoep, filter, vuil, spoor }) {
         uitleg: 'Dit gereedschap bestaat niet. Er is niets aangeroepen.' };
     if (t.name === 'plan') {
       /* Wegen, niet doen -- de hele tak woont in ./lusstap-plan.js. */
-      return planStap(t, { wereld, acties, spoor });
+      return planStap(t, { wereld, acties, spoor, paden });
     }
 
     if (t.name === 'kaart') {

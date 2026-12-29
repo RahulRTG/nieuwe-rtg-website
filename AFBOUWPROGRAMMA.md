@@ -10,6 +10,32 @@ branch `codex/rahul-universal-intelligence`. Naburige werkboom
 `codex/widgets-werkplekken` is niet gewijzigd of geïntegreerd. Meetomgeving:
 Node v24.18.0, macOS arm64. Geen push, merge of productieactie.
 
+### Planning binnen het actuele werkveld — vervolg op 0b122be82
+
+De plantool woog alleen het rolbeleid; kaart en uitvoering gebruikten daarnaast
+het actuele werkveld (vraagplafond, isolatie en herkomst). Daardoor kon het model
+een plan als uitvoerbaar ontvangen terwijl de uitvoeringspoort het weigerde.
+Twee regressies faalden vóór herstel. De plantool vraagt nu bij ieder plan
+dezelfde padenfunctie op en geeft uitsluitend die servercontext aan de bestaande
+compiler door. Die grens kan rolbeleid alleen versmallen. Modelinvoer verleent
+geen werkveld; een ontbrekende of ongeldige lijst blokkeert het plan. Zelfstandig
+compilergebruik zonder opdrachtcontext behoudt het bestaande rolbeleidsoordeel.
+
+227 gerichte tests groen, nul skips, inclusief de echte stuurlus en HTTP-keten,
+Plan Twin en de systeemwettenproeven. Intrekking tussen twee plannen, ontbrekend
+werkveld, modelspoofing, verboden rolpad en nul domeinaanroepen afzonderlijk
+getoetst. Het scherm behoudt de specifieke plafondreden. Twee directe Plan Twin-
+fixtures leveren nu hun bedoelde werkveld expliciet. Logs: planwerkveld-voor.log
+en planwerkveld-na.log onder `.release/rahul-universal`.
+
+CURE: planning en uitvoering spreken elkaar binnen deze opdrachtgrens niet meer
+tegen. Consolidatie: dezelfde actuele padenfunctie voor kaart, plan en doe;
+beleidsniveaus blijven bij de bestaande owner. Retirement: geen module verwijderd;
+de onbegrensde runtime-aanroep naar de compiler vervangen. Geen nieuwe registers,
+rechten of uitvoeringsmotor. Planning is nog steeds geen toestemming; de controle
+vóór iedere daadwerkelijke uitvoering blijft bestaan. Bronmutatie, normcontrole,
+volledige voorbereiding en remote CI zijn op deze broncommit nog open.
+
 ### Planstappen en aanroepen eerlijk onderscheiden — vervolg op d4ae09976
 
 Het taakbeeld leidde uitvoering van een planstap af uit uitsluitend hetzelfde

@@ -177,3 +177,37 @@ test('de echte plantool bewaart de afwijzing zonder een domein aan te roepen', a
   assert.equal(acties[0].plan.uitvoerbaar, false);
   assert.equal(aanroepen, 0);
 });
+
+test('de plantool weegt het actuele werkveld zonder het rolbeleid te verruimen', async () => {
+  const pad = '/api/agenda/mijn';
+  const input = { stappen: [stap('a', pad)], toegestanePaden: [pad] };
+  let beschikbaar = [pad], opvragen = 0, aanroepen = 0;
+  const acties = [];
+  const tool = require('../server/kern/stuur/lusstap')({ stuurRoep: async () => { aanroepen++; } });
+  const context = { wereld: 'member', acties, paden: () => { opvragen++; return beschikbaar; } };
+  assert.equal((await tool.voerUit({}, { name: 'plan', input }, context)).uitvoerbaar, true);
+  beschikbaar = [];
+  const geweigerd = await tool.voerUit({}, { name: 'plan', input }, context);
+  assert.equal(geweigerd.uitvoerbaar, false, 'Een plan buiten het actuele werkveld mag niet uitvoerbaar heten.');
+  assert.ok(geweigerd.bezwaren.some(b => b.id === 'a' && /opdracht/.test(b.reden)));
+  assert.equal(geweigerd.stappen[0].niveau, beleidVoor(pad, 'member').niveau);
+  assert.equal(acties[1].status, 409);
+  assert.equal(require('../server/kern/stuur/taakbeeld').taakBeeld({ acties }).plan.stappen[0].staat, 'GEBLOKKEERD');
+  assert.equal(opvragen, 2, 'Iedere planning vraagt het werkveld opnieuw op.');
+  assert.equal(aanroepen, 0);
+  // Een grotere lijst verleent geen rolrecht; modelinvoer is geen werkveld.
+  beschikbaar = ['/api/auth/login'];
+  assert.equal((await tool.voerUit({}, { name: 'plan', input: { stappen: [stap('b', beschikbaar[0])] } }, context)).uitvoerbaar, false);
+});
+
+test('de plantool zonder verifieerbaar werkveld valt dicht', async () => {
+  const pad = '/api/agenda/mijn';
+  const tool = require('../server/kern/stuur/lusstap')({});
+  for (const paden of [undefined, () => undefined, () => null, () => pad, () => ({})]) {
+    const acties = [];
+    const r = await tool.voerUit({}, { name: 'plan', input: { stappen: [stap('a', pad)] } },
+      { wereld: 'member', acties, paden });
+    assert.equal(r.uitvoerbaar, false, 'Zonder werkveld is uitvoerbaarheid niet vastgesteld.');
+    assert.equal(acties[0].status, 409);
+  }
+});

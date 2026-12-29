@@ -87,7 +87,7 @@ test('5. de Rahul-planstap levert dezelfde Plan Twin aan Edge terug', () => {
   const acties = [];
   const uit = planStap({ input: { doel: 'betaal gecontroleerd', stappen: [
     { id: 'a', capability: '/api/bank/sepa' }
-  ] } }, { wereld: 'member', acties, spoor: null });
+  ] } }, { wereld: 'member', acties, spoor: null, paden: () => ['/api/bank/sepa'] });
   assert.equal(uit.tweeling.soort, 'plan-twin');
   assert.equal(acties[0].plan.tweeling.verandertWerkelijkheid, false);
   assert.deepEqual(acties[0].plan.tweeling, uit.tweeling);

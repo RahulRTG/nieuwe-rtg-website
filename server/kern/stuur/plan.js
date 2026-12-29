@@ -107,7 +107,12 @@ function compileer(plan, wereld, opties) {
     afhankelijk.set(s.id, s.afhankelijkVan.filter(d => bekend.has(d)));
   }
 
-  /* De weging per stap. Alles hier komt uit beleid.js; er wordt niets bedacht. */
+  // Het optionele werkveld versmalt het beleid voor een concrete opdracht.
+  // Een ontbrekende/ongeldige lijst in die context verleent geen mogelijkheden.
+  const werkveld = opties && Object.hasOwn(opties, 'toegestanePaden')
+    ? new Set(Array.isArray(opties.toegestanePaden) ? opties.toegestanePaden : []) : null;
+
+  /* De weging per stap. Het niveau blijft eigendom van beleid.js. */
   const gewogen = stappen.map(s => {
     const b = beleidVoor(s.capability, wereld);
     const rij = { id: s.id, capability: s.capability, uitkomst: s.uitkomst,
@@ -115,8 +120,10 @@ function compileer(plan, wereld, opties) {
     if (b.vervalstaat) rij.bewijs = b.vervalstaat;
     if (b.niveau === NIVEAUS.verboden) {
       rij.bezwaar = b.reden || 'deze capability bestaat niet voor deze rol';
-      bezwaren.push({ id: s.id, reden: rij.bezwaar });
+    } else if (werkveld && !werkveld.has(s.capability)) {
+      rij.bezwaar = 'deze capability is nu niet beschikbaar binnen deze opdracht';
     }
+    if (rij.bezwaar) bezwaren.push({ id: s.id, reden: rij.bezwaar });
     rij.bevestigingNodig = b.niveau === NIVEAUS.voorstel;
     return rij;
   });

@@ -103,7 +103,8 @@ function saneer(ruw, opties) {
   const ra = ruw.assistent && typeof ruw.assistent === 'object' ? ruw.assistent :
     (p.assistent && typeof p.assistent === 'object' ? p.assistent : null);
   const assistent = saneerAssistent(ra, gewist);
-  if (assistent && werkruimte && werkruimte.module === assistent.module) presentatie.assistent = assistent;
+  if (assistent && werkruimte && werkruimte.module === assistent.module &&
+      (werkruimte.instanceId || '') === (assistent.instanceId || '')) presentatie.assistent = assistent;
   else if (assistent) {
     gewist.push({ sleutel: 'assistent', reden: 'actieve Workspace-module bevestigt dit assistentmanifest niet' });
   }

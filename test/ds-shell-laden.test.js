@@ -16,6 +16,10 @@ for(const embed of ['nee','frame','query'])test('shell laadt bestaande Edgevolgo
   ['script','/shared/edge/actiestaat.js',false],
   ['script','/shared/edge/blikveld-hoofdactie.js',false],
   ['script','/shared/edge/blikveld.js',false],
+  ['script','/shared/edge/rahulzicht.js',false],
+  ['script','/shared/edge/conceptwerk.js',false],
+  ['script','/shared/rahul-tab/reisbewaren.js',false],
+  ['script','/shared/edge/concepthost.js',false],
   ['script','/ds/edge.js',false],['script','/ds/edge-modi.js',false],
   // De Edge als tweede scherm (EDGE.md par. 15) bestaat niet binnen een ingebed blad.
   ...(embed==='nee'?TWEEDE_SCHERM.map(src=>['script',src,false]):[])]);
@@ -32,6 +36,10 @@ test('shell vaste laadpaden zijn in bestaande scanner werkelijk DOMloads',()=>{
   {href:'/shared/edge/actiestaat.js',soort:'dom'},
   {href:'/shared/edge/blikveld-hoofdactie.js',soort:'dom'},
   {href:'/shared/edge/blikveld.js',soort:'dom'},
+  {href:'/shared/edge/rahulzicht.js',soort:'dom'},
+  {href:'/shared/edge/conceptwerk.js',soort:'dom'},
+  {href:'/shared/rahul-tab/reisbewaren.js',soort:'dom'},
+  {href:'/shared/edge/concepthost.js',soort:'dom'},
   {href:'/ds/edge.js',soort:'dom'},{href:'/ds/edge-modi.js',soort:'dom'},
   ...TWEEDE_SCHERM.map(href=>({href,soort:'dom'}))]);
  assert.equal(a.injecties+a.mogelijkeInjecties,0);

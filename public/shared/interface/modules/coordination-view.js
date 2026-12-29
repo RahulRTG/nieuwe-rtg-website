@@ -43,6 +43,18 @@
     block.appendChild(actions);
     if (attention.decisionRequired) block.appendChild(el('p', 'rtg-coordination-attention', 'Uw besluit is nodig voordat RTG verdergaat.'));
     if (attention.recovery) block.appendChild(el('p', 'rtg-coordination-attention', 'Deze zaak vraagt herstel of menselijke aandacht.'));
+    if (item.phase.sourceState) block.appendChild(el('p', 'rtg-ss-quiet', 'Stand bij de bron: ' + item.phase.sourceState));
+    var roles = (item.responsibilities || []).map(function (r) { return r.role; }).filter(Boolean);
+    if (roles.length) block.appendChild(el('p', '', 'Betrokken: ' + roles.join(' · ')));
+    if ((item.relations || []).length) {
+      block.appendChild(el('h4', '', 'Samenhang en voortgang'));
+      var list = el('ul');
+      item.relations.slice(0, 40).forEach(function (r) {
+        list.appendChild(el('li', '', (r.label || 'Onderdeel') + (r.state ? ' · ' + r.state : '')));
+      }); block.appendChild(list);
+    }
+    var next = (item.actions || []).filter(function (a) { return a.authority === 'source-domain' && a.label; });
+    if (next.length) block.appendChild(el('p', '', 'In de bronzaak beschikbaar: ' + next.map(function (a) { return a.label; }).join(' · ') + '.'));
     root.appendChild(block);
   }
   function workosBinding(root, binding) {
@@ -72,9 +84,15 @@
       root.appendChild(el('p', 'rtg-module-error', 'Uw zaken zijn nu niet beschikbaar. Probeer het opnieuw.'));
       root.appendChild(button('Opnieuw proberen', 'refresh')); return;
     }
+    if (m.missingSources && m.missingSources.length) {
+      var warning = el('p', 'rtg-coordination-attention', 'Dit overzicht is onvolledig. Niet beschikbaar: ' + m.missingSources.join(', ') + '.');
+      warning.setAttribute('role', 'status'); root.appendChild(warning);
+      root.appendChild(button('Opnieuw proberen', 'refresh'));
+    }
     if (!items.length) {
-      root.appendChild(el('p', 'rtg-ss-quiet', 'Er zijn geen lopende service- of conciergezaken.'));
-      root.appendChild(button('Verversen', 'refresh')); return;
+      if (!m.missingSources || !m.missingSources.length)
+        root.appendChild(el('p', 'rtg-ss-quiet', 'Er zijn geen lopende service- of conciergezaken.'));
+      if (!m.missingSources || !m.missingSources.length) root.appendChild(button('Verversen', 'refresh')); return;
     }
     var selected = items.find(function (x) { return x.id === m.selectedId; }) || items[0];
     var list = el('div', 'rtg-coordination-list');

@@ -12,7 +12,7 @@ function editor() {
         classList:{remove(){}}, open:false});
       return nodes.get(id);
     },
-    confirm:()=>true, meld:t=>berichten.push(t), laad:()=>herladen++,
+    bron(){}, hervat(){}, confirm:()=>true, meld:t=>berichten.push(t), laad:()=>herladen++,
     api:()=>new Promise(resolve=>{antwoord=resolve;}),
     window:{RTGDaily:{render(){}},RTGDailyCopy:{value:()=> 'Mislukt'}},
   };

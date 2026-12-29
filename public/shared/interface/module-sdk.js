@@ -106,7 +106,7 @@
          werelden (WERELD.md: "de werelden staan bovenaan de bank") zijn er een.
          Een lid mag zijn ruimte samenstellen, maar niet de enige weg naar de
          vier huizen wegzetten -- dat is een gebrek en geen voorkeur. */
-      pinned: m.pinned === true
+      pinned: m.pinned === true, multipleInstances: m.multipleInstances === true
     };
     return Object.freeze ? Object.freeze(schoon) : schoon;
   }

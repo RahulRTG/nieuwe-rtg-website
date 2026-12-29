@@ -29,6 +29,7 @@
     <p class="ds-label">Samengestelde reizen</p>
     <h1 class="ds-titel ds-titel--scherm">RTG Reisbureau</h1>
   </div>
+  <section class="ds-velden" id="reisVoorbereiding" hidden></section>
   <div id="lijst"><div class="ds-status ds-status--binnen"><p class="ds-status__tekst">We halen het reisaanbod voor u op.</p></div></div>
   <div id="travelAdvice" hidden>
     <section aria-labelledby="travelAdviceTitle">
@@ -79,6 +80,7 @@
     <div><button type="button" class="ds-knop ds-knop--stil ds-knop--klein" id="travelForget">Nieuwe reiswens</button></div>
     <p class="ds-detail__status" id="rTotaal"></p>
     <button type="button" class="ds-knop ds-knop--primair ds-knop--breed" id="rReview" data-ds-actie="Controleer uw aanvraag">Controleer uw aanvraag</button>
+    <section class="ds-velden" id="rVoorbereiding" hidden></section>
     <p class="ds-meta" id="rSummary"></p>
     <button type="button" class="ds-knop ds-knop--primair ds-knop--breed" id="rBoek" data-ds-actie="Verstuur deze reisaanvraag" hidden>Verstuur deze reisaanvraag</button>
     <p class="ds-meta" id="rStatus" role="status" aria-live="polite"></p>
@@ -110,6 +112,7 @@
 <script src="/apps/reisketen-feedback.js"></script>
 <script src="/apps/reisbureau-api.js"></script>
 <script src="/apps/reisbureau-advies.js"></script>
+<script src="/apps/reisbureau-voorbereiding.js"></script>
 <script src="/apps/reisbureau-voorzijde.js"></script>
 <script src="/shared/basis.js" defer></script>
 <script src="/shared/cookie.js" defer></script>

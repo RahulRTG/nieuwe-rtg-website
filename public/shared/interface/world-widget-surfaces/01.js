@@ -1,0 +1,73 @@
+    function travel(j) {
+      var trips = array(j, 'reizen');
+      if (app.id === 'reisboek') return w.RTGWidgetTripbook(trips, { empty, row, date, button, open }, o, root);
+      photo('/images/editorial/widget-trips.webp');
+      if (trips.length) { var x = trips[0], dates = x.venster || x; row(x.bestemming || x.titel || x.naam,
+        dates.van ? [date(dates.van), date(dates.tot)].filter(Boolean).join(' - ') : '', 'plane'); }
+      else empty('tripEmpty'); root.appendChild(open('trip'));
+    }
+    function people(j) {
+      var people = app.id === 'comm' ? array(j, 'gesprekken') : array(j, 'relaties');
+      people.slice(0, 2).forEach(function (p) { var r = row(p.naam || p.titel, p.band || p.laatste || '', 'people');
+        var avatar = U.el('span', 'wd-avatar', String(p.naam || p.titel || '').slice(0, 1)); r.replaceChild(avatar, r.firstChild); });
+      if (!people.length) empty(); root.appendChild(open());
+    }
+    function money(j) {
+      if (!Number.isFinite(j.saldo)) throw new Error('invalid-balance');
+      var n = U.el('div', 'wd-money'); n.appendChild(copy('span', 'wd-muted', 'balance'));
+      var amount = text('strong', '', '••••'); amount.translate = false; n.appendChild(amount); root.appendChild(n);
+      var shown = false, toggle = button('show', function () { shown = !shown;
+        amount.textContent = shown ? new Intl.NumberFormat(d.documentElement.lang || 'nl', { style: 'currency', currency: 'EUR' }).format(j.saldo / 100) : '••••';
+        toggle.textContent = T(shown ? 'hide' : 'show'); toggle.setAttribute('aria-pressed', String(shown)); }, 'wd-text-button');
+      toggle.setAttribute('aria-pressed', 'false'); root.appendChild(toggle); root.appendChild(open());
+    }
+    function documents(j) { var files = array(j, 'items').filter(function (x) { return !x.weg && !x.verwijderd; });
+      files.slice(0, 3).forEach(function (x) {
+        var r = row(x.naam, x.gewijzigd ? date(x.gewijzigd) : '', 'doc');
+        if (!/^b[a-f0-9]{12}$/.test(x.id || '')) return;
+        var b = button('resumeFile', function () { o.open({ fileId: x.id }); }, 'wd-text-button');
+        b.dataset.resumeFile = x.id; b.setAttribute('aria-label', T('resumeFile') + ': ' + (x.naam || '')); r.appendChild(b);
+      });
+      if (!files.length) empty('filesEmpty'); root.appendChild(open('documents')); }
+    function render(j) {
+      root.textContent = ''; root.dataset.contentState = 'data';
+      if (app.id === 'agenda' || app.id === 'foundation-agenda') calendar(j);
+      else if (app.id === 'notities') notes(j);
+      else if (app.id === 'reizen' || app.id === 'reisboek') travel(j);
+      else if (app.id === 'attenties' || app.id === 'comm') people(j);
+      else if (app.id === 'geld') money(j);
+      else if (app.id === 'mijn-isolatie') {
+        var stand = j.effectief;
+        if (!stand || !['normaal', 'waakzaam', 'beperkt', 'isolatie'].includes(stand.trede)) throw new Error('invalid-protection');
+        var emblem = U.el('div', 'wd-security'); emblem.appendChild(U.icon('shield')); root.appendChild(emblem);
+        root.appendChild(copy('p', '', 'protection.' + (stand.beschermd && stand.trede === 'normaal' ? 'beschermd' : stand.trede)));
+        if (stand.beschermd && stand.trede !== 'normaal') root.appendChild(copy('p', '', 'protection.beschermd'));
+        root.appendChild(open('account'));
+      }
+      else if (app.id === 'bestanden') documents(j);
+      else if (app.id === 'verificatie') { if (!j.user) throw new Error('invalid-profile');
+        var shield = U.el('div', 'wd-security'); shield.appendChild(U.icon('shield')); root.appendChild(shield);
+        root.appendChild(copy('p', '', j.user.emailVerified === true ? 'verified' : 'unverified')); root.appendChild(open('account')); }
+      else if (app.id === 'foodcourt' || app.id === 'table') { photo(app.id === 'table' ? '/images/editorial/widget-table.webp' : '/images/editorial/widget-restaurants.webp');
+        var list = array(j, app.id === 'table' ? 'events' : 'restaurants');
+        list.slice(0, 2).forEach(function (x) { row(x.naam, [x.stad || x.locatie, x.keuken || x.datum].filter(Boolean).join(' · ')); });
+        if (!list.length) empty(); root.appendChild(open('restaurants')); }
+      else if (app.id === 'training') { root.appendChild(copy('p', 'wd-muted', 'health'));
+        var today = array(j, 'vandaagOpSchema'); today.slice(0, 3).forEach(function (x) { row(x.naam, x.duurMin ? x.duurMin + ' min' : '', 'heart'); });
+        if (!today.length) empty('noHealth'); root.appendChild(open()); }
+      else if (app.id === 'veilig') { if (!j.wachten || !Array.isArray(j.wachten.lopend)) throw new Error('invalid-safety');
+        j.wachten.lopend.slice(0, 3).forEach(function (x) { row(x.label || x.soort, '', 'shield'); });
+        if (!j.wachten.lopend.length) empty('safeEmpty'); root.appendChild(open()); }
+      else if (app.id === 'kantoor') { var rows = array(j, 'regels'); rows.slice(0, 3).forEach(function (x) { row(x.titel || x.naam, x.datum || '', 'doc'); });
+        if (!rows.length) empty(); root.appendChild(open()); }
+      else if (app.id === 'foundation-leren') { var lessons = array(j, 'stukken');
+        lessons.slice(0, 3).forEach(function (x) { row(x.naam, x.waarom || x.vak, 'school'); });
+        if (!lessons.length) empty(); root.appendChild(open()); }
+      else if (app.id === 'foundation-schrijven') { var writing = array(j, 'schrijfsels');
+        writing.slice(0, 3).forEach(function (x) { row(x.opdracht, x.at ? date(x.at) : '', 'doc'); });
+        if (!writing.length) empty(); root.appendChild(open()); }
+      if (Array.isArray(j.stil) && j.stil.length) root.appendChild(copy('p', 'wd-widget-warning', 'partial'));
+    }
+    return { render: render, empty: empty, button: button, photo: photo, open: open, row: row, copy: copy };
+  };
+})(window, document);

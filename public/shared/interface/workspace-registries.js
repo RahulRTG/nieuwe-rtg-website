@@ -43,13 +43,25 @@
       return worldCatalog();
     }
     function worldCatalog() { return kopie(Object.keys(worlds).map(function (id) { return worlds[id]; })); }
-    function registerAction(id, owner, spec) {
+    function registerAction(id, owner, spec, instanceId) {
       var a = actions[id];
       if (!a || a.owner !== owner) throw new Error('Actie ' + id + ' is niet door ' + owner + ' gedeclareerd.');
-      if (a.registered) throw new Error('Dubbele actie-implementatie: ' + id);
+      var binding = instanceId || owner;
+      if (binding !== owner && !modules[owner].multipleInstances) throw new Error('Module staat meerdere exemplaren niet toe.');
+      if (a.instances && a.instances.indexOf(binding) >= 0) throw new Error('Dubbele actie-implementatie: ' + id);
+      if (a.inputSchema && (a.permission !== (spec.permission || null) || a.confirm !== !!spec.confirm ||
+          a.offline !== (spec.offline === true) || a.idempotent !== (spec.idempotent !== false) || a.audit !== (spec.audit === true) || a.inputSchema !== String(spec.inputSchema || id + '.input.v1')))
+        throw new Error('Afwijkend actiecontract: ' + id);
+      a.instances = (a.instances || []).concat([binding]);
       a.registered = true; a.permission = spec.permission || null; a.confirm = !!spec.confirm;
       a.offline = spec.offline === true; a.idempotent = spec.idempotent !== false; a.audit = spec.audit === true;
       a.inputSchema = String(spec.inputSchema || id + '.input.v1'); return a;
+    }
+    function removeInstance(id) {
+      Object.keys(actions).forEach(function (key) {
+        var a = actions[key]; a.instances = (a.instances || []).filter(function (iid) { return iid !== id; });
+        a.registered = a.instances.length > 0;
+      });
     }
     function eventSchema(id, spec) {
       if (!events[id]) events[id] = { id: id, owner: 'workspace', owners: ['workspace'] };
@@ -65,6 +77,6 @@
         permissions: permissions, events: events, actions: actions, worlds: worlds }));
     }
     return { registerManifest: registerManifest, registerWorldCatalog: registerWorldCatalog, worldCatalog: worldCatalog,
-      registerAction: registerAction, eventSchema: eventSchema, get: get, snapshot: snapshot };
+      registerAction: registerAction, removeInstance: removeInstance, eventSchema: eventSchema, get: get, snapshot: snapshot };
   };
 })(window);

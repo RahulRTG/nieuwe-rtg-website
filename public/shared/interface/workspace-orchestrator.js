@@ -7,8 +7,9 @@
   var MODES = ['inherit', 'hidden', 'peek', 'panel', 'workspace', 'focus', 'suspended'];
   w.RTGWorkspaceOrchestrator = function (opties) {
     var o = opties || {}, layout = Object.create(null), regels = [], seq = 0;
-    function register(manifest) {
-      layout[manifest.id] = { module: manifest.id, surface: manifest.defaultHidden ? 'hidden' : 'inherit',
+    function register(manifest, instanceId) {
+      var id = instanceId || manifest.id;
+      layout[id] = { module: manifest.id, instanceId: id, surface: manifest.defaultHidden ? 'hidden' : 'inherit',
         priority: manifest.priority, reason: 'default', interrupted: false };
     }
     function rule(spec) {
@@ -49,6 +50,6 @@
     rule({ id: 'trip-monitoring-context', event: 'travel.driver.attached', priority: 50,
       apply: function () { return { travel: 'panel', safety: 'peek' }; } });
     return { modes: MODES.slice(), register: register, addRule: rule, handle: handle, apply: apply,
-      layout: snapshot, destroy: function () { regels.length = 0; layout = Object.create(null); } };
+      layout: snapshot, unregister: function (id) { delete layout[id]; }, destroy: function () { regels.length = 0; layout = Object.create(null); } };
   };
 })(window);

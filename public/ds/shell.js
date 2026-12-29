@@ -125,6 +125,10 @@
   laadScript('/shared/edge/actiestaat.js');
   laadScript('/shared/edge/blikveld-hoofdactie.js');
   laadScript('/shared/edge/blikveld.js');
+  laadScript('/shared/edge/rahulzicht.js');
+  laadScript('/shared/edge/conceptwerk.js');
+  laadScript('/shared/rahul-tab/reisbewaren.js');
+  laadScript('/shared/edge/concepthost.js');
   laadScript('/ds/edge.js');
   laadScript('/ds/edge-modi.js');
   /* De Edge als tweede scherm (EDGE.md par. 15), op elk DS-scherm

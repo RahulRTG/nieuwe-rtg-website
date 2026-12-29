@@ -10,6 +10,8 @@
   laadStijl('/shared/edge/conceptwerk.js');
   laadStijl('/shared/rahul-tab/session.js');
   laadStijl('/shared/rahul-tab/approval.js');
+  laadStijl('/shared/rahul-tab/reisbewaren.js');
+  laadStijl('/shared/edge/concepthost.js');
   laadStijl('/shared/rahul-tab/helpers.js');
 
   var selectors='.wk-tabs,.rv-tabs>div,.lo-tabs,.pn-tabs,.pn-top>div,.po-tabs,.ir-tabs,.ir-shell>main>header>div,.cmd-tabs,[data-tabs],[role="tablist"],main>header>div,.topbar,.appbar,body>header,.wd-page>header'.split(','),host=null;

@@ -3,7 +3,7 @@
 'use strict';
 module.exports = ({ store, alleVan, naam }) => {
   function publiek(n, kijker, eigenaar) {
-    return { id: n.id, soort: n.soort, titel: n.titel, tekst: n.tekst || '',
+    return { id: n.id, revisie: n.revisie || 0, soort: n.soort, titel: n.titel, tekst: n.tekst || '',
       items: (n.items || []).map(x => ({ t: x.t, af: !!x.af })),
       vast: !!n.vast, archief: !!n.archief, gewijzigd: n.gewijzigd,
       herinnerOp: n.herinnerOp || null, herinnerTijd: n.herinnerTijd || null,

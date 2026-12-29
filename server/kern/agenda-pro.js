@@ -47,7 +47,7 @@ function maakAgendaPro({ db, save, bijeen, inBundel, crypto, schoon, keyVanCoden
   const isTijd = t => /^\d{2}:\d{2}$/.test(String(t || ''));
 
   function publiek(i) {
-    return { id: i.id, titel: i.titel, tijd: i.tijd || null, eind: i.eind || null, plek: i.plek || null,
+    return { id: i.id, revisie: i.revisie || 0, titel: i.titel, tijd: i.tijd || null, eind: i.eind || null, plek: i.plek || null,
       notitie: i.notitie || null, gedaan: !!i.gedaan, herhaal: i.herhaal || 'geen', herhaalTot: i.herhaalTot || null,
       herinner: i.herinner == null ? null : i.herinner,
       wie: i.wie || null, door: i.door || null, basis: i.datum,
@@ -75,42 +75,8 @@ function maakAgendaPro({ db, save, bijeen, inBundel, crypto, schoon, keyVanCoden
     return { items: uit };
   }
 
-  /* ---- bewaren met de pro-velden (nieuw of bestaand) ---- */
-  async function bewaarAfspraak(ownerKey, data) {
-    const arr = ruw(ownerKey);
-    let i = data.id ? arr.find(x => x.id === data.id) : null;
-    if (data.id && !i) return { error: 'Afspraak niet gevonden.' };
-    if (i && i.vanKey) return { error: 'Een uitnodiging wijzigt u niet; u zegt ja of nee.' };
-    if (!i) {
-      if (arr.length >= 2000) return { error: 'Uw agenda zit vol; ruim eerst wat op.' };
-      i = { id: 'ag' + crypto.randomBytes(4).toString('hex'), gedaan: false, at: nu() };
-      arr.push(i);
-    }
-    i.titel = scho(data.titel, 120) || i.titel || 'Afspraak';
-    if (isDatum(data.datum)) i.datum = data.datum;
-    if (!isDatum(i.datum)) { arr.pop(); return { error: 'Kies een geldige datum.' }; }
-    i.tijd = isTijd(data.tijd) ? data.tijd : null;
-    i.eind = isTijd(data.eind) && i.tijd && data.eind > i.tijd ? data.eind : null;
-    i.plek = scho(data.plek, 120) || null;
-    i.notitie = scho(data.notitie, 300) || null;
-    i.herhaal = HERHAAL.includes(data.herhaal) ? data.herhaal : 'geen';
-    i.herhaalTot = i.herhaal !== 'geen' && isDatum(data.herhaalTot) ? data.herhaalTot : null;
-    const her = Math.round(Number(data.herinner));
-    i.herinner = Number.isFinite(her) && her >= 0 && her <= 10080 && data.herinner !== null && data.herinner !== '' ? her : null;
-    delete i.herinnerdOp;
-    if (data.wie !== undefined) i.wie = scho(data.wie, 40) || null;
-    if (!i.door && data.door) i.door = scho(data.door, 40) || null;
-    // de kopieën bij de genodigden gaan mee (tijd en plek zijn van de afspraak)
-    for (const d of i.deelnemers || []) {
-      const kopie = ruw(d.key).find(x => x.bronId === i.id && x.vanKey === ownerKey);
-      if (kopie) Object.assign(kopie, { titel: i.titel, datum: i.datum, tijd: i.tijd, eind: i.eind,
-        plek: i.plek, notitie: i.notitie, herhaal: i.herhaal, herhaalTot: i.herhaalTot });
-      const lk = lidVan(d.key);
-      if (lk) { try { sseToCustomer(lk, 'agenda', { kind: 'gewijzigd', titel: i.titel, datum: i.datum }); } catch (e) {} }
-    }
-    const mis = await vastleggen();   // legt het bovenstaande duurzaam vast
-    return mis || { ok: true, id: i.id };
-  }
+  const bewaarAfspraak = require('./agenda-bewaren')({ vastleggen, ruw, crypto, nu, scho,
+    isDatum, isTijd, HERHAAL, lidVan, sseToCustomer });
 
   /* ---- uitnodigen op codenaam; ja of nee zeggen ---- */
   async function nodigUit(ownerKey, id, codenaam) {

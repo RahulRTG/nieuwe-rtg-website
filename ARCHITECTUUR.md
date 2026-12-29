@@ -19,13 +19,13 @@ Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 | Wat | Aantal |
 |---|---|
 | API-endpoints | 5807 |
-| servermodules (`server/**/*.js`) | 5688 |
-| routebestanden (`server/routes/**`) | 725 |
+| servermodules (`server/**/*.js`) | 5689 |
+| routebestanden (`server/routes/**`) | 726 |
 | kernmodules (`server/kern/**`) | 3578 |
 | schermen (`public/**/*.html`) | 330 |
 | gedeelde browsermodules (`public/shared/*.js`) | 493 |
 | toetsbestanden (`test/*.test.js`) | 3467 |
-| schermtoetsen (`test/*.e2e.js`) | 557 |
+| schermtoetsen (`test/*.e2e.js`) | 558 |
 
 ## 2. De weg van een verzoek
 
@@ -128,14 +128,14 @@ luister
 Acht domeinen, uit `server/opzet/routes.js`. Met `RTG_DOMAINS=member,social` draait
 een proces alleen die domeinen; een gateway (`server/poort.js`) stuurt de
 padvoorvoegsels dan naar het juiste proces. **Die belofte is nog niet waargemaakt:**
-zie §5 -- er zijn nog 194 kern-namen die meer dan één domein aanraakt.
+zie §5 -- er zijn nog 193 kern-namen die meer dan één domein aanraakt.
 
 | Domein | Endpoints | Routebestanden | Zonder bewaker | Bereik in kern |
 |---|---|---|---|---|
 | `auth` | 21 | 6 | 8 | 54 |
 | `member` | 783 | 82 | 15 | 331 |
-| `supplier` | 694 | 145 | 5 | 263 |
-| `office` | 100 | 22 | 3 | 94 |
+| `supplier` | 694 | 145 | 5 | 260 |
+| `office` | 95 | 22 | 3 | 93 |
 | `staff` | 27 | 10 | 0 | 44 |
 | `social` | 79 | 12 | 30 | 41 |
 | `techniek` | 80 | 20 | 1 | 64 |
@@ -150,7 +150,7 @@ lessen en schoolborden van de RTFoundation bijvoorbeeld) en hebben dus geen
 bewakerslaag. Regel 28 van de keuring eist per route een poort **of** een plek op de
 publieke lijst met reden. Deze kolom is een wegwijzer, geen verdict.
 
-Daarnaast 3980 `/api/`-endpoints buiten deze acht: de infra (health, stream, push,
+Daarnaast 3985 `/api/`-endpoints buiten deze acht: de infra (health, stream, push,
 cluster, translate), de foundation-mount, SSO, SCIM, onboarding en de losse takken
 (school, bank, pay, bestanden, agenda). Die draaien altijd mee.
 
@@ -158,9 +158,9 @@ cluster, translate), de foundation-mount, SSO, SCIM, onboarding en de losse takk
 
 | Meting | Nu |
 |---|---|
-| kern-namen die routes aanraken | 1320 |
-| daarvan door **meer dan één** domein (de echte koppeling) | 194 |
-| daarvan door precies één domein | 1126 |
+| kern-namen die routes aanraken | 1317 |
+| daarvan door **meer dan één** domein (de echte koppeling) | 193 |
+| daarvan door precies één domein | 1124 |
 | breedste enkele routebestand | 44 namen |
 | gepakt uit kern en nergens gebruikt | 0 |
 

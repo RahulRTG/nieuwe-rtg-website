@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4015 bestanden en 27769 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4019 bestanden en 27798 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 4015 |
-| losse beweringen (`test(...)`) | 27769 |
+| toetsbestanden | 4019 |
+| losse beweringen (`test(...)`) | 27798 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 925 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3655 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 228 |
 | alleen in de kop *genoemd*, nog niet gemeten | 5 |
-| niets van beide | 127 |
+| niets van beide | 131 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3463 bestanden, 26658 beweringen.
+3466 bestanden, 26686 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -295,6 +295,7 @@ toets omvalt.
 | `bankdeuren.test.js` | 7 | gezakt op `liegpoort /api/` | ACHTER WELKE DEUR STAAT RTG BANK? De keuring telde 649 endpoints zonder toets. |
 | `bankduurzaam.test.js` | 2 | gezakt op `liegpoort /api/` | DE BANK BEVESTIGT GEEN REKENING DIE DE OPSLAG NIET HEEFT. WAAROM DEZE TOETS BESTAAT. |
 | `bankhart.test.js` | 8 | gezakt op `liegpoort /api/` | Het financiele hart: de Regelwacht (belastingen en regels automatisch bij, streng gevalideerd, in place op de gedeelde landtabel), het verenigde hart-afschrift (RTG Bank + RTG Pay + de derde-partij-kaartnaad met een... |
+| `bankingos-bestand.test.js` | 11 | -- | BankingOS leest het bestand van de bank zelf (server/kern/bankingos/bankbestand.js). |
 | `bankingos-http.test.js` | 8 | gezakt op `liegpoort /api/` | BankingOS over HTTP: de hele keten van twee lijsten tot factuur en creditnota, met een tweede instelling ernaast die er niets van mag zien (BANKINGOS.md). Alles synthetisch. |
 | `bankingos.test.js` | 14 | gezakt op `voorwaarde-omkeren#0` | BankingOS, het rekenwerk en de regels (BANKINGOS.md). De drie rekenvoorbeelden uit de opdracht van de eigenaar staan er letterlijk in, met 15% als voorbeeldpercentage. |
 | `banknood-idem.test.js` | 4 | gezakt op `!==->===#0` | DEZELFDE MISLUKTE CLEARING TWEE KEER MELDEN MAG DE BANK NIET IN NOOD ZETTEN. `bankClearingMislukt()` is een teller, en bij NOOD_DREMPEL trekt hij automatisch de noodstop: de clearing valt dan terug op de kaart-rails. |
@@ -844,6 +845,7 @@ toets omvalt.
 | `effectbon.test.js` | 14 | gezakt op `true->false#0` | DE EFFECTBON EN DE NAMETING -- de observatie die altijd bestaat, en de vier uitkomsten. WAAROM DEZE SUITE BESTAAT. |
 | `effectdekking.test.js` | 6 | gezakt op `&&->||#0` | HET EFFECTMODEL EN ZIJN DERDE BRON -- de collecties die de proef zag bewegen. WAAR DIT VANDAAN KOMT. |
 | `effectmeter.test.js` | 15 | gezakt op `false->true#0` | DE EFFECTMETER: heeft dit verzoek werkelijk iets aangeraakt? De staatmeter (server/staatlog.js) kijkt naar de collecties in de database en ziet daarom een mail niet, een sms niet en een schrijfactie buiten die... |
+| `eigen-instelling.test.js` | 7 | -- | EEN INSTALLATIE VAN ÉÉN INSTELLING, op een echte server met een echte provider op een intern adres (server/config/eigen-instelling.js). Draai los: node --test test/eigen-instelling.test.js |
 | `eigen-website.test.js` | 8 | gezakt op `liegpoort /api/` | DE EIGEN WEBSITE VAN EEN LID -- 5 endpoints van de Website-maker. Deze vijf wees de waargenomen dekkingsmeting aan als nooit aangeroepen: site/haal, site/publiceer, site/offline, site/fotos en site/foto-weg. |
 | `eigenaar-aanmaken.test.js` | 10 | gezakt op `liegpoort /api/` | scripts/eigenaar-aanmaken.js: maakt het script het eigenaarsaccount, en gaat de kantoordeur daar werkelijk van open? DE TWEEDE HELFT IS HET PUNT. |
 | `eigenaar-postgres-bewijs.test.js` | 2 | gezakt op `===->!==#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
@@ -1220,6 +1222,7 @@ toets omvalt.
 | `herstelzondertelefoon.test.js` | 4 | gezakt op `liegpoort /api/` | HERSTELLEN MOET KUNNEN, OOK ZONDER TELEFOONNUMMER. WAT ER MISGING. |
 | `historisch-account-fixture.test.js` | 8 | gezakt op `optie-uit#0` | Echte tijdelijke SQLite-opslag, accountkluis en verse workers. Dit toetst uitsluitend de historische testfixture: normale verse seed vóór accounts, behoud van bestaande bron en weigering zonder reparatie. |
 | `homekit.test.js` | 7 | gezakt op `liegpoort /api/` | De RTG Home Kit: alle elektronica op een plek, scenes met AI-hulp, en de vaste veiligheidsregel dat sloten nooit via een scene of de AI gaan. |
+| `hoofdboek.test.js` | 10 | -- | HET HOOFDBOEK over RTG Pay en RTG Rekening (server/kern/bank/hoofdboek.js). |
 | `hoofdzekering-weerbaar.test.js` | 3 | gezakt op `false->true#0` | DE HOOFDZEKERING -- in onderhoud komt alleen de eigenaar erbij, ook via een stroomticket. server/middleware/remmen.js (hoofdzekering) zet bij een gesprongen onder- houdszekering elke API op 503, behalve... |
 | `horeca-bar.test.js` | 8 | gezakt op `liegpoort /api/` | RTG Horeca: DE BAR -- welke drankgolf moet nu gemaakt worden? Een bar is geen keuken met andere gerechten. |
 | `horeca-bezorg-club.test.js` | 11 | gezakt op `liegpoort /api/` | RTG Horeca OS, deel 3: de eigen bezorgdienst en de club. Wat hier bewezen wordt: - een adres buiten de zone krijgt een REDEN, geen kale weigering; - de capaciteitsrem telt in keukenminuten en noemt het eerstvolgende... |
@@ -2602,7 +2605,7 @@ toets omvalt.
 | `saml-antwoord-weerbaar.test.js` | 6 | gezakt op `voorwaarde-omkeren#0` | HET SAML-ANTWOORD NA DE HANDTEKENING (server/sso/saml/antwoord.js). test/samlxsw.test.js toetst de wrapping-aanvallen. |
 | `saml-handtekening-weerbaar.test.js` | 7 | gezakt op `voorwaarde-omkeren#0` | DE XML-HANDTEKENING, DE PROFIELGRENZEN (server/sso/saml/handtekening.js). controleer() beslist of een stuk XML werkelijk door de sleutel van de koppeling is ondertekend, en geeft het GEDEKTE element terug. |
 | `saml-signedinfo-prefix.test.js` | 5 | gezakt op `voorwaarde-omkeren#0` | SIGNEDINFO KRIJGT ZIJN EIGEN PREFIXLIJST (server/sso/saml/handtekening.js). Bij exclusieve canonicalisatie (exc-c14n) bepaalt de InclusiveNamespaces PrefixList welke naamruimten in scope tóch in de bytes komen. |
-| `saml-xml-takken.test.js` | 5 | gezakt op `voorwaarde-omkeren#0` | DE EIGEN XML-LEZER EN DE CANONICALISATIE (server/sso/saml/xml.js, c14n.js). Alles wat een identiteitsprovider ons als SAML-antwoord stuurt, gaat eerst door deze lezer. |
+| `saml-xml-takken.test.js` | 5 | gezakt op `voorwaarde-omkeren#0` | DE EIGEN XML-LEZER EN DE CANONICALISATIE (server/lib/xml.js, c14n.js). Alles wat een identiteitsprovider ons als SAML-antwoord stuurt, gaat eerst door deze lezer. |
 | `samlacs.test.js` | 6 | gezakt op `liegpoort /api/` | DE SAML-DEUR ALS DEUR: van de heenreis tot een echt sessietoken. test/samlxsw.test.js doet de aanvallen op de handtekening, los van een server. |
 | `samlc14n.test.js` | 5 | gezakt op `===->!==#0` | CANONICALISATIE, MET LIBXML2 ALS SCHEIDSRECHTER. Waarom deze toets apart staat van de aanvalstoets. |
 | `samlpoort.test.js` | 6 | gezakt op `true->false#0` | DE SAML-POORT: het verzoek, het eenmalige gebruik, en de inrichting. De aanvalstoets ernaast (test/samlxsw.test.js) gaat over de handtekening. |
@@ -3503,7 +3506,7 @@ toets omvalt.
 
 ## Schermtoetsen (`npm run e2e`, met een browser)
 
-552 bestanden, 1111 beweringen.
+553 bestanden, 1112 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3616,6 +3619,7 @@ toets omvalt.
 | `edgeblikveld.e2e.js` | 1 | gezakt op `===->!==#0` | HET EDGE BLIKVELD IN EEN ECHTE BROWSER, OP EEN ECHTE SERVER. test/edgeblikveld.test.js houdt de vorm vast met een nagemaakt venster. |
 | `edgeobject.e2e.js` | 1 | gezakt op `liegpoort /api/` | DE EERSTE OBJECTEN IN HET BLIKVELD: een document in Office, een bestand in Bestanden (EDGE.md, ronde 2, stap 21). Beide schermen publiceerden al een context zodra er iets open is; nu draagt die context ook het OBJECT... |
 | `eigen-bedekking.e2e.js` | 1 | gezakt op `liegpoort /api/` | WAT HET SCHERM ZELF OVER ZIJN KNOPPEN LEGT -- in een echte browser. APPWERKT vond op 27 september 2026 twee knoppen die een eigen laag van het scherm volledig bedekte, op een vers geladen pagina: - navigatie.html:... |
+| `eigen-instelling.e2e.js` | 1 | -- | Werk OS op de installatie van een SYNTHETISCHE instelling, in een echte browser: één knop, de provider van de bank, en binnen. Draai los: node --test test/eigen-instelling.e2e.js |
 | `eigenaarpasskey.e2e.js` | 1 | al rood | DE EIGENAAR MET EEN PASSKEY, IN EEN ECHTE BROWSER (AUTHORITY.md fase 2 en 7). Alle toetsen van de zware poort draaiden tot 23 september 2026 zonder dat de eigenaar een passkey had -- dan gaat een zware handeling op... |
 | `eigensessieschermen.e2e.js` | 3 | gezakt op `liegpoort /api/` | DE SCHERMEN MET EEN EIGEN SESSIESOORT, EN DE DOORVERWIJSSTUBS. Twaalf van de vijftien schermen die na TAKEN 4.9 nog geen eigen toets hadden. |
 | `entiteitbetaling-scherm.e2e.js` | 2 | gezakt op `liegpoort /api/` | WAT EEN MENS ZIET ALS DE EIGENAAR VAN DE ENTITEIT WEG IS, in een echte browser (public/apps/concern-werkruimtes.js, public/apps/werk/uitgaven.js). De grens zelf staat in test/entiteitbetaling-vertrek.test.js en... |

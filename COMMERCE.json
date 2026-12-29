@@ -2,14 +2,14 @@
   "uitleg": "Gemeten met scripts/commerce.js; de vraag en de methode staan in de kop van dat bestand en in COMMERCE.md par. 1. De meting is met opzet royaal: zij maakt Koopbaar rijker dan hij is, zodat een negatieve uitslag zwaar weegt. Een gedeelde NAAM is geen gedeelde BETEKENIS.",
   "vastgelegd": "2026-12-29",
   "gemeten": {
-    "bestanden": 3769,
+    "bestanden": 3774,
     "domeinenTotaal": 897,
-    "koopbareVormen": 698,
+    "koopbareVormen": 699,
     "koopbareDomeinen": 144,
     "envelopDrempel": 9,
     "envelop": 43,
-    "veldenDomeineigen": 863,
-    "veldenNietEnvelop": 1168,
+    "veldenDomeineigen": 864,
+    "veldenNietEnvelop": 1169,
     "gelijkendeVormparen": 20,
     "werkwoordenVolledig": 4,
     "werkwoordenOveral": 0,
@@ -17,9 +17,9 @@
     "wagenVormen": 38,
     "wagenVormenUniek": 35,
     "wagenDomeinen": 22,
-    "optellingen": 147,
-    "optelDomeinen": 68,
-    "optelCenten": 74,
+    "optellingen": 149,
+    "optelDomeinen": 69,
+    "optelCenten": 76,
     "optelEuro": 5,
     "optelGemengd": 0,
     "optelOnbekend": 68
@@ -3280,6 +3280,14 @@
       ]
     },
     {
+      "domein": "kern/bankingos",
+      "plekken": 2,
+      "waar": [
+        "server/kern/bankingos/bankbestand.js",
+        "server/kern/bankingos/camt053.js"
+      ]
+    },
+    {
       "domein": "kern/command",
       "plekken": 2,
       "waar": [
@@ -3333,14 +3341,6 @@
       "waar": [
         "server/kern/livinglab/impact.js",
         "server/kern/livinglab/ledger.js"
-      ]
-    },
-    {
-      "domein": "kern/mall",
-      "plekken": 2,
-      "waar": [
-        "server/kern/mall/bestellingen.js",
-        "server/kern/mall/catalogus.js"
       ]
     }
   ]

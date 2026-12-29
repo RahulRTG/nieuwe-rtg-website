@@ -7,7 +7,7 @@ const bron = alle => ({ alle, posten: alle.slice(0, 50) });
 test('een factuurvervaldag valt voor en na de middag in dezelfde week', () => {
   const { dagenOver } = require('../server/kern/onderneming/ouderdom');
   for (const uur of ['00:01', '10:00', '23:59']) {
-    const nu = Date.parse('2026-12-12T' + uur + ':00Z');
+    const nu = Date.parse('2026-12-12T' + uur + ':00+01:00'); // de factuurdag is de Nederlandse dag
     assert.equal(dagenOver({ vervaldatum: '2026-12-26' }, nu), -14);
     assert.equal(dagenOver({ vervaldatum: '2026-12-12' }, nu), 0);
     assert.equal(dagenOver({ vervaldatum: '2026-02-31' }, nu), null);

@@ -212,7 +212,7 @@ test('bron: geen enkele schrijver geeft notifySupplier een tekst in plaats van e
 });
 
 test('scherm: een collega die vandaag "afwezig" is zonder datum, staat er vandaag', () => {
-  const ctx = { window: {} };
+  const ctx = { window: {}, Date };
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'public/apps/personeel-voorzijde-weergave.js'), 'utf8'), ctx);
   const verlofOp = ctx.window.RTGTeamRoomBeeld.helpers.verlofOp;
   const stand = { state: { verlof: [{ staffId: 9, name: 'Zora', soort: 'afwezig' }] } };

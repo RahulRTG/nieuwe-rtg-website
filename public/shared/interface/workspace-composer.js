@@ -18,8 +18,9 @@
       if (!x) return; layout = x; draw(state, editing); if (o.onChange) o.onChange(x);
     }, onConflict: recovery.conflict, onSyncError: recovery.syncError });
     layout = continuity.load(runtime.ids());
-    if (!layout.updatedAt) runtime.manifests().forEach(function (m) {
-      if (m.defaultHidden && layout.hidden.indexOf(m.id) < 0) layout.hidden.push(m.id);
+    if (!layout.updatedAt) runtime.ids().forEach(function (id) {
+      var item = instance(id);
+      if (item && item.manifest.defaultHidden && layout.hidden.indexOf(id) < 0) layout.hidden.push(id);
     });
     function save() {
       layout.active = runtime.active(); layout = continuity.save(layout);
@@ -31,9 +32,12 @@
        opgeslagen indeling van voor deze regel kan ze ergens anders of verborgen
        hebben; dat wordt hier stil rechtgezet, want een lid dat de werelden kwijt
        is heeft geen knop om ze terug te halen. */
-    function vast(id) {
-      var m = runtime.manifests().find(function (x) { return x.id === id; }); return !!(m && m.pinned);
+    function instance(id) {
+      if (runtime.instance) return runtime.instance(id);
+      var m = runtime.manifests().find(function (x) { return x.id === id; });
+      return m ? { manifest: m, title: m.title } : null;
     }
+    function vast(id) { var item = instance(id); return !!(item && item.manifest.pinned); }
     function vastVooraan(order) {
       var voor = order.filter(vast), rest = order.filter(function (id) { return !vast(id); });
       return voor.concat(rest);
@@ -44,19 +48,18 @@
       o.list.textContent = ''; o.editorList.textContent = ''; templateList.textContent = '';
       layout.hidden = layout.hidden.filter(function (id) { return !vast(id); });
       layout.order = runtime.mount(o.list, vastVooraan(layout.order));
-      var manifests = runtime.manifests();
       layout.order.forEach(function (id) {
         var hidden = layout.hidden.indexOf(id) >= 0; runtime.setHidden(id, hidden);
-        var m = manifests.find(function (x) { return x.id === id; }); if (!m) return;
+        var item = instance(id); if (!item) return; var m = item.manifest;
         if (m.pinned) {
           /* Geen grijze knop zonder uitleg (GRAMMATICA.md): de rij zegt waarom
              hier niets te kiezen valt. */
           var vastRij = document.createElement('p'); vastRij.className = 'rtg-ss-vast';
-          vastRij.textContent = m.title + ' staat vast: de werelden horen bovenaan de bank.';
+          vastRij.textContent = item.title + ' staat vast: de werelden horen bovenaan de bank.';
           o.editorList.appendChild(vastRij); return;
         }
         var b = document.createElement('button'); b.type = 'button';
-        b.textContent = m.title + (hidden ? ' toevoegen' : ' verbergen');
+        b.textContent = item.title + (hidden ? ' toevoegen' : ' verbergen');
         b.dataset.ssAction = hidden ? 'show' : 'hide'; b.dataset.ssModuleId = id;
         o.editorList.appendChild(b);
       });

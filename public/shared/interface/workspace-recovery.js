@@ -16,7 +16,7 @@
     var retry = choice('Opnieuw synchroniseren', function () { o.continuity().sync(o.runtime.ids()); });
     o.host.insertBefore(recovery, o.host.firstChild);
     function describe(x) {
-      function name(id) { var m = o.runtime.manifests().find(function (r) { return r.id === id; }); return m ? m.title : id; }
+      function name(id) { var item = o.runtime.instance && o.runtime.instance(id); if (item) return item.title; var m = o.runtime.manifests().find(function (r) { return r.id === id; }); return m ? m.title : id; }
       return 'Volgorde: ' + x.order.map(name).join(', ') + '. Verborgen: ' + (x.hidden.map(name).join(', ') || 'geen') +
         '. Actief: ' + (name(x.active) || 'geen') + '. Dichtheid: ' + (x.density === 'compact' ? 'compact' : 'ruim') + '.';
     }

@@ -53,6 +53,13 @@
       } catch (e) { error('render', e); fallback('Surface tijdelijk niet beschikbaar.'); }
     }
     return { root: root, body: body, render: render,
+      setTitle: function (name) {
+        titel.textContent = name; focus.textContent = name + ' vergroten'; focus.setAttribute('aria-label', focus.textContent);
+        controls.querySelectorAll('button').forEach(function (b) {
+          b.textContent = name + ' ' + ({ up: 'omhoog', down: 'omlaag', hide: 'verberg' })[b.dataset.ssAction];
+          b.setAttribute('aria-label', b.textContent);
+        });
+      },
       setHidden: function (hidden) { userHidden = hidden === true; },
       handle: function (target) { try { return !!(typeof instance.handle === 'function' && instance.handle(target)); } catch (e) { error('handle', e); return true; } },
       destroy: function () { hook('onUnmount', {}); try { if (typeof instance.destroy === 'function') instance.destroy(); } catch (e) {} instance = null; } };

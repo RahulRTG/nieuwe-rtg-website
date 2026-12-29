@@ -190,3 +190,16 @@ Eindcontrole vijfde ronde: 25 gerichte tests inclusief de native Chromium-proef 
 Draft-PR #830 bundelt de vijf bouwrondes. Main `04c8dae862dc88021a5262930827db455458f019` is geïntegreerd in `9a90b5a2427af9d3b815e69fa832f7dcc7cb510d`. Op die integratie slagen 56 gerichte unittests en vijf van zes browserproeven. De zesde gebruikte de verborgen ingang van de vorige Edge-presentatie. Na aanpassing naar ruststand → Rahul-paneel → vraagveld slaagt de volledige reisconceptproef afzonderlijk: bewerken, bewaren, heropenen, twee werkstukken en actuele toegang. Geen productroute of norm is hiervoor versoepeld.
 
 De eerste `pr:ready`-poging is gestopt op het actieve voorbereidingsslot van een andere checkout. De preflight voor de Edge-test meldt onvoldoende context door ontbrekende routewaarneming/PR-snapshot en grenzen van de require-graaf. Beide zijn kwalificatiegrenzen; de gerichte uitslagen vervangen geen volledige CI. Er is niets gemerged of uitgerold.
+
+
+## Zesde bouwronde: bediening van native exemplaren
+
+De bestaande indelingseditor herkent nu een exemplaar via zijn oorspronkelijke appmanifest. Elk exemplaar krijgt een eigen bedieningsrij; vaste modules behouden hun bescherming. De runtime levert één beschrijving voor editor, hostkop, toegankelijke knoppen en herstelvergelijking. Bij meerdere exemplaren volgen de namen de registratievolgorde, zodat verplaatsen de nummers niet verwisselt. Er is geen nieuwe registry of opslag toegevoegd.
+
+De uitgebreide Chromiumproef gebruikt de echte runtime, composer en tijdelijke continuïteitsopslag met twee opt-in proefexemplaren. Verbergen, terugplaatsen en verplaatsen behouden beide invoeren en de afzonderlijke namen. Samen met de exemplaar-, composer-, platform- en contracttests: **16 geslaagd, geen mislukt of overgeslagen**. De eerste proefopstelling verklaarde de testmodule standaard verborgen, waardoor invoer vóór het openen terecht niet bedienbaar was; de expliciete standaard-zichtbare opstelling is hersteld, zonder productnorm te wijzigen.
+
+CURE: schuldreductie vervangt app-id-lookups die exemplaren oversloegen; consolidatie gebruikt de bestaande runtimebeschrijving; retirement verwijdert die verouderde lookups zonder brondata te verwijderen. De preflight meldt onvoldoende context voor algemene kwalificatie (geen commitgebonden PR-snapshot en geen vastgestelde schermeigenaar voor de gedeelde laag).
+
+Deze ronde voegt nog geen aanmaak-/verwijderknoppen of duurzaam exemplaarherstel toe. Echte domeinapps vereisen nog opt-in, objectbinding en Edge-publicatie voordat meerdere native exemplaren voor leden worden aangeboden. De volledige P1 en het widgetplan blijven open.
+
+Nacontrole zesde ronde: de twee bestaande server/browserproeven voor Travel-aanvraag en WorkOS slagen. De broncontrole vond drie achterlopende afgeleide bestanden/bewijzen: bundelindex, taalbewijs en appbeeld. Bundelindex, build en appbeeld zijn opnieuw gegenereerd. Het bestaande taalbewijs is vernieuwd na **27 geslaagde toetsen, geen overgeslagen toetsen**; de expliciete beperking voor productiegeschiktheid van 114 talen blijft staan. `git diff --check` slaagt. De volledige PR-kwalificatie wordt afzonderlijk op de schone commit uitgevoerd.

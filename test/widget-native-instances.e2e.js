@@ -16,7 +16,7 @@ test('twee native exemplaren hebben eigen DOM, invoer, acties, focus en intentie
     await page.evaluate(() => localStorage.setItem('rtg_member_token', 'isolated-test-member'));
     const files = ['../experience-intent', 'module-sdk', 'workspace-registries', 'workspace-session', 'workspace-intents',
       'workspace-context', 'workspace-navigation', 'workspace-state', 'workspace-policy', 'workspace-orchestrator',
-      'workspace-broker', 'workspace-module-host', 'workspace-blueprints', 'workspace-assistant-manifest', 'workspace-runtime'];
+      'workspace-broker', 'workspace-module-host', 'workspace-blueprints', 'workspace-assistant-manifest', 'workspace-runtime', 'workspace-continuity', 'workspace-recovery', 'workspace-composer'];
     for (const file of files) await page.addScriptTag({ path: path.join(__dirname, '../public/shared/interface', file + '.js') });
     await page.evaluate(() => {
       window.probes = {}; window.unmounted = [];
@@ -51,6 +51,30 @@ test('twee native exemplaren hebben eigen DOM, invoer, acties, focus en intentie
     assert.equal(await a.locator('output').textContent(), '');
     assert.equal(await a.getByRole('textbox').inputValue(), 'Amsterdam');
     assert.equal(await page.evaluate(() => runtime.active()), 'widget-b');
+    await page.evaluate(() => {
+      const editor = document.createElement('section'), rows = document.createElement('div');
+      editor.id = 'editor'; editor.appendChild(rows); document.body.appendChild(editor);
+      window.composer = RTGWorkspaceComposer({ runtime, root: document.body, bank: document.querySelector('main'),
+        list: document.querySelector('main'), editor, editorList: rows, density: document.createElement('div') });
+      editor.addEventListener('click', e => {
+        const b = e.target.closest('[data-ss-module-id]');
+        if (b) composer.hide(b.dataset.ssModuleId, b.dataset.ssAction === 'hide');
+      });
+      composer.draw('workspace', true);
+    });
+    const editor = page.locator('#editor');
+    assert.equal(await a.isVisible(), true); assert.equal(await b.isVisible(), true);
+    assert.equal(await a.getByRole('heading').textContent(), 'Werkstuk 1');
+    assert.equal(await b.getByRole('heading').textContent(), 'Werkstuk 2');
+    await editor.getByRole('button', { name: 'Werkstuk 2 verbergen', exact: true }).click();
+    assert.equal(await a.isVisible(), true); assert.equal(await b.isVisible(), false);
+    await editor.getByRole('button', { name: 'Werkstuk 2 toevoegen', exact: true }).click();
+    await page.evaluate(() => composer.move('widget-b', -1));
+    assert.deepEqual(await page.locator('main > [data-rtg-instance]').evaluateAll(xs => xs.map(x => x.dataset.rtgInstance)), ['widget-b', 'widget-a']);
+    assert.equal(await b.getByRole('heading').textContent(), 'Werkstuk 2');
+    assert.equal(await a.getByRole('textbox').inputValue(), 'Amsterdam');
+    assert.equal(await b.getByRole('textbox').inputValue(), 'Rotterdam');
+    await page.evaluate(() => { composer.destroy(); runtime.setActive('widget-b'); });
     const result = await page.evaluate(async () => {
       const ids = Array.from(document.querySelectorAll('[id]')).map(x => x.id);
       await probes['widget-a'].intents.remember('travel', { participants: 4 });

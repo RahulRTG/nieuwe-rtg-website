@@ -39,11 +39,17 @@
         var gewenst = SDK.states.indexOf(directive.surface) >= 0 ? directive.surface : surface;
         mounted[mid].render(vormVoor(defs[mid].manifest, gewenst), directive, mid === actief); });
     }
+    function instance(mid) {
+      var def = defs[mid]; if (!def) return null;
+      var m = def.manifest, siblings = Object.keys(defs).filter(function (iid) { return defs[iid].manifest === m; });
+      return { id: mid, moduleId: m.id, manifest: m,
+        title: m.title + (siblings.length > 1 ? ' ' + (siblings.indexOf(mid) + 1) : '') };
+    }
     function mount(container, order) {
       if (dood) return [];
       var ids = Array.isArray(order) ? order.slice() : [];
       Object.keys(defs).sort(function (a, b) { return defs[a].manifest.priority - defs[b].manifest.priority; }).forEach(function (mid) { if (ids.indexOf(mid) < 0) ids.push(mid); });
-      ids.forEach(function (mid) { var def = defs[mid]; if (!def || !zichtbaar(def)) return; var item = mounted[mid] || frame(def, mid); container.appendChild(item.root); });
+      ids.forEach(function (mid) { var def = defs[mid]; if (!def || !zichtbaar(def)) return; var item = mounted[mid] || frame(def, mid); item.setTitle(instance(mid).title); container.appendChild(item.root); });
       toepassen(orchestrator.layout()); return ids.filter(function (mid) { return mounted[mid]; });
     }
     function setState(next, activeId) {
@@ -64,7 +70,7 @@
       broker.destroy(); orchestrator.destroy(); navigation.destroy(); session.destroy(); state.destroy();
       defs = Object.create(null); mounted = Object.create(null);
     }
-    return { version: SDK.version, id: id, register: registreer, mount: mount, setState: setState, dispatch: dispatch,
+    return { version: SDK.version, id: id, register: registreer, instance: instance, mount: mount, setState: setState, dispatch: dispatch,
       setActive: function (mid) { if (mounted[mid]) { actief = mid; setState(surface, mid); } return actief; },
       setHidden: function (mid, hidden) { if (mounted[mid]) { mounted[mid].setHidden(hidden); toepassen(orchestrator.layout()); } },
       ids: function () { return Object.keys(defs).filter(function (mid) { return zichtbaar(defs[mid]); }); },

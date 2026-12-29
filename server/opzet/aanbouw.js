@@ -31,8 +31,8 @@ module.exports = function bouwKernAan(kern, grens) {
      RTG per niveau en vak; plus Samen voor de gezinsapps
      (kern/samenrtf.js): kindveilig meekijken binnen gezin en vrienden. */
   Object.assign(kern, require('../kern/schoolbieb').maakSchoolBieb({ db, save }));
-  /* De Beroepen-Bibliotheek (kern/beroepenbieb): twee werelden van elk een
-     miljoen leer-apps (technisch/agrarisch + bedrijfsleven), altijd gratis. */
+  /* De Beroepen-Bibliotheek (kern/beroepenbieb): per beroep een les uit
+     het vak (technisch/agrarisch + bedrijfsleven), altijd gratis. */
   Object.assign(kern, require('../kern/beroepenbieb').maakBeroepenBieb({ db, save }));
   /* De bibliothecaris (kern/bibliothecaris.js): de AI-assistent van de echte
      RTG Bibliotheek; adviseert alleen apps die echt in de catalogi staan. */

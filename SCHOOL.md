@@ -1306,6 +1306,14 @@ Bekijkt een leraar of directie de oude reeks, dan staat eronder wat overgaan vra
 (`kern/leerplan-overstap.js`): welk eigen werk mee kan na nalezen, wat bij geen nieuwe eis
 hoort, en waar nog iets ontbreekt. Het leest alleen en rust op onze eigen koppeling.
 
+### De Beroepen-Bibliotheek
+
+Hier stonden twee miljoen leer-apps uit een formule. Nu staan er zestig beroepen met elk
+een eigen les, een vraag met uitleg en iets om te proberen (`kern/beroepenbieb/lessen-*.js`),
+en links naar de schoollessen die het profiel al mag zien. De overige namen in `data.js`
+hebben nog geen les; het stadsweefsel en de knelpunthulp beloven die ook niet meer. De
+lessen zijn door RTG geschreven en nog niet door vakmensen nagekeken.
+
 ### Wat er niet is
 
 *Met opzet niet (§11, §14):* een plagiaat- of AI-score, meekijken tijdens een

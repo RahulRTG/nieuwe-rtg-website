@@ -91,7 +91,10 @@ function maakSchoolBieb({ db, save }) {
     return { status: 200, ok: true, aantal: bewaard(handle).length };
   }
 
-  return { schoolbieb: { overzicht, catalogus, installeer, verwijder, mijnApps: bewaard, TOTAAL } };
+  // de lessen bij een beroep (beroepenbieb): alleen wat dit niveau al mag zien
+  const koppel = (groep, ids) => zichtbaar(groep).filter(l => ids.includes(l.id)).map(l => ({ id: l.id, naam: l.naam, vak: l.vak, jaar: l.jaar }));
+
+  return { schoolbieb: { koppel, overzicht, catalogus, installeer, verwijder, mijnApps: bewaard, TOTAAL } };
 }
 
 module.exports = { maakSchoolBieb, GROEPEN, TOTAAL };

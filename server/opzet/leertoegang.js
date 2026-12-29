@@ -46,7 +46,7 @@ module.exports = bronnen => Object.freeze({
     bijles: leerdienst(bronnen.bijles, ["gesprek","vraag"])
   }),
   leerSchoolbieb: Object.freeze({
-    schoolbieb: leerdienst(bronnen.schoolbieb, ["catalogus","installeer","mijnApps","overzicht","verwijder"]),
+    schoolbieb: leerdienst(bronnen.schoolbieb, ["catalogus","installeer","koppel","mijnApps","overzicht","verwijder"]),
     beroepenbieb: leerdienst(bronnen.beroepenbieb, ["catalogus","installeer","mijnApps","overzicht","verwijder"])
   }),
   leerGeloofbieb: Object.freeze({

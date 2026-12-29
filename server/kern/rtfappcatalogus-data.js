@@ -77,7 +77,7 @@ const R = [
 
   // ---- bibliotheken ----
   ['schoolbieb', 'School-Bibliotheek', 'bieb', 'kind', '/apps/foundation/schoolbieb.html', 'Lesmateriaal en oefenstof per vak en per jaar.'],
-  ['beroepen', 'Beroepen-Bibliotheek', 'bieb', 'tiener', '/apps/foundation/beroepen.html', 'Wat je later kunt worden: honderden beroepen, eerlijk beschreven.'],
+  ['beroepen', 'Beroepen-Bibliotheek', 'bieb', 'tiener', '/apps/foundation/beroepen.html', 'Wat je later kunt worden: per beroep een echte les uit het vak.'],
   ['geloofbieb', 'Geloof & Wijsheid', 'bieb', 'gezin', '/apps/foundation/geloofbieb.html', 'Alle tradities als gelijken naast elkaar, met echte leesbare teksten.']
 ];
 

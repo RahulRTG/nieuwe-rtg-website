@@ -35,7 +35,7 @@
         '</div>' +
         '<div class="crij"><button class="knop vol" id="inWeeg">Nakijken op nieuwe storingen</button>' +
         '<span class="meta">Leest de gezondheidskaart en opent wat er nog geen incident heeft.</span></div>';
-      if (!d.incidenten.length) u += '<div class="leeg h-mt60">Er is nog geen incident vastgelegd.</div>';
+      if (!d.incidenten.length) u += '<div class="leeg commandruimte">Er is nog geen incident vastgelegd.</div>';
       for (var i = 0; i < d.incidenten.length; i++) u += rij(d.incidenten[i]);
       C.$('#inUit').innerHTML = u;
       bind();
@@ -65,27 +65,27 @@
 
   function dossier(d) {
     var aan = d.bijAanvang.aanleidingen;
-    var u = '<div class="h-droog"><b>Bij het ontstaan</b><div class="meta">' +
+    var u = '<div class="commanddroog"><b>Bij het ontstaan</b><div class="meta">' +
       esc(d.bijAanvang.impact.let ||
         d.bijAanvang.impact.gemeten.map(function (g) { return g.bron + ': ' + g.zin; }).join(' · ')) + '</div>';
-    u += '<div class="h-mt50"><b>Aanleidingen</b> <span class="meta">' + esc(aan.zekerheid) + '</span></div>';
-    u += '<ul class="h-keten">' + (aan.lijst.length ? aan.lijst.map(function (a) {
+    u += '<div class="commandruimte"><b>Aanleidingen</b> <span class="meta">' + esc(aan.zekerheid) + '</span></div>';
+    u += '<ul class="commandketen">' + (aan.lijst.length ? aan.lijst.map(function (a) {
       return '<li><span class="cniveau geen">' + esc(a.soort) + '</span> <b>' + esc(a.bron) + '</b> · ' +
         esc(a.wat) + (a.zegtNiet ? '<div class="czegt">' + esc(a.zegtNiet) + '</div>' : '') + '</li>';
     }).join('') : '<li class="meta">Geen.</li>') + '</ul>' +
       '<div class="czegt">' + esc(aan.let) + '</div>';
 
-    u += '<div class="h-mt50"><b>Wat hierover niet gemeten is</b></div><ul class="h-keten">' +
+    u += '<div class="commandruimte"><b>Wat hierover niet gemeten is</b></div><ul class="commandketen">' +
       d.bijAanvang.impact.nietGemeten.map(function (n) {
         return '<li><b>' + esc(n.wat) + '</b><div class="czegt">' + esc(n.waarom) + '</div></li>';
       }).join('') + '</ul>';
 
-    if (d.maatregelen.length) u += '<div class="h-mt50"><b>Maatregelen</b></div>' + d.maatregelen.map(function (m) {
+    if (d.maatregelen.length) u += '<div class="commandruimte"><b>Maatregelen</b></div>' + d.maatregelen.map(function (m) {
       return '<div class="lijn">' + esc(C.tijd(m.at)) + ' · ' + esc(m.door) + ' · ' + esc(m.wat) +
         (m.verwijzing ? ' <span class="meta">(' + esc(m.soort) + ' ' + esc(m.verwijzing) + ')</span>' : '') + '</div>';
     }).join('');
     if (d.verslag) {
-      u += '<div class="h-mt50"><b>Verslag</b> <span class="meta">door ' + esc(d.verslag.door) + ' · ' +
+      u += '<div class="commandruimte"><b>Verslag</b> <span class="meta">door ' + esc(d.verslag.door) + ' · ' +
         d.verslag.duurMinuten + ' min open' +
         (d.verslag.hersteldNaMinuten != null ? ', hersteld na ' + d.verslag.hersteldNaMinuten + ' min' : '') +
         '</span></div><p>' + esc(d.verslag.tekst) + '</p>' +
@@ -93,10 +93,10 @@
           ? '<div class="czegt">Gesloten terwijl het vermogen nog op storing stond. Reden: ' +
             esc(d.verslag.reden || '(geen opgegeven)') + '</div>' : '');
     }
-    u += '<div class="h-mt50"><b>Nu</b> <span class="meta">' +
+    u += '<div class="commandruimte"><b>Nu</b> <span class="meta">' +
       esc(d.nu.mens || d.nu.nietTeLezen || '') + '</span></div>';
     /* De vraag die iedereen bij een storing als eerste stelt. */
-    u += '<div class="crij h-mt50"><button class="knop" data-tl="' + esc(d.id) + '" ' +
+    u += '<div class="crij commandruimte"><button class="knop" data-tl="' + esc(d.id) + '" ' +
       'data-moment="' + esc(d.begonnen) + '">Wat veranderde er vlak hiervoor?</button></div>' +
       '<div id="tl-' + esc(d.id) + '"></div>';
     return u + '</div>';

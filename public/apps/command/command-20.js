@@ -56,7 +56,7 @@
           '<td class="meta">' + (o.bijstand ? esc(o.bijstand.niveau) + ' · ' + esc(o.bijstand.status) : '-') + '</td>' +
           '<td><button class="knop" data-org="' + esc(o.org) + '">Openen</button></td></tr>';
       }).join('') + '</tbody></table></div><div id="vlOrg"></div></div>';
-    u += '<div class="kaart"><h3>Wat dit beeld niet kan zien</h3><ul class="h-keten">' +
+    u += '<div class="kaart"><h3>Wat dit beeld niet kan zien</h3><ul class="commandketen">' +
       d.nietTeZien.map(function (n) {
         return '<li><b>' + esc(n.wat) + '</b><div class="czegt">' + esc(n.waarom) + '</div></li>';
       }).join('') + '</ul><p class="meta">' + esc(d.let) + '</p></div>';
@@ -67,12 +67,12 @@
     C.$('#vlUit').querySelectorAll('[data-org]').forEach(function (b) {
       b.onclick = function () {
         api('vloot/organisatie', { org: b.dataset.org }).then(function (o) {
-          C.$('#vlOrg').innerHTML = '<div class="h-droog"><b>' + esc(o.naam) + '</b> <span class="meta">' +
+          C.$('#vlOrg').innerHTML = '<div class="commanddroog"><b>' + esc(o.naam) + '</b> <span class="meta">' +
             esc(o.org) + ' · ' + esc(o.modus) + '</span>' +
-            '<div class="meta h-mt40">Werkruimtes: ' + o.werkruimtes.map(esc).join(', ') +
+            '<div class="meta commandruimte">Werkruimtes: ' + o.werkruimtes.map(esc).join(', ') +
             ' · zaken: ' + (o.zaken.length || 0) + ' · groepen: ' + o.groepen + '</div>' +
             '<div class="meta">Sessies: ' + o.sessies.length + '</div>' +
-            '<div class="h-mt50"><b>Verder kijken kan niet</b></div>' +
+            '<div class="commandruimte"><b>Verder kijken kan niet</b></div>' +
             '<div class="czegt">' + esc(o.dieper.waarom) + '</div>' +
             '<div class="meta">' + esc(o.dieper.hoe) + '</div></div>';
         }).catch(function (e) { if (!e.stil) C.meld(e.message); });

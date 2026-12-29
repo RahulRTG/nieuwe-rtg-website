@@ -40,8 +40,8 @@
           '<div class="meta">' + esc(String(v.van)) + ' → ' + esc(String(v.naar)) + ' · voorgesteld door ' + esc(v.door) +
           ' op ' + esc(C.tijd(v.at)) + '</div>' +
           '<div class="meta">Reden: ' + esc(v.reden) + '</div>' +
-          '<div class="crij h-mt45">' +
-          '<input class="veld" data-kr="' + esc(v.id) + '" placeholder="uw oordeel, kort" style="flex:1;min-width:12rem;">' +
+          '<div class="crij commandruimte">' +
+          '<input class="veld" data-kr="' + esc(v.id) + '" placeholder="uw oordeel, kort">' +
           '<button class="knop vol" data-keur="' + esc(v.id) + '" data-ja="1">Goedkeuren</button>' +
           '<button class="knop weg" data-keur="' + esc(v.id) + '">Afwijzen</button></div></div>';
       }
@@ -54,11 +54,11 @@
         '<p class="meta">' + esc(g.id) + ' · versie ' + g.versie + ' van ' + g.versies +
         (g.sinds ? ' · sinds ' + esc(C.tijd(g.sinds)) + ' door ' + esc(g.door) : ' · startwaarde') +
         (g.vierOgen ? ' · vier ogen vereist' : '') + '</p>' +
-        '<div class="crij" style="margin-top:0.5rem;align-items:baseline;">' +
-        '<b style="font-family:\'Bodoni Moda\',Georgia,serif;font-size:1.4rem;">' + esc(String(g.waarde)) + '</b>' +
+        '<div class="crij">' +
+        '<b>' + esc(String(g.waarde)) + '</b>' +
         '<span class="meta">' + esc(g.eenheid) + '</span>' +
-        '<input class="veld" data-nw="' + esc(g.id) + '" placeholder="nieuwe waarde" style="width:8rem;">' +
-        '<input class="veld" data-rd="' + esc(g.id) + '" placeholder="reden" style="flex:1;min-width:11rem;">' +
+        '<input class="veld" data-nw="' + esc(g.id) + '" placeholder="nieuwe waarde">' +
+        '<input class="veld" data-rd="' + esc(g.id) + '" placeholder="reden">' +
         '<button class="knop" data-proef="' + esc(g.id) + '">Proef</button>' +
         '<button class="knop vol" data-zet="' + esc(g.id) + '">Zetten</button>' +
         (g.versies > 1 ? '<button class="knop weg" data-terug="' + esc(g.id) + '">Eén terug</button>' : '') +
@@ -76,9 +76,9 @@
         var w = document.querySelector('[data-nw="' + id + '"]').value;
         if (w === '') { C.meld('Vul eerst een nieuwe waarde in.'); return; }
         api('simulatie/beleid', { id: id, waarde: isNaN(Number(w)) ? w : Number(w) }).then(function (d) {
-          proefvak(id).innerHTML = '<div style="margin-top:0.5rem;border-top:1px solid var(--line);padding-top:.5rem;">' +
+          proefvak(id).innerHTML = '<div>' +
             '<b>Proef zonder te zetten:</b> ' + esc(d.gevolg) +
-            (d.risicoWaarschuwing ? '<br><span style="color:var(--acc);">' + esc(d.risicoWaarschuwing) + '</span>' : '') +
+            (d.risicoWaarschuwing ? '<br><span>' + esc(d.risicoWaarschuwing) + '</span>' : '') +
             (d.wijzigingen.length ? '<br>' + d.wijzigingen.map(function (x) {
               return esc(x.naam) + ': ' + esc(x.van) + ' → ' + esc(x.naar) + ' (' + x.kandidaten + ' geval(len))'; }).join('<br>') : '') +
             '</div>';
@@ -125,9 +125,9 @@
       'met een knik in de wachttijd boven 85% bezetting. De aannames staan in de uitslag -- een voorspelling zonder ' +
       'zichtbare aannames is een mening met cijfers eromheen.</p>' +
       '<div class="kaart"><div class="crij">' +
-      '<label class="lb" style="margin:0;">Groei %</label><input class="veld" id="simG" value="30" style="width:5.5rem;">' +
-      '<label class="lb" style="margin:0;">Plaats (optioneel)</label><input class="veld" id="simP" placeholder="bv. Amsterdam" style="width:11rem;">' +
-      '<label class="lb" style="margin:0;">Capaciteit erbij</label><input class="veld" id="simC" value="0" style="width:5.5rem;">' +
+      '<label class="lb">Groei %</label><input class="veld" id="simG" value="30">' +
+      '<label class="lb">Plaats (optioneel)</label><input class="veld" id="simP" placeholder="bv. Amsterdam">' +
+      '<label class="lb">Capaciteit erbij</label><input class="veld" id="simC" value="0">' +
       '<button class="knop vol" id="simGa">Reken door</button></div></div><div id="simuit"></div>';
     document.querySelector('#simGa').onclick = function () {
       api('simulatie/watals', { groei: Number(document.querySelector('#simG').value || 0),
@@ -141,7 +141,7 @@
     var u = '<div class="kaart"><h3>' + esc(d.vraag) + '</h3>' +
       '<p>' + (d.knelpunten.length ? 'Knelpunt bij: <b>' + esc(d.knelpunten.join(', ')) + '</b>.' : 'Geen enkel domein komt boven 85% bezetting.') +
       ' Er komen ' + d.extraUitzonderingen + ' extra uitzonderingen bij; dat is ongeveer ' + d.extraMensuren + ' mensuur.</p>' +
-      '<p class="meta h-mt50">Model: ' + esc(d.model) + '</p></div>';
+      '<p class="meta commandruimte">Model: ' + esc(d.model) + '</p></div>';
     u += '<div class="kaart"><div class="schuif"><table class="ctab"><thead><tr><th>Domein</th><th>Volume nu</th><th>Straks</th>' +
       '<th>Bezetting</th><th>Wachtindex</th><th>Uitzonderingen</th></tr></thead><tbody>';
     for (var i = 0; i < d.regels.length; i++) {

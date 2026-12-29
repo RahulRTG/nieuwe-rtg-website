@@ -33,20 +33,20 @@
       tegel('Beleidsregels', p.beleid.regels, p.beleid.voorstellenOpen ? 'gold' : '', p.beleid.voorstellenOpen + ' voorstel(len) wachten op een tweede paar ogen') +
       '</div>';
 
-    u += '<h2 class="ckop" style="font-size:1.15rem;margin-top:1.25rem;">Per domein</h2><div class="rooster">';
+    u += '<h2 class="ckop">Per domein</h2><div class="rooster">';
     for (var i = 0; i < p.domeinen.length; i++) {
       var d = p.domeinen[i];
       u += '<div class="tegel"><div class="l">' + esc(d.domein) + '</div>' +
-        '<div class="v ' + (KLEUR[d.stand] || '') + '" style="font-size:1.15rem;">' + esc(d.stand) + '</div>' +
+        '<div class="v ' + (KLEUR[d.stand] || '') + '">' + esc(d.stand) + '</div>' +
         '<div class="u">' + esc(d.redenen.join(' · ')) + '</div>' +
-        '<div class="meta h-mt50">' + d.objecten + ' objecten in ' +
+        '<div class="meta commandruimte">' + d.objecten + ' objecten in ' +
         esc(d.soorten.map(function (s) { return s.meervoud; }).join(', ')) + '</div>' +
-        (d.runbooks.length ? '<div class="meta h-mt35">' +
+        (d.runbooks.length ? '<div class="meta commandruimte">' +
           d.runbooks.map(function (r) { return esc(r.naam) + ' (' + r.kandidaten + ', ' + esc(r.niveau) + ')'; }).join('<br>') + '</div>' : '') +
         '</div>';
     }
     u += '</div>';
-    u += '<p class="meta h-mt120">Dekking: ' + p.dekking.soorten + ' objectsoorten over ' +
+    u += '<p class="meta commandruimte">Dekking: ' + p.dekking.soorten + ' objectsoorten over ' +
       p.dekking.domeinen + ' domeinen. Wat niet in het objectregister staat, telt hier niet mee -- het staat dan niet op groen, het staat er niet.</p>';
     el.innerHTML = u;
   };
@@ -106,7 +106,7 @@
       'dezelfde codenamen en dezelfde gegevens -- ze worden hier geopend, niet nagebouwd. ' +
       'Wat u in Command aan een object doet, ziet u daar terug, en omgekeerd.</p>';
     for (var i = 0; i < SUITE.length; i++) {
-      u += '<h2 class="ckop" style="font-size:1.1rem;margin:1.25rem 0 0.5rem;">' + esc(SUITE[i][0]) + '</h2><div class="werkplek">';
+      u += '<h2 class="ckop">' + esc(SUITE[i][0]) + '</h2><div class="werkplek">';
       var rij = SUITE[i][1];
       for (var j = 0; j < rij.length; j++) {
         u += '<a href="' + esc(rij[j][0]) + '"><b>' + esc(rij[j][1]) + '</b><span>' + esc(rij[j][2]) + '</span></a>';

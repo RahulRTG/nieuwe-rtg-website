@@ -187,7 +187,8 @@
     "kringbeheer",
     "horeca-service",
     "bedrijfspakketten",
-    "buitendienst"
+    "buitendienst",
+    "commandkantoor"
   ],
   "themabaar": [
     "--ds-grond",
@@ -506,6 +507,7 @@
     "public/apps/horeca-pda.html": "test/horeca-service-ds.e2e.js",
     "public/apps/pakketten.html": "test/bedrijfspakketten-ds.e2e.js",
     "public/apps/stadsdoos.html": "test/buitendienst-ds.e2e.js",
-    "public/apps/gemeentepda.html": "test/buitendienst-ds.e2e.js"
+    "public/apps/gemeentepda.html": "test/buitendienst-ds.e2e.js",
+    "public/apps/command.html": "test/commandkantoor-ds.e2e.js"
   }
 }

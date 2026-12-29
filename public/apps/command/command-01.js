@@ -115,7 +115,7 @@
 
   function standTeken() {
     var el = $('#stand');
-    if (!S.puls) { el.className = 'stand'; el.innerHTML = '<i></i><span>laden…</span>'; return; }
+    if (!S.puls) { el.className = 'stand leeg'; el.innerHTML = '<i></i><span>laden…</span>'; return; }
     var k = S.puls.stand === 'storing' ? 'storing' : S.puls.stand === 'let op' ? 'let' : S.puls.stand === 'leeg' ? 'leeg' : '';
     el.className = 'stand ' + k;
     el.innerHTML = '<i></i><span>' + esc(S.puls.stand) + ' · ' + S.puls.zaken.open + ' open</span>';
@@ -146,6 +146,8 @@
   }
 
   function inlog() {
+    S.puls = null; S.start = null; S.plan = null; S.object = null; standTeken();
+    $('#opnieuw').hidden = true; $('#zoekOpen').hidden = true;
     $('#rail').innerHTML = '';
     $('#main').innerHTML = '<div id="lGesprek"></div>';
     window.RTGKantoorGesprek.toon($('#lGesprek'), function (token) {
@@ -158,7 +160,7 @@
   function begin() {
     var hash = (location.hash || '').replace('#', '');
     if (hash && WERKPLEKKEN.some(function (w) { return w.id === hash; })) S.werkplek = hash;
-    ververs().then(function () { railTeken(); teken(); }).catch(function (e) {
+    ververs().then(function () { $('#opnieuw').hidden = false; $('#zoekOpen').hidden = false; railTeken(); teken(); }).catch(function (e) {
       if (e && e.stil) return;
       $('#main').innerHTML = '<div class="leeg">Command kon niet laden: ' + esc(e.message) + '</div>';
     });
@@ -172,6 +174,9 @@
     S.zoekterm = $('#q').value;
     if (S.werkplek !== 'zoek') ga('zoek'); else teken();
   });
+
+  $('#opnieuw').addEventListener('click', begin);
+  $('#zoekOpen').addEventListener('click', function () { ga('zoek'); $('#q').focus(); });
 
   window.RTGCommand = { $: $, esc: esc, api: api, meld: meld, S: S, ga: ga, teken: teken,
     ververs: ververs, niveau: niveau, tijd: tijd, getal: getal, euro: euro,

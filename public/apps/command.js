@@ -115,7 +115,7 @@
 
   function standTeken() {
     var el = $('#stand');
-    if (!S.puls) { el.className = 'stand'; el.innerHTML = '<i></i><span>laden…</span>'; return; }
+    if (!S.puls) { el.className = 'stand leeg'; el.innerHTML = '<i></i><span>laden…</span>'; return; }
     var k = S.puls.stand === 'storing' ? 'storing' : S.puls.stand === 'let op' ? 'let' : S.puls.stand === 'leeg' ? 'leeg' : '';
     el.className = 'stand ' + k;
     el.innerHTML = '<i></i><span>' + esc(S.puls.stand) + ' · ' + S.puls.zaken.open + ' open</span>';
@@ -146,6 +146,8 @@
   }
 
   function inlog() {
+    S.puls = null; S.start = null; S.plan = null; S.object = null; standTeken();
+    $('#opnieuw').hidden = true; $('#zoekOpen').hidden = true;
     $('#rail').innerHTML = '';
     $('#main').innerHTML = '<div id="lGesprek"></div>';
     window.RTGKantoorGesprek.toon($('#lGesprek'), function (token) {
@@ -158,7 +160,7 @@
   function begin() {
     var hash = (location.hash || '').replace('#', '');
     if (hash && WERKPLEKKEN.some(function (w) { return w.id === hash; })) S.werkplek = hash;
-    ververs().then(function () { railTeken(); teken(); }).catch(function (e) {
+    ververs().then(function () { $('#opnieuw').hidden = false; $('#zoekOpen').hidden = false; railTeken(); teken(); }).catch(function (e) {
       if (e && e.stil) return;
       $('#main').innerHTML = '<div class="leeg">Command kon niet laden: ' + esc(e.message) + '</div>';
     });
@@ -172,6 +174,9 @@
     S.zoekterm = $('#q').value;
     if (S.werkplek !== 'zoek') ga('zoek'); else teken();
   });
+
+  $('#opnieuw').addEventListener('click', begin);
+  $('#zoekOpen').addEventListener('click', function () { ga('zoek'); $('#q').focus(); });
 
   window.RTGCommand = { $: $, esc: esc, api: api, meld: meld, S: S, ga: ga, teken: teken,
     ververs: ververs, niveau: niveau, tijd: tijd, getal: getal, euro: euro,
@@ -216,20 +221,20 @@
       tegel('Beleidsregels', p.beleid.regels, p.beleid.voorstellenOpen ? 'gold' : '', p.beleid.voorstellenOpen + ' voorstel(len) wachten op een tweede paar ogen') +
       '</div>';
 
-    u += '<h2 class="ckop" style="font-size:1.15rem;margin-top:1.25rem;">Per domein</h2><div class="rooster">';
+    u += '<h2 class="ckop">Per domein</h2><div class="rooster">';
     for (var i = 0; i < p.domeinen.length; i++) {
       var d = p.domeinen[i];
       u += '<div class="tegel"><div class="l">' + esc(d.domein) + '</div>' +
-        '<div class="v ' + (KLEUR[d.stand] || '') + '" style="font-size:1.15rem;">' + esc(d.stand) + '</div>' +
+        '<div class="v ' + (KLEUR[d.stand] || '') + '">' + esc(d.stand) + '</div>' +
         '<div class="u">' + esc(d.redenen.join(' · ')) + '</div>' +
-        '<div class="meta h-mt50">' + d.objecten + ' objecten in ' +
+        '<div class="meta commandruimte">' + d.objecten + ' objecten in ' +
         esc(d.soorten.map(function (s) { return s.meervoud; }).join(', ')) + '</div>' +
-        (d.runbooks.length ? '<div class="meta h-mt35">' +
+        (d.runbooks.length ? '<div class="meta commandruimte">' +
           d.runbooks.map(function (r) { return esc(r.naam) + ' (' + r.kandidaten + ', ' + esc(r.niveau) + ')'; }).join('<br>') + '</div>' : '') +
         '</div>';
     }
     u += '</div>';
-    u += '<p class="meta h-mt120">Dekking: ' + p.dekking.soorten + ' objectsoorten over ' +
+    u += '<p class="meta commandruimte">Dekking: ' + p.dekking.soorten + ' objectsoorten over ' +
       p.dekking.domeinen + ' domeinen. Wat niet in het objectregister staat, telt hier niet mee -- het staat dan niet op groen, het staat er niet.</p>';
     el.innerHTML = u;
   };
@@ -289,7 +294,7 @@
       'dezelfde codenamen en dezelfde gegevens -- ze worden hier geopend, niet nagebouwd. ' +
       'Wat u in Command aan een object doet, ziet u daar terug, en omgekeerd.</p>';
     for (var i = 0; i < SUITE.length; i++) {
-      u += '<h2 class="ckop" style="font-size:1.1rem;margin:1.25rem 0 0.5rem;">' + esc(SUITE[i][0]) + '</h2><div class="werkplek">';
+      u += '<h2 class="ckop">' + esc(SUITE[i][0]) + '</h2><div class="werkplek">';
       var rij = SUITE[i][1];
       for (var j = 0; j < rij.length; j++) {
         u += '<a href="' + esc(rij[j][0]) + '"><b>' + esc(rij[j][1]) + '</b><span>' + esc(rij[j][2]) + '</span></a>';
@@ -332,11 +337,11 @@
 
   function zoekuit(d) {
     if (d.kort) return '<div class="leeg">Een zoekterm van minstens twee tekens, graag.</div>';
-    var u = '<p class="meta" style="margin-bottom:0.75rem;">' + d.totaal + ' treffer(s) in ' +
+    var u = '<p class="meta">' + d.totaal + ' treffer(s) in ' +
       d.groepen.length + ' soort(en)' + (d.domeinen && d.domeinen.length ? ' over ' + d.domeinen.length + ' domein(en)' : '') + '.</p>';
     if (!d.groepen.length) {
       u += '<div class="kaart"><h3>Niets gevonden</h3><p>Er is gekeken in ' + d.bereik.length + ' objectsoorten:</p>' +
-        '<div class="meta h-mt50">' +
+        '<div class="meta commandruimte">' +
         d.bereik.map(function (b) { return esc(b.meervoud) + ' (' + esc(b.velden.join(', ')) + ')'; }).join('<br>') +
         '</div></div>';
       return u;
@@ -347,12 +352,12 @@
       if (g.afgekapt) u += '<p class="meta">Er is tot ' + g.afgekapt + ' rijen gekeken; daarboven is niet gescand.</p>';
       for (var j = 0; j < g.rijen.length; j++) {
         var r = g.rijen[j];
-        u += '<div class="lijn"><button class="knop" data-t="' + esc(r.type) + '" data-i="' + esc(r.id) + '" style="border:none;padding:0;text-align:left;">' +
+        u += '<div class="lijn"><button class="knop" data-t="' + esc(r.type) + '" data-i="' + esc(r.id) + '">' +
           '<b>' + esc(r.titel) + '</b></button>' +
           (r.sub ? ' <span class="meta">' + esc(r.sub) + '</span>' : '') +
           '<div class="meta">' + esc(r.type) + ' ' + esc(r.id) + ' · gevonden op ' + esc(r.veld) + '</div></div>';
       }
-      if (g.totaal > g.rijen.length) u += '<p class="meta h-mt50">' +
+      if (g.totaal > g.rijen.length) u += '<p class="meta commandruimte">' +
         (g.totaal - g.rijen.length) + ' verder niet getoond.</p>';
       u += '</div>';
     }
@@ -385,7 +390,7 @@
     }
     var d = o.data;
     var u = '<button class="knop" id="terugZoek">← terug naar de zoekuitslag</button>' +
-      '<h2 class="ckop h-mt90">' + esc(d.object.titel) + '</h2>' +
+      '<h2 class="ckop commandruimte">' + esc(d.object.titel) + '</h2>' +
       '<p class="lead">' + esc(d.object.label) + ' ' + esc(d.object.id) +
       (d.object.sub ? ' · ' + esc(d.object.sub) : '') + ' · domein ' + esc(d.object.domein) + '</p>';
 
@@ -397,7 +402,7 @@
         ' <span class="meta">risico ' + a.score + (a.vierOgen ? ' · vier ogen' : '') + '</span>' +
         '<div class="meta">' + esc(a.wat) + '</div>' +
         '<div class="meta">' + esc(a.waaromNiet || a.waarom) + '</div>' +
-        (a.soort === 'runbook' && a.past ? '<div class="crij h-mt45">' +
+        (a.soort === 'runbook' && a.past ? '<div class="crij commandruimte">' +
           '<button class="knop" data-rb="' + esc(a.id) + '" data-droog="1">Droog draaien</button>' +
           '<button class="knop' + (a.niveau === 'auto' ? ' vol' : '') + '" data-rb="' + esc(a.id) + '">Uitvoeren</button></div>' : '') +
         '</div>';
@@ -420,15 +425,15 @@
     for (var g = 0; g < d.afhankelijkheden.length; g++) {
       var gr = d.afhankelijkheden[g];
       u += '<div class="lijn"><b>' + esc(gr.label) + '</b> <span class="meta">' + gr.totaal + ' · ' + esc(gr.domein) + '</span><div class="meta">' +
-        gr.rijen.map(function (x) { return '<button class="knop" data-t="' + esc(x.type) + '" data-i="' + esc(x.id) + '" style="border:none;padding:0;font-size:.8rem;">' + esc(x.titel) + '</button> (via ' + esc(x.via) + ')'; }).join(' · ') +
+        gr.rijen.map(function (x) { return '<button class="knop" data-t="' + esc(x.type) + '" data-i="' + esc(x.id) + '">' + esc(x.titel) + '</button> (via ' + esc(x.via) + ')'; }).join(' · ') +
         '</div></div>';
     }
-    if (d.afhankelijkhedenOnvolledig) u += '<p class="meta h-mt50">Let op: minstens één collectie is groter dan de scangrens. Deze lijst is daarmee niet volledig.</p>';
+    if (d.afhankelijkhedenOnvolledig) u += '<p class="meta commandruimte">Let op: minstens één collectie is groter dan de scangrens. Deze lijst is daarmee niet volledig.</p>';
     u += '</div>';
 
     u += '<div class="kaart"><h3>De feiten</h3><div class="schuif"><table class="ctab"><tbody>';
     for (var f = 0; f < d.feiten.length; f++) {
-      u += '<tr><th style="width:11rem;">' + esc(d.feiten[f].veld) + '</th><td>' +
+      u += '<tr><th>' + esc(d.feiten[f].veld) + '</th><td>' +
         esc(d.feiten[f].waarde) + (d.feiten[f].kluis ? ' <span class="meta">(alleen via de kluis, met reden en spoor)</span>' : '') + '</td></tr>';
     }
     u += '</tbody></table></div></div>';
@@ -483,7 +488,7 @@
       'De AI verwoordt hooguit; hij kiest niet wat er gebeurt.</p>' +
       '<div class="kaart">' +
       '<textarea class="veld" id="opq" placeholder="Bijvoorbeeld: waarom loopt mobiliteit in Haarlem achter?"></textarea>' +
-      '<div class="crij h-mt60"><button class="knop vol" id="opGa">Vraag het</button>' +
+      '<div class="crij commandruimte"><button class="knop vol" id="opGa">Vraag het</button>' +
       VOORBEELDEN.map(function (v) { return '<button class="knop" data-vb="' + esc(v) + '">' + esc(v) + '</button>'; }).join('') +
       '</div></div><div id="opuit"></div>';
     el.innerHTML = u;
@@ -504,9 +509,9 @@
   };
 
   function toonPlan(p) {
-    var u = '<div class="kaart"><h3>Het antwoord</h3><p style="color:var(--txt);font-size:.95rem;line-height:1.7;">' +
+    var u = '<div class="kaart"><h3>Het antwoord</h3><p>' +
       esc(p.tekst) + '</p>' +
-      '<div class="crij h-mt90">' +
+      '<div class="crij commandruimte">' +
       (p.veilig && !p.uitgevoerd ? '<button class="knop vol" id="opDoe">Doe de veilige ' + p.veilig + ' en geef mij de uitzonderingen</button>' : '') +
       (p.uitgevoerd ? '<span class="meta">Dit plan is uitgevoerd.</span>' : '') +
       '</div></div>';
@@ -515,22 +520,22 @@
       var d = p.delen[i];
       u += '<div class="kaart"><h3>' + esc(d.naam) + ' <span class="meta">· ' + d.totaal + ' geval(len) in ' + esc(d.domein) + '</span></h3>';
       if (d.oorzaakVeld) {
-        u += '<p>Gemeten oorzaak: het veld <b>' + esc(d.oorzaakVeld) + '</b>.</p><div class="meta h-mt35">' +
+        u += '<p>Gemeten oorzaak: het veld <b>' + esc(d.oorzaakVeld) + '</b>.</p><div class="meta commandruimte">' +
           d.oorzaken.map(function (o) { return o.aantal + '× ' + esc(o.waarde); }).join(' · ') + '</div>';
       } else {
         u += '<p class="meta">Geen enkel veld verklaart deze gevallen samen; ze hebben geen gedeelde oorzaak.</p>';
       }
-      u += '<div class="crij h-mt70">' +
+      u += '<div class="crij commandruimte">' +
         '<span class="meta">veilig ' + d.veilig + '</span><span class="meta">· met hulp ' + d.hulp + '</span>' +
         '<span class="meta">· mens ' + d.mens + '</span>' +
         (d.overgeslagen ? '<span class="meta">· ' + d.overgeslagen + ' boven de rondegrens</span>' : '') +
         '</div>' +
-        '<div class="meta h-mt40">Stapeloordeel: risico ' + d.stapeloordeel.score + ' -- ' + esc(d.stapeloordeel.waarom) + '</div>';
+        '<div class="meta commandruimte">Stapeloordeel: risico ' + d.stapeloordeel.score + ' -- ' + esc(d.stapeloordeel.waarom) + '</div>';
       if (d.uitzonderingen.length) {
-        u += '<div class="h-mt70"><b style="font-size:.85rem;">Uitzonderingen</b>';
+        u += '<div class="commandruimte"><b>Uitzonderingen</b>';
         for (var j = 0; j < d.uitzonderingen.length; j++) {
           var x = d.uitzonderingen[j];
-          u += '<div class="lijn"><button class="knop" data-t="' + esc(d.type) + '" data-i="' + esc(x.id) + '" style="border:none;padding:0;">' +
+          u += '<div class="lijn"><button class="knop" data-t="' + esc(d.type) + '" data-i="' + esc(x.id) + '">' +
             esc(x.titel) + '</button> <span class="meta">risico ' + x.score + ' -- ' + esc(x.waarom) + '</span></div>';
         }
         u += '</div>';
@@ -591,13 +596,13 @@
         '<p class="meta">' + esc(k.domein) + ' · oorzaak: ' + esc(k.oorzaak) + ' · geopend ' + esc(C.tijd(k.at)) +
         ' · termijn ' + esc(C.tijd(k.termijn)) + (k.risico != null ? ' · risico ' + k.risico : '') + '</p>' +
         '<p class="meta">Status: ' + esc(k.status) + (k.eigenaar ? ' · eigenaar ' + esc(k.eigenaar) : ' · nog geen eigenaar') + '</p>' +
-        (k.objectType ? '<p class="meta">Object: <button class="knop" data-t="' + esc(k.objectType) + '" data-i="' + esc(k.objectId) + '" style="border:none;padding:0;font-size:.78rem;">' + esc(k.objectType) + ' ' + esc(k.objectId) + '</button></p>' : '') +
+        (k.objectType ? '<p class="meta">Object: <button class="knop" data-t="' + esc(k.objectType) + '" data-i="' + esc(k.objectId) + '">' + esc(k.objectType) + ' ' + esc(k.objectId) + '</button></p>' : '') +
         (k.bewijs ? '<p class="meta">Bewijs: ' + esc(JSON.stringify(k.bewijs).slice(0, 220)) + '</p>' : '') +
         (k.besluit ? '<p class="meta">Besluit: ' + esc(k.besluit.keuze) + ' -- ' + esc(k.besluit.reden) + ' (' + esc(k.besluit.door) + ')</p>'
-          : '<div class="crij h-mt60">' +
+          : '<div class="crij commandruimte">' +
             (k.eigenaar ? '' : '<button class="knop" data-neem="' + esc(k.id) + '">Ik pak hem op</button>') +
-            '<input class="veld" data-keuze="' + esc(k.id) + '" placeholder="besluit (bv. hersteld, afgewezen)" style="min-width:12rem;">' +
-            '<input class="veld" data-reden="' + esc(k.id) + '" placeholder="waarom" style="min-width:14rem;flex:1;">' +
+            '<input class="veld" data-keuze="' + esc(k.id) + '" placeholder="besluit (bv. hersteld, afgewezen)">' +
+            '<input class="veld" data-reden="' + esc(k.id) + '" placeholder="waarom">' +
             '<button class="knop vol" data-besluit="' + esc(k.id) + '">Besluiten</button></div>') +
         '</div>';
     }
@@ -670,21 +675,21 @@
       var rb = runbooks[i];
       u += '<div class="kaart"><h3>' + esc(rb.naam) + ' ' + C.niveau(rb.oordeel.niveau) + '</h3>' +
         '<p>' + esc(rb.wat) + '</p>' +
-        '<p class="meta h-mt45">Zet <b>' + esc(rb.veld) + '</b> op <b>' + esc(rb.naar) + '</b> · ' +
+        '<p class="meta commandruimte">Zet <b>' + esc(rb.veld) + '</b> op <b>' + esc(rb.naar) + '</b> · ' +
         (rb.terugDraaibaar ? 'terug te draaien' : 'NIET terug te draaien') +
         (rb.klantImpact ? ' · de klant merkt dit' : ' · geen klantimpact') + '</p>' +
         '<p class="meta">Risico ' + rb.oordeel.score + ' -- ' + esc(rb.oordeel.waarom) + '</p>' +
-        '<div class="crij" style="margin-top:0.75rem;align-items:baseline;">' +
-        '<b style="font-family:\'Bodoni Moda\',Georgia,serif;font-size:1.3rem;">' + rb.kandidaten + '</b>' +
+        '<div class="crij">' +
+        '<b>' + rb.kandidaten + '</b>' +
         '<span class="meta">geval(len) passen nu</span>' +
         (rb.kandidaten ? '<button class="knop" data-droog="' + esc(rb.id) + '">Droog draaien</button>' +
           '<button class="knop' + (rb.oordeel.niveau === 'auto' ? ' vol' : '') + '" data-voer="' + esc(rb.id) + '">Uitvoeren</button>' : '') +
         '</div>' +
-        (rb.oordeel.niveau === 'hand' && rb.kandidaten ? '<p class="meta h-mt50">Dit runbook staat op handmatig: uitvoeren vraagt uw expliciete akkoord en komt als zodanig in het journaal.</p>' : '') +
+        (rb.oordeel.niveau === 'hand' && rb.kandidaten ? '<p class="meta commandruimte">Dit runbook staat op handmatig: uitvoeren vraagt uw expliciete akkoord en komt als zodanig in het journaal.</p>' : '') +
         '<div class="meta" id="droog-' + esc(rb.id) + '"></div></div>';
     }
 
-    u += '<h2 class="ckop" style="font-size:1.15rem;margin:1.25rem 0 0.75rem;">De laatste rondes</h2>';
+    u += '<h2 class="ckop">De laatste rondes</h2>';
     if (!runs.length) u += '<div class="leeg">Er is nog geen herstelronde gedraaid.</div>';
     for (var j = 0; j < runs.length; j++) {
       var r = runs[j];
@@ -693,12 +698,12 @@
         r.geraakt + ' van ' + r.totaalKandidaten + ' · ' + C.niveau(r.niveau) + ' · risico ' + C.getal(r.score) +
         (r.reden ? ' · ' + esc(r.reden) : '') + '</p>' +
         (r.droog ? '' : '<p class="meta">' + verificatie(r.verificatie) + '</p>') +
-        (r.voorbeelden && r.voorbeelden.length ? '<div class="meta h-mt40">' +
+        (r.voorbeelden && r.voorbeelden.length ? '<div class="meta commandruimte">' +
           r.voorbeelden.map(function (v) { return esc(v.titel) + ': ' + esc(v.van) + ' → ' + esc(v.naar); }).join('<br>') +
           (r.geraakt > r.voorbeelden.length ? '<br>… en nog ' + (r.geraakt - r.voorbeelden.length) : '') + '</div>' : '') +
         (r.droog ? '' : r.teruggedraaid
-          ? '<p class="meta h-mt50">Teruggedraaid door ' + esc(r.terugDoor) + '.</p>'
-          : '<div class="crij h-mt60"><button class="knop weg" data-terug="' + esc(r.id) + '">Terugzetten naar de vorige toestand</button></div>') +
+          ? '<p class="meta commandruimte">Teruggedraaid door ' + esc(r.terugDoor) + '.</p>'
+          : '<div class="crij commandruimte"><button class="knop weg" data-terug="' + esc(r.id) + '">Terugzetten naar de vorige toestand</button></div>') +
         '</div>';
     }
     return u;
@@ -719,9 +724,9 @@
      geslaagd aanziet. */
   function voorcontrole(v, cert) {
     if (!v) return '';
-    var u = '<div class="h-mt50"><b>Voorcontrole:</b> ' +
+    var u = '<div class="commandruimte"><b>Voorcontrole:</b> ' +
       (v.mag ? 'alle gecontroleerde voorwaarden houden.' : 'dit zou een echte ronde tegenhouden.') + '</div>';
-    u += '<ul class="h-keten">' + v.stappen.map(function (s) {
+    u += '<ul class="commandketen">' + v.stappen.map(function (s) {
       var merk = !s.gecontroleerd ? '<span class="cniveau geen">niet gecontroleerd</span>'
         : '<span class="cniveau ' + (s.goed ? 'ok' : 'mis') + '">' + (s.goed ? 'houdt' : 'weigert') + '</span>';
       return '<li>' + merk + ' <b>' + esc(s.naam) + '</b> · ' + esc(s.waarom) + '</li>';
@@ -738,7 +743,7 @@
       b.onclick = function () {
         api('runbook/voer', { id: b.dataset.droog, droog: true }).then(function (r) {
           var vak = document.querySelector('#droog-' + b.dataset.droog);
-          vak.innerHTML = '<div class="h-droog">' +
+          vak.innerHTML = '<div class="commanddroog">' +
             '<b>Droogloop:</b> ' + r.run.geraakt + ' van ' + r.run.totaalKandidaten + ' geval(len) zouden veranderen.<br>' +
             r.run.voorbeelden.map(function (v) { return esc(v.titel) + ': ' + esc(v.van) + ' → ' + esc(v.naar); }).join('<br>') +
             (r.overgeslagen ? '<br>' + r.overgeslagen + ' vallen buiten deze ronde.' : '') +
@@ -820,8 +825,8 @@
           '<div class="meta">' + esc(String(v.van)) + ' → ' + esc(String(v.naar)) + ' · voorgesteld door ' + esc(v.door) +
           ' op ' + esc(C.tijd(v.at)) + '</div>' +
           '<div class="meta">Reden: ' + esc(v.reden) + '</div>' +
-          '<div class="crij h-mt45">' +
-          '<input class="veld" data-kr="' + esc(v.id) + '" placeholder="uw oordeel, kort" style="flex:1;min-width:12rem;">' +
+          '<div class="crij commandruimte">' +
+          '<input class="veld" data-kr="' + esc(v.id) + '" placeholder="uw oordeel, kort">' +
           '<button class="knop vol" data-keur="' + esc(v.id) + '" data-ja="1">Goedkeuren</button>' +
           '<button class="knop weg" data-keur="' + esc(v.id) + '">Afwijzen</button></div></div>';
       }
@@ -834,11 +839,11 @@
         '<p class="meta">' + esc(g.id) + ' · versie ' + g.versie + ' van ' + g.versies +
         (g.sinds ? ' · sinds ' + esc(C.tijd(g.sinds)) + ' door ' + esc(g.door) : ' · startwaarde') +
         (g.vierOgen ? ' · vier ogen vereist' : '') + '</p>' +
-        '<div class="crij" style="margin-top:0.5rem;align-items:baseline;">' +
-        '<b style="font-family:\'Bodoni Moda\',Georgia,serif;font-size:1.4rem;">' + esc(String(g.waarde)) + '</b>' +
+        '<div class="crij">' +
+        '<b>' + esc(String(g.waarde)) + '</b>' +
         '<span class="meta">' + esc(g.eenheid) + '</span>' +
-        '<input class="veld" data-nw="' + esc(g.id) + '" placeholder="nieuwe waarde" style="width:8rem;">' +
-        '<input class="veld" data-rd="' + esc(g.id) + '" placeholder="reden" style="flex:1;min-width:11rem;">' +
+        '<input class="veld" data-nw="' + esc(g.id) + '" placeholder="nieuwe waarde">' +
+        '<input class="veld" data-rd="' + esc(g.id) + '" placeholder="reden">' +
         '<button class="knop" data-proef="' + esc(g.id) + '">Proef</button>' +
         '<button class="knop vol" data-zet="' + esc(g.id) + '">Zetten</button>' +
         (g.versies > 1 ? '<button class="knop weg" data-terug="' + esc(g.id) + '">Eén terug</button>' : '') +
@@ -856,9 +861,9 @@
         var w = document.querySelector('[data-nw="' + id + '"]').value;
         if (w === '') { C.meld('Vul eerst een nieuwe waarde in.'); return; }
         api('simulatie/beleid', { id: id, waarde: isNaN(Number(w)) ? w : Number(w) }).then(function (d) {
-          proefvak(id).innerHTML = '<div style="margin-top:0.5rem;border-top:1px solid var(--line);padding-top:.5rem;">' +
+          proefvak(id).innerHTML = '<div>' +
             '<b>Proef zonder te zetten:</b> ' + esc(d.gevolg) +
-            (d.risicoWaarschuwing ? '<br><span style="color:var(--acc);">' + esc(d.risicoWaarschuwing) + '</span>' : '') +
+            (d.risicoWaarschuwing ? '<br><span>' + esc(d.risicoWaarschuwing) + '</span>' : '') +
             (d.wijzigingen.length ? '<br>' + d.wijzigingen.map(function (x) {
               return esc(x.naam) + ': ' + esc(x.van) + ' → ' + esc(x.naar) + ' (' + x.kandidaten + ' geval(len))'; }).join('<br>') : '') +
             '</div>';
@@ -905,9 +910,9 @@
       'met een knik in de wachttijd boven 85% bezetting. De aannames staan in de uitslag -- een voorspelling zonder ' +
       'zichtbare aannames is een mening met cijfers eromheen.</p>' +
       '<div class="kaart"><div class="crij">' +
-      '<label class="lb" style="margin:0;">Groei %</label><input class="veld" id="simG" value="30" style="width:5.5rem;">' +
-      '<label class="lb" style="margin:0;">Plaats (optioneel)</label><input class="veld" id="simP" placeholder="bv. Amsterdam" style="width:11rem;">' +
-      '<label class="lb" style="margin:0;">Capaciteit erbij</label><input class="veld" id="simC" value="0" style="width:5.5rem;">' +
+      '<label class="lb">Groei %</label><input class="veld" id="simG" value="30">' +
+      '<label class="lb">Plaats (optioneel)</label><input class="veld" id="simP" placeholder="bv. Amsterdam">' +
+      '<label class="lb">Capaciteit erbij</label><input class="veld" id="simC" value="0">' +
       '<button class="knop vol" id="simGa">Reken door</button></div></div><div id="simuit"></div>';
     document.querySelector('#simGa').onclick = function () {
       api('simulatie/watals', { groei: Number(document.querySelector('#simG').value || 0),
@@ -921,7 +926,7 @@
     var u = '<div class="kaart"><h3>' + esc(d.vraag) + '</h3>' +
       '<p>' + (d.knelpunten.length ? 'Knelpunt bij: <b>' + esc(d.knelpunten.join(', ')) + '</b>.' : 'Geen enkel domein komt boven 85% bezetting.') +
       ' Er komen ' + d.extraUitzonderingen + ' extra uitzonderingen bij; dat is ongeveer ' + d.extraMensuren + ' mensuur.</p>' +
-      '<p class="meta h-mt50">Model: ' + esc(d.model) + '</p></div>';
+      '<p class="meta commandruimte">Model: ' + esc(d.model) + '</p></div>';
     u += '<div class="kaart"><div class="schuif"><table class="ctab"><thead><tr><th>Domein</th><th>Volume nu</th><th>Straks</th>' +
       '<th>Bezetting</th><th>Wachtindex</th><th>Uitzonderingen</th></tr></thead><tbody>';
     for (var i = 0; i < d.regels.length; i++) {
@@ -975,7 +980,7 @@
   }
 
   function tzTeken(agents, rechten) {
-    var u = '<h2 class="ckop" style="font-size:1.15rem;margin-bottom:0.75rem;">Agents</h2>';
+    var u = '<h2 class="ckop">Agents</h2>';
     if (!agents.length) u += '<div class="kaart"><p>Er heeft nog geen agent gehandeld. Er staan dus geen budgetten open -- dat is een uitslag, geen ontbrekende meting.</p></div>';
     for (var i = 0; i < agents.length; i++) {
       var a = agents[i];
@@ -984,21 +989,21 @@
         '<p class="meta">' + a.actiesDitUur + ' van ' + a.actiesMax + ' handelingen dit uur · ' +
         C.euro(a.centenVandaag) + ' van ' + C.euro(a.centenMax) + ' vandaag · foutkans ' + a.foutkans + '%</p>' +
         '<div class="staaf"><i style="width:' + Math.min(100, Math.round(a.actiesDitUur / a.actiesMax * 100)) + '%"></i></div>' +
-        '<div class="crij h-mt70">' +
+        '<div class="crij commandruimte">' +
         (a.gestopt ? '<button class="knop" data-hervat="' + esc(a.naam) + '">Hervatten</button>'
           : '<button class="knop weg" data-stop="' + esc(a.naam) + '">Stoppen</button>') +
         '</div></div>';
     }
 
-    u += '<h2 class="ckop" style="font-size:1.15rem;margin:1.25rem 0 0.75rem;">Zware rechten</h2>';
+    u += '<h2 class="ckop">Zware rechten</h2>';
     u += '<div class="kaart"><h3>Wat er tijdelijk te geven valt</h3>';
     for (var s = 0; s < rechten.soorten.length; s++) {
       var so = rechten.soorten[s];
       u += '<div class="lijn"><b>' + esc(so.id) + '</b> <span class="meta">· hooguit ' + so.maxMinuten + ' minuten · nu ' + so.nuActief + ' actief</span>' +
         '<div class="meta">' + esc(so.wat) + '</div>' +
-        '<div class="crij h-mt45">' +
-        '<input class="veld" data-aan="' + esc(so.id) + '" placeholder="aan wie" style="width:11rem;">' +
-        '<input class="veld" data-rrd="' + esc(so.id) + '" placeholder="reden" style="flex:1;min-width:11rem;">' +
+        '<div class="crij commandruimte">' +
+        '<input class="veld" data-aan="' + esc(so.id) + '" placeholder="aan wie">' +
+        '<input class="veld" data-rrd="' + esc(so.id) + '" placeholder="reden">' +
         '<button class="knop" data-geef="' + esc(so.id) + '">Tijdelijk geven</button>' +
         '<button class="knop weg" data-nood="' + esc(so.id) + '">Nooddeur</button></div></div>';
     }
@@ -1011,9 +1016,9 @@
       u += '<div class="lijn"><b>' + esc(x.recht) + '</b>' + (x.nood ? ' <span class="cniveau hand">nooddeur</span>' : '') +
         '<div class="meta">' + esc(x.aan) + ' · gegeven door ' + esc(x.door) + ' · tot ' + esc(C.tijd(x.tot)) + '</div>' +
         '<div class="meta">' + esc(x.reden) + '</div>' +
-        '<div class="crij h-mt40"><button class="knop weg" data-introk="' + esc(x.id) + '">Nu intrekken</button></div></div>';
+        '<div class="crij commandruimte"><button class="knop weg" data-introk="' + esc(x.id) + '">Nu intrekken</button></div></div>';
     }
-    u += '<p class="meta h-mt50">' + rechten.verlopen + ' recht(en) zijn verlopen of ingetrokken; die staan in het journaal.</p></div>';
+    u += '<p class="meta commandruimte">' + rechten.verlopen + ' recht(en) zijn verlopen of ingetrokken; die staan in het journaal.</p></div>';
     return u;
   }
 
@@ -1093,7 +1098,7 @@
         '<td>' + w.perNiveau.auto + '</td><td>' + w.handUren + '</td><td>' + w.automatiseringsgraad + '%</td></tr>';
     }
     if (!b.werkstromen.length) u += '<tr><td colspan="7" class="meta">Er is in deze periode nog niets genoteerd.</td></tr>';
-    u += '</tbody></table></div><p class="meta h-mt70">' + esc(b.onzeker) + '</p></div>';
+    u += '</tbody></table></div><p class="meta commandruimte">' + esc(b.onzeker) + '</p></div>';
 
     if (b.kandidaten.length) {
       u += '<div class="kaart"><h3>Kandidaten voor de volgende ronde</h3>';
@@ -1148,7 +1153,7 @@
     var u = '<div class="kaart"><h3>Vlak hiervoor veranderd</h3>' +
       '<p class="meta">' + d.aantal + ' regel(s) in ' + d.venster.minuten + ' minuten voor ' +
       esc(C.tijd(d.moment)) + ', waarvan ' + d.veranderdeIets + ' werkelijk iets veranderde.</p>';
-    u += '<ul class="h-keten">' + (d.regels.length ? d.regels.map(function (r) {
+    u += '<ul class="commandketen">' + (d.regels.length ? d.regels.map(function (r) {
       return '<li><span class="cniveau geen">' + esc(r.bron) + '</span> ' +
         '<b>' + r.secondenVoor + ' s eerder</b> · ' + esc(r.wat) +
         ' <span class="meta">' + esc(r.wie || '') +
@@ -1156,7 +1161,7 @@
         (r.veranderdeIets === false ? ' · veranderde niets' : '') + '</span></li>';
     }).join('') : '<li class="meta">Niets in dit venster.</li>') + '</ul>';
     u += '<div class="czegt">' + esc(d.let) + '</div>';
-    u += '<p class="meta"><b>Buiten beeld:</b></p><ul class="h-keten">' + d.buitenBeeld.map(function (b) {
+    u += '<p class="meta"><b>Buiten beeld:</b></p><ul class="commandketen">' + d.buitenBeeld.map(function (b) {
       return '<li>' + esc(b.wat) + '<div class="czegt">' + esc(b.waarom) + '</div></li>';
     }).join('') + '</ul></div>';
     return u;
@@ -1167,7 +1172,7 @@
       (d.keten.heel
         ? 'Heel: ' + d.keten.regels + ' regels in het venster sluiten op elkaar aan. In totaal zijn er ' + d.aantal + ' regels genoteerd.'
         : 'BREUK bij regel ' + esc(d.keten.bij) + ': ' + esc(d.keten.waarom)) +
-      '</p><p class="meta h-mt40">Dit bewijst dat de regels in het venster onderling kloppen. ' +
+      '</p><p class="meta commandruimte">Dit bewijst dat de regels in het venster onderling kloppen. ' +
       'Het bewijst niet dat er niets vóór het venster is verdwenen -- daarvoor telt het totaal onafhankelijk mee.</p></div>';
     u += '<div class="kaart"><div class="schuif"><table class="ctab"><thead><tr><th>Wanneer</th><th>Wie</th><th>Wat</th>' +
       '<th>Niveau</th><th>Object</th><th>Voor → na</th><th>Reden</th></tr></thead><tbody>';
@@ -1229,7 +1234,7 @@
           (b.voorbeelden && b.voorbeelden.length ? '<div class="meta">' + esc(b.voorbeelden.join(' · ')) + '</div>' : '') +
           '</div>';
       }
-      u += '<p class="meta h-mt60">' + esc(d.gemeten.drempel) + '.' +
+      u += '<p class="meta commandruimte">' + esc(d.gemeten.drempel) + '.' +
         (d.gemeten.onvolledig ? ' Let op: minstens één collectie is groter dan de scangrens, dus dit beeld is niet volledig.' : '') +
         '</p></div>';
 
@@ -1275,14 +1280,14 @@
         d.knopen.map(function (k) {
           return '<tr><td>' + esc(k.label) + '</td><td class="meta">' + esc(k.domein) + '</td><td>' + k.aantal + '</td></tr>';
         }).join('') + '</tbody></table></div>' +
-        (d.losse.length ? '<p class="meta h-mt60">Los in de graaf (niets verwijst ernaar en ze verwijzen nergens heen): ' +
+        (d.losse.length ? '<p class="meta commandruimte">Los in de graaf (niets verwijst ernaar en ze verwijzen nergens heen): ' +
           esc(d.losse.join(', ')) + '. Dat is een uitslag, geen fout -- maar het is wel waar een koppeling zou kunnen ontbreken.</p>' : '') +
         '</div>';
 
       u += '<div class="kaart"><h3>Wandel vanaf een object</h3>' +
-        '<div class="crij"><input class="veld" id="grT" placeholder="soort (bv. zaak)" style="width:9rem;">' +
-        '<input class="veld" id="grI" placeholder="id" style="width:9rem;">' +
-        '<input class="veld" id="grD" value="2" style="width:4rem;" aria-label="diepte">' +
+        '<div class="crij"><input class="veld" id="grT" placeholder="soort (bv. zaak)">' +
+        '<input class="veld" id="grI" placeholder="id">' +
+        '<input class="veld" id="grD" value="2" aria-label="diepte">' +
         '<button class="knop vol" id="grGa">Wandel</button></div><div id="grPad"></div></div>';
       document.querySelector('#grUit').innerHTML = u;
 
@@ -1291,7 +1296,7 @@
           id: document.querySelector('#grI').value, diepte: Number(document.querySelector('#grD').value || 2) })
           .then(function (w) {
             document.querySelector('#grPad').innerHTML =
-              '<p class="meta h-mt70">Vanaf <b>' + esc(w.start.titel) + '</b>: ' +
+              '<p class="meta commandruimte">Vanaf <b>' + esc(w.start.titel) + '</b>: ' +
               w.knopen + ' knopen tot diepte ' + w.diepte + (w.grens ? ' -- ' + esc(w.grens) : '') + '</p>' +
               w.lagen.map(function (l) {
                 return '<div class="lijn"><b>stap ' + l.stap + '</b> <span class="meta">' + l.aantal + '</span>' +
@@ -2399,7 +2404,7 @@
         '</div>' +
         '<div class="crij"><button class="knop vol" id="inWeeg">Nakijken op nieuwe storingen</button>' +
         '<span class="meta">Leest de gezondheidskaart en opent wat er nog geen incident heeft.</span></div>';
-      if (!d.incidenten.length) u += '<div class="leeg h-mt60">Er is nog geen incident vastgelegd.</div>';
+      if (!d.incidenten.length) u += '<div class="leeg commandruimte">Er is nog geen incident vastgelegd.</div>';
       for (var i = 0; i < d.incidenten.length; i++) u += rij(d.incidenten[i]);
       C.$('#inUit').innerHTML = u;
       bind();
@@ -2429,27 +2434,27 @@
 
   function dossier(d) {
     var aan = d.bijAanvang.aanleidingen;
-    var u = '<div class="h-droog"><b>Bij het ontstaan</b><div class="meta">' +
+    var u = '<div class="commanddroog"><b>Bij het ontstaan</b><div class="meta">' +
       esc(d.bijAanvang.impact.let ||
         d.bijAanvang.impact.gemeten.map(function (g) { return g.bron + ': ' + g.zin; }).join(' · ')) + '</div>';
-    u += '<div class="h-mt50"><b>Aanleidingen</b> <span class="meta">' + esc(aan.zekerheid) + '</span></div>';
-    u += '<ul class="h-keten">' + (aan.lijst.length ? aan.lijst.map(function (a) {
+    u += '<div class="commandruimte"><b>Aanleidingen</b> <span class="meta">' + esc(aan.zekerheid) + '</span></div>';
+    u += '<ul class="commandketen">' + (aan.lijst.length ? aan.lijst.map(function (a) {
       return '<li><span class="cniveau geen">' + esc(a.soort) + '</span> <b>' + esc(a.bron) + '</b> · ' +
         esc(a.wat) + (a.zegtNiet ? '<div class="czegt">' + esc(a.zegtNiet) + '</div>' : '') + '</li>';
     }).join('') : '<li class="meta">Geen.</li>') + '</ul>' +
       '<div class="czegt">' + esc(aan.let) + '</div>';
 
-    u += '<div class="h-mt50"><b>Wat hierover niet gemeten is</b></div><ul class="h-keten">' +
+    u += '<div class="commandruimte"><b>Wat hierover niet gemeten is</b></div><ul class="commandketen">' +
       d.bijAanvang.impact.nietGemeten.map(function (n) {
         return '<li><b>' + esc(n.wat) + '</b><div class="czegt">' + esc(n.waarom) + '</div></li>';
       }).join('') + '</ul>';
 
-    if (d.maatregelen.length) u += '<div class="h-mt50"><b>Maatregelen</b></div>' + d.maatregelen.map(function (m) {
+    if (d.maatregelen.length) u += '<div class="commandruimte"><b>Maatregelen</b></div>' + d.maatregelen.map(function (m) {
       return '<div class="lijn">' + esc(C.tijd(m.at)) + ' · ' + esc(m.door) + ' · ' + esc(m.wat) +
         (m.verwijzing ? ' <span class="meta">(' + esc(m.soort) + ' ' + esc(m.verwijzing) + ')</span>' : '') + '</div>';
     }).join('');
     if (d.verslag) {
-      u += '<div class="h-mt50"><b>Verslag</b> <span class="meta">door ' + esc(d.verslag.door) + ' · ' +
+      u += '<div class="commandruimte"><b>Verslag</b> <span class="meta">door ' + esc(d.verslag.door) + ' · ' +
         d.verslag.duurMinuten + ' min open' +
         (d.verslag.hersteldNaMinuten != null ? ', hersteld na ' + d.verslag.hersteldNaMinuten + ' min' : '') +
         '</span></div><p>' + esc(d.verslag.tekst) + '</p>' +
@@ -2457,10 +2462,10 @@
           ? '<div class="czegt">Gesloten terwijl het vermogen nog op storing stond. Reden: ' +
             esc(d.verslag.reden || '(geen opgegeven)') + '</div>' : '');
     }
-    u += '<div class="h-mt50"><b>Nu</b> <span class="meta">' +
+    u += '<div class="commandruimte"><b>Nu</b> <span class="meta">' +
       esc(d.nu.mens || d.nu.nietTeLezen || '') + '</span></div>';
     /* De vraag die iedereen bij een storing als eerste stelt. */
-    u += '<div class="crij h-mt50"><button class="knop" data-tl="' + esc(d.id) + '" ' +
+    u += '<div class="crij commandruimte"><button class="knop" data-tl="' + esc(d.id) + '" ' +
       'data-moment="' + esc(d.begonnen) + '">Wat veranderde er vlak hiervoor?</button></div>' +
       '<div id="tl-' + esc(d.id) + '"></div>';
     return u + '</div>';
@@ -2578,7 +2583,7 @@
         tegel('Wacht op de klant', d.tel.wachtOpKlant, '', 'voorstellen zonder besluit') +
         tegel('Permanente toegang', d.tel.permanenteToegang, '', 'en dat blijft nul') +
         '</div>';
-      u += '<div class="kaart"><h3>De vier niveaus</h3><ul class="h-keten">' + d.niveaus.map(function (n) {
+      u += '<div class="kaart"><h3>De vier niveaus</h3><ul class="commandketen">' + d.niveaus.map(function (n) {
         return '<li><b>' + esc(n.naam) + '</b> <span class="meta">hooguit ' + n.maxMinuten + ' min' +
           (n.voorafAkkoord ? ' · akkoord vooraf' : '') + '</span><div class="czegt">' + esc(n.wat) + '</div></li>';
       }).join('') + '</ul></div>';
@@ -2613,8 +2618,8 @@
   }
 
   function dossier(s) {
-    var u = '<div class="h-droog"><b>Handelingen</b>';
-    u += s.handelingenLijst.length ? '<ul class="h-keten">' + s.handelingenLijst.map(function (h) {
+    var u = '<div class="commanddroog"><b>Handelingen</b>';
+    u += s.handelingenLijst.length ? '<ul class="commandketen">' + s.handelingenLijst.map(function (h) {
       return '<li><span class="cniveau ' + (h.status === 'uitgevoerd' ? 'ok' : h.status === 'geweigerd' ? 'mis' : 'onbekend') +
         '">' + esc(h.status) + '</span> <b>' + esc(h.wat) + '</b>' +
         '<div class="meta">' + esc(h.door) + ' · ' + esc(C.tijd(h.at)) +
@@ -2624,18 +2629,18 @@
           '" data-i="' + h.index + '">Uitvoeren</button></div>' : '') + '</li>';
     }).join('') + '</ul>' : '<div class="meta">Nog geen.</div>';
 
-    u += '<div class="h-mt50"><b>Inhoud</b> <span class="meta">' +
+    u += '<div class="commandruimte"><b>Inhoud</b> <span class="meta">' +
       (s.inhoud.open ? 'open sinds het akkoord van de organisatie' : 'dicht') + '</span></div>' +
       '<div class="czegt">' + esc(s.inhoud.let) + '</div>' +
       (s.inhoud.verzoek ? '<div class="meta">Gevraagd door ' + esc(s.inhoud.verzoek.door) + ': ' +
         esc(s.inhoud.verzoek.reden) + (s.inhoud.besluitAt ? ' · besloten door ' + esc(s.inhoud.besluitDoor) : ' · nog geen besluit') + '</div>' : '');
 
-    u += '<div class="h-mt50"><b>Spoor</b> <span class="meta">dit leest de organisatie live mee</span></div>' +
+    u += '<div class="commandruimte"><b>Spoor</b> <span class="meta">dit leest de organisatie live mee</span></div>' +
       s.spoor.map(function (x) {
         return '<div class="lijn">' + esc(C.tijd(x.at)) + ' · ' + esc(x.wat) + '</div>';
       }).join('');
     if (s.verslag) {
-      u += '<div class="h-mt50"><b>Verslag</b> <span class="meta">' + esc(s.verslag.door) + ' · ' +
+      u += '<div class="commandruimte"><b>Verslag</b> <span class="meta">' + esc(s.verslag.door) + ' · ' +
         s.verslag.duurMinuten + ' min · ' + s.verslag.uitgevoerd + ' uitgevoerd, ' + s.verslag.geweigerd +
         ' geweigerd · inhoud ' + (s.verslag.inhoudGeopend ? 'geopend' : 'dicht gebleven') + '</span></div>' +
         '<p>' + esc(s.verslag.tekst) + '</p>';
@@ -2645,14 +2650,14 @@
   }
 
   function diagnoseBlok(d) {
-    var u = '<div class="h-mt50"><b>Diagnose · ' + esc(d.hoofdstuk) + '</b> <span class="meta">' +
+    var u = '<div class="commandruimte"><b>Diagnose · ' + esc(d.hoofdstuk) + '</b> <span class="meta">' +
       d.hoofdstukken.join(' · ') + '</span></div>';
     if (d.inrichting && d.inrichting.dicht) u += '<div class="czegt">' + esc(d.inrichting.waarom) + '</div>';
     if (d.platform) u += '<div class="meta">' + esc(d.platform.oordeel) + '</div><div class="czegt">' +
       esc(d.platform.let) + '</div>';
     if (d.stand) u += '<div class="meta">' + esc(d.stand.naam || d.stand.bestaatNiet || '') +
       (d.stand.aantallen ? ' · ' + d.stand.aantallen.werkruimtes + ' werkruimtes' : '') + '</div>';
-    return u + '<div class="meta"><b>Wat een sessie nooit toont:</b></div><ul class="h-keten">' +
+    return u + '<div class="meta"><b>Wat een sessie nooit toont:</b></div><ul class="commandketen">' +
       d.nooit.map(function (n) {
         return '<li>' + esc(n.wat) + '<div class="czegt">' + esc(n.waarom) + '</div></li>';
       }).join('') + '</ul>';
@@ -2774,7 +2779,7 @@
           '<td class="meta">' + (o.bijstand ? esc(o.bijstand.niveau) + ' · ' + esc(o.bijstand.status) : '-') + '</td>' +
           '<td><button class="knop" data-org="' + esc(o.org) + '">Openen</button></td></tr>';
       }).join('') + '</tbody></table></div><div id="vlOrg"></div></div>';
-    u += '<div class="kaart"><h3>Wat dit beeld niet kan zien</h3><ul class="h-keten">' +
+    u += '<div class="kaart"><h3>Wat dit beeld niet kan zien</h3><ul class="commandketen">' +
       d.nietTeZien.map(function (n) {
         return '<li><b>' + esc(n.wat) + '</b><div class="czegt">' + esc(n.waarom) + '</div></li>';
       }).join('') + '</ul><p class="meta">' + esc(d.let) + '</p></div>';
@@ -2785,12 +2790,12 @@
     C.$('#vlUit').querySelectorAll('[data-org]').forEach(function (b) {
       b.onclick = function () {
         api('vloot/organisatie', { org: b.dataset.org }).then(function (o) {
-          C.$('#vlOrg').innerHTML = '<div class="h-droog"><b>' + esc(o.naam) + '</b> <span class="meta">' +
+          C.$('#vlOrg').innerHTML = '<div class="commanddroog"><b>' + esc(o.naam) + '</b> <span class="meta">' +
             esc(o.org) + ' · ' + esc(o.modus) + '</span>' +
-            '<div class="meta h-mt40">Werkruimtes: ' + o.werkruimtes.map(esc).join(', ') +
+            '<div class="meta commandruimte">Werkruimtes: ' + o.werkruimtes.map(esc).join(', ') +
             ' · zaken: ' + (o.zaken.length || 0) + ' · groepen: ' + o.groepen + '</div>' +
             '<div class="meta">Sessies: ' + o.sessies.length + '</div>' +
-            '<div class="h-mt50"><b>Verder kijken kan niet</b></div>' +
+            '<div class="commandruimte"><b>Verder kijken kan niet</b></div>' +
             '<div class="czegt">' + esc(o.dieper.waarom) + '</div>' +
             '<div class="meta">' + esc(o.dieper.hoe) + '</div></div>';
         }).catch(function (e) { if (!e.stil) C.meld(e.message); });

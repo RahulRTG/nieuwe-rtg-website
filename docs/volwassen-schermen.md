@@ -2438,3 +2438,41 @@ of productie- en EAP/Trust Anchor-kwalificatie.
 Build en alle 78 repositoryregels geslaagd. De 912 verlopen APPWERKT-bewijzen
 blijven een open releasevoorwaarde. Logs: `.review/buitendienst-build.log`,
 `.review/buitendienst-check.log`.
+
+## 29 december 2026 — RTG Command en de kantoorwerkplekken
+
+Command gebruikt de centrale DS-root, gedeelde Edge en wereldwerkruimte.
+De volledige werkpleknavigatie, zoekbalk, kaarten, tabellen, formulieren,
+herstelketens, bewijsstanden en meldingen delen nu één component. De oude
+stijlroot en inline presentatie in de bronfragmenten zijn verwijderd; de
+berekende breedte van de capaciteitsmeter blijft brondata. De bundel is vanuit
+de oorspronkelijke fragmenten opnieuw opgebouwd.
+
+Edge biedt opnieuw lezen van de huidige werkplek en openen van de bestaande
+kantoorzoeker. Beide gebruiken de oorspronkelijke controller. De leesactie
+roept uitsluitend de startbron aan; bestuurlijke mutaties, goedkeuringen en
+herstel blijven onder hun bestaande routes en controles. Bij terugkeer naar
+de inlog worden oude puls, startgegevens, plan en object gewist en zijn de
+leesacties verborgen. Een onbekende/laadstand krijgt een neutrale indicator.
+
+Validatie: **21 controles geslaagd, geen overgeslagen**. Negentien bestaande
+Command-domeintests en de bestaande browserketen voor werkplekken, operator,
+objectdossier, bewijsuitklap, incidenten en tijdlijn slagen. De aanvullende
+DS-browserketen leest alle werkplekken uit de daadwerkelijke rail en opent
+ze elk op 390 en 1440 pixels. Ook Edge-lezen zonder bestuursmutatie, zoeken,
+heropenen van de werkplek, verlopen sessie en uitgelogde toegang zijn getoetst.
+Drie thema's op 390/820/1440 pixels, RTL, 200% tekst, één Edge en uitsluitend
+DS-stijlen zijn gecontroleerd. Mobiele en desktopbeelden zijn bekeken.
+
+Logs: `.review/commandkantoor-browser.log`, `.review/commandkantoor-tests.log`;
+beelden: `.review/commandkantoor-beelden/`.
+Stand: **224/332 HTML-schermen**, 108 resterend. Command telt als één
+HTML-scherm; zijn interne werkplekken zijn geen extra pagina's in die teller.
+Dit is lokale validatie, geen productiekwalificatie of EAP/Trust Anchor-keuring.
+
+Build, DS-controle (224 schermen, geen schendingen) en alle 78 repositoryregels
+zijn geslaagd. De bundelindex is opnieuw gegenereerd nadat de eerste
+repositorycontrole die als verouderd aanwees. De 912 verlopen APPWERKT-bewijzen
+blijven open voor release. Logs: `.review/commandkantoor-build.log`,
+`.review/commandkantoor-ds-final.log`, `.review/commandkantoor-check-final.log`.
+Niet samengevoegd of live gepubliceerd.

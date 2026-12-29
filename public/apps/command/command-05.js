@@ -42,21 +42,21 @@
       var rb = runbooks[i];
       u += '<div class="kaart"><h3>' + esc(rb.naam) + ' ' + C.niveau(rb.oordeel.niveau) + '</h3>' +
         '<p>' + esc(rb.wat) + '</p>' +
-        '<p class="meta h-mt45">Zet <b>' + esc(rb.veld) + '</b> op <b>' + esc(rb.naar) + '</b> · ' +
+        '<p class="meta commandruimte">Zet <b>' + esc(rb.veld) + '</b> op <b>' + esc(rb.naar) + '</b> · ' +
         (rb.terugDraaibaar ? 'terug te draaien' : 'NIET terug te draaien') +
         (rb.klantImpact ? ' · de klant merkt dit' : ' · geen klantimpact') + '</p>' +
         '<p class="meta">Risico ' + rb.oordeel.score + ' -- ' + esc(rb.oordeel.waarom) + '</p>' +
-        '<div class="crij" style="margin-top:0.75rem;align-items:baseline;">' +
-        '<b style="font-family:\'Bodoni Moda\',Georgia,serif;font-size:1.3rem;">' + rb.kandidaten + '</b>' +
+        '<div class="crij">' +
+        '<b>' + rb.kandidaten + '</b>' +
         '<span class="meta">geval(len) passen nu</span>' +
         (rb.kandidaten ? '<button class="knop" data-droog="' + esc(rb.id) + '">Droog draaien</button>' +
           '<button class="knop' + (rb.oordeel.niveau === 'auto' ? ' vol' : '') + '" data-voer="' + esc(rb.id) + '">Uitvoeren</button>' : '') +
         '</div>' +
-        (rb.oordeel.niveau === 'hand' && rb.kandidaten ? '<p class="meta h-mt50">Dit runbook staat op handmatig: uitvoeren vraagt uw expliciete akkoord en komt als zodanig in het journaal.</p>' : '') +
+        (rb.oordeel.niveau === 'hand' && rb.kandidaten ? '<p class="meta commandruimte">Dit runbook staat op handmatig: uitvoeren vraagt uw expliciete akkoord en komt als zodanig in het journaal.</p>' : '') +
         '<div class="meta" id="droog-' + esc(rb.id) + '"></div></div>';
     }
 
-    u += '<h2 class="ckop" style="font-size:1.15rem;margin:1.25rem 0 0.75rem;">De laatste rondes</h2>';
+    u += '<h2 class="ckop">De laatste rondes</h2>';
     if (!runs.length) u += '<div class="leeg">Er is nog geen herstelronde gedraaid.</div>';
     for (var j = 0; j < runs.length; j++) {
       var r = runs[j];
@@ -65,12 +65,12 @@
         r.geraakt + ' van ' + r.totaalKandidaten + ' · ' + C.niveau(r.niveau) + ' · risico ' + C.getal(r.score) +
         (r.reden ? ' · ' + esc(r.reden) : '') + '</p>' +
         (r.droog ? '' : '<p class="meta">' + verificatie(r.verificatie) + '</p>') +
-        (r.voorbeelden && r.voorbeelden.length ? '<div class="meta h-mt40">' +
+        (r.voorbeelden && r.voorbeelden.length ? '<div class="meta commandruimte">' +
           r.voorbeelden.map(function (v) { return esc(v.titel) + ': ' + esc(v.van) + ' → ' + esc(v.naar); }).join('<br>') +
           (r.geraakt > r.voorbeelden.length ? '<br>… en nog ' + (r.geraakt - r.voorbeelden.length) : '') + '</div>' : '') +
         (r.droog ? '' : r.teruggedraaid
-          ? '<p class="meta h-mt50">Teruggedraaid door ' + esc(r.terugDoor) + '.</p>'
-          : '<div class="crij h-mt60"><button class="knop weg" data-terug="' + esc(r.id) + '">Terugzetten naar de vorige toestand</button></div>') +
+          ? '<p class="meta commandruimte">Teruggedraaid door ' + esc(r.terugDoor) + '.</p>'
+          : '<div class="crij commandruimte"><button class="knop weg" data-terug="' + esc(r.id) + '">Terugzetten naar de vorige toestand</button></div>') +
         '</div>';
     }
     return u;
@@ -91,9 +91,9 @@
      geslaagd aanziet. */
   function voorcontrole(v, cert) {
     if (!v) return '';
-    var u = '<div class="h-mt50"><b>Voorcontrole:</b> ' +
+    var u = '<div class="commandruimte"><b>Voorcontrole:</b> ' +
       (v.mag ? 'alle gecontroleerde voorwaarden houden.' : 'dit zou een echte ronde tegenhouden.') + '</div>';
-    u += '<ul class="h-keten">' + v.stappen.map(function (s) {
+    u += '<ul class="commandketen">' + v.stappen.map(function (s) {
       var merk = !s.gecontroleerd ? '<span class="cniveau geen">niet gecontroleerd</span>'
         : '<span class="cniveau ' + (s.goed ? 'ok' : 'mis') + '">' + (s.goed ? 'houdt' : 'weigert') + '</span>';
       return '<li>' + merk + ' <b>' + esc(s.naam) + '</b> · ' + esc(s.waarom) + '</li>';
@@ -110,7 +110,7 @@
       b.onclick = function () {
         api('runbook/voer', { id: b.dataset.droog, droog: true }).then(function (r) {
           var vak = document.querySelector('#droog-' + b.dataset.droog);
-          vak.innerHTML = '<div class="h-droog">' +
+          vak.innerHTML = '<div class="commanddroog">' +
             '<b>Droogloop:</b> ' + r.run.geraakt + ' van ' + r.run.totaalKandidaten + ' geval(len) zouden veranderen.<br>' +
             r.run.voorbeelden.map(function (v) { return esc(v.titel) + ': ' + esc(v.van) + ' → ' + esc(v.naar); }).join('<br>') +
             (r.overgeslagen ? '<br>' + r.overgeslagen + ' vallen buiten deze ronde.' : '') +

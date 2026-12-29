@@ -32,7 +32,7 @@
   }
 
   function tzTeken(agents, rechten) {
-    var u = '<h2 class="ckop" style="font-size:1.15rem;margin-bottom:0.75rem;">Agents</h2>';
+    var u = '<h2 class="ckop">Agents</h2>';
     if (!agents.length) u += '<div class="kaart"><p>Er heeft nog geen agent gehandeld. Er staan dus geen budgetten open -- dat is een uitslag, geen ontbrekende meting.</p></div>';
     for (var i = 0; i < agents.length; i++) {
       var a = agents[i];
@@ -41,21 +41,21 @@
         '<p class="meta">' + a.actiesDitUur + ' van ' + a.actiesMax + ' handelingen dit uur · ' +
         C.euro(a.centenVandaag) + ' van ' + C.euro(a.centenMax) + ' vandaag · foutkans ' + a.foutkans + '%</p>' +
         '<div class="staaf"><i style="width:' + Math.min(100, Math.round(a.actiesDitUur / a.actiesMax * 100)) + '%"></i></div>' +
-        '<div class="crij h-mt70">' +
+        '<div class="crij commandruimte">' +
         (a.gestopt ? '<button class="knop" data-hervat="' + esc(a.naam) + '">Hervatten</button>'
           : '<button class="knop weg" data-stop="' + esc(a.naam) + '">Stoppen</button>') +
         '</div></div>';
     }
 
-    u += '<h2 class="ckop" style="font-size:1.15rem;margin:1.25rem 0 0.75rem;">Zware rechten</h2>';
+    u += '<h2 class="ckop">Zware rechten</h2>';
     u += '<div class="kaart"><h3>Wat er tijdelijk te geven valt</h3>';
     for (var s = 0; s < rechten.soorten.length; s++) {
       var so = rechten.soorten[s];
       u += '<div class="lijn"><b>' + esc(so.id) + '</b> <span class="meta">· hooguit ' + so.maxMinuten + ' minuten · nu ' + so.nuActief + ' actief</span>' +
         '<div class="meta">' + esc(so.wat) + '</div>' +
-        '<div class="crij h-mt45">' +
-        '<input class="veld" data-aan="' + esc(so.id) + '" placeholder="aan wie" style="width:11rem;">' +
-        '<input class="veld" data-rrd="' + esc(so.id) + '" placeholder="reden" style="flex:1;min-width:11rem;">' +
+        '<div class="crij commandruimte">' +
+        '<input class="veld" data-aan="' + esc(so.id) + '" placeholder="aan wie">' +
+        '<input class="veld" data-rrd="' + esc(so.id) + '" placeholder="reden">' +
         '<button class="knop" data-geef="' + esc(so.id) + '">Tijdelijk geven</button>' +
         '<button class="knop weg" data-nood="' + esc(so.id) + '">Nooddeur</button></div></div>';
     }
@@ -68,9 +68,9 @@
       u += '<div class="lijn"><b>' + esc(x.recht) + '</b>' + (x.nood ? ' <span class="cniveau hand">nooddeur</span>' : '') +
         '<div class="meta">' + esc(x.aan) + ' · gegeven door ' + esc(x.door) + ' · tot ' + esc(C.tijd(x.tot)) + '</div>' +
         '<div class="meta">' + esc(x.reden) + '</div>' +
-        '<div class="crij h-mt40"><button class="knop weg" data-introk="' + esc(x.id) + '">Nu intrekken</button></div></div>';
+        '<div class="crij commandruimte"><button class="knop weg" data-introk="' + esc(x.id) + '">Nu intrekken</button></div></div>';
     }
-    u += '<p class="meta h-mt50">' + rechten.verlopen + ' recht(en) zijn verlopen of ingetrokken; die staan in het journaal.</p></div>';
+    u += '<p class="meta commandruimte">' + rechten.verlopen + ' recht(en) zijn verlopen of ingetrokken; die staan in het journaal.</p></div>';
     return u;
   }
 

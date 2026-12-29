@@ -165,7 +165,7 @@ omlaag.
 
 ## `apps/command.js`
 
-`public/apps/command/` -- 21 delen, 2950 regels in de delen
+`public/apps/command/` -- 21 delen, 2955 regels in de delen
 
 | deel | onderwerp |
 |---|---|

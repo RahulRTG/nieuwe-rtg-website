@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T12:08:29.683Z",
-    "commit": "5f5db1eba",
+    "op": "2026-12-29T12:27:01.458Z",
+    "commit": "ff1a7b046",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -8657,14 +8657,14 @@
       "staat": "gezakt",
       "module": "scripts/geheimen.js",
       "operator": "expliciete bronmutatie",
-      "gezakt": 3,
+      "gezakt": 8,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-index-path-proof/geheimen-paden.test.js.evidence.json",
-        "sha256": "f238fed4abcab9a385f958fdeabd402e073e024a001a8c5d5ab2cdd99966e80f",
-        "commit": "5f5db1ebac488337276adc3c2283b9267f19942d",
-        "sourceSha256": "dc48e4bddbe575d8e947054f4d22ecff15e8d4b19da1f49d9504e061133fb810",
-        "testSha256": "9bbfc0627917ed6a06541dad98c63ae481e35a565b42466de3187c3472ebf315"
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-secret-read-proof/geheimen-paden.test.js.evidence.json",
+        "sha256": "19ed8f97be5bb61211df2f91d7015e68d3edf487f26b7f976675b70ab4b6faa5",
+        "commit": "ff1a7b046e412f4fa06a556c4877447ad37610e4",
+        "sourceSha256": "1aab438ffbe22400facac523b5c6666ac2b09c7fbecaf9408ca1c9f0cc4b1968",
+        "testSha256": "adac8bf56aa2c823449c505c3e9a609361de0441732c63f654c53fbe6d4c69a4"
       }
     },
     "geheimkanarie.test.js": {

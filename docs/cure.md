@@ -1420,3 +1420,9 @@ en HTTP-toetscontext; volledige CI blijft nodig. Geen relevante productlaag
 kan door deze reparatie worden samengevoegd of verwijderd; alleen het
 misleidende succespad vervalt. Onafhankelijke examens en langetermijneffecten
 blijven afzonderlijke, open onderdelen van CURE.
+
+Gerichte terugplaatsing van het stille overslaan op `ff1a7b046` levert 28 groen,
+acht rood en opnieuw 28 groen op, zonder skips of timeouts. De bron, toets,
+runtime en meting zijn gebonden in `MUTATIES.json` en
+`../cure-secret-read-proof/`. Deze meting is een instrumentproef, geen
+onafhankelijke goedkeuring van CURE.

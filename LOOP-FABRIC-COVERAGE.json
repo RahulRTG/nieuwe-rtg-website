@@ -12,7 +12,7 @@
   },
   "measured": {
     "capabilities": 229,
-    "routes": 5797,
+    "routes": 5803,
     "mutationContracts": 5668,
     "screens": 330
   },
@@ -42,7 +42,7 @@
   },
   "semanticSurfaces": {
     "evidenceLevel": "STATIC_SOURCE_CANDIDATE_NOT_LEARNING_PROOF",
-    "kernelFiles": 3574,
+    "kernelFiles": 3578,
     "kernelGroups": [
       {
         "group": "_root",
@@ -86,7 +86,7 @@
       },
       {
         "group": "assets",
-        "files": 6
+        "files": 8
       },
       {
         "group": "atelier",
@@ -106,7 +106,7 @@
       },
       {
         "group": "bank",
-        "files": 24
+        "files": 25
       },
       {
         "group": "bankregie",
@@ -170,7 +170,7 @@
       },
       {
         "group": "care",
-        "files": 16
+        "files": 17
       },
       {
         "group": "carriereledger",
@@ -1232,6 +1232,8 @@
       "server/kern/assets/aanvraag.js",
       "server/kern/assets/gebruik.js",
       "server/kern/assets/kantoor.js",
+      "server/kern/assets/overname.js",
+      "server/kern/assets/terugkoop.js",
       "server/kern/assets/winkel.js",
       "server/kern/atelier/aiwerk.js",
       "server/kern/atelier/bank.js",
@@ -1255,6 +1257,7 @@
       "server/kern/bank/entiteit.js",
       "server/kern/bank/grootboek.js",
       "server/kern/bank/hart.js",
+      "server/kern/bank/huis.js",
       "server/kern/bank/incasso.js",
       "server/kern/bank/index.js",
       "server/kern/bank/krediet.js",
@@ -1419,6 +1422,7 @@
       "server/kern/cadeaukaart-migratie.js",
       "server/kern/cadeaukaart.js",
       "server/kern/care.js",
+      "server/kern/care/annuleren.js",
       "server/kern/care/intakedeling.js",
       "server/kern/care/leden.js",
       "server/kern/care/pakketbetaal.js",
@@ -3478,6 +3482,7 @@
       "server/routes/kantoren/geld/capgezondheid.js",
       "server/routes/kantoren/geld/commercie.js",
       "server/routes/kantoren/geld/terugval.js",
+      "server/routes/kantoren/geldpoging.js",
       "server/routes/kantoren/index.js",
       "server/routes/kantoren/integraties-proef.js",
       "server/routes/kantoren/integraties.js",
@@ -3490,6 +3495,8 @@
       "server/routes/kantoren/salon.js",
       "server/routes/kantoren/stad.js",
       "server/routes/kantoren/techniek.js",
+      "server/routes/kantoren/terugkoop-keten.js",
+      "server/routes/kantoren/terugkoop.js",
       "server/routes/kantoren/uitnodiging.js",
       "server/routes/kantoren/vrijgave.js",
       "server/routes/kantoren/weefsel.js",
@@ -4171,11 +4178,13 @@
       "server/kern/appstore/vervolg.js",
       "server/kern/appstore/vierogen.js",
       "server/kern/assets/aanvraag.js",
+      "server/kern/assets/terugkoop.js",
       "server/kern/autoverkoop/deal.js",
       "server/kern/avond/plan.js",
       "server/kern/bank/advies.js",
       "server/kern/bank/eigendom.js",
       "server/kern/bank/entiteit.js",
+      "server/kern/bank/huis.js",
       "server/kern/bank/krediet.js",
       "server/kern/bank/walletbrug.js",
       "server/kern/bankpositie.js",
@@ -4252,6 +4261,7 @@
       "server/kern/bureau/nu.js",
       "server/kern/cadeaubon.js",
       "server/kern/cadeaukaart-migratie.js",
+      "server/kern/care/annuleren.js",
       "server/kern/care/pakketbetaal.js",
       "server/kern/care/zaak.js",
       "server/kern/carriereledger/regels.js",
@@ -4995,6 +5005,7 @@
       "server/lib/mutatiecontracten-samenvoeging.js",
       "server/lib/mutatiecontracten-ssogeheim.js",
       "server/lib/mutatiecontracten-staffgemoed.js",
+      "server/lib/mutatiecontracten-terugboeken.js",
       "server/lib/mutatiecontracten-tweedehandeling.js",
       "server/lib/mutatiecontracten-vertegenwoordiging.js",
       "server/lib/mutatiecontracten-voorstelintrek.js",
@@ -5111,6 +5122,8 @@
       "server/routes/kantoren/reisteruggave-keten.js",
       "server/routes/kantoren/reisteruggave.js",
       "server/routes/kantoren/reizen.js",
+      "server/routes/kantoren/risicotekenaar.js",
+      "server/routes/kantoren/terugkoop.js",
       "server/routes/kantoren/uitnodiging.js",
       "server/routes/kantoren/vrijgave.js",
       "server/routes/kantoren/weefsel3.js",
@@ -7250,6 +7263,7 @@
       "server/kern/assets.js",
       "server/kern/assets/aanvraag-betaal.js",
       "server/kern/assets/gebruik.js",
+      "server/kern/assets/overname.js",
       "server/kern/assets/winkel.js",
       "server/kern/auditboek/schema.js",
       "server/kern/automatisering.js",
@@ -7259,6 +7273,7 @@
       "server/kern/balans.js",
       "server/kern/bank/eigendom.js",
       "server/kern/bank/entiteit.js",
+      "server/kern/bank/huis.js",
       "server/kern/bank/index.js",
       "server/kern/bank/overboeken.js",
       "server/kern/bank/passen.js",
@@ -8368,6 +8383,7 @@
       "server/lib/idemsleutels-rtflabfonds.js",
       "server/lib/idemsleutels-salon.js",
       "server/lib/idemsleutels-stage.js",
+      "server/lib/idemsleutels-terugboeken.js",
       "server/lib/idemsleutels-travelos.js",
       "server/lib/idemsleutels-tweedelid.js",
       "server/lib/idemsleutels-veilig.js",
@@ -8455,6 +8471,7 @@
       "server/lib/mutatiecontracten-staffgemoed.js",
       "server/lib/mutatiecontracten-storingen.js",
       "server/lib/mutatiecontracten-tegoedbon.js",
+      "server/lib/mutatiecontracten-terugboeken.js",
       "server/lib/mutatiecontracten-terugvast.js",
       "server/lib/mutatiecontracten-toestemming.js",
       "server/lib/mutatiecontracten-tweedehandeling-b.js",
@@ -17408,7 +17425,7 @@
         "/api/partner"
       ],
       "behaviourEvidence": {
-        "routeCount": 1083,
+        "routeCount": 1085,
         "mutationRoutes": 1082,
         "declaredMutationSemantics": 395,
         "sourceFileCount": 211,
@@ -18458,10 +18475,10 @@
         "/api/office"
       ],
       "behaviourEvidence": {
-        "routeCount": 706,
+        "routeCount": 710,
         "mutationRoutes": 686,
         "declaredMutationSemantics": 421,
-        "sourceFileCount": 117,
+        "sourceFileCount": 118,
         "kernelDependencyCount": 207,
         "screenCount": 21,
         "sourceFiles": [
@@ -18482,7 +18499,7 @@
           "server/routes/kantoren/bank-bevoegd.js",
           "server/routes/kantoren/bank-incasso-dossier.js"
         ],
-        "sourceFilesOmitted": 101,
+        "sourceFilesOmitted": 102,
         "kernelDependencies": [
           "server/kern/aanmeldingen/abonnementsaanbod-intrekken.js",
           "server/kern/aanmeldingen/abonnementsaanbod-ontvangst.js",

@@ -1,27 +1,27 @@
 {
  "stempel": {
-  "op": "2026-12-29T14:26:16.226Z",
-  "commit": "e7cc56eb",
+  "op": "2026-12-29T15:30:05.886Z",
+  "commit": "664c08d4",
   "boomVuil": false,
-  "boomAnders": 0,
+  "boomAnders": 4,
   "instrument": "scripts/mutatiecontract.js",
   "node": "v22.24.0"
  },
  "uitleg": "Per schrijfroute vijf assen: semantiek (kern/mutatie.js), duplicaatgedrag (lib/idemsleutels.js), bewijs (IDEMPROEF.json), toegang en stand (kern/mutatiecontract.js). Afgeleid uit die bronnen; alleen de BEDOELING komt uit server/lib/mutatiecontracten.js, want die is geen waarneming.",
  "grens": "Een stand wordt nooit afgeleid uit bewijs. Het bewijs draagt hooguit een VOORSTEL; de stand komt uit een verklaring van een mens. Zonder die regel staat dit register binnen een uur op 100% en weet niemand meer wat dat betekent.",
  "gemeten": {
-  "totaal": 5668,
-  "geclassificeerd": 5668,
+  "totaal": 5674,
+  "geclassificeerd": 5674,
   "perStand": {
-   "BLOCKED_BY_TEST_FIXTURE": 3130,
-   "NOT_APPLICABLE": 1406,
-   "PROTECTED": 859,
-   "INTENTIONALLY_NON_IDEMPOTENT": 273
+   "BLOCKED_BY_TEST_FIXTURE": 3129,
+   "NOT_APPLICABLE": 1407,
+   "PROTECTED": 860,
+   "INTENTIONALLY_NON_IDEMPOTENT": 278
   },
-  "vastgesteldDoorMens": 2611,
-  "afgeleidDoorScript": 3057,
+  "vastgesteldDoorMens": 2618,
+  "afgeleidDoorScript": 3056,
   "toegangWaargenomen": {
-   "AUTHENTICATED": 4685,
+   "AUTHENTICATED": 4691,
    "PUBLIC": 87,
    "OBJECT_SCOPED": 838,
    "(niet af te leiden -- vraagt een verklaring)": 42,
@@ -32,7 +32,7 @@
    "kale ronde: beschermd": 166,
    "kale ronde: onbeschermd": 122,
    "kale ronde: geen uitspraak": 5299,
-   "niet gemeten": 81
+   "niet gemeten": 87
   },
   "voorstellen": {},
   "metingVan": "2026-12-28T12:12:30.918Z"
@@ -880,6 +880,12 @@
   },
   {
    "route": "POST /api/sociaal/object/pagina",
+   "bedoeld": "OBJECT_SCOPED",
+   "waargenomen": "AUTHENTICATED",
+   "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
+  },
+  {
+   "route": "POST /api/supplier/care/terugbetaal",
    "bedoeld": "OBJECT_SCOPED",
    "waargenomen": "AUTHENTICATED",
    "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
@@ -65491,18 +65497,18 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "office.asset.terugkoop",
+   "mutatieId": "asset.terugkoop.besluiten",
    "route": "POST /api/office/asset/terugkoop",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "hooguitEens"
    },
-   "duplicaatregel": null,
+   "duplicaatregel": "nietIdempotent",
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": null,
     "bedoeld": "AUTHENTICATED",
     "bewakers": [
-     "officeAuth"
+     "kluisAuth"
     ]
    },
    "bewijs": {
@@ -65512,8 +65518,92 @@
     "grond": null,
     "hindernis": "Terugkoopverzoek niet gevonden (of al uitbetaald)."
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "INTENTIONALLY_NON_IDEMPOTENT",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "zwaar.opties.assetterugkoop",
+   "route": "POST /api/office/asset/terugkoop/opties",
+   "semantiek": {
+    "klasse": "nietHerhaalbaar"
+   },
+   "duplicaatregel": "nietIdempotent",
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "kluisAuth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "INTENTIONALLY_NON_IDEMPOTENT",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "asset.terugkoop.risico",
+   "route": "POST /api/office/asset/terugkoop/risico",
+   "semantiek": {
+    "klasse": "hooguitEens"
+   },
+   "duplicaatregel": "nietIdempotent",
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "kluisAuth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "INTENTIONALLY_NON_IDEMPOTENT",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "asset.terugkoop.risico.lezen",
+   "route": "POST /api/office/asset/terugkoop/risico/open",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "leest",
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "kluisAuth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "zwaar.opties.assetterugkoop.risico",
+   "route": "POST /api/office/asset/terugkoop/risico/opties",
+   "semantiek": {
+    "klasse": "nietHerhaalbaar"
+   },
+   "duplicaatregel": "nietIdempotent",
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "kluisAuth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "INTENTIONALLY_NON_IDEMPOTENT",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -65529,7 +65619,7 @@
     "uitHandler": null,
     "bedoeld": "AUTHENTICATED",
     "bewakers": [
-     "officeAuth"
+     "kluisAuth"
     ]
    },
    "bewijs": {
@@ -116181,6 +116271,48 @@
    },
    "stand": "BLOCKED_BY_TEST_FIXTURE",
    "herkomst": "afgeleid",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "care.zaak.termijn",
+   "route": "POST /api/supplier/care/termijn",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": null,
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": "manager",
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "supplierAuth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "PROTECTED",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "care.zaak.terugbetaal",
+   "route": "POST /api/supplier/care/terugbetaal",
+   "semantiek": {
+    "klasse": "hooguitEens"
+   },
+   "duplicaatregel": "nietIdempotent",
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": "manager",
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": [
+     "supplierAuth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "INTENTIONALLY_NON_IDEMPOTENT",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },

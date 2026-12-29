@@ -9,11 +9,11 @@ uiteenlopen; deze index zegt waar je moet zijn. Een deel zonder onderwerp staat
 er als een liggend streepje; de meter `delenZonderOnderwerp` in `NORM.json` telt ze en mag alleen
 omlaag.
 
-**75 bundels, 550 delen, 0 zonder onderwerp.**
+**75 bundels, 551 delen, 0 zonder onderwerp.**
 
 ## `apps/app-main.js`
 
-`public/apps/app-main/` -- 113 delen, 10945 regels in de delen
+`public/apps/app-main/` -- 113 delen, 10965 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -133,7 +133,7 @@ omlaag.
 
 ## `apps/backoffice.js`
 
-`public/apps/backoffice/` -- 13 delen, 1295 regels in de delen
+`public/apps/backoffice/` -- 13 delen, 1319 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -457,7 +457,7 @@ omlaag.
 
 ## `apps/personeel.js`
 
-`public/apps/personeel/` -- 34 delen, 3414 regels in de delen
+`public/apps/personeel/` -- 35 delen, 3451 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -493,7 +493,8 @@ omlaag.
 | `personeel-22.js` | de deals: koop of huur |
 | `personeel-23.js` | het team van vandaag |
 | `personeel-24.js` | het alarm: trillen en tonen |
-| `personeel-24a.js` | de meldkamer: korps, medische receptie en eerste hulp |
+| `personeel-24a.js` | annuleren en terugbetalen op de zorgbalie |
+| `personeel-24b.js` | de meldkamer: korps, medische receptie en eerste hulp |
 | `personeel-25.js` | de ketenchat tussen zaken |
 
 ## `apps/reizen-veilig.js`

@@ -48,8 +48,12 @@ via NODE_PATH en reeds geïnstalleerde Chromium 161.0.8219.4 via RTG_CHROMIUM
 gebruikt; herkomst vastgelegd in het beeldenregister. Deze lokale combinatie
 vervangt de gepinde CI-browser niet. De eerder overgeslagen taakbeeld-browserproef
 nu met dezelfde browser via RTG_BROWSER_PATH: 1/1 groen, nul skips. Logs:
-planwerkveld-websitebeelden-runtime.log en planwerkveld-browser.log. Volledige
-voorbereiding wordt na dit herstel herhaald; remote CI blijft open.
+planwerkveld-websitebeelden-runtime.log en planwerkveld-browser.log. Herhaling
+op `800b3e31b`: alle achttien broncontroles groen; registerbatch 843/844 met één
+achterlopende Experience-bronhash door het vernieuwde appbeeld. De twee aparte
+registerreeksen 9/9 en 8/8 groen. Na canonieke regeneratie verandert uitsluitend
+de bronhash; 17 gerichte Experience-tests groen, nul skips. Volledige voorbereiding
+wordt op de gecorrigeerde kandidaat herhaald; remote CI blijft open.
 
 ### Planstappen en aanroepen eerlijk onderscheiden — vervolg op d4ae09976
 

@@ -12,6 +12,8 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   };
+  var beurt = 0;
+  function actueel(g) { return !!open && beurt === g; }
   var open = null; // de afspraak die nu in het paneel staat
 
   function maak(api, meld, herlaad) {
@@ -27,7 +29,10 @@
       renderToon(item);
     }
     function renderToon(item) {
-      open = item || {};
+      beurt += 1; open = item || {};
+      $('#afCode').value = '';
+      $('#afBewaar').disabled = false;
+      $('#afBewaar').removeAttribute('aria-busy');
       var eco = open.bron === 'boeking';
       var uitnodiging = !!open.van && !eco;
       $('#afBewaar').setAttribute('data-rtg-action-state', 'idle');
@@ -55,7 +60,7 @@
       $('#afScrim').classList.add('open');
       if (!eco && !uitnodiging) $('#afTitel').focus();
     }
-    function dicht() { $('#afScrim').classList.remove('open'); open = null; }
+    function dicht() { beurt += 1; $('#afScrim').classList.remove('open'); open = null; }
     window.RTGSideSheet.attach($('#afScrim'), dicht);
     function tekenDeelnemers() {
       var d = (open && open.deelnemers) || [];
@@ -70,7 +75,7 @@
     $('#afBewaar').addEventListener('click', function () {
       if (this.disabled) return;
       if (!$('#afTitel').reportValidity() || !$('#afDatum').reportValidity()) return;
-      var knop = this, concept = open;
+      var knop = this, g = beurt;
       function invoer() { return JSON.stringify(Array.from($('#afVelden').querySelectorAll('input,select,textarea')).map(function(el){return el.value;})); }
       var ingestuurd = invoer();
       knop.disabled = true; knop.setAttribute('aria-busy', 'true');
@@ -81,7 +86,7 @@
         herhaalTot: $('#afHerhaalTot').value || null,
         herinner: $('#afHerinner').value === '' ? null : +$('#afHerinner').value };
       api('bewaar', b).then(function (r) {
-        if (open !== concept) return meld(r.status === 200 && r.body.ok === true && r.body.id && !r.body.error ? 'Vorige afspraak bewaard.' : 'Vorige afspraak niet bevestigd.');
+        if (!actueel(g)) return;
         if (r.status !== 200 || r.body.error || r.body.ok !== true || !r.body.id) {
           knop.setAttribute('data-rtg-action-state', 'error'); return meld(r.body.error || 'Geen bevestiging ontvangen.');
         }
@@ -92,14 +97,16 @@
         knop.setAttribute('data-rtg-action-state', 'success');
         meld('Bewaard.'); dicht(); herlaad();
       }).finally(function () {
-        knop.disabled = false; knop.removeAttribute('aria-busy');
+        if (actueel(g)) { knop.disabled = false; knop.removeAttribute('aria-busy'); }
       });
     });
     $('#afWeg').addEventListener('click', function () {
       if (!open || !open.id) return;
       if (!confirm(open.van ? 'Deze uitnodiging weghalen? De organisator ziet dan: komt niet.'
         : 'Deze afspraak verwijderen?' + ((open.deelnemers || []).length ? ' De genodigden zien hem vervallen.' : ''))) return;
+      var g = beurt;
       api('verwijder', { id: open.id }).then(function (r) {
+        if (!actueel(g)) return;
         if (r.status !== 200 || r.body.error || r.body.ok !== true) return meld(r.body.error || 'Verwijderen niet bevestigd.');
         meld('Verwijderd.'); dicht(); herlaad();
       });
@@ -107,9 +114,11 @@
     $('#afNodig').addEventListener('click', function () {
       var code = $('#afCode').value.trim();
       if (!code || !open || !open.id) return;
+      var g = beurt;
       api('uitnodig', { id: open.id, codenaam: code }).then(function (r) {
-        if (r.body.error) return meld(r.body.error);
-        $('#afCode').value = '';
+        if (!actueel(g)) return;
+        if (r.status !== 200 || r.body.error || r.body.ok !== true) return meld(r.body.error || 'Uitnodigen niet bevestigd.');
+        if ($('#afCode').value.trim() === code) $('#afCode').value = '';
         open.deelnemers = r.body.deelnemers || [];
         tekenDeelnemers();
         meld('Uitgenodigd; de ander krijgt een seintje.');
@@ -117,8 +126,11 @@
     });
     var antwoord = function (ja) {
       return function () {
+        if (!open || !open.id) return;
+        var g = beurt;
         api('antwoord', { id: open.id, ja: ja }).then(function (r) {
-          if (r.body.error) return meld(r.body.error);
+          if (!actueel(g)) return;
+          if (r.status !== 200 || r.body.error || r.body.ok !== true) return meld(r.body.error || 'Antwoord niet bevestigd.');
           meld(ja ? 'Doorgegeven: u komt.' : 'Doorgegeven: u komt niet.');
           dicht(); herlaad();
         });
@@ -129,18 +141,19 @@
     $('#afMeet').addEventListener('click', function () {
       if (!open || !open.id) return;
       // dezelfde afspraak geeft altijd dezelfde kamer; de uitnodiging is de sleutel
-      var agendaId = open.bronId || open.id;
+      var agendaId = open.bronId || open.id, g = beurt;
       fetch('/api/meet/maak', { method: 'POST',
         headers: { 'Content-Type': 'application/json',
           Authorization: 'Bearer ' + (localStorage.getItem('rtg_member_token') || '') },
         body: JSON.stringify({ agendaId: agendaId }) })
         .then(function (r) { return r.json(); })
         .then(function (d) {
-          if (d.error) return meld(d.error);
+          if (!actueel(g)) return;
+          if (d.error || !d.id) return meld(d.error || 'Vergaderruimte niet bevestigd.');
           /* De agenda-uitnodiging geeft al toegang. Alleen de niet-geheime
              kamer-id reist in de URL; de eenmalige deelcode nooit. */
           location.href = '/apps/meet.html#kamer=' + encodeURIComponent(d.id);
-        }).catch(function () { meld('De vergaderruimte is nu even niet te openen.'); });
+        }).catch(function () { if (actueel(g)) meld('De vergaderruimte is nu even niet te openen.'); });
     });
 
     return { toon: toon, dicht: dicht };

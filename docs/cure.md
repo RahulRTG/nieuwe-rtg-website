@@ -751,3 +751,11 @@ maakt nu een gegarandeerd unieke instrumentcommit: identieke fixtures binnen
 eenzelfde seconde kunnen de fout niet meer verbergen. Het deterministische
 tegenvoorbeeld faalde op de oude instrumentlezer. Dit kwalificeert de bronkeuze
 van deze instrumentlezer, niet alle Git-aanroepers van RTG.
+
+
+Lokale kwalificatie: 106 gecombineerde retirement-, transformatie-, vergelijking-
+en historietests slagen zonder skips. Gerichte bronmutaties: 31 groen, vijf
+assertiefouten zonder behoudsveto, opnieuw 31 groen; daarnaast 16 groen, een
+assertiefout zonder Git-omgevingsfilter, opnieuw 16 groen. Vier gewijzigde
+JavaScript-bestanden hebben geen AST-fouten of waarschuwingen. Deze metingen
+kwalificeren de genoemde poorten, niet onafhankelijke productverwijdering.

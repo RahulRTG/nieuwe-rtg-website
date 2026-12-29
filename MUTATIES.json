@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T00:53:10.937Z",
-    "commit": "6caba6dfd",
+    "op": "2026-12-29T01:07:47.262Z",
+    "commit": "6df1d8073",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -9160,19 +9160,34 @@
       "gezakt": 1,
       "geprobeerd": 1
     },
-    "herhaaltransformatie.test.js": {
+    "herhaalretirement.test.js": {
       "soort": "gericht",
       "staat": "gezakt",
       "module": "scripts/lib/herhaaltransformatie.js",
       "operator": "expliciete bronmutatie",
+      "gezakt": 5,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-retirement-proof/herhaalretirement.test.js.evidence.json",
+        "sha256": "4e3ce0c305177abc89ff04c7cff462fbe9b021a57af2a826cc75873132639785",
+        "commit": "6df1d807327e04b828ddcb30a8b0cac74e624ca2",
+        "sourceSha256": "2740550b66c0ce6fc158c5841cfd15ecba6fdbe273c5958bc60e53651827041f",
+        "testSha256": "cda27b07ba6b0994e0e6a7cc5adfc28d1082a55a201c9d6da6dc82d826274b84"
+      }
+    },
+    "herhaaltransformatie.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "scripts/lib/herhaalvergelijking.js",
+      "operator": "expliciete bronmutatie",
       "gezakt": 1,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-environment-proof/herhaaltransformatie.test.js.evidence.json",
-        "sha256": "83b25345aac96f497245b892682a412d75b503dac05a0e05b06e6d44217bc2dd",
-        "commit": "76475afb5e2ce38fb9e142121f69d85355ec3051",
-        "sourceSha256": "6cd996df94c209dff187471267db022425b37524978950dac1508f132f4e97b1",
-        "testSha256": "dd634be67630b0d95b2b24afda0f58cb40c75aabe8639d90de19adb682c2c4ba"
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-retirement-proof/herhaaltransformatie.test.js.evidence.json",
+        "sha256": "5769834daf38d0c5e8744b00e40ed663ce92ce00990eec6a07dc9af4e57a9de4",
+        "commit": "6df1d807327e04b828ddcb30a8b0cac74e624ca2",
+        "sourceSha256": "4fe8f891d5b04375d635dc937279145d332b3bc487f3a60ff0016fe4b7ca2e9b",
+        "testSha256": "7447ffa4555a5554e236190bf63499e5d36a7778841f98b960f8620640d40ed0"
       }
     },
     "herhaalvergelijking.test.js": {

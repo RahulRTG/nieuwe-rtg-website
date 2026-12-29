@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-29T19:25:08.909Z",
-    "commit": "48e4ffde",
-    "boomVuil": false,
-    "boomAnders": 1,
+    "op": "2026-12-29T20:03:59.187Z",
+    "commit": "b1793017",
+    "boomVuil": true,
+    "boomAnders": 11,
     "instrument": "scripts/mutatie.js",
     "node": "v22.24.0"
   },
@@ -2210,6 +2210,28 @@
       "staat": "gezakt",
       "operator": "liegpoort /api/",
       "gezakt": 8,
+      "scherp": "gezakt"
+    },
+    "bankingos-http.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 8,
+      "scherp": "gezakt"
+    },
+    "bankingos.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/bankingos/rekenen.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 10,
+      "geprobeerd": 1
+    },
+    "bankingosscherm.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
       "scherp": "gezakt"
     },
     "bankkamer.e2e.js": {

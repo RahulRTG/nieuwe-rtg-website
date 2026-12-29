@@ -90,6 +90,7 @@ function sleutelVoor(methode, pad) {
    loopt is geen controle. */
 Object.assign(SLEUTELS,
   require('./idemsleutels-praktijk').SLEUTELS,
+  require('./idemsleutels-bankingos').SLEUTELS,
   require('./idemsleutels-beelden').SLEUTELS,
   require('./idemsleutels-document').SLEUTELS,
   require('./idemsleutels-continuity').SLEUTELS,

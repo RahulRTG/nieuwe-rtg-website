@@ -2,15 +2,15 @@
   "uitleg": "Gemeten met scripts/objectmodel.js; de vraag en de methode staan in de kop van dat bestand en in DEVELOPERCLOUD.md par. 2. Een gedeelde NAAM is geen gedeelde BETEKENIS: dit wijst kandidaten aan, een mens beslist.",
   "vastgelegd": "2026-12-29",
   "gemeten": {
-    "bestanden": 3759,
-    "vormen": 2382,
-    "velden": 3151,
-    "modules": 1275,
-    "domeinen": 393,
+    "bestanden": 3769,
+    "vormen": 2388,
+    "velden": 3159,
+    "modules": 1280,
+    "domeinen": 394,
     "envelopDrempel": 24,
     "envelop": 36,
-    "veldenDomeineigen": 2086,
-    "veldenGedeeldVanafVier": 351,
+    "veldenDomeineigen": 2092,
+    "veldenGedeeldVanafVier": 355,
     "gelijkendeVormparen": 97
   },
   "envelop": [
@@ -305,6 +305,18 @@
       ]
     },
     {
+      "veld": "besluit",
+      "domeinen": 15,
+      "waar": [
+        "kern/aanmeldingen",
+        "kern/appstore",
+        "kern/bankingos",
+        "kern/command",
+        "kern/commerce",
+        "kern/commercie"
+      ]
+    },
+    {
       "veld": "geldigTot",
       "domeinen": 15,
       "waar": [
@@ -437,18 +449,6 @@
       ]
     },
     {
-      "veld": "besluit",
-      "domeinen": 14,
-      "waar": [
-        "kern/aanmeldingen",
-        "kern/appstore",
-        "kern/command",
-        "kern/commerce",
-        "kern/commercie",
-        "kern/gemeente"
-      ]
-    },
-    {
       "veld": "regels",
       "domeinen": 14,
       "waar": [
@@ -485,6 +485,18 @@
       ]
     },
     {
+      "veld": "nummer",
+      "domeinen": 14,
+      "waar": [
+        "bedrijf",
+        "kern/appstore",
+        "kern/bank",
+        "kern/bankingos",
+        "kern/facturatie",
+        "kern/kosten"
+      ]
+    },
+    {
       "veld": "opties",
       "domeinen": 14,
       "waar": [
@@ -518,18 +530,6 @@
         "kern/cadeaukaart",
         "kern/carriereledger",
         "kern/connect"
-      ]
-    },
-    {
-      "veld": "version",
-      "domeinen": 14,
-      "waar": [
-        "bedrijf",
-        "kern/bestanden-drop-sluiten",
-        "kern/bewijsvlak",
-        "kern/connection-communication-media",
-        "kern/connection-profile-media",
-        "kern/document-contracten"
       ]
     }
   ],

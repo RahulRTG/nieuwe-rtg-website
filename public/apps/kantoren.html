@@ -1191,6 +1191,10 @@
     <h3 class="sec">Geldmodel: wie bewaart het geld?</h3>
     <div class="kaart" id="bankGeldmodel"></div>
 
+    <h3 class="sec">BankingOS: externe instellingen</h3>
+    <p class="deck bk-krap">Een instelling betaalt alleen een afgesproken deel van de nettobesparing die zij zelf heeft gemeten, gecontroleerd en goedgekeurd. Geen besparing is geen vergoeding.</p>
+    <div class="kaart" id="bankingosKamer"></div>
+
     <h3 class="sec">Bank-gezondheid</h3>
     <div class="kpis" id="bankGezond"></div>
 
@@ -1413,6 +1417,7 @@
 <script src="/apps/kantoren-reisuitnodiging.js"></script>
 <script src="/apps/kantoren-reisteruggave.js"></script>
 <script src="/apps/kantoren-terugbetaling.js"></script>
+<script src="/apps/kantoren-bankingos.js"></script>
 <script src="/apps/reisprogramma-velden.js"></script>
 <script src="/apps/reisprogramma-weergave.js"></script>
 <script src="/apps/reisprogramma-editor.js"></script>
@@ -2989,7 +2994,7 @@ async function bankVervers(){
     api('bank/handtekening/open').then(h => bankRenderTweedeHand(h.aanvragen))
       .catch(() => bankRenderTweedeHand([]));
     bankRenderKnop(o.regie); bankRenderGezond(o.gezondheid); bankRenderInstel(o.regie); bankRenderRegels(rg);
-    bankRenderRail(o.gezondheid, op); bankRenderVergunning(bv); bankRenderBevoegd(bv); bankRenderGeldmodel(o.regie.geldmodel);
+    bankRenderRail(o.gezondheid, op); bankRenderVergunning(bv); bankRenderBevoegd(bv); bankRenderGeldmodel(o.regie.geldmodel); RTGBankingosKamer.laad(api, meld);
     bankRenderKrediet(k.aanvragen); bankRenderSalaris(o.rekeningen); bankRenderRekOpen(); bankRenderRek(o.rekeningen);
   } catch (e) { meld(e.message); }
 }

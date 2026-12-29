@@ -34,6 +34,8 @@ const WERKWOORDEN = Object.freeze({
       '/api/office/bankpositie',
       /* de diensttarieven: wat RTG voor een dienst rekent (kern/commercie/tarieven.js) */
       '/api/office/tarieven',
+      /* een overeenkomst met een externe instelling aanbieden en afrekenen (BANKINGOS.md) */
+      '/api/office/bankingos',
       /* de cadeaubon: een bon die ook bij zaken te besteden is, is e-geld (C14) */
       '/api/office/cadeaubon',
       /* de vrijgavepoort zet geldcapabilities aan en uit (server/kern/vrijgave/),

@@ -191,6 +191,7 @@
     "bestanden": [
       "bestanden"
     ],
+    "bestanden-drop-routes": [],
     "bestanden-pdf": [
       "bestanden"
     ],
@@ -279,6 +280,7 @@
       "relatiesVan",
       "status"
     ],
+    "creator": [],
     "dagcoach": [
       "dagVoor"
     ],
@@ -321,8 +323,8 @@
       "zwaar"
     ],
     "experience": [
-      "experience",
-      "bedrijf"
+      "bedrijf",
+      "experience"
     ],
     "facturatie": [
       "facturatie"
@@ -473,6 +475,7 @@
       "toegankelijkVan",
       "toegankelijkZet"
     ],
+    "ik-workspace-continuity": [],
     "ik-workspace-rechten": [],
     "instant-reality": [
       "instantGet",
@@ -583,6 +586,7 @@
       "bankClearingMislukt",
       "bankDraai",
       "bankDraaiTerug",
+      "bankGeldmodelZet",
       "bankInstellingenZet",
       "bankLedenZet",
       "bankModusZet",
@@ -592,7 +596,6 @@
       "bankPartnerRailZet",
       "bankSalarisRekeningen",
       "bankTerugstorting",
-      "bankGeldmodelZet",
       "bankVergunningZet",
       "beleidsmotor",
       "betaal",
@@ -611,6 +614,7 @@
       "doosSleutels",
       "entiteitRekeningStand",
       "entiteitRekeningZet",
+      "facturatie",
       "findSupplier",
       "fonds",
       "geldAiInkoopZet",
@@ -709,9 +713,11 @@
       "library",
       "rtfos"
     ],
+    "leerhuis-lezen": [],
     "leerstof": [
       "leerMateriaal"
     ],
+    "leerstof-nakijk": [],
     "leren": [
       "leren"
     ],
@@ -1520,6 +1526,11 @@
     "reis-opgave": [
       "reisgezelschap"
     ],
+    "reispolis": [
+      "reisoverzicht",
+      "reispolis",
+      "status"
+    ],
     "rtfbieb": [
       "leerGezinsbieb",
       "status"
@@ -1549,6 +1560,7 @@
       "samenRtf",
       "tooManyTries"
     ],
+    "rtfschool-handmatig": [],
     "rtgid": [
       "appUrl",
       "rtgid",
@@ -2079,6 +2091,7 @@
       "supplierState",
       "supplierVanCode",
       "tafelticket",
+      "teLang",
       "temperatuurC",
       "thuisZaak",
       "ticketsVoorSlot",
@@ -2095,6 +2108,7 @@
       "vakbewijsZet",
       "vakbewijzenVan",
       "vakbewijzenVerlopend",
+      "vakschemaVakman",
       "vakwerk",
       "verbindCode",
       "verbindLid",
@@ -2279,6 +2293,11 @@
     "vakschema": [
       "vakschemaLid"
     ],
+    "vakschema-zaak": [
+      "app",
+      "supplierAuth",
+      "vakschemaVakman"
+    ],
     "veiligheid": [
       "veiligheidRoutes"
     ],
@@ -2453,20 +2472,11 @@
       "sociaalNetwerk",
       "werkNetwerk"
     ],
-    "reispolis": [
-      "reisoverzicht",
-      "reispolis"
-    ],
     "zorgwallet": [
       "onboarding",
       "status",
       "wallet",
       "zorgpolis"
-    ],
-    "vakschema-zaak": [
-      "app",
-      "supplierAuth",
-      "vakschemaVakman"
     ]
   }
 }

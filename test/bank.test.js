@@ -302,6 +302,16 @@ test('krediet: het lid vraagt aan, het kantoor keurt goed en stort, het lid lost
   assert.equal((await kapi('bank/krediet/besluit', { id, akkoord: true }, 'RTG')).body.krediet.status, 'goedgekeurd');
   assert.equal((await api('bank/rekening', { iban }, lid.token)).body.rekening.saldoCenten, 500000, 'de hoofdsom staat op de rekening');
   assert.equal((await api('bank/krediet/aflossing', { id, centen: 100000 }, lid.token)).body.krediet.restCenten, 400000);
+  // niet te storten is niet aan te vragen, en hoofdsom en rente gaan samen of niet
+  assert.equal((await api('bank/krediet/aanvraag', { iban, euro: 1000001, looptijdMnd: 24 }, lid.token)).status, 400);
+  const rek = async () => (await api('bank/rekening', { iban }, lid.token)).body.rekening;
+  const begin = await rek();
+  assert.equal((await api('bank/overboek', { idem: 'proef-' + Math.random(), vanIban: iban, naarIban: lid.iban, centen: begin.saldoCenten + begin.roodLimiet - 90000 }, lid.token)).status, 200);
+  const voor = (await rek()).saldoCenten;
+  assert.equal((await api('bank/krediet/aflossing', { id, centen: 90000 }, lid.token)).status, 402);
+  assert.equal((await rek()).saldoCenten, voor, 'er is niets half geboekt');
+  assert.equal((await api('bank/krediet/aflossing', { id, centen: 60000 }, lid.token)).body.rentebetaaldCenten, 350);
+  assert.equal((await rek()).saldoCenten, voor - 60350);
 });
 
 test('terugkerende betaling + incassoronde, en een zakelijke bulkbetaling', async () => {

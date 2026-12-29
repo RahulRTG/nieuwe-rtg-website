@@ -129,4 +129,5 @@ module.exports = (ctx) => {
     } catch (e) { console.error('[aidata]', e); res.status(500).json({ error: 'Er ging iets mis. Probeer het opnieuw.' }); }
   });
   require('./tarieven')(ctx);
+  require('./geld/bankingos')(ctx);
 };

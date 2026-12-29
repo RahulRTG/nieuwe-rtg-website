@@ -1,8 +1,8 @@
 {
   "kind": "Schermafbeeldingen uit de echte RTG-app in een lokale wegwerpomgeving",
   "browser": {
-    "versie": "158.0.8127.88",
-    "infrastructuur": "/opt/pw-browsers/chromium"
+    "versie": "159.0.8154.112",
+    "infrastructuur": "de gepinde Playwright-build"
   },
   "viewport": {
     "width": 390,
@@ -14,8 +14,8 @@
       "route": "/apps/werk.html",
       "file": "organisatie.png",
       "weergave": "Bestaande ingelogde werkplek met proefgegevens",
-      "sourceHash": "5c20aa04605032c2d43840d7ce60e4d871cc3af9bd2f85648d862eb16219645d",
-      "imageHash": "527c94daec28aa07dc61eb2ce6497f6f798b9027dbc21a8df5001c560a7e49fd"
+      "sourceHash": "6f61da63dce3477511cf7587865be27a6b81153a91c592de2d75b9360223925d",
+      "imageHash": "0762ad6d6e156371f90d75b85a20887b3cd3e2683f9fae63d1496e488c688480"
     },
     {
       "id": "partner",

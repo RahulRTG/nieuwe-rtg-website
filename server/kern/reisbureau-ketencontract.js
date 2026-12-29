@@ -90,8 +90,11 @@ function lidbeeld(a) {
       offerteHash: v.offerteHash, offerteVersie: v.offerteVersie, onderdelen: v.onderdelen.slice(),
       toelichting: v.toelichting, at: v.at, uitvoering: v.uitvoering,
       financieleUitvoering: v.financieleUitvoering,
+      ...(v.akkoord ? { akkoord: { at: v.akkoord.at } } : {}),
+      ...(v.teruggave ? { teruggave: { status: v.teruggave.status, centen: v.teruggave.centen, at: v.teruggave.at || null } } : {}),
       antwoord: v.antwoord ? { soort: v.antwoord.soort, toelichting: v.antwoord.toelichting,
         ...(v.antwoord.berekening ? { berekening: scenario.publiek(v.antwoord.berekening) } : {}),
+        ...(v.antwoord.uitvoerbaar ? { uitvoerbaar: { geldigTot: v.antwoord.uitvoerbaar.geldigTot, vervangen: vervangen(k.nazorg, v) } } : {}),
         bronRef: v.antwoord.bronRef, at: v.antwoord.at, bewijsSoort: v.antwoord.bewijsSoort,
         juridischGoedgekeurd: false } : null })),
     kwalificatie: 'ondersteund', operationeelBewezen: false, directBoekbaarBewezen: false };
@@ -101,15 +104,19 @@ function verkoperbeeld(a) {
   const k = a.keten;
   const lid = lidbeeld(a);
   return { ...lid, codenaam: a.codename, offerte: k.offerte ? kopie(k.offerte) : null,
-    nazorg: lid.nazorg.map((v, i) => { const b = k.nazorg[i].antwoord && k.nazorg[i].antwoord.berekening;
+    nazorg: lid.nazorg.map((v, i) => { const b = k.nazorg[i].antwoord && k.nazorg[i].antwoord.berekening, t = k.nazorg[i].teruggave;
+      if (t && t.wacht) v.teruggave.wacht = t.wacht;
       return b ? { ...v, antwoord: { ...v.antwoord, berekening: scenario.verkoper(b) } } : v; }),
     ...(k.offerte && k.offerte.programma ? { economie: programma.economie(k.offerte, k.programmaEvaluatie),
       programmaEvaluatie: k.programmaEvaluatie ? kopie(k.programmaEvaluatie) : null,
       herbruikbaarProgramma: programma.hergebruik(k.offerte, k.programmaEvaluatie, a.ref) || null } : {}),
     leveringen: kopie(k.leveringen), gebeurtenissen: kopie(k.gebeurtenissen),
     aansluiting: { ontvangenCenten: k.betaling && k.betaling.status === 'betaald' ? k.betaling.centen : 0,
-      verschuldigdCenten: k.offerte ? k.offerte.onderdelen.reduce((s, p) => s + p.verschuldigdCenten, 0) : 0,
+      verschuldigdCenten: (k.leveringen.length ? k.leveringen : k.offerte ? k.offerte.onderdelen : [])
+        .reduce((s, p) => s + scenario.verschuldigd(p), 0),
       settlement: 'niet-gekwalificeerd', externeBetaalprovider: 'niet-gekoppeld',
       kostenbesparing: 'niet-gemeten' } };
 }
-module.exports = { fout, tekst, hash, kopie, IDEM, offerte: maakKetenofferte, geldigeOfferte, lidbeeld, verkoperbeeld };
+/* Een nieuwere vraag over hetzelfde onderdeel vervangt een ouder voorstel. */
+const vervangen = (nazorg, v) => nazorg.slice(nazorg.indexOf(v) + 1).some(x => x.onderdelen.some(id => v.onderdelen.includes(id)));
+module.exports = { vervangen, fout, tekst, hash, kopie, IDEM, offerte: maakKetenofferte, geldigeOfferte, lidbeeld, verkoperbeeld };

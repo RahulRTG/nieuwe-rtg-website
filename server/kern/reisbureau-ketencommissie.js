@@ -31,6 +31,7 @@ module.exports = zaakAbonnementVan => {
   function beeld(a) {
     const code = a.keten.verkoper.supplierCode;
     if (!code) return { status: 'eigen-reis', uitleg: 'RTG verkoopt deze reis zelf en rekent zichzelf geen commissie.' };
+    if (a.status === 'geannuleerd') return { status: 'geannuleerd', uitleg: 'Deze reis is helemaal geannuleerd. RTG rekent geen commissie.' };
     if (!afspraak(code)) return { status: 'geen-afspraak', uitleg: 'Uw zaak heeft de verkoopafspraak niet aanvaard. RTG rekent geen commissie over deze reis.' };
     if (!a.keten.akkoord) return { status: 'wacht-op-akkoord', uitleg: 'De commissie wordt bepaald zodra de reiziger akkoord gaat.' };
     const c = laag().verkoopcommissie.reisCommissie(code, a.ref);

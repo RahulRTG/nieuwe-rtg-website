@@ -27,6 +27,8 @@ module.exports = kern => {
     antwoord(req, res, reisketen.toegang.partner(req), a => reisketen.afronden(a, req.body || {})));
   app.post('/api/supplier/reisbureau/keten/nazorg/antwoord', supplierAuth, (req, res) =>
     antwoord(req, res, reisketen.toegang.partner(req), a => reisketen.antwoordNazorg(a, req.body || {})));
+  app.post('/api/supplier/reisbureau/keten/teruggave', supplierAuth, (req, res) =>
+    antwoord(req, res, reisketen.toegang.partner(req), a => reisketen.teruggave(a, req.body || {})));
   app.post('/api/supplier/reisbureau/opdrachten', supplierAuth, (req, res) =>
     lezen(req, res, reisketen.toegang.aanbieder(req), a => reisketen.opdrachten(a),
       a => reisketen.export.opdrachten(a)));

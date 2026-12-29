@@ -1880,11 +1880,12 @@ Van een reis van €1.000 met €900 aan leveranciers blijft €100 over: €15 
   is nog niet door een fiscalist beoordeeld.
 - **Niet:** reizen van RTG zelf, de leveranciers binnen een reis, reizen van voor de
   aanvaarde verkoopafspraak en reizen buiten RTG om.
-- **Terugbetaling:** de reisketen kan een betaalde reis nog niet terugbetalen. Komt die
-  route er, dan moet zij de reis als terugbetaald melden; de teruggave van commissie
-  bestaat al in de rekening.
-- **Waar:** `server/kern/commercie/reisverkopen.js`, `commissiebeoordeling.js` en
-  `server/kern/reisbureau-ketencommissie.js`.
+- **Annulering:** een geannuleerd onderdeel telt niet mee, ook niet als het bureau
+  annuleringskosten houdt (§9.3.4). Annuleren kan alleen voor levering en RTG houdt pas
+  in na volledige levering, dus er hoeft nooit commissie terug.
+- **Waar:** `server/kern/commercie/reisverkopen.js`, `commissiebeoordeling.js`,
+  `server/kern/reisbureau-ketencommissie.js`, `reisbureau-ketenannulering.js` en
+  `reisbureau-ketenteruggave.js`.
 
 ### 9.4 Rendabiliteit en vrijwillige groei
 

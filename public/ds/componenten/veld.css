@@ -43,6 +43,9 @@
   .ds-invoer::placeholder { color: inherit; opacity: 1; }
   .ds-invoer--tekst { min-block-size: 6rem; padding-block: var(--ds-ruimte-3); border-radius: var(--ds-radius-inhoud); resize: vertical; }
   /* Een label met zijn invoer eronder; de groep legt ze in een raster. */
+  /* Een vinkje met zijn tekst ernaast; de hele regel is het raakvlak. */
+  .ds-vinkregel { display: flex; align-items: center; gap: var(--ds-ruimte-2); min-block-size: var(--ds-doel); font-size: var(--ds-maat-klein); color: var(--ds-inkt); }
+  .ds-vinkregel input { flex: 0 0 auto; margin: 0; accent-color: var(--ds-accent); }
   .ds-veldlabel { display: grid; gap: var(--ds-ruimte-1); font-size: var(--ds-maat-meta); font-weight: 500; color: var(--ds-inkt-zacht); }
   /* Een vinkje met zijn zin: de hele regel is het doel. */
   .ds-vink { display: flex; align-items: center; gap: var(--ds-ruimte-3); min-block-size: var(--ds-doel); font-size: var(--ds-maat-klein); cursor: pointer; }

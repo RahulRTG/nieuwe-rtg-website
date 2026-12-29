@@ -5,23 +5,13 @@
 const { randomUUID } = require('node:crypto');
 const C = require('./reisbureau-ketencontract');
 const huisklok = require('../lib/klok');
-function maakReisketen({ bewerkCollectie, toegang, payVan, commerceVan, commissie = require('./reisbureau-ketencommissie')(), nu = () => huisklok.datum().toISOString() }) {
+function maakReisketen({ bewerkCollectie, toegang, payVan, commerceVan, teruggaveVan, meld, commissie = require('./reisbureau-ketencommissie')(), nu = () => huisklok.datum().toISOString() }) {
   const O = require('./reisbureau-ketenopslag')({ bewerkCollectie, nu });
   const bronnen = require('./reisbureau-ketenbronnen')({ commerceVan, toegang });
   const leren = require('./reisbureau-ketenleren')({ O, nu, bronnen, commissie });
-  const afrekening = require('./reisbureau-ketenafrekening')({ O, payVan, toegang, nu, commissie });
+  const terug = require('./reisbureau-ketenteruggave')({ O, payVan, nu, teruggaveVan, meld });
+  const afrekening = require('./reisbureau-ketenafrekening')({ O, payVan, toegang, nu, commissie, terug });
   const lidMag = (a, actor) => a.customerKey === actor.actorRef;
-  const aanbiederMag = (a, actor) => a.keten.leveringen.some(p => p.org === actor.org && p.supplierCode === actor.supplierCode);
-  function opdrachtenbeeld(a, actor) {
-    return { ref: a.ref, versie: a.keten.versie, status: a.status,
-      verkoper: { naam: a.keten.verkoper.naam },
-      opdrachten: a.keten.leveringen.filter(p => p.org === actor.org && p.supplierCode === actor.supplierCode)
-        .map(p => ({ id: p.id, wat: p.wat, productRef: p.productRef, status: p.status,
-          bron: C.kopie(p.bron || null),
-          ...(p.catalogus ? { catalogus: C.kopie(p.catalogus) } : {}),
-          ...(p.moment ? { moment: C.kopie(p.moment) } : {}),
-          verschuldigdCenten: p.verschuldigdCenten, valuta: 'EUR', bewijsRef: p.bewijsRef || null })) };
-  }
   async function start(actor, codenaam, b) {
     const briefing = require('./reisbureau-briefing').controle(b.briefing);
     if (briefing.error) return briefing;
@@ -88,31 +78,6 @@ function maakReisketen({ bewerkCollectie, toegang, payVan, commerceVan, commissi
       a.status = 'geaccepteerd';
     }, C.lidbeeld);
   }
-  function verwerkOpdracht(actor, b) {
-    return O.mutatie(actor, b, 'opdracht-' + String(b.besluit), aanbiederMag, a => {
-      const p = a.keten.leveringen.find(x => x.id === b.onderdeel && x.org === actor.org && x.supplierCode === actor.supplierCode);
-      if (!p) return C.fout(404, 'Opdracht niet gevonden.');
-      if (a.status === 'herstel-vereist') return C.fout(409, 'De keten vraagt eerst menselijke herstelcoördinatie.');
-      if (!['accepteer', 'weiger', 'lever'].includes(b.besluit) || !C.tekst(b.bewijsRef, 160))
-        return C.fout(400, 'Kies accepteren, weigeren of leveren met een bronreferentie.');
-      if (b.besluit === 'lever') {
-        if (p.status !== 'bevestigd' || !a.keten.betaling || a.keten.betaling.status !== 'betaald')
-          return C.fout(409, 'Leveringsbewijs vraagt een geaccepteerde opdracht en bevestigde betaling.');
-        p.status = 'geleverd';
-      } else {
-        if (p.status !== 'aangevraagd') return C.fout(409, 'Deze opdracht is al behandeld.');
-        p.status = b.besluit === 'accepteer' ? 'bevestigd' : 'geweigerd';
-      }
-      p.bewijsRef = C.tekst(b.bewijsRef, 160); p.actorRef = actor.actorRef; p.at = nu();
-      p.bewijsSoort = 'verklaring-bevoegde-aanbieder';
-      if (!p.bewijzen) p.bewijzen = [];
-      p.bewijzen.push({ besluit: b.besluit, status: p.status, bewijsRef: p.bewijsRef,
-        actorRef: p.actorRef, at: p.at, bewijsSoort: p.bewijsSoort });
-      const staten = a.keten.leveringen.map(x => x.status);
-      a.status = staten.includes('geweigerd') ? 'herstel-vereist' : staten.every(x => x === 'geleverd') ? 'geleverd'
-        : staten.every(x => ['bevestigd', 'geleverd'].includes(x)) ? 'bevestigd' : 'gedeeltelijk-bevestigd';
-    }, a => opdrachtenbeeld(a, actor));
-  }
   function rondReisketenAf(actor, b) {
     return O.mutatie(actor, b, 'afronden', O.eigenaar, a => {
       if (a.status !== 'geleverd') return C.fout(409, 'Niet alle onderdelen zijn aantoonbaar geleverd.');
@@ -124,11 +89,12 @@ function maakReisketen({ bewerkCollectie, toegang, payVan, commerceVan, commissi
   }
   const betaling = require('./reisbureau-ketenbetaling')({ O, payVan, toegang, nu, bronnen });
   const nazorg = require('./reisbureau-ketennazorg')({ O, nu });
-  return { start, biedAan, akkoord: bevestigAkkoord, opdracht: verwerkOpdracht, afronden: rondReisketenAf,
+  const mijn = (actor, ref) => terug.inBeeld(O.lees(a => lidMag(a, actor) && (!ref || a.ref === ref), C.lidbeeld));
+  const zaken = (actor, ref) => terug.inBeeld(leren.werktafel(actor, ref));
+  return { start, biedAan, akkoord: bevestigAkkoord, ...require('./reisbureau-ketenopdracht')({ O, nu }), afronden: rondReisketenAf,
     afrekening: afrekening.lees,
     betaal: betaling.betaal, evalueerProgramma: leren.evalueerProgramma, reizigersfeedback: leren.reizigersfeedback, ...nazorg,
-    mijn: (actor, ref) => O.lees(a => lidMag(a, actor) && (!ref || a.ref === ref), C.lidbeeld),
-    zaken: (actor, ref) => leren.werktafel(actor, ref),
-    opdrachten: actor => O.lees(a => aanbiederMag(a, actor), a => opdrachtenbeeld(a, actor)) };
+    mijn, zaken, nalopen: terug.nalopen,
+    annuleer: (actor, b) => terug.accepteer(actor, b, mijn), teruggave: (actor, b) => terug.opnieuw(actor, b, zaken) };
 }
 module.exports = { maakReisketen };

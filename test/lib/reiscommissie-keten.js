@@ -14,12 +14,12 @@ async function afspraak(x) {
 }
 
 /* `metOfferte: false` als de offerte al via het scherm is aangeboden. */
-async function verkoopReis(x, reis, { metOfferte = true } = {}) {
+async function verkoopReis(x, reis, { metOfferte = true, levering = true, pad = '/api/supplier/reisbureau/keten', token = x.bureau.token } = {}) {
   const lees = async () => goed(await x.api('/api/reisbureau/keten', { ref: reis.ref }, x.reiziger.token), 'lezen').reizen[0];
   if (metOfferte) {
     const o = x.offerte(reis);
     o.onderdelen.forEach(p => { p.btwGebied = p.id === 'fiets' ? 'buiten-eu' : 'eu'; });
-    goed(await x.api('/api/supplier/reisbureau/keten/offerte', o, x.bureau.token), 'offerte');
+    goed(await x.api(pad + '/offerte', o, token), 'offerte');
   }
   let nu = await lees();
   goed(await x.api('/api/reisbureau/keten/akkoord', { ref: reis.ref, versie: nu.versie, offerteHash: nu.offerte.hash, idem: 'akkoord-' + reis.ref }, x.reiziger.token), 'akkoord');
@@ -36,7 +36,7 @@ async function verkoopReis(x, reis, { metOfferte = true } = {}) {
   await besluit('accepteer');
   nu = await lees();
   goed(await x.api('/api/reisbureau/keten/betaal', { ref: reis.ref, versie: nu.versie, idem: 'betaal-' + reis.ref }, x.reiziger.token), 'betaal');
-  await besluit('lever');
+  if (levering) await besluit('lever');
   return lees();
 }
 module.exports = { afspraak, ronde, verkoopReis };

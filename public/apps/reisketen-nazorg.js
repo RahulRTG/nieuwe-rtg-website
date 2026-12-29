@@ -1,5 +1,6 @@
 /* Dezelfde nazorgvraag in de bestaande reizigers- en verkoperswerktafel.
-   Alleen een vraag/verklaring: geen annulering, terugbetaling of mandaat.
+   Een vraag of antwoord voert niets uit; het voorstel dat de reiziger kan aanvaarden
+   staat in ./reisketen-scenario.js.
    De ouder bewaakt sessie, bronversie, netwerkherstel en mutatieslot. */
 (function (w) {
   'use strict';
@@ -32,13 +33,14 @@
     if (!reis.akkoord || !reis.offerte) return;
     const vak = n('section', null, 'ds-velden'); vak.dataset.nazorgReis = reis.ref;
     vak.append(n('h4', 'Wijziging of annulering vragen', 'ds-titel'),
-      n('p', 'Een vraag of antwoord verandert uw reis en betaling niet. Uitvoering is niet bevestigd; financiële uitvoering blijft geblokkeerd.', 'ds-meta'));
+      n('p', rol === 'lid' ? 'Een vraag verandert uw reis en betaling niet. Annuleren gebeurt pas als u een voorstel van uw reisadviseur aanvaardt.'
+        : 'Een vraag of antwoord verandert de reis niet. Annuleren en terugbetalen gebeurt pas als de reiziger uw voorstel aanvaardt.', 'ds-meta'));
     const lijst = reis.nazorg || [], onderdelen = reis.offerte.onderdelen;
     lijst.forEach(v => {
       const rij = n('section', null, 'ds-velden'); rij.dataset.nazorgId = v.id;
       rij.append(n('h5', v.soort + ' · ' + v.status, 'ds-titel'),
         n('p', 'Offerte ' + v.offerteVersie + ' · ' + v.onderdelen.map(id => onderdelen.find(p => p.id === id)?.wat || id).join(', '), 'ds-meta'),
-        n('p', v.toelichting, 'ds-meta'), n('p', 'Uitvoering: ' + v.uitvoering + '. Financieel: ' + v.financieleUitvoering + '.', 'ds-meta'));
+        n('p', v.toelichting, 'ds-meta'), n('p', v.uitvoering === 'uitgevoerd' ? 'Deze annulering is uitgevoerd.' : 'Er is niets gewijzigd of terugbetaald.', 'ds-meta'));
       if (v.antwoord) rij.append(n('p', v.antwoord.soort + ': ' + v.antwoord.toelichting, 'ds-meta'),
         n('p', 'Bronverwijzing van uw verkoper: ' + v.antwoord.bronRef + '. Dit is een verklaring, geen geverifieerde contractgoedkeuring.', 'ds-meta'));
       else if (rol === 'verkoper' && v.status === 'aangevraagd') {
@@ -51,19 +53,20 @@
           nazorgId: v.id, soort: soort.value, bronRef: bron.value.trim(), toelichting: tekst.value.trim(), ...scenario() }), 'keten/nazorg/antwoord', verstuur);
         rij.appendChild(form);
       }
-      w.RTGReisScenario.toon(rij, v.antwoord, rol);
+      w.RTGReisScenario.toon(rij, v, reis, rol, verstuur);
       vak.appendChild(rij);
     });
     if (rol === 'lid') {
       const open = new Set(lijst.filter(v => v.status === 'aangevraagd').flatMap(v => v.onderdelen));
+      (reis.leveringen || []).forEach(p => { if (p.status === 'geannuleerd') open.add(p.id); });
       const beschikbaar = onderdelen.filter(p => !open.has(p.id));
       if (beschikbaar.length && lijst.length < 50) {
         const form = n('form', null, 'ds-velden'); form.dataset.nazorgVraag = '';
         const soort = veld(form, 'soort', 'Wat wilt u vragen?', [['wijziging', 'Een wijziging aanvragen'], ['annulering', 'Een annulering aanvragen']]);
         const groep = n('fieldset', null, 'ds-velden'); groep.appendChild(n('legend', 'Voor welke reisonderdelen?'));
         const keuzes = beschikbaar.map(p => {
-          const label = n('label', null, 'ds-veld'), input = n('input'); input.type = 'checkbox'; input.value = p.id;
-          input.name = 'onderdelen'; label.append(input, n('span', p.wat, 'ds-veld__label')); groep.appendChild(label); return input;
+          const label = n('label', null, 'ds-vinkregel'), input = n('input'); input.type = 'checkbox'; input.value = p.id;
+          input.name = 'onderdelen'; label.append(input, n('span', p.wat)); groep.appendChild(label); return input;
         });
         form.appendChild(groep);
         const tekst = veld(form, 'toelichting', 'Uw vraag aan uw reisadviseur');
@@ -75,7 +78,7 @@
             soort: soort.value, onderdelen: ids, toelichting: tekst.value.trim() };
         }, 'keten/nazorg', verstuur);
         vak.appendChild(form);
-      } else vak.appendChild(n('p', 'Uw reisadviseur moet eerst de openstaande nazorgvragen behandelen.', 'ds-meta'));
+      } else if (lijst.some(v => v.status === 'aangevraagd')) vak.appendChild(n('p', 'Uw reisadviseur moet eerst de openstaande nazorgvragen behandelen.', 'ds-meta'));
     }
     host.appendChild(vak);
   }

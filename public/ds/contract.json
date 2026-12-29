@@ -202,7 +202,8 @@
     "dienst",
     "verkenning",
     "loket",
-    "bedrijfsborden"
+    "bedrijfsborden",
+    "identiteitsregie"
   ],
   "themabaar": [
     "--ds-grond",
@@ -544,6 +545,8 @@
     "public/apps/rijksloket.html": "test/loket-ds.e2e.js",
     "public/apps/geld.html": "test/geld-ds.e2e.js",
     "public/apps/techniek.html": "test/bedrijfsborden-ds.e2e.js",
-    "public/apps/scherm.html": "test/bedrijfsborden-ds.e2e.js"
+    "public/apps/scherm.html": "test/bedrijfsborden-ds.e2e.js",
+    "public/apps/rtgid.html": "test/identiteitsregie-ds.e2e.js",
+    "public/apps/mijn-relaties.html": "test/identiteitsregie-ds.e2e.js"
   }
 }

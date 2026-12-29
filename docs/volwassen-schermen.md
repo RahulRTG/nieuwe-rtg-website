@@ -2928,3 +2928,45 @@ Build en centrale DS-controle slagen (`.review/borden-build-definitief.log`,
 `.review/borden-ds-definitief.log`); alle 78 repositoryregels slagen in
 `.review/borden-check-release.log`. Herhaalde proefruns zijn niet als extra
 tests geteld.
+
+## 29 december 2026 — RTG iD en toegangsregie
+
+`rtgid.html` en `mijn-relaties.html` gebruiken de centrale component
+`identiteitsregie`, de drie weergaven en één Edge. De lokale stijlblokken,
+legacybladen en oude zichtbaarheidshulp zijn vervangen door centraal
+begrensde stijlen. De ontwerpratel is met twee schermen aangescherpt:
+**247 gemigreerde schermen, 85 van de oorspronkelijke 332 resterend**.
+
+Edge kan de koppelcode-invoer openen en een machtiging voorbereiden zonder
+iets toe te kennen. In de toegangsregie wisselt Edge tussen de groeperingen
+van het geopende onderdeel en opent het de inzagegeschiedenis via het
+bestaande deelmenu. De echte bronknoppen blijven verantwoordelijk voor
+passkeys, machtigingen en intrekken. Historische inzage blijft gescheiden
+van actuele toestemming.
+
+Een bestaande fout in RTG iD is hersteld: weigeren meldde ook succes wanneer
+de server een fout teruggaf. Nu is zowel HTTP 200 als een expliciet `ok: true`
+vereist. Zonder dat bewijs blijft de koppeling zichtbaar en wordt geen
+succes gemeld. Een verbindingsfout krijgt eveneens een onzekere uitkomst.
+De browserproef controleert een afgewezen antwoord, een leeg HTTP-200-antwoord
+en daarna een echte weigering met teruggelezen serverstatus.
+
+**31 gerichte tests slagen.** `test/identiteitsregie-ds.e2e.js` controleert
+390/820/1440 pixels, Licht/Donker/Bordeaux, RTL, 200% tekst, uitsluitend
+DS-stijlen, één Edge en voorbereiding zonder mutatie. Bestaande browser-
+en domeinproeven bewaken onder meer scheiding tussen leden, gevolgen vóór
+intrekken en de daadwerkelijke RTG-iD-keten. De bestaande passkey-tekstproef
+is bijgewerkt naar de al aanwezige uitleg over publieke sleutels en het
+niet ontvangen van biometrische gegevens; de test wacht nu ook op afsluiten
+van de server voordat tijdelijke gegevens worden verwijderd.
+
+Bewijs: `.review/idregie-verified-tests.log`, de gerichte herhaling na de
+navigatieafwerking `.review/idregie-navigation-final.log`, en
+`.review/idregie-beelden/`. Herhaalde runs tellen niet als extra tests.
+Deze lokale schermvalidatie is geen productie- of releasekwalificatie van
+EAP of Trust Anchor; de verlopen APPWERKT-bewijzen blijven een afzonderlijke
+grens. Geen merge of livepublicatie.
+
+Build slaagt (`.review/idregie-build-release.log`), de centrale DS-controle
+meldt geen schendingen en 247 schermen (`.review/idregie-ds-correct.log`),
+en alle 78 repositoryregels slagen (`.review/idregie-check-final.log`).

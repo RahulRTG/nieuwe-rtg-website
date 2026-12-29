@@ -15,9 +15,9 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | toetsbestanden | 4015 |
 | losse beweringen (`test(...)`) | 27769 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 925 |
-| **gezakt** op een mutatie (bewezen gevoelig) | 3654 |
+| **gezakt** op een mutatie (bewezen gevoelig) | 3655 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
-| niet te meten (al rood, geen module gevonden, ...) | 229 |
+| niet te meten (al rood, geen module gevonden, ...) | 228 |
 | alleen in de kop *genoemd*, nog niet gemeten | 5 |
 | niets van beide | 127 |
 
@@ -295,7 +295,7 @@ toets omvalt.
 | `bankdeuren.test.js` | 7 | gezakt op `liegpoort /api/` | ACHTER WELKE DEUR STAAT RTG BANK? De keuring telde 649 endpoints zonder toets. |
 | `bankduurzaam.test.js` | 2 | gezakt op `liegpoort /api/` | DE BANK BEVESTIGT GEEN REKENING DIE DE OPSLAG NIET HEEFT. WAAROM DEZE TOETS BESTAAT. |
 | `bankhart.test.js` | 8 | gezakt op `liegpoort /api/` | Het financiele hart: de Regelwacht (belastingen en regels automatisch bij, streng gevalideerd, in place op de gedeelde landtabel), het verenigde hart-afschrift (RTG Bank + RTG Pay + de derde-partij-kaartnaad met een... |
-| `bankingos-http.test.js` | 8 | geen module gevonden | BankingOS over HTTP: de hele keten van twee lijsten tot factuur en creditnota, met een tweede instelling ernaast die er niets van mag zien (BANKINGOS.md). Alles synthetisch. |
+| `bankingos-http.test.js` | 8 | gezakt op `liegpoort /api/` | BankingOS over HTTP: de hele keten van twee lijsten tot factuur en creditnota, met een tweede instelling ernaast die er niets van mag zien (BANKINGOS.md). Alles synthetisch. |
 | `bankingos.test.js` | 14 | gezakt op `voorwaarde-omkeren#0` | BankingOS, het rekenwerk en de regels (BANKINGOS.md). De drie rekenvoorbeelden uit de opdracht van de eigenaar staan er letterlijk in, met 15% als voorbeeldpercentage. |
 | `banknood-idem.test.js` | 4 | gezakt op `!==->===#0` | DEZELFDE MISLUKTE CLEARING TWEE KEER MELDEN MAG DE BANK NIET IN NOOD ZETTEN. `bankClearingMislukt()` is een teller, en bij NOOD_DREMPEL trekt hij automatisch de noodstop: de clearing valt dan terug op de kaart-rails. |
 | `bankpositie.test.js` | 5 | gezakt op `liegpoort /api/` | HET BANKSALDO VAN RTG -- server/kern/bankpositie.js (besluit C4), tegen een echte server, want dit zijn twee nieuwe routes. VIJF BEWERINGEN, en ze kunnen alle vijf zakken: 1. |

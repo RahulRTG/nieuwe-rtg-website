@@ -1,0 +1,51 @@
+/* Boardroom gebruikt de centrale vormtaal; bronhandlers en server bewaken rechten. */
+@layer rtg.component {
+.ds-boardroom{background:var(--ds-grond);color:var(--ds-inkt);font-family:var(--ds-letter-tekst);line-height:1.55;}
+.ds-boardroom main{margin-inline:auto;}
+.ds-boardroom main h1{font:400 clamp(1.8rem,4cqi,2.6rem)/1.2 var(--ds-letter-display);}
+.ds-boardroom main a{color:inherit;text-underline-offset:.2em;}
+.ds-boardroom .rtg-terug{display:inline-flex;align-items:center;min-block-size:var(--ds-doel);margin-block-end:var(--ds-ruimte-4);font-size:.875rem;}
+.ds-boardroom .rtg-intro{margin-block-end:var(--ds-ruimte-8);}
+.ds-boardroom .rtg-intro p{max-inline-size:62ch;color:var(--ds-inkt-zacht);margin-block-start:var(--ds-ruimte-3);}
+.ds-boardroom .rtg-groep{padding-block:var(--ds-ruimte-6);border-block-end:1px solid var(--ds-lijnkleur);}
+.ds-boardroom .rtg-groep > h2{font-size:1.2rem;font-weight:500;line-height:1.4;margin-block-end:var(--ds-ruimte-2);}
+.ds-boardroom .rtg-uitleg,.ds-boardroom .rtg-sub,.ds-boardroom .rtg-voet,.ds-boardroom .rtg-leeg{color:var(--ds-inkt-zacht);font-size:.875rem;}
+.ds-boardroom .rtg-uitleg,.ds-boardroom .rtg-leeg{margin-block-end:var(--ds-ruimte-4);}
+.ds-boardroom .rtg-rij{display:flex;align-items:center;flex-wrap:wrap;gap:var(--ds-ruimte-4);padding-block:var(--ds-ruimte-4);border-block-end:1px solid var(--ds-lijnkleur);}
+.ds-boardroom .rtg-tekst{flex:1;min-inline-size:0;}
+.ds-boardroom .rtg-naam{font-size:1rem;font-weight:500;}
+.ds-boardroom .rtg-rij.beheerd .rtg-naam{color:var(--ds-inkt-zacht);}
+.ds-boardroom .rtg-merk{display:inline-block;font-size:.75rem;color:var(--ds-inkt-zacht);margin-inline-start:var(--ds-ruimte-2);}
+.ds-boardroom .rtg-acties,.ds-boardroom .chips{display:flex;flex-wrap:wrap;gap:var(--ds-ruimte-2);margin-block:var(--ds-ruimte-4);}
+.ds-boardroom .rtg-knop,.ds-boardroom .tab{font:inherit;color:var(--ds-inkt);background:transparent;border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-inhoud);padding:var(--ds-ruimte-2) var(--ds-ruimte-4);min-block-size:var(--ds-doel);}
+.ds-boardroom .rtg-knop:hover{background:var(--ds-detail-goud-vlak);border-color:var(--ds-detail-goud);}
+.ds-boardroom .rtg-knop.vol{border-color:var(--ds-detail-rood);}
+.ds-boardroom .rtg-knop:disabled{opacity:.5;cursor:not-allowed;}
+.ds-boardroom .rtg-veld{background:var(--ds-oppervlak);color:var(--ds-inkt);border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-inhoud);padding:var(--ds-ruimte-3);font:inherit;min-inline-size:0;max-inline-size:100%;min-block-size:var(--ds-doel);inline-size:100%;}
+.ds-boardroom .rtg-veld::placeholder{color:var(--ds-inkt-zacht);opacity:1;}
+.ds-boardroom textarea.rtg-veld{resize:vertical;min-block-size:7rem;}
+.ds-boardroom .chips > .rtg-veld{flex:1 1 10rem;}
+.ds-boardroom .rtg-rij > .rtg-veld{flex:1 1 12rem;}
+.ds-boardroom .tabs{display:flex;border-block-end:1px solid var(--ds-lijnkleur);}
+.ds-boardroom .tabs > .tab{flex:0 0 auto;border:0;border-block-end:1px solid transparent;border-radius:0;}
+.ds-boardroom .tab:hover{background:var(--ds-detail-goud-vlak);}
+.ds-boardroom .rtg-sw{position:relative;flex:0 0 3.2rem;inline-size:3.2rem;min-block-size:var(--ds-doel);border:0;background:transparent;cursor:pointer;}
+.ds-boardroom .rtg-sw .track{position:absolute;inset-block:calc((var(--ds-doel) - 1.65rem)/2);inset-inline:0;border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-capsule);background:var(--ds-oppervlak-zacht);}
+.ds-boardroom .rtg-sw .dot{position:absolute;inset-block-start:calc((var(--ds-doel) - 1.15rem)/2);inset-inline-start:.3rem;inline-size:1.15rem;block-size:1.15rem;border-radius:var(--ds-radius-cirkel);background:var(--ds-inkt-zacht);}
+.ds-boardroom .rtg-sw[aria-checked="true"] .track{background:var(--ds-detail-groen-vlak);border-color:var(--ds-detail-groen);}
+.ds-boardroom .rtg-sw[aria-checked="true"] .dot{inset-inline-start:1.75rem;background:var(--ds-detail-groen);}
+.ds-boardroom .rtg-sw:disabled{opacity:.5;cursor:not-allowed;}
+.ds-boardroom .rtg-melder{display:none;margin-block:var(--ds-ruimte-4);padding:var(--ds-ruimte-4);background:var(--ds-oppervlak-zacht);border-inline-start:1px solid var(--ds-detail-goud);}
+.ds-boardroom .rtg-melder.zien{display:block;}
+.ds-boardroom .rtg-melder.fout{border-color:var(--ds-detail-rood);}
+.ds-boardroom .rtg-melder.goed{border-color:var(--ds-detail-groen);}
+.ds-boardroom .rtg-logrij{padding-block:var(--ds-ruimte-3);border-block-end:1px solid var(--ds-lijnkleur);font-size:.875rem;}
+.ds-boardroom .rtg-logrij time{color:var(--ds-inkt-zacht);margin-inline-end:var(--ds-ruimte-3);}
+.ds-boardroom .boardroom-register{max-block-size:18rem;overflow:auto;}
+.ds-boardroom .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));gap:var(--ds-ruimte-3);margin-block:var(--ds-ruimte-4);}
+.ds-boardroom .kpi{padding:var(--ds-ruimte-3);}
+.ds-boardroom .kpi b{display:block;font:400 1.7rem/1.3 var(--ds-letter-display);}
+.ds-boardroom .kpi small{display:block;color:var(--ds-inkt-zacht);}
+.ds-boardroom .titel{font-weight:500;margin-block-start:var(--ds-ruimte-4);}
+.ds-boardroom main :is(button,input,select,textarea):focus-visible{outline:2px solid var(--ds-focus);outline-offset:3px;}
+}

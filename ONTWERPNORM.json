@@ -3,8 +3,8 @@
   "grens": "Telt bytes, !important en hexkleuren per stijlbron en stijlinjecties per script. Zegt niets over hoe een scherm eruitziet en niets over stijl die een script tijdens het draaien via element.style zet.",
   "totaal": {
     "bladen": 160,
-    "schermenMetStijlblok": 61,
-    "important": 7387
+    "schermenMetStijlblok": 59,
+    "important": 7386
   },
   "uitzonderingen": [],
   "bladen": {
@@ -834,12 +834,6 @@
       "important": 3,
       "hex": 190
     },
-    "public/apps/boardroom.html": {
-      "blokken": 1,
-      "bytes": 542,
-      "important": 0,
-      "hex": 0
-    },
     "public/apps/camera.html": {
       "blokken": 1,
       "bytes": 6912,
@@ -989,12 +983,6 @@
       "bytes": 7439,
       "important": 0,
       "hex": 6
-    },
-    "public/apps/kosten.html": {
-      "blokken": 1,
-      "bytes": 6450,
-      "important": 1,
-      "hex": 1
     },
     "public/apps/leverancier.html": {
       "blokken": 2,

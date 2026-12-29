@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -8,37 +8,15 @@
 <meta name="theme-color" content="#0C0C0B">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<script src="/apps/foundation/palet.js"></script>
 <script src="/shared/verbinding.js"></script>
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  /* Deze pagina IS de maat van de UI-kit: alles wat hier stond, staat nu in
-     /shared/rtg-ui.css en wordt door de hele familie gedeeld. Wat overblijft is
-     het beetje dat alleen de boardroom nodig heeft. */
-  *{margin:0;padding:0;box-sizing:border-box;}
-  body{background:var(--rtg-bg);color:var(--rtg-txt);font-family:'Inter',system-ui,sans-serif;
-    -webkit-font-smoothing:antialiased;line-height:1.5;}
-  /* een functie die RTG platform-breed heeft dichtgezet, leest gedempt */
-  .rtg-rij.beheerd .rtg-naam{color:var(--rtg-soft);}
-</style>
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/rosthema.css" rel="stylesheet">
-<script src="/shared/levendekleur.js" defer></script>
-<script src="/shared/rosthema.js" defer></script>
-<link href="/shared/ios.css" rel="stylesheet">
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/melding.css" rel="stylesheet">
-<link href="/ds/componenten/verbinding.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
-<link href="/ds/componenten/eigenaarszetel.css" rel="stylesheet">
-<script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
-<script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js" defer></script>
+<script src="/apps/burgerrecht-edge.js" defer></script>
 </head>
-<body data-rtg-context-bron="boardroom" class="rtg-stijl" data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard">
-<main class="rtg-wrap" id="hoofd">
+<body data-rtg-context-bron="boardroom" class="ds-scherm ds-boardroom ds-burgerrecht" data-ds-schermtype="taak" data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-basis__spring" href="#hoofd" data-i18n="bo.spring">Naar de inhoud</a>
+<main class="rtg-wrap" id="hoofd" tabindex="-1">
   <a class="rtg-terug" href="/apps/app.html" data-i18n="bo.terug">← naar de app</a>
   <div class="rtg-intro">
     <h1 data-i18n="bo.h">Jouw boardroom</h1>
@@ -49,9 +27,9 @@
   <!-- De tabrij staat dicht tot de server de boardroom-poort opendoet; een
        gewoon lid ziet hier niets en houdt de pagina die hij altijd had. -->
   <div class="tabs" id="boTabs" hidden role="tablist" aria-label="Boardroom">
-    <button class="tab aan" type="button" role="tab" aria-selected="true" data-paneel="tabBoard" data-i18n="bo.tab.board">Boardroom</button>
-    <button class="tab" type="button" role="tab" aria-selected="false" data-paneel="tabLeden" data-i18n="bo.tab.leden">Leden</button>
-    <button class="tab" type="button" role="tab" aria-selected="false" data-paneel="tabBesluiten" data-i18n="bo.tab.besluiten">Besluiten</button>
+    <button class="tab aan" type="button" role="tab" aria-selected="true" data-ds-actie="" id="tabBoardKnop" aria-controls="tabBoard" tabindex="0" data-paneel="tabBoard" data-i18n="bo.tab.board">Boardroom</button>
+    <button class="tab" type="button" role="tab" aria-selected="false" data-ds-actie="" id="tabLedenKnop" aria-controls="tabLeden" tabindex="-1" data-paneel="tabLeden" data-i18n="bo.tab.leden">Leden</button>
+    <button class="tab" type="button" role="tab" aria-selected="false" data-ds-actie="" id="tabBesluitenKnop" aria-controls="tabBesluiten" tabindex="-1" data-paneel="tabBesluiten" data-i18n="bo.tab.besluiten">Besluiten</button>
   </div>
 
   <!-- HET KOSTENBORD WAS NERGENS VANDAAN TE BEREIKEN. /apps/kosten.html
@@ -67,14 +45,15 @@
 
   <!-- #bord blijft de eerste eigen doos: de eigenaarszetel schuift zichzelf er
        vlak voor, en hoort dus binnen deze tab te landen. -->
-  <div id="tabBoard">
+  <div role="tabpanel" aria-labelledby="tabBoardKnop" id="tabBoard">
     <div id="bord"><p class="rtg-leeg" id="melding" data-i18n="bo.laden">Boardroom laden&hellip;</p></div>
   </div>
 
-  <div id="tabLeden" hidden>
+  <div role="tabpanel" aria-labelledby="tabLedenKnop" id="tabLeden" hidden>
     <section class="rtg-groep">
       <h2 data-i18n="lr.h">Het ledenregister</h2>
       <p class="rtg-uitleg" data-i18n="lr.sub">Alle leden op codenaam; de echte naam blijft in de kluis. Te ordenen op pas, geslacht, land, stad en op alfabet.</p>
+      <div class="burgerrecht-acties"><button type="button" data-ds-actie="" data-i18n="bo.filter" data-burgerrecht-doel="lrPas">Leden filteren</button></div>
       <div class="chips">
         <select class="rtg-veld" id="lrPas" aria-label="Pas"><option value="" data-i18n="lr.allepas">Alle passen</option></select>
         <select class="rtg-veld" id="lrGeslacht" aria-label="Geslacht"><option value="">m/v/x</option><option value="v">Vrouw</option><option value="m">Man</option><option value="x">X</option></select>
@@ -93,7 +72,7 @@
            kreeg, ziet deze rij niet. De server weigert het ook, maar een knop
            die altijd afketst is geen knop. -->
       <div class="rtg-rij" id="bzGeven" hidden>
-        <input class="rtg-veld h-flex1" id="bzCode" maxlength="60" data-i18n-ph="bz.ph" placeholder="Codenaam of sleutel van het lid">
+        <input class="rtg-veld burgerrecht-groei" id="bzCode" data-i18n-aria="bo.codeLabel" aria-label="Codenaam van het lid" maxlength="60" data-i18n-ph="bz.ph" placeholder="Codenaam of sleutel van het lid">
         <button class="rtg-knop vol" id="bzGeef" type="button" data-i18n="bz.geef">Geef een zetel</button>
       </div>
     </section>
@@ -105,7 +84,7 @@
       <h2 data-i18n="ku.h">Iemand in het kantoor</h2>
       <p class="rtg-uitleg" data-i18n="ku.sub">Een nieuwe medewerker koppelt de kantoorrol aan zijn eigen RTG-account met een uitnodiging van u: op zijn codenaam, een keer te gebruiken en zeven dagen geldig. De code ziet u hier een keer; geef hem op een veilige manier door.</p>
       <div class="rtg-rij">
-        <input class="rtg-veld h-flex1" id="kuCode" maxlength="60" data-i18n-ph="ku.ph" placeholder="Codenaam van de medewerker">
+        <input class="rtg-veld burgerrecht-groei" id="kuCode" data-i18n-aria="bo.uitnodigingLabel" aria-label="Codenaam van de medewerker" maxlength="60" data-i18n-ph="ku.ph" placeholder="Codenaam van de medewerker">
         <button class="rtg-knop vol" id="kuMaak" type="button" data-i18n="ku.maak">Maak een uitnodiging</button>
       </div>
       <p class="rtg-uitleg" id="kuUit" aria-live="polite"></p>
@@ -120,8 +99,8 @@
       <div id="dsGedeeld"><p class="rtg-leeg" data-i18n="ds.laden">Dozen laden&hellip;</p></div>
       <div id="dsEigen"></div>
       <div class="rtg-rij" id="dsGeven" hidden>
-        <input class="rtg-veld h-flex1" id="dsNaam" maxlength="40" data-i18n-ph="ds.ph" placeholder="Naam van de doos">
-        <input class="rtg-veld h-flex1" id="dsZaak" maxlength="40" data-i18n-ph="ds.zaakph" placeholder="Code van de zaak waar hij staat">
+        <input class="rtg-veld burgerrecht-groei" id="dsNaam" data-i18n-aria="bo.doosLabel" aria-label="Naam van de doos" maxlength="40" data-i18n-ph="ds.ph" placeholder="Naam van de doos">
+        <input class="rtg-veld burgerrecht-groei" id="dsZaak" data-i18n-aria="bo.zaakLabel" aria-label="Code van de zaak" maxlength="40" data-i18n-ph="ds.zaakph" placeholder="Code van de zaak waar hij staat">
         <button class="rtg-knop vol" id="dsGeef" type="button" data-i18n="ds.geef">Geef een eigen sleutel</button>
       </div>
       <p class="rtg-uitleg" id="dsUit" aria-live="polite"></p>
@@ -149,10 +128,11 @@
   <!-- Besluiten van de eigenaar die een scherm nodig hadden: het beslisgeheugen
        (C13) en de cadeaubon (C14). Gevuld door /apps/boardroom-besluiten.js;
        de server houdt de poort, dit is de etalage. -->
-  <div id="tabBesluiten" hidden>
+  <div role="tabpanel" aria-labelledby="tabBesluitenKnop" id="tabBesluiten" hidden>
     <section class="rtg-groep" id="bgSectie" hidden>
       <h2 data-i18n="bg.h">Het beslisgeheugen</h2>
       <p class="rtg-uitleg" data-i18n="bg.sub">Wat u besloot, op welke getallen, en wat u verwachtte. Na de termijn staat er per maat wat die werkelijk deed; er komt geen totaalcijfer, en waar toen of nu geen getal stond, staat de reden.</p>
+      <div class="burgerrecht-acties"><button type="button" data-ds-actie="" data-i18n="bo.voorbereiden" data-burgerrecht-doel="bgTekst">Besluit voorbereiden</button></div>
       <div id="bgNieuw"></div>
       <div id="bgLijst"><p class="rtg-leeg" data-i18n="bg.laden">Beslisgeheugen laden&hellip;</p></div>
     </section>
@@ -169,6 +149,9 @@
    die staan in de catalogus, niet in deze pagina. Hier staat alleen de tekst
    die de pagina zelf schrijft. */
 window.I18N = { en: {
+  'bo.spring':'Skip to content', 'bo.filter':'Filter members', 'bo.voorbereiden':'Prepare decision',
+  'bo.codeLabel':'Member codename', 'bo.uitnodigingLabel':'Employee codename',
+  'bo.doosLabel':'Device name', 'bo.zaakLabel':'Business code',
   'bo.terug':'← back to the app',
   'bo.h':'Your boardroom',
   'bo.sub':'Switch on what you use and off what you do not want. Sensitive sharing features are deliberately off by default. Your choices travel to all your devices, and what you switch off here really does close.',
@@ -202,7 +185,7 @@ window.I18N = { en: {
   'ez.geenvoorstel':'No proposal.', 'ez.geenai':'AI direction becomes available once an AI key is configured.',
   'ez.geenlog':'The fault warden has not had to act yet.',
   'ez.aiph':'For instance: switch Clips off for teenagers, or: give hospitality 10% commission.',
-  'bo.tab.board':'Boardroom', 'bo.tab.leden':'Members',
+  'bo.tab.board':'Boardroom', 'bo.tab.leden':'Members', 'bo.tab.besluiten':'Decisions',
   'lr.h':'The member register',
   'lr.sub':'Every member by codename; the real name stays in the vault. Sort by pass, gender, country, city and alphabet.',
   'lr.allepas':'All passes', 'lr.alleland':'All countries', 'lr.allestad':'All cities',
@@ -332,7 +315,8 @@ window.I18N = { en: {
     if (!lijst.length) { L.appendChild(el('p', 'rtg-leeg', T('lr.geen', 'Geen leden in deze selectie.'))); return; }
     // een lange lijst rolt in zijn eigen venster; de kaart eronder blijft bereikbaar
     var box = el('div');
-    box.style.cssText = 'max-height:18rem;overflow:auto;';
+    box.className = 'boardroom-register';
+    box.tabIndex = 0; box.setAttribute('role', 'region'); box.setAttribute('aria-label', T('lr.alfabet', 'Op alfabet'));
     lijst.forEach(function (m) {
       rij(box, m.codenaam, [m.pasNaam, m.geslachtNaam, m.stad, m.land].filter(Boolean).join(' · '));
     });
@@ -579,8 +563,19 @@ window.I18N = { en: {
         var aan = x === b;
         x.classList.toggle('aan', aan);
         x.setAttribute('aria-selected', aan ? 'true' : 'false');
+        x.tabIndex = aan ? 0 : -1;
         $(x.getAttribute('data-paneel')).hidden = !aan;
       });
+    });
+    bar.addEventListener('keydown', function (e) {
+      var knoppen = Array.from(bar.querySelectorAll('.tab'));
+      var i = knoppen.indexOf(e.target);
+      if (i < 0 || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+      e.preventDefault();
+      var richting = document.documentElement.dir === 'rtl' ? -1 : 1;
+      var volgende = e.key === 'Home' ? 0 : e.key === 'End' ? knoppen.length - 1 :
+        (i + (e.key === 'ArrowRight' ? richting : -richting) + knoppen.length) % knoppen.length;
+      knoppen[volgende].click(); knoppen[volgende].focus();
     });
     tabrijGebonden = true;
   }

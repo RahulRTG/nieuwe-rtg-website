@@ -3194,3 +3194,51 @@ niet alle fiscale handelingen, daadwerkelijke telefoongesprekken, EAP,
 Trust Anchor of het volledige platform voor productie. Geen merge of uitrol.
 
 De twee nieuwe browserproeven slagen opnieuw na build. Build, DS-controle (256 gemigreerde schermen) en alle 78 repositoryregels slagen. De bestaande melding over 912 verlopen APPWERKT-bewijzen blijft open. Deze lokale validatie is geen releasekwalificatie.
+
+## Boardroom en Kostprijs — 29 december 2026
+
+`boardroom.html` en `kosten.html` laden uitsluitend fonts en de centrale
+DS-root. De drie bestuursbladen (Boardroom, Leden en Besluiten), de persoonlijke
+ledenweergave en het kostenbord delen dunne scheidingen, rustige formulieren,
+subtiele RTG-accenten en één Edge. De bestaande eigenaarszetel blijft zijn
+centrale component gebruiken. Tabbladen zijn met pijltjestoetsen, Home en End
+bedienbaar; tabpanelen zijn aan hun labels gekoppeld. Brede kostentabellen en
+het ledenregister scrollen in een eigen, benoemd toetsenbordbereikbaar gebied.
+
+Edge biedt de zichtbare bestuursbladen, Leden filteren en Besluit voorbereiden.
+Op Kostprijs brengt het de gebruiker naar Tarief, Nota, Factuur of Relatie
+voorbereiden. Dit verplaatst uitsluitend de focus naar de bestaande invoer.
+Bedragen, economische grenzen, bronvermeldingen, bevoegdheden en passkey-
+bevestiging blijven bij de oorspronkelijke domeincontrollers en server.
+Gasten en gewone leden krijgen geen bestuurlijke werkbladen of kostenlink.
+
+Bij een maandwissel verdwijnt het oude kostenformulier direct. Een vertraagd
+antwoord uit een eerdere laadgeneratie kan de nieuwe maand niet meer
+overschrijven, ook niet via de foutafhandeling. Dit voorkomt dat de zichtbare
+maand en de gegevens waarop iemand handelt uiteenlopen.
+
+Lokale validatie: 46 unieke tests geslaagd — twee nieuwe browserproeven in
+`bestuurswerk-ds.e2e.js`, drie bestaande browserproeven in `kosten.e2e.js` en
+`boardroombesluiten.e2e.js`, plus 41 regressietests in `kosten.test.js`,
+`kostenperiode.test.js`, `kostenvooruitblik.test.js`, `boardroom.test.js` en
+`boardroom-poort.test.js`. De nieuwe proeven toetsen 390/820/1440 px, drie modi,
+RTL, 200% tekst voor de werkbladen en ledenweergave, de eigenaarspoort,
+voorbereiden zonder mutatie, echte tariefopslag en teruglezen, een daadwerkelijk
+vastgelegd besluit en vertraagde maandantwoorden. De bestaande besluitproef
+controleert tevens intrekking met reden en de passkeyceremonie voor de
+cadeaubon. Bewijs: `.review/bestuur-browser-final.log` en
+`.review/bestuur-regressie.log`; schermafbeeldingen:
+`.review/bestuur-beelden/boardroom-*.png` en `kosten-*.png`.
+
+Deze migratie kwalificeert de genoemde presentatie en lokale ketens. Zij
+bewijst geen nieuwe financiële bevoegdheid, EAP-kwalificatie, Trust Anchor-
+productiekwalificatie of volledige toetsing van alle bestuursmutaties.
+
+De nieuwe browserproeven slagen opnieuw na de definitieve build, inclusief
+Engelse Edge-labels en vertaalde veldnamen. De bestaande vertaallaag draagt
+ook de nieuwe teksten; de taalnorm is niet verruimd. DS-controle meet 258
+volledig aangesloten HTML-schermen; 74 van de oorspronkelijke 332 resteren.
+
+Build, DS-controle en alle 78 repositoryregels slagen. De bestaande melding
+over 912 verlopen APPWERKT-bewijzen blijft open. Geen merge of uitrol;
+productiekwalificatie blijft afzonderlijk vereist.

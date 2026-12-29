@@ -213,7 +213,9 @@
     "belastingkantoor",
     "overheidswerk",
     "overheid",
-    "service"
+    "service",
+    "kosten",
+    "boardroom"
   ],
   "themabaar": [
     "--ds-grond",
@@ -566,6 +568,8 @@
     "public/apps/overheidspda.html": "test/overheidswerk-ds.e2e.js",
     "public/apps/belastingkantoor.html": "test/overheidswerk-ds.e2e.js",
     "public/apps/overheid.html": "test/overheid-ds.e2e.js",
-    "public/apps/service.html": "test/service-ds.e2e.js"
+    "public/apps/service.html": "test/service-ds.e2e.js",
+    "public/apps/kosten.html": "test/bestuurswerk-ds.e2e.js",
+    "public/apps/boardroom.html": "test/bestuurswerk-ds.e2e.js"
   }
 }

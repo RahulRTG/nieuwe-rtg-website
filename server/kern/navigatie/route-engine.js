@@ -1,6 +1,7 @@
 /* De eigen premium routeberekening. Los van bestemmingen, kaarttekenen en
    partnerinvoer zodat het bronbestand van het navigatiedomein klein blijft. */
 'use strict';
+const { demoAan } = require('../demostand');
 
 module.exports = function maakRouteEngine({ MODI, LANGS_M, GRID, POI, crypto, haversine,
   flitsRond, partners, meters, snap, zoek, stappenVan, intelligence, netwerk }) {
@@ -37,8 +38,8 @@ module.exports = function maakRouteEngine({ MODI, LANGS_M, GRID, POI, crypto, ha
       eta[k] = k === m || zelfdeVoertuig ? meting.etaMin : Math.max(1, Math.round(afstandM / MODI[k] / 60));
     }
     const langs = {
-      laad: langsRoute(schoon, POI.laad.map(p => ({ ...p, laag: 'laad', afstandM: 0 }))),
-      tank: langsRoute(schoon, POI.tank.map(p => ({ ...p, laag: 'tank' }))),
+      laad: langsRoute(schoon, (demoAan() ? POI.laad : []).map(p => ({ ...p, laag: 'laad', afstandM: 0 }))),
+      tank: langsRoute(schoon, (demoAan() ? POI.tank : []).map(p => ({ ...p, laag: 'tank' }))),
       flits: flits.filter(f => schoon.some(q => haversine(f, q) <= LANGS_M)),
       partners: partnerSignalen.filter(f => schoon.some(q => haversine(f, q) <= (f.straalM || LANGS_M)))
     };

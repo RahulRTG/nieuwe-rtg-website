@@ -92,6 +92,7 @@ app.post('/api/bezorg/bestel', auth, (req, res) => {
     pickup: pickupCode(),   // bonnummer; de afhaalcode is kern/afhaalcode.js
     supplierCode: s.code, supplierName: s.name, type: s.type,
     customerTier: req.session.tier, customerKey: req.session.key, customerCodename: codename,
+    ...(req.session.contractOnbekend ? { koperOnbekend: true } : {}),
     items, total, ...merk,
     ...(servicekosten ? { servicekosten } : {}),   // een lid krijgt geen veld, geen nul
     levering, adres, geo,

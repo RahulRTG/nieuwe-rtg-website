@@ -3,14 +3,14 @@
    boekingen en personal-trainingverzoeken. Opslag in db.data.fitclub[code]. */
 
 const { MAX_LIJST, TIJD, DATUM, maakHulp } = require('../genrehulp');
-const LIDSOORTEN = { __proto__: null, maand: 89, jaar: 890, dag: 25 };
+const LIDSOORTEN = { maand: 89, jaar: 890, dag: 25 };
 
 module.exports = ({ db, save, crypto, schoon }) => {
-  const { nu, vandaag, id, pas, cap, bak } = maakHulp({ db, save, crypto });
+  const { nu, vandaag, id, pas, cap, zaakbak } = maakHulp({ db, save, crypto, schoon });
 
   function demoFit() {
     return {
-      naam: 'Fortia Club', baanUurprijs: 24, lidSoorten: LIDSOORTEN,
+      naam: 'Fortia Club', baanUurprijs: 24, lidSoorten: { ...LIDSOORTEN },
       leden: [
         { id: 'f1', naam: 'Lotte Vermeer', soort: 'jaar', pas: 'F-2A41', binnen: false, sinds: '2026-01-12' },
         { id: 'f2', naam: 'Daan Kuipers', soort: 'maand', pas: 'F-9C07', binnen: false, sinds: '2026-05-03' },
@@ -27,7 +27,7 @@ module.exports = ({ db, save, crypto, schoon }) => {
       baanboekingen: [], checkins: [], pt: []
     };
   }
-  const fitVan = bak('fitclub', demoFit);
+  const { zaakVan: fitVan, inrichting } = zaakbak('fitclub', 'fitclub', demoFit);
 
   function fitOverzicht(code) {
     const c = fitVan(code);
@@ -50,13 +50,15 @@ module.exports = ({ db, save, crypto, schoon }) => {
   function lidMaak(code, b) {
     const c = fitVan(code);
     const naam = schoon(b.naam, 60);
-    const soort = LIDSOORTEN[b.soort] != null ? b.soort : null;
+    const soort = ['dag', 'maand', 'jaar'].includes(b.soort) ? b.soort : null;
     if (!naam) return { status: 400, error: 'Hoe heet het nieuwe lid?' };
     if (!soort) return { status: 400, error: 'Kies dag, maand of jaar.' };
+    const prijs = (c.lidSoorten || {})[soort];
+    if (prijs == null) return { status: 409, error: 'Vul eerst de prijs van dit lidmaatschap in bij Inrichting.' };
     if (c.leden.find(l => l.naam.toLowerCase() === naam.toLowerCase())) return { status: 409, error: naam + ' is al lid van de club.' };
     const lid = { id: id('f'), naam, soort, pas: pas('F'), binnen: false, sinds: vandaag() };
     c.leden.unshift(lid); cap(c.leden, 500); save();
-    return { ok: true, lid, prijs: LIDSOORTEN[soort] };
+    return { ok: true, lid, prijs };
   }
   function checkZet(code, lidId, binnen) {
     const c = fitVan(code);
@@ -82,6 +84,7 @@ module.exports = ({ db, save, crypto, schoon }) => {
     const c = fitVan(code);
     const baan = c.banen.find(x => x.id === String(b.baanId || ''));
     if (!baan) return { status: 404, error: 'Deze baan bestaat niet.' };
+    if (c.baanUurprijs == null) return { status: 409, error: 'Vul eerst de baanprijs per uur in bij Inrichting.' };
     const naam = schoon(b.naam, 60);
     const datum = String(b.datum || '').slice(0, 10), van = String(b.van || ''), tot = String(b.tot || '');
     if (!naam) return { status: 400, error: 'Op welke naam staat de baan?' };
@@ -112,5 +115,5 @@ module.exports = ({ db, save, crypto, schoon }) => {
     return { ok: true, aanvraag: p };
   }
 
-  return { fitclub: { overzicht: fitOverzicht, lidMaak, checkZet, lesIn, baanBoek: fitBaanBoek, ptVraag, ptStatus } };
+  return { fitclub: { inrichting, overzicht: fitOverzicht, lidMaak, checkZet, lesIn, baanBoek: fitBaanBoek, ptVraag, ptStatus } };
 };

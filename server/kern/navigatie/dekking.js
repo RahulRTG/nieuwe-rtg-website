@@ -13,12 +13,13 @@
    een, en iedereen leest hem hiervandaan: de kern voor zijn weigeringen, het
    scherm voor wat het mag beweren.
 
-   BUITEN NEDERLAND VERANDERT ER NIETS. Daar IS het eigen net alles wat er is,
-   en dan heet het ook zo (`demonstratie`) in plaats van dat het zich voordoet
-   als landsdekking. */
+   BUITEN DE DEKKING is het eigen raster alles wat er is, en dat raster heeft
+   bedachte straten. In Magnaat Test heet het dan `demonstratie`; een echt lid
+   krijgt te horen dat hier nog geen kaart is. */
 'use strict';
 
 const { binnenNederland } = require('./nederland');
+const { demoAan } = require('../demostand');
 const gebieden = require('./gebieden');
 
 /* Een weigering zegt wat er ontbreekt EN hoe het goedkomt. Zonder dat tweede
@@ -78,7 +79,8 @@ function netVoor(nederland, hier, gebiedNet) {
   if (gebiedNet && gebiedNet.net) return 'gebied';
   if (inNLZonderNet(nederland, hier)) return 'geen';
   if (gebiedNet) return 'gebied-geen';
-  return 'demonstratie';
+  // het raster heeft bedachte straten: buiten Magnaat Test is hier geen kaart
+  return demoAan() ? 'demonstratie' : 'gebied-geen';
 }
 
 /* De dekkingsregel voor navStatus. Geeft `net`, `routeerbaarHier`, `netReden`

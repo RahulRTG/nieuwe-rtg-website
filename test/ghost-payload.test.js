@@ -1,6 +1,7 @@
 /* Broncompatibiliteit, geen browserbewijs: voer echte kernuitvoer door de
    validator die het scherm gebruikt. De kern rekent op expliciete testdata. */
 'use strict';
+process.env.RTG_MAGNAAT_TEST = '1';   // het rekenmodel bestaat alleen in Magnaat Test
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

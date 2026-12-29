@@ -40,6 +40,7 @@
       (o.terug ? '<div class="mini"><b>Je leraar schreef:</b><div class="ds-schooltekst">' + esc(o.terug) + '</div></div>' : '') +
       (o.beoordeling ? '<div class="mini">' + (o.beoordeling.cijfer ? '<b>Cijfer: ' + o.beoordeling.cijfer + '</b>' : '') +
         (o.beoordeling.feedback ? '<div class="ds-schooltekst">' + esc(o.beoordeling.feedback) + '</div>' : '') + '</div>' : '') +
+      BIJ.gesproken(sleutel, o) +
       o.vanKlasgenoten.map(function (f) {
         return '<div class="mini h-my35"><b>Een klasgenoot vond sterk:</b> ' + esc(f.sterk) + '<br><b>Tip:</b> ' + esc(f.tip) + '</div>';
       }).join('') +

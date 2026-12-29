@@ -144,7 +144,7 @@ test('de host ziet de aanvraag op zijn bord en accepteert; de gast checkt in en 
   assert.match(inChk.body.boeking.deurcode, /^\d{6}$/, 'na check-in staat de keyless deurcode klaar');
   const uit = await api('/api/thuis/checkuit', { ref: aanvraagRef }, gastLid.token);
   assert.equal(uit.body.boeking.status, 'uitgecheckt');
-  assert.equal(uit.body.boeking.uitbetaling.status, 'gepland', 'de uitbetaling staat gepland, nooit "verwerkt"');
+  assert.equal(uit.body.boeking.uitbetaling.status, 'zelf-afspreken', 'RTG belooft geen uitbetaling die niemand doet');
 });
 
 test('reviews twee kanten op, een keer per kant; het huis krijgt zijn rating', async () => {
@@ -322,5 +322,5 @@ test('het hostbord: wie binnen is staat bovenaan en valt er niet af, en de deurc
   assert.equal(thuis.thuisHostBord('Co').komend[0].ref, binnen.ref);
   assert.equal(thuis.thuisCheckuit('Vreemde', binnen.ref).status, 404);
   const uit = thuis.thuisCheckuit('Co', binnen.ref);
-  assert.deepEqual([uit.ok, uit.boeking && uit.boeking.status, uit.boeking && uit.boeking.uitbetaling.status], [true, 'uitgecheckt', 'gepland']);
+  assert.deepEqual([uit.ok, uit.boeking && uit.boeking.status, uit.boeking && uit.boeking.uitbetaling.status], [true, 'uitgecheckt', 'zelf-afspreken']);
 });

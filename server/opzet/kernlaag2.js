@@ -52,8 +52,8 @@ Object.assign(kern, require('../kern/reisbieb').maakReisBieb({ db, save }));
    gezinsapps van de stichting; de kern staat hier al zodat de Mall
    (routes/member) hem ook kan tonen. */
 Object.assign(kern, require('../kern/rtfbieb').maakRtfBieb({ db, save }));
-/* De Geloof & Wijsheid-Bibliotheek (kern/geloofbieb.js): een miljoen boeken en
-   apps over alle religies en levensbeschouwingen, als gelijken naast elkaar,
+/* De Geloof & Wijsheid-Bibliotheek (kern/geloofbieb.js): korte leesbare teksten
+   uit vele religies en levensbeschouwingen, als gelijken naast elkaar,
    respectvol en gratis; met dezelfde leeftijdspoort als de app-bibliotheek. */
 Object.assign(kern, require('../kern/geloofbieb').maakGeloofBieb({ db, save }));
 /* Het RTF-kantoor (kern/rtfkantoor.js): het eigen kantoor van de stichting,

@@ -417,9 +417,9 @@ test('10b. RTG Thuis: de datum zegt of een verblijf begon, en niet of iemand op 
   assert.deepEqual(alsGast.stand(), { bezig: 'ingecheckt', vandaag: 'ingecheckt', vertrekt: 'ingecheckt', voorbij: 'ingecheckt', morgen: 'geannuleerd' });
   assert.deepEqual([alsGast.uit.voorbij.terugPct, alsGast.uit.voorbij.deurcode, alsGast.uit.morgen.terugPct], [undefined, null, 0], 'streng: een dag vooraf geeft niets terug, en wie al vertrokken is heeft geen deurcode meer nodig');
   assert.ok(Object.values(alsGast.uit).every((b) => b.gast === WEG));
-  // zij kan het zelf niet meer afronden, ook niet wat al voorbij was: dan kreeg de verhuurder zijn geld nooit
+  // zij kan het zelf niet meer afronden, ook niet wat al voorbij was: dan bleef het verblijf voor de verhuurder open staan
   for (const naam of ['bezig', 'voorbij']) assert.equal(alsGast.thuis.thuisCheckuit('Cor de Host', alsGast.uit[naam].ref).ok, true, 'de verhuurder checkt haar uit: ' + naam);
-  assert.equal(alsGast.uit.voorbij.uitbetaling.status, 'gepland');
+  assert.equal(alsGast.uit.voorbij.uitbetaling.status, 'zelf-afspreken', 'RTG belooft geen uitbetaling die niemand uitvoert');
 });
 
 /* ---------- De Salon ---------- */

@@ -5,7 +5,7 @@
 window.SPart = window.SPart || {};
 (function () {
   'use strict';
-  var SOORT = { uitleg: 'Uitleg', link: 'Link', doel: 'Leerdoel', opdracht: 'Opdracht' };
+  var SOORT = { uitleg: 'Uitleg', link: 'Link', doel: 'Leerdoel', opdracht: 'Opdracht', casus: 'Praktijkcasus' };
 
   function opties(x, gekozen) {
     var groepen = {}, esc = x.esc;
@@ -19,7 +19,7 @@ window.SPart = window.SPart || {};
     return '<div class="item"><details><summary><b>' + esc(l.titel) + '</b> <span class="stil">van ' + esc(l.door) + '</span></summary>' + (l.intro ? '<p class="stil">' + esc(l.intro) + '</p>' : '') +
       l.stukken.map(function (s) {
         return '<div class="h-my40"><b>' + esc(s.titel) + '</b> <span class="stil">' + SOORT[s.soort] + (s.gebruik ? ', van ' + esc(s.gebruik.houder) : '') + '</span>' +
-          (s.tekst ? '<div class="ds-schooltekst">' + esc(s.tekst) + '</div>' : '') + (s.url ? '<div><a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.url) + '</a></div>' : '') + '</div>';
+          (s.tekst ? '<div class="ds-schooltekst">' + esc(s.tekst) + '</div>' : '') + (s.url ? '<div><a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.url) + '</a></div>' : '') + (s.casus ? window.SPart.lescasus.lezen(s) : '') + '</div>';
       }).join('') + '</details><span>' + (j ? '<button class="knop" type="button" data-lesop="' + i + '|' + j + '">Hoger</button> ' : '') +
       '<button class="knop" type="button" data-lesweg="' + i + '|' + j + '">Haal eruit</button></span></div>';
   }

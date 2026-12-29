@@ -62,6 +62,7 @@ function maakVoorzieningen() {
   };
   const FOTO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
   // een Word-bestand van een alinea, gemaakt met de schrijver van RTG Office
+  const OPNAME = 'data:audio/webm;base64,' + Buffer.from('1a45dfa380185380678a1654ae6b85ae83838102', 'hex').toString('base64'); // het kleinste geluidsspoor dat de keuring herkent
   const VRAGEN = 'data:text/xml;base64,' + Buffer.from('<quiz><question type="shortanswer"><questiontext><text>2 + 2 =</text></questiontext><answer fraction="100"><text>4</text></answer></question></quiz>').toString('base64');
   const WORD = 'data:application/zip;base64,' + require('../../server/kern/office/zip').pak({
     'word/document.xml': '<w:document xmlns:w="w"><w:body><w:p><w:r><w:t>Een korte uitleg.</w:t></w:r></w:p></w:body></w:document>' }).toString('base64');
@@ -112,10 +113,16 @@ function maakVoorzieningen() {
     [p('opdracht/bijlage/kies')]: vak(async (x) => Object.assign({ dataUrl: FOTO, opdrachtId: (await x.roep('/school/opdracht/maak',
       Object.assign({ titel: vers('opdracht'), uitleg: 'Maak een foto.', magBijlagen: true }, x.leraar))).opdracht.id }, (await x.kinderen())[0])),
     [p('directie/bijlagetermijn')]: vak(async (x) => ({ schoolCode: x.w.schoolCode, beheerToken: x.w.schoolBeheerToken, dagen: 365 })),
+    [p('watals')]: vak(async (x) => ({ schoolCode: x.w.schoolCode, beheerToken: x.w.schoolBeheerToken, soort: 'leerlingen', procent: 10 })),
     [p('opdracht/bijlage/weg')]: vanKind,
     [p('opdracht/bijlage/toon')]: vanKind,
     [p('opdracht/bijlage/wis')]: vanLeraar,
     [p('opdracht/bijlage/lees')]: vanLeraar,
+    [p('opdracht/feedback-opname')]: vak(async (x) => {
+      const { opdrachtId } = await ingeleverd(x);
+      const o = (await x.roep('/school/opdracht/lijst', x.leraar)).opdrachten.find(q => q.id === opdrachtId);
+      return { opdrachtId, inzendingId: o.inzendingen[0].id, over: 'Ik zeg dat het goed is.', dataUrl: OPNAME };
+    }),
     [p('opdracht/beoordeel')]: vak(async (x) => {
       const { opdrachtId } = await ingeleverd(x);
       const o = (await x.roep('/school/opdracht/lijst', x.leraar)).opdrachten.find(q => q.id === opdrachtId);
@@ -167,6 +174,11 @@ function maakVoorzieningen() {
     [p('module/weg')]: vak(async (x) => ({ moduleId: (await module(x)).id })),
     [p('module/kopieer')]: vak(async (x) => ({ moduleId: (await module(x)).id, vanKlas: x.w.klasCode })),
     [p('module/stuk-af')]: vak(async (x) => { const m = await module(x); return Object.assign({ moduleId: m.id, stukId: m.stukken[0].id, af: true }, (await x.kinderen())[0]); }),
+    [p('module/casus')]: vak(async (x) => {
+      const m = (await x.roep('/school/module/maak', Object.assign({ titel: vers('casus'), zichtbaar: true, stukken: [{ soort: 'casus', titel: 'Aan de balie', casus: { begin: 'Er komt iemand binnen.',
+        stappen: [{ vraag: 'Wat doe je?', keuzes: [{ tekst: 'Groeten', gevolg: 'Zij groet terug.', goed: true }, { tekst: 'Niets', gevolg: 'Zij loopt weg.' }] }] } }] }, x.leraar))).module;
+      return Object.assign({ moduleId: m.id, stukId: m.stukken[0].id, keuzes: [0] }, (await x.kinderen())[0]);
+    }),
     [p('toets/aanpassing')]: vak(async (x) => {
       const t = (await x.roep('/school/toets/maak', Object.assign({ soort: 'so', naam: vers('toets'), doelen: ['rekenen.g3.optellen-tot-20'], perDoel: 2, minuten: 10 }, x.leraar))).toets;
       return { toetsId: t.id, leerling: (await x.kinderen())[0].sleutel, extraMinuten: 5 };

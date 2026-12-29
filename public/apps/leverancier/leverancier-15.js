@@ -11,16 +11,18 @@
         const f = finData;
         if (finMsg){ html += '<div class="tkc s-9ncju4">'+finMsg+'</div>'; }
         // De onderste streep bovenaan: wat blijft er deze maand over? Omzet min de
-        // af te dragen btw en de loonkosten. RTG houdt niets in (0% commissie).
+        // af te dragen btw, de loonkosten en de commissie volgens de verkoopafspraak.
         const omzetMaand = (f.btw || []).reduce((s2, r) => s2 + (r.omzet || 0), 0);
         const loonTot = (f.personeel && f.personeel.totaal) || 0;
-        const nettoOver = Math.round((omzetMaand - (f.btwTotaal || 0) - loonTot) * 100) / 100;
+        const comMaand = ((f.commissie || {}).commissieCenten || 0) / 100;
+        const nettoOver = Math.round((omzetMaand - (f.btwTotaal || 0) - loonTot - comMaand) * 100) / 100;
         html += '<div class="tkc s-9ncju4"><h3>'+T('fn.netto','Wat u overhoudt')+' ('+f.maand+')</h3>'+
-          '<div class="st-row"><span>'+T('fn.omzetmaand','Omzet deze maand')+'<span class="sub">'+T('fn.nulcom','RTG rekent 0% commissie')+'</span></span><b>'+eur(omzetMaand)+'</b></div>'+
+          '<div class="st-row"><span>'+T('fn.omzetmaand','Omzet deze maand')+'<span class="sub">'+T('fn.nulcom','voor aftrek van RTG-commissie')+'</span></span><b>'+eur(omzetMaand)+'</b></div>'+
           '<div class="st-row"><span>'+T('fn.minbtw','Af te dragen btw')+'</span><b class="s-popvjv">- '+eur(f.btwTotaal || 0)+'</b></div>'+
           '<div class="st-row"><span>'+T('fn.minloon','Loonkosten')+'</span><b class="s-popvjv">- '+eur(loonTot)+'</b></div>'+
+          (f.commissie ? '<div class="st-row"><span>'+T('fn.mincom','RTG-commissie')+'<span class="sub">'+T('fn.mincom.s','zonder btw')+'</span></span><b class="s-popvjv">- '+eur(comMaand)+'</b></div>' : '')+
           '<div class="st-row" style="border-top:1px solid var(--line);"><span><b>'+T('fn.overhoudt','Blijft over (indicatie)')+'</b></span><b class="s-hmoqdt">'+eur(nettoOver)+'</b></div>'+
-          '<div class="tkc-who">'+T('fn.netto.s','Indicatie vóór inkoop, huur en overige kosten. Uw omzet is volledig van u; RTG houdt niets in.')+'</div>'+
+          '<div class="tkc-who">'+T('fn.netto.s','Indicatie vóór inkoop, huur en overige kosten. Bij RTG Pay gaat ook het tarief van de betaaldienst eraf.')+'</div>'+
           '<div class="s-1cjkjh8">'+
           '<button class="obtn" id="fnPdf">⤓ '+T('fn.exportpdf','Overzicht (PDF)')+'</button>'+
           '<button class="obtn" id="fnCsv">⤓ '+T('fn.exportcsv','Boekhouding (CSV)')+'</button></div></div>';
@@ -28,7 +30,7 @@
           '<div class="tkc-who">'+T('fn.land.s','Het land bepaalt de btw-tarieven, werkgeverslasten en aangifteregels; het uurloon voedt de personeelskosten.')+'</div>'+
           '<div class="s-ve9i1u">'+
           '<select class="st-in s-7tta5" id="fnLand">'+f.landen.map(l=>'<option value="'+l.code+'"'+(l.code===f.land?' selected':'')+'>'+l.naam+'</option>').join('')+'</select>'+
-          '<input class="st-in s-jwrt7e" id="fnUur" type="number" step="0.5" value="'+f.personeel.uurloon+'" placeholder="€/uur">'+
+          '<input class="st-in s-jwrt7e" id="fnUur" type="number" step="0.5" value="'+(f.personeel.uurloon||'')+'" placeholder="€/uur">'+
           '<button class="obtn primary" id="fnSave">'+T('fn.save','Opslaan')+'</button></div></div>';
         html += '<div class="tkc"><h3>'+T('fn.btw','Btw deze maand')+' ('+f.maand+')</h3>'+
           (f.btw.length ? f.btw.map(r =>
@@ -36,9 +38,10 @@
             '<b class="s-12itpbj">'+eur(r.btw)+'</b></div>').join('')
             : '<div class="tkc-who">'+T('fn.geenomzet','Nog geen omzet deze maand.')+'</div>')+
           '<div class="st-row" style="border-top:1px solid var(--line);"><span><b>'+T('fn.afdragen','Af te dragen btw')+'</b></span><b class="s-12itpbj">'+eur(f.btwTotaal)+'</b></div></div>';
+        html += afspraakKaart(); // zie leverancier-12a4.js
         html += btwKaart(); // de aangifte zelf; zie leverancier-12a.js
         html += '<div class="tkc"><h3>'+T('fn.personeel','Personeelskosten')+' ('+f.maand+')</h3>'+
-          '<div class="st-row"><span>'+T('fn.uren','Geklokte uren')+' × € '+f.personeel.uurloon+'<span class="sub">'+f.personeel.uren+' '+T('fn.uur','uur')+'</span></span><b>'+eur(f.personeel.bruto)+'</b></div>'+
+          '<div class="st-row"><span>'+T('fn.uren','Geklokte uren')+(f.personeel.uurloon ? ' × € '+f.personeel.uurloon : ' · '+T('fn.geenuur','vul eerst een uurloon in'))+'<span class="sub">'+f.personeel.uren+' '+T('fn.uur','uur')+'</span></span><b>'+eur(f.personeel.bruto)+'</b></div>'+
           '<div class="st-row"><span>'+T('fn.lasten','Werkgeverslasten')+'<span class="sub">~'+f.personeel.lastenPct+'% ('+f.landNaam+')</span></span><b>'+eur(f.personeel.lasten)+'</b></div>'+
           (f.personeel.vakantiegeld ? '<div class="st-row"><span>'+T('fn.vak','Vakantiegeldreserve')+'<span class="sub">'+f.personeel.vakantiegeldPct+'%</span></span><b>'+eur(f.personeel.vakantiegeld)+'</b></div>' : '')+
           '<div class="st-row" style="border-top:1px solid var(--line);"><span><b>'+T('fn.totaal','Totale loonkosten')+'</b></span><b class="s-12itpbj">'+eur(f.personeel.totaal)+'</b></div>'+

@@ -10,38 +10,8 @@ module.exports = (ctx) => {
   const { db, save, findSupplier, notify, notifySupplier, sseToSupplier, sseToOffice, sseToCustomer,
     ticketsVoorSlot, orderMetRef, boekingMetRef, id, nu, payVan } = ctx;
 
-  /* GELD TERUG, EN ALLEEN VOOR WAT ECHT IS BETAALD.
-
-     Deze functie zette `paid = false, refunded = true` en meldde "€ x retour" --
-     zonder dat er ooit iets was overgemaakt. Dat kon, want de betaalpaden
-     verplaatsten zelf ook geen geld. Nu ze dat wel doen, zou dezelfde regel het
-     omgekeerde betekenen: de zaak houdt het geld en het lid krijgt een bericht
-     dat het terug is.
-
-     De marker `payBetaaldCenten` bepaalt of er iets te boeken valt. Dat is met
-     opzet en niet `paid`: transacties van VOOR deze ronde en paden die nog niet
-     via RTG Pay lopen (een ticket, een boeking) dragen hem niet, en die horen
-     zich precies te gedragen zoals ze deden. Wie zo'n pad omzet, zet de marker
-     en krijgt de terugweg cadeau.
-
-     De codenaam komt van de TRANSACTIE en niet uit de sessie: het geld hoort
-     terug naar de wallet waar het vandaan kwam, ook als het lid inmiddels een
-     andere codenaam draagt. */
-  async function geldTerug(item, oms) {
-    if (item.payBetaaldCenten == null) return { ok: true, overgeslagen: true };
-    const pay = typeof payVan === 'function' ? payVan() : null;
-    if (!pay || !pay.terugZaak) return { ok: true, overgeslagen: true };
-    const r = await pay.terugZaak({
-      codenaam: item.customerCodename, supplierCode: item.supplierCode,
-      centen: item.payBetaaldCenten, bijlageCenten: item.payBijgelegdCenten || 0,
-      oms, ref: item.ref, idem: 'terug:' + item.ref
-    });
-    if (r.error) return r;
-    item.payTerugCenten = r.terugCenten;
-    item.payBetaaldCenten = null;   // een bon gaat maar een keer retour
-    item.payBijgelegdCenten = null;
-    return r;
-  }
+  /* Geld terug, alleen voor wat echt via RTG is betaald: zie ../../pay/bonterug.js. */
+  const geldTerug = (item, oms) => require('../../pay/bonterug').bonTerug(typeof payVan === 'function' ? payVan() : null, item, oms);
 
   /* ---- 2. annuleren door het lid ----
      Terugbetaalregels: een betaalde annulering spiegelt de refund-flow van de

@@ -1,7 +1,8 @@
 /* De RTG App-Bibliotheek: de ECHTE apps van het RTG-ecosysteem. Geen verzonnen
    namen en geen lege inhoud meer -- elke tegel opent een bestaande, werkende
    pagina. De vaste catalogus staat in ./appcatalogus-data.js; daarnaast komen de
-   door de RTG Werkplaats gepubliceerde apps erbij (de overlay in
+   door de RTG Werkplaats gedeelde PLANNEN erbij; die heten ook zo en gaan niet
+   op een startscherm (de overlay in
    db.data.appbiebExtra). Alles is voor leden inbegrepen bij de pas (ledenprijs 0);
    de RTFoundation-apps zijn voor iedereen gratis.
 
@@ -19,7 +20,7 @@ const TOTAAL = APPS.length;
 
 // de pseudo-categorie waaronder de door de RTG Werkplaats gepubliceerde apps en
 // bibliotheek-materialen verschijnen (de Werkplaats schrijft db.data.appbiebExtra)
-const WERKPLAATS_CAT = { id: 'werkplaats', label: 'Uit de Werkplaats', icon: 'ster' };
+const WERKPLAATS_CAT = { id: 'werkplaats', label: 'Plannen uit de Werkplaats', icon: 'ster' };
 
 function maakAppbieb({ db, save }) {
   const eigen = require('./eigencollectie')({ db, domein: 'kern/appbieb', bezit: { appInstallaties: 'kaart' } });
@@ -35,9 +36,9 @@ function maakAppbieb({ db, save }) {
     return {
       id: String(o.id), naam: String(o.naam || 'RTG Werkplaats-app').slice(0, 120),
       categorie: WERKPLAATS_CAT.id, categorieLabel: WERKPLAATS_CAT.label, icon: String(o.icon || WERKPLAATS_CAT.icon),
-      plank: o.plank === 'bieb' ? 'bieb' : 'winkel', plankLabel: o.plank === 'bieb' ? 'Bibliotheek' : 'App Store',
-      url: null, wereld: 'rtg', bron: 'werkplaats', ledenprijsCenten: 0,
-      uitleg: String(o.uitleg || 'Gemaakt in de RTG Werkplaats; voor RTG-leden inbegrepen bij de pas.').slice(0, 260)
+      plank: o.plank === 'bieb' ? 'bieb' : 'winkel', plankLabel: 'Plan, nog niet te gebruiken',
+      plan: true, url: null, wereld: 'rtg', bron: 'werkplaats', ledenprijsCenten: 0,
+      uitleg: String(o.uitleg || 'Een plan uit de RTG Werkplaats.').slice(0, 260)
     };
   }
   const overlayLijst = () => overlayRuw().map(overlayApp).filter(Boolean);
@@ -50,7 +51,7 @@ function maakAppbieb({ db, save }) {
     const ov = overlayLijst();
     const cats = CATEGORIEEN.map(c => ({ id: c.id, label: c.label, icon: c.icon, aantal: PER_CAT_TELLING[c.id] || 0 }));
     if (ov.length) cats.push({ id: WERKPLAATS_CAT.id, label: WERKPLAATS_CAT.label, icon: WERKPLAATS_CAT.icon, aantal: ov.length });
-    return { totaal: TOTAAL + ov.length, categorieen: cats };
+    return { totaal: TOTAAL, categorieen: cats };
   }
 
   // de apps die bij dit filter horen (vaste catalogus + overlay), gesorteerd op naam
@@ -80,6 +81,7 @@ function maakAppbieb({ db, save }) {
   function installeer(key, id) {
     const app = appVan(id);
     if (!app) return { status: 404, error: 'Deze app bestaat niet in de bibliotheek.' };
+    if (!app.url) return { status: 400, error: 'Dit is een plan uit de Werkplaats. De app bestaat nog niet.' };
     const mijn = rij(key);
     if (mijn.includes(app.id)) return { status: 200, ok: true, app, alGeinstalleerd: true, aantal: mijn.length };
     if (mijn.length >= 500) return { status: 400, error: 'Het maximum van 500 apps op je startscherm is bereikt; verwijder er eerst een.' };

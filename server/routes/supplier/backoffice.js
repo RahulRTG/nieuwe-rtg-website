@@ -101,7 +101,7 @@ app.post('/api/supplier/backoffice', supplierAuth, (req, res) => {
     : alerts.length
       ? (en ? 'Nothing is stuck; ' + alerts.length + ' routine item(s) remain.' : 'Niets loopt vast; nog ' + alerts.length + ' routinepunt(en).')
       : (en ? 'Everything is running smoothly.' : 'Alles loopt.'));
-  zin.push(en ? 'RTG charges 0% commission: this revenue is fully yours.' : 'RTG rekent 0% commissie: deze omzet is volledig van u.');
+  zin.push(en ? 'What RTG deducts is in your sales agreement under Accounting. With RTG Pay the payment service fee is deducted too.' : 'Wat RTG inhoudt, staat bij Boekhouding in uw verkoopafspraak. Bij RTG Pay gaat ook het tarief van de betaaldienst eraf.');
   res.json({ stats, week, toppers, alerts: alerts.slice(0, 12), briefing: zin.join(' '), ...bron });
 });
 

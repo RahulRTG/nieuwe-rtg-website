@@ -15,7 +15,7 @@ module.exports = (kern) => {
 
   app.post('/api/supplier/marina', supplierAuth, doe((code) => marina.overzicht(code)));
   app.post('/api/supplier/marina/passant', supplierAuth, doe((code, b) => marina.passantMeld(code, b)));
-  app.post('/api/supplier/marina/vertrek', supplierAuth, doe((code, b) => marina.vertrek(code, b.id)));
+  app.post('/api/supplier/marina/vertrek', supplierAuth, doe((code, b) => marina.vertrek(code, b.id, b.opzeggen === true)));
   app.post('/api/supplier/marina/brandstof', supplierAuth, doe((code, b) => marina.brandstofVraag(code, b)));
   app.post('/api/supplier/marina/brandstof/klaar', supplierAuth, doe((code, b) => marina.brandstofKlaar(code, b.id)));
   app.post('/api/supplier/marina/service', supplierAuth, doe((code, b) => marina.serviceVraag(code, b)));

@@ -1,7 +1,7 @@
 /* Publiek commercieel verblijfsaanbod per stad voor de Mall.
    Boeking, prijsregels en hostbeheer houden hun bestaande eigenaren. */
 'use strict';
-module.exports = ({ huizen, commercieel, TYPES, hostNaam, landNaam, logiesBtw, ratingVan }) => {
+module.exports = ({ huizen, commercieel, TYPES, hostNaam, landNaam, logiesBtw, ratingVan, servicePct }) => {
   /* ---------- de plek in de Mall ----------
      De Mall toont het commerciele verblijfsaanbod als een eigen verdieping:
      per stad de zaken die er verhuren, met hun vanaf-prijs. Boeken gebeurt
@@ -36,7 +36,7 @@ module.exports = ({ huizen, commercieel, TYPES, hostNaam, landNaam, logiesBtw, r
       ok: true, steden, aantal: comm.length, particulier,
       zaken: [...new Set(comm.map(h => hostNaam(h.host)))].length,
       pagina: '/apps/thuis.html',
-      opmerking: 'De commerciele tak van RTG Thuis: zaken die beroepsmatig verhuren, met logies-btw en factuur. Naast dit aanbod staan ' + particulier + ' huizen van leden zelf, zonder btw. Voor het lid zijn beide 0% servicekosten.'
+      opmerking: 'De commerciele tak van RTG Thuis: zaken die beroepsmatig verhuren, met logies-btw en factuur. Naast dit aanbod staan ' + particulier + ' huizen van leden zelf, zonder btw. Voor het lid zijn beide ' + (servicePct ? servicePct() : 0) + '% servicekosten.'
     };
   }
 

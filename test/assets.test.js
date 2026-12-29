@@ -9,6 +9,7 @@
    mens van RTG op naam keurt, betalen via de betaalwaarheid (de simulatiebank
    hier), en pas na een BEVESTIGDE betaling de tickets. Draai los:
    node --test test/assets.test.js */
+process.env.RTG_MAGNAAT_TEST = '1';   // de voorbeeldobjecten bestaan alleen in Magnaat Test
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');

@@ -44,7 +44,7 @@ test('dagelijkse MEP blijft een afvinkbare regelplanning zonder provider', async
     anthropic: { messages: { create: async () => { calls++; throw Error('verboden'); } } }
   }));
   const req = { body: {}, actor: { name: 'Kok' }, supplier: {
-    code: 'ZAAK', dailyMeps: {}, menu: [{ id: 'soep', name: 'Soep', station: 'warm' }]
+    code: 'ZAAK', dailyMeps: {}, tables: [{ id: 't1', seats: 24 }], menu: [{ id: 'soep', name: 'Soep', station: 'warm' }]
   } };
   let result; const res = { json: x => { result = x; } };
   await routes.get('/api/supplier/mep/daily')(req, res);
@@ -67,6 +67,7 @@ test('boekhoudregels werken met verboden provider en houden managementgrens', as
   require('../server/routes/supplier/financien')({
     app: { post: (url, ...handlers) => routes.set(url, handlers.at(-1)) }, supplierAuth() {},
     LANDEN: { nl: { naam: 'Nederland' } }, financeVoor: () => ({ land: 'nl' }),
+    zaakAbonnement: { verkoopafspraak: { afspraakVan: () => null } },   // geen afspraak, dus geen commissieregel
     cannedBoekhouder: () => 'Eigen cijfers', boekhoudkennis: {
       genreProfiel: () => ({ label: 'Zaak' }),
       adviezen: () => ({ genre: 'Zaak', adviezen: [], omzet: 10, btw: 0, loon: 0, netto: 10 })

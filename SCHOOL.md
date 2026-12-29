@@ -42,7 +42,7 @@ Gemeten op 19 augustus 2026, na de schermenronde van deze dag.
 |---|---|---|
 | schooladministratie (server) | 104 modules, **272 endpoints** | `server/school/` |
 | schermen | leraar, directie, gezin, campus, bibliotheek | `public/apps/schoolpartner*`, `public/apps/foundation/school*` |
-| dekking | **272 van 272** endpoints verantwoord (269 met een scherm, 3 in OPEN) | `test/schoolschermen.test.js` |
+| dekking | **275 van 275** endpoints verantwoord (272 met een scherm, 3 in OPEN) | `test/schoolschermen.test.js` |
 | rollen en rechten | 15 rollen, recht per handeling, inzagejournaal met verplichte reden | `school/rollen.js` |
 | leerstofmotor | **195 leerdoelen** (181 met eigen opgaven, 14 met een opdracht), 71 opgavengeneratoren, referentieniveaus 1F-4F | `kern/leerstof*.js` |
 | de Fabric | voorkennisgraaf, meerdere uitlegvormen en een eigen meting per doel, gekeurd bij het opstarten | `kern/leerstof-fabric.js` |
@@ -406,7 +406,7 @@ worden -- door de school, door ons, door een toezichthouder.
 | Een AI-tekst die iets vaststelt wordt gemeld | keuring op besluitende zinsdelen | **ja** -- de tekst wordt gemeld, niet stil bijgeschaafd |
 | Geen hulpvraag raakt zoek | SLA + opvolgbewijs | **ja** sinds 19 augustus 2026 (`test/opvolging.test.js`), met mutatie beproefd |
 | 114 talen | vertaaldekking, gerekend uit de tabel zelf | **dekking ja** (`test/taaldekking.test.js`): 114 talen in het register, 113 van de 113 doeltalen met alle 30 kernwoorden; **kwaliteit ongemeten** -- er is nog nooit een spreker langs deze tabel gelopen |
-| Elk endpoint heeft een scherm | registertoets | **ja**, 272 van 272 (gemeten 29 december 2026; 269 met een scherm, 3 met naam en reden in OPEN -- zie test/schoolschermen.test.js) |
+| Elk endpoint heeft een scherm | registertoets | **ja**, 275 van 275 (gemeten 29 december 2026; 272 met een scherm, 3 met naam en reden in OPEN -- zie test/schoolschermen.test.js) |
 | Een leerling ziet vooraf waarop wordt gelet | rubric in het antwoord vóór het inleveren | **ja** (`test/schoollesruimte.test.js`) |
 | Anoniem beoordelen lekt geen naam | geen naam en geen sleutel in lijst of inzending tot het oordeel er is | **ja** (`test/schoollesruimte.test.js`) |
 | Feedback van een klasgenoot gaat eerst langs de leraar | niets bereikt een leerling vóór de vrijgave | **ja** (`test/schoollesruimte.test.js`) |
@@ -1119,6 +1119,14 @@ staat in `school/bijlage-opname.js`; bewaren, tonen en wissen gaan als bij een f
   iPhone en Firefox zijn niet geprobeerd. Een opname uit de ene browser speelt soms
   niet in een oude andere; dan staat er een download.
 
+### Gesproken feedback van de leraar
+
+Bij het nakijken neemt de leraar geluid of video op, met dezelfde opnameknop als de
+leerling (`public/shared/schoolopname.js`). De regels staan in
+`school/opdracht-gesproken.js`: een zin in woorden is verplicht, hooguit drie opnames
+per werk, en de leerling hoort ze pas als het oordeel is vastgelegd of het werk
+teruggaat. Bewaren en wissen gaan als bij een bijlage van de leerling.
+
 ### Bestaand lesmateriaal invoeren
 
 Een school die overstapt, neemt haar lessen mee. `school/invoer.js` leest Word,
@@ -1306,6 +1314,33 @@ Bekijkt een leraar of directie de oude reeks, dan staat eronder wat overgaan vra
 (`kern/leerplan-overstap.js`): welk eigen werk mee kan na nalezen, wat bij geen nieuwe eis
 hoort, en waar nog iets ontbreekt. Het leest alleen en rust op onze eigen koppeling.
 
+### De praktijkcasus in een les
+
+Een lesstuk waarin de leerling iets meemaakt, kiest en het gevolg leest
+(`kern/lescasus.js`, `school/lesmateriaal-casus.js`). De leraar schrijft de situatie,
+de keuzes en de gevolgen; er beslist geen model en geen kans. Bij een verkeerde keuze
+kiest de leerling opnieuw. Dat bewaren wij niet, en de leraar ziet alleen hoeveel
+leerlingen de module af hebben. De goede keuze gaat nooit vooraf naar het scherm. Een
+casus reist mee naar een andere klas en in een leerlijn, en een collega leest hem mee.
+
+### Wat als? (directie en bestuur)
+
+Vier vragen: meer of minder leerlingen, docenten die uitvallen, een lokaal dicht,
+en een ander budget. `server/school/watals-regels.js` rekent alleen met klassen,
+roosters, vaste docenten en budgetten die de school zelf invulde. Een norm (de
+grootste klas, lesuren per docent) vult de school in; zonder norm komt er geen
+antwoord. Wat ontbreekt staat bij de uitkomst. Er wordt niets bewaard, en het
+recht is `bestuur`. Een vestiging sluiten kan nog niet: een klas is niet aan een
+vestiging gekoppeld.
+
+### De Beroepen-Bibliotheek
+
+Hier stonden twee miljoen leer-apps uit een formule. Nu staan er zestig beroepen met elk
+een eigen les, een vraag met uitleg en iets om te proberen (`kern/beroepenbieb/lessen-*.js`),
+en links naar de schoollessen die het profiel al mag zien. De overige namen in `data.js`
+hebben nog geen les; het stadsweefsel en de knelpunthulp beloven die ook niet meer. De
+lessen zijn door RTG geschreven en nog niet door vakmensen nagekeken.
+
 ### Wat er niet is
 
 *Met opzet niet (§11, §14):* een plagiaat- of AI-score, meekijken tijdens een
@@ -1337,14 +1372,14 @@ er komt geen tweede naast.
 | 1. Universal Knowledge | de Fabric: 195 leerdoelen met voorkennis en uitlegvormen (`kern/leerstof-fabric.js`) | versies, bronnen en beroepscompetenties per leerdoel; een brede inhoud |
 | 2. Curriculum Compiler | **nieuw**: gaten, volgorde en niet-getoetste doelen (`kern/leerplan.js`); de cykluscontrole van het Leerhuis | een programma ontwerpen vanuit een einddoel in gewone taal; kerndoelen van een land |
 | 3. Digital Learning Twin | Student Twin, geheugen, denkfouten, dagplan (§3 t/m §5b) | een route die uitlegt waarom hij van die van een ander verschilt |
-| 4. Simulation Engine | scenario's in het Leerhuis (`acties-simulatie.js`), bedrijfstraining in Magnaat | een ingang vanuit School; een afgeschermde oefen-WorkOS |
+| 4. Simulation Engine | scenario's in het Leerhuis (`acties-simulatie.js`), bedrijfstraining in Magnaat | de praktijkcasus in een les staat er; een afgeschermde oefen-WorkOS niet |
 | 5. Real World Learning | praktijkvoorstellen binnen een eigen organisatie (Leerhuis) | opdrachtgevers van buiten, met toezicht van de school |
 | 6. Continuity Engine | leerpaspoort en overstap tussen twee RTG-scholen (§13) | **uitgebreid**: hervatten na jaren zit in het dagplan (§17). Kwalificaties van buiten RTG lezen wij niet |
 | 7. Qualification Translator | niets | alles; vraagt officiële bronnen per land |
 | 8. Opportunity Engine | de niveauladder (`kern/onderwijs-ladder.js`) en Carrière | routes met kosten, eisen en beurzen uit een echte bron |
 | 9. Global Exchange | overstappakket en adapters (§13) | een activiteit tussen twee zelfstandige instellingen |
 | 10. Civic Academy | burgerschap en maatschappijleer in de leerlijn; Beraad als aparte motor | de Discussiekamer is in deze repository niet gevonden |
-| 11. Institutional Intelligence | belasting, financiën, HR en waarneming; twee wat-als-motoren buiten School | die vraag voor een schoolbestuur stellen |
+| 11. Institutional Intelligence | belasting, financiën, HR, waarneming en de wat-als-vragen voor directie en bestuur | een vestiging sluiten, een nieuw programma |
 | 12. Institutional Memory | het lesgeheugen en de instap voor een nieuwe docent (§9) | delen tussen scholen |
 | 13. Education Recovery | **uitgebreid**: paspoort, voorkennispad, oefenen zonder klas en de startcheck (§17) | erkenning door een instelling of begeleider |
 | 14. Knowledge Evolution | **nieuw**: welke lessen, opdrachten en toetsen een leerdoel raakt; in het Leerhuis per organisatie | broncontrole, schoolbreed zoeken en gecontroleerd publiceren |
@@ -1389,7 +1424,7 @@ broncode, daarna één afgebakende proef door de hele keten.
 | 4. Textbook Studio | LibraryOS: edities, credits, rechten, vrijgave (`LIBRARYOS.md`) | staat als besloten proef voor volwassen makers; een docent kan een vrijgegeven tekst in een les zetten (29 december 2026) |
 | 5. Course Studio | Leerhuis: curricula met standen, voor organisaties | **uitgebreid**: School heeft eigen leerlijnen en cursussen, van concept tot in de klas (§17). Geen diploma's, studiepunten of inschrijving over klassen heen |
 | 6. Exam Studio | toetsen op de motor, toetskeuring | **uitgebreid**: een vragenbank per klas en een voor de hele school (§17). Met een toetsmatrijs: per leerdoel een eigen aantal vragen. |
-| 7. Simulation Studio | scenario's in het Leerhuis, Magnaat | geen ingang vanuit School |
+| 7. Simulation Studio | de praktijkcasus in een les, scenario's in het Leerhuis, Magnaat | proefjes met echte modellen, en een oefenbedrijf voor een klas |
 | 8. Existing Education Integration | lesmodules, adapters (§13) | **uitgebreid**: verwijzing met grond, houder en einddatum. Sinds 28 december 2026 ook invoer van Word, PowerPoint, pdf en Common Cartridge, en van toetsvragen uit QTI en Moodle XML (§17). Geen LTI, SCORM of CASE |
 | 9. Curriculum Compliance | `kern/leerplan-officieel.js` | **nieuw**: per eis wat er is en wat er mist, voor een klas en de hele school |
 | 10. Content Supply Chain | LibraryOS (instemming, bevroren editie) en Leerhuis (schrijver keurt niet goed) | niet aangesloten op de lessen van RTG zelf |

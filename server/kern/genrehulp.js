@@ -1,12 +1,12 @@
 /* Gedeelde hulpjes voor de genre-kernen (verzorging, clubs, ...):
-   tijd- en datumvormen, id's en pasnummers, lijst-caps en de bak-fabriek
-   die per zaak een eigen opslag met demo-inhoud aanmaakt. */
+   tijd- en datumvormen, id's en pasnummers, lijst-caps en de opslag per zaak.
+   Die begint leeg; voorbeelden bestaan alleen in Magnaat Test (./inrichting.js). */
 
 const MAX_LIJST = 200;
-const TIJD = /^([01]\d|2[0-3]):[0-5]\d$/;
-const DATUM = /^\d{4}-\d{2}-\d{2}$/;
+const { TIJD, DATUM } = require('./vormen');
+const { maakInrichting } = require('./inrichting');
 
-const maakHulp = ({ db, save, crypto }) => {
+const maakHulp = ({ db, save, crypto, schoon }) => {
   const nu = () => new Date().toISOString();
   return {
     nu,
@@ -14,11 +14,9 @@ const maakHulp = ({ db, save, crypto }) => {
     id: p => p + crypto.randomBytes(3).toString('hex'),
     pas: p => p + '-' + crypto.randomBytes(2).toString('hex').toUpperCase(),
     cap: (lijst, max) => { if (lijst.length > max) lijst.length = max; },
-    bak: (naam, maker) => (code) => {
-      if (!db.data[naam]) db.data[naam] = {};
-      if (!db.data[naam][code]) { db.data[naam][code] = maker(); save(); }
-      return db.data[naam][code];
-    },
+    // geeft { zaakVan, inrichting } voor een soort zaak
+    zaakbak: (naam, cap, voorbeeld) => maakInrichting({ db, save, crypto, schoon, cap, voorbeeld,
+      kaart: () => (db.data[naam] = db.data[naam] || {}) }),
     plusMin: (tijd, minuten) => {
       const t = Number(tijd.slice(0, 2)) * 60 + Number(tijd.slice(3)) + minuten;
       return String(Math.floor(t / 60) % 24).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');

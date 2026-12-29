@@ -47,32 +47,33 @@ module.exports = (kern) => {
     res.json({ apps: schoolbieb.mijnApps(s.handle) });
   });
 
-  /* ---- de Beroepen-Bibliotheek: twee werelden van een miljoen leer-apps
-     (technisch/agrarisch en het bedrijfsleven), altijd gratis. Iedereen in
-     het gezin mag kijken; installeren doet het gezin zelf (geen gasten). ---- */
+  /* ---- de Beroepen-Bibliotheek: per beroep een les uit het vak, altijd gratis.
+     Iedereen in het gezin mag kijken; bewaren doet het gezin zelf (geen gasten).
+     Bij elk beroep staan de schoollessen die dit profiel al mag zien. ---- */
+  const metLessen = (s, lijst) => lijst.map(b => Object.assign({}, b, { doelen: schoolbieb.koppel(s.groep, b.doelen) }));
   app.post('/api/rtf/beroepen', (req, res) => {
     const s = profiel(req, res); if (!s) return;
-    res.json(beroepenbieb.overzicht());
+    res.json(Object.assign(beroepenbieb.overzicht(), { bewaren: !s.gast }));
   });
   app.post('/api/rtf/beroepen/catalogus', (req, res) => {
     const s = profiel(req, res); if (!s) return;
     const r = beroepenbieb.catalogus(String(req.body.wereld || ''), req.body || {});
     if (r.error) return res.status(r.status || 400).json({ error: r.error });
-    res.json(r);
+    res.json(Object.assign(r, { items: metLessen(s, r.items) }));
   });
   app.post('/api/rtf/beroepen/installeer', (req, res) => {
     const s = profiel(req, res); if (!s) return;
-    if (s.gast) return res.status(403).json({ error: 'Als oppas of familielid kijk je mee; installeren doet het gezin zelf.' });
+    if (s.gast) return res.status(403).json({ error: 'Als oppas of familielid kijk je mee; beroepen bewaren doet het gezin zelf.' });
     stuur(res, beroepenbieb.installeer(s.handle, req.body.id));
   });
   app.post('/api/rtf/beroepen/weg', (req, res) => {
     const s = profiel(req, res); if (!s) return;
-    if (s.gast) return res.status(403).json({ error: 'Als oppas of familielid kijk je mee; installeren doet het gezin zelf.' });
+    if (s.gast) return res.status(403).json({ error: 'Als oppas of familielid kijk je mee; beroepen bewaren doet het gezin zelf.' });
     stuur(res, beroepenbieb.verwijder(s.handle, req.body.id));
   });
   app.post('/api/rtf/beroepen/mijn', (req, res) => {
     const s = profiel(req, res); if (!s) return;
-    res.json({ apps: beroepenbieb.mijnApps(s.handle) });
+    res.json({ apps: metLessen(s, beroepenbieb.mijnApps(s.handle)) });
   });
 
   /* ---- Samen door de gezinsapps ---- */

@@ -9,7 +9,7 @@
 const { datumIn } = require('../kern/tijdzone');
 const { datum } = require('../lib/klok');
 const { inzendingVan, groepVan, deadlineVoor, kanInleveren } = require('../kern/opdracht');
-const { toonbaar, klaargezet, kies, opnameVan, magIets, termijnVan, inWoorden } = require('./bijlage-regels');
+const { toonbaar, klaargezet, kies, opnameVan, magIets, termijnVan, inWoorden, gesproken } = require('./bijlage-regels');
 const { reactiesVoor } = require('./opdracht-reactie');
 
 const MAX_TEKST = 20000;
@@ -34,6 +34,7 @@ module.exports = (sctx) => {
       magBijlagen: !!o.magBijlagen, magOpname: opnameVan(o), anoniem: !!o.anoniem, bijlagen: w ? toonbaar(o, w.versies[w.versies.length - 1].bijlagen) : [],
       bijlagenBlijven: inWoorden(termijnVan(k.schoolCode ? eigenVeld(S(), k.schoolCode) : null)),
       klaargezet: toonbaar(o, klaargezet(o, l.sleutel).map(b => b.id)),
+      gesproken: w ? toonbaar(o, gesproken(o, w).filter(b => b.vrij).map(b => b.id)) : [],
       terug: w && w.stand === 'terug' ? w.terug.feedback : null,
       beoordeling: w && w.beoordeling ? { scores: w.beoordeling.scores, feedback: w.beoordeling.feedback, cijfer: w.beoordeling.cijfer } : null,
       teLezen: paren.filter(p => p.van === l.sleutel && !p.at).map(p => {

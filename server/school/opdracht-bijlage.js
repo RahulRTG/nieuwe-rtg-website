@@ -50,6 +50,11 @@ module.exports = (sctx, { opdrachtVan }) => {
     return true;
   }
 
+  const bestaat = (sleutel) => {
+    const [gezin, profiel] = String(sleutel).split(':'), g = eigenVeld(G(), gezin);
+    return !!(g && eigenVeld(g.profielen || {}, profiel));
+  };
+
   /* Alles wat weg moet: de termijn, een profiel of gezin dat er niet meer is,
      en wat eerder niet lukte. */
   async function veeg() {
@@ -57,9 +62,9 @@ module.exports = (sctx, { opdrachtVan }) => {
     for (const [klas, k] of Object.entries(K())) for (const o of k.opdrachten || []) for (const b of R.alle(o)) {
       const termijn = R.termijnVan(k.schoolCode ? eigenVeld(S(), k.schoolCode) : null);
       if (!b.ref) continue;
-      const [gezin, profiel] = String(b.door).split(':');
-      const g = eigenVeld(G(), gezin);
-      const reden = b.wissen || (!g || !eigenVeld(g.profielen || {}, profiel) ? 'gezin' : R.verlopen(o, b, t, termijn) ? 'termijn' : null);
+      // feedback van de leraar hoort bij de leerlingen van dat werk, niet bij wie sprak
+      const over = b.voor ? (R.werkBij(o, b) || { leden: [] }).leden : [b.door];
+      const reden = b.wissen || (!over.some(bestaat) ? 'gezin' : R.verlopen(o, b, t, termijn) ? 'termijn' : null);
       if (reden) weg.push([{ klas, opdracht: o.id, id: b.id }, reden]);
     }
     let gewist = 0;
@@ -105,8 +110,14 @@ module.exports = (sctx, { opdrachtVan }) => {
     if (R.klaargezet(o, l.sleutel).length >= R.PER_VERSIE) return res.status(409).json({ error: 'Je hebt al ' + R.PER_VERSIE + ' bijlagen klaarstaan. Haal er eerst een weg.' });
     if (eigen.length >= R.PER_LEERLING) return res.status(409).json({ error: 'Je hebt bij deze opdracht al heel veel bijlagen gekozen. Vraag je leraar om hulp.' });
 
-    const b = { id: rid(8), door: l.sleutel, soort: f.soort, mime: f.mime, merk, ref: s.media.reserveerPrive(f.mime), at: nu(), klaar: false };
-    if (over) b.over = over;
+    return bewaar(res, k, o, f, Object.assign({ door: l.sleutel, merk }, over ? { over } : {}), 'leerling');
+  });
+
+  /* Keuren is dan al gebeurd. `wie` staat erbij als het schrijven mislukt. */
+  async function bewaar(res, k, o, f, velden, wie) {
+    const s = opslag();
+    if (!s) return dicht(res);
+    const b = Object.assign({ id: rid(8), soort: f.soort, mime: f.mime, ref: s.media.reserveerPrive(f.mime), at: nu(), klaar: false }, velden);
     const plek = { klas: k.code, opdracht: o.id, id: b.id };
     if (!o.bijlagen) o.bijlagen = {};
     o.bijlagen[b.id] = b;
@@ -114,13 +125,13 @@ module.exports = (sctx, { opdrachtVan }) => {
     // op PostgreSQL bewaart een verzoek pas aan het eind: hier moet de verwijzing er al staan (zie de kop)
     if (bijlageBrug.vast) await bijlageBrug.vast();
     try { await s.media.schrijfPrive(b.ref, f.bytes); }
-    catch (e) { await wis(plek, 'leerling'); return dicht(res); }
+    catch (e) { await wis(plek, wie); return dicht(res); }
     const nog = vind(plek);
     if (!nog.b || nog.b.wissen) return res.status(409).json({ error: 'Deze bijlage is intussen weggehaald.' });
     nog.b.klaar = true;
     save();
-    res.json({ ok: true, bijlage: { id: b.id, soort: b.soort } });
-  });
+    return res.json({ ok: true, bijlage: { id: b.id, soort: b.soort } });
+  }
 
   /* Een vergissing moet weg kunnen, ook uit een eerdere versie, zolang er nog
      geen oordeel op rust. Weg is dan echt weg. */
@@ -139,10 +150,11 @@ module.exports = (sctx, { opdrachtVan }) => {
     const k = klasVan(req, res); if (!k) return;
     const x = opdrachtVan(k, req, res); if (!x) return;
     const b = eigenVeld(x.o.bijlagen || {}, String(req.body.bijlageId || ''));
-    if (!b || !R.werkMet(x.o, b.id)) return res.status(404).json({ error: 'Bijlage niet gevonden.' });
+    if (!b || !R.werkBij(x.o, b)) return res.status(404).json({ error: 'Bijlage niet gevonden.' });
     await wis({ klas: k.code, opdracht: x.o.id, id: b.id }, 'leraar');
     res.json({ ok: true });
   });
 
+  require('./opdracht-gesproken')(sctx, { opdrachtVan, opslag, dicht, bewaar });
   require('./opdracht-bijlage-toon')(sctx, { opdrachtVan, opslag, dicht });
 };

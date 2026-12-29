@@ -1285,6 +1285,7 @@ const VOORZIENINGEN = {
       ? { id } : { fout: 'service/open gaf geen bevestigd dossier (' + (r && r.status) + ')' };
   },
   ...require('./idemwereld-agenda')(versSleutel),
+  ...require('./idemwereld-inrichting')(versSleutel),
   ...require('./idemwereld-locatie')(versSleutel),
   ...require('./idemschoolles').schoolles,
   /* EEN VERS SJABLOON, want verwijderen vraagt er sinds 18 oktober 2026 een dat

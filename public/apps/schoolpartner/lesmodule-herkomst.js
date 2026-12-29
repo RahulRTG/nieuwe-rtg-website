@@ -18,6 +18,7 @@ window.SPart.herkomst = (function () {
 
   // een tekst uit LibraryOS: de maker biedt hem aan, de docent leest hem eerst
   function lezen(s) {
+    if (s.soort === 'casus') return window.SPart.lescasus.lezen(s);
     if (s.soort !== 'tekst') return '';
     if (s.dicht) return '<p class="stil">' + esc(s.dicht) + ' De klas ziet deze tekst niet.</p>';
     if (!s.delen) return '<p class="stil">Bewaar de module als concept om de tekst hier te lezen voordat de klas hem ziet.</p>';
@@ -32,7 +33,7 @@ window.SPart.herkomst = (function () {
   function velden(soort, teksten) {
     if (soort === 'tekst') return '<p class="stil">' + (teksten.length ? teksten.map(function (t) { return esc(t.titel) + ' van ' + esc(t.van); }).join('; ') + '. RTG heeft deze teksten niet nagekeken.'
       : 'Er is nog geen tekst vrijgegeven voor uw school. Een maker doet dat in LibraryOS met uw schoolcode.') + '</p>';
-    if (soort !== 'uitleg' && soort !== 'link') return '';
+    if (['uitleg', 'link', 'casus'].indexOf(soort) < 0) return '';
     return '<input class="veld h-mt50" id="stDoel" maxlength="80" placeholder="Leerdoel (mag leeg)" aria-label="Leerdoel van dit stuk">' +
       (soort === 'link' ? '<div class="rij h-mt50"><select class="veld" id="stGrond" aria-label="Op welke grond gebruikt u dit"><option value="">Gebruiksrecht nog niet vastgelegd</option>' +
         Object.keys(GROND).map(function (g) { return '<option value="' + g + '">' + GROND[g] + '</option>'; }).join('') + '</select>' +
@@ -45,6 +46,8 @@ window.SPart.herkomst = (function () {
     if (q('stGrond') && q('stGrond').value) stuk.gebruik = { grond: q('stGrond').value, houder: q('stHouder').value.trim(), tot: q('stTot').value };
   }
 
+  function doel(s) { q('stDoel').value = s.doel || ''; }
+
   function regel(s) {
     var g = s.gebruik;
     return (s.doel ? ' · ' + esc(s.doel) : '') + (g ? ' · ' + GROND[g.grond] + ', ' + esc(g.houder) + (g.tot ? ' tot en met ' + esc(g.tot) : '') +
@@ -52,7 +55,7 @@ window.SPart.herkomst = (function () {
   }
 
   function knop(s, i) {
-    return s.gebruik ? '<button class="knop" data-recht="' + i + '">' + (s.gebruik.ingetrokken ? 'Mag weer gebruikt worden' : 'Trek het recht in') + '</button> ' : '';
+    return s.soort === 'casus' ? '<button class="knop" data-casus="' + i + '">Pas aan</button> ' : s.gebruik ? '<button class="knop" data-recht="' + i + '">' + (s.gebruik.ingetrokken ? 'Mag weer gebruikt worden' : 'Trek het recht in') + '</button> ' : '';
   }
 
   function bind(vak, stukken, teken) {
@@ -63,5 +66,5 @@ window.SPart.herkomst = (function () {
       });
     });
   }
-  return { velden: velden, lezen: lezen, keuzes: keuzes, kaal: kaal, lees: lees, regel: regel, knop: knop, bind: bind };
+  return { velden: velden, lezen: lezen, keuzes: keuzes, kaal: kaal, lees: lees, doel: doel, regel: regel, knop: knop, bind: bind };
 })();

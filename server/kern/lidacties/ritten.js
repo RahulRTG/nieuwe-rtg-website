@@ -52,8 +52,10 @@ function vraagRitVoor(session, body) {
   let km = s.type === 'jet' ? 350 : (s.type === 'helikopter' ? 60 : 9);
   const meters = haversine(van, naar);
   if (meters != null && meters > 200) km = Math.max(1, meters / 1000);
-  const t = (s.settings && s.settings.tarief) || {};
-  const tarief = Math.round(Math.max(t.minimum || 0, (t.start || 0) + (t.perKm || 2.5) * km));
+  // zonder eigen tarief is er geen prijs, en die verzinnen we niet
+  const t = s.settings && s.settings.tarief;
+  if (!t) return { status: 409, error: s.name + ' heeft nog geen tarief ingesteld, dus een rit aanvragen kan nog niet.' };
+  const tarief = Math.round(Math.max(t.minimum || 0, (t.start || 0) + (t.perKm || 0) * km));
   const quote = voordeel.prijsVoorLid(s, tarief);
   const ref = ritreferentie(db.data.rides, crypto);
   if (!ref) return { status: 503, error: 'Een unieke ritaanvraag maken lukt nu niet. Probeer het opnieuw.' };

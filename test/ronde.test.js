@@ -76,6 +76,15 @@ test('1. oud ledenvoordeel dat al is bijgelegd wordt afgesloten en NIET nog eens
   assert.equal(r.openstaand.ledenvoordeel.aantal, 0);
 });
 
+test('1b. wat bij het afrekenen al is bijgelegd of is teruggestort, wordt niet nog eens betaald', async () => {
+  const w = wereld();
+  Object.assign(bestellingMetVoordeel(w, 'RTG-A', 22, 2.20), { payBetaaldCenten: 1980, payBijgelegdCenten: 220 });
+  Object.assign(bestellingMetVoordeel(w, 'RTG-B', 22, 2.20), { payBetaaldCenten: null, payBijgelegdCenten: null, refunded: true });
+  await w.ronde.draai();
+  assert.equal(w.geboekt.filter(b => b.soort === 'ledenvoordeel').length, 0);
+  assert.deepEqual(w.db.data.orders.map(o => o.voordeelOpbouw.status), ['verrekend', 'geen_voordeel']);
+});
+
 test('2. het rechtgezette prijsverschil gaat naar het lid', async () => {
   const w = wereld();
   const m = w.prijsmeldingen.meld({ codenaam: 'Anemoon', supplierCode: 'KIKUNOI',

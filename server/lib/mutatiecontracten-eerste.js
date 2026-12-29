@@ -8,6 +8,7 @@ const CONTRACTEN = Object.assign({},
   require('./mutatiecontracten-loop-fabric').CONTRACTEN,
   require('./mutatiecontracten-living-world').CONTRACTEN,
   require('./mutatiecontracten-mall-aanvraag').CONTRACTEN,
+  require('./mutatiecontracten-prijsgarantie').CONTRACTEN,
   require('./mutatiecontracten-beelden').CONTRACTEN,
   require('./mutatiecontracten-document').CONTRACTEN,
   require('./mutatiecontracten-officeformaten').CONTRACTEN,
@@ -25,6 +26,7 @@ const CONTRACTEN = Object.assign({},
   require('./mutatiecontracten-vertegenwoordiging').CONTRACTEN,
   require('./mutatiecontracten-staffgemoed').CONTRACTEN,
   require('./mutatiecontracten-zaakkant').CONTRACTEN,
+  require('./mutatiecontracten-verkoopcommissie').CONTRACTEN,
   require('./mutatiecontracten-rugdekking').CONTRACTEN);
 
 module.exports = { CONTRACTEN };

@@ -17,6 +17,7 @@
    wordt, want het antwoord zegt dan nog steeds "gelukt".
 
    Draai los: node --test test/leeszonderscheppen.test.js */
+process.env.RTG_MAGNAAT_TEST = '1';   // deze toets rekent op de voorbeeldwereld
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
@@ -68,9 +69,9 @@ test('beroepenbieb: een app verwijderen die er niet staat, schept geen rij', () 
 
   /* TEGENPROEF: installeren schrijft nog in de echte rij, en verwijderen
      landt op diezelfde rij en niet op een vluchtige kopie. */
-  assert.ok(beroepenbieb.installeer('handle-1', 'techniek-0').ok);
+  assert.ok(beroepenbieb.installeer('handle-1', 'techniek-lasser').ok);
   assert.equal(beroepenbieb.mijnApps('handle-1').length, 1);
-  assert.equal(beroepenbieb.verwijder('handle-1', 'techniek-0').aantal, 0);
+  assert.equal(beroepenbieb.verwijder('handle-1', 'techniek-lasser').aantal, 0);
   assert.deepEqual(db.data.beroepenInstallaties['handle-1'], []);
 });
 

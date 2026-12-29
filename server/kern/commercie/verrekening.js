@@ -54,6 +54,10 @@ function maakVerrekening({ db, save, boekAsync, prijsmeldingen, allocatie, rekLi
   const boek = typeof boekAsync === 'function' ? boekAsync : null;
 
   function orders() { return (db.data && db.data.orders) || []; }
+  /* Wat een zaak via RTG verkocht: met een lid erbij, dus zonder kassa en deur. */
+  const verkopenVia = code => Object.entries({ bestelling: 'orders', rit: 'rides', boeking: 'boekingen' })
+    .flatMap(([soort, naam]) => ((db.data || {})[naam] || [])
+      .filter(v => v && v.supplierCode === code && v.customerKey && !v.deur).map(v => ({ soort, v })));
 
   /* ---- 1. HET OUDE LEDENVOORDEEL: afsluiten, NIET betalen ----
      RTG legde dit bij op het moment van betalen (kern/pay/zaakbetaling.js,
@@ -121,7 +125,7 @@ function maakVerrekening({ db, save, boekAsync, prijsmeldingen, allocatie, rekLi
     };
   }
 
-  return { REK, sluitLedenvoordeel, verrekenPrijsgarantie: garantie.verreken, maakSociaalBetaalbaar, openstaand };
+  return { REK, sluitLedenvoordeel, verrekenPrijsgarantie: garantie.verreken, maakSociaalBetaalbaar, openstaand, verkopenVia };
 }
 
 module.exports = { maakVerrekening, REK };

@@ -13,6 +13,7 @@
 'use strict';
 
 const idemContract = require('../../lib/idem-contract');
+const { demoAan } = require('../demostand');
 module.exports = (ctx, { open, vanLid }) => {
   const { db, save, nu, rekeningen, bankregie, metIdem } = ctx;
   /* ---------- de leden-bank: alleen live als de boardroom hem aan heeft, en
@@ -30,6 +31,7 @@ module.exports = (ctx, { open, vanLid }) => {
     const mijn = vanLid(c);
     return { ok: true, online: bankregie.bankLedenAan(), akkoord: !!akkoordStore()[c],
       modus: bankregie.bankModus(), spaarrentePct: bankregie.bankSpaarrenteBp() / 100,
+      pasUitgever: demoAan(),   // zonder uitgever toont het scherm geen pasknop (./passen.js)
       rekeningen: mijn.rekeningen, totaalCenten: mijn.totaalCenten };
   }
   async function ledenAkkoord(codenaam, tier) {

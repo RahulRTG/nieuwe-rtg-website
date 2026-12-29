@@ -1,6 +1,7 @@
 /* Routes van RTG Payroll: het loonkantoor (officeAuth) en de kant van de
    medewerker (supplierAuth: eigen loonstroken, eigen kansen en de eigen
    "open voor werk"-schakelaar). Draait op de gedeelde kern. */
+const { demoAan } = require('../kern/demostand');
 module.exports = (kern) => {
   const { app, officeAuth, supplierAuth, payroll, db, schoon } = kern;
   const { openVacatures } = kern.werkPayroll;
@@ -13,7 +14,7 @@ module.exports = (kern) => {
       return { code: s.code, naam: s.name, stad: s.city, mensen: mensen.filter(m => m.code === s.code).length,
         laatsteRun: runs[0] ? { periode: runs[0].periode, totaalNetto: runs[0].totaalNetto, at: runs[0].at } : null };
     });
-    res.json({ mensen, zaken,
+    res.json({ mensen, zaken, voorbeeldrun: demoAan(),
       openVoorWerk: mensen.filter(m => m.openVoorWerk).length,
       overbelast: mensen.filter(m => m.past === 'overbelast').length });
   });

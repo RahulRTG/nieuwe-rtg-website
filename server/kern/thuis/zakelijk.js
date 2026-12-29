@@ -17,7 +17,7 @@
      eerste huis van de host. Dat was in strijd met de partnervoorwaarden.
 
    Wat we nooit doen: beweren dat er al betaald is. De prijsopbouw is
-   transparant, de uitbetaling staat "gepland" en een factuur "volgt".
+   transparant, RTG rekent niet af en een factuur "volgt".
    Krijgt de gedeelde ctx van kern/thuis/index.js. */
 const vergoeding = require('../commercie/vergoeding');
 const { eigenVeld } = require('../util');
@@ -145,11 +145,11 @@ module.exports = (ctx) => {
       commissiePct: pct, commissie, nettoUitbetaling: Math.round((excl - commissie) * 100) / 100,
       opFactuur: klaar.filter(b => b.opFactuur).length,
       huizen: comm.map(profiel),
-      uitleg: 'Het lid betaalt ' + (ctx.servicePct ? ctx.servicePct() : 0) + '% servicekosten en RTG rekent 0% commissie over uw omzet; u draagt alleen de logies-btw af. De uitbetaling staat gepland naar de zakelijke RTG Rekening; er is nog niets overgemaakt.'
+      uitleg: 'Het lid betaalt ' + (ctx.servicePct ? ctx.servicePct() : 0) + '% servicekosten en RTG rekent over deze verblijven geen commissie; u draagt alleen de logies-btw af. RTG rekent verblijven nog niet af. Spreek de betaling zelf af met uw gast.'
     };
   }
 
-  const { mallAanbod } = require("./mallaanbod")({ huizen, commercieel, TYPES, hostNaam, landNaam, logiesBtw, ratingVan });
+  const { mallAanbod } = require("./mallaanbod")({ huizen, commercieel, TYPES, hostNaam, landNaam, logiesBtw, ratingVan, servicePct: ctx.servicePct });
 
   return { thuisZakelijkZet: zakelijkZet, thuisZakelijkBord: zakelijkBord,
     thuisMallAanbod: mallAanbod, thuisCommercieel: commercieel,

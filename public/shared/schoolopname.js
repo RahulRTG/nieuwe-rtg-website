@@ -1,9 +1,10 @@
-/* RTF School, gezinskant: geluid of video opnemen bij een opdracht. Hoort bij
-   ./school-bijlage.js.
+/* School: geluid of video opnemen, voor de leerling bij zijn werk
+   (foundation/school-bijlage.js) en voor de leraar bij de feedback
+   (schoolpartner/gesproken.js).
 
-   De leerling luistert of kijkt eerst terug; pas met "Zet klaar" gaat de opname
-   van het toestel af. De camera kijkt standaard naar het werk en niet naar het
-   kind. Camera en microfoon gaan uit zodra er niet meer wordt opgenomen. */
+   Wie opneemt luistert of kijkt eerst terug; pas met "Zet klaar" gaat de opname
+   van het toestel af. De camera kijkt bij de leerling standaard naar het werk
+   en niet naar het kind. Camera en microfoon gaan uit zodra er niet meer wordt opgenomen. */
 (function () {
   'use strict';
   var MAX_BYTES = 3.9 * 1024 * 1024, DUUR = { geluid: 300, video: 60 };
@@ -21,10 +22,11 @@
     return b;
   }
 
-  /* klaar(dataUrl, over) geeft een belofte; meld(tekst) zet een regel bij de opdracht. */
-  function start(soort, plek, klaar, meld) {
+  /* klaar(dataUrl, over) geeft een belofte; meld(tekst) zet een regel bij het werk.
+     leraar: de camera begint aan de voorkant, en de tekst zegt u. */
+  function start(soort, plek, klaar, meld, leraar) {
     if (bezig) bezig.stop();
-    var stroom = null, rec = null, wekker = null, waak = null, achter = true, dood = false, mij;
+    var stroom = null, rec = null, wekker = null, waak = null, achter = !leraar, dood = false, mij;
     function uit() {
       clearInterval(wekker);
       if (stroom) stroom.getTracks().forEach(function (t) { t.stop(); });
@@ -49,7 +51,7 @@
       return vraag().then(function (s) {
         if (dood || !plek.isConnected) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
         uit(); stroom = s; klaarzetten();
-      }, function () { sluit(); meld('Zonder toestemming voor de ' + (soort === 'video' ? 'camera en microfoon' : 'microfoon') + ' kun je niet opnemen.'); });
+      }, function () { sluit(); meld('Zonder toestemming voor de ' + (soort === 'video' ? 'camera en microfoon' : 'microfoon') + (leraar ? ' kunt u' : ' kun je') + ' niet opnemen.'); });
     }
     function klaarzetten() {
       plek.textContent = '';

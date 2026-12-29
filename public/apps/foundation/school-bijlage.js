@@ -30,6 +30,10 @@
     if (!rij.length && !bewerk) return '';
     return '<div class="h-my35" data-bijvak="' + s + '">' + rij.map(function (b, i) { return regel(s, b, i, bewerk); }).join('') + (bewerk ? erbij(s, o) : '') + '</div>';
   }
+  /* Wat de leraar insprak, met in woorden wat er gezegd wordt. */
+  function gesproken(s, o) {
+    return o.gesproken.length ? '<div class="mini h-my35"><b>Je leraar zegt:</b>' + o.gesproken.map(function (b, i) { return regel(s, b, i, false); }).join('') + '</div>' : '';
+  }
   function erbij(s, o) {
     return (o.magBijlagen ? '<label class="mini">Foto' + (o.anoniem ? '' : ' of pdf') + ' erbij<br><input type="file" data-bijkies="' + s + '" accept="image/*' + (o.anoniem ? '' : ',application/pdf') + '"></label>' : '') +
       (o.magOpname ? (window.SchoolOpname.kan() ? '<div class="rij"><button class="knop mini" type="button" data-bijopname="' + s + '|geluid">Neem geluid op</button>' +
@@ -107,5 +111,5 @@
       });
     });
   }
-  window.SchoolBijlage = { vak: vak, bind: bind, mee: function (s) { return MEE[s] || []; } };
+  window.SchoolBijlage = { vak: vak, gesproken: gesproken, bind: bind, mee: function (s) { return MEE[s] || []; } };
 })();

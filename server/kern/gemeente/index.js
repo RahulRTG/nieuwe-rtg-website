@@ -103,7 +103,7 @@ function maakGemeente({ db, save, crypto, anthropic, findSupplier, notify, notif
     CATS, PLOEG, MELD_STATUS, BURGERZAKEN, VERGUNNINGEN, VERG_STATUS, FRACTIES, BALIE_SLOTS
   };
 
-  const api = { seed, isGemeente, magBehandelen, CATS, VERGUNNINGEN, BURGERZAKEN, FRACTIES };
+  const api = { seed, isGemeente, aangesloten: () => !!deGemeente(), magBehandelen, CATS, VERGUNNINGEN, BURGERZAKEN, FRACTIES };
   Object.assign(api,
     require('./meldingen')(ctx),
     require('./burgerzaken')(ctx),

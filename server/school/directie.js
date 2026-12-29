@@ -56,6 +56,8 @@ module.exports = (sctx) => {
         .sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 5) });
   });
 
+  require('./watals')(sctx); // een verandering doorrekenen; er wordt niets bewaard
+
   /* Een schoolbrede mededeling: een keer schrijven, elke klas ziet hem,
      met de afzender er eerlijk bij. */
   router.post('/school/directie/mededeling', (req, res) => {

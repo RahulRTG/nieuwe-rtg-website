@@ -461,6 +461,7 @@ test('14. het aanbod volgt het register: wat uit staat, staat niet in de app', a
   const voor = await api('/api/mob/aanbod', { stad: 'Ibiza' }, lidA);
   assert.equal(voor.status, 200);
   assert.ok(voor.body.direct.some(c => c.categorie === 'taxi'), 'de taxi staat er als direct boekbaar');
+  assert.ok(voor.body.categorieen.every(c => Number.isInteger(c.voertuigen)), 'en erbij staat hoeveel wagens er echt zijn');
   assert.ok(voor.body.direct.every(c => c.boeking === 'direct'), 'in "direct" staat niets wat op aanvraag gaat');
   assert.ok(voor.body.opAanvraag.every(c => c.boeking === 'aanvraag'), 'en andersom ook niet');
 

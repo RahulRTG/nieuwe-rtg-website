@@ -1,7 +1,7 @@
 /* RTG School: de lesroute -- lesmateriaal in een volgorde.
 
    Een module is een kort hoofdstuk met stukken erin: uitleg, een link, een
-   leerdoel uit de leerlijn, een opdracht of een toets. Deze regels zeggen
+   leerdoel uit de leerlijn, een opdracht, een toets of een praktijkcasus. Deze regels zeggen
    wanneer een module voor een leerling OPEN is en wanneer een stuk AF is.
 
    WAT AL ERGENS BLIJKT, WORDT NIET NOG EENS GEVRAAGD. Een opdracht is af als
@@ -10,7 +10,7 @@
 const { inzendingVan } = require('./opdracht');
 const { isKlaar } = require('./toetsvoorwaarden');
 
-const SOORTEN = ['uitleg', 'link', 'doel', 'opdracht', 'toets', 'tekst'];
+const SOORTEN = ['uitleg', 'link', 'doel', 'opdracht', 'toets', 'tekst', 'casus'];
 const ZELF_AF = ['uitleg', 'link', 'doel'];
 const MAX_STUKKEN = 20;
 

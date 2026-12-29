@@ -24,6 +24,7 @@
    Zonder de mutaties waren die vier gewoon als geslaagde toetsen blijven staan.
 
    Draai los: node --test test/stadsbestuur.test.js */
+process.env.RTG_MAGNAAT_TEST = '1';   // deze toets rekent op de voorbeeldwereld
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');

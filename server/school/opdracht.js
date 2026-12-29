@@ -1,10 +1,8 @@
 /* School (deelmodule): inleveropdrachten, de kant van de LERAAR.
 
    Een toets meet leerdoelen; een opdracht is werk dat een leerling MAAKT: een
-   verslag, een plan, een uitleg. Dat kon hier nergens heen. Nu wel: klaarzetten
-   met een rubric die de leerling vooraf ziet, inleveren (alleen of in een
-   groep), beoordelen, terugsturen voor een tweede versie, en feedback van
-   klasgenoten.
+   verslag, een plan, een uitleg. Klaarzetten met een rubric die de leerling vooraf ziet, inleveren (alleen of in een
+   groep), beoordelen, terugsturen, en feedback van klasgenoten.
 
    Vijf grenzen:
 
@@ -26,7 +24,7 @@ const { datum } = require('../lib/klok');
 const { eisGrondslag } = require('../kern/leerstof-officieel');
 const { leesRubric, concept } = require('../kern/rubric');
 const { inzendingen, inzendingVan, deadlineVoor } = require('../kern/opdracht');
-const { toonbaar } = require('./bijlage-regels');
+const { toonbaar, gesproken } = require('./bijlage-regels');
 const { OPNAMES } = require('./bijlage-opname');
 
 const DAG = /^\d{4}-\d{2}-\d{2}$/;
@@ -114,7 +112,8 @@ module.exports = (sctx) => {
     if (!w) return res.status(404).json({ error: 'Inzending niet gevonden.' });
     const kort = beeld(v.k, v.o, w);
     res.json({ ok: true, titel: v.o.titel, rubric: v.o.rubric, inzending: Object.assign(kort, {
-      werk: w.versies.map(x => ({ tekst: x.tekst, bijlagen: toonbaar(v.o, x.bijlagen), at: kort.anoniem ? null : x.at })), beoordeling: w.beoordeling, terug: w.terug || null }),
+      werk: w.versies.map(x => ({ tekst: x.tekst, bijlagen: toonbaar(v.o, x.bijlagen), at: kort.anoniem ? null : x.at })), beoordeling: w.beoordeling, terug: w.terug || null,
+      gesproken: toonbaar(v.o, gesproken(v.o, w).map(b => b.id)) }),
     /* De leraar ziet WEL wie de feedback schreef: daar is hij verantwoordelijk
        voor. Bij een anonieme opdracht wacht ook dat tot het oordeel er is, want
        wie hier staat, is niet de schrijver van dit werk. */

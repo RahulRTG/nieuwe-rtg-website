@@ -96,6 +96,9 @@ async function start(){
     $('#sbNiveau').innerHTML = '<option value="">Alle niveaus (voor jou)</option>' +
       d.groepen.map(g => '<option value="'+g.id+'">'+esc(g.label)+' ('+g.aantal+')</option>').join('');
     ST.niveau = $('#sbNiveau').value = d.eigen;
+    // vanuit de Beroepen-Bibliotheek: zoek de les in alle niveaus die je mag zien
+    const vraag = new URLSearchParams(location.search).get('zoek');
+    if (vraag) { ST.zoek = $('#sbZoek').value = vraag.slice(0, 60); ST.niveau = $('#sbNiveau').value = ''; }
   } catch (e) { $('#sbGrid').innerHTML = '<div class="leeg">'+esc(e.message)+'</div>'; return; }
   vulVakken(); teken();
 }

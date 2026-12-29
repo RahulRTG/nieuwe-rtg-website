@@ -1285,9 +1285,9 @@ vragen welke activiteiten in deze klas een mens moet nakijken als het verandert.
 
 ### De volgorde die hieruit volgt
 
-Drie motoren leunen op wat er al is en vragen geen bron van buiten: een
-kwalificatie die buiten RTG om te controleren is (16), kwalificaties van buiten lezen (6) en
-de ingang voor herstelonderwijs (13). Motoren 5, 7, 8 en 9 vragen echte partners
+Twee motoren leunen op wat er al is en vragen geen bron van buiten: een
+kwalificatie die buiten RTG om te controleren is (16) en de ingang voor
+herstelonderwijs (13). Motoren 5, 7, 8 en 9 vragen echte partners
 of officiële gegevens; zonder die bron zou het verzonnen inhoud zijn.
 
 ---

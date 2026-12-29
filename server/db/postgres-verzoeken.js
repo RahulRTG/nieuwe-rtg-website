@@ -6,6 +6,7 @@ const context = require('./verzoekcontext');
 const houdVast = require('./antwoordbuffer');
 const herkans = require('./herkans');
 const volgorde = require('./volgorde');
+const uitkomst = require('./verzoekuitkomst');
 const { naAntwoord } = require('../lib/antwoord-einde');
 const { naWeigering } = require('./blijvend');
 const { antwoordGegeven } = require('./terugdraaien');
@@ -114,8 +115,10 @@ module.exports = function maakPostgresVerzoeken(o) {
         if (r.eindigt || herkans.vanEerder(r)) return res;
         r.eindigt = true;
         const ctx = r.ctx;
-        Promise.resolve().then(() => context.voer(ctx, () => rondAf(r, args, eisGezond))).then(() => herkans.gelukt(r),
-          e => herkans.mislukt(r, e, () => commits.fout(req, res, buffer.end, buffer.herstel, ctx, e)));
+        // de uitkomst valt een keer, na de laatste ronde: wie erop wacht, staat in ./verzoekuitkomst.js
+        Promise.resolve().then(() => context.voer(ctx, () => rondAf(r, args, eisGezond)))
+          .then(() => { uitkomst.meld(req, ctx.verzoekGecommit === true); return herkans.gelukt(r); },
+            e => herkans.mislukt(r, e, () => { uitkomst.meld(req, false); return commits.fout(req, res, buffer.end, buffer.herstel, ctx, e); }));
         return res;
       };
       context.voer(r.ctx, next);

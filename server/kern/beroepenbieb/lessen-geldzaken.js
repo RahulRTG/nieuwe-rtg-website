@@ -1,5 +1,5 @@
 'use strict';
-/* Beroepslessen: geld en mensen. Per rij: naam, wat je doet, de les, een vraag,
+/* Beroepslessen: geld. Per rij: naam, wat je doet, de les, een vraag,
    het antwoord, iets om zelf te proberen, en de RTG-lessen die je nodig hebt. */
 module.exports = {
   'Geld en administratie': [
@@ -55,10 +55,5 @@ module.exports = {
       'Begin met 100 en tel er tien keer 7 procent bij, steeds over het nieuwe bedrag. Bijna verdubbeld.', ['economie.vo.sparen', 'wiskunde.vo.procenten']],
   ],
   'Mensen op het werk': [
-    ['Arbeidsbemiddelaar', 'Je brengt mensen die werk zoeken en bedrijven die mensen zoeken bij elkaar.',
-      'Op een vacature staat vaak een lange lijst eisen. Een bemiddelaar vraagt door: wat moet iemand echt kunnen op de eerste dag, en wat leert hij hier? Dan passen er ineens meer mensen. Bij een werkzoekende zoekt hij naar wat iemand kan, ook buiten een baan. Wie een gezin draaiend houdt of een team traint, kan plannen. Je kijkt niet naar afkomst, leeftijd of geloof. Dat is verboden, en je mist goede mensen.',
-      'Van de 40 mensen die je voorstelt, krijgen er 24 een gesprek en 6 een baan. Welk deel van de gesprekken leidt tot werk?',
-      'Een kwart, want 6 : 24 = 0,25.',
-      'Vraag iemand die geen baan heeft wat hij deze week allemaal deed. Welke vaardigheden hoor je?', ['loopbaan.mbo.solliciteren', 'loopbaan.mbo.arbeid']],
   ]
 };

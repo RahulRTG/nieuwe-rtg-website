@@ -52,6 +52,16 @@
     return d;
   }
 
+  function kennismaking(r) {
+    return [el('div', r.over + ' Dit is een oefening: de zaak, de klanten en het geld bestaan niet echt.', 'h-my40'), rij('Startgeld', geld(r.startCenten)),
+      rij('Gewone verkoopprijs, met btw', geld(r.prijs)), rij('Klanten in een gewone week', String(r.klanten))];
+  }
+  /* Wat je vooruit betaalt, terwijl je nog typt. De server rekent het na. */
+  function telling(b, r, inkoop, uren, reclame) {
+    var v = b.vooruit, kosten = inkoop * v.inkoopPrijs + uren * r.loon + r.vast + v.extra + r.reclame.find(function (q) { return q.id === reclame; }).centen;
+    return 'Dit betaal je vooraf: ' + geld(kosten) + ', met ' + geld(r.vast) + ' vaste kosten' + (v.extra ? ' en ' + geld(v.extra) + ' voor de reparatie' : '') + '. ' +
+      (kosten > b.kas ? 'Dat is ' + geld(kosten - b.kas) + ' meer dan je hebt.' : 'Dan zit er nog ' + geld(b.kas - kosten) + ' in de kas tot de klanten betalen.');
+  }
   /* Hoe het bedrijf er nu voor staat, en hoe het eindigde. */
   function nu(b, r) {
     var uit = [rij('In kas', geld(b.kas), true)];
@@ -66,5 +76,5 @@
     if (b.lening) uit.push(rij('Geleend geld dat je terug moet betalen', geld(b.lening)));
     return uit;
   }
-  window.SchoolZaak = { nu: nu, eind: eind, el: el, geld: geld, centen: centen, rij: rij, knop: knop, veld: veld, hoeveel: hoeveel, verhaal: verhaal, somrijen: somrijen, btwzin: btwzin, vorige: vorige };
+  window.SchoolZaak = { kennismaking: kennismaking, telling: telling, nu: nu, eind: eind, el: el, geld: geld, centen: centen, rij: rij, knop: knop, veld: veld, hoeveel: hoeveel, verhaal: verhaal, somrijen: somrijen, btwzin: btwzin, vorige: vorige };
 })();

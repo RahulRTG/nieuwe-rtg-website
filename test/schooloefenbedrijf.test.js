@@ -10,6 +10,21 @@ const { SOORTEN, TARIEVEN, NIEUWS } = require('../server/kern/oefenbedrijf-soort
 const O = require('../server/kern/oefenbedrijf');
 const { regels, bedrijfBeeld, reken } = require('../server/kern/oefenbedrijf-beeld');
 
+/* Voluit, zodat elke route in een zoekopdracht naar zijn toets te vinden is. */
+const PAD = {
+  lijst: '/api/foundation/school/oefenbedrijf/lijst',
+  maak: '/api/foundation/school/oefenbedrijf/maak',
+  bedrijf: '/api/foundation/school/oefenbedrijf/bedrijf',
+  stel: '/api/foundation/school/oefenbedrijf/stel',
+  leen: '/api/foundation/school/oefenbedrijf/leen',
+  weg: '/api/foundation/school/oefenbedrijf/weg',
+  mijn: '/api/foundation/school/oefenbedrijf/mijn',
+  begin: '/api/foundation/school/oefenbedrijf/begin',
+  week: '/api/foundation/school/oefenbedrijf/week',
+  reken: '/api/foundation/school/oefenbedrijf/reken',
+  terugblik: '/api/foundation/school/oefenbedrijf/terugblik'
+};
+
 const spelVan = (extra) => O.maakSpel(Object.assign({ soort: 'lunchroom', weken: 4 }, extra)).spel;
 const zaak = (spel) => O.nieuwBedrijf(spel, 'Proef', ['a']);
 const kies = (extra) => Object.assign({ prijs: 600, inkoop: 300, uren: 30, reclame: 'geen', waarom: 'proef' }, extra);
@@ -139,7 +154,7 @@ test('een klas speelt: groepen, grenzen, een dubbele tik en een herstart', async
     }
     const leraar = { klasCode: klas.code, personeelToken: juf.personeelToken }, ouder = { code: g.code, token: g.token, klasCode: klas.code };
     const sleutel = (n) => g.code + ':' + kind[n].id;
-    const oef = (pad, body) => post('/api/foundation/school/oefenbedrijf/' + pad, body);
+    const oef = (wat, body) => post(PAD[wat], body);
 
     const nieuw = { ...leraar, titel: 'Onze lunchroom', soort: 'lunchroom', weken: 2, nieuws: { 2: 'regen' }, groepen: [[sleutel('Aya'), sleutel('Bo')]] };
     assert.match((await oef('maak', { ...nieuw, groepen: [[sleutel('Aya'), 'X:1']] })).body.error, /niet in jouw klas/);

@@ -48,5 +48,12 @@ module.exports = {
       'Een ballon bevat aan het oppervlak 6 liter lucht. Hoe groot is hij op 20 meter diepte?',
       '2 liter. Op 20 meter is de druk 3 bar, dus de lucht neemt 3 keer zo weinig ruimte in.',
       'Draai een fles bruiswater langzaam open en een andere snel. Kijk naar de belletjes.', ['natuurkunde.vwo.dichtheid', 'biologie.vo.lichaam']],
+  ],
+  'Teelt en groen': [
+    ['Agrarisch drone-piloot', 'Je vliegt met drones over akkers om te zien waar een gewas hulp nodig heeft.',
+      'Gezonde bladeren kaatsen veel licht terug dat wij niet kunnen zien: infrarood. Een speciale camera ziet dat wel. Een plek met minder terugkaatsing heeft misschien dorst of een ziekte. De drone zegt alleen waar het is, niet wat het is. Iemand moet er nog heen lopen om te kijken. Je vliegt in rechte banen die elkaar overlappen, en je houdt je aan de regels voor drones: zicht, hoogte en afstand tot mensen.',
+      'Met een accu doe je 6 hectare. Het bedrijf is 30 hectare. Je begint met 2 volle accu\'s. Hoe vaak moet je tussendoor opladen?',
+      'Je hebt 5 volle accu\'s nodig. Met 2 begin je, dus je laadt nog 3 keer een accu op.',
+      'Teken een akker op ruitjespapier en trek een route waarbij je elk hokje ziet en zo min mogelijk omvliegt.', ['informatica.havo.begrippen', 'rekenen.g6.ruimte']],
   ]
 };

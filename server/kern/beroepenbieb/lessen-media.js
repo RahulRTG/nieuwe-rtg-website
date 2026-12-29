@@ -1,5 +1,5 @@
 'use strict';
-/* Beroepslessen: verkoop, media en marketing. Per rij: naam, wat je doet, de les, een vraag,
+/* Beroepslessen: verkoop en media, en een paar uit andere sectoren. Per rij: naam, wat je doet, de les, een vraag,
    het antwoord, iets om zelf te proberen, en de RTG-lessen die je nodig hebt. */
 module.exports = {
   'Verkoop en marketing': [
@@ -40,5 +40,19 @@ module.exports = {
       'Advertentie A: 40 kopers op 1.000 bezoekers. Advertentie B: 30 kopers op 500 bezoekers. Welke werkt beter?',
       'B. Daar koopt 6 procent, en bij A 4 procent.',
       'Zoek op een website de knop om volgen te weigeren. Hoeveel klikken kost ja, en hoeveel nee?', ['rekenen.g8.verhoudingen-procent', 'informatica.havo.veilig']],
+  ],
+  'Mensen op het werk': [
+    ['Arbeidsbemiddelaar', 'Je brengt mensen die werk zoeken en bedrijven die mensen zoeken bij elkaar.',
+      'Op een vacature staat vaak een lange lijst eisen. Een bemiddelaar vraagt door: wat moet iemand echt kunnen op de eerste dag, en wat leert hij hier? Dan passen er ineens meer mensen. Bij een werkzoekende zoekt hij naar wat iemand kan, ook buiten een baan. Wie een gezin draaiend houdt of een team traint, kan plannen. Je kijkt niet naar afkomst, leeftijd of geloof. Dat is verboden, en je mist goede mensen.',
+      'Van de 40 mensen die je voorstelt, krijgen er 24 een gesprek en 6 een baan. Welk deel van de gesprekken leidt tot werk?',
+      'Een kwart, want 6 : 24 = 0,25.',
+      'Vraag iemand die geen baan heeft wat hij deze week allemaal deed. Welke vaardigheden hoor je?', ['loopbaan.mbo.solliciteren', 'loopbaan.mbo.arbeid']],
+  ],
+  'Ondernemen en leiden': [
+    ['Kwaliteitsmanager', 'Je zorgt dat een product of dienst elke keer goed is, niet alleen vandaag.',
+      'Alles nakijken aan het eind is duur, en dan is de fout al gemaakt. Beter is zorgen dat hij niet ontstaat. Bij een fout vraag je daarom steeds verder: waarom? De doos was kapot. Waarom? Hij viel. Waarom? De stapel was te hoog. Waarom? Niemand had een grens afgesproken. Nu los je het echt op. Je zoekt naar de oorzaak in het werk, niet naar een schuldige.',
+      'In een partij van 2.000 stuks zijn 30 fout. Hoeveel procent is dat? De afspraak is hooguit 1 procent.',
+      '1,5 procent, want 30 : 2.000 = 0,015. Dat is dus te veel.',
+      'Neem iets dat deze week misging en vraag vijf keer waarom. Waar kom je uit?', ['rekenen.g8.procenten-komma-breuk', 'statistiek.hbo.gemiddelde']],
   ]
 };

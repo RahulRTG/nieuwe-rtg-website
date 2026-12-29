@@ -29,9 +29,7 @@
     }
 
     function begin() {
-      vak.appendChild(el('div', r.over + ' Dit is een oefening: de zaak, de klanten en het geld bestaan niet echt.', 'h-my40'));
-      vak.appendChild(rij('Startgeld', geld(r.startCenten))); vak.appendChild(rij('Gewone verkoopprijs, met btw', geld(r.prijs)));
-      vak.appendChild(rij('Klanten in een gewone week', String(r.klanten)));
+      Z.kennismaking(r).forEach(function (q) { vak.appendChild(q); });
       if (!kan) return vak.appendChild(el('div', ouder ? x.kind.naam + ' begint zelf, op het eigen profiel.' : '', 'mini'));
       var n = veld('Hoe heet je bedrijf?', id + '-naam'); n.v.maxLength = 40;
       vak.appendChild(n.label); vak.appendChild(n.v);
@@ -54,9 +52,7 @@
       [prijs, inkoop, uren, recl, reden].forEach(function (f) { vak.appendChild(f.label); vak.appendChild(f.v); f.v.addEventListener('input', function () { GEWIJZIGD = true; meld.textContent = ''; tel(); }); });
       var telling = el('div', null, 'h-my35'); telling.dataset.telling = ''; vak.appendChild(telling);
       function tel() {
-        var kosten = (Number(inkoop.v.value) || 0) * v.inkoopPrijs + (Number(uren.v.value) || 0) * r.loon + r.vast + v.extra + r.reclame.find(function (q) { return q.id === recl.v.value; }).centen;
-        telling.textContent = 'Dit betaal je vooraf: ' + geld(kosten) + ', met ' + geld(r.vast) + ' vaste kosten' + (v.extra ? ' en ' + geld(v.extra) + ' voor de reparatie' : '') + '. ' +
-          (kosten > b.kas ? 'Dat is ' + geld(kosten - b.kas) + ' meer dan je hebt.' : 'Dan zit er nog ' + geld(b.kas - kosten) + ' in de kas tot de klanten betalen.');
+        telling.textContent = Z.telling(b, r, Number(inkoop.v.value) || 0, Number(uren.v.value) || 0, recl.v.value);
       }
       tel();
       vak.appendChild(knop('Speel week ' + v.week, function () {

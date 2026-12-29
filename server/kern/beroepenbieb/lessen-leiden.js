@@ -53,10 +53,5 @@ module.exports = {
       'Een coöperatie verdeelt 90.000 euro naar hoeveel iemand leverde. Jij leverde 2 procent. Hoeveel krijg je?',
       '1.800 euro, want 2 procent van 90.000 is 1.800.',
       'Zoek uit of er bij jou in de buurt samen energie of eten wordt ingekocht.', ['burgerschap.mbo.kennis', 'rekenen.g7.procenten']],
-    ['Kwaliteitsmanager', 'Je zorgt dat een product of dienst elke keer goed is, niet alleen vandaag.',
-      'Alles nakijken aan het eind is duur, en dan is de fout al gemaakt. Beter is zorgen dat hij niet ontstaat. Bij een fout vraag je daarom steeds verder: waarom? De doos was kapot. Waarom? Hij viel. Waarom? De stapel was te hoog. Waarom? Niemand had een grens afgesproken. Nu los je het echt op. Je zoekt naar de oorzaak in het werk, niet naar een schuldige.',
-      'In een partij van 2.000 stuks zijn 30 fout. Hoeveel procent is dat? De afspraak is hooguit 1 procent.',
-      '1,5 procent, want 30 : 2.000 = 0,015. Dat is dus te veel.',
-      'Neem iets dat deze week misging en vraag vijf keer waarom. Waar kom je uit?', ['rekenen.g8.procenten-komma-breuk', 'statistiek.hbo.gemiddelde']],
   ]
 };

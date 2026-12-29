@@ -1,15 +1,15 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2026-12-29T22:03:55.837Z",
-    "commit": "96aa6107648006d2edb49285ef529f787e9a84e0",
+    "op": "2026-12-29T23:59:46.832Z",
+    "commit": "8d6b4917a82cbdab16d1b1c1ccc77b462d397958",
     "broncommit": null,
-    "routesToen": 5864
+    "routesToen": 5866
   },
   "herkomst": {
     "soort": "geimporteerde-waarnemingsunie",
     "broncommitStatus": "onbekend",
-    "aantalBestanden": 10,
+    "aantalBestanden": 12,
     "bestanden": [
       {
         "pad": "route0",
@@ -60,6 +60,16 @@
         "pad": "route9",
         "bytes": 63209,
         "sha256": "9cc8f7f492fe51e8c609a3f9bf87a1347bdd5dce6b886e696a8d1e470efedb2f"
+      },
+      {
+        "pad": "route10",
+        "bytes": 56026,
+        "sha256": "f6f7ad6226412d0c0054384ae3cd7e8e1e2a52ec127fe5060d05abd7eb050953"
+      },
+      {
+        "pad": "route11",
+        "bytes": 54401,
+        "sha256": "34cfb409cbf676ef656b16454c50163ec39cbaa4c8d1926c86d6bc6425c74107"
       }
     ],
     "suiteStatus": null
@@ -3318,6 +3328,7 @@
     "POST /api/onderneming/ontwerp/opdrachten",
     "POST /api/onderneming/oprichting",
     "POST /api/onderneming/oprichting/zet",
+    "POST /api/onderneming/personeelsbudget",
     "POST /api/onderneming/pijplijn",
     "POST /api/onderneming/plan/vastleggen",
     "POST /api/onderneming/rechtsvorm",
@@ -4332,6 +4343,7 @@
     "POST /api/sport/veld/zet",
     "POST /api/sport/velden",
     "POST /api/sport/wedstrijd/maak",
+    "GET /api/sso/instelling",
     "POST /api/sso/saml/acs",
     "GET /api/sso/saml/metadata",
     "GET /api/sso/saml/start",

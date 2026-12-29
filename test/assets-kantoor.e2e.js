@@ -36,8 +36,7 @@ test('het kantoor beslist over een aanvraag; op de gedeelde code kan dat niet', 
     };
     const stand = async id => (await api('asset/aanvragen', {}, lid)).aanvragen.find(a => a.id === id).status;
     const gedeeld = await open(code);
-    await gedeeld.click('[data-sa="' + een + '"] [data-sadoe="goedgekeurd"]');
-    await gedeeld.waitForTimeout(500);
+    await Promise.all([gedeeld.waitForEvent('dialog', { timeout: 15000 }), gedeeld.click('[data-sa="' + een + '"] [data-sadoe="goedgekeurd"]')]);
     assert.match(gezegd.join(' '), /op naam/);
     assert.equal(await stand(een), 'aangevraagd');
 

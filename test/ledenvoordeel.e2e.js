@@ -9,7 +9,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs'); const os = require('os'); const path = require('path');
-const { startServer, stop, letOpFouten, laadPlaywright, browserOpties, geenBrowser } = require('./helper');
+const { startServer, stop, letOpFouten, laadPlaywright, browserOpties, geenBrowser, wachtOpRust } = require('./helper');
 const pw = laadPlaywright();
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-lvs-'));
 let srv, base, sup, browser;
@@ -46,8 +46,10 @@ test('de manager kiest, het lid ziet de lagere prijs en het kantoor leest mee', 
   await zaak.fill('#lvPct', '10');
   assert.match(await zaak.textContent('#lvUitleg'), /€ 18,00.*betaalt u zelf/, 'wat het kost staat er voor het opslaan');
   // een live verversing wist niet wat er staat
+  const ververst = zaak.waitForResponse(r => r.url().includes('/api/supplier/state'), { timeout: 20000 });
   await post('/api/supplier/settings', { reservationsOpen: false }, sup);
-  await zaak.waitForTimeout(1200);
+  await ververst;
+  await wachtOpRust(zaak, 'body', { rondes: 3 });
   assert.equal(await zaak.inputValue('#lvPct'), '10');
   if (process.env.LV_BEELD) await zaak.locator('.card:has(#lvPct)').screenshot({ path: process.env.LV_BEELD + '-zaak.png' });
   await zaak.click('#lvZet');

@@ -232,7 +232,8 @@
     "genootschap",
     "mediazaal",
     "mediabescherming",
-    "eetgast"
+    "eetgast",
+    "opname"
   ],
   "themabaar": [
     "--ds-grond",
@@ -616,6 +617,8 @@
     "public/apps/theater.html": "test/mediazaal-ds.e2e.js",
     "public/apps/podium.html": "test/mediazaal-ds.e2e.js",
     "public/apps/gast.html": "test/eetgast-ds.e2e.js",
-    "public/apps/bestellen.html": "test/eetgast-ds.e2e.js"
+    "public/apps/bestellen.html": "test/eetgast-ds.e2e.js",
+    "public/apps/camera.html": "test/camerascherm.e2e.js",
+    "public/apps/clips.html": "test/clips-studio.e2e.js"
   }
 }

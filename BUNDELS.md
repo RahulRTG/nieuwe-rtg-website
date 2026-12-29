@@ -698,7 +698,7 @@ omlaag.
 
 ## `shared/clipdeler.js`
 
-`public/shared/clipdeler/` -- 2 delen, 225 regels in de delen
+`public/shared/clipdeler/` -- 2 delen, 230 regels in de delen
 
 | deel | onderwerp |
 |---|---|

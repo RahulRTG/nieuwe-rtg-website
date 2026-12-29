@@ -3788,3 +3788,39 @@ Bewijs: `.review/eetgast-tests.log`, `.review/eetgast-bestellen-final.log`,
 De DS-controle telt **287/332 HTML-schermen**; 45 resteren.
 De volledige schermmigratie, EAP-/Trust Anchor-kwalificatie, APPWERKT,
 onafhankelijke beoordeling en releasepoorten blijven open. Geen merge of deployment.
+
+
+## 29 december 2026 — Camera en Clips
+
+Camera en Clips gebruiken het centrale designsysteem en één contextuele Edge.
+De zoeker, fotostudio, clipselectie, opname, knippen en ondertitels delen
+lichte, donkere en Bordeaux-weergave. Oude stijlblokken, legacybladen en de
+dubbele navigatierail zijn verwijderd. Edge opent de studio of passende
+bediening; opnemen, downloaden en delen blijven afzonderlijke bronhandelingen.
+Modale studio's houden de rest van het scherm buiten bereik en blijven op
+mobiel scrollbaar. Zonder account toont Clips een duidelijke toegangsmelding.
+
+De bestaande media-, ondertitel- en overdrachtscontrollers blijven eigenaar.
+De clipdeler controleert expliciet dat een lokale blobbron aan een native
+media-element wordt toegewezen. De gegenereerde bundel en bundelindex volgen
+de canonieke bron. Dit kwalificeert geen nieuwe beveiligings- of DRM-laag.
+
+Validatie: 23 gerichte controles, zonder skips. De cameraketen controleert
+opnemen, beeldbewerking en een echte JPEG-download met Chromium-testbeelden.
+De clipketens controleren expliciet starten, lokaal bewaren, delen zonder
+dubbele serverkaart, knippen, ondertitels, toegangsfilter en overdracht tussen
+twee browsercontexten. Opname gebruikt een synthetische stille canvasfixture;
+de overdrachtsfixture bewijst bytesoverdracht, geen codec of afspeelkwaliteit.
+
+Vormcontrole: 390/820/1440 px, drie thema's, RTL, één Edge, alleen DS en geen
+horizontale overloop. De modale studio's worden afzonderlijk gecontroleerd:
+Edge is daar bewust inert. Mobiele camerazoeker, fotostudio, clipopname en
+accountmelding zijn visueel bekeken. Ontbrekende camera's krijgen een reden;
+er wordt geen geslaagde opname gesuggereerd.
+
+Bewijs: `.review/opname-tests-final.log`, `.review/opname-build.log`,
+`.review/opname-ds-controle.log` en `.review/opname-check-final.log`;
+beelden in `.review/opname-beelden/`.
+De DS-controle telt **289/332 HTML-schermen**; 43 resteren.
+De volledige schermmigratie, EAP-/Trust Anchor-kwalificatie, APPWERKT,
+onafhankelijke beoordeling en releasepoorten blijven open. Geen merge of deployment.

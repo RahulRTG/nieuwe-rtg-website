@@ -3,13 +3,15 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-29",
-  "commit": "38207375f",
-  "seconden": 6.8,
+  "commit": "a305b15db",
+  "seconden": 7.1,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
-   "boomVuil": false,
-   "ongecommitteInvoer": [],
+   "boomVuil": true,
+   "ongecommitteInvoer": [
+    "public/apps/foundation/sw.js"
+   ],
    "bestanden": [
     "public/apps/access/meaning.js",
     "public/apps/agenda/app.js",
@@ -5967,6 +5969,7 @@
     "server/lib/mutatiecontracten-portaalrotatie.js",
     "server/lib/mutatiecontracten-praktijk.js",
     "server/lib/mutatiecontracten-premium-opdrachten.js",
+    "server/lib/mutatiecontracten-prijsgarantie.js",
     "server/lib/mutatiecontracten-proefronde-bouw.js",
     "server/lib/mutatiecontracten-proefronde-lijst.js",
     "server/lib/mutatiecontracten-proefronde-rijk.js",
@@ -8940,18 +8943,18 @@
  },
  "grens": "Dit register kent GEEN symbool-naar-symboolaanroepen: een naam in aanroeppositie is geen verwijzing. De kanten hier zijn require-kanten, en die wijzen naar een bestand dat bestaat.",
  "gemeten": {
-  "bestandenGezien": 7304,
-  "gelezen": 6963,
+  "bestandenGezien": 7305,
+  "gelezen": 6964,
   "nietGelezen": 341,
   "waarvanBundeldeel": 341,
   "waarvanParsefout": 0,
-  "symbolen": 34083,
-  "bestandenMetUitvoer": 5801,
-  "uitvoerMetNamen": 2619,
+  "symbolen": 34084,
+  "bestandenMetUitvoer": 5802,
+  "uitvoerMetNamen": 2620,
   "uitvoerOnvolledig": 13,
   "uitvoerZonderNamen": 3169,
   "zonderUitvoer": 1162,
-  "requireKanten": 11212
+  "requireKanten": 11213
  },
  "nietGelezen": [
   {
@@ -48777,19 +48780,19 @@
     {
      "naam": "installeer",
      "soort": "functie",
-     "lijn": 71,
+     "lijn": 74,
      "geexporteerd": false
     },
     {
      "naam": "verwijder",
      "soort": "functie",
-     "lijn": 81,
+     "lijn": 84,
      "geexporteerd": false
     },
     {
      "naam": "metLes",
      "soort": "pijl",
-     "lijn": 91,
+     "lijn": 94,
      "geexporteerd": true
     }
    ],
@@ -219112,6 +219115,7 @@
     "server/lib/mutatiecontracten-loop-fabric.js",
     "server/lib/mutatiecontracten-mall-aanvraag.js",
     "server/lib/mutatiecontracten-officeformaten.js",
+    "server/lib/mutatiecontracten-prijsgarantie.js",
     "server/lib/mutatiecontracten-rugdekking.js",
     "server/lib/mutatiecontracten-staffgemoed.js",
     "server/lib/mutatiecontracten-storingen.js",
@@ -220650,6 +220654,28 @@
    "extern": [],
    "gebruiktDoor": [
     "server/lib/mutatiecontracten.js"
+   ]
+  },
+  {
+   "bestand": "server/lib/mutatiecontracten-prijsgarantie.js",
+   "symbolen": [
+    {
+     "naam": "besluit",
+     "soort": "pijl",
+     "lijn": 6,
+     "geexporteerd": false
+    }
+   ],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "CONTRACTEN"
+    ]
+   },
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/lib/mutatiecontracten-eerste.js"
    ]
   },
   {

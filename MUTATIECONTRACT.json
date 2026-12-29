@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-29T13:14:46.649Z",
-  "commit": "38207375f",
+  "op": "2026-12-29T13:40:59.331Z",
+  "commit": "a305b15db",
   "boomVuil": false,
   "boomAnders": 1,
   "instrument": "scripts/mutatiecontract.js",
@@ -11,15 +11,14 @@
  "grens": "Een stand wordt nooit afgeleid uit bewijs. Het bewijs draagt hooguit een VOORSTEL; de stand komt uit een verklaring van een mens. Zonder die regel staat dit register binnen een uur op 100% en weet niemand meer wat dat betekent.",
  "gemeten": {
   "totaal": 5702,
-  "geclassificeerd": 5701,
+  "geclassificeerd": 5702,
   "perStand": {
    "BLOCKED_BY_TEST_FIXTURE": 3135,
    "NOT_APPLICABLE": 1414,
-   "PROTECTED": 879,
-   "INTENTIONALLY_NON_IDEMPOTENT": 273,
-   "LEGACY_PENDING_CLASSIFICATION": 1
+   "PROTECTED": 880,
+   "INTENTIONALLY_NON_IDEMPOTENT": 273
   },
-  "vastgesteldDoorMens": 2639,
+  "vastgesteldDoorMens": 2640,
   "afgeleidDoorScript": 3062,
   "toegangWaargenomen": {
    "AUTHENTICATED": 4693,
@@ -76554,21 +76553,23 @@
   {
    "mutatieId": "office.prijsgarantie.erken",
    "route": "POST /api/office/prijsgarantie/erken",
-   "semantiek": null,
+   "semantiek": {
+    "klasse": "hooguitEens"
+   },
    "duplicaatregel": null,
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": null,
-    "bedoeld": null,
+    "bedoeld": "AUTHENTICATED",
     "bewakers": [
      "officeAuth"
     ]
    },
    "bewijs": null,
-   "stand": "LEGACY_PENDING_CLASSIFICATION",
-   "herkomst": null,
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
-   "voorstelGrond": "niet gemeten"
+   "voorstelGrond": null
   },
   {
    "mutatieId": "office.prijsgarantie.rechtzetten",

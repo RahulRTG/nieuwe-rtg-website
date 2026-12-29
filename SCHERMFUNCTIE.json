@@ -2,8 +2,8 @@
   "soort": "schermfunctie",
   "uitleg": "Feiten per scherm (paden, domeinen, rol, wereld, inkomende links, alias) en de paren schermen die dezelfde API-paden raken. Het oordeel over die paren staat in SCHERMEIGENAAR.json; dit register stelt niets vast behalve wat er gemeten is.",
   "stempel": {
-    "op": "2026-12-28",
-    "commit": "04126f3b7"
+    "op": "2026-12-29",
+    "commit": "f8002a6367"
   },
   "bronnen": {
     "schermroutes": {
@@ -3552,7 +3552,7 @@
         "/api/link"
       ],
       "zonderServer": false,
-      "inkomend": 14,
+      "inkomend": 16,
       "inIndex": 7,
       "inkomendVan": [
         "public/apps/app-main/app-main-56b.js",
@@ -3560,13 +3560,13 @@
         "public/apps/command/command-02.js",
         "public/apps/werkruimte.html",
         "public/apps/wonen.js",
+        "public/shared/interface/world-desktop-frame.js",
+        "public/shared/interface/world-desktop-frame/01.js",
         "public/shared/randen.js",
         "public/shared/randen/01-laden.js",
         "public/shared/rtg-heritage-registry.js",
         "server/kern/appcatalogus-rijen/deel1b.js",
-        "server/kern/appgids-data/deel6.js",
-        "server/kern/kantoorwereld.js",
-        "server/kern/objectlaag/caps.js"
+        "server/kern/appgids-data/deel6.js"
       ]
     },
     {
@@ -11649,13 +11649,14 @@
         "/api/notities"
       ],
       "zonderServer": false,
-      "inkomend": 9,
+      "inkomend": 10,
       "inIndex": 4,
       "inkomendVan": [
         "public/apps/command.js",
         "public/apps/command/command-02.js",
         "public/apps/werkruimte.html",
         "public/shared/interface/world-desktop-frame.js",
+        "public/shared/interface/world-desktop-frame/00.js",
         "public/shared/interface/world-desktop-frame/01.js",
         "server/kern/appcatalogus-rijen/deel1b.js",
         "server/kern/appgids-data/deel6.js",
@@ -12803,21 +12804,21 @@
         "/api/reis"
       ],
       "zonderServer": false,
-      "inkomend": 16,
+      "inkomend": 19,
       "inIndex": 9,
       "inkomendVan": [
         "public/apps/app-main/app-main-24.js",
         "public/apps/lifestyle.html",
         "public/apps/media.html",
+        "public/apps/reisbureau-aanvragen.js",
+        "public/apps/reisbureau-voorbereiding.js",
         "public/apps/reizen-veilig.html",
         "public/apps/reizen-wereld.js",
         "public/apps/reizen.html",
         "public/apps/rtg.html",
         "public/apps/sociaal.html",
         "public/shared/interface/world-presentation.js",
-        "public/shared/rosapps.js",
-        "public/shared/rtg-edge-2-loader.js",
-        "public/shared/rtg-edge-2-loader/01.js"
+        "public/shared/rahul-tab/reisbewaren.js"
       ]
     },
     {
@@ -12854,12 +12855,13 @@
         "/api/reisbureau"
       ],
       "zonderServer": false,
-      "inkomend": 25,
+      "inkomend": 26,
       "inIndex": 6,
       "inkomendVan": [
         "public/apps/app-main/app-main-42.js",
         "public/apps/mall.html",
         "public/apps/media.html",
+        "public/apps/reisboek-aanvragen.js",
         "public/apps/reizen-veilig-reis.js",
         "public/apps/reizen-veilig.js",
         "public/apps/reizen-veilig/00.js",
@@ -12867,8 +12869,7 @@
         "public/apps/reizen.html",
         "public/apps/sociaal.html",
         "public/ds/edge-nu.js",
-        "public/shared/command/console.js",
-        "public/shared/experience-intent.js"
+        "public/shared/command/console.js"
       ]
     },
     {

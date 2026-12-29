@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4107 bestanden en 28131 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4107 bestanden en 28132 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -13,17 +13,13 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | | Aantal |
 |---|---|
 | toetsbestanden | 4107 |
-| losse beweringen (`test(...)`) | 28131 |
+| losse beweringen (`test(...)`) | 28132 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 942 |
-| **gezakt** op een mutatie (bewezen gevoelig) | 3740 |
-| **overleefd**: geen mutatie kreeg hem rood | 4 (waarvan 3 met minder dan 8 pogingen) |
+| **gezakt** op een mutatie (bewezen gevoelig) | 3744 |
+| **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 231 |
 | alleen in de kop *genoemd*, nog niet gemeten | 5 |
 | niets van beide | 127 |
-
-Van die overlevers kregen er **3** minder dan 8 mutaties aangeboden. Dat is geen
-uitspraak over de toets maar over de motor: zijn module draagt bijna geen construct dat
-een operator kan omzetten. Ze staan er apart omdat ze anders als zwakke toets meelezen.
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -37,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3517 bestanden, 26976 beweringen.
+3517 bestanden, 26977 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -2941,7 +2937,7 @@ toets omvalt.
 | `stuur-service.test.js` | 4 | gezakt op `expliciete bronmutatie` | Eigen hulpvragen via Rahul: echte domeinlezingen, accountisolatie en de klantprojectie blijven gelijk aan handmatige bediening. Een werkelijk kantoorantwoord blijft na nette herstart leesbaar. |
 | `stuur-workos-bewijs.test.js` | 4 | gezakt op `expliciete bronmutatie` | Echte stuur- en domeinroute, SQLite-opslag en WorkOS-poort. Sessies worden door de bestaande HTTP-fixture uitgegeven; geen volledige passkeyproef. |
 | `stuur.test.js` | 12 | gezakt op `expliciete bronmutatie` | Het AI-stuur: Rahul voert acties uit op elk toegestaan API-pad via een interne aanroep met de eigen inlog van de gebruiker. Dezelfde rechten en dezelfde schakelkast als de app-knoppen; infrastructuur is verboden... |
-| `stuurlus-antwoordgrens.test.js` | 5 | gezakt op `expliciete bronmutatie` | Nieuwe toolantwoorden gaan volledig naar het model of stoppen de taak. Echte HTTP toetst geen vervolgaanroep; bronuitkomsten en menselijke voorstellen blijven intact. |
+| `stuurlus-antwoordgrens.test.js` | 6 | gezakt op `expliciete bronmutatie` | Nieuwe toolantwoorden gaan volledig naar het model of stoppen de taak. Echte HTTP toetst geen vervolgaanroep; bronuitkomsten en menselijke voorstellen blijven intact. |
 | `stuurlus-grenzen.test.js` | 9 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `stuurlus-voltooiing.test.js` | 7 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `stuurplafond.test.js` | 9 | gezakt op `===->!==#0` | HET UITVOERINGSPLAFOND (server/kern/stuur/plafond.js). Dit bestand bewaakt de regel waarop de hele omlegging van de vraagbalk rust: geen enkele bestaande vraag mag door een routewissel automatisch een side effect... |
@@ -3126,7 +3122,7 @@ toets omvalt.
 | `uitgeven-inwisselen.test.js` | 6 | gezakt op `liegpoort /api/` | WAT EEN ZAAK UITGEEFT EN EEN LID INWISSELT -- 6 endpoints. Deze zes wees de waargenomen dekkingsmeting aan als nooit aangeroepen: giftcard/sell, giftcard/redeem, salon/deal, salon/deal/redeem, salon/poll en salon/stats. |
 | `uitgifte.test.js` | 6 | gezakt op `liegpoort /api/` | De documentenuitgifte (kern/uitgifte.js): met een druk op de knop de officiele documentatie naar oude apparatuur of een harde schijf, altijd achter het 4- of 6-ogenprincipe. Getest voor de drie huizen: de zaak... |
 | `uitloggen-sessie-identiteit.test.js` | 3 | gezakt op `optie-uit#1` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `uitloggen-werksleutels.test.js` | 2 | overleefd | UITLOGGEN IS UIT, OOK UIT HET WERK (public/apps/app-main/app-main-04.js). Geen browser hier: de test voert doLogout zelf uit tegen een nagemaakte localStorage en kijkt wat er overblijft. |
+| `uitloggen-werksleutels.test.js` | 2 | geen bronmutatie mogelijk | UITLOGGEN IS UIT, OOK UIT HET WERK (public/apps/app-main/app-main-04.js). Geen browser hier: de test voert doLogout zelf uit tegen een nagemaakte localStorage en kijkt wat er overblijft. |
 | `uitloggen.test.js` | 4 | gezakt op `liegpoort /api/` | UITLOGGEN MOET ECHT UITLOGGEN. Gevonden in aanvalsronde 2 (scripts/aanval.js, punt 14), en het is het soort gat dat je alleen vindt door het te DOEN in plaats van te lezen: POST /api/logout -> { ok: true } POST... |
 | `uitrol.test.js` | 5 | gezakt op `===->!==#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `uitrolregie-echt.test.js` | 6 | gezakt op `liegpoort /api/` | DE UITROLREGIE OP EEN ECHTE SERVER. test/uitrolregie.test.js toetst de regels; dit toetst dat hij ook werkelijk aan de schakelkast hangt. |
@@ -3458,12 +3454,12 @@ toets omvalt.
 | `widget-agenda-context.test.js` | 4 | gezakt op `liegpoort /api/` | Een widgetverwijzing is geen bron en geeft geen recht: Agenda beslist. |
 | `widget-agenda-revisie.test.js` | 3 | gezakt op `liegpoort /api/` | De Agenda-bron beslist bij bewaren of de gelezen revisie nog actueel is. |
 | `widget-bestand-bronsignaal.test.js` | 4 | gezakt op `===->!==#0` | Document transport confirms source changes, not intermediate upload work. |
-| `widget-comm-bronsignaal.test.js` | 3 | geen module gevonden | Alleen bevestigde communicatiehandelingen maken de bestaande projectie ongeldig. |
-| `widget-coordination-sources.test.js` | 7 | geen module gevonden | Regie mag bronuitval of ongeldige details nooit als bevestigd leeg tonen. Alleen expliciet herproberen leest een mislukte bron opnieuw. |
+| `widget-comm-bronsignaal.test.js` | 3 | geen bronmutatie mogelijk | Alleen bevestigde communicatiehandelingen maken de bestaande projectie ongeldig. |
+| `widget-coordination-sources.test.js` | 7 | gezakt op `voorwaarde-omkeren#0` | Regie mag bronuitval of ongeldige details nooit als bevestigd leeg tonen. Alleen expliciet herproberen leest een mislukte bron opnieuw. |
 | `widget-gesprek-context.test.js` | 2 | gezakt op `browser-export-weg#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `widget-live-refresh.test.js` | 2 | gezakt op `browser-export-weg#0` | Begrensd verversen behoudt invoer, pauzeert onzichtbaar en stopt bij ingetrokken toegang. Late antwoorden overleven vernietiging niet. |
 | `widget-native-instances.test.js` | 7 | gezakt op `voorwaarde-omkeren#0` | Native exemplaren delen een appcontract, nooit een uitvoerder of wachtende actie. |
-| `widget-notitie-bronsignaal.test.js` | 3 | geen bruikbare mutatie | Widgetsignalen komen alleen uit bevestigde mutaties onder dezelfde sessie. |
+| `widget-notitie-bronsignaal.test.js` | 3 | geen bronmutatie mogelijk | Widgetsignalen komen alleen uit bevestigde mutaties onder dezelfde sessie. |
 | `widget-orchestration.test.js` | 4 | gezakt op `browser-export-weg#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `widget-people-actualiseren.test.js` | 4 | gezakt op `browser-export-weg#0` | Een bevestigde bronwijziging gaat niet verloren achter een lopende inboxlezing. |
 | `widget-reisaanvraag.test.js` | 3 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
@@ -4107,11 +4103,11 @@ toets omvalt.
 | `widget-bestand-antwoorden.e2e.js` | 1 | gezakt op `liegpoort /api/` | Een laat documentantwoord behoort aan zijn oorspronkelijke openbeurt. |
 | `widget-bestand-bronsignaal.e2e.js` | 1 | gezakt op `liegpoort /api/` | Documentwidgets volgen bevestigde kluiswijzigingen terwijl een ander document open blijft. |
 | `widget-bestand-hervatten.e2e.js` | 1 | gezakt op `liegpoort /api/` | Documentwidgets openen de echte kluisbron; geen tweede editor of opslag. |
-| `widget-edge-binding.e2e.js` | 1 | overleefd | Real Edge register, Blikveld, runtime and Rahul projection; probe module. |
+| `widget-edge-binding.e2e.js` | 1 | gezakt op `===->!==#0` | Real Edge register, Blikveld, runtime and Rahul projection; probe module. |
 | `widget-gesprek-hervatten.e2e.js` | 1 | gezakt op `liegpoort /api/` | De widget hervat de bestaande communicatiebron; verzenden blijft bij het gesprek. |
-| `widget-native-close.e2e.js` | 1 | overleefd | Native lifecycleproef met de echte runtime; geen domeinappkwalificatie. |
+| `widget-native-close.e2e.js` | 1 | gezakt op `browser-export-weg#0` | Native lifecycleproef met de echte runtime; geen domeinappkwalificatie. |
 | `widget-native-create.e2e.js` | 1 | gezakt op `liegpoort /api/` | Real runtime/composer and account HTTP storage; probe app, not full-app qualification. |
-| `widget-native-instances.e2e.js` | 1 | overleefd | Chromium-integratie van de echte runtime met een expliciet opt-in proefmodule. Dit kwalificeert de hostgrens, niet een domeinapp of leveranciersketen. |
+| `widget-native-instances.e2e.js` | 1 | gezakt op `browser-export-weg#0` | Chromium-integratie van de echte runtime met een expliciet opt-in proefmodule. Dit kwalificeert de hostgrens, niet een domeinapp of leveranciersketen. |
 | `widget-notitie-bronsignaal.e2e.js` | 1 | gezakt op `liegpoort /api/` | Een bewaarde notitie vernieuwt de twee echte bronwidgets zonder de editor te verlaten. |
 | `widget-notitie-hervatten.e2e.js` | 1 | gezakt op `liegpoort /api/` | Brongebonden hervatten met echte accountopslag, frames en conflicten. |
 | `widget-notitie-invoer.e2e.js` | 1 | gezakt op `liegpoort /api/` | Echte bronbewaring, met uitsluitend de ontvangst van het antwoord vertraagd. |

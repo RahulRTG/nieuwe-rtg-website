@@ -14,7 +14,7 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 |---|---|
 | toetsbestanden | 3769 |
 | losse beweringen (`test(...)`) | 25175 |
-| bestanden zonder kop (dus zonder opgeschreven bewering) | 862 |
+| bestanden zonder kop (dus zonder opgeschreven bewering) | 860 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3445 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 196 |
@@ -1096,8 +1096,8 @@ toets omvalt.
 | `herbouwproef.test.js` | 10 | gezakt op `===->!==#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `herhaalhistorie.test.js` | 13 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `herhaalpakket.test.js` | 9 | gezakt op `===->!==#0` | HET HERHAALPAKKET EN DE HERHAALMATRIX (scripts/lib/herhaalpakket.js, BEWIJSLUS.md par. 5). |
-| `herhaalretirement.test.js` | 4 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `herhaaltransformatie.test.js` | 11 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `herhaalretirement.test.js` | 4 | gezakt op `expliciete bronmutatie` | De retirementpoort vereist vijf afzonderlijke behoudsgebieden op basis en kandidaat. Synthetische meteruitslagen kwalificeren uitsluitend de poort, geen productverwijdering. |
+| `herhaaltransformatie.test.js` | 11 | gezakt op `expliciete bronmutatie` | Exacte reparatierecepten blijven binnen bronvoorwaarden en tijdelijke worktrees. Ongeldige bronnen, ontbrekend verwijderbewijs en Git-omleidingen worden geweigerd. |
 | `herhaalvergelijking.test.js` | 15 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `heritage-truth.test.js` | 4 | geen bronmutatie mogelijk | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `herkomst.test.js` | 7 | gezakt op `===->!==#0` | DE HERKOMST VAN INVOER -- onvertrouwde inhoud vergroot nooit de capabilities. WAAROM DIT ER MOEST KOMEN. |

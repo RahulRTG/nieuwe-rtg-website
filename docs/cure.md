@@ -1514,3 +1514,26 @@ commit geeft op dezelfde bron 43 groen, één rood en opnieuw 43 groen, zonder
 skips of timeouts. `MUTATIES.json` en `../cure-history-parents-proof/` bewaren
 de bron-, toets- en runtimebinding. De negatieve proef bewaakt dat een zijtak
 niet als ouder van een andere zijtak wordt behandeld.
+
+
+### Documentprojecties in dezelfde voorbereidingspoort
+
+De volledige remote toets op kandidaat `20029b66ea2bd7ad9d0e33bbdad89e80fc2af70c`
+vond 47 achterlopende gemarkeerde getallen in `CODE.md` en
+`DOCUMENTENKAART.md`. De architectuurregisters waren vernieuwd, maar hun
+proza-projecties nog niet. De eerdere twintig groene lokale poorten bewezen
+dat onderdeel dus niet. De fout blijft als mislukte kwalificatie bewaard.
+
+`scripts/getallen.js` vernieuwt uitsluitend de bestaande getalmerktekens.
+Een bytevergelijking buiten die merktekens bevestigt dat de overige tekst gelijk
+blijft, ook in de documenten die open PR's #826 en #836 raken. De bestaande
+`test/getallen.test.js` draagt nu de bestaande registercontrolemarkering,
+zodat `registerklopt` hem ook tijdens lokale voorbereiding uitvoert. Geen nieuwe
+poort, generator, handmatige telling of versoepelde norm is toegevoegd.
+
+Lokale reproductie: zes getallentoetsen, waarvan één rood op de oude documenten.
+Na canonieke regeneratie slagen alle dertien getallen- en registerselectietoetsen,
+zonder skips. De geselecteerde voorbereidingslijst bevat de getallentoets.
+Deze verbetering bewaakt gemarkeerde getallen; los ingetypte getallen en algemene
+documentsemantiek vallen buiten deze dekking. Algemene preflight-context bleef
+onvoldoende en onafhankelijke goedkeuring wordt niet geclaimd.

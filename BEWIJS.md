@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4021 bestanden en 27763 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4024 bestanden en 27776 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 4021 |
-| losse beweringen (`test(...)`) | 27763 |
+| toetsbestanden | 4024 |
+| losse beweringen (`test(...)`) | 27776 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 925 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3661 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 228 |
 | alleen in de kop *genoemd*, nog niet gemeten | 5 |
-| niets van beide | 127 |
+| niets van beide | 130 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3465 bestanden, 26645 beweringen.
+3467 bestanden, 26657 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -246,9 +246,10 @@ toets omvalt.
 | `assets-controleafronden.test.js` | 1 | gezakt op `liegpoort /api/` | Een tweede ticket onder dezelfde betaling, door de assetlaag heen (server/kern/assets/aanvraag-betaal.js, kern/betaalwaarheid/controle.js). Vraag van LivingOS-A: een aanvraag met meer tickets is EEN betaling. |
 | `assets-fee-concurrency.test.js` | 3 | gezakt op `!==->===#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `assets-fee-workers.pg.test.js` | 1 | gezakt op `liegpoort /api/` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `assets-uitbetalen.test.js` | 3 | gezakt op `voorwaarde-omkeren#0` | SHARED ASSETS: "UITBETAALD" BETEKENT DAT ER BETAALD IS. Tot 29 december 2026 zette het kantoor een terugkoop op uitbetaald en kreeg het lid bericht, ook als RTG Pay weigerde; en een ticket verhuisde naar de... |
+| `assets-terugkoop.test.js` | 1 | -- | EEN TERUGKOOP BOVEN DE 5.000 EURO, VAN BEGIN TOT EIND. Besluit eigenaar, 29 december 2026: RTG boekt zelf terug, veilig en misbruikbestendig. |
+| `assets-uitbetalen.test.js` | 7 | gezakt op `voorwaarde-omkeren#0` | SHARED ASSETS: "UITBETAALD" BETEKENT DAT ER BETAALD IS. Tot 29 december 2026 zette het kantoor een terugkoop op uitbetaald en kreeg het lid bericht, ook als RTG Pay weigerde; en een ticket verhuisde naar de... |
 | `assets-waarheid-saveherstel.test.js` | 1 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `assets.test.js` | 18 | gezakt op `liegpoort /api/` | Toren 3, RTG Shared Assets: altijd 300 tickets per object, een ticket is 24 uur per jaar, tien jaar lang. Access loopt af; Asset heeft een aandeel in de restwaarde (waarde / 300) en stapt uit via een Tik. |
+| `assets.test.js` | 17 | gezakt op `liegpoort /api/` | Toren 3, RTG Shared Assets: altijd 300 tickets per object, een ticket is 24 uur per jaar, tien jaar lang. Access loopt af; Asset heeft een aandeel in de restwaarde (waarde / 300) en stapt uit via een Tik. |
 | `ast-grens.test.js` | 2 | gezakt op `===->!==` | DE SNELLE EN DE UITPUTTENDE VARIANT MOETEN HETZELFDE ZEGGEN. WAAROM DEZE TOETS ER IS scripts/ast-scan.js kwam lokaal in negen minuten niet rond, terwijl hij in CI een blokkerende stap is (TAKEN 4.6). |
 | `ast-scan.test.js` | 13 | gezakt op `===->!==` | Test voor de zelfgebouwde AST-scanner (scripts/ast/* + scripts/ast-scan.js). Drie soorten borging: 1. |
 | `atelier.test.js` | 5 | gezakt op `liegpoort /api/` | RTG Atelier: het besloten ontwerpbureau van de kantoren. Ontwerpen voor mode en alles wat je aan het lijf draagt, met een AI die het concept uittekent (silhouet, materialen, gedempt palet, verhaal), een tech pack... |
@@ -549,6 +550,7 @@ toets omvalt.
 | `care-rahul-wisintentie.test.js` | 3 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `care-rahul-wisversie-ui.test.js` | 1 | gezakt op `===->!==#0` | Voert de echte renderfunctie en geregistreerde verwijderhandler uit met een kleine DOM/API-fixture. |
 | `care-rahul-wisversie.test.js` | 6 | gezakt op `voorwaarde-omkeren#0` | Een zichtbaar lijstnummer is geen duurzame identiteit; herhalen mag geen volgend weetje wissen. |
+| `care-teruggave.test.js` | 8 | -- | EEN BETAALDE ZORGAFSPRAAK ANNULEREN: het geld komt echt terug, een keer, bij wie betaalde (server/kern/care/annuleren.js). Tot 29 december 2026 hield de aanbieder het geld en zei niemand dat. |
 | `care-vault-backupketen.test.js` | 1 | geen module gevonden | Care-herstel met de bestaande dagbackup, echte JSON/SQLite en verse processen. Alleen synthetische intake/boeking/payload; geen productie- of PG-herstelproef. |
 | `care-vault-herstelgrens.test.js` | 12 | gezakt op `!==->===#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `care-vault-intrekking.test.js` | 8 | gezakt op `!==->===#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
@@ -3505,7 +3507,7 @@ toets omvalt.
 
 ## Schermtoetsen (`npm run e2e`, met een browser)
 
-556 bestanden, 1118 beweringen.
+557 bestanden, 1119 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3567,6 +3569,7 @@ toets omvalt.
 | `campagnelink.e2e.js` | 1 | gezakt op `liegpoort /api/` | DE CAMPAGNELINK IN EEN ECHTE BROWSER (MARKETING.md par. 6.6a, Call Tracker). |
 | `campus-scherm.e2e.js` | 4 | gezakt op `liegpoort /api/` | DE RTF CAMPUS IN EEN ECHTE BROWSER: de werkplek van een leerlingprofiel. test/rtfleerlingtoegang.test.js bewijst dat /api/rtf/toegang de Campus fail-closed houdt. |
 | `care-keuzes.e2e.js` | 2 | gezakt op `liegpoort /api/` | ZORG AAN BEIDE KANTEN: de wachtlijst, de toestemming om vast te leggen en de gemiste afspraak. De server kon dit al; tot 29 december 2026 had geen enkel scherm er een knop voor. |
+| `care-teruggave.e2e.js` | 1 | -- | ANNULEREN MET GELD TERUG, OP BEIDE SCHERMEN: het lid ziet vooraf wat er met het geld gebeurt, de manager stelt de termijn in en betaalt terug, en het saldo klopt. |
 | `chauffeur-ds.e2e.js` | 4 | gezakt op `voorwaarde-omkeren#0` | De chauffeurs-PDA op het RTG Design System: het bewijs uit TRAVELOS-MIGRATIE.md par. 3, in een echte browser tegen een echte server (stroom E, de zaakschermen op de werklaag). |
 | `chauffeur-scherm.e2e.js` | 1 | gezakt op `liegpoort /api/` | DE CHAUFFEURS-PDA IN EEN ECHTE BROWSER: van ritaanvraag tot afgeronde dienst. WAAROM DEZE TOETS BESTAAT test/mobiliteit.test.js bewijst de keten aan de API, en test/mobiliteitscherm.e2e.js legt de reiziger en de... |
 | `clipdeler.e2e.js` | 1 | gezakt op `liegpoort /api/` | GAAT ER OOK ECHT BEELD OVER? -- de clipdeler tussen twee browsers. |

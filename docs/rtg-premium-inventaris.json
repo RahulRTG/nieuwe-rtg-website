@@ -1,6 +1,6 @@
 {
   "soort": "afgeleide onderzoeksbijlage; geen completion-register",
-  "gemetenOp": "2026-12-29T18:52:30.084Z",
+  "gemetenOp": "2026-12-29T20:00:46.215Z",
   "broninventaris": {
     "bron": "scripts/lib/schermbronnen.js",
     "soort": "fysieke-html-bronnen",
@@ -255,9 +255,9 @@
       }
     ]
   },
-  "commit": "b52844c5469d83be6d0942a6226a4ca42a8fa06e",
+  "commit": "bd733bd263d646993d68884912f2b80612298260",
   "branch": "",
-  "werkboom": "",
+  "werkboom": " M APPWERKT.json\n M SCHERMROUTES.json\n M VINDBAAR.json\n",
   "grens": [
     "Alle Git-gevolgde en niet-genegeerde lokale bestanden; geheime/runtime/genegeerde bestanden bewust buiten scope.",
     "100% bestandsdekking is geen 100% toestand-, functie-, visuele of beveiligingsdekking.",
@@ -324,7 +324,7 @@
     "catalogusZonderBestand": [],
     "experienceZonderBestand": []
   },
-  "manifestHash": "f397308106abb8851783b93cf5749c081c3fa422d1ea737db454023cf736ca74",
+  "manifestHash": "bab4b4f37bf421cd5cfd767aeb33e941ff486f8d6a32d2491f8dfe772b40b880",
   "manifest": [
     {
       "bestand": ".claude/hooks/session-start.sh",
@@ -544,8 +544,8 @@
     },
     {
       "bestand": "AANROEPGRAAF.json",
-      "bytes": 8666115,
-      "sha256": "7b316f67315a524185edceb85aa96ae4925786035eea9db4e4ce172a03388d60",
+      "bytes": 8676577,
+      "sha256": "e71e2f445ab282c98e2e77722d3184eb08e62a7a290e20335a18a39aea79e098",
       "groep": "(root)"
     },
     {
@@ -587,7 +587,7 @@
     {
       "bestand": "AFBOUWPROGRAMMA.md",
       "bytes": 696279,
-      "sha256": "d28c17e71907ad3bf4d08c45820e3c7bc4fd43294bc5f582bf2cb169ce01af08",
+      "sha256": "89839e1e1d36c525f86adfef6170bed9ca5c083412792219d3b41c0a2eea9ddd",
       "groep": "(root)"
     },
     {
@@ -629,7 +629,7 @@
     {
       "bestand": "APPWERKT.json",
       "bytes": 1591530,
-      "sha256": "1fb837f57294636b327e677d88cf57f5d5600b9008288f68bfeb1d79b834f3df",
+      "sha256": "251895c84f87a0cb6821713c779170eae1b30eaaf879ff9899dc5dbb3cbfd824",
       "groep": "(root)"
     },
     {
@@ -647,7 +647,7 @@
     {
       "bestand": "ARCHITECTUUR.md",
       "bytes": 7406,
-      "sha256": "fcbc640dc5abebd7c4b2b75d9b6c069dcbd8f4bc9f933b8669a5602f225a1fd8",
+      "sha256": "db9cc7454d72424a7a1fab0b05b78aef870be409e0b76f790b088b43c62417f4",
       "groep": "(root)"
     },
     {
@@ -748,8 +748,8 @@
     },
     {
       "bestand": "BEWIJS.md",
-      "bytes": 839473,
-      "sha256": "84b3516111cc6154a43c2924aedcaeff661c89fa69919ad3b1a27de1756ada57",
+      "bytes": 841896,
+      "sha256": "6dfbf0ead991df9298d07a80408380b03a87c0cb28a6c210b9ba090078ca80d9",
       "groep": "(root)"
     },
     {
@@ -796,8 +796,8 @@
     },
     {
       "bestand": "BUNDELS.md",
-      "bytes": 53471,
-      "sha256": "75c7312a2f1b4aabc8d1f1b35aa8fde62e3644a2479c92924151caa506492db3",
+      "bytes": 53884,
+      "sha256": "60784646e5cc17e0b115cef8ab7c532bc1f6d19f3f7a835259787d5f047d55e7",
       "groep": "(root)"
     },
     {
@@ -809,7 +809,7 @@
     {
       "bestand": "CAPABILITEIT.json",
       "bytes": 7875,
-      "sha256": "8a4ceb4dca469aa7b8823ca4f2783837e38305c75e501f4ea11875e26a8da969",
+      "sha256": "96df880d3afcbf2dca6ce20d7cb825de2100c7945617fa2c2b9c685f036d2872",
       "groep": "(root)"
     },
     {
@@ -851,7 +851,7 @@
     {
       "bestand": "CODE.md",
       "bytes": 54767,
-      "sha256": "8b95f8ef6b4ccff9a6449e5f599e796a0e44e3c078a14e1c76e7fd38419823c1",
+      "sha256": "5767da991f992760984ac1c888f1ae74729a0b613d1deff9461d56c7f0ba4464",
       "groep": "(root)"
     },
     {
@@ -868,8 +868,8 @@
     },
     {
       "bestand": "COMMERCE.json",
-      "bytes": 75310,
-      "sha256": "adfe9df738f04e806b3650d2e514a5effd37785cbfb3dcfcccaef06f535d43aa",
+      "bytes": 75638,
+      "sha256": "5a1fec45d6f8e746adbf005672d8fc3750bd7f685532608346eb721baa5eaeb8",
       "groep": "(root)"
     },
     {
@@ -1006,8 +1006,8 @@
     },
     {
       "bestand": "DEKKING.json",
-      "bytes": 230377,
-      "sha256": "b8a5df67ed98a9bd48361b5ea57ef7d26dd135ee7ec41dbc9e0f2f2a6fb8d3d1",
+      "bytes": 230547,
+      "sha256": "1738387376a54bb52d29e75d427e63484b4abffa7c973a8dd91f151f77bba522",
       "groep": "(root)"
     },
     {
@@ -1031,7 +1031,7 @@
     {
       "bestand": "DOCUMENTENKAART.md",
       "bytes": 228357,
-      "sha256": "0c4b6e1c43d7df859e68e643e7b9f61ecdd505dc5064b42a3241797f0758b569",
+      "sha256": "c29a09a3cde69773f0c03ce14f0522c90c3c846dcce94a195f344bd38d513240",
       "groep": "(root)"
     },
     {
@@ -1097,13 +1097,13 @@
     {
       "bestand": "EDGE.md",
       "bytes": 102984,
-      "sha256": "89993855c77d50c55a029cfde28dfce4dc302ff69bac7ed2d03948aab58e3b3c",
+      "sha256": "dfab645a5c5983af32e65aae644e14f41cf5908da73843ca3deec7e0bf31d78a",
       "groep": "(root)"
     },
     {
       "bestand": "EDGEDEKKING.json",
       "bytes": 535099,
-      "sha256": "c57abca5d17d4ea8bb538da79967fa3e1f68f14583606dd88178f139c34e1b15",
+      "sha256": "3c7349c8ac74cc87b420ca4b43a891506c0ba0e08c98c3f6a3a66b45e0c4327d",
       "groep": "(root)"
     },
     {
@@ -1144,8 +1144,8 @@
     },
     {
       "bestand": "EXECUTION_MAP.json",
-      "bytes": 2596391,
-      "sha256": "33f8e13af6e9905c69709e00315c122a43a4bd72a288e19df8d3b4dd7db95e96",
+      "bytes": 2598036,
+      "sha256": "cb7d48fe1e1e9f94b2a1fbab57890cc31cd0ee8a997f86169deab68caa9ef6cd",
       "groep": "(root)"
     },
     {
@@ -1156,8 +1156,8 @@
     },
     {
       "bestand": "EXPERIENCEWERKT.json",
-      "bytes": 2706735,
-      "sha256": "5c9e50049c621381b4092bc5c50b6b86a14514c1b7934fc485f5ed18ca1deeaf",
+      "bytes": 2711815,
+      "sha256": "255b5c41e7119f547f49bf577a2863f523e5596983d09fb62c110357b90ca92f",
       "groep": "(root)"
     },
     {
@@ -1205,7 +1205,7 @@
     {
       "bestand": "FUNCTIES.md",
       "bytes": 71402,
-      "sha256": "4ca13a3c6ec355e50d41e90bb5ef76a22396b36a850cea10b3aa3792b6db99d4",
+      "sha256": "8b2c09942c9542756f71a8b016ca3d2cf3f5804b6d0a782a6ee279fafa908f6d",
       "groep": "(root)"
     },
     {
@@ -1343,7 +1343,7 @@
     {
       "bestand": "HANDELINGSKLASSE.json",
       "bytes": 862,
-      "sha256": "72f627958509420f82022f67bce5da5e1f425eb8581f1fa6658c9d1dce8a6a8f",
+      "sha256": "afcd0ba518a48068656ba901fb76ab3dfb4907a5a261efc7a651b71822d87196",
       "groep": "(root)"
     },
     {
@@ -1354,8 +1354,8 @@
     },
     {
       "bestand": "HANDLERWACHT.json",
-      "bytes": 384021,
-      "sha256": "878d10721492dcb7a8b3b4116cdafef5c75a4bb80690b9fad7d1abeba635e587",
+      "bytes": 384287,
+      "sha256": "f8903c76063fe90e2c5b6e68721fbbe7a727dba22c4fc49a1837be3d43946575",
       "groep": "(root)"
     },
     {
@@ -1427,7 +1427,7 @@
     {
       "bestand": "IDEMIDENTITEIT.json",
       "bytes": 19678,
-      "sha256": "14ef27350ba4a9af4809e183268342de4773eb98e84386c0b7fd6a01dd8057da",
+      "sha256": "0e5581047ea6ca4a83948bb0c5cc79a59935aafe0af96041a5a64c05e6e65c21",
       "groep": "(root)"
     },
     {
@@ -1631,13 +1631,13 @@
     {
       "bestand": "LANGUAGECAPABILITY.json",
       "bytes": 141761,
-      "sha256": "0ba6752349c36abf6842cb27f371992c32b43ba13d6ec40f3b70237866b5ae75",
+      "sha256": "ebbe220e48447a4b2e867d876df741a26d44fec0cca06fa8b80496040ed713a1",
       "groep": "(root)"
     },
     {
       "bestand": "LANGUAGEFAILOVER.json",
       "bytes": 4948,
-      "sha256": "ebcceab4126f33773994d9ea4a22064d53d46304b02e0e0d76e0d9d03e8a9977",
+      "sha256": "e4d4a5a186b43080b8410a38d1020d0a4a2d983a22e8844335579e03d1447f84",
       "groep": "(root)"
     },
     {
@@ -1708,8 +1708,8 @@
     },
     {
       "bestand": "LOOP-FABRIC-COVERAGE.json",
-      "bytes": 1171270,
-      "sha256": "813f430ee30abcdb5e1e81dadda77b63d997c36223643ec89d35249bef45c7df",
+      "bytes": 1171847,
+      "sha256": "4329be8a013119ca18f82d4ebae27dd7ecbaf491dde9a66b76763d03b3a34b19",
       "groep": "(root)"
     },
     {
@@ -1721,7 +1721,7 @@
     {
       "bestand": "LOOP-FABRIC-EXECUTION-MATRIX.json",
       "bytes": 23442,
-      "sha256": "aee2cf8a6f68ce87d794255e7c4890f94eff29159ca1aedb4910c0bc2bdcb8ec",
+      "sha256": "e8b4a742d36915d59f7b97139e72cc48ae83318e567cf1f66f4d2f8832706941",
       "groep": "(root)"
     },
     {
@@ -1781,7 +1781,7 @@
     {
       "bestand": "MAGNAATLAB.json",
       "bytes": 7227,
-      "sha256": "f06ba656a9d940175f513b5c4c884ac4a09387855a0973b2b13acfc7ad8495f2",
+      "sha256": "638c0fa1048a19b1ec11429b07c12972bc440055bc51401e168143af35736560",
       "groep": "(root)"
     },
     {
@@ -1823,7 +1823,7 @@
     {
       "bestand": "MEANINGPARITY.json",
       "bytes": 304290,
-      "sha256": "1e06b5c74dcc3ab94b321881a8d6de0c83e5211f188ecba42ccc39c94a127d64",
+      "sha256": "b28e35e942766e765964451756c7ba7ebae1e409e9adc9541f97873f9ce54760",
       "groep": "(root)"
     },
     {
@@ -1924,8 +1924,8 @@
     },
     {
       "bestand": "MUTATIECONTRACT.json",
-      "bytes": 3589228,
-      "sha256": "d1d0b395b9a94a4cee9546c2a28943a2d12ff67f1c95004de0994f5d1c97265e",
+      "bytes": 3591106,
+      "sha256": "2865a3ad66992a67d0be5de785af1ab198b36b4b06d180548f4eca9f57f27eaf",
       "groep": "(root)"
     },
     {
@@ -1937,19 +1937,19 @@
     {
       "bestand": "MUTATIEINVENTARIS.json",
       "bytes": 1252,
-      "sha256": "330523f419fd2863f17630823fc5806bef051d903b78f9ceb836dd6cde83640d",
+      "sha256": "27d9d374ef1c4309a394258f1364c3cf87ee332ce6ac30823f14229eb56a28cc",
       "groep": "(root)"
     },
     {
       "bestand": "MUTATIES.json",
-      "bytes": 858274,
-      "sha256": "b7b6f6605c6628a1b14af94a0fe7266522341349b4d56621104f22ae75820ee7",
+      "bytes": 860052,
+      "sha256": "26b6f9512f6c8bc480fee2cc5df10c3c8d08faf5e711f0703a8d64097e384d61",
       "groep": "(root)"
     },
     {
       "bestand": "MUTATIESEMANTIEK.json",
       "bytes": 30567,
-      "sha256": "e6a1ddcea1188991e38e207d9fcae9e878748db4b1c5ab0d08e3f1ed76f0169f",
+      "sha256": "0ade56562c489c6da24e776e14fe7355b0020bd2340faae76dc29870938cd0d0",
       "groep": "(root)"
     },
     {
@@ -2003,7 +2003,7 @@
     {
       "bestand": "OBJECTMODEL.json",
       "bytes": 24422,
-      "sha256": "2ec839315b798c317c9dfd9e9459cd083aaf2efd5b4b26420e5dd7c9885e958e",
+      "sha256": "e54e1fa70ab8dab2c52198ee19aa7677fb8d333b5d603244ff635d2d9a9a28fe",
       "groep": "(root)"
     },
     {
@@ -2266,8 +2266,8 @@
     },
     {
       "bestand": "REFUNDMIGRATIE.json",
-      "bytes": 27108,
-      "sha256": "f66a4e3a1aaf38cccb97b6b5774a5eeced0f726e933f1fbc8c40b1e86339d764",
+      "bytes": 27281,
+      "sha256": "3d43389a36a362ff2633414ee5d30d23b38bf70f7f05463ec950033527629189",
       "groep": "(root)"
     },
     {
@@ -2338,8 +2338,8 @@
     },
     {
       "bestand": "ROUTEBRON.json",
-      "bytes": 1330213,
-      "sha256": "35ae223b71972a5ee4dfa4a3e7a38763172d23211c3d476ac3b1f465cfc78c5f",
+      "bytes": 1331812,
+      "sha256": "907539b2912330f710e7607bbb8732e897ad206a77a9f8d2cc98c8ddb6050fff",
       "groep": "(root)"
     },
     {
@@ -2470,8 +2470,8 @@
     },
     {
       "bestand": "SCHERMFUNCTIE.json",
-      "bytes": 491331,
-      "sha256": "879ec4dc276ac47ff9d189aadee30208464a728d33ed971d275e1e36cce1a860",
+      "bytes": 495282,
+      "sha256": "3abf5de71afafe6f5e97f48e5f774031ff94c6d68e511cafb37b41c53120bda3",
       "groep": "(root)"
     },
     {
@@ -2494,8 +2494,8 @@
     },
     {
       "bestand": "SCHERMROUTES.json",
-      "bytes": 757827,
-      "sha256": "6229e8361be4bbc7ff57acc53fa6e684c8007b273939d5e95a7a6a332cf750fa",
+      "bytes": 757872,
+      "sha256": "c27be1240ba3eae4719d8a9259b012da29dba108b19ff77c510df5046aba6cc8",
       "groep": "(root)"
     },
     {
@@ -2537,7 +2537,7 @@
     {
       "bestand": "SEMANTIEK.json",
       "bytes": 84834,
-      "sha256": "29ed01a4a9dda0b6ad025e801a7d05cb9ee9b6b83517a903d255ab22e67534ae",
+      "sha256": "e72757c560883d5d8781d25cfc9fff371b37cbea6d255c7fc4ec97e2f4f64623",
       "groep": "(root)"
     },
     {
@@ -2632,8 +2632,8 @@
     },
     {
       "bestand": "SYMBOLEN.json",
-      "bytes": 6506976,
-      "sha256": "7bf39d3573bd77bca8c6255cb1e7a5c48ba7058098ce1fbcd6a913079984a3c4",
+      "bytes": 6524755,
+      "sha256": "a0554d62819532ff14619c43389806cbc5d171f91da8998c7f13f8abd661322e",
       "groep": "(root)"
     },
     {
@@ -2687,7 +2687,7 @@
     {
       "bestand": "TIKKEN.json",
       "bytes": 67057,
-      "sha256": "dd72aa7ef53673d1d798c860fed09656a990c0fe6ecfb4572611b29ee3f35ec0",
+      "sha256": "408f73b1ad8b8bc0913168d56dd2922b38b8fe41876d956bf25e6e37d623db2f",
       "groep": "(root)"
     },
     {
@@ -2849,7 +2849,7 @@
     {
       "bestand": "VINDBAAR.json",
       "bytes": 24173,
-      "sha256": "1ed25b7df944392b7df5bcc3bd218209e357b9bf2f2aa3e4f92a8362670d0448",
+      "sha256": "93c745eee69092cf1b8fd5b57b6ed3e1bfb34fe5e3bde295d1a137cab831827f",
       "groep": "(root)"
     },
     {
@@ -7612,8 +7612,8 @@
     },
     {
       "bestand": "public/apps/kantoor-geld.html",
-      "bytes": 8096,
-      "sha256": "c4d2f8d72357e05b0615e68a195f962341ec1dde5c3043209f306144e0e0c1a3",
+      "bytes": 8173,
+      "sha256": "e574b10150847338974a68fbc89ccdbc264feaa89552c5dc903384d2c9c31d9a",
       "groep": "public"
     },
     {
@@ -14273,25 +14273,25 @@
     {
       "bestand": "public/images/start/app-schermen/HERKOMST.json",
       "bytes": 1299,
-      "sha256": "125898262ffa1a172993c322e90ff8948820140f80e90fbf4d3900d8ae2e8a5f",
+      "sha256": "d8a7a42bc894431e09600cb8aa7cdfec8e11d1d0fb22e8bb33e0073a6e2d9315",
       "groep": "public"
     },
     {
       "bestand": "public/images/start/app-schermen/gebruiker.png",
-      "bytes": 285233,
-      "sha256": "371e3bd8049b0c29ad6a48f21412142b14b991f4d94b6e01e2638c31208acd01",
+      "bytes": 285171,
+      "sha256": "bec1130612239777ecfd0a3fff9b7c9a2a9debf9feb107ade7a55679472dd5f4",
       "groep": "public"
     },
     {
       "bestand": "public/images/start/app-schermen/organisatie.png",
-      "bytes": 125424,
-      "sha256": "527c94daec28aa07dc61eb2ce6497f6f798b9027dbc21a8df5001c560a7e49fd",
+      "bytes": 198952,
+      "sha256": "c5ce1c6cab02bbf9099d30f1bcf7014bacf64077ba70b2ffa3303ce459f16be7",
       "groep": "public"
     },
     {
       "bestand": "public/images/start/app-schermen/partner.png",
-      "bytes": 71190,
-      "sha256": "0e5591300bdc09728632ddd266c9039313fc2686c50334ba8fb1ddcc96b104ec",
+      "bytes": 70586,
+      "sha256": "0b57e8d04bc08e4200b4377fa8926aac876102ce02c17e152f12c3bec18e800d",
       "groep": "public"
     },
     {
@@ -16792,8 +16792,8 @@
     },
     {
       "bestand": "public/shared/rahul-tab/brengen.js",
-      "bytes": 20470,
-      "sha256": "1f4162af030db5000ec5109d1829542261fc7a89d1e9f826d0832cb4604601dd",
+      "bytes": 20895,
+      "sha256": "a9e92688285474a71341c14d88305c4aa3a5b6eb7acaec927b4a106ce2a4039c",
       "groep": "public"
     },
     {
@@ -16804,8 +16804,8 @@
     },
     {
       "bestand": "public/shared/rahul-tab/brengen/02-aankomst.js",
-      "bytes": 6588,
-      "sha256": "158ba00c0505a84e1f5481bb4d2a7d9c6bc38927349ecbbec4d3a9f0f2c8e633",
+      "bytes": 7013,
+      "sha256": "22a2cb80d180937b0d86bd9f53329dd0d9856b24844774ef5363b2da47fb11d9",
       "groep": "public"
     },
     {
@@ -18995,7 +18995,7 @@
     {
       "bestand": "public/site/website-truth.json",
       "bytes": 88962,
-      "sha256": "9e5211195b48101ba320b0a99212f70ee8c0d5dd02a9d2bdfce0e7ef56df1f84",
+      "sha256": "c29fd8b6557ab8fbc130523dca55e21a2cd7499a7f18088e334b81ff6a03596b",
       "groep": "public"
     },
     {
@@ -64534,8 +64534,8 @@
     },
     {
       "bestand": "test/ecosysteem-verbinding.e2e.js",
-      "bytes": 7132,
-      "sha256": "7acc81e8b90b1ad2dc75c486422b66fdc4df8b07748f30a4d9750f714f22521b",
+      "bytes": 7724,
+      "sha256": "b2ae0779afe3dd0603dbc77500dba7850cc4ba82d220e8fd79bbd3c484db18be",
       "groep": "test"
     },
     {
@@ -84568,7 +84568,7 @@
     },
     "(root)": {
       "bestanden": 428,
-      "bytes": 113896430
+      "bytes": 113944997
     },
     ".evidence": {
       "bestanden": 1,
@@ -84636,7 +84636,7 @@
     },
     "public": {
       "bestanden": 2449,
-      "bytes": 59490725
+      "bytes": 59564514
     },
     "screenshots": {
       "bestanden": 3,
@@ -84656,7 +84656,7 @@
     },
     "test": {
       "bestanden": 4238,
-      "bytes": 42766420
+      "bytes": 42767012
     }
   },
   "paginas": [
@@ -85250,6 +85250,8 @@
             "/api/member/rechterhand/table",
             "/api/notities/mijn",
             "/api/notities/vink",
+            "/api/onderneming/dagbeeld",
+            "/api/onderneming/mijn",
             "/api/pay/overzicht",
             "/api/reis/reizen",
             "/api/rtf/leerling/dag",
@@ -85849,6 +85851,8 @@
             "/api/member/rechterhand/table",
             "/api/notities/mijn",
             "/api/notities/vink",
+            "/api/onderneming/dagbeeld",
+            "/api/onderneming/mijn",
             "/api/pay/overzicht",
             "/api/reis/reizen",
             "/api/rtf/leerling/dag",
@@ -101180,15 +101184,7 @@
         "actieMarkeringen": 0,
         "grens": "Alleen bronvermeldingen in HTML en direct geladen scripts; geen bereikbaarheid- of autorisatiebewijs. Gedeelde injecties staan in de DS-laadgraaf."
       },
-      "apiVermeldingenOpgeslagen": [
-        {
-          "bestand": "public/apps/camera.html",
-          "exact": [
-            "/api/fluister"
-          ],
-          "voorvoegsels": []
-        }
-      ],
+      "apiVermeldingenOpgeslagen": [],
       "bewijs": {
         "dsBrowsercontract": null,
         "appwerkt": [
@@ -173094,7 +173090,6 @@
         {
           "bestand": "public/apps/gemeente.html",
           "exact": [
-            "/api/fluister",
             "/api/gemeente/afspraak",
             "/api/gemeente/afspraak/annuleer",
             "/api/gemeente/afspraken/mijn",
@@ -188864,6 +188859,7 @@
         "/shared/metgezel.js",
         "/shared/objectverwijzing.js",
         "/shared/passkey.js",
+        "/shared/rtg-heritage-transition.js",
         "/shared/zwaarstap.js"
       ],
       "styles": [
@@ -189047,7 +189043,227 @@
       "bewijs": {
         "dsBrowsercontract": "test/kantoor-geld.e2e.js",
         "appwerkt": [],
-        "experience": [],
+        "experience": [
+          {
+            "acceptanceRequirements": [],
+            "dimensions": {
+              "accessibility": {
+                "proven": 0,
+                "required": 50,
+                "status": "NOT_TESTED"
+              },
+              "adaptability": {
+                "proven": 0,
+                "required": 20,
+                "status": "NOT_TESTED"
+              },
+              "composition": {
+                "proven": 0,
+                "required": 48,
+                "status": "NOT_TESTED"
+              },
+              "continuity": {
+                "configurationCoverage": [
+                  {
+                    "blockers": [],
+                    "mappedCellCount": 0,
+                    "missingCellCount": 96,
+                    "reason": "CONFIGURATION_CELLS_MISSING",
+                    "requiredCellCount": 96,
+                    "requirement": "destination",
+                    "status": "NOT_TESTED",
+                    "version": 1
+                  }
+                ],
+                "proven": 0,
+                "required": 39,
+                "status": "NOT_TESTED"
+              },
+              "fluidity": {
+                "proven": 0,
+                "required": 34,
+                "status": "NOT_TESTED"
+              },
+              "human-quality": {
+                "proven": 0,
+                "required": 27,
+                "status": "NOT_TESTED"
+              },
+              "identity": {
+                "proven": 0,
+                "required": 7,
+                "status": "NOT_TESTED"
+              },
+              "restraint": {
+                "proven": 0,
+                "required": 53,
+                "status": "NOT_TESTED"
+              }
+            },
+            "id": "screen:/apps/kantoor-geld.html",
+            "logicalAppIds": [],
+            "owner": {
+              "afbouw": {
+                "rationale": "Geld terug naar een lid of af van een lid: op naam, met passkey en boven de grens een tweede mens; de server beslist en het scherm toont alleen de uitslag.",
+                "riskClass": "critical",
+                "scenarioFamilies": [
+                  "transaction",
+                  "governance"
+                ],
+                "sceneFamily": "Ledger",
+                "workFunctions": [],
+                "workPackages": [
+                  "P0",
+                  "P1",
+                  "P2",
+                  "P4",
+                  "P5",
+                  "P6",
+                  "P7"
+                ]
+              },
+              "capability": "kantoor.geldherstel",
+              "doel": "Als RTG-medewerker geld rechtzetten: een betaalde factuur terugbetalen, een reis terugboeken, servicekosten innen en een mislukte bankbetaling melden.",
+              "doelgroep": "kantoor",
+              "rol": "eigenaar"
+            },
+            "profile": "interface",
+            "qualificationPlan": {
+              "acceptanceRequirements": [],
+              "budgets": [
+                "critical:mobile-small",
+                "critical:mobile-large",
+                "critical:tablet",
+                "critical:desktop"
+              ],
+              "criteria": [
+                "purpose",
+                "task-lifecycle",
+                "truth",
+                "authorization",
+                "data-minimization",
+                "persistence-recovery",
+                "interaction",
+                "visual-identity",
+                "accessibility",
+                "performance",
+                "human-comprehension",
+                "evidence-integrity"
+              ],
+              "evidenceContracts": [
+                "browser-state-trace",
+                "scope-and-impact",
+                "human-observation",
+                "domain-state-readback",
+                "recovery-trace",
+                "provider-confirmation",
+                "authorization-negative",
+                "privacy-storage-audit",
+                "visual-review",
+                "accessibility-observation",
+                "performance-samples",
+                "execution-integrity"
+              ],
+              "missingAcceptanceFunctions": [],
+              "premiumExperienceChecks": [
+                "novice-task",
+                "expert-efficiency",
+                "informed-decision",
+                "safe-resumption",
+                "coherent-trust"
+              ],
+              "proofRoute": "scripts/experience-coverage.js --gate",
+              "qualification": "NOT_TESTED",
+              "riskClass": "critical",
+              "scenarios": [
+                "transaction-execute",
+                "transaction-negative",
+                "transaction-recover",
+                "transaction-understand",
+                "governance-execute",
+                "governance-negative",
+                "governance-recover",
+                "governance-understand"
+              ],
+              "sceneFamily": "Ledger",
+              "status": "CONTRACT_DEFINED",
+              "workFunctions": [],
+              "workPackages": [
+                "P0",
+                "P1",
+                "P2",
+                "P4",
+                "P5",
+                "P6",
+                "P7"
+              ]
+            },
+            "route": "/apps/kantoor-geld.html",
+            "scope": {
+              "devices": "coverage-contract#devices + signature.additionalDevices",
+              "profile": "interface",
+              "states": "coverage-contract#states + signature.additionalStates"
+            },
+            "signature": {
+              "source": "experience-architecture/signatures.json",
+              "status": "DECLARED",
+              "value": {
+                "composition": "Geldherstel gebruikt vijf losse taken onder elkaar, elk met een hoofdactie en een eigen uitslag. Heritage en de centrale RTG-componenten beheren typografie, ruimte, status en bediening; werk en professionele uitvoering bepaalt de inhoudelijke hiërarchie. Laden, leegte, fout, onzekerheid en herstel blijven afzonderlijk leesbaar zonder lokale parallelle stijllaag.",
+                "humanTasks": [
+                  "Voer zonder Rahul de hoofdtaak van Geldherstel uit: zoek een lid op codenaam, betaal een factuur terug met een passkey en lees de uitslag. Controleer beginstand, bewuste handeling, serverbevestiging en herstel na een fout of onderbreking.",
+                  "Gebruik Geldherstel op mobiel en desktop met toetsenbord, schermlezer, 200% tekst en reduced motion. Beoordeel vindbaarheid, rust, begrijpelijkheid, touchdoelen, focusherstel en het onderscheid tussen wachten, leegte, succes en fout."
+                ],
+                "identity": "WorkOS · Geldherstel. Een herkenbaar RTG-scherm voor werk en professionele uitvoering, met Heritage als centrale visuele basis en status die niet uitsluitend van kleur, beeld of beweging afhangt.",
+                "interactionDensity": "balanced",
+                "interactions": [
+                  {
+                    "id": "screen-001",
+                    "label": "Terug naar Kantoren"
+                  },
+                  {
+                    "id": "screen-002",
+                    "label": "RTG"
+                  },
+                  {
+                    "id": "screen-003",
+                    "label": "Inloggen met uw RTG-account"
+                  },
+                  {
+                    "id": "screen-004",
+                    "label": "Zoek betaalde facturen"
+                  },
+                  {
+                    "id": "screen-005",
+                    "label": "Terugbetalen met passkey"
+                  },
+                  {
+                    "id": "screen-006",
+                    "label": "kamer Reisbureau"
+                  },
+                  {
+                    "id": "screen-007",
+                    "label": "Zet de teruggave klaar"
+                  },
+                  {
+                    "id": "screen-008",
+                    "label": "Innen met passkey"
+                  },
+                  {
+                    "id": "screen-009",
+                    "label": "Meld de mislukte betaling"
+                  },
+                  {
+                    "id": "screen-010",
+                    "label": "Zet terugstorten open met passkey"
+                  }
+                ],
+                "motion": "Geldherstel gebruikt de bestaande centrale motion- en overgangscontracten. Openen, terugkeren, fout en herstel behouden focus en context; reduced motion houdt dezelfde informatie en bediening zonder decoratieve beweging. Navigatie of herladen mag geen mutatie herhalen en geen invoer stilzwijgend verliezen.",
+                "purpose": "Als RTG-medewerker geld rechtzetten: een betaalde factuur terugbetalen, een reis terugboeken, servicekosten innen en een mislukte bankbetaling melden."
+              }
+            },
+            "world": "work"
+          }
+        ],
         "actueelDoorlopen": false
       },
       "behandeling": "DS verfijnen; functionele en visuele acceptatie uitvoeren"
@@ -213826,7 +214042,6 @@
             "/api/bieb/ai",
             "/api/booking/request",
             "/api/booking/slots",
-            "/api/fluister",
             "/api/mall",
             "/api/mall/apps",
             "/api/mall/apps/catalogus",
@@ -227174,7 +227389,6 @@
         {
           "bestand": "public/apps/muziek.html",
           "exact": [
-            "/api/fluister",
             "/api/samen/code",
             "/api/samen/maak",
             "/api/samen/mee",
@@ -236171,7 +236385,6 @@
         {
           "bestand": "public/apps/overheid.html",
           "exact": [
-            "/api/fluister",
             "/api/overheid/aangifte",
             "/api/overheid/aangifte/advies",
             "/api/overheid/aanslag/betaal",
@@ -279216,7 +279429,6 @@
           "exact": [
             "/api/event/rsvp",
             "/api/event/rsvp/annuleer",
-            "/api/fluister",
             "/api/mall/bestellingen",
             "/api/uitgaan",
             "/api/uitgaan/mijn"
@@ -424041,12 +424253,12 @@
     "uitleg": "Feiten per scherm (paden, domeinen, rol, wereld, inkomende links, alias) en de paren schermen die dezelfde API-paden raken. Het oordeel over die paren staat in SCHERMEIGENAAR.json; dit register stelt niets vast behalve wat er gemeten is.",
     "stempel": {
       "op": "2026-12-29",
-      "commit": "b52844c5"
+      "commit": "bd733bd2"
     },
     "bronnen": {
       "schermroutes": {
         "op": "2026-12-29",
-        "commit": "e31783d5",
+        "commit": "bd733bd2",
         "invoer": {
           "meting": "invoerspoor",
           "versie": 1,
@@ -425569,7 +425781,9 @@
             "public/shared/interface/world-presentation.js",
             "public/shared/interface/world-widget-copy.js",
             "public/shared/interface/world-widget-data.js",
+            "public/shared/interface/world-widget-geld.js",
             "public/shared/interface/world-widget-live.js",
+            "public/shared/interface/world-widget-nodig.js",
             "public/shared/interface/world-widget-surfaces.js",
             "public/shared/ios/ios-01.js",
             "public/shared/ios/ios-01b.js",
@@ -426550,7 +426764,7 @@
     "totaal": {
       "schermen": 331,
       "aliassen": 20,
-      "zonderServer": 52,
+      "zonderServer": 53,
       "zonderInkomend": 4,
       "overlapParen": 26,
       "titelbotsingen": 1,
@@ -427928,14 +428142,10 @@
         "schil": [
           "public/apps/rtg-protect.js"
         ],
-        "paden": [
-          "/api/fluister"
-        ],
+        "paden": [],
         "schilPaden": [],
-        "domeinen": [
-          "/api/fluister"
-        ],
-        "zonderServer": false,
+        "domeinen": [],
+        "zonderServer": true,
         "inkomend": 10,
         "inIndex": 7,
         "inkomendVan": [
@@ -432411,7 +432621,6 @@
         "schrijft": "ja",
         "schil": [],
         "paden": [
-          "/api/fluister",
           "/api/gemeente/afspraak",
           "/api/gemeente/afspraak/annuleer",
           "/api/gemeente/afspraken/mijn",
@@ -432430,7 +432639,6 @@
         ],
         "schilPaden": [],
         "domeinen": [
-          "/api/fluister",
           "/api/gemeente"
         ],
         "zonderServer": false,
@@ -434855,7 +435063,6 @@
           "/api/bieb/ai",
           "/api/booking/request",
           "/api/booking/slots",
-          "/api/fluister",
           "/api/mall",
           "/api/mall/apps",
           "/api/mall/apps/catalogus",
@@ -434905,7 +435112,6 @@
           "/api/appstore",
           "/api/bieb",
           "/api/booking",
-          "/api/fluister",
           "/api/mall",
           "/api/move",
           "/api/retail",
@@ -435614,7 +435820,6 @@
           "public/apps/schermcontext.js"
         ],
         "paden": [
-          "/api/fluister",
           "/api/muziek/bestand",
           "/api/muziek/bestand-ticket",
           "/api/muziek/bestand-weg",
@@ -435629,7 +435834,6 @@
         ],
         "schilPaden": [],
         "domeinen": [
-          "/api/fluister",
           "/api/muziek",
           "/api/samen"
         ],
@@ -436155,7 +436359,6 @@
         "schrijft": "ja",
         "schil": [],
         "paden": [
-          "/api/fluister",
           "/api/overheid/aangifte",
           "/api/overheid/aangifte/advies",
           "/api/overheid/aanslag/betaal",
@@ -436192,7 +436395,6 @@
         ],
         "schilPaden": [],
         "domeinen": [
-          "/api/fluister",
           "/api/overheid",
           "/api/rtgid"
         ],
@@ -438902,7 +439104,6 @@
         "paden": [
           "/api/event/rsvp",
           "/api/event/rsvp/annuleer",
-          "/api/fluister",
           "/api/mall/bestellingen",
           "/api/uitgaan",
           "/api/uitgaan/mijn"
@@ -438910,7 +439111,6 @@
         "schilPaden": [],
         "domeinen": [
           "/api/event",
-          "/api/fluister",
           "/api/mall",
           "/api/uitgaan"
         ],
@@ -503125,11 +503325,11 @@
     },
     "experience": {
       "candidateCommit": null,
-      "sourceHash": "c27ed0399af8452124ebff9935f997d2f08d4b245dd9794f434a5fba605d3bf1",
+      "sourceHash": "6a07a97619e3765bdb1232e11ba9ad22fc7052e164c987097060738a3d0d1f4c",
       "summary": {
         "dimensions": {
           "proven": 0,
-          "total": 3368
+          "total": 3376
         },
         "logicalApps": {
           "proven": 0,
@@ -503137,7 +503337,7 @@
         },
         "screens": {
           "proven": 0,
-          "total": 317
+          "total": 318
         }
       },
       "status": "NOT_TESTED"
@@ -503145,7 +503345,7 @@
     "schermroutes": {
       "stempel": {
         "op": "2026-12-29",
-        "commit": "e31783d5",
+        "commit": "bd733bd2",
         "invoer": {
           "meting": "invoerspoor",
           "versie": 1,
@@ -504668,7 +504868,9 @@
             "public/shared/interface/world-presentation.js",
             "public/shared/interface/world-widget-copy.js",
             "public/shared/interface/world-widget-data.js",
+            "public/shared/interface/world-widget-geld.js",
             "public/shared/interface/world-widget-live.js",
+            "public/shared/interface/world-widget-nodig.js",
             "public/shared/interface/world-widget-surfaces.js",
             "public/shared/ios/ios-01.js",
             "public/shared/ios/ios-01b.js",

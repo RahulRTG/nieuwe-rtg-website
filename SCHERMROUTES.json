@@ -3,7 +3,7 @@
  "uitleg": "Welk bestand in public/ noemt welk API-pad. Gelezen met de lexer (dus zonder commentaar) zodat ook de bundeldelen meetellen, die niet parsen. De bewering per vondst is \"dit bestand noemt dit pad\" -- niet \"roept het aan\".",
  "stempel": {
   "op": "2026-12-29",
-  "commit": "b52844c5",
+  "commit": "bd733bd2",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -2314,8 +2314,8 @@
  "gemetenTegen": {
   "register": "ROUTEBRON.json",
   "stempel": {
-   "op": "2026-12-29T15:59:51.903Z",
-   "commit": "e559d863",
+   "op": "2026-12-29T19:48:05.177Z",
+   "commit": "b57410e3",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -3790,6 +3790,7 @@
      "server/kern/factuurcorrectie-gronden.js",
      "server/kern/factuurcorrectie.js",
      "server/kern/factuurcorrectie/afdracht.js",
+     "server/kern/factuurcorrectie/keur.js",
      "server/kern/factuursaldo.js",
      "server/kern/festival/artiest.js",
      "server/kern/festival/bezetting.js",
@@ -4210,6 +4211,7 @@
      "server/kern/kantoor/tweedehandtekening.js",
      "server/kern/kantoor/uitnodiging.js",
      "server/kern/kantoorgesprek.js",
+     "server/kern/kantoorrahul.js",
      "server/kern/kantoorwereld.js",
      "server/kern/kantoorwissen.js",
      "server/kern/kappen.js",
@@ -5057,6 +5059,7 @@
      "server/kern/onderneming/mallprofiel.js",
      "server/kern/onderneming/meter.js",
      "server/kern/onderneming/offertebouw.js",
+     "server/kern/onderneming/omzetmaand.js",
      "server/kern/onderneming/ontwerper.js",
      "server/kern/onderneming/oprichting.js",
      "server/kern/onderneming/oprichtingsvoorwaarden.js",
@@ -5064,6 +5067,7 @@
      "server/kern/onderneming/pijplijn-opvolging.js",
      "server/kern/onderneming/pijplijn.js",
      "server/kern/onderneming/plan.js",
+     "server/kern/onderneming/ploeg.js",
      "server/kern/onderneming/rechtsvorm-angelsaksisch.js",
      "server/kern/onderneming/rechtsvorm-be.js",
      "server/kern/onderneming/rechtsvorm-de.js",
@@ -6625,6 +6629,7 @@
      "server/lib/mutatiecontracten-geld-tegenboeking.js",
      "server/lib/mutatiecontracten-geld.js",
      "server/lib/mutatiecontracten-geldgrens.js",
+     "server/lib/mutatiecontracten-geldherstel.js",
      "server/lib/mutatiecontracten-gelduit.js",
      "server/lib/mutatiecontracten-gezinsdeur.js",
      "server/lib/mutatiecontracten-gezinstoken.js",
@@ -7270,6 +7275,7 @@
      "server/routes/kantoren/bureaus.js",
      "server/routes/kantoren/connect.js",
      "server/routes/kantoren/doossleutels.js",
+     "server/routes/kantoren/factuurcorrectie.js",
      "server/routes/kantoren/geld.js",
      "server/routes/kantoren/geld/capgezondheid.js",
      "server/routes/kantoren/geld/commercie.js",
@@ -7279,6 +7285,7 @@
      "server/routes/kantoren/integraties-proef.js",
      "server/routes/kantoren/integraties.js",
      "server/routes/kantoren/magnaat-leren.js",
+     "server/routes/kantoren/rahul.js",
      "server/routes/kantoren/redactie.js",
      "server/routes/kantoren/regie-schakel.js",
      "server/routes/kantoren/regie-toegang.js",
@@ -7476,7 +7483,6 @@
      "server/routes/overheid-bieb.js",
      "server/routes/overheid.js",
      "server/routes/papieren-deur.js",
-     "server/routes/pay-correctie.js",
      "server/routes/pay-tegoed.js",
      "server/routes/pay-terug.js",
      "server/routes/pay-waarde.js",
@@ -9361,7 +9367,7 @@
     "nodeHoofdversie": 22
    }
   },
-  "bekendePaden": 5785
+  "bekendePaden": 5789
  },
  "gemeten": {
   "schermenMetPad": 552,
@@ -9370,20 +9376,15 @@
   "verwijzingen": 2349,
   "voorvoegsels": 98,
   "basisPaden": 3,
-  "doodPad": 1,
-  "doodPadVerwijzingen": 1
+  "doodPad": 0,
+  "doodPadVerwijzingen": 0
  },
  "basisPadLijst": [
   "/api/appstore",
   "/api/appstore/kantoor",
   "/api/foundation"
  ],
- "doodPad": [
-  {
-   "pad": "/api/office/rahul",
-   "scherm": "public/shared/rahul-tab/session.js"
-  }
- ],
+ "doodPad": [],
  "nietGelezen": [],
  "perPad": [
   {

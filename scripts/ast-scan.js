@@ -37,14 +37,26 @@ function jsBestanden(wortel) {
 // harde bevinding, nooit een stille overslag.
 function scanBron(bron, bestand) {
   bestand = bestand || '<bron>';
-  const bevindingen = [];
+  const bevindingen = [], defect = new Set();
   let boom;
   try { boom = parse(bron); }
   catch (e) { bevindingen.push({ bestand, lijn: e.lijn || 0, ernst: 'fout', regel: 'niet-parseerbaar', bericht: e.message }); return bevindingen; }
   loop(boom, (node, pad) => {
     for (const regel of REGELS) {
+      if (defect.has(regel)) continue;
       let uit;
-      try { uit = regel.keur(node, pad); } catch (e) { uit = null; }
+      try {
+        uit = regel.keur(node, pad);
+        if (uit != null && (!Array.isArray(uit) || Array.from(uit).some(x => typeof x !== 'string' || !x.trim())))
+          throw new Error('Ongeldige regeluitvoer');
+      } catch (_) {
+        // Eén expliciete fout per defecte regel; overige regels blijven werken.
+        // Geen fouttekst of broninhoud uitlekken uit de mislukte uitvoering.
+        defect.add(regel);
+        bevindingen.push({ bestand, lijn: node.lijn, ernst: 'fout', regel: 'regel-uitvoering',
+          bericht: 'Controleregel ' + regel.id + ' kon niet geldig worden uitgevoerd; scan onvolledig.' });
+        continue;
+      }
       if (uit) for (const bericht of uit) bevindingen.push({ bestand, lijn: node.lijn, ernst: regel.ernst, regel: regel.id, bericht });
     }
   });

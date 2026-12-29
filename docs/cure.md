@@ -50,7 +50,7 @@ niet is gekwalificeerd. Historische documentclaims zijn geen nieuwe metingen.
 | 9 | Intelligent Architecture Evolution | Impactgraaf, keuring, normhistorie | Deels: signalen; longitudinaal gekwalificeerde voorstellen ontbreken |
 | 10 | Debt Portfolio Optimizer | ZERO-prioriteiten, NORM, BEWIJSSCHULD en producent | Deels: brongebonden voorstelplanning over bestaande posten, prioriteiten en verklaarde afhankelijkheden; causale bevestiging en opbrengstonderzoek ontbreken |
 | 11 | Adversarial Engineering | Tegenvoorbeeld, sabotage, mutatie, verraad, faal- en herstelproeven | Deels: vele bestaande proeven; dekking per reparatie vast te stellen |
-| 12 | Recursive Self-Improvement | Meterijking, meetkeuring, CI-contract, brongebonden rapporten | Deels: instrumentproeven en weigering van gewijzigde geladen meetbronnen; geen bewezen langetermijneffectiviteit van CURE |
+| 12 | Recursive Self-Improvement | Meterijking, meetkeuring, CI-contract, brongebonden rapporten | Deels: instrumentproeven, harde AST-afwijzing bij defecte controleregels en weigering van gewijzigde geladen meetbronnen; geen bewezen langetermijneffectiviteit van CURE |
 | 13 | Autonomous Architectural Consolidation | Keuring-dubbelingen, aanroepgraaf, domeingrenzen | Deels: gelijknamigheid is een signaal, geen semantische gelijkheid of consolidatierecht |
 | 14 | Continuous Code Retirement | Keuring-ongebruikte modules, dynamische laaduitzonderingen, Git-diff | Deels: signalen plus verplichte vijfvoudige behoudsproef bij bestandsverwijdering via reparatierecepten; inhoudelijke dekking en algemene veilige verwijdering blijven open |
 | 15 | Evolutionary Learning | Git, bron-eigen lessen in ZERO/BEWIJSLUS, regressietests | Deels: exacte recepten en brongebonden herstelverloop per garantie zijn modelonafhankelijk herbruikbaar; algemene effectiviteitslessen en onafhankelijke regelkwalificatie ontbreken |
@@ -58,7 +58,7 @@ niet is gekwalificeerd. Historische documentclaims zijn geen nieuwe metingen.
 | 17 | Semantic Integrity | Domeingrenzen, mutatiecontracten, WETTEN, eigenaarschap | Deels: persoonsproef weigert twee kortere maar semantisch onjuiste samenvoegingen; geen algemene semantische gelijkwaardigheid |
 | 18 | Development Efficiency Optimizer | Envelope-budgetvelden, plan/testbatches, toetsduur, CI-tijdgrenzen | Deels: planning en monotoon gemeten recept- en proefverbruik met budgetweigering na opruiming; geen complete gezamenlijke reken-, review- en CI-budgethandhaving |
 | 19 | Behavioral Evolution Control | `semdiff.js`, `risico.js`, impactbereik, functionele contracten | Deels: classificatie is geen volledig onderscheid tussen bedoeld en onbedoeld gedrag |
-| 20 | Engineering Immune Memory | Bron-eigen regressies en sabotagerecepten | Deels: acht padgevallen bewaakt en bronvoorwaarden laten exacte recepten vervallen; algemene variantgeneralisatie ontbreekt |
+| 20 | Engineering Immune Memory | Bron-eigen regressies en sabotagerecepten | Deels: acht padgevallen bewaakt, zeven syntactische Git-padvarianten als onderzoekssignaal in de bestaande AST-scan en bronvoorwaarden voor exacte recepten; algemene variantgeneralisatie ontbreekt |
 | 21 | Independent Intelligence Verification | `ci-beleidsgrens.js`, onafhankelijke bronbinding, ijkingen | Deels: kandidaat kan vertrouwd beleid niet zelf vervangen; onafhankelijk beheerde onbekende CURE-examens ontbreken |
 | 22 | Intelligent Restraint | UNKNOWN/fail-closed in bewijsplan en gates, bevoegdheidsgrenzen | Deels: vergelijking met niet-wijzigen, afzonderlijke garanties en maten; brede semantische baten-/risicoafweging niet gekwalificeerd |
 
@@ -1585,3 +1585,40 @@ prioriteitsovererving, en na herstel opnieuw 33 groen, zonder skips of timeouts.
 `MUTATIES.json` en `../cure-portfolio-proof/` bewaren de exacte bron-, toets- en
 runtimebinding. Dit bewijst gevoeligheid voor deze fout, niet de juistheid van
 de door een gebruiker verklaarde prioriteiten of afhankelijkheden.
+
+
+### Permanente AST-signalen en zelfcontrole van de scanner
+
+De bestaande AST-scan meldde parserfouten hard, maar verborg een uitzondering
+uit een afzonderlijke controleregel met een lege uitslag. Een defect meetinstrument
+kon zo bijdragen aan een groene scan. Een crash of ongeldige regeluitvoer geeft nu
+één harde `regel-uitvoering`-bevinding per defecte regel en bestand. Andere
+regels blijven actief. De diagnose bevat de regel-id, geen foutinhoud uit de
+uitvoering. Alleen nul bevindingen (`null`, `undefined` of een lege array) en
+arrays met niet-lege tekst zijn geldig; arrays met ontbrekende velden niet.
+De bestaande CLI en CI wijzen een onvolledige scan met exit 1 af.
+
+De eerdere losse Git-padanalyse woont nu als regel `git-paden-regelgewijs` in
+`scripts/ast/regels.js`. Zij herkent directe aanroepketens met letterlijke
+Git-padlijstargumenten en splitsing op LF, twee LF-escapevarianten of de getoetste
+LF/CRLF-reguliere expressies. Ook NUL-uitvoer die vervolgens op LF wordt gesplitst
+blijft zichtbaar. Variabele gegevensstromen, dynamische argumenten, importbindingen
+en de betekenis van wrappers vallen buiten deze detectie. Het is een waarschuwing
+en onderzoekssignaal: regelweergave kan legitiem zijn en een functienaam bewijst
+geen padgebruik. De regel verklaart dus geen schuld en verleent geen
+consolidatie- of reparatierecht. Bestaande padregressies blijven de harde
+bescherming van de eerder gerepareerde functies.
+
+Negen van de eerste zeventien nieuwe proeven faalden vóór implementatie. Een
+aparte tegenproef bracht daarna de ongeldige array met een ontbrekend veld aan het
+licht. Na herstel slagen alle 35 AST-, regel- en grenstests zonder skips. Daarbij
+wordt de snelle grensanalyse over echte routes met de uitputtende tegenhanger
+vergeleken. De volledige scan omvat 6.594 bestanden: nul fouten en twee bestaande
+waarschuwingen voor dubbele objectsleutels; geen nieuwe Git-padsignalen in die
+selectie. Dit is geen bewijs dat andere constructies geen onveilige padlezing
+bevatten. Zie `.release/cure/immune-*.tap` en `immune-full-scan.log`.
+
+Alle elf andere open PR's zijn met hun volledige beschikbare bestandslijsten op
+deze vier bronpaden gecontroleerd; geen overlap aangetroffen in die momentopname.
+De voorafgaande Envelope is geldig maar houdt algemene architectuur- en
+toetscontext onvoldoende. Onafhankelijke kwalificatie blijft afzonderlijk nodig.

@@ -209,6 +209,30 @@ function heeftGrens(fn, naam) {
 
 const REGELS = [
   {
+    // Syntactisch onderzoekssignaal, geen bewijs van padgebruik of schuld.
+    // Alleen directe ketens met letterlijke Git-argumenten; geen datastroomanalyse.
+    id: 'git-paden-regelgewijs', ernst: 'waarschuwing',
+    keur(node) {
+      const naam = n => n?.callee?.name || n?.callee?.property?.name;
+      if (node.type !== 'CallExpression' || naam(node) !== 'split') return null;
+      const scheiding = node.arguments[0];
+      if (!(['\\n', '\\x0a', '\\u000a'].includes(strWaarde(scheiding)) ||
+          scheiding?.kind === 'regex' && ['/\\n/', '/\\r?\\n/', '/\\n/g', '/\\r?\\n/g'].includes(scheiding.raw))) return null;
+      let bron = node.callee.object;
+      while (bron?.type === 'CallExpression' && ['trim', 'trimEnd', 'toString'].includes(naam(bron))) bron = bron.callee.object;
+      if (bron?.type !== 'CallExpression') return null;
+      const args = bron.arguments.flatMap(a => a?.type === 'ArrayExpression' ? a.elements : [a]).map(strWaarde);
+      const opdracht = strWaarde(bron.arguments[0]);
+      const git = naam(bron) === 'git' || ['execFileSync', 'execSync'].includes(naam(bron)) &&
+        (opdracht === 'git' || /^git\s/.test(opdracht || ''));
+      const padlijst = args.some(a => ['ls-files', '--name-only', '--name-status'].includes(a)) ||
+        /^git\s/.test(opdracht || '') && /\bls-files\b|--name-only\b|--name-status\b/.test(opdracht);
+      return git && padlijst ? ['Onderzoekssignaal: Git-paduitvoer wordt op regels gesplitst. '
+        + 'Bij padgebruik kunnen regeleinden en Git-quoting bestanden verliezen. Gebruik de bestaande NUL-veilige padlezer; '
+        + 'tekstweergave en wrapperbetekenis vereisen afzonderlijke beoordeling.'] : null;
+    }
+  },
+  {
     id: 'verboden-pakket', ernst: 'fout',
     keur(node) {
       const doel = requireDoel(node);

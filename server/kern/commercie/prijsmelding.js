@@ -112,7 +112,11 @@ function maakPrijsmeldingen({ db, save, nu }) {
       at: tijd(), verloop: [{ naar: STATUS.GEMELD, at: tijd() }]
     };
     rij().unshift(m);
-    if (rij().length > 5000) rij().length = 5000;
+    /* Boven de grens gaat de oudste afgehandelde weg. Een openstaande, of een
+       bedrag dat nog naar het lid moet, valt er nooit stil uit. */
+    const wacht = new Set(teBetalen());
+    for (let i = rij().length - 1; rij().length > 5000 && i > 0; i--)
+      if (!OPEN.has(rij()[i].status) && !wacht.has(rij()[i])) rij().splice(i, 1);
     save();
     return { status: 200, ok: true, melding: publiek(m) };
   }

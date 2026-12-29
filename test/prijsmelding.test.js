@@ -149,10 +149,22 @@ test('11. een vertrekkend lid: wat niet is uitbetaald gaat weg, wat betaald is h
   const db = { data: { prijsmeldingen: [] } }, p = maakPrijsmeldingen({ db, save() {} });
   const meld = (codenaam, ref) => p.meld({ codenaam, supplierCode: 'X', omschrijving: 'Ramen', betaaldCenten: 2000, gezienCenten: 1500, ref, regel: 'r', bewijs: 'bord' }).melding.id;
   meld('Anemoon', 'A'); const betaald = meld('Anemoon', 'B'); meld('Kolibrie', 'C');
-  p.erken(betaald, 'X'); p.zetRecht(betaald); p.vind(betaald).verrekendOp = 1;
-  assert.equal(p.prijsmeldingenVergeet('Anemoon'), 2);
+  p.erken(betaald, 'X'); p.zetRecht(betaald); Object.assign(p.vind(betaald), { verrekendOp: 1, boekingRef: 'b1' });
+  assert.equal(p.vergeet(null, 'Anemoon'), 2);
   assert.equal(JSON.stringify(db.data).includes('Anemoon'), false);
   assert.equal(p.vind(betaald).rechtgezetCenten, 500);
   assert.equal(p.vind(betaald).bewijs, null);
   assert.equal(p.lijst({ codenaam: 'Kolibrie' }).length, 1);
+});
+
+test('12. een volle lijst laat de oudste afgehandelde vallen, nooit een bedrag dat nog betaald moet worden', () => {
+  const db = { data: { prijsmeldingen: [] } }, p = maakPrijsmeldingen({ db, save() {} });
+  const meld = ref => p.meld({ codenaam: 'Anemoon', supplierCode: 'X', omschrijving: 'Ramen', betaaldCenten: 2000, gezienCenten: 1500, ref }).melding.id;
+  const tegoed = meld('A'); p.erken(tegoed, 'X'); p.zetRecht(tegoed);
+  const klaar = meld('B'); p.wijsAf(klaar, 'RTG', 'geen bewijs');
+  while (db.data.prijsmeldingen.length < 5000) db.data.prijsmeldingen.unshift({ id: 'v' + db.data.prijsmeldingen.length, status: 'GEMELD' });
+  meld('C');
+  assert.equal(db.data.prijsmeldingen.length, 5000);
+  assert.ok(p.vind(tegoed), 'het lid heeft dit bedrag nog tegoed');
+  assert.equal(p.vind(klaar), null);
 });

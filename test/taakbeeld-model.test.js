@@ -133,6 +133,7 @@ test('1. een aangewezen eigen aanvraag gaat eerst naar de stuurlus, en de Edge k
   assert.match(t.begrepen.onderwerp, /^uw reisaanvraag \u2018/, 'Rahul begreep over welk object het gaat, in mensentaal');
   assert.match(t.diagnose.scherm, /opgezocht door RTG: reisaanvraag/, 'de technische regel blijft beschikbaar als diagnose');
   assert.deepEqual(t.plan.stappen.map((s) => s.staat), ['BESCHIKBAAR', 'GEBLOKKEERD', 'GEBLOKKEERD']);
+  assert.equal(t.plan.uitvoerbaar, false, 'Het gewogen plan respecteert het werkveld van de echte stuurlus.');
   assert.match(t.plan.stappen[1].waarom, /alleen tonen/, 'het plafond van de vraagbalk blokkeert het klaarzetten');
   assert.match(t.plan.stappen[1].voorMens, /voorbereiden, maar niet zelf indienen/);
   assert.match(t.plan.stappen[2].waarom, /allowlist/, 'een verzonnen capability is geblokkeerd met de reden');

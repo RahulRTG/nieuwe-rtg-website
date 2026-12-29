@@ -48,6 +48,16 @@ const UIT_DIRECT_GEHAALD = [
    Weigeren kan hij niet blijven doen zodra de EIGENAAR zo'n pad opent, en dat is gebeurd.
    Dus staat het hier: benoemd, met datum en reden, en toets 1 erkent uitsluitend deze. */
 const ERBIJ_GEKOMEN = [
+  { pad: '/api/member/bureau/lus/zaken', rol: 'member', op: '2026-12-29', naar: 'lezen',
+    reden: 'Masteropdracht Human Intelligence Network: eigen zaken vinden via beperkte domeinprojectie. ' +
+      'Alleen id, titel en status, gepagineerd; geen dossiers of extra schrijfbevoegdheid.' },
+  { pad: '/api/member/bureau/lus/zaak', rol: 'member', op: '2026-12-29', naar: 'lezen',
+    reden: 'Masteropdracht Human Intelligence Network: bestaande eigen zaakprojectie lezen. ' +
+      'Pas en eigendom blijven bij de domeinroute; beslissen, versturen en afsluiten blijven verboden. ' +
+      'Echte HTTP- en isolatieproeven in test/stuur-concierge.test.js.' },
+  { pad: '/api/supplier/concierge/opdrachten', rol: 'supplier', op: '2026-12-29', naar: 'lezen',
+    reden: 'Dezelfde opdracht: uitsluitend de positieve veldlijst van reeds toegewezen onderdelen. ' +
+      'Zaakcode uit de sessie, geen gastdossier, geen andere uitvoerder; getest zonder zaakmutatie.' },
   { pad: '/api/reisbureau/mijn', op: '2026-10-12', naar: 'lezen',
     reden: 'besluit van de eigenaar: Rahul leest de eigen reisaanvragen, en alleen dat. Gemeten zonder effect in de ' +
       'opslag (IDEMPROEF.json); de route geeft Rahul de positieve veldlijst van de reisaanvraag ' +
@@ -123,7 +133,7 @@ test('1. DE SPLITSING VERPLAATST NIETS: lezen + klein is exact de oude direct-li
     /* De benoemde uitzonderingen mogen eruit, en ALLEEN die. Een pad dat erbij KOMT
        (`+`) is nooit toegestaan: dat is een route die stil van bevestiging-nodig naar
        direct-uitvoerbaar schuift, en dat is de fout waar deze toets voor bestaat. */
-    const mag = [...UIT_DIRECT_GEHAALD.map(u => '-' + u.pad), ...ERBIJ_GEKOMEN.map(u => '+' + u.pad)];
+    const mag = [...UIT_DIRECT_GEHAALD.map(u => '-' + u.pad), ...ERBIJ_GEKOMEN.filter(u => !u.rol || u.rol === rol).map(u => '+' + u.pad)];
     const onverklaard = verschil.filter(v => !mag.includes(v));
     assert.deepEqual(onverklaard, [], rol + ': de splitsing verschoof ' + onverklaard.length +
       ' route(s) de lijst in of uit zonder verklaring: ' + onverklaard.join(' ') +

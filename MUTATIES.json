@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-12-28T17:16:01.599Z",
-    "commit": "7658e2f6ee",
+    "op": "2026-12-29T10:51:57.891Z",
+    "commit": "0e270f984",
     "boomVuil": false,
-    "boomAnders": 1,
+    "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
-    "node": "v26.15.1"
+    "node": "v24.18.0"
   },
   "uitleg": "Per toetsbestand: kan hij zakken? Pure toetsen krijgen een bronmutatie in de module die ze laden; servertoetsen krijgen de liegpoort (RTG_LIEG). scherp = de deuren bleven open, dus hij zakte op de INHOUD en niet op de inlog.",
   "grens": "een toets die zakt is bewezen GEVOELIG, niet bewezen GOED -- hij kan op de verkeerde reden zakken. Een toets die groen blijft is niet bewezen waardeloos: de operatoren zijn mechanisch en er zijn fouten die ze niet maken.",
@@ -25035,12 +25035,49 @@
       "geprobeerd": 1
     },
     "stuur-aanval.test.js": {
-      "soort": "puur",
+      "soort": "gericht",
       "staat": "gezakt",
-      "module": "server/kern/stuur/beleid.js",
-      "operator": "!==->===#0",
+      "module": "server/kern/stuur/goedkeuring.js",
+      "operator": "expliciete bronmutatie",
       "gezakt": 1,
-      "geprobeerd": 6
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-29/github-nieuwe-rtg-website-2/rahul-mutation-evidence-voorstelbestaan/stuur-aanval.test.js.evidence.json",
+        "sha256": "96094448538fadaf0e5407dc04c09251d0dc364ec2b9955b12d5a910b73eaff2",
+        "commit": "4d8a6128936a821b13f745f7f91b10ae7111bb52",
+        "sourceSha256": "9de21bd38366e28b68e62602f49f517205d9856e86323be002ce8ae0c23b52f1",
+        "testSha256": "555671aff56519e94ec2a23972eab3cd2f9e1980a2277a87dcd18f2c6bf07074"
+      }
+    },
+    "stuur-concierge.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/stuur/beleid-lezen.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 6,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-29/github-nieuwe-rtg-website-2/rahul-mutation-evidence-formulier-asserties/stuur-concierge.test.js.evidence.json",
+        "sha256": "083fe13e2602d198bd8294edc1aaaa91c17bf1805e48faacde1d7f2edbb61cc8",
+        "commit": "9a567ed97f149255dfb97b00be02d81b7455993e",
+        "sourceSha256": "dafc1fc53629efb23caafb24f998fe52607d7b28e1a1819fe78be5a4346df7ff",
+        "testSha256": "404450c75676b10932463c6bb6f7281956b6356fc457e98c504ca7e8c0193374"
+      }
+    },
+    "stuur-documentclassificatie.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/stuur.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-29/github-nieuwe-rtg-website-2/rahul-mutation-evidence-formulier-asserties/stuur-documentclassificatie.test.js.evidence.json",
+        "sha256": "1df8c65f347f51989f29e795c039657d5673a7e921cc1c49f5265f9602573d09",
+        "commit": "9a567ed97f149255dfb97b00be02d81b7455993e",
+        "sourceSha256": "d5a5ffd93b27062c1eb4247fad1d2fb5e6a7ea2e582ee487143f82ebbbc7026b",
+        "testSha256": "fc3610f84a05413b97081e7e373e835e8bf69cf2a711389e013e5ed9801e2435"
+      }
     },
     "stuur-gevolg.test.js": {
       "soort": "puur",
@@ -25081,13 +25118,35 @@
       "gezakt": 4,
       "geprobeerd": 1
     },
+    "stuur-ontvangst.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/stuur/toets.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-29/github-nieuwe-rtg-website-2/rahul-mutation-evidence-invoervorm/stuur-ontvangst.test.js.evidence.json",
+        "sha256": "1ed00b2bf806965df7124b05146c4b53fc4210c6f085a50d002c96d780944eb1",
+        "commit": "1f09639492d8e2ceadf5c0ec10cb2c3ab2b29077",
+        "sourceSha256": "28e75e749cc425c3ac84f290482279f1d583e1fdf3f77b20061055d5b950f436",
+        "testSha256": "3b6869e1c52a9e81a8110e40a3b7d82ea71004f3f457520dcf4746d8f0dddad2"
+      }
+    },
     "stuur-plan.test.js": {
-      "soort": "puur",
+      "soort": "gericht",
       "staat": "gezakt",
       "module": "server/kern/stuur/plan.js",
-      "operator": "===->!==#0",
-      "gezakt": 4,
-      "geprobeerd": 1
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-29/github-nieuwe-rtg-website-2/rahul-mutation-evidence-planwerkveld/stuur-plan.test.js.evidence.json",
+        "sha256": "9f53fc6836ea6943150d94402aba5aa7000e56804bc1a7cbc55b522d907b0eac",
+        "commit": "0e270f98420eb7583192c83eaf3c11a73f1e5d8c",
+        "sourceSha256": "4ce9c3b1d9a769a9caac59367cc351457a8acdd9a96a10a22204daabde662a4c",
+        "testSha256": "fb4f99be3dd197949fd72affd90cc82c813d9f15ed3a17c8b7165291d29d7b04"
+      }
     },
     "stuur-resolver-taal.test.js": {
       "soort": "puur",
@@ -25106,11 +25165,34 @@
       "geprobeerd": 1
     },
     "stuur.test.js": {
-      "soort": "server",
+      "soort": "gericht",
       "staat": "gezakt",
-      "operator": "liegpoort /api/",
-      "gezakt": 9,
-      "scherp": "gezakt"
+      "module": "server/kern/stuur/goedkeuring.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-29/github-nieuwe-rtg-website-2/rahul-mutation-evidence-voorstelbestaan/stuur.test.js.evidence.json",
+        "sha256": "7b61a060e5acf7a37568e968f801c49597a1164ae9eede39c997a8d9a2f90ecb",
+        "commit": "4d8a6128936a821b13f745f7f91b10ae7111bb52",
+        "sourceSha256": "9de21bd38366e28b68e62602f49f517205d9856e86323be002ce8ae0c23b52f1",
+        "testSha256": "fa4e284927e5e30cd9b4069f6d3c7823c7687789611b59f5dd445fbbfbfdc827"
+      }
+    },
+    "stuurlus-grenzen.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/stuur/lusstap.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-29/github-nieuwe-rtg-website-2/rahul-mutation-evidence-formulier-asserties/stuurlus-grenzen.test.js.evidence.json",
+        "sha256": "cb390e8d7614863a68bec1f68645862fdbc668b8488908e7a2ee8a743da90285",
+        "commit": "9a567ed97f149255dfb97b00be02d81b7455993e",
+        "sourceSha256": "3fd563109293204008504cf5a848a3239fab34a1c16aadace715e8f6e6f6a7e2",
+        "testSha256": "f740e18478dd9cbde7db3862f8b08e57a4e84f43cbfca55aaef413d219617dc2"
+      }
     },
     "stuurlus-voltooiing.test.js": {
       "soort": "puur",
@@ -25323,12 +25405,19 @@
       "scherp": "gezakt"
     },
     "taakbeeld.test.js": {
-      "soort": "puur",
+      "soort": "gericht",
       "staat": "gezakt",
       "module": "server/kern/stuur/taakbeeld.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 2,
-      "geprobeerd": 1
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-29/github-nieuwe-rtg-website-2/rahul-mutation-evidence-planbinding/taakbeeld.test.js.evidence.json",
+        "sha256": "9aa61725e421ab3b8a00209c3344ce174fe4f4db819d04b01cc6396804d91749",
+        "commit": "f3d8f111c4042c5977a106dccd7ce1652a526547",
+        "sourceSha256": "7cfa88d47dc3ea27a20e7da078b93ef9817d12b6720bed93aa390e9d31a0f77c",
+        "testSha256": "c6f6925e0093d9d624309956acb664deb4cc393479696d79d09a1de55ece4388"
+      }
     },
     "taalcheck.test.js": {
       "soort": "server",

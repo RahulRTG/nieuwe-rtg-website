@@ -24,7 +24,8 @@ const { magDoen } = require('../rahul/twijfel');
 const { resolveer } = require('./resolver');
 const { woordenUit } = require('./resolver-woorden');
 const planStap = require('./lusstap-plan');
-const { beleidVoor } = require('./beleid');
+const { beleidVoor, NIVEAUS } = require('./beleid');
+const { routeUitkomst } = require('./bon');
 
 /* De herkomstpoort en zijn schaduwtelling staan in ./lusstap-herkomst.js: een
    beveiligingspoort met een eigen meting is iets anders dan het uitvoeren van
@@ -36,9 +37,12 @@ module.exports = function maakLusstap({ stuurRoep, filter, vuil, spoor }) {
   const { herkomstpoort, schaduw, AFDWINGEN } = maakHerkomstpoort({ filter, vuil });
 
   async function voerUit(req, t, { wereld, kaartVraag, paden, acties, ctxWoorden }) {
+    if (!t || !['plan', 'kaart', 'doe'].includes(t.name))
+      return { ok: false, reden: 'ONBEKEND_GEREEDSCHAP',
+        uitleg: 'Dit gereedschap bestaat niet. Er is niets aangeroepen.' };
     if (t.name === 'plan') {
       /* Wegen, niet doen -- de hele tak woont in ./lusstap-plan.js. */
-      return planStap(t, { wereld, acties, spoor });
+      return planStap(t, { wereld, acties, spoor, paden });
     }
 
     if (t.name === 'kaart') {
@@ -93,6 +97,14 @@ module.exports = function maakLusstap({ stuurRoep, filter, vuil, spoor }) {
     }
     const pad = String((t.input || {}).pad || '');
 
+    // De kaart versmalt ook op het plafond van deze vraag en de actuele
+    // isolatiestand. Een eerdere kaart of modelkeuze is geen blijvend recht.
+    if (!paden().includes(pad)) {
+      acties.push({ pad, status: 403, geweigerd: 'BUITEN_WERKVELD' });
+      return { status: 403, error: 'Deze handeling is nu niet beschikbaar binnen deze opdracht.',
+        geweigerd: 'BUITEN_WERKVELD' };
+    }
+
     /* DE HERKOMSTPOORT, voor de aanroep en niet erna. */
     const h = herkomstpoort(pad, wereld);
     if (!h.mag) {
@@ -110,23 +122,36 @@ module.exports = function maakLusstap({ stuurRoep, filter, vuil, spoor }) {
     // en antwoordinhoud mogen een leesroute nooit tot een mutatie promoveren.
     const niveau = beleidVoor(pad, wereld).niveau;
     const uit = await stuurRoep(req, pad, (t.input || {}).body, { wereld });
-    /* EXECUTED: DRIE UITKOMSTEN IN TWEE STANDEN (2xx = PASS, 428 = voorstel,
-       al het andere = geweigerd). Hier stond `bevestigNodig ? NOT_RUN : PASS`,
+    /* EXECUTED: een geslaagd routeantwoord is PASS; een voorstel, een
+       lopende verwerking of een fout blijft NOT_RUN. Hier stond `bevestigNodig ? NOT_RUN : PASS`,
        en daarmee las een GEWEIGERDE aanroep -- 403, 409, 503 -- als een
        uitgevoerde. Zonder status is het NOT_RUN: een uitvoering claimen die we
        niet kunnen zien, is de valse nul andersom. Zie MENS.md par. 3e. */
     const st = uit && typeof uit.status === 'number' ? uit.status : null;
     const voorstel = !!(uit && uit.bevestigNodig);
-    const gelukt = st !== null && st >= 200 && st < 300 && !voorstel;
+    const resultaat = routeUitkomst(uit || {});
+    const gelukt = resultaat.gelukt;
     spoor && spoor.mark('EXECUTED', gelukt ? 'PASS' : 'NOT_RUN',
       { status: st === null ? undefined : st, voorstel: voorstel || undefined,
-        geweigerd: (!gelukt && !voorstel) || undefined,
+        geweigerd: (!gelukt && !voorstel && !resultaat.inBehandeling) || undefined,
+        inBehandeling: resultaat.inBehandeling || undefined,
         statusOnbekend: st === null || undefined });
-    acties.push({ pad, status: uit.status, niveau,
+    acties.push({ pad, status: st, niveau, mislukt: !gelukt && !voorstel && !resultaat.inBehandeling || undefined,
+      inBehandeling: resultaat.inBehandeling || undefined,
+      onzeker: uit && uit.onzeker || undefined,
       goedkeuring: uit && uit.goedkeuring ? uit.goedkeuring : undefined });
     /* MELDEN VOOR HET ANTWOORD HET GESPREK IN GAAT. Zie de kop: erna is de
        eerste besmette beurt gratis. */
     vuil.meldToolantwoord(pad);
+    // Een ontbrekende bevestiging kan een uitgevoerd effect verbergen.
+    // Ook expliciet aanvaarde verwerking is nog geen basis voor vervolgmutaties.
+    // Stop de hele opdracht (ook batch en deeltaken) na het vastleggen ervan.
+    // De bestaande lusvangst bewaart de uitkomsten; het model mag niet
+    // zelfstandig herhalen of verdergaan alsof de voorafgaande stap slaagde.
+    if (niveau !== NIVEAUS.lezen && resultaat.inBehandeling)
+      throw Object.assign(new Error('Handeling wordt nog verwerkt; controleer de bron.'), { code: 'EFFECT_IN_BEHANDELING' });
+    if (uit && uit.onzeker && niveau !== NIVEAUS.lezen)
+      throw Object.assign(new Error('Uitkomst van handeling onzeker; controleer de bron.'), { code: 'ONZEKER_EFFECT' });
     return uit;
   }
 

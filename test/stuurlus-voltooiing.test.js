@@ -68,13 +68,13 @@ test('gedeeltelijke uitvoering bewaart het echte actiebewijs en de onafgemaakte 
   const acties = [], o = omgeving({ subs: ['Agenda lezen', 'Reis uitwerken'], acties,
     loop: async (seed, budget, tel, totaal, label) => {
       if (label === 'Agenda lezen') {
-        acties.push({ pad: '/api/agenda/mijn', status: 200 });
+        acties.push({ pad: '/api/agenda/mijn', status: 200, niveau: 'lezen' });
         return { tekst: 'Agenda gelezen.', tel: 1, klaar: true };
       }
       return { tekst: '', tel: tel + budget, klaar: false };
     }, synthese: 'Alles voltooid.' });
   const uit = await zwaar(o.opties);
-  assert.deepEqual(uit.acties, [{ pad: '/api/agenda/mijn', status: 200 }]);
+  assert.deepEqual(uit.acties, [{ pad: '/api/agenda/mijn', status: 200, niveau: 'lezen' }]);
   assert.match(uit.tekst, /Agenda gelezen/);
   assert.match(uit.tekst, /Reis uitwerken: Niet afgerond/);
   assert.doesNotMatch(uit.tekst, /Alles voltooid/);
@@ -89,4 +89,47 @@ test('volledige deelantwoorden kunnen worden samengevat en blijven bij synthese-
     assert.deepEqual(uit.acties, []);
     assert.equal(o.meldingen.at(-1).bericht, 'Ronde beëindigd');
   }
+});
+
+
+test('lichte en zware lus kunnen een domeinweigering niet als succes samenvatten', async () => {
+  for (const vraag of ['Lees mijn documenten', 'Plan een complete reis voor 4 personen']) {
+    let beurt = 0;
+    const anthropic = { messages: { create: async input => {
+      if (input.system.startsWith('Je bent een planner.')) return antwoord('["Documenten lezen"]');
+      if (input.tools && ++beurt === 1) return { stop_reason: 'tool_use', content: [{
+        type: 'tool_use', id: 'lees', name: 'doe', input: { pad: '/api/kantoorpakket/mijn',
+          body: {}, zeker: true, begrepen: 'Lees mijn documenten' }
+      }] };
+      return { ...antwoord('Alles geregeld en afgerond.'), stop_reason: 'end_turn' };
+    } } };
+    const lus = maakLus({ anthropic, app: {}, classificeer, parseSubs,
+      stuurPaden: () => ['/api/kantoorpakket/mijn'],
+      stuurRoep: async () => ({ status: 200, antwoord: { ok: false, error: 'Geen toegang' } }) });
+    const uit = await lus({ session: { key: 'testlid' } }, { vraag, wereld: 'member' });
+    assert.equal(uit.acties[0].mislukt, true);
+    assert.match(uit.tekst, /geweigerd|mislukt/i);
+    assert.doesNotMatch(uit.tekst, /Alles geregeld en afgerond/);
+  }
+});
+
+
+test('echte voorstelpoort blijft zichtbaar ondanks een onjuiste modelafsluiting', async () => {
+  const { maakStuur } = require('../server/kern/stuur');
+  const { stuurRoep } = maakStuur({ crypto: require('node:crypto'), app: {} });
+  let beurt = 0;
+  const pad = '/api/kantoorpakket/maak';
+  const anthropic = { messages: { create: async () => ++beurt === 1
+    ? { stop_reason: 'tool_use', content: [{ type: 'tool_use', id: 'concept', name: 'doe',
+      input: { pad, body: { titel: 'Mijn rapport' }, zeker: true, begrepen: 'Maak mijn rapport' } }] }
+    : { ...antwoord('Uw rapport is aangemaakt en opgeslagen.'), stop_reason: 'end_turn' }
+  } };
+  const lus = maakLus({ anthropic, app: {}, classificeer, parseSubs,
+    stuurPaden: () => [pad], stuurRoep });
+  const uit = await lus({ session: { key: 'voorstel-eindmelding-testlid' } },
+    { vraag: 'Maak mijn rapport', wereld: 'member' });
+  assert.equal(uit.acties[0].status, 428);
+  assert.ok(uit.acties[0].goedkeuring.id, 'het echte voorstel blijft beschikbaar voor menselijke bevestiging');
+  assert.match(uit.tekst, /bevestiging/);
+  assert.doesNotMatch(uit.tekst, /aangemaakt en opgeslagen/);
 });

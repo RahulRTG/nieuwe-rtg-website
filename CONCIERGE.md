@@ -23,6 +23,31 @@ zelfstandige capability, of een tweede ingang naar dezelfde?
 
 ---
 
+## Aansluiting op Rahul — 29 december 2026
+
+**Staat, lokaal getoetst:** Rahul kan de bestaande eigen zaak lezen via
+`/api/member/bureau/lus/zaak` en de eigen uitvoerdersopdrachten via
+`/api/supplier/concierge/opdrachten`. Het bestaande leesbeleid bepaalt
+vindbaarheid; de domeinroute controleert opnieuw de sessie, het pasrecht en de
+eigenaar. De uitvoerder ontvangt alleen de bestaande deelnemerprojectie.
+“Conciërge” en “rechterhand” zijn zoekwoorden, geen nieuwe capabilities.
+
+Ook zonder bekend zaaknummer kan het lid via `/api/member/bureau/lus/zaken`
+zijn eigen conciërgezaken vinden. Deze projectie van dezelfde bron geeft alleen
+`id`, `titel` en `status`, maximaal vijftig per pagina. `volgendeOffset` geeft
+de volgende positie of `null`; een ongeldige offset wordt geweigerd. Detail
+blijft bij `/lus/zaak`. Gewone dossiers uit andere bureaukamers worden niet
+meegenomen. De sessie bepaalt het lid, nooit een meegestuurd accountveld.
+Paginering is een actuele leesprojectie, geen vastgezette momentopname.
+
+
+Lezen verandert geen zaak. Een herstelstatus blijft herstel; een gepland
+onderdeel is geen bevestigde boeking. Intrekken van een sessie blokkeert ook
+Rahuls leesroute. Deze aansluiting verleent geen bevoegdheid tot accepteren,
+verzenden, delen of afsluiten. De menselijke overdracht en bindende besluiten
+blijven bij de bestaande poorten en hun mandaten. Bewijs en open werk staan in
+`AFBOUWPROGRAMMA.md`; integratieproeven in `test/stuur-concierge.test.js`.
+
 ## 0. De meting: wat er vandaag staat
 
 Er is in dit huis niet één conciërge. Er zijn er vijf:

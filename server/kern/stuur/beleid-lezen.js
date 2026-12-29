@@ -6,6 +6,8 @@
    met KLEIN hieronder, en niet in een commentaarregel. */
 const LEZEN = Object.freeze({
   member: [
+    // Bestaande lidprojectie; pas en eigendom worden opnieuw door de domeinroute getoetst.
+    /^\/api\/member\/bureau\/lus\/(zaak|zaken)$/,
     /^\/api\/bestanden\/mijn$/,
     /^\/api\/kantoorpakket\/(mijn|open|versies|uitslag)$/,
     /^\/api\/onderwijs\/(advies|ladder|mijn)$/,
@@ -25,6 +27,8 @@ const LEZEN = Object.freeze({
     /^\/api\/reisbureau\/mijn$/ // zie test/stuur-niveaus.test.js
   ],
   supplier: [
+    // Alleen toegewezen onderdelen; de zaakcode komt uit de sessie, nooit uit modelinvoer.
+    /^\/api\/supplier\/concierge\/opdrachten$/,
     /^\/api\/supplier\/state$/,
     /^\/api\/supplier\/agenda\/lijst$/,
     /^\/api\/supplier\/rtmail\/(inbox|verzonden|ongelezen)$/,

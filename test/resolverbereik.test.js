@@ -21,6 +21,36 @@ const { bouw, VORMEN } = require('../scripts/resolverbereik');
 
 const R = bouw();
 
+test('de noemer volgt de router, inclusief kantoor, en niet de historische herhaalproef', () => {
+  const { alleRoutes } = require('../scripts/lib/routes');
+  const { LEZEN, toegestanePaden } = require('../server/kern/stuur/beleid');
+  const post = [...new Set(alleRoutes().filter(r => r.methode === 'POST').map(r => r.pad))];
+  assert.equal(R.routebasis.aangebodenPost, post.length);
+  for (const rol of Object.keys(LEZEN))
+    assert.equal(R.perRol[rol], toegestanePaden(post, rol).length, rol);
+  assert.ok(R.perRol.office > 0);
+});
+
+test('nieuwe aangeboden paden tellen mee, verwijderde proefpaden niet', () => {
+  const pad = '/api/kantoorpakket/mijn';
+  const r = bouw({ routes: [{ methode: 'POST', pad }, { methode: 'POST', pad },
+    { methode: 'GET', pad: '/api/alleen-get' }] });
+  assert.equal(r.paden, 1);
+  assert.equal(r.perRol.member, 1);
+  assert.equal(r.perRol.supplier, 0);
+  assert.equal(r.routebasis.aangebodenPost, 1);
+  assert.equal(r.laagste, 100);
+});
+
+test('ontbrekende, lege of onbruikbare routerinvoer geeft geen groene dekking', () => {
+  for (const routes of [null, {}, [], [null], [{ methode: 'GET', pad: '/x' }],
+    [{ methode: 'POST', pad: '/api/niet-toegestaan' }]]) {
+    const r = bouw({ routes });
+    assert.ok(r.fout);
+    assert.equal(r.laagste, undefined);
+  }
+});
+
 test('0. de meting deugt: er zijn echte paden en zeven vervormingen', () => {
   assert.ok(!R.fout, R.fout);
   assert.ok(R.paden > 100, 'te weinig toegestane paden om iets te bewijzen: ' + R.paden);

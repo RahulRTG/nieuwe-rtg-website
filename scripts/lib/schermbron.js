@@ -7,10 +7,13 @@
 const fs = require('fs');
 const path = require('path');
 
+const GRENS = '<!-- EIGEN SCRIPTS VAN DIT SCHERM -->';
 module.exports = function schermbron(wortel, bestand) {
   const kaal = fs.readFileSync(bestand, 'utf8'), stam = path.basename(bestand, '.html') + '-';
-  return kaal + [...kaal.matchAll(/<script src="(\/apps\/[\w/-]+\.js)"/g)]
+  const los = [...kaal.matchAll(/<script src="(\/apps\/[\w/-]+\.js)"/g)]
     .map((m) => path.join(wortel, 'public', m[1]))
     .filter((p) => path.basename(p).startsWith(stam) && fs.existsSync(p))
     .map((p) => '\n<script>' + fs.readFileSync(p, 'utf8') + '</script>').join('');
+  return los ? kaal + '\n' + GRENS + los : kaal;
 };
+module.exports.GRENS = GRENS;

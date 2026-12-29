@@ -75,9 +75,10 @@ function etikettenVan(wortel, url) {
 function handelingenVan(wortel, url) {
   const pad = path.join(wortel, 'public', String(url || '').split('?')[0].split('#')[0]);
   if (!url || !fs.existsSync(pad)) return [];
-  const html = require('./schermbron')(wortel, pad);
+  const schermbron = require('./schermbron'), SCRIPTGRENS = schermbron.GRENS;
+  const html = schermbron(wortel, pad);
   const uit = [];
-  let dicht = [];
+  let dicht = [], grens = Infinity;
   const zie = new Set();
   const neem = (x) => {
     let t = String(x.tekst || '').replace(/\s+/g, ' ').trim();
@@ -88,7 +89,7 @@ function handelingenVan(wortel, url) {
     if (zie.has(sleutel) || STOP.has(sleutel)) return;
     zie.add(sleutel);
     const id = /\sid\s*=\s*["']([A-Za-z][\w-]*)["']/.exec(x.tag);
-    uit.push({ label: t, knop: id ? id[1] : '', later: dicht.some((d) => x.van > d.van && x.tot < d.tot) });
+    uit.push({ label: t, knop: id ? id[1] : '', later: dicht.some((d) => x.van > d.van && x.tot < d.tot), ...(x.van > grens ? { los: 1 } : {}) });
   };
   /* HET GEGENEREERDE WERELDROOSTER TELT NIET MEE. Dat blok bevat de NAMEN van
      andere apps (scripts/wereldrooster.js schrijft ze in het huis van hun
@@ -106,6 +107,8 @@ function handelingenVan(wortel, url) {
     if (b < 0) break;
     schoon = schoon.slice(0, a) + ' ' + schoon.slice(b + '<!-- /WERELDROOSTER -->'.length);
   }
+  const plek = schoon.indexOf(SCRIPTGRENS);
+  if (plek >= 0) grens = plek;
   /* LATER: de knop staat in een dialoog of een verborgen deel, dus hij is er pas als de
      mens eerst iets anders kiest ("Ik kom" bij een uitnodiging). Vindbaar, maar geen
      handeling om iemand uit zichzelf voor te stellen. */

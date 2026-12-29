@@ -8,9 +8,8 @@ const besmetting = require('./besmetting');
 const maakLusstap = require('./lusstap');
 const { maakSpoor, spoorNaarBuiten } = require('./spoor');
 const { zwaar } = require('./lus-zwaar');
-const menscontext = require('./menscontext');
+const { gesprekscontext } = require('./luscontext');
 const { LUS_REGELS, CONTEXT_REGELS } = require('./lusregels');
-const { inhoudswoorden } = require('./resolver-woorden');
 const beleid = require('./beleid');
 const { maakIsolatiefilter } = require('./isolatiefilter');
 const { lusPakket } = require('./luspakket');
@@ -43,26 +42,7 @@ module.exports = ({ anthropic, app, log, stuurRoep, stuurPaden, classificeer, pa
     const vuil = besmetting.nieuw();
     /* Het spoor: observeert, beslist niets. Zie ./spoor.js. */
     const spoor = (opties && opties.spoor) || maakSpoor({ vraag });
-    /* DE MENSELIJKE CONTEXT, gesaneerd voor hij ergens aankomt (./menscontext.js).
-       Hij levert WOORDEN voor de resolver en EEN REGEL voor het gesprek -- nooit
-       een pad, een rol of een bevoegdheid. De stand is die van ./spoor.js zelf:
-       geen context is OVERGESLAGEN, context zonder bruikbare rest is NOT_RUN. En
-       PASS zegt alleen dat er iets gesaneerd is; of de resolver hem GEBRUIKT
-       heeft staat op INTENT_RESOLVED (./lusstap.js). */
-    /* De opzoeking komt van de ROUTE, die de sessie kent (./menscontext-opzoek.js);
-       zonder haar blijft elke verwijzing ONOPGELOST, zoals voorheen. */
-    const ctx = menscontext.saneer(opties && opties.context, opties && opties.opzoeking);
-    const verw = ctx.verwijzingenUitslag || [];
-    spoor && spoor.mark('CONTEXT_SANITIZED', ctx.stand, { woorden: ctx.woorden.length,
-      gewist: ctx.gewist.length, verwijzingen: verw.length,
-      canoniek: verw.filter((v) => v.stand === 'CANONIEK').length });
-    const ctxRegel = menscontext.handtekening(ctx);
-    /* WAT DE CONTEXT TOEVOEGT BOVENOP DE VRAAG, en niet meer dan dat. Een woord
-       dat de mens zelf al typte, bewijst niets over de context -- alleen het
-       verschil maakt `contextGebruikt` in ./lusstap.js een echte bewering. */
-    const gezegd = new Set(inhoudswoorden(vraag));
-    const ctxEigen = ctx.woorden.filter((w) => !gezegd.has(w));
-    const metContext = (t) => (ctxRegel ? t + '\n\nActieve context: ' + ctxRegel : t);
+    const { ctxRegel, ctxEigen, metContext } = gesprekscontext(vraag, opties, spoor);
     /* MANDATE_EVALUATED valt hier: zie de kop van ./spoor.js. */
     const paden = () => {
       const alle = stuurPaden(app, opties.wereld, isoContext(), vuil.bronnen());

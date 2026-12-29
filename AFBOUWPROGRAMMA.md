@@ -12,6 +12,17 @@ Node v24.18.0, macOS arm64. Geen push, merge of productieactie.
 
 ### Formulieruitslagen en de CI-blokkade
 
+Na consolidatie: 235 gerichte tests groen, nul skips, inclusief bestaande
+contextbrug- en menscontextproeven. Volledige normmeting groen: omvang 211
+(norm 211), ongemeten toetsen 467 (norm 467). Lus.js is 8703 bytes;
+luscontext.js 3433 bytes. Performance is niet vergeleken wegens afwijkende
+meetomgeving; dit is geen releasekwalificatie. Logs: contextconsolidatie-*.log.
+
+De hermeting bevestigt 467 ongemeten toetsen (norm 467). De omvangmelding
+bleek uit lus.js te komen (9280 naar 10137 bytes), niet uit taakbeeld.
+Gesprekscontextvoorbereiding is daarom ondergebracht in de bestaande
+luscontextmodule, gescheiden van sessiegezag. Geen nieuwe module of policy.
+
 Basis `d50fd7db5`. De Office-uitslagroute gaf vragen en ingezonden antwoorden
 van een strikt formulier nog door aan Rahul. De nieuwe serverregressie faalt
 vóór herstel (200 in plaats van 403). Uitslagen dragen nu de classificatie uit

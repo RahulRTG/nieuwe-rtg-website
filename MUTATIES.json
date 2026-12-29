@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T12:25:08.870Z",
-    "commit": "a2197a65",
+    "op": "2026-12-29T12:25:31.365Z",
+    "commit": "d6519db8",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -11410,6 +11410,13 @@
       "operator": "===->!==#0",
       "gezakt": 4,
       "geprobeerd": 1
+    },
+    "kantoor-wacht.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
     },
     "kantoor-weekberekening.test.js": {
       "soort": "gericht",

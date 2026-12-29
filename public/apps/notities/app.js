@@ -19,7 +19,16 @@
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
       body: JSON.stringify(body || {})
     }).then(function (r) {
-      return r.json().catch(function () { return {}; }).then(function (b) { return zelfde() ? { status: r.status, body: b } : { status: 401, body: { error: window.RTGDailyCopy.value('sessionChanged') } }; });
+      return r.json().catch(function () { return {}; }).then(function (b) {
+        if (!zelfde()) return { status: 401, body: { error: window.RTGDailyCopy.value('sessionChanged') } };
+        // De framebrug vervoert alleen invalidatie. Widgets lezen zelf opnieuw
+        // bij de bron; de open editor en zijn vervolgwerk blijven ongemoeid.
+        if (r.status === 200 && b && b.ok === true && !b.error && ['bewaar', 'vink', 'deel', 'weg'].indexOf(pad) !== -1) {
+          var bronnen = pad === 'bewaar' || pad === 'weg' ? ['notities', 'agenda'] : ['notities'];
+          bronnen.forEach(function (id) { document.dispatchEvent(new CustomEvent('rtg-widget-changed', { detail: { id: id } })); });
+        }
+        return { status: r.status, body: b };
+      });
     }).catch(function () { return { status: 0, body: { error: window.RTGDailyCopy.value('failed') } }; });
   };
   var meldT; var meld = function (t) {

@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3994 bestanden en 27332 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3996 bestanden en 27336 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 3994 |
-| losse beweringen (`test(...)`) | 27332 |
+| toetsbestanden | 3996 |
+| losse beweringen (`test(...)`) | 27336 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 928 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3427 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 198 |
-| alleen in de kop *genoemd*, nog niet gemeten | 28 |
-| niets van beide | 341 |
+| alleen in de kop *genoemd*, nog niet gemeten | 29 |
+| niets van beide | 342 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3432 bestanden, 26211 beweringen.
+3433 bestanden, 26214 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3382,6 +3382,7 @@ toets omvalt.
 | `widget-coordination-sources.test.js` | 4 | -- | Regie mag bronuitval of ongeldige details nooit als bevestigd leeg tonen. Alleen expliciet herproberen leest een mislukte bron opnieuw. |
 | `widget-live-refresh.test.js` | 2 | -- | Begrensd verversen behoudt invoer, pauzeert onzichtbaar en stopt bij ingetrokken toegang. Late antwoorden overleven vernietiging niet. |
 | `widget-native-instances.test.js` | 7 | -- | Native exemplaren delen een appcontract, nooit een uitvoerder of wachtende actie. |
+| `widget-notitie-bronsignaal.test.js` | 3 | genoemd | Widgetsignalen komen alleen uit bevestigde mutaties onder dezelfde sessie. |
 | `widget-reisaanvraag.test.js` | 3 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `widget-reisconcept.test.js` | 4 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `winkel-voorzijde.test.js` | 3 | geen module gevonden | **geen kop** -- deze toets zegt nergens wat hij bewijst |
@@ -3472,7 +3473,7 @@ toets omvalt.
 
 ## Schermtoetsen (`npm run e2e`, met een browser)
 
-562 bestanden, 1121 beweringen.
+563 bestanden, 1122 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -4002,6 +4003,7 @@ toets omvalt.
 | `widget-native-close.e2e.js` | 1 | -- | Native lifecycleproef met de echte runtime; geen domeinappkwalificatie. |
 | `widget-native-create.e2e.js` | 1 | -- | Real runtime/composer and account HTTP storage; probe app, not full-app qualification. |
 | `widget-native-instances.e2e.js` | 1 | -- | Chromium-integratie van de echte runtime met een expliciet opt-in proefmodule. Dit kwalificeert de hostgrens, niet een domeinapp of leveranciersketen. |
+| `widget-notitie-bronsignaal.e2e.js` | 1 | -- | Een bewaarde notitie vernieuwt de twee echte bronwidgets zonder de editor te verlaten. |
 | `widget-notitie-hervatten.e2e.js` | 1 | -- | Brongebonden hervatten met echte accountopslag, frames en conflicten. |
 | `widget-notitie-invoer.e2e.js` | 1 | -- | Echte bronbewaring, met uitsluitend de ontvangst van het antwoord vertraagd. |
 | `widget-reisaanvraag.e2e.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |

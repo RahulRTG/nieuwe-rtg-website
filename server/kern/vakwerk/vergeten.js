@@ -3,7 +3,7 @@
 
    Een offerte is van twee kanten. De klus beschreef het lid ("de badkamer aanpassen voor
    mijn rolstoel"); de prijs en de stand zijn de administratie van de zaak. Dus gaan zijn
-   naam en alle vrije tekst eruit: zijn omschrijving, zijn gewenste dag, de teksten van de
+   naam en alle vrije tekst eruit: zijn omschrijving, zijn gewenste dag, zijn budget, de teksten van de
    regels en de toelichting van de zaak, want die herhalen de klus. De bedragen, de btw, de
    aantallen, de stand en de koppeling met de boeking blijven. Van een regel uit het eigen
    aanbod zegt `dienstId` nog steeds welke dienst het was.
@@ -42,15 +42,17 @@ const doorgang = require('../vergeten/doorgang');
 const OFFERTENAAM = /^Offerte: /;
 const OPEN = ['aangevraagd', 'aangeboden'];
 
-const offertes = ({ eigen, boekingenVanZaak }) => function offertesVergeet(key, codenaam) {
+const offertes = ({ eigen, boekingenVanZaak }) => function offertesVergeet(key, codenaam, lopend = []) {
   let geraakt = 0;
   for (const o of eigen.kijk('vakOffertes')) {
     if (!o || (!(key && o.customerKey === key) && !(codenaam && !o.customerKey && o.customerCodename === codenaam))) continue;
-    Object.assign(o, { customerKey: null, customerTier: null, customerCodename: null, omschrijving: OP_VERZOEK, wens: null, toelichting: null });
+    Object.assign(o, { customerKey: null, customerTier: null, customerCodename: null, omschrijving: OP_VERZOEK, wens: null, budget: null, toelichting: null });
     if (Array.isArray(o.regels)) o.regels = o.regels.map((r) => ({ ...r, omschrijving: OP_VERZOEK }));
     if (OPEN.includes(o.status)) Object.assign(o, { status: 'ingetrokken', gewist: true });
     const b = o.boekingRef && (boekingenVanZaak(o.supplierCode) || []).find((x) => x && x.ref === o.boekingRef);
     if (b && b.service && OFFERTENAAM.test(b.service.name)) b.service = { ...b.service, name: 'Offerte' };
+    // akkoord en nog niet uitgevoerd: de zaak hoort dat zij de klus opnieuw moet navragen (kern/vergeten/bestellingen.js)
+    if (o.status === 'akkoord') lopend.push({ supplierCode: o.supplierCode, status: (b && b.status) || o.status, datum: null, wanneer: b && b.wanneer, wat: 'offerte ' + o.id });
     geraakt++;
   }
   return geraakt;
@@ -67,7 +69,7 @@ const beoordelingen = ({ db }) => function reviewsVergeet(codenaam) {
   return geraakt;
 };
 
-/* `eigen` is van het bestand dat de lijst bezit (./pro2.js en ./pro3.js); dit bestand
+/* `eigen` is van het bestand dat de lijst bezit (./pro2.js, ./pro3.js en ./ritmes.js); dit bestand
    schrijft niet buiten die deur om. Een rij draagt de sleutel; op codenaam alleen waar die
    ontbreekt, want een codenaam kan later van een ander zijn. */
 const ruim = (eigen, naam, weg) => {
@@ -75,9 +77,9 @@ const ruim = (eigen, naam, weg) => {
   if (rest.length !== lijst.length) eigen.zetBak(naam, rest);
   return lijst.length - rest.length;
 };
-const afspraken = (eigen) => function afsprakenVergeet(key, codenaam) {
+const afspraken = (ritmes, wacht) => function afsprakenVergeet(key, codenaam) {
   const van = (veld) => (r) => (r.customerKey ? !!key && r.customerKey === key : !!codenaam && r[veld] === codenaam);
-  return { ritmes: ruim(eigen, 'vakRitmes', van('customerCodename')), wachtlijst: ruim(eigen, 'vakWachtlijst', van('codenaam')) };
+  return { ritmes: ruim(ritmes, 'vakRitmes', van('customerCodename')), wachtlijst: ruim(wacht, 'vakWachtlijst', van('codenaam')) };
 };
 /* De sleutel is "zaakcode|codenaam|dienst" (./pro2.js): er staat niets anders in. */
 const herinneringen = (eigen) => function herinnerdVergeet(codenaam) {

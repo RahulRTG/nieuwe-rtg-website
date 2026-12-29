@@ -15,12 +15,20 @@ function verzoekFout(e) {
   return true;
 }
 
+/* Alleen de fysieke vergelijking vóór de bewerker met bevestigde ROLLBACK
+   is een normale weigering. De transactielaag zet deze fase zelf. Callbackworpen,
+   corruptie en onzekere COMMIT/publicatie houden de bestaande storingsroute. */
+function vergelijkingAfgewezen(e) {
+  return e?.code === 'COLLECTIE_VERGELIJK_CONFLICT' && e.collectieCommit === 'afgewezen' &&
+    e.herlezen === false && e.voorBewerker === true;
+}
+
 module.exports = ({ store, db, motor, klaar, slot, onFout }) => {
   const collectie = require('./collectie-postgres')({ store, db, motor, klaar });
   const economisch = require('./economische-boeking-postgres')({ store, db, motor, klaar });
   return {
     bewerkCollectiePostgres: (sleutel, werk, opties) => slot(() => collectie(sleutel, werk, opties))
-      .catch(e => { if (!verzoekFout(e) && onFout) onFout(e, 'collectietransactie'); throw e; }),
+      .catch(e => { if (!vergelijkingAfgewezen(e) && !verzoekFout(e) && onFout) onFout(e, 'collectietransactie'); throw e; }),
     economischeBoekingPostgres: (invoer, werk) => slot(() => economisch(invoer, werk))
       .catch(e => { if (!verzoekFout(e) && onFout) onFout(e, 'economische-transactie'); throw e; }),
     /* Een VERSE basis voor een verzoek dat een gezagsbesluit neemt

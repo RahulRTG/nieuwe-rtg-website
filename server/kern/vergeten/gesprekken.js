@@ -76,6 +76,7 @@ function wisGesprekkenVan(db, key, codenaam) {
          Dat dit lang groen bleef, kwam doordat tussen() de twee sleutels
          alfabetisch zet -- in de toets stond de blijver toevallig vooraan. */
       if (g.door === key) g.door = null;
+      // wat `meta` over hem zegt doet persoonUitGesprek hieronder
       const voor = (berichten[g.id] || []).length;
       berichten[g.id] = (berichten[g.id] || []).filter((m) => m.van !== key);
       berichtenWeg += voor - berichten[g.id].length;

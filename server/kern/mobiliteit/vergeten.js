@@ -9,14 +9,17 @@
 
    TWEE SOORTEN, DEZELFDE TWEE ALS IN DE VERGEETROUTE ZELF.
 
-     WEG. mobFavorieten en mobReizen gaan alleen over dit lid: zijn eigen
-     plekken en zijn eigen overzicht van een geboekte reis. De kaartjes en de
-     ritten waar zo'n reis naar verwijst staan elders en hebben hun eigen weg.
+     WEG. mobFavorieten, mobReizen en mobHeleReizen gaan alleen over dit lid:
+     zijn eigen plekken en zijn eigen overzicht van een geboekte reis. De ritten
+     waar zo'n reis naar verwijst staan hieronder. De kaartjes nog niet: die
+     houden sleutel en codenaam, want de teruggave bij een storing loopt daarop
+     (./storing.js). Dat staat open, en hier zodat het niet als gedaan leest.
 
      DE PERSOON ERUIT, DE REST BLIJFT. Een vervoersopdracht is ook de
      administratie van de vervoerder: afstand, duur, prijs en de plekken als
      tekst staan op zijn factuur. Die blijven. Wat eruit gaat is het lid -- zijn
-     sleutel, zijn codenaam, zijn vrije notitie -- en elke coordinaat, via
+     sleutel, zijn codenaam, zijn vrije notitie, het merk van zijn hele reis (met
+     dat nummer is de rit weer aan hem te knopen) -- en elke coordinaat, via
      dezelfde wisRitpunten() die ook bij het afronden van een rit draait
      (./ritpunten.js, NAVIGATIE.md N16). Ook een rit die nog loopt: wie zijn
      account opheft, wordt daarna door niemand meer gevolgd.
@@ -41,7 +44,7 @@ module.exports = (ctx) => {
       const betaler = o.betaler && o.betaler.soort === 'reiziger' && o.betaler.key === key;
       if (!reiziger && !betaler) continue;
       wisRitpunten(o, nu());
-      if (reiziger) { o.reiziger = null; o.reizigerCodenaam = WEG; o.notitie = null; }
+      if (reiziger) { o.reiziger = null; o.reizigerCodenaam = WEG; o.notitie = null; delete o.heelReis; }
       if (betaler) o.betaler = { soort: 'reiziger', key: null };
       o.reizigerVergeten = nu();
       ritten++;
@@ -49,6 +52,14 @@ module.exports = (ctx) => {
     const reizen = opslag.bak('mobReizen');
     const houd = reizen.filter(r => !r || r.key !== key);
     if (houd.length !== reizen.length) opslag.zetBak('mobReizen', houd);
+    opslag.zetBak('mobHeleReizen', opslag.bak('mobHeleReizen').filter(r => !r || r.key !== key));
+    // Open koopvoorwaarden mogen na vergeten geen kaart meer uitgeven.
+    // Pay behoudt zijn eigen betaalbron; we reconstrueren deze aankoop niet.
+    const aankopen = opslag.bak('mobKaartAankopen');
+    for (const [id, a] of Object.entries(aankopen))
+      if (a?.kaart?.key === key) aankopen[id] = { vergeten: true };
+    // Alleen de gebruikte aankoop-id blijft bezet: een wachtende koper kan
+    // gewiste voorwaarden niet onder dezelfde identiteit opnieuw reserveren.
     const fav = opslag.bak('mobFavorieten');
     const plekken = Array.isArray(fav[key]) ? fav[key].length : 0;
     delete fav[key];

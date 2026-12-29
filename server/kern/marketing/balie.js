@@ -35,12 +35,12 @@ const besluit = require('./balie-besluit');
 const { doelenVan } = require('./hergebruik');
 const { OP_VERZOEK } = require('./balie-vergeten');
 
-module.exports = ({ db, save, schoon, dossier, uitgangen, journaal, ontvangers, meelezers, gekoppeldTeam }) => {
+module.exports = ({ db, save, schoon, dossier, uitgangen, journaal, ontvangers, meelezers, gekoppeldTeam, gastOpen }) => {
   const eigen = require('../eigencollectie')({ db, domein: 'kern/marketing/balie', bezit: { marketingbalie: 'kaart', marketinggewist: 'kaart' } });
   const scho = schoon || ((v, n) => String(v == null ? '' : v).trim().slice(0, n));
   const uit = uitgangen || {};
   /* Een voorstel spreekt niet langer dan de werkruimte of het team waar het uit komt (./balie-bron.js). */
-  const bron = require('./balie-bron')({ meelezers, gekoppeldTeam });
+  const bron = require('./balie-bron')({ meelezers, gekoppeldTeam, gastOpen });
   const stand = require('./balie-stand')(uit);
 
   const openVan = (rij) => rij.filter((v) => v.status === 'wacht').length;

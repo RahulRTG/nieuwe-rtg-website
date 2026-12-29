@@ -8,6 +8,7 @@
 'use strict';
 
 const context = require('./verzoekcontext');
+const { foutAntwoord } = require('./opslagfout');
 const GEEN_STORING = new Set(['PG_REQUEST_CONFLICT', 'PG_AUDIT_KETEN_GEBROKEN']);
 
 module.exports = function maakVerzoekCommit({ motor, slot, state, gezond, reden, ongezond }) {
@@ -36,5 +37,20 @@ module.exports = function maakVerzoekCommit({ motor, slot, state, gezond, reden,
     }
   }
 
-  return { teCommitten, commit };
+  /* NA EEN BOTSING EERST BIJLEZEN, DAN PAS ANTWOORDEN. Het antwoord zegt "laad
+     opnieuw en probeer nogmaals", maar de stand van de winnaar kwam pas met
+     LISTEN of de poll binnen. Een herhaling die eerder aankwam, werd op dezelfde
+     oude stand beoordeeld en botste opnieuw, ook met haar eigen herhaalsleutel
+     (test/directpay-workers.pg.test.js). Zelfde inlees als LISTEN en de poll,
+     buiten de requestcontext. Mislukt hij, dan blijft het antwoord de botsing;
+     een opslagstoring melden de poll en de volgende commit zelf. */
+  async function leesBij(e) {
+    const p = e && e.code === 'PG_REQUEST_CONFLICT' && motor();
+    if (!p || typeof p.haalNieuwer !== 'function') return;
+    try { await slot(() => context.zonder(() => p.haalNieuwer(state.getRuweData(), state.getExternCb()))); }
+    catch (x) { console.warn('[opslagpoort] bijlezen na een botsing mislukt:', x && x.message); }
+  }
+  async function fout(...a) { await leesBij(a[a.length - 1]); return foutAntwoord(...a); }
+
+  return { teCommitten, commit, leesBij, fout };
 };

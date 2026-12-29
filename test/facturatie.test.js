@@ -75,7 +75,7 @@ test('4. de AI-factuurtool boekt niet zelf: het plan gaat langs de balie, en pas
   assert.equal(v.status, 200, JSON.stringify(v.body));
   assert.equal(v.body.voorstel.concept, 'Factuur voor: ' + codenaam + '\nOmschrijving: advies\nAantal: 3\nPrijs per stuk inclusief btw: 90,00\nTotaal inclusief btw: 270,00');
   assert.equal((await api(base, '/api/facturen/mijn', {}, lid)).body.facturen.length, voor, 'een voorstel is nog geen factuur');
-  const ok = await api(base, '/api/supplier/marketing/balie/beslis', { id: v.body.voorstel.id, actie: 'goedkeuren' }, sup);
+  const ok = await api(base, '/api/supplier/marketing/balie/beslis', { id: v.body.voorstel.id, actie: 'goedkeuren', gezienConcept: v.body.voorstel.concept }, sup);
   assert.equal(ok.body.voorstel.uitgevoerd, true, ok.body.voorstel.uitgangReden || '');
   assert.match(ok.body.voorstel.uitkomst, /^factuur \S+ geboekt: EUR 270\.00 inclusief btw, te betalen uiterlijk \d+-\d+-\d{4}$/);
   // die komt binnen bij het lid

@@ -194,6 +194,8 @@ const KAART = new Map([
     'een eigen RTG-account binnen auth; een anonieme demo-gast heeft er geen']],
   ['nietBeschermd', ['verfijner', null,
     'sluit een beschermd kind uit binnen gezinsPoort; de kern weigert al, dit is het antwoord dat het scherm nodig heeft']],
+  ['eigenSteunPoort', ['verfijner', null,
+    'alleen het eigen, sterk aangemelde gezinsprofiel, binnen gezinsPoort (server/routes/welzijn.js)']],
   ['luchtzijdePoort', ['verfijner', null,
     'luchthaven of expliciet toegestane luchthavenzaak, binnen supplierAuth']],
 
@@ -220,6 +222,13 @@ const KAART = new Map([
   ['leesMelding', ['geenBewaker', null, 'begrensde raw-body lezer voor de storingenwebhook; storingenAuth controleert daarna de HMAC']],
   ['actueleOnboarding', ['geenBewaker', null,
     'ververst de gedeelde Foundation-stand en weigert bij opslaguitval met 503; stelt geen identiteit vast, rtfSociaal controleert daarna code en token in de handler']],
+
+  ['gastInstap', ['geenBewaker', null,
+    'laat een gast zonder account door en controleert alleen een MEEGESTUURDE inlog; de plek aan tafel (QR of aanschuifcode) wordt daarna bewezen']],
+  ['prive', ['geenBewaker', null,
+    'ververst de Foundation-stand voor RTG Steun en weigert bij opslaguitval met 503; stelt geen identiteit vast, gezinsPoort doet dat erna']],
+  ['mutatieOntvangst', ['geenBewaker', null,
+    'het ontvangstbewijs tegen dubbel verwerken bij toestemmingen (server/routes/consent.js); de identiteit komt uit auth ervoor']],
 
   // ---- omgeving: de opstelling beslist, niet de bezoeker ----
   ['meetpoort', ['omgeving', null, 'RTG_METRICS_TOKEN en het interne net beslissen; zie scripts/poortwacht.js']]

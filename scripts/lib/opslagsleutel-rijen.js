@@ -10,7 +10,8 @@
    die ligt al onder de huidige sleutel. */
 'use strict';
 const kluis = require('../../server/kluis');
-const { TABELLEN, CONTACT } = require('./opslagsleutel-lijst');
+const { TABELLEN, CONTACT, STEUN } = require('./opslagsleutel-lijst');
+const { context } = require('../../server/kern/welzijn-steun-opslag').contract;
 
 const telling = plek => ({ plek, huidig: 0, oud: 0, onversleuteld: 0, onleesbaar: 0, herzegeld: 0, gemist: 0, wacht: 0, stuk: [], vreemd: [] });
 const teDoen = tel => tel.oud + tel.onversleuteld;
@@ -26,13 +27,17 @@ function tekst(tel, wie, waarde, hersleutel, binnen) {
   const stand = kluis.zegelstand(waarde);
   tel[stand]++;
   if (stand === 'onleesbaar') { tel.stuk.push(wie); return null; }
-  const inhoud = kluis.ontsleutel(waarde), { anders = null, oud = 0 } = binnen ? binnen(inhoud) : {};
+  const inhoud = kluis.ontsleutel(waarde), { anders = null, oud = 0, gebonden = 0 } = binnen ? binnen(inhoud) : {};
   if (hersleutel) return anders || stand !== 'huidig' ? kluis.versleutel(anders || inhoud) : null;
-  if (oudBinnen(inhoud) > oud) tel.vreemd.push(wie);
+  if (oudBinnen(inhoud) > oud || gebondenBinnen(inhoud) > gebonden) tel.vreemd.push(wie);
   return null;
 }
 // Zonder naar aanhalingstekens te kijken: in JSON binnen JSON staat er een schuine streep voor.
 const oudBinnen = inhoud => (inhoud.match(/RTGENC1:[A-Za-z0-9+/=]{40,}/g) || []).filter(z => kluis.zegelstand(z) === 'oud').length;
+
+/* RTGENC2 in base64. Zo'n zegel gaat alleen met zijn context open, dus onder welke
+   sleutel een onbekend exemplaar ligt is hier niet te zien: dan telt het als vreemd. */
+const gebondenBinnen = inhoud => (inhoud.match(/UlRHRU5DM[g-v][A-Za-z0-9+/]{36,}/g) || []).length;
 
 /* Het contact van een hulpvraag is binnen de collectie rtfos nog eens verzegeld.
    `pak` vindt die collectie in de ontlede inhoud. */
@@ -45,6 +50,40 @@ const hulpvragen = (tel, hersleutel, pak = x => x) => inhoud => {
     if (nieuw) { c.contact = nieuw; anders = true; }
   }
   return { anders: anders ? JSON.stringify(data) : null, oud: tel.oud - voor };
+};
+
+/* De Steun-historie van een gezinsprofiel: twee zegels in de collectie foundation,
+   gebonden aan gezin, profiel en vak (server/kern/welzijn-steun-opslag.js). */
+const steun = (tel, hersleutel, pak = x => x) => inhoud => {
+  const data = JSON.parse(inhoud), root = pak(data);
+  let anders = false, gebonden = 0;
+  for (const g of Object.values((root && root.gezinnen) || {})) for (const p of Object.values((g && g.profielen) || {}))
+    for (const [veld, vak] of [['toestemming', 'toestemming'], ['inhoud', 'historie']]) {
+      const waarde = p && p.steun && p.steun[veld];
+      if (typeof waarde !== 'string' || !waarde) continue;
+      const bytes = Buffer.from(waarde, 'base64'), naam = context({ g, p }, vak), stand = kluis.zegelstand(bytes, naam);
+      gebonden++; tel[stand]++;
+      if (stand === 'onleesbaar') tel.stuk.push('Steun ' + p.id + ' ' + vak);
+      if (!hersleutel || stand !== 'oud') continue;
+      p.steun[veld] = kluis.versleutelBestand(kluis.ontsleutelBestand(bytes, naam), naam).toString('base64'); anders = true;
+    }
+  return { anders: anders ? JSON.stringify(data) : null, gebonden };
+};
+
+/* Wat er binnen een collectie nog eens verzegeld is. `merk` herkent de collectie in
+   een los brok, waar haar naam niet bij staat. */
+const NESTEN = [{ ...CONTACT, wat: 'contact in hulpvragen', merk: '"casussen"', maak: hulpvragen },
+  { ...STEUN, wat: 'Steun-historie', merk: '"gezinnen"', maak: steun }];
+const nesttellingen = plek => NESTEN.map(n => telling(plek + ': ' + n.wat));
+/* Alle nesten na elkaar over dezelfde inhoud: de hele kast, of (los) een enkel brok. */
+const nesten = (tels, hersleutel, los) => inhoud => {
+  const uit = { anders: null, oud: 0, gebonden: 0 };
+  NESTEN.forEach((n, i) => {
+    if (los && !inhoud.includes(n.merk)) return;
+    const r = n.maak(tels[i], hersleutel, los ? undefined : d => d && d[n.collectie])(uit.anders || inhoud);
+    uit.anders = r.anders || uit.anders; uit.oud += r.oud || 0; uit.gebonden += r.gebonden || 0;
+  });
+  return uit;
 };
 
 /* De twee databases achter dezelfde bewegingen. De SQL staat er een keer, met $1,
@@ -107,18 +146,19 @@ function pgKant(url) {
 /* Een tabel op volgorde van haar sleutel. Rijen die er tijdens de ronde bij komen
    zijn van een app met de huidige sleutel; missen we er een, dan telt de hertelling. */
 async function tabel(kant, t, naam, { hersleutel, meld }) {
-  const tel = telling(naam + ' ' + t.tabel), genest = telling(naam + ' ' + t.tabel + ': contact in hulpvragen');
-  const k = t.sleutel, na = [], binnen = hulpvragen(genest, hersleutel);
+  const tel = telling(naam + ' ' + t.tabel), kv = t.tabel === 'kv', genesten = kv ? nesttellingen(naam + ' kv') : [];
+  const k = t.sleutel, na = [];
   for (;;) {
     const rijen = await kant.lees('SELECT ' + [...k, t.kolom].join(', ') + ' FROM ' + t.tabel + ' WHERE ' + t.kolom + " <> ''" +
       (na.length ? ' AND (' + k.join(', ') + ') > (' + k.map((_, i) => '$' + (i + 1)).join(', ') + ')' : '') +
       ' ORDER BY ' + k.join(', ') + ' LIMIT ' + t.brok, na);
-    if (!rijen.length) return [tel, genest];
+    if (!rijen.length) return [tel, ...genesten];
     const werk = [];
     for (const rij of rijen) {
-      const id = k.map(x => rij[x]), oud = rij[t.kolom], voor = teDoen(tel), voorGenest = teDoen(genest);
-      const nieuw = tekst(tel, id.join(' / '), oud, hersleutel, t.tabel === 'kv' && id[0] === CONTACT.collectie && binnen);
-      if (nieuw) werk.push({ id, oud, nieuw, zelf: teDoen(tel) - voor, genest: teDoen(genest) - voorGenest });
+      const id = k.map(x => rij[x]), oud = rij[t.kolom], voor = teDoen(tel);
+      const i = kv ? NESTEN.findIndex(n => n.collectie === id[0]) : -1, nest = genesten[i], voorGenest = nest ? teDoen(nest) : 0;
+      const nieuw = tekst(tel, id.join(' / '), oud, hersleutel, nest && NESTEN[i].maak(nest, hersleutel));
+      if (nieuw) werk.push({ id, oud, nieuw, zelf: teDoen(tel) - voor, nest, genest: nest ? teDoen(nest) - voorGenest : 0 });
     }
     if (werk.length) for (const w of await kant.samen(async doe => {
       for (const w of werk) {
@@ -127,7 +167,7 @@ async function tabel(kant, t, naam, { hersleutel, meld }) {
         if (w.raak && w.genest) await kant.versie(w.id[0]);
       }
       return werk;
-    })) if (w.raak) { tel.herzegeld += w.zelf; genest.herzegeld += w.genest; } else tel.gemist++;
+    })) if (w.raak) { tel.herzegeld += w.zelf; if (w.nest) w.nest.herzegeld += w.genest; } else tel.gemist++;
     na.splice(0, na.length, ...k.map(x => rijen[rijen.length - 1][x]));
     meld(tel);
   }
@@ -148,4 +188,4 @@ async function database(kant, naam, opties) {
   return { tellingen, onbekend };
 }
 
-module.exports = { telling, teDoen, tekst, hulpvragen, sqliteKant, pgKant, bekend, database };
+module.exports = { telling, teDoen, tekst, NESTEN, nesttellingen, nesten, sqliteKant, pgKant, bekend, database };

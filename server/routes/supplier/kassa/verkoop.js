@@ -10,17 +10,19 @@ module.exports = (kern, herhaling) => {
   const { POS_METHODS, app, crypto, db, facturatie, logActivity, pickupCode, save, sseToSupplier, supplierAuth } = kern;
   const { cadeaukaart } = kern.codebewijsZaak;
   // dezelfde factuurroutine als de app-kant; zie kern/lidacties/factuur.js
-  const { maakFactuurVoorLid, regelsVanItems } = require('../../../kern/lidacties/factuur');
+  const { maakFactuurVoorLid } = require('../../../kern/lidacties/factuur');
   const factuurVoorLid = maakFactuurVoorLid(facturatie);
-/* DE HELE VERKOOP STAAT BINNEN eenmalig(), en niet alleen de betaling. De
+  const { bonregels } = require('../../../kern/kassa/bonregels');
+/* BON EN BETALING STAAN BINNEN eenmalig(), niet alleen de betaling. De
    sleutel lag hier al jaren (kassa.html stuurt `idem` mee) maar ging alleen
    naar RTG Pay, en dan nog alleen bij method 'rtgpay'. Contant en pin kenden
    dus geen herhaling: twee keer versturen gaf twee bonnen, twee keer
    voorraadafboeking en twee facturen. Wie alleen het geld ontdubbelt houdt bij
-   een herhaling nog steeds een tweede bon over zonder geld erachter, dus staat
-   het hele verzoek erbinnen. Zie kern/kassa/herhaling.js voor wat een
-   herhaling is: dezelfde sleutel, nooit hetzelfde bedrag. */
+   een herhaling nog steeds een tweede bon over zonder geld erachter. Bon en
+   voorraad blijven daarom in dezelfde bundel; de factuurpoging volgt pas na
+   bevestiging. Zie kern/kassa/herhaling.js: dezelfde sleutel, nooit hetzelfde bedrag. */
 app.post('/api/supplier/pos/sale', supplierAuth, async (req, res) => {
+ let factuurOpdracht = null;
  const antwoord = await herhaling.eenmaligVast('sale', req.supplier.code, req.body, async () => {
   if (kern.zaakAbonnement?.magDienst?.(req.supplier.code, { nieuweBetaaldeDienst: true }) === false)
     return require('../../../kern/aanmeldingen/abonnementsdiensten').fout();
@@ -118,18 +120,21 @@ app.post('/api/supplier/pos/sale', supplierAuth, async (req, res) => {
   sseToSupplier(req.supplier.code, 'sync', { scope: 'pos' });
   // automatische factuur voor beide partijen; de koper wordt gekoppeld als er een
   // RTG-codenaam bij de betaling zat, anders krijgt alleen de zaak de bon.
-  const factuurRegels = items && items.length
-    ? items.map(i => ({ omschrijving: i.name || 'Artikel', aantal: i.qty, stuk: i.price || (total / items.reduce((n, x) => n + x.qty, 0)) }))
-    : [{ omschrijving: sale.desc || 'Verkoop', aantal: 1, stuk: total }];
-  // een factuur die niet lukt draait de betaalde bon niet terug, maar valt ook
-  // niet stil weg: hij gaat naar het techniekbord (kern/lidacties/factuur.js)
-  factuurVoorLid({ supplierCode: req.supplier.code, supplierNaam: req.supplier.name,
+  // Alleen een nieuwe verkoop levert een opdracht op. Nummering begint pas
+  // buiten deze bundel, nadat bon, geld en idem samen zijn bevestigd.
+  factuurOpdracht = { supplierCode: req.supplier.code, supplierNaam: req.supplier.name,
     codenaam: req.body.codenaam || betaler, koper: { naam: req.body.codenaam || betaler || sale.room || 'Kasklant' },
-    regels: factuurRegels, methode: method, ref: sale.id });
+    regels: bonregels(items, total, sale.desc), methode: method, ref: sale.id };
   return { ok: true, sale, betaler };
  });
  if (antwoord && antwoord.error) return res.status(antwoord.status || 400).json({ error: antwoord.error });
- res.json(antwoord);
+ if (!antwoord?.ok) return res.json(antwoord);
+ // Een replay bewijst de bon, niet haar latere factuur. Zonder bestaande
+ // factuurontvangst starten we geen tweede poging of herstel op basis van ref.
+ const factuur = factuurOpdracht ? await factuurVoorLid(factuurOpdracht) : {
+   factuurOpen: true, factuur: null, waarschuwing: 'De verkoop is verwerkt. De factuurstatus is niet bevestigd.'
+ };
+ res.json({ ...antwoord, ...factuur });
 });
 
 };

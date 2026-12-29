@@ -2,10 +2,13 @@
    komen uit meldingen.js; deze adapter kent geen database of meldingenbeleid.
    Alleen de bestaande abonnementen-deur kan een verlopen endpoint verwijderen. */
 'use strict';
+const { gelezen } = require('../lib/meldingsprojectie');
 const wachtOpCommit = require('../mail-na-commit');
 
 module.exports = function maakPushBezorging({ webpush, gebruikers, passen }) {
   function bezorg(abonnementen, sleutel, subs, note, tag) {
+    const oorspronkelijk = note; note = gelezen(note);
+    if (note !== oorspronkelijk && tag !== note.id) tag = undefined;
     const payload = JSON.stringify({ title: note.title, body: note.body, icon: '/icon.svg', tag });
     for (const sub of subs.slice()) {
       webpush.sendNotification(sub, payload).catch(err => {

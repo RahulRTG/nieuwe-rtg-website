@@ -2,16 +2,15 @@
    en tarief, leeftijdsgrens voor jets/helikopters, plannen vooruit, het
    zorgprofiel voor de chauffeur) en betaalRitVoor.
    Context komt uit kern/lidacties.js. */
-const subsidie = require('../commercie/subsidie');
 const ritreferentie = require('./ritreferentie');
 
 module.exports = (ctx) => {
   const { db, save, crypto, schoon, PERSONAS, findSupplier, ledenPrijs, optieAan,
     leeftijdVan, geborenVan, alcoholGrensVan, pickupCode, entreeCode, ticketsVoorSlot,
-    fooiUit, pasTegoedToe, verdienPunten, liveCodename, haversine, pushLive,
+    fooiUit, liveCodename, haversine, pushLive,
     notifySupplier: meld, sseToSupplier, sseToOffice, zorgVoor, zorgMee, zorgContact, keuken,
-    orderMetRef, ordersVoegToe, boekingMetRef, boekingenVoegToe, openLijnVoor, ledenvoordeelVoor, factuurVoorLid } = ctx;
-  const { rekenAf } = require('./afrekenen')(ctx);
+    orderMetRef, ordersVoegToe, boekingMetRef, boekingenVoegToe, openLijnVoor, factuurVoorLid } = ctx;
+  const { rekenAf, metBetaalslot } = require('./afrekenen')(ctx);
 function vraagRitVoor(session, body) {
   if (session.tier === 'guest') return { status: 403, error: 'Alleen voor leden.' };
   const s = findSupplier(body.supplierCode);
@@ -96,7 +95,8 @@ function vraagRitVoor(session, body) {
 }
 
 async function betaalRitVoor(session, body) {
-  const r = db.data.rides.find(x => x.ref === body.ref && (x.customerKey || x.customerTier) === session.key);
+  return metBetaalslot(session, async () => {
+  let r = db.data.rides.find(x => x.ref === body.ref && (x.customerKey || x.customerTier) === session.key);
   if (!r) return { status: 404, error: 'Rit niet gevonden.' };
   if (r.paid) return { status: 409, error: 'Al betaald.' };
   /* Dezelfde grendel als bij een bestelling, en om dezelfde reden: de annulering
@@ -109,33 +109,17 @@ async function betaalRitVoor(session, body) {
   if (r.refunded || ['geweigerd', 'terugbetaald', 'geannuleerd'].includes(r.status))
     return { status: 409, error: 'Deze rit is geannuleerd (' + r.status + ') en kan niet opnieuw betaald worden.' };
   // de verloopgrens geldt alleen voor vooraf betalen; achteraf mag later
-  if (r.status === 'wacht-op-betaling' && Date.now() - new Date(r.at) > 30 * 60000) return { status: 410, error: 'Deze aanvraag is verlopen. Vraag de rit opnieuw aan.' };
-  // fooi voor de chauffeur, punten-tegoed (RTG legt bij) en spaarpunten
-  const fooiR = fooiUit(body, r.quote);
-  if (fooiR) r.fooi = fooiR;
-  const kortingR = pasTegoedToe(session.key, r.quote);
-  if (kortingR) r.puntenKorting = kortingR;
-  // het RTG-ledenvoordeel per genre (de boardroom bepaalt; RTG legt bij)
-  const voordeelR = ledenvoordeelVoor(findSupplier(r.supplierCode), r.quote - kortingR);
-  if (voordeelR) r.regieKorting = voordeelR;
-  /* Het geld, en pas daarna `paid`; zie ./afrekenen.js. */
+  const ontvangst = ctx.pay.ontvangstZaak({ codenaam: ctx.liveCodename(session), supplierCode: r.supplierCode,
+    idem: 'rit:' + r.ref, ref: r.ref });
+  if (!ontvangst && r.status === 'wacht-op-betaling' && Date.now() - new Date(r.at) > 30 * 60000) return { status: 410, error: 'Deze aanvraag is verlopen. Vraag de rit opnieuw aan.' };
   const geld = await rekenAf({ session, supplierCode: r.supplierCode, supplierNaam: r.supplierName,
-    bedrag: r.quote, fooi: fooiR, korting: kortingR, voordeel: voordeelR,
-    soort: 'rit', ref: r.ref, idem: 'rit:' + r.ref });
-  if (geld.error) return geld;   // rekenAf gaf het tegoed al terug
-  /* Zelfde reden als bij de bestelling (zie ./betalen.js): twee tikken tegelijk
-     komen allebei langs `r.paid`, en zonder deze regel loopt alles na het geld
-     twee keer. */
+    bedrag: r.quote, fooi: fooiUit(body, r.quote), soort: 'rit', ref: r.ref, idem: 'rit:' + r.ref,
+    onderwerpen: [r], collectie: 'rides' });
+  if (geld.error) return geld;
   if (geld.herhaald) return { status: 409, error: 'Deze rit is al betaald.' };
-  r.payBetaaldCenten = geld.betaaldCenten;
-  r.payBijgelegdCenten = geld.bijgelegdCenten;
-  r.paid = true;
-  r.paidAt = new Date().toISOString();
-  if (r.status === 'wacht-op-betaling') r.status = 'aangevraagd';
-  verdienPunten(session.key, r.quote - kortingR - voordeelR, r.supplierName);
-  save(['rides', 'punten']);
+  r = db.data.rides.find(x => x.ref === body.ref);
   // en de factuur, net als bij een bestelling (zie ../lidacties.js)
-  factuurVoorLid({ soort: 'dienst', supplierCode: r.supplierCode, supplierNaam: r.supplierName,
+  const factuur = await factuurVoorLid({ soort: 'dienst', supplierCode: r.supplierCode, supplierNaam: r.supplierName,
     codenaam: r.customerCodename, ref: r.ref, methode: 'rtg',
     regels: [{ omschrijving: (r.type === 'jet' ? 'Vlucht ' : 'Rit ') + r.from + ' naar ' + (r.to || 'bestemming'),
       aantal: 1, stuk: r.quote || 0 }] });
@@ -143,7 +127,8 @@ async function betaalRitVoor(session, body) {
   sseToSupplier(r.supplierCode, 'sync', { scope: 'orders' });
   sseToOffice('sync', { scope: 'orders' });
   pushLive(session.key);
-  return { ok: true, ride: r, bijgeladen: geld.bijgeladen || 0 };
+  return { ok: true, ride: r, bijgeladen: geld.bijgeladen || 0, ...factuur };
+  });
 }
   return { vraagRitVoor, betaalRitVoor };
 };

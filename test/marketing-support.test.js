@@ -94,13 +94,14 @@ test('4. een antwoord op een gastchat komt niet uit een verzoek', () => {
   }
 });
 
-function chats(berichten) {
+function chats(berichten, anders = {}) {
   const gestuurd = [], meldingen = [];
   const cg = {
     voorZaak: () => [{ key: 'gast:ZAAK|lid1|Receptie', codename: 'Stille Reiger', dept: 'Receptie', lastFrom: 'guest' },
       { key: 'gast:ZAAK|lid2|Bar', codename: 'Rode Vos', dept: 'Bar', lastFrom: 'partner' }],
     berichten: (code, lid, dept, n) => (code === 'ZAAK' && lid === 'lid1' && dept === 'Receptie' ? berichten.slice(-n) : []),
-    stuurZaak: (...a) => gestuurd.push(a)
+    stuurZaak: (...a) => { gestuurd.push(a); return { id: 'n1', text: a[3] }; },
+    ...anders
   };
   return { k: ingang({ commGast: () => cg, notify: () => (lid, m) => meldingen.push([lid, m.title]) }), gestuurd, meldingen };
 }
@@ -122,6 +123,31 @@ test('6. de ingang stuurt alleen in een chat van deze zaak waarin nog niet is ge
   const al = chats([{ from: 'guest', text: 'Hallo' }, { from: 'partner', text: 'Dag' }]);
   assert.match(al.k.gastAntwoord('ZAAK', 'gast:ZAAK|lid1|Receptie', 'x').error, /intussen al geantwoord/);
   assert.deepEqual(al.gestuurd, []);
+});
+
+test('6a. geeft de chat het bericht niet terug zoals het is goedgekeurd, dan heet het niet verstuurd en krijgt de gast geen melding', () => {
+  for (const terug of [undefined, null, {}, { id: 'n1', text: 'Iets anders' }]) {
+    const c = chats([{ from: 'guest', text: 'Hallo' }], { stuurZaak: () => terug });
+    assert.match(c.k.gastAntwoord('ZAAK', 'gast:ZAAK|lid1|Receptie', 'Welkom', 'Marta').error, /niet bevestigd/);
+    assert.deepEqual(c.meldingen, []);
+  }
+});
+
+test('6b. heeft de zaak of de gast geen toegang meer tot het gesprek, dan verbergt de balie naam, vraag en antwoord', () => {
+  const { k } = chats([{ from: 'guest', text: 'Hallo' }]);
+  assert.deepEqual([k.gastOpen('ZAAK', 'gast:ZAAK|lid1|Receptie'), k.gastOpen('ANDERE', 'gast:ZAAK|lid1|Receptie'), k.gastOpen('ZAAK', 'gast:ZAAK|lid9|Receptie'), k.gastOpen('ZAAK', null)],
+    [true, false, false, false]);
+  let open = true;
+  const db = { data: { suppliers: [{ code: 'ZAAK' }] } };
+  const m = maak({ db, save: () => {}, uitgangen: { gastchat: () => ({ ok: true }) },
+    support: { gastchat: () => [L('gast:ZAAK|lid1|Receptie', 'Ik ben allergisch voor noten')], gastOpen: () => open } });
+  m.dossier.zet('ZAAK', { versie: 0, voice: { aanspreekvorm: 'u' }, publiek: 'Gasten.', uitgangen: ['website'] }, 'mgr');
+  assert.equal(m.support.antwoordVoorstellen('ZAAK').gemaakt, 1);
+  const beeld = () => JSON.stringify(m.balie.lijst('ZAAK').voorstellen);
+  assert.match(beeld(), /Stille Reiger.*noten|noten.*Stille Reiger/);
+  open = false;
+  assert.doesNotMatch(beeld(), /Stille Reiger|noten/);
+  assert.match(beeld(), /niet meer voor uw zaak open/);
 });
 
 test('7. drie kanalen: elk voorstel gaat terug langs zijn kanaal, een ticket met hoge prioriteit krijgt spoed', () => {

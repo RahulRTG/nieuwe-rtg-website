@@ -55,7 +55,7 @@ module.exports = (kern) => {
   });
 
   const sctx = { app, db, save, crypto, schoon, kern, W, werkruimtesKijk, nu, rid, dag, ruimteVan, beheerVan, lidVan, eigenVeld, sleutels,
-    workLoopSource:kern.workLoopSource,loopFabric:kern.loopFabric };
+    workLoopSource:kern.workLoopSource,loopFabric:kern.loopFabric, productieIdentiteit };
 
   // de deellagen; de volgorde is gedrag (rollen zet de poort die de rest
   // gebruikt, en start zet de blokkenregistratie waar de rest zich op meldt)
@@ -125,6 +125,7 @@ module.exports = (kern) => {
   Object.assign(sctx, require('./praktijk')(sctx));
   require('./taak-uren-routes')(sctx);
   Object.assign(sctx, require('./ondernemen')(sctx));
+  require('./ondernemen-grootboek')(sctx);
   require('./ondernemen-factuurroutes')(sctx);
   require('./ondernemen-financien')(sctx);
   require('./overdracht-routes')(sctx);
@@ -136,6 +137,9 @@ module.exports = (kern) => {
   sctx.hangEigenCommit = (bewerkCollectie) => { sctx.bewerkCollectie = bewerkCollectie; };
   sctx.maakExperienceCommit = (bewerkCollectie, opslag) =>
     require('./experience-commit')(sctx, productieIdentiteit, bewerkCollectie, opslag);
+  if (productieIdentiteit.productie) sctx.uitgaveCommit = require('./experience-commit')(
+    sctx, productieIdentiteit, require('../db').bewerkCollectie, null,
+    (wortel, werk) => kern.concernWerk.metBetaalBeleid(wortel, werk));
   /* Bij de opslagstart (server.js): oude kale sleutels uit de werkruimtes.
      Productie houdt er geen enkele over; elders worden ze hash (legacy192). */
   sctx.migreerSleutels = bewerkCollectie => String(process.env.NODE_ENV || '') === 'production'

@@ -165,8 +165,20 @@
     function naarBuiten(tekst, bron) {
       var t = schoon(tekst);
       if (!t) return;
-      voeg(t, { wie: opties.ik || 'Jij', bron: bron || 'mens' });
-      if (typeof opties.stuur === 'function') { try { opties.stuur(t); } catch (err) {} }
+      var r = voeg(t, { wie: opties.ik || 'Jij', bron: bron || 'mens' });
+      /* Geeft `stuur` een belofte terug, dan zegt de baan het als de regel NIET
+         is aangekomen (afgewezen, of `false`). Stil laten staan leest als verzonden. */
+      function mis() {
+        var m = d.createElement('em');
+        m.className = 'meelees-machine';
+        m.textContent = ' (niet aangekomen)';
+        r.appendChild(m);
+      }
+      if (typeof opties.stuur !== 'function') return;
+      try {
+        var uit = opties.stuur(t);
+        if (uit && uit.then) uit.then(function (ok) { if (ok === false) mis(); }, mis);
+      } catch (err) { mis(); }
     }
 
     rij.addEventListener('submit', function (e) {
@@ -174,8 +186,7 @@
       var t = schoon(veld.value);
       if (!t) return;
       veld.value = '';
-      /* De eigen regel staat er al voordat het sein de deur uit is: wie meeleest
-         moet zien dat zijn regel is verzonden, ook als de ander wegvalt. */
+      /* De eigen regel staat er meteen; komt hij niet aan, dan zegt hij dat zelf. */
       naarBuiten(t, 'mens');
     });
 

@@ -35,7 +35,7 @@ const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 /* Welke lezer hoort bij dit bestand? null: hier staat geen code in. Een programma
    in een taal die we niet lezen is een gat en geen nul; dat meldt bezoek(). Zonder
    extensie zegt de eerste regel wat het is. */
-const ANDERE_TAAL = /\.(?:[cm]?tsx?|jsx|py|rb|pl|php|go|c|cc|cpp|java|kt|swift|lua|ps1|bat|conf|cnf)$/i;
+const ANDERE_TAAL = /\.(?:[cm]?tsx?|jsx|rb|pl|php|go|c|cc|cpp|java|kt|swift|lua|ps1|bat|conf|cnf)$/i;
 function leesvorm(bestand, eersteRegel) {
   const naam = path.posix.basename(bestand);
   if (/\.[cm]?js$/.test(naam)) return 'js';
@@ -44,6 +44,7 @@ function leesvorm(bestand, eersteRegel) {
   if (/\.(?:sh|command)$/.test(naam)) return 'shell';
   if (/\.ya?ml$|(?:^|\.)Dockerfile$/.test(naam)) return 'regels';
   if (/\.pub$/.test(naam)) return 'sleutel';
+  if (/\.py$/.test(naam)) return 'python';
   if (ANDERE_TAAL.test(naam)) return 'onbekend';
   const start = naam.includes('.') ? null : /^#!(.*)/.exec(eersteRegel());
   return !start ? null : /\b(?:ba|da|z|k)?sh\b/.test(start[1]) ? 'shell' : /\bnode\b/.test(start[1]) ? 'js' : 'onbekend';
@@ -112,6 +113,15 @@ function scanYaml(bron) {
       if (t.soort !== 'algoritmeverwijzing') uit.push({ ...t, lijn: t.lijn + van });
   }
   return uit.sort((a, b) => a.lijn - b.lijn);
+}
+
+/* Python hoort hier alleen thuis als gereedschap zonder cryptografie. Dat is wat
+   dit leest: raakt een script sleutels, hashes of TLS aan, of laadt het code die
+   hier niet te volgen is, dan is het niet ontleed en is de scan niet compleet. */
+const PYTHON_CRYPTO = /\b(?:hashlib|hmac|secrets|ssl|crypt|uuid|random|cryptography|Crypto|Cryptodome|nacl|jwt|jose|OpenSSL|paramiko|passlib|bcrypt|argon2|requests|urllib|urllib3|httpx|aiohttp|http\.client|smtplib|socket|ctypes|subprocess|__import__|importlib|eval|exec)\b|os\.(?:system|popen|exec|spawn|urandom)/;
+function scanPython(bron) {
+  if (PYTHON_CRYPTO.test(bron)) throw new Error('python met cryptografie of een netwerk');
+  return [];
 }
 
 /* Een vastgepinde publieke sleutel zegt zelf welk algoritme hij is: de OID in
@@ -201,7 +211,7 @@ function inventariseer(root) {
     if (vorm === 'shell') { shell.set(bestand, { rij, tekst }); return; }
     if ((vorm === 'js' || vorm === 'html') && !kanTreffen(tekst, categorie)) { zonderTrefwoord++; return; }
     ontleed(rij, () => vorm === 'js' ? scanJs(tekst) : vorm === 'html' ? scanHtml(tekst)
-      : vorm === 'rust' ? scanRust(tekst) : vorm === 'sleutel' ? scanSleutel(tekst) : scanYaml(tekst));
+      : vorm === 'rust' ? scanRust(tekst) : vorm === 'python' ? scanPython(tekst) : vorm === 'sleutel' ? scanSleutel(tekst) : scanYaml(tekst));
   }
   function ontleed(rij, scan) {
     try { rij.treffers = keurTreffers(rij, scan()); }
@@ -251,7 +261,7 @@ function inventariseer(root) {
     schemaVersion: 2, scope: 'rtg-crypto-bronkandidaten',
     bronScanCompleet: problemen.length === 0, cryptografischeDekkingBewezen: false,
     bronSha256: sha(JSON.stringify(bestanden.map(b => [b.bestand, b.sha256]))),
-    wortels: [...WORTELS, ...UITROL], extensies: ['.js', '.mjs', '.cjs', '.rs', '.html', '.sh', '.command', '.yml', 'Dockerfile', '.pub'], overgeslagen,
+    wortels: [...WORTELS, ...UITROL], extensies: ['.js', '.mjs', '.cjs', '.rs', '.html', '.sh', '.command', '.yml', 'Dockerfile', '.pub', '.py'], overgeslagen,
     nietGemeten: ['configuratie buiten deze repository (.env, coturn, DNS)', 'inhoud van sleutels en secrets',
       'dependencies en OS', 'wat de TLS-runtime werkelijk afspreekt', 'TLS van curl, docker, npm, gh en de browser zelf', 'programma\'s die crypto-scantekst.js niet kent', 'git dat vanuit JavaScript start',
       'aliassen over bestandsgrenzen en gegevensstroom', 'toetsen onder test/ en motor/tests', 'mappen buiten de gelezen wortels, zoals ontwerp/', 'algoritmen zonder regel in cryptolabels.js',

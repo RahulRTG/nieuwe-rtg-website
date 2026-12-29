@@ -73,7 +73,7 @@ function levensteken(meld, modus, grens) {
 /* Wat er is tegengehouden of zou zijn, sinds het opstarten. Dit getal bouwt de
    catalogus: zolang er legitieme handelingen in staan, kan de tand er niet in. */
 const teller = { gezien: 0, overschreden: 0, geweigerd: 0, laatste: [] };
-const weigert = (collectie, krimp, grens, modus) => krimp > grens && modus === 'weigeren' && grenzen.handhaaft(collectie);
+const weigert = (naam, krimp, grens, modus, pad) => krimp > grens && modus === 'weigeren' && grenzen.handhaaft(naam) && !grenzen.vrij(pad);
 
 function onthoud(rij) {
   teller.laatste.unshift(rij);
@@ -112,10 +112,9 @@ function beoordeel(collectie, oudeLengte, nieuweLengte, opties) {
   teller.overschreden++;
   const rij = { collectie, krimp, grens, modus, pad: o.pad || null, correlatie: o.correlatie || null };
   onthoud(rij);
-  /* WEIGEREN IS NIET OVERAL VEILIG: de zes collecties van het vergeetpad melden
-     ook in de weigerstand, want daar haalt een handeling alles van een lid weg
-     en is de omvang per ontwerp onbegrensd. Zie BEGROTING.json. */
-  if (weigert(collectie, krimp, grens, modus)) {
+  /* WEIGEREN IS NIET OVERAL VEILIG: wie zijn gegevens wist haalt alles van
+     zichzelf weg, zonder grens. Dat meldt alleen. Zie BEGROTING.json. */
+  if (weigert(collectie, krimp, grens, modus, o.pad)) {
     teller.geweigerd++; return { oordeel: 'weiger', krimp, grens, rij };
   }
   return { oordeel: 'meld', krimp, grens, rij };
@@ -131,9 +130,10 @@ const { collectieSleutels, rijSleutels } = inventaris;
 // het budget: dezelfde predicate, vóór SQLite de transactie onomkeerbaar maakt.
 function toetsOpslag(data, sleutel, waarde) {
   const i = instellingen.get(data), oud = data?.[sleutel];
-  if (!i || !Array.isArray(oud) || !Array.isArray(waarde) || !i.nu.huidige()) return;
+  const h = i && i.nu.huidige();
+  if (!h || !Array.isArray(oud) || !Array.isArray(waarde)) return;
   const krimp = oud.length - waarde.length;
-  if (krimp > 0 && weigert(String(sleutel), krimp, i.grens, i.modus))
+  if (krimp > 0 && weigert(String(sleutel), krimp, i.grens, i.modus, h.pad))
     throw new BegrotingOverschreden(String(sleutel), krimp, i.grens);
 }
 

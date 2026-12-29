@@ -5,6 +5,7 @@
    accounts.js; de SQLite-handle komt live uit ./state. */
 const S = require('./state');
 const duurzaamheid = require('./duurzaamheid');
+const transactie = require('./transactie');
 
 const DATABASE_URL = process.env.DATABASE_URL || process.env.PG_URL || null;
 const PGMODE = !!DATABASE_URL;
@@ -36,7 +37,9 @@ const wachtrij = require('./mirror-wachtrij')({
   rawStaff,
   gereed: () => pgKlaar,
   magPlannen: () => PGMODE && pgKlaar && !gestopt,
-  magMarkeren: () => PGMODE && !transactioneleProductie()
+  /* Een rij in een open werkkopie gaat met de requestcommit mee. Hier nog eens
+     naschrijven kan een oude rij over een nieuwere, bevestigde zetten. */
+  magMarkeren: () => PGMODE && !transactioneleProductie() && !transactie.database()
 });
 
 function nieuwId() {
@@ -71,7 +74,7 @@ async function commitAccountWijzigingen(client, wijzigingen) {
 }
 // voor ./achtergrond.js
 function accountPool() { return PGMODE && pgKlaar && pg ? pg.pool : null; }
-const { leesVers } = require('./transactie');
+const { leesVers } = transactie;
 async function leesStaffVanLidVers(code, id) {
   if (!accountPool()) throw new Error('De gedeelde accountwaarheid is niet gereed.');
   try {

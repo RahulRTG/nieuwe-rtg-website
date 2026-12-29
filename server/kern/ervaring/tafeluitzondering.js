@@ -24,10 +24,11 @@
 'use strict';
 
 const capaciteit = require('../reservering/capaciteit');
+const { zaakbeeld } = require('../reservering/zaakbeeld'); // voor de zaak; de gast krijgt zijn eigen reservering
 
 module.exports = (ctx) => {
   // de lijst komt van ./tafels.js: deze module raakt de opslag niet zelf aan
-  const { reserveringen, save, notify, notifySupplier, sseToCustomer, sseToSupplier, nu } = ctx;
+  const { reserveringen, save, notify, notifySupplier, sseToCustomer, sseToSupplier, nu, naBesluit } = ctx;
   const vind = (code, rid) => reserveringen().find(x => x.id === rid && x.supplierCode === code);
   const verlopen = r => r.status === 'tegenvoorstel' && !(Date.parse(r.tegenvoorstel && r.tegenvoorstel.geldigTot) > Date.now());
 
@@ -53,7 +54,7 @@ module.exports = (ctx) => {
     notify(r.customerKey, { icon: 'table', title: supplier.name,
       body: 'Om ' + oud + ' lukt het niet. Wij kunnen u om ' + tijd + ' ontvangen en houden die tafel ' + min + ' minuten vast.', scope: 'orders' });
     sseToCustomer(r.customerKey, 'sync', { scope: 'reserveringen' });
-    return { ok: true, reservering: r };
+    return { ok: true, reservering: zaakbeeld(r) };
   }
 
   function tegenvoorstelAntwoord(key, rid, akkoord) {
@@ -73,6 +74,7 @@ module.exports = (ctx) => {
     notifySupplier(r.supplierCode, { icon: 'table', title: 'Antwoord op uw tegenvoorstel',
       body: r.customerCodename + ': ' + (akkoord ? 'ja, ' + r.datum + ' ' + r.tijd : 'nee, dank u') + ', ' + r.personen + 'p' });
     sseToSupplier(r.supplierCode, 'sync', { scope: 'reserveringen' });
+    if (akkoord && naBesluit) naBesluit(r);   // stond hij voor een andere tafel, dan vervalt die nu (./tafel-vervang)
     return { ok: true, reservering: r };
   }
 
@@ -80,7 +82,7 @@ module.exports = (ctx) => {
     const r = vind(supplier.code, rid);
     if (!r) return { status: 404, error: 'Reservering niet gevonden.' };
     if (r.status !== 'aangevraagd') return { status: 409, error: 'Deze reservering is al ' + r.status + '.' };
-    if (r.doorgezet) return { ok: true, reservering: r }; // al doorgezet: niet nog eens
+    if (r.doorgezet) return { ok: true, reservering: zaakbeeld(r) }; // al doorgezet: niet nog eens
     const reden = String(b.reden || '').replace(/[<>]/g, '').trim().slice(0, 200);
     if (!reden) return { status: 400, error: 'Waarom vraagt dit een beslissing?' };
     r.doorgezet = { op: nu(), reden, door: (actor && actor.name) || 'medewerker' };
@@ -89,7 +91,7 @@ module.exports = (ctx) => {
     notifySupplier(supplier.code, { icon: 'table', title: 'Beslissing gevraagd', over: { soort: 'reservering', id: r.id },
       body: r.datum + ' ' + r.tijd + ', ' + r.personen + 'p: ' + reden + '. Mogelijk: nee, wachtlijst, andere tijd of een alternatief.' });
     sseToSupplier(supplier.code, 'sync', { scope: 'reserveringen' });
-    return { ok: true, reservering: r };
+    return { ok: true, reservering: zaakbeeld(r) };
   }
 
   /* Mag deze medewerker over deze aanvraag beslissen? Na doorzetten alleen een

@@ -17,8 +17,7 @@
    - Een ander postvak onthoudt wie er al een afwezigheidsbericht kreeg (de lus-rem in
      ./rtmail-inst.js); daar gaat zijn postvak uit.
 
-   DE POST ZELF BLIJFT LIGGEN. Een verstuurd bericht (`rtmail`) ligt in twee postvakken; wat
-   daarmee gebeurt is een apart besluit van de eigenaar.
+   De verstuurde post zelf doet ./rtmail-vergeten.js.
 
    Geen save(): kern/vergeten.js legt een wissing in een keer vast. */
 'use strict';

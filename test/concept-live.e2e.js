@@ -51,7 +51,8 @@ const post = (base, pad, body, token) => fetch(base + pad, { method: 'POST',
   headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
   body: JSON.stringify(body || {}) }).then(async (r) => ({ status: r.status, body: await r.json().catch(() => ({})) }));
 
-test('het lid past het Rome-concept op het scherm aan; Rahul en de Edge werken met dezelfde waarden',
+for (const lateFocus of [false, true]) test('het lid past het Rome-concept op het scherm aan; Rahul en de Edge werken met dezelfde waarden' +
+  (lateFocus ? ' - vertraagde openingsfocus' : ''),
   { skip: geenBrowser(pw) }, async () => {
   const model = await nepModel();
   const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-concept-e2e-'));
@@ -60,6 +61,22 @@ test('het lid past het Rome-concept op het scherm aan; Rahul en de Edge werken m
   const browser = await pw.chromium.launch(browserOpties(pw));
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: 'block', locale: 'nl-NL' });
   const page = await ctx.newPage();
+  if (lateFocus) await page.addInitScript(() => {
+    // Controleerbare volgorde: de bestaande openingsfocus wordt pas uitgevoerd
+    // nadat het lid een conceptveld heeft gekozen, vóór de volgende invoertaak.
+    // Geen langere timeout, overgeslagen stap of vervangende conceptimplementatie.
+    const timer = window.setTimeout, wacht = [];
+    window.__focusProef = 0;
+    window.setTimeout = function (fn, ms, ...args) {
+      if (ms === 120) { wacht.push(() => fn(...args)); return 0; }
+      return timer(fn, ms, ...args);
+    };
+    document.addEventListener('focusin', e => {
+      if (e.target.matches('.rtg-conceptwerk input')) queueMicrotask(() => {
+        wacht.splice(0).forEach(fn => { window.__focusProef++; fn(); });
+      });
+    }, true);
+  });
   const fouten = [];
   letOpFouten(page, fouten);
   try {
@@ -93,7 +110,7 @@ test('het lid past het Rome-concept op het scherm aan; Rahul en de Edge werken m
        Rahul-tab blijft alleen de bestaande gespreks-/goedkeuringseigenaar en
        wordt niet als tweede knop zichtbaar. */
     const edgeRahul = page.locator('[data-ds-edge="rahul"]');
-    await edgeRahul.waitFor({ state: 'visible', timeout: 20000 });
+    await edgeRahul.waitFor({ state: 'attached', timeout: 20000 });
     await require('./helper').edgeRahul(page);
     const edgeVeld = page.locator('.ds-edge__veld[aria-label="Vraag Rahul"]');
     await edgeVeld.waitFor({ state: 'visible', timeout: 10000 });
@@ -120,6 +137,7 @@ test('het lid past het Rome-concept op het scherm aan; Rahul en de Edge werken m
 
     // het lid past het concept op het scherm aan, zonder iets tegen Rahul te zeggen
     await kaart.locator('input[name="reizigers"]').fill('8');
+    if (lateFocus) assert.ok(await page.evaluate(() => window.__focusProef > 0), 'de late openingsfocus is werkelijk uitgevoerd');
     /* De component bewaart op `change`. Expliciet vervagen is dezelfde
        browserhandeling als uit het veld tabben, maar laat de uitkomst niet
        afhangen van welk volgend element onder CI op dat moment focus krijgt. */

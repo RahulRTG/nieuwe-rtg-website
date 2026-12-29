@@ -17,8 +17,7 @@
 
    SINDS DE VINDBAARHEID (MARKETING.md par. 3.5, stap 7): de eigen site van de
    zaak LEZEN zoals de Search-afdeling het nodig heeft (titel, adres, tekst, en
-   de tellingen zonder bezoekers), de huisbrede lijst van zoekwoorden zonder
-   resultaat vanaf de drempel, en een door de manager goedgekeurde beschrijving
+   de tellingen zonder bezoekers), en een door de manager goedgekeurde beschrijving
    met trefwoorden op die site zetten. Niets anders aan de site verandert.
 
    SINDS DE ANALYTICS LOOP (MARKETING.md par. 0.7): de cijfers van een dag
@@ -105,10 +104,6 @@ module.exports = bronnen => Object.freeze({
       return { site: { titel: z.d.titel || '', adres: z.d.adres || '', online: !!z.d.online, plan: z.d.plan || null },
         tekst: siteTekst(z.d), vindbaar: web.vindbaar.van(z.d.id), verschenen: web.vindbaar.verschenen(z.d.id),
         geopend: (c && c.cijfers && c.cijfers.dagen) || [] };
-    },
-    leegZoekwoorden() {
-      const web = bronnen.webmaker();
-      return web ? web.vindbaar.leeg() : [];
     },
     vindbaarZet(code, data, wie) {
       const web = bronnen.webmaker();

@@ -79,7 +79,7 @@
     // Fluister: vraag stellen; de gebruikstellers van de inklap-laag reizen mee
     const pkFlVraag = async q => {
       if (!q) return;
-      if (window.FocusUI) API.call('/staff/fluister/focus', { scores: FocusUI.scores() }).catch(() => {});
+      if (window.FocusUI) API.call('/staff/fluister/focus', { scores: FocusUI.scores(), versie: FocusUI.versie() }).then(FocusUI.verwerk).catch(() => {});
       try {
         const r = await API.call('/staff/fluister', { q });
         pkFlLaatst = '<span class="s-1pv2lmv">› '+esc(q)+'</span><br>✦ '+esc(r.antwoord);

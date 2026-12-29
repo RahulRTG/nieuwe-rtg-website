@@ -337,8 +337,10 @@ dagback-ups van die dag. Lezen gaat met
 `npm run archief --silent -- <pad van de kopie> > kast.json`; dat bestand is
 leesbaar, dus ruim het daarna op. Terugzetten: volg de stappen hierboven met de
 dagback-up van die dag, haal `store.db` weer uit de herstelmap en zet de kopie
-daar neer als `db.json`, met dezelfde `RTG_ENC_KEY` en `RTG_STORE=sqlite`. De
-server neemt hem dan bij de start over. Met PostgreSQL is de database de
+daar neer als `db.json`. Draai dan met dezelfde sleutels en
+`RTG_DATA_DIR=<lege-herstelmap>` eerst `npm run store:uit-json`, en start de app
+met `RTG_STORE=sqlite`. Zonder dat commando weigert de start: een datamap zonder
+`store.db` kan ook een verloren opslag zijn. Met PostgreSQL is de database de
 waarheid en is de kopie er alleen om in te kijken.
 
 `test/backup-sqlite-snapshot.test.js` doorloopt aanmaken, back-uppen, de

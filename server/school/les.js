@@ -61,12 +61,12 @@ module.exports = (sctx) => {
 
   const schoolVanKlas = (k) => (k.schoolCode ? eigenVeld(S(), k.schoolCode) : null);
 
-  /* Wat was er vandaag aan de orde: de leerdoelen uit huiswerk dat vandaag
-     afliep en uit toetsen waaraan vandaag is gewerkt. Dat is geen gok maar wat
+  /* Wat was er vandaag aan de orde: de leerdoelen uit huiswerk en opdrachten
+     die vandaag afliepen en uit toetsen waaraan vandaag is gewerkt. Dat is geen gok maar wat
      er staat; kloppen doet het pas als de leraar het bevestigt. */
   function doelenVanVandaag(k, vandaag) {
     const uit = new Set();
-    for (const h of (k.huiswerk || [])) if (h.doel && (h.deadline === vandaag || String(h.at || '').slice(0, 10) === vandaag)) uit.add(h.doel);
+    for (const h of (k.huiswerk || []).concat(k.opdrachten || [])) if (h.doel && (h.deadline === vandaag || String(h.at || '').slice(0, 10) === vandaag)) uit.add(h.doel);
     for (const t of (k.toetsen || [])) {
       const gewerkt = Object.values(t.werk || {}).some(w => String(w.at || t.at || '').slice(0, 10) === vandaag);
       if (gewerkt || String(t.at || '').slice(0, 10) === vandaag) for (const d of (t.doelen || [])) uit.add(d);

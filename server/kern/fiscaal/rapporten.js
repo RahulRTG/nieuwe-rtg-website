@@ -23,6 +23,7 @@
       (./regelbron.js) en stempelt erbij waar ze vandaan kwamen. */
 const { FISCAAL_PEILJAAR, LANDEN, FIN_CAT, ZZP } = require('./landen');
 const tarief = require('./tarief');
+const { bonomzet } = require('../kassa/bonregels');
 module.exports = (ctx) => {
   const { db, centen, btwSplit, financeVoor } = ctx;
   const rondEuro = centen;
@@ -92,7 +93,7 @@ module.exports = (ctx) => {
       omzet += v.total || 0;
       betaalwijzen[m] = centen((betaalwijzen[m] || 0) + (v.total || 0));
       if (v.omzetElders || m === 'rtg' || m === 'kamer' || m === 'tafel') continue; // interne verrekening (of een bundelbon): de btw loopt via de hoofdboeking
-      if (v.items && v.items.length) for (const it of v.items) tel(catVan(it.name, it), (it.price || 0) * (it.qty || 1));
+      if (v.items && v.items.length) for (const r of bonomzet(v)) tel(catVan(r.item.name, r.item), r.bedrag);
       else tel(basisCat, v.total || 0);
     }
     // het tarief van DIE DAG, niet dat van vandaag

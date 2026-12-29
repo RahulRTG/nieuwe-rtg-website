@@ -16,14 +16,11 @@ module.exports = (kern, ongelezen) => {
 
 function zaakSessieMag(tok) {
   const sess = sessionFor(tok);
-  if (!accounts.controleerStaffSessie(sess).ok) return null;
+  const identiteit = accounts.controleerStaffSessie(sess);
+  if (!identiteit.ok) return null;
   const supplier = findSupplier(sess.code);
   if (!supplier || supplier.partnerStatus === 'geschorst' || supplier.partnerStatus === 'beeindigd') return null;
-  if (sess.staffId != null) {
-    const staff = accounts.getStaffById(Number(sess.staffId));
-    if (!staff || String(staff.supplier_code).toUpperCase() !== String(sess.code).toUpperCase()) return null;
-  }
-  return sess;
+  return { code: sess.code, actor: identiteit.actor };
 }
 sessiestroom.soort('zaak', { geldig: raw => !!zaakSessieMag(raw) });
 
@@ -36,14 +33,19 @@ app.get('/api/supplier/stream', async (req, res) => {
   if (!sess) return res.status(401).end();
   res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache, no-transform', 'Connection': 'keep-alive' });
   res.write('retry: 3000\n\n');
-  const client = { sup: sess.code, staffId: sess.staffId != null ? sess.staffId : null, manager: sess.manager === true, res,
-    /* per bericht dezelfde lichte vraag als voorheen (sessie en zaak, geen
-       personeelsopzoeking per bericht) */
+  const actor = sess.actor;
+  const zaak = String(sess.code).toUpperCase(), plek = actor.staffId,
+    lid = actor.lid, lidKey = actor.lidKey;
+  const client = { sup: sess.code, staffId: plek, manager: actor.manager, res,
+    /* Vóór de berichtfilter: actuele rol, binnen de oorspronkelijke binding.
+       Een token dat naar een andere context wijst verhuist deze stroom niet. */
     geldig: () => {
-      const s = sessionFor(tok);
-      if (!accounts.controleerStaffSessie(s).ok) return false;
-      const z = findSupplier(s.code);
-      return !!z && z.partnerStatus !== 'geschorst' && z.partnerStatus !== 'beeindigd';
+      const vers = zaakSessieMag(tok);
+      if (!vers || String(vers.code).toUpperCase() !== zaak ||
+          String(vers.actor.staffId) !== String(plek) ||
+          String(vers.actor.lid) !== String(lid) || vers.actor.lidKey !== lidKey) return false;
+      client.manager = vers.actor.manager;
+      return true;
     } };
   sseClients.push(client);
   sseSend(res, 'hello', { unread: ongelezen(sess.code, { staffId: client.staffId, manager: client.manager }) });

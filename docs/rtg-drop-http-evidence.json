@@ -1,0 +1,48 @@
+{
+  "status": "GERICHT_GESLAAGD",
+  "baseCommit": "1e5e66ca45955396fb1af4ff9052fb2ba4e9b08c",
+  "testSourceChangedFromBase": true,
+  "runtime": "Node 26.15.0 darwin arm64",
+  "storage": "sqlite",
+  "testFile": "test/bestanden-drop-http.test.js",
+  "command": "RTG_ROUTELOG=<nieuw-absoluut-journaalpad> node --test test/bestanden-drop-http.test.js",
+  "result": {
+    "tests": 16,
+    "passed": 16,
+    "failed": 0,
+    "skipped": 0
+  },
+  "files": {
+    "test/bestanden-drop-http.test.js": "d69fbc7e6d44819c80f1e099a2b7a187a3c4a1aa67f923a43b1886613a1e0755",
+    "server/routes/bestanden-drop-routes.js": "66b4565fbd9899781c6f67ea801f14fa5fd38ec5f3ce8012f889a6259ef4b7ab",
+    "server/opzet/lid-auth.js": "9561194d6d74a321f28cec658056049819006ad8ae2c1712204a7a2501c38c4b",
+    "server/kern/bestanden-drop.js": "f06544d88147d2300be6897272968c8a16014620876c1b580afbf5948bf98544",
+    "server/kern/bestanden-drop-contract.js": "d9080c845d5922ef8e32faac4aa42a2e2c168662d9cc2d82d11588a2c19d1c40",
+    "server/kern/bestanden-drop-sluiten.js": "17f3cf3b83689c76e2d4e01cd0669df60c7a62b761688f2474d5dbd5ea614c36",
+    "server/kern/consent-drop.js": "e101783828f09f28ce5a9980bceebedc431653c1cf5f6c186b367fc30c6b3247"
+  },
+  "journal": {
+    "path": "docs/rtg-drop-http-routejournal.log",
+    "sha256": "e54c7cd429161556511d81200a7383c41f7d509dff948495282613ee5c740464",
+    "observedDropRoutes": [
+      "POST /api/bestanden/drop/accept",
+      "POST /api/bestanden/drop/inspect",
+      "POST /api/bestanden/drop/list",
+      "POST /api/bestanden/drop/offer",
+      "POST /api/bestanden/drop/prepare",
+      "POST /api/bestanden/drop/read",
+      "POST /api/bestanden/drop/reject",
+      "POST /api/bestanden/drop/revoke"
+    ]
+  },
+  "testLog": {
+    "localArtifact": "rtg-drop-http-20261227.log",
+    "sha256": "7d12fcc065d049de5e837d494d3375aa1007dc1b9f7da23b66239b848d3ffd70"
+  },
+  "limitations": [
+    "Synthetische gegevens en lokale testmodus; geen productieomgeving.",
+    "Aanroepdekking en succesvolle assertions zijn geen volledige CI- of browserkwalificatie.",
+    "Geen PostgreSQL-proef, scannerintegratie, merge of deployment.",
+    "DEKKING.json is niet vervangen door deze deelmeting."
+  ]
+}

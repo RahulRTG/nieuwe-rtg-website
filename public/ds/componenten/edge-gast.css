@@ -1,0 +1,15 @@
+/* De Edge als gast in een document dat nog oude, ongelaagde stijlbladen heeft
+   (EDGE.md par. 15.2). Een ongelaagde regel wint van elke laag; `revert-layer`
+   zet voor de Edge al die ongelaagde regels opzij, zodat de gelaagde regels
+   hieronder en in edge.css en edge-scherm.css gelden. Deze regel geeft zelf
+   geen vorm; daarom mag hij buiten de lagen staan (ontwerpsysteem.js). */
+.ds-edge-command:not(#_#_#_), .ds-edge-command:not(#_#_#_) *, .ds-edge-command:not(#_#_#_) *::before, .ds-edge-command:not(#_#_#_) *::after, .ds-edge-command:not(#_#_#_) *::placeholder { all: revert-layer; }
+
+@layer rtg.reset {
+  .ds-edge-command, .ds-edge-command *, .ds-edge-command *::before, .ds-edge-command *::after { box-sizing: border-box; }
+  .ds-edge--gast { font-family: var(--ds-letter-tekst); font-size: var(--ds-maat-tekst); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  .ds-edge--gast img { max-inline-size: 100%; }
+}
+@layer rtg.scherm {
+  .ds-edge-command [hidden] { display: none; }
+}

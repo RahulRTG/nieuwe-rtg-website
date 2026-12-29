@@ -2,22 +2,34 @@
    vluchten, gates en vertragingen, de statusketen met de harde grendels) en
    de passagiersketen (boeken op codenaam, inchecken met kofferlabels, mijn
    reizen). Krijgt de gedeelde ctx van ./index.js. */
+const { isDag } = require('./order-regels');
 module.exports = (ctx) => {
-  const { save, nu, schoon, vandaag, L, seed, vluchten, vind, actief, keten, catVan,
+  const { save, schoon, vandaag, L, seed, vluchten, vind, actief, keten, catVan,
     plekkenVoor, draaiTakenVoor, draaiRond, vipVan, vipRond, publiek, _vluchtMaak, visumtaakVan,
     boardingPass, GATES, BANEN, BANDEN, CATEGORIEEN } = ctx;
+  /* De vlucht is al gewijzigd als het bericht aan reizigers niet lukt. Dan staat dat
+     erbij (`gemeld`); een fout zou de leiding hetzelfde nog eens laten doen. */
+  const meld = id => Promise.resolve().then(() => ctx.meldReizigers(id)).then(() => true, () => false);
+  const { vluchtVertraag } = require('./vluchten-vertraag')(Object.assign({}, ctx, { meld }));
   // de visumtaak-laag is optioneel en laat gebonden; zonder haar loopt alles door
   const visum = () => (visumtaakVan && visumtaakVan()) || null;
 
   /* ---------- vluchtleiding: het bord, gates en vertragingen ---------- */
   function vluchtMaak(actor, data) {
     data = data || {};
+    if ([data.datum, data.tijd].some(x => x && typeof x !== 'string')) return { status: 400, error: 'Geef een dag en een tijd op.' };
+    if (data.datum && (!isDag(data.datum) || data.datum < vandaag())) return { status: 400, error: 'Kies een dag vanaf vandaag.' };
+    if (data.tijd && !/^([01]\d|2[0-3]):[0-5]\d$/.test(String(data.tijd))) return { status: 400, error: 'Geef een tijd op, bijvoorbeeld 14:30.' };
     const categorie = CATEGORIEEN[data.categorie] ? data.categorie : 'lijn';
     const plekken = plekkenVoor(categorie);
     if (data.gate && !plekken.includes(data.gate)) return { status: 400, error: 'Kies voor deze categorie een plek uit: ' + plekken.join(', ') + '.' };
     const gate = plekken.includes(data.gate) ? data.gate : plekken[0];
     const bezet = vluchten().some(v => actief(v) && v.gate === gate && v.datum === (data.datum || vandaag()) && v.tijd === data.tijd);
     if (bezet) return { status: 409, error: gate + ' is op dat moment al bezet.' };
+    /* Een nummer staat een keer per dag. Aankomen en onder hetzelfde nummer weer
+       vertrekken kan wel: dat is een tussenlanding. */
+    const nummer = schoon(data.nummer, 8).toUpperCase(), soort = data.soort === 'aankomst' ? 'aankomst' : 'vertrek';
+    if (nummer && vluchten().some(v => v.nummer === nummer && v.datum === (data.datum || vandaag()) && [soort, 'elders'].includes(v.soort) && v.status !== 'geannuleerd')) return { status: 409, error: nummer + ' staat die dag al in RTG.' };
     const v = _vluchtMaak(data);
     save();
     return { ok: true, vlucht: publiek(v) };
@@ -26,14 +38,18 @@ module.exports = (ctx) => {
     const v = vind(vid);
     if (!v) return { status: 404, error: 'Vlucht niet gevonden.' };
     if (status === 'geannuleerd') {
-      const uit = await boardingPass.annuleerVlucht({ vluchtId: v.id, actor });
+      /* Al geannuleerd is hier geen fout. Viel het antwoord de vorige keer weg, dan maakt
+         deze tik af wat er nog lag: de agenda, en het bericht aan wie het nog niet kreeg. */
+      const al = v.status === 'geannuleerd';
+      const uit = al ? { refs: L().boekingen.filter(b => b.vluchtId === v.id) } : await boardingPass.annuleerVlucht({ vluchtId: v.id, actor });
       if (uit.error) return uit;
       // De credential en de vlucht sluiten in één commit; agenda-opruiming
       // volgt pas daarna en gebruikt uitsluitend het openbare boekings-id.
       const vt = visum();
-      if (vt) for (const b of uit.refs) await vt.bijAnnulering(b.key, b.id);
-      return { ok: true, vlucht: publiek(vind(v.id)) };
+      if (vt) for (const b of uit.refs) try { await vt.bijAnnulering(b.key, b.id); } catch (e) { /* de vlucht gaat niet door; dat bericht gaat voor */ }
+      return Object.assign({ ok: true, gemeld: await meld(v.id), vlucht: publiek(vind(v.id)) }, al ? { herhaald: true } : {});
     }
+    if (v.soort === 'elders') return { status: 409, error: 'Deze reis loopt niet over ons bord. Hier kan alleen annuleren of een vertraging.' };
     const k = keten(v);
     if (!k.includes(status)) return { status: 400, error: 'Onbekende status voor deze vlucht (' + k.join(' -> ') + ').' };
     const van = k.indexOf(v.status), naar = k.indexOf(status);
@@ -53,34 +69,25 @@ module.exports = (ctx) => {
     save();
     return { ok: true, vlucht: publiek(v) };
   }
-  function vluchtVertraag(actor, vid, minuten, reden) {
-    const v = vind(vid);
-    if (!v) return { status: 404, error: 'Vlucht niet gevonden.' };
-    if (!actief(v)) return { status: 409, error: 'Deze vlucht is al ' + v.status + '.' };
-    const m = Math.round(Number(minuten) || 0);
-    if (m < 5 || m > 720) return { status: 400, error: 'Een vertraging is 5 tot 720 minuten.' };
-    const [uu, mm] = v.tijd.split(':').map(Number);
-    const t = (uu * 60 + mm + m) % 1440; // een klokuur rekenen, geen moment: zonder Date
-    v.tijd = String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
-    v.vertraging = { minuten: (v.vertraging ? v.vertraging.minuten : 0) + m, reden: schoon(reden, 120) || 'operationele redenen', door: actor || 'vluchtleiding', at: nu() };
-    save();
-    return { ok: true, vlucht: publiek(v) };
-  }
   function vluchtGate(actor, vid, gate) {
     const v = vind(vid);
     if (!v) return { status: 404, error: 'Vlucht niet gevonden.' };
+    if (v.soort === 'elders') return { status: 409, error: 'Deze reis loopt niet over ons bord en heeft hier geen gate.' };
     if (!GATES.includes(gate)) return { status: 400, error: 'Kies een bestaande gate (' + GATES.join(', ') + ').' };
     const bezet = vluchten().some(x => x.id !== v.id && actief(x) && x.gate === gate && x.datum === v.datum);
-    if (bezet) return { status: 409, error: 'Gate ' + gate + ' is vandaag al bezet.' };
+    if (bezet) return { status: 409, error: 'Gate ' + gate + ' is die dag al bezet.' };
     v.gate = gate; save();
     return { ok: true, vlucht: publiek(v) };
   }
+  /* Tachtig vluchten per keer; staan er meer, dan zegt `meer` hoeveel, en met
+     `vanaf` (een dag) begint het bord later. */
   function bord(filter) {
     filter = filter || {};
-    let lijst = vluchten().filter(v => v.datum >= vandaag());
+    const dag = boardingPass.toegang.reisdag, vanaf = isDag(filter.vanaf) && filter.vanaf > vandaag() ? filter.vanaf : vandaag();
+    let lijst = vluchten().filter(v => dag(v) >= vanaf && v.soort !== 'elders');
     if (filter.soort === 'vertrek' || filter.soort === 'aankomst') lijst = lijst.filter(v => v.soort === filter.soort);
-    lijst = lijst.slice().sort((a, b) => (a.datum + a.tijd).localeCompare(b.datum + b.tijd));
-    return { ok: true, gates: GATES, banen: BANEN, vluchten: lijst.slice(0, 80).map(publiek),
+    lijst = lijst.slice().sort((a, b) => (dag(a) + a.tijd).localeCompare(dag(b) + b.tijd));
+    return { ok: true, gates: GATES, banen: BANEN, vluchten: lijst.slice(0, 80).map(publiek), meer: Math.max(0, lijst.length - 80),
       security: L().security.map(f => ({ id: f.id, naam: f.naam, open: f.open, wachtMinuten: f.wachtMinuten })) };
   }
 

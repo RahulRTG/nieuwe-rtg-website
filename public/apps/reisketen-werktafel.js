@@ -45,6 +45,8 @@
         if (Array.from(lijst.children).some(function (vak) { return !refs.has(vak.dataset.reisref); })) {
           ++leesGeneratie; wis(); controleNodig = true; slot(mutatieBezig);
           staat.textContent = 'De actuele werkruimte bevat niet meer alle getoonde reizen. Schermgegevens en concepten zijn verwijderd; controleer de bron opnieuw.';
+        } else if (!mutatieBezig && !controleNodig && !lijst.querySelector('form') && r.reizen.length > lijst.children.length) {
+          laden(); // niets half ingevuld: een nieuwe reis mag er gewoon bij
         }
       }
       catch (e) {

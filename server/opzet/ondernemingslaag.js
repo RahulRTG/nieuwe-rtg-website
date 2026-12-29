@@ -16,6 +16,7 @@ Object.assign(kern, require('../kern/werkvormen')({ db }));
    levensfase. De boekingen- en bonnen-index komt rechtstreeks uit ../db,
    net als in kern/leverancier.js: O(1) per zaak in plaats van een scan. */
 Object.assign(kern, require('../kern/onderneming')({ db, save, crypto, schoon, findSupplier,
+  bankAfschrift: args => kern.bank.entiteitBoekhoudAfschrift(args),
   /* Codenaam en pas van de eigenaar, voor de catalogus-wensen op het kantoor.
      Uit de sociale kern, die eerder is gebouwd -- zo staat er ook daar geen
      echte naam in een lijst. */

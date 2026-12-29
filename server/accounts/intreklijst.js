@@ -144,16 +144,21 @@ module.exports = function maakIntreklijst(strikt) {
     if (typeof sid !== 'string' || !/^[A-Za-z0-9_-]{12}$/.test(sid)) return false;
     if (intrekSignaal.sessieIngetrokken(sid)) return true;
     try {
-      const r = S.zin('SELECT MAX(verloopt) AS verloopt FROM ingetrokken_tokens WHERE hash IN (?, ?)')
-        .get(vingerVanSid(sid), kluis.sign('sessie:' + sid));
-      return !!r && Number(r.verloopt) >= klok.nu();
+      return require('./intrekblik').ingetrokkenTot(sid) >= klok.nu(); // hooguit een databasevraag per beurt
     } catch (e) { e.code = e.code || 'INTREKOPSLAG_ONZEKER'; throw e; }
   }
 
   function isIngetrokken(token) {
     token = strikt(token);
     if (!token) return true; // geen geldige vorm: behandel als ongeldig
-    if (intrekSignaal.tokenIngetrokken(token)) return true;
+    return tokenSleutelsIngetrokken(intrekSignaal.vingerVanToken(token), kluis.sign(String(token)));
+  }
+
+  // Alleen voor intern vastgelegde referenties; deze sleutels zijn geen login.
+  function tokenSleutelsIngetrokken(vinger, hash) {
+    if (typeof vinger !== 'string' || !/^[a-f0-9]{64}$/.test(vinger) ||
+      typeof hash !== 'string' || !/^[a-f0-9]{32}$/.test(hash)) return true;
+    if (intrekSignaal.vingerIngetrokken(vinger)) return true;
     const leiding = intrekSignaal.stand();
     if (process.env.REDIS_URL && (!leiding.gekoppeld || leiding.soort !== 'redis' || !leiding.gereed)) {
       const e = new Error('de gedeelde intrekkingsleiding is niet aantoonbaar gereed');
@@ -162,12 +167,12 @@ module.exports = function maakIntreklijst(strikt) {
     }
     try {
       const r = S.zin('SELECT verloopt FROM ingetrokken_tokens WHERE hash = ?')
-        .get(kluis.sign(String(token)));
+        .get(hash);
       return !!r && Number(r.verloopt) >= klok.nu();
     } catch (e) { e.code = e.code || 'INTREKOPSLAG_ONZEKER'; throw e; }
   }
 
 
-  return { trekIn, trekInActie, isIngetrokken, trekInSessie, sessieIngetrokken,
+  return { trekIn, trekInActie, isIngetrokken, tokenSleutelsIngetrokken, trekInSessie, sessieIngetrokken,
     wachtIntrekkingen: intrekSignaal.wachtDuurzaam };
 };

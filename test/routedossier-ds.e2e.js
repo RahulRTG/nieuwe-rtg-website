@@ -32,7 +32,7 @@ async function open(breedte, hoogte, taal = 'nl', token = kantoor) {
   const fouten = letOpFouten(page, []);
   await page.goto(srv.base + '/apps/routedossier.html', { waitUntil: 'domcontentloaded' });
   if (token) {
-    await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]');
+    await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]', { state: 'attached' });
     await page.waitForSelector('#lijst [data-pad]', { timeout: 30000 });
   }
   return { ctx, page, fouten };

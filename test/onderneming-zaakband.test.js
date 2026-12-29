@@ -168,6 +168,8 @@ test('geen laag leest de koppeling zelf: die vraag staat op een plek', () => {
   }
   assert.deepEqual(gevonden, {
     'belasting.js': ['const gekocht = jaarFacturen.filter(f => f.koper && f.koper.supplierCode === s.code);'],
+    'grootboek-bronnen.js': ['const verkoop = f.verkoper?.code === code, inkoop = f.koper?.supplierCode === code;',
+      'koper: f.koper?.supplierCode || null, totaal: f.totaal, btw: f.btwBedrag, netto: f.subtotaal,'],
     'klussen.js': [".filter(x => x && x.supplierCode === s.code && x.status === 'akkoord' && x.boekingRef);"],
     'pijplijn.js': ['.filter(x => x && x.supplierCode === code);'],
     'relaties.js': ["return alle.filter(x => x && x.supplierCode === code && x.status === 'aangevraagd');"]

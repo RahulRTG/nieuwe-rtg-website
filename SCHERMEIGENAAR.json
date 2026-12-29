@@ -325,7 +325,8 @@
     "site.werelden.travelos": "site/werelden/travelos.html",
     "site.werelden.workos": "site/werelden/workos.html",
     "library.werk": "apps/library.html",
-    "ontwerp.voorbeeld": "ds/voorbeeld.html"
+    "ontwerp.voorbeeld": "ds/voorbeeld.html",
+    "ontwerp.edgevoorbeeld": "ds/edge-voorbeeld.html"
   },
   "oordelen": [
     {
@@ -850,6 +851,26 @@
       "stand": "blijft",
       "eigenaar": "apps/bestanden.html",
       "reden": "Memo bewaart spraakopnamen in de Bestanden-kluis; Reizen gebruikt dezelfde opslag voor bewijsstukken in het reisdossier. De gedeelde bestandspaden zijn opslagvermogen, geen tweede implementatie van de reis- of opnamefunctie."
+    },
+    {
+      "schermen": [
+        "apps/bestanden.html",
+        "apps/reizen.html"
+      ],
+      "klasse": "geen-dubbel",
+      "stand": "blijft",
+      "eigenaar": "apps/bestanden.html",
+      "reden": "Bestanden is de eigenaar van de opslag. Reizen leest en voegt alleen reisstukken toe langs dezelfde routes (mijn, haal, upload) en beheert geen mappen, delen of verwijderen."
+    },
+    {
+      "schermen": [
+        "apps/living-world.html",
+        "apps/werk.html"
+      ],
+      "klasse": "geen-dubbel",
+      "stand": "blijft",
+      "eigenaar": "apps/living-world.html",
+      "reden": "Beide vragen de gedeelde Experience-intentbroker, elk vanuit een eigen wereld en met eigen intents; Werk is geen tweede wereldscherm."
     }
   ],
   "schermen": {
@@ -3103,6 +3124,12 @@
       "rol": "eigenaar",
       "doelgroep": "ontwikkelaar",
       "doel": "De zeven schermtypen van het RTG Design System in telefoonkaders naast elkaar zien, om het systeem naast de goedgekeurde mockups te leggen (ONTWERPSYSTEEM.md); voorbeeldinhoud, geen echte gegevens."
+    },
+    "ds/edge-voorbeeld.html": {
+      "capability": "ontwerp.edgevoorbeeld",
+      "rol": "eigenaar",
+      "doelgroep": "ontwikkelaar",
+      "doel": "De Edge als tweede scherm beproeven op een vast voorbeeldscherm: drie standen, drie pagina's en een andere inhoud per deel in beeld (EDGE.md par. 15); voorbeeldinhoud, geen echte gegevens."
     }
   }
 }

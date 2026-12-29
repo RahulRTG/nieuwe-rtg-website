@@ -54,6 +54,6 @@ module.exports = (kern, marketing, uitgangen) => {
 /* Wat Support leest (kern/marketing/support.js), door de smalle ingang. */
 module.exports.bronnen = (kern) => {
   const zk = () => kern.zaakKanalen;
-  return { gastchat: (c) => zk().gastchats(c), postvak: (c) => zk().postdraden(c), tickets: (c) => zk().tickets(c),
+  return { gastchat: (c) => zk().gastchats(c), gastOpen: (c, key) => zk().gastOpen(c, key), postvak: (c) => zk().postdraden(c), tickets: (c) => zk().tickets(c),
     team: (c, id) => zk().teamdraden(c, id), teamNu: (c, id) => zk().teamNu(c, id) };
 };

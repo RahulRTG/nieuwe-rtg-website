@@ -102,8 +102,9 @@ test('3. onder een liegende opslag komt er GEEN bevestiging uit', async () => {
   assert.notEqual(n.status, 200, 'bevestigen wat de opslag niet heeft, is de fout zelf');
   assert.ok(n.status >= 500, 'dit is geen invoerfout van het lid maar een opslagfout (kreeg ' + n.status + ')');
   assert.equal(n.body.ok, undefined, 'geen ok bij een mislukte commit');
-  assert.match(String(n.body.error || ''), /niet vastgelegd/,
-    'het lid hoort te horen dat het niet vastligt, niet alleen dat er "iets" misging');
+  assert.match(String(n.body.error || ''), /opslag.*niet bevestigd/, 'de ontbrekende opslagbevestiging moet expliciet zijn');
+  assert.match(n.body.error, /kan al zijn uitgevoerd/, 'een onbevestigde commit bewijst niet dat de wijziging ontbreekt');
+  assert.doesNotMatch(n.body.error, /Dit is niet vastgelegd|probeer het zo nog/, 'geen blinde herhaling aanraden');
 });
 
 test('4. de leugen raakt de SCHRIJFkant, niet de hele server', async () => {

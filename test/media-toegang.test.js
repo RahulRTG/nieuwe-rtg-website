@@ -233,7 +233,7 @@ test('een link van de ene server opent op de andere, en niet onder een ander RTG
     const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-media-tweede-'));
     fs.mkdirSync(path.join(map, 'media'));
     fs.copyFileSync(path.join(TMP, 'media', naam), path.join(map, 'media', naam));
-    const twee = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: map, RTG_ENC_KEY: ENC, RTG_SECRET_KEY: secret } });
+    const twee = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: map, RTG_STORE: 'json', RTG_ENC_KEY: ENC, RTG_SECRET_KEY: secret } });
     try {
       const r = await fetch(twee.base + src);
       assert.equal(r.status, status, 'met ' + secret.slice(0, 4) + '...');
@@ -430,7 +430,8 @@ test('beide servicewerkers cachen /media niet en ruimen oud mediabeeld op', asyn
     const cache = { keys: async () => oud, delete: async r => { acties.push(['wis', r.url]); },
       put: async r => { acties.push(['bewaar', r.url]); } };
     require('node:vm').runInNewContext(bron, {
-      self: { addEventListener: (naam, fn) => { handlers[naam] = fn; }, clients: { claim() {} }, RTGPassAssets() {} },
+      self: { addEventListener: (naam, fn) => { handlers[naam] = fn; }, clients: { claim() {} }, RTGPassAssets() {},
+        RTGCacheResponse: async (naam, vraag, res) => { await cache.put(vraag); return res; } },
       location: { origin }, URL, Request, Response, importScripts() {},
       caches: { keys: async () => [], open: async () => cache, match: async () => null },
       fetch: async req => { acties.push(['netwerk', req.url]); return new Response('openbare inhoud'); }

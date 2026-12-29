@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { browserOpties, geenBrowser, laadPlaywright, startServer, stop, pasAppAdres } = require('./helper');
+const { browserOpties, geenBrowser, laadPlaywright, startServer, stop, pasAppAdres, wachtOpRust } = require('./helper');
 const edgeCore = require('../public/shared/rtg-adaptive-edge-core.js');
 const pw = laadPlaywright();
 
@@ -294,7 +294,7 @@ test('Edge voert appbediening uit, controleert actuele beschikbaarheid en sluit 
     }, account.token);
     const page = await context.newPage();
     await page.goto(await pasAppAdres(base, account.token), { waitUntil: 'domcontentloaded' });
-    await page.locator('.ds-edge-command__lips').waitFor({state:'visible'});
+    await page.locator('.ds-edge--gast .ds-edge__mond').waitFor();
     await page.waitForSelector('#rtgCommand[data-stand="open"]');
     await page.waitForSelector('body[data-rtg-adaptive-ready="true"]');
     assert.equal(await page.locator('.cmd-balk').isVisible(), false);
@@ -434,8 +434,11 @@ test('de balk flikkert niet bij een scroll van de software, en een wiel werkt zo
       try {
         await page.setViewportSize({ width: 390, height: 480 });
         await page.goto(base + '/apps/reisboek.html', { waitUntil: 'domcontentloaded' });
-        await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]');
+        await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]', { state: 'attached' });
         await page.waitForSelector('#inhoud .ds-status__titel');
+        /* De Edge leest opgehaalde inhoud hoogstens vier keer per seconde; pas
+           als dat verwerkt is, meet deze proef alleen de scroll. */
+        await wachtOpRust(page, '.ds-edge', { rondes: 5 });
         const m = await page.evaluate(async () => {
           const edge = document.querySelector('.ds-edge'), voor = edge.getBoundingClientRect().bottom;
           let mutaties = 0;
@@ -453,22 +456,32 @@ test('de balk flikkert niet bij een scroll van de software, en een wiel werkt zo
     });
 
     /* TravelOS staat op het RTG Design System: daar is de ds-Edge de ene rand,
-       zonder Edge 2 en zonder verkleinstanden. Wat deze proef op reizen bewaakte
-       (een echt wiel scrolt de pagina en de onderste bediening blijft er,
-       vast en bereikbaar), eist hij daarom van de ds-Edge. */
-    await t.test('reizen: een wiel omlaag scrolt, en de ds-Edge blijft vast staan', async () => {
+       zonder Edge 2. Sinds het eigenaarsbesluit van 22 december 2026 (EDGE.md
+       par. 15) trekt hij zich bij het lezen terug tot de lippen. Bewaakt
+       wordt dat de bediening er blijft: de lippen staan in beeld op dezelfde
+       rand, een tik geeft de hele balk, en verder lezen sluit hem weer. */
+    await t.test('reizen: een wiel omlaag scrolt, de ds-Edge rust op de lippen en opent met een tik', async () => {
       const page = await context.newPage();
       try {
         await page.goto(base + '/apps/reizen.html', { waitUntil: 'domcontentloaded' });
-        await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]');
+        await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]', { state: 'attached' });
         assert.equal(await page.locator('.rtg-adaptive-edge').count(), 0, 'op reizen draait geen tweede, oude Edge');
-        const voor = await page.locator('.ds-edge__balk').boundingBox();
+        const lippen = page.locator('.ds-edge__mond');
+        await lippen.waitFor();
+        const voor = await lippen.boundingBox();
         await page.mouse.move(195, 420);
         await page.mouse.wheel(0, 700);
         await page.waitForFunction(() => scrollY > 50);
+        const mond = await lippen.boundingBox();
+        assert.ok(mond.height >= 44 && mond.y + mond.height <= page.viewportSize().height, 'de lippen vielen uit beeld');
+        assert.ok(Math.abs(mond.y - voor.y) < 1, 'de lippen bewogen bij het wiel: ' + JSON.stringify([voor, mond]));
+        await lippen.click();
         const na = await page.locator('.ds-edge__balk').boundingBox();
-        assert.ok(Math.abs(na.y - voor.y) < 1 && na.height >= 63.5, 'de Edge bewoog of kromp bij het wiel: ' + JSON.stringify([voor, na]));
-        assert.ok(na.y + na.height <= page.viewportSize().height, 'de Edge viel uit beeld');
+        assert.ok(na.height >= 63.5 && na.y + na.height <= page.viewportSize().height, 'de balk viel uit beeld');
+        await page.evaluate(() => document.activeElement.blur());
+        await page.mouse.move(195, 420);
+        await page.mouse.wheel(0, 100);
+        await page.waitForSelector('.ds-edge[data-ds-edge-stand="dicht"]');
       } finally { await page.close(); }
     });
 

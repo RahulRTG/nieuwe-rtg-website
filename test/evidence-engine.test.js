@@ -322,6 +322,28 @@ test('de gebundelde adversarial runner kan geen rood onderdeel verbergen', () =>
   assert.throws(() => evidenceGate.controleer({ ...groen, gluur: 'failure' }), /gluur=failure/);
 });
 
+/* DE NAMEN DIE DE POORT LEEST, KOMEN UIT CI.YML. De adversarial-poort geeft
+   per proef `--naam=${{ steps.<id>.outcome }}` mee, en scripts/lib/jobreplay.js
+   vult die in met de uitkomst van de stap die in de replay echt liep. Elke naam
+   is wat controleer() eist en niets meer, elk id een eerdere stap van dezelfde
+   job met continue-on-error, en een proef die niet liep (skipped, cancelled,
+   of een uitkomst die ontbreekt) is nooit groen. */
+test('de adversarial-poort leest de uitkomst van precies de proeven uit ci.yml', () => {
+  const W = require('../scripts/lib/werkstroom');
+  const job = W.werkstromen().find(w => w.bestand === 'ci.yml').doc.jobs.adversarial;
+  const i = job.steps.findIndex(s => typeof s.run === 'string' && /evidence-gate\.js --mode=adversarial/.test(s.run));
+  assert.ok(i > 0, 'de poort staat in ci.yml#adversarial');
+  assert.equal(job.steps[i].if, 'always()', 'de poort draait ook na een zakker');
+  const args = [...job.steps[i].run.matchAll(/--([\w-]+)=\$\{\{\s*steps\.([\w-]+)\.outcome\s*\}\}/g)].map(m => [m[1], m[2]]);
+  const proeven = job.steps.slice(0, i).filter(s => s.id);
+  assert.deepEqual(args.map(([, id]) => id), proeven.map(s => s.id));
+  assert.ok(proeven.every(s => String(s['continue-on-error']) === 'true'), 'elke proef met continue-on-error');
+  const groen = Object.fromEntries([['mode', 'adversarial']].concat(args.map(([naam]) => [naam, 'success'])));
+  assert.match(evidenceGate.controleer(groen), /adversarial bewijs/);
+  for (const [naam] of args) for (const anders of ['failure', 'skipped', 'cancelled', '', undefined])
+    assert.throws(() => evidenceGate.controleer({ ...groen, [naam]: anders }), new RegExp(naam + '='), naam + '=' + anders);
+});
+
 test('warme browserfabriek ruimt contexten op zonder het gedeelde proces te sluiten', async () => {
   let verbonden = null, browserDicht = 0, geisoleerd = 0;
   const browser = {

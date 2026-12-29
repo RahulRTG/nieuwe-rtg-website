@@ -92,6 +92,7 @@ Object.assign(SLEUTELS,
   require('./idemsleutels-praktijk').SLEUTELS,
   require('./idemsleutels-beelden').SLEUTELS,
   require('./idemsleutels-document').SLEUTELS,
+  require('./idemsleutels-continuity').SLEUTELS,
   require('./idemsleutels-basis').SLEUTELS,
   /* De vijf dubbeltikken uit de leesronde van 13 september; zie de kop daar. */
   require('./idemsleutels-afleidrest').SLEUTELS,

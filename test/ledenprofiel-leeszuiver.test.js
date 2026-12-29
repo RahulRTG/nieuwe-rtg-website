@@ -38,7 +38,9 @@ test('lege Rahul- en zorgprofielen lezen schept geen persoonlijke dossiers', () 
   const zorg = require('../server/kern/gastzorg')({ db, save, schoon });
   const f = require('../server/kern/fluister')({ db, save, schoon, notify: (...a) => meldingen.push(a) });
   assert.equal(zorg.zorgVoor('user-1'), null);
-  assert.deepEqual(f.fluisterProfiel('user-1'), { ok: true, weetjes: [], top: [], seintjes: [], gesprek: 0 });
+  const { wisVersie, ...profiel } = f.fluisterProfiel('user-1');
+  assert.match(wisVersie, /^[0-9a-f]{64}$/);
+  assert.deepEqual(profiel, { ok: true, weetjes: [], top: [], seintjes: [], gesprek: 0 });
   assert.deepEqual(f.fluisterPush('user-1'), { ok: true, gepusht: 0 });
   assert.deepEqual(db.data, {}); assert.deepEqual(meldingen, []);
 });

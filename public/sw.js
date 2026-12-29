@@ -1,12 +1,24 @@
 /* RTG app-schil: network-first, met een offline vangnet. */
 /* Schilhash: draai npm run swcache na een wijziging. */
-const CACHE = 'rtg-app-41ef7773';
+const CACHE = 'rtg-app-1cdb1dbc';
 const SHELL = [
-  '/shared/command/surfaces.js', '/shared/edge/brand.js', '/shared/edge/navigation.js', '/shared/edge/command-center.js', '/shared/edge/communication.js',
+  '/shared/sw-response-cache.js',
+  '/shared/command/surfaces.js', '/shared/edge/brand.js', '/shared/edge/command-center.js',
+  '/shared/edge/communication.js',
   '/shared/sw-edge-assets.js', '/ds/edge.assets.json', '/images/brand/owner-20261114/lips-transparent-v1.png',
   '/images/brand/edge-painted-20261114/texture.jpg',
   '/shared/interface/module-sdk.js',
   '/shared/interface/workspace-world-catalog.js',
+  '/shared/interface/workspace-directory.js',
+  '/shared/interface/workspace-drop-schema.js',
+  '/shared/interface/workspace-drop-flow.js',
+  '/shared/interface/workspace-drop-receiver.js',
+  '/shared/interface/workspace-drop-view.js',
+  '/shared/interface/workspace-drop-panel.js',
+  '/shared/interface/workspace-recovery.js',
+  '/shared/interface/workspace-continuity.js',
+  '/shared/interface/workspace-composer.js',
+
   '/shared/interface/workspace-registries.js',
   '/shared/interface/workspace-session.js',
   '/shared/experience-intent.js',
@@ -73,22 +85,19 @@ const SHELL = [
   '/images/worlds/heritage/foundation-heritage-v2.jpg',
   '/fonts/aFTQ7PxzY382XsXX63LUYJSKSKjWXFBP.woff2',
   '/fonts/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7W0Q5nw.woff2',
-  /* De drie installeerbare passen starten met een betekenisvolle query. Die
-     adressen staan daarom exact in de schil: ze mogen offline niet naar de
-     kale Home worden omgebogen, maar moeten bij de eerste start wel openen. */
+  /* Pasquery's hebben eigen betekenis: cache het exacte adres, ook offline. */
   '/apps/app.html?pas=rtg', '/apps/app.html?pas=lifestyle', '/apps/app.html?pas=business',
   '/apps/app-main.js', '/apps/spelen.html', '/shared/verbinding.js',
   '/shared/interface/second-screen.css', '/shared/interface/workspace-components.css', '/shared/interface/second-screen-personal.css', '/shared/interface/workspace-empty.js', '/shared/interface/second-screen-modules.js',
   '/shared/interface/modules/context.js', '/shared/interface/modules/work-view.js', '/shared/interface/modules/work-edge.js', '/shared/interface/modules/work.js',
   '/shared/interface/second-screen.js', '/shared/interface/second-screen-personal.js', '/manifest.webmanifest', '/icon.svg',
-
   '/shared/i18n.js',
   '/shared/taalschil/zh.json', '/shared/taalschil/hi.json', '/shared/taalschil/es.json',
   '/shared/taalschil/ar.json', '/shared/taalschil/bn.json', '/shared/taalschil/pt.json',
   '/shared/taalschil/ru.json', '/shared/taalschil/ja.json', '/shared/taalschil/fr.json',
   '/shared/taalschil/en.json'];
 
-importScripts('/shared/sw-pass-assets.js', '/shared/sw-edge-assets.js');
+importScripts('/shared/sw-response-cache.js', '/shared/sw-pass-assets.js', '/shared/sw-edge-assets.js');
 self.RTGPassAssets(CACHE);
 
 self.addEventListener('install', e => {
@@ -106,27 +115,16 @@ self.addEventListener('activate', e => {
 
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
-  if (e.request.method !== 'GET' || url.origin !== location.origin || url.pathname.includes('/api/') || url.pathname.startsWith('/media/') || url.pathname.startsWith('/appcel/')) return;
+  if (e.request.method !== 'GET' || e.request.headers.has('authorization') || url.origin !== location.origin || url.pathname.includes('/api/') || url.pathname.startsWith('/media/') || url.pathname.startsWith('/appcel/')) return;
+  const bewaar = res => self.RTGCacheResponse(CACHE, e.request, res);
   // Iconen en manifests veranderen zelden: die mogen uit de cache komen.
   const staticAsset = /^\/(icons|manifests)\//.test(url.pathname) || url.pathname === '/icon.svg';
   e.respondWith(
     staticAsset
       ? caches.match(e.request).then(hit => hit ||
-          fetch(e.request).then(res => {
-            const copy = res.clone();
-            caches.open(CACHE).then(c => c.put(e.request, copy));
-            return res;
-          }))
+          fetch(e.request).then(bewaar)).catch(() => Response.error())
 
-      : fetch(new Request(e.request, { cache: 'no-cache' })).then(res => {
-          // alleen goede antwoorden bewaren: een 503 van een failover die hier
-          // belandt, wordt anders voor altijd het "vangnet" van deze URL
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE).then(c => c.put(e.request, copy));
-          }
-          return res;
-        }).catch(() => {
+      : fetch(new Request(e.request, { cache: 'no-cache' })).then(bewaar).catch(() => {
           /* Alleen een vingerafdruk op JS/CSS mag naar het kale, vooraf
              gecachete adres terugvallen. Query's als ?magnaat=1, ?bel= en
              ?pas= zijn semantische documenten en mogen nooit worden gealiasd. */
@@ -134,10 +132,7 @@ self.addEventListener('fetch', e => {
             Array.from(url.searchParams.keys()).every(k => k === 'v');
           return caches.match(e.request).then(hit => hit || (vinger ? caches.match(url.pathname) : null)).then(hit => {
             if (hit) return hit;
-            // Alleen een echte pagina-navigatie mag op het beginscherm
-            // terugvallen. Elke andere mislukte GET (een script, een fetch
-            // vanuit een app) kreeg hier ook app.html terug bij elke
-            // netwerkhapering, en een script-URL kreeg HTML als JavaScript.
+            // Alleen paginanavigatie valt terug op app.html, nooit scripts of fetches.
             if (e.request.mode === 'navigate' && !url.search) return caches.match('/apps/app.html');
             return Response.error();
           });

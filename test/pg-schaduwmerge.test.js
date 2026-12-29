@@ -195,3 +195,34 @@ test('echte onbetwiste beheerstanden en nieuwe regels blijven geldig, inclusief 
     assert.deepEqual(voeg({}, {}, o), o);
   }
 });
+
+/* GELD: twee servers die tegelijk hetzelfde bedrag bijschrijven komen op dezelfde
+   eindstand uit. Dat is niet dezelfde wijziging: er zijn er twee. */
+test('gelijke geldmutaties van twee servers vallen nooit stil samen tot een', () => {
+  const saldi = (o, h, b = { 'partner:X': 100 }) => voegVeilig(b, o, h, 'paySaldi');
+  conflict(() => saldi({ 'partner:X': 200 }, { 'partner:X': 200 }));
+  conflict(() => saldi({ 'partner:X': 200 }, { 'partner:X': 250 }));
+  conflict(() => saldi({ 'partner:Y': 50 }, { 'partner:Y': 50 }, {}));
+  assert.deepEqual(saldi({ 'partner:X': 200 }, { 'partner:X': 100, 'partner:Y': 5 }), { 'partner:X': 200, 'partner:Y': 5 });
+  assert.deepEqual(saldi({ 'partner:X': 100 }, { 'partner:X': 100 }), { 'partner:X': 100 }, 'niets veranderd is geen botsing');
+  assert.deepEqual(voegVeilig(undefined, { a: 0 }, { a: 0 }, 'paySaldi'), { a: 0 }, 'dezelfde beginstand op twee servers');
+  assert.deepEqual(voegVeilig({ n: 1 }, { n: 2 }, { n: 2 }, 'instellingen'), { n: 2 }, 'buiten geld blijft de regel zoals hij was');
+});
+
+test('Directpay: twee gelijktijdige ontvangsten tellen beide, ook bij hetzelfde bedrag', () => {
+  const voegD = (k, b, o, h) => voegBijzonderSamen(k, b, o, h);
+  const stand = (som, aantal, uitbetaald = 0) => ({ MAISON: { som, aantal, uitbetaald } });
+  assert.deepEqual(voegD('directOntvangsten', stand(731, 1), stand(1462, 2), stand(1462, 2)), stand(2193, 3));
+  assert.deepEqual(voegD('directOntvangsten', stand(731, 1), stand(1462, 2), stand(831, 2)), stand(1562, 3));
+  assert.deepEqual(voegD('directOntvangsten', {}, stand(731, 1), stand(731, 1)), stand(1462, 2), 'eerste betaling aan een zaak');
+  assert.deepEqual(voegD('directOntvangsten', stand(731, 1), stand(731, 1), stand(1462, 2)), stand(1462, 2));
+  // LISTEN zet de lokale wijziging op de nieuwe basis; de commit erna telt niets dubbel.
+  const na = voegD('directOntvangsten', stand(731, 1), stand(1462, 2), stand(1462, 2));
+  assert.deepEqual(voegD('directOntvangsten', stand(1462, 2), na, stand(1462, 2)), na);
+  conflict(() => voegD('directOntvangsten', stand(900, 2), stand(900, 2, 900), stand(900, 2, 900)));
+  conflict(() => voegD('directOntvangsten', stand(900, 2), stand(100, 1), stand(950, 3)));
+  const r = (ref, bedrag = 731) => ({ ref, bedrag });
+  assert.deepEqual(voegD('directBetalingen', [r('A')], [r('B'), r('A')], [r('C'), r('A')]).map(x => x.ref), ['B', 'C', 'A']);
+  conflict(() => voegD('directBetalingen', [r('A')], [r('A', 1)], [r('A', 2)]));
+  assert.equal(voegD('directBetalingen', [], [{ bedrag: 1 }], [r('A')]), null, 'zonder nummer geldt de strenge regel');
+});

@@ -60,11 +60,13 @@ module.exports = function hangRoutesOp(kern) {
     .split(',').map(s => s.trim()).filter(s => s && s !== '-'); // '-' = bewust geen domeinen (vloot)
   for (const naam of gekozenDomeinen) {
     if (!ALLE_DOMEINEN.includes(naam)) { console.warn('[start] onbekend domein overgeslagen:', naam); continue; }
-    // Alleen de twee privacyhandelingen en de rest van een wissing; member krijgt geen aanvraagmotor.
+    // Alleen de privacyhandelingen en de rest van een wissing; member krijgt geen aanvraagmotor en geen luchthaven.
     const aanvraagPrivacy = naam === 'member' ? Object.freeze({
-      rest: require('./vergeetrest')(kern),
+      rest: require('./vergeetrest')(kern), oudeTransacties: require('./vergeettransacties')(kern).lees,
       controleerAanmeldingOntvangsten: kern.aanmeldingen.controleerOntvangstRedactie,
-      redigeerAanmeldingOntvangsten: kern.aanmeldingen.redigeerOntvangsten
+      redigeerAanmeldingOntvangsten: kern.aanmeldingen.redigeerOntvangsten,
+      luchtVergeetLid: kern.lucht.luchtVergeetLid,
+      herstelStop: key => [kern.ervaringLid.tafelHerstel, kern.verblijfHerstel].forEach(h => h.stop(key))
     }) : undefined;
     require('../routes/' + naam)(grens(naam), aanvraagPrivacy);
   }
@@ -138,7 +140,7 @@ module.exports = function hangRoutesOp(kern) {
   /* De wervingslink /werken/<code>: een werkgever nodigt iemand uit die nog
      geen RTG-account heeft, langs dezelfde uitnodiging als de kassacode van
      routes/supplier/werving. */
-  Object.assign(kern, require('../routes/werving')(grens('werving')));
+  require('../routes/werving')(grens('werving'));
 
   /* De rest -- de kern-aanbouw met de routers die erbij horen -- staat in
      ./aanbouw.js. Daar wordt de kern nog VERDER gevuld (Object.assign) en

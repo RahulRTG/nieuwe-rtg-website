@@ -1,5 +1,5 @@
 {
-  "stempel": "2026-11-12",
+  "stempel": "2026-12-27",
   "uitleg": "Per lezer van db.data.rides: wat hij eruit haalt en of de opdrachtwereld dat kan leveren. Geschreven vóór de migratie, zodat die niet wordt geraden. Zie MAATSTAF.md par. 7.5.",
   "blokkade": {
     "stand": "opgeheven",
@@ -13,7 +13,7 @@
   },
   "telling": {
     "bestanden": 23,
-    "treffers": 40,
+    "treffers": 41,
     "schrijver": 2,
     "stand": 7,
     "historie": 10,
@@ -27,7 +27,7 @@
     "schrijver": [
       {
         "bestand": "server/kern/lidacties/ritten.js",
-        "treffers": 3,
+        "treffers": 4,
         "wat": "maakt de rit (unshift), geeft bestaande referenties door aan de pure botsingscontrole en zoekt hem terug om te betalen",
         "naOmzetting": "de opdracht eerst, de rit-rij als afgeleide; ook historische betaalde referenties blijven nodig om een dubbele object- en betaalidentiteit uit te sluiten"
       },

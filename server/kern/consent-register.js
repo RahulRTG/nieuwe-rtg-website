@@ -63,6 +63,9 @@
    en van alle negen is vastgesteld welke van de twee het is; een restpost zou
    binnen een jaar de plek zijn waar een nieuwe laag stil in verdwijnt. */
 const LAGEN = [
+  { id: 'rtg-drop', naam: 'RTG Drop: synthetische overdrachten', richting: 'ziet', gedekt: true,
+    doel: 'Een vast synthetisch proefdocument gecontroleerd aanbieden en alleen-lezen delen.',
+    termijn: 'venster' },
   { id: 'care-intake', naam: 'Medische context bij een zorgaanbieder', richting: 'ziet', gedekt: true,
     doel: 'Zodat deze zorgaanbieder u kan behandelen zonder dat u uw verhaal opnieuw hoeft te doen.',
     termijn: 'venster' },
@@ -78,6 +81,9 @@ const LAGEN = [
     termijn: 'venster' },
   { id: 'rtgid-machtiging', naam: 'Mensen die namens u mogen inloggen', richting: 'doet', gedekt: true,
     doel: 'Zodat iemand die u vertrouwt iets voor u kan regelen als u dat zelf niet kunt.',
+    termijn: 'venster' },
+  { id: 'reispolis', naam: 'Uw gekoppelde reisverzekeraar', richting: 'ziet', gedekt: true,
+    doel: 'Zodat uw verzekeraar tijdens een verstoring kan zeggen wat gedekt is, als u hem dat vraagt, en daarna ziet welke vlucht u koos.',
     termijn: 'venster' },
   /* GEVONDEN OP 31 AUGUSTUS 2026, en het was precies de fout waar de kop van dit
      bestand voor waarschuwt: een zaak die uw ECHTE NAAM mag opvragen

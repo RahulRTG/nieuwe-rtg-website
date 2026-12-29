@@ -26,7 +26,7 @@ module.exports = ({ kijk, save, slug, publiek, rijp, meting, vindbaar }) => {
      betalen. `waarom` zegt per resultaat waar het raakte.
 
      Zoeken TELT, zonder zoeker (./webmaker-vindbaar.js): welke sites
-     verschenen, of dat de opdracht niets opleverde. */
+     verschenen. Vrije zoektekst gaat niet naar de opslag. */
   const GEWICHT = { titel: 30, adres: 20, trefwoord: 15, beschrijving: 5 };
   function zoek(q) {
     const z = String(q || '').toLowerCase().replace(/\s+/g, ' ').trim();
@@ -55,7 +55,7 @@ module.exports = ({ kijk, save, slug, publiek, rijp, meting, vindbaar }) => {
     }
     uit.sort((a, b) => b.score - a.score || (a.d.titel || '').localeCompare(b.d.titel || ''));
     const top = uit.slice(0, 20);
-    if (vindbaar) { vindbaar.telZoek(z, top.map(r => r.d.id)); save(); }
+    if (vindbaar) { vindbaar.telZoek(top.map(r => r.d.id)); save(); }
     return top.map(r => ({ adres: r.d.adres, titel: r.d.titel, bezoeken: r.d.bezoeken || 0, waarom: r.waarom,
       beschrijving: (vindbaar && vindbaar.van(r.d.id) || {}).beschrijving || '' }));
   }

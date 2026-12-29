@@ -11,9 +11,9 @@
    maand twee antwoorden (LAT-regel 4). */
 'use strict';
 
-module.exports = ({ bak, save, bewerkCollectie, crypto, nu, schoon }) => {
-
-  const mijn = (key) => (bak().items || []).filter(x => x.key === key).slice(0, 100);
+module.exports = ({ bak, kijk, save, bewerkCollectie, crypto, nu, schoon }) => {
+  /* Opvragen maakt niets aan (kern/eigencollectie.js); schrijven gaat via bak(). */
+  const mijn = (key) => (kijk().items || []).filter(x => x.key === key).slice(0, 100);
 
   /* Weghalen mag altijd: wie zijn reis hier onderbrengt, moet hem er ook weer
      uit kunnen halen. Het bewijsstuk zelf blijft in de eigen kluis staan -- dat

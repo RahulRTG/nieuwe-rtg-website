@@ -17,7 +17,12 @@ const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-campagnes-'));
 const ENV = { SMTP_URL: '', RTG_DATA_DIR: TMP, RTG_ENC_KEY: 'test-encryptiesleutel-1234567890' };
 const NOG_NIET = 'nog geen 5 boekingen, nog geen 5 reserveringen';
 let srv, base, lid, fuego, fuegoMw, kik;
-const dagPlus = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+/* Alleen werkdagen: de agenda van een zaak is in het weekend dicht (kern/vakwerk/tijdvakken). */
+const dagPlus = (n) => {
+  const d = new Date();
+  while (n > 0) { d.setUTCDate(d.getUTCDate() + 1); if (d.getUTCDay() % 6) n--; }
+  return d.toISOString().slice(0, 10);
+};
 function api(pad, body, token) {
   const h = { 'Content-Type': 'application/json' };
   if (token) h.Authorization = 'Bearer ' + token;
@@ -56,10 +61,10 @@ test('1. een campagnelink telt een boeking in de Mall, alleen als totaal', async
   const code = m.body.campagne.code;
   assert.equal(m.body.campagne.link, '/apps/mall.html?zaak=FUEGO&campagne=' + code);
   const voor = (await api('/api/supplier/marketing/analyse/campagnes', {}, fuego)).body;
-  const b = await api('/api/booking/request', { supplierCode: 'FUEGO', serviceId: 's1', date: dagPlus(3), time: '19:00', campagne: code }, lid);
+  const b = await api('/api/booking/request', { supplierCode: 'FUEGO', serviceId: 's1', date: dagPlus(3), time: '11:00', campagne: code }, lid);
   assert.equal(b.status, 200, JSON.stringify(b.body));
   assert.equal(JSON.stringify(b.body.boeking).includes(code), false, 'op de boeking komt geen campagne');
-  await api('/api/booking/request', { supplierCode: 'FUEGO', serviceId: 's1', date: dagPlus(4), time: '19:00' }, lid);
+  await api('/api/booking/request', { supplierCode: 'FUEGO', serviceId: 's1', date: dagPlus(4), time: '11:00' }, lid);
   const l = await api('/api/supplier/marketing/analyse/campagnes', {}, fuego);
   assert.deepEqual(l.body.campagnes.map((c) => [c.naam, c.boeking, c.reservering, c.tekst]), [['Najaarsactie', null, null, NOG_NIET]]);
   assert.deepEqual(l.body, voor, 'naast de nieuwe boeking met codenaam verspringt er niets');

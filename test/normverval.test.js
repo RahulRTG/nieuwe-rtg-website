@@ -448,3 +448,63 @@ test('overgang leest uitsluitend de genoemde meter en ondersteunt decimale komma
     { van: 64.8, naar: 97.9 });
   assert.equal(verval.overgang({ meter: 'p99MsExtra 1 -> 2' }, 'p99Ms'), null, 'geen deelwoordmatch');
 });
+
+
+test('verlopen prestatieschuld krijgt volledige gestructureerde bevindingen zonder de rode exit te veranderen', () => {
+  const R = require('../scripts/lib/voorbereidingsrapport');
+  const historisch = JSON.parse(fs.readFileSync(path.join(__dirname, '../NORM.json'))).notities
+    .filter(n => n?.soort === 'schuld' && ['p99Ms', 'eventLoopP99Ms'].includes(n.sleutel));
+  assert.equal(historisch.length, 3);
+  metRepo(h => {
+    const basis = commitGrond(h, { prestatie: { p99Ms: 144, eventLoopP99Ms: 64.8 } });
+    h.schrijfNorm(grond({ prestatie: { p99Ms: 233, eventLoopP99Ms: 97.9 }, notities: historisch }));
+    const pad = path.join(h.map, 'verval.json');
+    const uit = h.draai('2026-12-20', '--basis', basis, '--rapport', pad);
+    assert.equal(uit.code, 1, uit.uit);
+    const normBytes = fs.readFileSync(path.join(h.map, 'NORM.json'));
+    const verval = JSON.parse(fs.readFileSync(pad));
+    const open = R.afhankelijkheden(verval, normBytes, '2026-12-20');
+    assert.equal(open.length, 3);
+    assert.equal(open.filter(n => n.sleutel === 'p99Ms').length, 2);
+    assert.ok(open.every(n => n.stand === 'ROOD_WACHT_OP_METING'));
+    for (const verander of [v => v.fouten.pop(), v => v.fouten.push({ code: 'BRONFOUT' }),
+      v => { v.fouten[0].code = 'BRONFOUT'; }, v => { v.fouten[0].schuld.nu = 144; },
+      v => { v.fouten[0].schuld.notitie.reden = 'andere schuld'; }, v => { v.normHash = 'f'.repeat(64); }]) {
+      const v = structuredClone(verval); verander(v);
+      assert.throws(() => R.afhankelijkheden(v, normBytes, '2026-12-20'));
+    }
+    const verschoven = JSON.parse(normBytes);
+    verschoven.notities[0].vervalt = '2099-12-31';
+    const andereBytes = Buffer.from(JSON.stringify(verschoven));
+    assert.throws(() => R.afhankelijkheden({ ...verval, normHash: R.hash(andereBytes) }, andereBytes, '2026-12-20'),
+      /schuldobjecten/);
+    fs.unlinkSync(pad);
+    const ongeldig = h.draai('2026-12-20', '--basis', 'bestaat-niet', '--rapport', pad);
+    assert.equal(ongeldig.code, 2);
+    assert.equal(fs.existsSync(pad), false, 'een ongecontroleerde basis levert geen bruikbaar rapport');
+  });
+});
+
+/* DE HELE UITVOER, OOK AAN EEN PIJP (herstelronde 5). In een pijp of een
+   socket schrijft node stdout asynchroon, en process.exit() wacht niet tot
+   wat nog in de wachtrij staat, weg is. Met `process.exit(main())` kapte hij
+   zijn uitslag zo af zodra de lezer achterbleef: test/ci-lokaal.test.js zag in
+   een volle ronde de uitvoer na regel 181 van 273 ophouden (rond 16 KB). Hier
+   is een trage lezer nagebootst: een haak voor het script laat elke write op
+   stdout een beurt van de lus wachten. Wie zijn uitslag zet en de lus laat
+   leeglopen, levert dan alles; wie process.exit() roept, niets meer. */
+test('hij levert zijn hele uitvoer, ook aan een lezer die achterblijft', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-normverval-traag-'));
+  try {
+    const haak = path.join(dir, 'traag.js');
+    fs.writeFileSync(haak, 'const w = process.stdout.write.bind(process.stdout);\n' +
+      'process.stdout.write = (deel, ...rest) => { setImmediate(() => w(deel, ...rest)); return true; };\n');
+    const env = Object.assign({}, process.env, { RTG_VERVAL_VANDAAG: '2026-06-01' });
+    const direct = cp.spawnSync(process.execPath, [SCRIPT], { cwd: path.join(__dirname, '..'), encoding: 'utf8', env });
+    const traag = cp.spawnSync(process.execPath, ['-r', haak, SCRIPT], { cwd: path.join(__dirname, '..'), encoding: 'utf8', env });
+    assert.ok(direct.stdout.length > 1000, 'er is uitvoer om te verliezen');
+    assert.equal(traag.status, direct.status);
+    assert.equal(traag.stdout.length, direct.stdout.length, 'de trage lezer krijgt alles');
+    assert.equal(traag.stdout, direct.stdout);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});

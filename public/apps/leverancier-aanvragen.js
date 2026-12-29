@@ -61,6 +61,7 @@ async function teken() {
         (mijn.prijs ? '<div class="ds-meta meta">' + euro(mijn.prijs) + '</div>' : '') +
         (mijn.gekozen ? '<div class="ds-meta meta goed">Gekozen. Behandel de aanvraag en leg uw antwoord vast.</div>'
           : '<div class="ds-meta meta">Uw reactie staat er; u kunt hem hieronder wijzigen.</div>') + '</div>' : '') +
+      (a.offerte ? '<p>Offerte ' + esc(a.offerte.id) + ' · ' + esc(a.offerte.status) + '. <a href="/apps/leverancier.html">Open de zaak-app</a> en kies Vandaag → Offertes om het voorstel te behandelen.</p>' : '') +
       '<div class="ds-handelingen aanvraag-acties rij"></div>' +
       (a.resultaat ? '<p>Uw antwoord: ' + esc(a.resultaat.tekst) + '</p>' : '') +
       ((a.acties || []).some(x => x.id === 'reageer') ? '<div class="ds-handelingen rij">' +

@@ -27,7 +27,8 @@ module.exports = (ctx) => {
   function cockpit() {
     seed();
     const d = vandaag();
-    const vandaagV = vluchten().filter(v => v.datum === d);
+    /* Wat door een vertraging pas vandaag gaat, hoort er ook bij. */
+    const vandaagV = vluchten().filter(v => (v.datum === d || ctx.boardingPass.toegang.reisdag(v) === d) && v.soort !== 'elders');
     const signalen = [];
     for (const v of vandaagV) {
       if (v.soort === 'vertrek' && ['inchecken', 'boarding'].includes(v.status) && !draaiRond(v)) {
@@ -53,7 +54,7 @@ module.exports = (ctx) => {
       vluchtenVandaag: vandaagV.length,
       vertrokken: vandaagV.filter(v => v.status === 'vertrokken').length,
       geland: vandaagV.filter(v => ['geland', 'bagage-op-band', 'afgerond'].includes(v.status)).length,
-      vertraagd: vandaagV.filter(v => v.vertraging).length,
+      vertraagd: vandaagV.filter(v => (v.vertraging || {}).minuten).length,
       ingecheckt: L().boekingen.filter(b => b.status === 'ingecheckt').length,
       koffersInSysteem: L().koffers.filter(k => !['opgehaald'].includes(k.status)).length,
       koffersVermist: L().koffers.filter(k => k.status === 'vermist').length,

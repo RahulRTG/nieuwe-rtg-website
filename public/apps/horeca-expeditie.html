@@ -75,10 +75,24 @@
     </div>
     <p class="stil ds-horeca-meta ds-horeca-afstand ds-horeca-afstand">Zonder eigen tijd rekent het bord met een standaard per station. Wat hier staat, maakt het vertragingssignaal pas scherp.</p>
   </div>
+  <div class="kaart ds-kaart ds-horeca-kaart">
+    <div class="kop ds-horeca-kop">Bereidingsstappen per gerecht</div>
+    <div class="rij ds-horeca-rij">
+      <input class="veld ds-invoer" id="eStapGerecht" maxlength="80" placeholder="Gerecht" aria-label="Gerecht voor de stappen">
+      <button class="knop ds-knop ds-knop--klein" id="eStapToon" type="button">Toon</button>
+    </div>
+    <div class="rij ds-horeca-rij ds-horeca-afstand">
+      <input class="veld ds-invoer" id="eStapLijst" maxlength="400" placeholder="grill 8 aanbraden; warm 4 saus" aria-label="Stappen: station, minuten en wat, gescheiden door puntkomma">
+      <button class="knop ds-knop ds-knop--klein p" id="eStapZet" type="button">Vastleggen</button>
+      <button class="knop ds-knop ds-knop--klein" id="eStapWis" type="button">Wis stappen</button>
+    </div>
+    <p class="stil ds-horeca-meta ds-horeca-afstand">Per stap: station, minuten en wat er gebeurt, met een puntkomma ertussen. Het gerecht komt dan op het bord van elk station dat eraan werkt. Vastleggen en wissen kan alleen de manager.</p>
+  </div>
 </main>
 <div class="melding ds-melding" id="melding" role="status"></div>
 <script src="/shared/deur.js"></script>
 <script src="/apps/horeca/kern.js"></script>
+<script src="/apps/horeca/stappen.js"></script>
 <script src="/apps/horeca/expeditie.js"></script>
 <script src="/shared/schermbeeld.js" defer></script>
 <script src="/shared/metgezel.js" defer></script>

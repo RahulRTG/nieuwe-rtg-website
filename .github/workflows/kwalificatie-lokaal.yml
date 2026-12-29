@@ -1,7 +1,10 @@
 name: Kwalificatie lokaal (de Slotsuite-route werkt)
 # DE LOKALE ROUTE VAN DE RELEASEKWALIFICATIE, op een schone machine gedraaid.
-# scripts/kwalificatie.js --lokaal is wat de Slotsuite lokaal draait: dezelfde
-# bouw en voor-controle als release-image.yml, in een tijdelijke werkboom.
+# scripts/kwalificatie.js --lokaal is de korte route: dezelfde bouw en
+# voor-controle als release-image.yml, in een tijdelijke werkboom. De Slotsuite
+# draait de lange (--lokaal --afbouw: daarna ook de afbouw met de diensten van
+# de job en de na-controle), en daar zit precies deze route in; de afbouw
+# zelf past niet in deze job (geen diensten, geen browser, 40 minuten).
 # Een route die alleen op iemands laptop loopt, verrot ongemerkt; deze job
 # draait hem precies zoals een ontwikkelaar hem draait (geen extra vlaggen,
 # geen geheimen, geen registry) zodra er iets verandert waar hij van afhangt.
@@ -33,15 +36,29 @@ on:
       - DATALEK.md
       - scripts/kwalificatie.js
       - scripts/release-bewijs.js
+      - scripts/bron-release-bewijs.js
+      - scripts/imageherkomst.js
       - scripts/build.js
       - scripts/bundel.js
       - scripts/afbouw-slot.js
+      - scripts/registerklopt.js
+      - scripts/meetronde.js
+      - scripts/gezakte-toetsen.js
       - scripts/websitewaarheid.js
       - scripts/workspace-worlds.js
       - scripts/world-widgets.js
       - scripts/ast/**
       - scripts/lib/**
       - public/shared/rtg-world-identity.js
+      - server/config/connection-realtime-evidence.js
+      - server/config/evidence-runner-trust.js
+      - server/config/external-machine-evidence.js
+      - server/config/external-release-schema.js
+      - server/config/external-release.js
+      - server/config/release-trust.js
+      - server/kern/bewijsvlak/canon.js
+      - server/lib/canonieke-json.js
+      - server/lib/hybride-handtekening.js
       - server/kern/appcatalogus-data.js
       - server/kern/appcatalogus-rijen/**
       - server/kern/appgids.js
@@ -52,6 +69,7 @@ on:
       - server/kern/wereldroutes.js
       - server/kern/wereldroutes/**
       - .github/workflows/release-image.yml
+      - .github/workflows/voorbereiding.yml
       - .github/workflows/kwalificatie-lokaal.yml
   workflow_dispatch:
 permissions:
@@ -60,13 +78,23 @@ concurrency:
   group: kwalificatie-lokaal-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 jobs:
+  voorbereiding:
+    uses: ./.github/workflows/voorbereiding.yml
+    with:
+      candidate: ${{ github.sha }}
+      label: kwalificatie-lokaal
   lokaal:
+    needs: voorbereiding
     name: Kwalificatie --lokaal (bouw + voor-controle, zoals de Slotsuite)
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
+      # De hele geschiedenis, zoals release-image.yml: de route weigert een
+      # ondiepe clone (scripts/kwalificatie.js, lokaalMag), want haar
+      # tijdelijke werkboom is die van deze clone.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:

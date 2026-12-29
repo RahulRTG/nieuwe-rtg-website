@@ -3,7 +3,7 @@
    LUCHT, /api/lucht/* met het werktoken. Dit bestand draagt de inlog, de
    cockpit, de werkplekkeuze en security; vluchtleiding, platform en toren
    staan in luchthaven-bord.js, bagage, vip en de lounges in
-   luchthaven-loket.js. */
+   luchthaven-loket.js, de verkoop in luchthaven-verkoop.js. */
 (function (w) {
   'use strict';
   var R = w.RTGWerk, $ = R.$, esc = R.esc, item = R.item, knop = R.knop;
@@ -23,6 +23,7 @@
 
   var ROLLEN = [
     ['vluchtleiding', 'Vluchtleiding', 'het bord: lijnvluchten, privejets en helikopters'],
+    ['verkoop', 'Verkoop', 'stoelen, prijzen en de orders van reizigers'],
     ['platform', 'Platform', 'de draai, per categorie licht of volledig'],
     ['toren', 'Toren', 'klaring op een baan of een helipad'],
     ['bagage', 'Bagagekelder', 'de kofferketen, vermist en gevonden'],
@@ -68,11 +69,35 @@
   function veld(label, invoer) { return '<label class="ds-veldlabel">' + label + invoer + '</label>'; }
   function opties(lijst) { return lijst.map(function (o) { return '<option' + (o[1] ? ' value="' + o[0] + '"' : '') + '>' + (o[1] || o[0]) + '</option>'; }).join(''); }
 
+  /* De dag van een vlucht, in de taal van het scherm. */
+  function dag(d) { return /^\d{4}-\d{2}-\d{2}$/.test(d || '') ? new Intl.DateTimeFormat(document.documentElement.lang || 'nl', { weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(d + 'T12:00:00')) : esc(d); }
+  /* Een plek getypt als "breedte, lengte". Een lege helft is geen nul maar een
+     ontbrekend getal; de server weigert dat dan. */
+  function punt(t) { var x = String(t || '').split(',').map(function (s) { return s.trim() === '' ? NaN : Number(s); }); return x.length === 2 && !isNaN(x[0]) && !isNaN(x[1]) ? x : null; }
   function klik(waar, sel, doe) { $(waar).querySelectorAll(sel).forEach(function (b) { b.addEventListener('click', function () { doe(b); }); }); }
   function stap(p) { return p.catch(function (e) { meld(e.message); }); }
-  var L = { api: api, meld: meld, zetUit: zetUit, kopStuk: kopStuk, uitleg: uitleg, aiBlok: aiBlok, koppelBasis: koppelBasis,
-    veld: veld, opties: opties, klik: klik, stap: stap, C: function () { return C; } };
-  var bord = w.RTGLuchtBord(L), loket = w.RTGLuchtLoket(L);
+  /* Een vlucht wijzigde, maar het bericht aan de reizigers lukte niet: dan staat dat erbij. */
+  function gedaan(tekst) { return function (r) { meld(tekst + (r && r.gemeld === false ? ' Reizigers kregen geen bericht; zij zien het wel bij Mijn reizen.' : '')); }; }
+  /* Een vertraging doorgeven. De minuten komen boven op wat er al stond, dus een tik mag maar een
+     keer tellen. Kwam het antwoord niet door, dan leest de lijst opnieuw wat er staat. Staat er bij
+     die vlucht nog hetzelfde en tikt u nog eens dezelfde minuten, dan gaat dezelfde sleutel mee en
+     herkent de server die tik; is er iets veranderd, dan is het een nieuwe vertraging. */
+  var TIK = {};
+  function vertraging(o) {
+    return function (id) {
+      var m = w.prompt(o.vraag, '30'); if (!m) return;
+      var reden = w.prompt(o.reden, o.voorbeeld); if (reden === null) return;
+      var staat = JSON.stringify(o.lijst.find(function (v) { return v.id === id; }).vertraging || 0), min = Math.round(Number(m));
+      if (!TIK[id] || TIK[id].staat !== staat) TIK[id] = { staat: staat, sleutel: {} };
+      new Promise(function (door) {
+        var s = TIK[id].sleutel; s[min] = s[min] || w.RTGIdem('vertraging');
+        door(api('/api/lucht/vlucht/vertraag', { id: id, minuten: m, reden: reden, idem: s[min] }));
+      }).then(function (r) { delete TIK[id]; gedaan(o.klaar)(r); }, function (e) { meld(e.message); }).then(o.laad);
+    };
+  }
+  var L = { gedaan: gedaan, vertraging: vertraging, api: api, meld: meld, zetUit: zetUit, kopStuk: kopStuk, uitleg: uitleg, aiBlok: aiBlok, koppelBasis: koppelBasis,
+    veld: veld, opties: opties, dag: dag, punt: punt, klik: klik, stap: stap, C: function () { return C; } };
+  var bord = w.RTGLuchtBord(L), loket = Object.assign(w.RTGLuchtLoket(L), w.RTGLuchtVerkoop(L));
   function rolScherm(rol) {
     UIT = null;   // elk scherm meldt hierna zijn eigen register aan
     if (rol === 'security') return schermSecurity();

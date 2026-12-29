@@ -7,6 +7,7 @@ module.exports = function maakTrustBewijs({ db, save, betaal, vindReservering })
   const provider = require('../kern/reservering/providerbewijs')();
   const domain = require('../kern/reservering/domeinbewijs')({ vindReservering });
   const { maakTrustEvidenceStateFor } = require('../db/trust-evidence-state');
+  const { bezig: toestemmingBezig, EIGENAARS } = require('../kern/connection-consent');
 
   function verifieerProviderBewijs(token, expected) {
     let eersteFout = null;
@@ -22,7 +23,12 @@ module.exports = function maakTrustBewijs({ db, save, betaal, vindReservering })
   }
 
   const trustPlane = require('../kern/bewijsvlak/runtime').configure({
-    save, mode: 'shadow', issuer: 'rtg:platform',
+    /* De runtime bezit alleen trustEvidence. Alleen tijdens een wijziging van een
+       toestemming gaat het ledger zelf in dezelfde commit mee: anders staat het
+       bewijs van een intrekking vast terwijl de toestemming na uitval weer actief is. */
+    save: () => typeof save.bestaande === 'function'
+      ? save.bestaande(['trustEvidence', ...(toestemmingBezig() ? EIGENAARS : [])]) : save(),
+    mode: 'shadow', issuer: 'rtg:platform',
     stateFor: maakTrustEvidenceStateFor(db),
     verifyProviderProof: verifieerProviderBewijs,
     verifyExternalOwnerProof: domain.verify

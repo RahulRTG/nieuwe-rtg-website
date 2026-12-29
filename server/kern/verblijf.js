@@ -23,7 +23,8 @@ module.exports = ({ db, save, crypto, schoon, findSupplier, notify, notifySuppli
   const vandaag = (s) => require('./tijdzone').datumIn(null, require('./tijdzone').zaakZoneOfHuis(s));
   const isDatum = x => /^\d{4}-\d{2}-\d{2}$/.test(String(x || ''));
   const eigen = require('./eigencollectie')({ db, domein: 'kern/verblijf', bezit: { verblijven: 'lijst' } });
-  const lijst = () => eigen.bak('verblijven');
+  /* Opzoeken maakt niets aan; alleen boeken legt de lijst aan (eigencollectie.js). */
+  const lijst = () => eigen.kijk('verblijven'), bak = () => eigen.bak('verblijven');
   const nachtenTussen = (a, b) => Math.round((new Date(b) - new Date(a)) / 86400000);
 
   const ACTIEF = ['aangevraagd', 'bevestigd', 'ingecheckt'];
@@ -37,9 +38,22 @@ module.exports = ({ db, save, crypto, schoon, findSupplier, notify, notifySuppli
   /* De gast- en receptielaag draaien als submodules op een gedeelde
      context, een keer opgebouwd bij het opstarten. */
   const ctx = { db, save, crypto, schoon, findSupplier, notify, notifySupplier, sseToSupplier, sseToCustomer,
-    id, nu, vandaag, isDatum, lijst, nachtenTussen, ACTIEF, overlapt };
+    id, nu, vandaag, isDatum, lijst, bak, nachtenTussen, ACTIEF, overlapt };
   const { boek, mijnVerblijven, annuleer } = require('./verblijf/gast')(ctx);
+  /* Verschuift de reis, dan zoekt RTG zelf een andere kamer (./verblijf/vervang). */
+  const { verblijfHerstel, verblijfVrij, naBesluit, naIncheck } = require('./verblijf/vervang')(ctx, { boek, annuleer });
+  Object.assign(ctx, { naBesluit, naIncheck });
   const { beslis, checkIn, checkOut, noShow, gastDeur, kamerplanning, receptie } = require('./verblijf/receptie')(ctx);
 
-  return { verblijfBoek: boek, mijnVerblijven, verblijfAnnuleer: annuleer, verblijfBeslis: beslis, verblijfCheckin: checkIn, verblijfCheckout: checkOut, verblijfNoShow: noShow, receptie, kamerplanning, gastDeur };
+  /* Vergeten (./vergeten/bestellingen.js): de persoon eruit, het verblijf blijft bij het
+     huis. Geeft terug bij welke kamers er een zorgprofiel of notitie stond. */
+  function verblijfVergeet(key) {
+    return (key ? lijst().filter(x => x.customerKey === key) : []).map(v => {
+      const stond = !!(v.zorg || v.notitie);
+      v.customerKey = null; v.codenaam = '(verwijderd)'; v.notitie = ''; delete v.zorg;
+      return { supplierCode: v.supplierCode, ref: v.ref, aankomst: v.aankomst, vertrek: v.vertrek, status: v.status, stond };
+    });
+  }
+
+  return { verblijfVergeet, verblijfHerstel, verblijfVrij, verblijfBoek: (sess, codenaam, body) => boek(sess, codenaam, body), mijnVerblijven, verblijfAnnuleer: annuleer, verblijfBeslis: beslis, verblijfCheckin: checkIn, verblijfCheckout: checkOut, verblijfNoShow: noShow, receptie, kamerplanning, gastDeur };
 };

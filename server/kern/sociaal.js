@@ -42,13 +42,14 @@ function isKindHandle(handle) { if (isRtf(handle)) { const i = rtf.profielInfoVa
    door vreemden niet benaderd worden; alleen een ouder/verzorger voegt
    contacten toe (ouderVerbind). RTG-leden zijn 15+, dus dit raakt alleen RTF. */
 function isBeschermdHandle(handle) { if (isRtf(handle)) { const i = rtf.profielInfoVanHandle(handle); return !!(i && i.beschermd); } return false; }
-function verbActief(c) { return !!(c && c.status === 'accepted' && (!c.voogdWacht || c.voogdWacht.length === 0)); }
+const toelating = require('./sociaal/toelating');
+const verbActief = toelating.actief;
 
 /* ---------- sociale veiligheid: blokkeren, melden, snelheidslimiet ----------
    Blokkeren werkt beide kanten op: geen verzoek, chat, snap of belsignaal meer.
    De snelheidslimiet remt spam en pesten (te veel verzoeken/berichten/snaps).
    Een melding komt in de lijst `reports` terecht voor de backoffice. */
-const isGeblokkeerd = (a, b) => S.lijst('blocks').some(x => (x.door === a && x.doel === b) || (x.door === b && x.doel === a));
+const isGeblokkeerd = (a, b) => toelating.geblokkeerd(S.lijst('blocks'), a, b);
 function blokkeer(mij, doel) {
   if (!mij || !doel || mij === doel) return { status: 400, error: 'Ongeldig.' };
   if (!S.lijst('blocks').some(x => x.door === mij && x.doel === doel)) S.lijst('blocks').push({ door: mij, doel, at: new Date().toISOString() });

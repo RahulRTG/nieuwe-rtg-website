@@ -36,6 +36,8 @@ app.post('/api/supplier/price', supplierAuth, (req, res) => {
 app.post('/api/supplier/menu', supplierAuth, (req, res) => {
   if (!managerOnly(req, res)) return; // de kaart en de prijzen zijn voor het management
   if (!Array.isArray(req.body.menu)) return res.status(400).json({ error: 'Menu ontbreekt.' });
+  if (req.body.menu.some(m => m && [m.price, m.publiekePrijs].some(p => Math.abs(Number(p)) === Infinity)))
+    return res.status(400).json({ error: 'Een prijs op de kaart is geen geldig bedrag.' });
   /* Een foto blijft alleen staan als hij AL op deze kaart stond (of via
      /api/supplier/menu/foto kwam). De kaart is een openbare plek
      (server/media/toegang.js): een willekeurige /media-naam die hier binnenkwam,
@@ -45,7 +47,7 @@ app.post('/api/supplier/menu', supplierAuth, (req, res) => {
     // ledenprijsgarantie: de publieke prijs is het plafond; als er geen aparte
     // publieke prijs is meegegeven, is de opgegeven prijs meteen de publieke.
     const publiek = Math.max(0, Number(m.publiekePrijs != null ? m.publiekePrijs : m.price) || 0);
-    return {
+    const gerecht = {
     id: String(m.id || crypto.randomBytes(3).toString('hex')),
     cat: schoon(m.cat || 'Overig', 40),
     name: schoon(m.name, 80),
@@ -81,6 +83,10 @@ app.post('/api/supplier/menu', supplierAuth, (req, res) => {
       : undefined,
     recept: String(m.recept || '').slice(0, 1500)
     };
+    // Een leeg veld bestaat niet: het collectiecontract weigert undefined, en dan
+    // mislukt elke factuur die deze zaak meeschrijft (test/menukaart-factuur.test.js).
+    for (const k of Object.keys(gerecht)) if (gerecht[k] === undefined) delete gerecht[k];
+    return gerecht;
   });
   bewaar(['suppliers']);
   noteer(req.supplier.code, req.actor, 'werkte de menukaart bij');

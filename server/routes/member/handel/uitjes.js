@@ -74,7 +74,8 @@ app.post('/api/reservering/tegenvoorstel', auth, (req, res) => {
 
 // annuleren door het lid: bestelling, rit of boeking (incl. tickets)
 app.post('/api/annuleer', auth, async (req, res) => {
-  const r = await annuleerItem(req.session, String(req.body.soort || ''), String(req.body.ref || ''));
+  const r = await annuleerItem(req.session, String(req.body.soort || ''), String(req.body.ref || ''),
+    { actueel: () => typeof req.lidAuthority === 'function' && req.lidAuthority('/api/annuleer') });
   if (r.error) return res.status(r.status).json({ error: r.error });
   res.json(r);
 });

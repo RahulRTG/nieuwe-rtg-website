@@ -45,7 +45,7 @@ test('2. goedkeuren voert uit; daarna pas na veertien dagen weer een voorstel; a
   const w = wereld({ offertes: [O('a', 12), O('b', 15)] });
   w.m.pipeline.opvolgen('ZAAK', NU);
   const [vb, va] = w.balie();
-  assert.equal(w.m.balie.beslis('ZAAK', { id: va.id, actie: 'goedkeuren' }, 'mgr').voorstel.uitgevoerd, true);
+  assert.equal(w.m.balie.beslis('ZAAK', { id: va.id, actie: 'goedkeuren', gezienConcept: va.concept }, 'mgr').voorstel.uitgevoerd, true);
   assert.deepEqual(w.uitgevoerd.map((x) => x[1]), ['a']);
   w.m.balie.beslis('ZAAK', { id: vb.id, actie: 'afwijzen' }, 'mgr');
   assert.deepEqual(w.m.pipeline.opvolgen('ZAAK', Date.now() + 13 * 86400000), { ok: true, gemaakt: 1, overgeslagen: 1, waarom: '1 overgeslagen omdat er al een opvolging wacht of net is goedgekeurd.', drempelDagen: 10 },
@@ -103,7 +103,7 @@ test('5. alleen de Pipeline-afdeling maakt een opvolging, en die wordt niet herg
   assert.equal(w.m.balie.voorstel('ZAAK', { soort: 'post', uitgang: 'offertes', concept: 'Hallo' }, 'mgr').status, 400);
   w.m.pipeline.opvolgen('ZAAK', NU);
   const v = w.balie()[0];
-  w.m.balie.beslis('ZAAK', { id: v.id, actie: 'goedkeuren' }, 'mgr');
+  w.m.balie.beslis('ZAAK', { id: v.id, actie: 'goedkeuren', gezienConcept: v.concept }, 'mgr');
   assert.equal(w.m.repurposer.hergebruik('ZAAK', { id: v.id, uitgangen: ['salon'] }, 'mgr').status, 409);
 });
 

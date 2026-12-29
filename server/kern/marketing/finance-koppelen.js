@@ -34,6 +34,8 @@ const { WEG } = require('./vorm');
 
 /* Een betaling hoort bij het bedrag dat nog open staat, of bij een termijn daarvan. */
 const past = (f, c) => naarCenten(f.totaal) === c || (!!f.historie && (f.posten || []).some((p) => naarCenten(p.bedrag) === c));
+/* Een factuurnummer telt alleen als heel woord: F-1 staat niet in F-10, XF-1 of F-1/02. */
+const nummersIn = (oms) => new Set(String(oms || '').toLowerCase().match(/[\p{L}\p{N}]+(?:[-_/.][\p{L}\p{N}]+)*/gu) || []);
 const paar = (factuur, boeking) => factuur + '|' + boeking;
 const ouder = (b, f) => !!b.at && !!f.datum && tijdzone.datumVan(b.at) < f.datum;
 
@@ -52,6 +54,10 @@ function vast(eerder, nogOpen) {
 
 const zin = (n, een, meer, rest) => (n ? n + ' ' + (n === 1 ? een : meer) + rest : '');
 
+/* Vlak voor het afboeken: ligt de betaling uit het voorstel er nog, en past zij nog bij wat er open
+   staat? Een voorstel zonder boeking is niet na te kijken. */
+const nogPassend = (f, boeking) => !!boeking && past(f, boeking.centen);
+
 module.exports = ({ balie, stand }) => function koppelen(code) {
   const s = stand(code);
   const eerder = (balie.lijst(code).voorstellen || []).filter((v) => v.soort === 'afboeking' && v.factuur);
@@ -63,8 +69,8 @@ module.exports = ({ balie, stand }) => function koppelen(code) {
   for (const b of vrij) {
     const zelfde = open.filter((f) => kan(f, b));
     if (!zelfde.length) { if (open.some((f) => past(f, b.centen))) alBesloten++; continue; }
-    const oms = String(b.oms || '').toLowerCase();
-    const opNummer = zelfde.filter((f) => f.nummer && oms.includes(String(f.nummer).toLowerCase()));
+    const nummers = nummersIn(b.oms);
+    const opNummer = zelfde.filter((f) => f.nummer && nummers.has(String(f.nummer).toLowerCase()));
     const opBedrag = !opNummer.length && zelfde.length === 1 && vrij.filter((x) => x.centen === b.centen && kan(zelfde[0], x)).length === 1;
     if (opNummer.length !== 1 && !opBedrag) { dubbel++; continue; }
     const f = opBedrag ? zelfde[0] : opNummer[0];
@@ -93,3 +99,4 @@ module.exports = ({ balie, stand }) => function koppelen(code) {
   ].filter(Boolean).join(' ');
   return { ok: true, gemaakt, nietEenduidig: dubbel + vroeger, ...(inWerkOS ? { inWerkOS } : {}), ...(rest ? { rest } : {}), ...(waarom ? { waarom } : {}) };
 };
+module.exports.nogPassend = nogPassend;

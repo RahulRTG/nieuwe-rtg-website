@@ -128,3 +128,21 @@ test('5. intrekken: voor het akkoord wel, erna niet, en alleen de eigen aanvraag
   assert.equal((await api(base, '/api/vak/offerte/intrek', { id: offerteId }, lid.token)).status, 409,
     'na akkoord trekt het lid niet meer in');
 });
+
+test('Agenda: gelijktijdig akkoord op dezelfde vrije offerte maakt één bevestigde boeking', async () => {
+  const datum = new Date(Date.now() + 100 * 864e5).toISOString().slice(0, 10);
+  const vraag = await api(base, '/api/vak/offerte/vraag',
+    { supplierCode: 'CASTELL', omschrijving: 'Gezamenlijk akkoord op een vrije klus', wens: datum }, lid.token);
+  assert.equal(vraag.status, 200, JSON.stringify(vraag.body));
+  const id = vraag.body.offerte.id;
+  assert.equal((await api(base, '/api/supplier/vak/offerte/antwoord', { id, prijs: 80 }, zaak.token)).status, 200);
+  const antwoorden = await Promise.all([1, 2].map(() => api(base, '/api/vak/offerte/akkoord', { id }, lid.token)));
+  assert.deepEqual(antwoorden.map(r => r.status).sort(), [200, 409]);
+  const ok = antwoorden.find(r => r.status === 200).body.boeking;
+  assert.equal(ok.wanneer, datum); assert.equal(ok.service.duurMin, null);
+  assert.equal(ok.paid, false); assert.equal(ok.status, 'bevestigd');
+  const mijn = await api(base, '/api/bookings/mine', {}, lid.token);
+  assert.equal(mijn.body.boekingen.filter(b => b.note === 'Akkoord op offerte ' + id).length, 1);
+  const offertes = await api(base, '/api/vak/offertes/mijn', {}, lid.token);
+  assert.equal(offertes.body.offertes.find(o => o.id === id).boekingRef, ok.ref);
+});

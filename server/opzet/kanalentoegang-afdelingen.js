@@ -36,6 +36,11 @@ module.exports = (bronnen) => ({
       get vraag() { return vanGast(l.key).map((m) => String(m.text).replace(/\s*\n\s*/g, ' ')).join('\n').slice(-600); },
       get laatste() { return (vanGast(l.key).pop() || {}).id || null; } }));
   },
+  /* Hebben de zaak en de gast allebei nog toegang tot dit gesprek (kern/marketing/balie-bron.js)? */
+  gastOpen(code, key) {
+    const cg = bronnen.commGast(), [zaak, lid, ...rest] = String(key || '').replace(/^gast:/, '').split('|'), z = String(code || '');
+    return !!cg && !!lid && String(zaak).toUpperCase() === z && cg.berichten(z, lid, rest.join('|'), 1, 'zaak').length > 0;
+  },
   gastAntwoord(code, key, tekst, wie) {
     const cg = bronnen.commGast();
     if (!cg) return { error: 'de gastchat is niet beschikbaar' };
@@ -44,7 +49,9 @@ module.exports = (bronnen) => ({
     const lijst = String(zaak || '').toUpperCase() === z && lid ? cg.berichten(z, lid, dept, 1, 'zaak') : [];
     if (!lijst.length) return { error: 'dit gesprek hoort niet (meer) bij de zaak' };
     if (lijst[0].from !== 'guest') return { error: 'er is intussen al geantwoord in dit gesprek; er is niets gestuurd' };
-    cg.stuurZaak(z, lid, dept, String(tekst || '').slice(0, 500), wie || null);
+    const m = cg.stuurZaak(z, lid, dept, String(tekst || '').slice(0, 500), wie || null);
+    // pas verstuurd als de chat het bericht teruggeeft zoals het is goedgekeurd
+    if (!m || !m.id || m.text !== String(tekst || '')) return { error: 'de verzending is niet bevestigd; kijk eerst in de chat voordat u het opnieuw probeert' };
     const n = bronnen.notify && bronnen.notify();
     if (n) try { n(lid, { icon: 'berichten', title: 'Antwoord · ' + dept, body: String(tekst).slice(0, 90), scope: 'gchat' }); } catch (e) { /* melding is een extraatje */ }
     return { ok: true };

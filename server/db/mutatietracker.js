@@ -179,7 +179,9 @@ function bevestig(rijen) {
   for (const r of rijen || []) if (vuil.get(r.collectie) === r.generatie) vuil.delete(r.collectie);
 }
 function vergeet(naam) { vuil.delete(String(naam)); }
+/* Het nummer van de laatste onbevestigde wijziging: gelijk nummer, geen wijziging. */
+const laatste = naam => vuil.get(naam);
 function isBewaakt(data) { try { return !!(data && data[BEWAAKT]); } catch (e) { return false; } }
 
-module.exports = { bewaak, snapshot, bevestig, vergeet, isBewaakt, voegWaarnemerToe,
+module.exports = { bewaak, snapshot, bevestig, vergeet, laatste, isBewaakt, voegWaarnemerToe,
   serialiseerVoorOpslag, BEWAAKT, NIET_VOLGEN, lengte };

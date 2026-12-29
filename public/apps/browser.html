@@ -33,6 +33,7 @@
 <div class="melding ds-browser-melding" id="melding" role="status"></div>
 
 <script src="/shared/uitvoer.js"></script>
+<script src="/shared/webrecept-link.js"></script>
 <script src="/shared/huislink.js"></script>
 <script>
 const $=s=>document.querySelector(s);
@@ -223,8 +224,8 @@ function tekenBlok(blok,ver){
   if(t==='hero'){ s.classList.add('b-hero'); s.appendChild(tekst(document.createElement('h1'),T.kop)); const p=document.createElement('div');p.className='sub';tekst(p,T.sub);s.appendChild(p); if(T.knop){const a=document.createElement('span');a.className='b-knop';tekst(a,T.knop);s.appendChild(a);} }
   else if(t==='kop'){ s.classList.add('b-kop'); s.appendChild(tekst(document.createElement('h2'),T.tekst)); }
   else if(t==='tekst'){ s.classList.add('b-tekst'); const d=document.createElement('div');s.appendChild(RTGHuislink.vul(d,T.tekst)); }
-  /* Een knop van een ander opent alleen een adres in het huis (shared/huislink.js); al het andere blijft een opschrift. */
-  else if(t==='knop'){ s.classList.add('b-knoprij'); const naar=RTGHuislink.pad(T.href),a=document.createElement(naar?'a':'span');if(naar)a.href=naar;a.className='b-knop';tekst(a,T.tekst);s.appendChild(a); }
+  /* Een knop van een ander opent alleen een adres in het huis (shared/huislink.js) of de vakmaningang (shared/webrecept-link.js); al het andere blijft een opschrift. */
+  else if(t==='knop'){ s.classList.add('b-knoprij'); const naar=RTGHuislink.pad(T.href)||RTGWebReceptLink(T.href),a=document.createElement(naar?'a':'span');if(naar)a.href=naar;a.className='b-knop';tekst(a,T.tekst);s.appendChild(a); }
   else if(t==='beeld'){ s.classList.add('b-beeld'); const img=document.createElement('img');img.src=blok.src;img.alt=T.bijschrift||'';s.appendChild(img); if(T.bijschrift){const b=document.createElement('div');b.className='bij';tekst(b,T.bijschrift);s.appendChild(b);} }
   else if(t==='kolommen'){ s.classList.add('b-kol'); [['lk','lt'],['rk','rt']].forEach(([kk,kt])=>{const c=document.createElement('div');c.appendChild(tekst(document.createElement('h3'),T[kk]));const p=document.createElement('div');p.className='kt';tekst(p,T[kt]);c.appendChild(p);s.appendChild(c);}); }
   else if(t==='galerij'){ s.classList.add('b-gal'); (blok.beelden||[]).forEach(src=>{const img=document.createElement('img');img.src=src;img.alt='';s.appendChild(img);}); }

@@ -4,7 +4,7 @@
 
 module.exports = (kern) => {
   const { app, auth, liveCodename, zorgVan, zorgZet, locDeel, locStopKlant, locMijn } = kern;
-  const { fluisterPush, fluisterProfiel, fluisterOnthoud, fluisterVergeet, fluisterFocus } = kern.fluister;
+  const { fluisterPush, fluisterProfiel, fluisterOnthoud, fluisterVergeet, fluisterFocus, wisDraad } = kern.fluister;
 
 /* ---- de zorgvolle keten (kern/gastzorg.js) ----
    Het zorgprofiel: allergenen, dieet en medische aandachtspunten. Reist
@@ -47,13 +47,15 @@ app.post('/api/fluister/onthoud', auth, (req, res) => {
   if (r.error) return res.status(r.status).json({ error: r.error });
   res.json(r);
 });
-app.post('/api/fluister/vergeet', auth, (req, res) => {
-  const r = fluisterVergeet(req.session.key, req.body.wat);
-  if (r.error) return res.status(r.status).json({ error: r.error });
+app.post('/api/fluister/vergeet', auth, async (req, res) => {
+  let r = await fluisterVergeet(req.session.key, req.body.wat, req.body.wisVersie, req.body.wisOntvangst);
+  // onze beurten staan ook in de chat van de app, en kunnen het gewiste herhalen
+  if (req.body.wat !== 'bevestig' && (!r.error || r.opslagUitkomst === 'onzeker')) r = wisDraad(req.session.account, r);
+  if (r.error) return res.status(r.status).json(require('../../lib/opslagfout').publiek(r));
   res.json(r);
 });
 // de inklap-laag deelt (alleen) tellers van schermgebruik, zodat Fluister leert
-app.post('/api/fluister/focus', auth, (req, res) => res.json(fluisterFocus(req.session.key, req.body.scores)));
+app.post('/api/fluister/focus', auth, (req, res) => res.json(fluisterFocus(req.session.key, req.body.scores, req.body.versie)));
 
 /* De Rahul-beurt zelf staat in ./persoonlijk-rahul.js: sinds het plafond, de
    schermcontext en het stuurspoor erbij kwamen is dat het zware deel van dit

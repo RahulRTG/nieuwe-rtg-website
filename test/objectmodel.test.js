@@ -63,6 +63,70 @@ test('2. een veldnaam in commentaar of in een string is geen veld', () => {
   assert.deepEqual(v[0].sort(), ['alfa', 'beta', 'gamma', 'id']);
 });
 
+test('Objectvormnesting: offline betaling en antwoord blijven zichtbaar na toevoeging van hun bron', () => {
+  const gevallen = [
+    ['r.betalingen.push({ id: id(3), wijze: v.wijze, centen: totaal(r).teBetalen, at: r.geopendAt, door: wie, offline: true });',
+      'r.betalingen.push({ id: bron.betalingId, wijze: v.wijze, centen: totaal(r).teBetalen, at: r.geopendAt, door: wie, offline: true, bron: { ...bron } });',
+      ['id', 'wijze', 'centen', 'at', 'door', 'offline']],
+    ['const antwoord = { id: r.id, clientId, centen: totaal(r).teBetalen, regelIds: toegevoegd, inhoudBewezen: true };',
+      'const antwoord = { id: r.id, clientId, centen: totaal(r).teBetalen, regelIds: toegevoegd, inhoudBewezen: true, bron: { ...bron } };',
+      ['id', 'centen', 'regelIds', 'inhoudBewezen']]
+  ];
+  for (const [voor, na, velden] of gevallen) {
+    assert.deepEqual(O.vormenVan(voor), [velden]);
+    assert.deepEqual(O.vormenVan(na), [[...velden, 'bron']], 'de bron voegt een direct veld toe, zonder de geldvorm te verbergen');
+  }
+});
+
+test('Objectvormnesting: objecten in waarden, arrays en functies houden ieder hun eigen directe velden', () => {
+  const bron = `const buiten = { id: id(),
+    inhoud: { id: kindId, zaak: zaak, rekening: rekening, betaling: betaling },
+    lijst: [{ id: regelId, naam: naam, aantal: 1, centen: 300 }],
+    bereken: function () { return { id: uitId, som: 1, btw: 2, totaal: 3 }; }
+  };`;
+  assert.deepEqual(O.vormenVan(bron), [
+    ['id', 'inhoud', 'lijst', 'bereken'], ['id', 'zaak', 'rekening', 'betaling'],
+    ['id', 'naam', 'aantal', 'centen'], ['id', 'som', 'btw', 'totaal']
+  ]);
+  assert.deepEqual(O.vormenVan('const klein = { id: 1, inhoud: { id: 2, a: 1, b: 2, c: 3 } };'),
+    [['id', 'a', 'b', 'c']], 'binnenvelden vullen de te kleine buitenvorm niet aan');
+});
+
+test('Objectvormnesting: tekst, commentaar, regex en functieblokken verzinnen geen vormen', () => {
+  const bron = [
+    'const tekst = "{ id: 1, uitTekst: 2, nog: 3, meer: 4 }";',
+    'const template = `letterlijke { id: 1, uitTemplate: 2, nog: 3, meer: 4 }`;',
+    'const patroon = /\\{ id: 1, uitRegex: 2, nog: 3, meer: 4 \\}/;',
+    '/* { id: 1, uitCommentaar: 2, nog: 3, meer: 4 } */',
+    '// { id: 1, uitRegel: 2, nog: 3, meer: 4 }',
+    'function werk() { id: foo(); alfa: bar(); beta: baz(); gamma: qux(); }',
+    'const echt = { id: id(), tekst: "// geen commentaar", bron: { klein: 1 }, werk: () => { return [1, 2]; } };'
+  ].join('\n');
+  assert.deepEqual(O.vormenVan(bron), [['id', 'tekst', 'bron', 'werk']]);
+  assert.deepEqual(O.vormenVan('const tekst = `uitkomst ${toon({ id: id(), alfa: 1, beta: 2, gamma: 3 })}`;'),
+    [['id', 'alfa', 'beta', 'gamma']], 'een echte expressie in een template blijft code');
+});
+
+test('Objectvormnesting: alleen expliciete unieke directe velden tellen, geen patronen of methoden', () => {
+  const bron = [
+    'const kortId = { id, a: 1, b: 2, c: 3 };',
+    'const kortVeld = { id: 1, a: 2, b: 3, c };',
+    'const berekend = { id: 1, a: 2, b: 3, [veld]: 4 };',
+    'const geciteerd = { "id": 1, a: 2, b: 3, c: 4 };',
+    'const methode = { id: 1, a: 2, b: 3, c() { return 4; } };',
+    'const getter = { id: 1, a: 2, b: 3, get c() { return 4; } };',
+    'const dubbel = { id: 1, a: 2, b: 3, a: 4 };',
+    'const { id: sleutel, a: een, b: twee, c: drie } = bron;',
+    '({ id: sleutel, a: een, b: twee, c: drie } = bron);'
+  ].join('\n');
+  assert.deepEqual(O.vormenVan(bron), []);
+});
+
+test('Objectvormnesting: onleesbare bron wordt geen lege of gedeeltelijk geslaagde meting', () => {
+  assert.throws(() => O.vormenVan('const geldig = { id: 1, alfa: 2, beta: 3, gamma: 4 }; const kapot = { fout: };'),
+    /parsefout|verwacht|onverwacht/i);
+});
+
 test('3. de envelop wordt gemeten, niet opgeschreven', () => {
   /* Wat verpakking is, hangt af van wat er in dit huis staat en niet van een
      lijst die iemand ooit heeft bedacht. Zet je er een veld bij dat overal

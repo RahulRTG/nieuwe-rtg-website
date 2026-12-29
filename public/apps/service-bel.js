@@ -16,7 +16,6 @@
    blijft staan -- niemand belt voor niets. */
 
 const $ = (s) => document.querySelector(s);
-const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let TOKEN = null; try { TOKEN = localStorage.getItem('rtg_member_token'); } catch (e) {}
 
 const api = (pad, body) => fetch('/api/service/' + pad, {
@@ -37,51 +36,27 @@ let MOTOR = null, GESPREK = null, BRON = null, MEE = null;
 
 function toon(html) { $('#main').innerHTML = html; }
 
-/* Wat de melder leest bij elke stand. Geen enkele belofte over tijd -- alleen
-   wat er is gebeurd. */
-const TEKST = {
-  rinkelt: 'Het rinkelt bij RTG.',
-  opnemen: 'Verbinden…',
-  verbonden: 'U bent verbonden.',
-  weggevallen: 'De verbinding hapert.',
-  opgehangen: 'Het gesprek is beëindigd.',
-  gestopt: 'Het gesprek is beëindigd.',
-  geenmedia: 'Wij kunnen uw microfoon niet gebruiken. Geef de app toegang en probeer het opnieuw.',
-  mislukt: 'De verbinding kwam niet tot stand.',
-  schermgedeeld: 'Uw scherm is zichtbaar voor de medewerker in dit gesprek.',
-  schermgestopt: 'U deelt uw scherm niet meer.',
-  geenscherm: 'Scherm delen is niet gestart.'
-};
+/* Zo lang rinkelt een oproep (RINKEL_SECONDEN in kern/service/gesprek.js), met
+   een paar tellen erbij: de server beslist, wij vragen het hem daarna. */
+const RINKELT_MS = 123000;
+let RINKELKLOK = null, BELT = false;
 
 function tekenGesprek(stand) {
-  const video = !!(GESPREK && GESPREK.video);
-  const ondersteuning = !!(GESPREK && GESPREK.ondersteuning);
-  toon('<div class="kaart"><h2>Gesprek ' + esc(GESPREK ? GESPREK.id : '') + '</h2>'
-    + '<p class="stand" id="stand">' + esc(TEKST[stand] || stand) + '</p>'
-    + '<div class="beeld' + (video || ondersteuning ? ' video' : '') + '">'
-    + '<video id="vLokaal" muted autoplay playsinline' + (video || ondersteuning ? '' : ' hidden') + '></video>'
-    + '<video id="vExtern" autoplay playsinline' + (video ? '' : ' hidden') + '></video></div>'
-    + '<div id="meelees"></div>'
-    + '<div class="rij">' + (ondersteuning ? '<button class="knop doe" id="bDeel" disabled>Deel mijn scherm</button>' : '')
-    + '<button class="knop uit" id="bStop">Ophangen</button></div>'
-    + (ondersteuning ? '<p class="stil">Pas nadat u op delen drukt en in uw browser een scherm kiest, kan de medewerker meekijken. RTG neemt het scherm niet op.</p>' : '')
-    + '<p class="stil">Uw melding staat als zaak ' + esc(GESPREK ? GESPREK.zaak || '' : '')
-    + ' genoteerd. Wordt er niet opgenomen, dan reageren wij daar.</p></div>');
+  toon(gesprekKaart(GESPREK, stand));
   $('#bStop').onclick = ophangen;
   if ($('#bDeel')) $('#bDeel').onclick = async function () {
-    const ok = MOTOR && await MOTOR.deelScherm();
-    if (ok) { this.disabled = true; this.textContent = 'Scherm wordt gedeeld'; }
+    if (!MOTOR) return;
+    this.disabled = true;
+    if (this.dataset.deelt) await MOTOR.stopScherm(); else await MOTOR.deelScherm();
+    this.disabled = false;
   };
-  /* DE MEELEESBAAN. Een live gesprek zonder weg naar tekst sluit een dove
-     deelnemer uit; shared/meelezen.js bestaat daarvoor en wordt hier gedeeld
-     met het kantoor. Twee soorten regels komen er binnen: getypt door een MENS,
-     en herkend door een LOKAAL model (shared/meeluister.js). De baan zet erbij
-     welke van de twee het is -- tekst die een machine heeft geraden is iets
-     anders dan tekst die iemand heeft geschreven. Draait er geen model, dan
-     verschijnt de ondertitelknop niet en blijft meetypen over. */
+  /* DE MEELEESBAAN: zonder weg naar tekst sluit een gesprek een dove deelnemer
+     uit. Regels zijn getypt door een MENS of herkend door een LOKAAL model; de
+     baan zegt erbij welke van de twee. */
   if (window.RTGMeelezen) {
     const stuurRegel = function (regel) {
-      api('bel/signaal', { gesprek: GESPREK.id, kind: 'tekst', payload: { r: regel } }).catch(function () {});
+      /* `let` zegt dat er nog niemand is: dan is de regel nergens aangekomen. */
+      return api('bel/signaal', { gesprek: GESPREK.id, kind: 'tekst', payload: { r: regel } }).then((d) => !d.let);
     };
     /* `stroom` is alles wat de ondertiteling hier nodig heeft: de baan maakt de
        luisteraar en de knop zelf (shared/meelezen.js). Geen model, geen knop. */
@@ -92,39 +67,83 @@ function tekenGesprek(stand) {
 }
 
 function zetStand(stand) {
+  if (NOOT[stand]) { const n = $('#noot'); if (n) n.textContent = NOOT[stand]; return; }
+  if (stand !== 'rinkelt') clearTimeout(RINKELKLOK);
   const el = $('#stand');
   if (el) el.textContent = TEKST[stand] || stand;
   const v = $('#vExtern');
   if (v && stand === 'verbonden' && GESPREK && !GESPREK.video && !GESPREK.ondersteuning) v.hidden = true;
   const deel = $('#bDeel');
   if (deel && stand === 'verbonden') deel.disabled = false;
+  if (deel && (stand === 'schermgedeeld' || stand === 'schermgestopt')) {
+    deel.dataset.deelt = stand === 'schermgedeeld' ? '1' : '';
+    deel.textContent = stand === 'schermgedeeld' ? 'Stop met delen' : 'Deel mijn scherm';
+  }
 }
 
 /* De SSE van het lid. Alleen de gebeurtenissen van DIT gesprek; een signaal met
    een ander nummer hoort bij iemand anders en wordt genegeerd. */
 function luister() {
-  if (!window.EventSource || BRON) return;
+  if (!window.EventSource || BRON) return Promise.resolve();
   BRON = RTGStroom.open('/api/stream', { token: TOKEN });
   BRON.addEventListener('servicebel', (ev) => {
     let d = null; try { d = JSON.parse(ev.data); } catch (e) { return; }
     if (!d || !GESPREK || d.gesprek !== GESPREK.id) return;
     if (MOTOR) MOTOR.ontvang(d.kind, d.payload);
   });
+  /* EERST LUISTEREN, DAN LATEN RINKELEN: wie meteen opneemt, stuurt zijn `accept`
+     anders naar een stroom die er nog niet is. Lukt de stroom niet, dan bellen we
+     toch; een weigering of een trage lijn mag geen dode knop worden. */
+  return new Promise((klaar) => {
+    BRON.addEventListener('open', klaar); BRON.addEventListener('error', klaar);
+    setTimeout(klaar, 5000);
+  });
 }
 
-async function ophangen() {
+function stopLuisteren() { if (BRON) { BRON.close(); BRON = null; } }
+
+/* Twee minuten voorbij: de SERVER zegt of er is opgenomen. Zo niet, dan sluit de
+   oproep daar als gemist en gaat hier de microfoon uit. */
+async function nietOpgenomen(id) {
+  if (!GESPREK || GESPREK.id !== id) return;
+  try {
+    const g = ((await api('bel/mijn', { id: ZAAK })).gesprekken || []).find((x) => x.id === id);
+    if (g && g.status === 'bezig') return;
+    if (g && g.status === 'rinkelt') { RINKELKLOK = setTimeout(() => nietOpgenomen(id), 5000); return; }
+  } catch (e) { RINKELKLOK = setTimeout(() => nietOpgenomen(id), 5000); return; }
+  if (!GESPREK || GESPREK.id !== id) return;
+  await sluitAf('Niet opgenomen', 'Er is niet opgenomen. Uw microfoon staat uit.', true);
+}
+
+function ophangen() { return sluitAf('Klaar', 'Het gesprek is beëindigd.', false); }
+
+async function sluitAf(titel, tekst, opnieuw) {
+  const g = GESPREK;
+  clearTimeout(RINKELKLOK);
   if (MOTOR) MOTOR.stop();
-  if (GESPREK) { try { await api('bel/eind', { gesprek: GESPREK.id }); } catch (e) {} }
-  if (BRON) { BRON.close(); BRON = null; }
-  toon('<div class="kaart"><h2>Klaar</h2><p class="oms">Het gesprek is beëindigd. '
-    + 'Uw melding staat als zaak ' + esc(GESPREK ? GESPREK.zaak || '' : '') + ' genoteerd.</p>'
-    + '<div class="rij"><a class="terug" href="/apps/app.html">Terug naar de app</a></div></div>');
+  MOTOR = null; GESPREK = null; MEE = null;
+  stopLuisteren();
+  toon('<div class="kaart"><h2>' + titel + '</h2><p class="oms" role="status">' + tekst + ' '
+    + 'Uw melding staat als zaak ' + esc(g ? g.zaak || '' : '') + ' genoteerd.</p>'
+    + '<div class="rij">' + (opnieuw ? '<button class="knop doe" id="bWeer">Opnieuw bellen</button>' : '')
+    + '<a class="terug" href="/apps/app.html">Terug naar de app</a></div></div>');
+  if (opnieuw) $('#bWeer').onclick = () => bel(g.video, g.ondersteuning, g.zaak);
+  if (g) { try { await api('bel/eind', { gesprek: g.id }); } catch (e) {} }
 }
 
-async function bel(video, ondersteuning) {
+/* Een dubbelklik is een oproep en geen twee microfoons. */
+async function bel(video, ondersteuning, zaak) {
+  if (BELT || GESPREK) return;
+  BELT = true;
+  try { await belNu(video, ondersteuning, zaak || ZAAK); } finally { BELT = false; }
+}
+
+async function belNu(video, ondersteuning, zaak) {
   let r;
-  try { r = await api('bel', { id: ZAAK, video: !!video, ondersteuning: !!ondersteuning }); }
+  await luister();
+  try { r = await api('bel', { id: zaak, video: !!video, ondersteuning: !!ondersteuning }); }
   catch (e) {
+    stopLuisteren();
     /* DE WEIGERING WIJST NAAR DE WEG DIE WEL OPENSTAAT. Zonder die tweede zin
        wordt "u mag niet bellen" gelezen als "u krijgt geen hulp", en dat is
        precies wat deze laag niet doet: een MENS is geen premium-dienst, alleen
@@ -136,16 +155,16 @@ async function bel(video, ondersteuning) {
   }
   GESPREK = Object.assign({}, r.gesprek, { zaak: r.zaak || r.gesprek.zaak,
     video: !!video, ondersteuning: !!ondersteuning });
-  luister();
   tekenGesprek('rinkelt');
   MOTOR = window.RTGServiceBel.maak({
     rol: 'beller', video: !!video, token: TOKEN,
     elLokaal: $('#vLokaal'), elExtern: $('#vExtern'),
-    stuur: (kind, payload) => api('bel/signaal', { gesprek: GESPREK.id, kind, payload }),
+    stuur: (kind, payload) => api('bel/signaal', { gesprek: r.gesprek.id, kind, payload }),
     opStand: (stand) => zetStand(stand),
     opTekst: (regel) => { if (MEE && regel) MEE.voed(regel, { wie: 'RTG', bron: 'mens' }); }
   });
-  if (!(await MOTOR.start())) { zetStand('geenmedia'); }
+  RINKELKLOK = setTimeout(() => nietOpgenomen(r.gesprek.id), RINKELT_MS);
+  await MOTOR.start();
 }
 
 function kies() {
@@ -153,6 +172,7 @@ function kies() {
     toon('<div class="kaart"><h2>Veilige meekijksessie</h2>'
       + '<p class="oms">U houdt de regie. Eerst verbindt u met een medewerker; daarna kiest u zelf welk scherm u deelt.</p>'
       + '<p class="oms">De sessie hoort bij zaak ' + esc(ZAAK) + '. Beeld gaat rechtstreeks naar de medewerker en wordt niet opgenomen.</p>'
+      + (KAN_SCHERM ? '' : '<p class="oms">' + GEEN_SCHERM + '</p>')
       + '<div class="rij"><button class="knop doe" id="bSupport">Start sessie</button>'
       + '<a class="terug" href="/apps/app.html">Terug</a></div></div>');
     $('#bSupport').onclick = () => bel(false, true);

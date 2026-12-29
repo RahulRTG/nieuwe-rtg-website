@@ -2,6 +2,7 @@
    mobiele browser dat rust, activatie, context, focus en routeherstel elkaar
    niet verstoren. Alleen een bewust scroll- of veeggebaar mag hem verkleinen. */
 'use strict';
+const { edgeUit } = require('./lib/edge-uit');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { browserOpties, geenBrowser, laadPlaywright, startServer, stop } = require('./helper');
@@ -104,7 +105,7 @@ test('de volledige Edge blijft in rust bedienbaar, focusveilig en vastgezet',
     /* Reisboek staat op het RTG Design System (TRAVELOS-MIGRATIE.md): daar
        staat precies één Edge, die van /ds/, en geen tweede oude ernaast. */
     const eenDsEdge = async () => {
-      await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]');
+      await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]', { state: 'attached' });
       assert.deepEqual(await page.evaluate(() => [document.querySelectorAll('.ds-edge').length,
         document.querySelectorAll('.rtg-adaptive-edge').length]), [1, 0], 'het reisboek tekent precies één Edge');
     };
@@ -125,15 +126,15 @@ test('de volledige Edge blijft in rust bedienbaar, focusveilig en vastgezet',
   }
 });
 
-/* Hetzelfde bewijs op TravelOS, nu op het RTG Design System: de ds-Edge kent
-   geen verkleinstanden en blijft in rust volledig staan, met vijf bereikbare
-   doelen van minstens 44 px, ook als een veld of Rahul de focus heeft, en na
+/* Hetzelfde bewijs op TravelOS, nu op het RTG Design System: de ds-Edge rust
+   op de lippen, die altijd zichtbaar en raakbaar blijven, ook als een veld de
+   focus heeft; een tik geeft vijf doelen van minstens 44 px, en na
    routeherstel staat er precies een Edge. */
 test('de ds-Edge op TravelOS blijft in rust bedienbaar en wordt bij herstel een keer getekend',
   { skip: geenBrowser(pw) }, async () => {
   const srv = await startServer({ env: { SMTP_URL: '' } });
   let browser;
-  const dsGereed = (page) => page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]');
+  const dsGereed = (page) => page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]', { state: 'attached' });
   try {
     browser = await pw.chromium.launch(browserOpties(pw));
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
@@ -149,13 +150,19 @@ test('de ds-Edge op TravelOS blijft in rust bedienbaar en wordt bij herstel een 
     });
     await page.mouse.move(10, 10);
     await page.clock.runFor(7200);
-    let m = await maat();
-    assert.ok(m.zichtbaar && m.width > 300 && m.height >= 63.5, 'stilte verbergt geen primaire navigatie: ' + JSON.stringify(m));
+    const lippen = () => page.locator('.ds-edge__mond').evaluate(node => {
+      const r = node.getBoundingClientRect(), t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+      return { raak: r.width >= 44 && r.height >= 44 && node.contains(t), dekking: getComputedStyle(node).opacity };
+    });
+    assert.deepEqual(await lippen(), { raak: true, dekking: '1' }, 'stilte verbergt de lippen niet');
+    await edgeUit(page);
+    const m = await maat();
+    assert.ok(m.zichtbaar && m.width > 300 && m.height >= 63.5, 'een tik toont de primaire navigatie: ' + JSON.stringify(m));
     assert.equal(m.doelen.length, 5, 'de Edge houdt alle vijf functies zichtbaar');
     m.doelen.forEach(d => assert.ok(d.width >= 44 && d.height >= 44, JSON.stringify(m)));
     await page.locator('#rahulSnel').focus();
     await page.clock.runFor(7200);
-    assert.ok((await maat()).zichtbaar, 'een actieve invoer verkleint de Edge niet');
+    assert.deepEqual(await lippen(), { raak: true, dekking: '1' }, 'bij een actieve invoer blijven de lippen bereikbaar');
     await require('./helper').edgeRahul(page);
     assert.equal(await page.locator('.ds-edge__balk').getAttribute('data-ds-modus'), 'rahul');
     await page.keyboard.press('Escape');

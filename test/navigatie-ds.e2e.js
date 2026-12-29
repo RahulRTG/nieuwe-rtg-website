@@ -42,7 +42,7 @@ async function open(breedte, hoogte, taal = 'nl', { plek = IBIZA } = {}) {
   const page = await ctx.newPage();
   const fouten = letOpFouten(page, []);
   await page.goto(srv.base + '/apps/navigatie.html', { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]');
+  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]', { state: 'attached' });
   return { ctx, page, fouten };
 }
 const badge = page => page.locator('#liveBadge').textContent();

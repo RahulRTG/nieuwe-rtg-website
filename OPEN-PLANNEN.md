@@ -1,6 +1,6 @@
 # Open plannen — één overzicht van alles wat nog niet is uitgevoerd
 
-**Stand:** 25 december 2026, gecontroleerd tegen `main` @ `e6d7a89f` en de actuele open PR's.
+**Stand:** 27 december 2026, gecontroleerd tegen `main` @ `8d0d3f9f` en de open PR's van die ochtend.
 
 > Dit document is een **navigatie- en uitvoeringsindex**, geen tweede bewijs- of completion-register. `npm run productie:status`, `APPWERKT.json` en de bronbestanden zelf blijven altijd leidend. Geen enkel onderdeel hieronder wordt door deze lijst als "klaar" of "live" verklaard.
 
@@ -12,41 +12,48 @@ Zonder deze punten kan `release-image.yml` geen ondertekende release-kandidaat b
 
 | # | Blokkade | Bron / bewijs | Wat nodig is |
 |---|---|---|---|
-| **L1** | Jaarwisselingsbug in `test/assets.test.js` | [test/assets.test.js](test/assets.test.js) (16/17 lokaal) | Laat test 1 en test 2 niet over 1 januari in hetzelfde jaar botsen (enige `getFullYear() + 1` in `test/`) |
-| **L2** | Falende `test/grand-integratie.pg.test.js` | CI run `51550672581` (issue #800) | Reproduceren tegen PostgreSQL 16 + Redis en oorzaak fixen |
-| **L3** | `N40` — techniekinlog mist gedeelde wachtwoordrem | `server/routes/techniek/inlog.js` | `.trim()`, gehashte emmernaam, aansluiten op `maakWachtwoordRem` / `INLOG_PADEN` |
-| **L4** | `N38` — zaakdoos-journaalhaak vóór `jsonGzip()` | `server/opzet/lijfpoort.js` vs. `server/opzet/poortwachters.js` | Haak na `jsonGzip()` zetten zodat gecomprimeerde antwoorden ≥1024 B niet verdwijnen |
-| **L5** | Ronde-9 herkeuring open (`N53`/`N54`/`N55`) | [RTG-V1-RELEASE-READINESS-AUDIT.md](RTG-V1-RELEASE-READINESS-AUDIT.md) | Onafhankelijke herkeuring afronden |
-| **L6** | `ronde.yml` / `De Beproeving` rood | Issue #756 (run `50606378646`) | `ROL-LEK` (2× `rit aanvragen` 403), `VERHALEN`, `eventLoopP99Ms` (67.5 vs 64.8) en `$GITHUB_STEP_SUMMARY` > 1024 KB |
+| ~~L1~~ | ~~Jaarwisselingsbug in `test/assets.test.js`~~ | #802 | **Opgelost op `main`.** |
+| **L2** | CI op `main` is rood | Issue #807 (run `51933206767`) | `test/laatste-twee-endpoints.test.js` toets 6 en de schermtoets op het Rome-concept; oorzaak nog niet vastgesteld. De eerdere fout in `test/grand-integratie.pg.test.js` (#800) sloot zichzelf na de groene run `51923859106` |
+| ~~L3~~ | ~~`N40` — techniekinlog mist gedeelde wachtwoordrem~~ | #802, `server/routes/techniek/inlog.js` | **Opgelost op `main`.** |
+| ~~L4~~ | ~~`N38` — zaakdoos-journaalhaak vóór `jsonGzip()`~~ | #802, `server/opzet/poortwachters.js` | **Opgelost op `main`.** |
+| **L5** | Onafhankelijke herkeuring | [RTG-V1-RELEASE-READINESS-AUDIT.md](RTG-V1-RELEASE-READINESS-AUDIT.md) | `N53`, `N54` en `N55` staan daar op `FIXED (ronde 9)`; een herkeuring door een ander dan de bouwer blijft open |
+| **L6** | `ronde.yml` / `De Beproeving` rood | Issue #756 (run `50606378646`) | `ROL-LEK` (2× `rit aanvragen` 403), `VERHALEN` en `eventLoopP99Ms` (67.5 vs 64.8). De te grote samenvatting is in #802 aangepakt; sindsdien is er geen nieuwe ronde op `main` geweest |
 | **L7** | `wacht.yml` / `Browsercanary` geannuleerd | Issue #293 (run `51080626836`) | Oorzaak vaststellen en weer groen draaien |
 | **L8** | `test/bewijskosten.test.js` op ondiepe kloon | Issue #600 | Volledige git-geschiedenis in release-omgeving |
 | **L9** | Geen groene `release-image.yml` kandidaat | Laatste run `39214433493` (19 okt 2026) | Eerst 4 groene prerelease-runs op exact dezelfde `HEAD`-commit, daarna `release-image.yml` |
-| **L10** | Live-host `app.rahultravelgroup.com` onbereikbaar | Issue #755 (timeout op alle 6 probes) | Proxy/container/poorten herstellen en actuele releasecommit uitrollen |
+| **L10** | Actuele release op `app.rahultravelgroup.com` | Issue #755 gesloten; live-sonde 27 december 01:40 en 07:49 UTC groen | De host is weer bereikbaar. Welke commit er draait is hier niet vastgesteld |
 | **L11** | Twee ontbrekende publieke sleutels | `deploy/` (`productie-auditboek.js`, `TRUST.md`) | `audit-anker.pub` (+ ≥2 externe ankerbestemmingen) en `evidence-runner-v1.pub` toevoegen |
 | **L12** | Config-, infra- & `RTF_IBAN`-poorten | `scripts/golive.js`, `scripts/lib/productie-oordeel.js` | PG 16, Redis 7, S3, ClamAV, coturn TURN (`turns:`), SMTP (SPF/DKIM/DMARC), `ERR_WEBHOOK_URL`, 2 back-updoelen (incl. WORM), `RTG_HERSTEL_SMS_UIT_BEWUST=1` (of SMS), `RTF_IBAN`, vers `owner-readback` bewijs |
 | **L13** | Uitgaande betaalrail ontbreekt | `server/config/productie-geld.js` | `uitgaandGeconfigureerd: false` hardcoded → kies óf `READY_ZONDER_RAIL`, óf bouw en bewijs echte uitbetaalprovider + 5 live geldproeven |
 
 ---
 
-## 1. Plannen die al gedeeltelijk op open PR's staan (Golf 1/2)
+## 1. Open PR's en verdeling (Golf 1/2)
 
-*Stand op 25 december 2026 (`gh pr list --state open`):*
+Besluit van de eigenaar, 27 december 2026: **elke lopende opdracht krijgt een eigen PR**. #808 blijft één geheel en gaat als eerste naar `main`; de andere PR's nemen de tak van #808 als basis. Latere plannen (paragraaf 2 tot en met 5) krijgen pas een PR als eraan gebouwd wordt.
 
-| PR | Status | Onderwerp |
+| PR | Basis | Onderwerp |
 |---|---|---|
-| **#801** | Open (`MERGEABLE`) | Dit overzicht + [KOPPELPOORT.md](KOPPELPOORT.md) |
-| **#799** | Draft (`MERGEABLE`) | World Network: uitwerking van het verbonden web, met ketenproef |
-| **#798** | Draft (`CONFLICTING`) | Eindeloze retry-lus bij mislukt verzoek opgelost (9 schermen incl. `app.html`) |
-| **#797** | Draft (`MERGEABLE`, checks rood) | Integratie: open PR's samen naar `main` (faalt op `Schermtoetsen` deel 2 & 5) |
-| **#796** | Draft (`CONFLICTING`) | Zes lussen gesloten + blokkeren in communicatie-app |
-| **#794** | Draft (`MERGEABLE`) | Bewijsladder: alleen-in-de-keten van 41 naar 19 |
-| **#793** | Draft (`CONFLICTING`) | Maandgift aan lokale foundation |
-| **#792** | Draft (`CONFLICTING`, checks rood) | De Edge als tweede scherm (Design System + leden-app) |
-| **#790** | Draft (`CONFLICTING`) | AI-tegoed en AI-budget als één laag (bouwt voort op #785) |
-| **#789** | Draft (`CONFLICTING`, checks rood) | Hele reis in één keer (oefenversie) + concepten |
-| **#785** | Draft (`CONFLICTING`) | Prijslijn: site leidend (€65 / €150 / €3.500 / €14.000), gratis = 0 externe AI |
-| **#781** | Draft (`CONFLICTING`) | Loes, streaming, upgradeplan en fine-tuningvoorbereiding voor RTG Kompas |
-| **#776/#775/#774/#773/#757** | Open (Dependabot) | `codeql-action/init`, `playwright 1.66.1`, `upload-pages-artifact`, `codeql-action/analyze`, `postgres:19-alpine` |
+| **#808** | `main` | Bundel van `main` en #773, #774, #775, #776, #781, #785, #789, #790, #792, #793, #794, #796, #797, #798, #799, #803, #805, #806 en #809. Die PR's zijn gesloten zonder eigen merge |
+| **#810** | #808 | Link wacht op de actuele domeincontrole |
+| **#811** | #810 | Drop: SHARE, COPY, REQUEST en CONTINUITY |
+| **#812** | #808 | World Network: vakmanrecept |
+
+#757 (PostgreSQL 19) is afgewezen: de upgrade en een echte terugzetproef blijven open.
+
+**Opdrachten die een eigen PR krijgen** (uitgezet op 27 december; het PR-nummer volgt als er een wijziging staat):
+
+| Opdracht | Bron |
+|---|---|
+| Post-quantum cryptografie en back-upketen | eigen tak |
+| Marketing en Werk OS, groep 1: privacy en veiligheid | vervolg op #766 en #791 |
+| Marketing en Werk OS, groep 2: betrouwbare balie | vervolg op #766 en #791 |
+| Hele reis en verzekeraars: werk van na #789 | vervolg op #789 |
+| Edge-balk: werk van na #792 | vervolg op #792 |
+| RTG Service: bellen en meekijken betrouwbaar | vervolg op #795 |
+| CI op `main` | issue #807 |
+| Weekronde | issue #756 |
+| De wacht | issue #293 |
 
 ---
 
@@ -56,9 +63,9 @@ Zonder deze punten kan `release-image.yml` geen ondertekende release-kandidaat b
 |---|---|---|
 | **WorkOS 73-delige ondernemerssuite**<br>[docs/workos-ondernemersfuncties-integratieplan.md](docs/workos-ondernemersfuncties-integratieplan.md)<br>[docs/rtg-unified-business-uitvoeringsplan.md](docs/rtg-unified-business-uitvoeringsplan.md) | Deelketens gebouwd t/m contracteigenaar/licenties; volledige 73-delige opdracht open | Werkelijke gebruikstelemetrie van softwareleveranciers, externe opzegbezorging, automatische abonnementsincasso, brede B01-periodeafsluiting, resterende matrixrijen (63 functies + 10 voorzieningen) |
 | **RTG NEXT / Premium-afbouwplan (114 capabilities)**<br>[docs/rtg-premium-afbouwplan.md](docs/rtg-premium-afbouwplan.md)<br>[docs/rtg-next/werkboek.md](docs/rtg-next/werkboek.md) | Planning & inventaris staan; opgeslagen Experience-status `NOT_TESTED` | Fases 1–5 doorlopen: 12 referentie-ervaringen, lanceerbare kern compleet maken, alle families migreren, ketens tussen apps, onafhankelijke eindkwalificatie |
-| **De Koppelpoort (externe ontwikkelaars)**<br>[KOPPELPOORT.md](KOPPELPOORT.md) | Ontwerpplan op PR #801; nog niet gebouwd | OAuth 2.1 + PKCE, pairwise ID's, `RTG:WEBHOOK:v1` + DLQ/replay, OpenAPI 3.1-export voor de 10 v1-capabilities, `contact.optin` + intrek-event, `APPPUB.` CI-token, proef-tenant, 3 anker-integraties |
+| **De Koppelpoort (externe ontwikkelaars)**<br>[KOPPELPOORT.md](KOPPELPOORT.md) | Ontwerpplan op `main` (#801); nog niet gebouwd | OAuth 2.1 + PKCE, pairwise ID's, `RTG:WEBHOOK:v1` + DLQ/replay, OpenAPI 3.1-export voor de 10 v1-capabilities, `contact.optin` + intrek-event, `APPPUB.` CI-token, proef-tenant, 3 anker-integraties |
 | **Developer Cloud, App Store & bouwtraject**<br>[DEVELOPERCLOUD.md](DEVELOPERCLOUD.md)<br>[APPSTORE.md](APPSTORE.md)<br>[docs/appstore-ecosysteem-en-lus.md](docs/appstore-ecosysteem-en-lus.md)<br>[docs/rtg-bouwtraject-uitvoering.md](docs/rtg-bouwtraject-uitvoering.md)<br>[SOFTWAREMARKT.md](SOFTWAREMARKT.md) | Cel (`connect-src 'none'`), `rtg` CLI, privé-distributie en verantwoordingsdossier staan | Private enterprise-catalogus (eerst `CONCERN.md` + `TENANT.md` samenleggen), event mesh voor derden, TypeScript-typings/emulator-uitbreiding, Foundry-meters, grote externe diensten met eigen runtime-capabilities |
-| **Prijslijn & commercie**<br>[PRIJZEN.md](PRIJZEN.md) | Besluit van 21 dec in PR #785 (nog niet op `main`), AI-laag in PR #790, maandgift in PR #793 | PR #785/#790/#793 integreren zodat site, `server/kern/pasladder.js`, contracten, facturen en voorwaarden exact dezelfde bedragen gebruiken; serviceprofielen en upgrades uitwerken |
+| **Prijslijn & commercie**<br>[PRIJZEN.md](PRIJZEN.md) | Besluit van 21 dec (#785), AI-laag (#790) en maandgift (#793) zitten in #808; nog niet op `main` | #808 naar `main` brengen zodat site, `server/kern/pasladder.js`, contracten, facturen en voorwaarden exact dezelfde bedragen gebruiken; serviceprofielen en upgrades uitwerken |
 | **RTG 2030 capabilitycontract**<br>[docs/rtg-2030.md](docs/rtg-2030.md)<br>[docs/rtg-2030-documenten.md](docs/rtg-2030-documenten.md) | Ontwerpvoorstel + documenten-pilot (trash/restore) | Migratie van capability-beleid naar één gedeeld contract buiten de documentenpilot; 21 woordenlijsten in `CAPABILITEIT.json` scheiden |
 
 ---
@@ -71,6 +78,7 @@ Zonder deze punten kan `release-image.yml` geen ondertekende release-kandidaat b
 | **Frontend- & kwaliteitsroadmap (`docs/naar-9.5.md`)**<br>[docs/naar-9.5.md](docs/naar-9.5.md) | Grotendeels `[x]`; **7 open items** | `bootSession` + realtime-wiring in appshell, overige hete render-functies (esc/XSS), `check.js`-regel voor `innerHTML +=`, lege catches → `RTGNet.fout(...)`, skeleton-loaders, staat-dragende helpers groeperen, backoffice-lijstvirtualisatie |
 | **RTG Loop Fabric**<br>[RTG-LOOP-FABRIC-FINAL-AFBOUW.md](RTG-LOOP-FABRIC-FINAL-AFBOUW.md) | 8 source-owned flows bewezen | 8 resterende PHASE-flows en 8 STOP-flows missen source-specifieke authority, retention, versioning, ChangeReceipt/recovery, besluit of schaalbewijs |
 | **Publieke RTG Mail & Navigatie NL**<br>[docs/publieke-rtg-mail.md](docs/publieke-rtg-mail.md)<br>[NEDERLAND-WEGENNET.md](NEDERLAND-WEGENNET.md) | Code staat; beide standaard uit | DNS (MX/SPF/DKIM/DMARC), inkomende mailroute (`MAIL_INBOUND_PROVIDER=aws-ses` of `MAIL_IN_POORT`) en NWB-import (`npm run navigatie:nederland`) op productiehost |
+| **VELOCITY (prestaties, opdracht eigenaar 28 december 2026)**<br>`server/db/collectie-vast.js`, `scripts/lib/machinepaar.js` | Geen aparte motor of dienst. Boeken en betalen verwerken alleen wat wijzigt, met een groeiwacht; de weekronde vergelijkt met `main` op dezelfde machine | In deze volgorde: (1) facturen en betaalontvangsten niet meer als één geheel wegschrijven; (2) groeiwacht op alle geldroutes en prestatiegeschiedenis per versie; (3) zwaar werk en grote zaken naast betalingen meten, alleen scheiden als dat nodig blijkt; (4) grens aan de wachtrij en een tijdslimiet per verzoek; (5) snelheid in de browser. Zelfregelende limieten, kosten per handeling en RP-5 pas met echte gebruikscijfers |
 | **Schaal & belasting**<br>[docs/schaal-65m.md](docs/schaal-65m.md)<br>[PRODUCTION.md](PRODUCTION.md) | Metingen in `Beproeving` staan | Load-tests op productievolume, PostgreSQL pool-/read-replica-afstemming, CDN voor statische assets |
 
 ---
@@ -83,7 +91,7 @@ Zonder deze punten kan `release-image.yml` geen ondertekende release-kandidaat b
 | **FoundationOS — `VERDER.md`**<br>[VERDER.md](VERDER.md) | Meting + 20 wetten + 8 ontwerpbesluiten; geen nieuw gedrag gebouwd | Eigenaarsbesluiten o.a. B5 (overdrachtstreden) en B7 (vergeten vs. collectieve kennis); controleer in `HEAD` of V3 (`livinglab` `b.door` i.p.v. sessie) en V8 (gestopt RTF-project) nog openstaan |
 | **RTG CIVILIS**<br>[CIVILIS-UITVOERING.md](CIVILIS-UITVOERING.md) | Uitvoeringsregister (10 nov 2026); buiten de eerste lanceerkern | Open beslispunten, externe organisatie-acceptatie en ketenproeven per maatschappelijke sector |
 | **RTG TravelOS (federatief)**<br>[TRAVELOS-UITVOERING.md](TRAVELOS-UITVOERING.md) | Uitvoeringscontract (11 nov 2026); status NO-GO | Aansluiting externe leveranciers, juridische rolvaststelling, integrale ketenkwalificatie |
-| **RTG World Network**<br>[WORLDNETWORK.md](WORLDNETWORK.md) | Basis op `main`; vervolg in PR #799 | PR #799 afronden; externe systeemadapters waar nodig |
+| **RTG World Network**<br>[WORLDNETWORK.md](WORLDNETWORK.md) | Basis op `main`; vervolg van #799 zit in #808, vakmanrecept in #812 | #808 en daarna #812 afronden; externe systeemadapters waar nodig |
 | **Consolidatie & oude megataak-overdracht**<br>[CONSOLIDATIE.md](CONSOLIDATIE.md)<br>[docs/rtg-megataak-overdracht.md](docs/rtg-megataak-overdracht.md) | Overdracht van losse lokale werkboom (`0c188317`) | Inventaris/opruiming van 420 oude dirty-tree-paden buiten deze repo, **nooit blind integreren** |
 
 ---
@@ -101,7 +109,7 @@ Zonder deze punten kan `release-image.yml` geen ondertekende release-kandidaat b
 
 ## Aanbevolen volgorde om alles in één strakke reeks af te maken
 
-1. **Golf 1 (Livegang-kern):** open fix-PR's oplossen & mergen (`#798`, `#785`, `#790`, `#796`, evt. `#794`), daarna **L1–L9** fixen → groene `main` + `release-image.yml`.
+1. **Golf 1 (Livegang-kern):** #808 groen en naar `main`, daarna de PR's die erop gestapeld zijn, met de open punten uit **L2–L9** → groene `main` + `release-image.yml`.
 2. **Golf 2 (Echt live onder `READY_ZONDER_RAIL`):** **L10–L12** + Golf 5 (18 papieren, DPIA/DPA's, pentest, image-scan, restore/rollback-drills) → eerste echte pilotklanten live.
 3. **Golf 3 (Product & ecosysteem):** [KOPPELPOORT.md](KOPPELPOORT.md) (Baan 2 + 3 anker-integraties), resterende WorkOS-73-delen, RTG NEXT-referentie-ervaringen, `CONCERN`+`TENANT` samenleggen.
 4. **Golf 4 (Diepe techniek & schaal):** resterende 9+ Rust-migraties, `docs/naar-9.5.md` (7 items), Loop Fabric, publieke Mail & Navigatie NL, productie-loadtests.

@@ -75,7 +75,7 @@ module.exports = ({ db, save, crypto, integriteitSleutel, max }) => {
     bijlagen: [],
     draad: m.draad || m.id, antwoordOp: m.antwoordOp || null, viaAlias: m.viaAlias || null,
     workflow: Array.isArray(m.workflow) ? m.workflow.slice(-20) : [],
-    at: m.at, gelezen: !!m.gelezen, veiligheid:veilig
+    at: m.at, gelezen: !!m.gelezen, veiligheid:veilig, ...(m.beperkt ? { beperkt: m.beperkt } : {})
   }); };
 
   /* Alleen voor een legitieme naverwerking binnen dezelfde bezorgketen, zoals

@@ -157,6 +157,7 @@
       druk();
     });
   });
+  if (window.RTGHorecaStappen) window.RTGHorecaStappen.bind(K, $, laad);
   laad();
   /* De pas staat de hele dienst open en mag nooit stilstaan: hij luistert mee
      op de duwstroom die de server al stuurt, met de trage terugval eronder. */

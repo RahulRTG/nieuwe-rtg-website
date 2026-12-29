@@ -11,6 +11,7 @@
 
 const DAG = 86400000;
 const tijdzone = require('../kern/tijdzone');
+const { openVoor, deadlineVoor } = require('../kern/opdracht');
 // een dag is een dag in het huis (Europe/Amsterdam),
 // niet in de UTC-container
 const dagStr = ms => tijdzone.datumIn(new Date(ms));
@@ -32,6 +33,15 @@ function schoolPunten(f, g, van, tot) {
           titel: (h.vak ? h.vak + ': ' : '') + h.titel, datum: h.deadline, tijd: '',
           wie: l.profielId, wieNaam: p ? p.naam : l.naam, wieKleur: p && p.kleur ? p.kleur : '',
           klas: k.naam, vandaag: h.deadline === vandaag });
+      }
+      // een inleveropdracht op de inleverdag van DIT kind; ingeleverd is van de agenda
+      for (const o of openVoor(k, l.sleutel, vandaag)) {
+        const dag = deadlineVoor(o, l.sleutel);
+        if (!dag || dag < van || dag > tot) continue;
+        uit.push({ id: 'opd:' + o.id + ':' + l.sleutel, bron: 'school', soort: 'opdracht',
+          titel: 'Inleveren: ' + o.titel, datum: dag, tijd: '',
+          wie: l.profielId, wieNaam: p ? p.naam : l.naam, wieKleur: p && p.kleur ? p.kleur : '',
+          klas: k.naam, vandaag: dag === vandaag });
       }
     }
   }
@@ -71,6 +81,12 @@ module.exports = (sctx) => {
           leg(h.deadline < van ? van : h.deadline, { soort: 'huiswerk', id: h.id,
             klasCode: k.code, klas: k.naam, profielId: l.profielId, kind: l.naam,
             titel: h.titel, vak: h.vak || '', laat: h.deadline < van, deadline: h.deadline });
+        }
+        for (const o of openVoor(k, l.sleutel, van)) {
+          const dag = deadlineVoor(o, l.sleutel);
+          if (!dag || dag > tot) continue;
+          leg(dag < van ? van : dag, { soort: 'opdracht', id: o.id, klasCode: k.code, klas: k.naam,
+            profielId: l.profielId, kind: l.naam, titel: o.titel, vak: o.vak || '', laat: dag < van, deadline: dag });
         }
       }
     }

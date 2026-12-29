@@ -21,7 +21,14 @@ const crypto = require('crypto');
 const MAX_EXTERN = 64;
 const TEKENS = /^[A-Za-z0-9._-]+$/;
 
-function nieuw() { return crypto.randomBytes(8).toString('hex'); }
+/* Toeval per 512 ids tegelijk ophalen: elk verzoek vraagt er een, en de gang naar
+   het besturingssysteem kost meer dan de acht bytes zelf. Elke byte gaat een keer uit. */
+const voorraad = Buffer.alloc(4096);
+let op = voorraad.length;
+function nieuw() {
+  if (op >= voorraad.length) { crypto.randomFillSync(voorraad); op = 0; }
+  return voorraad.toString('hex', op, op += 8);
+}
 
 function extern(kop) {
   if (typeof kop !== 'string' || !TEKENS.test(kop)) return null;

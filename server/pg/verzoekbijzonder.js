@@ -9,6 +9,7 @@ const { voegSpoorSamen } = require('./verzoeksporen');
 const { voegKostenSamen } = require('./verzoekmeters');
 const { voegRtgaiSamen } = require('./verzoekrtgai');
 const { voegSchaduwSamen } = require('./verzoekschaduw');
+const directpay = require('./verzoekdirectpay');
 const { mergeSecurity, mergeActiviteit } = require('./verzoekinlog');
 
 function voegBijzonderSamen(sleutel, basis, ons, hun) {
@@ -17,6 +18,8 @@ function voegBijzonderSamen(sleutel, basis, ons, hun) {
   if (sleutel === 'kosten') return voegKostenSamen(basis, ons, hun);
   if (sleutel === 'rtgai') return voegRtgaiSamen(basis, ons, hun);
   if (sleutel === 'schaduwregels') return voegSchaduwSamen(basis, ons, hun);
+  if (sleutel === 'directBetalingen') return directpay.betalingen(basis, ons, hun);
+  if (sleutel === 'directOntvangsten' && ons && hun) return directpay.ontvangsten(basis, ons, hun);
   return voegSpoorSamen(sleutel, basis, ons, hun);
 }
 

@@ -289,9 +289,9 @@ test('6. goedkeuren telt opnieuw: wie zich intussen afmeldde valt eruit', () => 
   const { m, verstuurd } = wereld();
   m.aanmelding.zet('ZAAK', 'A', true);
   m.aanmelding.zet('ZAAK', 'B', true);
-  const id = start(m, { draaiboek: 'nurture' }).voorstel.id;
+  const voorstel = start(m, { draaiboek: 'nurture' }).voorstel;
   m.aanmelding.zet('ZAAK', 'B', false);
-  assert.equal(m.balie.beslis('ZAAK', { id, actie: 'goedkeuren' }, 'manager', {}).ok, true);
+  assert.equal(m.balie.beslis('ZAAK', { id: voorstel.id, actie: 'goedkeuren', gezienConcept: voorstel.concept }, 'manager', {}).ok, true);
   assert.deepEqual(verstuurd[0].ontvangers, ['A']);
 });
 
@@ -300,7 +300,7 @@ test('7. een regel komt alleen van een draaiboek, niet uit een gewoon voorstel',
   m.aanmelding.zet('ZAAK', 'A', true);
   const v = m.balie.voorstel('ZAAK', { soort: 'mail', uitgang: 'rtmail', concept: 'Hallo', regel: { draaiboek: 'nurture' } }, 'manager').voorstel;
   assert.equal(v.regel, undefined);
-  m.balie.beslis('ZAAK', { id: v.id, actie: 'goedkeuren' }, 'manager', {});
+  m.balie.beslis('ZAAK', { id: v.id, actie: 'goedkeuren', gezienConcept: v.concept }, 'manager', {});
   assert.equal(verstuurd[0].ontvangers, undefined, 'een gewoon mailvoorstel krijgt geen ontvangers mee');
 });
 

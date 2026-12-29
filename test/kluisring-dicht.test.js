@@ -108,7 +108,7 @@ test('RTG_VAULT_RING: dezelfde eis', t => {
 
 test('de server start niet met een beschadigde ring, en weer wel als hij is teruggezet', async t => {
   const { map, ring } = geroteerd(t);
-  const env = { RTG_DATA_DIR: map, RTG_STORE: 'sqlite', RTG_VAULT_KEY: '', RTG_VAULT_RING: '', DATABASE_URL: '', PG_URL: '' };
+  const env = { RTG_DATA_DIR: map, RTG_STORE: 'json', RTG_VAULT_KEY: '', RTG_VAULT_RING: '', DATABASE_URL: '', PG_URL: '' };
   const heel = fs.readFileSync(ring, 'utf8');
   fs.writeFileSync(ring, heel.slice(1));
 

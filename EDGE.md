@@ -71,7 +71,7 @@ waren het er 17, en vijf daarvan waren precies de signalen die de Edge zou
 moeten krijgen (`rtg-adaptive-project`, `-presence`, `-identity`,
 `-continuation`, `-action`: de adaptieve Edge luisterde, en geen enkel scherm
 verstuurde ze). Ronde 1 heeft ze alle 17 gesloten (par. 11). Daarnaast staan er
-<!--getal:edgekaart.levendeKanalen-->24<!--/getal--> levende kanalen, met zender
+<!--getal:edgekaart.levendeKanalen-->25<!--/getal--> levende kanalen, met zender
 én luisteraar: dat getal houdt de nul eerlijk, want een wandeling die niets ziet
 geeft ook nul dood. Namen die in code worden samengesteld, staan apart onder
 `dynamisch` en worden niet geraden.
@@ -1164,6 +1164,16 @@ grenzen liggen, komt uit het concept van de server (`bewerkbaar`). De server
 heeft het laatste woord: een waarde die hij niet aanneemt, staat er niet als
 aangenomen.
 
+**Openingsfocus volgt de gebruiker (herstelkwalificatie, 26 december 2026).**
+De vertraagde focusactie van de Rahul-tab kiest het vraagveld alleen wanneer
+het paneel nog open is en de gebruiker intussen geen veld, knop of ander
+werkblad heeft gekozen. Anders kon de volgende toetsaanslag in het vraagveld
+belanden terwijl het conceptveld onveranderd bleef. De bestaande echte
+browserketen draait zowel normaal als met een gecontroleerd late openingsfocus;
+alle versie-, server-, model- en autorisatiebeweringen blijven gelden. De
+DOM-proeven controleren ook normaal openen en sluiten. Dit is bewijs voor deze
+specifieke race, geen verklaring of vrijgave van alle historische CI-fouten.
+
 **Een concept doet niets.** De kaart heeft geen knop om in te dienen, te boeken,
 te betalen of iemand te bereiken. Indienen is een eigen handeling met een eigen
 gewicht, en hoort bij de volgende twee besluiten.
@@ -1219,3 +1229,103 @@ kaart bij, met dezelfde regel van Rahul als na een klik.
 het lid tot het moment dat de nieuwe waarde op de kaart van de Edge staat, niet
 tot het antwoord van de server. Een eigen plek in de werkruimte bestaat nog niet,
 dus die meting hoort bij de volgende stap.
+
+## 15. De Edge als tweede scherm (22 december 2026)
+
+**Staat, op elk scherm dat zelf op het Design System staat** (eigenaarsbesluit:
+alle schermen, en de Edge opent met Hele app). Schermen met de oudere Edge
+(`shared/rtg-adaptive-edge.js`, waaronder `/apps/app.html`) krijgen hem bij hun
+eigen migratie; tot dan verandert daar niets.
+
+- **Drie standen, een Edge.** Een scherm rust op de lippen (eigenaarsbesluit van
+  22 december 2026: de zwarte balk was te zwaar), met een teller van wat nog
+  nodig is. Een tik toont Home, Werelden, Acties en Menu, nog een tik klapt het
+  paneel uit. Een keuze, een tik ernaast, lezen of Escape brengt de lippen terug;
+  alleen wiel of vinger telt als lezen (`HERITAGE.md` par. 6). De prijs is een
+  tik extra naar Home en Menu, bewust gekozen.
+- **Lezen gaat voor.** Tijdens het scrollen zijn de lippen 95% doorzichtig; staat
+  het scherm stil, dan zijn ze er weer. Ze blijven al die tijd aan te tikken.
+- **Geen eigen vlak.** In rust staat er niets achter of om de lippen. Uitgeklapt
+  staat de Edge op een strook in de kleur van het scherm,
+  met een dunne lijn, en volgt dus Licht, Donker en RTG Bordeaux. Een oproep, een
+  object, een lopende rit of een betaling blijft ook in rust zichtbaar.
+- **De vaste knoppen blijven vast.** De slimme stap is een eigen knop boven de
+  uitgeklapte balk: de `data-hoofdactie` van het deel in beeld, en alleen zolang die knop
+  zelf buiten beeld staat.
+- **Het paneel volgt de scroll.** Een scherm verdeelt zich in delen met
+  `data-ds-edge-context` en `data-ds-edge-nodig`; zonder die aanwijzing zijn het
+  zijn secties met een kop, en zijn verplichte velden. De actielijst is die van
+  "Acties". `public/ds/edge-context.js` leest dit en bewaart niets.
+- **De Edge voert niets zelf uit.** Hij klikt de knop van het scherm aan; het
+  scherm houdt bevestiging en rechten, en de server beslist (par. 6).
+- **Drie pagina's.** Naar links vegen gaat van Hele app naar Dit scherm naar
+  Bezig. Hele app leest `shared/sprongindex.json` en opent alleen interne
+  approutes; Bezig leest pad en titel van eerdere schermen in dit tabblad. Beide
+  openen een scherm ingebed (`?embed=1`), met zijn eigen sessie en rechten,
+  terwijl het grote scherm blijft staan.
+- **Rahul staat vast onderin het paneel**, met dezelfde verzendweg als de balk.
+
+Een pagina in Bezig is een nieuwe lading van dat scherm: niet-opgeslagen invoer
+in het vorige scherm komt dus **niet** mee. Voorbeeld: `/ds/edge-voorbeeld.html`.
+Bewijs: `test/edge-scherm.e2e.js`.
+
+### 15.1 Nu voor u: onderweg, goedkeuren, betalen en bellen
+
+**Staat, op dezelfde schermen.** Bewijs: `test/edge-nu.e2e.js`, met een echte
+rit, offerte, betaalverzoek en belsignaal.
+
+| soort | bron | handelt af |
+|---|---|---|
+| onderweg | `/api/mob/mijn`, de lopende rit | `/apps/rit.html` |
+| goedkeuren | `/api/reisbureau/keten`, een geldige aangeboden offerte | `/apps/reisbureau.html` |
+| betalen | `/api/pay/overzicht` (Klompjes aan u) en een bevestigde, onbetaalde reis | `/apps/pay.html`, `/apps/reisbureau.html` |
+
+- **Geen register** (par. 12, besluit 8): `public/ds/edge-nu.js` leest de routes
+  van de domeinen en opent hun scherm. Betalen en akkoord geven gebeurt daar.
+- **Pas lezen na het openen.** Stond er iets, dan kijkt de Edge op volgende
+  schermen van dit tabblad zelf; bewaard wordt alleen DAT er iets was.
+- **Niet gelezen is iets anders dan niets.** Een bron die uitvalt wordt genoemd.
+- **Een ding boven de balk.** De stap van het scherm gaat voor de strook van Nu,
+  en een vraag of melding van het systeem gaat voor beide.
+- **Bellen.** `public/ds/edge-gesprek.js` luistert op de bestaande oproepstroom.
+  Weigeren gaat langs `/api/member/call`; "Naar het gesprek" geeft de oproep
+  eenmalig (45 seconden geldig) over aan de leden-app, waar opnemen een eigen tik
+  blijft. De Edge vraagt nooit een microfoon. Een lopend gesprek blijft in de
+  leden-app; in een tabblad op de achtergrond verschijnt geen oproep.
+
+### 15.2 De Edge als gast in de leden-app
+
+**Staat** (eigenaarsbesluit 22 december 2026: de hoofdapp in delen, eerst de
+balk). Bewijs: `test/edge-command-center.e2e.js`.
+
+`/apps/app.html` is **geen** DS-scherm, maar draagt sinds deze stap dezelfde
+Edge. De geschilderde balk en het losse venster "Uw commandocentrum" zijn weg;
+hun functies zitten in de balk en de drie pagina's.
+
+- **Een Edge, geen kopie.** `html[data-ds-edge-gast]` laat `/ds/shell.js` de Edge
+  laden zonder het scherm tot DS-scherm te promoveren. Alles wat hier anders is
+  staat in `public/ds/edge-gast.js`; `shared/edge/command-center.js` bezit alleen
+  de plek, het moment (na inloggen) en de rij van het tweede vlak.
+- **Afscherming.** De oude bladen staan buiten de cascadelagen en winnen dus van
+  elke laag. `componenten/edge-gast.css` zet ze voor de Edge opzij met een regel
+  die alleen `all: revert-layer` zegt. Dat is de enige vorm die buiten een laag
+  mag staan; `scripts/ontwerpsysteem.js` weigert elke andere.
+- **Hele app** leest de accountgebonden gids (`RTGEdgeDirectory`), dus de toegang
+  wordt bij elke zoekvraag en elke tik opnieuw gelezen. Een functie opent in de
+  Edge; een wereld, een instelling en een tab van de app op het grote scherm.
+- **Dit scherm** kijkt naar het document van het blad op het grote scherm en
+  volgt dus ook zijn scroll.
+- **Bezig** toont de bladen die nog open staan. Dat zijn dezelfde documenten, dus
+  hier gaat niet-opgeslagen invoer **niet** verloren.
+- **Acties** opent nog de bestaande actielaag, omdat die een zware handeling
+  weegt en zegt waarom iets niet kan (par. 11). Zijn vorm is nog de oude.
+- **Uitloggen** haalt de Edge weg en maakt zijn pagina's leeg.
+- **Licht, Donker en RTG** kleuren hier de Edge, het beginscherm
+  (`public/ds/componenten/begin.css`), de bovenbalk en Uw ruimte
+  (`componenten/uwruimte.css`) en de DS-schermen die daarna openen; de rest van
+  de app heeft nog zijn eigen weergave. De bovenbalk is gedeeld met alle oude
+  schermen en leest zijn kleur daarom uit variabelen met de oude waarde als
+  terugval: daar verandert niets.
+
+Nog niet over: de poort (inloggen) houdt de oude Edge, en de overige vlakken van
+de app hebben nog hun oude vorm.

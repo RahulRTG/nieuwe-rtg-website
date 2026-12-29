@@ -78,8 +78,16 @@ function maakTonen(binnen) {
   /* De titel van een een-op-een gesprek is de codenaam van de ANDER, en die
      hangt dus af van wie er kijkt. Vandaar hier en niet in het gesprek zelf:
      een opgeslagen titel zou voor een van beiden altijd de verkeerde zijn. */
-  function toonGesprek(g, mij) {
+  /* `zicht` (optioneel) zegt van wie deze lezer berichten ziet. Alleen in een
+     groep: daar verbergt een blokkade de ander voor jou, zonder dat de groep
+     er iets van merkt (kern/comm/ledenpoort.js). */
+  const zichtbaar = (g, zicht) => {
     const lijst = B()[g.id] || [];
+    return zicht && g.soort === 'group' ? lijst.filter((m) => zicht(m.van)) : lijst;
+  };
+
+  function toonGesprek(g, mij, zicht) {
+    const lijst = zichtbaar(g, zicht);
     const st = standVan(mij, g.id);
     const laatste = [...lijst].reverse().find((m) => !m.weg) || lijst[lijst.length - 1] || null;
     const gelezen = st.gelezen || '';
@@ -106,7 +114,7 @@ function maakTonen(binnen) {
       const lade = LADEN.find((l) => l.id === o.lade);
       if (lade) mijne = mijne.filter((g) => lade.soorten.includes(g.soort));
     }
-    const uit = mijne.map((g) => toonGesprek(g, mij))
+    const uit = mijne.map((g) => toonGesprek(g, mij, o.zicht))
       .filter((g) => o.archief ? g.weg : !g.weg)
       .sort((a, b) => (b.vast ? 1 : 0) - (a.vast ? 1 : 0) ||
         String(b.at || '').localeCompare(String(a.at || '')));
@@ -116,9 +124,9 @@ function maakTonen(binnen) {
   function gesprek(mij, gesprekId, opties) {
     const g = eis(gesprekId, mij);
     const o = opties || {};
-    const lijst = B()[g.id] || [];
+    const lijst = zichtbaar(g, o.zicht);
     const vanaf = Math.max(0, lijst.length - (Number(o.aantal) || 120));
-    return Object.assign(toonGesprek(g, mij), {
+    return Object.assign(toonGesprek(g, mij, o.zicht), {
       berichten: lijst.slice(vanaf).map((m) => toonBericht(m, mij)),
       meer: vanaf > 0,
       typt: wieTypt(g.id, mij)

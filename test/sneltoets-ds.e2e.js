@@ -1,6 +1,7 @@
 /* Werkelijke Studio-host met expliciete knopfixture voor de nieuw-sneltoets.
    Geen claim over een Studio-aanmaakproces; API's/domeingegevens wijzigen niet. */
 'use strict';
+const { edgeUit } = require('./lib/edge-uit');
 const test = require('node:test'), assert = require('node:assert/strict');
 const { startServer, stop, laadPlaywright, browserOpties, geenBrowser, letOpFouten } = require('./helper');
 const pw = laadPlaywright();
@@ -61,7 +62,7 @@ test('DS-sneltoetsen op Studio: ontdekte acties, native modaliteit, focus en gro
       for (const width of [390, 820, 1440]) for (const percentage of [100, 200]) {
         await page.setViewportSize({ width, height: 480 });
         await page.evaluate(p => { document.documentElement.style.fontSize = p + '%'; }, percentage);
-        await ingang.focus(); await page.keyboard.press('?'); await blad.waitFor({ state: 'visible' });
+        await edgeUit(page); await ingang.focus(); await page.keyboard.press('?'); await blad.waitFor({ state: 'visible' });
         assert.equal(await page.locator('#rtgsnel-stijl').count(), 0, 'geen oude stijlinjectie');
         assert.equal(await blad.getAttribute('aria-modal'), 'true');
         assert.equal(await blad.getByText('nieuw: ' + nieuw, { exact: true }).count(), 1);
@@ -93,7 +94,7 @@ test('DS-sneltoetsen op Studio: ontdekte acties, native modaliteit, focus en gro
       }
       await page.evaluate(() => { document.documentElement.style.fontSize = ''; });
       await page.setViewportSize({ width: 390, height: 844 });
-      await ingang.focus(); await page.keyboard.press('?'); await blad.getByRole('button', { name: 'Sluiten', exact: true }).click();
+      await edgeUit(page); await ingang.focus(); await page.keyboard.press('?'); await blad.getByRole('button', { name: 'Sluiten', exact: true }).click();
       await page.keyboard.press('?'); await blad.waitFor({ state: 'visible' });
       await page.evaluate(async () => {
         const d = document.querySelector('dialog.ds-sneltoets');
@@ -106,7 +107,7 @@ test('DS-sneltoetsen op Studio: ontdekte acties, native modaliteit, focus en gro
       await page.keyboard.press('Escape');
       // Een label is tekst, ook wanneer een app een tekenreeks met HTML draagt.
       await page.evaluate(() => { RTGSneltoets.nieuwKnop().textContent = 'Nieuw <img src=x onerror="window.__xss=1">'; });
-      await ingang.focus(); await page.keyboard.press('?'); await blad.waitFor({ state: 'visible' });
+      await edgeUit(page); await ingang.focus(); await page.keyboard.press('?'); await blad.waitFor({ state: 'visible' });
       assert.match(await blad.locator('dl').textContent(), /<img src=x/);
       assert.equal(await blad.locator('img').count(), 0); assert.equal(await page.evaluate(() => window.__xss), undefined);
       await page.keyboard.press('Escape');

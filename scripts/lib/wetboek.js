@@ -166,5 +166,18 @@ function onbewezen(boek, uitslag) {
   return (boek.wetten || []).filter(w => standVan(w, uitslag).stand !== 'raak').length;
 }
 
+function keurRecept(wet, wortel = WORTEL) {
+  const rel = wet.sabotage.bestand;
+  const vol = path.join(wortel, rel);
+  let origineel;
+  try { origineel = fs.readFileSync(vol, 'utf8'); }
+  catch (e) { return { fout: 'het bestand ' + rel + ' bestaat niet (meer)' }; }
+  const stukken = origineel.split(wet.sabotage.zoek);
+  if (stukken.length === 1) return { fout: 'het aanknopingspunt staat niet in ' + rel };
+  if (stukken.length > 2) return { fout: 'het aanknopingspunt staat ' + (stukken.length - 1) + 'x in ' + rel + ' -- te vaag om iets te bewijzen' };
+  return { origineel, vol, stukken };
+}
+
+
 module.exports = { WORTEL, WETBOEK_PAD, UITSLAG_PAD, STANDEN,
-  lees, leesUitslag, standVan, onbewezen, ontleedWachter, receptAfdruk, keurVorm };
+  lees, leesUitslag, standVan, onbewezen, ontleedWachter, receptAfdruk, keurVorm, keurRecept };

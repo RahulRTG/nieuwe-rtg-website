@@ -61,7 +61,8 @@ module.exports = [
   { bestand: 'server/db/redis.js', reden: 'idem: de opslagkant van diezelfde verbinding' },
   { bestand: 'server/db/postgres.js', reden: 'de database; zonder klok geen verbindingsonderhoud en dus geen opslag' },
   { bestand: 'server/db/sqlite.js', reden: 'idem voor de lokale opslag' },
-  { bestand: 'server/db/tx/ledger.js', reden: 'het grootboek; een boekhouding met een uitknop is geen boekhouding' },
+  // De bestaande ledgerklok begint bij startstatus pas na schema en topup.
+  { bestand: 'server/db/tx/startstatus.js', reden: 'het grootboek; een boekhouding met een uitknop is geen boekhouding' },
   { bestand: 'server/rem.js', reden: 'de rem: hij beschermt het huis tegen te veel verkeer, en dat hoort niet af te hangen van een functiestand' },
   { bestand: 'server/ai-rem.js', reden: 'zelfde reden, voor de AI-kant' },
   { bestand: 'server/kern/schild.js', reden: 'het schild; een beveiliging met een schakelaar is een deur met het slot aan de binnenkant' },
@@ -156,5 +157,7 @@ module.exports = [
   { bestand: 'server/kern/auditboek/ankersink.js',
     reden: 'geen terugkerend werk: de klok leeft alleen zolang een lijst met ankers binnenkomt, breekt een stilgevallen verbinding af en stopt in de finally van diezelfde aanroep' },
   { bestand: 'server/kern/rtc/turnclient.js',
-    reden: 'geen luisteraar maar een CLIENT: dgram.createSocket en net/tls.connect openen alleen een UITGAANDE verbinding naar de eigen coturn tijdens een relayproef, en sluiten die in de finally van relayproef.js. Er wordt op geen enkele poort geluisterd en niemand van buiten kan hier iets in gang zetten' }
+    reden: 'geen luisteraar maar een CLIENT: dgram.createSocket en net/tls.connect openen alleen een UITGAANDE verbinding naar de eigen coturn tijdens een relayproef, en sluiten die in de finally van relayproef.js. Er wordt op geen enkele poort geluisterd en niemand van buiten kan hier iets in gang zetten' },
+  { bestand: 'server/kern/auditboek/ankersink.js',
+    reden: 'geen terugkerend werk maar de stiltebewaker van EEN uitgaande lijstvraag: hij breekt af als de anker-sink lang niets stuurt en stopt in de finally van diezelfde vraag. Er begint niets uit zichzelf; wie ankert of het boek nakijkt (scripts/auditboek.js), roept hem aan' },
 ];

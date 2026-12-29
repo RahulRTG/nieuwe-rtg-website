@@ -108,6 +108,7 @@ test('4. patrouilles en incidenten: rondes met bevindingen, melden en netjes slu
   assert.equal((await api(base, '/api/kmar/incident/sluit', { id: i.body.incident.id }, kmar)).status, 409, 'niet dubbel sluiten');
   const c = await api(base, '/api/kmar/cockpit', {}, kmar);
   assert.ok(c.body.patrouillesVandaag >= 1);
+  assert.ok(c.body.controlesVandaag >= 1, 'de controles van stap 2 tellen als vandaag, ook vlak na middernacht');
   assert.ok(c.body.laatstePatrouille.Terminal, 'de zone draagt zijn laatste ronde');
 });
 

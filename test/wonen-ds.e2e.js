@@ -44,7 +44,7 @@ test('Wonen: volledige DS-laadgraaf van alle drie schermen zonder erfenis', { sk
   for (const naam of ['wonen', 'onderhoud', 'woningdossier']) {
     const { ctx, page, fouten } = await open(naam);
     try {
-      await page.waitForSelector('.ds-edge__balk');
+      await page.waitForSelector('.ds-edge__balk', { state: 'attached' });
       await alleenDs(page);
       assert.equal(await page.locator('nav[aria-label="Wonen en thuis"] [aria-current="page"]').getAttribute('href'), ROUTES[naam]);
       assert.deepEqual(fouten, []);

@@ -46,10 +46,7 @@ module.exports = (ctx) => {
     return uit;
   }
 
-  const favsVan = key => {
-    opslag.bak('mobFavorieten');
-    return opslag.bak('mobFavorieten')[key] || [];
-  };
+  const favsVan = key => opslag.lees('mobFavorieten')[key] || [];   // lezen legt niets aan
 
   /* Los een plek op. `session` mag ontbreken (een dispatcher die een
      telefoonboeking intikt heeft geen sessie van de reiziger), maar dan

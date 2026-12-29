@@ -173,3 +173,20 @@ test('7. het aandachtsfilter levert werk op, en minder dan alles', async () => {
   assert.ok(werk.lijst.totaal < alles.lijst.totaal,
     'het filter hoort te filteren: ' + werk.lijst.totaal + ' van ' + alles.lijst.totaal);
 });
+
+test('de versheid komt uit een eigen proces: zelfde oordeel, en de server loopt door', async () => {
+  const apart = require('../scripts/lib/versheid-apart');
+  const namen = ['IDEMPROEF.json', 'POORTWACHT.json', 'BESTAAT-NIET.json'];
+  let tikken = 0;
+  const klok = setInterval(() => { tikken++; }, 1);
+  const uit = await apart.versheidApart(namen);
+  clearInterval(klok);
+  assert.ok(tikken > 0, 'de event loop stond stil tijdens de gitvraag');
+  assert.equal(uit.gelukt, true);
+  assert.deepEqual(uit.perNaam, apart.bereken(namen), 'het oordeel is dat van stempel.js');
+  assert.equal(uit.perNaam['BESTAAT-NIET.json'], null);
+
+  const stuk = await apart.versheidApart(['IDEMPROEF.json'], '/bestaat/niet.js');
+  assert.equal(stuk.gelukt, false, 'een mislukte vraag mag niet worden onthouden');
+  assert.equal(stuk.perNaam['IDEMPROEF.json'].vers, false, 'geen oordeel is niet vers');
+});

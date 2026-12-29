@@ -115,8 +115,7 @@ const TOON = process.argv.includes('--toon');
 
 /* ---------------------------------------------------------------- de basis */
 
-const { bepaalBasis: zoekBasis, versieBij, maakGit } = require('./lib/basis');
-const git = maakGit(WORTEL);
+const { bepaalBasis: zoekBasis, versieBij, gewijzigdePaden } = require('./lib/basis');
 
 /* De basisbepaling woont in scripts/lib/basis.js: scripts/normverval.js stelt
    dezelfde vraag, en twee antwoorden op "waartegen vergelijken we" is precies
@@ -125,44 +124,21 @@ function bepaalBasis() { return zoekBasis(WORTEL, arg('--basis', process.env.RTG
 
 /* ------------------------------------------------- de bestanden en hun twee versies */
 
+/* MET -z (herstelronde 6). Zonder die vlag zet git een pad met een
+   niet-ASCII-teken tussen aanhalingstekens, met het teken als octale reeks
+   (core.quotepath staat standaard aan, ook op de runner): `"public/\303\251.html"`
+   begon dan niet met public/, en geen regel keurde het. Met -z staat elk pad
+   letterlijk, gescheiden door NUL, en een hernoeming als drie velden. */
 function gewijzigdeBestanden(basis) {
-  const rauw = git(['diff', '--name-status', '-M', basis, '--']);
-  const uit = [];
-  for (const regel of rauw.split('\n')) {
-    if (!regel.trim()) continue;
-    const delen = regel.split('\t');
-    const status = delen[0][0];
-    if (status === 'D') continue;                       // weg is weg; daar valt niets aan te keuren
-    /* Bij een hernoeming staat de oude naam in kolom twee en de nieuwe in drie.
-       De oude naam is nodig om de VORIGE versie op te halen -- zonder dat telt
-       een hernoemd bestand als nieuw, en dan zou elke hernoeming van een oud
-       bestand plots de volle nieuwbouwlat krijgen. */
-    const oud = status === 'R' ? delen[1] : delen[1];
-    const nieuw = status === 'R' ? delen[2] : delen[1];
-    uit.push({ status, oudPad: status === 'A' ? null : oud, pad: nieuw });
-  }
-  /* NOG NIET TOEGEVOEGDE BESTANDEN TELLEN MEE, en dat is geen netheid maar een
-     gat dat bij de eerste draai van deze poort meteen viel: `git diff` toont
-     alleen wat git al kent, dus drie zojuist geschreven bestanden -- inclusief
-     dit -- gingen er stilzwijgend langs. Juist die vallen onder de zwaarste
-     lat (een nieuw bestand staat op de norm), en juist die zag hij niet.
-
-     In CI maakt het niets uit, want daar is alles gecommit. Op de eigen machine
-     maakt het alles uit: daar draai je de poort VOORDAT je commit, en dan is
-     precies het nieuwe werk onzichtbaar. Een poort die groen meldt over de
-     bestanden die hij niet heeft bekeken is LAT.md regel 3 in zijn stilste
-     vorm. */
-  const gezien = new Set(uit.map(b => b.pad));
-  for (const pad of git(['ls-files', '--others', '--exclude-standard']).split('\n')) {
-    if (!pad.trim() || gezien.has(pad)) continue;
-    uit.push({ status: 'A', oudPad: null, pad });
-  }
-  return uit;
+  // Een hernoeming behoudt haar oude basis; ongevolgd nieuw werk telt mee.
+  // Verwijdering is geen nieuweschuldmeting en blijft buiten deze poort.
+  return gewijzigdePaden(WORTEL, basis, 'werkboom', { ongevolgd: true })
+    .filter(b => b.status !== 'D');
 }
 
 const versieBijBasis = (basis, pad) => versieBij(WORTEL, basis, pad);
 function versieNu(pad) {
-  try { return fs.readFileSync(path.join(WORTEL, pad), 'utf8'); } catch (e) { return null; }
+  return fs.readFileSync(path.join(WORTEL, pad), 'utf8');
 }
 
 /* ------------------------------------------------------------- uitzonderingen */
@@ -192,9 +168,9 @@ function isUitgezonderd(lijst, regel, pad, wat) {
    bestanden zijn samengesteld uit bronnen die hier al langskomen. */
 const bundelPaden = new Set(Object.keys(require('./bundel').bundels).map(k => 'public/' + k.replace(/\\/g, '/')));
 
-const isPubliek = (p) => /^public\/.+\.(html|js)$/.test(p) && !p.includes('/dist/') && !bundelPaden.has(p);
-const isServer = (p) => /^server\/.+\.js$/.test(p);
-const isDienstToets = (p) => /^test\/.+\.test\.js$/.test(p);
+const isPubliek = (p) => /^public\/.+\.(html|js)$/s.test(p) && !p.includes('/dist/') && !bundelPaden.has(p);
+const isServer = (p) => /^server\/.+\.js$/s.test(p);
+const isDienstToets = (p) => /^test\/.+\.test\.js$/s.test(p);
 /* Een register in de WORTEL, en alleen daar: de registers die als bewijs worden
    aangehaald staan er allemaal. Een .json dieper in de boom is zaaidata, een
    landpakket of een vertaling en draagt geen meting. */
@@ -502,7 +478,6 @@ function main() {
 
   for (const b of bestanden) {
     const na = versieNu(b.pad);
-    if (na === null) continue;                          // verdwenen tussen diff en lezen
     for (const regel of REGELS) {
       if (!regel.geldt(b.pad)) continue;
       const voor = b.status === 'A' ? null : versieBijBasis(basis.ref, b.oudPad || b.pad);

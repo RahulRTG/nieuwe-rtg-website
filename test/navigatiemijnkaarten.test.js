@@ -274,13 +274,15 @@ async function nieuwLid() {
 test.before(async () => {
   /* De index komt in de datamap van de SERVER: dezelfde plek waar
      kern/navigatie/pakket.js hem zoekt. */
+  /* Eerst de server, dan de index: een datamap waar al iets in staat zonder
+     store.db is geen verse installatie, en die weigert hij. */
+  srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP } });
+  base = srv.base;
   const nav = path.join(TMP, 'navigatie');
   fs.mkdirSync(nav, { recursive: true });
   fs.writeFileSync(path.join(nav, 'gebieden.json'), JSON.stringify({
     bron: 'fixture', licentie: 'ODbL 1.0', naamsvermelding: 'OpenStreetMap-bijdragers',
     gebieden: GEBIEDEN }));
-  srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP } });
-  base = srv.base;
 });
 test.after(() => {
   stop(srv && srv.child);

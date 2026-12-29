@@ -40,12 +40,11 @@ app.post('/api/supplier/ai', supplierAuth, async (req, res) => {
   const viaStuur = (pad, body, klaar) =>
     require('./stuur')(kern, req, wereld, A, pad, body, klaar);
 
-  // het persoonlijke geheugen (dezelfde motor als Rahul van de leden):
-  // onthouden, opvragen en wissen, per persoon binnen deze zaak
+  // het geheugen (de motor van Rahul), per persoon binnen deze zaak
   if (fluisterZeg && (/^onthoud\b/i.test(q) || /vergeet alles/i.test(q) || /wat (weet|onthoud) je (over|van) mij/i.test(q) || /plan (mijn|onze|de) (service)?dag|dagplan|servicedag/i.test(q))) {
     const fKey = 'zaak:' + s.code + ':' + (req.actor && req.actor.staffId != null ? req.actor.staffId : 'eigenaar');
     const r = await fluisterZeg(fKey, (req.actor && req.actor.name) || s.name, q);
-    if (!r.error) return A(r.antwoord, !!r.geleerd);
+    return r.error ? res.status(r.status || 503).json({ error: r.error }) : A(r.antwoord, !!r.geleerd);
   }
 
   // ---- ambtenaar: de rijks-/gemeentebalie behandelt zaken via Rahul ----
@@ -148,11 +147,11 @@ app.post('/api/supplier/ai', supplierAuth, async (req, res) => {
       systeem: require('../../../kern/rahul').RAHUL_LEAD +
         'Je bent de AI-assistent van een RTG-partner (ingelogd: ' + ((req.actor && req.actor.name) || 'Beheer') + '). Context: ' + ctx
     });
-    if (lus && lus.tekst) return A(lus.tekst, require('../../../kern/stuur/taakbeeld').taakBeeld({ acties: lus.acties }).uitgevoerd.length > 0, {
-      stuur: lus.acties,
-      goedkeuringen: lus.acties.filter(a => a.goedkeuring).map(a => a.goedkeuring),
-      goedkeuringWereld: wereld, staving: lus.staving
-    });
+    if (lus && lus.tekst) {
+      const tb = require('../../../kern/stuur/taakbeeld'), taak = tb.taakBeeld({ vraag: q, acties: lus.acties });
+      return A(lus.tekst, taak.uitgevoerd.length > 0, { taak, stuur: lus.acties.map(tb.zonderPlan),
+        goedkeuringen: lus.acties.filter(a => a.goedkeuring).map(a => a.goedkeuring), goedkeuringWereld: wereld, staving: lus.staving });
+    }
   }
   if (isAiVrij()) {
     const handmatig = vrijeTaakKaart({ vraag: q, wereld });

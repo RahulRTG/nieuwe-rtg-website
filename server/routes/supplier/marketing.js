@@ -10,7 +10,7 @@ module.exports = (kern, deuren) => {
   /* Alles door de smalle ingang (opzet/kanalentoegang.js). */
   const marketing = require('../../kern/marketing')({ db, save, schoon, model: kern.anthropic, uitgangen, klanten: (code, dag) => kern.zaakKanalen.klanten(code, dag), meelezers: (code) => kern.zaakKanalen.werkRuimtes(code),
     balieSlot: kern.zaakKanalen.balieSlot,
-    web: { stand: (code) => kern.zaakKanalen.vindbaarheid(code), leeg: () => kern.zaakKanalen.leegZoekwoorden() },
+    web: { stand: (code) => kern.zaakKanalen.vindbaarheid(code) },
     cijfers: (code, dag) => kern.zaakKanalen.dagcijfers(code, dag),
     salon: (code, ids) => kern.zaakKanalen.salonCijfers(code, ids),
     finance: (code) => kern.zaakKanalen.financeStand(code),
@@ -49,7 +49,8 @@ module.exports = (kern, deuren) => {
 
   app.post('/api/supplier/marketing/balie/beslis', supplierAuth, async (req, res) => {
     if (!managerOnly(req, res)) return;
-    antwoord(res, await marketing.balie.beslis(req.supplier.code, req.body, wie(req), { supplier: req.supplier, actor: req.actor }));
+    antwoord(res, await marketing.balie.beslis(req.supplier.code, req.body, wie(req), { supplier: req.supplier, actor: req.actor,
+      actueel: () => typeof req.zaakAuthority === 'function' && req.zaakAuthority({ manager: true }) === true }));
   });
 
   /* De draaiboeken (kern/marketing/draaiboeken.js): de zaak ziet hoeveel leden in

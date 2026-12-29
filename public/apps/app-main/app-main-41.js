@@ -121,7 +121,11 @@
   let paspoortInboxData = null;
   async function laadPaspoortInbox(){
     if (!user || !user.account){ const el = $('#paspoortInbox'); if (el) el.innerHTML = ''; return; }
-    try { paspoortInboxData = await API.call('/paspoort/mijn', {}); } catch(e){ paspoortInboxData = null; }
+    /* Mislukt dit, dan blijft staan wat er stond. Niet opnieuw tekenen: zonder
+       gegevens laadt renderPaspoortInbox() meteen opnieuw, en dan draait dit
+       eindeloos rond (test/laadlus.test.js). De volgende verversing van het
+       beginscherm of een livebericht probeert het vanzelf weer. */
+    try { paspoortInboxData = await API.call('/paspoort/mijn', {}); } catch(e){ return; }
     renderPaspoortInbox();
   }
   function renderPaspoortInbox(){

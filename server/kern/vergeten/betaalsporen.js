@@ -28,6 +28,32 @@ module.exports = ({ db }) => {
     if (Array.isArray(ring._keys)) ring._keys = ring._keys.filter((k) => Object.hasOwn(ring, k));
   }
 
+  /* DE RING VAN RTG PAY, en alleen de eigen OPLADINGEN: daar staat de codenaam in de sleutel met
+     de herhaalsleutel van het lid erachter, bij een kaartje uit een hele reis dus het id van die
+     reis. De rest blijft. Een terugbetaling staat ook op zijn codenaam, maar die herhaalt de
+     ZAAK, en zonder haar sleutel landt dat geld dubbel. */
+  function wisOpladingen(codenaam) {
+    if (!codenaam) return;
+    const laad = 'oplaad:' + codenaam + ':';
+    for (const ring of [tak('payIdem'), tak('payIdemAfdruk')]) {
+      if (!ring || typeof ring !== 'object') continue;
+      for (const k of Object.keys(ring)) if (k.startsWith(laad)) delete ring[k];
+      if (Array.isArray(ring._keys)) ring._keys = ring._keys.filter((k) => Object.hasOwn(ring, k));
+    }
+  }
+
+  /* EEN BETALING AAN EEN ZAAK houdt haar regel: dat is de ontvangst van geld dat al bewoog. In het
+     plan erbij staat de SLEUTEL van het lid, en die is er alleen om een herhaling van hemzelf te
+     herkennen (../lidacties/afrekenen.js). Die herhaling komt niet meer, dus de sleutel gaat eruit. */
+  function wisPlannen(codenaam, sleutel) {
+    if (!codenaam) return;
+    const ring = tak('payIdem'), begin = 'zaakbetaling:' + codenaam + ':';
+    for (const k of Object.keys(ring || {})) {
+      const r = ring[k];
+      if (k.startsWith(begin) && r && sleutel.noemt(r.afhandeling)) r.afhandeling = sleutel.zonder(r.afhandeling, 'vergeten');
+    }
+  }
+
   /* DE BETAALWAARHEID (MONEY-012) houdt, net als paySaldi en payBoekingen, zijn CODENAAM: het
      is het bewijs dat er geld binnenkwam, met dezelfde bewaarplicht. De SLEUTEL gaat eruit: uit
      de eigenaar, de context en de herhalingssleutel daarin. Een betaling die nog openstond
@@ -48,6 +74,8 @@ module.exports = ({ db }) => {
   return function wisBetaalsporen(key, codenaam) {
     const sleutel = heelnaam(key);
     wisRing(sleutel, heelnaam(codenaam));
+    wisOpladingen(codenaam);
+    wisPlannen(codenaam, sleutel);
     wisWaarheid(key, sleutel);
   };
 };

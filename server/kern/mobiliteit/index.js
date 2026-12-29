@@ -26,6 +26,7 @@
      cdt + cdt-tijden/-export    de Nederlandse taxiverplichting: diensten,
                                  arbeids-, rij- en rusttijden, en een export
      reisplan + reis             taxi en OV in EEN reis, met EEN overzicht
+     heelreis (-plan, -stappen, -volg, -beeld)  de vlucht erbij: heel of niets geboekt
      reisbeleid + zakelijk       het reisbeleid van een werkgever: grenzen,
                                  goedkeuring en het maandoverzicht
 
@@ -43,9 +44,12 @@
    marktplaats voor gecertificeerde exploitanten, wat je terugziet in de
    boekingsvorm 'aanvraag' -- daar zit altijd een mens tussen. */
 
+const huisklok = require('../../lib/klok');
+
 function maakMobiliteit(state) {
   const { db, save, crypto, schoon, codenaamVan, haversine, etaMinutes, notify,
-    findSupplier, logActivity, sseToOffice, sseToCustomer, pay, ovPrijsVan, accounts, bewerkCollectie, afwezigOp, zaakAbonnement } = state;
+    findSupplier, logActivity, sseToOffice, sseToCustomer, pay, ovPrijsVan, accounts, afwezigOp, zaakAbonnement } = state;
+  const bewerkCollectie = state.bewerkCollectie && require('./geduld')(state.bewerkCollectie);
 
   const nu = () => new Date().toISOString();
   const id = p => (p || 'mb') + crypto.randomBytes(4).toString('hex');
@@ -64,7 +68,7 @@ function maakMobiliteit(state) {
      gedrag: assets leunt op het register, de opdracht op plekken en het
      register, matching op assets, dispatch op alledrie. */
   const ctx = { db, save: mobSave, crypto, schoon, nu, id, codenaamVan, haversine, etaMinutes,
-    notify, findSupplier, logActivity, sseToOffice, sseToCustomer, pay, ovPrijsVan, accounts, afwezigOp, zaakAbonnement };
+    notify, findSupplier, logActivity, sseToOffice, sseToCustomer, pay, ovPrijsVan, accounts, afwezigOp, zaakAbonnement, bewerkCollectie };
 
   ctx.opslag = opslag;   // de enige db-aanraking; zie ./opslag.js
 
@@ -93,6 +97,11 @@ function maakMobiliteit(state) {
   Object.assign(ctx, require('./reisplan-etappe')(ctx));
   Object.assign(ctx, require('./reisplan')(ctx));
   Object.assign(ctx, require('./reis')(ctx));
+  // de hele reis: de vlucht erbij, alles in een keer, en het vervoer dat volgt
+  Object.assign(ctx, { lucht: state.lucht, bewerkCollectie, klok: () => huisklok.nu(), hierAlsNaam: require('./hiernaam')(ctx).hierAlsNaam });
+  Object.assign(ctx, require('./heelreis-plan')(ctx)); Object.assign(ctx, require('./heelreis-stappen')(ctx));
+  Object.assign(ctx, require('./heelreis')(ctx));
+  Object.assign(ctx, require('./heelreis-volg')(ctx)); Object.assign(ctx, require('./heelreis-beeld')(ctx));
   // de zakelijke laag: het beleid eerst, want de rittenmotor toetst eraan
   Object.assign(ctx, require('./reisbeleid')(ctx));
   // de toets staat apart (10 KB-lat); hij leunt op beleidVan/werktBij hierboven

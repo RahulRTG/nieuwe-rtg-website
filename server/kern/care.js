@@ -18,7 +18,7 @@
       niets zonder een "ja", en niet langer dan nodig.
 
    Alleen voor leden (geen gasten). */
-module.exports = ({ db, save, crypto, schoon, notify, zorgVoor, zorgMee, metingVanBehandelaar, betaalZaak }) => {
+module.exports = ({ db, save, crypto, schoon, notify, zorgVoor, zorgMee, metingVanBehandelaar, betaalZaak, demoAanbod = false, persoonseis, healthVault, stopVastleggen }) => {
   const nu = () => new Date().toISOString();
   const vandaag = () => new Date().toISOString().slice(0, 10);
   const eur = c => '€ ' + (c / 100).toFixed(2).replace('.', ',');
@@ -29,10 +29,10 @@ module.exports = ({ db, save, crypto, schoon, notify, zorgVoor, zorgMee, metingV
   const lijsten = () => {
     C.bak('careBoekingen');
     C.bak('careIntake');
-    if (!C.bak('careAanbieders').length) {
+    if (demoAanbod === true && !C.bak('careAanbieders').length) {
       C.zetBak('careAanbieders', [
         {
-          id: 'zenith', naam: 'Zenith Spa & Wellness', soort: 'spa', icon: 'beauty', waar: 'Talamanca, Ibiza',
+          id: 'zenith', demonstratie: true, naam: 'Zenith Spa & Wellness', soort: 'spa', icon: 'beauty', waar: 'Talamanca, Ibiza',
           supplierCode: 'ZENITH', // gekoppeld leveranciersaccount voor de aanbieder-agenda
           beschrijving: 'Rustige dagspa aan zee: massages, sauna en gezichtsbehandelingen.',
           behandelaars: [
@@ -46,7 +46,7 @@ module.exports = ({ db, save, crypto, schoon, notify, zorgVoor, zorgMee, metingV
           ]
         },
         {
-          id: 'clara', naam: 'Kliniek Clara Ibiza', soort: 'kliniek', icon: 'zorg', waar: 'Vila, Ibiza',
+          id: 'clara', demonstratie: true, naam: 'Kliniek Clara Ibiza', soort: 'kliniek', icon: 'zorg', waar: 'Vila, Ibiza',
           supplierCode: 'CLARA',
           beschrijving: 'Privékliniek voor consulten, kleine ingrepen en herstelbegeleiding.',
           behandelaars: [
@@ -72,14 +72,14 @@ module.exports = ({ db, save, crypto, schoon, notify, zorgVoor, zorgMee, metingV
   const intakeActief = (key, aanbiederId) => {
     lijsten();
     return C.bak('careIntake').find(i => i.key === key && i.aanbiederId === aanbiederId &&
-      i.status === 'actief' && i.vervaltOp >= vandaag());
+      i.status === 'actief' && !Object.hasOwn(i, 'migratieGeblokkeerd') && i.vervaltOp >= vandaag());
   };
 
   /* De ledenlaag en de aanbieder/pakketlaag draaien als submodules op een
      gedeelde context, een keer opgebouwd bij het opstarten; de ledenlaag
      gaat eerst de context in omdat de pakketlaag careBoek/careBetaal
      hergebruikt. */
-  const ctx = { db, opslag: C, save, crypto, schoon, notify, zorgVoor, zorgMee, betaalZaak,
+  const ctx = { db, opslag: C, save, crypto, schoon, notify, zorgVoor, zorgMee, betaalZaak, demoAanbod, persoonseis, healthVault,
     nu, vandaag, eur, INTAKE_DAGEN, lijsten, aanbiederVan, behandelingVan, intakeActief,
     // de medische context van een intake, per veld versleuteld (./care/intakesleutel.js)
     intakesleutel: require('./care/intakesleutel')() };
@@ -98,11 +98,24 @@ module.exports = ({ db, save, crypto, schoon, notify, zorgVoor, zorgMee, metingV
   const { careIntakeDeel, careIntakeStop, careOverzicht, careBoek, careBetaal, careAnnuleer, careMijn, aanbiedersVanSupplier } = deelLeden;
   const { careAgenda, careAfronden, carePakketOverzicht, carePakketBoek, carePakketBetaal, carePakketMijn, boekBehandelingActie } = deelZaak;
 
+  /* INTREKKEN TELT PAS ALS DE OPSLAG HET BEVESTIGT. Een intrekking die met "ok"
+     terugkwam en na een herstart weg was, gaf de kliniek haar leesrecht terug.
+     De deling is hier meteen dicht; blijft de bevestiging uit, dan houdt zij het
+     merk waarmee dezelfde intrekking opnieuw mag. */
+  const bevestigd = (tak, stop) => !stopVastleggen ? stop : async (key, id) => {
+    const r = await stopVastleggen(() => stop(key, id));
+    if (!r || r.opslagUitkomst !== 'onzeker') return r;
+    const rij = C.bak(tak).find(x => x.id === String(id || '') && x.key === key);
+    if (rij) rij.stopOnbevestigd = true;
+    return { status: 503, opslagUitkomst: 'onzeker', error: 'De deling is hier geblokkeerd, maar de opslag van uw intrekking is nog niet bevestigd. Probeer opnieuw.' };
+  };
+  const careVergeet = require('./care/vergeten')({ C, aanbiederVan, healthVault });
+
   return {
-    careOverzicht, careBoek, careBetaal, careAnnuleer, careMijn,
-    careIntakeDeel, careIntakeStop, boekBehandelingActie,
+    careVergeet, careOverzicht, careBoek, careBetaal, careAnnuleer, careMijn,
+    careIntakeDeel, careIntakeStop: bevestigd('careIntake', careIntakeStop), boekBehandelingActie,
     careAgenda, careAfronden, aanbiedersVanSupplier,
     carePakketOverzicht, carePakketBoek, carePakketBetaal, carePakketMijn,
-    aanbiederVan, ...deelVast, ...deelWacht
+    aanbiederVan, ...deelVast, vastleggingStop: bevestigd('careVastlegging', deelVast.vastleggingStop), ...deelWacht
   };
 };

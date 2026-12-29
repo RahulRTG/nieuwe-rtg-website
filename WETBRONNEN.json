@@ -6,6 +6,7 @@
       "code": "avg",
       "naam": "AVG / GDPR (2016/679), geconsolideerde tekst",
       "bron": "https://eur-lex.europa.eu/legal-content/NL/TXT/HTML/?uri=CELEX:02016R0679-20160504",
+      "ophaal": "https://publications.europa.eu/resource/celex/02016R0679-20160504",
       "raakt": [
         "DPIA.md",
         "VERWERKINGSREGISTER.md",
@@ -14,46 +15,49 @@
         "server/bewaarbeleid.js",
         "server/inzagelog.js"
       ],
-      "afdruk": null,
-      "gezienOp": null
+      "afdruk": "3950d501e6c145f74dbc3703ad1679ca",
+      "gezienOp": "2026-12-28"
     },
     {
       "code": "ai-verordening",
       "naam": "AI-verordening (2024/1689), geconsolideerde tekst",
       "bron": "https://eur-lex.europa.eu/legal-content/NL/TXT/HTML/?uri=CELEX:02024R1689-20240712",
+      "ophaal": "https://publications.europa.eu/resource/celex/02024R1689-20240712",
       "raakt": [
         "EU.md",
         "TOEZICHT.md",
         "server/kern/aipoort.js",
         "server/local-ai.js"
       ],
-      "afdruk": null,
-      "gezienOp": null
+      "afdruk": "e5a83c9d52e0c08e37012fda2b5c798d",
+      "gezienOp": "2026-12-28"
     },
     {
       "code": "nis2",
       "naam": "NIS2-richtlijn (2022/2555)",
       "bron": "https://eur-lex.europa.eu/legal-content/NL/TXT/HTML/?uri=CELEX:32022L2555",
+      "ophaal": "https://publications.europa.eu/resource/celex/32022L2555",
       "raakt": [
         "EU.md",
         "SECURITY.md",
         "RUNBOOK.md"
       ],
-      "afdruk": null,
-      "gezienOp": null
+      "afdruk": "b8e9e578d386a255a1550e405004c5e9",
+      "gezienOp": "2026-12-28"
     },
     {
       "code": "dora",
       "naam": "DORA (2022/2554)",
       "bron": "https://eur-lex.europa.eu/legal-content/NL/TXT/HTML/?uri=CELEX:32022R2554",
+      "ophaal": "https://publications.europa.eu/resource/celex/32022R2554",
       "raakt": [
         "EU.md",
         "GELD.md",
         "GELDLAT.md",
         "RUNBOOK.md"
       ],
-      "afdruk": null,
-      "gezienOp": null
+      "afdruk": "661be0c27bfa8264d5ef6a0e93370650",
+      "gezienOp": "2026-12-28"
     },
     {
       "code": "ap-nieuws",
@@ -63,8 +67,8 @@
         "DPIA.md",
         "DATALEK.md"
       ],
-      "afdruk": null,
-      "gezienOp": null
+      "afdruk": "f435b4738cc158423bd0bdfc7c523250",
+      "gezienOp": "2026-12-28"
     }
   ]
 }

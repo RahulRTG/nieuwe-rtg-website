@@ -129,6 +129,34 @@ async function wachtTotOp(basis, msMax, pad) {
   return false;
 }
 
+/* WIE ANTWOORDT ER OP DE POORT? Op een vaste poort kan al iets luisteren: een
+   wees van een eerdere ronde, of dezelfde proef uit een andere werkboom op deze
+   machine. De eigen server sterft dan stil op EADDRINUSE, en de 200 op het
+   gereedpad komt van die ander. Wie daarop doorgaat, beproeft een andere
+   installatie dan deze boom (BEWIJSMACHINE.md par. 6a). /api/health geeft de
+   pid van het proces dat antwoordt, en alleen het eigen kind is de eigen
+   server. */
+async function eigenServer(basis, pid) {
+  try {
+    const r = await fetch(basis + '/api/health', { signal: AbortSignal.timeout(3000) });
+    const j = await r.json();
+    return { ja: !!j && j.pid === pid, pid: j && j.pid };
+  } catch (e) { return { ja: false, pid: null }; }
+}
+const vreemd = (poort, w, pid) => Object.assign(new Error('op poort ' + poort + ' antwoordt een andere server' +
+  (w.pid ? ' (pid ' + w.pid + ')' : '') + ' dan de eigen (pid ' + pid + '): een achtergebleven of vreemde server ' +
+  'zou dan beproefd worden in plaats van deze boom'), { poortbotsing: true });
+
+/* DE MAPPEN VAN EEN BEPROEVING DIE ZELF EEN SERVERLOG EN EEN GC-DUMP BIJHOUDT.
+   Die twee staan NAAST de datamap en nooit erin: de server weigert een datamap
+   waar al iets in staat terwijl store.db ontbreekt (server/db/sqlite-bron.js),
+   en het log gaat open voor hij start. De datamap zelf legt de server aan. Wie
+   de map vraagt, ruimt `wortel` op. */
+function proefmap(naam) {
+  const wortel = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-' + naam + '-'));
+  return { wortel, datamap: path.join(wortel, 'data'), log: path.join(wortel, 'server.log'), gc: path.join(wortel, 'gc.json') };
+}
+
 /* De servers die nog niet zijn opgeruimd, en de ENE exit-haak die ze bij het
    afsluiten alsnog opruimt. Een instrument dat halverwege afbreekt hoort geen
    server en geen datamap achter te laten; daarvoor is een haak genoeg. */
@@ -144,6 +172,17 @@ function haakAanExit() {
    opruiming hangt OOK aan de exit-haak hierboven. */
 async function start(opties) {
   const o = opties || {};
+  /* Een zelf gekozen poort is vrij op het moment van kiezen, en niet meer als de
+     eigen server seconden later luistert: een andere toets kan hem ertussen
+     pakken. Dan stierf de eigen server op EADDRINUSE en beproefde de toets
+     stilzwijgend die ander (CI, 28 december 2026: "Onjuiste backoffice-code" bij
+     een code die vastlag). Zo'n botsing is ruis: een nieuwe poort, hoogstens vijf keer. */
+  for (let poging = 1; ; poging++) {
+    try { return await startEens(o); }
+    catch (e) { if (!e.poortbotsing || o.poort || poging >= 5) throw e; }
+  }
+}
+async function startEens(o) {
   /* Een VASTE poort als de aanroeper er een noemt: de geheugen-beproevingen
      controleren vooraf of de poort vrij is (een achtergebleven server is daar
      een echte fout, geen ruis) en willen hem dus zelf kiezen. Anders een vrije.
@@ -205,7 +244,13 @@ async function start(opties) {
     const eind = Date.now() + (o.wachtMs || 45000);
     while (Date.now() < eind) {
       if (kind.exitCode !== null) return { basis, poort, datamap, kind, klaar, dood: true };
-      try { const r = await fetch(basis + gereedPad); if (r.ok) return { basis, poort, datamap, kind, klaar, dood: false }; } catch (e) {}
+      let op = false;
+      try { op = (await fetch(basis + gereedPad)).ok; } catch (e) {}
+      if (op) {
+        const w = await eigenServer(basis, kind.pid);
+        if (!w.ja && (o.poort || w.pid)) { klaar(); throw vreemd(poort, w, kind.pid); }
+      }
+      if (op) return { basis, poort, datamap, kind, klaar, dood: false };
       await new Promise(r => setTimeout(r, 200));
     }
     klaar();
@@ -213,7 +258,13 @@ async function start(opties) {
   }
   const op = await wachtTotOp(basis, o.wachtMs || 90000, gereedPad);
   if (!op) { klaar(); throw new Error('de wegwerpserver kwam niet op binnen de wachttijd'); }
+  /* Ook op een vrije poort (zie start). Daar telt alleen een ANDERE pid: een
+     stubprogramma (`programma`) hoeft op /api/health geen pid te geven. */
+  {
+    const w = await eigenServer(basis, kind.pid);
+    if (!w.ja && (o.poort || w.pid)) { klaar(); throw vreemd(poort, w, kind.pid); }
+  }
   return { basis, poort, datamap, kind, klaar, dood: false };
 }
 
-module.exports = { gereedschapsomgeving, start, vrijePoort, wachtTotOp, WORTEL };
+module.exports = { gereedschapsomgeving, proefmap, start, vrijePoort, wachtTotOp, eigenServer, WORTEL };

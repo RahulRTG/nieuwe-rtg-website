@@ -4,6 +4,7 @@ const ConnectionPartner = require('../connection-partner');
 const logboekzicht = require('./logboekzicht');
 const personeelzicht = require('./personeelzicht');
 const tijdzone = require('../tijdzone');
+const { zaakbeeld } = require('../reservering/zaakbeeld');
 module.exports = (ctx) => {
   const { db, save, crypto, i18n, notify, broadcastSync, sseToSupplier, sseToCustomer, logActivity,
     findSupplier, connectedSupplierCodes, guestsFor, gidsHaal, etaMinutes, haversine, accounts, werkgeverSollicitatie,
@@ -70,7 +71,7 @@ module.exports = (ctx) => {
       reserveringen: (db.data.reserveringen || [])
         .filter(r => r.supplierCode === s.code && ['aangevraagd', 'bevestigd'].includes(r.status) && r.datum >= vandaag)
         .sort((a, b) => (a.status === b.status ? (a.datum + a.tijd).localeCompare(b.datum + b.tijd) : a.status === 'aangevraagd' ? -1 : 1))
-        .slice(0, 40),
+        .slice(0, 40).map(zaakbeeld),
       // reviews: het lopende gemiddelde plus de recentste beoordelingen
       reviews: (() => {
         const rs = (db.data.reviewStats || {})[s.code];

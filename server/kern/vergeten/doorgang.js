@@ -19,11 +19,11 @@
 
 const COLLECTIES = new Set([
   'aandacht', 'algPinHerstel', 'assetWachtlijst', 'berichtVlaggen', 'betaalIdem', 'betaalWaarheid',
-  'bezichtigingen', 'biedingen', 'campagnes', 'carriereDelen', 'carriereLedger', 'connect',
-  'connectionBlocks', 'connectionCommunication', 'connectionProfileMedia', 'herstel2fa', 'leren',
+  'bezichtigingen', 'biedingen', 'boekingen', 'campagnes', 'careBoekingen', 'carriereDelen', 'carriereLedger', 'charterLocaties', 'connect',
+  'connectionBlocks', 'connectionCommunication', 'connectionProfileMedia', 'herstel2fa', 'huurLocaties', 'leren',
   'lifestyle', 'locatieDelen', 'muziek', 'muziekBestanden', 'muziekUitgaven', 'notifications',
-  'officeAntwoorden', 'officeDocs', 'onboarding', 'paskamerVerzoeken', 'posts', 'pulse', 'pushSubs',
-  'pushSubsUser', 'rendezvous', 'reserveringen', 'residentie', 'retailApart', 'rtgid', 'salon',
+  'officeAntwoorden', 'officeDocs', 'onboarding', 'orders', 'paskamerVerzoeken', 'payIdem', 'payIdemAfdruk', 'posts', 'pulse', 'pushSubs',
+  'pushSubsUser', 'rendezvous', 'reserveringen', 'residentie', 'retailApart', 'rides', 'rtgid', 'salon',
   'sleutelwoorden', 'splitsen', 'stylingVoorstellen', 'supplierNotifications', 'suppliers',
   'thuisBoekingen', 'thuisHuizen', 'thuisReviews', 'thuisWens', 'tickets', 'vakReviews',
   'vastgoedAanbod', 'vonk', 'webauthn', 'webauthnSpoor', 'zakelijk', 'zorgInzageStil'

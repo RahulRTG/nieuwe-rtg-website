@@ -23,13 +23,13 @@ module.exports = (bronnen) => {
       return (m.voorZaak(s).aanvragen || []).map((a) => ({ id: a.id, van: a.van, wat: a.wat, plek: a.plek,
         at: a.at, wanneer: a.wanneer, budget: a.budget, status: a.status, eigen: (a.reacties || []).some((r) => r.code === s.code && !r.ingetrokken) }));
     },
-    async aanvraagReageer(code, id, tekst) {
+    async aanvraagReageer(code, id, tekst, actueel) {
       const s = zaak(code), m = mall();
       if (!s || !m) return { error: 'de Mall is niet beschikbaar; er is niets gestuurd' };
       const a = (m.voorZaak(s).aanvragen || []).find((x) => x.id === String(id || ''));
       if (!a || a.status !== 'open') return { error: 'deze aanvraag staat niet (meer) open; er is niets gestuurd' };
       if ((a.reacties || []).some((r) => r.code === s.code && !r.ingetrokken)) return { error: 'de zaak reageerde al op deze aanvraag; er is niets gestuurd' };
-      const r = await m.reageer(s, a.id, { tekst: String(tekst || ''), versie: a.versie });
+      const r = await m.reageer(s, a.id, { tekst: String(tekst || ''), versie: a.versie }, undefined, { actueel });
       return r && r.error ? { error: r.error } : { ok: true };
     },
     mailKliks(code) { const k = require('./kanalentoegang-kliks')(bronnen); return k ? k.perMail(code) : { ok: true, mails: [] }; },

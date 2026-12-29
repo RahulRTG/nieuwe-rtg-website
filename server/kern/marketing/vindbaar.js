@@ -8,10 +8,9 @@
                       tekst van de site en het merkdossier. Het voorstel gaat
                       op de balie; pas na goedkeuring staan ze op de site
                       (de website-uitgang, routes/supplier/marketing-uitgangen.js).
-     Keyword Finder   leest welke zoekwoorden in de browser niets opleverden
-                      (huisbreed, vanaf een drempel, zonder zoeker) en houdt
-                      alleen de woorden over die deze zaak ECHT dekt: elk woord
-                      ervan staat in haar eigen site of dossier.
+     Keyword Finder   stelt woorden voor uit de expliciete eigen site-inhoud
+                      en het merkdossier, met die bronnen erbij. Dit is geen
+                      meting van zoekvraag; vrije zoektekst wordt niet gelezen.
      Rank Tracker     zegt per dag hoe vaak de site in de zoekresultaten stond,
                       en hoe vaak ze werd geopend. Dat laatste is elke opening,
                       niet alleen die vanuit zoeken, en dat staat erbij.
@@ -58,41 +57,44 @@ module.exports = ({ dossier, balie, web }) => {
   const bron = (code) => {
     const s = web ? web.stand(code) : null;
     const d = dossier.huidig(code);
-    const tekst = [s && s.site ? s.site.titel : '', s ? s.tekst : '', d ? d.publiek : ''].join(' ');
-    return { s, d, tekst };
+    const bronnen = [{ id: 'site', tekst: [s && s.site ? s.site.titel : '', s ? s.tekst : ''].join(' ') },
+      { id: 'merkdossier', tekst: d ? d.publiek : '' }];
+    return { s, d, bronnen };
   };
 
-  function keywordFinder(code, tekst, al) {
-    const dekt = new Set(woorden(tekst));
+  function keywordFinder(bronnen, al) {
     const bestaand = new Set(al || []);
-    return (web ? web.leeg() : []).filter((l) => !bestaand.has(l.term) && l.term.split(' ').every((w) => dekt.has(w))).slice(0, 10);
+    const termen = vaakste(bronnen.map(b => b.tekst).join(' '), 20);
+    return termen.filter(term => !bestaand.has(term)).slice(0, MAX_TREFWOORDEN).map(term => ({
+      term, bronnen: bronnen.filter(b => woorden(b.tekst).includes(term)).map(b => b.id)
+    }));
   }
 
   function lees(code) {
-    const { s, tekst } = bron(code);
+    const { s, bronnen } = bron(code);
     if (!s || !s.site) return { ok: true, site: null, uitleg: 'Deze zaak heeft nog geen website op het RTG-web. Maak die eerst in de website-maker.' };
     const som = (rij) => (rij || []).reduce((n, r) => n + (r.aantal || 0), 0);
     return {
       ok: true, site: s.site, vindbaar: s.vindbaar || null,
       rank: { verschenen: som(s.verschenen), geopend: som(s.geopend), dagen: s.verschenen || [] },
-      suggesties: keywordFinder(code, tekst, s.vindbaar ? s.vindbaar.trefwoorden : []),
-      nietGemeten: ['wie er zocht', 'wanneer op de dag', 'of een opening uit de zoekresultaten kwam']
+      suggesties: keywordFinder(bronnen, s.vindbaar ? s.vindbaar.trefwoorden : []),
+      nietGemeten: ['wie er zocht', 'wanneer op de dag', 'of een opening uit de zoekresultaten kwam', 'marktbrede zoekvraag']
     };
   }
 
   function seoVoorstel(code, door) {
-    const { s, d, tekst } = bron(code);
+    const { s, d, bronnen } = bron(code);
     if (!d) return { error: 'Leg eerst het merkdossier vast: elk voorstel wordt daarop gebouwd.', status: 409 };
     if (!s || !s.site) return { error: 'Deze zaak heeft nog geen website op het RTG-web.', status: 409 };
     const beschrijving = beginTekst(s.tekst || d.publiek || s.site.titel);
     if (!beschrijving) return { error: 'De site heeft nog geen tekst om een beschrijving uit te maken.', status: 409 };
-    const gezocht = keywordFinder(code, tekst, []).map((l) => l.term);
-    const trefwoorden = [...new Set([...gezocht, ...vaakste(tekst, MAX_TREFWOORDEN)])].slice(0, MAX_TREFWOORDEN);
+    const suggesties = keywordFinder(bronnen, []);
+    const trefwoorden = suggesties.map(s => s.term);
     const concept = 'Beschrijving: ' + beschrijving + '\nTrefwoorden: ' + trefwoorden.join(', ');
     const r = balie.voorstel(code, { soort: 'vindbaar', uitgang: 'website', concept, agent: 'SEO Writer' }, door, { werkwijze: 'opzet' });
     if (r.error) return r;
-    return { ...r, werkwijze: 'opzet', gezocht,
-      uitleg: 'Opgebouwd uit de tekst van uw site en uw merkdossier, zonder model. Trefwoorden waar leden vergeefs op zochten staan vooraan. Vul aan op de balie voordat u goedkeurt.' };
+    return { ...r, werkwijze: 'opzet', suggesties,
+      uitleg: 'Opgebouwd uit de tekst van uw site en uw merkdossier, zonder model. De trefwoorden komen uitsluitend uit die eigen inhoud; zoekvraag is niet gemeten. Vul aan op de balie voordat u goedkeurt.' };
   }
 
   return { lees, seoVoorstel };

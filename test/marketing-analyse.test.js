@@ -37,7 +37,7 @@ function wereld({ cijfers, salonStand, mail } = {}) {
 
 const goed = (m, body) => {
   const r = m.balie.voorstel('ZAAK', body, 'mgr');
-  return m.balie.beslis('ZAAK', { id: r.voorstel.id, actie: 'goedkeuren' }, 'mgr').voorstel;
+  return m.balie.beslis('ZAAK', { id: r.voorstel.id, actie: 'goedkeuren', gezienConcept: r.voorstel.concept }, 'mgr').voorstel;
 };
 
 test('1. met dagcijfers zijn bereik, boekingen en omzet gemeten, met wat ze niet tellen', () => {

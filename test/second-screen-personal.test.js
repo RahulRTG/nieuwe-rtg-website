@@ -53,7 +53,7 @@ test('Uw ruimte laat de werelden en de systeemdeur in de bank staan', () => {
     'de module Werelden mag in Uw ruimte niet verborgen worden');
   assert.doesNotMatch(CSS, /\.cmd-bankvoet\{display:none\}/,
     'de voet van de bank (met de deur naar het bedieningspaneel) mag niet verborgen worden');
-  assert.match(CSS, /\[data-deur="rahul"\]\{display:none\}/,
+  assert.match(lees('public/ds/componenten/uwruimte.css'), /\[data-deur="rahul"\] \{ display: none; \}/,
     'de tweede Rahul-deur in de voet wordt weggedrukt, want Uw ruimte heeft "Open Rahul" al');
   assert.match(MODULES, /id: 'navigation'[^\n]*pinned: true/, 'de module Werelden staat vast');
   const SDK = lees('public/shared/interface/module-sdk.js');

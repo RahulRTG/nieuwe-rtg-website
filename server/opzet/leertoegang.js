@@ -18,7 +18,8 @@ module.exports = bronnen => Object.freeze({
   }),
   leerMateriaal: Object.freeze({
     leerstof: leerdienst(bronnen.leerstof, ["leerstofDag","leerstofHerhaalStart","leerstofHerhalen","leerstofLes","leerstofOefenAntwoord","leerstofOefenStart","leerstofPad","leerstofVakken"]),
-    vervolg: leerdienst(bronnen.vervolg, ["examenAntwoord","examenStart"])
+    vervolg: leerdienst(bronnen.vervolg, ["examenAntwoord","examenStart"]),
+    nakijk: leerdienst(bronnen.leerstofNakijk, ["afgekeurd","oordeel","overzicht","stuk"])
   }),
   leerLesmaker: Object.freeze({
     schoolbieb: leerdienst(bronnen.schoolbieb, ["catalogus"]),

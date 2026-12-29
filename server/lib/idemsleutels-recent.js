@@ -38,6 +38,8 @@ const SLEUTELS = Object.assign({},
   require('./idemsleutels-zaakregie').SLEUTELS,
   /* De expliciet bewuste tweede handelingen uit Deep Green ronde 3. */
   require('./idemsleutels-deepgreen-r3').SLEUTELS,
+  /* Achttien leesvragen uit #813 en #826; zie de kop daar. */
+  require('./idemsleutels-leesronde').SLEUTELS,
   /* Het marketingteam van een zaak (MARKETING.md). */
   require('./idemsleutels-marketing').SLEUTELS);
 

@@ -21,12 +21,12 @@ module.exports = (kern, marketing, uitgangen) => {
     bron: { markt: (c) => zk().markt(c), klussen: (c, nu) => zk().klussen(c, nu),
       zone: (c) => tijdzone.zaakZoneOfHuis(kern.findSupplier(c)) } });
 
-  uitgangen.aanvragen = async (code, v) => {
+  uitgangen.aanvragen = async (code, v, aanroep) => {
     const nog = zk().aanvragen(code).find((a) => a.id === (v.aanvraag || {}).id && a.status === 'open' && !a.eigen), nu = nog && outreach.vraagVan(code, nog);
     const anders = nu && nogWaar.aanvraag(nu, v, nog);
     if (anders) return { error: anders, nieuweVraag: nu };
     if (v.concept.length > outreach.MAX_TEKST) return { error: 'een reactie in de Mall is hooguit ' + outreach.MAX_TEKST + ' tekens; maak hem korter' };
-    const r = await zk().aanvraagReageer(code, (v.aanvraag || {}).id, v.concept);
+    const r = await zk().aanvraagReageer(code, (v.aanvraag || {}).id, v.concept, aanroep && aanroep.actueel);
     return r.error ? { error: r.error } : { ok: true, uitkomst: 'als reactie bij de aanvraag gezet; het lid kiest zelf' };
   };
 

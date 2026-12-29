@@ -86,6 +86,23 @@ test('in de WEIGERSTAND meldt een uitgezonderde collectie, en weigert een gewone
     'een gewone collectie wordt niet meer geweigerd -- dan handhaaft de laag nergens meer iets');
 });
 
+test('WIE ZIJN GEGEVENS WIST LOOPT NERGENS TEGEN DE GRENS AAN, en een andere handeling wel', () => {
+  const weeg = (pad) => begroting.beoordeel('muziekBestanden', 1500, 0, { modus: 'weigeren', grens: 10, pad }).oordeel;
+  for (const pad of ['/api/privacy/delete', '/api/privacy/delete/', '/API/privacy/delete']) assert.equal(weeg(pad), 'meld', pad);
+  for (const pad of ['/api/muziek/wis', '/api/privacy/delete/x', '/api/privacy', '', null, 'constructor']) assert.equal(weeg(pad), 'weiger', String(pad));
+
+  /* En hetzelfde bij het vastleggen: lijsten die ter plekke korter worden, komen daar pas langs. */
+  for (const [pad, mag] of [['/api/privacy/delete', true], ['/api/muziek/wis', false]]) {
+    const data = begroting.bewaak({ muziekBestanden: new Array(50).fill(1) },
+      { modus: 'weigeren', grens: 10, log() {}, handeling: { huidige: () => ({ pad }) } });
+    const vast = () => begroting.toetsOpslag(data, 'muziekBestanden', []);
+    if (mag) assert.doesNotThrow(vast); else assert.throws(vast, begroting.BegrotingOverschreden);
+  }
+  assert.match(fs.readFileSync(path.join(WORTEL, 'server/routes/member/privacy.js'), 'utf8'), /app\.post\('\/api\/privacy\/delete'/,
+    'de route van het wissen heet anders; dan geldt de uitzondering in BEGROTING.json voor niets');
+  for (const [pad, h] of Object.entries(REGISTER.handelingen)) assert.ok(String(h.waarom || '').length > 40, pad + ' is uitgezonderd zonder reden');
+});
+
 test('zonder eigen grens pakt de weging de grens uit het register', () => {
   /* De tegenproef bij de toets hierboven: daar staat de grens er expliciet bij,
      dus die bewijst niet dat de tabel wordt gebruikt. Hier niet. */

@@ -1,34 +1,5 @@
-/* DE HANDELSKETEN: één weg waarlangs elke zaak met elke andere zaak zaken doet.
-
-   WAAROM DIT BESTAAT
-
-   Zaak-naar-zaak werkte hier al, maar elk PAAR had zijn eigen uitvinding:
-   veertien aanvraag- en ordercollecties naast elkaar (bevAanvragen,
-   groothandelOrders, vakOffertes, samenwerkingen ...), elk met een eigen vorm en
-   eigen statuswoorden. Dat is de N-kwadraat-val -- 73 genres zijn 5329 paren, bij
-   130 genres 16.900 -- en precies waarom een beachclub geen linnen bij een
-   wasserij kon bestellen: niet omdat het moeilijk is, maar omdat dat ene paar
-   niet gebouwd was. Een keten maakt daar weer N van:
-
-     aanvraag -> offerte -> gunning -> planning -> levering (met bewijs)
-              -> factuur -> betaling
-
-   HOE HET VINDEN WERKT
-
-   Een aanvraag gaat naar een GENRE en niet naar een bedrijf: "ik zoek een
-   wasserij" bereikt elke wasserij op het net, ook een die zich gisteren heeft
-   aangemeld. Dat kan sinds het genre-register (seed/genres.js) van het genre
-   een echte gedeelde sleutel maakte in plaats van een woord dat op zestien
-   plekken los werd opgeschreven.
-
-   WAT DIT (NOG) NIET DOET
-
-   De veertien oude aanvraagcollecties draaien er nog naast; die migreren is een
-   eigen stap per stuk (zie TAKEN.md). En "betaald" is een vaststelling door de
-   koper: de factuur staat in het grootboek, maar er wordt hier geen geld
-   verplaatst. Die factuur blijft openstaan tot de leverancier hem afboekt; de
-   melding van de koper staat er wel op. Zie PLATFORM.md. */
-
+/* De bestaande handelsketen bezit aanvraag tot betaling. Factuur en
+   handelsverwijzing worden samen via de facturatie-eigenaar bevestigd. */
 'use strict';
 
 const { STAPPEN, EENHEDEN, magStap, publiek, overzicht } = require('./handelsketen/regels');
@@ -157,7 +128,7 @@ function maakHandelsketen({ db, save, crypto, findSupplier, notifySupplier, sseT
   /* Factureren (de leverancier) en betalen (de koper) hangen aan de centrale factuur
      en staan samen in een eigen bestand. */
   const { factureren, betalen } = require('./handelsketen/factuur')({
-    facturatie, mag, meld, save, getal, nu, publiek });
+    facturatie, mag, magStap, meld, save, getal, nu, publiek, notifySupplier, sseToSupplier });
 
   const mijn = (s) => overzicht(lees(), db.data.supplierTypes || {}, s);
 

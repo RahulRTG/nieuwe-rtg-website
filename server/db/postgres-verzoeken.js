@@ -5,7 +5,7 @@
 const context = require('./verzoekcontext');
 const { naAntwoord } = require('../lib/antwoord-einde');
 /* Fout -> antwoord + serverlog: ./opslagfout.js (raakt geen toestand hier). */
-const { foutAntwoord, namenVan } = require('./opslagfout');
+const { namenVan } = require('./opslagfout');
 
 module.exports = function maakPostgresVerzoeken(o) {
   const { store, db, state, motor, slot, topUp, extern, basisKlaar } = o;
@@ -97,6 +97,7 @@ module.exports = function maakPostgresVerzoeken(o) {
   /* De commit zelf (collecties + deelnemers): ./verzoekcommit.js. */
   const commits = require('./verzoekcommit')({ motor, slot, state,
     gezond: () => gezond, reden: () => reden, ongezond });
+  require('./achtergrondverzoek').koppel({ commits, actief });
 
   function middleware() {
     if (!actief()) return (_req, _res, next) => next();
@@ -156,8 +157,8 @@ module.exports = function maakPostgresVerzoeken(o) {
         if (openStroom('write', a)) return true;
         gebufferd.push(a); return true;
       };
-      // hangt de client op, dan gaat het verzoek gewoon door tot en met zijn commit; alleen een stroom stopt
-      const ruim = () => { stromen.delete(res); if (ctx.stroom) context.sluit(ctx); };
+      /* Client weg: alleen een open stroom stopt; de rest loopt door. */
+      const ruim = () => { stromen.delete(res); if (!res.finished && ctx.stroom) context.sluit(ctx); };
       res.on('close', ruim); naAntwoord(res, () => stromen.delete(res));
       res.end = (...args) => {
         if (eindigt) return res;
@@ -193,7 +194,7 @@ module.exports = function maakPostgresVerzoeken(o) {
           herstel();
           for (const a of gebufferd) echtWrite(...a);
           return echtEnd(...args);
-        })).catch(e => foutAntwoord(req, res, echtEnd, herstel, ctx, e));
+        })).catch(e => commits.fout(req, res, echtEnd, herstel, ctx, e));
         return res;
       };
       context.voer(ctx, next);

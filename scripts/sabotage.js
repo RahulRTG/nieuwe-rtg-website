@@ -149,17 +149,7 @@ function plakBundelBij(relPad) {
   return null;
 }
 
-function keurRecept(wet) {
-  const rel = wet.sabotage.bestand;
-  const vol = path.join(WORTEL, rel);
-  let origineel;
-  try { origineel = fs.readFileSync(vol, 'utf8'); }
-  catch (e) { return { fout: 'het bestand ' + rel + ' bestaat niet (meer)' }; }
-  const stukken = origineel.split(wet.sabotage.zoek);
-  if (stukken.length === 1) return { fout: 'het aanknopingspunt staat niet in ' + rel };
-  if (stukken.length > 2) return { fout: 'het aanknopingspunt staat ' + (stukken.length - 1) + 'x in ' + rel + ' -- te vaag om iets te bewijzen' };
-  return { origineel, vol, stukken };
-}
+const keurRecept = W.keurRecept;
 
 function breng(gekeurd, wet) {
   journaalSchrijf([{ bestand: wet.sabotage.bestand, origineel: gekeurd.origineel }]);
@@ -194,12 +184,18 @@ function draai(w) {
   let cmd;
   if (w.soort === 'check') cmd = 'node scripts/check.js 2>&1';
   else if (w.soort === 'script') cmd = w.doel + ' 2>&1';
-  else cmd = 'node --test ' + JSON.stringify(w.doel) + ' 2>&1';
+  // De foutuitleg hieronder leest TAP. De standaardreporter verschilt per
+  // Node-versie en terminal; een geslaagde test of waarschuwing is geen reden.
+  else cmd = 'node --test --test-reporter=tap ' + JSON.stringify(w.doel) + ' 2>&1';
   /* Met een shell EN de omleiding, zodat de twee stromen door EEN pijp gaan.
      Twee losse pijpen komen in willekeurige volgorde binnen, en dan staat het
      kruis van keuringsregel 23 zomaar onder de kop van regel 24 -- en wijzen
      we de verkeerde wet als bewezen aan. */
-  const r = spawnSync(cmd, { cwd: WORTEL, shell: true, encoding: 'utf8',
+  // Een wachter is een zelfstandige ronde, ook wanneer de sabotage zelf vanuit
+  // een node:test-proef wordt geijkt. Overgeerfde testcontext slaat die ronde over.
+  const env = { ...process.env };
+  delete env.NODE_TEST_CONTEXT;
+  const r = spawnSync(cmd, { cwd: WORTEL, shell: true, encoding: 'utf8', env,
     timeout: TIJD[w.soort] || 600000, maxBuffer: 128 * 1024 * 1024 });
   const uitvoer = (r.stdout || '') + (r.error ? '\n' + r.error.message : '');
   return { code: r.status, uitvoer, verlopen: !!(r.error && r.error.code === 'ETIMEDOUT'), ms: Date.now() - t0 };

@@ -22,7 +22,7 @@ const niets = () => { rem.misserGeteld(); return { ...NIETS }; };
 
 /* Het oplossen zelf, per type -- en elke tak leent de bestaande deur in plaats van
    er een te bouwen. */
-async function onderwerpVan(g, wie, mij, zaakcode) {
+async function onderwerpVan(g, wie, mij, zaakcode, documentContext, continuityContext) {
   if (g.type === 'persoon') {
     if (!isMens(wie)) return { status: 403, error: 'Deze code hoort bij een mens; alleen een lid kan daar iets mee.' };
     // zelfde geval en zelfde antwoord als in eigenRem hierboven: een demo-pas
@@ -61,10 +61,10 @@ async function onderwerpVan(g, wie, mij, zaakcode) {
        de handeling zelf (wie hem mag aanvaarden) en uit zijn eigen rol, en het
        bepaalt of er een knop verschijnt. Zo staat er nooit een regel die de deur
        daarna weigert. */
-    const r = await cap.capKijk({ soort: wie, key: mij, code: zaakcode }, g.sleutel);
+    const r = await cap.capKijk({ soort: wie, key: mij, code: zaakcode, documentContext, continuityContext }, g.sleutel);
     if (r.error) return { status: r.status, error: r.error };
     if (r.eigen) return { status: 400, error: 'Dat is je eigen code.' };
-    return { onderwerp: r.kaart, band: null, mag: r.mag };
+    return { onderwerp: r.kaart, band: null, mag: r.mag, vervolg: r.vervolg };
   }
   if (g.type === 'betaalcode') {
     /* Niet opzoeken, met opzet. Of deze code geldig is en van wie hij is, weet de

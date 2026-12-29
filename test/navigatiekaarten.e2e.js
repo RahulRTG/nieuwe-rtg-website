@@ -50,9 +50,14 @@ function zetWereld(TMP) {
 
 async function metLid(fn, { gps = true, nwb = false } = {}) {
   const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-navkaarten-'));
+  /* Eerst de opslag, dan de kaarten: een datamap met alleen kaarten en zonder store ziet de server
+     als verloren opslag, en daar start hij niet op (server/db/sqlite-bron.js). Een beheerder zet
+     kaarten ook bij een installatie die al draait. */
+  const env = { SMTP_URL: '', RTG_DATA_DIR: TMP, RTG_DEMO: '1' };
+  await stop((await startServer({ env })).child);
   const index = zetWereld(TMP);
   if (nwb) bouwPakket({ map: path.join(TMP, 'navigatie') });
-  const { child, base } = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP, RTG_DEMO: '1' } });
+  const { child, base } = await startServer({ env });
   let browser;
   try {
     const inlog = await fetch(base + '/api/login', { method: 'POST',

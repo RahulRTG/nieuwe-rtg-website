@@ -203,4 +203,53 @@ if (!URL) {
     assert.deepEqual(uit.__grafstenen, [], 'en de grafsteen is daarmee opgeheven');
     await a.sluit();
   });
+
+  test('ledger-topup maakt een gewiste KV-collectie niet opnieuw aan vóór een gewone flush', async () => {
+    // Echte PG-adapter, grootboekrij en topup; geen serverboot- of generatieproef.
+    const a = nieuw();
+    const achter = require('../server/db/tx/pgachter')(a.pool);
+    const maakTopup = require('../server/db/tx/topup');
+    const { COLLECTIES, TX_SOORT, sleutelVan } = require('../server/db/tx/collecties');
+    const { rijVan, lees } = require('../server/db/tx/rij');
+    const ref = 'B-KV-GRAFSTEEN-' + process.pid;
+    const rij = { ref, customerKey: ref, supplierCode: 'VAK', status: 'bevestigd',
+      paid: false, wanneer: '2030-01-03 09:00', at: '2026-12-20T08:00:00.000Z' };
+    const meldingen = [];
+    try {
+      await verseTabel(a);
+      await achter.schema();
+      assert.deepEqual(await achter.collectieMeta('boekingen'),
+        { aanwezig: false, gewist: false, versie: null }, 'geen KV-rij is een expliciete bronstand');
+      await a.flush({ boekingen: [] }, true);
+      const leeg = await achter.collectieMeta('boekingen');
+      assert.equal(leeg.aanwezig, true, 'een bestaande lege collectie is een andere stand');
+      assert.equal(leeg.gewist, false);
+      assert.match(leeg.versie, /^\d+$/);
+      await a.flush({ boekingen: [rij] }, true);
+      await achter.upsert([rijVan('boekingen', rij)]);
+      assert.deepEqual(lees(await achter.vanSleutel('boeking', 'klant', ref, 10, 0)), [rij],
+        'de gewiste boeking heeft werkelijk een leesbare ledgerkopie');
+      assert.equal(await a.wisCollectie('boekingen'), true);
+      const grafsteen = await achter.collectieMeta('boekingen');
+      assert.equal(grafsteen.gewist, true);
+      assert.notEqual(grafsteen.versie, leeg.versie);
+      const db = { data: await a.laadAlles() };
+      assert.equal(Object.hasOwn(db.data, 'boekingen'), false);
+      const vul = maakTopup({ db, achter: () => achter, COLLECTIES,
+        NAMEN: ['boekingen'], TX_SOORT, sleutelVan, lees });
+      const verslag = await vul({ warn: tekst => meldingen.push(tekst) });
+      assert.equal(Object.hasOwn(db.data, 'boekingen'), false, 'de topup zelf schept geen lege of gevulde lijst');
+      assert.deepEqual(verslag.boekingen, { gelezen: 0, teruggezet: 0, afgebroken: 'collectie-gewist' });
+      assert.match(meldingen.join('\n'), /boekingen.*collectie-gewist/);
+      assert.deepEqual(await achter.collectieMeta('boekingen'), grafsteen);
+      await a.flush(db.data, true);
+      assert.deepEqual(await achter.collectieMeta('boekingen'), grafsteen,
+        'ook na de gewone flush blijft dezelfde KV-grafsteen staan');
+      assert.equal((await achter.vanSleutel('boeking', 'klant', ref, 10, 0)).length, 1,
+        'deze grens wist geen grootboekrij en beweert geen generatieherstel');
+    } finally {
+      await a.pool.query('DELETE FROM tx_ledger WHERE soort=$1 AND ref=$2', ['boeking', ref]).catch(() => {});
+      await a.sluit();
+    }
+  });
 }

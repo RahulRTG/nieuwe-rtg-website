@@ -22,6 +22,7 @@ const spraak = (kort, p) => ({ env: { LOCAL_AI_URL: 'https://' + naam(kort) + ':
 const EXTERN = {
   http: { bestand: 'server/lib/http.js', bel: p => require(S + 'lib/http').vraag({ url: web('http', p), maxRetries: 0 }) },
   zonderagent: { bestand: 'server/lib/http.js', bel: p => require(S + 'lib/http').vraag({ url: web('zonderagent', p), maxRetries: 0, agent: false }) },
+  stroom: { bestand: 'server/lib/http-stroom.js', bel: p => require(S + 'lib/http-stroom').stroom({ url: web('stroom', p), json: {}, timeout: 4000 }, () => {}) },
   haal: { bestand: 'server/lib/haal.js', bel: p => require(S + 'lib/haal').extern(web('haal', p)) },
   idp: { bestand: 'server/sso/haal.js', bel: p => require(S + 'sso/haal').haalJson(web('idp', p)) },
   idptoken: { bestand: 'server/sso/haal.js', bel: p => require(S + 'sso/haal').postForm(web('idptoken', p), { a: 'b' }) },

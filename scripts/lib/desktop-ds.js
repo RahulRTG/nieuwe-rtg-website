@@ -1,24 +1,29 @@
 /* Public DS pages retain one native Adaptive Edge, closed by default; they
    get no exemption from ownership, images, errors or geometry. Other DS apps
    retain their strict DS Edge contract, with a direct workspace shell only
-   for ds-wereldwerkruimte. /ds/voorbeeld.html owns its framed examples.
+   for ds-wereldwerkruimte. /ds/voorbeeld.html owns its framed examples;
+   any other /ds/ page carries the real Edge and meets the normal contract.
    Each route's contract.json browser proof measures its deeper promises. */
 'use strict';
+/* In rust staan alleen de lippen er (EDGE.md par. 15); een lopende zaak of een
+   aangetikte Edge toont de strook. Allebei tellen als die ene Edge. */
+const EDGE = '.ds-edge__mond';
+
 module.exports = async function dsScherm(page, row, errors) {
   const publiek = await page.evaluate(() => document.documentElement.hasAttribute('data-ds') &&
     document.body.matches('.ds-magazine-page,.ds-public-story'));
   if (publiek) return publiekeEdge(page, row, errors);
-  const voorbeeld = await page.evaluate(() => location.pathname.startsWith('/ds/'));
-  await page.waitForFunction(({ voorbeeld }) => {
+  const voorbeeld = await page.evaluate(() => location.pathname === '/ds/voorbeeld.html');
+  await page.waitForFunction(({ voorbeeld, EDGE }) => {
     const zichtbaar = selector => [...document.querySelectorAll(selector)].some(e =>
       e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden');
-    return zichtbaar(voorbeeld ? '.ds-toestel .ds-edge__balk' : '.ds-edge__balk [data-ds-edge="rahul"]') ||
+    return zichtbaar(voorbeeld ? '.ds-toestel .ds-edge__balk' : EDGE) ||
       zichtbaar('.ds-foundation-toegang');
-  }, { voorbeeld }, { timeout: 12000 });
+  }, { voorbeeld, EDGE }, { timeout: 12000 });
   await page.evaluate(() => document.fonts.ready);
   await page.waitForFunction(() => [...document.querySelectorAll('img')].filter(i => i.loading !== 'lazy' || i.getClientRects().length)
     .every(i => i.complete), null, { timeout: 12000 });
-  row.state = await page.evaluate(() => {
+  row.state = await page.evaluate(({ EDGE }) => {
     const zichtbaarElement = e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
     const zichtbaar = s => [...document.querySelectorAll(s)].filter(zichtbaarElement).length;
     const oudeShells = [...document.querySelectorAll('.wd-shell')].filter(e =>
@@ -28,7 +33,7 @@ module.exports = async function dsScherm(page, row, errors) {
     return {
       world: document.body.dataset.rtgWorld,
       systeem: getComputedStyle(document.documentElement).getPropertyValue('--ds-schermhoogte').trim(),
-      edges: zichtbaar('.ds-edge__balk'),
+      edges: [...document.querySelectorAll('.ds-edge')].filter(e => zichtbaarElement(e) && [...e.querySelectorAll(EDGE + ',.ds-edge__balk')].some(zichtbaarElement)).length,
       oudeEdges: zichtbaar('.rtg-adaptive-bar,.rtg-edge-chrome') + oudeShells,
       toegang: zichtbaar('.ds-foundation-toegang'),
       toegangRect: (() => { const e = document.querySelector('.ds-foundation-toegang'); if (!e) return null;
@@ -36,7 +41,7 @@ module.exports = async function dsScherm(page, row, errors) {
       kapotteBeelden: [...document.querySelectorAll('img')].filter(i => i.complete && i.getClientRects().length && !i.naturalWidth).length,
       overflow: document.documentElement.scrollWidth > innerWidth + 1
     };
-  });
+  }, { EDGE });
   const s = row.state; row.failures = [];
   if (row.http !== 200) row.failures.push('http-' + row.http);
   if (!s.systeem) row.failures.push('design-system-not-loaded');
@@ -85,7 +90,7 @@ function publiekeStaat() {
     bars: document.querySelectorAll('.rtg-adaptive-bar').length,
     doors: document.querySelectorAll('.ds-public-edge-toggle').length,
     native: typeof window.RTGAdaptiveEdge?.setState === 'function',
-    legacy: [...document.querySelectorAll('.ds-edge__balk,.rtg-edge-chrome,.wd-shell')]
+    legacy: [...document.querySelectorAll('.ds-edge__balk,.ds-edge__mond,.rtg-edge-chrome,.wd-shell')]
       .filter(e => !e.closest('.ds-public-edge') && shown(e)).length,
     state: host?.dataset.rtgAdaptiveState, expanded: door?.getAttribute('aria-expanded'),
     controlled: !!bar?.id && door?.getAttribute('aria-controls') === bar.id,

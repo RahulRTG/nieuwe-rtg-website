@@ -1,11 +1,11 @@
 {
  "uitleg": "Kandidaat-tegenhangers per route, afgeleid uit de NAMEN. Niets hierin is bevestigd: de hoogste graad is `vermoed`. Een terugweg beloven op grond van een vermoeden is precies wat server/kern/stuur/bon.js weigert. Herstel heeft een verklaringsregister nodig zoals IDEMBESLUIT.json.",
  "gemeten": {
-  "routes": 5148,
-  "vermoed": 49,
+  "routes": 5587,
+  "vermoed": 46,
   "dubbelzinnig": 4,
-  "zonderKandidaat": 5095,
-  "dekkingPct": 1
+  "zonderKandidaat": 5537,
+  "dekkingPct": 0.9
  },
  "grens": "Deze afleiding kijkt alleen naar het LAATSTE segment binnen hetzelfde voorvoegsel. Zij mist elke terugweg die anders heet (een compensatie, een creditnota, een annulering bij een derde) en zij vindt paren die geen omkering zijn -- /agenda/bewaar is een wijziging en geen aanmaak. Het percentage is dus een bovengrens van wat NAMEN kunnen zeggen, niet van wat waar is. En zij mist een hele VORM: een schakelaar. Het paar bevries/ontdooi stond hier eerst in en werd door de toets verworpen omdat `ontdooi` nergens als route-einde bestaat -- /api/bank/bevries zet de stand vermoedelijk in EEN route met een vlag in het lichaam. Zo n terugweg is per definitie onzichtbaar voor een vergelijking van namen.",
  "bevestigd": [
@@ -27,7 +27,7 @@
   {
    "heen": "/api/bank/pas/uitgeven",
    "terug": "/api/bank/pas/sluit",
-   "soort": "compensatie"
+   "soort": "exact"
   },
   {
    "heen": "/api/bank/terugkerend/stop",
@@ -42,6 +42,11 @@
   {
    "heen": "/api/care/annuleer",
    "terug": "/api/care/boek",
+   "soort": "compensatie"
+  },
+  {
+   "heen": "/api/care/boek",
+   "terug": "/api/care/annuleer",
    "soort": "compensatie"
   },
   {
@@ -62,6 +67,16 @@
   {
    "heen": "/api/command/zandbak/weg",
    "terug": "/api/command/zandbak/maak",
+   "soort": "compensatie"
+  },
+  {
+   "heen": "/api/foundation/school/module/maak",
+   "terug": "/api/foundation/school/module/weg",
+   "soort": "exact"
+  },
+  {
+   "heen": "/api/foundation/school/module/weg",
+   "terug": "/api/foundation/school/module/maak",
    "soort": "compensatie"
   },
   {
@@ -105,6 +120,21 @@
    "soort": "compensatie"
   },
   {
+   "heen": "/api/meet/weg",
+   "terug": "/api/meet/maak",
+   "soort": "compensatie"
+  },
+  {
+   "heen": "/api/member/democratie/actie/start",
+   "terug": "/api/member/democratie/actie/stop",
+   "soort": "compensatie"
+  },
+  {
+   "heen": "/api/member/democratie/actie/stop",
+   "terug": "/api/member/democratie/actie/start",
+   "soort": "compensatie"
+  },
+  {
    "heen": "/api/member/rtmail/regel/maak",
    "terug": "/api/member/rtmail/regel/weg",
    "soort": "exact"
@@ -128,6 +158,11 @@
    "heen": "/api/office/atelierweb/bewaar",
    "terug": "/api/office/atelierweb/verwijder",
    "soort": "exact"
+  },
+  {
+   "heen": "/api/office/atelierweb/verwijder",
+   "terug": "/api/office/atelierweb/bewaar",
+   "soort": "compensatie"
   },
   {
    "heen": "/api/office/kantoorpakket/maak",
@@ -160,9 +195,19 @@
    "soort": "compensatie"
   },
   {
+   "heen": "/api/samen/maak",
+   "terug": "/api/samen/weg",
+   "soort": "compensatie"
+  },
+  {
+   "heen": "/api/samen/weg",
+   "terug": "/api/samen/maak",
+   "soort": "compensatie"
+  },
+  {
    "heen": "/api/site/bewaar",
    "terug": "/api/site/verwijder",
-   "soort": "compensatie"
+   "soort": "exact"
   },
   {
    "heen": "/api/site/live",
@@ -227,7 +272,7 @@
   {
    "heen": "/api/supplier/pay/treasury/apart",
    "terug": "/api/supplier/pay/treasury/vrij",
-   "soort": "compensatie"
+   "soort": "exact"
   },
   {
    "heen": "/api/supplier/rtmail/regel/maak",
@@ -262,7 +307,7 @@
   {
    "heen": "/api/wallet/voeg",
    "terug": "/api/wallet/weg",
-   "soort": "compensatie"
+   "soort": "exact"
   }
  ],
  "bevestigdUitleg": "Deze paren zijn UITGEVOERD (scripts/herstelproef.js): heen, kijken, terug, kijken. `exact` betekent dat de inhoud van elke geraakte collectie letterlijk terug is; `compensatie` dat de terugweg werk deed maar de oude inhoud niet terugkwam. Alleen over deze paren mag een scherm of een bon iets over een terugweg zeggen, en dan met de soort erbij. Een bevestiging geldt bovendien alleen voor het gunstigste geval: meteen erna, door dezelfde gebruiker.",
@@ -314,25 +359,35 @@
    "graad": "bevestigd",
    "soort": "compensatie",
    "tegenhanger": "/api/bank/pas/uitgeven",
-   "reden": "de terugweg deed werk, maar 4 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering"
+   "reden": "de terugweg deed werk, maar 1 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering"
   },
   "/api/bank/pas/uitgeven": {
    "graad": "bevestigd",
-   "soort": "compensatie",
+   "soort": "exact",
    "tegenhanger": "/api/bank/pas/sluit",
-   "reden": "de terugweg deed werk, maar 1 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering"
+   "reden": "na de terugweg is de inhoud van elke geraakte collectie letterlijk terug op de oude waarde"
   },
   "/api/bank/terugkerend/stop": {
    "graad": "bevestigd",
    "soort": "compensatie",
    "tegenhanger": "/api/bank/terugkerend/zet",
-   "reden": "de terugweg deed werk, maar 3 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering"
+   "reden": "de terugweg deed werk, maar 1 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering"
   },
   "/api/bank/terugkerend/zet": {
    "graad": "bevestigd",
    "soort": "compensatie",
    "tegenhanger": "/api/bank/terugkerend/stop",
-   "reden": "de terugweg deed werk, maar 4 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering"
+   "reden": "de terugweg deed werk, maar 3 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering"
+  },
+  "/api/beraad/open": {
+   "graad": "vermoed",
+   "tegenhanger": "/api/beraad/sluit",
+   "reden": "de namen zijn elkaars omkering; niemand heeft bevestigd dat de handeling dat ook is"
+  },
+  "/api/beraad/sluit": {
+   "graad": "vermoed",
+   "tegenhanger": "/api/beraad/open",
+   "reden": "de namen zijn elkaars omkering; niemand heeft bevestigd dat de handeling dat ook is"
   },
   "/api/care/annuleer": {
    "graad": "bevestigd",
@@ -341,9 +396,10 @@
    "reden": "de terugweg deed werk, maar 1 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering"
   },
   "/api/care/boek": {
-   "graad": "vermoed",
+   "graad": "bevestigd",
+   "soort": "compensatie",
    "tegenhanger": "/api/care/annuleer",
-   "reden": "de namen zijn elkaars omkering; niemand heeft bevestigd dat de handeling dat ook is"
+   "reden": "de terugweg deed werk, maar 1 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering"
   },
   "/api/clips/maak": {
    "graad": "bevestigd",
@@ -419,6 +475,18 @@
    "tegenhanger": "/api/foundation/school/machtiging/stop",
    "reden": "de namen zijn elkaars omkering; niemand heeft bevestigd dat de handeling dat ook is"
   },
+  "/api/foundation/school/module/maak": {
+   "graad": "bevestigd",
+   "soort": "exact",
+   "tegenhanger": "/api/foundation/school/module/weg",
+   "reden": "na de terugweg is de inhoud van elke geraakte collectie letterlijk terug op de oude waarde"
+  },
+  "/api/foundation/school/module/weg": {
+   "graad": "bevestigd",
+   "soort": "compensatie",
+   "tegenhanger": "/api/foundation/school/module/maak",
+   "reden": "de terugweg deed werk, maar 1 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering"
+  },
   "/api/geld/beleid/weg": {
    "graad": "bevestigd",
    "soort": "compensatie",
@@ -467,12 +535,25 @@
    "graad": "bevestigd",
    "soort": "compensatie",
    "tegenhanger": "/api/meet/kom",
-   "reden": "de terugweg deed werk, maar 1 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering. In de volle ronde lukte dit niet, alleen op een eigen server: een ander paar had de wereld veranderd waarin dit paar moest draaien"
+   "reden": "de terugweg deed werk, maar 1 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering"
   },
   "/api/meet/weg": {
-   "graad": "vermoed",
+   "graad": "bevestigd",
+   "soort": "compensatie",
    "tegenhanger": "/api/meet/maak",
-   "reden": "de namen zijn elkaars omkering; niemand heeft bevestigd dat de handeling dat ook is"
+   "reden": "de terugweg deed werk, maar 1 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering"
+  },
+  "/api/member/democratie/actie/start": {
+   "graad": "bevestigd",
+   "soort": "compensatie",
+   "tegenhanger": "/api/member/democratie/actie/stop",
+   "reden": "de terugweg deed werk, maar 3 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering"
+  },
+  "/api/member/democratie/actie/stop": {
+   "graad": "bevestigd",
+   "soort": "compensatie",
+   "tegenhanger": "/api/member/democratie/actie/start",
+   "reden": "de terugweg deed werk, maar 3 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering"
   },
   "/api/member/rtmail/regel/maak": {
    "graad": "bevestigd",
@@ -525,9 +606,10 @@
    "reden": "na de terugweg is de inhoud van elke geraakte collectie letterlijk terug op de oude waarde"
   },
   "/api/office/atelierweb/verwijder": {
-   "graad": "vermoed",
+   "graad": "bevestigd",
+   "soort": "compensatie",
    "tegenhanger": "/api/office/atelierweb/bewaar",
-   "reden": "de namen zijn elkaars omkering; niemand heeft bevestigd dat de handeling dat ook is"
+   "reden": "de terugweg deed werk, maar 1 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering"
   },
   "/api/office/kantoorpakket/maak": {
    "graad": "bevestigd",
@@ -555,7 +637,7 @@
    "graad": "bevestigd",
    "soort": "compensatie",
    "tegenhanger": "/api/pay/kascode/intrek",
-   "reden": "de terugweg deed werk, maar 2 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering",
+   "reden": "de terugweg deed werk, maar 1 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering",
    "bron": "domein",
    "grond": "routes/pay-tegoed.js: pay.kasIntrek trekt de openstaande kassacode van het lid in"
   },
@@ -563,7 +645,7 @@
    "graad": "bevestigd",
    "soort": "compensatie",
    "tegenhanger": "/api/pay/tegoed/terug",
-   "reden": "de terugweg deed werk, maar 5 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering",
+   "reden": "de terugweg deed werk, maar 4 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering",
    "bron": "domein",
    "grond": "routes/pay-tegoed.js: pay.tegoedTerug zet een gekocht tegoed terug"
   },
@@ -571,7 +653,7 @@
    "graad": "bevestigd",
    "soort": "compensatie",
    "tegenhanger": "/api/pay/tikcode/intrek",
-   "reden": "de terugweg deed werk, maar 4 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering",
+   "reden": "de terugweg deed werk, maar 1 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering",
    "bron": "domein",
    "grond": "routes/pay-tegoed.js: pay.tikIntrek trekt de tikcode van het lid in"
   },
@@ -579,7 +661,7 @@
    "graad": "bevestigd",
    "soort": "compensatie",
    "tegenhanger": "/api/pay/verzoek/intrek",
-   "reden": "de terugweg deed werk, maar 4 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering",
+   "reden": "de terugweg deed werk, maar 3 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering",
    "bron": "domein",
    "grond": "routes/pay.js: pay.verzoekIntrek trekt een eigen betaalverzoek in"
   },
@@ -649,20 +731,22 @@
    "reden": "de namen zijn elkaars omkering; niemand heeft bevestigd dat de handeling dat ook is"
   },
   "/api/samen/maak": {
-   "graad": "vermoed",
+   "graad": "bevestigd",
+   "soort": "compensatie",
    "tegenhanger": "/api/samen/weg",
-   "reden": "de namen zijn elkaars omkering; niemand heeft bevestigd dat de handeling dat ook is"
+   "reden": "de terugweg deed werk, maar 1 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering"
   },
   "/api/samen/weg": {
-   "graad": "vermoed",
+   "graad": "bevestigd",
+   "soort": "compensatie",
    "tegenhanger": "/api/samen/maak",
-   "reden": "de namen zijn elkaars omkering; niemand heeft bevestigd dat de handeling dat ook is"
+   "reden": "de terugweg deed werk, maar 1 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering"
   },
   "/api/site/bewaar": {
    "graad": "bevestigd",
-   "soort": "compensatie",
+   "soort": "exact",
    "tegenhanger": "/api/site/verwijder",
-   "reden": "de terugweg deed werk, maar 1 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering"
+   "reden": "na de terugweg is de inhoud van elke geraakte collectie letterlijk terug op de oude waarde"
   },
   "/api/site/live": {
    "graad": "bevestigd",
@@ -694,13 +778,13 @@
    "graad": "bevestigd",
    "soort": "compensatie",
    "tegenhanger": "/api/staff/mob/cdt/afmelden",
-   "reden": "de terugweg deed werk, maar 2 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering. In de volle ronde lukte dit niet, alleen op een eigen server: een ander paar had de wereld veranderd waarin dit paar moest draaien"
+   "reden": "de terugweg deed werk, maar 2 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering"
   },
   "/api/staff/mob/cdt/afmelden": {
    "graad": "bevestigd",
    "soort": "compensatie",
    "tegenhanger": "/api/staff/mob/cdt/aanmelden",
-   "reden": "de terugweg deed werk, maar 2 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering. In de volle ronde lukte dit niet, alleen op een eigen server: een ander paar had de wereld veranderd waarin dit paar moest draaien"
+   "reden": "de terugweg deed werk, maar 2 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering"
   },
   "/api/supplier/activiteit/open": {
    "graad": "bevestigd",
@@ -748,9 +832,9 @@
   },
   "/api/supplier/pay/treasury/apart": {
    "graad": "bevestigd",
-   "soort": "compensatie",
+   "soort": "exact",
    "tegenhanger": "/api/supplier/pay/treasury/vrij",
-   "reden": "de terugweg deed werk, maar 1 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering",
+   "reden": "na de terugweg is de inhoud van elke geraakte collectie letterlijk terug op de oude waarde",
    "bron": "domein",
    "grond": "routes/pay-zaak-treasury.js: pay.treasuryVrij geeft apart gezet geld weer vrij"
   },
@@ -846,13 +930,13 @@
    "graad": "bevestigd",
    "soort": "compensatie",
    "tegenhanger": "/api/verzorging/annuleer",
-   "reden": "de terugweg deed werk, maar 1 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering. In de volle ronde lukte dit niet, alleen op een eigen server: een ander paar had de wereld veranderd waarin dit paar moest draaien"
+   "reden": "de terugweg deed werk, maar 1 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering"
   },
   "/api/wallet/voeg": {
    "graad": "bevestigd",
-   "soort": "compensatie",
+   "soort": "exact",
    "tegenhanger": "/api/wallet/weg",
-   "reden": "de terugweg deed werk, maar 1 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering",
+   "reden": "na de terugweg is de inhoud van elke geraakte collectie letterlijk terug op de oude waarde",
    "bron": "domein",
    "grond": "routes/zorgwallet.js: wallet.weg haalt een toegevoegde kaart weer weg"
   },

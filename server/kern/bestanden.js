@@ -1,10 +1,5 @@
-/* RTG Bestanden, de kluis: mappen, uploaden met een eerlijk quotum, en de
-   bytes ALTIJD versleuteld op schijf (zelfde aanpak als server/media.js) met
-   alleen een korte verwijzing in de database. Delen, versies en de
-   prullenbak staan in ./bestanden-delen.js; dit deel is de basis. */
-const fs = require('fs');
-const path = require('path');
-const kluis = require('../kluis');
+/* RTG Bestanden owns the vault, quotas and metadata. Its private byte adapter
+   uses the existing kluis encryption configuration; no extra transport profile. */
 const { maakBestandenDelen } = require('./bestanden-delen');
 
 const QUOTUM = 200 * 1024 * 1024;       // per lid, alles bij elkaar (ook de prullenbak)
@@ -16,7 +11,6 @@ const PRULLENBAK_DAGEN = 30;
 const MAX_NAAM = 120;
 
 function maakBestanden({ db, save, bijeen, inBundel, bewerkCollectie, store, crypto, schoon, keyVanCodenaam, codenaamVan, sseToCustomer, dir, antivirus }) {
-  const OPSLAG = path.join(dir, 'bestanden');
   const id = () => 'b' + crypto.randomBytes(6).toString('hex');
   const nu = () => new Date().toISOString();
 
@@ -46,21 +40,7 @@ function maakBestanden({ db, save, bijeen, inBundel, bewerkCollectie, store, cry
     return !!(code && (v.item.gedeeldMet || []).includes(code));
   }
 
-  /* ---- de bytes: versleuteld wegschrijven en teruglezen ---- */
-  function schrijfBytes(buf) {
-    try { fs.mkdirSync(OPSLAG, { recursive: true, mode: 0o700 }); } catch (e) {}
-    const naam = crypto.randomBytes(16).toString('hex') + '.bin';
-    fs.writeFileSync(path.join(OPSLAG, naam), kluis.versleutelBestand(buf, naam), { mode: 0o600 });
-    return naam;
-  }
-  function leesBytes(ref) {
-    // de naam is de context: een omgewisseld blob gaat niet open
-    try { const n = path.basename(String(ref || '')); return kluis.ontsleutelBestand(fs.readFileSync(path.join(OPSLAG, n)), n); }
-    catch (e) { return null; }
-  }
-  function wisBytes(ref) {
-    try { fs.unlinkSync(path.join(OPSLAG, path.basename(String(ref || '')))); } catch (e) {}
-  }
+  const { schrijfBytes, leesBytes, wisBytes } = require('./bestanden-bytes')({ dir, crypto });
   // Alle verwijzingen van een item (huidige + versies) opruimen.
   function wisItem(it) { wisBytes(it.ref); for (const v of (it.versies || [])) wisBytes(v.ref); }
 
@@ -120,7 +100,10 @@ function maakBestanden({ db, save, bijeen, inBundel, bewerkCollectie, store, cry
     if (!naam) return { status: 400, error: 'Geef het bestand een naam.' };
     map = String(map || '') || null;
     if (map && !b.mappen.find(x => x.id === map)) map = null;
-    const it = { id: id(), naam, map, mime: m[1], bytes: buf.length, ref: schrijfBytes(buf),
+    let ref;
+    try { ref = schrijfBytes(buf); }
+    catch (_) { return { status: 503, code: 'file_storage_unavailable', error: 'Het bestand is niet opgeslagen. Probeer het opnieuw.' }; }
+    const it = { id: id(), naam, map, mime: m[1], bytes: buf.length, ref,
       versies: [], gedeeldMet: [], ster: false, weg: false, wegOp: null, op: nu(), gewijzigd: nu() };
     const mis = await vastleggen(() => { b.items.push(it); });
     return mis || { id: it.id, documentVersion: require('./document-contracten').versie(it), bytes: it.bytes };
@@ -132,8 +115,9 @@ function maakBestanden({ db, save, bijeen, inBundel, bewerkCollectie, store, cry
   /* ---- de lijst: het hele bord in een keer, plus de Office-spiegel ---- */
   function lijst(key, opties) {
     const alleenLezen = opties && opties.alleenLezen === true;
-    const alle = alleenLezen ? (db.data.bestanden || {}) : borden();
-    const b = alleenLezen ? (alle['lid:' + key] || { mappen: [], items: [] }) : bord(key);
+    // Viewing an empty vault must not create metadata outside a write transaction.
+    const alle = db.data.bestanden || {};
+    const b = alle['lid:' + key] || { mappen: [], items: [] };
     if (!alleenLezen) veegPrullenbak(b);
     const eigen = b.items.map(it => toon(it, true));
     const code = codenaamVan(key);
@@ -177,8 +161,9 @@ function maakBestanden({ db, save, bijeen, inBundel, bewerkCollectie, store, cry
   // aan het eind gewoon door dezelfde upload-weg, met quotum en al
   const stukken = require('./bestanden-stukken').maakStukken(basis, upload, delen.bestandenVersieNieuw);
   // vergetelheid (AVG art. 17) raakt ook de bytes; zie ./bestanden-vergeten.js
-  const vergeten = require('./bestanden-vergeten')({ borden, bestandenMap: OPSLAG, codenaamVan });
-  return Object.assign({ bestandenLijst: lijst, bestandenMapNieuw: mapNieuw, bestandenMapWijzig: mapWijzig,
+  const vergeten = require('./bestanden-vergeten')({ borden, bestandenMap: require('node:path').join(dir, 'bestanden'), codenaamVan });
+  const drop = require('./bestanden-drop')({ bewerkCollectie, toelatingTransactie: typeof bewerkCollectie === 'function' ? require('./bestanden-drop-opslag')(bewerkCollectie) : null, store, leesBytes, schrijfBytes, QUOTUM, MAX_ITEMS, keyVanCodenaam, codenaamVan });
+  return Object.assign({ drop, bestandenLijst: lijst, bestandenMapNieuw: mapNieuw, bestandenMapWijzig: mapWijzig,
     bestandenUpload: upload, bestandenWijzig: wijzig, documentActie }, delen, stukken, vergeten);
 }
 

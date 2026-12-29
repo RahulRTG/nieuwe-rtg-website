@@ -10,6 +10,54 @@
    - overige arrays/scalars: de gewijzigde kant wint (anders de onze).
    Puur en zonder staat; gebruikt door zowel de SQLite- als de Postgres-opslag. */
 const _j = x => JSON.stringify(x);
+const { sleutelVan } = require('./tx/collecties');
+
+/* SQLite en de PG-collectiepoort vóór haar callback geven de top-level naam
+   mee. Het diagnostische pad is GEEN collectie-identiteit: geneste boekingen,
+   andere PG-paden en de algemene id/a+b-merge blijven gelijk.
+   Een afspraak is één toestand; status en betaling uit twee concurrerende
+   versies samenstellen zou een derde, nooit gecontroleerde afspraak maken. */
+function boekingenSamen(base, ours, theirs) {
+  if (_j(ours) === _j(theirs)) return ours;
+  if (_j(ours) === _j(base)) return theirs;
+  if (_j(theirs) === _j(base)) return ours;
+  const conflict = reden => {
+    throw Object.assign(new Error('Boekingen kunnen niet veilig worden samengevoegd (' + reden + '); lees opnieuw.'),
+      { code: 'BOEKING_MERGE_CONFLICT' });
+  };
+  const kaart = lijst => {
+    if (!Array.isArray(lijst)) return conflict('lijst ontbreekt');
+    const uit = new Map();
+    for (const rij of lijst) {
+      const ref = rij && typeof rij === 'object' && !Array.isArray(rij) &&
+        Object.hasOwn(rij, 'ref') ? sleutelVan('boekingen', rij) : null;
+      if (typeof ref !== 'string' || !ref.trim() || uit.has(ref))
+        return conflict('ontbrekende, ongeldige of dubbele referentie');
+      uit.set(ref, rij);
+    }
+    return uit;
+  };
+  // Onbetwiste invoer hierboven blijft letterlijk behouden, ook een oude
+  // lijst met dubbelen. Alleen een echte samenvoeging vraagt unieke refs.
+  const mb = kaart(base === undefined ? [] : base), mo = kaart(ours), mt = kaart(theirs);
+  for (const m of [mo, mt]) {
+    const behouden = [...m.keys()].filter(k => mb.has(k));
+    if (_j(behouden) !== _j([...mb.keys()].filter(k => m.has(k))))
+      return conflict('gelijktijdige herschikking');
+  }
+  /* Nieuwe lokale refs komen voor de actuele DB-volgorde, zoals de bestaande
+     toevoeghelper unshift doet. Oude basisrijen komen niet ineens vooraan.
+     Dit is een vaste samenvoegvolgorde, geen uitspraak over klokvolgorde. */
+  const sleutels = new Set([...mo.keys()].filter(k => !mb.has(k)).concat([...mt.keys()], [...mb.keys()]));
+  const uit = [];
+  for (const k of sleutels) {
+    const b = mb.get(k), o = mo.get(k), t = mt.get(k);
+    const rij = _j(o) === _j(t) ? o : _j(o) === _j(b) ? t :
+      _j(t) === _j(b) ? o : conflict('dezelfde afspraak gewijzigd');
+    if (rij !== undefined) uit.push(rij);
+  }
+  return uit;
+}
 function itemSleutel(it) {
   if (!it || typeof it !== 'object') return null;
   if (it.id != null) return 'id:' + it.id;
@@ -22,7 +70,8 @@ function soort(x) { return Array.isArray(x) ? 'array' : (x && typeof x === 'obje
    wat de andere wijzigde (dan blijft de wijziging en verdwijnt de verwijdering;
    de tweede herkeuring van C6). De uitkomst verandert er niet door -- merge3
    blijft puur -- maar een verloren update is dan niet meer stil. */
-function merge3(base, ours, theirs, opBotsing, pad) {
+function merge3(base, ours, theirs, opBotsing, pad, collectie) {
+  if (collectie === 'boekingen') return boekingenSamen(base, ours, theirs);
   const botst = () => { if (opBotsing) { try { opBotsing(pad || ''); } catch (e) {} } };
   const dieper = (k) => (pad ? pad + '.' : '') + k;
   if (theirs === undefined || ours === undefined) {

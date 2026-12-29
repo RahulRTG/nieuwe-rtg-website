@@ -10,6 +10,7 @@ test('Documents production source graph satisfies enforced capability boundaries
 test('fitness rejects direct persistence, private handlers and fabricated authority from interfaces', () => {
   const cases = [
     ['public/apps/bestanden/new.js', "require('node:sqlite')", 'interface-persistence-import'],
+    ['server/routes/new.js', "require('../kern/bestanden-drop')", 'private-handler-import'],
     ['public/edge.js', "require('../server/kern/document-capability')", 'private-handler-import'],
     ['server/kern/stuur.js', "require('./bestanden-delen')", 'private-handler-import'],
     ['server/kern/world.js', 'db.data.bestanden.owner = {}', 'unreviewed-collection-access'],

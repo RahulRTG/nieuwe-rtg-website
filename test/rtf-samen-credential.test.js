@@ -160,12 +160,14 @@ test('Foundation-browser bewaart alleen kamer-id en deelt nooit querycredentials
 
 test('startup bindt Samen, boarding, WerkOS, sleutelwoorden, stemmen en partnercodes aan de migratiepoort', () => {
   const bron = fs.readFileSync(path.join(__dirname, '..', 'server', 'server.js'), 'utf8');
-  assert.match(bron, /samen: \(\) => kern\.samenRtf\.migreerAlles\(\)/);
-  assert.match(bron, /boarding: \(\) => kern\.lucht\.migreerBoardingPasses\(\)/);
-  assert.match(bron, /werk: \(\) => kern\.bedrijf\.migreerSleutels\(bewerkCollectie\)/);
-  assert.match(bron, /woorden: \(\) => kern\.swMigreer\(\)/);
-  assert.match(bron, /stemmen: \(\) => stemgeheimOvergang\(\)/);
-  assert.match(bron, /partner: \(\) => kern\.partnerOudeCodes\.migreerOudeCodes\(\)/);
+  const bronnen = fs.readFileSync(path.join(__dirname, '..', 'server', 'opzet', 'toegangsmigratie-bronnen.js'), 'utf8');
+  assert.match(bron, /\.\.\.require\('\.\/opzet\/toegangsmigratie-bronnen'\)\(\{ kernVan: \(\) => kern, salonVan: \(\) => salonClaimcode,/);
+  assert.match(bronnen, /samen: \(\) => kernVan\(\)\.samenRtf\.migreerAlles\(\)/);
+  assert.match(bronnen, /boarding: \(\) => kernVan\(\)\.lucht\.migreerBoardingPasses\(\)/);
+  assert.match(bronnen, /werk: \(\) => kernVan\(\)\.bedrijf\.migreerSleutels\(bewerkCollectie\)/);
+  assert.match(bronnen, /woorden: \(\) => kernVan\(\)\.swMigreer\(\)/);
+  assert.match(bronnen, /stemmen: \(\) => require\('\.\/stemgeheim-overgang'\)\(\{[^}]*\}\)\(\)/);
+  assert.match(bronnen, /partner: \(\) => kernVan\(\)\.partnerOudeCodes\.migreerOudeCodes\(\)/);
   assert.match(bron, /startPostgres:\s*startPostgresMetToegang/);
   assert.match(bron, /require\('\.\/opzet\/clusterbesturing'\)\(\{[^\n]*load, migreerLokaleToegang, initRealtime/);
   const cluster = fs.readFileSync(path.join(__dirname, '..', 'server', 'opzet', 'clusterbesturing.js'), 'utf8');

@@ -16,6 +16,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { beoordeelBron, VENSTER } = require('../scripts/lib/poortoordeel');
+const { zonderCommentaar } = require('../scripts/lib/bron');
 
 const WORTEL = path.join(__dirname, '..');
 const API = '/' + 'api';
@@ -76,4 +77,34 @@ test('check.js regel 28 gebruikt dit oordeel en heeft er geen eigen kopie van', 
   assert.match(regel, /require\('\.\/lib\/poortoordeel'\)/);
   assert.match(regel, /beoordeelBron\(/);
   assert.doesNotMatch(regel, /\\b\(401\|403\)\\b/, 'een tweede oordeel op de kale 401 in check.js loopt uiteen met dit');
+});
+
+function huidigeBinnenPoorten() {
+  const bron = fs.readFileSync(path.join(WORTEL, 'scripts/check.js'), 'utf8');
+  const patroon = bron.match(/const POORT_BINNEN = \/([^\n]+)\/;/);
+  assert.ok(patroon, 'het bestaande poortvocabulaire blijft de bron');
+  return { poortMw: new Set(), poortBinnen: new RegExp(patroon[1]), publiek: new Map() };
+}
+
+test('de echte uitgave-betaalroute is herkenbaar zonder een publieke uitzondering', () => {
+  const bron = zonderCommentaar(fs.readFileSync(path.join(WORTEL, 'server/bedrijf/entiteitbetaling.js'), 'utf8'));
+  const poorten = huidigeBinnenPoorten();
+  const uit = beoordeelBron(bron, poorten);
+  assert.equal(uit.length, 1);
+  assert.equal(uit[0].soort, 'binnen');
+  assert.equal(uit[0].gezien, false);
+  const zonderAanroep = bron.replaceAll('werkPoort(req,', 'stap(req,');
+  assert.notEqual(zonderAanroep, bron, 'de aanroep in de echte route is verwijderd');
+  assert.equal(beoordeelBron(zonderAanroep, poorten)[0].soort, 'gat',
+    'een helperdefinitie elders in het bestand bewijst geen aanroep in de route');
+});
+
+test('een gewone stap of een uitgavepoort zonder verzoek telt niet als bewaking', () => {
+  const poorten = huidigeBinnenPoorten();
+  for (const aanroep of ['stap(req, werk)', 'metUitgavePoort(ander, werk)', 'metUitgavePoort(reqAnder, werk)']) {
+    const bron = route('post', '/interne-stap', 'async (req, res) => { await ' + aanroep + '; res.json({}); }');
+    assert.equal(beoordeelBron(bron, poorten)[0].soort, 'gat', aanroep);
+  }
+  const alleenUitleg = route('post', '/interne-stap', '(req, res) => { /* metUitgavePoort(req, werk) */ res.json({}); }');
+  assert.equal(beoordeelBron(zonderCommentaar(alleenUitleg), poorten)[0].soort, 'gat');
 });

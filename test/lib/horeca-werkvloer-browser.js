@@ -1,4 +1,5 @@
 'use strict';
+const { edgeUit } = require('./edge-uit');
 const assert = require('node:assert/strict');
 const { alleenDs, geenOverloop, beeld } = require('./ds-toets');
 
@@ -113,6 +114,7 @@ async function werkvloerMatrix(page, { naam, focus, panelen, checkboxen = false 
   await page.evaluate(() => { document.documentElement.style.fontSize = ''; });
   await page.setViewportSize({ width: 390, height: 1000 });
   const menu = page.locator('.ds-edge [data-ds-edge="menu"]');
+  await edgeUit(page);
   await menu.scrollIntoViewIfNeeded();
   assert.equal(await menu.count(), 1, 'één centrale DS-menu-ingang');
   await menu.click();

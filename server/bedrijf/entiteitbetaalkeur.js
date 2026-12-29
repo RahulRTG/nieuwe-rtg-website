@@ -12,6 +12,12 @@ module.exports = (sctx) => {
   };
   const uitgaveVan = (g, id) => (g.w ? eigenVeld(g.w.uitgaven || {}, String(id || '')) : null);
 
+  /* De opdracht aan de bank, met de uitgave als idempotentiesleutel. De binding legt vast
+     WAT er is aangeboden: een nieuwe druk mag nooit stil een ander bedrag of IBAN sturen. */
+  const opdracht = (g, u) => ({ entiteitId: u.betaalGestart ? u.betaalGestart.entiteitId : g.w.entiteitId, naarIban: u.iban,
+    begunstigde: u.begunstigde, centen: Number(u.waardeCenten), oms: 'Uitgave ' + u.id + ': ' + u.omschrijving, sleutel: g.w.code + ':' + u.id });
+  const binding = (g, u) => sctx.crypto.createHash('sha256').update(JSON.stringify(opdracht(g, u))).digest('hex');
+
   /* Waarom deze uitgave NU niet van de rekening van de entiteit af mag; null: het mag. */
   function waaromNiet(g, u) {
     const s = sctx.regelStand(g.w, 'uitgave', u);
@@ -19,8 +25,10 @@ module.exports = (sctx) => {
     const bw = sctx.betaalwijze(g.w);
     if (bw.wijze !== 'entiteit') return { error: 'Deze werkruimte betaalt niet vanaf een entiteit.' + (bw.reden ? ' ' + bw.reden : ''), betaalwijze: bw.wijze };
     if (!u.iban) return { error: 'Deze uitgave heeft geen IBAN van de begunstigde; er valt niets over te maken.' };
-    return u.betaalGestart && u.betaalGestart.entiteitId !== g.w.entiteitId
-      ? { error: 'De eerdere betaalpoging hoort bij een andere entiteit.' } : null;
+    if (!Number.isSafeInteger(Number(u.waardeCenten)) || Number(u.waardeCenten) <= 0) return { error: 'Deze uitgave mist een geldig bedrag.' };
+    if (u.betaalGestart && u.betaalGestart.entiteitId !== g.w.entiteitId) return { error: 'De eerdere betaalpoging hoort bij een andere entiteit.' };
+    return u.betaalGestart && u.betaalGestart.binding && u.betaalGestart.binding !== binding(g, u)
+      ? { error: 'De eerdere betaalpoging heeft een andere bronbinding. Stem eerst die bankuitkomst af.' } : null;
   }
 
   /* `nee` is het hele antwoord. Anders `u`, met een `bezwaar` als er wel een betaling
@@ -38,5 +46,5 @@ module.exports = (sctx) => {
     return bezwaar && !u.betaalGestart ? nee(409, bezwaar) : { u, bezwaar };
   }
 
-  return { vinger, uitgaveVan, waaromNiet, keur };
+  return { vinger, uitgaveVan, waaromNiet, keur, opdracht, binding };
 };

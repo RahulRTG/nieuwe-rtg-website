@@ -2,7 +2,7 @@
    MARKETING.md par. 3.5). Deze toets houdt vast:
      - de SEO Writer legt alleen een voorstel op de balie, gebouwd uit de eigen
        site, en er verandert niets aan de site tot de manager goedkeurt;
-     - de Keyword Finder houdt alleen zoekwoorden over die de zaak ECHT dekt;
+     - de Keyword Finder gebruikt alleen eigen site en dossier, met eerlijke bronvermelding;
      - de Rank Tracker telt, en zegt wat hij niet meet;
      - zonder dossier, zonder site of zonder tekst geen voorstel.
    Draai: node --test test/marketing-vindbaar.test.js */
@@ -26,13 +26,13 @@ function wereld({ site = true, tekst = 'Wild uit de streek. Wijn uit eigen kelde
     verschenen: [{ dag: '2026-12-19', aantal: 3 }, { dag: '2026-12-20', aantal: 4 }],
     geopend: [{ dag: '2026-12-20', aantal: 2 }]
   };
-  const leeg = [{ term: 'wildrestaurant', aantal: 5 }, { term: 'wild', aantal: 4 }, { term: 'sushi', aantal: 9 }, { term: 'wijn kelder', aantal: 3 }];
+  const leeg = () => { throw new Error('vrije zoektermen mogen niet worden gelezen'); };
   const website = (code, v) => {
     const d = VB.ontleedVindbaar(v.concept);
     gezet.push(d); stand.vindbaar = d;
     return { ok: true, uitkomst: 'gezet' };
   };
-  const m = maak({ db, save: () => {}, uitgangen: { website }, web: { stand: () => stand, leeg: () => leeg } });
+  const m = maak({ db, save: () => {}, uitgangen: { website }, web: { stand: () => stand, leeg } });
   return { m, gezet, stand };
 }
 
@@ -48,22 +48,29 @@ test('1. de SEO Writer legt een voorstel uit de eigen site op de balie en zet no
   assert.deepEqual(gezet, [], 'voor goedkeuring staat er niets op de site');
   const d = VB.ontleedVindbaar(r.voorstel.concept);
   assert.equal(d.beschrijving, 'Wild uit de streek. Wijn uit eigen kelder. Elke avond wild, elke avond rust.');
-  assert.equal(d.trefwoorden[0], 'wild', 'een vergeefs gezocht woord dat de zaak dekt staat vooraan');
-  assert.ok(d.trefwoorden.includes('wijn kelder'));
+  assert.equal(d.trefwoorden[0], 'wild', 'een vaak gebruikt woord uit de eigen inhoud staat vooraan');
+  assert.ok(d.trefwoorden.includes('wijn'));
+  assert.ok(d.trefwoorden.includes('kelder'));
+  assert.ok(r.suggesties.every(s => s.bronnen.length > 0 && !('aantal' in s)), 'bronnen in plaats van verzonnen zoekcijfers');
   assert.ok(!d.trefwoorden.includes('sushi'), 'wat de zaak niet dekt, wordt niet voorgesteld');
   assert.ok(!d.trefwoorden.includes('elke') && !d.trefwoorden.includes('uit'), 'geen stopwoorden');
 
-  const g = m.balie.beslis('ZAAK', { id: r.voorstel.id, actie: 'goedkeuren' }, 'mgr');
+  const g = m.balie.beslis('ZAAK', { id: r.voorstel.id, actie: 'goedkeuren', gezienConcept: r.voorstel.concept }, 'mgr');
   assert.equal(g.voorstel.uitgevoerd, true);
   assert.equal(gezet.length, 1);
 });
 
-test('2. de Keyword Finder houdt alleen zoekwoorden over die de zaak echt dekt, en wat al staat niet', () => {
+test('2. de Keyword Finder noemt eigen bronnen en laat reeds gekozen trefwoorden weg', () => {
   const { m, stand } = wereld();
   m.dossier.zet('ZAAK', DOSSIER, 'mgr');
-  assert.deepEqual(m.vindbaar.lees('ZAAK').suggesties.map((s) => s.term), ['wild', 'wijn kelder']);
+  const suggesties = m.vindbaar.lees('ZAAK').suggesties;
+  assert.deepEqual(suggesties.find(s => s.term === 'wild').bronnen, ['site', 'merkdossier']);
+  assert.deepEqual(suggesties.find(s => s.term === 'kelder').bronnen, ['site']);
+  assert.ok(suggesties.every(s => !('aantal' in s)));
   stand.vindbaar = { beschrijving: 'x', trefwoorden: ['wild'] };
-  assert.deepEqual(m.vindbaar.lees('ZAAK').suggesties.map((s) => s.term), ['wijn kelder']);
+  const na = m.vindbaar.lees('ZAAK').suggesties.map(s => s.term);
+  assert.ok(!na.includes('wild'));
+  assert.ok(na.includes('kelder'));
 });
 
 test('3. de Rank Tracker telt en zegt wat hij niet meet', () => {
@@ -95,4 +102,30 @@ test('5. beschrijving en trefwoorden ontleden, en een lange tekst afbreken op ee
   const lang = 'Eerste zin is kort. ' + 'Tweede zin is heel erg lang en gaat maar door. '.repeat(5);
   assert.equal(VB.beginTekst(lang, 60), 'Eerste zin is kort.');
   assert.deepEqual(VB.vaakste('wild wild wijn de het een kelder kelder kelder', 2), ['kelder', 'wild']);
+});
+
+test('6. oude vrije termen en de inhoud van een andere zaak komen niet in eigen suggesties', () => {
+  const db = { data: { suppliers: [{ code: 'ZAAK' }, { code: 'ANDER' }] } };
+  let saves = 0;
+  const sites = {
+    ZAAK: { site: { titel: 'Zeilatelier', adres: 'zeilatelier', online: true }, tekst: 'Zeilen repareren aan de haven.', verschenen: [{ dag: '2026-12-19', aantal: 4 }], geopend: [] },
+    ANDER: { site: { titel: 'Pottenbakkerij', adres: 'klei', online: true }, tekst: 'Keramiek glazuren in eigen oven.', verschenen: [], geopend: [] }
+  };
+  const legacy = { 'jan de vries': 99, sertraline: 100, 'dorpsstraat 42': 33 };
+  const m = maak({ db, save: () => { saves++; }, web: {
+    stand: code => sites[code], leeg: () => { throw new Error(JSON.stringify(legacy)); }
+  } });
+  m.dossier.zet('ZAAK', { ...DOSSIER, publiek: 'Zeilers met kapotte zeilen.' }, 'mgr');
+  m.dossier.zet('ANDER', { ...DOSSIER, publiek: 'Liefhebbers van keramiek.' }, 'mgr');
+  const voor = structuredClone(db.data), n = saves;
+  const eigen = m.vindbaar.lees('ZAAK'), ander = m.vindbaar.lees('ANDER');
+  for (const term of Object.keys(legacy)) assert.equal(JSON.stringify([eigen, ander]).includes(term), false);
+  assert.ok(eigen.suggesties.some(s => s.term === 'zeilen'));
+  assert.ok(!eigen.suggesties.some(s => s.term === 'keramiek'));
+  assert.ok(ander.suggesties.some(s => s.term === 'keramiek'));
+  assert.ok(!ander.suggesties.some(s => s.term === 'zeilen'));
+  assert.equal(eigen.rank.verschenen, 4, 'echte siteverschijningen blijven behouden');
+  assert.ok(eigen.nietGemeten.includes('marktbrede zoekvraag'));
+  assert.deepEqual(db.data, voor);
+  assert.equal(saves, n, 'leesroutes schrijven niets');
 });

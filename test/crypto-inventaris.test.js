@@ -427,7 +427,7 @@ test('een programma zonder extensie wordt gelezen; een taal die we niet lezen ma
   r = inventariseer(root);
   assert.equal(r.bronScanCompleet, false);
   assert.deepEqual(r.problemen.map(p => p.bestand + ' ' + p.reden),
-    ['server/nieuw.mjs niet_ontleed', 'scripts/teken taal_niet_gelezen', 'scripts/teken.py taal_niet_gelezen']);
+    ['server/nieuw.mjs niet_ontleed', 'scripts/teken taal_niet_gelezen', 'scripts/teken.py niet_ontleed']);
 });
 
 test("andere programma's die tekenen, versleutelen of een oude hash nemen tellen waar ze beginnen", () => {

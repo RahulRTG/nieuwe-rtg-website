@@ -9,7 +9,7 @@
   }
   function start(t, handeling) {
     return '<form data-overdracht="' + handeling + '" data-taak="' + e(t.id) + '" data-versie="' + t.versie + '" data-bron="' + e(t.bron) +
-      '" data-overdracht-id="' + e(t.overdracht?.id || '') + '">';
+      '" data-overdracht-id="' + e(t.overdracht?.id || '') + '" data-confirmation-digest="' + e(t.overdracht?.bevestigingen?.[handeling] || '') + '">';
   }
   function slot(label, accepteren) {
     return '<label>Werkafspraak of uitgevoerde proef<textarea class="veld" name="toelichting" maxlength="500" required></textarea></label>' +

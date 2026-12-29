@@ -1,4 +1,5 @@
 'use strict';
+const { edgeUit } = require('./lib/edge-uit');
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const { startServer, stopHard, maakBetaaldRtgTestaccount, laadPlaywright, browserOpties, geenBrowser, letOpFouten } = require('./helper');
@@ -127,14 +128,14 @@ test('switching worlds reaches their current homes through the visible Edge', { 
       /* Op een ds-wereld (TravelOS) is "Werelden" in de ds-Edge de weg naar
          de werelden; daar kiest het lid verder met dezelfde zichtbare Edge. */
       if (await page.locator('html[data-ds]').count()) {
-        await page.locator('.ds-edge__balk a[href="/apps/wereld.html"]').click();
+        await edgeUit(page); await page.locator('.ds-edge__balk a[href="/apps/wereld.html"]').click();
         await page.waitForURL(srv.base + '/apps/wereld.html');
         await page.waitForSelector('body[data-rtg-adaptive-ready="true"]');
       }
       await page.locator('.rtg-adaptive-bar [data-rtg-adaptive-action="worlds"]').click();
       await page.locator('.rtg-edge-worlds a').filter({ hasText: name }).click();
       await page.waitForURL(srv.base + route);
-      await page.waitForSelector('body[data-rtg-adaptive-ready="true"], html[data-ds] .ds-edge__balk');
+      await page.waitForSelector('body[data-rtg-adaptive-ready="true"], html[data-ds] .ds-edge__balk', { state: 'attached' });
       assert.equal(await page.locator(await page.locator('html[data-ds]').count() ? '.ds-edge' : '.rtg-adaptive-bar').count(), 1);
     }
     assert.deepEqual(errors, [], 'world switches preserve working navigation without application errors');
@@ -160,6 +161,7 @@ test('mobile office screens keep the standard Edge inside the physical viewport'
       if (ds) await page.waitForSelector('#lijst [data-pad]', { timeout: 30000 });
       else await page.waitForSelector('body[data-rtg-adaptive-ready="true"]');
       const edge = page.locator(ds ? '.ds-edge__balk [data-ds-edge="acties"]' : '.rtg-adaptive-bar [data-rtg-adaptive-action="context"]');
+      if (ds) await edgeUit(page);
       const rect = await edge.boundingBox();
       assert.ok(rect && rect.y >= 0 && rect.y + rect.height <= 844 && rect.x + rect.width <= 390,
         route + ': content overflow must not push the fixed Edge outside the phone screen');

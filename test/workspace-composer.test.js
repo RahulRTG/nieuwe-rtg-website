@@ -22,7 +22,7 @@ function setup() {
   const window = { RTGWorkspaceContinuity: () => ({ load: () => structuredClone(initial),
     save: x => { saved.push(structuredClone(x)); return x; }, destroy() {} }) };
   const context = vm.createContext({ window, document: { createElement: node } });
-  for (const name of ['workspace-blueprints.js', 'workspace-composer.js'])
+  for (const name of ['workspace-blueprints.js', 'workspace-recovery.js', 'workspace-composer.js'])
     vm.runInContext(fs.readFileSync(path.join(__dirname, '../public/shared/interface', name), 'utf8'), context);
   const manifests = ids.map(id => ({ id, title: id, pinned: id === 'navigation',
     permissions: [], states: ['panel', 'workspace', 'focus'],

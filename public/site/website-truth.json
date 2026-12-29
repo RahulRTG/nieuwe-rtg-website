@@ -14,7 +14,7 @@
     "public/apps/leverancier.html",
     "public/apps/app.html"
   ],
-  "sourceHash": "29a6699906c576fe952a6b72249785251acf055f7458708c09485ab0225d9ddd",
+  "sourceHash": "03c4072016b3298e9a0e457d2898a656a7da70b8cfac93070ec94921f267c30e",
   "platform": [
     {
       "id": "organisatie",
@@ -30,7 +30,7 @@
         "Kies een module en zie de lijst plus wat aandacht vraagt; koppel eenmalig uw RTG-account voor agenda, postvak en kluis"
       ],
       "note": "Wat u niet mag zien, staat er niet als lege doos; en wat nergens wordt gemeten, staat er met de reden erbij.",
-      "sourceHash": "55d743126bea918ce15271f3425e1ff903aeb15d083a59b2308d686dd02de501"
+      "sourceHash": "a65a5499c0847260b08f86080422a3104692a5d98bde2bb5692ae364a761d827"
     },
     {
       "id": "partner",
@@ -45,7 +45,7 @@
         "Stuur uw team aan met rooster en taken"
       ],
       "note": "Kijk elke ochtend één minuut naar het actiecentrum; dan begint de dag zonder verrassingen.",
-      "sourceHash": "f68ba71c8801b74223d60ead5285f2e03baf9769bd5cabaed6b39b7d1eaff6a2"
+      "sourceHash": "26b12bf2bbf2da01e76c07cbc106ab742ea4992eafeb90355bb6170986ff5fb2"
     },
     {
       "id": "gebruiker",
@@ -61,7 +61,7 @@
         "Je ledenpas ligt in je wallet, de tegel rechts onder de klok"
       ],
       "note": "Je echte naam blijft in de kluis; partners zien alleen je codenaam. Dat is bewust ons ontwerp.",
-      "sourceHash": "664518c6fe84e3278408543fe41ec320e4ab2bedc867224b0d8b330abdf37a2f"
+      "sourceHash": "ebc1c99aeeebd200dafd81e70d4cfff1c4d0134d449addcff1b6be832b10fd3f"
     }
   ],
   "worlds": {
@@ -1759,7 +1759,7 @@
       "name": "RTG Business Pass",
       "available": true,
       "contractPrice": true,
-      "priceLabel": "Vanaf € 5.000",
+      "priceLabel": "Vanaf € 3.500",
       "billingNote": "De uiteindelijke maandprijs wordt per klant afgesproken.",
       "audience": "grotere organisaties: een enterprise-relatie"
     },
@@ -1768,7 +1768,7 @@
       "name": "RTG Lifestyle Pass",
       "available": true,
       "contractPrice": true,
-      "priceLabel": "Vanaf € 20.000",
+      "priceLabel": "Vanaf € 14.000",
       "billingNote": "De uiteindelijke maandprijs wordt per klant afgesproken.",
       "audience": "high-touch: concierge en volledige regie, met een mens erachter"
     }

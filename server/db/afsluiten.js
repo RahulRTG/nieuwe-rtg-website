@@ -43,13 +43,14 @@ async function flushBijAfsluiten() {
   await postgres.flushBijAfsluiten();
 }
 
-// Is de duurzame opslag echt klaar om verkeer te dragen? json/sqlite laden
-// synchroon bij de start; Postgres is pas klaar als de gedeelde data geladen is
-// EN het RAM-venster (orders/boekingen) uit het grootboek is bijgewerkt (klaar()).
+// Uitvoeringsgereedheid: geladen data én uitgevoerde ledger-init/topup waar
+// de opslagstand die draagt. Dit bewijst geen historische volledigheid.
+// Postgres bewaakt daarnaast zijn bestaande gedeelde write-health.
 // De load balancer gebruikt dit (via /api/ready) om een koud-opstartende of nog
 // warmdraaiende instance over te slaan i.p.v. er verkeer op te zetten.
 function opslagKlaar() {
   if (!db.data || typeof db.data !== 'object') return false;
+  if (opslag.heeftGrootboek(process.env, STORE) && !tx.ledgerStartKlaar()) return false;
   if (STORE === 'postgres') return postgres.klaar();
   return true;
 }

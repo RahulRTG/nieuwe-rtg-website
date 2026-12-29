@@ -66,14 +66,19 @@ test('5. de prijs is inclusief btw; wie over een prijs zonder btw praat, hoort d
   assert.deepEqual(P.uitTekst(oud.replace('\nTotaal zonder btw: 240,00', '')).plan, { koper: 'A', omschrijving: 'b', aantal: 3, stuk: 80 });
 });
 
-test('6. wat op de kaart staat is wat er geboekt wordt, tot op de cent', () => {
-  const facturen = [];
-  const { boek } = require('../server/kern/facturatie').maakFacturatie({ db: { data: { facturen, suppliers: [{ code: 'Z', name: 'Zaak', type: 'wellness' }] } }, save() {}, crypto: require('node:crypto'),
+test('6. wat op de kaart staat is wat er geboekt wordt, tot op de cent', async () => {
+  const facturen = [], data = { facturen, factuurTeller: 0, suppliers: [{ code: 'Z', name: 'Zaak', type: 'wellness' }] };
+  /* Factureren gaat alleen door de fysieke collectiepoort (kern/facturatie.js). */
+  const bewerkCollectie = async (vorm, werk) => {
+    const w = structuredClone(data), r = werk(w, { bestaat: { facturen: true, factuurTeller: true, suppliers: true } });
+    Object.assign(data, w); return r;
+  };
+  const { boek } = require('../server/kern/facturatie').maakFacturatie({ db: { data }, bewerkCollectie, save() {}, crypto: require('node:crypto'),
     findSupplier: () => ({ code: 'Z', name: 'Zaak', type: 'wellness' }), schoon: (v, n) => String(v || '').slice(0, n) });
   for (const [aantal, stuk] of [[3, 80], [7, 33.33], [1, 1250.5]]) {
     const kaart = P.tekst({ koper: 'Gouden Vos', omschrijving: 'consult', aantal, stuk });
     const plan = P.uitTekst(kaart).plan;
-    const f = boek({ soort: 'dienst', verkoperCode: 'Z', koper: { naam: plan.koper }, regels: [{ omschrijving: plan.omschrijving, aantal: plan.aantal, stuk: plan.stuk }], methode: 'factuur' }).factuur;
+    const f = (await boek({ soort: 'dienst', verkoperCode: 'Z', koper: { naam: plan.koper }, regels: [{ omschrijving: plan.omschrijving, aantal: plan.aantal, stuk: plan.stuk }], methode: 'factuur' })).factuur;
     assert.match(kaart, new RegExp('Totaal inclusief btw: ' + f.totaal.toFixed(2).replace('.', ',') + '$'));
     assert.ok(f.btwBedrag > 0 && f.subtotaal < f.totaal, 'de btw zit erin en komt er niet bij');
     assert.equal(f.betaald, false, 'op factuur is nog niet betaald');

@@ -56,7 +56,13 @@ test('de verhuurder checkt een verwijderde gast uit, en de uitbetaling staat gep
   await page.goto(srv.base + '/apps/thuis.html', { waitUntil: 'domcontentloaded' });
   await page.locator('#tabHost').click();
   const bord = page.locator('#hBord'), rij = (b) => bord.locator('.boeking', { hasText: b.van + ' tot ' + b.tot });
-  await rij(nu).waitFor();
+  /* Zakte eenmaal in CI (28 december 2026) en daarna in ruim zeventig rondes niet meer. Zegt de
+     toets weer nee, dan hoort erbij te staan wat het scherm toonde en wat de server antwoordt. */
+  await rij(nu).waitFor().catch(async (e) => {
+    const api = await post('/api/thuis/bord', {}, host.token).catch((f) => ({ komend: f.message }));
+    throw new Error('het lopende verblijf staat niet op het bord. Scherm: ' + JSON.stringify(await bord.innerText()) +
+      '; server: ' + JSON.stringify(api.komend) + '; fouten: ' + JSON.stringify(fouten), { cause: e });
+  });
   assert.match(await rij(nu).innerText(), /ingecheckt/i);
   assert.equal((await bord.innerText()).includes(gast.codenaam), false, 'de naam van de verwijderde gast staat er niet');
   assert.equal(await rij(straks).getByRole('button', { name: 'Check-uit' }).count(), 0, 'wie nog moet komen, checkt niet uit');

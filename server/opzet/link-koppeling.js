@@ -49,6 +49,10 @@ module.exports = (kern, grens) => {
      betaalcode binnenkomt. Hij hangt HIER omdat hij de linklaag nodig heeft, en
      hij leest die pas bij de aanroep -- vandaar dat hij `kern` als geheel
      meekrijgt (zie de kop van kern/pay/kasinnen.js). */
+  kern.linkHandeling(require('../kern/bestanden-drop-link')({ drop: kern.bestanden.drop }));
+  const continuity = require('../kern/workspace-continuity-service')({ accounts: kern.accounts, sessieregister: kern.sessieregister });
+  const workspaceContinuityInspect = (context, reference) => continuity.execute(context, 'inspect', reference);
+  kern.linkHandeling(require('../kern/workspace-continuity-link')());
   kern.kasInnen = require('../kern/pay/kasinnen')(kern);
-  require('../routes/link')(grens('link'));
+  require('../routes/link')(grens('link'), { workspaceContinuityInspect });
 };

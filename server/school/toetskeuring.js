@@ -15,14 +15,16 @@
    de vijf gemaakte toetsen zegt de spiegel niets, want dan is het getal in
    feite de uitslag van die paar kinderen met een ander etiket erop. */
 const { DOELEN } = require('../kern/leerstof');
+const { oefenbaar, GEEN_TOETS } = require('../kern/leerstof-fabric');
 const { opgave } = require('../kern/leerstof-gen');
 const { keur } = require('../kern/toetsbouw');
 const { spiegel } = require('../kern/toetsspiegel');
+const { isKlaar } = require('../kern/toetsvoorwaarden');
 
 const PROEVEN = 3;
 
 module.exports = (sctx) => {
-  const { router, eigenVeld, klasVan } = sctx;
+  const { router, nu, eigenVeld, klasVan } = sctx;
 
   /* ---------- vooraf: wat meet deze toets ---------- */
   router.post('/school/toets/keuring', (req, res) => {
@@ -35,12 +37,14 @@ module.exports = (sctx) => {
     if (doelen.length !== ids.length)
       return res.status(400).json({ error: 'Een van deze leerdoelen staat niet in de leerlijn.' });
 
+    if (!doelen.every(oefenbaar)) return res.status(400).json({ error: GEEN_TOETS });
+
     // echte opgaven uit dezelfde generator als de toets straks gebruikt
     const proeven = {};
     for (const d of doelen) {
       proeven[d.id] = [];
       for (let i = 0; i < PROEVEN; i++) {
-        const o = opgave(d.gen);
+        const o = opgave(d.gen, i);
         proeven[d.id].push({ v: o.v, opties: o.opties || null });
       }
     }
@@ -55,7 +59,8 @@ module.exports = (sctx) => {
     /* De werken gaan hier naar binnen omdat het onderscheid per leerling
        gerekend moet worden. Wat eruit komt is geteld over de groep; er komt
        geen sleutel en geen naam mee naar buiten. */
-    const uit = spiegel(t, Object.values(t.werk || {}), DOELEN);
+    const uit = spiegel(t, Object.values(t.werk || {})
+      .map(w => Object.assign({}, w, { klaar: isKlaar(w, nu()) })), DOELEN);
     res.json(Object.assign({ toets: { id: t.id, naam: t.naam, soort: t.soort } }, uit));
   });
 };

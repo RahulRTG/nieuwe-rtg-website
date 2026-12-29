@@ -47,10 +47,13 @@ test('2. een antwoord op De Salon: de maat van een reactie', async () => {
 test('3. een reactie in de Mall: de maat van een aanvraag', async () => {
   const zaak = { code: 'ZAAK', name: 'Proefzaak', type: 'beauty', city: 'Ibiza' };
   await naast('aanvragen', async (tekst) => {
-    const api = require('../server/kern/mall/aanvragen')({ db: { data: {} }, crypto, bijeen: async (werk) => werk(), save: () => {},
+    const data = { mallAanvragen: [], vakOffertes: [], suppliers: [zaak] }, mag = { actueel: () => true };
+    const api = require('../server/kern/mall/aanvragen')({ db: { data }, crypto, bewerkCollectie: (vorm, werk) => werk(data), save: () => {},
       plek: { plekVan: (x) => ({ stad: x.stad }), bereikVan: () => ({}), bedient: () => true } }).mallAanvragen;
-    const a = (await api.plaats('lid', 'Codenaam', { sleutel: 'een', wat: 'Een behandeling', plek: 'Ibiza', verdieping: 'beauty' })).aanvraag;
-    return (await api.reageer(zaak, a.id, { versie: a.versie, tekst })).aanvraag.reacties[0].tekst;
+    const gezet = await api.plaats('lid', 'Codenaam', { sleutel: 'een', wat: 'Een behandeling', plek: 'Ibiza', verdieping: 'beauty' }, mag);
+    assert.ok(gezet.aanvraag, JSON.stringify(gezet));
+    const a = gezet.aanvraag;
+    return (await api.reageer(zaak, a.id, { versie: a.versie, tekst }, undefined, mag)).aanvraag.reacties[0].tekst;
   });
 });
 

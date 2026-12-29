@@ -3,8 +3,8 @@
    stuur-laag ook voor Rahul bereikbaar ("geef me een les breuken",
    "overhoor me de tafel van 7"). */
 module.exports = (kern) => {
-  const { app, auth } = kern;
-  const { leerstof, vervolg } = kern.leerMateriaal;
+  const { app, auth, officeAuth } = kern;
+  const { leerstof, vervolg, nakijk } = kern.leerMateriaal;
   const stuur = (res, r) => r.error ? res.status(r.status || 400).json({ error: r.error }) : res.json(r);
 
   app.post('/api/leerstof/vakken', auth, (req, res) => stuur(res, leerstof.leerstofVakken(req.session.key, req.body || {})));
@@ -25,4 +25,6 @@ module.exports = (kern) => {
   // golf 3: examentraining (terugblik pas aan het eind, zoals een echt examen)
   app.post('/api/leerstof/examen', auth, (req, res) => stuur(res, vervolg.examenStart(req.session.key, req.body || {})));
   app.post('/api/leerstof/examen-antwoord', auth, (req, res) => stuur(res, vervolg.examenAntwoord(req.session.key, req.body || {})));
+  // het nakijkscherm voor vakspecialisten: zelfde deur, eigen bestand
+  require('./leerstof-nakijk')({ app, auth, officeAuth, stuur, n: nakijk });
 };

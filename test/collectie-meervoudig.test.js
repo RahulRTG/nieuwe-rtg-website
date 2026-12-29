@@ -230,3 +230,310 @@ test('PG commit lokale beginstand zonder KV-rij mee met een nieuwe receipt', asy
   assert.deepEqual(writes, ['aanvragen', 'ontvangsten']);
   f.los(); await p;
 });
+
+const paarType = { ontvangst: 'kaart', binding: 'kaart' };
+const paarBegin = { ontvangst: { k: { id: 'r', stand: 1 }, ander: 'blijft' }, binding: { k: { ref: 'r' } } };
+const paarOpties = () => ({ duurzaam: true, vergelijk: { entries: { ontvangst: 'k', binding: 'k' },
+  verwacht: [Object.fromEntries(Object.keys(paarType).map(k => [k, { aanwezig: true, waarde: paarBegin[k].k }]))] } });
+const kopiePaar = x => JSON.parse(JSON.stringify(x));
+
+test('fysieke vergelijking: expliciet native, duurzaam en geldige losse paarinvoer vóór een callback', () => {
+  let aangeroepen = 0;
+  for (const store of ['json', 'memory', 'onbekend']) {
+    const bewerk = maak({ store, db: { data: {}, writable: true }, save() { aangeroepen++; }, saveDuurzaam() { aangeroepen++; } });
+    assert.throws(() => bewerk(paarType, () => aangeroepen++, paarOpties()), { code: 'COLLECTIE_VERGELIJK_OPSLAG' });
+  }
+  const bewerk = maak({ store: 'sqlite', sqlite: { bewerkCollectieSqlite() { aangeroepen++; } } });
+  const getter = paarOpties();
+  Object.defineProperty(getter.vergelijk.verwacht[0].ontvangst, 'waarde', { enumerable: true, get() { aangeroepen++; return {}; } });
+  const proxy = paarOpties(); proxy.vergelijk = new Proxy({}, { ownKeys() { aangeroepen++; return []; } });
+  const fout = [getter, proxy, { ...paarOpties(), duurzaam: false }, { ...paarOpties(), onbekend: true },
+    { duurzaam: true, vergelijk: { onbekend: true } },
+    { duurzaam: true, vergelijk: { ...paarOpties().vergelijk, entries: { ontvangst: 'k' } } }];
+  for (const o of fout) assert.throws(() => bewerk(paarType, () => aangeroepen++, o), { code: 'COLLECTIE_VERGELIJK_CONTRACT' });
+  assert.throws(() => bewerk('ontvangst', () => aangeroepen++, paarOpties()), { code: 'COLLECTIE_VERGELIJK_CONTRACT' });
+  assert.throws(() => bewerk({ ontvangst: 'lijst', binding: 'kaart' }, () => aangeroepen++, paarOpties()), { code: 'COLLECTIE_VERGELIJK_CONTRACT' });
+  assert.equal(aangeroepen, 0);
+});
+
+test('fysieke vergelijking: verwachting en type zijn los vóór een uitgestelde PG-aanroep', async () => {
+  const invoer = { ...paarType }, opties = paarOpties(); let start;
+  const later = new Promise(r => { start = r; });
+  const bewerk = maak({ store: 'postgres', postgres: { async bewerkCollectiePostgres(type, werk, o) {
+    await later;
+    assert.deepEqual(type, paarType); assert.deepEqual(o, paarOpties());
+    assert.notEqual(o, opties); return 'los';
+  } } });
+  const p = bewerk(invoer, () => {}, opties);
+  invoer.ontvangst = 'lijst'; opties.vergelijk.entries.ontvangst = 'ander';
+  opties.vergelijk.verwacht[0].ontvangst.waarde = { id: 'veranderd' };
+  start(); assert.equal(await p, 'los');
+});
+
+test('fysieke vergelijking: open PG-request weigert aan beide bestaande ingangen vóór SQL', async () => {
+  const context = require('../server/db/verzoekcontext'); let sql = 0;
+  const db = { writable: true }, motor = { bewerkCollectie: () => { sql++; } };
+  const adapter = require('../server/db/collectie-postgres')({ store: 'postgres', db, motor: () => motor, klaar: () => true });
+  const bewerk = maak({ store: 'postgres', db, postgres: { bewerkCollectiePostgres: adapter } });
+  await context.voer(context.nieuw(), async () => {
+    assert.throws(() => bewerk(paarType, () => sql++, paarOpties()), { code: 'COLLECTIE_VERGELIJK_VERZOEK' });
+    await assert.rejects(adapter(paarType, () => sql++, paarOpties()), { code: 'COLLECTIE_VERGELIJK_VERZOEK' });
+  });
+  assert.equal(sql, 0);
+});
+
+// Alleen protocolbewijs: deze pool levert bekende rijen en een COMMIT-barrière;
+// de SQLite- en .pg.test.js-bestanden meten de echte fysieke opslag afzonderlijk.
+function paarProtocol(fout, opnieuw) {
+  const calls = [], data = {}, maps = Object.fromEntries(['toegepast', 'laatsteJson', 'laatsteGrootte', 'laatsteLengte', 'laatsteCheck'].map(k => [k, new Map()]));
+  let los, begonnen, versie = 10;
+  const wacht = new Promise(r => { begonnen = r; }), door = new Promise(r => { los = r; });
+  const client = { release() {}, async query(sql, args) {
+    calls.push(sql);
+    if ((fout === 'begin-oud' && sql === 'BEGIN') || (fout === 'select-oud' && sql.startsWith('SELECT val'))) throw opnieuw;
+    if (sql.startsWith('SELECT current_setting')) return { rows: [{ commit: 'on', fsync: 'on', pages: 'on' }] };
+    if (sql.startsWith('SELECT val')) return { rows: [{ val: JSON.stringify(paarBegin[args[0]]), ver: fout === 'bron' ? 0 : 1, weg: false }] };
+    if (sql.includes('nextval')) return { rows: [{ v: ++versie }] };
+    if (sql === 'COMMIT') { begonnen(); await door; if (fout === 'commit') throw Error('protocol: COMMIT-antwoord verloren'); if (fout === 'commit-oud') throw opnieuw; }
+    if (sql === 'ROLLBACK' && fout === 'rollback') throw Error('protocol: ROLLBACK niet bevestigd');
+    return { rows: [] };
+  } };
+  const pg = require('../server/pg/collectietransactie')({ pool: { connect: async () => { if (fout === 'connect-oud') throw opnieuw; return client; } }, uitStore: x => x, naarStore: x => x, ...maps });
+  return { pg, data, maps, calls, wacht, los };
+}
+
+test('fysieke vergelijking: geen verborgen derde writer via audit of accountdeelnemer', async () => {
+  for (const [spoor, deelnemers] of [
+    [{ wijzigingen: [{ sleutel: 'andereKaart' }] }, []],
+    [{ wijzigingen: [{ sleutel: 'handelingLog' }] }, []], // deze protocolfixture heeft geen auditschrijver
+    [null, [{ naam: 'accounts', pasToe() { assert.fail('geen deelnemer'); } }]]
+  ]) {
+    const f = paarProtocol();
+    await assert.rejects(f.pg.bewerkCollectie(paarType, f.data, () => assert.fail('geen callback'), spoor, paarOpties(), deelnemers),
+      { code: 'COLLECTIE_VERGELIJK_CONTRACT' });
+    assert.deepEqual(f.calls, []); assert.deepEqual(f.data, {});
+  }
+});
+
+test('fysieke vergelijking: callbackworp, thenable en buiten-schrijfsetwerk komen niet bij SQL-writes', async () => {
+  for (const werk of [() => { throw Error('callback'); }, () => Promise.resolve('later'),
+    w => { w.ontvangst.ander = 'gewijzigd'; }, w => { delete w.binding.k; },
+    w => { w.extra = {}; }, w => { w.binding.k = undefined; }]) {
+    const f = paarProtocol();
+    await assert.rejects(f.pg.bewerkCollectie(paarType, f.data, werk, null, paarOpties()), e => e.collectieCommit === 'afgewezen');
+    assert.equal(f.calls.some(s => s.startsWith('INSERT') || s === 'COMMIT'), false);
+    assert.ok(f.calls.includes('ROLLBACK')); assert.deepEqual(f.data, {});
+    for (const map of Object.values(f.maps)) assert.equal(map.size, 0);
+  }
+});
+
+test('fysieke vergelijking: no-op bindt hele entries en bewaart onafhankelijk lokaal werk tijdens I/O', async () => {
+  const f = paarProtocol(), opties = paarOpties();
+  const p = f.pg.bewerkCollectie(paarType, f.data, (w, meta) => {
+    assert.equal(meta.vergelijking, 0); return kopiePaar(w.ontvangst.k);
+  }, null, opties);
+  await f.wacht;
+  f.data.ontvangst = { k: { id: 'r', stand: -1, oudVeld: true }, later: { id: 'lokaal' } };
+  f.data.binding = { k: { ref: 'fout' }, later: 'lokaal' };
+  f.los(); assert.deepEqual(await p, paarBegin.ontvangst.k);
+  assert.deepEqual(f.data.ontvangst.k, paarBegin.ontvangst.k); assert.deepEqual(f.data.binding.k, paarBegin.binding.k);
+  assert.deepEqual(f.data.ontvangst.later, { id: 'lokaal' }); assert.equal(f.data.binding.later, 'lokaal');
+  for (const k of Object.keys(paarType)) {
+    assert.deepEqual(JSON.parse(f.maps.laatsteJson.get(k)), paarBegin[k]);
+    assert.ok(f.maps.toegepast.get(k) > 10, 'echte na-commitversie uit het protocol');
+  }
+});
+
+test('fysieke vergelijking: asymmetrisch nieuwere versie publiceert geen helft van het paar', async () => {
+  const f = paarProtocol();
+  const p = f.pg.bewerkCollectie(paarType, f.data, w => { w.ontvangst.k.stand = 2; }, null, paarOpties());
+  const afwijzing = assert.rejects(p, { code: 'COLLECTIE_PUBLICATIE_ONZEKER', collectieCommit: 'bevestigd', herlezen: true });
+  await f.wacht;
+  f.data.binding = { k: { ref: 'nieuwer' } }; f.maps.toegepast.set('binding', 100);
+  f.maps.laatsteJson.set('binding', JSON.stringify(f.data.binding));
+  const voor = kopiePaar({ data: f.data, versies: [...f.maps.toegepast], json: [...f.maps.laatsteJson] });
+  f.los(); await afwijzing;
+  assert.deepEqual({ data: f.data, versies: [...f.maps.toegepast], json: [...f.maps.laatsteJson] }, voor);
+});
+
+test('fysieke vergelijking: een ongeldige tweede projectie geeft geen eerste RAM- of cachepublicatie', async () => {
+  const f = paarProtocol();
+  const p = f.pg.bewerkCollectie(paarType, f.data, w => { w.ontvangst.k.stand = 2; }, null, paarOpties());
+  const geweigerd = assert.rejects(p, { collectieCommit: 'bevestigd', herlezen: true });
+  await f.wacht;
+  f.data.binding = { k: { ref: 'tijdelijk' } };
+  Object.defineProperty(f.data, 'ontvangst', { configurable: true, enumerable: true, get() { assert.fail('geen accessor uitlezen'); } });
+  f.los(); await geweigerd;
+  assert.deepEqual(f.data.binding, { k: { ref: 'tijdelijk' } });
+  assert.equal(typeof Object.getOwnPropertyDescriptor(f.data, 'ontvangst').get, 'function');
+  for (const map of Object.values(f.maps)) assert.equal(map.size, 0);
+});
+
+test('fysieke vergelijking: publieke PG-montage houdt alleen de bewezen vergelijkingsweigering buiten onFout', async () => {
+  // Echte poorten/transactielaag, gecontroleerde protocolpool: geen fysiek PG-bewijs.
+  const state = require('../server/db/state'), vorige = state.getRuweData();
+  try {
+    for (const grens of ['mismatch', 'bron', 'rollback', 'callbackcode', 'commit', 'publicatie']) {
+      const f = paarProtocol(grens), fouten = []; let callbacks = 0, gezond = true;
+      state.setRuweData(f.data);
+      const db = { writable: true }, postgres = require('../server/db/postgres-poorten')({
+        store: 'postgres', db, motor: () => f.pg, klaar: () => gezond,
+        slot: async fn => fn(), onFout: (e, pad) => { gezond = false; fouten.push({ e, pad }); }
+      });
+      const bewerk = maak({ store: 'postgres', db, postgres }), opties = paarOpties();
+      if (grens === 'mismatch' || grens === 'rollback') opties.vergelijk.verwacht[0].ontvangst.waarde = { id: 'ander' };
+      const p = bewerk(paarType, w => {
+        callbacks++;
+        if (grens === 'callbackcode') throw Object.assign(Error('callback met nagebootste vergelijking'), {
+          code: 'COLLECTIE_VERGELIJK_CONFLICT', collectieCommit: 'afgewezen', herlezen: false, voorBewerker: true
+        });
+        w.ontvangst.k.stand = 2;
+      }, opties);
+      const geweigerd = p.then(() => assert.fail('deze grens moet de caller bereiken'), e => e);
+      if (grens === 'commit' || grens === 'publicatie') {
+        await Promise.race([f.wacht, geweigerd.then(() => assert.fail('COMMIT-barrière niet bereikt'))]);
+        if (grens === 'publicatie') {
+          f.data.binding = { k: { ref: 'nieuwere-publicatie' } };
+          f.maps.toegepast.set('binding', 100); f.maps.laatsteJson.set('binding', JSON.stringify(f.data.binding));
+        }
+        f.los();
+      }
+      const e = await geweigerd;
+      assert.equal(callbacks, ['callbackcode', 'commit', 'publicatie'].includes(grens) ? 1 : 0);
+      const writes = f.calls.filter(s => s.startsWith('INSERT')).length;
+      assert.equal(writes, ['commit', 'publicatie'].includes(grens) ? 2 : 0);
+      assert.equal(f.calls.includes('COMMIT'), ['commit', 'publicatie'].includes(grens));
+      if (grens === 'mismatch') {
+        assert.equal(e.code, 'COLLECTIE_VERGELIJK_CONFLICT'); assert.equal(e.collectieCommit, 'afgewezen');
+        assert.equal(e.herlezen, false); assert.equal(e.voorBewerker, true);
+        assert.deepEqual(fouten, []); assert.equal(gezond, true); assert.equal(f.calls.includes('COMMIT'), false);
+        assert.ok(f.calls.includes('ROLLBACK')); assert.deepEqual(f.data, {});
+        for (const m of Object.values(f.maps)) assert.equal(m.size, 0);
+        // Dezelfde publieke poort blijft bruikbaar na de normale afwijzing.
+        f.los(); assert.equal(await bewerk(paarType, () => 'verder', paarOpties()), 'verder');
+        assert.deepEqual(fouten, []);
+      } else {
+        assert.deepEqual(fouten, [{ e, pad: 'collectietransactie' }]); assert.equal(gezond, false);
+        if (grens === 'bron') assert.equal(e.code, 'COLLECTIE_VERGELIJK_BRON');
+        if (grens === 'rollback' || grens === 'callbackcode') assert.equal(e.voorBewerker, false);
+        if (grens === 'commit' || grens === 'publicatie') {
+          assert.equal(e.collectieCommit, grens === 'commit' ? 'onbekend' : 'bevestigd'); assert.equal(e.herlezen, true);
+        }
+      }
+    }
+  } finally { state.setRuweData(vorige); }
+});
+
+test('expliciete PG-afwijzing: alleen deze bevestigde rollback houdt de schrijfpoort open', async () => {
+  const state = require('../server/db/state'), vorige = state.getRuweData();
+  const afwijzing = require('../server/db/collectie-afwijzing');
+  let eerder;
+  try {
+    for (const grens of ['normaal', 'rollback', 'nagebootst', 'hergebruikt']) {
+      const f = paarProtocol(['rollback', 'hergebruikt'].includes(grens) ? 'rollback' : undefined), fouten = [];
+      state.setRuweData(f.data);
+      let gezond = true;
+      const db = { writable: true }, postgres = require('../server/db/postgres-poorten')({
+        store: 'postgres', db, motor: () => f.pg, klaar: () => gezond,
+        slot: async fn => fn(), onFout: e => { gezond = false; fouten.push(e); }
+      });
+      const bewerk = maak({ store: 'postgres', db, postgres });
+      const resultaat = await bewerk(paarType, s => {
+        s.ontvangst.k.stand = 99;
+        if (grens === 'nagebootst') throw Object.assign(Error('nagemaakt'), { bevestigd: true, status: 409 });
+        if (grens === 'hergebruikt') throw eerder;
+        try { afwijzing.weiger({ status: 409, error: 'Andere aankoop.' }); }
+        catch (e) { if (grens === 'normaal') eerder = e; throw e; }
+      }, { duurzaam: true }).then(uit => ({ uit }), e => ({ e }));
+      const e = resultaat.e;
+      assert.equal(f.calls.includes('COMMIT'), false); assert.ok(f.calls.includes('ROLLBACK'));
+      assert.equal(f.calls.filter(s => s.startsWith('INSERT')).length, 0);
+      assert.deepEqual(f.data, {}); for (const m of Object.values(f.maps)) assert.equal(m.size, 0);
+      if (grens === 'normaal') {
+        assert.deepEqual(afwijzing.uitkomst(resultaat.uit), { status: 409, error: 'Andere aankoop.' });
+        assert.equal(gezond, true); assert.deepEqual(fouten, []);
+        f.los(); assert.equal(await bewerk(paarType, () => 'verder'), 'verder');
+      } else {
+        assert.equal(afwijzing.uitkomst(e), null); assert.equal(gezond, false); assert.deepEqual(fouten, [e]);
+      }
+    }
+  } finally { state.setRuweData(vorige); }
+});
+
+for (const grens of ['connect-oud', 'begin-oud', 'select-oud', 'commit-oud', 'publicatie-oud'])
+  test('PG-afwijzing: hergebruik bij ' + grens + ' is een opslagfout', async () => {
+    const state = require('../server/db/state'), vorige = state.getRuweData();
+    const afwijzing = require('../server/db/collectie-afwijzing');
+    let oud;
+    try {
+      const eerste = paarProtocol();
+      const r = await eerste.pg.bewerkCollectie(paarType, eerste.data, () => {
+        try { afwijzing.weiger({ status: 409 }); } catch (e) { oud = e; throw e; }
+      });
+      assert.equal(afwijzing.uitkomst(r).status, 409);
+      const f = paarProtocol(grens, oud), fouten = [];
+      if (grens === 'publicatie-oud') f.maps.laatsteCheck.set = () => { throw oud; };
+      state.setRuweData(f.data);
+      const postgres = require('../server/db/postgres-poorten')({
+        store: 'postgres', db: { writable: true }, motor: () => f.pg, klaar: () => fouten.length === 0,
+        slot: async fn => fn(), onFout: e => fouten.push(e)
+      });
+      f.los();
+      await assert.rejects(postgres.bewerkCollectiePostgres(paarType, s => { s.ontvangst.k.stand = 2; }), e => e === oud);
+      assert.deepEqual(fouten, [oud]); assert.equal(afwijzing.uitkomst(oud), null);
+      assert.equal(f.calls.includes('COMMIT'), ['commit-oud', 'publicatie-oud'].includes(grens));
+    } finally { state.setRuweData(vorige); }
+  });
+
+for (const grens of ['motor', 'klaar', 'na-commit'])
+  test('PG-afwijzing: buitenste poort houdt oude fout uit ' + grens + ' blokkerend', async () => {
+    const afwijzing = require('../server/db/collectie-afwijzing'), context = require('../server/db/verzoekcontext');
+    const oudeEigenCommit = context.eigenCommit;
+    let oud;
+    const eerste = paarProtocol();
+    const geweigerd = await eerste.pg.bewerkCollectie(paarType, eerste.data, () => {
+      try { afwijzing.weiger({ status: 409 }); } catch (e) { oud = e; throw e; }
+    });
+    assert.equal(afwijzing.uitkomst(geweigerd).status, 409);
+    const fouten = [], pg = require('../server/db/postgres-poorten')({
+      store: 'postgres', db: { writable: true },
+      motor: () => { if (grens === 'motor') throw oud; return { bewerkCollectie: async () => 'klaar' }; },
+      klaar: () => { if (grens === 'klaar') throw oud; return true; },
+      slot: async fn => fn(), onFout: e => fouten.push(e)
+    });
+    if (grens === 'na-commit') context.eigenCommit = () => { throw oud; };
+    try {
+      await assert.rejects(pg.bewerkCollectiePostgres(paarType, () => {}), e => e === oud);
+      assert.deepEqual(fouten, [oud]); assert.equal(afwijzing.uitkomst(oud), null);
+      assert.equal(afwijzing.uitkomst(geweigerd).status, 409, 'vorige resultaatswaarheid verandert niet');
+    } finally { context.eigenCommit = oudeEigenCommit; }
+  });
+
+test('PG-afwijzing: gelijktijdig hergebruik deelt geen bevestigingsstatus', async () => {
+  const afwijzing = require('../server/db/collectie-afwijzing'); let e;
+  try { afwijzing.weiger({ status: 409, error: 'Afgewezen.' }); } catch (x) { e = x; }
+  const goed = paarProtocol(), fout = paarProtocol('rollback');
+  const [a, b] = await Promise.allSettled([
+    goed.pg.bewerkCollectie(paarType, goed.data, () => { throw e; }),
+    fout.pg.bewerkCollectie(paarType, fout.data, () => { throw e; })
+  ]);
+  assert.equal(a.status, 'fulfilled'); assert.equal(afwijzing.uitkomst(a.value).status, 409);
+  assert.equal(b.status, 'rejected'); assert.equal(b.reason, e); assert.equal(afwijzing.uitkomst(e), null);
+});
+
+test('PG-afwijzing: oud resultaat uit callback wordt geen commit en sluit de foutpoort', async () => {
+  const state = require('../server/db/state'), vorige = state.getRuweData();
+  try {
+  const afwijzing = require('../server/db/collectie-afwijzing');
+  const eerste = paarProtocol();
+  const oud = await eerste.pg.bewerkCollectie(paarType, eerste.data, () => afwijzing.weiger({ status: 409 }));
+  const f = paarProtocol(), fouten = [], pg = require('../server/db/postgres-poorten')({
+    store: 'postgres', db: { writable: true }, motor: () => f.pg, klaar: () => true,
+    slot: async fn => fn(), onFout: e => fouten.push(e)
+  });
+  state.setRuweData(f.data);
+  await assert.rejects(pg.bewerkCollectiePostgres(paarType, s => { s.ontvangst.k.stand = 99; return oud; }), /geen eerdere afwijzingsuitkomst/);
+  assert.equal(fouten.length, 1); assert.equal(f.calls.includes('COMMIT'), false);
+  assert.equal(f.calls.filter(s => s.startsWith('INSERT')).length, 0); assert.ok(f.calls.includes('ROLLBACK'));
+  } finally { state.setRuweData(vorige); }
+});

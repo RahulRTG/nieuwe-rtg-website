@@ -183,20 +183,28 @@ test('10. Invoice Writer: een opdracht wordt een factuurvoorstel; goedkeuren wac
 
 test('11. ging het na het boeken mis, dan vindt een tweede goedkeuring dezelfde factuur en maakt hij geen tweede', async () => {
   const data = { suppliers: [{ code: 'ZAAK', name: 'De Zaak' }, { code: 'BUUR', name: 'De Buur' }], facturen: [] };
-  const boekVast = async (f) => {
+  const ja = () => true;
+  const boekVast = async (f, codenaam, { actueel }) => {
     const factuur = { id: 'f' + data.facturen.length, nummer: 'N' + (data.facturen.length + 1), koper: f.koper.naam, totaal: 25, vervaldatum: '2027-01-05', verkoper: { code: f.verkoperCode }, ref: f.ref };
+    if (actueel() !== true) return { error: 'Uw bevoegdheid voor deze factuur is veranderd.' };
     data.facturen.push(factuur);
     return { factuur };
   };
   const ingang = require('../server/opzet/kanalentoegang-finance')({ db: () => ({ data }), facturatie: () => ({ boekVast }) });
   const plan = require('../server/kern/facturatie/plan').tekst({ koper: 'Stille Reiger', omschrijving: 'Onderhoud', aantal: 1, stuk: 25 });
-  const een = await ingang.factuurBoeken('ZAAK', plan, 'mv-1');
+  const een = await ingang.factuurBoeken('ZAAK', plan, 'mv-1', ja);
   assert.equal(een.uitkomst, 'factuur N1 geboekt: EUR 25.00 inclusief btw, te betalen uiterlijk 5-1-2027');
   assert.equal(data.facturen[0].ref, 'balie:mv-1', 'de factuur draagt het voorstel als herkomst');
-  assert.deepEqual(await ingang.factuurBoeken('ZAAK', plan, 'mv-1'), { ok: true, uitkomst: 'factuur N1 was al geboekt; er is geen tweede gemaakt' });
+  assert.deepEqual(await ingang.factuurBoeken('ZAAK', plan, 'mv-1', ja), { ok: true, uitkomst: 'factuur N1 was al geboekt; er is geen tweede gemaakt' });
   assert.equal(data.facturen.length, 1);
-  assert.match((await ingang.factuurBoeken('ZAAK', plan, 'mv-2')).uitkomst, /^factuur N2 geboekt/, 'een ander voorstel is een andere factuur');
-  assert.match((await ingang.factuurBoeken('BUUR', plan, 'mv-1')).uitkomst, /^factuur N3 geboekt/, 'en het voorstel van een andere zaak telt niet');
+  assert.match((await ingang.factuurBoeken('ZAAK', plan, 'mv-2', ja)).uitkomst, /^factuur N2 geboekt/, 'een ander voorstel is een andere factuur');
+  assert.match((await ingang.factuurBoeken('BUUR', plan, 'mv-1', ja)).uitkomst, /^factuur N3 geboekt/, 'en het voorstel van een andere zaak telt niet');
+  /* Zonder actueel gezag gebeurt er niets, ook niet als het pas tijdens het wachten op de kluis wegviel. */
+  let keer = 0;
+  assert.match((await ingang.factuurBoeken('ZAAK', plan, 'mv-3')).error, /bevoegdheid/);
+  assert.match((await ingang.factuurBoeken('ZAAK', plan, 'mv-3', () => false)).error, /bevoegdheid/);
+  assert.match((await ingang.factuurBoeken('ZAAK', plan, 'mv-3', () => keer++ === 0)).error, /bevoegdheid/);
+  assert.equal(data.facturen.length, 3);
 });
 
 test('12. wie de herinneringen afwijst en nog eens klikt, krijgt eerst de facturen die nog niet aan de beurt waren', () => {
@@ -235,13 +243,20 @@ test('13. meldde de koper dat hij heeft voldaan, dan krijgt hij geen herinnering
    boeken, betalen, "Toch niet betaald" en opnieuw koppelen. */
 function kassa() {
   const db = { data: { facturen: [], suppliers: [{ code: 'ZAAK', name: 'De Zaak' }], bankRekeningen: { A: { iban: 'A', codenaam: 'zaak:ZAAK' } }, bankBoekingen: [] } };
-  const boeken = require('../server/kern/facturatie').maakFacturatie({ db, save: () => {}, crypto, findSupplier: (code) => ({ code, name: code }), inBundel: () => true, factuur: require('../server/kern/factuur') });
+  /* Factureren gaat alleen door de fysieke collectiepoort; deze werkt op dezelfde rijen. */
+  const bewerkCollectie = async (vorm, werk) => {
+    const w = Object.fromEntries(Object.keys(vorm).map((k) => [k, db.data[k] ?? 0])), bestaat = Object.fromEntries(Object.keys(vorm).map((k) => [k, true]));
+    const r = werk(w, { bestaat });
+    Object.assign(db.data, w);
+    return r;
+  };
+  const boeken = require('../server/kern/facturatie').maakFacturatie({ db, save: () => {}, crypto, bewerkCollectie, findSupplier: (code) => ({ code, name: code }), inBundel: () => true, factuur: require('../server/kern/factuur') });
   const bron = require('../server/opzet/kanalentoegang-finance')({ db: () => db, facturatie: () => boeken });
   const zaakKanalen = { ...bron, financeStand: (code) => bron.financeStand(code, NU) };
   const m = maak({ db, save: () => {}, uitgangen: require('../server/routes/supplier/marketing-uitgangen')({ zaakKanalen }), finance: zaakKanalen.financeStand });
-  const factuur = (datum, stuk = 100, koper = { naam: 'Gouden Vos', codenaam: 'Gouden Vos' }) => {
-    const f = boeken.vind(boeken.boekInBundel({ soort: 'dienst', verkoperCode: 'ZAAK', koper, methode: 'factuur',
-      regels: [{ omschrijving: 'Abonnement', aantal: 1, stuk, btw: 21 }] }).uit.factuur.id);
+  const factuur = async (datum, stuk = 100, koper = { naam: 'Gouden Vos', codenaam: 'Gouden Vos' }) => {
+    const f = boeken.vind((await boeken.boek({ soort: 'dienst', verkoperCode: 'ZAAK', koper, methode: 'factuur',
+      regels: [{ omschrijving: 'Abonnement', aantal: 1, stuk, btw: 21 }] })).factuur.id);
     return Object.assign(f, { datum, vervaldatum: '2026-12-31' });
   };
   const betaling = (id, at, oms = '', centen = 10000) => db.data.bankBoekingen.push({ id, van: 'X', naar: 'A', centen, oms, at });
@@ -250,13 +265,13 @@ function kassa() {
   return { m, boeken, factuur, betaling, wacht, beslis, koppel: () => m.finance.koppelen('ZAAK'), zet: (f, betaald) => assert.equal(boeken.factuurBetaald(f.id, 'ZAAK', betaald).ok, true) };
 }
 
-test('14. een betaling van voor de factuurdatum hoort niet op het bedrag alleen bij die factuur', () => {
+test('14. een betaling van voor de factuurdatum hoort niet op het bedrag alleen bij die factuur', async () => {
   /* Een abonnement van honderd euro. De novemberfactuur is met de hand op betaald gezet;
      dat haar betaling al ergens bij hoort, staat dus nergens. */
   const w = kassa();
-  w.zet(w.factuur('2026-11-01'), true);
+  w.zet(await w.factuur('2026-11-01'), true);
   w.betaling('B-nov', '2026-11-17T10:00:00Z', 'abonnement');
-  const dec = w.factuur('2026-12-15');
+  const dec = await w.factuur('2026-12-15');
   const r = w.koppel();
   assert.deepEqual([r.gemaakt, r.nietEenduidig, w.wacht()], [0, 1, []]);
   assert.equal(r.waarom, '1 betaling heeft het bedrag van een open factuur, maar is van voor de factuurdatum. Is het een vooruitbetaling, zet de factuur dan zelf op betaald bij Facturen.');
@@ -268,14 +283,14 @@ test('14. een betaling van voor de factuurdatum hoort niet op het bedrag alleen 
   /* Op de dag zelf en daarna telt het bedrag gewoon, met de dag van hier: 23.30 uur UTC is al morgen. */
   for (const [at, gaat] of [['2026-12-15T08:00:00Z', 1], ['2026-12-14T23:30:00Z', 1], ['2026-12-14T22:30:00Z', 0], ['2026-12-19T10:00:00Z', 1]]) {
     const x = kassa();
-    x.factuur('2026-12-15');
+    await x.factuur('2026-12-15');
     x.betaling('B', at);
     assert.equal(x.koppel().gemaakt, gaat, at);
   }
 
   /* Een oude en een nieuwe betaling met hetzelfde bedrag: dat blijft een keuze voor de zaak. */
   const y = kassa();
-  y.factuur('2026-12-15');
+  await y.factuur('2026-12-15');
   y.betaling('B-oud', '2026-11-17T10:00:00Z');
   y.betaling('B-nieuw', '2026-12-18T10:00:00Z');
   const beide = y.koppel();
@@ -283,8 +298,8 @@ test('14. een betaling van voor de factuurdatum hoort niet op het bedrag alleen 
   assert.match(beide.waarom, /^2 betalingen passen niet eenduidig/);
 });
 
-test('15. na "Toch niet betaald" vindt de Matcher de echte betaling, en komt de verkeerde koppeling niet terug', () => {
-  const w = kassa(), f = w.factuur('2026-12-01');
+test('15. na "Toch niet betaald" vindt de Matcher de echte betaling, en komt de verkeerde koppeling niet terug', async () => {
+  const w = kassa(), f = await w.factuur('2026-12-01');
   w.betaling('B-fout', '2026-12-05T10:00:00Z', 'gordijnen');
   assert.deepEqual([w.koppel().gemaakt, w.wacht()], [1, ['B-fout op ' + f.nummer]]);
   assert.equal(w.beslis('goedkeuren').voorstel.uitgevoerd, true);
@@ -302,12 +317,12 @@ test('15. na "Toch niet betaald" vindt de Matcher de echte betaling, en komt de 
   assert.equal(f.betaald, true);
 
   /* De verkeerde betaling is weer vrij: zij hoort bij de factuur van die gordijnen. */
-  const gordijnen = w.factuur('2026-12-03');
+  const gordijnen = await w.factuur('2026-12-03');
   assert.deepEqual([w.koppel().gemaakt, w.wacht()], [1, ['B-fout op ' + gordijnen.nummer]]);
 });
 
-test('16. een afgewezen koppeling komt niet terug, ook niet als de echte betaling geen nummer noemt', () => {
-  const w = kassa(), f = w.factuur('2026-12-01');
+test('16. een afgewezen koppeling komt niet terug, ook niet als de echte betaling geen nummer noemt', async () => {
+  const w = kassa(), f = await w.factuur('2026-12-01');
   w.betaling('B-fout', '2026-12-05T10:00:00Z');
   w.koppel();
   w.beslis('afwijzen');
@@ -323,9 +338,9 @@ test('16. een afgewezen koppeling komt niet terug, ook niet als de echte betalin
   assert.deepEqual(vol.m.finance.koppelen('ZAAK'), { ok: true, gemaakt: 0, nietEenduidig: 0, waarom: 'De balie is vol: handel eerst open voorstellen af.' });
 });
 
-test('17. zegt de verkoper "Toch niet betaald", dan vervalt de melding van de koper en maant de Chaser weer', () => {
+test('17. zegt de verkoper "Toch niet betaald", dan vervalt de melding van de koper en maant de Chaser weer', async () => {
   for (const afgeboekt of [true, false]) {
-    const w = kassa(), f = Object.assign(w.factuur('2026-11-15', 240, { supplierCode: 'BUUR', naam: 'Buur' }), { vervaldatum: '2026-12-01' });
+    const w = kassa(), f = Object.assign(await w.factuur('2026-11-15', 240, { supplierCode: 'BUUR', naam: 'Buur' }), { vervaldatum: '2026-12-01' });
     const chaser = () => w.m.finance.herinneringen('ZAAK', NU).gemaakt;
     assert.equal(w.boeken.koperMeldtVoldaan(f.id, 'BUUR'), true);
     assert.equal(chaser(), 0, 'eerst kijkt de verkoper');
@@ -333,4 +348,30 @@ test('17. zegt de verkoper "Toch niet betaald", dan vervalt de melding van de ko
     w.zet(f, false);
     assert.equal(chaser(), 1, afgeboekt ? 'afgeboekt en weer opengezet' : 'nooit afgeboekt');
   }
+});
+
+test('18. een factuurnummer telt alleen als heel woord: F-10 is geen F-1', () => {
+  const met = (oms) => { const w = wereld({ open: [F('a', 'F-1', 50, '2026-12-01'), F('b', 'F-2', 50, '2026-12-01')], inkomend: [{ id: 'B1', at: '2026-12-18T09:00:00Z', centen: 5000, oms }] });
+    return [w.m.finance.koppelen('ZAAK').gemaakt, w.balie().map((v) => v.factuur.nummer)]; };
+  for (const oms of ['F-10', 'betaling xf-1', 'F-1/02']) assert.deepEqual(met(oms), [0, []], oms);
+  for (const oms of ['F-1', 'betaling f-1, dank', '(F-1)']) assert.deepEqual(met(oms), [1, ['F-1']], oms);
+});
+
+test('19. is de betaling intussen weg of gewijzigd, dan past zij niet meer en gaat de afboeking niet door', () => {
+  const { nogPassend } = require('../server/kern/marketing/finance-koppelen'), f = F('a', 'F-1', 50, '2026-12-01');
+  assert.equal(nogPassend(f, { id: 'B1', centen: 5000 }), true);
+  assert.equal(nogPassend(f, { id: 'B1', centen: 4999 }), false);
+  assert.equal(nogPassend(f, undefined), false);
+  const boekt = [], kern = { zaakKanalen: { financeStand: () => stand, factuurAfboeken: (c, id) => { boekt.push(id); return { ok: true }; } } };
+  let stand = { open: [f], inkomend: [{ id: 'B1', at: '2026-12-18T09:00:00Z', centen: 5000, oms: 'F-1' }] };
+  const uitgangen = require('../server/routes/supplier/marketing-uitgangen')(kern), v = { id: 'mv', soort: 'afboeking', factuur: { id: 'a', nummer: 'F-1', boeking: 'B1' } };
+  const heel = stand;
+  for (const inkomend of [[], [{ ...heel.inkomend[0], centen: 4000 }]]) {
+    stand = { ...heel, inkomend };
+    assert.ok(uitgangen.facturen('ZAAK', v).error);
+  }
+  assert.deepEqual(boekt, []);
+  stand = heel;
+  assert.equal(uitgangen.facturen('ZAAK', v).ok, true);
+  assert.deepEqual(boekt, ['a']);
 });

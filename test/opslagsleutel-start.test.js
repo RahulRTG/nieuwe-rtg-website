@@ -90,7 +90,7 @@ for (const store of ['json', 'sqlite', 'geheugen']) {
 
 /* DE OVERSTAP. db.json is dan de enige bron, en wat de lader teruggeeft wordt
    meteen als de nieuwe opslag weggeschreven. */
-for (const naar of ['sqlite', 'geheugen']) {
+for (const naar of ['geheugen']) {
   test('de overstap van db.json naar ' + naar + ' zaait niet over gegevens die alleen hun sleutel missen', t => {
     const map = verseMap(t);
     assert.equal(draai(omgeving(map, 'json', A), "(o,d)=>{d.proef={van:'sleutel A'};o.save()}").status, 0);
@@ -105,6 +105,27 @@ for (const naar of ['sqlite', 'geheugen']) {
     assert.deepEqual(met.uit, { van: 'sleutel A' });
   });
 }
+
+/* Naar sqlite gaat de overstap alleen op verzoek: een datamap zonder store.db kan
+   ook een verloren opslag zijn (server/db/sqlite-bron.js). */
+test('van db.json naar sqlite: de start weigert, en store:uit-json zet hem om zonder iets te vervangen', t => {
+  const map = verseMap(t), store = path.join(map, 'store.db');
+  const om = env => spawnSync(process.execPath, ['scripts/store-uit-json.js'], { cwd: path.join(__dirname, '..'), encoding: 'utf8', env });
+  assert.equal(draai(omgeving(map, 'json', A), "(o,d)=>{d.proef={van:'sleutel A'};o.save()}").status, 0);
+  const voor = afdruk(map);
+  assert.match(draai(omgeving(map, 'sqlite', A), '(o,d)=>d.proef').fout, /Store ontbreekt naast bestaande opslaginhoud/);
+  const zonder = om(omgeving(map, 'sqlite', B));
+  assert.equal(zonder.status, 1); assert.match(zonder.stderr, GEMIST);
+  assert.equal(afdruk(map), voor, 'een weigering heeft iets achtergelaten');
+
+  const goed = om(omgeving(map, 'sqlite', B, A));
+  assert.equal(goed.status, 0, goed.stderr);
+  assert.deepEqual(fs.readdirSync(map).filter(n => n.startsWith('.store')), []);
+  assert.deepEqual(draai(omgeving(map, 'sqlite', B), '(o,d)=>d.proef').uit, { van: 'sleutel A' });
+  const na = fs.readFileSync(store), weer = om(omgeving(map, 'sqlite', B, A));
+  assert.equal(weer.status, 64); assert.match(weer.stderr, /Er ligt al een store\.db/);
+  assert.deepEqual(fs.readFileSync(store), na, 'een bestaande opslag is vervangen');
+});
 
 test('geheugen: een beschadigde nieuwste generatie rolt nog steeds terug', t => {
   const map = verseMap(t), manifest = path.join(map, 'geheugen', 'manifest.rtgm');

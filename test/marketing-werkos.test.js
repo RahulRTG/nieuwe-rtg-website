@@ -79,7 +79,7 @@ test('2. de Follow-up Writer volgt een stille Werk OS-kans op; na goedkeuren sta
   assert.deepEqual(v.kans, { id: 'W1A2B3:k1', klant: 'Atelier Noord', omschrijving: 'Nieuwe kassa' });
   assert.match(v.concept, /offerte gekregen voor Nieuwe kassa/);
   assert.equal(w.m.pipeline.opvolgen('ZAAK', NU).gemaakt, 0, 'niet twee keer voor dezelfde kans');
-  const b = w.m.balie.beslis('ZAAK', { id: v.id, actie: 'goedkeuren' }, 'mgr');
+  const b = w.m.balie.beslis('ZAAK', { id: v.id, actie: 'goedkeuren', gezienConcept: v.concept }, 'mgr');
   assert.equal(b.voorstel.uitgevoerd, false);
   assert.match(b.voorstel.uitgangReden, /zelf te versturen; Werk OS heeft geen kanaal/);
 });
@@ -94,7 +94,7 @@ test('3. de Update Writer geeft een Werk OS-project met klant een stand uit de t
   assert.match(v.concept, /De volgende mijlpaal is Livegang op 15-1-2027\./);
   assert.doesNotMatch(v.concept, /%/);
   assert.equal(w.m.delivery.updates('ZAAK', NU).overgeslagen, 1, 'er wacht er al een');
-  w.m.balie.beslis('ZAAK', { id: v.id, actie: 'goedkeuren' }, 'mgr');
+  w.m.balie.beslis('ZAAK', { id: v.id, actie: 'goedkeuren', gezienConcept: v.concept }, 'mgr');
   assert.equal(w.m.delivery.updates('ZAAK', Date.now() + 3 * DAG).gemaakt, 0, 'binnen een week geen tweede');
   assert.equal(w.m.delivery.updates('ZAAK', Date.now() + 8 * DAG).gemaakt, 1, 'na een week wel');
 });
@@ -106,7 +106,7 @@ test('4. een Werk OS-voorstel komt alleen uit de motor, en wordt niet hergebruik
   assert.equal(w.m.balie.voorstel('ZAAK', { soort: 'opvolging', uitgang: 'offertes', concept: 'x' }, 'mgr', { kans: 'k1' }).status, 400);
   w.m.pipeline.opvolgen('ZAAK', NU);
   const [v] = w.balie();
-  w.m.balie.beslis('ZAAK', { id: v.id, actie: 'goedkeuren' }, 'mgr');
+  w.m.balie.beslis('ZAAK', { id: v.id, actie: 'goedkeuren', gezienConcept: v.concept }, 'mgr');
   assert.equal(w.m.repurposer.hergebruik('ZAAK', { id: v.id, uitgangen: ['website'] }, 'mgr').status, 409);
 });
 

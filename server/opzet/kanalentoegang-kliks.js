@@ -4,7 +4,7 @@
 'use strict';
 const kliksVoor = new WeakMap();
 module.exports = (bronnen) => {
-  const d = bronnen.db();
+  const d = bronnen.db && bronnen.db();
   if (!d) return null;
   if (!kliksVoor.has(d)) kliksVoor.set(d, require('../kern/marketing/kliks')({ db: d, save: () => { const sv = bronnen.save && bronnen.save(); if (sv) sv(); } }));
   return kliksVoor.get(d);

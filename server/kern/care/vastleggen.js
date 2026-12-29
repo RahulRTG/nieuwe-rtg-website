@@ -23,6 +23,7 @@ module.exports = (ctx) => {
 
   const C = ctx.opslag || require('./opslag')(ctx); // ./opslag.js, gebouwd in ../care.js
   const bak = () => C.bak('careVastlegging');
+  const zorgBevoegd = require('./bevoegdheid')(ctx);
 
   const vastleggingActief = (key, aanbiederId) =>
     bak().find(v => v.key === key && v.aanbiederId === aanbiederId && v.status === 'actief');
@@ -43,28 +44,33 @@ module.exports = (ctx) => {
   }
 
   function vastleggingStop(key, idIn) {
-    const v = bak().find(x => x.id === String(idIn || '') && x.key === key && x.status === 'actief');
+    const v = bak().find(x => x.id === String(idIn || '') && x.key === key &&
+      (x.status === 'actief' || (x.status === 'gestopt' && x.stopOnbevestigd === true)));
     if (!v) return { status: 404, error: 'Deze toestemming is er niet (meer).' };
     v.status = 'gestopt';
-    v.gestoptOp = nu();
+    v.gestoptOp = v.gestoptOp || nu();
+    delete v.stopOnbevestigd;
     save();
     return { ok: true, gestopt: v.aanbiederNaam,
       uitleg: 'Deze aanbieder legt niets meer vast. Wat er al staat blijft; dat is echt gemeten.' };
   }
 
   function vastleggingenVan(key) {
-    return { ok: true, vastleggingen: bak().filter(v => v.key === key && v.status === 'actief')
-      .map(v => ({ id: v.id, aanbiederNaam: v.aanbiederNaam, sinds: v.at })) };
+    return { ok: true, vastleggingen: bak().filter(v => v.key === key && (v.status === 'actief' || v.stopOnbevestigd === true))
+      .map(v => ({ id: v.id, aanbiederNaam: v.aanbiederNaam, sinds: v.at, ...(v.stopOnbevestigd ? { stopOnbevestigd: true } : {}) })) };
   }
 
   /* de behandelaar legt vast, via een afspraak bij zijn eigen aanbieder */
-  function careVastleg(supplierCode, body, nuDate = new Date()) {
+  function careVastleg(supplierCode, body, nuDate = new Date(), actor) {
     lijsten();
     const ids = aanbiedersVanSupplier(supplierCode).map(a => a.id);
     if (!ids.length) return { status: 409, error: 'Dit account is geen zorgaanbieder.' };
     const bk = C.bak('careBoekingen').find(x => x.ref === String(body.ref || '') && ids.includes(x.aanbiederId));
     if (!bk) return { status: 404, error: 'Afspraak niet gevonden.' };
+    if (!zorgBevoegd(aanbiederVan(bk.aanbiederId), bk, actor))
+      return { status: 403, error: 'Uw persoonlijke bevoegdheid voor deze afspraak is niet vastgesteld.' };
 
+    if (bk.status === 'geannuleerd') return { status: 409, error: 'Deze afspraak is geannuleerd.' };
     const toestemming = vastleggingActief(bk.key, bk.aanbiederId);
     if (!toestemming) {
       return { status: 403, error: 'Dit lid heeft u geen toestemming gegeven om iets vast te leggen. '

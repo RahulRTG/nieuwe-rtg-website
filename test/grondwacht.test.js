@@ -478,10 +478,32 @@ test('wetwacht: meet gebruikt de meegegeven haler en vangt zijn fouten', async (
   const bronnen = [{ code: 'a', bron: 'url-a' }, { code: 'b', bron: 'url-b' }];
   const m = await wetwacht.meet(bronnen, async url => {
     if (url === 'url-b') throw new Error('HTTP 503');
-    return '<p>tekst</p>';
+    return '<p>' + 'tekst '.repeat(300) + '</p>';
   });
   assert.ok(m.a.afdruk);
   assert.equal(m.b.fout, 'HTTP 503');
+});
+
+test('wetwacht: een wachtscherm of lege pagina is niet gemeten en wordt nooit een nulpunt', async () => {
+  const m = await wetwacht.meet([{ code: 'leeg', bron: 'x' }, { code: 'echt', bron: 'y' }],
+    async url => url === 'x' ? '<html><script>' + 'x'.repeat(9000) + '</script>Even geduld</html>' : '<p>' + 'artikel een. '.repeat(200) + '</p>');
+  assert.match(m.leeg.fout, /wachtscherm of lege pagina/);
+  assert.equal(m.leeg.afdruk, undefined);
+  assert.match(m.echt.afdruk, /^[0-9a-f]{32}$/);
+});
+
+test('wetwacht: het Publicatiebureau gaat over https en in drie letters, en alleen 200 telt', async () => {
+  const kop = o => ({ get: k => o[k] });
+  const gebeld = [];
+  const roep = async (adres, o) => {
+    gebeld.push([adres, o.headers['accept-language']]);
+    return gebeld.length === 1 ? { status: 303, headers: kop({ location: 'http://publications.europa.eu/resource/cellar/x' }) }
+      : { status: 200, headers: kop({}), text: async () => 'de wet' };
+  };
+  assert.equal(await wetwacht.standaardHaler('https://publications.europa.eu/resource/celex/1', roep), 'de wet');
+  assert.deepEqual(gebeld, [['https://publications.europa.eu/resource/celex/1', 'nld'], ['https://publications.europa.eu/resource/cellar/x', 'nld']]);
+  await assert.rejects(wetwacht.standaardHaler('https://voorbeeld.test/', async () => ({ status: 202, headers: kop({}) })), /HTTP 202/);
+  await assert.rejects(wetwacht.standaardHaler('https://voorbeeld.test/', async () => ({ status: 302, headers: kop({ location: 'http://voorbeeld.test/' }) })), /onversleuteld/);
 });
 
 test('wetwacht: het echte register laadt en elk raakt-doel bestaat', () => {

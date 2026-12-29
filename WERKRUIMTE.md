@@ -541,9 +541,10 @@ concept, selectie en lopende media bij die handelingen behouden. Een vol
 Edge-blad wordt niet stilzwijgend vervangen. Home laat het Edge-blad staan;
 uitloggen of de sessiegrendel sluit beide werkvlakken.
 
-De geverfde lippen openen het commandocentrum, ook bereikbaar met Ctrl/⌘K.
-`shared/edge/command-center.js` presenteert zoeken, Rahul, bestaande
-schermhandelingen en instellingen. De gids leest de bestaande wereldcatalogus,
+De lippen klappen de Edge uit, ook met Ctrl/⌘K. Sinds 22 december 2026 is dat
+de Edge van het Design System als gast (`EDGE.md` par. 15.2), met zoeken, Rahul,
+de handelingen van het open blad en de bladen waar iemand mee bezig was;
+`shared/edge/command-center.js` bezit de plek en de rij van het tweede vlak. De gids leest de bestaande wereldcatalogus,
 handelingsbestemmingen en appacties; hij kent geen eigen rechtenregister en
 controleert de beschikbare bestemming opnieuw bij het openen. Vindbaarheid van
 een bestemming is geen bewijs dat iedere achterliggende werkstroom getest is.

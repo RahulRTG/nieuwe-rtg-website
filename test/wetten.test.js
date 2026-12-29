@@ -84,6 +84,24 @@ test('3. de sabotage wordt byte voor byte teruggezet', () => {
   assert.equal(fs.existsSync(sabotage.JOURNAAL), false, 'na een geslaagde proef ligt er geen journaal meer');
 });
 
+test('de echte Node-wachter noemt de mislukte proef, ook na een waarschuwing en geslaagde proef', () => {
+  const naam = 'server/data/zz-wettenproef.test.js';
+  const vol = path.join(WORTEL, naam);
+  assert.equal(fs.existsSync(vol), false);
+  fs.writeFileSync(vol, `const test = require('node:test');
+const assert = require('node:assert/strict');
+console.warn('voorbeeldwaarschuwing zonder bewijskracht');
+test('eerste proef slaagt', () => {});
+test('aangewezen bescherming', () => {
+  assert.ok(require('node:fs').readFileSync(${JSON.stringify(PROEFBESTAND)}, 'utf8').includes('AAP'));
+});\n`);
+  try {
+    const r = metProefbestand('AAP\n', () => sabotage.probeer(proefwet(['test:' + naam], 'AAP')));
+    assert.equal(r.stand, 'raak');
+    assert.equal(r.reden, 'aangewezen bescherming');
+  } finally { fs.unlinkSync(vol); }
+});
+
 test('4. een aanknopingspunt dat er twee keer staat, heet losgeraakt', () => {
   /* Een recept dat twee plekken raakt, weet niet wat het bewijst. Dat hoort een
      harde fout te zijn en geen geslaagde proef, want een geslaagde proef op de
@@ -163,4 +181,34 @@ test('9. het echte wetboek is leesbaar, en elke bron staat er nog', () => {
     const b = wetten.bronstand(w);
     assert.ok(b.ok, w.id + ': ' + (b.waarom || ''));
   }
+});
+
+
+test('broncontrole houdt kapotte structuur tegen maar laat gericht herbewijs van verlopen recepten toe', () => {
+  const { hardeFouten } = require('../scripts/wetten');
+  const rij = { wet: { id: 'voorbeeld' }, bron: { ok: true }, missendeHandhaver: [], stand: 'verlopen', reden: 'recept gewijzigd' };
+  const m = { vormfouten: [], rijen: [rij] };
+  assert.equal(hardeFouten(m).length, 1, 'volledige bewijscontrole blijft rood');
+  assert.deepEqual(hardeFouten(m, { bronAlleen: true }), []);
+  assert.equal(rij.stand, 'verlopen', 'broncontrole maakt oud bewijs niet groen');
+  for (const r of [{ ...rij, bron: { ok: false, waarom: 'bron weg' } },
+    { ...rij, missendeHandhaver: ['wachter.js'] }, { ...rij, stand: 'losgeraakt' }])
+    assert.ok(hardeFouten({ ...m, rijen: [r] }, { bronAlleen: true }).length);
+});
+
+test('de vroege receptcontrole leest het huidige unieke aanknopingspunt zonder sabotage', () => {
+  const os = require('node:os');
+  const { keurRecept } = require('../scripts/lib/wetboek');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-wetrecept-'));
+  const bestand = path.join(root, 'bron.js');
+  const wet = { sabotage: { bestand: 'bron.js', zoek: 'anker', zet: 'vervangen' } };
+  try {
+    for (const [inhoud, geldig] of [['anker', true], ['weg', false], ['anker anker', false]]) {
+      fs.writeFileSync(bestand, inhoud);
+      assert.equal(!keurRecept(wet, root).fout, geldig);
+      assert.equal(fs.readFileSync(bestand, 'utf8'), inhoud, 'bron blijft onaangeraakt');
+    }
+    fs.unlinkSync(bestand);
+    assert.ok(keurRecept(wet, root).fout);
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });

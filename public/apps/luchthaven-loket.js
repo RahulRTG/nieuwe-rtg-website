@@ -22,7 +22,7 @@
         var volgende = function (s) { return s === 'ingecheckt' ? 'gesorteerd' : s === 'gesorteerd' ? 'geladen' : s === 'op-band' ? 'opgehaald' : null; };
         $('#bgLijst').innerHTML = r.koffers.length ? r.koffers.map(function (k) {
           var naar = volgende(k.status);
-          return item({ aandacht: k.status === 'vermist', kop: esc(k.tag) + ' · ' + esc(k.vlucht), meta: esc(k.codenaam),
+          return item({ aandacht: k.status === 'vermist' || k.eraf, kop: esc(k.tag) + ' · ' + esc(k.vlucht), meta: esc(k.codenaam) + (k.eraf ? ' · Reiziger gaat niet mee: haal de koffer van deze vlucht.' : ''),
             stand: esc(k.status) + (k.band ? ' · band ' + k.band : ''),
             acties: (naar ? knop('→ ' + naar, 'data-tag="' + esc(k.tag) + '" data-naar="' + naar + '"') : '') +
               (k.status !== 'vermist' && k.status !== 'opgehaald' ? knop('Vermist', 'data-tag="' + esc(k.tag) + '" data-naar="vermist"') : '') +

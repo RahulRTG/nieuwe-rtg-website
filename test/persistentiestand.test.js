@@ -54,8 +54,9 @@ test('de stand komt uit de DATABASE en niet uit het geheugen', () => {
      werk en loopt de stand op: de toets meet dan de poort en niet de opslag.
      Zelfde reden als bij de drie toetsen in test/verraad.test.js. */
   const uit = inProces({ RTG_DATA_DIR: verseMap(), RTG_VERRAAD: 'schrijf-verloren' },
-    "require('./server/lib/verraadfase').zetVerkeerAan();" +
+    // Na de load: een verse datamap zonder bevestigde seed weigert de opslag zelf al.
     "const db=require('./server/db');(async()=>{await db.load();" +
+    "require('./server/lib/verraadfase').zetVerkeerAan();" +
     "const a=db.persistentieStand();db.db.data.proef={t:1};db.save();" +
     "const b=db.persistentieStand();console.log(JSON.stringify([b===a, db.db.data.proef.t===1]))})()");
   assert.deepEqual(JSON.parse(uit), [true, true],

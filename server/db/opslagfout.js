@@ -66,7 +66,9 @@ function foutAntwoord(req, res, echtEnd, herstel, ctx, err) {
     : res.statusCode === 500
       ? 'Deze handeling wijzigde gegevens zonder de verplichte opslagbevestiging.'
       : 'De opslag kon deze handeling niet duurzaam bevestigen; probeer opnieuw.';
-  return echtEnd(JSON.stringify({ error: tekst }));
+  /* `reden` is voor het programma en niet voor de lezer: hetzelfde verzoek nog eens
+     sturen kan helpen, mits het zijn herhaalsleutel draagt. Bij een 500 helpt dat niet. */
+  return echtEnd(JSON.stringify({ error: tekst, reden: { 409: 'opslag-botsing', 503: 'opslag-weg' }[res.statusCode] }));
 }
 
 module.exports = { foutAntwoord, namenVan, meldIntern };

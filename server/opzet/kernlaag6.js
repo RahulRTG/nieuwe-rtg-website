@@ -43,6 +43,7 @@ Object.assign(kern, require('./mobiliteitsdiensten')({
   // de kaartverkoop rekent af via dezelfde betaalkern en met dezelfde
   // OV-prijsformule als het uitchecken; geen tweede som, geen tweede grootboek
   pay: kern.pay, ovPrijsVan: kern.ovPrijsVan,
+  lucht: () => kern.lucht,   // de vlucht van een hele reis
   // voor de dienstverbandcontrole bij zakelijke ritten; de kaartcode claimt atomair
   accounts, bewerkCollectie: hulp.bewerkCollectie, afwezigOp, zaakAbonnement: kern.zaakAbonnement
 }));

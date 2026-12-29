@@ -3,10 +3,7 @@
    facturen, geboortedatum), de identiteitsverificatie, de twee lijsten die het
    kantoor eruit leest, en de AVG-vergetelheid.
 
-   Afgesplitst uit ./users.js, dat daarmee onder de 10 KB van keuringsregel 13
-   komt. Zelfde patroon als ./tokens.js: dit deel krijgt getUserById mee en
-   ./users.js exporteert de functies gewoon door, dus aanroepers blijven
-   require('./users') (of accounts.js) gebruiken en merken niets.
+   ./users.js exporteert deze functies door; aanroepers merken de knip niet.
 
    De kluiskolom member_state gaat via ./gebonden de database in: versleuteld EN
    gebonden aan de rij, zodat een dossier niet naar een ander lid te verplaatsen
@@ -16,6 +13,7 @@ const S = require('./state');
 const gebonden = require('./gebonden');
 const mirror = require('./mirror');
 const duurzaamheid = require('./duurzaamheid');
+const CONTINUITY = Symbol('workspace-continuity');
 
 function maakDossier(getUserById) {
   /* ---------- ledeninhoud per persoon (eigen boekingen/betalingen) ---------- */
@@ -42,16 +40,19 @@ function maakDossier(getUserById) {
   }
   /* Het ledendossier gaat versleuteld de kolom in. Dat is geen luxe: hier staan
      de gesprekken met Rahul, de boekingen, de facturen en de geboortedatum, en
-     ze staan in DEZELFDE rij als de identiteit. Bleef dit platte tekst, dan zou
-     wie de accountdatabase in handen krijgt het hele dossier kunnen lezen, terwijl
-     de naam ernaast wel versleuteld is. Dat maakt het codenaam-ontwerp waardeloos.
+     ze staan in DEZELFDE rij als de identiteit: als platte tekst maakte dat het
+     codenaam-ontwerp waardeloos.
      De Postgres-spiegel kopieert de kolom ongewijzigd en erft de bescherming. */
   function saveMemberState(userId, obj) {
-    // Wat geen sleutel opent, las de aanroeper als leeg. Bewaren zou dat lege dossier het enige maken.
-    const er = S.zin('SELECT id, member_state FROM users WHERE id = ?').get(userId);
-    if (er?.member_state != null && gebonden.lees('member_state', er) == null)
-      throw Object.assign(new Error('Het ledendossier gaat met geen sleutel open en is niet overschreven.'),
-        { code: 'DOSSIER_ONLEESBAAR', status: 503 });
+    return bewaarMemberState(userId, obj);
+  }
+  function bewaarMemberState(userId, obj, vergunning) {
+    // Streng: wat geen sleutel opent las de aanroeper als leeg, en dat mag het dossier niet vervangen.
+    const vorige = getMemberState(userId, { streng: true });
+    if (vergunning !== CONTINUITY && !require('node:util').isDeepStrictEqual(
+      vorige?.interface?.continuityIntents, obj?.interface?.continuityIntents))
+      throw Object.assign(new Error('De overdrachtsstaat is gewijzigd; lees het account opnieuw.'),
+        { code: 'CONTINUITY_STATE_CHANGED', status: 409 });
     S.zin('UPDATE users SET member_state = ? WHERE id = ?').run(gebonden.zegel('member_state', userId, JSON.stringify(obj)), userId);
     mirror.markUser(userId);
   }
@@ -63,7 +64,7 @@ function maakDossier(getUserById) {
      VOOR de lezing; in transactionele productie heeft duurzaamheid.eisMutatie
      dan al de request-lokale werkkopie geopend. Zo kunnen twee toestellen niet
      allebei dezelfde revision lezen en daarna allebei winnen. */
-  function wijzigMemberState(userId, werk) {
+  function wijzigMemberState(userId, werk, vergunning) {
     if (typeof werk !== 'function' || (werk.constructor && werk.constructor.name === 'AsyncFunction'))
       throw new TypeError('wijzigMemberState verwacht een synchrone functie');
     duurzaamheid.eisMutatie('conditionele wijziging van member_state');
@@ -72,15 +73,23 @@ function maakDossier(getUserById) {
     const db = requestDb || S.db;
     if (eigenTransactie) db.exec('BEGIN IMMEDIATE');
     try {
-      const huidig = getMemberState(userId) || {};
+      // Onleesbaar is geen leeg dossier: ook intrekkingen en bonnen wonen hier.
+      // Alleen een werkelijk ontbrekende member_state mag worden opgebouwd.
+      const huidig = getMemberState(userId, { streng: true }) || {};
       const besluit = werk(huidig) || {};
-      if (besluit.bewaar) saveMemberState(userId, huidig);
+      if (besluit.bewaar) bewaarMemberState(userId, huidig, vergunning);
       if (eigenTransactie) db.exec('COMMIT');
       return besluit.waarde;
     } catch (e) {
       if (eigenTransactie) { try { db.exec('ROLLBACK'); } catch (x) {} }
       throw e;
     }
+  }
+  function wijzigWorkspaceContinuity(userId, werk) {
+    // Revocation and receipts cannot be published to a local cache before the
+    // shared request commit, including a non-production PostgreSQL pilot.
+    if (process.env.DATABASE_URL || process.env.PG_URL) require('./transactie').bindUserLezing(userId);
+    return wijzigMemberState(userId, werk, CONTINUITY);
   }
 
   /* ---------- identiteitsverificatie ---------- */
@@ -171,7 +180,7 @@ function maakDossier(getUserById) {
     return u.id_doc || null;
   }
 
-  return { getMemberState, saveMemberState, wijzigMemberState, setVerification, wijzigVerificatie, listByVerification, verificatieWiswerk,
+  return { getMemberState, saveMemberState, wijzigMemberState, wijzigWorkspaceContinuity, setVerification, wijzigVerificatie, listByVerification, verificatieWiswerk,
     conversations, ledenRegisterRijen, deleteUser, wisDoetMee };
 }
 

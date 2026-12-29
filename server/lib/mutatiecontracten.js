@@ -6,6 +6,7 @@
 const CONTRACTEN = Object.assign({},
   /* Eerste domeinen; Object.assign bewaart de bestaande overschrijfvolgorde. */
   require('./mutatiecontracten-eerste').CONTRACTEN,
+  require('./mutatiecontracten-continuity').CONTRACTEN,
   /* RTG Vrijheid en RTG zelf als werkgever (VRIJHEID.md). */
   require('./mutatiecontracten-vrijheid').CONTRACTEN,
   require('./mutatiecontracten-magnaatleven').CONTRACTEN,
@@ -14,7 +15,7 @@ const CONTRACTEN = Object.assign({},
   require('./mutatiecontracten-beraad').CONTRACTEN,
   require('./mutatiecontracten-eigengezin').CONTRACTEN,
   require('./mutatiecontracten-toestemming').CONTRACTEN,
-  require('./mutatiecontracten-leerhuis').CONTRACTEN,
+  require('./mutatiecontracten-onderwijs').CONTRACTEN,
   require('./mutatiecontracten-carriereledger').CONTRACTEN,
   require('./mutatiecontracten-vakschema').CONTRACTEN,
   require('./mutatiecontracten-tweedehandeling').CONTRACTEN,
@@ -22,7 +23,7 @@ const CONTRACTEN = Object.assign({},
   require('./mutatiecontracten-kaleronde').CONTRACTEN,
   require('./mutatiecontracten-kaleronde-b').CONTRACTEN,
   require('./mutatiecontracten-tweedehandeling-b').CONTRACTEN,
-  require('./mutatiecontracten-voorstelintrek').CONTRACTEN,
+  require('./mutatiecontracten-terugweg').CONTRACTEN,
   require('./mutatiecontracten-isolatie').CONTRACTEN,
   require('./mutatiecontracten-isolatie-lid').CONTRACTEN,
   require('./mutatiecontracten-samenvoeging').CONTRACTEN,
@@ -78,6 +79,7 @@ const CONTRACTEN = Object.assign({},
   require('./mutatiecontracten-reisnazorg').CONTRACTEN,
   require('./mutatiecontracten-reisherkomst').CONTRACTEN,
   require('./mutatiecontracten-reisketen').CONTRACTEN,
+  require('./mutatiecontracten-vluchtorder').CONTRACTEN,
   require('./mutatiecontracten-conciergelus').CONTRACTEN,
   require('./mutatiecontracten-partnernetwerk').CONTRACTEN,
   /* Een lid en zijn eigen lidmaatschap: twee lezers en een opzegging. Eigen
@@ -156,7 +158,11 @@ const CONTRACTEN = Object.assign({},
   require('./mutatiecontracten-verseronde').CONTRACTEN,
   require('./mutatiecontracten-verseronde-b').CONTRACTEN,
   require('./mutatiecontracten-ronde6').CONTRACTEN,
-  require('./mutatiecontracten-finance'));
+  require('./mutatiecontracten-marketing').CONTRACTEN,
+  require('./mutatiecontracten-finance').CONTRACTEN,
+  require('./mutatiecontracten-buiten').CONTRACTEN,
+  require('./mutatiecontracten-tarieven').CONTRACTEN);
+
 
 require('./mutatiecontracten-effectguard');
 

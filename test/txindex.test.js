@@ -32,14 +32,16 @@ test('veegronde wacht op archivering, weigert overlap en herstelt na opslagfalen
   t.mock.method(console, 'log', () => {});
   const veeg = require('../server/db/tx/vegen')({
     db: opslag, actief: () => actief, txBekend: bekend, TX_KAP: 10, TX_KOP: 0,
+    bindRonde: () => ({ controleer() {} }), // expliciete stabiele generatie in deze I/O-fixture
     venster: () => ({
       txStaartNa: (naam, grens) => opslag.data[naam].slice(grens),
       bewerkCollectie: async (naam, verwijder) => { trims++; return verwijder(opslag.data[naam]); }
     }),
     txLedgerBulk: async (naam, items) => {
-      if (!items.length) return;
+      if (!items.length) return true;
       schriften++; gestart(); await wacht;
       if (fout) throw new Error('proef: archief onbereikbaar');
+      return true;
     }
   });
   const eerste = veeg(); await begint;

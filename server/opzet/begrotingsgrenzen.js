@@ -66,7 +66,8 @@ function laad(deps) {
   const collecties = (ruw && typeof ruw.collecties === 'object' && ruw.collecties) || {};
   geladen = {
     standaard: Number.isFinite(ruw && ruw.standaard) ? ruw.standaard : STANDAARD,
-    collecties
+    collecties,
+    handelingen: (ruw && typeof ruw.handelingen === 'object' && ruw.handelingen) || {}
   };
   return geladen;
 }
@@ -87,6 +88,15 @@ function handhaaft(collectie, deps) {
   return !(c && c.handhaaf === false);
 }
 
+/* DE HANDELING DIE NERGENS EEN GRENS KENT: een lid dat zijn gegevens laat wissen.
+   Dat pad raakt inmiddels tientallen collecties. Die per stuk uitzonderen zou de
+   noodrem ook weghalen voor elke andere handeling erop; daarom telt hier het pad.
+   Express leest hoofdletters en een schuine streep achteraan niet mee, dus hier ook niet. */
+function vrij(pad, deps) {
+  const naam = String(pad || '').toLowerCase().replace(/\/+$/, ''), alles = laad(deps).handelingen;
+  return Object.hasOwn(alles, naam) && alles[naam].handhaaf === false;
+}
+
 function stand(deps) {
   const r = laad(deps);
   const namen = Object.keys(r.collecties);
@@ -97,4 +107,4 @@ function stand(deps) {
   };
 }
 
-module.exports = { grensVoor, handhaaft, stand, laad, REGISTER, STANDAARD };
+module.exports = { grensVoor, handhaaft, vrij, stand, laad, REGISTER, STANDAARD };

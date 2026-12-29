@@ -41,14 +41,16 @@ function vakzaak(data) {
   const zaak = { code: 'AYAKA', name: 'Ayaka', services: [{ id: 'd1', name: 'Sieraad op maat', price: 90 }] };
   const ctx = { db, save() {}, crypto, findSupplier: (c) => (c === 'AYAKA' ? zaak : null), isVak: () => true, scho: (t) => String(t || ''), geldigeTijd: () => true,
     notify: (key, n) => berichten.push([key, n.body]), notifySupplier() {}, sseToCustomer() {}, sseToSupplier() {}, ordersVanZaak: () => [], geldDag: (b) => b.at,
-    boekingenVoegToe: (b) => boekingen.push(b), boekingenVanZaak: () => boekingen, vandaagStr: () => dag(0) };
+    boekingenVoegToe: (b) => boekingen.push(b), boekingenVanZaak: () => boekingen, vandaagStr: () => dag(0),
+    // de boekingenpoort (kern/vakwerk/boekingsclaim.js) op dezelfde rijen; elk tijdvak is hier vrij
+    boekingsWerk: async (opties, werk) => werk({ boekingen, vakRitmes: db.data.vakRitmes || [] }, ctx.findSupplier, { controleerAanvraag: () => ({ ok: true }) }) };
   return { db, berichten, boekingen, pro2: require(path.join(S, 'kern', 'vakwerk', 'pro2'))(ctx), pro3: require(path.join(S, 'kern', 'vakwerk', 'pro3'))(ctx) };
 }
 const ritme = (id, key, naam) => ({ id, supplierCode: 'AYAKA', supplierName: 'Ayaka', customerKey: key, customerCodename: naam, customerTier: 'rtg', serviceId: 'd1',
   dienstNaam: 'Sieraad op maat', intervalWeken: 1, tijd: '10:00', start: dag(1), laatst: null, actief: true });
 const wacht = (id, key, naam) => ({ id, supplierCode: 'AYAKA', customerKey: key, codenaam: naam, dienst: null, datum: dag(9), uitgenodigd: null });
 
-test('2. de vakzaak: vaste afspraak, wachtlijst en onthouden herinnering gaan weg; het bord plant en nodigt niemand meer voor haar uit', () => {
+test('2. de vakzaak: vaste afspraak, wachtlijst en onthouden herinnering gaan weg; het bord plant en nodigt niemand meer voor haar uit', async () => {
   const v = vakzaak({ vakRitmes: [ritme('RT-1', WILMA, W), null, ritme('RT-2', BRAM, B), ritme('RT-3', null, W), ritme('RT-4', 'user-9', W)],
     vakWachtlijst: [wacht('WL-1', WILMA, W), null, wacht('WL-2', BRAM, B)],
     vakHerinnerd: { ['AYAKA|' + W + '|d1']: 'x', ['AYAKA|' + B + '|d1']: 'x', ['ANDER|' + W + '|d2']: 'x', ['AYAKA|' + W_VERLENGD + '|d1']: 'x' } });
@@ -60,7 +62,7 @@ test('2. de vakzaak: vaste afspraak, wachtlijst en onthouden herinnering gaan we
 
   // het bord openen is wat de volgende afspraak inplant
   v.db.data.vakRitmes = v.db.data.vakRitmes.filter(Boolean); v.db.data.vakWachtlijst = v.db.data.vakWachtlijst.filter(Boolean);
-  v.pro3.ritmeTick('AYAKA'); v.pro3.wachtVrij('AYAKA', dag(9)); v.pro3.wachtVrij('AYAKA', dag(9));
+  await v.pro3.ritmeTick('AYAKA'); v.pro3.wachtVrij('AYAKA', dag(9)); v.pro3.wachtVrij('AYAKA', dag(9));
   assert.deepEqual(v.boekingen.map((b) => b.customerKey).sort(), [BRAM, 'user-9']);
   assert.deepEqual([...new Set(v.berichten.map(([key]) => key))].sort(), [BRAM, 'user-9'], 'op haar nummer komt niets meer binnen');
 
@@ -175,6 +177,21 @@ test('7. wat de rekening elders nog herhaalt: het bewaarde antwoord, de actiebon
   assert.deepEqual(over.regels.map((g) => [g.doorHandle, g.allergie, g.notitie]), [[B, 'Pinda', 'x'], ['Gast 2', null, null]]);
   assert.deepEqual(d.rahulBonnen.filter(Boolean).map((b) => [b.id, b.waarom, b.gegevens && b.gegevens.allergie]), [['b1', null, OP_VERZOEK], ['b2', 'De gast meldt lupine', 'Lupine'], ['b3', undefined, null]]);
   assert.deepEqual(d.verzoeken.filter(Boolean).map((v) => [v.id, v.tekst, v.door, v.stand]), [['v1', null, 'Gast', 'open'], ['v2', null, 'Gast', 'opgepakt'], ['v3', 'Water voor (verwijderd) graag', B, 'open']]);
+});
+
+test('7a. de gastopdrachten die de rekening zelf onthoudt (gastherhaling.js) dragen haar allergie ook niet meer', () => {
+  const beeld = { deelnemers: [{ nr: 1, handle: B, lid: true }, { nr: 2, handle: W, lid: true }],
+    regels: [{ id: '1', gastNr: 1, doorHandle: B, allergie: 'Pinda', notitie: 'x' }, { id: '2', gastNr: 2, doorHandle: W, allergie: 'Lupine', notitie: 'Rolstoel' }] };
+  const stap = (actor, stand, uit) => ({ versie: 1, stand, inhoudHash: 'h-' + actor, at: 'x', context: { actor, sessie: 's-' + actor, idem: 'i-' + actor, handeling: 'bestel' }, ...(uit ? { uit: kopie(uit) } : {}) });
+  const r = rekening('a', { deelnemers: [stoel(1, B), stoel(2, W)], regels: [regel('1', B, 1), regel('2', W, 2)],
+    gastherhaling: { versie: 1, intenties: { haar: stap(W, 'voltooid', { ok: true, rekening: beeld }), open: stap(W, 'onbeslist'), bram: stap(B, 'voltooid', { ok: true, rekening: beeld }), leeg: null } } });
+  const h = horeca({ horeca: { KIKUNOI: { rekeningen: { a: r, zonder: rekening('zonder', { gastId: W }) } } } });
+  h.vergeetGast(W);
+  const rijen = h.db.data.horeca.KIKUNOI.rekeningen.a.gastherhaling.intenties, tekst = JSON.stringify(rijen);
+  assert.deepEqual(Object.keys(rijen), ['open', 'bram', 'leeg'], 'wat van Bram is blijft, anders werd zijn tweede tik een tweede bestelling');
+  assert.equal(rijen.open.stand, 'onbeslist', 'een onbesliste betaling houdt de rekening bij de bediening');
+  assert.equal(new RegExp(W + '|Lupine|Rolstoel').test(tekst), false, tekst);
+  assert.deepEqual([rijen.bram.context.actor, rijen.bram.inhoudHash, rijen.bram.uit.rekening.regels[0].allergie], [B, 'h-' + B, 'Pinda']);
 });
 
 test('8. het gastprofiel gaat in zijn geheel weg, ook als de bediening de naam in kleine letters typte', () => {
@@ -363,4 +380,32 @@ test('16. een lege rij tussen de Mall-vragen houdt het verwijderen niet tegen', 
   const { mallAanvragen } = require(path.join(S, 'kern', 'mall', 'aanvragen'))({ db, crypto, plek: require(path.join(S, 'kern', 'mall', 'plek'))({}), bijeen: async (werk) => werk(), save() {} });
   assert.equal(mallAanvragen.vergeet(WILMA), 1);
   assert.deepEqual(db.data.mallAanvragen, [null, rij('b', BRAM)]);
+});
+
+/* ---------- bedragen, passen en een lopende terugbetaling ---------- */
+test('17. zijn budget en zijn pas gaan van de offerte en de Mall-klus, ook als de zaak de klus houdt', () => {
+  const db = { data: { vakOffertes: [{ id: 'OF-1', supplierCode: 'AYAKA', customerKey: WILMA, customerTier: 'business', customerCodename: W, omschrijving: 'x', budget: 1234, prijs: 900, status: 'akkoord' }],
+    mallAanvragen: [{ id: 'a', versie: 1, key: WILMA, tier: 'business', codename: W, wat: 'x', budget: 1234, status: 'afgerond', reacties: [], verloop: [] }] } };
+  require(path.join(S, 'kern', 'vakwerk', 'vergeten')).offertes({ eigen: { kijk: (n) => db.data[n] }, boekingenVanZaak: () => [] })(WILMA, W);
+  const { mallAanvragen } = require(path.join(S, 'kern', 'mall', 'aanvragen'))({ db, crypto, plek: require(path.join(S, 'kern', 'mall', 'plek'))({}), bijeen: async (werk) => werk(), save() {} });
+  mallAanvragen.vergeet(WILMA);
+  assert.deepEqual([db.data.vakOffertes[0].budget, db.data.vakOffertes[0].customerTier, db.data.vakOffertes[0].prijs], [null, null, 900], 'de prijs is van de zaak');
+  assert.deepEqual([db.data.mallAanvragen[0].budget, db.data.mallAanvragen[0].tier], [null, null]);
+  assert.equal(JSON.stringify(db.data).includes('1234'), false);
+});
+test('18. een terugbetaling die al liep, is na het wissen van de omschrijving nog af te ronden', async () => {
+  const boeking = { ref: 'B1', supplierCode: 'AYAKA', customerKey: WILMA, customerTier: 'rtg', customerCodename: W, price: 50, status: 'bevestigd', paid: true, service: { id: 'offerte-1', name: 'Offerte: de badkamer', price: 50 } };
+  const waarden = { boekingen: [boeking], suppliers: [] };
+  const claim = require(path.join(S, 'kern', 'vakwerk', 'boekingsclaim'))({ crypto, bewerkCollectie: (vorm, doe) => doe(waarden) });
+  const mag = { actueel: () => true }, sessie = { key: WILMA };
+  const start = claim.annuleerClaim(sessie, 'B1', mag);
+  assert.equal(start.ok, true, JSON.stringify(start));
+  require(path.join(S, 'kern', 'vergeten', 'zaakrij')).KAAL.boekingen(boeking);
+  assert.equal(boeking.service.name, 'Offerte');
+  const af = { poging: boeking.betaalClaim.poging, na: { status: 'terugbetaald' } };
+  boeking.price = 60;
+  assert.match(claim.annuleerClaim(sessie, 'B1', mag, af).error, /veranderd/, 'een ander bedrag houdt hem nog steeds tegen');
+  boeking.price = 50;
+  assert.equal(claim.annuleerClaim(sessie, 'B1', mag, af).ok, true);
+  assert.equal(boeking.status, 'terugbetaald');
 });

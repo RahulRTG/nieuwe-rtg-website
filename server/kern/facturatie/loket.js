@@ -2,6 +2,7 @@
    lijsten per zaak en per lid, de inzagecheck, de pdf en de AI-opdrachten
    in gewone taal. boek komt via de context binnen
    nadat kern/facturatie.js de motor heeft gemount. */
+'use strict';
 const PLAN = require('./plan');
 const { factuurstand } = require('./stand');
 const { zin } = require('../fiscaal/zekerheid');
@@ -55,35 +56,12 @@ module.exports = (ctx) => {
     const mijn = lees().facturen.filter(f => f.koper.key === key).slice(0, limit || 500).map(publiek);
     return { facturen: mijn, telling: lees().facturen.filter(f => f.koper.key === key).length, besteed: rond(mijn.reduce((n, f) => n + f.totaal, 0)) };
   }
-  function classificeer(id, key, classificatie) {
-    const f = vind(String(id || ''));
-    if (!f) return { status: 404, error: 'Factuur niet gevonden.' };
-    if (!key || f.koper.key !== key) return { status: 403, error: 'Deze factuur hoort niet bij dit account.' };
-    const keuze = String(classificatie || '').toLowerCase();
-    if (keuze !== 'prive' && keuze !== 'zakelijk') {
-      return { status: 400, error: 'Kies prive of zakelijk.' };
-    }
-    f.classificatie = keuze;
-    save();
-    if (sseToCustomer) sseToCustomer(key, 'sync', { scope: 'facturen' });
-    return { status: 200, ok: true, factuur: publiek(f) };
-  }
   function mag(f, ctx) {
     if (!f) return false;
     if (ctx.supplierCode && (f.verkoper.code === ctx.supplierCode || f.koper.supplierCode === ctx.supplierCode)) return true;
     if (ctx.key && f.koper.key === ctx.key) return true;
     return false;
   }
-  function classificeer(id, key, waarde) {
-    const f = vind(String(id || ''));
-    if (!f || f.koper.key !== key) return { status: 404, error: 'Factuur niet gevonden.' };
-    if (!['prive', 'zakelijk'].includes(String(waarde || '')))
-      return { status: 400, error: 'Kies privé of zakelijk.' };
-    f.classificatie = String(waarde);
-    save();
-    return { status: 200, ok: true, factuur: publiek(f) };
-  }
-
   /* Receipt Vault: alleen de koper classificeert zijn eigen document. Een
      leverancier die dezelfde factuur kan zien mag de persoonlijke indeling
      niet wijzigen; classificatie is metadata van de kluis, geen boekhouding. */

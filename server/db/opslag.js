@@ -21,6 +21,12 @@ const REDIS_URL = process.env.REDIS_URL;
 const { kiesStore, heeftGrootboek } = require('./keuze');
 const STORE = kiesStore(process.env, fs.existsSync(DB_FILE));
 
+// Voor brontoelating is alleen ENOENT afwezigheid; lees-/padfouten blijven fouten.
+function bestandsstand(bestand) {
+  try { return fs.lstatSync(bestand); }
+  catch (e) { if (e.code === 'ENOENT') return null; throw e; }
+}
+
 // Privacy op schijf: de datamap en de databestanden bevatten chats, sessies en
 // (tijdelijk) snaps. Alleen de eigenaar mag ze lezen (map 0700, bestanden 0600).
 function besloten(f) { try { fs.chmodSync(f, 0o600); } catch (e) {} }
@@ -127,6 +133,6 @@ function schrijfLokaleSnapshotStil() { try { schrijfLokaleSnapshot(); } catch (e
 
 module.exports = {
   DATA_DIR, DB_FILE, DATABASE_URL, REDIS_URL, STORE, kiesStore, heeftGrootboek,
-  besloten, beslotenMap, schrijfAlles, schrijfDuurzaam, laadUitBackup, leesLokaleSnapshot,
+  besloten, beslotenMap, bestandsstand, schrijfAlles, schrijfDuurzaam, laadUitBackup, leesLokaleSnapshot,
   schrijfLokaleSnapshot, schrijfLokaleSnapshotStil
 };

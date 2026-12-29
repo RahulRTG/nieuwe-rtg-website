@@ -109,5 +109,14 @@ module.exports = function maakArchief({ db, save, DATA_DIR }) {
     for (const f of bestanden) yield* regels.lees(path.join(MAP, f), meld);
   }
 
-  return { archiveerNu, stat, leesAlles, MAP, dagen, zetDagen };
+  /* De rijen van een klant op hun plek wijzigen (opzet/vergeettransacties.js); andermans
+     regels gaan er zo weer in (./archiefregels.js). Een fout gaat door naar de
+     aanroeper: die moet weten dat het niet lukte. */
+  function herschrijf(naam, klant, pas) {
+    if (!klant || !fs.existsSync(MAP)) return 0;
+    return fs.readdirSync(MAP).filter(x => x.startsWith(naam + '-') && x.endsWith('.jsonl'))
+      .reduce((n, f) => n + regels.herschrijf(path.join(MAP, f), rij => rij.customerKey === klant && pas(rij)), 0);
+  }
+
+  return { herschrijf, archiveerNu, stat, leesAlles, MAP, dagen, zetDagen };
 };

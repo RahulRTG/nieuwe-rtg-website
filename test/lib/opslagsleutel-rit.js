@@ -58,10 +58,19 @@ async function start() {
   await klaar();
 }
 
+const steun = require('../../server/kern/welzijn-steun-opslag');
+const steunProfiel = () => ({ g: { id: 'g1', code: 'PROEF' }, p: { id: 'p1', at: '2026-01-01T00:00:00.000Z' } });
+
 async function vul() {
   for (let i = 0; i < 12; i++) db.data['proef' + i] = { nr: i, tekst: 'collectie ' + i };
   db.data.rtfos = { casussen: [{ id: 'cas1', contact: kluis.versleutel('Tel. 06 van casus 1') }, { id: 'cas2', contact: null },
     { id: 'cas3', contact: kluis.versleutel('Adres van casus 3') }] };
+  const lid = steunProfiel(), K = steun(kluis), r = 'historie-revisie-0001';
+  lid.p.steun = { versie: 1, revisie: r, consentRevisie: 'toestemming-rev-0001',
+    toestemming: K.encode(lid, 'toestemming', { doel: steun.contract.DOEL, revisie: 'toestemming-rev-0001', soort: 'zelf', door: 'p1', verzoekId: 'verzoek-nummer-0001', hash: 'h' }),
+    inhoud: K.encode(lid, 'historie', { doel: steun.contract.DOEL, revisie: r, import: null, bewijzen: [],
+      regels: [{ id: 'steun-regel-nummer-1', dag: '2026-01-02', woord: 'zwaar', bron: 'nieuw' }] }) };
+  db.data.foundation = { ...db.data.foundation, gezinnen: { PROEF: { ...lid.g, profielen: { p1: lid.p } } } };
   db.data.orders = []; db.data.paySaldi = { extern: -100, lid: 100 }; db.data.payBoekingen = [];
   await bewaar();
 
@@ -114,6 +123,8 @@ async function lees() {
   const D = db.data, uit = { kv: {}, casus: [], bestand: {} };
   for (const k of Object.keys(D)) if (/^proef|^pay/.test(k)) uit.kv[k] = D[k];
   uit.casus = D.rtfos.casussen.map(c => c.contact && kluis.ontsleutel(c.contact));
+  const g = D.foundation.gezinnen.PROEF, p = g.profielen.p1;
+  uit.steun = [steun(kluis).consent({ g, p }), steun(kluis).inhoud({ g, p })];
   if (d.txLedgerActief()) uit.orders = (await d.txLedgerVanKlant('orders', 'user-1', 50, 0)).map(o => o.ref + '=' + o.total).sort();
   if (d.STORE === 'sqlite' || d.STORE === 'postgres') {
     // een herhaling geeft het bewaarde antwoord terug, en rekent dus niets opnieuw

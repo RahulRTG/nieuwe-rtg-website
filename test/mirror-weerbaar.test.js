@@ -346,3 +346,16 @@ test('7b. een gereed afgesloten spiegel spoelt eerst zijn wachtrij, ook als dat 
   assert.equal(pg.gesloten, 1);
   assert.equal(mirror.authoriteitKlaar(), false);
 });
+
+test('8. afsluiten wacht op een ronde die al loopt, en zakt niet over haar heen', async () => {
+  const stappen = []; let laatLos;
+  const onderweg = new Promise(r => { laatLos = r; });
+  const w = require('../server/accounts/mirror-wachtrij')({ postgres: () => ({ upsertUser: async rij => { stappen.push('begin ' + rij.id); await onderweg; stappen.push('klaar ' + rij.id); } }),
+    rawUser: id => ({ id }), rawStaff: () => null, gereed: () => true, magPlannen: () => false, magMarkeren: () => true });
+  w.markUser(7);
+  const eerste = w.flush();
+  const afsluiten = w.flush().then(() => stappen.push('dicht'));
+  laatLos();
+  await Promise.all([eerste, afsluiten]);
+  assert.deepEqual(stappen, ['begin 7', 'klaar 7', 'dicht'], 'de verbinding gaat pas dicht als de rij is aangekomen');
+});

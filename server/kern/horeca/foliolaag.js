@@ -28,7 +28,7 @@ const SOORTEN = ['kamer', 'toeristenbelasting', 'ontbijt', 'restaurant', 'miniba
   'roomservice', 'parkeren', 'wasserij', 'activiteit', 'schade', 'overig'];
 
 module.exports = ({ horeca, save, schoon }) => {
-  const { H, nu, id, heleCenten } = horeca;
+  const { H, Hlees, nu, id, heleCenten } = horeca;
 
   const F = (code) => { const h = H(code); if (!h.folios) h.folios = {}; return h.folios; };
   const som = (f) => (f.regels || []).reduce((t, r) => t + r.centen, 0);
@@ -40,7 +40,8 @@ module.exports = ({ horeca, save, schoon }) => {
      roomservice EN onder de betaalwijze 'kamer': geen open folio betekent dat
      er niemand woont, en dan hoort er niets op die kamer te landen. */
   function folioVan(code, kamer) {
-    return Object.values(F(code)).find(x => x.kamer === String(kamer || '') && x.status === 'open') || null;
+    return Object.values(Hlees(code, true).folios || {})
+      .find(x => x.kamer === String(kamer || '') && x.status === 'open') || null;
   }
 
   /* Een bedrag op de gastrekening van een kamer. De enige regel eromheen is de

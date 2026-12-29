@@ -89,3 +89,28 @@ test(store + ': zakelijke werkkopie bewaart quota, taak en bon samen; Experience
     assert.equal(bewijs[0].actiebonId, w.actiebonnen[0].id);
   } else assert.equal(bon, null);
 });
+
+for (const sleutel of ['tenants', 'werkruimtes', 'experiencePlatform', 'concern'])
+for (const moment of ['voor', 'tijdens']) test('vroege zakelijke commit behoudt pending ' + sleutel + ' ' + moment + ' het opslagslot', async () => {
+  const context = require('../server/db/verzoekcontext');
+  const ruw = { tenants: {}, werkruimtes: {}, experiencePlatform: {}, concern: {} }, ctx = context.nieuw();
+  let vrij, gestart, calls = 0;
+  const wacht = new Promise(r => { gestart = r; }), slot = new Promise(r => { vrij = r; });
+  const account = { actief: 1 }, req = { session: { key: 'user-42', account } };
+  const commit = require('../server/bedrijf/experience-commit')({ kern: { accounts: { isActief: () => true } } },
+    { productie: true, metCollectieContext: () => assert.fail('pending werk mag de identiteit/mutatie niet bereiken') },
+    async (_vorm, fn) => { calls++; gestart(); await slot; return fn(structuredClone(ruw)); },
+    { metWortel: (_w, fn) => fn() }, (_w, fn) => fn());
+  await context.voer(ctx, async () => {
+    const data = context.dataVoor(ruw);
+    if (moment === 'voor') data[sleutel].pending = 'behouden';
+    const p = commit(req, () => assert.fail('geen uitvoering'));
+    if (moment === 'tijdens') { await wacht; data[sleutel].pending = 'behouden'; }
+    vrij();
+    await assert.rejects(p, { code: 'WERKCONTEXT_ONBEVESTIGD' });
+    assert.equal(data[sleutel].pending, 'behouden');
+    assert.equal(ruw[sleutel].pending, undefined);
+    assert.equal(context.onbevestigdeWijzigingen(ctx).length, 1);
+    assert.equal(calls, moment === 'voor' ? 0 : 1);
+  });
+});

@@ -82,7 +82,7 @@ test('3. wat hier niet hoort: de wortel, een houdersleutel, een open map of een 
   fout(p.keur({ RTG_BACKUP_ROOT_IDS: slh + ':' + ed }), /niet die van RTG_BACKUP_ROOT_IDS/);
   fout(p.keur({ RTG_BACKUP_ROOT_IDS: ed }), /niet de vorm/);
 
-  fs.writeFileSync(path.join(p.sleutelmap, 'per-ongeluk.pem'), '-----BEGIN ' + 'PRIVATE KEY-----\n');
+  fs.writeFileSync(path.join(p.sleutelmap, 'per-ongeluk.pem'), ['-----BEGIN', 'PRIVATE KEY-----\n'].join(' '));
   fout(p.keur(), /bevat een privésleutel/);
   fs.rmSync(path.join(p.sleutelmap, 'per-ongeluk.pem'));
   if (process.platform !== 'win32') {

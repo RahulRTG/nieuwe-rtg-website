@@ -2,6 +2,12 @@
   "uitleg": "De grens per collectie voor server/opzet/begroting.js, en of hij mag WEIGEREN. Het mechanisme staat in server/opzet/begroting.js, het besluit hier. Elk getal komt uit KRIMP.json (de meting) plus een regel die erbij staat -- geen verzonnen risicoklassen. DE REGEL: een grens is een blast radius en geen gebruiksgrens. De vraag is niet hoeveel iemand normaal verwijdert, maar hoeveel er in EEN handeling kapot mag. DE UITZONDERINGEN ZIJN HET BELANGRIJKSTE DEEL: zes collecties worden geraakt door het vergeetpad (server/kern/vergeten/), waar een handeling alles van een lid weghaalt. Dat is per ontwerp onbegrensd, dus daar mag geen grens op -- handhaaf:false, met de reden erbij. WAT HIER NIET STAAT valt op de standaardgrens: dat is geen collectie waarvan we weten dat hij nooit krimpt, maar een waar niets over is gemeten (de catalogus is een ondergrens). EN DE STAND: server/opzet/begroting.js staat standaard op MELDEN, dus vandaag weigert hier niets. Met RTG_BEGROTING=weigeren gaan deze grenzen bijten -- behalve de uitgezonderde.",
   "bron": "KRIMP.json, ronde grens-0.5",
   "standaard": 1000,
+  "handelingen": {
+    "/api/privacy/delete": {
+      "handhaaf": false,
+      "waarom": "Een lid dat zijn gegevens laat wissen haalt alles van zichzelf weg, uit tientallen collecties en zonder grens. Een grens daarop breekt het recht om vergeten te worden. De uitzondering geldt voor deze ene handeling en niet voor de collecties: elke andere handeling erop houdt haar grens."
+    }
+  },
   "collecties": {
     "balieZetels": {
       "grens": 100,

@@ -25,14 +25,15 @@
    Op codenaam, want een rekening, een profiel en een vraag dragen geen sleutel. Een telefoon
    schrijft hem precies; de bediening typt hem bij een stoel of een rekening zoals het uitkomt,
    dus daar telt de hele naam (lib/heelnaam.js). `eigen` is van kern/horeca.js, dat de
-   collectie bezit. Geen save(): kern/vergeten.js legt een wissing in een keer vast.
+   collectie bezit. Geen save(): dat doet kern/vergeten.js.
 
    OPEN, en hier opgeschreven zodat het niet als gedaan leest: in dezelfde collectie staan
    plekken die dit bestand niet raakt. De gastenlijst en de tafels van een club (`club`), een
-   aankomst (`arrivals`), een hotelrekening (`folios`), een eventofferte (`events`) en een
-   afleverbewijs (`bezorg.ritten`). */
+   hotelrekening (`folios`), een eventofferte (`events`) en een
+   afleverbewijs (`bezorg.ritten`). Een aankomst (`arrivals`) staat in ./aankomstvergeten.js. */
 'use strict';
 const heelnaam = require('../../lib/heelnaam');
+const navraag = require('./navraag');
 const { WEG, OP_VERZOEK } = heelnaam;
 
 const NAVRAGEN = 'Deze gast liet zijn gegevens verwijderen, ook zijn allergie. Vraag het hem na, of wijs het gerecht af.';
@@ -66,7 +67,7 @@ function gastEruit(rek, { handle, naam }, { opNaam = false, anderen = [] } = {})
     if (g.door === handle) g.door = 'gast';
     // de uitleg kan de allergie letterlijk herhalen (routes/supplier/horeca/rahul-doen.js)
     if ('doorHandle' in g) Object.assign(g, { doorHandle: 'Gast ' + g.gastNr, bevestigingUitleg: null });
-    else if (/^allergie/.test(g.bevestigingCode || '')) Object.assign(g, g.bevestiging === 'wacht'
+    else if (/^allergie/.test(g.bevestigingCode || '') || /allergie/i.test(g.bevestigingUitleg || '')) Object.assign(g, g.bevestiging === 'wacht'
       ? { bevestigingCode: 'bevestiging', bevestigingUitleg: NAVRAGEN } : { bevestigingCode: null, bevestigingUitleg: null });
   }
   return { zaten: stoelen.length, regels: gerechten.map((g) => g.id) };
@@ -124,6 +125,21 @@ function uitAntwoorden(idem, wie) {
   }
 }
 
+/* De rekening onthoudt zelf ook haar gastopdrachten (./gastherhaling.js), met hetzelfde beeld.
+   Zijn eigen voltooide opdracht gaat weg: hij herhaalt haar niet meer. Een opdracht waarvan niet
+   vaststaat of zij landde, blijft zonder hem staan, want zij houdt de rekening bij de bediening. */
+function uitHerhaling(herhaling, wie) {
+  const intenties = (herhaling && herhaling.intenties) || {};
+  for (const k of Object.keys(intenties)) {
+    const i = intenties[k];
+    if (!i) continue;
+    if (i.context && wie.naam.noemt(i.context.actor)) {
+      if (i.stand === 'voltooid') delete intenties[k];
+      else Object.assign(i, { context: { ...i.context, actor: 'gast', sessie: null, idem: null }, inhoudHash: null, uit: null });
+    } else if (i.uit && i.uit.rekening) gastEruit(i.uit.rekening, wie);
+  }
+}
+
 function uitGasten(gasten, naam) {
   let weg = 0;
   for (const k of Object.keys(gasten || {})) {
@@ -136,17 +152,21 @@ function uitGasten(gasten, naam) {
   return weg;
 }
 
-module.exports = (eigen) => function vergeetGast(codenaam) {
+// `lopend`: een lijst van de aanroeper, waar bij komt wat de zaak nog moet navragen
+module.exports = (eigen) => function vergeetGast(codenaam, lopend = []) {
   const uit = { rekeningen: 0, gasten: 0, vragen: 0 };
   const wie = { handle: codenaam, naam: heelnaam(codenaam) }, { naam } = wie;
-  for (const doos of codenaam ? rijen(eigen.kijk('horeca')) : []) {
+  for (const [code, doos] of codenaam ? Object.entries(eigen.kijk('horeca')) : []) {
+    if (!doos) continue;
     const alle = rijen(doos.rekeningen), opNaam = new Set(alle.filter((r) => opZijnNaam(r, naam)).map((r) => r.id)), regels = new Set();
     for (const v of rijen(doos.verzoeken)) {
       if (v.door === codenaam || opNaam.has(v.rekeningId)) { Object.assign(v, { tekst: null, door: 'Gast' }); uit.vragen++; }
       else if (naam.noemt(v.tekst)) v.tekst = naam.zonder(v.tekst, WEG);
     }
     for (const r of alle) {
-      const zijn = uitRekening(r, wie, alle);
+      uitHerhaling(r.gastherhaling, wie);
+      const vraag = navraag(code, r, loopt(r)), zijn = uitRekening(r, wie, alle);
+      if (zijn) lopend.push(...vraag());
       if (zijn) { uit.rekeningen++; for (const id of zijn) regels.add(id); }
     }
     uitActiebonnen(doos.rahulBonnen, regels);

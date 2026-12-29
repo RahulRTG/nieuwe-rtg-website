@@ -42,6 +42,11 @@ module.exports = (ctx) => {
     const pb = C.kijk('carePakketBoekingen').find(x => x.ref === String(refIn || '') && x.key === sess.key);
     if (!pb) return { status: 404, error: 'Pakketboeking niet gevonden.' };
     if (pb.paid) return { status: 409, error: 'Al betaald.' };
+    /* Een half betaald pakket mag nog af; een nog niet betaald pakket waarvan de
+       behandeling is geannuleerd niet: dat slot kan al van een ander zijn. */
+    const behandeling = C.kijk('careBoekingen').find(x => x.ref === pb.careRef && x.key === sess.key);
+    if (behandeling && behandeling.status === 'geannuleerd' && !(pb.betalingen && pb.betalingen.zorg))
+      return { status: 409, error: 'De behandeling van dit pakket is geannuleerd. Er is niets afgeschreven.' };
     if (!pb.verdeling && Date.now() - Date.parse(pb.at) > 30 * 60000) return { status: 410, error: 'Deze boeking is verlopen. Boek opnieuw.' };
     if (typeof ctx.betaalZaak !== 'function') return { status: 503, error: 'RTG Pay is niet aangesloten; er is niets afgeschreven.' };
     const p = pakketVan(pb.pakketId);
@@ -52,9 +57,9 @@ module.exports = (ctx) => {
       save();
     }
     const v = pb.verdeling;
-    const oms = 'Pakket ' + pb.naam;
+    const oms = 'Pakket ' + pb.ref;
     const deel = (wie, code, centen) => ctx.betaalZaak({ codenaam: pb.codenaam, supplierCode: code, centen, soort: 'zorg',
-      oms: oms + (wie === 'zorg' ? ' (behandeling)' : ' (verblijf)'), ref: pb.ref, idem: 'carepakket:' + pb.ref + ':' + wie });
+      oms, ref: pb.ref, idem: 'carepakket:' + pb.ref + ':' + wie });
     const zorg = await deel('zorg', v.zorgCode, v.zorgCenten);
     if (zorg.error) return zorg;
     pb.betalingen = Object.assign({}, pb.betalingen, { zorg: { boeking: zorg.boeking || null, centen: v.zorgCenten } });
@@ -67,10 +72,10 @@ module.exports = (ctx) => {
     if (pb.paid) return { ok: true, herhaald: true, pakket: pb }; // een gelijktijdige tik was eerst
     pb.betalingen.hotel = { boeking: hotel.boeking || null, centen: v.hotelCenten };
     const bk = C.kijk('careBoekingen').find(x => x.ref === pb.careRef && x.key === sess.key);
-    if (bk && !bk.paid) { bk.paid = true; bk.paidAt = nu(); bk.status = 'geboekt'; }
+    if (bk && !bk.paid) { bk.paid = true; bk.paidAt = nu(); if (bk.status !== 'geannuleerd') bk.status = 'geboekt'; }
     pb.paid = true; pb.paidAt = nu(); pb.status = 'geboekt';
     save();
-    if (typeof verdien === 'function') { try { verdien(sess.key, pb.prijs, pb.naam); } catch (e) {} }
+    // Zorgbetalingen blijven in de financiële administratie; geen doorgifte aan het commerciële puntenprofiel.
     notify(sess.key, { icon: 'oogst', title: 'Pakket geboekt: ' + pb.naam, body: pb.nachten + ' nachten bij ' + pb.hotelNaam + ' + behandeling op ' + pb.datum + ' om ' + pb.tijd + '.', scope: 'care' });
     return { ok: true, pakket: pb };
   }

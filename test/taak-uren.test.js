@@ -22,6 +22,8 @@ test('tweede persoon beoordeelt; correctie bewaart historie en vraagt nieuwe goe
   assert.equal(u.wijzig(ander, wijzig).ok, true); assert.equal(r.status, 'goedgekeurd');
   assert.equal(u.wijzig(g, { ...b, ...wijzig, versie: 2, handeling: 'correctie', minuten: 90, reden: 'Pauze verwijderd' }).ok, true);
   assert.equal(r.status, 'ingediend'); assert.equal(r.historie.length, 2);
+  const opslag = require('../server/db/merge').merge3({ r: { ...r, historie: r.historie.slice(0, 1) } }, { r }, { r: { ...r, historie: r.historie.slice(0, 1) } });
+  assert.deepEqual(opslag.r.historie, r.historie, 'de opslag bewaart elke versie, ook met een gedeelde regel');
   assert.equal(r.historie[1].minuten, 120); assert.equal(w.taken.a.uren, 1.5);
   assert.equal(u.wijzig(ander, { ...wijzig, versie: 2 }).status, 409);
   assert.equal(u.wijzig(ander, { ...wijzig, versie: 3 }).ok, true);

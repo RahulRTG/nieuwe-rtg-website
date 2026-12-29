@@ -19,8 +19,48 @@ const os = require('os');
 const path = require('path');
 const { execFileSync, spawnSync } = require('child_process');
 const { invoerVersheid } = require('../scripts/lib/invoerspoor');
+const { gewijzigdePaden } = require('../scripts/lib/basis');
 
 const PRELOAD = path.join(__dirname, '..', 'scripts', 'lib', 'invoerspoor-preload.js');
+
+test('CURE één Git-lezer behoudt verschillende oordelen over hernoeming en verwijdering', () => {
+  const r = repo();
+  try {
+    const oud = 'café\toud.txt', nieuw = 'regel\nnieuw.txt';
+    r.schrijf(oud, 'unieke inhoud voor hernoeming'); r.commit('oude bron');
+    const basis = r.git('rev-parse', 'HEAD');
+    r.git('mv', '--', oud, nieuw);
+    assert.deepStrictEqual(gewijzigdePaden(r.d, basis), [{ status: 'R', oudPad: oud, pad: nieuw }]);
+    const gescheiden = gewijzigdePaden(r.d, basis, 'werkboom', { hernoemingen: false });
+    assert.ok(gescheiden.some(x => x.status === 'D' && x.pad === oud));
+    assert.ok(gescheiden.some(x => x.status === 'A' && x.pad === nieuw));
+    r.commit('hernoemd');
+    assert.deepStrictEqual(gewijzigdePaden(r.d, basis, 'HEAD'), [{ status: 'R', oudPad: oud, pad: nieuw }]);
+    assert.throws(() => gewijzigdePaden(r.d, basis, 'HEAD', { ongevolgd: true }));
+    assert.throws(() => gewijzigdePaden(r.d, '--output=onverwacht.txt'), /Ongeldige Git-referentie/);
+    assert.ok(!fs.existsSync(path.join(r.d, 'onverwacht.txt')));
+    assert.throws(() => gewijzigdePaden(r.d, 'geen-bestaande-commit'), /git|Command failed/);
+    fs.unlinkSync(path.join(r.d, nieuw));
+    assert.deepStrictEqual(gewijzigdePaden(r.d, 'HEAD'), [{ status: 'D', oudPad: nieuw, pad: nieuw }]);
+  } finally { fs.rmSync(r.d, { recursive: true }); }
+});
+
+for (const naam of ['café.txt', 'tab\tnaam.txt', 'regel\nnaam.txt', 'quote"naam.txt', 'slotspatie ']) {
+  test('CURE versheid ziet gewijzigde invoer ' + JSON.stringify(naam), () => {
+    const r = repo();
+    try {
+      r.schrijf(naam, 'voor'); r.commit('invoer');
+      const stempel = { commit: r.git('rev-parse', 'HEAD'), boomVuil: false,
+        invoer: { meting: 'invoerspoor', boomVuil: false, ongecommitteInvoer: [],
+          bestanden: [naam], bestaat: [], mappen: [], omgeving: [], onwaarneembaar: [] } };
+      assert.strictEqual(r.versheid(stempel).stand, 'actueel');
+      r.schrijf(naam, 'na'); r.commit('gewijzigde invoer');
+      const uit = r.versheid(stempel);
+      assert.strictEqual(uit.stand, 'mogelijk-verouderd', JSON.stringify(uit));
+      assert.ok(uit.geraakt.includes(naam));
+    } finally { fs.rmSync(r.d, { recursive: true }); }
+  });
+}
 
 function repo() {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-invoer-'));
@@ -249,4 +289,89 @@ test('12. directorysymlink die opnieuw wordt gericht kan geen vals actueel bewij
   fs.symlinkSync('twee', path.join(r.d, 'map'), 'dir');
   r.commit('andere map');
   assert.equal(r.versheid(s).stand, 'onbekend', 'geen actueel bewijs als alleen de mapbinding wijzigde');
+});
+
+
+/* DE STAND VAN DE BOOM IS GEEN INVOER, EEN OPSOMMING WEL (P4 na de proefdraai).
+   Sinds 13da6fa6 vraagt het stempel de stand van de boom ook met `git ls-files
+   -z --others --exclude-per-directory=.gitignore` en `git ls-files -z -v`: wat
+   ongevolgd is, en welk gevolgd bestand de vlag skip-worktree of
+   assume-unchanged draagt. Dat is wat `git status` ook vraagt, en die draait
+   stil; de twee ls-files kwamen in `onwaarneembaar`, en toetsen 1 tot 4, 8 en
+   11 zakten op `onbekend`. Een generator die met ls-files ZIJN INVOER opsomt
+   (een kale lijst, of een pad erachter), leest wel buiten het spoor om: dan
+   maakt een nieuw gevolgd bestand de meting verouderd, en dat ziet de versheid
+   alleen als die aanroep blijft staan. */
+/* ALLEEN HET STEMPEL ZELF (naherstel 2, tegenkeuring, code). Hier was elke
+   ls-files in de twee vormen van het stempel stil, wie hem ook aanriep. Maar
+   ls-files -v -z somt elk gevolgd bestand op: een generator die zijn invoer zo
+   opsomt, stond niet in `onwaarneembaar`, en een nieuw gevolgd bestand maakte
+   zijn meting niet verouderd. Nu zijn ze alleen stil binnen stempel.boomStatus;
+   dezelfde vorm van de generator zelf is een opsomming, ook met een kopie van
+   de omgeving (die maakt het spoor even stil voor de omgeving, en dat mag de
+   aanroep niet stil maken). */
+test('13. de twee ls-files van het stempel zijn alleen in boomStatus stil, ls-files van de generator is een opsomming', (t) => {
+  const STEMPEL = path.join(__dirname, '..', 'scripts', 'lib', 'stempel.js');
+  const ls = (args, env) => "require('child_process').execFileSync('git', " + JSON.stringify(['ls-files'].concat(args)) + (env ? ', { env: { ...process.env } }' : '') + ');';
+  const boom = `require(${JSON.stringify(STEMPEL)}).boomStatus();`;
+  /* Na boomStatus is de generator weer zichtbaar: de teller telt terug. */
+  for (const [regel, stil] of [[boom, true], [boom + '\n' + ls(['-v', '-z']), false],
+    [ls(['-z', '--others', '--exclude-per-directory=.gitignore']), false], [ls(['-v', '-z']), false], [ls(['-z', '-v'], true), false],
+    [ls([]), false], [ls(['-z']), false], [ls(['-z', '-v', 'd']), false], [ls(['--others', 'd']), false], [ls(['-z', '--', 'd']), false]]) {
+    const r = repo();
+    t.after(() => fs.rmSync(r.d, { recursive: true, force: true }));
+    const gen = fs.readFileSync(path.join(r.d, 'gen.js'), 'utf8');
+    fs.writeFileSync(path.join(r.d, 'gen.js'), gen.replace('const a =', regel + '\nconst a ='));
+    r.commit('ls-files');
+    const s = r.draai();
+    r.commit('meting');
+    const naam = regel;
+    if (stil) {
+      assert.deepStrictEqual(s.invoer.onwaarneembaar, [], naam + ' vraagt de stand van de boom, zoals git status');
+      assert.strictEqual(r.versheid(s).stand, 'actueel', naam);
+    } else {
+      assert.ok(s.invoer.onwaarneembaar.some((x) => x.startsWith('git ls-files')), naam + ' somt invoer op: ' + JSON.stringify(s.invoer.onwaarneembaar));
+      assert.strictEqual(r.versheid(s).stand, 'onbekend', naam);
+    }
+  }
+});
+
+/* DE STILTE VAN gitOmgeving GELDT VOOR ELKE AANROEPER (naherstel 1,
+   tegenkeuring). Onder het spoor is de kopie van de omgeving die
+   stempel.gitOmgeving() maakt stil, niet alleen voor het stempel: wie een
+   waarde uit die kopie ZELF zou lezen, las een variabele die het spoor niet
+   ziet. Dat is alleen eerlijk zolang elke aanroeper de kopie direct als `env:`
+   aan een subproces geeft (git; een ander subproces staat al in
+   `onwaarneembaar`). Een aanroep in een andere vorm laat dit zakken. */
+test('14. elke aanroep van gitOmgeving geeft de kopie direct als env aan een subproces', () => {
+  const wortel = path.join(__dirname, '..');
+  const bestanden = execFileSync('git', ['ls-files', '-z', '--', 'scripts'], { cwd: wortel, encoding: 'utf8' }).split('\0').filter((b) => b.endsWith('.js'));
+  const vormen = [];
+  for (const b of bestanden) {
+    const tekst = fs.readFileSync(path.join(wortel, b), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+    for (const m of tekst.matchAll(/[^\n]{0,60}gitOmgeving\(\)[^\n]{0,4}/g)) vormen.push([b, m[0].trim()]);
+  }
+  assert.ok(vormen.length >= 5, 'de aanroepen zijn er: ' + vormen.length);
+  const verkeerd = vormen.filter(([b, v]) => !(b === 'scripts/lib/stempel.js' && /^function gitOmgeving\(\)/.test(v)) &&
+    !/\benv: (?:require\('\.{1,2}\/(?:lib\/)?stempel'\)\.)?gitOmgeving\(\)(?:\s*[,}]|\s*\)|$)/.test(v));
+  assert.deepStrictEqual(verkeerd, []);
+});
+
+/* NA gitOmgeving() IS HET SPOOR WEER WAKKER (naherstel 2, tegenkeuring, code,
+   mutant I6). gitOmgeving() maakt het spoor stil terwijl hij de omgeving
+   kopieert, en telt daarna terug. Liet hij dat terugtellen weg, dan bleef het
+   spoor na de eerste aanroep voorgoed stil: elke latere lezing van een
+   omgevingsvariabele verdween uit het stempel, en de meting heette actueel.
+   Geen toets zag het. */
+test('15. na een aanroep van gitOmgeving ziet het spoor een gelezen omgevingsvariabele weer', (t) => {
+  const STEMPEL = path.join(__dirname, '..', 'scripts', 'lib', 'stempel.js');
+  const r = repo();
+  t.after(() => fs.rmSync(r.d, { recursive: true, force: true }));
+  const gen = fs.readFileSync(path.join(r.d, 'gen.js'), 'utf8');
+  fs.writeFileSync(path.join(r.d, 'gen.js'), gen.replace('const vlag =', `require(${JSON.stringify(STEMPEL)}).gitOmgeving();\nconst vlag =`));
+  r.commit('gitOmgeving');
+  const s = r.draai({ vlag: true });
+  r.commit('meting');
+  assert.ok(s.invoer.omgeving.includes('RTG_FIXTURE_VLAG'), JSON.stringify(s.invoer));
+  assert.strictEqual(r.versheid(s).stand, 'onbekend');
 });

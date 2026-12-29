@@ -11,7 +11,7 @@ const path = require('node:path');
 const root = path.join(__dirname, '..');
 const lees = bestand => fs.readFileSync(path.join(root, bestand), 'utf8');
 const html = lees('public/apps/vluchten.html');
-const js = lees('public/apps/vluchten-voorzijde.js') + lees('public/apps/vluchten-momenten.js');
+const js = lees('public/apps/vluchten-net.js') + lees('public/apps/vluchten-voorzijde.js') + lees('public/apps/vluchten-momenten.js') + lees('public/apps/vluchten-order.js');
 
 test('RTG Vlucht draagt het goedgekeurde TravelOS-drieluik', () => {
   assert.match(html, /\/ds\/rtg-ds\.css/);
@@ -45,9 +45,10 @@ test('de instapcode blijft tabgebonden, vernieuwbaar en intrekbaar', () => {
   assert.match(js, /alleen in dit browsertabblad/);
 });
 
-test('de vluchtlaag blijft klein en heeft geen eigen stijl', () => {
-  for (const f of ['public/apps/vluchten.html', 'public/apps/vluchten-voorzijde.js', 'public/apps/vluchten-momenten.js'])
-    assert.ok(Buffer.byteLength(lees(f)) < 10 * 1024, f);
-  assert.doesNotMatch(html, /<style|style="|\/shared\/[\w-]+\.css/);
-  assert.doesNotMatch(js, /style="|\.style\./);
+/* Geen handlijst: die miste elk bestand dat er later bij kwam. */
+test('de hele vluchtlaag en het loket blijven klein en hebben geen eigen stijl', () => {
+  const map = 'public/apps/', alle = fs.readdirSync(path.join(root, map)).filter(f => /^(vluchten|luchthaven)[\w-]*\.(js|html)$/.test(f));
+  for (const f of ['vluchten.html', 'vluchten-net.js', 'vluchten-zoek.js', 'vluchten-overzicht.js', 'vluchten-polis.js', 'vluchten-gevolgen.js', 'vluchten-heelreis.js', 'luchthaven-elders.js', 'luchthaven-verkoop.js']) assert.ok(alle.includes(f), f + ' hoort bij deze laag');
+  for (const f of alle) { const t = lees(map + f);
+    assert.ok(Buffer.byteLength(t) < 10 * 1024, f); assert.doesNotMatch(t, /<style|style="|\.style\.|!important|\/shared\/[\w-]+\.css/, f); }
 });

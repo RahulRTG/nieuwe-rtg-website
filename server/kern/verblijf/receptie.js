@@ -5,12 +5,28 @@
 module.exports = (ctx) => {
   const { db, save, crypto, schoon, findSupplier, notify, notifySupplier, sseToSupplier, sseToCustomer,
     id, nu, vandaag, isDatum, lijst, nachtenTussen, ACTIEF, overlapt } = ctx;
+
+  /* WAT HET HUIS VAN EEN VERBLIJF ZIET: op het bord, en als antwoord op elke
+     handeling hieronder. Een witte lijst, want op een vervangende aanvraag bewaart
+     RTG ook het maximum van de gast, wie er al nee zei en welke boeking hij
+     vervangt (./vervang.js), en op elk verblijf de sleutel van het lid. De tafels
+     hebben hun lijst in ../reservering/zaakbeeld.js. */
+  const openVan = (code, kamer) => {
+    const open = ((db.data.posSales || {})[code] || []).filter(s2 => s2.method === 'kamer' && !s2.settled && s2.room === kamer);
+    return open.length ? Math.round(open.reduce((n, s2) => n + (s2.total || 0), 0) * 100) / 100 : 0;
+  };
+  const kaal = v => ({ id: v.id, bron: 'aanbod:' + v.supplierCode, ref: v.ref, codenaam: v.codenaam, roomName: v.roomName, aankomst: v.aankomst, vertrek: v.vertrek, nachten: v.nachten, personen: v.personen, totaal: v.totaal, notitie: v.notitie, status: v.status, openLast: openVan(v.supplierCode, v.roomName), zorg: v.zorg || null, deurId: v.deurId || null });
+
   function beslis(supplier, vid, actie) {
     const v = lijst().find(x => x.id === vid && x.supplierCode === supplier.code);
     if (!v) return { status: 404, error: 'Verblijf niet gevonden.' };
     if (v.status !== 'aangevraagd') return { status: 409, error: 'Dit verblijf is al ' + v.status + '.' };
     if (actie === 'bevestig') {
-      const bezet = overlapt(supplier.code, v.roomId, v.aankomst, v.vertrek, v.id);
+      /* Slaapt de gast al in de kamer waar deze voor in de plaats zou komen, dan had
+         hij met een ja twee kamers en twee rekeningen. */
+      const oud = v.vervangt && lijst().find(x => x.id === v.vervangt);
+      if (oud && oud.status === 'ingecheckt') return { status: 409, error: 'Deze gast is al ingecheckt in ' + oud.roomName + ' (' + oud.supplierName + '). Wijs deze aanvraag af.' };
+      const bezet = overlapt(supplier.code, v.roomId, v.aankomst, v.vertrek, v.vervangt || v.id);
       if (bezet) return { status: 409, error: v.roomName + ' is inmiddels bezet in die periode.' };
       v.status = 'bevestigd';
     } else v.status = 'geweigerd';
@@ -19,9 +35,10 @@ module.exports = (ctx) => {
       ? 'Uw verblijf bij ' + supplier.name + ' is bevestigd: ' + v.roomName + ', ' + v.aankomst + ' tot ' + v.vertrek + '.'
       : supplier.name + ' kan uw verblijf van ' + v.aankomst + ' helaas niet plaatsen.';
     notify(v.customerKey, { icon: 'hotel', title: supplier.name, body: tekst, scope: 'orders' });
+    ctx.naBesluit(v);
     sseToCustomer(v.customerKey, 'sync', { scope: 'verblijf' });
     sseToSupplier(supplier.code, 'sync', { scope: 'receptie' });
-    return { ok: true, verblijf: v };
+    return { ok: true, verblijf: kaal(v) };
   }
 
   function checkIn(supplier, vid, actorName) {
@@ -45,6 +62,7 @@ module.exports = (ctx) => {
       room: v.roomName, items: null, total: v.totaal, method: 'kamer', betaler: null,
       at: nu()
     };
+    ctx.naIncheck(v);
     const kas = db.data.posSales[supplier.code] = (db.data.posSales[supplier.code] || []);
     kas.unshift(sale);
     db.data.posSales[supplier.code] = kas.slice(0, 300);
@@ -52,7 +70,7 @@ module.exports = (ctx) => {
     notify(v.customerKey, { icon: 'sleutel', title: supplier.name, body: 'Welkom. Uw kamer is ' + v.roomName + (v.deurId ? '; uw telefoon is de sleutel' : '') + '. Alles wat u bestelt kan op de kamer.', scope: 'orders' });
     sseToCustomer(v.customerKey, 'sync', { scope: 'verblijf' });
     sseToSupplier(supplier.code, 'sync', { scope: 'receptie' });
-    return { ok: true, verblijf: v };
+    return { ok: true, verblijf: kaal(v) };
   }
 
   function checkOut(supplier, vid) {
@@ -73,7 +91,7 @@ module.exports = (ctx) => {
     notify(v.customerKey, { icon: 'hotel', title: supplier.name, body: 'Tot ziens; uw check-out is rond. Graag tot een volgende keer.', scope: 'orders' });
     sseToCustomer(v.customerKey, 'sync', { scope: 'verblijf' });
     sseToSupplier(supplier.code, 'sync', { scope: 'receptie' });
-    return { ok: true, verblijf: v };
+    return { ok: true, verblijf: kaal(v) };
   }
 
   function noShow(supplier, vid) {
@@ -84,7 +102,7 @@ module.exports = (ctx) => {
     v.status = 'no-show';
     save();
     sseToSupplier(supplier.code, 'sync', { scope: 'receptie' });
-    return { ok: true, verblijf: v };
+    return { ok: true, verblijf: kaal(v) };
   }
 
   /* De digitale sleutel: een ingecheckte gast opent met de app zijn eigen
@@ -120,12 +138,6 @@ module.exports = (ctx) => {
   function receptie(supplier, datumIn) {
     const datum = isDatum(datumIn) ? datumIn : vandaag(supplier);
     const van = lijst().filter(v => v.supplierCode === supplier.code);
-    const kas = db.data.posSales[supplier.code] || [];
-    const openVan = naam => {
-      const open = kas.filter(s2 => s2.method === 'kamer' && !s2.settled && s2.room === naam);
-      return open.length ? Math.round(open.reduce((n, s2) => n + (s2.total || 0), 0) * 100) / 100 : 0;
-    };
-    const kaal = v => ({ id: v.id, ref: v.ref, codenaam: v.codenaam, roomName: v.roomName, aankomst: v.aankomst, vertrek: v.vertrek, nachten: v.nachten, personen: v.personen, totaal: v.totaal, notitie: v.notitie, status: v.status, openLast: openVan(v.roomName), zorg: v.zorg || null });
     const kamers = supplier.rooms || [];
     return {
       ok: true, datum,

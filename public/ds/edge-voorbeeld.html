@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="nl" data-ds="1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Uw programma · Parijs (voorbeeld)</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
+<script src="/shared/basis.js" defer></script>
+<script src="/ds/edge-voorbeeld.js" defer></script>
+</head>
+<!-- De Edge als tweede scherm (EDGE.md par. 15), op een voorbeeldscherm om
+     naast de mockups te leggen. Voorbeeldinhoud, geen echte gegevens en geen
+     echte partners; geen knop hier verstuurt of boekt iets. Elk deel met
+     data-ds-edge-context geeft de Edge een eigen inhoud zodra het in beeld
+     komt. Bewaakt door test/edge-scherm.e2e.js. -->
+<body class="ds-scherm ds-edge-ruimte" data-rtg-world="travel" data-ds-schermtype="detail">
+<header class="ds-kop">
+  <button class="ds-kop__actie" type="button" data-ds-zoek aria-label="Spring naar een functie"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
+  <a class="ds-kop__merk" href="/apps/app.html" aria-label="Naar RTG Vandaag">RTG</a>
+  <a class="ds-kop__actie" href="/apps/ik.html" aria-label="Uw account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></a>
+</header>
+<main>
+  <section data-ds-edge-context="Verder met uw reis" data-ds-edge-sub="Concept · Privé" aria-labelledby="programmaTitel">
+    <img class="ds-detail__beeld" src="/campagne/hero.jpg" alt="" data-ds-nadruk="gereedschap">
+    <div class="ds-detail__inhoud">
+      <p class="ds-meta">Uw reis · Parijs</p>
+      <h1 class="ds-titel ds-titel--scherm" id="programmaTitel">Uw programma</h1>
+      <p class="ds-meta">17 april · 2 reizigers · Concept</p>
+      <ul class="ds-lijst">
+        <li class="ds-lijst__rij"><span class="ds-lijst__tijd">09:30</span><span><span class="ds-lijst__titel">Transfer</span><span class="ds-lijst__tekst">Vertrektijd afstemmen</span></span></li>
+        <li class="ds-lijst__rij"><span class="ds-lijst__tijd">12:30</span><span><span class="ds-lijst__titel">Lunch</span><span class="ds-lijst__tekst">Voorkeur kiezen</span></span></li>
+        <li class="ds-lijst__rij"><span class="ds-lijst__tijd">16:00</span><span><span class="ds-lijst__titel">Atelierbezoek</span><span class="ds-lijst__tekst">Aanvraag voorbereiden</span></span></li>
+      </ul>
+      <label class="ds-veldlabel">Vertrektijd<input class="ds-invoer" id="vertrektijd" type="time" data-ds-edge-nodig="Vertrektijd"></label>
+      <label class="ds-veldlabel">Reisgezelschap<input class="ds-invoer" id="gezelschap" type="text" maxlength="80" autocomplete="off" data-ds-edge-nodig="Reisgezelschap"></label>
+      <button class="ds-knop ds-knop--primair ds-knop--breed" type="button" id="verzoekKnop" data-hoofdactie data-ds-actie="Verzoek voorbereiden">Verzoek voorbereiden</button>
+      <p class="ds-meta" id="verzoekStatus" data-ds-edge-status role="status">Nog niets verstuurd</p>
+    </div>
+  </section>
+
+  <section data-ds-edge-context="Maison Rive" data-ds-edge-sub="Verblijf · Parijs · 17 tot 20 april" aria-labelledby="verblijfTitel">
+    <img class="ds-detail__beeld" src="/campagne/palacio.jpg" alt="" data-ds-nadruk="gereedschap">
+    <div class="ds-detail__inhoud">
+      <p class="ds-meta">Verblijf · Parijs</p>
+      <h2 class="ds-titel ds-titel--scherm" id="verblijfTitel">Maison Rive</h2>
+      <p class="ds-meta">Een rustig verblijf, afgestemd op u.</p>
+      <ul class="ds-detail__gegevens">
+        <li class="ds-detail__gegeven"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>17 tot 20 april</li>
+        <li class="ds-detail__gegeven"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-5.5 6.5-5.5s6.5 1.9 6.5 5.500M16 5a3.5 3.5 0 0 1 0 6.500M18 14.800c2 .700 3.5 2.3 3.5 5.2"/></svg>2 reizigers · 3 nachten</li>
+        <li class="ds-detail__gegeven"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.500v.500"/></svg>Prijs en beschikbaarheid op aanvraag</li>
+      </ul>
+      <label class="ds-veldlabel">Uw voorkeur<input class="ds-invoer" id="voorkeur" type="text" maxlength="80" autocomplete="off" value="Rustige kamer" data-ds-edge-nodig="Uw voorkeur"></label>
+      <button class="ds-knop ds-knop--primair ds-knop--breed" type="button" id="verblijfKnop" data-hoofdactie data-ds-actie="Neem mee in aanvraag">Neem mee in aanvraag</button>
+      <p class="ds-meta" id="verblijfStatus" data-ds-edge-status role="status">Nog niets geboekt</p>
+      <button class="ds-knop ds-knop--stil ds-knop--breed" type="button" id="bewaarKnop" data-ds-actie="Bewaar voor later">Bewaar voor later</button>
+    </div>
+  </section>
+
+  <section data-ds-edge-context="Uw reisaanvraag" data-ds-edge-sub="Parijs · 17 tot 20 april · 2 reizigers" aria-labelledby="aanvraagTitel">
+    <div class="ds-detail__inhoud">
+      <p class="ds-meta">Concept · Privé</p>
+      <h2 class="ds-titel ds-titel--scherm" id="aanvraagTitel">Uw reisaanvraag</h2>
+      <ul class="ds-lijst">
+        <li class="ds-lijst__rij"><span></span><span class="ds-lijst__tekst">Bestemming</span><span class="ds-lijst__titel">Parijs</span></li>
+        <li class="ds-lijst__rij"><span></span><span class="ds-lijst__tekst">Data</span><span class="ds-lijst__titel">17 tot 20 april</span></li>
+        <li class="ds-lijst__rij"><span></span><span class="ds-lijst__tekst">Reizigers</span><span class="ds-lijst__titel">2</span></li>
+      </ul>
+      <label class="ds-veldlabel">Uw wensen<input class="ds-invoer" id="wensen" type="text" maxlength="160" autocomplete="off" data-ds-edge-nodig="Uw wensen"></label>
+      <p class="ds-meta">U deelt deze wensen met uw concierge.</p>
+      <button class="ds-knop ds-knop--primair ds-knop--breed" type="button" id="aanvraagKnop" data-hoofdactie data-ds-actie="Verstuur aanvraag">Verstuur aanvraag</button>
+      <p class="ds-meta" id="aanvraagStatus" data-ds-edge-status role="status">Dit is nog geen boeking.</p>
+    </div>
+  </section>
+</main>
+</body>
+</html>

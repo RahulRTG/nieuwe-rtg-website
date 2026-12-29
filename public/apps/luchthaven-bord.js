@@ -18,24 +18,27 @@
            L.veld('Soort', '<select class="ds-invoer" id="nSoort">' + L.opties([['vertrek'], ['aankomst']]) + '</select>') +
            L.veld('Categorie', '<select class="ds-invoer" id="nCat">' + L.opties([['lijn', 'lijnvlucht'], ['privejet', 'privejet'], ['helikopter', 'helikopter']]) + '</select>') +
            L.veld('Bestemming / herkomst', '<input class="ds-invoer" id="nBest" placeholder="Bestemming / herkomst" maxlength="60">') +
+           L.veld('Dag (leeg is vandaag)', '<input class="ds-invoer" id="nDag" type="date">') +
            L.veld('Tijd', '<input class="ds-invoer" id="nTijd" type="time" value="12:00">') +
            L.veld('Gate', '<select class="ds-invoer" id="nGate"></select>') + '</div>' +
           '<button class="ds-knop ds-knop--primair ds-taak__actie" type="button" id="nMaak" data-ds-actie="Op het bord">Op het bord</button>') +
-        '<ul class="ds-lijst" id="vlLijst"></ul>' + L.aiBlok('Bijv. welke kist verdient nu voorrang?');
+        L.veld('Vluchten vanaf (leeg is vandaag)', '<input class="ds-invoer" id="vlVanaf" type="date">') +
+        '<ul class="ds-lijst" id="vlLijst"></ul><p class="ds-meta" id="vlMeer"></p>' + L.aiBlok('Bijv. welke kist verdient nu voorrang?');
       L.koppelBasis();
       var vulPlekken = function () { $('#nGate').innerHTML = plekkenVoor($('#nCat').value).map(function (g) { return '<option>' + esc(g) + '</option>'; }).join(''); };
       vulPlekken();
       $('#nCat').addEventListener('change', vulPlekken);
+      $('#vlVanaf').addEventListener('change', laadVluchten);
       $('#nMaak').addEventListener('click', function () {
         stap(api('/api/lucht/vlucht/maak', { nummer: $('#nNr').value, soort: $('#nSoort').value, categorie: $('#nCat').value,
-          bestemming: $('#nBest').value, tijd: $('#nTijd').value, gate: $('#nGate').value })
+          bestemming: $('#nBest').value, datum: $('#nDag').value || undefined, tijd: $('#nTijd').value, gate: $('#nGate').value })
           .then(function () { meld('Op het bord.'); laadVluchten(); }));
       });
       laadVluchten();
     }
     function vluchtRegel(v, acties) {
       var stand = v.geannuleerd ? 'geannuleerd' : v.status;
-      var meta = [esc(v.tijd), esc(v.categorie), 'gate ' + esc(v.gate), esc(v.toestel)];
+      var meta = [L.dag(v.datum) + ' ' + esc(v.tijd), esc(v.categorie), 'gate ' + esc(v.gate), esc(v.toestel)];
       if (v.vertraging) meta.push('+' + v.vertraging.minuten + ' min · ' + esc(v.vertraging.reden));
       if (v.klaring) meta.push('klaring ' + esc(v.klaring.baan));
       if (v.band) meta.push('band ' + v.band);
@@ -45,29 +48,28 @@
         meta: meta.join(' · '), acties: acties, stand: esc(stand) });
     }
     function laadVluchten() {
-      stap(api('/api/lucht/bord', {}).then(function (r) {
+      stap(api('/api/lucht/bord', { vanaf: $('#vlVanaf').value }).then(function (r) {
+        $('#vlMeer').textContent = r.meer ? 'Er staan nog ' + r.meer + ' vluchten later. Kies een latere dag om ze te zien.' : '';
         $('#vlLijst').innerHTML = r.vluchten.length ? r.vluchten.map(function (v) {
           var naar = v.geannuleerd ? null : (v.soort === 'vertrek' ? vertrekStap(v) : aankomstStap(v));
           var acties = (naar ? knop('→ ' + naar, 'data-stap="' + v.id + '" data-naar="' + naar + '"', true) : '') +
-            (!v.geannuleerd && ['vertrokken', 'afgerond'].indexOf(v.status) < 0 ? knop('Vertraging', 'data-ver="' + v.id + '"') +
-              knop('Gate', 'data-gate="' + v.id + '"') + knop('Annuleer', 'data-ann="' + v.id + '"') : '');
+            (!v.geannuleerd && ['vertrokken', 'afgerond'].indexOf(v.status) < 0 ? knop('Gate', 'data-gate="' + v.id + '"') +
+              (['geland', 'bagage-op-band'].indexOf(v.status) < 0 ? knop('Vertraging', 'data-ver="' + v.id + '"') + knop('Annuleer', 'data-ann="' + v.id + '"') : '') : '');
           return vluchtRegel(v, acties);
         }).join('') : R.leegRegel('Geen vluchten op het bord.');
-        zetUit('vluchten', ['nummer', 'soort', 'categorie', 'bestemming', 'tijd', 'gate', 'status'],
-          r.vluchten.map(function (v) { return [v.nummer, v.soort, v.categorie, v.bestemming, v.tijd, v.gate, v.geannuleerd ? 'geannuleerd' : v.status]; }));
+        zetUit('vluchten', ['datum', 'nummer', 'soort', 'categorie', 'bestemming', 'tijd', 'gate', 'status'],
+          r.vluchten.map(function (v) { return [v.datum, v.nummer, v.soort, v.categorie, v.bestemming, v.tijd, v.gate, v.geannuleerd ? 'geannuleerd' : v.status]; }));
         klik('#vlLijst', '[data-stap]', function (b) { stap(api('/api/lucht/vlucht/status', { id: b.dataset.stap, status: b.dataset.naar }).then(function () { meld('Bijgewerkt.'); laadVluchten(); })); });
-        klik('#vlLijst', '[data-ver]', function (b) {
-          var m = w.prompt('Hoeveel minuten vertraging?', '30'); if (!m) return;
-          var reden = w.prompt('Reden (komt op het bord):', 'late aankomst toestel') || '';
-          stap(api('/api/lucht/vlucht/vertraag', { id: b.dataset.ver, minuten: m, reden: reden }).then(function () { meld('Vertraging op het bord.'); laadVluchten(); }));
-        });
+        var vertraag = L.vertraging({ lijst: r.vluchten, vraag: 'Hoeveel minuten vertraging? Met een min ervoor gaat er af.', reden: 'Reden (komt op het bord):', voorbeeld: 'late aankomst toestel', klaar: 'Vertraging op het bord.', laad: laadVluchten });
+        klik('#vlLijst', '[data-ver]', function (b) { vertraag(b.dataset.ver); });
         klik('#vlLijst', '[data-gate]', function (b) {
           var g = w.prompt('Nieuwe gate (' + L.C().gates.join(', ') + '):', L.C().gates[0]); if (!g) return;
           stap(api('/api/lucht/vlucht/gate', { id: b.dataset.gate, gate: g }).then(function () { meld('Gate gewijzigd.'); laadVluchten(); }));
         });
         klik('#vlLijst', '[data-ann]', function (b) {
-          if (!w.confirm('Deze vlucht annuleren?')) return;
-          stap(api('/api/lucht/vlucht/status', { id: b.dataset.ann, status: 'geannuleerd' }).then(function () { meld('Geannuleerd.'); laadVluchten(); }));
+          var v = r.vluchten.find(function (x) { return x.id === b.dataset.ann; });
+          if (!w.confirm('Vlucht ' + v.nummer + ' naar ' + v.bestemming + ' op ' + L.dag(v.datum) + ' om ' + v.tijd + ' annuleren?')) return;
+          stap(api('/api/lucht/vlucht/status', { id: b.dataset.ann, status: 'geannuleerd' }).then(L.gedaan('Geannuleerd.')).then(laadVluchten));
         });
       }));
     }
@@ -82,7 +84,7 @@
         var actief = r.vluchten.filter(function (v) { return !v.geannuleerd && v.status !== 'vertrokken'; });
         $('#drLijst').innerHTML = actief.length ? actief.map(function (v) {
           var open = v.draai.taken.filter(function (t) { return !t.klaar; }).length;
-          return item({ aandacht: !v.draai.klaar, kop: esc(v.nummer) + ' · ' + esc(v.bestemming) + ' · ' + esc(v.tijd),
+          return item({ aandacht: !v.draai.klaar, kop: esc(v.nummer) + ' · ' + esc(v.bestemming) + ' · ' + L.dag(v.datum) + ' ' + esc(v.tijd),
             meta: v.draai.taken.filter(function (t) { return t.klaar; }).map(function (t) { return esc(t.taak) + ' ✓'; }).join(' · '),
             acties: v.draai.taken.filter(function (t) { return !t.klaar; }).map(function (t) { return knop(esc(t.taak), 'data-vl="' + v.id + '" data-taak="' + esc(t.taak) + '"'); }).join(''),
             stand: v.draai.klaar ? 'draai rond' : open + ' taken open' });
@@ -106,7 +108,7 @@
         $('#toLijst').innerHTML = wacht.length ? wacht.map(function (v) {
           var keuze = v.categorie === 'helikopter' ? L.C().helipads : L.C().banen;
           var kan = !v.klaring && v.status === 'boarding';
-          return item({ aandacht: kan, kop: esc(v.nummer) + ' · ' + esc(v.tijd) + ' · ' + esc(v.status) + (v.categorie === 'helikopter' ? ' · helikopter' : ''),
+          return item({ aandacht: kan, kop: esc(v.nummer) + ' · ' + L.dag(v.datum) + ' ' + esc(v.tijd) + ' · ' + esc(v.status) + (v.categorie === 'helikopter' ? ' · helikopter' : ''),
             meta: v.klaring ? 'klaring ' + esc(v.klaring.baan) : v.status === 'boarding' ? 'wacht op klaring' : 'nog niet aan het boarden',
             acties: kan ? keuze.map(function (b) { return knop('Klaring ' + esc(b), 'data-kl="' + v.id + '" data-baan="' + esc(b) + '"', true); }).join('') : '' });
         }).join('') : R.leegRegel('Geen vertrekkers in de wacht.');

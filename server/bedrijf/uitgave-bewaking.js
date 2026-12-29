@@ -4,7 +4,7 @@ const rollen = require('./rollen-beleid');
 const hash = x => crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const iban = x => String(x || '').replace(/\s/g, '').toUpperCase();
 const nummer = x => String(x || '').trim().normalize('NFKC').toUpperCase();
-// Een rekening en factuurnummer vormen een exacte controle binnen de werkruimte.
+// Een rekening of expliciet contract met factuurnummer vormt een exacte controle binnen de werkruimte.
 // Een vrije leveranciersnaam identificeert geen rechtspersoon.
 function dubbel(w, invoer) {
   const rekening = iban(invoer.iban), factuur = nummer(invoer.factuur);

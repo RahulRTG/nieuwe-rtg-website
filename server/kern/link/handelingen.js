@@ -54,11 +54,15 @@ function registreer(def) {
   eis(typeof def.doe === 'function', def.id + ': `doe` voert hem uit');
   /* De drie die MOGEN ontbreken, maar geen half werk mogen zijn: `neem` leest
      wat de aanvaarder zelf invult (een bedrag binnen een maximum), `nog` zegt of
-     datgene waar de code aan hangt nog leeft, en `voorUitgever` is wat alleen de
+     datgene waar de code aan hangt nog leeft (boolean of Promise<boolean>;
+     alleen true laat door), en `voorUitgever` is wat alleen de
      maker terugkrijgt. Staat er iets anders dan een functie, dan is dat een
      tikfout die anders pas bij het eerste gebruik opvalt. */
-  for (const naam of ['neem', 'nog', 'voorUitgever'])
+  for (const naam of ['neem', 'nog', 'voorUitgever', 'inspect'])
     eis(def[naam] === undefined || typeof def[naam] === 'function', def.id + ': `' + naam + '` moet een functie zijn (of ontbreken)');
+  eis(def.alleenInspectie === undefined || typeof def.alleenInspectie === 'boolean', def.id + ': alleenInspectie is boolean');
+  eis(!def.alleenInspectie || typeof def.inspect === 'function', def.id + ': inspectie vereist een actuele bronprojectie');
+  eis(!def.inspect || def.alleenInspectie === true, def.id + ': inspectie verleent geen uitvoeringsrecht');
   register.set(def.id, Object.freeze({ ...def }));
   return def.id;
 }

@@ -37,7 +37,7 @@
       el('agGo').textContent = T('access.portal.continue','Ga verder');
       if (view === 'welcome') {
         title.textContent = T('access.portal.welcome_intro','Welkom bij');
-        title.appendChild(document.createElement('br'));
+        title.append(' ', document.createElement('br'));
         const brand = document.createElement('em'); brand.textContent=T('access.portal.brand','RTG.'); title.appendChild(brand);
         el('agZin').textContent = T('access.portal.one_place_for_life_travel_work_and_opportunity','Eén account voor RTG, Connect, Travel en Work.');
       } else if (view === 'register') {

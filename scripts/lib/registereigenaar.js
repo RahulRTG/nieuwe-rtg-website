@@ -109,11 +109,15 @@ const EIGENAAR = {
     waarom: 'npm run contextdoorgifte schrijft het (met de ratel onder `ratel`); test/contextdoorgifte-server.test.js houdt een deelronde ertegen.' },
   'TRUST_EVIDENCE_PLANE.json': { schrijver: 'scripts/trust-evidence-plane.js',
     waarom: 'npm run trust:manifest schrijft het; keuringsregel 74 (scripts/check.js) eist dat het bij de uitvoerbare kern hoort.' },
+  'SECURITYOS.json': { schrijver: 'scripts/securityos.js',
+    waarom: 'npm run securityos:inventaris schrijft hem en --controle vergelijkt hem byte voor byte met een verse inventaris; ' +
+      'het pad loopt daar via een hulpfunctie, dus de detectie ziet de schrijver niet' },
   'CRYPTOGRAFIE.json': { schrijver: 'scripts/cryptografie.js',
     waarom: 'npm run cryptografie schrijft het uit de bron en scripts/lib/cryptografie-indeling.js; keuringsregel 79 (scripts/check.js) eist dat het gelijkloopt en dat elk gebruik een regel in die indeling heeft.' },
   'TOEZEGKLASSEN.json': { handmatig: true, lezer: 'scripts/lib/toezegklassen.js',
     waarom: 'Handgeschreven besluitbestand van de inventaris (AFBOUWPROGRAMMA.md): afgewezen en extern zijn een oordeel en geen markering. scripts/lib/toezegklassen.js leest het en schrijft het niet; test/toezegklassen.test.js houdt elk citaat tegen zijn document.' },
   'ONTWERPSYSTEEM.md': { soort: 'BRON', waarom: 'Handgeschreven eigenaarsbesluit en architectuur van het RTG Design System (19 oktober 2026); scripts/ontwerpsysteem.js en test/ontwerpsysteem.test.js leveren het bewijs.' },
+  'SYSTEEMWETTEN.md': { soort: 'BRON', waarom: 'Handgeschreven technische nulmeting en architectuur van het gedeelde systeemwetten-fundament (gezag, frictie, droogloop, idempotentie, zegelketen); test/systeemwetten-fundament.test.js levert het uitvoerbare bewijs.' },
   'TRAVELOS-MIGRATIE.md': { soort: 'BRON', waarom: 'Handgeschreven werkdossier van de TravelOS-migratie (nulmeting, batches, open punten); de browsertoetsen per scherm leveren het bewijs.' },
   'KOPPELPOORT.md': { soort: 'BRON', waarom: 'Handgeschreven architectuur- en partnerplan voor externe ontwikkelaars (OAuth 2.1 + PKCE, capabilities, 0% commissie); goedgekeurd als bronplan in PR #801.' },
   'OPEN-PLANNEN.md': { soort: 'BRON', waarom: 'Handgeschreven hoofdindex van nog niet uitgevoerde plannen in de repository; de gelinkte bronbestanden worden bewaakt door test/adressen.test.js.' },
@@ -136,6 +140,16 @@ const EIGENAAR = {
   'RTG-LOOP-FABRIC-VERTICAL-SLICE.md': { soort: 'BRON', waarom: 'Handgeschreven beschrijving van de verticale slice (#502).' },
   'MENSGROND.json': { schrijver: 'scripts/mensgrond.js',
     waarom: 'De gesloten lijst mensgronden woont in scripts/lib/mensgrond.js; deze meter legt hem naast de effecten, de bodem, de mandaatgrammatica en de herstelregisters, en is de enige schrijver.' },
+  /* Verklaard op 22 december 2026. Tot de proefdraai van de Slotsuite schreef
+     scripts/slotsuite.js dit bestand zelf in de wortel, en detecteer() vond
+     die schrijver. Sindsdien landt het rapport in de map van de ronde, buiten
+     de repository, zodat een ronde de werkboom niet vuil achterlaat; het
+     bestand in de wortel is het geheugen dat de volgende ronde terugleest, en
+     komt er alleen als een mens het rapport van een ronde daar neerzet en
+     vastlegt. De inhoud blijft dus van de Slotsuite, maar een meting van de
+     bron ziet de schrijver niet meer: vandaar verklaard en niet gemeten. */
+  'RAPPORT-SLOTSUITE.md': { schrijver: 'scripts/slotsuite.js',
+    waarom: 'Het rapport van een ronde van de Slotsuite (schrijfRapport), door een mens uit de map van de ronde in de repository gezet als geheugen voor de volgende ronde; scripts/slotsuite.js schrijft de inhoud en leest hem terug (GEHEUGEN), maar schrijft niet meer in de werkboom.' },
   /* Uit ONVERKLAARDE_BOTSING gehaald op 28 september 2026, toen een verse
      outputproef voor het eerst een instrument in zijn stempel droeg. De reden
      staat in de kop van scripts/outputband.js zelf en is hier niet verzonnen. */

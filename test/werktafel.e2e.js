@@ -23,6 +23,7 @@
 
    Draait alleen waar Playwright beschikbaar is; anders overgeslagen.
    Draai: npm run e2e */
+const { edgeUit } = require('./lib/edge-uit');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { startServer, stop, letOpFouten, laadPlaywright, browserOpties, geenBrowser, wachtOpRust, wachtTot, pasAppAdres } = require('./helper');
@@ -137,9 +138,9 @@ const stand = () => {
       return b ? Math.round(b.getBoundingClientRect().height) : null; })(),
     balkVanaf: (() => { const b = document.querySelector('.cmd-balk');
       return b ? Math.round(b.getBoundingClientRect().top) : null; })(),
-    edgeOnder: (() => { const b = document.querySelector('.rtg-adaptive-bar,.rtg-adaptive-edge');
+    edgeOnder: (() => { const b = document.querySelector('.ds-edge--gast .ds-edge__mond');
       return b ? Math.round(b.getBoundingClientRect().height) : null; })(),
-    edgeVanaf: (() => { const b = document.querySelector('.rtg-adaptive-bar,.rtg-adaptive-edge');
+    edgeVanaf: (() => { const b = document.querySelector('.ds-edge--gast .ds-edge__mond');
       return b ? Math.round(b.getBoundingClientRect().top) : null; })(),
     chips: [...document.querySelectorAll('.cmd-balkblad')]
       .map(x => x.textContent + (x.classList.contains('actief') ? '*' : '')),
@@ -317,10 +318,12 @@ test('werktafel: niet over de ondertekening heen, en hij begint leeg',
     assert.equal(smalBlad.bladVanaf, smalBlad.tabTop + smalBlad.tabHoogte,
       'het blad begint direct onder de gedeelde tabstrip');
     assert.equal(smalBlad.balk, 0, 'Command heeft geen eigen zichtbare balk');
-    assert.equal(smalBlad.edgeOnder, 64, 'de ene compacte Edge draagt de bediening');
-    assert.ok(smalBlad.edgeVanaf > 0, 'Edge staat binnen het scherm');
-    assert.ok(844 - smalBlad.bladTotOnder <= smalBlad.edgeVanaf,
-      'het blad blijft boven de gedeelde Edge: ' + JSON.stringify(smalBlad));
+    /* In rust draagt alleen het lippenmerk de bediening (EDGE.md par. 15). Het
+       staat los op het blad, dat eronder doorloopt tot de onderrand: een strook
+       ertussen is precies het tweede meubel dat hier niet hoort. */
+    assert.ok(smalBlad.edgeOnder >= 44, 'de lippen zijn raakbaar: ' + JSON.stringify(smalBlad));
+    assert.ok(smalBlad.edgeVanaf > smalBlad.bladVanaf && smalBlad.edgeVanaf + smalBlad.edgeOnder <= 844, 'de lippen staan binnen het scherm');
+    assert.equal(smalBlad.bladTotOnder, 0, 'het blad loopt door tot de onderrand: ' + JSON.stringify(smalBlad));
     assert.deepEqual(smalBlad.chips, ['Vandaag*'], 'de balk hoort te tonen waar je bent');
     assert.equal(smalBlad.sluitknop, true, 'met een weg-hier ernaast');
 
@@ -330,20 +333,12 @@ test('werktafel: niet over de ondertekening heen, en hij begint leeg',
        ook een vierde wereld bij gekomen. Wat de bewering doet is onveranderd:
        de LADE en de RAIL horen hetzelfde aanbod te dragen, want anders krijgt
        een telefoon minder deuren dan een computer. */
-    /* Het mobiele contract heeft nu één zichtbare commandocentrum-eigenaar.
-       De oude Edge/Command-bron blijft verborgen in de DOM voor bestaande
-       handlers; de volgende stap toetst de zichtbare route zelf. */
-    /* Het zichtbare mobiele oppervlak is nu het Persoonlijk commandocentrum.
-       De oude Edge-menurij blijft als verborgen bron voor bestaande handlers
-       in de DOM, maar is geen tweede klikdoel meer. De route naar de actuele
-       wereldkeuze loopt via de zichtbare commandocentrumknop en "Acties op dit
-       scherm" in dezelfde Adaptive Edge-sheet. */
-    const centrum = page.locator('.ds-edge-command');
-    assert.equal(await centrum.isVisible(), true, 'het mobiele commandocentrum hoort zichtbaar te zijn');
-    await centrum.getByRole('button', { name: 'Open persoonlijk commandocentrum' }).click();
-    const dialoog = page.locator('.ds-edge-command__dialog[open]');
-    await dialoog.waitFor({ state: 'visible', timeout: 10000 });
-    await dialoog.getByRole('button', { name: 'Acties op dit scherm' }).click();
+    /* Onderaan staat één Edge: die van het Design System, als gast (EDGE.md
+       par. 15.2). De oude Edge-menurij blijft als verborgen bron voor bestaande
+       handlers in de DOM, maar is geen tweede klikdoel. */
+    const balk = page.locator('.ds-edge--gast .ds-edge__balk');
+    assert.equal(await page.locator('.ds-edge--gast .ds-edge__mond').isVisible(), true, 'de Edge hoort zichtbaar te zijn');
+    await edgeUit(page); await balk.locator('[data-ds-edge="acties"]').click();
     await page.waitForSelector('.rtg-adaptive-sheet[aria-hidden="false"]', { state: 'visible', timeout: 10000 });
     const actueleActies = await page.evaluate(() => ({
       werelden: document.querySelectorAll('.cmd-nav button[data-url]').length,
@@ -660,7 +655,7 @@ test('na inloggen landt een lid rechtstreeks op de lege wereldkiezer',
     await page.goto(srv.base + '/apps/app.html?pas=rtg', { waitUntil: 'domcontentloaded', timeout: 45000 });
     await page.waitForSelector('#rtgCommand[data-stand="open"] .cmd-leeg', { timeout: 20000 });
     await page.waitForFunction(() => {
-      const b = document.querySelector('.rtg-adaptive-bar,.rtg-adaptive-edge');
+      const b = document.querySelector('.ds-edge--gast .ds-edge__mond');
       return document.styleSheets.length > 0 && b && b.getBoundingClientRect().height > 0;
     }, null, { timeout: 20000 });
 
@@ -677,9 +672,9 @@ test('na inloggen landt een lid rechtstreeks op de lege wereldkiezer',
         bladen: document.querySelectorAll('.ds-command-pane').length,
         gateVerborgen: getComputedStyle(document.getElementById('gate')).display === 'none',
         appActief: document.getElementById('app').classList.contains('active'),
-        balk: Math.round(document.querySelector('.rtg-adaptive-bar,.rtg-adaptive-edge').getBoundingClientRect().height),
-        balkRuw: document.querySelector('.rtg-adaptive-bar,.rtg-adaptive-edge').getBoundingClientRect().height,
-        balkStijl: getComputedStyle(document.querySelector('.rtg-adaptive-bar,.rtg-adaptive-edge')).height,
+        balk: Math.round(document.querySelector('.ds-edge--gast .ds-edge__mond').getBoundingClientRect().height),
+        balkRuw: document.querySelector('.ds-edge--gast .ds-edge__mond').getBoundingClientRect().height,
+        balkStijl: getComputedStyle(document.querySelector('.ds-edge--gast .ds-edge__mond')).height,
         uitnodiging: getComputedStyle(document.querySelector('.cmd-balkbladen'), '::after').content,
       };
     });
@@ -710,7 +705,8 @@ test('na inloggen landt een lid rechtstreeks op de lege wereldkiezer',
       'er staat geen ingang in gewone taal');
     /* WAT DEZE REGEL BEWAAKT is dat er ONDERAAN NIETS ANDERS STAAT: een tweede
        rij, een tabbalk of een teruggekeerd springboard maakt deze strook meteen
-       ~96px of meer. De compacte mobiele Edge is CSS-vast op 64px.
+       ~96px of meer. In rust staan er alleen de lippen, CSS-vast op 44px, en is
+       de strook met Home, Werelden, Acties en Menu weg (EDGE.md par. 15).
 
        Waarom het geen `equal(48)` meer is: op 26 augustus 2026 zakte deze toets
        in de CI op "47 !== 48" -- een verschil van een pixel in een gemeten
@@ -720,9 +716,10 @@ test('na inloggen landt een lid rechtstreeks op de lege wereldkiezer',
        bovendien niet de taak van deze toets: die staat in scripts/raakvlakkeuring.js
        en wordt over elk scherm gemeten. Zakt hij toch nog, dan zegt de melding
        nu ook WAT er stond. */
-    assert.ok(geland.balk >= 63 && geland.balk <= 65,
-      'onderaan hoort alleen de compacte mobiele Edge te staan (64px), gemeten: ' + geland.balk +
+    assert.ok(geland.balk >= 43 && geland.balk <= 45,
+      'onderaan hoort alleen het lippenmerk van de Edge te staan (44px), gemeten: ' + geland.balk +
       ' (ruw ' + geland.balkRuw + ', computed ' + geland.balkStijl + ')');
+    assert.equal(await page.locator('.ds-edge__balk:visible, .rtg-adaptive-bar:visible, .cmd-balk:visible').count(), 0, 'in rust staat er geen balk');
     assert.match(geland.uitnodiging, /Kies een wereld/);
 
     /* DE TWEEDE HELFT: hetzelfde lid, nu met twee bladen in zijn geheugen.

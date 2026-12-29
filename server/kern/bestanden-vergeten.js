@@ -30,6 +30,10 @@ module.exports = function maakBestandenVergeten({ borden, bestandenMap, codenaam
       }
       delete alle['lid:' + key];
     }
+    // een Drop-overdracht op het bord van een ander noemt hem ook, met zijn codenaam
+    for (const bord of Object.values(alle)) {
+      for (const [id, r] of Object.entries((bord && bord.dropIntents) || {})) if (r && (r.recipient === key || r.owner === key)) delete bord.dropIntents[id];
+    }
     const code = codenaamVan(key);
     let ontdeeld = 0;
     if (code) {

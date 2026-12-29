@@ -35,7 +35,7 @@ function boardroomBaas(key) {
   return eigenaar.isEigenaar(accounts, u);
 }
 function magBoardroom(key) {
-  return boardroomBaas(key) || (!!key && boardroomLijst().some(t => t.key === key));
+  return boardroomBaas(key) || (!!key && eigen.kijk('boardroomToegang').some(t => t.key === key));
 }
 function boardroomAuth(req, res, next) {
   officeAuth(req, res, () => {

@@ -9,7 +9,7 @@
 
 module.exports = ({ db, bewerkCollectie, crypto,
   nu = () => new Date().toISOString(), vandaag = () => new Date().toISOString().slice(0, 10) }) => {
-  const t = require('./boarding-pass-toegang')({ crypto, nu });
+  const t = require('./boarding-pass-toegang')({ crypto, nu }), R = require('./order-regels');
 
   function metLuchthaven(werk) {
     const pasToe = bron => {
@@ -22,23 +22,24 @@ module.exports = ({ db, bewerkCollectie, crypto,
     return bewerkCollectie('luchthaven', pasToe);
   }
 
-  const actiefVlucht = v => v && !['vertrokken', 'afgerond', 'geannuleerd'].includes(v.status);
+  const actiefVlucht = v => v && !R.GESLOTEN.includes(v.status);
   function vluchtReden(v) {
     if (!v) return 'vlucht-ontbreekt';
     if (v.status === 'geannuleerd') return 'vlucht-geannuleerd';
     if (v.status === 'vertrokken' || v.status === 'afgerond') return 'vlucht-gesloten';
-    if (v.datum !== vandaag()) return 'verkeerde-reisdag';
+    /* Vertraagd tot na middernacht: de pas geldt door tot de dag waarop hij gaat. */
+    if (vandaag() < v.datum || vandaag() > t.reisdag(v)) return 'verkeerde-reisdag';
     return null;
   }
   function passPubliek(b, v) {
     return { id: b.pass_id, naam: b.codenaam, vlucht: v.nummer,
-      bestemming: v.bestemming, datum: v.datum, tijd: v.tijd,
+      bestemming: v.bestemming, datum: t.reisdag(v), tijd: v.tijd,
       gate: v.gate, stoel: b.stoel };
   }
   function boekingPubliek(l, b) {
     const v = t.vindVlucht(l, b.vluchtId);
     if (!v) return null;
-    return { id: b.id, status: b.status, stoel: b.stoel, pass: t.publiek(b),
+    return { id: b.id, reiziger: b.reiziger || 1, status: b.status, stoel: b.stoel, pass: t.publiek(b),
       vluchtId: v.id,
       koffers: l.koffers.filter(k => k.boekingId === b.id)
         .map(k => ({ tag: k.tag, status: k.status, band: k.band })) };
@@ -62,14 +63,17 @@ module.exports = ({ db, bewerkCollectie, crypto,
       if (!v || v.soort !== 'vertrek') return { status: 404, error: 'Vlucht niet gevonden.' };
       if (!['gepland', 'inchecken'].includes(v.status))
         return { status: 409, error: 'Deze vlucht is niet meer te boeken (' + v.status + ').' };
+      /* Staat er een prijs en een aantal stoelen op, dan is de order (./orders)
+         de enige weg: anders neemt deze deur plaatsen in buiten de telling om. */
+      if (v.verkoop) return { status: 409, error: 'Deze vlucht boekt u als order, met prijs en aantal reizigers.' };
       if (l.boekingen.some(b => b.key === key && b.vluchtId === v.id && b.status !== 'geannuleerd'))
-        return { status: 409, error: 'Je staat al op deze vlucht.' };
+        return { status: 409, error: 'U staat al op deze vlucht.' };
       const b = { id: t.nieuwId('bk'), vluchtId: v.id, key,
         codenaam: String(codenaam || 'Reiziger').slice(0, 60), status: 'geboekt',
         stoel: null, koffers: 0, pass_id: null, toegang: null,
         pass_historie: [], pass_claims: [], at: nu() };
       l.boekingen.unshift(b);
-      if (l.boekingen.length > 50000) l.boekingen.length = 50000;
+      R.snoei(l);
       return { status: 200, ok: true, boekingId: b.id, vluchtId: v.id, statusBoeking: b.status };
     });
   }
@@ -83,7 +87,7 @@ module.exports = ({ db, bewerkCollectie, crypto,
       if (v.status === 'gepland') return { status: 409, error: 'Het inchecken voor ' + v.nummer + ' is nog niet open.' };
       if (v.status !== 'inchecken') return { status: 409, error: 'Het inchecken voor ' + v.nummer + ' is gesloten (' + v.status + ').' };
       if (b.status === 'ingecheckt') return { status: 409,
-        error: 'Je bent al ingecheckt. De eenmalige code wordt niet opnieuw getoond; roteer de pass als zij verloren is.' };
+        error: 'U bent al ingecheckt. De eenmalige code wordt niet opnieuw getoond; roteer de pass als zij verloren is.' };
       if (b.status !== 'geboekt') return { status: 409, error: 'Deze boeking kan niet worden ingecheckt (' + b.status + ').' };
       const stoelen = l.boekingen.filter(x => x.vluchtId === v.id && x.stoel).length;
       b.stoel = (Math.floor(stoelen / 6) + 1) + 'ABCDEF'[stoelen % 6];
@@ -115,8 +119,8 @@ module.exports = ({ db, bewerkCollectie, crypto,
       const rotatie = hoogsteRotatie(b);
       if (!Number.isSafeInteger(Number(verwachteRotatie)) || Number(verwachteRotatie) !== rotatie)
         return { status: 409, error: 'De boarding pass is intussen gewijzigd. Vernieuw Mijn vluchten.' };
-      /* Roteren en niet vernieuwen: de pas geldt tot het einde van de reisdag,
-         en een verse code voor een verloren pas krijgt die dag en niet meer.
+      /* Roteren en niet vernieuwen: een verse code voor een verloren pas houdt
+         het einde van de oude, en krijgt er niets bij.
          Ook het gebruik telt door (kern/bearercode-keten.js). Alleen een
          gemigreerde boeking zonder actuele toegang krijgt een eerste uitgifte. */
       let gemaakt;
@@ -169,9 +173,14 @@ module.exports = ({ db, bewerkCollectie, crypto,
     });
   }
 
-  function mijnUit(l, key) {
+  function mijnUit(l, key, ook) {
     const boekingen = [];
-    for (const b of l.boekingen.filter(x => x.key === key).slice(0, 20)) {
+    /* Wat door een wijziging van de order verviel, verdwijnt uit beeld, tenzij er
+       nog koffers op staan, of het lid juist hiernaar vraagt (`ook`). */
+    const zichtbaar = x => x.key === key && (!x.vervangenDoor || x.id === ook || l.koffers.some(k => k.boekingId === x.id));
+    /* Wat nog loopt gaat voor: oude annuleringen mogen een reis niet verdringen. */
+    const mijn = l.boekingen.filter(zichtbaar), los = b => b.status === 'geannuleerd';
+    for (const b of mijn.filter(x => !los(x)).concat(mijn.filter(los).slice(0, 200))) {
       const p = boekingPubliek(l, b);
       if (p) boekingen.push(p);
     }
@@ -182,10 +191,10 @@ module.exports = ({ db, bewerkCollectie, crypto,
       ? db.data.luchthaven : { vluchten: [], boekingen: [], koffers: [] };
     return mijnUit(l, key);
   }
-  const mijnVeilig = key => metLuchthaven(l => mijnUit(l, key));
+  const mijnVeilig = (key, ook) => metLuchthaven(l => mijnUit(l, key, ook));
   const migreerAlles = () => metLuchthaven((_l, aantal) => ({ gewijzigd: aantal > 0, aantal }));
 
-  return { boek, incheck, roteer, intrekken, controleerEnClaim, loungeIn,
+  return { metLuchthaven, boek, incheck, roteer, intrekken, controleerEnClaim, loungeIn,
     annuleerVlucht, mijn, mijnVeilig, migreerAlles, boekingPubliek,
     nieuwBoekingId: () => t.nieuwId('bk'), toegang: t };
 };

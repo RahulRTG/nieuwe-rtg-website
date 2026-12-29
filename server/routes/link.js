@@ -18,22 +18,34 @@
    routes/code.js: elke rol mag hier komen (een lid, een zaak, een medewerker,
    het kantoor), maar wat hij te zien krijgt hangt af van wie hij is. Zonder
    geldige sessie is het 401 -- kern/link/wie.js doet die controle op het token
-   zelf en niet op de vorm van de kop. */
-module.exports = (kern) => {
+   zelf en niet op de vorm van de kop. Een lid gaat daarna door de bestaande
+   ledenpoort, zodat een domeininspectie de actuele bevoegdheid kan herlezen. */
+module.exports = (kern, { workspaceContinuityInspect } = {}) => {
   const { app, express, auth, geenGast, liveCodename, supplierAuth, resolveSession, sessionFor,
           linkLos, linkKoppelingen, linkWieId, linkCapMaak, linkCapAanvaard, linkCapTrek } = kern;
   const wieScant = require('../kern/link/wie')({ sessionFor, resolveSession });
+  const continuityContext = req => require('../lib/workspace-continuity-link-context')(req, workspaceContinuityInspect);
+
+  const documentContext = req => ({ key: req.session.key, sessionBinding: req.documentSessionBinding,
+    authority: () => req.lidAuthority('/api/bestanden/drop/inspect') });
 
   /* Wat een mens intypt of scant. 4 kB is ruim: een RTG-code is hooguit
      honderdvijftig tekens, en alles daarboven is geen code maar een poging. */
   app.post('/api/link/los', express.json({ limit: '4kb' }), async (req, res) => {
     const wie = wieScant(req);
     if (!wie) return res.status(401).json({ error: 'Niet ingelogd.' });
-    const r = await linkLos(wie, req.body && req.body.tekst);
-    if (r.error) return res.status(r.status || 400).json({ error: r.error, soort: r.soort || undefined });
-    res.json({ type: r.type, wat: r.wat, vorm: r.vorm, onderwerp: r.onderwerp,
-      bevestiging: r.bevestiging, bevestigingVervalt: r.bevestigingVervalt,
-      intenties: r.intenties });
+    const resolve = async scanner => {
+      res.set('Cache-Control', 'no-store');
+      const r = await linkLos(scanner, req.body && req.body.tekst);
+      if (r.error) return res.status(r.status || 400).json({ error: r.error, soort: r.soort || undefined });
+      res.json({ type: r.type, wat: r.wat, vorm: r.vorm, onderwerp: r.onderwerp,
+        bevestiging: r.bevestiging, bevestigingVervalt: r.bevestigingVervalt,
+        intenties: r.intenties });
+    };
+    if (wie.soort !== 'lid') return resolve(wie);
+    return auth(req, res, () => resolve({ ...wie,
+      key: req.session.account ? req.session.key : wie.key,
+      documentContext: documentContext(req), continuityContext: continuityContext(req) }));
   });
 
   /* MIJN KOPPELINGEN (LINK.md par. 4, stap 6). Alleen van jezelf: er gaat geen
@@ -57,7 +69,8 @@ module.exports = (kern) => {
 
   /* ---------- de capability (kern/link/cap.js) ----------
 
-     DEZE DRIE STAAN ACHTER `auth` EN DE VORIGE TWEE NIET, en dat verschil is
+     DEZE DRIE STAAN ALTIJD ACHTER `auth`; bij oplossen leent alleen de
+     ledenrol die poort, terwijl koppelingen alleen de scanrol leest. Dat verschil is
      geen slordigheid. Kijken wat een code is, doet iedereen die onze app open
      heeft: een zaak aan de kassa, een medewerker op de vloer, een lid. Een
      capability MAKEN of AANVAARDEN is een handeling op naam van een mens -- er
@@ -69,7 +82,7 @@ module.exports = (kern) => {
      twee namen voor hetzelfde ding over twee apps is hoe de volgende die dit
      leest het weer fout doet. */
   const alsLid = (req) => ({ soort: 'lid', key: req.session.key,
-    codenaam: liveCodename(req.session), sessie: req.session });
+    codenaam: liveCodename(req.session), sessie: req.session, documentContext: documentContext(req), continuityContext: continuityContext(req) });
 
   // een code maken die een handeling draagt (welke, zegt het register)
   app.post('/api/link/cap/maak', auth, async (req, res) => {

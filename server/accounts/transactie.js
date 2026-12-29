@@ -133,7 +133,7 @@ function begin() {
   try {
     // secure_delete: per verbinding, dus ook hier (zie ./index.js)
     db.exec('PRAGMA busy_timeout=0; PRAGMA secure_delete=ON; PRAGMA foreign_keys=ON; BEGIN IMMEDIATE');
-    tx = { ctx, db, afgerond: false, toegepast: false,
+    tx = { ctx, db, afgerond: false, toegepast: false, lezingen: new Map(),
       volgers: [maakVolgers(db, 'users', 'rtg_users'),
         maakVolgers(db, 'supplier_staff', 'rtg_staff')] };
     actief = tx;
@@ -149,10 +149,13 @@ function begin() {
     if (tx.timer.unref) tx.timer.unref();
     const deelnemer = {
       naam: 'accounts',
-      heeftWerk: () => !tx.afgerond && tx.volgers.some(v =>
-        tx.db.prepare(`SELECT 1 AS ja FROM ${q(v.prefix + '_geraakt')} LIMIT 1`).get()),
+      heeftWerk: () => !tx.afgerond && (tx.lezingen.size > 0 || tx.volgers.some(v =>
+        tx.db.prepare(`SELECT 1 AS ja FROM ${q(v.prefix + '_geraakt')} LIMIT 1`).get())),
       pasToe: async client => {
         const lijst = tx.volgers.flatMap(v => wijzigingenVan(tx, v));
+        for (const lezing of tx.lezingen.values()) {
+          if (!lijst.some(w => w.tabel === lezing.tabel && w.id === lezing.id)) lijst.push(lezing);
+        }
         if (!lijst.length) return { geschreven: 0 };
         const uit = await mirror.commitAccountWijzigingen(client, lijst);
         tx.toegepast = true;
@@ -177,6 +180,17 @@ function begin() {
   }
 }
 
+// Bind a read-only outcome to the same authority as a mutation. A repeated
+// acceptance must not return a stale receipt merely because it writes nothing.
+function bindUserLezing(id) {
+  if (!Number.isSafeInteger(id) || id < 1) throw fout('PG_ACCOUNTS_ID', 'Ongeldig account-id.');
+  const tx = begin();
+  if (!tx.lezingen.has(id)) {
+    const basis = tx.db.prepare('SELECT * FROM users WHERE id=?').get(id) || null;
+    tx.lezingen.set(id, { tabel: 'users', id, basis, na: basis, alleenLezen: true });
+  }
+}
+
 function database() {
   const ctx = verzoekcontext.huidige();
   return actief && actief.ctx === ctx && !actief.afgerond ? actief.db : null;
@@ -189,5 +203,5 @@ function resetVoorToets() {
   for (const w of klaar) w();
 }
 
-module.exports = { begin, database, resetVoorToets, bezet, bezetDoorAnder, eisVrij,
+module.exports = { begin, bindUserLezing, database, resetVoorToets, bezet, bezetDoorAnder, eisVrij,
   wachtVrij, generatie, leesVers, fout };

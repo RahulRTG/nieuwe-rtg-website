@@ -100,3 +100,7 @@ test('4. het token komt nooit in .git/config, en schrijfrecht staat alleen op de
   const ronde = W.werkstromen().find(w => path.basename(w.bestand) === 'ronde.yml');
   assert.equal(ronde.doc.permissions.contents, 'read', 'de workflow zelf blijft alleen-lezen');
 });
+
+test('het voorstel gaat naar main en komt daarom alleen van een ronde op main', () => {
+  assert.match(String(job().if), /github\.ref == 'refs\/heads\/main'/);
+});

@@ -156,8 +156,9 @@ const PAR = Number((process.argv.find((a) => a.startsWith('--par=')) || '').slic
 
 /* Navigatie weigert Nederlandse routes terecht als het NWB-pakket ontbreekt.
    Een browserkwalificatie hoort die productieconfiguratie niet als appdefect of
-   als eeuwige externe blokkade te registreren. Leg daarom vóór serverstart het
-   bestaande kleine, echte SQLite+graaf-pakket in de wegwerpdatamap. De app en
+   als eeuwige externe blokkade te registreren. Leg daarom vóór de eerste
+   meting het bestaande kleine, echte SQLite+graaf-pakket in de wegwerpdatamap. Niet vóór de
+   serverstart: een datamap met inhoud en zonder store is voor de server verloren opslag. De app en
    server gebruiken daarna hun gewone pakketlezer en router; er wordt geen API
    gemockt en niets gedownload. */
 function bereidAppwerktDatamapVoor(datamap) {
@@ -332,8 +333,8 @@ async function meet(lijst = rijen()) {
   if (!pw) { console.error('Geen browser beschikbaar; dit script meet in een echte browser.'); process.exit(2); }
   const { startServer, kantoorAlsPersoon } = require(path.join(WORTEL, 'test', 'helper.js'));
   const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-appwerkt-'));
-  bereidAppwerktDatamapVoor(TMP);
   const { child, base } = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP } });
+  bereidAppwerktDatamapVoor(TMP);
 
   const proefOpties = { betaaldeTestDatamap: TMP };
   const { sessies, overgeslagen } = await haalSessies(base, undefined, proefOpties);
@@ -653,17 +654,19 @@ async function voerIngangAdapterUit(page, meet) {
   if (!meet.adapter) return meet;
   await page.waitForFunction(() => document.body && document.body.getAttribute('data-rtg-adaptive-ready') === 'true',
     null, { timeout: 12000 });
-  const command = page.getByRole('button', { name: 'Open persoonlijk commandocentrum', exact: true });
-  if (await command.isVisible()) {
-    await command.click();
-    await page.getByRole('dialog', { name: 'Uw commandocentrum', exact: true })
-      .getByRole('button', { name: 'Vraag Rahul', exact: true }).click();
-  } else {
-    const mond = page.locator('.rtg-adaptive-item[aria-label="Praat met Rahul"]:visible').first();
-    await mond.waitFor({ state: 'visible', timeout: 10000 });
-    await mond.click();
-  }
-  const vraag = page.locator('input[placeholder^="Vraag Rahul"]:visible').first();
+  /* De leden-app draagt na het inloggen de Edge van het Design System als gast
+     (EDGE.md par. 15.2): lippen, strook, dan de vaste vraag. Elders de oude mond. */
+  const rust = page.locator('.ds-edge--gast .ds-edge__mond');
+  const lippen = page.locator('.ds-edge--gast .ds-edge__balk [data-ds-edge="rahul"]');
+  const mond = page.locator('.rtg-adaptive-item[aria-label="Praat met Rahul"]:visible').first();
+  await page.locator('.ds-edge--gast .ds-edge__mond:visible, .rtg-adaptive-item[aria-label="Praat met Rahul"]:visible').first().waitFor({ timeout: 10000 });
+  const gast = await page.locator('html[data-ds-edge-gast]').count();
+  /* In rust staan alleen de lippen er; een tik erop toont de strook. */
+  if (gast) await rust.click();
+  if (gast) await lippen.waitFor({ state: 'visible', timeout: 10000 });
+  await (gast ? lippen : mond).click();
+  const vraag = gast ? page.getByRole('textbox', { name: 'Vraag het Rahul', exact: true })
+    : page.locator('input[placeholder^="Vraag Rahul"]:visible').first();
   await vraag.waitFor({ state: 'visible', timeout: 10000 });
   await vraag.fill(meet.adapter.opdracht);
   await vraag.press('Enter');

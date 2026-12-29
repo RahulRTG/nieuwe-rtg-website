@@ -34,6 +34,7 @@
       begrensd blijven, en een onbegrensd log is zijn eigen probleem. */
 
 const MAX_LOG = 200;
+const { verzegel, verifieerKeten } = require('../systeemwetten/herkomst');
 
 module.exports = (ctx) => {
   const { save, nu, kijk, pak } = ctx;
@@ -45,9 +46,11 @@ module.exports = (ctx) => {
     const rec = pak(codenaam);
     if (!rec) return { status: 400, error: 'Geen codenaam.' };
     const r = regel && typeof regel === 'object' ? regel : {};
+    const vorige = rec.log.length ? rec.log[rec.log.length - 1] : null;
     const rij = { tijd: nu().toISOString(), wie: r.wie === 'lid' ? 'lid' : 'rahul',
       wat: String(r.wat || '').slice(0, 200), waarom: String(r.waarom || '').slice(0, 300),
       gegevens: (Array.isArray(r.gegevens) ? r.gegevens : []).slice(0, 12).map(g => String(g).slice(0, 200)) };
+    rij.herkomst = verzegel(rij, vorige, { domein: 'geld.actielog' });
     rec.log.push(rij);
     snoei(rec.log);
     save();
@@ -78,5 +81,10 @@ module.exports = (ctx) => {
     return rec ? rec.log.map(kopie).reverse() : [];
   }
 
-  return { logSchrijf, log };
+  function verifieerLog(codenaam) {
+    const rec = kijk(codenaam);
+    return verifieerKeten(rec ? rec.log : [], { volgorde: 'oudste-eerst' });
+  }
+
+  return { logSchrijf, log, verifieerLog };
 };

@@ -1,11 +1,11 @@
 {
  "stempel": {
-  "op": "2026-12-27T20:05:01.890Z",
-  "commit": "a68e31e03c",
+  "op": "2026-12-29T00:08:09.471Z",
+  "commit": "0961cca55",
   "boomVuil": false,
-  "boomAnders": 9,
+  "boomAnders": 3,
   "instrument": "scripts/handlerwacht.js",
-  "node": "v22.23.5",
+  "node": "v24.24.0",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -13,6 +13,7 @@
    "ongecommitteInvoer": [],
    "bestanden": [
     "scripts/handlerwacht.js",
+    "scripts/lib/basis.js",
     "scripts/lib/bewakers.js",
     "scripts/lib/bron.js",
     "scripts/lib/eigenpoort.js",
@@ -30,6 +31,7 @@
     "server/accounts/herstel.js",
     "server/accounts/herstelkanalen.js",
     "server/accounts/index.js",
+    "server/accounts/intrekblik.js",
     "server/accounts/intrekking-opslag.js",
     "server/accounts/intreklijst.js",
     "server/accounts/kluis.js",
@@ -42,6 +44,7 @@
     "server/accounts/registratie.js",
     "server/accounts/ringbestand.js",
     "server/accounts/sessiegrens.js",
+    "server/accounts/sessiereferentie.js",
     "server/accounts/staff-eigenaar.js",
     "server/accounts/staff-lidkoppeling.js",
     "server/accounts/staff-naam.js",
@@ -69,6 +72,7 @@
     "server/ai-providerketting.js",
     "server/ai-rem.js",
     "server/ai-stand.js",
+    "server/ai-stroomwacht.js",
     "server/ai.js",
     "server/anthropic.js",
     "server/archief.js",
@@ -139,10 +143,12 @@
     "server/bedrijf/mijnwerk.js",
     "server/bedrijf/ondernemen-bank.js",
     "server/bedrijf/ondernemen-budget.js",
+    "server/bedrijf/ondernemen-eigenaar.js",
     "server/bedrijf/ondernemen-factuur.js",
     "server/bedrijf/ondernemen-factuurroutes.js",
     "server/bedrijf/ondernemen-financien.js",
     "server/bedrijf/ondernemen-geld.js",
+    "server/bedrijf/ondernemen-grootboek.js",
     "server/bedrijf/ondernemen-herinnering.js",
     "server/bedrijf/ondernemen-milieu.js",
     "server/bedrijf/ondernemen-scenario.js",
@@ -282,6 +288,7 @@
     "server/config/turn-credential.js",
     "server/config/turn.js",
     "server/config/werkos-vrijgave.js",
+    "server/db/achtergrondverzoek.js",
     "server/db/afsluiten.js",
     "server/db/audit-compat.js",
     "server/db/audit-ingang.js",
@@ -296,13 +303,19 @@
     "server/db/bijeen.js",
     "server/db/botsing.js",
     "server/db/bundelbereik.js",
+    "server/db/collectie-afwijzing.js",
     "server/db/collectie-bewerken.js",
+    "server/db/collectie-commitwint.js",
     "server/db/collectie-contract.js",
+    "server/db/collectie-gekeurd.js",
     "server/db/collectie-postgres.js",
     "server/db/collectie-publicatie.js",
     "server/db/collectie-snelpad-bewijs.js",
     "server/db/collectie-snelpad.js",
     "server/db/collectie-sqlite.js",
+    "server/db/collectie-stand.js",
+    "server/db/collectie-vast.js",
+    "server/db/collectie-vergelijk.js",
     "server/db/deelnemers.js",
     "server/db/duurzaam.js",
     "server/db/economische-boeking-postgres.js",
@@ -333,6 +346,7 @@
     "server/db/resync.js",
     "server/db/snapshot.js",
     "server/db/sqlite-barriere.js",
+    "server/db/sqlite-bron.js",
     "server/db/sqlite-checkpoint.js",
     "server/db/sqlite-duurzaam.js",
     "server/db/sqlite-persistentie.js",
@@ -343,7 +357,9 @@
     "server/db/starten.js",
     "server/db/state.js",
     "server/db/trust-evidence-state.js",
+    "server/db/tx/boekingenbron.js",
     "server/db/tx/collecties.js",
+    "server/db/tx/herschrijf.js",
     "server/db/tx/index.js",
     "server/db/tx/ledger.js",
     "server/db/tx/namen.js",
@@ -351,6 +367,7 @@
     "server/db/tx/rij.js",
     "server/db/tx/sqliteachter.js",
     "server/db/tx/staart.js",
+    "server/db/tx/startstatus.js",
     "server/db/tx/topup.js",
     "server/db/tx/vegen.js",
     "server/db/verzoekbron.js",
@@ -397,6 +414,7 @@
     "server/foundation/gezinseigenaar.js",
     "server/foundation/gezinsgezag.js",
     "server/foundation/gezinshulp.js",
+    "server/foundation/gezinsidentiteit.js",
     "server/foundation/gezinsleeftijd.js",
     "server/foundation/gezinspin.js",
     "server/foundation/gezinssessie.js",
@@ -555,6 +573,7 @@
     "server/kern/ai/chatpakket.js",
     "server/kern/ai/contextpakket.js",
     "server/kern/ai/demoantwoorden.js",
+    "server/kern/ai/draad.js",
     "server/kern/ai/karakter.js",
     "server/kern/ai/prompt.js",
     "server/kern/ai/regels-eerst.js",
@@ -721,6 +740,7 @@
     "server/kern/bank/afstembron.js",
     "server/kern/bank/bord.js",
     "server/kern/bank/eigendom.js",
+    "server/kern/bank/entiteit-afschrift.js",
     "server/kern/bank/entiteit-afstemming.js",
     "server/kern/bank/entiteit.js",
     "server/kern/bank/grootboek.js",
@@ -816,7 +836,20 @@
     "server/kern/beschermzaak/voordeur.js",
     "server/kern/beschikbaar.js",
     "server/kern/beslisgeheugen.js",
+    "server/kern/bestanden-bytes.js",
     "server/kern/bestanden-delen.js",
+    "server/kern/bestanden-drop-contract.js",
+    "server/kern/bestanden-drop-copy.js",
+    "server/kern/bestanden-drop-effect.js",
+    "server/kern/bestanden-drop-lijst.js",
+    "server/kern/bestanden-drop-link-inspect.js",
+    "server/kern/bestanden-drop-link.js",
+    "server/kern/bestanden-drop-opslag.js",
+    "server/kern/bestanden-drop-request.js",
+    "server/kern/bestanden-drop-retry.js",
+    "server/kern/bestanden-drop-sluiten.js",
+    "server/kern/bestanden-drop-voorstel.js",
+    "server/kern/bestanden-drop.js",
     "server/kern/bestanden-metadata.js",
     "server/kern/bestanden-opslag.js",
     "server/kern/bestanden-poort.js",
@@ -824,6 +857,7 @@
     "server/kern/bestanden-vergeten.js",
     "server/kern/bestanden-versiecommit.js",
     "server/kern/bestanden.js",
+    "server/kern/bestemmingsaanbod.js",
     "server/kern/bestuursroutes.js",
     "server/kern/betaalcode.js",
     "server/kern/betaalopdracht/afstemming.js",
@@ -972,12 +1006,20 @@
     "server/kern/cadeaukaart-toegang.js",
     "server/kern/cadeaukaart.js",
     "server/kern/care.js",
+    "server/kern/care/bevoegdheid.js",
+    "server/kern/care/casus.js",
+    "server/kern/care/consentprojectie.js",
+    "server/kern/care/health-vault.js",
+    "server/kern/care/intakebron.js",
+    "server/kern/care/intakecommit.js",
     "server/kern/care/intakedeling.js",
+    "server/kern/care/intakemigratie.js",
     "server/kern/care/intakesleutel.js",
     "server/kern/care/leden.js",
     "server/kern/care/opslag.js",
     "server/kern/care/pakketbetaal.js",
     "server/kern/care/vastleggen.js",
+    "server/kern/care/vergeten.js",
     "server/kern/care/wachtlijst.js",
     "server/kern/care/zaak.js",
     "server/kern/carriereledger/deel.js",
@@ -1012,6 +1054,7 @@
     "server/kern/comm/gast.js",
     "server/kern/comm/gesprek.js",
     "server/kern/comm/index.js",
+    "server/kern/comm/ledenpoort.js",
     "server/kern/comm/tonen.js",
     "server/kern/comm/werk-lijsten.js",
     "server/kern/comm/werk.js",
@@ -1155,9 +1198,11 @@
     "server/kern/commercie/schaduw.js",
     "server/kern/commercie/schaduw/rijpheid.js",
     "server/kern/commercie/subsidie.js",
+    "server/kern/commercie/tarieven.js",
     "server/kern/commercie/tegenfeit.js",
     "server/kern/commercie/tegoed.js",
     "server/kern/commercie/tegoed/betaalbewijs.js",
+    "server/kern/commercie/tegoed/gedaan.js",
     "server/kern/commercie/tegoed/inhoud.js",
     "server/kern/commercie/tegoed/plafond.js",
     "server/kern/commercie/tegoed/rij.js",
@@ -1242,7 +1287,9 @@
     "server/kern/connection-state-rendezvous.js",
     "server/kern/connection-state-vonk.js",
     "server/kern/connection-vergeten.js",
+    "server/kern/consent-drop.js",
     "server/kern/consent-lezers.js",
+    "server/kern/consent-partij.js",
     "server/kern/consent-register-grens.js",
     "server/kern/consent-register.js",
     "server/kern/consent-relaties.js",
@@ -1323,6 +1370,7 @@
     "server/kern/ervaring/afgerond.js",
     "server/kern/ervaring/beoordelingen.js",
     "server/kern/ervaring/leden/annuleren.js",
+    "server/kern/ervaring/leden/boeking-annuleren.js",
     "server/kern/ervaring/leden/index.js",
     "server/kern/ervaring/leden/punten-plafond.js",
     "server/kern/ervaring/leden/punten-tegoed.js",
@@ -1333,6 +1381,7 @@
     "server/kern/ervaring/leden/wachtlijst.js",
     "server/kern/ervaring/rating.js",
     "server/kern/ervaring/reservering-besluit.js",
+    "server/kern/ervaring/tafel-vervang.js",
     "server/kern/ervaring/tafelplanning.js",
     "server/kern/ervaring/tafels.js",
     "server/kern/ervaring/tafeluitzondering.js",
@@ -1403,6 +1452,7 @@
     "server/kern/facturatie/opdracht.js",
     "server/kern/facturatie/plan.js",
     "server/kern/facturatie/posten.js",
+    "server/kern/facturatie/saldo-op-datum.js",
     "server/kern/facturatie/seinen.js",
     "server/kern/facturatie/stand.js",
     "server/kern/facturatie/twijfel.js",
@@ -1491,10 +1541,13 @@
     "server/kern/fluister/bevestig.js",
     "server/kern/fluister/boeken.js",
     "server/kern/fluister/datumtaal.js",
+    "server/kern/fluister/focus.js",
     "server/kern/fluister/gegevens.js",
+    "server/kern/fluister/gesprek-bewaren.js",
     "server/kern/fluister/gesprek-handmatig.js",
     "server/kern/fluister/gesprek-model.js",
     "server/kern/fluister/gesprek.js",
+    "server/kern/fluister/gesprekscontext.js",
     "server/kern/fluister/intent.js",
     "server/kern/fluister/reis/index.js",
     "server/kern/fluister/reis/kleding.js",
@@ -1504,6 +1557,9 @@
     "server/kern/fluister/seintjes.js",
     "server/kern/fluister/sparren.js",
     "server/kern/fluister/stand.js",
+    "server/kern/fluister/wisherstel.js",
+    "server/kern/fluister/wisopdracht.js",
+    "server/kern/fluister/wisversie.js",
     "server/kern/fonds.js",
     "server/kern/fonds/bewijs-voor.js",
     "server/kern/fonds/economie.js",
@@ -1518,6 +1574,7 @@
     "server/kern/frictie/motor.js",
     "server/kern/galerij.js",
     "server/kern/gast/beleid.js",
+    "server/kern/gast/betaalselectie.js",
     "server/kern/gast/betalen.js",
     "server/kern/gast/buitenshuis.js",
     "server/kern/gast/foodcourt.js",
@@ -1617,6 +1674,7 @@
     "server/kern/homekit.js",
     "server/kern/homemerken.js",
     "server/kern/horeca.js",
+    "server/kern/horeca/aankomstvergeten.js",
     "server/kern/horeca/bar.js",
     "server/kern/horeca/bezorglaag.js",
     "server/kern/horeca/bezorgovergang.js",
@@ -1633,10 +1691,13 @@
     "server/kern/horeca/dienstmeting-tijden.js",
     "server/kern/horeca/dienstmeting.js",
     "server/kern/horeca/foliolaag.js",
+    "server/kern/horeca/gastherhaling.js",
     "server/kern/horeca/gezelschap.js",
     "server/kern/horeca/happy.js",
     "server/kern/horeca/kaart.js",
     "server/kern/horeca/keukenlaag.js",
+    "server/kern/horeca/navraag.js",
+    "server/kern/horeca/offline.js",
     "server/kern/horeca/pas-gereed.js",
     "server/kern/horeca/pas.js",
     "server/kern/horeca/pols.js",
@@ -1816,6 +1877,7 @@
     "server/kern/kantoorwereld.js",
     "server/kern/kantoorwissen.js",
     "server/kern/kappen.js",
+    "server/kern/kassa/bonregels.js",
     "server/kern/kassa/herhaling.js",
     "server/kern/ketenchat.js",
     "server/kern/keuken.js",
@@ -1914,6 +1976,8 @@
     "server/kern/leerhuis/werk.js",
     "server/kern/leerhuis/zicht-eigen.js",
     "server/kern/leerhuis/zicht.js",
+    "server/kern/leerplan-officieel.js",
+    "server/kern/leerplan.js",
     "server/kern/leerstof-bibliotheek.js",
     "server/kern/leerstof-dag.js",
     "server/kern/leerstof-data/aardrijkskunde.js",
@@ -1921,15 +1985,24 @@
     "server/kern/leerstof-data/geschiedenis.js",
     "server/kern/leerstof-data/natuur-middenbouw.js",
     "server/kern/leerstof-data/natuur.js",
+    "server/kern/leerstof-data/officieel-koppeling.js",
+    "server/kern/leerstof-data/rekenen-aanpak.js",
+    "server/kern/leerstof-data/rekenen-denken-g78.js",
+    "server/kern/leerstof-data/rekenen-denken.js",
     "server/kern/leerstof-data/rekenen-g12.js",
     "server/kern/leerstof-data/rekenen-g34.js",
     "server/kern/leerstof-data/rekenen-g56.js",
     "server/kern/leerstof-data/rekenen-g78.js",
+    "server/kern/leerstof-data/rekenen-maken.js",
     "server/kern/leerstof-data/rekenen.js",
     "server/kern/leerstof-data/taal-g12.js",
     "server/kern/leerstof-data/taal-g34.js",
     "server/kern/leerstof-data/taal-g56.js",
     "server/kern/leerstof-data/taal-g78.js",
+    "server/kern/leerstof-data/taal-gebruik.js",
+    "server/kern/leerstof-data/taal-maken-g78.js",
+    "server/kern/leerstof-data/taal-maken.js",
+    "server/kern/leerstof-data/taal-zinnen.js",
     "server/kern/leerstof-data/taal.js",
     "server/kern/leerstof-data/verkeer-engels.js",
     "server/kern/leerstof-data/vervolg-hoger.js",
@@ -1943,21 +2016,29 @@
     "server/kern/leerstof-data/vo-scheikunde.js",
     "server/kern/leerstof-data/vo-talen.js",
     "server/kern/leerstof-data/vo-wiskunde.js",
+    "server/kern/leerstof-data/wiskunde-rijtjes.js",
     "server/kern/leerstof-denkfout-lijst.js",
     "server/kern/leerstof-denkfout.js",
     "server/kern/leerstof-fabric.js",
+    "server/kern/leerstof-gen-aanpak.js",
     "server/kern/leerstof-gen-basis.js",
+    "server/kern/leerstof-gen-lezen.js",
     "server/kern/leerstof-gen-meer.js",
     "server/kern/leerstof-gen-meten.js",
     "server/kern/leerstof-gen-taal.js",
+    "server/kern/leerstof-gen-toepassen.js",
     "server/kern/leerstof-gen-vo.js",
     "server/kern/leerstof-gen-wereld.js",
+    "server/kern/leerstof-gen-wiskunde.js",
     "server/kern/leerstof-gen.js",
     "server/kern/leerstof-gen/toeval.js",
     "server/kern/leerstof-herhalen.js",
     "server/kern/leerstof-lijn.js",
+    "server/kern/leerstof-nakijk.js",
+    "server/kern/leerstof-officieel.js",
     "server/kern/leerstof-taalvorm.js",
     "server/kern/leerstof-vervolg.js",
+    "server/kern/leerstof-vinger.js",
     "server/kern/leerstof.js",
     "server/kern/leren.js",
     "server/kern/leren/overhoren/curve.js",
@@ -1970,6 +2051,7 @@
     "server/kern/leren/vergeten.js",
     "server/kern/lesmaker-demo.js",
     "server/kern/lesmaker.js",
+    "server/kern/lesroute.js",
     "server/kern/levensband/banden.js",
     "server/kern/levensband/delen.js",
     "server/kern/levensband/index.js",
@@ -2033,7 +2115,9 @@
     "server/kern/lidacties/afrekenen.js",
     "server/kern/lidacties/bestellen.js",
     "server/kern/lidacties/betalen.js",
+    "server/kern/lidacties/boekingen.js",
     "server/kern/lidacties/factuur.js",
+    "server/kern/lidacties/kosteloze-boeking.js",
     "server/kern/lidacties/rekening.js",
     "server/kern/lidacties/ritreferentie.js",
     "server/kern/lidacties/ritten.js",
@@ -2140,10 +2224,38 @@
     "server/kern/luchthaven/boarding-pass-toegang.js",
     "server/kern/luchthaven/boarding-pass.js",
     "server/kern/luchthaven/cockpit.js",
+    "server/kern/luchthaven/gevolgen-polis.js",
+    "server/kern/luchthaven/gevolgen-terug.js",
+    "server/kern/luchthaven/gevolgen-weeg.js",
+    "server/kern/luchthaven/gevolgen.js",
     "server/kern/luchthaven/grond.js",
     "server/kern/luchthaven/index.js",
+    "server/kern/luchthaven/order-beeld.js",
+    "server/kern/luchthaven/order-bericht.js",
+    "server/kern/luchthaven/order-geld.js",
+    "server/kern/luchthaven/order-keuzes.js",
+    "server/kern/luchthaven/order-regels.js",
+    "server/kern/luchthaven/order-rekenen.js",
+    "server/kern/luchthaven/order-stand.js",
+    "server/kern/luchthaven/order-verkoop.js",
+    "server/kern/luchthaven/order-voorwaarde.js",
+    "server/kern/luchthaven/order-wijzig.js",
+    "server/kern/luchthaven/order-zoek.js",
+    "server/kern/luchthaven/orders.js",
+    "server/kern/luchthaven/overstap.js",
+    "server/kern/luchthaven/reisinfo-overstap.js",
+    "server/kern/luchthaven/reisinfo-reis.js",
+    "server/kern/luchthaven/reisinfo.js",
+    "server/kern/luchthaven/reislagen.js",
     "server/kern/luchthaven/royaal.js",
+    "server/kern/luchthaven/verbinding-beeld.js",
+    "server/kern/luchthaven/verbinding-zoek.js",
+    "server/kern/luchthaven/verbinding.js",
+    "server/kern/luchthaven/vergeten.js",
+    "server/kern/luchthaven/verkoop-opgave.js",
+    "server/kern/luchthaven/vluchten-vertraag.js",
     "server/kern/luchthaven/vluchten.js",
+    "server/kern/maandgift-haak.js",
     "server/kern/machtiging.js",
     "server/kern/magnaat-capabilities-bronnen.js",
     "server/kern/magnaat-capabilities-routes.js",
@@ -2261,6 +2373,7 @@
     "server/kern/mall/aanvraag-acties.js",
     "server/kern/mall/aanvraag-vergeten.js",
     "server/kern/mall/aanvraagbeeld.js",
+    "server/kern/mall/aanvraagpoort.js",
     "server/kern/mall/aanvragen.js",
     "server/kern/mall/bestellingen.js",
     "server/kern/mall/bewaard.js",
@@ -2397,18 +2510,29 @@
     "server/kern/mobiliteit/appbruglijst.js",
     "server/kern/mobiliteit/assets.js",
     "server/kern/mobiliteit/bestuurder.js",
+    "server/kern/mobiliteit/betaalbewijs.js",
     "server/kern/mobiliteit/cdt-export.js",
     "server/kern/mobiliteit/cdt-regime.js",
     "server/kern/mobiliteit/cdt-tijden.js",
     "server/kern/mobiliteit/cdt.js",
     "server/kern/mobiliteit/dispatch-acties.js",
     "server/kern/mobiliteit/dispatch.js",
+    "server/kern/mobiliteit/geduld.js",
     "server/kern/mobiliteit/geldigheid.js",
+    "server/kern/mobiliteit/heelreis-beeld.js",
+    "server/kern/mobiliteit/heelreis-besluit.js",
+    "server/kern/mobiliteit/heelreis-los.js",
+    "server/kern/mobiliteit/heelreis-plan.js",
+    "server/kern/mobiliteit/heelreis-stappen.js",
+    "server/kern/mobiliteit/heelreis-volg.js",
+    "server/kern/mobiliteit/heelreis.js",
     "server/kern/mobiliteit/hiernaam.js",
     "server/kern/mobiliteit/index.js",
+    "server/kern/mobiliteit/kaartherstel.js",
     "server/kern/mobiliteit/kaartje-beeld.js",
     "server/kern/mobiliteit/kaartje-gebruik.js",
     "server/kern/mobiliteit/kaartje.js",
+    "server/kern/mobiliteit/kaartkoop.js",
     "server/kern/mobiliteit/kaarttoegang.js",
     "server/kern/mobiliteit/keten.js",
     "server/kern/mobiliteit/matching.js",
@@ -2581,6 +2705,10 @@
     "server/kern/onderneming/eersteklant.js",
     "server/kern/onderneming/factuurposten.js",
     "server/kern/onderneming/fase.js",
+    "server/kern/onderneming/grootboek-bronnen.js",
+    "server/kern/onderneming/grootboek-periode.js",
+    "server/kern/onderneming/grootboek-vorm.js",
+    "server/kern/onderneming/grootboek.js",
     "server/kern/onderneming/index.js",
     "server/kern/onderneming/intake.js",
     "server/kern/onderneming/kans.js",
@@ -2640,6 +2768,7 @@
     "server/kern/ontwerpbeheer.js",
     "server/kern/onvervreemdbaar.js",
     "server/kern/oog.js",
+    "server/kern/opdracht.js",
     "server/kern/opnieuwbeginnen.js",
     "server/kern/opvang.js",
     "server/kern/opvolging.js",
@@ -2744,6 +2873,7 @@
     "server/kern/pay/vooraf.js",
     "server/kern/pay/vraagcode.js",
     "server/kern/pay/vrijgavepoort.js",
+    "server/kern/pay/zaakbetaling-terug.js",
     "server/kern/pay/zaakbetaling.js",
     "server/kern/pay/zaakrekening.js",
     "server/kern/payroll.js",
@@ -2840,6 +2970,7 @@
     "server/kern/rahul-profiel.js",
     "server/kern/rahul.js",
     "server/kern/rahul/stemming.js",
+    "server/kern/rahul/stroomschrob.js",
     "server/kern/rahul/taal.js",
     "server/kern/rahul/twijfel.js",
     "server/kern/rampbeeld/advies.js",
@@ -2929,6 +3060,12 @@
     "server/kern/reisgezelschap-werkruimte.js",
     "server/kern/reisgezelschap.js",
     "server/kern/reisoplosser.js",
+    "server/kern/reisoverzicht-vlucht.js",
+    "server/kern/reisoverzicht.js",
+    "server/kern/reispolis-lijst.js",
+    "server/kern/reispolis-stand.js",
+    "server/kern/reispolis-zaak.js",
+    "server/kern/reispolis.js",
     "server/kern/reisuitnodiging-gebruik.js",
     "server/kern/reisuitnodiging.js",
     "server/kern/reisuitnodiging/legacy.js",
@@ -2961,6 +3098,7 @@
     "server/kern/reservering/capaciteit.js",
     "server/kern/reservering/domeinbewijs.js",
     "server/kern/reservering/providerbewijs.js",
+    "server/kern/reservering/zaakbeeld.js",
     "server/kern/residentie/index.js",
     "server/kern/residentie/koppel.js",
     "server/kern/residentie/lezen.js",
@@ -3037,6 +3175,11 @@
     "server/kern/rtfos/geld.js",
     "server/kern/rtfos/gemeente.js",
     "server/kern/rtfos/gift-betalen.js",
+    "server/kern/rtfos/gift-incasso.js",
+    "server/kern/rtfos/gift-maand-herhaling.js",
+    "server/kern/rtfos/gift-maand-termijn.js",
+    "server/kern/rtfos/gift-maand-zinnen.js",
+    "server/kern/rtfos/gift-maand.js",
     "server/kern/rtfos/gift-machtiging.js",
     "server/kern/rtfos/gift-periodiek.js",
     "server/kern/rtfos/gift-projecten.js",
@@ -3102,6 +3245,7 @@
     "server/kern/rtgonderzoeker-bronnen.js",
     "server/kern/rtgonderzoeker-handmatig.js",
     "server/kern/rtgonderzoeker.js",
+    "server/kern/rtgone-afsluiten.js",
     "server/kern/rtgone-automatisering.js",
     "server/kern/rtgone-bestuur.js",
     "server/kern/rtgone-idem.js",
@@ -3135,9 +3279,11 @@
     "server/kern/rtmail-teampost.js",
     "server/kern/rtmail-vak.js",
     "server/kern/rtmail-veiligheid.js",
+    "server/kern/rtmail-vergeten.js",
     "server/kern/rtmail-vrij.js",
     "server/kern/rtmail-wie.js",
     "server/kern/rtmail.js",
+    "server/kern/rubric.js",
     "server/kern/rugdekking/beurs.js",
     "server/kern/rugdekking/index.js",
     "server/kern/rugdekking/soorten.js",
@@ -3176,10 +3322,14 @@
     "server/kern/schild.js",
     "server/kern/schooladvies.js",
     "server/kern/schoolbieb.js",
+    "server/kern/securityos/beoordeling.js",
+    "server/kern/securityos/eisen.js",
+    "server/kern/securityos/meetgrenzen.js",
     "server/kern/service/bevestiging-code.js",
     "server/kern/service/bevestiging-vorm.js",
     "server/kern/service/bevestiging.js",
     "server/kern/service/foutsignaal.js",
+    "server/kern/service/gesprek-einde.js",
     "server/kern/service/gesprek-lijn.js",
     "server/kern/service/gesprek.js",
     "server/kern/service/index.js",
@@ -3235,6 +3385,7 @@
     "server/kern/sociaal/pin-tombstone.js",
     "server/kern/sociaal/pin.js",
     "server/kern/sociaal/snaps.js",
+    "server/kern/sociaal/toelating.js",
     "server/kern/sociaal/vergeten.js",
     "server/kern/sociaal/vrienden.js",
     "server/kern/sociaal/vrienden/contact.js",
@@ -3500,17 +3651,23 @@
     "server/kern/stuur/schaduwtelling.js",
     "server/kern/stuur/spoor.js",
     "server/kern/stuur/staving.js",
+    "server/kern/stuur/taakbeeld-vooruitblik.js",
     "server/kern/stuur/taakbeeld.js",
     "server/kern/stuur/toets.js",
     "server/kern/stuur/waarborgcontract.js",
     "server/kern/supplierdefaults.js",
     "server/kern/synergie.js",
+    "server/kern/systeemwetten/gezag.js",
+    "server/kern/systeemwetten/herkomst.js",
+    "server/kern/systeemwetten/index.js",
+    "server/kern/systeemwetten/uitvoering.js",
     "server/kern/taalbeleid.js",
     "server/kern/taalcheck.js",
     "server/kern/taalkeuring.js",
     "server/kern/tafeldek.js",
     "server/kern/tafelticket.js",
     "server/kern/tafelwensen.js",
+    "server/kern/tafelwensen/vergeten.js",
     "server/kern/tenant/beweringen.js",
     "server/kern/tenant/bewijs-sla.js",
     "server/kern/tenant/bewijs.js",
@@ -3565,6 +3722,7 @@
     "server/kern/toestellen.js",
     "server/kern/toetsbouw.js",
     "server/kern/toetsspiegel.js",
+    "server/kern/toetsvoorwaarden.js",
     "server/kern/totp.js",
     "server/kern/trainingsschema.js",
     "server/kern/uitgaan.js",
@@ -3582,12 +3740,18 @@
     "server/kern/vakschema.js",
     "server/kern/vakwerk/advies.js",
     "server/kern/vakwerk/agenda.js",
+    "server/kern/vakwerk/boekingsclaim.js",
     "server/kern/vakwerk/genres.js",
     "server/kern/vakwerk/index.js",
+    "server/kern/vakwerk/offerte-aanvraag.js",
+    "server/kern/vakwerk/offerte-agenda.js",
+    "server/kern/vakwerk/offertebeeld.js",
+    "server/kern/vakwerk/offertepoort.js",
     "server/kern/vakwerk/pro.js",
     "server/kern/vakwerk/pro2.js",
     "server/kern/vakwerk/pro3.js",
     "server/kern/vakwerk/pro4.js",
+    "server/kern/vakwerk/ritmes.js",
     "server/kern/vakwerk/vergeten.js",
     "server/kern/vastgoed-keyless-toegang.js",
     "server/kern/vastgoed-vergeten.js",
@@ -3608,6 +3772,7 @@
     "server/kern/verblijf.js",
     "server/kern/verblijf/gast.js",
     "server/kern/verblijf/receptie.js",
+    "server/kern/verblijf/vervang.js",
     "server/kern/verbond/index.js",
     "server/kern/verbond/invoer.js",
     "server/kern/verbond/regels.js",
@@ -3617,6 +3782,7 @@
     "server/kern/vergeten.js",
     "server/kern/vergeten/account.js",
     "server/kern/vergeten/anoniem.js",
+    "server/kern/vergeten/bestellingen.js",
     "server/kern/vergeten/betaalsporen.js",
     "server/kern/vergeten/bytes.js",
     "server/kern/vergeten/doorgang.js",
@@ -3629,6 +3795,7 @@
     "server/kern/vergeten/rest.js",
     "server/kern/vergeten/sporen.js",
     "server/kern/vergeten/zaakboeken.js",
+    "server/kern/vergeten/zaakrij.js",
     "server/kern/vergeten/zaken.js",
     "server/kern/vertegenwoordiging/acties.js",
     "server/kern/vertegenwoordiging/bevoegdheden.js",
@@ -3752,6 +3919,7 @@
     "server/kern/webdomein.js",
     "server/kern/webmaker-ai.js",
     "server/kern/webmaker-blader.js",
+    "server/kern/webmaker-capaciteit.js",
     "server/kern/webmaker-fotos.js",
     "server/kern/webmaker-meting.js",
     "server/kern/webmaker-ontwerp.js",
@@ -3768,8 +3936,12 @@
     "server/kern/webmerk.js",
     "server/kern/webplatform-live.js",
     "server/kern/webplatform-ontwerpen.js",
+    "server/kern/webplatform-recepten.js",
     "server/kern/webplatform-taal.js",
     "server/kern/webplatform.js",
+    "server/kern/welzijn-steun-gezag.js",
+    "server/kern/welzijn-steun-opslag.js",
+    "server/kern/welzijn-steun.js",
     "server/kern/welzijn.js",
     "server/kern/wereld/ai.js",
     "server/kern/wereld/bezoek.js",
@@ -3819,6 +3991,11 @@
     "server/kern/winkelcatalogus.js",
     "server/kern/woningonderhoud.js",
     "server/kern/workspace-audit.js",
+    "server/kern/workspace-continuity-contract.js",
+    "server/kern/workspace-continuity-link.js",
+    "server/kern/workspace-continuity-retry.js",
+    "server/kern/workspace-continuity-schema.js",
+    "server/kern/workspace-continuity-service.js",
     "server/kern/workspace-platform.js",
     "server/kern/workspace-rechten.js",
     "server/kern/workspace-voorkeur.js",
@@ -3911,6 +4088,7 @@
     "server/lib/handelingsspoor.js",
     "server/lib/handelingwie.js",
     "server/lib/heelnaam.js",
+    "server/lib/http-stroom.js",
     "server/lib/http.js",
     "server/lib/http1-res.js",
     "server/lib/http1.js",
@@ -3941,6 +4119,7 @@
     "server/lib/idemsleutels-conciergelus.js",
     "server/lib/idemsleutels-connect.js",
     "server/lib/idemsleutels-connection-final.js",
+    "server/lib/idemsleutels-continuity.js",
     "server/lib/idemsleutels-deepgreen-r3.js",
     "server/lib/idemsleutels-democratie.js",
     "server/lib/idemsleutels-document.js",
@@ -3957,6 +4136,7 @@
     "server/lib/idemsleutels-kaleronde.js",
     "server/lib/idemsleutels-kosten.js",
     "server/lib/idemsleutels-leerhuis.js",
+    "server/lib/idemsleutels-leesronde.js",
     "server/lib/idemsleutels-leidingtermijn.js",
     "server/lib/idemsleutels-lidabonnement.js",
     "server/lib/idemsleutels-loop-fabric.js",
@@ -4039,6 +4219,7 @@
     "server/lib/losvanverzoek.js",
     "server/lib/losvolgorde.js",
     "server/lib/luisteradres.js",
+    "server/lib/meldingsprojectie.js",
     "server/lib/mutatiecontracten-aankomst.js",
     "server/lib/mutatiecontracten-abonnementen.js",
     "server/lib/mutatiecontracten-afhaalcode.js",
@@ -4077,12 +4258,14 @@
     "server/lib/mutatiecontracten-connection-final.js",
     "server/lib/mutatiecontracten-connection-media.js",
     "server/lib/mutatiecontracten-connection.js",
+    "server/lib/mutatiecontracten-continuity.js",
     "server/lib/mutatiecontracten-credential.js",
     "server/lib/mutatiecontracten-deepgreen-r3.js",
     "server/lib/mutatiecontracten-democratie-connector.js",
     "server/lib/mutatiecontracten-democratie.js",
     "server/lib/mutatiecontracten-document.js",
     "server/lib/mutatiecontracten-drager.js",
+    "server/lib/mutatiecontracten-drop.js",
     "server/lib/mutatiecontracten-eerste.js",
     "server/lib/mutatiecontracten-effect.js",
     "server/lib/mutatiecontracten-effectguard.js",
@@ -4117,6 +4300,7 @@
     "server/lib/mutatiecontracten-kascode.js",
     "server/lib/mutatiecontracten-knelpunt.js",
     "server/lib/mutatiecontracten-leerhuis.js",
+    "server/lib/mutatiecontracten-leerstofnakijk.js",
     "server/lib/mutatiecontracten-leest-identiteit.js",
     "server/lib/mutatiecontracten-leest-zaak.js",
     "server/lib/mutatiecontracten-leest.js",
@@ -4128,6 +4312,7 @@
     "server/lib/mutatiecontracten-lidabonnement.js",
     "server/lib/mutatiecontracten-living-world.js",
     "server/lib/mutatiecontracten-loop-fabric.js",
+    "server/lib/mutatiecontracten-maandgift.js",
     "server/lib/mutatiecontracten-machinesleutels.js",
     "server/lib/mutatiecontracten-magnaatleven.js",
     "server/lib/mutatiecontracten-makerslus.js",
@@ -4144,6 +4329,7 @@
     "server/lib/mutatiecontracten-network.js",
     "server/lib/mutatiecontracten-objectronde.js",
     "server/lib/mutatiecontracten-officeformaten.js",
+    "server/lib/mutatiecontracten-onderwijs.js",
     "server/lib/mutatiecontracten-ontmoeting-sos.js",
     "server/lib/mutatiecontracten-opvangwijzer.js",
     "server/lib/mutatiecontracten-ovronde.js",
@@ -4176,10 +4362,12 @@
     "server/lib/mutatiecontracten-rtfsamen.js",
     "server/lib/mutatiecontracten-rtgboek.js",
     "server/lib/mutatiecontracten-rtgid.js",
+    "server/lib/mutatiecontracten-rtgone-afsluiten.js",
     "server/lib/mutatiecontracten-rugdekking.js",
     "server/lib/mutatiecontracten-salon.js",
     "server/lib/mutatiecontracten-samenvoeging.js",
     "server/lib/mutatiecontracten-schaduwtelling.js",
+    "server/lib/mutatiecontracten-schoollesruimte.js",
     "server/lib/mutatiecontracten-service-bel.js",
     "server/lib/mutatiecontracten-service-kantoor.js",
     "server/lib/mutatiecontracten-service-register.js",
@@ -4191,9 +4379,11 @@
     "server/lib/mutatiecontracten-stage.js",
     "server/lib/mutatiecontracten-storingen.js",
     "server/lib/mutatiecontracten-supplier-notificaties.js",
+    "server/lib/mutatiecontracten-tarieven.js",
     "server/lib/mutatiecontracten-tegoedbon.js",
     "server/lib/mutatiecontracten-teruggave.js",
     "server/lib/mutatiecontracten-terugvast.js",
+    "server/lib/mutatiecontracten-terugweg.js",
     "server/lib/mutatiecontracten-ticketcodes.js",
     "server/lib/mutatiecontracten-toestemming.js",
     "server/lib/mutatiecontracten-tweedehand.js",
@@ -4206,6 +4396,7 @@
     "server/lib/mutatiecontracten-verseronde-b.js",
     "server/lib/mutatiecontracten-verseronde.js",
     "server/lib/mutatiecontracten-vertegenwoordiging.js",
+    "server/lib/mutatiecontracten-vluchtorder.js",
     "server/lib/mutatiecontracten-voorstelintrek.js",
     "server/lib/mutatiecontracten-vracht.js",
     "server/lib/mutatiecontracten-vrijgave.js",
@@ -4223,6 +4414,8 @@
     "server/lib/mutatiecontracten-zwaar.js",
     "server/lib/mutatiecontracten.js",
     "server/lib/ontvangst-operatiepad.js",
+    "server/lib/opslagfout.js",
+    "server/lib/overdracht-verzoek.js",
     "server/lib/padvorm.js",
     "server/lib/reisketen-antwoord.js",
     "server/lib/releaseidentiteit.js",
@@ -4247,12 +4440,14 @@
     "server/lib/volgendid.js",
     "server/lib/voordeuren.js",
     "server/lib/voorlezen-regels.js",
+    "server/lib/workspace-continuity-link-context.js",
     "server/lib/x509-pakket.js",
     "server/lib/x509.js",
     "server/lib/zegel.js",
     "server/lib/zegelketen.js",
     "server/local-ai-poort.js",
     "server/local-ai.js",
+    "server/loes.js",
     "server/log-aggregatie.js",
     "server/log-meting.js",
     "server/log-redactie.js",
@@ -4333,6 +4528,7 @@
     "server/mollie.js",
     "server/muntbetaal.js",
     "server/nood.js",
+    "server/openai-stroom.js",
     "server/openai.js",
     "server/opzet/aanbouw.js",
     "server/opzet/aanbouw2.js",
@@ -4373,6 +4569,7 @@
     "server/opzet/doosjournaal.js",
     "server/opzet/envelop.js",
     "server/opzet/eventsdiensten.js",
+    "server/opzet/fluister-opslag.js",
     "server/opzet/gastentoegang.js",
     "server/opzet/geldwegen.js",
     "server/opzet/handeling.js",
@@ -4441,8 +4638,11 @@
     "server/opzet/malldraden.js",
     "server/opzet/mediaos.js",
     "server/opzet/meldaan.js",
+    "server/opzet/meldingbezorger.js",
     "server/opzet/meldingen.js",
     "server/opzet/meldingenlezen.js",
+    "server/opzet/meldingenwissen.js",
+    "server/opzet/meldingsprojectie.js",
     "server/opzet/meldingsroutes.js",
     "server/opzet/metier-koppeling.js",
     "server/opzet/mobiliteitsdiensten.js",
@@ -4485,13 +4685,16 @@
     "server/opzet/taalroutes.js",
     "server/opzet/theater.js",
     "server/opzet/thuistoegang.js",
+    "server/opzet/toegangsmigratie-bronnen.js",
     "server/opzet/toegangsmigraties.js",
     "server/opzet/transactietoegang.js",
     "server/opzet/trust-bewijs.js",
     "server/opzet/ui-vertaalroutes.js",
     "server/opzet/veiligadres.js",
     "server/opzet/veiligheidstoegang.js",
+    "server/opzet/vergeetlos.js",
     "server/opzet/vergeetrest.js",
+    "server/opzet/vergeettransacties.js",
     "server/opzet/verzoekframe-winkel.js",
     "server/opzet/verzoekframe.js",
     "server/opzet/verzoekketen.js",
@@ -4517,6 +4720,7 @@
     "server/pg/spoorketen.js",
     "server/pg/sync.js",
     "server/pg/verzoekbijzonder.js",
+    "server/pg/verzoekdirectpay.js",
     "server/pg/verzoekinlog.js",
     "server/pg/verzoeklezingen.js",
     "server/pg/verzoekmerge-wissing.js",
@@ -4586,6 +4790,7 @@
     "server/routes/bankhart.js",
     "server/routes/bedrijf.js",
     "server/routes/bedrijfsmaat.js",
+    "server/routes/bestanden-drop-routes.js",
     "server/routes/bestanden-pdf.js",
     "server/routes/bestanden.js",
     "server/routes/bieb.js",
@@ -4677,6 +4882,7 @@
     "server/routes/gids.js",
     "server/routes/home.js",
     "server/routes/huis.js",
+    "server/routes/ik-workspace-continuity.js",
     "server/routes/ik-workspace-rechten.js",
     "server/routes/ik.js",
     "server/routes/instant-reality.js",
@@ -4725,6 +4931,7 @@
     "server/routes/kantoren/reizen.js",
     "server/routes/kantoren/salon.js",
     "server/routes/kantoren/stad.js",
+    "server/routes/kantoren/tarieven.js",
     "server/routes/kantoren/techniek.js",
     "server/routes/kantoren/uitnodiging.js",
     "server/routes/kantoren/vrijgave.js",
@@ -4745,6 +4952,7 @@
     "server/routes/ledenregister.js",
     "server/routes/leerhuis-lezen.js",
     "server/routes/leerhuis.js",
+    "server/routes/leerstof-nakijk.js",
     "server/routes/leerstof.js",
     "server/routes/leren-huis.js",
     "server/routes/leren.js",
@@ -4786,7 +4994,9 @@
     "server/routes/member/bureau-lus.js",
     "server/routes/member/bureau.js",
     "server/routes/member/cadeaukaart.js",
+    "server/routes/member/chatstroom.js",
     "server/routes/member/comm-stand.js",
+    "server/routes/member/comm-taal.js",
     "server/routes/member/comm.js",
     "server/routes/member/gegevens.js",
     "server/routes/member/gegevenskaart.js",
@@ -4862,6 +5072,7 @@
     "server/routes/meting.js",
     "server/routes/metingen.js",
     "server/routes/mobiliteit.js",
+    "server/routes/mobiliteit/heelreis.js",
     "server/routes/mobiliteit/vervoerbewijs.js",
     "server/routes/mobiliteit/werkkant.js",
     "server/routes/move.js",
@@ -4927,6 +5138,7 @@
     "server/routes/regering.js",
     "server/routes/reis-opgave.js",
     "server/routes/reis.js",
+    "server/routes/reispolis.js",
     "server/routes/rtfbieb.js",
     "server/routes/rtfkantoor/codedeuren.js",
     "server/routes/rtfkantoor/index.js",
@@ -4935,7 +5147,9 @@
     "server/routes/rtfos/bescherming.js",
     "server/routes/rtfos/doelgroepen.js",
     "server/routes/rtfos/governance.js",
+    "server/routes/rtfos/incasso.js",
     "server/routes/rtfos/index.js",
+    "server/routes/rtfos/maandgift.js",
     "server/routes/rtfos/netwerk.js",
     "server/routes/rtfos/opvang.js",
     "server/routes/rtfos/portalen.js",
@@ -5268,6 +5482,8 @@
     "server/school/bellen.js",
     "server/school/bewijs.js",
     "server/school/bijdrage.js",
+    "server/school/bijlage-regels.js",
+    "server/school/bijlage-termijn.js",
     "server/school/bijles.js",
     "server/school/dag.js",
     "server/school/denkfout.js",
@@ -5284,12 +5500,24 @@
     "server/school/inschrijving-mutatie.js",
     "server/school/inschrijving.js",
     "server/school/instap.js",
+    "server/school/invoer-lezer.js",
+    "server/school/invoer-word.js",
+    "server/school/invoer-xml.js",
+    "server/school/invoer.js",
     "server/school/klas.js",
     "server/school/koppelbeleid.js",
     "server/school/koppelingen.js",
+    "server/school/leerplan.js",
     "server/school/les.js",
+    "server/school/lesmateriaal-herkomst.js",
+    "server/school/lesmateriaal-leerling.js",
+    "server/school/lesmateriaal.js",
     "server/school/machtiging.js",
     "server/school/omroep.js",
+    "server/school/opdracht-bijlage.js",
+    "server/school/opdracht-leerling.js",
+    "server/school/opdracht-oordeel.js",
+    "server/school/opdracht.js",
     "server/school/opvolging.js",
     "server/school/organisatie.js",
     "server/school/ouderportaal-mijn.js",
@@ -5310,6 +5538,8 @@
     "server/school/taal.js",
     "server/school/taalcheck.js",
     "server/school/taalpoort.js",
+    "server/school/toets-aanpassing.js",
+    "server/school/toets-bewijs.js",
     "server/school/toets-leerling.js",
     "server/school/toets.js",
     "server/school/toetsbieb.js",
@@ -5565,6 +5795,9 @@
     "server/kern/ledenregister",
     "server/kern/leerhuis",
     "server/kern/leerstof-data",
+    "server/kern/leerstof-data/officieel-nl-po-rekenen-2026.json",
+    "server/kern/leerstof-data/officieel-nl-po-rekenen.json",
+    "server/kern/leerstof-data/officieel-nl-po-taal.json",
     "server/kern/leerstof-gen",
     "server/kern/leren",
     "server/kern/leren/overhoren",
@@ -5645,6 +5878,7 @@
     "server/kern/rtfos",
     "server/kern/rugdekking",
     "server/kern/salon",
+    "server/kern/securityos",
     "server/kern/service",
     "server/kern/sociaal",
     "server/kern/sociaal/vrienden",
@@ -5661,6 +5895,8 @@
     "server/kern/stuur",
     "server/kern/stuur/gevolgcontract",
     "server/kern/stuur/menstaal.json",
+    "server/kern/systeemwetten",
+    "server/kern/tafelwensen",
     "server/kern/tenant",
     "server/kern/theater",
     "server/kern/thuis",
@@ -5696,6 +5932,7 @@
     "server/middleware",
     "server/migraties",
     "server/opzet",
+    "server/opzet/data",
     "server/papieren",
     "server/pg",
     "server/pgwire",
@@ -5789,7 +6026,40 @@
      "pad": "server/data"
     },
     {
-     "pad": "server/data/outbox"
+     "pad": "server/data/backups"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798498086105-2026-12-28"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798498086105-2026-12-28/journaal"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798500547667-2026-12-28"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798500547667-2026-12-28/journaal"
+    },
+    {
+     "pad": "server/data/backups/2026-12-28"
+    },
+    {
+     "pad": "server/data/backups/2026-12-28/journaal"
+    },
+    {
+     "pad": "server/data/backups/2026-12-29"
+    },
+    {
+     "pad": "server/data/backups/2026-12-29/journaal"
+    },
+    {
+     "pad": "server/data/journaal"
+    },
+    {
+     "pad": "server/data/quarantaine"
+    },
+    {
+     "pad": "server/data/vertaalkast"
     },
     {
      "pad": "server/db"
@@ -6404,6 +6674,9 @@
      "pad": "server/kern/salon"
     },
     {
+     "pad": "server/kern/securityos"
+    },
+    {
      "pad": "server/kern/service"
     },
     {
@@ -6447,6 +6720,12 @@
     },
     {
      "pad": "server/kern/stuur/gevolgcontract"
+    },
+    {
+     "pad": "server/kern/systeemwetten"
+    },
+    {
+     "pad": "server/kern/tafelwensen"
     },
     {
      "pad": "server/kern/tenant"
@@ -6549,6 +6828,12 @@
     },
     {
      "pad": "server/opzet"
+    },
+    {
+     "pad": "server/opzet/data"
+    },
+    {
+     "pad": "server/opzet/data/theater"
     },
     {
      "pad": "server/papieren"
@@ -6754,13 +7039,13 @@
    "onwaarneembaar": [
     "node scripts/routekaart.js --json"
    ],
-   "nodeHoofdversie": 22
+   "nodeHoofdversie": 24
   }
  },
  "uitleg": "Per schrijfroute ZONDER bewakerslaag: roept de handler een bekende gezagsfunctie aan, en gebeurt dat voor het eerste antwoord? Dit is geen oordeel over de controle zelf -- alleen of er een staat. Zie de kop van scripts/handlerwacht.js voor de drie uitkomsten en waarom nietGelezen apart telt.",
  "gemeten": {
-  "zonderBewakerslaag": 675,
-  "bewaakt": 587,
+  "zonderBewakerslaag": 708,
+  "bewaakt": 620,
   "openbaarMetReden": 45,
   "eigenControle": 26,
   "sleutelDoorgegeven": 10,
@@ -6768,7 +7053,7 @@
   "laat": 0,
   "onbewaakt": 0,
   "nietGelezen": 0,
-  "gezagsfuncties": 26,
+  "gezagsfuncties": 27,
   "publiekeLijstenVerschillen": 18
  },
  "tweePubliekeLijsten": {
@@ -6797,20 +7082,20 @@
  "klachten": [],
  "perWacht": [
   {
-   "naam": "poort",
+   "naam": "werkPoort",
    "aantal": 108
   },
   {
-   "naam": "werkPoort",
-   "aantal": 105
+   "naam": "poort",
+   "aantal": 107
+  },
+  {
+   "naam": "klasVan",
+   "aantal": 77
   },
   {
    "naam": "familieVan",
    "aantal": 61
-  },
-  {
-   "naam": "klasVan",
-   "aantal": 55
   },
   {
    "naam": "rtfSpeler -> rtf.verifieerProfiel",
@@ -6846,7 +7131,7 @@
   },
   {
    "naam": "schoolVan",
-   "aantal": 11
+   "aantal": 12
   },
   {
    "naam": "viaBeheerOfDirectie",
@@ -6862,6 +7147,10 @@
   },
   {
    "naam": "praktijkMutatie -> poort",
+   "aantal": 7
+  },
+  {
+   "naam": "klasLeerling",
    "aantal": 7
   },
   {
@@ -6891,6 +7180,10 @@
   {
    "naam": "wieScant",
    "aantal": 2
+  },
+  {
+   "naam": "plaats -> klasLeerling",
+   "aantal": 1
   }
  ],
  "gezag": [
@@ -7001,6 +7294,12 @@
    "argReq": true,
    "waar": "server/school/poorten.js",
    "stelt": "de gezinssessie zoals de schoolkant hem kent"
+  },
+  {
+   "naam": "klasLeerling",
+   "argReq": true,
+   "waar": "server/school/poorten.js",
+   "stelt": "de gezinssessie EN een plek in de klas uit het lijf; voor eigen werk alleen het kind zelf"
   },
   {
    "naam": "schoolVan",
@@ -7114,7 +7413,7 @@
   },
   {
    "sleutel": "POST /api/auth/verify-email",
-   "bestand": "server/routes/auth/account.js:93",
+   "bestand": "server/routes/auth/account.js:92",
    "staat": "openbaar",
    "reden": "de bevestigingslink IS de geloofsbrief (verifyActionToken); ongeldig of verlopen geeft 400"
   },
@@ -7528,67 +7827,73 @@
   },
   {
    "sleutel": "POST /api/bedrijf/ondernemen",
-   "bestand": "server/bedrijf/ondernemen.js:98",
+   "bestand": "server/bedrijf/ondernemen.js:110",
    "staat": "bewaakt",
    "wacht": "poort"
   },
   {
    "sleutel": "POST /api/bedrijf/ondernemen/factuur/afwikkelen",
-   "bestand": "server/bedrijf/ondernemen-factuurroutes.js:55",
+   "bestand": "server/bedrijf/ondernemen-factuurroutes.js:101",
    "staat": "bewaakt",
    "wacht": "poort"
   },
   {
    "sleutel": "POST /api/bedrijf/ondernemen/factuur/beeld",
-   "bestand": "server/bedrijf/ondernemen-factuurroutes.js:38",
-   "staat": "bewaakt",
-   "wacht": "poort"
-  },
-  {
-   "sleutel": "POST /api/bedrijf/ondernemen/factuur/boek",
-   "bestand": "server/bedrijf/ondernemen-factuurroutes.js:23",
-   "staat": "bewaakt",
-   "wacht": "poort"
-  },
-  {
-   "sleutel": "POST /api/bedrijf/ondernemen/factuur/pdf",
    "bestand": "server/bedrijf/ondernemen-factuurroutes.js:84",
    "staat": "bewaakt",
    "wacht": "poort"
   },
   {
+   "sleutel": "POST /api/bedrijf/ondernemen/factuur/boek",
+   "bestand": "server/bedrijf/ondernemen-factuurroutes.js:25",
+   "staat": "bewaakt",
+   "wacht": "poort"
+  },
+  {
+   "sleutel": "POST /api/bedrijf/ondernemen/factuur/pdf",
+   "bestand": "server/bedrijf/ondernemen-factuurroutes.js:130",
+   "staat": "bewaakt",
+   "wacht": "poort"
+  },
+  {
    "sleutel": "POST /api/bedrijf/ondernemen/factuur/voorbeeld",
-   "bestand": "server/bedrijf/ondernemen-factuurroutes.js:18",
+   "bestand": "server/bedrijf/ondernemen-factuurroutes.js:20",
    "staat": "bewaakt",
    "wacht": "poort"
   },
   {
    "sleutel": "POST /api/bedrijf/ondernemen/financien",
-   "bestand": "server/bedrijf/ondernemen-financien.js:17",
+   "bestand": "server/bedrijf/ondernemen-financien.js:49",
    "staat": "bewaakt",
-   "wacht": "poort"
+   "wacht": "werkPoort"
+  },
+  {
+   "sleutel": "POST /api/bedrijf/ondernemen/grootboek/beeld",
+   "bestand": "server/bedrijf/ondernemen-grootboek.js:10",
+   "staat": "bewaakt",
+   "wacht": "werkPoort"
   },
   {
    "sleutel": "POST /api/bedrijf/ondernemen/kassaldo",
-   "bestand": "server/bedrijf/ondernemen-financien.js:25",
+   "bestand": "server/bedrijf/ondernemen-financien.js:76",
    "staat": "bewaakt",
-   "wacht": "poort"
+   "wacht": "werkPoort"
   },
   {
    "sleutel": "POST /api/bedrijf/ondernemen/scenario",
-   "bestand": "server/bedrijf/ondernemen.js:101",
+   "bestand": "server/bedrijf/ondernemen.js:113",
    "staat": "bewaakt",
    "wacht": "poort"
   },
   {
    "sleutel": "POST /api/bedrijf/overdracht/beeld",
-   "bestand": "server/bedrijf/overdracht-routes.js:13",
+   "bestand": "server/bedrijf/overdracht-routes.js:28",
    "staat": "bewaakt",
    "wacht": "poort"
   },
   {
    "sleutel": "POST /api/bedrijf/overdracht/wijzig",
-   "bestand": "server/bedrijf/overdracht-routes.js:17",
+   "bestand": "server/bedrijf/overdracht-routes.js:32",
    "staat": "bewaakt",
    "wacht": "poort"
   },
@@ -7600,49 +7905,49 @@
   },
   {
    "sleutel": "POST /api/bedrijf/praktijk/aanbod",
-   "bestand": "server/bedrijf/praktijk.js:91",
-   "staat": "bewaakt",
-   "wacht": "praktijkMutatie -> poort"
-  },
-  {
-   "sleutel": "POST /api/bedrijf/praktijk/beeld",
-   "bestand": "server/bedrijf/praktijk.js:65",
-   "staat": "bewaakt",
-   "wacht": "poort"
-  },
-  {
-   "sleutel": "POST /api/bedrijf/praktijk/betaalverzoek",
-   "bestand": "server/bedrijf/praktijk.js:96",
-   "staat": "bewaakt",
-   "wacht": "praktijkMutatie -> poort"
-  },
-  {
-   "sleutel": "POST /api/bedrijf/praktijk/delen",
    "bestand": "server/bedrijf/praktijk.js:94",
    "staat": "bewaakt",
    "wacht": "praktijkMutatie -> poort"
   },
   {
+   "sleutel": "POST /api/bedrijf/praktijk/beeld",
+   "bestand": "server/bedrijf/praktijk.js:68",
+   "staat": "bewaakt",
+   "wacht": "poort"
+  },
+  {
+   "sleutel": "POST /api/bedrijf/praktijk/betaalverzoek",
+   "bestand": "server/bedrijf/praktijk.js:99",
+   "staat": "bewaakt",
+   "wacht": "praktijkMutatie -> poort"
+  },
+  {
+   "sleutel": "POST /api/bedrijf/praktijk/delen",
+   "bestand": "server/bedrijf/praktijk.js:97",
+   "staat": "bewaakt",
+   "wacht": "praktijkMutatie -> poort"
+  },
+  {
    "sleutel": "POST /api/bedrijf/praktijk/inrichten",
-   "bestand": "server/bedrijf/praktijk.js:90",
-   "staat": "bewaakt",
-   "wacht": "praktijkMutatie -> poort"
-  },
-  {
-   "sleutel": "POST /api/bedrijf/praktijk/leverancier",
-   "bestand": "server/bedrijf/praktijk.js:95",
-   "staat": "bewaakt",
-   "wacht": "praktijkMutatie -> poort"
-  },
-  {
-   "sleutel": "POST /api/bedrijf/praktijk/stap",
    "bestand": "server/bedrijf/praktijk.js:93",
    "staat": "bewaakt",
    "wacht": "praktijkMutatie -> poort"
   },
   {
+   "sleutel": "POST /api/bedrijf/praktijk/leverancier",
+   "bestand": "server/bedrijf/praktijk.js:98",
+   "staat": "bewaakt",
+   "wacht": "praktijkMutatie -> poort"
+  },
+  {
+   "sleutel": "POST /api/bedrijf/praktijk/stap",
+   "bestand": "server/bedrijf/praktijk.js:96",
+   "staat": "bewaakt",
+   "wacht": "praktijkMutatie -> poort"
+  },
+  {
    "sleutel": "POST /api/bedrijf/praktijk/vraag",
-   "bestand": "server/bedrijf/praktijk.js:92",
+   "bestand": "server/bedrijf/praktijk.js:95",
    "staat": "bewaakt",
    "wacht": "praktijkMutatie -> poort"
   },
@@ -7870,7 +8175,7 @@
   },
   {
    "sleutel": "POST /api/bedrijf/uitgave/betaal",
-   "bestand": "server/bedrijf/entiteitbetaling.js:129",
+   "bestand": "server/bedrijf/entiteitbetaling.js:141",
    "staat": "bewaakt",
    "wacht": "werkPoort"
   },
@@ -8014,7 +8319,7 @@
   },
   {
    "sleutel": "POST /api/cluster/:actie",
-   "bestand": "server/opzet/clusterbesturing.js:10",
+   "bestand": "server/opzet/clusterbesturing.js:11",
    "staat": "openbaar",
    "reden": "de clustersleutel zit in een eigen kop; zonder sleutel bestaat de route niet"
   },
@@ -8414,7 +8719,7 @@
   },
   {
    "sleutel": "POST /api/foundation/gezin/sollicitaties",
-   "bestand": "server/foundation/sollicitaties.js:36",
+   "bestand": "server/foundation/sollicitaties.js:38",
    "staat": "bewaakt",
    "wacht": "familieVan"
   },
@@ -8522,19 +8827,19 @@
   },
   {
    "sleutel": "POST /api/foundation/gezin/wissen",
-   "bestand": "server/foundation/zorg.js:118",
+   "bestand": "server/foundation/zorg.js:120",
    "staat": "bewaakt",
    "wacht": "gezinVan"
   },
   {
    "sleutel": "POST /api/foundation/gezin/wissen/bevestig",
-   "bestand": "server/foundation/zorg.js:125",
+   "bestand": "server/foundation/zorg.js:127",
    "staat": "bewaakt",
    "wacht": "gezinVan"
   },
   {
    "sleutel": "POST /api/foundation/gezin/wissen/intrekken",
-   "bestand": "server/foundation/zorg.js:133",
+   "bestand": "server/foundation/zorg.js:135",
    "staat": "bewaakt",
    "wacht": "gezinVan"
   },
@@ -8736,7 +9041,7 @@
   },
   {
    "sleutel": "POST /api/foundation/school/aandacht",
-   "bestand": "server/school/aandacht.js:79",
+   "bestand": "server/school/aandacht.js:83",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
@@ -8766,7 +9071,7 @@
   },
   {
    "sleutel": "POST /api/foundation/school/absentie/meld",
-   "bestand": "server/school/gezin.js:105",
+   "bestand": "server/school/gezin.js:106",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
@@ -8790,13 +9095,13 @@
   },
   {
    "sleutel": "POST /api/foundation/school/belasting/klas",
-   "bestand": "server/school/belasting.js:59",
+   "bestand": "server/school/belasting.js:63",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/belasting/mij",
-   "bestand": "server/school/belasting.js:67",
+   "bestand": "server/school/belasting.js:71",
    "staat": "bewaakt",
    "wacht": "personeelVan"
   },
@@ -8915,7 +9220,7 @@
   },
   {
    "sleutel": "POST /api/foundation/school/dag",
-   "bestand": "server/school/dag.js:23",
+   "bestand": "server/school/dag.js:26",
    "staat": "bewaakt",
    "wacht": "gezinSessie"
   },
@@ -8950,14 +9255,20 @@
    "wacht": "schoolVan"
   },
   {
+   "sleutel": "POST /api/foundation/school/directie/bijlagetermijn",
+   "bestand": "server/school/bijlage-termijn.js:27",
+   "staat": "bewaakt",
+   "wacht": "schoolVan"
+  },
+  {
    "sleutel": "POST /api/foundation/school/directie/cockpit",
-   "bestand": "server/school/directie.js:29",
+   "bestand": "server/school/directie.js:31",
    "staat": "bewaakt",
    "wacht": "schoolVan"
   },
   {
    "sleutel": "POST /api/foundation/school/directie/mededeling",
-   "bestand": "server/school/directie.js:56",
+   "bestand": "server/school/directie.js:60",
    "staat": "bewaakt",
    "wacht": "schoolVan"
   },
@@ -9059,13 +9370,13 @@
   },
   {
    "sleutel": "POST /api/foundation/school/herinnering/verstuur",
-   "bestand": "server/school/omroep.js:112",
+   "bestand": "server/school/omroep.js:113",
    "staat": "bewaakt",
    "wacht": "poort"
   },
   {
    "sleutel": "POST /api/foundation/school/herinneringen",
-   "bestand": "server/school/omroep.js:100",
+   "bestand": "server/school/omroep.js:101",
    "staat": "bewaakt",
    "wacht": "poort"
   },
@@ -9131,7 +9442,7 @@
   },
   {
    "sleutel": "POST /api/foundation/school/huiswerk/af",
-   "bestand": "server/school/gezin.js:65",
+   "bestand": "server/school/gezin.js:66",
    "staat": "bewaakt",
    "wacht": "gezinSessie"
   },
@@ -9143,13 +9454,13 @@
   },
   {
    "sleutel": "POST /api/foundation/school/huiswerk/oefen",
-   "bestand": "server/school/verbonden.js:111",
+   "bestand": "server/school/verbonden.js:112",
    "staat": "bewaakt",
    "wacht": "gezinSessie"
   },
   {
    "sleutel": "POST /api/foundation/school/huiswerk/oefen-antwoord",
-   "bestand": "server/school/verbonden.js:128",
+   "bestand": "server/school/verbonden.js:129",
    "staat": "bewaakt",
    "wacht": "gezinSessie"
   },
@@ -9231,6 +9542,18 @@
    "wacht": "poort"
   },
   {
+   "sleutel": "POST /api/foundation/school/invoer/lees",
+   "bestand": "server/school/invoer.js:25",
+   "staat": "bewaakt",
+   "wacht": "klasVan"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/invoer/neem",
+   "bestand": "server/school/invoer.js:49",
+   "staat": "bewaakt",
+   "wacht": "klasVan"
+  },
+  {
    "sleutel": "POST /api/foundation/school/journaal",
    "bestand": "server/school/rollen.js:131",
    "staat": "bewaakt",
@@ -9250,31 +9573,31 @@
   },
   {
    "sleutel": "POST /api/foundation/school/klas/leraar-koppel",
-   "bestand": "server/school/verbonden.js:42",
+   "bestand": "server/school/verbonden.js:43",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/klas/leraar-weg",
-   "bestand": "server/school/verbonden.js:55",
+   "bestand": "server/school/verbonden.js:56",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/klas/overname",
-   "bestand": "server/school/verbonden.js:68",
+   "bestand": "server/school/verbonden.js:69",
    "staat": "bewaakt",
    "wacht": "personeelVan"
   },
   {
    "sleutel": "POST /api/foundation/school/klas/overname-stop",
-   "bestand": "server/school/verbonden.js:85",
+   "bestand": "server/school/verbonden.js:86",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/klas/team",
-   "bestand": "server/school/verbonden.js:37",
+   "bestand": "server/school/verbonden.js:38",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
@@ -9333,6 +9656,30 @@
    "wacht": "poort"
   },
   {
+   "sleutel": "POST /api/foundation/school/leerplan/keur",
+   "bestand": "server/school/leerplan.js:15",
+   "staat": "bewaakt",
+   "wacht": "klasVan"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/leerplan/officieel",
+   "bestand": "server/school/leerplan.js:31",
+   "staat": "bewaakt",
+   "wacht": "klasVan"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/leerplan/raakt",
+   "bestand": "server/school/leerplan.js:23",
+   "staat": "bewaakt",
+   "wacht": "klasVan"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/leerplan/school",
+   "bestand": "server/school/leerplan.js:38",
+   "staat": "bewaakt",
+   "wacht": "poort"
+  },
+  {
    "sleutel": "POST /api/foundation/school/leraar/klas/maak",
    "bestand": "server/school/beheer.js:129",
    "staat": "bewaakt",
@@ -9364,13 +9711,13 @@
   },
   {
    "sleutel": "POST /api/foundation/school/les/start",
-   "bestand": "server/school/verbonden.js:92",
+   "bestand": "server/school/verbonden.js:93",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/les/stop",
-   "bestand": "server/school/verbonden.js:100",
+   "bestand": "server/school/verbonden.js:101",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
@@ -9412,7 +9759,7 @@
   },
   {
    "sleutel": "POST /api/foundation/school/mijn",
-   "bestand": "server/school/gezin.js:18",
+   "bestand": "server/school/gezin.js:19",
    "staat": "bewaakt",
    "wacht": "gezinSessie"
   },
@@ -9423,14 +9770,56 @@
    "wacht": "personeelVan"
   },
   {
+   "sleutel": "POST /api/foundation/school/module/kopieer",
+   "bestand": "server/school/lesmateriaal.js:123",
+   "staat": "bewaakt",
+   "wacht": "klasVan"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/module/lijst",
+   "bestand": "server/school/lesmateriaal.js:100",
+   "staat": "bewaakt",
+   "wacht": "klasVan"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/module/maak",
+   "bestand": "server/school/lesmateriaal.js:78",
+   "staat": "bewaakt",
+   "wacht": "klasVan"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/module/mijn",
+   "bestand": "server/school/lesmateriaal-leerling.js:10",
+   "staat": "bewaakt",
+   "wacht": "klasLeerling"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/module/stuk-af",
+   "bestand": "server/school/lesmateriaal-leerling.js:23",
+   "staat": "bewaakt",
+   "wacht": "klasLeerling"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/module/weg",
+   "bestand": "server/school/lesmateriaal.js:110",
+   "staat": "bewaakt",
+   "wacht": "klasVan"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/module/zet",
+   "bestand": "server/school/lesmateriaal.js:89",
+   "staat": "bewaakt",
+   "wacht": "klasVan"
+  },
+  {
    "sleutel": "POST /api/foundation/school/nieuwsbrief",
-   "bestand": "server/school/omroep.js:30",
+   "bestand": "server/school/omroep.js:31",
    "staat": "bewaakt",
    "wacht": "poort"
   },
   {
    "sleutel": "POST /api/foundation/school/nieuwsbrief/lijst",
-   "bestand": "server/school/omroep.js:62",
+   "bestand": "server/school/omroep.js:63",
    "staat": "bewaakt",
    "wacht": "poort"
   },
@@ -9439,6 +9828,108 @@
    "bestand": "server/school/veiligheid-incident.js:93",
    "staat": "bewaakt",
    "wacht": "poort"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/opdracht/beoordeel",
+   "bestand": "server/school/opdracht-oordeel.js:39",
+   "staat": "bewaakt",
+   "wacht": "klasVan"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/opdracht/bijlage/kies",
+   "bestand": "server/school/opdracht-bijlage.js:82",
+   "staat": "bewaakt",
+   "wacht": "plaats -> klasLeerling"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/opdracht/bijlage/lees",
+   "bestand": "server/school/opdracht-bijlage.js:161",
+   "staat": "bewaakt",
+   "wacht": "klasVan"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/opdracht/bijlage/toon",
+   "bestand": "server/school/opdracht-bijlage.js:151",
+   "staat": "bewaakt",
+   "wacht": "klasLeerling"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/opdracht/bijlage/weg",
+   "bestand": "server/school/opdracht-bijlage.js:118",
+   "staat": "bewaakt",
+   "wacht": "klasLeerling"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/opdracht/bijlage/wis",
+   "bestand": "server/school/opdracht-bijlage.js:129",
+   "staat": "bewaakt",
+   "wacht": "klasVan"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/opdracht/inleveren",
+   "bestand": "server/school/opdracht-leerling.js:50",
+   "staat": "bewaakt",
+   "wacht": "klasLeerling"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/opdracht/inzending",
+   "bestand": "server/school/opdracht.js:107",
+   "staat": "bewaakt",
+   "wacht": "klasVan"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/opdracht/lijst",
+   "bestand": "server/school/opdracht.js:96",
+   "staat": "bewaakt",
+   "wacht": "klasVan"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/opdracht/maak",
+   "bestand": "server/school/opdracht.js:68",
+   "staat": "bewaakt",
+   "wacht": "klasVan"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/opdracht/mijn",
+   "bestand": "server/school/opdracht-leerling.js:45",
+   "staat": "bewaakt",
+   "wacht": "klasLeerling"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/opdracht/peer-geef",
+   "bestand": "server/school/opdracht-leerling.js:83",
+   "staat": "bewaakt",
+   "wacht": "klasLeerling"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/opdracht/peer-verdeel",
+   "bestand": "server/school/opdracht-oordeel.js:86",
+   "staat": "bewaakt",
+   "wacht": "klasVan"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/opdracht/peer-vrijgeven",
+   "bestand": "server/school/opdracht-oordeel.js:101",
+   "staat": "bewaakt",
+   "wacht": "klasVan"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/opdracht/rubric-concept",
+   "bestand": "server/school/opdracht.js:59",
+   "staat": "bewaakt",
+   "wacht": "klasVan"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/opdracht/sluit",
+   "bestand": "server/school/opdracht.js:134",
+   "staat": "bewaakt",
+   "wacht": "klasVan"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/opdracht/uitstel",
+   "bestand": "server/school/opdracht.js:121",
+   "staat": "bewaakt",
+   "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/opleiding/zet",
@@ -9661,7 +10152,7 @@
   },
   {
    "sleutel": "POST /api/foundation/school/planner",
-   "bestand": "server/school/planner.js:56",
+   "bestand": "server/school/planner.js:66",
    "staat": "bewaakt",
    "wacht": "gezinSessie"
   },
@@ -9845,74 +10336,80 @@
    "wacht": "poort"
   },
   {
+   "sleutel": "POST /api/foundation/school/toets/aanpassing",
+   "bestand": "server/school/toets-aanpassing.js:11",
+   "staat": "bewaakt",
+   "wacht": "klasVan"
+  },
+  {
    "sleutel": "POST /api/foundation/school/toets/antwoord",
-   "bestand": "server/school/toets-leerling.js:52",
+   "bestand": "server/school/toets-leerling.js:65",
    "staat": "bewaakt",
    "wacht": "gezinSessie"
   },
   {
    "sleutel": "POST /api/foundation/school/toets/bibliotheek",
-   "bestand": "server/school/toetsbieb.js:17",
+   "bestand": "server/school/toetsbieb.js:18",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/toets/cijfer",
-   "bestand": "server/school/toets.js:126",
+   "bestand": "server/school/toets.js:105",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/toets/keuring",
-   "bestand": "server/school/toetskeuring.js:28",
+   "bestand": "server/school/toetskeuring.js:30",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/toets/lijst",
-   "bestand": "server/school/toets.js:82",
+   "bestand": "server/school/toets.js:59",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/toets/maak",
-   "bestand": "server/school/toets.js:61",
+   "bestand": "server/school/toets.js:34",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/toets/mo",
-   "bestand": "server/school/toets.js:104",
+   "bestand": "server/school/toets.js:83",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/toets/mo-invoer",
-   "bestand": "server/school/toets.js:114",
+   "bestand": "server/school/toets.js:93",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/toets/sluit",
-   "bestand": "server/school/toets.js:95",
+   "bestand": "server/school/toets.js:74",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/toets/spiegel",
-   "bestand": "server/school/toetskeuring.js:51",
+   "bestand": "server/school/toetskeuring.js:55",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/toets/start",
-   "bestand": "server/school/toets-leerling.js:36",
+   "bestand": "server/school/toets-leerling.js:40",
    "staat": "bewaakt",
    "wacht": "gezinSessie"
   },
   {
    "sleutel": "POST /api/foundation/school/toets/voor-mij",
-   "bestand": "server/school/toets-leerling.js:21",
+   "bestand": "server/school/toets-leerling.js:23",
    "staat": "bewaakt",
    "wacht": "gezinSessie"
   },
@@ -9924,7 +10421,7 @@
   },
   {
    "sleutel": "POST /api/foundation/school/vakgroep",
-   "bestand": "server/school/omroep.js:139",
+   "bestand": "server/school/omroep.js:140",
    "staat": "bewaakt",
    "wacht": "poort"
   },
@@ -10002,7 +10499,7 @@
   },
   {
    "sleutel": "POST /api/foundation/school/ziekmelden",
-   "bestand": "server/school/gezin.js:83",
+   "bestand": "server/school/gezin.js:84",
    "staat": "bewaakt",
    "wacht": "gezinSessie"
   },
@@ -10126,13 +10623,13 @@
   },
   {
    "sleutel": "POST /api/link/koppelingen",
-   "bestand": "server/routes/link.js:46",
+   "bestand": "server/routes/link.js:58",
    "staat": "bewaakt",
    "wacht": "wieScant"
   },
   {
    "sleutel": "POST /api/link/los",
-   "bestand": "server/routes/link.js:29",
+   "bestand": "server/routes/link.js:34",
    "staat": "bewaakt",
    "wacht": "wieScant"
   },

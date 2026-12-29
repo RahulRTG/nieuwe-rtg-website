@@ -26,6 +26,7 @@
 
 const klok = require('../../lib/klok');
 const nogWaar = require('../../kern/marketing/nogwaar');
+const { nogPassend } = require('../../kern/marketing/finance-koppelen');
 const { vraagVan } = require('../../kern/marketing/support');
 const { ontleedVindbaar } = require('../../kern/marketing/vindbaar');
 const { mailDelen, paginaBlokken } = require('../../kern/marketing/uitgangregels');
@@ -72,13 +73,14 @@ module.exports = (kern) => {
   /* Finance (MARKETING.md par. 6.5). Eerst opnieuw kijken of de factuur nog open
      staat: wie intussen betaalde, krijgt geen herinnering en geen tweede afboeking. En
      of het bericht nog klopt (kern/marketing/nogwaar.js). */
-  const facturen = (code, v) => {
+  const facturen = (code, v, aanroep) => {
     const f = v.factuur || {};
     /* Een nieuwe factuur (besluit par. 6.6a): de goedgekeurde regels worden geboekt. Dit wacht op de kluis. */
-    if (v.soort === 'factuur') return zaakKanalen.factuurBoeken(code, v.concept, v.id);
-    const nog = zaakKanalen.financeStand(code).open.find((x) => x.id === f.id);
+    if (v.soort === 'factuur') return zaakKanalen.factuurBoeken(code, v.concept, v.id, aanroep && aanroep.actueel);
+    const stand = zaakKanalen.financeStand(code), nog = stand.open.find((x) => x.id === f.id);
     if (!nog) return { error: 'factuur ' + (f.nummer || '') + ' staat niet meer open; er is niets gedaan' };
     if (v.soort === 'afboeking') {
+      if (!nogPassend(nog, stand.inkomend.find((b) => b.id === f.boeking))) return { error: 'de betaling uit dit voorstel hoort niet meer bij factuur ' + (f.nummer || '') + '; er is niets gedaan' };
       const r = zaakKanalen.factuurAfboeken(code, f.id);
       return r.error ? { error: r.error } : { ok: true, uitkomst: 'factuur ' + f.nummer + ' staat op betaald; terugdraaien kan bij Facturen' };
     }

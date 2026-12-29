@@ -42,7 +42,11 @@
   function lang() { var g = w.RTGGrammatica; return g && g.DREMPELS && g.DREMPELS.lang; }
 
   function root() { return d.getElementById('rtgCommand'); }
-  function mond() { var r = root(); return d.querySelector('.ds-edge-command__lips') || (r && r.querySelector('.cmd-mondknop')); }
+  /* De lippen staan er twee keer: in rust los, en in het midden van de balk. */
+  function monden() {
+    var r = root(), ds = d.querySelectorAll('.ds-edge--gast .ds-edge__mond, .ds-edge--gast [data-ds-edge="rahul"]');
+    return ds.length ? Array.prototype.slice.call(ds) : [r && r.querySelector('.cmd-mondknop')];
+  }
 
   /* Wat er te doen valt, gesplitst in wat kan en wat niet kan. Beide lijsten
      staan er; het verschil is dat de tweede zijn reden draagt. */
@@ -132,8 +136,8 @@
      tegengehouden, anders opent het vraagveld er meteen overheen. Dat laatste is
      een klassieke: een gebaar dat werkt en tegelijk het gebaar eronder afvuurt,
      leest als een scherm dat op hol slaat. */
-  function haak() {
-    var m = mond();
+  function haak() { monden().forEach(haakAan); }
+  function haakAan(m) {
     if (!m || m._orb || !lang()) return;  // zonder drempel geen gebaar, en dus geen belofte
     m._orb = 1;
     var klok = null, ging = false;

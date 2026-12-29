@@ -71,6 +71,9 @@
     return voegAppmenuActiesToe(acties, 'systeemfuncties');
   }
 
+  /* Ook voor /ds/edge-context.js. */
+  D.schermActies = schermActies;
+
   E.registreer('navigatie', function () {
     var balk = D.balk();
     var home = D.knop('home', 'Home', svg(I.home));

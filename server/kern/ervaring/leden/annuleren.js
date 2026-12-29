@@ -50,7 +50,7 @@ module.exports = (ctx) => {
      bereiding begint;
      ritten tot er een chauffeur op zit; tickets tot 24 uur voor het tijdslot;
      overige boekingen zolang ze niet afgerond zijn. */
-  async function annuleerItem(sess, soort, ref) {
+  async function annuleerItem(sess, soort, ref, opties) {
     const key = sess.key;
     if (soort === 'order') {
       const o = orderMetRef(ref);
@@ -93,31 +93,7 @@ module.exports = (ctx) => {
       sseToOffice('sync', { scope: 'orders' });
       return { ok: true, terugbetaald: wasBetaald ? r.quote : 0 };
     }
-    if (soort === 'boeking') {
-      const b = (x => x && (x.customerKey || x.customerTier) === key ? x : undefined)(boekingMetRef(ref));
-      if (!b) return { status: 404, error: 'Boeking niet gevonden.' };
-      if (['afgerond', 'geweigerd'].includes(b.status)) return { status: 409, error: 'Deze boeking is al ' + b.status + '.' };
-      if (b.kind === 'ticket') {
-        const slotIso = b.datum + 'T' + (b.tijd || '23:59') + ':00';
-        if (new Date(slotIso) - Date.now() < 24 * 3600000)
-          return { status: 409, error: 'Tickets annuleert u tot 24 uur voor het tijdslot.' };
-      }
-      const wasBetaald = b.paid && (b.price || 0) > 0;
-      if (wasBetaald) {
-        const terug = await geldTerug(b, 'Boeking geannuleerd');
-        if (terug.error) return terug;
-        b.paid = false; b.refunded = true; b.refundedAt = nu();
-      }
-      b.status = 'geweigerd';
-      b.geannuleerdDoor = 'lid';
-      save();
-      notifySupplier(b.supplierCode, { icon: 'betalen', title: (b.kind === 'ticket' ? 'Ticket' : 'Boeking') + ' geannuleerd', body: b.customerCodename + ' annuleerde ' + b.ref + (wasBetaald ? ' (€ ' + b.price + ' retour)' : '') });
-      sseToSupplier(b.supplierCode, 'sync', { scope: 'orders' });
-      sseToOffice('sync', { scope: 'orders' });
-      // vrijgekomen plek: de eerste op de wachtlijst hoort het meteen
-      if (b.kind === 'ticket') meldWachtlijst('slot:' + b.supplierCode + ':' + b.activiteitId + ':' + b.datum + ':' + b.tijd);
-      return { ok: true, terugbetaald: wasBetaald ? b.price : 0 };
-    }
+    if (soort === 'boeking') return annuleerBoeking(sess, ref, opties);
     return { status: 400, error: 'Onbekend soort (order, ride of boeking).' };
   }
 
@@ -135,6 +111,8 @@ module.exports = (ctx) => {
   };
   const wachtlijst = require('./wachtlijst')(Object.assign({}, ctx, { wachtlijstOpslag }));
   const { zetOpWachtlijst, mijnWachtlijst, meldWachtlijst, rsvpAnnuleer, uitjesVergeet } = wachtlijst;
+
+  const annuleerBoeking = require('./boeking-annuleren')({ ...ctx, meldWachtlijst });
 
   return { annuleerItem, zetOpWachtlijst, mijnWachtlijst, meldWachtlijst, rsvpAnnuleer, uitjesVergeet };
 };

@@ -15,15 +15,8 @@ module.exports = (ctx) => {
   // lezen zonder scheppen -- zie kijk() in kern/eigencollectie.js
   const lees = () => eigen.kijk('vakOffertes');
 
-  /* `regels` reist mee naar de klant: een bedrag zonder onderbouwing is precies
-     waar de offertebouwer voor bestaat. Null als de zaak alleen een prijs gaf --
-     dat mag nog steeds, en oudere offertes hebben niets anders. */
-  const publiekLid = o => ({ id: o.id, supplierCode: o.supplierCode, zaak: o.supplierName,
-    omschrijving: o.omschrijving, wens: o.wens, status: o.status, prijs: o.prijs || null,
-    regels: o.regels || null, btwBedrag: o.btwBedrag != null ? o.btwBedrag : null,
-    toelichting: o.toelichting || null, boekingRef: o.boekingRef || null, at: o.at });
-  const publiekZaak = o => ({ id: o.id, klant: o.customerCodename, omschrijving: o.omschrijving,
-    wens: o.wens, status: o.status, prijs: o.prijs || null, regels: o.regels || null, at: o.at });
+  const { publiekLid, publiekZaak } = require('./offertebeeld')(db);
+  const offerteUitAanvraag = require('./offerte-aanvraag')({ isVak, crypto, nu });
 
   function offerteVraag(sessie, body) {
     const s = findSupplier((body || {}).supplierCode);
@@ -32,6 +25,7 @@ module.exports = (ctx) => {
     if (omschrijving.length < 10) return { status: 400, error: 'Omschrijf de klus in een paar zinnen.' };
     const open = lijst().filter(o => o.customerKey === sessie.key && o.status === 'aangevraagd').length;
     if (open >= 10) return { status: 429, error: 'U heeft al tien open aanvragen; wacht eerst op antwoord.' };
+    if (lees().length >= 5000) return { status: 503, error: 'Nieuwe offertes zijn tijdelijk niet beschikbaar. Eerdere offertes blijven bewaard.' };
     const w = String((body || {}).wens || '');
     const o = {
       id: 'OF-' + crypto.randomBytes(3).toString('hex').toUpperCase(),
@@ -41,7 +35,6 @@ module.exports = (ctx) => {
       status: 'aangevraagd', at: nu()
     };
     lijst().unshift(o);
-    eigen.zetBak('vakOffertes', lijst().slice(0, 5000));
     save();
     notifySupplier(s.code, { icon: 'agenda', title: 'Offerte-aanvraag', body: o.customerCodename + ': ' + omschrijving.slice(0, 90) });
     sseToSupplier(s.code, 'sync', { scope: 'orders' });
@@ -61,6 +54,15 @@ module.exports = (ctx) => {
     if (!o) return { status: 404, error: 'Offerte niet gevonden.' };
     if (o.status !== 'aangevraagd') return { status: 409, error: 'Deze aanvraag is al ' + o.status + '.' };
 
+    if (o.aanvraagId && body.versie !== (o.versie || 1)) return { status: 409, error: 'Bekijk de huidige offerteversie.' };
+    if (o.aanvraagId) {
+      const b = { supplierCode: code, wanneer: body.datum + 'T' + body.tijd, service: { duurMin: Number(body.duurMin) } };
+      const vrij = ctx.offerteAgenda.controleerOfferte(b); if (vrij.error) return vrij;
+      if (!Number.isFinite(Date.parse(body.geldigTot)) || Date.parse(body.geldigTot) <= Date.now())
+        return { status: 400, error: 'Kies een toekomstige geldigheid voor deze offerte.' };
+      o.afspraak = { datum: body.datum, tijd: body.tijd, duurMin: Number(body.duurMin) };
+      o.geldigTot = new Date(body.geldigTot).toISOString();
+    }
     let prijs = Math.round(Number((body || {}).prijs) * 100) / 100;
     let opbouw = null;
     if (Array.isArray((body || {}).regels) && body.regels.length) {
@@ -72,8 +74,8 @@ module.exports = (ctx) => {
       if (!opbouw.ok) return opbouw;
       prijs = opbouw.totaal;
     }
-    if (!(prijs > 0)) return { status: 400, error: 'Geef een prijs op, of bouw hem op uit regels.' };
-    o.status = 'aangeboden'; o.prijs = prijs;
+    if (!(prijs > 0) || !Number.isFinite(prijs)) return { status: 400, error: 'Geef een prijs op, of bouw hem op uit regels.' };
+    o.status = 'aangeboden'; o.prijs = prijs; o.versie = (o.versie || 1) + 1;
     o.regels = opbouw ? opbouw.regels : null;
     o.subtotaal = opbouw ? opbouw.subtotaal : null;
     o.btwBedrag = opbouw ? opbouw.btwBedrag : null;
@@ -95,26 +97,41 @@ module.exports = (ctx) => {
     return { status: 200, ok: true };
   }
 
-  function offerteAkkoord(key, body) {
-    const o = lees().find(x => x.id === String((body || {}).id || '') && x.customerKey === key);
-    if (!o) return { status: 404, error: 'Offerte niet gevonden.' };
-    if (o.status !== 'aangeboden') return { status: 409, error: 'Deze offerte staat niet open voor akkoord (status: ' + o.status + ').' };
-    const s = findSupplier(o.supplierCode);
-    if (!s) return { status: 404, error: 'De zaak bestaat niet meer.' };
-    const boeking = {
-      ref: 'RTG-B-' + crypto.randomBytes(3).toString('hex').toUpperCase(),
-      supplierCode: s.code, supplierName: s.name,
-      customerTier: o.customerTier, customerKey: o.customerKey, customerCodename: o.customerCodename,
-      service: { id: 'offerte-' + o.id, name: 'Offerte: ' + o.omschrijving.slice(0, 60), soort: 'dienst', duurMin: null },
-      price: o.prijs, wanneer: o.wens || null, note: 'Akkoord op offerte ' + o.id,
-      betaalMoment: 'achteraf', status: 'bevestigd', paid: false, at: nu()
-    };
-    boekingenVoegToe(boeking);
-    o.status = 'akkoord'; o.boekingRef = boeking.ref;
-    save();
-    notifySupplier(s.code, { icon: 'agenda', title: 'Offerte akkoord', body: o.customerCodename + ' ging akkoord met ' + o.id + '; de klus staat bevestigd (' + boeking.ref + ').' });
-    sseToSupplier(s.code, 'sync', { scope: 'orders' });
-    return { status: 200, ok: true, boeking };
+  async function offerteAkkoord(key, body, opties) {
+    const uit = await ctx.boekingsWerk(opties, (w, vind, agenda) => {
+      const o = w.vakOffertes.find(x => x.id === String(body?.id || '') && x.customerKey === key);
+      if (!o) return { status: 404, error: 'Offerte niet gevonden.' };
+      if (o.status === 'akkoord' && o.akkoordVersie === body.versie) {
+        const b = w.boekingen.find(x => x.ref === o.boekingRef && x.customerKey === key);
+        return b ? { ok: true, boeking: b, offerteId: o.id, herhaling: true } : { status: 409, error: 'De boekingsuitkomst moet worden gecontroleerd.' };
+      }
+      if (o.aanvraagId && (body.versie !== (o.versie || 1) || !o.afspraak || !Number.isFinite(Date.parse(o.geldigTot)) || Date.parse(o.geldigTot) <= Date.now()))
+        return { status: 409, error: 'De offerte is gewijzigd, verlopen of onvolledig. Vraag een nieuw voorstel.' };
+      if (o.status !== 'aangeboden') return { status: 409, error: 'Deze offerte staat niet open voor akkoord (status: ' + o.status + ').' };
+      const s = vind(o.supplierCode);
+      if (!isVak(s) || s.settings?.ordersOpen === false) return { status: 409, error: 'De zaak neemt geen boekingen aan.' };
+      const boeking = {
+        ref: 'RTG-B-' + crypto.randomBytes(6).toString('hex').toUpperCase(),
+        supplierCode: s.code, supplierName: s.name,
+        customerTier: o.customerTier, customerKey: o.customerKey, customerCodename: o.customerCodename,
+        service: { id: 'offerte-' + o.id, name: 'Offerte: ' + o.omschrijving.slice(0, 60), soort: 'dienst', duurMin: o.afspraak?.duurMin || null },
+        price: o.prijs, wanneer: o.afspraak ? o.afspraak.datum + 'T' + o.afspraak.tijd : o.wens || null, note: 'Akkoord op offerte ' + o.id,
+        betaalMoment: 'achteraf', status: 'bevestigd', paid: false, at: nu()
+      };
+      const vrij = o.aanvraagId ? agenda.controleerOfferte(boeking) : agenda.controleerActivatie(boeking);
+      if (vrij.error) return vrij;
+      w.boekingen.unshift(boeking);
+      // Zonder versie in het verzoek staat er null en nooit undefined: dat laatste
+      // weigert de opslag, en dan faalde elk akkoord zonder versienummer.
+      o.status = 'akkoord'; o.boekingRef = boeking.ref; o.akkoordVersie = Number.isInteger(body.versie) ? body.versie : null; o.versie = (o.versie || 1) + 1;
+      return { status: 200, ok: true, boeking, offerteId: o.id };
+    }, { vakOffertes: 'lijst' });
+    if (uit.error) return uit;
+    const b = uit.boeking;
+    if (!uit.herhaling) notifySupplier(b.supplierCode, { icon: 'agenda', title: 'Offerte akkoord',
+      body: b.customerCodename + ' ging akkoord met ' + uit.offerteId + '; de klus staat bevestigd (' + b.ref + ').' });
+    sseToSupplier(b.supplierCode, 'sync', { scope: 'orders' });
+    return { status: 200, ok: true, boeking: b };
   }
 
   function offerteIntrek(key, body) {
@@ -127,6 +144,6 @@ module.exports = (ctx) => {
     return { status: 200, ok: true };
   }
 
-  return { offerteVraag, offertesVanLid, offertesVanZaak, offerteAntwoord, offerteWeiger, offerteAkkoord, offerteIntrek,
+  return { offerteBewerk: require('./offertepoort')(ctx), offerteUitAanvraag, offerteVraag, offertesVanLid, offertesVanZaak, offerteAntwoord, offerteWeiger, offerteAkkoord, offerteIntrek,
     offertesVergeet: require('./vergeten').offertes({ eigen, boekingenVanZaak: ctx.boekingenVanZaak }) };
 };

@@ -50,7 +50,7 @@ test('aanvraag: ingetrokken personeel, verloren opslag, harde crash en herstel z
       const voor = await lees(); assert.equal(voor.status, 'in_behandeling');
       const fout = await api('/api/supplier/mall/aanvraag/behandel', klaar, baas);
       assert.equal(fout.http, 503, verraad + ' mag nooit bevestigen');
-      assert.equal(fout.ok, undefined); assert.match(fout.error, /niet vastgelegd/);
+      assert.equal(fout.ok, undefined); assert.match(fout.error, /niet bevestigd/);
       assert.deepEqual(await lees(), voor, 'geen half resultaat, versieverhoging of retry-sleutel na een opslagfout');
       const feed = await api('/api/wereld/feed', { ervaring: 'saloon', bronnen: ['voortgang'], vorm: 'mijn', lens: 'all' });
       assert.equal(feed.http, 200); assert.ok(!feed.items.some(x => x.tekst === klaar.tekst));

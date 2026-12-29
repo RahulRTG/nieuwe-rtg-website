@@ -14,6 +14,9 @@
      Er wordt geen eigen urgentie omheen gebouwd -- geen aftelklok, geen rode
      kleur, geen "nog maar". Wat de school vraagt is al duidelijk genoeg. */
 const { DOELEN } = require('../kern/leerstof');
+const { openVoor, deadlineVoor } = require('../kern/opdracht');
+const { datumIn } = require('../kern/tijdzone');
+const { datum } = require('../lib/klok');
 
 module.exports = (sctx) => {
   const { router, eigenVeld, K, gezinSessie, leerlingVan, leerstof, rtfHandle } = sctx;
@@ -40,9 +43,18 @@ module.exports = (sctx) => {
         huiswerkId: h.id, deadline: h.deadline || null, klasCode: k.code,
         waarom: 'Dit heeft ' + (k.leraar || 'je leraar') + ' voor deze klas klaargezet.' }));
 
+    /* Een inleveropdracht kan ook zonder leerdoel in het plan: er is een plek
+       om hem in te leveren, dus er valt werkelijk iets te doen. Samen blijven
+       ze op drie, zodat herhalen en verder leren hun plaats houden. */
+    const open = openVoor(k, l.sleutel, datumIn(datum())).map(o => ({ soort: 'opdracht', doel: o.doel, naam: o.titel, vak: o.vak || '',
+      opdrachtId: o.id, deadline: deadlineVoor(o, l.sleutel), klasCode: k.code,
+      waarom: 'Deze opdracht lever je in bij ' + (k.leraar || 'je leraar') + '.' }));
+    const vanSchool = extra.concat(open)
+      .sort((a, b) => String(a.deadline || '9999').localeCompare(String(b.deadline || '9999'))).slice(0, 3);
+
     /* De fase van de KLAS reist mee: een kind dat de school hier heeft geplaatst
        heeft zelf nooit een fase gekozen, en zou anders alleen huiswerk zien. */
-    const plan = kern.leerstofDag(rtfHandle(s.g.code, profielId), extra, { fase: k.fase || null });
+    const plan = kern.leerstofDag(rtfHandle(s.g.code, profielId), vanSchool, { fase: k.fase || null });
     res.json(Object.assign({}, plan, { klas: { code: k.code, naam: k.naam } }));
   });
 };

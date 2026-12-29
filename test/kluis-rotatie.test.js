@@ -123,7 +123,7 @@ test('een app die doordraait tijdens de rotatie overschrijft geen dossier dat hi
 
   const voor = rij(u.id);
   assert.equal(accounts.getMemberState(u.id), null, 'dit proces kent de nieuwe sleutel niet');
-  const dicht = { code: 'DOSSIER_ONLEESBAAR', status: 503 };
+  const dicht = { code: 'KYC_DOSSIER_ONLEESBAAR', status: 503 };
   assert.throws(() => accounts.saveMemberState(u.id, { taal: 'nl' }), dicht);
   assert.throws(() => accounts.wijzigMemberState(u.id, md => { md.taal = 'nl'; return { bewaar: true }; }), dicht);
   assert.throws(() => accounts.wijzigVerificatie(u.id, { status: 'verified', memberState: { taal: 'nl' } }), dicht);

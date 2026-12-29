@@ -7,13 +7,15 @@
 
    Twee regels die hier hun eigen plek hebben: een lid dat een soort melding
    heeft uitgezet krijgt hem ook niet als push, en een verlopen push-abonnement
-   (404 of 410) wordt meteen opgeruimd in plaats van eeuwig herhaald.
+   (404 of 410) wordt meteen opgeruimd en niet eeuwig herhaald.
 
    De naad is nagemeten met scripts/blokscan.js: veertien namen erdoor, zes
    terug, nul draden.
    ========================================================================== */
 'use strict';
 const verraad = require('../lib/verraad');
+const verzoekcontext = require('../db/verzoekcontext');
+const meldingsprojectie = require('./meldingsprojectie');
 
 module.exports = function maakMeldingen(deps) {
   const {
@@ -39,6 +41,7 @@ module.exports = function maakMeldingen(deps) {
       }
     }
   });
+  const bezorg = require('./meldingbezorger')({ bus, nextSseId, sendPush, sendPushToUser });
 /* DE PASSEN ZIJN DE ENIGE BROADCAST-DOELEN. Een lid-SLEUTEL ('user-<id>') is in
    productie nooit een van deze waarden; een persoonlijke melding die per ongeluk
    een pas als bestemming kreeg, mag daarom nooit als tier-broadcast de deur uit.
@@ -72,10 +75,25 @@ function notify(dest, note) {
    als aparte functie: een broadcast is een BESLUIT, geen bijwerking van een
    verkeerd meegegeven bestemming. */
 notify.broadcast = (tier, note) => meld(tier, note, save, { broadcast: true });
+notify.wisFluister = require('./meldingenwissen')({ db, DEMO, gedeeldePassen: BROADCAST_TIERS });
 /* Alleen voor callers die hun domeinmutatie al zelf hebben bewaard. De gewone
    ingang behoudt de brede save, zodat bestaande impliciete writes niet vervallen. */
 notify.alleenMelding = (dest, note) => meld(dest, note,
   () => save.sleutels ? save.sleutels(['notifications']) : save());
+/* ALS DE HANDELING AL VASTLIGT. Een gewone melding gaat pas met het antwoord de
+   opslag in, en botst zij daar, dan mislukt het hele antwoord: het lid leest "laad
+   opnieuw" terwijl zijn wijziging al staat. Deze berichten hebben hun eigen
+   vastlegging, samen in een keer, en gaan daarna meteen de deur uit. Lukt het niet,
+   dan gooit hij; wie hem aanroept beslist wat dat betekent.
+   Lag er in dit verzoek al een gewone melding klaar, dan gaan deze daarmee mee: een
+   eigen vastlegging zou die eerste stil weggooien (db/verzoekcontext, eigenCommit). */
+notify.vast = async lijst => {
+  const post = lijst.map(([dest, note]) => maak(dest, note)).filter(m => m.dest), ctx = verzoekcontext.huidige();
+  if (!post.length) return;
+  if (ctx && ctx.open && ctx.vakken.has('notifications')) { for (const m of post) leg(db.data.notifications, m); save(); post.forEach(bezorg); return; }
+  await bewerkCollectie('notifications', bak => { for (const m of post) leg(bak, m); });
+  verzoekcontext.zonder(() => post.forEach(bezorg));
+};
 /* EEN STAPEL [bestemming, melding] IN EEN TRANSACTIE, voor een klok: save() buiten een
    verzoek zet met PostgreSQL het hele platform even op slot (db/postgres-verzoeken.js). */
 notify.stapel = async (stapel) => {
@@ -119,7 +137,7 @@ function maak(dest, note, opties) {
      test/notify-vorm.test.js houdt ook de bron schoon. */
   if (!note || typeof note !== 'object' || Array.isArray(note))
     throw new TypeError('notify() verwacht een melding als object ({ title, body }), geen ' + (Array.isArray(note) ? 'lijst' : typeof note) + '.');
-  const n = { id: crypto.randomBytes(4).toString('hex'), read: false, at: new Date().toISOString(), ...note };
+  const n = { id: crypto.randomBytes(4).toString('hex'), read: false, at: new Date().toISOString(), ...meldingsprojectie(note) };
   dest = (dest == null) ? dest : String(dest);
   if (!dest || lidWeg(dest)) return { n };   // geen bestemming, of een gewist lid
   // meldingsvoorkeuren (kern/ervaring.js): een uitgezette scope wordt niet
@@ -139,26 +157,11 @@ function maak(dest, note, opties) {
      de bedoelde persoon en geen gedeelde bak, dus die weg blijft open. */
   if (naarTier && !broadcast && !DEMO) return { n };
 
+  // Zorgmeldingen zijn uitsluitend persoonlijk, nooit een pas-broadcast.
+  if (broadcast && n.scope === 'care') return { n };
   if (broadcast) n.broadcast = true;   // alleen zetten als het er is: geen `broadcast: undefined` in de vorm
   return { dest, n, broadcast };
 }
-function bezorg({ dest, n, broadcast }) {
-  if (broadcast) {
-    // bewuste broadcast naar alle leden van een pas
-    bus.publish('sse', { doel: 'tier', match: [dest], event: 'notify', data: n,
-      envelop: { classificatie: 'intern' } });
-    sendPush(dest, n);
-  } else {
-    /* PERSOONLIJK: naar precies één sessiesleutel (in demo valt die samen met de
-       pas). Zelfde weg als sseToCustomer: doel 'key', met een buffer-id. */
-    bus.publish('sse', { doel: 'key', match: dest, event: 'notify', data: n,
-      id: nextSseId ? nextSseId() : undefined, envelop: { classificatie: 'persoonsgegeven' } });
-    try { sendPush(dest, n); } catch (e) { /* push mag een melding niet tegenhouden */ }
-    const m = /^user-(.+)$/.exec(dest);
-    if (m) { try { sendPushToUser(m[1], n); } catch (e) {} }
-  }
-}
-
 /* Beveiligingsmeldingen (inbraakdetectie) voor het technische bord. Een kritieke
    melding gaat meteen naar de eigenaar: web-push op zijn telefoon en een e-mail. */
 function eigenaarAccount() {

@@ -133,13 +133,21 @@ function eigenaarVan(stapel) {
    opstarten nooit tegenhouden. */
 function merkRequire(BRON, BRON_FN) {
   /* Merk het object EN zijn functiewaarden: zie de kop, het literaal-geval. */
-  const merk = (o, rel) => {
+  const merk = (o, rel, uitExport) => {
     try {
       if (!o || (typeof o !== 'object' && typeof o !== 'function')) return;
       if (!BRON.has(o)) BRON.set(o, rel);
       if (typeof o === 'object') {
         for (const k of Object.keys(o)) {
           let v; try { v = o[k]; } catch (e) { continue; }
+          /* EEN GEEXPORTEERD GEGEVENSOBJECT heeft net zo goed een bestand als een
+             geexporteerde functie: `db` uit server/db, of een tabel als FIN_CAT.
+             Zonder dit merk heette het onvindbaar, terwijl de require het net
+             aanwees. Het binnenste bestand laadt het eerst en wint dus; wie het
+             daarna doorgeeft, verandert de eigenaar niet. Alleen bij een export
+             (zie merkRequire), niet bij wat een fabriek teruggeeft: daar kan een
+             meegekregen object in zitten dat van een ander is. */
+          if (uitExport && v && typeof v === 'object' && !BRON.has(v)) BRON.set(v, rel);
           if (typeof v !== 'function' || BRON_FN.has(v)) continue;
           BRON_FN.set(v, rel);
           /* De fabriek in de export: `require(...).maakKlok({...})`. Inpakken
@@ -178,12 +186,26 @@ function merkRequire(BRON, BRON_FN) {
           BRON.set(p, rel);
           return p;
         }
-        if (uit && typeof uit === 'object') merk(uit, rel);
+        if (uit && typeof uit === 'object') merk(uit, rel, true);
       }
     } catch (e) { /* nooit het laden raken */ }
     return uit;
   };
   return () => { Module.prototype.require = orig; };
+}
+
+/* DELEN VAN EEN MODULE SPREKEN ELKAAR NIET TEGEN. Een module die in
+   deelbestanden is geknipt (concern/index.js met graaf.js en scope.js ernaast)
+   geeft een object terug waarvan de methoden uit al die delen komen. Dat heette
+   ONBEPAALD, terwijl er maar een eigenaar is: de module die ze samenbrengt. Alleen
+   als ELKE bron in dezelfde modulemap ligt (of de ingang ervan is) en die ingang
+   bestaat; twee modules door elkaar blijven onbepaald. */
+function moduleVan(bronnen, bestaat) {
+  const map = f => { const d = path.posix.dirname(f); return bestaat(d + '/index.js') || bestaat(d + '.js') ? d : f.replace(/\.js$/, ''); };
+  const mappen = new Set(bronnen.map(map));
+  if (mappen.size !== 1) return null;
+  const d = [...mappen][0];
+  return [d + '/index.js', d + '.js'].find(bestaat) || null;
 }
 
 function lees() {
@@ -356,7 +378,11 @@ function lees() {
         if (typeof mv === 'function') { const b = BRON_FN.get(mv); if (b) bronnen.add(b); }
       }
       if (bronnen.size === 1) { kernBron[k] = [...bronnen][0]; kernBronViaMethoden.push(k); }
-      else if (bronnen.size > 1) samengesteld[k] = [...bronnen].slice(0, 6);
+      else if (bronnen.size > 1) {
+        const module = moduleVan([...bronnen], rel => fs.existsSync(path.join(WORTEL, rel)));
+        if (module) { kernBron[k] = module; kernBronViaMethoden.push(k); }
+        else samengesteld[k] = [...bronnen].slice(0, 6);
+      }
     }
 
     /* WAT ER DAARNA OVERBLIJFT, MET DE REDEN WAAROM. Een sleutel zonder bron is
@@ -371,8 +397,13 @@ function lees() {
                      enkele treffer). Hier zou NIEUWE broninformatie helpen.
          SAMENGESTELD  meerdere bronnen spreken elkaar tegen. Dat is ONBEPAALD en
                      wordt met opzet niet tot een van de twee gerekend. */
+    /* Een ingebouwde Node-module heeft geen bestand in dit huis, en dat is
+       zeker en niet onbekend: vergeleken op identiteit, niet op naam. */
+    const ingebouwd = new Set(require('module').builtinModules.filter(m => !/^_|\//.test(m))
+      .map(m => { try { return require(m); } catch (e) { return null; } }).filter(Boolean));
     for (const k of Object.keys(tas)) {
       if (kernBron[k]) continue;
+      if (ingebouwd.has(tas[k])) { kernOnbekend[k] = { soort: 'WAARDE', reden: 'een ingebouwde Node-module: geen bestand van dit huis' }; continue; }
       let v; try { v = tas[k]; } catch (e) { kernOnbekend[k] = { soort: 'ONVINDBAAR', reden: 'de waarde is niet te lezen' }; continue; }
       if (samengesteld[k]) { kernOnbekend[k] = { soort: 'SAMENGESTELD', reden: 'de methoden komen uit meer dan een bestand', bronnen: samengesteld[k] }; continue; }
       const t = typeof v;
@@ -393,7 +424,8 @@ function lees() {
     }
   }
 
-  return { routes, lagen: lagen.length, zonderEigenaar: routes.filter(r => !r.bestand).length,
+  const venster = tas ? require('./doorkijk').doorkijk(tas, kernBron) : { achter: {}, dicht: [] };
+  return { kernAchter: venster.achter, kernVensterDicht: venster.dicht, routes, lagen: lagen.length, zonderEigenaar: routes.filter(r => !r.bestand).length,
     wikkels: WIKKELS, kernBron, kernSleutels: Object.keys(kernBron).length,
     kernSleutelsViaTekst: kernBronViaTekst.length,
     kernSleutelsViaMethoden: kernBronViaMethoden.length,
@@ -401,4 +433,4 @@ function lees() {
     kernTasGevonden: !!tas };
 }
 
-module.exports = { lees, eigenaarVan, WIKKELS };
+module.exports = { lees, eigenaarVan, moduleVan, WIKKELS };

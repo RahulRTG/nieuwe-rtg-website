@@ -1,10 +1,10 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2026-12-29T16:49:54.820Z",
-    "commit": "df7d1f757d1d86ef88208c459d45212a8cdb37eb",
+    "op": "2026-12-29T21:39:04.688Z",
+    "commit": "2d4343f47bcf02f29653fd65edcab5acf0e22569",
     "broncommit": null,
-    "routesToen": 5841
+    "routesToen": 5843
   },
   "herkomst": {
     "soort": "geimporteerde-waarnemingsunie",
@@ -12,9 +12,9 @@
     "aantalBestanden": 1,
     "bestanden": [
       {
-        "pad": "dekw2.txt",
-        "bytes": 189659,
-        "sha256": "cc0260dde31e07b0a48e1701f81f0faac19479e970a9911afb35f115a76b47c8"
+        "pad": "dekw3.txt",
+        "bytes": 195175,
+        "sha256": "ab68f7dfd262f0b4fba1929342c20944dc42aa365d7a931ddc5c4ac082527aee"
       }
     ],
     "suiteStatus": null
@@ -3543,6 +3543,7 @@
     "POST /api/reisbureau/keten/akkoord",
     "POST /api/reisbureau/keten/betaal",
     "POST /api/reisbureau/keten/nazorg",
+    "POST /api/reisbureau/keten/nazorg/akkoord",
     "POST /api/reisbureau/keten/programma/feedback",
     "POST /api/reisbureau/keten/start",
     "POST /api/reisbureau/mijn",
@@ -5127,6 +5128,7 @@
     "POST /api/supplier/reisbureau/keten/nazorg/antwoord",
     "POST /api/supplier/reisbureau/keten/offerte",
     "POST /api/supplier/reisbureau/keten/programma/evaluatie",
+    "POST /api/supplier/reisbureau/keten/teruggave",
     "POST /api/supplier/reisbureau/opdracht/besluit",
     "POST /api/supplier/reisbureau/opdrachten",
     "POST /api/supplier/reispolis",

@@ -1,5 +1,5 @@
 {
-  "stempel": "2026-12-27",
+  "stempel": "2026-12-29",
   "uitleg": "Per lezer van db.data.rides: wat hij eruit haalt en of de opdrachtwereld dat kan leveren. Geschreven vóór de migratie, zodat die niet wordt geraden. Zie MAATSTAF.md par. 7.5.",
   "blokkade": {
     "stand": "opgeheven",
@@ -12,16 +12,16 @@
     "bijOmzetting": "elke lezer die naar de opdrachtwereld gaat, moet zo'n rit afvangen -- zichtbaar, met de reden erbij, en nooit door hem stil uit de lijst te laten vallen."
   },
   "telling": {
-    "bestanden": 23,
-    "treffers": 41,
+    "bestanden": 24,
+    "treffers": 42,
     "schrijver": 2,
     "stand": 7,
-    "historie": 10,
+    "historie": 11,
     "geenLezer": 4,
     "onbekend": 0,
     "kanNu": 7,
     "wachtOpBesluit": 0,
-    "daarna": 12
+    "daarna": 13
   },
   "perSoort": {
     "schrijver": [
@@ -53,7 +53,7 @@
       },
       {
         "bestand": "server/kern/ghost.js",
-        "treffers": 1,
+        "treffers": 2,
         "wat": "ritten in de ghost-weergave (de chauffeurskant zonder eigen account)",
         "naOmzetting": "na het besluit; deze leest alleen en heeft geen eigen standenlogica"
       },
@@ -77,7 +77,7 @@
       },
       {
         "bestand": "server/routes/supplier/vervoer.js",
-        "treffers": 6,
+        "treffers": 4,
         "wat": "status zetten, toewijzen, voorstellen, en de historie van een vervoerder",
         "naOmzetting": "de drie schrijfroutes zetten nu al door naar de opdracht; de leesroutes na het besluit"
       }
@@ -142,6 +142,12 @@
         "treffers": 1,
         "wat": "betaalde ritten in de backoffice van een zaak",
         "naOmzetting": "na het besluit. Dit is de omzet waarop een ondernemer zijn eigen boekhouding naleest"
+      },
+      {
+        "bestand": "server/routes/supplier/rithistorie.js",
+        "treffers": 2,
+        "wat": "de afgeronde ritten van een vervoerder, op het scherm met de omzet en als CSV",
+        "naOmzetting": "na het besluit. Een rit die ontbreekt, ontbreekt in de omzet en in de export die naar de boekhouder gaat"
       }
     ]
   },

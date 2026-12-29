@@ -234,7 +234,7 @@ test('de laatste eenheid wordt een keer verkocht, ook als twee kijkers tegelijk 
   const maak = (stuur) => require('../server/kern/podium/handel')({ save() {}, nu: () => 'nu', id: () => 'x' + Math.random(), schoon: v => String(v || ''),
     kanaalMet: () => kanaal, kanaalVan: () => kanaal, metIdem: (k, s, doe) => doe(), codenaamVan: k => 'cn-' + k,
     poort: { magKanaal: () => ({ ok: true }), geldMag: () => true }, stuurRond() {}, sseToCustomer() {}, pay: { stuur } });
-  const h = maak(async (o) => { await wacht(20); betaald.push(o.van); return { ok: true, saldo: 0 }; });
+  const h = maak(async (o) => { await new Promise(setImmediate); betaald.push(o.van); return { ok: true, saldo: 0 }; });
   const [a, b] = await Promise.all([h.podiumKoop('koper-a', 'k1', 'w1', 'a'), h.podiumKoop('koper-b', 'k1', 'w1', 'b')]);
   // ZAKT OP: als de eenheid pas NA de betaling van de voorraad gaat
   assert.deepEqual([a.status, b.status].sort(), [200, 409], JSON.stringify([a, b]).slice(0, 200));

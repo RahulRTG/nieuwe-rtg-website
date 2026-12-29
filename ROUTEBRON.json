@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-29T09:53:32.495Z",
-  "commit": "7023dc68",
+  "op": "2026-12-29T09:59:10.180Z",
+  "commit": "c46f9937",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -1201,6 +1201,7 @@
     "server/kern/commercie/overgang.js",
     "server/kern/commercie/prijsbon.js",
     "server/kern/commercie/prijsmelding.js",
+    "server/kern/commercie/prijsverrekening.js",
     "server/kern/commercie/rechten.js",
     "server/kern/commercie/risicouitzondering.js",
     "server/kern/commercie/ronde.js",
@@ -5703,6 +5704,7 @@
     "server/betaal/connect",
     "server/betaal/uitbetaalgate.json",
     "server/config",
+    "server/data",
     "server/db",
     "server/db/tx",
     "server/foundation",

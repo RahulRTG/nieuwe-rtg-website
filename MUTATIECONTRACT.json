@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-29T13:58:51.170Z",
-  "commit": "76d6d6e9",
-  "boomVuil": false,
-  "boomAnders": 2,
+  "op": "2026-12-29T14:21:48.463Z",
+  "commit": "f7f93b88",
+  "boomVuil": true,
+  "boomAnders": 0,
   "instrument": "scripts/mutatiecontract.js",
   "node": "v22.24.0"
  },
@@ -11,15 +11,14 @@
  "grens": "Een stand wordt nooit afgeleid uit bewijs. Het bewijs draagt hooguit een VOORSTEL; de stand komt uit een verklaring van een mens. Zonder die regel staat dit register binnen een uur op 100% en weet niemand meer wat dat betekent.",
  "gemeten": {
   "totaal": 5668,
-  "geclassificeerd": 5667,
+  "geclassificeerd": 5668,
   "perStand": {
    "BLOCKED_BY_TEST_FIXTURE": 3130,
-   "NOT_APPLICABLE": 1405,
+   "NOT_APPLICABLE": 1406,
    "PROTECTED": 859,
-   "INTENTIONALLY_NON_IDEMPOTENT": 273,
-   "LEGACY_PENDING_CLASSIFICATION": 1
+   "INTENTIONALLY_NON_IDEMPOTENT": 273
   },
-  "vastgesteldDoorMens": 2610,
+  "vastgesteldDoorMens": 2611,
   "afgeleidDoorScript": 3057,
   "toegangWaargenomen": {
    "AUTHENTICATED": 4685,
@@ -80548,21 +80547,23 @@
   {
    "mutatieId": "office.voogdij.open",
    "route": "POST /api/office/voogdij/open",
-   "semantiek": null,
+   "semantiek": {
+    "klasse": "idempotent"
+   },
    "duplicaatregel": null,
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": null,
-    "bedoeld": null,
+    "bedoeld": "AUTHENTICATED",
     "bewakers": [
      "kluisAuth"
     ]
    },
    "bewijs": null,
-   "stand": "LEGACY_PENDING_CLASSIFICATION",
-   "herkomst": null,
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
-   "voorstelGrond": "niet gemeten"
+   "voorstelGrond": null
   },
   {
    "mutatieId": "office.voornemen.staak",

@@ -40,7 +40,14 @@ Gerichte bronmutatie op `66b21d4b4` gevangen: terugzetten naar alleen de
 max_tokens-controle laat de nieuwe regressie falen. Baseline en herstel 9/9
 groen; bewijs in MUTATIES.json en `../rahul-mutation-evidence-modelstop`.
 Normcontrole groen zonder normwijziging (`modelstop-norm.log`). Historische
-prestatiecijfers zijn niet vergelijkbaar. Kandidaatcontrole volgt apart.
+prestatiecijfers zijn niet vergelijkbaar. Aanvullend 15/15 streaming- en
+spraaktests groen, nul skips (`modelstop-stroom.log`). Volledige lokale
+voorbereiding op `25e917f281b4b80050d96d5a4d3c861a0bd1981b`: VOORBEREID,
+alle 18 broncontroles en geselecteerde registertests groen, ronde
+`7958d373-e6e2-4426-9331-056e1ccdcccc`. Log `modelstop-ready.log`.
+Impactplan 1079 unit- en 18 browserbestanden; volledige CI blijft vereist.
+Geen volledige suite of productiegereedheid. De volgende commit registreert
+uitsluitend deze uitslag.
 
 ### Afgebroken modelantwoorden niet uitvoeren — vervolg op f9499c89c
 

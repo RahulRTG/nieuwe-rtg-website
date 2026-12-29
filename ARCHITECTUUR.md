@@ -9,7 +9,7 @@ Er staat met opzet **geen datum** in dit bestand: een tijdstempel zou de control
 elke dag laten zakken, en dan wordt de regel binnen een week uitgezet. Wanneer de
 kaart voor het laatst is bijgewerkt, staat in de git-historie.
 
-Waarom dit bestaat: 1253 servermodules en 5706 endpoints houdt niemand in zijn hoofd.
+Waarom dit bestaat: 1253 servermodules en 5707 endpoints houdt niemand in zijn hoofd.
 Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 
 ---
@@ -18,7 +18,7 @@ Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 
 | Wat | Aantal |
 |---|---|
-| API-endpoints | 5706 |
+| API-endpoints | 5707 |
 | servermodules (`server/**/*.js`) | 5406 |
 | routebestanden (`server/routes/**`) | 709 |
 | kernmodules (`server/kern/**`) | 3388 |
@@ -133,7 +133,7 @@ zie §5 -- er zijn nog 193 kern-namen die meer dan één domein aanraakt.
 | Domein | Endpoints | Routebestanden | Zonder bewaker | Bereik in kern |
 |---|---|---|---|---|
 | `auth` | 21 | 6 | 8 | 54 |
-| `member` | 782 | 82 | 15 | 330 |
+| `member` | 783 | 82 | 15 | 330 |
 | `supplier` | 692 | 145 | 5 | 262 |
 | `office` | 100 | 22 | 3 | 94 |
 | `staff` | 27 | 10 | 0 | 44 |

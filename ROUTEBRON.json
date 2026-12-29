@@ -2,13 +2,22 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-27T20:06:44.713Z",
-  "commit": "a68e31e03c",
+  "op": "2026-12-29T01:57:33.586Z",
+  "commit": "0d0062adb",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
-   "boomVuil": false,
-   "ongecommitteInvoer": [],
+   "boomVuil": true,
+   "ongecommitteInvoer": [
+    "server/kern/bureau/lus-wens.js",
+    "server/kern/bureau/uitgang.js",
+    "server/kern/stuur/beleid-lezen.js",
+    "server/routes/member/bureau-lus.js",
+    "server/kern/bureau/lus-wens.js",
+    "server/kern/bureau/uitgang.js",
+    "server/kern/stuur/beleid-lezen.js",
+    "server/routes/member/bureau-lus.js"
+   ],
    "bestanden": [
     "SCHRIJFANALYSE.json",
     "scripts/lib/bewakers.js",
@@ -5432,7 +5441,6 @@
     "server/betaal/connect",
     "server/betaal/uitbetaalgate.json",
     "server/config",
-    "server/data",
     "server/db",
     "server/db/tx",
     "server/foundation",
@@ -6747,7 +6755,7 @@
     "git log -1 --format=%cI",
     "node scripts/routekaart.js --json"
    ],
-   "nodeHoofdversie": 22
+   "nodeHoofdversie": 24
   }
  },
  "vergelekenMet": {
@@ -6763,9 +6771,9 @@
  },
  "grens": "Een verschil is pas een TEGENSPRAAK als beide betrokken bestanden stilstaan sinds het stempel van het andere register. Verschilt de leeftijd, dan vergelijk je twee momenten -- dat wordt hier apart geteld en nooit als tegenspraak gepresenteerd.",
  "gemeten": {
-  "routerRoutes": 5706,
+  "routerRoutes": 5707,
   "routerRoutesZonderBestand": 4,
-  "routerRoutesMetBestand": 5702,
+  "routerRoutesMetBestand": 5703,
   "bronRoutesMetBestand": 5250,
   "beideKennen": 4915,
   "gelijk": 4896,
@@ -6773,7 +6781,7 @@
   "waarvanVerouderd": 19,
   "waarvanTegenspraak": 0,
   "waarvanNietVastTeStellen": 0,
-  "alleenRouter": 787,
+  "alleenRouter": 788,
   "alleenBron": 335,
   "toetsbaarPct": 86.2
  },
@@ -8962,6 +8970,7 @@
   "POST /api/member/bureau/lus/toelichting",
   "POST /api/member/bureau/lus/verrassing",
   "POST /api/member/bureau/lus/zaak",
+  "POST /api/member/bureau/lus/zaken",
   "POST /api/member/bureau/nu",
   "POST /api/member/bureau/overzicht",
   "POST /api/member/bureau/raakvlak",
@@ -23684,7 +23693,7 @@
   {
    "route": "POST /api/member/bureau/lus/beslis",
    "bestand": "server/routes/member/bureau-lus.js",
-   "regel": 15,
+   "regel": 16,
    "samengesteld": false
   },
   {
@@ -23696,17 +23705,23 @@
   {
    "route": "POST /api/member/bureau/lus/toelichting",
    "bestand": "server/routes/member/bureau-lus.js",
-   "regel": 13,
+   "regel": 14,
    "samengesteld": false
   },
   {
    "route": "POST /api/member/bureau/lus/verrassing",
    "bestand": "server/routes/member/bureau-lus.js",
-   "regel": 14,
+   "regel": 15,
    "samengesteld": false
   },
   {
    "route": "POST /api/member/bureau/lus/zaak",
+   "bestand": "server/routes/member/bureau-lus.js",
+   "regel": 13,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/member/bureau/lus/zaken",
    "bestand": "server/routes/member/bureau-lus.js",
    "regel": 12,
    "samengesteld": false
@@ -24062,19 +24077,19 @@
   {
    "route": "POST /api/member/doe",
    "bestand": "server/routes/stuur.js",
-   "regel": 109,
+   "regel": 113,
    "samengesteld": false
   },
   {
    "route": "POST /api/member/doe/bevestig",
    "bestand": "server/routes/stuur.js",
-   "regel": 110,
+   "regel": 114,
    "samengesteld": false
   },
   {
    "route": "POST /api/member/doe/kaart",
    "bestand": "server/routes/stuur.js",
-   "regel": 118,
+   "regel": 122,
    "samengesteld": false
   },
   {
@@ -26144,7 +26159,7 @@
   {
    "route": "POST /api/member/voorstel/intrek",
    "bestand": "server/routes/stuur.js",
-   "regel": 107,
+   "regel": 111,
    "samengesteld": false
   },
   {
@@ -28148,13 +28163,13 @@
   {
    "route": "POST /api/office/doe",
    "bestand": "server/routes/stuur.js",
-   "regel": 152,
+   "regel": 156,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/doe/kaart",
    "bestand": "server/routes/stuur.js",
-   "regel": 153,
+   "regel": 157,
    "samengesteld": false
   },
   {
@@ -37640,19 +37655,19 @@
   {
    "route": "POST /api/staff/doe",
    "bestand": "server/routes/stuur.js",
-   "regel": 113,
+   "regel": 117,
    "samengesteld": false
   },
   {
    "route": "POST /api/staff/doe/bevestig",
    "bestand": "server/routes/stuur.js",
-   "regel": 114,
+   "regel": 118,
    "samengesteld": false
   },
   {
    "route": "POST /api/staff/doe/kaart",
    "bestand": "server/routes/stuur.js",
-   "regel": 136,
+   "regel": 140,
    "samengesteld": false
   },
   {
@@ -39134,19 +39149,19 @@
   {
    "route": "POST /api/supplier/doe",
    "bestand": "server/routes/stuur.js",
-   "regel": 111,
+   "regel": 115,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/doe/bevestig",
    "bestand": "server/routes/stuur.js",
-   "regel": 112,
+   "regel": 116,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/doe/kaart",
    "bestand": "server/routes/stuur.js",
-   "regel": 133,
+   "regel": 137,
    "samengesteld": false
   },
   {

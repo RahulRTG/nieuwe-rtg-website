@@ -4,13 +4,22 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-27T20:06:44.713Z",
-   "commit": "a68e31e03c",
+   "op": "2026-12-29T01:57:33.586Z",
+   "commit": "0d0062adb",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
-    "boomVuil": false,
-    "ongecommitteInvoer": [],
+    "boomVuil": true,
+    "ongecommitteInvoer": [
+     "server/kern/bureau/lus-wens.js",
+     "server/kern/bureau/uitgang.js",
+     "server/kern/stuur/beleid-lezen.js",
+     "server/routes/member/bureau-lus.js",
+     "server/kern/bureau/lus-wens.js",
+     "server/kern/bureau/uitgang.js",
+     "server/kern/stuur/beleid-lezen.js",
+     "server/routes/member/bureau-lus.js"
+    ],
     "bestanden": [
      "SCHRIJFANALYSE.json",
      "scripts/lib/bewakers.js",
@@ -5434,7 +5443,6 @@
      "server/betaal/connect",
      "server/betaal/uitbetaalgate.json",
      "server/config",
-     "server/data",
      "server/db",
      "server/db/tx",
      "server/foundation",
@@ -6749,20 +6757,20 @@
      "git log -1 --format=%cI",
      "node scripts/routekaart.js --json"
     ],
-    "nodeHoofdversie": 22
+    "nodeHoofdversie": 24
    }
   },
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "0917271057507857",
+  "ROUTEBRON.json": "8fd941aa6d768a84",
   "IDEMPROEF.json": "b5c1c4da66c579ac",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "50169a5e3712b535",
   "VERTROUWEN.json": "a029397fcef72f91",
   "server/kern/stuur/beleid.js": "8dc821a9959c82e0",
   "server/kern/stuur/beleid-lijsten.js": "8963c24b6f6d0c80",
-  "server/kern/stuur/beleid-lezen.js": "e031341388f1b0ce",
+  "server/kern/stuur/beleid-lezen.js": "dafc1fc53629efb2",
   "scripts/gezagsnoemer.js": "6f03917150dcd838",
   "scripts/executionmap.js": "f0901ff1b367c904"
  },
@@ -6839,10 +6847,10 @@
   }
  },
  "telling": {
-  "capabilities": 5595,
-  "bereikbaarPerRol": 187,
+  "capabilities": 5596,
+  "bereikbaarPerRol": 188,
   "conflicten": 0,
-  "zonderHerhaalproef": 72,
+  "zonderHerhaalproef": 73,
   "zonderBronregistratie": 0,
   "historischNietAangeboden": 0,
   "metBesluit": 171,
@@ -30539,7 +30547,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/bureau-lus.js",
-    "regel": 15,
+    "regel": 16,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -30565,7 +30573,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/bureau-lus.js",
-    "regel": 13,
+    "regel": 14,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -30578,7 +30586,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/bureau-lus.js",
-    "regel": 14,
+    "regel": 15,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -30589,6 +30597,24 @@
   {
    "pad": "/api/member/bureau/lus/zaak",
    "rol": "member",
+   "bronregistratie": {
+    "bestand": "server/routes/member/bureau-lus.js",
+    "regel": 13,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
+   "bereik": {
+    "member": "lezen",
+    "supplier": "verboden",
+    "staff": "verboden",
+    "office": "verboden"
+   }
+  },
+  {
+   "pad": "/api/member/bureau/lus/zaken",
+   "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/member/bureau-lus.js",
     "regel": 12,
@@ -31363,7 +31389,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/stuur.js",
-    "regel": 109,
+    "regel": 113,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -31376,7 +31402,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/stuur.js",
-    "regel": 110,
+    "regel": 114,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -31389,7 +31415,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/stuur.js",
-    "regel": 118,
+    "regel": 122,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -35872,7 +35898,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/stuur.js",
-    "regel": 107,
+    "regel": 111,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -40201,7 +40227,7 @@
    "rol": "kantoor-op-naam",
    "bronregistratie": {
     "bestand": "server/routes/stuur.js",
-    "regel": 152,
+    "regel": 156,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -40214,7 +40240,7 @@
    "rol": "kantoor-op-naam",
    "bronregistratie": {
     "bestand": "server/routes/stuur.js",
-    "regel": 153,
+    "regel": 157,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -60676,7 +60702,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/stuur.js",
-    "regel": 113,
+    "regel": 117,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -60689,7 +60715,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/stuur.js",
-    "regel": 114,
+    "regel": 118,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -60702,7 +60728,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/stuur.js",
-    "regel": 136,
+    "regel": 140,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -64008,7 +64034,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/stuur.js",
-    "regel": 111,
+    "regel": 115,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -64021,7 +64047,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/stuur.js",
-    "regel": 112,
+    "regel": 116,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -64034,7 +64060,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/stuur.js",
-    "regel": 133,
+    "regel": 137,
     "samengesteld": false
    },
    "herhaling": "beschermd",

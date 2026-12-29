@@ -249,6 +249,87 @@ for (const [naam, maak] of Object.entries(eigenaars))
     assert.equal(r.status, 200, JSON.stringify(r.body)); assert.equal(e.op(), 0);
   });
 
+test('de bytes van een mailbijlage blijven niet liggen als het bericht er niet kwam', async t => {
+  const dir = mapje(t), op = () => { try { return fs.readdirSync(path.join(dir, 'mailbijlagen')).length; } catch (e) { return 0; } };
+  const post = require('../server/kern/mailbijlage')({ db, save, crypto, dir, antivirus: { verwerk: () => ({ verdict: 'schoon' }) } });
+  const w = await wereld(t, { mailBijlagen: { rijen: [] } }, () => ({ bij: post.verwerk('m1', [{ naam: 'a.txt', inhoud: Buffer.from('hallo') }]) }), { kans: true });
+  assert.equal((await w.post('/api/doe', { nee: true })).status, 400); assert.equal(op(), 0, 'geweigerd');
+  botst(w, Infinity);
+  assert.equal((await w.post('/api/doe')).status, 409); assert.equal(op(), 0, 'gebotst');
+  botst(w);
+  const { body: { bij: [rij] } } = await w.post('/api/doe');
+  assert.deepEqual([op(), w.bewaard('mailBijlagen').rijen.map(r => r.id)], [1, [rij.id]], 'de tweede ronde: een rij en een bestand');
+  assert.equal(post.open(rij.id).inhoud.toString(), 'hallo');
+});
+
+/* ---- EEN EIGEN BESTAND NAAST DE DATABASE: een verzoek schrijft daar een keer in. ---- */
+test('een vrijgavestand gaat een keer om, en zijn regel in het auditlog staat er ook na een botsing', async t => {
+  const st = require('../server/kern/vrijgave/stand').maakStand({ bestand: path.join(mapje(t), 'stand.json') });
+  const mens = { wie: 'user-7', reden: 'proef van het schakelen', stapOmhoog: true, bron: 'dossier-42', sha256: 'b'.repeat(64) };
+  const s = require('../server/kern/vrijgave/schakelen')({ st, register: require('../server/kern/vrijgave/register'), isOpenbaar: () => false,
+    k: { audit: (wie, zin) => { db.data.audit.push({ id: 'a' + (db.data.audit.length + 1), zin }); save(); } } });
+  const w = await wereld(t, { audit: [] }, ({ doe, id, stand, versie }) => (stand ? s[doe](id, stand, { ...mens, versie }) : s[doe](id, { ...mens, versie })), { kans: true });
+  const stappen = [[{ doe: 'zet', id: 'geld.inkomend', stand: 'shadow' }, { van: 'disabled', stand: 'shadow' }, /^Vrijgave geld\.inkomend: disabled -> shadow \(versie 1\)/],
+    [{ doe: 'besluitVastleggen', id: 'inkomend.handelaar' }, { besluit: 'inkomend.handelaar' }, /^Vrijgavebesluit inkomend\.handelaar vastgelegd/],
+    [{ doe: 'besluitIntrekken', id: 'inkomend.handelaar' }, { besluit: 'inkomend.handelaar', ingetrokken: true }, /^Vrijgavebesluit inkomend\.handelaar INGETROKKEN/]];
+  for (const [n, [invoer, uitkomst, regel]] of stappen.entries()) {
+    botst(w);
+    const r = await w.post('/api/doe', { ...invoer, versie: n });
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    for (const [k, v] of Object.entries(uitkomst)) assert.deepEqual(r.body[k], v, invoer.doe + ' ' + k);
+    assert.deepEqual([r.body.versie, st.lees().staat.versie, st.lees().staat.geschiedenis.length, w.bewaard('audit').length], [n + 1, n + 1, n + 1, n + 1], invoer.doe);
+    assert.match(w.bewaard('audit')[n].zin, regel);
+  }
+});
+
+test('een antwoord op een papiervraag krijgt een regel in het spoor, ook als het verzoek opnieuw begint', async t => {
+  const papieren = require('../server/papieren'), vraag = papieren.volgende().id;
+  const w = await opzet(t, { boek: [] }, app => {
+    app.use(herkans.terugpunt);
+    app.use((req, res, next) => { db.data.boek.push({ ja: 1 }); save(); next(); });
+    require('../server/routes/papieren-deur')({ app, prefix: '/api/office', wie: () => 'Eigenaar', isBaas: () => true });
+  });
+  botst(w);
+  const r = await w.post('/api/office/papieren/antwoord', { id: vraag, waarde: 'Dit is het antwoord van de eigenaar.' });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.deepEqual(papieren.overzicht().spoor.map(s => [s.id, s.actie]), [[vraag, 'ingevuld']]);
+  assert.equal(w.bewaard('boek').length, 1);
+});
+
+test('een vraag van de taalvergelijking telt een keer, ook als het verzoek opnieuw begint', async t => {
+  const klas = { code: 'K1', leerlingen: [{ sleutel: 'kind', taal: 'en' }] };
+  const w = await opzet(t, { boek: [] }, app => {
+    app.use(herkans.terugpunt);
+    app.use((req, res, next) => { db.data.boek.push({ ja: 1 }); save(); next(); });
+    require('../server/school/taalcheck')({ router: { post: (pad, fn) => app.post('/api/foundation' + pad, fn) }, S: () => ({}), eigenVeld: (o, k) => (Object.hasOwn(o, k) ? o[k] : undefined), klasVan: () => klas });
+  });
+  const start = await w.post('/api/foundation/school/taalcheck/start', { leerling: 'kind', doel: 'rekenen.g7.procenten' });
+  assert.equal(start.body.nr, 1, JSON.stringify(start.body));
+  const nrs = [];
+  for (let i = 0; i < 5; i++) { botst(w); nrs.push((await w.post('/api/foundation/school/taalcheck/antwoord', { leerling: 'kind', antwoord: 'fout' })).body.nr); }
+  assert.deepEqual(nrs, [2, 3, 4, 5, 6], 'elke vraag komt een keer langs');
+  botst(w);
+  assert.equal((await w.post('/api/foundation/school/taalcheck/antwoord', { leerling: 'kind', antwoord: 'fout' })).body.klaar, true);
+});
+
+/* ---- NAAR BUITEN: pas als het vaststaat. ---- */
+test('een schoolmelding gaat de deur uit als de handeling vaststaat, en dan een keer', async t => {
+  const binnen = [], http = require('node:http');
+  const doel = http.createServer((req, res) => { let l = ''; req.on('data', b => { l += b; }); req.on('end', () => { binnen.push(JSON.parse(l).gegevens.nr); res.end(); }); });
+  await new Promise(r => doel.listen(0, '127.0.0.1', r)); t.after(() => new Promise(r => { doel.closeAllConnections(); doel.close(r); }));
+  process.env.RTG_SCHOOL_WEBHOOK_INTERN = '1'; t.after(() => { delete process.env.RTG_SCHOOL_WEBHOOK_INTERN; });
+  const haak = { id: 'h1', url: 'http://127.0.0.1:' + doel.address().port + '/', geheim: 'g', status: 'aan', gebeurtenissen: ['factuur.gemaakt'] };
+  const { meld } = require('../server/school/webhook')({ router: { post() {} }, save, nu: () => '2026-12-29T09:00:00.000Z', crypto, poort() {}, S: () => db.data.scholen, eigenVeld: (o, k) => o[k] });
+  const w = await wereld(t, { scholen: { S1: { code: 'S1', webhooks: [haak] } } }, ({ nr }) => ({ aan: meld(db.data.scholen.S1, 'factuur.gemaakt', { nr }) }), { kans: true });
+  assert.equal((await w.post('/api/doe', { nr: 1, nee: true })).status, 400);
+  botst(w, Infinity); assert.equal((await w.post('/api/doe', { nr: 2 })).status, 409);
+  botst(w); assert.deepEqual((await w.post('/api/doe', { nr: 3 })).body, { aan: 1 });
+  assert.equal((await w.post('/api/doe', { nr: 4 })).status, 200);
+  const { wachtOpWaarde } = require('./helper');
+  await wachtOpWaarde(() => (w.bewaard('scholen').S1.webhooks[0].geleverd || 0) >= 2, { ms: 10000, wat: 'twee uitkomsten op de webhook' });
+  assert.deepEqual(binnen.slice().sort(), [3, 4], 'geweigerd en gebotst: niets gemeld');
+});
+
 /* ---- EENMALIG OPRUIMEN: "klaar" is pas klaar als het vaststaat. ---- */
 const ruimers = {
   'de oude ticketcodes': ({ stap }) => { const k = require('../server/kern/tickettoegang')({ db, save, bewerkCollectie: stap, crypto, oudeRijen: () => db.data });

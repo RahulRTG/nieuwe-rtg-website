@@ -1,13 +1,17 @@
 /* SCHAKELEN IN DE VRIJGAVEPOORT: een stand zetten, een extern besluit vastleggen
    of intrekken. Alles via ./stand.js `muteer()` (slot, versie, atomair), met een
-   regel in de eigen geschiedenis van het standbestand EN in het auditlog. Waarom
+   regel in de eigen geschiedenis van het standbestand EN in het auditlog. Begint
+   de server het verzoek opnieuw (../../db/herkans.js), dan staat het bestand er al:
+   `eens` geeft dan de uitkomst van de eerste keer, en de regel komt er alsnog. Waarom
    aanzetten iets anders vraagt dan uitzetten, staat in de kop van
    server/routes/kantoren/vrijgave.js. */
 'use strict';
 const reg = require('./register');
+const { eenTel } = require('../../db/terugdraaien');
 
 module.exports = function maakSchakelen({ st, register, isOpenbaar, sandboxMag, k }) {
   const sandboxMagFn = typeof sandboxMag === 'function' ? sandboxMag : () => !isOpenbaar();
+  const eens = (versie, werk) => eenTel(st, 'muteer', () => st.muteer(versie, werk));
   /* SCHAKELEN. `stapOmhoog` zegt dat de route de verse passkey al heeft
      gezien; deze module kan dat niet zelf vaststellen en vertrouwt het dus
      alleen voor wat de route hem doorgeeft. Uitzetten vraagt het nooit. */
@@ -27,7 +31,7 @@ module.exports = function maakSchakelen({ st, register, isOpenbaar, sandboxMag, 
        als hij er toch staat (een met de hand bewerkt bestand). */
     if (nieuweStand === 'sandbox' && !sandboxMagFn())
       return { ok: false, status: 409, error: 'Deze installatie kent geen sandboxstand (productie of openbaar).' };
-    const uit = st.muteer(versie, staat => {
+    const uit = eens(versie, staat => {
       /* Alleen een VASTGELEGDE gelijke stand is ongewijzigd. Een mens die op een
          verse installatie uitdrukkelijk `disabled` kiest, legt dat vast: zonder
          regel geldt lokaal de sandboxstandaard (./lokaal.js), en dan zou zijn
@@ -54,7 +58,7 @@ module.exports = function maakSchakelen({ st, register, isOpenbaar, sandboxMag, 
     if (b.length < 6 || b.length > 300) return { ok: false, status: 400, error: 'Geef de bron van het besluit (een documentverwijzing).' };
     const r = String(reden || '').trim();
     if (r.length < 10) return { ok: false, status: 400, error: 'Geef een reden van minstens tien tekens.' };
-    const uit = st.muteer(versie, staat => {
+    const uit = eens(versie, staat => {
       const op = new Date().toISOString();
       staat.besluiten[naam] = { wie: String(wie), op, bron: b, sha256: String(sha256), reden: r.slice(0, 500) };
       staat.geschiedenis.push({ op, besluit: naam, vastgelegd: true, wie: String(wie), bron: b, sha256: String(sha256), reden: r.slice(0, 500) });
@@ -69,7 +73,7 @@ module.exports = function maakSchakelen({ st, register, isOpenbaar, sandboxMag, 
     if (!wie || !/^user-\d+$/.test(String(wie))) return { ok: false, status: 403, error: 'Een besluit intrekken vraagt een mens op naam.' };
     const r = String(reden || '').trim();
     if (r.length < 10) return { ok: false, status: 400, error: 'Geef een reden van minstens tien tekens.' };
-    const uit = st.muteer(versie, staat => {
+    const uit = eens(versie, staat => {
       const b = staat.besluiten[naam];
       if (!b || b.ingetrokken) return { ok: true, ongewijzigd: true };
       const op = new Date().toISOString();

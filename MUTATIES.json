@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T19:42:37.694Z",
-    "commit": "18b7031d",
+    "op": "2026-12-29T19:43:21.404Z",
+    "commit": "85ba1258",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -6701,6 +6701,11 @@
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 6,
       "geprobeerd": 1
+    },
+    "ecosysteem-verbinding.e2e.js": {
+      "soort": "server",
+      "staat": "al rood",
+      "gezakteZonderMutatie": 1
     },
     "edge-action-binding.test.js": {
       "soort": "puur",

@@ -49,16 +49,17 @@ function zonderVoorbeelden(cap, rec, voorbeeld) {
   return rec;
 }
 
-function maakInrichting({ db, save, crypto, schoon, cap, kaart, voorbeeld }) {
+function maakInrichting({ db, save, crypto, schoon, cap, kaart, voorbeeld, vak }) {
   const s = SCHEMA[cap];
+  // de meeste soorten houden een eigen bak; een restaurant bewaart het bij de zaak
+  const plek = vak || { lees: code => kaart()[code], zet: (code, rec) => { kaart()[code] = rec; } };
 
   function zaakVan(code) {
-    const m = kaart();
     let gewijzigd = false;
-    if (!m[code]) { m[code] = voorbeeld(); gewijzigd = true; }
-    const rec = m[code];
+    if (!plek.lees(code)) { plek.zet(code, voorbeeld(code)); gewijzigd = true; }
+    const rec = plek.lees(code);
     if (!demoAan()) {
-      if (!rec.eigen) { zonderVoorbeelden(cap, rec, voorbeeld()); gewijzigd = true; }
+      if (!rec.eigen) { zonderVoorbeelden(cap, rec, voorbeeld(code)); gewijzigd = true; }
       const zaak = (db.data.suppliers || []).find(x => x && x.code === code);
       rec.naam = (zaak && zaak.name) || rec.naam;
     }

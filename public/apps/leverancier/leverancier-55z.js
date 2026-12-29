@@ -57,5 +57,5 @@
   }
   function inrichtHerteken(cap){
     ({ alpine: renderAlpine, marina: renderMarina, gebouw: renderGebouw, golf: renderGolf, fitclub: renderFitclub, petcare: renderPetcare,
-      beauty: renderBeauty, opvang: renderOpvang, weddings: renderWeddings, advies: renderAdvies, polis: renderPolis })[cap]();
+      beauty: renderBeauty, opvang: renderOpvang, weddings: renderWeddings, advies: renderAdvies, polis: renderPolis, reservations: renderTafels })[cap]();
   }

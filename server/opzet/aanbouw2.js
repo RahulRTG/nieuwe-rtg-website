@@ -97,7 +97,7 @@ module.exports = function bouwKernAanTwee(kern, grens) {
   /* Wat een zaak zelf invult voordat haar scherm werkt (kern/inrichting.js). */
   kern.inrichtingen = Object.fromEntries(Object.entries({ alpine: kern.alpine, marina: kern.marina, gebouw: kern.gebouw,
     golf: kern.golfclub, fitclub: kern.fitclub, petcare: kern.petcare, beauty: kern.beauty, opvang: kern.opvang,
-    weddings: kern.weddings, advies: kern.advies, polis: kern.polis }).map(([cap, zaak]) => [cap, zaak.inrichting]));
+    weddings: kern.weddings, advies: kern.advies, polis: kern.polis, reservations: kern.foodcourt }).map(([cap, zaak]) => [cap, zaak.inrichting]));
   require('../routes/inrichting')(grens('inrichting'));
   /* De Lesmaker (kern/lesmaker.js): leraren maken met AI lesstof uit de
      bibliotheken en zetten die live op de klas-PDA van de kinderen. */

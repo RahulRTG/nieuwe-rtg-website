@@ -32,7 +32,7 @@ function losse(o, uit = new Set(), pad = '') {
 }
 
 test('elke soort zaak kan zich inrichten, en begint leeg onder haar eigen naam', () => {
-  assert.deepEqual(Object.keys(SCHEMA).sort(), CAPS.slice().sort());
+  assert.deepEqual(Object.keys(SCHEMA).sort(), [...CAPS, 'reservations'].sort());
   demo(true);
   const vol = huis(); const voorbeelden = {};
   for (const c of CAPS) voorbeelden[c] = losse(vol.van(c).overzicht('ECHT'));
@@ -113,6 +113,50 @@ test('na het inrichten werkt het scherm op de eigen gegevens', () => {
   rij('advies', 'adviseurs', { naam: 'Mr. Echt', vak: 'notaris', uurtarief: 200 });
   rij('polis', 'producten', { naam: 'Reisadvies', indicatie: 'op aanvraag' });
   assert.deepEqual(i('polis').beeld('ECHT').mist, []);
+});
+
+test('een restaurant krijgt geen keuken, prijsklasse of gratis cava van ons', () => {
+  demo(true);
+  const zaak = { code: 'RESTO', name: 'Bij Jo', caps: ['reservations'], tables: [{ id: 't1', name: 'Raam', seats: 2 }] };
+  const db = { data: { suppliers: [zaak], reserveringen: [] }, capsVan: s => s.caps };
+  const { foodcourt } = require('../server/kern/foodcourt').maakFoodcourt({ db, save() {}, crypto });
+  foodcourt.overzicht();
+  assert.ok(zaak.foodcourt.keuken, 'in Magnaat Test is er een voorbeeld');
+  demo(false);
+  const leeg = foodcourt.overzicht().restaurants[0];
+  assert.deepEqual([leeg.keuken, leeg.prijs, leeg.deal], ['Restaurant', null, null]);
+  foodcourt.inrichting.basisZet('RESTO', { keuken: 'Fries', prijs: '€€', tagline: '', deal: '' });
+  const eigen = foodcourt.overzicht().restaurants[0];
+  assert.deepEqual([eigen.keuken, eigen.prijs, eigen.deal], ['Fries', '€€', null]);
+});
+
+test('een vervoerder, hotel en Shared Assets beginnen zonder verzonnen bezit', () => {
+  const zet = s => { const db = { data: { supplierTypes: { restaurant: { caps: ['menu'] } }, suppliers: [s] }, capsVan: () => (s.type === 'taxi' ? ['rides'] : []) };
+    require('../server/kern/supplierdefaults')({ db, ledenPrijs: x => x })(s); return s; };
+  demo(true);
+  const taxi = zet({ type: 'taxi', code: 'T' });
+  assert.equal(taxi.fleet.length, 2);
+  demo(false);
+  zet(taxi);
+  assert.deepEqual([taxi.fleet, taxi.settings.tarief], [[], undefined], 'de voorbeeldvloot en het voorbeeldtarief gaan weg');
+  const eigen = zet({ type: 'taxi', code: 'E', fleet: [{ id: 'v9', name: 'Volvo', plate: 'A-1' }], settings: { tarief: { start: 3, perKm: 2, minimum: 5 } } });
+  assert.deepEqual([eigen.fleet.length, eigen.settings.tarief.start], [1, 3], 'wat van de zaak zelf is blijft');
+  assert.deepEqual(zet({ type: 'hotel', code: 'H' }).minibar, []);
+  assert.deepEqual(zet({ type: 'restaurant', code: 'R' }).tables, []);
+  const db = { data: {} };
+  const assets = require('../server/kern/assets')({ db, save() {}, crypto, schoon: String, notify() {}, pay: {}, betaalWaarheid: { registreerAfhandeling() {} } });
+  demo(true); assert.equal(assets.assetsOverzicht().assets.length, 3);
+  db.data.assetTickets.push({ assetId: 'sa-villa', key: 'x', jaar: 2026, tot: '2036-01-01' });
+  demo(false); assert.deepEqual(assets.assetsOverzicht().assets.map(a => a.id), ['sa-villa'], 'alleen waar iemand een ticket op heeft blijft tot dat is afgewikkeld');
+});
+
+test('de Ghost Driver noemt buiten Magnaat Test geen kansen, vertraging of weer', () => {
+  demo(false);
+  const zaak = { code: 'T', city: 'Delft', name: 'Taxi', loc: { lat: 52, lng: 4.3, label: 'Markt' }, fleet: [] };
+  const db = { data: { suppliers: [zaak], rides: [{ supplierCode: 'T', plannedFor: new Date(Date.now() + 3600000).toISOString(), status: 'aangevraagd' }] }, capsVan: () => ['rides'] };
+  const r = require('../server/kern/ghost').maakGhost({ db, boekingenVanZaak: () => [] }).ghostSimuleer(zaak);
+  assert.deepEqual([r.feiten, r.gepland, r.momenten, r.uurbeeld, r.waarschuwingen], [true, 1, [], [], []]);
+  assert.doesNotMatch(JSON.stringify(r), /kans|regen|route B/);
 });
 
 test('een lid ziet pas tijden bij een salon die haar openingstijden invulde', () => {

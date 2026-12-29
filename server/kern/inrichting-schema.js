@@ -58,6 +58,10 @@ const SCHEMA = {
       banen: { label: 'Banen', velden: { naam: t('Naam') } }
     }
   },
+  reservations: {
+    basis: { keuken: mag(t('Soort keuken', 40)), prijs: mag(k('Prijsklasse', ['€', '€€', '€€€', '€€€€'])), tagline: mag(t('Korte zin over uw zaak', 80)), deal: mag(t('Extra voor leden', 80)) },
+    lijsten: {}
+  },
   petcare: { basis: { hokken: n('Aantal hokken', 1, 300) }, lijsten: {} },
   beauty: {
     basis: { 'opening.van': tijd('Open vanaf'), 'opening.tot': tijd('Open tot') },

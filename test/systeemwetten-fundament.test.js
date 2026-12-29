@@ -105,7 +105,7 @@ test('3. Edge taakbeeld projecteert Plan Twin droogloop en bewijszegel zonder /a
         { id: 's2', capability: ONGEMETEN, uitkomst: 'afspraak bewaren', afhankelijkVan: ['s1'] }
       ]
     }
-  }, { wereld: 'member', acties, spoor: null, paden: () => ['/api/bank/sepa', '/api/agenda/bewaar'] });
+  }, { wereld: 'member', acties, spoor: null, paden: () => ['/api/bank/sepa', ONGEMETEN] });
 
   const taak = taakBeeld({ vraag: 'regel betaling en agenda', acties });
   assert.ok(taak.plan && taak.plan.vooruitblik, 'plan draagt een droogloop-vooruitblik');

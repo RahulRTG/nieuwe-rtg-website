@@ -1,11 +1,11 @@
 {
  "stempel": {
-  "op": "2026-12-29T01:30:15.552Z",
-  "commit": "f32eaf2e6",
+  "op": "2026-12-29T07:35:35.693Z",
+  "commit": "13d829b0",
   "boomVuil": false,
-  "boomAnders": 1,
+  "boomAnders": 0,
   "instrument": "scripts/handlerwacht.js",
-  "node": "v24.24.0",
+  "node": "v22.24.0",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -1770,6 +1770,7 @@
     "server/kern/identiteit/tweefactor-codes.js",
     "server/kern/identiteit/tweefactor.js",
     "server/kern/identiteit/vertrouwen.js",
+    "server/kern/identiteit/wachtwoordbevestiging.js",
     "server/kern/identiteit/wachtwoordrem.js",
     "server/kern/incidentcontrole-beeld.js",
     "server/kern/incidentcontrole-bescherm.js",
@@ -5664,7 +5665,6 @@
     "server/betaal/connect",
     "server/betaal/uitbetaalgate.json",
     "server/config",
-    "server/data",
     "server/db",
     "server/db/tx",
     "server/foundation",
@@ -5932,7 +5932,6 @@
     "server/middleware",
     "server/migraties",
     "server/opzet",
-    "server/opzet/data",
     "server/papieren",
     "server/pg",
     "server/pgwire",
@@ -6021,63 +6020,6 @@
     },
     {
      "pad": "server/config"
-    },
-    {
-     "pad": "server/data"
-    },
-    {
-     "pad": "server/data/backups"
-    },
-    {
-     "pad": "server/data/backups/.weg-1798500547667-2026-12-28"
-    },
-    {
-     "pad": "server/data/backups/.weg-1798500547667-2026-12-28/journaal"
-    },
-    {
-     "pad": "server/data/backups/.weg-1798503683795-2026-12-29"
-    },
-    {
-     "pad": "server/data/backups/.weg-1798503683795-2026-12-29/journaal"
-    },
-    {
-     "pad": "server/data/backups/.weg-1798504251939-2026-12-29"
-    },
-    {
-     "pad": "server/data/backups/.weg-1798504251939-2026-12-29/journaal"
-    },
-    {
-     "pad": "server/data/backups/.weg-1798505351927-2026-12-29"
-    },
-    {
-     "pad": "server/data/backups/.weg-1798505351927-2026-12-29/journaal"
-    },
-    {
-     "pad": "server/data/backups/.weg-1798507575238-2026-12-29"
-    },
-    {
-     "pad": "server/data/backups/.weg-1798507575238-2026-12-29/journaal"
-    },
-    {
-     "pad": "server/data/backups/2026-12-28"
-    },
-    {
-     "pad": "server/data/backups/2026-12-28/journaal"
-    },
-    {
-     "pad": "server/data/backups/2026-12-29"
-    },
-    {
-     "pad": "server/data/backups/2026-12-29/journaal"
-    },
-    {
-     "pad": "server/data/journaal"
-    },
-    {
-     "pad": "server/data/quarantaine"
-    },
-    {
-     "pad": "server/data/vertaalkast"
     },
     {
      "pad": "server/db"
@@ -6848,12 +6790,6 @@
      "pad": "server/opzet"
     },
     {
-     "pad": "server/opzet/data"
-    },
-    {
-     "pad": "server/opzet/data/theater"
-    },
-    {
      "pad": "server/papieren"
     },
     {
@@ -7053,11 +6989,13 @@
     }
    ],
    "omgevingGekopieerd": true,
-   "omgeving": [],
+   "omgeving": [
+    "SANDBOX_NODE_STARTUP"
+   ],
    "onwaarneembaar": [
     "node scripts/routekaart.js --json"
    ],
-   "nodeHoofdversie": 24
+   "nodeHoofdversie": 22
   }
  },
  "uitleg": "Per schrijfroute ZONDER bewakerslaag: roept de handler een bekende gezagsfunctie aan, en gebeurt dat voor het eerste antwoord? Dit is geen oordeel over de controle zelf -- alleen of er een staat. Zie de kop van scripts/handlerwacht.js voor de drie uitkomsten en waarom nietGelezen apart telt.",
@@ -7426,7 +7364,7 @@
   },
   {
    "sleutel": "POST /api/auth/tweede",
-   "bestand": "server/routes/member/tweefactor.js:130",
+   "bestand": "server/routes/member/tweefactor.js:126",
    "staat": "eigenControle"
   },
   {
@@ -10664,7 +10602,7 @@
   },
   {
    "sleutel": "POST /api/mijn/herstelkanaal/email/bevestig",
-   "bestand": "server/routes/member/herstelkanaal.js:138",
+   "bestand": "server/routes/member/herstelkanaal.js:136",
    "staat": "openbaar",
    "reden": "de bevestigingslink IS de geloofsbrief (verifyActionToken, doel mailwissel); komt uit de mailbox van het nieuwe adres en heeft dus geen sessie"
   },

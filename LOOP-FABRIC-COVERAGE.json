@@ -12,7 +12,7 @@
   },
   "measured": {
     "capabilities": 229,
-    "routes": 5795,
+    "routes": 5796,
     "mutationContracts": 5667,
     "screens": 330
   },
@@ -4007,6 +4007,7 @@
       "server/kern/commercie/tegoed/plafond.js",
       "server/kern/commercie/veiligheidskern.js",
       "server/kern/commercie/vergoeding.js",
+      "server/kern/commercie/verrekening.js",
       "server/kern/commercie/voornemen.js",
       "server/kern/commercie/voornemen/keuring.js",
       "server/kern/commercie/voornemen/plan.js",
@@ -17790,7 +17791,7 @@
         "/api/office"
       ],
       "behaviourEvidence": {
-        "routeCount": 704,
+        "routeCount": 705,
         "mutationRoutes": 685,
         "declaredMutationSemantics": 420,
         "sourceFileCount": 117,

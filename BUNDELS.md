@@ -13,7 +13,7 @@ omlaag.
 
 ## `apps/app-main.js`
 
-`public/apps/app-main/` -- 113 delen, 10904 regels in de delen
+`public/apps/app-main/` -- 113 delen, 10905 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -251,7 +251,7 @@ omlaag.
 
 ## `apps/leverancier.js`
 
-`public/apps/leverancier/` -- 121 delen, 10284 regels in de delen
+`public/apps/leverancier/` -- 121 delen, 10285 regels in de delen
 
 | deel | onderwerp |
 |---|---|

@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T15:45:00.377Z",
-    "commit": "480c7c42",
+    "op": "2026-12-29T15:45:33.774Z",
+    "commit": "57f0b6a4",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -1809,6 +1809,13 @@
       "scherp": "gezakt"
     },
     "assets-kantoor.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "assets-terugkoop.e2e.js": {
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",

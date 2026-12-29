@@ -51,7 +51,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "e1b8b0aaba2a74bcd58e25833f7ecb8ef9aa26c9"
+        "sha": "95824f85e2dcf16d4f582c0fd42e368c1c228c00"
       }
     },
     {
@@ -64,7 +64,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "e0908f30efd1f56a93be135cbb78220532bff0ed"
+        "sha": "aac278a32bdeb6a83c9914a7401141b2e88beaa4"
       }
     },
     {
@@ -103,7 +103,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "c3e68952c04c816aee5cc57a468a5774b9454227"
+        "sha": "221daae6a2da9cc348bc9d572591cf8c4a83b6b3"
       }
     },
     {
@@ -116,7 +116,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "7d091901aeeaa8bc406a34a8fe5776bf98ef06d0"
+        "sha": "87d0869c278fc168eb40f511eaa9e2597f510113"
       }
     },
     {
@@ -380,6 +380,19 @@
       }
     },
     {
+      "path": "test/jobreplay.test.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "0e685ef5fc91cd195214f8a647ebb6a6af023caf"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "dbedd7eaa02b3be1b80e7ed1694a080899ab3ebc"
+      }
+    },
+    {
       "path": "test/ketenlokaal.test.js",
       "before": {
         "mode": "100644",
@@ -472,6 +485,7 @@
         "test/herhaalretirement.test.js",
         "test/herhaaltransformatie.test.js",
         "test/herhaalvergelijking.test.js",
+        "test/jobreplay.test.js",
         "test/ketenlokaal.test.js",
         "test/proof-envelope-candidate.test.js",
         "test/proof-envelope-cure.test.js",
@@ -560,6 +574,10 @@
           "blob": "b543247e31bd8b3fee6d2e414a89c47eefea3763"
         },
         {
+          "path": "test/jobreplay.test.js",
+          "blob": "0e685ef5fc91cd195214f8a647ebb6a6af023caf"
+        },
+        {
           "path": "test/ketenlokaal.test.js",
           "blob": "0f8649289137dc4095330ae620870475fde15042"
         },
@@ -587,7 +605,7 @@
       "assessments": {
         "debtReduction": {
           "decision": "planned",
-          "finding": "De huidige main bevat de eerste padreparatie en taakinspectie, maar mist latere kandidaatbinding, begrensde evolutieproeven en bescherming van worktree- en ontdekkingstrajecten.",
+          "finding": "De huidige main bevat de eerste padreparatie en taakinspectie, maar mist latere kandidaatbinding, begrensde evolutieproeven en bescherming van worktree- en ontdekkingstrajecten. Remote CI vond een nieuwe workflow-expressie buiten het expliciete jobreplaycorpus; die toets ontbrak bovendien in de lokale registerpoort.",
           "rationale": "Herbeoordeling van het integratieverschil na de externe merge van #828. Geen oorspronkelijke preflight-tijdstempel of onafhankelijke goedkeuring geclaimd.",
           "validationPlan": "Behoud alle broncontroles van main; herhaal Envelope-, voorbereiding-, historie-, vergelijking-, transformatie-, retirement- en semantische proeven. Genereer registers via hun eigenaren en laat de bronpoort falen bij ontbrekend bewijs.",
           "sources": [
@@ -611,6 +629,7 @@
             "scripts/lib/werkstroom.js",
             "test/ci-lokaal.test.js",
             "test/herhaalpakket.test.js",
+            "test/jobreplay.test.js",
             "test/ketenlokaal.test.js",
             "test/proof-envelope-cure.test.js",
             "CONSOLIDATIE.md",
@@ -645,6 +664,7 @@
             "scripts/lib/werkstroom.js",
             "test/ci-lokaal.test.js",
             "test/herhaalpakket.test.js",
+            "test/jobreplay.test.js",
             "test/ketenlokaal.test.js",
             "test/proof-envelope-cure.test.js",
             "CONSOLIDATIE.md",
@@ -679,6 +699,7 @@
             "scripts/lib/werkstroom.js",
             "test/ci-lokaal.test.js",
             "test/herhaalpakket.test.js",
+            "test/jobreplay.test.js",
             "test/ketenlokaal.test.js",
             "test/proof-envelope-cure.test.js",
             "CONSOLIDATIE.md",
@@ -691,9 +712,9 @@
       "results": {
         "debtReduction": {
           "outcome": "improved",
-          "summary": "Latere CURE-meetgrenzen en weigeringen sluiten aan op de actuele hoofdlijn; inspectie blijft verplicht voordat uitvoerende controles starten.",
+          "summary": "Latere CURE-meetgrenzen en weigeringen sluiten aan op de actuele hoofdlijn; inspectie blijft verplicht voordat uitvoerende controles starten. Het expressiecorpus controleert nu de CURE-basisvoorrang en ontbrekende invoer; de bestaande markering neemt de replaytoets mee in voorbereiding.",
           "remaining": "Algemene oorzaakanalyse, onafhankelijke examens, portfolio-optimalisatie en langdurige effectiviteit blijven open. Lokale instrumentproeven zijn geen volledige productkwalificatie.",
-          "verification": "313 gecombineerde CURE-, CI-model- en voorbereidingsproeven slagen op Node 26.15.1. Daarnaast 89 ketenproeven; bronfasemutatie 25/1/25 en dispatchmutatie 118/3/118. Volledige kandidaatvoorbereiding blijft afzonderlijk gemeten.",
+          "verification": "313 gecombineerde CURE-, CI-model- en voorbereidingsproeven slagen op Node 26.15.1. Daarnaast 89 ketenproeven; bronfasemutatie 25/1/25 en dispatchmutatie 118/3/118. Volledige kandidaatvoorbereiding blijft afzonderlijk gemeten. De remote corpusfout is lokaal gereproduceerd; daarna slagen 153 replay- en CI-modeltests op Node 26.15.1 (.release/cure/replay-corpus-after.tap).",
           "sources": [
             {
               "path": "scripts/lib/proof-envelope.js",
@@ -714,6 +735,10 @@
             {
               "path": "test/proof-envelope-discovery.test.js",
               "blob": "3f48bc5f5c54b5fd921012bc7f67c021f3e7626d"
+            },
+            {
+              "path": "test/jobreplay.test.js",
+              "blob": "dbedd7eaa02b3be1b80e7ed1694a080899ab3ebc"
             }
           ]
         },

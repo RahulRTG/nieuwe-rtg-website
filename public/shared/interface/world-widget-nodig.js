@@ -10,7 +10,7 @@
   var OVER = { calendar: 'agenda afspraak afspraken planning gepland inplannen', note: 'notitie notities taak taken boodschappen lijstje',
     money: 'geld saldo betalen betaling budget uitgaven', travel: 'reis reizen vlucht vakantie', social: 'bericht berichten gesprek',
     files: 'document documenten bestand bestanden', health: 'training trainen sporten bewegen' };
-  var ZAAK = { onderneming: 'onderneming bedrijf zaak omzet factuur facturen debiteuren klanten' };
+  var ZAAK = { onderneming: 'onderneming bedrijf zaak omzet factuur facturen debiteuren klanten personeel rooster bezetting voorraad inkoop' };
   var MEEST = 3, BREED = '(min-width: 1000px)';
   w.RTGWidgetNodig = function (o) {
     var U = w.RTGDesktopUI, T = w.RTGWidgetCopy, breed = w.matchMedia(BREED), levend = [], nu = '', views = Object.create(null), rahul = {}, y0 = null;

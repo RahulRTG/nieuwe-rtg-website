@@ -11,7 +11,7 @@
 'use strict';
 
 module.exports = (ctx) => {
-  const { db, save, schoon, band, ordersVanZaak, boekingenVanZaak, ondernemerpoort, staffLijst, anthropic, magAi, entiteitVind } = ctx;
+  const { db, save, schoon, band, ordersVanZaak, boekingenVanZaak, ondernemerpoort, staffLijst, anthropic, magAi, entiteitVind, afwezigOp } = ctx;
   /* Elke laag die over de zaak gaat, vraagt haar hier op (./zaakband.js) en
      leest de koppeling niet zelf. */
   const { zaakVan } = band;
@@ -54,6 +54,8 @@ module.exports = (ctx) => {
      derde bij. `staffLijst` komt van de accountslaag; zonder die lijst blijft
      de zaak-kant leeg in plaats van te gokken. */
   const tgn = require('./toegang')({ db, band, staffLijst, entiteitVind });
+  /* De ploeg van vandaag LEEST het vastgestelde rooster, de prikklok en het verzuim. */
+  const plg = require('./ploeg')({ db, zaakVan, staffLijst, afwezigOp });
   /* De AI-laag: de bedrijfsontwerper en de Mall-bouwer. Hij krijgt de bestaande
      poort (kern/aipoort.js) mee en bouwt die niet na; zonder sleutel valt hij
      terug op een antwoord uit de eigen data. */
@@ -61,5 +63,5 @@ module.exports = (ctx) => {
   const regie = require('./regie')({ db, save });
   const gb = require('./grootboek')({ db, band, bankAfschrift: ctx.bankAfschrift });
 
-  return { intake, kans, sim, stress, plan, dag, opr, ek, mp, boek, rel, deb, cred, con, bel, kas, cap, wrv, pij, vrd, klu, tgn, ontw, regie, gb };
+  return { intake, kans, sim, stress, plan, dag, opr, ek, mp, boek, rel, deb, cred, con, bel, kas, cap, wrv, pij, vrd, klu, tgn, plg, ontw, regie, gb };
 };

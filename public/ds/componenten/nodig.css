@@ -6,7 +6,7 @@
   /* De binnenruimte is een doorzichtige rand: oude schermen zetten elke padding op nul. */
   .ds-nodig[hidden] { display: none; }
   .ds-nodig__kop { display: flex; align-items: center; gap: var(--ds-ruimte-3); }
-  .ds-nodig .ds-nodig__kop > .ds-knop { flex: none; min-inline-size: 6rem; }
+  .ds-nodig .ds-nodig__kop > .ds-knop { flex: none; inline-size: 6rem; }
   .ds-nodig .ds-nodig__kop > .ds-nodig__greep { flex: 1; min-inline-size: 0; min-block-size: var(--ds-doel); padding: 0; border: 0; background: transparent; color: inherit; font: inherit; font-weight: 600; text-align: start; overflow-wrap: anywhere; touch-action: none; cursor: pointer; }
   .ds-nodig__greep:focus-visible, .ds-nodig__rij:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 3px; }
   .ds-nodig__rij { display: flex; gap: var(--ds-ruimte-4); overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior: contain; }

@@ -72,11 +72,20 @@ test('een ondernemer vraagt hoe zijn zaak ervoor staat en ziet zijn echte cijfer
   await page.evaluate(() => document.dispatchEvent(new CustomEvent('rtg-widget-changed', { detail: { id: 'onderneming' } })));
   await kaart.getByText('Omzet deze maand').waitFor();
   assert.ok((await kaart.textContent()).replace(/\D/g, '').includes(String(omzet.waarde)), 'het getal van de server, niet van het scherm');
-  /* Verlopen facturen: de vorm van de server, met drie posten erin. */
-  await page.route('**/api/onderneming/dagbeeld', r => r.fulfill({ json: Object.assign({}, beeld, { debiteuren: { aantal: 4, bedrag: 4190.5, vervallenAantal: 1, posten: [{ nummer: '2026-081', totaal: 1250, dagenOver: 12 }, { nummer: '2026-099', totaal: 900, dagenOver: -3 }] } }) }));
+  await kaart.getByText('Voor vandaag is geen rooster vastgesteld.').waitFor();
+  /* De eigenaar stelt een rooster vast: daarna, en niet eerder, staat er een bezetting. */
+  for (const [pad, body] of [['voorstel', {}], ['beslis', { actie: 'akkoord' }]]) assert.ok((await post('/api/supplier/rooster/' + pad, body, zaak)).ok);
+  const ploeg = (await post('/api/onderneming/dagbeeld', { id: o.id }, token)).ploeg;
+  await vraag('Hoe is de bezetting van mijn personeel?');
+  await page.evaluate(() => document.dispatchEvent(new CustomEvent('rtg-widget-changed', { detail: { id: 'onderneming' } })));
+  await kaart.getByText(ploeg.ingepland + ' van ' + ploeg.team + ' ingepland vandaag').waitFor();
+  /* Verlopen facturen: de vorm van de server, met een te laat, een groei en een tekort erin. */
+  await page.route('**/api/onderneming/dagbeeld', r => r.fulfill({ json: Object.assign({}, beeld, { cijfers: [Object.assign({}, omzet, { vorige: { waarde: 1000, tot: '2026-11-29', procent: 8.4 } })],
+    voorraad: { laag: 1, delen: [{ laag: 1, laagRijen: [{ naam: 'Zalm' }] }] }, debiteuren: { aantal: 4, bedrag: 4190.5, vervallenAantal: 1, posten: [{ nummer: '2026-081', totaal: 1250, dagenOver: 12 }, { nummer: '2026-099', totaal: 900, dagenOver: -3 }] } }) }));
   await page.locator('.rtg-command-close').click();
   await page.evaluate(() => document.dispatchEvent(new CustomEvent('rtg-widget-changed', { detail: { id: 'onderneming' } })));
   await kaart.getByText('2026-081 · 12 dagen te laat').waitFor();
+  await kaart.getByText(/\+8,4% t\.o\.v\. .*1\.000 t\/m 29 november/).waitFor(); await kaart.getByText('1 onder het bestelpunt').waitFor(); await kaart.getByText('Zalm').waitFor();
   assert.equal(await kaart.getByText('2026-099').count(), 0, 'wat nog loopt is niet te laat');
   assert.match(await kaart.textContent(), /4 facturen, waarvan 1 te laat/);
   assert.deepEqual(await widgets(), ['onderneming']);

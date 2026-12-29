@@ -200,7 +200,10 @@ function vakGezond(){
   const cijHtml=cij.length?'<div class="cijfers r10">'+cij.map(c=>
     '<div class="cijfer"><div class="lbl">'+esc(c.label)+'</div><div class="wrd">'+
     (c.eenheid==='euro'?euro(c.waarde):esc(String(c.waarde)))+'</div>'+
-    (c.eenheid&&c.eenheid!=='euro'?'<div class="eh">'+esc(c.eenheid)+'</div>':'')+'</div>').join('')+'</div>':'';
+    (c.eenheid&&c.eenheid!=='euro'?'<div class="eh">'+esc(c.eenheid)+'</div>':'')+
+    (c.vorige?'<div class="eh">'+(c.vorige.procent===null?'':(c.vorige.procent>0?'+':'')+String(c.vorige.procent).replace('.',',')+'% t.o.v. ')+euro(c.vorige.waarde)+' vorige maand, zelfde dagen</div>':'')+'</div>').join('')+
+    (DAG.ploeg&&DAG.ploeg.gemeten?'<div class="cijfer"><div class="lbl">Ingepland vandaag</div><div class="wrd">'+DAG.ploeg.ingepland+' van '+DAG.ploeg.team+'</div><div class="eh">'+
+      (DAG.ploeg.open===null?'afwezigheid nu niet te lezen':DAG.ploeg.open+' open door afwezigheid')+'</div></div>':'')+'</div>':'';
   let kop;
   if(g.score===null||g.score===undefined){
     kop='<p class="geenscore">'+esc(g.uitleg||'Nog geen cijfer te geven.')+'</p>';

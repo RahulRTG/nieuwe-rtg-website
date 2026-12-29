@@ -38,6 +38,7 @@ Object.assign(kern, require('../kern/onderneming')({ db, save, crypto, schoon, f
      db.data. De toegangslaag telt en klokt het; namen worden hier niet
      opgehaald. Zie kern/onderneming/toegang.js. */
   staffLijst: (code) => accounts.listStaff(code),
+  afwezigOp: require('../kern/payroll/afwezig-laat')(() => kern),
   /* Is dit account NU beheerder van die zaak? Dezelfde vraag als bij de
      werkruimtes (bedrijf/zaakketen.js). Zonder deze functie leest geen enkele
      onderneming een zaak; zie kern/onderneming/zaakband.js. */

@@ -35,6 +35,10 @@
     rahul: ['Vraag Rahul hierover', 'Ask Rahul about this'], rahulVraag: ['Wat kan ik doen in {app}?', 'Wat kan ik doen in {app}?'],
     zaakEmpty: ['Er staat nog geen onderneming op uw naam.', 'There is no business in your name yet.'],
     zaakOpen: ['Openstaand: {n} facturen, waarvan {v} te laat', 'Outstanding: {n} invoices, {v} of them overdue'],
+    zaakGroei: ['{p}% t.o.v. {b} t/m {d}', '{p}% vs {b} by {d}'], zaakVorige: ['vorige maand t/m {d}: {b}', 'last month by {d}: {b}'],
+    zaakPloeg: ['{n} van {t} ingepland vandaag', '{n} of {t} scheduled today'], zaakPloegRond: ['Geen uitval gemeld', 'No absences reported'],
+    zaakOpenDienst: ['{n} open door afwezigheid', '{n} open due to absence'], zaakVerzuimOnbekend: ['Afwezigheid is nu niet te lezen', 'Absence cannot be read right now'],
+    zaakLaag: ['{n} onder het bestelpunt', '{n} below reorder point'], zaakVoorraadGoed: ['Voorraad op peil', 'Stock is fine'],
     zaakLaat: ['Verlopen facturen', 'Overdue invoices'], zaakDagen: ['{n} dagen te laat', '{n} days overdue'],
     nodig: ['Nu van pas', 'Useful now'], weg: ['Leg weg', 'Put away'],
     all: ['Alle apps', 'All apps'], favorites: ['Mijn widgets', 'My widgets']

@@ -1438,8 +1438,12 @@ voor de telefoon. Er is geen scherm bij verzonnen: Rahul meldt waar het over gaa
   Er wordt niets bewaard en "Leg weg" haalt ze weg. Gezinsgegevens van de Foundation
   komen hier nooit tussen; op de schermen van de Foundation verschijnt dit vak niet.
 - **Uw onderneming.** Omzet, klanten en openstaande en verlopen facturen komen uit
-  `/api/onderneming/dagbeeld`, dat bij elke lezing toetst of de zaak nog van u is. Een
-  personeelsbudget en een vergelijking met vorige maand staan er niet in: die bron is er niet.
+  `/api/onderneming/dagbeeld`, dat bij elke lezing toetst of de zaak nog van u is. Omzet
+  staat naast dezelfde dagen van vorige maand (`kern/onderneming/omzetmaand.js`) en telt
+  betaalde boekingen, geen kassabonnen. De ploeg van vandaag (`ploeg.js`) telt alleen een
+  VASTGESTELD rooster: het standaardpatroon op het weekscherm is geen planning. Voorraad
+  onder het bestelpunt komt uit de registers van de zaak. Een personeelsbudget staat er
+  niet in: die bron is er niet.
   Wie meer ondernemingen heeft, ziet de eerste, met haar naam erbij.
 - **Tikken in plaats van typen.** Wie Rahul opent, ziet bovenaan maximaal drie handelingen
   van het scherm waar hij is. Een tik brengt hem erheen, ook als die op een ander tabblad

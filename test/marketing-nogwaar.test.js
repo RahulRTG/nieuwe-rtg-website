@@ -135,7 +135,7 @@ test('5. betaalt de klant een deel terwijl het voorstel wacht, dan gaat het oude
 
   const alles = herinnerd(boek('6'), (f) => f.doe('betwisting', 12000));
   assert.match(alles.r.voorstel.uitgangReden, /niets meer vervallen/);
-  const werkos = herinnerd(boek('7'), (f, w) => { f.f.herinneringen = [{ datum: String(w.op).slice(0, 10) }]; });
+  const werkos = herinnerd(boek('7'), (f, w) => { f.f.herinneringen = [{ datum: require('../server/kern/tijdzone').datumIn(new Date(w.op)) }]; });
   assert.match(werkos.r.voorstel.uitgangReden, /ging op \d+-\d+-\d{4} al een herinnering uit via Werk OS/);
   assert.deepEqual([...alles.klaargezet, ...werkos.klaargezet], []);
 });

@@ -16,7 +16,8 @@
    de gast in zijn huis, de genodigde bij zijn afspraak, de vriend van zijn lijstje. */
 const assert = require('node:assert/strict');
 
-const dag = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+// de Nederlandse dag, net als de server: de UTC-dag loopt 's nachts achter
+const dag = (n) => new Date(Date.parse(require('../../server/kern/tijdzone').datumIn() + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10);
 
 /* Twee leden verbinden, zoals leden dat doen: een verzoek en een ja. Een keer is genoeg, ook
    als zij daarna in omgekeerde volgorde langskomen. */

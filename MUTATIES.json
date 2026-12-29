@@ -2552,9 +2552,9 @@
       "soort": "puur",
       "staat": "gezakt",
       "module": "server/kern/beleidsmotor/slapend.js",
-      "operator": "false->true#0",
-      "gezakt": 1,
-      "geprobeerd": 2
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 2,
+      "geprobeerd": 1
     },
     "beleidsmotor-takken.test.js": {
       "soort": "puur",
@@ -5800,8 +5800,8 @@
       "soort": "puur",
       "staat": "gezakt",
       "module": "server/kern/zaakdoos/sleutels.js",
-      "operator": "===->!==#0",
-      "gezakt": 1,
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 5,
       "geprobeerd": 1
     },
     "doossleutels-takken.test.js": {
@@ -5816,7 +5816,7 @@
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
-      "gezakt": 2,
+      "gezakt": 7,
       "scherp": "gezakt"
     },
     "drempels.test.js": {
@@ -10884,6 +10884,14 @@
       "gezakt": 1,
       "geprobeerd": 1
     },
+    "kascode-bon.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/pay/kas-bezit.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 9,
+      "geprobeerd": 1
+    },
     "kascode-credential.pg.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -14183,8 +14191,8 @@
       "soort": "puur",
       "staat": "gezakt",
       "module": "server/kern/kantoor/mensdeur.js",
-      "operator": "===->!==#0",
-      "gezakt": 3,
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 12,
       "geprobeerd": 1
     },
     "menselijkebanen.test.js": {
@@ -16336,6 +16344,14 @@
       "operator": "liegpoort /api/",
       "gezakt": 4,
       "scherp": "gezakt"
+    },
+    "opslag-buiten-verzoek.pg.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/db/postgres-verzoeken.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 5
     },
     "opslag-voorcheck.test.js": {
       "soort": "puur",
@@ -19599,7 +19615,7 @@
       "staat": "gezakt",
       "module": "server/db/postgres-verzoeken.js",
       "operator": "===->!==#0",
-      "gezakt": 15,
+      "gezakt": 20,
       "geprobeerd": 8
     },
     "retail-annulering.test.js": {
@@ -19679,6 +19695,14 @@
       "operator": "liegpoort /api/",
       "gezakt": 4,
       "scherp": "gezakt"
+    },
+    "rijvolgorde.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/db/merge.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 6,
+      "geprobeerd": 1
     },
     "risico.test.js": {
       "soort": "puur",
@@ -27895,10 +27919,18 @@
     "winkelvloer-betaalcode.test.js": {
       "soort": "puur",
       "staat": "gezakt",
-      "module": "server/kern/retail.js",
-      "operator": "===->!==#1",
-      "gezakt": 13,
-      "geprobeerd": 5
+      "module": "server/kern/pay/kas-bezit.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 19,
+      "geprobeerd": 1
+    },
+    "winkelvloer-openbon.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/retail/openbonnen.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 5,
+      "geprobeerd": 1
     },
     "wiring-contract.test.js": {
       "soort": "puur",

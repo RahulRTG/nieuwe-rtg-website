@@ -31,7 +31,11 @@ per aanroep. Retirement: koppeling en verbergen op routegelijkheid verwijderd.
 Geen nieuwe statusgrammatica, register of uitvoeringsmacht. Gerichte bronmutatie op `f3d8f111c` gevangen: opnieuw samenvoegen per route
 laat de regressie falen. Baseline en herstelrun groen, nul skips; bronbinding
 via MUTATIES.json en `../rahul-mutation-evidence-planbinding`. Volledige
-voorbereiding en remote CI blijven open.
+voorbereiding kon op `360d7fc5d` niet starten: een andere actieve RTG-werkboom
+bezet het gedeelde hostslot. Geen slot omzeild. Normcontrole op dezelfde kandidaat
+groen, zonder normwijziging. De scope vraagt 431 unit- en 13 browserbestanden
+in volledige CI. Deze kandidaat is nog niet lokaal VOORBEREID; remote CI,
+browsercontrole en releasekwalificatie blijven open.
 
 ### Planinvoer en afhankelijkheden blijven expliciet — vervolg op 2b1d9b4e7
 

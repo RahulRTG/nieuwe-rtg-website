@@ -15,9 +15,9 @@ const pw = laadPlaywright();
 const PIXEL = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 const SCHERMEN = {
   'de zaak-app': { pagina: '/apps/leverancier.html?sector=retail&rtmail=winkelvloer', opslag: {}, token: 'rtg_sup_token', open: [], scan: true,
-    zoek: '#wvZoek', zoekKnop: '#wvZoekBtn', opBon: '[data-wvadd]', betaal: '[data-wvbetaal="rtgpay"]', regel: '[data-wvdel]' },
+    zoek: '#wvZoek', zoekKnop: '#wvZoekBtn', opBon: 'data-wvadd', bijNaam: 'data-nm', betaal: '[data-wvbetaal="rtgpay"]', regel: '[data-wvdel]' },
   'de personeels-app': { pagina: '/apps/personeel.html', opslag: { rtg_pda_code: 'MAISON', rtg_pda_bedrijf: 'MAISON' }, token: 'rtg_pda_token', open: ['[data-trm-diep="taken"]', '#tabWinkel'],
-    zoek: '#wZoek', zoekKnop: '#wZoekBtn', opBon: '[data-wadd]', betaal: '[data-wbetaal="rtgpay"]', regel: '[data-wcartdel]' }
+    zoek: '#wZoek', zoekKnop: '#wZoekBtn', opBon: 'data-wadd', bijNaam: 'data-wnaam', betaal: '[data-wbetaal="rtgpay"]', regel: '[data-wcartdel]' }
 };
 
 for (const [naam, scherm] of Object.entries(SCHERMEN)) test('afrekenen met een betaalcode in ' + naam + ': eerst de vraag, dan pas een tweede verkoop',
@@ -59,12 +59,14 @@ for (const [naam, scherm] of Object.entries(SCHERMEN)) test('afrekenen met een b
     for (const knop of scherm.open) await page.click(knop, { timeout: 20000 });
     await page.waitForSelector(scherm.zoek, { state: 'visible', timeout: 20000 });
 
-    // een signaal van de server tekent de vloer opnieuw en haalt een zoekuitslag weg; dan zoekt de verkoper nog eens
+    /* Een signaal van de server tekent de vloer opnieuw en haalt de zoekuitslag weg, of net daarvoor de getypte naam. Dan
+       zoekt de verkoper nog eens. Alleen dit artikel telt: een zoekopdracht zonder naam zet het duurste stuk vooraan. */
+    const opBon = '[' + scherm.opBon + '][' + scherm.bijNaam + '="' + artikel.naam + '"] >> nth=0';
     const opDeBon = async () => {
       for (let i = 0; i < 8 && !(await page.$(scherm.regel)); i++) {
         const uitslag = page.waitForResponse(r => r.url().endsWith('/api/supplier/retail/zoek'), { timeout: 10000 });
         await page.fill(scherm.zoek, artikel.naam); await page.click(scherm.zoekKnop); await uitslag;
-        await page.click(scherm.opBon + ' >> nth=0', { timeout: 2000 }).catch(() => {});
+        await page.click(opBon, { timeout: 2000 }).catch(() => {});
       }
       await page.waitForSelector(scherm.regel, { timeout: 10000 });
     };

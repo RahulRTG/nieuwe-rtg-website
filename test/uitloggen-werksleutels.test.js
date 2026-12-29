@@ -67,14 +67,24 @@ test('afmelden trekt precies deze werksessie in: een ander toestel van dezelfde 
   const post = (pad, body, token) => fetch(srv.base + pad, { method: 'POST', body: JSON.stringify(body || {}),
     headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) } });
   const login = async (pad) => (await (await post(pad, pad.includes('office') ? { code: 'KANTOOR-UIT-1' } : { username: 'rahul', password: 'Imran' })).json()).token;
+  // de echte clientfunctie, met alleen fetch vervangen door een absoluut adres
+  const w = {}; vm.runInNewContext(bronVan('public/shared/appshell.js'), { window: w, fetch: (p, o) => fetch(srv.base + p, o), Promise });
+  // tegelijk afmelden: gelijke lege verzoeken mogen niet als dubbele tik samenvallen
+  const samen = [await login('/api/supplier/login'), await login('/api/supplier/login'), await login('/api/office/login')];
+  await w.RTGApp.meldAf(samen);
+  assert.deepEqual(await Promise.all(samen.map(async (k, i) => (await post(i < 2 ? '/api/supplier/state' : '/api/office/state', {}, k)).status)), [401, 401, 401]);
   for (const [inlog, lees] of [['/api/supplier/login', '/api/supplier/state'], ['/api/office/login', '/api/office/state']]) {
     const hier = await login(inlog), kassa = await login(inlog);
     assert.ok(hier && kassa && hier !== kassa, inlog);
     assert.equal((await post(lees, {}, hier)).status, 200);
     // een werksessie komt verder nergens door de ledenpoort
     assert.equal((await post('/api/state', {}, hier)).status, 401);
-    // de echte clientfunctie, met alleen fetch vervangen door een absoluut adres
-    const w = {}; vm.runInNewContext(bronVan('public/shared/appshell.js'), { window: w, fetch: (p, o) => fetch(srv.base + p, o), Promise });
+    // en als gewone inlogkop doet hij ook op het uitlogadres niets
+    assert.equal((await post('/api/logout', {}, hier)).status, 401);
+    // de afmeldkop opent niets anders dan het afmelden
+    assert.equal((await fetch(srv.base + '/api/state', { method: 'POST', body: '{}',
+      headers: { 'Content-Type': 'application/json', 'RTG-Meld-Af': hier } })).status, 401);
+    assert.equal((await post(lees, {}, hier)).status, 200);
     await w.RTGApp.meldAf([hier, hier, null, '']);
     // ZAKT OP: zonder de uitlogregel in server/opzet/lid-auth.js blijft `hier` geldig
     assert.equal((await post(lees, {}, hier)).status, 401, inlog + ': deze sleutel is dood');

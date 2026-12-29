@@ -102,7 +102,7 @@
     var uniek = (sleutels || []).filter(function (t, i, a) { return typeof t === 'string' && t && a.indexOf(t) === i; });
     return Promise.all(uniek.map(function (t) {
       return fetch('/api/logout', { method: 'POST', keepalive: true, body: '{}',
-        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t } }).catch(function () {});
+        headers: { 'Content-Type': 'application/json', 'RTG-Meld-Af': t } }).catch(function () {});
     }));
   }
   w.RTGApp = { maakAPI: maakAPI, meldAf: meldAf };

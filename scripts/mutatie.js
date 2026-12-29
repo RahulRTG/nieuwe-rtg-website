@@ -1585,7 +1585,7 @@ const GEEN_BRONMUTATIE = new Map([
   ['uitloggen-werksleutels.test.js', 'voert de uitlogfunctie uit het scherm uit tegen een nagemaakte opslag; ' +
     'de bron is een rij sleutelnamen en geen operator raakt die. Met de hand driemaal raak: rtg_pda_token en ' +
     'rtg_werk_sessie in de deelbron laten elk toets 1 zakken, rtg_pda_token in de bundel laat toets 2 zakken. Op 29 december 2026: ' +
-    'meldAf uit de uitlogfunctie laat toets 1 zakken, de uitlogregel uit server/opzet/lid-auth.js laat toets 3 zakken'],
+    'meldAf uit de uitlogfunctie laat toets 1 zakken, de afmeldregel uit server/opzet/lid-auth.js laat toets 3 zakken'],
   /* Het onderwerp is een shellscript, en de operatoren kennen alleen JavaScript. Op
      27 december 2026 met de hand gemuteerd en teruggezet. */
   ['livebeheer.test.js', 'scripts/docker/live.sh is een shellscript; ieder script toelaten bij `beheer` laat toets 2 zakken, de opdracht stop-app hernoemen laat 3 en 4 zakken'],

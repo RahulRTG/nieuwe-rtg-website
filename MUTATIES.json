@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T20:48:44.932Z",
-    "commit": "906d7c50",
+    "op": "2026-12-29T20:49:00.211Z",
+    "commit": "2ecc1bc6",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -7760,7 +7760,7 @@
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
-      "gezakt": 11,
+      "gezakt": 14,
       "scherp": "gezakt"
     },
     "factuurdag-nacht.test.js": {

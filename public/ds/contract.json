@@ -240,7 +240,8 @@
     "liedjes",
     "werktafel",
     "one",
-    "backoffice"
+    "backoffice",
+    "pay"
   ],
   "themabaar": [
     "--ds-grond",
@@ -634,6 +635,7 @@
     "public/apps/foundation/liedjes.html": "test/liedjes-ds.e2e.js",
     "public/apps/werk.html": "test/werktafel-ds.e2e.js",
     "public/apps/rtgone.html": "test/rtgone-ds.e2e.js",
-    "public/apps/backoffice.html": "test/backoffice-ds.e2e.js"
+    "public/apps/backoffice.html": "test/backoffice-ds.e2e.js",
+    "public/apps/pay.html": "test/pay-ds.e2e.js"
   }
 }

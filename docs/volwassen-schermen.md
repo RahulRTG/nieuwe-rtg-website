@@ -4184,3 +4184,38 @@ zonder skips, build en **78/78 repositoryregels** geslaagd. De browserreeks
 omvat de dertien publieke bronnen op mobiel en desktop met en zonder JavaScript,
 plus de afzonderlijke Edge-, wereldproef- en schermrandketens. De 912 verlopen
 APPWERKT-bewijzen blijven gemeld; dit is geen platformbrede productieacceptatie.
+
+## RTG Pay: alle betaalwerkdelen op dezelfde DS-root — 29 december 2026
+
+`public/apps/pay.html` gebruikt nu uitsluitend de centrale DS-root en fonts.
+De twee lokale stijlblokken, losse erfenisbladen, dubbele wereldnavigatie en
+inline vormgeving in betaalregels zijn verwijderd. Saldo, tikken, ontvangen
+verzoeken, Klompjes, geld sturen, tegoeden, kassacodes en geschiedenis delen
+rustige knoppen, dunne lijnen en semantische kleuraccenten. Bedragen en lange
+codes blijven leesbaar op mobiel, bij tekstvergroting en rechts-naar-links.
+
+De bestaande deelbediening blijft eigenaar van de werkdelen. Edge heeft vijf
+expliciete voorbereidingsacties: betaling invullen, betaalverzoek invullen,
+ontvanger kiezen, tegoed invullen en betaalmaximum kiezen. Deze acties richten
+de focus op het invoerveld; ze versturen geen betaalopdracht. Financiële API’s,
+providerkeuze en toestemming blijven bij de bestaande bronketen. De browser
+controleert dat de voorbereidingsroute uitsluitend leesverzoeken doet.
+
+Lokale validatie: **57/57 brontests**, **3/3 browserproeven**, zonder skips,
+en build geslaagd. De browser controleert vijf Edge-acties, drie kleurmodi op
+390/820/1440 pixels, RTL, dubbele tekstgrootte, één Edge, de actieve stylesheets,
+herladen en een verlopen sessie. De bestaande tegoedproeven bewijzen klaarzetten,
+codevernieuwing, verzilveren, weigering van hergebruik en ontvangst op naam.
+Betaalvoorzieningen in deze tests zijn lokale testvoorzieningen; dit bewijst
+geen echte externe betaalrail. Mobiel en desktop zijn visueel bekeken in
+`.review/pay-beelden/`.
+
+Inventaris: **310/330 productroutes aangesloten; 20 resteren**, naast de drie
+DS-voorbeelden. `ONTWERPNORM.json` is aangescherpt. Logs staan onder
+`.review/pay-bron.log`, `.review/pay-browser-final.log`, `.review/pay-build.log`
+en `.review/pay-check.log`; inventaris: `.review/pay-ds-final.json`.
+EAP/Trust Anchor, onafhankelijke kwalificatie en verlopen APPWERKT-bewijzen
+blijven afzonderlijke open punten. Er is niets gedeployd.
+
+De afsluitende repositorycontrole slaagt: **78/78 regels**. De 912 verlopen
+APPWERKT-bewijzen blijven gemeld; deze batch kwalificeert geen productie.

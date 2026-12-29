@@ -1,143 +1,33 @@
 <!doctype html>
-<html lang="nl" data-rtg-thema="bordeaux">
+<html lang="nl" data-ds="1">
 <head>
 <meta charset="utf-8">
 <!-- id.js zonder defer en vooraan: RTGId levert id's die al tijdens het parsen nodig zijn -->
 <script src="/shared/id.js"></script>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RTG Pay</title>
 <meta name="theme-color" content="#0C0C0B">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/dagkleur.css" rel="stylesheet">
-<link href="/shared/uitleg.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<!-- de melding van de mediapoort; tussen de andere bladen zodat hij in DEZELFDE
-     stijlbundel meegaat en er geen tweede bundel bijkomt (test/stijlbundel.test.js) -->
-<link rel="stylesheet" href="/shared/media.css">
-<style>
-  /* --burgundy volgt nu de levende dagkleur uit de machines (dagkleur.css),
-     met de bordeaux-op-zwart als vaste terugval; --merk (wijn) en --gold
-     blijven vast, precies zoals de merkregels voorschrijven. */
-  :root{--bg:var(--rtg-bg);--card:var(--rtg-card);--card2:var(--rtg-card2);--line:var(--rtg-line);--txt:var(--rtg-txt);--muted:var(--rtg-muted);--soft:var(--rtg-soft);--merk:#7F1634;--burgundy:var(--dag-kleur,#C23A5E);--gold:#A98F1C;--green:#4C9A75;/* LEZEN IS IETS ANDERS DAN ACCENTEREN. --gold hierboven is de vaste accenttoon en die is prima voor een rand of een randje licht, maar als TEKST haalt hij op de champagne-kaart (#F9F6F2, wit 42% over parelmoer) 2,94:1 -- onder de 4,5 die kleine tekst vraagt, en zelfs onder de 3,0 voor grote. De leesbare toon haalt daar 4,51. rtg-themas.css houdt daarvoor --rtg-leesgoud bij: per thema de goudtoon die daar wel leest (op donker het hoogsel, op licht de logotoon zelf, op fluweel ivoor). ALLE gouden TEKST op dit scherm pakt die nu, plus de focusring (WCAG 1.4.11 vraagt daar 3:1 tegen wat ernaast ligt). Wat op --gold blijft staan is geen tekst: de randen van de kaarten, de achtergrond van de springlink (daar leest zwart op goud) en het vinkje. En let op WANNEER dit verschil zichtbaar is -- --rtg-leesgoud bestaat alleen als er een thema GEKOZEN is, dus zonder themakeuze verandert er niets en valt alles terug op de vaste toon hierboven. */--leesgoud:var(--rtg-leesgoud,#A98F1C);}
-  *{margin:0;padding:0;box-sizing:border-box;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;line-height:1.5;}
-  a{color:inherit;}
-  .skip{position:absolute;left:.6rem;top:-3rem;z-index:120;background:var(--gold);color:#0C0C0B;padding:.5rem .9rem;border-radius:0;font-weight:700;font-size:.9rem;text-decoration:none;transition:top .15s;}
-  .skip:focus{top:0;}
-  :focus-visible{outline:2px solid var(--leesgoud);outline-offset:2px;}
-  .wrap{max-width:560px;margin:0 auto;padding:0 1.1rem;}
-  header{border-bottom:1px solid var(--line);padding:1rem 0;position:sticky;top:0;background:rgba(12,12,11,0.92);backdrop-filter:blur(10px);z-index:10;}
-  header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;}
-  .brand{font-family:'Bodoni Moda',serif;font-size:1.2rem;}
-  .brand small{display:block;font-family:'Inter',sans-serif;font-size:.56rem;letter-spacing:.22em;text-transform:uppercase;color:var(--leesgoud);}
-  main{padding:1.4rem 0 4rem;}
-  h1{font-family:'Bodoni Moda',serif;font-weight:500;font-size:1.6rem;margin:.3rem 0 .2rem;}
-  .deck{color:var(--muted);font-size:.92rem;}
-  .kaart{background:var(--card);border:1px solid var(--line);border-radius:0;padding:1.1rem 1.2rem;margin-top:1rem;}
-  .veld{width:100%;border:1px solid var(--line);border-radius:0;padding:.75rem .9rem;font-size:.95rem;font-family:inherit;color:var(--txt);background:var(--bg);outline:none;}
-  .veld:focus{border-color:var(--burgundy);}
-  .knop{background:var(--txt);color:var(--bg);border:none;border-radius:0;padding:.75rem 1.4rem;font-size:.92rem;font-weight:700;cursor:pointer;font-family:inherit;}
-  .knop:hover{background:var(--merk);color:#fff;}
-  .knop.stil{background:var(--card2);color:var(--txt);border:1px solid var(--line);font-weight:600;}
-  .knop.pay{background:#000;color:#fff;border:1px solid #333;width:100%;font-size:1rem;padding:.9rem;}
-  /* De grote actieknoppen dragen het merkrood van het logo.
-     HEETTE .knop.merk EN DAT WAS EEN NAAMSBOTSING. rtg-ui.css gebruikt .merk voor
-     een klein statuslabel (`body.rtg-stijl .status,.merk,.badge`), en die selector
-     is specifieker dan .knop.merk. Alle drie de knoppen op dit scherm kwamen
-     daardoor als badge uit de bus: 9,9px hoofdletters in een pilletje van 19 hoog,
-     in plaats van een schermbrede bordeaux knop. Gevonden bij het meten van
-     raakvlakken (WCAG 2.5.8) -- de maat was het symptoom, de naam de oorzaak.
-     .hoofd is de naam die de rest van dit huis voor een hoofdknop gebruikt. */
-  .knop.hoofd{background:var(--merk);color:#fff;width:100%;font-size:1.05rem;padding:.95rem;box-shadow:0 4px 18px rgba(127,23,52,.45);}
-  .knop.hoofd:hover{background:#96203F;}
-  .fout{color:var(--burgundy);font-size:.85rem;min-height:1.2rem;margin-top:.5rem;}
-  h3.sec{font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--soft);font-weight:700;margin:1.5rem 0 .2rem;}
-  /* saldo-held */
-  .saldo{font-family:'Bodoni Moda',serif;font-size:3rem;font-weight:500;font-variant-numeric:tabular-nums;line-height:1.1;}
-  .saldo small{font-size:1.2rem;color:var(--soft);}
-  .chiprij{display:flex;gap:.5rem;flex-wrap:wrap;margin:.7rem 0;}
-  .chip{border:1px solid var(--line);background:var(--card2);color:var(--txt);border-radius:0;padding:.45rem 1rem;font-size:.9rem;cursor:pointer;font-family:inherit;font-weight:600;}
-  .chip[aria-pressed="true"]{border-color:var(--gold);color:var(--leesgoud);}
-  .rij{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;}
-  .tikkie{display:flex;align-items:center;gap:.7rem;padding:.6rem 0;border-bottom:1px solid var(--line);flex-wrap:wrap;}
-  .tikkie:last-child{border-bottom:0;}
-  .tikkie .wie{flex:1;min-width:9rem;}
-  .tikkie .wie small{display:block;color:var(--soft);font-size:.75rem;}
-  .hist{display:flex;justify-content:space-between;gap:.6rem;padding:.45rem 0;border-bottom:1px solid var(--line);font-size:.88rem;}
-  .hist:last-child{border-bottom:0;}
-  .hist .plus{color:var(--rtg-leesgroen,var(--green));font-variant-numeric:tabular-nums;font-weight:700;}
-  .hist .min{color:var(--burgundy);font-variant-numeric:tabular-nums;font-weight:700;}
-  .hist span:first-child{color:var(--muted);}
-  .kascode{font-family:'Bodoni Moda',serif;font-size:2.6rem;letter-spacing:.35em;text-align:center;color:var(--leesgoud);text-shadow:0 0 24px rgba(169,143,28,.8);padding:.6rem 0 .2rem;}
-  /* De tegoedcode is 42 tekens (TG en 32 hextekens in groepjes van vier) en
-     moet met de hand overgetikt kunnen worden.
-     Dus met opzet GEEN .kascode hierboven: die is Bodoni op 2,6rem met 0,35em
-     letterruimte -- gemaakt voor zes tekens die je van een afstand voorleest, en
-     bij vierentwintig loopt hij dwars door een telefoonscherm. En het is ook de
-     verkeerde rol: Bodoni is ceremonieel (ONTWERP.md par. 1) en een code die je
-     overtikt is werk. Inter, tabulair, en hij mag afbreken. */
-  .boncode{font-variant-numeric:tabular-nums;font-weight:700;letter-spacing:.08em;font-size:1.1rem;color:var(--leesgoud);text-align:center;padding:.6rem 0 .2rem;word-break:break-all;}
-  .tik-qr{display:block;width:min(220px,62vw);height:auto;margin:.5rem auto .1rem;background:#fff;padding:.55rem;border-radius:0;box-shadow:0 8px 24px rgba(0,0,0,.35);}
-  .leeg{color:var(--soft);font-size:.85rem;}
-  .melding{position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);background:#222;color:#fff;padding:.6rem 1.1rem;border-radius:0;font-size:.85rem;opacity:0;transition:opacity .2s;z-index:50;max-width:90vw;}
-  .schakel{display:flex;align-items:center;gap:.5rem;font-size:.85rem;color:var(--muted);cursor:pointer;}
-  .schakel input{width:1.05rem;height:1.05rem;accent-color:var(--gold);}
-.merkvlak{display:inline-block;background:#7F1634;color:#fff;padding:.22rem .7rem .28rem;border-radius:0;}
-</style>
+
 <!-- niet defer: dit script draait voor elke inline-body-script en voor elk kader -->
 <script src="/shared/media.js"></script>
-<link href="/shared/ios.css" rel="stylesheet">
-<link href="/shared/rtg-worlds-2026.css" rel="stylesheet">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-15g919n:not(#_#_#_){max-width:7rem;flex:1}
-.s-1p274fk:not(#_#_#_){border-color:var(--gold)}
-.s-1swp8vd:not(#_#_#_){display:flex;justify-content:space-between;gap:.6rem;padding:.3rem 0;border-bottom:1px solid var(--line);font-size:.85rem}
-.s-1v3d95r:not(#_#_#_){max-width:8rem}
-.s-1v3dw5a:not(#_#_#_){max-width:9rem}
-.s-1w7kwnq:not(#_#_#_){color:var(--muted)}
-.s-53krcx:not(#_#_#_){font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--soft)}
-.s-iuiki6:not(#_#_#_){white-space:nowrap;color:var(--muted)}
-.s-ji67kl:not(#_#_#_){color:var(--leesgoud);font-size:.82rem}
-.s-tdav1m:not(#_#_#_){font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);margin-bottom:.4rem}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
-<link href="/ds/componenten/presentatierol.css" rel="stylesheet">
+
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
-<a class="skip" href="#hoofd">Naar de inhoud</a>
-<div class="os-switcher" role="navigation" aria-label="De vier RTG-werelden">
-  <a class="os-switcher__brand" href="/apps/app.html"><b>RTG</b><span>Vier werelden &middot; één kern</span></a>
-  <div class="os-switcher__links">
-    <a href="/apps/rtg.html" aria-current="page"><span>01</span>LivingOS</a>
-    <a href="/apps/kantoor.html"><span>02</span>WorkOS</a>
-    <a href="/apps/reizen.html"><span>03</span>TravelOS</a>
-    <a href="/apps/foundation/os-publiek.html"><span>04</span>FoundationOS</a>
-  </div>
-  <span class="os-switcher__state">Kern verbonden</span>
-</div>
-<!-- de RTG-OS bovenbalk (woordmerk + klok + account) wordt door
-     shared/osbar.js hierboven ingevoegd; de app-eigen header is vervallen -->
+<body class="ds-scherm ds-pay" data-ds-schermtype="taak" data-ds-nadruk="gereedschap" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-skip" href="#hoofd">Naar de inhoud</a>
+
 
 <main id="hoofd" tabindex="-1"><div class="wrap">
 
   <!-- poort: RTG Pay leunt op je gewone RTG-sessie -->
   <section id="vGate">
-    <h1>Jouw geld, een knop</h1>
+    <h1>RTG Pay</h1>
+    <p class="leeg">Log in voor je saldo, betaalverzoeken en tegoeden.</p>
     <div class="kaart">
       <div class="rij">
         <button class="knop" id="gDemo">Log in met mijn RTG-pas</button>
@@ -149,32 +39,34 @@
 
   <!-- de wallet -->
   <section id="vPay" hidden>
-    <div class="kaart s-1p274fk">
-      <div class="s-53krcx">Saldo van <span id="pNaam" class="h-leesgoud"></span></div>
+    <header class="pay-kop"><h1>RTG Pay</h1><p class="leeg">Je saldo en betalingen, bij elkaar.</p></header>
+    <div class="kaart pay-saldo">
+      <div class="pay-label">Saldo van <span id="pNaam" class="pay-naam"></span></div>
       <div class="saldo" id="pSaldo">0,00<small> eur</small></div>
       <div class="chiprij" role="group" aria-label="Oplaadbedrag">
         <button class="chip" data-laad="2500">+ 25</button>
         <button class="chip" data-laad="5000">+ 50</button>
         <button class="chip" data-laad="10000">+ 100</button>
-        <input class="veld s-15g919n" id="pLaadVrij" inputmode="numeric" placeholder="anders...">
+        <input class="veld pay-bedrag" id="pLaadVrij" aria-label="Ander oplaadbedrag in euro" inputmode="numeric" placeholder="anders...">
       </div>
       <button class="knop pay" id="pLaad">Opladen met Apple Pay</button>
     </div>
 
     <h3 class="sec">Tikken</h3>
-    <div class="kaart s-1p274fk">
+    <button class="knop stil pay-voorbereiden" data-pay-veld="xBedrag" data-ds-actie="Vul een betaling in">Vul een betaling in</button>
+    <div class="kaart pay-saldo">
       <div class="rij">
-        <input class="veld h-breed7" id="xBedrag" inputmode="decimal" placeholder="Euro">
-        <input class="veld h-rek8" id="xOms" placeholder="Waarvoor? (mag leeg)" maxlength="80">
+        <input class="veld pay-bedrag" id="xBedrag" aria-label="Bedrag om te betalen in euro" inputmode="decimal" placeholder="Euro">
+        <input class="veld pay-breed" id="xOms" aria-label="Omschrijving van de betaling, mag leeg" placeholder="Waarvoor? (mag leeg)" maxlength="80">
       </div>
-      <div class="rij h-mt60">
+      <div class="rij pay-ruimte">
         <button class="knop hoofd" id="xBetaal">Tik en betaal</button>
         <button class="knop stil" id="xOntvang">Zet op ontvangen</button>
       </div>
       <div id="xOntvangAan" hidden>
         <img id="xQr" class="tik-qr" alt="Scan deze QR om mij te betalen" hidden>
         <div class="kascode" id="xCode" aria-live="polite"></div>
-        <p class="leeg h-midden">Laat je vriend deze QR scannen om te betalen; geldig tot <span id="xTot"></span>.</p>
+        <p class="leeg pay-midden">Laat je vriend deze QR scannen om te betalen; geldig tot <span id="xTot"></span>.</p>
       </div>
     </div>
     <div class="kaart" id="pTiks" hidden></div>
@@ -183,29 +75,32 @@
     <div class="kaart" id="pAanMij"><div class="leeg">Geen openstaande Klompjes.</div></div>
 
     <h3 class="sec">Klompje, voor wie er niet bij is</h3>
+    <button class="knop stil pay-voorbereiden" data-pay-veld="tBedrag" data-ds-actie="Vul een betaalverzoek in">Vul een betaalverzoek in</button>
     <div class="kaart">
       <div class="rij">
-        <input class="veld s-1v3dw5a" id="tBedrag" inputmode="decimal" placeholder="Totaal in euro">
-        <input class="veld h-rek10" id="tOms" placeholder="Waarvoor?" maxlength="80">
+        <input class="veld pay-bedrag" id="tBedrag" aria-label="Totaal van het betaalverzoek in euro" inputmode="decimal" placeholder="Totaal in euro">
+        <input class="veld pay-breed" id="tOms" aria-label="Omschrijving van het betaalverzoek" placeholder="Waarvoor?" maxlength="80">
       </div>
-      <div class="h-mt60">
-        <input class="veld" id="tAan" placeholder="Aan wie? Codenamen, met komma">
+      <div class="pay-ruimte">
+        <input class="veld" id="tAan" aria-label="Codenamen van ontvangers, gescheiden door komma" placeholder="Aan wie? Codenamen, met komma">
         <div class="chiprij" id="tVrienden" aria-label="Kies vrienden"></div>
       </div>
       <label class="schakel"><input type="checkbox" id="tSplits" checked> Splits het totaal, ik doe zelf mee</label>
-      <button class="knop hoofd h-mt70" id="tStuur">Vraag het Klompje</button>
+      <button class="knop hoofd pay-ruimte" id="tStuur">Vraag het Klompje</button>
     </div>
 
     <h3 class="sec">Geld sturen</h3>
+    <button class="knop stil pay-voorbereiden" data-pay-veld="sAan" data-ds-actie="Kies een ontvanger">Kies een ontvanger</button>
     <div class="kaart">
       <div class="rij">
-        <input class="veld h-rek8" id="sAan" placeholder="Codenaam">
-        <input class="veld h-breed7" id="sBedrag" inputmode="decimal" placeholder="Euro">
+        <input class="veld pay-breed" id="sAan" aria-label="Codenaam van de ontvanger" placeholder="Codenaam">
+        <input class="veld pay-bedrag" id="sBedrag" aria-label="Bedrag om te sturen in euro" inputmode="decimal" placeholder="Euro">
         <button class="knop" id="sStuur">Stuur</button>
       </div>
     </div>
 
     <h3 class="sec">Tegoed voor een ander</h3>
+    <button class="knop stil pay-voorbereiden" data-pay-veld="gBedrag" data-ds-actie="Vul een nieuw tegoed in">Vul een nieuw tegoed in</button>
     <!-- Wat er voor JOU klaarstaat komt bovenaan, en alleen als het er is. Een
          vak dat elke dag "geen tegoed" zegt, is ruis: uitzonderingsgestuurd
          (ONTWERP.md). Dezelfde reden waarom "klaargezet door jou" onderaan
@@ -213,23 +108,23 @@
     <div class="kaart" id="gVoorMij" hidden></div>
     <div class="kaart">
       <div class="rij">
-        <input class="veld h-breed7" id="gBedrag" inputmode="decimal" placeholder="Euro" aria-label="Bedrag in euro">
-        <input class="veld h-rek10" id="gAan" placeholder="Voor wie? Codenaam (mag leeg)" maxlength="40" aria-label="Codenaam van de ontvanger, mag leeg">
+        <input class="veld pay-bedrag" id="gBedrag" inputmode="decimal" placeholder="Euro" aria-label="Bedrag in euro">
+        <input class="veld pay-breed" id="gAan" placeholder="Voor wie? Codenaam (mag leeg)" maxlength="40" aria-label="Codenaam van de ontvanger, mag leeg">
       </div>
-      <div class="rij h-mt60">
-        <input class="veld h-rek10" id="gOms" placeholder="Waarvoor? (mag leeg)" maxlength="80" aria-label="Waarvoor is het tegoed">
+      <div class="rij pay-ruimte">
+        <input class="veld pay-breed" id="gOms" placeholder="Waarvoor? (mag leeg)" maxlength="80" aria-label="Waarvoor is het tegoed">
       </div>
-      <button class="knop hoofd h-mt70" id="gZet">Zet tegoed klaar</button>
-      <p class="leeg h-mt60">Laat je de codenaam leeg, dan kan iedereen met de code het ophalen. De code zie je maar een keer; kwijt of gelekt, vraag dan een nieuwe of trek het tegoed in. Een tegoed verloopt na een jaar; daarna haal je het zelf terug.</p>
+      <button class="knop hoofd pay-ruimte" id="gZet">Zet tegoed klaar</button>
+      <p class="leeg pay-ruimte">Laat je de codenaam leeg, dan kan iedereen met de code het ophalen. De code zie je maar een keer; kwijt of gelekt, vraag dan een nieuwe of trek het tegoed in. Een tegoed verloopt na een jaar; daarna haal je het zelf terug.</p>
       <div id="gNieuw" hidden>
         <div class="boncode" id="gCode" aria-live="polite"></div>
-        <div class="rij h-centreer"><button class="knop stil" id="gKopieer">Kopieer de code</button></div>
+        <div class="rij pay-centreer"><button class="knop stil" id="gKopieer">Kopieer de code</button></div>
       </div>
     </div>
 
     <div class="kaart">
       <div class="rij">
-        <input class="veld h-rek10" id="gIn" placeholder="Kreeg je een tegoedcode?" maxlength="60" autocomplete="off" aria-label="Tegoedcode om te verzilveren">
+        <input class="veld pay-breed" id="gIn" placeholder="Kreeg je een tegoedcode?" maxlength="60" autocomplete="off" aria-label="Tegoedcode om te verzilveren">
         <button class="knop" id="gVerzilver">Verzilver</button>
       </div>
     </div>
@@ -237,18 +132,19 @@
     <div class="kaart" id="gGekocht" hidden></div>
 
     <h3 class="sec">Betalen aan de kassa</h3>
+    <button class="knop stil pay-voorbereiden" data-pay-veld="kMax" data-ds-actie="Kies een betaalmaximum">Kies een betaalmaximum</button>
     <div class="kaart">
       <div id="kasUit">
         <div class="rij">
-          <input class="veld s-1v3d95r" id="kMax" inputmode="numeric" placeholder="Max (150)">
+          <input class="veld pay-bedrag" id="kMax" aria-label="Maximumbedrag voor de betaalcode in euro" inputmode="numeric" placeholder="Max (150)">
           <button class="knop" id="kMaak">Maak mijn betaalcode</button>
         </div>
       </div>
       <div id="kasAan" hidden>
         <img id="kQr" class="tik-qr" alt="Scan deze betaalcode aan de kassa" hidden>
         <div class="kascode" id="kCode" aria-live="polite"></div>
-        <p class="leeg h-midden">Laat de kassa deze QR scannen; geldig tot <span id="kTot"></span>, max <span id="kMaxToon"></span></p>
-        <p class="leeg h-midden" id="kTap" hidden>Tap to pay staat aan: houd uw telefoon tegen de kassa.</p>
+        <p class="leeg pay-midden">Laat de kassa deze QR scannen; geldig tot <span id="kTot"></span>, max <span id="kMaxToon"></span></p>
+        <p class="leeg pay-midden" id="kTap" hidden>Tap to pay staat aan: houd uw telefoon tegen de kassa.</p>
       </div>
     </div>
 
@@ -320,7 +216,7 @@ async function ververs(){
   // voor jou: elk verzoek is EEN knop
   $('#pAanMij').innerHTML = d.aanMij.length ? d.aanMij.map(v =>
     '<div class="tikkie"><div class="wie"><b>'+esc(v.van)+'</b><small>'+esc(v.oms)+'</small></div>'+
-    '<button class="knop hoofd" data-betaal="'+v.id+'" style="width:auto;flex:1;min-width:9rem;">Betaal '+esc(euro(v.centen))+' eur</button></div>').join('')
+    '<button class="knop hoofd" data-betaal="'+v.id+'">Betaal '+esc(euro(v.centen))+' eur</button></div>').join('')
     : '<div class="leeg">Geen openstaande Klompjes.</div>';
   $('#pAanMij').querySelectorAll('[data-betaal]').forEach(b => b.addEventListener('click', async () => {
     b.disabled = true;
@@ -333,8 +229,8 @@ async function ververs(){
   // uitstaand van mij
   $('#pVanMij').innerHTML = d.vanMij.length ? d.vanMij.map(v =>
     '<div class="tikkie"><div class="wie"><b>'+esc(v.aan)+'</b><small>'+esc(v.oms)+' · '+esc(euro(v.centen))+' eur</small></div>'+
-    '<span style="color:'+(v.status==='betaald'?'var(--green)':v.status==='open'?'var(--leesgoud)':'var(--soft)')+';font-size:.82rem;">'+esc(v.status)+'</span>'+
-    (v.status==='open' ? '<button class="knop stil" data-intrek="'+v.id+'" style="padding:.3rem .8rem;font-size:.75rem;">Trek in</button>' : '')+'</div>').join('')
+    '<span class="pay-zacht">'+esc(v.status)+'</span>'+
+    (v.status==='open' ? '<button class="knop stil" data-intrek="'+v.id+'">Trek in</button>' : '')+'</div>').join('')
     : '<div class="leeg">Geen uitstaande Klompjes.</div>';
   $('#pVanMij').querySelectorAll('[data-intrek]').forEach(b => b.addEventListener('click', async () => {
     try { await api('/api/pay/verzoek/intrek', { id: b.dataset.intrek }); ververs(); } catch (e) { meld(e.message); }
@@ -412,12 +308,12 @@ async function laadTiks(){
     el.hidden = false;
     const wanneer = at => new Date(at).toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
     el.innerHTML = r.tiks.map(t =>
-      '<div class="s-1swp8vd">'+
+      '<div class="pay-regel">'+
         '<span>'+(t.richting === 'uit'
-          ? 'Jij tikte <b class="h-leesgoud">'+esc(t.met)+'</b>'
-          : '<b class="h-leesgoud">'+esc(t.met)+'</b> tikte jou')+
-          (t.oms && t.oms !== 'Tik' ? ' <span class="s-1w7kwnq">· '+esc(t.oms)+'</span>' : '')+'</span>'+
-        '<span class="s-iuiki6">'+(t.richting==='uit'?'-':'+')+' '+euro(t.centen)+' · '+wanneer(t.at)+'</span>'+
+          ? 'Jij tikte <b class="pay-naam">'+esc(t.met)+'</b>'
+          : '<b class="pay-naam">'+esc(t.met)+'</b> tikte jou')+
+          (t.oms && t.oms !== 'Tik' ? ' <span class="pay-zacht">· '+esc(t.oms)+'</span>' : '')+'</span>'+
+        '<span class="pay-zacht">'+(t.richting==='uit'?'-':'+')+' '+euro(t.centen)+' · '+wanneer(t.at)+'</span>'+
       '</div>').join('');
   } catch (e) {}
 }
@@ -485,7 +381,7 @@ async function verversTegoed(){
        staat al in zijn eigen overzicht, dus dit is EEN knop. */
     el.innerHTML = voor.map(t =>
       '<div class="tikkie"><div class="wie"><b>'+esc(t.van)+'</b><small>'+esc(t.oms)+'</small></div>'+
-      '<button class="knop hoofd" data-in="'+esc(t.id)+'" style="width:auto;flex:1;min-width:9rem;">Zet '+esc(euro(t.centen))+' eur op mijn saldo</button></div>').join('');
+      '<button class="knop hoofd" data-in="'+esc(t.id)+'">Zet '+esc(euro(t.centen))+' eur op mijn saldo</button></div>').join('');
     /* Een gericht tegoed gaat met zijn ID: de code staat nergens meer in een
        overzicht, en voor wie hij bedoeld is, is de sessie het bewijs. */
     el.querySelectorAll('[data-in]').forEach(b => b.addEventListener('click', () => verzilverCode({ id: b.dataset.in }, b)));
@@ -495,13 +391,13 @@ async function verversTegoed(){
   const g = $('#gGekocht');
   g.hidden = !open.length;
   if (open.length) {
-    g.innerHTML = '<div class="s-tdav1m">Klaargezet door jou</div>' +
+    g.innerHTML = '<div class="pay-label">Klaargezet door jou</div>' +
       open.map(t =>
       '<div class="tikkie"><div class="wie"><b>'+esc(euro(t.centen))+' eur</b>'+
         '<small>'+(t.aan ? 'voor '+esc(t.aan) : 'vrij, met code')+'</small></div>'+
         (t.verlopen
           ? '<button class="knop stil" data-terug="'+esc(t.id)+'">Neem terug</button>'
-          : '<span class="s-ji67kl">wacht op ophalen</span>'+
+          : '<span class="pay-zacht">wacht op ophalen</span>'+
             '<button class="knop stil" data-roteer="'+esc(t.id)+'">Nieuwe code</button>'+
             '<button class="knop stil" data-intrek="'+esc(t.id)+'">Trek in</button>')+
       '</div>').join('');
@@ -589,6 +485,10 @@ $('#kMaak').addEventListener('click', async () => {
   } catch (e) { meld(e.message); }
 });
 
+document.querySelectorAll('[data-pay-veld]').forEach(knop => knop.addEventListener('click', () => {
+  const veld = document.getElementById(knop.dataset.payVeld);
+  if (veld && !$('#vPay').hidden) veld.focus();
+}));
 function start(){
   ververs().then(laadVrienden).then(laadTiks).then(verversTegoed).catch(() => toon('vGate'));
 }

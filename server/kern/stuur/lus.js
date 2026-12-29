@@ -12,7 +12,7 @@ const { gesprekscontext } = require('./luscontext');
 const { LUS_REGELS, CONTEXT_REGELS } = require('./lusregels');
 const beleid = require('./beleid');
 const { maakIsolatiefilter } = require('./isolatiefilter');
-const { lusPakket, toolTekst } = require('./luspakket');
+const { lusPakket, toolTekst, modelAntwoord } = require('./luspakket');
 const { vensterVan } = require('../ai/contextpakket');
 const { staaf, uitStuur } = require('./staving');
 const { eindtekst } = require('./taakbeeld');
@@ -85,9 +85,9 @@ module.exports = ({ anthropic, app, log, stuurRoep, stuurPaden, classificeer, pa
            vangen de vaste antwoorden het op -- nooit een stil afgekapt verzoek. */
         const pak = lusPakket({ systeem, messages, tools: TOOLS, venster: vensterVan(anthropic), antwoord: 1400 });
         if (!pak.ok) throw Object.assign(new Error(pak.uitleg), { code: pak.code });
-        const resp = await anthropic.messages.create({
+        const resp = modelAntwoord(await anthropic.messages.create({
           model: 'claude-sonnet-5', max_tokens: 1400, system: pak.system, tools: TOOLS, messages: pak.messages
-        });
+        }));
         const wilTools = resp.content.filter(c => c.type === 'tool_use');
         if (!wilTools.length || resp.stop_reason !== 'tool_use') {
           const tekst = resp.content.filter(c => c.type === 'text').map(c => c.text).join('').trim();
@@ -135,7 +135,7 @@ module.exports = ({ anthropic, app, log, stuurRoep, stuurPaden, classificeer, pa
     } catch (e) {
       try { log && log.warn && log.warn('stuurlus', { fout: (e && e.message || '').slice(0, 120) }); } catch (e2) {}
       const antwoordTeGroot = e && e.code === 'TOOLANTWOORD_TE_GROOT';
-      if (acties.length || antwoordTeGroot) {
+      if (acties.length || antwoordTeGroot || e?.code === 'MODELANTWOORD_ONVOLLEDIG') {
         try { opStap({ stap: verbruikt, totaal: cls.maxStappen,
           bericht: 'Opdracht onderbroken', klaar: true }); } catch (e2) {}
         return { tekst: antwoordTeGroot

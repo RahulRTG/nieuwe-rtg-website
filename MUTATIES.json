@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T14:06:41.982Z",
-    "commit": "7312d5183",
+    "op": "2026-12-29T22:43:04.933Z",
+    "commit": "b3a578718",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -25314,6 +25314,21 @@
       "gezakt": 2,
       "geprobeerd": 1
     },
+    "stuur-kaartpagina.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/stuur/lusstap-kaart.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 3,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-29/github-nieuwe-rtg-website-2/rahul-mutation-evidence-kaartpagina/stuur-kaartpagina.test.js.evidence.json",
+        "sha256": "96eb4ae1d32dbeccb6895fbc3a04d9d76c3318869e201c227cb213637d1828eb",
+        "commit": "b3a57871839d09947d4f025b2abe803564936f95",
+        "sourceSha256": "38ed4358b9492f2daca66a3c1e24ee9969dfe6f38c76c816633b9c3ce2d94bee",
+        "testSha256": "d642110446943359cfa2840b9765dda56f29ecbf8bb1e1f957fb84000240751e"
+      }
+    },
     "stuur-kaartzoeken.test.js": {
       "soort": "gericht",
       "staat": "gezakt",
@@ -25494,6 +25509,21 @@
         "commit": "9a567ed97f149255dfb97b00be02d81b7455993e",
         "sourceSha256": "3fd563109293204008504cf5a848a3239fab34a1c16aadace715e8f6e6f6a7e2",
         "testSha256": "f740e18478dd9cbde7db3862f8b08e57a4e84f43cbfca55aaef413d219617dc2"
+      }
+    },
+    "stuurlus-modelgrens.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/stuur/luspakket.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-29/github-nieuwe-rtg-website-2/rahul-mutation-evidence-toolinvoer/stuurlus-modelgrens.test.js.evidence.json",
+        "sha256": "655d7d33cba7de11ba2e7f0224010f852b55f2848e72be4581ab6bf301f6eb8b",
+        "commit": "2ac4d5a73f5b4e228fa593d30f4e3a9f93442b01",
+        "sourceSha256": "0c176899d199430129eecb2e26a20761ef14207cc69cc4d3bed7543f912128c7",
+        "testSha256": "4daa766cff26e480cb55b23fb2c8069c8f0cff6f3bcc5c8905eb5cbb1cce8904"
       }
     },
     "stuurlus-voltooiing.test.js": {

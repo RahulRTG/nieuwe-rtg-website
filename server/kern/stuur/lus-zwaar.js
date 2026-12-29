@@ -36,18 +36,22 @@
 'use strict';
 
 const { LUS_REGELS } = require('./lusregels');
+const { modelAntwoord } = require('./luspakket');
 
 async function zwaar({ anthropic, parseSubs, loop, opStap, systeem, vraag, metContext, totaal, acties }) {
   let subs = [];
   try {
-    const plan = await anthropic.messages.create({
+    const plan = modelAntwoord(await anthropic.messages.create({
       model: 'claude-sonnet-5', max_tokens: 350,
       system: 'Je bent een planner. Verdeel de opdracht in maximaal 3 concrete, uitvoerbare deeltaken. ' +
         'Antwoord UITSLUITEND met een JSON-array van korte NL-strings, niets anders.',
       messages: [{ role: 'user', content: vraag }]
-    });
+    }));
     subs = parseSubs(plan.content.filter(c => c.type === 'text').map(c => c.text).join(''));
-  } catch (e) { subs = []; }
+  } catch (e) {
+    if (e?.code === 'MODELANTWOORD_ONVOLLEDIG') throw e;
+    subs = [];
+  }
   if (!subs.length) subs = [vraag]; // geen nette splitsing? dan als één klus
 
   let tel = 0, onvolledig = false; const deel = [];
@@ -78,13 +82,13 @@ async function zwaar({ anthropic, parseSubs, loop, opStap, systeem, vraag, metCo
      Mislukt de synthese van volledige antwoorden, dan blijven die behouden. */
   let eind = deel.join('\n');
   if (!onvolledig) try {
-    const synth = await anthropic.messages.create({
+    const synth = modelAntwoord(await anthropic.messages.create({
       /* Leeg is hier niet "geen regels" maar de gedeelde basis: een synthese
          zonder doctrine schrijft vrije tekst aan een lid zonder de merkregel. */
       model: 'claude-sonnet-5', max_tokens: 500, system: systeem || LUS_REGELS,
       messages: [{ role: 'user', content: 'Vat voor de gebruiker kort en concreet samen wat er is gedaan ' +
         '(en wat niet lukte, eerlijk). Deelresultaten:\n' + deel.join('\n') }]
-    });
+    }));
     const st = synth.content.filter(c => c.type === 'text').map(c => c.text).join('').trim();
     if (st) eind = st;
   } catch (e) {}

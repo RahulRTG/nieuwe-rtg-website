@@ -11,6 +11,188 @@ branch `codex/rahul-universal-intelligence`. Naburige werkboom
 Node v24.18.0, macOS arm64. Op verzoek voortgezet in draft-PR #831;
 geen merge of productieactie.
 
+### Grote capabilitykaarten in pagina's lezen — vervolg op fa8421b76
+
+De eerdere gerichte zoekvraag hielp bij herkenbare intenties, maar een grote
+volledige kaart of onbekende zoekterm kon nog op de contextgrens stoppen.
+De bestaande kaarttool heeft nu optionele limiet (1 tot 25), vanaf en versie.
+Elke pagina leest opnieuw het actuele werkveld. Een versie verwijst uitsluitend
+naar dezelfde selectie en beveiligingsstand; na wijziging moet de lezer opnieuw
+beginnen. Geen cursordatabase, nieuw capabilityregister of autorisatie. De
+bestaande resolver, routepoorten, vierstappenlimiet en contextgrens blijven gelden.
+Zonder paginering blijft het bestaande gedrag behouden. Volgende=null betekent
+uitsluitend dat deze selectie volledig is gelezen, niet dat alle RTG-capabilities
+beschikbaar zijn of dat een gebruiker iets mag uitvoeren.
+
+De kaartselectie heeft een eigen helper binnen dezelfde stuurlus gekregen:
+`server/kern/stuur/lusstap-kaart.js`. Deze bezit selectie, zoekvalidatie,
+beveiligingsstandprojectie en paginering; de stap behoudt trace, herkomst en
+uitvoering. De bestaande logica is verplaatst, niet gekopieerd. Zo hoeft de
+uitvoeringsmodule geen lijstversies en pagina-invoer te beheren.
+
+Nulmeting fa8421b76: vier nieuwe contractproeven rood. Na implementatie en
+herstel van een bij de extractie gemiste isolatieverwijzing: 51/51 gerichte
+stuur-, resolver-, isolatie- en modelgrenstests groen, nul skips. Zes nieuwe
+proeven: 401 paden over 17 afzonderlijke aanvragen zonder verlies/dubbelen;
+intrekking, gewijzigde volgorde/selectie, ongeldige invoer, zoekselectie en lege
+catalogus. Echte stuurlus en HTTP bereiken de agendaleesroute via pagina twee
+in drie toolstappen en vier modelbeurten. Model, sessie en domeinantwoord zijn
+fixtures; dit bewijst geen productieauthenticatie of modelkwaliteit. Logs
+kaartpagina-voor.log, kaartpagina-na.log (mislukte extractie),
+kaartpagina-finaal.log onder .release/rahul-universal/.
+
+CURE: grote kaarten kunnen gericht in begrensde delen worden opgevraagd.
+Consolidatie: één bestaande kaartselectie, verplaatst naar de passende helper.
+Retirement: geen capability verwijderd. Niet alle 17 pagina's passen in één
+normale Rahul-beurt; het bestaande stappenbudget is bewust niet verhoogd.
+Uitzonderlijk lange paden/metadata kunnen nog de contextgrens raken. Algemene
+bronpaginering, duurzame taken, volledige coverage en de overige masteropdracht
+blijven open. Gerichte bronmutatie op b3a578718 gevangen: weglaten van de
+paginabegrenzing laat de nieuwe regressie falen. Baseline en herstel 6/6 groen.
+Bewijs: MUTATIES.json en ../rahul-mutation-evidence-kaartpagina. Normcontrole
+groen zonder normwijziging (kaartpagina-norm.log). Historische prestatiecijfers
+zijn niet vergelijkbaar. Volledige voorbereiding op bf5a4752b: 17 broncontroles
+groen, huisregels rood op twee achterlopende bestandsaantallen in OBJECTMODEL
+en COMMERCE (3758 naar 3759). Ronde 07e8a019-2450-44cc-8013-e4662d3dd685,
+log kaartpagina-ready.log. Beide registers opnieuw gegenereerd via hun bestaande
+eigenaars; geen normwijziging. Herhaling ef8ebdfbf: alle 18 broncontroles groen,
+registerbatch 843/844 met MAGNAATLAB-kernmoduletelling achterlopend; aparte
+capabilities-reeks 8/9 met CAPABILITEIT-bestandstelling achterlopend. De andere
+aparte reeks 8/8 groen. Ronde 4ed2f3b5-7e16-44bb-ab7f-72b997cad1a9. Beide
+registers via bestaande generators bijgewerkt, daarna 19/19 gerichte registertests
+groen, nul skips (kaartpagina-registerherstel.log). Volledige herhaling op
+`ccf49028d0262bbd8f78923ca515fdfa66fa24a9`: VOORBEREID, alle 18 broncontroles
+en geselecteerde registertests groen. Ronde aa2dd1cf-6049-497d-8cdb-71c92a5d19d4,
+log kaartpagina-ready-herstel2.log. Dit omvat ook de eerdere toolinvoerwijziging.
+Impactplan 1095 unit- en 18 browserbestanden; volledige CI blijft vereist.
+Geen volledige suite of productiegereedheid. De volgende commit registreert
+uitsluitend deze uitslag.
+
+### Toolinvoer controleren vóór de batch — vervolg op cc5b0861c
+
+Ongeldige JSON werd in de OpenAI-adapter stil een leeg object; Gemini deed
+hetzelfde bij expliciete null- en false-invoer. De adapters behouden zulke
+ongeldige invoer nu herkenbaar. Alleen ontbrekende Gemini-args blijven een
+leeg object: dit veld is optioneel volgens de officiële FunctionCall-specificatie
+(https://aistudio.google.com/api-reference/caching). De bestaande
+modelantwoordcontrole controleert alle toolinputs op objectvorm vóór dispatch.
+Een ongeldige latere opdracht blokkeert dus ook de eerste opdracht van die batch.
+Veldinhoud en bevoegdheid blijven verantwoordelijkheid van bestaande domeinpoorten.
+
+Nulmeting op cc5b0861c: twee nieuwe regressies rood, tien tests groen.
+Na herstel 52/52 gerichte tests en 22/22 aanvullende streaming-, spraak- en
+registertests groen, nul skips. De nieuwe HTTP-proef controleert 26 ongeldige
+invoervormen over twee adapters en de genormaliseerde rail. Eerdere echte
+HTTP-uitkomsten blijven behouden bij een latere ongeldige batch. Expliciete
+lege objecten en ontbrekende optionele Gemini-args blijven bruikbaar.
+Logs toolinvoer-voor.log, toolinvoer-na.log en toolinvoer-stroom.log onder
+.release/rahul-universal/. Modeluitvoer en sessies zijn fixtures; geen live
+provider-, productie-login- of algemene domeinmutatieproef.
+
+CURE: stille reparatie naar een andere opdracht verwijderd. Consolidatie:
+bestaande adapters en gedeelde modelantwoordcontrole hergebruikt. Retirement:
+geen module verwijderd. Dit controleert inputvorm, niet het volledige model-
+contract; andere modelclients, namen/IDs en inhoudsschema's vragen verdere audit.
+Gerichte bronmutatie op 2ac4d5a73 gevangen: uitschakelen van de batchcontrole
+laat de nieuwe HTTP-regressie falen. Baseline en herstel 12/12 groen, bewijs
+in MUTATIES.json en ../rahul-mutation-evidence-toolinvoer. Normcontrole groen
+zonder normwijziging (toolinvoer-norm.log); historische prestaties niet
+vergelijkbaar. Volledige voorbereiding op
+`d53326134abdf94f75c320bf9c1f567e20fbc436` kon niet starten: actief gedeeld
+voorbereidingsslot van de andere werkboom, PID 42579, ronde
+`f118983e-f9f2-47b9-88ef-3d8a7dc7647f`, status BEZIG. Proces en rapport
+alleen gelezen; geen slot omzeild of werk gestopt. Log toolinvoer-ready.log.
+Deze kandidaat is dus niet volledig voorbereid. Volledige voorbereiding en
+remote CI blijven open; de gehele masteropdracht blijft in uitvoering.
+
+### Providerstop blijft een stop — vervolg op ab73291e6
+
+De vorige doorsnede bewaakte tokenlimieten. De twee adapters classificeerden
+andere stopredenen echter nog als normaal einde of toolaanroep. OpenAI accepteert
+nu alleen de bestaande normale eindredenen `stop` en `tool_calls`; Gemini alleen
+`STOP`. De lengtecodes blijven apart behouden. Iedere andere of ontbrekende
+eindstatus wordt `incomplete`, zonder een providerreden als succes te vertalen.
+De bestaande modelantwoordcontrole weigert expliciete afwijkende railstatussen
+vóór planner, stuurlus en synthese. Geen extra retry of providerwisseling.
+
+Nulmeting: twee nieuwe regressies rood; de zeven eerdere tests groen. Na herstel
+49/49 gerichte tests groen, nul skips. De nieuwe HTTP-proef controleert elf
+providerstatusvarianten en vijf expliciete railstatussen: nul domeinaanroepen
+en één modelbeurt per geval. Modelantwoorden en sessie blijven fixtures, geen
+live provider- of volledige loginproef. Contractbronnen zijn dezelfde officiële
+providerdocumenten als in de vorige doorsnede. Logs `modelstop-voor.log` en
+`modelstop-na.log` onder `.release/rahul-universal/`.
+
+CURE: het stil promoveren van onvolledige provideruitvoer verwijderd.
+Consolidatie: bestaande adapters en één modelantwoordcontrole hergebruikt.
+Retirement: geen module verwijderd. Compatibiliteitsgrens: interne rails zonder
+`stop_reason` behouden hun bestaande gedrag; de twee adapters maken een ontbrekende
+providerstatus wel expliciet onvolledig. Ongeldige toolargumenten en overige
+modelclients vragen verdere contractaudit. Dit is geen volledige modelcontract-
+of veiligheidskwalificatie. Aanvullend 31/31 integratietests groen, nul skips.
+Gerichte bronmutatie op `66b21d4b4` gevangen: terugzetten naar alleen de
+max_tokens-controle laat de nieuwe regressie falen. Baseline en herstel 9/9
+groen; bewijs in MUTATIES.json en `../rahul-mutation-evidence-modelstop`.
+Normcontrole groen zonder normwijziging (`modelstop-norm.log`). Historische
+prestatiecijfers zijn niet vergelijkbaar. Aanvullend 15/15 streaming- en
+spraaktests groen, nul skips (`modelstop-stroom.log`). Volledige lokale
+voorbereiding op `25e917f281b4b80050d96d5a4d3c861a0bd1981b`: VOORBEREID,
+alle 18 broncontroles en geselecteerde registertests groen, ronde
+`7958d373-e6e2-4426-9331-056e1ccdcccc`. Log `modelstop-ready.log`.
+Impactplan 1079 unit- en 18 browserbestanden; volledige CI blijft vereist.
+Geen volledige suite of productiegereedheid. De volgende commit registreert
+uitsluitend deze uitslag.
+
+### Afgebroken modelantwoorden niet uitvoeren — vervolg op f9499c89c
+
+Een modelantwoord met `max_tokens` werd als afgerond antwoord behandeld.
+De OpenAI- en Gemini-adapters verborgen bovendien hun bestaande tokenlimietstatus
+wanneer dezelfde uitvoer een tool bevatte. De bestaande adapters behouden nu
+die status vóór toolclassificatie. De contextsamensteller controleert de status
+vóór interpretatie door de stuurlus, planner of synthese. Een afgebroken planner
+start ook geen fallbackdeeltaak. Een afgebroken deeltaak stopt latere stappen;
+eerdere route-uitkomsten blijven staan. Een afgebroken synthese wordt niet
+getoond: de volledige deeluitkomsten blijven beschikbaar. Geen automatische
+retry, providerwissel, extra modelbudget of verruiming van uitvoering.
+
+Nulmeting: zes regressies rood en één compatibiliteitsproef groen. Daarna
+47/47 gerichte tests groen, nul skips. De echte stuurlus en HTTP zijn beproefd
+met synthetische sessie, gecontroleerde modelantwoorden en domeinfixture;
+geen live providerkwaliteit of productiedomeineffect bewezen. Broncontracten:
+[OpenAI Chat Completions](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create)
+en [Gemini GenerateContent](https://aistudio.google.com/api-reference/generate-content),
+geraadpleegd 29 december 2026. De bestaande lengtecodes blijven behouden;
+ontbrekende of andere providerstopredenen zijn hiermee niet volledig geaudit.
+Logs `modelgrens-voor.log` en `modelgrens-na.log` onder
+`.release/rahul-universal/`.
+
+CURE: twee statusmaskeringen en het accepteren van afgebroken modeluitvoer
+hersteld. Consolidatie: dezelfde controle in de bestaande contextsamensteller
+voor de drie modelaanroepen; geen nieuw model-, agent- of uitvoeringssysteem.
+Retirement: geen module verwijderd. Algemene taakcontinuïteit en de overige
+masteropdracht blijven open. Mutatiebewijs, norm en volledige voorbereiding
+worden apart geregistreerd.
+Gerichte bronmutatie op `f93125991` gevangen: verwijderen van de gedeelde
+modelantwoordcontrole laat de onderbrekingsregressie falen. Baseline en herstel
+7/7 groen, nul skips; bronbinding in MUTATIES.json en
+`../rahul-mutation-evidence-modelgrens`. Normcontrole groen zonder normwijziging
+(`modelgrens-norm.log`); historische prestatiecijfers niet vergelijkbaar.
+
+CI van vorige kandidaat `f9499c89c` (run 52538050835, samengestelde kandidaat
+`bfa3e17fc5f3b44920e1848817961a7b18985afa`) vond één huisstijlfout: het brede
+streepje in de nieuwe zoekmelding. De tekst is veranderd naar `1 tot 200`,
+zonder wijziging van de invoergrens. Alle andere 17 broncontroles waren groen;
+deze bronronde blijft historisch GEZAKT. Rapport en log lokaal bewaard onder
+`modelgrens-vorige-ci/`. De volledige lokale herhaling op
+`ba805d2e353216fbd1a99db8b012cd429464cc07` is VOORBEREID: alle 18 broncontroles
+en geselecteerde registertests groen, ronde
+`6832b2f3-4a2d-429f-8780-57e70ee890fe`. Deze ronde omvat ook de eerder door
+hostbezetting geblokkeerde zoek- en toolantwoordgrens. Log `modelgrens-ready.log`.
+Impactselectie: 1079 unit- en 18 browserbestanden; volledige CI blijft vereist.
+Dit is geen uitgevoerde volledige suite, live providerkwalificatie of release.
+De daaropvolgende documentatiecommit registreert uitsluitend deze uitslag.
+
+
 ### Gericht capabilities ontdekken — vervolg op 1dc7b645f
 
 De bestaande kaarttool accepteert nu een begrensde zoekvraag. De bestaande

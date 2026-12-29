@@ -59,6 +59,16 @@ function toolTekst(uit) {
   return tekst;
 }
 
+/* Ook het inkomende modelantwoord moet heel zijn. Een afgebroken toolbatch
+   kan syntactisch bruikbare maar inhoudelijk onvolledige opdrachten bevatten. */
+function modelAntwoord(antwoord) {
+  const ongeldigeInvoer = Array.isArray(antwoord?.content) && antwoord.content.some((c) =>
+    c?.type === 'tool_use' && (!c.input || typeof c.input !== 'object' || Array.isArray(c.input)));
+  if (ongeldigeInvoer || (antwoord && ![undefined, 'end_turn', 'stop_sequence', 'tool_use'].includes(antwoord.stop_reason)))
+    throw Object.assign(new Error('Modelantwoord niet volledig afgerond.'), { code: 'MODELANTWOORD_ONVOLLEDIG' });
+  return antwoord;
+}
+
 function inkort(bericht) {
   if (!Array.isArray(bericht.content)) return bericht;
   return Object.assign({}, bericht, { content: bericht.content.map((c) => {
@@ -84,4 +94,4 @@ function lusPakket({ systeem, messages, tools, venster, antwoord }) {
   return stelContextSamen({ blokken, venster, antwoord, gereedschap: tools });
 }
 
-module.exports = { lusPakket, inkort, toolTekst, planEenKeer };
+module.exports = { lusPakket, inkort, toolTekst, planEenKeer, modelAntwoord };

@@ -1,10 +1,10 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2026-12-29T15:11:41.386Z",
-    "commit": "d300fc59790561f6e297f1e227e410e9675f4de4",
+    "op": "2026-12-29T16:49:54.820Z",
+    "commit": "df7d1f757d1d86ef88208c459d45212a8cdb37eb",
     "broncommit": null,
-    "routesToen": 5840
+    "routesToen": 5841
   },
   "herkomst": {
     "soort": "geimporteerde-waarnemingsunie",
@@ -12,9 +12,9 @@
     "aantalBestanden": 1,
     "bestanden": [
       {
-        "pad": "dekw.txt",
-        "bytes": 189993,
-        "sha256": "05debc55f0ded5d7e8c51509d5219fc1ee098946849115d12cab2b0b96b83302"
+        "pad": "dekw2.txt",
+        "bytes": 189659,
+        "sha256": "cc0260dde31e07b0a48e1701f81f0faac19479e970a9911afb35f115a76b47c8"
       }
     ],
     "suiteStatus": null
@@ -5360,6 +5360,7 @@
     "POST /api/supplier/verkoop/overzicht",
     "POST /api/supplier/verkoopafspraak",
     "POST /api/supplier/verkoopafspraak/aanvaard",
+    "POST /api/supplier/verkoopafspraak/factuurgegevens",
     "POST /api/supplier/verkoopweg/lijst",
     "POST /api/supplier/verkoopweg/publiceer",
     "POST /api/supplier/verkoopweg/wis",

@@ -1,7 +1,7 @@
 /* De verklaarde effecten van kantoorbankroutes. Geldbeweging en het wijzigen
    van bevoegdheden blijven aparte bestaande oordelen, met dezelfde gronden. */
 'use strict';
-const KANTOORBANK = Object.freeze({
+const KANTOORBANK = Object.freeze({ __proto__: null,
   /* ---- JA: er staat daarna een ander bedrag op een positie ---- */
   '/api/office/bank/handtekening/bevestig': [true,
     'voert de bevestigde geldhandeling uit (uitvoerders.get(a.actie)): een incassoronde ' +

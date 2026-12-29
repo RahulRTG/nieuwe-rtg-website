@@ -70,7 +70,7 @@ const HANDELINGEN = {
    Een genre dat hier niet staat, vraagt niets extra's van de persoon -- en dat
    is voor 55 van de 73 genres het juiste antwoord. Een restaurant hoort geen
    papieren te vragen aan zijn afwasser. */
-const EISEN = {
+const EISEN = { __proto__: null,
   // -- Kinderopvang: hier is geen functie zonder kinderen in de buurt --
   kinderopvang: { werk: ['identiteit', 'vog'] },
 

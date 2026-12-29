@@ -60,28 +60,25 @@ const zwaarPad = (pad) => PADEN.find(p => String(pad || '').startsWith(p.pad)) |
 
 const { standNu } = require('./bezitsstand');
 
-function maakBezitsbewijs({ db, save, toestellen }) {
+function maakBezitsbewijs({ db, bewerkCollectie, toestellen }) {
   const { maakMeter } = require('./bezitsmeter');
   const { tel, stand } = maakMeter(standNu);
 
-  /* De gebruikte bewijzen liggen in de DATABASE en niet in het geheugen van een
-     proces. Dit huis draait meerdere werkprocessen; een lijst per proces
-     betekent dat hetzelfde bewijs op het tweede proces gewoon nog werkt, en dan
-     is de herhaalbescherming een gebaar. (De METER mag wel per proces -- die
-     beslist niets. Zie de kop van ./bezitsmeter.js.) */
-  const eigen = require('../eigencollectie')({ db, domein: 'kern/identiteit',
-    bezit: { bezitsbewijzen: 'kaart' } });
-  const gebruikt = () => eigen.bak('bezitsbewijzen');
+  /* De gebruikte bewijzen liggen in de DATABASE: met een lijst per werkproces werkt
+     hetzelfde bewijs op het tweede proces gewoon nog. (De METER mag wel per proces;
+     die beslist niets. Zie de kop van ./bezitsmeter.js.)
 
-  function alGebruikt(jti) {
-    const kast = gebruikt();
+     NAKIJKEN EN OPSCHRIJVEN IN EEN STAP, vastgelegd voor de handeling begint: van twee
+     verzoeken tegelijk met een bewijs komt er een door. En verbruikt is verbruikt, ook
+     als de handeling daarna wordt geweigerd. */
+  require('../eigencollectie')({ db, domein: 'kern/identiteit', bezit: { bezitsbewijzen: 'kaart' } });
+  const verbruik = (jti) => bewerkCollectie('bezitsbewijzen', kast => {
     const nu = klok.nu();
     for (const [k, t] of Object.entries(kast)) if (Number(t) < nu) delete kast[k];
-    if (kast[jti]) return true;
+    if (Object.hasOwn(kast, jti)) return false;
     kast[jti] = nu + SPELING_MS * 2;
-    save(['bezitsbewijzen']);
-    return false;
-  }
+    return true;
+  });
 
   /* De uitkomst is met opzet geen ja/nee maar een STAND met een reden, zoals de
      acht uitkomsten van CONTROLPLANE.md. `onbekend` en `geweigerd` zijn niet
@@ -178,7 +175,7 @@ function maakBezitsbewijs({ db, save, toestellen }) {
 
     /* Herhaling pas NA de handtekening: anders kan iemand met onzin-bewijzen de
        lijst volpompen zonder ooit een sleutel te bezitten. */
-    if (alGebruikt(lading.jti)) {
+    if (!await verbruik(lading.jti)) {
       return { stand: 'geweigerd', code: 401, reden: 'Dit bezitsbewijs is al gebruikt.' };
     }
     return { stand: 'bewezen', waarom: zwaar.reden };

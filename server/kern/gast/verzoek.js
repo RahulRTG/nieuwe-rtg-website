@@ -34,7 +34,7 @@
    die de zaak kan groeperen en tellen is meer waard dan honderd losse zinnen.
    `spoed` bepaalt hoe snel een verzoek "oud" heet, en dat verschilt echt: een
    servetje mag wachten, "er is iets mis" niet. */
-const SOORTEN = {
+const SOORTEN = { __proto__: null,
   bediening: { naam: 'Kunt u even komen?', oudNa: 5 },
   rekening: { naam: 'De rekening graag', oudNa: 7 },
   water: { naam: 'Nog wat water', oudNa: 10 },

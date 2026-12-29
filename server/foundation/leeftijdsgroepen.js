@@ -17,7 +17,7 @@
    ./basis.js komen. Ze hier opnieuw opschrijven zou dezelfde lijst op twee
    plekken zetten, en die lopen uiteen (LAT.md regel 4).
    ========================================================================== */
-module.exports = ({ GROEPEN, GROEP_INFO, F, actualiseerGroep }) => {
+module.exports = ({ GROEPEN, GROEP_INFO, F, geboorteInfo, groepVan }) => {
   /* De vijf leeftijdsgroepen als alleen-lezen gegeven, voor kern/levenslijn.
 
      WAAROM DIT NAAR BUITEN MAG EN DE REST NIET. Sinds LEVEN.md par. 1.1 zijn
@@ -44,7 +44,7 @@ module.exports = ({ GROEPEN, GROEP_INFO, F, actualiseerGroep }) => {
      klasinschrijving. Daardoor opent een gekopieerde URL geen leerlingenscherm. */
   function leerlingPassen(sess) {
     if (!sess || !sess.p || !sess.g) return null;
-    const geboorte = actualiseerGroep(sess.p);
+    const geboorte = geboorteInfo(sess.p.geboren);
     const sleutel = sess.g.code + ':' + sess.p.id;
     const f = F();
     const klassen = Object.values(f.klassen || {}).filter(k => (k.leerlingen || []).some(l => l.sleutel === sleutel));
@@ -56,7 +56,7 @@ module.exports = ({ GROEPEN, GROEP_INFO, F, actualiseerGroep }) => {
     if (geboorte && leerling) passen.push('leerling');
     if (geboorte && leerling && actieveKlassen.length) passen.push('school');
     return {
-      groep: sess.p.groep || null, leeftijd: geboorte ? geboorte.leeftijd : null,
+      groep: groepVan(sess.p), leeftijd: geboorte ? geboorte.leeftijd : null,
       leeftijdBevestigd: !!geboorte, leerling, passen,
       school: actieveKlassen.length ? { actief: true, aantalKlassen: actieveKlassen.length,
         klassen: actieveKlassen.map(k => ({ code: k.code, naam: k.naam, school: k.school })) } : { actief: false, aantalKlassen: 0, klassen: [] }

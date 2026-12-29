@@ -82,7 +82,8 @@ module.exports = (m) => {
     zorgVorm(e);
     m.herstelProjectie(e);
     if (m.haken.zorgStaat) m.haken.zorgStaat(e);
-    if (!e.geinitialiseerd) m.metOorzaak('opening', () => initialiseer(e));
+    // De opening is een echte boeking in het journaal, ook als een blik haar oproept: dus bewaard.
+    if (!e.geinitialiseerd) { m.metOorzaak('opening', () => initialiseer(e)); m.save(); }
     m.metOorzaak('migratie', () => zorgVoorraadBoekwaarde(e));
     if (!e.integriteit) m.bevestig(e);
     return e;

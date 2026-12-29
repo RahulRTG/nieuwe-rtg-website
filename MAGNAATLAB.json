@@ -1,13 +1,13 @@
 {
   "grens": "Een require die er staat zegt dat de simulatielaag een kern AANRAAKT, niet dat zij hem beproeft of dat een uitkomst in Magnaat iets over productie bewijst. Een gedeelde naam is geen gedeelde kern en een gedeelde vorm is geen fout: twee uitvoeringen kunnen terecht zijn. Gemeten op statische requires; een kern die via een omweg wordt geladen, telt hier niet mee.",
   "simulatiemodules": 145,
-  "kernmodules": 3408,
-  "kernDomeinen": 876,
+  "kernmodules": 3425,
+  "kernDomeinen": 871,
   "perWereld": {
     "magnaat": {
       "modules": 142,
       "regels": 0,
-      "raaktKern": 8
+      "raaktKern": 10
     },
     "hospitality": {
       "modules": 3,
@@ -15,9 +15,9 @@
       "raaktKern": 0
     }
   },
-  "requiresTotaal": 363,
-  "geraakteKernmodules": 8,
-  "geraakteKernDomeinen": 6,
+  "requiresTotaal": 367,
+  "geraakteKernmodules": 10,
+  "geraakteKernDomeinen": 8,
   "bereikPct": 1,
   "modulesDiePratenNaarBuiten": 0,
   "kruisWereldAanroepen": 3,
@@ -50,6 +50,15 @@
       "aantal": 5
     },
     {
+      "doel": "server/kern/util",
+      "door": [
+        "server/kern/magnaat-trainingslobby-regie.js",
+        "server/kern/magnaat-trainingslobby.js",
+        "server/kern/magnaatwereld/voorstellen.js"
+      ],
+      "aantal": 3
+    },
+    {
       "doel": "server/kern/bestuursroutes",
       "door": [
         "server/kern/magnaat-dekkingsmatrix.js"
@@ -60,6 +69,13 @@
       "doel": "server/lib/losvolgorde",
       "door": [
         "server/kern/magnaat-leven/oordeel.js"
+      ],
+      "aantal": 1
+    },
+    {
+      "doel": "server/db/blijvend",
+      "door": [
+        "server/kern/magnaat-leven/transactie.js"
       ],
       "aantal": 1
     },
@@ -100,7 +116,7 @@
     }
   ],
   "gedeeldeOnderwerpen": 44,
-  "kandidaatparen": 151,
+  "kandidaatparen": 152,
   "parenMetGedeeldeVorm": 0,
   "paren": [
     {

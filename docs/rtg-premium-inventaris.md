@@ -1,6 +1,6 @@
 # RTG - volledige broninventaris voor premium migratie
 
-Gemeten: 2026-12-26T20:07:05.431Z. Branch: `codex/rtg-hoofdapp-uitvoering-2026-12-20`. Commit: `63014ac1b353698b902f82176b0232810502507e`, inclusief lokale wijzigingen.
+Gemeten: 2026-12-29T05:26:53.458Z. Branch: `na-834-lokaal`. Commit: `fe8b59ce3de4d7e9af890efcc4c2124cda2010fa`, inclusief lokale wijzigingen.
 
 Dit is een reproduceerbare inventaris van de lokale checkout, niet van de live productieomgeving. Geen nieuwe waarheid naast SCHERMEIGENAAR, APPWERKT of het DS-contract. De JSON-bijlage bevat iedere bestandsvingerafdruk, schermrij, laadgraaf, catalogusregel, eigenaarsbesluit en geregistreerde serverroute.
 
@@ -17,20 +17,20 @@ Publieke fysieke schermbronnen: 332, uit `scripts/lib/schermbronnen.js`. Daarnaa
 
 | Doorsnede | Aantal |
 |---|---|
-| bestanden | 13200 |
+| bestanden | 13967 |
 | html | 366 |
 | publiekeHtml | 332 |
 | appsHtml | 317 |
 | dsGemigreerd | 89 |
 | dsPaginas | 332 |
 | stijlblokken | 217 |
-| stijlbladen | 286 |
+| stijlbladen | 289 |
 | injecterendeScripts | 76 |
 | catalogus | 148 |
 | uniekeCatalogusPaden | 122 |
 | capabilities | 306 |
 | openOordelen | 8 |
-| routerPaden | 5722 |
+| routerPaden | 5777 |
 | zonderEigenaarApps | 0 |
 
 ## Codebasis
@@ -38,29 +38,29 @@ Publieke fysieke schermbronnen: 332, uit `scripts/lib/schermbronnen.js`. Daarnaa
 | Map | Bestanden | Bytes |
 |---|---|---|
 | .claude | 3 | 1820 |
-| (root) | 427 | 105030322 |
+| (root) | 428 | 111851485 |
 | .evidence | 1 | 1176851 |
 | .githooks | 1 | 966 |
-| .github | 19 | 214781 |
+| .github | 19 | 222405 |
 | .ontwerp | 5 | 38214 |
 | artifacts | 30 | 4187328 |
-| bin | 1 | 2618 |
-| deploy | 10 | 27926 |
+| bin | 1 | 2961 |
+| deploy | 11 | 62698 |
 | design | 26 | 48430423 |
-| docs | 69 | 17573898 |
+| docs | 77 | 17732822 |
 | experience-architecture | 2 | 1535991 |
 | experience | 7 | 32726 |
 | explore | 1 | 5959 |
 | finetune | 2 | 139894 |
 | infra | 2 | 14729 |
-| motor | 24 | 376269 |
+| motor | 26 | 458023 |
 | ontwerp | 36 | 330374 |
-| public | 2383 | 58808285 |
+| public | 2427 | 59140017 |
 | screenshots | 3 | 114378 |
-| scripts | 907 | 12469221 |
-| server | 5359 | 30236175 |
+| scripts | 942 | 13151380 |
+| server | 5688 | 31772176 |
 | storeapps | 16 | 57175 |
-| test | 3866 | 37927209 |
+| test | 4213 | 42585826 |
 
 ## Wat de migratie moet oplossen
 
@@ -637,4 +637,4 @@ Voor uitvoering: eerst open eigenaarschap en consolidatiegevallen beoordelen; da
 
 `node scripts/premium-inventaris.js --schrijf`
 
-De generator leest de huidige checkout en start uitsluitend de bestaande geïsoleerde routekaart. Uitvoer: dit rapport en `rtg-premium-inventaris.json`. SHA-256 van het bronmanifest: `f3c06a4e8d9624243ae47b7201bc2ba1cf350643e4e559dea33987e3461b2468`. Genegeerde build-, runtime- en geheime bestanden zijn geen broninventaris; de inventaris meldt daarover geen volledigheid.
+De generator leest de huidige checkout en start uitsluitend de bestaande geïsoleerde routekaart. Uitvoer: dit rapport en `rtg-premium-inventaris.json`. SHA-256 van het bronmanifest: `a6b959f69cd7fafa99fc9de9a85740a884ac6f3bf4ec63c5281d167d9912aef8`. Genegeerde build-, runtime- en geheime bestanden zijn geen broninventaris; de inventaris meldt daarover geen volledigheid.

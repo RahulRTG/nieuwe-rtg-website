@@ -41,7 +41,7 @@
    grens op de omvang staan in ./smtp-in-data.js. */
 'use strict';
 
-const { MAX_BYTES, maakOntvangst, antwoordCode } = require('./smtp-in-data');
+const { MAX_BYTES, maakOntvangst, neemVoorAllen, antwoordCode } = require('./smtp-in-data');
 
 const CRLF = '\r\n';
 
@@ -106,11 +106,7 @@ module.exports = ({ aanname, naam, starttls }) => {
         const ontvangers = naar.slice();
         reset();
         if (af.teGroot) { zeg(552, 'Dit bericht is groter dan ' + MAX_BYTES + ' bytes.'); return; }
-        const uitkomsten = [];
-        for (const envelopeNaar of ontvangers) {
-          uitkomsten.push(await aanname.neemAan({ ruw: af.ruw, ip,
-            envelopeVan: envelop, envelopeNaar, helo }));
-        }
+        const uitkomsten = await neemVoorAllen(aanname, ontvangers, { ruw: af.ruw, ip, envelopeVan: envelop, helo });
         const fout = uitkomsten.find(r => !r || !r.ok);
         if (!fout) {
           zeg(250, 'Aangenomen (' + uitkomsten.map(r => r.id).join(',') + ')');

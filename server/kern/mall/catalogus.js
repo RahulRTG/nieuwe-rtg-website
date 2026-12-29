@@ -4,6 +4,8 @@
    besteldrempels voor leden (eigen-merk en boerderij). De retail-boutiekweergave
    (boutiek/eigenBoutiek/farmBoutieks) zet dit deel als gedeelde helper in de ctx,
    zodat de etalage die kan tonen. Krijgt de gedeelde ctx van kern/mall/index.js. */
+const { eigenVeld } = require('../util');
+
 module.exports = (ctx) => {
   const { db, save, crypto, nu, winkelCatalogus, ETAGE_IDS, isBoer, farmTeKoop } = ctx;
 
@@ -112,7 +114,7 @@ module.exports = (ctx) => {
   function memberBestel(data) {
     data = data || {};
     const cat = winkelCatalogus(db);
-    const product = cat[String(data.slug || data.product || '')];
+    const product = eigenVeld(cat, data.slug || data.product);
     if (!product) return { status: 400, error: 'Kies een geldig product.' };
     const naam = String(data.naam || '').replace(/[<>]/g, '').trim().slice(0, 60);
     const email = String(data.email || '').trim().toLowerCase().slice(0, 80);

@@ -32,7 +32,7 @@ const STANDEN = ['zaak', 'altijd', 'nooit', 'eigen'];
 function maakWerkvenster({ db, save, klokVan, zorgVan, haversine }) {
   const TIJD = /^([01]\d|2[0-3]):[0-5]\d$/;
 
-  function werkvensterVan(s) {
+  function verzekerWerkvenster(s) {
     const st = s.settings = s.settings || {};
     if (!st.werkvenster || typeof st.werkvenster !== 'object') {
       st.werkvenster = { aan: false, dagen: {}, vrijgesteld: [] };
@@ -40,11 +40,18 @@ function maakWerkvenster({ db, save, klokVan, zorgVan, haversine }) {
     if (!st.werkvenster.perStaff || typeof st.werkvenster.perStaff !== 'object') st.werkvenster.perStaff = {};
     return st.werkvenster;
   }
+  /* Voor wie alleen kijkt, en dat is ook de poort die bij elk verzoek van een
+     medewerker meekijkt: op een los exemplaar, dus de zaak wordt er niet door
+     bijgeschreven. */
+  function werkvensterVan(s) {
+    const v = s.settings && s.settings.werkvenster;
+    return verzekerWerkvenster({ settings: { werkvenster: v && { ...v } } });
+  }
 
   /* de werkgever stelt in: aan/uit, per weekdag een slot of dicht,
      vrijstellingen, de werkplek-zone en de stand per persoon */
   function zetWerkvenster(s, body) {
-    const w = werkvensterVan(s);
+    const w = verzekerWerkvenster(s);
     if (typeof body.aan === 'boolean') w.aan = body.aan;
     if (body.dagen && typeof body.dagen === 'object') {
       for (let d = 0; d < 7; d++) {

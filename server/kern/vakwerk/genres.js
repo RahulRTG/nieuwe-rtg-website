@@ -4,6 +4,7 @@
    zorgberoepen (dierenarts, tandarts) geeft de AI uitdrukkelijk nooit
    medisch advies -- dat is aan de behandelaar. Pure data, geen logica. */
 const VAK_GENRES = {
+  __proto__: null,
   zzp: {
     label: 'Zelfstandig professional',
     werk: 'afspraak', werkMv: 'afspraken',

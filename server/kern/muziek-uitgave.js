@@ -24,13 +24,14 @@
    de aftiteling doordat hij daarna uit het stuk gehaald wordt.
 
    Wat hier NIET komt: een hitlijst, een teller "meest beluisterd van de week",
-   of een volgorde op populariteit. Dezelfde ranglijst die Genootschap, De Salon
-   en de RTMAIL-teams al weigerden. De zaal is chronologisch, eindig, en heeft
+   of een volgorde op populariteit; Genootschap en De Salon weigerden
+   die ook. De zaal is chronologisch, eindig, en heeft
    een bodem. */
 const ONDER = ['codenaam', 'rtg'];
 const ZAAL = 30;                 // wat je in één keer te horen krijgt
 const MAX_REACTIES = 200;
 
+const { eigenVeld } = require('./util');
 module.exports = ({ db, save, crypto, schoon, trackMet, codenaamVan, makersVan, publiekeTrack, notify, sseToOffice, nieuwWerk }) => {
   // kantoorbaan (backoffice leest 'notify'); notify('kantoor') had geen lezer
   const kantoorMelding = u => { try { if (sseToOffice) sseToOffice('notify', { icon: 'muziek', title: 'Klankwerk',
@@ -180,7 +181,7 @@ module.exports = ({ db, save, crypto, schoon, trackMet, codenaamVan, makersVan, 
     save();
     return { status: 200, ok: true, reactie: r };
   }
-  const reacties = (id) => ({ status: 200, reacties: (U().reacties[String(id || '')] || []).slice(-60) });
+  const reacties = (id) => ({ status: 200, reacties: (eigenVeld(U().reacties, id) || []).slice(-60) });
 
   /* Wat een uitgave naar buiten toont, en alles van één maker: dat staat in
      ./muziek-uitgave-beeld.js. Apart, omdat het een eigen onderwerp is (welke

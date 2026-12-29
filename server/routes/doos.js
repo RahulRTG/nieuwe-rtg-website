@@ -14,6 +14,9 @@
                                   achter de sleutel op een server die geen doos
                                   is -- daar is het alleen verkenningswerk:
                                   pings, uitvalminuten, cachegrootte */
+const { kanSleutel } = require('../kern/util');
+const { blijvend } = require('../db/blijvend');
+
 module.exports = (kern) => {
   const { app, db, save, crypto, beveilig, zaakdoos } = kern;
 
@@ -23,10 +26,13 @@ module.exports = (kern) => {
   /* De sleutelwacht van de doos-vloot, met de eigen sleutel per doos (fase 7),
      staat in ./doos-wacht.js. */
   const doosSleutelOk = require('./doos-wacht')({ crypto, beveilig, register: () => kern.doosSleutels, noteerAfketser: () => {
-    if (!Array.isArray(db.data.doosAfketsers)) db.data.doosAfketsers = [];
-    db.data.doosAfketsers.unshift({ at: Date.now() });
-    db.data.doosAfketsers = db.data.doosAfketsers.slice(0, 500);
-    save();
+    const at = Date.now();
+    blijvend(() => {   // een afketser IS een weigering, en telt toch mee op het bord
+      if (!Array.isArray(db.data.doosAfketsers)) db.data.doosAfketsers = [];
+      db.data.doosAfketsers.unshift({ at });
+      db.data.doosAfketsers = db.data.doosAfketsers.slice(0, 500);
+      save();
+    });
   } });
 
   /* De kloon per zaak en het update-kanaal staan in ./doos-kloon.js. */
@@ -45,9 +51,9 @@ module.exports = (kern) => {
   });
   function meting(req, res) {
     if (!Array.isArray(db.data.doosMetingen)) db.data.doosMetingen = [];
-    const b = req.body || {};
+    const b = req.body || {}, eigenNaam = String(b.doos || 'doos').replace(/[<>]/g, '').slice(0, 40);
     const meting = {
-      doos: req.doosBewezen || String(b.doos || 'doos').replace(/[<>]/g, '').slice(0, 40),
+      doos: req.doosBewezen || (kanSleutel(eigenNaam) ? eigenNaam : 'doos'),
       bewezen: !!req.doosBewezen, zaak: req.doosZaak || null,
       rtt: Math.max(0, Math.min(60000, Math.round(Number(b.rtt) || 0))),
       modus: b.modus === 'lokaal' ? 'lokaal' : 'cloud',

@@ -3,17 +3,18 @@
    chatlaag via de context. Krijgt de gedeelde context een keer bij het
    opstarten vanuit kern/markt/handel.js. */
 const S = require('./samenkomst');
+const { eigenVeld } = require('../../util');
 const tijdzone = require('../../tijdzone');
 const { SAMEN_METER, SAMEN_VERS_MS } = require('../regels');
 module.exports = (ctx) => {
-  const { save, haversine, store, nu, pk, vind } = ctx;
+  const { save, haversine, store, kijk, nu, pk, vind } = ctx;
   const { chatId, sein } = ctx;
   /* ---------- veilig samen betalen (GPS bij elkaar -> factuur -> Apple Pay) ----------
      De koper betaalt de verkoper pas nadat ze fysiek samen zijn: beide delen bij
      de overhandiging hun locatie; zijn die dichtbij en vers, dan komt er een
      factuur en kan de koper via zijn account betalen (Apple Pay). Zo is er geen
      vooruitbetaling op afstand mogelijk. */
-  function chatMet(cid) { return store().chats[cid] || null; }
+  function chatMet(cid) { return eigenVeld(store().chats, cid) || null; }
   function isDeelnemer(chat, partij) { return pk(partij) === pk(chat.koper) || pk(partij) === pk(chat.verkoper); }
   function rolIn(chat, partij) { return pk(partij) === pk(chat.verkoper) ? 'verkoper' : 'koper'; }
 
@@ -105,7 +106,7 @@ module.exports = (ctx) => {
   }
   function postvak(partij) {
     const key = pk(partij);
-    return Object.values(store().chats)
+    return Object.values(kijk().chats) // openen legt geen marktplaats aan
       .filter(c => pk(c.koper) === key || pk(c.verkoper) === key)
       .sort((a, b) => String(b.laatst || b.at).localeCompare(String(a.laatst || a.at)))
       .map(c => ({

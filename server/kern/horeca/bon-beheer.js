@@ -123,20 +123,34 @@ module.exports = ({ transactie, zoekIn, vanId, geldig, mutatie, t }) => {
 
   /* Een DEEL van een afboeking terug op de bon (een teruggave na een correctie,
      kern/horeca/teruggave.js). Nooit meer dan er met die afboeking afging, en
-     `idem` maakt een herhaling tot de eerste terugboeking. */
-  function terug({ zaak, id, ref, centen, idem, bron: herkomst }) {
+     `idem` maakt een herhaling tot de eerste terugboeking. `recht` is wat een
+     correctie waard is: twee managers op hetzelfde moment zien elkaars teruggave
+     nog niet op de rekening, maar hier, onder het slot van de bon, wel. */
+  function terug({ zaak, id, ref, centen, idem, bron: herkomst, recht }) {
     return transactie(bron => {
       const b = vanId(bron, zaak, id);
       const m = b && (b.mutaties || []).find(x => x && x.ref === ref && x.soort === 'afgeboekt');
       if (!m) return { status: 404, error: 'Deze afboeking kennen we niet.' };
       const al = (b.mutaties || []).find(x => x && x.soort === 'teruggeboekt' && x.idem === idem);
       if (al) return { ok: true, herhaald: true, saldo: b.saldo };
-      const ruimte = -m.centen - (m.hersteld ? -m.centen : 0) -
-        (b.mutaties || []).filter(x => x && x.soort === 'teruggeboekt' && x.ref === ref).reduce((n, x) => n + x.centen, 0);
+      const eerder = (b.mutaties || []).filter(x => x && x.soort === 'teruggeboekt' && x.ref === ref);
+      const som = l => l.reduce((n, x) => n + x.centen, 0);
+      if (recht && som(eerder.filter(x => String(x.bron || '').endsWith(' ' + recht.correctieId))) + centen > recht.centen)
+        return { status: 409, ingehaald: true, error: 'Er ging net al iets terug voor deze correctie. Kijk eerst wat er nog openstaat.' };
+      const ruimte = -m.centen - (m.hersteld ? -m.centen : 0) - som(eerder);
       if (!(centen > 0) || centen > ruimte) return { status: 409, error: 'Er kan nog ' + (ruimte / 100).toFixed(2) + ' terug op deze bon.' };
       b.saldo += centen;
       mutatie(b, { centen, soort: 'teruggeboekt', ref, idem, bron: herkomst || null });
       return { ok: true, saldo: b.saldo };
+    });
+  }
+
+  /* Wat er op een afboeking al terugging, met de herkomst erbij. */
+  function teruggeboekt({ zaak, id, ref }) {
+    return transactie(bron => {
+      const b = vanId(bron, zaak, id);
+      return ((b && b.mutaties) || []).filter(x => x && x.soort === 'teruggeboekt' && x.ref === ref)
+        .map(x => ({ reden: x.bron, centen: x.centen, status: 'BEVESTIGD', at: x.at }));
     });
   }
 
@@ -152,5 +166,5 @@ module.exports = ({ transactie, zoekIn, vanId, geldig, mutatie, t }) => {
     });
   }
 
-  return { terug, lees, koppel, opSessie, intrek, roteer, herstel, leeg };
+  return { terug, teruggeboekt, lees, koppel, opSessie, intrek, roteer, herstel, leeg };
 };

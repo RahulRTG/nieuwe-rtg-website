@@ -61,7 +61,7 @@ module.exports = (kern) => {
      beveiliging, en dat is precies wat je bij een incident wilt terugzien. Het
      draagt de sid en nooit een token. */
   const spoor = (req, wat, extra) => {
-    try { if (handelingsspoor) handelingsspoor.leg(req.session.key, wat, extra || {}); } catch (e) {}
+    try { if (handelingsspoor) handelingsspoor.leg(req, wat, extra); } catch (e) {}
   };
 
   /* ---- de lijst ---- */

@@ -1,24 +1,24 @@
 {
  "stempel": {
-  "op": "2026-12-29T08:06:02.833Z",
-  "commit": "67271362b",
+  "op": "2026-12-29T04:02:42.519Z",
+  "commit": "d653d9e13a",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/bewijsschuld.js",
-  "node": "v22.24.0"
+  "node": "v26.15.1"
  },
  "uitleg": "Wat er nog niet gemeten is, en waarom niet. MAG ALLEEN KRIMPEN -- zie test/bewijsschuld.test.js. Een post van soort \"grens\" sluit nooit; die telt niet als achterstand maar als de rand van de methode.",
  "grens": "Dit is een lijst van wat we WETEN dat we niet hebben gemeten. Wat niemand heeft bedacht staat er per definitie niet in, en dat is de gevaarlijkste categorie -- een schuldenlijst is geen dekkingsbewijs. De aantallen komen uit de registers en zijn dus zo vers als de laatste ronde; zie scripts/versheid.js.",
  "telling": {
   "posten": 18,
-  "meetwerk": 294,
+  "meetwerk": 293,
   "instrument": 466,
   "grens": 723
  },
  "aflossing": {
   "doel": 0,
   "wat": "de achterstand (meetwerk + instrument) gaat naar nul. `grens` telt niet mee en sluit nooit -- dat is de rand van de methode en geen werk.",
-  "staat": 760,
+  "staat": 759,
   "regels": [
    "de achterstand mag nooit groeien zonder een reden IN dit register (--groei=...)",
    "een post mag niet van soort veranderen om onder de poort uit te komen: naar `grens` verplaatsen laat de achterstand dalen zonder dat er iets gemeten is",
@@ -28,7 +28,7 @@
  },
  "gemeten": {
   "postenTotaal": 18,
-  "achterstand": 760,
+  "achterstand": 759,
   "randVanDeMethode": 723,
   "auth-onbeslist": 1,
   "capability-in-handler": 588,
@@ -40,13 +40,13 @@
   "output-onwaarneembaar": 4,
   "audit-wisselend": null,
   "audit-verklaard": null,
-  "rollback-gezakt": 1,
+  "rollback-gezakt": 0,
   "object-vooraf": 466,
   "proefruis": 1,
-  "gevolg-onbekend": 68,
+  "gevolg-onbekend": 76,
   "droogloop-onbeoordeeld": 2,
   "herstel-onbevestigd": 46,
-  "idem-ongeclassificeerd": 120,
+  "idem-ongeclassificeerd": 112,
   "wegwerpserver-kopieen": 0
  },
  "posten": [
@@ -134,7 +134,7 @@
    "id": "rollback-gezakt",
    "soort": "meetwerk",
    "wat": "routes die weigeren en toch de toestand veranderen",
-   "aantal": 1,
+   "aantal": 0,
    "waarom": "de meeste zijn /api/rtfos/* met securityLog en sessions -- vermoedelijk de auth-laag die een geweigerde poging vastlegt, en dus mogelijk ruis in de meting en geen lek. Maar EEN ervan verspringt per ronde van plek, en een bevinding die verhuist is zelf een bevinding over de meting.",
    "sluit": "per route nalopen wat er beweegt en waarom. Dit is de oudste post op deze lijst en de enige die naar een mogelijk defect wijst."
   },
@@ -158,7 +158,7 @@
    "id": "gevolg-onbekend",
    "soort": "meetwerk",
    "wat": "bereikbare capabilities waarvan niemand heeft gemeten WAT ze veranderen",
-   "aantal": 68,
+   "aantal": 76,
    "waarom": "server/kern/stuur/gevolg.js projecteert een EERDERE proefronde op de stappen van een plan. Staat een pad niet in die ronde, dan is de eerlijke uitslag `onbekend` -- en een plan dat voor het merendeel uit onbekende gevolgen bestaat, is geen voorspelling.",
    "sluit": "de idempotentieproef over deze paden halen, of ze in de droogloop opnemen. Het gereedschap staat er (scripts/droogloop.js meet per stap welke collectie werkelijk bewoog); wat rest is meten."
   },
@@ -182,7 +182,7 @@
    "id": "idem-ongeclassificeerd",
    "soort": "meetwerk",
    "wat": "muterende routes zonder uitspraak over herhalen: wat gebeurt er bij een tweede keer",
-   "aantal": 120,
+   "aantal": 112,
    "waarom": "autonomie zonder herhaalsemantiek is niet te doen: een keten die halverwege afbreekt moet weten of opnieuw beginnen veilig is. Het doel is niet dat alles idempotent IS -- het is dat van elke route vastligt wat een tweede keer betekent.",
    "sluit": "per route beslissen en vastleggen in de canonieke server/lib/mutatiecontracten (gevalideerd met dezelfde contractkeuring), of het oudere IDEMBESLUIT.json. Een fixtureblokkade, tebeslissen of onbekende semantiek blijft open. Dit telt uitsluitend het bestaan van een geldig besluit; runtimebewijs blijft afzonderlijk in IDEMPROEF.json en de bewijsmatrix staan."
   },
@@ -347,7 +347,7 @@
    },
    {
     "op": "2026-12-29",
-    "aantal": 1
+    "aantal": 0
    }
   ],
   "object-vooraf": [
@@ -389,7 +389,7 @@
    },
    {
     "op": "2026-12-29",
-    "aantal": 68
+    "aantal": 76
    }
   ],
   "droogloop-onbeoordeeld": [
@@ -431,7 +431,7 @@
    },
    {
     "op": "2026-12-29",
-    "aantal": 120
+    "aantal": 112
    }
   ],
   "wegwerpserver-kopieen": [
@@ -463,12 +463,6 @@
    "reden": "staat 3 meetdagen op hetzelfde getal; de aflossing stokt hier. Sluitweg: GEMETEN met de IDOR-proef (scripts/idorproef.js, IDOR.json). Member-laag: 117 routes bewezen-gescheiden, 0 lekken (de eigenaar komt uit req.session, nooit uit het lijf, wat de klasse uitsluit). Werkplek-poort, geijkt op de eigenaar zodat een weigering iets bewijst: 56 routes bewezen-gescheiden, 0 doorbraken, 26 onbereikbaar. Die 56 waren er eerst 20: de ijking ging over op twee gangen met de objectpool, zodat de eigenaar met een lijf vol ECHTE id's uit zijn eigen huis naar binnen gaat en lid B daarna met precies hetzelfde lijf. De 26 die overblijven vragen een keten die deze proef niet kan lopen (een goedgekeurd document, een toegewezen klus) en zijn hetzelfde werk als object-vooraf hieronder: geen ontbrekend instrument, maar werk per domein."
   },
   {
-   "id": "rollback-gezakt",
-   "aantal": 1,
-   "meetdagen": 3,
-   "reden": "staat 3 meetdagen op hetzelfde getal; de aflossing stokt hier. Sluitweg: per route nalopen wat er beweegt en waarom. Dit is de oudste post op deze lijst en de enige die naar een mogelijk defect wijst."
-  },
-  {
    "id": "object-vooraf",
    "aantal": 466,
    "meetdagen": 3,
@@ -481,10 +475,22 @@
    "reden": "staat 3 meetdagen op hetzelfde getal; de aflossing stokt hier. Sluitweg: de ruis meten: tien rondes op dezelfde commit, en per as de spreiding vastleggen. Dan weet de ratel wat een echte verslechtering is en wat niet."
   },
   {
+   "id": "gevolg-onbekend",
+   "aantal": 76,
+   "meetdagen": 3,
+   "reden": "staat 3 meetdagen op hetzelfde getal; de aflossing stokt hier. Sluitweg: de idempotentieproef over deze paden halen, of ze in de droogloop opnemen. Het gereedschap staat er (scripts/droogloop.js meet per stap welke collectie werkelijk bewoog); wat rest is meten."
+  },
+  {
    "id": "droogloop-onbeoordeeld",
    "aantal": 2,
    "meetdagen": 3,
    "reden": "staat 3 meetdagen op hetzelfde getal; de aflossing stokt hier. Sluitweg: dezelfde weg als gevolg-onbekend: het pad in een proefronde krijgen. Deze post is daarvan de kleine, zichtbare kant -- hij staat er apart omdat een droogloop met vijf onbeoordeelde stappen er groen uitziet en niets bewijst."
+  },
+  {
+   "id": "idem-ongeclassificeerd",
+   "aantal": 112,
+   "meetdagen": 3,
+   "reden": "staat 3 meetdagen op hetzelfde getal; de aflossing stokt hier. Sluitweg: per route beslissen en vastleggen in de canonieke server/lib/mutatiecontracten (gevalideerd met dezelfde contractkeuring), of het oudere IDEMBESLUIT.json. Een fixtureblokkade, tebeslissen of onbekende semantiek blijft open. Dit telt uitsluitend het bestaan van een geldig besluit; runtimebewijs blijft afzonderlijk in IDEMPROEF.json en de bewijsmatrix staan."
   }
  ],
  "groei": [

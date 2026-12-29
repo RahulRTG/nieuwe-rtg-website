@@ -14,14 +14,14 @@ module.exports = ({ verkopenVanZaak, apartVanZaak, paskamerVanZaak, stylingVanZa
     const omzetVandaag = rond(dag.reduce((n, x) => n + (x.total || 0), 0));
     const tegen = dag.filter(x => x.soort === 'annulering');
     // verkocht per artikel (naam) uit de posSales-historie
-    const perArtikel = {};
+    const perArtikel = { __proto__: null };
     for (const x of sales) for (const it of (x.items || [])) {
       const naam = String(it.name || '').split(' (')[0];
       perArtikel[naam] = (perArtikel[naam] || 0) + (it.qty || 1);
     }
     const bestsellers = Object.entries(perArtikel).map(([naam, aantal]) => ({ naam, aantal })).sort((a, b) => b.aantal - a.aantal).slice(0, 8);
     // sell-through per collectie: verkocht / (verkocht + huidige voorraad)
-    const perColl = {};
+    const perColl = { __proto__: null };
     for (const a of s.artikelen || []) {
       const cid = a.collectieId || 'los';
       const voorraad = totaleVoorraad(a);

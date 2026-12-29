@@ -24,11 +24,11 @@
    motor, want hij hoort voor elk kanaal te gelden en niet alleen voor dit
    scherm. Krijgt de gedeelde ctx. */
 module.exports = (ctx) => {
-  const { zones, regie, DOMEINEN, standVan, alerts, SCENARIOS, zorgBasis, simuleer, weefsel } = ctx;
+  const { zones, regieKijk, DOMEINEN, standVan, alerts, SCENARIOS, zorgBasis, simuleer, weefsel } = ctx;
 
   // de vijf woorden waarin de app met bewoners praat; de vertaling naar de acht
   // stedelijke categorieen staat in kern/stadsweefsel/categorien.js
-  const SOORTEN = { licht: 'kapotte verlichting', afval: 'volle of kapotte container', water: 'water op straat', geluid: 'geluidsoverlast', anders: 'iets anders' };
+  const SOORTEN = { __proto__: null, licht: 'kapotte verlichting', afval: 'volle of kapotte container', water: 'water op straat', geluid: 'geluidsoverlast', anders: 'iets anders' };
 
   /* Een zaak zoals de melder hem ziet. De weefsel-motor levert al de
      melderweergave (zijn EIGEN tekst, niet die van de buren die dezelfde paal
@@ -43,9 +43,9 @@ module.exports = (ctx) => {
   // het beeld voor de bewoner: wat de stad doet, niet hoe hij bestuurd wordt
   function bewonerBeeld(codenaam) {
     zorgBasis(); simuleer();
-    const s = SCENARIOS.find(x => x.naam === regie().scenario);
+    const { scenario } = regieKijk(), s = SCENARIOS.find(x => x.naam === scenario);
     return { status: 200,
-      scenario: { naam: regie().scenario, label: s ? s.label : regie().scenario, uitleg: s ? s.uitleg : '' },
+      scenario: { naam: scenario, label: s ? s.label : scenario, uitleg: s ? s.uitleg : '' },
       domeinen: DOMEINEN.map(x => {
         const rij = { id: x.id, label: x.label, eenheid: x.eenheid, ...standVan(x.id) };
         if (x.id === 'verkeer') { const v = ctx.verkeerExtra && ctx.verkeerExtra(); if (v) rij.ovOnderweg = Number(v.ovOnderweg) || 0; }

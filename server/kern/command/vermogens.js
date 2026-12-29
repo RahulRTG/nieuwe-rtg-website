@@ -35,7 +35,7 @@ const { CATEGORIEEN } = require('../../functies/register');
    precies het geval waarvoor de kaart bestaat. */
 
 
-const OP_ID = Object.fromEntries(VERMOGENS.map(v => [v.id, v]));
+const OP_ID = { __proto__: null, ...Object.fromEntries(VERMOGENS.map(v => [v.id, v])) };
 
 /* De fail-fasts. Ze falen bij het OPSTARTEN en niet bij het tekenen: een kaart
    die pas op het scherm blijkt te rammelen, heeft iemand al gerustgesteld. */

@@ -2,6 +2,7 @@
    betaalwaarheid en rechten. Een releasepoort is geen betaalbewijs. */
 'use strict';
 const klok = require('../../lib/klok');
+const { voer } = require('../../db/achtergrondverzoek');
 const { termijn } = require('./abonnementstermijn');
 
 module.exports = ({ db, accounts, bewerkCollectie, betaal, betaalWaarheid, provisioneer,
@@ -89,24 +90,27 @@ module.exports = ({ db, accounts, bewerkCollectie, betaal, betaalWaarheid, provi
     const rijen = alle.slice(vanaf < 0 ? 0 : vanaf, (vanaf < 0 ? 0 : vanaf) + 100);
     if (rijen.length) naContract = rijen.at(-1).id;
     try {
-      for (const c of rijen) try {
-        const rij = schema(c.id);
-        // Een alleen getekend aanbod is GEEN toestemming de checkout buiten de klant te beginnen.
-        if (!rij?.termijnen.length) continue;
-        const open = rij.termijnen.find(t => t.status !== 'voldaan' && t.status !== 'vervallen');
-        if (open || !c.activering?.rechtenAt) {
-          try { await herstel(c.accountId, { contractId: c.id }, { achtergrond: true }); }
-          finally { await meldingen.meld(c.id); }
-          continue;
-        }
-        if (!['ACTIEF', 'OPZEGGEND'].includes(c.status)) continue;
-        const nr = Math.max(...rij.termijnen.map(t => t.nr)) + 1, t = termijn(c, nr);
-        if (Date.parse(t.van) > Date.parse(nu()) || c.eindigtOp && Date.parse(t.van) >= Date.parse(c.eindigtOp)) continue;
-        const r = await betaling.begin(c.accountId, c.id, nr);
-        if (r.status === 'VERREKEND') await activering.afgewikkeld(c.accountId, c.id, nr);
-      } catch (e) { fouten.push({ contractId: c.id, error: String(e.message || e) }); }
+      // per contract een eigen vastlegging, zoals de knop van de klant er ook een heeft
+      for (const { id } of rijen) try { await voer(() => rondeVoor(id)); }
+      catch (e) { fouten.push({ contractId: id, error: String(e.message || e) }); }
       return { bekeken: rijen.length, fouten };
     } finally { bezig = false; }
+  }
+  async function rondeVoor(contractId) {
+    const c = (db.data.contracten || []).find(x => x.id === contractId), rij = c && schema(c.id);
+    // Een alleen getekend aanbod is GEEN toestemming de checkout buiten de klant te beginnen.
+    if (!rij?.termijnen.length) return;
+    const open = rij.termijnen.find(t => t.status !== 'voldaan' && t.status !== 'vervallen');
+    if (open || !c.activering?.rechtenAt) {
+      try { await herstel(c.accountId, { contractId: c.id }, { achtergrond: true }); }
+      finally { await meldingen.meld(c.id); }
+      return;
+    }
+    if (!['ACTIEF', 'OPZEGGEND'].includes(c.status)) return;
+    const nr = Math.max(...rij.termijnen.map(t => t.nr)) + 1, t = termijn(c, nr);
+    if (Date.parse(t.van) > Date.parse(nu()) || c.eindigtOp && Date.parse(t.van) >= Date.parse(c.eindigtOp)) return;
+    const r = await betaling.begin(c.accountId, c.id, nr);
+    if (r.status === 'VERREKEND') await activering.afgewikkeld(c.accountId, c.id, nr);
   }
   function magDienst(accountId, dienst) {
     return (db.data.contracten || []).filter(c => c.accountId === accountId && c.automatischAbonnement &&

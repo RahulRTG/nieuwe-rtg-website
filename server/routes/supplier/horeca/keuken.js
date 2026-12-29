@@ -124,10 +124,10 @@ module.exports = (kern) => {
       (a.startOm && b.startOm ? Date.parse(a.startOm) - Date.parse(b.startOm) : 0) ||
       String(a.serveerOm || '~').localeCompare(String(b.serveerOm || '~')) || b.loopt - a.loopt);
     /* `perStation` telt op WELKE BORDEN een gerecht staat, en dat is met
-       stappen meer dan een. Op het station van de REGEL tellen zou hier het
-       verkeerde getal geven: de grill ziet dan nul terwijl er acht minuten
+       stappen meer dan een. Op het station van de REGEL tellen geeft hier het
+       verkeerde getal: de grill ziet dan nul terwijl er acht minuten
        grillwerk op zijn bord staat. */
-    const stations = {};
+    const stations = { __proto__: null };
     for (const r of rijen) {
       for (const st of stappenlaag.stationsVanRegel(h, { naam: r.naam, station: r.station })) {
         stations[st] = (stations[st] || 0) + 1;
@@ -144,7 +144,7 @@ module.exports = (kern) => {
        ernaar vraagt, ook als het verzoek daarna met een 404 terug moet. Staat de
        bon er wel, dan is dit de ECHTE doos (zie kern/horeca.js). */
     const h = Hlees(req.supplier.code);
-    const rek = h.rekeningen[String(req.body.rekeningId || '')];
+    const rek = require('../../../kern/util').eigenVeld(h.rekeningen, req.body.rekeningId);
     const regel = rek && (rek.regels || []).find(x => x.id === String(req.body.regelId || ''));
     if (!regel) return res.status(404).json({ error: 'Die bon staat niet meer op het bord.' });
     const naar = String(req.body.stand || '');

@@ -21,6 +21,7 @@
 
 const BEWAAR_NA_VERVAL_MS = 10 * 60000; // daarna ruimen: de code is toch al dood
 
+const { eigenVeld } = require('./util');
 module.exports = function maakBetaalcode({ db, save, bijeen, inBundel, crypto }) {
   const vastleggen = require('../lib/duurzaam')({ bijeen, save, inBundel, bron: 'betaalcode' });
   const eigen = require('./eigencollectie')({ db, domein: 'kern/betaalcode', bezit: { betaalcodes: 'kaart' } });
@@ -40,7 +41,7 @@ module.exports = function maakBetaalcode({ db, save, bijeen, inBundel, crypto })
 
   /* Lezen zonder verbruik: bestaat hij, en is hij nog geldig? */
   function lees(ref) {
-    const r = eigen.kijk('betaalcodes')[String(ref || '')];
+    const r = eigenVeld(eigen.kijk('betaalcodes'), ref);
     if (!r) return { status: 422, error: 'Dit is geen geldige RTG-code.' };
     if (Date.now() > r.exp) return { status: 410, error: 'Deze code is verlopen. Laat een verse code tonen.' };
     if (r.gebruikt) return { status: 409, error: 'Deze code is al gebruikt. Laat een verse code tonen.' };

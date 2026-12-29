@@ -270,9 +270,16 @@
    Sectie 1 en verder: offline, verbinding, en de rest. */
   /* ---- 1. offline: de service worker + een rustig verbindingsseintje ---- */
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    /* De worker neemt de open pagina's over op het moment dat hij actief wordt. Een pagina die
+       juist dan nog aan het laden is, mist dat: de zaakpagina gaat na de inlog zelf naar
+       ?sector=..., en bleef dan tot de volgende opening zonder offline-vangnet. Zo'n pagina
+       vraagt er hier zelf om. */
+    var vraagOvername = function (reg) {
+      if (reg && reg.active && navigator.serviceWorker.controller !== reg.active) reg.active.postMessage({ type: 'rtg-neem-over' });
+    };
     try {
-      if (rtf) navigator.serviceWorker.register('/apps/foundation/sw.js', { scope: '/apps/foundation/' }).catch(function () {});
-      else navigator.serviceWorker.register('/sw.js').catch(function () {});
+      (rtf ? navigator.serviceWorker.register('/apps/foundation/sw.js', { scope: '/apps/foundation/' })
+        : navigator.serviceWorker.register('/sw.js')).then(vraagOvername).catch(function () {});
     } catch (e) {}
   }
 

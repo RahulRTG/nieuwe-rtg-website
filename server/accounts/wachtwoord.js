@@ -17,6 +17,7 @@
    Draait op ./state voor niets -- dit deel heeft geen sleutel uit de kluis
    nodig, alleen crypto. Dat is meteen de reden dat de knip hier zo rustig is. */
 const crypto = require('crypto');
+const { demoWachtwoordDicht } = require('../testomgeving');
 
 /* ---------- wachtwoorden (scrypt + salt, tijd-veilige vergelijking) ----------
    scrypt is bewust zwaar (dat is de bescherming), maar de synchrone variant
@@ -122,13 +123,23 @@ async function hashPassword(pw) {
   const hash = await scryptAsync(String(pw), salt, 64, scryptOpties(SCRYPT_N, SCRYPT_R, SCRYPT_P));
   return schrijfHash(salt, hash, SCRYPT_N, SCRYPT_R, SCRYPT_P);
 }
+const GEEN_ZOUT = Buffer.alloc(16);
 async function verifyPassword(pw, stored) {
   const h = leesHash(stored);
-  if (!h || !h.hash.length) return false;
+  /* Geen hash (geen account, of een gesloten): even hard rekenen, en dan nee. Een antwoord dat
+     sneller komt vertelt een vreemde wie hier lid is. De aanroeper geeft dan null mee. */
+  if (!h || !h.hash.length) {
+    await scryptAsync(String(pw), GEEN_ZOUT, 64, scryptOpties(SCRYPT_N, SCRYPT_R, SCRYPT_P));
+    return false;
+  }
   let actual;
   try { actual = await scryptAsync(String(pw), h.salt, h.hash.length, scryptOpties(h.N, h.r, h.p)); }
   catch (e) { return false; }   // onmogelijke parameters: dicht, nooit open
-  return h.hash.length === actual.length && crypto.timingSafeEqual(h.hash, actual);
+  // Eerst rekenen en dan pas weigeren: de wachttijd verraadt niet dat dit het demowachtwoord was.
+  const goed = h.hash.length === actual.length && crypto.timingSafeEqual(h.hash, actual) && !demoWachtwoordDicht(pw);
+  // Een oude hash rekent lichter: bij een nee het verschil erbij, anders is ook dat antwoord sneller.
+  for (let n = h.N; !goed && n > DEMO_N && n < SCRYPT_N; n *= 2) await scryptAsync(String(pw), GEEN_ZOUT, 64, scryptOpties(n, h.r, h.p));
+  return goed;
 }
 
 /* Is deze hash aan vervanging toe? Waar: het oude formaat zonder parameters, of

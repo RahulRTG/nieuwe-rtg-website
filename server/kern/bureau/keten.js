@@ -15,6 +15,7 @@
 const NOOIT = new Set(['gezondheid', 'nalatenschap']);
 const K = (domein, wat, waarom) => ({ domein, wat, waarom });
 const KETEN = {
+  __proto__: null,
   reizen: [
     K('gezelschap', 'Reisdocumenten van uw gezelschap', 'Een paspoort dat tijdens uw reis verloopt, verloopt op de verkeerde plek.'),
     K('huishouden', 'Het huis tijdens uw afwezigheid', 'Personeel, post, toezicht en de dingen die doorlopen.'),

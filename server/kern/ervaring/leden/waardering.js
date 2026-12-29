@@ -19,7 +19,7 @@ module.exports = (ctx) => {
      400 meer geven maar doorvallen naar een 404. */
   const REVIEW_SOORTEN = ['order', 'ride', 'boeking'];
   const { AFGEROND } = require('../afgerond');
-  const REVIEW_OK = Object.fromEntries(REVIEW_SOORTEN.map(s => [s, AFGEROND[s]]));
+  const REVIEW_OK = { __proto__: null, ...Object.fromEntries(REVIEW_SOORTEN.map(s => [s, AFGEROND[s]])) };
   function plaatsReview(sess, codename, body) {
     const soort = String(body.soort || '');
     const ref = String(body.ref || '');

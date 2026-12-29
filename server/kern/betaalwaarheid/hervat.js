@@ -29,6 +29,7 @@ const MAX = WACHT_MS.length;
 module.exports = function maakHervat(ctx) {
   const { doos, save, nuIso, gebeurtenis, STATUS, definitiefBetaald, log } = ctx;
   const anker = require('./actueel')(doos);
+  const beurt = require('./beurt')(log);
   const tijdVan = w => { const n = typeof w === 'number' ? w : Date.parse(String(w || '')); return Number.isFinite(n) ? n : 0; };
   const gestart = r => !!(r.providerId || (r.gebeurtenissen || []).some(g => g.soort === 'PROVIDER_START'));
   const onbekend = r => !r.providerId && gestart(r) && !definitiefBetaald(r.status);
@@ -44,31 +45,34 @@ module.exports = function maakHervat(ctx) {
     const grens = Number.isFinite(tot) ? tot : tijdVan(tot || nuIso());
     const lijst = Object.values(doos()).filter(r => magHervatten(r, grens))
       .slice(0, Math.min(100, Math.max(1, Number(limiet) || 25)));
-    let afgerond = 0, wachtNog = 0, geescaleerd = 0;
-    for (let r of lijst) {
-      const actueel = anker(r);
-      r = actueel();
-      let fout = null;
-      try { await begin(r.id, Object.assign({}, r.start || {}, { hervat: true })); }
-      catch (e) { fout = e; }
-      r = actueel();
-      if (!WACHTEND.has(r.status)) { afgerond++; continue; }
-      const n = (Number(r.hervatPogingen) || 0) + 1;
-      r.hervatPogingen = n;
-      if (n >= MAX) {
-        r.escalatie = { at: nuIso(), status: r.status, onbekend: onbekend(r),
-          reden: 'geen uitsluitsel van de provider na ' + n + ' hervattingen' +
-            (fout ? ' (laatste fout: ' + String(fout.message || fout).slice(0, 120) + ')' : '') };
-        gebeurtenis(r, 'ESCALATIE', { reden: r.escalatie.reden });
-        geescaleerd++;
-        if (log && log.warn) log.warn('betaalwaarheid: escalatie, een mens moet dit afstemmen', { id: r.id, status: r.status });
-      } else {
-        r.hervatVolgendeAt = new Date(grens + WACHT_MS[n]).toISOString();
-        wachtNog++;
-      }
-      save();
+    const uit = { bekeken: lijst.length, afgerond: 0, wachtNog: 0, geescaleerd: 0 };
+    for (const { id } of lijst) {
+      const soort = await beurt(id, () => hervatEen(id, begin, grens));
+      if (soort) uit[soort]++;
+      if (soort === 'geescaleerd' && log && log.warn)
+        log.warn('betaalwaarheid: escalatie, een mens moet dit afstemmen', { id, status: doos()[id]?.status });
     }
-    return { bekeken: lijst.length, afgerond, wachtNog, geescaleerd };
+    return uit;
+  }
+
+  async function hervatEen(id, begin, grens) {
+    const actueel = anker(doos()[id]);
+    let r = actueel();
+    let fout = null;
+    try { await begin(r.id, Object.assign({}, r.start || {}, { hervat: true })); }
+    catch (e) { fout = e; }
+    r = actueel();
+    if (!WACHTEND.has(r.status)) return 'afgerond';
+    const n = (Number(r.hervatPogingen) || 0) + 1;
+    r.hervatPogingen = n;
+    if (n >= MAX) {
+      r.escalatie = { at: nuIso(), status: r.status, onbekend: onbekend(r),
+        reden: 'geen uitsluitsel van de provider na ' + n + ' hervattingen' +
+          (fout ? ' (laatste fout: ' + String(fout.message || fout).slice(0, 120) + ')' : '') };
+      gebeurtenis(r, 'ESCALATIE', { reden: r.escalatie.reden });
+    } else r.hervatVolgendeAt = new Date(grens + WACHT_MS[n]).toISOString();
+    save();
+    return n >= MAX ? 'geescaleerd' : 'wachtNog';
   }
 
   /* Wat er nog niet rond is, voor de reconciliatie. Per stand, plus de twee

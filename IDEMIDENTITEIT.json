@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-12-27T18:04:26.787Z",
-    "commit": "ca4c7947a",
+    "op": "2026-12-29T06:55:31.228Z",
+    "commit": "4ac16e8a71",
     "boomVuil": false,
-    "boomAnders": 4,
+    "boomAnders": 1,
     "instrument": "scripts/idemidentiteit.js",
-    "node": "v26.15.0"
+    "node": "v26.15.1"
   },
   "soort": "triage",
   "uitleg": "Waaraan ziet dit huis dat twee aanroepen hetzelfde verzoek dragen -- per plek waar idempotentie wordt gedaan, in twee families: langs metIdem en met de hand ernaast. Gelezen is elke metIdem-aanroep onder server/, plus elke opzoeking op een idem-sleutel die daar met de hand omheen gaat; lexicaal, dus zonder iets uit te voeren.",
@@ -25,7 +25,7 @@
   "plekken": [
     {
       "bestand": "server/kern/bank/incasso.js",
-      "regel": 32,
+      "regel": 33,
       "soort": "kern",
       "binding": "server/lib/idem.js",
       "sleutelNamen": [
@@ -129,7 +129,7 @@
     },
     {
       "bestand": "server/kern/bank/passen.js",
-      "regel": 47,
+      "regel": 48,
       "soort": "kern",
       "binding": "server/lib/idem.js",
       "sleutelNamen": [
@@ -147,7 +147,7 @@
     },
     {
       "bestand": "server/kern/bank/passen.js",
-      "regel": 104,
+      "regel": 106,
       "soort": "kern",
       "binding": "server/lib/idem.js",
       "sleutelNamen": [
@@ -660,11 +660,11 @@
         "supplierCode"
       ],
       "uitspraak": "vergelijkt",
-      "regelTekst": "const al = idemZoek(idemSleutel);"
+      "regelTekst": "const al = idemZoek(idemSleutel, key);"
     },
     {
       "bestand": "server/kern/directpay/betalen.js",
-      "regel": 81,
+      "regel": 82,
       "opzoeker": "idemZoek",
       "gevondenAls": "b",
       "vergeleken": [
@@ -672,7 +672,7 @@
         "supplierCode"
       ],
       "uitspraak": "vergelijkt",
-      "regelTekst": "const b = idemZoek(idemSleutel || ('waarheid:' + w.id));"
+      "regelTekst": "const b = idemZoek(sleutel, key) || await idemVast(sleutel);"
     },
     {
       "bestand": "server/kern/directpay/bevestigd.js",
@@ -684,7 +684,7 @@
         "supplierCode"
       ],
       "uitspraak": "vergelijkt",
-      "regelTekst": "const al = idemZoek(idemSleutel);"
+      "regelTekst": "const al = idemZoek(idemSleutel, key);"
     },
     {
       "bestand": "server/kern/directpay/verzoek.js",
@@ -696,11 +696,11 @@
         "naarCodename"
       ],
       "uitspraak": "vergelijkt",
-      "regelTekst": "const al = verzoekIdemZoek(idemSleutel);"
+      "regelTekst": "const al = verzoekIdemZoek(idemSleutel, s.code);"
     },
     {
       "bestand": "server/kern/experience/opslag.js",
-      "regel": 96,
+      "regel": 97,
       "opzoeker": "idemLees",
       "gevondenAls": "r",
       "vergeleken": [
@@ -711,7 +711,7 @@
     },
     {
       "bestand": "server/kern/experience/opslag.js",
-      "regel": 109,
+      "regel": 110,
       "opzoeker": "idemLees",
       "gevondenAls": "eerder",
       "vergeleken": [

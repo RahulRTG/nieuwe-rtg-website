@@ -35,7 +35,7 @@ module.exports = (kern, hulp) => {
   /* De horecateruggave betaalt online geld terug langs de betaalwaarheid. Een
      router leest die niet zelf: dat maakte betaalWaarheid een naam die het
      supplier-domein met andere domeinen deelt (kernGedeeld). Hier krijgt de
-     zaak alleen de twee handelingen die de teruggave nodig heeft, laat gebonden
+     zaak alleen de handelingen die de teruggave nodig heeft, laat gebonden
      (de betaalwaarheid hangt in kernlaag3) en afwezig als zij er niet is, zodat
      kern/horeca/teruggave.js dan met reden weigert. */
   const waarheidDoet = naam => {
@@ -44,6 +44,8 @@ module.exports = (kern, hulp) => {
   };
   kern.horecaTerugbetaling = Object.freeze({
     get van() { return waarheidDoet('van'); },
-    get terugbetalen() { return waarheidDoet('terugbetalen'); }
+    get terugbetalen() { return waarheidDoet('terugbetalen'); },
+    get terugLoopt() { return waarheidDoet('terugLoopt'); },
+    get terugVrij() { return waarheidDoet('terugVrij'); }
   });
 };

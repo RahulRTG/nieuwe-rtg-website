@@ -3,7 +3,7 @@
 'use strict';
 module.exports = ({ techniek, functies, beschermstand, ontsluitpoort }) => {
 function status() {
-    const { t, s } = techniek();
+    const { t, s } = techniek.lees();
     const beschermd = s.modus === 'beschermd';
     const uit = functies.FUNCTIES.filter(f => !functies.functieAan(f.id, t.functies));
     return {

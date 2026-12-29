@@ -2,6 +2,7 @@
    rekken van anderen blijven verborgen), de ZETTEN-dispatch, een zet doen
    en opgeven. Krijgt de gedeelde context een keer bij het opstarten vanuit
    kern/spellen.js. */
+const { eigenVeld } = require('../util');
 module.exports = (ctx) => {
   const { db, save, crypto, codenaamVan, nu, S, SPEL, SOORTEN, nudge, ZICHT, ZETTEN, STATISCH, noteerUitslag, noteerZet, zijnVrienden, isGeblokkeerd, klok, beleid } = ctx;
   // het toernooi hangt aan dezelfde plek als de uitslag: zo is er geen tweede
@@ -13,7 +14,7 @@ module.exports = (ctx) => {
      register niet eens door, dus het kan hier niet stil als iets anders
      gerenderd worden. */
   function spelStaat(mij, id, metVelden) {
-    const p = S().potjes[id];
+    const p = eigenVeld(S().potjes, id);
     if (!p || !p.spelers.includes(mij)) return { status: 404, error: 'Dit potje bestaat niet (meer).' };
     const uit = { id: p.id, soort: p.soort, naam: SOORTEN[p.soort], status: p.status, modus: p.modus, taal: p.taal || 'nl', teams: p.teams.slice(0, p.spelers.length),
       spelers: p.spelers.map(codenaamVan), ik: p.spelers.indexOf(mij), beurt: p.beurt, winnaar: p.winnaar, gelijk: !!p.gelijk,
@@ -27,7 +28,7 @@ module.exports = (ctx) => {
     return { status: 200, potje: uit };
   }
   function spelZet(mij, id, zet) {
-    const p = S().potjes[id];
+    const p = eigenVeld(S().potjes, id);
     if (!p || !p.spelers.includes(mij)) return { status: 404, error: 'Dit potje bestaat niet (meer).' };
     if (p.status !== 'bezig') return { status: 409, error: 'Dit potje loopt niet (meer).' };
     if (!ZETTEN[p.soort]) return { status: 400, error: 'Onbekend spel.' };
@@ -90,7 +91,7 @@ module.exports = (ctx) => {
     return 'Je kunt alleen meekijken bij vrienden, of bij een toernooi waar je zelf aan meedoet.';
   }
   function spelKijk(mij, id) {
-    const p = S().potjes[id];
+    const p = eigenVeld(S().potjes, id);
     if (!p) return { status: 404, error: 'Dit potje bestaat niet (meer).' };
     const fout = magKijken(mij, p);
     if (fout) return { status: 403, error: fout };
@@ -103,7 +104,7 @@ module.exports = (ctx) => {
   }
 
   function spelOpgeven(mij, id) {
-    const p = S().potjes[id];
+    const p = eigenVeld(S().potjes, id);
     if (!p || !p.spelers.includes(mij)) return { status: 404, error: 'Dit potje bestaat niet (meer).' };
     if (p.status === 'klaar') return { status: 409, error: 'Dit potje is al klaar.' };
     p.status = 'klaar';
@@ -131,7 +132,7 @@ module.exports = (ctx) => {
      dat je je eigen verlopen klok niet kunt gebruiken om de partij op te
      eisen. */
   function spelToewijzen(mij, id) {
-    const p = S().potjes[id];
+    const p = eigenVeld(S().potjes, id);
     if (!p || !p.spelers.includes(mij)) return { status: 404, error: 'Dit potje bestaat niet (meer).' };
     if (!klok) return { status: 400, error: 'Dit potje heeft geen klok.' };
     const r = klok.magToewijzen(mij, p);

@@ -13,7 +13,7 @@
                AI-conciërge die per rol meedenkt (de medewerker handelt)
    Krijgt de gedeelde ctx van kern/overheid/index.js. */
 
-const LOCATIES = {
+const LOCATIES = { __proto__: null,
   rechtbank: { label: 'De Rechtbank', icoon: 'juridisch',
     ruimtes: ['Hal en balie', 'Zittingszaal A', 'Zittingszaal B', 'Zittingszaal C', 'Raadkamer', 'Archief'] },
   belastingkantoor: { label: 'Het Belastingkantoor', icoon: '\u{1F3E6}',
@@ -24,6 +24,7 @@ const LOCATIES = {
     ruimtes: ['Hal en balie', 'Loketten', 'Trouwzaal', 'Raadzaal', 'Archief'] }
 };
 const ROLLEN = {
+  __proto__: null,
   receptie: { label: 'Receptie', icoon: '\u{1F6CE}️', wat: 'bezoekers aanmelden en uitschrijven' },
   security: { label: 'Security', icoon: '\u{1F6E1}️', wat: 'rondes lopen en incidenten afhandelen' },
   schoonmaak: { label: 'Schoonmaak', icoon: '\u{1F9F9}', wat: 'de dagtaken per ruimte' },

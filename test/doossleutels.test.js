@@ -26,6 +26,14 @@ function api(pad, body, token, koppen) {
 const eigen = (doos, sleutel) => ({ 'x-doos-id': doos, 'x-doos-eigen-sleutel': sleutel });
 const meet = (naam, koppen) => api('/api/doos/meting', { doos: naam, rtt: 12, modus: 'cloud' }, null, koppen);
 const opBord = async (naam) => ((await api('/api/office/wereld', {}, eig)).body.items || []).find(i => i.soort === 'doos' && i.naam === naam);
+// de kritieke melding van een zware handeling zonder passkey: hoeveel staan er op het beveiligingsbord
+let tech = null;
+const zonderVinger = async () => {
+  if (!tech) tech = (await api('/api/techniek/inloggen', { login: require('../server/eigenaar').OWNER_EMAIL, wachtwoord: 'Imran' })).body.token;
+  const bord = (await (await fetch(srv.base + '/api/techniek/status', { headers: { Authorization: 'Bearer ' + tech } })).json()).beveiliging;
+  assert.ok(bord && Array.isArray(bord.recent), 'het bord is te lezen');
+  return bord.recent.filter(m => m.type === 'zwaar-zonder-passkey').reduce((n, m) => n + (m.aantal || 1), 0);
+};
 const kloon = (koppen, q) => fetch(srv.base + '/api/doos/kloon' + (q || ''), { headers: koppen })
   .then(async r => ({ status: r.status, body: await r.json().catch(() => ({})) }));
 
@@ -53,10 +61,15 @@ test('1. uitgeven: de eigenaar, met een zaak, 128 bits, een keer getoond', async
   MEDE = (await api('/api/account/start', { rol: 'kantoor' }, reg.token)).body.token;
   assert.equal((await api('/api/office/doos/sleutels', {}, MEDE)).status, 200, 'hij komt de boardroom in');
   assert.equal((await api('/api/office/doos/sleutel', { doos: 'doos-a', zaak: 'KIKUNOI' }, MEDE)).status, 403, 'maar geeft geen doossleutel');
+  const voor = await zonderVinger();
   assert.equal((await api('/api/office/doos/sleutel', { doos: 'doos-a' }, eig)).status, 400, 'zonder zaak geen sleutel');
   assert.equal((await api('/api/office/doos/sleutel', { doos: 'doos-a', zaak: 'BESTAATNIET' }, eig)).status, 400);
   assert.equal((await api('/api/office/doos/sleutel', { doos: 'doos-a', zaak: 'KIKUNOI', dagen: MAX_DAGEN + 1 }, eig)).status, 400,
     'max ' + MAX_DAGEN + ' dagen');
+  assert.equal((await api('/api/office/doos/sleutel', { doos: 'x', zaak: 'KIKUNOI' }, eig)).status, 400, 'een naam van een letter');
+  /* Eerst wat er is ingevuld, dan pas de zware poort. Andersom liet elke verkeerd ingevulde aanvraag een kritieke
+     melding achter over een uitgifte die niet doorging (ROLLBACKBESLUIT.json droeg daar een uitzondering voor). */
+  assert.equal(await zonderVinger(), voor, 'een geweigerde invoer laat niets achter op het bord');
   const r = await fetch(srv.base + '/api/office/doos/sleutel', { method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + eig }, body: JSON.stringify({ doos: 'doos-a', zaak: 'kikunoi' }) });
   const b = await r.json();
@@ -68,6 +81,7 @@ test('1. uitgeven: de eigenaar, met een zaak, 128 bits, een keer getoond', async
   const dagen = (Date.parse(b.expires_at) - Date.now()) / 86400000;
   assert.ok(dagen > 179 && dagen <= 180, 'standaard 180 dagen, niet ' + dagen);
   A = b.sleutel;
+  assert.equal(await zonderVinger(), voor + 1, 'een echte uitgifte zonder passkey blijft zichtbaar');
   const o = await api('/api/office/doos/sleutels', {}, eig);
   assert.ok(!JSON.stringify(o.body).includes(A.slice(3)), 'het overzicht draagt de sleutel niet');
   assert.ok(!/code_hash|[0-9a-f]{64}/.test(JSON.stringify(o.body)), 'en geen hash');

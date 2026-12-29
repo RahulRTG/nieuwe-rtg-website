@@ -24,8 +24,10 @@ const { advertentieOpenbaar } = require('./markt/openbaar');
 
 function maakMarkt({ db, save, crypto, anthropic, schoon, notify, notifySupplier, haversine, betaal, betaalWaarheid }) {
   const eigen = require('./eigencollectie')({ db, domein: 'kern/markt', bezit: { markt: 'kaart' } });
-  function store() {
-    const m = eigen.bak('markt');
+  function store() { return vorm(eigen.bak('markt')); }
+  // Voor wie alleen KIJKT: dezelfde vorm op een los exemplaar; er ontstaat geen marktplaats.
+  const kijk = () => vorm({ ...eigen.kijk('markt') });
+  function vorm(m) {
     if (!Array.isArray(m.ads)) m.ads = [];
     if (!m.chats) m.chats = {};
     if (!m.geblokkeerd) m.geblokkeerd = {};
@@ -95,13 +97,13 @@ function maakMarkt({ db, save, crypto, anthropic, schoon, notify, notifySupplier
     // de verkoper ziet zijn eigen gemelde advertentie wel; verwijderd is weg
     if (!advertentieOpenbaar(ad) && (ad.verwijderd || !(kijker && pk(kijker) === pk(ad.verkoper)))) return false;
     if (kijker) {
-      const blok = store().geblokkeerd[pk(kijker)] || [];
+      const blok = kijk().geblokkeerd[pk(kijker)] || [];
       if (blok.includes(pk(ad.verkoper))) return false;
     }
     return true;
   }
   function lijst(opt = {}, kijker) {
-    const m = store();
+    const m = kijk();
     const q = String(opt.q || '').toLowerCase().trim();
     const cat = CATEGORIEEN.includes(opt.categorie) ? opt.categorie : null;
     const min = opt.min != null ? Number(opt.min) : null;
@@ -118,14 +120,14 @@ function maakMarkt({ db, save, crypto, anthropic, schoon, notify, notifySupplier
     const per = Math.min(60, Math.max(1, Number(opt.per) || 30));
     return { ads: res.slice((page - 1) * per, page * per).map(a => pub(a, kijker)), totaal, page, per, categorieen: CATEGORIEEN };
   }
-  function vind(id) { return store().ads.find(a => a.id === id && !a.verwijderd) || null; }
+  function vind(id) { return kijk().ads.find(a => a.id === id && !a.verwijderd) || null; }
   function detail(id, kijker) {
     const ad = vind(id);
     if (!ad || !zichtbaar(ad, kijker)) return null;
     return pub(ad, kijker);
   }
   function mijn(verkoper) {
-    return store().ads.filter(a => !a.verwijderd && pk(a.verkoper) === pk(verkoper)).map(a => pub(a, verkoper));
+    return kijk().ads.filter(a => !a.verwijderd && pk(a.verkoper) === pk(verkoper)).map(a => pub(a, verkoper));
   }
 
   /* ---------- beheer van je eigen advertentie ---------- */
@@ -151,7 +153,7 @@ function maakMarkt({ db, save, crypto, anthropic, schoon, notify, notifySupplier
      draaien als submodules op een gedeelde context, een keer opgebouwd bij
      het opstarten. */
   const ctx = { save, notify, notifySupplier, haversine, betaalWaarheid,
-    store, nu, clip, pk, zichtbaar, vind };
+    store, kijk, nu, clip, pk, zichtbaar, vind };
   const { reageer, antwoord, postvak, chatOpen, chatPub, dealVoorstel, dealHier, dealBetaal } = require('./markt/handel')(ctx);
   const { meld, blokkeer, deblokkeer, aiHelp } = require('./markt/toezicht')({ save, anthropic, store, nu, clip, pk, vind });
 

@@ -5,6 +5,8 @@
    gaan op de context voor het gastoverzicht (foundation/gasten.js).
    Gemount vanuit foundation.js op de gedeelde context. */
 const { coord } = require('../kern/util');
+const { haakNaCommit } = require('../db/verzoekcontext');
+const { klokbeurt } = require('../lib/klokbeurt');
 module.exports = (ctx) => {
   const { router, G, save, nu, schoon, encS, decS, sessieVan, gezinVan, profielVan, checkPin } = ctx;
   // art. 9: apart, bij eerste gebruik (ook voor gasten/gezondheid.js)
@@ -99,8 +101,10 @@ function wisGezin(g) {
   if (typeof ctx.wisGezinsagenda !== 'function') throw new Error('gezinsagenda-wisser ontbreekt');
   ctx.wisGezinsagenda(g.code);
   delete G()[g.code]; save();
-  // foto's bij schoolwerk gaan meteen mee; lukt dat niet, dan bij de volgende ronde van de bewaarveger
-  if (ctx.bijlageBrug && ctx.bijlageBrug.veeg) ctx.bijlageBrug.veeg().catch(() => null);
+  /* foto's bij schoolwerk gaan mee zodra het wissen vaststaat, in een eigen beurt: de opslag van beelden laat op
+     zich wachten, en dan is dit verzoek al klaar. Lukt het niet, dan bij de volgende ronde van de bewaarveger. */
+  const beelden = ctx.bijlageBrug && ctx.bijlageBrug.veeg, ruim = () => klokbeurt('schoolbijlagen', beelden);
+  if (beelden && !haakNaCommit(ruim)) ruim();
   /* De gezinscode gaat mee (B18). Lukt dat nu niet, dan opent hij toch niets:
      zonder gezin, of bij een nieuw gezin op hetzelfde adres, weigert hij. */
   if (ctx.gezinscode) ctx.gezinscode.vergeet(g.code).catch(() => null);

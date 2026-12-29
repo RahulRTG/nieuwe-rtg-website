@@ -76,9 +76,8 @@ function bewaar(sleutels, auditOp) {
      schijf die ruimte meldt en de schrijfactie alsnog laat mislukken -- een
      aanroeper die dat stil wegvangt, meldt succes over niets.
 
-     Waarom hier en niet in een wikkel eromheen: een tweede opstartpad dat
-     alleen bij een proef wordt gebruikt, is een pad dat niemand draait. Zie
-     server/lib/verraad.js. */
+     Waarom hier en niet in een wikkel: een opstartpad dat alleen een proef
+     gebruikt, draait niemand. Zie server/lib/verraad.js. */
   /* EERST DE BUNDEL-BOEKHOUDING, DAN PAS HET VERRAAD, en die volgorde is met
      een rode toets geleerd. Andersom keert save() onder `schrijf-verloren`
      terug VOORDAT hij de bundel markeert als "moet nog flushen" -- en dan
@@ -88,13 +87,13 @@ function bewaar(sleutels, auditOp) {
 
      Binnen een bundel hoort save() sowieso alleen een vlag te zetten; de echte
      schrijfactie gebeurt aan het eind, buiten deze context, en daar slaat het
-     verraad gewoon toe. */
+     verraad toe. Op PostgreSQL is het VERZOEK de bundel: dat hoort het meteen. */
   /* DE EFFECTMETER (../effectmeter.js), boven de bundelcheck en het verraad.
      Eronder was fout: een save binnen bijeen() keert hier af met alleen een vlag
      en schrijft daarna via saveDuurzaam(), die save() niet in elke tak aanroept
      -- de kop meldde `geen` op een verzoek dat een heel account aanmaakte. Hij
      telt dus de POGING; een bundel van drie plus zijn commit telt vier. Bewust:
-     de vraag is niet "hoeveel" maar "iets of niets", en die mag geen tak missen. */
+     "iets of niets" mag geen tak missen. */
   effectmeter.tel('opslag');
   const auditOps = auditOp ? (Array.isArray(auditOp) ? auditOp : [auditOp]) : [];
   const doos = bundelDoos();
@@ -105,6 +104,7 @@ function bewaar(sleutels, auditOp) {
       if (!doos.sleutels) doos.sleutels = new Set();
       for (const sleutel of sleutels) doos.sleutels.add(sleutel);
     }
+    if (STORE === 'postgres') verzoekcontext.noteerSave();
     doos.nodig = true; return;
   } // binnen bijeen: aan het eind, in een commit
   // verraadfase = de motor ACHTER de opstartpoort; zie ../lib/verraadfase.js
@@ -151,7 +151,7 @@ module.exports = {
   ledenGidsActief: gidsen.ledenGidsActief, ledenGidsHaal: gidsen.ledenGidsHaal, ledenGidsAantal: gidsen.ledenGidsAantal,
   ledenGidsZet: gidsen.ledenGidsZet, ledenGidsExact: gidsen.ledenGidsExact, ledenGidsZoek: gidsen.ledenGidsZoek,
   ledenGidsHaalWacht: gidsen.ledenGidsHaalWacht,
-  // Ook de AVG-wissing doorgeven, anders slaat gidsWeg beide opslagpaden over.
+  // ook de AVG-wissing, anders slaat gidsWeg beide opslagen over
   ledenGidsWeg: gidsen.ledenGidsWeg,
   orderMetRef: tx.orderMetRef, ordersVanKlant: tx.ordersVanKlant, ordersVanZaak: tx.ordersVanZaak, ordersVoegToe: tx.ordersVoegToe,
   boekingMetRef: tx.boekingMetRef, boekingenVanKlant: tx.boekingenVanKlant, boekingenVanZaak: tx.boekingenVanZaak, boekingenVoegToe: tx.boekingenVoegToe,
@@ -165,6 +165,6 @@ module.exports = {
   txLedgerAlles: tx.txLedgerAlles, txLedgerSchrijf: tx.txLedgerSchrijf, txZonderVeeg: tx.txZonderVeeg,
   txLedgerTel: tx.txLedgerTel, txLedgerAantal: tx.txLedgerAantal, txVeegNu: tx.txVeegNu,
   checkpointGrootboek: tx.checkpointGrootboek,
-  // WAL in het hoofdbestand vouwen voor de backup
+  // WAL in het hoofdbestand, voor de backup
   checkpointSqlite: sqlite.checkpointSqlite
 };

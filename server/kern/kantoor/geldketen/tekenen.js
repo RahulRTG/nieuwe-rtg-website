@@ -22,7 +22,8 @@ function maakTekenen({ voornemens, vindDossier, leg, noteer, bewaar }) {
     const wie = String(door || '').slice(0, 60);
     if (!wie) return { status: 400, error: 'Wie tekent er af?' };
 
-    const r = voornemens.tekenAf(id, { door: wie, context: { pad: d.pad, omkeerbaar: d.omkeerbaar === true } });
+    const context = { pad: d.pad, omkeerbaar: d.omkeerbaar === true };
+    const r = voornemens.tekenAf(id, { door: wie, context });
     const env = envelopLaag.maak({ kanaal: 'office', actor: null, classificatie: 'intern',
       correlatie: d.correlatie, oorzaak: d.envelop });
     if (!r.ok) {
@@ -39,16 +40,26 @@ function maakTekenen({ voornemens, vindDossier, leg, noteer, bewaar }) {
          dossier blijft dan ongemoeid in plaats van een onware reden te krijgen. */
       const stand = voornemens.vind && voornemens.vind(id) ? voornemens.vind(id).stand : null;
       if (r.status === 409 && stand && stand !== 'GEKEURD') return r;
-      const geenTekenNodig = r.status === 409;
+      /* EN HET BEWIJS HOORT BIJ DEZE HANDTEKENING, net als hieronder. Wat het voornemen bij de
+         aanvraag kreeg, geldt twee minuten; de aanvraag staat er tien. Het beleid weegt dus nu
+         opnieuw en geeft een nieuw bewijs mee. Zegt het nee, dan is dat het antwoord. */
+      const vers = r.status === 409 ? voornemens.versBewijs(id, { door: wie, context }) : null;
+      const geenTekenNodig = !!vers && vers.ok === true;
+      const nee = vers && !vers.ok ? vers : r;
+      if (vers && vers.voornemen) leg(d, 'autoriteit', { graad: 'gemeten',
+        uitslag: vers.voornemen.besluit.uitkomst, reden: vers.voornemen.besluit.reden });
+      if (vers && vers.nieuw) leg(d, 'bewijsDraagt', { graad: 'gemeten', uitslag: 'token bij het voornemen',
+        reden: 'het besluit is bij de tweede handtekening opnieuw gewogen en gaf een nieuw bewijstoken mee; ' +
+          'de uitvoering levert hem in' });
       leg(d, 'tweedeMens', geenTekenNodig
         ? { graad: 'gemeten', uitslag: wie,
             reden: 'een tweede mens op naam tekende aan de deur; het voornemen vroeg zelf geen ' +
               'handtekening omdat het besluit binnen het beleid viel (' + (r.error || '') + ')' }
-        : { graad: 'onbekend', uitslag: 'geweigerd', reden: r.error || 'de tweede handtekening is niet gezet' });
+        : { graad: 'onbekend', uitslag: 'geweigerd', reden: nee.error || 'de tweede handtekening is niet gezet' });
       bewaar(d);
       noteer(env, geenTekenNodig ? 'geldketen.getekend.aan-de-deur' : 'geldketen.tekenen.geweigerd',
-        { voornemen: id, door: geenTekenNodig ? wie : null, reden: r.error || null });
-      return geenTekenNodig ? { status: 200, ok: true, aanDeDeur: true, reden: r.error } : r;
+        { voornemen: id, door: geenTekenNodig ? wie : null, reden: nee.error || null });
+      return geenTekenNodig ? { status: 200, ok: true, aanDeDeur: true, reden: r.error } : nee;
     }
     leg(d, 'tweedeMens', { graad: 'gemeten', uitslag: wie,
       reden: 'een tweede mens op naam heeft getekend; de laag weigert dezelfde persoon als de aanvrager' });

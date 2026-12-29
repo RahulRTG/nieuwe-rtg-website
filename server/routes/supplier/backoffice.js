@@ -53,7 +53,7 @@ app.post('/api/supplier/backoffice', supplierAuth, (req, res) => {
     });
   }
   // toppers: wat verkoopt het best, app, kassa en boekingen samen
-  const teller = {};
+  const teller = { __proto__: null };   // een artikel heet zoals de zaak het noemt
   const telItems = lijst => { for (const it of (lijst || [])) { if (!it.name) continue; const t = teller[it.name] = teller[it.name] || { naam: it.name, aantal: 0, omzet: 0 }; t.aantal += it.qty || 1; t.omzet += (it.price || 0) * (it.qty || 1); } };
   for (const o of orders) telItems(o.items);
   for (const v of kassa) telItems(v.items);

@@ -18,7 +18,7 @@
 'use strict';
 
 module.exports = (kern, hulp) => {
-  const { accounts, db, log, mail, save } = hulp;
+  const { accounts, bewerkCollectie, db, log, mail, save } = hulp;
   const eigenaar = require('../eigenaar');
 
   kern.zwaarbewijs = require('../kern/zwaarbewijs')({ zwaarBeveiliging: kern.zwaarBeveiliging,
@@ -36,7 +36,7 @@ module.exports = (kern, hulp) => {
     gesprekken: () => kern.serviceGesprek }); // laat gebonden: Service wordt later gebouwd
 
   kern.eigenaarherstel = require('../kern/eigenaarherstel')({
-    db, save, log,
+    db, save, bewerkCollectie, log,
     beveiligVan: () => kern.beveilig,
     mailVan: () => mail,
     eigenaarEmail: () => eigenaar.eigenaarEmail()

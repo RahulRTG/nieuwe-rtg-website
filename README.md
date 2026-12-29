@@ -4074,13 +4074,19 @@ Getoetst in `test/werkindienst.test.js` (4). Vier mutaties, alle vier raak.
 #### De organisatie op een datum, en wat er omvalt als een leverancier wegvalt
 
 **`POST /api/bedrijf/toen` `{datum}`** (`server/bedrijf/toen.js`) zegt **wat er
-bestond** op een datum — geteld uit het aanmaakmoment van elke rij. Wat hij
-níét doet is de **toestand** van toen: of een contract op die dag al actief was,
-wie er toen aan een project werkte, welke rollen iemand had. Een wijziging
-overschrijft de vorige waarde en er ligt geen gebeurtenislaag onder de
-schrijfhandelingen. Dat staat in elk antwoord, niet als voetnoot maar als
-eigenschap van de uitslag — de volledige tijdmachine zou een organisatie tonen
-waarin alles wat niet in het journaal staat er nooit is geweest.
+bestond** op een datum — geteld uit het aanmaakmoment van elke rij. De
+**toestand** van toen geeft hij niet; dat staat in elk antwoord, niet als voetnoot
+maar als eigenschap van de uitslag.
+
+**`POST /api/bedrijf/toen/object` `{type, id, datum}`** geeft die toestand wel, van
+één object: de waarde van nu, met elke latere wijziging teruggedraaid. Hij noemt
+het alleen `zeker` als het object vanaf zijn ontstaan is gevolgd en er niets buiten
+de gebeurtenislaag (`server/bedrijf/gebeurtenis.js`) om ging. Anders zegt het
+antwoord wat eraan ontbreekt.
+
+**`POST /api/bedrijf/verloop`** geeft de wijzigingen zelf, met naam, tijd en reden.
+Kijken schrijft niets op. Wat een lezer op zijn gewone schermen niet ziet, staat er
+ook hier niet bij, en het antwoord zegt dat.
 
 Rijen zonder aanmaakmoment worden **geteld** (`zonderDatum`) in plaats van stil
 buiten de telling te vallen: 40 met een verzwegen marge is geen 40. En hij erft
@@ -4101,7 +4107,8 @@ besluitgeheugen; dat is de vraag die je stelt op de dag dat hij omvalt.
 Wat er niet in staat: hoe waarschijnlijk uitval is, wat het zou kosten, en wie
 er achter deze partij zit. Alle drie met de reden erbij.
 
-Getoetst in `test/werktoen.test.js` (6). Vier mutaties, alle vier raak.
+Getoetst in `test/werktoen.test.js` en `test/werkgebeurtenis.test.js`; wie wat
+ziet in `test/werkos-rollengrens.test.js`.
 
 #### Twee grenzen die in de vorm zitten, niet in een controle
 

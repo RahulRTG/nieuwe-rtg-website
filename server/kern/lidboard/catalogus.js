@@ -82,7 +82,7 @@ const CAPS = [
   { id: 'bluetooth', cat: 'verbinding', naam: 'Bluetooth-koppeling', uitleg: 'Koppelen met Bluetooth-apparaten.', standaard: false }
 ];
 
-const OP_ID = Object.fromEntries(CAPS.map(c => [c.id, c]));
+const OP_ID = { __proto__: null, ...Object.fromEntries(CAPS.map(c => [c.id, c])) };
 const standaardAan = c => c.standaard !== false;
 
 const PAD_FUNCTIE = [

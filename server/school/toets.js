@@ -6,12 +6,13 @@
    (wat vindt de klas nog moeilijk); het cijfervoorstel is een ADVIES: de
    leraar beslist en zet het met een tik in het bestaande cijferboek. */
 const { DOELEN } = require('../kern/leerstof');
+const { eigenVeld } = require('../kern/util');
 const { oefenbaar, GEEN_TOETS } = require('../kern/leerstof-fabric');
 const vw = require('../kern/toetsvoorwaarden');
 const { TE_WEINIG } = require('./toets-vragen');
 const { eisGrondslag } = require('../kern/leerstof-officieel');
 
-const SOORTEN = { so: 'SO', mo: 'MO (mondeling)', proefwerk: 'Proefwerk', examen: 'Examen' };
+const SOORTEN = { __proto__: null, so: 'SO', mo: 'MO (mondeling)', proefwerk: 'Proefwerk', examen: 'Examen' };
 const voorstel = (goed, totaal) => Math.round((1 + 9 * (goed / Math.max(1, totaal))) * 10) / 10;
 
 module.exports = (sctx) => {
@@ -93,7 +94,7 @@ module.exports = (sctx) => {
   router.post('/school/toets/mo-invoer', (req, res) => {
     const k = klasVan(req, res); if (!k) return;
     const t = toetsenVan(k).find(x => x.id === String(req.body.toetsId || ''));
-    const w = t && t.werk[String(req.body.leerling || '')];
+    const w = t && eigenVeld(t.werk, req.body.leerling);
     if (!t || t.soort !== 'mo' || !w) return res.status(404).json({ error: 'Neem eerst het mondeling af via /toets/mo.' });
     const goed = Number(req.body.goed);
     if (!(goed >= 0 && goed <= w.vragen.length)) return res.status(400).json({ error: 'Aantal goed is 0 tot ' + w.vragen.length + '.' });
@@ -105,7 +106,7 @@ module.exports = (sctx) => {
   router.post('/school/toets/cijfer', (req, res) => {
     const k = klasVan(req, res); if (!k) return;
     const t = toetsenVan(k).find(x => x.id === String(req.body.toetsId || ''));
-    const w = t && t.werk[String(req.body.leerling || '')];
+    const w = t && eigenVeld(t.werk, req.body.leerling);
     if (!t || !vw.isKlaar(w, nu())) return res.status(404).json({ error: 'Deze leerling heeft de toets nog niet af.' });
     const cijfer = req.body.cijfer != null ? Number(req.body.cijfer) : voorstel(w.goed, w.vragen.length);
     if (!(cijfer >= 1 && cijfer <= 10)) return res.status(400).json({ error: 'Een cijfer is van 1 t/m 10.' });

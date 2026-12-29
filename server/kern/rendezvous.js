@@ -2,6 +2,7 @@
 module.exports = ({ db, save, crypto, codenaamVan, anthropic, notify, accounts, leeftijdVan, tableZet, handleVanPin, sociaalRate,
   connectionBlocking, media, sseToCustomer, connectionMediaTicketSecret, partnerSuppliers, partnerBookings }) => {
   const Projection = require('./connection-projection');
+  const { eigenVeld } = require('./util');
   const nu = () => new Date().toISOString();
   const { ontmoetPoort } = require('./ontmoetpoort').maakOntmoetpoort({ accounts, leeftijdVan });
   const mag = key => ontmoetPoort(key, 'Rendez-vous');
@@ -26,7 +27,8 @@ module.exports = ({ db, save, crypto, codenaamVan, anthropic, notify, accounts, 
     Projection, partnerSuppliers, partnerBookings
   });
   /* Blokkeren werkt in beide richtingen en over beide producten. */
-  const geblokkeerd = (r, a, b) => !!((r.blokkades[a] && r.blokkades[a][b]) || (r.blokkades[b] && r.blokkades[b][a])
+  const heeftGeblokkeerd = (r, a, b) => eigenVeld(eigenVeld(r.blokkades, a), b);
+  const geblokkeerd = (r, a, b) => !!(heeftGeblokkeerd(r, a, b) || heeftGeblokkeerd(r, b, a)
     || (connectionBlocking && connectionBlocking.isGeblokkeerd(a, b)));
   // hoofdletterongevoelige overlap, met oorspronkelijke schrijfwijze
   function gedeeld(a, b) {

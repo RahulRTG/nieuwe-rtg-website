@@ -8,6 +8,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { startServer, stop, keurLidGoed } = require('./helper');
+const { huiskwartaal } = require('./lib/huisperiode');
 
 function api(base, pad, body, token) {
   const h = { 'Content-Type': 'application/json' };
@@ -249,8 +250,7 @@ test('6. het kantoor is alleen voor het rijk: partner en anoniem komen er niet i
    (kern/fiscaal/btwtelling.js): een inspecteur die anders rekent dan de aangever
    vindt altijd een verschil, en dan zegt een verschil niets meer. */
 test('7. de aansluiting zet het factuurregister naast wat er is aangegeven', async () => {
-  const nu = new Date();
-  const periode = nu.getUTCFullYear() + 'K' + (Math.floor(nu.getUTCMonth() / 3) + 1);
+  const periode = huiskwartaal();
 
   // de zaak factureert en maakt zijn aangifte op over het lopende kwartaal
   await api(base, '/api/supplier/facturen/maak',
@@ -296,8 +296,7 @@ test('8. een periode die niet bestaat wordt geweigerd, en het rijk is de enige l
    dat ze achter het rijk hangen, en dat de weigering van de motor er echt
    doorheen komt in plaats van een lege 200. */
 test('9. de naheffing hangt achter het rijk, en de weigering komt er ongeschonden uit', async () => {
-  const nu = new Date();
-  const lopend = nu.getUTCFullYear() + 'K' + (Math.floor(nu.getUTCMonth() / 3) + 1);
+  const lopend = huiskwartaal();
 
   // over een LOPEND tijdvak valt niets na te heffen: er is nog niets te laat
   const teVroeg = await api(base, '/api/overheid/bd/naheffing/maak', { periode: lopend, code: 'KIKUNOI' }, rijk);

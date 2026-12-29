@@ -17,6 +17,7 @@
    gebeurt hooguit een keer per dag per onderwerp, want een herinnering die
    drie keer komt, wordt een herinnering die niemand meer leest. */
 const vertaal = require('../translate');
+const { kanSleutel, NAAM_KAN_NIET } = require('../kern/util');
 const { isKlaar } = require('../kern/toetsvoorwaarden');
 
 module.exports = (sctx) => {
@@ -136,21 +137,24 @@ module.exports = (sctx) => {
   /* ---------- het vakgroepgesprek ----------
      Een draadje per vak of team, voor het personeel onderling. Bewust apart
      van de klasberichten: een leraar die met collega's overlegt, doet dat niet
-     in de lijn met de ouders. */
+     in de lijn met de ouders. Een draadje ontstaat met het eerste bericht en niet
+     door te kijken: het scherm opent deze route bij elk bezoek. */
   router.post('/school/vakgroep', (req, res) => {
     const g = poort(req, res); if (!g) return;
     const vak = schoon(req.body.vak, 40);
     if (!vak) return res.status(400).json({ error: 'Welk vak of team?' });
-    const groepen = g.sch.vakgroepen || (g.sch.vakgroepen = {});
-    const groep = groepen[vak] || (groepen[vak] = { vak, berichten: [] });
     const tekst = schoon(req.body.tekst, 1000);
     if (tekst) {
+      if (!kanSleutel(vak)) return res.status(400).json({ error: NAAM_KAN_NIET });
+      const groepen = g.sch.vakgroepen || (g.sch.vakgroepen = {});
+      const groep = groepen[vak] || (groepen[vak] = { vak, berichten: [] });
       groep.berichten.unshift({ id: rid(4), tekst, van: g.p.naam, at: nu() });
       groep.berichten = groep.berichten.slice(0, 300);
       save();
     }
-    res.json({ ok: true, vak, berichten: groep.berichten.slice(0, 50),
-      vakken: Object.keys(groepen) });
+    const groep = eigenVeld(g.sch.vakgroepen, vak);
+    res.json({ ok: true, vak, berichten: groep ? groep.berichten.slice(0, 50) : [],
+      vakken: [...new Set([...Object.keys(g.sch.vakgroepen || {}), vak])] });
   });
 
   return { herinneringen };

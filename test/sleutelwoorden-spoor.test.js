@@ -142,7 +142,8 @@ test('er staat nergens in het spoor een woord, en nergens wat er als naam is ing
   const alles = JSON.stringify(spoor());
   assert.ok(spoor().length >= 5);
   for (const w of [...WOORDEN, 'tulpen', 'narcis', 'violen', LID, TWEE, SPOOK]) assert.ok(!alles.includes(w), w);
-  assert.deepEqual([...new Set(spoor().flatMap(r => Object.keys(r)))].sort(), ['at', 'hash', 'ip', 'kanaal', 'nr', 'ok', 'vorige', 'wie']);
+  assert.deepEqual([...new Set(spoor().flatMap(r => Object.keys(r)))].sort(), ['at', 'hash', 'id', 'ip', 'kanaal', 'nr', 'ok', 'vorige', 'wie']);
+  for (const r of spoor()) assert.match(r.id, /^[0-9a-f]+$/, 'een willekeurig nummer van de regel, geen verwijzing naar iemand');
 });
 
 /* Twee weigeringen NA goede woorden: uit dienst gemeld, en een account dat er

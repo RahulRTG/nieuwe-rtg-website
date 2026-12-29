@@ -58,8 +58,8 @@ module.exports = (ctx) => {
       '<text x="160" y="160" font-family="Arial,sans-serif" font-size="16" fill="#ffffff" text-anchor="middle" opacity="0.7">' + (t.label || '') + '</text></svg>';
     return 'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64');
   };
-  /* Elke zaak een Salon-profiel. Dit staat apart en wordt door index.js OOK NA
-     het laatste zaai-deel nog een keer gedraaid, en dat is geen netheid maar een
+  /* Elke voorbeeldzaak een Salon-profiel; een echte zaak schrijft het hare zelf.
+     Index.js draait dit NA het laatste zaai-deel, en dat is geen netheid maar een
      reparatie: deel8 en deel9 zetten hun zaken pas hierna neer, dus die kregen
      nooit een bio en een foto. En zonder die twee is een zaak voor leden
      onzichtbaar (salonZichtbaar in server.js) -- ze stonden dus wel in de
@@ -67,12 +67,12 @@ module.exports = (ctx) => {
      Zeventien genres leken daardoor leeg terwijl de partners er gewoon waren. */
   ctx.salonProfielen = function salonProfielen() {
     for (const s of db.data.suppliers) {
+      if (!s.geseed) continue;
       if (!s.salon) s.salon = { bio: '', foto: null, volgers: [], sinds: new Date().toISOString() };
       if (!s.salon.bio) s.salon.bio = SALON_BIO[s.type] || 'RTG-partner. Volg ons op De Salon voor aanbod en folders.';
       if (!s.salon.foto && !(s.photos && s.photos.length)) s.salon.foto = salonFotoVoor(s);
     }
   };
-  ctx.salonProfielen();
 
   /* De livegang-schoonmaak stond hier en is verhuisd naar ./index.js, naar NA
      het laatste zaai-deel. Reden: precies dezelfde als die van salonProfielen

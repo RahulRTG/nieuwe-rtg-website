@@ -85,11 +85,11 @@ router.post('/gezin/profiel/wijzig', async (req, res) => {
   if (req.body.avatar != null) p.avatar = schoonAvatar(req.body.avatar);
   if (req.body.kleur != null) p.kleur = schoonKleur(req.body.kleur);
   if (req.body.geboortedatum != null) {
-    if (req.body.geboortedatum === '') { delete p.geboren; }
+    if (req.body.geboortedatum === '') { actualiseerGroep(p); delete p.geboren; }
     else {
       const geboorte = geboorteInfo(req.body.geboortedatum);
       if (!geboorte) return res.status(400).json({ error: 'Vul een geldige geboortedatum in.' });
-      p.geboren = geboorte.datum; p.groep = groepVanLeeftijd(geboorte.leeftijd);
+      p.geboren = geboorte.datum;
     }
   }
   if (req.body.groep != null && !p.geboren) { const gg = schoonGroep(req.body.groep); if (gg) p.groep = gg; else delete p.groep; }
@@ -117,7 +117,7 @@ router.post('/gezin/profiel/verwijder', (req, res) => {
   const g = gezinVan(req, res); if (!g) return;
   const beheerder = beheerderVan(g, req, res); if (!beheerder) return;
   const id = String(req.body.profielId || '');
-  const p = g.profielen[id];
+  const p = eigenVeld(g.profielen, id);
   if (!p) return res.status(404).json({ error: 'Profiel niet gevonden.' });
   if (p.rol === 'beheerder' && Object.values(g.profielen).filter(x => x.rol === 'beheerder').length <= 1)
     return res.status(400).json({ error: 'De laatste beheerder kan niet worden verwijderd.' });
@@ -131,7 +131,7 @@ router.post('/gezin/bericht', (req, res) => {
   if (!p) return res.status(403).json({ error: 'Log opnieuw in bij je gezin.' });
   const tekst = schoon(req.body.tekst, 800);
   if (!tekst) return res.status(400).json({ error: 'Schrijf een bericht.' });
-  const naar = req.body.naar && g.profielen[req.body.naar] ? req.body.naar : 'allen';
+  const naar = eigenVeld(g.profielen, req.body.naar) ? req.body.naar : 'allen';
   const soort = ['reis', 'hulp'].includes(req.body.soort) ? req.body.soort : 'bericht';
   const b = { id: rid(3), van: p.id, vanNaam: p.naam, vanAvatar: p.avatar, naar, soort, tekst: encS(tekst), at: nu(), gelezenDoor: [p.id] };
   if (!g.berichten) g.berichten = [];

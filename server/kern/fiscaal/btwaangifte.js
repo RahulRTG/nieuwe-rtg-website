@@ -30,13 +30,14 @@
 
 const { maakBtwTelling, periodeVak } = require('./btwtelling');
 const { zekerheid } = require('./zekerheid');
+const { datumIn } = require('../tijdzone');
 
 const tussenstand = (vak) => 'De periode loopt nog tot en met ' + vak.tot +
   '. Dit is een tussenstand; indienen kan pas als de periode voorbij is.';
 
 function maakBtwAangifte({ db, save, crypto, nu }) {
   const tijd = nu || (() => new Date().toISOString());
-  const vandaag = () => tijd().slice(0, 10);
+  const vandaag = () => datumIn(tijd()); // de dag die ook op de facturen staat
   const { telFacturen, tarievenPerTarief, controleerRegister } = maakBtwTelling({ db });
 
   const eigen = require('../eigencollectie')({ db, domein: 'kern/fiscaal/btwaangifte', bezit: { btwAangiftes: 'lijst' } });

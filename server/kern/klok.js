@@ -7,6 +7,7 @@
    De veegtimer kijkt elke 15 seconden en is unref'd: hij houdt geen
    test of afsluitend proces wakker. */
 const tijdzone = require('./tijdzone');
+const { klokbeurt } = require('../lib/klokbeurt');
 
 const MAX_WEKKERS = 20;
 const MAX_TIMERS = 10;
@@ -70,26 +71,33 @@ function maakKlok({ db, save, crypto, schoon, sseToCustomer, sendPushToUser }) {
   }
 
   /* ---- de veegtimer: de server is de klok ---- */
+  function regelsVan(nu) {
+    const { hhmm, datum: vandaag, dag } = tijdzone.huis(nu); // een wekker gaat af op de klok van het lid, niet op die van de container
+    return { vandaag,
+      wekkerAf: w => w.aan && w.tijd === hhmm && w.laatstAf !== vandaag && (!w.dagen.length || w.dagen.includes(dag)),
+      timerAf: t => !t.af && !(Date.parse(t.eindOp) > Date.now()) };
+  }
+  /* Moet er nu iets af? Alleen kijken: dit loopt elke 15 seconden over alle leden, en pas als het
+     antwoord ja is komt er een beurt die iets vastlegt (../lib/klokbeurt.js). */
+  function ietsAf() {
+    const { wekkerAf, timerAf } = regelsVan(new Date());
+    return Object.values(db.data.klok || {}).some(b => (b.wekkers || []).some(wekkerAf) || (b.timers || []).some(timerAf));
+  }
   function veeg() {
-    const nu = new Date();
-    const hier = tijdzone.huis(nu); // een wekker gaat af op de klok van het lid, niet op die van de container
-    const hhmm = hier.hhmm;
-    const vandaag = hier.datum;
-    const dag = hier.dag;
+    const { vandaag, wekkerAf, timerAf } = regelsVan(new Date());
     let anders = false;
     for (const k of Object.keys(db.data.klok || {})) {
       const key = k.replace(/^lid:/, '');
       const b = db.data.klok[k];
       for (const w of b.wekkers || []) {
-        if (!w.aan || w.tijd !== hhmm || w.laatstAf === vandaag) continue;
-        if (w.dagen.length && !w.dagen.includes(dag)) continue;
+        if (!wekkerAf(w)) continue;
         w.laatstAf = vandaag;
         if (!w.dagen.length) w.aan = false;   // een losse wekker gaat een keer af
         anders = true;
         meldKloksignaal(key, { kind: 'wekker', id: w.id, titel: 'Wekker', tekst: w.label || ('Het is ' + w.tijd + '.') });
       }
       for (const t of b.timers || []) {
-        if (t.af || Date.parse(t.eindOp) > Date.now()) continue;
+        if (!timerAf(t)) continue;
         t.af = true;
         anders = true;
         meldKloksignaal(key, { kind: 'timer', id: t.id, titel: 'Timer', tekst: t.label || 'De timer is afgelopen.' });
@@ -97,7 +105,7 @@ function maakKlok({ db, save, crypto, schoon, sseToCustomer, sendPushToUser }) {
     }
     if (anders) save();
   }
-  const timer = setInterval(veeg, 15000);
+  const timer = setInterval(() => klokbeurt('klok', veeg, { als: ietsAf }), 15000);
   if (timer.unref) timer.unref();
 
   return { klokLijst, klokWekker, klokTimer, klokVeeg: veeg };

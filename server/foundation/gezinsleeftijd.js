@@ -16,8 +16,8 @@ const GROEP_INFO = {
 };
 /* De geboortedatum is de bron van de leeftijdspas. Een eenmaal gekozen
    groep mag niet jarenlang blijven hangen: op een verjaardag rekent iedere
-   sessie de groep opnieuw uit. Voor oude profielen zonder geboortedatum blijft
-   p.groep bestaan, maar zo'n profiel krijgt geen bevestigde leeftijdspas. */
+   sessie de groep opnieuw uit (groepVan). Voor oude profielen zonder geboortedatum
+   blijft p.groep bestaan, maar zo'n profiel krijgt geen bevestigde leeftijdspas. */
 function geboorteInfo(v, vandaag = klokDatum()) {
   const tekst = String(v || '').slice(0, 10);
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(tekst);
@@ -38,12 +38,16 @@ function groepVanLeeftijd(leeftijd) {
   if (leeftijd < 22) return 'jong';
   return 'volw';
 }
-function actualiseerGroep(p) {
-  if (!p) return null;
-  const info = geboorteInfo(p.geboren);
-  if (info) p.groep = groepVanLeeftijd(info.leeftijd);
-  return info;
+/* LEZEN REKENT, SCHRIJVEN LEGT VAST. Elke lezer zette de groep op het profiel. Op de
+   dag dat een kind een groep opschuift veranderde zo elke blik op het gezin een
+   gegeven dat niemand bewaarde, en in productie weigert de opslag dan het antwoord:
+   de rest van het gezin kwam er die dag niet in. Wie iets wil weten vraagt groepVan;
+   actualiseerGroep is voor de route die het profiel toch al bewaart. */
+function groepVan(p) {
+  const info = p ? geboorteInfo(p.geboren) : null;
+  return info ? groepVanLeeftijd(info.leeftijd) : schoonGroep(p && p.groep);
 }
+function actualiseerGroep(p) { const groep = groepVan(p); if (groep) p.groep = groep; }
 const magSolliciteren = groep => groep === 'jong' || groep === 'volw';
 const groepLeeftijd = groep => (GROEP_INFO[groep] || {}).vanaf; // ondergrens voor de vacature-filter
 /* Beschermd profiel (15 jaar of jonger, of rol kind): de open vriendenlaag is
@@ -52,7 +56,7 @@ const groepLeeftijd = groep => (GROEP_INFO[groep] || {}).vanaf; // ondergrens vo
    blijft altijd werken (dat is de aparte gezinslaag). We kennen alleen de
    leeftijdsgroep, niet de exacte leeftijd, dus de hele tienergroep (12 t/m 15)
    valt eronder: liever een 15-jarige te streng dan een 12-jarige te los. */
-const isBeschermd = p => { if (!p) return false; actualiseerGroep(p); return p.rol === 'kind' || ['mini', 'kind', 'tiener'].includes(p.groep); };
+const isBeschermd = p => !!p && (p.rol === 'kind' || ['mini', 'kind', 'tiener'].includes(groepVan(p)));
 function schoonGroep(v) { return GROEPEN.includes(v) ? v : null; }
-  return { GROEPEN, GROEP_INFO, geboorteInfo, groepVanLeeftijd, actualiseerGroep, magSolliciteren, groepLeeftijd, isBeschermd, schoonGroep };
+  return { GROEPEN, GROEP_INFO, geboorteInfo, groepVanLeeftijd, groepVan, actualiseerGroep, magSolliciteren, groepLeeftijd, isBeschermd, schoonGroep };
 };

@@ -34,6 +34,7 @@
 
 const KANAAL = 'rtg_kv';
 const { voegBijzonderSamen } = require('./verzoekbijzonder');
+const { onthoud } = require('./verzoekbasis');
 
 module.exports = maakSchrijflanen;
 /* De kanaalnaam hangt aan de fabriek zelf: ./index.js heeft hem nodig voor de
@@ -52,9 +53,10 @@ function maakSchrijflanen(ctx, laatsteSchrijf) {
           delete dataNu[k];
           laatsteJson.delete(k);
         } else {
-          if (Object.hasOwn(dataNu, k) && r.j !== r.voor) {
+          let kent = r.j === r.voor; // wat er in het geheugen staat, komt uit precies deze stand (./verzoekbasis.js)
+          if (Object.hasOwn(dataNu, k) && !kent) {
             const hun = JSON.parse(r.j);
-            if (JSON.stringify(dataNu[k]) === r.voor) dataNu[k] = hun;
+            if (JSON.stringify(dataNu[k]) === r.voor) { dataNu[k] = hun; kent = true; }
             else {
               const basis = r.voor === undefined ? undefined : JSON.parse(r.voor);
               const bijzonder = voegBijzonderSamen(k, basis, dataNu[k], hun);
@@ -64,6 +66,7 @@ function maakSchrijflanen(ctx, laatsteSchrijf) {
             }
           }
           laatsteJson.set(k, r.j);
+          if (kent) onthoud(dataNu[k], r.j);
           laatsteSchrijf.set(k, Date.now());
         }
         toegepast.set(k, r.ver);

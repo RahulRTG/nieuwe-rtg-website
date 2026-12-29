@@ -1,6 +1,7 @@
 /* Duurzame provider-inbox: identificeert en ontdubbelt een melding voordat
    zij de bestaande status- en afhandelpoorten aanroept. Geen betaalprovider
    starten, geen restitutie uitvoeren en geen eigen financiële toestand. */
+const { eigenVeld } = require('../util');
 module.exports = (ctx) => {
   const { meldingenVan, doos, save, nuIso, handelAf, pasProviderToe, providerProof, log } = ctx;
   async function providerMelding(invoer) {
@@ -21,7 +22,7 @@ module.exports = (ctx) => {
        andere betaling raken. Wijst het provider-id naar een ander record dan
        de referentie, dan raakt deze melding geen van beide en staat het
        conflict in de inbox. */
-    const opReferentie = invoer.referentie ? doos()[String(invoer.referentie)] : null;
+    const opReferentie = invoer.referentie ? eigenVeld(doos(), invoer.referentie) : null;
     const opProviderId = invoer.providerId ? Object.values(doos()).find(x =>
       x.providerId === invoer.providerId || x.providerPaymentId === invoer.providerId) : null;
     if (opReferentie && opProviderId && opReferentie !== opProviderId) {

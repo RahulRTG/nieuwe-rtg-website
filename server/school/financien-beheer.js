@@ -8,6 +8,7 @@
    kantinesaldo weigert geen eten -- het verschil wordt een factuur, en die
    factuur sluit op zijn beurt niemand ergens van uit. Elk antwoord zegt dat
    erbij, zodat een koppelend systeem het niet zelf kan verzinnen. */
+const { kanSleutel, NAAM_KAN_NIET } = require('../kern/util');
 module.exports = (sctx) => {
   const { router, save, rid, nu, schoon, eigenVeld, poort, leerlingLijst,
     facturen: FAC, naarCenten, openBedrag: open, NOOIT } = sctx;
@@ -52,6 +53,7 @@ module.exports = (sctx) => {
     const id = schoon(req.body.id, 30) || rid(4);
     const naam = schoon(req.body.naam, 60);
     if (!naam) return res.status(400).json({ error: 'Geef het budget een naam (de afdeling of het doel).' });
+    if (!kanSleutel(id)) return res.status(400).json({ error: NAAM_KAN_NIET });
     const b = BUD(g.sch)[id] || (BUD(g.sch)[id] = { id, naam, centen: 0, besteed: 0, boekingen: [], at: nu() });
     b.naam = naam;
     if (req.body.bedrag != null) b.centen = naarCenten(req.body.bedrag);

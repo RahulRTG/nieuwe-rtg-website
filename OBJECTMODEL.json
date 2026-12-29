@@ -2,10 +2,10 @@
   "uitleg": "Gemeten met scripts/objectmodel.js; de vraag en de methode staan in de kop van dat bestand en in DEVELOPERCLOUD.md par. 2. Een gedeelde NAAM is geen gedeelde BETEKENIS: dit wijst kandidaten aan, een mens beslist.",
   "vastgelegd": "2026-12-29",
   "gemeten": {
-    "bestanden": 3770,
-    "vormen": 2395,
-    "velden": 3159,
-    "modules": 1281,
+    "bestanden": 3758,
+    "vormen": 2382,
+    "velden": 3151,
+    "modules": 1275,
     "domeinen": 393,
     "envelopDrempel": 24,
     "envelop": 36,
@@ -209,18 +209,6 @@
       ]
     },
     {
-      "veld": "vraag",
-      "domeinen": 17,
-      "waar": [
-        "kern/aanmeldingen",
-        "kern/beraad",
-        "kern/command",
-        "kern/commerce",
-        "kern/leren",
-        "kern/livinglab"
-      ]
-    },
-    {
       "veld": "icon",
       "domeinen": 17,
       "waar": [
@@ -281,15 +269,15 @@
       ]
     },
     {
-      "veld": "aan",
+      "veld": "vraag",
       "domeinen": 16,
       "waar": [
-        "kern/afdelingen",
+        "kern/aanmeldingen",
+        "kern/beraad",
         "kern/command",
-        "kern/geldbeleid",
-        "kern/klok",
-        "kern/lidboard",
-        "kern/luchthaven"
+        "kern/commerce",
+        "kern/leren",
+        "kern/livinglab"
       ]
     },
     {
@@ -329,6 +317,18 @@
       ]
     },
     {
+      "veld": "aan",
+      "domeinen": 15,
+      "waar": [
+        "kern/afdelingen",
+        "kern/command",
+        "kern/geldbeleid",
+        "kern/klok",
+        "kern/lidboard",
+        "kern/luchthaven"
+      ]
+    },
+    {
       "veld": "klaar",
       "domeinen": 15,
       "waar": [
@@ -362,18 +362,6 @@
         "kern/command",
         "kern/commercie",
         "kern/concern"
-      ]
-    },
-    {
-      "veld": "opties",
-      "domeinen": 15,
-      "waar": [
-        "kern/autoverkoop",
-        "kern/commerce",
-        "kern/concern",
-        "kern/eten",
-        "kern/gast",
-        "kern/horeca"
       ]
     },
     {
@@ -494,6 +482,18 @@
         "kern/command",
         "kern/concern",
         "kern/leerhuis"
+      ]
+    },
+    {
+      "veld": "opties",
+      "domeinen": 14,
+      "waar": [
+        "kern/autoverkoop",
+        "kern/commerce",
+        "kern/concern",
+        "kern/eten",
+        "kern/gast",
+        "kern/horeca"
       ]
     },
     {

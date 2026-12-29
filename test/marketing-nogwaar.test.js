@@ -21,6 +21,7 @@ const nogWaar = require('../server/kern/marketing/nogwaar');
 const telling = require('../server/kern/marketing/telling');
 const { euro, dag, bedragenIn, dagenIn } = require('../server/kern/marketing/woorden');
 const { vervallen } = require('../server/kern/marketing/finance');
+const { datumIn } = require('../server/kern/tijdzone');
 
 const NU = Date.parse('2026-12-22T10:00:00Z');
 /* De reden waarom een herinnering of klusbericht niet gaat, of null als het mag. */
@@ -135,7 +136,7 @@ test('5. betaalt de klant een deel terwijl het voorstel wacht, dan gaat het oude
 
   const alles = herinnerd(boek('6'), (f) => f.doe('betwisting', 12000));
   assert.match(alles.r.voorstel.uitgangReden, /niets meer vervallen/);
-  const werkos = herinnerd(boek('7'), (f, w) => { f.f.herinneringen = [{ datum: require('../server/kern/tijdzone').datumIn(new Date(w.op)) }]; });
+  const werkos = herinnerd(boek('7'), (f, w) => { f.f.herinneringen = [{ datum: datumIn(new Date(w.op)) }]; });
   assert.match(werkos.r.voorstel.uitgangReden, /ging op \d+-\d+-\d{4} al een herinnering uit via Werk OS/);
   assert.deepEqual([...alles.klaargezet, ...werkos.klaargezet], []);
 });

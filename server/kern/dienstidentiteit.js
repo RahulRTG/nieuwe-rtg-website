@@ -22,6 +22,7 @@
 const envelop = require('./envelop');
 const haak = require('./kosten/haak');
 const frame = require('../opzet/verzoekframe');
+const { voer } = require('../db/achtergrondverzoek');
 
 const DIENSTEN = Object.freeze({
   bewaarveger: 'wist dossiers en posities na hun bewaartermijn (AVG)',
@@ -50,12 +51,18 @@ const zonderCijferreeks = (id) => String(id).replace(/[\d\s.-]{4}(?=[\d\s.-])/g,
    NULCONTEXT -- een timer die ooit binnen een verzoek werd gezet, erft dat
    verzoek niet -- in een eigen verzoekframe met actor `dienst:<naam>`, en zijn
    kosten landen op de drager `dienst:<naam>` en niet op `huis`: apart per
-   dienst, in de wereld van het huis. Het frame komt uit opzet/verzoekframe.js. */
-function alsDienst(naam, fn) {
+   dienst, in de wereld van het huis. Het frame komt uit opzet/verzoekframe.js.
+
+   HIJ LEGT ZELF VAST (../db/achtergrondverzoek.js) en geeft daarom een belofte
+   terug: pas als die klaar is, staat zijn werk vast. Een klok die hem aanroept
+   vangt haar fouten met `nooitStil` uit ../lib/klokbeurt.js. `eigenVastlegging`
+   is voor een dienst die zijn transacties zelf voert: de bewaarveger (de
+   identiteitskluis), het taalmodel en de PR-klok. */
+function alsDienst(naam, fn, { eigenVastlegging = false } = {}) {
   if (!Object.prototype.hasOwnProperty.call(DIENSTEN, naam)) throw new Error('dienstidentiteit: onbekende dienst ' + naam);
   return frame.achtergrond('dienst', { actor: { sleutel: actorVan(naam), deur: 'dienst', identiteit: 'bewezen' },
     drager: haak.drager('dienst', naam), herkomst: 'dienst' }, () =>
-    envelop.inKeten(envelop.alsStart(envelop.maak({ kanaal: 'dienst', actor: actorVan(naam), classificatie: 'intern' })), fn));
+    envelop.inKeten(envelop.alsStart(envelop.maak({ kanaal: 'dienst', actor: actorVan(naam), classificatie: 'intern' })), () => (eigenVastlegging ? fn() : voer(fn))));
 }
 
 /* Een gekoppeld toestel. De id is die van het toestel en niet die van het lid:

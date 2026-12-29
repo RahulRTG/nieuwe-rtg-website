@@ -225,14 +225,23 @@ test('3. een getripte lastafworp dooft vanzelf, ook bij een nieuwe meting zonder
   } finally { klok.terug(); }
 });
 
-test('3b. het middleware-pad dooft een verlopen lastafworp ook zonder meting', () => {
-  const { w, W } = opzet();
+test('3b. het middleware-pad laat een verlopen lastafworp ook zonder meting door, en schrijft zelf niets', () => {
+  const { db, w, W, saves } = opzet();
   assert.equal(w.lastAfworpActief(), false);
+  assert.equal('wacht' in db.data, false, 'de vraag van het schild legt de opslag niet aan');
   w.zetLastafworp(true);
   assert.equal(w.lastAfworpActief(), true);
   W().lastafworp.tot = Date.now() - 1;
+  const saveStand = saves(), opslagStand = JSON.stringify(db.data);
   assert.equal(w.lastAfworpActief(), false, 'een verlopen reflex mag het verkeer niet blijven weigeren');
-  assert.equal(W().lastafworp.actief, false);
+  /* Dit pad loopt bij elk verzoek van buiten. Zette het de reflex hier uit zonder
+     save(), dan weigerde PostgreSQL dat verzoek: elke bezoeker kreeg een 500 tot de
+     eerstvolgende meting. De meetlus zet hem uit, en die slaat het ook op. */
+  assert.equal(JSON.stringify(db.data), opslagStand, 'de vraag verandert niets');
+  assert.equal(saves(), saveStand);
+  w.meet();
+  assert.equal(W().lastafworp.actief, false, 'de eerstvolgende meting zet hem uit');
+  assert.ok(saves() > saveStand, 'en bewaart dat');
   // een actieve lastafworp zonder einde blijft actief (handmatig gezet zonder tot)
   W().lastafworp = { actief: true };
   assert.equal(w.lastAfworpActief(), true);

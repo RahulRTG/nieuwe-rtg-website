@@ -42,7 +42,7 @@ module.exports = ({ anthropic, netwerk, inzicht, codenaamVan }) => {
      staan als tabel zodat er geen drie bijna-gelijke functies ontstaan die
      langzaam uit elkaar lopen. `stof` levert wat het model te zien krijgt --
      altijd via de zichtbaarheidslaag, nooit rechtstreeks uit de opslag. */
-  const LENZEN = {
+  const LENZEN = { __proto__: null,
     netwerk: {
       /* `ai.netwerk` en niet `netwerk.analyse`: dat tweede is de KALE vraag
          (wie kan mij introduceren, een som op de graaf), dit is Rahul die

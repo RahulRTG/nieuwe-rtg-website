@@ -365,7 +365,7 @@ worden -- door de school, door ons, door een toezichthouder.
 | Een les rondt zichzelf niet af | bevestiging en naam verplicht, anders 400 | **ja**, met mutatie beproefd |
 | Een lesverslag draagt alleen de telling | vaste lijst velden, op de opslag getoetst | **ja**, met mutatie beproefd |
 | Een vervanger ziet geen zorgdossier | de vorm van de briefing ligt vast | **ja**, met mutatie beproefd |
-| Een waarneming verloopt | de klas-poort weigert een verlopen waarnemer | **ja** (`test/instap.test.js`) |
+| Een waarneming verloopt | na de einddatum staat een invaller overal buiten; de klas zonder docent staat op het dashboard | **ja** (`test/instap.test.js`), met de klok vooruit |
 | Een nieuwe docent krijgt er nooit meer dan vijf | alle standen nagerekend, geen afkapgrens | **ja**, met mutatie beproefd |
 | Een taalvak kan nooit volledig vertaald | het maximum staat in de kern, niet in een instelling | **ja**, met mutatie beproefd |
 | Een teruggezette keuze wordt gemeld | het antwoord noemt het vak en de reden | **ja**, met mutatie beproefd |
@@ -603,10 +603,18 @@ zorgveld bij zetten laat een toets zakken.
 
 **Een waarneming verloopt vanzelf.** Een overname zonder einddatum is een tweede
 vaste leraar via de achterdeur: ze begint als "even invallen bij ziekte" en
-staat er een half jaar later nog. Veertien dagen als de aanvrager niets zegt,
-negentig als maximum, en de klas-poort laat een verlopen waarnemer er niet meer
-in. Die regel staat op één plek (`school/waarneming.js`), want hij wordt op twee
-plaatsen gebruikt en een begrip met twee kopieën loopt uit elkaar.
+staat er een half jaar later nog. Veertien dagen als niemand iets zegt, negentig
+als maximum; personeelszaken kiest de termijn op het scherm. Wie er nu voor de
+klas staat, staat op één plek (`school/waarneming.js`). De poort van de klas, het
+belkanaal, het beginscherm, de werkdruk, de briefing, de online les en het
+dashboard vragen het daar: na de einddatum staat een invaller overal buiten.
+
+**Dat een vervanging vanzelf stopt, mag niet ongemerkt gaan.** Het dashboard
+meldt een klas zonder docent: nu, of vanaf drie dagen voordat de lopende
+vervanging stopt terwijl de eigen docent er dan nog niet is. Een docent die van
+school is telt als afwezig, en een vervanger die zelf ziek is telt niet als
+vervanger. Het noemt de klas en de datum, en niet wie er afwezig is of waarom.
+Verlof zonder einddatum loopt door tot de docent zelf zegt dat hij er weer is.
 
 **Vijf dingen is geen afkapgrens maar een eigenschap.** De nieuwe docent krijgt
 hoogstens vijf stappen omdat er maar vijf dingen tegelijk waar kunnen zijn --

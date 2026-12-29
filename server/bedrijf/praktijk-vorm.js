@@ -30,6 +30,9 @@ function aanbod(b) {
     prijswijze: b.prijswijze, bedragMinor: b.prijswijze === 'kosteloos' ? 0 :
       (b.prijswijze === 'vast' ? b.bedragMinor : null), locatie: tekst(b.locatie, 120), actief: true };
 }
+/* Wie Dagelijks werk mag zien. Een ander scherm dat er iets uit overneemt (./klant.js)
+   vraagt hetzelfde: anders is dat scherm de achterdeur. */
+const magWerktafel = g => !g.alleenLezen && !g.l.extern && ['project', 'klant'].every(r => g.rechten.includes(r));
 function project(w, id) {
   const p = pak(w.projecten, id);
   return p && details(w, p) ? p : null;
@@ -58,4 +61,4 @@ function beeld(w, b = {}) {
     })),
     grenzen: 'Intern werkoverzicht. Bedragen zijn afspraken, geen betaalbewijs. Aanbod wordt niet automatisch openbaar.' };
 }
-module.exports = { SOORTEN, PROFIELEN, pak, tekst, fout, datum, prijs, profiel, aanbod, project, details, beeld };
+module.exports = { SOORTEN, PROFIELEN, pak, tekst, fout, datum, prijs, profiel, aanbod, magWerktafel, project, details, beeld };

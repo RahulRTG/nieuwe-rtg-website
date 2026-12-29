@@ -11,6 +11,7 @@
    keukenminuten voor een bestelling die buiten de zone valt, en dan knijpt de
    rem een keuken dicht voor een rit die nooit gaat rijden. */
 'use strict';
+const { werkStaat } = require('../../db/blijvend');
 
 module.exports = (kern) => {
   const { app, auth, schoon, findSupplier, horeca, orderlaag, buitenshuis, bezorglaag, beleid, stuur, naad } = kern;
@@ -43,7 +44,8 @@ module.exports = (kern) => {
   };
 
   // de promotiecode: rem op raden en de atomaire claim (./korting-buiten.js)
-  const { lidVan, geremd, telMislukt, claimVoor } = require('./korting-buiten')({ kern, korting });
+  const { lidVan, geremd, telMislukt, claimVoor, zetKorting } = require('./korting-buiten')({ kern, korting });
+  const { herhaling, zetBetaalwijze } = require('./herhaling-buiten')({ horeca, orderlaag, naad, betaalBuiten, save: kern.save });
 
   /* ---------- kan het hier bezorgd worden ----------
      Bewust ook te stellen VOORDAT er iets in het mandje zit: wie eerst een
@@ -82,6 +84,8 @@ module.exports = (kern) => {
     const s = zaakVan(req, res); if (!s) return;
     const b = req.body || {};
     const handle = handleVan(req);
+    // dezelfde knop nog eens gaat voor elke keuring hieronder: die is voor een nieuwe bestelling
+    if (herhaling(req, res, s, kanaal, handle)) return;
     if (geremd(req, res)) return;
 
     /* Eerst het HELE mandje en de zone, dan pas een rekening openen. Dezelfde
@@ -114,7 +118,7 @@ module.exports = (kern) => {
       kaartVan: id => buitenshuis.bestelProduct(kaart.find(x => x.id === id))
     });
     if (uit.error) { await claim.geefTerug(); return stuur(res, uit); }
-    if (uit.herhaald) return res.json(uit);
+    if (uit.herhaald && !(orderlaag.herhaling.vind(s.code, b.idem) || {}).half) return res.json(uit);
 
     /* Nu pas het tijdslot. Lukt dat niet, dan staat de bestelling er wel maar
        zonder tijd -- en het antwoord zegt welk slot wel kan. Terugdraaien van
@@ -125,6 +129,8 @@ module.exports = (kern) => {
       const minuten = Math.max(5, Math.min(120, (rek.regels || []).length * 5));
       slot = bezorglaag.reserveerSlot(s.code, { datum: b.datum, tijd: b.tijd, minuten });
       if (slot.error) {
+        orderlaag.herhaling.zetHalf(s.code, b.idem, true); // met een andere tijd maakt dezelfde knop haar af
+        werkStaat();
         return res.status(slot.status || 409).json(Object.assign({}, slot,
           { bestellingStaat: true, rekeningId: rek.id,
             let: 'Je bestelling staat klaar maar heeft nog geen tijd. Kies een ander tijdslot.' }));
@@ -146,17 +152,10 @@ module.exports = (kern) => {
       buitenshuis.zetAfhaal(rek, { datum: b.datum, tijd: b.tijd, opmerking: b.opmerking });
     }
     rek.fooiCenten = voorbeeld.fooiCenten || 0;
-    if (voorbeeld.kortingCenten) {
-      rek.kortingen = (rek.kortingen || []).filter(k => k.bron !== 'kortingscode');
-      rek.kortingen.push({ reden:'Kortingscode ' + voorbeeld.kortingscode, centen:voorbeeld.kortingCenten,
-        code:voorbeeld.kortingscode, bron:'kortingscode' });
-    }
+    zetKorting(rek, voorbeeld);
     rek.prijsversie = voorbeeld.prijsversie;
-    /* Bij betaling op locatie mag de keuken meteen aan de slag. Bij online
-       betalen blijft de bon achter de harde grendel tot de provider definitief
-       heeft bevestigd -- processing of authorized is nadrukkelijk niet genoeg. */
-    rek.betaalVoorkeur = b.betalingWijze === 'online' ? 'online' : 'ontvangst';
-    if (rek.betaalVoorkeur !== 'online') betaalBuiten.maakVrij(rek);
+    zetBetaalwijze(rek, b.betalingWijze); // en daarmee of de keuken al mag beginnen
+    orderlaag.herhaling.zetHalf(s.code, b.idem, false);
     orderlaag.audit(rek, { actor: handle, bron: 'gast', apparaat: schoon(b.apparaat, 40) || null,
       wat: kanaal, naar: (b.tijd || 'zonder tijd') });
     kern.save();

@@ -18,6 +18,8 @@
      -> "een controle die omvalt is een melding en geen stilte" ZAKT (RAAK)
    - stilzetten ook het journaal laten overslaan
      -> "stilzetten dempt het sein maar niet het spoor" ZAKT (RAAK)
+   - de meting van een lopend alarm weer in de opslag schrijven
+     -> "een blik op een lopend alarm schrijft niets" ZAKT (RAAK)
 
    Draai: npm test */
 const test = require('node:test');
@@ -113,6 +115,29 @@ test('een lopend alarm piept niet elke ronde opnieuw', () => {
   assert.equal(seinen.length, 1);
 });
 
+/* KIJKEN IS GEEN SCHRIJVEN. Elke blik op het bord schreef bij een lopend alarm het
+   tijdstip en de tekst bij, zonder opslag. Op PostgreSQL is dat een 500, en dus was het
+   bedieningsvlak dicht zolang er een alarm liep: op het moment dat iemand het nodig heeft.
+   De opslag is hier bevroren zodra het alarm er staat. */
+test('een blik op een lopend alarm schrijft niets, en toont wel wat er nu gemeten wordt', () => {
+  const m = maak(Object.assign({}, RUSTIG, { defecten: 30 }));
+  const eerst = m.alarm.stand().alarmen[0], rij = m.db.data.commandAlarmen[eerst.id];
+  assert.match(eerst.wat, /30/);
+  Object.freeze(rij); Object.freeze(m.db.data.commandAlarmen);
+  m.o.defecten = 41;
+  const st = m.alarm.stand();
+  assert.deepEqual([st.tel.actief, st.zojuist, st.alarmen[0].sinds], [1, { nieuw: [], opgelost: [] }, eerst.sinds]);
+  assert.match(st.alarmen[0].wat, /41/, 'het bord toont de meting van nu');
+  assert.match(rij.wat, /30/, 'en de opslag houdt wat er bij het ontstaan gemeten is');
+
+  // bij het oplossen gaat de laatste meting alsnog mee
+  const n = maak(Object.assign({}, RUSTIG, { defecten: 30 }));
+  n.alarm.weeg(); n.o.defecten = 41; n.alarm.weeg(); n.o.defecten = 0;
+  const [klaar] = n.alarm.stand().alarmen;
+  assert.equal(klaar.actief, false); assert.ok(klaar.opgelostAt); assert.match(klaar.wat, /41/);
+  assert.deepEqual(n.alarm.stand().alarmen, [klaar], 'en daarna verandert er niets meer');
+});
+
 test('een opgelost alarm meldt zich af', () => {
   const db = { data: {} };
   const regels = [], seinen = [];
@@ -154,7 +179,7 @@ test('een controle die omvalt is een melding en geen stilte', () => {
 });
 
 test('stilzetten dempt het sein maar niet het spoor', () => {
-  const { alarm, regels, seinen } = maak(Object.assign({}, RUSTIG, { ketenStuk: true }));
+  const { db, alarm, regels, seinen } = maak(Object.assign({}, RUSTIG, { ketenStuk: true }));
   alarm.weeg();
   const voorRegels = regels.length, voorSeinen = seinen.length;
 
@@ -166,8 +191,7 @@ test('stilzetten dempt het sein maar niet het spoor', () => {
   /* Het alarm opnieuw laten ontstaan terwijl het stil staat: wel noteren, niet
      seinen. Stilte hoort in het spoor te staan, anders is er achteraf niet te
      zien dat iemand het heeft weggeklikt. */
-  const staat = alarm.stand().alarmen.find(a => a.id === 'journaal-gebroken');
-  staat.actief = false;                       // doen alsof hij weg was en terugkomt
+  db.data.commandAlarmen['journaal-gebroken'].actief = false;   // doen alsof hij weg was en terugkomt
   alarm.weeg();
   assert.equal(regels.filter(r => r.actie === 'alarm aan').length, 2,
     'de nieuwe aanmelding staat WEL in het journaal, met "(stilgezet)" erbij');

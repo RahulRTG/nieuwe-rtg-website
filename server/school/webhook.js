@@ -29,13 +29,14 @@ const { URL } = require('url');
 const { veiligeWebhookUrl } = require('../kern/ssrf');
 const { log } = require('../log');
 const beleid = require('../lib/tls-beleid');
+const { klokbeurt } = require('../lib/klokbeurt');
 
 const POGINGEN = 3;                 // een keer proberen, twee keer opnieuw
 const WACHT = [250, 1500];          // oplopend, in ms
 const STIL_NA = 10;                 // zoveel mislukkingen op rij en hij zwijgt
 
 module.exports = (sctx) => {
-  const { router, save, nu, crypto, poort } = sctx;
+  const { router, save, nu, crypto, poort, S, eigenVeld } = sctx;
   const intern = () => String(process.env.RTG_SCHOOL_WEBHOOK_INTERN || '') === '1';
 
   function post(url, lijf, geheim, tijd) {
@@ -67,16 +68,21 @@ module.exports = (sctx) => {
 
   const slaap = (ms) => new Promise(r => setTimeout(r, ms));
 
-  /* Een levering met herhalingen. Geeft de UITKOMST terug (voor de proefknop);
-     de gewone meldweg gooit die weg en wacht nergens op. */
-  async function bezorg(sch, w, gebeurtenis, data) {
-    const lijf = JSON.stringify({ gebeurtenis, school: sch.code, at: nu(), gegevens: data || {} });
+  /* Een levering met herhalingen. Leest de school en de webhook VOOR het eerste wachten:
+     bij de gewone meldweg is het verzoek daarna voorbij. */
+  async function stuur(code, { url, geheim }, gebeurtenis, data) {
+    const lijf = JSON.stringify({ gebeurtenis, school: code, at: nu(), gegevens: data || {} });
     let uit = { ok: false, fout: 'niet geprobeerd' };
     for (let poging = 1; poging <= POGINGEN; poging++) {
-      uit = await post(w.url, lijf, w.geheim);
+      uit = await post(url, lijf, geheim);
       if (uit.ok) break;
       if (poging < POGINGEN) await slaap(WACHT[poging - 1]);
     }
+    return uit;
+  }
+
+  /* De uitkomst op de webhook zelf: geteld, met de laatste fout en het moment erbij. */
+  function schrijfUitkomst(sch, w, gebeurtenis, uit) {
     if (uit.ok) {
       w.mislukt = 0; w.laatsteFout = null; w.laatsteAt = nu(); w.geleverd = (w.geleverd || 0) + 1;
       if (w.status === 'geregistreerd') w.status = 'aan';
@@ -89,7 +95,24 @@ module.exports = (sctx) => {
         fout: w.laatsteFout, opRij: w.mislukt, stil: w.status === 'stil' });
     }
     save();
+  }
+
+  /* Geeft de UITKOMST terug: voor de proefknop, die erop wacht. */
+  async function bezorg(sch, w, gebeurtenis, data) {
+    const uit = await stuur(sch.code, w, gebeurtenis, data);
+    schrijfUitkomst(sch, w, gebeurtenis, uit);
     return uit;
+  }
+
+  /* De gewone meldweg wacht nergens op. Is de levering klaar, dan is het verzoek van de leraar
+     allang beantwoord: de uitkomst krijgt dus een eigen vastlegging (../lib/klokbeurt.js) en
+     gaat op de webhook zoals hij DAN staat -- hij kan intussen gewekt of weggehaald zijn. */
+  async function bezorgLos(code, id, webhook, gebeurtenis, data) {
+    const uit = await stuur(code, webhook, gebeurtenis, data);
+    await klokbeurt('school-webhook', () => {
+      const sch = eigenVeld(S(), code), w = sch && (sch.webhooks || []).find(x => x.id === id);
+      if (w) schrijfUitkomst(sch, w, gebeurtenis, uit);
+    });
   }
 
   /* De meldweg voor de rest van de schoollaag: nooit awaiten, nooit een
@@ -99,7 +122,8 @@ module.exports = (sctx) => {
     if (!sch || !Array.isArray(sch.webhooks)) return 0;
     const doel = sch.webhooks.filter(w => w.status !== 'uit' && w.status !== 'stil'
       && (w.gebeurtenissen || []).includes(gebeurtenis));
-    for (const w of doel) bezorg(sch, w, gebeurtenis, data).catch(() => {});
+    for (const w of doel) bezorgLos(sch.code, w.id, w, gebeurtenis, data)
+      .catch(e => log.warn('school-webhook niet verstuurd', { school: sch.code, webhook: w.id, fout: e && e.message }));
     return doel.length;
   }
   sctx.meld = meld;

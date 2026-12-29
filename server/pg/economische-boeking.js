@@ -8,14 +8,12 @@
 const { KANAAL } = require('./schrijflanen');
 const { SLEUTEL, vind: heeftRegel, vindBeweging, bewegingGelijk, saldoSamen,
   boekingenSamen } = require('../db/economische-identiteit');
-const publiceerCollectie = require('../db/collectie-publicatie');
+const eigenWerk = require('./eigenwerk');
+const { volg } = require('./verzoekbasis');
 
 module.exports = (ctx, schrijver) => {
-  const { pool, merge3, uitStore, naarStore, toegepast, laatsteJson,
-    laatsteGrootte, laatsteLengte, laatsteCheck } = ctx;
-
-  const lengte = v => Array.isArray(v) ? v.length :
-    (v && typeof v === 'object' ? Object.keys(v).length : 0);
+  const { pool, uitStore, naarStore, laatsteJson } = ctx;
+  const { publiceer } = require('./vroegpublicatie')(ctx);
   const kopie = v => JSON.parse(JSON.stringify(v));
 
   function geldig(invoer, werk) {
@@ -42,7 +40,7 @@ module.exports = (ctx, schrijver) => {
     const hun = JSON.parse(hunJson);
     if (!laatsteJson.has(k)) return hun;
     const basisJson = laatsteJson.get(k);
-    return JSON.stringify(lokaal) === basisJson ? hun : merge3(JSON.parse(basisJson), lokaal, hun);
+    return JSON.stringify(lokaal) === basisJson ? hun : kopie(volg(JSON.parse(basisJson), lokaal, hun));
   }
 
 
@@ -50,15 +48,16 @@ module.exports = (ctx, schrijver) => {
      P0-1; zie ./collectietransactie.js voor het waarom). Alleen op het pad dat
      werkelijk boekt: een herhaling met een bekende sleutel legt niets nieuws
      vast, en een weigering rolt terug. */
-  async function boekEenmaal(dataNu, invoer, werk, spoor) {
+  async function boekEenmaal(dataNu, invoer, werk, spoor, stap = {}) {
     geldig(invoer, werk);
     const sleutel = String(invoer.sleutel), afdruk = String(invoer.afdruk);
     const collecties = [...new Set(invoer.collecties.map(String))].sort();
     const spoorLijst = spoor && schrijver
       ? schrijver.sorteer((spoor.wijzigingen || []).filter(w => !collecties.includes(w.sleutel))) : [];
     if (spoor) spoor.geschreven = false;
+    const eigen = eigenWerk(spoor, schrijver);
     const client = await pool.connect();
-    let gecommit = false, antwoord, standen = [], bestaand = false, spoorPublicaties = [];
+    let gecommit = false, antwoord, standen = [], bestaand = false, spoorPublicaties = [], eigenFout;
     const rijen = new Map(), concept = {}, begin = new Map();
     try {
       await client.query('BEGIN');
@@ -97,6 +96,8 @@ module.exports = (ctx, schrijver) => {
         }
         bestaand = true;
       } else {
+        for (const k of collecties)
+          concept[k] = eigen.bij(k, rijen.get(k), concept[k], Array.isArray(concept[k]) ? [] : {});
         if (vindBeweging(concept, collecties, invoer.identiteit)) {
           await client.query('ROLLBACK');
           return { status: 503, code: 'ECONOMISCHE_SLEUTEL_ONTBREEKT',
@@ -105,10 +106,10 @@ module.exports = (ctx, schrijver) => {
         const hadLive = new Set(collecties.filter(k => Object.hasOwn(dataNu, k)));
         try {
           for (const k of collecties) dataNu[k] = concept[k];
-          antwoord = werk();
+          antwoord = eigen.rondom(dataNu, werk);
           // zie db/economische-boeking-sqlite.js: de bewerker mag de bak vervangen
           for (const k of collecties) concept[k] = dataNu[k];
-        } finally {
+        } catch (e) { eigenFout = e; throw e; } finally {
           for (const [k, v] of liveRefs) { if (hadLive.has(k)) dataNu[k] = v; else delete dataNu[k]; }
         }
         if (antwoord && typeof antwoord.then === 'function')
@@ -132,7 +133,9 @@ module.exports = (ctx, schrijver) => {
              ON CONFLICT(key) DO UPDATE SET val=EXCLUDED.val,ver=EXCLUDED.ver,bijgewerkt=now(),weg=false`,
             [k, naarStore(json), ver]);
           await client.query('SELECT pg_notify($1,$2)', [KANAAL, k]);
-          standen.push({ k, basis: begin.get(k), waarde, json, ver });
+          // een eigen kopie voor de gedeelde stand, zie ./collectietransactie.js
+          standen.push({ k, basis: begin.get(k), waarde: JSON.parse(json), json, ver });
+          eigen.inHanden(k, waarde, json);
         }
         await client.query(
           'INSERT INTO economische_boekingen(sleutel,afdruk,antwoord) VALUES($1,$2,$3)',
@@ -142,8 +145,10 @@ module.exports = (ctx, schrijver) => {
       await client.query('COMMIT');
       gecommit = true;
       if (spoor && spoorPublicaties.length) spoor.geschreven = true;
+      if (!bestaand) eigen.gecommit();
     } catch (e) {
-      if (!gecommit) try { await client.query('ROLLBACK'); } catch (x) {}
+      // `stap.eigen`: zie ./collectietransactie.js
+      if (!gecommit) try { await client.query('ROLLBACK'); if (e === eigenFout) stap.eigen = e; } catch (x) {}
       throw e;
     } finally { client.release(); }
 
@@ -161,14 +166,7 @@ module.exports = (ctx, schrijver) => {
     for (const s of standen) {
       const combineer = /Saldi$/.test(s.k) ? saldoSamen(s.basis) :
         (/Boekingen$/.test(s.k) ? boekingenSamen : undefined);
-      const publicatie = publiceerCollectie({ dataNu, sleutel: s.k,
-        basisJson: JSON.stringify(s.basis), commitWaarde: s.waarde,
-        commitJson: s.json, versie: s.ver, toegepast, laatsteJson, combineer });
-      if (publicatie.cacheBijgewerkt) {
-        laatsteGrootte.set(s.k, s.json.length);
-        laatsteLengte.set(s.k, lengte(s.waarde));
-        laatsteCheck.set(s.k, Date.now());
-      }
+      publiceer(dataNu, { k: s.k, basisJson: JSON.stringify(s.basis), waarde: s.waarde, json: s.json, versie: s.ver, combineer });
     }
     return bestaand ? Object.assign({}, antwoord, { herhaald: true }) : antwoord;
   }

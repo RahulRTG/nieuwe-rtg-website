@@ -20,9 +20,8 @@
    van de vier standaarden hebben wij de specificatie niet kunnen lezen, dus
    die kaarten reizen met het etiket onbevestigd mee. Zie
    kern/koppelvlak-kaarten.js. */
-/* De tijd komt uit de tijdmachine en niet van het besturingssysteem: anders
-   is dit bestand niet te beproeven op schrikkeldag, zomertijd of een verlopen
-   termijn. Zie server/lib/klok.js. */
+/* De tijd komt uit de tijdmachine (server/lib/klok.js): zo is een verlopen
+   termijn te beproeven. */
 const { nu: klokNu } = require('../lib/klok');
 const { pakket, KAART } = require('../kern/overdracht');
 const { naarBuiten, naarBinnen, STANDAARDEN } = require('../kern/koppelvlak');
@@ -35,6 +34,8 @@ const GELDIG_DAGEN = 14;
 module.exports = (sctx) => {
   const { router, save, rid, nu, schoon, S, eigenVeld, poort, leerlingLijst, log } = sctx;
   const kluis = (sch) => { if (!sch.overdrachten) sch.overdrachten = {}; return sch.overdrachten; };
+  // wist wat verlopen is; telt alleen in een verzoek dat slaagt, want een weigering draait het terug
+  const ruim = (sch) => Object.values(kluis(sch)).filter(p => p.tot <= nu() && delete kluis(sch)[p.code]).length;
 
   /* ---------- de kaart zelf: waarom gaat iets wel of niet mee ---------- */
   router.post('/school/overdracht/kaart', (req, res) => {
@@ -92,8 +93,7 @@ module.exports = (sctx) => {
 
      1. HET PAKKET IS GEADRESSEERD. School A noemt de ontvangende school; een
         code alleen is een sleutel die iedereen kan gebruiken die hem vindt.
-     2. HET VERLOOPT. Veertien dagen. Een overdracht die blijft liggen wordt een
-        tweede dossier op een plek waar niemand meer kijkt.
+     2. HET VERLOOPT, na GELDIG_DAGEN (zie daar waarom).
      3. HET IS WEG NA OPHALEN. Een overdracht is een overdracht en geen archief
         bij de verzender; wat hier stond, staat daarna daar.
 
@@ -116,6 +116,7 @@ module.exports = (sctx) => {
     const p = pakket(l, req.body.doel === 'continuiteit' ? 'continuiteit' : 'inschrijving',
       wie && velden.length ? { door: wie, at: nu(), velden } : null);
 
+    ruim(g.sch);
     const code = 'OD-' + rid(6).toUpperCase();
     kluis(g.sch)[code] = { code, naarSchool: naar.code, van: g.sch.naam, door, at: nu(),
       tot: new Date(klokNu() + GELDIG_DAGEN * 86400000).toISOString(),
@@ -137,13 +138,13 @@ module.exports = (sctx) => {
     const pak = eigenVeld(kluis(bron), code);
     if (!pak) return res.status(404).json({ error: 'Deze code staat niet klaar. Is hij al opgehaald, of verlopen?' });
     if (pak.naarSchool !== g.sch.code) return res.status(403).json({ error: 'Dit pakket is aan een andere school geadresseerd.' });
-    if (pak.tot <= nu()) { delete kluis(bron)[code]; save();
+    if (pak.tot <= nu()) { ruim(bron); save(); require('../db/blijvend').werkStaat();
       return res.status(410).json({ error: 'Dit pakket is verlopen. Laat de verzendende school een nieuw pakket klaarzetten.' }); }
 
     /* Weg bij de verzender: een overdracht is een overdracht en geen archief.
        Wat hier binnenkomt is een VOORSTEL -- plaatsen doet een mens, met de
        bestaande aanmeldroute en zijn eigen journaalregel. */
-    delete kluis(bron)[code];
+    delete kluis(bron)[code]; ruim(bron);
     if (log) log(g.sch, g.p, 'overdracht-opgehaald', code, 'van ' + bron.code);
     save();
     res.json({ ok: true, van: pak.van, vanSchool: bron.code, door: pak.door, doel: pak.doel,
@@ -154,10 +155,10 @@ module.exports = (sctx) => {
   /* ---------- wat staat er nog klaar (en verloopt) ---------- */
   router.post('/school/overdracht/klaarstaand', (req, res) => {
     const g = poort(req, res, 'leerling'); if (!g) return;
-    const tijd = nu();
-    const rijen = Object.values(kluis(g.sch)).filter(p => p.tot > tijd)
+    if (ruim(g.sch)) save();
+    const rijen = Object.values(kluis(g.sch))
       .map(p => ({ code: p.code, naarSchool: p.naarSchool, doel: p.doel, door: p.door, at: p.at, tot: p.tot }));
     res.json({ ok: true, pakketten: rijen, geldigDagen: GELDIG_DAGEN,
-      uitleg: 'Wat hier staat is geadresseerd aan een school en verloopt vanzelf. Verlopen pakketten verdwijnen bij de eerste poging ze op te halen.' });
+      uitleg: 'Wat hier staat is geadresseerd aan een school en verloopt vanzelf. Wat verlopen was, is nu gewist.' });
   });
 };

@@ -2,6 +2,7 @@
 // Ontvangstopgaven en geschillen horen bij de canonieke factuur. Een opgave
 // van de verkoper is geen bankbevestiging. Correcties voegen een tegenboeking
 // toe en wissen het oorspronkelijke bewijs niet.
+const { datumIn } = require('../tijdzone');
 const minor = n => Math.round(n * 100);
 function saldo(f) {
   const regels = f.afwikkelingen || [], totaal = minor(f.totaal);
@@ -51,7 +52,7 @@ module.exports = ({ vind, save, crypto, nu, inBundel }) => {
         if (!ref || ref.length > 120) return fout('Geef de unieke afschriftreferentie van maximaal 120 tekens.');
         if (s.historie.some(x => x.referentie === ref)) return fout('Deze afschriftreferentie staat al op deze factuur.', 409);
         if (typeof b.datum !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(b.datum) ||
-            !Number.isFinite(Date.parse(b.datum)) || new Date(b.datum).toISOString().slice(0, 10) !== b.datum || b.datum > nu().slice(0, 10))
+            !Number.isFinite(Date.parse(b.datum)) || new Date(b.datum).toISOString().slice(0, 10) !== b.datum || b.datum > datumIn(nu()))
           return fout('Geef een geldige datum voor de betaalopgave die niet in de toekomst ligt.');
         Object.assign(r, { referentie: ref, datum: b.datum });
       }

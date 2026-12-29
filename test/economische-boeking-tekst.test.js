@@ -14,8 +14,8 @@
    (b) is de rij letterlijk liveJson en draaide merge3 niet, dan is de levende
        kopie (begin) zelf het concept en schrijft de bewerker erin. Daarom komt
        de basis onder (a) uit `tekst` en niet uit begin. Niet voor Saldi:
-       saldoSamen leest begin. Niet na merge3: merge3(B,X,X) ordent keybare
-       rijen anders dan X;
+       saldoSamen leest begin. Niet na merge3: daar kan het concept anders
+       uitvallen dan de levende kopie;
    (c) met de vlag die uitsluitend de SQLite-boeking geeft en een combinator
        ontleedt de publicatie de basis pas als de combinator erom vraagt;
        zonder vlag of zonder combinator meteen, zoals voorheen.
@@ -276,18 +276,19 @@ test('cache gelijk aan live, een ander proces schreef: geboekt op de rij, in haa
   w.schrijf('paySaldi', { D: 25, A: 1000, B: 0 });
   const r = doe(w, boeking(1, 100, 'A', 'B'), 'de rij is nieuwer dan cache en live');
   assert.deepEqual(r.gemengd, [], 'de oude formule nam de rij zonder merge3');
-  /* merge3(X, X, rij) zet de rij in de volgorde van X: [b1, w1] en { A, B, D }.
+  /* merge3(X, X, rij) zou de kaart in de volgorde van X zetten: { A, B, D }.
      Op schijf staat de volgorde van de rij. */
   assert.equal(opSchijf(w, 'payBoekingen').map(x => x.id).join(','), 'PB-1,PB-w1,PB-b1');
   assert.equal(JSON.stringify(opSchijf(w, 'paySaldi')), '{"D":25,"A":900,"B":100}');
 });
 
-test('r1 geval A: een nog niet bewaarde lokale rij vooraan in payBoekingen', t => {
+test('r1 geval A: een nog niet bewaarde lokale rij vooraan in payBoekingen blijft vooraan', t => {
   const stand = { paySaldi: { A: 1000, B: 0 }, payBoekingen: [b1] };
   const w = wereld(t, { rijen: stand, cache: stand, live: { paySaldi: stand.paySaldi, payBoekingen: [l1, b1] } });
   const r = doe(w, boeking(1, 100, 'A', 'B'), 'live wijkt af van de cache: merge3');
   assert.deepEqual(r.gemengd, ['payBoekingen'], 'merge3 draaide');
-  assert.equal(opSchijf(w, 'payBoekingen').map(x => x.id).join(','), 'PB-1,PB-b1,PB-l1');
+  // nieuwste vooraan: achteraan gold zij als de oudste, en die valt als eerste uit het venster
+  assert.equal(opSchijf(w, 'payBoekingen').map(x => x.id).join(','), 'PB-1,PB-l1,PB-b1');
   doe(w, boeking(2, 100, 'A', 'B'), 'daarna');
 });
 
@@ -297,9 +298,7 @@ test('r1 geval B: een tweede schrijver legde precies de levende tekst vast', t =
   w.schrijf('payBoekingen', [l1, b1]);
   const r = doe(w, boeking(1, 100, 'A', 'B'), 'rij is letterlijk live, maar de cache is ouder: merge3');
   assert.deepEqual(r.gemengd, ['payBoekingen']);
-  /* merge3([b1], X, X) geeft [b1, l1]: de levende kopie als concept nemen
-     zou [l1, b1] committen en is dus niet bytegelijk. */
-  assert.equal(opSchijf(w, 'payBoekingen').map(x => x.id).join(','), 'PB-1,PB-b1,PB-l1');
+  assert.equal(opSchijf(w, 'payBoekingen').map(x => x.id).join(','), 'PB-1,PB-l1,PB-b1', 'ook hier in de volgorde die beide kanten hadden');
 });
 
 test('r1 geval B zonder combinator: het werk van de bewerker in een deel dat merge3 van de rij nam, staat in db.data', t => {

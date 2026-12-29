@@ -63,7 +63,7 @@ function maakUitrolregie({ opslag, save, meting, functies, schakelFase, nu, vast
   /* DE AUTOMAAT: zakken bij tegenwind, klimmen bij groen, en stilstaan voor de
      mensrem. Een eigen bestand, want dat is een andere vraag dan de handelingen
      hieronder: die zetten een trede, de weging BESLUIT of hij vanzelf mag. */
-  const weeg = maakUitrolweging({ staat: () => staat(), oordeel, index, TREDEN, zet: (...a) => zet(...a),
+  const weeg = maakUitrolweging({ staat: () => staat(), kijk: () => kijk(), oordeel, index, TREDEN, zet: (...a) => zet(...a),
     boek: (...a) => boek(...a), save: () => save() });
 
   function staat() {
@@ -73,6 +73,8 @@ function maakUitrolregie({ opslag, save, meting, functies, schakelFase, nu, vast
        gedeeld.techniek() hier niet volstond. */
     return opslag.gedeeld.uitrol();
   }
+
+  const kijk = () => opslag.gedeeld.uitrolKijk(); // voor wie de stand alleen toont
 
   function boek(u, van, naar, door, hoe, reden) {
     u.geschiedenis.unshift({ at: iso(), van: van || null, naar: naar || null,
@@ -156,7 +158,7 @@ function maakUitrolregie({ opslag, save, meting, functies, schakelFase, nu, vast
 
   function stand() {
     const gedaan = weeg();
-    const u = staat();
+    const u = kijk();
     const i = index(u.trede);
     const volgende = i >= 0 ? TREDEN()[i + 1] : null;
     return {
@@ -177,7 +179,7 @@ function maakUitrolregie({ opslag, save, meting, functies, schakelFase, nu, vast
   // Zonder tikker betekent "klimt vanzelf": pas als er iemand kijkt. Zie ./tikker.js.
   const tikker = maakTikker(weeg, STANDAARD.tikMs);
 
-  return { stand, zet, klim, pauze, bevestig, weeg, oordeel: () => oordeel(staat()), tikker, STANDAARD };
+  return { stand, zet, klim, pauze, bevestig, weeg, oordeel: () => oordeel(kijk()), tikker, STANDAARD };
 }
 
 module.exports = { maakUitrolregie, STANDAARD };

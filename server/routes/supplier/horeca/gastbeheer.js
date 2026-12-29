@@ -16,6 +16,7 @@
       blijft staan tot een mens hem vrijgeeft -- of hem afwijst met een reden.
       Zolang dat niet gebeurd is, mag de keuken er niet aan beginnen. */
 'use strict';
+const { eigenVeld } = require('../../../kern/util');
 
 module.exports = (kern) => {
   const { app, save, schoon, supplierAuth, logActivity, sseToSupplier, horeca } = kern;
@@ -110,7 +111,7 @@ module.exports = (kern) => {
        kern/horeca.js bij Hlees. */
     const h = Hlees(req.supplier.code);
     const b = req.body || {};
-    const r = h.rekeningen[String(b.rekeningId || '')];
+    const r = eigenVeld(h.rekeningen, b.rekeningId);
     const regel = r && (r.regels || []).find(x => x.id === String(b.regelId || ''));
     if (!regel) return res.status(404).json({ error: 'Die regel staat niet op een open rekening.' });
     if (regel.bevestiging !== 'wacht') return res.status(409).json({ error: 'Deze regel wacht niet op bevestiging.' });

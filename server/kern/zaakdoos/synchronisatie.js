@@ -78,7 +78,7 @@ module.exports = (ctx) => {
     })(lokaalRes, cloudRes);
   }
   function herschrijf(x, kaart) {
-    if (typeof x === 'string') return kaart[x] || x;
+    if (typeof x === 'string') return Object.hasOwn(kaart, x) ? kaart[x] : x;
     if (Array.isArray(x)) return x.map(v => herschrijf(v, kaart));
     if (x && typeof x === 'object') { const uit = {}; for (const k of Object.keys(x)) uit[k] = herschrijf(x[k], kaart); return uit; }
     return x;

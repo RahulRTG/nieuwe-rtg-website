@@ -349,8 +349,8 @@ test('7. een onmogelijke aanvraag wordt meteen geweigerd en blijft niet staan', 
 const maakTweedeHandtekening = require('../server/kern/kantoor/tweedehandtekening');
 
 function losseLaag() {
-  const db = { data: {} };
-  const laag = maakTweedeHandtekening({ db, save: () => {} });
+  const db = { data: {}, writable: true }, save = () => {};
+  const laag = maakTweedeHandtekening({ db, save, bewerkCollectie: require('../server/db/collectie-bewerken')({ store: 'memory', db, save }) });
   const gedaan = [];
   laag.registreer('proef.doen', { wat: 'iets doen', voerUit: (lijf) => { gedaan.push(lijf); return { ok: true, lijf }; } });
   return { laag, gedaan, db };

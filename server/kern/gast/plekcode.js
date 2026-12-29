@@ -3,6 +3,8 @@
    eigenaar, doel, scope, eindtijd, intrekking en expliciet rotatiepad. */
 'use strict';
 
+const { eigenVeld, kanSleutel, NAAM_KAN_NIET } = require('../util');
+
 const JAAR_MS = 366 * 24 * 60 * 60 * 1000;
 
 module.exports = ({ db, save, crypto, horeca }) => {
@@ -93,6 +95,7 @@ module.exports = ({ db, save, crypto, horeca }) => {
     if (!['tafel', 'kamer'].includes(soort)) return { status: 400, error: 'Een QR hoort bij een tafel of een kamer.' };
     const plek = String(naam || '').trim();
     if (!plek) return { status: 400, error: soort === 'kamer' ? 'Voor welke kamer?' : 'Voor welke tafel?' };
+    if (!kanSleutel(plek)) return { status: 400, error: NAAM_KAN_NIET };
     const huidig = Hlees(zaakcode, true).instel?.qr?.[plek];
     const toegang = gastToegang === undefined ? huidig?.scope?.gastToegang : gastToegang;
     if (toegang !== undefined && toegang !== 'diner-tafel')
@@ -103,7 +106,7 @@ module.exports = ({ db, save, crypto, horeca }) => {
       return { status: 409, code: 'qr-vernieuwen', error: 'Een andere gastcontext vraagt een nieuwe QR-code.' };
     const h = H(zaakcode);
     if (!h.instel.qr) h.instel.qr = {};
-    const bestaand = h.instel.qr[plek];
+    const bestaand = eigenVeld(h.instel.qr, plek);
     if (bestaand) normaliseer(zaakcode, plek, bestaand);
     if (bestaand && !vernieuw) {
       if (!actief(bestaand)) return { status: 409, code: 'qr-vernieuwen', error: 'Deze plekcode is verlopen of ingetrokken. Geef een nieuwe code uit.' };
@@ -128,7 +131,7 @@ module.exports = ({ db, save, crypto, horeca }) => {
   function trekIn(zaakcode, naam, { door = null, reden = null } = {}) {
     const plek = String(naam || '').trim();
     const h = Hlees(zaakcode);
-    const rij = h.instel && h.instel.qr && h.instel.qr[plek];
+    const rij = h.instel && eigenVeld(h.instel.qr, plek);
     if (!rij) return { status: 404, error: 'Voor deze plek bestaat geen code.' };
     normaliseer(zaakcode, plek, rij);
     if (!rij.revokedAt) {

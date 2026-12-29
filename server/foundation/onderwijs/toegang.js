@@ -17,6 +17,7 @@
    De inhoud van de les (bord, schriften, namen) blijft in F().lessen, op het
    niet-geheime les-id. */
 'use strict';
+const { eigenVeld } = require('../../kern/util');
 
 const DOEL = Object.freeze({ lescode: 'foundation-les-meedoen', leraar: 'foundation-les-leraar',
   leerling: 'foundation-les-leerling' });
@@ -128,7 +129,7 @@ module.exports = ({ db, crypto, bewerkCollectie, productie = process.env.NODE_EN
   /* Wie is deze sleutel binnen DEZE les? Het les-id is niet geheim; binnen de
      les wordt elke sleutel vergeleken (timingSafeEqual), zonder vroege uitgang. */
   function vanSleutel(lesId, sleutel) {
-    const les = kaart()[String(lesId || '')];
+    const les = eigenVeld(kaart(), lesId);
     if (!les || !les.leraar) return { reden: 'onbekend' };
     const gezocht = bearer.hash(kaal(sleutel));
     let rol = null, studentId = null;

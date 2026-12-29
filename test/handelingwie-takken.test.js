@@ -156,6 +156,25 @@ test('regelVoorVroegeCommit: een geheim pad houdt wie en verzoek, en krijgt geen
   assert.equal(vraag('/api/member/boek', { a: 1 }).afdruk, verwacht({ a: 1 }), 'tegenproef: hetzelfde pad zonder dat veld');
 });
 
+test('maakLeg: een regel met een naam draagt wie, waar en waarom, en verder niets uit het verzoek', () => {
+  const regels = []; let bewaard = 0;
+  const { regelVan } = hw.maakRegel(() => Date.parse('2026-10-12T10:00:00.000Z'), () => SLEUTEL);
+  const leg = hw.maakLeg({ noteer: o => regels.push(regelVan(o)), bewaar: () => { bewaard++; } });
+  leg({ session: { key: 'LID-9' }, method: 'POST', path: '/api/mijn/toestel/bind', id: 'req-80', body: { huidig: 'geheim123' } },
+    'toestel-binding-geweigerd', { reden: 'herbevestiging', sid: 'SESSIE-1', toestelId: 'TOESTEL-1' });
+  leg({ session: { key: 'LID-9' }, method: 'POST', url: '/api/mijn/tweefactor/uit', id: 'req-81' }, 'tweefactor-uit');
+  assert.equal(regels.length, 2);
+  assert.equal(bewaard, 2, 'elke regel hoort ook bewaard te worden');
+  const { release, ...r } = regels[0];
+  assert.deepEqual(r, { at: '2026-10-12T10:00:00.000Z', wie: 'LID-9', methode: 'POST', pad: '/api/mijn/toestel/bind',
+    status: 0, afdruk: '', wat: 'toestel-binding-geweigerd', reden: 'herbevestiging', verzoek: 'req-80' });
+  assert.equal(regels[1].wat, 'tweefactor-uit'); assert.equal(regels[1].pad, '/api/mijn/tweefactor/uit');
+  assert.equal('reden' in regels[1], false);
+  const lang = regelVan({ wat: 'w'.repeat(90), reden: 'r'.repeat(90) });
+  assert.equal(lang.wat.length, 40); assert.equal(lang.reden.length, 40);
+  assert.equal('wat' in regelVan({ pad: '/api/x' }), false, 'een gewone regel heeft geen naam');
+});
+
 test('regelVoorVroegeCommit: zonder sleutel staat er geen afdruk', () => {
   for (const sleutel of [undefined, () => null]) {
     const { regelVoorVroegeCommit } = hw.maakRegel(() => 0, sleutel);

@@ -22,7 +22,7 @@ const { webcrypto } = require('crypto');
 const { maakToestellen } = require('../server/kern/identiteit/toestellen');
 const { maakSessieregister } = require('../server/kern/identiteit/sessieregister');
 
-const reg = () => maakToestellen({ db: { data: {} }, save() {} });
+const reg = () => maakToestellen(require('./lib/los-geheugen')());
 async function paar() {
   const kp = await webcrypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign', 'verify']);
   const jwk = await webcrypto.subtle.exportKey('jwk', kp.publicKey);

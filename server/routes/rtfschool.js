@@ -15,7 +15,7 @@ module.exports = (kern) => {
     const body = req.body || {};
     const sess = rtf.verifieerProfiel(body.code, body.token);
     if (!sess) { res.status(403).json({ error: 'Log opnieuw in bij je gezin.' }); return null; }
-    sess.groep = (sess.p && sess.p.groep) || (sess.kind ? 'kind' : 'volw');
+    sess.groep = sess.groep || (sess.kind ? 'kind' : 'volw');
     return sess;
   }
   const stuur = (res, r) => r.error ? res.status(r.status || 400).json({ error: r.error }) : res.json(r);

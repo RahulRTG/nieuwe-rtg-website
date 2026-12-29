@@ -599,6 +599,24 @@ const EIGEN_MODULE = new Map([
   // Werk OS-gatenlijst, punt 1: een andere werkruimte probeert facturen te
   // bereiken. Het onderwerp is de werkruimtegrens in `vind`.
   ['werkos-factuur-idor.test.js', ['server/bedrijf/ondernemen-factuur.js']],
+  // Leent alleen wachtOpWaarde uit ./helper; er is geen server en dus geen /api/ om over te liegen.
+  ['klokbeurt.test.js', ['server/lib/klokbeurt.js']],
+  // Praat met de opslaglaag via test/lib/verzoekopslag.js; het onderwerp is de regel die een oude waarde weigert.
+  ['versiewissel.test.js', ['server/db/versiewissel.js']],
+  // Draait gewone servertoetsen in een kindproces op PostgreSQL. Wat hen daar groen houdt is de verzoeklaag.
+  ['servertoetsen-op-postgres.pg.test.js', ['server/db/verzoekwikkel.js']],
+  ['demo-naar-productie.pg.test.js', ['server/kern/initdata/demo-accounts.js']],
+  ['opslag-buiten-verzoek.pg.test.js', ['server/db/resync.js', 'server/db/postgres-verzoeken.js']],
+  // Bouwen een nagemaakte bank, kassa, bon of startvolgorde om hun onderwerp heen; de eerste module die zij laden is
+  // gereedschap (de klok, de verzoekopslag). Dit is waar zij over gaan.
+  ['een-keer.test.js', ['server/kern/kantoor/tweedehandtekening-beurt.js']],
+  ['postgres-requestcommit.test.js', ['server/db/postgres-verzoeken.js']],
+  ['festival-kassa.test.js', ['server/kern/festival/verkoop.js']],
+  ['herstelcode.test.js', ['server/routes/auth/herstelcode.js']],
+  ['gastbetaling-hervat.test.js', ['server/routes/gast/betalen-buiten.js']],
+  ['gastbetaling-scherm.test.js', ['server/routes/gast/herhaling-buiten.js']],
+  ['demo-accounts.test.js', ['server/kern/initdata/demo-accounts.js']],
+  ['vonk-terugbetaling.test.js', ['server/kern/vonk/payment.js', 'server/kern/vonk/terugbetaling.js']],
   ['werkos-werkruimtegrens.test.js', ['server/bedrijf/deuren.js']],
   ['werkos-sessiegrens.test.js', ['server/bedrijf/praktijk-delen.js']],
   ['werkos-rollengrens.test.js', ['server/bedrijf/rollen.js']],
@@ -614,6 +632,26 @@ const EIGEN_MODULE = new Map([
   // eigenaar met de werkruimte die van haar rekening betaalt.
   ['concern-oudbeheerder.test.js', ['server/kern/concern/vestigingzaak.js']],
   ['entiteitbetaling-vertrek.test.js', ['server/bedrijf/entiteitkoppeling.js']],
+  // Kijken legt niets aan. De eerste laadt de webserver en de opslag alleen als
+  // omgeving, de tweede bouwt zijn schermen met een nagemaakte database; hun
+  // onderwerp is wat een lege bak is, en de lezers die er een los exemplaar van maken.
+  ['legebak.test.js', ['server/db/legebak.js']],
+  ['blik-zonder-spoor.test.js', ['server/pg/verzoekbasis.js', 'server/pg/inlezen.js', 'server/beveiliging.js']],
+  ['directpay-herhaling.test.js', ['server/kern/directpay/index.js', 'server/kern/directpay/betalen.js']],
+  ['webauthn-tweeservers.test.js', ['server/kern/webauthn.js', 'server/kern/webauthn-registratie.js']],
+  ['leeszonderopruimen.test.js', ['server/kern/mediaos/samen.js', 'server/kern/commerce/mand.js', 'server/kern/commercie/capgezondheid.js', 'server/kern/leren.js']],
+  ['leeszonderscheppen-verse-database.test.js', ['server/kern/groothandel.js', 'server/kern/werkvenster.js', 'server/kern/magnaat-partnerstudio-basis.js', 'server/school/verbonden.js']],
+  ['voorouderslot.test.js', ['server/lib/voorouderslot.js', 'server/kern/afdelingshotel.js']],
+  // Een echte crash halverwege een upload of een wisopdracht. Wat de volgende start goedmaakt is het wiswerk, niet /api/.
+  ['kyc-upload-crash-herstart.test.js', ['server/verificatie-wiswerk.js']],
+  ['kyc-wiswerk-herstart.test.js', ['server/verificatie-wiswerk.js']],
+  // Haalt een pagina op en het scriptblok waar zij naar verwijst.
+  ['scriptblok-http.test.js', ['server/middleware/scriptafsplitsing.js']],
+  // Vragen in een kindproces of een datamap een verse installatie is.
+  ['sqlite-brontoelating.test.js', ['server/db/sqlite-bron.js']],
+  ['proefmap.test.js', ['server/db/sqlite-bron.js']],
+  // De dag op een factuur, in de boeken en in de aangifte: een kalender.
+  ['factuurdag-nacht.test.js', ['server/kern/tijdzone.js', 'server/kern/fiscaal/maandomzet.js', 'server/kern/fiscaal/btwaangifte.js']],
   // Laadt zijn onderwerp in een kindproces via een codestring, dus de
   // heuristiek vindt geen module. Het onderwerp is de handelingscommit.
   ['handeling-snapshot.test.js', ['server/bedrijf/handeling-commit.js']],
@@ -674,6 +712,8 @@ const EIGEN_MODULE = new Map([
   ['appwerkt-gegevenspoort.e2e.js', ['public/shared/poortgesprek.js']],
   ['contrastfoto.e2e.js', ['scripts/a11ykeuring.js']],
   ['csp.e2e.js', ['server/middleware/voordeur.js']],
+  // Wie de overname van een service worker miste, vraagt hem: daar komt geen API-antwoord aan te pas.
+  ['worker-neemt-over.e2e.js', ['public/shared/basis.js', 'public/sw.js', 'public/apps/foundation/sw.js']],
   // Deze browserproeven laden clientgedrag of toetsen een keuringsmodule;
   // een gewijzigde serverrespons raakt hun beweringen niet.
   ['deelmenuwacht.e2e.js', ['public/shared/deelmenu.js']],

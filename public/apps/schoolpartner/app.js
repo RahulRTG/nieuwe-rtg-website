@@ -293,14 +293,19 @@
     var code = $('#overneemCode').value.trim().toUpperCase();
     if (!code) return meld('Welke klas neemt u waar? Vul de klascode in.');
     api('/school/klas/overname', { schoolCode: S.code, personeelToken: S.token, klasCode: code })
-      .then(function (r) { meld(r.body.error || ('U staat als waarnemer op ' + code + '.')); });
+      .then(function (r) { meld(r.body.error || ('U staat als waarnemer op ' + code + '. ' + r.body.uitleg)); });
   });
   $('#teamErbij').addEventListener('click', function () {
     kl('/school/klas/leraar-koppel', { personeelId: $('#teamId').value.trim() })
       .then(function (r) { meld(r.body.error || 'Collega staat vast op de klas.'); werkbank(); });
   });
+  // met een klascode die klas, en anders de klas die open staat; de melding zegt welke het was
   $('#overnameStop').addEventListener('click', function () {
-    kl('/school/klas/overname-stop').then(function (r) { meld(r.body.error || 'Overname gestopt.'); werkbank(); });
+    var code = $('#overneemCode').value.trim().toUpperCase(), pad = '/school/klas/overname-stop';
+    (code ? api(pad, { schoolCode: S.code, personeelToken: S.token, klasCode: code }) : kl(pad)).then(function (r) {
+      meld(r.body.error || (r.body.gestopt ? 'De overname van klas ' + r.body.klas + ' is gestopt.' : 'Klas ' + r.body.klas + ' had geen waarnemer.'));
+      werkbank();
+    });
   });
 
   window.SPart = window.SPart || {};

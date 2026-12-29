@@ -9,14 +9,17 @@
 
 const { voegVeilig } = require('./verzoekmerge');
 const { voegWissingSamen } = require('./verzoekmerge-wissing');
+const { telling } = require('./verzoektelling');
 const { voegBijzonderSamen } = require('./verzoekbijzonder');
+const { bekendeBasis } = require('./verzoekbasis');
 const deelnemerProtocol = require('../db/deelnemers');
 
 module.exports = (ctx) => {
   const { pool, uitStore, toegepast, laatsteJson } = ctx;
   const fout = (code, tekst) => Object.assign(new Error(tekst), { code });
 
-  function voegSamen(w, rij) {
+  // `nuJson`: een vroege commit heeft de stand al bij elkaar (./eigenwerk.js); anders is het de rij zelf.
+  function voegSamen(w, rij, nuJson) {
     const dbBestaat = !!rij && !rij.weg;
     /* `basisBestaat` zegt dat de collectie in de lokale projectie stond; het
        zegt niet dat PostgreSQL haar ooit bevestigd heeft. Op een verse
@@ -27,10 +30,12 @@ module.exports = (ctx) => {
        kreeg de eerste legitieme vastlegging een 409 en kon een tweede instance
        niet eens inloggen. */
     const basisBevestigd = toegepast.has(w.sleutel);
-    const basis = w.basisBestaat ? JSON.parse(w.basisJson) : undefined;
+    const las = w.basisBestaat ? JSON.parse(w.basisJson) : undefined;
     const ons = w.waardeBestaat ? JSON.parse(w.waardeJson) : undefined;
-    const hunJson = dbBestaat ? uitStore(rij.val) : null;
+    const hunJson = dbBestaat ? nuJson || uitStore(rij.val) : null;
     const hun = dbBestaat ? JSON.parse(hunJson) : undefined;
+    // stond er in het geheugen iets dat de database niet kende, dan is dat geen basis (./verzoekbasis.js)
+    const basis = () => (w.kende === undefined ? las : bekendeBasis(las, ons, hun, JSON.parse(w.kende)));
 
     /* Een verwijdering of grafsteen die deze request nog niet zag mag niet door
        een verouderde werkkopie herrijzen. Omgekeerd mag een verwijdering niet
@@ -44,7 +49,7 @@ module.exports = (ctx) => {
     }
     if (!w.waardeBestaat) {
       if (!w.basisBestaat) return { bestaat: dbBestaat, waarde: hun, dbJson: hunJson };
-      if (JSON.stringify(basis) !== hunJson)
+      if (JSON.stringify(basis()) !== hunJson)
         throw fout('PG_REQUEST_CONFLICT', 'De collectie ' + w.sleutel +
           ' veranderde tijdens de verwijdering; opnieuw laden is vereist.');
       return { bestaat: false, waarde: undefined, dbJson: null };
@@ -52,8 +57,9 @@ module.exports = (ctx) => {
     if (!dbBestaat && w.basisBestaat)
       throw fout('PG_REQUEST_DRIFT', 'De lokale collectie ontbreekt in PostgreSQL; herstel is vereist.');
     const bijzonder = !dbBestaat ? null
-      : voegBijzonderSamen(w.sleutel, basis, ons, hun);
-    const gewoon = () => (w.wissing ? voegWissingSamen(basis, ons, hun, w.sleutel, w.wissing) : voegVeilig(basis, ons, hun, w.sleutel));
+      : voegBijzonderSamen(w.sleutel, las, ons, hun);
+    const gewoon = () => (w.wissing ? voegWissingSamen(basis(), ons, hun, w.sleutel, w.wissing)
+      : voegVeilig(basis(), ons, hun, w.sleutel, telling(w)));
     const waarde = bijzonder === null ? (dbBestaat ? gewoon() : ons) : bijzonder;
     return { bestaat: true, waarde, dbJson: JSON.stringify(waarde) };
   }
@@ -75,7 +81,7 @@ module.exports = (ctx) => {
     let gecommit = false, commitVerstuurd = false;
     try {
       await client.query('BEGIN');
-      await require('./verzoeklezingen')(client, lezingen, lijst, schrijver, uitStore);
+      await require('./verzoeklezingen')(client, lezingen, lijst, schrijver, uitStore, toegepast);
       publicaties = await schrijver.schrijfIn(client, lijst);
       await deelnemerProtocol.pasToe(mee, client);
       commitVerstuurd = true;
@@ -99,7 +105,8 @@ module.exports = (ctx) => {
   /* Alleen voor mutaties buiten een HTTP-context. Zij krijgen nooit een 2xx,
      maar moeten wel veilig kunnen landen terwijl de verkeerspoort dicht is.
      Vergelijk tegen de laatst bevestigde DB-json en laat dezelfde atomaire
-     multi-collectiecommit het werk doen. */
+     multi-collectiecommit het werk doen. `gedeeld`: deze stand komt uit het
+     gedeelde geheugen zelf (./verzoekschrijf.js). */
   function openstaandeWijzigingen(dataNu) {
     const uit = [], sleutels = new Set([...Object.keys(dataNu || {}), ...laatsteJson.keys()]);
     for (const sleutel of sleutels) {
@@ -108,7 +115,7 @@ module.exports = (ctx) => {
       const waardeBestaat = !!dataNu && Object.prototype.hasOwnProperty.call(dataNu, sleutel);
       const waardeJson = waardeBestaat ? JSON.stringify(dataNu[sleutel]) : null;
       if (basisBestaat === waardeBestaat && basisJson === waardeJson) continue;
-      uit.push({ sleutel, basisBestaat, basisJson, waardeBestaat, waardeJson });
+      uit.push({ sleutel, basisBestaat, basisJson, waardeBestaat, waardeJson, gedeeld: true });
     }
     return uit.sort((a, b) => a.sleutel.localeCompare(b.sleutel));
   }

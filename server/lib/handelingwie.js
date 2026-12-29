@@ -7,6 +7,7 @@ const crypto = require('crypto');
 const burger = require('./burgerpad');
 const { magAfdruk } = require('./geheimpaden');
 const releaseidentiteit = require('./releaseidentiteit');
+const { blijvend } = require('../db/blijvend');
 
 /* Velden die niet in de afdruk horen: de idem-sleutel is geen inhoud, en vrije
    tekst maakt van twee gelijke handelingen twee verschillende. Zelfde lijst en
@@ -86,7 +87,7 @@ function maakRegel(tijd, sleutelVoor) {
      client), de release zegt met welke code hij geschreven is. Een burgerpad
      krijgt geen verzoek-id: dat is precies de weg naar de mens die daar met
      opzet ontbreekt. */
-  function regelVan({ wie, methode, pad, status, afdruk, grof, stand, verzoek, collecties }) {
+  function regelVan({ wie, methode, pad, status, afdruk, grof, stand, verzoek, collecties, wat, reden }) {
     const r = {
       at: grof ? burger.dag(tijd()) : new Date(tijd()).toISOString(),
       wie: String(wie || 'anoniem').slice(0, 60),
@@ -96,6 +97,8 @@ function maakRegel(tijd, sleutelVoor) {
       afdruk: String(afdruk || '')
     };
     if (stand) r.stand = String(stand).slice(0, 20);   // A-P1-05: `toegestaan` = voor de handeling, duurzaam
+    if (wat) r.wat = String(wat).slice(0, 40);         // een regel met een naam: maakLeg hieronder
+    if (reden) r.reden = String(reden).slice(0, 40);
     if (collecties && collecties.length) r.collecties = [].concat(collecties).map(String).join(',').slice(0, 200);
     if (verzoek && !grof) r.verzoek = String(verzoek).slice(0, 40);
     const release = releaseidentiteit.release();
@@ -116,4 +119,15 @@ function maakRegel(tijd, sleutelVoor) {
   return { regelVan, regelVoorVroegeCommit, afdrukVoor };
 }
 
-module.exports = { afdrukVan, wieVan, BUITEN_AFDRUK, DOEL, MERK, maakRegel, isOud, naarBuiten };
+/* EEN REGEL MET EEN NAAM (`leg` van het spoor), voor wat pad en status niet zeggen: een
+   GEWEIGERDE poging op een beveiligingsinstelling -- die slaat de middleware over -- en welke
+   stand er omging. Alleen de naam en een korte reden; nooit een sessie, toestel, nummer of
+   lijf. De regel hoort bij de weigering en blijft dus staan als het verzoek teruggaat.
+   De vier bestanden van Mijn RTG schrijven hem (../routes/member/herstelkanaal.js,
+   sessies.js, toestellen.js en tweefactor.js). */
+const maakLeg = ({ noteer, bewaar }) => (req, wat, extra) => blijvend(() => {
+  noteer({ wie: wieVan(req), methode: req.method, pad: req.path || req.url, wat, reden: extra && extra.reden, verzoek: req.id });
+  bewaar();
+});
+
+module.exports = { afdrukVan, wieVan, BUITEN_AFDRUK, DOEL, MERK, maakRegel, maakLeg, isOud, naarBuiten };

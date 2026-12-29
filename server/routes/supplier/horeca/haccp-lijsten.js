@@ -14,6 +14,8 @@
    Krijgt dezelfde ctx als ./haccp.js. */
 'use strict';
 
+const { eigenVeld, kanSleutel, NAAM_KAN_NIET } = require('../../../kern/util');
+
 module.exports = (kern) => {
   const { app, save, schoon, supplierAuth, horeca } = kern;
   const { H, Hlees, nu, id } = horeca;
@@ -28,6 +30,7 @@ module.exports = (kern) => {
   app.post('/api/supplier/horeca/haccp/lijst', supplierAuth, (req, res) => {
     const ha = HA(req.supplier.code);
     const naam = schoon(req.body.naam, 60);
+    if (!kanSleutel(naam)) return res.status(400).json({ error: NAAM_KAN_NIET });
     if (naam && Array.isArray(req.body.vragen)) {
       ha.lijsten[naam] = { naam, vragen: req.body.vragen.slice(0, 40).map(v => schoon(v, 120)).filter(Boolean),
         moment: schoon(req.body.moment, 30) || 'opening', at: nu() };
@@ -41,7 +44,7 @@ module.exports = (kern) => {
        ook als de controlelijst daarna niet blijkt te bestaan en het verzoek met
        een 404 teruggaat. Zie scripts/laatspoor.js. */
     const kijk = (Hlees(req.supplier.code) || {}).haccp;
-    const lijst = kijk && kijk.lijsten && kijk.lijsten[schoon(req.body.naam, 60)];
+    const lijst = kijk && eigenVeld(kijk.lijsten, schoon(req.body.naam, 60));
     if (!lijst) return res.status(404).json({ error: 'Die controlelijst kennen we niet.' });
     const ha = HA(req.supplier.code);
     const antwoorden = Array.isArray(req.body.antwoorden) ? req.body.antwoorden : [];

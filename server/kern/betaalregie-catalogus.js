@@ -1,7 +1,7 @@
 /* Providervereisten en toegestane administratieve fasen. De regielaag
    toetst de werkelijke configuratie en betaalbewijzen tegen deze catalogus. */
 'use strict';
-const PROVIDERS = Object.freeze({
+const PROVIDERS = Object.freeze({ __proto__: null,
   stripe: {
     naam: 'Stripe', aanmeldUrl: 'https://dashboard.stripe.com/register',
     uitleg: 'Sterk voor kaarten, iDEAL, wallets en internationale betalingen.',

@@ -69,7 +69,7 @@ Object.assign(kern, require('../kern/onderneming/rechtsvormwacht')({ db, save })
 /* RTG CONCERN: direct achter de onderneming, zie ./kernlaag4b-concern.js. */
 require('./kernlaag4b-concern')(kern, hulp);
 kern.rechtsvormwacht.herstelOverlay();
-const rvTimer = setInterval(() => { kern.rechtsvormwacht.check().catch(() => {}); },
+const rvTimer = setInterval(() => require('../lib/klokbeurt').klokbeurt('rechtsvormwacht', kern.rechtsvormwacht.check),
   Number(process.env.RECHTSVORM_CHECK_MS || 86400000));
 if (rvTimer.unref) rvTimer.unref();
 };

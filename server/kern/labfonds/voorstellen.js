@@ -2,7 +2,7 @@
    de gezamenlijke beslissing. Draait op de gedeelde context die kern/labfonds.js
    opbouwt (de locaties, de pot, de helpers). */
 module.exports = (ctx) => {
-  const { F, loc, vindV, locBeeld, voorstelBeeld, schoon, naarCenten, eur, nu, rid, save, PRIVAAT, onderzoek } = ctx;
+  const { F, kijk, loc, vindV, locBeeld, voorstelBeeld, schoon, naarCenten, eur, nu, rid, save, PRIVAAT, onderzoek } = ctx;
 
   // een voorstel om uit de pot van een locatie in de omgeving te investeren
   /* `idem`: EEN VOORSTEL PER TIK -- een dubbele tik gaf twee voorstellen met
@@ -118,7 +118,7 @@ module.exports = (ctx) => {
 
   // voor de boardroom: het hele fonds op een bord (alle locaties, alle voorstellen)
   function boardroom() {
-    const f = F();
+    const f = kijk();
     return {
       ok: true,
       locaties: Object.values(f.locaties).map(l => ({ ...locBeeld(l, null) })),

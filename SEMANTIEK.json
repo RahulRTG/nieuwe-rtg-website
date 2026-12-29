@@ -2,12 +2,12 @@
   "grens": "Telt alleen benoemde catalogi (een hoofdletterconstante met een gesloten verzameling ids) onder server/; een begrip dat anders wordt vastgelegd ziet hij niet. Een naam in twee domeinen met weinig gedeelde leden is een KANDIDAAT-botsing, geen bewezen misverstand: of het hetzelfde ding hoort te zijn, beslist een mens.",
   "catalogi": 1328,
   "verschillendeNamen": 800,
-  "namenInMeerDomeinen": 147,
-  "woordenMetMeerBetekenissen": 128,
-  "betekenissenTotaal": 484,
+  "namenInMeerDomeinen": 146,
+  "woordenMetMeerBetekenissen": 127,
+  "betekenissenTotaal": 482,
   "ergsteWoord": "SOORTEN",
   "ergsteAantal": 50,
-  "dubbelingen": 38,
+  "dubbelingen": 39,
   "dubbelingLijst": [
     {
       "naam": "PALET",
@@ -531,6 +531,20 @@
       ]
     },
     {
+      "naam": "LOOPT",
+      "betekenissenVanDitWoord": 2,
+      "waar": [
+        "server/kern/festival/verkoop.js",
+        "server/routes/gast/betalen-buiten.js"
+      ],
+      "leden": 3,
+      "voorbeeld": [
+        "status",
+        "code",
+        "error"
+      ]
+    },
+    {
       "naam": "RISICO",
       "betekenissenVanDitWoord": 1,
       "waar": [
@@ -602,7 +616,7 @@
       ]
     }
   ],
-  "dubbelingenZonderNaam": 246,
+  "dubbelingenZonderNaam": 244,
   "dubbelingZonderNaamLijst": [
     {
       "overlap": 1,
@@ -1203,7 +1217,7 @@
           "bestanden": [
             "server/kern/lesroute.js"
           ],
-          "leden": 6,
+          "leden": 5,
           "voorbeeld": [
             "uitleg",
             "link",
@@ -3956,5 +3970,5 @@
       ]
     }
   ],
-  "bestanden": 5645
+  "bestanden": 5646
 }

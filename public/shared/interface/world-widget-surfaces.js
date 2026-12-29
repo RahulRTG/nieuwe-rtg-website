@@ -90,6 +90,15 @@
       });
       if (!people.length) empty(); root.appendChild(open());
     }
+    function money(j) {
+      if (!Number.isFinite(j.saldo)) throw new Error('invalid-balance');
+      var n = U.el('div', 'wd-money'); n.appendChild(copy('span', 'wd-muted', 'balance'));
+      var amount = text('strong', '', '••••'); amount.translate = false; n.appendChild(amount); root.appendChild(n);
+      var shown = false, toggle = button('show', function () { shown = !shown;
+        amount.textContent = shown ? new Intl.NumberFormat(d.documentElement.lang || 'nl', { style: 'currency', currency: 'EUR' }).format(j.saldo / 100) : '••••';
+        toggle.textContent = T(shown ? 'hide' : 'show'); toggle.setAttribute('aria-pressed', String(shown)); }, 'wd-text-button');
+      toggle.setAttribute('aria-pressed', 'false'); root.appendChild(toggle); root.appendChild(open());
+    }
     function documents(j) { var files = array(j, 'items').filter(function (x) { return !x.weg && !x.verwijderd; });
       files.slice(0, 3).forEach(function (x) {
         var r = row(x.naam, x.gewijzigd ? date(x.gewijzigd) : '', 'doc');
@@ -104,8 +113,7 @@
       else if (app.id === 'notities') notes(j);
       else if (app.id === 'reizen' || app.id === 'reisboek') travel(j);
       else if (app.id === 'attenties' || app.id === 'comm') people(j);
-      else if (app.id === 'geld' || app.id === 'onderneming')
-        w.RTGWidgetGeld(app.id, j, { U: U, T: T, root: root, text: text, copy: copy, button: button, open: open, row: row, date: date, empty: empty });
+      else if (app.id === 'geld') money(j);
       else if (app.id === 'mijn-isolatie') {
         var stand = j.effectief;
         if (!stand || !['normaal', 'waakzaam', 'beperkt', 'isolatie'].includes(stand.trede)) throw new Error('invalid-protection');

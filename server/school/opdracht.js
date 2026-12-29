@@ -1,10 +1,8 @@
 /* School (deelmodule): inleveropdrachten, de kant van de LERAAR.
 
    Een toets meet leerdoelen; een opdracht is werk dat een leerling MAAKT: een
-   verslag, een plan, een uitleg. Dat kon hier nergens heen. Nu wel: klaarzetten
-   met een rubric die de leerling vooraf ziet, inleveren (alleen of in een
-   groep), beoordelen, terugsturen voor een tweede versie, en feedback van
-   klasgenoten.
+   verslag, een plan, een uitleg. Klaarzetten met een rubric die de leerling vooraf ziet, inleveren (alleen of in een
+   groep), beoordelen, terugsturen, en feedback van klasgenoten.
 
    Vijf grenzen:
 

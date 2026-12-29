@@ -10,8 +10,8 @@ window.SPart = window.SPart || {};
 window.SPart.lesmodules = function () {
   var P = window.SPart, kl = P.kl, esc = P.esc, meld = P.meld;
   var q = function (id) { return document.getElementById(id); };
-  var H = P.herkomst, MODULES = [], KEUZE = { opdracht: [], toets: [], tekst: [] };
-  var SOORT = { uitleg: 'Uitleg', link: 'Link', doel: 'Leerdoel', opdracht: 'Opdracht', toets: 'Toets', tekst: 'Tekst uit LibraryOS' };
+  var H = P.herkomst, C = P.lescasus, MODULES = [], KEUZE = { opdracht: [], toets: [], tekst: [] };
+  var SOORT = { uitleg: 'Uitleg', link: 'Link', doel: 'Leerdoel', opdracht: 'Opdracht', toets: 'Toets', tekst: 'Tekst uit LibraryOS', casus: 'Praktijkcasus' };
   if (!q('modVorm')) return;
   var D = window.SPart.lesconcept = window.SPart.lesconcept || { id: null, stukken: [] };
 
@@ -36,7 +36,7 @@ window.SPart.lesmodules = function () {
       '<div class="rij h-mt50"><button class="knop" id="stBij" type="button">Voeg dit stuk toe</button>' +
       '<button class="knop p" id="modBewaar" type="button">' + (D.id ? 'Bewaar de wijziging' : 'Bewaar de module') + '</button>' +
       (D.id ? '<button class="knop" id="modNieuw" type="button">Toch een nieuwe</button>' : '') + '</div>';
-    q('stSoort').addEventListener('change', function () { inhoud(); });
+    q('stSoort').addEventListener('change', function () { C.begin(); inhoud(); });
     q('stBij').addEventListener('click', voegToe);
     q('modBewaar').addEventListener('click', bewaar);
     if (q('modNieuw')) q('modNieuw').addEventListener('click', schoon);
@@ -47,28 +47,32 @@ window.SPart.lesmodules = function () {
     if (!q('modTitel').value) { q('modTitel').value = d.titel; q('modIntro').value = d.intro; }
     D.stukken = D.stukken.concat(d.stukken); stukken(); q('modStukken').scrollIntoView({ block: 'start' });
   };
-  function schoon() { D.id = null; D.stukken = []; vorm(); }
+  function schoon() { D.id = null; D.stukken = []; C.begin(); vorm(); }
 
   function inhoud(vers) {
     var s = q('stSoort').value;
     // een opdracht die u zojuist klaarzette, moet hier meteen te kiezen zijn
     if (KEUZE[s] && !vers) return H.keuzes(s).then(function (rij) { KEUZE[s] = rij; if (q('stSoort').value === s) inhoud(true); });
-    q('stInhoud').innerHTML = s === 'uitleg' ? '<textarea class="ds-schoolschrijf veld" id="stIn" rows="4" maxlength="8000" placeholder="De uitleg zelf" aria-label="De uitleg zelf"></textarea>'
+    q('stInhoud').innerHTML = s === 'casus' ? '<div id="stCasus"></div>' : s === 'uitleg' ? '<textarea class="ds-schoolschrijf veld" id="stIn" rows="4" maxlength="8000" placeholder="De uitleg zelf" aria-label="De uitleg zelf"></textarea>'
       : s === 'link' ? '<input class="veld" id="stIn" type="url" maxlength="500" placeholder="https://" aria-label="Adres">'
       : s === 'doel' ? '<input class="veld" id="stIn" maxlength="80" placeholder="Leerdoel uit de leerlijn, zoals rekenen.g3.optellen-tot-20" aria-label="Leerdoel">'
       : '<select class="veld" id="stIn" aria-label="Kies">' + KEUZE[s].map(function (x) { return optie(x.id, x.titel || x.naam); }).join('') + '</select>';
     q('stInhoud').insertAdjacentHTML('beforeend', H.velden(s, KEUZE.tekst));
+    if (s === 'casus') C.teken(q('stCasus'));
   }
 
   function voegToe() {
-    var s = q('stSoort').value, w = q('stIn').value.trim();
+    var s = q('stSoort').value, c = s === 'casus' ? C.lees() : null, w = c ? c.casus : q('stIn').value.trim();
+    if (c && c.fout) return meld(c.fout);
     if (!w) return meld('Vul dit stuk eerst in.');
     var stuk = { soort: s, titel: q('stTitel').value.trim() };
-    if (s === 'uitleg') stuk.tekst = w; else if (s === 'link') stuk.url = w; else stuk.ref = w;
-    if (!stuk.titel && (s === 'uitleg' || s === 'link')) return meld('Geef dit stuk een titel.');
+    if (c) stuk.casus = w; else if (s === 'uitleg') stuk.tekst = w; else if (s === 'link') stuk.url = w; else stuk.ref = w;
+    if (!stuk.titel && (c || s === 'uitleg' || s === 'link')) return meld('Geef dit stuk een titel.');
     H.lees(stuk);
-    D.stukken.push(stuk);
-    q('stTitel').value = ''; inhoud(); stukken();
+    // een casus die u aanpaste, blijft op zijn plek
+    var oud = c ? D.stukken.indexOf(c.bezig) : -1;
+    if (oud < 0) D.stukken.push(stuk); else D.stukken[oud] = Object.assign({ id: c.bezig.id }, stuk);
+    C.begin(); q('stTitel').value = ''; inhoud(); stukken();
   }
 
   function stukken() {
@@ -78,6 +82,9 @@ window.SPart.lesmodules = function () {
         '<button class="knop" data-eruit="' + i + '">Haal eruit</button></span></div>' + P.aiConcept.nakijk(s, i) + H.lezen(s);
     }).join('') || '<p class="stil">Er zit nog niets in deze module.</p>';
     H.bind(q('modStukken'), D.stukken, stukken); P.aiConcept.bind(q('modStukken'), D.stukken);
+    q('modStukken').querySelectorAll('[data-casus]').forEach(function (b) {
+      b.addEventListener('click', function () { var s = D.stukken[b.dataset.casus]; C.begin(s); q('stSoort').value = 'casus'; q('stTitel').value = s.titel; inhoud(); H.doel(s); q('stTitel').focus(); });
+    });
     q('modStukken').querySelectorAll('[data-op]').forEach(function (b) {
       b.addEventListener('click', function () { var i = Number(b.dataset.op); D.stukken.splice(i - 1, 0, D.stukken.splice(i, 1)[0]); stukken(); });
     });
@@ -93,50 +100,26 @@ window.SPart.lesmodules = function () {
     belofte.then(function (r) {
       if (r.body.error) return meld(r.body.error);
       meld(d.zichtbaar ? 'De module staat klaar voor de klas.' : 'Bewaard als concept; de klas ziet hem nog niet.');
-      D.id = null; D.stukken = []; haal(true);
+      D.id = null; D.stukken = []; C.begin(); haal(true);
     });
   }
 
-  function lijst(aantal, uitleg, school) {
-    var M = P.meeleesModule;
-    q('modLijst').innerHTML = (MODULES.map(function (m) {
-      return '<div class="item"><span><b>' + esc(m.titel) + '</b> <span class="stil">' + m.stukken.length + (m.stukken.length === 1 ? ' stuk · ' : ' stukken · ') +
-        (m.zichtbaar ? m.af + ' van ' + aantal + ' klaar' : 'concept') + (m.vanaf ? ' · vanaf ' + esc(m.vanaf) : '') + (m.lijn ? ' · ' + esc(m.lijn) : '') + '</span>' + M.regel(m) + '</span><span>' + M.knop(m, school) +
-        '<button class="knop" data-mod="' + esc(m.id) + '">Pas aan</button> <button class="knop" data-modweg="' + esc(m.id) + '">Verwijder</button></span></div>';
-    }).join('') || '<p class="stil">Nog geen modules.</p>') +
-      '<p class="stil">' + esc(uitleg) + '</p>' +
-      '<div class="rij"><input class="veld" id="modVan" maxlength="8" placeholder="Code van uw andere klas" aria-label="Code van uw andere klas">' +
-      '<button class="knop" id="modHaal" type="button">Bekijk de modules daar</button></div><div id="modVanLijst"></div>';
-    q('modLijst').querySelectorAll('[data-mod]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        var m = MODULES.find(function (x) { return x.id === b.dataset.mod; });
-        D.id = m.id; D.stukken = m.stukken.slice(); vorm(m); q('modTitel').focus();
-      });
-    });
-    q('modLijst').querySelectorAll('[data-modweg]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        if (!window.confirm('Deze module verwijderen? De opdrachten en toetsen erin blijven bestaan.')) return;
-        kl('/school/module/weg', { moduleId: b.dataset.modweg }).then(function (r) {
-          if (r.body.error) return meld(r.body.error);
-          if (D.id === b.dataset.modweg) { D.id = null; D.stukken = []; }
-          meld('De module is weg.'); haal(true);
-        });
-      });
-    });
-    M.bind(q('modLijst'), haal);
-    P.moduleOvernemen(haal);
-  }
+  var DOE = {
+    open: function (id) { var m = MODULES.find(function (x) { return x.id === id; }); D.id = m.id; D.stukken = m.stukken.slice(); C.begin(); vorm(m); q('modTitel').focus(); },
+    weg: function (id) { if (D.id === id) { D.id = null; D.stukken = []; } }
+  };
 
   /* opnieuw: ook het formulier; anders blijft een half ingevuld concept staan. */
   function haal(opnieuw) {
     kl('/school/module/lijst').then(function (r) {
       if (r.body.error) return;
       MODULES = r.body.modules;
-      lijst(r.body.leerlingen, r.body.uitleg, r.body.school);
+      P.modulelijst(r.body, DOE, haal);
       P.leerlijnVers(MODULES);
       if (opnieuw || !q('modTitel')) vorm();
     });
   }
+  C.begin();
   kl('/school/klas').then(function (r) {
     var nieuw = q('modVorm').dataset.klas !== r.body.code;
     if (nieuw) { D.id = null; D.stukken = []; q('modVorm').dataset.klas = r.body.code || ''; }

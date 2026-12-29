@@ -10,7 +10,7 @@ module.exports = ({ K }, vandaag) => {
     klassen: Object.values(K()).filter(k => k.schoolCode === sch.code && (k.leerlijnen || []).some(y => y.id === x.id)).length }; };
   const vol = (g, x) => { const v = R.huidig(x); return Object.assign(kort(g.sch, x), { rev: x.rev, opzet: x.opzet, magWeg: !v && (g.directie || x.doorId === g.p.id),
     inhoud: Object.fromEntries(R.lessenIn(x.opzet.blokken).map(id => { const l = x.lessen[id]; return [id, { titel: l.titel, intro: l.intro, door: l.door,
-      stukken: l.stukken.map(s => ({ soort: s.soort, titel: s.titel, tekst: s.tekst || (l.opdrachten.find(o => o.id === s.ref) || {}).uitleg, url: s.url, gebruik: s.gebruik })) }]; })),
+      stukken: l.stukken.map(s => ({ soort: s.soort, titel: s.titel, tekst: s.tekst || (l.opdrachten.find(o => o.id === s.ref) || {}).uitleg, url: s.url, gebruik: s.gebruik, casus: s.casus })) }]; })),
     versies: x.versies.map(y => ({ versie: y.versie, at: y.at, blokken: y.opzet.blokken.length, lessen: R.lessenIn(y.opzet.blokken).length })).reverse(),
     nakijken: R.nakijk(x.opzet, x.lessen, vandaag()) }); };
   return { kort, vol };

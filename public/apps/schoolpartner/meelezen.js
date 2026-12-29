@@ -7,7 +7,7 @@ window.SPart = window.SPart || {};
 (function () {
   'use strict';
   var P = window.SPart;
-  var SOORT = { uitleg: 'Uitleg', link: 'Link', doel: 'Leerdoel', opdracht: 'Opdracht', toets: 'Toets', tekst: 'Tekst uit LibraryOS' };
+  var SOORT = { uitleg: 'Uitleg', link: 'Link', doel: 'Leerdoel', opdracht: 'Opdracht', toets: 'Toets', tekst: 'Tekst uit LibraryOS', casus: 'Praktijkcasus' };
   var LAATST = {};
 
   P.meeleesModule = {

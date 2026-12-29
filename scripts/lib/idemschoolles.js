@@ -174,6 +174,11 @@ function maakVoorzieningen() {
     [p('module/weg')]: vak(async (x) => ({ moduleId: (await module(x)).id })),
     [p('module/kopieer')]: vak(async (x) => ({ moduleId: (await module(x)).id, vanKlas: x.w.klasCode })),
     [p('module/stuk-af')]: vak(async (x) => { const m = await module(x); return Object.assign({ moduleId: m.id, stukId: m.stukken[0].id, af: true }, (await x.kinderen())[0]); }),
+    [p('module/casus')]: vak(async (x) => {
+      const m = (await x.roep('/school/module/maak', Object.assign({ titel: vers('casus'), zichtbaar: true, stukken: [{ soort: 'casus', titel: 'Aan de balie', casus: { begin: 'Er komt iemand binnen.',
+        stappen: [{ vraag: 'Wat doe je?', keuzes: [{ tekst: 'Groeten', gevolg: 'Zij groet terug.', goed: true }, { tekst: 'Niets', gevolg: 'Zij loopt weg.' }] }] } }] }, x.leraar))).module;
+      return Object.assign({ moduleId: m.id, stukId: m.stukken[0].id, keuzes: [0] }, (await x.kinderen())[0]);
+    }),
     [p('toets/aanpassing')]: vak(async (x) => {
       const t = (await x.roep('/school/toets/maak', Object.assign({ soort: 'so', naam: vers('toets'), doelen: ['rekenen.g3.optellen-tot-20'], perDoel: 2, minuten: 10 }, x.leraar))).toets;
       return { toetsId: t.id, leerling: (await x.kinderen())[0].sleutel, extraMinuten: 5 };

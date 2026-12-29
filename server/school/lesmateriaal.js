@@ -44,7 +44,7 @@ module.exports = (sctx) => {
       if (!SOORTEN.includes(soort)) return { error: 'Kies een soort: ' + SOORTEN.join(', ') + '.' };
       const bekend = (oud || []).find(s => s.id === x.id && s.soort === soort && !stukken.some(y => y.id === s.id));
       const s = { id: bekend ? bekend.id : rid(4), soort, titel: schoon(x.titel, 100) };
-      if (soort === 'uitleg' || soort === 'link') { const fout = leesEigen(s, x, schoon, bekend); if (fout) return { error: fout }; }
+      if (['uitleg', 'link', 'casus'].includes(soort)) { const fout = leesEigen(s, x, schoon, bekend); if (fout) return { error: fout }; }
       if (soort === 'doel') {
         const d = eigenVeld(DOELEN, String(x.ref || ''));
         if (!d) return { error: 'Dit leerdoel staat niet in de leerlijn.' };

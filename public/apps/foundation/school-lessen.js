@@ -12,9 +12,11 @@
     });
   };
   var wortel = null, OPEN = {};
-  var SOORT = { uitleg: 'Lezen', link: 'Bekijken', doel: 'Leerdoel', opdracht: 'Opdracht', toets: 'Toets', tekst: 'Lezen' };
+  var SOORT = { uitleg: 'Lezen', link: 'Bekijken', doel: 'Leerdoel', opdracht: 'Opdracht', toets: 'Toets', tekst: 'Lezen', casus: 'Praktijkcasus' };
 
+  var CASUS = {};
   function stuk(x, m, s, ouder) {
+    if (s.soort === 'casus') CASUS[s.id] = { casus: s.casus, af: s.af, wie: { klasCode: x.klas.code, moduleId: m.id, stukId: s.id } };
     var binnen = s.dicht ? '<div class="mini">' + esc(s.dicht) + ' Je hoeft hier niets mee.</div>'
       : s.soort === 'uitleg' ? '<div class="ds-schooltekst">' + esc(s.tekst) + '</div>'
       : s.soort === 'tekst' ? s.delen.map(function (d) { return '<div><b>' + esc(d.titel) + '</b></div><div class="ds-schooltekst">' + esc(d.tekst) + '</div>'; }).join('') + '<div class="mini">Bron: ' + esc(s.bron) + '</div>'
@@ -22,6 +24,7 @@
       : s.soort === 'doel' ? '<div class="ds-schooltekst">' + esc(s.tekst) + '</div>' + (s.uitleg || []).map(function (u) {
           return '<details class="mini"><summary>Leg het anders uit</summary><div class="ds-schooltekst">' + esc(u) + '</div></details>';
         }).join('')
+      : s.soort === 'casus' ? (ouder ? '<div class="ds-schooltekst">' + esc(s.casus.begin) + '</div>' : '<div data-casus="' + esc(s.id) + '"></div>')
       : '<div class="mini">Je vindt hem hieronder bij ' + (s.soort === 'toets' ? 'Toetsen' : 'Opdrachten') + '.</div>';
     // wie iets overneemt, noemt de maker; ook voor de klas
     if (s.gebruik && !s.dicht) binnen += '<div class="mini">Bron: ' + esc(s.gebruik.houder) + '</div>';
@@ -69,6 +72,7 @@
     wortel.querySelectorAll('[data-les]').forEach(function (v) {
       v.addEventListener('toggle', function () { OPEN[v.dataset.les] = v.open; });
     });
+    wortel.querySelectorAll('[data-casus]').forEach(function (v) { var c = CASUS[v.dataset.casus]; window.SchoolCasus.teken(v, c.casus, c.wie, c.af, laad); });
     wortel.querySelectorAll('[data-stuk]').forEach(function (b) {
       b.addEventListener('click', async function () {
         var s = b.dataset.stuk.split('|');

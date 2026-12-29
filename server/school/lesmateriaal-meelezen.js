@@ -16,7 +16,7 @@ const { createHash } = require('node:crypto');
 /* Wat de klas te zien krijgt, in een merk. De dag en de volgorde horen er niet
    bij: die veranderen de inhoud niet. */
 const merkVan = (m) => createHash('sha256').update(JSON.stringify([m.titel, m.intro || '',
-  (m.stukken || []).map(s => [s.soort, s.titel, s.tekst, s.url, s.ref, s.doel, s.gebruik])])).digest('hex').slice(0, 24);
+  (m.stukken || []).map(s => [s.soort, s.titel, s.tekst, s.url, s.ref, s.doel, s.gebruik].concat(s.casus ? [s.casus] : []))])).digest('hex').slice(0, 24);
 
 const geldt = (m) => !!(m.meelees && m.meelees.oordeel && m.meelees.oordeel.merk === merkVan(m));
 const akkoord = (m) => geldt(m) && m.meelees.oordeel.akkoord;
@@ -66,7 +66,7 @@ module.exports = (sctx, { zoek, teksten }) => {
     for (const k of Object.values(K())) if (k.schoolCode === v.sch.code) for (const m of k.modules || [])
       if (open(m) && !vanJezelf(k, m, v.p)) uit.push({ klasCode: k.code, klas: k.naam, moduleId: m.id, titel: m.titel, intro: m.intro, merk: merkVan(m),
         gevraagdDoor: m.meelees.vraag.naam, at: m.meelees.vraag.at,
-        stukken: m.stukken.map(s => Object.assign({ soort: s.soort, titel: s.titel, tekst: s.tekst, url: s.url, gebruik: s.gebruik }, teksten.erbij(k, s))) });
+        stukken: m.stukken.map(s => Object.assign({ soort: s.soort, titel: s.titel, tekst: s.tekst, url: s.url, gebruik: s.gebruik, casus: s.casus }, teksten.erbij(k, s))) });
     uit.sort((a, b) => String(a.at).localeCompare(String(b.at)));
     res.json({ ok: true, modules: uit.slice(0, 50), aantal: uit.length });
   });

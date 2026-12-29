@@ -85,7 +85,8 @@
           var note = app.id === 'notities' && action && typeof action === 'object' && /^nt[a-f0-9]{8}$/.test(action.noteId || '');
           var file = app.id === 'bestanden' && action && typeof action === 'object' && /^b[a-f0-9]{12}$/.test(action.fileId || '');
           var afspraak = app.id === 'agenda' && action && /^ag[a-f0-9]{8}$/.test(action.appointmentId || '');
-          if (runtime.navigation.open(app.url + (reis ? '?reis=' + action.reisId : note ? '?notitie=' + action.noteId : file ? '?bestand=' + action.fileId : afspraak ? '?afspraak=' + action.appointmentId : ''), app.name, 'desktop-catalog') !== false &&
+          var gesprek = app.id === 'comm' && action && /^gsp_[a-f0-9]{16}$/.test(action.conversationId || '');
+          if (runtime.navigation.open(app.url + (reis ? '?reis=' + action.reisId : note ? '?notitie=' + action.noteId : file ? '?bestand=' + action.fileId : afspraak ? '?afspraak=' + action.appointmentId : gesprek ? '?gesprek=' + action.conversationId : ''), app.name, 'desktop-catalog') !== false &&
               (typeof action === 'string' || note || file || afspraak)) frame.prepare(action);
         } });
       d.body.dataset.rtgDesktopState = 'ready';

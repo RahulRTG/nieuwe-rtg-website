@@ -193,6 +193,9 @@
 <script src="/shared/objectverwijzing.js" defer></script>
 <script src="/shared/adaptief/vorm.js" defer></script>
 <script src="/shared/adaptief/register.js" defer></script>
+<script src="/shared/adaptief/brug.js" defer></script>
+<script src="/shared/edge/blikveld.js" defer></script>
+<script src="/apps/comm-context.js"></script>
 <script src="/shared/social-intelligence.js" defer></script>
 <script src="/shared/social-intelligence-deck.js" defer></script>
 <script src="/shared/social-intelligence-runtime.js" defer></script>
@@ -310,11 +313,20 @@
      /api/member/connections aan te roepen, en geen proef over de berichtroutes
      kon er ooit aan koppelen. Zo leest elke telling wat dit scherm werkelijk doet. */
   function api(pad, body) {
+    if (!window.RTGCommContext || !RTGCommContext.sessieActueel()) return Promise.reject(new Error('Uw sessie is veranderd. Open het gesprek opnieuw.'));
     return fetch(pad, { method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
       body: JSON.stringify(body || {}) })
       .then(function (r) { return r.json().catch(function () { return {}; })
-        .then(function (d) { if (!r.ok) throw new Error(d.error || 'Er ging iets mis.'); return d; }); });
+        .then(function (d) {
+          if (!window.RTGCommContext || !RTGCommContext.sessieActueel())
+            throw new Error('Uw sessie is veranderd. Open het gesprek opnieuw.');
+          if (!d || typeof d !== 'object' || Array.isArray(d)) throw new Error('Het antwoord was onvolledig. Controleer het gesprek opnieuw.');
+          if (!r.ok || d.error || d.ok === false) throw new Error(d.error || 'Er ging iets mis.');
+          if (pad === '/api/comm/stuur' && (d.ok !== true || !d.gesprek || d.gesprek.id !== body.id))
+            throw new Error('Geen bevestiging ontvangen. Controleer het gesprek voordat u opnieuw verstuurt.');
+          return d;
+        }); });
   }
 
   var staat = { lade: null, gesprekken: [], open: null, gesprek: null, antwoordOp: null, laden: [] };
@@ -399,6 +411,7 @@
   var GEEN_ANTWOORD = /^bron:(rahul|overheid)/;
   function open(g) {
     if (g.extern && GEEN_ANTWOORD.test(g.id)) { location.href = g.link || '/apps/app.html'; return; }
+    if (window.RTGCommContext) RTGCommContext.zet(null);
     staat.open = g.id; staat.antwoordOp = null;
     staat.gesprek = null;
     $('#veld').value = g.concept || '';
@@ -420,6 +433,7 @@
     var doel = staat.open;
     return api('/api/comm/gesprek', { id: doel }).then(function (d) {
       if (staat.open !== doel) return;
+      if (!d || !d.gesprek || d.gesprek.id !== doel) throw new Error('Dit gesprek is nu niet beschikbaar.');
       staat.gesprek = d.gesprek;
       tekenGesprek(); vulAppMenu();
       /* Een bron houdt zijn eigen leesstand bij (in zijn module, op het moment
@@ -428,12 +442,16 @@
       if (staat.gesprek.extern) return null;
       return api('/api/comm/lees', { id: doel });
     }).then(function () { return laadInbox(); }).catch(function (e) {
-      if (staat.open === doel) $('#bubbels').innerHTML = '<p class="leeg">' + esc(e.message) + '</p>';
+      if (staat.open === doel) {
+        if (window.RTGCommContext) RTGCommContext.zet(null);
+        $('#bubbels').innerHTML = '<p class="leeg">' + esc(e.message) + '</p>';
+      }
     });
   }
 
   function tekenGesprek() {
     var g = staat.gesprek;
+    if (window.RTGCommContext) RTGCommContext.zet(g);
     $('#draadTitel').textContent = g.titel;
     $('#draadSub').textContent = g.typt && g.typt.length ? g.typt.join(', ') + ' typt...'
       : (g.online ? 'online' : (g.aantal > 2 ? g.aantal + ' deelnemers' : 'offline'));
@@ -809,6 +827,7 @@
   $('#terug').addEventListener('click', function () {
     document.body.setAttribute('data-pane', 'lijst');
     staat.open = null;
+    if (window.RTGCommContext) RTGCommContext.zet(null);
     if (window.RTGAdaptiveEdgeVisual) RTGAdaptiveEdgeVisual.close();
   });
 
@@ -917,6 +936,9 @@
         if (window.RTGAppMenu) { clearInterval(wacht); vulAppMenu(); }
         else if (++pogingen > 40) clearInterval(wacht);
       }, 150);
+    }).catch(function (e) {
+      if (window.RTGCommContext) RTGCommContext.zet(null);
+      $('#gesprekken').innerHTML = '<p class="leeg">' + esc(e.message) + '</p>';
     });
   }
 })();
@@ -926,7 +948,7 @@
    Dit scherm heeft een eigen hoofdactie; de context komt dus van het scherm
    dat hem kent, en niet van de gedeelde runtime. */
 document.addEventListener('DOMContentLoaded', function () {
-  if (window.RTGAdaptief) RTGAdaptief.context({ bron: 'sociaal.comm', titel: 'Berichten', acties: ['sociaal.context'] });
+  if (window.RTGCommContext) RTGCommContext.publiceer();
 }, { once: true });
 </script>
 <script src="/shared/basis.js" defer></script>

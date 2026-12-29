@@ -9,7 +9,12 @@
     function people(j) {
       var people = app.id === 'comm' ? array(j, 'gesprekken') : array(j, 'relaties');
       people.slice(0, 2).forEach(function (p) { var r = row(p.naam || p.titel, p.band || p.laatste || '', 'people');
-        var avatar = U.el('span', 'wd-avatar', String(p.naam || p.titel || '').slice(0, 1)); r.replaceChild(avatar, r.firstChild); });
+        var avatar = U.el('span', 'wd-avatar', String(p.naam || p.titel || '').slice(0, 1)); r.replaceChild(avatar, r.firstChild);
+        if (app.id === 'comm' && /^gsp_[a-f0-9]{16}$/.test(p.id || '')) {
+          var b = button('resumeConversation', function () { o.open({ conversationId: p.id }); }, 'wd-text-button');
+          b.dataset.resumeConversation = p.id; b.setAttribute('aria-label', T('resumeConversation') + ': ' + (p.titel || '')); r.appendChild(b);
+        }
+      });
       if (!people.length) empty(); root.appendChild(open());
     }
     function money(j) {

@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-29T16:15:39.140Z",
-    "commit": "74cf087a",
+    "op": "2026-12-29T20:51:44.491Z",
+    "commit": "722b5a91",
     "boomVuil": false,
-    "boomAnders": 0,
+    "boomAnders": 1,
     "instrument": "scripts/doorbelasting.js",
     "node": "v22.24.0"
   },
@@ -21,11 +21,11 @@
   ],
   "regel": "onbekend is een uitkomst en nooit een aanname: een bedrag zonder aantoonbare herkomst wordt niet naar rtgEigen of derdePartij geduwd, want beide fouten zijn onzichtbaar en komen allebei iemand goed uit",
   "vorm": {
-    "vormenTotaal": 2386,
-    "geldvormen": 326,
-    "volgbaar": 93,
+    "vormenTotaal": 2389,
+    "geldvormen": 327,
+    "volgbaar": 94,
     "perHerkomstveld": {
-      "bron": 66,
+      "bron": 67,
       "provider": 2,
       "herkomst": 7,
       "aanbieder": 19,
@@ -57,6 +57,7 @@
       "server/kern/eten/orderbeeld-legacy.js",
       "server/kern/eten/orderbeeld-rekening.js",
       "server/kern/facturatie/posten.js",
+      "server/kern/factuurcorrectie/keur.js",
       "server/kern/groothandel/assortiment.js",
       "server/kern/horeca/bon-maak.js",
       "server/kern/horeca/bon-migratie.js",
@@ -231,6 +232,10 @@
       },
       "server/kern/facturatie": {
         "geldvormen": 5,
+        "volgbaar": 1
+      },
+      "server/kern/factuurcorrectie": {
+        "geldvormen": 1,
         "volgbaar": 1
       },
       "server/kern/festival": {

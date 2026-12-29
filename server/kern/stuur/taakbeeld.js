@@ -56,7 +56,9 @@ function tekst(x) {
    `tonen` stelt, mag geen voorstel klaarzetten. Een stap die het beleid kent
    maar die de grendel tegenhoudt, is voor deze vraag geblokkeerd -- anders
    toont de Edge "beschikbaar" waar de server bij `doe` zou weigeren. */
-function planBeeld(plan, per, plafond) {
+// Een route kan meerdere objecten of planstappen bedienen. Zonder vertrouwde
+// stapbinding blijven planstatus en werkelijke aanroepen afzonderlijk.
+function planBeeld(plan, plafond) {
   if (!plan) return null;
   const vooruitblik = vooruitblikVanPlan(plan);
   const stappen = (plan.stappen || []).map((s) => {
@@ -64,12 +66,11 @@ function planBeeld(plan, per, plafond) {
     if (boven) s = Object.assign({}, s, { bezwaar: 'deze vraag mag alleen ' + (plafond.trede || 'tonen') + '; dit klaarzetten vraagt een ruimer plafond' });
     const geblokkeerd = s.niveau === NIVEAUS.verboden || !!s.bezwaar;
     const soort = boven ? 'plafond' : s.niveau === NIVEAUS.verboden ? 'beleid' : 'anders';
-    const na = per.get(s.capability) || null;
     const stapVooruit = vooruitblik ? vooruitblikVanStap(s, plan) : null;
     return Object.assign({
       id: tekst(s.id), capability: tekst(s.capability),
       uitkomst: { tekst: tekst(s.uitkomst), herkomst: 'model' },
-      staat: na ? na.uitkomst : geblokkeerd ? 'GEBLOKKEERD' : 'BESCHIKBAAR',
+      staat: geblokkeerd ? 'GEBLOKKEERD' : 'BESCHIKBAAR',
       waarom: geblokkeerd ? tekst(s.bezwaar || s.waarom || 'deze capability bestaat niet voor deze rol') : null,
       voorMens: geblokkeerd ? VOOR_MENS[soort] : null,
       bevestiging: !geblokkeerd && s.bevestigingNodig ? 'mens' : null
@@ -91,11 +92,15 @@ function planBeeld(plan, per, plafond) {
    ONDERWERP (welk object, als de vraag er over gaat); de technische schermregel
    gaat alleen mee als diagnose. `concept` is een voorbereiding die een domein
    herkende (bijvoorbeeld een reiswens) en die nergens is ingediend. */
+function aanroepUitkomsten(acties) {
+  return (acties || []).filter(a => a && (!a.gevraagd || a.geweigerd))
+    .flatMap(a => [...uitkomsten([a]).values()]);
+}
+
 function taakBeeld({ vraag, sch, acties, plafond, concept }) {
-  const per = uitkomsten(acties);
   const plannen = (acties || []).filter((a) => a && a.pad === 'plan' && a.plan);
-  const plan = planBeeld(plannen.length ? plannen[plannen.length - 1].plan : null, per, plafond);
-  const lijst = [...per.values()];
+  const plan = planBeeld(plannen.length ? plannen[plannen.length - 1].plan : null, plafond);
+  const lijst = aanroepUitkomsten(acties);
   const uitgevoerd = lijst.filter((u) => u.uitkomst === 'UITGEVOERD');
   const gelezen = lijst.filter((u) => u.uitkomst === 'GELEZEN');
   const onbevestigd = lijst.filter((u) => u.uitkomst === 'ONBEVESTIGD');
@@ -127,8 +132,7 @@ function eindtekst(tekst, acties) {
   // concrete vraag; een herkomstweigering blijft wel een blokkade.
   // Hetzelfde pad kan verschillende objecten bedienen. Een latere 200 is
   // geen herstelbewijs voor een eerdere fout: beoordeel iedere aanroep.
-  const uit = (acties || []).filter(a => a && (!a.gevraagd || a.geweigerd))
-    .flatMap(a => [...uitkomsten([a]).values()]);
+  const uit = aanroepUitkomsten(acties);
   const open = [];
   if (uit.some(u => u.uitkomst === 'ONBEVESTIGD'))
     open.push('Een of meer uitkomsten zijn nog niet bevestigd. Controleer de bron voordat u opnieuw probeert.');

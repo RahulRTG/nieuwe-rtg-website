@@ -10,6 +10,27 @@ branch `codex/rahul-universal-intelligence`. Naburige werkboom
 `codex/widgets-werkplekken` is niet gewijzigd of geïntegreerd. Meetomgeving:
 Node v24.18.0, macOS arm64. Geen push, merge of productieactie.
 
+### Planstappen en aanroepen eerlijk onderscheiden — vervolg op d4ae09976
+
+Het taakbeeld leidde uitvoering van een planstap af uit uitsluitend hetzelfde
+routepad. Eén aanroep kon daardoor twee stappen voltooid laten lijken, ook
+wanneer de aanroep vóór het plan lag. Een latere aanroep wiste bovendien een
+eerdere fout uit het taakbeeld. Nieuwe regressies legden beide fouten bloot.
+Planstappen tonen nu uitsluitend het actuele beleidsoordeel; aanroepen blijven
+afzonderlijk zichtbaar, inclusief weigering, wachtende bevestiging en onbekend
+effect. Een vertrouwde binding tussen uitvoering en specifieke planstap ontbreekt
+nog en wordt niet gesimuleerd. Domeinpostcondities blijven afzonderlijk te bewijzen.
+
+211 gerichte tests groen, nul skips, inclusief de bestaande HTTP- en modelroute-
+proeven. De aparte browserproef is overgeslagen: Playwright ontbreekt. Twee oude
+verwachtingen bijgewerkt: de inmiddels uitgebreidere onzekerheidsmelding en het
+bewaren van een eerdere geslaagde lezing naast een latere weigering. Logs onder
+`.release/rahul-universal/planbinding-*`. CURE: onterechte voltooiingsprojectie
+hersteld. Consolidatie: eindtekst en taakbeeld gebruiken dezelfde classificatie
+per aanroep. Retirement: koppeling en verbergen op routegelijkheid verwijderd.
+Geen nieuwe statusgrammatica, register of uitvoeringsmacht. Mutatiebewijs,
+volledige voorbereiding en remote CI zijn op deze broncommit nog open.
+
 ### Planinvoer en afhankelijkheden blijven expliciet — vervolg op 2b1d9b4e7
 
 De vorige kandidaat `2b1d9b4e7` is volledig lokaal VOORBEREID: achttien

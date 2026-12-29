@@ -77,7 +77,7 @@ test('4. een leesaanroep, verwerkte mutatie en voorstel blijven afzonderlijk zic
     { pad: '/api/agenda/toevoegen', status: 428, goedkeuring: { token: 'x' } },
     { pad: '/api/bank/pas/betaal', status: 403 }
   ] });
-  assert.deepEqual(t.plan.stappen.map((s) => s.staat), ['GELEZEN', 'WACHT']);
+  assert.deepEqual(t.plan.stappen.map((s) => s.staat), ['BESCHIKBAAR', 'BESCHIKBAAR']);
   assert.deepEqual(t.gelezen.map((u) => u.pad), ['/api/agenda/mijn']);
   assert.deepEqual(t.uitgevoerd.map((u) => u.pad), ['/api/member/voorstel/intrek']);
   assert.deepEqual(t.wachtOpBevestiging, ['/api/agenda/toevoegen']);
@@ -201,4 +201,41 @@ test('een latere aanroep naar hetzelfde pad wist een eerdere weigering niet uit'
     { pad, status: 403, niveau: 'voorstel' },
     { pad, status: 200, niveau: 'voorstel' }
   ]), /geweigerd|mislukt/);
+});
+
+
+test('routegelijkheid bewijst geen uitvoering van een planstap', () => {
+  const pad = '/api/agenda/mijn';
+  const plan = planVan([{ id: 'a', capability: pad }, { id: 'b', capability: pad }]);
+  const aanroep = { pad, status: 200, niveau: NIVEAUS.lezen };
+  for (const acties of [[{ pad: 'plan', plan }, aanroep], [aanroep, { pad: 'plan', plan }]]) {
+    const t = taakBeeld({ acties });
+    assert.deepEqual(t.plan.stappen.map(s => s.staat), ['BESCHIKBAAR', 'BESCHIKBAAR'],
+      'Een routeantwoord bewijst geen planstap.');
+    assert.equal(t.gelezen.length, 1);
+    const tekst = Tekenaar.teken(t, nepDocument()).textContent;
+    assert.equal((tekst.match(/informatie opgehaald/g) || []).length, 1,
+      'De echte aanroep blijft zichtbaar naast het voorstel.');
+  }
+  const t = taakBeeld({ acties: [{ pad: 'plan', plan }, aanroep], plafond: { trede: 'geen', mag: () => false } });
+  assert.ok(t.plan.stappen.every(s => s.staat === 'GEBLOKKEERD'), 'Een aanroep heft de plangrens niet op.');
+});
+
+test('taakbeeld en tekenaar bewaren iedere aanroep naar hetzelfde pad', () => {
+  const pad = '/api/agenda/toevoegen';
+  const t = taakBeeld({ acties: [
+    { pad, status: 403, niveau: NIVEAUS.voorstel },
+    { pad, status: 428, goedkeuring: {} },
+    { pad, status: 502, onzeker: true },
+    { pad, status: 200, niveau: NIVEAUS.voorstel }
+  ] });
+  assert.deepEqual(t.geweigerd, [pad], 'Een latere aanroep wist geen eerdere weigering uit.');
+  assert.deepEqual(t.wachtOpBevestiging, [pad]);
+  assert.equal(t.onbevestigd.length, 1);
+  assert.equal(t.uitgevoerd.length, 1);
+  const tekst = Tekenaar.teken(t, nepDocument()).textContent;
+  for (const woord of ['niet gelukt', 'wacht op uw bevestiging', 'uitkomst niet bevestigd', 'uitgevoerd'])
+    assert.ok(tekst.includes(woord), woord);
+  const alleenWeigering = taakBeeld({ acties: [{ pad, status: 403 }] });
+  assert.match(Tekenaar.teken(alleenWeigering, nepDocument()).textContent, /niet gelukt/);
 });

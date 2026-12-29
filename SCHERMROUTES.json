@@ -3,7 +3,7 @@
  "uitleg": "Welk bestand in public/ noemt welk API-pad. Gelezen met de lexer (dus zonder commentaar) zodat ook de bundeldelen meetellen, die niet parsen. De bewering per vondst is \"dit bestand noemt dit pad\" -- niet \"roept het aan\".",
  "stempel": {
   "op": "2026-12-29",
-  "commit": "e31783d5",
+  "commit": "b52844c5",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -1526,7 +1526,9 @@
     "public/shared/interface/world-presentation.js",
     "public/shared/interface/world-widget-copy.js",
     "public/shared/interface/world-widget-data.js",
+    "public/shared/interface/world-widget-geld.js",
     "public/shared/interface/world-widget-live.js",
+    "public/shared/interface/world-widget-nodig.js",
     "public/shared/interface/world-widget-surfaces.js",
     "public/shared/ios/ios-01.js",
     "public/shared/ios/ios-01b.js",
@@ -9362,10 +9364,10 @@
   "bekendePaden": 5785
  },
  "gemeten": {
-  "schermenMetPad": 553,
+  "schermenMetPad": 552,
   "nietGelezen": 0,
   "exactePaden": 1995,
-  "verwijzingen": 2353,
+  "verwijzingen": 2349,
   "voorvoegsels": 98,
   "basisPaden": 3,
   "doodPad": 1,
@@ -9405,23 +9407,6 @@
     "public/shared/realtime.js"
    ],
    "aantal": 16
-  },
-  {
-   "pad": "/api/fluister",
-   "schermen": [
-    "public/apps/camera.html",
-    "public/apps/gemeente.html",
-    "public/apps/living-os-data.js",
-    "public/apps/mall.html",
-    "public/apps/muziek.html",
-    "public/apps/overheid.html",
-    "public/apps/reizen-performance-rahul.js",
-    "public/apps/uitgaan.html",
-    "public/ds/edge-modi.js",
-    "public/shared/handenvrij-balk/handenvrij-balk-01.js",
-    "public/shared/rahul-tab/session.js"
-   ],
-   "aantal": 11
   },
   {
    "pad": "/api/member/rechterhand/ai",
@@ -9575,6 +9560,17 @@
     "public/apps/werkvloer.js",
     "public/shared/basis/basis-02.js",
     "public/shared/deur.js"
+   ],
+   "aantal": 5
+  },
+  {
+   "pad": "/api/fluister",
+   "schermen": [
+    "public/apps/living-os-data.js",
+    "public/apps/reizen-performance-rahul.js",
+    "public/ds/edge-modi.js",
+    "public/shared/handenvrij-balk/handenvrij-balk-01.js",
+    "public/shared/rahul-tab/session.js"
    ],
    "aantal": 5
   },
@@ -9761,6 +9757,15 @@
     "public/apps/bestanden/drop.js",
     "public/apps/pay.html",
     "public/shared/interface/workspace-drop-flow.js"
+   ],
+   "aantal": 3
+  },
+  {
+   "pad": "/api/onderneming/mijn",
+   "schermen": [
+    "public/apps/concern.html",
+    "public/apps/onderneming.html",
+    "public/shared/interface/world-widget-data.js"
    ],
    "aantal": 3
   },
@@ -10143,14 +10148,6 @@
    "schermen": [
     "public/apps/chauffeur.js",
     "public/apps/dispatch-voorzijde.js"
-   ],
-   "aantal": 2
-  },
-  {
-   "pad": "/api/onderneming/mijn",
-   "schermen": [
-    "public/apps/concern.html",
-    "public/apps/onderneming.html"
    ],
    "aantal": 2
   },
@@ -10807,6 +10804,14 @@
    "schermen": [
     "public/apps/navigatie-bediening.js",
     "public/apps/navigatie-zoek.js"
+   ],
+   "aantal": 2
+  },
+  {
+   "pad": "/api/onderneming/dagbeeld",
+   "schermen": [
+    "public/apps/onderneming.html",
+    "public/shared/interface/world-widget-data.js"
    ],
    "aantal": 2
   },
@@ -18808,13 +18813,6 @@
    "aantal": 1
   },
   {
-   "pad": "/api/onderneming/dagbeeld",
-   "schermen": [
-    "public/apps/onderneming.html"
-   ],
-   "aantal": 1
-  },
-  {
    "pad": "/api/onderneming/ingeschreven",
    "schermen": [
     "public/apps/onderneming.html"
@@ -24325,13 +24323,6 @@
    "voorvoegsels": []
   },
   {
-   "bestand": "public/apps/camera.html",
-   "exact": [
-    "/api/fluister"
-   ],
-   "voorvoegsels": []
-  },
-  {
    "bestand": "public/apps/cellier.html",
    "exact": [
     "/api/member/rechterhand/ai",
@@ -26155,7 +26146,6 @@
   {
    "bestand": "public/apps/gemeente.html",
    "exact": [
-    "/api/fluister",
     "/api/gemeente/afspraak",
     "/api/gemeente/afspraak/annuleer",
     "/api/gemeente/afspraken/mijn",
@@ -27106,7 +27096,6 @@
     "/api/bieb/ai",
     "/api/booking/request",
     "/api/booking/slots",
-    "/api/fluister",
     "/api/mall",
     "/api/mall/apps",
     "/api/mall/apps/catalogus",
@@ -27457,7 +27446,6 @@
   {
    "bestand": "public/apps/muziek.html",
    "exact": [
-    "/api/fluister",
     "/api/samen/code",
     "/api/samen/maak",
     "/api/samen/mee",
@@ -27634,7 +27622,6 @@
   {
    "bestand": "public/apps/overheid.html",
    "exact": [
-    "/api/fluister",
     "/api/overheid/aangifte",
     "/api/overheid/aangifte/advies",
     "/api/overheid/aanslag/betaal",
@@ -29084,7 +29071,6 @@
    "exact": [
     "/api/event/rsvp",
     "/api/event/rsvp/annuleer",
-    "/api/fluister",
     "/api/mall/bestellingen",
     "/api/uitgaan",
     "/api/uitgaan/mijn"
@@ -30041,6 +30027,8 @@
     "/api/member/rechterhand/table",
     "/api/notities/mijn",
     "/api/notities/vink",
+    "/api/onderneming/dagbeeld",
+    "/api/onderneming/mijn",
     "/api/pay/overzicht",
     "/api/reis/reizen",
     "/api/rtf/leerling/dag",

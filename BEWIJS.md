@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4019 bestanden en 27789 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4019 bestanden en 27790 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -13,7 +13,7 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | | Aantal |
 |---|---|
 | toetsbestanden | 4019 |
-| losse beweringen (`test(...)`) | 27789 |
+| losse beweringen (`test(...)`) | 27790 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 925 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3650 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3468 bestanden, 26679 beweringen.
+3468 bestanden, 26680 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -1839,7 +1839,7 @@ toets omvalt.
 | `modelvrije-leren.test.js` | 3 | gezakt op `voorwaarde-omkeren#0` | Afgebakende overhoorlijsten: dezelfde berekening met AI aan/uit, geen deelherkenning, geen modeluitwijk, geen opslag bij geweigerde invoer. |
 | `modelvrije-media.test.js` | 5 | gezakt op `voorwaarde-omkeren#0` | Afgebakende media-invoer: atomair importeren, geen waarnemingsmodel, eigenaarsgrens en geen wijziging na geweigerde invoer. |
 | `modelvrije-proeven.test.js` | 6 | gezakt op `!==->===#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `moderatie.test.js` | 3 | -- | DE MODERATIEWACHTRIJ (server/kern/moderatie.js): wat leden melden komt bij een mens, een verborgen bericht kan terug, en drie accounts kunnen een beoordeeld bericht niet opnieuw laten verdwijnen. |
+| `moderatie.test.js` | 4 | -- | DE MODERATIEWACHTRIJ (server/kern/moderatie.js): wat leden melden komt bij een mens, een verborgen bericht kan terug, en drie accounts kunnen een beoordeeld bericht niet opnieuw laten verdwijnen. |
 | `moedertaal.test.js` | 5 | gezakt op `liegpoort /api/` | De moedertaal van het personeel: wie bijvoorbeeld Spaans spreekt maar in een Nederlands systeem werkt, zet EEN keer zijn taal en ziet daarna zijn hele werkscherm, zijn bonnen en zijn taken in die taal. De taal hoort... |
 | `mollie-config.test.js` | 2 | gezakt op `===->!==#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `mollie-eigen.test.js` | 2 | gezakt op `===->!==#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |

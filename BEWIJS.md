@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4026 bestanden en 27818 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4027 bestanden en 27821 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,10 +12,10 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 4026 |
-| losse beweringen (`test(...)`) | 27818 |
+| toetsbestanden | 4027 |
+| losse beweringen (`test(...)`) | 27821 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 927 |
-| **gezakt** op een mutatie (bewezen gevoelig) | 3666 |
+| **gezakt** op een mutatie (bewezen gevoelig) | 3667 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 228 |
 | alleen in de kop *genoemd*, nog niet gemeten | 5 |
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3473 bestanden, 26704 beweringen.
+3473 bestanden, 26706 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -2653,7 +2653,7 @@ toets omvalt.
 | `schoolmeelezen.test.js` | 3 | gezakt op `liegpoort /api/` | RTG School: een collega leest een lesmodule mee. - niemand keurt zijn eigen les goed, ook niet met een andere klas ernaast; - een oordeel hoort bij de tekst die gelezen is, en vervalt bij een wijziging; - verplicht... |
 | `schoolniveau.test.js` | 3 | gezakt op `liegpoort /api/` | RTF School: het niveau van een klas komt van de officiele ladder. Een klas had alleen een vrije naam ("3B", "Meester Jan"), en die naam ging als "niveau" de AI-bijles in en liet de toets-bibliotheek aan elke leraar... |
 | `schoolofficieel.test.js` | 8 | gezakt op `liegpoort /api/` | RTG School: officiele eisen, de kwalificatieproef (SCHOOL.md par. 19). |
-| `schoolopname.test.js` | 4 | gezakt op `liegpoort /api/` | RTG School: geluid en video bij een inleveropdracht. De bestanden hieronder zijn kleine echte opnames (een toon, een testbeeld), gemaakt met ffmpeg, met een titel, een opmerking en een plaats erin verstopt. |
+| `schoolopname.test.js` | 6 | gezakt op `liegpoort /api/` | RTG School: geluid en video bij een inleveropdracht. De bestanden hieronder zijn kleine echte opnames (een toon, een testbeeld), gemaakt met ffmpeg, met een titel, een opmerking en een plaats erin verstopt. |
 | `schoolpeiling.test.js` | 7 | gezakt op `liegpoort /api/` | DE SCHOOLPEILING IS ANONIEM, OOK VOOR WIE DE OPSLAG LEEST (audit by-pattern-c4). De antwoorden en de merken van wie meedeed groeiden gelijk op: het derde merk hoorde bij het derde antwoord. |
 | `schoolpersoneelregistratie.test.js` | 6 | gezakt op `liegpoort /api/` | De personeelsdeur van RTF School: alleen de directie nodigt uit, de link bewijst toegang tot het persoonlijke schoolmailadres en ieder geheim werkt precies een keer. De test kijkt ook naar de levensloop: rollen staan... |
 | `schoolreactie.test.js` | 4 | gezakt op `liegpoort /api/` | RTG School: reageren bij een opdracht. Wat hier hard wordt gemaakt: - uit is de beginstand, en bij anoniem beoordelen kan het niet aan; - niemand in de klas ziet een reactie voordat de leraar hem doorlaat; -... |
@@ -3513,7 +3513,7 @@ toets omvalt.
 
 ## Schermtoetsen (`npm run e2e`, met een browser)
 
-553 bestanden, 1114 beweringen.
+554 bestanden, 1115 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3947,6 +3947,7 @@ toets omvalt.
 | `schermcontext.e2e.js` | 1 | gezakt op `liegpoort /api/` | AGENDA EN NOTITIES ZEGGEN ZELF WAAR JE BENT (EDGE.md besluit 11). Beide schermen wijzen een eigen hoofdactie aan en stonden daarom op CONTEXT_SCHULD in scripts/edgedekking.js. |
 | `schermrust.e2e.js` | 1 | geen bronmutatie mogelijk | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `schil-taal.e2e.js` | 4 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `schoolgesproken.e2e.js` | 1 | gezakt op `liegpoort /api/` | RTG School: gesproken feedback van begin tot eind, met een echte opname uit de nepcamera van Chromium. De leraar spreekt in, de leerling hoort niets tot het oordeel vastligt, en daarna staat er ook in woorden wat er... |
 | `schoolwatals.e2e.js` | 1 | gezakt op `liegpoort /api/` | RTG School: het bestuur rekent een verandering door, op het scherm zelf. De directie ziet het in haar centrum, een medewerker met de bestuursrol in de eigen werkruimte, en een leraar nergens. |
 | `schuif.e2e.js` | 1 | gezakt op `liegpoort /api/` | GEEN SCHERM SCHUIFT ZIJWAARTS. Waarom deze toets bestaat. |
 | `servicebel.e2e.js` | 10 | gezakt op `liegpoort /api/` | BELLEN MET RTG -- de twee schermen. De routes waren al beproefd; deze toetsen gaan over wat een mens ziet en kan. |

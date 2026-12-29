@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-29T12:22:37.636Z",
-   "commit": "0f9b846b7",
+   "op": "2026-12-29T12:35:42.369Z",
+   "commit": "5b317480f",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -5587,6 +5587,7 @@
      "server/school/omroep.js",
      "server/school/opdracht-bijlage-toon.js",
      "server/school/opdracht-bijlage.js",
+     "server/school/opdracht-gesproken.js",
      "server/school/opdracht-leerling.js",
      "server/school/opdracht-oordeel.js",
      "server/school/opdracht-reactie.js",
@@ -7092,7 +7093,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "cb9baaa4451bf533",
+  "ROUTEBRON.json": "4004082457fbf127",
   "IDEMPROEF.json": "efc157569f27aec1",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "9fc436fd198d7b81",
@@ -7174,10 +7175,10 @@
   }
  },
  "telling": {
-  "capabilities": 5721,
+  "capabilities": 5722,
   "bereikbaarPerRol": 181,
   "conflicten": 0,
-  "zonderHerhaalproef": 37,
+  "zonderHerhaalproef": 38,
   "zonderBronregistratie": 0,
   "historischNietAangeboden": 0,
   "metBesluit": 171,
@@ -22003,7 +22004,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/opdracht-oordeel.js",
-    "regel": 41,
+    "regel": 42,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -22016,7 +22017,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/opdracht-bijlage.js",
-    "regel": 83,
+    "regel": 88,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -22029,7 +22030,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/opdracht-bijlage-toon.js",
-    "regel": 34,
+    "regel": 35,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -22055,7 +22056,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/opdracht-bijlage.js",
-    "regel": 127,
+    "regel": 138,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -22068,10 +22069,23 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/opdracht-bijlage.js",
-    "regel": 138,
+    "regel": 149,
     "samengesteld": false
    },
    "herhaling": "beschermd",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
+   "bereik": "verboden"
+  },
+  {
+   "pad": "/api/foundation/school/opdracht/feedback-opname",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/school/opdracht-gesproken.js",
+    "regel": 28,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
    "bewijs": "ONBEPAALD",
    "bewijsReden": "deze route staat niet in het vervalregister",
    "bereik": "verboden"
@@ -22081,7 +22095,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/opdracht-leerling.js",
-    "regel": 51,
+    "regel": 52,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -22133,7 +22147,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/opdracht-leerling.js",
-    "regel": 46,
+    "regel": 47,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -22146,7 +22160,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/opdracht-leerling.js",
-    "regel": 84,
+    "regel": 85,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -22159,7 +22173,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/opdracht-oordeel.js",
-    "regel": 88,
+    "regel": 97,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -22172,7 +22186,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/opdracht-oordeel.js",
-    "regel": 103,
+    "regel": 112,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -22263,7 +22277,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/opdracht.js",
-    "regel": 138,
+    "regel": 139,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -22276,7 +22290,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/opdracht.js",
-    "regel": 125,
+    "regel": 126,
     "samengesteld": false
    },
    "herhaling": "beschermd",

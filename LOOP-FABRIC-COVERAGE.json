@@ -12,8 +12,8 @@
   },
   "measured": {
     "capabilities": 229,
-    "routes": 5828,
-    "mutationContracts": 5699,
+    "routes": 5829,
+    "mutationContracts": 5700,
     "screens": 330
   },
   "classifications": [
@@ -3958,6 +3958,7 @@
       "server/school/omroep.js",
       "server/school/opdracht-bijlage-toon.js",
       "server/school/opdracht-bijlage.js",
+      "server/school/opdracht-gesproken.js",
       "server/school/opdracht-leerling.js",
       "server/school/opdracht-oordeel.js",
       "server/school/opdracht-reactie.js",
@@ -5430,6 +5431,7 @@
       "server/lib/idemsleutels-geld.js",
       "server/lib/idemsleutels-horecateruggave.js",
       "server/lib/idemsleutels-reisketen.js",
+      "server/lib/idemsleutels-schoollesruimte.js",
       "server/lib/idemsleutels-werelden.js",
       "server/lib/logboekretentie.js",
       "server/lib/mutatiecontracten-appstore-lus.js",
@@ -5440,6 +5442,7 @@
       "server/lib/mutatiecontracten-library.js",
       "server/lib/mutatiecontracten-reisketen.js",
       "server/lib/mutatiecontracten-reisnazorg.js",
+      "server/lib/mutatiecontracten-schoollesruimte.js",
       "server/lib/mutatiecontracten-teruggave.js",
       "server/lib/mutatiecontracten-verseronde-b.js",
       "server/middleware/foundation-veilige-uitgangen.js",
@@ -5489,6 +5492,10 @@
       "server/routes/webbrowser.js",
       "server/school.js",
       "server/school/aanwezigheid.js",
+      "server/school/bijlage-regels.js",
+      "server/school/opdracht-bijlage-toon.js",
+      "server/school/opdracht-bijlage.js",
+      "server/school/opdracht-gesproken.js",
       "server/school/opdracht-leerling.js",
       "server/school/opdracht-oordeel.js",
       "server/school/opdracht.js",
@@ -8983,6 +8990,7 @@
       "server/school/omroep.js",
       "server/school/opdracht-bijlage-toon.js",
       "server/school/opdracht-bijlage.js",
+      "server/school/opdracht-gesproken.js",
       "server/school/opdracht-leerling.js",
       "server/school/organisatie.js",
       "server/school/ouderportaal.js",
@@ -18755,10 +18763,10 @@
         "/api/foundation"
       ],
       "behaviourEvidence": {
-        "routeCount": 426,
-        "mutationRoutes": 398,
-        "declaredMutationSemantics": 199,
-        "sourceFileCount": 105,
+        "routeCount": 427,
+        "mutationRoutes": 399,
+        "declaredMutationSemantics": 200,
+        "sourceFileCount": 106,
         "kernelDependencyCount": 160,
         "screenCount": 26,
         "sourceFiles": [
@@ -18779,7 +18787,7 @@
           "server/foundation/gezinsuitnodiging.js",
           "server/foundation/gezondheidstoestemming.js"
         ],
-        "sourceFilesOmitted": 89,
+        "sourceFilesOmitted": 90,
         "kernelDependencies": [
           "server/kern/agenda-ics.js",
           "server/kern/agenda-idempotentie.js",
@@ -18901,10 +18909,10 @@
         "/api/foundation/school"
       ],
       "behaviourEvidence": {
-        "routeCount": 273,
-        "mutationRoutes": 272,
-        "declaredMutationSemantics": 148,
-        "sourceFileCount": 78,
+        "routeCount": 274,
+        "mutationRoutes": 273,
+        "declaredMutationSemantics": 149,
+        "sourceFileCount": 79,
         "kernelDependencyCount": 140,
         "screenCount": 0,
         "sourceFiles": [
@@ -18925,7 +18933,7 @@
           "server/school/directie.js",
           "server/school/dossier.js"
         ],
-        "sourceFilesOmitted": 62,
+        "sourceFilesOmitted": 63,
         "kernelDependencies": [
           "server/kern/ai/contextpakket.js",
           "server/kern/auditboek/sleutels.js",

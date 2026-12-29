@@ -3,7 +3,7 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-29",
-  "commit": "0f9b846b7",
+  "commit": "5b317480f",
   "seconden": 7,
   "invoer": {
    "meting": "invoerspoor",
@@ -257,7 +257,6 @@
     "public/apps/foundation/school-lessen.js",
     "public/apps/foundation/school-oefenen.js",
     "public/apps/foundation/school-opdrachten.js",
-    "public/apps/foundation/school-opname.js",
     "public/apps/foundation/school-portaal.js",
     "public/apps/foundation/school-reactie.js",
     "public/apps/foundation/school-taal.js",
@@ -875,6 +874,7 @@
     "public/apps/schoolpartner/geld.js",
     "public/apps/schoolpartner/geld/geld-01.js",
     "public/apps/schoolpartner/geld/geld-02.js",
+    "public/apps/schoolpartner/gesproken.js",
     "public/apps/schoolpartner/hr.js",
     "public/apps/schoolpartner/hr/hr-01.js",
     "public/apps/schoolpartner/hr/hr-02.js",
@@ -1443,6 +1443,7 @@
     "public/shared/schermrust.js",
     "public/shared/schoolbel.js",
     "public/shared/schoolbijlage-toon.js",
+    "public/shared/schoolopname.js",
     "public/shared/seizoen.js",
     "public/shared/servicebel-scherm.js",
     "public/shared/servicebel.js",
@@ -7153,6 +7154,7 @@
     "server/school/omroep.js",
     "server/school/opdracht-bijlage-toon.js",
     "server/school/opdracht-bijlage.js",
+    "server/school/opdracht-gesproken.js",
     "server/school/opdracht-leerling.js",
     "server/school/opdracht-oordeel.js",
     "server/school/opdracht-reactie.js",
@@ -8930,18 +8932,18 @@
  },
  "grens": "Dit register kent GEEN symbool-naar-symboolaanroepen: een naam in aanroeppositie is geen verwijzing. De kanten hier zijn require-kanten, en die wijzen naar een bestand dat bestaat.",
  "gemeten": {
-  "bestandenGezien": 7294,
-  "gelezen": 6953,
+  "bestandenGezien": 7296,
+  "gelezen": 6955,
   "nietGelezen": 341,
   "waarvanBundeldeel": 341,
   "waarvanParsefout": 0,
-  "symbolen": 34025,
-  "bestandenMetUitvoer": 5798,
+  "symbolen": 34034,
+  "bestandenMetUitvoer": 5799,
   "uitvoerMetNamen": 2618,
   "uitvoerOnvolledig": 13,
-  "uitvoerZonderNamen": 3167,
-  "zonderUitvoer": 1155,
-  "requireKanten": 11201
+  "uitvoerZonderNamen": 3168,
+  "zonderUitvoer": 1156,
+  "requireKanten": 11206
  },
  "nietGelezen": [
   {
@@ -195501,6 +195503,7 @@
     "server/opzet/diensten2.js",
     "server/school/invoer.js",
     "server/school/opdracht-bijlage.js",
+    "server/school/opdracht-gesproken.js",
     "server/school/vragenbank.js"
    ]
   },
@@ -256694,6 +256697,7 @@
    "gebruiktDoor": [
     "server/school/bijlage-regels.js",
     "server/school/opdracht-bijlage.js",
+    "server/school/opdracht-gesproken.js",
     "server/school/opdracht.js"
    ]
   },
@@ -256755,33 +256759,45 @@
      "geexporteerd": true
     },
     {
+     "naam": "werkBij",
+     "soort": "pijl",
+     "lijn": 68,
+     "geexporteerd": true
+    },
+    {
+     "naam": "gesproken",
+     "soort": "pijl",
+     "lijn": 69,
+     "geexporteerd": true
+    },
+    {
      "naam": "klaargezet",
      "soort": "pijl",
-     "lijn": 67,
+     "lijn": 71,
      "geexporteerd": true
     },
     {
      "naam": "toonbaar",
      "soort": "pijl",
-     "lijn": 72,
+     "lijn": 76,
      "geexporteerd": true
     },
     {
      "naam": "verlopen",
      "soort": "functie",
-     "lijn": 79,
+     "lijn": 84,
      "geexporteerd": true
     },
     {
      "naam": "na",
      "soort": "pijl",
-     "lijn": 80,
+     "lijn": 85,
      "geexporteerd": false
     },
     {
      "naam": "kies",
      "soort": "functie",
-     "lijn": 88,
+     "lijn": 93,
      "geexporteerd": true
     }
    ],
@@ -256794,6 +256810,7 @@
      "PER_VERSIE",
      "TERMIJN",
      "alle",
+     "gesproken",
      "inWoorden",
      "keurBytes",
      "keurVoor",
@@ -256805,6 +256822,7 @@
      "termijnVan",
      "toonbaar",
      "verlopen",
+     "werkBij",
      "werkMet"
     ]
    },
@@ -256819,7 +256837,9 @@
     "server/school/directie.js",
     "server/school/opdracht-bijlage-toon.js",
     "server/school/opdracht-bijlage.js",
+    "server/school/opdracht-gesproken.js",
     "server/school/opdracht-leerling.js",
+    "server/school/opdracht-oordeel.js",
     "server/school/opdracht.js"
    ]
   },
@@ -258452,15 +258472,27 @@
      "geexporteerd": "onbekend"
     },
     {
+     "naam": "bestaat",
+     "soort": "pijl",
+     "lijn": 53,
+     "geexporteerd": "onbekend"
+    },
+    {
      "naam": "veeg",
      "soort": "functie",
-     "lijn": 55,
+     "lijn": 60,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "plaats",
      "soort": "functie",
-     "lijn": 74,
+     "lijn": 79,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "bewaar",
+     "soort": "functie",
+     "lijn": 117,
      "geexporteerd": "onbekend"
     }
    ],
@@ -258476,13 +258508,40 @@
     "server/school/bijlage-opname.js",
     "server/school/bijlage-regels.js",
     "server/school/bijlage-termijn.js",
-    "server/school/opdracht-bijlage-toon.js"
+    "server/school/opdracht-bijlage-toon.js",
+    "server/school/opdracht-gesproken.js"
    ],
    "extern": [
     "node:crypto"
    ],
    "gebruiktDoor": [
     "server/school/opdracht.js"
+   ]
+  },
+  {
+   "bestand": "server/school/opdracht-gesproken.js",
+   "symbolen": [
+    {
+     "naam": "werkplek",
+     "soort": "functie",
+     "lijn": 20,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": {
+    "vorm": "functie",
+    "namen": null
+   },
+   "requires": [
+    "server/kern/uploadquarantaine.js",
+    "server/school/bijlage-opname.js",
+    "server/school/bijlage-regels.js"
+   ],
+   "extern": [
+    "node:crypto"
+   ],
+   "gebruiktDoor": [
+    "server/school/opdracht-bijlage.js"
    ]
   },
   {
@@ -258535,19 +258594,25 @@
     {
      "naam": "schud",
      "soort": "functie",
-     "lijn": 8,
+     "lijn": 9,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "beoordelaar",
      "soort": "functie",
-     "lijn": 21,
+     "lijn": 22,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "bewijs",
      "soort": "functie",
-     "lijn": 30,
+     "lijn": 31,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "geefVrij",
+     "soort": "pijl",
+     "lijn": 52,
      "geexporteerd": "onbekend"
     }
    ],
@@ -258558,6 +258623,7 @@
    "requires": [
     "server/kern/opdracht.js",
     "server/kern/rubric.js",
+    "server/school/bijlage-regels.js",
     "server/school/opdracht-reactie.js"
    ],
    "extern": [
@@ -277915,33 +277981,39 @@
      "geexporteerd": "onbekend"
     },
     {
+     "naam": "gesproken",
+     "soort": "functie",
+     "lijn": 34,
+     "geexporteerd": "onbekend"
+    },
+    {
      "naam": "erbij",
      "soort": "functie",
-     "lijn": 33,
+     "lijn": 37,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "lees",
      "soort": "functie",
-     "lijn": 44,
+     "lijn": 48,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "klein",
      "soort": "functie",
-     "lijn": 47,
+     "lijn": 51,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "bind",
      "soort": "functie",
-     "lijn": 67,
+     "lijn": 71,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "klik",
      "soort": "functie",
-     "lijn": 68,
+     "lijn": 72,
      "geexporteerd": "onbekend"
     }
    ],
@@ -278187,112 +278259,31 @@
     {
      "naam": "laad",
      "soort": "functie",
-     "lijn": 64,
+     "lijn": 65,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "meldBij",
      "soort": "functie",
-     "lijn": 83,
+     "lijn": 84,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "opnieuw",
      "soort": "functie",
-     "lijn": 89,
+     "lijn": 90,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "velden",
      "soort": "functie",
-     "lijn": 91,
+     "lijn": 92,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "bind",
      "soort": "functie",
-     "lijn": 99,
-     "geexporteerd": "onbekend"
-    }
-   ],
-   "uitvoer": null,
-   "requires": [],
-   "extern": [],
-   "gebruiktDoor": []
-  },
-  {
-   "bestand": "public/apps/foundation/school-opname.js",
-   "symbolen": [
-    {
-     "naam": "kan",
-     "soort": "functie",
-     "lijn": 16,
-     "geexporteerd": "onbekend"
-    },
-    {
-     "naam": "klok",
-     "soort": "functie",
-     "lijn": 17,
-     "geexporteerd": "onbekend"
-    },
-    {
-     "naam": "knop",
-     "soort": "functie",
-     "lijn": 18,
-     "geexporteerd": "onbekend"
-    },
-    {
-     "naam": "start",
-     "soort": "functie",
-     "lijn": 25,
-     "geexporteerd": "onbekend"
-    },
-    {
-     "naam": "uit",
-     "soort": "functie",
-     "lijn": 28,
-     "geexporteerd": "onbekend"
-    },
-    {
-     "naam": "sluit",
-     "soort": "functie",
-     "lijn": 33,
-     "geexporteerd": "onbekend"
-    },
-    {
-     "naam": "vraag",
-     "soort": "functie",
-     "lijn": 43,
-     "geexporteerd": "onbekend"
-    },
-    {
-     "naam": "open",
-     "soort": "functie",
-     "lijn": 47,
-     "geexporteerd": "onbekend"
-    },
-    {
-     "naam": "klaarzetten",
-     "soort": "functie",
-     "lijn": 54,
-     "geexporteerd": "onbekend"
-    },
-    {
-     "naam": "neemOp",
-     "soort": "functie",
-     "lijn": 67,
-     "geexporteerd": "onbekend"
-    },
-    {
-     "naam": "toon",
-     "soort": "functie",
-     "lijn": 81,
-     "geexporteerd": "onbekend"
-    },
-    {
-     "naam": "terug",
-     "soort": "functie",
-     "lijn": 88,
+     "lijn": 100,
      "geexporteerd": "onbekend"
     }
    ],
@@ -306325,6 +306316,14 @@
    "gebruiktDoor": []
   },
   {
+   "bestand": "public/apps/schoolpartner/gesproken.js",
+   "symbolen": [],
+   "uitvoer": null,
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": []
+  },
+  {
    "bestand": "public/apps/schoolpartner/hr.js",
    "symbolen": [
     {
@@ -307201,21 +307200,33 @@
      "geexporteerd": "onbekend"
     },
     {
+     "naam": "bindKijk",
+     "soort": "functie",
+     "lijn": 51,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "bindWis",
+     "soort": "functie",
+     "lijn": 61,
+     "geexporteerd": "onbekend"
+    },
+    {
      "naam": "scores",
      "soort": "functie",
-     "lijn": 72,
+     "lijn": 75,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "reken",
      "soort": "functie",
-     "lijn": 79,
+     "lijn": 82,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "stuur",
      "soort": "functie",
-     "lijn": 96,
+     "lijn": 99,
      "geexporteerd": "onbekend"
     }
    ],
@@ -332463,6 +332474,87 @@
   {
    "bestand": "public/shared/schoolbijlage-toon.js",
    "symbolen": [],
+   "uitvoer": null,
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": []
+  },
+  {
+   "bestand": "public/shared/schoolopname.js",
+   "symbolen": [
+    {
+     "naam": "kan",
+     "soort": "functie",
+     "lijn": 17,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "klok",
+     "soort": "functie",
+     "lijn": 18,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "knop",
+     "soort": "functie",
+     "lijn": 19,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "start",
+     "soort": "functie",
+     "lijn": 27,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "uit",
+     "soort": "functie",
+     "lijn": 30,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "sluit",
+     "soort": "functie",
+     "lijn": 35,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "vraag",
+     "soort": "functie",
+     "lijn": 45,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "open",
+     "soort": "functie",
+     "lijn": 49,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "klaarzetten",
+     "soort": "functie",
+     "lijn": 56,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "neemOp",
+     "soort": "functie",
+     "lijn": 69,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "toon",
+     "soort": "functie",
+     "lijn": 83,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "terug",
+     "soort": "functie",
+     "lijn": 90,
+     "geexporteerd": "onbekend"
+    }
+   ],
    "uitvoer": null,
    "requires": [],
    "extern": [],

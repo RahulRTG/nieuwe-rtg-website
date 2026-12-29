@@ -27,7 +27,7 @@ const schil = lees('shared', 'rtg-school-shell.css');
 const offline = lees('apps', 'foundation', 'sw.js');
 
 test('School, Leerpaspoort en School Partner behouden hun eigen bediening onder gedeelde RTG-vormgeving', () => {
-  for (const [naam, bron, component] of [['School', school, 'foundation-school'], ['Leerpaspoort', leerpaspoort, 'foundation-leren']]) {
+  for (const [naam, bron, component] of [['School', school, 'foundation-school'], ['Leerpaspoort', leerpaspoort, 'foundation-leren'], ['School Partner', partner, 'schoolpartner']]) {
     assert.match(bron, /data-ds="1"/, naam);
     assert.match(bron, /\/ds\/rtg-ds\.css/, naam);
     assert.ok(lees('ds', 'rtg-ds.css').includes('componenten/' + component + '.css'));
@@ -37,7 +37,8 @@ test('School, Leerpaspoort en School Partner behouden hun eigen bediening onder 
   assert.match(school, /class="school-zij"/);
   assert.match(school, /class="school-boven/);
   assert.match(leerpaspoort, /class="ds-leerpaspoort-nav"/);
-  assert.match(partner, /rtg-school-shell\.css/);
+  assert.doesNotMatch(partner, /rtg-school-shell\.css|<style/);
+  assert.match(partner, /ds-school-foundation ds-schoolpartner/);
   assert.match(partner, /class="school-kader"/);
   assert.match(schil, /\.school-kader/);
   assert.match(schil, /\.school-dashboard-grid/);
@@ -67,7 +68,7 @@ test('directie, personeel, leraar en gezin krijgen elk een eigen professioneel d
 
 test('schoolsleutels blijven tijdelijk en verlopen na dertig minuten', () => {
   assert.match(partner, /\/shared\/rtg-school-session\.js/);
-  assert.match(partner, /\/ds\/componenten\/accountdeur\.css/);
+  assert.match(partner, /\/ds\/rtg-ds\.css/);
   assert.match(school, /\/shared\/rtg-school-session\.js/);
   assert.match(school, /\/ds\/rtg-ds\.css/);
   assert.match(lees('ds','rtg-ds.css'), /componenten\/accountdeur\.css/);

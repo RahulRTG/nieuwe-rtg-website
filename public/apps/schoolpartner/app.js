@@ -294,5 +294,6 @@
 
   if (S && S.rol === 'directie') directie();
   else if (S && S.rol === 'leraar') leraar();
+  else if (S && S.rol === 'personeel') personeel();
   else toon('vPoort');
 })();

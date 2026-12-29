@@ -235,7 +235,8 @@
     "eetgast",
     "opname",
     "rencontre",
-    "kassa"
+    "kassa",
+    "schoolpartner"
   ],
   "themabaar": [
     "--ds-grond",
@@ -624,6 +625,7 @@
     "public/apps/clips.html": "test/clips-studio.e2e.js",
     "public/apps/vonk.html": "test/rencontre-ds.e2e.js",
     "public/apps/rendezvous.html": "test/rencontre-ds.e2e.js",
-    "public/apps/kassa.html": "test/kassa-ds.e2e.js"
+    "public/apps/kassa.html": "test/kassa-ds.e2e.js",
+    "public/apps/schoolpartner.html": "test/schoolpartner-ds.e2e.js"
   }
 }

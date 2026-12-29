@@ -1,0 +1,52 @@
+/* Professionele schoolwerkruimtes bouwen op dezelfde school- en Foundationcomponenten. */
+@layer rtg.component {
+.ds-schoolpartner :is(main,section,article,.kaart,.item,.rij,.school-context) { min-inline-size:0; overflow-wrap:anywhere; }
+.ds-schoolpartner .school-context { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-3); padding-inline-start:var(--ds-ruimte-3); border-inline-start:1px solid var(--ds-detail-groen); font-size:var(--ds-maat-klein); }
+.ds-schoolpartner .school-toplink { min-block-size:var(--ds-doel); display:inline-flex; align-items:center; }
+.ds-schoolpartner .kop { font-family:var(--ds-letter-display); font-size:1.35rem; font-weight:400; margin-block-end:var(--ds-ruimte-3); }
+.ds-schoolpartner :is(.stil,.school-rolkop span,.school-veiligheidsrij,.poort-stap,.leer-voorstel-reden) { color:var(--ds-inkt-zacht); font-size:var(--ds-maat-klein); line-height:1.65; }
+.ds-schoolpartner .stil > a { display:inline-block; min-block-size:var(--ds-doel); padding-block:var(--ds-ruimte-3); }
+.ds-schoolpartner .school-rolkop strong { display:block; margin-block:var(--ds-ruimte-3); }
+.ds-schoolpartner .school-avatar { display:none; }
+.ds-schoolpartner .school-veiligheidsrij { display:grid; gap:var(--ds-ruimte-4); margin-block:var(--ds-ruimte-6); }
+.ds-schoolpartner :is(.school-veiligheidsrij,.poort-stap) b { display:block; color:var(--ds-inkt); }
+.ds-schoolpartner :is(.poort-stappen,.poort-grid,.enterprise-start,.enterprise-sectiegrid) { display:grid; gap:var(--ds-ruimte-6); }
+.ds-schoolpartner .poort-stap { padding-inline-start:var(--ds-ruimte-3); border-inline-start:1px solid var(--ds-detail-blauw); }
+.ds-schoolpartner .poort-stap i { font-style:normal; margin-inline-end:var(--ds-ruimte-3); }
+.ds-schoolpartner .item { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--ds-ruimte-3); border-block-end:1px solid var(--ds-lijnkleur); padding-block:var(--ds-ruimte-4); }
+.ds-schoolpartner :is(.tag,.enterprise-chip) { display:inline-block; padding:var(--ds-ruimte-2) var(--ds-ruimte-3); border-block-end:1px solid var(--ds-lijnkleur); font-size:var(--ds-maat-klein); color:var(--ds-inkt-zacht); }
+.ds-schoolpartner .tag.aan { border-color:var(--ds-detail-groen); }
+.ds-schoolpartner .tag.ruim { margin:var(--ds-ruimte-2); }
+.ds-schoolpartner .doelkies { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-3); }
+.ds-schoolpartner :is(.doelkies label,.schooldossier-deelkeuze,.schoolveiligheid-meldingkeuze) { display:flex; align-items:center; gap:var(--ds-ruimte-3); min-block-size:var(--ds-doel); line-height:1.5; }
+.ds-schoolpartner .doelkies label { border-block-end:1px solid var(--ds-lijnkleur); }
+.ds-schoolpartner .doelkies label:has(:checked) { border-color:var(--ds-detail-groen); }
+.ds-schoolpartner main input[type=checkbox] { appearance:none; display:grid; place-items:center; flex:0 0 var(--ds-doel); inline-size:var(--ds-doel); block-size:var(--ds-doel); background:transparent; border:0; cursor:pointer; padding:0; }
+.ds-schoolpartner main input[type=checkbox]::before { content:""; inline-size:1.15rem; block-size:1.15rem; border:1px solid var(--ds-inkt-zacht); display:grid; place-items:center; }
+.ds-schoolpartner main input[type=checkbox]:checked::before { content:"✓"; color:var(--ds-inkt); border-color:var(--ds-detail-groen); }
+.ds-schoolpartner textarea.veld { min-block-size:7rem; resize:vertical; }
+.ds-schoolpartner .mail-item { inline-size:100%; text-align:start; }
+.ds-schoolpartner .mail-tekst { white-space:pre-wrap; }
+.ds-schoolpartner .melding { position:fixed; inset-inline-start:50%; inset-block-end:calc(var(--ds-edge-hoogte) + var(--ds-ruimte-8)); transform:translateX(-50%); inline-size:max-content; max-inline-size:90vw; padding:var(--ds-ruimte-4); border:1px solid var(--ds-lijnkleur); border-radius:var(--ds-radius-systeem); background:var(--ds-oppervlak-sterk); color:var(--ds-inkt); opacity:0; pointer-events:none; z-index:9600; }
+.ds-schoolpartner .melding.zie { opacity:1; }
+.ds-schoolpartner :is(.boven5,.boven6,.boven7,.sp-mt35,.sp-mt40,.sp-mt50,.sp-mt60,.sp-mt70,.sp-mt80,.sp-mt90,.mail-tekst,.s-ini1ot) { margin-block-start:var(--ds-ruimte-4); }
+.ds-schoolpartner :is(.sp-my40,.sp-my50,.s-9vyt3z,.s-kpqwcd,.s-yhw1rz) { margin-block:var(--ds-ruimte-3); }
+.ds-schoolpartner :is(.sp-mb60,.s-1s5ggrl) { margin-block-end:var(--ds-ruimte-4); }
+.ds-schoolpartner :is(.sp-flex1,.sp-rek14,.schoolhr-stuknaam,.schoolverlof-aanvraag) { flex:1 1 12rem; min-inline-size:0; }
+.ds-schoolpartner :is(.sp-kolom7,.sp-kolom8,.sp-kolom9,.sp-kolom10,.sp-kolom11,.sp-kolom12,.s-12sbaw3,.s-12sckv5,.s-1tri4u1) { flex:1 1 9rem; min-inline-size:0; }
+.ds-schoolpartner .sp-boven { align-items:flex-start; }
+.ds-schoolpartner .sp-rij-mid { display:flex; align-items:center; flex-wrap:wrap; gap:var(--ds-ruimte-3); }
+.ds-schoolpartner .s-1dzu8du { flex:3 1 12rem; }
+.ds-schoolpartner .s-t99ri { border-block-end:1px solid var(--ds-lijnkleur); padding-block:var(--ds-ruimte-3); }
+.ds-schoolpartner .schoolhr-contracturen { flex:1 1 6rem; }
+.ds-schoolpartner .schooltoets-vragenveld { max-inline-size:6rem; }
+.ds-schoolpartner .schoolgeld-samenvatting { font-size:1.1rem; }
+.ds-schoolpartner .schooltaal-vraag { margin-block:var(--ds-ruimte-4); font-size:1.05rem; }
+.ds-schoolpartner .leer-les-tekst { line-height:1.7; }
+.ds-schoolpartner:where(.in-campus *) .school-kader { display:block; }
+.ds-schoolpartner:where(.in-campus *) .school-zij { display:none; }
+@media (min-width:70rem) {
+ .ds-schoolpartner :is(.poort-grid,.enterprise-start) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .ds-schoolpartner .poort-stappen { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+}

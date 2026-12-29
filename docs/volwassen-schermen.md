@@ -3896,3 +3896,45 @@ beelden in `.review/kassa-beelden/`.
 De migratie telt **292/332 HTML-schermen**; 40 resteren.
 De volledige schermmigratie, EAP-/Trust Anchor-kwalificatie, APPWERKT,
 onafhankelijke beoordeling en releasepoorten blijven open. Geen merge of deployment.
+
+## 29 december 2026 — School Partner: toegang en drie rolwerkruimtes
+
+School Partner gebruikt de bestaande centrale school- en Foundationcomponenten,
+met een aanvullende professionele component. Toegang, directie, leraren en
+ondersteunend personeel delen drie thema's, dunne lijnen, rustige formulieren
+en één Edge. De schoolomgeving blijft mobiel bereikbaar via een inklapbare
+navigatie. De huidige school en rol blijven zichtbaar. Oude bladen en
+stijlblokken zijn verwijderd; lokale hulpkla­ssen zijn in de bronmodules en
+gegenereerde bundels vervangen. Geen normuitzondering is toegevoegd.
+
+Edge opent mededelingvoorbereiding, urenvoorbereiding en de teamweergave van de
+gekozen klas via de bestaande bronbediening. Voorbereiden verstuurt geen
+mededeling, schrijft geen uren en start geen les. De bestaande deelmenu's en
+rol-/klascontroles blijven eigenaar. De tabsessie voor ondersteunend personeel
+wordt nu ook na herladen hervat via dezelfde actuele servercontrole; deze tak
+ontbrak. Ingetrokken toegang wist de tabsessie en toont opnieuw de poort.
+
+Validatie: **45 gerichte controles geslaagd, geen skips**, waaronder vier
+browserproeven. De proeven openen de werkruimtes met tijdelijke accounts en
+bewezen schoolactivatie, plaatsen expliciet een mededeling, lezen die terug,
+openen het lerarenteam zonder lesmutatie en bewaren eigen uren. De tests
+controleren ook uitloggen, ingetrokken toegang en afwezigheid van blijvende
+browseropslag voor schoolsleutels. De fixture gebruikt de bestaande test-only
+personeelsaanmelding; de afzonderlijke personeelsregistratieproeven bewaken de
+uitnodigings- en rollenketen. Er zijn geen echte schoolberichten verstuurd.
+
+Vormcontrole: 390/820/1440 px, drie thema's, RTL, één Edge, alleen DS en geen
+horizontale overloop. De voorbereidingshandelingen worden op mobiel bediend.
+Het mobiele directieoverzicht, de mededeling en urenregistratie zijn visueel
+bekeken. Domeinproeven bewaken onder meer dossierbevoegdheden, inzageredenen,
+uitnodigingen, rolintrekking en gecontroleerde schooljaarovergang. Dit bewijst
+niet iedere zorg-, onderwijs-, financieel- of omroepketen van het platform.
+
+Bewijs: `.review/schoolpartner-tests-final.log`, `.review/schoolpartner-build.log`,
+`.review/schoolpartner-deelindex.log`, `.review/schoolpartner-ds.log`,
+`.review/schoolpartner-norm.log`, `.review/schoolpartner-check.log`;
+beelden in `.review/schoolpartner-beelden/`.
+De migratie telt **293/332 HTML-schermen**; 39 resteren. De vier werkruimtes
+vallen onder één HTML-route en zijn niet als vier gemigreerde routes geteld.
+De volledige schermmigratie, EAP-/Trust Anchor-kwalificatie, APPWERKT,
+onafhankelijke beoordeling en releasepoorten blijven open. Geen merge of deployment.

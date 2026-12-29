@@ -45,27 +45,23 @@
     personalOSLaadnummer++; personalOSComposition=null; personalOSPreferences=null;
     try { delete window.RTGPersonalOS; } catch(e) { window.RTGPersonalOS=null; }
     try { if (API.live) await API.call('/logout'); } catch(e){}
-    /* Het werk op DIT toestel wordt ook op de server beeindigd: een gekopieerde
-       sleutel werkt daarna niet meer. De kassa op een ander toestel heeft een eigen
-       sleutel en blijft open. */
+    // ook op de server uit, alleen dit toestel (shared/appshell.js)
     try {
       const lees = k => localStorage.getItem(k);
-      let werk = null; try { werk = JSON.parse(lees('rtg_werk_sessie') || 'null'); } catch(e){}
-      await RTGApp.meldAf([lees('rtg_pda_token'), lees('rtg_sup_token'), lees('rtg_office_token'), werk && werk.lidToken]
-        .filter(t => t && t !== lees('rtg_member_token')));
+      await RTGApp.meldAf([lees('rtg_pda_token'), lees('rtg_sup_token'), lees('rtg_office_token'),
+        (JSON.parse(lees('rtg_werk_sessie') || '{}') || {}).lidToken]);
     } catch(e){}
     try { localStorage.removeItem('rtg_member_token'); } catch(e){}
     try { localStorage.removeItem('rtg_actieve_tab'); } catch(e){} // de volgende gast begint op het beginscherm
     try { localStorage.removeItem('rtg_werktafel_pas'); } catch(e){} // en zijn pas reist niet mee naar de volgende
-    /* En zijn werktafel staat leeg. Sinds WERELD.md hervat de werktafel je
-       laatste bladen (shared/command/geheugen.js); zonder deze regel zou de
-       volgende mens op een gedeeld toestel de titels van de vorige zien. */
+    /* En zijn werktafel staat leeg. De werktafel hervat (WERELD.md) je
+       laatste bladen (shared/command/geheugen.js); die titels zijn niet voor de
+       volgende mens op dit toestel. */
     try { localStorage.removeItem('rtg_cmd_bladen'); } catch(e){}
-    /* EN ZIJN WERK GAAT MEE DE DEUR UIT. Uitloggen wiste alleen de ledensleutel.
-       Wie op hetzelfde toestel ook in de kassa, de leveranciersapp, het kantoor
-       of de werkruimte was ingelogd, liet die sessies staan: de volgende mens
-       op een gedeeld toestel opende /apps/personeel.html en zat erin, op naam
-       van de vorige. De lijst staat in shared/adaptief/register.js; de test
+    /* EN ZIJN WERK GAAT MEE DE DEUR UIT. Eerst wiste dit alleen de ledensleutel.
+       Wie ook in de kassa, de leveranciersapp, het kantoor
+       of de werkruimte was ingelogd, liet die sessies staan voor de volgende
+       mens op dat toestel. De lijst:  shared/adaptief/register.js; de test
        test/uitloggen-werksleutels.test.js houdt de twee gelijk. */
     ['rtg_pda_token', 'rtg_pda_code', 'rtg_sup_token', 'rtg_sup_station', 'rtg_office_token', 'rtg_werk_sessie']
       .forEach(function(k){ try { localStorage.removeItem(k); } catch(e){} });

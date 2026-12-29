@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-29T15:05:23.834Z",
-  "commit": "d437b06f2",
+  "op": "2026-12-29T15:26:28.908Z",
+  "commit": "b9252b734",
   "boomVuil": false,
   "boomAnders": 3,
   "instrument": "scripts/mutatieinventaris.js",
@@ -10,19 +10,19 @@
  "uitleg": "De vijf inventarissen uit EEN bron, met per stap hoeveel er afvallen en waarom. Zonder dit bestand heten vier verschillende getallen allemaal \"het aantal routes\", en is elk percentage dat erop rust niet na te rekenen.",
  "grens": "Dit telt wat de ROUTER kent. Een mutatie die niet over HTTP binnenkomt -- een taak, een achtergrondlus, een migratie -- staat hier niet in en is daarmee niet geteld, niet veilig.",
  "inventarissen": {
-  "route": 5835,
-  "mutatie": 5732,
-  "mutatieBuitenSchakel": 5702,
-  "idempotentieAanroepbaar": 5692,
+  "route": 5840,
+  "mutatie": 5737,
+  "mutatieBuitenSchakel": 5707,
+  "idempotentieAanroepbaar": 5697,
   "werkelijkAangeroepen": 5684,
   "bewijsMetSleutel": 1888,
   "bewijsZonderSleutel": 300,
   "verklaard": 1080
  },
  "autorisatie": {
-  "rol": 4400,
+  "rol": 4403,
   "(geen bewakerslaag)": 734,
-  "eigenrol": 283,
+  "eigenrol": 285,
   "geenBewaker": 57,
   "lichaamssleutel": 116,
   "verzoeksignatuur": 3,

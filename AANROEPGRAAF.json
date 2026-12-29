@@ -3,7 +3,7 @@
  "uitleg": "De symbool-naar-symboolgraaf van server/: welke functie roept welke functie aan. Elke kant draagt HOE hij is afgeleid (lokaal, ingevoerd, lid). Wat niet af te leiden viel staat als onopgelost in de uitslag, met aantallen -- niet weggelaten.",
  "stempel": {
   "op": "2026-12-29",
-  "commit": "24a2eccc",
+  "commit": "bd5de7be",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -115142,7 +115142,7 @@
    "naarBestand": "server/kern/factuurcorrectie/keur.js",
    "naar": "ontvangenCenten",
    "hoe": "lokaal",
-   "lijn": 37
+   "lijn": 38
   },
   {
    "vanBestand": "server/kern/factuurcorrectie.js",

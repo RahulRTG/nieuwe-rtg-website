@@ -130,7 +130,7 @@ omlaag.
 
 ## `apps/backoffice.js`
 
-`public/apps/backoffice/` -- 10 delen, 1177 regels in de delen
+`public/apps/backoffice/` -- 10 delen, 1179 regels in de delen
 
 | deel | onderwerp |
 |---|---|

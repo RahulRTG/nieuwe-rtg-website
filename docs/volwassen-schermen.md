@@ -4083,3 +4083,52 @@ beoordeling, APPWERKT en productiepoorten blijven afzonderlijk open.
 
 Lokale eindcontrole voor deze batch: **18/18 tests geslaagd**, zonder skips.
 Ook de controle met verdubbelde tekstgrootte op mobiel en de DS-controle slagen.
+
+## Backoffice — twintig bronpanelen en dossierinzage (29 december 2026)
+
+`/apps/backoffice.html` gebruikt de DS-root voor overzicht, actiecentrum,
+briefing, bestellingen, verificaties, vakbewijzen, gesprekken, partner- en
+Foundation-aanmeldingen en de overige bestaande bronpanelen: twintig in totaal.
+De twee lokale stijlblokken en losse legacybladen zijn verwijderd. De oude
+ROS-kleurenmotor is vervangen door de centrale drie weergaven; hij overschreef
+anders de achtergrond. Koppen, velden en dunne actielijnen delen semantische
+tokens. Alle panelen blijven bereikbaar op mobiel, tablet en desktop.
+
+Het panelenregister opent via Edge of de kop en gebruikt een native dialoog.
+Kiezen opent ook een ingeklapt FocusUI-paneel en verplaatst de toetsenbordfocus
+naar de juiste kop. Ctrl+K blijft bij de centrale functiesprong. Documentinzage
+en gesprekken gebruiken eveneens native dialogen met Escape. Documenten blijven
+via de geautoriseerde bronroute komen, zonder sessietoken in hun URL; sluiten
+maakt de tijdelijke beeldbron vrij. Een verlaat documentantwoord mag een
+gesloten of inmiddels vervangen inzage niet vullen.
+
+De bestaande noodlaag, paginering en live-indicator gebruiken expliciete
+`hidden`-toestanden. Daardoor blijft de noodlaag bij een gewone schermstart
+werkelijk weg; de gedeelde presentatieregel kon de oude verborgen klasse anders
+overstemmen. Dit is geen kwalificatie van de volledige SOS-/WebRTC-keten.
+
+Edge biedt panelenkeuze, dagbriefing en tafelvoorbereiding. Voorbereiden opent
+alleen de bestaande invoer. De bronknop stelt de tafel pas samen; er zijn in de
+browserproef geen gasten uitgenodigd. Opslag en teruglezing lopen via de echte
+lokale server. De persoonlijke kantooridentiteit, dossierautorisatie en
+menselijke beslisknoppen blijven bij hun bestaande eigenaren.
+
+De browserproef loopt alle twintig panelen, drie weergaven, 390/820/1440 px,
+RTL, dubbele tekstgrootte, één Edge, de echte tafelopslag en teruglezing,
+documentinzage en een niet-verzonden antwoordconcept. De lokale gespreksfixture
+krijgt eerst langs de bestaande aanvraag-/beslisroute een Lifestyle-pas;
+registreren alleen verleent die pas terecht niet. De proef beoordeelt geen
+identiteitsdocument en verzendt geen conciergeantwoord. Zonder kantoorsessie
+blijft de bestaande personeelsingang de toegang.
+
+De aanvullende regressiereeks bewaakt de Rendez-vous-grenzen en de echte
+verificatie-isolatie. Een oudere Clips-markuptoets verwachtte nog een losse
+presentatiestylesheet; hij controleert nu de DS-root plus diens import, met
+behoud van de inhoudelijke actierijasserties.
+
+Lokale logs: `.review/backoffice-tests-final.log`, `.review/backoffice-browser.log`,
+`.review/backoffice-build.log`, `.review/backoffice-websitebeelden.log`,
+`.review/backoffice-ds.log`, `.review/backoffice-norm.log`, `.review/backoffice-check.log`.
+Beelden: `.review/backoffice-beelden/`. De migratie telt **297/332 routes**;
+**35** resteren. Twintig panelen vormen samen één route. EAP/Trust Anchor,
+APPWERKT, externe beoordeling en productiepoorten blijven afzonderlijk open.

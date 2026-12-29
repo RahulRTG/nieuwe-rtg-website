@@ -28,27 +28,15 @@
     location.replace('/apps/personeel.html?kantoor=1&terug=' + encodeURIComponent(location.pathname + location.search));
   }
 
-  // WerkOS-bord: Cmd+K (of de Panelen-knop in de kop) opent het register
-  // over het bord; een keuze scrolt naar het paneel en licht het even op.
-  let wosBord = null;
+  let panelen = null;
   function startWerkOS(){
-    if (wosBord || !window.WerkOS) return;
-    const apps = [];
-    document.querySelectorAll('#app .panel h2, #app .panel2 h2, #app h2').forEach(h => {
-      const el = h.closest('.panel') || h.closest('.card') || h.parentElement;
-      if (!el || apps.some(a => a.el === el)) return;
-      const lab = h.querySelector('[data-i18n]');
-      const ruw = ((lab ? lab.textContent : h.textContent) || '').trim().replace(/\s+/g, ' ');
-      const naam = ruw.replace(/^[^\p{L}]+/u, '').replace(/[▾▸›\s]+$/g, '').split('·')[0].trim().slice(0, 26);
-      if (naam) apps.push({ naam, glyf: 'paneel', el });
-    });
-    wosBord = WerkOS.bord({ titel: 'RTG Backoffice, alle panelen', apps, knopIn: document.querySelector('header .wrap > span') });
+    if (!panelen) panelen = window.RTGBackofficePanelen.start();
   }
 
   function enterApp(){
     $('#gate').style.display = 'none';
     $('#app').classList.add('on');
-    $('#liveInd').classList.remove('h-weg');
+    $('#liveInd').hidden = false;
     startWerkOS();
     render();
     loadHandelsRegels();

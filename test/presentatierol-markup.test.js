@@ -22,7 +22,8 @@ test('Clips gebruikt de centrale presentatierollen voor alle vaste actierijen', 
   const html = lees('public/apps/clips.html');
   const markup = html.slice(0, html.lastIndexOf('<script'));
   assert.doesNotMatch(markup, /<[a-z][^>]*\sstyle=/i);
-  assert.match(html, /\/ds\/componenten\/presentatierol\.css/);
+  assert.match(html, /\/ds\/rtg-ds\.css/);
+  assert.match(lees('public/ds/rtg-ds.css'), /@import url\("componenten\/presentatierol\.css"\)/);
   assert.equal((html.match(/class="ds-presentatie-actierij"/g) || []).length, 2);
   assert.equal((html.match(/class="ds-presentatie-keuzerij(?: h-mt50)?"/g) || []).length, 3);
 });

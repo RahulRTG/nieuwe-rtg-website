@@ -51,7 +51,9 @@
       if (!notes.length) empty('notesEmpty'); root.appendChild(button('newTask', function () { o.open('newList'); }));
     }
     function travel(j) {
-      var trips = array(j, 'reizen'); photo(app.id === 'reisboek' ? '/images/editorial/widget-tripbook.webp' : '/images/editorial/widget-trips.webp');
+      var trips = array(j, 'reizen');
+      if (app.id === 'reisboek') return w.RTGWidgetTripbook(trips, { empty, row, date, button, open }, o, root);
+      photo('/images/editorial/widget-trips.webp');
       if (trips.length) { var x = trips[0], dates = x.venster || x; row(x.bestemming || x.titel || x.naam,
         dates.van ? [date(dates.van), date(dates.tot)].filter(Boolean).join(' - ') : '', 'plane'); }
       else empty('tripEmpty'); root.appendChild(open('trip'));

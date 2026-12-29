@@ -41,8 +41,8 @@
       if (scope === 'module' || SCOPE.indexOf(scope) < 0) throw new TypeError('Host-state heeft een ongeldig niveau.');
       data[scope] = samen(data[scope], patch || {}); emit(scope, null, data[scope], reason); return get(scope);
     }
-    function register(manifest, validator, persistence) {
-      var id = manifest.id; if (!data.module[id]) data.module[id] = {};
+    function register(manifest, validator, persistence, instanceId) {
+      var id = instanceId || manifest.id; if (!data.module[id]) data.module[id] = {};
       validators[id] = typeof validator === 'function' ? validator : null;
       persist[id] = persistence || manifest.state.persistence;
     }
@@ -65,6 +65,6 @@
     function subscribe(fn) { listeners.push(fn); return function () { var i = listeners.indexOf(fn); if (i >= 0) listeners.splice(i, 1); }; }
     return { scopes: SCOPE.slice(), get: get, hostSet: hostSet, registerModule: register,
       module: moduleApi, view: view, subscribe: subscribe,
-      destroy: function () { listeners.length = 0; validators = Object.create(null); } };
+      destroy: function () { listeners.length = 0; validators = Object.create(null); data.module = Object.create(null); } };
   };
 })(window, document);

@@ -6,21 +6,22 @@
   function knop(tekst, actie, cls) { var b = el('button', cls || '', tekst); b.type = 'button'; b.dataset.ssAction = actie; b.setAttribute('aria-label', tekst); return b; }
   w.RTGWorkspaceModuleHost = function (opties) {
     var o = opties || {}, def = o.definition, m = def.manifest, suspended = false, active = false, userHidden = false;
+    var iid = o.instanceId || m.id;
     var root = el('section', 'rtg-ss-module rtg-module');
-    root.dataset.ssModule = m.id; root.dataset.rtgModule = m.id; root.dataset.rtgSource = m.source; root.dataset.rtgMaturity = m.maturity;
-    root.setAttribute('aria-labelledby', o.runtimeId + '-titel-' + m.id);
-    var head = el('div', 'rtg-ss-module-head'), titel = el('h3', '', m.name); titel.id = o.runtimeId + '-titel-' + m.id; head.appendChild(titel);
+    root.dataset.ssModule = iid; root.dataset.rtgModule = m.id; root.dataset.rtgInstance = iid; root.dataset.rtgSource = m.source; root.dataset.rtgMaturity = m.maturity;
+    root.setAttribute('aria-labelledby', o.runtimeId + '-titel-' + iid);
+    var head = el('div', 'rtg-ss-module-head'), titel = el('h3', '', m.name); titel.id = o.runtimeId + '-titel-' + iid; head.appendChild(titel);
     var tools = el('div', 'rtg-module-head-tools'), status = el('span', 'rtg-module-state', ''); tools.appendChild(status);
-    var focus = knop(m.name + ' vergroten', 'focus-module', 'rtg-module-focus'); focus.dataset.ssModuleId = m.id; tools.appendChild(focus);
+    var focus = knop(m.name + ' vergroten', 'focus-module', 'rtg-module-focus'); focus.dataset.ssModuleId = iid; tools.appendChild(focus);
     var controls = el('div', 'rtg-ss-module-controls');
     /* Een vaste module (manifest.pinned) krijgt geen omhoog, omlaag of verberg:
        de composer weigert ze toch, en een knop die niets doet is erger dan geen
        knop. De reden staat in de samenstel-lijst (workspace-composer.js). */
     if (!m.pinned) [['Omhoog', 'up'], ['Omlaag', 'down'], ['Verberg', 'hide']].forEach(function (x) {
-      var b = knop(m.name + ' ' + x[0].toLowerCase(), x[1]); b.dataset.ssModuleId = m.id; controls.appendChild(b);
+      var b = knop(m.name + ' ' + x[0].toLowerCase(), x[1]); b.dataset.ssModuleId = iid; controls.appendChild(b);
     });
     tools.appendChild(controls); head.appendChild(tools); root.appendChild(head);
-    var body = el('div', 'rtg-module-surface'); body.dataset.rtgScope = m.id; root.appendChild(body);
+    var body = el('div', 'rtg-module-surface'); body.dataset.rtgScope = iid; root.appendChild(body);
     var ctx = o.context(status), instance;
     function error(waar, e) { if (typeof o.error === 'function') o.error(waar + ':' + m.id, e); }
     function hook(naam, arg) {
@@ -30,10 +31,10 @@
     }
     function fallback(tekst) { body.textContent = ''; body.appendChild(el('p', 'rtg-module-error', tekst)); }
     try { instance = def.create(ctx) || {}; } catch (e) { instance = {}; error('create', e); fallback('Module tijdelijk niet beschikbaar.'); }
-    if (instance.actions) Object.keys(instance.actions).forEach(function (a) { o.registerAction(m.id, a, instance.actions[a]); });
+    if (instance.actions) Object.keys(instance.actions).forEach(function (a) { o.registerAction(iid, a, instance.actions[a]); });
     try { if (typeof instance.mount === 'function') instance.mount(body); } catch (e) { error('mount', e); fallback('Module tijdelijk niet beschikbaar.'); }
     hook('onMount', { surface: body });
-    if (typeof instance.onEvent === 'function') m.events.subscribes.forEach(function (type) { o.subscribe(m.id, type, instance.onEvent); });
+    if (typeof instance.onEvent === 'function') m.events.subscribes.forEach(function (type) { o.subscribe(iid, type, instance.onEvent); });
     function render(state, directive, isActive) {
       var mode = directive && directive.surface || 'inherit';
       var takeover = mode === 'focus' && directive && directive.reason === 'critical-safety-takeover';

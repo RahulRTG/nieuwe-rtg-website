@@ -3517,6 +3517,11 @@ console.log('\n46) de SLO-tabel in SLO.md is een afdruk van SLO.json');
 console.log('\n47) saveDuurzaam() staat alleen waar duurzaamheid vóór bevestiging moet');
 {
   const TOEGESTAAN = new Map([
+    ['server/kern/reisbureau-aanvraag.js', 'aanbod en eigen voorbereiding opnieuw controleren en de aanvraag met bronverwijzing duurzaam onder dezelfde collectiegrendel ontvangen'],
+    ['server/kern/rechterhand/reisconcept.js', 'een expliciet bewaard reisconcept en zijn ontvangst moeten samen vaststaan voor de bevestiging; dezelfde collectiepoort bewaakt herhaling en herstel'],
+    ['server/kern/rechterhand/reisboek-schrijf.js', 'vervolgwerk en verwijderen in hetzelfde Reisboek bevestigen eveneens pas na de bestaande duurzame collectiecommit'],
+    ['test/widget-reisaanvraag.test.js', 'toetst de echte duurzame aanvraagcommit op schrijfverlies en SIGKILL zonder tweede ontvangst'],
+    ['test/widget-reisconcept.test.js', 'toetst de echte collectiecommit op JSON met verloren writes en SIGKILL voor voorbereiding, vervolgwerk en verwijderen'],
     ['server/opzet/vergeetrest.js', 'streept een wissing af zodra paspoortscan, kluisbestanden, foto\'s en gidsregel echt weg zijn; dat gebeurt een keer per gewist lid, buiten elk verzoek, en stond het niet vast dan ging de opdracht eeuwig opnieuw'],
     ['server/bedrijf/experience-commit.js', 'interne zakelijke werkkopie moet tenantquotum en werkruimtemutatie duurzaam samen bewaren voordat de aanroeper een uitkomst krijgt'],
     ['test/werkcontext-duurzaam.test.js', 'bewijst gezamenlijke zakelijke JSON- en SQLite-terugrol en herstel na harde processtop'],

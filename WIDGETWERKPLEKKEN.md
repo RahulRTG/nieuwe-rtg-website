@@ -1,0 +1,216 @@
+# Widgetwerkplekken: volledig bouwplan en oorspronkelijke onderzoeksbasis
+
+De opdracht omvat alle apps: widgets moeten volwaardige taken dragen, samenwerken met Edge, Rahul en bestaande domeinen, en aantoonbaar eenvoudiger werken. De scope is niet teruggebracht tot een nieuw uiterlijk of een eerste proefapp.
+
+Dit plan bewaart de volledige onderzoeksrichting op broncommit `64d5f345cf5815278ad502669db0e8c2b6a7d77b` van `RahulRTG/nieuwe-rtg-website`. De tekst hieronder beschrijft die nulmeting en de te bouwen eindketens. Sindsdien is productcode gewijzigd. De actuele uitvoering en nog open eisen staan in [WIDGETS-BOUWSTATUS.md](WIDGETS-BOUWSTATUS.md); dit plan is geen voltooiingsverklaring.
+
+Voor het onderzoek zijn 313 catalogusingangen op compacte bronkoppeling geïnventariseerd, niet inhoudelijk gekwalificeerd. Vier bestaande testbestanden slaagden toen met 24 tests. De nieuwe implementatie heeft afzonderlijk bewijs. De canonieke catalogus en de bestaande bronhouders blijven leidend; het inventarisbestand is alleen een onderzoeksbijlage.
+
+## 1. Wat al bestaat en dus geen nieuwe widgetuitvinding is
+
+| Onderdeel | Aangetroffen basis | Betekenis voor het plan |
+|---|---|---|
+| Meerdere presentatievormen | Workspace Runtime en Module SDK kennen peek, panel, workspace en focus. | Uitbouwen binnen dezelfde runtime. Vier groottes alleen leveren geen nieuwe productwaarde. |
+| Samengestelde werkruimtes | Blueprints met persoonlijke, uitvoerders-, coördinator-, manager- en enterprise-indelingen. | De indeling bestaat; objectgebonden samenwerking en meerdere instanties moeten nader worden uitgewerkt. |
+| Objecten tussen apps gebruiken | Spatial Shell heeft een protocol voor verwijzingen en bevestigde overdracht. | Geen nieuw algemeen sleepmechanisme bedenken. Widgets moeten op bestaande objectcontracten aansluiten. |
+| Rahul ziet actieve context | Edge projecteert wereld, titel, objectverwijzing en beperkte Workspace-context. | Context verder aansluiten op de widget-host en expliciet gekozen werkstukken. Geen onbeperkte scherm- of dossierkopie. |
+| Rahul en gebruiker bewerken hetzelfde concept | `reisconcept.js`, `edge/conceptwerk.js` en de Rahul-helper ondersteunen versiegebonden wijzigingen. | Het gedeelde werkstuk bestaat voor een afgebakende reiswens. De widget moet dit kunnen huisvesten en voortzetten. |
+| Regie over lopend werk | Een Regie-module projecteert Service- en Privékantoorzaken; WorkOS kan een geselecteerde zaak aan een werkruimte binden. | Geen nieuwe universele case-engine. Bestaande regie completeren en bereik verbreden waar domeinen het toelaten. |
+| Voortgang en onzekerheid | Travel kent ontvangen/onzeker/hercontroleren; de Edge heeft een taakbeeld met echte stapstatussen. | Deze betekenis behouden en in widgets consequent zichtbaar maken. |
+| Aanbod samenstellen | World Network maakt begrensde voorstellen uit bestaande bronnen. | Een nieuwe widget kan voorstellen bewerkbaar maken; dat is geen automatische integrale planning of boeking. |
+| Leren uit eerdere uitvoering | Loop Fabric heeft doel- en brongebonden recall met actuele rechten en broncontrole. | Relevante lessen bij het concrete werk presenteren; geen tweede lerend geheugen bouwen. |
+
+Bronnen: [Workspace Runtime](RTG-WORKSPACE-RUNTIME.md), [Blueprints](public/shared/interface/workspace-blueprints.js), [objectoverdracht](public/shared/rtg-schil/06b-objecten.js), [Rahul-projectie](public/shared/edge/rahulzicht.js), [conceptwerk](public/shared/edge/conceptwerk.js), [Regie](public/shared/interface/modules/coordination.js), [recall](server/kern/loop-fabric/recall-query.js).
+
+## 2. De gemeten widgetbasis
+
+| Primaire wereld in de catalogus | Ingangen | Met compacte bronkoppeling |
+|---|---:|---:|
+| LivingOS | 105 | 11 |
+| WorkOS | 77 | 2 |
+| TravelOS | 30 | 2 |
+| FoundationOS | 101 | 3 |
+| Totaal | **313** | **18** |
+
+Dit is een telling per primaire wereld; gedeelde beschikbaarheid in meerdere werelden is niet dubbel geteld. De 313 omvatten apps en deelapps. De aparte Workspace-functiegids telt 116 ingangen vanuit een andere bron en doorsnede. Die aantallen zijn niet onderling uitwisselbaar.
+
+Alle catalogusregels dragen `L0`; die classificatie zegt iets over de catalogusinschrijving, niet dat iedere achterliggende app onvolwassen of defect is. Het gedeelde widgetdatamodulecontract noemt zichzelf L3, maar de 313 ingangen zijn daarmee geen 313 native modules.
+
+In `world-widget-data.js` zijn 18 bronkoppelingen aanwezig. Het gedeelde contract biedt twee acties: `desktop.widget.read` en `desktop.task.check`. Andere bediening kan de bestaande app openen. Voor 295 ingangen ontbreekt in deze compacte laag een eigen livebron; de terugval toont onderwerpen/mogelijkheden.
+
+Volledige lijst: [WIDGET-INVENTARIS.json](WIDGET-INVENTARIS.json). Bron: [widgetdata](public/shared/interface/world-widget-data.js), [weergave en terugval](public/shared/interface/world-widget-live.js).
+
+## 3. De gaten die widgets daadwerkelijk kunnen sluiten
+
+### G1 — De wereldwidget wordt nog geen eigen taak in de bestaande runtime
+
+**Vastgesteld.** De wereldhome registreert de gedeelde `desktop.widgets`-module, verbergt die en tekent kaarten daarnaast. De kaarten gebruiken `app.id`; ze zijn geen afzonderlijke actieve native modules met eigen objectcontext en taakacties. Uitbreiden opent de bestaande app in een iframe. De framehost kan bestaande Edge-bediening doorgeven; er is dus wel integratie, maar op het niveau van het geopende appblad.
+
+**Gebruikersgat.** Een compacte kaart en een rijke Workspace-module hebben verschillende toegang tot bestaande mogelijkheden. De gebruiker kan een interessante widget niet vanzelf als eigen lopende taak behandelen.
+
+**Toevoeging.** Iedere geïntegreerde widget krijgt een instantie binnen het bestaande runtimecontract, met verwijzing naar het actuele werkobject, activiteit en beschikbare domeinacties. Vergroten, verkleinen en via de Edge bedienen behouden die identiteit.
+
+**Eindproef.** Open een reisconcept als widget, wijzig het, vergroot het, verklein het en voer een passende Edge-actie uit. Object, actuele versie en eigenaar blijven gelijk. Een wissel naar een andere widget verandert zichtbaar het actiedoel.
+
+**Bronnen.** `world-desktop-home.js:60–61,108`; `world-desktop-cards.js:61–69`; `world-desktop-frame/01.js:4–26,28–57`.
+
+### G2 — Twee exemplaren van dezelfde app kunnen niet als twee onafhankelijke werkstukken bestaan
+
+**Gereproduceerd.** De blueprintvalidator weigert twee regels met module `travel` met “module staat dubbel”. De runtime weigert dubbele module-id's. Favorieten en hun tijdelijke weergavestaat zijn eveneens op app-id georganiseerd. De framehost hergebruikt een bestaand frame bij dezelfde URL.
+
+**Gebruikersgat.** Twee reizen of dossiers naast elkaar krijgen geen eigen algemeen instancecontract binnen deze voorzieningen. Twee vensters of verschillende URL's zijn niet hetzelfde als expliciete objectgebonden instanties.
+
+**Toevoeging.** Scheid app/module-identiteit van widgetinstantie. Een instantie verwijst naar haar bronobject, context, werkstand en waar nodig bronversie. Actieregistratie blijft bij de bestaande app; acties worden gericht op de juiste instantie. Gedeelde netwerklezingen mogen blijven bestaan, terwijl selectie en conceptinvoer gescheiden zijn.
+
+**Eindproef.** Japan en Italië staan naast elkaar als twee reiswidgets. Een wijziging, Rahul-vraag, laat antwoord of herstelactie voor Japan verandert Italië niet. Sluiten van Japan wist geen werk in Italië.
+
+**Bronnen.** `workspace-blueprints.js:38`; `workspace-runtime.js:46`; `world-desktop-cards.js:61,67`; `world-desktop-frame/01.js:8`.
+
+### G3 — Rahul kan al aan een werkstuk bijdragen, maar dat werkstuk heeft geen volwaardige widgetlevensloop
+
+**Vastgesteld en deels gereproduceerd.** De huidige reisconcepten hebben id, versie, eigenaar en een gevalideerde wijzigingsroute. Ze zijn begrensd tot vijf concepten en 24 uur; de bewerkbare velden zijn bestemming, reizigers, dagen en budget per persoon. De kaart leeft in de Rahul-interactie. De algemene Rahul-Workspace-projectie zoekt bovendien expliciet `rtgCommand.__rtgSecondScreen.runtime`; de wereldwidget-host publiceert zijn runtime via `RTGDesktopHome.current`. In de geïsoleerde proef levert die tweede host geen Workspace-velden op. Andere Edge-objectcontext kan daar nog wel beschikbaar zijn.
+
+**Gebruikersgat.** “Hier wil ik verder aan werken” kan nog niet via een algemeen widgetpad worden omgezet naar een blijvend, terugvindbaar werkstuk met dezelfde betekenis voor app, Rahul en Edge.
+
+**Toevoeging.** Maak “Zet dit werkstuk vast” mogelijk. De widget verwijst naar hetzelfde concept en gebruikt dezelfde wijzigingsroute. Voor langer bewaren komt er een expliciete overgang naar een daarvoor geschikt, bronbeheerd dossier of concept met passend bewaarbeleid. De bestaande 24-uursgrens wordt niet stil verlengd. De Rahul-projectie leest via een gedeelde hostaansluiting alleen de geselecteerde instantie en toegestane objectverwijzingen.
+
+**Eindproef.** Rahul maakt een reisconcept. De gebruiker zet het vast en kiest waar het duurzaam bewaard wordt. Wijzigen met woorden en met bediening werkt op dezelfde versie. Een conflict wordt zichtbaar. Een verlopen tijdelijk concept wordt nooit als bewaard reisplan voorgesteld.
+
+**Bronnen.** `server/kern/fluister/reis/reisconcept.js:29–39,82–114`; `public/shared/edge/conceptwerk.js`; `public/shared/edge/rahulzicht.js:61–95`; `public/shared/rahul-tab/helpers.js:106–121`.
+
+### G4 — Een bewaarde indeling hervat nog niet het inhoudelijke werk
+
+**Vastgesteld.** Workspace Continuity bewaart volgorde, verborgen modules, actieve module en dichtheid. Experience Resume bewaart gecontroleerde navigatie en objectverwijzingen. Travel Continuity bewaart optioneel datum en reizigers in een tabgebonden intentie; vrije wensen blijven buiten die opslag. Dit zijn bewuste datagrenzen, geen defecten.
+
+**Gebruikersgat.** Dezelfde apps terugvinden betekent nog niet dat een onderhanden vergelijking, open beslissing of relevante taakstap terugkomt.
+
+**Toevoeging.** Een inhoudelijk hervatpunt verwijst naar een door het domein bewaard concept, opdracht of versie. De widget haalt bij hervatten de actuele inhoud, toegang en taakstatus opnieuw op. Lokaal blijven alleen toegestane weergavevoorkeuren. Offline/incomplete hervatting krijgt een eigen toestand.
+
+**Eindproef.** Sluit een werkruimte halverwege een taak en open die later opnieuw. Het juiste werk komt terug of de widget zegt precies welk deel niet bewaard/beschikbaar is. Ingetrokken toegang en wijzigingen op een ander apparaat worden verwerkt.
+
+**Bronnen.** `workspace-continuity.js:1–5,26–28`; `modules/travel-continuity.js:7–8,44–58`; `server/kern/experience/resume.js`.
+
+### G5 — Een zaak overzien sluit de taak nog niet
+
+**Vastgesteld.** De bronprojectie `zaakregiebeeld.js` kent beslissingen, voorstellen, verantwoordelijkheden, deelopdrachten en herstel. De Regie-module biedt openen, verversen en een Servicezaak naar een mens doorgeven. WorkOS projecteert in zijn Edge-adapter openen en verversen. Rijkere bronmogelijkheden worden niet automatisch uitvoerbare widgethandelingen. Sommige ketens, zoals de Travel-aanvraag, zijn al dieper uitgewerkt; die aanpak verdient hergebruik.
+
+**Gebruikersgat.** Juist waar werk aandacht vraagt, kan de gebruiker vanuit het overzicht vaak nog niet de bijbehorende inhoudelijke stap afronden.
+
+**Toevoeging.** Per app de volledige belangrijkste taaklus ontsluiten: de informatie begrijpen, een alternatief of reactie maken, controleren, besluiten, het bevestigde resultaat volgen en herstellen. Bestaande bronacties krijgen een passende widgetbediening. Ontbrekende bronacties worden apart als domeinwerk ingepland.
+
+**Eindproef.** Vanuit een geselecteerde zaak kan de bevoegde gebruiker een ondersteunde reactie of beslissing voltooien en dezelfde nieuwe status terugzien in de bronapp. Onzekere uitvoering leidt naar statuscontrole, niet naar blind opnieuw uitvoeren.
+
+**Bronnen.** `server/kern/zaakregiebeeld.js:50–94`; `modules/coordination.js:10–14,94–103`; `modules/work-edge.js:10–25`; `modules/travel-edge.js:14–49`.
+
+### G6 — Bronuitval kan verdwijnen achter een geruststellende status
+
+**Gereproduceerd.** Bij afwijzing van beide bronverzoeken in Regie levert de module `items: []`, `error: null` en de status **“Alles rustig”**. De bronlezers vangen fouten afzonderlijk af als lege lijsten, waardoor de overkoepelende foutweergave niet wordt bereikt.
+
+**Aanvullend vastgesteld.** De compacte widgets laden bij openen en op hun lokale `rtg-widget-changed`-signaal. Een cachetermijn van 30 seconden is geen abonnement op bronwijzigingen. Op dit pad is geen algemene aansluiting op domeinwijzigingen aangetroffen.
+
+**Gebruikersgat.** Een rustig of ongewijzigd scherm kan worden gelezen als actueel, terwijl bronnen ontbreken of wijzigingen niet opnieuw zijn opgehaald.
+
+**Toevoeging.** Iedere widget toont afzonderlijk: geladen/actueel, verouderd, gedeeltelijk, geen toegang, niet bereikbaar en werkelijk leeg. Nieuwe domeinsignalen maken de relevante bron ongeldig of actualiseren haar volgens het bestaande eventcontract. Een lopende tekstbewerking wordt daarbij niet overschreven.
+
+**Eindproef.** Laat één bron uitvallen: de andere blijft bruikbaar met een zichtbare dekkingsgrens. Laat alle bronnen uitvallen: geen “Alles rustig”. Wijzig het bronobject elders: de widget toont de nieuwe revisie of meldt dat actualiseren nodig is.
+
+**Bronnen.** `modules/coordination.js:54–77`; `world-widget-live.js:12–29,48–50`; `world-widget-data.js:62–70`. Reproductie in `controle.cjs`.
+
+### G7 — Compositie verbindt nog niet algemeen de uitvoering en haar afhankelijkheden
+
+**Vastgesteld.** Workspace Blueprints beschrijven modules en schermstanden. Het orchestratorbestand bevat concrete regels voor Messages/Travel/Safety. De Spatial Shell kan objecten overdragen. World Network kiest begrensde aanbodopties per behoefte; de uitvoer zegt expliciet `NOT_BOOKED` en heeft geen samengesteld totaalbedrag. Dit zijn verschillende bestaande voorzieningen met een eigen functie.
+
+**Gebruikersgat.** Een verzameling naast elkaar geplaatste apps beschrijft nog niet algemeen welk resultaat wordt nagestreefd, welke stappen afhankelijk zijn, wie moet handelen en welk deel voltooid is.
+
+**Toevoeging.** Widgets kunnen zich binden aan dezelfde bestaande reis, Conciergezaak, Servicezaak of andere bronbeheerde opdracht. Vanuit de relaties van die bron tonen zij hun bijdrage aan de uitvoering. Een gewijzigde aankomst kan bijvoorbeeld de betrokken vervoer- en verblijfstaken zichtbaar raken, maar alleen wanneer de betreffende domeinen die relaties en handelingen ondersteunen.
+
+**Eindproef.** Eén bronwijziging markeert precies de relevante gevolgen. Een al bevestigde stap blijft bevestigd, een nog open voorstel blijft een voorstel, een ontbrekende leverancier blijft zichtbaar als beperking. Er ontstaat geen tweede centrale taakadministratie.
+
+**Bronnen.** `workspace-blueprints.js:30–63`; `workspace-orchestrator.js:42–51`; `rtg-schil/06b-objecten.js`; `experience/network-compose.js:68–82`; `zaakregiebeeld.js:55–75`.
+
+### G8 — Ervaring bereikt de volgende taak nog niet via een algemene widgetaansluiting
+
+**Vastgesteld.** Loop Fabric heeft al recall op bronverwijzingen, doel, ontvanger, actuele bevoegdheid en geldigheid. In het onderzochte gedeelde widgetdatapad staat geen aansluiting op deze voorziening. Dat bewijst geen afwezigheid van leren in afzonderlijke apps.
+
+**Gebruikersgat.** Een gebruiker die in een widget een vergelijkbare taak voorbereidt, krijgt daar nog niet via een gedeeld contract de daarvoor beschikbare, toegestane les bij.
+
+**Toevoeging.** Een geschikte taakwidget kan met haar actuele broncontext relevante recall opvragen en tonen waarom die les past. De gebruiker kan de actuele werkwijze openen en toepassen via het oorspronkelijke domein. Evaluatie loopt terug via bestaande observatie- en besluitroutes.
+
+**Eindproef.** Een geldige eerdere les verschijnt bij de passende taak. Een ingetrokken of vervangen les wordt niet als actuele instructie getoond. Een niet-gerelateerd doel krijgt geen toegang tot die kennis.
+
+**Bronnen.** `server/kern/loop-fabric/recall-query.js`; `world-widget-data.js`.
+
+## 4. Gaten die een widget zichtbaar maakt maar niet zelf kan sluiten
+
+Het World Network-contract noemt `employment` en `external_inventory` expliciet `NOT_CONNECTED` voor die netwerkprojectie. Dat betekent niet dat RTG nergens personeels- of voorraadfuncties heeft. Het betekent dat deze compositor er geen aangesloten bron voor heeft.
+
+Een widget kan dus niet door een mooier overzicht actuele externe beschikbaarheid, personeelsmandaat of een bevestigde leveranciersboeking scheppen. Per keten is nodig:
+
+1. De bron/eigenaar en beschikbare verbinding vaststellen.
+2. De noodzakelijke handeling en bevoegdheid bij dat domein realiseren of aansluiten.
+3. De widget het echte resultaat en de werkelijke beperking laten presenteren.
+4. Pas daarna de hele keten met bronuitval en gedeeltelijke uitvoering toetsen.
+
+Hetzelfde geldt voor brede scenariovergelijking. Voorstellen en losse varianten bestaan op meerdere plaatsen; een algemene causale simulatie van het hele platform is in dit onderzoek niet aangetoond. Begin met expliciete rekenregels binnen één taak en laat onbekende gevolgen onbekend.
+
+## 5. Wat de gebruiker hierdoor nieuw krijgt
+
+De nieuwe producthandeling is: **“Maak hiervan mijn werkplek.”**
+
+Dat kan beginnen bij een Rahul-concept, een dossier, een aanvraag of een geselecteerde zaak. De gebruiker kiest wat hij wil volgen of bewerken. Er ontstaat een widgetinstantie met het juiste gereedschap en de volgende betekenisvolle stap.
+
+Voorbeeld — een reis voorbereiden:
+
+1. Rahul maakt een reisconcept met de huidige ondersteunde velden.
+2. De gebruiker zet het als eigen werkstuk vast; langer bewaren is een bewuste overgang bij de bron.
+3. Een tweede widget opent een andere reis. Context en invoer blijven gescheiden.
+4. Rahul en de Edge werken op het geselecteerde werkstuk. Voorstel, wijziging en indiening hebben ieder hun eigen betekenis.
+5. Een aanvraag krijgt na bevestigde indiening een volgwidget op dezelfde bronverwijzing.
+6. Een open vraag of herstelactie verschijnt als taak bij de bestaande verantwoordelijke.
+7. Terugkomen hervat het inhoudelijke werk, met opnieuw gecontroleerde toegang en status.
+
+Dit voorbeeld is een te bouwen eindketen. Het is geen bewering dat al deze stappen nu samen werken.
+
+Dezelfde ontwerpregel krijgt per familie een eigen uitwerking:
+
+| Familie | Het werk dat de widget moet kunnen dragen |
+|---|---|
+| Reizen en verblijf | Eén voorbereiding, aanvraag of verblijf met open beslissingen en daadwerkelijke opvolging. |
+| WorkOS, leveranciers en Regie | Eén zaak, opdracht of operationele selectie met verantwoordelijke, besluit en herstel. |
+| Documenten en creatie | Eén werkstuk/versie met inhoudelijke bewerking, beoordeling en publicatiegrens. |
+| Communicatie | Een geselecteerd gesprek en de concrete vervolghandeling, zonder automatisch toezeggingen uit tekst te maken. |
+| Agenda en planning | Een afspraak of planningsvraag met echte deelnemers, capaciteit en gevolgen voor gekoppeld werk. |
+| Geld en commerce | Eén uitgave, verzoek of transactie met verklaarbare status en bevoegd uitvoeren via de bestaande geldlaag. |
+| Foundation en leren | Een eigen leer- of hulpactiviteit met leeftijds- en profielgrenzen, zonder ongevraagde vergelijking of toezicht. |
+| Media, spel en gereedschap | Het eigen canvas of sessie hervatten en gebruiken binnen de bestaande bewaar- en rechtenregels. |
+
+Dit is een ontwerpopdracht per familie; geen reeds uitgevoerde audit of uniforme checklist voor alle apps.
+
+## 6. Uitvoeringsvolgorde
+
+**P0 — Betrouwbare waarneming.** Herstel de gereproduceerde Regie-status bij bronuitval. Definieer brondekking en actualiteit voor widgets. Dit is nodig voordat zij operationeel werk gaan bewaken.
+
+**P1 — Werkidentiteit en aansluiting.** Introduceer het onderscheid module/instantie binnen de bestaande runtime, sluit de wereldwidget-host op de bestaande Edge/Rahul-projectie aan en zorg voor actuele focus en bronverwijzingen. Geen nieuw appregister of derde contextmodel.
+
+**P2 — Eerste volledige werkstukketen.** Bouw de reisconcept-naar-aanvraag-naar-opvolgingketen. Leg vooraf vast waar langlopende concepten horen, welke acties al bestaan en welke ontbreken. Toets twee instanties, versieconflicten, refresh, sessiewissel, onbekende uitkomst en hervatten.
+
+**P3 — Regie en organisatiecontext.** Sluit inhoudelijke bronacties aan op de Regie-widget en toon afhankelijkheden vanuit de bestaande zaak. Bewijs de overdracht tussen lid, bevoegde medewerker en organisatiecontext afzonderlijk.
+
+**P4 — Alle catalogusfamilies.** Werk alle 313 ingangen af met een canonieke eigenaar en expliciete mapping naar apps/deelapps. Per familie behoudt een serieuze widget haar eigen gereedschap. Een verwijzing of miniatuur telt niet als afgeronde taakwidget.
+
+**P5 — Verdieping.** Voeg domeinspecifieke vergelijking, uitvoering over meerdere bronnen en relevante recall toe zodra hun broncontracten en taakuitvoering aantoonbaar werken.
+
+Het voorstel behoudt de oorspronkelijke ambitie voor alle apps. De eerste keten bewijst het ontwerp; zij verkleint de uiteindelijke scope niet.
+
+## 7. Wanneer een widget werkelijk als serieuze app telt
+
+- Zij heeft een duidelijk onderwerp of afgebakende verzameling, een eigenaar en een eigen instantie.
+- De belangrijkste inhoudelijke taak is volledig uitvoerbaar, met passend gereedschap.
+- Edge, Rahul en de widget wijzen naar hetzelfde actuele werkstuk.
+- Werk kan worden onderbroken en hervat volgens het bewaarbeleid van het domein.
+- Samenwerking maakt bron, rol, verantwoordelijkheid en resultaat zichtbaar.
+- Ontbrekende bronnen, gedeeltelijke uitvoering en onbekende status blijven herkenbaar.
+- Nieuwe inhoudelijke mogelijkheden zijn traceerbaar naar domeincontracten; visuele omvang telt niet als diepte.
+- De bronapp en widget tonen na uitvoering dezelfde werkelijke uitkomst.
+
+Toekomstige kwalificatie moet deze punten per app en per relevante rol in browserketens bewijzen. De 24 geslaagde deeltests uit dit onderzoek zijn daarvoor een nuttige basis, geen vervanging.

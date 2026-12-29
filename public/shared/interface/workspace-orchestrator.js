@@ -7,8 +7,9 @@
   var MODES = ['inherit', 'hidden', 'peek', 'panel', 'workspace', 'focus', 'suspended'];
   w.RTGWorkspaceOrchestrator = function (opties) {
     var o = opties || {}, layout = Object.create(null), regels = [], seq = 0;
-    function register(manifest) {
-      layout[manifest.id] = { module: manifest.id, surface: manifest.defaultHidden ? 'hidden' : 'inherit',
+    function register(manifest, instanceId) {
+      var id = instanceId || manifest.id;
+      layout[id] = { module: manifest.id, instanceId: id, surface: manifest.defaultHidden ? 'hidden' : 'inherit',
         priority: manifest.priority, reason: 'default', interrupted: false };
     }
     function rule(spec) {

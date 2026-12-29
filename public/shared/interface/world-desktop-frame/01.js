@@ -1,11 +1,15 @@
 // Opent en herstelt wereldpanelen binnen het gedeelde bureaublad.
       directNaar(x.url, false); retry.hidden = false;
     }
-    function open(url, name, source) {
+    function open(url, name, source, options) {
       // Every target must belong to the actual route manifest, not to design metadata.
-      var parsed = new URL(url, w.location.origin);
+      var parsed;
+      try { parsed = new URL(url, w.location.origin); } catch (e) { return false; }
       if (parsed.origin !== w.location.origin || !o.paths.has(parsed.pathname) || /(?:^|\/)\.\.(?:\/|$)/.test(url)) return false;
-      var x = entries.find(function (entry) { return entry.url === url; });
+      var opt = options || {}, x = opt.instanceId ? entries.find(function (entry) { return entry.id === opt.instanceId; }) :
+        !opt.newInstance && entries.find(function (entry) { return entry.url === url; });
+      if (opt.newInstance && !allowsInstances(url)) return false;
+      if (opt.instanceId && (!x || x.url !== url)) return false;
       if (!x && entries.length >= 4) { o.announce(U.value('limit')); return false; }
       if (!current) scroll = w.scrollY;
       returnFocus = source || d.activeElement;
@@ -13,15 +17,18 @@
         var frame = document.createElement('iframe'); frame.src = url;
         if (w.RTGMedia && w.RTGMedia.kader) w.RTGMedia.kader(frame);
         frame.className = 'wd-app-frame'; frame.title = name; frame.dataset.desktopApp = url;
-        x = { frame: frame, url: url, ready: false, dirty: false }; entries.push(x);
+        if (allowsInstances(url)) frame.dataset.widgetInstanceScope = 'widget-' + w.crypto.randomUUID();
+        var number = ++serial;
+        x = { id: 'widget-' + number, number: number, name: name, frame: frame, url: url, ready: false, dirty: false };
+        frame.dataset.widgetInstance = x.id; entries.push(x);
         frame.addEventListener('load', function () { ready(x); }); frame.addEventListener('error', function () { failed(x); });
         o.surface.appendChild(frame); x.timer = setTimeout(function () { failed(x); }, 15000);
       }
-      current = x; title.textContent = x.currentTitle || name; directNaar(url, true); retry.hidden = true;
+      current = x; tools.open = false; title.textContent = x.currentTitle || name; directNaar(url, true); retry.hidden = true;
       U.copy(notice, 'frameLoading'); notice.hidden = x.ready;
       entries.forEach(function (entry) { entry.frame.hidden = entry !== x; });
       o.home.hidden = true; o.favorites.hidden = false; o.surface.hidden = false; o.root.classList.add('wd-expanded');
-      o.surface.scrollIntoView({ block: 'start', behavior: 'instant' }); title.focus({ preventScroll: true }); refreshEdge(); return true;
+      drawDeck(); deck.scrollIntoView({ block: 'start', behavior: 'instant' }); title.focus({ preventScroll: true }); refreshEdge(); return true;
     }
     function controls(container, collect) {
       if (!current) return false;
@@ -36,7 +43,8 @@
              wereldpagina eromheen. Bewaar die eigenaar ook in de Edge-kloon. */
           b.dataset.rtgAdaptiveFrame = 'true';
           b.dataset.rtgAdaptiveSource = 'desktop-item:' + item.id; b.dataset.rtgAdaptiveRoute = 'true';
-          b.onclick = function () { var latest = A.voorNu().find(function (i) { return i.id === item.id; });
+          b.onclick = function () { var now = active(); if (!now || now.doc !== scope.doc) return;
+            var latest = A.voorNu().find(function (i) { return i.id === item.id; });
             if (latest) { w.RTGAdaptiveEdge.setDeck('home'); w.RTGAdaptiveEdge.setState('dock'); buttons.voer(latest); } }; container.appendChild(b); });
       }
       collect(scope.doc, true, items).forEach(function (source) {
@@ -47,6 +55,7 @@
         if (el.tagName === 'A' && el.getAttribute('href')) b.dataset.rtgAdaptiveRoute = 'true';
         b.disabled = el.disabled || el.getAttribute('aria-disabled') === 'true';
         b.onclick = function () {
+          var now = active(); if (!now || now.doc !== scope.doc) return;
           if (!collect(scope.doc, true, items).some(function (s) { return s.el === el; }) || el.disabled || el.getAttribute('aria-disabled') === 'true') return;
           w.RTGAdaptiveEdge.setDeck('home'); w.RTGAdaptiveEdge.setState('dock'); el.click();
         }; container.appendChild(b);
@@ -84,6 +93,8 @@
     w.addEventListener('storage', function (e) { if (e.key == null || e.key === 'rtg_member_token' || e.key === 'rtf_sessie') w.location.reload(); });
     w.addEventListener('rtf-session-changed', function () { w.location.reload(); });
     return { open: open, collapse: collapse, active: active, controls: controls, actions: actions,
+      instances: function () { return entries.map(function (x) { return { id: x.id, url: x.url, title: x.currentTitle || x.name,
+        active: x === current, ready: x.ready, unsavedInput: x.dirty }; }); },
       prepare: prepare, isOpen: function () { return !!current; } };
   };
 })(window, document);

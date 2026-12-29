@@ -133,3 +133,21 @@ module.exports = function reisconcept({ van, alle, save, nu, catalogus }) {
 };
 module.exports.BEWERKBAAR = BEWERKBAAR;
 module.exports.zinNaWijziging = zinNaWijziging;
+/* Alleen de broneigenaar leest een overdrachtsbeeld uit de vastgelegde
+   collectie. De ontvanger roept dit binnen zijn collectietransactie aan:
+   geen waarden uit een browser en geen versievergelijking vóór het slot. */
+module.exports.voorBewaren = function (bron, key, ref, op) {
+  const p = bron[key], rij = p && (p.concepten || []).find(c => c.id === ref.id && c.eigenaar === key);
+  if (!rij || !(Date.parse(rij.gewijzigd) >= Date.parse(op) - BEWAARTERMIJN_MS))
+    return { status: 404, error: 'Dit concept ken ik niet (meer).' };
+  if (rij.versie !== ref.versie)
+    return { status: 409, error: 'Het concept is intussen gewijzigd. Lees het opnieuw voordat u het bewaart.' };
+  const waarden = {};
+  for (const veld of BEWERKBAAR) {
+    const r = veldControle(veld, rij.waarden[veld.naam] == null ? null : rij.waarden[veld.naam]);
+    if (r.fout) return { status: 400, error: r.fout };
+    waarden[veld.naam] = r.waarde;
+  }
+  waarden.duureenheid = rij.waarden.nachten ? 'nachten' : 'dagen';
+  return { waarden };
+};

@@ -9,7 +9,7 @@ uiteenlopen; deze index zegt waar je moet zijn. Een deel zonder onderwerp staat
 er als een liggend streepje; de meter `delenZonderOnderwerp` in `NORM.json` telt ze en mag alleen
 omlaag.
 
-**75 bundels, 541 delen, 0 zonder onderwerp.**
+**76 bundels, 543 delen, 2 zonder onderwerp.**
 
 ## `apps/app-main.js`
 
@@ -813,9 +813,18 @@ omlaag.
 | `i18n-02.js` | spreken: de eigen stem invullen en meteen laten herkennen |
 | `i18n-03.js` | De keuze mag nooit de pagina gijzelen: klik ernaast = huidige taal houden |
 
+## `shared/interface/workspace-runtime.js`
+
+`public/shared/interface/workspace-runtime/` -- 2 delen, 138 regels in de delen, waarvan 2 zonder onderwerp
+
+| deel | onderwerp |
+|---|---|
+| `00.js` | -- |
+| `01.js` | -- |
+
 ## `shared/interface/world-desktop-frame.js`
 
-`public/shared/interface/world-desktop-frame/` -- 2 delen, 168 regels in de delen
+`public/shared/interface/world-desktop-frame/` -- 2 delen, 220 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -906,7 +915,7 @@ omlaag.
 
 ## `shared/rahul-tab.js`
 
-`public/shared/rahul-tab-entry/` -- 2 delen, 116 regels in de delen
+`public/shared/rahul-tab-entry/` -- 2 delen, 118 regels in de delen
 
 | deel | onderwerp |
 |---|---|

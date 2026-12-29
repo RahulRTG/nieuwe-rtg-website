@@ -4,6 +4,6 @@
 'use strict';
 module.exports = (kern, hulp) => {
   const { db, save, crypto, liveCodename, anthropic, DATA_DIR } = hulp;
-  const dossier = require('../kern/rechterhand')({ db, save, crypto, liveCodename, anthropic, DATA_DIR });
+  const dossier = require('../kern/rechterhand')({ db, save, crypto, liveCodename, anthropic, DATA_DIR, bewerkCollectie: hulp.bewerkCollectie });
   kern.rechterhandDossier = Object.freeze(dossier);
 };

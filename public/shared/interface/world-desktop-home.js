@@ -80,7 +80,11 @@
         work: ['agenda', 'notities'], foundation: ['foundation-agenda', 'foundation-leren'] };
       var cards = w.RTGDesktopCards({ world: world, apps: apps, favorites: favorites, library: library, runtime: runtime,
         defaults: defaults[world].filter(function (id) { return w.RTGWidgetData.previewAvailable(id) && apps.some(function (a) { return a.id === id; }); }),
-        open: function (app, trigger, action) { runtime.navigation.open(app.url, app.name, 'desktop-catalog'); if (action) frame.prepare(action); } });
+        open: function (app, trigger, action) {
+          var reis = app.id === 'reisboek' && action && typeof action === 'object' && /^[a-f0-9]{8}$/.test(action.reisId || '');
+          runtime.navigation.open(app.url + (reis ? '?reis=' + action.reisId : ''), app.name, 'desktop-catalog');
+          if (typeof action === 'string') frame.prepare(action);
+        } });
       d.body.dataset.rtgDesktopState = 'ready';
       function edge() {
         if (!w.RTGAdaptiveEdge) return;

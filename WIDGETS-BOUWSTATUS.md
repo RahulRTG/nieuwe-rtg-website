@@ -1,0 +1,185 @@
+# Widgetwerkplekken: uitvoering
+
+Branch `codex/widgets-werkplekken`, begonnen op `64d5f345cf5815278ad502669db0e8c2b6a7d77b`.
+Het [volledige plan](WIDGETWERKPLEKKEN.md) blijft de scope. Deze bouwronde is gedeeltelijk; de reisconceptketen en de afbouw van alle 313 ingangen zijn niet voltooid. Geen PR, merge of productie-uitrol.
+
+## Gebouwd
+
+- Regie onderscheidt volledige, gedeeltelijk beschikbare en onbereikbare bronnen. Ook een ongeldig antwoord of een ontbrekend zaakdetail wordt niet als een bevestigd leeg overzicht behandeld. Herproberen herstelt de bronstatus.
+- Regie toont de bestaande bronstand, betrokken rollen, relaties en vervolgacties. De bron blijft eigenaar van beslissingen. Er is geen nieuwe uitvoerder voor besluiten of voorstellen gemaakt.
+- Rahul ontdekt zowel de bestaande Second Screen-runtime als de wereldwerkplek. Een geopend appvenster wint van de achtergrondwerkplek. Alleen door de actuele Edge bevestigde modulecontext gaat mee; een legacy-app erft geen achtergrondbevoegdheden.
+- Open werkstukken hebben eigen vensteridentiteit en een zichtbare hervatknop. Meerdere exemplaren zijn alleen vrijgegeven voor Notities, waar invoer en afzonderlijk bewaren in de browser worden getoetst. De bestaande limiet van vier geopende vensters blijft gelden.
+- Edge-bediening controleert bij uitvoeren opnieuw of hetzelfde document actief is. Een overgebleven knop bedient geen eerder werkstuk.
+- Expliciet bewaarde tijdelijke intenties kunnen per widgetexemplaar worden gescheiden binnen de bestaande intentopslag. De termijn, sessiegrens, veldselectie en totale limiet blijven bestaan. Dit is geen duurzame opslag van volledige concepten.
+- Ondersteunde compacte widgets verversen elke dertig seconden wanneer ze zichtbaar zijn. Verborgen tabbladen, actieve invoer en ingetrokken toegang stoppen automatische aanvragen. Een achtergrondantwoord vervangt geen inmiddels actieve invoer. Dit is begrensd verversen, geen realtime serverabonnement.
+- Veranderingssignalen van een geopende app kunnen de bestaande compacte bron opnieuw laten lezen. Alleen een bekende bronidentificatie wordt doorgegeven. Een oude aanvraag kan een nieuw cacheantwoord niet overschrijven.
+- Notities-mutaties controleren de sessie voor verzending en na het antwoord. Een laat antwoord wordt niet als succes voor een ander account getoond.
+
+## Vervolgbouw: reisconcept naar eigen werkstuk
+
+- De bestaande Rahul-tab en de Design System-Edge gebruiken dezelfde conceptbediening. De DS-ingang toonde eerder alleen antwoordtekst en liet het bewerkbare concept weg.
+- Een expliciete knop bewaart de gekozen conceptversie in het bestaande Reisboek. De server leest eigenaar, geldigheid en versie onder dezelfde opslaggrendel als de nieuwe reis en de ontvangst. Browserwaarden zijn geen overdrachtsbron.
+- De bestaande toegang blijft gelden: Reisboek vereist Lifestyle of Business. Er is geen nieuwe toegang verleend aan RTG Pass. Deze beperking blijft een open productvraag voor huisbrede voorbereiding.
+- De voorbereiding bewaart bestemming, reizigers, duur met dagen/nachten, budget en bronversie. Het is een bewuste kopie: latere wijzigingen in Rahul overschrijven haar niet. De gebruiker verwijdert haar in het Reisboek; Rahul-geheugen wissen verwijdert deze afzonderlijk bewaarde kopie niet.
+- Herhalen levert hetzelfde reiswerkstuk. Een eerdere bewaarde versie wordt niet stil overschreven. Na verwijderen weigert herhaling met 410; alleen de ontvangst met bron-id, versie en reis-id blijft staan om hercreatie te voorkomen. Maximaal 100 reizen en 500 conceptontvangsten per dossier; de bestaande accountwissing blijft eigenaar van het hele dossier.
+- Reisboek-mutaties via de vier bestaande schrijf-API's bevestigen nu ook vervolgwerk en verwijderen pas na de bestaande duurzame collectiecommit. De interne synchrone domeinschrijvers blijven hergebruikt.
+- Reisboek is aangesloten op de bestaande wereldwerkplek. De compacte widget toont hervatknoppen voor drie eigen reizen; een klik opent precies dat bronrecord, met een nieuwe servertoegangstoets. Twee verschillende reisverwijzingen openen afzonderlijke vensters en behouden hun eigen invoer. Twee vensters zijn geen twee native module-instanties.
+- De bron publiceert een positieve contextprojectie voor Edge/Rahul. Vrije notities, documentinhoud en namen van documenthouders reizen niet mee. De actieve widget levert zowel runtime als objectverwijzing; tijdens laden is de context leeg. Een laat DS-Rahul-antwoord wordt niet onder een inmiddels andere geselecteerde reis getoond.
+- Venstertitels volgen de reisnaam. De test bewaakt hervatten, afzonderlijke invoer en accountwisseling. Beschikbaar aanbod, aanvraag, boeking en betaling worden nergens uit de voorbereiding afgeleid.
+
+De onderstaande derde bouwronde voegt de koppeling naar de bestaande aanvraagcontroller en de bronstatus toe. De eerdere proeven hierboven bewijzen alleen hun eigen deel.
+
+## Uitvoeringsstatus per fase
+
+| Fase | Stand | Nog nodig voor afsluiting |
+|---|---|---|
+| P0, betrouwbare waarneming | Gedeeltelijk gebouwd | Bronstatus/versheid kwalificeren voor alle taakfamilies, serverupdates aansluiten waar aanwezig. |
+| P1, werkidentiteit en aansluiting | Gedeeltelijk gebouwd | Opt-in runtime voor afzonderlijke native exemplaren gebouwd en op hostniveau getoetst. Nog open: zichtbare instancebediening/composer, bronobjectbinding en Edge-publicatie per app, algemene orchestratieregels voor meerdere exemplaren, zelfstandig sluiten/heropenen en app-voor-app controle van opslag- en opdrachtsleutels. |
+| P2, volledige reisketen | Gedeeltelijk gebouwd: concept → Reisboek → echte aanbodselectie → aanvraag → bronstatus | Definitieve samenstelling en beschikbaarheid; huisbrede toegang; apparaatwisseling, taakduurmeting en PostgreSQL-procesproeven. |
+| P3, Regie en organisatiecontext | Gedeeltelijk gebouwd | Inhoudelijke besluiten en voorstellen via hun broneigenaar; geselecteerde zaak behouden bij overdracht; bewijs voor lid, medewerker en organisatiecontext. |
+| P4, alle 313 ingangen | Open | Per app/deelapp bronhouder, volledige hoofdtaak, taakgereedschap, bewaarbeleid, afhankelijkheden, herstel en browserbewijs vastleggen. De inventaris is geen afbouwbewijs. |
+| P5, verdieping | Open | Domeinspecifieke vergelijking, uitvoering over meerdere bronnen en relevante Loop Fabric-recall, elk met geldigheids- en bevoegdheidscontrole. |
+
+## Concrete volgende bouwketen
+
+1. Meet het gemak van de nu aangesloten keten met echte gebruikers en werk de nog niet getoetste duur/datum en daadwerkelijke beschikbaarheid uit bij de bestaande aanbieders.
+2. Kwalificeer ook onderbrekingen tussen aanvraagontvangst en de bestaande dossier-/visumprojecties. Aanvraag ontvangen, uitkomst onbekend, reservering en betaling blijven verschillende toestanden.
+3. Toets de volledige route van concept tot opvolging met twee onafhankelijke werkstukken, onderbreken, verversen, sessiewissel, ontbrekend aanbod en een laat antwoord. De derde bouwronde toetst aanbodselectie, aanvraag, antwoordverlies en bronstatus; apparaatwisseling en langere onderbrekingen blijven open.
+4. Kwalificeer de nieuwe opslagroute ook op PostgreSQL met meerdere processen en toets daadwerkelijke apparaatwisseling. JSON-crashproeven en SQLite-HTTP-proeven vervangen dat niet.
+5. Gebruik bewezen contracten voor de andere families, met eigen taakgereedschap per familie. Geen uniforme miniatuur als vervanging voor een complete taak.
+
+## Bewijs en grenzen
+
+De gerichte reeks omvat context, intentopslag, bronuitval, cachevolgorde, sessiewissel, verversgedrag, bestaande catalogus en DS-structuur. De browserproef gebruikt een echte lokale server en echte Notities-opslag.
+
+Eerste bouwronde, gemeten op 29 december 2026 met Node 24.18.0:
+
+| Controle | Uitkomst |
+|---|---|
+| Gerichte reeks van elf testbestanden | 79 geslaagd, 0 mislukt, 0 overgeslagen |
+| Drie browserproeven: widgetwerkstukken, zes bestaande DS-domeinschermen en de bestaande Travel-aanvraagroute | 3 geslaagd, 0 mislukt, 0 overgeslagen |
+| Workspace-contract | Geslaagd: 10 Living Modules, 116 UX-functies, 229 servercapabilities |
+| Ontwerpsysteemcontrole | Commando geslaagd; geen verklaring van volledige visuele acceptatie |
+| Bundels en gegenereerde registers | Opnieuw gegenereerd uit hun bronnen |
+| `node scripts/check.js` | Geslaagd, exitcode 0; statische huisregels, registers en documentwaarheid |
+| `git diff --check` | Geslaagd |
+
+De browserproef bewaart twee afzonderlijke notitielijsten en leest ze terug uit de bestaande API. De Travel-proef bewaakt de bestaande aanvraagroute; de aparte vervolgbouwproef hieronder bewaakt conceptpromotie naar het Reisboek. Desktop en mobiel zijn daarnaast visueel bekeken. Er is geen nieuwe releasekwalificatie of volledige testsuite uitgevoerd.
+De statische controle meldt bovendien 912 verouderde APPWERKT-bewijzen; een geslaagde statische controle vernieuwt die gedragsbewijzen niet.
+
+Herhaalbare gerichte reeks:
+
+```sh
+node --test test/widget-live-refresh.test.js test/widget-coordination-sources.test.js test/workspace-coordination.test.js test/rahul-workspace-context.test.js test/world-widget-family.test.js test/experience-intent.test.js test/rahul-workspace-directory.test.js test/rahul-workspace-waarheid.test.js test/world-desktop-ds.test.js test/world-widget-catalog.test.js test/travel-request-controller.test.js
+node --test test/widget-workpieces.e2e.js test/world-desktop-ds.e2e.js test/workspace-travel-request.e2e.js
+```
+
+Testbestanden voor nieuw gedrag:
+
+- `test/widget-coordination-sources.test.js`
+- `test/widget-live-refresh.test.js`
+- `test/widget-workpieces.e2e.js`
+- Uitgebreide `test/world-widget-family.test.js`, `test/experience-intent.test.js` en `test/rahul-workspace-context.test.js`.
+
+Nog niet gemeten: volledige reisketen, 313 afzonderlijke hoofdtaakroutes, Safari/Android, apparaatwisseling, taakduur ten opzichte van de oude bediening, menselijke begrijpelijkheid en volledige productiekwalificatie. De functionaliteit mag pas als volwaardige widget per app worden aangemerkt wanneer die app haar eigen eindproeven heeft doorlopen.
+
+## Bewijs van de vervolgbouw
+
+Gemeten op dezelfde lokale branch, 29 december 2026:
+
+| Controle | Uitkomst en afbakening |
+|---|---|
+| Gerichte regressiereeks van tien bestanden | 70 geslaagd, 0 mislukt, 0 overgeslagen. Bronbezit, versie, herhaling, verwijdering, context, sessiegrenzen en bestaande reis-/Rechterhand-routes. |
+| Vijf browserbestanden | 10 tests geslaagd, 0 mislukt, 0 overgeslagen. Nieuwe reiswerkstukken, bestaande Notities-werkstukken, Reisboek-DS, zes DS-domeinschermen en bestaande Travel-aanvraagroute. |
+| Nieuwe reiswerkstukproef daarna herhaald met een wijziging in het conceptformulier | Geslaagd: gewijzigde versie 2 met 8 reizigers wordt bewaard en hervat. |
+| Harde processtop en verloren schrijfactie | Echte JSON-opslag: reis + ontvangst, vervolgwerk en verwijderen overleven SIGKILL; een verloren write geeft 503 en wijzigt de werkstand niet. |
+| Nieuwe HTTP-/browserketen | Echte SQLite-server: bronversie overdragen, herhaling, twee bronrecords, programma toevoegen, verversen, compacte widget, twee vensters, accountwisseling en afzonderlijke broncontext. |
+| Workspace-contract en ontwerpsysteemcontrole | Commando's geslaagd. Geen verklaring van volledige productacceptatie. |
+| Visuele inspectie | Desktop en 390px-mobiel bekeken; reisnamen in hervatnavigatie, bronvoorbereiding en originele bewerkformulieren. |
+| `node scripts/check.js` en `git diff --check` | Geslaagd op de vervolgbouw. De statische controle blijft 912 verouderde APPWERKT-bewijzen melden; geen releasekwalificatie. |
+
+Nieuwe bestanden voor deze keten: `test/widget-reisconcept.test.js` en `test/widget-reisconcept.e2e.js`.
+De bestaande `test/ds-edge-rahul.test.js`, `test/ds-shell-laden.test.js` en `test/rahul-workspace-context.test.js` bewaken ook de gedeelde bediening en de actuele widgetverwijzing.
+
+```sh
+node --test test/widget-reisconcept.test.js test/ds-edge-rahul.test.js test/ds-shell-laden.test.js test/concept-live.test.js test/rechterhand-reis.test.js test/reisboek-voorzijde.test.js test/rahul-workspace-context.test.js test/world-widget-family.test.js test/widget-live-refresh.test.js test/widget-coordination-sources.test.js
+node --test test/widget-reisconcept.e2e.js test/widget-workpieces.e2e.js test/reisboek-ds.e2e.js test/world-desktop-ds.e2e.js test/workspace-travel-request.e2e.js
+```
+
+Geen PostgreSQL-procesproef, Safari/Android-kwalificatie, volledige testsuite, remote CI of productie-uitrol. Dit was de bewijsgrens vóór de derde bouwronde hieronder.
+
+
+## Derde bouwronde: eigen voorbereiding naar aanvraag en bronstatus
+
+- Vanuit Reisboek opent het bestaande reisbureau met alleen de bron-id in de URL. Het scherm leest de eigen voorbereiding opnieuw via de bestaande beveiligde API. Een verdwenen of ontoegankelijke voorbereiding blokkeert het klaarzetten; het scherm biedt herladen en de algemene aanvrageningang.
+- Een lid kiest zelf een actuele catalogusreis. Wens en aanbod staan naast elkaar; een afwijkende bestemming en overschrijding van het budget worden zichtbaar. Het aantal reizigers wordt alleen overgenomen binnen de bestaande grens 1–20. Reisduur, vertrek en definitieve beschikbaarheid zijn niet automatisch gematcht.
+- Controleren en versturen blijven bij `TravelRequestController`. De bestaande serverroute laat de aanvraag-eigenaar aanbod, bronbezit en bron-id onder één getypeerde, duurzame collectiegrendel controleren en vastleggen. De aanvraag bevat uitsluitend `{soort:'reisboek',id}`; geen gekopieerde documenten, privénotities of nieuwe aanvraagadministratie.
+- Dezelfde bestaande open aanvraag blokkeert een tweede aanvraag voor dezelfde catalogusreis, ook vanuit een ander werkstuk. Er wordt geen bestaande aanvraag stil aan een andere voorbereiding gehangen.
+- Reisboek leest gekoppelde aanvragen opnieuw bij het reisbureau, met een expliciete verversknop. De bestaande bronlimiet van de laatste 50 aanvragen blijft zichtbaar benoemd. De koppeling is geen reserverings- of betaalbewijs. Reisboek verwijderen annuleert geen aanvraag; de bevestiging vermeldt dat.
+- Bij antwoordverlies onderscheidt bronherstel ook de voorbereiding. Een laat ontvangst- of herstelantwoord wordt na een sessiewissel niet getoond. Na ontvangst wijst Rahul-context naar de echte aanvraagreferentie.
+- De aanvraag zelf wordt duurzaam ontvangen; de bestaande dossier- en visumprojecties volgen daarna bij hun eigenaren. Hun onderlinge crashherstel is niet in deze ronde atomair gemaakt of volledig gekwalificeerd.
+
+Bewijs op 29 december 2026:
+
+- Acht gerichte testbestanden: **52 geslaagd**, geen mislukt of overgeslagen. Inclusief echte JSON-schrijfuitval en SIGKILL/herstart van de gekoppelde aanvraag.
+- Drie bestaande browserbestanden: **10 geslaagd**, geen mislukt of overgeslagen: Reisbureau-DS, reisconceptwerkstukken en de bestaande Spatial Travel-route.
+- Nieuwe SQLite/Chromium-proef: voorbereiding → afwijkend aanbod/budget → expliciete aanvraag → bewust verloren antwoord → bronherstel zonder opnieuw versturen → herladen met dezelfde referentie. Controleert ook een vreemd account, afzonderlijk tweede werkstuk, lege catalogus en verwijderde bron.
+- Mobiele schermafbeelding visueel bekeken: vergelijking, ontvangst en vervolgactie zichtbaar zonder horizontale overloop.
+- Nieuwe aanvraagproef en bestaande conceptproef opnieuw geslaagd na het vastleggen van de navigatieroutes. De nieuwe aanvraagproef daarna nogmaals geslaagd met de centrale browserfoutbewaking.
+- `node scripts/check.js`: exitcode 0, Alles in orde. Workspace-contract, `node scripts/ontwerpsysteem.js --controle` en `git diff --check` slagen. De ontwerpcontrole meldt geen schendingen; dit is geen volledige visuele of releasekwalificatie.
+
+```sh
+node --test test/widget-reisaanvraag.test.js test/travel-request-controller.test.js test/reisbureau.test.js test/reisboek-voorzijde.test.js test/rechterhand-reis.test.js test/reisbureau-thuis.test.js test/reisbureau-nazorg.test.js test/reisbureau-legacy-isolatie.test.js
+node --test test/widget-reisaanvraag.e2e.js test/reisbureau-ds.e2e.js test/widget-reisconcept.e2e.js test/workspace-travel-request.e2e.js
+```
+
+Het volledige widgetplan blijft open. Deze ronde kwalificeert geen 313 apps, daadwerkelijke leveranciersbeschikbaarheid, betaling, remote CI of productie-uitrol.
+
+## Vierde bouwronde: hervatten zonder contextverlies
+
+- Reisvoorbereidingen gebruiken elk een eigen scope in de bestaande tijdelijke intentopslag. Het bron-id bepaalt hier alleen de scheiding van expliciet bewaarde velden; toegang blijft bij de server. De bestaande twee uur, acht actieve intenties, sessiegrens en veldselectie blijven ongewijzigd. Geen tweede store en geen bewaring van vrije notities.
+- Herstel van de tijdelijke context is afgerond voordat een aanbod wordt geopend. De oorspronkelijke wens mag hervatte of handmatig aangepaste reizigers niet overschrijven. Bewaren/wissen is tijdens het laden van de context niet bedienbaar.
+- De gekozen catalogusreis staat als id in de bestaande pagina-URL. Na verversen wordt het aanbod opnieuw gelezen en opent dezelfde reis alleen als die nog bestaat. Ontbrekend aanbod krijgt een zichtbare melding en leidt niet tot automatische vervanging of verzending.
+- De paginatitel volgt de naam van de voorbereiding, zodat de bestaande vensterhost werkstukken ook in het reisbureau onderscheidbaar benoemt.
+- Heropenen tijdens een onzekere ontvangst verandert het ingediende aantal reizigers niet. Herstel blijft een broncontrole, zonder nieuwe verzending.
+- Reiswijzer-antwoorden zijn aan de laatste selectie gebonden. Een laat succes of foutbericht van een eerder gekozen reis kan de actuele regels niet vervangen.
+
+Gemeten op dezelfde lokale branch, 29 december 2026:
+
+- `test/experience-intent.test.js` en `test/travel-request-controller.test.js`: 23 geslaagd, geen mislukt of overgeslagen.
+- `test/widget-reisaanvraag.e2e.js`, `test/reisbureau-ds.e2e.js` en `test/workspace-travel-request.e2e.js`: 10 geslaagd. De uitgebreide aanvraagproef bewaart twee voorbereidingen in hetzelfde tabblad, hervat beide, wist er één zonder de andere te wijzigen en controleert het onzekere antwoord na heropenen.
+- `test/widget-reiswijzer.e2e.js`: geslaagd met twee bronantwoorden in omgekeerde volgorde. De echte server levert de regels; de browserproef vertraagt uitsluitend de aflevering.
+- Na toevoeging van hervatten via de aanbod-URL zijn de aanvraag- en Reiswijzer-proeven opnieuw geslaagd: 2 tests. Dit zijn herhalingen van de bovengenoemde 11 unieke browserproeven.
+
+Deze ronde bewaart datum en reizigers nog steeds alleen na expliciete keuze en alleen in hetzelfde tabblad, maximaal twee uur. De duurzame voorbereiding en de aanvraag blijven bij hun broneigenaren. Nieuwe apparaten, langdurige/offline hervatting, volledige native module-instanties en alle overige apps zijn hiermee niet gekwalificeerd.
+
+Eindcontrole vierde ronde: workspace-contract, ontwerpsysteemcontrole en `git diff --check` slagen. Na regeneratie van de twee achterlopende afgeleide registers slaagt `node scripts/check.js` met exitcode 0. De eerste beeldgeneratie liep vast op het starten van de wegwerpserver; de afzonderlijke herhaling slaagde en vernieuwde één appscherm. Dit is geen volledige testsuite, remote CI of releasekwalificatie. Geen PR, merge of productie-uitrol.
+
+
+## Vijfde bouwronde: native exemplaren binnen één appcontract
+
+De bestaande Workspace Runtime kan via `register(definition, {instanceId:'widget-…'})` meerdere exemplaren van exact dezelfde definitie hosten, uitsluitend wanneer het SDK-manifest `multipleInstances:true` verklaart. Bestaande apps zijn niet automatisch omgezet. De browserproef gebruikt een expliciete proefmodule; dit is een getoetste hostmogelijkheid, nog geen nieuwe gebruikersfunctie in alle apps.
+
+- De registry houdt één appmanifest en één actiecontract. De actie-implementaties, DOM-identiteiten, statevakken, focus en layout hangen aan afzonderlijke exemplaren. Rechten en tenantbeleid blijven op de oorspronkelijke app-eigenaar toetsen. Een afwijkend contract of dubbel exemplaar wordt geweigerd.
+- Eigen opdrachten gaan standaard naar het eigen exemplaar. Een externe opdracht moet bij meerdere uitvoerders het doel expliciet noemen. Het recht om een andere module aan te roepen blijft nodig; een zusterexemplaar geeft geen extra bevoegdheid. Gelijke wachtende opdrachten worden uitsluitend binnen hetzelfde exemplaar samengevoegd.
+- De bestaande eventenvelop noemt zowel appbron als exemplaar. Dit blijft een gedeelde, gedeclareerde eventbus: domeinmodules moeten relevante object- en exemplaarbinding zelf valideren. Er is geen nieuwe bus of domeinadministratie toegevoegd.
+- Opt-in exemplaren krijgen afzonderlijke scopes in de bestaande tijdelijke intentstore, ook gescheiden tussen runtimes. De bestaande veldselectie, sessiegrens, acht intenties en twee uur blijven gelden. De scope is gekoppeld aan de runtime en vormt geen duurzaam hersteladres na herladen.
+- De read-only Rahul-projectie eist bij zulke modules een overeenkomend `instanceId` uit actuele Edge-context. Ontbrekende context, een ander exemplaar of een verborgen actieve host levert geen mogelijkheden op. De huidige domeinapps publiceren deze instancebinding nog niet; hun aansluiting blijft apart werk.
+- Sluiten van de gehele runtime ruimt alle hosts en statevakken op. Nieuwe bronverzoeken, statewrites, tijdelijke intentwrites en nog wachtende bevestigingen vanuit die runtime worden geblokkeerd. Publieke navigatie zonder login behoudt haar bestaande gedrag; een daaropvolgende accountwisseling sluit de oude runtime af. Ook accountwisseling of ingetrokken rechten vóór uitvoering blokkeren een wachtende actie. Reeds gestarte domeinoperaties worden hiermee niet teruggedraaid.
+- De runtimebron is volgens de bestaande bundelwerkwijze gesplitst in registratie/beleid en context/hostbediening. Er blijft één browserbestand en één eigenaar.
+
+Bewijs op 29 december 2026:
+
+- 24 gerichte tests geslaagd: nieuwe exemplaargrenzen, bestaande platformcontracten, Rahul-capabilityprojectie en sessiecontinuïteit.
+- Eén Chromium-proef met de echte runtime en een proefmodule geslaagd: twee verschillende invoeren, gerichte acties, afzonderlijke intenties, unieke toegankelijkheidsids, weigering zonder opt-in, verborgen context en opruimen bij sluiten. Deze proef gebruikt een geïsoleerde browserorigin, geen serverdomein.
+- Twee bestaande Chromium-proeven met de echte server geslaagd: Travel-aanvraag met sessiewissel en expliciete WorkOS-koppeling met accountwisseling.
+
+```sh
+node --test test/widget-native-instances.test.js test/widget-native-instances.e2e.js test/rahul-capability-manifest.test.js test/workspace-platform.test.js test/workspace-contract.test.js test/workspace-session-continuity.test.js
+node --test test/workspace-travel-request.e2e.js test/workspace-work.e2e.js
+```
+
+Nog open binnen P1: composer/bediening voor extra native exemplaren, afzonderlijk verwijderen en hervatten, bronobjectbinding per app, Edge-publicatie en vervolgtransport naar Rahul, brede veiligheidsorchestratie over alle exemplaren en appkwalificatie. Geen volledige testsuite, remote CI, PR, merge of productie-uitrol.
+
+
+Eindcontrole vijfde ronde: 25 gerichte tests inclusief de native Chromium-proef en de twee afzonderlijke server/browserregressies slagen op de laatste code. De native proef controleert ook layoutscheiding en apparaatbeleid op de oorspronkelijke module-eigenaar. Workspace-contract, ontwerpsysteemcontrole en `git diff --check` slagen. De eerste brede controle vond een achterlopend bundelregister en appbeeld na de laatste bronwijzigingen; beide zijn opnieuw gegenereerd. De afsluitende `node scripts/check.js` slaagt met exitcode 0, Alles in orde. Dit blijft lokale deelkwalificatie, geen releasebewijs.

@@ -58,10 +58,22 @@
     return /^[a-z][a-z0-9-]*$/.test(s) ? s.slice(0, n) : '';
   }
 
+  function runtimeVan(w) {
+    var home = w && w.RTGDesktopHome && w.RTGDesktopHome.current;
+    if (home && home.frame && home.frame.isOpen()) {
+      var scope = home.frame.active();
+      if (!scope) return null;
+      w = scope.win;
+      home = null;
+    }
+    var root = w && w.document && w.document.getElementById('rtgCommand');
+    var second = root && root.__rtgSecondScreen;
+    return home && home.runtime || second && second.runtime || null;
+  }
+
   function werkruimteVan(w, blik) {
     try {
-      var root = w && w.document && w.document.getElementById('rtgCommand');
-      var second = root && root.__rtgSecondScreen, runtime = second && second.runtime;
+      var runtime = runtimeVan(w);
       var engine = runtime && runtime.stateEngine;
       if (!engine || typeof engine.get !== 'function') return null;
       var state = engine.get('workspace');
@@ -82,8 +94,7 @@
 
   function assistentVan(w, werkruimte) {
     try {
-      var root = w && w.document && w.document.getElementById('rtgCommand');
-      var runtime = root && root.__rtgSecondScreen && root.__rtgSecondScreen.runtime;
+      var runtime = runtimeVan(w);
       if (!runtime || typeof runtime.assistantManifest !== 'function' || !werkruimte || !werkruimte.module) return null;
       var manifest = runtime.assistantManifest(), module = sleutel(manifest && manifest.module, GRENS.module);
       if (!manifest || manifest.status !== 'ready' || !module || module !== werkruimte.module) return null;
@@ -145,6 +156,17 @@
   /* Leest het blikveld van dit venster. Zacht: zonder blikveld, of als het
      gooit, is er niets gezien -- en dat is geen fout. */
   function lees(w) {
+    // Een open werkstuk bezit ook het object, niet alleen zijn runtime.
+    // Tijdens laden is leeg expliciet: geen terugval op het achtergrondblad.
+    var leeg = { context: { verwijzingen: [] }, herkomst: {} };
+    try {
+      var home = w && w.RTGDesktopHome && w.RTGDesktopHome.current;
+      if (home && home.frame && home.frame.isOpen()) {
+        var scope = home.frame.active();
+        if (!scope || !scope.win || !scope.win.RTGEdgeBlikveld) return leeg;
+        w = scope.win;
+      }
+    } catch (e) { return leeg; }
     var B = w && w.RTGEdgeBlikveld;
     if (!B || typeof B.lees !== 'function') return null;
     try {

@@ -31,6 +31,26 @@ function storage() {
     setItem: (key, value) => data.set(key, String(value)), removeItem: key => data.delete(key) };
 }
 
+test('Rahul leest de desktopruntime en volgt uitsluitend het zichtbare werkstuk', () => {
+  const outer = venster({ id: 'desktop-travel', surface: 'workspace', active: 'travel' }, blik());
+  const runtime = outer.document.getElementById('rtgCommand').__rtgSecondScreen.runtime;
+  outer.document = { getElementById: () => null };
+  let open = false, scope = null;
+  outer.RTGDesktopHome = { current: { runtime, frame: { isOpen: () => open, active: () => scope } } };
+  assert.equal(Z.lees(outer).context.werkruimte.id, 'desktop-travel');
+  open = true;
+  assert.equal(Z.lees(outer).context.werkruimte, undefined, 'geen oude desktopcontext tijdens laden');
+  assert.deepEqual(Z.lees(outer).context.verwijzingen, []);
+  const binnen = blik(); binnen.velden.object.waarde.id = 'reis-b';
+  const inner = venster({ id: 'reis-b', surface: 'focus', active: 'travel' }, binnen);
+  scope = { win: inner };
+  assert.deepEqual(Z.lees(outer).context.werkruimte, { id: 'reis-b', modus: 'focus', module: 'travel' });
+  assert.equal(Z.lees(outer).context.verwijzingen[0].id, 'reis-b', 'ook het object komt uit het actieve blad');
+  scope = { win: { document: { getElementById: () => null } } };
+  assert.equal(Z.lees(outer).context.werkruimte, undefined, 'een legacy-app erft geen desktopmodule');
+  assert.deepEqual(Z.lees(outer).context.verwijzingen, [], 'geen achtergrondobject bij ontbrekend blikveld');
+});
+
 test('Rahul krijgt alleen workspace-id, modus en door Edge bevestigde actieve module', () => {
   const state = { id: 'default', surface: 'workspace', active: 'travel',
     layout: { travel: { surface: 'focus' } }, history: ['messages'], draft: { note: 'privé' },

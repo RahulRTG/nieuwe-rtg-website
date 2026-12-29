@@ -23,6 +23,21 @@ function fixture(initial = child()) {
 }
 const denied = p => assert.rejects(p, e => e.status === 403);
 const changed = p => assert.rejects(p, e => e.status === 401);
+test('verversen na een mutatie wacht niet op een oudere aanvraag en bewaart geen laat oud antwoord', async () => {
+  const f = fixture(null), old = f.read('notities'), fresh = f.read('notities', true);
+  assert.equal(f.requests.length, 2);
+  assert.equal(f.read('notities', true), fresh, 'gelijktijdige verse lezers delen hun aanvraag');
+  f.requests[1].resolve({ eigen: ['nieuw'] }); await fresh;
+  f.requests[0].resolve({ eigen: ['oud'] }); await old;
+  assert.deepEqual((await f.read('notities')).eigen, ['nieuw']);
+  f.module.destroy();
+});
+test('een taakwijziging gebruikt nooit stilzwijgend een nieuw account of een laat succes van het oude', async () => {
+  const f = fixture(null), run = () => f.module.actions['desktop.task.check'].run({ id: 'a', index: 0, af: true });
+  const p = run(), rejected = changed(p); f.memberChanged();
+  f.requests[0].resolve({ ok: true }); await rejected;
+  await changed(run()); assert.equal(f.requests.length, 1); f.module.destroy();
+});
 test('leerlingpreview: ouder, gast, ontbrekende en onbevestigde leeftijd doen geen leerlingverzoek', async () => {
   for (const sessie of [null, { code: 'g', token: 't', profiel: { id: 'p', rol: 'ouder', beheerder: true } },
     { ...child(), profiel: { ...child().profiel, leeftijdBevestigd: false } },

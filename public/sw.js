@@ -1,6 +1,6 @@
-/* RTG app-schil: network-first, met een offline vangnet. */
-/* Schilhash: draai npm run swcache na een wijziging. */
-const CACHE = 'rtg-app-41ef7773';
+/* App-schil: network-first met offline vangnet. */
+/* Schilhash: npm run swcache. */
+const CACHE = 'rtg-app-cae2f0de';
 const SHELL = [
   '/shared/command/surfaces.js', '/shared/edge/brand.js', '/shared/edge/navigation.js', '/shared/edge/command-center.js', '/shared/edge/communication.js',
   '/shared/sw-edge-assets.js', '/ds/edge.assets.json', '/images/brand/owner-20261114/lips-transparent-v1.png',
@@ -27,6 +27,7 @@ const SHELL = [
   '/shared/interface/world-widget-copy.js',
   '/shared/interface/world-widget-data.js',
   '/shared/interface/world-widget-surfaces.js',
+  '/shared/interface/world-widget-tripbook.js',
   '/shared/interface/world-widget-live.js',
   '/shared/interface/world-desktop-cards.js',
   '/shared/interface/world-desktop-surface.js',

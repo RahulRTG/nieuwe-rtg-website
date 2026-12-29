@@ -54,7 +54,7 @@ async function scherm(sleutel, token, width, adres) {
   const ctx = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: 'block', reducedMotion: 'reduce' });
   await ctx.addInitScript(([k, t]) => { localStorage.setItem(k, t); localStorage.setItem('rtg_lang', 'nl'); localStorage.setItem('rtg_cookieinfo_v1', '1'); }, [sleutel, token]);
   const page = await ctx.newPage(), fouten = letOpFouten(page, []);
-  await page.goto(adres, { waitUntil: 'load' });
+  await page.goto(adres, { waitUntil: 'domcontentloaded' });
   return { ctx, page, fouten };
 }
 const foto = (page, naam) => process.env.RTG_FOTOMAP ? page.screenshot({ path: path.join(process.env.RTG_FOTOMAP, naam + '.png') }) : null;

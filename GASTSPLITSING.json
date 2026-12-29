@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-29T15:16:43.357Z",
-    "commit": "2a399ada9",
+    "op": "2026-12-29T15:05:54.151Z",
+    "commit": "d437b06f2",
     "boomVuil": false,
-    "boomAnders": 15,
+    "boomAnders": 10,
     "instrument": "scripts/gastsplitsing.js",
     "node": "v22.24.0"
   },
@@ -11,10 +11,10 @@
   "grens": "Lexicaal ingedeeld. Dit zegt NIET of een gratis account er werkelijk langs komt (dat meet npm run doelgroepbereik, met een echte gratis-accountsessie), en NIET of een deur voor een gratis account open hoort te staan -- dat is een productvraag (SAMENLEVING.md, de verklaring van de bodem). `leden` is geen fout: het woord is dubbelzinnig omdat een Community-lid ook lid heet. Een toets die het onderscheid via een andere poort maakt dan account of idGeverifieerd, telt hier als weigering.",
   "uitleg": "Per plek in server/ die op de gast toetst: maakt de code het onderscheid tussen bezoeker en gratis account, en wat zegt de weigering dat er nodig is. account-belofte = de tekst zegt dat een account of profiel volstaat, terwijl de code ook het gratis account weigert.",
   "gemeten": {
-    "bestanden": 133,
-    "plekken": 142,
+    "bestanden": 132,
+    "plekken": 141,
     "perSoort": {
-      "vertakt": 28,
+      "vertakt": 27,
       "onderscheidt": 35,
       "pas-eis": 12,
       "leden": 66,
@@ -53,11 +53,6 @@
       "plek": "server/kern/care/zaak.js:111",
       "soort": "pas-eis",
       "zegt": "Boeken kan alleen met een lidmaatschap."
-    },
-    {
-      "plek": "server/kern/commercie/commissiematrix.js:37",
-      "soort": "vertakt",
-      "zegt": null
     },
     {
       "plek": "server/kern/drm.js:45",
@@ -350,7 +345,7 @@
       "zegt": "Alleen voor leden."
     },
     {
-      "plek": "server/routes/member/boeken.js:100",
+      "plek": "server/routes/member/boeken.js:99",
       "soort": "onderscheidt",
       "zegt": null
     },

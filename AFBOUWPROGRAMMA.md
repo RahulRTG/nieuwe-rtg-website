@@ -11,6 +11,33 @@ branch `codex/rahul-universal-intelligence`. Naburige werkboom
 Node v24.18.0, macOS arm64. Op verzoek voortgezet in draft-PR #831;
 geen merge of productieactie.
 
+### Bestaande werkbonnen via Rahul teruglezen — vervolg op 255755475
+
+Rahul kan `/api/experience/evidence` nu gebruiken als member-lezing. De resolver
+herkent actiebon en actiebonnen. De bestaande Experience-eigenaar scheidt
+persoonlijk bewijs van zakelijke ontvangsten; WorkOS herbindt account,
+werkruimte, lidmaatschap en actuele rechten. De broker blijft eigenaar van
+preview, uitvoering en bewijs. Zijn preview-, execute- en resume-routes zijn
+niet via Rahul geopend. Geen tweede opdracht- of bewijsopslag.
+
+Vier nieuwe HTTP-regressies faalden vóór aansluiting. Daarna 38/38 tests groen,
+nul skips: actuele rolgrenzen, twee werkruimtes met dezelfde lid-ID, een andere
+actor, privécontext, ontbrekende sessiehercontrole, gratis persoonlijk account
+met zakelijk lidmaatschap en ongewijzigde taak/bon/bewijsbron. De bestaande
+JSON- en SQLite-proeven zijn uitgebreid: na SIGKILL en verse opslaginstantie
+leest Rahul via HTTP dezelfde werkbon terug; rolintrekking blokkeert ook die
+inzage. Dit is lezen van bestaande bewezen uitvoering, geen algemene hervatting
+van Rahul-plannen. De sessie-uitgifte is een expliciete testopstelling; geen
+volledige login-/passkey-, PostgreSQL- of productiekwalificatie. Logs:
+`.release/rahul-universal/werkbewijs-voor.log` en `werkbewijs-na.log`.
+
+CURE: één bestaande bewijslezing was onbereikbaar voor Rahul en is aangesloten.
+Consolidatie: bestaande domain policy, persoonlijke/zakelijke bewijsselectie,
+SQLite/JSON-opslag en HTTP-fixture hergebruikt. Retirement: geen module verwijderd.
+De zakelijke leespoort behoudt de bestaande quotumboekhouding; de toets claimt
+uitsluitend dat taak, actiebon en bewijsbron niet wijzigen. Brede autonome
+uitvoering, duurzame algemene Rahul-opdrachten en releasekwalificatie blijven open.
+
 ### Bevestigd pad blijft de enige ontvanger — vervolg op ce33f3106
 
 Bij onderzoek naar veilige voortzetting bleek de bestaande interne HTTP-aanroep

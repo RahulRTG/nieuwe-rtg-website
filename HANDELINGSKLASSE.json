@@ -3,13 +3,13 @@
   "grens": "`ongemarkeerd` is geen laag risico maar de vaststelling dat geen grens in dit huis deze route aanwijst, en `onbekend` is geen onomkeerbaar maar een niet beproefde terugweg. Ze staan daarom apart en worden niet bij het gemarkeerde opgeteld.",
   "gemeten": {
     "paden": 5689,
-    "risicoGemarkeerd": 288,
+    "risicoGemarkeerd": 289,
     "omkeerbaarGemeten": 60,
     "beproefdePaden": 60
   },
   "risicoVerdeling": {
-    "geen": 69,
-    "ongemarkeerd": 5401,
+    "geen": 70,
+    "ongemarkeerd": 5400,
     "verhoogd": 112,
     "hoog": 107,
     "onbekend": 0

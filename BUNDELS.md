@@ -427,7 +427,7 @@ omlaag.
 
 ## `apps/notities/app.js`
 
-`public/apps/notities/app/` -- 2 delen, 278 regels in de delen
+`public/apps/notities/app/` -- 2 delen, 297 regels in de delen
 
 | deel | onderwerp |
 |---|---|

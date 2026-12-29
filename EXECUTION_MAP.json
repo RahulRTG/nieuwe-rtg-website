@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-29T20:30:16.789Z",
-   "commit": "b9846c2a9e",
+   "op": "2026-12-29T21:41:54.732Z",
+   "commit": "0a056fb9cd",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -347,6 +347,7 @@
      "server/db/opslag.js",
      "server/db/opslagfout.js",
      "server/db/opstarttoegang.js",
+     "server/db/overschrijft.js",
      "server/db/postgres-poorten.js",
      "server/db/postgres-verzoeken.js",
      "server/db/postgres.js",
@@ -7064,7 +7065,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "7e971d69f8e32616",
+  "ROUTEBRON.json": "4c96135fcd35d315",
   "IDEMPROEF.json": "bce7d7dd2a2ffd9b",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "9fc436fd198d7b81",
@@ -67200,7 +67201,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/horeca/folio.js",
-    "regel": 137,
+    "regel": 139,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -67213,7 +67214,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/horeca/folio.js",
-    "regel": 121,
+    "regel": 123,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -67226,7 +67227,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/horeca/folio.js",
-    "regel": 60,
+    "regel": 62,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -67239,7 +67240,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/horeca/folio.js",
-    "regel": 98,
+    "regel": 100,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -67252,7 +67253,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/horeca/folio.js",
-    "regel": 71,
+    "regel": 73,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -67265,7 +67266,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/horeca/folio.js",
-    "regel": 42,
+    "regel": 44,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68032,7 +68033,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/horeca/rekening.js",
-    "regel": 59,
+    "regel": 60,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -68046,7 +68047,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/horeca/rekening.js",
-    "regel": 91,
+    "regel": 92,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68085,7 +68086,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/horeca/rekening.js",
-    "regel": 132,
+    "regel": 133,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68098,7 +68099,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/horeca/schuif.js",
-    "regel": 90,
+    "regel": 91,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68124,7 +68125,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/horeca/schuif.js",
-    "regel": 42,
+    "regel": 43,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68137,7 +68138,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/horeca/schuif.js",
-    "regel": 62,
+    "regel": 63,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

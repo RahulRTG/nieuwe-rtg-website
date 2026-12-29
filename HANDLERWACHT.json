@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-29T20:28:48.345Z",
-  "commit": "b9846c2a9e",
+  "op": "2026-12-29T21:40:34.781Z",
+  "commit": "0a056fb9cd",
   "boomVuil": false,
-  "boomAnders": 12,
+  "boomAnders": 8,
   "instrument": "scripts/handlerwacht.js",
   "node": "v26.15.1",
   "invoer": {
@@ -348,6 +348,7 @@
     "server/db/opslag.js",
     "server/db/opslagfout.js",
     "server/db/opstarttoegang.js",
+    "server/db/overschrijft.js",
     "server/db/postgres-poorten.js",
     "server/db/postgres-verzoeken.js",
     "server/db/postgres.js",

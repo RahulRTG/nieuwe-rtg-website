@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-29T20:28:32.230Z",
-    "commit": "b9846c2a9e",
+    "op": "2026-12-29T21:40:20.188Z",
+    "commit": "0a056fb9cd",
     "boomVuil": false,
-    "boomAnders": 9,
+    "boomAnders": 6,
     "instrument": "scripts/verstrengeling.js",
     "node": "v26.15.1"
   },
@@ -15,20 +15,19 @@
   "primitiefVanaf": 3,
   "knopen": 1300,
   "randen": 3419,
-  "randenBinnenKnoop": 5767,
+  "randenBinnenKnoop": 5768,
   "randenBuitenBereik": 26,
   "perSoort": {
     "GEDEELDE_PRIMITIEF": 1090,
     "EIGEN_DATA": 621,
-    "DOMEINRELATIE": 126,
+    "DOMEINRELATIE": 127,
     "LAAGRAND": 830,
     "BELEID": 57,
     "BEWIJS": 4,
     "ORKESTRATIE": 684,
-    "ONBEKEND": 1,
     "PRESENTATIE": 6
   },
-  "onbekend": 1,
+  "onbekend": 0,
   "onbekendPct": 0,
   "domeinranden": 1522,
   "domeinrandenOnbekend": 0,
@@ -42768,18 +42767,7 @@
       "pct": 100
     }
   ],
-  "werkvoorraad": [
-    {
-      "van": "motor:pg",
-      "naar": "domein:antivirus",
-      "gewicht": 1,
-      "wederkerig": false,
-      "lek": false,
-      "voorbeeld": [
-        "server/pg/verzoekscanner.js"
-      ]
-    }
-  ],
+  "werkvoorraad": [],
   "alle": [
     {
       "van": "motor:accounts",
@@ -70554,8 +70542,8 @@
     {
       "van": "motor:pg",
       "naar": "domein:antivirus",
-      "soort": "ONBEKEND",
-      "grond": "niemand heeft deze rand verklaard",
+      "soort": "DOMEINRELATIE",
+      "grond": "verklaard: pg/verzoekscanner.js voegt de tellers van de virusscanner samen als twee verzoeken tegelijk een foto bewaren, en leest LAATSTE uit kern/antivirus/melden.js: hoeveel treffers er blijven staan beslist de scanner en niet de opslag. Een eigen getal hier zou na de eerste wijziging uiteenlopen",
       "gewicht": 1,
       "omhoog": true,
       "lek": false,
@@ -74026,7 +74014,7 @@
       "naar": "domein:horeca",
       "soort": "LAAGRAND",
       "grond": "ingang gebruikt de laag eronder (domein)",
-      "gewicht": 45,
+      "gewicht": 48,
       "omhoog": false,
       "lek": false,
       "wederkerig": false

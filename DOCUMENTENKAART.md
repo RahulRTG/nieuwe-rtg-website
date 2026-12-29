@@ -2113,7 +2113,7 @@ viel op alfabet af terwijl /api/bank/advies bleef. Een gelijke score afkappen is
 willekeur, en willekeur verbergt een vermogen zonder dat iemand het merkt.
 **En meetgetallen in de documenten verouderen niet meer**: `npm run getallen`
 schrijft ze tussen merktekens uit de registers (`<!--getal:idem.ongemeten-->3747<!--/getal--> randen,
-<!--getal:verstrengeling.onverklaard-->1<!--/getal--> onverklaard — en dát getal moet naar nul, niet het
+<!--getal:verstrengeling.onverklaard-->0<!--/getal--> onverklaard — en dát getal moet naar nul, niet het
 aantal randen), de activering per functie, de deltapoort die er niets bij laat
 komen, de tredeproef over alle zeven treden van LAUNCH.md (0 lekken), en de
 wekkers (<!--getal:wekkers.onverklaard-->0<!--/getal--> die geen enkele functie raken). Drie dingen daar

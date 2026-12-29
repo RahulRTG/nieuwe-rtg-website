@@ -23,7 +23,7 @@ Dezelfde volgorde als bij `OBJECTMODEL.json` (waar `Asset` sneuvelde) en
 `npm run verstrengeling` → `VERSTRENGELING.json`
 
 <!--getal:verstrengeling.randen-->3419<!--/getal--> randen tussen de knopen van dit huis, waarvan er
-<!--getal:verstrengeling.onverklaard-->1<!--/getal--> **onverklaard** zijn. Dat getal moet naar nul, en het
+<!--getal:verstrengeling.onverklaard-->0<!--/getal--> **onverklaard** zijn. Dat getal moet naar nul, en het
 aantal randen niet: een huis waarin domeinen elkaar nooit nodig hebben, is geen
 huis maar een map met losse programma's.
 

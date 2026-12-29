@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-29T20:30:16.789Z",
-  "commit": "b9846c2a9e",
+  "op": "2026-12-29T21:41:54.732Z",
+  "commit": "0a056fb9cd",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -345,6 +345,7 @@
     "server/db/opslag.js",
     "server/db/opslagfout.js",
     "server/db/opstarttoegang.js",
+    "server/db/overschrijft.js",
     "server/db/postgres-poorten.js",
     "server/db/postgres-verzoeken.js",
     "server/db/postgres.js",
@@ -40692,37 +40693,37 @@
   {
    "route": "POST /api/supplier/horeca/folio",
    "bestand": "server/routes/supplier/horeca/folio.js",
-   "regel": 137,
+   "regel": 139,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/horeca/folio/afrekenen",
    "bestand": "server/routes/supplier/horeca/folio.js",
-   "regel": 121,
+   "regel": 123,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/horeca/folio/boek",
    "bestand": "server/routes/supplier/horeca/folio.js",
-   "regel": 60,
+   "regel": 62,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/horeca/folio/borg",
    "bestand": "server/routes/supplier/horeca/folio.js",
-   "regel": 98,
+   "regel": 100,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/horeca/folio/nacht",
    "bestand": "server/routes/supplier/horeca/folio.js",
-   "regel": 71,
+   "regel": 73,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/horeca/folio/open",
    "bestand": "server/routes/supplier/horeca/folio.js",
-   "regel": 42,
+   "regel": 44,
    "samengesteld": false
   },
   {
@@ -41076,13 +41077,13 @@
   {
    "route": "POST /api/supplier/horeca/rekening/open",
    "bestand": "server/routes/supplier/horeca/rekening.js",
-   "regel": 59,
+   "regel": 60,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/horeca/rekening/regel",
    "bestand": "server/routes/supplier/horeca/rekening.js",
-   "regel": 91,
+   "regel": 92,
    "samengesteld": false
   },
   {
@@ -41100,13 +41101,13 @@
   {
    "route": "POST /api/supplier/horeca/rekening/regel/weg",
    "bestand": "server/routes/supplier/horeca/rekening.js",
-   "regel": 132,
+   "regel": 133,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/horeca/rekening/splits",
    "bestand": "server/routes/supplier/horeca/schuif.js",
-   "regel": 90,
+   "regel": 91,
    "samengesteld": false
   },
   {
@@ -41118,13 +41119,13 @@
   {
    "route": "POST /api/supplier/horeca/rekening/verplaats",
    "bestand": "server/routes/supplier/horeca/schuif.js",
-   "regel": 42,
+   "regel": 43,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/horeca/rekening/voeg-samen",
    "bestand": "server/routes/supplier/horeca/schuif.js",
-   "regel": 62,
+   "regel": 63,
    "samengesteld": false
   },
   {

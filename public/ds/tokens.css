@@ -13,6 +13,12 @@
     /* Bestaande leerkleuren uit kleuren.html: vaste oefeninhoud, geen merkaccenten.
        Blijven gelijk in elke modus zodat 'rood' niet met de weergave verandert. */
     --ds-leerkleur-rood: #C0473E;
+    /* Bestaande klinische signaalkleuren: altijd naast de geschreven triagekleur. */
+    --ds-triage-rood: #C23A5E;
+    --ds-triage-oranje: #E08A3C;
+    --ds-triage-geel: #C9A24B;
+    --ds-triage-groen: #69B891;
+    --ds-triage-blauw: #6FA8DC;
     --ds-leerkleur-geel: #D7B44A;
     --ds-leerkleur-groen: #5FA56A;
     --ds-leerkleur-blauw: #4E7FB4;

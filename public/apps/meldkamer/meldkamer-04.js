@@ -6,22 +6,22 @@
     $('#kRamp').hidden = false;
     const nu = (b.ramp && b.ramp.niveau) || 'normaal';
     $('#rampNiveau').innerHTML = NIVEAUS.map(n => '<button class="nvl' + (n === nu ? ' on' : '') + '" data-nvl="' + n + '" type="button">' + n + '</button>').join('') +
-      (b.ramp && b.ramp.door ? '<span class="stil s-2tbnxi">gezet door ' + esc(b.ramp.door) + '</span>' : '');
+      (b.ramp && b.ramp.door ? '<span class="stil ">gezet door ' + esc(b.ramp.door) + '</span>' : '');
     const t = b.totalen;
     $('#rampKpis').innerHTML =
-      '<div class="rkpi"><b class="s-1tbkltg">' + t.eenhedenVrij + '</b><span>eenheden vrij</span></div>' +
-      '<div class="rkpi"><b class="s-12itpbj">' + t.eenhedenIngezet + '</b><span>ingezet</span></div>' +
-      '<div class="rkpi"><b class="s-1tbkltg">' + t.beddenVrij + '</b><span>bedden vrij</span></div>' +
+      '<div class="rkpi"><b class="dienst-goed">' + t.eenhedenVrij + '</b><span>eenheden vrij</span></div>' +
+      '<div class="rkpi"><b class="dienst-waarschuwing">' + t.eenhedenIngezet + '</b><span>ingezet</span></div>' +
+      '<div class="rkpi"><b class="dienst-goed">' + t.beddenVrij + '</b><span>bedden vrij</span></div>' +
       '<div class="rkpi"><b>' + t.sehWachtend + '</b><span>SEH wacht</span></div>' +
-      '<div class="rkpi"><b class="s-1puizbz">' + t.meldingenOpen + '</b><span>open meldingen</span></div>';
+      '<div class="rkpi"><b class="dienst-fout">' + t.meldingenOpen + '</b><span>open meldingen</span></div>';
     let h = '';
-    if (b.korpsen.length) h += '<div class="h-mt50"><b class="s-paonzv">Korpsen</b>' + b.korpsen.map(k =>
-      '<div class="melding s-zfzakd">' + esc(k.naam) + ' · ' + k.vrij + ' vrij / ' + k.inzet + ' ingezet' +
+    if (b.korpsen.length) h += '<div class=""><b class="">Korpsen</b>' + b.korpsen.map(k =>
+      '<div class="melding ">' + esc(k.naam) + ' · ' + k.vrij + ' vrij / ' + k.inzet + ' ingezet' +
       (k.perSoort.length ? ' <span class="stil">(' + k.perSoort.map(p => p.vrij + ' ' + p.soort).join(', ') + ')</span>' : '') + '</div>').join('') + '</div>';
-    if (b.ziekenhuizen.length) h += '<div class="h-mt50"><b class="s-paonzv">Ziekenhuizen</b>' + b.ziekenhuizen.map(z =>
-      '<div class="melding s-zfzakd">' + esc(z.naam) + ' · ' + z.beddenVrij + '/' + z.beddenTotaal + ' bedden vrij · SEH: ' + z.sehWachtend + ' wacht</div>').join('') + '</div>';
-    if (b.defensie.length) h += '<div class="h-mt50"><b class="s-paonzv">Defensie</b>' + b.defensie.map(d =>
-      '<div class="melding s-zfzakd">' + esc(d.naam) + ' · ' + d.gevechtsgereed + ' gevechtsgereed, ' + d.beperkt + ' beperkt · ' + d.gewonden + ' gewonden</div>').join('') + '</div>';
+    if (b.ziekenhuizen.length) h += '<div class=""><b class="">Ziekenhuizen</b>' + b.ziekenhuizen.map(z =>
+      '<div class="melding ">' + esc(z.naam) + ' · ' + z.beddenVrij + '/' + z.beddenTotaal + ' bedden vrij · SEH: ' + z.sehWachtend + ' wacht</div>').join('') + '</div>';
+    if (b.defensie.length) h += '<div class=""><b class="">Defensie</b>' + b.defensie.map(d =>
+      '<div class="melding ">' + esc(d.naam) + ' · ' + d.gevechtsgereed + ' gevechtsgereed, ' + d.beperkt + ' beperkt · ' + d.gewonden + ' gewonden</div>').join('') + '</div>';
     $('#rampDetail').innerHTML = h;
     document.querySelectorAll('[data-nvl]').forEach(x => x.addEventListener('click', async () => {
       try {
@@ -42,12 +42,12 @@
   function toonRapport(ev) {
     const m = ev.meldingen, e = ev.evacuaties;
     $('#rapportUit').innerHTML =
-      '<div class="melding s-zx0wyk"><b>Meldingen</b>: ' + m.totaal + ' (prio 1: ' + m.perPrio[1] + ', 2: ' + m.perPrio[2] + ', 3: ' + m.perPrio[3] + '), ' + m.bemand + ' bemand.' +
+      '<div class="melding "><b>Meldingen</b>: ' + m.totaal + ' (prio 1: ' + m.perPrio[1] + ', 2: ' + m.perPrio[2] + ', 3: ' + m.perPrio[3] + '), ' + m.bemand + ' bemand.' +
       (m.gemAanrijMin != null ? ' Gem. aanrijtijd ' + m.gemAanrijMin + ' min.' : '') +
       (m.gemAfhandelMin != null ? ' Gem. afhandeltijd ' + m.gemAfhandelMin + ' min' + (m.langsteAfhandelMin != null ? ' (langste ' + m.langsteAfhandelMin + ' min)' : '') + '.' : '') + '</div>' +
-      '<div class="melding s-zx0wyk"><b>Evacuaties</b>: ' + e.totaal +
+      '<div class="melding "><b>Evacuaties</b>: ' + e.totaal +
       (e.totaal ? ' (' + Object.entries(e.perTriage).map(function(t){return t[1]+' '+t[0];}).join(', ') + ')' : '') + '.</div>' +
-      '<div class="melding s-zx0wyk"><b>Knelpunten</b><ul class="s-1bz9bon">' + ev.knelpunten.map(function(k){return '<li>'+esc(k)+'</li>';}).join('') + '</ul></div>';
+      '<div class="melding "><b>Knelpunten</b><ul class="">' + ev.knelpunten.map(function(k){return '<li>'+esc(k)+'</li>';}).join('') + '</ul></div>';
   }
   $('#rapportKnop').addEventListener('click', async () => {
     $('#rapportUit').textContent = 'Rapport opstellen…';
@@ -69,6 +69,7 @@
      de server zegt ja of nee. Dit blok staat HIER, aan het eind, omdat de
      delen van deze bundel middenin een functie kunnen eindigen -- en dan
      draait het pas na het inloggen, wat precies te laat is. */
+  document.querySelectorAll('input[data-ds-actie]').forEach(el => el.addEventListener('click', () => { el.scrollIntoView({block:'center'}); el.focus(); }));
   let staflijst = [];
   (function poort(){
     const doos = document.querySelector('#vLogin .kaart');
@@ -99,6 +100,11 @@
         start();
       }
     });
+    const invoer = gesprek.querySelector('input');
+    if (invoer) {
+      invoer.setAttribute('data-ds-actie', 'Organisatie aanmelden');
+      invoer.addEventListener('click', () => { invoer.scrollIntoView({block:'center'}); invoer.focus(); });
+    }
   })();
 
   /* Meenemen (shared/uitvoer.js): het bord is een lijst meldingen met eigen

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -9,73 +9,17 @@
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link href="/fonts/fonts.css" rel="stylesheet">
-  <link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  :root{--bg:var(--rtg-bg);--card:var(--rtg-card);--line:var(--rtg-line);--txt:var(--rtg-txt);
-    --soft:var(--rtg-soft);--gold:#C9A24B;--groen:#69B891;--rood:#C23A5E;--olijf:#7d8154;}
-  *{margin:0;padding:0;box-sizing:border-box;}
-  body{background:var(--bg);color:var(--txt);font-family:Inter,system-ui,sans-serif;min-height:100dvh;}
-  .kop{display:flex;align-items:center;gap:0.7rem;padding:calc(env(safe-area-inset-top,0px) + 0.9rem) 1.1rem 0.6rem;}
-  .kop h1{font-family:'Bodoni Moda',serif;font-weight:600;font-size:1.25rem;}
-  .kop .rek{flex:1;}
-  .kop a{color:var(--txt);text-decoration:none;font-size:1.1rem;}
-  main{padding:0 1.1rem calc(env(safe-area-inset-bottom,0px) + 3rem);max-width:860px;margin:0 auto;}
-  h2{font-size:0.72rem;letter-spacing:0.16em;text-transform:uppercase;color:var(--soft);margin:1.1rem 0 0.6rem;}
-  .stil{color:var(--soft);font-size:0.82rem;line-height:1.55;}
-  .kaart{background:var(--card);border:1px solid var(--line);border-radius:0;padding:1rem;margin:0.7rem 0;}
-  .veld,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:0;color:var(--txt);font:inherit;font-size:0.85rem;padding:0.55rem 0.7rem;}
-  .knop{background:var(--card);border:1px solid var(--gold);border-radius:0;color:var(--rtg-leesgoud,var(--gold));font:inherit;font-size:0.85rem;padding:0.55rem 0.95rem;cursor:pointer;}
-  .knop.klein{font-size:0.72rem;padding:0.3rem 0.6rem;}
-  .knop:focus-visible,.veld:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
-  .rij{display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;margin-top:0.5rem;}
-  .rij .veld{flex:1;min-width:8rem;}
-  .item{border-top:1px solid var(--line);padding:0.6rem 0;font-size:0.85rem;line-height:1.5;}
-  .item:first-child{border-top:none;}
-  .pill{display:inline-block;border-radius:0;padding:0.05rem 0.5rem;font-size:0.68rem;border:1px solid var(--line);}
-  .pill.g{color:var(--groen);border-color:var(--groen);}
-  .pill.b{color:var(--rtg-leesgoud,var(--gold));border-color:var(--gold);}
-  .pill.r{color:var(--rood);border-color:var(--rood);}
-  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(7rem,1fr));gap:0.6rem;margin-top:0.5rem;}
-  .kpi{background:var(--bg);border:1px solid var(--line);border-radius:0;padding:0.7rem;text-align:center;}
-  .kpi b{display:block;font-size:1.4rem;font-family:'Bodoni Moda',serif;}
-  .kpi span{font-size:0.68rem;color:var(--soft);}
-  .chat{max-height:16rem;overflow-y:auto;display:flex;flex-direction:column;gap:0.5rem;margin-bottom:0.6rem;}
-  .chat .bb{border:1px solid var(--line);border-radius:0;padding:0.5rem 0.7rem;font-size:0.83rem;line-height:1.5;max-width:85%;}
-  .chat .ik{align-self:flex-end;border-color:var(--gold);}
-  .code-hoofdletters{text-transform:uppercase;}
-  .demo-hint{margin-top:0.6rem;}
 
-  /* Uit inline style-attributen gehaald door scripts/inlinestijl-omzet.js (TAKEN.md 4.51). Bewezen gelijk met
-     scripts/inlinestijl-proef.js: elk element, elke aangeraakte eigenschap,
-     berekend in een echte browser. Letterlijk wat er stond -- geen ontwerpbesluit. */
-  .i-1v3d95{max-width:8rem}
-  .i-1v3bz6{max-width:6rem}
-  .i-1v3dw5{max-width:9rem}
-</style>
-<link href="/shared/dagkleur.css" rel="stylesheet">
+
 <script src="/shared/seizoen.js" defer></script>
-<link href="/shared/ios.css" rel="stylesheet">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-jv64vw:not(#_#_#_){max-width:12rem}
-.s-m3b83:not(#_#_#_){margin-bottom:0.5rem}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
+
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js" defer></script>
 </head>
-<body data-rtg-context-bron="defensie" class="rtg-stijl" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
+<body data-rtg-context-bron="defensie" class="ds-scherm ds-dienst" data-ds-schermtype="taak" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
 <a class="skip" href="#inhoud">Naar de inhoud</a>
 <header class="kop">
   <a href="/apps/app.html" aria-label="Terug naar de hub">←</a>
@@ -88,15 +32,15 @@
     <p class="stil">De administratieve, logistieke en zorg-ruggengraat van een defensie-organisatie: paraatheid, materieel en onderhoud, bevoorrading en oefeningen, met een staf-AI die meedenkt over de logistiek. Dit is nadrukkelijk een organisatie- en oefensysteem; het is geen wapen- of vuurleidingssysteem, en de AI weigert alles wat richting wapeninzet of doelbestrijding gaat.</p>
     <div class="kaart">
       <div class="rij">
-        <input class="veld code-hoofdletters" id="lCode" placeholder="Organisatiecode" maxlength="20">
+        <input class="veld code-hoofdletters" id="lCode" data-ds-actie="Organisatie aanmelden" placeholder="Organisatiecode" maxlength="20" aria-label="Organisatiecode">
         <button class="knop" id="lZoek" type="button">Verder</button>
       </div>
       <div class="rij rtg-duimeind" id="lWieRij" hidden>
         <select id="lWie" aria-label="Wie bent u"></select>
-        <input class="i-1v3bz6 veld" id="lPin" type="password" inputmode="numeric" placeholder="PIN" maxlength="8">
+        <input class="veld" id="lPin" type="password" inputmode="numeric" placeholder="PIN" maxlength="8" aria-label="PIN">
         <button class="knop" id="lIn" type="button" data-hoofdactie>Meld aan</button>
       </div>
-      <p class="stil h-mt50" id="lFout" aria-live="polite"></p>
+      <p class="stil" id="lFout" aria-live="polite"></p>
       <p class="stil demo-hint" data-demo-only hidden>Demo: GARNIZOEN, commando-PIN 1234, logistiek-PIN 5678.</p>
     </div>
   </section>
@@ -104,83 +48,83 @@
   <section id="vBord" hidden>
     <div class="deel">Paraatheid</div>
     <div class="kaart">
-      <h2 class="h-mt0">Paraatheid</h2>
+      <h2>Paraatheid</h2>
       <div class="kpis" id="paraatheid"></div>
     </div>
     <div class="kaart">
-      <h2 class="h-mt0">Eenheden</h2>
+      <h2>Eenheden</h2>
       <div id="eenheden"></div>
       <div class="rij" id="rEenheid">
-        <input class="veld" id="eNaam" placeholder="Naam eenheid" maxlength="60">
-        <input class="i-1v3d95 veld" id="eSoort" placeholder="Soort" maxlength="30">
-        <input class="i-1v3bz6 veld" id="eSterkte" type="number" min="0" placeholder="Sterkte">
+        <input class="veld" id="eNaam" placeholder="Naam eenheid" maxlength="60" aria-label="Naam eenheid">
+        <input class="veld" id="eSoort" placeholder="Soort" maxlength="30" aria-label="Soort">
+        <input class="veld" id="eSterkte" type="number" min="0" placeholder="Sterkte" aria-label="Sterkte">
         <button class="knop klein" id="eMaak" type="button">Voeg toe</button>
       </div>
     </div>
     <div class="deel">Materieel</div>
     <div class="kaart">
-      <h2 class="h-mt0">Materieel & onderhoud</h2>
+      <h2>Materieel & onderhoud</h2>
       <div id="materieel"></div>
       <div class="rij" id="rMat">
-        <input class="veld" id="mNaam" placeholder="Materieel" maxlength="60">
+        <input class="veld" id="mNaam" data-ds-actie="Materieel voorbereiden" placeholder="Materieel" maxlength="60" aria-label="Materieel">
         <select id="mSoort" aria-label="Soort"><option value="voertuig">Voertuig</option><option value="vaartuig">Vaartuig</option><option value="luchtvaartuig">Luchtvaartuig</option><option value="uitrusting">Uitrusting</option><option value="medisch">Medisch</option><option value="verbinding">Verbinding</option></select>
         <button class="knop klein" id="mMaak" type="button">Voeg toe</button>
       </div>
     </div>
     <div class="deel">Bevoorrading</div>
     <div class="kaart">
-      <h2 class="h-mt0">Bevoorrading</h2>
+      <h2>Bevoorrading</h2>
       <div id="bevoorrading"></div>
       <div class="rij">
         <select id="bSoort" aria-label="Soort"><option value="brandstof">Brandstof</option><option value="rantsoenen">Rantsoenen</option><option value="onderdelen">Onderdelen</option><option value="medisch">Medisch</option><option value="verbinding">Verbinding</option><option value="overig">Overig</option></select>
-        <input class="veld" id="bWat" placeholder="Wat is er nodig?" maxlength="120">
-        <input class="i-1v3bz6 veld" id="bAantal" placeholder="Aantal" maxlength="40">
+        <input class="veld" id="bWat" data-ds-actie="Voorraadverzoek voorbereiden" placeholder="Wat is er nodig?" maxlength="120" aria-label="Wat is er nodig?">
+        <input class="veld" id="bAantal" placeholder="Aantal" maxlength="40" aria-label="Aantal">
         <select id="bPrio" aria-label="Prioriteit"><option value="hoog">Hoog</option><option value="normaal" selected>Normaal</option><option value="laag">Laag</option></select>
         <button class="knop klein" id="bMaak" type="button">Vraag aan</button>
       </div>
     </div>
     <div class="deel">Oefeningen</div>
     <div class="kaart">
-      <h2 class="h-mt0">Oefeningen</h2>
+      <h2>Oefeningen</h2>
       <div id="oefeningen"></div>
       <div class="rij" id="rOef">
-        <input class="veld" id="oNaam" placeholder="Naam oefening" maxlength="80">
-        <input class="i-1v3dw5 veld" id="oWanneer" placeholder="Wanneer" maxlength="40">
-        <input class="i-1v3dw5 veld" id="oLocatie" placeholder="Locatie" maxlength="60">
+        <input class="veld" id="oNaam" placeholder="Naam oefening" maxlength="80" aria-label="Naam oefening">
+        <input class="veld" id="oWanneer" placeholder="Wanneer" maxlength="40" aria-label="Wanneer">
+        <input class="veld" id="oLocatie" placeholder="Locatie" maxlength="60" aria-label="Locatie">
         <button class="knop klein" id="oMaak" type="button">Plan</button>
       </div>
     </div>
     <div class="deel">Veldhospitaal</div>
     <div class="kaart">
-      <h2 class="h-mt0">Veldhospitaal (gewondenopvang met triage)</h2>
+      <h2>Veldhospitaal (gewondenopvang met triage)</h2>
       <div id="gewonden"></div>
       <div class="rij">
-        <input class="veld s-jv64vw" id="gAand" placeholder="Aanduiding (geen naam nodig)" maxlength="40">
-        <input class="veld" id="gKlacht" placeholder="Letsel of klacht" maxlength="200">
+        <input class="veld" id="gAand" placeholder="Aanduiding (geen naam nodig)" maxlength="40" aria-label="Aanduiding (geen naam nodig)">
+        <input class="veld" id="gKlacht" placeholder="Letsel of klacht" maxlength="200" aria-label="Letsel of klacht">
         <select id="gTriage" aria-label="Triagekleur"><option value="rood">Rood</option><option value="oranje">Oranje</option><option value="geel" selected>Geel</option><option value="groen">Groen</option><option value="blauw">Blauw</option></select>
         <button class="knop klein" id="gMaak" type="button">Opnemen</button>
       </div>
     </div>
     <div class="deel">Verplaatsingen</div>
     <div class="kaart">
-      <h2 class="h-mt0">Verplaatsingen (transport over land, water en lucht)</h2>
+      <h2>Verplaatsingen (transport over land, water en lucht)</h2>
       <div id="verplaatsingen"></div>
       <div class="rij">
-        <input class="i-1v3d95 veld" id="vpVan" placeholder="Van" maxlength="60">
-        <input class="i-1v3d95 veld" id="vpNaar" placeholder="Naar" maxlength="60">
+        <input class="veld" id="vpVan" placeholder="Van" maxlength="60" aria-label="Van">
+        <input class="veld" id="vpNaar" placeholder="Naar" maxlength="60" aria-label="Naar">
         <select id="vpSoort" aria-label="Wijze"><option value="land">Land</option><option value="water">Water</option><option value="lucht">Lucht</option></select>
         <select id="vpLading" aria-label="Lading"><option value="troepen">Troepen</option><option value="materieel">Materieel</option><option value="gewonden">Gewonden</option><option value="voorraad">Voorraad</option></select>
-        <input class="i-1v3d95 veld" id="vpWanneer" placeholder="Wanneer" maxlength="40">
+        <input class="veld" id="vpWanneer" placeholder="Wanneer" maxlength="40" aria-label="Wanneer">
         <button class="knop klein" id="vpMaak" type="button">Plan</button>
       </div>
     </div>
     <div class="deel">Stafwerkkaart</div>
     <div class="kaart">
-      <h2 class="h-mt0">Logistiek en planning</h2>
-      <p class="stil s-m3b83">Vraag over paraatheid, materieel, onderhoud, bevoorrading en oefeningen. Zonder model toont dit een bron-gelabelde handmatige werkkaart. Deze werkplek is geen wapensysteem en ondersteunt geen wapeninzet of doelbestrijding.</p>
+      <h2>Logistiek en planning</h2>
+      <p class="stil">Vraag over paraatheid, materieel, onderhoud, bevoorrading en oefeningen. Zonder model toont dit een bron-gelabelde handmatige werkkaart. Deze werkplek is geen wapensysteem en ondersteunt geen wapeninzet of doelbestrijding.</p>
       <div class="chat" id="aiChat"></div>
       <div class="rij">
-        <input class="veld" id="aiVraag" placeholder="Bijv.: hoe plan ik het onderhoud met minimale uitval?" maxlength="400">
+        <input class="veld" id="aiVraag" placeholder="Bijv.: hoe plan ik het onderhoud met minimale uitval?" maxlength="400" aria-label="Bijv.: hoe plan ik het onderhoud met minimale uitval?">
         <button class="knop" id="aiStuur" type="button">Vraag</button>
       </div>
     </div>

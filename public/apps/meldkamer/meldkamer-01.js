@@ -66,7 +66,7 @@
       const vrij = (d.eenheden || []).filter(e => e.status === 'vrij');
       const kanWijzen = m.status !== 'afgerond';
       return '<div class="melding"><span class="prio p' + m.prio + '">P' + m.prio + '</span><b>' + esc(m.tekst) + '</b>' +
-        (m.plek ? ' · ' + esc(m.plek) : '') + ' · ' + esc(m.status) + (m.viaBijstand ? ' · <span class="s-12itpbj">bijstandsverzoek</span>' : '') +
+        (m.plek ? ' · ' + esc(m.plek) : '') + ' · ' + esc(m.status) + (m.viaBijstand ? ' · <span class="dienst-waarschuwing">bijstandsverzoek</span>' : '') +
         '<div class="rij">' +
         (kanWijzen && vrij.length ? '<select data-wijs-e="' + m.id + '">' + vrij.map(e => '<option value="' + e.id + '">' + esc(e.naam) + ' (' + e.soort + ')</option>').join('') + '</select>' +
           '<button class="knop klein" data-wijs="' + m.id + '" type="button">Stuur</button>' : '') +
@@ -105,7 +105,7 @@
     bind();
   }
   /* ---------- het zorg-bord: recepten, SEH, verwijzingen, afspraken ---------- */
-  const TRIAGE_KLEUR = { rood: 'var(--rood)', oranje: '#E08A3C', geel: 'var(--gold)', groen: 'var(--groen)', blauw: '#6FA8DC' };
+  const TRIAGE_KLEUR = { rood: 'rood', oranje: 'oranje', geel: 'geel', groen: 'groen', blauw: 'blauw' };
   async function laadZorg(hulpBord) {
     let z = null;
     try { z = await api('zorg/overzicht'); } catch (e) { z = null; }
@@ -117,7 +117,7 @@
       $('#wachtkamer').innerHTML = z.receptie.length ? z.receptie.map(p =>
         '<div class="melding"><b>' + esc(p.aanduiding) + '</b>' + (p.reden ? ' · ' + esc(p.reden) : '') + ' · ' + esc(p.status) + (p.kamer ? ' (' + esc(p.kamer) + ')' : '') +
         '<div class="rij">' +
-        (p.status === 'wacht' ? '<input class="veld s-1v3d95r" data-pkamer="' + p.id + '" placeholder="Kamer" maxlength="30">' +
+        (p.status === 'wacht' ? '<input class="veld " data-pkamer="' + p.id + '" placeholder="Kamer" maxlength="30">' +
           '<button class="knop klein" data-proep="' + p.id + '" type="button">Roep op</button>' : '') +
         '<button class="knop klein" data-pklaar="' + p.id + '" type="button">Klaar</button></div></div>').join('')
         : '<p class="stil">De wachtkamer is leeg.</p>';
@@ -125,7 +125,7 @@
     if (z.seh) {
       $('#kSeh').hidden = false;
       $('#sehRij').innerHTML = z.seh.length ? z.seh.map(p =>
-        '<div class="melding"><span class="prio" style="color:' + TRIAGE_KLEUR[p.triage] + ';border-color:' + TRIAGE_KLEUR[p.triage] + ';">' + esc(p.triage) + '</span>' +
+        '<div class="melding"><span class="prio" data-triage="' + (TRIAGE_KLEUR[p.triage] || 'onbekend') + '">' + esc(p.triage) + '</span>' +
         esc(p.klacht) + ' · via ' + esc(p.via) + ' · ' + esc(p.status) +
         '<div class="rij"><button class="knop klein" data-seh="in-behandeling" data-p="' + p.id + '" type="button">In behandeling</button>' +
         '<button class="knop klein" data-seh="opgenomen" data-p="' + p.id + '" type="button">Neem op</button>' +

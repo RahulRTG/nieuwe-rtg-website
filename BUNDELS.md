@@ -193,7 +193,7 @@ omlaag.
 
 ## `apps/defensie.js`
 
-`public/apps/defensie/` -- 3 delen, 176 regels in de delen
+`public/apps/defensie/` -- 3 delen, 177 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -391,7 +391,7 @@ omlaag.
 
 ## `apps/meldkamer.js`
 
-`public/apps/meldkamer/` -- 5 delen, 495 regels in de delen
+`public/apps/meldkamer/` -- 5 delen, 501 regels in de delen
 
 | deel | onderwerp |
 |---|---|

@@ -5,6 +5,7 @@
 (() => {
   const $ = s => document.querySelector(s);
   const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  document.querySelectorAll('input[data-ds-actie]').forEach(el => el.addEventListener('click', () => { el.scrollIntoView({block:'center'}); el.focus(); }));
   let token = '';
   try { token = sessionStorage.getItem('rtg_def_token') || ''; } catch (e) {}
 

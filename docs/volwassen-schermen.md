@@ -2720,3 +2720,47 @@ Build, DS-controle (236 schermen, geen schendingen) en alle 78 repositoryregels
 slagen. Logs: `.review/sport-build-final.log`, `.review/sport-ds-final.log`,
 `.review/sport-check-final.log`. De ontwerpgrens is aangescherpt met de twee
 verwijderde schermstijlbronnen.
+
+## Meldkamer en Defensie — gedeelde werkplek (29 december 2026)
+
+Stand: **238/332 HTML-schermen**, 94 resterend. Beide routes laden uitsluitend
+het centrale Design System, met de nieuwe component `dienst`. De eigen
+stijlblokken, legacybladen en gegenereerde stijlhulpklassen zijn verwijderd.
+De bestaande controllers, deelmenu's, organisatiekeuze en domeinservers blijven
+verantwoordelijk voor toegang en zakelijke handelingen.
+
+De vormgeving omvat meldingen, eenheden, bedden en opnames, consulten,
+wachtkamer, SEH, recepten, verwijzingen, afspraken, ketenoverleg en het
+rampenoverzicht. Het logistieke bord gebruikt dezelfde typografie, rustige
+secties en invoervelden voor paraatheid, materieel, bevoorrading, oefeningen,
+veldopvang, verplaatsingen en de bestaande stafwerkkaart. Dit voegt geen
+medische of operationele besluitvorming toe. De vijf bestaande triagekleuren
+staan nu als semantische tokens in het DS; de geschreven kleur blijft zichtbaar.
+
+Edge biedt aanmelden, materieel of een eenheid voorbereiden, een
+voorraadverzoek klaarzetten en het bestaande modelvrije korpsoverzicht lezen.
+De beschikbare acties volgen de zichtbare werkplek. Voorbereiden focust alleen
+het betreffende veld en voert niets uit. Bij Meldkamer sluit Edge ook aan op
+de bestaande aanmelddialoog met Rahul; het verborgen vangnetformulier wordt
+niet als beschikbare actie aangeboden.
+
+**25 controles slagen** in `dienst-ds.e2e.js`, `defensie.test.js`,
+`hulpdienst-modelvrij.e2e.js`, `hulpdienst-modelvrij.test.js`,
+`hulpdienst.test.js` en `hulpdiensten-bord.test.js`. Daaronder vallen de twee
+nieuwe browserketens en bestaande proeven met zes korpssoorten op mobiel en
+desktop. De nieuwe schermproeven meten drie thema's op 390/820/1440 pixels,
+RTL, 200% tekst, uitsluitend DS-stijlen, één Edge, herladen, aanmelden zonder
+sessie en voorbereiding zonder zakelijke mutatie. Na de laatste verplaatsing
+van de invoerlistener zijn beide nieuwe browserketens opnieuw uitgevoerd.
+
+Mobiele en desktopbeelden zijn visueel gecontroleerd. De openbare
+websitevoorbeelden zijn opnieuw vastgelegd nadat de gedeelde tokenbron
+veranderde. Bewijs: `.review/dienst-tests-final.log`,
+`.review/dienst-browser-final.log`, `.review/dienst-beelden/`,
+`.review/dienst-build-final.log` en `.review/dienst-ds-final.log`.
+Dit is lokale schermvalidatie; geen volledige APPWERKT-, EAP- of
+Trust Anchor-productiekwalificatie. Niet samengevoegd of live gepubliceerd.
+
+Build, DS-controle (238 schermen, geen schendingen) en alle 78 repositoryregels
+slagen. Log: `.review/dienst-check-final.log`. De ontwerpgrens is aangescherpt;
+de 912 verlopen APPWERKT-bewijzen blijven buiten deze lokale schermkwalificatie.

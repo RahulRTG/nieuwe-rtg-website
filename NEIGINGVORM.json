@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T22:11:02.436Z",
-    "commit": "c7df09ebc",
+    "op": "2026-12-29T22:37:59.335Z",
+    "commit": "c48c695c4",
     "boomVuil": false,
     "boomAnders": 3,
     "instrument": "scripts/neigingvorm.js",
@@ -25,7 +25,6 @@
         ".ontwerp/foundationos/Telefoon.dc.html",
         ".ontwerp/foundationos/canvas.json",
         ".release/afbouw-afloop.json",
-        ".release/afbouw-slot/eigenaar.json",
         ".release/unit-test-fouten.json",
         "9PLUS-BASELINE.json",
         "A11Y-INGELOGD.json",
@@ -14203,9 +14202,6 @@
         },
         {
           "pad": ".release"
-        },
-        {
-          "pad": ".release/afbouw-slot"
         },
         {
           "pad": "artifacts"

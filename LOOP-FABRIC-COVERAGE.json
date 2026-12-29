@@ -18460,7 +18460,7 @@
       "behaviourEvidence": {
         "routeCount": 706,
         "mutationRoutes": 686,
-        "declaredMutationSemantics": 420,
+        "declaredMutationSemantics": 421,
         "sourceFileCount": 117,
         "kernelDependencyCount": 207,
         "screenCount": 21,

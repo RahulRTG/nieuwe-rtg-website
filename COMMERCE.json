@@ -2,20 +2,20 @@
   "uitleg": "Gemeten met scripts/commerce.js; de vraag en de methode staan in de kop van dat bestand en in COMMERCE.md par. 1. De meting is met opzet royaal: zij maakt Koopbaar rijker dan hij is, zodat een negatieve uitslag zwaar weegt. Een gedeelde NAAM is geen gedeelde BETEKENIS.",
   "vastgelegd": "2026-12-29",
   "gemeten": {
-    "bestanden": 3809,
+    "bestanden": 3814,
     "domeinenTotaal": 908,
-    "koopbareVormen": 695,
+    "koopbareVormen": 698,
     "koopbareDomeinen": 143,
     "envelopDrempel": 9,
     "envelop": 41,
-    "veldenDomeineigen": 860,
-    "veldenNietEnvelop": 1168,
+    "veldenDomeineigen": 861,
+    "veldenNietEnvelop": 1171,
     "gelijkendeVormparen": 20,
     "werkwoordenVolledig": 4,
     "werkwoordenOveral": 0,
-    "werkwoordCombinaties": 45,
-    "wagenVormen": 38,
-    "wagenVormenUniek": 35,
+    "werkwoordCombinaties": 46,
+    "wagenVormen": 39,
+    "wagenVormenUniek": 36,
     "wagenDomeinen": 22,
     "optellingen": 147,
     "optelDomeinen": 68,
@@ -75,7 +75,7 @@
     "bevestig": 70,
     "lever": 28,
     "annuleer": 41,
-    "retour": 11
+    "retour": 12
   },
   "overalAanwezig": [],
   "matrix": [
@@ -195,6 +195,29 @@
         "bevestig": "bevestig",
         "lever": "uitgifteFout",
         "annuleer": "vervaltVan"
+      },
+      "telt": 7
+    },
+    {
+      "domein": "kern/commercie",
+      "heeft": {
+        "toon": true,
+        "prijs": true,
+        "beschikbaarheid": true,
+        "reserveer": true,
+        "bevestig": true,
+        "lever": false,
+        "annuleer": true,
+        "retour": true
+      },
+      "bewijs": {
+        "toon": "beeld",
+        "prijs": "bereken",
+        "beschikbaarheid": "commissieOpen",
+        "reserveer": "claims",
+        "bevestig": "accepteer",
+        "annuleer": "verval",
+        "retour": "terugboeken"
       },
       "telt": 7
     },
@@ -376,28 +399,6 @@
         "reserveer": "careVastleg",
         "bevestig": "bevestigd",
         "annuleer": "careAnnuleer"
-      },
-      "telt": 6
-    },
-    {
-      "domein": "kern/commercie",
-      "heeft": {
-        "toon": true,
-        "prijs": true,
-        "beschikbaarheid": true,
-        "reserveer": true,
-        "bevestig": true,
-        "lever": false,
-        "annuleer": true,
-        "retour": false
-      },
-      "bewijs": {
-        "toon": "beeld",
-        "prijs": "bereken",
-        "beschikbaarheid": "geefVrij",
-        "reserveer": "claims",
-        "bevestig": "accepteer",
-        "annuleer": "verval"
       },
       "telt": 6
     },

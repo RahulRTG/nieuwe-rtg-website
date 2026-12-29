@@ -15,7 +15,7 @@ window.rtgCommissie = async function (vak, o) {
   vak.innerHTML =
     '<p class="stil">Na akkoord van de zaak: gratis ondernemer ' + m.gratis.gratis + '%. Betaalde ondernemer ' + m.betaald.gratis + '% bij gratis leden en ' + m.betaald.betaald + '% bij betaalde leden.</p>' +
     '<p class="stil">' + (d.afspraken.length ? d.afspraken.length + (d.afspraken.length === 1 ? ' zaak' : ' zaken') + ' met een aanvaarde afspraak. ' : 'Nog geen zaak heeft de verkoopafspraak aanvaard. ') +
-      'Nog in te houden: ' + eur(d.open.centen) + ' (' + d.open.aantal + (d.open.aantal === 1 ? ' verkoop)' : ' verkopen)').</p>' +
+      'Nog in te houden: ' + eur(d.open.centen) + ' (' + d.open.aantal + (d.open.aantal === 1 ? ' verkoop' : ' verkopen') + ').</p>' +
     '<div class="rij ds-presentatie-velden-zonder-marge" id="comAbo"><label>Abonnement van een zaak <select id="comZaak">' +
       zaken.map(c => '<option value="' + esc(c) + '">' + esc(stand(c)) + '</option>').join('') + '</select></label>' +
       '<label>wordt <select id="comPas"><option value="gratis">Gratis</option><option value="business-lite">Business Lite (betaald)</option><option value="business">Business (betaald)</option></select></label>' +

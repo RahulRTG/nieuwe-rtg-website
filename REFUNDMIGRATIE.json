@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-29T13:43:21.560Z",
-  "commit": "8ee94caf9",
-  "boomVuil": false,
-  "boomAnders": 8,
+  "op": "2026-12-29T14:53:35.111Z",
+  "commit": "f9fd5435e",
+  "boomVuil": true,
+  "boomAnders": 21,
   "instrument": "scripts/refundmigratie.js",
   "node": "v22.24.0"
  },
@@ -13,7 +13,7 @@
  "perCollectie": {
   "orders": {
    "verklaard": 37,
-   "onbekend": 0,
+   "onbekend": 1,
    "om": 18,
    "geenWerk": 19,
    "wacht": 0,
@@ -21,7 +21,7 @@
   },
   "rides": {
    "verklaard": 4,
-   "onbekend": 0,
+   "onbekend": 1,
    "om": 1,
    "geenWerk": 1,
    "wacht": 2,
@@ -37,7 +37,7 @@
   },
   "boekingen": {
    "verklaard": 22,
-   "onbekend": 0,
+   "onbekend": 1,
    "om": 1,
    "geenWerk": 11,
    "wacht": 10,
@@ -584,7 +584,7 @@
   },
   {
    "bestand": "server/routes/supplier/orders/afhandeling.js",
-   "treffers": 3,
+   "treffers": 2,
    "laag": "server",
    "leesbreedte": "venster",
    "collectie": "orders",
@@ -754,16 +754,28 @@
    "gedaan": "las `refunded` al -- dit is het scherm waar de terugstorting vandaan komt"
   }
  ],
- "onbekend": [],
+ "onbekend": [
+  {
+   "bestand": "server/kern/commercie/commissierekening.js",
+   "treffers": 1,
+   "laag": "server",
+   "leesbreedte": "bestand",
+   "collecties": [
+    "orders",
+    "rides",
+    "boekingen"
+   ]
+  }
+ ],
  "verdwenen": [],
  "telling": {
-  "bestanden": 70,
+  "bestanden": 71,
   "verklaard": 62,
-  "onbekend": 0,
+  "onbekend": 1,
   "verdwenen": 0,
-  "server": 54,
+  "server": 55,
   "scherm": 8,
   "scherp": 59,
-  "ruim": 3
+  "ruim": 4
  }
 }

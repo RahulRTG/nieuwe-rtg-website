@@ -9,7 +9,7 @@ uiteenlopen; deze index zegt waar je moet zijn. Een deel zonder onderwerp staat
 er als een liggend streepje; de meter `delenZonderOnderwerp` in `NORM.json` telt ze en mag alleen
 omlaag.
 
-**75 bundels, 548 delen, 0 zonder onderwerp.**
+**75 bundels, 549 delen, 0 zonder onderwerp.**
 
 ## `apps/app-main.js`
 
@@ -251,7 +251,7 @@ omlaag.
 
 ## `apps/leverancier.js`
 
-`public/apps/leverancier/` -- 122 delen, 10351 regels in de delen
+`public/apps/leverancier/` -- 123 delen, 10427 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -276,6 +276,7 @@ omlaag.
 | `leverancier-12a1.js` | de btw-aangifte, deel 2: HET DETAIL van een aangifte |
 | `leverancier-12a2.js` | "Waarom?" -- de bewijsketen op het scherm (server: kern/fiscaal/herkomst.js) |
 | `leverancier-12a3.js` | de afsluiting van de periode en de pre-flight |
+| `leverancier-12a4.js` | de verkoopafspraak en de commissie (server: kern/commercie/verkoopafspraak.js) |
 | `leverancier-12b.js` | het vakwerk-dashboard (dienstverlenende genres): vandaag-bord, aanvragen, KPI's en AI |
 | `leverancier-13.js` | de secties van een taxi- of jetzaak |
 | `leverancier-14.js` | de eigen backoffice van de zaak |

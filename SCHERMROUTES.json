@@ -3,7 +3,7 @@
  "uitleg": "Welk bestand in public/ noemt welk API-pad. Gelezen met de lexer (dus zonder commentaar) zodat ook de bundeldelen meetellen, die niet parsen. De bewering per vondst is \"dit bestand noemt dit pad\" -- niet \"roept het aan\".",
  "stempel": {
   "op": "2026-12-29",
-  "commit": "218938f3",
+  "commit": "42ae045f",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -2314,8 +2314,8 @@
  "gemetenTegen": {
   "register": "ROUTEBRON.json",
   "stempel": {
-   "op": "2026-12-29T20:22:08.502Z",
-   "commit": "ad266602",
+   "op": "2026-12-29T20:50:02.740Z",
+   "commit": "a9c84a3e",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -9372,19 +9372,24 @@
  "gemeten": {
   "schermenMetPad": 552,
   "nietGelezen": 0,
-  "exactePaden": 1995,
-  "verwijzingen": 2349,
+  "exactePaden": 1997,
+  "verwijzingen": 2351,
   "voorvoegsels": 98,
   "basisPaden": 3,
-  "doodPad": 0,
-  "doodPadVerwijzingen": 0
+  "doodPad": 1,
+  "doodPadVerwijzingen": 1
  },
  "basisPadLijst": [
   "/api/appstore",
   "/api/appstore/kantoor",
   "/api/foundation"
  ],
- "doodPad": [],
+ "doodPad": [
+  {
+   "pad": "/api/onderneming/personeelsbudget",
+   "scherm": "public/apps/onderneming.html"
+  }
+ ],
  "nietGelezen": [],
  "perPad": [
   {
@@ -16154,6 +16159,13 @@
    "aantal": 1
   },
   {
+   "pad": "/api/office/doe/kaart",
+   "schermen": [
+    "public/apps/kantoor-geld/kern.js"
+   ],
+   "aantal": 1
+  },
+  {
    "pad": "/api/labfonds/boardroom",
    "schermen": [
     "public/apps/kantoren.html"
@@ -18843,6 +18855,13 @@
   },
   {
    "pad": "/api/onderneming/oprichting/zet",
+   "schermen": [
+    "public/apps/onderneming.html"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/onderneming/personeelsbudget",
    "schermen": [
     "public/apps/onderneming.html"
    ],
@@ -26346,7 +26365,9 @@
   },
   {
    "bestand": "public/apps/kantoor-geld/kern.js",
-   "exact": [],
+   "exact": [
+    "/api/office/doe/kaart"
+   ],
    "voorvoegsels": [
     "/api/office/"
    ]
@@ -27530,6 +27551,7 @@
     "/api/onderneming/mijn",
     "/api/onderneming/nieuw",
     "/api/onderneming/oprichting/zet",
+    "/api/onderneming/personeelsbudget",
     "/api/onderneming/plan/vastleggen",
     "/api/onderneming/rechtsvorm",
     "/api/onderneming/rechtsvormen",

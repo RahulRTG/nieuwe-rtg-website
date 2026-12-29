@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T20:44:07.915Z",
-    "commit": "218938f3",
+    "op": "2026-12-29T22:12:21.679Z",
+    "commit": "42ae045f",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/vindbaar.js",
@@ -11,9 +11,9 @@
   "vloer": 0.6,
   "drempel": 3,
   "bestemmingen": 101,
-  "woorden": 1293,
+  "woorden": 1294,
   "gevonden": 819,
-  "dekking": 0.6334,
+  "dekking": 0.6329,
   "perBestemming": [
     {
       "naam": "Magnaat",
@@ -148,7 +148,7 @@
     {
       "naam": "Onderneming",
       "url": "/apps/onderneming.html",
-      "woorden": 33,
+      "woorden": 34,
       "gevonden": 7,
       "mist": [
         "beginnen",
@@ -172,6 +172,7 @@
         "openstaand",
         "contracten",
         "opzij",
+        "personeelsbudget",
         "voorraad",
         "klussen",
         "pijplijn",

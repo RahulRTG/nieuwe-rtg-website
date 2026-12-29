@@ -17,7 +17,7 @@ module.exports = (actx) => {
   };
   // In productie komt de WebAuthn-grens uit APP_URL/RTG_DOMAINS, nooit uit een
   // zelfgekozen Origin- of Host-kop. Buiten productie mag
-  // elke localhost-poort (appUrl).
+  // elke localhost-poort.
   const oorsprong = req => { try { return new URL(appUrl(req)).origin; } catch (e) { return ''; } };
   const gastheer = req => { try { return new URL(oorsprong(req)).hostname; } catch (e) { return req.hostname; } };
   const vingerafdruk = waarde => crypto.createHash('sha256').update(String(waarde || '')).digest('hex').slice(0, 24);

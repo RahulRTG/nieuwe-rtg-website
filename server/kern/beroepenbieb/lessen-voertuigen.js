@@ -4,7 +4,7 @@
 module.exports = {
   'Metaal en machines': [
     ['Apparatenbouwer', 'Je maakt tanks, ketels en leidingen voor fabrieken, vaak van roestvast staal.',
-      'Een tank onder druk wil het liefst een bol worden, want in een bol wordt overal even hard getrokken. In een rechte buis trekt de druk twee keer zo hard aan de naad in de lengte als aan de naad rondom. Daarom krijgt een tank bolle uiteinden en worden lange naden extra gecontroleerd. Vaak perst men een nieuwe tank eerst vol met water. Een lek is dan niet gevaarlijk.',
+      'Een tank onder druk wil het liefst een bol worden, want in een bol wordt overal even hard getrokken. In een rechte buis trekt de druk twee keer zo hard aan de naad in de lengte als aan de naad rondom. Daarom krijgt een tank bolle uiteinden en worden lange naden extra gecontroleerd. Vaak perst men een nieuwe tank eerst vol met water. Water veert bijna niet terug. Een lek is dan veel minder gevaarlijk dan met lucht of gas.',
       'Een ronde tank is van binnen 2 meter breed en 3 meter hoog. Hoeveel liter kan erin?',
       'Ongeveer 9.420 liter. De bodem is 1 x 1 x 3,14 vierkante meter, keer 3 meter is 9,42 kubieke meter.',
       'Kijk naar de bodem van een spuitbus. Waarom zou die niet plat zijn?', ['wiskunde.vo.opp-omtrek', 'rekenen.g8.meten-metriek']],

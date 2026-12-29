@@ -30,7 +30,7 @@ const WERELDEN = { __proto__: null,
 };
 const MAX_BEWAARD = 200;
 
-const slak = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const slak = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const BEROEPEN = Object.entries(LESSEN).flatMap(([sector, rijen]) => rijen.map(([naam, uitleg, les, vraag, antwoord, probeer, doelen]) => {
   const wereld = Object.keys(WERELDEN).find(w => WERELDEN[w].namen.includes(naam));
   if (!wereld || !doelen) throw new Error('beroepenbieb: ' + naam + ' staat niet in de beroepenlijst of is niet compleet');

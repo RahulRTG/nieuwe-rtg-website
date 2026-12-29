@@ -3,8 +3,8 @@
    het antwoord, iets om zelf te proberen, en de RTG-lessen die je nodig hebt. */
 module.exports = {
   'Mensen op het werk': [
-    ['Opleidingscoordinator', 'Je zorgt dat mensen in een bedrijf kunnen blijven leren.',
-      'Je vergeet een groot deel van een cursus als je er daarna niets mee doet. Daarom begint een goede coordinator bij de vraag: wat moet iemand straks anders doen? Pas dan kiest hij een cursus, en soms is meelopen met een collega beter. Hij plant ook wanneer iemand het gaat oefenen en vraagt na een maand hoe het gaat. Een tevreden formulier aan het eind van de dag zegt weinig over wat iemand heeft geleerd.',
+    ['Opleidingscoördinator', 'Je zorgt dat mensen in een bedrijf kunnen blijven leren.',
+      'Je vergeet een groot deel van een cursus als je er daarna niets mee doet. Daarom begint een goede coördinator bij de vraag: wat moet iemand straks anders doen? Pas dan kiest hij een cursus, en soms is meelopen met een collega beter. Hij plant ook wanneer iemand het gaat oefenen en vraagt na een maand hoe het gaat. Een tevreden formulier aan het eind van de dag zegt weinig over wat iemand heeft geleerd.',
       'Een cursus kost 1.800 euro voor een groep van 12. Hoeveel is dat per persoon, en hoeveel als er 3 niet komen?',
       '150 euro per persoon. Met 9 mensen is het 200 euro.',
       'Leer iets nieuws en leg het de volgende dag uit zonder te spieken. Wat ben je kwijt?', ['rekenen.g7.gemiddelde', 'project.hbo.plannen']],

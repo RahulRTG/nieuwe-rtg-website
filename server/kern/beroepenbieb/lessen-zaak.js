@@ -7,7 +7,7 @@ module.exports = {
       'Je huid is een muur tegen de buitenwereld. Bovenop liggen dode cellen die langzaam loslaten, van onderen komen nieuwe. Schrob je te hard, dan maak je die muur kapot. Een goede salon test een nieuw middel eerst op een klein plekje. Alles wat een klant heeft aangeraakt, wordt schoongemaakt of weggegooid. En ziet een vlek er vreemd uit, dan zegt de eigenaar: laat hier een huisarts naar kijken. Een ziekte vaststellen mag hij niet.',
       'Een behandeling duurt 45 minuten en opruimen 15 minuten. Je werkt 7 uur op een dag. Hoeveel klanten kun je helpen?',
       '7 klanten, want elke klant kost een heel uur.',
-      'Lees de achterkant van een potje crème. Zoek het tekentje met een open potje: zoveel maanden blijft het goed.', ['biologie.vo.cellen', 'natuur.g6.lichaam']],
+      'Lees de achterkant van een potje crème. Zoek het tekentje met een open potje: zoveel maanden blijft het goed nadat je het opent.', ['biologie.vo.cellen', 'natuur.g6.lichaam']],
     ['Sportschoolhouder', 'Je hebt een sportschool waar mensen veilig sterker en fitter worden.',
       'Je wordt niet sterker tijdens het sporten maar erna. Een spier krijgt een zware taak en herstelt zich in de rust iets sterker. Zonder rust gaat het mis. Daarom maak je een oefening elke keer maar een beetje zwaarder. Een sportschool verdient aan leden, en in januari komen er veel. Wie na twee keer niet meer durft, zegt later op. Een eigenaar die nieuwe mensen begeleidt en hun naam kent, houdt ze veel langer.',
       'In januari komen er 80 leden bij. Na een half jaar is 35 procent daarvan gestopt. Hoeveel zijn er nog?',

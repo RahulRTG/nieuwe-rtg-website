@@ -34,7 +34,7 @@ module.exports = {
       '3. Reken in meters: 0,12 : 0,04 = 3. Twee keer zo dik geeft een twee keer zo hoge waarde.',
       'Wikkel een beker warm water in een trui en laat een andere staan. Meet na een half uur welke warmer is.', ['natuur.g7.energie', 'rekenen.g6.kommagetallen']],
     ['Sloper', 'Je haalt gebouwen veilig uit elkaar en zorgt dat het materiaal opnieuw gebruikt kan worden.',
-      'Slopen is bouwen in omgekeerde volgorde. Eerst gaan gas, water en stroom eraf. Dan haal je weg wat niets draagt, en pas als laatste de dragende delen, van boven naar beneden. Alles gaat gescheiden weg: hout, metaal, puin. In oude gebouwen wordt eerst gezocht naar asbest. Dat mogen alleen mensen weghalen die daarvoor zijn opgeleid.',
+      'Slopen is bouwen in omgekeerde volgorde. Eerst gaan gas, water en stroom eraf. Dan haal je weg wat niets draagt, en pas als laatste de dragende delen, van boven naar beneden. Alles gaat gescheiden weg: hout, metaal, puin. In oude gebouwen wordt eerst gezocht naar asbest. Een sloopbedrijf laat dat weghalen door mensen die daarvoor zijn opgeleid.',
       'Er komt 32 ton puin vrij. In een container mag 6 ton. Hoeveel containers heb je nodig?',
       '6 containers. 32 : 6 is ruim 5, en de rest moet ook mee.',
       'Bouw een toren van blokken en breek hem af zonder dat er iets valt. In welke volgorde lukt dat?', ['rekenen.g5.delen-met-rest', 'natuur.g8.milieu']],

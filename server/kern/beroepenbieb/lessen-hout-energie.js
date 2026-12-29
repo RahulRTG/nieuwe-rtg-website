@@ -42,7 +42,7 @@ module.exports = {
       'Hang een touw over een deurkruk met aan beide kanten een tas. Voel hoe weinig kracht je nodig hebt als ze even zwaar zijn.', ['natuur.g7.kracht', 'rekenen.g8.verhoudingen-procent']],
     ['Koeltechnicus', 'Je bouwt en repareert koelkasten, koelcellen en airco.',
       'Een koelkast maakt geen kou, hij verplaatst warmte. In de buizen zit een vloeistof die binnen verdampt. Verdampen kost warmte, en die komt uit de koelkast. Een compressor perst de damp samen, buiten wordt hij weer vloeibaar en geeft hij de warmte af. Daarom is de achterkant warm. Koelmiddel mag niet in de lucht komen; eraan werken mag alleen met een diploma.',
-      'Een koelkast gebruikt 100 watt en haalt 300 watt warmte naar buiten. Hoeveel warmte geeft hij aan de keuken af?',
+      'Een koelkast gebruikt 100 watt en haalt 300 watt warmte weg uit de binnenkant. Hoeveel warmte geeft hij aan de keuken af?',
       '400 watt. De warmte van binnen en de stroom van de compressor komen er allebei uit.',
       'Maak je hand nat en blaas erover. Het water verdampt en je hand wordt koud.', ['natuur.g7.energie', 'natuurkunde.havo.eenheden']],
   ]

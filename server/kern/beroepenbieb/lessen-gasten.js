@@ -29,7 +29,7 @@ module.exports = {
       '55, en dan blijft er 10 gram over. 1.000 : 18 is ruim 55,5.',
       'Zet twee kopjes thee, een met 1 minuut en een met 6 minuten trekken. Proef het verschil.', ['scheikunde.havo.stoffen', 'rekenen.g5.delen-met-rest']],
     ['Foodtruck-ondernemer', 'Je verkoopt eten vanuit een wagen op markten, festivals en straten.',
-      'In een foodtruck heb je weinig plek en komt iedereen tegelijk. Een kleine kaart is dus slim: weinig gerechten met grotendeels dezelfde ingrediënten. Je zet alles zo neer dat je nauwelijks hoeft te lopen. Voor een plek op straat heb je toestemming van de gemeente nodig, op een festival betaal je vaak een deel van je omzet. Gas en vet in een kleine ruimte zijn gevaarlijk. Er hangt daarom een blusser en een blusdeken klaar.',
+      'In een foodtruck heb je weinig plek en komt iedereen tegelijk. Een kleine kaart is dus slim: weinig gerechten met grotendeels dezelfde ingrediënten. Je zet alles zo neer dat je nauwelijks hoeft te lopen. Voor een plek op straat heb je toestemming van de gemeente nodig, op een festival betaal je vaak een deel van je omzet. Gas en vet in een kleine ruimte zijn gevaarlijk. Er staat daarom een blusser klaar die ook geschikt is voor brandend vet. Gooi nooit water op brandend vet.',
       'Tussen 18.00 en 20.00 uur kun je elke 90 seconden een klant helpen. Hoeveel klanten zijn dat?',
       '80. Twee uur is 7.200 seconden, en 7.200 : 90 = 80.',
       'Maak een kaart met drie gerechten waarvoor je samen hooguit acht ingrediënten nodig hebt.', ['rekenen.g5.tijdsduur', 'veiligheid.mbo.werkplek']],

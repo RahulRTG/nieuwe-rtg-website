@@ -49,7 +49,7 @@ module.exports = {
       '20 uur, want 240 x 5 = 1.200 minuten en 1.200 : 60 = 20.',
       'Schrijf op welke gegevens een school van jou heeft. Wie moet daarbij kunnen, en wie niet?', ['informatica.havo.veilig', 'nederlands.mbo.zakelijk']],
     ['Investeerder', 'Je steekt geld in bedrijven en hoopt dat het later meer waard is.',
-      'Hogere winst hoort bij hogere kans op verlies. Belooft iemand veel winst zonder risico, dan klopt er iets niet. Een investeerder verdeelt zijn geld, zodat een mislukking niet alles meeneemt. En hij gebruikt alleen geld dat hij lang kan missen. Wie winst laat staan, krijgt later winst over die winst. Dat gaat langzaam en daarna steeds sneller. Bij verlies werkt het andersom, en dat voelen mensen vaak te laat.',
+      'Hogere winst hoort bij hogere kans op verlies. Belooft iemand veel winst zonder risico, dan klopt er iets niet. Een investeerder verdeelt zijn geld, zodat een mislukking niet alles meeneemt. En hij gebruikt alleen geld dat hij lang kan missen. Wie winst laat staan, krijgt later winst over die winst. Dat gaat langzaam en daarna steeds sneller. Na een groot verlies moet je geld veel harder stijgen om terug te komen bij het begin.',
       'Je belegging daalt 50 procent. Hoeveel procent moet hij daarna stijgen om terug te zijn bij het begin?',
       '100 procent. Van 100 euro is 50 over, en die 50 moet verdubbelen.',
       'Begin met 100 en tel er tien keer 7 procent bij, steeds over het nieuwe bedrag. Bijna verdubbeld.', ['economie.vo.sparen', 'wiskunde.vo.procenten']],

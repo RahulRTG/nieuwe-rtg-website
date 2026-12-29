@@ -29,7 +29,7 @@ module.exports = {
       '2.500 euro. 14 procent zou 3.500 zijn, maar er is een grens van 10 procent.',
       'Lees de regels van een app die je gebruikt. Zoek drie zinnen die je niet begrijpt en probeer ze te herschrijven.', ['maatschappijleer.vo.rechtsstaat', 'nederlands.vo.tekstsoorten']],
     ['Bedrijfsovernameadviseur', 'Je helpt als iemand een bedrijf wil kopen of verkopen.',
-      'De verkoper weet alles van zijn bedrijf en de koper bijna niets. Dat verschil maakt een koop spannend. Voor de koop wordt daarom alles nagekeken: de cijfers, de contracten, de schulden en hoeveel het bedrijf van een persoon afhangt. Vertrekt de eigenaar en kent alleen hij de klanten, dan koop je een leeg huis. Vaak blijft hij daarom nog een tijd meewerken. Personeel hoort het van hun baas, en niet uit de krant.',
+      'De verkoper weet alles van zijn bedrijf en de koper bijna niets. Dat verschil maakt een koop spannend. Voor de koop wordt daarom alles nagekeken: de cijfers, de contracten, de schulden en hoeveel het bedrijf afhangt van een enkele persoon. Vertrekt de eigenaar en kent alleen hij de klanten, dan koop je een leeg huis. Vaak blijft hij daarom nog een tijd meewerken. Personeel hoort het van de baas, en niet uit de krant.',
       'Een bedrijf maakt 80.000 euro winst per jaar. Kopers betalen in dit voorbeeld 4 keer de winst. Er is een schuld van 50.000 euro. Hoeveel blijft er voor de verkoper over?',
       '270.000 euro. 4 x 80.000 = 320.000, en daar gaat 50.000 schuld vanaf.',
       'Stel dat je de bakker om de hoek kunt kopen. Schrijf tien vragen op die je eerst wilt stellen.', ['economie.vo.sparen', 'rekenen.g7.modellen']],

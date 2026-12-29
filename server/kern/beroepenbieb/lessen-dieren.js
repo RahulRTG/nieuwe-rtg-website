@@ -52,7 +52,7 @@ module.exports = {
       'Zaai radijsjes: een rij heel dicht op elkaar en een rij met ruimte. Vergelijk ze na vier weken.', ['natuur.g5.planten', 'rekenen.g6.omtrek-opp']],
     ['Bollenkweker', 'Je kweekt bollen van tulpen, narcissen en andere bloemen.',
       'Een bol is een voorraadkast. In de dikke rokken zit het eten waarmee de plant in het voorjaar kan starten. Een tulp heeft een koude winter nodig voordat hij goed bloeit. In mei haalt een kweker de bloemen van het land. Dat lijkt zonde, maar zo gaat alle kracht naar de bol in plaats van naar het zaad. De bladeren blijven staan, want die maken het eten voor volgend jaar.',
-      'Stel dat elke bol in een jaar 3 nieuwe bollen geeft. Hoeveel heb je er na 2 jaar als je begint met 100?',
+      'Stel dat er na een jaar voor elke bol 3 nieuwe in de plaats komen. Hoeveel heb je er na 2 jaar als je begint met 100?',
       '900. Na een jaar zijn het er 300, en daarna 3 x 300 = 900.',
       'Snijd een ui doormidden. Zoek de rokken en het kleine scheutje in het midden.', ['natuur.g5.planten', 'natuur.g4.seizoenen']],
     ['Boomkweker', 'Je kweekt jonge bomen op voor tuinen, straten en bossen.',

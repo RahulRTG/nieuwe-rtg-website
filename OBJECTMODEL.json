@@ -2,16 +2,16 @@
   "uitleg": "Gemeten met scripts/objectmodel.js; de vraag en de methode staan in de kop van dat bestand en in DEVELOPERCLOUD.md par. 2. Een gedeelde NAAM is geen gedeelde BETEKENIS: dit wijst kandidaten aan, een mens beslist.",
   "vastgelegd": "2026-12-29",
   "gemeten": {
-    "bestanden": 3801,
-    "vormen": 2399,
-    "velden": 3166,
-    "modules": 1284,
+    "bestanden": 3840,
+    "vormen": 2406,
+    "velden": 3167,
+    "modules": 1286,
     "domeinen": 393,
     "envelopDrempel": 24,
-    "envelop": 36,
-    "veldenDomeineigen": 2093,
-    "veldenGedeeldVanafVier": 353,
-    "gelijkendeVormparen": 97
+    "envelop": 35,
+    "veldenDomeineigen": 2095,
+    "veldenGedeeldVanafVier": 355,
+    "gelijkendeVormparen": 89
   },
   "envelop": [
     "aantal",
@@ -47,11 +47,34 @@
     "uitleg",
     "van",
     "verplicht",
-    "versie",
     "wat",
     "wie"
   ],
   "gedeeld": [
+    {
+      "veld": "versie",
+      "domeinen": 23,
+      "waar": [
+        "bedrijf",
+        "kern/appstore",
+        "kern/bedrijfsmaat",
+        "kern/command",
+        "kern/creator-groei",
+        "kern/envelop"
+      ]
+    },
+    {
+      "veld": "sinds",
+      "domeinen": 22,
+      "waar": [
+        "bedrijf",
+        "kern/afdelingen",
+        "kern/care",
+        "kern/clubs",
+        "kern/command",
+        "kern/commercie"
+      ]
+    },
     {
       "veld": "key",
       "domeinen": 22,
@@ -74,18 +97,6 @@
         "kern/command",
         "kern/democratie",
         "kern/geloofbieb"
-      ]
-    },
-    {
-      "veld": "sinds",
-      "domeinen": 20,
-      "waar": [
-        "bedrijf",
-        "kern/afdelingen",
-        "kern/clubs",
-        "kern/command",
-        "kern/commercie",
-        "kern/ledenbalie-inzage"
       ]
     },
     {
@@ -221,18 +232,6 @@
       ]
     },
     {
-      "veld": "icon",
-      "domeinen": 17,
-      "waar": [
-        "kern/appbieb",
-        "kern/architect",
-        "kern/assets",
-        "kern/atelier",
-        "kern/beroepenbieb",
-        "kern/boerderij"
-      ]
-    },
-    {
       "veld": "vanMij",
       "domeinen": 17,
       "waar": [
@@ -302,6 +301,42 @@
         "kern/assets",
         "kern/boerderij",
         "kern/bureau"
+      ]
+    },
+    {
+      "veld": "icon",
+      "domeinen": 16,
+      "waar": [
+        "kern/appbieb",
+        "kern/architect",
+        "kern/assets",
+        "kern/atelier",
+        "kern/boerderij",
+        "kern/care"
+      ]
+    },
+    {
+      "veld": "betaald",
+      "domeinen": 16,
+      "waar": [
+        "bedrijf",
+        "kern/assets",
+        "kern/commercie",
+        "kern/facturatie",
+        "kern/festival",
+        "kern/gemeente"
+      ]
+    },
+    {
+      "veld": "bestemming",
+      "domeinen": 16,
+      "waar": [
+        "kern/bank",
+        "kern/betaalopdracht",
+        "kern/invoer-bevestiging",
+        "kern/invoer-onderdelen",
+        "kern/luchthaven",
+        "kern/rechterhand"
       ]
     },
     {
@@ -377,18 +412,6 @@
       ]
     },
     {
-      "veld": "bestemming",
-      "domeinen": 15,
-      "waar": [
-        "kern/bank",
-        "kern/betaalopdracht",
-        "kern/invoer-bevestiging",
-        "kern/invoer-onderdelen",
-        "kern/luchthaven",
-        "kern/rechterhand"
-      ]
-    },
-    {
       "veld": "actie",
       "domeinen": 15,
       "waar": [
@@ -449,18 +472,6 @@
       ]
     },
     {
-      "veld": "betaald",
-      "domeinen": 15,
-      "waar": [
-        "bedrijf",
-        "kern/commercie",
-        "kern/facturatie",
-        "kern/festival",
-        "kern/gemeente",
-        "kern/koppel"
-      ]
-    },
-    {
       "veld": "besluit",
       "domeinen": 14,
       "waar": [
@@ -518,18 +529,6 @@
         "kern/cadeaukaart",
         "kern/carriereledger",
         "kern/connect"
-      ]
-    },
-    {
-      "veld": "version",
-      "domeinen": 14,
-      "waar": [
-        "bedrijf",
-        "kern/bestanden-drop-sluiten",
-        "kern/bewijsvlak",
-        "kern/connection-communication-media",
-        "kern/connection-profile-media",
-        "kern/document-contracten"
       ]
     }
   ],

@@ -2,6 +2,7 @@
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
+const { ontbreekt, VERKOPER } = require('../server/kern/commercie/commissiefactuur');
 const { huis } = require('./lib/commissiehuis');
 
 const GEGEVENS = { naam: 'Eetwinkel Z', adres: 'Dorpsstraat 1', plaats: '1234 AB Utrecht', btwNummer: 'NL123456789B01' };
@@ -102,4 +103,11 @@ test('meer dan zestig verkopen worden twee facturen, zonder er een te missen', a
   await w.rek.verrekenCommissie(); w.klok = DEC; w.afspraak.zetFactuurgegevens('Z', GEGEVENS, 'Manager');
   assert.equal((await w.rek.factureerCommissie()).facturen, 2);
   assert.equal(new Set(facturen(w).flatMap(f => f.commissie.verkopen)).size, 61);
+});
+
+test('welk gegeven ontbreekt hangt af van de btw-behandeling', () => {
+  assert.equal(ontbreekt({}, 'nl-21'), 'factuurgegevens');
+  assert.equal(ontbreekt({ factuurgegevens: { ...GEGEVENS, btwNummer: '' } }, 'nl-21'), null);
+  assert.equal(ontbreekt({ factuurgegevens: { ...GEGEVENS, btwNummer: '' } }, 'eu-b2b-verlegd'), 'btw-nummer');
+  assert.equal(VERKOPER, 'rtg:commissie');
 });

@@ -32,8 +32,11 @@ voorstelbestaan-na.log onder `.release/rahul-universal`.
 CURE: aantoonbare informatieonthulling gesloten. Consolidatie: één bestaande
 afwijzingspoort voor de verschillende niet-toegankelijke toestanden. Retirement:
 de afzonderlijke fouttak die het bestaan onthulde is verwijderd. Geen nieuwe
-infrastructuur, normwijziging of uitbreiding van bevoegdheden. Mutatieproef en
-voorbereiding van deze kandidaat volgen.
+infrastructuur, normwijziging of uitbreiding van bevoegdheden. Beide gerichte
+bronmutaties op `4d8a61289` gevangen: een onderscheidende foutstatus laat zowel
+de unit- als de echte serverassertie falen. Baseline en herstelruns groen, nul
+skips; bewijs via MUTATIES.json in `../rahul-mutation-evidence-voorstelbestaan`.
+Voorbereiding van deze kandidaat volgt.
 
 ### Getypeerde actie-invoer — vervolg op a7ed41db2
 

@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T09:48:07.925Z",
-    "commit": "1f0963949",
+    "op": "2026-12-29T10:15:40.758Z",
+    "commit": "4d8a61289",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -24963,12 +24963,19 @@
       "geprobeerd": 1
     },
     "stuur-aanval.test.js": {
-      "soort": "puur",
+      "soort": "gericht",
       "staat": "gezakt",
-      "module": "server/kern/stuur/beleid.js",
-      "operator": "!==->===#0",
+      "module": "server/kern/stuur/goedkeuring.js",
+      "operator": "expliciete bronmutatie",
       "gezakt": 1,
-      "geprobeerd": 6
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-29/github-nieuwe-rtg-website-2/rahul-mutation-evidence-voorstelbestaan/stuur-aanval.test.js.evidence.json",
+        "sha256": "96094448538fadaf0e5407dc04c09251d0dc364ec2b9955b12d5a910b73eaff2",
+        "commit": "4d8a6128936a821b13f745f7f91b10ae7111bb52",
+        "sourceSha256": "9de21bd38366e28b68e62602f49f517205d9856e86323be002ce8ae0c23b52f1",
+        "testSha256": "555671aff56519e94ec2a23972eab3cd2f9e1980a2277a87dcd18f2c6bf07074"
+      }
     },
     "stuur-concierge.test.js": {
       "soort": "gericht",
@@ -25079,11 +25086,19 @@
       "geprobeerd": 1
     },
     "stuur.test.js": {
-      "soort": "server",
+      "soort": "gericht",
       "staat": "gezakt",
-      "operator": "liegpoort /api/",
-      "gezakt": 9,
-      "scherp": "gezakt"
+      "module": "server/kern/stuur/goedkeuring.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-29/github-nieuwe-rtg-website-2/rahul-mutation-evidence-voorstelbestaan/stuur.test.js.evidence.json",
+        "sha256": "7b61a060e5acf7a37568e968f801c49597a1164ae9eede39c997a8d9a2f90ecb",
+        "commit": "4d8a6128936a821b13f745f7f91b10ae7111bb52",
+        "sourceSha256": "9de21bd38366e28b68e62602f49f517205d9856e86323be002ce8ae0c23b52f1",
+        "testSha256": "fa4e284927e5e30cd9b4069f6d3c7823c7687789611b59f5dd445fbbfbfdc827"
+      }
     },
     "stuurlus-grenzen.test.js": {
       "soort": "gericht",

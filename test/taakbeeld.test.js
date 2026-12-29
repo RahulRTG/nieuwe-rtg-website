@@ -239,3 +239,14 @@ test('taakbeeld en tekenaar bewaren iedere aanroep naar hetzelfde pad', () => {
   const alleenWeigering = taakBeeld({ acties: [{ pad, status: 403 }] });
   assert.match(Tekenaar.teken(alleenWeigering, nepDocument()).textContent, /niet gelukt/);
 });
+
+test('"laat maar" bij twee open voorstellen eindigt met de vraag welke, en beweert geen afronding', () => {
+  const { eindtekst } = require('../server/kern/stuur/taakbeeld');
+  const intrek = { pad: '/api/member/voorstel/intrek', status: 409, mislukt: true };
+  const t = eindtekst('Ik heb het laten vervallen.', [intrek]);
+  assert.match(t, /Welk voorstel moet ik laten vervallen\?$/);
+  assert.match(t, /niets vervallen/); assert.doesNotMatch(t, /Ik heb het laten/);
+  const samen = eindtekst('Klaar.', [intrek, { pad: '/api/agenda/toevoegen', status: 409, mislukt: true }]);
+  assert.match(samen, /Niet alles afgerond/); assert.match(samen, /geweigerd of mislukt/); assert.match(samen, /Welk voorstel/);
+  assert.doesNotMatch(eindtekst('Klaar.', [{ ...intrek, status: 404 }]), /Welk voorstel/, 'niets gevonden is geen keuze');
+});

@@ -35,6 +35,7 @@ const { uitkomsten } = require('./bon');
 const { vooruitblikVanPlan, vooruitblikVanStap } = require('./taakbeeld-vooruitblik');
 
 const MAX_TEKST = 200;
+const INTREK = '/api/member/voorstel/intrek';
 
 /* WAT EEN MENS LEEST, NAAST WAT HET SYSTEEM BESLOOT. `waarom` blijft de reden
    van het beleid of het plafond, woordelijk -- dat is diagnose, en hij reist in
@@ -132,14 +133,20 @@ function eindtekst(tekst, acties) {
   // concrete vraag; een herkomstweigering blijft wel een blokkade.
   // Hetzelfde pad kan verschillende objecten bedienen. Een latere 200 is
   // geen herstelbewijs voor een eerdere fout: beoordeel iedere aanroep.
-  const uit = aanroepUitkomsten(acties);
+  /* Twee voorstellen open en een lid zegt "laat maar": de poort koos niet (409).
+     Dat is een vraag en geen mislukking; de vraag komt van de server. */
+  const rij = (acties || []).filter(a => a && !(a.pad === INTREK && a.status === 409));
+  const kies = rij.length < (acties || []).filter(Boolean).length;
+  const uit = aanroepUitkomsten(rij);
   const open = [];
+  if (kies) open.push('Er staan meerdere voorstellen open; er is niets vervallen. Welk voorstel moet ik laten vervallen?');
   if (uit.some(u => u.uitkomst === 'ONBEVESTIGD'))
     open.push('Een of meer uitkomsten zijn nog niet bevestigd. Controleer de bron voordat u opnieuw probeert.');
   if (uit.some(u => u.uitkomst === 'WACHT'))
     open.push('Er staan voorstellen klaar die uw bevestiging nodig hebben.');
   if (uit.some(u => u.uitkomst === 'GEWEIGERD'))
     open.push('Een of meer handelingen zijn geweigerd of mislukt.');
+  if (kies && open.length === 1) return open[0];
   if (open.length) return 'Niet alles afgerond. ' + open.join(' ') + ' Bekijk de afzonderlijke uitkomsten.';
   if (tekst) return tekst;
   if (uit.some(u => u.uitkomst === 'UITGEVOERD')) return 'De handeling is verwerkt.';

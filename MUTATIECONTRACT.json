@@ -1,27 +1,28 @@
 {
  "stempel": {
-  "op": "2026-12-29T11:52:36.823Z",
-  "commit": "57909514",
+  "op": "2026-12-29T12:26:35.709Z",
+  "commit": "c1d45f3c",
   "boomVuil": false,
-  "boomAnders": 0,
+  "boomAnders": 4,
   "instrument": "scripts/mutatiecontract.js",
   "node": "v22.24.0"
  },
  "uitleg": "Per schrijfroute vijf assen: semantiek (kern/mutatie.js), duplicaatgedrag (lib/idemsleutels.js), bewijs (IDEMPROEF.json), toegang en stand (kern/mutatiecontract.js). Afgeleid uit die bronnen; alleen de BEDOELING komt uit server/lib/mutatiecontracten.js, want die is geen waarneming.",
  "grens": "Een stand wordt nooit afgeleid uit bewijs. Het bewijs draagt hooguit een VOORSTEL; de stand komt uit een verklaring van een mens. Zonder die regel staat dit register binnen een uur op 100% en weet niemand meer wat dat betekent.",
  "gemeten": {
-  "totaal": 5667,
+  "totaal": 5668,
   "geclassificeerd": 5667,
   "perStand": {
    "BLOCKED_BY_TEST_FIXTURE": 3130,
    "NOT_APPLICABLE": 1405,
    "PROTECTED": 859,
-   "INTENTIONALLY_NON_IDEMPOTENT": 273
+   "INTENTIONALLY_NON_IDEMPOTENT": 273,
+   "LEGACY_PENDING_CLASSIFICATION": 1
   },
   "vastgesteldDoorMens": 2610,
   "afgeleidDoorScript": 3057,
   "toegangWaargenomen": {
-   "AUTHENTICATED": 4684,
+   "AUTHENTICATED": 4685,
    "PUBLIC": 87,
    "OBJECT_SCOPED": 838,
    "(niet af te leiden -- vraagt een verklaring)": 42,
@@ -32,7 +33,7 @@
    "kale ronde: beschermd": 166,
    "kale ronde: onbeschermd": 122,
    "kale ronde: geen uitspraak": 5299,
-   "niet gemeten": 80
+   "niet gemeten": 81
   },
   "voorstellen": {},
   "metingVan": "2026-12-28T12:12:30.918Z"
@@ -80543,6 +80544,25 @@
    "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
+  },
+  {
+   "mutatieId": "office.voogdij.open",
+   "route": "POST /api/office/voogdij/open",
+   "semantiek": null,
+   "duplicaatregel": null,
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": null,
+    "bewakers": [
+     "kluisAuth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "LEGACY_PENDING_CLASSIFICATION",
+   "herkomst": null,
+   "voorstel": null,
+   "voorstelGrond": "niet gemeten"
   },
   {
    "mutatieId": "office.voornemen.staak",

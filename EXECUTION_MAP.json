@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-29T11:49:00.710Z",
-   "commit": "53d6e25d",
+   "op": "2026-12-29T12:26:22.897Z",
+   "commit": "c1d45f3c",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -3830,6 +3830,7 @@
      "server/kern/vertegenwoordiging/handelen.js",
      "server/kern/vertegenwoordiging/index.js",
      "server/kern/vertegenwoordiging/jeugd-acties.js",
+     "server/kern/vertegenwoordiging/jeugd-lezen.js",
      "server/kern/vertegenwoordiging/jeugd-tekent.js",
      "server/kern/vertegenwoordiging/jeugd.js",
      "server/kern/vertegenwoordiging/machtiging-gebruik.js",
@@ -7041,7 +7042,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "2c199433e468ebcb",
+  "ROUTEBRON.json": "93bd22bf4059ce7b",
   "IDEMPROEF.json": "bce7d7dd2a2ffd9b",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "9fc436fd198d7b81",
@@ -7123,10 +7124,10 @@
   }
  },
  "telling": {
-  "capabilities": 5689,
+  "capabilities": 5690,
   "bereikbaarPerRol": 181,
   "conflicten": 0,
-  "zonderHerhaalproef": 102,
+  "zonderHerhaalproef": 103,
   "zonderBronregistratie": 0,
   "historischNietAangeboden": 0,
   "metBesluit": 171,
@@ -46789,12 +46790,25 @@
    "rol": "kantoor-op-naam",
    "bronregistratie": {
     "bestand": "server/routes/office/voogdij.js",
-    "regel": 20,
+    "regel": 24,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
    "bewijs": "verzwakt",
    "bewijsReden": "het bewijs draagt minder dan het lijkt: 6 schakel(s) nooit gemeten (OUTPUT, STATE, SIDE_EFFECT, AUDIT, IDEMPOTENCY, FAILURE)",
+   "bereik": "verboden"
+  },
+  {
+   "pad": "/api/office/voogdij/open",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/routes/office/voogdij.js",
+    "regel": 22,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
    "bereik": "verboden"
   },
   {

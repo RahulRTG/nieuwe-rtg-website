@@ -9,7 +9,7 @@ uiteenlopen; deze index zegt waar je moet zijn. Een deel zonder onderwerp staat
 er als een liggend streepje; de meter `delenZonderOnderwerp` in `NORM.json` telt ze en mag alleen
 omlaag.
 
-**75 bundels, 548 delen, 0 zonder onderwerp.**
+**75 bundels, 550 delen, 0 zonder onderwerp.**
 
 ## `apps/app-main.js`
 
@@ -133,7 +133,7 @@ omlaag.
 
 ## `apps/backoffice.js`
 
-`public/apps/backoffice/` -- 11 delen, 1220 regels in de delen
+`public/apps/backoffice/` -- 13 delen, 1295 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -146,6 +146,8 @@ omlaag.
 | `backoffice-03.js` | Live meekijken bij een SOS: het lid stuurt een WebRTC-aanbod via de office- stream ('ontmoeting-signaal'); wij openen... |
 | `backoffice-03c.js` | DE REISBALIE EN DE INSTELLINGEN -- twee kantoorschermen voor twee deuren die er wel waren maar nergens op uitkwamen |
 | `backoffice-03d.js` | LEDENPRIJSGARANTIE: hier ligt een melding als de zaak haar betwist, als de zaak niet antwoordt, en als zij erkend is... |
+| `backoffice-03e.js` | SHARED ASSETS: een lid vraagt een ticket aan of wil zijn geld terug, en daar beslist een mens over |
+| `backoffice-03f.js` | TWEE STAPELS WAAR EEN MENS OP HET KANTOOR WACHT: de voogdij van een jongere (alleen op naam) en de trainingskampen di... |
 | `backoffice-04.js` | De tijdlijn is schaalvast: de server bladert en zoekt door de volledige historie; het scherm toont altijd 25 regels p... |
 | `backoffice-05.js` | de backoffice: RENDEZ-VOUS -- THE TABLE |
 

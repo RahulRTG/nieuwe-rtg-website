@@ -12,7 +12,7 @@
   },
   "measured": {
     "capabilities": 229,
-    "routes": 5796,
+    "routes": 5797,
     "mutationContracts": 5667,
     "screens": 330
   },
@@ -42,7 +42,7 @@
   },
   "semanticSurfaces": {
     "evidenceLevel": "STATIC_SOURCE_CANDIDATE_NOT_LEARNING_PROOF",
-    "kernelFiles": 3573,
+    "kernelFiles": 3574,
     "kernelGroups": [
       {
         "group": "_root",
@@ -790,7 +790,7 @@
       },
       {
         "group": "vertegenwoordiging",
-        "files": 10
+        "files": 11
       },
       {
         "group": "verzorging",
@@ -3017,6 +3017,7 @@
       "server/kern/vertegenwoordiging/handelen.js",
       "server/kern/vertegenwoordiging/index.js",
       "server/kern/vertegenwoordiging/jeugd-acties.js",
+      "server/kern/vertegenwoordiging/jeugd-lezen.js",
       "server/kern/vertegenwoordiging/jeugd-tekent.js",
       "server/kern/vertegenwoordiging/jeugd.js",
       "server/kern/vertegenwoordiging/machtiging-gebruik.js",
@@ -18457,7 +18458,7 @@
         "/api/office"
       ],
       "behaviourEvidence": {
-        "routeCount": 705,
+        "routeCount": 706,
         "mutationRoutes": 685,
         "declaredMutationSemantics": 420,
         "sourceFileCount": 117,

@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-29T11:49:00.710Z",
-  "commit": "53d6e25d",
+  "op": "2026-12-29T12:26:22.897Z",
+  "commit": "c1d45f3c",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -3828,6 +3828,7 @@
     "server/kern/vertegenwoordiging/handelen.js",
     "server/kern/vertegenwoordiging/index.js",
     "server/kern/vertegenwoordiging/jeugd-acties.js",
+    "server/kern/vertegenwoordiging/jeugd-lezen.js",
     "server/kern/vertegenwoordiging/jeugd-tekent.js",
     "server/kern/vertegenwoordiging/jeugd.js",
     "server/kern/vertegenwoordiging/machtiging-gebruik.js",
@@ -7049,9 +7050,9 @@
  },
  "grens": "Een verschil is pas een TEGENSPRAAK als beide betrokken bestanden stilstaan sinds het stempel van het andere register. Verschilt de leeftijd, dan vergelijk je twee momenten -- dat wordt hier apart geteld en nooit als tegenspraak gepresenteerd.",
  "gemeten": {
-  "routerRoutes": 5800,
+  "routerRoutes": 5801,
   "routerRoutesZonderBestand": 4,
-  "routerRoutesMetBestand": 5796,
+  "routerRoutesMetBestand": 5797,
   "bronRoutesMetBestand": 5360,
   "beideKennen": 5025,
   "gelijk": 5025,
@@ -7059,7 +7060,7 @@
   "waarvanVerouderd": 0,
   "waarvanTegenspraak": 0,
   "waarvanNietVastTeStellen": 0,
-  "alleenRouter": 771,
+  "alleenRouter": 772,
   "alleenBron": 335,
   "toetsbaarPct": 86.7
  },
@@ -10224,6 +10225,7 @@
   "POST /api/office/verify",
   "POST /api/office/vonk/meldingen",
   "POST /api/office/voogdij/besluit",
+  "POST /api/office/voogdij/open",
   "POST /api/office/voornemen/staak",
   "POST /api/office/voornemen/teken",
   "POST /api/office/voornemens",
@@ -31244,7 +31246,13 @@
   {
    "route": "POST /api/office/voogdij/besluit",
    "bestand": "server/routes/office/voogdij.js",
-   "regel": 20,
+   "regel": 24,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/office/voogdij/open",
+   "bestand": "server/routes/office/voogdij.js",
+   "regel": 22,
    "samengesteld": false
   },
   {

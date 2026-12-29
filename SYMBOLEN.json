@@ -3,15 +3,13 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-29",
-  "commit": "b088cfb52",
-  "seconden": 7.6,
+  "commit": "7daa117ae",
+  "seconden": 7.2,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
-   "boomVuil": true,
-   "ongecommitteInvoer": [
-    "public/apps/foundation/sw.js"
-   ],
+   "boomVuil": false,
+   "ongecommitteInvoer": [],
    "bestanden": [
     "public/apps/access/meaning.js",
     "public/apps/agenda/app.js",
@@ -905,6 +903,7 @@
     "public/apps/schoolpartner/meelezen.js",
     "public/apps/schoolpartner/mijnhr.js",
     "public/apps/schoolpartner/oefenbedrijf.js",
+    "public/apps/schoolpartner/oefenzaak.js",
     "public/apps/schoolpartner/omroep.js",
     "public/apps/schoolpartner/opdrachten.js",
     "public/apps/schoolpartner/opdrachtreacties.js",
@@ -8967,17 +8966,17 @@
  },
  "grens": "Dit register kent GEEN symbool-naar-symboolaanroepen: een naam in aanroeppositie is geen verwijzing. De kanten hier zijn require-kanten, en die wijzen naar een bestand dat bestaat.",
  "gemeten": {
-  "bestandenGezien": 7329,
-  "gelezen": 6988,
+  "bestandenGezien": 7330,
+  "gelezen": 6989,
   "nietGelezen": 341,
   "waarvanBundeldeel": 341,
   "waarvanParsefout": 0,
-  "symbolen": 34150,
+  "symbolen": 34153,
   "bestandenMetUitvoer": 5823,
   "uitvoerMetNamen": 2639,
   "uitvoerOnvolledig": 13,
   "uitvoerZonderNamen": 3171,
-  "zonderUitvoer": 1165,
+  "zonderUitvoer": 1166,
   "requireKanten": 11242
  },
  "nietGelezen": [
@@ -279091,31 +279090,31 @@
     {
      "naam": "beslis",
      "soort": "functie",
-     "lijn": 41,
+     "lijn": 39,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "tel",
      "soort": "functie",
-     "lijn": 56,
+     "lijn": 54,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "rekenen",
      "soort": "functie",
-     "lijn": 70,
+     "lijn": 66,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "klaar",
      "soort": "functie",
-     "lijn": 89,
+     "lijn": 85,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "laad",
      "soort": "functie",
-     "lijn": 109,
+     "lijn": 105,
      "geexporteerd": "onbekend"
     }
    ],
@@ -279239,15 +279238,27 @@
      "geexporteerd": "onbekend"
     },
     {
+     "naam": "kennismaking",
+     "soort": "functie",
+     "lijn": 55,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "telling",
+     "soort": "functie",
+     "lijn": 60,
+     "geexporteerd": "onbekend"
+    },
+    {
      "naam": "nu",
      "soort": "functie",
-     "lijn": 56,
+     "lijn": 66,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "eind",
      "soort": "functie",
-     "lijn": 63,
+     "lijn": 73,
      "geexporteerd": "onbekend"
     }
    ],
@@ -308157,69 +308168,84 @@
      "geexporteerd": "onbekend"
     },
     {
-     "naam": "geld",
-     "soort": "functie",
-     "lijn": 14,
-     "geexporteerd": "onbekend"
-    },
-    {
-     "naam": "stand",
+     "naam": "vorm",
      "soort": "functie",
      "lijn": 16,
      "geexporteerd": "onbekend"
     },
     {
-     "naam": "vorm",
-     "soort": "functie",
-     "lijn": 18,
-     "geexporteerd": "onbekend"
-    },
-    {
      "naam": "soort",
      "soort": "functie",
-     "lijn": 30,
+     "lijn": 28,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "nieuws",
      "soort": "functie",
-     "lijn": 31,
-     "geexporteerd": "onbekend"
-    },
-    {
-     "naam": "bedrijf",
-     "soort": "functie",
-     "lijn": 51,
-     "geexporteerd": "onbekend"
-    },
-    {
-     "naam": "kaart",
-     "soort": "functie",
-     "lijn": 58,
-     "geexporteerd": "onbekend"
-    },
-    {
-     "naam": "dossier",
-     "soort": "functie",
-     "lijn": 71,
+     "lijn": 29,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "klik",
      "soort": "functie",
-     "lijn": 81,
+     "lijn": 49,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "daarna",
      "soort": "functie",
-     "lijn": 82,
+     "lijn": 50,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "lijst",
      "soort": "functie",
-     "lijn": 83,
+     "lijn": 51,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": null,
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": []
+  },
+  {
+   "bestand": "public/apps/schoolpartner/oefenzaak.js",
+   "symbolen": [
+    {
+     "naam": "esc",
+     "soort": "functie",
+     "lijn": 5,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "geld",
+     "soort": "functie",
+     "lijn": 6,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "stand",
+     "soort": "functie",
+     "lijn": 8,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "bedrijf",
+     "soort": "functie",
+     "lijn": 10,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "kaart",
+     "soort": "functie",
+     "lijn": 17,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "dossier",
+     "soort": "functie",
+     "lijn": 30,
      "geexporteerd": "onbekend"
     }
    ],

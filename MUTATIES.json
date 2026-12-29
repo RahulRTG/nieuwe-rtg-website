@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T19:42:10.024Z",
-    "commit": "c0ec7c75",
+    "op": "2026-12-29T19:42:11.335Z",
+    "commit": "4ec21b64",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -9708,6 +9708,14 @@
       "module": "server/opzet/handeling.js",
       "operator": "true->false#0",
       "gezakt": 1,
+      "geprobeerd": 1
+    },
+    "handelingcontract.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "scripts/lib/handelingcontract.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 2,
       "geprobeerd": 1
     },
     "handelingselectie.test.js": {

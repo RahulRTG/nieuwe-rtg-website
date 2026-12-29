@@ -37,11 +37,11 @@ test('offline akkoord, oude offerte op tweede apparaat en onbekende leverancieru
         const later = page.locator('.poort-waas:not([hidden]) [data-sluit]'); if (await later.isVisible()) await later.click();
         await page.locator('[data-ksec="reiscontracten"]').click();
       }
-      /* Op 21 december 2026 kreeg de zaakpagina in de CI twee keer geen actieve
-         service worker: eerst binnen 20 s, daarna ook niet binnen 60 s. Het is
-         dus geen traagheid, en lokaal liet het zich niet naspelen. Zakt deze
-         stap, dan zegt de melding hoe de registratie erbij stond en welke
-         shellbestanden niet in de cache kwamen. */
+      /* Op 21 en 29 december 2026 kreeg de zaakpagina in de CI geen besturende
+         service worker, ook niet binnen 60 s: zij vervangt zichzelf na de inlog,
+         en laadde precies toen de worker actief werd. Zo'n pagina vraagt er nu
+         zelf om (test/worker-neemt-over.e2e.js). Zakt deze stap toch, dan zegt
+         de melding hoe de registratie erbij stond en wat er in de cache kwam. */
       await page.waitForFunction(() => !!navigator.serviceWorker.controller).catch(async (e) => {
         const stand = await page.evaluate(async () => {
           const r = await navigator.serviceWorker.getRegistration();

@@ -712,6 +712,8 @@ const EIGEN_MODULE = new Map([
   ['appwerkt-gegevenspoort.e2e.js', ['public/shared/poortgesprek.js']],
   ['contrastfoto.e2e.js', ['scripts/a11ykeuring.js']],
   ['csp.e2e.js', ['server/middleware/voordeur.js']],
+  // Wie de overname van een service worker miste, vraagt hem: daar komt geen API-antwoord aan te pas.
+  ['worker-neemt-over.e2e.js', ['public/shared/basis.js', 'public/sw.js', 'public/apps/foundation/sw.js']],
   // Deze browserproeven laden clientgedrag of toetsen een keuringsmodule;
   // een gewijzigde serverrespons raakt hun beweringen niet.
   ['deelmenuwacht.e2e.js', ['public/shared/deelmenu.js']],

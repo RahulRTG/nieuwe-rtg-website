@@ -347,7 +347,9 @@ metAnker('20. valt de databaseverbinding weg tijdens het lezen, dan is het slot 
   await vul(b, 1);
   const list = sinks[0].list;
   sinks[0].list = async () => {
-    await aanvaller.query("SELECT pg_terminate_backend(pid) FROM pg_locks WHERE locktype = 'advisory' AND objid = $1", [schema.ANKERSLOT]);
+    // alleen in de eigen database: pg_locks laat ook de sloten zien van een toets die ernaast draait
+    await aanvaller.query(`SELECT pg_terminate_backend(pid) FROM pg_locks WHERE locktype = 'advisory' AND objid = $1
+      AND database = (SELECT oid FROM pg_database WHERE datname = current_database())`, [schema.ANKERSLOT]);
     return list();
   };
   await assert.rejects(anker.maakAnker({ pool, sinks, sleutels: sl, boekId: await b.klaar(), minSinks: 2 }));

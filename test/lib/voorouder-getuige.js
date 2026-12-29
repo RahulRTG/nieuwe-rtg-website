@@ -7,7 +7,7 @@
    nergens iets over, en dat hoort zo: het is geen stand die iemand omzet.
    Hoort bij test/voorouderslot.test.js. */
 'use strict';
-const fs = require('node:fs'), Module = require('node:module');
+const fs = require('node:fs'), path = require('node:path'), Module = require('node:module');
 const uit = process.env.RTG_PROEF_SLOT;
 if (!uit) throw new Error('voorouder-getuige.js zonder RTG_PROEF_SLOT: waar moet de getuigenis heen?');
 /* Elke eigen naam op de voorouder en op Object, en op de functies die daaraan hangen. */
@@ -25,10 +25,14 @@ function plaat() {
 }
 const toen = plaat();
 const dicht = () => Object.isSealed(Object.prototype) && Object.isFrozen(Object) && !('__proto__' in {});
+/* Een voorlader hoort bij de proef en niet bij het huis: deze hier, en in de CI ook die van de
+   dekkingsmeting (test/lib/dekkingsvang-kind.js). */
+const PROEF = path.join(__dirname, '..') + path.sep;
+const vanDeProef = ouder => ouder.id === 'internal/preload' || String(ouder.filename || '').startsWith(PROEF);
 const ervoor = [], echt = Module._load;
 Module._load = function (naam, ouder, ...rest) {
   const open = !dicht(), wat = echt.call(this, naam, ouder, ...rest);
-  if (open && ouder && !Module.isBuiltin(naam)) ervoor.push(naam);   // zonder ouder is het de server zelf
+  if (open && ouder && !vanDeProef(ouder) && !Module.isBuiltin(naam)) ervoor.push(naam);   // zonder ouder is het de server zelf
   return wat;
 };
 process.on('exit', () => {

@@ -19,18 +19,24 @@
       RTFoundation om aan te betalen (GIFT.md), dus de regel zegt
       `nietGeregeld` met de reden -- en niet niets.
 
+   4. DE SLOTEN ZIJN DIE VAN DE REISTERUGGAVE (29 december 2026): een passkey die
+      aan deze factuur vastzit, nooit je eigen factuur, en vanaf EUR 1.000 een
+      tweede mens die ook niet het lid zelf is.
+
    Draai los: node --test test/factuurcorrectie.test.js */
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { startServer, stop, kantoorAlsPersoon } = require('./helper');
+const { startServer, stop, kantoorKoppelBody } = require('./helper');
+const { kantoorPasskey } = require('./kantoorpasskey');
 const historischAccount = require('./lib/historisch-account');
 
 const CODE = 'RTG-OFFICE';
 const ENC_KEY = 'test-encryptiesleutel-1234567890';
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-factuurcorrectie-'));
+let mens, pk, reg;
 let srv, base, lid, gedeeld, opNaam, userId, factuur, bedragCenten, saldoNaBetaling;
 
 function api(pad, body, token) {
@@ -46,9 +52,9 @@ test.before(async () => {
   // Correctie gaat over een bestaande overeenkomst, niet over de gratis
   // registratie. Beide facturen zijn expliciete historische precondities.
   historischAccount(TMP, { name: 'Correctie Lid', email: 'corr@x.nl', phone: '0655544333', tier: 'rtg',
-    memberState: { geboren: '1985-04-04', geslacht: 'm', invoices: ['09', '10'].map(maand => ({
+    memberState: { geboren: '1985-04-04', geslacht: 'm', invoices: ['09', '10', '11'].map(maand => ({
       id: 'RTG-2026-' + maand + '-CORRECTIEPROEF', desc: 'Historische maandbijdrage lidmaatschap',
-      maand: '2026-' + maand, netto: 0, bijdrage: 78.65, btw: 13.65,
+      maand: '2026-' + maand, netto: 0, bijdrage: maand === '11' ? 1210 : 78.65, btw: maand === '11' ? 210 : 13.65,
       status: 'open', date: 'Historische termijn'
     })) } }, { encKey: ENC_KEY });
   srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP, OFFICE_CODE: CODE,
@@ -74,7 +80,14 @@ test.before(async () => {
   gedeeld = (await api('/api/office/login', { code: CODE })).body.token;
   assert.ok(gedeeld, 'de gedeelde kantoorcode werkt');
   // en een medewerker OP NAAM, via dezelfde helper als de andere kluistoetsen
-  opNaam = await kantoorAlsPersoon(base, CODE);
+  /* Toets 13: het lid werkt zelf ook op kantoor, en er is een echte collega. De rollen
+     komen VOOR de passkey van de eigenaar; daarna vraagt uitnodigen die ook. */
+  reg = (await api('/api/auth/register', { name: 'Tweede Mens', email: 'tweede' + Date.now() + '@voorbeeld.test', phone: '0612345001',
+    password: 'geheim123', geboortedatum: '1985-05-05', pasApp: 'rtg' })).body;
+  for (const t of [lid, reg.token]) assert.equal((await api('/api/account/koppel', await kantoorKoppelBody(base, t), t)).status, 200);
+  pk = kantoorPasskey(base);
+  mens = await pk.eigenaar();
+  opNaam = mens.kantoor;
   assert.ok(opNaam, 'er staat een medewerker met een eigen account in de backoffice');
 });
 test.after(() => {
@@ -84,7 +97,7 @@ test.after(() => {
 
 test('1. de heenweg loopt: een open factuur wordt betaald uit saldo', async () => {
   const open = (await invoicesVan()).filter(i => i.status === 'open');
-  assert.equal(open.length, 2, 'beide historische termijnen staan nog open');
+  assert.equal(open.length, 3, 'de drie historische termijnen staan nog open');
   factuur = open.find(i => i.id === 'RTG-2026-09-CORRECTIEPROEF');
   assert.ok(factuur);
   bedragCenten = Math.round((factuur.bijdrage || 0) * 100);
@@ -96,7 +109,7 @@ test('1. de heenweg loopt: een open factuur wordt betaald uit saldo', async () =
   saldoNaBetaling = await saldoVan();
 });
 
-/* HET LID ZELF KAN ER NIET BIJ. Deze route hangt achter officeAuth; met een
+/* HET LID ZELF KAN ER NIET BIJ. Deze route hangt achter kluisAuth; met een
    ledentoken hoort hij niet open te gaan. */
 test('2. een lid kan zijn eigen betaalde factuur niet corrigeren', async () => {
   const r = await api('/api/office/pay/factuurcorrectie',
@@ -111,7 +124,7 @@ test('3. de gedeelde kantoorcode corrigeert niet', async () => {
   const r = await api('/api/office/pay/factuurcorrectie',
     { userId, invoiceId: factuur.id, grond: 'coulance', reden: 'zomaar' }, gedeeld);
   assert.equal(r.status, 403, JSON.stringify(r.body));
-  assert.match(r.body.error, /eigen account|gedeelde kantoorcode/i, 'en het zegt waarom');
+  assert.match(r.body.error, /eigen RTG-account/, 'en het zegt waarom');
   assert.equal(await saldoVan(), saldoNaBetaling, 'en er is niets bewogen');
 });
 
@@ -130,8 +143,13 @@ test('4. zonder grond of zonder reden gebeurt er niets', async () => {
 });
 
 test('5. de correctie boekt terug, en het lid ziet zijn geld', async () => {
-  const r = await api('/api/office/pay/factuurcorrectie',
-    { userId, invoiceId: factuur.id, grond: 'niet-geleverd', reden: 'de maand is niet geleverd' }, opNaam);
+  const lijf = { userId, invoiceId: factuur.id, grond: 'niet-geleverd', reden: 'de maand is niet geleverd' };
+  const zonder = await api('/api/office/pay/factuurcorrectie', lijf, opNaam);
+  assert.equal(zonder.status, 401, 'zonder passkey gebeurt er niets: ' + JSON.stringify(zonder.body));
+  assert.equal(await saldoVan(), saldoNaBetaling, 'en er is niets bewogen');
+  const loket = '/api/office/pay/factuurcorrectie/opties';
+  const vinger = await mens.vinger(loket.slice('/api/office/'.length), { userId, invoiceId: factuur.id });
+  const r = await api('/api/office/pay/factuurcorrectie', { ...lijf, ...vinger }, opNaam);
   assert.equal(r.status, 200, JSON.stringify(r.body));
   assert.equal(r.body.teruggeboekt, bedragCenten, 'exact wat er ontvangen was gaat terug');
   assert.equal(await saldoVan(), saldoNaBetaling + bedragCenten, 'het saldo klopt op de cent');
@@ -245,4 +263,54 @@ test('11. de gronden zijn op te halen, en alleen door het kantoor', async () => 
      vraag opnieuw in code in plaats van hem hier beantwoord te vinden. */
   assert.ok(open.body.nietGebouwd && open.body.nietGebouwd['de-afdracht-terugboeken'],
     'en wat er met opzet niet bestaat staat erbij, met de reden');
+});
+
+/* DE GROTE FACTUUR. Boven de grens tekent een tweede mens; het lid zelf kan geen
+   van de twee zijn, ook niet als het lid op kantoor werkt. */
+test('12. het lid opzoeken gaat op codenaam, en alleen door een mens op naam', async () => {
+  const codenaam = (await api('/api/state', {}, lid)).body.state.user.codename;
+  assert.equal((await api('/api/office/pay/factuurcorrectie/zoek', { codenaam }, gedeeld)).status, 403);
+  assert.equal((await api('/api/office/pay/factuurcorrectie/zoek', { codenaam: 'BESTAAT-NIET' }, opNaam)).status, 404);
+  const r = await api('/api/office/pay/factuurcorrectie/zoek', { codenaam }, opNaam);
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal(r.body.userId, userId);
+  assert.deepEqual(r.body.facturen.map(f => [f.id, f.centen, f.gecorrigeerd]), [[factuur.id, bedragCenten, true]],
+    'alleen wat betaald is, met wat er al gecorrigeerd is');
+  assert.ok(!/corr@x\.nl|Correctie Lid|0655544333/.test(JSON.stringify(r.body)), 'geen naam, mail of telefoon');
+});
+
+test('13. vanaf 1.000 euro tekent een tweede mens, en nooit het lid zelf', async () => {
+  const groot = 'RTG-2026-11-CORRECTIEPROEF';
+  assert.equal((await api('/api/pay/oplaad', { centen: 121000, idem: 'corr-op' }, lid)).status, 200);
+  const betaald = await api('/api/pay/saldo', { invoiceId: groot }, lid);
+  assert.equal(betaald.status, 200, JSON.stringify(betaald.body));
+  const voor = await saldoVan();
+  const pad = '/api/office/pay/factuurcorrectie', lijf = { userId, invoiceId: groot, grond: 'dubbel', reden: 'twee keer gefactureerd' };
+
+  // het lid werkt zelf ook op kantoor (gekoppeld in test.before)
+  const lidKantoor = (await api('/api/account/start', { rol: 'kantoor' }, lid)).body.token;
+  const lidSleutel = await pk.zet(lid, 'geheim123');
+  const eigen = await api(pad, lijf, lidKantoor);
+  assert.equal(eigen.status, 403, 'nooit je eigen factuur'); assert.match(eigen.body.error, /eigen factuur/);
+  assert.equal((await api(pad + '/opties', { userId, invoiceId: groot }, lidKantoor)).status, 403);
+
+  const vraag = async () => api(pad, { ...lijf, ...await mens.vinger('pay/factuurcorrectie/opties', { userId, invoiceId: groot }) }, opNaam);
+  const een = await vraag();
+  assert.equal(een.status, 200, JSON.stringify(een.body));
+  assert.equal(een.body.needsAuth, true, 'er wacht een tweede handtekening');
+  assert.equal(await saldoVan(), voor, 'en er bewoog nog niets');
+  const dubbel = await vraag();
+  assert.equal(dubbel.status, 409, 'een tweede aanvraag voor dezelfde factuur'); assert.match(dubbel.body.error, /wacht al/);
+
+  const id = een.body.aanvraag.id, loket = '/api/office/bank/handtekening/opties';
+  const teken = async (sleutel, tok) => api('/api/office/bank/handtekening/bevestig', { id, ...await pk.ceremonie(sleutel, loket, { id }, tok) }, tok);
+  const zelf = await teken(lidSleutel, lidKantoor);
+  assert.equal(zelf.status, 403, 'het lid tekent zijn eigen teruggave niet: ' + JSON.stringify(zelf.body));
+
+  const collega = (await api('/api/account/start', { rol: 'kantoor' }, reg.token)).body.token;
+  const klaar = await teken(await pk.zet(reg.token, 'geheim123'), collega);
+  assert.equal(klaar.status, 200, JSON.stringify(klaar.body));
+  assert.equal(await saldoVan(), voor + 121000, 'een keer, op de cent');
+  const inv = (await invoicesVan()).find(i => i.id === groot);
+  assert.equal(inv.status, 'paid'); assert.equal(inv.correcties.length, 1);
 });

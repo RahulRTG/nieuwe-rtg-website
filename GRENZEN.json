@@ -572,9 +572,11 @@
       "werkplek"
     ],
     "kantoren": [
+      "accounts",
       "afdelingen",
       "aidataExport",
       "aidataOverzicht",
+      "anthropic",
       "architect",
       "assetsKantoor",
       "atelier",
@@ -606,9 +608,11 @@
       "cadeaubonBeeld",
       "cadeaubonStandZet",
       "capGezondheid",
+      "codenaamVan",
       "commercieRechten",
       "commercieRonde",
       "commercieVerrekening",
+      "corrigeerFactuur",
       "doosSleutels",
       "entiteitRekeningStand",
       "entiteitRekeningZet",
@@ -626,6 +630,7 @@
       "ideeen",
       "kantoorIntrekking",
       "kantoorUitnodiging",
+      "keyVanCodenaam",
       "kluisAuth",
       "magBoardroom",
       "magnaatLeren",
@@ -645,6 +650,7 @@
       "stad",
       "studio",
       "stuur",
+      "stuurLus",
       "tweedeHand",
       "veilig",
       "voornemens",
@@ -1410,13 +1416,9 @@
     ],
     "papieren-deur": [],
     "pay": [
-      "corrigeerFactuur",
       "factuurSaldo",
       "onboarding",
       "pay"
-    ],
-    "pay-correctie": [
-      "corrigeerFactuur"
     ],
     "pay-tegoed": [
       "pay"

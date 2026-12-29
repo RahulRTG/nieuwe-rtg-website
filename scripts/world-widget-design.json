@@ -2566,6 +2566,18 @@
     "intro": "Inloggen met uw passkey, en iemand machtigen om dat namens u te doen.",
     "shared": false
   },
+  "/apps/kantoor-geld.html": {
+    "name": "Geldherstel",
+    "type": "money",
+    "icon": "wallet",
+    "sections": [
+      "Factuur terugbetalen",
+      "Reis terugboeken",
+      "Servicekosten"
+    ],
+    "intro": "Geld van leden rechtzetten, op uw naam.",
+    "shared": false
+  },
   "/apps/kantoor.html": {
     "name": "RTG Kantoor",
     "type": "workspace",

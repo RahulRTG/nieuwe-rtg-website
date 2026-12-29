@@ -31,8 +31,8 @@ module.exports = ({ app, officeAuth, veilig, stuur, afdelingen, kern }) => {
   });
   /* DE TERUGBOEKING van een BETAALDE reis (kern/reisbureau-terugboeking.js).
 
-     Een besluit van een mens, en daarom een kantoorroute: een lid draait zijn
-     eigen betaling niet terug. Er wordt GEEN geld verplaatst -- er ontstaat een
+     Een besluit van een mens OP NAAM (kluisAuth), en daarom een kantoorroute: een lid
+     draait zijn eigen betaling niet terug, en de gedeelde code laat geen recht op geld achter. Er wordt GEEN geld verplaatst -- er ontstaat een
      teruggaveRECHT dat een mens uitvoert langs kern/pay (GELD.md), precies zoals
      bij kern/horeca/correctie.js.
 
@@ -41,8 +41,8 @@ module.exports = ({ app, officeAuth, veilig, stuur, afdelingen, kern }) => {
      economische eigenaar, zodat doorbelasting en bijdragebasis meebewegen in
      plaats van te blijven staan. `geldrijIds` laat een gedeeltelijke terugboeking
      toe; zonder dat veld gaat de hele reis terug. */
-  app.post('/api/office/reisbureau/terugboeking', officeAuth, (req, res) => {
-    const wie = kern.boardroomWie(req) || 'backoffice (gedeelde code)';
+  app.post('/api/office/reisbureau/terugboeking', kern.kluisAuth, (req, res) => {
+    const wie = req.officeKey;
     const b = req.body || {};
     const r = kern.reisbetaling.terugboeken(String(b.ref || ''), {
       reden: b.reden, geldrijIds: Array.isArray(b.geldrijIds) ? b.geldrijIds : null });

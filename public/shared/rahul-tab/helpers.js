@@ -77,6 +77,8 @@
       if (gegrond.length) return gegrond;
       return ['Wat vraagt nu aandacht?', 'Open het juiste onderdeel', 'Bereid de volgende stap voor'];
     }
+    var kantoor = window.RTGRahulSession && RTGRahulSession.vragen(window);
+    if (kantoor) return kantoor;
     var bron = c.app + c.deel;
     if (/werk|employee|personeel/i.test(bron)) return ['Bundel mijn beslissingen', 'Bereid onboarding voor', 'Wat blokkeert het team?'];
     if (/reis|living|veilig/i.test(bron)) return ['Bescherm mijn reis', 'Simuleer een verstoring', 'Wat vraagt mijn akkoord?'];

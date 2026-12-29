@@ -16,6 +16,8 @@
      terugvalcontext weg en wees actueel() het antwoord af zodra het Blikveld er
      was, terwijl er op het scherm niets veranderd was. Zonder Edge meteen. */
   function contextKlaar(){var t0=Date.now();return new Promise(function(ok){(function kijk(){if(window.RTGEdgeBlikveld||window.RTGEdgeRahulzicht||!document.getElementById('rtg-edge-2-loader-js')||Date.now()-t0>4000)return ok();setTimeout(kijk,50)})()})}
+  /* Waar het werk gebeurt, als knop: alleen een adres op dit huis. */
+  function plek(p){var oud=page.querySelector('.rtg-rahul-plek');if(oud)oud.remove();if(!p||!/^\/apps\/[a-z-]+\.html(#[a-z]+)?$/.test(p.href||''))return;var a=document.createElement('a');a.className='ds-knop rtg-rahul-plek';a.href=p.href;a.textContent=p.label;a.onclick=function(){open(false)};log.after(a)}
   async function vraag(voorstel){
     if(bezig)return false;
     bezig=true;
@@ -34,16 +36,16 @@
       voeg('user',q);
       if(window.RTGKompas)RTGKompas.denkt(true);
       voeg('rahul','Context en grenzen controleren…');
-      var token='',supplier='';
-      try{token=localStorage.getItem('rtg_member_token')||'';supplier=localStorage.getItem('rtg_sup_token')||''}catch(e){}
-      var pad=token?'/api/fluister':'/api/supplier/ai',auth=token||supplier;
+      var in_=RTGRahulSession.ingang(window),pad=in_.pad,auth=in_.auth,token=in_.wereld==='member'?auth:'',kantoor=in_.wereld==='office',nee='';
       try{
         if(!auth)throw new Error('geen sessie');
         if(window.RTGLiveTwin){RTGLiveTwin.context(c);RTGLiveTwin.denkt(true)}
-        var r=await fetch(pad,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+auth},body:JSON.stringify({q:q,context:c})});
+        var r=await fetch(pad,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+auth},body:JSON.stringify(kantoor?{q:q,context:c,pad:location.pathname}:{q:q,context:c})});
         var d=await r.json();
         await synchroniseer();
         if(sessieOwner!==eigenaar)return true;
+        /* Op kantoor zegt een weigering zelf wat er moet gebeuren (inloggen op naam). */
+        if(kantoor&&d&&d.error)nee=d.error;
         if(!r.ok||!d||d.error||d.ok===false)throw new Error('Antwoord niet geslaagd');
         historie.pop();
         if(!RTGRahulTabHelpers.actueel(c,voeg)){beslissingen().clear();return true}
@@ -51,13 +53,14 @@
         if(window.RTGLiveTwin)RTGLiveTwin.toon(d,c);
         var st=page.querySelector('[data-ai-state]'),g=window.RTGKompas&&RTGKompas.regel&&RTGKompas.regel(d);
         if(st&&d){var t=g||(d.aiBeschikbaar===false?'Handmatige werkmodus · alles blijft bruikbaar':d.modus==='lokaal'?(d.verwerking==='eigen-netwerk'?'RTG Kompas · lokaal in eigen omgeving':'RTG Kompas · eigen modelserver van RTG'):d.modus==='hybride'?'RTG Kompas · externe uitwijk zichtbaar':d.aiBeschikbaar===true?'AI ondersteund · menselijke autoriteit':'');if(t)st.innerHTML='<i></i>'+t}
-        voeg('rahul',(d&&(d.antwoord||d.reply||d.error))||'Ik kon dit nog niet afronden.',window.RTGRahulTabHelpers.noot(d));
+        voeg('rahul',(d&&(d.antwoord||d.reply||d.error))||'Ik kon dit nog niet afronden.',window.RTGRahulTabHelpers.noot(d)||(kantoor&&d.let)||void 0);
+        plek(d&&d.plek);
         if(token)RTGRahulTabHelpers.werk(d,page,token);
         beslissingen().show(d,auth,!!token,sessieOwner,c);
         if(d&&d.gedaan)page.querySelector('[data-done]').textContent='Laatste opdracht uitgevoerd en vastgelegd';
       }catch(e){
         await synchroniseer();
-        if(sessieOwner===eigenaar){historie.pop();voeg('rahul','Vrije hulp is nu niet bereikbaar. Uw werkblad, navigatie en alle handmatige functies blijven gewoon beschikbaar.')}
+        if(sessieOwner===eigenaar){historie.pop();voeg('rahul',nee||'Vrije hulp is nu niet bereikbaar. Uw werkblad, navigatie en alle handmatige functies blijven gewoon beschikbaar.')}
       }
       return true;
     }finally{

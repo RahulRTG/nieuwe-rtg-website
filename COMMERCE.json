@@ -2,14 +2,14 @@
   "uitleg": "Gemeten met scripts/commerce.js; de vraag en de methode staan in de kop van dat bestand en in COMMERCE.md par. 1. De meting is met opzet royaal: zij maakt Koopbaar rijker dan hij is, zodat een negatieve uitslag zwaar weegt. Een gedeelde NAAM is geen gedeelde BETEKENIS.",
   "vastgelegd": "2026-12-29",
   "gemeten": {
-    "bestanden": 3738,
+    "bestanden": 3760,
     "domeinenTotaal": 896,
-    "koopbareVormen": 693,
+    "koopbareVormen": 694,
     "koopbareDomeinen": 144,
     "envelopDrempel": 9,
     "envelop": 43,
     "veldenDomeineigen": 856,
-    "veldenNietEnvelop": 1160,
+    "veldenNietEnvelop": 1161,
     "gelijkendeVormparen": 20,
     "werkwoordenVolledig": 3,
     "werkwoordenOveral": 0,
@@ -73,7 +73,7 @@
     "toon": 103,
     "prijs": 49,
     "beschikbaarheid": 61,
-    "reserveer": 40,
+    "reserveer": 41,
     "bevestig": 70,
     "lever": 28,
     "annuleer": 41,
@@ -600,6 +600,28 @@
       "telt": 6
     },
     {
+      "domein": "school",
+      "heeft": {
+        "toon": true,
+        "prijs": false,
+        "beschikbaarheid": true,
+        "reserveer": true,
+        "bevestig": true,
+        "lever": true,
+        "annuleer": true,
+        "retour": false
+      },
+      "bewijs": {
+        "toon": "beeld",
+        "beschikbaarheid": "knopen",
+        "reserveer": "inhoud",
+        "bevestig": "akkoord",
+        "lever": "bezorg",
+        "annuleer": "vervalt"
+      },
+      "telt": 6
+    },
+    {
       "domein": "kern/bureau",
       "heeft": {
         "toon": true,
@@ -848,27 +870,6 @@
         "reserveer": "inhoudVan",
         "bevestig": "stuurBevestig",
         "annuleer": "intrek"
-      },
-      "telt": 5
-    },
-    {
-      "domein": "school",
-      "heeft": {
-        "toon": true,
-        "prijs": false,
-        "beschikbaarheid": true,
-        "reserveer": false,
-        "bevestig": true,
-        "lever": true,
-        "annuleer": true,
-        "retour": false
-      },
-      "bewijs": {
-        "toon": "beeld",
-        "beschikbaarheid": "knopen",
-        "bevestig": "plaats",
-        "lever": "bezorg",
-        "annuleer": "vervalt"
       },
       "telt": 5
     },

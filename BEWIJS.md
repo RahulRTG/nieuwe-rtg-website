@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3972 bestanden en 27276 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3977 bestanden en 27307 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 3972 |
-| losse beweringen (`test(...)`) | 27276 |
+| toetsbestanden | 3977 |
+| losse beweringen (`test(...)`) | 27307 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 924 |
-| **gezakt** op een mutatie (bewezen gevoelig) | 3427 |
+| **gezakt** op een mutatie (bewezen gevoelig) | 3430 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 198 |
 | alleen in de kop *genoemd*, nog niet gemeten | 27 |
-| niets van beide | 320 |
+| niets van beide | 322 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3425 bestanden, 26170 beweringen.
+3430 bestanden, 26201 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -2618,11 +2618,15 @@ toets omvalt.
 | `schoolgeld.test.js` | 9 | gezakt op `liegpoort /api/` | De enterprise-laag van RTG School, deel 3: geld en personeelszaken. De belofte die deze toets bewaakt, is de belangrijkste van de hele financiele laag: GELD RAAKT NOOIT HET ONDERWIJS. |
 | `schoolhulplijn.test.js` | 3 | gezakt op `liegpoort /api/` | RTG School golf 4: de hulplijn en de leercurve-sync -- veiligheid als een keten, zonder surveillance. De ene knop is van het kind; toestemming bepaalt wie meeleest (vertrouwelijk = alleen de mentor); en aankomende... |
 | `schoolinvoer.test.js` | 7 | gezakt op `liegpoort /api/` | Bestaand lesmateriaal invoeren (SCHOOL.md par. 17). |
+| `schoolinvoerpdf.test.js` | 10 | -- | Pdf en PowerPoint als lesmateriaal (SCHOOL.md par. 17). |
 | `schoolkoppel.test.js` | 9 | gezakt op `liegpoort /api/` | De drie punten die na de enterprise-ronde openstonden, nu gebouwd en nagetrokken: de webhookbezorging, het machtigingenregister en de anonieme tevredenheidspeiling. Wat hier bewezen wordt: - een gebeurtenis wordt... |
+| `schoolleerlijn.test.js` | 5 | gezakt op `liegpoort /api/` | RTG School: eigen leerlijnen en cursussen van een school. - een docent maakt, alleen de directie stelt vast, en op precies wat zij zag; - een klas werkt met een vastgestelde versie; een later concept verandert niets;... |
 | `schoolleerplan.test.js` | 7 | gezakt op `liegpoort /api/` | RTG School: het leerplan nagekeken (kern/leerplan.js). De eis van de opdracht was: ontbrekende leerdoelen AANTOONBAAR herkennen, en een kenniswijziging herleiden naar elke geraakte activiteit. |
 | `schoollesruimte.test.js` | 17 | gezakt op `liegpoort /api/` | RTG School: lesmodules, inleveropdrachten en de voorwaarden bij een toets. Wat hier hard wordt gemaakt: - het cijfer is van de leraar, en bijstellen vervangt in plaats van erbij; - anoniem is anoniem: geen naam en... |
+| `schoolmeelezen.test.js` | 3 | gezakt op `liegpoort /api/` | RTG School: een collega leest een lesmodule mee. - niemand keurt zijn eigen les goed, ook niet met een andere klas ernaast; - een oordeel hoort bij de tekst die gelezen is, en vervalt bij een wijziging; - verplicht... |
 | `schoolniveau.test.js` | 3 | gezakt op `liegpoort /api/` | RTF School: het niveau van een klas komt van de officiele ladder. Een klas had alleen een vrije naam ("3B", "Meester Jan"), en die naam ging als "niveau" de AI-bijles in en liet de toets-bibliotheek aan elke leraar... |
 | `schoolofficieel.test.js` | 7 | gezakt op `liegpoort /api/` | RTG School: officiele eisen, de kwalificatieproef (SCHOOL.md par. 19). |
+| `schoolopname.test.js` | 4 | gezakt op `liegpoort /api/` | RTG School: geluid en video bij een inleveropdracht. De bestanden hieronder zijn kleine echte opnames (een toon, een testbeeld), gemaakt met ffmpeg, met een titel, een opmerking en een plaats erin verstopt. |
 | `schoolpeiling.test.js` | 7 | gezakt op `liegpoort /api/` | DE SCHOOLPEILING IS ANONIEM, OOK VOOR WIE DE OPSLAG LEEST (audit by-pattern-c4). De antwoorden en de merken van wie meedeed groeiden gelijk op: het derde merk hoorde bij het derde antwoord. |
 | `schoolpersoneelregistratie.test.js` | 6 | gezakt op `liegpoort /api/` | De personeelsdeur van RTF School: alleen de directie nodigt uit, de link bewijst toegang tot het persoonlijke schoolmailadres en ieder geheim werkt precies een keer. De test kijkt ook naar de levensloop: rollen staan... |
 | `schoolrest.test.js` | 10 | gezakt op `liegpoort /api/` | De achttien schoolroutes die na de enterprise-ronde nooit door een toets werden aangeraakt. WAAROM DIT BESTAND ER IS. |
@@ -2630,6 +2634,7 @@ toets omvalt.
 | `schooltaal.test.js` | 3 | gezakt op `liegpoort /api/` | RTF School, de tweetalige klasgenoot: een kind uit het buitenland ziet de klas in de eigen taal EN in het Nederlands (de taal die het erbij leert). |
 | `schooltoets.test.js` | 3 | gezakt op `liegpoort /api/` | RTF School x leerstof-motor: de leraar vinkt leerdoelen aan en heeft een SO/proefwerk/examen klaar (verse opgaven per leerling, server kijkt na, geen goed/fout-verklikker halverwege), een MO geeft de leraar de vragen... |
 | `schoolverbonden.test.js` | 3 | gezakt op `liegpoort /api/` | RTF School, de verbonden klas: het lerarenteam (max drie vast), de waarnemer die een klas van een collega overneemt, de online les voor thuiswerken, en huiswerk dat aan een leerdoel hangt en zichzelf afvinkt als het... |
+| `schoolvragenbank.test.js` | 9 | -- | De eigen vragenbank en het invoeren van toetsvragen (SCHOOL.md par. 17). |
 | `schorspoort-spelling.test.js` | 5 | gezakt op `liegpoort /api/` | DE SCHORSPOORT KENT ELKE SPELLING DIE DE ROUTER KENT (N26 van de V1-audit). De schorspoort (server/middleware/schorspoort.js) weigert een SCHRIJVENDE aanroep op een route die in VERTROUWEN.json `geschorst` heet. |
 | `schorspoort.test.js` | 7 | gezakt op `&&->||#0` | DE SCHORSPOORT, NAGETROKKEN. Een route waarvan het register zegt "geschorst" trekt zich terug voor schrijven, en voor niets anders: lezen blijft open, andere routes blijven open, en de poort kan alleen dichthouden --... |
 | `schrijfanalyse.test.js` | 10 | gezakt op `===->!==#0` | DE SCHRIJFANALYSE -- en vooral: waar hij NIET 'nee' mag zeggen. Deze analyse is een VETO en geen certificaat (zie de kop van scripts/schrijfanalyse.js). |

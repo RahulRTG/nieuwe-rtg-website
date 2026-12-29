@@ -2,15 +2,15 @@
   "uitleg": "Gemeten met scripts/objectmodel.js; de vraag en de methode staan in de kop van dat bestand en in DEVELOPERCLOUD.md par. 2. Een gedeelde NAAM is geen gedeelde BETEKENIS: dit wijst kandidaten aan, een mens beslist.",
   "vastgelegd": "2026-12-29",
   "gemeten": {
-    "bestanden": 3738,
-    "vormen": 2380,
-    "velden": 3146,
-    "modules": 1273,
+    "bestanden": 3760,
+    "vormen": 2390,
+    "velden": 3157,
+    "modules": 1278,
     "domeinen": 393,
     "envelopDrempel": 24,
     "envelop": 36,
-    "veldenDomeineigen": 2081,
-    "veldenGedeeldVanafVier": 350,
+    "veldenDomeineigen": 2086,
+    "veldenGedeeldVanafVier": 352,
     "gelijkendeVormparen": 97
   },
   "envelop": [
@@ -209,6 +209,18 @@
       ]
     },
     {
+      "veld": "vraag",
+      "domeinen": 17,
+      "waar": [
+        "kern/aanmeldingen",
+        "kern/beraad",
+        "kern/command",
+        "kern/commerce",
+        "kern/leren",
+        "kern/livinglab"
+      ]
+    },
+    {
       "veld": "icon",
       "domeinen": 17,
       "waar": [
@@ -266,18 +278,6 @@
         "kern/commerce",
         "kern/koppel",
         "kern/levensband"
-      ]
-    },
-    {
-      "veld": "vraag",
-      "domeinen": 16,
-      "waar": [
-        "kern/aanmeldingen",
-        "kern/beraad",
-        "kern/command",
-        "kern/commerce",
-        "kern/leren",
-        "kern/livinglab"
       ]
     },
     {
@@ -362,6 +362,18 @@
         "kern/command",
         "kern/commercie",
         "kern/concern"
+      ]
+    },
+    {
+      "veld": "opties",
+      "domeinen": 15,
+      "waar": [
+        "kern/autoverkoop",
+        "kern/commerce",
+        "kern/concern",
+        "kern/eten",
+        "kern/gast",
+        "kern/horeca"
       ]
     },
     {
@@ -482,18 +494,6 @@
         "kern/command",
         "kern/concern",
         "kern/leerhuis"
-      ]
-    },
-    {
-      "veld": "opties",
-      "domeinen": 14,
-      "waar": [
-        "kern/autoverkoop",
-        "kern/commerce",
-        "kern/concern",
-        "kern/eten",
-        "kern/gast",
-        "kern/horeca"
       ]
     },
     {

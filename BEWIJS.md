@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4040 bestanden en 27891 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4042 bestanden en 27901 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,10 +12,10 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 4040 |
-| losse beweringen (`test(...)`) | 27891 |
+| toetsbestanden | 4042 |
+| losse beweringen (`test(...)`) | 27901 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 927 |
-| **gezakt** op een mutatie (bewezen gevoelig) | 3680 |
+| **gezakt** op een mutatie (bewezen gevoelig) | 3682 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 228 |
 | alleen in de kop *genoemd*, nog niet gemeten | 5 |
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3480 bestanden, 26769 beweringen.
+3481 bestanden, 26778 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -713,7 +713,7 @@ toets omvalt.
 | `correlatie.test.js` | 5 | gezakt op `!==->===#0` | DE CORRELATIE MAAKT DE SERVER (Fase 2, besluit B1a; server/lib/correlatie.js). Een X-Request-Id van de client werd ongetoetst de correlatie van het verzoek, in elke lengte -- en die correlatie is een SLEUTEL: de... |
 | `cpu-profile-hook.test.js` | 6 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `crashas.test.js` | 11 | gezakt op `===->!==#0` | DE CRASH-AS-CLASSIFICATIE -- wat er hier bewaakt wordt, en waarom. scripts/crashas.js beantwoordt per geldroute en per crashgrens de vraag of die grens er WERKELIJK is. |
-| `crashproef.test.js` | 36 | gezakt op `===->!==#0` | DE CRASHPROEF -- wat hier bewaakt wordt, en waarom juist dit. scripts/crashproef.js doet een dure meting: hij laat per geldroute het proces sterven op een crashgrens en kijkt wat er van de uitkomst overblijft. |
+| `crashproef.test.js` | 36 | gezakt op `voorwaarde-omkeren#0` | DE CRASHPROEF -- wat hier bewaakt wordt, en waarom juist dit. scripts/crashproef.js doet een dure meting: hij laat per geldroute het proces sterven op een crashgrens en kijkt wat er van de uitkomst overblijft. |
 | `crashtaxonomie.test.js` | 8 | gezakt op `===->!==#0` | DE CRASH-TAXONOMIE -- drie contracten, zes grenzen, en geen afronding. "Overleeft route X een crash?" geeft EEN antwoord op drie vragen die verschillende dingen beloven. |
 | `creator-groei.test.js` | 10 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `creator-lid.test.js` | 5 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
@@ -2657,6 +2657,7 @@ toets omvalt.
 | `schoollestekst.test.js` | 3 | gezakt op `liegpoort /api/` | RTG School leest een tekst uit LibraryOS in een les. Wat hier hard wordt gemaakt: - zonder toestemming van elke rechthebbende komt er geen vrijgave, en een recht voor een Academy telt niet voor een school; - een... |
 | `schoolmeelezen.test.js` | 3 | gezakt op `liegpoort /api/` | RTG School: een collega leest een lesmodule mee. - niemand keurt zijn eigen les goed, ook niet met een andere klas ernaast; - een oordeel hoort bij de tekst die gelezen is, en vervalt bij een wijziging; - verplicht... |
 | `schoolniveau.test.js` | 3 | gezakt op `liegpoort /api/` | RTF School: het niveau van een klas komt van de officiele ladder. Een klas had alleen een vrije naam ("3B", "Meester Jan"), en die naam ging als "niveau" de AI-bijles in en liet de toets-bibliotheek aan elke leraar... |
+| `schooloefenbedrijf.test.js` | 9 | gezakt op `liegpoort /api/` | RTG School: het oefenbedrijf. Eerst de rekenregels, daarna een klas op een echte server: groepen, narekenen, geld bijlenen, sluiten en een herstart. |
 | `schoolofficieel.test.js` | 8 | gezakt op `liegpoort /api/` | RTG School: officiele eisen, de kwalificatieproef (SCHOOL.md par. 19). |
 | `schoolopname.test.js` | 6 | gezakt op `liegpoort /api/` | RTG School: geluid en video bij een inleveropdracht. De bestanden hieronder zijn kleine echte opnames (een toon, een testbeeld), gemaakt met ffmpeg, met een titel, een opmerking en een plaats erin verstopt. |
 | `schoolpeiling.test.js` | 7 | gezakt op `liegpoort /api/` | DE SCHOOLPEILING IS ANONIEM, OOK VOOR WIE DE OPSLAG LEEST (audit by-pattern-c4). De antwoorden en de merken van wie meedeed groeiden gelijk op: het derde merk hoorde bij het derde antwoord. |
@@ -3520,7 +3521,7 @@ toets omvalt.
 
 ## Schermtoetsen (`npm run e2e`, met een browser)
 
-560 bestanden, 1122 beweringen.
+561 bestanden, 1123 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3960,6 +3961,7 @@ toets omvalt.
 | `schil-taal.e2e.js` | 4 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `schoolcasus.e2e.js` | 1 | gezakt op `liegpoort /api/` | RTG School: een praktijkcasus schrijven in het formulier van de leraar en hem spelen als leerling, op een groot en een klein scherm. De regels staan in schoolcasus.test.js. |
 | `schoolgesproken.e2e.js` | 1 | gezakt op `liegpoort /api/` | RTG School: gesproken feedback van begin tot eind, met een echte opname uit de nepcamera van Chromium. De leraar spreekt in, de leerling hoort niets tot het oordeel vastligt, en daarna staat er ook in woorden wat er... |
+| `schooloefenbedrijf.e2e.js` | 1 | gezakt op `liegpoort /api/` | RTG School: het oefenbedrijf op het scherm, op een groot en een klein scherm. De leraar zet het klaar, een leerling speelt, rekent, raakt zonder geld en leent bij. |
 | `schoolwatals.e2e.js` | 1 | gezakt op `liegpoort /api/` | RTG School: het bestuur rekent een verandering door, op het scherm zelf. De directie ziet het in haar centrum, een medewerker met de bestuursrol in de eigen werkruimte, en een leraar nergens. |
 | `schuif.e2e.js` | 1 | gezakt op `liegpoort /api/` | GEEN SCHERM SCHUIFT ZIJWAARTS. Waarom deze toets bestaat. |
 | `servicebel.e2e.js` | 10 | gezakt op `liegpoort /api/` | BELLEN MET RTG -- de twee schermen. De routes waren al beproefd; deze toetsen gaan over wat een mens ziet en kan. |

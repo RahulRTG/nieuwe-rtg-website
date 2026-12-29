@@ -2,18 +2,18 @@
   "uitleg": "Gemeten met scripts/commerce.js; de vraag en de methode staan in de kop van dat bestand en in COMMERCE.md par. 1. De meting is met opzet royaal: zij maakt Koopbaar rijker dan hij is, zodat een negatieve uitslag zwaar weegt. Een gedeelde NAAM is geen gedeelde BETEKENIS.",
   "vastgelegd": "2026-12-29",
   "gemeten": {
-    "bestanden": 3822,
-    "domeinenTotaal": 912,
-    "koopbareVormen": 702,
-    "koopbareDomeinen": 145,
+    "bestanden": 3842,
+    "domeinenTotaal": 915,
+    "koopbareVormen": 705,
+    "koopbareDomeinen": 147,
     "envelopDrempel": 9,
     "envelop": 41,
-    "veldenDomeineigen": 860,
-    "veldenNietEnvelop": 1171,
+    "veldenDomeineigen": 859,
+    "veldenNietEnvelop": 1177,
     "gelijkendeVormparen": 20,
     "werkwoordenVolledig": 4,
     "werkwoordenOveral": 0,
-    "werkwoordCombinaties": 46,
+    "werkwoordCombinaties": 47,
     "wagenVormen": 39,
     "wagenVormenUniek": 36,
     "wagenDomeinen": 22,
@@ -69,10 +69,10 @@
   ],
   "perWerkwoord": {
     "toon": 102,
-    "prijs": 51,
+    "prijs": 52,
     "beschikbaarheid": 62,
     "reserveer": 41,
-    "bevestig": 71,
+    "bevestig": 72,
     "lever": 29,
     "annuleer": 41,
     "retour": 12
@@ -1735,6 +1735,24 @@
       "telt": 2
     },
     {
+      "domein": "kern/oefenbedrijf",
+      "heeft": {
+        "toon": false,
+        "prijs": true,
+        "beschikbaarheid": false,
+        "reserveer": false,
+        "bevestig": true,
+        "lever": false,
+        "annuleer": false,
+        "retour": false
+      },
+      "bewijs": {
+        "prijs": "inkoopPrijs",
+        "bevestig": "inkoopPrijs"
+      },
+      "telt": 2
+    },
+    {
       "domein": "kern/rechterhand",
       "heeft": {
         "toon": true,
@@ -2606,6 +2624,21 @@
     },
     {
       "domein": "kern/move",
+      "heeft": {
+        "toon": false,
+        "prijs": false,
+        "beschikbaarheid": false,
+        "reserveer": false,
+        "bevestig": false,
+        "lever": false,
+        "annuleer": false,
+        "retour": false
+      },
+      "bewijs": {},
+      "telt": 0
+    },
+    {
+      "domein": "kern/oefenbedrijf-soorten",
       "heeft": {
         "toon": false,
         "prijs": false,

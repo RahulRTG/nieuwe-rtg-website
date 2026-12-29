@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-29T21:39:17.047Z",
-  "commit": "75cb65ac8",
+  "op": "2026-12-29T23:57:07.320Z",
+  "commit": "5b4faff37",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -830,13 +830,28 @@
     "server/kern/berichten/vergeten.js",
     "server/kern/beroepenbieb/data.js",
     "server/kern/beroepenbieb/index.js",
+    "server/kern/beroepenbieb/lessen-afbouw.js",
     "server/kern/beroepenbieb/lessen-bouw.js",
+    "server/kern/beroepenbieb/lessen-dieren.js",
+    "server/kern/beroepenbieb/lessen-gasten.js",
     "server/kern/beroepenbieb/lessen-geld-mensen.js",
+    "server/kern/beroepenbieb/lessen-geldzaken.js",
+    "server/kern/beroepenbieb/lessen-grens.js",
     "server/kern/beroepenbieb/lessen-groen.js",
     "server/kern/beroepenbieb/lessen-handel-advies.js",
+    "server/kern/beroepenbieb/lessen-hout-energie.js",
+    "server/kern/beroepenbieb/lessen-infra.js",
     "server/kern/beroepenbieb/lessen-installatie.js",
+    "server/kern/beroepenbieb/lessen-land.js",
+    "server/kern/beroepenbieb/lessen-leiden.js",
+    "server/kern/beroepenbieb/lessen-media.js",
     "server/kern/beroepenbieb/lessen-metaal.js",
     "server/kern/beroepenbieb/lessen-ondernemen.js",
+    "server/kern/beroepenbieb/lessen-online.js",
+    "server/kern/beroepenbieb/lessen-raad.js",
+    "server/kern/beroepenbieb/lessen-techniek.js",
+    "server/kern/beroepenbieb/lessen-voertuigen.js",
+    "server/kern/beroepenbieb/lessen-zaak.js",
     "server/kern/beschermstand-lijst.js",
     "server/kern/beschermstand.js",
     "server/kern/beschermzaak/deurstand.js",
@@ -2688,6 +2703,9 @@
     "server/kern/objectlaag/persoon.js",
     "server/kern/objectlaag/samen.js",
     "server/kern/ochtendkaart.js",
+    "server/kern/oefenbedrijf-beeld.js",
+    "server/kern/oefenbedrijf-soorten.js",
+    "server/kern/oefenbedrijf.js",
     "server/kern/office.js",
     "server/kern/office/basis.js",
     "server/kern/office/delen.js",
@@ -4392,6 +4410,7 @@
     "server/lib/mutatiecontracten-neiging.js",
     "server/lib/mutatiecontracten-network.js",
     "server/lib/mutatiecontracten-objectronde.js",
+    "server/lib/mutatiecontracten-oefenbedrijf.js",
     "server/lib/mutatiecontracten-officeformaten.js",
     "server/lib/mutatiecontracten-onderwijs.js",
     "server/lib/mutatiecontracten-ontmoeting-sos.js",
@@ -5603,6 +5622,8 @@
     "server/school/lesmateriaal.js",
     "server/school/lestekst.js",
     "server/school/machtiging.js",
+    "server/school/oefenbedrijf-leerling.js",
+    "server/school/oefenbedrijf.js",
     "server/school/omroep.js",
     "server/school/opdracht-bijlage-toon.js",
     "server/school/opdracht-bijlage.js",
@@ -7121,9 +7142,9 @@
  },
  "grens": "Een verschil is pas een TEGENSPRAAK als beide betrokken bestanden stilstaan sinds het stempel van het andere register. Verschilt de leeftijd, dan vergelijk je twee momenten -- dat wordt hier apart geteld en nooit als tegenspraak gepresenteerd.",
  "gemeten": {
-  "routerRoutes": 5843,
+  "routerRoutes": 5854,
   "routerRoutesZonderBestand": 4,
-  "routerRoutesMetBestand": 5839,
+  "routerRoutesMetBestand": 5850,
   "bronRoutesMetBestand": 5360,
   "beideKennen": 5025,
   "gelijk": 5025,
@@ -7131,9 +7152,9 @@
   "waarvanVerouderd": 0,
   "waarvanTegenspraak": 0,
   "waarvanNietVastTeStellen": 0,
-  "alleenRouter": 814,
+  "alleenRouter": 825,
   "alleenBron": 335,
-  "toetsbaarPct": 86.1
+  "toetsbaarPct": 85.9
  },
  "verschillen": [],
  "alleenRouterVoorbeeld": [
@@ -8404,6 +8425,17 @@
   "POST /api/foundation/school/module/zet",
   "POST /api/foundation/school/nieuwsbrief",
   "POST /api/foundation/school/nieuwsbrief/lijst",
+  "POST /api/foundation/school/oefenbedrijf/bedrijf",
+  "POST /api/foundation/school/oefenbedrijf/begin",
+  "POST /api/foundation/school/oefenbedrijf/leen",
+  "POST /api/foundation/school/oefenbedrijf/lijst",
+  "POST /api/foundation/school/oefenbedrijf/maak",
+  "POST /api/foundation/school/oefenbedrijf/mijn",
+  "POST /api/foundation/school/oefenbedrijf/reken",
+  "POST /api/foundation/school/oefenbedrijf/stel",
+  "POST /api/foundation/school/oefenbedrijf/terugblik",
+  "POST /api/foundation/school/oefenbedrijf/week",
+  "POST /api/foundation/school/oefenbedrijf/weg",
   "POST /api/foundation/school/ontruiming",
   "POST /api/foundation/school/opdracht/beoordeel",
   "POST /api/foundation/school/opdracht/bijlage/kies",
@@ -19915,6 +19947,72 @@
    "samengesteld": false
   },
   {
+   "route": "POST /api/foundation/school/oefenbedrijf/bedrijf",
+   "bestand": "server/school/oefenbedrijf.js",
+   "regel": 71,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/foundation/school/oefenbedrijf/begin",
+   "bestand": "server/school/oefenbedrijf-leerling.js",
+   "regel": 36,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/foundation/school/oefenbedrijf/leen",
+   "bestand": "server/school/oefenbedrijf.js",
+   "regel": 91,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/foundation/school/oefenbedrijf/lijst",
+   "bestand": "server/school/oefenbedrijf.js",
+   "regel": 47,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/foundation/school/oefenbedrijf/maak",
+   "bestand": "server/school/oefenbedrijf.js",
+   "regel": 55,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/foundation/school/oefenbedrijf/mijn",
+   "bestand": "server/school/oefenbedrijf-leerling.js",
+   "regel": 31,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/foundation/school/oefenbedrijf/reken",
+   "bestand": "server/school/oefenbedrijf-leerling.js",
+   "regel": 65,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/foundation/school/oefenbedrijf/stel",
+   "bestand": "server/school/oefenbedrijf.js",
+   "regel": 79,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/foundation/school/oefenbedrijf/terugblik",
+   "bestand": "server/school/oefenbedrijf-leerling.js",
+   "regel": 73,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/foundation/school/oefenbedrijf/week",
+   "bestand": "server/school/oefenbedrijf-leerling.js",
+   "regel": 46,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/foundation/school/oefenbedrijf/weg",
+   "bestand": "server/school/oefenbedrijf.js",
+   "regel": 99,
+   "samengesteld": false
+  },
+  {
    "route": "POST /api/foundation/school/ontruiming",
    "bestand": "server/school/veiligheid-incident.js",
    "regel": 93,
@@ -19971,13 +20069,13 @@
   {
    "route": "POST /api/foundation/school/opdracht/inzending",
    "bestand": "server/school/opdracht.js",
-   "regel": 109,
+   "regel": 106,
    "samengesteld": false
   },
   {
    "route": "POST /api/foundation/school/opdracht/lijst",
    "bestand": "server/school/opdracht.js",
-   "regel": 98,
+   "regel": 95,
    "samengesteld": false
   },
   {
@@ -20049,13 +20147,13 @@
   {
    "route": "POST /api/foundation/school/opdracht/sluit",
    "bestand": "server/school/opdracht.js",
-   "regel": 137,
+   "regel": 134,
    "samengesteld": false
   },
   {
    "route": "POST /api/foundation/school/opdracht/uitstel",
    "bestand": "server/school/opdracht.js",
-   "regel": 124,
+   "regel": 121,
    "samengesteld": false
   },
   {

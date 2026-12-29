@@ -1577,3 +1577,11 @@ verband. Zie `.release/cure/portfolio-*.json` en `portfolio-final-tests.tap`.
 Er is geen tweede schuldregister, reparatie-uitvoerder of productruntime
 bijgekomen. Algemene portfolio-optimalisatie en onafhankelijke kwalificatie
 blijven open; lokale toetsuitslagen vervangen geen kandidaatvoorbereiding of CI.
+
+
+De bestaande gerichte mutatiemotor kwalificeert de prioriteitsbewaking op
+`95cb8347c`: 33 proeven groen, twee asserties rood bij het uitschakelen van
+prioriteitsovererving, en na herstel opnieuw 33 groen, zonder skips of timeouts.
+`MUTATIES.json` en `../cure-portfolio-proof/` bewaren de exacte bron-, toets- en
+runtimebinding. Dit bewijst gevoeligheid voor deze fout, niet de juistheid van
+de door een gebruiker verklaarde prioriteiten of afhankelijkheden.

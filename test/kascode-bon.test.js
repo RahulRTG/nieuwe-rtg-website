@@ -88,23 +88,31 @@ test('zolang een betaling loopt, blijft een ander eraf; wie haar overneemt, heef
 test('maakt een andere verkoop de betaling af, dan is die andere daar niet mee betaald', async () => {
   const o = await hangt(); o.later();
   const r = await o.int(TWEE);
-  assert.deepEqual([r.ok, r.status, r.bon, (await o.vanBon()).ok, geboekt(o.w)], [undefined, 404, BON, true, 1]);
+  assert.deepEqual([r.ok, r.status, (await o.vanBon()).ok, geboekt(o.w)], [undefined, 404, true, 1]);
   const m = await hangt(); m.later();   // en ook niet als hij onderweg wordt ingehaald
   const verder = await traag(m, 'tussen', TWEE); m.later();
   assert.equal((await m.int()).ok, true);
   const u = await verder();
-  assert.deepEqual([u.ok, u.status, u.bon, geboekt(m.w)], [undefined, 404, BON, 1]);
+  assert.deepEqual([u.ok, u.status, geboekt(m.w)], [undefined, 404, 1]);
 });
 
 test('uit welke potjes het komt, ligt vast voor er geld beweegt; en half geboekt is nog niet klaar', async () => {
   const o = await hangt({ delen: DELEN });   // het eerste potje is geboekt, en het antwoord viel weg
-  o.w.stuk.samen = { ok: true, delen: [{ rek: 'lid:A', centen: 700, eigen: true }] };   // nu zou het anders vallen
+  o.w.stuk.samen = { status: 402, error: 'Onvoldoende saldo.' };   // nu zou het niet meer passen
   o.later();
   let n = 0; o.w.stuk.tussen = () => { if (++n === 3) throw new Error('verbinding weg'); };   // kijken, potje een, potje twee
   assert.deepEqual([await o.naloop(), rij(o.w).stand], [{ bezig: true }, 'claimend']);
   o.w.stuk.tussen = null; o.later();
   assert.equal((await o.naloop()).ok, true);
   assert.deepEqual([o.w.saldi()['budget:X'], o.w.saldi()['lid:A'], o.w.saldi()['partner:' + Z], o.w.data.betaaldienstFees.length], [0, 20000 - 400, 700 - 17, 1]);
+});
+
+test('stelden twee pogingen het anders samen, dan geldt wat er het eerst vastlag', async () => {
+  const o = await opzet({ delen: DELEN }), verder = await traag(o, 'opladen');
+  o.later();
+  o.w.stuk.samen = { ok: true, delen: [{ rek: 'lid:A', centen: 700, eigen: true }] }; o.w.stuk.crash = true;
+  assert.equal((await o.int()).status, 503);
+  assert.deepEqual([(await verder()).ok, geboekt(o.w), o.w.saldi()['budget:X'], o.w.saldi()['lid:A']], [true, 1, 300, 20000 - 700]);
 });
 
 test('kan het bedrag niet worden samengesteld of bijgeladen, dan gaat de code terug naar het lid', async () => {
@@ -117,12 +125,10 @@ test('kan het bedrag niet worden samengesteld of bijgeladen, dan gaat de code te
   }
 });
 
-test('een gebruikte code noemt haar bon alleen aan de zaak van die bon', async () => {
+test('wie een gebruikte code nog eens probeert, hoort niet waarvoor zij gebruikt is', async () => {
   const o = await opzet(); await o.int();
-  assert.deepEqual(await o.w.kassa.kasKijk({ supplierCode: Z, code: o.code, centen: 900 }), { status: 404, error: 'Deze betaalcode is niet (meer) geldig.', bon: BON });
-  assert.equal((await o.w.kassa.kasKijk({ supplierCode: 'ANDER', code: o.code, centen: 900 })).bon, undefined);
-  assert.equal((await o.int({ bon: 'bon-2', idem: 'bon-2', supplierCode: 'ANDER' })).bon, undefined);
-  assert.equal((await o.int({ bon: 'bon-2', idem: 'bon-2' })).bon, BON);
+  const nee = { status: 404, error: 'Deze betaalcode is niet (meer) geldig.' };
+  assert.deepEqual([await o.w.kassa.kasKijk({ supplierCode: Z, code: o.code, centen: 900 }), await o.int(TWEE)], [nee, nee]);
 });
 
 test('kijken verandert niets, en zegt van wie de code is of waarom het niet kan', async () => {

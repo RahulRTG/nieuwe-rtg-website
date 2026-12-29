@@ -9,8 +9,6 @@
 
 const LEASE_MS = 60000;
 const NIET = { status: 404, error: 'Deze betaalcode is niet (meer) geldig.' };
-// de zaak zelf hoort erbij voor welke bon een code gebruikt is, een ander niet
-const gebruikt = (r, zaak) => (r.claim && r.claim.bon && r.claim.supplierCode === zaak ? { ...NIET, bon: r.claim.bon } : NIET);
 
 module.exports = ({ bak, crypto, nu, schoon, vrijgavePoort }) => {
   const { transactie, zoek, reden, bearer, afdruk, kopie, iso } = bak;
@@ -29,10 +27,10 @@ module.exports = ({ bak, crypto, nu, schoon, vrijgavePoort }) => {
       if (r.claim) {
         const zelfde = r.claim.supplierCode === supplierCode && r.claim.soort === soort &&
           ((!!bon && r.claim.bon === bon) || (!!idemHash && bearer.zelfdeHash(r.claim.idem_hash, idemHash)));
-        if (r.stand !== 'claimend') return zelfde ? { klaar: kopie(r.uitkomst) } : { fout: gebruikt(r, supplierCode) };
+        if (r.stand !== 'claimend') return zelfde ? { klaar: kopie(r.uitkomst) } : { fout: NIET };
         if (Date.parse(r.claim.lease_tot) > nu())
           return { fout: zelfde ? { status: 409, code: 'KASCODE_BEZIG',
-            error: 'Deze betaling wordt nog verwerkt. Probeer het zo met dezelfde sleutel opnieuw.' } : gebruikt(r, supplierCode) };
+            error: 'Deze betaling wordt nog verwerkt. Probeer het zo met dezelfde sleutel opnieuw.' } : NIET };
         r.claim.lease_tot = iso(nu() + LEASE_MS);
         return { r: kopie(r), vreemd: !zelfde };
       }
@@ -72,9 +70,9 @@ module.exports = ({ bak, crypto, nu, schoon, vrijgavePoort }) => {
 
   /* KIJKEN VERANDERT NIETS. `kijk`: wat zou claimen van deze code vinden, en van wie is zij? `vanBon`: de uitkomst van de
      betaling van deze bon, `{ bezig, van }` zolang die niet vaststaat, of `{}`: er is niets voor geboekt. */
-  const kijk = ({ code, supplierCode, centen }) => transactie(bron => {
+  const kijk = ({ code, centen }) => transactie(bron => {
     const r = zoek(bron, code);
-    return !r ? NIET : r.claim ? gebruikt(r, supplierCode) : keur(r, centen) || { ok: true, van: r.codenaam };
+    return !r || r.claim ? NIET : keur(r, centen) || { ok: true, van: r.codenaam };
   });
   const vanBon = ({ supplierCode, bon }) => transactie(bron => {
     const r = metBon(bron, supplierCode, bon);
@@ -83,4 +81,4 @@ module.exports = ({ bak, crypto, nu, schoon, vrijgavePoort }) => {
 
   return { claimen, opClaim, alKlaar, geefVrij, kijk, vanBon };
 };
-Object.assign(module.exports, { LEASE_MS, NIET, gebruikt });
+Object.assign(module.exports, { LEASE_MS, NIET });

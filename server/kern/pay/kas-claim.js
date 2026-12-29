@@ -23,7 +23,7 @@
 'use strict';
 
 const maakBezit = require('./kas-bezit');
-const { LEASE_MS, NIET, gebruikt } = maakBezit;
+const { LEASE_MS, NIET } = maakBezit;
 
 module.exports = ({ bak, crypto, nu, stelSamen, zorgSaldo, rekPartner, betaalDelen, eersteGeboekt, weigering, waarde, schoon, vrijgavePoort }) => {
   const { afdruk } = bak;
@@ -94,9 +94,9 @@ module.exports = ({ bak, crypto, nu, stelSamen, zorgSaldo, rekPartner, betaalDel
     const uitkomst = Object.assign({}, u, voor.uitkomst || {});
     const af = await opClaim(r, x => { x.stand = r.claim.soort === 'vooraf' ? 'vooraf' : 'betaald';
       x.uitkomst = uitkomst; return true; });
-    if (!af) return (!vreemd && await alKlaar(r)) || gebruikt(r, args.supplierCode);
+    if (!af) return (!vreemd && await alKlaar(r)) || NIET;
     const na = stappen.na ? await stappen.na(r, uitkomst, voor) : {};
-    if (vreemd) return gebruikt(r, args.supplierCode);
+    if (vreemd) return NIET;
     return Object.assign({}, uitkomst, na || {});
   }
 

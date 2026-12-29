@@ -52,6 +52,14 @@
        laatste bladen (shared/command/geheugen.js); zonder deze regel zou de
        volgende mens op een gedeeld toestel de titels van de vorige zien. */
     try { localStorage.removeItem('rtg_cmd_bladen'); } catch(e){}
+    /* EN ZIJN WERK GAAT MEE DE DEUR UIT. Uitloggen wiste alleen de ledensleutel.
+       Wie op hetzelfde toestel ook in de kassa, de leveranciersapp, het kantoor
+       of de werkruimte was ingelogd, liet die sessies staan: de volgende mens
+       op een gedeeld toestel opende /apps/personeel.html en zat erin, op naam
+       van de vorige. De lijst staat in shared/adaptief/register.js; de test
+       test/uitloggen-werksleutels.test.js houdt de twee gelijk. */
+    ['rtg_pda_token', 'rtg_pda_code', 'rtg_sup_token', 'rtg_sup_station', 'rtg_office_token', 'rtg_werk_sessie']
+      .forEach(function(k){ try { localStorage.removeItem(k); } catch(e){} });
     location.reload();
   }
 

@@ -12,6 +12,16 @@ Node v24.18.0, macOS arm64. Geen push, merge of productieactie.
 
 ### Formulieruitslagen en de CI-blokkade
 
+Voorbereiding op `feb2697b8`: alle achttien broncontroles geslaagd. De
+registerronde is gezakt: 823 tests in de batch, 802 geslaagd, 21 gefaald;
+twee afzonderlijke reeksen 9/9 en 8/8. Expliciete ENOSPC, SQLite I/O-fouten
+en een afgebroken testproces maken dit geen volledige validatie. Daarnaast
+was LOOP-FABRIC-COVERAGE.json achterhaald door verplaatste bronverwijzingen
+en de formulierpoort. Via de eigenaar geregenereerd; 27 gerichte registertests
+daarna groen, nul skips. Geen herclassificatie van de mislukte volledige ronde.
+Volledige herhaling vereist voldoende opslagruimte; geen bestanden van anderen
+verwijderd. Logs: formulier-pr-ready.log en formulier-registerherstel.log.
+
 Na consolidatie: 235 gerichte tests groen, nul skips, inclusief bestaande
 contextbrug- en menscontextproeven. Volledige normmeting groen: omvang 211
 (norm 211), ongemeten toetsen 467 (norm 467). Lus.js is 8703 bytes;

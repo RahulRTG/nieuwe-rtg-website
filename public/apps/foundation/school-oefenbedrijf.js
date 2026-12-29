@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   var wortel = null, GEWIJZIGD = false;
-  var Z = window.SchoolZaak, el = Z.el, geld = Z.geld, centen = Z.centen, rij = Z.rij, knop = Z.knop, veld = Z.veld, hoeveel = Z.hoeveel, verhaal = Z.verhaal, somrijen = Z.somrijen, btwzin = Z.btwzin, vorige = Z.vorige;
+  var Z = window.SchoolZaak, el = Z.el, geld = Z.geld, leesBedrag = Z.leesBedrag, rij = Z.rij, knop = Z.knop, veld = Z.veld, hoeveel = Z.hoeveel, verhaal = Z.verhaal, somrijen = Z.somrijen, btwzin = Z.btwzin, vorige = Z.vorige;
 
   function teken(x, o, ouder) {
     var id = 'ob-' + o.id, vak = el('div', null, 'kaart blok'), r = o.regels, b = o.bedrijf, meld = el('div', null, 'mini'), kan = !ouder && o.status === 'open';
@@ -19,7 +19,7 @@
     async function stuur(pad, body, na) {
       var knoppen = vak.querySelectorAll('button'); knoppen.forEach(function (k) { k.disabled = true; });
       try {
-        var uit = await gezinApi('/school/oefenbedrijf/' + pad, Object.assign({ klasCode: x.klas.code, oefeningId: o.id }, body));
+        var uit = await gezinApi(pad, Object.assign({ klasCode: x.klas.code, oefeningId: o.id }, body));
         if (uit.goed === false) { knoppen.forEach(function (k) { k.disabled = false; }); meld.textContent = uit.tip; return; }
         GEWIJZIGD = false;
         var nieuw = teken(x, uit.oefening, ouder); vak.replaceWith(nieuw);
@@ -33,7 +33,7 @@
       if (!kan) return vak.appendChild(el('div', ouder ? x.kind.naam + ' begint zelf, op het eigen profiel.' : '', 'mini'));
       var n = veld('Hoe heet je bedrijf?', id + '-naam'); n.v.maxLength = 40;
       vak.appendChild(n.label); vak.appendChild(n.v);
-      vak.appendChild(knop('Begin je bedrijf', function () { stuur('begin', { naam: n.v.value }); }));
+      vak.appendChild(knop('Begin je bedrijf', function () { stuur('/school/oefenbedrijf/begin', { naam: n.v.value }); }));
     }
 
     function beslis() {
@@ -56,10 +56,10 @@
       }
       tel();
       vak.appendChild(knop('Speel week ' + v.week, function () {
-        var c = centen(prijs.v.value);
+        var c = leesBedrag(prijs.v.value);
         if (c == null) { meld.textContent = 'Schrijf de prijs als een bedrag, bijvoorbeeld 6,00.'; return prijs.v.focus(); }
         if (inkoop.v.value === '' || uren.v.value === '') { meld.textContent = 'Vul in hoeveel je inkoopt en hoeveel uur je inroostert. Nul mag ook.'; return (inkoop.v.value === '' ? inkoop : uren).v.focus(); }
-        stuur('week', { week: v.week, prijs: c, inkoop: Number(inkoop.v.value), uren: Number(uren.v.value), reclame: recl.v.value, waarom: reden.v.value });
+        stuur('/school/oefenbedrijf/week', { week: v.week, prijs: c, inkoop: Number(inkoop.v.value), uren: Number(uren.v.value), reclame: recl.v.value, waarom: reden.v.value });
       }));
     }
 
@@ -73,11 +73,11 @@
       vak.appendChild(f.label); vak.appendChild(f.v);
       var knoppen = el('div', null, 'knoprij');
       knoppen.appendChild(knop('Kijk na', function () {
-        var c = centen(f.v.value); if (c == null) { meld.textContent = 'Schrijf een bedrag, bijvoorbeeld 120,50 of -40.'; return f.v.focus(); }
-        stuur('reken', { week: w.week, winstCenten: c }, function (u) { return 'Goed gerekend. ' + (u.winst < 0 ? 'Je maakte ' + geld(-u.winst) + ' verlies.' : 'Je maakte ' + geld(u.winst) + ' winst.'); });
+        var c = leesBedrag(f.v.value); if (c == null) { meld.textContent = 'Schrijf een bedrag, bijvoorbeeld 120,50 of -40.'; return f.v.focus(); }
+        stuur('/school/oefenbedrijf/reken', { week: w.week, winstCenten: c }, function (u) { return 'Goed gerekend. ' + (u.winst < 0 ? 'Je maakte ' + geld(-u.winst) + ' verlies.' : 'Je maakte ' + geld(u.winst) + ' winst.'); });
       }));
       knoppen.appendChild(knop('Laat het antwoord zien', function () {
-        stuur('reken', { week: w.week, toon: true }, function (u) { return (u.winst < 0 ? 'Het verlies was ' : 'De winst was ') + geld(Math.abs(u.winst)) + '. Kijk bij je vorige weken hoe de som gaat.'; });
+        stuur('/school/oefenbedrijf/reken', { week: w.week, toon: true }, function (u) { return (u.winst < 0 ? 'Het verlies was ' : 'De winst was ') + geld(Math.abs(u.winst)) + '. Kijk bij je vorige weken hoe de som gaat.'; });
       }, 'knop grijs mini'));
       vak.appendChild(knoppen);
     }
@@ -89,7 +89,7 @@
       var f = veld('Wat zou je een volgende keer anders doen?', id + '-terugblik', b.terugblik, 'textarea'); f.v.maxLength = 2000; f.v.rows = 4;
       f.v.addEventListener('input', function () { GEWIJZIGD = true; });
       vak.appendChild(f.label); vak.appendChild(f.v);
-      vak.appendChild(knop('Bewaar je terugblik', function () { stuur('terugblik', { tekst: f.v.value }, function () { return 'Bewaard. Je leraar kan hem lezen.'; }); }));
+      vak.appendChild(knop('Bewaar je terugblik', function () { stuur('/school/oefenbedrijf/terugblik', { tekst: f.v.value }, function () { return 'Bewaard. Je leraar kan hem lezen.'; }); }));
     }
 
     if (!b) begin();

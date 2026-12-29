@@ -11,7 +11,7 @@
   }
   function geld(c) { return new Intl.NumberFormat(document.documentElement.lang || 'nl', { style: 'currency', currency: 'EUR' }).format(c / 100); }
   /* 1.651,38 en 1651.38 zijn hetzelfde bedrag; iets anders is geen bedrag. */
-  function centen(tekst) {
+  function leesBedrag(tekst) {
     var t = String(tekst).replace(/[\s€]/g, '').replace('\u2212', '-');
     if (t.indexOf(',') >= 0 || /^-?\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '').replace(',', '.');
     return /^-?\d+(\.\d{1,2})?$/.test(t) ? Math.round(Number(t) * 100) : null;
@@ -76,5 +76,5 @@
     if (b.lening) uit.push(rij('Geleend geld dat je terug moet betalen', geld(b.lening)));
     return uit;
   }
-  window.SchoolZaak = { kennismaking: kennismaking, telling: telling, nu: nu, eind: eind, el: el, geld: geld, centen: centen, rij: rij, knop: knop, veld: veld, hoeveel: hoeveel, verhaal: verhaal, somrijen: somrijen, btwzin: btwzin, vorige: vorige };
+  window.SchoolZaak = { kennismaking: kennismaking, telling: telling, nu: nu, eind: eind, el: el, geld: geld, leesBedrag: leesBedrag, rij: rij, knop: knop, veld: veld, hoeveel: hoeveel, verhaal: verhaal, somrijen: somrijen, btwzin: btwzin, vorige: vorige };
 })();

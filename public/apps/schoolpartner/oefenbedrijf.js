@@ -9,7 +9,7 @@ window.SPart = window.SPart || {};
 window.SPart.oefenbedrijf = function () {
   var P = window.SPart, kl = P.kl, esc = P.esc, meld = P.meld;
   var q = function (id) { return document.getElementById(id); };
-  var PAD = '/school/oefenbedrijf/', KEUZES = null, KINDEREN = [];
+  var KEUZES = null, KINDEREN = [];
   if (!q('obVorm')) return;
   var kaart = P.oefenzaak.kaart, dossier = P.oefenzaak.dossier;
 
@@ -38,7 +38,7 @@ window.SPart.oefenbedrijf = function () {
       var groepen = {}, n = {};
       document.querySelectorAll('[data-obgroep]').forEach(function (v) { if (v.value) (groepen[v.value] = groepen[v.value] || []).push(v.dataset.obgroep); });
       document.querySelectorAll('[data-obnieuws]').forEach(function (v) { if (v.value) n[v.dataset.obnieuws] = v.value; });
-      kl(PAD + 'maak', { titel: q('obTitel').value, uitleg: q('obUitleg').value, soort: q('obSoort').value, weken: Number(q('obWeken').value), startCenten: Math.round(Number(q('obStart').value) * 100),
+      kl('/school/oefenbedrijf/maak', { titel: q('obTitel').value, uitleg: q('obUitleg').value, soort: q('obSoort').value, weken: Number(q('obWeken').value), startCenten: Math.round(Number(q('obStart').value) * 100),
         nieuws: n, groepen: Object.keys(groepen).map(function (x) { return groepen[x]; }) }).then(function (r) {
         if (r.body.error) return meld(r.body.error);
         meld('Het oefenbedrijf staat klaar.'); vorm(); lijst();
@@ -47,23 +47,23 @@ window.SPart.oefenbedrijf = function () {
   }
 
   function klik(attr, doe) { q('obLijst').querySelectorAll('[data-' + attr + ']').forEach(function (b) { b.addEventListener('click', function () { doe(b.getAttribute('data-' + attr).split('|')); }); }); }
-  function daarna(pad, body, tekst) { kl(PAD + pad, body).then(function (r) { meld(r.body.error || tekst || r.body.uitleg); lijst(); }); }
+  function daarna(pad, body, tekst) { kl(pad, body).then(function (r) { meld(r.body.error || tekst || r.body.uitleg); lijst(); }); }
   function lijst() {
-    return kl(PAD + 'lijst').then(function (r) {
+    return kl('/school/oefenbedrijf/lijst').then(function (r) {
       if (r.body.error) return meld(r.body.error);
       KEUZES = r.body.keuzes;
       q('obLijst').innerHTML = r.body.oefeningen.map(kaart).join('') || '<p class="stil">Nog geen oefenbedrijf.</p>';
       klik('oblees', function (d) {
-        kl(PAD + 'bedrijf', { oefeningId: d[0], bedrijfId: d[1] }).then(function (x) { if (x.body.error) return meld(x.body.error); q('obLijst').querySelector('[data-obdossier="' + d.join('|') + '"]').innerHTML = dossier(x.body); });
+        kl('/school/oefenbedrijf/bedrijf', { oefeningId: d[0], bedrijfId: d[1] }).then(function (x) { if (x.body.error) return meld(x.body.error); q('obLijst').querySelector('[data-obdossier="' + d.join('|') + '"]').innerHTML = dossier(x.body); });
       });
-      klik('obleen', function (d) { daarna('leen', { oefeningId: d[0], bedrijfId: d[1], centen: Math.round(Number(q('obLijst').querySelector('[data-obbedrag="' + d.join('|') + '"]').value) * 100) }); });
-      klik('obstatus', function (d) { daarna('stel', { oefeningId: d[0], status: d[1] }, d[1] === 'open' ? 'De oefening is weer open.' : 'De oefening is gesloten. De klas kan alles nog lezen.'); });
+      klik('obleen', function (d) { daarna('/school/oefenbedrijf/leen', { oefeningId: d[0], bedrijfId: d[1], centen: Math.round(Number(q('obLijst').querySelector('[data-obbedrag="' + d.join('|') + '"]').value) * 100) }); });
+      klik('obstatus', function (d) { daarna('/school/oefenbedrijf/stel', { oefeningId: d[0], status: d[1] }, d[1] === 'open' ? 'De oefening is weer open.' : 'De oefening is gesloten. De klas kan alles nog lezen.'); });
       klik('obweg', function (d) {
         var bezig = Number(d[1]);
         if (!window.confirm(bezig ? 'Er zijn ' + bezig + ' bedrijven. Al het werk van de leerlingen gaat weg en komt niet terug. Doorgaan?' : 'Deze oefening weghalen?')) return;
-        daarna('weg', { oefeningId: d[0], zeker: true }, 'De oefening is weg.');
+        daarna('/school/oefenbedrijf/weg', { oefeningId: d[0], zeker: true }, 'De oefening is weg.');
       });
-      q('obLijst').querySelectorAll('[data-obopen]').forEach(function (s) { s.addEventListener('change', function () { daarna('stel', { oefeningId: s.dataset.obopen, open: Number(s.value) }, 'De klas kan spelen tot en met week ' + s.value + '.'); }); });
+      q('obLijst').querySelectorAll('[data-obopen]').forEach(function (s) { s.addEventListener('change', function () { daarna('/school/oefenbedrijf/stel', { oefeningId: s.dataset.obopen, open: Number(s.value) }, 'De klas kan spelen tot en met week ' + s.value + '.'); }); });
     });
   }
 

@@ -6,11 +6,14 @@
    weigering niet -- en "de betaling wacht op bevestiging" IS een weigering (402). `vast` (../../opzet/betaalketen.js)
    legt de betaling daar daarom meteen vast: hier voor de aanroep, en in pasProviderToe (./index.js) zodra de
    uitkomst binnen is. Zo vindt de bevestiging van de bank haar betaling altijd terug, en pakt de veegronde
-   (./hervat.js) op wat bij een processtop bleef liggen. */
+   (./hervat.js) op wat bij een processtop bleef liggen. Dat alles hoort bij EEN stap, de betaling: begint de
+   server het verzoek zelf opnieuw, dan vindt `begin` haar terug en belt niet nog eens (../../db/vroegestap.js). */
 'use strict';
 
 const beeld = require('./beeld');
 const { eisVrij, BEZET } = require('./bron');
+const { stapVan } = require('./staten');
+const { metStap } = require('../../db/vroegestap');
 
 /* Fouten waar deze poging geen PROVIDER_FOUT van maakt: de bank antwoordde al, of het verzoek zelf botste. */
 const GEEN_PROVIDERFOUT = ['BETAAL_AFHANDELING_MISLUKT', 'BETAALWAARHEID_PUBLICATIE_CONFLICT',
@@ -30,7 +33,7 @@ module.exports = (ctx) => {
     }
     const verwacht = r.start?.terugkerend?.modus === 'innen' ? {
       referentie: r.id, bedrag: r.centen, valuta: r.valuta, terugkerend: r.start.terugkerend } : undefined;
-    const vers = await betaal.haalBetaling(r.provider, r.providerId, verwacht);
+    const vers = await metStap(stapVan(r), () => betaal.haalBetaling(r.provider, r.providerId, verwacht));
     const stand = await pasProviderToe(actueel(), vers, 'hervat:' + r.providerId, 'ophalen', bewijs.providerProof(vers));
     return { betaling: stand, actie: beeld.actieVan(vers) };
   }
@@ -73,13 +76,13 @@ module.exports = (ctx) => {
       gebeurtenis(r, 'PROVIDER_START', { bron: st.aanbieder || 'automatisch', hervat: !!opties.hervat, aangeroepen: true });
       save(); /* waarheid bestaat VOOR de externe aanroep */
       if (vast) {
-        try { await vast(keur && (kast => keur(kast.betaalWaarheid))); }
+        try { await vast(keur && (kast => keur(kast.betaalWaarheid)), stapVan(r)); }
         catch (e) { e.nietVerstuurd = true; throw e; } // de bank is dan niet gebeld
         r = doos()[id];
       }
       actueel = anker(r);
-      const p = await betaal.maakBetaling(Object.assign({ bedrag: r.centen, valuta: r.valuta,
-        referentie: r.id, idempotentieSleutel: 'waarheid:' + r.id }, st));
+      const p = await metStap(stapVan(r), () => betaal.maakBetaling(Object.assign({ bedrag: r.centen, valuta: r.valuta,
+        referentie: r.id, idempotentieSleutel: 'waarheid:' + r.id }, st)));
       const stand = await pasProviderToe(actueel(), p, 'start:' + p.id, 'start', bewijs.providerProof(p));
       return { betaling: stand, actie: beeld.actieVan(p) };
     })();
@@ -89,7 +92,7 @@ module.exports = (ctx) => {
         const nu = actueel();
         gebeurtenis(nu, 'PROVIDER_FOUT', { fout: String(e && e.message || e).slice(0, 180) }); save();
         // eerst vast, dan pas het bewijsvlak: dat mag zelf weigeren. Een misser hier meldt de opslag.
-        if (vast) await Promise.resolve(vast()).catch(() => {});
+        if (vast) await Promise.resolve(vast(null, stapVan(nu))).catch(() => {});
         if (!e || e.nietVerstuurd !== true) bewijs.unknown(nu, e);
       }
       throw e;

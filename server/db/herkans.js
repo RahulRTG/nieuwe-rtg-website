@@ -15,6 +15,8 @@
    - een stap die meteen vastlag: een boeking of claim in een eigen transactie (./postgres-poorten.js);
    - iets buiten de opslag: een bank, een modelserver, een mail, een ander programma (./buitenshuis.js);
    - een lokale accountrij, buiten productie (../accounts/duurzaamheid.js); in productie rolt die mee terug.
+   Behalve als zo'n stap een sleutel heeft, zoals een betaling (./vroegestap.js). Dan mag het wel, en telt
+   de nieuwe ronde alleen als zij slaagt.
    Een antwoord dat al stroomt of een klant die weg is krijgt er ook geen, en na vijf seconden is
    het te laat: dan is een eerlijk "probeer opnieuw" beter dan wachten.
 
@@ -48,7 +50,7 @@ const nietGegeven = reden => { teller.niet[reden] = (teller.niet[reden] || 0) + 
 
 function koppel(k) { thuis = k; }
 
-const begonnen = ctx => !!(ctx.opslaan || ctx.achter || ctx.stroom || context.heeftDeelnemers(ctx) ||
+const begonnen = ctx => !!(ctx.opslaan || ctx.achter || ctx.stappen || ctx.stroom || context.heeftDeelnemers(ctx) ||
   context.onbevestigdeWijzigingen(ctx).length || volgtAl(ctx));
 
 /* De laag waarachter een verzoek opnieuw begint (../opzet/poortwachters.js). Alles ervoor draait een
@@ -76,6 +78,7 @@ function waaromNiet(r, p, e) {
   if (r.ctx.verzoekGecommit) return 'staat-al';
   if (p.op) return 'opgebruikt';
   if (e.antwoord) return 'eigen-nee';   // de route weigerde zelf, en leende deze fout om alles terug te draaien
+  if (e.andereStap) return 'andere-stap';
   if (r.ctx.achter) return r.ctx.achter;
   if (r.ctx.stroom || r.buffer.wacht.length) return 'stroomt';
   if (!r.req._body && heeftLijf(r.req)) return 'zelf-gelezen';   // de route las de stroom, en die is op
@@ -94,6 +97,7 @@ async function mislukt(r, e, antwoord) {
   if (!nee && !await stil(r.req, STIL_MS)) nee = 'loopt-nog';
   if (nee) { nietGegeven(nee); return antwoord(); }
   p.eerste = p.eerste || e;
+  if (r.ctx.stappen) p.stappen = new Set([...(p.stappen || []), ...r.ctx.stappen]);
   /* De vorige ronde eindigt hier, voor iedereen die op haar einde wachtte. Haar werkkopieen gaan weg
      voordat zij in de rij gaat staan: dat kunnen grote lijsten zijn. */
   const oud = r.ctx;
@@ -128,6 +132,7 @@ async function ronde(r, p, e, antwoord) {
     const ctx = beurt.ctx = r.ctx = context.zonder(() => context.nieuw(r.req));
     ctx.voorCommit.push(...p.voor); ctx.naCommit.push(...p.na);
     if (p.blijft) ctx.blijft = [...p.blijft];
+    ctx.eerdereStappen = p.stappen;
     r.buffer.wacht.length = 0; r.eindigt = false; r.req[RONDE] = ctx;
     teller.gegeven++; begon = true;
     p.foto.als(() => context.voer(ctx, p.opnieuw));
@@ -148,7 +153,9 @@ function gelukt(r) {
 /* Vlak voor het vastleggen, met de status die de route gaf. */
 function keur(r, status) {
   const p = punten.get(r.req);
-  if (p && p.keer && OPGEBRUIKT.has(status)) { p.op = true; throw p.eerste; }
+  if (!p || !p.keer) return;
+  const slaagt = r.ctx.werkStaat || (status >= 200 && status < 400);
+  if (OPGEBRUIKT.has(status) || (p.stappen && !slaagt)) { p.op = true; throw p.eerste; }
 }
 
 /* Een antwoord uit een ronde die al voorbij is hoort bij niemand meer. */
@@ -166,12 +173,6 @@ async function voorrang(ctx) {
   await binnen(beurt.klaar, VOORRANG_MS);
 }
 
-/* Dit verzoek deed iets dat een nieuwe ronde niet terugdraait. */
-function laatAchter(wat) {
-  const ctx = context.huidige();
-  if (ctx && ctx.open && !ctx.achter) ctx.achter = wat;
-}
-
 const stand = () => ({ gegeven: teller.gegeven, gelukt: teller.gelukt, gewacht: teller.gewacht, niet: { ...teller.niet }, wachtend });
 
-module.exports = { koppel, terugpunt, mislukt, gelukt, keur, vanEerder, voorrang, laatAchter, stand };
+module.exports = { koppel, terugpunt, mislukt, gelukt, keur, vanEerder, voorrang, stand };

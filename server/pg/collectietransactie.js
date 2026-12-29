@@ -14,13 +14,15 @@
 
    `stap.eigen`: wat de bewerker ZELF gooide of verkeerd achterliet, na een bevestigde ROLLBACK
    (geen storing, zie ../db/postgres-poorten.js). `stap.vast`: hier is iets veranderd. `opties.nuVast`:
-   eigen werk gaat ook vast als de bewerker niets deed (../db/blijvend.js). */
+   eigen werk gaat ook vast als de bewerker niets deed (../db/blijvend.js). `opties.stap`: de sleutel
+   waaraan een nieuwe ronde van het verzoek deze stap herkent (../db/vroegestap.js). */
 'use strict';
 const { KANAAL } = require('./schrijflanen');
 const contractVan = require('../db/collectie-contract');
 const { poging } = require('../db/collectie-afwijzing');
 const publiceerCollectie = require('../db/collectie-publicatie');
 const deelnemerProtocol = require('../db/deelnemers');
+const { zetVast } = require('../db/vroegestap');
 const eigenWerk = require('./eigenwerk');
 
 module.exports = (ctx, schrijver) => {
@@ -106,8 +108,8 @@ module.exports = (ctx, schrijver) => {
       // Zelfde lockvolgorde en protocol als de requestcommit: eerst collecties,
       // dan accounts. Een geweigerde accountwrite rolt ook de claim terug.
       await deelnemerProtocol.pasToe(deelnemers, client);
+      if (deelnemers.length || standen.some(s => s.jsonNa !== s.jsonVoor || s.grafsteen)) zetVast(stap);
       commitVerstuurd = true;
-      stap.vast = !!deelnemers.length || standen.some(s => s.jsonNa !== s.jsonVoor || s.grafsteen);
       await client.query('COMMIT');
       if (spoor && spoorPublicaties.length) spoor.geschreven = true;
       if (deed) eigen.gecommit();

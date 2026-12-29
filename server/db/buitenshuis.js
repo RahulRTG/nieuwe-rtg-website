@@ -7,18 +7,17 @@
 
    Onze eigen database en Redis staan er niet tussen: die openen hun lijn buiten het verzoek om
    (../pgwire/client.js, ../redis.js). Wie met opzet los van het verzoek naar buiten belt, zegt
-   het zelf (../kern/stuur.js). */
+   het zelf (../kern/stuur.js). Een aanroep naar de bank hoort bij haar betaling: ./vroegestap.js. */
 'use strict';
 
 const kanaal = require('node:diagnostics_channel');
-const { laatAchter } = require('./herkans');
+const { naarBuiten } = require('./vroegestap');
 
 const NAAR_BUITEN = ['http.client.request.start', 'undici:request:create', 'net.client.socket', 'udp.socket', 'child_process'];
-const meld = () => laatAchter('buiten');
 let luistert = false;
 
 module.exports = function luister() {
   if (luistert) return;
   luistert = true;
-  for (const k of NAAR_BUITEN) kanaal.subscribe(k, meld);
+  for (const k of NAAR_BUITEN) kanaal.subscribe(k, naarBuiten);
 };

@@ -21,7 +21,7 @@ function gesloten(env = process.env) {
 function eisMutatie(onderdeel) {
   if (!gesloten() || interneDiepte) {
     // Meteen in de lokale tabel: dat rolt niet mee terug, dus geen tweede ronde (../db/herkans.js).
-    if (!interneDiepte) require('../db/herkans').laatAchter('account');
+    if (!interneDiepte) require('../db/vroegestap').laatAchter('account');
     return true;
   }
   try {

@@ -24,22 +24,22 @@ function vergelijkingAfgewezen(e) {
 }
 
 module.exports = ({ store, db, motor, klaar, slot, onFout }) => {
-  const { laatAchter } = require('./herkans');
+  const stappen = require('./vroegestap');
   const collectie = require('./collectie-postgres')({ store, db, motor, klaar });
   const economisch = require('./economische-boeking-postgres')({ store, db, motor, klaar });
   /* EEN NEE VAN DE BEWERKER IS GEEN STORING. Hij gooit soms zijn weigering ("deze handeling is nu niet
      toegestaan"), de transactie is teruggedraaid en er is niets geschreven. Voor de opslag is dat een gewone
      afloop: het verzoek hoort zijn fout, en de rest van het huis merkt niets. `stap` is van deze ene poging, dus
-     hetzelfde foutobject bij een echte storing sluit de poort gewoon. */
-  const poging = async (bron, doe) => {
-    const stap = {};
+     hetzelfde foutobject bij een echte storing sluit de poort gewoon. `sleutel`: ./vroegestap.js. */
+  const poging = async (bron, sleutel, doe) => {
+    const stap = stappen.poging(sleutel);
     try { return await slot(() => doe(stap)); }
     catch (e) { if (!vergelijkingAfgewezen(e) && !verzoekFout(e) && !(e && e === stap.eigen) && onFout) onFout(e, bron); throw e; }
-    finally { if (stap.vast) laatAchter('vastgelegd'); }   // ook als er na de COMMIT nog iets misging
+    finally { if (stap.vast) stappen.laatAchter('vastgelegd', sleutel); }   // ook als er na de COMMIT nog iets misging
   };
   return {
-    bewerkCollectiePostgres: (sleutel, werk, opties) => poging('collectietransactie', stap => collectie(sleutel, werk, opties, stap)),
-    economischeBoekingPostgres: (invoer, werk) => poging('economische-transactie', stap => economisch(invoer, werk, stap)),
+    bewerkCollectiePostgres: (sleutel, werk, opties) => poging('collectietransactie', opties && opties.stap, stap => collectie(sleutel, werk, opties, stap)),
+    economischeBoekingPostgres: (invoer, werk) => poging('economische-transactie', invoer && 'boeking:' + invoer.sleutel, stap => economisch(invoer, werk, stap)),
     /* Een VERSE basis voor een verzoek dat een gezagsbesluit neemt
        (bedrijf/productie-identiteit.js): dezelfde inlees als LISTEN en de poll,
        maar nu, op de commitrij, en buiten de requestcontext zodat de werkkopie

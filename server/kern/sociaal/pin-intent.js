@@ -21,7 +21,7 @@
    elders al met RTG_PIN_ENTERPRISE=1. */
 'use strict';
 const klok = require('../../lib/klok');
-const { houdRij } = require('../../db/terugdraaien'), { laatAchter } = require('../../db/herkans');
+const { houdRij } = require('../../db/terugdraaien'), { laatAchter } = require('../../db/vroegestap');
 
 module.exports = ({ crypto }) => {
   const TTL_MS = 90 * 1000;

@@ -10,6 +10,7 @@ const { SLEUTEL, vind: heeftRegel, vindBeweging, bewegingGelijk, saldoSamen,
   boekingenSamen } = require('../db/economische-identiteit');
 const eigenWerk = require('./eigenwerk');
 const { volg } = require('./verzoekbasis');
+const { zetVast } = require('../db/vroegestap');
 
 module.exports = (ctx, schrijver) => {
   const { pool, uitStore, naarStore, laatsteJson } = ctx;
@@ -31,8 +32,8 @@ module.exports = (ctx, schrijver) => {
   }
 
   /* Kies de databasewaarheid, maar neem lokale nog-niet-geflushe wijzigingen
-     mee wanneer we een bekende basis hebben. Zonder bekende basis wint de
-     database: een willekeurige oude processnapshot mag nooit geld terugzetten. */
+     mee als we een basis kennen. Anders wint de database: een oude
+     processnapshot mag nooit geld terugzetten. */
   function verenig(k, lokaal, rij) {
     const bestaat = rij && !rij.weg;
     if (!bestaat) return rij ? {} : kopie(lokaal == null ? {} : lokaal);
@@ -142,7 +143,7 @@ module.exports = (ctx, schrijver) => {
           [sleutel, afdruk, naarStore(JSON.stringify(antwoord))]);
         if (spoorLijst.length) spoorPublicaties = await schrijver.schrijfIn(client, spoorLijst);
       }
-      if (!bestaand) stap.vast = true;
+      if (!bestaand) zetVast(stap);
       await client.query('COMMIT');
       gecommit = true;
       if (spoor && spoorPublicaties.length) spoor.geschreven = true;

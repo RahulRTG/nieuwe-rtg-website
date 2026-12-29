@@ -4,7 +4,7 @@
    provider-id's en idempotentiesleutels blijven blijvend vindbaar. */
 'use strict';
 
-const { STATUS, providerStatus, mag, definitiefBetaald } = require('./staten');
+const { STATUS, providerStatus, mag, definitiefBetaald, stapVan } = require('./staten');
 const { eigenVeld } = require('../util');
 const beeld = require('./beeld');
 const { datum: klokDatum } = require('../../lib/klok');
@@ -54,7 +54,7 @@ module.exports = function maakBetaalWaarheid({ d, save, crypto, betaal, nu, log,
   }
 
   // De uitkomst van de bank staat vast voordat het domein eraan begint (waarom: ./start.js).
-  const leg = async () => { save(); if (vast) await vast(); };
+  const leg = async r => { save(); if (vast) await vast(null, stapVan(r)); };
   async function pasProviderToe(r, p, eventId, gebeurtenisType, providerProof) {
     if (!r) return null;
     const actueel = anker(r);
@@ -66,13 +66,13 @@ module.exports = function maakBetaalWaarheid({ d, save, crypto, betaal, nu, log,
       r.blokkade = 'bedrag-wijkt-af';
       naar(r, STATUS.CONTROLE_NODIG, { bron: p.aanbieder, providerEventId: eventId,
         verwachtCenten: r.centen, ontvangenCenten: Math.round(p.bedrag) });
-      await leg();
+      await leg(r);
       return publiek(actueel());
     }
     if (p.valuta && String(p.valuta).toLowerCase() !== r.valuta) {
       r.blokkade = 'valuta-wijkt-af';
       naar(r, STATUS.CONTROLE_NODIG, { bron: p.aanbieder, providerEventId: eventId });
-      await leg();
+      await leg(r);
       return publiek(actueel());
     }
     r.provider = p.aanbieder || r.provider;
@@ -84,7 +84,7 @@ module.exports = function maakBetaalWaarheid({ d, save, crypto, betaal, nu, log,
     r.providerStatus = p.status || r.providerStatus;
     naar(r, providerStatus(r.provider, r.providerStatus, gebeurtenisType), {
       bron: r.provider, providerEventId: eventId || null, providerStatus: r.providerStatus });
-    await leg();
+    await leg(r);
     r = actueel();
     if (definitiefBetaald(r.status)) bewijs.confirmed(r, eventId, providerProof, p);
     await afhandeling.handelAf(r);

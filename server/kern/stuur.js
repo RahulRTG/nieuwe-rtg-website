@@ -24,7 +24,7 @@ const INTERNE_GOEDKEURING = Symbol('stuur-goedgekeurd');
    ./stuur/classificatie.js; ze worden hier nog steeds geexporteerd. */
 const agentteken = require('./agentteken');
 const { losVanVerzoek } = require('../lib/losvanverzoek');
-const { laatAchter } = require('../db/herkans');
+const { laatAchter } = require('../db/vroegestap');
 const { VERBODEN, classificeer, parseSubs } = require('./stuur/classificatie');
 const rail = require('./stuur/rail');
 

@@ -41,10 +41,12 @@ module.exports = ({ db, bewerkCollectie, crypto, nu }) => {
   nu = t.nu;
   const eigen = require('./eigencollectie')({ db, domein: 'kern/afhaalcode', bezit: { afhaalToegang: 'kaart' } });
 
-  const transactie = werk => bewerkCollectie('afhaalToegang', bron => {
+  const transactie = (werk, stap) => bewerkCollectie('afhaalToegang', bron => {
     if (!bron || typeof bron !== 'object' || Array.isArray(bron)) throw new Error('afhaalToegang hoort een kaart te zijn');
     return werk(bron);
-  });
+  }, stap ? { stap } : undefined);
+  // de betaalweg van een bestelling openen of sluiten mag nog eens: het blijft dezelfde weg (../db/vroegestap.js)
+  const betaalweg = o => 'afhaalcode-betaalweg:' + o.ref;
 
   function uitgeven({ order: o, key }) {
     if (!ikBen(o, key)) return { status: 404, error: 'Bestelling niet gevonden.' };
@@ -141,7 +143,7 @@ module.exports = ({ db, bewerkCollectie, crypto, nu }) => {
       x.betaling = { weg: 'app', at: nu(), klaar: false };
       x.bijgewerkt_at = nu();
       return { ok: true };
-    });
+    }, betaalweg(o));
   }
   function betaalEinde(o, gelukt) {
     return transactie(bron => {
@@ -150,7 +152,7 @@ module.exports = ({ db, bewerkCollectie, crypto, nu }) => {
       if (gelukt) r.betaling.klaar = true; else r.betaling = null;
       r.bijgewerkt_at = nu();
       return { ok: true };
-    });
+    }, betaalweg(o));
   }
 
   const standVan = ref => { const r = eigen.kijk('afhaalToegang')[ref]; return r ? publiek(r) : null; };

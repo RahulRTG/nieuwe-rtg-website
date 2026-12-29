@@ -2561,3 +2561,43 @@ Na vernieuwing van het taalbewijs (27 aanvullende controles geslaagd) slagen
 alle 78 repositoryregels. Logs: `.review/uitgave-projectie-build-final.log`,
 `.review/uitgave-projectie-ds-final.log`, `.review/uitgave-projectie-taal.log`,
 `.review/uitgave-projectie-check-final2.log`.
+
+## 29 december 2026 — eigen trainingen en De Zaal
+
+`training.html` gebruikt de bestaande persoonlijke DS-component met een kleine
+trainingaanvulling; `zaal.html` gebruikt de gedeelde uitgeefruimte met een eigen
+collectieaanvulling. Beide laden één DS-root. Hun oude stijlblokken en losse
+stijlbladen zijn verwijderd. Stand: **230/332 HTML-schermen**, 102 resterend.
+
+Edge kan het trainingsschema opnieuw lezen en de bestaande invoer openen.
+Daarbij opent de bestaande deelmenu-owner eerst het juiste deel en gaat de
+focus naar de naam. Aftekenen, verwijderen, behandelaarvoorstellen en metingen
+blijven bij de oorspronkelijke controllers. Bij bronuitval verdwijnen oude
+schema- en logregels; de fout staat bij de actuele stand. De bestaande uitleg
+over de grenzen van RTG blijft behouden.
+
+In De Zaal biedt Edge de bestaande drie filters en stoppen met afspelen.
+Filteren schrijft niets. Makers, codenamen, volgorde en eindpunt van de
+collectie blijven behouden. Niet-aangemelde bezoekers krijgen geen actieve
+filter- of stopactie. Fouten bij ophalen of reageren geven geen succesmelding;
+een niet-bevestigde reactie blijft in het invoerveld. Een mislukte lijstlezing
+wist ook de oude exportbron. De audiomotor is niet gewijzigd; de nieuwe
+schermproef gebruikt uitsluitend een stille metadatafixture en start geen audio.
+
+**25 afzonderlijke lokale tests geslaagd**: twee nieuwe DS-browserketens, de
+bestaande trainingsschermketen, twaalf trainingsschematests en tien uitgavetests.
+De browserketens meten drie thema's op 390/820/1440 pixels, RTL, 200% tekst,
+DS-only stijlen, één Edge, nul mutaties bij voorbereidende acties, annuleren,
+bronuitval en herstel, heropenen en uitgelogde toegang. De bestaande
+trainingsschermtoets gebruikt nu de DS-Edge in plaats van de oude actiebalk.
+De laatste gastcontrole is apart herhaald met beide nieuwe browserketens.
+
+Bewijs: `.review/leefritme-final-tests.log`,
+`.review/leefritme-guest-final.log`; beelden: `.review/leefritme-beelden/`.
+Mobiele en desktopbeelden zijn visueel gecontroleerd. De 912 verlopen
+APPWERKT-bewijzen blijven een releasebeperking. Deze schermmigratie kwalificeert
+EAP of Trust Anchor niet voor productie. Niet samengevoegd of live gepubliceerd.
+
+Build, DS-controle (230 schermen, geen schendingen) en alle 78 repositoryregels
+slagen ook na de laatste wijziging. Logs: `.review/leefritme-build-final.log`,
+`.review/leefritme-ds-final.log`, `.review/leefritme-check-final.log`.

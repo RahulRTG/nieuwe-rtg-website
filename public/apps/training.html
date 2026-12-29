@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -9,53 +9,21 @@
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/veiligheid.css" rel="stylesheet">
-<link href="/shared/dagkleur.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  .grens{border:1px solid var(--line);border-left:2px solid var(--goldlicht);
-    padding:1rem 1.1rem;margin:.2rem 0 1.4rem;}
-  .grens b{display:block;font-family:'Bodoni Moda',Georgia,serif;font-size:1.05rem;font-weight:600;}
-  .grens p{font-size:.86rem;line-height:1.6;color:var(--soft);margin:.4rem 0 0;}
-  .grens ul{list-style:none;padding:0;margin:.6rem 0 0;}
-  .grens li{font-size:.84rem;line-height:1.6;padding:.2rem 0;}
-  .tr{border:1px solid var(--line);border-radius:0;padding:1rem;margin:.7rem 0;}
-  .tr h3{font-family:'Bodoni Moda',Georgia,serif;font-size:1.1rem;font-weight:600;margin:0;}
-  .tr .m{color:var(--soft);font-size:.82rem;line-height:1.55;margin:.25rem 0 0;}
-  .tr .wat{font-size:.88rem;line-height:1.6;margin:.5rem 0 0;white-space:pre-wrap;}
-  .log{display:flex;justify-content:space-between;align-items:baseline;gap:.8rem;
-    padding:.6rem 0;border-top:1px solid var(--line);font-size:.86rem;}
-  .log .dag{color:var(--soft);font-size:.78rem;}
-  .rij{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;margin-top:.8rem;}
-  .rij input{width:6.5rem;}
-  .knop.mini{padding:.4rem .7rem;font-size:.8rem;}
-  .lbl{display:block;margin:.7rem 0 .2rem;font-size:.8rem;color:var(--soft);}
-  #tWat,#tDagen,#tVanWie{width:100%;}
-  .knop.hoofd{margin-top:.9rem;}
-  #lWat{flex:1 1 10rem;width:auto;}
-</style>
 <script src="/shared/seizoen.js" defer></script>
 <script src="/shared/plek.js" defer></script>
 <script src="/shared/veiligheid.js" defer></script>
-<link href="/shared/ios.css" rel="stylesheet">
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
+<body class="ds-scherm ds-persoonlijk ds-training" data-ds-schermtype="taak" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
 <a class="skip" href="#inhoud">Naar de inhoud</a>
-<header class="kop">
-  <a href="/apps/life.html" aria-label="Terug naar RTG Life">&#8592;</a>
-  <h1>Training</h1>
-  <div class="rek"></div>
-  <span class="stil">uw schema, uw tempo</span>
-</header>
+<header class="ds-kop"><a class="ds-knop ds-knop--stil" href="/apps/life.html">← Life</a><a class="ds-kop__merk" href="/apps/home.html" aria-label="RTG Home">RTG</a></header>
 <main id="inhoud">
+  <div class="ds-persoonlijk__kop"><p class="ds-label">Uw schema, uw tempo</p><h1>Training</h1></div>
+  <div class="rij"><button class="knop" id="opnieuw" data-ds-actie="Lees mijn trainingen opnieuw">Vernieuwen</button>
+  <button class="knop" id="trainingInvoer" data-ds-actie="Open een eigen training">Training toevoegen</button></div>
   <div id="grens"></div>
 
   <section aria-label="Vandaag op schema">
@@ -97,12 +65,12 @@
   </section>
 
   <section aria-label="Losse training noteren">
-    <h2>Iets losses noteren</h2>
+    <h2>Iets los noteren</h2>
     <div class="kaart">
       <p class="stil">Ook zonder schema. Wat u noteert telt mee als beweging van die dag, op uw eigen
       woord.</p>
       <div class="rij">
-        <input id="lWat" maxlength="80" placeholder="Bijv. Wandeling">
+        <input id="lWat" aria-label="Wat heeft u gedaan?" maxlength="80" placeholder="Bijv. Wandeling">
         <input id="lDuur" type="number" step="5" min="1" max="600" inputmode="numeric" aria-label="Minuten">
         <span class="stil">minuten</span>
         <button class="knop mini" id="lNoteer">Noteren</button>
@@ -241,11 +209,13 @@
 
   async function laad() {
     try { teken(await Veilig.api('/api/training')); }
-    catch (e) { $('#vandaag').innerHTML = '<p class="stil">' + esc(e.message) + '</p>'; }
+    catch (e) { $('#vandaag').innerHTML = '<p class="stil">' + esc(e.message) + '</p>'; $('#schema').textContent = ''; $('#log').textContent = ''; }
     await laadVoorstellen();
   }
 
   function start() {
+    $('#opnieuw').addEventListener('click', laad);
+    $('#trainingInvoer').addEventListener('click', () => { if (window.RTGDeel) RTGDeel.open('een-training-erbij'); $('#tNaam').scrollIntoView({block:'center'}); $('#tNaam').focus(); });
     $('#tMaak').addEventListener('click', async () => {
       try {
         teken(await Veilig.api('/api/training/zet', {

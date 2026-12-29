@@ -192,7 +192,9 @@
     "zaakpay",
     "zaakwebsite",
     "naamkantoor",
-    "spelscherm"
+    "spelscherm",
+    "training",
+    "zaal"
   ],
   "themabaar": [
     "--ds-grond",
@@ -516,6 +518,8 @@
     "public/apps/zaakpay.html": "test/zaakpay-ds.e2e.js",
     "public/apps/zaakweb.html": "test/zaakwebsite-ds.e2e.js",
     "public/apps/klankwerk-kantoor.html": "test/naamkantoor-ds.e2e.js",
-    "public/apps/spelscherm.html": "test/spelscherm-ds.e2e.js"
+    "public/apps/spelscherm.html": "test/spelscherm-ds.e2e.js",
+    "public/apps/training.html": "test/leefritme-ds.e2e.js",
+    "public/apps/zaal.html": "test/leefritme-ds.e2e.js"
   }
 }

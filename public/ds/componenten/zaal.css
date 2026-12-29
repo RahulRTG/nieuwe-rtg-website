@@ -1,0 +1,18 @@
+/* Uitgaven in bronvolgorde; de makers en hun bijdragen blijven zichtbaar. */
+@layer rtg.component {
+ .ds-zaal { background:var(--ds-grond);color:var(--ds-inkt);overflow-wrap:anywhere; }
+ .ds-zaal :is(.stil,.onder,.meta,.bodem) { color:var(--ds-inkt-zacht);line-height:1.7; }
+ .ds-zaal :is(.meta,.credit) { font-size:var(--ds-maat-klein); }
+ .ds-zaal :is(.zaalruimte,.reacties) { margin-block-start:var(--ds-ruimte-4); }
+ .ds-zaal .credits { display:flex;flex-wrap:wrap;gap:var(--ds-ruimte-3);margin-block:var(--ds-ruimte-4); }
+ .ds-zaal .credit { border-inline-start:1px solid var(--ds-detail-goud);padding-inline-start:var(--ds-ruimte-3); }
+ .ds-zaal .reactie { border-block-start:1px solid var(--ds-lijnkleur);padding-block:var(--ds-ruimte-3);line-height:1.7; }
+ .ds-zaal .wie { font-size:var(--ds-maat-klein);color:var(--ds-inkt-zacht); }
+ .ds-zaal .veld { flex:1 1 12rem; }
+ .ds-zaal .bodem { padding-block:var(--ds-ruimte-6); }
+ .ds-zaal #main :is(#fAlles,#fRtg,#fMij) { border:0;border-block-end:1px solid var(--ds-lijnkleur);background:transparent; }
+ .ds-zaal #main :is(#fAlles,#fRtg,#fMij)[aria-pressed="true"] { border-block-end-color:var(--ds-accent);color:var(--ds-inkt); }
+ .ds-zaal #main .knop.aan { border-block-end-color:var(--ds-detail-groen); }
+ .ds-zaal #main .knop.vol { inline-size:auto;border-block-end-color:var(--ds-detail-goud); }
+ .ds-zaal .melding.zie { opacity:1; }
+}

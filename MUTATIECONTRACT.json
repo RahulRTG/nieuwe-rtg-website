@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-29T12:46:54.309Z",
-  "commit": "c6e25a2be",
+  "op": "2026-12-29T13:13:31.960Z",
+  "commit": "42bcdf288",
   "boomVuil": false,
   "boomAnders": 1,
   "instrument": "scripts/mutatiecontract.js",
@@ -10,18 +10,19 @@
  "uitleg": "Per schrijfroute vijf assen: semantiek (kern/mutatie.js), duplicaatgedrag (lib/idemsleutels.js), bewijs (IDEMPROEF.json), toegang en stand (kern/mutatiecontract.js). Afgeleid uit die bronnen; alleen de BEDOELING komt uit server/lib/mutatiecontracten.js, want die is geen waarneming.",
  "grens": "Een stand wordt nooit afgeleid uit bewijs. Het bewijs draagt hooguit een VOORSTEL; de stand komt uit een verklaring van een mens. Zonder die regel staat dit register binnen een uur op 100% en weet niemand meer wat dat betekent.",
  "gemeten": {
-  "totaal": 5701,
+  "totaal": 5702,
   "geclassificeerd": 5701,
   "perStand": {
    "BLOCKED_BY_TEST_FIXTURE": 3135,
    "NOT_APPLICABLE": 1414,
    "PROTECTED": 879,
-   "INTENTIONALLY_NON_IDEMPOTENT": 273
+   "INTENTIONALLY_NON_IDEMPOTENT": 273,
+   "LEGACY_PENDING_CLASSIFICATION": 1
   },
   "vastgesteldDoorMens": 2639,
   "afgeleidDoorScript": 3062,
   "toegangWaargenomen": {
-   "AUTHENTICATED": 4692,
+   "AUTHENTICATED": 4693,
    "PUBLIC": 87,
    "OBJECT_SCOPED": 850,
    "(niet af te leiden -- vraagt een verklaring)": 56,
@@ -32,7 +33,7 @@
    "kale ronde: beschermd": 172,
    "kale ronde: onbeschermd": 128,
    "kale ronde: geen uitspraak": 5384,
-   "niet gemeten": 17
+   "niet gemeten": 18
   },
   "voorstellen": {},
   "metingVan": "2026-12-29T07:54:46.019Z"
@@ -76551,6 +76552,25 @@
    "voorstelGrond": null
   },
   {
+   "mutatieId": "office.prijsgarantie.erken",
+   "route": "POST /api/office/prijsgarantie/erken",
+   "semantiek": null,
+   "duplicaatregel": null,
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": null,
+    "bewakers": [
+     "officeAuth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "LEGACY_PENDING_CLASSIFICATION",
+   "herkomst": null,
+   "voorstel": null,
+   "voorstelGrond": "niet gemeten"
+  },
+  {
    "mutatieId": "office.prijsgarantie.rechtzetten",
    "route": "POST /api/office/prijsgarantie/rechtzetten",
    "semantiek": {
@@ -134448,7 +134468,7 @@
    "duplicaatregel": null,
    "toegang": {
     "waargenomen": "AUTHENTICATED",
-    "uitHandler": null,
+    "uitHandler": "manager",
     "bedoeld": "AUTHENTICATED",
     "bewakers": [
      "supplierAuth"
@@ -134475,7 +134495,7 @@
    "duplicaatregel": null,
    "toegang": {
     "waargenomen": "AUTHENTICATED",
-    "uitHandler": null,
+    "uitHandler": "manager",
     "bedoeld": "AUTHENTICATED",
     "bewakers": [
      "supplierAuth"

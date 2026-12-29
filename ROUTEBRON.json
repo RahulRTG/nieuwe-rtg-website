@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-29T12:46:58.638Z",
-  "commit": "c6e25a2be",
+  "op": "2026-12-29T13:13:36.322Z",
+  "commit": "42bcdf288",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -7103,9 +7103,9 @@
  },
  "grens": "Een verschil is pas een TEGENSPRAAK als beide betrokken bestanden stilstaan sinds het stempel van het andere register. Verschilt de leeftijd, dan vergelijk je twee momenten -- dat wordt hier apart geteld en nooit als tegenspraak gepresenteerd.",
  "gemeten": {
-  "routerRoutes": 5834,
+  "routerRoutes": 5835,
   "routerRoutesZonderBestand": 4,
-  "routerRoutesMetBestand": 5830,
+  "routerRoutesMetBestand": 5831,
   "bronRoutesMetBestand": 5360,
   "beideKennen": 5025,
   "gelijk": 5025,
@@ -7113,7 +7113,7 @@
   "waarvanVerouderd": 0,
   "waarvanTegenspraak": 0,
   "waarvanNietVastTeStellen": 0,
-  "alleenRouter": 805,
+  "alleenRouter": 806,
   "alleenBron": 335,
   "toetsbaarPct": 86.2
  },
@@ -10121,6 +10121,7 @@
   "POST /api/office/podium/beslis",
   "POST /api/office/prijsgarantie",
   "POST /api/office/prijsgarantie/afwijzen",
+  "POST /api/office/prijsgarantie/erken",
   "POST /api/office/prijsgarantie/rechtzetten",
   "POST /api/office/rampbeeld",
   "POST /api/office/rampbeeld/ai",
@@ -25410,13 +25411,13 @@
   {
    "route": "POST /api/member/prijsgarantie",
    "bestand": "server/routes/member/prijsgarantie.js",
-   "regel": 42,
+   "regel": 77,
    "samengesteld": false
   },
   {
    "route": "POST /api/member/prijsgarantie/meld",
    "bestand": "server/routes/member/prijsgarantie.js",
-   "regel": 30,
+   "regel": 61,
    "samengesteld": false
   },
   {
@@ -30378,19 +30379,25 @@
   {
    "route": "POST /api/office/prijsgarantie",
    "bestand": "server/routes/member/prijsgarantie.js",
-   "regel": 66,
+   "regel": 104,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/prijsgarantie/afwijzen",
    "bestand": "server/routes/member/prijsgarantie.js",
-   "regel": 70,
+   "regel": 118,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/office/prijsgarantie/erken",
+   "bestand": "server/routes/member/prijsgarantie.js",
+   "regel": 108,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/prijsgarantie/rechtzetten",
    "bestand": "server/routes/member/prijsgarantie.js",
-   "regel": 68,
+   "regel": 111,
    "samengesteld": false
   },
   {
@@ -43422,19 +43429,19 @@
   {
    "route": "POST /api/supplier/prijsgarantie",
    "bestand": "server/routes/member/prijsgarantie.js",
-   "regel": 46,
+   "regel": 81,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/prijsgarantie/betwist",
    "bestand": "server/routes/member/prijsgarantie.js",
-   "regel": 57,
+   "regel": 94,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/prijsgarantie/erken",
    "bestand": "server/routes/member/prijsgarantie.js",
-   "regel": 49,
+   "regel": 85,
    "samengesteld": false
   },
   {

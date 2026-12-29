@@ -12,8 +12,8 @@
   },
   "measured": {
     "capabilities": 229,
-    "routes": 5830,
-    "mutationContracts": 5701,
+    "routes": 5831,
+    "mutationContracts": 5702,
     "screens": 330
   },
   "classifications": [
@@ -4460,6 +4460,7 @@
       "server/kern/kantoor/kluispoort.js",
       "server/kern/kantoor/mensdeur.js",
       "server/kern/kantoor/metrics-week.js",
+      "server/kern/kantoor/metrics.js",
       "server/kern/kantoor/productiedeur.js",
       "server/kern/kantoor/tweedehandtekening.js",
       "server/kern/kantoor/uitnodiging.js",
@@ -5152,6 +5153,7 @@
       "server/routes/member/overheid.js",
       "server/routes/member/partneraanmelding.js",
       "server/routes/member/persoonlijk-care.js",
+      "server/routes/member/prijsgarantie.js",
       "server/routes/member/rendezvous.js",
       "server/routes/member/toestellen.js",
       "server/routes/member/tweefactor.js",
@@ -5349,6 +5351,7 @@
       "server/kern/identiteit/commercieel.js",
       "server/kern/invoer.js",
       "server/kern/journalistiek-artikelen.js",
+      "server/kern/kantoor/metrics.js",
       "server/kern/kosten/meter.js",
       "server/kern/ledenbalie-zaken.js",
       "server/kern/ledenbalie.js",
@@ -18506,8 +18509,8 @@
         "/api/office"
       ],
       "behaviourEvidence": {
-        "routeCount": 704,
-        "mutationRoutes": 684,
+        "routeCount": 705,
+        "mutationRoutes": 685,
         "declaredMutationSemantics": 417,
         "sourceFileCount": 117,
         "kernelDependencyCount": 207,

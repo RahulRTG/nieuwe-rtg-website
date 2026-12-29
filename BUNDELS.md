@@ -9,11 +9,11 @@ uiteenlopen; deze index zegt waar je moet zijn. Een deel zonder onderwerp staat
 er als een liggend streepje; de meter `delenZonderOnderwerp` in `NORM.json` telt ze en mag alleen
 omlaag.
 
-**75 bundels, 545 delen, 0 zonder onderwerp.**
+**75 bundels, 548 delen, 0 zonder onderwerp.**
 
 ## `apps/app-main.js`
 
-`public/apps/app-main/` -- 112 delen, 10796 regels in de delen
+`public/apps/app-main/` -- 113 delen, 10851 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -64,6 +64,7 @@ omlaag.
 | `app-main-21.js` | mijn bestellingen: betalen en volgen |
 | `app-main-22.js` | het boekingsblad: de diensten van een partner kiezen |
 | `app-main-23.js` | de lopende rekening bij een partner opvragen |
+| `app-main-230.js` | de ledenprijsgarantie: het lid meldt vanaf zijn eigen bon |
 | `app-main-23a.js` | RTG OS-schil |
 | `app-main-23b.js` | Afgesplitst van app-main-23.js, dat met dit blok over de 10 KB ging (keuringsregel 13) |
 | `app-main-24.js` | Veiligheid en verbinding |
@@ -132,7 +133,7 @@ omlaag.
 
 ## `apps/backoffice.js`
 
-`public/apps/backoffice/` -- 10 delen, 1189 regels in de delen
+`public/apps/backoffice/` -- 11 delen, 1215 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -144,6 +145,7 @@ omlaag.
 | `backoffice-02.js` | paspoort-incidenten: RTG beoordeelt of een opgeeiste identiteit vrijkomt |
 | `backoffice-03.js` | Live meekijken bij een SOS: het lid stuurt een WebRTC-aanbod via de office- stream ('ontmoeting-signaal'); wij openen... |
 | `backoffice-03c.js` | DE REISBALIE EN DE INSTELLINGEN -- twee kantoorschermen voor twee deuren die er wel waren maar nergens op uitkwamen |
+| `backoffice-03d.js` | DE LEDENPRIJSGARANTIE |
 | `backoffice-04.js` | De tijdlijn is schaalvast: de server bladert en zoekt door de volledige historie; het scherm toont altijd 25 regels p... |
 | `backoffice-05.js` | de backoffice: RENDEZ-VOUS -- THE TABLE |
 
@@ -249,7 +251,7 @@ omlaag.
 
 ## `apps/leverancier.js`
 
-`public/apps/leverancier/` -- 121 delen, 10311 regels in de delen
+`public/apps/leverancier/` -- 122 delen, 10351 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -309,6 +311,7 @@ omlaag.
 | `leverancier-32a.js` | portfolio en trajecten van een creator |
 | `leverancier-33.js` | Makersproeven bedienen en het eigen proefdossier downloaden |
 | `leverancier-34.js` | creator: leveranciers vinden en open oproepen |
+| `leverancier-34a.js` | de ledenprijsgarantie: wat leden bij ons lager zagen |
 | `leverancier-34b.js` | facturen: automatisch bij elke verkoop, plus de AI-factuurtool |
 | `leverancier-35.js` | de AI-factuurtool |
 | `leverancier-36.js` | iets op de marktplaats plaatsen |

@@ -9,7 +9,7 @@ Er staat met opzet **geen datum** in dit bestand: een tijdstempel zou de control
 elke dag laten zakken, en dan wordt de regel binnen een week uitgezet. Wanneer de
 kaart voor het laatst is bijgewerkt, staat in de git-historie.
 
-Waarom dit bestaat: 1253 servermodules en 5834 endpoints houdt niemand in zijn hoofd.
+Waarom dit bestaat: 1253 servermodules en 5835 endpoints houdt niemand in zijn hoofd.
 Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 
 ---
@@ -18,7 +18,7 @@ Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 
 | Wat | Aantal |
 |---|---|
-| API-endpoints | 5834 |
+| API-endpoints | 5835 |
 | servermodules (`server/**/*.js`) | 5728 |
 | routebestanden (`server/routes/**`) | 722 |
 | kernmodules (`server/kern/**`) | 3591 |
@@ -133,7 +133,7 @@ zie §5 -- er zijn nog 193 kern-namen die meer dan één domein aanraakt.
 | Domein | Endpoints | Routebestanden | Zonder bewaker | Bereik in kern |
 |---|---|---|---|---|
 | `auth` | 21 | 6 | 8 | 54 |
-| `member` | 782 | 82 | 15 | 330 |
+| `member` | 783 | 82 | 15 | 331 |
 | `supplier` | 692 | 145 | 5 | 261 |
 | `office` | 100 | 22 | 3 | 94 |
 | `staff` | 27 | 10 | 0 | 44 |
@@ -173,7 +173,7 @@ domein van buiten nodig heeft, en dus wat er zou moeten overblijven:
 
 ```
 app(218) auth(136) supplierAuth(69) officeAuth(51) db(44) liveCodename(36) status(33)
-accounts(31) schoon(23) rtf(23) boardroomWie(22) managerOnly(21) codenaamVan(21)
+accounts(31) schoon(23) rtf(23) boardroomWie(22) managerOnly(22) codenaamVan(21)
 save(20) tooManyTries(14) geenGast(14) express(14) boardroomAuth(14) findSupplier(13)
 crypto(12) keyVanCodenaam(12) appUrl(11) pay(11) anthropic(11) noteFailedTry(10)
 payrollOS(10) rtmail(10) kern(9) gegevensStop(9) sseToOffice(9) onboarding(8)

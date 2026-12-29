@@ -3,12 +3,15 @@
  "uitleg": "Welk bestand in public/ noemt welk API-pad. Gelezen met de lexer (dus zonder commentaar) zodat ook de bundeldelen meetellen, die niet parsen. De bewering per vondst is \"dit bestand noemt dit pad\" -- niet \"roept het aan\".",
  "stempel": {
   "op": "2026-12-29",
-  "commit": "3d499b3b7",
+  "commit": "a3c64e8ce",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
-   "boomVuil": false,
-   "ongecommitteInvoer": [],
+   "boomVuil": true,
+   "ongecommitteInvoer": [
+    "public/ds/edge-modi.js",
+    "public/shared/interface/world-desktop-home.js"
+   ],
    "bestanden": [
     "ROUTEBRON.json",
     "public/apps/access/meaning.js",
@@ -2399,8 +2402,8 @@
  "gemetenTegen": {
   "register": "ROUTEBRON.json",
   "stempel": {
-   "op": "2026-12-29T21:50:43.144Z",
-   "commit": "9e9ff4218",
+   "op": "2026-12-29T22:04:12.547Z",
+   "commit": "ed37cee01",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -5514,6 +5517,7 @@
      "server/kern/reisbureau-inning.js",
      "server/kern/reisbureau-keten.js",
      "server/kern/reisbureau-ketenafrekening.js",
+     "server/kern/reisbureau-ketenannulering.js",
      "server/kern/reisbureau-ketenbetaling.js",
      "server/kern/reisbureau-ketenbronnen.js",
      "server/kern/reisbureau-ketencommissie.js",
@@ -5521,8 +5525,10 @@
      "server/kern/reisbureau-ketenexport.js",
      "server/kern/reisbureau-ketenleren.js",
      "server/kern/reisbureau-ketennazorg.js",
+     "server/kern/reisbureau-ketenopdracht.js",
      "server/kern/reisbureau-ketenopslag.js",
      "server/kern/reisbureau-ketenscenario.js",
+     "server/kern/reisbureau-ketenteruggave.js",
      "server/kern/reisbureau-nazorg.js",
      "server/kern/reisbureau-nazorgbeeld.js",
      "server/kern/reisbureau-nazorgtransactie.js",
@@ -9569,7 +9575,7 @@
     "nodeHoofdversie": 24
    }
   },
-  "bekendePaden": 5840
+  "bekendePaden": 5842
  },
  "gemeten": {
   "schermenMetPad": 562,

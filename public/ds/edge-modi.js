@@ -19,9 +19,8 @@
         label: x.getAttribute('data-ds-actie') || x.getAttribute('aria-label') || x.textContent.trim(),
         doe: function () { x.click(); } };
     });
-    /* Een open wereldwerkblad blijft eigenaar van zijn levende formulier en
-       listeners. Het framecontract geeft uitsluitend de expliciet
-       gedeclareerde acties door; de Edge kopieert geen domeinlogica. */
+    /* Een open wereldwerkblad houdt zijn eigen formulier en listeners; het
+       framecontract geeft alleen de gedeclareerde acties door. */
     if (w.RTGDesktopFrame && typeof w.RTGDesktopFrame.actions === 'function') {
       acties = acties.concat(w.RTGDesktopFrame.actions());
     }

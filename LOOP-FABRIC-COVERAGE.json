@@ -13,7 +13,7 @@
   "measured": {
     "capabilities": 229,
     "routes": 5797,
-    "mutationContracts": 5667,
+    "mutationContracts": 5668,
     "screens": 330
   },
   "classifications": [
@@ -42,7 +42,7 @@
   },
   "semanticSurfaces": {
     "evidenceLevel": "STATIC_SOURCE_CANDIDATE_NOT_LEARNING_PROOF",
-    "kernelFiles": 3574,
+    "kernelFiles": 3575,
     "kernelGroups": [
       {
         "group": "_root",
@@ -86,7 +86,7 @@
       },
       {
         "group": "assets",
-        "files": 6
+        "files": 7
       },
       {
         "group": "atelier",
@@ -1232,6 +1232,7 @@
       "server/kern/assets/aanvraag.js",
       "server/kern/assets/gebruik.js",
       "server/kern/assets/kantoor.js",
+      "server/kern/assets/uitbetalen.js",
       "server/kern/assets/winkel.js",
       "server/kern/atelier/aiwerk.js",
       "server/kern/atelier/bank.js",
@@ -7249,7 +7250,7 @@
       "server/kern/arrivalpas.js",
       "server/kern/assets.js",
       "server/kern/assets/aanvraag-betaal.js",
-      "server/kern/assets/gebruik.js",
+      "server/kern/assets/uitbetalen.js",
       "server/kern/assets/winkel.js",
       "server/kern/auditboek/schema.js",
       "server/kern/automatisering.js",
@@ -18459,7 +18460,7 @@
       ],
       "behaviourEvidence": {
         "routeCount": 706,
-        "mutationRoutes": 685,
+        "mutationRoutes": 686,
         "declaredMutationSemantics": 420,
         "sourceFileCount": 117,
         "kernelDependencyCount": 207,

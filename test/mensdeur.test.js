@@ -230,6 +230,20 @@ test('13. een mislukte spoeling verliest geen tikken', () => {
   assert.equal(m.stand().verzoeken, 2, 'tikken verdwenen bij een mislukte spoeling');
 });
 
+/* Op PostgreSQL is het antwoord een belofte, en komt een nee dus pas na spoel(). Wachtte niemand daarop, dan waren de
+   tikken weg en meldde de server een fout die niemand opving, meestal bij het stoppen of even na een storing. */
+test('13b. komt het nee van de opslag pas later, dan gaan de tikken net zo goed terug', async () => {
+  let stuk = true; const kaart = {};
+  const { m } = opzet({ bewerkCollectie: async (_k, werk) => { await null; if (stuk) throw new Error('opslag even dicht'); werk(kaart); } });
+  doe(m, '/api/office/state', false);
+  m.spoel();
+  doe(m, '/api/office/state', true);   // intussen telt de deur gewoon door
+  await new Promise(r => setImmediate(r));
+  assert.equal(m.stand().verzoeken, 2, 'de geweigerde tik en de nieuwe');
+  stuk = false; m.spoel(); await new Promise(r => setImmediate(r));
+  assert.deepEqual(Object.values(kaart).map(r => [r.metMens, r.zonderMens]), [[1, 1]], 'en allebei een keer weggeschreven');
+});
+
 test('14. lezen projecteert de buffer, maar schrijft hem niet weg', () => {
   const { db, m, saves } = opzet();
   doe(m, '/api/office/state', false);

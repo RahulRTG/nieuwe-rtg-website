@@ -226,7 +226,7 @@ test('was de bon intussen toch teruggedraaid, dan zegt de kassa dat het geld bin
 
 test('hapert de opslag na het geld, dan zegt de kassa wat er aan de hand is, en de volgende poging maakt het af', async t => {
   const k = await winkel(t), code = await k.code();
-  k.motor.faal = w => w.some(x => x.sleutel === 'facturen');   // de laatste vastlegging van dit verzoek
+  k.motor.faal = w => w.some(x => x.sleutel === 'posSales');   // de laatste vastlegging van dit verzoek
   const [r] = await stil(() => k.koop(code));
   assert.equal(r.status, 503); assert.match(r.body.error, /de bon staat open/);
   k.motor.faal = null;

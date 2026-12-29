@@ -35,7 +35,7 @@ module.exports = async function winkelkassa(t, { bonnen = [], ogen = {} } = {}) 
       codenaamVan: key => key, bonSchrijf() {}, handelingen, rate: () => true, nu: () => kas.klok.t });
     retail = require('../../server/kern/retail').maakRetail({ db, save, crypto, findSupplier: vind, sseToSupplier() {}, sseToOffice() {},
       accounts: { getUserById: id => ({ id }) }, bewerkCollectie });
-    facturatie = require('../../server/kern/facturatie').maakFacturatie({ db, save, crypto, findSupplier: vind,
+    facturatie = require('../../server/kern/facturatie').maakFacturatie({ db, save, crypto, findSupplier: vind, bewerkCollectie,
       keyVanCodenaam: async c => { await new Promise(r => setImmediate(r)); return { key: 'user-' + c, codename: c }; } });
     const oog = (naam, echt) => (...a) => (ogen[naam] ? ogen[naam](a[0], () => echt(...a)) : echt(...a));
     kern = { linkCapAanvaard: cap.capAanvaard, linkCapKijk: cap.capKijk,

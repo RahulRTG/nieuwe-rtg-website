@@ -127,15 +127,7 @@ function maakSpoeler({ bak, save, bewerkCollectie, collectie, maxPaden, velden, 
   function spoel() {
     if (!wacht.size) return false;
     const batch = wacht; wacht = new Map();
-    try {
-      if (typeof bewerkCollectie === 'function') {
-        bewerkCollectie(collectie, (kaart) => pasToe(kaart, batch));
-      } else {
-        pasToe(bak(), batch);
-        save();
-      }
-      return true;
-    } catch (e) {
+    const terug = () => {
       for (const [pad, tik] of batch) {
         const t = wacht.get(pad) || leeg();
         for (const v of V) t[v] += tik[v] || 0;
@@ -143,7 +135,17 @@ function maakSpoeler({ bak, save, bewerkCollectie, collectie, maxPaden, velden, 
       }
       planSpoel();
       return false;
-    }
+    };
+    try {
+      if (typeof bewerkCollectie === 'function') {
+        // op PostgreSQL komt het antwoord later, en dan kan het nog nee zijn
+        Promise.resolve(bewerkCollectie(collectie, (kaart) => pasToe(kaart, batch))).catch(terug);
+      } else {
+        pasToe(bak(), batch);
+        save();
+      }
+      return true;
+    } catch (e) { return terug(); }
   }
 
   /* Een tik erbij. Doet nooit I/O: hij plant hoogstens een spoeling. */

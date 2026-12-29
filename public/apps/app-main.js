@@ -7587,7 +7587,7 @@ var RTG_BOUW = 'fd6404c7';
     if (bezBtn) bezBtn.addEventListener('click', async () => {
       const mijn = menuState.retailMijn || { apart: [] };
       const items = (mijn.apart || []).filter(a => a.supplierName === menuState.supplier.name)
-        .map(a => ({ naam: a.artikelNaam, maat: a.maat, kleur: a.kleur, prijs: a.price || 0, aantal: 1 }));
+        .map(a => ({ apartId: a.id }));
       if (!items.length) return toast(T('mb.geenitems','Geen apart-gelegde stukken om te bezorgen.'));
       const adres = prompt(T('mb.vraagadres','Op welk adres bezorgen we?'));
       if (!adres || !adres.trim()) return;

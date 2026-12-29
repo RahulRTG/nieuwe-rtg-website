@@ -61,11 +61,23 @@ module.exports = (ctx) => {
     if (!isRetail(s)) return { status: 404, error: 'Winkel niet gevonden.' };
     if (!magLeveren(s)) return { status: 409, error: s.name + ' bezorgt op dit moment niet.' };
     const m = instel(s);
-    const items = (Array.isArray(itemsIn) ? itemsIn : []).map(it => ({
-      naam: schoon(it.naam, 80) || 'Artikel', maat: schoon(it.maat, 12), kleur: schoon(it.kleur, 24),
-      prijs: getal(it.prijs, 0, 1e6, 0), aantal: Math.max(1, Math.round(getal(it.aantal, 1, 99, 1)))
-    })).filter(it => it.naam);
-    if (!items.length) return { status: 400, error: 'Kies minstens een artikel.' };
+    /* WAT BEZORGD WORDT EN WAT HET KOST, WEET DE SERVER. Hier kwamen naam, maat
+       en PRIJS uit het verzoek: een horloge van 4.000 euro ging er voor 1 euro
+       in, en daarmee verviel ook de ID-controle aan de deur, die aan de waarde
+       hangt. Een bezorging bestaat nu uitsluitend uit stukken die de winkel
+       voor DIT lid apart heeft gelegd (kern/retail/klant.js, legApart): de
+       voorraad is daar al afgeboekt en de prijs is die van het artikel. Het
+       verzoek noemt alleen welke; al het andere wordt genegeerd. Een stuk kan
+       maar in een lopende bezorging tegelijk zitten. */
+    const gevraagd = [...new Set((Array.isArray(itemsIn) ? itemsIn : []).map(it => String((it && it.apartId) || '')).filter(Boolean))].slice(0, 25);
+    if (!gevraagd.length) return { status: 400, error: 'Kies minstens een stuk dat voor u apart ligt.' };
+    const apart = Array.isArray(db.data.retailApart) ? db.data.retailApart : [];
+    const stukken = gevraagd.map(aid => apart.find(r => r && r.id === aid && r.key === key && r.supplierCode === s.code && r.status === 'apart'));
+    if (stukken.some(r => !r)) return { status: 409, error: 'Een van deze stukken ligt niet (meer) voor u apart bij ' + s.name + '.' };
+    if (stukken.some(r => r.bezorgRef && lijst().some(b => b.ref === r.bezorgRef && !KLAAR[b.status])))
+      return { status: 409, error: 'Een van deze stukken zit al in een lopende bezorging.' };
+    const items = stukken.map(r => ({ apartId: r.id, vsku: r.vsku, naam: schoon(r.artikelNaam, 80) || 'Artikel',
+      maat: schoon(r.maat, 12), kleur: schoon(r.kleur, 24), prijs: getal(r.price, 0, 1e6, 0), aantal: 1 }));
     const waarde = Math.round(items.reduce((n, it) => n + it.prijs * it.aantal, 0) * 100) / 100;
     const kosten = waarde >= m.gratisVanaf ? 0 : m.kosten;
     const adres = schoon((opts && opts.adres) || '', 160);
@@ -86,6 +98,7 @@ module.exports = (ctx) => {
       status: 'aangevraagd', koerier: null, foto: null, idOk: false,
       at: nu(), stappen: [{ status: 'aangevraagd', at: nu() }], gps: null
     };
+    for (const r of stukken) r.bezorgRef = b.ref;
     lijst().unshift(b);
     db.data.modeBezorg = lijst().slice(0, 20000);
     save();

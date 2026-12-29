@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4036 bestanden en 27873 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4038 bestanden en 27885 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,10 +12,10 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 4036 |
-| losse beweringen (`test(...)`) | 27873 |
+| toetsbestanden | 4038 |
+| losse beweringen (`test(...)`) | 27885 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 927 |
-| **gezakt** op een mutatie (bewezen gevoelig) | 3676 |
+| **gezakt** op een mutatie (bewezen gevoelig) | 3678 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 228 |
 | alleen in de kop *genoemd*, nog niet gemeten | 5 |
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3478 bestanden, 26753 beweringen.
+3479 bestanden, 26764 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -2373,6 +2373,7 @@ toets omvalt.
 | `reisbureau-thuis.test.js` | 4 | gezakt op `liegpoort /api/` | THUIS: de reis is voorbij en de reiziger is terug -- kern/reisbureau-thuis.js (besluit C3, AUTONOMIE.md par. 2.5). |
 | `reisbureau-toegang.test.js` | 12 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `reisbureau.test.js` | 10 | gezakt op `liegpoort /api/` | De losse leverancierspagina's in de app: het RTG-reisbureau (samengestelde reizen aanvragen), RTG Verblijven (hotels/appartementen/villa's boeken via /api/verblijf) en RTG Uitgaan (bars/clubs/beachclubs, aanmelden... |
+| `reiscommissie.test.js` | 11 | gezakt op `liegpoort /api/` | De commissie op een reis van een ander reisbureau (PRIJZEN.md par. 9.3.6): over het eigen deel, na betaling en levering. |
 | `reisgezelschap-instemming.test.js` | 8 | gezakt op `liegpoort /api/` | INSTEMMEN OP EEN VASTE VERSIE, over de draad (kern/reisgezelschap-instemming.js). Stap 4 van "Five People. |
 | `reisgezelschap-opgave.test.js` | 8 | gezakt op `expliciete bronmutatie` | DE PRIVE-INVOER VAN EEN REISGENOOT, over de draad (kern/reisgezelschap-opgave.js). Stap 1 van "Five People. |
 | `reisgezelschap-opties.test.js` | 9 | gezakt op `expliciete bronmutatie` | DE GROEPSBEREKENING, over de draad (kern/reisgezelschap-opties.js). Stap 2 van "Five People. |
@@ -3518,7 +3519,7 @@ toets omvalt.
 
 ## Schermtoetsen (`npm run e2e`, met een browser)
 
-558 bestanden, 1120 beweringen.
+559 bestanden, 1121 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3887,6 +3888,7 @@ toets omvalt.
 | `reisbureau-keten-kantoor.e2e.js` | 1 | gezakt op `liegpoort /api/` | De bestaande kantoorwerktafel in echt Chromium, zonder DOM-/netwerkmocks. De lokale bedrijven en leveranciersverklaringen zijn proefdata; deze toets is geen onafhankelijk securityonderzoek of externe... |
 | `reisbureau-keten.e2e.js` | 1 | gezakt op `liegpoort /api/` | Reiziger en drie zelfstandige aanbieders gebruiken hun bestaande schermen tegen echte routes/SQLite/Pay. Alleen transportverlies wordt uitgelokt. |
 | `reisbureau-programma.e2e.js` | 1 | gezakt op `liegpoort /api/` | Werkelijke browser + HTTP + SQLite. Aanbieders/aanbod en leveringsbewijzen zijn lokale fixtures, geen operationele of externe marktkwalificatie. |
+| `reiscommissie.e2e.js` | 1 | gezakt op `liegpoort /api/` | De commissie op een reis in een echte browser, op telefoon en computer: het bureau ziet haar in het offerteformulier, in de afrekening van de reis en in zijn boekhouding. Draai: node --test test/reiscommissie.e2e.js |
 | `reisgezelschap-instemming.e2e.js` | 1 | gezakt op `liegpoort /api/` | INSTEMMEN IN EEN ECHTE BROWSER -- vijf mensen, ieder apart, op een versie. Stap 4 van "Five People. |
 | `reisgezelschap-werkruimte.e2e.js` | 1 | gezakt op `liegpoort /api/` | DE GEZAMENLIJKE REIS IN EEN ECHTE BROWSER -- vijf accounts, vijf werkruimten. Stap 3 van "Five People. |
 | `reisketen-continuiteit.e2e.js` | 3 | gezakt op `liegpoort /api/` | Echte geïsoleerde browsercontexten delen dezelfde bron/SQLite, niet hun geheugen. Offline is Chromium-netwerkuitval; geen API-vervangende bodies. |

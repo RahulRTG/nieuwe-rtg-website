@@ -42,11 +42,11 @@
   },
   "semanticSurfaces": {
     "evidenceLevel": "STATIC_SOURCE_CANDIDATE_NOT_LEARNING_PROOF",
-    "kernelFiles": 3598,
+    "kernelFiles": 3601,
     "kernelGroups": [
       {
         "group": "_root",
-        "files": 778
+        "files": 779
       },
       {
         "group": "aanmeldingen",
@@ -202,7 +202,7 @@
       },
       {
         "group": "commercie",
-        "files": 65
+        "files": 67
       },
       {
         "group": "concern",
@@ -1506,6 +1506,7 @@
       "server/kern/commercie/allocatie.js",
       "server/kern/commercie/allocatie/regels.js",
       "server/kern/commercie/capgezondheid.js",
+      "server/kern/commercie/commissiebeoordeling.js",
       "server/kern/commercie/commissiefactuur.js",
       "server/kern/commercie/commissieoverzicht.js",
       "server/kern/commercie/commissierekening.js",
@@ -1519,6 +1520,7 @@
       "server/kern/commercie/organisatieabonnement.js",
       "server/kern/commercie/prijsmelding.js",
       "server/kern/commercie/rechten.js",
+      "server/kern/commercie/reisverkopen.js",
       "server/kern/commercie/risicouitzondering.js",
       "server/kern/commercie/schaduw.js",
       "server/kern/commercie/subsidie.js",
@@ -2548,6 +2550,7 @@
       "server/kern/reisbureau-ketenafrekening.js",
       "server/kern/reisbureau-ketenbetaling.js",
       "server/kern/reisbureau-ketenbronnen.js",
+      "server/kern/reisbureau-ketencommissie.js",
       "server/kern/reisbureau-ketencontract.js",
       "server/kern/reisbureau-ketenexport.js",
       "server/kern/reisbureau-ketenleren.js",

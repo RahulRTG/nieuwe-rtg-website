@@ -12,15 +12,17 @@ const text = value => typeof value === 'string' && value.trim().length > 0;
 const regular = entry => entry && entry.type === 'blob' && ['100644', '100755'].includes(entry.mode);
 const git = (root, args) => cp.execFileSync('git', ['--no-replace-objects', ...args], {
   cwd: root, encoding: 'utf8', timeout: 30000, maxBuffer: 8 * 1024 * 1024,
+  env: Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_'))),
   stdio: ['ignore', 'pipe', 'pipe']
 }).trim();
+const headCommit = root => git(root, ['rev-parse', 'HEAD']);
 
 function basis(root, explicit) {
   if (explicit) {
     if (!sha(explicit)) throw new Error('CURE vereist een volledige basis-SHA.');
     return explicit;
   }
-  const head = git(root, ['rev-parse', 'HEAD']);
+  const head = headCommit(root);
   const main = git(root, ['rev-parse', 'refs/remotes/origin/main']);
   // Op de hoofdlijn kwalificeert een herhaling de laatste integratie opnieuw.
   // Op een PR-tak is de lokaal opgehaalde hoofdlijn het vergelijkingspunt.
@@ -72,6 +74,7 @@ function validateCandidate(root, base, head) {
     if (scope.some(name => !paths.has(name))) errors.push('candidate.scope:' + task.taskId);
     scope.forEach(name => covered.add(name));
     errors.push(...Cure.validateReview(task, { root, head: base, taskId: task.taskId, allowedFiles: scope }));
+    errors.push(...validateInspection(root, task, base, head, scope));
     for (const kind of Cure.KINDS) {
       const result = task.results && task.results[kind];
       if (!result || !['improved', 'unchanged', 'deferred'].includes(result.outcome) ||
@@ -92,4 +95,19 @@ function validateCandidate(root, base, head) {
     qualification: 'INSPECTION_AND_SOURCE_BINDING_ONLY', independentApproval: false };
 }
 
-module.exports = { REPORT, FORMAT, basis, candidateChanges, validateCandidate };
+function validateInspection(root, task, base, head, scope) {
+  if (!Object.hasOwn(task, 'inspectionCommit') && !Object.hasOwn(task, 'inspectionSources')) return [];
+  const prefix = 'candidate.inspection:' + task.taskId + ':';
+  if (!sha(task.inspectionCommit) || !Array.isArray(task.inspectionSources)) return [prefix + 'binding'];
+  try {
+    git(root, ['merge-base', '--is-ancestor', base, task.inspectionCommit]);
+    git(root, ['merge-base', '--is-ancestor', task.inspectionCommit, head]);
+  } catch (_) { return [prefix + 'ancestry']; }
+  // Dezelfde scope-, bron- en budgetregels; geen bewijs van een eerder
+  // uitvoeringstijdstip of onafhankelijke inhoudelijke beoordeling.
+  return Cure.validateReview({ ...task, baseCommit: task.inspectionCommit, sources: task.inspectionSources }, {
+    root, head: task.inspectionCommit, taskId: task.taskId, allowedFiles: scope
+  }).map(error => prefix + error);
+}
+
+module.exports = { REPORT, FORMAT, basis, headCommit, candidateChanges, validateCandidate };

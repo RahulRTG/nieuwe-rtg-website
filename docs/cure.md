@@ -619,3 +619,28 @@ algemene semantische consolidatie of onafhankelijke goedkeuring.
 De bestaande mutatiemotor kwalificeerde de omgevingsgrens: 15/15 tests groen,
 een assertiefout wanneer de filtering wordt verwijderd, en opnieuw 15/15 groen
 na herstel. De meting blijft bij MUTATIES.json en is geen onafhankelijk examen.
+
+## Historische inspecties controleerbaar binden (29 december 2026)
+
+Een taak mag naast de PR-basis een eerdere `inspectionCommit` met
+`inspectionSources` vermelden. Voorheen negeerde de kandidaatcontrole deze
+velden. Nu moeten beide aanwezig zijn, moet de inspectiecommit tussen de PR-basis
+en de kandidaat liggen en moeten de bronnen exact overeenkomen met die commit.
+De bestaande scope-, bron- en budgetvalidatie wordt opnieuw gebruikt: ook een
+toen al bestaand scopebestand zonder inspectiebron blokkeert. Ontbrekende,
+vervalste, te grote en onbereikbare verwijzingen geven geen geldige kandidaat.
+Taken zonder afzonderlijke historische verwijzing houden hun bestaande binding
+aan de PR-basis; het weglaten van die verplichte basisinspectie blijft ongeldig.
+
+Een Git-commit bewijst niet wanneer een agent de code las of dat een review
+inhoudelijk juist of onafhankelijk was. De aangevulde historische bronnen in deze
+PR zijn daarom expliciet een retrospectieve bronbinding, geen tijdstempelbewijs.
+De aangescherpte controle wees het eigen oude rapport terecht af voordat die
+ontbrekende bindingen waren aangevuld. Onafhankelijke goedkeuring blijft false.
+
+Bronlezing, kandidaatlezing en de kandidaat-CLI negeren nu geerfde `GIT_*`-
+variabelen. De CLI hergebruikt de kandidaatlezer voor HEAD; de afzonderlijke
+procesaanroep is verwijderd. De gewone taakcontextprojectie is hiermee niet
+algemeen als omgevingsonafhankelijk gekwalificeerd. Er is geen nieuwe bewijsmachine,
+contractlaag of register toegevoegd. Positieve en negatieve fixtures bewaken
+beide historiegrenzen en de bronkeuze onder een afwijkende Git-omgeving.

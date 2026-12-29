@@ -141,3 +141,81 @@ test('niet-UTF-8-padbytes in Git-objecten mogen geen vervangende identiteit krij
   const head = f.git('commit-tree', tree, '-p', f.base, '-m', 'onvertaalbaar pad');
   assert.throws(() => C.candidateChanges(f.root, f.base, head), /encoded data|UTF-8/);
 });
+
+function inspection(f) {
+  const task = f.report.tasks[0];
+  task.inspectionCommit = f.git('rev-parse', 'HEAD');
+  task.inspectionSources = task.scope.flatMap(name => {
+    const blob = Review.sourceBlob(f.root, task.inspectionCommit, name);
+    return blob ? [{ path: name, blob }] : [];
+  });
+  return task;
+}
+
+test('historische inspectie bindt bestaande scope aan een bereikbare eerdere commit', t => {
+  const f = fixture(t), task = inspection(f);
+  f.save();
+  assert.equal(f.validate().valid, true);
+  assert.equal(f.validate().independentApproval, false);
+  task.inspectionCommit = f.base;
+  task.inspectionSources = task.sources;
+  f.save();
+  assert.equal(f.validate().valid, true);
+});
+
+for (const variant of ['missing-commit', 'missing-sources', 'null-commit', 'bad-blob', 'missing-scope', 'oversized', 'tree', 'sibling']) {
+  test('historische inspectie weigert ' + variant, t => {
+    const f = fixture(t), task = inspection(f);
+    if (variant === 'missing-commit') delete task.inspectionCommit;
+    if (variant === 'missing-sources') delete task.inspectionSources;
+    if (variant === 'null-commit') task.inspectionCommit = null;
+    if (variant === 'bad-blob') task.inspectionSources[0].blob = '0'.repeat(40);
+    if (variant === 'missing-scope') task.inspectionSources = task.inspectionSources.filter(s => s.path !== 'nieuw.js');
+    if (variant === 'oversized') task.inspectionSources = Array(201).fill(task.inspectionSources[0]);
+    if (variant === 'tree') task.inspectionCommit = f.git('rev-parse', 'HEAD^{tree}');
+    if (variant === 'sibling') task.inspectionCommit = f.git('commit-tree', f.git('rev-parse', 'HEAD^{tree}'), '-p', f.base, '-m', 'ander experiment');
+    f.save();
+    assert.equal(f.validate().valid, false, 'Ongeldige historische inspectie moet blokkeren: ' + variant);
+    assert.equal(cli.verifyCandidate({ root: f.root, base: f.base, log: () => {} }), 2);
+  });
+}
+
+test('Git-omgeving kan geldige en ongeldige kandidaat niet verwisselen', t => {
+  const f = fixture(t), foreign = fixture(t), head = f.git('rev-parse', 'HEAD');
+  foreign.write('vreemd.js', 'ander bronbeeld'); foreign.commit();
+  const runner = `const C=require(${JSON.stringify(require.resolve('../scripts/lib/proof-envelope-candidate'))});
+const cli=require(${JSON.stringify(require.resolve('../scripts/lib/codearchitect-preflight-cli'))});
+const f=JSON.parse(process.argv[1]);
+console.log(JSON.stringify({base:C.basis(f.root),result:C.validateCandidate(f.root,f.base,f.head),exit:cli.verifyCandidate({root:f.root,base:f.base,log:()=>{}})}));`;
+  const run = () => {
+    const out = cp.spawnSync(process.execPath, ['-e', runner, JSON.stringify({ root: f.root, base: f.base, head })], {
+      cwd: foreign.root, encoding: 'utf8', timeout: 30000,
+      env: { ...process.env, GIT_DIR: path.join(foreign.root, '.git'), GIT_WORK_TREE: foreign.root }
+    });
+    assert.equal(out.status, 0, 'Kandidaat moet de expliciete repository gebruiken');
+    return JSON.parse(out.stdout);
+  };
+  const good = run();
+  assert.equal(good.base, f.base);
+  assert.equal(good.result.valid, true);
+  assert.equal(good.exit, 0);
+  // De expliciete kandidaat blijft goed, maar CLI moet de echte nieuwe HEAD afwijzen.
+  f.write('onbeoordeeld.js', 'nieuwe bron'); f.commit();
+  assert.equal(run().exit, 2);
+});
+
+test('inspectie van voor de gekozen PR-basis kwalificeert de nieuwe opdracht niet', t => {
+  const f = fixture(t), base = f.git('rev-parse', 'HEAD'), task = f.report.tasks[0];
+  f.write('bron café\n.js', 'volgende wijziging');
+  const changed = f.commit();
+  f.report.baseCommit = base;
+  f.report.changes = C.candidateChanges(f.root, base, changed).changes;
+  task.baseCommit = base; task.scope = ['bron café\n.js'];
+  task.sources = [{ path: task.scope[0], blob: Review.sourceBlob(f.root, base, task.scope[0]) }];
+  task.inspectionCommit = f.base;
+  task.inspectionSources = [{ path: task.scope[0], blob: Review.sourceBlob(f.root, f.base, task.scope[0]) }];
+  const r = C.validateCandidate(f.root, base, f.save());
+  assert.deepEqual(r.errors, ['candidate.inspection:fixture-task:ancestry']);
+  task.inspectionCommit = base; task.inspectionSources = task.sources;
+  assert.equal(C.validateCandidate(f.root, base, f.save()).valid, true);
+});

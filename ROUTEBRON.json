@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-29T16:46:04.654Z",
-  "commit": "f98a05fb",
+  "op": "2026-12-29T17:45:09.204Z",
+  "commit": "6fb4bf3d",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -2481,6 +2481,7 @@
     "server/kern/markt/handel.js",
     "server/kern/markt/handel/chat.js",
     "server/kern/markt/handel/deal.js",
+    "server/kern/markt/handel/dealbeeld.js",
     "server/kern/markt/handel/dealbetaal.js",
     "server/kern/markt/handel/samenkomst.js",
     "server/kern/markt/ingang.js",
@@ -2988,6 +2989,7 @@
     "server/kern/postdatum.js",
     "server/kern/presentatie-beelden.js",
     "server/kern/pulse/index.js",
+    "server/kern/pulse/opslag.js",
     "server/kern/pulse/vergeten.js",
     "server/kern/pulse/vrij.js",
     "server/kern/rahul-fases.js",
@@ -7097,7 +7099,7 @@
    "route": "POST /api/supplier/ride/history",
    "volgensRouter": "server/routes/supplier/rithistorie.js",
    "volgensBron": "server/routes/supplier/vervoer.js",
-   "routerRegel": 5,
+   "routerRegel": 6,
    "samengesteldPad": false,
    "gewijzigdNaStempel": {
     "server/routes/supplier/rithistorie.js": true,
@@ -7110,7 +7112,7 @@
    "route": "POST /api/supplier/rides.csv",
    "volgensRouter": "server/routes/supplier/rithistorie.js",
    "volgensBron": "server/routes/supplier/vervoer.js",
-   "routerRegel": 24,
+   "routerRegel": 25,
    "samengesteldPad": false,
    "gewijzigdNaStempel": {
     "server/routes/supplier/rithistorie.js": true,
@@ -39162,7 +39164,7 @@
   {
    "route": "POST /api/supplier/bezorg/gps",
    "bestand": "server/routes/supplier/bezorg.js",
-   "regel": 151,
+   "regel": 148,
    "samengesteld": false
   },
   {
@@ -39174,19 +39176,19 @@
   {
    "route": "POST /api/supplier/bezorg/instellingen",
    "bestand": "server/routes/supplier/bezorg.js",
-   "regel": 17,
+   "regel": 22,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/bezorg/neem",
    "bestand": "server/routes/supplier/bezorg.js",
-   "regel": 86,
+   "regel": 83,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/bezorg/overzicht",
    "bestand": "server/routes/supplier/bezorg.js",
-   "regel": 74,
+   "regel": 71,
    "samengesteld": false
   },
   {
@@ -39198,7 +39200,7 @@
   {
    "route": "POST /api/supplier/bezorg/product",
    "bestand": "server/routes/supplier/bezorg.js",
-   "regel": 36,
+   "regel": 41,
    "samengesteld": false
   },
   {
@@ -39210,7 +39212,7 @@
   {
    "route": "POST /api/supplier/bezorg/status",
    "bestand": "server/routes/supplier/bezorg.js",
-   "regel": 107,
+   "regel": 104,
    "samengesteld": false
   },
   {
@@ -43560,7 +43562,7 @@
   {
    "route": "POST /api/supplier/ride/history",
    "bestand": "server/routes/supplier/rithistorie.js",
-   "regel": 5,
+   "regel": 6,
    "samengesteld": false
   },
   {
@@ -43578,7 +43580,7 @@
   {
    "route": "POST /api/supplier/rides.csv",
    "bestand": "server/routes/supplier/rithistorie.js",
-   "regel": 24,
+   "regel": 25,
    "samengesteld": false
   },
   {

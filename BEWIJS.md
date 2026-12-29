@@ -15,11 +15,11 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | toetsbestanden | 4019 |
 | losse beweringen (`test(...)`) | 27790 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 925 |
-| **gezakt** op een mutatie (bewezen gevoelig) | 3650 |
+| **gezakt** op een mutatie (bewezen gevoelig) | 3658 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
-| niet te meten (al rood, geen module gevonden, ...) | 228 |
+| niet te meten (al rood, geen module gevonden, ...) | 229 |
 | alleen in de kop *genoemd*, nog niet gemeten | 5 |
-| niets van beide | 136 |
+| niets van beide | 127 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -130,7 +130,7 @@ toets omvalt.
 | `afbouwketen.test.js` | 2 | geen bronmutatie mogelijk | DE VOLLEDIGE LEVENSLOOP VAN EEN BRONMUTERENDE RONDE -- met echte processen. test/afbouwafloop.test.js beproeft de module op zichzelf. |
 | `afbouwoordeel.test.js` | 10 | gezakt op `===->!==#0` | DE GEZAGSPOORT -- alleen BEWEZEN mag door. `afbouw:software` is de softwarepoort voor een uitrol, en hij reeg vier stappen aan elkaar met `&&`. |
 | `afbouwpoort.test.js` | 11 | gezakt op `===->!==#3` | MEET NIEMAND TERWIJL EEN MOTOR DE BRON VERBOUWT? Twee motoren in dit huis muteren met opzet echte bestanden en zetten ze in een finally terug: scripts/mutatie.js (de mutatiemotor) en test/meterijk.test.js (de ijking,... |
-| `afdracht-openpost.test.js` | 3 | -- | EEN MISLUKTE AFDRACHT AAN DE RTFOUNDATION GAAT NIET STIL VERLOREN. Bij de afwikkeling van een lidmaatschapsfactuur wordt het Foundation-deel geboekt (fonds.boekAfdracht). |
+| `afdracht-openpost.test.js` | 3 | gezakt op `voorwaarde-omkeren#0` | EEN MISLUKTE AFDRACHT AAN DE RTFOUNDATION GAAT NIET STIL VERLOREN. Bij de afwikkeling van een lidmaatschapsfactuur wordt het Foundation-deel geboekt (fonds.boekAfdracht). |
 | `afgeleid.test.js` | 9 | gezakt op `===->!==#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `afhaalcode.pg.test.js` | 1 | gezakt op `voorwaarde-omkeren#0` | Echte productie-topologieproef voor pay.order_pickup_code. Twee onafhankelijke kerninstances delen de autoritatieve `afhaalToegang`-rij in PostgreSQL. |
 | `afhaalcode.test.js` | 13 | gezakt op `liegpoort /api/` | De afhaalcode van een bestelling (pay.order_pickup_code), control voor control. Het register CODECREDENTIALS.json noemt deze deur pas `migrated` als elke control in code staat EN door een toets wordt bewezen. |
@@ -454,7 +454,7 @@ toets omvalt.
 | `blik-zonder-spoor.test.js` | 18 | gezakt op `===->!==#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `blindevlek.test.js` | 9 | gezakt op `!==->===#0` | DE BLINDE VLEK. Dit bestand toetst geen functie. |
 | `blokafsplitsing.test.js` | 8 | gezakt op `===->!==#0` | DE DEUR VAN DE BLOKUITLEVERING. ../server/middleware/blokafsplitsing.js levert een blok uit op grond van een PAGINAPAD DAT DE AANVRAGER MEESTUURT -- base64url in een queryparameter. |
-| `blokkade-overal.test.js` | 6 | -- | EEN BLOKKADE GELDT OVERAL (server/kern/sociaal/blokkade.js). Blokkeren werkte in de vriendenlaag en nergens anders: De Salon, Pulse, Clips, het zakelijke prikbord en het Genootschap lazen de lijst niet. |
+| `blokkade-overal.test.js` | 6 | gezakt op `!==->===#0` | EEN BLOKKADE GELDT OVERAL (server/kern/sociaal/blokkade.js). Blokkeren werkte in de vriendenlaag en nergens anders: De Salon, Pulse, Clips, het zakelijke prikbord en het Genootschap lazen de lijst niet. |
 | `boarding-pass-credential.test.js` | 6 | gezakt op `===->!==#0` | Gerichte contractproef voor travelos.airport_boarding_pass. Geen HTTP- gemakspad: we kijken ook rechtstreeks in de duurzame collectie om te bewijzen dat een kale bearer daar nooit terechtkomt. |
 | `boarding-pass.pg.test.js` | 1 | gezakt op `voorwaarde-omkeren#0` | Echte productie-topologieproef voor travelos.airport_boarding_pass. Twee onafhankelijke kerninstances delen de autoritatieve luchthavenrij in PostgreSQL. |
 | `boardlog-keten.test.js` | 9 | gezakt op `===->!==#0` | HET BOARDROOM-JOURNAAL VAN HET LID AAN DE HASHKETEN. Dit journaal bestaat om twee vragen te kunnen beantwoorden: "stond dat altijd al uit?" en "wie heeft dat aangezet?" -- bij een kind kan dat antwoord een ouder zijn. |
@@ -1401,7 +1401,7 @@ toets omvalt.
 | `kantoren-uitbreiding.test.js` | 5 | gezakt op `liegpoort /api/` | De kantoren-uitbreiding: vijf nieuwe kamers (Support team, Ingenieurs, Consumenten- en Partner-abonnementen, Kantine), de kantine-kaart van vandaag, en de identiteitskluis-inzage: kamers met naamInzage (en de... |
 | `kantoren.test.js` | 13 | gezakt op `liegpoort /api/` | De RTG-kantoren en de boardroom: zesentwintig afdelingskamers met echte cijfers, taken per kamer, en de boardroom die alles ziet, elke platformfunctie kan schakelen (globaal en per doelgroep, en het werkt echt: het... |
 | `kappen.test.js` | 8 | gezakt op `===->!==#0` | AFKAPPEN IS HUISHOUDEN, EN HUISHOUDEN HOORT NIET IN EEN VERZOEK. WAAROM DIT BESTAAT. |
-| `kasbonnen.test.js` | 2 | -- | Een open kamerlast blijft op de kaslijst (server/kern/kasbonnen.js). |
+| `kasbonnen.test.js` | 2 | gezakt op `===->!==#0` | Een open kamerlast blijft op de kaslijst (server/kern/kasbonnen.js). |
 | `kascode-bon.test.js` | 17 | gezakt op `voorwaarde-omkeren#0` | EEN BETALING DIE WEET BIJ WELKE BON ZIJ HOORT (server/kern/pay/kas-bezit.js, kas-claim.js, kasinnen.js), op de wereld van test/lib/kaswereld.js. De kassa zegt erbij voor welke bon een code betaalt; daarna heeft "is... |
 | `kascode-credential.pg.test.js` | 1 | gezakt op `voorwaarde-omkeren#0` | Echte PostgreSQL-proef voor de kas- en tikcode (CODECREDENTIALS.json, deuren pay.kascode_en_vooraf en pay.tikcode, control `atomic_claim`). Twee app- instances delen alleen de database: de codes leven in de... |
 | `kascode-credential.test.js` | 8 | gezakt op `===->!==#0` | KAS- EN TIKCODE ALS CREDENTIAL (CODECREDENTIALS.json, deuren pay.kascode_en_vooraf en pay.tikcode). Per control van de kascode een toets op de wereld van test/lib/kaswereld.js; tik en vooraf staan in... |
@@ -1839,7 +1839,7 @@ toets omvalt.
 | `modelvrije-leren.test.js` | 3 | gezakt op `voorwaarde-omkeren#0` | Afgebakende overhoorlijsten: dezelfde berekening met AI aan/uit, geen deelherkenning, geen modeluitwijk, geen opslag bij geweigerde invoer. |
 | `modelvrije-media.test.js` | 5 | gezakt op `voorwaarde-omkeren#0` | Afgebakende media-invoer: atomair importeren, geen waarnemingsmodel, eigenaarsgrens en geen wijziging na geweigerde invoer. |
 | `modelvrije-proeven.test.js` | 6 | gezakt op `!==->===#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `moderatie.test.js` | 4 | -- | DE MODERATIEWACHTRIJ (server/kern/moderatie.js): wat leden melden komt bij een mens, een verborgen bericht kan terug, en drie accounts kunnen een beoordeeld bericht niet opnieuw laten verdwijnen. |
+| `moderatie.test.js` | 4 | gezakt op `liegpoort /api/` | DE MODERATIEWACHTRIJ (server/kern/moderatie.js): wat leden melden komt bij een mens, een verborgen bericht kan terug, en drie accounts kunnen een beoordeeld bericht niet opnieuw laten verdwijnen. |
 | `moedertaal.test.js` | 5 | gezakt op `liegpoort /api/` | De moedertaal van het personeel: wie bijvoorbeeld Spaans spreekt maar in een Nederlands systeem werkt, zet EEN keer zijn taal en ziet daarna zijn hele werkscherm, zijn bonnen en zijn taken in die taal. De taal hoort... |
 | `mollie-config.test.js` | 2 | gezakt op `===->!==#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `mollie-eigen.test.js` | 2 | gezakt op `===->!==#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
@@ -3092,7 +3092,7 @@ toets omvalt.
 | `uitgeven-inwisselen.test.js` | 6 | gezakt op `liegpoort /api/` | WAT EEN ZAAK UITGEEFT EN EEN LID INWISSELT -- 6 endpoints. Deze zes wees de waargenomen dekkingsmeting aan als nooit aangeroepen: giftcard/sell, giftcard/redeem, salon/deal, salon/deal/redeem, salon/poll en salon/stats. |
 | `uitgifte.test.js` | 6 | gezakt op `liegpoort /api/` | De documentenuitgifte (kern/uitgifte.js): met een druk op de knop de officiele documentatie naar oude apparatuur of een harde schijf, altijd achter het 4- of 6-ogenprincipe. Getest voor de drie huizen: de zaak... |
 | `uitloggen-sessie-identiteit.test.js` | 3 | gezakt op `optie-uit#1` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `uitloggen-werksleutels.test.js` | 2 | -- | UITLOGGEN IS UIT, OOK UIT HET WERK (public/apps/app-main/app-main-04.js). Geen browser hier: de test voert doLogout zelf uit tegen een nagemaakte localStorage en kijkt wat er overblijft. |
+| `uitloggen-werksleutels.test.js` | 2 | geen bronmutatie mogelijk | UITLOGGEN IS UIT, OOK UIT HET WERK (public/apps/app-main/app-main-04.js). Geen browser hier: de test voert doLogout zelf uit tegen een nagemaakte localStorage en kijkt wat er overblijft. |
 | `uitloggen.test.js` | 4 | gezakt op `liegpoort /api/` | UITLOGGEN MOET ECHT UITLOGGEN. Gevonden in aanvalsronde 2 (scripts/aanval.js, punt 14), en het is het soort gat dat je alleen vindt door het te DOEN in plaats van te lezen: POST /api/logout -> { ok: true } POST... |
 | `uitrol.test.js` | 5 | gezakt op `===->!==#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `uitrolregie-echt.test.js` | 6 | gezakt op `liegpoort /api/` | DE UITROLREGIE OP EEN ECHTE SERVER. test/uitrolregie.test.js toetst de regels; dit toetst dat hij ook werkelijk aan de schakelkast hangt. |
@@ -3143,7 +3143,7 @@ toets omvalt.
 | `vergeten-eigen-route.test.js` | 12 | gezakt op `liegpoort /api/` | WAT EEN ANDER LID EN EEN ZAAK NOG ZIEN ALS IEMAND ZIJN GEGEVENS LIET VERWIJDEREN (AVG art. 17; server/kern/vergeten/eigenladen.js), door de echte routes. |
 | `vergeten-eigen.test.js` | 22 | gezakt op `voorwaarde-omkeren#0` | WAT VAN EEN LID ZELF IS, EN WAT HIJ BIJ EEN ANDER LID ACHTERLIET (AVG art. 17; server/kern/vergeten/eigen.js en eigenladen.js). |
 | `vergeten-gezelschap.test.js` | 2 | gezakt op `liegpoort /api/` | VERGETEN, maar dan voor iedereen. test/vergeten.test.js veegt door de hele database en is streng, maar hij doet dat voor EEN lid: een RTG-lid van middelbare leeftijd zonder gezin. |
-| `vergeten-handelsboeken.test.js` | 7 | -- | NA "VERWIJDER MIJN ACCOUNT" STAAT ZIJ OOK NIET MEER IN DE BOEKEN VAN DE HANDEL EN DE HULP (server/kern/vergeten/handelsboeken.js). Acht collecties die geen vergeetbestand noemde. |
+| `vergeten-handelsboeken.test.js` | 7 | gezakt op `voorwaarde-omkeren#0` | NA "VERWIJDER MIJN ACCOUNT" STAAT ZIJ OOK NIET MEER IN DE BOEKEN VAN DE HANDEL EN DE HULP (server/kern/vergeten/handelsboeken.js). Acht collecties die geen vergeetbestand noemde. |
 | `vergeten-openbaar-route.test.js` | 11 | gezakt op `liegpoort /api/` | WAT EEN LID OPENBAAR ZETTE EN SAMEN MET EEN ANDER DEED, NADAT HET ZIJN GEGEVENS LIET VERWIJDEREN (AVG art. 17; server/kern/vergeten/eigenladen.js), door de echte routes. |
 | `vergeten-positie.test.js` | 7 | gezakt op `voorwaarde-omkeren#2` | VERGETEN: DE POSITIE VAN EEN LID, IN ELK DOMEIN MET EEN EIGEN DEUR. server/kern/vergeten/positie.js vraagt elf domeinen om de plek van een lid te wissen dat vergeten wil worden. |
 | `vergeten-rest.test.js` | 7 | gezakt op `liegpoort /api/` | WAT NA EEN WISSING NOG WEG MOET, GAAT OOK WEG (server/kern/vergeten/rest.js). Een paspoortscan, een kluisbestand en een foto gaan pas van de schijf als de wissing vaststaat. |
@@ -3462,7 +3462,7 @@ toets omvalt.
 | `zaak-inrichting.test.js` | 6 | gezakt op `liegpoort /api/` | DE INRICHTING VAN EEN ZAAK -- 6 endpoints uit de supplier-groep. room/remove, photo/remove, service, location, voorraad en menu/recipe stonden als nooit aangeroepen in de waargenomen dekkingsmeting. |
 | `zaak-kantoor.test.js` | 5 | gezakt op `liegpoort /api/` | HET KANTOOR VAN EEN ZAAK -- 6 endpoints uit de supplier-groep. finance, backoffice, wensen/klaar, werkmail/lees, keten/status en onboarding/zet stonden als nooit aangeroepen in de waargenomen dekkingsmeting. |
 | `zaak-loket-en-dossier.test.js` | 4 | gezakt op `liegpoort /api/` | HET LOKET EN HET DOSSIER -- 5 endpoints uit de supplier-groep. overheid/bekendmakingen, gemeente/bekendmakingen, overheid/kvk/mijn, advies/dossier/status en apply/chat/send stonden als nooit aangeroepen in de... |
-| `zaak-terugweg.test.js` | 4 | -- | DE ZAAK GEEFT GELD TERUG -- en niet alleen een vlag. WAAROM DEZE TOETS ER IS Tot 29 december 2026 deden drie handelingen van de zaak alsof ze geld teruggaven: een betaalde bestelling terugstorten, een betaalde... |
+| `zaak-terugweg.test.js` | 4 | gezakt op `liegpoort /api/` | DE ZAAK GEEFT GELD TERUG -- en niet alleen een vlag. WAAROM DEZE TOETS ER IS Tot 29 december 2026 deden drie handelingen van de zaak alsof ze geld teruggaven: een betaalde bestelling terugstorten, een betaalde... |
 | `zaak-vloot-en-facturen.test.js` | 5 | gezakt op `liegpoort /api/` | VLOOT, FACTUREN EN OPROEPEN -- 5 endpoints uit de supplier-groep. fleet, auto, facturen/maak, samenwerking/oproep/sluit en guest/connect stonden als nooit aangeroepen in de waargenomen dekkingsmeting. |
 | `zaak-witte-lijst.test.js` | 3 | gezakt op `liegpoort /api/` | WAT EEN ZAAK VAN EEN VERVANGENDE AANVRAAG TE ZIEN KRIJGT. Verschuift een reis, dan vraagt RTG een andere kamer of tafel aan (kern/verblijf/vervang.js, kern/ervaring/tafel-vervang.js). |
 | `zaak.test.js` | 3 | gezakt op `liegpoort /api/` | De eigen mini-boardroom per zaak: elke leverancier zet zijn eigen functies aan/uit en ziet een HR- en marketing-momentopname. Een uitgezette functie werkt echt (bijv. |
@@ -3483,7 +3483,7 @@ toets omvalt.
 | `zaakregie-context.test.js` | 8 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `zaakregie-workos-route.test.js` | 5 | gezakt op `liegpoort /api/` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `zaakregiebeeld.test.js` | 2 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `zaakrekening-wachttijd.test.js` | 3 | -- | DE WACHTTIJD OP EEN GEWIJZIGDE UITBETAALREKENING IS NIET WEG TE KLIKKEN. Een nieuwe rekening van de zaak mag pas na 24 uur ontvangen: wie de inlog overneemt, kan het saldo dan niet meteen naar zichzelf sturen. |
+| `zaakrekening-wachttijd.test.js` | 3 | gezakt op `voorwaarde-omkeren#0` | DE WACHTTIJD OP EEN GEWIJZIGDE UITBETAALREKENING IS NIET WEG TE KLIKKEN. Een nieuwe rekening van de zaak mag pas na 24 uur ontvangen: wie de inlog overneemt, kan het saldo dan niet meteen naar zichzelf sturen. |
 | `zaakrol-stroom.test.js` | 7 | gezakt op `optie-uit#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `zaaktools.test.js` | 2 | gezakt op `liegpoort /api/` | De gereedschappen die elke zaak krijgt: reageren op reviews (met melding aan de gast) en de lichte voorraad met drempelmeldingen. |
 | `zaaktransactie.test.js` | 5 | gezakt op `===->!==#0` | DE HERSTELTRANSACTIE AAN DE ZAAK-KANT. Tot vandaag draaide kern/zaakcommand zijn recepten rechtstreeks door runbooks.voer(). |
@@ -3642,7 +3642,7 @@ toets omvalt.
 | `foundationmailscherm.e2e.js` | 2 | gezakt op `liegpoort /api/` | DE TWEE FOUNDATIONSCHERMEN DIE GEEN ENKELE TOETS AFLEGDE. De toegankelijkheidskeuring telt per scherm of een toets hem WERKELIJK aflegt -- niet of een veegtoets hem aantikt of een cache hem ophaalt. |
 | `galerij.e2e.js` | 1 | gezakt op `liegpoort /api/` | Scherm-test voor RTG Galerij: de tijdlijn met beelden uit twee bronnen (De Salon en RTG Bestanden), de kijker met favoriet, en een album bouwen. Draait alleen waar een browser beschikbaar is. |
 | `gastscherm.e2e.js` | 2 | gezakt op `liegpoort /api/` | AAN TAFEL: DE GAST SCANT, SCHUIFT AAN EN ZIET ZIJN REKENING. HET LAATSTE SCHERM ZONDER EIGEN TOETS. |
-| `gatendicht-scherm.e2e.js` | 1 | -- | TWEE NIEUWE BEDIENINGEN IN EEN ECHTE BROWSER: de meldingen van leden op de Ledenbalie (public/apps/kantoren-moderatie.js) en "Ik ben weer beter" op de personeels-PDA. De kern van beide is elders getoetst... |
+| `gatendicht-scherm.e2e.js` | 1 | gezakt op `liegpoort /api/` | TWEE NIEUWE BEDIENINGEN IN EEN ECHTE BROWSER: de meldingen van leden op de Ledenbalie (public/apps/kantoren-moderatie.js) en "Ik ben weer beter" op de personeels-PDA. De kern van beide is elders getoetst... |
 | `gebaar-bestanden.e2e.js` | 1 | gezakt op `liegpoort /api/` | DE EERSTE VEEG DIE DE SERVER RAAKT: een bestand naar de prullenbak. Waarom dit een eigen scenario is en niet een regel in gebaar.e2e.js: daar wordt de LAAG getoetst (de laden, de drempel, de toetsen). |
 | `gebaar-notities.e2e.js` | 2 | gezakt op `liegpoort /api/` | HET DERDE DOMEIN MET EEN VEEG DIE DE SERVER RAAKT, en het eerste waar de twee soorten actie NAAST elkaar liggen. Archiveren is omkeerbaar: `bewaar {archief:true}` legt de notitie in de la en `{archief:false}` haalt... |
 | `gebaar-rtmail.e2e.js` | 1 | gezakt op `liegpoort /api/` | DE VEEG OVER POST, TEGEN EEN ECHTE SERVER. Dit is het gebaar dat een lid al kent van buiten dit huis: opzij is weg, de andere kant is markeren. |

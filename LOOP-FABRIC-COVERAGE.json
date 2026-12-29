@@ -12,8 +12,8 @@
   },
   "measured": {
     "capabilities": 229,
-    "routes": 5795,
-    "mutationContracts": 5666,
+    "routes": 5798,
+    "mutationContracts": 5669,
     "screens": 330
   },
   "classifications": [
@@ -16758,7 +16758,7 @@
         "routeCount": 1083,
         "mutationRoutes": 1082,
         "declaredMutationSemantics": 393,
-        "sourceFileCount": 211,
+        "sourceFileCount": 213,
         "kernelDependencyCount": 180,
         "screenCount": 41,
         "sourceFiles": [
@@ -16779,7 +16779,7 @@
           "server/routes/journalistiek.js",
           "server/routes/kantoorpakket-formaten.js"
         ],
-        "sourceFilesOmitted": 195,
+        "sourceFilesOmitted": 197,
         "kernelDependencies": [
           "server/kern/aanmeldingen/abonnementsaanbod-intrekken.js",
           "server/kern/aanmeldingen/abonnementsaanbod-ontvangst.js",
@@ -17568,10 +17568,11 @@
         "routeCount": 5,
         "mutationRoutes": 5,
         "declaredMutationSemantics": 1,
-        "sourceFileCount": 1,
+        "sourceFileCount": 2,
         "kernelDependencyCount": 4,
         "screenCount": 0,
         "sourceFiles": [
+          "server/routes/supplier/rithistorie.js",
           "server/routes/supplier/vervoer.js"
         ],
         "sourceFilesOmitted": 0,
@@ -17788,10 +17789,10 @@
         "/api/office"
       ],
       "behaviourEvidence": {
-        "routeCount": 704,
-        "mutationRoutes": 684,
-        "declaredMutationSemantics": 417,
-        "sourceFileCount": 117,
+        "routeCount": 706,
+        "mutationRoutes": 686,
+        "declaredMutationSemantics": 419,
+        "sourceFileCount": 118,
         "kernelDependencyCount": 196,
         "screenCount": 21,
         "sourceFiles": [
@@ -17812,7 +17813,7 @@
           "server/routes/kantoren/bank-bevoegd.js",
           "server/routes/kantoren/bank-incasso-dossier.js"
         ],
-        "sourceFilesOmitted": 101,
+        "sourceFilesOmitted": 102,
         "kernelDependencies": [
           "server/kern/aanmeldingen/abonnementsaanbod-intrekken.js",
           "server/kern/aanmeldingen/abonnementsaanbod-ontvangst.js",
@@ -19114,10 +19115,10 @@
         "/api/staff"
       ],
       "behaviourEvidence": {
-        "routeCount": 56,
-        "mutationRoutes": 56,
-        "declaredMutationSemantics": 14,
-        "sourceFileCount": 19,
+        "routeCount": 57,
+        "mutationRoutes": 57,
+        "declaredMutationSemantics": 15,
+        "sourceFileCount": 20,
         "kernelDependencyCount": 37,
         "screenCount": 4,
         "sourceFiles": [
@@ -19130,15 +19131,15 @@
           "server/routes/staff.js",
           "server/routes/staff/bellen.js",
           "server/routes/staff/collega.js",
+          "server/routes/staff/dienst-beter.js",
           "server/routes/staff/dienst-fluister.js",
           "server/routes/staff/dienst-klok.js",
           "server/routes/staff/dienst-vertrouwen.js",
           "server/routes/staff/dienst.js",
           "server/routes/staff/inzetbaarheid.js",
-          "server/routes/staff/ochtend.js",
-          "server/routes/staff/oog.js"
+          "server/routes/staff/ochtend.js"
         ],
-        "sourceFilesOmitted": 3,
+        "sourceFilesOmitted": 4,
         "kernelDependencies": [
           "server/kern/command/sensorstilte-koppelingen.js",
           "server/kern/command/sensorstilte.js",

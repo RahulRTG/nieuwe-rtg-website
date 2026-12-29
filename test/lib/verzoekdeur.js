@@ -41,7 +41,7 @@ async function opzet(t, basis, routes) {
   o.stand.opFout = grens.ongezond;
   grens.gestart();
   const app = web(); app.use(grens.middleware()); app.use(web.json());
-  routes(app, o.stap);
+  routes(app, o.stap, o);
   const srv = await new Promise((ja, nee) => { const s = app.listen(0, '127.0.0.1', () => ja(s)); s.on('error', nee); });
   t.after(() => new Promise(r => { grens.stop(); srv.close(r); }));
   const basisUrl = `http://127.0.0.1:${srv.address().port}`;

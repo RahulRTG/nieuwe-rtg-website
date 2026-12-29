@@ -55,6 +55,7 @@ test('de definitie leent alles van RTG Pay en verzint geen tweede waarheid', asy
   assert.equal(def.neem({ centen: 0 }).status, 400);
   assert.deepEqual(def.neem({ centen: 999999999 }), { centen: 999999999, oms: 'Kassa' },
     'te veel is hier geen fout: dat besluit hoort bij kasInt, en op een plek');
+  assert.deepEqual(def.neem({ centen: 500, bon: 'b1' }), { centen: 500, oms: 'Kassa', bon: 'b1' }, 'en bij welke bon het hoort');
 });
 
 /* ---------- 2. de weg in het echt ---------- */

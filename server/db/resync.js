@@ -32,6 +32,9 @@
 'use strict';
 
 const context = require('./verzoekcontext');
+/* Een ander legde intussen iets anders vast, of wiste de hele collectie. Een wissing is even goed een
+   stand die vaststaat; herhaalde het herstel zich daarop, dan ging deze server nooit meer open. */
+const DE_ANDER_GELDT = new Set(['PG_REQUEST_CONFLICT', 'PG_REQUEST_GRAFSTEEN']);
 
 module.exports = function maakResync({ state, extern }) {
   /* Bij het opstarten hebben we per definitie niets toegepast: de eerste ronde
@@ -58,16 +61,16 @@ module.exports = function maakResync({ state, extern }) {
     meldAchtergrond() { open = true; context.beginAchtergrond(); },
     achtergrondOpen: () => open,
 
-    /* Het hele herstel: eerst vastleggen, dan bijlezen. Kwam er intussen weer iets bij dat
-       buiten een verzoek veranderde, dan hoort dat er ook bij voor de poort opengaat. */
+    /* Een beurt van het herstel: eerst vastleggen, dan bijlezen. Kwam er intussen weer iets bij dat
+       buiten een verzoek veranderde (`achtergrondOpen`), dan hoort dat er ook bij voor de poort
+       opengaat. Daarom herhaalt wie haar opent de beurt, en kijkt hij pas op het moment zelf: wat
+       daartussen viel, werd nooit vastgelegd en liet zijn gevolg toch gebeuren. */
     async herstel(p) {
-      do {
-        if (open) {
-          open = false;
-          try { await this.achtergrond(p); } catch (e) { open = true; throw e; }
-        }
-        if (!open) await this.voer(p);
-      } while (open);
+      if (open) {
+        open = false;
+        try { await this.achtergrond(p); } catch (e) { open = true; throw e; }
+      }
+      if (!open) await this.voer(p);
     },
 
     /* WAT BUITEN EEN VERZOEK VERANDERDE, eerst zelf vastleggen: geen HTTP-bevestiging, wel als
@@ -81,7 +84,7 @@ module.exports = function maakResync({ state, extern }) {
       const leg = async w => {
         try { await p.commitVerzoek(state.getRuweData(), w); }
         catch (e) {
-          if (!e || e.code !== 'PG_REQUEST_CONFLICT') throw e;
+          if (!e || !DE_ANDER_GELDT.has(e.code)) throw e;
           if (w.length > 1) for (const x of w) await leg([x]);
           else botst.push([w[0].sleutel, e.message]);
         }

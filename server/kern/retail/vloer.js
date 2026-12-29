@@ -4,13 +4,14 @@ module.exports = (ctx) => {
   const { db, save, crypto, findSupplier, notify, notifySupplier, sseToCustomer, sseToSupplier, sseToOffice,
     ledenPrijs, gidsHaal, meldWachtlijst, MATEN, SEIZOENEN,
     id, nu, vandaag, rond, schoon, isRetail, artikelVan, variantVan, totaleVoorraad, lidWeg,
-    bewerkCollectie, bonnen, verkoopTerug } = ctx;
+    bewerkCollectie, bonnen, bonErbij, verkoopTerug } = ctx;
   const { klantRec, klantProfiel, wishlistToggle } = ctx;
   /* prijsVan komt uit ./assortiment.js, dat vóór deze laag in de context wordt
      gelegd (zie kern/retail.js). Zo staat de prijs op één plek en rekent de
      kassa hem niet zelf nog eens uit. */
   const { prijsVan } = ctx;
-  const afrekening = require('./afrekenen')({ crypto, save, findSupplier, bewerkCollectie, bonnen, verkoopTerug });
+  const afrekening = require('./afrekenen')({ crypto, save, findSupplier, bewerkCollectie, bonnen, bonErbij, verkoopTerug });
+  const openBonnen = require('./openbonnen')({ db, findSupplier, bonnen, sluit: afrekening.sluit, terug: afrekening.terug });
 
   /* EERST REKENEN, DAN PAS MUTEREN. Dit liep vroeger door elkaar: de voorraad
      ging eraf terwijl de regels werden langsgelopen, en bij de eerste regel
@@ -18,19 +19,25 @@ module.exports = (ctx) => {
      de regels ervoor al afgeboekt, zonder bon. Die volgorde is nu onmogelijk:
      prijsVan (./assortiment.js) raakt niets aan, en er wordt hieronder geen
      voorraad aangeraakt zolang er een tekort is.
-     `int(bon)` haalt het geld op bij een betaalcode; dan komt het antwoord als
+     `kas` haalt het geld op bij een betaalcode; dan komt het antwoord als
      belofte (./afrekenen.js). */
-  function verkoop(s, body, actor, int) {
-    const metCode = body.method === 'rtgpay' && typeof int === 'function';
-    const open = metCode && afrekening.openBon(s, body.payCode);
-    if (open) return afrekening.innen(s, open.id, { int, code: body.payCode, hervat: true });
+  function verkoop(s, body, actor, kas) {
+    if (body.method !== 'rtgpay' || !kas) return schrijf(s, body, actor);
+    // de zaak opnieuw opzoeken: terwijl er naar de code werd gekeken, kan een ander haar hebben bijgewerkt
+    return afrekening.metCode(s, body, kas, () => reken(s, body), betaling => schrijf(findSupplier(s.code), body, actor, betaling));
+  }
+  function reken(s, body) {
     const berekend = prijsVan(s, body.regels);
+    if (berekend.error || berekend.regels.length) return berekend;
+    return { status: 400, error: 'Geen geldige artikelen.' };
+  }
+  function schrijf(s, body, actor, betaling) {
+    const berekend = reken(s, body);
     if (berekend.error) return berekend;
     if (berekend.tekort.length) {
       const t = berekend.tekort[0];
       return { status: 409, error: 'Onvoldoende voorraad voor ' + t.naam + ': nog ' + t.vrij + '.', tekort: berekend.tekort };
     }
-    if (!berekend.regels.length) return { status: 400, error: 'Geen geldige artikelen.' };
 
     const items = berekend.regels.map(r => ({ vsku: r.vsku, name: r.naam, qty: r.aantal, price: r.stuk }));
     for (const r of berekend.regels) variantVan(s, r.vsku).variant.voorraad -= r.aantal;
@@ -38,9 +45,8 @@ module.exports = (ctx) => {
     const method = ['contant', 'rtgpay'].includes(body.method) ? body.method : 'contant';
     // als posSale, zodat het Z-rapport, de fooien en de boekhouding meelopen
     const sale = { id: id(), method, total: totaal, items, actor: (actor && actor.name) || 'Team', at: nu(), room: null, retail: true };
-    if (metCode) sale.betaling = afrekening.wacht(body.payCode);
-    (db.data.posSales[s.code] = db.data.posSales[s.code] || []).unshift(sale);
-    db.data.posSales[s.code] = db.data.posSales[s.code].slice(0, 20000);
+    if (betaling) sale.betaling = betaling;
+    bonErbij(s.code, sale);
     // een variant apart voor deze klant afronden (opgehaald) als die erbij hoort
     if (body.klantKey && !lidWeg(body.klantKey)) {
       const rec = klantRec(s, body.klantKey);
@@ -55,7 +61,7 @@ module.exports = (ctx) => {
     save();
     sseToSupplier(s.code, 'sync', { scope: 'retail' });
     sseToOffice('sync', { scope: 'orders' });
-    return metCode ? afrekening.innen(s, sale.id, { int, code: body.payCode, klantKey: body.klantKey }) : { ok: true, sale };
+    return { ok: true, sale };
   }
 
   /* Terugdraaien woont in ./annulering.js en niet meer hier. Hier stond een
@@ -114,5 +120,5 @@ module.exports = (ctx) => {
     };
   }
 
-  return { verkoop, voorraadZoek, retailStats, retailState, catalogus };
+  return { verkoop, voorraadZoek, retailStats, retailState, catalogus, openBonnen };
 };

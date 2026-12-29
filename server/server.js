@@ -934,7 +934,7 @@ const {
   klantProfiel, zetKlantMaten, voegKlantnotitie, wishlistToggle, legApart, mijnApart,
   vraagPaskamer, paskamerBreng, stuurStyling, mijnStyling, verkoop: retailVerkoop,
   prijsVan: retailPrijsVan,
-  annuleerVerkoop: retailAnnuleer, bonBeeld: retailBon, ANNULEERGRONDEN,
+  annuleerVerkoop: retailAnnuleer, bonBeeld: retailBon, openBonnen, ANNULEERGRONDEN,
   voorraadZoek, retailStats, retailState, catalogus: retailCatalogus
 } = maakRetail({
   db, save, crypto, findSupplier, notify, notifySupplier, sseToCustomer,
@@ -1676,7 +1676,7 @@ const { server, backupData } = require('./opzet/start')({
   checkpointSqlite, checkpointGrootboek,
   initRealtime, startGedeeld, startSqliteSync,
   startPostgres: startPostgresMetToegang, flushBijAfsluiten,
-  DEMO, PRODUCTION, STORE, zetEigenaarsAccount, loginFails, pinSlot, ruimBuffer,
+  DEMO, PRODUCTION, STORE, zetEigenaarsAccount, loginFails, pinSlot, ruimBuffer, openBonnen,
   // voor de kappen in de onderhoudsronde: een weggeknipte snap heeft ook een
   // bestand op schijf (zie kern/kappen.js)
   media

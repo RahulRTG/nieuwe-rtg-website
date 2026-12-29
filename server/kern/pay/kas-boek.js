@@ -25,7 +25,7 @@
 const boekTerugEenmaal = require('../betaalopdracht/terugboeking');
 
 module.exports = (ctx) => {
-  const { grootboek, boek, boekAsync, economischeBoekingEenmaal, geldModus, dagBestedVan } = ctx;
+  const { grootboek, boek, boekAsync, boekBekend, economischeBoekingEenmaal, geldModus, dagBestedVan } = ctx;
   const weigering = b => !!b && b.status >= 400 && b.status < 500;
   const boekEenmaal = args => boekTerugEenmaal(Object.assign({ domein: 'pay', grootboek, boek, boekAsync,
     boekEenmaal: economischeBoekingEenmaal, geldModus, sleutelSoort: 'pay-kas' }, args));
@@ -62,5 +62,13 @@ module.exports = (ctx) => {
     return { ok: true, delen: geboekt };
   }
 
-  return { boekEenmaal, betaalDelen, weigering };
+  /* Is hier al iets van geboekt? De delen gaan op volgorde, dus het eerste zegt het. Alleen kijken
+     (./boeking-bekend.js); `null` als het grootboek het niet kan zeggen. */
+  async function eersteGeboekt({ ref, delen, naar, soort }) {
+    const a = { van: delen[0].rek, naar, centen: delen[0].centen, soort, ref: ref + '/0' };
+    const b = await boekBekend({ ...a, economischeSleutel: boekTerugEenmaal.sleutelVan({ ...a, domein: 'pay', sleutelSoort: 'pay-kas' }) });
+    return b.ok ? true : b.onbekend ? false : null;
+  }
+
+  return { boekEenmaal, betaalDelen, eersteGeboekt, weigering };
 };

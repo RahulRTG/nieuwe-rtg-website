@@ -58,18 +58,20 @@ async function boekOpSleutel({ domein, grootboek, boek, boekAsync, boekEenmaal, 
   return typeof boekAsync === 'function' ? boekAsync(boekArgs) : boek(boekArgs);
 }
 
+/* Alleen een vaste hash gaat naar de permanente sleutelindex. Providerrefs
+   mogen spaties, slashes en veel tekens bevatten en kunnen persoonsgegevens
+   verraden; geen van beide hoort in een DB-primary-key of statusdump. */
+const sleutelVan = ({ sleutelSoort, domein, soort, ref }) => sleutelSoort + ':' + crypto.createHash('sha256')
+  .update(['v1', domein, soort, ref].map(x => String(x == null ? '' : x)).join('\u001f'))
+  .digest('hex');
+
 async function boekTerugEenmaal({ domein, grootboek, boek, boekAsync,
   boekEenmaal, geldModus, van, naar, centen, soort, oms, ref, sleutelSoort = 'payout-terug', genre, dagBesteed }) {
   if (typeof grootboek !== 'function')
     return { status: 500, error: 'Het grootboek ontbreekt; een payout-teruggang wordt niet gegokt.' };
   const c = Math.round(Number(centen));
   const d = String(domein || ''), r = String(ref || '');
-  /* Alleen een vaste hash gaat naar de permanente sleutelindex. Providerrefs
-     mogen spaties, slashes en veel tekens bevatten en kunnen persoonsgegevens
-     verraden; geen van beide hoort in een DB-primary-key of statusdump. */
-  const sleutel = sleutelSoort + ':' + crypto.createHash('sha256')
-    .update(['v1', d, soort, r].map(x => String(x == null ? '' : x)).join('\u001f'))
-    .digest('hex');
+  const sleutel = sleutelVan({ sleutelSoort, domein: d, soort, ref: r });
   if (!SLEUTEL.test(sleutel))
     return { status: 500, error: 'Onbekende soort economische sleutel; er is niets geboekt.' };
   /* De afdruk (de beweging zelf) rekent ./boekOpSleutel hierboven uit.
@@ -91,3 +93,4 @@ async function boekTerugEenmaal({ domein, grootboek, boek, boekAsync,
 
 module.exports = boekTerugEenmaal;
 module.exports.boekOpSleutel = boekOpSleutel;
+module.exports.sleutelVan = sleutelVan;

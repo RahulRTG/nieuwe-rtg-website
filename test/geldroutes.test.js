@@ -92,11 +92,11 @@ test('de twaalf geldhandelingen dragen de verklaring werkelijk', () => {
     }
   }
   /* De kascode gaat sinds 27 september 2026 niet meer langs metIdem maar langs
-     de claim-saga (kern/pay/kas-claim.js); die weigert zonder sleutel zelf, na
+     de claim-saga (kern/pay/kas-bezit.js); die weigert zonder sleutel zelf, na
      de codetoets. MUTATIEPROEF: haal idemVerplicht weg en dit zakt. */
   const lees = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
   assert.match(lees('server/kern/pay/kassa.js'), /idemVerplicht: '/, 'kasInt verklaart dat hij geld verplaatst');
-  assert.match(lees('server/kern/pay/kas-claim.js'), /if \(idemVerplicht && !idemHash\) return \{ fout: \{ status: 400/);
+  assert.match(lees('server/kern/pay/kas-bezit.js'), /if \(idemVerplicht && !idemHash\) return \{ fout: \{ status: 400/);
   assert.equal(n, 11, 'er horen er elf te zijn, plus de kascode hierboven');
 });
 

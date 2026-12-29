@@ -64,14 +64,14 @@ function maakRetail({ db, save, crypto, findSupplier, notify, notifySupplier, ss
   const deelVloer = require('./retail/vloer')(ctx);
   const { zetCollectie, zetArtikel, pasVoorraad, releaseDrop, prijsVan } = deelAssortiment;
   const { klantRec, klantProfiel, zetKlantMaten, voegKlantnotitie, wishlistToggle, legApart, mijnApart, vraagPaskamer, paskamerBreng, stuurStyling, mijnStyling } = deelKlant;
-  const { verkoop, voorraadZoek, retailStats, retailState, catalogus } = deelVloer;
+  const { verkoop, voorraadZoek, retailStats, retailState, catalogus, openBonnen } = deelVloer;
   const { annuleerVerkoop, verkoopTerug, bonBeeld, GRONDEN: ANNULEERGRONDEN } = deelAnnulering;
 
   return {
     isRetail, zetCollectie, zetArtikel, pasVoorraad, releaseDrop, prijsVan,
     klantProfiel, zetKlantMaten, voegKlantnotitie, wishlistToggle,
     legApart, mijnApart, vraagPaskamer, paskamerBreng, stuurStyling, mijnStyling,
-    verkoop, verkoopTerug, voorraadZoek, retailStats, retailState, catalogus,
+    verkoop, verkoopTerug, voorraadZoek, retailStats, retailState, catalogus, openBonnen,
     annuleerVerkoop, bonBeeld, ANNULEERGRONDEN
   };
 }

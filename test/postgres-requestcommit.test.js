@@ -619,3 +619,19 @@ test('een save tijdens de pre-ready start vergiftigt de PostgreSQL-schrijver nie
     'de pre-ready save mag de zojuist gestarte schrijver niet meteen sluiten');
   grens.stop();
 });
+
+test('na een botsing leest deze server eerst bij: wie meteen opnieuw tikt, ziet de stand van de ander', async t => {
+  const { opzet, save } = require('./lib/verzoekdeur');
+  let ander;
+  const d = await opzet(t, { taak: { t1: { stand: 'open' } } }, (app, _stap, o) => app.post('/af', (q, r) => {
+    const taak = state.db.data.taak.t1;
+    if (taak.stand !== 'open') return r.status(400).json({ error: 'Al ' + taak.stand + '.' });
+    taak.stand = 'klaar'; save();
+    if (ander) { ander = false; o.ander('taak', v => { v.t1.stand = 'geannuleerd'; }); }   // op een andere server, terwijl dit loopt
+    r.json({ ok: true });
+  }));
+  ander = true;
+  assert.equal((await d.post('/af')).status, 409);
+  assert.equal(d.data().taak.t1.stand, 'geannuleerd', 'al voor het antwoord wegging, en niet pas bij LISTEN of de poll');
+  assert.deepEqual(await d.post('/af'), { status: 400, body: { error: 'Al geannuleerd.' } });
+});

@@ -61,7 +61,8 @@ function maakFactuurVoorLid(facturatie) {
     catch (e) { /* de melder zelf mag een betaling nooit omver trekken */ }
   }
   /* `koper` is er voor de balie: een kasklant zonder codenaam krijgt een naam
-     op de bon ('Kasklant', de kamer), en die komt dan van de aanroeper. */
+     op de bon ('Kasklant', de kamer), en die komt dan van de aanroeper.
+     Wacht de aanroeper erop, dan ligt de factuur vast met de verkoop zelf. */
   return function factuurVoorLid({ supplierCode, supplierNaam, codenaam, koper, regels, methode, ref, soort }) {
     if (!facturatie || !supplierCode) return;
     try {
@@ -70,7 +71,7 @@ function maakFactuurVoorLid(facturatie) {
         koper: koper || { codenaam }, regels, methode: methode || 'rtg', ref
       }, codenaam);
       if (p && typeof p.then === 'function')
-        p.then(r => { if (r && r.error) melden(ref, r.error); },
+        return p.then(r => { if (r && r.error) melden(ref, r.error); },
           e => melden(ref, (e && e.message) || String(e)));
     } catch (e) { melden(ref, (e && e.message) || String(e)); }
   };

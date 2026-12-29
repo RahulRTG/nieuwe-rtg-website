@@ -64,7 +64,7 @@ module.exports = function maakPostgresVerzoeken(o) {
     herstel = slot(async () => {
       const p = motor();
       if (!p) throw new Error('PostgreSQL-motor ontbreekt.');
-      await resync.herstel(p);
+      do await resync.herstel(p); while (resync.achtergrondOpen());   // en hierna in een adem open
       gezond = true; reden = null; poging = 0; gevolgen = 0;
       context.voltooiAchtergrond();
       return true;

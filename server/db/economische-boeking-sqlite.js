@@ -36,7 +36,7 @@ module.exports = ({ db, verbinding, statements, merge3, uitStore, naarStore,
      hier opnieuw maken kost alleen tijd. Zonder merge3 is hij, uit `tekst`, de
      publicatiebasis, en geeft een rij met die tekst `lokaal` zelf: begin is
      dan het concept en de bewerker schrijft erin. Niet bij Saldi (saldoSamen
-     leest begin); merge3(B,X,X) ordent keybare rijen anders. Na merge3 is de
+     leest begin), en niet na merge3. Na merge3 is de
      basis JSON.stringify(begin); zie de open grens in de kop van
      test/economische-boeking-tekst.test.js. */
   function verenig(k, lokaal, lokaalJson, rij, tekst) {

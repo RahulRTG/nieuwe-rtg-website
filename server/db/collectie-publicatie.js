@@ -29,7 +29,7 @@
    vastgelegde commit-wint-merge. */
 'use strict';
 
-const { itemSleutel, soort } = require('./merge');
+const { itemSleutel, soort, volgorde } = require('./merge');
 
 const MIST = Symbol('mist');
 /* `live` is de trackerproxy van db.data; JSON.stringify valt daarop in het
@@ -65,14 +65,14 @@ function commitWint(basis, commit, live, hb = true, hc = true, hl = true) {
   if (sc === 'array') {
     const b = hb ? basis : [];
     const map = a => new Map(a.map(x => [itemSleutel(x), x]));
-    const mb = map(b), mc = map(commit), ml = map(live), uit = [];
+    const mb = map(b), mc = map(commit), ml = map(live), uit = new Map();
     // Zonder eigen nummers, of met twee dezelfde, is niet te zeggen welke rij bij welke hoort.
     if ([[b, mb], [commit, mc], [live, ml]].some(([a, m]) => m.size !== a.length || m.has(null))) return commit;
     for (const k of new Set([...mb.keys(), ...mc.keys(), ...ml.keys()])) {
       const r = commitWint(mb.get(k), mc.get(k), ml.get(k), mb.has(k), mc.has(k), ml.has(k));
-      if (r !== MIST) uit.push(r);
+      if (r !== MIST) uit.set(k, r);
     }
-    return uit;
+    return volgorde(mb, ml, mc, uit);
   }
   return commit;
 }

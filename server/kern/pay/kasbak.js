@@ -37,11 +37,13 @@ const transactieOp = ({ d, save, bewerkCollectie }) => (sleutel, werk) => {
   return r;
 };
 
+// een getypte code telt zonder streepjes, spaties en hoofdletters
+const kaal = s => String(s == null ? '' : s).toUpperCase().replace(/[^0-9A-Z]/g, '');
+
 module.exports = ({ d, save, crypto, nu, bewerkCollectie, COL, oud, namespace, prefix, issuer, doel, scope,
   geldigMs, maxGebruik, bewaarMs = 2 * 86400000 }) => {
   const iso = (ms) => new Date(ms == null ? nu() : ms).toISOString();
   const bearer = require('../bearercode')({ crypto, namespace, nu: () => iso() });
-  const kaal = s => String(s == null ? '' : s).toUpperCase().replace(/[^0-9A-Z]/g, '');
   const weergave = code => { const k = kaal(code); return k.slice(0, 2) + '-' + k.slice(2).match(/.{1,4}/g).join('-'); };
   const afdruk = s => crypto.createHash('sha256').update(String(s)).digest('hex');
   const kopie = v => JSON.parse(JSON.stringify(v));
@@ -112,3 +114,4 @@ module.exports = ({ d, save, crypto, nu, bewerkCollectie, COL, oud, namespace, p
 };
 
 module.exports.transactieOp = transactieOp;
+module.exports.kaal = kaal;

@@ -19,7 +19,7 @@
    in de database stond. Zonder die kennis verandert er niets, en botst het. */
 'use strict';
 
-const { itemSleutel } = require('../db/merge');
+const { itemSleutel, volgorde } = require('../db/merge');
 const { ruw } = require('../db/mutatietracker'); // het geheugen geeft een wikkel terug; de kennis hangt aan wat eronder zit
 const bevestigd = new WeakMap();
 const isObject = (v) => !!v && typeof v === 'object';
@@ -75,9 +75,13 @@ function volg(basis, lokaal, hun) {
     return stand;
   }
   const [b, l, h] = hun !== undefined && kanten.every(Array.isArray) ? [basis, lokaal, hun].map(opNummer) : [];
-  if (b && l && h) return [...new Set([...h.keys(), ...l.keys(), ...b.keys()])]
-    .map((n) => volg(b.get(n), l.get(n), h.get(n))).filter((rij) => rij !== undefined);
-  return hun;
+  if (!b || !l || !h) return hun;
+  const rijen = new Map();
+  for (const n of new Set([...h.keys(), ...l.keys()])) {
+    const rij = volg(b.get(n), l.get(n), h.get(n));
+    if (rij !== undefined) rijen.set(n, rij);
+  }
+  return volgorde(b, l, h, rijen);
 }
 
 module.exports = { onthoud, kendeNaast, bekendeBasis, volg };

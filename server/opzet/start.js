@@ -38,7 +38,7 @@ module.exports = function start(deps) {
     log, db, accounts, save, eigenaar, webpush, kern,
     checkpointSqlite, checkpointGrootboek,
     initRealtime, startGedeeld, startSqliteSync, startPostgres, flushBijAfsluiten,
-    DEMO, PRODUCTION, STORE, zetEigenaarsAccount, loginFails, pinSlot, ruimBuffer, media
+    DEMO, PRODUCTION, STORE, zetEigenaarsAccount, loginFails, pinSlot, ruimBuffer, openBonnen, media
   } = deps;
 
   require('./afsluiters')({ app, path, PUBLIC_DIR, log });
@@ -82,6 +82,9 @@ module.exports = function start(deps) {
        processtoring strandde, blijft niet op een nieuwe providerretry wachten. */
     if (kern.betaalWaarheid && typeof kern.betaalWaarheid.ronde === 'function')
       kern.betaalWaarheid.ronde().catch(e => log.uitzondering(e, { bron: 'betaalwaarheid-herstel' }));
+    // een verkoop op de winkelvloer waarvan het antwoord van de betaling wegviel (../kern/retail/openbonnen.js)
+    openBonnen({ naloop: kern.pay.kasNaloop, facturatie: kern.facturatie })
+      .catch(e => log.uitzondering(e, { bron: 'open-bonnen' }));
     if (kern.aanmeldingen?.automatisch) kern.aanmeldingen.automatisch.ronde()
       .then(r => { if (r.fouten?.length) log.warn('Abonnementen vragen herstel', { aantal: r.fouten.length }); })
       .catch(e => log.uitzondering(e, { bron: 'abonnementen-herstel' }));

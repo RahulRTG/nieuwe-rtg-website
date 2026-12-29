@@ -288,6 +288,11 @@ for (const [soort, plank] of Object.entries({
   await o.motor.haalNieuwer(state.getRuweData());
   await assert.rejects(samen(l => { l[0].voorraad -= 1; }), { code: 'PG_REQUEST_CONFLICT' });
   assert.equal(o.bewaard('zaak').plank[0].voorraad, 2, 'die van de ander staat');
+  if (soort === 'zonder nummer') return;
+  // met een nummer is ook te zien dat van de laatste regel alleen de naam veranderde, naast de regel die wegging
+  await o.motor.haalNieuwer(state.getRuweData());
+  await samen(l => { l.splice(0, 1); l[0].naam = 'uitverkoop'; });
+  assert.deepEqual(o.bewaard('zaak').plank, [{ ...plank[2], naam: 'uitverkoop' }]);
 });
 
 test('haalde het verzoek de collectie zelf weg, dan begint de stap met een lege', async () => {

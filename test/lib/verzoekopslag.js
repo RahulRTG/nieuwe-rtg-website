@@ -63,7 +63,11 @@ function opslag(begin) {
     // alles opnieuw, zoals ../../server/pg/index.js bij het laden
     async laadAlles() {
       const data = {};
-      for (const [k, r] of kv) { data[k] = onthoud(JSON.parse(r.val), r.val); maps.toegepast.set(k, r.ver); maps.laatsteJson.set(k, r.val); }
+      for (const [k, r] of kv) {
+        maps.toegepast.set(k, r.ver);
+        if (r.weg) { maps.laatsteJson.delete(k); continue; }
+        data[k] = onthoud(JSON.parse(r.val), r.val); maps.laatsteJson.set(k, r.val);
+      }
       return data;
     } };
   state.setRuweData(kopie(begin));
@@ -90,7 +94,8 @@ function opslag(begin) {
   return { stand, verzoek, motor: pg, slot, ander: (k, doe) => { // een ander verzoek, op een andere server
     const v = kv.has(k) ? JSON.parse(kv.get(k).val) : {}; doe(v); kv.set(k, { val: JSON.stringify(v), ver: ++versie, weg: false }); },
   stap: deur.bewerkCollectiePostgres, boek: deur.economischeBoekingPostgres, ververs: deur.verversPostgres, storingen,
-  bewaard: k => (kv.has(k) ? JSON.parse(kv.get(k).val) : undefined) };
+  bewaard: k => (kv.has(k) && !kv.get(k).weg ? JSON.parse(kv.get(k).val) : undefined),
+  wis: k => { kv.set(k, { val: '', ver: ++versie, weg: true }); } };   // een andere server wist een hele collectie
 }
 
 /* Dezelfde opslag met de echte schrijfpoort ervoor (server/db/postgres-verzoeken.js), voor wat BUITEN een verzoek
@@ -102,7 +107,7 @@ function metPoort(t, begin) {
   o.stand.klaar = () => grens.stand().writeHealthy; o.stand.wacht = grens.achtergrondOpen;   // zoals server/db/postgres.js
   t.after(() => grens.stop());
   grens.gestart();
-  const klus = (naam, doe) => { doe(state.db.data); grens.achtergrondSave(); context.haakNaCommit(() => gevolgen.push(naam)); };
+  const klus = (naam, doe) => context.zonder(() => { doe(state.db.data); grens.achtergrondSave(); context.haakNaCommit(() => gevolgen.push(naam)); });
   return { ...o, grens, gevolgen, klus, luister: () => o.motor.haalNieuwer(state.getRuweData()) };
 }
 

@@ -104,7 +104,8 @@ module.exports = (ctx) => {
   /* Alleen voor mutaties buiten een HTTP-context. Zij krijgen nooit een 2xx,
      maar moeten wel veilig kunnen landen terwijl de verkeerspoort dicht is.
      Vergelijk tegen de laatst bevestigde DB-json en laat dezelfde atomaire
-     multi-collectiecommit het werk doen. */
+     multi-collectiecommit het werk doen. `gedeeld`: deze stand komt uit het
+     gedeelde geheugen zelf (./verzoekschrijf.js). */
   function openstaandeWijzigingen(dataNu) {
     const uit = [], sleutels = new Set([...Object.keys(dataNu || {}), ...laatsteJson.keys()]);
     for (const sleutel of sleutels) {
@@ -113,7 +114,7 @@ module.exports = (ctx) => {
       const waardeBestaat = !!dataNu && Object.prototype.hasOwnProperty.call(dataNu, sleutel);
       const waardeJson = waardeBestaat ? JSON.stringify(dataNu[sleutel]) : null;
       if (basisBestaat === waardeBestaat && basisJson === waardeJson) continue;
-      uit.push({ sleutel, basisBestaat, basisJson, waardeBestaat, waardeJson });
+      uit.push({ sleutel, basisBestaat, basisJson, waardeBestaat, waardeJson, gedeeld: true });
     }
     return uit.sort((a, b) => a.sleutel.localeCompare(b.sleutel));
   }

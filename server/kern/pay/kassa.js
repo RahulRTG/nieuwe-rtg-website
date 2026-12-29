@@ -27,7 +27,8 @@ module.exports = (ctx) => {
     scope: ['kassa.afrekenen'], geldigMs: KASCODE_MS, maxGebruik: 1 });
   const kasBoek = require('./kas-boek')(ctx);
   const claim = require('./kas-claim')({ bak, crypto, nu, stelSamen, zorgSaldo, rekPartner,
-    betaalDelen: kasBoek.betaalDelen, weigering: kasBoek.weigering, waarde, schoon, vrijgavePoort: ctx.vrijgavePoort });
+    betaalDelen: kasBoek.betaalDelen, eersteGeboekt: kasBoek.eersteGeboekt, weigering: kasBoek.weigering, waarde, schoon,
+    vrijgavePoort: ctx.vrijgavePoort });
   /* ./vooraf.js claimt dezelfde codes en boekt langs dezelfde sleutels: een
      bak, een saga, en niet een tweede exemplaar met een eigen wisvlag. */
   Object.assign(ctx, { kasClaim: claim, kasBoek, kasKosten: null });
@@ -84,13 +85,17 @@ module.exports = (ctx) => {
 
   ctx.kasKosten = { kosten, naAfronden };
 
-  async function kasInt({ supplierCode, code, centen, oms, idem, genre }) {
+  /* `bon` is het nummer dat de kassa zelf aan deze verkoop gaf. Daarmee weet de claim bij welke bon het geld hoort
+     (./kas-bezit.js), en kan de kassa dat later nog vragen: `kasVanBon`, en `kasNaloop` als er niemand terugkwam.
+     Zonder code maakt kasInt de claim af die deze bon al heeft. `kasKijk` zegt vooraf wat het van een code vindt. */
+  const kasKijk = ({ supplierCode, code, centen }) => claim.kijk({ supplierCode, code, centen: Math.round(Number(centen)) });
+  async function kasInt({ supplierCode, code, centen, oms, idem, genre, bon }) {
     const c = Math.round(Number(centen));
     if (!Number.isFinite(c) || c < ctx.MIN_CENTEN || c > ctx.MAX_CENTEN) return { status: 400, error: 'Vul het bedrag in.' };
     /* Geld verplaatsen vraagt een idem-sleutel (lib/idem.js, `geld`); de claim
        weigert zonder, maar pas NA de codetoets -- een onbekende code blijft 404. */
     return claim.neem({ code, soort: 'kas', supplierCode, centen: c, idem: idem ? String(idem) : null,
-      idemVerplicht: 'rekent een tik af tegen een kascode', genre, oms: oms || 'Kassa' },
+      idemVerplicht: 'rekent een tik af tegen een kascode', genre, oms: oms || 'Kassa', bon: bon ? String(bon) : null },
       { voor: kosten, na: naAfronden });
   }
 
@@ -99,5 +104,6 @@ module.exports = (ctx) => {
      opgebouwd -- een vergoedingenrij hoort er een te zijn. */
   const partner = require('./partner')(Object.assign({}, ctx, { fees }));
 
-  return Object.assign({ kasCode, kasIntrek, kasStand, kasInt }, partner);
+  const kasNaloop = args => claim.naloop(args, { voor: kosten, na: naAfronden });
+  return Object.assign({ kasCode, kasIntrek, kasStand, kasInt, kasKijk, kasVanBon: claim.vanBon, kasNaloop }, partner);
 };

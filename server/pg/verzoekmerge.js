@@ -11,7 +11,7 @@
    `wissing` geeft alleen ./verzoekmerge-wissing.js mee; daar staat wat die meer mag, en wat niet. */
 'use strict';
 
-const { itemSleutel, soort } = require('../db/merge');
+const { itemSleutel, soort, volgorde } = require('../db/merge');
 const json = v => JSON.stringify(v);
 
 function conflict(pad) {
@@ -43,15 +43,14 @@ function voegVeilig(base, ons, hun, pad, wissing) {
   const lijst = wissing && wissing.lijst(b, ons, hun, pad, (x, y, z, p) => voegVeilig(x, y, z, p, wissing));
   if (lijst) return lijst;
   const kaart = a => new Map(a.map(x => [itemSleutel(x), x]));
-  const mb = kaart(b), mo = kaart(ons), mt = kaart(hun), uit = [];
+  const mb = kaart(b), mo = kaart(ons), mt = kaart(hun), rijen = new Map();
   // Een rij zonder nummer, of twee met hetzelfde: dan is niet te zeggen welke bij welke hoort.
   if ([[b, mb], [ons, mo], [hun, mt]].some(([a, m]) => m.size !== a.length || m.has(null))) return conflict(pad);
-  const sleutels = new Set([...mb.keys(), ...mo.keys(), ...mt.keys()]);
-  for (const k of sleutels) {
+  for (const k of new Set([...mb.keys(), ...mo.keys(), ...mt.keys()])) {
     const waarde = voegVeilig(mb.get(k), mo.get(k), mt.get(k), (pad || 'lijst') + '[' + k + ']', wissing);
-    if (waarde !== undefined) uit.push(waarde);
+    if (waarde !== undefined) rijen.set(k, waarde);
   }
-  return uit;
+  return volgorde(mb, mo, mt, rijen);
 }
 
 module.exports = { voegVeilig, conflict };

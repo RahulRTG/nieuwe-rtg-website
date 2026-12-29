@@ -245,6 +245,60 @@ test('komt er tijdens het herstel nog iets bij, dan staat dat ook vast voor de p
   assert.deepEqual(o.gevolgen, ['eerste', 'tweede']);
 });
 
+test('ook als het valt tussen "het herstel is klaar" en "de poort is open"', async t => {
+  for (let diep = 0; diep < 12; diep++) {   // zoveel stappen na de laatste vraag aan de database
+    const o = metPoort(t, TAAK), vraag = o.motor.pool.query; let keer = 0, laat;
+    o.motor.pool.query = async (...a) => {
+      const r = await vraag(...a);
+      if (a[0] === 'SELECT 1' && ++keer === 2) { laat = Promise.resolve(); for (let i = 0; i < diep; i++) laat = laat.then(() => {}); laat = laat.then(() => o.klus('laat', betaald)); }
+      return r;
+    };
+    o.klus('eerste', d => { d.teller.n = 1; });
+    await o.grens.herstelNu(); await laat;
+    if (!o.grens.stand().writeHealthy) await o.grens.herstelNu();   // hij viel net erna: dan sluit hij de poort gewoon weer
+    o.ander('teller', v => { v.n = 7; }); await o.luister();
+    assert.deepEqual([o.bewaard('taak').t1.stand, o.gevolgen, state.db.data.teller.n], ['betaald', ['eerste', 'laat'], 7], 'na ' + diep + ' stappen');
+  }
+});
+
+test('ook als dat in dezelfde collectie is, want daar staat de vastlegging van daarnet ook', async t => {
+  const o = metPoort(t, TAAK);
+  o.klus('eerste', d => { d.teller.n = 1; });
+  o.stand.voorCommit = () => o.klus('tweede', d => { d.teller.n = 2; d.teller.wie = 'tweede'; });
+  await o.grens.herstelNu();
+  assert.deepEqual([o.bewaard('teller'), state.db.data.teller], [{ n: 2, wie: 'tweede' }, { n: 2, wie: 'tweede' }]);
+  assert.deepEqual([o.gevolgen, o.grens.stand().writeHealthy], [['eerste', 'tweede'], true]);
+});
+
+test('verandert er buiten een verzoek iets terwijl een verzoek vastlegt, dan blijven ze allebei', async t => {
+  const o = metPoort(t, TAAK);
+  o.stand.voorCommit = () => o.klus('mail', d => { d.teller.n = 1; });
+  await o.verzoek(() => { state.db.data.teller.kleur = 'rood'; state.db.data.taak.t2 = { stand: 'nieuw' }; context.noteerSave(); });
+  assert.deepEqual([state.db.data.teller, state.db.data.taak.t2], [{ n: 1, kleur: 'rood' }, { stand: 'nieuw' }], 'wie daarna leest, ziet ze meteen');
+  assert.deepEqual([o.bewaard('teller'), o.gevolgen], [{ n: 0, kleur: 'rood' }, []], 'en het gevolg wacht nog');
+  await o.grens.herstelNu();
+  assert.deepEqual([o.bewaard('teller'), o.gevolgen], [{ n: 1, kleur: 'rood' }, ['mail']]);
+});
+
+test('en veranderden zij hetzelfde, dan geldt het verzoek, blijft het gevolg uit, en staat het in het log', async t => {
+  const o = metPoort(t, TAAK);
+  o.stand.voorCommit = () => o.klus('mail', betaald);
+  await o.verzoek(() => { state.db.data.taak.t1.stand = 'geannuleerd'; context.noteerSave(); });
+  const regels = await stil(() => o.grens.herstelNu());
+  assert.deepEqual([o.bewaard('taak').t1.stand, state.db.data.taak.t1.stand, o.gevolgen], ['geannuleerd', 'geannuleerd', []]);
+  assert.match(regels.join('\n'), /NIET vastgelegd \(taak\)/);
+});
+
+test('wiste een andere server intussen de hele collectie, dan is zij weg en gaat deze server gewoon weer open', async t => {
+  const o = metPoort(t, TAAK);
+  o.klus('mail', betaald);
+  o.klus('teller', d => { d.teller.n = 1; });
+  o.wis('taak');
+  const regels = await stil(() => o.grens.herstelNu());
+  assert.deepEqual([o.bewaard('taak'), o.bewaard('teller').n, o.grens.stand().writeHealthy], [undefined, 1, true]);
+  assert.match(regels.join('\n'), /NIET vastgelegd \(taak\)/);
+});
+
 test('botst een van de klussen van dat moment, dan blijven de andere staan', async t => {
   const o = metPoort(t, TAAK);
   o.klus('teller', d => { d.teller.n = 5; });

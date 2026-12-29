@@ -81,11 +81,12 @@ module.exports = ({ pay, schoon }) => ({
   neem(invoer) {
     const centen = Math.round(Number(invoer && invoer.centen));
     if (!Number.isFinite(centen) || centen <= 0) return { status: 400, error: 'Vul het bedrag in.' };
-    return { centen, oms: schoon(invoer && invoer.oms, 80) || 'Kassa' };
+    const bon = schoon(invoer && invoer.bon, 40);   // bij welke bon van de kassa dit hoort (./kas-bezit.js)
+    return { centen, oms: schoon(invoer && invoer.oms, 80) || 'Kassa', ...(bon ? { bon } : {}) };
   },
 
   doe({ opdracht, invoer, aanvaarder, idem }) {
     return pay.kasInt({ supplierCode: aanvaarder.code, code: opdracht.code,
-      centen: invoer.centen, oms: invoer.oms, idem });
+      centen: invoer.centen, oms: invoer.oms, idem, bon: invoer.bon });
   }
 });

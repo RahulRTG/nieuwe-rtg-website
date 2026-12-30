@@ -268,11 +268,7 @@ async function draaiIdemproef({ post, routes, tokenVoor, lijfVoor, rolVoor, hern
        alleen de eigenaar binnen en draagt zelf geen bewakersrol. */
     const gevraagdeRol = rolVoor ? rolVoor(r) : r.rol;
     let pas = gevraagdeRol;
-    /* `ladders` is dezelfde ladder per rol. De zaakkant heeft er ook een nodig: wie
-       zijn eigen rooster of klok bijhoudt, doet dat "alleen met een persoonlijke
-       login", en de demozaak logt in met een pin zonder mens erachter. */
-    const ladder = (ladders && ladders[gevraagdeRol]) || (gevraagdeRol === 'member' ? pasladder : null);
-    if (Array.isArray(ladder) && ladder.length > 1) {
+    if (gevraagdeRol === 'member' && Array.isArray(pasladder) && pasladder.length > 1) {
       /* HIER WORDT MET OPZET NIET HERIJKT, en dat is een correctie op de reparatie
          van 13 september (14 september 2026).
 
@@ -300,10 +296,10 @@ async function draaiIdemproef({ post, routes, tokenVoor, lijfVoor, rolVoor, hern
          enige dat kern/stuur/gevolg.js gebruikt -- maakt dat niets uit, en voor het
          oordeel ook niet: dA telt alleen mee als "de eerste oproep deed werk", en dat
          deed hij. */
-      const eerste = await post(r.pad, { ...lijf }, tokenVoor(gevraagdeRol));
+      const eerste = await post(r.pad, { ...lijf }, tokenVoor('member'));
       gedaan++;
       if (eerste.status === 403) {
-        for (const kandidaat of ladder.slice(1)) {
+        for (const kandidaat of pasladder.slice(1)) {
           const t = tokenVoor(kandidaat);
           if (!t) continue;
           const proef = await post(r.pad, { ...lijf }, t);
@@ -465,7 +461,20 @@ async function draaiIdemproef({ post, routes, tokenVoor, lijfVoor, rolVoor, hern
     /* De opslagstand tussen de oproepen door. `staatVan` geeft het verschil dat
        DIE oproep achterliet, met de geijkte ruis er al uit. Zonder de vlag is
        hij er niet en werkt de proef als vanouds op alleen het antwoord. */
-    const a = await doe(k1); const dA = zuiver(staatVan ? staatVan(a) : null);
+    let a = await doe(k1), dA = zuiver(staatVan ? staatVan(a) : null);
+    /* `ladders`: de volgende tree voor een andere rol dan het lid. De zaakkant heeft
+       hem nodig voor wat "alleen met een persoonlijke login" kan; de demozaak logt in
+       met een pin zonder mens erachter. HIER GAAT GEEN IJKOPROEP VOORAF, anders dan bij
+       de pasladder: die maakte op 30 december 2026 het eenmalige werk van
+       /api/supplier/training/add al op voordat er werd gemeten. Een 403 deed niets en
+       wordt niet onthouden, dus dezelfde eerste oproep mag met de volgende sleutel. */
+    for (const tree of ((ladders && ladders[gevraagdeRol]) || []).slice(1)) {
+      if (a.status !== 403 || pas !== gevraagdeRol || !tokenVoor(tree)) break;
+      pas = tree;
+      const hoger = await doe(k1), dHoger = zuiver(staatVan ? staatVan(hoger) : null);
+      if (hoger.status === 403) { pas = gevraagdeRol; continue; }
+      a = hoger; dA = dHoger; pasGewisseld++;
+    }
     const b = await doe(k1); const dB = zuiver(staatVan ? staatVan(b) : null);
     const c = await doe(k2); const dC = zuiver(staatVan ? staatVan(c) : null);
 

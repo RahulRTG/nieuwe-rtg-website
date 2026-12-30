@@ -671,7 +671,7 @@ function wachtOpSchoneBoom() {
     vastlegging: register.vastlegging, metenZonderSleutel: true,
     /* Wie na de drie passen nog 403 krijgt, stuit op "log in met een eigen account";
        en de zaakkant op "alleen met een persoonlijke login" (./lib/idemactoren.js). */
-    pasladder: PASLADDER, ladders: { member: [...PASLADDER, 'proefburger'], supplier: ['supplier', 'werker:KIKUNOI'] } });
+    pasladder: [...PASLADDER, 'proefburger'], ladders: { supplier: ['supplier', 'werker:KIKUNOI'] } });
 
   if (uit.meterStuk) {
     console.error('\n  DE METER IS BLIND: ' + uit.meterStuk);

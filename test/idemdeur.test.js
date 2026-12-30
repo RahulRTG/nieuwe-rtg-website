@@ -71,6 +71,9 @@ test('een ladder per rol: na 403 klopt de volgende trede aan, en het register ze
   const met = await proef('mens', { ladders: { supplier: ['supplier', 'mens'] } });
   assert.equal(met.rij.idempotentie, 'beschermd');
   assert.equal(met.rij.viaPas, 'mens');
+  assert.deepEqual(met.gezien.map(g => g.token), ['demo', 'mens', 'mens', 'mens'], 'geen ijkoproep vooraf: die verbruikt eenmalig werk');
+  const eigen = await proef('demo', { ladders: { supplier: ['supplier', 'mens'] } });
+  assert.deepEqual(eigen.gezien.map(g => g.token), ['demo', 'demo', 'demo'], 'wie binnenkomt, klimt niet');
 });
 
 test('`als` in een voorziening kiest de mens; een onbekende naam is een mislukte voorziening', async () => {

@@ -85,8 +85,7 @@
         : (R.gast ? R.gast.acties() : R.edge.delen.schermActies()).filter(function (a) { return !hoofd || a.label !== tekst(hoofd, 'data-ds-actie'); })
     };
   }
-  /* Naar een element van het scherm gaan: in beeld brengen en de focus geven.
-     De Edge vult niets in; het veld is van het scherm. */
+  /* In beeld brengen en focus geven; het veld blijft van het scherm. */
   function toon(el) {
     var rustig = w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches;
     el.scrollIntoView({ block: 'center', behavior: rustig ? 'auto' : 'smooth' });
@@ -130,7 +129,7 @@
   /* Alleen een scroll van de mens verandert de Edge (HERITAGE.md par. 6); een
      scroll van de software laat hem staan. */
   var mens = -1e6, gevolgd = new w.WeakSet(), leesklok = 0;
-  /* Zolang de mens scrolt, wijken de lippen; staat het stil, dan zijn ze er weer. */
+  /* Tijdens het scrollen wijken de lippen. */
   function leest() {
     var e = d.querySelector('.ds-edge');
     if (!e) return;

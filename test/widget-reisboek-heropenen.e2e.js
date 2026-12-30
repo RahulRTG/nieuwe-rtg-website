@@ -56,7 +56,7 @@ test('Reisboek bewaart herstel en invoer bij sluiten en reiswisseling',{skip:h.g
   await program.locator('[name="tekst"]').fill('Na het museum');
   await page.locator('[data-beheer-sluit]').click();await page.locator('#inhoud [data-beheer]').first().click();
   await page.locator('[data-beheer-reis]').filter({hasText:'Rome'}).click();await retry.waitFor();
-  const done=page.waitForResponse('**/api/member/rechterhand/reis/item');release();await done;await page.waitForTimeout(100);
+  const done=page.waitForResponse('**/api/member/rechterhand/reis/item');release();await done;await h.wachtOpVloeiend(page);
   assert.equal(await program.locator('[name="tekst"]').inputValue(),'Na het museum');
   assert.equal(await program.locator('[type="submit"]').isDisabled(),true);assert.equal(writes,3);
   await retry.click();await program.getByText('Museum',{exact:true}).waitFor();

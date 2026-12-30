@@ -28,10 +28,8 @@
     return voegAppmenuActiesToe(acties, 'functies');
   }
 
-  /* Appmenu ontdekt de actuele handelingen en bezit hun uitvoeringscontract.
-     De Edge maakt daarvan alleen een presentatie-adapter; zo blijven
-     appknoppen, springpunten en expliciet geregistreerde acties exact dezelfde
-     functies uitvoeren en ontstaat er geen tweede actieregister. */
+  /* Appmenu ontdekt de actuele handelingen en voert ze uit. De Edge maakt daarvan
+     alleen een presentatie: dezelfde functies, geen tweede actieregister. */
   function appmenuActie(item) {
     return { id: item.id || item.capability || '', label: item.label, doe: function () {
       if (typeof item.doe === 'function') return item.doe();

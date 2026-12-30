@@ -41,13 +41,25 @@ function maak(c){
         const d=await c.api('/api/member/rechterhand/reis/item',body);
         if(!huidig(ticket))return;
         if(!d||d.ok!==true||d.error||!d.item||typeof d.item.id!=='string')throw new Error('Geen bevestiging ontvangen. Controleer uw reis voordat u opnieuw toevoegt.');
-        c.meld('Toegevoegd aan uw reis.');await c.herlaad(ticket);
+        ticket.item=d.item.id;c.meld('Toegevoegd aan uw reis.');await c.herlaad(ticket);
       }catch(err){if(huidig(ticket)){c.meld(err.message);b.disabled=false}}
     }));
     vak.querySelectorAll('[data-item-weg]').forEach(b=>b.addEventListener('click',async()=>{try{await c.api('/api/member/rechterhand/reis/item/weg',{reisId:r.id,lijst:b.dataset.lijst,itemId:b.dataset.itemWeg});await c.herlaad(true)}catch(err){c.meld(err.message)}}));
   }
   function open(id){const dialoog=c.$('#rbBeheer'),vak=c.$('#rbBeheerInhoud');beurt++;actief=id||'';const r=(c.boek().reizen||[]).find(x=>x.id===actief);r?bestaand(vak,r):nieuw(vak);if(w.RTGReisboekContext)w.RTGReisboekContext.zet(r);if(!dialoog.open)dialoog.showModal()}
   function bind(){c.$$('#inhoud [data-beheer]').forEach(b=>b.addEventListener('click',()=>open('')));c.$$('#inhoud [data-open-reis]').forEach(b=>b.addEventListener('click',()=>open(b.dataset.openReis)))}
+  function controleer(d,t){
+    if(t&&typeof t==='object'&&!huidig(t))return false;
+    if(!d||d.ok===false||d.error||!Array.isArray(d.reizen)||!Array.isArray(d.attenties)||!d.reizen.every(r=>r&&typeof r.id==='string'&&['legs','verblijven','documenten','programma'].every(k=>Array.isArray(r[k]))))throw new Error('Uw reisboek kon niet volledig worden opgehaald.');
+    if(t&&t.item){const r=d.reizen.find(r=>r.id===t.id),k=Object.keys(t.submitted)[0];if(!r||!r[k].some(x=>x&&x.id===t.item))throw new Error('Het bewaarde onderdeel is nog niet teruggelezen.');}
+    return true;
+  }
+  function leesfout(t){
+    if(!huidig(t))return;
+    const f=c.$('form[data-lijst="'+Object.keys(t.submitted)[0]+'"]');let p=f.querySelector('[data-herlees]');
+    if(!p){p=document.createElement('p');p.dataset.herlees='';p.className='ds-meta';p.setAttribute('role','status');p.innerHTML='Uw onderdeel is bewaard. Opnieuw ophalen lukt nog niet. Uw invoer blijft staan. <button type="button" class="ds-knop ds-knop--stil">Opnieuw ophalen</button>';f.append(p);p.querySelector('button').onclick=()=>{if(!huidig(t))return;p.querySelector('button').disabled=true;c.herlaad(t)}}
+    p.querySelector('button').disabled=false;
+  }
   function ververs(ticket){
     if(!c.$('#rbBeheer').open)return;
     if(!ticket||typeof ticket!=='object'){open(actief);return}
@@ -58,7 +70,7 @@ function maak(c){
   }
   c.$('#rbBeheer').addEventListener('close',()=>{beurt++});
   c.$('[data-beheer-sluit]').addEventListener('click',()=>c.$('#rbBeheer').close());c.$('#rbBeheer').addEventListener('click',e=>{if(e.target===c.$('#rbBeheer'))c.$('#rbBeheer').close()});
-  return{open,bind,ververs};
+  return{open,bind,ververs,controleer,leesfout};
 }
 w.RTGReisboekBeheer={maak};
 })(window);

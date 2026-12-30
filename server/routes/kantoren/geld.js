@@ -66,6 +66,7 @@ module.exports = (ctx) => {
     ({ status: 200, ...claims.poort() })));
 
   require('./geld/commercie')(ctx);
+  require('./geld/commissie')(ctx);
   /* De zaken die nog op de gedocumenteerde terugval draaien, met per zaak een
      voorstel. Zie ./geld/terugval.js -- die is de enige plek die de zaakvorm
      kent, en hij zegt met zoveel woorden waar hij NIET naar kijkt. */

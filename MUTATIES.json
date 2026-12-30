@@ -5078,6 +5078,14 @@
       "gezakt": 2,
       "geprobeerd": 1
     },
+    "commissiefactuur.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/commercie/commissiefactuur.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 8,
+      "geprobeerd": 1
+    },
     "communication-call-intent.test.js": {
       "soort": "puur",
       "staat": "geen module gevonden"
@@ -9579,6 +9587,20 @@
       "operator": "liegpoort /api/",
       "gezakt": 1
     },
+    "gratis-ondernemer.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 2,
+      "scherp": "gezakt"
+    },
+    "gratis-ondernemer.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 6,
+      "scherp": "gezakt"
+    },
     "grens-sweep.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -12653,7 +12675,7 @@
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
-      "gezakt": 5,
+      "gezakt": 8,
       "scherp": "gezakt"
     },
     "leerstof.test.js": {
@@ -17919,7 +17941,7 @@
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
-      "gezakt": 3,
+      "gezakt": 4,
       "scherp": "gezakt"
     },
     "pas-apps.test.js": {
@@ -20030,6 +20052,20 @@
       "gezakt": 7,
       "scherp": "gezakt"
     },
+    "reisannulering.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 2,
+      "scherp": "gezakt"
+    },
+    "reisannulering.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
     "reisbalie.e2e.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -20230,6 +20266,20 @@
       "staat": "gezakt",
       "operator": "liegpoort /api/",
       "gezakt": 6,
+      "scherp": "gezakt"
+    },
+    "reiscommissie.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 2,
+      "scherp": "gezakt"
+    },
+    "reiscommissie.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
       "scherp": "gezakt"
     },
     "reisgezelschap-instemming.e2e.js": {
@@ -27380,6 +27430,28 @@
       "module": "server/kern/luchthaven/verkoop-opgave.js",
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 4,
+      "geprobeerd": 1
+    },
+    "verkoopafspraak.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 2,
+      "scherp": "gezakt"
+    },
+    "verkoopafspraak.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 6,
+      "scherp": "gezakt"
+    },
+    "verkoopcommissie.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/commercie/commissiematrix.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 11,
       "geprobeerd": 1
     },
     "verraad.test.js": {

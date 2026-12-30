@@ -86,7 +86,7 @@ test('4. de capabilities van een zaak volgen haar abonnement', () => {
    de partnerpoort zelf niet zou hebben doorgelaten. */
 test('5. een zaak kan niet op een consumententrede worden gezet', () => {
   const z = verse();
-  for (const pas of ['rtg', 'gratis', 'lifestyle']) {
+  for (const pas of ['rtg', 'lifestyle']) {
     const r = z.zet('X', pas, 'test');
     assert.equal(r.status, 400, pas + ' is geen zakelijk abonnement');
     assert.match(r.error, /zakelijk abonnement/);
@@ -94,6 +94,14 @@ test('5. een zaak kan niet op een consumententrede worden gezet', () => {
   assert.equal(z.zet('X', 'bestaat-niet', 'test').status, 400);
   assert.equal(z.zet('', 'business', 'test').status, 400, 'en zonder zaak gaat het ook niet');
   assert.equal(z.van('X').herkomst, 'voor-de-ladder', 'geen van die pogingen heeft iets vastgelegd');
+});
+
+test('5b. de gratis zakelijke basis kan wel, en opent geen betaalde onderdelen', () => {
+  const z = verse();
+  assert.equal(z.zet('G', 'gratis', 'boardroom').pas, 'gratis');
+  assert.equal(z.van('G').herkomst, 'vastgelegd');
+  assert.equal(z.mag('G', 'can_use_pos'), false);
+  assert.equal(z.mag('G', 'can_use_workos'), false);
 });
 
 test('6. de lijst laat zien wat er is vastgelegd, en wanneer', () => {

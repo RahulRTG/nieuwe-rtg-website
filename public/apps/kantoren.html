@@ -852,9 +852,10 @@
         <span class="stil s-1gpodpu" id="gPasNu"></span>
       </div>
       <div class="rij s-xs4amk">
-        <div class="s-tuzshu">Partnervergoeding over omzet</div>
+        <div class="s-tuzshu">Commissie en vergoedingen van partners</div>
         <div id="gVergoeding" class="stil s-ohzj7x"></div>
       </div>
+      <div id="gCommissie"></div>
       <div class="rij ds-presentatie-velden-ruim">
         <span class="s-1cv7ti8">
           <label for="gKorGenre" class="ds-presentatie-veldlabel">Ledenvoordeel per genre (RTG legt bij; de zaak houdt het volle bedrag)</label>
@@ -1425,6 +1426,7 @@
 <script src="/apps/kantoren-terugbetaling.js"></script>
 <script src="/apps/kantoren-hoofdboek.js"></script>
 <script src="/apps/kantoren-bankingos.js"></script>
+<script src="/apps/kantoren-commissie.js"></script>
 <script src="/apps/reisprogramma-velden.js"></script>
 <script src="/apps/reisprogramma-weergave.js"></script>
 <script src="/apps/reisprogramma-editor.js"></script>
@@ -1436,6 +1438,7 @@
 <script src="/apps/reisketen-programma.js"></script>
 <script src="/apps/reisketen-programmabeeld.js"></script>
 <script src="/apps/reisketen-bronkeuze.js"></script>
+<script src="/apps/reisketen-commissie.js"></script>
 <script src="/apps/reisketen-offerte.js"></script>
 <script src="/apps/reisketen-werktafel.js"></script>
 <script>
@@ -4408,9 +4411,9 @@ async function laadGeld(){
     const kort = Object.entries(d.kortingen).map(([g, pct]) => esc(g) + ' ' + pct + '%').join(', ');
     $('#gStand').innerHTML = 'Ledenvoordeel: ' + (kort || 'geen');
     // de partnervergoeding is nul en er valt niets te zetten; wel te lezen wat er WEL in rekening komt
+    if (window.rtgCommissie) window.rtgCommissie($('#gCommissie'), { api, esc, meld });
     const v = d.partnervergoeding || {};
-    $('#gVergoeding').innerHTML = '<b>' + ((v.overOmzet || 0) * 100).toFixed(0) + '%</b> over de omzet van een partner. ' +
-      esc(v.uitleg || '') + '<br><span class="s-1pv2lmv">' +
+    $('#gVergoeding').innerHTML = esc(v.uitleg || '') + '<br><span class="s-1pv2lmv">' +
       (d.vergoedingssoorten || []).map(x => '<b>' + esc(x.label) + '</b>: ' + esc(x.grondslag)).join('<br>') + '</span>';
   } catch (e) { $('#gStand').textContent = e.message; }
 }

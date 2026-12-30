@@ -23,7 +23,7 @@ module.exports = {
 
   /* Voorbeeldleveranciers (demo-inlogcodes). rate = de dynamische prijs die
      de leverancier aan RTG-leden biedt (intern, nooit aan de klant getoond).
-     RTG rekent 0% commissie: de partner houdt 100% van elke boeking. */
+     commissie volgt uit de verkoopafspraak (kern/commercie/verkoopafspraak.js). */
   suppliers: [
     {
       code: 'HOSHI', name: 'Aguamarina Ibiza', type: 'hotel', city: 'Ibiza',

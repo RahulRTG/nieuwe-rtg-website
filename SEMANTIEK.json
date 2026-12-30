@@ -1,10 +1,10 @@
 {
   "grens": "Telt alleen benoemde catalogi (een hoofdletterconstante met een gesloten verzameling ids) onder server/; een begrip dat anders wordt vastgelegd ziet hij niet. Een naam in twee domeinen met weinig gedeelde leden is een KANDIDAAT-botsing, geen bewezen misverstand: of het hetzelfde ding hoort te zijn, beslist een mens.",
-  "catalogi": 1343,
-  "verschillendeNamen": 811,
+  "catalogi": 1342,
+  "verschillendeNamen": 812,
   "namenInMeerDomeinen": 147,
   "woordenMetMeerBetekenissen": 128,
-  "betekenissenTotaal": 487,
+  "betekenissenTotaal": 485,
   "ergsteWoord": "SOORTEN",
   "ergsteAantal": 51,
   "dubbelingen": 39,
@@ -428,7 +428,6 @@
       "betekenissenVanDitWoord": 1,
       "waar": [
         "server/kern/aanmeldingen/catalogus.js",
-        "server/kern/paseis.js",
         "server/kern/pasgeschiedenis.js",
         "server/kern/passen.js"
       ],
@@ -487,7 +486,7 @@
     },
     {
       "naam": "VELDEN",
-      "betekenissenVanDitWoord": 15,
+      "betekenissenVanDitWoord": 14,
       "waar": [
         "server/kern/beleidsmotor/index.js",
         "server/kern/leerhuis/schaduw.js"
@@ -1015,7 +1014,7 @@
           "bestanden": [
             "server/kern/commercie/vergoeding.js"
           ],
-          "leden": 5,
+          "leden": 6,
           "voorbeeld": [
             "payment_service",
             "marketplace_service",
@@ -1795,8 +1794,8 @@
     },
     {
       "naam": "VELDEN",
-      "domeinen": 16,
-      "betekenissen": 15,
+      "domeinen": 15,
+      "betekenissen": 14,
       "hoogsteOverlap": 0.75,
       "soort": "gemengd",
       "waar": [
@@ -1834,18 +1833,6 @@
             "bestemming",
             "datum",
             "tot"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/bankingos/voorwaarden.js"
-          ],
-          "leden": 14,
-          "voorbeeld": [
-            "naam",
-            "scope",
-            "modules",
-            "rechtsgebied"
           ]
         },
         {
@@ -3346,85 +3333,6 @@
       ]
     },
     {
-      "naam": "UITLEG",
-      "domeinen": 6,
-      "betekenissen": 6,
-      "hoogsteOverlap": 0,
-      "soort": "botsing",
-      "waar": [
-        {
-          "bestanden": [
-            "server/kern/appstore/toegankelijk.js"
-          ],
-          "leden": 3,
-          "voorbeeld": [
-            "in-orde",
-            "blokkeert",
-            "niet-vast-te-stellen"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/bankingos/lijstafstemming.js"
-          ],
-          "leden": 9,
-          "voorbeeld": [
-            "MISSING_EXTERNAL",
-            "MISSING_INTERNAL",
-            "AMOUNT_MISMATCH",
-            "REFUND_MISMATCH"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/eten/kortingscode.js"
-          ],
-          "leden": 5,
-          "voorbeeld": [
-            "onbekend",
-            "uit",
-            "onvolledig",
-            "verlopen"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/platformregister.js"
-          ],
-          "leden": 3,
-          "voorbeeld": [
-            "gezakt",
-            "ongemeten",
-            "beproefd"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/rtfos/deelnemerportaal.js"
-          ],
-          "leden": 8,
-          "voorbeeld": [
-            "ontvangen",
-            "intake",
-            "toestemming",
-            "gekoppeld"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/routes/pay.js"
-          ],
-          "leden": 12,
-          "voorbeeld": [
-            "reden",
-            "opheffbaar",
-            "klasse",
-            "ruimte"
-          ]
-        }
-      ]
-    },
-    {
       "naam": "DOMEINEN",
       "domeinen": 5,
       "betekenissen": 5,
@@ -3833,6 +3741,73 @@
       ]
     },
     {
+      "naam": "UITLEG",
+      "domeinen": 5,
+      "betekenissen": 5,
+      "hoogsteOverlap": 0,
+      "soort": "botsing",
+      "waar": [
+        {
+          "bestanden": [
+            "server/kern/appstore/toegankelijk.js"
+          ],
+          "leden": 3,
+          "voorbeeld": [
+            "in-orde",
+            "blokkeert",
+            "niet-vast-te-stellen"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/eten/kortingscode.js"
+          ],
+          "leden": 5,
+          "voorbeeld": [
+            "onbekend",
+            "uit",
+            "onvolledig",
+            "verlopen"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/platformregister.js"
+          ],
+          "leden": 3,
+          "voorbeeld": [
+            "gezakt",
+            "ongemeten",
+            "beproefd"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/rtfos/deelnemerportaal.js"
+          ],
+          "leden": 8,
+          "voorbeeld": [
+            "ontvangen",
+            "intake",
+            "toestemming",
+            "gekoppeld"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/routes/pay.js"
+          ],
+          "leden": 12,
+          "voorbeeld": [
+            "reden",
+            "opheffbaar",
+            "klasse",
+            "ruimte"
+          ]
+        }
+      ]
+    },
+    {
       "naam": "KETEN",
       "domeinen": 5,
       "betekenissen": 4,
@@ -4005,5 +3980,5 @@
       ]
     }
   ],
-  "bestanden": 5745
+  "bestanden": 5741
 }

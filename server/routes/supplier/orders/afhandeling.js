@@ -2,6 +2,7 @@
    een bon, de orderstatusketen en de terugbetaling. Krijgt de gedeelde
    kern een keer bij het opstarten vanuit routes/supplier/orders.js. */
 const { overgang } = require('../../../kern/horeca/bezorgovergang');
+const { bonTerug, terugTekst } = require('../../../kern/pay/bonterug');
 module.exports = (kern) => {
   const { app, broadcastSync, logActivity, managerOnly, notify, save, sectiesForOrder, sseToOffice, sseToSupplier, stationsForOrder, supplierAuth } = kern;
   const { afhaalcode } = kern.codebewijsZaak;
@@ -13,6 +14,16 @@ module.exports = (kern) => {
   const sluitCode = async (o, req, reden) => {
     try { await afhaalcode.sluit({ order: o, actor: 'zaak:' + req.supplier.code, reden }); return true; }
     catch (e) { return false; }
+  };
+  /* Weigeren of terugstorten van een betaalde bon: eerst het geld, dan de stand.
+     Lukt het terugboeken niet, dan verandert er niets aan de bon. */
+  const stortTerug = async (o, req, oms) => {
+    const r = await bonTerug(kern.pay, o, oms);
+    if (r.error) return r;
+    o.refunded = true;
+    o.refundedAt = new Date().toISOString();
+    o.terugbetaling = { bedrag: o.total, op: o.refundedAt, door: (req.actor && req.actor.id) || null };
+    return r;
   };
   const CODE_DICHT = ['geserveerd', 'geweigerd', 'opgehaald', 'bezorgd'];
 app.post('/api/supplier/order/sectie', supplierAuth, (req, res) => {
@@ -91,13 +102,18 @@ app.post('/api/supplier/order/status', supplierAuth, async (req, res) => {
   if (mag.error) return res.status(mag.status).json({ error: mag.error, code: mag.code });
   if (CODE_DICHT.includes(status) && !(await sluitCode(o, req, 'bestelling ' + status)))
     return res.status(503).json({ error: 'De afhaalcode kon niet worden ingetrokken; de status is niet veranderd.' });
+  let retour = null;
+  if (status === 'geweigerd' && o.paid && !o.refunded) {
+    retour = await stortTerug(o, req, 'Bestelling geweigerd');
+    if (retour.error) return res.status(retour.status || 409).json({ error: retour.error, code: retour.code });
+  }
   o.status = status;
   // een eindstand laat geen bezorgpunt achter; het adres blijft (NAVIGATIE.md N20)
   if (CODE_DICHT.includes(status) && o.geo) o.geo = null;
   save();
   broadcastSync([o.customerTier], 'orders');
   sseToOffice('sync', { scope: 'orders' });
-  if (o.customerKey) (notify.alleenMelding || notify)(o.customerKey, { icon: 'horeca', title: req.supplier.name, body: 'Uw bestelling is nu: ' + status + '.', scope: 'orders' });
+  if (o.customerKey) (notify.alleenMelding || notify)(o.customerKey, { icon: 'horeca', title: req.supplier.name, body: 'Uw bestelling is nu: ' + status + '.' + (retour ? ' ' + terugTekst(retour) : ''), scope: 'orders' });
   (logActivity.alleenActiviteit || logActivity)(req.supplier.code, req.actor, 'zette ' + o.ref + ' op "' + status + '"');
   res.json({ ok: true, order: o });
 });
@@ -113,35 +129,21 @@ app.post('/api/supplier/refund', supplierAuth, async (req, res) => {
      `paid` namelijk staan, dus zonder deze regel kon dezelfde bon twee keer
      worden teruggestort -- en dan gaat er twee keer geld terug. */
   if (o.refunded) return res.status(409).json({ error: 'Deze bestelling is al teruggestort.' });
-  /* EEN TERUGSTORTING IS EEN TWEEDE GEBEURTENIS, GEEN WISSER VAN DE EERSTE.
-
-     Hier stond `o.paid = false`. De verkoop verdween daarmee uit de maand waarin
-     hij plaatsvond: kern/fiscaal/index.js telt op `o.paid`, dus de omzet van een
-     AFGESLOTEN maand veranderde met terugwerkende kracht -- ook nadat de
-     btw-aangifte erover was gedaan. En het verschil tussen "er is nooit verkocht"
-     en "er is verkocht en teruggestort" was uit de cijfers niet meer te lezen.
-     Gemeten met scripts/omzetproef.js: 45,00 -> 0,00.
-
-     Een eenmaal geboekte verkoop is historische waarheid. De terugbetaling is een
-     NIEUWE economische gebeurtenis die naar die verkoop verwijst, met een eigen
-     datum -- want hij valt vaak in een andere maand dan de verkoop. Netto kan het
-     nul worden; de geschiedenis blijft heel.
-
-     `paid` zegt dus: er IS betaald. `refunded` zegt: het geld ligt niet meer bij
-     de zaak. Wie wil weten of er nu geld staat, leest ze allebei -- en dat doen
-     de vier plekken die dat bedoelen sinds deze wijziging ook. */
+  /* EEN TERUGSTORTING IS EEN TWEEDE GEBEURTENIS, GEEN WISSER VAN DE EERSTE. `paid`
+     blijft dus staan (er IS betaald) en `refunded` zegt dat het geld niet meer bij de
+     zaak ligt, met een eigen datum. Anders verandert de omzet van een afgesloten maand
+     met terugwerkende kracht; gemeten met scripts/omzetproef.js: 45,00 -> 0,00. */
   if (!(await sluitCode(o, req, 'bestelling teruggestort')))
     return res.status(503).json({ error: 'De afhaalcode kon niet worden ingetrokken; er is niets teruggestort.' });
-  o.refunded = true;
-  o.refundedAt = new Date().toISOString();
-  o.terugbetaling = { bedrag: o.total, op: o.refundedAt, door: (req.actor && req.actor.id) || null };
+  const retour = await stortTerug(o, req, 'Bestelling teruggestort');
+  if (retour.error) return res.status(retour.status || 409).json({ error: retour.error, code: retour.code });
   o.status = 'terugbetaald';
   if (o.geo) o.geo = null;   // er wordt niets meer bezorgd, dus ook geen punt meer (NAVIGATIE.md N20)
   save();
   (logActivity.alleenActiviteit || logActivity)(req.supplier.code, req.actor, 'stortte € ' + o.total + ' terug (' + o.ref + ')');
   broadcastSync([o.customerTier], 'orders');
   sseToOffice('sync', { scope: 'orders' });
-  (notify.alleenMelding || notify)(o.customerKey, { icon: 'betalen', title: req.supplier.name + ', terugstorting', body: 'U ontvangt € ' + o.total + ' retour.', scope: 'orders' });
+  (notify.alleenMelding || notify)(o.customerKey, { icon: 'betalen', title: req.supplier.name + ', terugstorting', body: terugTekst(retour), scope: 'orders' });
   res.json({ ok: true, order: o });
 });
 

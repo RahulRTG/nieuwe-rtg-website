@@ -29,7 +29,7 @@ const WERKWOORDEN = Object.freeze({
   kosten: { trede: 'uitvoeren', uitleg: 'kostprijs, tarieven, perioden sluiten en een rekening vrijgeven (KOSTEN.md)',
     voorvoegsels: ['/api/office/kosten/'] },
   geld: { trede: 'uitvoeren', uitleg: 'prijzen, commissie, de bank, voornemens tekenen, de economische werelden en de bankweg van het Werk OS',
-    voorvoegsels: ['/api/office/geld', '/api/office/bank/', '/api/office/commercie/', '/api/office/voornemen/',
+    voorvoegsels: ['/api/office/geld', '/api/office/bank/', '/api/office/commercie/', '/api/office/commissie', '/api/office/voornemen/',
       '/api/office/economie/', '/api/office/rtfwallet/', '/api/office/terugval/', '/api/rtfos/gift/', '/api/office/werkos/',
       '/api/office/bankpositie',
       /* de diensttarieven: wat RTG voor een dienst rekent (kern/commercie/tarieven.js) */

@@ -145,7 +145,7 @@ function maakReisbetaling({ db, save, crypto, payVan, reisbureauVan, nu, bewerkC
   }
 
   return { reisbetaling: { betaal, rijenVan, alleRijen, uitkeringenVan, KAS,
-    terugboeken: terug.terugboeken, teruggavenVan: terug.teruggavenVan, teruggavenOpen: terug.teruggavenOpen,
+    terugboeken: terug.terugboeken, teruggaveKlaarzetten: terug.klaarzetten, teruggavenVan: terug.teruggavenVan, teruggavenOpen: terug.teruggavenOpen,
     teruggaveVan: terug.teruggaveVan, teruggaveUitvoeren: terug.uitvoeren, teruggaveAfwijzen: terug.afwijzen } };
 }
 

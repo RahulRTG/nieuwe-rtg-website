@@ -14,6 +14,7 @@ const { factuurstand } = require('./facturatie/stand');
 
 const RTG = {
   naam: 'Rahul Travel Group',
+  adres: 'Overhoeksplein 1, 1031 KS Amsterdam',
   kvk: 'KvK 82273510',
   btwnr: 'btw NL002291440B89',
   iban: 'NL62 INGB 0111 1775 88'
@@ -72,8 +73,7 @@ function ledenFactuur(inv, who) {
 }
 
 /* Een transactiefactuur tussen twee partijen (verkoper -> koper/huurder), zoals
-   de facturatielaag die maakt bij elke verkoop/dienst/verhuur. EGn nette bon die
-   beide partijen downloaden. f is de opgeslagen factuur (zie kern/facturatie.js). */
+   de facturatielaag die maakt. f is de opgeslagen factuur (zie kern/facturatie.js). */
 function transactieFactuur(f) {
   const alle = f.regels || [], paginas = [];
   for (let i = 0; i < Math.max(1, alle.length); i += 8)
@@ -99,7 +99,9 @@ function transactiePagina(f, posten, pagina, aantalPaginas) {
   const R = (x, y, text, size, font) => regels.push({ x, y, text, size, font });
   const soortLabel = f.documentSoort === 'creditnota' ? 'Creditnota' : ({ verkoop: 'Verkoopfactuur', dienst: 'Dienstfactuur', huur: 'Huurfactuur' }[f.soort] || 'Factuur');
   R(56, 64, RTG.naam.toUpperCase(), 18, 'F2');
-  R(56, 82, soortLabel + ' via RTG', 11, 'F1');
+  const eigen = f.commissie ? require('./factuur/commissiekop')(f, RTG) : null;
+  R(56, 82, eigen ? eigen.titel : soortLabel + ' via RTG', 11, 'F1');
+  if (eigen) regels.push(...eigen.regels);
   R(400, 64, 'Factuurnummer', 9, 'F1');
   R(400, 78, f.nummer || '-', 12, 'F2');
   R(400, 96, 'Datum: ' + (f.datum || '-'), 9, 'F1');
@@ -109,7 +111,7 @@ function transactiePagina(f, posten, pagina, aantalPaginas) {
   R(56, 164, f.verkoper.naam || '-', 12, 'F2');
   R(300, 150, 'Aan (koper)', 9, 'F1');
   R(300, 164, (f.koper.naam || '-') + (f.koper.codenaam ? '  .  ' + f.koper.codenaam : ''), 12, 'F2');
-  if (f.creditVan) R(56, 184, 'Correctie op ' + f.creditVan.nummer, 9, 'F1');
+  if (f.creditVan && !eigen) R(56, 184, 'Correctie op ' + f.creditVan.nummer, 9, 'F1');
   // regels
   R(56, 210, 'Omschrijving', 9, 'F2');
   R(330, 210, 'Aantal', 9, 'F2');
@@ -132,12 +134,13 @@ function transactiePagina(f, posten, pagina, aantalPaginas) {
     spec('Subtotaal (excl. btw)', euroTekst(f.subtotaal));
     spec('Btw', euroTekst(f.btwBedrag));
     spec('Totaal', euroTekst(f.totaal), true);
+    if (eigen && eigen.slot) { R(56, y, eigen.slot, 9, 'F2'); y += 14; }
     for (const tekst of String(f.reden || '').match(/.{1,85}/g) || []) { R(56, y, tekst, 9, 'F1'); y += 12; }
   }
   R(470, 776, 'Pagina ' + pagina + '/' + aantalPaginas, 9, 'F1');
   lijnen.push({ x1: 56, y1: 792, x2: 539, y2: 792, w: 0.5 });
-  R(56, 808, RTG.naam + '  .  bemiddelaar  .  ' + RTG.kvk + '  .  ' + RTG.btwnr, 8, 'F1');
-  R(56, 820, 'Deze factuur is via het RTG-platform tot stand gekomen tussen de bovengenoemde partijen.', 8, 'F1');
+  R(56, 808, RTG.naam + (eigen ? '  .  ' : '  .  bemiddelaar  .  ') + RTG.kvk + '  .  ' + RTG.btwnr, 8, 'F1');
+  R(56, 820, eigen ? eigen.voet : 'Deze factuur is via het RTG-platform tot stand gekomen tussen de bovengenoemde partijen.', 8, 'F1');
   return { regels, lijnen };
 }
 

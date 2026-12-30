@@ -77,9 +77,9 @@ function maakZaakabonnement({ db, save, nu }) {
     return { code: c, pas: TERUGVAL, herkomst: 'voor-de-ladder', sinds: null, door: null, contractId: null };
   }
 
-  /* Vastleggen. Alleen een BESCHIKBARE trede met `can_be_partner`: een zaak op
-     de consumentenpas zetten zou een abonnement zijn dat de partnerpoort zelf
-     niet zou hebben doorgelaten. */
+  /* Vastleggen. Een BESCHIKBARE trede met `can_be_partner`, of `gratis`: de gratis
+     zakelijke basis (PRIJZEN.md par. 9), zonder abonnementskosten, zonder WorkOS en
+     met 15 procent commissie. De RTG Pass en Lifestyle zijn geen abonnement voor een zaak. */
   function zet(code, pas, door, contractId) {
     const c = sleutel(code);
     const t = ladder.trede(pas);
@@ -87,7 +87,7 @@ function maakZaakabonnement({ db, save, nu }) {
     const org = organisaties.controleZaak(c);
     if (!org.ok) return org;
     if (!t || !t.beschikbaar) return { status: 400, error: 'Deze trede bestaat niet of is niet beschikbaar.' };
-    if (!caps.mag(pas, 'can_be_partner'))
+    if (pas !== 'gratis' && !caps.mag(pas, 'can_be_partner'))
       return { status: 400, error: t.naam + ' is geen zakelijk abonnement; een zaak hoort op ' +
         caps.tredenMet('can_be_partner').map(x => (ladder.trede(x) || {}).naam || x).join(' of ') + '.' };
     alles()[c] = { pas, sinds: tijd(), door: String(door || '').slice(0, 60) || null,

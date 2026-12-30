@@ -103,7 +103,7 @@
   }
 
   function enterApp(){
-    if (prKamer()) return;
+    if (kantoorKamer()) return;
     $('#staffPick').classList.remove('open');
     $('#spPin').classList.remove('open');
     $('#gate').style.display = 'none';
@@ -135,10 +135,10 @@
       // ontbrekende) ingang stuurt meteen door naar de eigen sector-app
       if (st.supplier && naarEigenSector(st.supplier)) return;
       // vangnet voor zaken zonder eigen sector-ingang
-      if (SDEF && st.supplier && !SDEF.codes.includes(st.supplier.code)){ API.token = null; return; }
+      if (SDEF && st.supplier && !sectorVan(st.supplier) && !SDEF.codes.includes(st.supplier.code)){ API.token = null; return; }
       applyState(st);
       let stn = null; try { stn = localStorage.getItem('rtg_sup_station'); } catch(e2){}
-      if (stn && location.hash !== PR_KAMER) enterStation(stn); else enterApp();
+      if (stn && !KAMERS[location.hash]) enterStation(stn); else enterApp();
       toonBericht();   // na de sectorwissel: het bericht van de inlog hierboven
     } catch(e){
       API.token = null;

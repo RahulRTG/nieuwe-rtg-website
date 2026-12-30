@@ -21,7 +21,7 @@ const ACTOR = 'RTG ledenprijsgarantie';
 const hoortBij = (f, m) => f.ref === m.ref && f.documentSoort !== 'creditnota' && f.totaal > 0 &&
   !!f.verkoper && f.verkoper.code === m.supplierCode;
 
-function maakPrijscredit({ db, save, prijsmeldingen, facturatie, verkoopVan, tijd }) {
+function maakPrijscredit({ facturen, save, prijsmeldingen, facturatie, verkoopVan, tijd }) {
   function boek(m) {
     const items = (verkoopVan(m) || {}).items || [], plek = Math.max(0, items.findIndex(i => i.id === m.itemId));
     return facturatie().metCollecties({}, {}, (w, motor) => {
@@ -53,8 +53,8 @@ function maakPrijscredit({ db, save, prijsmeldingen, facturatie, verkoopVan, tij
   async function crediteer({ maxPerRonde = 50 } = {}) {
     if (typeof facturatie !== 'function' || !facturatie()) return { overgeslagen: 'geen facturatie' };
     const uit = { creditnotas: 0, wachten: 0, mislukt: 0 };
-    const open = prijsmeldingen.teCrediteren(), facturen = db.data.facturen || [];
-    const klaar = open.filter(m => facturen.some(f => hoortBij(f, m)));
+    const open = prijsmeldingen.teCrediteren(), rijen = facturen();
+    const klaar = open.filter(m => rijen.some(f => hoortBij(f, m)));
     uit.wachten = open.length - klaar.length;
     for (const m of klaar.slice(0, maxPerRonde)) {
       let r;

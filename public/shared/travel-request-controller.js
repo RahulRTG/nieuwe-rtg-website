@@ -1,9 +1,4 @@
-/* De presentatieneutrale kern van een TravelOS-reisaanvraag.
-
-   De controller bezit geen DOM, router, opslag of autorisatie. Hij bewaakt
-   uitsluitend de bestaande volgorde rond controleren, expliciet versturen en
-   antwoordverlies. De API en de actuele sessie worden door de host geleverd;
-   de server blijft de bron van waarheid. */
+/* Reisaanvraagvolgorde; de host levert API en sessie, de server beslist. */
 (function (g, fabriek) {
   'use strict';
   var api = fabriek();

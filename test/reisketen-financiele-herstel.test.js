@@ -50,7 +50,9 @@ async function klassiek() {
       { soort: 'dienst', herkomst: 'rtg', eigenaar: 'rtg', ppCenten: 10000, wat: 'Proefdienst' }
     ] }] } };
   const save = () => {};
-  const bewerkCollectie = require('../server/db/collectie-bewerken')({ store: 'json', db, save });
+  // Gecontroleerde schrijver voor deze domeinproef; geen bewijs van een schijfcommit.
+  const saveDuurzaam = () => ({ duurzaam: true });
+  const bewerkCollectie = require('../server/db/collectie-bewerken')({ store: 'json', db, save, saveDuurzaam });
   let betaling;
   const rb = maakReisbureau({ db, save, crypto, bewerkCollectie,
     reisbetalingVan: () => betaling }).reisbureau;
@@ -58,7 +60,7 @@ async function klassiek() {
     payVan: () => bank.pay, reisbureauVan: () => rb }).reisbetaling;
   const sess = { key: 'user-19' };
   const aanvraag = await rb.boek(sess, 'Grensreiziger', { tripId: 'grens-reis', personen: 1 });
-  assert.equal(aanvraag.ok, true);
+  assert.equal(aanvraag.ok, true, JSON.stringify(aanvraag));
   const ref = aanvraag.aanvraag.ref;
   assert.equal((await rb.besluit(ref, 'bevestigd', 'Adviseur', 'Uitsluitend lokale testbevestiging')).ok, true);
   return { ...bank, betaal: poort => betaling.betaal(sess, 'Grensreiziger', ref, poort),

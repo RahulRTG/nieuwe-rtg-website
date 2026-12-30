@@ -52,8 +52,10 @@ function omgeving(metSprong, frameActies) {
   };
   if (frameActies) window.RTGDesktopFrame = { actions: () => frameActies, isOpen: () => false };
   if (metSprong) window.RTGSprong = { open() { uitgevoerd.push('alle-functies'); } };
-  const document = { querySelectorAll: () => [bestaand], createDocumentFragment: () => node('fragment') };
-  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'public/ds/edge-context.js'), 'utf8'), {window});
+  const document = { readyState:'loading', documentElement:{}, defaultView:window,
+    addEventListener() {}, querySelectorAll: () => [bestaand], createDocumentFragment: () => node('fragment') };
+  Object.assign(window,{ WeakSet, addEventListener() {}, MutationObserver:class { observe() {} } });
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'public/ds/edge-context.js'), 'utf8'), {window,document});
   vm.runInNewContext(bron, { window, document, setTimeout: fn => fn(), fetch: async () => ({ json: async () => ({}) }) });
   modi.navigatie();
   return { bladen, uitgevoerd };

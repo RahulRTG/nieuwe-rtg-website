@@ -18,11 +18,6 @@
 @import url("componenten/knop.css");
 @import url("componenten/icoon.css");
 @import url("componenten/kaart.css");
-@import url("componenten/tafel.css");
-@import url("componenten/aandacht.css");
-@import url("componenten/persoonlijk.css");
-@import url("componenten/training.css");
-@import url("componenten/uiteten.css");
 @import url("componenten/veld.css");
 @import url("componenten/accountdeur.css");
 @import url("componenten/lijst.css");
@@ -150,7 +145,6 @@
 @import url("schermen/canvas.css");
 @import url("schermen/status.css");
 
-@import url("componenten/one.css");
 @import url("./componenten/leerhuis.css");
 @import url("./componenten/galerij.css");
 @import url("./componenten/meet.css");

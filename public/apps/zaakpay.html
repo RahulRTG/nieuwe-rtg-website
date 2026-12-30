@@ -308,6 +308,8 @@ $('#rekZet').addEventListener('click', async () => {
 $('#tZet').addEventListener('click', async () => {
   const centen = Math.round(Number(String($('#tBedrag').value).replace(',', '.')) * 100);
   if (!(centen > 0)) { meld('Vul een bedrag in.'); return; }
+  const knop = $('#tZet');
+  knop.disabled = true; // elke klik heeft een eigen sleutel, dus een dubbele klik zette twee keer geld klaar
   try {
     const r = await api('pay/tegoed/zet', {
       centen, aan: $('#tAan').value.trim(), oms: $('#tOms').value.trim(), idem: idem()
@@ -318,6 +320,7 @@ $('#tZet').addEventListener('click', async () => {
     $('#tBedrag').value = ''; $('#tAan').value = ''; $('#tOms').value = '';
     ververs(); verversTegoed();
   } catch (e) { meld(e.message); }
+  knop.disabled = false;
 });
 $('#tKopieer').addEventListener('click', async () => {
   /* Het klembord kan geweigerd worden (geen https, geen toestemming). De code

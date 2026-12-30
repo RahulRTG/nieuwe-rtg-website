@@ -51,6 +51,7 @@
     'living.noResults': 'No results within your current choices.',
     'living.empty': 'Your story starts here. When there are posts for you, they appear here, with the newest first.',
     'living.guest': 'Open your LivingOS. The moments from your people, journeys and places come together here.',
+    'living.profileTitle': 'Your profile', 'living.networkTitle': 'Your network',
     'living.searching': 'Searching…',
     'living.searchUnavailable': 'Search results are unavailable. Please try again.',
     'living.profileUnavailable': 'Your profile is unavailable. Please try again.',
@@ -77,7 +78,7 @@
     'living.title': 'RTG LivingOS · Your moments'
   });
   function labels() {
-    var values = { worldNav: T('worldNav', 'De vier RTG-werelden'),
+    var values = { home: T('home', 'Home'), worldNav: T('worldNav', 'De vier RTG-werelden'),
       storyNav: T('storyNav', 'Verhalen en snelle ingangen'), worldFilter: T('worldFilter', 'Kies uw wereld'),
       intentNav: T('intentNav', 'Kies uw intentie'), passport: T('passport', 'Member passport'),
       mainNav: T('mainNav', 'Hoofdnavigatie') };

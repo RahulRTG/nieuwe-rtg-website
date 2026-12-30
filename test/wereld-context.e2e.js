@@ -8,6 +8,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { startServer, stopHard, laadPlaywright, browserOpties, geenBrowser,
   elevateTier, edgeActies, letOpFouten } = require('./helper');
+const {openActie} = require('./lib/persoonlijk-ds');
 const pw = laadPlaywright();
 test('Wereld retains current context and reconciles privacy without repeating a write',
   { skip: geenBrowser(pw), timeout: 180000 }, async () => {
@@ -32,7 +33,7 @@ test('Wereld retains current context and reconciles privacy without repeating a 
       localStorage.setItem('rtg_lang', 'nl'); localStorage.setItem('rtg_cookieinfo_v1', '1');
     }, member.token);
     const errors = []; letOpFouten(page, errors);
-    const tab = async id => { await edgeActies(page); await page.locator('[data-rtg-adaptive-source="' + id + '"]').click(); };
+    const tab = id => openActie(page, {homeTab:'Bekijk uw momenten', ontdekTab:'Zoek in uw netwerk', profielTab:'Bekijk uw profiel'}[id]);
     await page.goto(srv.base + '/apps/wereld.html', { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#werelden button');
     await tab('ontdekTab');

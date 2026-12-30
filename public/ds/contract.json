@@ -250,7 +250,8 @@
     "foundation-home",
     "office-editor",
     "office-workflow",
-    "office-docs"
+    "office-docs",
+    "wereld-feed"
   ],
   "themabaar": [
     "--ds-grond",
@@ -652,6 +653,7 @@
     "public/apps/ik.html": "test/settings-ds.e2e.js",
     "public/apps/lifestyle.html": "test/private-office-ds.e2e.js",
     "public/apps/foundation/index.html": "test/foundation-home-ds.e2e.js",
-    "public/apps/office.html": "test/office-ds.e2e.js"
+    "public/apps/office.html": "test/office-ds.e2e.js",
+    "public/apps/wereld.html": "test/wereld-ds.e2e.js"
   }
 }

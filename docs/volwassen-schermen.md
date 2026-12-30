@@ -4566,3 +4566,43 @@ vertaalsleutels. De melding en nieuwe herstelteksten gebruiken nu de bestaande
 taalvoorziening. De context-browserproef slaagt opnieuw; de definitieve
 repositorycontrole slaagt **78/78** (`.review/wereld-context-check-final.log`).
 De 912 verlopen APPWERKT-bewijzen blijven open. Geen merge of deployment.
+
+## Wereld en Saloon op het centrale DS — 30 december 2026
+
+`/apps/wereld.html` gebruikt nu uitsluitend de DS-root en eigen component
+`wereld-feed`. Het lokale stijlblok en de uniforme, UI-, wereldhome-,
+feed-, Saloon- en Heritage-stijllagen zijn uit deze route verwijderd.
+De bestaande desktopruntime blijft behouden. Feed, zoeken, privacyprofiel,
+bronkeuzes, publicatiedialoog, reacties en artikellezer delen dezelfde
+semantische kleuren, typografie, haarlijnen en responsieve indeling.
+Fotografie blijft broninhoud; een voorbeeldbericht blijft als voorbeeld gemarkeerd.
+
+De verborgen oude navigatie blijft alleen bronbediening. Eén echte DS-Edge
+opent momenten, netwerk, profiel, Saloon-voorkeuren, delen, agenda en de
+actuele artikelhandelingen. Publicatie gebeurt pas met de bronknop in het
+native dialoog. Bronrechten, postpubliek, bewaarstatus, servervoorkeuren,
+redactionele publicaties en de herstelcontroles uit de vorige batch blijven
+bij hun bestaande eigenaren. Het openen van de voorbereiding plaatst niets.
+
+De nieuwe browserproef `test/wereld-ds.e2e.js` gebruikt een echte lokale
+ledenidentiteit en publiceert een privébericht via de bronbediening.
+Het bericht blijft na herladen in de gekozen zoekselectie vindbaar.
+Feed, netwerk en profiel worden gemeten in drie thema's op 390/820/1440 pixels,
+met RTL, vergrote tekst, modale focus en precies één DS-Edge.
+Mobiele profielweergave en desktopinhoud zijn visueel gecontroleerd.
+De bestaande bedieningstoetsen volgen nu de DS-Edge in plaats van de
+verwijderde legacybalk; bronhandelingen, toegangscontroles en herstelproeven
+blijven behouden.
+
+Validatie: zeven browserproeven zonder skips, 49 gerichte domeintests en
+10 wereldidentiteitscontroles geslaagd. De DS-keten is na de laatste
+vertaalsleutels opnieuw geslaagd; de proef wacht op de afgeronde feedverversing
+voordat hij een zoekopdracht invoert. De wereldidentiteitstoets controleert
+nu de expliciete wereld op alle zes bureaus, inclusief eventuele tegenspraak
+met een overgebleven legacyattribuut.
+Build, websitebeelden, DS-controle en alle 78 repositorycontroles slagen.
+Bewijs: `.review/wereld-ds-all-browsers.log`, `.review/wereld-ds-domain.log`,
+`.review/wereld-ds-identity-final.log` en `.review/wereld-ds-check-final.log`.
+Er zijn nu 318 van 330 HTML-productroutes aangesloten; 12 resteren.
+De 912 verlopen APPWERKT-bewijzen blijven open. Geen volledige platform-,
+EAP- of Trust Anchor-kwalificatie, merge of deployment in deze batch.

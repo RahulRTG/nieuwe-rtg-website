@@ -14,8 +14,6 @@ const REDENEN = [
   ['/api/ready', 'de startsignalering van de load balancer moet altijd antwoorden'],
   ['/api/rtc/stand', 'de afgeleide TURN-relaystand moet altijd antwoorden voor bewaking en de smoke na uitrol; uitzetten zou bellen niet sluiten maar alleen het zicht erop wegnemen (bellen zelf zet RTG_RTC_UIT dicht)'],
   ['/api/privacy', 'inzage, export en verwijdering zijn AVG-rechten en niet uitschakelbaar'],
-  ['/api/bezwaar', 'bezwaar tegen een besluit over je eigen inhoud is een recht en moet altijd kunnen'],
-  ['/api/mijn/aanmelding', 'wie iets aanvroeg, mag altijd zien hoe het daarmee staat'],
   ['/api/toestemming', 'toestemming intrekken is een recht en niet uitschakelbaar'],
   ['/api/inzagekaart', 'zien wie in uw gegevens keek is hetzelfde AVG-recht; een knop die dat dichtzet hoort niet te bestaan'],
   ['/api/toestel/meting', 'de toestelsleutel wordt door het lid zelf ingetrokken'],

@@ -49,7 +49,10 @@ module.exports = [
     paden: ['/api/gegevens', '/api/adres'] },
   { id: 'tg-aanmeld', categorie: 'Toegang en identiteit', naam: 'Aanmelden voor een pas', standaard: true, doelgroepen: ALLE,
     uitleg: 'Nieuwe aanmeldingen en aanbiedingen; Business en Lifestyle behouden menselijke toelating.',
-    paden: ['/api/aanmeld', '/api/aanmelding', '/api/mijn/abonnement/automatisch/aanbod', '/api/mijn/abonnement/automatisch/teken'] },
+    paden: ['/api/aanmeld', '/api/aanmelding', '/api/mijn/aanmelding', '/api/mijn/abonnement/automatisch/aanbod', '/api/mijn/abonnement/automatisch/teken'] },
+  { id: 'tg-bezwaar', categorie: 'Toegang en identiteit', naam: 'Bezwaar maken', standaard: true, doelgroepen: ALLE,
+    uitleg: 'Bezwaar tegen een besluit van RTG over eigen inhoud, en de stand daarvan. Uit zetten neemt de weg terug weg terwijl besluiten doorgaan; zet dan ook het beoordelen stil.',
+    paden: ['/api/bezwaar'] },
   /* De wervingslink laat een werkgever iemand zonder RTG-account uitnodigen.
      Misbruik moet af te sluiten zijn; dit is geen recht of infrastructuur en
      hoort dus niet op de BUITEN-lijst. */

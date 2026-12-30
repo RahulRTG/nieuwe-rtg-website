@@ -9,7 +9,7 @@
    poort al gaf -- en niet meer. */
 const { toon } = require('../../media/toegang');
 
-module.exports = ({ S, vorm }) => function publiek(p, sess) {
+module.exports = ({ S, vorm, toonProducten }) => function publiek(p, sess) {
   const s = S();
   const mij = sess && sess.key;
   return {
@@ -24,6 +24,7 @@ module.exports = ({ S, vorm }) => function publiek(p, sess) {
       actie: p.offer.actie || null
     } : (p.deal ? { titel: p.deal.titel || '', geldigTot: p.deal.geldigTot || null,
       capaciteit: null, actie: null } : null),
+    producten: toonProducten(p),   // alleen bij een bericht van een zaak (./producten.js)
     media: Array.isArray(p.media) && p.media.length ? p.media.map(m => ({
       src: toon(m.src), alt: m.alt || '', type: m.type === 'video' ? 'video' : 'image',
       mime: m.mime || (m.type === 'video' ? 'video/mp4' : null),

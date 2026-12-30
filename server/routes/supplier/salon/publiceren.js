@@ -15,12 +15,14 @@ module.exports = (kern, eisSalonProfiel) => {
      publiceert (de manager) bewaakt de aanroeper. `photoVan` is de naam van de
      zaak van wie de foto geleend is (kern/marketing/beeld.js). Een te lange tekst
      wordt geweigerd en niet afgeknipt (./postvorm.js). */
-  function plaats(supplier, actor, { text, photo, photoVan, lang } = {}) {
+  function plaats(supplier, actor, { text, photo, photoVan, lang, producten } = {}) {
     const tekst = String(text || '').trim();
     if (!tekst) return { error: 'Schrijf eerst een tekst.', status: 400 };
     const nee = teLang(tekst);
     if (nee) return nee;
-    const post = vorm.bericht(supplier, db.data.posts, { tekst, taal: talen.taalVan(lang), foto: photo, fotoVan: photoVan });
+    const gekozen = salon.kiesProducten(supplier.code, producten);
+    if (gekozen.error) return gekozen;
+    const post = vorm.bericht(supplier, db.data.posts, { tekst, taal: talen.taalVan(lang), foto: photo, fotoVan: photoVan, producten: gekozen.producten });
     db.data.posts.unshift(post);
     salon.kap();   // het venster: een grens, op een plek (kern/salon)
     save();
@@ -44,15 +46,23 @@ app.post('/api/supplier/salon/post', express.json({ limit: '6mb' }), supplierAut
   // voor het beeld wordt bewaard: een geweigerde post laat anders een los bestand achter
   const lang = teLang(req.body.text);
   if (lang) return res.status(lang.status).json({ error: lang.error });
+  const keuze = salon.kiesProducten(req.supplier.code, req.body.producten);
+  if (keuze.error) return res.status(keuze.status).json({ error: keuze.error });
   let photo = null;
   const pi = parseInt(req.body.photoIndex, 10);
   // Een bestaande pagina-foto is al een /media-verwijzing; een nieuwe upload
   // bewaren we in de mediastore en verwijzen we naar (nooit base64 in db.data).
   if (Number.isInteger(pi) && req.supplier.photos && req.supplier.photos[pi]) photo = req.supplier.photos[pi];
   else if (typeof req.body.image === 'string') photo = await media.bewaarPubliek(req.body.image, 1.5 * 1024 * 1024);
-  const r = plaats(req.supplier, req.actor, { text: req.body.text, photo, lang: req.body.lang });
+  const r = plaats(req.supplier, req.actor, { text: req.body.text, photo, lang: req.body.lang, producten: keuze.producten });
   if (r.error) return res.status(r.status || 400).json({ error: r.error });
   res.json({ ok: true, postId: r.postId });
+});
+
+// waaruit de manager kiest: de eigen producten, zoals ze nu te koop staan
+app.post('/api/supplier/salon/producten', supplierAuth, (req, res) => {
+  if (!req.actor.manager) return res.status(403).json({ error: 'Alleen voor management.' });
+  res.json({ ok: true, ...salon.productKeuze(req.supplier.code) });
 });
 
 const publiceerOffer = (req, res) => {

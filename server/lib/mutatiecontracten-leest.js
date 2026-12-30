@@ -88,6 +88,7 @@ const CONTRACTEN = Object.assign(Object.fromEntries([
   leest('POST /api/reis/uitnodiging/mijn', 'reis.uitnodiging.mijn', 'server/routes/reis.js'),
   leest('POST /api/supplier/contracten', 'supplier.contracten', 'server/routes/supplier/contract.js'),
   leest('POST /api/supplier/payroll/runs', 'supplier.payroll.runs', 'server/routes/payroll-os-zaak.js'),
+  leest('POST /api/supplier/salon/producten', 'supplier.salon.producten', 'server/routes/supplier/salon/publiceren.js'),
   leest('POST /api/supplier/salon/stats', 'supplier.salon.stats', 'server/routes/supplier/salon/profiel.js'),
   leest('POST /api/supplier/uitgifte', 'supplier.uitgifte', 'server/routes/uitgifte.js'),
   leest('POST /api/supplier/werkmail/adressen', 'supplier.werkmail.adressen', 'server/routes/werkmail.js'),

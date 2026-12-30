@@ -3346,7 +3346,7 @@
       html += '<div class="tkc"><h3>'+T('sup.salonpub','Publiceer op De Salon')+'</h3>'+
         '<div class="st-form"><textarea class="st-in s-1olxuka" id="kSpText" placeholder="'+T('kt.salonph','Vertel RTG-leden over uw nieuwste aanbod, suite of avond...')+'"></textarea>'+
         (photos.length?'<div class="ph-pick">'+photos.map((p,i)=>'<img src="'+p+'" data-kpick="'+i+'" alt="">').join('')+'</div>':'')+
-        '<button class="bigbtn" id="kSpPost">'+T('sup.salonpost','Publiceer als RTG-partner')+'</button></div>'+
+        '<div id="kSpProd"></div><button class="bigbtn" id="kSpPost">'+T('sup.salonpost','Publiceer als RTG-partner')+'</button></div>'+
         '<div class="tkc-who">'+T('sup.salonnote','Uw bericht staat er direct, zonder wachttijd (de 7-dagen-regel geldt alleen voor leden). Alle leden zien het met uw bedrijfsnaam als partner; uw volgers krijgen een melding.')+'</div></div>';
       // het verplichte Salon-bedrijfsaccount met marketinggereedschap en cijfers
       if (!mktData){
@@ -4147,12 +4147,15 @@
       kPicked = kPicked === Number(img.dataset.kpick) ? null : Number(img.dataset.kpick);
       el.querySelectorAll('[data-kpick]').forEach(x => x.classList.toggle('sel', Number(x.dataset.kpick) === kPicked));
     }));
+    RTGSalonProducten.zet(el.querySelector('#kSpProd'), API.call.bind(API), esc, toast);
     const kSp = el.querySelector('#kSpPost'); if (kSp) kSp.addEventListener('click', async () => {
       const text = el.querySelector('#kSpText').value.trim();
       if (!text){ toast(T('sup.salonempty','Schrijf eerst een tekst.')); return; }
-      try { await API.call('/supplier/salon/post', { text, photoIndex: kPicked });
+      kSp.disabled = true;
+      try { await API.call('/supplier/salon/post', { text, photoIndex: kPicked, producten: RTGSalonProducten.gekozen() });
+        RTGSalonProducten.wis();
         kantoorMsg = '\u2705 '+T('sup.salondone','Gepubliceerd op De Salon.');
-        await refresh(); } catch(e){ toast(e.message); }
+        await refresh(); } catch(e){ toast(e.message); kSp.disabled = false; }
     });
     laadTijdKaart(el);
   }
@@ -9464,7 +9467,7 @@
     html += '<div class="card"><div class="tt-h">'+T('sup.salonpub','Publiceer op De Salon')+'</div>'+
       '<textarea id="spText" class="salon-ta" placeholder="'+T('sup.salonph','Vertel RTG-leden over uw nieuwste gerecht, suite of avond...')+'"></textarea>'+
       (photos.length?'<div class="ph-pick">'+photos.map((p,i)=>'<img src="'+p+'" data-pick="'+i+'" alt="">').join('')+'</div>':'')+
-      '<button class="bigbtn h-mt80" id="spPost">'+T('sup.salonpost','Publiceer als RTG-partner')+'</button>'+
+      '<div id="spProd"></div><button class="bigbtn h-mt80" id="spPost">'+T('sup.salonpost','Publiceer als RTG-partner')+'</button>'+
       '<div class="s-cb89dq">'+T('sup.salonnote','Uw bericht verschijnt in De Salon van alle leden, met uw bedrijfsnaam als partner.')+'</div></div>';
 
     // folder (digitale brochure): titel + foto's + producten
@@ -9528,15 +9531,19 @@
       picked = picked === Number(img.dataset.pick) ? null : Number(img.dataset.pick);
       el.querySelectorAll('[data-pick]').forEach(x => x.classList.toggle('sel', Number(x.dataset.pick) === picked));
     }));
+    RTGSalonProducten.zet($('#spProd'), API.call.bind(API), esc, toast);
     const post = $('#spPost'); if (post) post.addEventListener('click', async () => {
       const text = $('#spText').value.trim();
       if (!text){ toast(T('sup.salonempty','Schrijf eerst een tekst.')); return; }
+      post.disabled = true;
       try {
-        await API.call('/supplier/salon/post', { text, photoIndex: picked });
+        await API.call('/supplier/salon/post', { text, photoIndex: picked, producten: RTGSalonProducten.gekozen() });
+        RTGSalonProducten.wis(); RTGSalonProducten.zet($('#spProd'), API.call.bind(API), esc, toast);
         toast(T('sup.salondone','Gepubliceerd op De Salon.'));
         $('#spText').value = ''; picked = null;
         el.querySelectorAll('[data-pick]').forEach(x => x.classList.remove('sel'));
       } catch(e){ toast(e.message); }
+      post.disabled = false;
     });
   }
 

@@ -416,7 +416,7 @@
   /* ---------- de zaken ---------- */
   function laadZaken() {
     if (!TOKEN) { meld('Log in bij RTG om te kunnen bestellen.'); return; }
-    laadResultaten('ontdekken');
+    return laadResultaten('ontdekken');
   }
 
   function filterInvoer() {
@@ -481,7 +481,7 @@
     if (INGANG === 'zoeken') body.zoek = $('#zoek').value.trim();
     if (INGANG === 'concierge') body.vraag = $('#conciergeVraag').value.trim();
     $('#zaken').innerHTML = '<div class="skelet"></div><div class="skelet"></div>';
-    api(pad, body).then(function (j) {
+    return api(pad, body).then(function (j) {
       /* Een antwoord op een achterhaalde vraag verandert het scherm niet meer. */
       if (lijstAanvraag !== LIJST_AANVRAAG) return;
       if (j._fout) return meld(j._fout);
@@ -631,7 +631,17 @@
         $('#menuAantal').textContent = '0 gerechten';
         return;
       }
+      var direct = !!DIRECT && DIRECT.zaak === code;
+      if (direct) {
+        var gezocht = KAARTEN[code].filter(function (m) { return m.id === DIRECT.product; })[0];
+        DIRECT = null;
+        $('#detailNaam').textContent = (j.zaak || {}).naam || code;
+        $('#kaartKop').textContent = 'De kaart van ' + ((j.zaak || {}).naam || code);
+        if (gezocht) { MENU_ZOEK = gezocht.naam; $('#menuZoek').value = gezocht.naam; }
+        else meld('Dit gerecht staat niet meer op de kaart.');
+      }
       tekenKaart();
+      if (direct) $('#kaartVak').scrollIntoView({ block: 'start' });
     });
     if (window.matchMedia && window.matchMedia('(max-width:850px)').matches) {
       $('#detailScherm').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1289,8 +1299,12 @@
     kijk();
   }
 
+  /* Rechtstreeks naar een gerecht, bijvoorbeeld uit De Salon: ?zaak=CODE&product=ID. */
+  var DIRECT = null;
+  try { var vraag = new URLSearchParams(location.search); if (vraag.get('zaak') && vraag.get('product')) DIRECT = { zaak: vraag.get('zaak'), product: vraag.get('product') }; } catch (e) {}
+
   modusGewisseld();
-  laadZaken();
+  Promise.resolve(laadZaken()).then(function () { if (DIRECT && TOKEN) kiesZaak(DIRECT.zaak); });
   hervatTerugkeer();
 })();
 </script>

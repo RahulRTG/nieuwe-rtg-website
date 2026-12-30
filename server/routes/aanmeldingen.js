@@ -37,7 +37,7 @@ module.exports = (kern) => {
      20 augustus 2026 bestond geen van beide -- een lidmaatschap liep
      administratief af na twaalf termijnen zonder dat iemand het besloot. */
   app.post('/api/aanmelding/verleng', officeAuth, (req, res) => veilig(res, () =>
-    aanmeldingen.verlengLidmaatschap(String((req.body || {}).id || ''), (req.body || {}).euro)));
+    aanmeldingen.verlengLidmaatschap(String((req.body || {}).id || ''), (req.body || {}).euro, (req.body || {}).einde)));
   app.post('/api/aanmelding/opzeggen', officeAuth, (req, res) => veilig(res, () =>
     aanmeldingen.zegOpLidmaatschap(String((req.body || {}).id || ''), { contractId: (req.body || {}).contractId })));
   app.post('/api/aanmelding/contracten', officeAuth, (req, res) => veilig(res, () =>
@@ -79,6 +79,8 @@ module.exports = (kern) => {
     const id = ikBen(req);
     return id == null ? GEEN_ACCOUNT : aanmeldingen.lidAbonnement.mijn(id, { contractId: (req.body || {}).contractId });
   }));
+  /* De eigen aanmeldingen: het besluit, en of er nog een bewijsstuk mist. */
+  app.post('/api/mijn/aanmelding', auth, (req, res) => veilig(res, () => aanmeldingen.mijnAanmeldingen(ikBen(req))));
   /* Wat opzeggen gaat doen, zonder dat het gebeurt. Dit is GEEN schrijfroute en
      de naam zegt dat: een lid hoort de gevolgen te kunnen lezen voordat hij
      drukt, anders is de bevestiging zelf een dark pattern. */
@@ -119,6 +121,9 @@ module.exports = (kern) => {
     aanmeldingen.bewijsStandId(String((req.body || {}).id || ''))));
   app.post('/api/aanmelding/bewijs/teken', officeAuth, (req, res) => veilig(res, () =>
     aanmeldingen.bewijsTekenId(String((req.body || {}).id || ''), wie(req))));
+  app.post('/api/aanmelding/bewijs/weiger', officeAuth, (req, res) => veilig(res, () =>
+    aanmeldingen.bewijsWeigerId(String((req.body || {}).id || ''), (req.body || {}).reden, wie(req))));
+  app.post('/api/aanmelding/bewijs/open', officeAuth, (req, res) => veilig(res, () => ({ ok: true, open: aanmeldingen.bewijsOpen() })));
   /* De herkeuring: welke afgetekende stukken zijn verlopen of lopen binnenkort
      af. Zonder deze lijst is de houdbaarheidsdatum een veld dat niemand ooit
      leest, en dan is "voor eeuwig gezien" alleen verplaatst in plaats van

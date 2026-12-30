@@ -63,6 +63,8 @@
           T('bo.aanmlokaal','20% lokaal')+' '+eur(b.totaal.lokaal)+' &middot; '+T('bo.aanmrtf','10% RTF')+' '+eur(b.totaal.rtf)+')</div>');
       }
     } catch(e){}
+    el.insertAdjacentHTML('beforeend', '<div id="lidmaatschappen"></div>');
+    await loadLidmaatschappen(document.getElementById('lidmaatschappen'));
   }
   async function beslisAanm(id, besluit, velden){
     try { await call('/aanmelding/beslis', Object.assign({ id, besluit }, velden || {})); } catch(e){ alert(e.message); return; }

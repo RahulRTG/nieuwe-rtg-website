@@ -52,10 +52,21 @@ module.exports = ({ A, bedrijfMod }) => {
     if (!a) return { status: 404, error: 'Deze aanmelding bestaat niet.' };
     return bedrijfMod.bewijsTeken(a, door);
   }
+  function bewijsWeigerId(id, reden, door) {
+    const a = vind(id);
+    if (!a) return { status: 404, error: 'Deze aanmelding bestaat niet.' };
+    return bedrijfMod.bewijsWeiger(a, reden, door);
+  }
   function bewijsStandId(id) {
     const a = vind(id);
     if (!a) return { status: 404, error: 'Deze aanmelding bestaat niet.' };
     return Object.assign({ ok: true }, bedrijfMod.bewijsStand(a));
+  }
+
+  /* De stukken die op een mens wachten, over de hele stapel: ingediend en nog niet beslist. */
+  function bewijsOpen() {
+    return A().filter(a => bedrijfMod.bewijsStand(a).stand === 'ingediend').map(a => ({ id: a.id, naam: (a.bedrijf || {}).naam || null,
+      vraag: bedrijfMod.bewijsEisVan(a.bedrijf.type), soort: a.bewijs.soort, nummer: a.bewijs.nummer, geldigTot: a.bewijs.geldigTot, ingediend: a.bewijs.ingediend }));
   }
 
   /* De herkeuringslijst: welke afgetekende stukken zijn verlopen of lopen bijna
@@ -63,5 +74,5 @@ module.exports = ({ A, bedrijfMod }) => {
      die module redeneert PER aanmelding en dit is de vraag over de hele stapel. */
   function bewijsHerkeuring(dagen) { return bedrijfMod.bewijsHerkeuring(A(), dagen); }
 
-  return { provisioneerId, bewijsIndienId, bewijsTekenId, bewijsStandId, bewijsHerkeuring };
+  return { provisioneerId, bewijsIndienId, bewijsTekenId, bewijsWeigerId, bewijsStandId, bewijsOpen, bewijsHerkeuring };
 };

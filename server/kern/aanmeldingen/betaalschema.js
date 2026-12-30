@@ -107,7 +107,7 @@ module.exports = (ctx) => {
   /* VERLENGEN: hier ontstaat maand 13. De volgende periode wordt uitgerekend uit
      het contract en achter de bestaande termijnen geplakt -- de oude blijven
      staan, want die zijn gebeurd. */
-  function verlengLidmaatschap(aanmeldingId, nieuwEuro) {
+  function verlengLidmaatschap(aanmeldingId, nieuwEuro, gezienEinde) {
     const rijen = B().filter(r => r.aanmeldingId === String(aanmeldingId || ''));
     if (rijen.length > 1) return { status: 409, error: 'Deze aanmelding heeft meerdere overeenkomsten; verlengen vereist controle.' };
     const rijtje = rijen[0];
@@ -116,7 +116,12 @@ module.exports = (ctx) => {
     if (!c) return { status: 404, error: 'Dit contract bestaat niet meer.' };
     if (c.automatischAbonnement) return { status: 409, error: 'Een automatisch abonnement volgt de getekende voorwaarden. Een nieuwe prijs of jaarvooruitbetaling vereist een nieuw getekend aanbod.' };
     const voor = contracten.eindeVerbintenis(c);
-    const r = contracten.verleng(c, Number.isFinite(Number(nieuwEuro)) ? Math.round(Number(nieuwEuro) * 100) : undefined);
+    // het scherm stuurt de einddatum die het toont: een tweede klik verlengt geen tweede jaar
+    if (gezienEinde && String(gezienEinde) !== String(voor)) return { status: 409, error: 'Dit lidmaatschap is al verlengd. Laad de lijst opnieuw.' };
+    // leeg is ongewijzigd en niet nul euro
+    const leeg = nieuwEuro == null || nieuwEuro === '', euro = Number(nieuwEuro);
+    if (!leeg && !(euro > 0)) return { status: 400, error: 'Vul een maandbedrag in, of laat het leeg.' };
+    const r = contracten.verleng(c, leeg ? undefined : Math.round(euro * 100));
     if (r.error) return { status: 400, error: r.error };
     const extra = contracten.termijnenTussen(c, voor, contracten.eindeVerbintenis(c))
       .map(t => ({ id: rid(), aanmeldingId: rijtje.aanmeldingId, contractId: c.id, pas: rijtje.pas,
@@ -124,33 +129,13 @@ module.exports = (ctx) => {
         ...socialeSplit(t.centen), vervalt: t.vervalt, status: 'gepland', at: nu() }));
     rijtje.termijnen = rijtje.termijnen.concat(extra);
     save();
-    return { ok: true, contract: contracten.publiek(c), erbij: extra.length };
+    return { ok: true, contract: contracten.publiek(c), erbij: extra.length,
+      prijsNu: leeg ? null : '€ ' + euro.toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), einde: contracten.eindeVerbintenis(c) };
   }
 
   const zegOpLidmaatschap = require('./betaalschema-opzeg')({ db, save, nu, bewerkCollectie });
 
-  function betalingBeeld(rij) {
-    return { aanmeldingId: rij.aanmeldingId, pas: rij.pas, pasNaam: (PASSEN[rij.pas] || {}).naam || rij.pas,
-      naam: rij.naam, gestart: rij.gestart,
-      termijnen: (rij.termijnen || []).map(t => ({ maand: t.maand, opMaat: !!t.opMaat, status: t.status,
-        bedrag: t.centen == null ? null : eur(t.centen), foundation: t.foundationCenten == null ? null : eur(t.foundationCenten),
-        lokaal: t.lokaalCenten == null ? null : eur(t.lokaalCenten), rtf: t.rtfCenten == null ? null : eur(t.rtfCenten),
-        vervalt: t.vervalt })) };
-  }
-
-  /* Het overzicht van de lopende lidmaatschapsbetalingen (kantoor), met het
-     totaal dat over 12 maanden naar de foundation stroomt. */
-  function betalingen(filter) {
-    filter = filter || {};
-    let rijen = B();
-    if (filter.aanmeldingId) rijen = rijen.filter(r => r.aanmeldingId === String(filter.aanmeldingId));
-    const alleTermijnen = B().flatMap(r => r.termijnen || []);
-    const som = veld => alleTermijnen.reduce((s, t) => s + (t[veld] || 0), 0);
-    return { ok: true, aantalLeden: B().length,
-      totaal: { jaaromzet: eur(som('centen')), foundation: eur(som('foundationCenten')),
-        lokaal: eur(som('lokaalCenten')), rtf: eur(som('rtfCenten')) },
-      lidmaatschappen: rijen.slice(0, 200).map(betalingBeeld) };
-  }
+  const { betalingen } = require('./betaalschema-overzicht')({ B, contracten, PASSEN, eur, nu });
 
   return { startBetalingen, betalingen, verlengLidmaatschap, zegOpLidmaatschap, contracten };
 };

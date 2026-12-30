@@ -13580,3 +13580,16 @@ Op de bron vastgelegd in `d7a18caf9` slagen alle 33 registerstappen. De 37
 verouderde documentmarkeringen zijn via getallen.js bijgewerkt; de nacontrole
 slaagt. De historische widgetvelden zijn behouden; alleen hun afbouwprojectie
 is herleid. Bewijs: `../bronnen/main-7abc-integratie/herleiding-manifest.json`.
+
+### Gezamenlijke integratie: volledige Zaal-keten via huidige bediening
+
+De Zaal-browserproef op `a1eb1ad03` faalde op een verborgen legacyknop.
+Nieuw stuk, deelkeuze en Bewaren lopen nu via dezelfde zichtbare DS-acties als
+Studio; de publicatieknop wordt werkelijk aangeklikt. Alle inhoudelijke
+ketencontroles blijven: originele generieke compositie, eigen tekst,
+samenwerking op codenaam, credits, luisteren en menselijke RTG-naamgoedkeuring.
+Zaal, Studio-DS en muziek-uitgavecontracten slagen samen 12/12 zonder skips.
+Schuldreductie: verouderde testingangen hersteld. Consolidatie: bestaande
+DS-helper. Retirement: oude adaptive-controls-selectie en programmatische
+sectiekeuze vervangen; geen productbron of toestemmingsregel gewijzigd.
+Bewijs: `../bronnen/main-7abc-integratie/zaal-herstel-manifest.json`.

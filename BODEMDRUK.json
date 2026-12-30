@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-30T12:28:17.320Z",
-    "commit": "259858d31",
+    "op": "2026-12-30T12:48:00.648Z",
+    "commit": "5c0dd0618",
     "boomVuil": false,
-    "boomAnders": 13,
+    "boomAnders": 12,
     "instrument": "scripts/bodemdruk.js",
     "node": "v22.24.0"
   },

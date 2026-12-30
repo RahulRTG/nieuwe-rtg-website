@@ -13297,3 +13297,17 @@ naar 631, onder de ongewijzigde grens 636. De actuele indexcontrole en
 22 contract-, alias-, vertaal- en brengproeven slagen zonder skips.
 Bronhashes en selectie: `../bronnen/main-0b95-integratie/vaste-acties-manifest.json`.
 Er is hiermee nog geen volledige browser- of kandidaatkwalificatie uitgevoerd.
+
+### Gezamenlijke integratie: eerste ontbrekende mutatiemetingen
+
+Op bron `d2b760bf6` zijn dertig bestaande functionele toetsbestanden door
+de canonieke mutatiemotor gehaald, onder hostlease en afbouwslot. Van die
+dertig detecteren 28 een echte bronfout of afwijkend domeinantwoord. Alle
+vier serverproeven zakken ook in de scherpe ronde met open toegangsdeuren.
+Eén bestaande proef valt onder de reeds vastgelegde categorie zonder
+bronmutatie; één motorbronproef is al rood omdat haar verplichte externe
+buildbinding niet in deze meetomgeving is aangeleverd. Dat is geen gevoeligheidsbewijs
+en blijft open. De motor heeft alle tijdelijke bronwijzigingen hersteld;
+alleen MUTATIES.json veranderde. De normvoorraad daalt hierdoor met 29,
+maar valt nog niet binnen de grens. Log en afzonderlijke uitslagen staan in
+`../bronnen/main-0b95-integratie/mutatie-eerste-manifest.json`.

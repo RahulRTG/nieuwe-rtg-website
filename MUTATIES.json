@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-30T15:42:48.617Z",
-    "commit": "52b669503",
+    "op": "2026-12-30T19:23:17.333Z",
+    "commit": "d2b760bf6",
     "boomVuil": false,
-    "boomAnders": 0,
+    "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
     "node": "v26.15.1"
   },
@@ -743,6 +743,14 @@
       "operator": "===->!==#3",
       "gezakt": 3,
       "geprobeerd": 17
+    },
+    "afdracht-openpost.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/settlement.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 3,
+      "geprobeerd": 1
     },
     "afgeleid.test.js": {
       "soort": "puur",
@@ -1829,6 +1837,14 @@
       "gezakt": 1,
       "scherp": "gezakt"
     },
+    "assets-uitbetalen.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/assets.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 7,
+      "geprobeerd": 1
+    },
     "assets-waarheid-saveherstel.test.js": {
       "soort": "gericht",
       "staat": "gezakt",
@@ -2221,6 +2237,14 @@
         "testSha256": "4eb9d3317e60fbe61689d5fd9bd1667ad26aaa51c453efa1d17c32ceb810be05"
       }
     },
+    "bank-kredietrente.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/bank/krediet.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 5,
+      "geprobeerd": 1
+    },
     "bank-lezen.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -2271,6 +2295,22 @@
       "operator": "liegpoort /api/",
       "gezakt": 8,
       "scherp": "gezakt"
+    },
+    "bankingos-bestand.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/bankingos/bankbestand.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
+    "bankingos.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/bankingos/rekenen.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 10,
+      "geprobeerd": 1
     },
     "bankkamer.e2e.js": {
       "soort": "server",
@@ -3610,6 +3650,14 @@
       "gezakt": 1,
       "geprobeerd": 12
     },
+    "blokkade-overal.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/sociaal/blokkade.js",
+      "operator": "!==->===#0",
+      "gezakt": 6,
+      "geprobeerd": 1
+    },
     "boarding-pass-credential.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -4454,6 +4502,14 @@
       "gezakt": 10,
       "geprobeerd": 8
     },
+    "care-teruggave.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/care.js",
+      "operator": "===->!==#0",
+      "gezakt": 8,
+      "geprobeerd": 3
+    },
     "care-vault-backupketen.test.js": {
       "soort": "puur",
       "staat": "geen module gevonden"
@@ -5076,6 +5132,22 @@
       "operator": "liegpoort /api/",
       "gezakt": 3,
       "scherp": "gezakt"
+    },
+    "comm-leesgrens.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/comm/index.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
+    "comm-levenscontext.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/comm/index.js",
+      "operator": "true->false#0",
+      "gezakt": 1,
+      "geprobeerd": 2
     },
     "comm-stand-routes.test.js": {
       "soort": "server",
@@ -7085,6 +7157,14 @@
       "operator": "!==->===#0",
       "gezakt": 1,
       "geprobeerd": 2
+    },
+    "edge-planmotor.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/stuur/edge-planmotor.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 3,
+      "geprobeerd": 1
     },
     "edge-reis-uitvoering.test.js": {
       "soort": "puur",
@@ -9888,6 +9968,13 @@
       "gezakt": 9,
       "geprobeerd": 1
     },
+    "geldmodel.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 5,
+      "scherp": "gezakt"
+    },
     "geldpot-idem.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -10732,6 +10819,14 @@
       "gezakt": 1,
       "geprobeerd": 1
     },
+    "handelingcontract.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "scripts/lib/handelingcontract.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 2,
+      "geprobeerd": 1
+    },
     "handelingselectie.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -11205,6 +11300,14 @@
       "operator": "liegpoort /api/",
       "gezakt": 5,
       "scherp": "gezakt"
+    },
+    "hoofdboek.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/bank/hoofdboek.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 4,
+      "geprobeerd": 1
     },
     "hoofdzekering-weerbaar.test.js": {
       "soort": "puur",
@@ -12797,6 +12900,13 @@
       "gezakt": 10,
       "scherp": "gezakt"
     },
+    "kantoorrahul.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
     "kantoorregisters.e2e.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -12874,6 +12984,14 @@
       "soort": "puur",
       "staat": "gezakt",
       "module": "server/kern/kappen.js",
+      "operator": "===->!==#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
+    "kasbonnen.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/kassa/bonlade.js",
       "operator": "===->!==#0",
       "gezakt": 1,
       "geprobeerd": 1
@@ -13799,6 +13917,13 @@
       "staat": "gezakt",
       "operator": "liegpoort /api/",
       "gezakt": 3,
+      "scherp": "gezakt"
+    },
+    "ledenvoordeel.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 5,
       "scherp": "gezakt"
     },
     "leefritme-ds.e2e.js": {
@@ -16960,6 +17085,14 @@
       "gezakt": 5,
       "scherp": "gezakt"
     },
+    "modebezorg-betaling.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/modebezorg.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 4,
+      "geprobeerd": 1
+    },
     "modebezorg.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -17011,6 +17144,13 @@
       "operator": "!==->===#0",
       "gezakt": 6,
       "geprobeerd": 1
+    },
+    "moderatie.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
     },
     "moedertaal.test.js": {
       "soort": "server",
@@ -18423,6 +18563,14 @@
       "gezakt": 1,
       "geprobeerd": 2
     },
+    "onderneming-antwoord.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/onderneming/antwoord.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 2,
+      "geprobeerd": 1
+    },
     "onderneming-belasting.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -18589,6 +18737,14 @@
       "reden": "de asserties deden hun werk, maar het proces sloot niet af: deze toets LEKT een handle. Uitslag gemeten met --test-force-exit; het lek is een eigen gebrek en hoort gerepareerd.",
       "operator": "liegpoort /api/",
       "scherp": "gezakt"
+    },
+    "onderneming-stand-nu.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/onderneming/omzetmaand.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 6,
+      "geprobeerd": 1
     },
     "onderneming-toegang.test.js": {
       "soort": "puur",
@@ -19724,6 +19880,11 @@
       "gezakt": 1,
       "scherp": "gezakt"
     },
+    "pay-motorbron.test.js": {
+      "soort": "puur",
+      "staat": "al rood",
+      "gezakteZonderMutatie": 6
+    },
     "pay-zaakterug-herhaling.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -20577,6 +20738,14 @@
       "gezakt": 2,
       "geprobeerd": 3
     },
+    "postlezer.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/shared/postlezer.js",
+      "operator": "browser-export-weg#0",
+      "gezakt": 4,
+      "geprobeerd": 1
+    },
     "pqc-meting.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -20798,6 +20967,14 @@
       "operator": "liegpoort /api/",
       "gezakt": 1,
       "scherp": "gezakt"
+    },
+    "prijsbon.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/commercie/prijsbon.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 2,
+      "geprobeerd": 1
     },
     "prijsgarantie.e2e.js": {
       "soort": "server",
@@ -21345,6 +21522,14 @@
       "module": "server/kern/fluister/acties.js",
       "operator": "===->!==#0",
       "gezakt": 2,
+      "geprobeerd": 3
+    },
+    "rahul-brengen.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/shared/rahul-tab/brengen.js",
+      "operator": "route-doel-weg#0",
+      "gezakt": 1,
       "geprobeerd": 3
     },
     "rahul-capability-manifest.test.js": {
@@ -23089,6 +23274,14 @@
       "gezakt": 1,
       "geprobeerd": 2
     },
+    "routezonderscherm.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "scripts/lib/routezonderscherm.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
     "rtc-relay.e2e.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -24688,6 +24881,14 @@
       "operator": ">=->>#0",
       "gezakt": 1,
       "geprobeerd": 3
+    },
+    "schermkopie.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "scripts/lib/schermkopie.js",
+      "operator": "optie-uit#0",
+      "gezakt": 1,
+      "geprobeerd": 1
     },
     "schermleugen.test.js": {
       "soort": "puur",
@@ -29274,6 +29475,11 @@
       "gezakt": 3,
       "geprobeerd": 8
     },
+    "uitloggen-werksleutels.test.js": {
+      "soort": "puur",
+      "staat": "geen bronmutatie mogelijk",
+      "reden": "voert de uitlogfunctie uit het scherm uit tegen een nagemaakte opslag; de bron is een rij sleutelnamen en geen operator raakt die. Met de hand driemaal raak: rtg_pda_token en rtg_werk_sessie in de deelbron laten elk toets 1 zakken, rtg_pda_token in de bundel laat toets 2 zakken. Op 29 december 2026: meldAf uit de uitlogfunctie laat toets 1 zakken, de afmeldregel uit server/opzet/lid-auth.js laat toets 3 zakken"
+    },
     "uitloggen.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -29738,6 +29944,14 @@
       "operator": "liegpoort /api/",
       "gezakt": 1,
       "scherp": "gezakt"
+    },
+    "vergeten-handelsboeken.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/vergeten/handelsboeken.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 2,
+      "geprobeerd": 1
     },
     "vergeten-openbaar-route.test.js": {
       "soort": "server",
@@ -31797,6 +32011,14 @@
         "testSha256": "544eccc8da931f9f4948f991631f9a44ae66a8b927349a651be32f717a105b7a"
       }
     },
+    "werkkeuzes.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/bedrijf/keuzes.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 3,
+      "geprobeerd": 1
+    },
     "werkmail.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -33150,6 +33372,14 @@
       "soort": "puur",
       "staat": "gezakt",
       "module": "server/kern/zaakregiebeeld.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
+    "zaakrekening-wachttijd.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/lib/klok.js",
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 1,
       "geprobeerd": 1

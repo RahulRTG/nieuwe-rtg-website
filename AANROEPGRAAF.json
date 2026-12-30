@@ -3,7 +3,7 @@
  "uitleg": "De symbool-naar-symboolgraaf van server/: welke functie roept welke functie aan. Elke kant draagt HOE hij is afgeleid (lokaal, ingevoerd, lid). Wat niet af te leiden viel staat als onopgelost in de uitslag, met aantallen -- niet weggelaten.",
  "stempel": {
   "op": "2026-12-30",
-  "commit": "75ec8f5dd",
+  "commit": "e55d4ace2",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -6926,10 +6926,10 @@
  "gemeten": {
   "bestanden": 5846,
   "nietGelezen": 0,
-  "aanroepen": 223723,
-  "kanten": 40311,
-  "kantenLokaal": 24362,
-  "kantenIngevoerd": 4997,
+  "aanroepen": 223745,
+  "kanten": 40313,
+  "kantenLokaal": 24363,
+  "kantenIngevoerd": 4998,
   "kantenLid": 4217,
   "kantenViaKern": 5337,
   "kantenModuleAlsFunctie": 363,
@@ -6937,23 +6937,23 @@
   "kantenUitFabriek": 632,
   "kantenViaKernZonderSymbool": 4793,
   "kernherkomstGelezen": 1137,
-  "onopgelosteAanroepen": 163100,
+  "onopgelosteAanroepen": 163119,
   "onopgelosteNamen": 17089,
   "onopgelostNaarSoort": {
-   "ingebouwd": 45391,
+   "ingebouwd": 45404,
    "externeModule": 1275,
    "kader": 13557,
    "contextobject": 22676,
    "uitgepaktObject": 1877,
-   "lokaleWaarde": 30684,
-   "methodeOpWaarde": 46206,
+   "lokaleWaarde": 30686,
+   "methodeOpWaarde": 46210,
    "overig": 1434
   },
   "opgelostPct": 27.1,
   "doelOnbekend": 0,
   "bewaakteVooruitwijzing": 0,
   "doelNietVastTeStellen": 126,
-  "symbolenMetAanroeper": 16318,
+  "symbolenMetAanroeper": 16320,
   "routesMetSymbool": 3557,
   "routeSymboolKanten": 7754
  },
@@ -36058,11 +36058,11 @@
  "onopgelostTop": [
   {
    "naam": "MemberExpression",
-   "aantal": 42309
+   "aantal": 42313
   },
   {
    "naam": "require",
-   "aantal": 12362
+   "aantal": 12363
   },
   {
    "naam": "String",
@@ -36094,7 +36094,7 @@
   },
   {
    "naam": "Array.isArray",
-   "aantal": 2553
+   "aantal": 2554
   },
   {
    "naam": "nu",
@@ -36110,7 +36110,7 @@
   },
   {
    "naam": "Object.keys",
-   "aantal": 1193
+   "aantal": 1197
   },
   {
    "naam": "Object.values",
@@ -36138,7 +36138,7 @@
   },
   {
    "naam": "JSON.stringify",
-   "aantal": 678
+   "aantal": 681
   },
   {
    "naam": "Date.now",
@@ -36150,7 +36150,7 @@
   },
   {
    "naam": "Object.entries",
-   "aantal": 572
+   "aantal": 573
   },
   {
    "naam": "veilig",
@@ -36190,7 +36190,7 @@
   },
   {
    "naam": "Object.hasOwn",
-   "aantal": 348
+   "aantal": 350
   },
   {
    "naam": "JSON.parse",
@@ -36223,7 +36223,7 @@
    "namen": [
     {
      "naam": "require",
-     "aantal": 12362
+     "aantal": 12363
     },
     {
      "naam": "String",
@@ -36239,7 +36239,7 @@
     },
     {
      "naam": "Array.isArray",
-     "aantal": 2553
+     "aantal": 2554
     },
     {
      "naam": "Math.round",
@@ -36251,7 +36251,7 @@
     },
     {
      "naam": "Object.keys",
-     "aantal": 1193
+     "aantal": 1197
     },
     {
      "naam": "Object.values",
@@ -36275,7 +36275,7 @@
     },
     {
      "naam": "JSON.stringify",
-     "aantal": 678
+     "aantal": 681
     },
     {
      "naam": "Date.now",
@@ -36288,7 +36288,7 @@
    "namen": [
     {
      "naam": "MemberExpression",
-     "aantal": 42284
+     "aantal": 42288
     },
     {
      "naam": "CallExpression",
@@ -244085,7 +244085,7 @@
    "naarBestand": "server/kern/stuur/spoor.js",
    "naar": "spoorNaarBuiten",
    "hoe": "ingevoerd",
-   "lijn": 27
+   "lijn": 28
   },
   {
    "vanBestand": "server/kern/stuur/lus.js",
@@ -244093,7 +244093,7 @@
    "naarBestand": "server/kern/stuur/besmetting.js",
    "naar": "nieuw",
    "hoe": "lid",
-   "lijn": 42
+   "lijn": 43
   },
   {
    "vanBestand": "server/kern/stuur/lus.js",
@@ -244101,7 +244101,7 @@
    "naarBestand": "server/kern/stuur/spoor.js",
    "naar": "maakSpoor",
    "hoe": "ingevoerd",
-   "lijn": 44
+   "lijn": 45
   },
   {
    "vanBestand": "server/kern/stuur/lus.js",
@@ -244109,7 +244109,7 @@
    "naarBestand": "server/kern/stuur/luscontext.js",
    "naar": "gesprekscontext",
    "hoe": "ingevoerd",
-   "lijn": 45
+   "lijn": 46
   },
   {
    "vanBestand": "server/kern/stuur/lus.js",
@@ -244117,7 +244117,7 @@
    "naarBestand": "server/kern/stuur.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 48
+   "lijn": 49
   },
   {
    "vanBestand": "server/kern/stuur/lus.js",
@@ -244125,7 +244125,7 @@
    "naarBestand": "server/kern/stuur/lus.js",
    "naar": "isoContext",
    "hoe": "lokaal",
-   "lijn": 48
+   "lijn": 49
   },
   {
    "vanBestand": "server/kern/stuur/lus.js",
@@ -244133,7 +244133,7 @@
    "naarBestand": "server/routes/isolatie.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 57
+   "lijn": 58
   },
   {
    "vanBestand": "server/kern/stuur/lus.js",
@@ -244141,7 +244141,7 @@
    "naarBestand": "server/kern/stuur/lusstap.js",
    "naar": null,
    "hoe": "moduleAlsFunctie",
-   "lijn": 58
+   "lijn": 59
   },
   {
    "vanBestand": "server/kern/stuur/lus.js",
@@ -244149,7 +244149,7 @@
    "naarBestand": "server/kern/stuur/isolatiefilter.js",
    "naar": "maakIsolatiefilter",
    "hoe": "ingevoerd",
-   "lijn": 59
+   "lijn": 60
   },
   {
    "vanBestand": "server/kern/stuur/lus.js",
@@ -244157,7 +244157,7 @@
    "naarBestand": "server/kern/stuur/luspakket.js",
    "naar": "lusPakket",
    "hoe": "ingevoerd",
-   "lijn": 86
+   "lijn": 87
   },
   {
    "vanBestand": "server/kern/stuur/lus.js",
@@ -244165,7 +244165,7 @@
    "naarBestand": "server/kern/ai/contextpakket.js",
    "naar": "vensterVan",
    "hoe": "ingevoerd",
-   "lijn": 86
+   "lijn": 87
   },
   {
    "vanBestand": "server/kern/stuur/lus.js",
@@ -244173,7 +244173,7 @@
    "naarBestand": "server/kern/stuur/luspakket.js",
    "naar": "modelAntwoord",
    "hoe": "ingevoerd",
-   "lijn": 88
+   "lijn": 89
   },
   {
    "vanBestand": "server/kern/stuur/lus.js",
@@ -244181,7 +244181,15 @@
    "naarBestand": "server/kern/stuur/luspakket.js",
    "naar": "toolTekst",
    "hoe": "ingevoerd",
-   "lijn": 107
+   "lijn": 108
+  },
+  {
+   "vanBestand": "server/kern/stuur/lus.js",
+   "van": "loop",
+   "naarBestand": "server/kern/stuur/lusstap-plan.js",
+   "naar": "modelWeergave",
+   "hoe": "ingevoerd",
+   "lijn": 108
   },
   {
    "vanBestand": "server/kern/stuur/lus.js",
@@ -244189,7 +244197,7 @@
    "naarBestand": "server/kern/stuur/staving.js",
    "naar": "uitStuur",
    "hoe": "ingevoerd",
-   "lijn": 108
+   "lijn": 109
   },
   {
    "vanBestand": "server/kern/stuur/lus.js",
@@ -244197,7 +244205,7 @@
    "naarBestand": "server/kern/stuur.js",
    "naar": "classificeer",
    "hoe": "viaKern",
-   "lijn": 117
+   "lijn": 118
   },
   {
    "vanBestand": "server/kern/stuur/lus.js",
@@ -244205,7 +244213,7 @@
    "naarBestand": "server/kern/stuur/lus.js",
    "naar": "loop",
    "hoe": "lokaal",
-   "lijn": 121
+   "lijn": 122
   },
   {
    "vanBestand": "server/kern/stuur/lus.js",
@@ -244213,7 +244221,7 @@
    "naarBestand": "server/kern/stuur/taakbeeld.js",
    "naar": "eindtekst",
    "hoe": "ingevoerd",
-   "lijn": 123
+   "lijn": 124
   },
   {
    "vanBestand": "server/kern/stuur/lus.js",
@@ -244221,7 +244229,7 @@
    "naarBestand": "server/kern/stuur/staving.js",
    "naar": "staaf",
    "hoe": "ingevoerd",
-   "lijn": 125
+   "lijn": 126
   },
   {
    "vanBestand": "server/kern/stuur/lus.js",
@@ -244229,7 +244237,7 @@
    "naarBestand": "server/kern/stuur/lus-zwaar.js",
    "naar": "zwaar",
    "hoe": "ingevoerd",
-   "lijn": 132
+   "lijn": 133
   },
   {
    "vanBestand": "server/kern/stuur/luscontext.js",
@@ -244350,6 +244358,14 @@
    "naar": "bouw",
    "hoe": "ingevoerd",
    "lijn": 50
+  },
+  {
+   "vanBestand": "server/kern/stuur/lusstap-plan.js",
+   "van": "(module)",
+   "naarBestand": "server/kern/stuur/lusstap-plan.js",
+   "naar": "groepeer",
+   "hoe": "lokaal",
+   "lijn": 108
   },
   {
    "vanBestand": "server/kern/stuur/lusstap.js",

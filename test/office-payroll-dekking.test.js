@@ -275,6 +275,12 @@ test('een pakket aanmerken verandert het wereldbeeld van de dekking', async () =
   const landNa = await api('/api/office/payroll/dekking/land', { land: 'NL' }, gedeeld);
   assert.equal(landNa.body.land.stand, 'draait', 'nu mag er een definitieve run op: ' + uitleg(landNa));
   assert.ok(landNa.body.land.pakket.goedgekeurdDoor, 'met de naam eraan');
+  /* De loonrun verderop gaat over PERIODE en draait op het pakket van toen. Rond een
+     jaarwisseling is dat een ander dan het pakket van vandaag; dat is dan ook aangemerkt. */
+  const rij = (await api('/api/office/payroll/regels', { land: 'NL' }, gedeeld)).body.pakketten;
+  const toen = rij.find(x => x.geldigVan <= PERIODE + '-01' && x.geldigTot >= PERIODE + '-28');
+  assert.equal((await api('/api/office/payroll/regels/keur', { land: 'NL', versie: toen.versie, ondanks: true,
+    reden: 'dekkingstoets: de jaargang van de periode bewust aangemerkt' }, gedeeld)).status, 200);
   assert.equal(landNa.body.land.fiscaal, null,
     'en de fiscaal-tabel valt weg: er is nu EEN waarheid over NL');
 
@@ -295,9 +301,14 @@ test('een pakket aanmerken verandert het wereldbeeld van de dekking', async () =
 test('een jaargang die afloopt zonder opvolger wordt vooruit gemeld, en niet eerder', async () => {
   const dag = (s) => new Date(s + 'T00:00:00Z').getTime();
   const vandaag = new Date().toISOString().slice(0, 10);
-  const dagenTot = Math.round((dag(spoor.geldigTot) - dag(vandaag)) / 86400000);
+  /* Het einde van de RIJ pakketten, niet dat van het pakket van vandaag: rond een
+     jaarwisseling ligt de opvolger er al. Ligt die er niet, dan is dit het pakket van nu. */
+  const einde = ((await api('/api/office/payroll/verval', { dagen: 800 }, gedeeld)).body.verloopt || [])
+    .find(v => v.land === 'NL');
+  assert.ok(einde && einde.geldigTot >= spoor.geldigTot, 'de NL-rij heeft een einde: ' + JSON.stringify(einde));
+  const dagenTot = Math.round((dag(einde.geldigTot) - dag(vandaag)) / 86400000);
   assert.ok(dagenTot >= 2,
-    'deze toets gaat over vooruitkijken; de NL-jaargang loopt tot ' + spoor.geldigTot +
+    'deze toets gaat over vooruitkijken; de NL-jaargang loopt tot ' + einde.geldigTot +
     ' en dat is al (bijna) voorbij -- er hoort een nieuwe jaargang te liggen');
 
   const dichtbij = await api('/api/office/payroll/verval', { dagen: 1 }, gedeeld);
@@ -308,8 +319,8 @@ test('een jaargang die afloopt zonder opvolger wordt vooruit gemeld, en niet eer
   const ver = await api('/api/office/payroll/verval', { dagen: dagenTot + 5 }, gedeeld);
   const nl = (ver.body.verloopt || []).find(v => v.land === 'NL');
   assert.ok(nl, 'over de horizon heen hoort de januarifout gemeld te worden: ' + uitleg(ver));
-  assert.equal(nl.geldigTot, spoor.geldigTot);
-  assert.equal(nl.versie, spoor.versie);
+  assert.equal(nl.geldigTot, einde.geldigTot);
+  assert.equal(nl.versie, einde.versie);
   assert.ok(nl.personeel > 0, 'met hoeveel mensen het raakt');
   assert.match(nl.uitleg, /geen loonrun meer/, 'en wat het betekent, in gewone taal');
 });

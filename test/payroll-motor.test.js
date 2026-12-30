@@ -214,6 +214,6 @@ test('de meegeleverde jaargang komt door de eigen keuring, en staat ongecontrole
   const uit = os.laadMeegeleverd();
   assert.ok(uit.every(x => x.ok), 'de eigen jaargang hoort door de eigen keuring te komen: ' + JSON.stringify(uit));
   const pakketten = os.regels.alle('NL');
-  assert.equal(pakketten.length, 1);
-  assert.equal(pakketten[0].stand, 'ongecontroleerd', 'en niet zomaar in gebruik');
+  assert.deepEqual(pakketten.map(p => p.geldigVan), ['2026-01-01', '2027-01-01']);
+  assert.ok(pakketten.every(p => p.stand === 'ongecontroleerd' && p.waarschuwing), 'en niet zomaar in gebruik');
 });

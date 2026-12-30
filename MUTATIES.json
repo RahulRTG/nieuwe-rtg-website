@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-30T05:42:05.821Z",
-    "commit": "99b5ee580",
+    "op": "2026-12-30T06:26:09.600Z",
+    "commit": "91752400e",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -18939,16 +18939,16 @@
     "pr-voorbereiding.test.js": {
       "soort": "gericht",
       "staat": "gezakt",
-      "module": "scripts/lib/voorbereidingsrapport.js",
+      "module": "scripts/pr-ready.js",
       "operator": "expliciete bronmutatie",
-      "gezakt": 3,
+      "gezakt": 1,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-preparation-path-proof/pr-voorbereiding.test.js.evidence.json",
-        "sha256": "38fe3d1abbe7a12269456c296ab45f6ee8e442a78065cef3c7f766ac4074cf8f",
-        "commit": "99b5ee5800f939a659c5fe09fbd89d78fc1ab425",
-        "sourceSha256": "1e8e46d18bed6749634dfb1663f08a34b154fce84d972ec4f3dd2c2365cd02b5",
-        "testSha256": "be6ca1a9fcd9e0092fbbc0c5f70b0d7efed05c8bc63b3e0254c6ddf1c7c29bd0"
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-preparation-total-proof/pr-voorbereiding.test.js.evidence.json",
+        "sha256": "3888b403ad4a025151da30cd2c7da71e938018fb29d27c9947d2dd93d938989a",
+        "commit": "91752400e4718709abf3da0b3eb92a8a3f8be8ea",
+        "sourceSha256": "19be2a79807bafcfc8378c02a61a7cf75a0c02c450ad4e39259f16b48fb98bcd",
+        "testSha256": "1afe55cce10cf006814591ab9e3a8d8a8d5cb35bceaff74f528b6f25b5789e6f"
       }
     },
     "pragmavolgorde.test.js": {

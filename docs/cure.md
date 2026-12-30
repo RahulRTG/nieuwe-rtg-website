@@ -56,7 +56,7 @@ niet is gekwalificeerd. Historische documentclaims zijn geen nieuwe metingen.
 | 15 | Evolutionary Learning | Git, bron-eigen lessen in ZERO/BEWIJSLUS, regressietests | Deels: exacte recepten en brongebonden herstelverloop per garantie zijn modelonafhankelijk herbruikbaar; algemene effectiviteitslessen en onafhankelijke regelkwalificatie ontbreken |
 | 16 | Longitudinal Verification | `invoerspoor.js`, `versheid.js`, Evidence DAG | Deels: bronverval en uitvoerbare herkwalificatie tegenover een eerder goede commit; langdurige effectiviteitsmetingen blijven open |
 | 17 | Semantic Integrity | Domeingrenzen, mutatiecontracten, WETTEN, eigenaarschap | Deels: persoonsproef weigert twee kortere maar semantisch onjuiste samenvoegingen; geen algemene semantische gelijkwaardigheid |
-| 18 | Development Efficiency Optimizer | Envelope-budgetvelden, plan/testbatches, toetsduur, CI-tijdgrenzen | Deels: planning en monotoon gemeten recept- en proefverbruik met budgetweigering na opruiming; geen complete gezamenlijke reken-, review- en CI-budgethandhaving |
+| 18 | Development Efficiency Optimizer | Envelope-budgetvelden, plan/testbatches, toetsduur, CI-tijdgrenzen | Deels: planning, monotoon gemeten recept- en proefverbruik en een optioneel totaalbudget voor lokale voorbereiding; geen complete gezamenlijke reken-, review- en CI-budgethandhaving |
 | 19 | Behavioral Evolution Control | `semdiff.js`, `risico.js`, impactbereik, functionele contracten | Deels: classificatie is geen volledig onderscheid tussen bedoeld en onbedoeld gedrag |
 | 20 | Engineering Immune Memory | Bron-eigen regressies en sabotagerecepten | Deels: acht padgevallen bewaakt, zeven syntactische Git-padvarianten als onderzoekssignaal in de bestaande AST-scan en bronvoorwaarden voor exacte recepten; algemene variantgeneralisatie ontbreekt |
 | 21 | Independent Intelligence Verification | `ci-beleidsgrens.js`, onafhankelijke bronbinding, ijkingen | Deels: kandidaat kan vertrouwd beleid niet zelf vervangen; onafhankelijk beheerde onbekende CURE-examens ontbreken |
@@ -1799,3 +1799,11 @@ hangende controle en een verboden volgende controle. Bij vier seconden
 totaalbudget wordt de tweede afgebroken, de derde niet gestart en het slot
 opgeruimd. Ruim budget, bewijshergebruik, nul, ongeldige invoer, externe
 annulering en uitvoerfouten zijn afzonderlijk beproefd.
+
+Kwalificatie: 57 gecombineerde voorbereidings-, protocol- en workflowtests
+slagen. De bronmutatie op `91752400e` schakelt alleen het stopsignaal uit;
+35 tests slagen vooraf, één gerichte tegenproef faalt op het toch starten van
+de volgende controle, en na herstel slagen alle 35 weer. Geen skips of
+timeouts. Bewijs: `.release/cure/preparation-total-*` en
+`../cure-preparation-total-proof/`. Deze ontvangst is geen onafhankelijke
+beoordeling van CURE en geen bewijs van alle verbruiksvormen.

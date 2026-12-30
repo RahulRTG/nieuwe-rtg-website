@@ -179,7 +179,7 @@ het register (nul gevonden — de werkos-bundel noemt geen enkel API-pad).
 #### Wat dat gat kostte om eerlijk te krijgen
 
 De eerste versie meldde **118 dode paden**. Vrijwel allemaal onzin, in drie
-rondes teruggebracht tot <!--getal:schermroutes.dood-->2<!--/getal--> — en elke ronde is een regel die elders net zo
+rondes teruggebracht tot <!--getal:schermroutes.dood-->0<!--/getal--> — en elke ronde is een regel die elders net zo
 geldt:
 
 1. **Een pad kan verdergaan.** `'/api/agenda/' + id` is geen route maar een
@@ -864,7 +864,7 @@ Wat er ná deze ronde nog ligt, in volgorde van wat het waard is:
 En twee dingen die hier horen te blijven staan, allebei omdat ze iets zeggen over
 wat een register waard is:
 
-- De meetronde van §0.3 vond <!--getal:schermroutes.dood-->2<!--/getal--> dode paden, maar begon op 118. Die van §0.4
+- De meetronde van §0.3 vond <!--getal:schermroutes.dood-->0<!--/getal--> dode paden, maar begon op 118. Die van §0.4
   vond <!--getal:graaf.doelOnbekend-->0<!--/getal--> onbekende doelen, maar begon op 587. Beide keren zat de fout in
   de meter en niet in de code. Wie een Architect bouwt op een register dat zijn
   eigen zekerheid niet kent, bouwt een machine die 705 fouten met overtuiging

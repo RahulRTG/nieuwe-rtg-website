@@ -15,11 +15,11 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | toetsbestanden | 4144 |
 | losse beweringen (`test(...)`) | 28355 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 946 |
-| **gezakt** op een mutatie (bewezen gevoelig) | 3774 |
+| **gezakt** op een mutatie (bewezen gevoelig) | 3781 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 231 |
-| alleen in de kop *genoemd*, nog niet gemeten | 8 |
-| niets van beide | 131 |
+| alleen in de kop *genoemd*, nog niet gemeten | 5 |
+| niets van beide | 127 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -626,8 +626,8 @@ toets omvalt.
 | `comm-groep-zicht.test.js` | 6 | gezakt op `liegpoort /api/` | BLOKKEREN IN EEN GROEP, EN LEZEN IN JE EIGEN TAAL (communicatie-app). Besluit van de eigenaar, 22 december 2026: - in een groep VERBERGT een blokkade en weigert ze niet: wie jij blokkeert lees je niet meer (en hij... |
 | `comm-herhaalsleutel.test.js` | 3 | gezakt op `expliciete bronmutatie` | EEN BERICHT MET EEN HERHAALSLEUTEL STAAT ER EEN KEER (19 oktober 2026). De voltooiproef van Berichten (scripts/lib/voltooi/berichten.js) zag een dubbele tik en een nieuwe poging na een afgebroken verbinding TWEE... |
 | `comm-ledenpoort.test.js` | 3 | gezakt op `liegpoort /api/` | DE LEDENPOORT VAN DE COMMUNICATIE-APP (server/kern/comm/ledenpoort.js). De vriendenchat en het bellen weigeren een geblokkeerde en houden de 9+-tekstpoort aan. |
-| `comm-leesgrens.test.js` | 3 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `comm-levenscontext.test.js` | 7 | genoemd | Levenscontext begrenst de bestaande Comm-bron zonder rechten te verlenen. Bewaakt historie, idempotentie, selectie en bedrijfsactoren. |
+| `comm-leesgrens.test.js` | 3 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `comm-levenscontext.test.js` | 7 | gezakt op `true->false#0` | Levenscontext begrenst de bestaande Comm-bron zonder rechten te verlenen. Bewaakt historie, idempotentie, selectie en bedrijfsactoren. |
 | `comm-stand-routes.test.js` | 2 | gezakt op `liegpoort /api/` | HET COMMUNICATIEPLATFORM: ZOEKEN EN HET CONCEPT -- /api/comm/zoek en /api/comm/concept. De andere comm-deuren lopen via de schermsuite (comm.e2e.js); deze twee riep geen Node-toets aan. |
 | `comm-vergeten.test.js` | 9 | gezakt op `===->!==#0` | Het wisrecht op de gesprekken van de communicatiekern (server/kern/vergeten/gesprekken.js). WAAROM DEZE TOETS ER IS, en waarom hij er niet was. |
 | `comm-werk.test.js` | 8 | gezakt op `===->!==#0` | De verhuizing van de sollicitatiechat naar de communicatiekern (server/kern/comm/werk.js). DE VIERDE EN LAATSTE GROTE VOORRAAD. |
@@ -3470,7 +3470,7 @@ toets omvalt.
 | `wetrelatie.test.js` | 5 | gezakt op `return-weg#0` | DE SPLITSING VAN `handhaver` -- en de reden dat twee kolommen niet genoeg zijn. LAT.md regel 14 zegt dat een bewijsveld een bewijsrelatie draagt. |
 | `wetten.test.js` | 14 | gezakt op `===->!==#0` | De ijking van het wettenregister: wie de wetten meet, wordt hier zelf gemeten. WAAROM DIT BESTAAT. |
 | `widget-aandacht-werkstuk.test.js` | 9 | gezakt op `browser-export-weg#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `widget-afbouw.test.js` | 6 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `widget-afbouw.test.js` | 6 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `widget-agenda-bronsignaal.test.js` | 4 | gezakt op `===->!==#0` | Agenda bevestigt per domeinroute; een leesactie of handmatige planning is geen mutatie. |
 | `widget-agenda-context.test.js` | 4 | gezakt op `liegpoort /api/` | Een widgetverwijzing is geen bron en geeft geen recht: Agenda beslist. |
 | `widget-agenda-revisie.test.js` | 3 | gezakt op `liegpoort /api/` | De Agenda-bron beslist bij bewaren of de gelezen revisie nog actueel is. |
@@ -3485,7 +3485,7 @@ toets omvalt.
 | `widget-people-actualiseren.test.js` | 4 | gezakt op `browser-export-weg#0` | Een bevestigde bronwijziging gaat niet verloren achter een lopende inboxlezing. |
 | `widget-reisaanvraag.test.js` | 3 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `widget-reisconcept.test.js` | 4 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `widget-table-werkstuk.test.js` | 8 | genoemd | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `widget-table-werkstuk.test.js` | 8 | gezakt op `browser-export-weg#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `widget-training-werkstuk.test.js` | 8 | gezakt op `browser-export-weg#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `winkel-voorzijde.test.js` | 3 | geen module gevonden | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `winkelvloer-betaalcode.test.js` | 42 | gezakt op `voorwaarde-omkeren#0` | AFREKENEN OP DE WINKELVLOER MET EEN BETAALCODE: EERST DE BON, DAN HET GELD (server/kern/retail/afrekenen.js). Een betaalcode wordt geind met een eigen vastlegging, halverwege het verzoek, en het verzoek zelf kan... |
@@ -4136,7 +4136,7 @@ toets omvalt.
 | `widget-bestand-bronsignaal.e2e.js` | 1 | gezakt op `liegpoort /api/` | Documentwidgets volgen bevestigde kluiswijzigingen terwijl een ander document open blijft. |
 | `widget-bestand-hervatten.e2e.js` | 1 | gezakt op `liegpoort /api/` | Documentwidgets openen de echte kluisbron; geen tweede editor of opslag. |
 | `widget-edge-binding.e2e.js` | 1 | gezakt op `===->!==#0` | Real Edge register, Blikveld, runtime and Rahul projection; probe module. |
-| `widget-foodcourt-hervatten.e2e.js` | 1 | -- | Restaurantkeuze uit de widget gebruikt de bestaande Food Court-bron. |
+| `widget-foodcourt-hervatten.e2e.js` | 1 | gezakt op `liegpoort /api/` | Restaurantkeuze uit de widget gebruikt de bestaande Food Court-bron. |
 | `widget-gesprek-hervatten.e2e.js` | 1 | gezakt op `liegpoort /api/` | De widget hervat de bestaande communicatiebron; verzenden blijft bij het gesprek. |
 | `widget-handelingen.e2e.js` | 1 | gezakt op `liegpoort /api/` | DE WIDGETS DOEN MEE (EDGE.md par. 16): een vastgezette widget toont de handelingen van zijn app uit hetzelfde register, brengt u bij de knop en geeft de vraag door aan Rahul. |
 | `widget-native-close.e2e.js` | 1 | gezakt op `browser-export-weg#0` | Native lifecycleproef met de echte runtime; geen domeinappkwalificatie. |
@@ -4149,11 +4149,11 @@ toets omvalt.
 | `widget-regie-gesprek.e2e.js` | 1 | gezakt op `liegpoort /api/` | De gekozen zaak houdt gesprek, bevestiging en vervolgtekst bij dezelfde ledenbron. |
 | `widget-regie-hulpzaak.e2e.js` | 1 | gezakt op `liegpoort /api/` | Regie draagt de gekozen bronzaak over aan bestaande hulp, nooit een toevallige eerste zaak. |
 | `widget-reisaanvraag.e2e.js` | 1 | gezakt op `liegpoort /api/` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `widget-reisboek-invoer.e2e.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `widget-reisboek-invoer.e2e.js` | 1 | gezakt op `liegpoort /api/` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `widget-reisconcept.e2e.js` | 1 | gezakt op `liegpoort /api/` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `widget-reiswijzer.e2e.js` | 1 | gezakt op `liegpoort /api/` | Een laat bronantwoord mag het inmiddels gekozen aanbod niet overschrijven. |
 | `widget-taak-revisie.e2e.js` | 1 | gezakt op `liegpoort /api/` | Een oude widget of bordkaart mag na herschikking nooit de andere taak raken. |
-| `widget-table-hervatten.e2e.js` | 1 | genoemd | Eigen Table-bron, twee frames en bevestigde mutaties; geen externe reservering. |
+| `widget-table-hervatten.e2e.js` | 1 | gezakt op `liegpoort /api/` | Eigen Table-bron, twee frames en bevestigde mutaties; geen externe reservering. |
 | `widget-training-hervatten.e2e.js` | 1 | gezakt op `liegpoort /api/` | Een eigen training wordt hervat bij de bestaande bron, zonder advies of tweede meting. |
 | `widget-workpieces.e2e.js` | 1 | gezakt op `liegpoort /api/` | Twee echte Notities-vensters bewaren afzonderlijke invoer en bronrecords. Desktop, mobiel en oude Edge-callbacks gebruiken dezelfde actieve instantie. |
 | `widgets-nodig.e2e.js` | 3 | gezakt op `liegpoort /api/` | DE WIDGETS DIE U NODIG HEEFT KOMEN VANZELF (EDGE.md par. 16.6). |

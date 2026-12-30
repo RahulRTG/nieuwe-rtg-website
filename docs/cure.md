@@ -1821,3 +1821,8 @@ behoudt nu de annulering ook na bewijshergebruik, zonder het oorspronkelijke
 geldige rapport te herschrijven. Alle 57 gecombineerde tests slagen met deze
 extra controle; bewijs: `preparation-total-cache-before.tap` en
 `preparation-total-cache-qualified.tap` onder `.release/cure/`.
+De stopsignaalmutatie is op de gecorrigeerde bron `3c5338c46` opnieuw
+uitgevoerd: 35 groen, één rode tegenproef en 35 groen na herstel, zonder skips
+of timeouts. De bron-, toets- en zes loghashes zijn opnieuw gecontroleerd.
+De oorspronkelijke mutatieronde blijft historisch bewijs; de nieuwe staat in
+`../cure-preparation-total-cache-proof/`.

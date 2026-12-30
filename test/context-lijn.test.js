@@ -8,6 +8,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { startServer } = require('./helper');
+process.env.RTG_MAGNAAT_TEST = '1';   // de seizoenscurve bestaat alleen in de testwereld
 const { dagContext } = require('../server/kern/context');
 
 let BASE;
@@ -34,6 +35,15 @@ test('dagcontext: seizoen, dagdeel en temperatuur kloppen met de kalender', () =
   // een warme avond stuwt de drukte-factor, een gure dag drukt hem
   assert.ok(zomer.factor >= 1, 'warm weer betekent meer drukte');
   assert.ok(winter.factor <= 1, 'koud weer betekent minder drukte');
+});
+
+test('dagcontext: buiten de testwereld is er geen bedachte temperatuur', () => {
+  delete process.env.RTG_MAGNAAT_TEST;
+  try {
+    const d = dagContext(new Date('2026-07-20T20:00:00'));
+    assert.deepEqual([d.temperatuurC, d.factor, d.seizoen], [null, 1, 'zomer']);
+    assert.doesNotMatch(d.zin + d.zinEn, /graden|degrees/);
+  } finally { process.env.RTG_MAGNAAT_TEST = '1'; }
 });
 
 test('dagcontext: RTG_TEMPERATUUR overschrijft het temperatuurbeeld (hittegolf)', () => {

@@ -26,6 +26,8 @@ const DINER = ['18:30', '19:00', '19:30', '20:00', '20:30', '21:00', '21:30', '2
    kern/tijdzone.js, dezelfde die de vakwerk-agenda en de Mall gebruiken. */
 const { aanbodVoorLid } = require('./ledenvoordeel');
 const { nuBijZaak } = require('./tijdzone');
+const { demoAan } = require('./demostand');
+const { maakInrichting } = require('./inrichting');
 const etenCapaciteit = require('./eten/capaciteit');
 const tafelCapaciteit = require('./reservering/capaciteit');
 const naarMinuten = (t) => Number(String(t).slice(0, 2)) * 60 + Number(String(t).slice(3, 5));
@@ -39,19 +41,27 @@ function maakFoodcourt({ db, save, crypto }) {
     return !!s && (db.capsVan(s)).includes('reservations') && Array.isArray(s.tables) && s.tables.length > 0;
   }
 
+  /* Een voorbeeldkeuken hoort bij Magnaat Test. Een echte zaak kreeg hier een
+     keuken, prijsklasse en een gratis glas cava uit een rekensom; wat nog
+     precies zo is, gaat weg. Zij vult het zelf in (kern/inrichting.js). */
+  const verzonnen = s => {
+    const h = hash(s.code || s.name || 'x');
+    return { keuken: KEUKENS[h % KEUKENS.length], prijs: PRIJZEN[(h >>> 3) % PRIJZEN.length],
+      tagline: 'Reserveer je tafel in een tik.', deal: (h % 3 === 0) ? 'Glas cava van het huis bij aankomst (leden)' : null };
+  };
+  const zaakMet = code => (db.data.suppliers || []).find(s => s && s.code === code) || {};
+  const { inrichting } = maakInrichting({ db, save, crypto, schoon: (v, n) => String(v == null ? '' : v).trim().slice(0, n), cap: 'reservations',
+    voorbeeld: code => verzonnen(zaakMet(code)),
+    vak: { lees: code => zaakMet(code).foodcourt, zet: (code, rec) => { zaakMet(code).foodcourt = rec; } } });
+
   function seed() {
     if (!db.data.suppliers || !Array.isArray(db.data.suppliers)) return;
     let veranderd = false;
     for (const s of db.data.suppliers) {
-      if (!isEetgelegenheid(s) || s.foodcourt) continue;
-      const h = hash(s.code || s.name || 'x');
-      s.foodcourt = {
-        keuken: KEUKENS[h % KEUKENS.length],
-        prijs: PRIJZEN[(h >>> 3) % PRIJZEN.length],
-        tagline: 'Reserveer je tafel in een tik.',
-        // een enkel restaurant biedt de leden iets extra's van het huis (aanbod van de partner zelf)
-        deal: (h % 3 === 0) ? 'Glas cava van het huis bij aankomst (leden)' : null
-      };
+      if (!isEetgelegenheid(s)) continue;
+      if (!demoAan()) { inrichting.beeld(s.code); continue; }
+      if (s.foodcourt) continue;
+      s.foodcourt = verzonnen(s);
       veranderd = true;
     }
     if (veranderd) save();
@@ -75,7 +85,7 @@ function maakFoodcourt({ db, save, crypto }) {
     if (s.salon && s.salon.foto && !fotos.includes(s.salon.foto) && fotos.length < 6) fotos.push(s.salon.foto);
     return {
       code: s.code, naam: s.name, stad: s.city || null,
-      keuken: fc.keuken || 'Restaurant', prijs: fc.prijs || PRIJZEN[0],
+      keuken: fc.keuken || 'Restaurant', prijs: fc.prijs || null,
       tagline: fc.tagline || 'Reserveer je tafel in een tik.',
       deal: fc.deal || null,
       bio: s.salon && s.salon.bio ? String(s.salon.bio).slice(0, 200) : null,
@@ -134,7 +144,7 @@ function maakFoodcourt({ db, save, crypto }) {
     };
   }
 
-  return { foodcourt: { KEUKENS, LUNCH, DINER, overzicht, tijden, seed, isEetgelegenheid } };
+  return { foodcourt: { inrichting, KEUKENS, LUNCH, DINER, overzicht, tijden, seed, isEetgelegenheid } };
 }
 
 module.exports = { maakFoodcourt, LUNCH, DINER };

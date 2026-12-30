@@ -1354,7 +1354,7 @@
       }
       html += '<div class="st-sec">'+T('ch.vandaag','Vandaag')+'</div>'+
         '<div class="tkc"><div class="tkc-top"><span class="s-12h62uq">'+klaarVandaag.length+' '+T('ch.ritten','rit(ten) afgerond')+'</span>'+
-        '<span class="tkc-code">'+eur(omzet)+'</span></div><div class="tkc-who">'+T('ch.netto','Volledig voor de zaak: RTG rekent 0% commissie.')+'</div></div>';
+        '<span class="tkc-code">'+eur(omzet)+'</span></div><div class="tkc-who">'+T('ch.netto','RTG rekent 0% commissie; bij RTG Pay gaat alleen het tarief van de betaaldienst eraf.')+'</div></div>';
     } else if (stationMode === 'agenda'){
       // de agenda van de zelfstandige professional: aanvragen bevestigen,
       // leveren en afronden, met de verdiensten van vandaag eronder
@@ -1382,7 +1382,7 @@
         : '<div class="st-empty">'+T('ag.geenkomend','Nog niets bevestigd.')+'</div>';
       html += '<div class="st-sec">'+T('ch.vandaag','Vandaag')+'</div>'+
         '<div class="tkc"><div class="tkc-top"><span class="s-12h62uq">'+klaarB.length+' '+T('ag.klaar','afspraak/afspraken afgerond')+'</span>'+
-        '<span class="tkc-code">'+eur(omzetB)+'</span></div><div class="tkc-who">'+T('ch.netto','Volledig voor de zaak: RTG rekent 0% commissie.')+'</div></div>';
+        '<span class="tkc-code">'+eur(omzetB)+'</span></div><div class="tkc-who">'+T('ch.netto','RTG rekent 0% commissie; bij RTG Pay gaat alleen het tarief van de betaaldienst eraf.')+'</div></div>';
     } else {
       const st = stationMode;
       if (st === 'keuken'){
@@ -2348,7 +2348,7 @@
           .map(x => '<div class="s-yabwgt">'+
             '<div class="s-1pbo3xb">'+x[0]+'</div>'+
             '<div class="s-ifv4d7">'+x[1]+'</div></div>').join('')+'</div>'+
-          '<div class="tkc-who h-mt50">'+T('bz.nulcom','RTG rekent 0% commissie: deze omzet is volledig van u.')+'</div>'+
+          '<div class="tkc-who h-mt50">'+T('bz.nulcom','RTG rekent 0% commissie; bij RTG Pay gaat alleen het tarief van de betaaldienst eraf.')+'</div>'+
           '<div class="s-zuehxw">'+
           '<button class="obtn" id="boBrief">'+T('bz.brief','Dagbriefing')+'</button>'+
           '<button class="obtn ghost" id="boRapport">'+T('z3.rapport','Weekrapport')+' (print)</button>'+
@@ -2464,7 +2464,7 @@
           '<div class="st-row"><span>'+T('fn.minbtw','Af te dragen btw')+'</span><b class="s-popvjv">- '+eur(f.btwTotaal || 0)+'</b></div>'+
           '<div class="st-row"><span>'+T('fn.minloon','Loonkosten')+'</span><b class="s-popvjv">- '+eur(loonTot)+'</b></div>'+
           '<div class="st-row" style="border-top:1px solid var(--line);"><span><b>'+T('fn.overhoudt','Blijft over (indicatie)')+'</b></span><b class="s-hmoqdt">'+eur(nettoOver)+'</b></div>'+
-          '<div class="tkc-who">'+T('fn.netto.s','Indicatie vóór inkoop, huur en overige kosten. Uw omzet is volledig van u; RTG houdt niets in.')+'</div>'+
+          '<div class="tkc-who">'+T('fn.netto.s','Indicatie vóór inkoop, huur en overige kosten. RTG rekent 0% commissie; bij RTG Pay gaat het tarief van de betaaldienst eraf.')+'</div>'+
           '<div class="s-1cjkjh8">'+
           '<button class="obtn" id="fnPdf">⤓ '+T('fn.exportpdf','Overzicht (PDF)')+'</button>'+
           '<button class="obtn" id="fnCsv">⤓ '+T('fn.exportcsv','Boekhouding (CSV)')+'</button></div></div>';
@@ -2472,7 +2472,7 @@
           '<div class="tkc-who">'+T('fn.land.s','Het land bepaalt de btw-tarieven, werkgeverslasten en aangifteregels; het uurloon voedt de personeelskosten.')+'</div>'+
           '<div class="s-ve9i1u">'+
           '<select class="st-in s-7tta5" id="fnLand">'+f.landen.map(l=>'<option value="'+l.code+'"'+(l.code===f.land?' selected':'')+'>'+l.naam+'</option>').join('')+'</select>'+
-          '<input class="st-in s-jwrt7e" id="fnUur" type="number" step="0.5" value="'+f.personeel.uurloon+'" placeholder="€/uur">'+
+          '<input class="st-in s-jwrt7e" id="fnUur" type="number" step="0.5" value="'+(f.personeel.uurloon||'')+'" placeholder="€/uur">'+
           '<button class="obtn primary" id="fnSave">'+T('fn.save','Opslaan')+'</button></div></div>';
         html += '<div class="tkc"><h3>'+T('fn.btw','Btw deze maand')+' ('+f.maand+')</h3>'+
           (f.btw.length ? f.btw.map(r =>
@@ -2482,7 +2482,7 @@
           '<div class="st-row" style="border-top:1px solid var(--line);"><span><b>'+T('fn.afdragen','Af te dragen btw')+'</b></span><b class="s-12itpbj">'+eur(f.btwTotaal)+'</b></div></div>';
         html += btwKaart(); // de aangifte zelf; zie leverancier-12a.js
         html += '<div class="tkc"><h3>'+T('fn.personeel','Personeelskosten')+' ('+f.maand+')</h3>'+
-          '<div class="st-row"><span>'+T('fn.uren','Geklokte uren')+' × € '+f.personeel.uurloon+'<span class="sub">'+f.personeel.uren+' '+T('fn.uur','uur')+'</span></span><b>'+eur(f.personeel.bruto)+'</b></div>'+
+          '<div class="st-row"><span>'+T('fn.uren','Geklokte uren')+(f.personeel.uurloon ? ' × € '+f.personeel.uurloon : ' · '+T('fn.geenuur','vul eerst een uurloon in'))+'<span class="sub">'+f.personeel.uren+' '+T('fn.uur','uur')+'</span></span><b>'+eur(f.personeel.bruto)+'</b></div>'+
           '<div class="st-row"><span>'+T('fn.lasten','Werkgeverslasten')+'<span class="sub">~'+f.personeel.lastenPct+'% ('+f.landNaam+')</span></span><b>'+eur(f.personeel.lasten)+'</b></div>'+
           (f.personeel.vakantiegeld ? '<div class="st-row"><span>'+T('fn.vak','Vakantiegeldreserve')+'<span class="sub">'+f.personeel.vakantiegeldPct+'%</span></span><b>'+eur(f.personeel.vakantiegeld)+'</b></div>' : '')+
           '<div class="st-row" style="border-top:1px solid var(--line);"><span><b>'+T('fn.totaal','Totale loonkosten')+'</b></span><b class="s-12itpbj">'+eur(f.personeel.totaal)+'</b></div>'+
@@ -2547,7 +2547,7 @@
           '<div class="st-row"><span>'+T('th.ink','Inkomsten (afgeronde verblijven)')+'</span><b class="s-12itpbj">'+eur(bord.inkomstenTotaal)+'</b></div>'+
           '<div class="st-row"><span>'+T('th.bez','Bezetting komende 30 dagen')+'</span><b>'+bord.bezettingPct+'%</b></div>'+
           '<div class="st-row"><span>Superhost</span><b>'+(bord.superhost ? '★ '+T('th.ja','ja') : T('th.nog','nog niet (3 verblijven, gemiddeld 4,8+)'))+'</b></div>'+
-          '<div class="tkc-who">'+T('th.uitbet','Uitbetalingen staan gepland naar de zakelijke RTG Rekening; RTG houdt 0% in. Gasten zien uw zaaknaam als host.')+'</div></div>';
+          '<div class="tkc-who">'+T('th.uitbet','RTG rekent verblijven nog niet af. Spreek de betaling zelf af met uw gast; RTG houdt 0% in. Gasten zien uw zaaknaam als host.')+'</div></div>';
         html += '<div class="tkc h-volbreed"><h3>'+T('th.aanvragen','Aanvragen')+' ('+bord.aanvragen.length+')</h3>'+
           (bord.aanvragen.length ? bord.aanvragen.map(function(a){
             return '<div class="st-row"><span><b>'+escT(a.titel)+'</b> · '+escT(a.van)+' → '+escT(a.tot)+' · '+a.gasten+' '+T('th.gasten','gasten')+
@@ -2570,7 +2570,7 @@
           '<div class="st-row"><span>'+T('th.zomzet','Omzet exclusief btw')+'</span><b>'+eur(zb.omzetExclBtw||0)+'</b></div>'+
           '<div class="st-row"><span>'+T('th.zbtw','Logies-btw af te dragen')+'</span><b>'+eur(zb.btwAfTeDragen||0)+'</b></div>'+
           '<div class="st-row"><span>'+T('th.zcomm','Partnercommissie')+' ('+(zb.commissiePct||0)+'%)</span><b>'+eur(zb.commissie||0)+'</b></div>'+
-          '<div class="st-row"><span>'+T('th.znetto','Netto uitbetaling (gepland)')+'</span><b class="s-12itpbj">'+eur(zb.nettoUitbetaling||0)+'</b></div>'+
+          '<div class="st-row"><span>'+T('th.znetto','Na commissie, exclusief btw')+'</span><b class="s-12itpbj">'+eur(zb.nettoUitbetaling||0)+'</b></div>'+
           '<div class="tkc-who">'+escT(zb.uitleg || T('th.zuit','Zet een huis commercieel om er beroepsmatig mee te verhuren: logies-btw uit de landtabel, langverblijf op maandtarief en boeken op factuur.'))+'</div></div>';
         html += '<div class="tkc h-volbreed"><h3>'+T('th.huizen','Ons aanbod op RTG Thuis')+'</h3>'+
           (thuisData.huizen.length ? thuisData.huizen.map(function(h){
@@ -2592,7 +2592,7 @@
           '<label class="s-lxvf9b"><input type="checkbox" id="thInstant" checked> instant</label>'+
           '<label class="s-lxvf9b"><input type="checkbox" id="thKeyless" checked> keyless</label>'+
           '<button class="obtn primary" id="thZet">'+T('th.zet','Zet live')+'</button></div>'+
-          '<div class="tkc-who">'+T('th.zet.s','Alle premium functies zijn inbegrepen: instant of aanvraag, kortingen, borg, keyless deurcodes, co-hosts en AI-prijsadvies. Leden betalen 0% servicekosten.')+'</div></div>';
+          '<div class="tkc-who">'+T('th.zet.s','Alle premium functies zijn inbegrepen: instant of aanvraag, kortingen, borg, keyless deurcodes, co-hosts en AI-prijsadvies.')+'</div></div>';
       }
     }
     /* Een gezette handtekening terugtekenen: de paden staan in verhoudingen
@@ -3103,7 +3103,7 @@
     if (kantoorSec === 'tarief'){
       const t2 = (state.settings && state.settings.tarief) || {};
       html += '<div class="tkc"><h3>'+T('kt.tarief','Tarief')+'</h3>'+
-        '<div class="tkc-who">'+T('kt.tarief.s','Elke aanvraag krijgt hiermee direct een vaste nettoprijs voor het lid; u houdt 100%.')+'</div>'+
+        '<div class="tkc-who">'+T('kt.tarief.s','Elke aanvraag krijgt hiermee direct een vaste nettoprijs voor het lid; RTG rekent 0% commissie.')+'</div>'+
         '<div class="st-form">'+
         '<label class="soft-xs">'+T('kt.start','Starttarief (€)')+'</label><input class="st-in" id="ktTa" type="number" step="0.1" value="'+(t2.start||0)+'">'+
         '<label class="soft-xs">'+T('kt.perkm','Per kilometer (€)')+'</label><input class="st-in" id="ktTb" type="number" step="0.1" value="'+(t2.perKm||0)+'">'+
@@ -3134,7 +3134,7 @@
           .map(x => '<div class="s-yabwgt">'+
             '<div class="s-1pbo3xb">'+x[0]+'</div>'+
             '<div class="s-ifv4d7">'+x[1]+'</div></div>').join('')+'</div>'+
-          '<div class="tkc-who h-mt50">'+T('vk.nulcom','RTG rekent 0% commissie: deze omzet is volledig van u.')+'</div></div>';
+          '<div class="tkc-who h-mt50">'+T('vk.nulcom','RTG rekent 0% commissie; bij RTG Pay gaat alleen het tarief van de betaaldienst eraf.')+'</div></div>';
         // aanvragen die op bevestiging wachten
         html += '<div class="tkc h-volbreed"><h3>'+T('vk.tebev','Wacht op bevestiging')+' ('+v.teBevestigen.length+')</h3>'+
           (v.teBevestigen.length ? v.teBevestigen.map(b => rij(b, '<button class="obtn primary" data-vakbev="'+b.ref+'">'+T('vk.bevestig','Bevestig')+'</button>')).join('')
@@ -3181,7 +3181,7 @@
         '<input class="st-in h-flex1" id="svDuur" type="number" placeholder="'+T('kt.svduur','min.')+'">'+
         '<select class="st-in h-flex1" id="svSoort"><option value="dienst">'+T('kt.svdienst','Dienst')+'</option><option value="product">'+T('kt.svproduct','Product')+'</option></select></div>'+
         '<button class="bigbtn h-mt20" id="svAdd">'+T('kt.svadd','Zet in de RTG-app')+'</button></div>'+
-        '<div class="tkc-who">'+T('kt.svnote','Leden zien dit direct in de app en boeken met datum en tijd; u houdt 100% van de prijs.')+'</div></div>';
+        '<div class="tkc-who">'+T('kt.svnote','Leden zien dit direct in de app en boeken met datum en tijd; RTG rekent 0% commissie.')+'</div></div>';
     }
     /* Vakwerk Pro, tweede laag: vaste afspraken, wachtlijst, beoordelingen
        en de team-capaciteit -- ook dit elders betaalde functies. */
@@ -3223,7 +3223,7 @@
         '<div class="st-form"><input class="st-in" id="kPrS" placeholder="'+T('kt.service','Dienst, bijv. Luchthaven, centrum')+'">'+
         '<input class="st-in" id="kPrP" type="number" inputmode="decimal" placeholder="€">'+
         '<button class="bigbtn h-mt20" id="kPrSend">'+T('kt.sendprice','Verstuur naar RTG')+'</button></div>'+
-        '<div class="tkc-who">'+T('kt.pricenote','RTG-leden betalen uw nettoprijs; u ontvangt altijd het volledige bedrag, RTG rekent 0% commissie.')+'</div></div>';
+        '<div class="tkc-who">'+T('kt.pricenote','RTG-leden betalen uw nettoprijs. RTG rekent 0% commissie; bij RTG Pay gaat alleen het tarief van de betaaldienst eraf.')+'</div></div>';
       html += '<div class="tkc"><h3>'+T('sup.pricehist','Eerder doorgegeven')+'</h3>'+
         (h.length ? h.slice(0,10).map(p=>'<div class="st-row"><span>'+p.service+'<span class="sub">'+timeAgo(p.at)+'</span></span><b class="s-12itpbj">'+eur(p.price)+'</b></div>').join('')
         : '<div class="tkc-who">'+T('sup.noprices','Nog geen prijzen doorgegeven.')+'</div>')+'</div>';
@@ -3295,7 +3295,7 @@
     const mkD = el.querySelector('#mkDealGo'); if (mkD) mkD.addEventListener('click', async () => {
       try {
         await API.call('/supplier/salon/deal', { titel: el.querySelector('#mkDt').value, text: el.querySelector('#mkDx').value, geldigTot: el.querySelector('#mkDg').value });
-        mktMsg = ''+T('mk.dealklaar','Aanbieding staat op De Salon; uw volgers hebben een melding gekregen.');
+        mktMsg = ''+T('mk.dealklaar','Aanbieding staat op De Salon.');
         mktData = null;
         renderStation();
       } catch(e){ toast(e.message); }
@@ -4768,10 +4768,50 @@
     const opP = $('#swOpPlaats'); if (opP) opP.addEventListener('click', async () => { const titel = $('#swOpTitel').value.trim(); if (!titel) return; try { await API.call('/supplier/samenwerking/oproep', { titel, omschrijving: $('#swOpOms').value, soort: $('#swOpSoort').value, budget: Number($('#swOpBudget').value)||0 }); toast(T('sw.oproepok','Oproep geplaatst; creators zien het.')); laadSamenwerking(); } catch(e){ toast(e.message); } });
   }
 
+  /* ---------- de ledenprijsgarantie: wat leden bij ons lager zagen ----------
+     De zaak geeft gelijk of zegt waarom niet; RTG betaalt het verschil en
+     beslist als zaak en lid het niet eens zijn. Alleen de leiding reageert.
+     Server: routes/member/prijsgarantie.js. */
+  let prijsSup = null;
+  async function laadPrijsSup(){
+    if (!API.live) return;
+    try { prijsSup = await API.call('/supplier/prijsgarantie', {}); }
+    catch(e){ prijsSup = { meldingen: [], fout: true }; }
+    tekenPrijsSup();
+  }
+  function tekenPrijsSup(){
+    const el = $('#prijsMeldSup'); if (!el || el.contains(document.activeElement) && el.querySelector('form:not([hidden])')) return;   // wie een reden typt, houdt zijn tekst
+    if (prijsSup.fout){ el.innerHTML = '<div class="card sub">'+T('pgs.fout','De prijsmeldingen van leden zijn nu niet te laden.')+'</div>'; return; }
+    const rij = prijsSup.meldingen; if (!rij.length){ el.innerHTML = ''; return; }
+    const mag = actor().manager;
+    const stand = { ERKEND: T('pgs.erkend','u gaf gelijk, RTG zet het recht'), BETWIST: T('pgs.betwist','u bent het er niet mee eens, RTG beslist'),
+      AFGEWEZEN: T('pgs.af','afgewezen door RTG'), RECHTGEZET: T('pgs.recht','rechtgezet door RTG') };
+    el.innerHTML = '<div class="card"><div class="tt-h">'+T('pgs.titel','Ledenprijsgarantie')+'</div>'+
+      '<p class="sub h-mt30">'+T('pgs.uitleg','Een lid betaalt via RTG nooit meer dan bij u aan de balie. Deze leden zagen bij u een lagere prijs. Het verschil betaalt RTG.')+'</p>'+
+      rij.slice(0, 30).map(m => '<div class="mitem" data-pgs="'+esc(m.id)+'"><div class="h-flex1"><b>'+esc(m.omschrijving)+'</b>'+
+        '<div class="ds">'+esc(m.codenaam || '')+' \u00B7 '+T('pgs.betaald','betaalde')+' '+eur(m.betaald)+' \u00B7 '+T('pgs.zag','zag')+' '+eur(m.gezien)+'</div>'+
+        (m.bewijs ? '<div class="ds">'+esc(m.bewijs)+'</div>' : '')+
+        (m.status !== 'GEMELD' ? '<div class="ds">'+(stand[m.status] || '')+(m.reden && m.status !== 'ERKEND' && m.status !== 'RECHTGEZET' ? ': '+esc(m.reden) : '')+'</div>'
+          : !mag ? '<div class="ds">'+T('pgs.leiding','De leiding reageert hierop.')+'</div>'
+          : '<div class="row-gap h-mt50"><button class="obtn primary" data-pgsja>'+T('pgs.ja','Klopt, geef gelijk')+'</button><button class="obtn" data-pgsnee>'+T('pgs.nee','Klopt niet')+'</button></div>'+
+            '<form hidden><label class="sub" for="pgs-'+esc(m.id)+'">'+T('pgs.waarom','Waarom klopt dit niet? Het lid leest dit.')+'</label><input class="st-in" id="pgs-'+esc(m.id)+'" maxlength="300" required>'+
+            '<button class="obtn primary h-mt50">'+T('pgs.stuur','Verstuur')+'</button></form>')+'</div></div>').join('')+'</div>';
+    const doe = async (pad, body, tekst) => {
+      try { await API.call('/supplier/prijsgarantie/'+pad, body); toast(tekst); el.replaceChildren(); await laadPrijsSup(); } catch(e){ toast(e.message); }
+    };
+    el.querySelectorAll('[data-pgs]').forEach(r => {
+      const id = r.dataset.pgs, ja = r.querySelector('[data-pgsja]'), f = r.querySelector('form'); if (!ja) return;
+      ja.addEventListener('click', () => doe('erken', { id }, T('pgs.klaarja','Dank u. RTG zet het verschil recht.')));
+      r.querySelector('[data-pgsnee]').addEventListener('click', () => { f.hidden = false; f.querySelector('input').focus(); });
+      f.addEventListener('submit', e => { e.preventDefault(); doe('betwist', { id, reden: f.querySelector('input').value }, T('pgs.klaarnee','Verstuurd. RTG kijkt ernaar.')); });
+    });
+  }
+
   // ---- facturen: automatisch bij elke verkoop, plus de AI-factuurtool ----
   let fact = null, factAiAntwoord = '';   // het laatste AI-antwoord blijft staan over herbouw heen
   async function laadFacturen(){
     if (!API.live) return;
+    laadPrijsSup();
     try { fact = await API.call('/supplier/facturen/mijn', {}); } catch(e){ fact = { verkocht:[], gekocht:[], stats:{} }; }
     renderFacturen();
   }
@@ -5739,7 +5779,7 @@
         .map(x=>'<div class="s-1fk9glc"><b class="s-123kxff">'+x[0]+'</b><span class="sub">'+x[1]+'</span></div>').join('')+'</div>';
 
     // de stapeling: huurders per verdieping, van boven naar beneden
-    h += '<div class="st-sec h-mt100">'+T('gb.toren',(d.naam||'De toren')+' · '+d.vloeren+' verdiepingen')+'</div>';
+    h += '<div class="st-sec h-mt100">'+T('gb.toren',(d.naam||'De toren')+(d.vloeren ? ' · '+d.vloeren+' verdiepingen' : ''))+'</div>';
     h += d.huurders.map(x => '<div class="s-15d06p3">'+
       '<span class="sub" style="flex:0 0 5.5rem;">'+T('gb.verd','verdieping')+' '+x.verdiepingen.join(' + ')+'</span><b class="s-1q6kbkp">'+esc(x.naam)+'</b><span class="sub">'+x.badges+' '+T('gb.passen','passen')+'</span></div>').join('');
 
@@ -5762,7 +5802,7 @@
     // facilitair: meldingen door het gebouw
     h += '<div class="st-sec h-mt100">'+T('gb.fac','Facilitair · meldingen')+'</div>'+
       '<div class="row-gap"><select id="gbMSoort" class="st-in h-flex1">'+Object.keys(GB_MELD).map(s=>'<option value="'+s+'">'+GB_MELD[s]+'</option>').join('')+'</select>'+
-      '<input id="gbMVerd" class="st-in s-12b8eiu" type="number" min="1" max="'+d.vloeren+'" placeholder="'+T('gb.m.verd','Verd.')+'"><input id="gbMTekst" class="st-in s-1dzu8du" placeholder="'+T('gb.m.tekst','Wat is er nodig?')+'" maxlength="160"><button id="gbMeld" class="s-ytc7pj">'+T('gb.m.meld','Meld')+'</button></div>';
+      '<input id="gbMVerd" class="st-in s-12b8eiu" type="number" min="1" max="'+(d.vloeren||1)+'" placeholder="'+T('gb.m.verd','Verd.')+'"><input id="gbMTekst" class="st-in s-1dzu8du" placeholder="'+T('gb.m.tekst','Wat is er nodig?')+'" maxlength="160"><button id="gbMeld" class="s-ytc7pj">'+T('gb.m.meld','Meld')+'</button></div>';
     h += (d.meldingen||[]).filter(m=>m.status!=='klaar').map(m=>'<div class="s-57bs1i">'+
       '<span class="sub" style="flex:0 0 7rem;">'+GB_MELD[m.soort]+' · vd '+m.verdieping+'</span><b class="s-1q6iem4">'+esc(m.tekst)+'</b><span class="sub">'+esc(m.status)+'</span>'+
       (m.status==='open'?gbKnop('data-gbmb', m.id, T('gb.m.pak','Oppakken'), true):gbKnop('data-gbmk', m.id, T('gb.m.klaar','Klaar'), true))+'</div>').join('') || '<p class="sub">'+T('gb.m.geen','Geen open meldingen; het huis is op orde.')+'</p>';
@@ -5821,7 +5861,7 @@
 
     // de baan zelf: status van de greenkeeper
     h += '<div class="st-sec h-mt100">'+esc(d.naam)+' · '+d.holes+' holes · par '+d.par+'</div>'+
-      '<div class="row-gap s-18e5kwn"><span class="sub h-flex1">'+T('golf.baan','Baanstatus')+': <b>'+esc(d.baanStatus)+'</b> · greenfee '+eur(d.greenfee)+' '+T('golf.pp','p.p.')+'</span>'+
+      '<div class="row-gap s-18e5kwn"><span class="sub h-flex1">'+T('golf.baan','Baanstatus')+': <b>'+esc(d.baanStatus)+'</b> · greenfee '+inEur(d.greenfee)+' '+T('golf.pp','p.p.')+'</span>'+
       ['open','onderhoud','gesloten'].filter(s=>s!==d.baanStatus).map(s=>clKnop('data-gfbaan', s, s)).join(' ')+'</div>';
 
     // teetimes: een flight boeken zonder dubbele starttijden
@@ -5895,7 +5935,7 @@
       '<button data-ftlin="'+l.id+'" class="s-ytc7pj">'+T('fit.les.in','Meld aan')+'</button></div></div>').join('');
 
     // padel- en tennisbanen zonder dubbele boekingen
-    h += '<div class="st-sec h-mt100">'+T('fit.banen','Banen')+' · '+eur(d.baanUurprijs)+' '+T('fit.peruur','per uur')+'</div>'+
+    h += '<div class="st-sec h-mt100">'+T('fit.banen','Banen')+' · '+inEur(d.baanUurprijs)+' '+T('fit.peruur','per uur')+'</div>'+
       '<div class="s-owx58s">'+
       '<div class="row-gap"><select id="ftBaan" class="st-in h-flex2">'+d.banen.map(b=>'<option value="'+b.id+'">'+esc(b.naam)+'</option>').join('')+'</select>'+
       '<input id="ftBNaam" class="st-in h-flex2" placeholder="'+T('fit.baan.naam','Op naam van')+'" maxlength="60"></div>'+
@@ -6098,15 +6138,16 @@
     // het havenoverzicht: elke steiger een regel
     h += '<div class="st-sec h-mt100">'+esc(d.naam)+' · '+T('mr.plaatsen','de ligplaatsen')+'</div>';
     h += d.ligplaatsen.map(p=>'<div class="s-15d06p3">'+
-      '<span class="sub" style="flex:0 0 3.2rem;">'+p.id+'</span><span class="sub" style="flex:0 0 6.5rem;">tot '+p.lengteMax+' m · '+eur(p.dagprijs)+'/n</span>'+
-      (p.boot?'<b class="s-1q6kbkp">'+esc(p.boot.naam)+' ('+p.boot.lengte+' m)</b><span class="sub">'+esc(p.boot.eigenaar)+(p.vast?' · '+T('mr.vast','vaste ligger'):' · tot '+esc(p.boot.tot||''))+'</span>'+(p.vast?'':knop('data-mrweg', p.id, T('mr.vertrek','Vertrek')))
+      '<span class="sub" style="flex:0 0 3.2rem;">'+esc(p.id)+'</span><span class="sub" style="flex:0 0 6.5rem;">tot '+p.lengteMax+' m · '+eur(p.dagprijs)+'/n</span>'+
+      (p.boot?'<b class="s-1q6kbkp">'+esc(p.boot.naam)+' ('+p.boot.lengte+' m)</b><span class="sub">'+esc(p.boot.eigenaar)+(p.vast?' · '+T('mr.vast','vaste ligger'):' · tot '+esc(p.boot.tot||''))+'</span>'+(p.vast?knop('data-mrop', esc(p.id), T('mr.opzeg','Zeg op')):knop('data-mrweg', esc(p.id), T('mr.vertrek','Vertrek')))
         :'<span class="sub h-flex1">'+T('mr.vrij','vrij')+'</span>')+'</div>').join('');
 
     // een passant binnenmelden: de eerste passende plaats
     h += '<div class="st-sec h-mt100">'+T('mr.passant','Passant binnenmelden')+'</div>'+
       '<div class="row-gap"><input id="mrBoot" class="st-in h-flex2" placeholder="'+T('mr.boot','Naam boot')+'" maxlength="60"><input id="mrEig" class="st-in h-flex2" placeholder="'+T('mr.eig','Eigenaar')+'" maxlength="60">'+
       '<input id="mrLen" class="st-in" type="number" step="0.5" min="1" placeholder="m" style="flex:0 0 4.5rem;"><input id="mrNacht" class="st-in" type="number" min="1" value="1" style="flex:0 0 4.5rem;">'+
-      '<button id="mrMeld" style="flex:1;'+goud+'">'+T('mr.meld','Wijs plaats toe')+'</button></div>';
+      '<button id="mrMeld" style="flex:1;'+goud+'">'+T('mr.meld','Wijs plaats toe')+'</button></div>'+
+      '<label class="sub"><input type="checkbox" id="mrVast"> '+T('mr.vastvink','Vaste ligger, zonder vertrekdatum')+'</label>';
 
     // de brandstofsteiger
     h += '<div class="st-sec h-mt100">'+T('mr.brandstof','De brandstofsteiger')+'</div>'+
@@ -6139,11 +6180,15 @@
       try { await API.call(pad, body(b.dataset)); renderMarina(); } catch(e){ toast(e.message); }
     }));
     const bnd = (id, fn) => { const b = el.querySelector('#'+id); if (b) b.addEventListener('click', fn); };
-    bnd('mrMeld', async () => { try { const r = await API.call('/supplier/marina/passant', { naam: $('#mrBoot').value, eigenaar: $('#mrEig').value, lengte: $('#mrLen').value, nachten: $('#mrNacht').value }); toast(T('mr.toegewezen','Ligplaats')+' '+r.ligplaats.id+' · '+eur(r.prijs)); renderMarina(); } catch(e){ toast(e.message); } });
+    bnd('mrMeld', async () => { try { const r = await API.call('/supplier/marina/passant', { naam: $('#mrBoot').value, eigenaar: $('#mrEig').value, lengte: $('#mrLen').value, nachten: $('#mrNacht').value, vast: $('#mrVast').checked }); toast(T('mr.toegewezen','Ligplaats')+' '+r.ligplaats.id+(r.prijs == null ? '' : ' · '+eur(r.prijs))); renderMarina(); } catch(e){ toast(e.message); } });
     bnd('mrBVraag', async () => { try { await API.call('/supplier/marina/brandstof', { boot: $('#mrBBoot').value, soort: $('#mrBSoort').value, liters: $('#mrBLiters').value }); renderMarina(); } catch(e){ toast(e.message); } });
     bnd('mrSVraag', async () => { try { await API.call('/supplier/marina/service', { boot: $('#mrSBoot').value, soort: $('#mrSSoort').value, wens: $('#mrSWens').value }); renderMarina(); } catch(e){ toast(e.message); } });
     bnd('mrCVraag', async () => { try { await API.call('/supplier/marina/concierge', { soort: $('#mrCSoort').value, voorWie: $('#mrCVoor').value, wens: $('#mrCWens').value }); renderMarina(); } catch(e){ toast(e.message); } });
     doe('data-mrweg', '/supplier/marina/vertrek', ds => ({ id: ds.mrweg }));
+    el.querySelectorAll('[data-mrop]').forEach(b => b.addEventListener('click', async () => {
+      if (!confirm(T('mr.opzegvraag','De vaste ligger opzeggen? De plaats komt dan vrij.'))) return;
+      try { await API.call('/supplier/marina/vertrek', { id: b.dataset.mrop, opzeggen: true }); renderMarina(); } catch(e){ toast(e.message); }
+    }));
     doe('data-mrbk', '/supplier/marina/brandstof/klaar', ds => ({ id: ds.mrbk }));
     doe('data-mrsb', '/supplier/marina/service/status', ds => ({ id: ds.mrsb, status: 'bezig' }));
     doe('data-mrsk', '/supplier/marina/service/status', ds => ({ id: ds.mrsk, status: 'klaar' }));
@@ -6277,7 +6322,7 @@
     const goud = 'background:var(--gold);color:#000;border:none;border-radius:0;padding:0.45rem;font-weight:600;font-family:inherit;';
     const knop = (attr, id, tekst, vol) => '<button '+attr+'="'+id+'" style="'+(vol?'background:var(--gold);color:#000;border:none;':'background:none;border:1px solid var(--line);color:var(--soft);')+'border-radius:0;padding:0.35rem 0.7rem;font-family:inherit;font-size:0.72rem;'+(vol?'font-weight:600;':'')+'">'+tekst+'</button>';
     let h = '<div class="s-1ah2knl">'+
-      [[k.pistesOpen+' van '+k.pistes, T('al.k.pistes','pistes open')],[k.liftenOpen, T('al.k.liften','liften open')],['niveau '+k.lawine, T('al.k.lawine','lawine')],[k.passenActief, T('al.k.passen','passen actief')],[k.verhuurLopend, T('al.k.huur','verhuur lopend')],[k.chaletsBezet, T('al.k.chalets','chalets bezet')]]
+      [[k.pistesOpen+' van '+k.pistes, T('al.k.pistes','pistes open')],[k.liftenOpen, T('al.k.liften','liften open')],[k.lawine == null ? T('al.lawnog','niet gezet') : 'niveau '+k.lawine, T('al.k.lawine','lawine')],[k.passenActief, T('al.k.passen','passen actief')],[k.verhuurLopend, T('al.k.huur','verhuur lopend')],[k.chaletsBezet, T('al.k.chalets','chalets bezet')]]
         .map(x=>'<div class="s-1fk9glc"><b class="s-123kxff">'+x[0]+'</b><span class="sub">'+x[1]+'</span></div>').join('')+'</div>';
 
     // de berg: pistes, liften en het lawineniveau van de berggids
@@ -6288,11 +6333,11 @@
     h += d.liften.map(l=>'<div class="s-5fdu0n">'+
       '<span class="sub" style="flex:0 0 4.2rem;">'+esc(l.soort)+'</span><b class="s-1q6kbkp">'+esc(l.naam)+'</b><span class="sub">'+esc(l.status)+'</span>'+
       knop('data-all', l.id+':'+(l.status==='open'?'dicht':'open'), l.status==='open'?T('al.dicht','Sluit'):T('al.open','Open'), l.status!=='open')+'</div>').join('');
-    h += '<div class="row-gap s-1p57fsb"><span class="sub h-flex1">'+T('al.lawine','Lawineniveau (zet de berggids)')+': <b>'+k.lawine+'</b></span>'+
+    h += '<div class="row-gap s-1p57fsb"><span class="sub h-flex1">'+T('al.lawine','Lawineniveau (zet de berggids)')+': <b>'+(k.lawine == null ? T('al.lawnog','niet gezet') : k.lawine)+'</b></span>'+
       [1,2,3,4,5].filter(n=>n!==k.lawine).map(n=>knop('data-alw', String(n), String(n))).join(' ')+'</div>';
 
     // skipassen
-    h += '<div class="st-sec h-mt100">'+T('al.passen','Skipassen')+' · '+eur(d.dagpas)+' '+T('al.perdag','per dag')+'</div>'+
+    h += '<div class="st-sec h-mt100">'+T('al.passen','Skipassen')+' · '+inEur(d.dagpas)+' '+T('al.perdag','per dag')+'</div>'+
       '<div class="row-gap"><input id="alPNaam" class="st-in h-flex2" placeholder="'+T('al.naam','Op naam van')+'" maxlength="60"><input id="alPDagen" class="st-in s-mbp5mo" type="number" min="1" max="14" value="6">'+
       '<button id="alPas" style="flex:1;'+goud+'">'+T('al.pas','Maak pas')+'</button></div>';
     h += (d.passen||[]).slice(0,6).map(p=>'<div class="sub" style="padding:0.3rem 0;">'+esc(p.id)+' · '+esc(p.naam)+' · '+p.dagen+' '+T('al.dagen','dagen')+' · tot '+esc(p.tot)+' · '+eur(p.prijs)+'</div>').join('');
@@ -6359,8 +6404,9 @@
 
     // inschrijven: op codenaam, door een mens; de pas landt in de wallet
     h += '<div class="row-gap h-mt70"><input id="zpCode" class="st-in h-flex2" placeholder="'+T('zp.codenaam','Codenaam van het lid')+'" maxlength="60">'+
-      '<select id="zpPakket" class="st-in h-flex1">'+Object.keys(d.pakketten).map(p=>'<option value="'+p+'">'+p+' · '+eur(d.pakketten[p])+' p/m</option>').join('')+'</select>'+
+      '<select id="zpPakket" class="st-in h-flex1">'+Object.keys(d.pakketten).map(p=>'<option value="'+esc(p)+'">'+esc(p)+' · '+eur(d.pakketten[p])+' p/m</option>').join('')+'</select>'+
       '<button id="zpIn" style="flex:1;'+goud+'">'+T('zp.schrijfin','Schrijf in')+'</button></div>'+
+      (Object.keys(d.pakketten).length ? '' : '<p class="sub h-mt30">'+T('zp.geenpak','Vul eerst uw zorgpakketten en premies in bij Inrichting.')+'</p>')+
       '<p class="sub h-mt30">'+T('zp.regel','Inschrijven doet altijd een medewerker, op codenaam; de zorgpas verschijnt direct in de RTG Wallet van het lid.')+'</p>';
     h += (d.verzekerden||[]).slice(0,10).map(v=>'<div class="s-57bs1i">'+
       '<span class="sub" style="flex:0 0 4.5rem;">'+esc(v.pas)+'</span><b class="s-1q6kbkp">'+esc(v.codenaam)+'</b><span class="sub">'+esc(v.pakket)+' · '+esc(v.status)+'</span>'+
@@ -6856,6 +6902,67 @@
     catch(e){ tijdOv = null; return renderTijdKaart(el, e.message); }
     renderTijdKaart(el);
   }
+  /* ---------- Inrichting: wat de zaak zelf invult ----------
+
+     Een nieuwe zaak begint leeg. Boven haar scherm staat wat er nog ontbreekt
+     en waar ze het invult; daarna klapt het dicht en blijft het bereikbaar.
+     Alleen een manager past aan. Bron: /supplier/inrichting. */
+  // een prijs die nog niet is ingevuld is geen nul euro
+  const inEur = x => (x == null ? T('in.nog','nog invullen') : eur(x));
+  let inrichtOpen = {}, inrichtMeld = '';
+  const inVeld = (v, waarde, id) => '<label class="sub h-mt45">'+esc(v.label)+(v.mag ? ' ('+T('in.mag','mag leeg')+')' : '')+
+    (v.soort === 'keuze'
+      ? '<select class="st-in" id="'+id+'" data-inv="'+esc(v.sleutel)+'"><option value="">'+T('in.kies','Kies')+'</option>'+
+        v.opties.map(o => '<option'+(o === waarde ? ' selected' : '')+'>'+esc(o)+'</option>').join('')+'</select>'
+      : '<input class="st-in" id="'+id+'" data-inv="'+esc(v.sleutel)+'" value="'+esc(waarde == null ? '' : waarde)+'" maxlength="'+(v.max || 80)+'" type="'+
+        ({ tijd: 'time', datum: 'date' }[v.soort] || 'text')+'"'+(v.soort === 'getal' ? ' inputmode="decimal"' : '')+'>')+'</label>';
+  const inRij = (l, r) => '<details class="s-q8bqou"><summary><b>'+esc(r ? (r.waarden.naam || r.id) : T('in.nieuw','Toevoegen'))+'</b>'+
+    (r ? ' <span class="sub">'+esc(l.velden.filter(v => !['naam','nr'].includes(v.sleutel)).filter(v => r.waarden[v.sleutel] != null && r.waarden[v.sleutel] !== '').map(v => v.label.replace(/ \(.*/, '')+': '+r.waarden[v.sleutel]).join(' · '))+'</span>' : '')+'</summary>'+
+    '<div data-inform="'+esc(l.sleutel)+'" data-inid="'+esc(r ? r.id : '')+'">'+
+    l.velden.map((v, i) => inVeld(v, r ? r.waarden[v.sleutel] : '', 'in-'+l.sleutel+'-'+(r ? l.rijen.indexOf(r) : 'n')+'-'+i)).join('')+
+    '<div class="row-gap h-mt50"><button class="obtn primary" type="button" data-inbewaar>'+(r ? T('in.bewaar','Bewaar') : T('in.voeg','Voeg toe'))+'</button>'+
+    (r ? '<button class="obtn warn" type="button" data-inweg>'+T('in.weg','Haal weg')+'</button>' : '')+'</div></div></details>';
+
+  async function renderInrichting(){
+    const plekken = [...document.querySelectorAll('[data-inricht]')].filter(p => has(p.dataset.inricht));
+    if (!plekken.length || !API.live) return;
+    let d; try { d = await API.call('/supplier/inrichting', {}); }
+    catch(e){ plekken.forEach(p => { p.innerHTML = '<p class="sub">'+esc(e.message)+'</p>'; }); return; }
+    for (const p of plekken){
+      const o = d.onderdelen.find(x => x.cap === p.dataset.inricht);
+      if (o) tekenInrichting(p, o, d.magAanpassen);
+    }
+  }
+  function tekenInrichting(p, o, mag){
+    const mist = o.mist.length ? T('in.mist','Nog in te vullen')+': '+o.mist.join(', ')+'.' : T('in.klaar','Alles is ingevuld.');
+    if (!mag){ p.innerHTML = o.mist.length ? '<div class="card"><p class="sub">'+esc(mist)+' '+T('in.manager','Een manager vult dit in.')+'</p></div>' : ''; return; }
+    const open = inrichtOpen[o.cap] == null ? o.mist.length > 0 : inrichtOpen[o.cap];
+    p.innerHTML = '<details class="card" data-inkaart'+(open ? ' open' : '')+'><summary><b>'+T('in.titel','Inrichting')+'</b> <span class="sub">'+esc(mist)+'</span></summary>'+
+      '<p class="sub" role="status" data-inmeld>'+esc(inrichtMeld)+'</p>'+
+      (o.basis.length ? '<div class="st-sec h-mt100">'+T('in.basis','Basis')+'</div><div data-inform="">'+o.basis.map((v, i) => inVeld(v, v.waarde, 'in-basis-'+o.cap+'-'+i)).join('')+
+        '<div class="row-gap h-mt50"><button class="obtn primary" type="button" data-inbewaar>'+T('in.bewaar','Bewaar')+'</button></div></div>' : '')+
+      o.lijsten.map(l => '<div class="st-sec h-mt100">'+esc(l.label)+'</div>'+l.rijen.map(r => inRij(l, r)).join('')+inRij(l, null)).join('')+'</details>';
+    inrichtMeld = '';
+    p.querySelector('[data-inkaart]').addEventListener('toggle', e => { if (e.target.matches('[data-inkaart]')) inrichtOpen[o.cap] = e.target.open; });
+    const stuur = async (knop, pad, body, klaar) => {
+      knop.disabled = true;
+      try { await API.call(pad, Object.assign({ cap: o.cap }, body)); inrichtMeld = klaar; inrichtOpen[o.cap] = true; await renderInrichting(); inrichtHerteken(o.cap); }
+      catch(e){ p.querySelector('[data-inmeld]').textContent = e.message; toast(e.message); knop.disabled = false; }
+    };
+    p.querySelectorAll('[data-inform]').forEach(f => {
+      const lijst = f.dataset.inform, id = f.dataset.inid || null;
+      f.querySelector('[data-inbewaar]').addEventListener('click', e => {
+        const waarden = Object.fromEntries([...f.querySelectorAll('[data-inv]')].map(x => [x.dataset.inv, x.value]));
+        stuur(e.target, lijst ? '/supplier/inrichting/rij' : '/supplier/inrichting/basis', lijst ? { lijst, id, waarden } : { waarden }, T('in.bewaard','Bewaard.'));
+      });
+      const weg = f.querySelector('[data-inweg]');
+      if (weg) weg.addEventListener('click', () => { if (confirm(T('in.zeker','Dit weghalen?'))) stuur(weg, '/supplier/inrichting/rij/weg', { lijst, id }, T('in.weggehaald','Weggehaald.')); });
+    });
+  }
+  function inrichtHerteken(cap){
+    ({ alpine: renderAlpine, marina: renderMarina, gebouw: renderGebouw, golf: renderGolf, fitclub: renderFitclub, petcare: renderPetcare,
+      beauty: renderBeauty, opvang: renderOpvang, weddings: renderWeddings, advies: renderAdvies, polis: renderPolis, reservations: renderTafels })[cap]();
+  }
 /* een cel op het zaakbord, en de samenvatting van schakelaars */
   function zbCel(n, label, waarschuw){
     return '<div class="b" style="flex:1;min-width:4.5rem;"><div class="v'+(waarschuw?' a':'')+'">'+n+'</div><div class="l">'+label+'</div></div>';
@@ -7084,7 +7191,7 @@
     renderActor();
     if (stationMode){ renderStation(); return; }
 /* alles opnieuw tekenen, en het actieve tabblad zichtbaar maken */
-    renderHome(); renderOrders(); renderRides(); renderMenu(); renderPrice(); renderLocation(); renderKassa(); renderBezorg(); renderTickets(); renderVerhuur(); renderCharter(); renderVastgoed(); renderVracht(); renderGebouw(); renderGolf(); renderFitclub(); renderBeauty(); renderPetcare(); renderOpvang(); renderMarina(); renderWeddings(); renderAdvies(); renderPolis(); renderZorgpolis(); renderReispolis(); renderAlpine(); renderBoerderij(); renderCreator(); renderSamenwerking(); renderFacturen(); renderRtfMarkt(); renderRetail(); renderModeBezorg(); renderWinkelvloer(); renderZorgbalieLev(); renderVerkoop(); renderGroothandel(); renderInkoop(); renderZaakBoard(); renderBeveiliging(); renderPaspoort(); renderContracten(); renderOnbCfg(); renderRooms(); renderDorp(); renderMinibar(); renderKlussen(); renderTafels(); renderBeheer(); renderDoors(); renderGasten(); renderGChat(); laadInbox(); renderPage(); renderTeam(); renderBorden(); renderReviews(); renderRegie(); renderVoorraad(); renderMeer(); renderAIChips();
+    renderHome(); renderOrders(); renderRides(); renderMenu(); renderPrice(); renderLocation(); renderKassa(); renderBezorg(); renderTickets(); renderVerhuur(); renderCharter(); renderVastgoed(); renderVracht(); renderGebouw(); renderGolf(); renderFitclub(); renderBeauty(); renderPetcare(); renderOpvang(); renderMarina(); renderWeddings(); renderAdvies(); renderPolis(); renderZorgpolis(); renderReispolis(); renderAlpine(); renderInrichting(); renderBoerderij(); renderCreator(); renderSamenwerking(); renderFacturen(); renderRtfMarkt(); renderRetail(); renderModeBezorg(); renderWinkelvloer(); renderZorgbalieLev(); renderVerkoop(); renderGroothandel(); renderInkoop(); renderZaakBoard(); renderBeveiliging(); renderPaspoort(); renderContracten(); renderOnbCfg(); renderRooms(); renderDorp(); renderMinibar(); renderKlussen(); renderTafels(); renderBeheer(); renderDoors(); renderGasten(); renderGChat(); laadInbox(); renderPage(); renderTeam(); renderBorden(); renderReviews(); renderRegie(); renderVoorraad(); renderMeer(); renderAIChips();
     // Zorg dat het actieve tabblad ook echt zichtbaar is: de tabbar-knop staat al
     // op 'active', maar zonder deze aanroep krijgt geen enkele .view de active-klasse
     // en blijft het overzicht leeg bij de eerste render.
@@ -7168,7 +7275,7 @@
         '</div>').join('')+'</div>';
     }
     extra += '<div class="card"><div class="s-e7z6gs">'+T('sup.yourprice','Uw prijs voor RTG-leden')+'</div>'+
-      '<div class="s-de44td">'+T('sup.pricebody','U levert RTG-leden uw beste prijs; RTG brengt de gasten en rekent 0% commissie. U houdt 100% van elke boeking.')+'</div>'+
+      '<div class="s-de44td">'+T('sup.pricebody','U levert RTG-leden uw beste prijs; RTG brengt de gasten en rekent 0% commissie. Bij RTG Pay gaat alleen het tarief van de betaaldienst eraf.')+'</div>'+
       '<button class="obtn primary h-mt80" data-goto="price">'+T('sup.newprice','Nieuwe prijs doorgeven')+'</button></div>';
     if (has('menu')) extra += '<div class="card"><div class="s-e7z6gs">'+T('sup.menu','Menukaart')+'</div><div class="s-de44td">'+(state.menu||[]).length+' '+T('sup.dishesvisible','gerechten zichtbaar voor gasten.')+'</div><button class="obtn h-mt80" data-goto="menu">'+T('sup.viewmenu','Bekijk menu')+'</button></div>';
     $('#homeExtra').innerHTML = extra;
@@ -8016,6 +8123,7 @@
         '<div class="field h-flex1"><label>'+T('vh.f.prijs','\u20AC/dag')+'</label><input id="vhPrijs" type="number" inputmode="numeric"></div>'+
         '<div class="field h-flex1"><label>'+T('vh.f.borg','Borg \u20AC')+'</label><input id="vhBorg" type="number" inputmode="numeric" value="300"></div>'+
         '<div class="field h-flex1"><label>'+T('vh.f.leeftijd','Min. lft')+'</label><input id="vhLft" type="number" inputmode="numeric" value="21"></div></div>'+
+        '<div class="field"><label for="vhApk">'+T('vh.f.apk','APK geldig tot (mag leeg)')+'</label><input id="vhApk" type="date"></div>'+
         '<div class="row-gap">'+
         '<div class="field h-flex1"><label>'+T('vh.f.km','Km/dag (0=onbep.)')+'</label><input id="vhKm" type="number" inputmode="numeric" value="200"></div>'+
         '<div class="field h-flex1"><label>'+T('vh.f.meerkm','\u20AC per extra km')+'</label><input id="vhMeerkm" type="number" inputmode="decimal" value="0.25"></div>'+
@@ -8062,7 +8170,7 @@
         categorie: g('#vhCat'), transmissie: g('#vhTrans'), brandstof: g('#vhBrand'),
         stoelen: Number(g('#vhStoelen')), deuren: Number(g('#vhDeuren')), bagage: Number(g('#vhBagage')),
         borg: Number(g('#vhBorg')), minLeeftijd: Number(g('#vhLft')), kmPerDag: Number(g('#vhKm')),
-        meerKm: Number(g('#vhMeerkm')), airco: $('#vhAirco') ? $('#vhAirco').checked : true });
+        meerKm: Number(g('#vhMeerkm')), apkTot: g('#vhApk'), airco: $('#vhAirco') ? $('#vhAirco').checked : true });
         toast(T('vh.f.ok','De auto staat in de vloot.')); await refresh(); openTab('huur'); } catch(e){ toast(e.message); }
     });
   }

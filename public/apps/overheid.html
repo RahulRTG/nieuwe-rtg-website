@@ -352,7 +352,9 @@ function toon(t){
   if (t === 'water') { laadWaterbelasting(); laadWaterMeldingen(); }
   if (t === 'stem') { laadStem(); laadBekend(); }
 }
-function start(){
+async function start(){
+  // niet aangesloten: dan geen loket dat niets verwerkt, maar de weg naar de instantie zelf
+  try { const d = await api('/api/overheid/berichten'); if (d.aangesloten === false) return wegwijzer(d.instanties); } catch(e){}
   $('#tabs').innerHTML = TABS.map(([t,l]) => '<button class="tab" data-t="'+t+'">'+esc(l)+'</button>').join('');
   $('#tabs').querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => toon(b.dataset.t)));
   chips('#tsSoorten', TOESLAGEN, () => tsSoort, k => tsSoort = k);
@@ -361,6 +363,12 @@ function start(){
   chips('#sbRegelingen', SUBS, () => sbReg, k => sbReg = k);
   chips('#wmSoorten', WMELD, () => wmSoort, k => wmSoort = k);
   toon('box'); vernieuwBadge();
+}
+function wegwijzer(instanties){
+  $('#main').innerHTML = '<div class="kaart"><h3>Regel het bij de instantie zelf</h3>'+
+    '<p>RTG is niet aangesloten op de overheid. We nemen dus geen aangifte, aanvraag of inschrijving aan, en we ontvangen je post niet. Hier staat wie waarover gaat.</p></div>'+
+    instanties.map(i => '<div class="item"><h4><a href="'+esc(i.url)+'" target="_blank" rel="noopener noreferrer">'+esc(i.naam)+'</a></h4><div class="meta">'+esc(i.wat)+'</div></div>').join('');
+  ['#rahulFab','#rahulSheet'].forEach(s => { const el = $(s); if (el) el.remove(); });
 }
 async function vernieuwBadge(){
   try { const d = await api('/api/overheid/berichten'); const t = $('#tabs').querySelector('[data-t="box"]');

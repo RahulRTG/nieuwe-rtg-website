@@ -59,7 +59,7 @@ test('poort: toont wat erachter zit, de weg naar binnen, en belooft nooit toegan
     /* 1. wat er achter zit, uit de gids van deze app zelf */
     assert.equal(p.kop, 'Cercle', 'de poort noemt de app bij naam');
     assert.ok(p.punten.length >= 2, 'de poort toont wat je er straks doet, kreeg: ' + p.punten.join(' | '));
-    assert.ok(/kring/i.test(p.tekst), 'de inhoud komt van deze app (Cercle gaat over een kring)');
+    assert.ok(/clubs/i.test(p.tekst), 'de inhoud komt van deze app (Cercle gaat over uw clubs)');
 
     /* 2. de echte weg naar binnen, met een link die bestaat */
     assert.ok(/uitnodiging|goedkeuring/i.test(p.weg), 'de poort zegt hoe de pas werkt: ' + p.weg);

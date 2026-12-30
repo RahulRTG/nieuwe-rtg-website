@@ -812,9 +812,9 @@ function appKaart(a, geinstalleerd){
     '<b class="s-5avner">'+esc(a.naam)+'</b>'+
     (a.uitleg?'<span class="s-1hdhb7q">'+esc(a.uitleg)+'</span>':'')+
     '<div class="rij s-1wxyff2">'+
-      '<b class="s-19ic06h">Inbegrepen</b>'+
+      '<b class="s-19ic06h">'+(a.plan?'Plan':'Inbegrepen')+'</b>'+
       '<span class="s-1dzu8ds"></span>'+ open +
-      (geinstalleerd
+      (a.plan && !geinstalleerd ? '' : geinstalleerd
         ? '<button class="knop stil abweg" data-id="'+esc(a.id)+'">Van startscherm</button>'
         : '<button class="knop abin" data-id="'+esc(a.id)+'">Op startscherm</button>')+
     '</div></div>';

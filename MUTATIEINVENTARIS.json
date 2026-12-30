@@ -14,14 +14,14 @@
   "mutatie": 5709,
   "mutatieBuitenSchakel": 5679,
   "idempotentieAanroepbaar": 5669,
-  "werkelijkAangeroepen": 5587,
-  "bewijsMetSleutel": 1840,
-  "bewijsZonderSleutel": 288,
+  "werkelijkAangeroepen": 5684,
+  "bewijsMetSleutel": 1888,
+  "bewijsZonderSleutel": 300,
   "verklaard": 1057
  },
  "autorisatie": {
   "rol": 4389,
-  "(geen bewakerslaag)": 708,
+  "(geen bewakerslaag)": 745,
   "eigenrol": 297,
   "geenBewaker": 57,
   "lichaamssleutel": 116,

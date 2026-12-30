@@ -6,15 +6,16 @@
     // het havenoverzicht: elke steiger een regel
     h += '<div class="st-sec h-mt100">'+esc(d.naam)+' · '+T('mr.plaatsen','de ligplaatsen')+'</div>';
     h += d.ligplaatsen.map(p=>'<div class="s-15d06p3">'+
-      '<span class="sub" style="flex:0 0 3.2rem;">'+p.id+'</span><span class="sub" style="flex:0 0 6.5rem;">tot '+p.lengteMax+' m · '+eur(p.dagprijs)+'/n</span>'+
-      (p.boot?'<b class="s-1q6kbkp">'+esc(p.boot.naam)+' ('+p.boot.lengte+' m)</b><span class="sub">'+esc(p.boot.eigenaar)+(p.vast?' · '+T('mr.vast','vaste ligger'):' · tot '+esc(p.boot.tot||''))+'</span>'+(p.vast?'':knop('data-mrweg', p.id, T('mr.vertrek','Vertrek')))
+      '<span class="sub" style="flex:0 0 3.2rem;">'+esc(p.id)+'</span><span class="sub" style="flex:0 0 6.5rem;">tot '+p.lengteMax+' m · '+eur(p.dagprijs)+'/n</span>'+
+      (p.boot?'<b class="s-1q6kbkp">'+esc(p.boot.naam)+' ('+p.boot.lengte+' m)</b><span class="sub">'+esc(p.boot.eigenaar)+(p.vast?' · '+T('mr.vast','vaste ligger'):' · tot '+esc(p.boot.tot||''))+'</span>'+(p.vast?knop('data-mrop', esc(p.id), T('mr.opzeg','Zeg op')):knop('data-mrweg', esc(p.id), T('mr.vertrek','Vertrek')))
         :'<span class="sub h-flex1">'+T('mr.vrij','vrij')+'</span>')+'</div>').join('');
 
     // een passant binnenmelden: de eerste passende plaats
     h += '<div class="st-sec h-mt100">'+T('mr.passant','Passant binnenmelden')+'</div>'+
       '<div class="row-gap"><input id="mrBoot" class="st-in h-flex2" placeholder="'+T('mr.boot','Naam boot')+'" maxlength="60"><input id="mrEig" class="st-in h-flex2" placeholder="'+T('mr.eig','Eigenaar')+'" maxlength="60">'+
       '<input id="mrLen" class="st-in" type="number" step="0.5" min="1" placeholder="m" style="flex:0 0 4.5rem;"><input id="mrNacht" class="st-in" type="number" min="1" value="1" style="flex:0 0 4.5rem;">'+
-      '<button id="mrMeld" style="flex:1;'+goud+'">'+T('mr.meld','Wijs plaats toe')+'</button></div>';
+      '<button id="mrMeld" style="flex:1;'+goud+'">'+T('mr.meld','Wijs plaats toe')+'</button></div>'+
+      '<label class="sub"><input type="checkbox" id="mrVast"> '+T('mr.vastvink','Vaste ligger, zonder vertrekdatum')+'</label>';
 
     // de brandstofsteiger
     h += '<div class="st-sec h-mt100">'+T('mr.brandstof','De brandstofsteiger')+'</div>'+
@@ -47,11 +48,15 @@
       try { await API.call(pad, body(b.dataset)); renderMarina(); } catch(e){ toast(e.message); }
     }));
     const bnd = (id, fn) => { const b = el.querySelector('#'+id); if (b) b.addEventListener('click', fn); };
-    bnd('mrMeld', async () => { try { const r = await API.call('/supplier/marina/passant', { naam: $('#mrBoot').value, eigenaar: $('#mrEig').value, lengte: $('#mrLen').value, nachten: $('#mrNacht').value }); toast(T('mr.toegewezen','Ligplaats')+' '+r.ligplaats.id+' · '+eur(r.prijs)); renderMarina(); } catch(e){ toast(e.message); } });
+    bnd('mrMeld', async () => { try { const r = await API.call('/supplier/marina/passant', { naam: $('#mrBoot').value, eigenaar: $('#mrEig').value, lengte: $('#mrLen').value, nachten: $('#mrNacht').value, vast: $('#mrVast').checked }); toast(T('mr.toegewezen','Ligplaats')+' '+r.ligplaats.id+(r.prijs == null ? '' : ' · '+eur(r.prijs))); renderMarina(); } catch(e){ toast(e.message); } });
     bnd('mrBVraag', async () => { try { await API.call('/supplier/marina/brandstof', { boot: $('#mrBBoot').value, soort: $('#mrBSoort').value, liters: $('#mrBLiters').value }); renderMarina(); } catch(e){ toast(e.message); } });
     bnd('mrSVraag', async () => { try { await API.call('/supplier/marina/service', { boot: $('#mrSBoot').value, soort: $('#mrSSoort').value, wens: $('#mrSWens').value }); renderMarina(); } catch(e){ toast(e.message); } });
     bnd('mrCVraag', async () => { try { await API.call('/supplier/marina/concierge', { soort: $('#mrCSoort').value, voorWie: $('#mrCVoor').value, wens: $('#mrCWens').value }); renderMarina(); } catch(e){ toast(e.message); } });
     doe('data-mrweg', '/supplier/marina/vertrek', ds => ({ id: ds.mrweg }));
+    el.querySelectorAll('[data-mrop]').forEach(b => b.addEventListener('click', async () => {
+      if (!confirm(T('mr.opzegvraag','De vaste ligger opzeggen? De plaats komt dan vrij.'))) return;
+      try { await API.call('/supplier/marina/vertrek', { id: b.dataset.mrop, opzeggen: true }); renderMarina(); } catch(e){ toast(e.message); }
+    }));
     doe('data-mrbk', '/supplier/marina/brandstof/klaar', ds => ({ id: ds.mrbk }));
     doe('data-mrsb', '/supplier/marina/service/status', ds => ({ id: ds.mrsb, status: 'bezig' }));
     doe('data-mrsk', '/supplier/marina/service/status', ds => ({ id: ds.mrsk, status: 'klaar' }));

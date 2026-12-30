@@ -5061,7 +5061,7 @@
         ]
       },
       "livinglab": {
-        "velden": 107,
+        "velden": 108,
         "modules": [
           "server/kern/livinglab/ai-handmatig.js",
           "server/kern/livinglab/apparatuur.js",

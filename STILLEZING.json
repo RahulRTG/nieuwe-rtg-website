@@ -6,7 +6,7 @@
   "op": "2026-12-29T22:40:44.504Z",
   "commit": "0953497b",
   "boomVuil": false,
-  "boomAnders": 2,
+  "boomAnders": 7,
   "instrument": "scripts/stillezing.js",
   "node": "v22.24.0"
  },

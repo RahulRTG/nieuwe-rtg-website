@@ -53,8 +53,9 @@
 
     // inschrijven: op codenaam, door een mens; de pas landt in de wallet
     h += '<div class="row-gap h-mt70"><input id="zpCode" class="st-in h-flex2" placeholder="'+T('zp.codenaam','Codenaam van het lid')+'" maxlength="60">'+
-      '<select id="zpPakket" class="st-in h-flex1">'+Object.keys(d.pakketten).map(p=>'<option value="'+p+'">'+p+' · '+eur(d.pakketten[p])+' p/m</option>').join('')+'</select>'+
+      '<select id="zpPakket" class="st-in h-flex1">'+Object.keys(d.pakketten).map(p=>'<option value="'+esc(p)+'">'+esc(p)+' · '+eur(d.pakketten[p])+' p/m</option>').join('')+'</select>'+
       '<button id="zpIn" style="flex:1;'+goud+'">'+T('zp.schrijfin','Schrijf in')+'</button></div>'+
+      (Object.keys(d.pakketten).length ? '' : '<p class="sub h-mt30">'+T('zp.geenpak','Vul eerst uw zorgpakketten en premies in bij Inrichting.')+'</p>')+
       '<p class="sub h-mt30">'+T('zp.regel','Inschrijven doet altijd een medewerker, op codenaam; de zorgpas verschijnt direct in de RTG Wallet van het lid.')+'</p>';
     h += (d.verzekerden||[]).slice(0,10).map(v=>'<div class="s-57bs1i">'+
       '<span class="sub" style="flex:0 0 4.5rem;">'+esc(v.pas)+'</span><b class="s-1q6kbkp">'+esc(v.codenaam)+'</b><span class="sub">'+esc(v.pakket)+' · '+esc(v.status)+'</span>'+

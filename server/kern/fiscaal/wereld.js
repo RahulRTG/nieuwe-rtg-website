@@ -24,8 +24,8 @@ function vulAan(LANDEN) {
         naam, regio, alcoholLeeftijd: alcohol,
         tarieven: { eten, drank: standaard, logies, vervoer: eten, jet: 0, standaard },
         lasten, vakantiegeld: 0, uurloonMin,
-        aangifte: 'Btw-/omzetbelastingaangifte volgens de nationale kalender (per maand of kwartaal); loonaangifte bij de nationale dienst. De Regelwacht werkt deze regels automatisch bij.',
-        extra: 'Wereldtabel (indicatie op het peiljaar): werkelijke tarieven, drempels en uitzonderingen verschillen per categorie en regio; updates komen automatisch binnen via de Regelwacht.'
+        aangifte: 'Btw-/omzetbelastingaangifte volgens de nationale kalender (per maand of kwartaal); loonaangifte bij de nationale dienst. Controleer de actuele regels bij die dienst.',
+        extra: 'Wereldtabel (indicatie op het peiljaar): werkelijke tarieven, drempels en uitzonderingen verschillen per categorie en regio; een wijziging staat hier pas als de Regelwacht of een mens haar heeft verwerkt.'
       };
     }
   }

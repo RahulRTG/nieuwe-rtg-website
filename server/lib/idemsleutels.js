@@ -119,6 +119,7 @@ Object.assign(SLEUTELS,
   require('./idemsleutels-kaleronde-b').SLEUTELS,
   /* De zesentwintig die de uitgebreide proefopstelling zichtbaar maakte. */
   require('./idemsleutels-proefronde').SLEUTELS,
+  require('./idemsleutels-schoollesruimte').SLEUTELS,
   /* De tien uit de objectronde: het werkdossier van een onderzoek en drie erbuiten. */
   require('./idemsleutels-objectronde').SLEUTELS,
   /* De beschermlaag, de knelpuntmotor, de ouderingang op de kinderopvang en de
@@ -143,9 +144,8 @@ Object.assign(SLEUTELS,
   /* De weerbaarheidsronde: de tweede handtekening en de schaduwteller. */
   require('./idemsleutels-weerbaarheid').SLEUTELS,
   require('./idemsleutels-aankomst').SLEUTELS,
-  /* RTG Move: drie lezende POST-routes. Waarom `leest` en niet
-     `zelfdeVerzoek` staat in de kop van dat bestand -- een tweede weging
-     hoort het antwoord van NU te krijgen. */
+  require('./idemsleutels-inrichting').SLEUTELS,
+  /* RTG Move: drie lezende POST-routes; het waarom staat in dat bestand. */
   require('./idemsleutels-move').SLEUTELS,
   /* De kaartkeuze van een lid: een lezende route en twee die in EEN eigen
      collectie schrijven. Zie de kop van dat bestand voor waarom de dubbeling

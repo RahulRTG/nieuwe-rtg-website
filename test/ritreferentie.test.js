@@ -24,7 +24,7 @@ function proef(t, reeks) {
     rekLid: c => 'lid:' + c, rekPartner: c => 'partner:' + c, saldoVan, boekAsync,
     metIdem: require('../server/lib/idem')({ d: () => db.data, save, bijeen, naam: 'payIdem', duurzaam: true }),
     zorgSaldo: async () => ({ ok: true }), seintje() {}, MIN_CENTEN: 1, MAX_CENTEN: 500000 }));
-  const zaak = { code: 'TAXI', name: 'Testvervoerder', type: 'taxi', settings: {} };
+  const zaak = { code: 'TAXI', name: 'Testvervoerder', type: 'taxi', settings: { tarief: { start: 4, perKm: 2.5, minimum: 10 } } };
   const ctx = { db, save, bewerkCollectie, store: STORE, pay, crypto: { randomBytes: n => Buffer.alloc(n, reeks[Math.min(willekeur++, reeks.length - 1)]) },
     schoon, findSupplier: code => code === zaak.code ? zaak : null, optieAan: () => true,
     leeftijdVan: () => 35, geborenVan: () => '1991-01-01', liveCodename: s => s.codename,

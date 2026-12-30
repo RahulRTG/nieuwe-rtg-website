@@ -147,7 +147,7 @@
   <div><div class="ey">Thuisverhuur van lid aan lid</div><h1>RTG Thuis</h1></div>
 </header>
 <main>
-  <p class="s-15q3hty">Logeren bij leden, wereldwijd. Alle premium functies inbegrepen -- 0% servicekosten, keyless check-in, superhosts, AI-prijsadvies -- en bij elke boeking krijg je automatisch alle reisregels van het land.</p>
+  <p class="s-15q3hty">Logeren bij leden. Alle premium functies inbegrepen -- keyless check-in, superhosts, AI-prijsadvies -- en bij elke boeking krijg je automatisch alle reisregels van het land.</p>
   <div class="tabs"><button id="tabZoek" class="aan">Zoeken</button><button id="tabReizen">Mijn reizen</button><button id="tabHost">Host</button></div>
 
   <section id="secZoek">
@@ -192,7 +192,7 @@
         <label class="i-11uf7p"><input type="checkbox" id="nKeyless" checked> Keyless deurcode</label>
         <button class="knop" id="nZet">Zet live</button>
       </div>
-      <div class="s-1oe4h5s">RTG houdt 0% in; de uitbetaling staat gepland naar je RTG Rekening. Host en gast kennen elkaar als codenaam.</div>
+      <div class="s-1oe4h5s">RTG houdt 0% in en rekent verblijven nog niet af: spreek de betaling zelf af met je gast. Host en gast kennen elkaar als codenaam.</div>
     </div>
   </section>
 </main>
@@ -393,7 +393,7 @@ async function doeActie(doe, ref){
       const pad = { annuleer: '/api/thuis/annuleer', checkin: '/api/thuis/checkin', checkuit: '/api/thuis/checkuit' }[doe];
       if (!pad) return;
       const d = await api(pad, { ref });
-      meld(doe === 'annuleer' ? 'Geannuleerd; ' + d.terugPct + '% terug volgens het beleid.' : 'Gedaan.');
+      meld(doe === 'annuleer' ? 'Geannuleerd. Volgens het beleid is ' + d.terugPct + '% terug te betalen; regel dat samen, RTG boekt niets terug.' : 'Gedaan.');
     }
     laadReizen();
   } catch(e){ meld(e.message); }
@@ -412,7 +412,7 @@ async function laadBord(){
     const d = await api('/api/thuis/bord');
     $('#hBord').innerHTML =
       '<div class="r"><span class="k">Huizen live</span><span>'+d.live+' van '+d.huizen+'</span></div>'+
-      '<div class="r"><span class="k">Inkomsten (afgerond)</span><b style="color:var(--rtg-leesgoud,var(--gold));">'+euro(d.inkomstenTotaal)+'</b></div>'+
+      '<div class="r"><span class="k">Waarde van afgeronde verblijven</span><b style="color:var(--rtg-leesgoud,var(--gold));">'+euro(d.inkomstenTotaal)+'</b></div>'+
       '<div class="r"><span class="k">Bezetting komende 30 dagen</span><span>'+d.bezettingPct+'%</span></div>'+
       '<div class="r"><span class="k">Superhost</span><span>'+(d.superhost?'★ ja':'nog niet (3 verblijven, gemiddeld 4,8+)')+'</span></div>'+
       '<div style="font-size:.76rem;color:var(--soft);margin-top:0.25rem;">'+esc(d.uitbetaling)+'</div>'+

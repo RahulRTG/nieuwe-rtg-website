@@ -10,6 +10,7 @@
    niet eerder": er ligt een werkorder voor zijn deur en niemand heeft het hem
    verteld. Krijgt de gedeelde ctx plus de bedrijvenlezer uit kansen.js. */
 const { schoon } = require('../util');
+const { demoAan } = require('../demostand');
 
 module.exports = (ctx, bedrijven) => {
   const { d, save, nu, geo, obj, zkn, werk, ond, sim } = ctx;
@@ -47,12 +48,12 @@ module.exports = (ctx, bedrijven) => {
       conditie: o.conditie, eigenaar: o.eigenaar, leegMaanden: p.leeg ? maanden : 0, omgeving };
   }
 
-  /* De startvoorraad: twee lege panden, zodat de laag iets te tonen heeft. Dit
-     is demodata en dat hoort hardop te staan -- in een echte stad komt de
+  /* De startvoorraad: twee lege panden, alleen in Magnaat Test. In een echte
+     stad begint deze lijst leeg: daar komt de
      leegstand uit de aanslagen, de inschrijvingen of een schouw, en niet uit
      een aanname van de bouwer. */
   function zorgPanden() {
-    if (Object.keys(panden()).length) return;
+    if (Object.keys(panden()).length || !demoAan()) return;
     const rij = obj.zoek({ soort: 'pand' });
     if (!rij.length) return;
     for (const [i, o] of rij.slice(0, 2).entries())

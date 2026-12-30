@@ -22,11 +22,8 @@
   .app{padding:.8rem .9rem;}
   .app .cat{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--zacht);}
   .app b{display:block;margin:.2rem 0 .1rem;}
-  .app small{color:var(--zacht);font-size:.76rem;display:block;}
-  .app .rij{display:flex;align-items:baseline;gap:.5rem;margin-top:.5rem;}
-  .app s{color:var(--zacht);font-size:.76rem;}
-  .app .gratis{color:var(--accent-tekst);font-weight:700;font-size:.8rem;}
-  .app .knop{margin-left:auto;padding:.35rem .8rem;font-size:.8rem;}
+  .app summary{cursor:pointer;padding:.45rem 0;font-size:.85rem;} .app p{line-height:1.55;font-size:.9rem;margin:.3rem 0;} .app p b{font-size:.76rem;color:var(--zacht);}
+  .app .rij{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.5rem;}
   .blader{display:flex;gap:.6rem;align-items:center;justify-content:center;margin-top:.9rem;color:var(--zacht);font-size:.82rem;}
   .leeg{color:var(--zacht);font-size:.9rem;padding:.8rem 0;}
   .wijs{font-size:.8rem;color:var(--zacht);border:1px solid var(--lijn);border-radius:0;padding:.6rem .8rem;margin-bottom:.9rem;line-height:1.5;}
@@ -46,16 +43,16 @@
 <div id="balk"></div>
 <div class="wrap" role="main">
   <h1>School-Bibliotheek</h1>
-  <p class="intro" id="sbIntro">Tienduizend school-apps per leeftijdsgroep, van kleuter tot universiteit en van vmbo tot vwo. De beste uit de winkel, hier altijd gratis.</p>
-  <div class="wijs"><b>Gezond leren:</b> korte sessies, echte leerdoelen, geen reclame en geen verslavende trucjes. Slim worden gaat het best met pauzes, buiten spelen en genoeg slaap.</div>
+  <p class="intro" id="sbIntro">De lessen van RTG, per niveau en vak.</p>
+  <div class="wijs"><b>Goed om te weten:</b> RTG heeft deze lessen zelf gemaakt. Nog niet elke les is nagekeken door een vakspecialist. Klopt er iets niet, vraag het je leraar.</div>
 
   <div class="zoekrij">
     <select id="sbNiveau" class="veld" aria-label="Niveau"><option value="">Alle niveaus (voor jou)</option></select>
     <select id="sbVak" class="veld" aria-label="Vak"><option value="">Alle vakken</option></select>
   </div>
   <div class="zoekrij">
-    <input id="sbZoek" class="veld" placeholder="Zoek op naam" maxlength="60" aria-label="Zoeken">
-    <button class="knop stil" id="sbMijn" type="button">Mijn school-apps</button>
+    <input id="sbZoek" class="veld" placeholder="Zoek een onderwerp, bijvoorbeeld breuken" maxlength="60" aria-label="Zoeken">
+    <button class="knop stil" id="sbMijn" type="button">Mijn bewaarde lessen</button>
   </div>
   <div class="apps" id="sbGrid"><div class="leeg">Laden...</div></div>
   <div class="blader" id="sbBlader"></div>
@@ -77,76 +74,77 @@ const api = (pad, body) => fetch('/api/rtf/school' + pad, {
 }).then(async r => { const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || 'Er ging iets mis.'); return d; });
 
 const ST = { niveau: '', vak: '', zoek: '', pagina: 1, mijn: false };
-let GROEPEN = [];
-let GETOOND = [];   // de school-apps die nu op het scherm staan
-const euro = c => 'EUR ' + (c / 100).toFixed(2).replace('.', ',');
+let GROEPEN = [], OEFENEN = false, BEWAREN = false;
+let GETOOND = [];   // de lessen die nu op het scherm staan
+const groot = t => t.charAt(0).toUpperCase() + t.slice(1);
+const UITLEGNAAM = { eenvoudig: 'Eenvoudiger', stap: 'Stap voor stap', visueel: 'Voor je zien', praktijk: 'Uit het echte leven',
+  verhaal: 'Als verhaal', analogie: 'Vergelijking', hoger: 'Een stap verder' };
 
-/* Meenemen: de bieb kent zijn eigen model, dus geeft hij dat door in plaats
-   van de gedeelde laag de kaartjes te laten uitlezen. Je neemt mee wat je
-   ziet: deze pagina van de catalogus, of je eigen school-apps. */
-if (window.RTGUitvoer) RTGUitvoer.bron(() => {
-  if (!GETOOND.length) return null;
-  return {
-    naam: ST.mijn ? 'mijn-school-apps' : 'school-apps',
-    kolommen: ['naam', 'niveau', 'vak', 'sterren', 'versie', 'winkelwaarde'],
-    rijen: GETOOND.map(a => [a.naam, a.groepLabel, a.vak, a.sterren.toFixed(1), a.versie, euro(a.winkelwaardeCenten)])
-  };
-});
+/* Meenemen: je neemt mee wat je ziet, deze pagina of je bewaarde lessen. */
+if (window.RTGUitvoer) RTGUitvoer.bron(() => GETOOND.length ? {
+  naam: ST.mijn ? 'mijn-bewaarde-lessen' : 'schoolbibliotheek',
+  kolommen: ['les', 'niveau', 'vak', 'uitleg'],
+  rijen: GETOOND.map(a => [a.naam, a.jaar, a.vak, a.uitleg])
+} : null);
 
 async function start(){
   try {
     const d = await api('');
-    GROEPEN = d.groepen;
-    $('#sbIntro').textContent = d.totaal.toLocaleString('nl-NL') + ' school-apps (' + d.perGroep.toLocaleString('nl-NL') + ' per leeftijdsgroep), van kleuter tot universiteit en van vmbo tot vwo. Winkelwaarde samen ' + euro(d.totaleWinkelwaardeCenten) + '; hier altijd gratis.';
+    GROEPEN = d.groepen; OEFENEN = d.oefenen; BEWAREN = d.bewaren;
+    $('#sbIntro').textContent = d.totaal + ' lessen van RTG, per niveau en vak. Lees ze hier' + (OEFENEN ? ' en oefen ze in je leerpaspoort.' : '.') ;
+    $('#sbMijn').hidden = !BEWAREN;
     $('#sbNiveau').innerHTML = '<option value="">Alle niveaus (voor jou)</option>' +
-      d.groepen.map(g => '<option value="'+g.id+'">'+esc(g.label)+'</option>').join('');
+      d.groepen.map(g => '<option value="'+g.id+'">'+esc(g.label)+' ('+g.aantal+')</option>').join('');
+    ST.niveau = $('#sbNiveau').value = d.eigen;
+    // vanuit de Beroepen-Bibliotheek: zoek de les in alle niveaus die je mag zien
+    const vraag = new URLSearchParams(location.search).get('zoek');
+    if (vraag) { ST.zoek = $('#sbZoek').value = vraag.slice(0, 60); ST.niveau = $('#sbNiveau').value = ''; }
   } catch (e) { $('#sbGrid').innerHTML = '<div class="leeg">'+esc(e.message)+'</div>'; return; }
   vulVakken(); teken();
 }
 function vulVakken(){
   const g = GROEPEN.find(x => x.id === ST.niveau);
-  const vakken = g ? g.vakken : [...new Set(GROEPEN.flatMap(x => x.vakken))];
-  $('#sbVak').innerHTML = '<option value="">Alle vakken</option>' + vakken.map(v => '<option>'+esc(v)+'</option>').join('');
+  const vakken = g ? g.vakken : [...new Set(GROEPEN.flatMap(x => x.vakken))].sort();
+  $('#sbVak').innerHTML = '<option value="">Alle vakken</option>' + vakken.map(v => '<option value="'+esc(v)+'">'+esc(groot(v))+'</option>').join('');
 }
 function kaart(a, vanMij){
-  return '<div class="kaart app">'+
-    '<span class="cat">'+RTGGlyf.tekst(a.icon)+' '+esc(a.groepLabel)+' · '+esc(a.vak)+'</span>'+
-    '<b>'+esc(a.naam)+'</b>'+
-    '<small>'+a.sterren.toFixed(1)+' · versie '+esc(a.versie)+'</small>'+
-    '<div class="rij"><s>'+euro(a.winkelwaardeCenten)+'</s><span class="gratis">Gratis</span>'+
-    (vanMij ? '<button class="knop stil sweg" data-id="'+esc(a.id)+'">Opruimen</button>'
-            : '<button class="knop sin" data-id="'+esc(a.id)+'">Installeer</button>')+
+  return '<div class="kaart app"><span class="cat">'+esc(a.jaar)+' · '+esc(groot(a.vak))+'</span><b>'+esc(a.naam)+'</b>'+
+    '<details><summary>Lees de les</summary><p>'+esc(a.uitleg)+'</p>'+
+    a.anders.map(u => '<p><b>'+esc(UITLEGNAAM[u.soort] || u.soort)+'</b>'+esc(u.tekst)+'</p>').join('')+'</details>'+
+    '<div class="rij">'+
+    (OEFENEN ? '<a class="knop" href="leerpaspoort.html?doel='+encodeURIComponent(a.id)+'">'+(a.oefenbaar ? 'Oefenen' : 'Bekijk de opdracht')+'</a>' : '')+
+    (BEWAREN ? '<button type="button" class="knop stil '+(vanMij ? 'sweg' : 'sin')+'" data-id="'+esc(a.id)+'">'+(vanMij ? 'Niet meer bewaren' : 'Bewaren')+'</button>' : '')+
     '</div></div>';
 }
 async function teken(){
   const grid = $('#sbGrid'), blader = $('#sbBlader');
-  $('#sbMijn').classList.toggle('aan', ST.mijn);
+  $('#sbMijn').setAttribute('aria-pressed', String(ST.mijn));
+  $('#sbMijn').textContent = ST.mijn ? 'Alle lessen' : 'Mijn bewaarde lessen';
   try {
     const mijn = (await api('/mijn')).apps;
     const mijnIds = mijn.map(a => a.id);
+    blader.innerHTML = '';
     if (ST.mijn) {
       GETOOND = mijn;
-      grid.innerHTML = mijn.length ? mijn.map(a => kaart(a, true)).join('') : '<div class="leeg">Nog geen school-apps. Kies je niveau en vak, en druk op Installeer.</div>';
-      blader.innerHTML = '';
+      grid.innerHTML = mijn.length ? mijn.map(a => kaart(a, true)).join('') : '<div class="leeg">Je hebt nog geen lessen bewaard. Kies een niveau en vak, en druk op Bewaren.</div>';
     } else {
       const d = await api('/catalogus', { niveau: ST.niveau, vak: ST.vak, zoek: ST.zoek, pagina: ST.pagina });
-      GETOOND = d.items;
-      grid.innerHTML = d.items.length ? d.items.map(a => kaart(a, mijnIds.includes(a.id))).join('') : '<div class="leeg">Niets gevonden.</div>';
-      blader.innerHTML = d.paginas > 1
-        ? '<button class="knop stil" id="sbVorig"'+(d.pagina<=1?' disabled':'')+'>←</button>'+
-          '<span>pagina '+d.pagina.toLocaleString('nl-NL')+' van '+d.paginas.toLocaleString('nl-NL')+' · '+d.totaal.toLocaleString('nl-NL')+' apps</span>'+
-          '<button class="knop stil" id="sbVolgend"'+(d.pagina>=d.paginas?' disabled':'')+'>→</button>' : '';
+      GETOOND = d.items; ST.pagina = d.pagina;
+      grid.innerHTML = d.items.length ? d.items.map(a => kaart(a, mijnIds.includes(a.id))).join('') : '<div class="leeg">Hierover is nog geen les. Probeer een ander woord of vak.</div>';
+      if (d.paginas > 1) blader.innerHTML = '<button class="knop stil" type="button" id="sbVorig" aria-label="Vorige pagina"'+(d.pagina<=1?' disabled':'')+'>←</button>'+
+          '<span>pagina '+d.pagina+' van '+d.paginas+' · '+d.totaal+' lessen</span>'+
+          '<button class="knop stil" type="button" id="sbVolgend" aria-label="Volgende pagina"'+(d.pagina>=d.paginas?' disabled':'')+'>→</button>';
+      const blad = stap => { ST.pagina += stap; teken().then(() => $('#sbNiveau').scrollIntoView({ block: 'start' })); };
       const v = $('#sbVorig'), n = $('#sbVolgend');
-      if (v) v.addEventListener('click', () => { ST.pagina--; teken(); });
-      if (n) n.addEventListener('click', () => { ST.pagina++; teken(); });
+      if (v) v.addEventListener('click', () => blad(-1));
+      if (n) n.addEventListener('click', () => blad(1));
     }
-    grid.querySelectorAll('.sin').forEach(b => b.addEventListener('click', async () => {
+    const doe = (kies, pad) => grid.querySelectorAll(kies).forEach(b => b.addEventListener('click', async () => {
       b.disabled = true;
-      try { await api('/installeer', { id: b.dataset.id }); teken(); } catch (e) { b.disabled = false; alert(e.message); }
+      try { await api(pad, { id: b.dataset.id }); await teken(); const nu = grid.querySelector('[data-id="'+CSS.escape(b.dataset.id)+'"]'); if (nu) nu.focus(); }
+      catch (e) { b.disabled = false; alert(e.message); }
     }));
-    grid.querySelectorAll('.sweg').forEach(b => b.addEventListener('click', async () => {
-      try { await api('/weg', { id: b.dataset.id }); teken(); } catch (e) { alert(e.message); }
-    }));
+    doe('.sin', '/installeer'); doe('.sweg', '/weg');
   } catch (e) { grid.innerHTML = '<div class="leeg">'+esc(e.message)+'</div>'; }
 }
 $('#sbNiveau').addEventListener('change', () => { ST.niveau = $('#sbNiveau').value; ST.vak = ''; ST.pagina = 1; ST.mijn = false; vulVakken(); teken(); });

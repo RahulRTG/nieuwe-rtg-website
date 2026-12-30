@@ -10,6 +10,7 @@
    belastingtool (zzpBerekening) in ./zzp. */
 
 const { FISCAAL_PEILJAAR, LANDEN, FIN_CAT, ZZP } = require('./landen');
+const { demoAan } = require('../demostand');
 const { zzpBerekening } = require('./zzp');
 // welke categorie en welk percentage bij deze zaak horen -- op EEN plek, want
 // de factuur van de klant vraagt het aan dezelfde routine; zie ./tarief.js
@@ -37,11 +38,12 @@ function maakFiscaal({ db, rondEuro, btwSplit, jaargangen }) {
   }
 
   /* DE PERSONEELSKOSTEN VAN DEZE MAAND: klokuren maal het uurloon van de zaak, plus
-     lasten. Een berekening en geen loonrun (./zekerheid.js). `uurloonGezet` zegt of de
-     zaak het uurloon zelf koos; zo niet, dan rekent het huis met 16 euro. */
+     lasten. Een berekening en geen loonrun (./zekerheid.js). Zonder uurloon van de zaak
+     zijn er geen loonkosten te noemen (`uurloonGezet`); 16 euro is alleen het voorbeeld
+     van Magnaat Test. */
   function personeelskosten(s) {
     const { R } = regelsNu(tarief.landVan(s)), inMaand = inMaandVan(datumIn().slice(0, 7));
-    const gezet = Number(s.settings && s.settings.uurloon) || 0, uurloon = gezet || 16;
+    const gezet = Number(s.settings && s.settings.uurloon) || 0, uurloon = gezet || (demoAan() ? 16 : null);
     const duurUur = e => ((e.out ? new Date(e.out) : new Date()) - new Date(e.in)) / 3600000;
     const uren = (db.data.klok[s.code] || []).filter(e => inMaand(e.in)).reduce((x, e) => x + duurUur(e), 0);
     const bruto = centen(uren * uurloon);

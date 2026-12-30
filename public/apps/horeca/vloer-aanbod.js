@@ -33,9 +33,7 @@
   var D = null, na = null;
   var bieden = null;      // de wijk waarvoor de aanbiedvorm openstaat
   var getekend = null;    // voor welke wijk hij nu op het scherm staat
-  /* Half ingetypte redenen overleven een verversing. Dit scherm ververst op
-     elke duw van een collega, en een reden die daarbij wordt weggegooid, is een
-     reden die niemand meer opschrijft. */
+  // half ingetypte redenen overleven een verversing door een collega
   var redenen = {};
 
   // wat een aanbod draagt, in woorden
@@ -89,12 +87,14 @@
   function teken(d, opnieuw) {
     D = d; na = opnieuw;
 
-    /* Neem de zichtbare conceptreden ook vlak voor vervanging over. Een `input`
-       event is de gewone route, maar IME, autofill en een gelijktijdige duw
-       mogen nooit maken dat een reeds zichtbare zin bij hertekenen verdwijnt. */
+    /* Ook vlak voor het hertekenen overnemen: IME en autofill geven niet altijd
+       een `input` event, en een zichtbare zin mag nooit verdwijnen. */
     Array.prototype.forEach.call($('vVoorMij').querySelectorAll('[data-reden]'), function (i) {
       redenen[i.dataset.reden] = i.value;
     });
+    // wie midden in een zin zit, houdt ook de cursor: anders valt elke volgende letter weg
+    var bezig = document.activeElement, typt = bezig && bezig.dataset && bezig.dataset.reden
+      ? { id: bezig.dataset.reden, van: bezig.selectionStart, tot: bezig.selectionEnd } : null;
     var voor = (d.overdrachten || []).filter(function (o) { return o.voorMij; });
     $('vVoorMij').innerHTML = voor.map(function (o) {
       return '<article class="v-bod ds-horeca-werkbod"><p><b>' + esc(o.vanNaam) + '</b> biedt u ' + wat(o) +
@@ -109,6 +109,7 @@
     Array.prototype.forEach.call($('vVoorMij').querySelectorAll('[data-reden]'), function (i) {
       if (redenen[i.dataset.reden]) i.value = redenen[i.dataset.reden];
       i.addEventListener('input', function () { redenen[i.dataset.reden] = i.value; });
+      if (typt && typt.id === i.dataset.reden) { i.focus({ preventScroll: true }); i.setSelectionRange(typt.van, typt.tot); }
     });
 
     $('vAntwoord').innerHTML = (d.antwoorden || []).map(function (o) {

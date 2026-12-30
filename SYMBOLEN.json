@@ -8903,7 +8903,9 @@
     }
    ],
    "omgevingGekopieerd": false,
-   "omgeving": [],
+   "omgeving": [
+    "SANDBOX_NODE_STARTUP"
+   ],
    "onwaarneembaar": [],
    "nodeHoofdversie": 22
   }

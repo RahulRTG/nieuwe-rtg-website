@@ -7065,8 +7065,8 @@
  },
  "uitleg": "Per schrijfroute ZONDER bewakerslaag: roept de handler een bekende gezagsfunctie aan, en gebeurt dat voor het eerste antwoord? Dit is geen oordeel over de controle zelf -- alleen of er een staat. Zie de kop van scripts/handlerwacht.js voor de drie uitkomsten en waarom nietGelezen apart telt.",
  "gemeten": {
-  "zonderBewakerslaag": 708,
-  "bewaakt": 620,
+  "zonderBewakerslaag": 745,
+  "bewaakt": 657,
   "openbaarMetReden": 45,
   "eigenControle": 26,
   "sleutelDoorgegeven": 10,
@@ -7108,11 +7108,11 @@
   },
   {
    "naam": "poort",
-   "aantal": 107
+   "aantal": 108
   },
   {
    "naam": "klasVan",
-   "aantal": 77
+   "aantal": 97
   },
   {
    "naam": "familieVan",
@@ -7147,12 +7147,16 @@
    "aantal": 13
   },
   {
+   "naam": "schoolVan",
+   "aantal": 13
+  },
+  {
    "naam": "beheerVan",
    "aantal": 12
   },
   {
-   "naam": "schoolVan",
-   "aantal": 12
+   "naam": "klasLeerling",
+   "aantal": 11
   },
   {
    "naam": "viaBeheerOfDirectie",
@@ -7168,10 +7172,6 @@
   },
   {
    "naam": "praktijkMutatie -> poort",
-   "aantal": 7
-  },
-  {
-   "naam": "klasLeerling",
    "aantal": 7
   },
   {
@@ -7191,6 +7191,14 @@
    "aantal": 4
   },
   {
+   "naam": "maker -> poort",
+   "aantal": 4
+  },
+  {
+   "naam": "werk -> klasLeerling",
+   "aantal": 4
+  },
+  {
    "naam": "lidVan",
    "aantal": 3
   },
@@ -7199,11 +7207,19 @@
    "aantal": 2
   },
   {
+   "naam": "collega -> personeelVan",
+   "aantal": 2
+  },
+  {
    "naam": "wieScant",
    "aantal": 2
   },
   {
    "naam": "plaats -> klasLeerling",
+   "aantal": 1
+  },
+  {
+   "naam": "werkplek -> klasVan",
    "aantal": 1
   }
  ],

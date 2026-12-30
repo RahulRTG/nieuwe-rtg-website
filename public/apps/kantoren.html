@@ -694,6 +694,8 @@
         <span><label for="kHotVan" class="ds-presentatie-veldlabel">Van</label><input id="kHotVan" type="date"></span>
         <span><label for="kHotTot" class="ds-presentatie-veldlabel">Tot</label><input id="kHotTot" type="date"></span>
         <button class="knop stil" id="kHotBoek" type="button">Reserveer</button>
+        <span><label for="kHotAantal" class="ds-presentatie-veldlabel">Kamers van dit type</label><input id="kHotAantal" type="number" min="0" max="200" inputmode="numeric"></span>
+        <button class="knop stil" id="kHotZet" type="button">Aantal opslaan</button>
       </div>
     </div>
     </div>
@@ -1845,6 +1847,12 @@ async function laadAfdHotel(kamerId, kamerNaam){
         '<div class="s-1pv2lmv">' + esc(b.van) + ' → ' + esc(b.tot) + ' · ' + esc(b.soortNaam) + ' · ' + esc(b.voor) + '</div>').join('') + '</div>' : '') +
       '<div class="s-1e3l51k">' + esc(d.verrekening) + '</div>';
   } catch (e) { if (vak.isConnected) vak.innerHTML = '<div class="leeg">' + esc(e.message) + '</div>'; }
+  const zet = $('#kHotZet');
+  if (zet && !zet._b) { zet._b = 1; zet.addEventListener('click', async () => {
+    if ($('#kHotAantal').value === '') return meld('Vul in hoeveel kamers er zijn.');
+    try { await api('afdelingshotel/zet', { kamer: KAMER, kamerSoort: $('#kHotSoort').value, aantal: $('#kHotAantal').value });
+      $('#kHotAantal').value = ''; meld('Aantal kamers opgeslagen.'); laadAfdHotel(KAMER, ''); } catch (e) { meld(e.message); }
+  }); }
   const boek = $('#kHotBoek');
   if (boek && !boek._b) { boek._b = 1; boek.addEventListener('click', async () => {
     try { await api('afdelingshotel/boek', { kamer: KAMER, soort: $('#kHotSoort').value, voor: $('#kHotVoor').value, van: $('#kHotVan').value, tot: $('#kHotTot').value });
@@ -2099,13 +2107,13 @@ function renderWerkplaats(){
     (o.plan?werkHerkomst(o.planMeta):'')+
     wpPlan(o.plan)+
     (o.kritiek?werkHerkomst(o.kritiekMeta)+'<div class="s-ecnrp8">'+esc(o.kritiek)+'</div>':'')+
-    (o.uitgifte?'<div class="rij s-rtwe4d"><span class="ic s-1qrx1um">'+ico('sitemaker')+'</span>Live in de '+esc(o.uitgifte.plankLabel||'winkel')+' · zichtbaar in de Mall</div>':'')+
+    (o.uitgifte?'<div class="rij s-rtwe4d"><span class="ic s-1qrx1um">'+ico('sitemaker')+'</span>Gedeeld als plan in de '+esc(o.uitgifte.plankLabel||'winkel')+' · zichtbaar in de Mall</div>':'')+
     '<div class="rij s-1yz9816">'+
       '<button class="knop stil s-ohjkjq" data-wp-uit="'+o.id+'">'+(o.plan?'Opnieuw uitwerken':'Werkkaart maken')+'</button>'+
       (o.plan?'<button class="knop stil s-ohjkjq" data-wp-kri="'+o.id+'">Scherpe blik</button>':'')+
       (o.plan?(o.uitgifte
         ?'<button class="knop stil s-1lmahnq" data-wp-introk="'+o.id+'">Uit de winkel halen</button>'
-        :'<button class="knop s-ohjkjq" data-wp-pub="'+o.id+'">'+(o.doelSoort==='bieb'?'In de Bibliotheek zetten':'In de App Store zetten')+'</button>'):'')+
+        :'<button class="knop s-ohjkjq" data-wp-pub="'+o.id+'">'+(o.doelSoort==='bieb'?'Als plan in de Bibliotheek delen':'Als plan in de App Store delen')+'</button>'):'')+
       '<select class="veld s-ud560z" data-wp-status="'+o.id+'">'+opts(o)+'</select>'+
       '<span class="h-flex1"></span>'+
       '<button class="knop stil s-1lmahnq" data-wp-del="'+o.id+'">Verwijder</button>'+
@@ -2114,7 +2122,7 @@ function renderWerkplaats(){
   $('#wpLijst').querySelectorAll('[data-wp-kri]').forEach(b=>b.addEventListener('click',async()=>{ b.disabled=true; try{ const r=await api('werkplaats/kritiek',{id:b.dataset.wpKri}); vervangWp(r.item); meld(r.handmatig?'Handmatige regelcontrole klaargezet.':'Modelvoorstel voor controle bijgewerkt.'); }catch(e){ meld(e.message); b.disabled=false; } }));
   $('#wpLijst').querySelectorAll('[data-wp-status]').forEach(s=>s.addEventListener('change',async()=>{ try{ const r=await api('werkplaats/zet',{id:s.dataset.wpStatus,status:s.value}); vervangWp(r.item); }catch(e){ meld(e.message); } }));
   $('#wpLijst').querySelectorAll('[data-wp-del]').forEach(b=>b.addEventListener('click',async()=>{ try{ await api('werkplaats/verwijder',{id:b.dataset.wpDel}); WP.items=WP.items.filter(x=>x.id!==b.dataset.wpDel); renderWerkplaats(); }catch(e){ meld(e.message); } }));
-  $('#wpLijst').querySelectorAll('[data-wp-pub]').forEach(b=>b.addEventListener('click',async()=>{ b.disabled=true; b.textContent='Bezig...'; try{ const r=await api('werkplaats/publiceer',{id:b.dataset.wpPub}); vervangWp(r.item); meld('Live gezet in de '+((r.item.uitgifte&&r.item.uitgifte.plankLabel)||'winkel')+'; leden zien het in de Mall.'); }catch(e){ meld(e.message); b.disabled=false; } }));
+  $('#wpLijst').querySelectorAll('[data-wp-pub]').forEach(b=>b.addEventListener('click',async()=>{ b.disabled=true; b.textContent='Bezig...'; try{ const r=await api('werkplaats/publiceer',{id:b.dataset.wpPub}); vervangWp(r.item); meld('Als plan gedeeld in de '+((r.item.uitgifte&&r.item.uitgifte.plankLabel)||'winkel')+'; leden zien het in de Mall als plan.'); }catch(e){ meld(e.message); b.disabled=false; } }));
   $('#wpLijst').querySelectorAll('[data-wp-introk]').forEach(b=>b.addEventListener('click',async()=>{ b.disabled=true; try{ const r=await api('werkplaats/introk',{id:b.dataset.wpIntrok}); vervangWp(r.item); meld('Uit de winkel gehaald.'); }catch(e){ meld(e.message); b.disabled=false; } }));
 }
 function vervangWp(o){ if(!o||!WP) return; const i=WP.items.findIndex(x=>x.id===o.id); if(i>=0) WP.items[i]=o; else WP.items.unshift(o); renderWerkplaats(); }

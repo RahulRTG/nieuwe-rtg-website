@@ -5914,6 +5914,7 @@
      "server/kern/payroll",
      "server/kern/payroll/jaargangen",
      "server/kern/payroll/jaargangen/nl-2026.json",
+     "server/kern/payroll/jaargangen/nl-2027.json",
      "server/kern/pda",
      "server/kern/personalos",
      "server/kern/plaats",
@@ -5996,6 +5997,7 @@
      "server/middleware",
      "server/migraties",
      "server/opzet",
+     "server/opzet/data",
      "server/papieren",
      "server/pg",
      "server/pgwire",
@@ -7053,7 +7055,9 @@
      }
     ],
     "omgevingGekopieerd": true,
-    "omgeving": [],
+    "omgeving": [
+     "SANDBOX_NODE_STARTUP"
+    ],
     "onwaarneembaar": [
      "git log -1 --format=%cI",
      "node scripts/routekaart.js --json"
@@ -7065,7 +7069,7 @@
  },
  "bronnen": {
   "ROUTEBRON.json": "3fb37935b8ffa2ab",
-  "IDEMPROEF.json": "bce7d7dd2a2ffd9b",
+  "IDEMPROEF.json": "efc157569f27aec1",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "9fc436fd198d7b81",
   "VERTROUWEN.json": "a029397fcef72f91",

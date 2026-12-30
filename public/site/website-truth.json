@@ -366,26 +366,26 @@
               "name": "Cercle",
               "kind": "link",
               "route": "/apps/cercle.html",
-              "summary": "Cercle: uw besloten kring binnen de Salon.",
+              "summary": "Cercle: uw clubs, lidnummers en gastpassen op een plek.",
               "actions": [
-                "Zie wat uw kring deelt",
-                "Nodig uit wie erbij hoort",
-                "Organiseer een besloten moment"
+                "Voeg een club toe met lidnummer en dresscode",
+                "Boek een gastpas af als u iemand meeneemt",
+                "Zoek op stad waar u terecht kunt"
               ],
-              "note": "Klein houden is de kracht van een kring; kwaliteit van gezelschap boven aantal."
+              "note": "Noteer ook bij welke clubs u als gast welkom bent; daar zoekt de app dan ook in."
             },
             {
               "id": "link:entourage",
               "name": "Entourage",
               "kind": "link",
               "route": "/apps/entourage.html",
-              "summary": "Entourage: de mensen om u heen (chauffeur, oppas, staf) op één plek geregeld.",
+              "summary": "Entourage: de mensen met wie u reist, met hun documenten en voorkeuren.",
               "actions": [
-                "Zet afspraken met uw vaste mensen",
-                "Deel alleen wat zij nodig hebben",
-                "Betaal en verantwoord netjes via de app"
+                "Voeg iemand toe met dieet en voorkeuren",
+                "Zet documenten erbij met de verloopdatum",
+                "Stel een gezelschap samen en controleer wat er nog mist"
               ],
-              "note": "Duidelijke afspraken maken vaste mensen beter; de app houdt ze voor beide kanten bij."
+              "note": "Een paspoort dat bijna verloopt staat hier vanzelf bovenaan."
             },
             {
               "id": "link:rendezvous",
@@ -405,26 +405,26 @@
               "name": "Attenties",
               "kind": "link",
               "route": "/apps/attenties.html",
-              "summary": "Attenties: kleine gebaren op het juiste moment, verzorgd door uw Rechterhand.",
+              "summary": "Attenties: houd bij wie u wat gaf, en wie er bijna iets te vieren heeft.",
               "actions": [
-                "Kies een gelegenheid en een attentie",
-                "Wij verzorgen inpakken en bezorgen",
-                "Volg de status discreet in de app"
+                "Voeg een relatie toe met verjaardag, jubileum en voorkeuren",
+                "Noteer wat u gaf en bij welke gelegenheid",
+                "Kijk bij Binnenkort wie er aan de beurt is"
               ],
-              "note": "Een attentie op tijd is meer waard dan een groot gebaar te laat; de agenda helpt u herinneren."
+              "note": "RTG bestelt en bezorgt hier niets; u onthoudt het, de app helpt daarbij."
             },
             {
               "id": "link:ontdek",
               "name": "Overzicht",
               "kind": "link",
               "route": "/apps/rtg.html",
-              "summary": "RTG - Het Huis: de website van het huis als een high-end magazine op een pagina; swipe zijwaarts om te bladeren.",
+              "summary": "RTG: reizen, sociaal, leven, veilig, geld en media als zes standen van één premium leden-app.",
               "actions": [
-                "Swipe (of gebruik de pijlen) om door de bladen te bladeren",
-                "Lees per blad een tak: de passen, reizen, care, leren, cultuur, De Salon, de foundation en partners",
-                "Op het slotblad spring je naar het 3D-uitzicht of terug naar het bureaublad"
+                "Bekijk op Vandaag alleen wat aandacht vraagt",
+                "Wissel links direct tussen de zes standen",
+                "Open vanuit iedere stand de volledige specialistische werkruimte"
               ],
-              "note": "Een magazine als app: geen losse internetpagina's, alles in een pagina die je doorbladert, in de rustige huisstijl."
+              "note": "Eén voordeur verandert geen rechten: iedere onderliggende dienst houdt zijn eigen gegevenspoort en toestemming."
             },
             {
               "id": "link:commerce",
@@ -501,26 +501,26 @@
               "name": "Cellier",
               "kind": "link",
               "route": "/apps/cellier.html",
-              "summary": "Cellier: uw wijnkelder, bijgehouden en aangevuld met verstand.",
+              "summary": "Cellier: uw wijnkelder, bijgehouden per fles.",
               "actions": [
-                "Bekijk uw kelder en drinkvensters",
-                "Laat aanvullen op advies",
-                "Reserveer flessen voor een diner"
+                "Voeg een fles toe met jaargang en drinkvenster",
+                "Tik op schenken als er een open gaat",
+                "Stel de sommelier een vraag over uw kelder"
               ],
-              "note": "Het drinkvenster zegt wanneer een fles op zijn mooist is; de kelder let er voor u op."
+              "note": "Het drinkvenster vult u zelf in; de app laat zien wat nu op dronk is."
             },
             {
               "id": "link:garderobe",
               "name": "Garde-robe",
               "kind": "link",
               "route": "/apps/garderobe.html",
-              "summary": "Garde-robe: uw garderobe in beeld, met de styling van de boutieks.",
+              "summary": "Garde-robe: wat u hebt, in welke maat, en waar het hangt.",
               "actions": [
-                "Bekijk wat er hangt en wat er mist",
-                "Ontvang stylingvoorstellen van uw huizen",
-                "Laat een maat naar de paskamer brengen"
+                "Voeg een stuk toe met merk, maat en plek",
+                "Bewaar uw vaste vaklui met telefoonnummer",
+                "Stel de stylist een vraag"
               ],
-              "note": "Een garderobe die klopt is stiller dan een kast die vol is; wij letten op de gaten."
+              "note": "Wie weet wat er hangt, koopt minder dubbel."
             },
             {
               "id": "link:muziek",
@@ -556,10 +556,10 @@
               "summary": "RTG Theater: de videobibliotheek op bioscoopniveau, tot 4K zonder hercompressie.",
               "actions": [
                 "Kies een kanaal of titel",
-                "Kijk in de kwaliteit die je verbinding aankan",
+                "Kijk het originele bestand van de maker",
                 "Reageer op titels waar dat open staat"
               ],
-              "note": "Alles is vooraf goedgekeurd door het kantoor; daarom vind je hier geen ruis."
+              "note": "Een kanaal gaat pas open als een mens van het kantoor het heeft goedgekeurd."
             },
             {
               "id": "link:clips",
@@ -637,7 +637,7 @@
                 "Blader door de App- en Reis-Bibliotheek; installeren is inbegrepen",
                 "Leg mode apart of laat een maat naar de paskamer brengen"
               ],
-              "note": "De bibliotheken zijn een pas-voordeel: tienduizenden apps en een miljoen reisgidsen, zonder bijbetalen."
+              "note": "De bibliotheken horen bij je pas: je betaalt er niet voor bij."
             },
             {
               "id": "link:mijnmall",
@@ -683,10 +683,10 @@
               "name": "Logeren bij leden",
               "kind": "link",
               "route": "/apps/thuis.html",
-              "summary": "RTG Thuis: logeren bij leden, wereldwijd -- met alle premium functies gratis.",
+              "summary": "RTG Thuis: logeren bij leden, met alle premium functies gratis.",
               "actions": [
                 "Zoek een huis op plaats en datums; superhosts en toppers staan bovenaan",
-                "Boek met 0% servicekosten; bij keyless krijg je een deurcode voor self check-in",
+                "Boek een huis en zie vooraf wat het kost; bij keyless krijg je een deurcode voor self check-in",
                 "Zet je eigen huis live als host: kortingen, borg, co-hosts en gratis AI-prijsadvies"
               ],
               "note": "Bij elke boeking krijg je automatisch alle reisregels van het land mee -- visum, verkeer, alarmnummer en meer."

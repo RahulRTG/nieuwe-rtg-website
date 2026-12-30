@@ -5,11 +5,12 @@
    heeft die zij zelf beheert.
 
    Elk hotel hangt aan een kamer-id van RTG Kantoren (dezelfde afdelingen).
-   Bij het eerste bezoek staat het er: een klein, af hotel met vier
-   kamertypen, en de afdeling stelt de rest zelf in. Boekingen gaan op
+   Bij het eerste bezoek staan er vier kamertypen klaar; de afdeling vult zelf
+   in hoeveel kamers zij van elk heeft. Boekingen gaan op
    codenaam (privacy by design) en zijn nooit "betaald" -- een interne
    overnachting wordt intern verrekend, en dat zeggen we ook zo. */
 const { eigenVeld, kanSleutel } = require('./util');
+const { demoAan } = require('./demostand');
 
 module.exports = ({ db, save, crypto }) => {
   const nu = () => new Date().toISOString();
@@ -17,8 +18,7 @@ module.exports = ({ db, save, crypto }) => {
   const hotels = () => { if (!d().afdHotels || typeof d().afdHotels !== 'object') d().afdHotels = {}; return d().afdHotels; };
   const boekingen = () => { if (!Array.isArray(d().afdHotelBoekingen)) d().afdHotelBoekingen = []; return d().afdHotelBoekingen; };
 
-  /* De standaardkamers waarmee elk afdelingshotel opent. Bewust klein: een
-     afdeling die groeit, zet er zelf kamers bij. */
+  // de vier kamertypen; de aantallen gelden alleen in Magnaat Test
   const STANDAARD = [
     { soort: 'werkkamer', naam: 'Werkkamer', beschrijving: 'Eenpersoons, groot bureau, snelle lijn.', aantal: 4 },
     { soort: 'rustkamer', naam: 'Rustkamer', beschrijving: 'Verduisterd, voor wie na een nachtdienst niet meer rijdt.', aantal: 2 },
@@ -26,6 +26,7 @@ module.exports = ({ db, save, crypto }) => {
     { soort: 'gezinskamer', naam: 'Gezinskamer', beschrijving: 'Twee slaapkamers, voor wie met gezin overkomt.', aantal: 1 }
   ];
 
+  const MOTTO = 'Het huis van de afdeling: dichtbij het werk, ver van de drukte.';
   const schoonTekst = (t, n) => String(t == null ? '' : t).replace(/[<>]/g, '').trim().slice(0, n);
   const geldigeDatum = s => /^\d{4}-\d{2}-\d{2}$/.test(String(s || ''));
   const raakt = (aVan, aTot, bVan, bTot) => aVan < bTot && bVan < aTot;
@@ -37,10 +38,15 @@ module.exports = ({ db, save, crypto }) => {
     const h = hotels();
     if (!eigenVeld(h, id)) {
       h[id] = { kamer: id, naam: (kamerNaam || id) + ' Huis',
-        motto: 'Het huis van de afdeling: dichtbij het werk, ver van de drukte.',
-        kamers: STANDAARD.map((k, i) => Object.assign({ id: 'K' + (i + 1) }, k)),
+        motto: demoAan() ? MOTTO : '',
+        kamers: STANDAARD.map((k, i) => Object.assign({ id: 'K' + (i + 1) }, k, demoAan() ? {} : { aantal: 0 })),
         open: true, geopend: nu() };
       save();
+    }
+    /* Kamers die niemand heeft opgegeven bestaan niet. Een huis dat nog precies
+       het voorbeeld is en nooit is geboekt, begint buiten Magnaat Test op nul. */
+    if (!demoAan() && h[id].motto === MOTTO && h[id].kamers.every((k, i) => STANDAARD[i] && k.aantal === STANDAARD[i].aantal) && !boekingen().some(b => b.kamer === id)) {
+      h[id].motto = ''; for (const k of h[id].kamers) k.aantal = 0; save();
     }
     return h[id];
   }

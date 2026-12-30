@@ -366,6 +366,7 @@ const spoorVan = (key, naam) => ({
   vakHerinnerd: { ['A|' + naam + '|d1']: '2026-12-01' },
   vakKlantNotities: { A: { [naam]: 'Een notitie' } },
   rtmailSchrijf: { concepten: [{ id: 'c-' + key, van: adres.adresVoor('zaak', 'A'), naar: adres.adresVoor('rtg', naam), onderwerp: '', tekst: 'Een mail' }], vakken: {} },
+  prijsmeldingen: [{ id: 'pm-' + key, codenaam: naam, supplierCode: 'A', status: 'GEMELD', verschilCenten: 100, bewijs: 'Op het bord' }],
   stylingVoorstellen: [{ id: 's-' + key, supplierCode: 'A', key, codenaam: naam, bericht: 'Een voorstel' }],
   wachtlijsten: [{ id: 'w-' + key, doel: 'event:A:e1', supplierCode: 'A', key, codename: naam }],
   prijsmeldingen: [{ id: 'p-' + key, supplierCode: 'A', key, codenaam: naam, bewijs: 'Op het bord', status: 'GEMELD' }],

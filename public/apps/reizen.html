@@ -158,13 +158,13 @@
       <p class="ds-meta" aria-label="Route"><span id="ritDuur">- <small>MIN</small></span> · <span id="ritAfstand">- <small>KM</small></span></p>
       <div class="ds-velden" role="group" aria-labelledby="voertuigTitel">
         <h3 class="ds-verborgen" id="voertuigTitel">Kies uw voertuig</h3>
-        <button class="ds-keuze voertuig actief" type="button" data-voertuig="limousine" data-label="EXECUTIVE" aria-pressed="true" disabled><b>EXECUTIVE</b><span class="ds-meta">4 personen · live aanbod</span></button>
-        <button class="ds-keuze voertuig" type="button" data-voertuig="taxi" data-label="COMFORT" aria-pressed="false" disabled><b>COMFORT</b><span class="ds-meta">4 personen · live aanbod</span></button>
-        <button class="ds-keuze voertuig" type="button" data-voertuig="taxibus" data-label="VAN" aria-pressed="false" disabled><b>VAN</b><span class="ds-meta">7 personen · live aanbod</span></button>
+        <button class="ds-keuze voertuig actief" type="button" data-voertuig="limousine" data-label="EXECUTIVE" aria-pressed="true" disabled><b>EXECUTIVE</b><span class="ds-meta"><span data-pers="4">4 personen</span></span></button>
+        <button class="ds-keuze voertuig" type="button" data-voertuig="taxi" data-label="COMFORT" aria-pressed="false" disabled><b>COMFORT</b><span class="ds-meta"><span data-pers="4">4 personen</span></span></button>
+        <button class="ds-keuze voertuig" type="button" data-voertuig="taxibus" data-label="VAN" aria-pressed="false" disabled><b>VAN</b><span class="ds-meta"><span data-pers="7">7 personen</span></span></button>
       </div>
-      <p class="ds-meta">RTG-chauffeur gescreend · Prijs staat vast na aanvraag</p>
+      <p class="ds-meta">Prijs staat vast na aanvraag</p>
       <button class="ds-knop ds-knop--primair ds-knop--breed ds-taak__actie" type="submit" form="taxiForm" id="boekRit" data-ds-actie="Vraag een rit aan"><span>VRAAG EXECUTIVE AAN · PRIJS VOLGT</span></button>
-      <p class="ds-meta">Kosteloos annuleren tot vertrek chauffeur</p>
+      <p class="ds-meta">Kosteloos annuleren tot 5 minuten nadat een chauffeur aanneemt, daarna 50% van de ritprijs</p>
       <div id="lopendeRit" hidden aria-live="polite"></div>
     </div>
   </section>
@@ -367,7 +367,7 @@
 <dialog class="ds-dialoog" id="veiligDialoog" aria-labelledby="veiligTitel">
   <form method="dialog" class="ds-taak__kop">
     <p class="ds-label">RTG Bescherming</p><h2 class="ds-titel ds-titel--scherm" id="veiligTitel">Uw reis blijft van u.</h2>
-    <ul class="ds-detail__gegevens"><li class="ds-detail__gegeven">✓ Versleutelde ledensessie</li><li class="ds-detail__gegeven">✓ Gescreende vervoerders</li><li class="ds-detail__gegeven">✓ Alleen noodzakelijke ritgegevens gedeeld</li></ul>
+    <ul class="ds-detail__gegevens"><li class="ds-detail__gegeven">✓ Versleutelde ledensessie</li><li class="ds-detail__gegeven">✓ Alleen noodzakelijke ritgegevens gedeeld</li></ul>
     <div class="ds-dialoog__acties"><button class="ds-knop ds-knop--primair" value="default">Sluiten</button></div>
   </form>
 </dialog>

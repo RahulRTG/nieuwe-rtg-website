@@ -83,6 +83,7 @@ module.exports = (kern) => {
       rtmail: post.weg + post.geschoond,
       volgers: volgers.vergeet(db, key),
       winkel: winkel.vergeet(db, key, codenaam),
+      prijsmeldingen: require('../commercie/prijsmelding').maakPrijsmeldingen({ db, save }).prijsmeldingenVergeet(codenaam),
       uitjes: uitjes(key, codenaam),
       prijsmeldingen: prijzen.vergeet(key, codenaam),
       werklijst: werklijst.vergeet(db, { key, codenaam, sleutelVoor })

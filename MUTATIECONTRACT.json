@@ -23,19 +23,19 @@
   "toegangWaargenomen": {
    "AUTHENTICATED": 4696,
    "PUBLIC": 87,
-   "OBJECT_SCOPED": 838,
-   "(niet af te leiden -- vraagt een verklaring)": 42,
+   "OBJECT_SCOPED": 853,
+   "(niet af te leiden -- vraagt een verklaring)": 64,
    "SERVICE_TO_SERVICE": 15,
    "SYSTEM_INTERNAL": 1
   },
   "bewijs": {
-   "kale ronde: beschermd": 166,
-   "kale ronde: onbeschermd": 122,
-   "kale ronde: geen uitspraak": 5299,
+   "kale ronde: beschermd": 172,
+   "kale ronde: onbeschermd": 128,
+   "kale ronde: geen uitspraak": 5384,
    "niet gemeten": 92
   },
   "voorstellen": {},
-  "metingVan": "2026-12-28T12:12:30.918Z"
+  "metingVan": "2026-12-29T07:54:46.019Z"
  },
  "tegenspraken": [
   {

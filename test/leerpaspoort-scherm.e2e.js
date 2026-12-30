@@ -42,6 +42,9 @@
       kiest havo in de examenkiezer, en #examenStartKnop geeft een eerste vraag
       van tien.
 
+   6. DE STARTCHECK. Sam zegt telkens "weet ik nog niet" en krijgt een leerdoel om
+      mee te beginnen, dat daarna in zijn dagplan staat. Geen goed of fout tussendoor.
+
    DE GRENS UIT CLAUDE.md, "leren is geen wedstrijd": dit scherm toont geen
    ranglijst en geen score, en dat is hier vastgelegd waar het meetbaar is (de
    kerncijfers na het inschrijven). De progressiegrens van de spellen
@@ -268,5 +271,56 @@ test('5. de tiener van 14: havo op de ladder, en de examentraining begint',
       assert.ok((await page.evaluate(() => document.querySelector('#examenVraag').textContent)).trim().length > 0,
         'de eerste examenvraag staat op het scherm');
       assert.deepEqual(fouten, [], 'geen JS-fouten bij de examentraining: ' + fouten.join(' | '));
+    } finally { await ctx.close(); }
+  });
+
+test('6. de startcheck: van "weet ik nog niet" naar een begin in het dagplan',
+  { skip: OVERSLAAN }, async () => {
+    const { ctx, page, fouten } = await openAls(SAM);
+    try {
+      await page.goto(base + SCHERM, { waitUntil: 'domcontentloaded' });
+      await wachtTot(page, () => document.querySelectorAll('#ladderKies option').length > 1, null, { wat: 'fasen op de ladder' });
+      await page.selectOption('#ladderKies', 'havo');
+      await page.click('#inschrijfKnop');
+      await wachtOpZichtbaar(page, '#peilKaart [data-peil="rekenen"]');
+      await page.click('#peilKaart [data-peil="rekenen"]');
+      await wachtOpZichtbaar(page, '#peilVraag');
+      assert.match(await page.textContent('#peilStand'), /stap 1 van hooguit 8/);
+      for (let i = 0; i < 16 && await page.locator('#peilVraag').count(); i++) {
+        const antwoord = page.waitForResponse((r) => r.url().endsWith('/api/rtf/leerling/peiling-antwoord'));
+        await page.click('#peilKaart [data-peilantw=""]');
+        const d = await (await antwoord).json();
+        assert.ok(!('goed' in d), 'het scherm krijgt niet te horen of een antwoord goed was');
+        await wachtTot(page, (n) => n === null ? !!document.querySelector('#peilUit')
+          : (document.querySelector('#peilStand') || {}).textContent.includes('stap ' + n + ' '), d.klaar ? null : d.stap, { wat: 'de volgende stap' });
+      }
+      const uit = await page.textContent('#peilUit');
+      assert.match(uit, /Je kunt het best beginnen met/);
+      assert.match(uit, /geen bewijs of cijfer/);
+      await wachtOpTekst(page, 'Vanaf je startcheck is dit aan de beurt', { in: '#dagLijst' });
+      assert.equal(await page.locator('#peilKeuze').isVisible(), true, 'een ander vak checken kan meteen');
+      assert.deepEqual(fouten, [], 'geen JS-fouten: ' + fouten.join(' | '));
+    } finally { await ctx.close(); }
+  });
+
+test('7. van de schoolbibliotheek naar de les: lezen, bewaren en oefenen',
+  { skip: OVERSLAAN }, async () => {
+    const { ctx, page, fouten } = await openAls(MILAN);
+    try {
+      await page.goto(base + '/apps/foundation/schoolbieb.html', { waitUntil: 'domcontentloaded' });
+      await wachtOpTekst(page, 'lessen van RTG', { in: '#sbIntro' });
+      await page.fill('#sbZoek', 'breuken');
+      await wachtTot(page, () => /breuk/i.test((document.querySelector('#sbGrid .app b') || {}).textContent || ''), null, { wat: 'een les over breuken' });
+      const naam = await page.textContent('#sbGrid .app b >> nth=0');
+      await page.click('#sbGrid summary >> nth=0');
+      assert.ok((await page.innerText('#sbGrid details >> nth=0')).length > 80, 'de les staat er echt');
+      await page.click('#sbGrid .sin >> nth=0');
+      await wachtOpZichtbaar(page, '#sbGrid .sweg');
+      await page.click('#sbGrid a[href^="leerpaspoort.html?doel="] >> nth=0');
+      await wachtOpZichtbaar(page, '#lesKaart');
+      await wachtOpTekst(page, naam, { in: '#lesInhoud' });
+      await page.click('#lesOefen');
+      await wachtOpZichtbaar(page, '#oefenKaart');
+      assert.deepEqual(fouten, [], 'geen JS-fouten: ' + fouten.join(' | '));
     } finally { await ctx.close(); }
   });

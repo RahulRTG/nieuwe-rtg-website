@@ -22,7 +22,8 @@ const GENW = {
     const heen = !g.terug || r(2) === 0;
     const vraag = (heen ? g.vraag : g.terug).replace('%s', heen ? links : rechts);
     const goed = heen ? rechts : links;
-    const anderen = g.paren.filter(p => p[0] !== links).map(p => (heen ? p[1] : p[0]));
+    // wat ook goed zou zijn, is geen afleider; en geen antwoord staat er twee keer
+    const anderen = [...new Set(g.paren.filter(p => p[0] !== links && p[1] !== rechts).map(p => (heen ? p[1] : p[0])))];
     return { v: vraag, a: goed, opties: schud([goed].concat(schud(anderen).slice(0, 2))) };
   },
 

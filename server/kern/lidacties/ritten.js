@@ -1,9 +1,8 @@
 /* Lidacties (deelmodule): ritten: vraagRitVoor (slimme offerte op afstand
-   en tarief, leeftijdsgrens voor jets/helikopters, plannen vooruit, het
+   en tarief, leeftijdsgrens voor jets/helikopters, vooruit, het
    zorgprofiel voor de chauffeur) en betaalRitVoor.
-   Context komt uit kern/lidacties.js. */
+   Context: kern/lidacties.js. */
 const ritreferentie = require('./ritreferentie');
-
 const voordeel = require('../ledenvoordeel');
 module.exports = (ctx) => {
   const { db, save, crypto, schoon, PERSONAS, findSupplier, ledenPrijs, optieAan,
@@ -52,8 +51,10 @@ function vraagRitVoor(session, body) {
   let km = s.type === 'jet' ? 350 : (s.type === 'helikopter' ? 60 : 9);
   const meters = haversine(van, naar);
   if (meters != null && meters > 200) km = Math.max(1, meters / 1000);
-  const t = (s.settings && s.settings.tarief) || {};
-  const tarief = Math.round(Math.max(t.minimum || 0, (t.start || 0) + (t.perKm || 2.5) * km));
+  // geen tarief, geen prijs
+  const t = s.settings && s.settings.tarief;
+  if (!t) return { status: 409, error: s.name + ' heeft nog geen tarief ingesteld, dus een rit aanvragen kan nog niet.' };
+  const tarief = Math.round(Math.max(t.minimum || 0, (t.start || 0) + (t.perKm || 0) * km));
   const quote = voordeel.prijsVoorLid(s, tarief);
   const ref = ritreferentie(db.data.rides, crypto);
   if (!ref) return { status: 503, error: 'Een unieke ritaanvraag maken lukt nu niet. Probeer het opnieuw.' };

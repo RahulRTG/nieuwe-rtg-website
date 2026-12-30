@@ -4,17 +4,17 @@
 
 module.exports = ({
   'POST /api/member/doe/eap/prepare':
-    'een nieuwe intentie krijgt een eigen duurzame EAP-binding; geen oud akkoord hergebruiken',
+    'nieuwe intentie, eigen duurzame binding; geen oud akkoord hergebruiken',
   'POST /api/member/doe/eap/confirm':
-    'EAP beoordeelt actor, exact akkoord en toestand opnieuw; replay blijft 409, geen gecachet succes',
+    'actor en akkoord opnieuw toetsen; replay blijft 409, geen gecachet succes',
   'POST /api/member/doe/eap/status':
-    'actuele duurzame toestand en actorgrens opnieuw lezen, geen verouderd prepared- of succeeded-antwoord',
+    'actuele duurzame toestand en actorgrens opnieuw lezen',
   'POST /api/member/doe/eap/reconcile':
-    'herstel beoordeelt het actuele domeinbewijs; een oude cache-uitkomst is geen nieuw herstelbewijs',
+    'actueel domeinbewijs beoordelen; oud antwoord is geen herstelbewijs',
   'POST /api/member/doe/eap/revoke':
-    'EAP bewaart intrekking en toetst actor en toestand opnieuw; eerdere toestemming mag niet terugkeren',
+    'intrekking duurzaam bewaren; actor en toestand opnieuw toetsen',
   'POST /api/member/doe/eap/list':
-    'actuele eigen uitvoeringen lezen; ingetrokken of voltooide voorstellen mogen niet als open terugkeren',
+    'actuele eigen uitvoeringen lezen; geen oude open voorstellen herhalen',
   'POST /api/webhooks/storingen':
     'eigen duurzame SQLite-deduplicatie op de ondertekende event-id en bodyhash, over processen en herstarts; ' +
     'de ontvanger beslist opnieuw over 200, 409 of opslagfout, een generieke antwoordcache mag dat bewijs niet vervangen',

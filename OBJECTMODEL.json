@@ -2,16 +2,16 @@
   "uitleg": "Gemeten met scripts/objectmodel.js; de vraag en de methode staan in de kop van dat bestand en in DEVELOPERCLOUD.md par. 2. Een gedeelde NAAM is geen gedeelde BETEKENIS: dit wijst kandidaten aan, een mens beslist.",
   "vastgelegd": "2026-12-30",
   "gemeten": {
-    "bestanden": 3899,
-    "vormen": 2422,
-    "velden": 3180,
-    "modules": 1299,
-    "domeinen": 396,
-    "envelopDrempel": 24,
+    "bestanden": 3977,
+    "vormen": 2465,
+    "velden": 3217,
+    "modules": 1325,
+    "domeinen": 402,
+    "envelopDrempel": 25,
     "envelop": 35,
-    "veldenDomeineigen": 2103,
-    "veldenGedeeldVanafVier": 359,
-    "gelijkendeVormparen": 90
+    "veldenDomeineigen": 2127,
+    "veldenGedeeldVanafVier": 369,
+    "gelijkendeVormparen": 95
   },
   "envelop": [
     "aantal",
@@ -23,18 +23,18 @@
     "datum",
     "doel",
     "door",
-    "eigenaar",
     "gemaakt",
     "id",
+    "key",
     "label",
     "naam",
     "naar",
     "notitie",
     "ok",
-    "omschrijving",
     "prijs",
     "reden",
     "ref",
+    "sinds",
     "soort",
     "stand",
     "status",
@@ -52,6 +52,30 @@
   ],
   "gedeeld": [
     {
+      "veld": "omschrijving",
+      "domeinen": 24,
+      "waar": [
+        "bedrijf",
+        "kern/bank",
+        "kern/commercie",
+        "kern/ervaring",
+        "kern/horeca",
+        "kern/kosten"
+      ]
+    },
+    {
+      "veld": "eigenaar",
+      "domeinen": 24,
+      "waar": [
+        "bedrijf",
+        "kern/bedrijfsmaat",
+        "kern/bureau",
+        "kern/command",
+        "kern/creator-groei",
+        "kern/festival"
+      ]
+    },
+    {
       "veld": "versie",
       "domeinen": 23,
       "waar": [
@@ -64,30 +88,6 @@
       ]
     },
     {
-      "veld": "sinds",
-      "domeinen": 22,
-      "waar": [
-        "bedrijf",
-        "kern/afdelingen",
-        "kern/care",
-        "kern/clubs",
-        "kern/command",
-        "kern/commercie"
-      ]
-    },
-    {
-      "veld": "key",
-      "domeinen": 22,
-      "waar": [
-        "kern/appstore",
-        "kern/assets",
-        "kern/care",
-        "kern/commercie",
-        "kern/ervaring",
-        "kern/gemeente"
-      ]
-    },
-    {
       "veld": "categorie",
       "domeinen": 21,
       "waar": [
@@ -97,6 +97,30 @@
         "kern/command",
         "kern/democratie",
         "kern/geloofbieb"
+      ]
+    },
+    {
+      "veld": "bewijs",
+      "domeinen": 20,
+      "waar": [
+        "kern/aanmeldingen",
+        "kern/bedrijfsmaat",
+        "kern/betaalwaarheid",
+        "kern/command",
+        "kern/commercie",
+        "kern/horeca"
+      ]
+    },
+    {
+      "veld": "zaak",
+      "domeinen": 20,
+      "waar": [
+        "kern/appstore",
+        "kern/avond",
+        "kern/bestemmingsaanbod",
+        "kern/bureau",
+        "kern/commerce",
+        "kern/concern"
       ]
     },
     {
@@ -160,15 +184,15 @@
       ]
     },
     {
-      "veld": "bewijs",
-      "domeinen": 19,
+      "veld": "toelichting",
+      "domeinen": 18,
       "waar": [
-        "kern/bedrijfsmaat",
-        "kern/betaalwaarheid",
-        "kern/command",
-        "kern/commercie",
-        "kern/horeca",
-        "kern/invoer-bevestiging"
+        "bedrijf",
+        "kern/aankoop",
+        "kern/carriereledger",
+        "kern/commerce",
+        "kern/genootschap",
+        "kern/koppel"
       ]
     },
     {
@@ -181,18 +205,6 @@
         "kern/bureau",
         "kern/carriereledger",
         "kern/comm"
-      ]
-    },
-    {
-      "veld": "zaak",
-      "domeinen": 18,
-      "waar": [
-        "kern/appstore",
-        "kern/avond",
-        "kern/bestemmingsaanbod",
-        "kern/bureau",
-        "kern/commerce",
-        "kern/eten"
       ]
     },
     {
@@ -217,6 +229,30 @@
         "kern/festival",
         "kern/foundationregistratie-register",
         "kern/labfonds"
+      ]
+    },
+    {
+      "veld": "waar",
+      "domeinen": 17,
+      "waar": [
+        "bedrijf",
+        "kern/aankoop",
+        "kern/afdelingen",
+        "kern/antivirus",
+        "kern/assets",
+        "kern/boerderij"
+      ]
+    },
+    {
+      "veld": "besluit",
+      "domeinen": 17,
+      "waar": [
+        "kern/aanmeldingen",
+        "kern/appstore",
+        "kern/bankingos",
+        "kern/command",
+        "kern/commerce",
+        "kern/commercie"
       ]
     },
     {
@@ -256,14 +292,26 @@
       ]
     },
     {
-      "veld": "toelichting",
-      "domeinen": 17,
+      "veld": "nummer",
+      "domeinen": 16,
       "waar": [
         "bedrijf",
-        "kern/carriereledger",
-        "kern/commerce",
-        "kern/genootschap",
-        "kern/koppel",
+        "kern/aankoop",
+        "kern/aanmeldingen",
+        "kern/appstore",
+        "kern/bank",
+        "kern/bankingos"
+      ]
+    },
+    {
+      "veld": "wanneer",
+      "domeinen": 16,
+      "waar": [
+        "kern/aankoop",
+        "kern/checklijst",
+        "kern/defensie",
+        "kern/eten",
+        "kern/hulpdienst",
         "kern/levenslijn"
       ]
     },
@@ -289,18 +337,6 @@
         "kern/klok",
         "kern/lidboard",
         "kern/luchthaven"
-      ]
-    },
-    {
-      "veld": "waar",
-      "domeinen": 16,
-      "waar": [
-        "bedrijf",
-        "kern/afdelingen",
-        "kern/antivirus",
-        "kern/assets",
-        "kern/boerderij",
-        "kern/bureau"
       ]
     },
     {
@@ -340,27 +376,27 @@
       ]
     },
     {
-      "veld": "kanaal",
+      "veld": "grond",
       "domeinen": 16,
       "waar": [
-        "bedrijf",
-        "kern/concern",
-        "kern/envelop",
+        "kern/commerce",
+        "kern/connect",
+        "kern/economie",
         "kern/eten",
-        "kern/facturatie",
+        "kern/factuurcorrectie",
         "kern/horeca"
       ]
     },
     {
-      "veld": "besluit",
-      "domeinen": 15,
+      "veld": "dagen",
+      "domeinen": 16,
       "waar": [
-        "kern/aanmeldingen",
-        "kern/appstore",
-        "kern/bankingos",
-        "kern/command",
-        "kern/commerce",
-        "kern/commercie"
+        "bedrijf",
+        "kern/festival",
+        "kern/gewoonten",
+        "kern/klok",
+        "kern/ledenbalie-klacht",
+        "kern/levensgraaf"
       ]
     },
     {
@@ -472,18 +508,6 @@
       ]
     },
     {
-      "veld": "grond",
-      "domeinen": 15,
-      "waar": [
-        "kern/commerce",
-        "kern/connect",
-        "kern/economie",
-        "kern/factuurcorrectie",
-        "kern/horeca",
-        "kern/identiteit"
-      ]
-    },
-    {
       "veld": "land",
       "domeinen": 15,
       "waar": [
@@ -496,39 +520,15 @@
       ]
     },
     {
-      "veld": "regels",
-      "domeinen": 14,
+      "veld": "kanaal",
+      "domeinen": 15,
       "waar": [
         "bedrijf",
-        "kern/agent",
-        "kern/commerce",
+        "kern/concern",
+        "kern/envelop",
+        "kern/eten",
         "kern/facturatie",
-        "kern/gast",
-        "kern/genootschap"
-      ]
-    },
-    {
-      "veld": "sleutel",
-      "domeinen": 14,
-      "waar": [
-        "kern/appstore",
-        "kern/commerce",
-        "kern/commercie",
-        "kern/concern",
-        "kern/isolatie",
-        "kern/magnaat-capabilities"
-      ]
-    },
-    {
-      "veld": "actief",
-      "domeinen": 14,
-      "waar": [
-        "kern/appstore",
-        "kern/bank",
-        "kern/beveiliging",
-        "kern/command",
-        "kern/concern",
-        "kern/leerhuis"
+        "kern/horeca"
       ]
     }
   ],
@@ -1109,16 +1109,16 @@
     },
     {
       "gelijkenis": 0.83,
-      "a": "server/kern/fiscaal/herkomst.js",
-      "b": "server/kern/payroll/herkomst.js",
-      "domeinA": "kern/fiscaal",
-      "domeinB": "kern/payroll",
+      "a": "server/kern/eten/stoppen.js",
+      "b": "server/kern/horeca/correctie.js",
+      "domeinA": "kern/eten",
+      "domeinB": "kern/horeca",
       "gedeeld": [
-        "herbouwd",
-        "ingediend",
-        "periode",
-        "uitslag",
-        "verschilCenten"
+        "grond",
+        "grondLabel",
+        "meldingVan",
+        "regelId",
+        "teruggave"
       ]
     }
   ]

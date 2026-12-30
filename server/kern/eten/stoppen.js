@@ -39,15 +39,18 @@ module.exports = ({ horeca, save, werkStaat, voorraad, bezorglaag, korting, zaak
     .filter(t => t.betalingId === b.id && LOPEND.has(t.stand)));
   const rechten = rek => rijen(rek.correcties).filter(c => c.teruggave && openRecht(rek, c) > 0);
 
+  const TERUGWEG = 'Dit bedrag gaat terug langs de weg waarlangs het binnenkwam.';
+  const gestopt = (naam, reden, centen, wie) => ({ id: horeca.id(4), regelId: null, naam, aantal: 1, heleBestelling: true,
+    grond: 'gestopt', grondLabel: 'Bestelling gestopt', meldingVan: 'zaak', reden, centen,
+    stand: null, door: wie, at: horeca.nu(), teruggave: null });
+
   function heleCorrectie(rek, { reden, wie }) {
     const voor = horeca.totaal(rek), over = Math.max(0, voor.betaald - voor.teBetalen);
-    const c = { id: horeca.id(4), regelId: null, naam: 'Hele bestelling', aantal: 1, heleBestelling: true,
-      grond: 'gestopt', grondLabel: 'Bestelling gestopt', meldingVan: 'zaak', reden, centen: voor.teBetalen,
-      stand: null, door: wie, at: horeca.nu(), teruggave: null };
+    const c = gestopt('Hele bestelling', reden, voor.teBetalen, wie);
     for (const r of rijen(rek.regels)) { r.vrijAt = null; if (!r.gecorrigeerd) r.gecorrigeerd = c; }
     rek.fooiCenten = 0; rek.verdeling = null;
     const teveel = Math.max(0, voor.betaald) - over;
-    if (teveel > 0) c.teruggave = { centen: teveel, uitgevoerd: false, let: 'Dit bedrag gaat terug langs de weg waarlangs het binnenkwam.' };
+    if (teveel > 0) c.teruggave = { centen: teveel, uitgevoerd: false, let: TERUGWEG };
     (rek.correcties = rijen(rek.correcties)).push(c);
   }
 
@@ -111,10 +114,9 @@ module.exports = ({ horeca, save, werkStaat, voorraad, bezorglaag, korting, zaak
 
   /* Een betaling die pas binnenkwam NADAT de bestelling stopte: het hele bedrag gaat terug. */
   function laatGeld(rek, betaling) {
-    (rek.correcties = rijen(rek.correcties)).push({ id: horeca.id(4), regelId: null, naam: 'Betaling na annulering', aantal: 1,
-      heleBestelling: true, grond: 'gestopt', grondLabel: 'Bestelling gestopt', meldingVan: 'zaak', reden: 'De betaling kwam binnen nadat de bestelling was gestopt.',
-      centen: betaling.centen, stand: null, door: 'systeem', at: horeca.nu(),
-      teruggave: { centen: betaling.centen, uitgevoerd: false, let: 'Dit bedrag gaat terug langs de weg waarlangs het binnenkwam.' } });
+    const c = gestopt('Betaling na annulering', 'De betaling kwam binnen nadat de bestelling was gestopt.', betaling.centen, 'systeem');
+    c.teruggave = { centen: betaling.centen, uitgevoerd: false, let: TERUGWEG };
+    (rek.correcties = rijen(rek.correcties)).push(c);
   }
 
   const terugOpen = rek => rek.status === 'geannuleerd' && (rechten(rek).length > 0 ||

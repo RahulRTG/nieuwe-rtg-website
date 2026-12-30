@@ -15,16 +15,17 @@ module.exports = (ctx) => {
     const s = (db.data.suppliers || []).find(x => x && x.code === String(code || ''));
     if (!s) return [];
     const uit = [], caps = db.capsVan(s) || [];
-    const erbij = (soort, weg, r) => uit.push({ soort, id: String(r.id), naam: String(r.naam || '').slice(0, 140), centen: r.centen || null,
-      eenheid: r.eenheid || null, uitverkocht: !!r.uitverkocht, pagina: pagina(weg, s, r.id) });
-    if (caps.includes('menu')) for (const m of haalZaakKaart(s.code)) erbij('gerecht', '/apps/bestellen.html', m);
+    // een rij uit de zaak zelf: soort, pagina, id, naam, bedrag, en wat er verder bij hoort
+    const erbij = (soort, weg, id, naam, bedrag, eenheid, op) => uit.push({ soort, leverancier: s.code, id: String(id), naam: String(naam || '').slice(0, 140),
+      centen: bedrag || null, eenheid: eenheid || null, uitverkocht: !!op, pagina: pagina(weg, s, id) });
+    if (caps.includes('menu')) for (const m of haalZaakKaart(s.code)) erbij('gerecht', '/apps/bestellen.html', m.id, m.naam, m.centen, m.eenheid, m.uitverkocht);
     if (verborgen(s)) return uit;   // staat niet in de Mall, dus daar valt niets te bestellen
     if (isBoer(s)) for (const p of (s.boerderij && s.boerderij.producten) || [])
-      if (prijsCenten(p.prijs)) erbij('oogst', '/apps/mall.html', { id: p.id, naam: p.naam, centen: prijsCenten(p.prijs), eenheid: p.eenheid, uitverkocht: !((p.voorraad || 0) > 0) });
+      if (prijsCenten(p.prijs)) erbij('oogst', '/apps/mall.html', p.id, p.naam, prijsCenten(p.prijs), p.eenheid, !((p.voorraad || 0) > 0));
     if (isRetail(s)) for (const a of s.artikelen || [])
-      erbij('artikel', '/apps/mall.html', { id: a.id, naam: a.naam, centen: prijsCenten(a.publiekePrijs || a.price), uitverkocht: !!(ctx.stand.voorraad(a.varianten, s, a) || {}).uit });
+      erbij('artikel', '/apps/mall.html', a.id, a.naam, prijsCenten(a.publiekePrijs || a.price), null, (ctx.stand.voorraad(a.varianten, s, a) || {}).uit);
     if (caps.includes('services')) for (const d of aanbodVoorLid(s, s.services || []))
-      erbij('dienst', '/apps/mall.html', { id: d.id, naam: d.name, centen: prijsCenten(d.price), eenheid: d.duurMin ? d.duurMin + ' min' : null });
+      erbij('dienst', '/apps/mall.html', d.id, d.name, prijsCenten(d.price), d.duurMin && d.duurMin + ' min');
     return uit;
   }
 

@@ -28,7 +28,7 @@
     meld._t = setTimeout(function () { m.classList.remove('zie'); }, 3200);
   }
   function api(pad, body) {
-    return fetch('/api/supplier/handel' + pad, {
+    return fetch(pad, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + TOKEN },
       body: JSON.stringify(body || {})
@@ -58,16 +58,16 @@
   /* De knoppen per stap. De server zegt WELKE stappen mogen; hier staat alleen
      hoe ze heten en wat ze vragen. */
   var KNOP = {
-    offreren:   { tekst: 'Offerte uitbrengen', vraagt: ['prijs', 'opmerking'] },
-    gunnen:     { tekst: 'Gunnen', vraagt: [] },
-    intrekken:  { tekst: 'Intrekken', vraagt: [] },
-    plannen:    { tekst: 'Inplannen', vraagt: ['ophaalMoment', 'retourMoment'] },
-    leveren:    { tekst: 'Geleverd melden', vraagt: ['bewijs'] },
-    factureren: { tekst: 'Factureren', vraagt: ['bedrag'] },
-    betalen:    { tekst: 'Voldaan melden', vraagt: [] },
-    afkeuren:   { tekst: 'Levering afkeuren', vraagt: ['watMis', 'afkeurBedrag'] },
-    erkennen:   { tekst: 'Afkeuring erkennen', vraagt: [] },
-    betwisten:  { tekst: 'Niet erkennen', vraagt: ['antwoord'] }
+    offreren:   { tekst: 'Offerte uitbrengen', pad: '/api/supplier/handel/offreren', vraagt: ['prijs', 'opmerking'] },
+    gunnen:     { tekst: 'Gunnen', pad: '/api/supplier/handel/gunnen', vraagt: [] },
+    intrekken:  { tekst: 'Intrekken', pad: '/api/supplier/handel/intrekken', vraagt: [] },
+    plannen:    { tekst: 'Inplannen', pad: '/api/supplier/handel/plannen', vraagt: ['ophaalMoment', 'retourMoment'] },
+    leveren:    { tekst: 'Geleverd melden', pad: '/api/supplier/handel/leveren', vraagt: ['bewijs'] },
+    factureren: { tekst: 'Factureren', pad: '/api/supplier/handel/factureren', vraagt: ['bedrag'] },
+    betalen:    { tekst: 'Voldaan melden', pad: '/api/supplier/handel/betalen', vraagt: [] },
+    afkeuren:   { tekst: 'Levering afkeuren', pad: '/api/supplier/handel/afkeuren', vraagt: ['watMis', 'afkeurBedrag'] },
+    erkennen:   { tekst: 'Afkeuring erkennen', pad: '/api/supplier/handel/erkennen', vraagt: [] },
+    betwisten:  { tekst: 'Niet erkennen', pad: '/api/supplier/handel/betwisten', vraagt: ['antwoord'] }
   };
   var LABEL = {
     prijs: 'Prijs in euro', opmerking: 'Opmerking (mag leeg)', ophaalMoment: 'Ophalen wanneer',
@@ -172,7 +172,7 @@
   function bindStappen() {
     Array.prototype.forEach.call(document.querySelectorAll('[data-gun]'), function (b) {
       b.addEventListener('click', function () {
-        api('/gunnen', { id: b.dataset.gun, offerteId: b.dataset.off })
+        api(KNOP.gunnen.pad, { id: b.dataset.gun, offerteId: b.dataset.off })
           .then(function () { meld('Gegund.'); laden(); })
           .catch(function (err) { meld(err.message); });
       });
@@ -185,7 +185,7 @@
           if (inp) body[v] = inp.value;
         });
         b.disabled = true;
-        api('/' + stap, body)
+        api(KNOP[stap].pad, body)
           .then(function () { meld(KNOP[stap].tekst + ': gelukt.'); laden(); })
           .catch(function (err) { b.disabled = false; meld(err.message); });
       });
@@ -193,7 +193,7 @@
   }
 
   function laden() {
-    return api('/mijn').then(function (d) { data = d; teken(); })
+    return api('/api/supplier/handel/mijn').then(function (d) { data = d; teken(); })
       .catch(function (err) { meld(err.message); });
   }
 

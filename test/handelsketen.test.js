@@ -388,6 +388,7 @@ test('elke stap uit de levensloop heeft een endpoint, en het scherm kent geen an
   // en andersom: het scherm mag geen stap kennen die de levensloop niet heeft
   const inScherm = [...scherm.matchAll(/^\s{4}(\w+):\s*\{ tekst:/gm)].map(m => m[1]);
   assert.ok(inScherm.length >= 7, 'het scherm hoort knoppen te kennen, anders toetst dit niets');
+  for (const s of inScherm) assert.ok(new RegExp('^\\s{4}' + s + ":.*pad: '/api/supplier/handel/" + s + "'", 'm').test(scherm), s + ' roept zijn eigen route aan');
   const onbekend = inScherm.filter(s => !stappen.has(s));
   assert.deepEqual(onbekend, [], 'het scherm kent stappen die de keten niet heeft: ' + onbekend.join(', '));
 });

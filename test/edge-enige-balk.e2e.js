@@ -31,13 +31,8 @@
 
    Draait alleen waar een browser beschikbaar is. Draai: npm run e2e
 
-   genootschap.html, salon.html en pulse.html stonden hier eerder ook in, met
-   dezelfde `.rtg-suitebar`/`.rtg-social-commandbar`. Een latere ronde verving
-   hun sociale-suite-inclusie door `data-rtg-edge-bar`, dat een ANDERE, al
-   bestaande overname-weg volgt (`rtg-edge-appbar.js`, naar de casco-appslot
-   in plaats van het Adaptive-blad) -- bewaakt door `test/rtg-edge-appbar.test.js`
-   en niet door deze proef. Ze zijn hier weggehaald en niet vervangen: vonk.html
-   en sociaal.html dekken dezelfde CLAIM-selectors al.
+   Sociale schermen toetsen nu de DS-Edge en echte domeinbediening. De legacy
+   claimgrendel blijft op leverancier.html beproefd, waar die eigenaar nog draait.
    ========================================================================== */
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -48,25 +43,8 @@ const { startServer, stop, laadPlaywright, browserOpties, geenBrowser, elevateTi
 
 const pw = laadPlaywright();
 
-/* Per scherm de balk die de Edge hoort over te nemen, en een knop die daarna
-   in het blad terug moet zijn. De knoptekst is met opzet een STUK van het
-   label: die teksten zijn vertaalbaar, en een toets die op een volledige zin
-   staat, zakt bij de eerste taalronde zonder dat er iets stuk is. */
-const SCHERMEN = [
-  { pad: '/apps/comm.html', balk: '.rtg-suitebar', ook: ['.rtg-suitenav', '.rtg-intel-strip'],
-    knop: 'Salon', vrijVan: '.comm' },
-  { pad: '/apps/vonk.html', balk: '.rtg-suitebar', ook: ['.rtg-suitenav'] },
-  { pad: '/apps/sociaal.html', balk: '.rtg-social-commandbar' },
-  /* luchthaven.html en ovcontrol.html stonden hier met `.tos-opsnav`. Ze
-     staan sinds TRAVELOS-MIGRATIE.md par. 1b op het Design System: er is
-     geen tweede balk meer om te claimen, en de operatienavigatie is een rij
-     chips in het scherm zelf. Wat deze regel bewaakte (een balk naast de
-     Edge, en geen bestemming kwijt) staat voor die schermen in DS_OPERATIE
-     hieronder. */
-  /* De twee kamers staan inmiddels volledig op het DS. Hun documenttabs zijn
-     inhoudsnavigatie en blijven naast precies één DS-Edge bereikbaar; dat
-     contract staat in DS_WERKDOCUMENTEN hieronder. */
-];
+/* Sociale schermen gebruiken nu één DS-Edge en hun eigen domeinbediening. */
+const SCHERMEN = ['/apps/comm.html', '/apps/vonk.html', '/apps/sociaal.html'];
 
 /* De operatieschermen op het Design System: de Edge is daar de enige balk,
    de oude ops-navigatie bestaat niet meer, en haar vier bestemmingen staan
@@ -90,48 +68,6 @@ const VRIJ = [
      het Design System staan ze in het zoekvel bovenaan de kaart. */
   { pad: '/apps/navigatie.html', knop: 'nav.lagen button' }
 ];
-
-/* Deze functies reizen naar de BROWSER, dus ze mogen niets uit deze module
-   aanroepen: een helper die hier bestaat, bestaat daar niet. Dat kostte een
-   ronde -- `KLAAR is not defined`, en de wacht liep gewoon vijftien seconden
-   door voordat hij het zei. */
-function geclaimd(gegeven) {
-  if (!document.body || document.body.getAttribute('data-rtg-adaptive-ready') !== 'true') return false;
-  return gegeven.balken.every(sel => {
-    const el = document.querySelector(sel);
-    return el && el.classList.contains('rtg-edge-owned-bar');
-  });
-}
-
-function meet(gegeven) {
-  const zichtbaar = (el) => {
-    if (!el) return false;
-    const s = getComputedStyle(el), r = el.getBoundingClientRect();
-    return s.display !== 'none' && s.visibility !== 'hidden' && Number(s.opacity) !== 0 &&
-      r.width > 0 && r.height > 0;
-  };
-  const nogZichtbaar = gegeven.balken.filter(sel => zichtbaar(document.querySelector(sel)));
-  const top = document.querySelector('.rtg-edge-top');
-  const topOnder = top && zichtbaar(top) ? top.getBoundingClientRect().bottom : 0;
-  const vrij = gegeven.vrijVan ? document.querySelector(gegeven.vrijVan) : null;
-  return {
-    nogZichtbaar,
-    bladActies: Array.from(document.querySelectorAll('.rtg-adaptive-controls .rtg-adaptive-sheet-action'))
-      .map(b => (b.textContent || '').trim()),
-    topOnder: Math.round(topOnder),
-    vrijTop: vrij ? Math.round(vrij.getBoundingClientRect().top) : null
-  };
-}
-
-/* Het blad opent via de knop die er zelf in zit; geen gesimuleerde toestand. */
-function openBlad() {
-  const b = document.querySelector('[data-rtg-adaptive-action="context"]');
-  if (b) b.click();
-}
-const bladOpen = () => {
-  const s = document.querySelector('.rtg-adaptive-sheet');
-  return !!(s && !s.hidden && document.querySelector('.rtg-adaptive-controls'));
-};
 
 test('de Edge neemt de eigen balk van een scherm over, met knoppen en ruimte',
   { skip: geenBrowser(pw) }, async (t) => {
@@ -163,29 +99,30 @@ test('de Edge neemt de eigen balk van een scherm over, met knoppen en ruimte',
     const page = await context.newPage();
     page.on('dialog', d => d.dismiss().catch(() => {}));
 
-    for (const scherm of SCHERMEN) {
-      const gegeven = { balken: [scherm.balk].concat(scherm.ook || []), vrijVan: scherm.vrijVan || '' };
-      await t.test(scherm.pad, async () => {
-        await page.goto(base + scherm.pad, { waitUntil: 'domcontentloaded' });
-        await wachtTot(page, geclaimd, gegeven,
-          { wat: scherm.pad + ': de Edge claimt ' + gegeven.balken.join(' + ') });
-        await page.evaluate(openBlad);
-        await wachtTot(page, bladOpen, null, { wat: scherm.pad + ': het Edge-blad opent' });
-        const m = await page.evaluate(meet, gegeven);
-
-        assert.deepEqual(m.nogZichtbaar, [],
-          scherm.pad + ': de Edge heeft deze balk geclaimd en hij staat er nog: ' + m.nogZichtbaar.join(', '));
-        /* Oogsten is de andere helft: een geclaimde balk zonder enige knop in
-           het blad zou een functie hebben laten verdwijnen. */
-        assert.ok(m.bladActies.length > 0, scherm.pad + ': het Edge-blad kreeg geen enkele handeling');
-        if (scherm.knop) {
-          assert.ok(m.bladActies.some(x => x.includes(scherm.knop)),
-            scherm.pad + ': "' + scherm.knop + '" is niet geoogst. Blad: ' + m.bladActies.join(' | '));
-        }
-        if (scherm.vrijVan) {
-          assert.ok(m.vrijTop >= m.topOnder,
-            scherm.pad + ': ' + scherm.vrijVan + ' begint op ' + m.vrijTop +
-            ' en loopt daarmee onder de Edge-bovenbalk door (die eindigt op ' + m.topOnder + ')');
+    for (const pad of SCHERMEN) {
+      await t.test(pad, async () => {
+        await page.goto(base + pad, { waitUntil: 'domcontentloaded' });
+        await page.waitForSelector('.ds-edge__balk', { state: 'attached' });
+        assert.equal(await page.locator('.ds-edge__balk').count(), 1);
+        assert.equal(await page.locator('.rtg-adaptive-bar,.rtg-edge-chrome,.rtg-suitebar,.rtg-suitenav,.rtg-social-commandbar').count(), 0);
+        if (pad.includes('comm.html')) {
+          await require('./lib/persoonlijk-ds').openActie(page, 'Nieuw gesprek');
+          await page.locator('#blad').getByRole('heading', { name: 'Nieuw gesprek' }).waitFor();
+          assert.match(await page.locator('#blad').innerText(), /verbindingen|Met wie/);
+        } else if (pad.includes('sociaal.html')) {
+          const nav = page.locator('.sociaal-ruimtes');
+          for (const bestemming of ['comm', 'salon', 'genootschap', 'sociaal-prive']) {
+            assert.equal(await nav.locator('a[href="/apps/' + bestemming + '.html"]').isVisible(), true);
+          }
+          await require('./lib/persoonlijk-ds').openActie(page, 'Overzicht filteren');
+          await page.locator('#sociaalFilterMenu').waitFor();
+          await page.getByRole('menuitemradio', { name: /^Gesprekken/ }).click();
+          assert.equal(await page.locator('#sociaalFilterLabel').textContent(), 'Gesprekken');
+        } else {
+          await page.locator('.dating-gate').waitFor();
+          assert.equal(await page.locator('.dating-gate a[href="/apps/app.html"]').isVisible(), true, 'de identiteitsdeur blijft bereikbaar zonder tweede balk');
+          assert.match(await page.locator('.dating-gate').innerText(), /identiteit|verifi/i);
+          assert.equal(await page.locator('#tabs').isVisible(), false, 'geen tweede navigatiebalk');
         }
       });
     }
@@ -274,7 +211,7 @@ test('de Edge neemt de eigen balk van een scherm over, met knoppen en ruimte',
        draait. Zonder deze proef zou een grovere claimregel onopgemerkt inhoud
        wegnemen. */
     await t.test('een hero die alleen de naam draagt, blijft staan', async () => {
-      await page.goto(base + '/apps/comm.html', { waitUntil: 'domcontentloaded' });
+      await page.goto(base + '/apps/leverancier.html', { waitUntil: 'domcontentloaded' });
       await wachtTot(page, () => document.body &&
         document.body.getAttribute('data-rtg-adaptive-ready') === 'true' && !!window.RTGAdaptiveEdgeClaim, null,
         { wat: 'een scherm waarop de claim draait' });
@@ -285,11 +222,17 @@ test('de Edge neemt de eigen balk van een scherm over, met knoppen en ruimte',
         el.textContent = 'Van aankomst naar bestemming.';
         el.style.cssText = 'position:relative;display:block;height:430px';
         document.body.prepend(el);
+        const balk = document.createElement('nav');
+        balk.className = 'rtg-suitebar';
+        balk.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:48px';
+        balk.innerHTML = '<button type="button">Proefhandeling</button>';
+        document.body.appendChild(balk);
         window.RTGAdaptiveEdgeClaim.claim(document, window);
         const s = getComputedStyle(el), r = el.getBoundingClientRect();
-        return { geclaimd: el.classList.contains('rtg-edge-owned-bar'), hoogte: Math.round(r.height),
+        return { balkGeclaimd: balk.classList.contains('rtg-edge-owned-bar'), geclaimd: el.classList.contains('rtg-edge-owned-bar'), hoogte: Math.round(r.height),
           zichtbaar: s.display !== 'none' && r.height > 0 };
       });
+      assert.equal(hero.balkGeclaimd, true, 'een echte draagbare balk wordt wel geclaimd');
       assert.equal(hero.geclaimd, false, 'de Edge claimde een hero alsof het een balk was');
       assert.equal(hero.zichtbaar, true, 'de hero is van het scherm verdwenen');
       assert.ok(hero.hoogte > 200, 'de hero is geen hero meer (' + hero.hoogte + 'px); de grendel toetst niets meer');

@@ -13660,3 +13660,15 @@ Schuldreductie: vervallen selectors en kalenderafhankelijkheid. Consolidatie:
 bestaande actiehelper en echte beschikbaarheidsdeur. Retirement: alleen oude
 presentatieaannames; privacy-, toegang-, afwijzing- en bewaartoetsen blijven staan.
 Rood, diagnose en groen: `../bronnen/main-7abc-integratie/foundation-toetscontracten/manifest.json`.
+
+### Edge en venstervoorrang op de huidige DS-hosts
+
+De volledige Edge-suite slaagt 13/13, de volledige metgezelproef 1/1.
+Sociale schermen toetsen hun huidige bediening; Vonk bewaakt de identiteitsdeur.
+De legacy claim blijft op leverancier beproefd: een echte balk wordt geclaimd,
+een hero niet. Clips toetst fysieke sluitknoppen, een inerte achtergrond en
+terugkerende Rahul-bediening voor twee vensters en op telefoonmaat. De echte
+serverbronronde en de grens zonder uitvoering blijven behouden; AI staat in deze
+proef uit. Schuldreductie en retirement: oude selectors vervangen. Consolidatie:
+bestaande DS-openers en bestaande modaliteit. Bewijs (inclusief rode stappen):
+`../bronnen/main-7abc-integratie/edge-dialoog/manifest.json`.

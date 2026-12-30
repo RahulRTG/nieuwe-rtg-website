@@ -23,29 +23,33 @@ const { startServer, stopHard, letOpFouten, laadPlaywright, browserOpties, geenB
 
 const pw = laadPlaywright();
 
-const rahulStaat = () => {
-  const tab = document.querySelector('.rtg-adaptive-bar [data-rtg-adaptive-action="ai"]');
-  if (!tab) return 'geen tab';
-  return tab.hidden || !tab.getClientRects().length || getComputedStyle(tab).visibility === 'hidden' ? 'weg' : 'zichtbaar';
-};
-
-const edgeStaat = () => {
-  const balk = document.querySelector('.rtg-adaptive-bar');
-  if (!balk) return { roots: 0, balk: 'geen', venster: false };
-  const stijl = getComputedStyle(balk), r = balk.getBoundingClientRect();
-  const zichtbaar = stijl.display !== 'none' && stijl.visibility !== 'hidden' &&
-    r.width > 0 && r.height > 0 && r.top < window.innerHeight;
-  return {
-    roots: document.querySelectorAll('.rtg-edge-chrome').length,
-    balk: zichtbaar ? 'zichtbaar' : 'weg',
-    venster: document.body.hasAttribute('data-rtg-edge-venster-open')
-  };
-};
+async function bereikbaar(page) {
+  const terug = page.getByRole('button', { name: 'Sluit Rahul', exact: true });
+  if (await terug.isVisible()) await terug.click();
+  await require('./lib/edge-uit').edgeUit(page);
+  const knop = page.locator('.ds-edge [data-ds-edge="rahul"]');
+  await knop.waitFor();
+  const r = await knop.boundingBox();
+  assert.ok(r.width >= 44 && r.height >= 44, 'Rahul houdt een bereikbaar aanraakvlak');
+  assert.equal(await page.locator('.ds-edge__balk').count(), 1);
+  assert.equal(await knop.evaluate(n => !!n.closest('[inert]')), false);
+}
+async function venster(page, id, sluiten) {
+  await page.locator(id + '.open').waitFor();
+  await page.waitForFunction(() => !!document.querySelector('.ds-edge').closest('[inert]'));
+  assert.equal(await page.locator('.ds-edge__balk').count(), 1, 'hetzelfde casco blijft bestaan');
+  const knop = page.locator(sluiten);
+  await knop.scrollIntoViewIfNeeded();
+  assert.equal(await knop.evaluate(n => { const r=n.getBoundingClientRect();return n.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)); }), true, 'de sluitknop krijgt de echte tik');
+  await knop.click();
+  await page.locator(id).waitFor({ state: 'hidden' });
+  await bereikbaar(page);
+}
 
 test('de metgezel wijkt voor een venster en komt daarna terug',
   { skip: geenBrowser(pw) }, async () => {
   const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-mgzwijkt-'));
-  const { child, base } = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP } });
+  const { child, base } = await startServer({ env: { SMTP_URL: '', RTG_AI_UIT: '1', RTG_DATA_DIR: TMP } });
   let browser;
   try {
     const u = Date.now().toString().slice(-8);
@@ -73,29 +77,18 @@ test('de metgezel wijkt voor een venster en komt daarna terug',
     /* Clips, want daar kwam de melding vandaan: een blad dat onderaan opent,
        met zijn sluitknop precies op de plek van de balk. */
     await page.goto(base + '/apps/clips.html', { waitUntil: 'domcontentloaded' });
-    await page.waitForFunction(() => !!document.querySelector('.rtg-adaptive-bar [data-rtg-adaptive-action="ai"]'), null, { timeout: 20000 });
-    await page.waitForFunction(() => document.body.getAttribute('data-rtg-edge-2-rendered') === 'true',
-      null, { timeout: 20000 });
-    await page.waitForSelector('body[data-rtg-adaptive-ready="true"] .rtg-adaptive-bar');
-    await page.waitForFunction(() => { const r = document.querySelector('.rtg-adaptive-bar').getBoundingClientRect(); return r.height >= 44 && r.height <= 96 && r.top >= 0 && r.bottom <= innerHeight; });
-    // The compact Edge adapts its height; its touch target and viewport bounds stay mandatory.
-    const mouth = await page.locator('.rtg-adaptive-bar [data-rtg-adaptive-action="ai"]').boundingBox();
-    assert.ok(mouth.width >= 44 && mouth.height >= 44, 'Rahul keeps a reachable touch target');
-    assert.equal(await page.evaluate(rahulStaat), 'zichtbaar', 'in rust is de centrale Rahul-tab bereikbaar');
-    assert.deepEqual(await page.evaluate(edgeStaat), { roots: 1, balk: 'zichtbaar', venster: false },
-      'in rust staat exact het ene Edge-casco klaar');
-    const zichtbareHoofdactie = '.rtg-edge-action button ' +
-      '[data-rtg-action-copy-for="idle"][aria-hidden="false"]';
-    assert.equal(await page.locator(zichtbareHoofdactie).textContent(), 'Maak een clip',
-      'de ene onderrand neemt de hoofdhandeling van Clips over');
-    assert.equal(await page.locator('#studioOpen').isVisible(), false,
-      'de oude vaste duimstrook staat niet als tweede balk in beeld');
+    await page.waitForSelector('.ds-edge__balk', { state: 'attached' });
+    await bereikbaar(page);
+    assert.equal(await page.locator('#studioOpen').evaluate(n => { for(; n; n=n.parentElement) if(['fixed','sticky'].includes(getComputedStyle(n).position)) return true; return false; }), false,
+      'de inline hoofdhandeling vormt geen tweede vaste duimstrook');
 
     /* De enterprise-workspace wordt bewust als kleine vervolgmodule geladen.
        Bewaak dat die opsplitsing niet alleen compileert, maar ook echt landt
        en beide veilige voorbereidingsknoppen blijft bedienen. */
     await page.waitForSelector('.rtg-one [data-one-decision]', { state: 'attached', timeout: 10000 });
     await require('./helper').edgeRahul(page);
+    await page.getByRole('textbox', { name: 'Vraag Rahul', exact: true }).fill('Wat zie je op dit scherm?');
+    await page.getByRole('textbox', { name: 'Vraag Rahul', exact: true }).press('Enter');
     await page.waitForSelector('[data-build-plan]:visible');
 
     /* HIER STOND EEN VASTGEPINDE DECORTEKST, en dat is precies waarom deze
@@ -137,58 +130,19 @@ test('de metgezel wijkt voor een venster en komt daarna terug',
       'zonder wachtend voorstel claimt de interface geen uitvoering');
 
     await page.click('.rtg-command-close');
-    assert.equal(await page.evaluate(rahulStaat), 'zichtbaar', 'na de workspace blijft de tab bereikbaar');
+    await bereikbaar(page);
 
-    // het blad openen zoals een lid dat doet
-    await require('./helper').edgeActies(page);
-    await page.click('.rtg-edge-action button');
-    await page.waitForSelector('#studio.open', { timeout: 5000 });
-    await page.waitForFunction(() => getComputedStyle(document.querySelector('.rtg-adaptive-bar [data-rtg-adaptive-action="ai"]')).visibility === 'hidden', null, { timeout: 5000 });
-    await page.waitForFunction(() => document.body.hasAttribute('data-rtg-edge-venster-open'), null, { timeout: 5000 });
-    assert.equal(await page.evaluate(rahulStaat), 'weg', 'het geopende venster krijgt voorrang op Rahul');
-    assert.deepEqual(await page.evaluate(edgeStaat), { roots: 1, balk: 'weg', venster: true },
-      'dezelfde Edge wijkt tijdelijk voor het venster');
+    await require('./lib/persoonlijk-ds').openActie(page, 'Clipstudio openen');
+    await venster(page, '#studio', '#studioDicht');
 
-    /* En de knop die hier het hele geval aanwees: zonder de reparatie zit hij
-       onder de balk en meldt Playwright "intercepts pointer events". */
-    await page.click('#studioDicht', { timeout: 10000 });
-    await page.waitForFunction(() => !document.querySelector('#studio').classList.contains('open'), null, { timeout: 5000 });
-    await page.waitForFunction(() => getComputedStyle(document.querySelector('.rtg-adaptive-bar [data-rtg-adaptive-action="ai"]')).visibility === 'visible', null, { timeout: 5000 });
-    await page.waitForFunction(() => !document.body.hasAttribute('data-rtg-edge-venster-open'), null, { timeout: 5000 });
-    assert.equal(await page.evaluate(rahulStaat), 'zichtbaar', 'en daarna is Rahul direct weer bereikbaar');
-    assert.deepEqual(await page.evaluate(edgeStaat), { roots: 1, balk: 'zichtbaar', venster: false },
-      'na sluiten komt dezelfde Edge terug');
-    await page.keyboard.press('Escape');
-
-    /* Twee keer achter elkaar, want een wijk-regel die maar een keer werkt is
-       net zo goed stuk -- en dan via een ANDER blad, zodat het niet aan dat
-       ene blad ligt. De knop staat op de kaart van de eigen clip. */
-    await page.waitForSelector('.clip .laag .knop', { timeout: 20000 });
+    // Een tweede, onafhankelijk venster moet dezelfde voorrang krijgen.
     await page.locator('.clip .laag .knop', { hasText: 'Bewerken' }).first().click();
-    await page.waitForSelector('#knipSheet.open', { timeout: 5000 });
-    await page.waitForFunction(() => getComputedStyle(document.querySelector('.rtg-adaptive-bar [data-rtg-adaptive-action="ai"]')).visibility === 'hidden', null, { timeout: 5000 });
-    await page.waitForFunction(() => document.body.hasAttribute('data-rtg-edge-venster-open'), null, { timeout: 5000 });
-    assert.equal(await page.evaluate(rahulStaat), 'weg', 'ook het tweede venster krijgt voorrang');
-    await page.click('#knipDicht');
-    await page.waitForFunction(() => !document.querySelector('#knipSheet').classList.contains('open'), null, { timeout: 5000 });
-    await page.waitForFunction(() => getComputedStyle(document.querySelector('.rtg-adaptive-bar [data-rtg-adaptive-action="ai"]')).visibility === 'visible', null, { timeout: 5000 });
-    await page.waitForFunction(() => !document.body.hasAttribute('data-rtg-edge-venster-open'), null, { timeout: 5000 });
-    assert.equal(await page.evaluate(rahulStaat), 'zichtbaar', 'en hij blijft terugkomen');
+    await venster(page, '#knipSheet', '#knipDicht');
 
-    /* Dezelfde prioriteit op telefoonmaat. Alleen de afmetingen veranderen;
-       er mag geen tweede mobiele balk worden gebouwd. */
     await page.setViewportSize({ width: 390, height: 844 });
-    assert.equal(await page.locator('#studioOpen').isVisible(), false,
-      'ook mobiel staat de oude duimstrook niet naast de Edge-onderrand');
-    await require('./helper').edgeActies(page);
-    await page.click('.rtg-edge-action button');
-    await page.waitForFunction(() => document.body.hasAttribute('data-rtg-edge-venster-open'), null, { timeout: 5000 });
-    assert.deepEqual(await page.evaluate(edgeStaat), { roots: 1, balk: 'weg', venster: true },
-      'ook mobiel wijkt het ene Edge-casco voor een venster');
-    await page.click('#studioDicht');
-    await page.waitForFunction(() => !document.body.hasAttribute('data-rtg-edge-venster-open'), null, { timeout: 5000 });
-    assert.deepEqual(await page.evaluate(edgeStaat), { roots: 1, balk: 'zichtbaar', venster: false },
-      'ook mobiel keert exact dezelfde onderrand terug');
+    assert.equal(await page.locator('#studioOpen').evaluate(n => { for(; n; n=n.parentElement) if(['fixed','sticky'].includes(getComputedStyle(n).position)) return true; return false; }), false);
+    await require('./lib/persoonlijk-ds').openActie(page, 'Clipstudio openen');
+    await venster(page, '#studio', '#studioDicht');
 
     assert.deepEqual(fouten, [], 'geen fout op de pagina');
   } finally {

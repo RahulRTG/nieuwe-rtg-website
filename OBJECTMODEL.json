@@ -2,16 +2,16 @@
   "uitleg": "Gemeten met scripts/objectmodel.js; de vraag en de methode staan in de kop van dat bestand en in DEVELOPERCLOUD.md par. 2. Een gedeelde NAAM is geen gedeelde BETEKENIS: dit wijst kandidaten aan, een mens beslist.",
   "vastgelegd": "2026-12-30",
   "gemeten": {
-    "bestanden": 3977,
-    "vormen": 2465,
-    "velden": 3217,
-    "modules": 1325,
-    "domeinen": 402,
+    "bestanden": 4014,
+    "vormen": 2478,
+    "velden": 3232,
+    "modules": 1331,
+    "domeinen": 404,
     "envelopDrempel": 25,
     "envelop": 35,
-    "veldenDomeineigen": 2127,
-    "veldenGedeeldVanafVier": 369,
-    "gelijkendeVormparen": 95
+    "veldenDomeineigen": 2135,
+    "veldenGedeeldVanafVier": 373,
+    "gelijkendeVormparen": 94
   },
   "envelop": [
     "aantal",
@@ -100,20 +100,8 @@
       ]
     },
     {
-      "veld": "bewijs",
-      "domeinen": 20,
-      "waar": [
-        "kern/aanmeldingen",
-        "kern/bedrijfsmaat",
-        "kern/betaalwaarheid",
-        "kern/command",
-        "kern/commercie",
-        "kern/horeca"
-      ]
-    },
-    {
       "veld": "zaak",
-      "domeinen": 20,
+      "domeinen": 21,
       "waar": [
         "kern/appstore",
         "kern/avond",
@@ -125,7 +113,7 @@
     },
     {
       "veld": "waarom",
-      "domeinen": 20,
+      "domeinen": 21,
       "waar": [
         "kern/bedrijfsmaat",
         "kern/bureau",
@@ -133,6 +121,18 @@
         "kern/commerce",
         "kern/commercie",
         "kern/concern"
+      ]
+    },
+    {
+      "veld": "bewijs",
+      "domeinen": 20,
+      "waar": [
+        "kern/aanmeldingen",
+        "kern/bedrijfsmaat",
+        "kern/betaalwaarheid",
+        "kern/command",
+        "kern/commercie",
+        "kern/horeca"
       ]
     },
     {
@@ -196,6 +196,18 @@
       ]
     },
     {
+      "veld": "besluit",
+      "domeinen": 18,
+      "waar": [
+        "kern/aanmeldingen",
+        "kern/appstore",
+        "kern/bankingos",
+        "kern/command",
+        "kern/commerce",
+        "kern/commercie"
+      ]
+    },
+    {
       "veld": "op",
       "domeinen": 18,
       "waar": [
@@ -241,18 +253,6 @@
         "kern/antivirus",
         "kern/assets",
         "kern/boerderij"
-      ]
-    },
-    {
-      "veld": "besluit",
-      "domeinen": 17,
-      "waar": [
-        "kern/aanmeldingen",
-        "kern/appstore",
-        "kern/bankingos",
-        "kern/command",
-        "kern/commerce",
-        "kern/commercie"
       ]
     },
     {

@@ -272,7 +272,7 @@
   </div>
 </section>
   <div class="living-feed-heading" id="feedHeading"><h2 data-i18n="living.together">Het leven, met elkaar.</h2><p class="living-sr" data-i18n="living.order">Binnen elke groep staan de nieuwste momenten bovenaan.</p></div>
-  <div id="fout" hidden></div>
+  <div id="fout" role="alert" hidden></div>
   <!-- EEN SCHERM DAT WACHT, HOORT TE ZEGGEN DAT HET WACHT.
 
        Deze regel stond er niet, en het gevolg was een zwart scherm. De hele
@@ -361,7 +361,7 @@
   var saloon = RTGSaloon.start({ api: api, fout: toon, modus: function () { return staat.modus; },
     laad: function () { staat.vanaf = 0; return laad(); } });
   saloon.zichtbaar(false);
-  var laadNummer = 0;
+  var laadNummer = 0, zoekNummer = 0, profielNummer = 0;
   var mag = function (v) { return staat.vermogens.indexOf(v) >= 0; };
 
   function toon(bericht) {
@@ -585,9 +585,32 @@
           sel.appendChild(o);
         });
         sel.addEventListener('change', function () {
+          if (sel.disabled) return;
+          sel.disabled = true;
+          rij.setAttribute('aria-busy', 'true');
           api('/profiel/zicht', { pad: v.pad, niveau: sel.value })
-            .then(function () { toon(null); })
-            .catch(function (e) { toon(e.message); });
+            .then(function (d) {
+              if (!d || d.ok !== true) throw new Error('De wijziging is niet bevestigd.');
+              if (sel.isConnected) toon(null);
+              sel.disabled = false;
+            })
+            .catch(function () {
+              /* Ook een verloren antwoord kan al opgeslagen zijn. Lees de
+                 werkelijke waarde terug; verstuur de mutatie nooit opnieuw. */
+              if (sel.isConnected) toon(RTGLivingFeed.T('privacyChecking', 'We controleren uw privacykeuze. U hoeft deze niet opnieuw op te slaan.'));
+              return api('/profiel', {}).then(function (d) {
+                var veld = Array.isArray(d.lagen) && d.lagen.flatMap(function (l) { return l.velden || []; })
+                  .find(function (x) { return x.pad === v.pad; });
+                if (!veld || !Array.isArray(d.zichtbaarheden) || d.zichtbaarheden.indexOf(veld.zicht) < 0)
+                  throw new Error('Geen bevestigde privacykeuze.');
+                sel.value = veld.zicht; sel.disabled = false;
+                if (sel.isConnected) toon(RTGLivingFeed.T('privacyRetrieved', 'Uw actuele privacykeuze is opnieuw opgehaald.'));
+              }).catch(function () {
+                /* Geen oude of gewenste waarde als bevestigde werkelijkheid. */
+                sel.selectedIndex = -1;
+                if (sel.isConnected) toon(RTGLivingFeed.T('privacyUncertain', 'Uw privacykeuze kon niet worden gecontroleerd. Open uw profiel opnieuw om de actuele keuze op te halen.'));
+              });
+            }).finally(function () { rij.removeAttribute('aria-busy'); });
         });
         rij.appendChild(sel);
         kaart.appendChild(rij);
@@ -627,11 +650,29 @@
     });
   }
 
+  function wisZoeken() {
+    zoekNummer++;
+    $('#zoekuit').textContent = '';
+    $('#zoekuit').removeAttribute('aria-busy');
+  }
+  $('#zoekq').addEventListener('input', wisZoeken);
   $('#zoekform').addEventListener('submit', function (e) {
     e.preventDefault();
+    var nummer = ++zoekNummer;
+    $('#zoekuit').textContent = RTGLivingFeed.T('searching', 'Zoeken…');
+    $('#zoekuit').setAttribute('aria-busy', 'true');
     api('/zoek', { q: $('#zoekq').value })
-      .then(function (d) { toon(null); tekenTreffers(d); })
-      .catch(function (err) { toon(err.message); });
+      .then(function (d) {
+        if (nummer !== zoekNummer) return;
+        if (!d || !Array.isArray(d.treffers)) throw new Error(RTGLivingFeed.T('searchUnavailable', 'De zoekresultaten zijn niet beschikbaar. Probeer opnieuw.'));
+        toon(null); tekenTreffers(d);
+      })
+      .catch(function (err) {
+        if (nummer !== zoekNummer) return;
+        $('#zoekuit').textContent = ''; toon(err.message);
+      }).finally(function () {
+        if (nummer === zoekNummer) $('#zoekuit').removeAttribute('aria-busy');
+      });
   });
 
   $('#homeTab').addEventListener('click', function (e) {
@@ -651,6 +692,8 @@
   /* Wisselen tussen de feed en het profiel. Bewust binnen dezelfde app: het
      profiel is een KANT van dezelfde identiteit, niet een andere plek. */
   function toonWeergave(welke) {
+    profielNummer++;
+    if (welke !== 'ontdek') wisZoeken();
     staat.weergave = welke;
     $('#feed').hidden = welke !== 'feed';
     saloon.zichtbaar(welke === 'feed' && !!token);
@@ -671,21 +714,32 @@
   $('#profielTab').addEventListener('click', function (e) {
     e.preventDefault();
     if (staat.weergave === 'profiel') { toonWeergave('feed'); return; }
+    var nummer = ++profielNummer;
     api('/profiel', {})
       .then(function (d) {
-        staat.zichtbaarheden = d.zichtbaarheden || [];
+        if (nummer !== profielNummer) return;
+        if (!d || !Array.isArray(d.lagen) || !Array.isArray(d.zichtbaarheden))
+          throw new Error(RTGLivingFeed.T('profileUnavailable', 'Uw profiel is niet beschikbaar. Probeer opnieuw.'));
+        staat.zichtbaarheden = d.zichtbaarheden;
         tekenProfiel(d.lagen || []);
         toonWeergave('profiel');
       })
-      .catch(function (err) { toon(err.message); });
+      .catch(function (err) { if (nummer === profielNummer) toon(err.message); });
   });
 
   function laad(aanvullen) {
     var nummer = ++laadNummer;
+    if (!aanvullen) {
+      staat.items = []; staat.context = null; staat.secties = [];
+      tekenLensContext();
+      $('#feed').innerHTML = '<p class="leeg">' + RTGLivingFeed.text('loading', 'Uw momenten worden geladen.') + '</p>';
+    }
+    $('#feed').setAttribute('aria-busy', 'true');
     var vraag = Object.assign({ modus: staat.modus, lens: staat.lens, vanaf: aanvullen ? staat.vanaf : 0 }, saloon.parameters());
     return api('/feed', vraag)
       .then(function (d) {
         if (nummer !== laadNummer) return;
+        if (!d || !Array.isArray(d.items)) throw new Error(RTGLivingFeed.T('momentsUnavailable', 'Uw momenten zijn niet beschikbaar. Probeer opnieuw.'));
         staat.items = aanvullen ? Array.from(new Map(staat.items.concat(d.items).map(function (i) { return [i.id, i]; })).values()) : d.items;
         saloon.ontvang(d, vraag, aanvullen);
         staat.secties = d.secties || []; staat.context = d.context || null;
@@ -693,7 +747,8 @@
         tekenLensContext();
         tekenFeed(d.meer);
       })
-      .catch(function (e) { if (nummer !== laadNummer) return; toon(e.message); if (!staat.items.length) $('#feed').innerHTML = RTGLivingFeed.welcome('error'); });
+      .catch(function (e) { if (nummer !== laadNummer) return; toon(e.message); if (!staat.items.length) $('#feed').innerHTML = RTGLivingFeed.welcome('error'); })
+      .finally(function () { if (nummer === laadNummer) $('#feed').removeAttribute('aria-busy'); });
   }
 
   function start() { return api('/state', {})

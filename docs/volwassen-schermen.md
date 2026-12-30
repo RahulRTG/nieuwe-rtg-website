@@ -4531,3 +4531,38 @@ De definitieve repositorycontrole slaagt **78/78**
 (`.review/office-check-complete.log`). De bestaande 912 verlopen
 APPWERKT-bewijzen blijven zichtbaar; onafhankelijke productie-, EAP- en
 Trust Anchor-kwalificatie zijn hiermee niet afgerond.
+
+## Wereld: actuele context en bevestigde privacy — 30 december 2026
+
+Voor de resterende migratie van `/apps/wereld.html` zijn de bestaande
+gebruikersketens aangescherpt. Een vertraagd zoekantwoord kan gewijzigde invoer
+niet meer overschrijven. Een profielantwoord dat na een andere schermkeuze
+binnenkomt, opent het profiel niet alsnog. Nieuwe wereld-/lenscontext wist de
+oude feed tijdens laden; een onvolledig antwoord wordt een herstelbare fout,
+geen lege of oude wereld.
+
+Een privacykeuze is tijdens opslag geblokkeerd. Bij een verloren of mislukt
+antwoord leest het scherm de werkelijke zichtbaarheid terug zonder de mutatie
+opnieuw te versturen. Als ook die controle niet lukt, blijft het veld geblokkeerd
+zonder een onbevestigde waarde als geldende keuze te tonen. Opnieuw openen leest
+de servertoestand. De centrale foutmelding is toegankelijk als `role="alert"`.
+
+Bewijs: `test/wereld-context.e2e.js` gebruikt een echte lokale ledenidentiteit,
+Edge-bediening, serveropslag en teruglezing. De proef houdt echte antwoorden
+vast, verliest een antwoord na daadwerkelijke opslag, simuleert bronuitval en
+controleert herstel na herladen. Samen met de twee bestaande proeven in
+`test/wereldlaag.e2e.js` slagen **3/3 browserproeven**, zonder skips.
+De profiel-, wereldlaag- en vermogenstests slagen **39/39**.
+Logs: `.review/wereld-context-browsers-final.log` en
+`.review/wereld-context-domain.log`. Build en websitebeeldcontrole slagen.
+
+Dit is een gedragsmatige afrondingsstap, geen nieuwe DS-migratie: de stand blijft
+**317/330 productroutes; 13 resterend**. De bestaande stijlen van Wereld moeten
+nog naar de centrale DS-componenten. EAP/Trust Anchor-productiekwalificatie en
+publicatie zijn niet met deze controles afgerond.
+
+Afsluiting: de eerste repositorycontrole vond één nieuwe melding buiten de
+vertaalsleutels. De melding en nieuwe herstelteksten gebruiken nu de bestaande
+taalvoorziening. De context-browserproef slaagt opnieuw; de definitieve
+repositorycontrole slaagt **78/78** (`.review/wereld-context-check-final.log`).
+De 912 verlopen APPWERKT-bewijzen blijven open. Geen merge of deployment.

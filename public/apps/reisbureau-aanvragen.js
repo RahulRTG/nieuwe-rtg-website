@@ -107,7 +107,7 @@ w.RTGReisbureauAanvragen = function (c) {
       if (doe === 'dicht') { openPaneel = null; laadMijn(); return; }
       b.disabled = true;
       try {
-        if (doe === 'betaal') { const r = await api('/api/reisbureau/betaal', { ref }); meld(r.alBetaald ? 'Deze reis was al betaald.' : 'Uw reis is betaald.'); }
+        if (doe === 'betaal') { const r = await api('/api/reisbureau/betaal', { ref }); meld(r.alBetaald ? 'Deze reis was al betaald.' : 'Betaald met RTG Pay: ' + euro(r.betaling.centen) + '.'); }
         if (doe === 'thuis') { await api('/api/reisbureau/thuis', { ref }); meld('Welkom thuis. Deze reis is afgerond.'); }
         if (doe === 'intrek') { await api('/api/reisbureau/annuleer', { ref }); meld('Aanvraag ingetrokken.'); }
         if (doe === 'wijzig') {

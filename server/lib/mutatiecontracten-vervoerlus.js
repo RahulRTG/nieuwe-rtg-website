@@ -34,7 +34,7 @@ const CONTRACTEN = {
     'supplierAuth; alleen een rit die bij deze vervoerder staat, anders 403.',
     'test/ritlus.test.js: een tweede keer geeft hetzelfde antwoord en geen tweede bericht.'),
   'POST /api/supplier/mob/terugbetaal': eens('mob.vervoerder.terugbetaal',
-    'managerOnly; alleen een eigen rit die via RTG Pay is betaald.',
+    'managerOnly; alleen een eigen rit met een geslaagde RTG Pay-betaling.',
     'test/ritlus.test.js: twee keer terugbetalen boekt een keer.'),
   'POST /api/supplier/mob/rekening/factuur': eens('mob.zakenrit.factuur',
     'managerOnly met actueel gezag; alleen eigen gereden ritten op rekening van dit bedrijf.',

@@ -9,7 +9,10 @@
    terugstorting is een APARTE gebeurtenis en telt negatief op `refundedAt`, vaak in een
    andere maand. Wie daar `paidAt` gebruikt, verandert een afgesloten maand met terugwerkende
    kracht (scripts/omzetproef.js). Zonder `refundedAt` is er geen datum voor een
-   tegenboeking: een bestelling blijft dan staan, een boeking telt niet mee.
+   tegenboeking: een bestelling blijft dan staan, een rit of boeking telt niet mee.
+
+   Bij een rit of boeking zet de annulering `paid` op false. Daarom telt hier ook wat ooit
+   betaald was en met een datum terugging; anders verdwijnt de verkoop uit de oude maand.
 
    EEN PRIJSVERSCHIL is een derde gebeurtenis: gaf de zaak een deel terug via de
    ledenprijsgarantie, dan daalt de omzet in de maand waarin zij dat betaalde. Wordt de
@@ -39,6 +42,8 @@ function* verschilposten(v, past, post) {
   }
 }
 
+const terug = v => !!(v.refunded && v.refundedAt);
+
 function* omzetposten(s, { orders, kassabonnen, ritten, boekingen }, past) {
   for (const o of orders || []) {
     if (!o || o.supplierCode !== s.code || !o.paid) continue;
@@ -54,11 +59,13 @@ function* omzetposten(s, { orders, kassabonnen, ritten, boekingen }, past) {
     else yield { at: v.at, bedrag: v.total || 0 };
   }
   for (const r of ritten || []) {
-    if (!r || r.supplierCode !== s.code || !r.paid || !past(r.paidAt || r.at)) continue;
-    yield { at: r.paidAt || r.at, cat: s.type === 'jet' ? 'jet' : 'vervoer', bedrag: r.quote || 0 };
+    if (!r || r.supplierCode !== s.code || !(r.paid || terug(r)) || (r.refunded && !r.refundedAt)) continue;
+    const cat = s.type === 'jet' ? 'jet' : 'vervoer';
+    if (past(r.paidAt || r.at)) yield { at: r.paidAt || r.at, cat, bedrag: r.quote || 0 };
+    if (terug(r) && past(r.refundedAt)) yield { at: r.refundedAt, cat, bedrag: -(r.quote || 0) };
   }
   for (const b of boekingen || []) {
-    if (!b || b.supplierCode !== s.code || !b.paid || b.deur || b.status === 'geweigerd') continue;
+    if (!b || b.supplierCode !== s.code || !(b.paid || terug(b)) || b.deur || (b.status === 'geweigerd' && !terug(b))) continue;
     if (b.refunded && !b.refundedAt) continue;
     if (past(b.paidAt || b.at)) yield { at: b.paidAt || b.at, cat: 'dienst', bedrag: b.price || 0 };
     if (b.refunded && past(b.refundedAt)) yield { at: b.refundedAt, cat: 'dienst', bedrag: -(b.price || 0) };

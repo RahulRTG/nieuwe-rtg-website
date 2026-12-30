@@ -1,5 +1,6 @@
 /* RTG GELDHERSTEL, de vier kleinere handelingen: een reis terugboeken, de
-   servicekosten innen, een mislukte bankbetaling melden en de terugstortstand. */
+   servicekosten innen, een mislukte bankbetaling melden en de terugstortstand.
+   Daaronder een telling zonder knop: oude terugbetalingen zonder creditnota. */
 (function (w, d) {
   'use strict';
   var K = w.KantoorGeld, $ = K.$, stand = '';
@@ -48,5 +49,12 @@
       if (s !== 'open' && s !== 'gesloten') throw new Error('De stand is nu niet te lezen.');
       toonStand(s); $('stortForm').hidden = false;
     }).catch(function (fout) { $('stortStand').textContent = fout.message; });
+    K.api('commercie/openstaand', {}).then(function (r) {
+      var c = r.zonderCreditnota;
+      if (!c || typeof c.aantal !== 'number') throw new Error('De telling is nu niet te lezen.');
+      $('creditStand').textContent = !c.aantal ? 'Er zijn geen oude terugbetalingen zonder creditnota.'
+        : (c.aantal === 1 ? 'Er is 1 oude terugbetaling' : 'Er zijn ' + c.aantal + ' oude terugbetalingen') + ' zonder creditnota, bij ' +
+          c.zaken + (c.zaken === 1 ? ' zaak' : ' zaken') + ', samen ' + K.euro(c.centen) + '.';
+    }).catch(function (fout) { $('creditStand').textContent = fout.message; });
   });
 })(window, document);

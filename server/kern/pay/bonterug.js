@@ -22,6 +22,10 @@ const nogTerugCenten = item => Math.max(0, (item.payBetaaldCenten || 0) - prijsv
 /* Hetzelfde voor wat lid en zaak te lezen krijgen, in euro's. */
 const nogTerugEuro = (item, euro) => Math.max(0, Math.round(euro * 100) - prijsverschilCenten(item)) / 100;
 
+/* Wat er op een terugbetaalde verkoop komt te staan. De creditnota op de factuur volgt in
+   de commerciele ronde (../commercie/verkoopcredit.js). */
+const terugVelden = op => ({ refunded: true, refundedAt: op, creditnota: { stand: 'open' } });
+
 async function bonTerug(pay, item, oms) {
   if (item.payBetaaldCenten == null) return { ok: true, overgeslagen: true };
   if (!pay || !pay.terugZaak) return { ok: true, overgeslagen: true };
@@ -42,4 +46,4 @@ async function bonTerug(pay, item, oms) {
 const terugTekst = r => (r.lidCenten > 0 ? 'Er staat \u20AC ' + (r.lidCenten / 100).toFixed(2).replace('.', ',') + ' terug op uw RTG-saldo.'
   : r.overgeslagen ? 'U heeft niet via RTG betaald; de zaak geeft het geld zelf aan u terug.' : 'Uw voordeel is teruggedraaid.');
 
-module.exports = { bonTerug, nogTerugCenten, nogTerugEuro, terugTekst };
+module.exports = { bonTerug, nogTerugCenten, nogTerugEuro, terugVelden, terugTekst };

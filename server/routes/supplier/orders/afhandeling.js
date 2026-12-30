@@ -2,7 +2,7 @@
    een bon, de orderstatusketen en de terugbetaling. Krijgt de gedeelde
    kern een keer bij het opstarten vanuit routes/supplier/orders.js. */
 const { overgang } = require('../../../kern/horeca/bezorgovergang');
-const { bonTerug, terugTekst, nogTerugEuro } = require('../../../kern/pay/bonterug');
+const { bonTerug, terugTekst, nogTerugEuro, terugVelden } = require('../../../kern/pay/bonterug');
 module.exports = (kern) => {
   const { app, broadcastSync, logActivity, managerOnly, notify, save, sectiesForOrder, sseToOffice, sseToSupplier, stationsForOrder, supplierAuth } = kern;
   const { afhaalcode } = kern.codebewijsZaak;
@@ -20,8 +20,7 @@ module.exports = (kern) => {
   const stortTerug = async (o, req, oms) => {
     const r = await bonTerug(kern.pay, o, oms);
     if (r.error) return r;
-    o.refunded = true;
-    o.refundedAt = new Date().toISOString();
+    Object.assign(o, terugVelden(new Date().toISOString()));
     o.terugbetaling = { bedrag: o.total, op: o.refundedAt, door: (req.actor && req.actor.id) || null };
     return r;
   };

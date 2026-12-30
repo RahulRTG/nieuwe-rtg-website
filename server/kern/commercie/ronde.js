@@ -141,6 +141,7 @@ function maakRonde({ fees, contracten, tegoed, verrekening, commissies, reisteru
     await stap('verrekening', verreken);
     // en de creditnota daarbij; eigen stap, want het geld wacht niet op een factuur
     await stap('prijscredit', () => (verrekening ? verrekening.crediteerPrijsverschil() : { overgeslagen: 'geen verrekening' }));
+    await stap('verkoopcredit', () => (verrekening ? verrekening.crediteerTerugbetaald() : { overgeslagen: 'geen verrekening' }));
     // zorgafspraken die op tijd zijn geannuleerd en waarvan de aanbieder te weinig saldo had (kern/care/annuleren.js)
     if (typeof zorgTerug === 'function') await stap('zorgTerug', zorgTerug);
     /* 5. De commissie op geleverde verkopen, en de teruggave na een terugbetaling. */

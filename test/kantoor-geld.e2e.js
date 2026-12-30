@@ -121,6 +121,11 @@ test('de vier andere handelingen zeggen hun uitslag', { skip }, async () => {
   assert.notEqual(await page.locator('#stortStand').textContent(), was, 'de stand op het scherm is die van de server');
 });
 
+test('oude terugbetalingen zonder creditnota staan geteld, zonder knop', { skip }, async () => {
+  await klaar('creditStand', 'Er zijn geen oude terugbetalingen zonder creditnota.');
+  assert.equal(await page.locator('#creditnotas button').count(), 0);
+});
+
 test('Rahul antwoordt vanuit de Edge, met alleen een kantoorsessie', { skip }, async () => {
   await edgeRahul(page);
   const veld = page.locator('.rtg-rahul-page form input');

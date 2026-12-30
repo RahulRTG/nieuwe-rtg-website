@@ -33,7 +33,7 @@ async function omgeving(t, antwoord, pad = PAD) {
   t.after(() => { server.closeAllConnections(); return new Promise(resolve => server.close(resolve)); });
   const { stuurRoep } = maakStuur({ crypto, app: {} });
   const lus = maakLus({ anthropic: { messages: { create: async input => antwoord(++modelCalls, input) } },
-    app: {}, classificeer, parseSubs, stuurPaden: () => [pad], stuurRoep });
+    app: {}, classificeer, parseSubs, stuurPaden: () => Array.isArray(pad) ? pad : [pad], stuurRoep });
   return { telling: () => ({ httpCalls, modelCalls }), run: (vraag = 'Lees mijn agenda') =>
     lus({ session: { key: 'modelgrens-testlid' }, socket: { localPort: server.address().port }, get: () => '' },
       { vraag, wereld: 'member' }) };
@@ -322,4 +322,25 @@ test('tegenstrijdige synthese vervangt geen bevestigd deelantwoord', async t => 
   assert.match(uit.tekst, /De bron bevat geen afspraken/);
   assert.doesNotMatch(uit.tekst, /Alles geregeld/);
   assert.deepEqual(o.telling(), { httpCalls: 1, modelCalls: 4 });
+});
+
+
+test('de lus kan een compact gewogen plan bespreken zonder betaling of leesactie uit te voeren', async t => {
+  const paden = ['/api/agenda/mijn', '/api/pay/saldo'];
+  let ontvangen;
+  const o = await omgeving(t, (n, input) => {
+    if (n === 1) return { stop_reason: 'tool_use', content: [{ type: 'tool_use', id: 'weeg', name: 'plan',
+      input: { doel: 'Bereid voor', stappen: paden.map((capability, i) => ({ id: 's' + i, capability })) } }] };
+    ontvangen = JSON.parse(input.messages.at(-1).content[0].content);
+    return tekst('Het plan staat klaar; de factuurbetaling vraagt uw bevestiging.');
+  }, paden);
+  const uit = await o.run('Bereid mijn agenda en factuurbetaling voor');
+  assert.deepEqual(o.telling(), { httpCalls: 0, modelCalls: 2 }, 'Het compacte plan moet de volgende modelbeurt bereiken.');
+  assert.notEqual(uit.onderbroken, true);
+  assert.equal(ontvangen.stappen[1].bevestigingNodig, true);
+  assert.equal(ontvangen.tweeling.verandertWerkelijkheid, false);
+  assert.match(ontvangen.modelweergave, /gedeeld geldt voor elke rij/);
+  assert.equal(uit.acties.length, 1);
+  assert.equal(uit.acties[0].pad, 'plan');
+  assert.ok(Array.isArray(uit.acties[0].plan.tweeling.scenarios[1].waarborg.invarianten));
 });

@@ -1718,3 +1718,12 @@ De tegenproeven vóór deze uitbreiding zijn bewaard in
 `.release/cure/portfolio-budget-before.tap`; de herproef staat in
 `.release/cure/portfolio-budget-tests.tap`. Dit is geen volledige kwalificatie
 van de 22 CURE-vermogens.
+
+De bestaande mutatiemotor kwalificeert de overschrijdingscontrole op `656aaea0b`
+met 54 groen, zeven rode asserties en 54 groen na herstel. De onbekendheidscontrole
+kwalificeert op `034e5a5f9` met 54 groen, vier rode asserties en 54 groen.
+Geen skips of timeouts. Beide brongebonden reeksen blijven bewaard in
+`../cure-portfolio-budget-proof/` en `../cure-portfolio-budget-unknown-proof/`.
+De eerste gecombineerde declaratie is vóór uitvoering geweigerd omdat dezelfde
+toets tweemaal voorkwam; daarop zijn afzonderlijke declaraties gebruikt.
+Dit is instrumentkwalificatie, geen onafhankelijk beheerd CURE-examen.

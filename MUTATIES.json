@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-30T05:03:50.578Z",
-    "commit": "656aaea0b",
+    "op": "2026-12-30T05:04:13.375Z",
+    "commit": "034e5a5f9",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -3266,12 +3266,12 @@
       "staat": "gezakt",
       "module": "scripts/lib/bewijsschuld-plan.js",
       "operator": "expliciete bronmutatie",
-      "gezakt": 7,
+      "gezakt": 4,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-portfolio-budget-proof/bewijsschuld-plan.test.js.evidence.json",
-        "sha256": "18fd7bb3b89b824fe32d7c75ac25407581d733f22b5a5c2c178d58ab13f15529",
-        "commit": "656aaea0b53e95a50ff5c35b6faba086b3726130",
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-portfolio-budget-unknown-proof/bewijsschuld-plan.test.js.evidence.json",
+        "sha256": "f2b1204cb4e2f85e7632ff759d3c266d5fb14362f94c84e2bc542d02ab8ee4ef",
+        "commit": "034e5a5f91b1db797460bd2bd46d1c8d658093b9",
         "sourceSha256": "6323a584a9aab654434817f17572cb769d6621479aa90630f5fd483f2afd26c9",
         "testSha256": "ee25c5e55c1432a2c3a8ac7840e64ca4796972f48932b28664d150a41cf79c36"
       }

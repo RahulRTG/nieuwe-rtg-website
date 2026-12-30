@@ -783,7 +783,7 @@ hoofdstuk van dit document.
 12. **Geen enkele externe standaard dicteert ons domeinmodel.** Edu-V, Entree,
     Edu-API, OSO: adapters eromheen, canoniek model binnen. Andersom is
     permanente schade.
-11. **Na de 18e betaalt de ouder door tot iemand het stopt** (besluit 30 december 2026,
+13. **Na de 18e betaalt de ouder door tot iemand het stopt** (besluit 30 december 2026,
     `school/betaler.js`, uitgeschreven in `FOUNDATION.md` par. 10.3). Een openstaand bedrag
     heeft ook dan geen gevolg voor lessen of rapport.
 

@@ -22,6 +22,9 @@ const ROLLEN = ['beheerder', 'ouder', 'kind', 'gezinslid', 'gast'];
 // een gast (oppas, opa/oma of familielid) helpt mee, maar mag niet bij de
 // privezaken van het gezin (geld, mentale steun, dromen, cv, reisaanvraag).
 const isGast = p => p && p.rol === 'gast';
+// wie 18 is, is geen kind van dit gezin meer (./gezinachttien.js)
+const { zelfstandig } = require('../lib/leeftijd');
+const isKind = p => !!p && p.rol === 'kind' && !zelfstandig(p);
 const KLEUREN = ['#C9A24B', '#5FA56A', '#6AA6C9', '#B4574E', '#B07AC0', '#D08A3E'];
 const { hashPin, checkPin, geldigePin } = require('./gezinspin')({ crypto });
 function schoonAvatar(v) {
@@ -54,7 +57,7 @@ function socialProfielen() {
     for (const p of Object.values(g.profielen || {})) {
       if (isGast(p)) continue;
       if (!p.codenaam) { ensureCodenaam(p); veranderd = true; }
-      uit.push({ handle: rtfHandle(g.code, p.id), codenaam: p.codenaam, rol: p.rol, kind: p.rol === 'kind', beschermd: isBeschermd(p), gezinCode: g.code });
+      uit.push({ handle: rtfHandle(g.code, p.id), codenaam: p.codenaam, rol: p.rol, kind: isKind(p), beschermd: isBeschermd(p), gezinCode: g.code });
     }
   }
   if (veranderd) save();
@@ -65,14 +68,14 @@ function profielInfoVanHandle(handle) {
   if (!m) return null;
   const g = G()[m[1]]; if (!g) return null;
   const p = eigenVeld(g.profielen, m[2]); if (!p || isGast(p)) return null;
-  return { handle, codenaam: ensureCodenaam(p), naam: p.naam, avatar: p.avatar, kleur: p.kleur, rol: p.rol, kind: p.rol === 'kind', beschermd: isBeschermd(p), gezinCode: g.code };
+  return { handle, codenaam: ensureCodenaam(p), naam: p.naam, avatar: p.avatar, kleur: p.kleur, rol: p.rol, kind: isKind(p), beschermd: isBeschermd(p), gezinCode: g.code };
 }
 function pubProfiel(p, metGeboortedatum) {
   const geboorte = geboorteInfo(p.geboren);
   const groep = groepVan(p);
   if (!isGast(p)) ensureCodenaam(p);
   return {
-    id: p.id, naam: p.naam, rol: p.rol, avatar: p.avatar, kleur: p.kleur,
+    id: p.id, naam: p.naam, rol: p.rol, avatar: p.avatar, kleur: p.kleur, zelfstandig: zelfstandig(p), heeftIngang: !!(p.zelfstandig && p.account),
     heeftPin: !!(p.pin && p.pin.hash), beheerder: p.rol === 'beheerder',
     gast: p.rol === 'gast', gekoppeld: !!p.koppel, codenaam: p.codenaam || null,
     groep, groepNaam: groep ? GROEP_INFO[groep].naam : null, groepBereik: groep ? GROEP_INFO[groep].bereik : null,

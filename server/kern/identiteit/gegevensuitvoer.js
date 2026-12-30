@@ -86,7 +86,7 @@ module.exports = function maakGegevensuitvoer({ db, stateFor, myApplications, ha
       eigenAantekeningen: eigenAantekeningen(key),
       prijsmeldingen: prijsmeldingen ? prijsmeldingen.lijst({ key }) : [],
       // het gezin aan dit account (foundation/gezinseigenaar.js): profielen en codenamen
-      foundationGezin: eigenGezin && eigenGezin.gezin ? eigenGezin : null,
+      foundationGezin: eigenGezin && (eigenGezin.gezin || eigenGezin.eigenIngang) ? eigenGezin : null,
       /* Uw boardroom hoort in dit dossier. Die knoppen bepalen of uw locatie
          gedeeld wordt, of uw paspoort opvraagbaar is en of u vindbaar bent:
          dat is niet zomaar een voorkeur, dat is de instelling waarmee u uw

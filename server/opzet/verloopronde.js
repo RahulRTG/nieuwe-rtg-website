@@ -17,7 +17,8 @@ module.exports = (kern) => {
     ['verloop-verblijf', () => kern.verblijfVerloop()],
     ['verloop-thuis', () => kern.thuis.thuisVerloop()],
     ['verloop-inkoop', () => kern.groothandel.ghLeverlus.loopAf()],
-    ['verloop-handel', () => kern.handelsketen.keurherinnering()]
+    ['verloop-handel', () => kern.handelsketen.keurherinnering()],
+    ['gezin-mijlpalen', () => kern.rtf.achttien.ronde()]
   ];
   return () => Promise.all(BEURTEN.map(([naam, doe]) => klokbeurt(naam, doe)));
 };

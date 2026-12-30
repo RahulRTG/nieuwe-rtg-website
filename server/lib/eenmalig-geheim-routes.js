@@ -16,6 +16,7 @@ const ROUTES = new Set([
   'POST /api/rtf/eigen-gezin/maak',
   'POST /api/rtf/eigen-gezin/sessie',
   'POST /api/rtf/eigen-gezin/koppel',
+  'POST /api/rtf/eigen-ingang/uitnodig', // de link voor een kind van 18: elke keer een nieuwe, de vorige dicht
   /* De partijsleutel van DemocratieOS (kern/democratie/partijen.js): inschrijven
      en vervangen tonen hem een keer. Een herhaalde inschrijving krijgt 409, een
      herhaald vervangen een NIEUWE sleutel. */

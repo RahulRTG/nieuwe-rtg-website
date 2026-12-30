@@ -301,6 +301,7 @@
     <section class="rtf-thuis-paneel" data-rtf-paneel="kring" aria-labelledby="rtfKringKop" hidden>
       <div class="rtf-thuis-intro rtf-kring-intro"><p>Mijn kring</p><h1 id="rtfKringKop">De juiste mensen, dichtbij.</h1><span>Zie wie bij uw gezin hoort en bepaal per band wat iemand mag zien. Niets wordt vanzelf gedeeld.</span></div>
       <div class="rtf-kring-familie" id="rtfFamilie" aria-label="Gezinsprofielen"></div>
+      <button type="button" class="knop" id="rtfIngang" hidden>Mijn eigen ingang maken</button>
       <div class="rtf-thuis-sectiekop"><div><small>Vertrouwde banden</small><h2>U houdt zelf de regie</h2></div><a href="mijnbanden.html">Beheren &rarr;</a></div>
       <div id="rtfKringLijst" class="rtf-thuis-lijst" aria-live="polite"><p class="rtf-thuis-leeg">Uw kring wordt opgehaald.</p></div>
       <a class="rtf-thuis-hulp rtf-kring-actie" href="contact.html"><i data-glyf="berichten"></i><span><small>Samen afstemmen</small><b>Stuur iemand in uw gezin een bericht</b></span><em>&rarr;</em></a>
@@ -684,6 +685,12 @@
     <button class="knop grijs klein" id="aMDoe">Gezin meenemen</button>
   </details>
   <div id="aProfielen" hidden></div>
+  <!-- 18 geworden (eigen-ingang.js): zelf kiezen wat meegaat -->
+  <div id="aIngang" hidden>
+    <div id="aILijst"></div>
+    <div class="mini" id="aIUitleg"></div>
+    <button class="knop" id="aIDoe">Mijn eigen ingang maken</button>
+  </div>
   <div id="aKind" hidden>
     <div class="mini" id="aKindUitleg"></div>
     <input class="veld" id="aKNaam" placeholder="Naam van uw kind" maxlength="40" aria-label="Naam van uw kind">
@@ -1051,6 +1058,7 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigat
 <script src="/shared/sneltoets.js" defer></script>
 <script src="/shared/glyf.js" defer></script>
 <script src="/shared/ios.js" defer></script>
+<script src="eigen-ingang.js" defer></script>
 <script src="eigen-gezin.js" defer></script>
 <script src="premium.js" defer></script>
 <!-- Waar je bent, gezegd door dit scherm zelf (EDGE.md besluit 11): het register en

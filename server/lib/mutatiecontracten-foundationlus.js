@@ -1,0 +1,25 @@
+'use strict';
+/* De lussen van de RTFoundation (december 2026). Elke stap leest eerst de stand van de
+   bron: een tweede tik geeft hetzelfde beeld terug of een 4xx, en verandert niets. */
+const OP = '2026-12-30';
+const AF = { door: 'Claude (lussen Foundation), kern, routes en toetsen gelezen en beproefd; niet door een mens nagelezen', op: OP };
+const stap = (id, deur, veld, gemeten) => ({
+  mutatieId: id, herkomst: 'mens', semantiek: { klasse: 'idempotent' },
+  toegang: { klasse: 'OBJECT_SCOPED', deur, objectVeld: veld, uitleg: 'het object moet bij deze sessie of dit gezag horen; anders 403 of 404' },
+  stand: 'PROTECTED', bewijs: { gemeten, op: OP }, afgetekend: AF });
+const lees = (id, deur, wat, gemeten) => ({
+  mutatieId: id, herkomst: 'mens', semantiek: { klasse: 'idempotent' },
+  toegang: { klasse: 'AUTHENTICATED', deur }, stand: 'NOT_APPLICABLE', nagekeken: wat, bewijs: { gemeten, op: OP }, afgetekend: AF });
+
+const ACHTTIEN = 'test/lus-achttien.test.js: de overgang via de echte routes, dubbele keuze, verkeerde mens, ouder en jongvolwassene vertrekken';
+const CONTRACTEN = {
+  'POST /api/rtf/eigen-ingang/uitnodig': {
+    mutatieId: 'foundation.ingang.uitnodigen', herkomst: 'mens', semantiek: { klasse: 'nietHerhaalbaar' },
+    toegang: { klasse: 'OBJECT_SCOPED', deur: 'auth', objectVeld: 'profielId', uitleg: 'alleen een profiel uit het gezin van dit account; anders 404' },
+    stand: 'INTENTIONALLY_NON_IDEMPOTENT',
+    waarom: 'Elke oproep maakt een nieuwe eenmalige link en sluit de vorige; een herhaald geheim uit een cache mag niet bestaan.',
+    bewijs: { gemeten: ACHTTIEN, op: OP }, afgetekend: AF },
+  'POST /api/rtf/eigen-ingang/bekijk': lees('foundation.ingang.bekijken', 'auth', 'achttien.bekijk telt alleen wat er staat; geen save()', ACHTTIEN),
+  'POST /api/rtf/eigen-ingang/kies': stap('foundation.ingang.kiezen', 'auth', 'uitnodiging', ACHTTIEN)
+};
+module.exports = { CONTRACTEN };

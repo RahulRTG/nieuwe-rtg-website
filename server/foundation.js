@@ -30,6 +30,11 @@ const { G, GROEPEN, GROEP_INFO, geboorteInfo, groepVan, magSolliciteren, groepLe
    draaien als submodule op een gedeelde context: de gezins-helpers plus de basis. */
 const gctx = Object.assign({ router, F, save, nu, rid, schoon, crypto, eigenVeld, encS, decS, teVaak,
   misluktePoging, goedePoging, ipVan, tokenUit, bewerkCollectie: ctx.bewerkCollectie }, hulp);
+// een kind wordt 18: ./foundation/gezinachttien.js, vóór de gezinsroutes die het bewaakt
+const achttien = ctx.achttien = require('./foundation/gezinachttien')(gctx, { volwassenAccount: plicht.volwassenAccount,
+  aanGezinslid: b => aanGezinslid(b), wisGezin: (g, o) => ctx.wisGezin(g, o) });
+ctx.houdZelfstandig = achttien.houd;
+achttien.bewaak(router);
 plicht.bewaak(router); // vóór de gezinsroutes: ./foundation/accountplicht.js
 require('./foundation/gezin')(gctx);
 require('./foundation/gezinstoegang')(gctx);
@@ -124,4 +129,4 @@ const { groepen, leerlingPassen } = require('./foundation/leeftijdsgroepen')({ G
 /* de gezinsagenda draait op de RTG-agendamotor, die pas na de sociale kern
    bestaat: server.js bindt hem laat, zoals de marktplaats */
 const setAgenda = m => ctx.setAgenda(m);
-module.exports = { bijlageBrug, gezinAccountPoort: plicht.poort({ G, gezinstoken }), gezinsstroom, setPasskey, koppelPasskey, aanGezinslid, setOnderwijs, setNakijk, setAgenda, router, setKostenHook, gastProfielen, linkGast, unlinkGast, gekoppeldeGezinnen, gastOverzicht, kanaalInfo, setPushHook, setMarkt, setAutomatisering, berichtVanGast, verifieerProfiel, bewaarSollicitatie, alGesolliciteerd, socialProfielen, profielInfoVanHandle, leeftijdInstr, magSolliciteren, groepLeeftijd, groepen, leerlingPassen, setSchoolMail, schoolMailAdresActief:schoolMail && schoolMail.schoolMailAdresActief, foundationMailAdresActief:foundationMail && foundationMail.foundationMailAdresActief, accepteerGast, gezinBewaren: ctx.gezinBewaren, ...eigen };
+module.exports = { bijlageBrug, gezinAccountPoort: plicht.poort({ G, gezinstoken }), gezinsstroom, setPasskey, koppelPasskey, aanGezinslid, setOnderwijs, setNakijk, setAgenda, router, setKostenHook, gastProfielen, linkGast, unlinkGast, gekoppeldeGezinnen, gastOverzicht, kanaalInfo, setPushHook, setMarkt, setAutomatisering, berichtVanGast, verifieerProfiel, bewaarSollicitatie, alGesolliciteerd, socialProfielen, profielInfoVanHandle, leeftijdInstr, magSolliciteren, groepLeeftijd, groepen, leerlingPassen, setSchoolMail, schoolMailAdresActief:schoolMail && schoolMail.schoolMailAdresActief, foundationMailAdresActief:foundationMail && foundationMail.foundationMailAdresActief, accepteerGast, gezinBewaren: ctx.gezinBewaren, achttien, ...eigen };

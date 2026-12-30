@@ -29,15 +29,17 @@
    externe vrijgavedossier: de routes erachter blijven dan 503. */
 'use strict';
 
+const { zelfstandig } = require('../lib/leeftijd');
 const MAX_PROFIELEN = 12;
 
 module.exports = (gctx, ctx, plicht) => {
+  const eigenLid = userId => (ctx.achttien ? ctx.achttien.lidVan(userId) : null); // ./gezinachttien.js
   const { G, save, nu, rid, schoon, nieuweGezinscode, geboorteInfo, groepVanLeeftijd,
     schoonAvatar, schoonKleur, ensureCodenaam, pubProfiel, pubGezin, gezinstoken, isBeschermd } = gctx;
 
   function accountGezin(userId) {
     if (userId == null) return null;
-    return Object.values(G()).find(g => g.eigenaar && g.eigenaar.userId === userId) || null;
+    return Object.values(G()).find(g => g.eigenaar && g.eigenaar.userId === userId && g.eigenaar.via !== 'zelfstandig') || null;
   }
   function beheerderVanAccount(g, userId) {
     return Object.values(g.profielen || {}).find(p => p.rol === 'beheerder' && p.account && p.account.userId === userId) || null;
@@ -76,7 +78,13 @@ module.exports = (gctx, ctx, plicht) => {
 
   /* De sessie van de ouder zelf, of -- met volwassen -- die van een kind. */
   function sessie({ userId, profielId, volwassen }) {
-    const g = accountGezin(userId);
+    // wie 18 is en een eigen ingang heeft, opent met zijn account alleen zijn eigen profiel
+    const lid = eigenLid(userId), eigenG = accountGezin(userId);
+    if (lid && (!eigenG || profielId === lid.p.id)) {
+      const token = gezinstoken.geef(lid.g, lid.p); save();
+      return { code: lid.g.code, token, profiel: pubProfiel(lid.p, true), gezin: pubGezin(lid.g) };
+    }
+    const g = eigenG;
     if (!g) return { status: 404, error: 'Er hangt nog geen gezin aan dit account.' };
     const p = profielId ? g.profielen[String(profielId)] : beheerderVanAccount(g, userId);
     if (!p || !Object.prototype.hasOwnProperty.call(g.profielen, p.id))
@@ -84,6 +92,7 @@ module.exports = (gctx, ctx, plicht) => {
     if (p.rol === 'gast') return { status: 409, error: 'Een oppas of familielid logt in met een eigen account en uitnodiging.' };
     if (p.rol === 'beheerder' && !(p.account && p.account.userId === userId))
       return { status: 403, error: 'Een andere beheerder logt zelf in.' };
+    if (zelfstandig(p)) return { status: 403, error: 'Dit gezinslid is 18 of ouder en opent het eigen profiel zelf.' };
     if (isBeschermd(p) && volwassen !== true)
       return { status: 403, error: 'Kinderfuncties gaan open zodra RTG je paspoort heeft gecontroleerd.', hoe: 'paspoort' };
     const token = gezinstoken.geef(g, p); save();
@@ -126,8 +135,9 @@ module.exports = (gctx, ctx, plicht) => {
   const koppel = require('./gezinmeenemen')(gctx, { accountGezin, overzicht });
 
   function mijn(userId) {
-    const g = accountGezin(userId);
-    return g ? overzicht(g, userId) : { gezin: null };
+    const g = accountGezin(userId), lid = eigenLid(userId);
+    return Object.assign(g ? overzicht(g, userId) : { gezin: null },
+      lid ? { eigenIngang: { gezinNaam: lid.g.naam, profiel: pubProfiel(lid.p, true) } } : {});
   }
 
   /* "Verwijder mijn account" (kern/vergeten.js): het gezin dat AAN dit account
@@ -143,6 +153,7 @@ module.exports = (gctx, ctx, plicht) => {
     }
     if (typeof ctx.unlinkGast !== 'function') throw new Error('gastkoppeling-wisser ontbreekt');
     ctx.unlinkGast({ userId });
+    if (ctx.achttien) ctx.achttien.vergeet(userId);
     return { gezinGewist: !!g };
   }
   /* volwassen() komt laat binnen (server.js), want kern/volwassen.js bestaat

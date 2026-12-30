@@ -40,7 +40,6 @@ const REDENEN = [
     'dat is geen dienst die je uitzet maar de andere kant van een afspraak', { exact: true }],
   ['/api/mijn/abonnement/opzegvoorbeeld', 'een lid moet de gevolgen van zijn eigen opzegging kunnen lezen', { exact: true }],
   ['/api/mijn/abonnement/opzeggen', 'wie zich mag verbinden mag zich losmaken', { exact: true }],
-  ['/api/mijn/abonnement/opzegging/intrekken', 'wie zich bedenkt voor de einddatum houdt zijn eigen afspraak', { exact: true }],
   ['/api/mijn/abonnement/automatisch/betalen', 'de eigen getekende verplichting betalen mag niet afhangen van nieuwe instroom', { exact: true }],
   ['/api/mijn/abonnement/automatisch/herstel', 'een bestaande betaling controleren en herstellen blijft bereikbaar', { exact: true }],
   ['/api/mijn/abonnement/automatisch/intrekken', 'een eigen voorstel veilig intrekken voorkomt vastzitten bij gesloten instroom', { exact: true }],

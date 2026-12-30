@@ -553,6 +553,7 @@ const MET_REDEN = {
   'het domein wist het, onder een andere naam (ledengids, sessieregister, ontmoetVergeetLid)': ['memberDir', 'sessiecontext', 'ontmoetVoorstellen'],
   'de sleutel is hier van een film, een medewerker of het kantoor': ['drmSleutels', 'balieZetels', 'boardroomToegang', 'kantoorHuis', 'kantoorKoppelwegen',
     'kantoorUitnodigingen', 'theaterKijkplicht', 'werkbeleid', 'werkplekMensen', 'werkplekTaken', 'werkplekToegang'],
+  'van twee zaken samen (kern/aankoop/oprekening.js): geen lidsleutel; op een open vraag staat een personeelsplek, hoogstens veertien dagen': ['opRekening'],
   'hoort bij wat een zaak van hem heeft (vergeten/zaakboeken.js)': ['retailApart', 'stylingVoorstellen', 'vakRitmes'],
   'een boeking bij een zaak houdt haar klantsleutel; dat punt staat open in vergeten/positie.js': ['reisAanvragen'],
   'geld, belasting en overheid: administratie, en hoe lang die blijft is hier niet vastgelegd': ['assetGebruik', 'assetTerugkoop', 'assetTickets', 'betaalVerzoeken', 'directBetalingen', 'directOntvangsten', 'labFonds', 'reisGeldrijen', 'reisTeruggaven',

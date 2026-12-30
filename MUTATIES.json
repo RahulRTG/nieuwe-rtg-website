@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T22:59:01.520Z",
-    "commit": "38d201b78",
+    "op": "2026-12-30T04:40:25.204Z",
+    "commit": "fa5e02f23",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -4579,20 +4579,34 @@
       "geprobeerd": 1
     },
     "codearchitect-preflight-cli.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
+      "soort": "gericht",
+      "staat": "onvolledig gericht bewijs",
       "module": "scripts/lib/codearchitect-preflight-cli.js",
-      "operator": "===->!==#0",
+      "operator": "expliciete bronmutatie",
       "gezakt": 4,
-      "geprobeerd": 13
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-budget-input-proof/codearchitect-preflight-cli.test.js.evidence.json",
+        "sha256": "8e0c15787f2ecafd74f5f8d04057592fa39bed71eaf06703386bc5cafebf7f65",
+        "commit": "fa5e02f23b235b2a8df0099b48171a9ed5943daa",
+        "sourceSha256": "2c138dd662ad370069e404f5e30135e97ad7243e3379a7193c0c657c6baf7557",
+        "testSha256": "e16f2218d4a7a3999b8a8e07d870b8d7956104f581f4da7f9786776bbf74c25f"
+      }
     },
     "codearchitect-preflight.test.js": {
-      "soort": "puur",
+      "soort": "gericht",
       "staat": "gezakt",
       "module": "scripts/lib/proof-envelope.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 3,
-      "geprobeerd": 1
+      "operator": "expliciete bronmutatie",
+      "gezakt": 10,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-budget-input-proof/codearchitect-preflight.test.js.evidence.json",
+        "sha256": "3e62cfaa8ce277b2f81b9c508aa51318144ed32482b60ccb3361bb35a4e22c08",
+        "commit": "fa5e02f23b235b2a8df0099b48171a9ed5943daa",
+        "sourceSha256": "2ac2866b7f3c9294dd8816cd919f893f0f3e93b60f7db7a2e26045e82afa7728",
+        "testSha256": "59fde574b4dac4f34b7d71700f396f74f82af313ccaaf3851c234912d3354a78"
+      }
     },
     "codearchitect-takken.test.js": {
       "soort": "puur",

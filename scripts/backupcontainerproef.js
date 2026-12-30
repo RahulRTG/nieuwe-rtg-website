@@ -386,12 +386,13 @@ mkdir -p /app-data/tls /app-data/theater; printf '%s' certificaat > /app-data/tl
     assert.equal(await shell('test -d /app-data/.eap-restore-block && cat /app-data/.eap-restore-block/restore-id'), s1,
       'een begonnen herstel houdt EAP geblokkeerd onder exact deze herstelidentiteit');
   }
-  async function intact() {
+  async function intact(geblokkeerd) {
     assert.equal(await sql('SELECT tekst FROM bewijs;'), 'bestaande rij');
     assert.equal(await shell('cat /app-data/db.json /app-data/later.json'), 'latertijdelijk');
     assert.equal(await sql(RTG_DATABASES), 'rtg', 'er blijft geen halve of proefdatabase achter');
-    assert.equal(await shell(APPMAP), ".eap-restore-block backups db.json later.json raar 'q.json secret.key theater tls vault.key vault.ring");
-    await quarantaine();
+    assert.equal(await shell(APPMAP), (geblokkeerd ? ".eap-restore-block " : "") +
+      "backups db.json later.json raar 'q.json secret.key theater tls vault.key vault.ring");
+    if (geblokkeerd) await quarantaine();
     assert.equal(await shell(SLEUTELBESTANDEN), sleutelsVoor);
     assert.equal(await shell(geldVan + '; ' + inhoudVan('/motor-data')), geldVoor + '\nstate.json state.json.init');
   }
@@ -453,7 +454,7 @@ head -c $((d * 1048576 - 9)) /dev/urandom | envelop_verzegel_stroom klaar/${s1}.
 envelop_publiceer klaar/${s1}.dump.pq "$d"; envelop_ruim_op )`]]);
   await geweigerd(herstel(s1, 'ac', { PATH: '/nep/wissel:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin' }, { opslag: 'wissel', extra: [['wissel', '/schrijf'], ['nep', '/nep', true]] }), 65,
     /gaat niet open \(postgres\/\S+\.dump\.pq\.kem is veranderd nadat de set was gekeurd\); er is niets aangeraakt/);
-  await intact();
+  await intact(false); // Alle weigeringen hierboven vallen voor de herstelstart.
   assert.equal(await geldAnder(), anderVoor);
   // Ook een echte set kan bij het terugzetten halverwege stuklopen. De nieuwe
   // database staat dan nog naast de bestaande en verdwijnt weer.
@@ -463,7 +464,7 @@ CREATE EVENT TRIGGER weiger ON ddl_command_start WHEN TAG IN ('CREATE TABLE') EX
   await sql('DROP EVENT TRIGGER weiger; DROP FUNCTION weiger();', 'template1');
   assert.ok(halverwege.status !== 0 && halverwege.status !== 74, gezegd(halverwege));
   assert.match(halverwege.stderr, /proef: halverwege stuk/);
-  await intact();
+  await intact(true);
   stap(AANVALLEN.length + ' aanvallen op het herstel geweigerd en een herstel dat halverwege stukliep: de bestaande database, appgegevens, sleutels en het grootboek bleven onaangeroerd');
 
   const proef = await geslaagd(proefherstel(s1, 'ac'), /proef geslaagd/);
@@ -488,7 +489,7 @@ CREATE EVENT TRIGGER weiger ON ddl_command_start WHEN TAG IN ('CREATE TABLE') EX
 ( ENVELOP_ROL=proefnemer; . /usr/local/bin/rtg-backup-envelop; envelop_werkmap soepel; envelop_teken teken ${s1}.manifest /teken/teken.ed25519.prive.pem /teken/teken.mldsa87.prive.pem )`]]);
   const MIST = /er zijn 60001 rijen teruggezet en toen de back-up werd gemaakt waren het er 60002/;
   await geweigerd(proefherstel(s1, 'ac', {}, 'rij-mist'), 65, MIST);
-  await intact();
+  await intact(true);
   // Op dezelfde server: het grootboek is intussen verder en de ring heeft er een sleutel bij. Beide blijven staan.
   await shell(geldstand(GENESIS, 5000) + ' > /motor-data/state.json; echo nieuwere-sleutel >> /app-data/vault.ring');
   const geldNieuwer = await shell(geldVan), sleutelsNieuwer = await shell(SLEUTELBESTANDEN);

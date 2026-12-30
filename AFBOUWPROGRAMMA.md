@@ -13593,3 +13593,21 @@ Schuldreductie: verouderde testingangen hersteld. Consolidatie: bestaande
 DS-helper. Retirement: oude adaptive-controls-selectie en programmatische
 sectiekeuze vervangen; geen productbron of toestemmingsregel gewijzigd.
 Bewijs: `../bronnen/main-7abc-integratie/zaal-herstel-manifest.json`.
+
+### Gezamenlijke integratie: fasegrens van herstelquarantaine
+
+Remote CI op `f0e447f1d` start de container succesvol, maar de back-upketen
+stopt op een onjuiste testverwachting: geweigerde pogingen vóór de herstelstart
+laten de appmap ongewijzigd, terwijl de proef daar al quarantaine verwachtte.
+De bestaande intactcontrole onderscheidt nu expliciet vóór en na die start.
+Vóór de start is ook een onverwachte blokkade fout; na de start blijven de
+blokkade én de exacte herstelidentiteit vereist, ook na een latere proef.
+
+De vijf controles van de echte intactfunctie met gesimuleerde I/O gaan van
+3/5 naar 5/5; de twaalf bestaande EAP-herstelproeven slagen zonder skips.
+Syntaxiscontrole slaagt. De volledige Linux-containerproef blijft open.
+Schuldreductie: onjuiste faseverwachting hersteld. Consolidatie: dezelfde
+herstelbaan volgt de bestaande hersteleigenaar. Retirement: onvoorwaardelijke
+quarantaineverwachting vervangen; geen productcode of bevoegdheidsgrens
+gewijzigd. Rode remote log, patch en deelbewijs staan in
+`../bronnen/main-7abc-integratie/herstel-fasegrens/manifest.json`.

@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-30T02:05:40.014Z",
-    "commit": "0e2ec3861",
+    "op": "2026-12-30T05:53:14.646Z",
+    "commit": "59ed12561",
     "boomVuil": false,
-    "boomAnders": 0,
+    "boomAnders": 10,
     "instrument": "scripts/idemidentiteit.js",
     "node": "v22.24.0"
   },
@@ -183,7 +183,7 @@
     },
     {
       "bestand": "server/kern/bank/walletbrug.js",
-      "regel": 55,
+      "regel": 59,
       "soort": "kern",
       "binding": "server/lib/idem.js",
       "sleutelNamen": [

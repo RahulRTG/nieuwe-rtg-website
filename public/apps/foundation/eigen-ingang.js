@@ -51,7 +51,8 @@
         l.appendChild(v); l.appendChild(document.createTextNode(' ' + s.naam)); rij.appendChild(l); lijst.appendChild(rij);
       });
       if (!lijst.firstChild) lijst.appendChild(el('p', 'mini', 'Er staat nog niets waar u over hoeft te kiezen.'));
-      $('#aIUitleg').textContent = 'Wat u uitvinkt, wordt gewist en komt niet terug. Uw schoolgegevens en leerdossier blijven staan. ' +
+      $('#aIUitleg').textContent = 'Wat u uitvinkt, wordt gewist en komt niet terug. ' +
+        ((d.scholen || []).length ? 'Wat ' + d.scholen.join(' en ') + ' over u bewaart, blijft bij de school: inschrijving, cijfers, rapporten, aanwezigheid en ingeleverd werk. Vraag de school hoe lang. ' : '') +
         'Uw ouders openen dit profiel niet meer. U blijft op het gezinsbord staan. Overal waar dit profiel nog open staat, wordt u uitgelogd.';
       $('#aIngang').hidden = false;
       $('#aIDoe').onclick = function () {

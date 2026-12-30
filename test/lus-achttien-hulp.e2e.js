@@ -51,11 +51,11 @@ test('hulp vragen, vrijgeven en overstappen gaan via de knoppen', { skip: h.geen
     const z = await mijn();
     await z.page.getByRole('button', { name: 'Mijn eigen ingang openen' }).click();
     await z.page.getByText('U bent 18, Noor.').waitFor();
-    const herladen = z.page.waitForEvent('load');
     await z.page.locator('#aIDoe').click();
-    await herladen;
-    await z.page.waitForFunction(() => window.Sessie && window.Sessie.huidig());
-    assert.equal(await z.page.evaluate(() => window.Sessie.huidig().profiel.naam), 'Noor');
+    const naam = await h.wachtOpWaarde(() => z.page.evaluate(() => { const x = window.Sessie && window.Sessie.huidig();
+      return x && x.profiel.naam; }).catch(() => null), { ms: 20000, wat: 'de eigen sessie' });
+    assert.equal(naam, 'Noor');
+    await z.page.waitForLoadState('load');
     await z.klaar();
   } finally { if (browser) await browser.close(); await f.klaar(); }
 });

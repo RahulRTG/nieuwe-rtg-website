@@ -510,3 +510,9 @@ of die van zijn ouder.
 - De vrijgave hangt aan dat ene account, dertig dagen, en opent niets uit zichzelf: de jongere
   loopt daarna de gewone overgang. Jongere en ouder krijgen bericht.
 - Wat dit niet oplost: wist de ouder het gezin voordat de jongere klaar is, dan is het profiel weg.
+
+### 10.2 Het leerdossier gaat mee of weg
+
+Bij `/api/rtf/eigen-ingang/kies` is `leerdossier` een van de keuzes, met dezelfde vorm als het
+dagboek: aangevinkt gaat mee, uitgevinkt is gewist. Niets kiezen is meenemen. De grens met wat de
+school bewaart staat in `SCHOOL.md` par. 11, regel 10.

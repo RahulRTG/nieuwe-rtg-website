@@ -770,6 +770,13 @@ hoofdstuk van dit document.
 10. **Registratie verdwijnt niet.** Uitschrijven wist geen dossier; een overstap
     laat een spoor na. Wat wanneer echt weg mag, staat in de bewaartermijnen en
     niet in een knop.
+    **De leerling van 18 kiest wel over zijn EIGEN deel** (besluit 30 december 2026): bij zijn
+    eigen ingang neemt hij het leerpaspoort, de oefeningen, de examentraining en de bijles mee,
+    of wist ze (`foundation/gezinachttien-leer.js`). Wat de school bewaart blijft: inschrijving,
+    cijfers, rapporten, aanwezigheid en ingeleverd werk. Het scherm noemt de school bij naam.
+    **Na te kijken door een jurist:** welke termijnen voor die onderdelen gelden, en of de school
+    een wisverzoek van een meerderjarige leerling zelf moet kunnen afhandelen. RTG noemt hier
+    geen wettelijke termijn, want die is niet nagekeken.
 11. **Codenamen blijven codenamen.** De onderwijsdata draait op codenamen; echte
     namen staan in de identiteitskluis. Geen enkele nieuwe laag hierboven mag die
     scheiding omzeilen -- ook niet "voor het gemak van de docent".

@@ -10,7 +10,7 @@ const LINK = '/apps/foundation/index.html#mijn-gezin';
 // soort, leeftijd, en hoeveel dagen ervoor (of, met een min, erna)
 const STAPPEN = [['dertien', 13, 0], ['zestien', 16, 0], ['bijna', 18, 30], ['achttien', 18, 0], ['herinnering', 18, -30]];
 
-module.exports = ({ G, save, nu, aanGezinslid }) => {
+module.exports = ({ G, save, nu, aanGezinslid, leer }) => {
   let melder = null;
   const setMelder = fn => { melder = typeof fn === 'function' ? fn : null; };
   const nuMs = () => Date.parse(nu());
@@ -34,6 +34,7 @@ module.exports = ({ G, save, nu, aanGezinslid }) => {
   function ronde() {
     let verteld = 0;
     for (const g of Object.values(G())) for (const p of Object.values(g.profielen || {})) {
+      if (p && p.leerWis) leer.wis(g, p); // bij de overgang gekozen en toen niet gelukt
       if (!p || p.rol !== 'kind' || p.account) continue;
       const jaren = leeftijdVan(p.geboren);
       if (jaren == null) continue;

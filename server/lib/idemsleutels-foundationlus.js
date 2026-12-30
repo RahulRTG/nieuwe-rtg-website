@@ -5,6 +5,9 @@ const stand = (waarom) => ({ nietIdempotent: true, waarom });
 
 const SLEUTELS = {
   'POST /api/rtf/eigen-ingang/bekijk': { leest: true },
+  'POST /api/rtf/eigen-ingang/hulp': stand('een open vraag blijft dezelfde vraag'),
+  'POST /api/office/balie/ingang': { leest: true },
+  'POST /api/office/balie/ingang/beslis': stand('na een besluit geeft een tweede 409'),
   'POST /api/rtf/eigen-ingang/kies': stand('de link en elke oude sessie sluiten bij de eerste keuze; daarna 404'),
   // vrijwilliger worden (kern/rtfos/vrijwilligeraanmelding.js)
   'POST /api/rtfos/vrijwilliger-mijn': { leest: true },

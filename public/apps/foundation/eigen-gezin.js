@@ -32,7 +32,7 @@
   function naarInlog() {
     var dlg = $('#dlgAccount');
     try { if (!dlg.open) dlg.showModal(); } catch (e) {}
-    ['#aMaak', '#aMee', '#aProfielen', '#aKind', '#aDoe'].forEach(function (s) { $(s).hidden = true; });
+    ['#aMaak', '#aMee', '#aProfielen', '#aKind', '#aDoe', '#aHulp'].forEach(function (s) { $(s).hidden = true; });
     $('#aTitel').textContent = 'Eerst inloggen';
     $('#aSub').textContent = '';
     var t = document.createElement('span');
@@ -84,13 +84,14 @@
     }
     $('#aSub').textContent = 'Er hangt nog geen gezin aan uw account. Maak het hier aan; FoundationOS blijft gratis.';
     $('#aMaak').hidden = false; $('#aMee').hidden = false; $('#aDoe').hidden = false;
+    if (window.RTGEigenIngang) window.RTGEigenIngang.hulp(d.ingangHulp, $('#dlgAccount'), naarInlog, openSessie, fout);
   }
 
   // 18 geworden en overgestapt (eigen-ingang.js): een eigen profiel, met het eigen account
   function toonEigen(e, alleen) {
     var lijst = $('#aProfielen'); lijst.hidden = false;
     if (alleen) {
-      ['#aMaak', '#aMee', '#aKind', '#aDoe'].forEach(function (s) { $(s).hidden = true; });
+      ['#aMaak', '#aMee', '#aKind', '#aDoe', '#aHulp'].forEach(function (s) { $(s).hidden = true; });
       $('#aTitel').textContent = 'Mijn profiel'; $('#aSub').textContent = 'Alleen u komt hier binnen.'; lijst.textContent = '';
     }
     var b = document.createElement('button');

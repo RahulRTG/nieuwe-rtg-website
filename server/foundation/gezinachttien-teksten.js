@@ -27,6 +27,8 @@ module.exports = {
   herinnering: { titel: 'De eigen ingang staat nog open', kort: 'Uw kind van 18 heeft nog geen eigen ingang. Er gaat niets verloren.',
     ouder: n => n + ' heeft nog geen eigen ingang. Dat hoeft niet, en er gaat niets verloren. U kunt de link nog steeds maken in Mijn gezin. Hierover komt geen bericht meer.',
     zelf: 'Je hebt nog geen eigen ingang. Dat hoeft niet: alles blijft bewaard. Hierover komt geen bericht meer.' },
+  vrijgegeven: { titel: 'Een gezinslid krijgt een eigen ingang', kort: 'RTG gaf de eigen ingang vrij. Dat kan vanaf 18 jaar, ook zonder uw hulp.',
+    ouder: n => n + ' is 18 of ouder en vroeg RTG om hulp. Een medewerker controleerde de identiteit en gaf de eigen ingang vrij. RTG zag niets uit uw gezin. Klopt er iets niet, neem dan contact op met RTG.' },
   overgezet: { titel: 'Een gezinslid heeft een eigen ingang', kort: 'De overgang is klaar. Dit profiel is voortaan alleen met het eigen account te openen.',
     ouder: n => n + ' heeft een eigen ingang gemaakt. Het gezinsbord en de gezinsagenda blijven van jullie samen; het profiel is van ' + n + '.' }
 };

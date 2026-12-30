@@ -43,6 +43,6 @@ module.exports = async function lusFixture(naam, env) {
     const twee = (await ok('/api/account/start', { rol: 'kantoor' }, mens.token)).token;
     const id = (await ok('/api/office/balie/zoek', { codenaam: mens.codenaam }, een)).treffers[0].id;
     await ok('/api/office/balie/zetel', { key: 'user-' + id }, een);
-    return { srv, base: srv.base, map, post, ok, lid, manager, een, twee, klaar, herstart };
+    return { srv, get base() { return srv.base; }, map, post, ok, lid, manager, een, twee, klaar, herstart };
   } catch (e) { await klaar(); throw e; }
 };

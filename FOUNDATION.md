@@ -492,3 +492,21 @@ vertrouwt, meet het verkeerde.
 
 *Geschreven 19 augustus 2026. De stand in par. 1 is gemeten op de draaiende app
 en niet geschat; wie dit over drie maanden leest, meet opnieuw.*
+
+## 10. Achttien worden, en vrijwilliger zijn onder de achttien (besluiten 30 december 2026)
+
+### 10.1 De ouder werkt niet mee
+
+Een jongere van 18 zonder link en zonder open sessie vraagt het kantoor, in Mijn gezin
+(`foundation/gezinachttien-hulp.js`). Voorwaarden: een eigen account op A3, met een geboortedatum
+die de keurder van het document overnam (`geborenBron: 'paspoort'`), en die datum is gelijk aan
+die van het profiel. De jongere noemt zijn voornaam in het gezin en de gezinscode, zijn codenaam
+of die van zijn ouder.
+
+- De Ledenbalie geeft vrij, op naam en met een reden. Eerst staat de regel in het inzagejournaal,
+  dan pas de vrijgave: geen spoor, geen vrijgave.
+- De medewerker ziet de codenaam van de jongere en of de gegevens kloppen. Geen namen, geen
+  gezinscode, niets uit het gezin. Hoort hij zelf bij dat gezin, dan beslist een ander.
+- De vrijgave hangt aan dat ene account, dertig dagen, en opent niets uit zichzelf: de jongere
+  loopt daarna de gewone overgang. Jongere en ouder krijgen bericht.
+- Wat dit niet oplost: wist de ouder het gezin voordat de jongere klaar is, dan is het profiel weg.

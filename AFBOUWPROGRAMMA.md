@@ -13575,3 +13575,8 @@ organisatiebeeldbinding blijft bewaard. Taalbewijs slaagt 27/27 zonder skips,
 met behoud van zijn beperkte scope. Bewijs: `../bronnen/main-7abc-integratie/`
 (`main-7abc-unit-manifest.json` en `bouw-taal-manifest.json`). Dit vervangt geen
 volledige unitmatrix, PostgreSQL-, browser-, container- of releasekwalificatie.
+
+Op de bron vastgelegd in `d7a18caf9` slagen alle 33 registerstappen. De 37
+verouderde documentmarkeringen zijn via getallen.js bijgewerkt; de nacontrole
+slaagt. De historische widgetvelden zijn behouden; alleen hun afbouwprojectie
+is herleid. Bewijs: `../bronnen/main-7abc-integratie/herleiding-manifest.json`.

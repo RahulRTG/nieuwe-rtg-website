@@ -3,11 +3,12 @@
    met de open partnervacatures er automatisch in mee). Krijgt de gedeelde
    context een keer bij het opstarten vanuit routes/zakelijk.js. */
 module.exports = (zctx) => {
-  const { app, auth, crypto, db, save, schoon, liveCodename, gidsHaal, talen, codenaamVan, sseToCustomer, Z, nu, rid, pro, mijnProfiel, pasVan, connectiesVan, gedeeldeConnecties, publiek } = zctx;
+  const { app, auth, crypto, db, save, schoon, liveCodename, gidsHaal, talen, codenaamVan, sseToCustomer, notify, Z, nu, rid, pro, mijnProfiel, pasVan, connectiesVan, gedeeldeConnecties, publiek } = zctx;
   const { socialVerbind, connectieTussen, statusVan, zijnVrienden } = zctx.sociaalNetwerk;
   const { openVacatures } = zctx.werkNetwerk;
   // een blokkade geldt ook op het zakelijke prikbord (kern/sociaal/blokkade.js)
   const blokkade = require('../../kern/sociaal/blokkade')({ db });
+  const besluit = require('./kansbesluit')({ notify, sseToCustomer, blokkade, save, nu });
   /* ---------- de zakelijke feed ---------- */
   app.post('/api/zakelijk/post', auth, pro, (req, res) => {
     const p = mijnProfiel(req);
@@ -133,7 +134,7 @@ module.exports = (zctx) => {
     k.reacties.push({ naam: p.naam, kop: p.kop, key: p.key, tekst, at: nu() });
     if (k.reacties.length > 40) k.reacties.splice(0, k.reacties.length - 40);
     save();
-    sseToCustomer(k.key, 'social', { kind: 'kans', van: p.naam, titel: k.titel });
+    besluit.reactieGeplaatst(k, p);
     res.json({ ok: true, reactiesTotaal: k.reacties.length });
   });
 
@@ -141,8 +142,8 @@ module.exports = (zctx) => {
     const k = Z().kansen.find(x => x.id === String(req.body.id || ''));
     if (!k) return res.status(404).json({ error: 'Kans niet gevonden.' });
     if (k.key !== req.session.key) return res.status(403).json({ error: 'Alleen de plaatser sluit zijn kans.' });
-    k.open = false; k.geslotenAt = nu();
-    save();
-    res.json({ ok: true });
+    const r = besluit.sluit(k, String(req.body.keuze || ''));
+    if (r.error) return res.status(r.status).json({ error: r.error });
+    res.json(r);
   });
 };

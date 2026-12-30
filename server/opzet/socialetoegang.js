@@ -7,7 +7,7 @@
 const socialeDeur = require('./dienstinterface');
 module.exports = bron => Object.freeze({
   sociaalLid: socialeDeur(bron, ["dmSleutel","isGeblokkeerd","socialConnecties","zijnVrienden"]),
-  sociaalRoutes: socialeDeur(bron, ["blokkeer","connectieTussen","dagOpdracht","deblokkeer","dmSleutel","isGeblokkeerd","kindContacten","kindVerwijder","liveKijk","liveMaak","liveTrekIn","liveVerbind","meldMisbruik","mijnBlokkades","ouderVerbind","pinKaart","pinUit","pinVerbind","pinVernieuw","pinZoek","snapOpenen","snapSturen","snapsVoor","socialAntwoord","socialConnecties","socialDm","socialDmSend","socialGoedkeur","socialIntrek","socialTeKeuren","socialVerbind","socialZoek","verbActief","verhaalBekijken","verhaalPlaatsen","verhalenVoor"]),
+  sociaalRoutes: socialeDeur(bron, ["belSpoor","blokkeer","connectieTussen","dagOpdracht","gemisteOproepen","socialBeeindig","deblokkeer","dmSleutel","isGeblokkeerd","kindContacten","kindVerwijder","liveKijk","liveMaak","liveTrekIn","liveVerbind","meldMisbruik","mijnBlokkades","ouderVerbind","pinKaart","pinUit","pinVerbind","pinVernieuw","pinZoek","snapOpenen","snapSturen","snapsVoor","socialAntwoord","socialConnecties","socialDm","socialDmSend","socialGoedkeur","socialIntrek","socialTeKeuren","socialVerbind","socialZoek","verbActief","verhaalBekijken","verhaalPlaatsen","verhalenVoor"]),
   sociaalSpelers: socialeDeur(bron, ["socialConnecties"]),
   sociaalWeb: socialeDeur(bron, ["connectieTussen","verbActief"]),
   sociaalWereld: socialeDeur(bron, ["zijnVrienden"]),

@@ -7,7 +7,7 @@
      achter die niemand meer kan beheren);
    - jezelf eruit zetten bestaat niet; dat heet vertrekken en zit in index.js.
    Gemount vanuit server.js, met de groepen-module als buur. */
-module.exports = ({ save, codenaamVan, keyVanCodenaam, genootschap }) => {
+module.exports = ({ save, codenaamVan, keyVanCodenaam, genootschap, notify }) => {
   const keyVan = require('../../lib/codenaam-opzoek')({ keyVanCodenaam });
 
   async function rolZet(sess, id, wie, rol) {
@@ -21,8 +21,10 @@ module.exports = ({ save, codenaamVan, keyVanCodenaam, genootschap }) => {
     if (l.key === sess.key && rol === 'lid' && (gr.leden || []).filter(x => x.rol === 'beheerder').length === 1) {
       return { error: 'Je bent de enige beheerder.' };
     }
+    const nieuw = rol === 'beheerder' && l.rol !== rol;
     l.rol = rol;
     save();
+    if (nieuw && l.key !== sess.key && notify) try { notify(l.key, { title: 'Genootschap', body: 'Je bent nu beheerder: ' + gr.naam }); } catch (e) {}
     return { ok: true, rol };
   }
 
@@ -33,8 +35,7 @@ module.exports = ({ save, codenaamVan, keyVanCodenaam, genootschap }) => {
     const doel = await keyVan(wie);
     if (!doel || !genootschap.isLid(gr, doel)) return { error: 'Dit lid zit niet in het genootschap.' };
     if (doel === sess.key) return { error: 'Jezelf eruit zetten doe je met vertrekken.' };
-    gr.leden = gr.leden.filter(l => l.key !== doel);
-    save();
+    genootschap.haalEruit(gr, doel); // zijn plaats bij een bijeenkomst komt vrij, en hij krijgt bericht
     return { ok: true };
   }
 

@@ -1,12 +1,12 @@
 /* de zakelijke lade voor Business en Lifestyle */
     if (user && (user.tier === 'business' || user.tier === 'lifestyle')){
-      zakL.style.display = 'block';
+      zakL.classList.remove('h-weg');
       zakL.innerHTML = '<button id="zakOpenBtn" style="display:flex;align-items:center;gap:0.7rem;width:100%;text-align:left;background:none;border:1px solid var(--gold);border-radius:0;padding:0.75rem 1rem;margin-bottom:0.8rem;color:var(--txt);font-family:inherit;cursor:pointer;">' +
         '<span style="font-size:1.2rem;"></span><span class="h-flex1"><b style="font-size:0.85rem;">' + T('zak.h','RTG Zakelijk') + '</b>' +
         '<span style="display:block;font-size:0.68rem;color:var(--muted);">' + T('zak.launch','Uw professionele netwerk: profiel, gids, feed en aanbevelingen.') + '</span></span>' +
         '<span style="color:var(--rtg-leesgoud,var(--gold));">›</span></button>';
       $('#zakOpenBtn').addEventListener('click', zakOpen);
-    } else { zakL.style.display = 'none'; }
+    } else { zakL.classList.add('h-weg'); }
     $('#feed').innerHTML = posts.map(p => {
       const engage = canEngage(p);
       // gratis gebruikers (zonder pas) liken/reageren niet bij particulieren
@@ -81,9 +81,21 @@
           '<button class="pa js-share" title="' + T('sal.deel','Delen met een connectie') + '">↗</button>' +
         '</div>' +
         '<div class="comments">' +
-          '<div class="clist">' + p.comments.map(c => '<div class="comment"><b>' + escT(c.who) + '</b>, ' + msgHTML(c.text, c.lang) + '</div>').join('') + '</div>' +
+          '<div class="clist">' + p.comments.map(c => '<div class="comment"><b>' + escT(c.who) + '</b>, ' + msgHTML(c.text, c.lang) + (c.mijn && c.id ? ' <button class="pa js-cweg" data-id="' + c.id + '">' + T('app.salon.cweg','Weghalen') + '</button>' : '') + '</div>').join('') + '</div>' +
           '<div class="cform"><input placeholder="' + T('app.salon.write','Schrijf een reactie…') + '"><button>' + T('app.salon.post','Plaats') + '</button></div>' +
         '</div>' +
       '</article>';
     }).join('');
     hydrateMsgs($('#feed'));
+/* de knoppen onder een Salon-bericht (vervolg in app-main-58.js) */
+    document.querySelectorAll('.post').forEach(el => {
+      const post = posts.find(p => p.id === Number(el.dataset.post));
+      el.querySelector('.js-like').addEventListener('click', ev => {
+        // zonder pas kun je berichten van leden wel zien, maar niet liken
+        if (user && user.tier === 'guest' && !post.partner){ toast(T('sal.guestlike','Zonder pas bekijk je de Salon; liken en reageren bij leden is voor leden.')); return; }
+        post.liked = !post.liked;
+        post.likes += post.liked ? 1 : -1;
+        ev.currentTarget.classList.toggle('liked', post.liked);
+        el.querySelector('.lc').textContent = post.likes;
+        if (API.live) API.call('/api/like', {postId: post.id, liked: post.liked}).catch(() => {});
+      });

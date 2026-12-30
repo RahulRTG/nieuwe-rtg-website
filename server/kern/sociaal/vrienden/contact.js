@@ -53,6 +53,17 @@ function socialIntrek(mij, ander) {
   return { status: 200, ok: true, st: 'geen' };
 }
 
+/* EEN VRIENDSCHAP BEEINDIGEN, zonder te blokkeren. Stil: de ander krijgt geen bericht en ziet
+   alleen dat jullie niet meer verbonden zijn. Het gesprek blijft bij allebei leesbaar; schrijven
+   en bellen kan pas weer na een nieuw verzoek. Voor een beschermd kind doet een ouder dit. */
+function socialBeeindig(mij, ander) {
+  const c = connectieTussen(mij, ander);
+  if (!verbActief(c)) return { status: 404, error: 'Je bent niet verbonden met deze codenaam.' };
+  if (isBeschermdHandle(mij)) return { status: 403, error: 'Je ouder of verzorger beheert je vrienden.' };
+  S.zet('connections', S.lijst('connections').filter(x => x !== c)); save();
+  return { status: 200, ok: true, st: 'geen' };
+}
+
 // mijn vrienden + openstaande verzoeken
 function socialConnecties(mij) {
   const conns = S.lijst('connections').filter(c => (c.a === mij || c.b === mij) && verbActief(c)).map(c => {
@@ -109,5 +120,5 @@ function socialGoedkeur(gezinCode, kidHandle, anderHandle, akkoord) {
   save();
   return { status: 200, ok: true, st: verbActief(c) ? 'verbonden' : 'wacht' };
 }
-return { socialAntwoord, socialIntrek, socialConnecties, socialDm, socialDmSend, zijnVrienden, socialTeKeuren, socialGoedkeur };
+return { socialAntwoord, socialIntrek, socialBeeindig, socialConnecties, socialDm, socialDmSend, zijnVrienden, socialTeKeuren, socialGoedkeur };
 };

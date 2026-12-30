@@ -27,6 +27,7 @@
    want twee antwoorden op een toegangsvraag is er een te veel (LAT.md regel 4).
    Krijgt de gedeelde ctx van kern/theater/index.js. */
 'use strict';
+const { magOpnieuw, opnieuwAan } = require('../kanaalbesluit');
 
 module.exports = (ctx) => {
   const { save, schoon, id, nu, lijsten, kanaalMet, videoBeeld, zakenVan, GENRES } = ctx;
@@ -41,7 +42,7 @@ module.exports = (ctx) => {
 
   function beeld(k, key) {
     const zaak = zakenVan(key).find(z => z.code === k.zaakCode);
-    return { id: k.id, naam: k.naam, genre: k.genre, bio: k.bio, status: k.status,
+    return { id: k.id, naam: k.naam, genre: k.genre, bio: k.bio, status: k.status, weigerReden: k.weigerReden || null, opnieuw: magOpnieuw(k),
       zaakCode: k.zaakCode, zaakNaam: (zaak && zaak.naam) || k.zaakCode,
       leiding: !!(zaak && zaak.leiding),
       // de eigen naam en kleur van deze organisatie (./huisstijl.js)
@@ -60,12 +61,14 @@ module.exports = (ctx) => {
     if (!mijne.length) return { status: 403, error: 'Een interne bibliotheek start de leiding van een zaak.' };
     const zaak = mijne.find(z => z.code === code) || (code ? null : mijne[0]);
     if (!zaak) return { status: 403, error: 'Kies een zaak waar u de leiding heeft.' };
-    if (kanaalVanZaak(zaak.code)) return { status: 409, error: 'Deze zaak heeft al een interne bibliotheek.' };
+    const eerder = kanaalVanZaak(zaak.code);
+    if (eerder && !magOpnieuw(eerder)) return { status: 409, error: 'Deze zaak heeft al een interne bibliotheek.' };
     const naam = schoon((data || {}).naam, 40) || zaak.naam;
-    const k = { id: id(), key, zaakCode: zaak.code, naam,
-      genre: GENRES.includes((data || {}).genre) ? data.genre : 'salon',
-      bio: schoon((data || {}).bio, 300), status: 'wacht', volgers: [], at: nu() };
-    T.bak('theaterKanalen').push(k); save();
+    const velden = { key, naam, genre: GENRES.includes((data || {}).genre) ? data.genre : 'salon',
+      bio: schoon((data || {}).bio, 300) };
+    const k = eerder || { id: id(), zaakCode: zaak.code, ...velden, status: 'wacht', volgers: [], at: nu() };
+    if (eerder) opnieuwAan(k, velden, { nu }); else T.bak('theaterKanalen').push(k);
+    save();
     ctx.sseToOffice('sync', { scope: 'theater' });
     return { status: 200, ok: true, kanaal: beeld(k, key) };
   }
@@ -87,8 +90,8 @@ module.exports = (ctx) => {
        Anders ziet iemand een lege wereld en leest hij nergens dat er iets te
        beginnen valt -- of dat juist niet, omdat hij de leiding niet heeft. */
     return { status: 200, mag: true,
-      zaken: zaken.map(z => ({ code: z.code, naam: z.naam, leiding: z.leiding,
-        bibliotheek: !!kanaalVanZaak(z.code) })),
+      zaken: zaken.map(z => { const k = kanaalVanZaak(z.code), terug = magOpnieuw(k);
+        return { code: z.code, naam: z.naam, leiding: z.leiding, bibliotheek: !!k && !terug, ...(terug && z.leiding ? { weigerReden: k.weigerReden || '' } : {}) }; }),
       kanalen: kanalen.map(k => beeld(k, key)), videos,
       uitleg: 'Wat hier staat is van uw organisatie en staat in geen enkele openbare lijst. ' +
         'RTG bewaart de beelden; wie er niet werkt komt er niet bij, ook niet met een link.' };

@@ -98,7 +98,7 @@ function maakTonen(binnen) {
       id: g.id, soort: g.soort, lade: ladeVan(g.soort),
       levenscontext: levenscontext.vanGesprek(g),
       titel: g.titel || (anderen.length === 1 ? naam(anderen[0]) : anderen.map(naam).join(', ')) || 'Gesprek',
-      deelnemers: anderen.map(naam), aantal: g.deelnemers.length,
+      deelnemers: anderen.map(naam), aantal: g.deelnemers.length, verlaatbaar: g.soort === 'group' && !(g.meta && g.meta.sleutel),
       laatste: laatste ? (laatste.weg ? 'Bericht ingetrokken' : (laatste.tekst || '(bijlage)')).slice(0, 140) : null,
       laatsteVanMij: laatste ? laatste.van === mij : false,
       at: g.soort === 'group' ? (laatste ? laatste.at : g.op) : g.laatst, ongelezen,

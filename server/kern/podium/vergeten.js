@@ -27,6 +27,7 @@ module.exports = ({ opslag: P }) => function podiumVergeet(key, codenaam) {
     for (const tak of ['genodigd', 'geblokkeerd']) if (Array.isArray(k[tak])) k[tak] = k[tak].filter((w) => w !== key);
     // een bewaard antwoord op een dubbele tik heet '<soort>:<sleutel>:<nummer>'
     for (const s of Object.keys(k.idems || {})) if (s.split(':')[1] === key) delete k.idems[s];
+    for (const v of k.kaartVerkoop || []) if (v && v.koper === key) v.koper = null;
     for (const v of k.verkopen || []) if (v && v.koper === key) { v.koper = null; v.codenaam = WEG; }
   }
   for (const rij of Object.values(chat)) for (const r of rij || []) if (r && r.van === key) { r.van = null; r.codenaam = WEG; }

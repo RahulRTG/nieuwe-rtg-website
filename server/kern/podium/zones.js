@@ -51,7 +51,9 @@ const zoneMag = (zoneId) => (ZONES[zoneId] && !ZONES[zoneId].dicht ? ZONES[zoneI
    is dit een echt account, en is het geverifieerd en oud genoeg. De rest van de
    eisen (kaartje, uitnodiging) hangt aan het KANAAL en staat daarom in
    magKanaal hieronder. */
-function maakZonePoort({ lat, zakenVan }) {
+function maakZonePoort({ lat, zakenVan, tussen }) {
+  // een blokkade tussen twee leden, in welke richting ook (../sociaal/blokkade.js)
+  const blokkade = (a, b) => !!(tussen && tussen(a, b));
   /* Bij welke organisaties hoort dit lid, en waar heeft hij de leiding? Komt
      uit de personeelsadministratie die het huis al heeft (accounts.
      staffPositions via kern/podium/index.js) -- geen tweede lijst hier. */
@@ -108,6 +110,7 @@ function maakZonePoort({ lat, zakenVan }) {
     const basis = magZone(key, zoneId);
     if (!basis.ok) return basis;
     if (k && k.key === key) return { ok: true, maker: true };
+    if (k && blokkade(key, k.key)) return { ok: false, reden: 'Dit kanaal is niet beschikbaar.', blokkade: true };
     const eis = (ZONES[zoneId].kijken) || {};
     if (eis.uitnodiging && !((k.genodigd || []).includes(key)))
       return { ok: false, reden: 'Dit is een besloten kanaal; de maker nodigt uit.' };
@@ -129,7 +132,7 @@ function maakZonePoort({ lat, zakenVan }) {
      code (LAT.md regel 6). */
   const geldMag = (k, vorm) => ((ZONES[zoneVan(k)] || {}).geld || []).includes(vorm);
 
-  return { magZone, magZenden, magKanaal, geldMag, kaartjeGeldig };
+  return { magZone, magZenden, magKanaal, geldMag, kaartjeGeldig, blokkade };
 }
 
 /* Wat een lid van de zones te zien krijgt: naam, uitleg, of hij open is, en

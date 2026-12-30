@@ -1,7 +1,8 @@
 /* De wachtrij per Podium-zone en het vastleggen van een menselijk besluit.
    Live gaan en kijken toetsen daarna opnieuw de bestaande toegangspoorten. */
 'use strict';
-module.exports = ({ bronnen, stuurRond, lijsten, P, zones, codenaamVan, kanaalMet, nu, save, notify }) => {
+const { besluitVast, besluitBericht } = require('../kanaalbesluit');
+module.exports = ({ bronnen, stuurRond, lijsten, P, zones, codenaamVan, kanaalMet, nu, save, notify, schoon }) => {
   /* De wachtrij van het kantoor staat PER ZONE. Een 18+-aanmelding en een
      schoolstream horen niet in dezelfde rij: ze vragen een ander oordeel, van
      mogelijk een ander mens, met andere regels. Zonder zone komt alles, zoals
@@ -17,11 +18,11 @@ module.exports = ({ bronnen, stuurRond, lijsten, P, zones, codenaamVan, kanaalMe
         codenaam: codenaamVan(k.key), at: k.at })),
       meldingen: meldingen.slice(-50).reverse().map(({ dossier, ...m }) => m) };
   }
-  function officeBeslis(kid, besluit) {
+  function officeBeslis(kid, besluit, reden) {
     const k = kanaalMet(kid); if (!k) return { status: 404, error: 'Kanaal niet gevonden.' };
-    if (!['goedgekeurd', 'geweigerd'].includes(besluit)) return { status: 400, error: 'Besluit is goedgekeurd of geweigerd.' };
-    k.status = besluit; k.beslistAt = nu(); save();
-    notify(k.key, { title: 'RTG Podium', body: besluit === 'goedgekeurd' ? 'Uw kanaal "' + k.naam + '" is goedgekeurd. U kunt live.' : 'Uw kanaal "' + k.naam + '" is niet goedgekeurd.', scope: 'podium' });
+    const fout = besluitVast(k, { besluit, reden }, { schoon, nu }); if (fout) return fout;
+    save();
+    notify(k.key, { title: 'RTG Podium', body: besluitBericht(k, 'podium'), scope: 'podium', link: '/apps/podium.html?zone=' + zones.zoneVan(k) });
     return { status: 200, ok: true };
   }
 
@@ -35,10 +36,10 @@ module.exports = ({ bronnen, stuurRond, lijsten, P, zones, codenaamVan, kanaalMe
       const k = kanaalMet(kid);
       if (k.live) stuurRond(k, { kind: 'einde', kanaalId: k.id });
       const weg = { kanaalId: k.id, was: k.status };
-      Object.assign(k, { status: 'geweigerd', beslistAt: nu(), live: null, kijkers: {}, boom: {} });
+      Object.assign(k, { status: 'geweigerd', weggehaald: true, beslistAt: nu(), live: null, kijkers: {}, boom: {} });
       return weg;
     },
-    zet({ kanaalId, was }) { const k = kanaalMet(kanaalId); if (!k) return false; k.status = was; k.beslistAt = nu(); return true; },
+    zet({ kanaalId, was }) { const k = kanaalMet(kanaalId); if (!k) return false; k.status = was; k.beslistAt = nu(); delete k.weggehaald; return true; },
     wis() { /* het kanaal blijft van de maker; het staat alleen dicht */ } });
 
   return { officeLijst, officeBeslis };

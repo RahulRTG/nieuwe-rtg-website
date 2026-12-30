@@ -39,12 +39,13 @@ module.exports = (kern) => {
     if (!managerOnly(req, res)) return;
     const code = req.supplier.code;
     await publiceerRijp([code]);
-    const bereik = db.data.posts.filter(p => p.partnerCode === code).slice(0, 12).map(p => ({
+    const bereik = db.data.posts.filter(p => p.partnerCode === code && !p.archief).slice(0, 12).map(p => ({
       id: p.id, at: p.at, tekst: String(p.text || '').slice(0, 90),
       likes: (p.baseLikes || 0) + Object.keys(p.likedBy || {}).length,
       reacties: (p.comments || []).length,
       soort: p.deal ? 'deal' : p.poll ? 'poll' : 'post',
       claims: p.deal ? p.deal.claims.length : undefined,
+      verzilverd: p.deal ? p.deal.claims.filter(c => kern.codebewijsZaak.salonClaimcode.publiek(p, c).status === 'verzilverd').length : undefined,
       stemmen: p.poll ? p.poll.opties.reduce((a, o) => a + o.stemmen.length, 0) : undefined
     }));
     const wie = aanmelding.stand(code); // een aantal, van gisteren, nooit namen (kern/kleinaantal.js)

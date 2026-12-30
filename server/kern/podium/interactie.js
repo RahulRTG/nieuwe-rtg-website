@@ -96,5 +96,5 @@ module.exports = (ctx) => {
   }
 
   return { podiumChatStuur: chat, podiumCadeau: cadeau, podiumAbonneer: abonneer, podiumBlokkeer: blokkeer,
-    podiumMeld: meld, podiumKaartje: toegang.kaartje, podiumNodig: toegang.nodig };
+    podiumMeld: meld, podiumKaartje: toegang.kaartje, podiumNodig: toegang.nodig, podiumNodigAf: toegang.afslaan };
 };

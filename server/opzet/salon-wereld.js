@@ -30,7 +30,8 @@ kern.salon = require('../kern/salon')({ db, save, media, liveCodename, codenaamV
 kern.salonProfiel = require('../kern/salon/profiel')({ db, save, codenaamVan: kern.codenaamVan,
   keyVanCodenaam: kern.keyVanCodenaam, liveCodename, salon: kern.salon });
 kern.salonReacties = require('../kern/salon/reacties')({ db, save, liveCodename, codenaamVan: kern.codenaamVan,
-  keyVanCodenaam: kern.keyVanCodenaam, zijnVrienden: kern.sociaalRelaties.zijnVrienden, salon: kern.salon, notify });
+  keyVanCodenaam: kern.keyVanCodenaam, zijnVrienden: kern.sociaalRelaties.zijnVrienden, salon: kern.salon, notify,
+  meldZaak: (code, n) => { if (kern.notifySupplier) kern.notifySupplier(code, n); } }); // laat gebonden
 kern.salon.ai = require('../kern/salon/ai')({ anthropic, salon: kern.salon });
 kern.salonInzicht = require('../kern/salon/inzicht')({ db, save, salon: kern.salon });
 /* UITLICHTEN is een redactiehandeling en geen vinkje (kern/salon/uitlichten.js).

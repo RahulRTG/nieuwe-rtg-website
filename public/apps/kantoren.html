@@ -1329,6 +1329,10 @@
     <p class="stil">Wat leden melden in De Salon, Pulse, Clips, Theater, Podium en Vonk, of over een persoon. Een bezwaar van een maker bekijkt een andere medewerker. Een bericht dat door meldingen verborgen is, blijft verborgen tot u hier beslist.</p>
     <div id="balModeratie"></div>
 
+    <h3 class="sec">Nieuwe kanalen</h3>
+    <p class="stil">Een kanaal op RTG Podium of RTG Theater gaat pas open als u het goedkeurt. De oudste eerst.</p>
+    <div id="balKanalen"></div>
+
     <h3 class="sec">Klachten die openstaan</h3>
     <p class="stil">De oudste eerst. Uw uitleg gaat naar het lid. Een bezwaar bekijkt een andere medewerker dan wie het eerste besluit nam.</p>
     <div id="balKlachtRij"></div>
@@ -1424,6 +1428,7 @@
 <script src="/apps/kantoren-reisteruggave.js"></script>
 <script src="/apps/kantoren-terugbetaling.js"></script>
 <script src="/apps/kantoren-moderatie.js"></script>
+<script src="/apps/kantoren-kanalen.js"></script>
 <script src="/apps/kantoren-klachten.js"></script>
 <script src="/apps/kantoren-commissie.js"></script>
 <script src="/apps/kantoren-hoofdboek.js"></script>
@@ -3741,6 +3746,7 @@ async function openBalie(){
      codenaam intypt; een 400 ("vul iets in") negeren we hier bewust. */
   try { await balieApi('zoek', {}); } catch (e) {}
   RTGModeratie({ api, meld, esc }).laad($('#balModeratie'));
+  RTGKanalen({ api, meld, esc }).laad($('#balKanalen'));
   RTGKlachtenrij({ api, balieApi, meld, esc }).laad($('#balKlachtRij'));
 }
 $('#balTerug').addEventListener('click', () => laadKamers());

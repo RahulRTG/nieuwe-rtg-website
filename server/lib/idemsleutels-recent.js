@@ -27,6 +27,7 @@ const SLEUTELS = Object.assign({},
   /* Vier routes uit de samenvoeging van #542. Zie de kop daar. */
   require('./idemsleutels-samenvoeging').SLEUTELS,
   require('./idemsleutels-werkgeld').SLEUTELS,
+  require('./idemsleutels-sociaallus').SLEUTELS,
   require('./idemsleutels-terugweg').SLEUTELS,
   require('./idemsleutels-eten-lus').SLEUTELS,
   require('./idemsleutels-vervoerlus').SLEUTELS,

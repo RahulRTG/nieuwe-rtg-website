@@ -11,7 +11,7 @@
             catch(e){ toast(e.message); }
           }));
           $('#kansLijst').querySelectorAll('.js-ksluit').forEach(b => b.addEventListener('click', async () => {
-            try { await API.call('/zakelijk/kans/sluit', { id: b.dataset.id }); laad(); } catch(e){ toast(e.message); }
+            try { await API.call('/zakelijk/kans/sluit', { id: b.dataset.id, keuze: b.dataset.keuze }); toast(T('zak.k.klaar','Gesloten. Wie reageerde krijgt bericht.')); laad(); } catch(e){ toast(e.message); }
           }));
         };
         const opt = (v, l) => '<option value="' + v + '">' + l + '</option>';

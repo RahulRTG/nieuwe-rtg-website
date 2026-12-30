@@ -1,4 +1,6 @@
 /* de directe berichten openen */
+  // deze drie knoppen waren leeg: alleen een title, en die zie je op een telefoon niet
+  [['#dmBel', 'bellen'], ['#dmVideo', 'videobellen'], ['#dmBlok', 'schild']].forEach(([k, g]) => { $(k).innerHTML = RTGGlyf.svgHTML(g, { klasse: 'gl-inline ds-icoon' }); $(k).setAttribute('aria-label', $(k).title); });
   async function openDm(key, naam){
     dmWith = key; dmNaam = naam;
     $('#dmNaam').textContent = naam;

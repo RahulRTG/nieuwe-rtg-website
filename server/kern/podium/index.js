@@ -19,6 +19,8 @@
    levensloop van een kanaal in ./kanaal, de zaal (chat/cadeau/abonnement/
    veiligheid) in ./interactie. */
 
+const { beeld } = require('./evenement');
+const { magOpnieuw } = require('../kanaalbesluit');
 const accountOpSleutel = require('../../lib/account-op-sleutel');
 
 const MIN_LEEFTIJD = 18;
@@ -68,7 +70,7 @@ function maakPodium({ db, save, crypto, accounts, leeftijdVan, codenaamVan, keyV
      die uit elkaar kunnen lopen, en bij een TOEGANGSvraag is dat de
      gevaarlijkste soort (LAT.md regel 4). */
   const { zakenVan } = require('../werkplekken').maakWerkplekken({ accounts, findSupplier });
-  const poort = zones.maakZonePoort({ lat, zakenVan });
+  const poort = zones.maakZonePoort({ lat, zakenVan, tussen: require('../sociaal/blokkade')({ db }).tussen });
   /* mag() blijft bestaan als DE deur van de 18+-zone, want dat is precies wat
      hij altijd al was. Alles wat een kanaal in handen heeft, hoort echter
      poort.magKanaal te vragen: die kent ook het kaartje en de uitnodiging. */
@@ -114,6 +116,7 @@ function maakPodium({ db, save, crypto, accounts, leeftijdVan, codenaamVan, keyV
     return { id: k.id, naam: k.naam, zone: zones.zoneVan(k), genre: k.genre, bio: k.bio, codenaam: codenaamVan(k.key), makerKey: k.key,
       live: k.live ? { sinds: k.live.sinds, titel: k.live.titel, alleenAbonnees: !!k.live.alleenAbonnees } : null,
       kijkers: verseKijkers(k).length, abbCenten: k.abbCenten || 0,
+      evenement: beeld(k), kaartCenten: k.kaartCenten || 0, ikKaartje: !!key && poort.kaartjeGeldig(k, key),
       // de kraam (zone 'handel'); in elke andere wereld is dit een lege lijst
       waren: require('./handel').beeld(k, poort.geldMag(k, 'verkoop')),
       ikAbonnee: key ? isAbonnee(k, key) : false, abonneeTot: key && isAbonnee(k, key) ? k.abonnees[key] : null };
@@ -121,7 +124,7 @@ function maakPodium({ db, save, crypto, accounts, leeftijdVan, codenaamVan, keyV
   function eigenBeeld(k) {
     const b = kijkBeeld(k, null);
     return { ...b, status: k.status, verdiend: k.verdiend || 0,
-      kaartCenten: k.kaartCenten || 0,
+      ...ctx.evenement.makerBeeld(k), weigerReden: k.weigerReden || null, opnieuw: magOpnieuw(k),
       /* De maker ziet ook de kaarten die UIT staan (die beheert hij) en de
          bestellingen die eruit kwamen -- die gaan verder niemand aan. */
       mijnWaren: (k.waren || []).map(w => ({ ...w })),
@@ -160,7 +163,7 @@ function maakPodium({ db, save, crypto, accounts, leeftijdVan, codenaamVan, keyV
     return kijkBeeld(k, kijkerKey || null);
   }
   return Object.assign({ podiumKanaalVan: kanaalVanMaker, podiumVergeet: require('./vergeten')(ctx) },
-    require('./kanaal')(ctx), require('./interactie')(ctx), require('./handel')(ctx));
+    require('./evenement')(ctx), require('./kanaal')(ctx), require('./interactie')(ctx), require('./handel')(ctx));
 }
 
 module.exports = { maakPodium };

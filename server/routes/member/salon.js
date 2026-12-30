@@ -27,7 +27,7 @@ module.exports = (kern) => {
     res.json({ ok: true, likes });
   });
 
-  app.post('/api/comment', auth, (req, res) => {
+  app.post('/api/comment', auth, async (req, res) => {
     const post = db.data.posts.find(p => p.id === Number(req.body.postId));
     if (!kern.salonLid.salon.magLezen(req.session, post)) return res.status(404).json({ error: 'Post niet gevonden.' });
     if (!canEngage(req.session, post)) {
@@ -35,12 +35,6 @@ module.exports = (kern) => {
     }
     const text = String(req.body.text || '').trim().slice(0, 500);
     if (!text) return res.status(400).json({ error: 'Lege reactie.' });
-    // de 9+-poort: De Salon blijft geschikt voor iedereen vanaf 9 jaar
-    const keurR = require('../../kern/veilig').keur(text);
-    if (!keurR.ok) return res.status(400).json({ error: keurR.reden });
-    // Echte leden verschijnen in De Salon onder hun codenaam, nooit hun echte naam.
-    const who = req.session.account ? req.session.account.codename : PERSONAS[req.session.tier].full;
-    const clang = talen.taalVan(req.body.lang);
     /* EEN HERHAALSLEUTEL PER REACTIE (19 oktober 2026): na een crash plaatste
        dezelfde tik de reactie twee keer. De sleutel staat gehasht op de reactie
        (met de afzender erin), dus hij overleeft een herstart en verraadt niemand. */
@@ -49,14 +43,21 @@ module.exports = (kern) => {
     const al = merk && post.comments.find(c => c.idem === merk);
     if (al && al.text !== text) return res.status(409).json({ error: 'Deze reactie is al met een andere tekst geplaatst.' });
     if (al) return res.json({ ok: true, herhaald: true, comment: { who: al.who, tier: al.tier, text: al.text, lang: al.lang } });
-    const comment = { who, tier: req.session.tier, text, lang: clang };
-    post.comments.push(merk ? Object.assign({ idem: merk }, comment) : comment);
+    /* Plaatsen gaat langs dezelfde regel als in De Salon zelf (kern/salon/reacties.js):
+       de keuze van de maker geldt, de tekst wordt gekeurd, en de maker en wie genoemd is
+       krijgen bericht. Deze route deed dat zelf en sloeg die keuze en dat bericht over. */
+    let r;
+    try { r = await kern.salonReacties.reageer(req.session, post.id, text, null, { max: 500, merk, lang: talen.taalVan(req.body.lang) }); }
+    catch (e) { return res.status(400).json({ error: require('../../kern/util').veiligeFout(e) }); }
+    if (r.error) return res.status(r.status || 400).json({ error: r.error });
+    const comment = Object.assign({ lang: talen.taalVan(req.body.lang) }, r.reactie), who = comment.who;
+    if (r.herhaald) return res.json({ ok: true, herhaald: true, comment });
     registerContact(req.session, post);
     save();
     // alle Salon-schermen tonen de nieuwe reactie live
     broadcastSync(['rtg', 'lifestyle', 'business'], 'salon');
-    // de eigenaar van de post krijgt een notificatie (niet bij eigen reactie)
-    const ownerTier = AUTHOR_TIER[post.author];
+    // een demo-auteur heeft geen sleutel en krijgt zijn bericht op zijn pas
+    const ownerTier = !post.authorKey && AUTHOR_TIER[post.author];
     if (ownerTier && ownerTier !== req.session.tier) {
       notify(ownerTier, { icon: 'berichten', title: 'Nieuwe reactie', body: who + ': “' + text.slice(0, 80) + '”', scope: 'salon' });
     }

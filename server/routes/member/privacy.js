@@ -76,6 +76,8 @@ module.exports = (kern, aanvraagPrivacy) => {
     if (zonderAccount(req)) return res.status(403).json({ error: 'Alleen voor wie een account heeft.' });
     // await: sinds de bytes (mediastore, kluis) meegaan is dit ook I/O, en de
     // bevestiging hoort pas te komen als het echt gebeurd is
+    // openstaande kaartjes van zijn eigen evenement: eerst het geld terug, want daarna is het kanaal weg
+    try { if (kern.podiumWeggaan) await kern.podiumWeggaan(req.session.key); } catch (e) { /* wissen gaat door */ }
     await wisLid(req.session);
     /* HET SPOOR VAN DEZE HANDELING ZELF. Het API-spoor noteert een geslaagde
        schrijfhandeling NA het antwoord (server/opzet/auditspoor.js), dus deze

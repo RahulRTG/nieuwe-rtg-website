@@ -109,7 +109,8 @@ test('2. Comment & DM: antwoorden op de balie, goedkeuren zet ze onder de reacti
   const ok2 = await beslis({ id: tweede.id, actie: 'goedkeuren' });
   assert.equal(ok2.body.voorstel.uitgevoerd, true, ok2.body.voorstel.uitgangReden || '');
   const alle = (await api('/api/salon/reacties', { id: postId }, zakelijk)).body.reacties;
-  assert.ok(alle.some((c) => /^Dank voor uw reactie/.test(c.text)), 'het antwoord op een oude reactie staat er als reactie');
+  // ook een reactie uit de ledenapp draagt nu een id: het antwoord staat eronder in plaats van los
+  assert.match(alle.find((c) => c.text === 'Mooi gedaan').antwoorden[0].text, /^Dank voor uw reactie/);
   assert.equal((await api('/api/supplier/marketing/salon/reacties', {}, manager)).body.gemaakt, 0, 'beantwoorde reacties komen niet terug');
 });
 

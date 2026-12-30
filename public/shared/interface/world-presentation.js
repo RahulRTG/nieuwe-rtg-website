@@ -91,7 +91,8 @@
     var head = {living:'.wh-living-hero',work:'.wh-work-hero',foundation:'.wh-foundation-hero'}[world];
     var personalHome = head && d.body.classList.contains('ds-' + world + '-home');
     if (personalHome && P) d.querySelectorAll(head + ' img').forEach(function (img) {
-      img.parentElement.classList.add('wp-photo'); P.register(img, 'hoofd', 'Hoofdfoto');
+      var frame = U.el('div', 'wp-photo pi-image-frame'); img.before(frame); frame.appendChild(img);
+      P.register(img, 'hoofd', 'Hoofdfoto');
     });
     var atmosphere = photo('/images/world-homes/' + world + '-sfeer.jpg', 'sfeer', 'Sfeerbeeld', 'wp-atmosphere'); d.body.appendChild(atmosphere);
     // De Edge opent dezelfde beeldbediening wanneer de mobiele schil het sfeerbeeld verbergt.

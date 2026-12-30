@@ -40,9 +40,9 @@ test('four worlds share the drawn desktop and mobile composition, and editor sav
     for (const [world,route,lead] of [['living','rtg','.wh-living-hero'],['work','kantoor','.wh-work-hero'],['foundation','foundation/os-publiek','.wh-foundation-public']]) {
       await page.setViewportSize({width:1440,height:1040});await page.goto(srv.base+'/apps/'+route+'.html',{waitUntil:'domcontentloaded'});
       await page.waitForSelector('body[data-rtg-desktop-state="ready"]');await page.waitForSelector('.ds-edge__balk',{state:'attached'});await page.evaluate(()=>document.fonts.ready);
-      assert.equal(await page.locator(lead+' > img').count(),1,world);
-      await page.waitForFunction(selector=>{const i=document.querySelector(selector+' > img');return i.complete&&i.naturalWidth>0;},lead);
-      if(world!=='foundation') assert.equal(await page.evaluate(({world,lead})=>RTGPersonalImages.list().some(r=>r.id===world+'/hoofd'&&r.nodes.includes(document.querySelector(lead+' > img'))),{world,lead}),true,world+' retains its existing personal head image slot');
+      assert.equal(await page.locator(lead+' img').count(),1,world);
+      await page.waitForFunction(selector=>{const i=document.querySelector(selector+' img');return i.complete&&i.naturalWidth>0;},lead);
+      if(world!=='foundation') assert.equal(await page.evaluate(({world,lead})=>RTGPersonalImages.list().some(r=>r.id===world+'/hoofd'&&r.nodes.includes(document.querySelector(lead+' img'))),{world,lead}),true,world+' retains its existing personal head image slot');
       await page.screenshot({path:path.join(out,world+'-desktop.png')});
       fs.writeFileSync(path.join(out,world+'-geometry.json'),JSON.stringify(await page.evaluate(()=>Object.fromEntries(['body','.wd-shell','.wd-greeting','.wd-home','.wd-favorites','.wh-photo','.wp-atmosphere','.ds-edge'].map(s=>{const e=document.querySelector(s),c=getComputedStyle(e),r=e.getBoundingClientRect();return [s,{y:r.y,height:r.height,display:c.display,rows:c.gridTemplateRows,background:c.background,position:c.position,margin:c.margin,padding:c.padding}]}))),null,2));
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,world+' desktop overflow');

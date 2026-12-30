@@ -22,13 +22,13 @@
  "bronnen": {
   "server/kern/stuur/menstaal.json": "ddd79b0aefcb6e66",
   "MENSTAALPROEF.json": "caa68eed7e367159",
-  "MENSMUTATIE.json": "6ee0388dfa80da24",
+  "MENSMUTATIE.json": "0475e8798c8fd6f8",
   "PAKTE.json": "ee5850fbdedbe1ef",
   "scripts/menselijkeuitvoering.js": "b211632b87591468"
  },
  "gemetenOp": {
   "MENSTAALPROEF.json": "c0ff8b2c",
-  "MENSMUTATIE.json": "6f8007c21",
+  "MENSMUTATIE.json": "7e9c0ae97",
   "PAKTE.json": "6083f652"
  },
  "eenLeeftijd": false,

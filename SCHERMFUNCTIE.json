@@ -3,17 +3,19 @@
   "uitleg": "Feiten per scherm (paden, domeinen, rol, wereld, inkomende links, alias) en de paren schermen die dezelfde API-paden raken. Het oordeel over die paren staat in SCHERMEIGENAAR.json; dit register stelt niets vast behalve wat er gemeten is.",
   "stempel": {
     "op": "2026-12-30",
-    "commit": "296d72a8c"
+    "commit": "28cda87bd"
   },
   "bronnen": {
     "schermroutes": {
       "op": "2026-12-30",
-      "commit": "296d72a8c",
+      "commit": "28cda87bd",
       "invoer": {
         "meting": "invoerspoor",
         "versie": 1,
-        "boomVuil": false,
-        "ongecommitteInvoer": [],
+        "boomVuil": true,
+        "ongecommitteInvoer": [
+          "public/shared/interface/world-widget-surfaces/01.js"
+        ],
         "bestanden": [
           "ROUTEBRON.json",
           "public/apps/access/meaning.js",

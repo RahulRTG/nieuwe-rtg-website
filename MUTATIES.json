@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-30T06:25:09.814Z",
-    "commit": "21ac651617",
+    "op": "2026-12-30T07:44:26.311Z",
+    "commit": "82601b466c",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -36,6 +36,14 @@
       "module": "server/opzet/aanbouw.js",
       "operator": "!==->===#0",
       "gezakt": 1,
+      "geprobeerd": 1
+    },
+    "aanhang.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/lib/keten.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 9,
       "geprobeerd": 1
     },
     "aankomst-chauffeur-voorzijde.test.js": {
@@ -18571,9 +18579,9 @@
       "soort": "puur",
       "staat": "gezakt",
       "module": "server/pgwire/scram.js",
-      "operator": "+->-#0",
+      "operator": "voorwaarde-omkeren#0",
       "gezakt": 1,
-      "geprobeerd": 2
+      "geprobeerd": 1
     },
     "pin-clusterrem.test.js": {
       "soort": "puur",
@@ -24328,6 +24336,14 @@
       "operator": "getal+1#11",
       "gezakt": 1,
       "geprobeerd": 55
+    },
+    "spoorstand.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/lib/keten.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 3,
+      "geprobeerd": 1
     },
     "spoorvorm.test.js": {
       "soort": "puur",

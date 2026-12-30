@@ -4,8 +4,8 @@
     "server/kern/gastzorg-profiel.js"
   ],
   "stempel": {
-    "op": "2026-12-30T20:30:10.681Z",
-    "commit": "07b986307",
+    "op": "2026-12-30T20:54:57.771Z",
+    "commit": "9b60cc2fd",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/doorwerking.js",
@@ -13,18 +13,16 @@
   },
   "grens": "Dit is een LEESMETING op de bron: hij telt aanroepen van zorgVoor en zorgMee en kijkt of er een zaak bij staat en of het antwoord wordt bewaard. Hij bewijst NIET dat een doorgegeven profiel klopt, niet dat de ontvanger het gebruikt, en niet dat kopieën die al in de database staan een stempel hebben gekregen. Het is een van de doorwerkingen in dit huis en niet alle.",
   "telling": {
-    "punten": 17,
+    "punten": 16,
     "eigen": 4,
-    "derde": 13,
+    "derde": 12,
     "benoemd": 12,
-    "naamloos": 1,
+    "naamloos": 0,
     "kopieen": 8,
     "gestempeld": 8,
     "bevroren": 0
   },
-  "naamloos": [
-    "server/lib/mutatiecontracten-lusbesluit-2b.js:86"
-  ],
+  "naamloos": [],
   "bevroren": [],
   "gestempeld": [
     "server/kern/fluister/bevestig.js:117",
@@ -126,16 +124,6 @@
       "eigen": false,
       "waarom": null,
       "code": "const zorg = zorgVoor(r.customerKey, { zaak: zaakCode, reden: 'tafel dekken op allergenen en dieet' });"
-    },
-    {
-      "plek": "server/lib/mutatiecontracten-lusbesluit-2b.js",
-      "regel": 86,
-      "benoemd": false,
-      "bewaard": false,
-      "gestempeld": false,
-      "eigen": false,
-      "waarom": null,
-      "code": "'dan schrijft zorgVoor (kern/gastzorg.js) een inzageregel voor het lid, hooguit een per lid en zaak per 24 uur; een ' +"
     },
     {
       "plek": "server/routes/avond.js",

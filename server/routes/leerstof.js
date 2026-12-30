@@ -22,6 +22,10 @@ module.exports = (kern) => {
      uitgerekend en nooit bewaard -- er is dus geen reeks om bij te houden. */
   app.post('/api/leerstof/dag', auth, (req, res) => stuur(res, leerstof.leerstofDag(req.session.key)));
   app.post('/api/leerstof/herhaal', auth, (req, res) => stuur(res, leerstof.leerstofHerhaalStart(req.session.key, req.body || {})));
+  /* De startcheck: waar begin je, als je nergens staat ingeschreven of lang weg
+     was. Geeft een startpunt en schrijft nooit iets als behaald bij. */
+  app.post('/api/leerstof/peiling', auth, (req, res) => stuur(res, leerstof.leerstofPeilStart(req.session.key, req.body || {})));
+  app.post('/api/leerstof/peiling-antwoord', auth, (req, res) => stuur(res, leerstof.leerstofPeilAntwoord(req.session.key, req.body || {})));
   // golf 3: examentraining (terugblik pas aan het eind, zoals een echt examen)
   app.post('/api/leerstof/examen', auth, (req, res) => stuur(res, vervolg.examenStart(req.session.key, req.body || {})));
   app.post('/api/leerstof/examen-antwoord', auth, (req, res) => stuur(res, vervolg.examenAntwoord(req.session.key, req.body || {})));

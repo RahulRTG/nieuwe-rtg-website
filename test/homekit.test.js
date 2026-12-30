@@ -1,6 +1,7 @@
 /* De RTG Home Kit: alle elektronica op een plek, scenes met AI-hulp, en de
    vaste veiligheidsregel dat sloten nooit via een scene of de AI gaan.
    Draai los: node --test test/homekit.test.js */
+process.env.RTG_MAGNAAT_TEST = '1';   // deze toets rekent op de voorbeeldwereld
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');

@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-30T04:07:03.918Z",
-    "commit": "c766d3691a",
+    "op": "2026-12-30T06:25:52.674Z",
+    "commit": "9bdd6685a4",
     "boomVuil": false,
     "boomAnders": 10,
     "instrument": "scripts/doorbelasting.js",
@@ -21,18 +21,18 @@
   ],
   "regel": "onbekend is een uitkomst en nooit een aanname: een bedrag zonder aantoonbare herkomst wordt niet naar rtgEigen of derdePartij geduwd, want beide fouten zijn onzichtbaar en komen allebei iemand goed uit",
   "vorm": {
-    "vormenTotaal": 2382,
-    "geldvormen": 325,
-    "volgbaar": 93,
+    "vormenTotaal": 2400,
+    "geldvormen": 321,
+    "volgbaar": 92,
     "perHerkomstveld": {
-      "bron": 66,
+      "bron": 65,
       "provider": 2,
       "herkomst": 7,
       "aanbieder": 19,
       "leverancier": 11,
       "economischeHerkomst": 4
     },
-    "nietVolgbaar": 232,
+    "nietVolgbaar": 229,
     "volgbareModules": [
       "server/bedrijf/praktijk-werk.js",
       "server/bedrijf/praktijk-werk.js",
@@ -125,8 +125,7 @@
       "server/kern/vakwerk/offertebeeld.js",
       "server/kern/verblijf/receptie.js",
       "server/kern/wallet.js",
-      "server/kern/werkbetaling.js",
-      "server/kern/werkplaats.js"
+      "server/kern/werkbetaling.js"
     ],
     "perModule": {
       "server/kern/aanmeldingen": {
@@ -156,10 +155,6 @@
       "server/kern/bank": {
         "geldvormen": 9,
         "volgbaar": 1
-      },
-      "server/kern/beroepenbieb": {
-        "geldvormen": 1,
-        "volgbaar": 0
       },
       "server/kern/bestemmingsaanbod.js": {
         "geldvormen": 4,
@@ -441,10 +436,6 @@
         "geldvormen": 1,
         "volgbaar": 1
       },
-      "server/kern/rijksbieb.js": {
-        "geldvormen": 1,
-        "volgbaar": 0
-      },
       "server/kern/rtfbieb.js": {
         "geldvormen": 1,
         "volgbaar": 0
@@ -454,10 +445,6 @@
         "volgbaar": 3
       },
       "server/kern/rugdekking": {
-        "geldvormen": 1,
-        "volgbaar": 0
-      },
-      "server/kern/schoolbieb.js": {
         "geldvormen": 1,
         "volgbaar": 0
       },
@@ -514,10 +501,6 @@
         "volgbaar": 0
       },
       "server/kern/werkbetaling.js": {
-        "geldvormen": 1,
-        "volgbaar": 1
-      },
-      "server/kern/werkplaats.js": {
         "geldvormen": 1,
         "volgbaar": 1
       },

@@ -57,6 +57,7 @@ for (const regel of require('../DEKKING.json').aangeraakt) {
 const naamVan = adres => adres.methode + ' ' + adres.pad;
 // waar het pad een nummer of een sleutel verwacht en `vul` er geen geeft, staat er een die niet bestaat
 const ingevuld = (pad, vul = {}) => pad.replace(/:(\w+)/g, (_, naam) => vul[naam] || 'bestaat-niet');
+const LES = /^\/api\/foundation\/(les|bord|schrift|opgave|opgaven|agenda)(\/|$)/;
 const onder = regel => VAN.lid.filter(({ pad }) => regel.test(pad));
 /* Zegt een adres tegen een lid dat hier iemand anders hoort te staan, dan gaat het mee in die ronde. */
 const HOORT_BIJ = [['kantoor', /Geen backoffice-sessie/], ['zaak', /Niet ingelogd als leverancier/]];
@@ -80,6 +81,8 @@ const BRANCHES = {
 
 /* Deze twee sluiten de sessie waarmee de rest nog moet kijken. Zij lopen niet mee in de
    ronde maar komen erna aan de beurt, elk met een eigen lid en zonder dempen. */
+// en deze twee sluiten de les: die komen aan de beurt als elke rol erin is geweest
+const LES_SLUIT = ['/api/foundation/les/sluit', '/api/les/sluit'];
 const SLUIT = ['/api/logout', '/api/privacy/delete'];
 
 /* De opslag die niet kon bevestigen. Zo'n antwoord draagt geen code (db/opslagfout.js, db/opstartpoort). */
@@ -138,7 +141,7 @@ async function verseServer(t, env) {
   const elders = { lid: new Set(), zaak: new Set(), kantoor: new Set(), techniek: new Set() };
   async function veeg(wie, token, leeft, { adressen = [...VAN[wie], ...elders[wie]], naam = wie, body = {}, vul } = {}) {
     fs.writeFileSync(vlag, '');
-    const rij = adressen.filter(({ pad }) => !SLUIT.includes(pad)), fout = [], tel = { gelukt: 0, dicht: 0, binnen: 0 };
+    const rij = adressen.filter(({ pad }) => !SLUIT.includes(pad) && !LES_SLUIT.includes(pad)), fout = [], tel = { gelukt: 0, dicht: 0, binnen: 0 };
     await Promise.all(Array.from({ length: 6 }, async () => {
       for (let adres; (adres = rij.shift());) {
         try {
@@ -247,6 +250,12 @@ test.describe('een verse database', { concurrency: 2 }, () => {
     await dag.stap(op + 'personeel/besluit', { schoolCode, beheerToken, personeelId, akkoord: true });
     const klas = await dag.stap(op + 'leraar/klas/maak', { schoolCode, personeelToken, naam: 'Groep 4' });
     await dag.stap(op + 'koppel', { code: gezin.code, token: kind, klasCode: klas.code });
+    /* Een open les met een leerling erin: het bord, het schrift en de opgaven, en de quizles op de
+       klas-PDA. Zonder lessleutel zegt elk van deze adressen nee aan de deur. */
+    const les = await dag.stap('/api/foundation/les/maak', { vak: 'Rekenen', naam: 'Juf Proef' }, lid);
+    const mee = await dag.stap('/api/foundation/les/join', { lescode: les.lescode, naam: 'Kind Proef', gezinCode: gezin.code, gezinToken: kind });
+    const quiz = await dag.stap('/api/les/maak', { onderwerp: 'breuken', niveau: 'kind' });
+    const speler = await dag.stap('/api/les/mee', { code: quiz.code, naam: 'Kind Proef' });
     const groep = (await dag.stap('/api/genootschap/richt-op', { naam: 'Proefkring', soort: 'openbaar' }, lid)).groep.id;
     const lab = (await dag.stap('/api/lab2/lab/maak', { stad: 'Proefstad', naam: 'Proeflab' }, kantoor)).lab.id;
     const stad = (await dag.stap('/api/rtfos/stad/maak', { naam: 'Haarlem' }, kantoor)).stad.id;
@@ -256,11 +265,19 @@ test.describe('een verse database', { concurrency: 2 }, () => {
     for (const [naam, regel, body, token, leeft, minstens] of [
       ['school', /^\/api\/foundation\/school\//, { schoolCode, beheerToken, personeelToken, klasCode: klas.code, code: gezin.code, token: gezin.token }, gezin.token, thuis, 60],
       ['leerling', /^\/api\/(foundation|rtf)\//, { code: gezin.code, token: kind, klasCode: klas.code, profielId: profiel.id }, kind, thuis, 110],
+      ['begeleider', LES, { code: les.lesId }, les.token, 'GET /api/foundation/les/' + les.lesId, 4],
+      ['klasgenoot', LES, { code: les.lesId, studentId: mee.studentId }, mee.token, 'GET /api/foundation/les/' + les.lesId, 3],
+      ['klas-PDA', /^\/api\/les\//, { code: quiz.code, leraarToken: quiz.leraarToken, naam: 'Kind Proef', deelnemerToken: speler.deelnemerToken }, lid, '/api/auth/me', 3],
       ['genootschap', /^\/api\/genootschap\//, { groep, id: groep }, lid, '/api/auth/me', 12],
       ['lab', /^\/api\/lab2\//, { labId: lab, lab, id: lab }, kantoor, '/api/office/state', 11],
       ['stad', /^\/api\/rtfos\//, { stadId: stad, stad, id: stad }, kantoor, '/api/office/state', 30],
       ['festival', /^\/api\/festival\//, { festival, editie, id: festival }, gastheer, '/api/supplier/state', 13]
-    ]) assert.ok((await s.veeg('lid', token, leeft, { adressen: onder(regel), naam, body, vul: { code: gezin.code } })).gelukt > minstens, naam);
+    ]) assert.ok((await s.veeg('lid', token, leeft, { adressen: onder(regel), naam, body, vul: { code: gezin.code, ...(LES === regel ? { code: les.lesId, studentId: mee.studentId } : {}) } })).gelukt > minstens, naam);
+    for (const [i, wat] of [{ code: les.lesId, token: les.token }, { code: quiz.code, leraarToken: quiz.leraarToken }].entries()) {
+      await dag.stap(LES_SLUIT[i], wat, i ? lid : les.token);
+      binnen.add('POST ' + LES_SLUIT[i]);
+    }
+    assert.notEqual((await s.vraag('GET', '/api/foundation/les/' + les.lesId, {}, les.token)).status, 200, 'na het sluiten opent de lessleutel niets meer');
 
     /* De hoogste pas, langs de keuring en het besluit van een mens, en alleen voor wat de
        RTG Pass niet open kreeg. */
@@ -285,5 +302,5 @@ test('wat deze proef niet zag: adressen die nergens verder kwamen dan de deur', 
   for (const { pad } of rest) { const f = familie(pad); per[f] = (per[f] || 0) + 1; }
   const lijst = Object.entries(per).sort((a, b) => b[1] - a[1]).map(([f, n]) => f + ' ' + n).join(', ');
   t.diagnostic(rest.length + ' van ' + Object.values(VAN).flat().length + ' adressen kwamen nergens voorbij de deur: ' + lijst);
-  assert.ok(rest.length < 530, 'voor ' + rest.length + ' adressen heeft deze proef geen sleutel; hoort er een ronde of een branche bij? ' + lijst);
+  assert.ok(rest.length < 520, 'voor ' + rest.length + ' adressen heeft deze proef geen sleutel; hoort er een ronde of een branche bij? ' + lijst);
 });

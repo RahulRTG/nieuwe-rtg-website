@@ -23,6 +23,8 @@
    "vraag 3" is bij ieder kind een andere vraag. Een p-waarde per vraag zou een
    getal zijn dat nergens over gaat. Per leerdoel kan het wel, want dat is bij
    iedereen hetzelfde leerdoel. */
+const { aantalVan } = require('./toetsvoorwaarden');
+
 const MINIMUM = 5;
 
 const rond = (x) => Math.round(x * 100) / 100;
@@ -49,8 +51,8 @@ function spiegel(toets, werken, doelen) {
         ' zegt een spiegel niets over de toets: bij zo weinig leerlingen is het getal in feite de uitslag van die kinderen zelf, en dat is geen eigenschap van de toets.' };
 
   const perDoel = (toets.doelen || []).map(doel => {
-    const p = rond(gemaakt.reduce((s, w) => s + (((w.perDoel || {})[doel] || 0) / Math.max(1, toets.perDoel)), 0) / gemaakt.length);
-    const ond = onderscheid(gemaakt, doel, toets.perDoel);
+    const p = rond(gemaakt.reduce((s, w) => s + (((w.perDoel || {})[doel] || 0) / Math.max(1, aantalVan(toets, doel))), 0) / gemaakt.length);
+    const ond = onderscheid(gemaakt, doel, aantalVan(toets, doel));
     const let_op = [];
     if (p <= 0.2) let_op.push({ soort: 'te-moeilijk', wat: 'Bijna niemand had dit goed.',
       wat_nu: 'Is de stof nog niet behandeld, of struikelt iedereen over dezelfde formulering? Kijk eerst naar de vraag.' });
@@ -64,7 +66,7 @@ function spiegel(toets, werken, doelen) {
   });
 
   return { ok: true, genoeg: true, gemaakt: gemaakt.length, perDoel,
-    uitleg: 'Dit gaat over de toets en niet over de leerlingen: alles is geteld over de groep. Een p-waarde per vraag staat er niet, want elke leerling kreeg verse opgaven -- "vraag 3" is bij ieder kind een andere vraag.' };
+    uitleg: 'Dit gaat over de toets en niet over de leerlingen: alles is geteld over de groep. Een p-waarde per vraag staat er niet, want ' + (toets.voorraad ? 'de vragen zijn per leerling geloot uit uw vragenbank' : 'elke leerling kreeg verse opgaven') + ' -- "vraag 3" is bij ieder kind een andere vraag.' };
 }
 
 module.exports = { spiegel, onderscheid, MINIMUM };

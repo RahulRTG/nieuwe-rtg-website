@@ -7,6 +7,7 @@
    Alles achter supplierAuth; de behandel-routes eisen bovendien dat de ingelogde
    partner het rijk zelf is. */
 module.exports = (kern) => {
+  const { rijkPoort } = require('../kern/loketaansluiting');
   const { app, supplierAuth, overheid } = kern;
   const stuur = (res, r) => r.error ? res.status(r.status || 400).json({ error: r.error }) : res.json(r);
   function rijk(req, res, next) {
@@ -69,16 +70,16 @@ module.exports = (kern) => {
   });
 
   /* ---- ondernemers: inschrijven in het handelsregister als onderneming ---- */
-  app.post('/api/supplier/overheid/kvk/inschrijven', supplierAuth, (req, res) =>
+  app.post('/api/supplier/overheid/kvk/inschrijven', supplierAuth, rijkPoort, (req, res) =>
     stuur(res, overheid.kvkInschrijven({ supplierCode: req.supplier.code, bedrijf: req.supplier.name }, req.body || {})));
-  app.post('/api/supplier/overheid/kvk/mijn', supplierAuth, (req, res) => res.json(overheid.kvkMijn({ supplierCode: req.supplier.code })));
+  app.post('/api/supplier/overheid/kvk/mijn', supplierAuth, rijkPoort, (req, res) => res.json(overheid.kvkMijn({ supplierCode: req.supplier.code })));
   require('./overheid-bieb')(kern, { rijk });
 
   // in één tik inschrijven in het handelsregister (idempotent) · de onboarding-koppeling
-  app.post('/api/supplier/overheid/kvk/zorg', supplierAuth, (req, res) => stuur(res, overheid.kvkZorg(req.supplier)));
-  app.post('/api/supplier/overheid/bekendmakingen', supplierAuth, (req, res) => res.json(overheid.bekendmakingen()));
+  app.post('/api/supplier/overheid/kvk/zorg', supplierAuth, rijkPoort, (req, res) => stuur(res, overheid.kvkZorg(req.supplier)));
+  app.post('/api/supplier/overheid/bekendmakingen', supplierAuth, rijkPoort, (req, res) => res.json(overheid.bekendmakingen()));
   // een onderneming vraagt zelf een provinciale subsidie aan en volgt hem
-  app.post('/api/supplier/overheid/subsidie', supplierAuth, (req, res) =>
+  app.post('/api/supplier/overheid/subsidie', supplierAuth, rijkPoort, (req, res) =>
     stuur(res, overheid.subsidieAanvraag({ supplierCode: req.supplier.code, bedrijf: req.supplier.name }, req.body || {})));
-  app.post('/api/supplier/overheid/subsidies', supplierAuth, (req, res) => res.json(overheid.mijnSubsidies({ supplierCode: req.supplier.code })));
+  app.post('/api/supplier/overheid/subsidies', supplierAuth, rijkPoort, (req, res) => res.json(overheid.mijnSubsidies({ supplierCode: req.supplier.code })));
 };

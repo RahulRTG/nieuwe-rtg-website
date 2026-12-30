@@ -23,7 +23,7 @@ het?**
 | API-routes (uit de router) | **4738** |
 | Kernmodules (`server/kern/**`) | **3578** |
 | App-pagina's (`public/apps/**.html`) | **317** |
-| Testbestanden | **4033** |
+| Testbestanden | **4055** |
 
 ## De vier werelden
 
@@ -456,7 +456,7 @@ ook blokkeert.
   _voor: rtg, lifestyle, business_
 - **Media-assets** (`dom-asset`) — Het uitleveren van geuploade media.  
   _voor: rtg, lifestyle, business, gast, leverancier, personeel, foundation_
-- **Home Kit (slim huis)** (`dom-home`) — Geregistreerde demoapparaatstanden en zes vaste scènes zonder AI. Geen bevestiging van fysieke aansturing; bewaren en starten blijven apart.  
+- **Home Kit (slim huis)** (`dom-home`) — De standen die RTG van uw apparaten onthoudt en zes vaste scènes zonder AI. Geen bevestiging van fysieke aansturing; bewaren en starten blijven apart.  
   _voor: rtg, lifestyle, business_
 - **Media uitleveren** (`ov-media`) — Het uitleveren van geuploade afbeeldingen en bestanden aan de app.  
   _voor: rtg, lifestyle, business, gast, leverancier, personeel, foundation_

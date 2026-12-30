@@ -8,7 +8,7 @@ const hoogstens = require('../../db/hoogstens');
 const HOKKEN = 8, MAX_RONDE = 6;
 
 module.exports = ({ db, save, crypto, schoon }) => {
-  const { nu, vandaag, id, cap, bak } = maakHulp({ db, save, crypto });
+  const { nu, vandaag, id, cap, zaakbak } = maakHulp({ db, save, crypto, schoon });
 
   function demoPension() {
     const over3 = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10);
@@ -22,7 +22,7 @@ module.exports = ({ db, save, crypto, schoon }) => {
       trim: []
     };
   }
-  const pensionVan = bak('petcare', demoPension);
+  const { zaakVan: pensionVan, inrichting } = zaakbak('petcare', 'petcare', demoPension);
 
   function petOverzicht(code) {
     const p = pensionVan(code);
@@ -31,7 +31,7 @@ module.exports = ({ db, save, crypto, schoon }) => {
       trim: p.trim.filter(t => t.status !== 'klaar').slice(0, 20),
       verwijzing: 'Bij medische zorgen verwijzen we altijd naar de dierenarts; wij behandelen niet zelf.',
       kpi: {
-        gasten: p.gasten.length, hokkenVrij: p.hokken - p.gasten.length,
+        gasten: p.gasten.length, hokkenVrij: Math.max(0, (p.hokken || 0) - p.gasten.length),
         rondesVandaag: p.rondes.filter(r => r.status === 'gepland').length,
         trimOpen: p.trim.filter(t => t.status !== 'klaar').length
       }
@@ -39,6 +39,7 @@ module.exports = ({ db, save, crypto, schoon }) => {
   }
   function petCheckIn(code, b) {
     const p = pensionVan(code);
+    if (p.hokken == null) return { status: 409, error: 'Vul eerst het aantal hokken in bij Inrichting.' };
     if (p.gasten.length >= p.hokken) return { status: 409, error: 'Het pension zit vol; alle ' + p.hokken + ' hokken zijn bezet.' };
     const naam = schoon(b.naam, 40), baasje = schoon(b.baasje, 60);
     const dier = ['hond', 'kat', 'anders'].includes(b.dier) ? b.dier : 'hond';
@@ -115,6 +116,6 @@ module.exports = ({ db, save, crypto, schoon }) => {
     return { ok: true, afspraak: t };
   }
 
-  return { petcare: { overzicht: petOverzicht, checkIn: petCheckIn, checkUit: petCheckUit, notitie: petNotitie,
+  return { petcare: { inrichting, overzicht: petOverzicht, checkIn: petCheckIn, checkUit: petCheckUit, notitie: petNotitie,
     rondeMaak, rondeHond, rondeKlaar, trimBoek, trimKlaar } };
 };

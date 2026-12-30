@@ -73,14 +73,18 @@ module.exports = (ctx, H) => {
 
   /* Stemmen, per fractie. Een fractie stemt met haar zetels; wie niet stemt,
      stemt niet mee (er is geen stilzwijgende instemming). */
-  function stem({ besluitId, fractie, voor, wie }) {
+  function stem({ besluitId, fractie, zetels, voor, wie }) {
     const b = besluit(besluitId);
     if (!b) return { status: 404, error: 'Onbekend besluit.' };
     if (b.status !== 'ingediend') return { status: 400, error: 'Er is al besloten.' };
     const o = orgaan(b.orgaan);
     const naam = schoon(fractie, 60);
     if (o.soort === 'raad') {
-      const f = (o.fracties || []).find(x => x.naam.toLowerCase() === naam.toLowerCase());
+      let f = (o.fracties || []).find(x => x.naam.toLowerCase() === naam.toLowerCase());
+      // een raad begint buiten Magnaat Test zonder fracties: de griffie geeft ze op met hun zetels
+      const n = Math.round(Number(zetels));
+      if (!f && !o.vast && naam && n > 0 && n <= 100) { f = { naam, zetels: n }; o.fracties = (o.fracties || []).concat(f); o.zetels = (o.zetels || 0) + n; }
+      if (!(o.fracties || []).length) return { status: 409, error: 'De fracties van deze raad zijn nog niet ingevuld.' };
       if (!f) return { status: 400, error: 'Onbekende fractie. Kies: ' + (o.fracties || []).map(x => x.naam).join(', ') + '.' };
       b.stemmen = b.stemmen.filter(s => s.naam !== f.naam);
       b.stemmen.push({ naam: f.naam, zetels: f.zetels, voor: voor === true, door: schoon(wie, 60) || 'kantoor', at: nu() });

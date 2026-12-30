@@ -79,7 +79,7 @@ test('wat wij niet lezen, wordt geweigerd met een reden', () => {
   const weiger = (buf, zin) => assert.throws(() => leesBestand(buf, 'x'), e => e.invoerFout === true && zin.test(e.message));
   weiger(Buffer.from([0x1f, 0x8b, 8, 0, 0]), /Moodle/);
   weiger(pak({ 'moodle_backup.xml': '<x/>' }), /gegevens van leerlingen/);
-  weiger(pak({ 'los.txt': 'x' }), /geen Word-bestand/);
+  weiger(pak({ 'los.txt': 'x' }), /kennen wij niet/);
   weiger(Buffer.from('gewoon een zin die geen zip-bestand is'), /geen zip/);
   weiger(cursus({}, bron('B', 'resource/x-bb-document', 'res1.dat')), /Blackboard/);
   weiger(cursus({}, '<resource identifier="S" type="webcontent" adlcp:scormType="sco" href="s.html"/>'), /SCORM/);
@@ -112,7 +112,7 @@ test('de browser stuurt alleen de tekstdelen, en de server leest er hetzelfde ui
   assert.ok(klein.length < 10000 && heel.length > 6e6);
   assert.ok(!Object.keys(lees(klein)).some(k => /mp4|pdf/.test(k)));
   assert.deepEqual(leesBestand(klein, 'x'), leesBestand(cursus(), 'x'));
-  await assert.rejects(licht(new Blob(['geen zip'])), /geen leesbaar/);
+  await assert.rejects(licht(new Blob(['geen zip'])), /geen leesbare/);
   await assert.rejects(licht(new Blob([Buffer.from([0x1f, 0x8b, 8, 0])])), /Moodle/);
 });
 
@@ -138,7 +138,7 @@ test('van bestand naar concept, naar de klas, en weer dicht als het recht verval
     assert.equal((await post('/api/foundation/school/invoer/lees', { klasCode: klas.code, personeelToken: 'fout', dataUrl })).status, 403);
     assert.equal((await post('/api/foundation/school/invoer/lees', Object.assign({ dataUrl: 'data:x' }, wie))).status, 400);
     const kapot = await post('/api/foundation/school/invoer/lees', Object.assign({ dataUrl: 'data:application/zip;base64,' + pak({ a: 'b' }).toString('base64') }, wie));
-    assert.equal(kapot.status, 400); assert.match(kapot.body.error, /geen Word-bestand/);
+    assert.equal(kapot.status, 400); assert.match(kapot.body.error, /kennen wij niet/);
     const v = await goed('/api/foundation/school/invoer/lees', Object.assign({ dataUrl, naam: 'cursus.imscc' }, wie));
     assert.match(v.modules[0].stukken[0].tekst, /3 ‹ 5/, 'een kleiner-dan-teken blijft herkenbaar');
     assert.match(v.uitleg, /‹ en ›/);

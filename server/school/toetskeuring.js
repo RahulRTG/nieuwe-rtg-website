@@ -19,12 +19,15 @@ const { oefenbaar, GEEN_TOETS } = require('../kern/leerstof-fabric');
 const { opgave } = require('../kern/leerstof-gen');
 const { keur } = require('../kern/toetsbouw');
 const { spiegel } = require('../kern/toetsspiegel');
-const { isKlaar } = require('../kern/toetsvoorwaarden');
+const { isKlaar, leesAantallen } = require('../kern/toetsvoorwaarden');
+
+const { bruikbaar } = require('./vraag-regels');
+const maakBank = require('./vraag-bank');
 
 const PROEVEN = 3;
 
 module.exports = (sctx) => {
-  const { router, nu, eigenVeld, klasVan } = sctx;
+  const { router, nu, eigenVeld, klasVan } = sctx, B = maakBank(sctx);
 
   /* ---------- vooraf: wat meet deze toets ---------- */
   router.post('/school/toets/keuring', (req, res) => {
@@ -40,15 +43,16 @@ module.exports = (sctx) => {
     if (!doelen.every(oefenbaar)) return res.status(400).json({ error: GEEN_TOETS });
 
     // echte opgaven uit dezelfde generator als de toets straks gebruikt
-    const proeven = {};
+    const proeven = {}, eigen = ['bank', 'school'].includes(req.body.bron) ? B.bankVoor(k, req.body.bron) : null;
     for (const d of doelen) {
+      if (eigen) { proeven[d.id] = bruikbaar(eigen, d.id, nu().slice(0, 10)); continue; }
       proeven[d.id] = [];
       for (let i = 0; i < PROEVEN; i++) {
         const o = opgave(d.gen, i);
         proeven[d.id].push({ v: o.v, opties: o.opties || null });
       }
     }
-    res.json(keur(doelen, perDoel, proeven, { fase: k.fase || null, groep: k.groep || null }));
+    res.json(keur(doelen, perDoel, proeven, { fase: k.fase || null, groep: k.groep || null, bank: !!eigen, ...leesAantallen(req.body.aantallen, ids) }));
   });
 
   /* ---------- achteraf: hoe deed de toets het ---------- */

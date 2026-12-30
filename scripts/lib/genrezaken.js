@@ -68,7 +68,7 @@ const ZAKEN = [
     waarom: 'het petcare-bedrijf; routes/planners.js vraagt de cap "petcare"' },
   { code: 'FORTIA',    genre: 'fitnessclub',   prefixen: ['/api/supplier/fitclub'],
     waarom: 'de fitnessclub; routes/planners.js vraagt de cap "fitclub"' },
-  { code: 'SAROCA',    genre: 'golfclub',      prefixen: ['/api/supplier/golf'],
+  { code: 'SAROCA',    genre: 'golfclub',      prefixen: ['/api/supplier/golf', '/api/supplier/inrichting'],
     waarom: 'de golfclub; routes/planners.js vraagt de cap "golf"' },
   { code: 'VELVET',    genre: 'beautysalon',   prefixen: ['/api/supplier/beauty'],
     waarom: 'de beautysalon; routes/planners.js vraagt de cap "beauty"' },

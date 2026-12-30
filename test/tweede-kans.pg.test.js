@@ -206,6 +206,36 @@ test('tegelijk op twee servers: alles gaat door, een keer, en vol is vol', { tim
     assert.deepEqual([statussen(uit), folios.map(f => [f.kamer, f.nachten.length, f.regels.map(r => r.centen)])], [[200, 200], [['101', 1, [9000]]]], zeg(uit));
   });
 
+  /* Besluit van de eigenaar (30 december 2026): de tweede krijgt "laad opnieuw" en overschrijft niets ongemerkt. */
+  await t.test('twee mensen wijzigen tegelijk dezelfde prijs op de kaart: de eerste blijft staan, de tweede laadt opnieuw', async () => {
+    const kaart = async () => (await bak('suppliers')).find(s => s.code === ZAAK).menu, was = await kaart(), [een, twee] = was;
+    const metPrijs = (id, prijs) => was.map(m => (m.id === id ? { ...m, price: prijs, publiekePrijs: prijs } : m));
+    const bewaar = (server, menu) => () => post(server, '/api/supplier/menu', { menu }, kassa[server]);
+    for (const [naam, server, menu] of [['op een andere server', 1, metPrijs(een.id, 77)], ['op dezelfde server', 0, metPrijs(een.id, 77)],
+      ['met een ander gerecht, maar met de oude prijs van het eerste er nog in', 1, metPrijs(twee.id, 55)]]) {
+      const uit = await samen('suppliers', bewaar(0, metPrijs(een.id, 66)), [bewaar(server, menu)]);
+      assert.deepEqual(statussen(uit), [200, 409], naam + ' ' + zeg(uit));
+      assert.match(uit[1].body.error, /laad opnieuw/i, naam);
+      const nu = await kaart();
+      assert.deepEqual([nu.find(m => m.id === een.id).publiekePrijs, nu.find(m => m.id === twee.id).publiekePrijs], [66, twee.publiekePrijs != null ? twee.publiekePrijs : twee.price], naam);
+      await goed(0, '/api/supplier/menu', { menu: was }, kassa[0]);
+      await wachtOpWaarde(async () => (await goed(1, '/api/supplier/state', {}, kassa[1])).state.menu.find(m => m.id === een.id).price !== 66, { wat: 'de andere server die de oude kaart weer kent' });
+    }
+  });
+
+  /* Varianten hebben geen id. Ook dan telt de voorraad elke verkoop, en is niemand "te laat". */
+  await t.test('twee kassa\'s verkopen tegelijk dezelfde maat: twee bonnen, en de voorraad zakt twee', async () => {
+    const winkel = (await bak('suppliers')).find(s => (s.artikelen || []).some(a => (a.varianten || []).some(v => v.voorraad >= 2))), kassas = [];
+    const variant = winkel.artikelen.flatMap(a => a.varianten || []).find(v => v.voorraad >= 2);
+    const chef = (await goed(0, '/api/supplier/roster', { code: winkel.code })).staff.find(x => x.role === 'manager');
+    for (const i of [0, 1]) kassas.push((await goed(i, '/api/supplier/login', { code: winkel.code, staffId: chef.id, pin: '1234' })).token);
+    const verkoop = i => () => post(i, '/api/supplier/retail/verkoop', { regels: [{ vsku: variant.vsku, aantal: 1 }], method: 'contant', idem: 'maat-' + i }, kassas[i]);
+    const uit = await samen('suppliers', verkoop(0), [verkoop(1)]);
+    assert.deepEqual(statussen(uit), [200, 200], zeg(uit));
+    const nu = (await bak('suppliers')).find(s => s.code === winkel.code).artikelen.flatMap(a => a.varianten || []).find(v => v.vsku === variant.vsku);
+    assert.equal(nu.voorraad, variant.voorraad - 2);
+  });
+
   await t.test('vier vrienden scannen tegelijk de code op hun tafel: een rekening, en elk een eigen nummer', async () => {
     const { token } = await goed(0, '/api/supplier/horeca/gast/qr', { tafel: 'Scan' }, kassa[0]);
     const scan = i => () => post(i, '/api/gast/aanschuiven', { token }, leden[i]), uit = await samen('horeca', scan(0), [scan(1), scan(2), scan(3)]);

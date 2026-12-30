@@ -50,6 +50,7 @@ const beoordeling = () => require('../server/kern/ervaring/leden/waardering')({ 
   orderMetRef: ref => ({ ref, customerKey: ref.slice(0, 1), supplierCode: 'KLEIN', supplierName: 'Klein', status: 'bezorgd' }) });
 const periode = { van: dag(3), tot: dag(5) };
 
+/* `eigen`: deze zaak is al ingericht. Zonder dat haalt server/kern/inrichting.js rijen met de vaste nummers van het voorbeeld weg. */
 const GEVALLEN = {
   'een tafel': {
     basis: n => ({ reserveringen: [], suppliers: [restaurant(n)] }),
@@ -75,7 +76,7 @@ const GEVALLEN = {
     wie: w => w.bewaard('gemeenteAfspraken').map(a => a.key)
   },
   'een hok in het dierenpension': {
-    basis: n => ({ petcare: { DIER: { naam: 'Pension', hokken: n + 1, gasten: [{ id: 'd1', naam: 'Bruno', baasje: 'Vermeer', hok: 1, notities: [] }], rondes: [], trim: [] },
+    basis: n => ({ petcare: { DIER: { eigen: true, naam: 'Pension', hokken: n + 1, gasten: [{ id: 'd1', naam: 'Bruno', baasje: 'Vermeer', hok: 1, notities: [] }], rondes: [], trim: [] },
       ANDER: { naam: 'Ander', hokken: 9, gasten: [2, 3].map(hok => ({ id: 'a' + hok, naam: 'Mimi', baasje: 'Sol', hok, notities: [] })), rondes: [], trim: [] } } }),
     doe: v => require('../server/kern/verzorging/petcare')(deps).petcare.checkIn('DIER', v),
     vraag: wie => ({ wie, naam: 'Hond van ' + wie, baasje: wie, dier: 'hond' }),
@@ -83,7 +84,7 @@ const GEVALLEN = {
     wie: w => w.bewaard('petcare').DIER.gasten.slice(1).map(g => g.baasje)
   },
   'de trimtafel': {
-    basis: () => ({ petcare: { DIER: { naam: 'Pension', hokken: 2, gasten: [], rondes: [], trim: [] },
+    basis: () => ({ petcare: { DIER: { eigen: true, naam: 'Pension', hokken: 2, gasten: [], rondes: [], trim: [] },
       ANDER: { naam: 'Ander', hokken: 2, gasten: [], rondes: [], trim: [{ id: 't1', datum: dag(3), tijd: '10:00', status: 'gepland' }] } } }),
     doe: v => require('../server/kern/verzorging/petcare')(deps).petcare.trimBoek('DIER', v),
     vraag: wie => ({ wie, naam: 'Mimi', baasje: wie, datum: dag(3), tijd: '10:00' }),
@@ -91,7 +92,7 @@ const GEVALLEN = {
     wie: w => w.bewaard('petcare').DIER.trim.map(x => x.baasje)
   },
   'een tennisbaan': {
-    basis: () => ({ fitclub: { CLUB: { leden: [], lessen: [], checkins: [], pt: [], banen: [{ id: 'b1', naam: 'Baan 1' }], baanboekingen: [], baanUurprijs: 20 },
+    basis: () => ({ fitclub: { CLUB: { eigen: true, leden: [], lessen: [], checkins: [], pt: [], banen: [{ id: 'b1', naam: 'Baan 1' }], baanboekingen: [], baanUurprijs: 20 },
       ANDER: { baanboekingen: [{ id: 'x1', baanId: 'b1', datum: dag(3), van: '10:00', tot: '12:00' }] } } }),
     doe: v => require('../server/kern/clubs/fitclub')(deps).fitclub.baanBoek('CLUB', v),
     vraag: (wie, i) => ({ wie, naam: wie, baanId: 'b1', datum: dag(3), van: i ? '10:30' : '10:00', tot: i ? '11:30' : '11:00' }),
@@ -99,7 +100,7 @@ const GEVALLEN = {
     wie: w => w.bewaard('fitclub').CLUB.baanboekingen.map(b => b.naam)
   },
   'een vergaderzaal': {
-    basis: () => ({ gebouw: { TOREN: { zalen: [{ id: 'z1', naam: 'Zaal 1', uurprijs: 50 }], boekingen: [] },
+    basis: () => ({ gebouw: { TOREN: { eigen: true, zalen: [{ id: 'z1', naam: 'Zaal 1', uurprijs: 50 }], boekingen: [] },
       ANDER: { boekingen: [{ id: 'x1', zaalId: 'z1', datum: dag(3), van: '10:00', tot: '12:00' }] } } }),
     doe: v => require('../server/kern/gebouw')(deps).gebouw.zaalBoek('TOREN', v),
     vraag: (wie, i) => ({ wie, huurder: wie, zaalId: 'z1', datum: dag(3), van: i ? '10:30' : '10:00', tot: i ? '11:30' : '11:00' }),

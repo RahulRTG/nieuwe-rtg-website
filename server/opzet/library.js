@@ -11,4 +11,6 @@ module.exports = (kern, hulp) => {
   };
   kern.library = require('../kern/library')({ db: hulp.db, bewerkCollectie: hulp.bewerkCollectie,
     store: require('../db').STORE, identities, serviceProof: hulp.zegel });
+  // School leest een vrijgegeven tekst uit de bron; het bewaart hem niet (school/lestekst.js)
+  kern.rtf.bijlageBrug.teksten = kern.library.education.school;
 };

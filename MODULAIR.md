@@ -47,7 +47,7 @@ kern** — `SEMANTIEK.json` laat zien dat hetzelfde woord op drie plekken nog ge
 gedeelde betekenis is.
 
 Omgekeerd staat er wat er breekt als iets er niet is:
-<!--getal:verstrengeling.uitneembaar-->51<!--/getal--> van de <!--getal:verstrengeling.domeinen-->904<!--/getal--> domeinen sleept géén ander
+<!--getal:verstrengeling.uitneembaar-->51<!--/getal--> van de <!--getal:verstrengeling.domeinen-->919<!--/getal--> domeinen sleept géén ander
 domein mee. Bovenaan de andere kant staat `eigencollectie` met 246: dat is geen
 domein meer maar een verborgen kern, en dat is een besluit (noem het kern) of
 werk (breng de koppelingen terug).

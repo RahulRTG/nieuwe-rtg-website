@@ -1,9 +1,8 @@
-/* Routes "overheid" (deelmodule): DE RIJKS-BIBLIOTHEEK -- 10.000 werk-apps per
-   overheidsafdeling, inbegrepen voor rijksambtenaren, met de installaties per
-   ambtenaar.
+/* Routes "overheid" (deelmodule): DE RIJKS-BIBLIOTHEEK -- de wegwijzer naar het
+   werk dat een rijksambtenaar hier echt kan doen, met wat hij bewaart.
 
    Afgesplitst van ./overheid.js, dat over de 10 kB-lat ging toen het btw-toezicht
-   erbij kwam. Het is ook de natuurlijke naad: dit is een appwinkel en geen
+   erbij kwam. Het is ook de natuurlijke naad: dit is een wegwijzer en geen
    behandelloket, en het is het enige blok daar dat `rijksbieb` nodig heeft.
 
    DE POORT KOMT MEE UIT HET MOEDERBESTAND en wordt hier niet opnieuw geschreven.
@@ -13,8 +12,7 @@
 module.exports = (kern, { rijk }) => {
   const { app, supplierAuth, rijksbieb } = kern;
 
-  /* ---- de Rijks-Bibliotheek: 10.000 werk-apps per overheidsafdeling,
-     inbegrepen voor rijksambtenaren; installaties per ambtenaar ---- */
+  /* ---- de Rijks-Bibliotheek: elk onderdeel bestaat; bewaard per ambtenaar ---- */
   const ambtenaarSleutel = req => 'RIJK:' + ((req.actor && (req.actor.id || req.actor.name)) || 'balie');
   app.post('/api/overheid/bieb', supplierAuth, rijk, (req, res) => res.json(rijksbieb.overzicht()));
   app.post('/api/overheid/bieb/catalogus', supplierAuth, rijk, (req, res) => res.json(rijksbieb.catalogus(req.body || {})));

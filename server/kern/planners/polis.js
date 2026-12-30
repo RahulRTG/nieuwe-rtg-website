@@ -5,7 +5,7 @@
 const { MAX_LIJST, maakHulp } = require('../genrehulp');
 
 module.exports = ({ db, save, crypto, schoon }) => {
-  const { nu, id, cap, bak } = maakHulp({ db, save, crypto });
+  const { nu, id, cap, zaakbak } = maakHulp({ db, save, crypto, schoon });
 
   function demoPolis() {
     return {
@@ -19,7 +19,7 @@ module.exports = ({ db, save, crypto, schoon }) => {
       regel: 'Wij adviseren alleen. Een polis sluit u altijd zelf af bij de verzekeraar, na het advies van een mens; hier wordt nooit iets automatisch afgesloten.'
     };
   }
-  const polVan = bak('polis', demoPolis);
+  const { zaakVan: polVan, inrichting } = zaakbak('polis', 'polis', demoPolis);
 
   function polOverzicht(code) {
     const p = polVan(code);
@@ -58,5 +58,6 @@ module.exports = ({ db, save, crypto, schoon }) => {
     save(); return { ok: true, aanvraag: a };
   }
 
-  return { polis: { overzicht: polOverzicht, adviesVraag, adviesZet } };
+  const zorgpakketten = code => polVan(code).zorgpakketten || [];
+  return { polis: { inrichting, zorgpakketten, overzicht: polOverzicht, adviesVraag, adviesZet } };
 };

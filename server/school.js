@@ -82,7 +82,8 @@ module.exports = (ctx) => {
   require('./school/toets')(sctx); // toetsen (SO/MO/proefwerk/examen) op de leerstof-motor
   require('./school/toetsbieb')(sctx); // de leerdoelen-bibliotheek voor het maakscherm, per schoolsoort
   require('./school/opdracht')(sctx); // inleveropdrachten: rubric, versies, groepen, feedback van klasgenoten
-  require('./school/lesmateriaal')(sctx); // lesmodules: het lesmateriaal van een klas, in volgorde
+  require('./school/oefenbedrijf')(sctx); // oefenzaak per klas
+  require('./school/lesmateriaal')(sctx); // lesmodules, in volgorde
   require('./school/verbonden')(sctx); // lerarenteam, overname, online les, oefen-huiswerk
   require('./school/excursie')(sctx); // excursies: tijdelijke GPS met toestemming + kijklog
   require('./school/bijdrage')(sctx); // vrijwillige ouderbijdrage + telefoonboom

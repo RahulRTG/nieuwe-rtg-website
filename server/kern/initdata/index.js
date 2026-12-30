@@ -132,6 +132,13 @@ function ruimDemozakenOp(ctx) {
     zonder(db.data.muziekUitgaven, 'lijst', x => trackIds.has(x.id));
   }
 
+  /* RTG Stad is de voorbeeldstad. Zolang er geen zaak of werkorder aan hangt,
+     is er niets echts in gebeurd en begint het register leeg. */
+  const stad = db.data.weefsel, gebeurd = (db.data.weefselZaken || []).length + (db.data.weefselWerk || []).length;
+  if (stad && !gebeurd && (stad.gebieden || []).some(g => g.id === 'G-stad' && g.naam === 'RTG Stad')) {
+    delete db.data.weefsel; delete db.data.weefselPanden; overige++;
+  }
+
   if (weg.length || personen || leden || overige) {
     save();
     console.log('[start] Magnaat-testdata opgeruimd (echte omgeving): ' + weg.length +

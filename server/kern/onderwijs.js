@@ -66,7 +66,7 @@ function maakOnderwijs({ db, save, schoon }) {
       doelen[id] = Object.assign({}, rij, { bewijs: undefined, stukken: (rij.bewijs || []).length,
         beheersing: beheersingVan(rij).woord });
     return { ok: true, fase: f, jaar: p.jaar, historie: p.historie.slice(-100),
-      doelen, verder: { volgende, doorstroom: kaart ? kaart.naar : [], via: (kaart && kaart.via) || null },
+      doelen, startpunt: p.startpunt || {}, verder: { volgende, doorstroom: kaart ? kaart.naar : [], via: (kaart && kaart.via) || null },
       eerlijk: EERLIJK };
   }
 
@@ -97,6 +97,15 @@ function maakOnderwijs({ db, save, schoon }) {
     return mijn(key);
   }
 
+  /* Waar iemand in een vak begint, uit de startcheck (./leerstof-peiling.js).
+     Staat naast de doelen en nooit ertussen: het is geen bewijs. */
+  function startpuntZet(key, vak, { kent, niet }) {
+    const p = paspoort(key);
+    p.startpunt = Object.assign({}, p.startpunt, { [vak]: { kent, niet, op: nu() } });
+    p.at = nu(); save();
+    return { ok: true };
+  }
+
   /* ---- leerdoelen en hun bewijs ----
      Proof of Learning woont in een eigen module: het paspoort weet WAT je
      kunt, die laag weet WAAROM we dat denken. Zelfde opslag, andere vraag. */
@@ -105,7 +114,7 @@ function maakOnderwijs({ db, save, schoon }) {
      het bij het leerdoel in het paspoort hoort en niet in een lijst ernaast. */
   const { herhalingen, noteerOphaling, staatOpen } = maakGeheugen({ paspoort: paspoortKijk, save, nu });
 
-  return { ladder, mijn, inschrijf, jaarOver, doelBehaald, bewijsVan, beheersingVan,
+  return { ladder, mijn, inschrijf, jaarOver, startpuntZet, doelBehaald, bewijsVan, beheersingVan,
     herhalingen, noteerOphaling, staatOpen, magNaar, FASEN, BEWIJSSOORTEN };
 }
 

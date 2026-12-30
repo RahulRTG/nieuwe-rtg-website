@@ -37,9 +37,14 @@ function modelAntwoord(antwoord) {
   // tool_result verwijst naar deze ID. Een ontbrekende of dubbele ID maakt
   // die koppeling ambigu; keur de hele batch vóór de eerste domeinaanroep.
   // Alleen deze batch: dit is geen durable idempotentie- of autorisatiebewijs.
+  // Valideer de vorm vóór filter/map of tekstcoercie. Ook de planner moet
+  // dit als onderbreking herkennen, niet als aanleiding voor een fallback.
   const ids = new Set();
-  const ongeldigeInvoer = Array.isArray(antwoord?.content) && antwoord.content.some((c) => {
-    if (c?.type !== 'tool_use') return false;
+  const ongeldigeInvoer = !antwoord || typeof antwoord !== 'object' || Array.isArray(antwoord)
+    || !Array.isArray(antwoord.content) || antwoord.content.some((c) => {
+    if (!c || typeof c !== 'object' || Array.isArray(c) || typeof c.type !== 'string' || !c.type.trim()) return true;
+    if (c.type === 'text') return typeof c.text !== 'string';
+    if (c.type !== 'tool_use') return false;
     if (typeof c.id !== 'string' || !c.id.trim() || ids.has(c.id)) return true;
     ids.add(c.id);
     return !c.input || typeof c.input !== 'object' || Array.isArray(c.input);

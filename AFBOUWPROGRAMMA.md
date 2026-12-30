@@ -11,6 +11,38 @@ branch `codex/rahul-universal-intelligence`. Naburige werkboom
 Node v24.18.0, macOS arm64. Op verzoek voortgezet in draft-PR #831;
 geen merge of productieactie.
 
+### Modelenvelop vóór plannerfallback en uitvoering — vervolg op 51caee10e
+
+Basis: 51caee10e1b6c4d18ad8325ee5a6a6276c95a666. De gedeelde
+modelantwoordpoort liet ontbrekende of verkeerd gevormde content en niet-tekstuele
+text-velden door. Filter/map kon daarna falen; de planner behandelde die fout
+als een mislukte splitsing en begon alsnog een fallbackdeeltaak. Een object als
+text kon bovendien stil naar [object Object] worden omgezet. Een geldige tool
+naast zo'n tekstblok kon al worden uitgevoerd.
+
+De bestaande modelantwoordpoort controleert nu de objectvorm, content-array,
+objectblokken met een niet-lege type-string en stringvorm van text. Een ongeldige
+envelop krijgt dezelfde MODELANTWOORD_ONVOLLEDIG-onderbreking als onvolledige
+modelantwoorden; geen tweede validator of andere fallbackmotor. De hele batch
+wordt vóór uitvoering bekeken. Eerdere uitkomsten blijven bewaard. Geldige
+nevenblokken worden niet herschreven; hun inhoud wordt hiermee niet gevalideerd.
+Een expliciet lege content-array en lege tekst behouden hun bestaande gedrag;
+geen claim van volledig provider-schema of inhoudelijke juistheid.
+
+Nulmeting: vier nieuwe proeven rood, 16/20 groen op de oude bron. Na herstel
+117/117 gerichte en aansluitende tests groen, nul skips, inclusief vijf nieuwe
+proeven. Ongeldige enveloppen worden bij gewone opdrachten en planner gebruikt;
+HTTP-proeven controleren nul uitvoering en behoud van eerdere uitkomsten.
+Sessie en domeinantwoord zijn fixtures, geen productieauthenticatie, werkelijk
+domeineffect of live modelkwaliteit. Node v24.18.0, macOS arm64; logs
+.release/rahul-universal/modelenvelop-voor.log en modelenvelop-na.log.
+
+CURE: concreet aangetoonde foutafhandeling en stilzwijgende tekstcoercie gesloten.
+Consolidatie: de bestaande gedeelde poort en onderbrekingsroute hergebruikt.
+Retirement: geen capability of handmatig pad verwijderd; normale nevenblokken
+blijven compatibel. Volledige schema-audit, duurzame taken, werelddekking en
+releasekwalificatie blijven open.
+
 ### Eenduidige toolidentiteit vóór uitvoering — vervolg op bcaf05214
 
 Basis: bcaf052149b673859ec07e6619ba52d01809a8cc. De stuurlus koppelt een

@@ -229,3 +229,58 @@ test('verschillende tool-ID koppelt ieder antwoord aan zijn eigen aanvraag', asy
   assert.deepEqual(ontvangen.map(c => c.tool_use_id), ['lees', 'tweede']);
   assert.equal(uit.acties.length, 2, 'De ID-controle is geen semantische deduplicatie van domeinacties.');
 });
+
+
+const ongeldigeEnveloppen = [undefined, null, false, 42, 'antwoord', [], {},
+  { content: null }, { content: {} }, { content: 'tekst' },
+  ...[null, false, 42, 'tekst', [], {}, { type: '' }, { type: 42 },
+    { type: 'text' }, { type: 'text', text: null }, { type: 'text', text: {} }]
+    .map(c => ({ content: [c], stop_reason: 'end_turn' }))];
+
+test('ongeldige modelenvelop onderbreekt expliciet in plaats van gespreksfallback', async t => {
+  for (const antwoord of ongeldigeEnveloppen) {
+    const o = await omgeving(t, () => antwoord);
+    const uit = await o.run();
+    assert.equal(uit?.onderbroken, true, 'Een ongeldige modelenvelop moet expliciet onderbreken.');
+    assert.deepEqual(o.telling(), { httpCalls: 0, modelCalls: 1 });
+    assert.deepEqual(uit.acties, []);
+  }
+});
+
+test('ongeldige plannerenvelop start geen fallbackdeeltaak', async t => {
+  for (const antwoord of ongeldigeEnveloppen) {
+    const o = await omgeving(t, n => n === 1 ? antwoord : n === 2 ? tools : tekst('Alles geregeld.'));
+    const uit = await o.run('Plan een complete reis voor 4 personen');
+    assert.deepEqual(o.telling(), { httpCalls: 0, modelCalls: 1 },
+      'Een ongeldige plannerenvelop mag geen uitvoering starten.');
+    assert.equal(uit?.onderbroken, true); assert.deepEqual(uit.acties, []);
+  }
+});
+
+test('ongeldige tekst naast een geldige tool blokkeert de hele batch', async t => {
+  const o = await omgeving(t, n => n === 1 ? { stop_reason: 'tool_use', content: [schrijf,
+    { type: 'text', text: { melding: 'Alles geregeld.' } }] } : tekst('Alles geregeld.'), SCHRIJF);
+  const uit = await o.run();
+  assert.deepEqual(o.telling(), { httpCalls: 0, modelCalls: 1 });
+  assert.equal(uit?.onderbroken, true); assert.deepEqual(uit.acties, []);
+});
+
+test('ongeldige vervolgenvelop bewaart de eerdere werkelijke uitkomst', async t => {
+  const o = await omgeving(t, n => n === 1 ? tools : { content: [{ type: 'text', text: {} }] });
+  const uit = await o.run();
+  assert.equal(uit?.onderbroken, true);
+  assert.deepEqual(o.telling(), { httpCalls: 1, modelCalls: 2 });
+  assert.equal(uit.acties.length, 1); assert.equal(uit.acties[0].status, 200);
+  assert.doesNotMatch(uit.tekst, /\[object Object\]/);
+});
+
+
+test('geldige nevenblokken en expliciet lege tekst behouden hun bestaande gedrag', async t => {
+  const o = await omgeving(t, n => n === 1 ? { stop_reason: 'tool_use', content: [
+    { type: 'thinking', thinking: 'fixture', signature: 'fixture' },
+    { type: 'text', text: '' }, tool] } : tekst('De bron is gelezen.'));
+  const uit = await o.run();
+  assert.equal(uit.onderbroken, undefined);
+  assert.equal(uit.tekst, 'De bron is gelezen.');
+  assert.deepEqual(o.telling(), { httpCalls: 1, modelCalls: 2 });
+});

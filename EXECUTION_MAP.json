@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-30T18:50:31.202Z",
-   "commit": "d89e6444a",
+   "op": "2026-12-30T19:26:40.813Z",
+   "commit": "32c4db605",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -7407,7 +7407,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "8e6980dcea663ed4",
+  "ROUTEBRON.json": "4f1ce2893601735a",
   "IDEMPROEF.json": "bcfb9c03fd13bfab",
   "IDEMBESLUIT.json": "f748d3f332df46c2",
   "HERSTEL.json": "70789505f37c02fe",
@@ -41280,7 +41280,7 @@
    "rol": "kantoor-op-naam",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/bank-tweedehand.js",
-    "regel": 142,
+    "regel": 154,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -41293,7 +41293,7 @@
    "rol": "kantoor-op-naam",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/bank-tweedehand.js",
-    "regel": 154,
+    "regel": 166,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -41306,7 +41306,7 @@
    "rol": "kantoor-op-naam",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/bank-tweedehand.js",
-    "regel": 139,
+    "regel": 151,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -41424,7 +41424,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/bank-rekeningen.js",
-    "regel": 76,
+    "regel": 77,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -41437,7 +41437,7 @@
    "rol": "kantoor-op-naam",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/bank-rekeningen.js",
-    "regel": 77,
+    "regel": 78,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -41727,7 +41727,7 @@
    "rol": "kantoor-op-naam",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/bank-rekeningen.js",
-    "regel": 106,
+    "regel": 118,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -41740,7 +41740,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/bank-rekeningen.js",
-    "regel": 90,
+    "regel": 102,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

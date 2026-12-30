@@ -51,7 +51,8 @@ test('de verhuurder checkt een verwijderde gast uit, en het geld staat nog vast'
   await post('/api/thuis/betaal', { ref: nu.ref, totaal: nu.prijsopbouw.totaal }, gast.token);
   const straks = (await post('/api/thuis/boek', { id: huis.id, van: morgen(vandaag, 20), tot: morgen(vandaag, 22), gasten: 1 }, later.token)).boeking;
   await post('/api/thuis/betaal', { ref: straks.ref, totaal: straks.prijsopbouw.totaal }, later.token);
-  await post('/api/privacy/delete', {}, gast.token);
+  // er staat nog geld vast: het lid hoort dat eerst, en bevestigt dan (test/thuis-geldrest.test.js)
+  await post('/api/privacy/delete', { geldGezien: true }, gast.token);
 
   const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, serviceWorkers: 'block', reducedMotion: 'reduce' });
   await ctx.addInitScript((t) => { localStorage.setItem('rtg_member_token', t); localStorage.setItem('rtg_lang', 'nl'); localStorage.setItem('rtg_cookieinfo_v1', '1'); }, host.token);
@@ -75,7 +76,11 @@ test('de verhuurder checkt een verwijderde gast uit, en het geld staat nog vast'
   assert.ok(maat && maat.x >= 0 && maat.x + maat.width <= 390, 'de knop past op een telefoon');
 
   await knop.click();
-  await rij(nu).waitFor({ state: 'detached' });
+  // hij verdwijnt niet meer: onder "Net afgerond" blijft staan wanneer het geld komt
+  await knop.waitFor({ state: 'detached' });
+  await bord.getByText('Net afgerond', { exact: true }).waitFor();
+  assert.match(await rij(nu).innerText(), /staat vast bij RTG/);
+  assert.equal((await bord.innerText()).includes(gast.codenaam), false);
   await rij(straks).waitFor();
   assert.deepEqual(fouten, []);
   await ctx.close();

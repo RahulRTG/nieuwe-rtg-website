@@ -16,6 +16,7 @@ window.RTGKlachtenrij = function (o) {
   /* Een verblijf dat via RTG is betaald: het geld wacht op dit besluit. */
   function geldvak(k) {
     const g = k.geld;
+    if (k.over && k.over.kant === 'host') return '<p class="stil">Klacht van de verhuurder. Het geld van dit verblijf loopt gewoon door: RTG houdt geen borg en trekt niets af bij de gast.</p>';
     if (!g) return '';
     if (!g.vast) return '<p class="stil">Betaald: ' + euro(g.betaald) + '. Er staat niets meer vast: ' + euro(g.naarHost) + ' ging naar de verhuurder, ' + euro(g.terug) + ' terug naar de gast.</p>';
     return '<p class="stil">' + euro(g.vast) + ' staat vast tot uw besluit. Vul in hoeveel de gast terugkrijgt; de rest is voor de verhuurder, vanaf 1 dag na vertrek. Sluit u de klacht zonder bedrag, dan krijgt de verhuurder alles.</p>' +
@@ -44,6 +45,9 @@ window.RTGKlachtenrij = function (o) {
     try {
       const d = await api('service/klachten');
       el.innerHTML = d.klachten.length ? d.klachten.map(regel).join('') : '<div class="leeg">Er staan geen klachten open.</div>';
+      if ((d.geldTaken || []).length) el.insertAdjacentHTML('beforeend', '<p><strong>Geld dat blijft staan</strong></p>' + d.geldTaken.map(t =>
+        '<div class="betaal-waarschuwing" data-geldtaak="' + esc(t.ref) + '"><strong>' + euro(t.bedrag) + '</strong> · ' + esc(t.verblijf) + ' · ' + esc(t.ref) +
+        '<p class="stil">De ' + esc(t.kant) + ' heeft geen account meer, dus RTG kan dit niet overboeken. Leg het voor aan de afdeling geld en noem het nummer.</p></div>').join(''));
       el.querySelectorAll('button[data-klacht]').forEach(b => b.addEventListener('click', async () => {
         const veld = b.closest('[data-klachtrij]').querySelector('[data-uitleg]');
         b.disabled = true;
@@ -59,7 +63,7 @@ window.RTGKlachtenrij = function (o) {
         b.disabled = true;
         try {
           const d = await api('service/klacht/geld', { klachtId: b.dataset.klachtgeld, terug: veld.value, uitleg: rij.querySelector('[data-uitleg]').value });
-          meld(euro(d.terug) + ' terug naar de gast. Beide kanten krijgen bericht.');
+          meld(d.zelfRegelen ? 'De gast heeft geen account meer. ' + euro(d.terug) + ' staat hieronder als taak.' : euro(d.terug) + ' terug naar de gast. Beide kanten krijgen bericht.');
           laad(el);
         } catch (e) { b.disabled = false; meld(e.message); }
       }));

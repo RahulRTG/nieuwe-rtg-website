@@ -78,6 +78,11 @@ module.exports = (kern, aanvraagPrivacy) => {
     if (zonderAccount(req)) return res.status(403).json({ error: 'Alleen voor wie een account heeft.' });
     // await: sinds de bytes (mediastore, kluis) meegaan is dit ook I/O, en de
     // bevestiging hoort pas te komen als het echt gebeurd is
+    // staat er nog geld van een verblijf vast, dan hoort het lid dat eerst; daarna mag het gewoon
+    if (!(req.body && req.body.geldGezien === true) && aanvraagPrivacy && aanvraagPrivacy.geldBijWissen) {
+      const zin = aanvraagPrivacy.geldBijWissen(req.session);
+      if (zin) return res.status(409).json({ code: 'GELD_VAST', error: zin });
+    }
     // openstaande kaartjes van zijn eigen evenement: eerst het geld terug, want daarna is het kanaal weg
     try { if (aanvraagPrivacy && aanvraagPrivacy.eerstGeldTerug) await aanvraagPrivacy.eerstGeldTerug(req.session.key); } catch (e) { /* wissen gaat door */ }
     await wisLid(req.session);

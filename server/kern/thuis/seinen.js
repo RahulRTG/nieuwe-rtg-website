@@ -55,7 +55,7 @@ module.exports = (ctx, api, { notify, notifySupplier, keyVan }) => {
         } else if (stond === 'wacht-op-betaling' && vind(ref).status === 'bevestigd' && !vind(ref).viaRtg) { n++; zelf(k, vind(ref));
         } else if (stond === 'wacht-op-betaling' && vind(ref).status === 'bevestigd') { n++; stuur(k.gast, 'Je verblijf is betaald en gaat door (' + wanneer(voor) + ').'); alle(k.hosts, 'Het verblijf is betaald en gaat door (' + wanneer(voor) + ').'); }
         const door = await ctx.geldvrij.geefVrij(ref), b = vind(ref), nu = (ctx.geld.zicht(b) || {}).terug || 0;
-        if (nu > terug) stuur(k.gast, 'Er is ' + bedrag(nu - terug) + ' terug naar je RTG Pay (' + wanneer(b) + ').');
+        if (nu > terug) stuur(k.gast, (b.hostWeg ? 'Je verblijf gaat niet door: de verhuurder heeft geen account meer. ' : '') + 'Er is ' + bedrag(nu - terug) + ' terug naar je RTG Pay (' + wanneer(b) + ').');
         if (door) { n++; alle(k.hosts, bedrag(b.geld.vrij.centen / 100) + ' van het verblijf in ' + wanneer(b) + ' staat op je RTG-saldo.'); }
       } catch (e) { console.warn('[thuis] het geld van een verblijf wacht op de volgende ronde:', e && e.message); }
     }

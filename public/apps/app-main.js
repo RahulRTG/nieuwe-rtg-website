@@ -9770,6 +9770,17 @@ var RTG_BOUW = '07c5119d';
       (s.termijn ? ', ' + met(T('fact.termijn','eerstvolgende termijn {bedrag} uiterlijk'), s.termijn) + ' ' + tot : tot ? ', ' + T('fact.uiterlijk','te betalen uiterlijk') + ' ' + tot : '') +
       (s.voldaanGemeld ? ' · ' + T('fact.gemeld.u','door u als voldaan gemeld op {dag}, de verkoper boekt hem nog af').replace('{dag}', esc(s.voldaanGemeld)) : '');
   }
+
+  /* Alles wissen (de knop staat in deel 60). Staat er nog geld van een verblijf vast, dan
+     zegt de server dat eerst; pas na een tweede ja gaat het door. */
+  async function wisGegevens(){
+    try { await API.call('/privacy/delete'); return true; }
+    catch(e){
+      if ((e.data || {}).code !== 'GELD_VAST') throw e;
+      if (!confirm(e.message + '\n\n' + T('app.priv.geldvast','Toch nu alles wissen?'))) return false;
+      await API.call('/privacy/delete', { geldGezien: true }); return true;
+    }
+  }
   /* De Vooruit-kaart: uw termijnen, voor elke pas. Afgesplitst van 53.js toen
      dat over de 10 kB ging; de snede loopt langs een echte grens -- 53 gaat over
      de AGENDA (wat u zelf plant), dit over wat er VANZELF op u afkomt.
@@ -10830,7 +10841,7 @@ var RTG_BOUW = '07c5119d';
     if (!API.live){ toast(T('app.priv.needlogin','Log eerst in.')); return; }
     if (!confirm(T('app.priv.confirm','Weet u het zeker? Dit wist uw cv, chats, likes en locatie definitief en logt u overal uit.'))) return;
     try {
-      await API.call('/privacy/delete');
+      if (!await wisGegevens()) return;
       try { localStorage.removeItem('rtg_member_token'); } catch(e2){}
       location.reload();
     } catch(e){ toast(e.message); }

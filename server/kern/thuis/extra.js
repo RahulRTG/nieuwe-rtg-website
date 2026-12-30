@@ -2,7 +2,7 @@
    de host beoordeelt de gast), de wenslijst, berichten per boeking tussen
    host en gast, mijn reizen en het host-dashboard (inkomsten, bezetting,
    superhost). Krijgt de gedeelde ctx. */
-const { datumIn } = require('../tijdzone');
+const { datumIn, plusDagen } = require('../tijdzone');
 const { eigenVeld } = require('../util');
 
 module.exports = (ctx) => {
@@ -102,6 +102,8 @@ module.exports = (ctx) => {
       huizen: mijn.length, live: mijn.filter(h => h.live).length,
       aanvragen: alle.filter(b => b.status === 'aangevraagd').map(ctx.thuisHostZicht).map(b => Object.assign(b, { gastRating: gastScore(b.gast) })),
       komend: komend(alle).map(ctx.thuisHostZicht),
+      // net voorbij: wanneer het geld komt, en ging er iets mis dan kan hij dat hier nog zeggen
+      voorbij: alle.filter(b => b.status === 'uitgecheckt' && b.tot >= plusDagen(datumIn(), -30)).slice(0, 20).map(ctx.thuisHostZicht),
       inkomstenTotaal: inkomsten, bezettingPct: Math.min(100, Math.round(bezetteNachten / capaciteit * 100)),
       superhost: superhost(codenaam),
       vast, viaRtg,

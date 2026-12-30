@@ -97,11 +97,14 @@ module.exports = ({ Klees, save, meld, eigenHandeling, verblijfgeld, hulp, leg }
       bezwaar: k.bezwaar ? { tekst: k.bezwaar.tekst, eersteBesluit: k.bezwaar.eerste.status, eersteUitleg: k.bezwaar.eerste.uitleg } : null,
       nietVoorU: !!(k.bezwaar && k.bezwaar.eerste.door === wie(door)) }))
       .sort((a, b) => String(a.sinds).localeCompare(String(b.sinds)));
-    return { ok: true, open: rij.length, klachten: rij.slice(0, 200) };
+    // geld van een verblijf waar niemand meer voor is om het naar over te boeken
+    const geldTaken = (verblijfgeld && verblijfgeld.taken && verblijfgeld.taken()) || [];
+    return { ok: true, open: rij.length, klachten: rij.slice(0, 200), geldTaken };
   }
 
-  // loopt er nog een klacht over deze boeking? (het geld van RTG Thuis wacht daarop)
-  const klachtLoopt = (soort, code) => Klees().some(k => k.over && k.over.soort === soort && k.over.code === code && !klaar(k));
+  /* Loopt er nog een klacht van de GAST over deze boeking? Daar wacht het geld van RTG Thuis
+     op. Een klacht van de verhuurder houdt niets vast en trekt niets af: er is geen borg. */
+  const klachtLoopt = (soort, code) => Klees().some(k => k.over && k.over.soort === soort && k.over.code === code && k.over.kant !== 'host' && !klaar(k));
 
   /* EEN BESLUIT MET GELD: bij een verblijf dat via RTG is betaald kiest de medewerker
      hoeveel de gast terugkrijgt. Eerst het geld, dan het besluit; mislukt het geld, dan
@@ -110,7 +113,7 @@ module.exports = ({ Klees, save, meld, eigenHandeling, verblijfgeld, hulp, leg }
   async function klachtGeld(id, { door, uitleg, terug } = {}, sluit) {
     const k = Klees().find(x => x.id === String(id || ''));
     if (!k) return { status: 404, error: 'Deze klacht kennen we niet.' };
-    if (!k.over || k.over.soort !== 'verblijf' || !verblijfgeld) return { status: 409, error: 'Bij deze klacht staat er geen geld vast.' };
+    if (!k.over || k.over.soort !== 'verblijf' || k.over.kant === 'host' || !verblijfgeld) return { status: 409, error: 'Bij deze klacht staat er geen geld vast.' };
     if (klaar(k)) return { ok: true, herhaald: true, klacht: { id: k.id, status: k.status } };
     const tekst = kort(uitleg, 440), nee = magStand(k, 'opgelost', door, tekst);
     if (nee) return nee;
@@ -119,9 +122,9 @@ module.exports = ({ Klees, save, meld, eigenHandeling, verblijfgeld, hulp, leg }
     if (klaar(k)) return { ok: true, herhaald: true, klacht: { id: k.id, status: k.status } };
     const bedrag = '\u20AC\u00A0' + (r.terugCenten / 100).toFixed(2).replace('.', ',');
     const s = sluit(k.id, 'opgelost', { door, uitleg: (r.terugCenten ? 'U krijgt ' + bedrag + ' terug. ' : 'U krijgt geen geld terug. ') + tekst });
-    return s.error ? s : { ok: true, klacht: { id: k.id, status: k.status }, terug: r.terugCenten / 100, vast: r.vastCenten / 100 };
+    return s.error ? s : { ok: true, klacht: { id: k.id, status: k.status }, terug: r.terugCenten / 100, vast: r.vastCenten / 100, zelfRegelen: !!r.zelfRegelen };
   }
-  const geldBij = k => (k.over && k.over.soort === 'verblijf' && verblijfgeld ? verblijfgeld.stand(k.over.code) : null);
+  const geldBij = k => (k.over && k.over.soort === 'verblijf' && k.over.kant !== 'host' && verblijfgeld ? verblijfgeld.stand(k.over.code) : null);
 
   const lidKlachten = key => ({ ok: true, klachten: vanLid(key).slice(0, 50).map(beeld) });
   return { klachtLoopt, klachtGeld, lidKlachtOpen, lidKlachtBezwaar, lidKlachten, balieKlachtRij, magStand, naStand };

@@ -90,6 +90,7 @@ module.exports = ({ db, save, crypto, schoon, reiswijzer, landVind, findSupplier
   ctx.thuisGastZicht = verblijfM.thuisGastZicht;
   ctx.thuisHostZicht = verblijfM.thuisHostZicht;
   const api = Object.assign({}, aanbod, zakelijkM, boekenM, verblijfM, require('./extra')(ctx), require('./hostannuleer')(ctx));
+  Object.assign(api, require('./geldrest')(ctx));
   api.thuisBetaal = ctx.geld.betaalDoorGast;
   api.thuisGeldStand = ctx.geldvrij.stand;
   api.thuisGeldBesluit = ctx.geldvrij.besluit;

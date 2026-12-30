@@ -43,7 +43,7 @@ module.exports = function hangHulplaagOp(kern, hulp) {
        hij zelf ziet (Mijn Mall en zijn ritten), dus nooit in die van een ander. */
     meld: (key, note) => (kern.meldLid ? kern.meldLid(key, note) : null),
     // het geld van een verblijf bij RTG Thuis wacht op het besluit over een klacht
-    verblijfgeld: { stand: ref => kern.thuis.thuisGeldStand(ref), besluit: (ref, terug, sleutel) => kern.thuis.thuisGeldBesluit(ref, terug, sleutel) },
+    verblijfgeld: { taken: () => kern.thuis.thuisGeldTaken(), stand: ref => kern.thuis.thuisGeldStand(ref), besluit: (ref, terug, sleutel) => kern.thuis.thuisGeldBesluit(ref, terug, sleutel) },
     eigenHandeling: (sessie, soort, code) => {
       if (soort === 'rit') {
         const o = ((kern.mobiliteitLid && kern.mobiliteitLid.mobMijn(sessie).ritten) || []).find(x => x.ref === code);
@@ -51,7 +51,10 @@ module.exports = function hangHulplaagOp(kern, hulp) {
       }
       const mijn = kern.mall && kern.mall.mallBestellingen;
       const r = mijn && mijn.mijn(sessie.key, kern.liveCodename && kern.liveCodename(sessie)).bestellingen.find(x => x.id === code && x.soort === soort);
-      return r ? { soort, code, titel: (r.titel + ' bij ' + r.aanbieder).slice(0, 120) } : null;
+      if (r) return { soort, code, titel: (r.titel + ' bij ' + r.aanbieder).slice(0, 120) };
+      // een verblijf in het huis dat dit lid verhuurt: dezelfde weg, zonder greep op het geld
+      const h = soort === 'verblijf' && kern.thuis.thuisHostVerblijf(kern.liveCodename && kern.liveCodename(sessie), code);
+      return h ? { soort, code, titel: h.titel, kant: 'host' } : null;
     }
   }));
 

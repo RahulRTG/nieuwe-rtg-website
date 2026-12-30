@@ -452,6 +452,8 @@ async function laadWens(){
 
 /* ---------- host ---------- */
 const VANDAAG = () => new Date().toISOString().slice(0, 10);
+/* Ook de host kan een klacht indienen; die houdt het geld niet vast (er is geen borg). */
+const hostKlacht = k => '<div class="rij h-mt40"><a class="knop stil" href="/apps/mijnmall.html?klachtover=verblijf:'+encodeURIComponent(k.ref)+'">Klacht indienen</a></div>';
 async function laadBord(){
   try {
     const d = await api('/api/thuis/bord');
@@ -468,8 +470,11 @@ async function laadBord(){
       (d.komend.length ? '<div class="sec">Komende en lopende verblijven</div>'+d.komend.map(k =>
         '<div class="boeking"><div class="st">'+esc(STAND[k.status]||k.status)+'</div><b>'+esc(k.titel)+'</b> · '+esc(k.van)+' tot '+esc(k.tot)+' · gast '+esc(k.gast)+geldRegel(k, true)+
         (k.status==='ingecheckt' ? '<div class="rij h-mt40"><button class="knop stil" data-gastuit="'+esc(k.ref)+'">Check-uit</button></div>' : '')+
+        (k.status!=='wacht-op-betaling' && k.van<=VANDAAG() ? hostKlacht(k) : '')+
         (['bevestigd','wacht-op-betaling'].includes(k.status) ? '<div class="rij h-mt40">'+(k.status==='bevestigd' && k.tot<=VANDAAG() ? '<button class="knop stil" data-rondaf="'+esc(k.ref)+'">Afronden</button>' : '')+
-          '<button class="knop stil" data-hostweg="'+esc(k.ref)+'">Annuleer</button></div>' : '')+'</div>').join('') : '');
+          '<button class="knop stil" data-hostweg="'+esc(k.ref)+'">Annuleer</button></div>' : '')+'</div>').join('') : '')+
+      ((d.voorbij || []).length ? '<div class="sec">Net afgerond</div>'+d.voorbij.map(k =>
+        '<div class="boeking"><b>'+esc(k.titel)+'</b> · '+esc(k.van)+' tot '+esc(k.tot)+' · gast '+esc(k.gast)+geldRegel(k, true)+hostKlacht(k)+'</div>').join('') : '');
     $('#hBord').querySelectorAll('[data-hostweg]').forEach(b => b.addEventListener('click', async () => {
       const reden = (prompt('Waarom gaat dit verblijf niet door? Je gast leest dit en krijgt alles terug wat er betaald is.') || '').trim(); if (!reden) return;
       try { await api('/api/thuis/host/annuleer', { ref: b.dataset.hostweg, reden }); meld('Geannuleerd. Je gast heeft bericht.'); laadBord(); } catch(e){ meld(e.message); } }));

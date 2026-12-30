@@ -7,6 +7,9 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path'), crypto = require('node:crypto');
 const h = require('./helper');
+/* Wacht tot fn() een waarde geeft die klopt. h.wachtOpWaarde wacht op waar, dus de waarde gaat
+   in een lijst: een saldo van nul of een lege lijst is ook een antwoord. */
+const tot = async (fn, klopt, opties) => (await h.wachtOpWaarde(async () => { const x = await fn(); return klopt(x) ? [x] : null; }, opties))[0];
 const { datumIn, plusDagen } = require('../server/kern/tijdzone');
 
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-thuisgeld-'));
@@ -103,7 +106,7 @@ test('onbetaald vervalt, en de dagen komen vrij; de rest gaat een dag na vertrek
   r.k1 = await klaag(r.klacht.ref); r.k2 = await klaag(r.vrijgeven.ref);
   r.voor = { host: await saldo(host), gast: await saldo(gast), zaak: await saldoZaak() };
   await naar('+3d'); // de dag van vertrek
-  await h.wachtOpWaarde(async () => (await reis(r.open.ref)).status, x => x === 'geannuleerd', { wat: 'de onbetaalde boeking vervalt' });
+  await tot(async () => (await reis(r.open.ref)).status, x => x === 'geannuleerd', { wat: 'de onbetaalde boeking vervalt' });
   assert.equal((await betaal(r.open)).status, 409, 'te laat is te laat');
   assert.equal((await api('/api/thuis/boek', { id, van: dag(20), tot: dag(22), gasten: 1 }, ander)).status, 200);
   assert.equal(tel(await berichten(gast), /niet op tijd betaald/), 1);
@@ -111,8 +114,8 @@ test('onbetaald vervalt, en de dagen komen vrij; de rest gaat een dag na vertrek
   assert.equal(await saldo(host), r.voor.host); assert.equal((await reis(r.gewoon.ref)).geld.stand, 'vast');
 
   await naar('+4d');
-  await h.wachtOpWaarde(async () => (await reis(r.gewoon.ref)).geld.stand, x => x === 'klaar', { wat: 'het geld gaat naar de verhuurder' });
-  await h.wachtOpWaarde(async () => (await reis(r.zaak.ref)).geld.stand, x => x === 'klaar', { wat: 'het geld gaat naar de zaak' });
+  await tot(async () => (await reis(r.gewoon.ref)).geld.stand, x => x === 'klaar', { wat: 'het geld gaat naar de verhuurder' });
+  await tot(async () => (await reis(r.zaak.ref)).geld.stand, x => x === 'klaar', { wat: 'het geld gaat naar de zaak' });
   // ZAKT OP: een vrijgave die niet naar de klachten kijkt (dan is het 600)
   assert.equal(await saldo(host) - r.voor.host, 20000, 'alleen het verblijf zonder klacht dat voorbij is');
   assert.equal(await saldoZaak() - r.voor.zaak, 30000);
@@ -136,7 +139,7 @@ test('een klacht: de balie ziet het bedrag en beslist; een deel terug, de rest v
   // de tweede klacht wordt gewoon afgewezen: dan gaat alles naar de verhuurder
   await goed('/api/office/balie/klacht/status', { klachtId: r.k2.id, status: 'gesloten', uitleg: 'De verhuurder loste het dezelfde dag op.' }, balie);
   await naar('+5d');
-  await h.wachtOpWaarde(async () => await saldo(host) - v, x => x === 32500, { wat: '125 en 200 naar de verhuurder' });
+  await tot(async () => await saldo(host) - v, x => x === 32500, { wat: '125 en 200 naar de verhuurder' });
   const na = (await reis(r.klacht.ref)).geld;
   assert.deepEqual([na.stand, na.terug, na.naarHost], ['klaar', 75, 125]);
   assert.equal(tel(await berichten(host), /RTG besliste over een klacht/), 1);
@@ -145,9 +148,10 @@ test('een klacht: de balie ziet het bedrag en beslist; een deel terug, de rest v
 test('wie zijn account wist krijgt niets kwijtgemaakt: de verhuurder houdt zijn deel', async () => {
   assert.equal((await reis(r.lang.ref)).geld.stand, 'vast');
   const v = await saldo(host);
-  assert.equal((await api('/api/privacy/delete', {}, gast)).status, 200);
+  // sinds 30 december 2026 hoort het lid eerst dat er nog geld vaststaat (thuis-geldrest.test.js)
+  assert.equal((await api('/api/privacy/delete', { geldGezien: true }, gast)).status, 200);
   await naar('+10d');
-  await h.wachtOpWaarde(async () => await saldo(host) - v, x => x === 76000, { wat: 'het verblijf van de vertrokken gast wordt betaald' });
+  await tot(async () => await saldo(host) - v, x => x === 80000, { wat: 'het verblijf van de vertrokken gast wordt betaald' });
 });
 
 /* ---------- wat er misgaat, met een kassa die de proef bestuurt ---------- */

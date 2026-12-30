@@ -199,6 +199,14 @@ vertrek als alles goed ging. Zo loopt het (`server/kern/thuis/geld.js` en `geldv
 - **Niemand doet iets.** Dan geeft de uurronde het geld de dag na vertrek vrij. Lukt dat
   niet, bijvoorbeeld door een volle wallet, dan blijft het staan en probeert de volgende ronde het opnieuw.
 - **Geen borg.** RTG int die niet; dat blijft tussen gast en verhuurder.
+- **Klacht van de verhuurder.** Die loopt langs dezelfde weg, maar houdt het geld niet vast en
+  trekt niets af bij de gast: er is geen borg.
+- **Iemand wist zijn account.** Hij hoort eerst wat er nog vaststaat en bevestigt dan opnieuw. Is
+  de verhuurder weg, dan krijgt de gast van een komend verblijf alles terug. Is de gast weg, dan
+  gelden de voorwaarden en krijgt de verhuurder zijn deel. Een open klacht van een vertrokken gast
+  blijft het geld vasthouden tot een medewerker beslist. Het deel van wie weg is blijft staan en
+  is een taak in de klachtenrij van de Ledenbalie, met bedrag en nummer en zonder naam. Wat
+  ermee gebeurt als niemand zich meldt, is nog een besluit van de eigenaar.
 - **Boven € 5.000 per verblijf** past het niet in een RTG Pay-betaling. Dan spreken gast en
   verhuurder het zelf af, en dat staat vooraf op het scherm.
 

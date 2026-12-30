@@ -21,7 +21,7 @@ module.exports = ({ geld, boekingen, huizen, save, facturatieVan, hostNaam }) =>
   async function naarHost(b) {
     const centen = vast(b) - (b.geld.zelfRegelen || 0), ref = b.ref, host = String(b.host || '');
     if (centen <= 0) return false;
-    if (b.hostWeg || !host) { if (!b.geld.zelfRegelen) { b.geld.zelfRegelen = centen; save(); } return false; }
+    if (b.hostWeg || !host) { if (b.geld.hostRest !== centen) { b.geld.hostRest = centen; save(); } return false; } // een taak voor het kantoor (./geldrest.js)
     const zaak = host.startsWith('zaak:') ? host.slice(5) : null, p = pay();
     if (!p) return false;
     const r = await p.boekAsync({ van: p.rekPartner(ref), naar: zaak ? p.rekPartner(zaak) : p.rekLid(host), centen, soort: 'verblijf',
@@ -93,8 +93,9 @@ module.exports = ({ geld, boekingen, huizen, save, facturatieVan, hostNaam }) =>
     try {
       const r = await terug(b, centen, 'klacht-' + sleutel);
       if (r.error) return r;
-      if (r.zelfRegelen) return { status: 409, error: 'Deze gast heeft geen account meer. Regel de terugbetaling met de afdeling geld.' };
       const nu = vind(b.ref);
+      // de gast is weg: zijn deel blijft staan als taak voor het kantoor (./geldrest.js)
+      if (r.zelfRegelen) return { ok: true, terugCenten: centen, vastCenten: vast(nu) - centen, zelfRegelen: true, verblijf: nu };
       // alles terug voor het begon: dan is er ook geen verblijf meer
       if (vast(nu) === 0 && nu.status === 'bevestigd' && nu.van > geld.vandaag()) { Object.assign(nu, { status: 'geannuleerd', terugPct: 100, reden: 'RTG besliste na een klacht.' }); save(); }
       return { ok: true, terugCenten: r.centen, vastCenten: vast(nu), verblijf: nu };

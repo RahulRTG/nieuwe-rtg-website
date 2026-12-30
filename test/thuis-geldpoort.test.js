@@ -7,6 +7,9 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path'), crypto = require('node:crypto');
 const h = require('./helper');
+/* Wacht tot fn() een waarde geeft die klopt. h.wachtOpWaarde wacht op waar, dus de waarde gaat
+   in een lijst: een saldo van nul of een lege lijst is ook een antwoord. */
+const tot = async (fn, klopt, opties) => (await h.wachtOpWaarde(async () => { const x = await fn(); return klopt(x) ? [x] : null; }, opties))[0];
 const { maakVrijgave } = require('../server/kern/vrijgave');
 const { maakStand } = require('../server/kern/vrijgave/stand');
 const { maakPayVrijgave } = require('../server/kern/pay/vrijgavepoort');
@@ -102,6 +105,6 @@ test('op de echte server: lokaal open, en dicht zodra iemand de poort dichtzet',
   assert.equal((await boek(5)).status, 'wacht-op-betaling');
   const v = maakVrijgave({ stand: maakStand({ bestand: path.join(map, 'vrijgave-stand.json') }) });
   assert.ok(v.zet(ID, 'disabled', ZET).ok);
-  await h.wachtOpWaarde(async () => (await api('/api/thuis/detail', { id, van: dag(10), tot: dag(12) }, gast)).huis.rtgDicht, x => x === true, { wat: 'de dichte poort' });
+  await tot(async () => (await api('/api/thuis/detail', { id, van: dag(10), tot: dag(12) }, gast)).huis.rtgDicht, x => x === true, { wat: 'de dichte poort' });
   const b = await boek(10); assert.deepEqual([b.status, b.geld], ['bevestigd', null]);
 });

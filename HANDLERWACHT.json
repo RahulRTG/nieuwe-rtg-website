@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-30T17:46:17.559Z",
-  "commit": "6df191c26a",
+  "op": "2026-12-30T16:55:09.834Z",
+  "commit": "79e9c84f2",
   "boomVuil": false,
   "boomAnders": 12,
   "instrument": "scripts/handlerwacht.js",
@@ -6267,7 +6267,82 @@
      "pad": "server/data"
     },
     {
-     "pad": "server/data/outbox"
+     "pad": "server/data/backups"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798642407677-2026-12-30"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798642407677-2026-12-30/journaal"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798643415224-2026-12-30"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798643415224-2026-12-30/journaal"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798644224910-2026-12-30"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798644224910-2026-12-30/journaal"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798644638588-2026-12-30"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798644638588-2026-12-30/journaal"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798645430550-2026-12-30"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798645430550-2026-12-30/journaal"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798645895642-2026-12-30"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798645895642-2026-12-30/journaal"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798646644478-2026-12-30"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798646644478-2026-12-30/journaal"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798648754508-2026-12-30"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798648754508-2026-12-30/journaal"
+    },
+    {
+     "pad": "server/data/backups/2026-12-28"
+    },
+    {
+     "pad": "server/data/backups/2026-12-28/journaal"
+    },
+    {
+     "pad": "server/data/backups/2026-12-29"
+    },
+    {
+     "pad": "server/data/backups/2026-12-29/journaal"
+    },
+    {
+     "pad": "server/data/backups/2026-12-30"
+    },
+    {
+     "pad": "server/data/backups/2026-12-30/journaal"
+    },
+    {
+     "pad": "server/data/journaal"
+    },
+    {
+     "pad": "server/data/quarantaine"
+    },
+    {
+     "pad": "server/data/vertaalkast"
     },
     {
      "pad": "server/db"
@@ -7039,6 +7114,12 @@
     },
     {
      "pad": "server/opzet"
+    },
+    {
+     "pad": "server/opzet/data"
+    },
+    {
+     "pad": "server/opzet/data/theater"
     },
     {
      "pad": "server/papieren"

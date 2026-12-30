@@ -56,8 +56,8 @@ const kapi = (pad, body, nm) => api('office/' + pad, { ...(body || {}), naam: nm
 async function metTweedeHand(pad, body) {
   /* Een GELDhandeling vraagt bij beide handtekeningen een passkeyceremonie
      (besluit 25 september 2026, routes/kantoren/bank-passkey.js); rood staan niet. */
-  const geld = pad === 'bank/incasso';
-  const c1 = geld ? await pk.ceremonie(sleutel1, '/api/office/bank/incasso/opties', body, opNaam) : {};
+  const geld = pad === 'bank/incasso' || pad === 'bank/krediet/besluit';
+  const c1 = pad === 'bank/incasso' ? await pk.ceremonie(sleutel1, '/api/office/bank/incasso/opties', body, opNaam) : {};
   const aanvraag = await kapi(pad, { ...body, ...c1 });
   if (!aanvraag.body || !aanvraag.body.needsAuth) return aanvraag;
   const id = aanvraag.body.aanvraag.id;
@@ -303,19 +303,33 @@ test('krediet: het lid vraagt aan, het kantoor keurt goed en stort, het lid lost
   const iban = await nieuweRekening('betaal', 0);
   const id = (await api('bank/krediet/aanvraag', { iban, euro: 5000, looptijdMnd: 24 }, lid.token)).body.krediet.id;
   assert.ok((await oapi('bank/krediet', {}, 'RTG')).body.aanvragen.some(k => k.id === id), 'de aanvraag staat op het kantoorbord');
-  assert.equal((await kapi('bank/krediet/besluit', { id, akkoord: true }, 'RTG')).body.krediet.status, 'goedgekeurd');
+  const eerste = await kapi('bank/krediet/besluit', { id, akkoord: true });
+  assert.equal(eerste.body.needsAuth, true, 'een medewerker alleen keurt niets goed');
+  assert.equal((await kapi('bank/krediet/besluit', { id, akkoord: true })).status, 409, 'er staat er al een te wachten');
+  const hid = eerste.body.aanvraag.id;
+  const teken = async (sleutel, token) => api('office/bank/handtekening/bevestig',
+    { id: hid, ...(await pk.ceremonie(sleutel, '/api/office/bank/handtekening/opties', { id: hid }, token)) }, token);
+  assert.equal((await teken(sleutel1, opNaam)).status, 403, 'de aanvrager is niet zijn eigen tweede mens');
+  assert.equal((await api('office/bank/handtekening/bevestig', { id: hid }, opNaam2)).status, 401, 'zonder passkey beweegt er geen geld');
+  assert.equal((await api('bank/rekening', { iban }, lid.token)).body.rekening.saldoCenten, 0, 'er is nog niets gestort');
+  assert.equal((await teken(sleutel2, opNaam2)).body.krediet.status, 'goedgekeurd');
+  // afwijzen beweegt geen geld en mag een medewerker alleen
+  const nee = (await api('bank/krediet/aanvraag', { iban, euro: 200, looptijdMnd: 3 }, lid.token)).body.krediet.id;
+  assert.equal((await kapi('bank/krediet/besluit', { id: nee, akkoord: false })).body.krediet.status, 'afgewezen');
+  assert.equal((await kapi('bank/krediet/besluit', { id: nee, akkoord: true })).status, 409, 'een nee wordt geen ja');
   assert.equal((await api('bank/rekening', { iban }, lid.token)).body.rekening.saldoCenten, 500000, 'de hoofdsom staat op de rekening');
   assert.equal((await api('bank/krediet/aflossing', { id, centen: 100000 }, lid.token)).body.krediet.restCenten, 400000);
   // niet te storten is niet aan te vragen, en hoofdsom en rente gaan samen of niet
   assert.equal((await api('bank/krediet/aanvraag', { iban, euro: 1000001, looptijdMnd: 24 }, lid.token)).status, 400);
   const rek = async () => (await api('bank/rekening', { iban }, lid.token)).body.rekening;
   const begin = await rek();
-  assert.equal((await api('bank/overboek', { idem: 'proef-' + Math.random(), vanIban: iban, naarIban: lid.iban, centen: begin.saldoCenten + begin.roodLimiet - 90000 }, lid.token)).status, 200);
+  assert.equal((await api('bank/overboek', { idem: 'proef-' + Math.random(), vanIban: iban, naarIban: lid.iban, centen: begin.saldoCenten + begin.roodLimiet - 80000 }, lid.token)).status, 200);
   const voor = (await rek()).saldoCenten;
   assert.equal((await api('bank/krediet/aflossing', { id, centen: 90000 }, lid.token)).status, 402);
   assert.equal((await rek()).saldoCenten, voor, 'er is niets half geboekt');
-  assert.equal((await api('bank/krediet/aflossing', { id, centen: 60000 }, lid.token)).body.rentebetaaldCenten, 350);
-  assert.equal((await rek()).saldoCenten, voor - 60350);
+  const af = await api('bank/krediet/aflossing', { id, centen: 60000 }, lid.token);
+  assert.equal(af.body.rentebetaaldCenten, 0, 'op de dag van storten is er nog geen rente (zie bank-kredietrente.test.js)');
+  assert.equal((await rek()).saldoCenten, voor - 60000);
 });
 
 test('terugkerende betaling + incassoronde, en een zakelijke bulkbetaling', async () => {

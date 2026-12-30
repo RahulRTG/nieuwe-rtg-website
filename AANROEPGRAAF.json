@@ -3,7 +3,7 @@
  "uitleg": "De symbool-naar-symboolgraaf van server/: welke functie roept welke functie aan. Elke kant draagt HOE hij is afgeleid (lokaal, ingevoerd, lid). Wat niet af te leiden viel staat als onopgelost in de uitslag, met aantallen -- niet weggelaten.",
  "stempel": {
   "op": "2026-12-30",
-  "commit": "5e0588c96",
+  "commit": "3212602cf",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -6926,9 +6926,9 @@
  "gemeten": {
   "bestanden": 5846,
   "nietGelezen": 0,
-  "aanroepen": 223754,
-  "kanten": 40315,
-  "kantenLokaal": 24363,
+  "aanroepen": 223785,
+  "kanten": 40323,
+  "kantenLokaal": 24371,
   "kantenIngevoerd": 5000,
   "kantenLid": 4217,
   "kantenViaKern": 5337,
@@ -6937,23 +6937,23 @@
   "kantenUitFabriek": 632,
   "kantenViaKernZonderSymbool": 4793,
   "kernherkomstGelezen": 1137,
-  "onopgelosteAanroepen": 163126,
-  "onopgelosteNamen": 17090,
+  "onopgelosteAanroepen": 163146,
+  "onopgelosteNamen": 17091,
   "onopgelostNaarSoort": {
-   "ingebouwd": 45404,
+   "ingebouwd": 45407,
    "externeModule": 1275,
    "kader": 13557,
-   "contextobject": 22676,
+   "contextobject": 22684,
    "uitgepaktObject": 1877,
-   "lokaleWaarde": 30689,
-   "methodeOpWaarde": 46214,
+   "lokaleWaarde": 30694,
+   "methodeOpWaarde": 46218,
    "overig": 1434
   },
   "opgelostPct": 27.1,
   "doelOnbekend": 0,
   "bewaakteVooruitwijzing": 0,
   "doelNietVastTeStellen": 126,
-  "symbolenMetAanroeper": 16321,
+  "symbolenMetAanroeper": 16325,
   "routesMetSymbool": 3557,
   "routeSymboolKanten": 7754
  },
@@ -36058,7 +36058,7 @@
  "onopgelostTop": [
   {
    "naam": "MemberExpression",
-   "aantal": 42317
+   "aantal": 42321
   },
   {
    "naam": "require",
@@ -36066,7 +36066,7 @@
   },
   {
    "naam": "String",
-   "aantal": 10016
+   "aantal": 10017
   },
   {
    "naam": "app.post",
@@ -36098,11 +36098,11 @@
   },
   {
    "naam": "nu",
-   "aantal": 2142
+   "aantal": 2144
   },
   {
    "naam": "Math.round",
-   "aantal": 1719
+   "aantal": 1718
   },
   {
    "naam": "Math.max",
@@ -36126,7 +36126,7 @@
   },
   {
    "naam": "Number.isFinite",
-   "aantal": 959
+   "aantal": 960
   },
   {
    "naam": "Date.parse",
@@ -36154,7 +36154,7 @@
   },
   {
    "naam": "veilig",
-   "aantal": 544
+   "aantal": 545
   },
   {
    "naam": "d",
@@ -36213,7 +36213,7 @@
    "aantal": 273
   },
   {
-   "naam": "id",
+   "naam": "Math.floor",
    "aantal": 258
   }
  ],
@@ -36227,7 +36227,7 @@
     },
     {
      "naam": "String",
-     "aantal": 10016
+     "aantal": 10017
     },
     {
      "naam": "Number",
@@ -36243,7 +36243,7 @@
     },
     {
      "naam": "Math.round",
-     "aantal": 1719
+     "aantal": 1718
     },
     {
      "naam": "Math.max",
@@ -36263,7 +36263,7 @@
     },
     {
      "naam": "Number.isFinite",
-     "aantal": 959
+     "aantal": 960
     },
     {
      "naam": "Date.parse",
@@ -36288,7 +36288,7 @@
    "namen": [
     {
      "naam": "MemberExpression",
-     "aantal": 42292
+     "aantal": 42296
     },
     {
      "naam": "CallExpression",
@@ -36451,11 +36451,11 @@
    "namen": [
     {
      "naam": "nu",
-     "aantal": 1844
+     "aantal": 1846
     },
     {
      "naam": "veilig",
-     "aantal": 544
+     "aantal": 545
     },
     {
      "naam": "crypto.randomBytes",
@@ -77201,11 +77201,35 @@
   },
   {
    "vanBestand": "server/kern/bank/krediet.js",
+   "van": "renteVandaag",
+   "naarBestand": "server/kern/bank/krediet.js",
+   "naar": "renteBij",
+   "hoe": "lokaal",
+   "lijn": 32
+  },
+  {
+   "vanBestand": "server/kern/bank/krediet.js",
+   "van": "renteVandaag",
+   "naarBestand": "server/kern/bank/krediet.js",
+   "naar": "renteCenten",
+   "hoe": "lokaal",
+   "lijn": 32
+  },
+  {
+   "vanBestand": "server/kern/bank/krediet.js",
+   "van": "publiek",
+   "naarBestand": "server/kern/bank/krediet.js",
+   "naar": "renteVandaag",
+   "hoe": "lokaal",
+   "lijn": 33
+  },
+  {
+   "vanBestand": "server/kern/bank/krediet.js",
    "van": "aanvraag",
    "naarBestand": "server/kern/bank/eigendom.js",
    "naar": "magBij",
    "hoe": "ingevoerd",
-   "lijn": 20
+   "lijn": 38
   },
   {
    "vanBestand": "server/kern/bank/krediet.js",
@@ -77213,7 +77237,7 @@
    "naarBestand": "server/kern/bank/krediet.js",
    "naar": "kredieten",
    "hoe": "lokaal",
-   "lijn": 27
+   "lijn": 45
   },
   {
    "vanBestand": "server/kern/bank/krediet.js",
@@ -77221,7 +77245,7 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 29
+   "lijn": 47
   },
   {
    "vanBestand": "server/kern/bank/krediet.js",
@@ -77229,7 +77253,7 @@
    "naarBestand": "server/kern/bank/krediet.js",
    "naar": "publiek",
    "hoe": "lokaal",
-   "lijn": 31
+   "lijn": 49
   },
   {
    "vanBestand": "server/kern/bank/krediet.js",
@@ -77237,7 +77261,7 @@
    "naarBestand": "server/kern/bank/krediet.js",
    "naar": "kredieten",
    "hoe": "lokaal",
-   "lijn": 35
+   "lijn": 53
   },
   {
    "vanBestand": "server/kern/bank/krediet.js",
@@ -77245,7 +77269,7 @@
    "naarBestand": "server/kern/bank/krediet.js",
    "naar": "kredieten",
    "hoe": "lokaal",
-   "lijn": 39
+   "lijn": 57
   },
   {
    "vanBestand": "server/kern/bank/krediet.js",
@@ -77253,7 +77277,31 @@
    "naarBestand": "server/kern/bank/krediet.js",
    "naar": "publiek",
    "hoe": "lokaal",
-   "lijn": 39
+   "lijn": 57
+  },
+  {
+   "vanBestand": "server/kern/bank/krediet.js",
+   "van": "keur",
+   "naarBestand": "server/kern/bank/krediet.js",
+   "naar": "kredieten",
+   "hoe": "lokaal",
+   "lijn": 62
+  },
+  {
+   "vanBestand": "server/kern/bank/krediet.js",
+   "van": "keur",
+   "naarBestand": "server/kern/bank/krediet.js",
+   "naar": "publiek",
+   "hoe": "lokaal",
+   "lijn": 65
+  },
+  {
+   "vanBestand": "server/kern/bank/krediet.js",
+   "van": "besluit",
+   "naarBestand": "server/kern/bank/krediet.js",
+   "naar": "keur",
+   "hoe": "lokaal",
+   "lijn": 71
   },
   {
    "vanBestand": "server/kern/bank/krediet.js",
@@ -77261,7 +77309,7 @@
    "naarBestand": "server/kern/bank/krediet.js",
    "naar": "kredieten",
    "hoe": "lokaal",
-   "lijn": 44
+   "lijn": 73
   },
   {
    "vanBestand": "server/kern/bank/krediet.js",
@@ -77269,7 +77317,7 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 47
+   "lijn": 74
   },
   {
    "vanBestand": "server/kern/bank/krediet.js",
@@ -77277,7 +77325,7 @@
    "naarBestand": "server/kern/bank/krediet.js",
    "naar": "publiek",
    "hoe": "lokaal",
-   "lijn": 47
+   "lijn": 74
   },
   {
    "vanBestand": "server/kern/bank/krediet.js",
@@ -77285,7 +77333,7 @@
    "naarBestand": "server/kern/bank/krediet.js",
    "naar": "kredieten",
    "hoe": "lokaal",
-   "lijn": 58
+   "lijn": 89
   },
   {
    "vanBestand": "server/kern/bank/krediet.js",
@@ -77293,7 +77341,23 @@
    "naarBestand": "server/kern/bank/eigendom.js",
    "naar": "magBij",
    "hoe": "ingevoerd",
-   "lijn": 59
+   "lijn": 90
+  },
+  {
+   "vanBestand": "server/kern/bank/krediet.js",
+   "van": "aflossing",
+   "naarBestand": "server/kern/bank/krediet.js",
+   "naar": "renteBij",
+   "hoe": "lokaal",
+   "lijn": 98
+  },
+  {
+   "vanBestand": "server/kern/bank/krediet.js",
+   "van": "aflossing",
+   "naarBestand": "server/kern/bank/krediet.js",
+   "naar": "renteCenten",
+   "hoe": "lokaal",
+   "lijn": 99
   },
   {
    "vanBestand": "server/kern/bank/krediet.js",
@@ -77301,7 +77365,7 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 73
+   "lijn": 105
   },
   {
    "vanBestand": "server/kern/bank/krediet.js",
@@ -77309,7 +77373,7 @@
    "naarBestand": "server/kern/bank/krediet.js",
    "naar": "publiek",
    "hoe": "lokaal",
-   "lijn": 75
+   "lijn": 113
   },
   {
    "vanBestand": "server/kern/bank/ledenbank.js",
@@ -295365,7 +295429,7 @@
    "naarBestand": "server/routes/kantoren/bank-rekeningen.js",
    "naar": "sync",
    "hoe": "lokaal",
-   "lijn": 80
+   "lijn": 87
   },
   {
    "vanBestand": "server/routes/kantoren/bank-rekeningen.js",
@@ -295373,7 +295437,7 @@
    "naarBestand": "server/routes/kantoren/bank-rekeningen.js",
    "naar": "sync",
    "hoe": "lokaal",
-   "lijn": 138
+   "lijn": 150
   },
   {
    "vanBestand": "server/routes/kantoren/bank-tweedehand.js",
@@ -295381,7 +295445,7 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 37
+   "lijn": 39
   },
   {
    "vanBestand": "server/routes/kantoren/bank-tweedehand.js",
@@ -295389,7 +295453,7 @@
    "naarBestand": "server/routes/kantoren/bank-tweedehand.js",
    "naar": "sync",
    "hoe": "lokaal",
-   "lijn": 43
+   "lijn": 45
   },
   {
    "vanBestand": "server/routes/kantoren/bank.js",

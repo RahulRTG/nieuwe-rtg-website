@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-30T17:47:42.840Z",
-   "commit": "6df191c26a",
+   "op": "2026-12-30T16:55:00.484Z",
+   "commit": "79e9c84f2",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -7245,7 +7245,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "1a010a603e6e4619",
+  "ROUTEBRON.json": "c9d8cf2c5d92fb81",
   "IDEMPROEF.json": "efc157569f27aec1",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "9fc436fd198d7b81",
@@ -7359,7 +7359,7 @@
    "rol": "openbaar",
    "bronregistratie": {
     "bestand": "server/routes/aanmeldgesprek.js",
-    "regel": 68,
+    "regel": 67,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -7372,7 +7372,7 @@
    "rol": "eigen-poort",
    "bronregistratie": {
     "bestand": "server/routes/aanmeldgesprek.js",
-    "regel": 75,
+    "regel": 74,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -12158,7 +12158,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/bedrijf/werkruimte.js",
-    "regel": 113,
+    "regel": 112,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -12197,7 +12197,7 @@
    "rol": "openbaar",
    "bronregistratie": {
     "bestand": "server/bedrijf/werkruimte.js",
-    "regel": 51,
+    "regel": 50,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -17722,7 +17722,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/betalen.js",
-    "regel": 111,
+    "regel": 110,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -17748,7 +17748,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/betalen.js",
-    "regel": 100,
+    "regel": 99,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -18996,7 +18996,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/foundation/berichten.js",
-    "regel": 100,
+    "regel": 97,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -19035,7 +19035,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/foundation/berichten.js",
-    "regel": 52,
+    "regel": 49,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -19257,7 +19257,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/foundation/berichten.js",
-    "regel": 93,
+    "regel": 90,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -20505,7 +20505,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/bellen.js",
-    "regel": 120,
+    "regel": 116,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -20544,7 +20544,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/bellen.js",
-    "regel": 74,
+    "regel": 70,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -20752,7 +20752,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/financien-beheer.js",
-    "regel": 52,
+    "regel": 51,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -20817,7 +20817,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/financien.js",
-    "regel": 99,
+    "regel": 97,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -21081,7 +21081,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/financien.js",
-    "regel": 76,
+    "regel": 74,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -21094,7 +21094,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/financien.js",
-    "regel": 112,
+    "regel": 110,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -21107,7 +21107,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/financien.js",
-    "regel": 40,
+    "regel": 39,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -21120,7 +21120,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/financien-beheer.js",
-    "regel": 86,
+    "regel": 85,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -21458,7 +21458,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/bellen.js",
-    "regel": 109,
+    "regel": 105,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -21549,7 +21549,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/financien-beheer.js",
-    "regel": 25,
+    "regel": 24,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -21995,7 +21995,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/machtiging.js",
-    "regel": 77,
+    "regel": 75,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -22008,7 +22008,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/machtiging.js",
-    "regel": 68,
+    "regel": 66,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -22021,7 +22021,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/machtiging.js",
-    "regel": 91,
+    "regel": 89,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -22034,7 +22034,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/machtiging.js",
-    "regel": 103,
+    "regel": 101,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -22049,7 +22049,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/machtiging.js",
-    "regel": 48,
+    "regel": 47,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -23420,7 +23420,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/financien-beheer.js",
-    "regel": 70,
+    "regel": 69,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -23472,7 +23472,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/taalcheck.js",
-    "regel": 49,
+    "regel": 48,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -23485,7 +23485,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/taalcheck.js",
-    "regel": 29,
+    "regel": 28,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -24005,7 +24005,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/webhook.js",
-    "regel": 138,
+    "regel": 134,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -24031,7 +24031,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/webhook.js",
-    "regel": 151,
+    "regel": 147,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -24265,7 +24265,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/gast/betalen-buiten.js",
-    "regel": 86,
+    "regel": 85,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -24278,7 +24278,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/gast/betalen-buiten.js",
-    "regel": 138,
+    "regel": 137,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -28997,7 +28997,7 @@
    "rol": "openbaar",
    "bronregistratie": {
     "bestand": "server/routes/lesmaker.js",
-    "regel": 49,
+    "regel": 46,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -29010,7 +29010,7 @@
    "rol": "openbaar",
    "bronregistratie": {
     "bestand": "server/routes/lesmaker.js",
-    "regel": 30,
+    "regel": 27,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -29023,7 +29023,7 @@
    "rol": "openbaar",
    "bronregistratie": {
     "bestand": "server/routes/lesmaker.js",
-    "regel": 48,
+    "regel": 45,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -29036,7 +29036,7 @@
    "rol": "openbaar",
    "bronregistratie": {
     "bestand": "server/routes/lesmaker.js",
-    "regel": 42,
+    "regel": 39,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -29049,7 +29049,7 @@
    "rol": "openbaar",
    "bronregistratie": {
     "bestand": "server/routes/lesmaker.js",
-    "regel": 20,
+    "regel": 12,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -29062,7 +29062,7 @@
    "rol": "openbaar",
    "bronregistratie": {
     "bestand": "server/routes/lesmaker.js",
-    "regel": 47,
+    "regel": 44,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -29075,7 +29075,7 @@
    "rol": "openbaar",
    "bronregistratie": {
     "bestand": "server/routes/lesmaker.js",
-    "regel": 44,
+    "regel": 41,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -29088,7 +29088,7 @@
    "rol": "openbaar",
    "bronregistratie": {
     "bestand": "server/routes/lesmaker.js",
-    "regel": 43,
+    "regel": 40,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -31861,7 +31861,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/boardroom.js",
-    "regel": 64,
+    "regel": 63,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -31874,7 +31874,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/boardroom.js",
-    "regel": 88,
+    "regel": 87,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -31887,7 +31887,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/boardroom.js",
-    "regel": 96,
+    "regel": 95,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -31900,7 +31900,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/boardroom.js",
-    "regel": 73,
+    "regel": 72,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -31913,7 +31913,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/boardroom.js",
-    "regel": 81,
+    "regel": 80,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -40776,7 +40776,7 @@
    "rol": "kantoor-op-naam",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/bank-tweedehand.js",
-    "regel": 142,
+    "regel": 154,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -40789,7 +40789,7 @@
    "rol": "kantoor-op-naam",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/bank-tweedehand.js",
-    "regel": 154,
+    "regel": 166,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -40802,7 +40802,7 @@
    "rol": "kantoor-op-naam",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/bank-tweedehand.js",
-    "regel": 139,
+    "regel": 151,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -40920,7 +40920,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/bank-rekeningen.js",
-    "regel": 76,
+    "regel": 77,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -40933,7 +40933,7 @@
    "rol": "kantoor-op-naam",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/bank-rekeningen.js",
-    "regel": 77,
+    "regel": 78,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -41223,7 +41223,7 @@
    "rol": "kantoor-op-naam",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/bank-rekeningen.js",
-    "regel": 106,
+    "regel": 118,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -41236,7 +41236,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/bank-rekeningen.js",
-    "regel": 90,
+    "regel": 102,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -44704,7 +44704,7 @@
    "rol": "boardroom",
    "bronregistratie": {
     "bestand": "server/routes/papieren-deur.js",
-    "regel": 47,
+    "regel": 46,
     "samengesteld": true
    },
    "herhaling": "beschermd",
@@ -44717,7 +44717,7 @@
    "rol": "boardroom",
    "bronregistratie": {
     "bestand": "server/routes/papieren-deur.js",
-    "regel": 56,
+    "regel": 55,
     "samengesteld": true
    },
    "herhaling": "ongemeten",
@@ -44730,7 +44730,7 @@
    "rol": "boardroom",
    "bronregistratie": {
     "bestand": "server/routes/papieren-deur.js",
-    "regel": 77,
+    "regel": 75,
     "samengesteld": true
    },
    "herhaling": "ongemeten",
@@ -44743,7 +44743,7 @@
    "rol": "boardroom",
    "bronregistratie": {
     "bestand": "server/routes/papieren-deur.js",
-    "regel": 80,
+    "regel": 78,
     "samengesteld": true
    },
    "herhaling": "beschermd",
@@ -51880,7 +51880,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/member/partneraanmelding.js",
-    "regel": 71,
+    "regel": 70,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -51932,7 +51932,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/member/partneraanmelding.js",
-    "regel": 55,
+    "regel": 54,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -54318,7 +54318,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/rtfschool.js",
-    "regel": 55,
+    "regel": 54,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -54331,7 +54331,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/rtfschool.js",
-    "regel": 59,
+    "regel": 58,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -54344,7 +54344,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/rtfschool.js",
-    "regel": 65,
+    "regel": 64,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -54357,7 +54357,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/rtfschool.js",
-    "regel": 75,
+    "regel": 74,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -54370,7 +54370,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/rtfschool.js",
-    "regel": 70,
+    "regel": 69,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -56213,7 +56213,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/rtfschool.js",
-    "regel": 158,
+    "regel": 150,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -56226,7 +56226,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/rtfschool.js",
-    "regel": 128,
+    "regel": 127,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -56239,7 +56239,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/rtfschool.js",
-    "regel": 120,
+    "regel": 119,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -56252,7 +56252,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/rtfschool.js",
-    "regel": 101,
+    "regel": 100,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -56267,7 +56267,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/rtfschool.js",
-    "regel": 105,
+    "regel": 104,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -56280,7 +56280,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/rtfschool.js",
-    "regel": 136,
+    "regel": 135,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -56293,7 +56293,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/rtfschool.js",
-    "regel": 140,
+    "regel": 139,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -56306,7 +56306,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/rtfschool.js",
-    "regel": 132,
+    "regel": 131,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -56321,7 +56321,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/rtfschool.js",
-    "regel": 124,
+    "regel": 123,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -56334,7 +56334,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/rtfschool.js",
-    "regel": 25,
+    "regel": 24,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -56347,7 +56347,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/rtfschool.js",
-    "regel": 32,
+    "regel": 31,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -56360,7 +56360,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/rtfschool.js",
-    "regel": 36,
+    "regel": 35,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -56373,7 +56373,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/rtfschool.js",
-    "regel": 46,
+    "regel": 45,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -56386,7 +56386,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/rtfschool.js",
-    "regel": 41,
+    "regel": 40,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68403,7 +68403,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/horeca/event.js",
-    "regel": 98,
+    "regel": 97,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68416,7 +68416,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/horeca/event.js",
-    "regel": 84,
+    "regel": 83,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68468,7 +68468,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/horeca/event.js",
-    "regel": 43,
+    "regel": 42,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68481,7 +68481,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/horeca/event.js",
-    "regel": 67,
+    "regel": 66,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68494,7 +68494,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/horeca/folio.js",
-    "regel": 139,
+    "regel": 136,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -68507,7 +68507,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/horeca/folio.js",
-    "regel": 123,
+    "regel": 120,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68520,7 +68520,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/horeca/folio.js",
-    "regel": 62,
+    "regel": 59,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68533,7 +68533,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/horeca/folio.js",
-    "regel": 100,
+    "regel": 97,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68546,7 +68546,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/horeca/folio.js",
-    "regel": 73,
+    "regel": 70,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -68559,7 +68559,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/horeca/folio.js",
-    "regel": 44,
+    "regel": 42,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -69326,7 +69326,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/horeca/rekening.js",
-    "regel": 60,
+    "regel": 59,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -69340,7 +69340,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/horeca/rekening.js",
-    "regel": 92,
+    "regel": 89,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -69379,7 +69379,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/horeca/rekening.js",
-    "regel": 133,
+    "regel": 130,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -69392,7 +69392,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/horeca/schuif.js",
-    "regel": 91,
+    "regel": 88,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -69418,7 +69418,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/horeca/schuif.js",
-    "regel": 43,
+    "regel": 42,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -69431,7 +69431,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/horeca/schuif.js",
-    "regel": 63,
+    "regel": 60,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -70544,7 +70544,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/kassa/premium.js",
-    "regel": 108,
+    "regel": 109,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -70583,7 +70583,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/kassa/premium.js",
-    "regel": 141,
+    "regel": 142,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -70596,7 +70596,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/kassa/premium.js",
-    "regel": 85,
+    "regel": 86,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -70609,7 +70609,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/kassa/premium.js",
-    "regel": 62,
+    "regel": 63,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -70635,7 +70635,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/kassa/premium.js",
-    "regel": 96,
+    "regel": 97,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -73789,7 +73789,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/kassa/afrekenen.js",
-    "regel": 21,
+    "regel": 20,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -73815,7 +73815,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/kassa/verkoop.js",
-    "regel": 24,
+    "regel": 25,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -74843,7 +74843,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/toegang-roster.js",
-    "regel": 26,
+    "regel": 25,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -78747,7 +78747,7 @@
    "rol": "techniek",
    "bronregistratie": {
     "bestand": "server/routes/papieren-deur.js",
-    "regel": 47,
+    "regel": 46,
     "samengesteld": true
    },
    "herhaling": "beschermd",
@@ -78760,7 +78760,7 @@
    "rol": "techniek",
    "bronregistratie": {
     "bestand": "server/routes/papieren-deur.js",
-    "regel": 56,
+    "regel": 55,
     "samengesteld": true
    },
    "herhaling": "ongemeten",
@@ -78773,7 +78773,7 @@
    "rol": "techniek",
    "bronregistratie": {
     "bestand": "server/routes/papieren-deur.js",
-    "regel": 77,
+    "regel": 75,
     "samengesteld": true
    },
    "herhaling": "ongemeten",
@@ -78786,7 +78786,7 @@
    "rol": "techniek",
    "bronregistratie": {
     "bestand": "server/routes/papieren-deur.js",
-    "regel": 80,
+    "regel": 78,
     "samengesteld": true
    },
    "herhaling": "beschermd",

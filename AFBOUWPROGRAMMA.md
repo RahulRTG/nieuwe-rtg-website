@@ -65,7 +65,16 @@ in de bestaande voorcontrole opgenomen. De eerste kandidaatvoorbereiding op `b5c
 prestatieproef. Die proef draait nu standaard; er is geen norm verruimd. De
 voorbereiding is vóór verdere bronwijziging gecontroleerd onderbroken; dit
 onderbroken resultaat telt niet als kwalificatie. De nieuwe kandidaat moet
-de volledige voorbereiding opnieuw doorlopen; ontbrekende garanties blijven open. Lokale proeven zijn geen remote CI, onafhankelijke review of
+de volledige voorbereiding opnieuw doorlopen; ontbrekende garanties blijven open.
+De herhaling op `4ec8f8c15` haalde alle achttien bronstappen. De registerronde
+vond drie concrete afwijkingen: CAPABILITEIT telde de nieuwe module nog niet,
+EXPERIENCEWERKT droeg de oude bronhash, en de losse Node-binary miste een eigen
+npm. De bestaande producenten hebben alleen twee moduleaantallen en de
+bronhash bijgewerkt; Experience blijft NOT_TESTED met nul bewezen onderdelen.
+De lokale runtime is vervangen door de officiële Node 26.15.1-distributie
+met npm 11.21.3, gecontroleerd tegen de gepubliceerde checksum. De volgende
+voorbereiding moet deze correcties op de nieuwe kandidaat bevestigen.
+Concept-PR: https://github.com/RahulRTG/nieuwe-rtg-website/pull/847. Lokale proeven zijn geen remote CI, onafhankelijke review of
 releasekwalificatie. Er is geen merge- of productie-uitrol uitgevoerd.
 
 

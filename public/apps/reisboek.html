@@ -20,10 +20,11 @@
      eigen stijl: alles komt uit /ds/rtg-ds.css. -->
 <body data-rtg-context-bron="reisboek" class="ds-reisdetail ds-scherm" data-rtg-world="travel" data-ds-schermtype="detail" data-rb-tab="vandaag">
 <header class="ds-kop ds-reisdetail__kop">
+  <a class="ds-reisdetail__terugknop" href="/apps/reizen.html" aria-label="Terug naar overzicht reizen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></a>
   <a class="ds-reisdetail__merk" href="/apps/reizen.html">TravelOS</a>
-  <nav aria-label="TravelOS"><a href="/apps/reizen.html">Reizen</a><a href="/apps/reisboek.html" aria-current="page">Reisboek</a><a href="/apps/hotels.html?view=mijn">Verblijven</a></nav>
+  <nav class="ds-reisdetail__hoofdnavigatie" aria-label="TravelOS"><a href="/apps/reizen.html">Reizen</a><a href="/apps/reisboek.html" aria-current="page">Reisboek</a><a href="/apps/hotels.html?view=mijn">Verblijven</a></nav>
   <button class="ds-kop__actie" type="button" data-ds-zoek aria-label="Spring naar een functie"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
-<details class="ds-reisdetail__opties"><summary aria-label="Reisopties">···</summary><div class="ds-reisdetail__menu"><div id="rbHandelingen"></div><div id="rbUitvoer"></div></div></details>
+<details class="ds-reisdetail__opties"><summary aria-label="Reisopties">···</summary><div class="ds-reisdetail__menu"><nav class="ds-reisdetail__menunavigatie" aria-label="TravelOS onderdelen"><a href="/apps/reizen.html">Reizen</a><a href="/apps/reisboek.html" aria-current="page">Reisboek</a><a href="/apps/hotels.html?view=mijn">Verblijven</a></nav><div id="rbHandelingen"></div><div id="rbUitvoer"></div></div></details>
 </header>
 
 <main class="ds-collectie" id="main">

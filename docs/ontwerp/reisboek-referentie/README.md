@@ -11,7 +11,7 @@
 
 Deze beelden komen uit de draaiende applicatie met expliciete testgegevens via de bestaande API: een eigen reis naar Antibes, programma, documenten, agenda en taak. Het zijn geen boekingen of klantgegevens. De bestemmingsfoto toont Port Vauban vanaf Fort Carré; [bron en licentie](../../../public/images/bestemmingen/BRONNEN.md).
 
-De kop bevat een zachte gedeeltelijke uitsnede van de bestaande RTG-kunst, geen los miniatuur. De volgende activiteit krijgt een ivoorkleurig vlak. De tijdlijn maakt datum, tijd/type en titel afzonderlijk leesbaar. Bewerkhandelingen staan in Reisopties; toevoegen blijft direct naast het programma. Op mobiel scrolt de inhoud in een eigen vlak boven Edge.
+De kop bevat een zachte gedeeltelijke uitsnede van de bestaande RTG-kunst, geen los miniatuur. De volgende activiteit krijgt een ivoorkleurig vlak. De tijdlijn maakt datum, tijd/type en titel afzonderlijk leesbaar. Bewerkhandelingen staan in Reisopties; toevoegen blijft direct naast het programma. Op mobiel scrolt de inhoud in een eigen vlak boven Edge. De header heeft één terugknop, een gecentreerde merknaam en opties; wereldnavigatie staat in het menu. De dubbele terugrij en harde scheidingslijn zijn verwijderd.
 
 ## Functioneel bewijs
 

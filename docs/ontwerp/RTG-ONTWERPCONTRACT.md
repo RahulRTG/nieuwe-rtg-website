@@ -87,3 +87,7 @@ Mobiel heeft het document een eigen scrollgebied boven een vaste Edge-ruimte, in
 Kunst in een taakscherm is geen los miniatuur naast de titel: gebruik een ruime, gedeeltelijke uitsnede die zacht in het achtergrondmateriaal verdwijnt. Houd tekst en bediening volledig leesbaar; de volledige merkhandtekening hoort alleen op een bewuste merkplek.
 
 De ingeklapte mobiele Edge heeft alleen het herkenbare beeldmerk: geen zichtbaar tekstlabel en geen harde scheidingslijn. De toegankelijke naam en de ruime aanraakzone blijven bestaan.
+
+De mobiele detailheader heeft één terugweg links, een werkelijk gecentreerde merknaam en opties rechts. De wereldnavigatie blijft via het menu bereikbaar. Geen tweede terugrij of desktopnavigatie boven de objecttitel; het kopmateriaal sluit aan op het gekozen thema.
+
+Centreer het woordbeeld binnen het aanraakvlak van de merklink. Alleen het klikvlak centreren is onvoldoende; meet ook de tekstpositie tegenover de header en de bediening.

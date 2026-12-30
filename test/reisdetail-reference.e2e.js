@@ -24,6 +24,7 @@ for(const width of [320,390,720,1440])for(const thema of ['licht','donker','bord
   assert.equal(await page.locator('.ds-reisdetail__lijst > li').count(),2);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   assert.equal(await page.locator('h1:visible').count(),1);
+  if(width<=640){assert.equal(await page.locator('.ds-reisdetail__hoofdnavigatie').isVisible(),false);assert.equal(await page.getByRole('link',{name:'Terug naar overzicht reizen',exact:true}).isVisible(),true);assert.ok(await page.locator('.ds-reisdetail__merk').evaluate(e=>{const r=e.getBoundingClientRect();return Math.abs(r.x+r.width/2-innerWidth/2)<2;}),'merk staat werkelijk in het midden');assert.ok(await page.locator('.ds-reisdetail__merk').evaluate(e=>{const a=e.getBoundingClientRect(),b=document.querySelector('.ds-reisdetail__terugknop').getBoundingClientRect();const range=document.createRange();range.selectNodeContents(e);const tekst=range.getBoundingClientRect();return Math.abs(a.y+a.height/2-b.y-b.height/2)<2&&Math.abs(tekst.y+tekst.height/2-b.y-b.height/2)<2;}),'merk en terugknop delen de middenlijn');}
   const kleuren=await page.locator('body').evaluate(e=>{const s=getComputedStyle(e);return {grond:s.backgroundColor,inkt:s.color};});
   assert.equal(kleuren.grond,{licht:'rgb(250, 247, 242)',donker:'rgb(12, 12, 11)',bordeaux:'rgb(74, 15, 31)'}[thema]);
   assert.equal(kleuren.inkt,thema==='licht'?'rgb(12, 12, 11)':'rgb(250, 247, 242)');

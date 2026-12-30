@@ -9,7 +9,7 @@ Er staat met opzet **geen datum** in dit bestand: een tijdstempel zou de control
 elke dag laten zakken, en dan wordt de regel binnen een week uitgezet. Wanneer de
 kaart voor het laatst is bijgewerkt, staat in de git-historie.
 
-Waarom dit bestaat: 1253 servermodules en 5973 endpoints houdt niemand in zijn hoofd.
+Waarom dit bestaat: 1253 servermodules en 5997 endpoints houdt niemand in zijn hoofd.
 Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 
 ---
@@ -18,14 +18,14 @@ Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 
 | Wat | Aantal |
 |---|---|
-| API-endpoints | 5973 |
-| servermodules (`server/**/*.js`) | 5975 |
-| routebestanden (`server/routes/**`) | 761 |
-| kernmodules (`server/kern/**`) | 3754 |
+| API-endpoints | 5997 |
+| servermodules (`server/**/*.js`) | 6024 |
+| routebestanden (`server/routes/**`) | 764 |
+| kernmodules (`server/kern/**`) | 3790 |
 | schermen (`public/**/*.html`) | 331 |
-| gedeelde browsermodules (`public/shared/*.js`) | 531 |
-| toetsbestanden (`test/*.test.js`) | 3583 |
-| schermtoetsen (`test/*.e2e.js`) | 647 |
+| gedeelde browsermodules (`public/shared/*.js`) | 534 |
+| toetsbestanden (`test/*.test.js`) | 3603 |
+| schermtoetsen (`test/*.e2e.js`) | 658 |
 
 ## 2. De weg van een verzoek
 
@@ -128,13 +128,13 @@ luister
 Acht domeinen, uit `server/opzet/routes.js`. Met `RTG_DOMAINS=member,social` draait
 een proces alleen die domeinen; een gateway (`server/poort.js`) stuurt de
 padvoorvoegsels dan naar het juiste proces. **Die belofte is nog niet waargemaakt:**
-zie §5 -- er zijn nog 193 kern-namen die meer dan één domein aanraakt.
+zie §5 -- er zijn nog 194 kern-namen die meer dan één domein aanraakt.
 
 | Domein | Endpoints | Routebestanden | Zonder bewaker | Bereik in kern |
 |---|---|---|---|---|
 | `auth` | 21 | 6 | 8 | 54 |
-| `member` | 794 | 84 | 16 | 332 |
-| `supplier` | 722 | 154 | 5 | 261 |
+| `member` | 797 | 84 | 16 | 333 |
+| `supplier` | 724 | 154 | 5 | 261 |
 | `office` | 98 | 23 | 3 | 95 |
 | `staff` | 30 | 12 | 0 | 44 |
 | `social` | 80 | 13 | 30 | 42 |
@@ -150,7 +150,7 @@ lessen en schoolborden van de RTFoundation bijvoorbeeld) en hebben dus geen
 bewakerslaag. Regel 28 van de keuring eist per route een poort **of** een plek op de
 publieke lijst met reden. Deze kolom is een wegwijzer, geen verdict.
 
-Daarnaast 4105 `/api/`-endpoints buiten deze acht: de infra (health, stream, push,
+Daarnaast 4124 `/api/`-endpoints buiten deze acht: de infra (health, stream, push,
 cluster, translate), de foundation-mount, SSO, SCIM, onboarding en de losse takken
 (school, bank, pay, bestanden, agenda). Die draaien altijd mee.
 
@@ -158,9 +158,9 @@ cluster, translate), de foundation-mount, SSO, SCIM, onboarding en de losse takk
 
 | Meting | Nu |
 |---|---|
-| kern-namen die routes aanraken | 1318 |
-| daarvan door **meer dan één** domein (de echte koppeling) | 193 |
-| daarvan door precies één domein | 1125 |
+| kern-namen die routes aanraken | 1323 |
+| daarvan door **meer dan één** domein (de echte koppeling) | 194 |
+| daarvan door precies één domein | 1129 |
 | breedste enkele routebestand | 44 namen |
 | gepakt uit kern en nergens gebruikt | 0 |
 
@@ -172,15 +172,15 @@ domein. Alle vijf getallen staan in `NORM.json` aan een ratel en mogen alleen za
 domein van buiten nodig heeft, en dus wat er zou moeten overblijven:
 
 ```
-app(220) auth(139) supplierAuth(72) officeAuth(50) db(44) liveCodename(37) status(33)
-accounts(31) managerOnly(25) schoon(24) rtf(23) boardroomWie(21) codenaamVan(21)
-save(20) tooManyTries(14) geenGast(14) express(14) findSupplier(14) boardroomAuth(14)
-appUrl(12) crypto(12) keyVanCodenaam(12) pay(12) payrollOS(12) anthropic(11)
-noteFailedTry(10) rtmail(10) logActivity(9) kern(9) gegevensStop(9) sseToOffice(9)
-notifySupplier(9) sseToSupplier(8) onboarding(8) loginFails(8) stuur(8)
-resolveSession(8) notify(8) mail(7) naamAuth(7) logInlog(6) zwaarbewijs(6) veilig(6)
-talen(6) tweefactor(5) sessieregister(5) kluisAuth(5) tenant(5) afdelingen(5)
-boardroomBaas(5) overheid(5) sseToCustomer(5)
+app(221) auth(140) supplierAuth(73) officeAuth(50) db(44) liveCodename(37) status(33)
+accounts(31) managerOnly(26) schoon(25) rtf(24) codenaamVan(22) boardroomWie(21)
+save(20) findSupplier(15) tooManyTries(14) geenGast(14) express(14) boardroomAuth(14)
+payrollOS(13) appUrl(12) crypto(12) keyVanCodenaam(12) pay(12) notifySupplier(11)
+anthropic(11) gegevensStop(10) noteFailedTry(10) sseToOffice(10) rtmail(10)
+logActivity(9) kern(9) sseToSupplier(8) onboarding(8) loginFails(8) stuur(8) naamAuth(8)
+resolveSession(8) notify(8) mail(7) logInlog(6) zwaarbewijs(6) veilig(6) talen(6)
+tweefactor(5) sessieregister(5) kluisAuth(5) tenant(5) afdelingen(5) facturatie(5)
+boardroomBaas(5) zaakAbonnement(5) overheid(5) sseToCustomer(5)
 ```
 
 **De breedste routebestanden** -- hier zou je beginnen:

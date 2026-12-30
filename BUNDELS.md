@@ -23,7 +23,7 @@ omlaag.
 
 ## `apps/app-main.js`
 
-`public/apps/app-main/` -- 113 delen, 10942 regels in de delen
+`public/apps/app-main/` -- 113 delen, 10965 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -276,7 +276,7 @@ omlaag.
 
 ## `apps/leverancier.js`
 
-`public/apps/leverancier/` -- 130 delen, 10874 regels in de delen
+`public/apps/leverancier/` -- 130 delen, 10931 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -498,7 +498,7 @@ omlaag.
 
 ## `apps/personeel.js`
 
-`public/apps/personeel/` -- 36 delen, 3513 regels in de delen
+`public/apps/personeel/` -- 36 delen, 3514 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -705,7 +705,7 @@ omlaag.
 
 ## `shared/basis.js`
 
-`public/shared/basis/` -- 15 delen, 1108 regels in de delen
+`public/shared/basis/` -- 15 delen, 1130 regels in de delen
 
 | deel | onderwerp |
 |---|---|

@@ -3,12 +3,12 @@
   "uitleg": "Feiten per scherm (paden, domeinen, rol, wereld, inkomende links, alias) en de paren schermen die dezelfde API-paden raken. Het oordeel over die paren staat in SCHERMEIGENAAR.json; dit register stelt niets vast behalve wat er gemeten is.",
   "stempel": {
     "op": "2026-12-30",
-    "commit": "dda11f961"
+    "commit": "69c3cca84"
   },
   "bronnen": {
     "schermroutes": {
       "op": "2026-12-30",
-      "commit": "fbc7ded3a",
+      "commit": "b63b286b6",
       "invoer": {
         "meting": "invoerspoor",
         "versie": 1,
@@ -3211,7 +3211,7 @@
         "/api/zorgprofiel"
       ],
       "zonderServer": false,
-      "inkomend": 225,
+      "inkomend": 227,
       "inIndex": 5,
       "inkomendVan": [
         "public/apps/agenda.html",
@@ -3772,13 +3772,14 @@
         "/api/gast"
       ],
       "zonderServer": false,
-      "inkomend": 5,
+      "inkomend": 6,
       "inIndex": 3,
       "inkomendVan": [
         "public/apps/eten-uitgaan-voorzijde.js",
         "public/apps/leven.js",
         "public/apps/lifestyle.html",
         "server/kern/appgids-data/deel1b.js",
+        "server/kern/mall/zaakproducten.js",
         "server/routes/gast/betalen-buiten.js"
       ]
     },
@@ -4873,7 +4874,7 @@
         "/api/reserveringen"
       ],
       "zonderServer": false,
-      "inkomend": 21,
+      "inkomend": 22,
       "inIndex": 8,
       "inkomendVan": [
         "public/apps/app-main/app-main-23b.js",
@@ -5722,7 +5723,7 @@
       "schilPaden": [],
       "domeinen": [],
       "zonderServer": true,
-      "inkomend": 14,
+      "inkomend": 16,
       "inIndex": 6,
       "inkomendVan": [
         "public/apps/foundation/babyboek.html",
@@ -5735,8 +5736,8 @@
         "public/apps/foundation/veilig.html",
         "public/apps/foundation/voorzijde-weergave.js",
         "public/apps/foundation/zorg.html",
-        "public/shared/rtg-world-home.js",
-        "server/kern/appgids-data/deel4.js"
+        "public/shared/basis.js",
+        "public/shared/basis/basis-02ba.js"
       ]
     },
     {
@@ -5770,7 +5771,7 @@
         "/api/rtf"
       ],
       "zonderServer": false,
-      "inkomend": 82,
+      "inkomend": 83,
       "inIndex": 7,
       "inkomendVan": [
         "public/apps/app-main/app-main-26.js",
@@ -6858,7 +6859,7 @@
         "/api/rtfos"
       ],
       "zonderServer": false,
-      "inkomend": 8,
+      "inkomend": 9,
       "inIndex": 4,
       "inkomendVan": [
         "public/apps/foundation/os-portaal.html",
@@ -6866,6 +6867,7 @@
         "public/apps/foundation/os.html",
         "server/kern/appgids-data/deel10b.js",
         "server/kern/rtfos/vrijwilligeraanmelding.js",
+        "server/kern/rtfos/vrijwilligerleeftijd.js",
         "server/kern/rtfos/vrijwilligerportaal-kantoor.js",
         "server/kern/rtfos/vrijwilligers.js",
         "server/kern/werkplek-kantoren-bovenbouw.js"
@@ -7320,7 +7322,7 @@
         "/api/rtf"
       ],
       "zonderServer": false,
-      "inkomend": 13,
+      "inkomend": 14,
       "inIndex": 5,
       "inkomendVan": [
         "public/apps/foundation/agenda.html",
@@ -7329,12 +7331,12 @@
         "public/apps/foundation/leerpaspoort.html",
         "public/apps/foundation/mail.html",
         "public/apps/schoolpartner.html",
+        "server/foundation/gezinachttien-teksten.js",
         "server/kern/appcatalogus-rijen/deel2.js",
         "server/kern/appgids-data/deel8.js",
         "server/kern/rtfappcatalogus-leren.js",
         "server/kern/werkplek-kantoren-bovenbouw.js",
-        "server/kern/werkplek-kantoren-onderbouw.js",
-        "server/routes/foundationregistratie.js"
+        "server/kern/werkplek-kantoren-onderbouw.js"
       ]
     },
     {
@@ -10959,7 +10961,7 @@
         "/api/vak"
       ],
       "zonderServer": false,
-      "inkomend": 21,
+      "inkomend": 22,
       "inIndex": 7,
       "inkomendVan": [
         "public/apps/app-main/app-main-23b.js",
@@ -11578,21 +11580,21 @@
         "/api/supplier"
       ],
       "zonderServer": false,
-      "inkomend": 19,
+      "inkomend": 23,
       "inIndex": 7,
       "inkomendVan": [
         "public/apps/app-main/app-main-230.js",
         "public/apps/app-main/app-main-23b.js",
+        "public/apps/foodcourt.html",
         "public/apps/life.html",
         "public/apps/mall.html",
         "public/apps/ov.html",
         "public/apps/rtg.html",
+        "public/apps/thuis.html",
         "public/shared/webrecept-link.js",
         "server/kern/appcatalogus-rijen/deel1.js",
         "server/kern/appgids-data/deel2b.js",
-        "server/kern/commerce/besteld.js",
-        "server/kern/experience/action-network.js",
-        "server/kern/ledenbalie-klacht.js"
+        "server/kern/commerce/besteld.js"
       ]
     },
     {
@@ -12581,13 +12583,14 @@
         "/api/office"
       ],
       "zonderServer": false,
-      "inkomend": 4,
+      "inkomend": 5,
       "inIndex": 3,
       "inkomendVan": [
         "public/apps/command.js",
         "public/apps/command/command-02.js",
         "server/kern/appgids-data/deel8.js",
-        "server/kern/werkplek-kantoren-bovenbouw.js"
+        "server/kern/werkplek-kantoren-bovenbouw.js",
+        "server/routes/payroll-os-vervanger.js"
       ]
     },
     {

@@ -56,8 +56,8 @@ module.exports = ({ db, save, crypto, schoon, notifySupplier }) => {
   const deelVoorraad = require('./keuken/voorraad')(ctx);
   Object.assign(ctx, deelVoorraad);
   const deelAdvies = require('./keuken/advies')(ctx);
-  const { receptZet, kostprijsVan, receptOverzicht, boekVerkoopAf, telling, verspilling, levering, leverBinnen } = deelVoorraad;
+  const { receptZet, kostprijsVan, receptOverzicht, boekVerkoopAf, boekVerkoopTerug, telling, verspilling, levering, leverBinnen } = deelVoorraad;
   const { menuAnalyse, menuAdvies, inkoopadvies, werkvloer, overzicht } = deelAdvies;
 
-  return { keuken: { overzicht, werkvloer, receptZet, receptOverzicht, boekVerkoopAf, telling, verspilling, levering, leverBinnen, menuAnalyse, menuAdvies, inkoopadvies, kostprijsVan } };
+  return { keuken: { overzicht, werkvloer, receptZet, receptOverzicht, boekVerkoopAf, boekVerkoopTerug, telling, verspilling, levering, leverBinnen, menuAnalyse, menuAdvies, inkoopadvies, kostprijsVan } };
 };

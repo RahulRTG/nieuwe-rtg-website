@@ -19,6 +19,7 @@ module.exports = (kern) => {
   const { nu, id, heleCenten, uitEuro, openstaand } = horeca;
   const rekVan = kern.horecaRekVan;
   const publiek = kern.horecaPubliek;
+  const voorraad = require('../../../kern/horeca/voorraadboeking')({ keuken: kern.keuken, nu });
   const WIJZEN = ['contant', 'pin', 'online', 'rekening', 'kamer', 'bon', 'tegoed', 'munt'];
 
   /* ---------- korting ---------- */
@@ -105,10 +106,7 @@ module.exports = (kern) => {
          komt hier dus geen tweede voorraadadministratie naast (LAT-regel 4).
          Een verkoop wordt nooit geblokkeerd door de voorraadstand -- de gast
          gaat voor -- en de telling zet de stand later recht. */
-      if (kern.keuken && kern.keuken.boekVerkoopAf && !r.voorraadGeboekt) {
-        r.voorraadGeboekt = kern.keuken.boekVerkoopAf(req.supplier,
-          (r.regels || []).map(x => ({ name: x.naam, qty: x.aantal })), 'horeca ' + (r.tafel || r.kanaal)) || 0;
-      }
+      voorraad.boekRekeningAf(r, req.supplier);
     }
     save();
     sseToSupplier(req.supplier.code, 'sync', { scope: 'horeca' });

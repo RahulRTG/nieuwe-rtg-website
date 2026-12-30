@@ -220,12 +220,12 @@ const NUMMERS = {
     // de verkoper deelde zijn plek al; de koper doet dat nu, en dan staat de factuur klaar
     basis: () => ({ markt: { ads: [], geblokkeerd: {}, teller: 0, chats: Object.fromEntries(['c1', 'c2'].map(c => [c, { adId: 'ad-' + c, adTitel: 'Fiets',
       koper: { key: 'koper-' + c, naam: 'Koper' }, verkoper: { key: 'verkoper-' + c, naam: 'Verkoper' }, berichten: [],
-      deal: { bedrag: 50, status: 'afgesproken', wacht: { rol: 'verkoper', lat: 52.1, lng: 5.1, at: Date.now() }, gedeeld: { verkoper: Date.now() },
+      deal: { bedrag: 50, akkoord: { verkoper: 50 }, status: 'afgesproken', wacht: { rol: 'verkoper', lat: 52.1, lng: 5.1, at: Date.now() }, gedeeld: { verkoper: Date.now() },
         samen: false, factuur: null, betaald: false } }])) } }),
     doe: v => {
       const deal = require('../server/kern/markt/handel/deal')({ ...deps, store: () => db.data.markt, kijk: () => db.data.markt, pk: p => p.key,
         vind: () => null, haversine: () => 0, chatId: (ad, koper) => ad + '|' + koper, sein: stil, betaalWaarheid: null });
-      const uit = deal.dealHier(v.chat, { key: 'koper-' + v.chat }, 52.1, 5.1);
+      const uit = deal.dealHier(v.chat, { key: 'koper-' + v.chat }, 52.1, 5.1, 50);
       return uit.error ? uit : { nummer: uit.chat.deal.factuur.nummer };
     },
     vragen: [{ wie: 'k1', chat: 'c1' }, { wie: 'k2', chat: 'c2' }], nummers: w => Object.values(w.bewaard('markt').chats).map(c => c.deal.factuur.nummer)

@@ -336,7 +336,7 @@ const ruimers = {
     return { doe: () => ({ n: k.ruimLegacy() }), oud: () => db.data.boekingen[0].code }; },
   'de oude vervoerbewijzen': ({ stap }) => { const k = require('../server/kern/mobiliteit/kaarttoegang')({ crypto, nu: () => '2026-12-29T09:00:00.000Z', save, bewerkCollectie: stap, KAART_PRODUCTEN: {},
     opslag: { bak: n => db.data[n] } }); return { doe: () => ({ n: k.kaartLegacyRuim() }), oud: () => db.data.mobKaartjes[0].code }; },
-  'de oude bezorgcodes': () => { const k = require('../server/kern/modebezorg/winkel')({ db, save, crypto, lijst: () => db.data.modeBezorg, KLAAR: {}, KETEN: [], schoon: s => s, getal: n => n });
+  'de oude bezorgcodes': () => { const k = require('../server/kern/modebezorg/winkel')({ db, save, crypto, lijst: () => db.data.modeBezorg, KLAAR: {}, KETEN: [], schoon: s => s, getal: n => n, betaling: {}, apartLijst: () => [] });
     return { doe: () => ({ n: k.mijnBezorgingen('lid') && db.data.modeBezorg.filter(b => !('bezorgcode' in b)).length }), oud: () => db.data.modeBezorg[0].bezorgcode }; }
 };
 for (const [naam, maak] of Object.entries(ruimers))
@@ -381,7 +381,7 @@ test('een voorstel intrekken of klaarzetten gebeurt een keer, ook als het verzoe
   botst(w);
   const r = await w.post('/api/doe', { doe: 'trek' });
   assert.deepEqual([r.status, r.body.aantal, g.aantal()], [200, 1, 0]);
-  for (let i = 0; i < 8; i++) { g.maak(lid, '/api/nr/' + i, {}, 'lid'); g.mijne(lid, 'lid').at(-1).gemaakt -= 80 - i; }
+  for (let i = 0; i < 8; i++) { g.maak(lid, '/api/nr/' + i, {}, 'lid'); await new Promise(r => setTimeout(r, 3)); }
   botst(w);
   assert.equal((await w.post('/api/doe', { doe: 'maak' })).status, 200);
   assert.deepEqual(g.mijne(lid, 'lid').map(x => x.pad), [1, 2, 3, 4, 5, 6, 7].map(i => '/api/nr/' + i).concat('/api/iets'), 'er ging er een uit om plaats te maken, niet twee');

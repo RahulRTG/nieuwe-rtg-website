@@ -246,23 +246,30 @@ test('meteen vastleggen draagt de sleutel mee', async t => {
 /* DE BEZORGCODE VAN EEN MODEBEZORGING ligt vast voor de bezorging zelf op afgeleverd gaat: de foute pogingen tellen in
    diezelfde transactie, en die moeten een weigering overleven. Botste het verzoek daarna, dan was de code gebruikt en stond
    de bezorging voorgoed op onderweg: afronden, retour en een nieuwe code zeiden alle drie "al afgerond". */
-async function modebezorging(t) {
+async function modebezorging(t, kaal) {
   const fs = require('node:fs'), os = require('node:os'), pad = require('node:path'), crypto = require('node:crypto');
   const dir = fs.mkdtempSync(pad.join(os.tmpdir(), 'modecode-')); t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const zaak = { code: 'WINKEL', name: 'Winkel', type: 'retail', modebezorg: { aan: true } }, stil = () => {};
-  const w = await wereld(t, { modeBezorg: [], modeBezorgCode: {} }, async (ronde, req, { stap }) => {
+  const kas = { boekingen: [], nee: null };
+  const pay = { ontvangstZaak: () => null, terugZaak: async o => ({ ok: true, terugCenten: o.centen }), betaalZaak: async o => {
+    if (kas.nee) return kas.nee;
+    if (!kas.boekingen.includes(o.idem)) kas.boekingen.push(o.idem);
+    return { ok: true, betaaldCenten: o.centen };
+  } };
+  const w = await wereld(t, { modeBezorg: [], modeBezorgCode: {}, retailApart: [{ id: 'a1', key: 'lid-1', supplierCode: 'WINKEL', artikelNaam: 'Jurk', price: 90, status: 'apart' }] }, async (ronde, req, { stap }) => {
     const mb = require('../server/kern/modebezorg').maakModebezorg({ db: state.db, save, crypto, bewerkCollectie: stap, dataDir: dir,
       findSupplier: () => zaak, accounts: { getUserById: () => ({ verified: 'verified' }) }, notify: stil, notifySupplier: stil,
-      sseToCustomer: stil, sseToSupplier: stil, sseToOffice: stil, haversine: () => 100, etaMinutes: () => 5, leesUploadDataUrl: stil });
+      sseToCustomer: stil, sseToSupplier: stil, sseToOffice: stil, haversine: () => 100, etaMinutes: () => 5, leesUploadDataUrl: stil, payVan: () => pay });
     const b = req.body, koerier = { name: 'Koerier', staffId: 's1' };
-    if (b.wat === 'aanvraag') return mb.mbAanvraag('lid-1', 'lid-1', 'WINKEL', [{ naam: 'Jurk', prijs: 90, aantal: 1 }], { adres: 'Laan 1' });
+    if (b.wat === 'aanvraag') return mb.mbAanvraag('lid-1', 'lid-1', 'WINKEL', [{ apartId: 'a1' }], { adres: 'Laan 1', totaal: b.totaal });
     if (b.wat === 'code') return mb.mbCode('lid-1', b.ref);
     if (b.wat === 'neem') return mb.mbNeem('WINKEL', b.ref, koerier);
     if (b.wat === 'retour') return mb.mbRetour('WINKEL', b.ref, 'past niet', koerier);
     return mb.mbOverhandig('WINKEL', b.ref, { bezorgcode: b.code, idOk: true }, koerier);
   });
   const vraag = async body => (await w.post('/api/doe', body));
-  const ref = (await vraag({ wat: 'aanvraag' })).body.bezorging.ref, code = (await vraag({ wat: 'code', ref })).body.bezorgcode;
+  if (kaal) return { w, kas, vraag };
+  const eerst = await vraag({ wat: 'aanvraag' }), ref = (await vraag({ wat: 'aanvraag', totaal: eerst.body.totaal })).body.bezorging.ref, code = (await vraag({ wat: 'code', ref })).body.bezorgcode;
   await vraag({ wat: 'neem', ref });
   const stand = () => { const b = w.bewaard('modeBezorg').find(x => x.ref === ref), c = w.bewaard('modeBezorgCode')[ref]; return [b.status, !!c.afgerond, c.toegang.fout]; };
   return { w, ref, code, stand, over: (c = code) => vraag({ wat: 'overhandig', ref, code: c }).then(r => [r.status, r.body.reden || r.body.error || r.body.status2]),
@@ -288,6 +295,20 @@ test('een modebezorging: blijft het botsen, dan maakt de volgende die het probee
   const b = m.w.bewaard('modeBezorg').find(x => x.ref === m.ref);
   assert.deepEqual([b.status, b.afgeleverdAt, b.stappen[b.stappen.length - 1].door], ['afgeleverd', toen, 'Koerier']);
   assert.deepEqual(await m.retour(), [409, 'Deze bezorging is al afgerond.']);
+});
+
+test('een modebezorging: botst het verzoek na de betaling, dan betaalt het lid een keer en komt de bezorging er', async t => {
+  const m = await modebezorging(t, true), totaal = (await m.vraag({ wat: 'aanvraag' })).body.totaal;
+  const stuk = () => m.w.bewaard('retailApart')[0].bezorgRef, rijen = () => m.w.bewaard('modeBezorg').map(b => [b.ref, b.status]);
+  m.kas.nee = { status: 402, error: 'Te weinig saldo.' };
+  assert.equal((await m.vraag({ wat: 'aanvraag', totaal })).status, 402);
+  assert.deepEqual([rijen(), stuk()], [[], undefined], 'geweigerd voor er geld bewoog: het stuk is weer vrij');
+  m.kas.nee = null; m.w.motor.code = 'PG_REQUEST_CONFLICT'; m.w.motor.faal = () => m.kas.boekingen.length > 0;
+  assert.equal((await m.vraag({ wat: 'aanvraag', totaal })).status, 409);
+  assert.deepEqual(rijen(), [[stuk(), 'wacht-op-betaling']], 'wat er betaald is, staat al');
+  m.w.motor.faal = null;
+  const r = await m.vraag({ wat: 'aanvraag', totaal });
+  assert.deepEqual([r.status, rijen(), m.kas.boekingen], [200, [[stuk(), 'aangevraagd']], ['mode:' + stuk()]]);
 });
 
 test('een modebezorging: een foute code telt en maakt niets af, en retour sluit haar ook na een botsing', async t => {

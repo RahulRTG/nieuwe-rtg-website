@@ -38,7 +38,7 @@ function maakModebezorg({ db, save, crypto, bewerkCollectie, dataDir, findSuppli
     KETEN, KLAAR, id, nu, bezorgcode, houderVan, schoon, getal, lijst };
   // wat er voor leden apart ligt; winkel, koerier en betaling lezen dezelfde lijst
   ctx.apartLijst = () => (Array.isArray(db.data.retailApart) ? db.data.retailApart : []);
-  ctx.betaling = require('./modebezorg/betaling')({ save, nu, lijst, zetLijst: l => { db.data.modeBezorg = l; }, apartLijst: ctx.apartLijst, payVan, facturatieVan });
+  ctx.betaling = require('./modebezorg/betaling')({ save, nu, bewerkCollectie, lijst, zetLijst: l => { db.data.modeBezorg = l; }, apartLijst: ctx.apartLijst, payVan, facturatieVan });
   const deelWinkel = require('./modebezorg/winkel')(ctx);
   Object.assign(ctx, deelWinkel);
   const deelKoerier = require('./modebezorg/koerier')(ctx);

@@ -45,7 +45,13 @@ Twee echte appbeelden opnieuw vastgelegd met het bestaande websitebeelden-script
 één ongewijzigd beeld hergebruikt; het gewijzigde partnerbeeld is visueel
 gecontroleerd. Geen browser-/dependencywijziging. De volledige browser-suite,
 remote CI, actuele performance en productieachtige kwalificatie blijven open.
-Na de mergecommit volgen schone projecties, normen en volledige voorbereiding.
+Mergecommit 4701fd041 behoudt beide ouders. Daarna zijn de schone projecties
+opnieuw gegenereerd. De eerste normcontrole wees één inventaris uit de vuile
+mergetoestand af; canonieke hergeneratie van MUTATIEINVENTARIS herstelde die
+herkomst. Herhaalde normcontrole groen zonder normwijziging, nul registers
+uit vuile bron (commissie-norm-herstel.log). De volgende bewijscommit bevat
+alleen dit verslag en projecties; volledige voorbereiding en remote CI op die
+gecombineerde kandidaat blijven vereist.
 
 ### Vervolgdeeltaken stoppen bij open werk — vervolg op 5df77af22
 

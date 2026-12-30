@@ -80,6 +80,7 @@ module.exports = (sctx) => {
       at: nu(), door: g.l.naam };
     const wie = sctx.zetWie(g.w, t, 'wie', schoon(req.body.wie, 60));
     T(g.w)[t.id] = t;
+    sctx.meldLid(g, t.wieId, 'Klantvraag voor u', t.onderwerp + '.');
     save();
     res.json({ ok: true, ticket: t, sla: sla(t), normen: PRIO, wieLet: wie.reden });
   });

@@ -5,7 +5,7 @@ const V = require('./praktijk-vorm');
 const actief = r => r.status !== 'afgewezen';
 const minuten = r => Number.isSafeInteger(r.minuten) ? r.minuten : Math.round((r.uren || 0) * 60);
 const totaal = t => (t.urenlijst || []).filter(actief).reduce((n, r) => n + minuten(r), 0) / 60;
-module.exports = ({ crypto, nu, dag, log, save }) => {
+module.exports = ({ crypto, nu, dag, log, save, meldLid }) => {
   const fout = V.fout;
   function bron(g, b) {
     const t = V.pak(g.w.taken, b.taakId);
@@ -57,6 +57,8 @@ module.exports = ({ crypto, nu, dag, log, save }) => {
     const { historie, id, ...voor } = r;
     r.historie = [...(historie || []), { ...voor, gewijzigdDoor: g.l.id, gewijzigdOp: nu(), reden: V.tekst(b.reden, 500) }];
     Object.assign(r, velden, { versie: r.versie + 1 }); d.t.uren = totaal(d.t);
+    if (b.handeling !== 'correctie' && meldLid) meldLid(g, r.lidId, b.handeling === 'goedkeuren' ? 'Uw uren zijn goedgekeurd' : 'Uw uren zijn afgekeurd',
+      d.t.titel + ', ' + r.datum + (b.handeling === 'afwijzen' ? '. ' + V.tekst(b.reden, 200) + ' Corrigeer ze bij de taak.' : '.'));
     log(g.w, g.l, 'uren-' + b.handeling, d.t.id, r.id); save(); return { ok: true, regel: r, taak: { id: d.t.id, uren: d.t.uren } };
   }
   return { schrijf, wijzig };

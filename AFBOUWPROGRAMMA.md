@@ -13513,3 +13513,36 @@ Retirement: uitsluitend verouderde projecties vervangen; geen bewijsgrens
 verlaagd. Bewijs: `../bronnen/main-0b95-integratie/bouw-taal-483ee-manifest.json`
 en `../bronnen/main-0b95-integratie/ci-projecties-manifest.json`.
 Volledige kandidaatvoorbereiding en routejournalen volgen afzonderlijk.
+
+### Gezamenlijke integratie: brede unitmeting en gerichte reparatie
+
+Op `2c0908c2f` is de primaire unitmatrix volledig doorlopen: 44 gewone batches
+en twaalf geïsoleerde bestanden, 30.271 tests: 30.239 geslaagd, 18 mislukt,
+14 expliciete loopback-alias-skips. PostgreSQL, zware toetsen en losse ijkingen
+vallen buiten deze ronde. Bron en gecontroleerde tijdelijke testmutaties zijn
+na afloop hersteld; de complete rode uitslag en journalen zijn bewaard in
+`../bronnen/main-0b95-integratie/unit-2c0908c2f-bewaring.json`.
+
+De echte aanroepen dekken 5.885/5.885 routes. DEKKING is via zijn bestaande
+producent geïmporteerd met expliciete broncommit en journaalhash; NORM bleef
+byte-identiek. Dit is aanroepdekking, geen volledige groene suite of bewijs
+van alle functionele routes. Acht back-upfouten verdwijnen met GNU Coreutils:
+de hermeting slaagt 38/39; Linux-unshare blijft vereist. De Linux-terminalproef
+en veertien loopback-alias-skips blijven eveneens open.
+
+Gericht hersteld: de widgeteigenaar verwijst naar de bestaande inventaris;
+de bestaande eigenaarstoets zit nu in de snelle registerselectie (74 bestanden).
+De Canvas-toets leest ook bij DS de werkelijk geladen gedeelde tijdlijnbron.
+Lokale kwalificatie canonicaliseert haar eigen tijdelijke map, zodat Git zijn
+werkboom ook via een symlink herkent en opruimt. De expliciete symlinkproef
+faalde vooraf en slaagt daarna; bronmutaties blijven geweigerd. Uurwerk wacht
+op DOM plus zijn bestaande basis-/Edge-signaal, zonder onverklaarde load-wacht.
+Alle 75 gerichte unitproeven en de echte Uurwerk-browserproef slagen zonder skips.
+
+Schuldreductie: acht concrete unitbevindingen hersteld, acht platformfouten
+hermeten zonder bronwijziging. Consolidatie: dezelfde inventaris, tijdlijn,
+registerselectie en kwalificatie-eigenaren. Retirement: achterhaalde verwijzing,
+onjuiste bronselectie, ongecanonicaliseerde padbinding en brede navigatiewacht
+vervangen; geen norm, toegangsgrens of opruimcontrole versoepeld. Binding:
+`../bronnen/main-0b95-integratie/unit-herstel-manifest.json`. Dit is geen nieuwe
+volledige groene unitmatrix en geen container- of productievrijgave.

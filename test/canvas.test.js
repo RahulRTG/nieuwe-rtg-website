@@ -52,11 +52,11 @@ function schermBron(p) {
   const html = lees(p);
   /* De rij en de tijdlijn van Werk en Sociaal wonen in één gedeeld bestand;
      dat hoort bij de bron van een scherm zodra het scherm het laadt. */
-  if (!dsScherm(html)) {
-    return html.includes('<script src="/shared/wereldregel.js"></script>') ? html + '\n' + lees('public/shared/wereldregel.js') : html;
-  }
-  const eigen = [...html.matchAll(/<script src="(\/apps\/[^"]+\.js)"/g)].map((m) => lees('public' + m[1]));
-  return [html].concat(eigen).join('\n');
+  const gedeeld = html.includes('<script src="/shared/wereldregel.js"></script>')
+    ? [lees('public/shared/wereldregel.js')] : [];
+  const eigen = dsScherm(html)
+    ? [...html.matchAll(/<script src="(\/apps\/[^"]+\.js)"/g)].map((m) => lees('public' + m[1])) : [];
+  return [html].concat(gedeeld, eigen).join('\n');
 }
 
 /* --------------------------------------------------------------------------

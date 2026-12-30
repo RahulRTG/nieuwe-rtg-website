@@ -20,7 +20,7 @@ test('Uurwerk blijft rustig op de erfenishost en wordt niet op DS teruggeladen',
       pointer: getComputedStyle(el).pointerEvents, animatie: getComputedStyle(el.querySelector('i')).animationName }));
     assert.deepEqual(stand, { hidden: 'true', pointer: 'none', animatie: 'none' });
     assert.ok((await bladen(page)).includes('/ds/uurwerk.css'), 'het bestaande uurwerkblad is actief');
-    await page.goto(srv.base + '/apps/leven.html', { waitUntil: 'load' });
+    await page.goto(srv.base + '/apps/leven.html', { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => window.__rtgBasis && window.RTGDs?.edge);
     assert.equal(await page.locator('#rtgUurwerkCss,#rtgGanglijn').count(), 0, 'de DS-poort houdt de oude decorlaag buiten');
     assert.ok(!(await scriptsVan(page)).includes('/shared/uurwerk.js'));

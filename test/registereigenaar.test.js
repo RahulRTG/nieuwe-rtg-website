@@ -19,6 +19,7 @@
 
    Draai los: node --test test/registereigenaar.test.js
    ========================================================================== */
+// @rtg-registercontrole: elke verklaarde registereigenaar verwijst naar een bestaand artefact.
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');

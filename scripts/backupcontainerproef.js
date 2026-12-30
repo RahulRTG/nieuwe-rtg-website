@@ -382,11 +382,16 @@ async function herstelbaan(deBaan, s1) {
   await shell(`printf '%s' later > /app-data/db.json; printf '%s' tijdelijk > /app-data/later.json; printf x > "/app-data/raar 'q.json"
 mkdir -p /app-data/tls /app-data/theater; printf '%s' certificaat > /app-data/tls/cert.pem; printf '%s' film > /app-data/theater/film`);
   const sleutelsVoor = await shell(SLEUTELBESTANDEN), geldVan = 'sha256sum /motor-data/state.json', geldVoor = await shell(geldVan);
+  async function quarantaine() {
+    assert.equal(await shell('test -d /app-data/.eap-restore-block && cat /app-data/.eap-restore-block/restore-id'), s1,
+      'een begonnen herstel houdt EAP geblokkeerd onder exact deze herstelidentiteit');
+  }
   async function intact() {
     assert.equal(await sql('SELECT tekst FROM bewijs;'), 'bestaande rij');
     assert.equal(await shell('cat /app-data/db.json /app-data/later.json'), 'latertijdelijk');
     assert.equal(await sql(RTG_DATABASES), 'rtg', 'er blijft geen halve of proefdatabase achter');
-    assert.equal(await shell(APPMAP), "backups db.json later.json raar 'q.json secret.key theater tls vault.key vault.ring");
+    assert.equal(await shell(APPMAP), ".eap-restore-block backups db.json later.json raar 'q.json secret.key theater tls vault.key vault.ring");
+    await quarantaine();
     assert.equal(await shell(SLEUTELBESTANDEN), sleutelsVoor);
     assert.equal(await shell(geldVan + '; ' + inhoudVan('/motor-data')), geldVoor + '\nstate.json state.json.init');
   }
@@ -516,7 +521,7 @@ CREATE EVENT TRIGGER weiger ON ddl_command_start WHEN TAG IN ('CREATE TABLE') EX
   // Elke stand van voor een herstel staat er nog, ook die van voor de vastgelopen wissel: geen naam wordt hergebruikt.
   assert.equal(zonderTijd(await sql(RTG_DATABASES)), 'rtg,rtg_voor_herstel_T,rtg_voor_herstel_T,rtg_voor_herstel_T_2');
   assert.equal(await sql('SELECT tekst FROM bewijs;', oudeDb), 'bestaande rij');
-  const EIGEN = '.complete backups db.json secret.key theater tls vault.key vault.ring';
+  const EIGEN = '.complete .eap-restore-block backups db.json secret.key theater tls vault.key vault.ring';
   assert.equal(zonderTijd(await shell(APPMAP)), EIGEN + " voor-herstel-T.db.json voor-herstel-T.later.json voor-herstel-T.raar 'q.json voor-herstel-T..complete voor-herstel-T.db.json");
   // De opruimopdracht zoals hij er staat, letterlijk uitgevoerd.
   const opdrachten = afgemaakt.stdout.split('LET OP: dit zijn volledige persoonsgegevens')[1].split('\n').map(r => r.replace('[herstel]   ', ''));
@@ -526,6 +531,7 @@ CREATE EVENT TRIGGER weiger ON ddl_command_start WHEN TAG IN ('CREATE TABLE') EX
   await shell(opdrachten.find(r => r.startsWith('rm -rf -- ')));
   assert.equal(await sql(RTG_DATABASES), 'rtg');
   assert.equal(await shell(APPMAP), EIGEN);
+  await quarantaine(); // Ook geslaagd herstel en opruimen zijn geen uitvoervrijgave.
   assert.equal(await shell(SLEUTELBESTANDEN), sleutelsNieuwer);
   // Uitdrukkelijk vervangen: het grootboek van de set staat er, het vorige ligt ernaast.
   assert.equal(await shell(geldVan), geldVoor);

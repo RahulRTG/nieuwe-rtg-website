@@ -2,6 +2,31 @@
 (function (w, d) {
   'use strict';
   var started = false;
+  /* EEN TIK GELDT VOOR WAT JE INDRUKTE. De schil, de V4-kop en late stijlbladen
+     komen pas na de inhoud en verhuizen dan de pagina. Valt dat tussen indrukken
+     en loslaten, dan ligt onder je vinger iets anders en krijgt de knop geen klik.
+     Bleef de vinger liggen en verschoof de knop, dan krijgt hij die alsnog; de
+     verdwaalde klik gaat niet door. Wegslepen blijft annuleren. */
+  var druk = null, slikTot = 0, BEDIENING = 'button,a[href],summary,label,input,[role="button"]';
+  function plek(el) { var r = el.getBoundingClientRect(); return { x: r.left, y: r.top, er: r.width > 0 && r.height > 0 }; }
+  w.addEventListener('pointerdown', function (e) {
+    var doel = e.isPrimary && !e.button && e.target.closest && e.target.closest(BEDIENING);
+    druk = doel ? { doel: doel, x: e.clientX, y: e.clientY, plek: plek(doel) } : null;
+  }, true);
+  w.addEventListener('pointercancel', function () { druk = null; }, true);
+  w.addEventListener('pointerup', function (e) {
+    var was = druk; druk = null;
+    if (!was || !e.isPrimary || was.doel.contains(e.target) || !was.doel.isConnected || was.doel.closest('[inert]')) return;
+    if (Math.hypot(e.clientX - was.x, e.clientY - was.y) > 8) return;
+    var nu = plek(was.doel);
+    if (!nu.er || Math.hypot(nu.x - was.plek.x, nu.y - was.plek.y) < 2) return;
+    slikTot = e.timeStamp + 400;
+    was.doel.click();
+  }, true);
+  w.addEventListener('click', function (e) {
+    if (!e.isTrusted || e.timeStamp > slikTot) return;
+    slikTot = 0; e.preventDefault(); e.stopImmediatePropagation();
+  }, true);
   function laadScript(path) {
     return new Promise(function (resolve, reject) {
       var worldDesktopScriptNode = document.createElement('script');

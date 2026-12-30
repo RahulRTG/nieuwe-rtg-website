@@ -3,7 +3,7 @@
    Afgesplitst op de 10 KB-grens. */
 'use strict';
 module.exports = ({ ctx, werk, gesloten, fout, kopie }) => {
-  function dienstZet(code, data, opties) {
+  function vakdienstZet(code, data, opties) {
     return werk(opties, (w, vind) => {
       const s = vind(code);
       if (!s) return fout('Zaak niet gevonden.', 404);
@@ -23,5 +23,5 @@ module.exports = ({ ctx, werk, gesloten, fout, kopie }) => {
       return { ok: true, services: kopie(s.services) };
     });
   }
-  return dienstZet;
+  return vakdienstZet;
 };

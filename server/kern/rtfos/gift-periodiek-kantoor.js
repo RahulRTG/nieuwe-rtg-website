@@ -48,7 +48,7 @@ module.exports = (ctx, { lijstVan, beeld, jaarVan }) => {
     return { ok: true, plan: beeld(p) };
   }
 
-  function afwijzen(b, wie) {
+  function giftplanAfwijzen(b, wie) {
     b = b || {};
     const p = vind(b.id);
     if (!p) return { status: 404, error: 'Dit plan bestaat niet.' };
@@ -94,5 +94,5 @@ module.exports = (ctx, { lijstVan, beeld, jaarVan }) => {
   const uitvoer = codenaam => lijstVan().filter(p => p.codenaam === codenaam).map(p => ({ sinds: p.at, stand: p.stand, jaren: p.jaren,
     euroPerJaar: euro(p.centenPerJaar), kenmerk: p.kenmerk, tot: p.tot, betaald: p.betaald.map(x => ({ jaar: x.jaar, at: x.at })), gestoptOm: p.gestoptOm || null }));
 
-  return { lijst, vastleggen, afwijzen, ronde, vergeet, uitvoer };
+  return { lijst, vastleggen, afwijzen: giftplanAfwijzen, ronde, vergeet, uitvoer };
 };

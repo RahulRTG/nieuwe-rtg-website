@@ -60,9 +60,9 @@ module.exports = (deps) => {
 
   /* ---- het besluit ---- */
   const eigen = (b, rij, actor) => (actor.staffId != null && actor.staffId === rij.zakelijk.staffId) || (!!actor.lidKey && actor.lidKey === b.key(rij));
-  function vanZaak(org, body) { const g = vind(body && body.soort, body && body.id); return g && g[1].zakelijk.org === org ? g : null; }
+  function aankoopVanOrg(org, body) { const g = vind(body && body.soort, body && body.id); return g && g[1].zakelijk.org === org ? g : null; }
   async function besluit(org, actor, body) {
-    const g = vanZaak(org, body); if (!g) return fout(404, 'Deze aankoop kennen we niet.');
+    const g = aankoopVanOrg(org, body); if (!g) return fout(404, 'Deze aankoop kennen we niet.');
     const [b, rij] = g, ja = body.akkoord === true, naar = ja ? 'akkoord' : 'geweigerd', z = rij.zakelijk;
     if (z.status === naar) return { ok: true, herhaald: true };
     if (z.status !== 'wacht') return fout(409, 'Deze aankoop wacht niet meer op akkoord.');
@@ -86,20 +86,20 @@ module.exports = (deps) => {
   }
   /* De zaak trekt een al goedgekeurde aankoop in, bijvoorbeeld als iemand uit dienst gaat. */
   async function trekIn(org, actor, body) {
-    const g = vanZaak(org, body); if (!g) return fout(404, 'Deze aankoop kennen we niet.');
+    const g = aankoopVanOrg(org, body); if (!g) return fout(404, 'Deze aankoop kennen we niet.');
     const [b, rij] = g, reden = schoon(body.reden, 200);
     if (rij.zakelijk.status === 'geannuleerd') return { ok: true, herhaald: true };
     if (reden.length < 3) return fout(400, 'Schrijf kort waarom; uw medewerker leest dit.');
     const r = await b.intrekken(rij);
     if (r && r.error) return fout(r.status || 409, r.error);
-    const na = vanZaak(org, body); if (!na) return { ok: true };
+    const na = aankoopVanOrg(org, body); if (!na) return { ok: true };
     Object.assign(na[1].zakelijk, { status: 'geannuleerd', at: nu(), besluitDoor: schoon(actor.name, 60) || 'manager', toelichting: reden });
     save();
     aanLid(b, na[1], 'Uw bedrijf heeft ' + b.titel(na[1]) + ' ingetrokken: ' + reden);
     return { ok: true };
   }
   /* De medewerker (of de verkoper) zegt af: het domein meldt het hier. */
-  function gestopt(soort, id, door) {
+  function aankoopGestopt(soort, id, door) {
     const g = vind(soort, id); if (!g) return;
     const z = g[1].zakelijk, wachtte = z.status === 'wacht';
     if (['geweigerd', 'verlopen', 'geannuleerd'].includes(z.status)) return;
@@ -127,8 +127,8 @@ module.exports = (deps) => {
     return n;
   }
 
-  const kern = { deps, fout, nu, eur, bronnen, vind, vanZaak, alles, telt, wie, aanLid, aanZaak };
+  const kern = { deps, fout, nu, eur, bronnen, vind, aankoopVanOrg, alles, telt, wie, aanLid, aanZaak };
   const beeld = require('./overzicht')(kern), geld = require('./factuur')(kern);
 
-  return Object.freeze({ bron, voorstel: toets.voorstel, werkgevers: toets.werkgevers, grens: toets.grens, gemaakt, gestopt, besluit, trekIn, loopAf, lidVan, vergeet: require('./vergeet'), ...beeld, ...geld });
+  return Object.freeze({ bron, voorstel: toets.voorstel, werkgevers: toets.werkgevers, grens: toets.grens, gemaakt, gestopt: aankoopGestopt, besluit, trekIn, loopAf, lidVan, vergeet: require('./vergeet'), ...beeld, ...geld });
 };

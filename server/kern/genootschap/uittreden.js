@@ -18,7 +18,7 @@ module.exports = ({ S, groepMet, isLid, save, codenaamVan, notify }) => {
   /* Vertrekken. De laatste beheerder kan niet weg zonder eerst iemand anders
      beheerder te maken -- anders blijft er een groep achter die niemand meer
      kan opruimen. */
-  function vertrek(sess, id) {
+  function genootschapVerlaten(sess, id) {
     const gr = groepMet(id);
     if (!gr) return { error: 'Dit genootschap bestaat niet.' };
     if (!isLid(gr, sess.key)) return { error: 'Je bent hier geen lid van.' };
@@ -55,5 +55,5 @@ module.exports = ({ S, groepMet, isLid, save, codenaamVan, notify }) => {
     return { ok: true };
   }
 
-  return { vertrek, haalEruit, slaAf };
+  return { vertrek: genootschapVerlaten, haalEruit, slaAf };
 };

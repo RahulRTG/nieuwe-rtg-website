@@ -13,7 +13,7 @@ const { saldo } = require('../facturatie/afwikkeling');
 const { datumIn, plusDagen } = require('../tijdzone');
 const TERUG_DAGEN = 14;
 
-module.exports = ({ deps, fout, nu, eur, vind, vanZaak, aanZaak }) => {
+module.exports = ({ deps, fout, nu, eur, vind, aankoopVanOrg, aanZaak }) => {
   const { schoon, save, notifySupplier, facturatie } = deps;
   const hoort = (f, b, rij) => f.documentSoort !== 'creditnota' && !!f.aankoop && f.aankoop.soort === b.soort && f.aankoop.id === String(b.id(rij)) && f.verkoper.code === b.verkoper(rij);
   const rest = f => creditruimte(f).reduce((n, r) => n + r.resterendMinor, 0);
@@ -82,7 +82,7 @@ module.exports = ({ deps, fout, nu, eur, vind, vanZaak, aanZaak }) => {
 
   /* Het bedrijf zegt dat de factuur niet klopt; de verkoper crediteert of legt uit. */
   function bezwaar(org, body) {
-    const g = vanZaak(org, body), z = g && g[1].zakelijk, reden = schoon(body.reden, 300);
+    const g = aankoopVanOrg(org, body), z = g && g[1].zakelijk, reden = schoon(body.reden, 300);
     if (!z || !z.factuur) return fout(404, 'Deze factuur kennen we niet.');
     if (z.bezwaar) return z.bezwaar.status === 'open' ? { ok: true, herhaald: true } : fout(409, 'De verkoper heeft hier al op geantwoord. Neem contact op als u er samen niet uitkomt.');
     if (reden.length < 3) return fout(400, 'Schrijf kort wat er niet klopt; de verkoper leest dit.');
@@ -104,7 +104,7 @@ module.exports = ({ deps, fout, nu, eur, vind, vanZaak, aanZaak }) => {
 
   /* Het bedrijf meldt dat het betaald heeft; afboeken doet de verkoper. */
   function voldaan(org, body) {
-    const g = vanZaak(org, body), z = g && g[1].zakelijk;
+    const g = aankoopVanOrg(org, body), z = g && g[1].zakelijk;
     if (!z || !z.factuur) return fout(404, 'Deze factuur kennen we niet.');
     if (!facturatie().koperMeldtVoldaan(z.factuur.id, org)) return { ok: true, herhaald: true };
     aanVerkoper(g[0], g[1], 'Factuur voldaan', z.orgNaam + ' meldt factuur ' + z.factuur.nummer + ' als voldaan. Staat het geld op uw rekening, zet de factuur dan bij Facturen op betaald.');

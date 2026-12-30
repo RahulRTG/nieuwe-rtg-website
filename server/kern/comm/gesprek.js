@@ -127,7 +127,7 @@ function maakGesprek({ db, save, nu, id, SOORTEN }) {
      wie blijft; zijn eigen standen (gelezen, concept) gaan mee. De laatste doet het licht uit.
      Een groep die bij iets hoort (een potje) volgt dat ding en heeft een sleutel; die verlaat
      je daar. Een een-op-een gesprek haal je uit je lijst. */
-  function verlaat(gid, key) {
+  function verlaatGesprek(gid, key) {
     const g = eis(gid, key);
     if (g.soort !== 'group' || (g.meta && g.meta.sleutel)) throw new Error('Dit gesprek kun je niet verlaten.');
     g.deelnemers = g.deelnemers.filter((d) => d !== key);
@@ -148,7 +148,7 @@ function maakGesprek({ db, save, nu, id, SOORTEN }) {
   }
 
   return { G, B, S, GKijk, BKijk, standVan, standZet, gesprekVan, magErin, eis,
-    gesprekMaak, gesprekMetSleutel, tussen, tegenover, controleerContext, verlaat };
+    gesprekMaak, gesprekMetSleutel, tussen, tegenover, controleerContext, verlaat: verlaatGesprek };
 }
 
 module.exports = { maakGesprek, MAX_DEELNEMERS };

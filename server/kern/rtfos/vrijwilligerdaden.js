@@ -46,7 +46,7 @@ module.exports = (ctx) => {
      talen hij spreekt, wat hij kan. Niet zijn VOG, niet zijn gedragscode, niet
      zijn status -- die zijn van de organisatie, en een vrijwilliger die zijn
      eigen VOG-datum kan zetten, maakt van de VOG-controle een formaliteit. */
-  function werkBij(staat, v, b) {
+  function vrijwilligerWijzigt(staat, v, b) {
     b = b || {};
     if (v.status === 'gestopt') return { status: 403, error: 'Dit dossier is afgesloten.' };
     for (const veld of ALLEEN_AFDELING) {
@@ -95,6 +95,6 @@ module.exports = (ctx) => {
       melding: 'Doorgegeven. Uw coördinator bevestigt de uren; daarna tellen ze mee.' };
   }
 
-  return { eigenBeeld, werkBij, urenDoor, urenVan };
+  return { eigenBeeld, werkBij: vrijwilligerWijzigt, urenDoor, urenVan };
 };
 module.exports.DAGDELEN = DAGDELEN;

@@ -14,7 +14,7 @@ const klok = require('../../lib/klok');
 const LANG_MS = 2 * 60000, RUST_MS = 10 * 60000;
 
 module.exports = ({ opslag, save, connectieTussen, codenaamVan }) => {
-  function melding(c, beller) {
+  function gemistBericht(c, beller) {
     const nu = klok.nu(), eerder = (c.gemist || {})[beller];
     c.bel = null;
     if (eerder && nu - Date.parse(eerder) < RUST_MS) return null;
@@ -33,7 +33,7 @@ module.exports = ({ opslag, save, connectieTussen, codenaamVan }) => {
     const beller = c.bel.van;
     // ophangen door de beller, of "in gesprek" van de gebelde; al het andere is een antwoord
     const gemist = (kind === 'hangup' && van === beller) || (kind === 'busy' && van !== beller);
-    const note = gemist ? melding(c, beller) : null;
+    const note = gemist ? gemistBericht(c, beller) : null;
     c.bel = null;
     save();
     // een gezinsprofiel heeft geen lijst met meldingen; er is daar nog geen scherm voor
@@ -45,7 +45,7 @@ module.exports = ({ opslag, save, connectieTussen, codenaamVan }) => {
     const open = opslag.lijst('connections').filter(c => c.bel && (c.a === mij || c.b === mij) && c.bel.van !== mij
       && klok.nu() - Date.parse(c.bel.at) > LANG_MS);
     if (!open.length) return [];
-    const uit = open.map(c => melding(c, c.bel.van)).filter(Boolean);
+    const uit = open.map(c => gemistBericht(c, c.bel.van)).filter(Boolean);
     save();
     return uit;
   }

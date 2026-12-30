@@ -50,7 +50,7 @@ module.exports = (ctx, eigen) => {
     return { ok: true, reservering: reserveBeeld(r) };
   }
   // de aanbieder neemt een toegezegde plek terug (brand, ziekte, een fout in de telling)
-  function neemTerug(code, b) {
+  function opvangTerugnemen(code, b) {
     b = b || {};
     const g = partnerOpCode(code); if (!g.ok) return g;
     const r = reserveringVan(b.id);
@@ -88,7 +88,7 @@ module.exports = (ctx, eigen) => {
     return { ok: true, reservering: reserveBeeld(r) };
   }
 
-  function rondAf(req, b) {
+  function opvangAfronden(req, b) {
     b = b || {};
     const r = reserveringVan(b.id);
     if (!r) return { status: 404, error: 'Deze reservering bestaat niet.' };
@@ -129,5 +129,5 @@ module.exports = (ctx, eigen) => {
     if (gedaan) save();
     return { gedaan };
   }
-  return { zegKantoor, zegPartner, vervolgplan, trekIn, neemTerug, rondAf, ronde };
+  return { zegKantoor, zegPartner, vervolgplan, trekIn, neemTerug: opvangTerugnemen, rondAf: opvangAfronden, ronde };
 };

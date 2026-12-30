@@ -68,6 +68,7 @@
     geldPoort: null, geldAntwoord: null, geldAan: null, // vult handenvrij-geld.js in
     naStand: null, camera: null         // vult handenvrij-scherm.js / -oog.js in
   };
+  kamer.lid = !!memTok; // hoort dit gesprek bij het lid, of bij de zaak
   root.__handenvrijKamer = kamer;
   function laadHandenvrijOnderdeel(src) {
     var handenvrijScriptNode = document.createElement('script');

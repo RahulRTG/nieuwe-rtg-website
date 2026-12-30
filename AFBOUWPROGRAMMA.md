@@ -61,6 +61,14 @@ canoniek opnieuw genereren vanaf de schone commit en volledig voorbereiden.
 De huidige integratie is dus nog niet gekwalificeerd; remote CI, performance,
 productieachtige configuratie en de resterende masterfasen blijven open.
 
+Integratiebron vastgelegd als 50113bad45aa211707849827a7df440a2b37130a.
+Daarna zijn de betrokken registers canoniek opnieuw gegenereerd: nul registers
+uit een vuile bron. Aanvullende register-, execution-, Experience- en kaarttests
+100/100 groen, nul skips (integratie-registertests.log). De herhaalde normcontrole
+slaagt zonder normwijziging (integratie-norm-schoon.log). Historische performance
+is niet vergelijkbaar met deze lokale omgeving; geen actuele SLO-claim. De
+volgende bewijscommit verandert alleen projecties en dit voortgangsverslag.
+
 ### Persoonlijke voortgang blijft bij het eigen lid — vervolg op 169d016b6
 
 Basis: 169d016b6c65cf588fbda3f69dbffed0408d452e. Volledige lokale

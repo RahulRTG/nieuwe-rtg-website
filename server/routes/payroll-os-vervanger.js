@@ -6,7 +6,7 @@
 'use strict';
 
 module.exports = (kern, { antwoord, tekenaar, invoer }) => {
-  const { app, auth, supplierAuth, managerOnly, naamAuth, payrollOS, schoon, findSupplier, notifySupplier, sseToOffice, codenaamVan } = kern;
+  const { app, auth, supplierAuth, managerOnly, naamAuth, payrollOS, schoon, findSupplier, notifySupplier, sseToOffice, codenaamVan, meldKantoor } = kern;
   const { vervanger, run, controles } = payrollOS;
   const seinKantoor = () => { try { sseToOffice('sync', { scope: 'payroll' }); } catch (e) { /* de stand staat op de run */ } };
   const lidVan = (req) => (req.session && req.session.account ? req.session.account.id : null);
@@ -21,6 +21,10 @@ module.exports = (kern, { antwoord, tekenaar, invoer }) => {
       : vervanger.wijsAan(r, { soort: String(b.soort || ''), akkoordCenten: b.akkoordCenten, door: req.actor.name,
         staffId: req.actor.staffId, profiel: invoer.dienstBtw(req.supplier) });
     if (uit.ok && !uit.herhaald) seinKantoor();
+    // RTG moet tekenen: dat bericht blijft staan tot een medewerker het leest
+    if (uit.ok && !uit.herhaald && !b.intrekken && r.vervanger && r.vervanger.soort === 'rtg')
+      meldKantoor({ icon: 'cijfers', title: 'Loonrun wacht op uw handtekening', link: '/apps/payroll.html',
+        body: r.zaak + ' vraagt RTG om de loonrun van ' + r.periode + ' te tekenen. Open Payroll OS en kies de zaak.' });
     antwoord(res, uit);
   });
 
@@ -29,17 +33,17 @@ module.exports = (kern, { antwoord, tekenaar, invoer }) => {
   const metLid = (fn) => (req, res) => {
     const lid = lidVan(req);
     if (!lid) return res.status(403).json({ error: 'Meld u aan met uw eigen RTG-account.' });
-    fn(req, res, lid, schoon((req.body || {}).code, 80));
+    return fn(req, res, lid, schoon((req.body || {}).code, 80));
   };
   app.post('/api/member/loonrun/open', auth, metLid((req, res, lid, code) => {
     const g = vervanger.metCode(code, lid);
     antwoord(res, g.error ? g : { ok: true, run: vervanger.leesbeeld(g.r, controles.van(g.r.id)) });
   }));
-  app.post('/api/member/loonrun/teken', auth, metLid((req, res, lid, code) => {
+  app.post('/api/member/loonrun/teken', auth, metLid(async (req, res, lid, code) => {
     const b = req.body || {}, door = codenaamVan(req.session.key);
     const terug = b.terug === true;
     const u = terug ? vervanger.stuurTerugMetCode({ code, lid, door, reden: schoon(b.reden, 300) })
-      : vervanger.tekenMetCode({ code, lid, door });
+      : await vervanger.tekenMetCode({ code, lid, door });
     if (u.error) return antwoord(res, u);
     const wie = u.run.vervanger.soort === 'eigenaar' ? 'De eigenaar' : 'Uw accountant';
     notifySupplier(u.run.code, { icon: 'cijfers', title: terug ? 'Loonrun teruggestuurd' : 'Loonrun getekend', alleenVoor: { staffId: null },

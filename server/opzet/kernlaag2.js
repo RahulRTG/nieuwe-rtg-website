@@ -85,11 +85,10 @@ Object.assign(kern, require('../kern/payroll')({ db, save, crypto, accounts, LAN
    het componentenregister, contracten als ingangsdatum-versies, de herhaalbare
    motor, de loonrun met vier ogen, het journaal en het betaalbestand.
 
-   Let op het pad: `./kern/payroll` hierboven wijst naar payroll.js (Node kiest
-   een bestand voor een map), `./kern/payroll/index.js` hier naar de nieuwe
+   Let op het pad: `./kern/payroll` hierboven is payroll.js (Node kiest het bestand), `./kern/payroll/index.js` hier naar de nieuwe
    laag. Ze staan bewust naast elkaar; zie de kop van index.js voor waarom de
    oude nog niet weg kan. */
-Object.assign(kern, require('../kern/payroll/index.js').maakPayrollOS({ db, save, crypto, accounts,
+Object.assign(kern, require('../kern/payroll/index.js').maakPayrollOS({ db, save, bewerkCollectie: hulp.bewerkCollectie, crypto, accounts,
   inzagelog: require('../inzagelog'), notify: (k, m) => { try { kern.notify(k, m); } catch (e) {} },
   logActivity: (c, a, t) => { try { kern.logActivity(c, a, t); } catch (e) {} } }));
 /* De meegeleverde jaargang komt langs dezelfde keuring als elk ander pakket en

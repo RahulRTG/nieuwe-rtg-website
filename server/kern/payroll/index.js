@@ -51,7 +51,7 @@ const { maakControles } = require('./controles');
 const motor = require('./motor');
 const maakOpslag = require('./opslag');
 
-function maakPayrollOS({ db, save, crypto, accounts, nu, inzagelog, notify, logActivity, log }) {
+function maakPayrollOS({ db, save, bewerkCollectie, crypto, accounts, nu, inzagelog, notify, logActivity, log }) {
   /* DE ENIGE PLEK WAAR PAYROLL db AANRAAKT. Vanaf hier krijgt geen enkele
      laag de database nog mee, alleen het contract -- zie ./opslag.js voor
      waarom dat de volgorde is en niet andersom. */
@@ -61,7 +61,7 @@ function maakPayrollOS({ db, save, crypto, accounts, nu, inzagelog, notify, logA
   const contracten = maakContracten({ opslag, save, nu });
   const run = maakRun({ opslag, save, nu, crypto, motor, regelpakket: regels, componenten });
   /* Wie er tekent als de enige manager zelf in de run staat. */
-  const vervanger = require('./vervangtekenaar').maakVervangtekenaar({ opslag, save, crypto, run, accounts, nu,
+  const vervanger = require('./vervangtekenaar').maakVervangtekenaar({ opslag, save, bewerkCollectie, crypto, run, accounts, nu,
     tarieven: require('../commercie/tarieven').maakDienstTarieven({ db, save }) });
   const journaal = maakJournaal({ opslag, save, nu, crypto });
   const aangifte = maakAangifte({ opslag, save, nu, crypto, run });

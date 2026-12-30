@@ -18,6 +18,8 @@
    van elke manager in de run bekend zijn voordat er een code komt: anders is niet te
    zien dat iemand zijn eigen loon tekent.
 
+   EN HIJ TEKENT NIET MET EEN TWEEDE ACCOUNT: zie ./vervangtekenaar-mens.js.
+
    DE TWEEDE HANDTEKENING BLIJFT. Dit vervangt alleen de handtekening van de zaak; de
    administrateur is een ander mens, ook als RTG voor de zaak tekent. */
 'use strict';
@@ -29,16 +31,13 @@ const DOEL = 'loonrun-tekenen', SCOPE = ['lezen', 'tekenen'];
 const GELDIG_MS = 14 * 86400000;
 const VIA_CODE = ['eigenaar', 'accountant'];
 
-function maakVervangtekenaar({ opslag, save, crypto, run, accounts, tarieven, nu }) {
+function maakVervangtekenaar({ opslag, save, bewerkCollectie, crypto, run, accounts, tarieven, nu }) {
   const tijd = nu || (() => klok.datum().toISOString());
   const codes = require('../bearercode')({ crypto, namespace: 'loonrun', nu: tijd });
   const fout = (status, error, code) => ({ status, error, ...(code ? { code } : {}) });
   const managers = code => accounts.listStaff(code).filter(s => s.role === 'manager');
   const inRun = (r, staffId) => r.stroken.some(s => String(s.staffId) === String(staffId));
-  const lidInRun = (r, lid) => lid != null && r.stroken.some(s => {
-    const st = accounts.getStaffByIdAny(Number(s.staffId));
-    return st && st.member_id != null && Number(st.member_id) === Number(lid);
-  });
+  const { ikZelfInRun, bezwaarTegen, managersGekeurd } = require('./vervangtekenaar-mens')({ accounts, fout });
   const wachtOpZaak = r => ['concept', 'administrateur'].includes(r.stand) && !r.goedkeuringen.some(g => g.rol === 'manager');
   const vrijeManager = r => managers(r.code).some(m => !inRun(r, m.id));
 
@@ -82,6 +81,8 @@ function maakVervangtekenaar({ opslag, save, crypto, run, accounts, tarieven, nu
     if (!VIA_CODE.includes(soort)) return fout(400, 'Kies de eigenaar, een accountant of RTG.');
     if (managers(r.code).some(m => inRun(r, m.id) && m.member_id == null))
       return fout(409, 'Koppel eerst het RTG-account van elke manager in deze loonrun aan het team. Zo zien wij dat niemand zijn eigen loon tekent.', 'ACCOUNT_ONTBREEKT');
+    if (!managersGekeurd(r))
+      return fout(409, 'RTG heeft de identiteit van de manager in deze loonrun nog niet gekeurd. Doe dat eerst in de RTG-app, of laat RTG tekenen.', 'KEURING_ONTBREEKT');
     const { code, toegang } = codes.maak({ prefix: 'LOON', issuer: r.code, doel: DOEL, scope: SCOPE,
       onderwerp: { runId: r.id }, geldigMs: GELDIG_MS });
     r.vervanger = { soort, door, at: tijd(), toegang };   // een nieuwe code maakt de vorige ongeldig
@@ -98,13 +99,12 @@ function maakVervangtekenaar({ opslag, save, crypto, run, accounts, tarieven, nu
   }
 
   /* De run achter een code, of een weigering die niet verklapt of de code ooit bestond. */
-  function metCode(code, lid) {
-    const rijen = opslag.bak('payrollRunsV2').filter(r => r.vervanger && r.vervanger.toegang);
+  function metCode(code, lid, bron) {
+    const rijen = (bron || opslag.bak('payrollRunsV2')).filter(r => r.vervanger && r.vervanger.toegang);
     const r = codes.vind(rijen, code, x => x.vervanger.toegang.code_hash);
     if (!r || codes.reden(r.vervanger.toegang, { doel: DOEL, scope: SCOPE }) || !wachtOpZaak(r))
       return fout(404, 'Deze code werkt niet (meer). Vraag de zaak om een nieuwe.');
-    if (lidInRun(r, lid)) return fout(403, 'U staat zelf in deze loonrun. Iemand anders moet tekenen.');
-    return { ok: true, r };
+    return bezwaarTegen(r, lid) || { ok: true, r };
   }
 
   /* Wat de vervanger ziet voor hij tekent: deze run en verder niets van de zaak. */
@@ -116,14 +116,16 @@ function maakVervangtekenaar({ opslag, save, crypto, run, accounts, tarieven, nu
       regels: (s.strook.regels || []).map(x => ({ naam: x.naam, aantal: x.aantal, centen: x.centen })) })),
     bevindingen: (bevindingen || []).map(b => ({ ernst: b.ernst, uitleg: b.uitleg, status: b.status, verklaring: b.verklaring || null })) });
 
+  /* Handtekening en gebruik van de code leggen samen vast: van twee tegelijk tekent er een. */
   function tekenMetCode({ code, lid, door }) {
-    const g = metCode(code, lid);
-    if (g.error) return g;
-    const als = g.r.vervanger.soort, u = run.keurGoed(g.r.id, 'manager', door, null, als);
-    if (u.error) return u;
-    codes.gebruik(g.r.vervanger.toegang);
-    save();
-    return { ok: true, als, run: g.r };
+    return bewerkCollectie('payrollRunsV2', rijen => {
+      const g = metCode(code, lid, rijen);
+      if (g.error) return g;
+      const als = g.r.vervanger.soort, u = run.zetHandtekening(g.r, 'manager', door, null, als);
+      if (u.error) return u;
+      codes.gebruik(g.r.vervanger.toegang);
+      return { ok: true, als, run: g.r };
+    });
   }
 
   function stuurTerugMetCode({ code, lid, door, reden }) {
@@ -141,7 +143,7 @@ function maakVervangtekenaar({ opslag, save, crypto, run, accounts, tarieven, nu
       if (!r) return fout(404, 'Deze loonrun kennen we niet.');
       if (!wachtOpZaak(r) || !r.vervanger || r.vervanger.soort !== 'rtg')
         return fout(409, 'De zaak heeft RTG niet gevraagd om deze loonrun te tekenen.');
-      if (lidInRun(r, lid)) return fout(403, 'U staat zelf in deze loonrun. Een collega moet tekenen.');
+      if (ikZelfInRun(r, lid)) return fout(403, 'U staat zelf in deze loonrun. Een collega moet tekenen.');
       return { r };
     };
     const vooraf = keur(opslag.bak('payrollRunsV2'));

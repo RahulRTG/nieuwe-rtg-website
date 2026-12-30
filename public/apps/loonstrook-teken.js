@@ -19,6 +19,7 @@
         wortel.innerHTML = kop + '<p class="stil">Bent u eigenaar of accountant van een zaak en kreeg u een code om een loonrun te tekenen? Vul hem hier in. U ziet eerst waar u voor tekent.</p>' +
           veld('ltCode', 'Code van de zaak', 60) +
           '<button class="knop" id="ltOpen" type="button">Bekijk de loonrun</button>';
+        wortel.querySelector('#ltCode').value = code;   // na een weigering hoeft niemand de code over te typen
         return;
       }
       wortel.innerHTML = kop + '<div class="strookkop"><b>' + esc(run.zaak) + '<br><span class="stil">Loonrun ' + esc(run.periode) + (run.correctie ? ', correctie' : '') + '</span></b></div>' +

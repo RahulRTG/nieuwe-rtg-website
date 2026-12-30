@@ -66,6 +66,7 @@ Object.assign(kern, require('../kern/eenaccount').maakEenAccount({
   // B10: de passkey aan de kantoordeur; een getter, want de zware poort komt later
   zwaarVan: () => kern.zwaarbewijs
 }));
+kern.meldKantoor = require('../kern/kantoor/kantoorbericht')({ kantoorHouders: kern.kantoorHouders, accounts, notify: kern.notify });
 /* Het kantoorgesprek (kern/kantoorgesprek.js): de backoffice binnenkomen door
    met Rahul te praten in plaats van een codeveld in te vullen. Zelfde slot als
    de kantoordeur zelf (bucket 'office:<ip>'), zodat de vriendelijkere weg geen

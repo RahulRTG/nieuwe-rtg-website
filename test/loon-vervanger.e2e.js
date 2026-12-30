@@ -5,7 +5,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs'), os = require('os'), path = require('path');
-const { startServer, kantoorAlsPersoon, stop, letOpFouten, laadPlaywright, browserOpties, geenBrowser } = require('./helper');
+const { startServer, kantoorAlsPersoon, stop, letOpFouten, laadPlaywright, browserOpties, geenBrowser, keurLidGoed } = require('./helper');
 const pw = laadPlaywright(), FOTO = process.env.FOTO_MAP;
 
 test('een code voor de accountant en RTG tegen het getoonde bedrag, door de schermen heen', { skip: geenBrowser(pw), timeout: 240000 }, async () => {
@@ -27,6 +27,9 @@ test('een code voor de accountant en RTG tegen het getoonde bedrag, door de sche
     const kantoor = await kantoorAlsPersoon(srv.base);
     const demo = (await post('/api/supplier/login', { code: ZAAK, staffId: 99, pin: '1234' })).token;
     const baasLid = await lid('Bo Baas', 'bo-baas@example.test', '0612345673'), acc = await lid('Ans Rekening', 'ans@example.test', '0612345672');
+    // tekenen vraagt een gekeurde identiteit, van de manager en van wie tekent
+    const keur = async (tok, datum) => keurLidGoed(srv.base, tok, (await post('/api/state', {}, tok)).state.user.codename, datum);
+    await keur(baasLid, '1985-01-01');
     const n = await post('/api/supplier/staff/add', { name: 'Bo Baas', role: 'manager', func: 'Directie' }, demo);
     await post('/api/account/koppel', { soort: 'personeel', code: ZAAK, staffId: n.staff.id, pin: n.pin }, baasLid);
     const baas = (await post('/api/account/start', { rol: 'personeel', code: ZAAK, staffId: n.staff.id }, baasLid)).token;
@@ -58,6 +61,11 @@ test('een code voor de accountant en RTG tegen het getoonde bedrag, door de sche
     await p.waitForFunction(() => /werkt niet/.test((document.querySelector('#ltMelding') || {}).textContent || ''));
     await foto(p, '#tekenen', 'loon-tekenen-fout.png');
     await p.fill('#ltCode', code);
+    await p.click('#ltOpen');
+    await p.waitForFunction(() => /identiteit nog niet gekeurd/.test((document.querySelector('#ltMelding') || {}).textContent || ''));
+    assert.equal(await p.locator('#ltTeken').count(), 0, 'zonder keuring geen loongegevens en geen tekenknop');
+    await foto(p, '#tekenen', 'loon-tekenen-keuring.png');
+    await keur(acc, '1979-05-05');
     await p.click('#ltOpen');
     await p.waitForSelector('#ltTeken');
     assert.match(await p.innerText('#tekenen'), /U tekent als accountant voor/);

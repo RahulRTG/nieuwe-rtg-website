@@ -2,16 +2,17 @@
 
    Niemand tekent zijn eigen loon. De eigenaar, een aangewezen accountant of RTG tekent
    dan voor de zaak; RTG tegen het tarief uit het register, vooraf bevestigd en op een
-   factuur. Tegen een draaiende server, langs de echte routes. */
+   factuur. Wie met een code tekent, is door RTG gekeurd en aantoonbaar een ander mens dan
+   de manager (rand van 30 december 2026): daarom keurt deze toets zijn accounts. Tegen een draaiende server, langs de echte routes. */
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs'), os = require('os'), path = require('path');
-const { startServer, stop, kantoorAlsPersoon, kantoorKoppelBody } = require('./helper');
+const { startServer, stop, kantoorAlsPersoon, kantoorKoppelBody, keurLidGoed } = require('./helper');
 
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-loonvervang-'));
 const ZAAK = 'MERIDIAAN', WACHT = 'Test-werkgever-123!';
-let srv, kantoor, kantoor2, baas, baasLid, acc, demo;
+let srv, kantoor, kantoor2, collegaLid, baas, baasLid, acc, demo;
 const api = (pad, body, tok) => fetch(srv.base + pad, { method: 'POST',
   headers: { 'Content-Type': 'application/json', ...(tok ? { Authorization: 'Bearer ' + tok } : {}) }, body: JSON.stringify(body || {}) })
   .then(async r => ({ status: r.status, body: await r.json().catch(() => ({})) }));
@@ -19,6 +20,8 @@ const goed = async (...x) => { const r = await api(...x); assert.equal(r.status,
 const titels = async (t, tok) => ((await api('/api/supplier/notifications', {}, tok || baas)).body.notifications || []).filter(n => n.title === t).length;
 const lid = async (naam, mail, tel) => (await goed('/api/auth/register', { name: naam, email: mail, password: WACHT, phone: tel,
   geboortedatum: '1985-01-01', tier: 'rtg', pasApp: 'rtg' })).token;
+const keur = async (tok, datum) => keurLidGoed(srv.base, tok, (await goed('/api/state', {}, tok)).state.user.codename, datum);
+const bel = async (tok, titel) => ((await goed('/api/notifications', {}, tok)).notifications || []).filter(n => n.title === titel);
 const contract = (staffId) => goed('/api/office/payroll/contract', { code: ZAAK, staffId, vanaf: '2026-01-01', soort: 'vast', uurloonCenten: 2500, urenPerWeek: 32 }, kantoor);
 const open = async (periode) => (await goed('/api/office/payroll/run/open', { code: ZAAK, periode }, kantoor)).run.id;
 const stand = async (runId) => (await goed('/api/supplier/payroll/bevindingen', { runId }, baas)).tekenen;
@@ -33,6 +36,7 @@ test.before(async () => {
   await goed('/api/account/koppel', await kantoorKoppelBody(srv.base, collega), collega);
   kantoor2 = (await goed('/api/account/start', { rol: 'kantoor' }, collega)).token;
   acc = await lid('Ans Rekening', 'ans-rekening@example.test', '0612345672');
+  collegaLid = collega;
   const p = (await goed('/api/office/payroll/regels', { land: 'NL' }, kantoor)).pakketten.find(x => x.geldigVan <= '2026-03-15' && x.geldigTot >= '2026-03-15');
   await goed('/api/office/payroll/regels/keur', { land: 'NL', versie: p.versie, ondanks: true, reden: 'toets: het pakket van de periode' }, kantoor);
 });
@@ -60,6 +64,26 @@ test('zolang een andere manager vrij is, tekent die en komt er geen vervanger', 
   baas = (await goed('/api/account/start', { rol: 'personeel', code: ZAAK, staffId: n.staff.id }, baasLid)).token;
 });
 
+test('een code komt er pas als de manager is gekeurd, en een tweede account tekent niet', async () => {
+  const r = await open('2026-01'), vraag = () => api('/api/supplier/payroll/vervanger', { runId: r, soort: 'accountant' }, baas);
+  const ongekeurd = await vraag();
+  assert.deepEqual([ongekeurd.status, ongekeurd.body.code], [409, 'KEURING_ONTBREEKT']);
+  await keur(baasLid, '1985-01-01');
+  const { code } = (await vraag()).body;
+  const deur = async (pad, tok) => { const x = await api(pad, { code }, tok); return [x.status, x.body.code]; };
+  assert.deepEqual(await deur('/api/member/loonrun/open', acc), [403, 'KEURING_ONTBREEKT'], 'niet zonder keuring');
+  assert.deepEqual(await deur('/api/member/loonrun/teken', acc), [403, 'KEURING_ONTBREEKT']);
+  // dezelfde manager met een tweede account, ander adres en ander nummer: het document verraadt hem
+  const tweede = await lid('B. Baas', 'tweede-baas@example.test', '0612345674');
+  await keur(tweede, '1985-01-01');
+  assert.deepEqual(await deur('/api/member/loonrun/open', tweede), [403, 'ANDER_MENS_ONBEWEZEN']);
+  assert.deepEqual(await deur('/api/member/loonrun/teken', tweede), [403, 'ANDER_MENS_ONBEWEZEN']);
+  assert.equal((await goed('/api/office/payroll/run/een', { runId: r }, kantoor)).run.goedkeuringen.length, 0, 'er is niets getekend');
+  await keur(acc, '1979-05-05');
+  assert.equal((await api('/api/member/loonrun/open', { code }, acc)).status, 200, 'gekeurd en een ander mens');
+  await goed('/api/supplier/payroll/terug', { runId: r, reden: 'toets: opnieuw' }, baas);
+});
+
 test('de aangewezen accountant leest en tekent alleen deze run, een keer', async () => {
   const r = await open('2026-03');
   assert.equal(await titels('Loonrun nakijken') > 0, true);
@@ -74,7 +98,8 @@ test('de aangewezen accountant leest en tekent alleen deze run, een keer', async
   const beeld = (await goed('/api/member/loonrun/open', { code }, acc)).run;
   assert.deepEqual([beeld.periode, beeld.als, beeld.stroken.length > 0], ['2026-03', 'accountant', true]);
   assert.deepEqual((await goed('/api/member/loonrun/open', { code }, acc)).run, beeld, 'lezen verandert niets');
-  await goed('/api/member/loonrun/teken', { code }, acc);
+  const samen = (await Promise.all([1, 2].map(x => api('/api/member/loonrun/teken', { code, x }, acc)))).map(x => x.status).sort();
+  assert.deepEqual(samen, [200, 404], 'twee tegelijk: een tekent');
   assert.equal((await api('/api/member/loonrun/teken', { code }, acc)).status, 404, 'de tweede klik tekent niets');
   assert.equal(await titels('Loonrun getekend'), 1);
   const run = (await goed('/api/office/payroll/run/een', { runId: r }, kantoor)).run;
@@ -111,6 +136,10 @@ test('RTG tekent alleen na akkoord op het getoonde bedrag, op naam, en stuurt ee
   await goed('/api/supplier/payroll/vervanger', { runId: r, soort: 'rtg', akkoordCenten: 605 }, baas);
   assert.equal((await goed('/api/supplier/payroll/vervanger', { runId: r, soort: 'rtg', akkoordCenten: 605, x: 1 }, baas)).herhaald, true);
   assert.equal((await facturen()).length, 0, 'vragen kost nog niets');
+  const post = await bel(collegaLid, 'Loonrun wacht op uw handtekening');
+  assert.equal(post.length, 1, 'het kantoor heeft een bericht dat blijft staan, ook na de tweede klik');
+  assert.match(post[0].body, /vraagt RTG om de loonrun van 2026-04 te tekenen/);
+  assert.equal((await bel(acc, 'Loonrun wacht op uw handtekening')).length, 0, 'alleen het kantoor');
   assert.equal((await goed('/api/office/payroll/run/lijst', { code: ZAAK }, kantoor)).runs.find(x => x.id === r).vervanger.soort, 'rtg');
   const uit = await goed('/api/office/payroll/run/namens', { runId: r }, kantoor);
   assert.ok(uit.factuur.nummer);

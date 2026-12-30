@@ -3,12 +3,12 @@
   "uitleg": "Feiten per scherm (paden, domeinen, rol, wereld, inkomende links, alias) en de paren schermen die dezelfde API-paden raken. Het oordeel over die paren staat in SCHERMEIGENAAR.json; dit register stelt niets vast behalve wat er gemeten is.",
   "stempel": {
     "op": "2026-12-30",
-    "commit": "bb2f5329b"
+    "commit": "096d44050"
   },
   "bronnen": {
     "schermroutes": {
       "op": "2026-12-30",
-      "commit": "f9b835088",
+      "commit": "096d44050",
       "invoer": {
         "meting": "invoerspoor",
         "versie": 1,

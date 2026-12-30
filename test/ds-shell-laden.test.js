@@ -5,9 +5,9 @@ const TWEEDE_SCHERM=['/ds/edge-context.js','/ds/edge-voet.js','/ds/edge-scherm.j
 for(const embed of ['nee','frame','query'])test('shell laadt bestaande Edgevolgorde eenmalig: '+embed,()=>{
  const nodes=[],events=[],attrs={},classes=new Set();
  attrs['data-ds']='';
- const document={documentElement:{hasAttribute:k=>Object.hasOwn(attrs,k),getAttribute:k=>attrs[k]??null,removeAttribute:k=>{delete attrs[k];},setAttribute:(k,v)=>attrs[k]=v,classList:{add:k=>classes.add(k),contains:k=>classes.has(k)},appendChild:n=>nodes.push(n)},createElement:tag=>({tag}),addEventListener:(...a)=>events.push(a)};
+ const document={documentElement:{hasAttribute:k=>Object.hasOwn(attrs,k),getAttribute:k=>attrs[k]??null,removeAttribute:k=>{delete attrs[k];},setAttribute:(k,v)=>attrs[k]=v,classList:{add:k=>classes.add(k),contains:k=>classes.has(k)},appendChild:n=>nodes.push(n)},createElement:tag=>({tag}),querySelectorAll:()=>[],addEventListener:(...a)=>events.push(a)};
  document.head={appendChild:n=>{assert.ok(window.RTGDs,'API staat vóór scriptload');nodes.push(n);}};
- const window={location:{search:embed==='query'?'?embed=1':''},localStorage:{getItem:()=> 'bestaand-token'}};window.self=window;window.top=embed==='frame'?{}:window;
+ const window={addEventListener(){},location:{search:embed==='query'?'?embed=1':''},localStorage:{getItem:()=> 'bestaand-token'}};window.self=window;window.top=embed==='frame'?{}:window;
  const c=vm.createContext({window,document});vm.runInContext(bron,c);const api=window.RTGDs;vm.runInContext(bron,c);
  assert.equal(window.RTGDs,api);assert.equal(attrs['data-ds'],'');assert.equal(classes.has('ds-ingebed'),embed!=='nee');
  assert.deepEqual(nodes.map(n=>[n.tag,n.src,n.async]),[

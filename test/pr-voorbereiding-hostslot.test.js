@@ -323,3 +323,52 @@ test('PR794 dubbele schrijffout slaat cleanup van groep of watcher nooit over', 
     } finally { schrijven.mock.restore(); melden.mock.restore(); }
   }
 });
+
+// Gecontroleerde interleaving: ps ziet de leider, maar de aparte identiteits-
+// lezing vindt hem niet meer. Geen echte PID of signaal in deze modelproef.
+function afloopModel(lijsten, starttijden, start = 1) {
+  const gelezen = [], signalen = [], verwijderd = [], module = { exports: {} };
+  require('node:vm').runInNewContext(fs.readFileSync(require.resolve('../scripts/lib/voorbereidingsproces'), 'utf8'), {
+    module, setTimeout, clearTimeout, process: { kill: (...a) => signalen.push(a) },
+    require: naam => {
+      if (naam === 'node:fs') return { unlinkSync: p => verwijderd.push(p) };
+      if (naam === './procinfo') return { procesStart: () => starttijden.shift() ?? null };
+      if (naam === 'node:child_process') return { execFileSync: opdracht => {
+        assert.equal(opdracht, 'ps');
+        gelezen.push(opdracht);
+        assert.ok(lijsten.length, 'Onbegrensde herlezing van procesgroepen');
+        const waarde = lijsten.shift();
+        if (waarde instanceof Error) throw waarde;
+        return waarde;
+      } };
+      return require(naam);
+    }
+  });
+  return { gelezen, signalen, verwijderd,
+    draai: () => module.exports.ruimGroep({ pid: 41, start, pad: '/fixture/groep.json' }) };
+}
+
+test('procesafloop bevestigt een inmiddels volledig verdwenen groep zonder signaal', async () => {
+  for (const vers of ['', '41 41 Z\n']) {
+    const m = afloopModel(['41 41 S\n', vers, ''], [null]);
+    await assert.doesNotReject(m.draai(), 'Verdwenen groep vereist een verse afwezigheidscontrole');
+    assert.equal(m.gelezen.length, 3);
+    assert.deepEqual(m.signalen, []);
+    assert.deepEqual(m.verwijderd, ['/fixture/groep.json']);
+  }
+});
+for (const [naam, lijsten, tijden, start, lezingen, fout] of [
+  ['andere identiteit', ['41 41 S\n', ''], [2], 1, 1, /Procesidentiteit/],
+  ['identiteit blijft onbekend', ['41 41 S\n', '41 41 S\n'], [null, null], 1, 2, /Procesidentiteit/],
+  ['kind blijft leven', ['41 41 S\n', '42 41 S\n'], [null], 1, 2, /Procesidentiteit/],
+  ['nieuwe leideridentiteit', ['41 41 S\n', '41 41 S\n'], [null, 2], 1, 2, /Procesidentiteit/],
+  ['onleesbare verse lijst', ['41 41 S\n', 'onleesbaar'], [null], 1, 2, /niet betrouwbaar/],
+  ['mislukte verse lijst', ['41 41 S\n', new Error('ps defect')], [null], 1, 2, /ps defect/],
+  ['geen beginidentiteit', ['41 41 S\n', ''], [], null, 1, /Procesidentiteit/]
+]) test('procesafloop blijft gesloten bij ' + naam, async () => {
+  const m = afloopModel([...lijsten], [...tijden], start);
+  await assert.rejects(m.draai(), fout);
+  assert.equal(m.gelezen.length, lezingen);
+  assert.deepEqual(m.signalen, [], 'Onzekere identiteit mag nooit een signaal krijgen');
+  assert.deepEqual(m.verwijderd, [], 'Onzeker procesbewijs moet blijven staan');
+});

@@ -1826,3 +1826,26 @@ uitgevoerd: 35 groen, één rode tegenproef en 35 groen na herstel, zonder skips
 of timeouts. De bron-, toets- en zes loghashes zijn opnieuw gecontroleerd.
 De oorspronkelijke mutatieronde blijft historisch bewijs; de nieuwe staat in
 `../cure-preparation-total-cache-proof/`.
+
+## Bevestigde procesafloop bij gescheiden metingen — 30 december 2026
+
+Een gerichte modelproef toont een concrete race in de bestaande
+procesgroepeigenaar: de proceslijst kan nog een leider bevatten terwijl de
+aparte startidentiteitslezing hem niet meer vindt. Ook wanneer de hele groep
+inmiddels weg is, bleef de lease daardoor als onzeker staan.
+
+De bestaande `groepsleden`-controle mag bij uitsluitend een ontbrekende
+actuele identiteit één verse proceslijst lezen. Alleen als die geen levende
+leden van de groep bevat, gaat opruiming verder zonder signaal. Een gewijzigde
+identiteit wordt niet herbeproefd. Levende kinderen, een opnieuw onbekende
+identiteit, ontbrekende beginidentiteit en onleesbare lijsten blijven rood;
+registraties blijven dan staan. Er is geen nieuwe procesmanager, ruimere
+signaalbevoegdheid of gewijzigde timeout.
+
+58 gecombineerde hostlease- en voorbereidingstests slagen. De modelproeven
+beproeven verdwenen en zombieprocessen plus zeven gesloten foutgevallen.
+De bestaande echte Slotsuite-annuleringstest slaagt afzonderlijk. Dit
+kwalificeert de begrensde foutklasse; de oorspronkelijke incidentronde had
+geen interleavingtrace en is daarom niet achteraf causaal bewezen. Bewijs:
+`.release/cure/process-exit-*`. Brede procesattestatie en het volledige
+CURE-programma blijven afzonderlijke kwalificaties.

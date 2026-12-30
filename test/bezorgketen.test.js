@@ -33,7 +33,7 @@ test.before(async () => {
   pdaToken = (await json(await api('/api/supplier/login', { code: 'KIKUNOI', staffId: staff.id, pin: '5678' }))).token;
   // assortiment + dienst aan, twee betaalde leveringen op twee adressen
   await api('/api/supplier/bezorg/product', { name: 'Paella', price: 24 }, managerToken);
-  await api('/api/supplier/bezorg/product', { name: 'Sangria', price: 18 }, managerToken);
+  await api('/api/supplier/bezorg/product', { name: 'Gazpacho', price: 18 }, managerToken);
   await api('/api/supplier/bezorg/instellingen', { aan: true, ophalen: true, bezorgen: true }, managerToken);
   const partners = (await json(await api('/api/bezorg/partners', {}, lidToken))).partners;
   prod = partners.find(x => x.code === 'KIKUNOI').producten;
@@ -59,7 +59,7 @@ test('de inpakker: fout bonnummer of een half afgevinkte lijst komt er niet door
   // maar de helft afgevinkt
   const half = await api('/api/supplier/bezorg/inpak', { ref: refs[0], bon: refs[0], tas: 'tas 1', items: [prod[0].id] }, pdaToken);
   assert.equal(half.status, 400);
-  assert.match((await json(half)).error, /Sangria/);
+  assert.match((await json(half)).error, /Gazpacho/);
   // zonder tas
   assert.equal((await api('/api/supplier/bezorg/inpak', { ref: refs[0], bon: refs[0], tas: '', items: [prod[0].id, prod[1].id] }, pdaToken)).status, 400);
   // alles afgevinkt, juiste tas en bon: klaar

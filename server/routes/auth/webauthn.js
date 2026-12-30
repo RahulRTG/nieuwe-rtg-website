@@ -16,8 +16,8 @@ module.exports = (actx) => {
     return req.session.account;
   };
   // In productie komt de WebAuthn-grens uit APP_URL/RTG_DOMAINS, nooit uit een
-  // door de aanvrager te kiezen Origin- of Host-kop. Buiten productie laat
-  // appUrl(req) bewust wisselende localhost-poorten toe.
+  // zelfgekozen Origin- of Host-kop. Buiten productie mag
+  // elke localhost-poort.
   const oorsprong = req => { try { return new URL(appUrl(req)).origin; } catch (e) { return ''; } };
   const gastheer = req => { try { return new URL(oorsprong(req)).hostname; } catch (e) { return req.hostname; } };
   const vingerafdruk = waarde => crypto.createHash('sha256').update(String(waarde || '')).digest('hex').slice(0, 24);
@@ -114,6 +114,7 @@ module.exports = (actx) => {
     loginFails.delete(bronBucket); loginFails.delete(doelBucket);
     const user = r.user;
     if (!accounts.isActief(user)) return res.status(403).json({ error: 'Dit account is door uw organisatie op non-actief gezet. Neem contact op met uw beheerder.' });
+    const nee = accounts.lokaalGeweigerd(user); if (nee) return res.status(403).json(nee);
     if (!isBaas(user) && !pasAppOk(String(req.body.pasApp || ''), user.tier)) return res.status(403).json({ error: PAS_FOUT });
     /* DE APPARAATSLEUTEL, en dit is de enige plek in het huis waar hij bestaat.
        Een passkey-inlog bewijst met echte cryptografie dat dit dezelfde

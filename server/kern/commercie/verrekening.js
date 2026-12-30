@@ -3,24 +3,26 @@
    Drie lagen legden een verplichting vast met een bedrag en een status, en bij
    alle drie bleef het daarbij:
 
-     kern/commercie/subsidie.js     "RTG legt bij"  -> status te_verrekenen
+     het oude ledenvoordeel         "RTG legt bij"  -> status te_verrekenen
      kern/commercie/prijsmelding.js "het verschil wordt voor u rechtgezet"
                                     -> rechtgezetCenten, en verder niets
      kern/commercie/allocatie.js    "30% naar de RTFoundation"
                                     -> GERESERVEERD, en verder niets
 
    Dat was met opzet: die lagen horen geen grootboek te kennen (zie hun koppen).
-   Maar een verplichting die niemand oppakt, blijft een zin op een scherm.
+   Maar een verplichting die nooit door iets wordt opgepakt, is een boekhouding
+   met een wachtkamer waar niemand de deur van opent -- en dan is de belofte
+   alsnog een zin op een scherm.
 
-   DIT BESTAND PAKT ZE OP. Het krijgt een boekfunctie mee en rekent zelf niets uit:
-   gaat het bedrag
-   hier opnieuw door een formule, dan bestaan er twee antwoorden op "hoeveel" en
-   is de invariant van subsidie.js niets meer waard.
+   DIT BESTAND IS DIE DEUR. Het kent de verplichtingen en krijgt een boekfunctie
+   mee; het rekent zelf niets uit. Dat onderscheid is het punt: gaat het bedrag
+   hier opnieuw door een formule, dan bestaan er twee antwoorden op "hoeveel".
 
-   DRIE REKENINGEN, en ze heten wat ze zijn:
+   WIE ER BETAALT, per verplichting:
 
-     rtg:ledenvoordeel   RTG betaalt de korting die het lid kreeg, aan de zaak
-     extern:treasury     RTG zet een prijsverschil recht bij het lid, uit de eigen kas
+     partner:<zaak>      de ZAAK zet haar eigen prijsverschil recht bij het lid
+                         (besluit van de eigenaar, 29 december 2026; zo staat het
+                         ook in de partnervoorwaarden)
      rtg:sociaal         de sociale afdracht, tot de rail hem oppakt
 
    WAT DIT NIET DOET: geld het huis uit sturen. De sociale afdracht gaat naar een
@@ -32,7 +34,9 @@
 
    EN HET BOEKT NOOIT TWEE KEER. Elke bron draagt zijn eigen stempel zodra hij is
    verrekend (`voordeelOpbouw.status`, `verrekenRef`, de allocatie-status); een
-   ronde die opnieuw draait, vindt niets meer. */
+   ronde die twee keer draait, vindt de tweede keer niets. Dat is geen
+   optimalisatie maar de enige bescherming: een ronde die per ongeluk twee keer
+   loopt, zou anders twee keer betalen. */
 'use strict';
 
 /* Tijd komt uit de tijdmachine en niet van het besturingssysteem: alleen zo is
@@ -40,19 +44,12 @@
    De injecteerbare `nu` blijft bestaan -- toetsen zetten hem -- maar de TERUGVAL
    is de klok en niet Date.now(). */
 const klok = require('../../lib/klok');
-const { maakSleutel } = require('../../db/economische-identiteit');
 
-const REK = {
-  ledenvoordeel: 'rtg:ledenvoordeel',
-  /* De RTG-kas, net als wat RTG op een bestelling bijlegt (../pay/zaakbetaling.js). Hier stond
-     een eigen rekening die nergens gevuld wordt: elke boeking liep stuk op "Onvoldoende saldo". */
-  prijsgarantie: 'extern:treasury',
-  sociaal: 'rtg:sociaal'
-};
+const REK = { sociaal: 'rtg:sociaal' };
 
-const subsidie = require('./subsidie');
+const { maakPrijsverrekening } = require('./prijsverrekening');
 
-function maakVerrekening({ db, save, boekAsync, prijsmeldingen, allocatie, rekLid, rekPartner, nu }) {
+function maakVerrekening({ db, save, boekAsync, prijsmeldingen, allocatie, rekLid, rekPartner, teruggestort, nu }) {
   const tijd = nu || klok.nu;
   const boek = typeof boekAsync === 'function' ? boekAsync : null;
 
@@ -62,82 +59,32 @@ function maakVerrekening({ db, save, boekAsync, prijsmeldingen, allocatie, rekLi
     .flatMap(([soort, naam]) => ((db.data || {})[naam] || [])
       .filter(v => v && v.supplierCode === code && v.customerKey && !v.deur).map(v => ({ soort, v })));
 
-  /* ---- 1. HET LEDENVOORDEEL: RTG betaalt de zaak wat het lid niet betaalde ----
-     De vier bedragen staan al op de bestelling. Hier wordt alleen bewogen wat
-     daar staat, en nagerekend of het nog klopt -- een opbouw die onderweg is
-     aangepast, hoort niet stilzwijgend uitbetaald te worden. */
-  async function verrekenLedenvoordeel({ maxPerRonde = 100 } = {}) {
-    if (!boek) return { ok: false, error: 'geen boekfunctie' };
-    const open = orders().filter(o => o.voordeelOpbouw &&
-      o.voordeelOpbouw.status === 'te_verrekenen').slice(0, maxPerRonde);
-
-    let gelukt = 0, mislukt = 0, afgekeurd = 0, centen = 0;
-    for (const o of open) {
-      const bezwaar = subsidie.keur(o.voordeelOpbouw);
-      if (bezwaar) {
-        /* Niet uitbetalen en niet stil overslaan: de rij krijgt een stand die
-           zegt dat er iets niet klopt, zodat een mens ernaar kijkt. */
-        o.voordeelOpbouw.status = 'afgekeurd';
-        o.voordeelOpbouw.bezwaar = bezwaar;
-        afgekeurd++;
-        continue;
-      }
-      /* Bij afrekenen in de app legt RTG het voordeel er meteen bij (../pay/zaakbetaling.js).
-         De zaak heeft het dan al; hier nog eens boeken is twee keer betalen. */
-      if (o.payBetaaldCenten != null || o.refunded) {
-        Object.assign(o.voordeelOpbouw, { status: o.refunded ? 'geen_voordeel' : 'verrekend', verrekendOp: tijd() });
-        continue;
-      }
-      const bedrag = o.voordeelOpbouw.rtgLegtBijCenten;
-      if (!(bedrag > 0)) { o.voordeelOpbouw.status = 'geen_voordeel'; continue; }
-      let r;
-      try {
-        r = await boek({ van: REK.ledenvoordeel, naar: rekPartner(o.supplierCode), centen: bedrag,
-          soort: 'ledenvoordeel', oms: 'RTG-ledenvoordeel, bijgelegd', ref: o.ref,
-          // een keer per bestelling, ook als de ronde na een crash opnieuw loopt
-          economischeSleutel: maakSleutel('pay-handeling', ['ledenvoordeel', o.ref]) });
-      } catch (e) { r = { error: String((e && e.message) || e) }; }
-      if (r && !r.error) {
-        o.voordeelOpbouw.status = 'verrekend';
-        o.voordeelOpbouw.verrekendOp = tijd();
-        o.voordeelOpbouw.boekingRef = (r.boeking || {}).id || null;
-        gelukt++; centen += bedrag;
+  /* ---- 1. HET OUDE LEDENVOORDEEL: afsluiten, NIET betalen ----
+     RTG legde dit bij op het moment van betalen (kern/pay/zaakbetaling.js,
+     `payBijgelegdCenten`). Daarnaast bleef dezelfde korting hier als schuld
+     staan; alleen omdat haar rekening leeg was, is er nooit dubbel betaald.
+     Nieuwe rijen komen er niet: het voordeel is van de zaak en zit in de prijs
+     (kern/ledenvoordeel.js). Staat de bijleg NIET op de bestelling, dan kijkt
+     een mens ernaar; een ronde raadt niet wie er geld tegoed heeft. */
+  function sluitLedenvoordeel() {
+    let gesloten = 0, afgekeurd = 0, centen = 0;
+    for (const o of orders()) {
+      const v = o.voordeelOpbouw;
+      if (!v || v.status !== 'te_verrekenen') continue;
+      if ((o.payBijgelegdCenten || 0) >= v.rtgLegtBijCenten) {
+        Object.assign(v, { status: 'verrekend', verrekendOp: tijd(), waarmee: 'bij de betaling bijgelegd' });
+        gesloten++; centen += v.rtgLegtBijCenten;
       } else {
-        o.voordeelOpbouw.laatsteFout = String((r && r.error) || 'onbekend').slice(0, 200);
-        mislukt++;
+        Object.assign(v, { status: 'afgekeurd', bezwaar: 'er staat geen bijleg op deze betaling' });
+        afgekeurd++;
       }
     }
-    save();
-    return { ok: true, geprobeerd: open.length, gelukt, mislukt, afgekeurd, centen };
+    if (gesloten || afgekeurd) save();
+    return { ok: true, gesloten, afgekeurd, centen };
   }
 
-  /* ---- 2. DE PRIJSGARANTIE: het verschil terug naar het lid ----
-     Pas als de melding op RECHTGEZET staat -- dat is het moment waarop iemand
-     heeft gezegd dat het klopt. `verrekenRef` is het stempel: staat hij er, dan
-     is dit bedrag al bewogen. */
-  async function verrekenPrijsgarantie({ maxPerRonde = 100 } = {}) {
-    if (!boek || !prijsmeldingen) return { ok: false, error: 'geen boekfunctie of meldingen' };
-    const rijen = (db.data && db.data.prijsmeldingen) || [];
-    const open = rijen.filter(m => m.status === 'RECHTGEZET' && !m.boekingRef &&
-      m.rechtgezetCenten > 0).slice(0, maxPerRonde);
-
-    let gelukt = 0, mislukt = 0, centen = 0;
-    for (const m of open) {
-      let r;
-      try {
-        r = await boek({ van: REK.prijsgarantie, naar: rekLid(m.codenaam), centen: m.rechtgezetCenten,
-          soort: 'prijsgarantie', oms: 'Ledenprijsgarantie, verschil rechtgezet', ref: m.id,
-          economischeSleutel: maakSleutel('pay-handeling', ['prijsgarantie', m.id]) });
-      } catch (e) { r = { error: String((e && e.message) || e) }; }
-      if (r && !r.error) {
-        m.boekingRef = (r.boeking || {}).id || null;
-        m.verrekendOp = tijd();
-        gelukt++; centen += m.rechtgezetCenten;
-      } else { m.laatsteFout = String((r && r.error) || 'onbekend').slice(0, 200); mislukt++; }
-    }
-    save();
-    return { ok: true, geprobeerd: open.length, gelukt, mislukt, centen };
-  }
+  /* ---- 2. DE PRIJSGARANTIE: de zaak betaalt het verschil aan het lid ---- */
+  const garantie = maakPrijsverrekening({ prijsmeldingen, save, boek, rekLid, rekPartner, teruggestort, tijd });
 
   /* ---- 3. DE SOCIALE AFDRACHT: betaalbaar maken zodra de bestemming er is ----
      Geen uitbetaling: die loopt via kern/fonds.js en de betaalopdracht, want
@@ -165,21 +112,20 @@ function maakVerrekening({ db, save, boekAsync, prijsmeldingen, allocatie, rekLi
   function openstaand() {
     const voordeel = orders().filter(o => o.voordeelOpbouw && o.voordeelOpbouw.status === 'te_verrekenen');
     const afgekeurd = orders().filter(o => o.voordeelOpbouw && o.voordeelOpbouw.status === 'afgekeurd');
-    const garantie = ((db.data && db.data.prijsmeldingen) || [])
-      .filter(m => m.status === 'RECHTGEZET' && !m.boekingRef);
+    const wachtend = garantie.open();
     const soc = allocatie ? allocatie.stand() : { openCenten: 0 };
     return {
       ledenvoordeel: { aantal: voordeel.length,
         centen: voordeel.reduce((s, o) => s + o.voordeelOpbouw.rtgLegtBijCenten, 0) },
       afgekeurd: { aantal: afgekeurd.length,
         centen: afgekeurd.reduce((s, o) => s + (o.voordeelOpbouw.rtgLegtBijCenten || 0), 0) },
-      prijsgarantie: { aantal: garantie.length,
-        centen: garantie.reduce((s, m) => s + (m.rechtgezetCenten || 0), 0) },
+      prijsgarantie: { aantal: wachtend.length,
+        centen: wachtend.reduce((s, m) => s + (m.rechtgezetCenten || 0), 0) },
       sociaal: { centen: soc.openCenten || 0 }
     };
   }
 
-  return { REK, verrekenLedenvoordeel, verrekenPrijsgarantie, maakSociaalBetaalbaar, openstaand, verkopenVia };
+  return { REK, sluitLedenvoordeel, verrekenPrijsgarantie: garantie.verreken, maakSociaalBetaalbaar, openstaand, verkopenVia };
 }
 
 module.exports = { maakVerrekening, REK };

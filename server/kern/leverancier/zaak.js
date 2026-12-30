@@ -1,6 +1,7 @@
 /* Leverancier (deelmodule): de zaak-helpers: publieke weergave, tickets, housekeeping, kassa-dag, deuren en AI-vinders.
    Krijgt de gedeelde context een keer bij het opstarten vanuit
    kern/leverancier.js. */
+const voordeel = require('../ledenvoordeel');
 const voorbeeldcodes = require('../../seed/voorbeeldcodes');
 
 module.exports = (ctx) => {
@@ -31,8 +32,9 @@ module.exports = (ctx) => {
              rooms: (s.rooms || []).filter(r => r.available).map(r => ({ id: r.id, name: r.name, desc: i18n.localize(r.desc, lang), price: r.price })),
              // zelfstandigen: het vak en de boekbare diensten/producten
              vak: s.vak || null,
+             ledenvoordeelPct: voordeel.pctVan(s),
              services: (t.caps || []).includes('services')
-               ? (s.services || []).map(x => ({ id: x.id, name: x.name, desc: x.desc, price: x.price, duurMin: x.duurMin || null, soort: x.soort || 'dienst' }))
+               ? voordeel.aanbodVoorLid(s, s.services || []).map(x => ({ id: x.id, name: x.name, desc: x.desc, price: x.price, duurMin: x.duurMin || null, soort: x.soort || 'dienst' }))
                : undefined };
   }
 

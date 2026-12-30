@@ -12,6 +12,56 @@ Waar een getal ontbreekt staat de reden en niet een nul.
 
 ---
 
+## Actuele werkopdracht — universele Rahul, 29 december 2026
+
+De masteropdracht en haar twaalf aanvullingen zijn doeldekking, geen verklaring
+van aanwezige werking. De cijfers uit september hieronder blijven historische
+metingen. De huidige implementatiestand en open bewijsstappen staan in
+`AFBOUWPROGRAMMA.md`, onder **Rahul Universal Intelligence**.
+
+Rahul blijft één identiteit in RTG Core. LivingOS, WorkOS, TravelOS en
+FoundationOS zijn gebruikerswerelden; een wereld is geen bevoegdheid of pas.
+Perception, Understanding, Cognition, Specialization, Orchestration, Execution,
+Verification en Evolution benoemen verantwoordelijkheden, geen nieuwe services.
+Geen permanente zwerm, specialistdatabase, eigen model per vakgebied of tweede
+capabilityregister. De domeinen blijven eigenaar van toestand en bedrijfsregels.
+
+### Aanvullende vermogens en hun bestaande aanknopingspunten
+
+| Vermogen | Vereiste samenhang en grens | Aanknopingspunt voor verdere verificatie |
+|---|---|---|
+| Universal Reach | Eerst native capability, dan geautoriseerde connector/API, dan gecontroleerde browser/computer, dan menselijke expertise. Eén gedeeld contract; geen willekeurige endpoint- of shelltool. | Experience, stuur, integratiebeheer. `routes/webbrowser.js` bezoekt RTG-sites en bewijst **geen** externe browserautomatisering. |
+| Human Intelligence Network | Opdracht voorbereiden, noodzakelijke gegevens delen, bevoegdheid en echte beschikbaarheid controleren, voortgang volgen in dezelfde zaak. Een overdracht is geen afgeronde dienst. | `CONCIERGE.md`, `SERVICE.md`, bestaande partner- en conciërgepoorten. |
+| Multimodal Intelligence | Tekst, stem, beeld, video, scherm, documenten, audio en data delen een geautoriseerde taakcontext. Camera/microfoon/scherm vragen passende toestemming; modality-switch geeft geen extra toegang. | `routes/spraaktekst.js`, `kern/spraaktekst.js`, bestaande contextprojecties. Lokale ondertiteling is geen bewijs van volledige multimodale continuïteit. |
+| Metacognitive Intelligence | Ontbrekende informatie, bronactualiteit, tegenspraak, verkeerde selectie en mislukte uitvoering herkennen. Verander methode of vraag om hulp; geen overtuigender tekst als vervanging voor bewijs. | Stuur/resolver, twijfel, staving, taakbeeld, onafhankelijke domeincontroles. |
+| Personal World Model | Tijdelijke doelgebonden samenhang via toegestane bronreferenties; feiten, voorkeuren, prognoses en aannames onderscheiden. Geen centrale persoonsdatabase. | Bestaande menscontext, Authority en domeinprojecties; intrekking ook bij hervatten controleren. |
+| Artifact Intelligence | Bestaand werkproduct terugvinden, versie en eigenaar controleren, aanpassen en werkelijk opslaan. Een preview is geen opgeslagen document of gepubliceerde site. | RTDocs/kantoorpakket, Project Room, Web/Website en Decision Room via hun huidige contracten. |
+| Collective Intelligence | Gezamenlijke afspraken en verantwoordelijkheid ondersteunen; gedeelde taak geeft geen toegang tot persoonlijk geheugen of andere werkgevers. | Bestaande samenwerkings-, zaak- en tenantgrenzen. |
+| Adaptive Computing | On-device, edge, cloud, achtergrond en offline kiezen op aantoonbare apparaatmogelijkheden, privacy en beschikbaarheid. Browserclose is geen bewijs van duurzame uitvoering. | PWA, `TOESTEL.md`, `EDGE.md`, taak- en eventeigenaars. |
+| Global Intelligence | Gedeelde expertise met versieerbare regio, jurisdictie, taal, valuta, tijdzone en herkomst. Ontbrekende lokale regels blijven onbekend. | Bestaande fiscale wereld-/jaargangbronnen en lokalisatie; geen agent per land. |
+| Reality Intelligence | Bronwijzigingen toetsen aan het oorspronkelijke doel, plan opnieuw beoordelen, mandaat opnieuw controleren en herstel via domeineigenaar. | Events, gevolg, plantweeling, Loop Fabric en conciërgelus. |
+| Sovereign Intelligence | Geheugen, bevoegdheden, automatiseringen en artifacts kunnen inzien, exporteren, corrigeren en intrekken volgens bestaand bewaarbeleid. Providerwissel verruimt geen gegevensdeling. | Bestaande privacy-/exporteigenaars en `server/ai-providerketting.js`; volledige levenscyclus nog te bewijzen. |
+| Intelligence Benchmarking | Per taak en risico afzonderlijk kwaliteit, effect, herstel, tijd en kosten meten. Openbare benchmarks en eigen scenario's met onafhankelijke oracles; geen totaalscore of beste-AI-claim. | Bestaande test/evidence-, keuring-, consolidatie- en performanceketen. |
+
+Deze verwijzingen zijn onderzoeksingangen, geen certificering van alle genoemde
+vermogens. De eerdere benamingen CURE, VELOCITY en SecurityOS leveren op zichzelf
+geen nieuwe runtime of nieuwe vrijgavebevoegdheid op: vind en gebruik de actuele
+kwaliteits-, performance- en security-eigenaar. De uitvoerder beoordeelt zijn
+wijzigingen niet als enige definitief goed.
+
+### Routeantwoord en bewezen effect
+
+De gedeelde `stuur/bon.js:routeUitkomst` beoordeelt alleen het ontvangen
+routeantwoord. `gelukt` vereist 2xx zonder gemelde fout of onzekere ontvangst;
+`geverifieerd: false` blijft expliciet totdat een afzonderlijke domeincontrole
+postcondities en invarianten bewijst. Modeloutput kan die status niet verhogen.
+Een verloren of onleesbaar antwoord kan volgen op een reeds uitgevoerde mutatie.
+Dan controleert de bevoegde eigenaar eerst de echte toestand; niet blind opnieuw
+uitvoeren. De bestaande eenmalige bevestiging blijft eenmalig. Dit maakt de
+stuurlus nog niet duurzaam of zelfstandig herstelbaar.
+
+---
+
 ## 0. De lat
 
 ### 0.0 RTG Native Intelligence — de architecturale standaard (11 november 2026)

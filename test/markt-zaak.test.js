@@ -121,32 +121,33 @@ test('3. de prijs afspreken: geen bedrag betekent de vraagprijs', async () => {
 test('4. samen zijn: pas als beide locaties vers en dichtbij zijn komt de factuur vrij', async () => {
   assert.equal((await zk('/api/supplier/markt/deal/hier', { chatId, lat: 'ergens', lng: null }, zaak)).status, 400, 'zonder leesbare locatie gebeurt er niets');
 
-  const alleen = await zk('/api/supplier/markt/deal/hier', { chatId, lat: 38.9090, lng: 1.4330 }, zaak);
+  const alleen = await zk('/api/supplier/markt/deal/hier', { chatId, lat: 38.9090, lng: 1.4330, bedrag: 110 }, zaak);
   assert.equal(alleen.status, 200);
   assert.equal(alleen.body.samen, false, 'met alleen de verkoper ter plekke zijn ze niet samen');
 
-  const ver = await rtf('/api/foundation/markt/deal/hier', { chatId, lat: 39.5000, lng: 2.6500 });
+  const ver = await rtf('/api/foundation/markt/deal/hier', { chatId, lat: 39.5000, lng: 2.6500, bedrag: 110 });
   assert.equal(ver.body.samen, false, 'ruim honderd kilometer uit elkaar is niet samen');
 
-  const dichtbij = await rtf('/api/foundation/markt/deal/hier', { chatId, lat: 38.9091, lng: 1.4331 });
+  const dichtbij = await rtf('/api/foundation/markt/deal/hier', { chatId, lat: 38.9091, lng: 1.4331, bedrag: 110 });
   assert.equal(dichtbij.body.samen, true, 'een paar meter uit elkaar is samen');
   assert.ok(/^SAL-\d{4}-\d{6}$/.test(dichtbij.body.chat.deal.factuur.nummer), 'de factuur heeft een nummer');
   assert.equal(dichtbij.body.chat.deal.factuur.bedrag, 110);
 });
 
-test('5. alleen de koper betaalt: de verkopende zaak kan zijn eigen verkoop niet afstempelen', async () => {
-  const poging = await zk('/api/supplier/markt/deal/betaal', { chatId, methode: 'apple-pay' }, zaak);
-  assert.equal(poging.status, 403, 'de verkoper betaalt niet');
-  assert.match(poging.body.error, /koper/i);
+test('5. onderling afrekenen: alleen de verkopende zaak bevestigt dat het geld er is', async () => {
+  const koper = await rtf('/api/foundation/markt/deal/betaal', { chatId });
+  assert.equal(koper.status, 403, 'de koper kan de ontvangst niet zelf afstempelen');
+  assert.match(koper.body.error, /verkoper zelf/i);
   assert.equal((await zk('/api/supplier/markt/deal/betaal', { chatId }, andereZaak)).status, 403, 'en een buitenstaander al helemaal niet');
 
-  // de koper betaalt wel, en dan pas is de advertentie verkocht
-  const betaald = await rtf('/api/foundation/markt/deal/betaal', { chatId, methode: 'apple-pay' });
+  // de zaak bevestigt, en dan pas is de advertentie verkocht
+  const betaald = await zk('/api/supplier/markt/deal/betaal', { chatId }, zaak);
   assert.equal(betaald.status, 200);
   assert.equal(betaald.body.chat.deal.betaald, true);
+  assert.equal(betaald.body.chat.deal.methode, 'onderling');
   const mijn = await zk('/api/supplier/markt/mijn', {}, zaak);
   assert.equal(mijn.body.ads.find(a => a.id === adId).status, 'verkocht', 'de advertentie staat op verkocht');
-  assert.equal((await rtf('/api/foundation/markt/deal/betaal', { chatId })).status, 409, 'twee keer betalen kan niet');
+  assert.equal((await zk('/api/supplier/markt/deal/betaal', { chatId }, zaak)).status, 409, 'twee keer bevestigen kan niet');
 });
 
 test('6. de AI-hulp van de zaak draait ook zonder sleutel', async () => {

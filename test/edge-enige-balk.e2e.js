@@ -311,10 +311,12 @@ test('leverancier houdt één schil met echte tab-, meldings- en actorbediening'
     };
     const rooster = await post('/api/supplier/roster', { code: 'KIKUNOI' });
     const manager = rooster.staff.find(p => p.role === 'manager'); assert.ok(manager);
-    const sessie = await post('/api/supplier/login', { code: 'KIKUNOI', staffId: manager.id, pin: '1234' });
-    assert.ok(sessie.token);
     browser = await pw.chromium.launch(browserOpties(pw));
     for (const width of [390, 1440]) {
+      /* Per breedte een eigen inlog: de gebruikerswissel onderaan trekt de
+         werksessie ook op de server in, dus de sleutel is daarna op. */
+      const sessie = await post('/api/supplier/login', { code: 'KIKUNOI', staffId: manager.id, pin: '1234' });
+      assert.ok(sessie.token);
       const ctx = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: 'block', reducedMotion: 'reduce', locale: 'nl-NL' });
       try {
         await ctx.addInitScript(token => {
@@ -367,6 +369,8 @@ test('leverancier houdt één schil met echte tab-, meldings- en actorbediening'
         await page.locator('#actorChip').click();
         await page.locator('#gate').waitFor({ state: 'visible' });
         assert.equal(await page.evaluate(() => localStorage.getItem('rtg_sup_token')), null, 'de oorspronkelijke gebruikerswissel wist de sessie');
+        const oud = await fetch(base + '/api/supplier/state', { method: 'POST', headers: { Authorization: 'Bearer ' + sessie.token } });
+        assert.equal(oud.status, 401, 'en trekt haar ook op de server in');
         assert.equal(await page.locator('#app').isVisible(), false);
         assert.equal(await page.locator('#actorChip').isVisible(), false, 'actorbediening blijft binnen de gesloten sessiepoort');
         assert.equal(await page.locator('#bell').isVisible(), false);

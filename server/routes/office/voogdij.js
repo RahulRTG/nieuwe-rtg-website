@@ -17,6 +17,10 @@ module.exports = (octx, gedeeld) => {
   const { app, kluisAuth, vertegenwoordiging } = kern;
   const { wieKijkt } = gedeeld;
 
+  /* De stapel. Dezelfde deur als het besluit: wie met wie een gezagsrelatie heeft
+     is van een kind, en daar kijkt geen naamloze sessie in. */
+  app.post('/api/office/voogdij/open', kluisAuth, (req, res) => res.json(vertegenwoordiging.voogdijOpen()));
+
   app.post('/api/office/voogdij/besluit', kluisAuth, async (req, res) => {
     const b = req.body || {};
     const r = await vertegenwoordiging.voogdBesluit(

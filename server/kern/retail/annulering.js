@@ -52,7 +52,7 @@ module.exports = (ctx) => {
   const bonnen = (code) => (db.data.posSales || {})[code] || [];
   const kassasMetBon = () => Object.keys(db.data.posSales || {});
   // nieuwste vooraan, ook bij een winkel die nog geen bon had
-  const bonErbij = (code, bon) => { db.data.posSales[code] = [bon, ...bonnen(code)].slice(0, 20000); };
+  const bonErbij = (code, bon) => { db.data.posSales[code] = require('../kassa/bonlade').bonErbij(bonnen(code), bon); };
 
   /* De tegenboeking. `sale` mag een id zijn of de bon zelf; opgezocht wordt hij
      altijd, want na een vastlegging hoort wat je van ervoor vasthield bij de

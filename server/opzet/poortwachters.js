@@ -44,6 +44,7 @@ const { scriptbundel, PAD: scriptbundelPad } = require('../middleware/scriptbund
   // inlogrem ook op een aantoonbaar openbaar adres, niet alleen bij NODE_ENV=production (blocker 3)
   remOpDeDeur(app, PRODUCTION || process.env.RTG_RATELIMIT === '1' || require('../config/openbaar').isOpenbaar());
   app.use(opslagPoort(opslagKlaar));
+  app.use(require('../middleware/eigen-instelling')());
   app.use(hoofdzekering({ db, accounts, eigenaar }));
   // de kleine degraded mode van de noodrem-ladder: alleen de inlogpaden
   app.use(inlogpauzePoort({ db }));

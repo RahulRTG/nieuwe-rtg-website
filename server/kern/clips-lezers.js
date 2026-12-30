@@ -16,18 +16,19 @@
    is precies wat hij in de feed zou zien -- inclusief wat er NIET in staat. */
 'use strict';
 
-module.exports = ({ eigen, lijsten, beeld }) => {
+module.exports = ({ eigen, lijsten, beeld, blokkade }) => {
+  const ziet = (kijker, c) => !blokkade || !blokkade.tussen(kijker, c.key);
   const opDatum = (a, b) => String(b.at).localeCompare(String(a.at));
 
   const clipsVan = (makerKey, kijkerKey) => {
     lijsten();
-    return eigen.kijk('clips').filter(c => c.key === makerKey).sort(opDatum).map(c => beeld(c, kijkerKey));
+    return eigen.kijk('clips').filter(c => c.key === makerKey && ziet(kijkerKey, c)).sort(opDatum).map(c => beeld(c, kijkerKey));
   };
   const clipsMetTrack = (trackId, kijkerKey) => {
     lijsten();
     const t = String(trackId || '');
     if (!t) return [];
-    return eigen.kijk('clips').filter(c => c.muziek && c.muziek.id === t).sort(opDatum).map(c => beeld(c, kijkerKey));
+    return eigen.kijk('clips').filter(c => c.muziek && c.muziek.id === t && ziet(kijkerKey, c)).sort(opDatum).map(c => beeld(c, kijkerKey));
   };
   /* De SLEUTELS van wie deze maker volgt, niet een getal. Het makersbord wil
      tellen en de meldingslaag wil ze een voor een wekken; als dit een getal

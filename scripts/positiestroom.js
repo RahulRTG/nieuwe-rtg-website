@@ -365,7 +365,7 @@ const STROMEN = [
 
   { naam: 'mode-adres', wat: 'de bestemming van een modebezorging, of een verzonnen punt als er geen is',
     bron: [S('kern/modebezorg/winkel.js', 'loc: (Number.isFinite(lat) && Number.isFinite(lng)) ? { lat, lng } : null,'),
-      S('routes/member/handel/winkel.js', '{ adres: req.body.adres, lat: req.body.lat, lng: req.body.lng });')],
+      S('routes/member/handel/winkel.js', '{ adres: req.body.adres, lat: req.body.lat, lng: req.body.lng, totaal: req.body.totaal });')],
     collectie: 'modeBezorg', sleutel: 'sessiesleutel', van: 'lid', klasse: 'venster',
     termijn: { soort: 'venster', bewijs: S('kern/modebezorg/koerier.js', 'function wisPunt(b) { b.loc = null; b.gps = null; }') },
     waarom: 'sinds N20 weg bij afleveren en retour, en zonder punt bestaat er geen verzonnen bestemming meer ' +

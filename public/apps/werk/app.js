@@ -69,7 +69,7 @@
      als die er niet is, komt de inlogkaart in beeld. */
   K.poort();
   if (K.sessie() && !K.wisselNodig()) { toon('start'); } else {
-    K.viaLid().then(function (gelukt) {
+    window.RTGWerkInstelling.klaar.then(function () { return K.viaLid(); }).then(function (gelukt) {
       var w = K._welkom;
       if (gelukt && w) {
         /* De accountbrug kent naam, functie en rollen al. Zet die meteen in de

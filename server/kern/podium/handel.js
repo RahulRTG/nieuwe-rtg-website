@@ -88,12 +88,22 @@ module.exports = (ctx) => {
        laatste eenheid "uitverkocht" terug terwijl hij hem zelf net kocht. */
     return metIdem(k, idem ? 'w:' + key + ':' + idem : null, async () => {
       if (!(w.voorraad > 0)) return { status: 409, error: 'Deze is uitverkocht.', uitverkocht: true };
-      const r = await pay.stuur({ van: codenaamVan(key), aanCodenaam: codenaamVan(k.key), centen: w.centen,
-        oms: 'Podium · ' + w.naam + ' bij ' + k.naam, idem: idem ? 'podiumkoop:' + idem : undefined, soort: 'podium' });
-      if (r.error) return { status: r.status || 400, error: r.error };
-      w.voorraad = Math.max(0, w.voorraad - 1);
-      k.verdiend = Math.round((k.verdiend || 0) + w.centen);
-      const bestelling = { id: id(), waarId: w.id, naam: w.naam, centen: w.centen,
+      /* EERST DE EENHEID VASTHOUDEN, DAN PAS BETALEN. De voorraad werd gelezen,
+         daarna werd op de betaling gewacht, en pas daarna ging er een af: twee
+         kijkers die tegelijk de laatste kochten, betaalden allebei. De eenheid
+         gaat nu van de plank voordat er gewacht wordt, en komt terug als de
+         betaling niet doorgaat. Prijs en naam liggen op hetzelfde moment vast,
+         zodat een wijziging tijdens het betalen deze koop niet verandert. */
+      const centen = w.centen, naam = w.naam;
+      w.voorraad -= 1;
+      let r;
+      try {
+        r = await pay.stuur({ van: codenaamVan(key), aanCodenaam: codenaamVan(k.key), centen,
+          oms: 'Podium · ' + naam + ' bij ' + k.naam, idem: idem ? 'podiumkoop:' + idem : undefined, soort: 'podium' });
+      } catch (e) { r = { status: 503, error: 'De betaling kon niet worden gestart; er is niets afgeschreven.' }; }
+      if (r.error) { w.voorraad += 1; return { status: r.status || 400, error: r.error }; }
+      k.verdiend = Math.round((k.verdiend || 0) + centen);
+      const bestelling = { id: id(), waarId: w.id, naam, centen,
         koper: key, codenaam: codenaamVan(key), levering: w.levering || null, at: nu() };
       k.verkopen = (k.verkopen || []).concat([bestelling]).slice(-200);
       save();

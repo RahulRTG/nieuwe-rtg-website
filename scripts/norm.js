@@ -723,6 +723,12 @@ const METERS = [
      aantal gehaalde: dan zou een toets weghalen als vooruitgang lezen. En niet
      `nietMeetbaar`, want dat is geen uitslag over de app maar over de meter --
      die twee optellen is precies de fout die MENS.md par. 0 beschrijft. */
+  /* DE HANDELINGINDEX (EDGE.md par. 16). Een breuk (dubbel, verdwenen, zonder eigenaar)
+     is geen schuld maar een fout, en daar zakt scripts/handelingindex.js zelf op. Hier
+     staat wat er nog aan vast zit; de twee worden niet opgeteld. */
+  { sleutel: 'handelingZonderVasteNaam', richting: 'omlaag', wat: 'handelingen die Rahul en de Edge alleen aan hun tekst herkennen' },
+  { sleutel: 'handelingOverlap', richting: 'omlaag', wat: 'etiketten die binnen een wereld op meer schermen staan (kandidaat om samen te voegen)' },
+  { sleutel: 'schermKopieparen', richting: 'omlaag', wat: 'schermparen met minstens 1000 tekens letterlijk dezelfde eigen schermcode (scripts/lib/schermkopie.js)' },
   { sleutel: 'eersteMinuutGezakt', richting: 'omlaag', wat: 'toetsen van de eerste minuut die ZAKKEN (uit EERSTEMINUUT.json)' },
   /* DE NULMETING OP DE ROUTER (PAKTE.json). `misgelopen` telt de OPERATIONELE
      vragen die de antwoordrail claimt voordat de stuurketen ze ziet -- dan
@@ -2028,6 +2034,9 @@ function meet(bronnen) {
     gevolgPadenOnbekend: leesRegister('GEVOLGDEKKING.json', (j) => j.tellers.onbekendeEffectpaden),
     gevolgContractVolledig: leesRegister('GEVOLGDEKKING.json', (j) => j.tellers.contractVolledig),
     gevolgContractenGezakt: leesRegister('GEVOLGDEKKING.json', (j) => j.tellers.contractenGezakt),
+    handelingZonderVasteNaam: leesRegister('public/shared/handelingindex.json', (j) => require('./lib/handelingcontract').schuld(j).zonderVasteNaam),
+    handelingOverlap: leesRegister('public/shared/handelingindex.json', (j) => require('./lib/handelingcontract').schuld(j).overlap.length),
+    schermKopieparen: (() => { const k = require('./lib/schermkopie'); return k.kopieparen(k.schermen()).length; })(),
     eersteMinuutGezakt: leesRegister('EERSTEMINUUT.json', (j) => j.telling.gezakt),
     pakteMisgelopen: leesRegister('PAKTE.json', (j) => j.telling.misgelopen),
     menstaalTeVer: leesRegister('MENSTAALPROEF.json', (j) => j.telling.teVer),

@@ -92,6 +92,7 @@ const CONTRACTEN = Object.assign({},
   require('./mutatiecontracten-move').CONTRACTEN,
   require('./mutatiecontracten-network').CONTRACTEN,
   require('./mutatiecontracten-praktijk').CONTRACTEN,
+  require('./mutatiecontracten-bankingos').CONTRACTEN, // BANKINGOS.md
   require('./mutatiecontracten-zaakregie').CONTRACTEN,
   require('./mutatiecontracten-bedrijfsvoorstellen').CONTRACTEN,
   /* De kaartkeuze van een lid. Eigen bestand omdat de grond de BOUW is (de
@@ -162,7 +163,8 @@ const CONTRACTEN = Object.assign({},
   require('./mutatiecontracten-marketing').CONTRACTEN,
   require('./mutatiecontracten-finance').CONTRACTEN,
   require('./mutatiecontracten-buiten').CONTRACTEN,
-  require('./mutatiecontracten-tarieven').CONTRACTEN);
+  require('./mutatiecontracten-tarieven').CONTRACTEN,
+  require('./mutatiecontracten-prijsgarantie').CONTRACTEN);
 
 
 require('./mutatiecontracten-effectguard');

@@ -5,8 +5,8 @@
 const rtgKlok = require('../../lib/klok');
 const { ONTBREEKT } = require('../../lib/linkbasis');
 module.exports = (actx) => {
-  const { PERSONAS, PRODUCTION, UPLOAD_DIR, accounts, app, appUrl, auth, checkCred, crypto, db, express, forgetSession, fs, hasCred, leeftijdVan, loginFails, mail, memberTemplate, noteFailedTry, path, rememberSession, save, schoon, sessions, stateFor, tooManyTries, logInlog,
-    DEMO, pasAppOk, PAS_FOUT, pasAppVan, DEV_VELDEN , kern} = actx;
+  const { PRODUCTION, accounts, app, appUrl, auth, crypto, db, mail, save, pasAppVan, DEV_VELDEN, kern } = actx;
+  const wachtwoord = require('../../kern/identiteit/wachtwoordbevestiging').wachtwoordBevestigingVan(actx);
 /* Wachtwoord vergeten: tweestapsverificatie via de website. Stap 1 is de
    herstel-link in de e-mail; stap 2 is een zescijferige code die per SMS naar de
    telefoon van het account gaat (zonder provider naar de outbox). Pas met link
@@ -157,8 +157,7 @@ app.post('/api/auth/reset', async (req, res) => {
 app.post('/api/auth/password', auth, async (req, res) => {
   if (!req.session.account) return res.status(403).json({ error: 'Alleen voor accounts.' });
   const u = req.session.account;
-  if (!await accounts.verifyPassword(String(req.body.huidig || ''), u.password_hash))
-    return res.status(403).json({ error: 'Het huidige wachtwoord klopt niet.' });
+  if (!await wachtwoord.eis(req, res, u, req.body.huidig, { tekst: 'Het huidige wachtwoord klopt niet.' })) return;
   const nieuw = String(req.body.nieuw || '');
   if (nieuw.length < 6) return res.status(400).json({ error: 'Het nieuwe wachtwoord moet minstens 6 tekens zijn.' });
   await accounts.setPassword(u.id, nieuw);

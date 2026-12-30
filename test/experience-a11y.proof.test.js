@@ -22,7 +22,7 @@ const screens=coverage.screenInventory(ROOT).sort((a,b)=>a.route.localeCompare(b
 
 if(!sourceHash&&!commit) {
   test('Experience-a11yproducer is exact aan de actuele scherminventaris',()=>{
-    assert.equal(screens.length,317);
+    assert.equal(screens.length,318);
     assert.equal(new Set(screens.map(row=>row.route)).size,screens.length);
     assert.deepEqual(a11y.expected().states.uitgelogd,{structural:0,contrast:0});
   });
@@ -36,7 +36,10 @@ if(!sourceHash&&!commit) {
     const map=fs.mkdtempSync(path.join(os.tmpdir(),'rtg-experience-a11y-'));
     const meting=path.join(map,'meting.json');
     suite.after(()=>fs.rmSync(map,{recursive:true,force:true}));
-    const run=await scan({metingUit:meting});
+    // In CI meten drie machines elk een deel; de map draagt hun enveloppen. Een
+    // gezette maar foute map laat de proef zakken en meet niet alsnog zelf.
+    const aangeleverd=process.env.RTG_EXPERIENCE_A11Y_DELEN??null;
+    const run=await scan({metingUit:meting,aangeleverd,kandidaat:{commit,sourceHash}});
     assert.equal(run.status,0,run.log);
     assert.equal(fs.existsSync(meting),true,'de scan schreef geen meting');
     const measurement=JSON.parse(fs.readFileSync(meting,'utf8'));

@@ -26,7 +26,10 @@ module.exports = ({ goedkeuring, stuurRoep, interneGoedkeuring }) =>
       wereld: vast.voorstel.wereld,
       niveau: beleidVoor(vast.voorstel.pad, vast.voorstel.wereld).niveau,
       voorstelId: id,
-      status: uitkomst && uitkomst.status
+      status: uitkomst && uitkomst.status,
+      antwoord: uitkomst && uitkomst.antwoord,
+      error: uitkomst && uitkomst.error,
+      onzeker: uitkomst && uitkomst.onzeker
     });
     return Object.assign({}, uitkomst, { bon });
   };

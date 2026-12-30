@@ -191,6 +191,7 @@
     "bestanden": [
       "bestanden"
     ],
+    "bestanden-drop-routes": [],
     "bestanden-pdf": [
       "bestanden"
     ],
@@ -279,6 +280,7 @@
       "relatiesVan",
       "status"
     ],
+    "creator": [],
     "dagcoach": [
       "dagVoor"
     ],
@@ -321,8 +323,8 @@
       "zwaar"
     ],
     "experience": [
-      "experience",
-      "bedrijf"
+      "bedrijf",
+      "experience"
     ],
     "facturatie": [
       "facturatie"
@@ -473,6 +475,7 @@
       "toegankelijkVan",
       "toegankelijkZet"
     ],
+    "ik-workspace-continuity": [],
     "ik-workspace-rechten": [],
     "inrichting": [
       "managerOnly"
@@ -575,10 +578,13 @@
       "werkplek"
     ],
     "kantoren": [
+      "accounts",
       "afdelingen",
       "aidataExport",
       "aidataOverzicht",
+      "anthropic",
       "architect",
+      "assetsKantoor",
       "atelier",
       "bank",
       "bankAutoriseerAnnuleer",
@@ -586,6 +592,7 @@
       "bankClearingMislukt",
       "bankDraai",
       "bankDraaiTerug",
+      "bankGeldmodelZet",
       "bankInstellingenZet",
       "bankLedenZet",
       "bankModusZet",
@@ -595,7 +602,6 @@
       "bankPartnerRailZet",
       "bankSalarisRekeningen",
       "bankTerugstorting",
-      "bankTerugstortingZet",
       "bankVergunningZet",
       "beleidsmotor",
       "betaal",
@@ -608,12 +614,15 @@
       "cadeaubonBeeld",
       "cadeaubonStandZet",
       "capGezondheid",
+      "codenaamVan",
       "commercieRechten",
       "commercieRonde",
       "commercieVerrekening",
+      "corrigeerFactuur",
       "doosSleutels",
       "entiteitRekeningStand",
       "entiteitRekeningZet",
+      "facturatie",
       "findSupplier",
       "fonds",
       "geldAiInkoopZet",
@@ -628,6 +637,7 @@
       "ideeen",
       "kantoorIntrekking",
       "kantoorUitnodiging",
+      "keyVanCodenaam",
       "kluisAuth",
       "magBoardroom",
       "magnaatLeren",
@@ -635,6 +645,7 @@
       "mall",
       "naam",
       "naamAuth",
+      "notify",
       "pay",
       "payrollOS",
       "rampbeeld",
@@ -647,6 +658,7 @@
       "stad",
       "studio",
       "stuur",
+      "stuurLus",
       "tweedeHand",
       "veilig",
       "voornemens",
@@ -712,9 +724,11 @@
       "library",
       "rtfos"
     ],
+    "leerhuis-lezen": [],
     "leerstof": [
       "leerMateriaal"
     ],
+    "leerstof-nakijk": [],
     "leren": [
       "leren"
     ],
@@ -860,6 +874,7 @@
       "aantal",
       "accounts",
       "aiSystemPrompt",
+      "alcoholGrensVan",
       "ankerdienst",
       "ankerpost",
       "apiSpoor",
@@ -1048,6 +1063,7 @@
       "ondernemingOntwerp",
       "ondernemingOprichting",
       "ondernemingOprichtingZet",
+      "ondernemingPersoneelsbudgetZet",
       "ondernemingPijplijn",
       "ondernemingPlan",
       "ondernemingPlanVastleggen",
@@ -1300,7 +1316,6 @@
       "ankerpost",
       "appUrl",
       "archief",
-      "assetsKantoor",
       "beleidsmotor",
       "boardroomAuth",
       "boardroomWie",
@@ -1416,13 +1431,9 @@
     ],
     "papieren-deur": [],
     "pay": [
-      "corrigeerFactuur",
       "factuurSaldo",
       "onboarding",
       "pay"
-    ],
-    "pay-correctie": [
-      "corrigeerFactuur"
     ],
     "pay-tegoed": [
       "pay"
@@ -1528,7 +1539,8 @@
     ],
     "reispolis": [
       "reisoverzicht",
-      "reispolis"
+      "reispolis",
+      "status"
     ],
     "rtfbieb": [
       "leerGezinsbieb",
@@ -1559,6 +1571,7 @@
       "samenRtf",
       "tooManyTries"
     ],
+    "rtfschool-handmatig": [],
     "rtgid": [
       "appUrl",
       "rtgid",
@@ -1901,8 +1914,7 @@
       "cannedBoekhouder",
       "careAfronden",
       "careAgenda",
-      "careGemist",
-      "careNietVerschenen",
+      "careUitval",
       "careVastleg",
       "carriereledger",
       "centen",
@@ -2089,6 +2101,7 @@
       "supplierState",
       "supplierVanCode",
       "tafelticket",
+      "teLang",
       "temperatuurC",
       "thuisZaak",
       "ticketsVoorSlot",
@@ -2105,6 +2118,7 @@
       "vakbewijsZet",
       "vakbewijzenVan",
       "vakbewijzenVerlopend",
+      "vakschemaVakman",
       "vakwerk",
       "verbindCode",
       "verbindLid",

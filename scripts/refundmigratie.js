@@ -7,7 +7,7 @@
    TEGENBOEKING is en geen wisser: een eenmaal geboekte verkoop is historische
    waarheid, en de terugbetaling is een nieuwe economische gebeurtenis die ernaar
    verwijst, met een eigen datum. Voor BESTELLINGEN is dat op 13 september 2026
-   uitgevoerd (kern/fiscaal/maandomzet.js telt twee gebeurtenissen per bon).
+   uitgevoerd (kern/fiscaal/omzetposten.js telt twee gebeurtenissen per bon).
 
    Rides, tickets en boekingen zijn NIET mee, en dat is geen vergeetpost. `paid`
    betekent daar nog "het geld staat bij de zaak", en hun annuleerweg zet die
@@ -67,8 +67,8 @@ const COLLECTIES = ['orders', 'rides', 'tickets', 'boekingen'];
    niet dat het oordeel klopt (dezelfde grens als scripts/ritmigratie.js). */
 const LEZERS = {
   /* --- orders: OM, op 13 september 2026 --- */
-  'server/kern/fiscaal/maandomzet.js': { collectie: 'orders', soort: 'telt', stand: 'om',
-    wat: 'de omzet van de maand, en sinds deze ronde de tegenboeking ernaast',
+  'server/kern/fiscaal/omzetposten.js': { collectie: 'orders', soort: 'telt', stand: 'om',
+    wat: 'welke bestelling en boeking omzet dragen, met de tegenboeking ernaast; de maandboekhouding en de onderneming lezen hier',
     gedaan: 'telt twee gebeurtenissen per bon: de verkoop op paidAt, de terugstorting negatief op refundedAt' },
   'server/kern/afhaalcode-toegang.js': { collectie: 'orders', soort: 'grendel', stand: 'om',
     wat: 'of een bestelling een afhaalcode mag krijgen (open en betaald of aan de balie)',
@@ -82,9 +82,18 @@ const LEZERS = {
   'server/routes/supplier/orders/afhandeling.js': { collectie: 'orders', soort: 'grendel', stand: 'om',
     wat: 'de terugstortroute van de zaak',
     gedaan: 'de grendel hangt nu aan `refunded`; hing hij aan `paid`, dan kon dezelfde bon twee keer geld terugsturen' },
+  'server/routes/supplier/orders/terugstorten.js': { collectie: 'orders', soort: 'grendel', stand: 'om',
+    wat: 'de terugstortroute van de zaak en het weigeren van een betaalde bon',
+    gedaan: 'de grendel hangt aan `refunded`; het geld wordt eerst geboekt en pas dan verandert de bon, `paid` blijft staan' },
+  'server/routes/supplier/vervoer.js': { collectie: 'rides', soort: 'grendel', stand: 'wacht',
+    wat: 'een betaalde rit die de vervoerder weigert: eerst het geld terug, dan de stand',
+    tedoen: 'sluit `refunded` al uit, maar zet `paid` nog op false zoals de rest van de ritten; gaan rides om, dan moet `paid` hier blijven staan' },
   'server/kern/lidacties/betalen.js': { collectie: 'orders', soort: 'grendel', stand: 'om',
     wat: 'weigert een tweede betaling van dezelfde bon',
     gedaan: 'de `refunded`-grendel staat nu VOOR die op `paid`, anders leest een teruggestorte bon als "Al betaald"' },
+  'server/kern/commercie/prijsbon.js': { collectie: 'orders', soort: 'grendel', stand: 'om',
+    wat: 'laat een prijsmelding alleen toe op een betaalde bon, en houdt het rechtzetten tegen na een terugstorting',
+    gedaan: 'leest `paid` en `refunded` samen, met de eindstatussen erbij; een teruggestorte bestelling of boeking geeft geen recht op een verschil' },
   'server/kern/ervaring/leden/annuleren.js': { collectie: 'orders', soort: 'grendel', stand: 'om',
     wat: 'de tweede terugstortweg: het LID annuleert',
     gedaan: 'zet `paid` niet meer op false, anders gaf dezelfde gebeurtenis twee cijfers al naar gelang wie annuleerde' },
@@ -94,9 +103,6 @@ const LEZERS = {
   'server/kern/eten/orderbeeld-legacy.js': { collectie: 'orders', soort: 'toont', stand: 'om',
     wat: 'betaald/openstaand bedrag op het orderbeeld',
     gedaan: 'beide nul bij een terugstorting; een teruggestorte bon is niet betaald en ook niet openstaand' },
-  'server/routes/member/prijsgarantie.js': { collectie: 'orders', soort: 'grendel', stand: 'om',
-    wat: 'of een lid over een bon een lagere prijs mag melden, en of het verschil nog rechtgezet mag worden',
-    gedaan: 'beide weigeren een bon met `refunded`; anders kreeg het lid het verschil bovenop de hele terugbetaling' },
   'server/routes/member/zakelijk.js': { collectie: 'orders', soort: 'telt', stand: 'om',
     wat: 'de zakelijke horeca-uitgaven van een lid',
     gedaan: 'sluit `refunded` uit; een teruggestorte bon is geen uitgave meer' },
@@ -228,9 +234,6 @@ const LEZERS = {
   'server/kern/pay/zaakbetaling.js': { collectie: 'orders', soort: 'grendel', stand: 'geen-werk',
     wat: 'detecteert een onzekere historische rekeningontvangst zonder afhandelplan',
     gedaan: 'paid voorkomt reconstructie van al betaalde historische orders; refunded orders blijven historisch betaald en worden niet opnieuw geind. De nabijgelegen payBoekingen zijn het Pay-grootboek, niet de collectie boekingen' },
-  'server/kern/onderneming/dagbeeld.js': { collectie: 'boekingen', soort: 'telt', stand: 'wacht',
-    wat: 'de maandomzet en het dagbeeld van een onderneming uit haar boekingen',
-    tedoen: 'twee optellingen op `b.paid` zonder `refunded` ernaast -- dit is de stille soort, dus hij gaat mee op de dag dat boekingen omgaan' },
   'server/routes/supplier/charter/reis.js': { collectie: 'boekingen', soort: 'grendel', stand: 'wacht',
     wat: 'een charterreis starten kan pas na betaling',
     tedoen: 'sluit `refunded` niet uit; na de omzetting kan een teruggestorte reis alsnog starten' },
@@ -317,6 +320,7 @@ const GEEN_LEZER = {
      db.data.boekingen lezen. Er bestaat voor die collectie ook geen
      terugstortweg (annuleren.js kent order, ride en boeking). */
   'server/kern/care/leden.js': 'leest `careBoekingen[].paid` en `carePakketBoekingen[].paid` -- de eigen collecties van de zorgwereld, niet db.data.boekingen',
+  'server/kern/care/betaaltijd.js': 'leest `careBoekingen[].paid` van een open afspraak om een verlopen tijdslot vrij te geven -- de eigen collectie van de zorgwereld, niet db.data.boekingen',
   'server/kern/care/pakketbetaal.js': 'leest en zet `carePakketBoekingen[].paid` en `careBoekingen[].paid` -- de eigen collecties van de zorgwereld, niet db.data.boekingen',
   'server/kern/care/zaak.js': 'idem: de zorgagenda van de zaak leest `careBoekingen`, een eigen collectie zonder terugstortweg',
   'public/apps/app-main/app-main-13.js': 'toont de betaalstand van de eigen zorgafspraken (`/care/mijn`, careBoekingen), geen db.data.boekingen',

@@ -156,3 +156,12 @@ test('de maandafrekening telt inhouding en teruggave bij elkaar', async () => {
   assert.equal(w.rek.commissieMaand('Z', '2026-11').totaalCenten, 1210, 'een afgesloten maand verandert niet');
   assert.equal(w.rek.commissieMaand('Z', '2026-12').totaalCenten, -605);
 });
+
+test('het ledenvoordeel is korting van de zaak: de commissie telt alleen wat het lid betaalde', async () => {
+  const lv = require('../server/kern/ledenvoordeel'), zaak = { settings: { ledenvoordeelPct: 10 } };
+  const prijs = lv.prijsVoorLid(zaak, 121);
+  const w = huis(), o = w.bestel({ customerTier: 'guest', items: [{ price: prijs, qty: 1, tarief: 21 }], total: prijs, ...lv.merk(zaak, 121, prijs) });
+  await w.rek.verrekenCommissie();
+  assert.equal(o.ledenvoordeel.centen, 1210);
+  assert.deepEqual([o.verkoopcommissie.verkoopCenten, o.verkoopcommissie.commissieCenten], [10890, 450], '5% over 90 euro zonder btw, niet over 100');
+});

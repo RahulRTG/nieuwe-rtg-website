@@ -99,7 +99,7 @@ module.exports = ({ crypto, save, findSupplier, bewerkCollectie, bonnen, bonErbi
     return sluit(s, vast, p.van, code);
   }
 
-  /* De gewone kassa bewaart maar een paar honderd bonnen: viel deze er intussen af, dan komt hij terug. */
+  /* De bonlade heeft een grens (../kassa/bonlade.js): viel deze er intussen af, dan komt hij terug. */
   const bonNu = (s, vast) => bonVan(s, vast.id) || (bonErbij(s.code, kopie(vast)), bonVan(s, vast.id));
   function terug(s, vast) { if (bonNu(s, vast).betaling) verkoopTerug(findSupplier(s.code), { id: vast.id }); }
   async function sluit(s, vast, van, code) {

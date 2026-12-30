@@ -1,0 +1,26 @@
+/* Het bouwdoek (shared/bouwdoek*.js): wat er tijdens het bewerken om de blokken heen staat.
+   De blokken zelf houden de vorm die de bezoeker ziet (webblok.css). De knoppen staan er
+   altijd en worden alleen helderder: met een vinger of toetsenbord bestaat er geen hover. */
+@layer rtg.component {
+  .ds-bouwdoek [draggable="true"] { position: relative; min-block-size: 3.5rem; outline: 1px dashed transparent; }
+  .ds-bouwdoek [draggable="true"]:is(:hover, :focus-within) { outline-color: var(--ds-lijnkleur); }
+  .ds-bouwdoek .sleep { opacity: .5; }
+  .ds-bouwdoek .dim { opacity: .4; }
+  .ds-bouwdoek .bew { cursor: text; }
+  .ds-bouwdoek .bew:is(:hover, :focus) { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
+  .ds-bouwdoek [draggable="true"] img { cursor: pointer; }
+  .ds-bouwdoek .bwbalk { position: absolute; inset-block-start: var(--ds-ruimte-1); inset-inline-end: var(--ds-ruimte-1); z-index: 3; display: flex; gap: var(--ds-ruimte-1); padding: var(--ds-ruimte-1); border: 1px solid var(--ds-lijnkleur); background: var(--ds-oppervlak-sterk); opacity: .72; }
+  .ds-bouwdoek [draggable="true"]:is(:hover, :focus-within) > .bwbalk { opacity: 1; }
+  .ds-bouwdoek .bwbalk button { display: grid; place-items: center; inline-size: 2rem; min-inline-size: 0; block-size: 2rem; min-block-size: 0; margin: 0; padding: 0; border: 1px solid var(--ds-lijnkleur); border-radius: 0; background: var(--ds-oppervlak); color: var(--ds-inkt); font: 400 var(--ds-maat-klein)/1 var(--ds-letter-tekst); cursor: pointer; }
+  .ds-bouwdoek .bwbalk button.aan { border-color: var(--ds-accent); }
+  .ds-bouwdoek .bwbalk button.weg:hover { background: var(--ds-accent); color: var(--ds-accent-inkt); }
+  .ds-bouwdoek .bwbalk button:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
+  .ds-bouwdoek .vlabel { position: absolute; inset-block-start: var(--ds-ruimte-1); inset-inline-start: var(--ds-ruimte-1); z-index: 3; padding-inline: var(--ds-ruimte-2); border: 1px solid var(--ds-lijnkleur); background: var(--ds-oppervlak-sterk); color: var(--ds-inkt); font: 400 var(--ds-maat-meta)/1.8 var(--ds-letter-tekst); }
+  .ds-bouwdoek .leegdoek { padding-block: var(--ds-ruimte-16); padding-inline: var(--ds-ruimte-6); text-align: center; }
+  .ds-bouwdoek-keuze, .ds-bouwdoek-beelden { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: var(--ds-ruimte-2); }
+  .ds-bouwdoek-keuze button { min-block-size: var(--ds-doel); padding: var(--ds-ruimte-3) var(--ds-ruimte-2); border: 1px solid var(--ds-lijnkleur); border-radius: 0; background: var(--ds-oppervlak); color: var(--ds-inkt); font: 400 var(--ds-maat-klein)/1.4 var(--ds-letter-tekst); text-align: center; cursor: pointer; }
+  .ds-bouwdoek-keuze .k { display: block; font-size: var(--ds-maat-meta); color: var(--ds-inkt-zacht); }
+  .ds-bouwdoek-beelden button { padding: 0; border: 2px solid var(--ds-lijnkleur); border-radius: 0; overflow: hidden; background: none; cursor: pointer; }
+  .ds-bouwdoek-beelden img { display: block; inline-size: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .ds-bouwdoek-keuze button:hover, .ds-bouwdoek-beelden button:hover { border-color: var(--ds-accent); }
+}

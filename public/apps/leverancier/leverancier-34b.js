@@ -2,7 +2,6 @@
   let fact = null, factAiAntwoord = '';   // het laatste AI-antwoord blijft staan over herbouw heen
   async function laadFacturen(){
     if (!API.live) return;
-    laadPrijsSup();
     try { fact = await API.call('/supplier/facturen/mijn', {}); } catch(e){ fact = { verkocht:[], gekocht:[], stats:{} }; }
     renderFacturen();
   }

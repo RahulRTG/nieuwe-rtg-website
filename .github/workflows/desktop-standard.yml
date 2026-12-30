@@ -29,13 +29,9 @@ jobs:
     # minuten kosten; de kwaliteitsproeven mogen daardoor niet onuitgevoerd
     # worden geannuleerd.
     # Op een koude runner kost installatie circa 13 minuten. De mobiele en
-    # WebKit-proeven daarna circa 8 minuten. De brongebonden Experience-a11y-
-    # producer meet dezelfde inventaris nu in twee fail-closed delen; zijn
-    # contract laat maximaal 60 minuten toe. De interne scan gebruikt die hele
-    # grens: de nulmeting op Node 26.13.0 bereikte 55 minuten zonder oordeel.
-    # De proef of haar norm wordt niet verkleind; de omringende job houdt ruimte
-    # voor installatie, de voorproeven en het bewaren van de bewijsartefacten.
-    timeout-minutes: 90
+    # WebKit-proeven daarna circa 8 minuten. De Experience-proeven draaien in de
+    # job `experience-bewijs` hieronder.
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -63,12 +59,6 @@ jobs:
         run: node --test --test-concurrency=1 test/mobile-content.e2e.js test/pass-startup.e2e.js test/world-palette.e2e.js
         env:
           RTG_TEST_MOTOR: webkit
-      - if: matrix.width == 390
-        name: Living Experience contract en daadwerkelijke pilotproeven
-        run: npm run experience:prove
-      - if: matrix.width == 390
-        name: Volledige Experience-inventaris en bewijscontract
-        run: npm run experience:coverage:check
       - name: Bewaar rapport en schermafbeeldingen
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -78,7 +68,89 @@ jobs:
             artifacts/desktop-standard/
             artifacts/mobile-content/
             artifacts/world-palette/
-            artifacts/experience/
+          if-no-files-found: error
+  experience-a11y:
+    # DE EXPERIENCE-SCAN OP DRIE MACHINES, EEN KEER OORDELEN. Alle drie delen
+    # liepen op een runner. Op een trage machine was dat meer dan de eigen grens
+    # van 58 minuten, en dan werd een PR rood zonder dat er een gebrek was (#836,
+    # 30 december 2026). De schermen, de meting en het oordeel zijn gelijk
+    # gebleven: elk deel levert een ruwe meting met commit, bronhash en CI-ronde,
+    # en `experience-bewijs` hieronder weigert een ontbrekend of vreemd deel.
+    needs: voorbereiding
+    name: Experience-schermmeting deel ${{ matrix.deel }} van 3
+    runs-on: ubuntu-24.04
+    timeout-minutes: 80
+    strategy:
+      fail-fast: false
+      matrix:
+        deel: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version-file: '.nvmrc'
+          cache: npm
+      - run: npm ci
+      - name: Schakel tijdelijk onbereikbare Microsoft apt-bron uit
+        shell: bash
+        run: |
+          for source in /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources; do
+            if [ -f "$source" ]; then
+              sudo mv "$source" "${source}.disabled"
+            fi
+          done
+      - run: node scripts/browserinstall.js
+      - name: Een derde van de schermen meten, zonder oordeel
+        run: node scripts/experience-a11y-deel.js --deel=${{ matrix.deel }}/3 --uit=artifacts/experience/a11y-delen/deel-${{ matrix.deel }}.json
+      - name: De meting van dit deel bewaren
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: experience-a11y-deel-${{ matrix.deel }}
+          path: artifacts/experience/a11y-delen/
+          if-no-files-found: error
+          retention-days: 5
+  experience-bewijs:
+    needs: [voorbereiding, experience-a11y]
+    name: Experience-bewijs over alle schermen
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version-file: '.nvmrc'
+          cache: npm
+      - run: npm ci
+      - name: Schakel tijdelijk onbereikbare Microsoft apt-bron uit
+        shell: bash
+        run: |
+          for source in /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources; do
+            if [ -f "$source" ]; then
+              sudo mv "$source" "${source}.disabled"
+            fi
+          done
+      - run: node scripts/browserinstall.js
+      - name: Volledige Experience-inventaris en bewijscontract
+        run: npm run experience:coverage:check
+      - name: De metingen van de drie delen ophalen
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: experience-a11y-deel-*
+          path: artifacts/experience/a11y-delen
+      - name: Living Experience contract en daadwerkelijke pilotproeven
+        run: npm run experience:prove
+        env:
+          RTG_EXPERIENCE_A11Y_DELEN: artifacts/experience/a11y-delen
+      - name: Bewaar het Experience-rapport
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: experience-bewijs
+          path: artifacts/experience/
           if-no-files-found: error
   webkit-kernroutes:
     needs: voorbereiding

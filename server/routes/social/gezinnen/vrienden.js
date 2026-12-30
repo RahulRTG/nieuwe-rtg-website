@@ -8,7 +8,7 @@ module.exports = (sctx) => {
   const metPosts = (s, berichten) => (berichten || []).map(m => m.post
     ? Object.assign({}, m, { post: dmPost().voorLezer(rtfOnbSess(s), m.post) }) : m);
   const { app, express, db, rtf, onboarding } = kern;
-  const { socialZoek, socialVerbind, ouderVerbind, socialAntwoord, socialConnecties, socialDm, socialDmSend, socialGoedkeur, socialIntrek, socialTeKeuren, snapSturen, snapsVoor, snapOpenen, verhaalPlaatsen, verhalenVoor, verhaalBekijken, dagOpdracht, pinKaart } = kern.sociaalRoutes;
+  const { socialZoek, socialVerbind, ouderVerbind, socialAntwoord, socialConnecties, mijnBlokkades, socialDm, socialDmSend, socialGoedkeur, socialIntrek, socialTeKeuren, snapSturen, snapsVoor, snapOpenen, verhaalPlaatsen, verhalenVoor, verhaalBekijken, dagOpdracht, pinKaart } = kern.sociaalRoutes;
 /* Verplichte onboarding + contract voor RTF-leden: dezelfde platform-scope 'rtg',
    maar met de RTF-handle als sleutel. RTF vraagt standaard de contactgegevens + het
    contract (geen paspoort; dat is voor de reispas). */
@@ -85,7 +85,7 @@ app.post('/api/rtf/social/connections', (req, res) => {
      gevaarlijk is (een vreemde kan er niets mee, zie pinZoek), maar omdat het
      kind er niets mee KAN: verbinden loopt daar hoe dan ook via de ouder. */
   const kinderen = s.beheerder ? rtf.socialProfielen().filter(sp => sp.gezinCode === s.g.code && sp.beschermd).map(sp => ({ handle: sp.handle, codenaam: sp.codenaam, ...pinKaart(sp.handle) })) : [];
-  res.json({ me: s.handle, codename: s.codenaam, kind: s.kind, beschermd: s.beschermd, beheerder: s.beheerder, connections: sc.connections, requests: sc.requests, teKeuren: s.beheerder ? socialTeKeuren(s.g.code) : [], kinderen });
+  res.json({ me: s.handle, codename: s.codenaam, kind: s.kind, beschermd: s.beschermd, beheerder: s.beheerder, connections: sc.connections, requests: sc.requests, blokkades: mijnBlokkades(s.handle), teKeuren: s.beheerder ? socialTeKeuren(s.g.code) : [], kinderen });
 });
 /* Een verzoek dat IK stuurde weer intrekken -- de gezinskant van
    /api/member/connect/intrek. Hij hoort erbij omdat "mijn koppelingen" (LINK.md

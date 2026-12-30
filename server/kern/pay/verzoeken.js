@@ -65,7 +65,7 @@ module.exports = (ctx) => {
       });
   }
   const { verzoekenVoor, overzicht } = require('./verzoeken-beeld')({
-    klompjesKijk, grootboekKijk, rekLid, saldoVan, waarde, walletMax, walletRuimte });
+    klompjesKijk, grootboekKijk, rekLid, saldoVan, waarde, walletMax, walletRuimte, vrijgavePoort: ctx.vrijgavePoort });
   // EEN knop: het Klompje betalen (met autolaad als het saldo tekortschiet)
   /* WELK VERZOEK ER NU WORDT BETAALD. De stand `open` werd gecontroleerd voordat
      er op zorgSaldo() en de boeking werd gewacht, en pas daarna op `betaald`

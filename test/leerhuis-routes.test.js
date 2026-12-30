@@ -184,8 +184,10 @@ test('7. B1 in de schaduw: een echte terugboeking wordt meegelezen en niemand wo
   assert.equal(betaald.body.betaald, 7865);
 
   const voor = (await lees(eig, 'schaduw', { org: 'RTG' })).body.antwoord.routes[0];
+  const pk = require('./kantoorpasskey').kantoorPasskey(BASE), sleutel = await pk.zet(eig, 'Imran');
+  const vinger = await pk.ceremonie(sleutel, '/api/office/pay/factuurcorrectie/opties', { userId, invoiceId: factuur.id }, office);
   const r = await post('/api/office/pay/factuurcorrectie',
-    { userId, invoiceId: factuur.id, grond: 'niet-geleverd', reden: 'schaduwproef' }, office);
+    { userId, invoiceId: factuur.id, grond: 'niet-geleverd', reden: 'schaduwproef', ...vinger }, office);
   assert.equal(r.status, 200, 'de schaduw houdt niemand tegen: ' + JSON.stringify(r.body));
   // de tik valt na het antwoord, op PostgreSQL in een eigen vastlegging
   const na = await wachtOpWaarde(async () => {

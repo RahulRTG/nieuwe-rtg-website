@@ -23,6 +23,7 @@ const BESLUIT = 'naar verhouding van de losse prijzen; afronding bij het hotel (
 
 module.exports = (ctx) => {
   const { opslag: C, nu, save, notify, aanbiederVan, behandelingVan } = ctx;
+  const annuleren = ctx.annuleren || require('./annuleren')(ctx);
 
   function verdeel(pb, pakket, nachtprijs) {
     const a = aanbiederVan(pakket.aanbiederId);
@@ -47,6 +48,9 @@ module.exports = (ctx) => {
     const behandeling = C.kijk('careBoekingen').find(x => x.ref === pb.careRef && x.key === sess.key);
     if (behandeling && behandeling.status === 'geannuleerd' && !(pb.betalingen && pb.betalingen.zorg))
       return { status: 409, error: 'De behandeling van dit pakket is geannuleerd. Er is niets afgeschreven.' };
+    // het zorgdeel ging of gaat terug: dan is dit pakket er niet meer, en betaalt niemand nog het verblijf
+    if (behandeling && behandeling.teruggave && behandeling.teruggave.status !== 'geen')
+      return { status: 409, error: 'De behandeling van dit pakket is geannuleerd en wordt terugbetaald. Boek het verblijf los.' };
     if (!pb.verdeling && Date.now() - Date.parse(pb.at) > 30 * 60000) return { status: 410, error: 'Deze boeking is verlopen. Boek opnieuw.' };
     if (typeof ctx.betaalZaak !== 'function') return { status: 503, error: 'RTG Pay is niet aangesloten; er is niets afgeschreven.' };
     const p = pakketVan(pb.pakketId);
@@ -63,6 +67,10 @@ module.exports = (ctx) => {
     const zorg = await deel('zorg', v.zorgCode, v.zorgCenten);
     if (zorg.error) return zorg;
     pb.betalingen = Object.assign({}, pb.betalingen, { zorg: { boeking: zorg.boeking || null, centen: v.zorgCenten } });
+    save();
+    // geannuleerd terwijl deze betaling liep: het zorgdeel gaat terug en het verblijf wordt niet meer betaald
+    const teruggave = await annuleren.naLateBetaling(pb.careRef);
+    if (teruggave) return { status: 409, error: 'De behandeling is intussen geannuleerd. Wat u net betaalde, krijgt u terug.', teruggave };
     const hotel = v.hotelCenten > 0 ? await deel('hotel', v.hotelCode, v.hotelCenten) : { ok: true, betaaldCenten: 0 };
     if (hotel.error) {
       if (!pb.paid) { pb.status = 'deels-betaald'; save(); }

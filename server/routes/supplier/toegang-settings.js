@@ -9,10 +9,14 @@ module.exports = (kern) => {
   const { app, supplierAuth, managerOnly, ZAAK_OPTIES, LANDEN, save, logActivity,
     broadcastSync, sseToSupplier, shiftSamenvatting, notifySupplier } = kern;
   const G = require('../../kern/geschikt');
+  const ledenvoordeel = require('../../kern/ledenvoordeel');
   const ConnectionPartner = require('../../kern/connection-partner');
 
   app.post('/api/supplier/settings', supplierAuth, (req, res) => {
     if (!managerOnly(req, res)) return;
+    // Eerst keuren, dan pas iets zetten: een geweigerd voordeel verandert niets.
+    const lv = req.body.ledenvoordeelPct == null ? null : ledenvoordeel.keur(req.body.ledenvoordeelPct);
+    if (lv && lv.error) return res.status(400).json({ error: lv.error });
     const st = req.supplier.settings = req.supplier.settings || { ordersOpen: true, reservationsOpen: true };
     const changed = [];
     if (typeof req.body.ordersOpen === 'boolean' && st.ordersOpen !== req.body.ordersOpen) { st.ordersOpen = req.body.ordersOpen; changed.push('bestellingen ' + (st.ordersOpen ? 'open' : 'dicht')); }
@@ -43,6 +47,12 @@ module.exports = (kern) => {
           changed.push(ZAAK_OPTIES[k] + ' ' + (req.body.opties[k] ? 'aan' : 'uit'));
         }
       }
+    }
+    /* Het ledenvoordeel is van de zaak: alleen haar manager zet het, en het gaat
+       van haar eigen prijs af (kern/ledenvoordeel.js). */
+    if (lv && ledenvoordeel.pctVan(req.supplier) !== lv.pct) {
+      st.ledenvoordeelPct = lv.pct;
+      changed.push('het ledenvoordeel op ' + lv.pct + '%');
     }
     // boekhouding: het land bepaalt de tarieven en regels, het uurloon de personeelskosten
     if (typeof req.body.land === 'string' && LANDEN[req.body.land] && st.land !== req.body.land) {

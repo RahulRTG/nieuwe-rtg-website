@@ -193,6 +193,9 @@
 <script src="/shared/objectverwijzing.js" defer></script>
 <script src="/shared/adaptief/vorm.js" defer></script>
 <script src="/shared/adaptief/register.js" defer></script>
+<script src="/shared/adaptief/brug.js" defer></script>
+<script src="/shared/edge/blikveld.js" defer></script>
+<script src="/apps/comm-context.js"></script>
 <script src="/shared/social-intelligence.js" defer></script>
 <script src="/shared/social-intelligence-deck.js" defer></script>
 <script src="/shared/social-intelligence-runtime.js" defer></script>
@@ -246,10 +249,12 @@
       <h1>De mensen<br>dichtbij.</h1>
       <p class="lijst-intro">Berichten, bellen en videobellen vanuit het gesprek dat u al voert.</p>
       <div class="zoekrij rtg-duimeind ds-handelingen--mobiel">
-        <input class="ds-invoer" id="zoek" type="search" placeholder="Zoek in al je gesprekken" aria-label="Zoek in al je gesprekken">
+        <input class="ds-invoer" id="zoek" type="search" placeholder="Zoek in deze levenscontext" aria-label="Zoek in deze levenscontext">
         <button class="ds-knop ds-knop--op-beeld ds-knop--mobiel-breed" id="nieuwBtn" type="button" aria-label="Nieuw gesprek" data-hoofdactie><span aria-hidden="true">+</span><span class="ds-knop__label">Nieuw gesprek</span></button>
       </div>
     </div>
+    <label class="ds-label" for="levenscontext">Levenscontext</label>
+    <select class="ds-invoer" id="levenscontext"><option value="alles">Alles</option></select>
     <nav class="laden" id="laden" aria-label="Soorten gesprekken"></nav>
     <div class="gesprekken" id="gesprekken"></div>
   </section>
@@ -310,14 +315,56 @@
      /api/member/connections aan te roepen, en geen proef over de berichtroutes
      kon er ooit aan koppelen. Zo leest elke telling wat dit scherm werkelijk doet. */
   function api(pad, body) {
+    if (!window.RTGCommContext || !RTGCommContext.sessieActueel()) return Promise.reject(new Error('Uw sessie is veranderd. Open het gesprek opnieuw.'));
+    body = Object.assign({ levenscontext: staat.context }, body || {});
     return fetch(pad, { method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
       body: JSON.stringify(body || {}) })
       .then(function (r) { return r.json().catch(function () { return {}; })
-        .then(function (d) { if (!r.ok) throw new Error(d.error || 'Er ging iets mis.'); return d; }); });
+        .then(function (d) {
+          if (!window.RTGCommContext || !RTGCommContext.sessieActueel())
+            throw new Error('Uw sessie is veranderd. Open het gesprek opnieuw.');
+          if (!d || typeof d !== 'object' || Array.isArray(d)) throw new Error('Het antwoord was onvolledig. Controleer het gesprek opnieuw.');
+          if (!r.ok || d.error || d.ok === false) throw Object.assign(new Error(d.error || 'Er ging iets mis.'), { status: r.status });
+          if (pad === '/api/comm/stuur' && (d.ok !== true || !d.gesprek || d.gesprek.id !== body.id))
+            throw new Error('Geen bevestiging ontvangen. Controleer het gesprek voordat u opnieuw verstuurt.');
+          // Alleen bevestigde bronhandelingen maken de projectie ongeldig.
+          // Concepten, typen en AI-opstellen veranderen geen widgetuitkomst.
+          if (d.ok === true && ['/api/comm/begin', '/api/comm/stuur', '/api/comm/wijzig',
+              '/api/comm/wis', '/api/comm/reactie', '/api/comm/lees', '/api/comm/vlag'].indexOf(pad) !== -1)
+            document.dispatchEvent(new CustomEvent('rtg-widget-changed', { detail: { id: 'comm' } }));
+          return d;
+        }); });
   }
 
-  var staat = { lade: null, gesprekken: [], open: null, gesprek: null, antwoordOp: null, laden: [] };
+  var staat = { context: 'alles', contexten: [], inboxVraag: 0, lade: null, gesprekken: [], open: null, gesprek: null, antwoordOp: null, laden: [] };
+
+  function tekenContexten() {
+    var select = $('#levenscontext');
+    select.textContent = '';
+    staat.contexten.filter(function (c) { return c.id !== 'dating' || staat.context === 'dating'; }).forEach(function (c) {
+      var o = document.createElement('option'); o.value = c.id; o.textContent = c.naam;
+      select.appendChild(o);
+    });
+    select.value = staat.context;
+  }
+  $('#levenscontext').addEventListener('change', async function () {
+    var select = this, gekozen = this.value, vorige = staat.context;
+    clearTimeout(conceptTimer); clearTimeout(zoekTimer);
+    select.disabled = true;
+    try {
+      if (staat.open && staat.gesprek && !staat.gesprek.extern)
+        await api('/api/comm/concept', { id: staat.open, tekst: $('#veld').value, levenscontext: vorige });
+    } catch (e) { select.value = vorige; select.disabled = false; alert(e.message); return; }
+    select.disabled = false;
+    staat.context = gekozen; staat.open = null; staat.gesprek = null; staat.antwoordOp = null;
+    staat.gesprekken = []; staat.lade = null; staat.archief = false;
+    $('#veld').value = ''; $('#zoek').value = ''; $('#bubbels').textContent = '';
+    $('#draad').hidden = true; document.body.setAttribute('data-pane', 'lijst');
+    if (window.RTGCommContext) RTGCommContext.zet(null);
+    if (window.RTGAdaptiveEdgeVisual) RTGAdaptiveEdgeVisual.close();
+    sluitBlad(); tekenInbox(); laadInbox();
+  });
 
   /* ------------------------------------------------------------ de inbox */
   function tekenLaden() {
@@ -358,7 +405,7 @@
     if (!staat.gesprekken.length) {
       if (staat.archief) { n.innerHTML = '<p class="leeg">U heeft geen gesprekken uit de lijst gehaald.</p>'; return; }
       n.innerHTML = RTGLeeg.html({ ey: 'Berichten', titel: 'Nog geen gesprekken in deze la.',
-        wat: 'Wat u hier begint blijft in deze la staan, gescheiden van uw andere gesprekken.',
+        wat: 'Kies een levenscontext voor een nieuw gesprek. Gesprekstypen zijn alleen filters.',
         actie: { tekst: 'Begin een gesprek', doel: '#nieuwBtn' } });
       return;
     }
@@ -381,11 +428,15 @@
   }
 
   function laadInbox() {
+    var vraag = ++staat.inboxVraag, context = staat.context;
     return api('/api/comm/inbox', { lade: staat.lade, archief: !!staat.archief }).then(function (d) {
+      if (vraag !== staat.inboxVraag || context !== staat.context) return;
+      staat.contexten = d.contexten || []; tekenContexten();
       staat.laden = d.laden || [];
       staat.gesprekken = d.gesprekken || [];
       tekenLaden(); tekenInbox();
     }).catch(function (e) {
+      if (vraag !== staat.inboxVraag || context !== staat.context) return;
       $('#gesprekken').innerHTML = '<p class="leeg">' + esc(e.message) + '</p>';
     });
   }
@@ -399,13 +450,15 @@
   var GEEN_ANTWOORD = /^bron:(rahul|overheid)/;
   function open(g) {
     if (g.extern && GEEN_ANTWOORD.test(g.id)) { location.href = g.link || '/apps/app.html'; return; }
+    if (window.RTGCommContext) RTGCommContext.zet(null);
     staat.open = g.id; staat.antwoordOp = null;
     staat.gesprek = null;
+    $('#bubbels').textContent = '';
     $('#veld').value = g.concept || '';
     $('#antwoordop').hidden = true;
     document.body.setAttribute('data-pane', 'draad');
     $('#draad').hidden = false;
-    laadGesprek().then(function () {
+    return laadGesprek().then(function () {
       if (staat.open !== g.id) return;
       var veld = $('#veld');
       /* De echte composer is al aan de ene Edge uitgeleend door
@@ -420,6 +473,7 @@
     var doel = staat.open;
     return api('/api/comm/gesprek', { id: doel }).then(function (d) {
       if (staat.open !== doel) return;
+      if (!d || !d.gesprek || d.gesprek.id !== doel) throw new Error('Dit gesprek is nu niet beschikbaar.');
       staat.gesprek = d.gesprek;
       tekenGesprek(); vulAppMenu();
       /* Een bron houdt zijn eigen leesstand bij (in zijn module, op het moment
@@ -428,12 +482,16 @@
       if (staat.gesprek.extern) return null;
       return api('/api/comm/lees', { id: doel });
     }).then(function () { return laadInbox(); }).catch(function (e) {
-      if (staat.open === doel) $('#bubbels').innerHTML = '<p class="leeg">' + esc(e.message) + '</p>';
+      if (staat.open === doel) {
+        if (window.RTGCommContext) RTGCommContext.zet(null);
+        $('#bubbels').innerHTML = '<p class="leeg">' + esc(e.message) + '</p>';
+      }
     });
   }
 
   function tekenGesprek() {
     var g = staat.gesprek;
+    if (window.RTGCommContext) RTGCommContext.zet(g);
     $('#draadTitel').textContent = g.titel;
     $('#draadSub').textContent = g.typt && g.typt.length ? g.typt.join(', ') + ' typt...'
       : (g.online ? 'online' : (g.aantal > 2 ? g.aantal + ' deelnemers' : 'offline'));
@@ -582,9 +640,9 @@
   veld.addEventListener('input', function () {
     if (!staat.open || (staat.gesprek && staat.gesprek.extern)) return;
     clearTimeout(conceptTimer);
-    var doel = staat.open, tekst = veld.value;
+    var doel = staat.open, tekst = veld.value, context = staat.context;
     conceptTimer = setTimeout(function () {
-      api('/api/comm/concept', { id: doel, tekst: tekst }).catch(function () {});
+      api('/api/comm/concept', { id: doel, tekst: tekst, levenscontext: context }).catch(function () {});
     }, 1200);
   });
 
@@ -726,10 +784,11 @@
   document.querySelectorAll('[data-ai]').forEach(function (b) {
     b.addEventListener('click', function () {
       if (!staat.open) return;
-      var taak = b.getAttribute('data-ai');
+      var taak = b.getAttribute('data-ai'), doel = staat.open, context = staat.context;
       b.disabled = true;
       api('/api/comm/ai', { id: staat.open, taak: taak, wens: taak === 'concept' ? veld.value : '' })
         .then(function (d) {
+          if (staat.open !== doel || staat.context !== context) return;
           if (taak === 'concept') {
             if (d.handmatig && d.werkkaart) {
               blad('<h2>Handmatige antwoordkaart</h2><pre>' + esc(d.werkkaart.tekst || d.werkkaart.beperking || '') +
@@ -761,15 +820,20 @@
           'Voeg iemand toe op codenaam in Vrienden; daarna kun je hier een gesprek beginnen.</p>');
         return;
       }
-      blad('<h2>Nieuw gesprek</h2><p class="uit">Met wie?</p>' + cs.map(function (c) {
+      blad('<h2>Nieuw gesprek</h2><label for="nieuwContext">Levenscontext</label>' +
+        '<select class="ds-invoer" id="nieuwContext">' + staat.contexten.filter(function (c) {
+          return ['prive', 'familie', 'beste-vrienden'].includes(c.id);
+        }).map(function (c) { return '<option value="' + esc(c.id) + '"' +
+          (c.id === staat.context ? ' selected' : '') + '>' + esc(c.naam) + '</option>'; }).join('') +
+        '</select><p class="uit">Met wie?</p>' + cs.map(function (c) {
         return '<button class="contact" data-key="' + esc(c.key) + '">' +
           '<span class="rond s-1ntrtu0">' + esc(initialen(c.codename)) + '</span>' +
           esc(c.codename) + '</button>';
       }).join(''));
       $('#blad').querySelectorAll('[data-key]').forEach(function (b) {
         b.addEventListener('click', function () {
-          api('/api/comm/begin', { met: b.getAttribute('data-key') }).then(function (d2) {
-            sluitBlad();
+          api('/api/comm/begin', { met: b.getAttribute('data-key'), levenscontext: $('#nieuwContext').value }).then(function (d2) {
+            sluitBlad(); staat.context = d2.gesprek.levenscontext.id;
             return laadInbox().then(function () { open(d2.gesprek); });
           }).catch(function (e) { alert(e.message); });
         });
@@ -780,11 +844,12 @@
   /* ------------------------------------------------------------ zoeken */
   var zoekTimer = null;
   $('#zoek').addEventListener('input', function () {
-    var q = $('#zoek').value.trim();
+    var q = $('#zoek').value.trim(), context = staat.context;
     clearTimeout(zoekTimer);
     zoekTimer = setTimeout(function () {
       if (q.length < 2) return laadInbox();
-      api('/api/comm/zoek', { vraag: q }).then(function (d) {
+      api('/api/comm/zoek', { vraag: q, levenscontext: context }).then(function (d) {
+        if (context !== staat.context || q !== $('#zoek').value.trim()) return;
         var n = $('#gesprekken');
         n.textContent = '';
         if (!d.treffers.length) { n.innerHTML = '<p class="leeg">Niets gevonden voor &ldquo;' + esc(q) + '&rdquo;.</p>'; return; }
@@ -809,6 +874,7 @@
   $('#terug').addEventListener('click', function () {
     document.body.setAttribute('data-pane', 'lijst');
     staat.open = null;
+    if (window.RTGCommContext) RTGCommContext.zet(null);
     if (window.RTGAdaptiveEdgeVisual) RTGAdaptiveEdgeVisual.close();
   });
 
@@ -857,9 +923,15 @@
     var q = new URLSearchParams(location.search);
     var gekozen = q.get('gesprek');
     if (gekozen) {
-      var bestaand = staat.gesprekken.find(function (g) { return g.id === gekozen; });
-      if (!bestaand) return Promise.reject(new Error('Dit gesprek is niet beschikbaar in uw inbox.'));
-      open(bestaand); return Promise.resolve();
+      // De bron controleert deelname; een deeplink hangt niet van de inboxlimiet af.
+      return api('/api/comm/gesprek', { id: gekozen, levenscontext: null }).then(function (d) {
+        if (!d.gesprek || d.gesprek.id !== gekozen) throw new Error('Dit gesprek is nu niet beschikbaar.');
+        staat.context = (d.gesprek.levenscontext || { id: 'alles' }).id;
+        return open(d.gesprek);
+      }, function (e) {
+        // Een weigering van de bron; een verbroken verbinding houdt haar eigen melding.
+        throw [400, 403, 404].includes(e.status) ? new Error('Dit gesprek is niet beschikbaar in uw inbox.') : e;
+      });
     }
     var met = q.get('met'), over = q.get('over'), lade = q.get('lade');
     /* ?lade= komt van de wereldschakelaar: kies je daar Business, dan opent de
@@ -888,7 +960,7 @@
       .then(function (d) {
         var c = (d.connections || []).find(function (x) { return x.codename === met; });
         if (!c) throw new Error('Je bent nog niet verbonden met ' + met + '.');
-        return api('/api/comm/begin', { met: c.key });
+        return api('/api/comm/begin', { met: c.key, levenscontext: 'prive' });
       })
       .then(function (d) {
         return laadInbox().then(function () {
@@ -911,12 +983,16 @@
        aanwezig; we zetten onze lijst zodra hij er is. Zonder deze wacht zou de
        eerste RTGAppMenu.zet() in het niets vallen en stond er in het menu
        alleen wat de vondstlaag zelf op het scherm vindt. */
-    laadInbox().then(uitDeWereld).then(openLegeActie).then(function () {
+    var direct = new URLSearchParams(location.search).has('gesprek');
+    (direct ? uitDeWereld() : laadInbox().then(uitDeWereld)).then(openLegeActie).then(function () {
       var pogingen = 0;
       var wacht = setInterval(function () {
         if (window.RTGAppMenu) { clearInterval(wacht); vulAppMenu(); }
         else if (++pogingen > 40) clearInterval(wacht);
       }, 150);
+    }).catch(function (e) {
+      if (window.RTGCommContext) RTGCommContext.zet(null);
+      $('#gesprekken').innerHTML = '<p class="leeg">' + esc(e.message) + '</p>';
     });
   }
 })();
@@ -926,7 +1002,7 @@
    Dit scherm heeft een eigen hoofdactie; de context komt dus van het scherm
    dat hem kent, en niet van de gedeelde runtime. */
 document.addEventListener('DOMContentLoaded', function () {
-  if (window.RTGAdaptief) RTGAdaptief.context({ bron: 'sociaal.comm', titel: 'Berichten', acties: ['sociaal.context'] });
+  if (window.RTGCommContext) RTGCommContext.publiceer();
 }, { once: true });
 </script>
 <script src="/shared/basis.js" defer></script>

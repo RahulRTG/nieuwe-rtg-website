@@ -357,6 +357,9 @@ test('13. de hele keten op een ECHTE server: een lid betaalt een bevestigde reis
        GEEN geld bewegen: wat ontstaat is een teruggaveRECHT dat een mens
        uitvoert (GELD.md). Zou het saldo hier oplopen, dan heeft deze laag geld
        verplaatst en dat is precies wat zij niet mag. */
+    const gedeeld = (await post(srv.base, '/api/office/login', { code: 'RTG-OFFICE' })).body.token;
+    assert.equal((await post(srv.base, '/api/office/reisbureau/terugboeking', { ref, reden: 'met de gedeelde code' }, gedeeld)).status, 403,
+      'de gedeelde kantoorcode laat geen recht op geld achter');
     const zonderReden = await post(srv.base, '/api/office/reisbureau/terugboeking',
       { ref, reden: '' }, otok);
     assert.equal(zonderReden.status >= 400, true,

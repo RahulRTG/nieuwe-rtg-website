@@ -13,7 +13,7 @@
 
 module.exports = (L, hulp) => {
   const { save, band, ondernemingBeeld, ondernemingVerkenning } = hulp;
-  const { rel, deb, cred, con, bel, kas, cap, pij, vrd, klu, tgn, ontw, bst,
+  const { rel, deb, cred, con, bel, kas, cap, pij, vrd, klu, tgn, bdg, ontw, bst,
     regie, wrv, boek, opr, mp, gb } = L;
   /* `eenmaal` om elke ingang die meer lagen samenvoegt: hoort de zaak nog bij
      deze eigenaar, is dan een vraag en geen drie. Wie IN de zaak schrijft, loopt
@@ -31,6 +31,7 @@ module.exports = (L, hulp) => {
       const t = Number.isFinite(nu) ? nu : Date.now();
       return kas.kas(o, deb.debiteuren(o, t), cred.crediteuren(o, t), bel.belasting(o, t), t, dagen);
     }),
+    ondernemingPersoneelsbudgetZet: tenzijVerbroken(bdg.personeelsbudgetZet),
     ondernemingKasSaldo: tenzijVerbroken(kas.kasSaldoZet),
     ondernemingKas13Weken: eenmaal((o, nu) => {
       const t = Number.isFinite(nu) ? nu : Date.now();

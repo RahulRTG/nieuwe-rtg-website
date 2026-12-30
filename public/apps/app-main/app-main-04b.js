@@ -7,20 +7,13 @@
       const attempt = ++passkeyAttempt;
       const controller = new AbortController(); passkeyAbort = controller;
       el('agPasskey').disabled = true;
-      const b2u = s => Uint8Array.from(atob(String(s).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
-      const u2b = buf => btoa(String.fromCharCode.apply(null,new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
       try {
         message(()=>T('access.portal.confirm_on_your_device_that_you_want_to_sign_in','Bevestig op uw apparaat dat u wilt inloggen.'));
         const o = await accessRequest('identity.passkey.challenge',{});
         if (attempt !== passkeyAttempt) return;
-        const pub = o.opties; pub.challenge = b2u(pub.challenge);
-        pub.allowCredentials = (pub.allowCredentials || []).map(c=>Object.assign({},c,{id:b2u(c.id)}));
-        const cred = await navigator.credentials.get({publicKey:pub,signal:controller.signal});
+        const cred = await navigator.credentials.get({publicKey:RTGPasskey.leesOpties(o.opties),signal:controller.signal});
         if (attempt !== passkeyAttempt) return;
-        const antwoord = { id:cred.id,rawId:u2b(cred.rawId),type:cred.type,
-          clientExtensionResults:cred.getClientExtensionResults(),
-          response:{authenticatorData:u2b(cred.response.authenticatorData),clientDataJSON:u2b(cred.response.clientDataJSON),
-            signature:u2b(cred.response.signature),userHandle:cred.response.userHandle?u2b(cred.response.userHandle):null} };
+        const antwoord = RTGPasskey.schrijfAntwoord(cred);
         // Once the signed proof is submitted, do not offer a competing route.
         waiting(true);
         const result = await accessRequest('identity.passkey.verify',{ceremonie:o.ceremonie,antwoord,pasApp:vastePas||undefined});

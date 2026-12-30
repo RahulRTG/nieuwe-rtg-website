@@ -58,7 +58,7 @@ app.post('/api/logout', auth, async (req, res, next) => {
     // De Map kan sinds auth door een externe update herbouwd zijn. De
     // aangeboden credential blijft dezelfde; objectidentiteit is geen sleutel.
     const kop = req.get('authorization') || '';
-    const tok = kop.startsWith('Bearer ') ? kop.slice(7) : null;
+    const tok = req.meldAf || (kop.startsWith('Bearer ') ? kop.slice(7) : null); // meldAf: opzet/lid-auth.js
     if (tok) await forgetSessionDuurzaam(tokenHash(tok));
     // De bestaande staatloze accountintrekking blijft daarnaast vereist.
     if (tok && accounts && typeof accounts.trekIn === 'function') await accounts.trekIn(tok);

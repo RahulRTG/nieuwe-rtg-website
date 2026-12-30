@@ -66,12 +66,13 @@
     if (view) view.setAttribute('aria-busy', 'true');
     try {
       try { careOv = await API.call('/api/care', {}); } catch(e){ careOv = null; }
-      let mijn = [];
-      try { mijn = (await API.call('/api/care/mijn', {})).boekingen || []; } catch(e){}
+      let mijn = [], terug = [];
+      try { const r = await API.call('/api/care/mijn', {}); mijn = r.boekingen || []; terug = r.terug || []; } catch(e){}
       try { carePak = (await API.call('/api/care/pakketten', {})).pakketten || []; } catch(e){ carePak = []; }
       try { carePakMijn = (await API.call('/api/care/pakket/mijn', {})).pakketten || []; } catch(e){ carePakMijn = []; }
-      renderCareMijn(mijn);
+      renderCareMijn(mijn, terug);
       renderCareIntakes();
+      await laadCareKeuzes();
       renderCarePakketten();
       renderCareAanbod();
       await laadVerzorging(); // de kapper en de barbier, apart gehouden van de zorg
@@ -79,9 +80,9 @@
       if (view) view.removeAttribute('aria-busy');
     }
   }
-  function renderCareMijn(mijn){
+  function renderCareMijn(mijn, terug){
     const el = $('#careMijn'); if (!el) return;
-    if (!mijn.length){ el.innerHTML = ''; return; }
+    if (!mijn.length && !terug.length){ el.innerHTML = ''; return; }
     el.innerHTML = '<div style="font-size:0.66rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--soft);margin:0 0 0.5rem;">'+T('care.mijn','Mijn afspraken')+'</div>'+
       mijn.map(b => '<div class="card s-1poinxc">'+
         '<div class="s-1p9m2ch">'+esc(b.aanbiederNaam)+'</div>'+
@@ -90,14 +91,20 @@
           (b.paid ? '<span class="s-muqwc6">'+T('care.betaald','betaald')+'</span>' : '<span class="s-1poh6kx">'+T('care.tebetalen','nog te betalen')+'</span>')+'</div>'+
         '<div style="display:flex;gap:0.4rem;margin-top:0.5rem;">'+
           (b.paid ? '' : '<button class="bz-groot h-flex1" data-care-pay="'+esc(b.ref)+'">'+T('care.betaal','Betaal')+' · '+eur(b.prijs)+'</button>')+
-          '<button class="bz-btn" data-care-annul="'+esc(b.ref)+'">'+T('care.annuleer','Annuleer')+'</button>'+
-        '</div></div>').join('');
+          (b.status === 'nietVerschenen' ? '<span class="soft-sm">'+T('care.gemist','Niet verschenen')+'</span>' : b.status === 'afgerond' ? '<span class="soft-sm">'+T('care.geweest','Afgerond')+'</span>' :
+          '<button class="bz-btn" data-care-annul="'+esc(b.ref)+'">'+T('care.annuleer','Annuleer')+'</button>')+
+        '</div>'+(b.paid && b.status === 'geboekt' ? '<div class="soft-sm h-mt15">'+careGeldZin(b)+'</div>' : '')+'</div>').join('')+careTerugKaart(terug);
     el.querySelectorAll('[data-care-pay]').forEach(x => x.addEventListener('click', async () => {
       try { await API.call('/api/care/betaal', { ref: x.dataset.carePay }); toast(T('care.paytoast','Betaald. Tot uw afspraak.')); laadCare(); }
       catch(e){ toast(e.message); }
     }));
     el.querySelectorAll('[data-care-annul]').forEach(x => x.addEventListener('click', async () => {
-      try { await API.call('/api/care/annuleer', { ref: x.dataset.careAnnul }); toast(T('care.annultoast','Afspraak geannuleerd.')); laadCare(); }
+      const b = mijn.find(m => m.ref === x.dataset.careAnnul);
+      if (b.paid && !confirm(T('care.annulvraag','Deze afspraak annuleren?')+' '+careGeldZin(b))) return;
+      try {
+        const r = await API.call('/api/care/annuleer', { ref: x.dataset.careAnnul });
+        toast(T('care.annultoast','Afspraak geannuleerd.')+(r.teruggave ? ' '+careTerugZin(r.teruggave) : '')); laadCare();
+      }
       catch(e){ toast(e.message); }
     }));
   }

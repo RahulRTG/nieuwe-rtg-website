@@ -21,7 +21,7 @@
       if (sb) sb.addEventListener('click', () => splitsUI(el, o));
     });
 
-    laadPrijsmeldingen();
+    koppelPrijsKnoppen($('#myOrders'), active);
 
     // partners: op afstand tonen en sorteren wanneer we de locatie weten
     const mijnPlek = window.Geo ? Geo.laatste() : null;
@@ -117,9 +117,11 @@
       return '<div class="myorder">' +
         '<div class="r1"><div><div class="nm">' + b.supplierName + '</div><div class="sub2">' + b.service.name + (b.wanneer ? ' · ' + b.wanneer : '') + '</div></div>' +
         '<div class="s-dkemdj"><div class="amt">' + eur(b.price) + '</div><span style="font-size:0.62rem;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;color:' + st[1] + ';">' + st[0] + '</span></div></div>' +
-        (!b.paid ? '<div class="acts"><button class="mo-pay js-bpay" data-bref="' + b.ref + '" data-bamt="' + b.price + '">' + FID_MINI + T('app.paywithfid','Betaal met Face ID') + '</button></div>' : '') +
+        (!b.paid ? '<div class="acts"><button class="mo-pay js-bpay" data-bref="' + b.ref + '" data-bamt="' + b.price + '">' + FID_MINI + T('app.paywithfid','Betaal met Face ID') + '</button></div>' : '<div class="acts">' + prijsKnop(b) + '</div>') +
       '</div>';
     }).join('') : '';
+    koppelPrijsKnoppen(wrap, actief);
+    renderPrijsMeldingen();
     wrap.querySelectorAll('.js-bpay').forEach(k => k.addEventListener('click', () => {
       payWithFaceId(eur(Number(k.dataset.bamt)), async () => {
         await API.call('/booking/pay', { ref: k.dataset.bref });

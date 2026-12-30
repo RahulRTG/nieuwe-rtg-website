@@ -139,6 +139,7 @@
 <script src="/shared/uitvoer.js"></script>
 <script src="/shared/passkey.js"></script>
 <script src="/shared/herbevestig.js"></script>
+<script src="/shared/passkeymaak.js"></script>
 <script src="/shared/zwaarstap.js"></script>
 <script>
 (() => {
@@ -151,71 +152,22 @@
   const zeg = t => { const m = $('#melding'); m.textContent = t; m.classList.add('zien');
     clearTimeout(meldT); meldT = setTimeout(() => m.classList.remove('zien'), 3400); };
 
-  /* ---- base64url <-> bytes: WebAuthn praat binair, de server in tekst ---- */
-  const naarBuf = s => Uint8Array.from(atob(String(s).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
-  const naarB64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-
-  /* ---- registreren: het antwoord van de browser klaarmaken voor de server ---- */
+  /* ---- aanmaken: shared/passkeymaak.js, gedeeld met RTG iD ---- */
   async function maakPasskey() {
-    if (!('credentials' in navigator)) return zeg('Deze browser kent geen passkeys.');
-    /* Een passkey toevoegen vraagt eerst of u het bent: uw wachtwoord, of een
-       vinger op een passkey die er al staat. De server zegt welke weg
-       (herbevestigingNodig + wegen); dit scherm vraagt alleen. */
-    let o = await api('/api/webauthn/registreer/opties');
-    if (o.body.herbevestigingNodig && window.RTGHerbevestig) {
-      const b = await RTGHerbevestig.vraag({ wegen: o.body.wegen, actie: o.body.actie, token,
-        passkey: (o.body.wegen || []).indexOf('passkey') >= 0,
-        uitleg: 'Een passkey toevoegen geeft blijvend toegang tot uw account. Vul daarom eerst uw huidige wachtwoord in.' });
-      if (!b) return;
-      if (b.fout) return zeg(b.fout);
-      o = await api('/api/webauthn/registreer/opties', b);
-    }
-    if (o.body.error) return zeg(o.body.error);
-    const pub = o.body.opties;
-    pub.challenge = naarBuf(pub.challenge);
-    pub.user.id = naarBuf(pub.user.id);
-    pub.excludeCredentials = (pub.excludeCredentials || []).map(c => ({ ...c, id: naarBuf(c.id) }));
-    let cred;
-    try { cred = await navigator.credentials.create({ publicKey: pub }); }
-    catch (e) { return zeg('Afgebroken: ' + e.message); }
-    const antwoord = {
-      id: cred.id, rawId: naarB64(cred.rawId), type: cred.type,
-      clientExtensionResults: cred.getClientExtensionResults(),
-      response: {
-        attestationObject: naarB64(cred.response.attestationObject),
-        clientDataJSON: naarB64(cred.response.clientDataJSON),
-        transports: cred.response.getTransports ? cred.response.getTransports() : []
-      }
-    };
-    const r = await api('/api/webauthn/registreer', { antwoord, naam: $('#bNaam').value });
-    if (r.body.error) return zeg(r.body.error);
+    const r = await RTGPasskeyMaak({ vraag: (route, body) => api('/api/webauthn/' + route, body), token, naam: $('#bNaam').value });
+    if (r.gestopt) return;
+    if (r.fout) return zeg(r.fout);
     $('#bNaam').value = '';
     zeg('Passkey toegevoegd: voortaan logt u in zonder wachtwoord.');
-    toonSleutels(r.body.sleutels);
+    toonSleutels(r.sleutels);
   }
 
   /* ---- inloggen: zelfde dans, andere kant op ---- */
   async function logIn() {
     $('#lStatus').textContent = 'Uw apparaat vraagt nu om uw passkey…';
-    const o = await api('/api/webauthn/opties');
-    if (o.body.error) { $('#lStatus').textContent = ''; return zeg(o.body.error); }
-    const pub = o.body.opties;
-    pub.challenge = naarBuf(pub.challenge);
-    pub.allowCredentials = (pub.allowCredentials || []).map(c => ({ ...c, id: naarBuf(c.id) }));
-    let cred;
-    try { cred = await navigator.credentials.get({ publicKey: pub }); }
-    catch (e) { $('#lStatus').textContent = ''; return zeg('Afgebroken: ' + e.message); }
-    const antwoord = {
-      id: cred.id, rawId: naarB64(cred.rawId), type: cred.type,
-      clientExtensionResults: cred.getClientExtensionResults(),
-      response: {
-        authenticatorData: naarB64(cred.response.authenticatorData),
-        clientDataJSON: naarB64(cred.response.clientDataJSON),
-        signature: naarB64(cred.response.signature),
-        userHandle: cred.response.userHandle ? naarB64(cred.response.userHandle) : null
-      }
-    };
-    const r = await api('/api/webauthn/login', { ceremonie: o.body.ceremonie, antwoord });
+    const bewijs = await RTGPasskey.bevestig(() => api('/api/webauthn/opties').then(x => x.body));
+    if (bewijs.fout) { $('#lStatus').textContent = ''; return zeg(bewijs.fout); }
+    const r = await api('/api/webauthn/login', bewijs);
     if (r.body.error) { $('#lStatus').textContent = ''; return zeg(r.body.error); }
     token = r.body.token;
     try { localStorage.setItem('rtg_member_token', token); } catch (e) {}

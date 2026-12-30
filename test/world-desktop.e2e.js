@@ -169,8 +169,8 @@ test('a widget expands into a real app, preserves input, and delegates controls 
 test('unavailable and forbidden widget data are never rendered as an empty confirmed account', { skip }, async () => {
   const ctx = await context(), page = await ctx.newPage();
   try {
-    for (const status of [503, 403]) {
-      await page.route('**/api/notities/mijn', r => r.fulfill({ status, contentType: 'application/json', body: '{"error":"Unavailable test source"}' }));
+    for (const status of [503, 403, 200]) {
+      await page.route('**/api/notities/mijn', r => r.fulfill({ status, contentType: 'application/json', body: JSON.stringify({ok:false,error:'Unavailable test source',eigen:[],gedeeld:[]}) }));
       await open(page);
       await page.waitForSelector('.wd-favorites [data-widget="notities"] [data-state="' + (status === 403 ? 'locked' : 'error') + '"]');
       assert.equal(await page.locator('.wd-favorites [data-widget="notities"] input[type="checkbox"]').count(), 0);
@@ -183,7 +183,7 @@ test('unavailable and forbidden widget data are never rendered as an empty confi
       }));
       assert.equal(state.minHeight, '0px'); assert.equal(state.content, undefined);
       assert.equal(state.timestamp, 0, 'failed or forbidden reads cannot masquerade as retrieved records');
-      assert.equal(state.retry, status === 503, 'only a failed read offers the existing retry');
+      assert.equal(state.retry, status !== 403, 'only a failed read offers the existing retry');
       await page.unroute('**/api/notities/mijn');
     }
   } finally { await ctx.close(); }
@@ -203,6 +203,50 @@ test('the direct task action opens the original form and a rejected update never
     await frame.locator('#ntTitel').fill('Een echte nieuwe lijst');
     assert.equal(await frame.locator('#ntTitel').inputValue(), 'Een echte nieuwe lijst');
   } finally { await ctx.close(); }
+});
+test('HTTP-200 without a confirmed task revision never checks the task and a reread permits recovery', { skip }, async () => {
+  const ctx=await context(), page=await ctx.newPage();
+  try {
+    for (const answer of [{ok:false},{ok:true},{ok:true,revisie:-1}]) {
+      await page.route('**/api/notities/vink',r=>r.fulfill({json:answer}));await open(page);
+      const check=page.locator('.wd-favorites [data-widget="notities"] input[type="checkbox"]').first();
+      await check.click();await page.waitForSelector('.wd-favorites .wd-widget-warning[role="alert"]');
+      assert.equal(await check.isChecked(),false);
+      assert.equal((await post('/api/notities/mijn')).eigen.find(x=>x.id===note.id).items[0].af,false);
+      await page.unroute('**/api/notities/vink');
+    }
+    await open(page);await page.locator('.wd-favorites [data-widget="notities"] input[type="checkbox"]').first().click();
+    await page.waitForFunction(()=>document.querySelector('.wd-favorites [data-widget="notities"] input[type="checkbox"]')?.checked===true);
+    assert.equal((await post('/api/notities/mijn')).eigen.find(x=>x.id===note.id).items[0].af,true);
+    const source=(await post('/api/notities/mijn')).eigen.find(x=>x.id===note.id);
+    await post('/api/notities/vink',{id:note.id,index:0,af:false,revisie:source.revisie});
+  } finally { await ctx.close(); }
+});
+test('lost task response requires a reread and never resends the already committed action', { skip }, async () => {
+  const ctx=await context(), page=await ctx.newPage();
+  let release, arrived, calls=0;
+  const gate=new Promise(resolve=>{release=resolve;}), started=new Promise(resolve=>{arrived=resolve;});
+  try {
+    await page.route('**/api/notities/vink',async route=>{
+      calls++; arrived(); await gate;
+      await route.fetch(); await route.abort('failed');
+    });
+    await open(page);
+    const check=page.locator('.wd-favorites [data-widget="notities"] input[type="checkbox"]').first();
+    await check.click(); await started;
+    assert.equal(await check.isDisabled(),true,'pending action disables task controls');
+    release(); await page.waitForSelector('.wd-favorites .wd-widget-warning[role="alert"]');
+    assert.equal(await check.isChecked(),false,'a lost answer is not success');
+    assert.equal(await check.isDisabled(),true,'uncertain action cannot be submitted again');
+    assert.equal((await post('/api/notities/mijn')).eigen.find(x=>x.id===note.id).items[0].af,true,'the original write really committed');
+    await page.locator('.wd-favorites [data-widget="notities"]').getByRole('button',{name:'Probeer opnieuw',exact:true}).click();
+    await page.waitForFunction(()=>{const n=document.querySelector('.wd-favorites [data-widget="notities"] input[type="checkbox"]');return n&&n.checked&&!n.disabled;});
+    assert.equal(calls,1,'recovery only reads the source');
+  } finally {
+    release(); await ctx.close();
+    const source=(await post('/api/notities/mijn')).eigen.find(x=>x.id===note.id);
+    if(source.items[0].af) await post('/api/notities/vink',{id:note.id,index:0,af:false,revisie:source.revisie});
+  }
 });
 test('Foundation widgets read the chosen family profile without a paid member account', { skip }, async () => {
   /* Een gezin hangt aan een (gratis, gekeurd) ouderaccount: test/gezinaccount.js.

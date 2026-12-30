@@ -5,7 +5,7 @@ const beurt=()=>new Promise(r=>setImmediate(r));
 function omgeving(){const store=new Map(),calls=[];let n=0;return{store,calls,
  sessionStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)},
  crypto:{randomUUID:()=> 'K'+(++n)},api:(p,b)=>new Promise((resolve,reject)=>calls.push({p,b,resolve,reject}))};}
-function bureau(o){const s=lees('lifestyle.html'),knop={},nodes={'#zK':knop,'#zT':{value:'Taak'},'#zW':{value:''},'#zS':{value:'regulier'},'#zD':{value:'vervoer'},'#zB':{value:'0'}};
+function bureau(o){const s=lees('lifestyle-zaken.js'),knop={},nodes={'#zK':knop,'#zT':{value:'Taak'},'#zW':{value:''},'#zS':{value:'regulier'},'#zD':{value:'vervoer'},'#zB':{value:'0'}};
  const ctx={...o,zaakBedoeling:'',$:k=>nodes[k],meld(){},vZaken(){}};
  const a=s.indexOf("  $('#zK').onclick = async () =>",s.indexOf('async function vZaken'));vm.runInNewContext(s.slice(a,s.indexOf('  const nieuw=document.createElement',a)),ctx);
  return{submit:()=>knop.onclick(),ok:{zaak:{beslissing:{nodig:false}}}};}

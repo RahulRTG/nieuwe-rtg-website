@@ -2,16 +2,15 @@
    onder zijn antwoord (EDGE.md par. 14.4, stap 2).
 
    Dit bestand VERZINT NIETS. Het taakbeeld komt van de server
-   (server/kern/stuur/taakbeeld.js): de stand van elke stap komt uit het
-   beleid of uit een echte uitvoering, en wat het model aanleverde draagt
+   (server/kern/stuur/taakbeeld.js): de planstand komt uit het beleid en aanroepuitkomsten uit de uitvoering, en wat het model aanleverde draagt
    `herkomst: 'model'`. Hier wordt het alleen getekend, en alles als TEKST
    (textContent), nooit als opmaak: een doel of uitkomst komt uit een model.
 
    Wat er staat, in de volgorde waarin een mens het leest:
      - wat Rahul begreep (de vraag, en het scherm als de server dat afleidde);
      - het voorstel, als "Rahul stelt voor" -- nooit als iets dat gebeurd is;
-     - per stap: uitgevoerd, wacht op uw bevestiging, geblokkeerd (met de
-       reden), of beschikbaar;
+     - per planstap: geblokkeerd (met de reden) of beschikbaar;
+     - afzonderlijk: de uitkomst van iedere werkelijke aanroep;
      - de grens: wat hiervan werkelijk is gebeurd.
 
    Levert window.RTGEdgeTaakbeeld.teken(taak, document) -> element of null, en
@@ -81,7 +80,9 @@
      waarheid zijn. */
   function regels(taak) {
     if (!taak) return [];
-    var plan = taak.plan, uit = (taak.uitgevoerd || []).concat(taak.gelezen || [], taak.onbevestigd || []), r = [], b = taak.begrepen || {};
+    var plan = taak.plan, uit = (taak.uitgevoerd || []).concat(taak.gelezen || [], taak.onbevestigd || [],
+      (taak.wachtOpBevestiging || []).map(function (pad) { return { pad: pad, uitkomst: 'WACHT' }; }),
+      (taak.geweigerd || []).map(function (pad) { return { pad: pad, uitkomst: 'GEWEIGERD' }; })), r = [], b = taak.begrepen || {};
     if (!plan && !uit.length && !taak.concept) return [];
     /* Het onderwerp alleen als de vraag erover GAAT; een open aanvraag die bij
        een nieuwe vraag op het scherm staat, wordt niet het onderwerp. */
@@ -98,11 +99,10 @@
       if (!plan.uitvoerbaar && plan.nietUitvoerbaarVoorMens)
         r.push({ cls: 'bezwaar', tekst: plan.nietUitvoerbaarVoorMens });
     }
-    /* Wat werkelijk gebeurde en niet in het plan stond, staat er ook: een
-       uitvoering die je niet ziet, bestaat voor de mens niet. */
-    var inPlan = plan ? (plan.stappen || []).map(function (s) { return s.capability; }) : [];
+    /* Een gelijk pad bewijst geen binding aan een planstap. Toon iedere
+       werkelijke aanroep afzonderlijk, ook bij een plan voor hetzelfde pad. */
     uit.forEach(function (u) {
-      if (inPlan.indexOf(u.pad) < 0) r.push({ cls: 'stap staat-' + String(u.uitkomst || 'onbekend').toLowerCase(),
+      r.push({ cls: 'stap staat-' + String(u.uitkomst || 'onbekend').toLowerCase(),
         tekst: stapTekst({ staat: u.uitkomst }) });
     });
     if (taak.grens) r.push({ cls: 'grens', tekst: taak.grens });

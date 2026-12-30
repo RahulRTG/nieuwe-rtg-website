@@ -116,7 +116,7 @@ async function maak(accounts, org, gegevens, gebruikersync) {
 
   const user = await accounts.createUser({
     email, username: null, password: sso.onbruikbaarWachtwoord(),
-    tier: 'guest', realName: naam, phone: null   // identiteit is geen betaald abonnement
+    tier: 'guest', realName: naam, phone: null, via: 'instelling'   // identiteit is geen betaald abonnement
   });
   if (typeof accounts.setEmailVerified === 'function') accounts.setEmailVerified(user.id);
   /* Vastleggen dat dit account van deze organisatie is. Het subject is hier het

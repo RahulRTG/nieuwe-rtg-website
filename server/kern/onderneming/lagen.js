@@ -11,7 +11,7 @@
 'use strict';
 
 module.exports = (ctx) => {
-  const { db, save, schoon, band, ordersVanZaak, boekingenVanZaak, ondernemerpoort, staffLijst, anthropic, magAi, entiteitVind } = ctx;
+  const { db, save, schoon, band, ordersVanZaak, boekingenVanZaak, ondernemerpoort, staffLijst, anthropic, magAi, entiteitVind, afwezigOp } = ctx;
   /* Elke laag die over de zaak gaat, vraagt haar hier op (./zaakband.js) en
      leest de koppeling niet zelf. */
   const { zaakVan } = band;
@@ -22,7 +22,8 @@ module.exports = (ctx) => {
   const stress = require('./stress')();
   const plan = require('./plan')({ intakeOntbreekt: intake.intakeOntbreekt, save });
   const dag = require('./dagbeeld')({ boekingenVanZaak, ordersVanZaak,
-    intakeOntbreekt: intake.intakeOntbreekt });
+    intakeOntbreekt: intake.intakeOntbreekt,
+    omzetVan: require('./omzetmaand').maakOmzetVan({ db, ordersVanZaak, boekingenVanZaak }) });
   const opr = require('./oprichting')({ save });
   const ek = require('./eersteklant')({ db, zaakVan, ondernemerpoort, boekingenVanZaak, ordersVanZaak });
   const mp = require('./mallprofiel')({ db, zaakVan });
@@ -54,6 +55,9 @@ module.exports = (ctx) => {
      derde bij. `staffLijst` komt van de accountslaag; zonder die lijst blijft
      de zaak-kant leeg in plaats van te gokken. */
   const tgn = require('./toegang')({ db, band, staffLijst, entiteitVind });
+  /* De ploeg van vandaag LEEST het vastgestelde rooster en het verzuim. */
+  const plg = require('./ploeg')({ zaakVan, staffLijst, afwezigOp });
+  const bdg = require('./personeelsbudget')({ save, zaakVan, personeelskosten: ctx.personeelskosten });
   /* De AI-laag: de bedrijfsontwerper en de Mall-bouwer. Hij krijgt de bestaande
      poort (kern/aipoort.js) mee en bouwt die niet na; zonder sleutel valt hij
      terug op een antwoord uit de eigen data. */
@@ -61,5 +65,5 @@ module.exports = (ctx) => {
   const regie = require('./regie')({ db, save });
   const gb = require('./grootboek')({ db, band, bankAfschrift: ctx.bankAfschrift });
 
-  return { intake, kans, sim, stress, plan, dag, opr, ek, mp, boek, rel, deb, cred, con, bel, kas, cap, wrv, pij, vrd, klu, tgn, ontw, regie, gb };
+  return { intake, kans, sim, stress, plan, dag, opr, ek, mp, boek, rel, deb, cred, con, bel, kas, cap, wrv, pij, vrd, klu, tgn, plg, bdg, ontw, regie, gb };
 };

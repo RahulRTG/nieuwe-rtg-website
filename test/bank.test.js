@@ -12,6 +12,10 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { startServer, stop, kantoorKoppelBody, maakBetaaldRtgTestaccount } = require('./helper');
+const { vasteDag } = require('./lib/vaste-dag');
+/* De salarisrun hieronder rekent op de meegeleverde jaargang 2026; zonder vaste dag zakt hij
+   vanaf 1 januari 2027. Zie het besluit in office-payroll-dekking.test.js. */
+const VANDAAG = '2026-06-15', NU = Date.parse(VANDAAG + 'T12:00:00Z');
 const { kantoorPasskey } = require('./kantoorpasskey');
 
 let srv, base, lid, office;
@@ -69,7 +73,7 @@ function ibanGeldig(iban) {
 }
 
 test.before(async () => {
-  srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP, OFFICE_CODE: 'KANTOOR-BANK-1' } });
+  srv = await startServer({ env: { ...vasteDag(VANDAAG), SMTP_URL: '', RTG_DATA_DIR: TMP, OFFICE_CODE: 'KANTOOR-BANK-1' } });
   base = srv.base;
   const l = await (await fetch(base + '/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tier: 'rtg' }) })).json();
   const ov = await api('bank/overzicht', {}, l.token);
@@ -302,13 +306,23 @@ test('krediet: het lid vraagt aan, het kantoor keurt goed en stort, het lid lost
   assert.equal((await kapi('bank/krediet/besluit', { id, akkoord: true }, 'RTG')).body.krediet.status, 'goedgekeurd');
   assert.equal((await api('bank/rekening', { iban }, lid.token)).body.rekening.saldoCenten, 500000, 'de hoofdsom staat op de rekening');
   assert.equal((await api('bank/krediet/aflossing', { id, centen: 100000 }, lid.token)).body.krediet.restCenten, 400000);
+  // niet te storten is niet aan te vragen, en hoofdsom en rente gaan samen of niet
+  assert.equal((await api('bank/krediet/aanvraag', { iban, euro: 1000001, looptijdMnd: 24 }, lid.token)).status, 400);
+  const rek = async () => (await api('bank/rekening', { iban }, lid.token)).body.rekening;
+  const begin = await rek();
+  assert.equal((await api('bank/overboek', { idem: 'proef-' + Math.random(), vanIban: iban, naarIban: lid.iban, centen: begin.saldoCenten + begin.roodLimiet - 90000 }, lid.token)).status, 200);
+  const voor = (await rek()).saldoCenten;
+  assert.equal((await api('bank/krediet/aflossing', { id, centen: 90000 }, lid.token)).status, 402);
+  assert.equal((await rek()).saldoCenten, voor, 'er is niets half geboekt');
+  assert.equal((await api('bank/krediet/aflossing', { id, centen: 60000 }, lid.token)).body.rentebetaaldCenten, 350);
+  assert.equal((await rek()).saldoCenten, voor - 60350);
 });
 
 test('terugkerende betaling + incassoronde, en een zakelijke bulkbetaling', async () => {
   const van = await nieuweRekening('betaal', 60000);
   const naar = await nieuweRekening('spaar', 0);
   await api('bank/terugkerend/zet', { idem: 'proef-' + Math.random(), vanIban: van, naarIban: naar, centen: 10000, interval: 'maand', oms: 'Sparen' }, lid.token);
-  const inc = await metTweedeHand('bank/incasso', { tot: Date.now() + 35 * 86400000 });
+  const inc = await metTweedeHand('bank/incasso', { tot: NU + 35 * 86400000 });
   assert.ok(inc.body.uitgevoerd >= 1, 'de incassoronde voert de vaste betaling uit: ' + JSON.stringify(inc.body).slice(0, 160));
   const a = await nieuweRekening('betaal', 0), b = await nieuweRekening('betaal', 0);
   const bulk = await api('bank/bulk', { idem: 'proef-' + Math.random(), vanIban: van, posten: [{ naarIban: a, centen: 5000 }, { naarIban: b, centen: 8000 }] }, lid.token);
@@ -381,7 +395,7 @@ test('salarisrun uit de klokuren: het voorstel matcht op de lid-koppeling en de 
   const mateo = roster.body.staff.find(x => x.role === 'manager');
   const nora = roster.body.staff.find(x => x.name === 'Nora Prins');
   const mgr = (await api('supplier/login', { code: 'KIKUNOI', staffId: mateo.id, pin: '1234' })).body.token;
-  const nu = new Date();
+  const nu = new Date(NU);
   let inAt = new Date(nu.getTime() - 3 * 3600000);
   const maandStart = new Date(Date.UTC(nu.getUTCFullYear(), nu.getUTCMonth(), 1, 0, 1));
   if (inAt < maandStart) inAt = maandStart;
@@ -427,9 +441,8 @@ test('salarisrun uit de klokuren: het voorstel matcht op de lid-koppeling en de 
      bankbatch. De regels moeten aangemerkt zijn (iemand zegt "deze tarieven
      kloppen"), anders mag er geen definitieve run op. */
   const pak = await oapi('payroll/regels', { land: 'NL' }, 'RTG');
-  // het pakket van vandaag: de loonrun hieronder draait over deze maand
-  const vandaag = new Date().toISOString().slice(0, 10);
-  const versie = ((pak.body.pakketten || []).find(p => p.geldigVan <= vandaag && p.geldigTot >= vandaag) || {}).versie;
+  // het pakket van de vaste dag: de loonrun hieronder draait over die maand
+  const versie = ((pak.body.pakketten || []).find(p => p.geldigVan <= VANDAAG && p.geldigTot >= VANDAAG) || {}).versie;
   assert.ok(versie, 'er is een meegeleverde jaargang: ' + JSON.stringify(pak.body).slice(0, 160));
   /* AANMERKEN IS EEN UITSPRAAK EN GEEN VINKJE. De meegeleverde jaargang meldt
      zelf dat de cijfers niet tegen het Handboek zijn gelegd; hem zomaar
@@ -464,7 +477,7 @@ test('salarisrun uit de klokuren: het voorstel matcht op de lid-koppeling en de 
     vanaf: '2026-01-01', soort: 'oproep', betaling: 'maand', uurloonCenten: 1800, urenPerWeek: 12, functie: 'Bediening' }, 'RTG');
   assert.equal(contract.status, 200, 'Nora heeft een contract: ' + JSON.stringify(contract.body).slice(0, 160));
 
-  const periode = new Date().toISOString().slice(0, 7);
+  const periode = VANDAAG.slice(0, 7);
   const open = await oapi('payroll/run/open', { code: 'KIKUNOI', periode }, 'RTG');
   assert.equal(open.status, 200, 'de loonrun opent op dezelfde geklokte uren: ' + JSON.stringify(open.body).slice(0, 200));
   const runId = open.body.run.id;

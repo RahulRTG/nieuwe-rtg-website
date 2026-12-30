@@ -24,6 +24,7 @@ module.exports = (actx) => {
 require('./dienst-fluister')({ app, accounts, supplierAuth, fluister, stuurLus });
 // de klok, de pauze en de aanwezigheid: zie de kop hierboven
 require('./dienst-klok')(actx);
+require('./dienst-beter')(actx); // een ziekmelding afsluiten
 const dienstOpslag = require('../../kern/dienst-opslag')({ db }); // het verlof van de zaak
 
 app.post('/api/staff/mine', supplierAuth, (req, res) => {
@@ -68,6 +69,9 @@ app.post('/api/staff/leave/request', supplierAuth, (req, res) => {
   if (soort === 'verlof' && schoon(req.body.reden, 140))
     return res.status(422).json({ error: 'Voor verlof is geen reden nodig, en die wordt ook niet bewaard. Vraag het aan zonder toelichting.' });
   const lijst = dienstOpslag.verlof(req.supplier.code);
+  // een lopende ziekmelding is er een: een tweede zou een tweede open einde maken
+  if (soort === 'ziek' && lijst.some(v => v.staffId === req.actor.staffId && v.soort === 'ziek' && !v.tot))
+    return res.status(409).json({ error: 'Je staat al ziek gemeld. Meld je eerst beter.' });
   const entry = {
     id: crypto.randomBytes(4).toString('hex'),
     staffId: req.actor.staffId, name: req.actor.name, soort,

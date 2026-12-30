@@ -1,23 +1,23 @@
 {
   "stempel": {
-    "op": "2026-12-30T07:56:32.597Z",
-    "commit": "ba20433ed",
+    "op": "2026-12-30T14:26:00.159Z",
+    "commit": "27681a5d7",
     "boomVuil": false,
-    "boomAnders": 11,
+    "boomAnders": 7,
     "instrument": "scripts/gastsplitsing.js",
-    "node": "v22.24.0"
+    "node": "v24.24.0"
   },
   "graad": "vermoed",
   "grens": "Lexicaal ingedeeld. Dit zegt NIET of een gratis account er werkelijk langs komt (dat meet npm run doelgroepbereik, met een echte gratis-accountsessie), en NIET of een deur voor een gratis account open hoort te staan -- dat is een productvraag (SAMENLEVING.md, de verklaring van de bodem). `leden` is geen fout: het woord is dubbelzinnig omdat een Community-lid ook lid heet. Een toets die het onderscheid via een andere poort maakt dan account of idGeverifieerd, telt hier als weigering.",
   "uitleg": "Per plek in server/ die op de gast toetst: maakt de code het onderscheid tussen bezoeker en gratis account, en wat zegt de weigering dat er nodig is. account-belofte = de tekst zegt dat een account of profiel volstaat, terwijl de code ook het gratis account weigert.",
   "gemeten": {
-    "bestanden": 132,
-    "plekken": 142,
+    "bestanden": 130,
+    "plekken": 140,
     "perSoort": {
       "vertakt": 28,
       "onderscheidt": 35,
       "pas-eis": 12,
-      "leden": 66,
+      "leden": 64,
       "anders": 1
     },
     "tegenspraak": 0
@@ -45,12 +45,12 @@
       "zegt": null
     },
     {
-      "plek": "server/kern/care/leden.js:39",
+      "plek": "server/kern/care/leden.js:43",
       "soort": "pas-eis",
       "zegt": "Boeken kan alleen met een lidmaatschap."
     },
     {
-      "plek": "server/kern/care/zaak.js:111",
+      "plek": "server/kern/care/zaak.js:116",
       "soort": "pas-eis",
       "zegt": "Boeken kan alleen met een lidmaatschap."
     },
@@ -70,7 +70,7 @@
       "zegt": null
     },
     {
-      "plek": "server/kern/fluister/betalen.js:14",
+      "plek": "server/kern/fluister/betalen.js:15",
       "soort": "pas-eis",
       "zegt": "Bestellen via mij kan alleen met een lidmaatschap; als gast kan het via de Bestellen-tab."
     },
@@ -115,12 +115,12 @@
       "zegt": null
     },
     {
-      "plek": "server/kern/lidacties.js:32",
+      "plek": "server/kern/lidacties.js:33",
       "soort": "vertakt",
       "zegt": null
     },
     {
-      "plek": "server/kern/lidacties/bestellen.js:99",
+      "plek": "server/kern/lidacties/bestellen.js:91",
       "soort": "vertakt",
       "zegt": null
     },
@@ -155,7 +155,7 @@
       "zegt": null
     },
     {
-      "plek": "server/kern/salon/zichtbaarheid.js:30",
+      "plek": "server/kern/salon/zichtbaarheid.js:31",
       "soort": "vertakt",
       "zegt": null
     },
@@ -180,7 +180,7 @@
       "zegt": null
     },
     {
-      "plek": "server/opzet/lid-auth.js:82",
+      "plek": "server/opzet/lid-auth.js:87",
       "soort": "onderscheidt",
       "zegt": null
     },
@@ -345,12 +345,12 @@
       "zegt": null
     },
     {
-      "plek": "server/routes/member/boeken.js:17",
+      "plek": "server/routes/member/boeken.js:18",
       "soort": "leden",
       "zegt": "Alleen voor leden."
     },
     {
-      "plek": "server/routes/member/boeken.js:100",
+      "plek": "server/routes/member/boeken.js:102",
       "soort": "onderscheidt",
       "zegt": null
     },
@@ -410,11 +410,6 @@
       "zegt": "Alleen voor leden."
     },
     {
-      "plek": "server/routes/member/herstelkanaal.js:38",
-      "soort": "leden",
-      "zegt": "Alleen voor leden."
-    },
-    {
       "plek": "server/routes/member/kopen.js:18",
       "soort": "leden",
       "zegt": "Rechtstreeks betalen is voor leden."
@@ -445,12 +440,12 @@
       "zegt": "Alleen voor leden."
     },
     {
-      "plek": "server/routes/member/persoonlijk-care.js:55",
+      "plek": "server/routes/member/persoonlijk-care.js:56",
       "soort": "leden",
       "zegt": "Alleen voor leden."
     },
     {
-      "plek": "server/routes/member/persoonlijk-care.js:71",
+      "plek": "server/routes/member/persoonlijk-care.js:72",
       "soort": "leden",
       "zegt": "Alleen voor leden."
     },
@@ -470,12 +465,7 @@
       "zegt": "Alleen voor leden."
     },
     {
-      "plek": "server/routes/member/prijsgarantie.js:63",
-      "soort": "leden",
-      "zegt": "De ledenprijsgarantie is er voor leden."
-    },
-    {
-      "plek": "server/routes/member/privacy.js:38",
+      "plek": "server/routes/member/privacy.js:39",
       "soort": "onderscheidt",
       "zegt": null
     },
@@ -725,12 +715,12 @@
       "zegt": null
     },
     {
-      "plek": "server/server.js:669",
+      "plek": "server/server.js:665",
       "soort": "onderscheidt",
       "zegt": null
     },
     {
-      "plek": "server/server.js:695",
+      "plek": "server/server.js:691",
       "soort": "vertakt",
       "zegt": null
     }

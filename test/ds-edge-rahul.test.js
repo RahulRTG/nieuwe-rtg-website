@@ -12,7 +12,7 @@ function maak({ token = 'test-lid', hook } = {}) {
   let tokenLezingen = 0;
   function el(tag, klasse, attrs = {}) {
     return {
-      tag, klasse, attrs, kinderen: [], events: {}, value: '',
+      tag, klasse, attrs, kinderen: [], events: {}, value: '', isConnected: true,
       appendChild(child) { this.kinderen.push(child); return child; },
       addEventListener(naam, fn) { this.events[naam] = fn; },
       setAttribute(naam, waarde) { this.attrs[naam] = waarde; },
@@ -105,7 +105,7 @@ test('zonder gedeelde Rahul-bediening blijft het bestaande ledencontract intact'
   assert.equal(opties.method, 'POST');
   assert.equal(opties.headers.Authorization, 'Bearer test-lid');
   assert.deepEqual(JSON.parse(opties.body), { q: 'Bekijk mijn aanvraag', context });
-  assert.equal(ui.bladen[0].inhoud.textContent, 'Bestaand ledenantwoord');
+  assert.equal(ui.bladen[0].inhoud.kinderen[0].textContent, 'Bestaand ledenantwoord');
 });
 
 test('anonieme of lege vragen starten geen transport', async () => {
@@ -117,6 +117,17 @@ test('anonieme of lege vragen starten geen transport', async () => {
   assert.equal(ui.verzoeken.length, 0);
   assert.match(ui.bladen[0].inhoud.kinderen[0].textContent, /Log in/);
   assert.equal(ui.bladen[0].inhoud.kinderen[1].regels[0].href, '/apps/app.html');
+});
+test('een laat antwoord hoort niet bij een inmiddels ander widgetwerkstuk', async () => {
+  const ui = maak(); let id = 'reis-a', concepten = 0;
+  ui.window.RTGEdgeRahulzicht = { lees: () => ({ context: { verwijzingen: [{ soort: 'reisboek', id }] } }) };
+  ui.window.RTGEdgeConcepthost = { toon: () => concepten++ };
+  ui.verstuur('Wat staat er in deze voorbereiding?');
+  id = 'reis-b';
+  await afgehandeld();
+  assert.equal(JSON.parse(ui.verzoeken[0].opties.body).context.verwijzingen[0].id, 'reis-a');
+  assert.match(ui.bladen[0].inhoud.kinderen[0].textContent, /selectie is veranderd/);
+  assert.equal(concepten, 0);
 });
 
 // Geen vriendelijker hookstub: voer ook de bestaande Rahul-tab zelf uit,
@@ -143,7 +154,7 @@ function echteRahul({ soort = 'supplier', crypto = require('node:crypto').webcry
     return { getItem: k => map.get(k) || null, setItem: (k, v) => map.set(k, v), removeItem: k => map.delete(k) };
   }
   const document = {
-    body: node(), head: node(), createElement: () => node(), getElementById: () => null, addEventListener() {},
+    body: node(), head: node(), createElement: () => node(), getElementById: () => null, addEventListener() {}, dispatchEvent() {},
     querySelector: k => k === '.wk-tabs' ? host : null,
     /* De schil zoekt haar plek met querySelectorAll, om tabs van de Edge zelf over te slaan. */
     querySelectorAll: k => k === '.wk-tabs' ? [Object.assign(host, { closest: () => null })] : []
@@ -152,7 +163,7 @@ function echteRahul({ soort = 'supplier', crypto = require('node:crypto').webcry
   const context = { app: 'Werkblad', deel: 'Aanvraag', verwijzingen: [{ soort: 'aanvraag', id: '123' }] };
   const env = {
     document, localStorage: opslag(tokenData), sessionStorage: opslag(),
-    crypto, TextEncoder,
+    crypto, TextEncoder, CustomEvent,
     addEventListener() {}, setTimeout: fn => timers ? timers.push(fn) : fn(),
     RTGRahulSession: require('../public/shared/rahul-tab/session'),
     RTGRahulTabHelpers: { tekst: x => String(x), context: () => context, suggesties: () => [],

@@ -46,6 +46,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { startServer, stop, vrijePoort, kantoorAlsPersoon } = require('./helper');
+const { vasteDag } = require('./lib/vaste-dag');
 
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-officepayroll-'));
 const OFFICE_CODE = 'KANTOOR-DEKKING-1';
@@ -53,6 +54,10 @@ const ZAAK = 'MERIDIAAN';          // Meridiaan Toren: de NL-zaak uit de demo
 const ANDERE_ZAAK = 'SAROCA';      // een zaak in Spanje, om te scheiden
 const MANAGER = 99;                // Evi van Dalen, gebouwmanager bij MERIDIAAN
 const PERIODE = '2026-03';
+/* Besluit van de eigenaar (30 december 2026): deze toets draait op een vaste dag. Hij
+   gaat over de meegeleverde jaargangen en zakte rond de jaarwisseling op elke tak. Dat een
+   jaargang afloopt zonder opvolger, meldt het kantoor zelf (/api/office/payroll/verval). */
+const VANDAAG = '2026-06-15';
 
 let srv, base, gedeeld, eigenaar;
 // wat de ene toets vastlegt en de volgende terugleest
@@ -83,7 +88,7 @@ const DEUREN = [
 ];
 
 test.before(async () => {
-  srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP, OFFICE_CODE } });
+  srv = await startServer({ env: { ...vasteDag(VANDAAG), SMTP_URL: '', RTG_DATA_DIR: TMP, OFFICE_CODE } });
   base = srv.base;
   gedeeld = (await api('/api/office/login', { code: OFFICE_CODE })).body.token;
   assert.ok(gedeeld, 'de gedeelde kantoorcode geeft een backoffice-sessie');
@@ -296,10 +301,9 @@ test('een jaargang die afloopt zonder opvolger wordt vooruit gemeld, en niet eer
   /* De laatste jaargang telt, niet die van vandaag: rond de jaarwisseling ligt de
      opvolger er al en is het einde van de lopende dus geen gat. */
   const dag = (s) => new Date(s + 'T00:00:00Z').getTime();
-  const vandaag = new Date().toISOString().slice(0, 10);
   const laatste = (await api('/api/office/payroll/regels', { land: 'NL' }, gedeeld)).body.pakketten
     .reduce((a, b) => (b.geldigTot > a.geldigTot ? b : a));
-  const dagenTot = Math.round((dag(laatste.geldigTot) - dag(vandaag)) / 86400000);
+  const dagenTot = Math.round((dag(laatste.geldigTot) - dag(VANDAAG)) / 86400000);
   assert.ok(dagenTot >= 2,
     'deze toets gaat over vooruitkijken; de laatste NL-jaargang loopt tot ' + laatste.geldigTot +
     ' en dat is al (bijna) voorbij -- er hoort een nieuwe jaargang te liggen');

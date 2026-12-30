@@ -109,9 +109,8 @@ module.exports = (b) => {
     let toegepast = 0;
     const fouten = [];
     for (const w of wijz) {
-      if (w.soort === 'pasprijs' || w.soort === 'korting' || w.soort === 'commissie') {
+      if (w.soort === 'pasprijs' || w.soort === 'commissie') {
         const doe = w.soort === 'pasprijs' ? geldInstellingen.pasprijsZet({ pas: w.pas, euro: w.euro })
-          : w.soort === 'korting' ? geldInstellingen.kortingZet({ genre: w.genre, pct: w.pct })
           : geldInstellingen.commissieZet(w.code ? { code: w.code, pct: w.pct } : { genre: w.genre, pct: w.pct });
         if (doe && doe.ok) toegepast++; else fouten.push(w.naam + ': ' + ((doe && doe.error) || 'mislukt'));
         continue;

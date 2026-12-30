@@ -38,7 +38,7 @@ const CONTRACTEN = {
   },
 
   'POST /api/office/pay/factuurcorrectie': {
-    mutatieId: 'pay.factuur.correctie', herkomst: 'mens', toegang: { klasse: 'AUTHENTICATED' }, semantiek: s('idempotent'), stand: 'PROTECTED', afgetekend: AFGETEKEND,
+    mutatieId: 'pay.factuur.correctie', herkomst: 'mens', toegang: { klasse: 'AUTHENTICATED', deur: 'kluisAuth' }, semantiek: s('idempotent'), stand: 'PROTECTED', afgetekend: AFGETEKEND,
     waarom: 'DE TERUGWEG VAN /api/pay/saldo, en hij draagt TWEE sloten die verschillend werk doen. ' +
       '(1) Een toestandscontrole: staat er al een regel in `inv.correcties`, dan komt er geen ' +
       'tweede bij en het antwoord meldt `herhaald`. (2) Een DETERMINISTISCHE idem-sleutel richting ' +
@@ -50,7 +50,7 @@ const CONTRACTEN = {
       'sleutel niet-deterministisch werd gemaakt boekte hij dubbel -- 15865 in plaats van 8000 cent. ' +
       'Het toestandsslot bewaakt dus het REGISTER en de sleutel bewaakt de EURO.',
     watErMoetKomen: null,
-    bewijs: { gemeten: 'PROTECTED: een tweede aanroep verplaatst nul waarde, gemeten op de wallet van het lid tegen een echte server (test/factuurcorrectie.test.js, toets 7), met twee mutaties die de twee sloten los aantonen',
+    bewijs: { gemeten: 'PROTECTED: een tweede aanroep verplaatst nul waarde, gemeten op de wallet van het lid tegen een echte server (test/factuurcorrectie.test.js, toets 7), met twee mutaties die de twee sloten los aantonen; op 2026-12-29 opnieuw, met passkey, eigen-factuurverbod en tweede handtekening (toets 12 en 13)',
       instrument: 'test/factuurcorrectie.test.js', op: '2026-09-12' }
   },
 };

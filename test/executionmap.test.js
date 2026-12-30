@@ -233,3 +233,12 @@ test('8. elke rij die ONBEPAALD zegt, zegt ook waarom', () => {
     if (c.bewijs === 'ONBEPAALD') assert.ok(c.bewijsReden, c.pad + ': bewijs ONBEPAALD zonder reden');
   }
 });
+
+
+test('de uitvoeringskaart neemt alle beleidsrollen mee, inclusief kantoorlezers', () => {
+  const { LEZEN } = require('../server/kern/stuur/beleid');
+  assert.deepEqual(ROLLEN, Object.keys(LEZEN));
+  const kantoor = K.capabilities.filter(c => typeof c.bereik === 'object' && c.bereik.office === 'lezen');
+  assert.ok(kantoor.length > 0);
+  for (const c of kantoor) assert.equal(beleidVoor(c.pad, 'office').niveau, 'lezen');
+});

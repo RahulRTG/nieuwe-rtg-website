@@ -47,7 +47,7 @@ const { voer } = require('../../db/achtergrondverzoek');
    voor te staan. */
 const VERLENGVENSTER_DAGEN = 45;
 
-function maakRonde({ fees, contracten, tegoed, verrekening, commissies, reisteruggaven, allocatie, boekAsync, melden, env, nu }) {
+function maakRonde({ fees, contracten, tegoed, verrekening, commissies, reisteruggaven, allocatie, boekAsync, melden, env, nu, zorgTerug }) {
   const tijd = nu || klok.nu;
   const omgeving = env || process.env;
 
@@ -113,7 +113,7 @@ function maakRonde({ fees, contracten, tegoed, verrekening, commissies, reisteru
   async function verreken() {
     if (!verrekening) return { overgeslagen: 'geen verrekening' };
     const uit = {};
-    uit.ledenvoordeel = await verrekening.verrekenLedenvoordeel({});
+    uit.ledenvoordeel = verrekening.sluitLedenvoordeel();
     uit.prijsgarantie = await verrekening.verrekenPrijsgarantie({});
     /* De sociale afdracht wordt alleen betaalbaar als er een bestemming IS.
        Zonder RTF_IBAN gebeurt hier niets, en dat is precies wat de claim zegt --
@@ -139,6 +139,8 @@ function maakRonde({ fees, contracten, tegoed, verrekening, commissies, reisteru
     await stap('contracten', markeerVerlengbaar);
     await stap('tegoeden', meldTegoeden);
     await stap('verrekening', verreken);
+    // zorgafspraken die op tijd zijn geannuleerd en waarvan de aanbieder te weinig saldo had (kern/care/annuleren.js)
+    if (typeof zorgTerug === 'function') await stap('zorgTerug', zorgTerug);
     /* 5. De commissie op geleverde verkopen, en de teruggave na een terugbetaling. */
     await stap('commissie', () => (commissies ? commissies.verrekenCommissie({}) : { overgeslagen: 'geen commissielaag' }));
     /* 5b. Terugbetalingen van geannuleerde reisonderdelen die nog openstaan. */

@@ -27,7 +27,7 @@ const NOOD_DREMPEL = 3;            // zoveel mislukte eigen-clearings achter elk
 const AUTORISATIE_MS = 10 * 60 * 1000; // de tweede persoon heeft tien minuten
 const normaliseer = require('./stand')({ MODI });
 
-function maakBankregie({ db, save, bijeen }) {
+function maakBankregie({ db, save, bijeen, tegoed = () => ({ centen: 0, rekeningen: 0 }) }) {
   /* BEVESTIGING PAS NA BESLUIT EN UITVOERINGSSPOOR. Een gewone bundel
      stelde JSON-opslag uit: HTTP 200 kon gevolgd worden door een procescrash
      waarna besluit EN audit verdwenen. De kritieke ingresspoort bewaart alleen
@@ -116,15 +116,12 @@ function maakBankregie({ db, save, bijeen }) {
      meedraaien: ./vergunning. Dat is een REGISTRATIE en geen knop -- vandaar
      naast de knop en niet erin. */
   const verg = require('./vergunning')(ctx);
+  /* Wie bewaart het geld van een lid (A, B of C): ./geldmodel. */
+  const model = require('./geldmodel')({ d, kijk, save, tegoed });
   /* De spaarrente, de rood-staan-ruimte en de tarieven: ./instellingen. Wat de
      bank REKENT, naast wat de bank IS. */
   const inst = require('./instellingen')(ctx);
-  const vergunning = verg.vergunning;
-  const partnerRails = verg.partnerRails;
-
-  // de leden-bank live zetten (zichtbaar in de app). Geen clearing-opschaling,
-  // dus geen vier-ogen; wel altijd in het auditlog vanuit de route.
-  function ledenZet({ aan, wie }) { d().ledenAan = aan === true; save(); return { ok: true, ledenAan: d().ledenAan, wie: wie || 'boardroom' }; }
+  const { vergunning, partnerRails } = verg;
 
   function overzicht() {
     const b = kijk();
@@ -132,7 +129,7 @@ function maakBankregie({ db, save, bijeen }) {
       clearing: clearing(), clearingConfig: clearingConfig(), nood: { ...b.nood }, mislukt: b.mislukt,
       autorisatie: aut.pub(b.autorisatie), spaarrenteBp: b.spaarrenteBp, spaarrentePct: b.spaarrenteBp / 100,
       roodLimietCenten: b.roodLimietCenten, tarieven: { ...b.tarieven }, iban: { ...b.iban },
-      plafonds: plafonds(),
+      plafonds: plafonds(), geldmodel: model.geldmodelBeeld(),
       vergunning: vergunning(), partnerRails: partnerRails() };
   }
 
@@ -142,7 +139,8 @@ function maakBankregie({ db, save, bijeen }) {
     bankSpaarrenteBp: spaarrenteBp, bankRoodStandaard: roodLimietStandaard, bankIbanParams: ibanParams, bankTarief: tarief,
     bankVergunning: vergunning, bankPartnerRails: partnerRails,
     bankVergunningZet: verg.vergunningZet, bankPartnerRailZet: verg.partnerRailZet,
-    bankTerugstorting: verg.terugstorting, bankTerugstortingZet: verg.terugstortingZet,
+    bankTerugstorting: model.terugstorting, bankNieuwSaldoDicht: model.nieuwSaldoDicht,
+    bankGeldmodelZet: ({ audit, ...invoer }) => besluit(() => model.geldmodelZet(invoer), audit),
     // de knop, nu via vier-ogen bij het opschalen
     bankModusZet: ({ modus: m, wie, audit }) => besluit(() => aut.aanvraag({ actie: 'modus', modus: m, door: wie }), audit),
     bankDraai: ({ wie, audit } = {}) => besluit(() => aut.aanvraag({ actie: 'draai', door: wie }), audit),
@@ -154,7 +152,7 @@ function maakBankregie({ db, save, bijeen }) {
     bankNoodHerstel: ({ wie, audit } = {}) => besluit(() => nood.noodHerstel({ wie }), audit), bankClearingMislukt: nood.clearingMislukt, bankClearingGelukt: nood.clearingGelukt,
     // leden-bank live
     bankLedenAan: ledenAan,
-    bankLedenZet: ({ aan, wie, audit } = {}) => besluit(() => ledenZet({ aan, wie }), audit),
+    bankLedenZet: ({ aan, wie, audit } = {}) => besluit(() => model.ledenZet({ aan, wie }), audit),
     bankPlafonds: plafonds,
     bankInstellingenZet: ({ audit, ...invoer } = {}) => besluit(() => inst.instellingenZet(invoer), audit),
     bankregieOverzicht: overzicht

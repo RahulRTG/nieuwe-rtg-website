@@ -18,15 +18,17 @@
 'use strict';
 
 const COLLECTIES = new Set([
-  'aandacht', 'algPinHerstel', 'assetWachtlijst', 'berichtVlaggen', 'betaalIdem', 'betaalWaarheid',
-  'bezichtigingen', 'biedingen', 'boekingen', 'campagnes', 'careBoekingen', 'carriereDelen', 'carriereLedger', 'charterLocaties', 'connect',
-  'connectionBlocks', 'connectionCommunication', 'connectionProfileMedia', 'herstel2fa', 'huurLocaties', 'leren',
-  'lifestyle', 'locatieDelen', 'muziek', 'muziekBestanden', 'muziekUitgaven', 'notifications',
-  'officeAntwoorden', 'officeDocs', 'onboarding', 'orders', 'paskamerVerzoeken', 'payIdem', 'payIdemAfdruk', 'posts', 'pulse', 'pushSubs',
-  'pushSubsUser', 'rendezvous', 'reserveringen', 'residentie', 'retailApart', 'rides', 'rtgid', 'salon',
-  'sleutelwoorden', 'splitsen', 'stylingVoorstellen', 'supplierNotifications', 'suppliers',
-  'thuisBoekingen', 'thuisHuizen', 'thuisReviews', 'thuisWens', 'tickets', 'vakReviews',
-  'vastgoedAanbod', 'vonk', 'webauthn', 'webauthnSpoor', 'zakelijk', 'zorgInzageStil'
+  'aandacht', 'algPinHerstel', 'assetWachtlijst', 'balieKlachten', 'berichtVlaggen', 'betaalIdem',
+  'betaalWaarheid', 'bezichtigingen', 'biedingen', 'boekingen', 'campagnes', 'careBoekingen', 'carriereDelen',
+  'carriereLedger', 'charterLocaties', 'codekoppelingen', 'connect', 'connectionBlocks',
+  'connectionCommunication', 'connectionProfileMedia', 'groothandelOrders', 'herstel2fa', 'huurLocaties',
+  'leren', 'lifestyle', 'locatieDelen', 'muziek', 'muziekBestanden', 'muziekUitgaven', 'notifications',
+  'officeAntwoorden', 'officeDocs', 'onboarding', 'orders', 'paskamerVerzoeken', 'payIdem', 'payIdemAfdruk',
+  'posts', 'pulse', 'pushSubs', 'pushSubsUser', 'rendezvous', 'reserveringen', 'residentie', 'retailApart',
+  'rides', 'rtgid', 'salon', 'serviceZaken', 'sleutelwoorden', 'splitsen', 'stylingVoorstellen',
+  'supplierNotifications', 'suppliers', 'synergieKopen', 'thuisBoekingen', 'thuisHuizen', 'thuisReviews',
+  'thuisWens', 'tickets', 'vakReviews', 'vastgoedAanbod', 'verkoopDeals', 'vonk', 'webauthn', 'webauthnSpoor',
+  'winkelBestellingen', 'zakelijk', 'zorgInzageStil', 'zorgpolis'
 ]);
 
 module.exports = (db) => function tak(naam) {

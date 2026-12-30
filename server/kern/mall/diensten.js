@@ -4,6 +4,7 @@
    diensten en prijzen; boeken loopt via de bestaande leden-boekroute
    (/api/booking/request), dus op codenaam en met dezelfde betaalregels.
    Krijgt de gedeelde ctx van kern/mall/index.js. */
+const { aanbodVoorLid } = require('../ledenvoordeel');
 module.exports = (ctx) => {
   const { db, verborgen } = ctx;
 
@@ -18,7 +19,7 @@ module.exports = (ctx) => {
   }
 
   function kraam(s, def) {
-    const diensten = (s.services || []).map(d => ({
+    const diensten = aanbodVoorLid(s, s.services || []).map(d => ({
       id: d.id, naam: d.name, uitleg: d.desc || null,
       prijs: Math.max(0, Number(d.price) || 0),
       duurMin: d.duurMin || null, soort: d.soort || 'dienst'

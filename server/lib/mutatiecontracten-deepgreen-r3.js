@@ -77,7 +77,7 @@ const CONTRACTEN = {
   'POST /api/office/asset/fees': contract('office.asset.fees', 'idempotent', 'PROTECTED',
     'test/assets-fee-concurrency.test.js: gelijktijdigheid en opslagweigering; test/assets-fee-workers.pg.test.js: twee workers, retries en herstart',
     'De natuurlijke sleutel ticket plus kalenderjaar bindt de duurzame Pay-boeking. feeJaar en de poolkas worden daarna samen in de bestaande duurzame bundel vastgelegd; een retry kan geen tweede afschrijving of kasboeking maken.',
-    { klasse: 'AUTHENTICATED', deur: 'officeAuth' })
+    { klasse: 'AUTHENTICATED', deur: 'kluisAuth' })
 };
 
 module.exports = { CONTRACTEN };

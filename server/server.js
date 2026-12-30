@@ -285,11 +285,7 @@ function geborenVan(sess) {
   if (sess.tier === 'guest') return null; // anonieme demo-gast heeft geen paspoort
   return (PERSONAS[sess.tier] || {}).geboren || null;
 }
-// de alcoholgrens volgt het land van de zaak (LANDEN staat verderop)
-function alcoholGrensVan(s) {
-  const land = LANDEN[(s.settings && s.settings.land) || 'NL'] || LANDEN.NL;
-  return { grens: land.alcoholLeeftijd || 18, land: land.naam };
-}
+const { alcoholGrensVan } = require('./kern/lidacties/bestelveiligheid');
 
 // sha256(token) -> { tier, key }. In-memory voor snelheid, gespiegeld in
 // db.json zodat ingelogde gebruikers een serverherstart overleven.
@@ -609,12 +605,12 @@ const notities = require('./kern/notities').maakNotities({
    de kern in opzet/kernlaag1.js, en dit staat daarboven. Dezelfde vorm als
    `comm: () => kern.comm` daar. */
 const vertegenwoordiging = require('./kern/vertegenwoordiging').maakVertegenwoordiging({
-  db, save, bijeen, inBundel, crypto, schoon, keyVanCodenaam, codenaamVan,
+  db, notify, save, bijeen, inBundel, crypto, schoon, keyVanCodenaam, codenaamVan,
   volwassen: (handle) => kern.volwassen(handle),
-  /* En de STAND erbij, niet alleen de poort. Het jeugdbestuur moet onderscheid
+  /* En de STAND, niet alleen de poort. Het jeugdbestuur moet onderscheid
      maken tussen "niet volwassen" en "bewezen minderjarig", en dat verschil zit
      in de leeftijdBron: `volwassen()` geeft een boolean, maar een voogd mag
-     alleen meetekenen als de geboortedatum van het DOCUMENT komt. */
+     alleen tekenen als de geboortedatum van het DOCUMENT komt. */
   lidstandVan: require('./kern/betrouwbaarheid').maakLidstand({ accounts }) });
 /* RTG Rugdekking (kern/rugdekking/): het programma waarmee RTG achter een mens
    gaat staan die van zijn talent leeft. Twee soorten die elkaar uitsluiten, en
@@ -882,7 +878,7 @@ const {
 const {
   reserveerTafel, mijnReserveringen, annuleerReservering, beslisReservering,
   tafelplanning, reserveringTafel, reserveringKomst, walkIn, tafelHerstel,
-  annuleerItem, plaatsReview, reviewsVoor, ratingVan, reviewReageer, toggleFavoriet,
+  annuleerItem, stortTerugNaarLid, plaatsReview, reviewsVoor, ratingVan, reviewReageer, toggleFavoriet,
   favorietenVan, isFavoriet, fooiUit, agendaVoor, maakSplits, mijnSplitsen,
   betaalSplits, zetOpWachtlijst, mijnWachtlijst, meldWachtlijst, rsvpAnnuleer, uitjesVergeet,
   puntenVan, verdienPunten, verzilverPunten, pasTegoedToe, herstelTegoed, puntenKoppelPlafond, voorkeurVan, zetVoorkeur
@@ -955,7 +951,7 @@ const {
   mbRoute, mbNeem, mbGps, mbOverhandig, mbRetour, mbMijn, mbVergeet
 } = maakModebezorg({
   db, save, crypto, bewerkCollectie, dataDir: DATA_DIR, findSupplier, accounts, notify, notifySupplier, sseToCustomer,
-  sseToSupplier, sseToOffice, haversine, etaMinutes, leesUploadDataUrl
+  sseToSupplier, sseToOffice, haversine, etaMinutes, leesUploadDataUrl, payVan: () => kern.pay, facturatieVan: () => facturatie
 });
 
 /* De eigen mini-boardroom per zaak (kern/zaak.js): elke leverancier zet zijn
@@ -1090,8 +1086,8 @@ const munten = maakMunten({ db, save, muntbetaal });
 /* Munt en kaart delen dezelfde getoetste factuurafwikkeling. */
 const { maakSettlement } = require('./kern/settlement');
 /* payOplaadAfronden als LATE binding: de betaalkern wordt pas verderop gebouwd
-   (kernlaag), maar deze functie draait pas als er een webhook binnenkomt -- dan
-   staat hij er. Sinds MONEY-012 alleen nog voor oude kaartWachtend-rijen. */
+   (kernlaag); bij een webhook staat hij er. Sinds MONEY-012 alleen nog voor
+   oude kaartWachtend-rijen. */
 const settleFactuur = maakSettlement({ db, save, accounts, fonds, log, dpRegistreerMunt, dpRegistreerBevestigd,
   naAbonnementsbetaling: (ctx) => kern.pasAfgewikkeld(ctx), // met de maandgift erachter (kern/maandgift-haak.js)
   payOplaadAfronden: (a) => (kern.pay && kern.pay.oplaadAfronden ? kern.pay.oplaadAfronden(a) : null),
@@ -1447,7 +1443,7 @@ const kern = {
   ...require('./opzet/gastentoegang')({
     ervaring: {
       reserveerTafel, mijnReserveringen, annuleerReservering, beslisReservering, tafelplanning,
-      tafelHerstel, reserveringTafel, reserveringKomst, walkIn, annuleerItem, plaatsReview, reviewsVoor, ratingVan,
+      tafelHerstel, reserveringTafel, reserveringKomst, walkIn, annuleerItem, stortTerugNaarLid, plaatsReview, reviewsVoor, ratingVan,
       reviewReageer, toggleFavoriet, favorietenVan, isFavoriet, fooiUit, agendaVoor, maakSplits,
       mijnSplitsen, betaalSplits, zetOpWachtlijst, mijnWachtlijst, meldWachtlijst, rsvpAnnuleer, uitjesVergeet, puntenVan,
       verdienPunten, verzilverPunten, pasTegoedToe, herstelTegoed, puntenKoppelPlafond, voorkeurVan,

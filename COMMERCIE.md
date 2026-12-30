@@ -122,7 +122,7 @@ voor een bestaand contract nooit opnieuw de actuele lijstprijs opgehaald.
 | Eén gratis product | afgedwongen; toets 1 |
 | Contractprijs bij het besluit | `kern/aanmeldingen/besluit.js`; accepteren weigert zonder bedrag |
 | Partnervergoeding = 0 | `kern/commercie/vergoeding.js`, `test/commercie.test.js` (1–4) |
-| Ledenvoordeel met vier bedragen | `kern/commercie/subsidie.js`, `test/commercie.test.js` (5–9) |
+| Ledenvoordeel van de zaak zelf | `kern/ledenvoordeel.js`, `test/ledenvoordeel.test.js` |
 | Betaaldienstvergoeding met statussen | `kern/commercie/fee.js`, `test/betaaldienstfee.test.js` (9) |
 | Tarief publiek en live in de voorwaarden | `/api/betaaldiensttarief` |
 
@@ -150,19 +150,12 @@ commercieel het tegenovergestelde. Wie ze allebei "commissie" noemt, kan het
 verschil nooit meer uitleggen. `test/commercie.test.js` toets 3 dwingt af dat
 geen enkele soort over omzet gaat.
 
-### Het ledenvoordeel heeft vier bedragen
+### Het ledenvoordeel is van de zaak
 
-```
-bruto            22,00
-lid betaalt      19,80
-RTG legt bij      2,20
-zaak ontvangt    22,00
-```
-
-met de invariant `lid + RTG === bruto === zaak`. Alle vier worden vastgelegd op
-de transactie, en `subsidie.keur()` rekent ze na op de **opgeslagen** rij — niet
-op een verse berekening. De oude toets controleerde `order.total` en
-`regieKorting`: precies de twee velden die ook kloppen als er niets gebeurt.
+Besluit van de eigenaar, 29 december 2026 (`PRIJZEN.md` par. 4.4): elke zaak
+kiest zelf of en hoeveel korting leden krijgen, en draagt die ook. Het voordeel
+zit in de prijs waarmee een aankoop ontstaat (`kern/ledenvoordeel.js`), dus er is
+geen verplichting van RTG meer en geen tweede bedrag om na te rekenen.
 
 ## 3b. Vier besluiten van 20 augustus 2026
 
@@ -226,7 +219,7 @@ in zit, staat erbij.
 | # | Onderwerp | Staat |
 |---|---|---|
 | 1 | Commissieconflict weg | af — `commercie/vergoeding.js` |
-| 2 | Ledenkorting financieel echt | af — `commercie/subsidie.js` + `commercie/verrekening.js`; de ronde boekt het bedrag aan de zaak |
+| 2 | Ledenkorting financieel echt | af — sinds 29 december 2026 van de zaak zelf, in de prijs verwerkt (`kern/ledenvoordeel.js`) |
 | 3 | Betaaldienst met ledger en recovery | af — `commercie/fee.js`, inclusief herkansingsronde |
 | 4 | Contract Engine + price snapshots | af — `commercie/contract.js` |
 | 5 | Business Lite via capabilities | af — `commercie/capaciteiten.js`; de trede is uitgerold |
@@ -252,7 +245,7 @@ is ook met de hand te trekken via `/api/office/commercie/ronde`:
 | `fees` | mislukte betaaldienstboekingen krijgen hun herkansing |
 | `contracten` | een verbintenis die binnen 45 dagen afloopt wordt VERLENGBAAR, met melding |
 | `tegoeden` | een AI-tegoed dat tegen zijn plafond loopt wordt één keer gemeld |
-| `verrekening` | ledenvoordeel naar de zaak, prijsverschil naar het lid, sociale afdracht betaalbaar |
+| `verrekening` | oud ledenvoordeel afsluiten zonder te boeken, prijsverschil naar het lid, sociale afdracht betaalbaar |
 
 **Twee eigenschappen die de ronde bruikbaar maken.** Ze is *idempotent*: elke
 stap zoekt werk aan de hand van een stand en niet van een tijdstip, dus twee keer

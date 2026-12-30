@@ -5,9 +5,19 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const {create,TTL,MAX}=require('../public/shared/experience-intent');
 const constitution=require('../experience/constitution.json');
 function fixture(){let clock=1000000,seq=0;const mem=new Map();const storage={getItem:k=>mem.get(k),setItem:(k,v)=>mem.set(k,v),removeItem:k=>mem.delete(k)};
- const make=(owner,purpose)=>create({storage,owner:owner.repeat(64),purpose,now:()=>clock,id:()=>String(++seq)});
+ const make=(owner,purpose,instance)=>create({storage,owner:owner.repeat(64),purpose,instance,now:()=>clock,id:()=>String(++seq)});
  return {a:make('a'),make,mem,advance:ms=>clock+=ms};}
 test('de tijdelijke grenzen volgen de grondwet',()=>{assert.equal(TTL,constitution.intent.maxAgeMs);assert.equal(MAX,constitution.intent.maxActive);});
+test('twee widgets hervatten en wissen alleen hun eigen expliciet bewaarde reisvelden',()=>{
+ const f=fixture(),a=f.make('a','travel','widget-a'),b=f.make('a','travel','widget-b');
+ const ra=a.begin({date:'2026-11-02',participants:2}),rb=b.begin({date:'2026-12-02',participants:4});
+ assert.deepEqual(f.make('a','travel').list(),[]);
+ assert.equal(a.list()[0].id,ra.id); assert.equal(b.list()[0].id,rb.id);
+ assert.equal(a.update(rb.id,{participants:9}),null); assert.equal(a.end(rb.id,'FULFILLED'),false);
+ assert.equal(a.end(ra.id,'FULFILLED'),true); assert.equal(b.list()[0].fields.participants,4);
+ a.clear(); assert.equal(b.list()[0].fields.participants,4);
+ assert.throws(()=>f.make('a','travel','arbitrary'),/Invalid widget instance/);
+});
 test('meerdere bedoelingen blijven gescheiden; alleen toegestane expliciete velden worden meegenomen',()=>{
  const f=fixture(),a=f.a.begin({date:'2026-10-03',participants:3,search:'Haarlem',token:'secret',diagnosis:'private'}),b=f.a.begin({participants:2});
  f.a.update(b.id,{participants:4});const rows=f.a.list();assert.equal(rows.find(r=>r.id===a.id).fields.participants,3);
@@ -44,4 +54,17 @@ test('het maximum geldt over alle doelen en een onbekend doel wordt geweigerd',(
  const f=fixture();for(let i=0;i<MAX;i++)f.a.begin({participants:2});
  assert.throws(()=>f.make('a','travel').begin({participants:3}),/Rond eerst/);
  assert.throws(()=>f.make('a','unknown'),/Unknown intent purpose/);
+});
+
+test('bronwerkstuk kiest een expliciete scope; venster-id blijft de standaard', async () => {
+ const {forSession}=require('../public/shared/experience-intent');
+ const mem=new Map(),storage={getItem:k=>mem.get(k),setItem:(k,v)=>mem.set(k,v),removeItem:k=>mem.delete(k)};
+ const win={sessionStorage:storage,crypto:require('node:crypto').webcrypto,frameElement:{dataset:{widgetInstanceScope:'widget-venster'}}};
+ const a=await forSession(win,'token','travel','widget-reisboek-0123abcd');
+ const b=await forSession(win,'token','travel','widget-reisboek-abcd0123');
+ const legacy=await forSession(win,'token','travel');
+ a.begin({participants:4}); b.begin({participants:7}); legacy.begin({participants:2});
+ assert.equal((await forSession(win,'token','travel','widget-reisboek-0123abcd')).list()[0].fields.participants,4);
+ a.clear(); assert.equal(b.list()[0].fields.participants,7);assert.equal(legacy.list()[0].fields.participants,2);
+ await assert.rejects(forSession(win,'token','travel','untrusted scope'),/Invalid widget instance/);
 });

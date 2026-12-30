@@ -355,7 +355,7 @@ function boeken(data) {
     mall: { mallAanvragen: require(path.join(S, 'kern', 'mall', 'aanvragen'))({ db, crypto, plek, bijeen: async (werk) => werk(), save }).mallAanvragen },
     vakwerk: { offertesVergeet: offertes({ eigen, boekingenVanZaak }), reviewsVergeet: vakReviews({ db }), afsprakenVergeet: afspraken(eigen, eigen), herinnerdVergeet: herinneringen(eigen) } };
 }
-const LIJSTEN = ['mallAanvragen', 'reviews', 'vakOffertes', 'vakReviews', 'vakRitmes', 'vakWachtlijst', 'stylingVoorstellen', 'prijsmeldingen', 'wachtlijsten'];
+const LIJSTEN = ['mallAanvragen', 'reviews', 'vakOffertes', 'vakReviews', 'vakRitmes', 'vakWachtlijst', 'stylingVoorstellen', 'wachtlijsten', 'prijsmeldingen'];
 const spoorVan = (key, naam) => ({
   mallAanvragen: [{ id: 'mv-' + key, versie: 1, key, codename: naam, wat: 'Een vraag', status: 'open', reacties: [], verloop: [] }],
   reviews: [{ id: 'r-' + key, supplierCode: 'A', key, codename: naam, score: 4, tekst: 'Een oordeel' }],
@@ -369,6 +369,7 @@ const spoorVan = (key, naam) => ({
   prijsmeldingen: [{ id: 'pm-' + key, codenaam: naam, supplierCode: 'A', status: 'GEMELD', verschilCenten: 100, bewijs: 'Op het bord' }],
   stylingVoorstellen: [{ id: 's-' + key, supplierCode: 'A', key, codenaam: naam, bericht: 'Een voorstel' }],
   wachtlijsten: [{ id: 'w-' + key, doel: 'event:A:e1', supplierCode: 'A', key, codename: naam }],
+  prijsmeldingen: [{ id: 'p-' + key, supplierCode: 'A', key, codenaam: naam, bewijs: 'Op het bord', status: 'GEMELD' }],
   aandacht: { A: [{ id: 'a-' + key, key, codename: naam, reden: 'Een hulpvraag' }] },
   suppliers: [{ code: 'A', name: 'A', salon: { volgers: [key] }, klanten: { [key]: { codenaam: naam, voorkeuren: 'Een voorkeur' } }, events: [{ id: 'e1', date: '2099-01-01', guests: [{ key, codename: naam, qty: 1 }] }] }] });
 const samen = (a, b) => ({ ...Object.fromEntries(LIJSTEN.map((t) => [t, [...a[t], ...b[t]]])),
@@ -381,7 +382,7 @@ const zaakboeken = (kern) => require(path.join(S, 'kern', 'vergeten', 'zaakboeke
 test('11. een wissing gaat langs alle domeinen, en van de ander blijft alles staan', () => {
   const kern = boeken(samen(spoorVan(WILMA, W), spoorVan(BRAM, B)));
   assert.deepEqual(zaakboeken(kern)(WILMA, W), { mallAanvragen: 1, reviews: 1, vakOffertes: 1, vakReviews: 1, vakAfspraken: { ritmes: 1, wachtlijst: 1 }, vakHerinnerd: 1, vakKlantNotities: 1, rtmailSchrijf: 1, rtmail: 0, volgers: 1,
-    winkel: { dossiers: 1, apart: 0, paskamer: 0, styling: 1 }, prijsmeldingen: 1, uitjes: { wachtlijst: 1, avonden: 1 }, werklijst: { hulpvragen: 1, klussen: 0, meldingen: 0 } });
+    winkel: { dossiers: 1, apart: 0, paskamer: 0, styling: 1 }, uitjes: { wachtlijst: 1, avonden: 1 }, prijsmeldingen: 1, werklijst: { hulpvragen: 1, klussen: 0, meldingen: 0 } });
   const tekst = JSON.stringify(kern.db.data), vanBram = spoorVan(BRAM, B);
   for (const w of [W, '"' + WILMA + '"', adres.lokaalVan(W)]) assert.equal(tekst.includes(w), false, w);
   /* Van de wachtlijst is ook Bram af: de plek van Wilma kwam vrij en hij stond als eerste. Hij

@@ -50,7 +50,8 @@ async function klassiek() {
       { soort: 'dienst', herkomst: 'rtg', eigenaar: 'rtg', ppCenten: 10000, wat: 'Proefdienst' }
     ] }] } };
   const save = () => {};
-  const bewerkCollectie = require('../server/db/collectie-bewerken')({ store: 'json', db, save });
+  const bewerkCollectie = require('../server/db/collectie-bewerken')({ store: 'json', db, save,
+    saveDuurzaam: () => ({ duurzaam: true }) });   // de aanvraag eist een bevestigde opslag
   let betaling;
   const rb = maakReisbureau({ db, save, crypto, bewerkCollectie,
     reisbetalingVan: () => betaling }).reisbureau;

@@ -12,29 +12,25 @@
      instelling (kern/commercie/vergoeding.js). Wat RTG wel in rekening brengt
      zijn benoemde diensten -- betaaldienst, bemiddeling, tickets, inrichting --
      en die heten nergens meer "commissie".
-   - KORTINGEN: het RTG-ledenvoordeel per genre. RTG legt bij (zelfde patroon
-     als het punten-tegoed): het lid betaalt minder, de zaak houdt het volle
-     bedrag; zo blijft de nettoprijzen-belofte intact.
+   - LEDENVOORDEEL: van de zaak zelf (kern/ledenvoordeel.js). RTG leest het hier
+     alleen en stelt het niet in.
 
    maakGeldregie(state) volgt het vaste kern-patroon. */
 
 const vergoeding = require('./commercie/vergoeding');
-const { eigenVeld } = require('./util');
+const ledenvoordeel = require('./ledenvoordeel');
 
-const PCT_KORTING_MAX = 50;     // ledenvoordeel, in procenten
 const PAS_MAX_CENTEN = 10000000; // 100.000 euro per maand als bovengrens
 
 function maakGeldregie({ db, save }) {
-  const rond = n => Math.round(n * 100) / 100;
   function d() {
     if (!db.data.geldregie || typeof db.data.geldregie !== 'object')
-      db.data.geldregie = { pasprijzen: {}, commissies: { standaard: {}, perZaak: {} }, kortingen: {} };
+      db.data.geldregie = { pasprijzen: {}, commissies: { standaard: {}, perZaak: {} } };
     const g = db.data.geldregie;
     if (!g.pasprijzen) g.pasprijzen = {};
     if (!g.commissies) g.commissies = { standaard: {}, perZaak: {} };
     if (!g.commissies.standaard) g.commissies.standaard = {};
     if (!g.commissies.perZaak) g.commissies.perZaak = {};
-    if (!g.kortingen) g.kortingen = {};
     return g;
   }
 
@@ -58,23 +54,12 @@ function maakGeldregie({ db, save }) {
     return { status: 400, error: vergoeding.waaromGeenCommissie() };
   }
 
-  /* ---- kortingen: het RTG-ledenvoordeel per genre (RTG legt bij) ---- */
-  function kortingZet(data) {
-    const genre = String(data.genre || '');
-    if (!eigenVeld(db.data.supplierTypes, genre)) return { status: 404, error: 'Dit genre bestaat niet.' };
-    const pct = Number(data.pct);
-    if (!Number.isFinite(pct) || pct < 0 || pct > PCT_KORTING_MAX)
-      return { status: 400, error: 'Geef een percentage tussen 0 en ' + PCT_KORTING_MAX + '.' };
-    if (pct === 0) delete d().kortingen[genre]; else d().kortingen[genre] = pct;
-    save();
-    return { status: 200, ok: true, genre, pct };
-  }
-  // het voordeel op een bedrag (euro's) bij deze zaak; 0 als er geen regel staat
-  function ledenvoordeelVoor(s, bedrag) {
-    if (!s || !Number.isFinite(bedrag) || bedrag <= 0) return 0;
-    const pct = d().kortingen[s.type];
-    if (!Number.isFinite(pct) || pct <= 0) return 0;
-    return rond(bedrag * pct / 100);
+  /* ---- ledenvoordeel: van de ZAAK, en niet van deze knop ----
+     Hier stond een percentage per genre dat RTG bijlegde. Sinds het besluit van
+     29 december 2026 kiest elke zaak zelf (kern/ledenvoordeel.js). Net als de
+     commissieknop weigert deze met uitleg; het overzicht toont wie meedoet. */
+  function kortingZet() {
+    return { status: 400, error: 'Een zaak bepaalt zelf of zij ledenvoordeel geeft en hoeveel; RTG stelt dat niet in.' };
   }
 
   /* ---- de betaaldienst: transactiekosten, DIRECT bij de ondernemer ----
@@ -127,7 +112,8 @@ function maakGeldregie({ db, save }) {
     const g = d();
     return { status: 200,
       pasprijzen: pasprijzen().passen,
-      kortingen: g.kortingen,
+      ledenvoordeel: db.data.suppliers.filter(s => ledenvoordeel.pctVan(s))
+        .map(s => ({ code: s.code, naam: s.name, pct: ledenvoordeel.pctVan(s) })),
       betaaldienst: betaaldienst(),
       aiInkoop: aiInkoop(),
       aiBundels: require('./commercie/bundelprijs').lijst(aiInkoop()),
@@ -144,7 +130,7 @@ function maakGeldregie({ db, save }) {
   // De setterregels blijven hier; uitlezen en afrekenen staan daarbuiten.
   return { geldPasprijzen: pasprijzen,
     geldInstellingen: Object.freeze({ pasprijsZet, commissieZet, kortingZet }),
-    geldOverzicht: overzicht, ledenvoordeelVoor, commissieVoor,
+    geldOverzicht: overzicht, commissieVoor,
     geldBetaaldienst: betaaldienst, geldBetaaldienstZet: betaaldienstZet, betaaldienstKosten,
     geldAiInkoop: aiInkoop, geldAiInkoopZet: aiInkoopZet };
 }

@@ -3,7 +3,7 @@
  "uitleg": "De symbool-naar-symboolgraaf van server/: welke functie roept welke functie aan. Elke kant draagt HOE hij is afgeleid (lokaal, ingevoerd, lid). Wat niet af te leiden viel staat als onopgelost in de uitslag, met aantallen -- niet weggelaten.",
  "stempel": {
   "op": "2026-12-30",
-  "commit": "66f57a08",
+  "commit": "1a78f6f0",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -6870,10 +6870,10 @@
  "gemeten": {
   "bestanden": 5794,
   "nietGelezen": 0,
-  "aanroepen": 221749,
-  "kanten": 39943,
-  "kantenLokaal": 24200,
-  "kantenIngevoerd": 4915,
+  "aanroepen": 221773,
+  "kanten": 39951,
+  "kantenLokaal": 24203,
+  "kantenIngevoerd": 4920,
   "kantenLid": 4135,
   "kantenViaKern": 5325,
   "kantenModuleAlsFunctie": 353,
@@ -6881,25 +6881,25 @@
   "kantenUitFabriek": 613,
   "kantenViaKernZonderSymbool": 4779,
   "kernherkomstGelezen": 1137,
-  "onopgelosteAanroepen": 161762,
-  "onopgelosteNamen": 16980,
+  "onopgelosteAanroepen": 161773,
+  "onopgelosteNamen": 16982,
   "onopgelostNaarSoort": {
-   "ingebouwd": 44996,
+   "ingebouwd": 45001,
    "externeModule": 1268,
    "kader": 13519,
    "contextobject": 22514,
    "uitgepaktObject": 1842,
-   "lokaleWaarde": 30410,
-   "methodeOpWaarde": 45794,
+   "lokaleWaarde": 30413,
+   "methodeOpWaarde": 45797,
    "overig": 1419
   },
   "opgelostPct": 27.1,
   "doelOnbekend": 0,
   "bewaakteVooruitwijzing": 0,
   "doelNietVastTeStellen": 125,
-  "symbolenMetAanroeper": 16157,
+  "symbolenMetAanroeper": 16161,
   "routesMetSymbool": 3548,
-  "routeSymboolKanten": 7698
+  "routeSymboolKanten": 7699
  },
  "routeNaarSymbool": [
   {
@@ -8536,6 +8536,17 @@
     "server/routes/supplier/orders/afhandeling.js#sluitCode",
     "server/routes/supplier/orders/afhandeling.js#stortTerug",
     "server/server.js#null",
+    "server/kern/pay/bonterug.js#terugTekst"
+   ]
+  },
+  {
+   "route": "POST /api/supplier/refund",
+   "bestand": "server/routes/supplier/orders/afhandeling.js",
+   "symbolen": [
+    "server/server.js#null",
+    "server/routes/supplier/orders/afhandeling.js#sluitCode",
+    "server/routes/supplier/orders/afhandeling.js#stortTerug",
+    "server/kern/pay/bonterug.js#nogTerugEuro",
     "server/kern/pay/bonterug.js#terugTekst"
    ]
   },
@@ -11150,16 +11161,6 @@
     "server/routes/supplier/moedertaal.js#bak",
     "server/server.js#null",
     "server/routes/supplier/moedertaal.js#kijk"
-   ]
-  },
-  {
-   "route": "POST /api/supplier/refund",
-   "bestand": "server/routes/supplier/orders/afhandeling.js",
-   "symbolen": [
-    "server/server.js#null",
-    "server/routes/supplier/orders/afhandeling.js#sluitCode",
-    "server/routes/supplier/orders/afhandeling.js#stortTerug",
-    "server/kern/pay/bonterug.js#terugTekst"
    ]
   },
   {
@@ -35892,11 +35893,11 @@
  "onopgelostTop": [
   {
    "naam": "MemberExpression",
-   "aantal": 41936
+   "aantal": 41939
   },
   {
    "naam": "require",
-   "aantal": 12215
+   "aantal": 12217
   },
   {
    "naam": "String",
@@ -35936,11 +35937,11 @@
   },
   {
    "naam": "Math.round",
-   "aantal": 1712
+   "aantal": 1713
   },
   {
    "naam": "Math.max",
-   "aantal": 1269
+   "aantal": 1271
   },
   {
    "naam": "Object.keys",
@@ -36057,7 +36058,7 @@
    "namen": [
     {
      "naam": "require",
-     "aantal": 12215
+     "aantal": 12217
     },
     {
      "naam": "String",
@@ -36077,11 +36078,11 @@
     },
     {
      "naam": "Math.round",
-     "aantal": 1712
+     "aantal": 1713
     },
     {
      "naam": "Math.max",
-     "aantal": 1269
+     "aantal": 1271
     },
     {
      "naam": "Object.keys",
@@ -36122,7 +36123,7 @@
    "namen": [
     {
      "naam": "MemberExpression",
-     "aantal": 41911
+     "aantal": 41914
     },
     {
      "naam": "CallExpression",
@@ -36171,7 +36172,7 @@
     },
     {
      "naam": "eigen.kijk",
-     "aantal": 240
+     "aantal": 241
     },
     {
      "naam": "rijen.filter",
@@ -101814,7 +101815,7 @@
    "naarBestand": "server/kern/geld/eenheid.js",
    "naar": "naarCenten",
    "hoe": "ingevoerd",
-   "lijn": 53
+   "lijn": 54
   },
   {
    "vanBestand": "server/kern/commercie/commissierekening.js",
@@ -101822,7 +101823,7 @@
    "naarBestand": "server/kern/commercie/commissierekening.js",
    "naar": "probeer",
    "hoe": "lokaal",
-   "lijn": 66
+   "lijn": 68
   },
   {
    "vanBestand": "server/kern/commercie/commissierekening.js",
@@ -101830,7 +101831,7 @@
    "naarBestand": "server/kern/commercie/commissierekening.js",
    "naar": "boekregel",
    "hoe": "lokaal",
-   "lijn": 66
+   "lijn": 68
   },
   {
    "vanBestand": "server/kern/commercie/commissierekening.js",
@@ -101838,7 +101839,7 @@
    "naarBestand": "server/kern/commercie/commissierekening.js",
    "naar": "geboekt",
    "hoe": "lokaal",
-   "lijn": 67
+   "lijn": 69
   },
   {
    "vanBestand": "server/kern/commercie/commissierekening.js",
@@ -101846,7 +101847,7 @@
    "naarBestand": "server/kern/commercie/commissierekening.js",
    "naar": "terugDoel",
    "hoe": "lokaal",
-   "lijn": 71
+   "lijn": 73
   },
   {
    "vanBestand": "server/kern/commercie/commissierekening.js",
@@ -101854,7 +101855,7 @@
    "naarBestand": "server/db/economische-identiteit.js",
    "naar": "maakSleutel",
    "hoe": "ingevoerd",
-   "lijn": 76
+   "lijn": 78
   },
   {
    "vanBestand": "server/kern/commercie/commissierekening.js",
@@ -101862,7 +101863,7 @@
    "naarBestand": "server/kern/commercie/commissierekening.js",
    "naar": "terugboeken",
    "hoe": "lokaal",
-   "lijn": 111
+   "lijn": 113
   },
   {
    "vanBestand": "server/kern/commercie/commissierekening.js",
@@ -101870,7 +101871,7 @@
    "naarBestand": "server/kern/commercie/commissierekening.js",
    "naar": "probeer",
    "hoe": "lokaal",
-   "lijn": 123
+   "lijn": 126
   },
   {
    "vanBestand": "server/kern/commercie/commissierekening.js",
@@ -101878,7 +101879,7 @@
    "naarBestand": "server/kern/commercie/commissierekening.js",
    "naar": "boekregel",
    "hoe": "lokaal",
-   "lijn": 123
+   "lijn": 126
   },
   {
    "vanBestand": "server/kern/commercie/commissierekening.js",
@@ -101886,7 +101887,7 @@
    "naarBestand": "server/kern/commercie/commissierekening.js",
    "naar": "geboekt",
    "hoe": "lokaal",
-   "lijn": 124
+   "lijn": 127
   },
   {
    "vanBestand": "server/kern/commercie/contract/abonnement.js",
@@ -102878,7 +102879,7 @@
    "naarBestand": "server/kern/commercie/prijsmelding.js",
    "naar": "rij",
    "hoe": "lokaal",
-   "lijn": 162
+   "lijn": 166
   },
   {
    "vanBestand": "server/kern/commercie/prijsmelding.js",
@@ -102886,7 +102887,7 @@
    "naarBestand": "server/kern/commercie/prijsmelding.js",
    "naar": "vanHem",
    "hoe": "lokaal",
-   "lijn": 176
+   "lijn": 180
   },
   {
    "vanBestand": "server/kern/commercie/prijsverrekening.js",
@@ -102894,7 +102895,7 @@
    "naarBestand": "server/kern/commercie/prijsverrekening.js",
    "naar": "open",
    "hoe": "lokaal",
-   "lijn": 22
+   "lijn": 32
   },
   {
    "vanBestand": "server/kern/commercie/prijsverrekening.js",
@@ -102902,7 +102903,15 @@
    "naarBestand": "server/db/economische-identiteit.js",
    "naar": "maakSleutel",
    "hoe": "ingevoerd",
-   "lijn": 33
+   "lijn": 43
+  },
+  {
+   "vanBestand": "server/kern/commercie/prijsverrekening.js",
+   "van": "verreken",
+   "naarBestand": "server/kern/commercie/prijsverrekening.js",
+   "naar": "opVerkoop",
+   "hoe": "lokaal",
+   "lijn": 49
   },
   {
    "vanBestand": "server/kern/commercie/rechten.js",
@@ -103818,11 +103827,19 @@
   },
   {
    "vanBestand": "server/kern/commercie/verrekening.js",
+   "van": "maakVerrekening",
+   "naarBestand": "server/kern/commercie/verrekening.js",
+   "naar": "verkopenVia",
+   "hoe": "lokaal",
+   "lijn": 84
+  },
+  {
+   "vanBestand": "server/kern/commercie/verrekening.js",
    "van": "openstaand",
    "naarBestand": "server/kern/commercie/verrekening.js",
    "naar": "orders",
    "hoe": "lokaal",
-   "lijn": 109
+   "lijn": 110
   },
   {
    "vanBestand": "server/kern/commercie/voornemen/keuring.js",
@@ -112238,7 +112255,7 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 26
+   "lijn": 27
   },
   {
    "vanBestand": "server/kern/ervaring/leden/annuleren.js",
@@ -112246,7 +112263,23 @@
    "naarBestand": "server/kern/ervaring/leden/annuleren.js",
    "naar": "geldTerug",
    "hoe": "lokaal",
-   "lijn": 31
+   "lijn": 32
+  },
+  {
+   "vanBestand": "server/kern/ervaring/leden/annuleren.js",
+   "van": "annuleerItem",
+   "naarBestand": "server/kern/pay/bonterug.js",
+   "naar": "nogTerugEuro",
+   "hoe": "ingevoerd",
+   "lijn": 42
+  },
+  {
+   "vanBestand": "server/kern/ervaring/leden/boeking-annuleren.js",
+   "van": "opdracht",
+   "naarBestand": "server/kern/pay/bonterug.js",
+   "naar": "nogTerugCenten",
+   "hoe": "ingevoerd",
+   "lijn": 10
   },
   {
    "vanBestand": "server/kern/ervaring/leden/boeking-annuleren.js",
@@ -112254,7 +112287,15 @@
    "naarBestand": "server/kern/ervaring/leden/boeking-annuleren.js",
    "naar": "opdracht",
    "hoe": "lokaal",
-   "lijn": 12
+   "lijn": 13
+  },
+  {
+   "vanBestand": "server/kern/ervaring/leden/boeking-annuleren.js",
+   "van": "(module)",
+   "naarBestand": "server/kern/pay/bonterug.js",
+   "naar": "nogTerugCenten",
+   "hoe": "ingevoerd",
+   "lijn": 35
   },
   {
    "vanBestand": "server/kern/ervaring/leden/boeking-annuleren.js",
@@ -112262,7 +112303,15 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 45
+   "lijn": 46
+  },
+  {
+   "vanBestand": "server/kern/ervaring/leden/boeking-annuleren.js",
+   "van": "(module)",
+   "naarBestand": "server/kern/pay/bonterug.js",
+   "naar": "nogTerugEuro",
+   "hoe": "ingevoerd",
+   "lijn": 47
   },
   {
    "vanBestand": "server/kern/ervaring/leden/punten-plafond.js",
@@ -197519,6 +197568,14 @@
    "naar": "sleutelVan",
    "hoe": "lokaal",
    "lijn": 153
+  },
+  {
+   "vanBestand": "server/kern/pay/bonterug.js",
+   "van": "bonTerug",
+   "naarBestand": "server/kern/pay/bonterug.js",
+   "naar": "nogTerugCenten",
+   "hoe": "lokaal",
+   "lijn": 29
   },
   {
    "vanBestand": "server/kern/pay/budget.js",
@@ -330735,6 +330792,14 @@
    "naar": "stortTerug",
    "hoe": "lokaal",
    "lijn": 138
+  },
+  {
+   "vanBestand": "server/routes/supplier/orders/afhandeling.js",
+   "van": "route:POST /api/supplier/refund",
+   "naarBestand": "server/kern/pay/bonterug.js",
+   "naar": "nogTerugEuro",
+   "hoe": "ingevoerd",
+   "lijn": 143
   },
   {
    "vanBestand": "server/routes/supplier/orders/afhandeling.js",

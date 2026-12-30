@@ -3,8 +3,8 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-30",
-  "commit": "66f57a08",
-  "seconden": 8.8,
+  "commit": "1a78f6f0",
+  "seconden": 8.6,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -9060,13 +9060,13 @@
   "nietGelezen": 344,
   "waarvanBundeldeel": 344,
   "waarvanParsefout": 0,
-  "symbolen": 34674,
+  "symbolen": 34678,
   "bestandenMetUitvoer": 5868,
   "uitvoerMetNamen": 2661,
   "uitvoerOnvolledig": 13,
   "uitvoerZonderNamen": 3194,
   "zonderUitvoer": 1203,
-  "requireKanten": 11388
+  "requireKanten": 11389
  },
  "nietGelezen": [
   {
@@ -68229,31 +68229,31 @@
     {
      "naam": "terugDoel",
      "soort": "functie",
-     "lijn": 52,
+     "lijn": 53,
      "geexporteerd": false
     },
     {
      "naam": "terugboeken",
      "soort": "functie",
-     "lijn": 62,
+     "lijn": 64,
      "geexporteerd": false
     },
     {
      "naam": "beslisCommissie",
      "soort": "functie",
-     "lijn": 84,
+     "lijn": 86,
      "geexporteerd": false
     },
     {
      "naam": "verrekenCommissie",
      "soort": "functie",
-     "lijn": 103,
+     "lijn": 105,
      "geexporteerd": false
     },
     {
      "naam": "reisCommissie",
      "soort": "functie",
-     "lijn": 133,
+     "lijn": 137,
      "geexporteerd": false
     }
    ],
@@ -69140,21 +69140,27 @@
      "geexporteerd": false
     },
     {
+     "naam": "betaaldOp",
+     "soort": "pijl",
+     "lijn": 162,
+     "geexporteerd": false
+    },
+    {
      "naam": "stand",
      "soort": "functie",
-     "lijn": 161,
+     "lijn": 165,
      "geexporteerd": false
     },
     {
      "naam": "vergeet",
      "soort": "functie",
-     "lijn": 174,
+     "lijn": 178,
      "geexporteerd": false
     },
     {
      "naam": "vanHem",
      "soort": "pijl",
-     "lijn": 175,
+     "lijn": 179,
      "geexporteerd": false
     }
    ],
@@ -69187,19 +69193,25 @@
     {
      "naam": "maakPrijsverrekening",
      "soort": "functie",
-     "lijn": 17,
+     "lijn": 21,
      "geexporteerd": true
     },
     {
      "naam": "open",
      "soort": "pijl",
-     "lijn": 18,
+     "lijn": 22,
+     "geexporteerd": false
+    },
+    {
+     "naam": "opVerkoop",
+     "soort": "functie",
+     "lijn": 25,
      "geexporteerd": false
     },
     {
      "naam": "verreken",
      "soort": "functie",
-     "lijn": 20,
+     "lijn": 30,
      "geexporteerd": false
     }
    ],
@@ -70250,13 +70262,13 @@
     {
      "naam": "maakSociaalBetaalbaar",
      "soort": "functie",
-     "lijn": 93,
+     "lijn": 94,
      "geexporteerd": false
     },
     {
      "naam": "openstaand",
      "soort": "functie",
-     "lijn": 108,
+     "lijn": 109,
      "geexporteerd": false
     }
    ],
@@ -78568,13 +78580,13 @@
     {
      "naam": "geldTerug",
      "soort": "pijl",
-     "lijn": 14,
+     "lijn": 15,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "annuleerItem",
      "soort": "functie",
-     "lijn": 23,
+     "lijn": 24,
      "geexporteerd": "onbekend"
     }
    ],
@@ -78598,7 +78610,7 @@
     {
      "naam": "opdracht",
      "soort": "pijl",
-     "lijn": 8,
+     "lijn": 9,
      "geexporteerd": "onbekend"
     }
    ],
@@ -78606,7 +78618,9 @@
     "vorm": "functie",
     "namen": null
    },
-   "requires": [],
+   "requires": [
+    "server/kern/pay/bonterug.js"
+   ],
    "extern": [],
    "gebruiktDoor": [
     "server/kern/ervaring/leden/annuleren.js"
@@ -152429,15 +152443,27 @@
    "bestand": "server/kern/pay/bonterug.js",
    "symbolen": [
     {
+     "naam": "nogTerugCenten",
+     "soort": "pijl",
+     "lijn": 20,
+     "geexporteerd": true
+    },
+    {
+     "naam": "nogTerugEuro",
+     "soort": "pijl",
+     "lijn": 22,
+     "geexporteerd": true
+    },
+    {
      "naam": "bonTerug",
      "soort": "functie",
-     "lijn": 17,
+     "lijn": 24,
      "geexporteerd": true
     },
     {
      "naam": "terugTekst",
      "soort": "pijl",
-     "lijn": 34,
+     "lijn": 41,
      "geexporteerd": true
     }
    ],
@@ -152445,6 +152471,8 @@
     "vorm": "object",
     "namen": [
      "bonTerug",
+     "nogTerugCenten",
+     "nogTerugEuro",
      "terugTekst"
     ]
    },
@@ -152452,6 +152480,7 @@
    "extern": [],
    "gebruiktDoor": [
     "server/kern/ervaring/leden/annuleren.js",
+    "server/kern/ervaring/leden/boeking-annuleren.js",
     "server/routes/supplier/orders/afhandeling.js"
    ]
   },

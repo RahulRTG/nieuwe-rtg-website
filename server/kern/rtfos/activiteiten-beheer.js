@@ -77,7 +77,7 @@ module.exports = (ctx, eigen) => {
     for (const vid of gekozen) {
       const v = S().vrijwilligers.find(x => x.id === vid);
       if (!v || v.stad !== a.stad) return { status: 400, error: 'Een van deze vrijwilligers hoort niet bij deze stad.' };
-      const jong = ctx.leeftijd.weigerJongere(v, a) || (ctx.leeftijd.isJongere(v) && v.status !== 'actief' ? { status: 400, error: v.naam + ' staat op "' + v.status + '".' } : null);
+      const jong = ((a.begeleiders || []).includes(v.id) && ctx.leeftijd.onbevestigd(v) ? null : ctx.leeftijd.weigerJongere(v, a)) || (ctx.leeftijd.isJongere(v) && v.status !== 'actief' ? { status: 400, error: v.naam + ' staat op "' + v.status + '".' } : null);
       if (jong) return jong;
       uitStad.push(v);
     }

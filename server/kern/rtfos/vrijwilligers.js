@@ -39,6 +39,7 @@ module.exports = (ctx) => {
     vogGeldigTot: v.vogGeldigTot || null, vogGeldig: vogGeldig(v),
     trainingen: v.trainingen || [], urenTotaal: uren(v), projecten: v.projecten || [],
     jongere: ctx.leeftijd.isJongere(v), // 16 of 17: alleen werk dat vanaf 16 mag
+    leeftijdOnbevestigd: ctx.leeftijd.onbevestigd(v), volwassenBevestigd: v.volwassenBevestigd ? v.volwassenBevestigd.at : null,
     heeftPersoonscode: !!v.persoonscode_id,
     /* De uren die de vrijwilliger ZELF heeft doorgegeven en die nog op een
        bevestiging wachten (vrijwilligerportaal.js). Ze staan hier omdat de
@@ -67,7 +68,7 @@ module.exports = (ctx) => {
     if (f.voertuig === true) rijen = rijen.filter(v => v.voertuig);
     if (f.vog === true) rijen = rijen.filter(vogGeldig);
     return { ok: true, statussen: STATUS, dagdelen: DAGDELEN, vogVerplicht: VOG_VERPLICHT,
-      aantal: rijen.length, vrijwilligers: rijen.slice(0, 500).map(beeld) };
+      aantal: rijen.length, teBevestigen: rijen.filter(v => v.status !== 'gestopt' && ctx.leeftijd.onbevestigd(v)).length, vrijwilligers: rijen.slice(0, 500).map(beeld) };
   }
 
   function maak(req, b) {
@@ -84,8 +85,9 @@ module.exports = (ctx) => {
       status: 'aangemeld', beschikbaar: [], talen: [], vaardigheden: [], rijbewijs: false,
       voertuig: false, gedragscode: false, vogGeldigTot: null, trainingen: [], uren: [],
       projecten: [], evaluaties: [], at: nu() };
+    if (b.volwassen === true) ctx.leeftijd.bevestig(v, true, w.key);
     S().vrijwilligers.push(v);
-    audit(w.key, 'vrijwilliger.maak', naam, 'stad ' + g.stad.naam);
+    audit(w.key, 'vrijwilliger.maak', naam, 'stad ' + g.stad.naam + (v.volwassenBevestigd ? ', 18 of ouder bevestigd' : ''));
     save();
     return { ok: true, vrijwilliger: beeld(v) };
   }
@@ -97,6 +99,9 @@ module.exports = (ctx) => {
     const g = poort(w, v.stad, 'vrijwilliger.beheren', 'volunteer_management');
     if (!g.ok) return g;
     b = b || {};
+    const nee = ctx.leeftijd.bevestig(v, b.volwassen, w.key);
+    if (nee) return nee;
+    if (b.volwassen !== undefined) audit(w.key, 'vrijwilliger.leeftijd', v.naam, b.volwassen === true ? '18 of ouder bevestigd' : 'bevestiging ingetrokken');
     if (b.naam !== undefined) v.naam = schoon(b.naam, 80) || v.naam;
     if (b.contact !== undefined) v.contact = schoon(b.contact, 120);
     if (b.status !== undefined) {

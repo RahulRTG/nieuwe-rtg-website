@@ -7,6 +7,10 @@
    - Werk met kwetsbare mensen, werk met geld en werk in de nacht blijft 18+. Daarom staan hier de
      soorten die WEL mogen: een nieuwe soort is dicht tot iemand hem hier bijschrijft.
 
+   ZONDER ACCOUNT kent RTG geen leeftijd. Dan bevestigt een medewerker op naam "18 of ouder"
+   (`volwassenBevestigd`). Tot dan is er geen nieuwe inzet; wat al liep blijft staan, en het kantoor
+   ziet wie er nog bevestigd moet worden. Weet het account een leeftijd, dan wint die.
+
    De leeftijd komt bij elke vraag opnieuw uit het account, zodat de verjaardag vanzelf telt. Hij
    staat dus niet in het vrijwilligersregister. De grendel hangt aan het WERK en niet aan de persoon,
    net als de VOG (./vrijwilligers-inzet.js). */
@@ -27,6 +31,15 @@ module.exports = (ctx) => {
   const jaren = key => (ctx.leeftijdVanLid && key ? ctx.leeftijdVanLid(key) : null);
   // zonder leeftijd telt wie met een ouder binnenkwam nog als jonger
   const isJongere = v => { const l = jaren(v.account); return l == null ? !!v.ouder : l < VOLWASSEN; };
+  const onbevestigd = v => jaren(v.account) == null && !v.ouder && !v.volwassenBevestigd;
+  const eerstBevestigen = v => ({ status: 403, error: 'Van ' + v.naam + ' is nog niet bevestigd dat deze vrijwilliger 18 of ouder is. Bevestig dat eerst bij Vrijwilligers.' });
+  /* Alleen een medewerker op naam, en nooit tegen het account in. */
+  function bevestig(v, waarde, door) {
+    if (waarde === undefined) return null;
+    if (isJongere(v)) return { status: 403, error: 'Volgens het account is ' + v.naam + ' jonger dan 18.' };
+    if (waarde === true) { if (!v.volwassenBevestigd) v.volwassenBevestigd = { door, at: nu() }; } else delete v.volwassenBevestigd;
+    return null;
+  }
   const metToestemming = v => !!(v.ouder && v.ouder.stand === 'gegeven');
   // een aanmelding die nog bij de ouder ligt; het kantoor ziet hem niet
   const wachtOpOuder = v => !!(v.ouder && v.ouder.stand === 'gevraagd') && isJongere(v);
@@ -41,6 +54,7 @@ module.exports = (ctx) => {
   }
   /* De grendel bij het inplannen. Geeft de weigering, of null als het mag. */
   function weigerJongere(v, ding) {
+    if (onbevestigd(v)) return eerstBevestigen(v);
     if (!isJongere(v)) return null;
     const l = jaren(v.account), nee = error => ({ status: 403, error });
     if (l != null && l < VANAF) return nee('Vrijwilligerswerk kan vanaf ' + VANAF + ' jaar.');
@@ -74,6 +88,6 @@ module.exports = (ctx) => {
   const hertoets = ding => { if (ding.vanaf16 && nietLicht(ding)) { delete ding.vanaf16; jongerenEraf(ding); } };
   const kanVanaf16 = ding => !nietLicht(ding);
 
-  return { VANAF, VOLWASSEN, jaren, isJongere, metToestemming, wachtOpOuder, weigerJongere, markeer, hertoets, kanVanaf16 };
+  return { VANAF, VOLWASSEN, jaren, isJongere, onbevestigd, eerstBevestigen, bevestig, metToestemming, wachtOpOuder, weigerJongere, markeer, hertoets, kanVanaf16 };
 };
 Object.assign(module.exports, { VANAF, VOLWASSEN, LICHT, overdag });

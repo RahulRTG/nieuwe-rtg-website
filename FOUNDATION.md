@@ -541,6 +541,11 @@ staan; jongeren, huiswerk, sport, ouderen, eenzaamheid, schuldhulp, noodfonds, f
 elke nieuwe soort zijn 18+. Een activiteit heeft een tijd tussen 07:00 en 22:00 nodig (huisregel, geen
 wettekst). Vervalt de markering, dan gaat de jongere eraf, met bericht. Uitlenen kan vanaf 18.
 
+**Zonder account** kent RTG geen leeftijd. Schrijft het kantoor iemand met de hand in, dan bevestigt
+een medewerker op naam "18 of ouder" (besluit 30 december 2026). Zonder bevestiging kan er geen nieuwe
+inzet bij; wat al liep blijft staan. Vrijwilligers telt wie nog bevestigd moet worden. Kent het account
+een leeftijd, dan wint die. Op een project zetten kan bij Projecten, met dezelfde grenzen.
+
 **Intrekken** kan de ouder altijd, in Mijn gezin. De jongere gaat meteen van al zijn werk af; hij en
 de coordinator krijgen bericht. Hetzelfde gebeurt als het gezin niet meer bestaat. Vanaf 18 beslist
 de jongere zelf.

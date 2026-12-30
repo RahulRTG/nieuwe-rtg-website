@@ -278,7 +278,7 @@ test('de voorraadlijst rekent restant en houdbaarheid bij elke lezing opnieuw', 
    ------------------------------------------------------------------------- */
 test('de activiteitenlijst telt plekken, wachtlijst en aanwezigen mee met wat er gebeurt', async () => {
   const jaar = overDagen(365);
-  const v = await os_('/api/rtfos/vrijwilliger/maak', { stad: STAD_A, naam: 'Begeleider Werkplaats' });
+  const v = await os_('/api/rtfos/vrijwilliger/maak', { volwassen: true, stad: STAD_A, naam: 'Begeleider Werkplaats' });
   await os_('/api/rtfos/vrijwilliger/zet', { id: v.body.vrijwilliger.id, status: 'actief', gedragscode: true, vogGeldigTot: jaar });
 
   const w = await os_('/api/rtfos/activiteit/maak', { stad: STAD_A, naam: 'Fietswerkplaats', soort: 'workshop',

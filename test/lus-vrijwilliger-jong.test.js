@@ -101,6 +101,31 @@ test('3. alleen licht werk dat de organisatie zelf markeert; geen jeugd, geen ge
   assert.equal((await kantoor('uitleen/vraag', { vrijwilligerId: id, naarStad: f.stad, tot: '2030-01-01', reden: 'hulp nodig' })).status >= 400, true);
 });
 
+test('3b. zonder account bevestigt het kantoor "18 of ouder"; tot dan geen nieuwe inzet, wat liep blijft', async () => {
+  // ZAKT OP: vrijwilligerleeftijd.js zonder onbevestigd in weigerJongere
+  const maakV = async b => (await kantoor('vrijwilliger/maak', { stad: f.stad, ...b })).body.vrijwilliger;
+  const p = (await f.o('project/maak', { stad: f.stad, naam: 'Voedselbank', soort: 'voedsel', capaciteit: 10, budget: 0 }, f.coord.kantoor)).project;
+  const a = await maakV({ naam: 'Zonder Bevestiging', volwassen: 'ja' }), b = await maakV({ naam: 'Met Bevestiging', volwassen: true });
+  assert.deepEqual([a.leeftijdOnbevestigd, b.leeftijdOnbevestigd], [true, false], 'alleen een echt ja telt');
+  for (const v of [a, b]) assert.equal((await kantoor('vrijwilliger/zet', { id: v.id, status: 'actief', gedragscode: true, vogGeldigTot: '2030-01-01' })).status, 200);
+  const koppel = v => kantoor('vrijwilliger/koppel', { id: v.id, projectId: p.id }), plan = ids => kantoor('activiteit/begeleiders', { id: act.id, ids });
+  const nee = await koppel(a);
+  assert.equal(nee.status, 403); assert.match(nee.body.error, /18 of ouder/);
+  assert.equal((await plan([id, a.id])).status, 403);
+  assert.equal((await koppel(b)).status, 200);
+  assert.equal((await f.post('/api/rtfos/vrijwilliger/zet', { id: a.id, volwassen: true }, noor.token)).status, 401, 'een lid bevestigt niets');
+  const lijst = async () => f.o('vrijwilligers', { stad: f.stad }, f.coord.kantoor);
+  assert.equal((await lijst()).teBevestigen, 1);
+  assert.equal((await kantoor('vrijwilliger/zet', { id, volwassen: true })).status, 403, 'nooit tegen het account in');
+  for (let i = 0; i < 2; i++) assert.equal((await kantoor('vrijwilliger/zet', { id: a.id, volwassen: true })).body.vrijwilliger.leeftijdOnbevestigd, false);
+  assert.equal((await lijst()).teBevestigen, 0);
+  assert.equal((await plan([id, a.id])).status, 200);
+  // vervalt de bevestiging (zo staan de rijen van vroeger erbij), dan blijft wat liep en kan er niets bij
+  await kantoor('vrijwilliger/zet', { id: a.id, volwassen: false });
+  assert.equal((await plan([id, a.id])).status, 200, 'hij stond er al'); assert.equal((await koppel(a)).status, 403);
+  await plan([id]);
+});
+
 test('4. de ouder trekt in: alles stopt, jongere en coordinator horen het een keer', async () => {
   const [a, b] = await Promise.all([beslis(false), beslis(false)]);
   assert.deepEqual([a.status, b.status].sort(), [200, 404]);

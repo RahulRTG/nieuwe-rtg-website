@@ -55,3 +55,35 @@ test('jongere, ouder en kantoor komen er met de knoppen uit', { skip: h.geenBrow
     await o.klaar();
   } finally { await f.klaar(); }
 });
+
+test('het kantoor schrijft in, bevestigt 18 of ouder en zet iemand op een project, met de knoppen', { skip: h.geenBrowser(pw) }, async () => {
+  const f = await rtflus('koppel-e2e', { rol: 'projectleider', vlaggen: ['volunteer_management', 'food_distribution'] });
+  try {
+    await f.o('project/maak', { stad: f.stad, naam: 'Voedselronde', soort: 'voedsel', capaciteit: 10, budget: 0 }, f.coord.kantoor);
+    const k = await f.open(pw, '/apps/foundation/os.html', 'rtg_office_token', f.coord.kantoor), p = k.page, inh = p.locator('#tabIn');
+    await p.locator('[data-stad="' + f.stad + '"]').click();
+    const tab = naam => p.getByRole('button', { name: naam, exact: true }).or(p.getByRole('tab', { name: naam, exact: true })).first().click();
+    await tab('Vrijwilligers');
+    await p.locator('#vNaam').fill('Saskia V.');
+    await p.locator('#vMaak').click();
+    await inh.getByText('18+ nog bevestigen', { exact: true }).waitFor();
+    const v = (await f.o('vrijwilligers', { stad: f.stad }, f.coord.kantoor)).vrijwilligers[0];
+    await f.o('vrijwilliger/zet', { id: v.id, status: 'actief', gedragscode: true, vogGeldigTot: '2030-01-01' }, f.coord.kantoor);
+    await tab('Projecten');
+    await p.locator('.pVrijwilliger').selectOption(v.id);
+    await p.getByRole('button', { name: 'Koppelen', exact: true }).click();
+    await p.getByText('nog niet bevestigd dat deze vrijwilliger 18 of ouder is').waitFor();
+    await tab('Vrijwilligers');
+    if (process.env.RTG_BEELD) await inh.getByText('18+ nog bevestigen', { exact: true }).scrollIntoViewIfNeeded().then(() => p.screenshot({ path: process.env.RTG_BEELD + '/bevestig.png' }));
+    await p.getByRole('button', { name: 'Bevestigen: 18 of ouder' }).click();
+    await inh.getByText('18+ nog bevestigen', { exact: true }).waitFor({ state: 'detached' });
+    await tab('Projecten');
+    await p.locator('.pVrijwilliger').selectOption(v.id);
+    await p.getByRole('button', { name: 'Koppelen', exact: true }).click();
+    await p.getByRole('button', { name: 'Eraf halen' }).waitFor();
+    if (process.env.RTG_BEELD) await p.getByRole('button', { name: 'Eraf halen' }).scrollIntoViewIfNeeded().then(() => p.screenshot({ path: process.env.RTG_BEELD + '/koppel.png' }));
+    await p.getByRole('button', { name: 'Eraf halen' }).click();
+    await p.locator('.pVrijwilliger').waitFor();
+    await k.klaar();
+  } finally { await f.klaar(); }
+});

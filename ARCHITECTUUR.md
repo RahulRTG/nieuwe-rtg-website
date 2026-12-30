@@ -128,7 +128,7 @@ luister
 Acht domeinen, uit `server/opzet/routes.js`. Met `RTG_DOMAINS=member,social` draait
 een proces alleen die domeinen; een gateway (`server/poort.js`) stuurt de
 padvoorvoegsels dan naar het juiste proces. **Die belofte is nog niet waargemaakt:**
-zie §5 -- er zijn nog 194 kern-namen die meer dan één domein aanraakt.
+zie §5 -- er zijn nog 193 kern-namen die meer dan één domein aanraakt.
 
 | Domein | Endpoints | Routebestanden | Zonder bewaker | Bereik in kern |
 |---|---|---|---|---|
@@ -158,11 +158,11 @@ cluster, translate), de foundation-mount, SSO, SCIM, onboarding en de losse takk
 
 | Meting | Nu |
 |---|---|
-| kern-namen die routes aanraken | 1320 |
-| daarvan door **meer dan één** domein (de echte koppeling) | 194 |
-| daarvan door precies één domein | 1126 |
+| kern-namen die routes aanraken | 1317 |
+| daarvan door **meer dan één** domein (de echte koppeling) | 193 |
+| daarvan door precies één domein | 1124 |
 | breedste enkele routebestand | 44 namen |
-| gepakt uit kern en nergens gebruikt | 4 |
+| gepakt uit kern en nergens gebruikt | 0 |
 
 Dat derde getal is de opening: 85% van wat er in de gedeelde zak zit, wordt door
 precies één domein gebruikt. Dat hoort geen gedeelde kern te zijn maar bezit van dat
@@ -173,14 +173,14 @@ domein van buiten nodig heeft, en dus wat er zou moeten overblijven:
 
 ```
 app(218) auth(136) supplierAuth(69) officeAuth(51) liveCodename(36) status(33)
-accounts(31) db(29) schoon(23) rtf(23) boardroomWie(22) managerOnly(22) save(20)
+accounts(31) db(28) schoon(23) rtf(23) boardroomWie(22) managerOnly(22) save(20)
 codenaamVan(16) tooManyTries(14) geenGast(14) express(14) boardroomAuth(14)
 findSupplier(13) crypto(12) keyVanCodenaam(12) appUrl(11) pay(11) anthropic(11)
 noteFailedTry(10) payrollOS(10) rtmail(10) kern(9) gegevensStop(9) sseToOffice(9)
 onboarding(8) loginFails(8) stuur(8) logActivity(8) resolveSession(8) mail(7)
 naamAuth(7) sseToSupplier(7) logInlog(6) zwaarbewijs(6) veilig(6) notifySupplier(6)
 talen(6) tweefactor(5) sessieregister(5) kluisAuth(5) tenant(5) afdelingen(5)
-boardroomBaas(5) overheid(5) sseToCustomer(5) rtmailIdentiteit(5)
+boardroomBaas(5) overheid(5) sseToCustomer(5)
 ```
 
 **De breedste routebestanden** -- hier zou je beginnen:

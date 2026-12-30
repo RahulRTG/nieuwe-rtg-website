@@ -20,7 +20,7 @@ De actuele app-/scherminventaris blijft de noemer, niet het historische getal 11
 | 4. Kwaliteitsregels beschermen | CURE/NORM; `.github/workflows/ci.yml`, `scripts/lib/proof-envelope-cure.js` | Normen zijn niet versoepeld. GitHub dwingt vier checks en actuele branch af; verplichte onafhankelijke goedkeuring ontbreekt. | Bewuste verlaging van norm, test of bewijs mag geen eigen groen opleveren. Onafhankelijke handhaving blijft OPEN; een test uit dezelfde wijziging is geen onafhankelijk oordeel. |
 | 5. Nieuwe-app-proef | Bestaande inventaris, eigenaar, impact en kwalificatie | Bestaande tijdelijke Git-fixtures toetsen bewijsbinding. De samengestelde fictieve app met alle acht gevraagde ingangen/effecten ontbreekt nog. | Scherm, widget, API, domein, synthetische gevoelige stroom, taak, Rahul-capability en neptransactie ontdekken en overtredingen afkeuren. Geen productieresten. OPEN. |
 | 6. Reizen over domeinen | Domeineigenaren, Authority, EAP, Experience | Reisaanvraag/EAP/agenda/herstel hebben gerichte ketenproeven; volledige oorspronkelijke domein- en scenariomatrix is niet gekwalificeerd. | Onderbreking, intrekking, dubbelen, gelijktijdigheid en uitval toetsen met echte canonieke handelingen en gecontroleerde externe fixtures. Volledige kandidaatkwalificatie OPEN. |
-| 7. Asymmetrische overerving | `server/opzet/domeingrens.js`, `GRENZEN.json`, bronautorisatie | 244 expliciete contexten, geen globale interface. Vijftien opslagrechten verwijderd; 35 brede opslag- en 35 accountcontexten blijven. Indirecte ingangen en achtergrondwerk niet platformbreed bewezen. | Negatieve reflectie-/schrijfproeven en 42/42 zaak-/grensproeven plus 51/51 HTTP-proeven op de gezamenlijke bron. Geen automatisch recht door registratie. Verdere afbouw OPEN. |
+| 7. Asymmetrische overerving | `server/opzet/domeingrens.js`, `GRENZEN.json`, bronautorisatie | 244 expliciete contexten, geen globale interface. Zestien opslagrechten verwijderd; 34 brede opslag- en 35 accountcontexten blijven. Indirecte ingangen en achtergrondwerk niet platformbreed bewezen. | Negatieve reflectie-/schrijfproeven en 42/42 zaak-/grensproeven plus 51/51 HTTP-proeven op de gezamenlijke bron. Geen automatisch recht door registratie. Verdere afbouw OPEN. |
 | 8. Herkwalificatie | `scripts/lib/stempel.js`, `scripts/lib/bewijsraakvlak.js`, `scripts/lib/experience/evidence.js` | Aantoonbaar gat gerepareerd: GRENZEN is nu gedeelde runtimebron in de bestaande bronclassificatie. Omgevingsconfiguratie en alle overige externe/persistente beleidsbronnen blijven te onderzoeken. | Oude bewaker: 3/4 nieuwe proeven faalden, positieve equivalentiecontrole slaagde. Na reparatie 14/14 kandidaatbindingsproeven groen, nul skips: gewijzigd, toegevoegd, verwijderd en ongecommit beleid worden geweigerd; identieke bron en documentatie blijven geldig. Brede regressiecontrole 120/120 groen op 61b5163bb; onafhankelijke kwalificatie nog OPEN. |
 | 9. Vervangbaarheid | Domeincontracten, `server/db/index.js`, `server/kern/ai.js`, EAP-protocol | Bestaande infrastructuur- en providergrenzen blijven eigenaar. Geen nieuwe adapter of live wissel. Compleet compatibiliteits-/migratiebewijs voor alle technische vervangingen ontbreekt. | Gecontroleerde implementatiewissel bewaart semantiek, migratie, foutuitkomsten en herstel. Gevestigde cryptografische interoperabiliteit uitsluitend defensief. OPEN. |
 | 10. Bewakers verbeteren | CURE/NORM/Code Architect; bestaande CI/review en bewaarde referentiegevallen | Concrete blinde vlek in bewijsbinding gevonden en gerepareerd. Geen onafhankelijke menselijke goedkeuring verplicht op main; aanpassing van de controle is dus nog niet onafhankelijk gekwalificeerd. | Positieve en negatieve oude/nieuwe referentiegevallen, brongebonden volledige CI en onafhankelijk oordeel. GitHub-bron: `main-bescherming-mechanismen.json`; reviewervereiste 0, code-owner- en last-push-goedkeuring niet verplicht. OPEN. |
@@ -209,6 +209,24 @@ Bewijs: `../bronnen/postidentiteit-1386da685`. Dit brengt brede opslagcontexten
 van 40 naar 35; 35 accountcontexten en verdere indirecte begrenzing blijven open.
 De lopende remote CI hoort nog bij de eerdere, lokaal voorbereide en gepushte
 kandidaat `1c0dbf39c`, niet bij deze vervolgwijziging.
+
+
+De volledige norm op `fa1264497` wees de extra centrale postdienst en vier
+ongebruikte imports af. De identiteit staat nu onder de bestaande `rtmail`-
+eigenaar; de teamroute gebruikt diezelfde projectie. Geen norm is verlaagd.
+Op `dbcff8d6f` slagen dezelfde 116 proeven opnieuw zonder skips. De drie
+betrokken meters zijn 1317 breedte, 193 gedeeld en 0 ongebruikt; volledige
+herkwalificatie volgt. Bewijs: `../bronnen/post-eigenaar-dbcff8d6f`.
+
+Het Atelier ontvangt de bestaande Salonfoto-projectie via zijn eigen beperkte
+webinterface, zonder databasebevoegdheid. De canonieke toestemming, selectie,
+naamsvermelding en limiet blijven bij `salonpromo`. Intrekking en vervangen
+opslag worden opnieuw gelezen; de uitkomst bevat geen bronrijen of privévelden.
+Ontwerpers krijgen deze Atelierhandeling niet door registratie. Drie nieuwe
+beginproeven waren rood; 57/57 grens-, Atelier- en Salonfotobankproeven slagen
+zonder skips op `2e4eb8dac`. Bewijs: `../bronnen/atelier-brongrens-2e4eb8dac`.
+Brede opslagcontexten dalen van 35 naar 34; 35 accountcontexten blijven open.
+Deze deelproeven zijn geen volledige platform- of releasekwalificatie.
 
 
 De registercontrole op `2e5a6c49a` vond een verschoven hardgecodeerd WebKit-

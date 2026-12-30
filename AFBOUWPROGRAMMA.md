@@ -13567,3 +13567,11 @@ geen onzekerheids- of toegangsgrens verwijderd. Bewijs en conflictoplossingen:
 `../bronnen/main-7abc-integratie/merge-browser-manifest.json`.
 Verzoek-/geldcontracten, herleiding en volledige kandidaatkwalificatie volgen;
 de brede unitmeting op 2c0908c2f blijft uitsluitend bewijs voor die oudere bron.
+
+Op de samengevoegde bron `d46cb1af1` slagen alle 35 gewijzigde gewone
+unitbestanden uit main: 665/665 zonder skips. Build slaagt na nieuwe echte
+opnamen van drie appschermen; de eerste weigering op een achterhaalde
+organisatiebeeldbinding blijft bewaard. Taalbewijs slaagt 27/27 zonder skips,
+met behoud van zijn beperkte scope. Bewijs: `../bronnen/main-7abc-integratie/`
+(`main-7abc-unit-manifest.json` en `bouw-taal-manifest.json`). Dit vervangt geen
+volledige unitmatrix, PostgreSQL-, browser-, container- of releasekwalificatie.

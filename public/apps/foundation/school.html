@@ -33,7 +33,7 @@
   <a class="school-nav" href="schoolbieb.html"><i>05</i>Bibliotheek</a>
   <div class="school-navkop">Ontdekken</div>
   <a class="school-nav" href="speelhal.html"><i>06</i>Game Hall</a>
-  <a class="school-nav" href="/apps/spelen.html?pas=foundation&amp;open=magnaat"><i>M</i>Magnaat</a>
+  <a id="handeling-m-magnaat" class="school-nav" href="/apps/spelen.html?pas=foundation&amp;open=magnaat"><i>M</i>Magnaat</a>
   <a class="school-nav" href="projecten.html"><i>07</i>Projectstudio</a>
   <div class="school-navkop">Professioneel</div>
   <a class="school-nav" href="/apps/schoolpartner.html"><i>08</i>School Partner</a>
@@ -52,7 +52,7 @@
   <section id="vGezin" hidden>
     <section class="enterprise-hero">
       <div><span class="ey">Gezin &amp; leerling</span><h2 id="schoolWelkom">Een rustige schooldag.</h2><p id="schoolGroet">Rooster, huiswerk, toetsen en contact staan bij elkaar. Iedereen ziet alleen wat bij de eigen klas en het eigen gezin hoort.</p>
-        <div class="enterprise-acties"><a class="knop" href="agenda.html">Schooldag bekijken</a><a class="knop" href="leerpaspoort.html">Mijn leerpaspoort</a></div>
+        <div class="enterprise-acties"><a id="handeling-schooldag-bekijken" class="knop" href="agenda.html">Schooldag bekijken</a><a id="handeling-mijn-leerpaspoort" class="knop" href="leerpaspoort.html">Mijn leerpaspoort</a></div>
       </div>
       <div class="enterprise-belofte"><b>Jij houdt de regie</b>Een kind accepteert zelf een klasuitnodiging. Schoolberichten lopen via het gezin en gevoelige gegevens blijven afgeschermd.</div>
     </section>
@@ -64,7 +64,7 @@
       <div class="sec" id="kopTitel">Kind uitnodigen voor een klas</div>
       <div class="kaart blok">
         <div class="mini ds-school-mb50" id="kopUitleg"></div>
-        <button type="button" class="knop" data-ds-actie="Klasaansluiting voorbereiden" data-burgerrecht-doel="kopCode">Klascode invullen</button>
+        <button id="handeling-klascode-invullen" type="button" class="knop" data-ds-actie="Klasaansluiting voorbereiden" data-burgerrecht-doel="kopCode">Klascode invullen</button>
         <label for="kopCode">Klascode</label><input class="veld" id="kopCode" placeholder="Klascode (van de leraar)" maxlength="8" autocapitalize="characters">
         <select class="veld" id="kopKind" aria-label="Welk kind nodig je uit"></select>
         <button class="knop" id="kopDoe">Uitnodigen</button>
@@ -86,15 +86,15 @@
     <div class="kaart blok" id="lrInlog">
       <b>1. School registreren</b>
       <div class="i-cd9ewb mini">De directie registreert de school via de veilige FOUNDATION-balie. De schoolcode en het beheer-token ontstaan pas nadat BRIN, bevoegdheid en privacy-inrichting zijn gecontroleerd.</div>
-      <a class="knop schakel" href="registreren.html?type=school">Open schoolregistratie</a>
+      <a id="handeling-open-schoolregistratie" class="knop schakel" href="registreren.html?type=school">Open schoolregistratie</a>
       <div class="i-1a3ola"></div>
       <b>2. Werken bij een school</b>
       <div class="i-cd9ewb mini">De directie nodigt iedere medewerker persoonlijk uit op het schoolmailadres en geeft meteen de juiste rollen. Open de uitnodiging vanuit die e-mail; voor een volgende keer vraag je daar een nieuwe inloglink aan.</div>
-      <a class="knop schakel" href="/apps/schoolpartner.html">Open School Partner</a>
+      <a id="handeling-open-school-partner" class="knop schakel" href="/apps/schoolpartner.html">Open School Partner</a>
       <div class="i-1a3ola"></div>
       <b>Inloggen</b>
       <div class="mini ds-school-mt25 ds-school-mb50">Met je schoolcode en je token (beheer of personeel).</div>
-      <button type="button" class="knop" data-ds-actie="Schooltoegang voorbereiden" data-burgerrecht-doel="inCode">Schooltoegang invullen</button>
+      <button id="handeling-schooltoegang-invullen" type="button" class="knop" data-ds-actie="Schooltoegang voorbereiden" data-burgerrecht-doel="inCode">Schooltoegang invullen</button>
       <label for="inCode">Schoolcode</label><input class="veld" id="inCode" placeholder="Schoolcode" maxlength="8" autocapitalize="characters" autocomplete="organization" spellcheck="false">
       <label for="inToken">Persoonlijke toegangssleutel</label><input class="veld" id="inToken" placeholder="Persoonlijke toegangssleutel" type="password" autocomplete="current-password" spellcheck="false">
       <button class="knop grijs" id="inDoe">Veilig inloggen</button>

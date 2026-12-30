@@ -2526,13 +2526,13 @@ try {
     </div>
 
     <div class="tabbar" id="tabbar" role="navigation" aria-label="Hoofdmenu">
-      <button data-tab="home" class="active"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg><span data-i18n="app.tab.home">Home</span></button>
+      <button id="handeling-home" data-tab="home" class="active"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg><span data-i18n="app.tab.home">Home</span></button>
       <button data-tab="reizen"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 16l20-6-8 4-2 6-2-5-8 1z"/></svg><span data-i18n="app.tab.trips">Reizen</span></button>
       <button data-tab="betalen"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M2.5 10h19"/></svg><span data-i18n="app.tab.pay">Betalen</span></button>
-      <button data-tab="bestellen"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="17.5" r="2"/><circle cx="17.5" cy="17.5" r="2"/><path d="M6.5 17.5h6.5l2.2-6.5H19"/><path d="M12.5 7h3.5l1.6 4"/></svg><span data-i18n="app.tab.bestellen">Bestellen</span></button>
+      <button id="handeling-bestellen" data-tab="bestellen"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="17.5" r="2"/><circle cx="17.5" cy="17.5" r="2"/><path d="M6.5 17.5h6.5l2.2-6.5H19"/><path d="M12.5 7h3.5l1.6 4"/></svg><span data-i18n="app.tab.bestellen">Bestellen</span></button>
       <button data-tab="ai"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg><span data-i18n="app.tab.ai">AI</span></button>
-      <button data-tab="salon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.5" cy="8.5" r="3"/><circle cx="16.5" cy="10.5" r="2.4"/><path d="M3.5 19c.6-3 2.6-4.5 5-4.5s4.4 1.5 5 4.5"/><path d="M14.5 18.5c.5-2.2 1.6-3.4 3.4-3.4 1.4 0 2.6.8 3.1 2.4"/></svg><span data-i18n="app.tab.salon">Salon</span></button>
-      <button data-tab="terplaatse"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.5 7-11a7 7 0 0 0-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span data-i18n="app.tab.tp">Ter plaatse</span></button>
+      <button id="handeling-salon" data-tab="salon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.5" cy="8.5" r="3"/><circle cx="16.5" cy="10.5" r="2.4"/><path d="M3.5 19c.6-3 2.6-4.5 5-4.5s4.4 1.5 5 4.5"/><path d="M14.5 18.5c.5-2.2 1.6-3.4 3.4-3.4 1.4 0 2.6.8 3.1 2.4"/></svg><span data-i18n="app.tab.salon">Salon</span></button>
+      <button id="handeling-ter-plaatse" data-tab="terplaatse"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.5 7-11a7 7 0 0 0-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span data-i18n="app.tab.tp">Ter plaatse</span></button>
       <button data-tab="zorg" id="tabZorg"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-6.5-4.4-9-9C1.5 8 3 4.5 6.5 4.5c2 0 3.2 1.2 4 2.4C11.3 5.7 12.5 4.5 14.5 4.5 18 4.5 19.5 8 18 11c-.6 1.1-1.5 2.2-2.5 3.2"/><path d="M14 15h5M16.5 12.5v5"/></svg><span data-i18n="app.tab.care">Zorgaanbod</span></button>
       <button data-tab="assets" id="tabAssets" class="h-weg"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M5 20V9l7-5 7 5v11"/><path d="M9.5 20v-4.5h5V20"/><path d="M12 8.5v.01"/></svg><span data-i18n="app.tab.assets">Assets</span></button>
       <button data-tab="gezin" id="tabGezin" class="h-weg ds-presentatie-relatief"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-6-4.2-6-9a4 4 0 0 1 7.4-2A4 4 0 0 1 18 11c0 4.8-6 9-6 9z"/></svg><span>Gezin</span><span id="tabGezinDot" class="h-weg ds-presentatie-notificatiepunt"></span></button>
@@ -2596,8 +2596,8 @@ try {
         <div class="os-cc-rij" id="osCcThema">
           <span class="os-cc-label" data-i18n="os.cc.thema">Thema</span>
           <div class="os-cc-knoppen os-cc-thema">
-            <button data-thema="parelmoer"><span class="os-thema-stip s-v125gn"></span><span data-i18n="os.cc.champagne">Champagne</span></button>
-            <button data-thema="standaard"><span class="os-thema-stip s-17xbfa6"></span><span data-i18n="os.cc.donker">Donker</span></button>
+            <button id="handeling-champagne" data-thema="parelmoer"><span class="os-thema-stip s-v125gn"></span><span data-i18n="os.cc.champagne">Champagne</span></button>
+            <button id="handeling-donker" data-thema="standaard"><span class="os-thema-stip s-17xbfa6"></span><span data-i18n="os.cc.donker">Donker</span></button>
             <button data-thema="bordeaux"><span class="os-thema-stip s-dpl4qm"></span><span data-i18n="os.cc.bordeaux">Bordeaux</span></button>
           </div>
         </div>
@@ -2613,9 +2613,9 @@ try {
           <span class="os-cc-label" data-i18n="os.cc.wall">Achtergrond</span>
           <div class="os-cc-knoppen" id="osCcWp">
             <button type="button" data-wall="standaard" data-i18n="os.cc.wall.std">Standaard</button>
-            <button type="button" data-wall="nacht" data-i18n="os.cc.wall.nacht">Nacht</button>
+            <button id="handeling-nacht" type="button" data-wall="nacht" data-i18n="os.cc.wall.nacht">Nacht</button>
             <button type="button" data-wall="bordeaux">Bordeaux</button>
-            <button type="button" data-wall="beeld" data-i18n="os.cc.wall.beeld">Beeld</button>
+            <button id="handeling-beeld" type="button" data-wall="beeld" data-i18n="os.cc.wall.beeld">Beeld</button>
           </div>
           <small class="os-aiwet">De achtergrond ‘Beeld’ is een AI-gegenereerd campagnebeeld zonder echte personen.</small>
         </div>

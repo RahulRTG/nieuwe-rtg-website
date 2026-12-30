@@ -59,9 +59,9 @@
     <span class="tekst"><b>Rahul</b> · <span id="rahulTekst">Richt en tik op de sluiter; ik kijk mee en geef je per foto een tip.</span></span>
   </div>
   <div class="standen" role="group" aria-label="Fotostand">
-    <button data-stand="auto" aria-pressed="true">Auto</button>
-    <button data-stand="vakantie" aria-pressed="false">Vakantie</button>
-    <button data-stand="food" aria-pressed="false">Food</button>
+    <button id="handeling-auto" data-stand="auto" aria-pressed="true">Auto</button>
+    <button id="handeling-vakantie" data-stand="vakantie" aria-pressed="false">Vakantie</button>
+    <button id="handeling-food" data-stand="food" aria-pressed="false">Food</button>
   </div>
   <div class="rij">
     <button class="duimpje" id="duimpje" data-ds-actie="Laatste foto bewerken" aria-label="Laatste foto openen in de Studio" hidden><img id="duimBeeld" alt="Laatste foto"></button>
@@ -86,15 +86,15 @@
     </div>
     <div class="chips" role="group" aria-label="Looks">
       <button id="stAuto" class="goud" aria-pressed="false">✶ Rahul: werk af</button>
-      <button data-look="origineel" aria-pressed="true">Origineel</button>
-      <button data-look="quiet" aria-pressed="false">Quiet Luxury</button>
-      <button data-look="ibiza" aria-pressed="false">Ibiza Zon</button>
-      <button data-look="food" aria-pressed="false">Food Fresh</button>
-      <button data-look="golden" aria-pressed="false">Golden Hour</button>
+      <button id="handeling-origineel" data-look="origineel" aria-pressed="true">Origineel</button>
+      <button id="handeling-quiet-luxury" data-look="quiet" aria-pressed="false">Quiet Luxury</button>
+      <button id="handeling-ibiza-zon" data-look="ibiza" aria-pressed="false">Ibiza Zon</button>
+      <button id="handeling-food-fresh" data-look="food" aria-pressed="false">Food Fresh</button>
+      <button id="handeling-golden-hour" data-look="golden" aria-pressed="false">Golden Hour</button>
       <button data-look="zw" aria-pressed="false">Editorial Z/W</button>
     </div>
     <div class="chips" role="group" aria-label="Uitsnede">
-      <button data-ar="0" aria-pressed="true">Vrij</button>
+      <button id="handeling-vrij" data-ar="0" aria-pressed="true">Vrij</button>
       <button data-ar="1" aria-pressed="false">1:1</button>
       <button data-ar="0.8" aria-pressed="false">4:5</button>
       <button data-ar="1.7778" aria-pressed="false">16:9</button>

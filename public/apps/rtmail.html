@@ -28,10 +28,10 @@
     </header>
 
   <nav class="rtm-nav" aria-label="RTMail hoofdnavigatie">
-    <button data-ds-actie type="button" data-rtm-open="aandacht" data-hoofdactie aria-current="page"><i aria-hidden="true">&#8962;</i>Aandacht</button>
-    <button data-ds-actie type="button" data-rtm-open="gesprek" data-hoofdactie><i aria-hidden="true">&#9671;</i>Gesprek</button>
-    <button data-ds-actie type="button" data-rtm-open="werk" data-hoofdactie><i aria-hidden="true">&#8644;</i>Naar werk</button>
-    <button data-ds-actie type="button" data-rtm-diep="inbox" data-hoofdactie><i aria-hidden="true">&#8801;</i>Alle post</button>
+    <button id="handeling-aandacht" data-ds-actie type="button" data-rtm-open="aandacht" data-hoofdactie aria-current="page"><i aria-hidden="true">&#8962;</i>Aandacht</button>
+    <button id="handeling-gesprek" data-ds-actie type="button" data-rtm-open="gesprek" data-hoofdactie><i aria-hidden="true">&#9671;</i>Gesprek</button>
+    <button id="handeling-naar-werk" data-ds-actie type="button" data-rtm-open="werk" data-hoofdactie><i aria-hidden="true">&#8644;</i>Naar werk</button>
+    <button id="handeling-alle-post" data-ds-actie type="button" data-rtm-diep="inbox" data-hoofdactie><i aria-hidden="true">&#8801;</i>Alle post</button>
   </nav>
     <div>
       <section class="rtm-scherm" data-rtm-paneel="aandacht">
@@ -39,7 +39,7 @@
         <h1 class="rtm-titel">Uw post,<br>persoonlijk.</h1>
         <p class="rtm-inleiding">Uw berichten en gesprekken staan hier bij elkaar.</p>
         <article class="rtm-focus" id="rtmFocus" aria-live="polite"><div class="rtm-leeg">Uw post wordt rustig geordend…</div></article>
-        <div class="rtm-sectiekop"><h2>Daarna</h2><button type="button" data-rtm-diep="inbox">Open alle post</button></div>
+        <div class="rtm-sectiekop"><h2>Daarna</h2><button id="handeling-open-alle-post" type="button" data-rtm-diep="inbox">Open alle post</button></div>
         <div class="rtm-lijst" id="rtmDaarna"></div>
         <div class="rtm-rust"><b>Rust boven telling.</b><span>Geen teller die druk maakt. Alleen wat u nu moet lezen, beoordelen of doorgeven.</span></div>
       </section>
@@ -54,7 +54,7 @@
         <div class="rtm-draad" id="rtmDraad"><div class="rtm-leeg">Kies bij Mijn aandacht welk gesprek u wilt openen.</div></div>
         </div><aside class="rtm-samenvatting" id="rtmGesprekHulp"><b>In één oogopslag</b><p>De samenvatting blijft herleidbaar tot de oorspronkelijke post.</p></aside>
         <div class="rtm-gesprekacties">
-          <button data-ds-actie class="rtm-secundair" type="button" data-rtm-diep="bericht" data-contextactie>Open volledige post</button>
+          <button id="handeling-open-volledige-post" data-ds-actie class="rtm-secundair" type="button" data-rtm-diep="bericht" data-contextactie>Open volledige post</button>
           <button data-ds-actie class="rtm-primair" type="button" data-rtm-naar-werk data-contextactie>Maak er werk van &rsaquo;</button>
         </div>
       </section>
@@ -90,10 +90,10 @@
        zekerheid die het scherm zelf verzon zodra de naam alleen uit JS kwam.
        Het script verplaatst dit element bij elke weergave en vult de tellers. -->
   <div class="mapbalk" id="mapbalk">
-    <button class="mapknp aan" data-map="in">Postvak in<span class="mtel" hidden></span></button>
-    <button class="mapknp" data-map="archief">Archief<span class="mtel" hidden></span></button>
-    <button class="mapknp" data-map="prullenbak">Prullenbak<span class="mtel" hidden></span></button>
-    <button class="mapknp" data-map="uit">Verzonden<span class="mtel" hidden></span></button>
+    <button id="handeling-postvak-in" class="mapknp aan" data-map="in">Postvak in<span class="mtel" hidden></span></button>
+    <button id="handeling-archief" class="mapknp" data-map="archief">Archief<span class="mtel" hidden></span></button>
+    <button id="handeling-prullenbak" class="mapknp" data-map="prullenbak">Prullenbak<span class="mtel" hidden></span></button>
+    <button id="handeling-verzonden" class="mapknp" data-map="uit">Verzonden<span class="mtel" hidden></span></button>
     <span class="mslaap" id="mslaap" hidden></span>
   </div>
   <div class="leeg">Laden…</div>

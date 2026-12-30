@@ -37,7 +37,7 @@
   <button type="button" data-media-ruimte="wereld" aria-current="true"><span>Vandaag</span><small>voor u gekozen</small></button>
   <button type="button" data-media-ruimte="ontdek"><span>Ontdekken</span><small>makers en werk</small></button>
   <button type="button" id="ruimteBieb"><span>Bibliotheek</span><small>bewaren en verdergaan</small></button>
-  <button type="button" data-media-ruimte="studio" data-contextactie aria-controls="mediaStudio" aria-expanded="false"><span>Studio</span><small id="studioStand">nieuwe productie</small></button>
+  <button id="handeling-studio-nieuwe-productie" type="button" data-media-ruimte="studio" data-contextactie aria-controls="mediaStudio" aria-expanded="false"><span>Studio</span><small id="studioStand">nieuwe productie</small></button>
   <button type="button" data-media-ruimte="rechten" aria-controls="mediaRechten" aria-expanded="false"><span>Releases</span><small id="releaseStand">geen besluit nodig</small></button>
   <button type="button" data-media-ruimte="live"><span>Live</span><small>uitzenden en premières</small></button>
 </nav>
@@ -117,17 +117,17 @@
 
       <aside class="pro-inspector" aria-label="Bewerkingsgereedschap">
         <nav class="pro-tabs" aria-label="Gereedschap">
-          <button type="button" data-pro-tab="kleur" aria-current="true">Kleur</button>
-          <button type="button" data-pro-tab="kader">Kader</button>
-          <button type="button" data-pro-tab="lagen">Lagen</button>
-          <button type="button" data-pro-tab="geluid">Geluid</button>
-          <button type="button" data-pro-tab="export">Export</button>
+          <button id="handeling-kleur" type="button" data-pro-tab="kleur" aria-current="true">Kleur</button>
+          <button id="handeling-kader" type="button" data-pro-tab="kader">Kader</button>
+          <button id="handeling-lagen" type="button" data-pro-tab="lagen">Lagen</button>
+          <button id="handeling-geluid" type="button" data-pro-tab="geluid">Geluid</button>
+          <button id="handeling-export" type="button" data-pro-tab="export">Export</button>
         </nav>
 
         <div class="pro-paneel" data-pro-paneel="kleur">
           <header><div><span>Color suite</span><h3>Professionele grading</h3></div><button id="proAuto" type="button">Rahul afwerking</button></header>
           <div class="pro-presets" role="group" aria-label="Kleurstijlen">
-            <button type="button" data-pro-preset="clean">Clean</button><button type="button" data-pro-preset="cinema">Cinema</button><button type="button" data-pro-preset="golden">Golden</button><button type="button" data-pro-preset="editorial">Editorial</button><button type="button" data-pro-preset="mono">Monochroom</button>
+            <button id="handeling-clean" type="button" data-pro-preset="clean">Clean</button><button id="handeling-cinema" type="button" data-pro-preset="cinema">Cinema</button><button id="handeling-golden" type="button" data-pro-preset="golden">Golden</button><button id="handeling-editorial" type="button" data-pro-preset="editorial">Editorial</button><button id="handeling-monochroom" type="button" data-pro-preset="mono">Monochroom</button>
           </div>
           <div class="pro-regelaars">
             <label>Belichting <input data-pro-waarde="belichting" type="range" min="-100" max="100" value="0"><output>0</output></label>

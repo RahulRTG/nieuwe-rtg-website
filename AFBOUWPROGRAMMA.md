@@ -13284,3 +13284,16 @@ slagen 43 toetsen zonder skips: alle zeven spelwereld-browserproeven, de
 leswerklus met docent en leerling, het kopiecontract en de gehele DS-controle.
 Bronhashes en logs: `../bronnen/main-0b95-integratie/schermkopie-manifest.json`.
 De twee andere normafwijkingen en volledige kandidaatkwalificatie staan nog open.
+
+### Gezamenlijke integratie: 113 blijvende handelingsnamen
+
+Basis `b263e598a`: twaalf schermen geven 113 bestaande, unieke statische
+knoppen een permanente DOM-identiteit. Dynamisch herhaalde rijen zijn niet
+voorzien van dubbele ids. Buiten deze attributen zijn de schermbronnen
+bytegelijk gebleven. De bestaande handelingindexgenerator bewaart alle
+113 oude namen als verwijzing naar hun nieuwe identiteit; alle 1669
+handelingen blijven aanwezig. Het aantal zonder vaste naam daalt van 744
+naar 631, onder de ongewijzigde grens 636. De actuele indexcontrole en
+22 contract-, alias-, vertaal- en brengproeven slagen zonder skips.
+Bronhashes en selectie: `../bronnen/main-0b95-integratie/vaste-acties-manifest.json`.
+Er is hiermee nog geen volledige browser- of kandidaatkwalificatie uitgevoerd.

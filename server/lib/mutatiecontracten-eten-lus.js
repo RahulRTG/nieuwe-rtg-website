@@ -13,7 +13,7 @@ const contract = (mutatieId, gemeten, toets = 'test/eten-lus.test.js') => ({
   mutatieId, herkomst: 'mens',
   semantiek: { klasse: 'idempotent' }, toegang: { klasse: 'AUTHENTICATED' }, stand: 'PROTECTED',
   bewijs: { gemeten: toets + ' tegen een echte server: ' + gemeten, op: '2026-12-30' },
-  afgetekend: { door: 'Claude (Opus 5.6), op grond van de route, de kern erachter en ' + toets + '; ' +
+  afgetekend: { door: 'Claude, op grond van de route, de kern erachter en ' + toets + '; ' +
     'niet door een mens nagelezen', op: '2026-12-30' }
 });
 

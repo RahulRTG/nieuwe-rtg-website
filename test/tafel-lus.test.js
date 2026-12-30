@@ -99,3 +99,13 @@ test('hangt er een Vonk-match aan, dan gaat die op "geen tafel" en horen beiden 
   assert.equal(m.status, 'reservering-geweigerd', 'vanaf hier geeft vonk/payment.js het geld terug');
   assert.equal(post.filter(p => /betaling terug/.test(p)).length, 2);
 });
+
+test('de bedenktijd duurt een dag, en last-minute annuleren kost niets', async () => {
+  const l = await lid(), ver = await mijn(l, await vraag(l, dag(9), '19:00'));
+  assert.equal(ver.definitief, false, 'meteen definitief was de fout: de tijd stond er als tekst');
+  assert.ok(ver.bedenktijdTot > Date.now() + 23 * 3600000);
+  const beleid = require('../server/kern/reservering/beleid'), nu = Date.now();
+  const kort = beleid.beginToestand({ datum: dag(0), tijd: '23:59', perDirect: true, nu });
+  assert.equal(kort.lastMinute, true); assert.equal(beleid.annuleerBoeteCenten(kort), 0);
+  assert.equal(beleid.rijp({ definitief: false, bedenktijdTot: new Date(nu).toISOString() + '86400000' }, nu), true, 'een oude rij loopt gewoon af');
+});

@@ -10,8 +10,8 @@
    niet op de rekening van de zaak te staan. Een gast zonder account heeft geen
    codenaam in de gids en krijgt dus geen melding; hij ziet de stand wel.
 
-   NIEMAND ANTWOORDT. Er loopt hier geen klok: beide schermen vragen bij het
-   lezen eerst `loopNa`. Is een bestelling na haar termijn niet aangenomen en is
+   NIEMAND ANTWOORDT. Beide schermen vragen bij het lezen eerst `loopNa`, en de
+   uurronde van het huis (opzet/verloopronde.js) doet hetzelfde voor wie niet kijkt. Is een bestelling na haar termijn niet aangenomen en is
    er online niets betaald, dan vervalt zij. Is er WEL online betaald, dan
    beslist geen termijn over het geld: de gast hoort dat hij zelf kan annuleren
    en de zaak hoort dat er iemand wacht. */
@@ -145,7 +145,11 @@ module.exports = (kern) => {
     return p;
   }
 
-  return Object.freeze({ meldGast, meldZaak, nieuweBestelling, standGewijzigd, neemSlot, stop, loopNa,
+  async function loopAllesNa() {
+    for (const code of horeca.zaakcodes()) await loopNa(code, Object.values(horeca.Hlees(code).rekeningen || {}));
+  }
+
+  return Object.freeze({ meldGast, meldZaak, nieuweBestelling, standGewijzigd, neemSlot, stop, loopNa, loopAllesNa,
     voorraad, magStoppen: stoppen.magStoppen, laatGeld: stoppen.laatGeld, keukenBegon: stoppen.keukenBegon,
     terugVan: stoppen.terugVan, TERMIJN_UREN });
 };

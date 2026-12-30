@@ -98,6 +98,13 @@ test('geen antwoord: onbetaald vervalt, online betaald laat de gast kiezen', asy
   const b = await o.lid(), idB = await o.bestel(b, { kanaal: 'afhaal', betalingWijze: 'online' });
   await o.betaalOnline(b, idB);
   await o.herstart({ RTG_KLOK: '+4u' });
+  // de uurronde sluit haar, ook als niemand een scherm opent
+  let vervallen = [];
+  for (let i = 0; i < 50 && !vervallen.length; i++) {
+    vervallen = titels(await o.gastPost(a)).filter(t => /Bestelling vervallen/.test(t));
+    if (!vervallen.length) await new Promise(r => setTimeout(r, 100));
+  }
+  assert.equal(vervallen.length, 1, 'gemeld voordat iemand keek');
   const mA = await o.mijn(a, idA);
   assert.equal(mA.order.fase, 'geannuleerd'); assert.equal(mA.order.gestopt.door, 'verlopen');
   const mB = await o.mijn(b, idB);

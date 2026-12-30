@@ -3,6 +3,7 @@
    en komst-meldingen. Verbatim afgesplitst uit kern/ervaring.js. */
 const { createHash } = require('crypto');
 const beleid = require('../reservering/beleid');
+const huisklok = require('../../lib/klok').nu; // het beleid rekent in milliseconden, `nu` is hier een tekst
 const capaciteit = require('../reservering/capaciteit');
 const { zaakbeeld } = require('../reservering/zaakbeeld');
 
@@ -35,7 +36,7 @@ module.exports = (ctx) => {
      definitief zodra iemand ze opvraagt. Eén keer opslaan als er iets rijpte. */
   function rijpMaak(lijst) {
     let veranderd = false;
-    for (const r of lijst) if (beleid.rijp(r, nu())) veranderd = true;
+    for (const r of lijst) if (beleid.rijp(r, huisklok())) veranderd = true;
     if (veranderd) save();
     einde.loopTafelsNa(lijst);
   }
@@ -92,7 +93,7 @@ module.exports = (ctx) => {
     // het gedeelde reserverings-beleid: 24u bedenktijd (of last-minute/per-direct),
     // en een eventuele aanbetaling die de zaak vraagt.
     const aanbetalingCenten = (s.settings && s.settings.aanbetalingCenten) || 0;
-    Object.assign(r, beleid.beginToestand({ datum, tijd, perDirect: !!body.perDirect, aanbetalingCenten, nu: nu() }));
+    Object.assign(r, beleid.beginToestand({ datum, tijd, perDirect: !!body.perDirect, aanbetalingCenten, nu: huisklok() }));
     db.data.reserveringen.unshift(r);
     db.data.reserveringen = db.data.reserveringen.slice(0, 20000);
     try { save(); }

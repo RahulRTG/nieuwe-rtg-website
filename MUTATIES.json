@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-30T14:53:31.243Z",
-    "commit": "b4debfb4e",
+    "op": "2026-12-30T14:57:59.506Z",
+    "commit": "b9754ddb7",
     "boomVuil": false,
-    "boomAnders": 1,
+    "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
     "node": "v26.15.1"
   },
@@ -2002,6 +2002,21 @@
       "gezakt": 5,
       "scherp": "gezakt"
     },
+    "avond-krant-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-schermen-ronde1-b9754ddb7/avond-krant-ds.e2e.js.evidence.json",
+        "sha256": "f66d24df41d6d4e33c43d61d82a42e315ed33d2266f0fbde95998909adc822b6",
+        "commit": "b9754ddb75fca6600a6625274bd8280ba7da78dd",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "dd2d3599b27fa1a9c9b2769856fee51203d36b3fe47078c0b448e3a352f382cb"
+      }
+    },
     "avond-scherm.e2e.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -2029,6 +2044,21 @@
       "operator": "liegpoort /api/",
       "gezakt": 5,
       "scherp": "gezakt"
+    },
+    "backoffice-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-schermen-ronde1-b9754ddb7/backoffice-ds.e2e.js.evidence.json",
+        "sha256": "d99b8df16f944c719da7434b89b0e7787618e8dbf67bf4f7ec3a2c3be7a6845f",
+        "commit": "b9754ddb75fca6600a6625274bd8280ba7da78dd",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "f922cb9d25733cf1c4fcbdfb29dd8c3e51a232638bbb5fe18e0c6a16e54064a3"
+      }
     },
     "backup-brongrens.test.js": {
       "soort": "puur",
@@ -2453,6 +2483,21 @@
       "gezakt": 5,
       "scherp": "gezakt"
     },
+    "bedrijfsborden-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-schermen-ronde1-b9754ddb7/bedrijfsborden-ds.e2e.js.evidence.json",
+        "sha256": "b1767705d6956958422deb8f9117184b93629d6649e9e9e1cd32a8a7894859fc",
+        "commit": "b9754ddb75fca6600a6625274bd8280ba7da78dd",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "b27cfb5905ad0bbd05c0cd8ba57e1ce28011189a4425d7bba46538226afbadd2"
+      }
+    },
     "bedrijfscontrole.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -2503,6 +2548,21 @@
       "operator": "liegpoort /api/",
       "gezakt": 1,
       "scherp": "gezakt"
+    },
+    "bedrijfspakketten-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-schermen-ronde1-b9754ddb7/bedrijfspakketten-ds.e2e.js.evidence.json",
+        "sha256": "ed0a7606849f10e639bb791eea44bc03d772c7f1f2bcf542fb6d9c92306b1404",
+        "commit": "b9754ddb75fca6600a6625274bd8280ba7da78dd",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "ad278eb158d8dc74241882c02beadd8ae70876f85c5b6470077982fdde780027"
+      }
     },
     "bedrijfsprofiel.test.js": {
       "soort": "puur",
@@ -2959,6 +3019,21 @@
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 2,
       "geprobeerd": 1
+    },
+    "bestuurswerk-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-schermen-ronde1-b9754ddb7/bestuurswerk-ds.e2e.js.evidence.json",
+        "sha256": "b94af65848129992f1cd15f9dfeb51110a8adad37816c800e4866151694d6c70",
+        "commit": "b9754ddb75fca6600a6625274bd8280ba7da78dd",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "64e8967ffb77974cd8fcd4dabfa969a81fa1f632c4671e7dfb4810e6d7b475a7"
+      }
     },
     "betaal-providerbewijs.test.js": {
       "soort": "puur",
@@ -3867,6 +3942,21 @@
       "soort": "puur",
       "staat": "geen module gevonden"
     },
+    "buitendienst-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-schermen-ronde1-b9754ddb7/buitendienst-ds.e2e.js.evidence.json",
+        "sha256": "3c03018d7fec003261fa1ff4c3c0dcef77489e3b43b0c3809af2ba3c6cba678f",
+        "commit": "b9754ddb75fca6600a6625274bd8280ba7da78dd",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "bb89e26b0299f85a735efe7a03c09dd3e540cab21b15d48b24a6d7272446e6fb"
+      }
+    },
     "bundelbereik.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -3955,6 +4045,21 @@
       "operator": "liegpoort /api/",
       "gezakt": 1,
       "scherp": "gezakt"
+    },
+    "burgerrecht-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-schermen-ronde1-b9754ddb7/burgerrecht-ds.e2e.js.evidence.json",
+        "sha256": "272967b90976036a08542d20fb7d61c232ce305ea335472761c2bfcc439ebf0e",
+        "commit": "b9754ddb75fca6600a6625274bd8280ba7da78dd",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "f5355470a5cbc05fea87d3d0b68b0993dcc96a7c721a54c5064b39eaab325254"
+      }
     },
     "busabonnee.test.js": {
       "soort": "puur",
@@ -4391,6 +4496,21 @@
       "operator": "liegpoort /api/",
       "gezakt": 8,
       "scherp": "gezakt"
+    },
+    "cellier-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-schermen-ronde1-b9754ddb7/cellier-ds.e2e.js.evidence.json",
+        "sha256": "ebb97cbe41db4d55bac6cd2cca5298d25572caa40aebd173e122ec38c34b1f3c",
+        "commit": "b9754ddb75fca6600a6625274bd8280ba7da78dd",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "595403c9a0b82f7eb5ad1b905f98c531fde82b8230a3a70688541705453fc0bb"
+      }
     },
     "chaos.pg.test.js": {
       "soort": "puur",
@@ -4974,6 +5094,21 @@
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 18,
       "geprobeerd": 1
+    },
+    "commandkantoor-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-schermen-ronde1-b9754ddb7/commandkantoor-ds.e2e.js.evidence.json",
+        "sha256": "ac956f9e292fd733f9be0a24d37065b10be6134547dd63a32ffc17ba1eb258b8",
+        "commit": "b9754ddb75fca6600a6625274bd8280ba7da78dd",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "e8aa2bad789370a3bedebab0f4dfbadf6d8dd5d0af4f180ad39bd838e9d61ffc"
+      }
     },
     "commandlagen.test.js": {
       "soort": "server",
@@ -6190,6 +6325,21 @@
       "gezakt": 4,
       "geprobeerd": 1
     },
+    "dienst-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-schermen-ronde1-b9754ddb7/dienst-ds.e2e.js.evidence.json",
+        "sha256": "839d6856a46e5bcc1c8577f25b8d7a74e2f09758d6600d0ad5b25036497b1598",
+        "commit": "b9754ddb75fca6600a6625274bd8280ba7da78dd",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "e7a6b94925140420005f0beaafd17f01b95877187c0764dc174cb208497febe4"
+      }
+    },
     "dienst-tarieven.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -6451,6 +6601,21 @@
       "operator": "===->!==#0",
       "gezakt": 1,
       "geprobeerd": 1
+    },
+    "doos-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-schermen-ronde1-b9754ddb7/doos-ds.e2e.js.evidence.json",
+        "sha256": "eda3ccb68b37b10d721d69ce54dcef49a27cac160588466b761c629fac6fac45",
+        "commit": "b9754ddb75fca6600a6625274bd8280ba7da78dd",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "3010e891d251fbb9b8de9ff1bc1ef146e2a7427aa1fb3dfa936d8e2f77204ab1"
+      }
     },
     "doos-inlogjournaal.test.js": {
       "soort": "server",
@@ -6918,6 +7083,21 @@
       "operator": "liegpoort /api/",
       "gezakt": 8,
       "scherp": "gezakt"
+    },
+    "eetgast-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-schermen-ronde1-b9754ddb7/eetgast-ds.e2e.js.evidence.json",
+        "sha256": "2877290bcff2ec3462873d87a7705aeceac1035cb3114b635a605af3d6ac46dc",
+        "commit": "b9754ddb75fca6600a6625274bd8280ba7da78dd",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "dfef9ce99ba0d052217c32ca043bfbc7097c6e63527864de0606ff95a5396313"
+      }
     },
     "effectbon.test.js": {
       "soort": "puur",
@@ -30112,12 +30292,34 @@
       "geprobeerd": 4
     },
     "widget-comm-bronsignaal.test.js": {
-      "soort": "puur",
-      "staat": "geen module gevonden"
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/apps/comm.html",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-schermen-ronde1-b9754ddb7/widget-comm-bronsignaal.test.js.evidence.json",
+        "sha256": "6f387c399d791f4de0aba11b292ff4c71382be259e57345a3f22902ed6aed7c7",
+        "commit": "b9754ddb75fca6600a6625274bd8280ba7da78dd",
+        "sourceSha256": "6e17bf6b45e63ce5f8fef5a3a4cc2a8f9dce0837081c60a37a650980a2bada96",
+        "testSha256": "cfbab6f0ea29f6f87f18b208cdce5af3ad8c9fcf65b3051df95ecb8db1936f65"
+      }
     },
     "widget-coordination-sources.test.js": {
-      "soort": "puur",
-      "staat": "geen module gevonden"
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/shared/interface/modules/coordination.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 6,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-schermen-ronde1-b9754ddb7/widget-coordination-sources.test.js.evidence.json",
+        "sha256": "bf1da0607fbc3f6bc872eeb3794d136ac728b04610493123c390d6e52597f541",
+        "commit": "b9754ddb75fca6600a6625274bd8280ba7da78dd",
+        "sourceSha256": "10e6f330224ebd8f799474bbe28885330e837ce940c4c0f09916bf0d2b272ec8",
+        "testSha256": "8c1c606c9c08f1c58e38cd5c69ea1f7fbe8f440dec9bfd2c83e7045650c488b7"
+      }
     },
     "widget-gesprek-context.test.js": {
       "soort": "puur",
@@ -30144,12 +30346,19 @@
       "geprobeerd": 1
     },
     "widget-notitie-bronsignaal.test.js": {
-      "soort": "puur",
-      "staat": "geen bruikbare mutatie",
-      "modules": [
-        "public/apps/notities/app/app-01.js"
-      ],
-      "posities": 1
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/apps/notities/app/app-01.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-schermen-ronde1-b9754ddb7/widget-notitie-bronsignaal.test.js.evidence.json",
+        "sha256": "9997fbb29fb60f2560c57d284d3c69ae4a0b89a9806f220b809365fa7492fb9b",
+        "commit": "b9754ddb75fca6600a6625274bd8280ba7da78dd",
+        "sourceSha256": "6b2c557f7ff7d4a78d9cff426e34433141325492cba5199562d1e814fa887386",
+        "testSha256": "86d4c93df231f48c1f6e662a9738e98932cef93e71f69c2b9b332ab8677e2ff8"
+      }
     },
     "widget-orchestration.test.js": {
       "soort": "puur",

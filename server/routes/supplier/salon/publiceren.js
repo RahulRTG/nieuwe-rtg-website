@@ -101,5 +101,7 @@ app.post('/api/supplier/salon/poll', supplierAuth, (req, res) => {
 
   /* Wat de marketingbalie van De Salon nodig heeft: lezen, plannen, terugnemen en
      antwoorden (./voorbalie.js). */
-  return { plaats, ...require('./voorbalie')(kern, { teLang }) };
+  const voorbalie = require('./voorbalie')(kern, { teLang });
+  require('./weghalen')(kern, voorbalie);
+  return { plaats, ...voorbalie };
 };

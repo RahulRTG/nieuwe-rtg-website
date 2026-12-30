@@ -25,6 +25,9 @@ const CONTRACTEN = {
     'test/podium-lus.test.js: twee keer tegelijk klikken geeft een teruggave, daarna 409.'),
   'POST /api/podium/kaartje/terug': eens('podium.kaartje.terug',
     'Alleen het eigen kaartje, en alleen als het evenement niet doorging; een ander kaartje is 404.',
-    'test/podium-lus.test.js: een geldig kaartje is 409, een tweede keer ook.')
+    'test/podium-lus.test.js: een geldig kaartje is 409, een tweede keer ook.'),
+  'POST /api/supplier/salon/weg': eens('supplier.salon.weg',
+    'Alleen management, en alleen een post van de eigen zaak; een andere is 404.',
+    'test/salon-reactie-lus.test.js: een tweede keer is 404 en een open code blijft in te wisselen.')
 };
 module.exports = { CONTRACTEN };

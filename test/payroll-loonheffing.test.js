@@ -205,3 +205,16 @@ test('de motor rekent een strook met de tabel, en het vakantiegeld gaat apart', 
   assert.equal(strook.loonheffingCenten, 46667 + 6400);
   assert.equal(strook.nettoCenten, 216000 - (46667 + 6400));
 });
+
+/* De meegeleverde jaargang 2027 tegen de witte maandtabel van de Belastingdienst (uitgave
+   januari 2027, jonger dan de AOW-leeftijd, met loonheffingskorting). Bij het overnemen zijn
+   alle 2.535 regels vergeleken; het grootste verschil was 26 cent, de afronding van de tabel
+   in het voordeel van de werknemer. Hier staan regels uit elke schijf en elk kortingsstuk. */
+test('de jaargang 2027 volgt de officiele maandtabel op de afronding na', () => {
+  const pakket = require('../server/kern/payroll/jaargangen/nl-2027.json');
+  for (const [loon, tabel] of [[81000, 0], [162000, 5433], [243000, 15358], [324000, 47083],
+    [405000, 81983], [558450, 160033], [729000, 249658], [972000, 385758], [1134000, 476500]]) {
+    const uit = lh.bereken({ regelpakket: pakket, grondslagCenten: loon, bijzonderCenten: 0, betaling: 'maand' });
+    assert.ok(uit.centen >= tabel && uit.centen - tabel <= 30, loon + ': ' + uit.centen + ' tegenover ' + tabel);
+  }
+});

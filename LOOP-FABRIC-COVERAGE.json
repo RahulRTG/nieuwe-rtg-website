@@ -20909,14 +20909,16 @@
         "declaredMutationSemantics": 0,
         "sourceFileCount": 1,
         "kernelDependencyCount": 0,
-        "screenCount": 0,
+        "screenCount": 1,
         "sourceFiles": [
           "server/routes/vakbewijs.js"
         ],
         "sourceFilesOmitted": 0,
         "kernelDependencies": [],
         "kernelDependenciesOmitted": 0,
-        "screens": [],
+        "screens": [
+          "public/apps/rtgschool.html"
+        ],
         "screensOmitted": 0,
         "signals": [
           "decision",
@@ -28684,7 +28686,7 @@
         "declaredMutationSemantics": 9,
         "sourceFileCount": 5,
         "kernelDependencyCount": 11,
-        "screenCount": 0,
+        "screenCount": 1,
         "sourceFiles": [
           "server/routes/scim-groepen.js",
           "server/routes/scim.js",
@@ -28707,7 +28709,9 @@
           "server/kern/ssrf.js"
         ],
         "kernelDependenciesOmitted": 0,
-        "screens": [],
+        "screens": [
+          "public/apps/werk.html"
+        ],
         "screensOmitted": 0,
         "signals": [
           "decision",
@@ -32344,7 +32348,7 @@
         "declaredMutationSemantics": 1,
         "sourceFileCount": 1,
         "kernelDependencyCount": 3,
-        "screenCount": 0,
+        "screenCount": 1,
         "sourceFiles": [
           "server/routes/member/prijsgarantie.js"
         ],
@@ -32355,7 +32359,9 @@
           "server/kern/eigencollectie.js"
         ],
         "kernelDependenciesOmitted": 0,
-        "screens": [],
+        "screens": [
+          "public/apps/app.html"
+        ],
         "screensOmitted": 0,
         "signals": [
           "decision",

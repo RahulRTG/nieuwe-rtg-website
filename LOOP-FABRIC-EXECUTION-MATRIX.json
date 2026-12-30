@@ -643,7 +643,7 @@
         "kernelModules": 256,
         "mutationContracts": 1245,
         "routes": 1275,
-        "screens": 93,
+        "screens": 94,
         "dataSchema": "pas na product/juridisch besluit",
         "newSharedPrimitive": "geen",
         "crossDomainDependencies": "vrijwillige release per overdracht",

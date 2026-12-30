@@ -54,6 +54,7 @@
       '<div class="rtm-borging"><b>Context blijft intact.</b> Het oorspronkelijke bericht blijft als bron gekoppeld. RTG One maakt daarna de taken, documentenruimte en eventuele beoordelingsroute.</div>' +
       '<div class="rtm-formfout" id="rtmWerkFout" role="alert"></div><button class="rtm-start" type="submit" form="rtmWerkForm">Start werkstroom in RTG One &rsaquo;</button>';
     doel.querySelector('#rtmWerkForm').addEventListener('submit', function (e) { start(root, bericht, e); });
+    w.RTGMailWerkOS.teken(bericht);
   }
   async function start(root, bericht, e) {
     e.preventDefault();

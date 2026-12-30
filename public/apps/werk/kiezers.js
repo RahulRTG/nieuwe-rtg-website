@@ -2,7 +2,10 @@
 
    De keuzes komen van EEN route, /api/bedrijf/keuzes, die het objectregister van de
    werkruimte leest: wie een module niet mag openen, krijgt die soort niet. Dan wordt het
-   veld weer een gewoon invoerveld; de handeling zelf blijft van de server. */
+   veld weer een gewoon invoerveld; de handeling zelf blijft van de server.
+
+   "@type" is een lijst die een ander veld volgt: eerst de soort, dan welke. "raakt@besluitId"
+   volgt ook, maar vraagt wat er aan DAT besluit hangt: een koppeling staat niet in het register. */
 (function () {
   'use strict';
   var K = window.RTGWerk;
@@ -31,7 +34,16 @@
   /* Per soort een vraag, ook als twee formulieren dezelfde lijst tonen. */
   function vul(wortel, actueel) {
     var bron = {};
+    function koppelingen(id) {
+      if (!id) return Promise.resolve({ body: { keuzes: [] } });
+      return K.api('/api/bedrijf/besluit/geheugen', { besluitId: id }).then(function (r) {
+        return { body: { keuzes: (r.body.raakt || []).filter(function (x) { return !x.terug; }).map(function (x) {
+          return { id: x.koppelId, titel: x.titelNu || x.titelToen, sub: x.type };
+        }) } };
+      });
+    }
     function haal(type) {
+      if (type.indexOf('raakt@') === 0) return koppelingen(type.slice(6));
       return bron[type] || (bron[type] = K.api('/api/bedrijf/keuzes', { type: type }));
     }
     function laad(s, type) {
@@ -42,11 +54,12 @@
     }
     Array.prototype.forEach.call(wortel.querySelectorAll('[data-kies]'), function (s) {
       var type = s.dataset.kies;
-      if (type.charAt(0) !== '@') return laad(s, type);
+      var deel = type.split('@'), voor = deel[0] ? deel[0] + '@' : '';
+      if (deel.length < 2) return laad(s, type);
       // "@type": deze lijst volgt het veld ernaast.
-      var baas = document.getElementById(s.id.replace(/_[^_]+$/, '_' + type.slice(1)));
-      baas.addEventListener('change', function () { laad(s, baas.value); });
-      laad(s, baas.value);
+      var baas = document.getElementById(s.id.replace(/_[^_]+$/, '_' + deel[1]));
+      baas.addEventListener('change', function () { laad(s, voor + baas.value); });
+      laad(s, voor + baas.value);
     });
   }
   window.RTGWerkKiezers = { veld: veld, vul: vul };

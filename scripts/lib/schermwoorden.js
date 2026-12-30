@@ -130,9 +130,10 @@ function handelingenVan(wortel, url) {
 }
 
 function lijstVan(wortel, html) {
-  if (!html.includes('src="/apps/werk/handelingen.js"')) return [];
+  const lijsten = [...html.matchAll(/src="\/(apps\/werk\/handelingen[a-z-]*\.js)"/g)].map((m) => m[1]);
+  if (!lijsten.length) return [];
   const window = {};
-  require('vm').runInNewContext(fs.readFileSync(path.join(wortel, 'public/apps/werk/handelingen.js'), 'utf8'), { window });
+  for (const f of lijsten) require('vm').runInNewContext(fs.readFileSync(path.join(wortel, 'public', f), 'utf8'), { window });
   return Object.values(window.RTGWerkHandelingen).flat()
     .map((h) => ({ label: h[0], knop: window.RTGWerkHandelingId(h[1]), later: true, vast: true }));
 }

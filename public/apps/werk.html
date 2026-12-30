@@ -78,6 +78,10 @@
         <p class="stil h-mt50">Snelle acties: <span id="wActies"></span></p>
         <section aria-label="Beschikbare werkcommando's"><h3>Met bevestiging uitvoeren</h3><div id="wCommandos"></div></section>
       </div>
+      <div class="kaart" id="wMijnKaart" hidden>
+        <div class="kop">Waar was ik gebleven</div>
+        <div id="wMijn"></div>
+      </div>
       <div class="ds-werkos-overzicht" id="wBlokken"></div>
       </article><article class="wk-view wk-attention"><div class="wk-ey">OPERATIONS UNIVERSE</div><h2>Wat vraagt aandacht?</h2>
       <div class="kaart">
@@ -103,6 +107,7 @@
         <div class="kop">Directiebeeld</div>
         <div id="wBeeld"></div>
         <p class="stil h-mt40" id="wBeeldLet"></p>
+        <div id="wConcern"></div>
       </div>
       <section class="wk-rule"><i></i><p><b>Enterprise boundaries actief</b><small>Rollen, werkruimtegrenzen, menselijke productie-goedkeuring en eerlijk niet-gemeten.</small></p></section></article>
     </section>
@@ -123,6 +128,7 @@
             <option value="recht">Contracten</option>
             <option value="besluit">Besluiten</option>
             <option value="uitgaven">Uitgaven</option>
+            <option value="samenhang">Samenhang en geschiedenis</option>
           </select>
         </div>
         <div class="rij h-mt60" id="mZoekRij" hidden>
@@ -184,6 +190,8 @@
 <div class="melding" id="melding" role="status"></div>
 <script src="/shared/rtg-vandaag-luxe.js" defer></script>
 <script src="/apps/werk/kern.js"></script>
+<script src="/apps/werk/mijnwerk.js"></script>
+<script src="/apps/werk/concern.js"></script>
 <script src="/apps/werk/merk.js"></script>
 <script src="/apps/werk/start.js"></script>
 <script src="/apps/werk/command-catalogus.js"></script>
@@ -192,8 +200,11 @@
 <script src="/apps/werk/contract-beheer.js"></script>
 <script src="/apps/werk/modules.js"></script>
 <script src="/apps/werk/handelingen.js"></script>
+<script src="/apps/werk/handelingen-samenhang.js"></script>
+<script src="/apps/werk/samenhang.js"></script>
 <script src="/apps/werk/kiezers.js"></script>
 <script src="/apps/werk/antwoorden.js"></script>
+<script src="/apps/werk/antwoorden-samenhang.js"></script>
 <script src="/apps/werk/acties.js"></script>
 <script src="/apps/werk/uitgave-beoordeling.js"></script>
 <script src="/apps/werk/uitgaven.js"></script>
@@ -209,6 +220,7 @@
 <script src="/apps/werk/ondernemen-uren.js"></script>
 <script src="/apps/werk/ondernemen-aanpassing.js"></script>
 <script src="/apps/werk/ondernemen.js"></script>
+<script src="/apps/werk/ondernemen-grootboek.js"></script>
 <script src="/apps/werk/ondernemen-financien.js"></script>
 <script src="/apps/werk/overdracht-ui.js"></script>
 <script src="/apps/werk/overdracht.js"></script>

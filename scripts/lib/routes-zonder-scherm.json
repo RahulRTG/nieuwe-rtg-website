@@ -36,6 +36,14 @@
   {
    "begin": "/api/foundation/school/school/maak",
    "reden": "gesloten buiten de toetsen: hij antwoordt met 410 en wijst naar de registratiebalie"
+  },
+  {
+   "begin": "/api/bedrijf/sleutel/",
+   "reden": "alleen buiten productie: daar antwoordt hij met 404, want uw RTG-account is de sleutel"
+  },
+  {
+   "begin": "/api/bedrijf/lid/ontkoppel",
+   "reden": "alleen buiten productie: daar is het lidmaatschap vast aan het RTG-account gebonden (409)"
   }
  ],
  "open": [
@@ -63,25 +71,10 @@
   "POST /api/bank/pas/betaal",
   "POST /api/bank/rente-voorbeeld",
   "POST /api/bank/van-wallet",
-  "POST /api/bedrijf/besluit/raakt-terug",
-  "POST /api/bedrijf/geconsolideerd",
-  "POST /api/bedrijf/herkomst/open",
-  "POST /api/bedrijf/herkomst/zet",
-  "POST /api/bedrijf/lid/koppel",
-  "POST /api/bedrijf/lid/ontkoppel",
   "POST /api/bedrijf/loop/incident/lifecycle",
   "POST /api/bedrijf/loop/incident/observe",
   "POST /api/bedrijf/loop/procedure/change",
   "POST /api/bedrijf/loop/runbook/change",
-  "POST /api/bedrijf/mijnwerk",
-  "POST /api/bedrijf/ondernemen/grootboek/beeld",
-  "POST /api/bedrijf/post/context",
-  "POST /api/bedrijf/post/omzetten",
-  "POST /api/bedrijf/samenhang",
-  "POST /api/bedrijf/sleutel/intrek",
-  "POST /api/bedrijf/sleutel/roteer",
-  "POST /api/bedrijf/toen/object",
-  "POST /api/bedrijf/wandel",
   "POST /api/beraad/heropen",
   "POST /api/beraad/hulp",
   "POST /api/beraad/inbreng",

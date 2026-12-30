@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-30T04:34:49.214Z",
-    "commit": "d0f123e0",
+    "op": "2026-12-30T04:34:49.917Z",
+    "commit": "c02e0fa3",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -18041,9 +18041,9 @@
       "soort": "puur",
       "staat": "gezakt",
       "module": "server/kern/payroll/loonheffing.js",
-      "operator": "+->-#0",
-      "gezakt": 1,
-      "geprobeerd": 4
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 10,
+      "geprobeerd": 1
     },
     "payroll-motor.test.js": {
       "soort": "puur",

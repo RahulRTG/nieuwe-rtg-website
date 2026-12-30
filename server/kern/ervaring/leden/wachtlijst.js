@@ -43,7 +43,7 @@ module.exports = (ctx) => {
       const bezet = ticketsVoorSlot(s.code, act.id, datum, tijd).reduce((n, t) => n + (t.personen || 1), 0);
       if (bezet < act.capaciteit) return { status: 409, error: 'Er is nog plek in dit tijdslot: boek gewoon een ticket.' };
       doel = 'slot:' + s.code + ':' + act.id + ':' + datum + ':' + tijd;
-      omschrijving = act.naam + ' bij ' + s.name + ' (' + datum + ' ' + tijd + ')';
+      omschrijving = act.name + ' bij ' + s.name + ' (' + datum + ' ' + tijd + ')';
     } else return { status: 400, error: 'Geef een event of tijdslot op.' };
     const lijst = wachtlijstOpslag.lees();
     if (lijst.some(w => w.doel === doel && w.key === sess.key)) return { status: 409, error: 'U staat al op deze wachtlijst.' };
@@ -68,6 +68,18 @@ module.exports = (ctx) => {
     notify(w.key, { icon: 'ster', title: 'Er is een plek vrij!', body: 'Er kwam een plek vrij voor ' + w.omschrijving + '. Wees er snel bij: de plek is niet gereserveerd.', scope: 'wachtlijst' });
     sseToCustomer(w.key, 'sync', { scope: 'wachtlijst' });
     return w;
+  }
+  // het slot of event gaat niet door: iedereen die wachtte hoort het en valt eraf
+  function wachtlijstVervalt(doel) {
+    const lijst = wachtlijstOpslag.kijk(), weg = lijst.filter(w => w && w.doel === doel);
+    if (!weg.length) return { ok: true, aantal: 0 };
+    wachtlijstOpslag.vervang(lijst.filter(w => !weg.includes(w)));
+    save();
+    for (const w of weg) {
+      notify(w.key, { icon: 'ster', title: 'Dit gaat niet door', body: w.omschrijving + ' is geannuleerd. U staat niet meer op de wachtlijst.', scope: 'wachtlijst' });
+      sseToCustomer(w.key, 'sync', { scope: 'wachtlijst' });
+    }
+    return { ok: true, aantal: weg.length };
   }
   // aanmelding voor een event intrekken (maakt de plek vrij voor de wachtlijst)
   function rsvpAnnuleer(key, supplierCode, eventId) {
@@ -107,5 +119,5 @@ module.exports = (ctx) => {
     return uit;
   }
 
-  return { zetOpWachtlijst, mijnWachtlijst, meldWachtlijst, rsvpAnnuleer, uitjesVergeet };
+  return { zetOpWachtlijst, mijnWachtlijst, meldWachtlijst, wachtlijstVervalt, rsvpAnnuleer, uitjesVergeet };
 };

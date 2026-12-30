@@ -9,6 +9,7 @@ const SLEUTELS = {
   'POST /api/mob/betaal': stand('de rit draagt haar betaling en RTG Pay een vaste sleutel per rit; een tweede keer geeft de bestaande betaling'),
   'POST /api/supplier/mob/zegaf': stand('een rit die al is afgezegd geeft hetzelfde antwoord en geen tweede bericht'),
   'POST /api/supplier/mob/terugbetaal': stand('de rit draagt haar terugbetaling en RTG Pay een vaste sleutel per rit; een tweede keer boekt niets'),
+  'POST /api/supplier/activiteit/annuleer': stand('een kaartje dat klaar is heeft een eindstand; nog eens drukken doet alleen wat open staat, met een vaste sleutel per terugbetaling'),
   'POST /api/supplier/mob/rekening': { leest: true },
   'POST /api/supplier/mob/rekening/factuur': stand('elke rit draagt haar factuur; een tweede keer vindt geen open ritten en geeft 409')
 };

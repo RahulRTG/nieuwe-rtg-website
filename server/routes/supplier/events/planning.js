@@ -33,7 +33,13 @@ app.post('/api/supplier/event', supplierAuth, (req, res) => {
     const e = s.events.find(x => x.id === req.body.id);
     if (!e) return res.status(404).json({ error: 'Event niet gevonden.' });
     if (a === 'publish') { e.published = !e.published; logActivity(s.code, req.actor, (e.published ? 'publiceerde' : 'haalde offline') + ' event "' + e.name + '"'); }
-    else if (a === 'remove') { s.events = s.events.filter(x => x.id !== req.body.id); logActivity(s.code, req.actor, 'verwijderde event "' + e.name + '"'); }
+    else if (a === 'remove') {
+      // wie zich aanmeldde hoort dat het niet doorgaat; een avond die geweest is, zegt niets af
+      const nogTeGaan = e.date >= require('../../../kern/tijdzone').datumIn();
+      if (nogTeGaan) for (const g of (e.guests || [])) if (g.key) kern.notify(g.key, { icon: 'agenda', title: 'Dit gaat niet door',
+        body: e.name + ' bij ' + s.name + ' op ' + e.date + ' is geannuleerd.', scope: 'events' });
+      if (nogTeGaan) kern.ervaringZaak.annuleerItem({ key: null }, 'wachtlijst', 'event:' + s.code + ':' + e.id, { zaak: s.code });
+      s.events = s.events.filter(x => x.id !== req.body.id); logActivity(s.code, req.actor, 'verwijderde event "' + e.name + '"'); }
     else return res.status(400).json({ error: 'Onbekende actie.' });
   }
   save();

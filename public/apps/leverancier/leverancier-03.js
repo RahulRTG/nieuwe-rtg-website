@@ -1,5 +1,5 @@
 /* de sectorwissel en de tabbladen per sector */
-    location.replace(location.pathname + '?sector=' + doel + (KAMERS[location.hash] ? location.hash : ''));
+    location.replace(location.pathname + '?sector=' + doel + (KAMERS[location.hash] || /^#tab=[a-z]+$/.test(location.hash) ? location.hash : ''));
     return true;
   }
 

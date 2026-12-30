@@ -151,7 +151,7 @@
     const doel = sectorVan(sup);
     if (!doel || SECTOR === doel) return false;
 /* de sectorwissel en de tabbladen per sector */
-    location.replace(location.pathname + '?sector=' + doel + (KAMERS[location.hash] ? location.hash : ''));
+    location.replace(location.pathname + '?sector=' + doel + (KAMERS[location.hash] || /^#tab=[a-z]+$/.test(location.hash) ? location.hash : ''));
     return true;
   }
 
@@ -8047,7 +8047,7 @@
   let programma = null;
   async function laadProgramma(){
     if (!has('tickets') || !API.live) return;
-    try { programma = await API.call('/supplier/programma', {}); } catch(e){ programma = { datum: '', slots: [] }; } // nooit null laten: dat zou opnieuw laden blijven aanroepen
+    try { programma = await API.call('/supplier/programma', { datum: window.RTGSlot.dag }); } catch(e){ programma = { datum: '', slots: [] }; } // nooit null laten: dat zou opnieuw laden blijven aanroepen
     renderTickets();
   }
   function renderTickets(){
@@ -8064,13 +8064,13 @@
       '<div id="tkUit" style="margin-top:0.5rem;font-size:0.82rem;color:var(--muted);"></div></div>';
     // dagprogramma
     const slots = programma.slots || [];
-    html += '<div class="card"><div class="tt-h">'+T('tk2.prog','Programma vandaag')+' \u00B7 '+programma.datum+'</div>'+
+    html += '<div class="card"><div class="tt-h">'+T('tk2.prog','Programma')+'</div><div class="field"><label for="tkDag">'+T('tk2.dag','Dag')+'</label><input type="date" id="tkDag" value="'+esc(programma.datum)+'"></div>'+
       (slots.length ? slots.map((sl, i) =>
         '<div class="mitem"><div class="r1"><span class="nm">'+sl.tijd+' \u00B7 '+esc(sl.naam)+'</span>'+
         '<span class="pr">'+sl.binnen+'/'+sl.verkocht+' '+T('tk2.binnenkort','binnen')+' \u00B7 '+sl.verkocht+'/'+sl.capaciteit+'</span></div>'+
         (sl.gasten.length ? '<div class="ds"><button class="obtn" data-tkg="'+i+'" style="padding:0.2rem 0.8rem;font-size:0.7rem;">'+T('tk2.gasten','Gastenlijst')+' ('+sl.gasten.length+')</button>'+
           '<span id="tkGast-'+i+'" style="display:none;">'+sl.gasten.map(g => '<br>'+(g.binnen?'\u2705':'\u25CB')+' '+esc(g.codename)+' \u00B7 '+g.personen+'p \u00B7 '+esc(g.ref)).join('')+'</span></div>' : '')+
-        '</div>').join('')
+        window.RTGSlot.onder(sl, { manager: canEdit, T, esc })+'</div>').join('')
       : '<div class="empty">'+T('tk2.leeg','Nog geen tijdsloten. '+(canEdit?'Voeg hieronder een activiteit toe.':''))+'</div>')+'</div>';
     // de eigen transferdienst (chauffeurs van de zaak rijden; ritten in de Ritten-tab)
     const tr = state.transfer;
@@ -8102,6 +8102,7 @@
         '<div class="field"><label>'+T('tk2.f.tijden','Tijdsloten (komma\'s)')+'</label><input id="tkTijden" placeholder="10:00, 14:00, 17:30"></div>'+
         '<button class="obtn primary" id="tkAdd">'+T('tk2.f.voeg','Toevoegen')+'</button></div>' : '')+'</div>';
     el.innerHTML = html;
+    window.RTGSlot.bind({ api: (p, b) => API.call(p, b), T, toast, slots, datum: programma.datum, teken: renderTickets, laad: laadProgramma });
     const check = document.getElementById('tkCheck');
     if (check) check.addEventListener('click', async () => {
       const uit = document.getElementById('tkUit');

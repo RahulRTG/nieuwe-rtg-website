@@ -71,6 +71,9 @@ const DOEL = path.join(WORTEL, 'RITMIGRATIE.json');
    een reden, en scripts/ritmigratie.js controleert alleen dat de plek nog
    bestaat -- niet dat het oordeel klopt. */
 const LEZERS = {
+  'server/kern/mall/bestelbronnen.js': { soort: 'stand',
+    wat: 'toont de ritten van een lid in het overzicht van wat er loopt, met status en betaald; schrijft niets',
+    naOmzetting: 'leest de opdracht van het lid zoals het scherm Rit dat doet' },
   'server/kern/lidacties/ritten.js': { soort: 'schrijver',
     wat: 'maakt de rit (unshift), geeft bestaande referenties door aan de pure botsingscontrole en zoekt hem terug om te betalen',
     naOmzetting: 'de opdracht eerst, de rit-rij als afgeleide; ook historische betaalde referenties blijven nodig om een dubbele object- en betaalidentiteit uit te sluiten' },

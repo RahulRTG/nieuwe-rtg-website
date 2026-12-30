@@ -7,7 +7,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
-const { startServer, stop, maakBetaaldRtgTestaccount } = require('./helper');
+const { startServer, stop, maakBetaaldRtgTestaccount, keurLidGoed } = require('./helper');
 const { voorzieningVoor } = require('../scripts/lib/idemwereld');
 const { draaiIdemproef } = require('../scripts/lib/idemproef');
 const { zetActoren } = require('../scripts/lib/idemactoren');
@@ -28,7 +28,7 @@ async function lid(naam, nr) {
   const r = await post('/api/auth/register', { name: naam, email, phone: '061234560' + nr, password: WACHTWOORD, geboortedatum: '1990-01-01', tier: 'rtg', pasApp: 'rtg' });
   assert.equal(r.status, 200, JSON.stringify(r.data));
   maakBetaaldRtgTestaccount(TMP, email);
-  return { token: r.data.token, email };
+  return { token: r.data.token, email, codenaam: r.data.state.user.codename };
 }
 
 test.before(async () => {
@@ -40,6 +40,8 @@ test.before(async () => {
   }
   const mensen = [];
   for (const [i, n] of ['Klant', 'Ander', 'Werker'].entries()) mensen.push(await lid(n + ' Proef', i));
+  // wie met RTG Pay betaalt heeft een gekeurd paspoort, ook hier
+  await keurLidGoed(srv.base, mensen[0].token, mensen[0].codenaam, '1990-01-01');
   const uit = await zetActoren({ post, tokens, klant: mensen[0], ander: mensen[1], werker: mensen[2] });
   assert.deepEqual(uit.gemist.filter(m => !m.startsWith('proefburger')), []);
   wereld = { staf: uit.staf };
@@ -70,7 +72,7 @@ for (const pad of [
   '/api/supplier/handel/betalen', '/api/supplier/handel/erkennen', '/api/supplier/handel/betwisten',
   '/api/vracht/weiger', '/api/supplier/vracht/antwoord',
   '/api/supplier/contract/weiger', '/api/staff/klok/beoordeel',
-  '/api/thuis/huis', '/api/thuis/host/annuleer', '/api/supplier/thuis/annuleer', '/api/supplier/reservering/annuleer',
+  '/api/thuis/huis', '/api/thuis/betaal', '/api/reservering/betaal', '/api/thuis/host/annuleer', '/api/supplier/thuis/annuleer', '/api/supplier/reservering/annuleer',
   '/api/supplier/eten/weiger', '/api/gast/eten/annuleer'
 ]) {
   test(pad + ': de keten staat en de herhaling doet het werk geen tweede keer', async () => {

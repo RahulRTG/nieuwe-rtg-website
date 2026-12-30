@@ -7,6 +7,43 @@ const path = require('node:path');
 const { execFileSync, spawn, spawnSync } = require('node:child_process');
 
 const motor = require.resolve('../scripts/lib/pr-voorbereiding');
+
+test('opruimen herleest een verdwenen groepsleider maar weigert onbekende of gewijzigde identiteit', async () => {
+  const bron = fs.readFileSync(require.resolve('../scripts/lib/voorbereidingsproces'), 'utf8');
+  async function proef(start, tweede, geregistreerd = 100) {
+    let lezingen = 0, gestopt = false, verwijderd = false;
+    const signalen = [], module = { exports: {} };
+    require('node:vm').runInNewContext(bron, {
+      module, process: { kill: (pid, signaal) => { signalen.push([pid, signaal]); gestopt = true; } },
+      setTimeout, clearTimeout,
+      require: naam => {
+        if (naam === 'node:fs') return { unlinkSync: () => { verwijderd = true; } };
+        if (naam === 'node:path') return path;
+        if (naam === './procinfo') return { procesStart: () => start };
+        if (naam === 'node:child_process') return { execFileSync: () => {
+          lezingen++;
+          return gestopt ? '' : lezingen === 1 ? '123 123 S\n124 123 S\n' : tweede;
+        } };
+        throw new Error('Onverwachte afhankelijkheid: ' + naam);
+      }
+    });
+    let fout;
+    try { await module.exports.ruimGroep({ pid: 123, start: geregistreerd, pad: 'eigen-groep.json' }); }
+    catch (e) { fout = e.message; }
+    return { signalen, verwijderd, fout };
+  }
+  assert.deepEqual(await proef(null, ''), { signalen: [], verwijderd: true, fout: undefined });
+  assert.deepEqual(await proef(null, '124 123 S\n'), {
+    signalen: [[-123, 'SIGTERM']], verwijderd: true, fout: undefined
+  });
+  for (const [start, leden, eigen] of [[200, '', 100], [null, '123 123 S\n', 100], [null, '', null]]) {
+    const r = await proef(start, leden, eigen);
+    assert.match(r.fout, /Procesidentiteit veranderde/);
+    assert.deepEqual(r.signalen, [], 'geen signaal bij onbewezen identiteit');
+    assert.equal(r.verwijderd, false, 'registratie blijft voor inspectie staan');
+  }
+});
+
 function omgeving(t) {
   const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-hostvoorbereiding-'));
   const afronden = [];

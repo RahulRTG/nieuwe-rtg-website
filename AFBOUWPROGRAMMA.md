@@ -85,6 +85,21 @@ afgeleid; geldige rechten mogen niet verdwijnen om een ratel groen te maken.
 Samenvoeging, volledige CI, prestaties en de vijf domeingaranties blijven open
 tot bewijs op die gezamenlijke kandidaat beschikbaar is.
 
+De voorbereiding op ca8ddcff5 passeerde alle 18 broncontroles en 842 van 843
+registertoetsen. De Slotsuite-onderbrekingsproef vond een race in de bestaande
+procesbewaking: een groepsleider kan tussen de proceslijst en zijn starttijdlezing
+verdwijnen. Een losse herproef slaagde, maar een deterministische tegenproef
+reproduceerde de fout op ongewijzigde procescode. `voorbereidingsproces` herleest
+nu bij ontbrekende starttijd de groep; alleen een verse lijst zonder levende
+leider gebruikt de bestaande opruiming voor leiderloze groepen. Afwijkende
+starttijd, ontbrekende geregistreerde identiteit en een nog aanwezige onleesbare
+leider blijven blokkeren zonder signaal en met behoud van de registratie.
+De 22 proces-/hostslottoetsen en de oorspronkelijke Slotsuite-onderbrekingsproef
+slagen na herstel. De rode ronde blijft bewaard; volledige voorbereiding en CI
+moeten ook deze reparatie opnieuw beoordelen. CURE: schuldreductie is deze
+gereproduceerde race; consolidatie hergebruikt de bestaande groepscontrole;
+retirement verwijdert geen zelfstandige functionaliteit of bewijseis.
+
 ## RTG ONE: architectuurdossier en expliciete routerhandelingen — 30 december 2026
 
 Eigenaarsopdracht: bouw de volledige RTG ONE-schets met alle vijftien hervormingen

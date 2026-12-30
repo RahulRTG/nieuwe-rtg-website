@@ -34,7 +34,7 @@ module.exports = (ctx) => {
     const code = (String(key).match(/^(?:staff|zaak):([^:]+)/) || [])[1];
     const s = code && zaken().find(x => x.code === code);
     if (!s) return null;
-    const vandaag = new Date().toISOString().slice(0, 10);
+    const vandaag = require('../../tijdzone').datumIn();
     const regels = [];
     const res = (db.data.reserveringen || []).filter(r => r.supplierCode === s.code && r.datum === vandaag && ['aangevraagd', 'bevestigd'].includes(r.status));
     if (res.length) {

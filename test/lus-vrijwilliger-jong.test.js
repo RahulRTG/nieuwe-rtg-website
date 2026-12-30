@@ -63,7 +63,8 @@ test('2. alleen de eigen ouder beslist, en ja is een keer ja', async () => {
   assert.equal((await f.berichten(f.coord, 'Nieuwe aanmelding')).length, 1);
   const [v] = await rijen();
   assert.equal(v.jongere, true); assert.equal(v.naam, noor.codenaam);
-  assert.ok(!/Noor|user-|profielId/.test(JSON.stringify(v)), 'het kantoor ziet geen naam en geen ouder');
+  // zonder de codenaam zelf: er bestaat een codenaam "Noordelijke Ster"
+  assert.ok(!/Noor|user-|profielId/.test(JSON.stringify({ ...v, naam: '' })), 'het kantoor ziet geen naam en geen ouder: ' + JSON.stringify(v));
   assert.equal((await kantoor('vrijwilliger/besluit', { id, besluit: 'aannemen' })).status, 200);
   assert.equal((await kantoor('vrijwilliger/zet', { id, gedragscode: true, vogGeldigTot: '2030-01-01' })).status, 200);
 });

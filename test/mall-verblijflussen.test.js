@@ -10,7 +10,8 @@ const { startServer, stop, maakBetaaldRtgTestaccount } = require('./helper');
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-verblijflus-'));
 const env = { SMTP_URL: '', RTG_AI_UIT: '1', RTG_DEMO: '1', RTG_DATA_DIR: TMP };
 let srv, gast, host, derde, hotel, kamers, zaakHuis, zaakRef;
-const dag = n => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+const { datumIn, plusDagen } = require('../server/kern/tijdzone');
+const dag = n => plusDagen(datumIn(), n);
 const api = async (pad, body, token) => {
   const r = await fetch(srv.base + pad, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: JSON.stringify(body || {}) });
   return { status: r.status, body: await r.json().catch(() => ({})) };

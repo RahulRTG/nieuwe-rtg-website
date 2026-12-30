@@ -333,8 +333,10 @@ test('de shift-samenvatting: cijfers, gasten, toppers en derving in een kaart', 
   assert.equal(r.status, 200);
   assert.ok(r.body.omzet > 0 && r.body.bonnen >= 3, 'de dagcijfers staan erin');
   assert.ok(r.body.toppers.some(t => t.naam === menuItem.name), 'het gerecht staat bij de toppers');
-  assert.ok(r.body.gasten.noShows >= 1, 'de no-show uit de tafelplanning telt mee');
-  assert.ok(r.body.gasten.walkIns >= 2, 'de walk-ins ook');
+  // de gasten staan op de dag van de zaak; het Z-rapport telt per UTC-dag, dus het eerste uur na middernacht verschilt dat
+  const gasten = (await api('supplier/shift', { datum: require('../server/kern/tijdzone').datumIn() })).body.gasten;
+  assert.ok(gasten.noShows >= 1, 'de no-show uit de tafelplanning telt mee');
+  assert.ok(gasten.walkIns >= 2, 'de walk-ins ook');
   assert.ok(r.body.derving >= 2 * 7.5, 'de gebroken kist wijn staat als derving in de briefing');
   assert.ok(r.body.team.length >= 1, 'en wie er op de kassa stond');
 });

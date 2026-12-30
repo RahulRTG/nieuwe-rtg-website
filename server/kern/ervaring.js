@@ -21,7 +21,7 @@ const { orderMetRef, boekingMetRef, boekingenVanKlant } = require('../db'); // O
 function maakErvaring({ db, save, crypto, findSupplier, notify, notifySupplier, sseToCustomer, sseToSupplier, sseToOffice, zijnVrienden, ticketsVoorSlot, optieAan, tafeldekVan, payVan, vakwerkVan, codenaamVan, trustPlane, bewijsHospitalityBesluit }) {
   const id = () => crypto.randomBytes(4).toString('hex');
   const nu = () => new Date().toISOString();
-  const vandaag = () => new Date().toISOString().slice(0, 10);
+  const vandaag = () => require('./tijdzone').datumIn(); // de dag van het huis, ook in het eerste uur na middernacht
   const rond = n => Math.round(n * 100) / 100;
 
   /* ---- de twee delen: tafels (reserveren/planning) en ledenbeleving ---- */

@@ -8,7 +8,7 @@
 window.RTGIngangrij = function (o) {
   'use strict';
   const { balieApi, meld, esc } = o;
-  const dag = d => new Date(d).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' });
+  const dag = d => new Date(d).toLocaleDateString(document.documentElement.lang || undefined, { day: 'numeric', month: 'long' });
   function regel(v) {
     const id = esc(v.id);
     return '<div class="betaal-waarschuwing" data-ingangrij="' + id + '"><strong>Eigen ingang</strong> · ' + esc(v.codenaam || 'onbekend') + ' · gevraagd op ' + esc(dag(v.at)) +

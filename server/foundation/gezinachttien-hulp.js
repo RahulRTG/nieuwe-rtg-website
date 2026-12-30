@@ -50,7 +50,7 @@ module.exports = ({ G, save, nu, rid, schoon, bewerkCollectie, volwassenAccount,
       const p = raak[0].p, h = p.hulp;
       if (h && h.userId !== wie.userId && ['gevraagd', 'vrij'].includes(h.stand)) return NIET;
       if (al) delete al.p.hulp;
-      p.hulp = { id: 'ih_' + rid(9), userId: wie.userId, codenaam: wie.codenaam, at: nu(), stand: 'gevraagd', naamKlopt: glad(wie.naam).split(' ').includes(naam) };
+      p.hulp = { id: 'ih_' + rid(9), userId: wie.userId, codenaam: wie.codenaam, at: nu(), stand: 'gevraagd', naamKlopt: !!wie.heet && wie.heet(naam) === true };
       return { ok: true };
     });
     if (!uit.ok) { if (uit.status === 404) misluktePoging(rem, 5, 60); return uit; }

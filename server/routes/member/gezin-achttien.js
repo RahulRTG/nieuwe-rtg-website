@@ -24,12 +24,12 @@ module.exports = (kern) => {
     if (!eisAccount(req, res)) return;
     stuur(res, rtf.achttien.bekijk(wie(req), req.body || {}, res));
   });
-  // de ouder werkt niet mee: het kantoor kijkt (foundation/gezinachttien-hulp.js). De echte naam
-  // wordt hier alleen vergeleken en nergens bewaard.
+  // de ouder werkt niet mee: het kantoor kijkt (foundation/gezinachttien-hulp.js). Of de voornaam
+  // klopt zegt de kluis met ja of nee; de naam zelf komt hier niet.
   app.post('/api/rtf/eigen-ingang/hulp', auth, async (req, res) => {
     if (!eisAccount(req, res)) return;
     let r;
-    try { r = await rtf.achttien.hulp.vraag(Object.assign(wie(req), { naam: accounts.realNameOf(req.session.account) }), req.body || {}, res); }
+    try { r = await rtf.achttien.hulp.vraag(Object.assign(wie(req), { heet: naam => accounts.heetZo(req.session.account, naam) }), req.body || {}, res); }
     catch (e) { r = { status: 503, error: 'Uw vraag kon nu niet worden vastgelegd. Probeer het zo opnieuw.' }; }
     stuur(res, r);
   });

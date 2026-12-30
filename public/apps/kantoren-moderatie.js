@@ -23,7 +23,7 @@ window.RTGModeratie = function (o) {
 
   /* Wat er met het lid gebeurt, los van de inhoud. Bij een gezinsprofiel kan dit niet. */
   const GELDT = { waarschuwing: 'waarschuwing', schorsing: 'sociale deel dicht', beeindigen: 'wordt opgezegd' };
-  const op = d => new Date(d).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' });
+  const op = d => new Date(d).toLocaleDateString(document.documentElement.lang || undefined, { day: 'numeric', month: 'long' });
   const loopt = m => (m.maatregelen || []).length ? '<p class="stil">Loopt al: ' + m.maatregelen.map(x => esc(GELDT[x.soort] || x.soort) + ' tot ' + esc(op(x.tot))).join(' · ') + '</p>' : '';
   function maatregel(m, k, keuzes) {
     if (m.gezin) return '<p class="stil">Dit is een profiel uit een gezin. Waarschuwen of schorsen kan hier niet; neem contact op met de ouder.</p>';

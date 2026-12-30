@@ -23,7 +23,7 @@ const DICHT = new Set([].concat(
   paden('/api/genootschap/', ['richt-op', 'pas-aan', 'nodig-uit', 'binnen', 'prik', 'reageer', 'stem', 'roep-bijeen'])
 ));
 
-const dag = iso => new Date(iso).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Amsterdam' });
+const dag = iso => require('../tijdzone').datumIn(new Date(iso)).split('-').reverse().join('-'); // 30-12-2026
 const loopt = (m, nu) => m.besluit === 'maatregel' && !!m.tot && Date.parse(m.tot) > nu;
 
 module.exports = ({ db, nu = () => require('../../lib/klok').nu() }) => {

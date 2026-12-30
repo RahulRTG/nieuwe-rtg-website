@@ -21,7 +21,7 @@
       }
       /* Een besluit over het lid zelf (server/kern/moderatie-maatregel.js): wat geldt er, en tot wanneer. */
       function maatregel(b, terug) {
-        var m = b.maatregel, op = function (d) { return new Date(d).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' }); };
+        var m = b.maatregel, op = function (d) { return new Date(d).toLocaleDateString(document.documentElement.lang || undefined, { day: 'numeric', month: 'long', year: 'numeric' }); };
         blok.appendChild(el('h3', null, terug ? 'Dit besluit is ingetrokken' : b.naam));
         if (terug) return;
         blok.appendChild(el('p', null, m.soort === 'beeindigen'

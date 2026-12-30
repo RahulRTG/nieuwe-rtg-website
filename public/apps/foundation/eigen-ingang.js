@@ -77,7 +77,7 @@
     knop.textContent = h && h.stand === 'vrij' ? 'Mijn eigen ingang openen' : 'Vraag RTG om hulp';
     $('#aHUitleg').textContent = !h ? 'Uw paspoort moet zijn gecontroleerd in RTG iD. Een medewerker geeft uw profiel vrij en ziet niets uit uw gezin. Uw ouder krijgt daarna bericht.'
       : h.stand === 'gevraagd' ? 'Uw vraag staat bij RTG. U krijgt bericht zodra een medewerker heeft beslist.'
-        : h.stand === 'vrij' ? 'RTG gaf uw profiel vrij. U kiest zelf wat u houdt. Dit kan tot ' + new Date(h.tot).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' }) + '.'
+        : h.stand === 'vrij' ? 'RTG gaf uw profiel vrij. U kiest zelf wat u houdt. Dit kan tot ' + new Date(h.tot).toLocaleDateString(document.documentElement.lang || undefined, { day: 'numeric', month: 'long' }) + '.'
           : h.stand === 'geweigerd' ? 'RTG gaf uw profiel niet vrij: ' + h.reden + ' U kunt het opnieuw vragen.' : 'De vrijgave is verlopen. U kunt het opnieuw vragen.';
     knop.onclick = function () {
       fout('');

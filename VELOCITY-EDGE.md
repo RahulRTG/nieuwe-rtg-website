@@ -103,3 +103,30 @@ legacy-iframe blijft geen suspend-bewijs. Het activiteitenoverzicht beschrijft a
 echte taakwijzigingen in deze sessie en geeft geen autonome cross-app-uitvoering aan.
 De gedeelde statische catalogus gebruikt één promise voor widgets en navigatie;
 bij terugkeer naar het werkblad lopen vernieuwingen via de bestaande widgetbron.
+
+## Afbouwcontrole van PR #852
+
+De lifecyclehost controleert na wachten op suspend, checkpoint en vrijgave opnieuw
+of de owner nog bij de huidige sessie hoort. Een accountwisseling tijdens zo'n
+wachtpunt mag geen volgende owner uit de oude sessie starten. Twee regressieproeven
+faalden vóór de reparatie en slagen erna. Deze proeven meten het hostcontract;
+zij maken een legacy-iframe niet automatisch pauzeerbaar.
+
+De wereldnavigatie herstelt het opgeslagen actieve, zichtbare onderdeel zonder de
+app zelf te starten. Een volledig verborgen indeling laat geen standaardonderdeel
+zichtbaar staan. Een late voorkeurrespons overschrijft geen inmiddels gemaakte
+navigatiekeuze. Deze drie situaties zijn in Chromium getoetst.
+
+De uitgebreide Edge-reeks op Node 26.15.1 slaagt met 77 tests, nul fouten en nul
+skips. De veertien bestanden staan in `edge-velocity.yml`, inclusief
+`test/ds-edge-appmenu.test.js`, `test/ds-edge-rahul.test.js` en
+`test/ds-schermen-edge.e2e.js`. Build en AST-scan zijn uitgevoerd; het bewijsregister
+is opnieuw uit de toetsbron gegenereerd. Dit is lokale regressievalidatie.
+
+De volledige `npm test`-ronde is diagnostisch gestart en afgebroken na fouten,
+onder meer drie dossierproeven in `test/werkobject-entry.test.js` door een ontbrekende
+navigatieowner in de testomgeving, en PostgreSQL-proeven zonder databaseconfiguratie.
+Zij heeft geen volledige uitslag. De dossierbestanden zijn ongewijzigd ten opzichte
+van de basis van deze PR. De lokale CI-ronde is evenmin een volledige platformvrijgave;
+onder andere de containerinfrastructuur ontbreekt. Basis-PR #821, remote CI,
+legacy-lifecycleaansluitingen en de eerder genoemde productievoorwaarden blijven open.

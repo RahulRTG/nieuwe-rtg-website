@@ -77,6 +77,11 @@
 
     mobiel.addEventListener('change', function () { zetFocus(focus); });
     function frameOpen(app, id, vlak) {
+      if (!app) {
+        Array.prototype.forEach.call(vlak.children, function (x) { x.hidden = true; });
+        beheer.inspect().forEach(function (e) { if (e.key.startsWith(id + ':')) beheer.set(e.key, 'ingeklapt').catch(function () { status.textContent = 'Een onderdeel kon niet pauzeren.'; }); });
+        delete huidig[id]; gekozen[id] = false; versie++; selecties(); return;
+      }
       var doel = new URL(app.url, w.location.origin);
       if (doel.origin !== w.location.origin || !doel.pathname.startsWith('/apps/')) return;
       var key = id + ':' + app.id;

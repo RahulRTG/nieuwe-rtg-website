@@ -62,3 +62,27 @@ test('falende cleanup verhindert het opruimen van andere owners niet', async () 
   b.register('b', owner(log)); await b.set('a', 'actief'); await b.set('b', 'actief');
   await assert.rejects(b.reset(), /Niet alle owners/); assert.equal(log.at(-1)[0], 'dispose');
 });
+
+test('sessiewissel tijdens pauzeren start geen owner uit de oude sessie', async () => {
+  const b = create({ memory: 2 }), log = []; let finish;
+  const a = owner(log), make = a.create;
+  a.create = async receipt => { const instance = await make(receipt); instance.suspend = () => new Promise(resolve => { finish = resolve; }); return instance; };
+  b.register('a', a); b.register('b', owner(log)); await b.set('a', 'actief');
+  const opening = b.set('b', 'actief'); await new Promise(resolve => setImmediate(resolve));
+  const reset = b.reset(); finish({ ok: true }); await Promise.all([opening, reset]);
+  assert.equal(log.filter(x => x[0] === 'create').length, 1);
+  assert.equal(log.filter(x => x[0] === 'resume').length, 1);
+  assert.deepEqual(b.inspect(), []);
+});
+
+test('sessiewissel tijdens checkpoint voert geen oude overgang verder uit', async () => {
+  const b = create({ memory: 2 }), log = []; let finish;
+  const a = owner(log), make = a.create;
+  a.create = async receipt => { const instance = await make(receipt); instance.checkpoint = () => new Promise(resolve => { finish = resolve; }); return instance; };
+  b.register('a', a); b.register('b', owner(log)); await b.set('a', 'actief');
+  const opening = b.set('b', 'actief'); await new Promise(resolve => setImmediate(resolve));
+  const reset = b.reset(); finish({ saved: true, id: 'oude-sessie' }); await Promise.all([opening, reset]);
+  assert.equal(log.filter(x => x[0] === 'create').length, 1);
+  assert.equal(log.filter(x => x[0] === 'dispose').length, 1);
+  assert.deepEqual(b.inspect(), []);
+});

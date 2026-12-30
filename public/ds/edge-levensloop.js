@@ -13,15 +13,18 @@
   function known(key) { var e = entries.get(key); if (!e) throw new Error('Onbekend werkvlak'); return e; }
   function change(e, state) { e.state = state; if (entries.get(e.key) !== e) return; if (o.changed) o.changed(e.key, state); }
   function ack(result) { if (!result || result.ok !== true) throw new Error('App heeft de overgang niet bevestigd'); }
+  function current(e) { return entries.get(e.key) === e; }
   async function pause(e) {
-    if (!e.instance || e.state === 'ingeklapt') return;
-    ack(await e.instance.suspend()); change(e, 'ingeklapt'); e.since = now();
+    if (!current(e) || !e.instance || e.state === 'ingeklapt') return;
+    ack(await e.instance.suspend()); if (!current(e)) return; change(e, 'ingeklapt'); e.since = now();
   }
   async function release(e, closed) {
+    if (!current(e)) return;
     if (e.instance) {
-      await pause(e);
+      await pause(e); if (!current(e)) return;
       // Een owner schrijft zijn eigen checkpoint. Edge ontvangt slechts een receipt.
       var receipt = await e.instance.checkpoint();
+      if (!current(e)) return;
       if (!receipt || receipt.saved !== true || typeof receipt.id !== 'string' || !receipt.id || receipt.id.length > 256) throw new Error('Werkstatus nog niet veilig bewaard');
       ack(await e.instance.dispose()); e.receipt = { saved: true, id: String(receipt.id || '').slice(0, 256) }; e.instance = null;
     }
@@ -30,7 +33,7 @@
   async function trim(except) {
     var live = Array.from(entries.values()).filter(function (e) { return e.instance && e.key !== except; });
     live.sort(function (a, b) { return a.since - b.since; });
-    while (live.length >= budget) await release(live.shift(), false);
+    while (live.length >= budget && current(live[0])) await release(live.shift(), false);
   }
   return {
     budget: budget,
@@ -46,11 +49,11 @@
       if (e.state === state) return;
       if (state === 'inactief' || state === 'gesloten') return release(e, state === 'gesloten');
       if (state === 'ingeklapt') { await pause(e); return; }
-      if (state === 'actief') for (var other of entries.values()) if (other !== e && other.state === 'actief') await pause(other);
+      if (state === 'actief') for (var other of entries.values()) if (other !== e && other.state === 'actief') { await pause(other); if (gen !== epoch) return; }
       if (!e.instance) {
         // Zichtbaarheid alleen start geen app: de gebruiker activeert zware inhoud.
         if (state === 'zichtbaar') return;
-        await trim(key);
+        await trim(key); if (gen !== epoch) return;
         var instance = await e.owner.create(e.receipt);
         if (gen !== epoch) { if (instance && instance.dispose) await instance.dispose(); return; }
         if (!instance || !['suspend', 'resume', 'checkpoint', 'dispose'].every(function (h) { return typeof instance[h] === 'function'; })) {
@@ -60,6 +63,7 @@
         e.instance = instance;
       }
       ack(await e.instance.resume({ mode: state, background: state === 'zichtbaar' ? 'essential-only' : 'interactive' }));
+      if (gen !== epoch) return;
       change(e, state); e.since = now();
     }); },
     collect: function () { return serial(async function () {

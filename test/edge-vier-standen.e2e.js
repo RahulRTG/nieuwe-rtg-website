@@ -119,3 +119,58 @@ test('beheerste owner pauzeert werkelijk en behoudt invoer zonder buurvlak te st
     assert.equal(await page.getByLabel('Owner concept').count(), 0);
   } finally { await ctx.close(); }
 });
+
+for (const allesVerborgen of [false, true]) test('bewaarde navigatie herstelt de zichtbare keuze; alles verborgen: ' + allesVerborgen, { skip }, async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1600, height: 1000 }, serviceWorkers: 'block' });
+  await ctx.addInitScript(() => { localStorage.setItem('rtg_lang', 'nl'); localStorage.setItem('rtg_cookieinfo_v1', '1'); });
+  const page = await ctx.newPage();
+  try {
+    await page.goto(srv.base + '/apps/reizen.html'); await page.getByRole('button', { name: 'Open Edge', exact: true }).click();
+    // Alleen de accountvoorkeur is gecontroleerd; catalogus en navigatie zijn echt.
+    await page.evaluate(allesVerborgen => {
+      const original = RTGDs.edgeVoorkeur;
+      RTGDs.edgeVoorkeur = scope => scope === 'edge-living' ? {
+        actueel: () => true,
+        lees: async () => ({ updatedAt: '2026-12-30', order: ['agenda', 'notities'], hidden: allesVerborgen ? ['agenda', 'notities'] : ['agenda'], active: allesVerborgen ? null : 'notities', labels: {}, groups: {} })
+      } : original(scope);
+    }, allesVerborgen);
+    await page.getByLabel('Edge stand', { exact: true }).selectOption('werkruimte');
+    await page.getByLabel('Focus op wereld').selectOption('living');
+    const living = page.locator('.ds-edgewereld__paneel[data-world="living"]');
+    if (allesVerborgen) {
+      await living.getByText('Voeg onderdelen toe via Pas aan.', { exact: true }).waitFor();
+      assert.equal(await living.locator('.ds-edgewereld__app:visible').count(), 0);
+      assert.equal(await living.locator('iframe').count(), 0);
+      return;
+    }
+    await living.locator('.ds-edgewereld__links [data-app="notities"]').waitFor();
+    assert.equal(await living.locator('.ds-edgewereld__links [data-app="notities"]').getAttribute('aria-current'), 'page');
+    assert.equal(await living.getByRole('button', { name: 'Werk in Notities & Taken', exact: true }).isVisible(), true);
+    assert.equal(await living.locator('iframe').count(), 0);
+  } finally { await ctx.close(); }
+});
+
+test('een late accountindeling overschrijft geen nieuwe navigatiekeuze', { skip }, async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1600, height: 1000 }, serviceWorkers: 'block' });
+  await ctx.addInitScript(() => { localStorage.setItem('rtg_lang', 'nl'); localStorage.setItem('rtg_cookieinfo_v1', '1'); });
+  const page = await ctx.newPage();
+  try {
+    await page.goto(srv.base + '/apps/reizen.html'); await page.getByRole('button', { name: 'Open Edge', exact: true }).click();
+    await page.evaluate(() => {
+      const original = RTGDs.edgeVoorkeur;
+      RTGDs.edgeVoorkeur = scope => scope === 'edge-living' ? {
+        actueel: () => true, lees: () => new Promise(resolve => { window.edgePrefResolve = resolve; })
+      } : original(scope);
+    });
+    await page.getByLabel('Edge stand', { exact: true }).selectOption('werkruimte');
+    await page.getByLabel('Focus op wereld').selectOption('living');
+    const living = page.locator('.ds-edgewereld__paneel[data-world="living"]');
+    await living.locator('.ds-edgewereld__links [data-app="notities"]').click();
+    await page.evaluate(async () => {
+      edgePrefResolve({ updatedAt: '2026-12-30', order: ['agenda'], hidden: [], active: 'agenda', labels: {}, groups: {} });
+      await Promise.resolve();
+    });
+    assert.equal(await living.locator('.ds-edgewereld__links [data-app="notities"]').getAttribute('aria-current'), 'page');
+    assert.equal(await living.getByRole('button', { name: 'Werk in Notities & Taken', exact: true }).isVisible(), true);
+  } finally { await ctx.close(); }
+});

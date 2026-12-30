@@ -18,7 +18,7 @@
     var pas = knop('Pas navigatie aan in ' + world, 'Pas aan', function () { edit.hidden = !edit.hidden; nav.hidden = !edit.hidden; pas.setAttribute('aria-expanded', String(!edit.hidden)); tekenEditor(); });
     pas.setAttribute('aria-expanded', 'false'); host.append(nav, pas, edit, status);
     function titel(id) { return labels[id] || byId[id].name; }
-    function kies(id) { if (!byId[id]) return; active = id; teken(); open(byId[id]); }
+    function kies(id, herstel) { if (id && !byId[id]) return; if (!herstel) wijziging++; active = id || null; teken(); open(active ? byId[active] : null); }
     function teken() {
       nav.textContent = ''; var last = '';
       order.filter(function (id) { return byId[id] && hidden.indexOf(id) < 0; }).forEach(function (id) {
@@ -65,8 +65,10 @@
     teken();
     voorkeur.lees().then(function (p) {
       if (!voorkeur.actueel() || wijziging || !p || !p.updatedAt) return;
-      order = p.order.filter(function (id) { return !!byId[id]; }); hidden = p.hidden; labels = p.labels || {}; groups = p.groups || {}; teken();
+      order = p.order.filter(function (id) { return !!byId[id]; }); hidden = p.hidden; labels = p.labels || {}; groups = p.groups || {};
+      var zichtbaar = order.filter(function (id) { return hidden.indexOf(id) < 0; });
+      kies(zichtbaar.indexOf(p.active) >= 0 ? p.active : zichtbaar[0], true);
     }).catch(function () { if (voorkeur.actueel()) status.textContent = 'Bewaarde indeling niet bereikbaar. Uw wijzigingen blijven hier staan.'; });
-    return { start: function () { if (order.length) kies(order[0]); }, kies: kies };
+    return { start: function () { if (order.length) kies(order[0], true); }, kies: kies };
   };
 })(window, document);

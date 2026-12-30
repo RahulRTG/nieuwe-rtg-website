@@ -6,14 +6,15 @@
 module.exports = ({ deps, nu, bronnen, alles, telt, wie }) => {
   const nieuwste = (a, b) => (a.sinds < b.sinds ? 1 : -1);
   const STATUS = { vrij: 'geen akkoord nodig', wacht: 'wacht op akkoord', akkoord: 'goedgekeurd', geweigerd: 'niet goedgekeurd', geannuleerd: 'geannuleerd', verlopen: 'vervallen' };
-  const stuk = (kaart, z) => { const f = z.factuur && kaart.get(z.factuur.id);
-    return z.factuur ? { id: z.factuur.id, nummer: z.factuur.nummer, totaal: f ? f.totaal : null, stand: f ? f.stand || null : null,
+  // `leverancier`: wie het leverde, op elke rij met een bedrag; anders is dat geld niet te volgen (DOORBELASTING.json)
+  const stuk = (kaart, z, verkoper) => { const f = z.factuur && kaart.get(z.factuur.id);
+    return z.factuur ? { id: z.factuur.id, leverancier: verkoper, nummer: z.factuur.nummer, totaal: f ? f.totaal : null, stand: f ? f.stand || null : null,
       creditnotas: z.creditnotas || [], bezwaar: z.bezwaar || null } : null; };
   const kaartVan = (lijst) => new Map((lijst || []).map(f => [f.id, f]));
   const basis = (b, rij, facturen) => { const z = rij.zakelijk;
-    return { soort: b.soort, id: b.id(rij), titel: b.titel(rij), waar: b.naam, wanneer: b.wanneer(rij), centen: z.centen, sinds: z.sinds,
+    return { soort: b.soort, id: b.id(rij), titel: b.titel(rij), waar: b.naam, leverancier: b.verkoper(rij), wanneer: b.wanneer(rij), centen: z.centen, sinds: z.sinds,
       status: z.status, statusTekst: STATUS[z.status], uitleg: z.uitleg || null, toelichting: z.toelichting || null, besluitDoor: z.besluitDoor || null,
-      stand: b.stand(rij), kostenplaats: z.kostenplaats, reden: z.reden, factuur: stuk(facturen, z) }; };
+      stand: b.stand(rij), kostenplaats: z.kostenplaats, reden: z.reden, factuur: stuk(facturen, z, b.verkoper(rij)) }; };
 
   /* De zaak die betaalt. De naam is die van haar eigen personeelslijst. */
   function voorZaak(org, actor, maandIn) {
@@ -49,8 +50,8 @@ module.exports = ({ deps, nu, bronnen, alles, telt, wie }) => {
     const facturen = kaartVan(deps.facturatie().voorSupplier(code).verkocht), uit = [];
     for (const [b, rij] of alles()) { const z = rij.zakelijk;
       if (b.verkoper(rij) !== code || !z.factuur) continue;
-      uit.push({ soort: b.soort, id: b.id(rij), titel: b.titel(rij), wanneer: b.wanneer(rij), sinds: z.sinds, bedrijf: z.orgNaam, centen: z.centen,
-        restCenten: deps.restCenten(z), factuur: stuk(facturen, z) }); }
+      uit.push({ soort: b.soort, id: b.id(rij), titel: b.titel(rij), leverancier: code, wanneer: b.wanneer(rij), sinds: z.sinds, bedrijf: z.orgNaam, centen: z.centen,
+        restCenten: deps.restCenten(z), factuur: stuk(facturen, z, code) }); }
     return { ok: true, verkocht: uit.sort(nieuwste).slice(0, 100) };
   }
 

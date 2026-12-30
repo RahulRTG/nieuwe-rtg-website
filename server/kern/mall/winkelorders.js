@@ -53,7 +53,7 @@ module.exports = (ctx) => {
   }
   // wat de verkoper ziet: de codenaam, nooit de lidsleutel
   function verkoperBeeld(o) {
-    return { id: o.id, product: o.productNaam, aantal: o.aantal, prijs: o.prijs, codenaam: o.codenaam || 'Lid', note: o.note || '',
+    return { id: o.id, product: o.productNaam, aantal: o.aantal, prijs: o.prijs, leverancier: o.leverancier || null, codenaam: o.codenaam || 'Lid', note: o.note || '',
       status: o.status, statusLabel: LABEL[o.status] || o.status, reden: o.reden || null, at: o.at,
       acties: Object.keys(STAPPEN).filter(a => STAPPEN[a].van.includes(o.status)) };
   }
@@ -79,7 +79,7 @@ module.exports = (ctx) => {
     aanVerkoper(o, 'Nieuwe bestelling uit de Mall', o.codenaam + ' bestelde ' + wat(o) + '. Neem haar aan of weiger haar.');
     return { ok: true, bestelling: antwoord(o) };
   }
-  const antwoord = o => ({ id: o.id, product: o.productNaam, aantal: o.aantal, prijs: o.prijs, status: o.status });
+  const antwoord = o => ({ id: o.id, product: o.productNaam, aantal: o.aantal, prijs: o.prijs, leverancier: o.leverancier || null, status: o.status });
 
   function zet(o, status, reden) {
     o.status = status; if (reden) o.reden = reden;

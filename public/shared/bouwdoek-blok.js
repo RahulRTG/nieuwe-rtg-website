@@ -36,7 +36,7 @@
     kop: (s, b, T, h) => { s.classList.add('b-kop'); s.append(el('h2', '', h.veld(T.tekst, 'tekst'))); },
     tekst: (s, b, T, h) => { s.classList.add('b-tekst'); s.append(h.veld(T.tekst, 'tekst', true)); },
     knop: (s, b, T, h) => { s.classList.add('b-knoprij'); s.append(el('span', 'b-knop', h.veld(T.tekst, 'tekst'))); },
-    beeld: (s, b, T, h) => { s.classList.add('b-beeld'); s.append(h.beeld(b.src, T.bijschrift || 'Beeld', src => { b.src = src; }), el('div', 'bij', h.veld(T.bijschrift, 'bijschrift'))); },
+    beeld: (s, b, T, h) => { s.classList.add('b-beeld'); s.append(h.beeld(b.src, T.bijschrift || 'Beeld', src => Object.assign(b, { src })), el('div', 'bij', h.veld(T.bijschrift, 'bijschrift'))); },
     kolommen: (s, b, T, h) => { s.classList.add('b-kol'); [['lk', 'lt'], ['rk', 'rt']].forEach(([kop, tekst]) => s.append(el('div', '', el('h3', '', h.veld(T[kop], kop)), el('div', 'kt', h.veld(T[tekst], tekst, true))))); },
     galerij: (s, b, T, h) => { s.classList.add('b-gal'); (b.beelden || []).forEach((src, i) => s.append(h.beeld(src, '', nu => { b.beelden[i] = nu; }))); },
     citaat: (s, b, T, h) => { s.classList.add('b-citaat'); s.append(el('div', 'q', h.veld(T.tekst, 'tekst', true)), el('div', 'bron', h.veld(T.bron, 'bron'))); },

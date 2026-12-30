@@ -100,7 +100,7 @@
       }
       const h = {
         bewerk: st.bewerk, render, los: veld, veld: (w, naam, meer) => veld(w, v => zetVeld(b, naam, v), meer),
-        beeld: (src, alt, zet) => { const i = B.el('img'); i.src = src; i.alt = alt; if (st.bewerk) i.addEventListener('click', () => kiesBeeld(zet)); return i; }
+        beeld: (src, alt, zet) => { const blokBeeld = document.createElement('img'); blokBeeld.src = src; blokBeeld.alt = alt; if (st.bewerk) blokBeeld.addEventListener('click', () => kiesBeeld(zet)); return blokBeeld; }
       };
       if (B.VORM[b.type]) B.VORM[b.type](s, b, zicht(b), h); else if (o.blok) o.blok(s, b, zicht(b), h);
       (b.verberg || []).forEach(t => s.classList.add('v-weg-' + t));

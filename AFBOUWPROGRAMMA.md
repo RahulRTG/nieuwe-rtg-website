@@ -13251,3 +13251,23 @@ instemming, onafhankelijk bezwaar, zuivere lezingen en verzoekgebonden tellingen
 Deze bewijsstukken kwalificeren hun genoemde bron en vervangen geen volledige
 remote kwalificatie of onafhankelijke productievrijgave. De oorspronkelijke
 architectuurtermijnen en normgrenzen zijn ongewijzigd.
+
+### Gezamenlijke integratie: zes testfouten na main-samenvoeging (30 december 2026)
+
+Basis `9aad1bda3`: de brede 786-toetsenronde vond zes fouten, 780 slaagden.
+De consumentenlijst verloor een dubbele Table-vermelding en volgt de al
+gemigreerde native Lifestyle-schil. Redactie wordt langs zijn gedeelde
+bouwdoekrenderer gecontroleerd. De plancontrole heeft nu de ontbrekende
+leesverklaring: zij voert geen domeinactie uit en elke herhaling toetst de
+actuele bevoegdheid. Afbeeldingen en download-/authenticatorankers worden
+expliciet als native elementen aangemaakt; unieke lokale namen voorkomen
+verwarring met lusparameters in de statische laadgraaf. Het beeldmodel blijft
+een gegevensobject, de bestaande afbeeldingkeuze en opslag blijven behouden.
+
+Alle 128 toetsen uit de zes betrokken bestanden slagen zonder skips, inclusief
+de volledige ontwerpsysteemcontrole en HTTP-plancontrole. Alle vier browserproeven
+voor de drie editors en Mijn beveiliging slagen zonder skips. Bewijs en bronhashes
+staan in `../bronnen/main-0b95-integratie/unit-herstel-manifest.json`. Dit is gericht
+herstel, geen volledige nieuwe kandidaatkwalificatie. De normcontrole vond nog
+342 ongemeten toetsen (grens 282), 744 handelingen zonder vaste naam (636) en
+vier schermkopieparen (twee); die grenzen worden niet verhoogd.

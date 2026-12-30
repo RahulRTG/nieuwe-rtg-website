@@ -108,8 +108,9 @@
     k.appendChild(regel('Kunt u niet scannen? Typ deze sleutel over in uw app:'));
     var s = tekst(maak('p', 'samen'), body.geheim.replace(/(.{4})(?=.)/g, '$1 ')); s.id = 'bvGeheim';
     k.appendChild(s);
-    var a = tekst(maak('a', 'stil'), 'Of open hem in de app op dit toestel'); a.href = body.uri;
-    k.appendChild(a);
+    var authenticatorLink = document.createElement('a'); authenticatorLink.href = body.uri;
+    authenticatorLink.className = 'stil'; authenticatorLink.textContent = 'Of open hem in de app op dit toestel';
+    k.appendChild(authenticatorLink);
     k.appendChild(formulier([{ naam: 'code', label: 'De code van zes cijfers die uw app nu toont', vul: 'one-time-code', modus: 'numeric' }],
       'Zet aan', async function (lijf) {
         var r = await api('/api/mijn/tweefactor/bevestig', lijf);

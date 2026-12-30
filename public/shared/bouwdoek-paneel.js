@@ -31,7 +31,7 @@
     /* Eigen foto's eerst, daarna Uit De Salon met naam; zonder Salon het campagnebeeld. */
     function beelden() {
       const g = $('#beeldgrid'); if (!g) return; g.textContent = ''; g.className = 'ds-bouwdoek-beelden';
-      const tegel = (src, titel) => { const b = knop(g, () => doek.kies(src)), i = B.el('img'); b.title = titel; i.src = src; i.alt = titel; b.appendChild(i); };
+      const tegel = (src, titel) => { const b = knop(g, () => doek.kies(src)), i = document.createElement('img'); b.title = titel; i.src = src; i.alt = titel; b.appendChild(i); };
       eigen.forEach(src => tegel(src, 'Eigen foto'));
       (salon.length ? salon : B.BEELDEN.map(src => ({ src, naam: 'RTG-campagne' }))).forEach(f => tegel(f.src, f.naam ? 'Uit De Salon · ' + f.naam : 'Uit De Salon'));
     }

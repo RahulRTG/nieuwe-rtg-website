@@ -76,7 +76,9 @@ const VENSTER_MS = 5000;
    bestand, precies zoals de zeven rondes hieronder. */
 const SLEUTELS = {
   /* Een verse projectie: dezelfde leesvraag moet de huidige wereld teruggeven. */
-  'POST /api/living-world/view': { leest: true }
+  'POST /api/living-world/view': { leest: true },
+  /* Plancontrole voert niets uit; elke herhaling toetst de actuele bevoegdheid. */
+  'POST /api/member/doe/plan': { leest: true }
 };
 
 function sleutelVoor(methode, pad) {

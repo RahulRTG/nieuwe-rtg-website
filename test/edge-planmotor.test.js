@@ -28,3 +28,7 @@ test('circuit stopt herhaalde falende motorcalls',async()=>{
   for(let i=0;i<5;i++) assert.equal((await check(plan)).geldig,false);
   assert.equal(calls,3);
 });
+
+test('plancontrole is een leesvraag en bewaart geen antwoord in de idem-poort',()=>{
+  assert.deepEqual(require('../server/lib/idemsleutels').sleutelVoor('POST','/api/member/doe/plan'),{leest:true});
+});

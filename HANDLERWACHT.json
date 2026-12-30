@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-30T08:46:40.420Z",
-  "commit": "54d2e180ec",
+  "op": "2026-12-30T09:15:31.481Z",
+  "commit": "127d311460",
   "boomVuil": false,
-  "boomAnders": 8,
+  "boomAnders": 12,
   "instrument": "scripts/handlerwacht.js",
   "node": "v26.15.1",
   "invoer": {
@@ -923,6 +923,7 @@
     "server/kern/betaalwaarheid/beeld.js",
     "server/kern/betaalwaarheid/beurt.js",
     "server/kern/betaalwaarheid/bewijs.js",
+    "server/kern/betaalwaarheid/bewijsruimte.js",
     "server/kern/betaalwaarheid/bron.js",
     "server/kern/betaalwaarheid/controle.js",
     "server/kern/betaalwaarheid/gesprek.js",
@@ -6189,6 +6190,9 @@
     },
     {
      "pad": "server/data"
+    },
+    {
+     "pad": "server/data/outbox"
     },
     {
      "pad": "server/db"

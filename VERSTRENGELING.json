@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-30T08:46:26.159Z",
-    "commit": "54d2e180ec",
+    "op": "2026-12-30T09:15:16.914Z",
+    "commit": "127d311460",
     "boomVuil": false,
-    "boomAnders": 6,
+    "boomAnders": 9,
     "instrument": "scripts/verstrengeling.js",
     "node": "v26.15.1"
   },
@@ -14,14 +14,14 @@
   "randenNietGemeten": "bus/envelop, cron, AI-gereedschap, webhook -- die staan niet in de require-graaf en zijn hier onzichtbaar",
   "primitiefVanaf": 3,
   "knopen": 1320,
-  "randen": 3514,
-  "randenBinnenKnoop": 5887,
+  "randen": 3519,
+  "randenBinnenKnoop": 5888,
   "randenBuitenBereik": 26,
   "perSoort": {
-    "GEDEELDE_PRIMITIEF": 1140,
+    "GEDEELDE_PRIMITIEF": 1143,
     "EIGEN_DATA": 646,
     "DOMEINRELATIE": 132,
-    "LAAGRAND": 842,
+    "LAAGRAND": 843,
     "BELEID": 58,
     "BEWIJS": 4,
     "ORKESTRATIE": 687,
@@ -29,7 +29,7 @@
   },
   "onbekend": 0,
   "onbekendPct": 0,
-  "domeinranden": 1602,
+  "domeinranden": 1606,
   "domeinrandenOnbekend": 0,
   "randenOmhoog": 74,
   "omhoogLijst": [
@@ -607,6 +607,10 @@
       "gebruikers": 11
     },
     {
+      "id": "domein:betaalwaarheid",
+      "gebruikers": 11
+    },
+    {
       "id": "motor:ai-kort",
       "gebruikers": 11
     },
@@ -756,10 +760,6 @@
     },
     {
       "id": "domein:onderneming",
-      "gebruikers": 6
-    },
-    {
-      "id": "domein:betaalwaarheid",
       "gebruikers": 6
     },
     {
@@ -1361,15 +1361,15 @@
       "onbekend": 0
     },
     {
-      "id": "domein:vergeten",
-      "uit": 57,
-      "in": 26,
+      "id": "ingang:member",
+      "uit": 58,
+      "in": 1,
       "onbekend": 0
     },
     {
-      "id": "ingang:member",
+      "id": "domein:vergeten",
       "uit": 57,
-      "in": 1,
+      "in": 26,
       "onbekend": 0
     },
     {
@@ -1398,7 +1398,7 @@
     },
     {
       "id": "domein:bedrijf",
-      "uit": 22,
+      "uit": 23,
       "in": 10,
       "onbekend": 0
     },
@@ -29150,6 +29150,40 @@
       "pct": 52
     },
     {
+      "id": "domein:betaalwaarheid",
+      "direct": 11,
+      "geraakt": 637,
+      "geraakteDomeinen": 453,
+      "welke": [
+        "domein:aanmeldgesprek",
+        "domein:aanmeldgesprek-aanmeld",
+        "domein:aanmeldingen",
+        "domein:aanmeldkanaal",
+        "domein:aanwezigheid",
+        "domein:activiteitendicht",
+        "domein:adresopzoek",
+        "domein:afdelingen",
+        "domein:afgeleid",
+        "domein:afhaalcode",
+        "domein:afhaalcode-toegang",
+        "domein:agenda",
+        "domein:agenda-ics",
+        "domein:agenda-pro",
+        "domein:agenda-samenstelling",
+        "domein:agenda-taal",
+        "domein:agent",
+        "domein:agent-rooster",
+        "domein:ai",
+        "domein:antivirus",
+        "domein:appstore",
+        "domein:architect",
+        "domein:arrivalpas",
+        "domein:assets",
+        "domein:atelier"
+      ],
+      "pct": 52
+    },
+    {
       "id": "domein:bearercode",
       "direct": 33,
       "geraakt": 637,
@@ -29730,40 +29764,6 @@
     {
       "id": "domein:onboarding",
       "direct": 3,
-      "geraakt": 637,
-      "geraakteDomeinen": 453,
-      "welke": [
-        "domein:aanmeldgesprek",
-        "domein:aanmeldgesprek-aanmeld",
-        "domein:aanmeldingen",
-        "domein:aanmeldkanaal",
-        "domein:aanwezigheid",
-        "domein:activiteitendicht",
-        "domein:adresopzoek",
-        "domein:afdelingen",
-        "domein:afgeleid",
-        "domein:afhaalcode",
-        "domein:afhaalcode-toegang",
-        "domein:agenda",
-        "domein:agenda-ics",
-        "domein:agenda-pro",
-        "domein:agenda-samenstelling",
-        "domein:agenda-taal",
-        "domein:agent",
-        "domein:agent-rooster",
-        "domein:ai",
-        "domein:antivirus",
-        "domein:appstore",
-        "domein:architect",
-        "domein:arrivalpas",
-        "domein:assets",
-        "domein:atelier"
-      ],
-      "pct": 52
-    },
-    {
-      "id": "domein:betaalwaarheid",
-      "direct": 6,
       "geraakt": 637,
       "geraakteDomeinen": 453,
       "welke": [
@@ -44127,6 +44127,16 @@
     },
     {
       "van": "domein:bedrijf",
+      "naar": "domein:betaalwaarheid",
+      "soort": "GEDEELDE_PRIMITIEF",
+      "grond": "domein:betaalwaarheid wordt door 11 knopen gebruikt (drempel 3)",
+      "gewicht": 1,
+      "omhoog": false,
+      "lek": false,
+      "wederkerig": false
+    },
+    {
+      "van": "domein:bedrijf",
       "naar": "domein:bearercode",
       "soort": "GEDEELDE_PRIMITIEF",
       "grond": "domein:bearercode wordt door 33 knopen gebruikt (drempel 3)",
@@ -45329,7 +45339,7 @@
       "van": "domein:aanmeldingen",
       "naar": "domein:betaalwaarheid",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "domein:betaalwaarheid wordt door 6 knopen gebruikt (drempel 3)",
+      "grond": "domein:betaalwaarheid wordt door 11 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -46241,6 +46251,16 @@
       "soort": "GEDEELDE_PRIMITIEF",
       "grond": "domein:tijdzone wordt door 97 knopen gebruikt (drempel 3)",
       "gewicht": 3,
+      "omhoog": false,
+      "lek": false,
+      "wederkerig": false
+    },
+    {
+      "van": "domein:assets",
+      "naar": "domein:betaalwaarheid",
+      "soort": "GEDEELDE_PRIMITIEF",
+      "grond": "domein:betaalwaarheid wordt door 11 knopen gebruikt (drempel 3)",
+      "gewicht": 1,
       "omhoog": false,
       "lek": false,
       "wederkerig": false
@@ -47449,7 +47469,7 @@
       "van": "domein:betaalregie-waarheid",
       "naar": "domein:betaalwaarheid",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "domein:betaalwaarheid wordt door 6 knopen gebruikt (drempel 3)",
+      "grond": "domein:betaalwaarheid wordt door 11 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -47510,7 +47530,7 @@
       "naar": "domein:bewijsvlak",
       "soort": "GEDEELDE_PRIMITIEF",
       "grond": "domein:bewijsvlak wordt door 12 knopen gebruikt (drempel 3)",
-      "gewicht": 2,
+      "gewicht": 3,
       "omhoog": false,
       "lek": false,
       "wederkerig": true
@@ -47619,7 +47639,7 @@
       "van": "domein:bewijsvlak",
       "naar": "domein:betaalwaarheid",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "domein:betaalwaarheid wordt door 6 knopen gebruikt (drempel 3)",
+      "grond": "domein:betaalwaarheid wordt door 11 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -48389,7 +48409,7 @@
       "van": "domein:commercie",
       "naar": "domein:betaalwaarheid",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "domein:betaalwaarheid wordt door 6 knopen gebruikt (drempel 3)",
+      "grond": "domein:betaalwaarheid wordt door 11 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -49171,6 +49191,16 @@
       "soort": "LAAGRAND",
       "grond": "domein gebruikt de laag eronder (motor)",
       "gewicht": 2,
+      "omhoog": false,
+      "lek": false,
+      "wederkerig": false
+    },
+    {
+      "van": "domein:directpay",
+      "naar": "domein:betaalwaarheid",
+      "soort": "BELEID",
+      "grond": "verklaard: directpay/betalen.js r.3 leest betaalwaarheid/staten: welke betaalstaten er bestaan is een waarheid van het huis en niet van een betaalweg (WAARDE.md: een poort waar elke betaling langs gaat)",
+      "gewicht": 1,
       "omhoog": false,
       "lek": false,
       "wederkerig": false
@@ -56993,6 +57023,16 @@
       "gewicht": 1,
       "omhoog": false,
       "lek": true,
+      "wederkerig": false
+    },
+    {
+      "van": "domein:pay",
+      "naar": "domein:betaalwaarheid",
+      "soort": "GEDEELDE_PRIMITIEF",
+      "grond": "domein:betaalwaarheid wordt door 11 knopen gebruikt (drempel 3)",
+      "gewicht": 1,
+      "omhoog": false,
+      "lek": false,
       "wederkerig": false
     },
     {
@@ -67610,7 +67650,7 @@
       "naar": "domein:betaalwaarheid",
       "soort": "ORKESTRATIE",
       "grond": "bron is server/opzet: een ophanglijst, geen module (scripts/check.js noemt kernlaag*.js zo)",
-      "gewicht": 2,
+      "gewicht": 3,
       "omhoog": false,
       "lek": false,
       "wederkerig": false
@@ -73841,6 +73881,16 @@
       "soort": "LAAGRAND",
       "grond": "ingang gebruikt de laag eronder (motor)",
       "gewicht": 3,
+      "omhoog": false,
+      "lek": false,
+      "wederkerig": false
+    },
+    {
+      "van": "ingang:member",
+      "naar": "domein:betaalwaarheid",
+      "soort": "LAAGRAND",
+      "grond": "ingang gebruikt de laag eronder (domein)",
+      "gewicht": 1,
       "omhoog": false,
       "lek": false,
       "wederkerig": false

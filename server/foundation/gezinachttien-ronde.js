@@ -22,11 +22,13 @@ module.exports = ({ G, save, nu, aanGezinslid, leer }) => {
   }
   /* Op het gezinsbord mag de voornaam staan: dat leest alleen het gezin. In de meldingen van
      het account staat nooit een naam. */
-  function vertel(g, p, soort) {
-    const t = teksten[soort];
+  function vertel(g, p, soort, { alleenZelf } = {}) {
+    const t = teksten[soort], extra = t.link ? { link: t.link } : {};
+    if (t.zelfKort && p.account) meld(p.account.userId, { title: t.zelfTitel, body: t.zelfKort, ...extra });
+    if (alleenZelf) return;
     for (const o of ouders(g)) if (o.id !== p.id) aanGezinslid({ code: g.code, profielId: o.id, tekst: t.ouder(p.naam) });
     if (t.zelf) aanGezinslid({ code: g.code, profielId: p.id, tekst: t.zelf });
-    if (g.eigenaar && g.eigenaar.userId != null) meld(g.eigenaar.userId, { title: t.titel, body: t.kort });
+    if (g.eigenaar && g.eigenaar.userId != null) meld(g.eigenaar.userId, { title: t.titel, body: t.kort, ...extra });
   }
 
   /* De ronde (server/opzet/verloopronde.js, elk uur). Elke stap een keer: de stempel staat op
@@ -47,6 +49,7 @@ module.exports = ({ G, save, nu, aanGezinslid, leer }) => {
         if (soort !== 'achttien' && dagen > VERS_DAGEN) continue;
         if (soort === 'achttien') delete p.pin; // de pincode kende de ouder ook
         vertel(g, p, soort); verteld++;
+        if (soort === 'achttien' && leer.scholen(g, p).length) vertel(g, p, 'schoolkosten');
       }
       if (p.overgang && Date.parse(p.overgang.verlooptAt) <= nuMs()) delete p.overgang;
     }

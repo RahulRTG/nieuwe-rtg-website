@@ -21,6 +21,10 @@
   }
   function regel(tekst) { return '<div class="mini" style="margin:0.25rem 0;">' + tekst + '</div>'; }
 
+  function betaler(b, wie, naam) {
+    return '<button class="knop mini" type="button" data-betaler="' + wie + '" data-kind="' + esc(b.profielId) + '">' + naam + '</button>';
+  }
+
   async function laad() {
     if (typeof gezinApi !== 'function' || !wortel) return;
     var d, mach = null, peil = null;
@@ -32,7 +36,7 @@
     var peilingen = ((peil && peil.peilingen) || []).filter(function (p) { return !p.alGeantwoord; });
     var leeg = !(d.facturen.length || d.aanwezigheid.length || d.rapporten.length
       || d.toestemmingen.length || d.afspraken.length || d.verlof.length
-      || machtigingen.length || peilingen.length);
+      || machtigingen.length || peilingen.length || (d.betalers || []).length);
     if (leeg) { wortel.innerHTML = ''; return; }
     var h = '';
 
@@ -43,6 +47,14 @@
           (f.vrijwillig ? ' · <i>vrijwillig</i>' : '') + (f.vervalt ? ' · vervalt ' + esc(f.vervalt) : ''));
       }).join('') + regel('Openstaand totaal: <b>' + euro(d.openTotaal) + '</b>') +
         regel('Een openstaand bedrag heeft geen enkel gevolg voor de lessen, het rapport of de toegang van uw kind.'));
+    }
+
+    if ((d.betalers || []).length) {
+      h += kaart('Schoolkosten', d.betalers.map(function (b) {
+        if (b.zelf) return regel(b.ouderBetaalt ? 'Je ouder krijgt je schoolfacturen. ' + betaler(b, 'leerling', 'Ik betaal zelf') : 'Nieuwe schoolfacturen komen bij jou.');
+        return regel(b.ouderBetaalt ? 'U krijgt de schoolfacturen van ' + esc(b.naam) + '. ' + betaler(b, 'leerling', 'Stop met betalen')
+          : 'Nieuwe facturen gaan naar ' + esc(b.naam) + '. ' + betaler(b, 'ouder', 'Ik betaal weer'));
+      }).join('') + regel('Facturen die er al liggen, blijven staan waar ze staan.'));
     }
 
     if (d.rapporten.length) {
@@ -107,6 +119,13 @@
   }
 
   function bind() {
+    Array.prototype.forEach.call(wortel.querySelectorAll('[data-betaler]'), function (b) {
+      b.addEventListener('click', async function () {
+        b.disabled = true;
+        try { await gezinApi('/school/kosten/betaler', { kind: b.dataset.kind, betaler: b.dataset.betaler }); laad(); }
+        catch (e) { b.disabled = false; b.insertAdjacentHTML('afterend', ' <span class="mini">' + esc(e.message) + '</span>'); }
+      });
+    });
     Array.prototype.forEach.call(wortel.querySelectorAll('[data-mstop]'), function (b) {
       b.addEventListener('click', async function () {
         try { await gezinApi('/school/machtiging/stop', { machtigingId: b.dataset.mstop }); laad(); }

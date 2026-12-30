@@ -25,6 +25,7 @@ const CONTRACTEN = {
     waarom: 'Elke oproep maakt een nieuwe eenmalige link en sluit de vorige; een herhaald geheim uit een cache mag niet bestaan.',
     bewijs: { gemeten: ACHTTIEN, op: OP }, afgetekend: AF },
   'POST /api/rtf/eigen-ingang/bekijk': lees('foundation.ingang.bekijken', 'auth', 'achttien.bekijk telt alleen wat er staat; geen save()', ACHTTIEN),
+  'POST /api/foundation/school/kosten/betaler': stap('foundation.school.betaler', 'auth', 'code', 'test/lus-schoolkosten.test.js: stoppen, terugdraaien, vreemde en dubbele tik via de echte routes'),
   'POST /api/rtf/eigen-ingang/hulp': stap('foundation.ingang.hulp', 'auth', 'kenmerk', HULP),
   'POST /api/office/balie/ingang': lees('office.balie.ingang', 'balieAuth', 'achttien.hulp.rij leest de open vragen; geen save()', HULP),
   'POST /api/office/balie/ingang/beslis': stap('office.balie.ingang.beslis', 'balieAuth', 'id', HULP),

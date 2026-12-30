@@ -516,3 +516,11 @@ of die van zijn ouder.
 Bij `/api/rtf/eigen-ingang/kies` is `leerdossier` een van de keuzes, met dezelfde vorm als het
 dagboek: aangevinkt gaat mee, uitgevinkt is gewist. Niets kiezen is meenemen. De grens met wat de
 school bewaart staat in `SCHOOL.md` par. 11, regel 10.
+
+### 10.3 Schoolkosten: de ouder betaalt door tot iemand het stopt
+
+`school/betaler.js`. Op de 18e verjaardag krijgen ouder en jongere bericht, als de jongere op een
+school in RTG School zit. In School, bij Schoolkosten, stopt de ouder met betalen of neemt de
+jongere het zelf over. Nieuwe facturen gaan dan naar de jongere; wat er al lag blijft bij de ouder,
+en zijn machtigingen voor deze leerling stoppen mee. Alleen de ouder kan het terugdraaien. De
+administratie ziet per factuur en in de debiteurenlijst wie betaalt. Onder 18 bestaat de keuze niet.

@@ -117,6 +117,7 @@ module.exports = (gctx, { volwassenAccount, aanGezinslid, wisGezin }) => {
     if (p.leerWis) leer.wis(g, p); // lukt het nu niet, dan de uurronde
     vertel(g, p, 'overgezet'); save();
     meld(wie.userId, { title: 'Uw eigen ingang staat klaar', body: 'U opent uw profiel in FoundationOS voortaan met uw eigen account. Alleen u komt erin.' });
+    if (leer.scholen(g, p).length) vertel(g, p, 'schoolkosten', { alleenZelf: true });
     return { ok: true, gewist: uit.gewist };
   }
 
@@ -148,5 +149,5 @@ module.exports = (gctx, { volwassenAccount, aanGezinslid, wisGezin }) => {
     save();
     return true;
   }
-  return { ronde, uitnodig, bekijk, kies, lidVan, bewaak, houd, vergeet, setMelder, setLeer: leer.setLeer, hulp };
+  return { ronde, uitnodig, bekijk, kies, lidVan, bewaak, houd, vergeet, setMelder, setLeer: leer.setLeer, hulp, vertel };
 };

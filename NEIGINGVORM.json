@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-30T14:25:44.316Z",
-    "commit": "27681a5d7",
+    "op": "2026-12-30T16:55:19.951Z",
+    "commit": "79e9c84f2",
     "boomVuil": false,
     "boomAnders": 3,
     "instrument": "scripts/neigingvorm.js",
@@ -9973,6 +9973,7 @@
         "test/bank-eigendom.test.js",
         "test/bank-entiteit-afschrift.test.js",
         "test/bank-entiteit-afstemming.test.js",
+        "test/bank-kredietrente.test.js",
         "test/bank-lezen.test.js",
         "test/bank-modelvrij.test.js",
         "test/bank.test.js",
@@ -11387,6 +11388,7 @@
         "test/kostenperiode.test.js",
         "test/kostenvooruitblik.test.js",
         "test/kostenzaak.test.js",
+        "test/krediet-workers.pg.test.js",
         "test/krimpronde.test.js",
         "test/kringronde.test.js",
         "test/kritiekspoor-auditboek.pg.test.js",

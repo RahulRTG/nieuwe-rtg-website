@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-30T14:26:14.210Z",
-    "commit": "27681a5d7",
+    "op": "2026-12-30T16:55:59.834Z",
+    "commit": "79e9c84f2",
     "boomVuil": false,
-    "boomAnders": 15,
+    "boomAnders": 16,
     "instrument": "scripts/edgekaart.js",
     "node": "v24.24.0"
   },

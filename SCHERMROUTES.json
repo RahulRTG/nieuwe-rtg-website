@@ -3,7 +3,7 @@
  "uitleg": "Welk bestand in public/ noemt welk API-pad. Gelezen met de lexer (dus zonder commentaar) zodat ook de bundeldelen meetellen, die niet parsen. De bewering per vondst is \"dit bestand noemt dit pad\" -- niet \"roept het aan\".",
  "stempel": {
   "op": "2026-12-30",
-  "commit": "6c63f42fc",
+  "commit": "ed5b6bfce",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -2327,8 +2327,8 @@
  "gemetenTegen": {
   "register": "ROUTEBRON.json",
   "stempel": {
-   "op": "2026-12-30T05:39:36.549Z",
-   "commit": "6c63f42fc",
+   "op": "2026-12-30T05:51:59.491Z",
+   "commit": "ed5b6bfce",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,

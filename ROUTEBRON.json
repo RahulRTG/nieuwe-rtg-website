@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-30T18:50:31.202Z",
-  "commit": "d89e6444a",
+  "op": "2026-12-30T19:26:40.813Z",
+  "commit": "32c4db605",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -29420,19 +29420,19 @@
   {
    "route": "POST /api/office/bank/handtekening/bevestig",
    "bestand": "server/routes/kantoren/bank-tweedehand.js",
-   "regel": 142,
+   "regel": 154,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/bank/handtekening/intrek",
    "bestand": "server/routes/kantoren/bank-tweedehand.js",
-   "regel": 154,
+   "regel": 166,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/bank/handtekening/open",
    "bestand": "server/routes/kantoren/bank-tweedehand.js",
-   "regel": 139,
+   "regel": 151,
    "samengesteld": false
   },
   {
@@ -29486,13 +29486,13 @@
   {
    "route": "POST /api/office/bank/krediet",
    "bestand": "server/routes/kantoren/bank-rekeningen.js",
-   "regel": 76,
+   "regel": 77,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/bank/krediet/besluit",
    "bestand": "server/routes/kantoren/bank-rekeningen.js",
-   "regel": 77,
+   "regel": 78,
    "samengesteld": false
   },
   {
@@ -29624,13 +29624,13 @@
   {
    "route": "POST /api/office/bank/salaris/run",
    "bestand": "server/routes/kantoren/bank-rekeningen.js",
-   "regel": 106,
+   "regel": 118,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/bank/salaris/voorstel",
    "bestand": "server/routes/kantoren/bank-rekeningen.js",
-   "regel": 90,
+   "regel": 102,
    "samengesteld": false
   },
   {

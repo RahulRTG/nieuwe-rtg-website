@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-30T17:17:28.083Z",
-    "commit": "04d6129a7",
+    "op": "2026-12-30T18:52:33.444Z",
+    "commit": "4a5fdfbdf",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/gastsplitsing.js",
@@ -40,12 +40,12 @@
       "zegt": null
     },
     {
-      "plek": "server/kern/aanmeldingen/naargast.js:60",
+      "plek": "server/kern/aanmeldingen/naargast.js:44",
       "soort": "onderscheidt",
       "zegt": null
     },
     {
-      "plek": "server/kern/aanmeldingen/naargast.js:146",
+      "plek": "server/kern/aanmeldingen/naargast.js:117",
       "soort": "vertakt",
       "zegt": null
     },
@@ -135,7 +135,7 @@
       "zegt": null
     },
     {
-      "plek": "server/kern/lidacties/ritten.js:16",
+      "plek": "server/kern/lidacties/ritten.js:12",
       "soort": "leden",
       "zegt": "Alleen voor leden."
     },

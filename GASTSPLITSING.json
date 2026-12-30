@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-12-30T14:26:00.159Z",
-    "commit": "27681a5d7",
+    "op": "2026-12-30T16:54:30.798Z",
+    "commit": "b42642f1a9",
     "boomVuil": false,
-    "boomAnders": 7,
+    "boomAnders": 8,
     "instrument": "scripts/gastsplitsing.js",
-    "node": "v24.24.0"
+    "node": "v26.15.1"
   },
   "graad": "vermoed",
   "grens": "Lexicaal ingedeeld. Dit zegt NIET of een gratis account er werkelijk langs komt (dat meet npm run doelgroepbereik, met een echte gratis-accountsessie), en NIET of een deur voor een gratis account open hoort te staan -- dat is een productvraag (SAMENLEVING.md, de verklaring van de bodem). `leden` is geen fout: het woord is dubbelzinnig omdat een Community-lid ook lid heet. Een toets die het onderscheid via een andere poort maakt dan account of idGeverifieerd, telt hier als weigering.",
@@ -45,7 +45,7 @@
       "zegt": null
     },
     {
-      "plek": "server/kern/care/leden.js:43",
+      "plek": "server/kern/care/leden.js:45",
       "soort": "pas-eis",
       "zegt": "Boeken kan alleen met een lidmaatschap."
     },
@@ -335,12 +335,12 @@
       "zegt": null
     },
     {
-      "plek": "server/routes/member/betalen.js:100",
+      "plek": "server/routes/member/betalen.js:101",
       "soort": "onderscheidt",
       "zegt": null
     },
     {
-      "plek": "server/routes/member/betalen.js:111",
+      "plek": "server/routes/member/betalen.js:112",
       "soort": "onderscheidt",
       "zegt": null
     },

@@ -45,6 +45,19 @@ module.exports = ({ meldingen, save, crypto, rtgKlok, sseToSupplier, bewerkColle
     await bewerkCollectie('supplierNotifications', allemaal);
     verzoekcontext.zonder(uit);
   };
+  /* EEN BERICHT AAN EEN MEDEWERKER ZELF (rooster, verlof, uren, contract): in de bel van de
+     zaak, en alleen zichtbaar voor hem -- ook zijn manager krijgt "uw verlof is goedgekeurd"
+     niet in zijn eigen bel. `lijst` is [[staffId, melding], ...], in een keer bewaard. */
+  notifySupplier.medewerkers = (code, lijst, bewaar) => {
+    const post = lijst.filter(([staffId]) => staffId != null)
+      .map(([staffId, note]) => maak({ ...note, persoonlijk: true, alleenVoor: { staffId, zonderManager: true } }));
+    if (!post.length) return 0;
+    for (const n of post) leg(meldingen(), code, n);
+    (bewaar || save)();
+    for (const n of post) toon(code, n);
+    return post.length;
+  };
+  notifySupplier.medewerker = (code, staffId, note) => notifySupplier.medewerkers(code, [[staffId, note]]);
   // voor een werk dat zelf aan het eind alles in een keer vastlegt (kern/vergeten.js)
   notifySupplier.mee = (code, note) => meld(code, note, () => {});
   /* EEN STAPEL [zaak, melding] IN EEN TRANSACTIE, voor een klok: save() buiten een verzoek

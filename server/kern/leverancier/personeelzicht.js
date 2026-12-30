@@ -70,28 +70,29 @@ function verlofVoor(lijst, actor, vandaag) {
 /* De meldingen van de zaak. Een melding met `alleenVoor` gaat naar de managers
    en naar die ene medewerker; een BEPERKTE melding zonder `alleenVoor` (van voor
    dat veld, herkend aan haar titel) alleen naar de managers; de rest naar
-   iedereen. Het veld zelf gaat niet mee. */
+   iedereen. Het veld zelf gaat niet mee. Met `zonderManager` is het een bericht
+   aan die medewerker zelf (opzet/leveranciersmeldingen.js, `medewerkers`). */
 const beperkt = (n) => !!n && (!!n.alleenVoor || !!meldingBeperking(n));
 function meldingVoor(n, actor) {
   if (!beperkt(n)) return true;
-  if (magKlokZien(actor)) return true;
+  if (magKlokZien(actor) && !(n.alleenVoor && n.alleenVoor.zonderManager)) return true;
   return !!n.alleenVoor && isEigen(actor, n.alleenVoor.staffId);
 }
 /* De gelezen-vlag van een beperkte melding is per LEZER voor wie geen manager
    is: zou de zieke zijn eigen ziekmelding op gelezen zetten, dan ziet zijn
    manager hem niet meer als nieuw. */
 function meldingenVoor(lijst, actor) {
-  const manager = magKlokZien(actor);
+  const deelt = (n) => magKlokZien(actor) && !(n.alleenVoor && n.alleenVoor.zonderManager);
   return (Array.isArray(lijst) ? lijst : []).filter((n) => meldingVoor(n, actor)).map((n) => {
     if (!beperkt(n)) return n;
     const uit = Object.assign({}, n); delete uit.alleenVoor; delete uit.gelezenDoor;
-    if (!manager) uit.read = (n.gelezenDoor || []).includes(String(actor && actor.staffId));
+    if (!deelt(n)) uit.read = (n.gelezenDoor || []).includes(String(actor && actor.staffId));
     return uit;
   });
 }
 function meldingGelezen(n, actor) {
   if (!meldingVoor(n, actor)) return;
-  if (!beperkt(n) || magKlokZien(actor)) { n.read = true; return; }
+  if (!beperkt(n) || (magKlokZien(actor) && !(n.alleenVoor && n.alleenVoor.zonderManager))) { n.read = true; return; }
   const wie = String(actor.staffId);
   n.gelezenDoor = (n.gelezenDoor || []).includes(wie) ? n.gelezenDoor : (n.gelezenDoor || []).concat(wie);
 }

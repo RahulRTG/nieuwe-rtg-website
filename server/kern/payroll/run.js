@@ -94,6 +94,7 @@ function maakRun({ opslag, save, nu, crypto, motor, regelpakket, componenten }) 
     const run = vind(runId);
     if (!run) return { status: 404, error: 'Deze loonrun kennen we niet.' };
     if (run.stand === 'definitief') return { status: 409, error: 'Deze loonrun is definitief; maak een correctierun.' };
+    if (run.stand === 'vervallen') return { status: 409, error: 'Deze loonrun is vervallen.' };
     if (!door) return { status: 400, error: 'Noteer wie goedkeurt.' };
     if (rol !== 'manager' && rol !== 'administrateur') return { status: 400, error: 'Rol moet manager of administrateur zijn.' };
 
@@ -121,11 +122,11 @@ function maakRun({ opslag, save, nu, crypto, motor, regelpakket, componenten }) 
     const run = vind(runId);
     if (!run) return { status: 404, error: 'Deze loonrun kennen we niet.' };
     if (run.stand === 'definitief') return { ok: true, ongewijzigd: true, stand: run.stand };
+    if (run.stand === 'vervallen') return { status: 409, error: 'Deze loonrun is vervallen.' };
     const rollen = run.goedkeuringen.map(g => g.rol);
     if (!rollen.includes('manager') || !rollen.includes('administrateur'))
       return { status: 409, error: 'Een loonrun wordt pas definitief na goedkeuring door een manager en een administrateur.' };
-    /* En niet op een ongecontroleerd regelpakket. Een proefrun mag daarop; geld
-       overmaken op tarieven die niemand heeft nagekeken, niet. */
+    // en niet op een ongecontroleerd regelpakket; een proefrun mag dat wel
     if (run.regelstand !== 'goedgekeurd')
       return { status: 409, error: 'Regelpakket ' + run.regelversie + ' is nog niet aangemerkt. Een definitieve run mag daar niet op draaien.' };
     run.stand = 'definitief'; run.definitiefDoor = door || null; run.definitiefOp = tijd();
@@ -142,19 +143,14 @@ function maakRun({ opslag, save, nu, crypto, motor, regelpakket, componenten }) 
   const kort = (r) => ({ id: r.id, code: r.code, zaak: r.zaak, periode: r.periode, stand: r.stand,
     valuta: ((r.stroken[0] || {}).strook || {}).valuta ? r.stroken[0].strook.valuta.code : null,
     regelversie: r.regelversie, regelstand: r.regelstand, opDemoTabellen: !!r.opDemoTabellen, correctieVan: r.correctieVan || null,
-    reden: r.reden || null, aantal: r.stroken.length, totaalNettoCenten: r.totaalNettoCenten,
+    reden: r.reden || null, vervallen: r.vervallen || null, aantal: r.stroken.length, totaalNettoCenten: r.totaalNettoCenten,
     totaalVerschilCenten: r.totaalVerschilCenten, goedkeuringen: r.goedkeuringen, at: r.at });
 
   const lijst = (code) => bak().filter(r => !code || r.code === code).map(kort);
-  /* haalRun en niet haal: de kruisscan (scripts/kruisscan.js) ziet bestanden in
-     een map als slices van een opgeknipte module en las bron.haal() in
-     ./bijwerken.js als een verwijzing hierheen. Vals alarm -- dit zijn echte
-     modules met een eigen export -- maar een naam die zegt WAT hij haalt is
-     hoe dan ook beter dan een die met de scanner in de knoop ligt. */
+  /* haalRun en niet haal: scripts/kruisscan.js las bron.haal() in ./bijwerken.js
+     als een verwijzing hierheen. */
   const haalRun = (runId) => vind(runId);
-  /* De strook van een medewerker, uit definitieve runs. Een concept is geen
-     loonstrook: dat is een berekening waar nog niemand achter staat. */
-  /* De stroken van een medewerker. `opDemoTabellen` gaat MEE: de accountant kan
+  /* De stroken van een medewerker, alleen uit definitieve runs. `opDemoTabellen` gaat MEE: de accountant kan
      het regelpakket erbij halen, de medewerker niet -- anders is de eerlijkheid
      alleen intern. */
   const strokenVan = (code, staffId) => bak()
@@ -166,10 +162,10 @@ function maakRun({ opslag, save, nu, crypto, motor, regelpakket, componenten }) 
 
   /* De correctierun staat apart (./correctie.js): een eigen onderwerp, en run.js
      ging over de 10 KB. Hij krijgt de binnenkant mee die hij nodig heeft. */
-  const { corrigeer } = require('./correctie').maakCorrectie({ save, nu, crypto, motor, regelpakket,
+  const { corrigeer, laatVervallen } = require('./correctie').maakCorrectie({ save, nu, crypto, motor, regelpakket,
     componenten, vind, bak, kort, stempel });
 
-  return { open, keurGoed, maakDefinitief, corrigeer, lijst, haal: haalRun, strokenVan, STANDEN };
+  return { open, keurGoed, maakDefinitief, corrigeer, laatVervallen, lijst, haal: haalRun, strokenVan, STANDEN };
 }
 
 module.exports = { maakRun, STANDEN };

@@ -149,6 +149,7 @@
       "findSupplier",
       "loopFabric",
       "mobiliteitBedrijf",
+      "notify",
       "ondernemingCrediteuren",
       "ondernemingDebiteuren",
       "ondernemingGrootboekBeeld",
@@ -1460,6 +1461,7 @@
       "dienstverbandToets",
       "findSupplier",
       "naamAuth",
+      "notifySupplier",
       "payrollOS"
     ],
     "payroll-os-dekking": [
@@ -1476,6 +1478,7 @@
       "dienstverbandToets",
       "findSupplier",
       "naamAuth",
+      "notifySupplier",
       "payrollOS"
     ],
     "payroll-os-uitgang": [
@@ -2373,6 +2376,7 @@
     ],
     "vrijheid": [
       "boardroomAuth",
+      "notifySupplier",
       "vrijheid"
     ],
     "wbw": [

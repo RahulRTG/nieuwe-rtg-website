@@ -2887,6 +2887,8 @@
       // hr-plus (los script leverancier-hr.js): inwerktrajecten,
       // groeigesprekken, certificaten & bevoegdheden en dienstjaren;
       // display:contents laat de kaarten in het kantoorraster meelopen
+      // de uren die een mens moet nakijken en de loonrun die op een handtekening wacht
+      html += '<div id="hrLoonWortel" class="s-q28qmq"></div>';
       html += '<div id="hrPlusWortel" class="s-q28qmq"></div>';
     }
 /* de menukaart per station (keuken of bar) */
@@ -3553,6 +3555,7 @@
     if (window.RTGZaakKantoor) RTGZaakKantoor.bind(el, { boData: boData, vwData: vwData, T: T, S: S, toast: toast, esc: esc, eur: eur, lang: lang });
     // hr-plus (los script): de volle HR-kamer op de eigen API
     if (window.RTGZaakHR) RTGZaakHR.bind(el, { api: (p, b) => API.call(p, b), T: T, esc: esc, toast: toast, staff: (state && state.staff) || [] });
+    if (window.RTGZaakLoon) RTGZaakLoon.bind(el, { api: (p, b) => API.call(p, b), T: T, esc: esc, toast: toast });
     // pr-plus (los script): planner, nieuwsbrief, bereik + Persdossier
     if (window.RTGZaakPR) RTGZaakPR.bind(el, { api: (p, b) => API.call(p, b), T: T, esc: esc, toast: toast, S: S, lang: lang, mktData: mktData, fotos: (state && state.photos) || [] });
     if (window.RTGZaakPuls) RTGZaakPuls.bind(el, { api: (p, b) => API.call(p, b), T: T, esc: esc, toast: toast, S: S });

@@ -19,7 +19,7 @@ function maakPersoneel({ db, accounts, afwezigOp }) {
     const vandaag = tijdzone.datumIn(nu);
     const week = tijdzone.plusDagen(vandaag, -6);
     // String aan beide kanten: een staffId komt als getal uit de sessie en als tekst uit een leen
-    const mijn = (db.data.klok[code] || []).filter(e => e && e.in && String(e.staffId) === String(staffId));
+    const mijn = (db.data.klok[code] || []).filter(e => e && e.in && String(e.staffId) === String(staffId) && !(e.keur && e.keur.stand === 'afgewezen'));
     const duur = e => (e.out ? new Date(e.out) : nu) - new Date(e.in);
     const uit = mijn.filter(e => e.out).map(e => e.out).sort();
     return {

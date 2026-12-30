@@ -19,6 +19,10 @@ spelwereld en sitemaker-context. Bewijs en bronhashes worden bewaard in
 `../bronnen/main-0b95-integratie/`. Dit zijn gerichte proeven op de combinatie,
 geen volledige repository-, platform- of releasekwalificatie.
 
+Het ongebruikte `werk/actieregister.js` is verwijderd: alle 28 oude
+module-routeparen staan in de 44 handelingen van de bestaande nieuwe eigenaar
+`werk/handelingen.js`; de referentiecontrole vindt geen achtergebleven lezer.
+
 **Open:** overige geraakte domeinproeven, volledige controle en remote CI.
 47 conflicterende registers/beeldartefacten dragen voorlopig de oude lokale
 momentopname; `.release/gezamenlijk/vervolg/main-0b95-projecties-open.json`

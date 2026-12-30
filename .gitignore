@@ -139,3 +139,6 @@ artifacts/reisprogramma/
 artifacts/living-world/
 /rtg-motor
 /rtg-sentinel
+# De twee wegwerpschermen waarmee test/meterijk.test.js de meter schermKopieparen ijkt.
+public/apps/ijk-kopie-een.html
+public/apps/ijk-kopie-twee.html

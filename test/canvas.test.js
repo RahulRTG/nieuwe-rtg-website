@@ -327,7 +327,12 @@ test('8. wie het Canvas TEKENT, laadt de motor -- en niet uitgesteld', () => {
     assert.match(html, /id="vandaagVak" hidden/, p + ' mist de tijdlijn van vandaag (laag 3), ' +
       'of laat hem niet leeg beginnen');
     if (dsScherm(lees(p))) assert.match(html, /function lijn\(punten\)[\s\S]*p\.uur \|\| '-'/, p + ' tekent zijn tijdlijn niet, of verzint een uur');
-    else assert.match(html, /RTGCanvas\.lijn\(/, p + ' vult zijn tijdlijn niet met het Canvas');
+    else {
+      /* Kantoor en Sociaal delen hun tijdlijn (shared/wereldregel.js); dan moet het scherm dat
+         bestand laden EN de tijdlijn eruit gebruiken, anders telt de regel daar niet mee. */
+      const gedeeld = /<script src="\/shared\/wereldregel\.js"><\/script>/.test(html) && /REGEL\.tijdlijn/.test(html);
+      assert.match(html + (gedeeld ? lees('public/shared/wereldregel.js') : ''), /RTGCanvas\.lijn\(/, p + ' vult zijn tijdlijn niet met het Canvas');
+    }
     /* En de andere helft van dezelfde regel: wat op de lijn staat, hoort NIET
        ook in het register. Zonder deze filter staat hetzelfde overleg twee keer
        op een scherm dat zijn bestaan aan weglaten ontleent. */

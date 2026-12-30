@@ -12,7 +12,8 @@ test('de ouder stopt met betalen via de knop', { skip: h.geenBrowser(pw) }, asyn
     const open = async (token, profiel) => {
       const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
       const page = await ctx.newPage(), fouten = h.letOpFouten(page, []);
-      await page.goto(f.base + '/apps/foundation/index.html', { waitUntil: 'load' });
+      await page.goto(f.base + '/apps/foundation/index.html', { waitUntil: 'domcontentloaded' });
+      await page.waitForFunction(() => !!window.Sessie);
       await page.evaluate(s => { localStorage.setItem('rtg_lang', 'nl'); localStorage.setItem('rtg_cookieinfo_v1', '1'); window.Sessie.zet(s); },
         { code: f.gezin.code, token, gezin: f.gezin.gezin, profiel });
       await page.goto(f.base + '/apps/foundation/school.html', { waitUntil: 'domcontentloaded' });

@@ -19,7 +19,7 @@
       ['Wat houdt dit project op', '/api/bedrijf/project/waarom', [['projectId', 'Project', 'kies:project']], 'waarom']
     ],
     kennis: [
-      ['Artikel schrijven', '/kennis/schrijf', [['titel', 'Titel', 'tekst'], ['tekst', 'Tekst', 'lang'], ['soort', 'Soort', 'keuze:procedure,handleiding,beleid,onboarding,architectuurbesluit,verkoop,product,faq,lessons learned,nieuws'], ['geldigTot', 'Geldig tot', 'datum', '8rem']]],
+      ['Artikel schrijven', '/kennis/schrijf', [['titel', 'Titel', 'tekst'], ['tekst', 'Tekst', 'lang'], ['soort', 'Soort', 'keuze:procedure,handleiding,beleid,onboarding,architectuurbesluit,verkoop,product,faq,lessons learned,nieuws,runbook=draaiboek'], ['geldigTot', 'Geldig tot', 'datum', '8rem']]],
       ['Nagekeken', '/kennis/nagekeken', [['artikelId', 'Artikel', 'kies:kennis'], ['geldigTot', 'Nieuwe datum', 'datum', '8rem']]]
     ],
     klanten: [

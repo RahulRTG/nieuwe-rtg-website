@@ -25,11 +25,15 @@
   }
   function teken(s, r) {
     var naam = s.getAttribute('aria-label'), rijen = r.body.keuzes;
+    if (r.body.waarom) { s.innerHTML = optie('', r.body.waarom); return; }
     if (!rijen) return invoer(s);
     s.innerHTML = optie('', rijen.length ? naam : naam + ': nog niets vastgelegd') +
       rijen.map(function (x) { return optie(x.id, x.titel + (x.sub ? ' · ' + x.sub : '')); }).join('') +
       (r.body.meer ? '<option disabled>' + r.body.meer + ' oudere staan hier niet bij</option>' : '');
   }
+
+  /* Wat niet in het register staat, zoals een les of een doorgevoerde wijziging (./leren.js). */
+  var eigen = {};
 
   /* Per soort een vraag, ook als twee formulieren dezelfde lijst tonen. */
   function vul(wortel, actueel) {
@@ -44,6 +48,7 @@
     }
     function haal(type) {
       if (type.indexOf('raakt@') === 0) return koppelingen(type.slice(6));
+      if (eigen[type]) return eigen[type]();
       return bron[type] || (bron[type] = K.api('/api/bedrijf/keuzes', { type: type }));
     }
     function laad(s, type) {
@@ -62,5 +67,5 @@
       laad(s, voor + baas.value);
     });
   }
-  window.RTGWerkKiezers = { veld: veld, vul: vul };
+  window.RTGWerkKiezers = { veld: veld, vul: vul, eigen: eigen };
 })();

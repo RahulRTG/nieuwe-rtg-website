@@ -41,7 +41,8 @@ module.exports = (sctx) => {
     const actorRef=access.l.rtgKey || 'work-member:'+access.l.id;
     const out=await workLoopSource.lifecycleObservation({actorRef,memberId:access.l.id,workspaceCode:access.w.code,
       operationId:req.body.operationId,observationRef:req.body.observationRef,status:req.body.status,reason:req.body.reason});
-    res.status(out.status || 200).json(out);
+    // `status` is hier bij succes de stand van de les ('deleted'); alleen een fout draagt een HTTP-code
+    res.status(out.ok ? 200 : out.status || 500).json(out);
   });
   return {};
 };

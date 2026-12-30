@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T22:07:41.091Z",
-    "commit": "bd99caa333",
+    "op": "2026-12-30T04:27:51.438Z",
+    "commit": "402738c93d",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -3042,7 +3042,7 @@
       "staat": "gezakt",
       "module": "server/db/verzoekcontext.js",
       "operator": "voorwaarde-omkeren#0",
-      "gezakt": 14,
+      "gezakt": 20,
       "geprobeerd": 1
     },
     "betaalwaarheid.test.js": {

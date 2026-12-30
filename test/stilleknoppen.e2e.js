@@ -49,7 +49,7 @@ async function lid(base) {
 
 test('een knop die niet kan, zegt waarom', { skip: geenBrowser(pw) }, async () => {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-stil-'));
-  const srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: dataDir } });
+  const srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: dataDir, RTG_EXTERNE_AI_UIT: '1' } });
   const browser = await pw.chromium.launch(browserOpties(pw));
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
     serviceWorkers: 'block' });
@@ -95,12 +95,17 @@ test('een knop die niet kan, zegt waarom', { skip: geenBrowser(pw) }, async () =
       null, { timeout: 10000 }).then(() => true).catch(() => false);
     assert.ok(veilig, 'Toevoegen zonder codenaam zegt niets');
 
-    // Vertaler: kopieren voordat er iets vertaald is.
+    // Vertaler: zonder resultaat is kopiëren geblokkeerd en de reden zichtbaar.
     await naar('/apps/vertaler.html');
-    await page.locator('#kopieer').click();
-    const vert = await page.waitForFunction(() => document.body.innerText.includes('nog geen vertaling'),
-      null, { timeout: 10000 }).then(() => true).catch(() => false);
-    assert.ok(vert, 'Kopieer zonder vertaling zegt niets');
+    const kopieer = page.locator('#kopieer');
+    assert.equal(await kopieer.isDisabled(), true, 'geen leeg of verouderd resultaat kopiëren');
+    assert.match(await tekstVan('#uitPaneel'), /vertaling verschijnt.*typt/i);
+    await page.locator('#invoer').fill('hallo');
+    await page.waitForFunction(() => /hello/i.test(document.querySelector('#uitPaneel').textContent) &&
+      !document.querySelector('#kopieer').disabled);
+    await page.locator('#invoer').fill('');
+    assert.equal(await kopieer.isDisabled(), true, 'leegmaken trekt de resultaatbediening weer in');
+    await page.waitForFunction(() => /vertaling verschijnt.*typt/i.test(document.querySelector('#uitPaneel').textContent));
 
     // Foundation-registratie: de keuzes openen hun formulier (de catalogus is openbaar).
     await naar('/apps/foundation/registreren.html');

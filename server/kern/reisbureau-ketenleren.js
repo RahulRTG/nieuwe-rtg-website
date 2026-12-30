@@ -13,7 +13,13 @@ function controleHerkomst(a, lijst, b, actor, eigenaar) {
     return C.fout(409, 'Hergebruik vraagt een geleverde, geëvalueerde reis uit uw eigen werkruimte met dezelfde offertehash.');
   return { ok: true };
 }
-module.exports = ({ O, nu }) => ({
+module.exports = ({ O, nu, bronnen, commissie }) => ({
+  /* Alles wat de verkoper op zijn werktafel nodig heeft, in een lezing. */
+  async werktafel(actor, ref) {
+    const r = await this.zaken(actor, ref);
+    return { ...r, bedrijfsoverzicht: require('./reisbureau-bedrijfsbeeld')(r.reizen, nu()),
+      aanbod: bronnen.lees(), commissieregel: commissie.regel(actor.supplierCode) };
+  },
   zaken: (actor, ref) => O.schrijf(lijst => ({ ok: true, reizen: lijst.filter(a => a.keten && O.eigenaar(a, actor) && (!ref || a.ref === ref)).map(a => {
     const beeld = C.verkoperbeeld(a), h = a.keten.offerte && a.keten.offerte.programma && a.keten.offerte.programma.hergebruikVan;
     if (h && !controleHerkomst(a, lijst, { programma: { hergebruikVan: h } }, actor, O.eigenaar).error) {

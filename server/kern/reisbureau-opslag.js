@@ -62,6 +62,8 @@ module.exports = function maakReisOpslag({ db }) {
     pakReizen: () => pak('partnerTrips'),
     aanvragen: () => klassiek(lees('reisAanvragen')),
     pakAanvragen: () => klassiek(pak('reisAanvragen')),
+    /* Alleen lezen, voor de commissie van een ander reisbureau (kern/commercie/reisverkopen.js). */
+    ketenrijen: () => lees('reisAanvragen').filter(a => a && a.keten),
     zetAanvragen
   };
 };

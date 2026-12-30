@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-30T02:04:30.460Z",
-  "commit": "b3d2a9826",
+  "op": "2026-12-30T03:56:53.073Z",
+  "commit": "64a762e3e",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/handlerwacht.js",
@@ -3872,17 +3872,17 @@
   },
   {
    "sleutel": "POST /api/partner/applications/mijn",
-   "bestand": "server/routes/member/partneraanmelding.js:77",
+   "bestand": "server/routes/member/partneraanmelding.js:70",
    "staat": "eigenControle"
   },
   {
    "sleutel": "POST /api/partner/apply",
-   "bestand": "server/routes/member/partneraanmelding-aanvraag.js:20",
+   "bestand": "server/routes/member/partneraanmelding-aanvraag.js:19",
    "staat": "eigenControle"
   },
   {
    "sleutel": "POST /api/partner/types",
-   "bestand": "server/routes/member/partneraanmelding.js:60",
+   "bestand": "server/routes/member/partneraanmelding.js:54",
    "staat": "eigenControle"
   },
   {

@@ -365,21 +365,24 @@ test('10. een partneraanvraag beslissen: de Boardroom beslist, en een pas is de 
   /* De aanvraagpoort leest het ledenbewijs met resolveSession(): die kent zowel
      een demosessie als een ECHT ledenaccount. Dat laatste is de weg die een
      klant in de praktijk loopt, en die weg toetsen we hier van begin tot eind:
-     de gratis gast en de persoonlijke RTG Pass komen er niet in; een account
-     met een goedgekeurde zakelijke pas kan een partneraanvraag indienen.
+     wie geen account heeft komt er niet in; elk lid met een account wel. De hele
+     weg van een gratis account tot de eerste verkoop staat in
+     test/gratis-ondernemer.test.js.
 
-     De poort vraagt de zakelijke capability `can_be_partner`, niet uitsluitend
-     de pasnaam Business. Een persoonlijke pas verleent die capability niet.
      Ook een zakelijke pas vervangt geen akkoord, registercontrole of besluit
      van de Boardroom voordat een bedrijfscode en beheer-inlog worden uitgegeven. */
   const t = Date.now().toString().slice(-7);
   const gast = await post('/api/auth/register', { name: 'Gratis Gast', email: 'gg' + t + '@rtg.test',
     password: 'Wachtwoord123', geboortedatum: '1988-03-11', tier: 'guest' });
   assert.equal(gast.status, 200);
-  const zonderPas = await post('/api/partner/apply', { company: 'Zonder Pas BV', type: 'restaurant',
+  /* Ieder lid met een account mag een zaak aanmelden (PRIJZEN.md par. 9). Deze
+     aanvraag mist de verplichte gegevens en strandt daarop, niet op de pas. */
+  const gratis = await post('/api/partner/apply', { company: 'Gratis Zaak BV', type: 'restaurant',
     city: 'Rotterdam', contactName: 'A. Vragende', email: 'zp' + t + '@rtg.test', akkoord: true }, gast.body.token);
-  assert.equal(zonderPas.status, 403, 'zonder pas komt de aanvraag er niet in');
-  assert.doesNotMatch(zonderPas.body.error, /alleen (een|de) Business Pass/i);
+  assert.equal(gratis.status, 400, 'de poort is open, de gewone eisen blijven');
+  const zonderAccount = await post('/api/partner/apply', { company: 'Zonder Account BV', type: 'restaurant',
+    city: 'Rotterdam', contactName: 'A. Vragende', email: 'za' + t + '@rtg.test', akkoord: true });
+  assert.equal(zonderAccount.status, 403, 'zonder account komt de aanvraag er niet in');
 
   const gewoon = await post('/api/auth/register', { name: 'Partner Aanvrager', email: 'pa' + t + '@rtg.test',
     phone: '+31612340003', password: 'Wachtwoord123', geboortedatum: '1988-03-11' });
@@ -388,17 +391,7 @@ test('10. een partneraanvraag beslissen: de Boardroom beslist, en een pas is de 
   maakBetaaldRtgTestaccount(TMP, 'pa' + t + '@rtg.test');
   assert.equal((await post('/api/state', {}, gewoon.body.token)).body.state.user.tier, 'rtg',
     'alleen de expliciete betaalde testfixture maakt de persoonlijke pas beschikbaar');
-  /* EEN CONSUMENTENPAS IS GEEN BEDRIJF. De oude proef liet een gewone RTG Pass
-     een partnerplek aanvragen; de zakelijke ladder vraagt nu `can_be_partner`.
-     Daarom blijft ook deze expliciet betaalde persoonlijke fixture geweigerd. */
-  const metRtg = await post('/api/partner/apply', { company: 'Gewone Pas BV', type: 'restaurant',
-    city: 'Rotterdam', contactName: 'A. Vragende', email: 'gp' + t + '@rtg.test', akkoord: true }, gewoon.body.token);
-  assert.equal(metRtg.status, 403, 'een RTG Pass is persoonlijk en draagt geen partnerplek: '
-    + JSON.stringify(metRtg.body).slice(0, 160));
-  assert.match(String(metRtg.body.error || ''), /zakelijke pas/,
-    'en de weigering noemt de pas die het wel doet -- anders is 403 een doodlopende weg');
-
-  // en een menselijk besluit naar Business verandert daar niets aan
+  // met een zakelijke pas gelden dezelfde eisen
   await elevateTier(base, gewoon.body.token, 'business', kantoor);
   const zakelijk = await post('/api/auth/login', { login: 'pa' + t + '@rtg.test',
     password: 'Wachtwoord123', pasApp: 'business' });

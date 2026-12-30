@@ -61,6 +61,7 @@ app.post('/api/charter/boek', auth, (req, res) => {
     ref: 'RTG-C-' + crypto.randomBytes(3).toString('hex').toUpperCase(),
     kind: 'charter', supplierCode: s.code, supplierName: s.name,
     customerTier: req.session.tier, customerKey: req.session.key, customerCodename: codename,
+    ...(req.session.contractOnbekend ? { koperOnbekend: true } : {}),
     bootId: boot.id, bootNaam: boot.naam, bootType: boot.type,
     van, tot, dagen, gasten, metSkipper, skipperNaam: null,
     zorg: zorgMee(req.session.key, { zaak: s.code, reden: 'zorgprofiel meegegeven bij een charter' }),

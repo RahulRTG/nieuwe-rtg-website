@@ -98,7 +98,7 @@ const ROUTEPOORTEN = {
   /* DE PARTNERKANT. partnerSessie(req) eist een pas die partner MAG zijn; zonder
      die pas volgt 403 met de tredennamen erbij. */
   'POST /api/partner/apply': { toegang: 'AUTHENTICATED',
-    wat: 'partnerSessie(req): een pas met can_be_partner, anders 403 met de treden erbij' },
+    wat: 'partnerSessie(req): een lid met een eigen account (kern/paseis.js), anders 403' },
   'POST /api/partner/types': { toegang: 'AUTHENTICATED', wat: 'dezelfde partnerSessie' },
   'POST /api/partner/applications/mijn': { toegang: 'AUTHENTICATED', wat: 'dezelfde partnerSessie' },
 

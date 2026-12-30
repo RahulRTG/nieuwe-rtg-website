@@ -23,6 +23,14 @@ Het ongebruikte `werk/actieregister.js` is verwijderd: alle 28 oude
 module-routeparen staan in de 44 handelingen van de bestaande nieuwe eigenaar
 `werk/handelingen.js`; de referentiecontrole vindt geen achtergebleven lezer.
 
+De aanvullende domeinronde bevat 27 proeven: eerst 25 groen en twee fouten.
+De twee volledige geraakte bestanden zijn na herstel opnieuw gedraaid:
+**11/11 zonder skips**. De overige 16 proeven waren groen. De accountdeur wordt
+nu expliciet gecontroleerd op nul anonieme raadaanvragen én een rechtstreekse
+HTTP401; Sociëteit behoudt de toegankelijke verwijderactie en zichtbare foutmelding.
+Koopje/Werk, beide overheidsloketten, websitebewaring/export en WerkOS-context
+slagen in de overige domeinproeven. Dit vervangt geen brede kwalificatie.
+
 **Open:** overige geraakte domeinproeven, volledige controle en remote CI.
 47 conflicterende registers/beeldartefacten dragen voorlopig de oude lokale
 momentopname; `.release/gezamenlijk/vervolg/main-0b95-projecties-open.json`

@@ -49,7 +49,16 @@ test('Kwestiekantoor DS: Edge, voorbereiding en status uit de domeinserver',{ski
  await p.reload();await p.locator('[data-behandel]').first().waitFor();assert.match(await p.locator('#lijst').textContent(),/In behandeling/);await beeld(p,'foundation-kwestiekantoor-behandeling');
 },()=>({rtg_office_token:kantoor})));
 test('Bestuur DS: ontbrekende bevoegdheid blijft gesloten',{skip:f.skip,timeout:60000},async()=>{
- await bezoek('partner',async p=>{await p.locator('#code').fill(code);const r=p.waitForResponse(r=>r.url().endsWith('/api/rtf/partner/raad'));await p.locator('#open').click();assert.equal((await r).status(),401);await p.locator('#fout').waitFor();assert.equal(await p.locator('#raad').isVisible(),false);});
+ await bezoek('partner',async p=>{
+  let raadvragen=0;p.on('request',r=>{if(r.url().endsWith('/api/rtf/partner/raad'))raadvragen++;});
+  await p.locator('#code').fill(code);await p.locator('#open').click();
+  await p.locator('#accountDeur .ds-accountdeur').waitFor();
+  assert.match(await p.locator('#accountDeur').textContent(),/RTG-account/);
+  assert.equal(raadvragen,0,'de accountdeur verstuurt zonder account geen raadaanvraag');
+  assert.equal(await p.locator('#raad').isVisible(),false);
+  const r=await p.request.post(f.srv.base+'/api/rtf/partner/raad',{data:{code}});
+  assert.equal(r.status(),401,'ook rechtstreeks weigert de server alleen een raadcode');
+ });
  await bezoek('kwestiekantoor',async p=>{await p.locator('#poort').waitFor();assert.equal(await p.locator('#app').isVisible(),false);assert.equal(await p.locator('#registratieVoorbereiden').isVisible(),false);});
 });
 test('Stadsraad DS: verloren opslagantwoord na sluiten venster, geen automatische herhaling',{skip:f.skip,timeout:60000},()=>bezoek('partner',async p=>{

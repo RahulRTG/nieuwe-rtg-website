@@ -115,7 +115,7 @@
       const naam = $('#cnVeld').value.trim(), key = 'cn:' + naam.toLowerCase();
       if (naam.length < 2 || gekozen.size >= 3 || gekozen.has(key)) return;
       gekozen.set(key, 'cn:' + naam);
-      const rij = persoon(naam, 'op codenaam'); rij.classList.add('aan'); rij.setAttribute('aria-pressed', 'true'); rij.querySelector('.vink').textContent = '✓';
+      const rij = persoon(naam, 'op codenaam'); rij.setAttribute('aria-label', naam + ' verwijderen'); rij.classList.add('aan'); rij.setAttribute('aria-pressed', 'true'); rij.querySelector('.vink').textContent = '✓';
       rij.addEventListener('click', () => { gekozen.delete(key); rij.remove(); telStart(); });
       $('#kiesLijst').append(rij); $('#cnVeld').value = ''; telStart();
     });

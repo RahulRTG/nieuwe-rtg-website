@@ -159,7 +159,7 @@
        denkt iets gekozen te hebben hoort dat te horen. */
     nieuw: soort => ({ modus: qModus,
       variant: soort === 'quiz' ? (qBron === 'school' ? { bron: 'school', stof: qStof } : { bron: 'algemeen' }) : undefined }),
-    fout(e) { $('#cnFout').textContent = e.message; $('#cnFout').className = 'fb fout'; toon('sKies'); },
+    fout(e) { toon('sKies'); $('#cnFout').textContent = e.message; $('#cnFout').className = 'fb fout'; },
     uitslag() {
       const p = Z.st.potje, s = p.soort, st = p.staat || {};
       return {

@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-30T06:27:15.688Z",
-  "commit": "9bdd6685a4",
+  "op": "2026-12-30T07:11:21.697Z",
+  "commit": "0909800e18",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -918,6 +918,7 @@
     "server/kern/betaalwaarheid/beeld.js",
     "server/kern/betaalwaarheid/beurt.js",
     "server/kern/betaalwaarheid/bewijs.js",
+    "server/kern/betaalwaarheid/bewijsruimte.js",
     "server/kern/betaalwaarheid/bron.js",
     "server/kern/betaalwaarheid/controle.js",
     "server/kern/betaalwaarheid/gesprek.js",
@@ -17707,7 +17708,7 @@
   {
    "route": "POST /api/facturen/overzicht",
    "bestand": "server/routes/member/betalen.js",
-   "regel": 111,
+   "regel": 113,
    "samengesteld": false
   },
   {
@@ -17719,7 +17720,7 @@
   {
    "route": "POST /api/factuur",
    "bestand": "server/routes/member/betalen.js",
-   "regel": 100,
+   "regel": 102,
    "samengesteld": false
   },
   {
@@ -47305,7 +47306,7 @@
   {
    "route": "POST /api/werk-gast/betaling/status",
    "bestand": "server/bedrijf/praktijk-betalen-routes.js",
-   "regel": 28,
+   "regel": 30,
    "samengesteld": false
   },
   {

@@ -26,6 +26,12 @@
       "url": "/apps/arrival.html"
     },
     {
+      "label": "Opnieuw ophalen",
+      "app": "Accountbescherming",
+      "wereld": "Instellingen",
+      "url": "/apps/mijn-isolatie.html"
+    },
+    {
       "label": "Bericht",
       "app": "Alles bij elkaar",
       "wereld": "LivingOS",
@@ -50,16 +56,46 @@
       "url": "/apps/appstore-dossier.html"
     },
     {
+      "label": "Gift noteren",
+      "app": "Attenties",
+      "wereld": "LivingOS",
+      "url": "/apps/attenties.html"
+    },
+    {
+      "label": "Relatie bewaren",
+      "app": "Attenties",
+      "wereld": "LivingOS",
+      "url": "/apps/attenties.html"
+    },
+    {
       "label": "Wijzigingen bewaren",
       "app": "Attenties",
       "wereld": "LivingOS",
       "url": "/apps/attenties.html"
     },
     {
+      "label": "Groepsgesprek beginnen",
+      "app": "Berichten",
+      "wereld": "LivingOS",
+      "url": "/apps/comm.html"
+    },
+    {
+      "label": "Nieuw groepsgesprek",
+      "app": "Berichten",
+      "wereld": "LivingOS",
+      "url": "/apps/comm.html"
+    },
+    {
       "label": "Vat samen",
       "app": "Berichten",
       "wereld": "LivingOS",
       "url": "/apps/comm.html"
+    },
+    {
+      "label": "Een aanbod voorbereiden",
+      "app": "Buurtruil",
+      "wereld": "FoundationOS",
+      "url": "/apps/foundation/buurtruil.html"
     },
     {
       "label": "Gezocht",
@@ -104,7 +140,7 @@
       "url": "/apps/foundation/buurtruil.html"
     },
     {
-      "label": "Weggegeven",
+      "label": "Weg te geven",
       "app": "Buurtruil",
       "wereld": "FoundationOS",
       "url": "/apps/foundation/buurtruil.html"
@@ -200,6 +236,12 @@
       "url": "/apps/cellier.html"
     },
     {
+      "label": "Club voorbereiden",
+      "app": "Cercle",
+      "wereld": "LivingOS",
+      "url": "/apps/cercle.html"
+    },
+    {
       "label": "gastpas",
       "app": "Cercle",
       "wereld": "LivingOS",
@@ -225,12 +267,6 @@
     },
     {
       "label": "Leegmaken",
-      "app": "Commerce",
-      "wereld": "LivingOS",
-      "url": "/apps/commerce.html"
-    },
-    {
-      "label": "Terug",
       "app": "Commerce",
       "wereld": "LivingOS",
       "url": "/apps/commerce.html"
@@ -344,6 +380,12 @@
       "url": "/apps/entourage.html"
     },
     {
+      "label": "Persoon voorbereiden",
+      "app": "Entourage",
+      "wereld": "LivingOS",
+      "url": "/apps/entourage.html"
+    },
+    {
       "label": "wijzig",
       "app": "Entourage",
       "wereld": "LivingOS",
@@ -374,6 +416,12 @@
       "url": "/apps/theater.html"
     },
     {
+      "label": "Kanaal voorbereiden",
+      "app": "Films en series",
+      "wereld": "LivingOS",
+      "url": "/apps/theater.html"
+    },
+    {
       "label": "Melden bij RTG-kantoor",
       "app": "Films en series",
       "wereld": "LivingOS",
@@ -387,6 +435,12 @@
     },
     {
       "label": "Plaats",
+      "app": "Films en series",
+      "wereld": "LivingOS",
+      "url": "/apps/theater.html"
+    },
+    {
+      "label": "Video voorbereiden",
       "app": "Films en series",
       "wereld": "LivingOS",
       "url": "/apps/theater.html"
@@ -420,6 +474,24 @@
       "app": "Game Night",
       "wereld": "LivingOS",
       "url": "/apps/spelscherm.html"
+    },
+    {
+      "label": "Kledingstuk bewaren",
+      "app": "Garde-robe",
+      "wereld": "LivingOS",
+      "url": "/apps/garderobe.html"
+    },
+    {
+      "label": "Vakcontact bewaren",
+      "app": "Garde-robe",
+      "wereld": "LivingOS",
+      "url": "/apps/garderobe.html"
+    },
+    {
+      "label": "Gift voorbereiden",
+      "app": "Geven",
+      "wereld": "FoundationOS",
+      "url": "/apps/foundation/geven.html"
     },
     {
       "label": "Machtiging intrekken",
@@ -482,7 +554,31 @@
       "url": "/apps/move.html"
     },
     {
+      "label": "Blauw",
+      "app": "Het bord",
+      "wereld": "FoundationOS",
+      "url": "/apps/foundation/bord.html"
+    },
+    {
+      "label": "Goud",
+      "app": "Het bord",
+      "wereld": "FoundationOS",
+      "url": "/apps/foundation/bord.html"
+    },
+    {
+      "label": "Groen",
+      "app": "Het bord",
+      "wereld": "FoundationOS",
+      "url": "/apps/foundation/bord.html"
+    },
+    {
       "label": "Kopieer",
+      "app": "Het bord",
+      "wereld": "FoundationOS",
+      "url": "/apps/foundation/bord.html"
+    },
+    {
+      "label": "Opgave voorbereiden",
       "app": "Het bord",
       "wereld": "FoundationOS",
       "url": "/apps/foundation/bord.html"
@@ -494,7 +590,67 @@
       "url": "/apps/foundation/bord.html"
     },
     {
+      "label": "Rood",
+      "app": "Het bord",
+      "wereld": "FoundationOS",
+      "url": "/apps/foundation/bord.html"
+    },
+    {
+      "label": "Toevoegen",
+      "app": "Het bord",
+      "wereld": "FoundationOS",
+      "url": "/apps/foundation/bord.html"
+    },
+    {
+      "label": "Wit",
+      "app": "Het bord",
+      "wereld": "FoundationOS",
+      "url": "/apps/foundation/bord.html"
+    },
+    {
+      "label": "Blauw",
+      "app": "Het schrift",
+      "wereld": "FoundationOS",
+      "url": "/apps/foundation/schrift.html"
+    },
+    {
+      "label": "Groen",
+      "app": "Het schrift",
+      "wereld": "FoundationOS",
+      "url": "/apps/foundation/schrift.html"
+    },
+    {
       "label": "Inleveren",
+      "app": "Het schrift",
+      "wereld": "FoundationOS",
+      "url": "/apps/foundation/schrift.html"
+    },
+    {
+      "label": "Leerhulp voorbereiden",
+      "app": "Het schrift",
+      "wereld": "FoundationOS",
+      "url": "/apps/foundation/schrift.html"
+    },
+    {
+      "label": "Rood",
+      "app": "Het schrift",
+      "wereld": "FoundationOS",
+      "url": "/apps/foundation/schrift.html"
+    },
+    {
+      "label": "Tekenblad",
+      "app": "Het schrift",
+      "wereld": "FoundationOS",
+      "url": "/apps/foundation/schrift.html"
+    },
+    {
+      "label": "Tekstblad",
+      "app": "Het schrift",
+      "wereld": "FoundationOS",
+      "url": "/apps/foundation/schrift.html"
+    },
+    {
+      "label": "Zwart",
       "app": "Het schrift",
       "wereld": "FoundationOS",
       "url": "/apps/foundation/schrift.html"
@@ -566,6 +722,12 @@
       "url": "/apps/horeca.html"
     },
     {
+      "label": "Events",
+      "app": "Horeca",
+      "wereld": "WorkOS",
+      "url": "/apps/horeca.html"
+    },
+    {
       "label": "Expeditie",
       "app": "Horeca",
       "wereld": "WorkOS",
@@ -585,12 +747,6 @@
     },
     {
       "label": "Guest Recovery",
-      "app": "Horeca",
-      "wereld": "WorkOS",
-      "url": "/apps/horeca.html"
-    },
-    {
-      "label": "Horeca Command OPERATIONS",
       "app": "Horeca",
       "wereld": "WorkOS",
       "url": "/apps/horeca.html"
@@ -704,7 +860,19 @@
       "url": "/apps/verificatie.html"
     },
     {
+      "label": "Privacyuitleg bekijken",
+      "app": "Identiteit aantonen",
+      "wereld": "Instellingen",
+      "url": "/apps/verificatie.html"
+    },
+    {
       "label": "Selfie kiezen",
+      "app": "Identiteit aantonen",
+      "wereld": "Instellingen",
+      "url": "/apps/verificatie.html"
+    },
+    {
+      "label": "Verificatiestatus bekijken",
       "app": "Identiteit aantonen",
       "wereld": "Instellingen",
       "url": "/apps/verificatie.html"
@@ -722,6 +890,12 @@
       "url": "/apps/foundation/klimaatfonds.html"
     },
     {
+      "label": "Idee voorbereiden",
+      "app": "Klimaatfonds",
+      "wereld": "FoundationOS",
+      "url": "/apps/foundation/klimaatfonds.html"
+    },
+    {
       "label": "Onthoud dit",
       "app": "Klimaatfonds",
       "wereld": "FoundationOS",
@@ -732,6 +906,12 @@
       "app": "Klimaatfonds",
       "wereld": "FoundationOS",
       "url": "/apps/foundation/klimaatfonds.html"
+    },
+    {
+      "label": "Kranten",
+      "app": "Krant",
+      "wereld": "LivingOS",
+      "url": "/apps/krant.html"
     },
     {
       "label": "Aan makers geven",
@@ -830,6 +1010,18 @@
       "url": "/apps/podium.html"
     },
     {
+      "label": "Kanaal voorbereiden",
+      "app": "Live",
+      "wereld": "LivingOS",
+      "url": "/apps/podium.html"
+    },
+    {
+      "label": "Kanaalinstellingen",
+      "app": "Live",
+      "wereld": "LivingOS",
+      "url": "/apps/podium.html"
+    },
+    {
       "label": "Melden bij RTG-kantoor",
       "app": "Live",
       "wereld": "LivingOS",
@@ -861,6 +1053,12 @@
     },
     {
       "label": "Bericht",
+      "app": "Logeren bij leden",
+      "wereld": "LivingOS",
+      "url": "/apps/thuis.html"
+    },
+    {
+      "label": "Bestemming kiezen",
       "app": "Logeren bij leden",
       "wereld": "LivingOS",
       "url": "/apps/thuis.html"
@@ -914,10 +1112,22 @@
       "url": "/apps/thuis.html"
     },
     {
+      "label": "Woning voorbereiden",
+      "app": "Logeren bij leden",
+      "wereld": "LivingOS",
+      "url": "/apps/thuis.html"
+    },
+    {
       "label": "Zet live",
       "app": "Logeren bij leden",
       "wereld": "LivingOS",
       "url": "/apps/thuis.html"
+    },
+    {
+      "label": "Opnieuw ophalen",
+      "app": "Loon",
+      "wereld": "WorkOS",
+      "url": "/apps/loonstrook.html"
     },
     {
       "label": "Bekijk alle",
@@ -1256,7 +1466,7 @@
       "url": "/apps/mijnmall.html"
     },
     {
-      "label": "Laat Rahul kiezen",
+      "label": "Avond plannen",
       "app": "Mijn leven",
       "wereld": "LivingOS",
       "url": "/apps/leven.html"
@@ -1298,13 +1508,49 @@
       "url": "/apps/loopbaan.html"
     },
     {
+      "label": "Geheugen bekijken",
+      "app": "Mijn neigingen",
+      "wereld": "Instellingen",
+      "url": "/apps/mijn-neigingen.html"
+    },
+    {
+      "label": "Grenzen bekijken",
+      "app": "Mijn neigingen",
+      "wereld": "Instellingen",
+      "url": "/apps/mijn-neigingen.html"
+    },
+    {
+      "label": "Voorkeuren bekijken",
+      "app": "Mijn neigingen",
+      "wereld": "Instellingen",
+      "url": "/apps/mijn-neigingen.html"
+    },
+    {
       "label": "Aanvaarden",
       "app": "Mijn team",
       "wereld": "WorkOS",
       "url": "/apps/vertegenwoordiging.html"
     },
     {
+      "label": "Eigen grens bekijken",
+      "app": "Mijn team",
+      "wereld": "WorkOS",
+      "url": "/apps/vertegenwoordiging.html"
+    },
+    {
+      "label": "Handelingen bekijken",
+      "app": "Mijn team",
+      "wereld": "WorkOS",
+      "url": "/apps/vertegenwoordiging.html"
+    },
+    {
       "label": "Mijn grens bewaren",
+      "app": "Mijn team",
+      "wereld": "WorkOS",
+      "url": "/apps/vertegenwoordiging.html"
+    },
+    {
+      "label": "Mijn team bekijken",
       "app": "Mijn team",
       "wereld": "WorkOS",
       "url": "/apps/vertegenwoordiging.html"
@@ -1430,13 +1676,37 @@
       "url": "/apps/navigatie.html"
     },
     {
+      "label": "Bedrijfsplan bekijken",
+      "app": "Onderneming",
+      "wereld": "WorkOS",
+      "url": "/apps/onderneming.html"
+    },
+    {
       "label": "Begin een onderneming",
       "app": "Onderneming",
       "wereld": "WorkOS",
       "url": "/apps/onderneming.html"
     },
     {
+      "label": "Idee voorbereiden",
+      "app": "Onderneming",
+      "wereld": "WorkOS",
+      "url": "/apps/onderneming.html"
+    },
+    {
+      "label": "Inschrijving voorbereiden",
+      "app": "Onderneming",
+      "wereld": "WorkOS",
+      "url": "/apps/onderneming.html"
+    },
+    {
       "label": "Koppel werkruimte",
+      "app": "Onderneming",
+      "wereld": "WorkOS",
+      "url": "/apps/onderneming.html"
+    },
+    {
+      "label": "Naar uw account",
       "app": "Onderneming",
       "wereld": "WorkOS",
       "url": "/apps/onderneming.html"
@@ -1851,6 +2121,12 @@
     },
     {
       "label": "Verband",
+      "app": "Privekantoor",
+      "wereld": "LivingOS",
+      "url": "/apps/lifestyle.html"
+    },
+    {
+      "label": "Verzoek invullen",
       "app": "Privekantoor",
       "wereld": "LivingOS",
       "url": "/apps/lifestyle.html"
@@ -2510,6 +2786,12 @@
       "url": "/apps/rtgone.html"
     },
     {
+      "label": "Opdracht kiezen",
+      "app": "RTG One",
+      "wereld": "WorkOS",
+      "url": "/apps/rtgone.html"
+    },
+    {
       "label": "Open alles",
       "app": "RTG One",
       "wereld": "WorkOS",
@@ -2556,6 +2838,18 @@
       "app": "RTG One",
       "wereld": "WorkOS",
       "url": "/apps/rtgone.html"
+    },
+    {
+      "label": "Kies een betaalmaximum",
+      "app": "RTG Pay",
+      "wereld": "LivingOS",
+      "url": "/apps/pay.html"
+    },
+    {
+      "label": "Kies een ontvanger",
+      "app": "RTG Pay",
+      "wereld": "LivingOS",
+      "url": "/apps/pay.html"
     },
     {
       "label": "Kopieer de code",
@@ -2630,10 +2924,34 @@
       "url": "/apps/veilig.html"
     },
     {
+      "label": "Kring bekijken",
+      "app": "RTG Veilig",
+      "wereld": "LivingOS",
+      "url": "/apps/veilig.html"
+    },
+    {
       "label": "Thuiswacht",
       "app": "RTG Veilig",
       "wereld": "LivingOS",
       "url": "/apps/veilig.html"
+    },
+    {
+      "label": "Thuiswacht voorbereiden",
+      "app": "RTG Veilig",
+      "wereld": "LivingOS",
+      "url": "/apps/veilig.html"
+    },
+    {
+      "label": "Veiligheid bekijken",
+      "app": "RTG Veilig",
+      "wereld": "LivingOS",
+      "url": "/apps/veilig.html"
+    },
+    {
+      "label": "Aanpak",
+      "app": "RTG Werk OS",
+      "wereld": "WorkOS",
+      "url": "/apps/werk.html"
     },
     {
       "label": "Activiteiten bekijken",
@@ -2642,7 +2960,7 @@
       "url": "/apps/werk.html"
     },
     {
-      "label": "Authority",
+      "label": "Bevoegdheden",
       "app": "RTG Werk OS",
       "wereld": "WorkOS",
       "url": "/apps/werk.html"
@@ -2654,7 +2972,7 @@
       "url": "/apps/werk.html"
     },
     {
-      "label": "Journey",
+      "label": "Inwerken",
       "app": "RTG Werk OS",
       "wereld": "WorkOS",
       "url": "/apps/werk.html"
@@ -2672,19 +2990,7 @@
       "url": "/apps/werk.html"
     },
     {
-      "label": "Onboarding Worlds",
-      "app": "RTG Werk OS",
-      "wereld": "WorkOS",
-      "url": "/apps/werk.html"
-    },
-    {
-      "label": "Operations Universe LIVE",
-      "app": "RTG Werk OS",
-      "wereld": "WorkOS",
-      "url": "/apps/werk.html"
-    },
-    {
-      "label": "Rahul AI WORKSPACE",
+      "label": "Rahul",
       "app": "RTG Werk OS",
       "wereld": "WorkOS",
       "url": "/apps/werk.html"
@@ -2708,7 +3014,19 @@
       "url": "/apps/werk.html"
     },
     {
+      "label": "Uw werkdag",
+      "app": "RTG Werk OS",
+      "wereld": "WorkOS",
+      "url": "/apps/werk.html"
+    },
+    {
       "label": "Ververs",
+      "app": "RTG Werk OS",
+      "wereld": "WorkOS",
+      "url": "/apps/werk.html"
+    },
+    {
+      "label": "Werkoverzicht",
       "app": "RTG Werk OS",
       "wereld": "WorkOS",
       "url": "/apps/werk.html"
@@ -2864,6 +3182,12 @@
       "url": "/apps/rtgschool.html"
     },
     {
+      "label": "Bijlesvraag voorbereiden",
+      "app": "School",
+      "wereld": "WorkOS",
+      "url": "/apps/rtgschool.html"
+    },
+    {
       "label": "Inschrijven",
       "app": "School",
       "wereld": "WorkOS",
@@ -2871,6 +3195,18 @@
     },
     {
       "label": "Jaar erbij",
+      "app": "School",
+      "wereld": "WorkOS",
+      "url": "/apps/rtgschool.html"
+    },
+    {
+      "label": "Leerfase kiezen",
+      "app": "School",
+      "wereld": "WorkOS",
+      "url": "/apps/rtgschool.html"
+    },
+    {
+      "label": "Leerlijn kiezen",
       "app": "School",
       "wereld": "WorkOS",
       "url": "/apps/rtgschool.html"
@@ -3050,12 +3386,6 @@
       "url": "/apps/sport.html"
     },
     {
-      "label": "Bekijk mogelijkheden",
-      "app": "Sport",
-      "wereld": "LivingOS",
-      "url": "/apps/sport.html"
-    },
-    {
       "label": "Bekijk wedstrijddag",
       "app": "Sport",
       "wereld": "LivingOS",
@@ -3080,12 +3410,6 @@
       "url": "/apps/sport.html"
     },
     {
-      "label": "Mijn club",
-      "app": "Sport",
-      "wereld": "LivingOS",
-      "url": "/apps/sport.html"
-    },
-    {
       "label": "Mijn tickets",
       "app": "Sport",
       "wereld": "LivingOS",
@@ -3098,19 +3422,25 @@
       "url": "/apps/sport.html"
     },
     {
-      "label": "Ticket reserveren",
-      "app": "Sport",
-      "wereld": "LivingOS",
-      "url": "/apps/sport.html"
-    },
-    {
       "label": "Tickets",
       "app": "Sport",
       "wereld": "LivingOS",
       "url": "/apps/sport.html"
     },
     {
-      "label": "Aanmaken",
+      "label": "Gast noteren",
+      "app": "Table",
+      "wereld": "LivingOS",
+      "url": "/apps/table.html"
+    },
+    {
+      "label": "Gelegenheid bewaren",
+      "app": "Table",
+      "wereld": "LivingOS",
+      "url": "/apps/table.html"
+    },
+    {
+      "label": "Gerecht noteren",
       "app": "Table",
       "wereld": "LivingOS",
       "url": "/apps/table.html"
@@ -3140,6 +3470,12 @@
       "url": "/apps/uitgaan.html"
     },
     {
+      "label": "Eigen notitie voorbereiden",
+      "app": "Vandaag",
+      "wereld": "LivingOS",
+      "url": "/apps/life.html"
+    },
+    {
       "label": "Kaart weggooien",
       "app": "Vandaag",
       "wereld": "LivingOS",
@@ -3147,6 +3483,18 @@
     },
     {
       "label": "Koppelen",
+      "app": "Vandaag",
+      "wereld": "LivingOS",
+      "url": "/apps/life.html"
+    },
+    {
+      "label": "Noodkaart bekijken",
+      "app": "Vandaag",
+      "wereld": "LivingOS",
+      "url": "/apps/life.html"
+    },
+    {
+      "label": "Toestel bekijken",
       "app": "Vandaag",
       "wereld": "LivingOS",
       "url": "/apps/life.html"
@@ -3272,6 +3620,12 @@
       "url": "/apps/clips.html"
     },
     {
+      "label": "Naar uw account",
+      "app": "Video",
+      "wereld": "LivingOS",
+      "url": "/apps/clips.html"
+    },
+    {
       "label": "Plaats",
       "app": "Video",
       "wereld": "LivingOS",
@@ -3333,6 +3687,12 @@
     },
     {
       "label": "Boardroom",
+      "app": "Vrienden",
+      "wereld": "FoundationOS",
+      "url": "/apps/foundation/vrienden.html"
+    },
+    {
+      "label": "Contact zoeken",
       "app": "Vrienden",
       "wereld": "FoundationOS",
       "url": "/apps/foundation/vrienden.html"
@@ -3416,7 +3776,31 @@
       "url": "/apps/foundation/vrienden.html"
     },
     {
+      "label": "Sessies bekijken",
+      "app": "Waar ben ik aanwezig",
+      "wereld": "Instellingen",
+      "url": "/apps/mijn-sessies.html"
+    },
+    {
+      "label": "Uitleg over intrekken",
+      "app": "Waar ben ik aanwezig",
+      "wereld": "Instellingen",
+      "url": "/apps/mijn-sessies.html"
+    },
+    {
       "label": "Actie openen",
+      "app": "Wat speelt er",
+      "wereld": "FoundationOS",
+      "url": "/apps/foundation/kwesties.html"
+    },
+    {
+      "label": "Bijwerken",
+      "app": "Wat speelt er",
+      "wereld": "FoundationOS",
+      "url": "/apps/foundation/kwesties.html"
+    },
+    {
+      "label": "Een kwestie voorbereiden",
       "app": "Wat speelt er",
       "wereld": "FoundationOS",
       "url": "/apps/foundation/kwesties.html"
@@ -3432,6 +3816,24 @@
       "app": "Wat speelt er",
       "wereld": "FoundationOS",
       "url": "/apps/foundation/kwesties.html"
+    },
+    {
+      "label": "Bewaarregels bekijken",
+      "app": "Wat weet RTG van mij",
+      "wereld": "Instellingen",
+      "url": "/apps/mijn-gegevens.html"
+    },
+    {
+      "label": "Gegevenssoorten bekijken",
+      "app": "Wat weet RTG van mij",
+      "wereld": "Instellingen",
+      "url": "/apps/mijn-gegevens.html"
+    },
+    {
+      "label": "Grenzen bekijken",
+      "app": "Wat weet RTG van mij",
+      "wereld": "Instellingen",
+      "url": "/apps/mijn-gegevens.html"
     },
     {
       "label": "Desktop",
@@ -3459,6 +3861,12 @@
     },
     {
       "label": "Mijn sites",
+      "app": "Website",
+      "wereld": "WorkOS",
+      "url": "/apps/sitemaker.html"
+    },
+    {
+      "label": "Naam invullen",
       "app": "Website",
       "wereld": "WorkOS",
       "url": "/apps/sitemaker.html"
@@ -3510,6 +3918,12 @@
       "app": "Wie ben ik",
       "wereld": "Instellingen",
       "url": "/apps/ik.html"
+    },
+    {
+      "label": "Inzagegeschiedenis bekijken",
+      "app": "Wie heeft toegang tot mij",
+      "wereld": "Instellingen",
+      "url": "/apps/mijn-relaties.html"
     },
     {
       "label": "Per partij",

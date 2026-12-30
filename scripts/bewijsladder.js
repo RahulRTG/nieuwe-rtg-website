@@ -89,6 +89,8 @@ const LADDER = [
       /* De omgevingswrapper is de testharnas-grens; de onderliggende proef
          blijft daarnaast als eigen mechanisme in de keten gemeten. */
       /lokale-toetsomgeving\.js$/, /pgtoetsen\.js$/, /isolatiepoort\.test\.js$/, /mutatiecontract\.js$/,
+      /* Edge VELOCITY toetst het lifecyclecontract, geen prestatiekwalificatie. */
+      /^test\/edge-velocity\.test\.js$/,
       /^test\/native-[a-z-]+\.test\.js$/,
       /(rolproef|invoerproef|idemproef|staatproef|uitvoerproef|auditproef|handelingproef)-route\.js$/, /mutatie\.js$/,
       /wekkers\.js$/, /outputproof\.js$/, /mutationproof\.js$/] },

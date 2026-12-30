@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-30T19:26:21.338Z",
-  "commit": "ecacaaf0c",
+  "op": "2026-12-30T19:51:27.767Z",
+  "commit": "d94990f14",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/mutatiecontract.js",
@@ -11,15 +11,16 @@
  "grens": "Een stand wordt nooit afgeleid uit bewijs. Het bewijs draagt hooguit een VOORSTEL; de stand komt uit een verklaring van een mens. Zonder die regel staat dit register binnen een uur op 100% en weet niemand meer wat dat betekent.",
  "gemeten": {
   "totaal": 5863,
-  "geclassificeerd": 5863,
+  "geclassificeerd": 5849,
   "perStand": {
-   "BLOCKED_BY_TEST_FIXTURE": 3128,
-   "NOT_APPLICABLE": 1451,
-   "PROTECTED": 1003,
-   "INTENTIONALLY_NON_IDEMPOTENT": 281
+   "BLOCKED_BY_TEST_FIXTURE": 2885,
+   "NOT_APPLICABLE": 1533,
+   "PROTECTED": 1136,
+   "LEGACY_PENDING_CLASSIFICATION": 14,
+   "INTENTIONALLY_NON_IDEMPOTENT": 295
   },
-  "vastgesteldDoorMens": 2808,
-  "afgeleidDoorScript": 3055,
+  "vastgesteldDoorMens": 3037,
+  "afgeleidDoorScript": 2812,
   "toegangWaargenomen": {
    "AUTHENTICATED": 4837,
    "PUBLIC": 87,
@@ -34,7 +35,9 @@
    "kale ronde: geen uitspraak": 5449,
    "niet gemeten": 10
   },
-  "voorstellen": {},
+  "voorstellen": {
+   "NOT_APPLICABLE": 5
+  },
   "metingVan": "2026-12-30T18:21:42.554Z"
  },
  "tegenspraken": [
@@ -315,7 +318,109 @@
    "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
   },
   {
+   "route": "POST /api/festival/bezetting",
+   "bedoeld": "OBJECT_SCOPED",
+   "waargenomen": "AUTHENTICATED",
+   "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
+  },
+  {
+   "route": "POST /api/festival/boekingen",
+   "bedoeld": "OBJECT_SCOPED",
+   "waargenomen": "AUTHENTICATED",
+   "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
+  },
+  {
+   "route": "POST /api/festival/controls/seed",
+   "bedoeld": "OBJECT_SCOPED",
+   "waargenomen": "AUTHENTICATED",
+   "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
+  },
+  {
+   "route": "POST /api/festival/dag/nu",
+   "bedoeld": "OBJECT_SCOPED",
+   "waargenomen": "AUTHENTICATED",
+   "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
+  },
+  {
+   "route": "POST /api/festival/dag/sluiten",
+   "bedoeld": "OBJECT_SCOPED",
+   "waargenomen": "AUTHENTICATED",
+   "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
+  },
+  {
+   "route": "POST /api/festival/dienst/mijn",
+   "bedoeld": "OBJECT_SCOPED",
+   "waargenomen": "AUTHENTICATED",
+   "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
+  },
+  {
+   "route": "POST /api/festival/diensten",
+   "bedoeld": "OBJECT_SCOPED",
+   "waargenomen": "AUTHENTICATED",
+   "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
+  },
+  {
+   "route": "POST /api/festival/geheugen",
+   "bedoeld": "OBJECT_SCOPED",
+   "waargenomen": "AUTHENTICATED",
+   "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
+  },
+  {
+   "route": "POST /api/festival/gereed",
+   "bedoeld": "OBJECT_SCOPED",
+   "waargenomen": "AUTHENTICATED",
+   "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
+  },
+  {
+   "route": "POST /api/festival/normen",
+   "bedoeld": "OBJECT_SCOPED",
+   "waargenomen": "AUTHENTICATED",
+   "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
+  },
+  {
+   "route": "POST /api/festival/partner/lijst",
+   "bedoeld": "OBJECT_SCOPED",
+   "waargenomen": "AUTHENTICATED",
+   "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
+  },
+  {
+   "route": "POST /api/festival/plek/weg",
+   "bedoeld": "OBJECT_SCOPED",
+   "waargenomen": "AUTHENTICATED",
+   "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
+  },
+  {
+   "route": "POST /api/festival/podiumbeeld",
+   "bedoeld": "OBJECT_SCOPED",
+   "waargenomen": "AUTHENTICATED",
+   "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
+  },
+  {
+   "route": "POST /api/festival/producten",
+   "bedoeld": "OBJECT_SCOPED",
+   "waargenomen": "AUTHENTICATED",
+   "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
+  },
+  {
+   "route": "POST /api/festival/ruimte",
+   "bedoeld": "OBJECT_SCOPED",
+   "waargenomen": "AUTHENTICATED",
+   "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
+  },
+  {
    "route": "POST /api/festival/scan",
+   "bedoeld": "OBJECT_SCOPED",
+   "waargenomen": "AUTHENTICATED",
+   "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
+  },
+  {
+   "route": "POST /api/festival/terrein",
+   "bedoeld": "OBJECT_SCOPED",
+   "waargenomen": "AUTHENTICATED",
+   "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
+  },
+  {
+   "route": "POST /api/festival/tijdlijn",
    "bedoeld": "OBJECT_SCOPED",
    "waargenomen": "AUTHENTICATED",
    "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
@@ -336,6 +441,12 @@
    "route": "POST /api/foundation/registratie/catalogus",
    "bedoeld": "AUTHENTICATED",
    "waargenomen": "PUBLIC",
+   "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
+  },
+  {
+   "route": "POST /api/gast/eten/probleem",
+   "bedoeld": "OBJECT_SCOPED",
+   "waargenomen": "AUTHENTICATED",
    "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
   },
   {
@@ -1359,6 +1470,24 @@
    "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
   },
   {
+   "route": "POST /api/vonk/mijn",
+   "bedoeld": "CAPABILITY_GATED",
+   "waargenomen": "AUTHENTICATED",
+   "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
+  },
+  {
+   "route": "POST /api/vonk/profiel",
+   "bedoeld": "CAPABILITY_GATED",
+   "waargenomen": "AUTHENTICATED",
+   "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
+  },
+  {
+   "route": "POST /api/vonk/selectie",
+   "bedoeld": "CAPABILITY_GATED",
+   "waargenomen": "AUTHENTICATED",
+   "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
+  },
+  {
    "route": "POST /api/werk-gast/beeld",
    "bedoeld": "OBJECT_SCOPED",
    "waargenomen": "AUTHENTICATED",
@@ -1992,7 +2121,7 @@
    "mutatieId": "account.ontkoppel",
    "route": "POST /api/account/ontkoppel",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -2010,16 +2139,16 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
   {
-   "mutatieId": "account.rollen",
+   "mutatieId": "account.rollen.lezen",
    "route": "POST /api/account/rollen",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -2037,8 +2166,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -2127,14 +2256,12 @@
   {
    "mutatieId": "agenda.antwoord",
    "route": "POST /api/agenda/antwoord",
-   "semantiek": {
-    "klasse": "onbekend"
-   },
+   "semantiek": null,
    "duplicaatregel": null,
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": null,
-    "bedoeld": "AUTHENTICATED",
+    "bedoeld": null,
     "bewakers": [
      "auth"
     ]
@@ -2146,22 +2273,20 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
-   "voorstel": null,
-   "voorstelGrond": null
+   "stand": "LEGACY_PENDING_CLASSIFICATION",
+   "herkomst": null,
+   "voorstel": "NOT_APPLICABLE",
+   "voorstelGrond": "kale ronde: twee geslaagde oproepen zonder spoor in de opslag, EN de effectmeter telde op allebei `geen` (geen schrijfpoging, geen mail, geen sms). Twee meters, twee keer nul. Wat geen van beide ziet: bestand,externe-aanroep."
   },
   {
    "mutatieId": "agenda.bereik",
    "route": "POST /api/agenda/bereik",
-   "semantiek": {
-    "klasse": "onbekend"
-   },
+   "semantiek": null,
    "duplicaatregel": null,
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": null,
-    "bedoeld": "AUTHENTICATED",
+    "bedoeld": null,
     "bewakers": [
      "auth"
     ]
@@ -2173,22 +2298,20 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
-   "voorstel": null,
-   "voorstelGrond": null
+   "stand": "LEGACY_PENDING_CLASSIFICATION",
+   "herkomst": null,
+   "voorstel": "NOT_APPLICABLE",
+   "voorstelGrond": "kale ronde: twee geslaagde oproepen zonder spoor in de opslag, EN de effectmeter telde op allebei `geen` (geen schrijfpoging, geen mail, geen sms). Twee meters, twee keer nul. Wat geen van beide ziet: bestand,externe-aanroep."
   },
   {
    "mutatieId": "agenda.bewaar",
    "route": "POST /api/agenda/bewaar",
-   "semantiek": {
-    "klasse": "onbekend"
-   },
+   "semantiek": null,
    "duplicaatregel": null,
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": "geen anonieme demo-gast",
-    "bedoeld": "AUTHENTICATED",
+    "bedoeld": null,
     "bewakers": [
      "auth"
     ]
@@ -2200,10 +2323,10 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "LEGACY_PENDING_CLASSIFICATION",
+   "herkomst": null,
    "voorstel": null,
-   "voorstelGrond": null
+   "voorstelGrond": "kale ronde: de herhaling deed het werk OPNIEUW -- of dat een dubbeltik is of een tweede handeling, beantwoordt geen meting"
   },
   {
    "mutatieId": "agenda.ics",
@@ -2316,14 +2439,12 @@
   {
    "mutatieId": "agenda.uitnodig",
    "route": "POST /api/agenda/uitnodig",
-   "semantiek": {
-    "klasse": "onbekend"
-   },
+   "semantiek": null,
    "duplicaatregel": null,
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": "geen anonieme demo-gast",
-    "bedoeld": "AUTHENTICATED",
+    "bedoeld": null,
     "bewakers": [
      "auth"
     ]
@@ -2335,10 +2456,10 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "LEGACY_PENDING_CLASSIFICATION",
+   "herkomst": null,
    "voorstel": null,
-   "voorstelGrond": null
+   "voorstelGrond": "de eerste kale oproep deed geen werk (status 400)"
   },
   {
    "mutatieId": "agenda.verwijder",
@@ -2370,14 +2491,12 @@
   {
    "mutatieId": "agenda.wijzig",
    "route": "POST /api/agenda/wijzig",
-   "semantiek": {
-    "klasse": "onbekend"
-   },
+   "semantiek": null,
    "duplicaatregel": null,
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": null,
-    "bedoeld": "AUTHENTICATED",
+    "bedoeld": null,
     "bewakers": [
      "auth"
     ]
@@ -2389,10 +2508,10 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "LEGACY_PENDING_CLASSIFICATION",
+   "herkomst": null,
    "voorstel": null,
-   "voorstelGrond": null
+   "voorstelGrond": "kale ronde: de herhaling deed het werk OPNIEUW -- of dat een dubbeltik is of een tweede handeling, beantwoordt geen meting"
   },
   {
    "mutatieId": "ai",
@@ -4960,10 +5079,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "arrival.pass",
+   "mutatieId": "arrival.pass.lezen",
    "route": "POST /api/arrival/pass",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -4982,8 +5101,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -5526,7 +5645,7 @@
    "mutatieId": "auth.resend",
    "route": "POST /api/auth/resend",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "nietHerhaalbaar"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -5544,8 +5663,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "INTENTIONALLY_NON_IDEMPOTENT",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -12316,10 +12435,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "bezorg.volg",
+   "mutatieId": "bezorg.volg.lezen",
    "route": "POST /api/bezorg/volg",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -12337,8 +12456,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -13273,7 +13392,7 @@
    "mutatieId": "care.annuleer",
    "route": "POST /api/care/annuleer",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "hooguitEens"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -13291,8 +13410,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -13300,7 +13419,7 @@
    "mutatieId": "care.betaal",
    "route": "POST /api/care/betaal",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "hooguitEens"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -13318,8 +13437,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -21626,7 +21745,7 @@
    "mutatieId": "doos.meting",
    "route": "POST /api/doos/meting",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "nietHerhaalbaar"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -21642,8 +21761,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "INTENTIONALLY_NON_IDEMPOTENT",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -21651,7 +21770,7 @@
    "mutatieId": "doos.rapport",
    "route": "POST /api/doos/rapport",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "nietHerhaalbaar"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -21667,8 +21786,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "INTENTIONALLY_NON_IDEMPOTENT",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -21676,7 +21795,7 @@
    "mutatieId": "doos.update.status",
    "route": "POST /api/doos/update/status",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "nietHerhaalbaar"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -21692,8 +21811,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "INTENTIONALLY_NON_IDEMPOTENT",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -22299,16 +22418,16 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "festival.bezetting",
+   "mutatieId": "festival.bezetting.lezen",
    "route": "POST /api/festival/bezetting",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": "object: schoolCode",
-    "bedoeld": "AUTHENTICATED",
+    "bedoeld": "OBJECT_SCOPED",
     "bewakers": [
      "supplierAuth"
     ]
@@ -22320,8 +22439,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -22434,16 +22553,16 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "festival.boekingen",
+   "mutatieId": "festival.boekingen.lezen",
    "route": "POST /api/festival/boekingen",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": "object: schoolCode",
-    "bedoeld": "AUTHENTICATED",
+    "bedoeld": "OBJECT_SCOPED",
     "bewakers": [
      "supplierAuth"
     ]
@@ -22455,8 +22574,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -22518,13 +22637,13 @@
    "mutatieId": "festival.controls.seed",
    "route": "POST /api/festival/controls/seed",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "hooguitEens"
    },
    "duplicaatregel": null,
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": "manager",
-    "bedoeld": "AUTHENTICATED",
+    "bedoeld": "OBJECT_SCOPED",
     "bewakers": [
      "supplierAuth"
     ]
@@ -22536,8 +22655,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -22569,16 +22688,16 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "festival.dag.nu",
+   "mutatieId": "festival.dag.nu.lezen",
    "route": "POST /api/festival/dag/nu",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": "object: schoolCode",
-    "bedoeld": "AUTHENTICATED",
+    "bedoeld": "OBJECT_SCOPED",
     "bewakers": [
      "supplierAuth"
     ]
@@ -22590,8 +22709,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -22599,13 +22718,13 @@
    "mutatieId": "festival.dag.sluiten",
    "route": "POST /api/festival/dag/sluiten",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "hooguitEens"
    },
    "duplicaatregel": null,
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": "manager",
-    "bedoeld": "AUTHENTICATED",
+    "bedoeld": "OBJECT_SCOPED",
     "bewakers": [
      "supplierAuth"
     ]
@@ -22617,8 +22736,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -22650,16 +22769,16 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "festival.dienst.mijn",
+   "mutatieId": "festival.dienst.mijn.lezen",
    "route": "POST /api/festival/dienst/mijn",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": "object: schoolCode",
-    "bedoeld": "AUTHENTICATED",
+    "bedoeld": "OBJECT_SCOPED",
     "bewakers": [
      "supplierAuth"
     ]
@@ -22671,8 +22790,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -22704,16 +22823,16 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "festival.diensten",
+   "mutatieId": "festival.diensten.lezen",
    "route": "POST /api/festival/diensten",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": "object: schoolCode",
-    "bedoeld": "AUTHENTICATED",
+    "bedoeld": "OBJECT_SCOPED",
     "bewakers": [
      "supplierAuth"
     ]
@@ -22725,8 +22844,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -22812,10 +22931,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "festival.gast.passen",
+   "mutatieId": "festival.gast.passen.lezen",
    "route": "POST /api/festival/gast/passen",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -22833,16 +22952,16 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
   {
-   "mutatieId": "festival.gast.programma",
+   "mutatieId": "festival.gast.programma.lezen",
    "route": "POST /api/festival/gast/programma",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -22860,22 +22979,22 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
   {
-   "mutatieId": "festival.geheugen",
+   "mutatieId": "festival.geheugen.lezen",
    "route": "POST /api/festival/geheugen",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": "manager",
-    "bedoeld": "AUTHENTICATED",
+    "bedoeld": "OBJECT_SCOPED",
     "bewakers": [
      "supplierAuth"
     ]
@@ -22887,22 +23006,22 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
   {
-   "mutatieId": "festival.gereed",
+   "mutatieId": "festival.gereed.lezen",
    "route": "POST /api/festival/gereed",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": "object: schoolCode",
-    "bedoeld": "AUTHENTICATED",
+    "bedoeld": "OBJECT_SCOPED",
     "bewakers": [
      "supplierAuth"
     ]
@@ -22914,8 +23033,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -23190,16 +23309,16 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "festival.normen",
+   "mutatieId": "festival.normen.lezen",
    "route": "POST /api/festival/normen",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": "object: schoolCode",
-    "bedoeld": "AUTHENTICATED",
+    "bedoeld": "OBJECT_SCOPED",
     "bewakers": [
      "supplierAuth"
     ]
@@ -23211,8 +23330,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -23328,13 +23447,13 @@
    "mutatieId": "festival.partner.lijst",
    "route": "POST /api/festival/partner/lijst",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": "object: schoolCode",
-    "bedoeld": "AUTHENTICATED",
+    "bedoeld": "OBJECT_SCOPED",
     "bewakers": [
      "supplierAuth"
     ]
@@ -23346,8 +23465,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -23490,13 +23609,13 @@
    "mutatieId": "festival.plek.weg",
    "route": "POST /api/festival/plek/weg",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "hooguitEens"
    },
    "duplicaatregel": null,
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": "manager",
-    "bedoeld": "AUTHENTICATED",
+    "bedoeld": "OBJECT_SCOPED",
     "bewakers": [
      "supplierAuth"
     ]
@@ -23508,22 +23627,22 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
   {
-   "mutatieId": "festival.podiumbeeld",
+   "mutatieId": "festival.podiumbeeld.lezen",
    "route": "POST /api/festival/podiumbeeld",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": "object: schoolCode",
-    "bedoeld": "AUTHENTICATED",
+    "bedoeld": "OBJECT_SCOPED",
     "bewakers": [
      "supplierAuth"
     ]
@@ -23535,8 +23654,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -23568,16 +23687,16 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "festival.producten",
+   "mutatieId": "festival.producten.lezen",
    "route": "POST /api/festival/producten",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": "object: schoolCode",
-    "bedoeld": "AUTHENTICATED",
+    "bedoeld": "OBJECT_SCOPED",
     "bewakers": [
      "supplierAuth"
     ]
@@ -23589,8 +23708,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -23649,16 +23768,16 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "festival.ruimte",
+   "mutatieId": "festival.ruimte.lezen",
    "route": "POST /api/festival/ruimte",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": "object: schoolCode",
-    "bedoeld": "AUTHENTICATED",
+    "bedoeld": "OBJECT_SCOPED",
     "bewakers": [
      "supplierAuth"
     ]
@@ -23670,8 +23789,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -23706,7 +23825,7 @@
    "mutatieId": "festival.scan.bundel",
    "route": "POST /api/festival/scan/bundel",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "hooguitEens"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -23724,8 +23843,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -23757,16 +23876,16 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "festival.terrein",
+   "mutatieId": "festival.terrein.lezen",
    "route": "POST /api/festival/terrein",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": "object: schoolCode",
-    "bedoeld": "AUTHENTICATED",
+    "bedoeld": "OBJECT_SCOPED",
     "bewakers": [
      "supplierAuth"
     ]
@@ -23778,22 +23897,22 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
   {
-   "mutatieId": "festival.tijdlijn",
+   "mutatieId": "festival.tijdlijn.lezen",
    "route": "POST /api/festival/tijdlijn",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": "object: schoolCode",
-    "bedoeld": "AUTHENTICATED",
+    "bedoeld": "OBJECT_SCOPED",
     "bewakers": [
      "supplierAuth"
     ]
@@ -23805,8 +23924,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -35076,10 +35195,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "gast.club.tafel",
+   "mutatieId": "gast.club.tafel.lezen",
    "route": "POST /api/gast/club/tafel",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -35097,16 +35216,16 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
   {
-   "mutatieId": "gast.concierge",
+   "mutatieId": "gast.concierge.lezen",
    "route": "POST /api/gast/concierge",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -35124,8 +35243,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -35241,13 +35360,13 @@
    "mutatieId": "gast.eten.probleem",
    "route": "POST /api/gast/eten/probleem",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": "object: zaak",
-    "bedoeld": "AUTHENTICATED",
+    "bedoeld": "OBJECT_SCOPED",
     "bewakers": [
      "auth"
     ]
@@ -35259,8 +35378,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -35376,7 +35495,7 @@
    "mutatieId": "gast.fooi",
    "route": "POST /api/gast/fooi",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -35394,16 +35513,16 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
   {
-   "mutatieId": "gast.kaart",
+   "mutatieId": "gast.kaart.lezen",
    "route": "POST /api/gast/kaart",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -35421,16 +35540,16 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
   {
-   "mutatieId": "gast.logboek",
+   "mutatieId": "gast.logboek.lezen",
    "route": "POST /api/gast/logboek",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -35448,8 +35567,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -35457,7 +35576,7 @@
    "mutatieId": "gast.pols",
    "route": "POST /api/gast/pols",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -35475,8 +35594,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -35484,7 +35603,7 @@
    "mutatieId": "gast.pols.meld",
    "route": "POST /api/gast/pols/meld",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -35502,16 +35621,16 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
   {
-   "mutatieId": "gast.rekening",
+   "mutatieId": "gast.rekening.lezen",
    "route": "POST /api/gast/rekening",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -35529,8 +35648,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -35565,7 +35684,7 @@
    "mutatieId": "gast.verdeel",
    "route": "POST /api/gast/verdeel",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -35583,8 +35702,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -35646,7 +35765,7 @@
    "mutatieId": "gast.verzoek.soorten",
    "route": "POST /api/gast/verzoek/soorten",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -35664,16 +35783,16 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
   {
-   "mutatieId": "gast.waarom",
+   "mutatieId": "gast.waarom.lezen",
    "route": "POST /api/gast/waarom",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -35691,8 +35810,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -38717,10 +38836,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "ik",
+   "mutatieId": "ik.lezen",
    "route": "POST /api/ik",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -38738,8 +38857,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -38801,7 +38920,7 @@
    "mutatieId": "ik.geloof",
    "route": "POST /api/ik/geloof",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -38819,16 +38938,16 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
   {
-   "mutatieId": "ik.toegankelijk",
+   "mutatieId": "ik.toegankelijk.lezen",
    "route": "POST /api/ik/toegankelijk",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -38846,8 +38965,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -38855,7 +38974,7 @@
    "mutatieId": "ik.toegankelijk.zet",
    "route": "POST /api/ik/toegankelijk/zet",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -38873,16 +38992,16 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
   {
-   "mutatieId": "ik.vandaag",
+   "mutatieId": "ik.vandaag.lezen",
    "route": "POST /api/ik/vandaag",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -38900,16 +39019,16 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
   {
-   "mutatieId": "ik.workspace",
+   "mutatieId": "ik.workspace.lezen",
    "route": "POST /api/ik/workspace",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": "leest",
    "toegang": {
@@ -38927,16 +39046,16 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
   {
-   "mutatieId": "ik.workspace.audit",
+   "mutatieId": "ik.workspace.audit.lezen",
    "route": "POST /api/ik/workspace/audit",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": "leest",
    "toegang": {
@@ -38954,8 +39073,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -39260,7 +39379,7 @@
    "mutatieId": "ik.workspace.zet",
    "route": "POST /api/ik/workspace/zet",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": "zelfdeVerzoek",
    "toegang": {
@@ -39278,8 +39397,8 @@
     "grond": "gemerkt",
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -39287,7 +39406,7 @@
    "mutatieId": "ik.zet",
    "route": "POST /api/ik/zet",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -39305,8 +39424,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -40409,7 +40528,7 @@
    "mutatieId": "kmar.ai",
    "route": "POST /api/kmar/ai",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -40428,8 +40547,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -40437,7 +40556,7 @@
    "mutatieId": "kmar.cockpit",
    "route": "POST /api/kmar/cockpit",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -40456,8 +40575,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -40521,9 +40640,9 @@
    "mutatieId": "kmar.incident",
    "route": "POST /api/kmar/incident",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "sleutelVereist"
    },
-   "duplicaatregel": null,
+   "duplicaatregel": "velden",
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": null,
@@ -40540,8 +40659,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -40577,7 +40696,7 @@
    "mutatieId": "kmar.incidenten",
    "route": "POST /api/kmar/incidenten",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -40596,8 +40715,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -42089,10 +42208,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "lab2.impact",
+   "mutatieId": "lab2.impact.lezen",
    "route": "POST /api/lab2/impact",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -42110,8 +42229,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -42143,10 +42262,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "lab2.lab.audit",
+   "mutatieId": "lab2.lab.audit.lezen",
    "route": "POST /api/lab2/lab/audit",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -42164,8 +42283,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -42173,7 +42292,7 @@
    "mutatieId": "lab2.lab.budget",
    "route": "POST /api/lab2/lab/budget",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -42191,8 +42310,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -42227,7 +42346,7 @@
    "mutatieId": "lab2.lab.partner",
    "route": "POST /api/lab2/lab/partner",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -42245,8 +42364,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -42281,7 +42400,7 @@
    "mutatieId": "lab2.lab.zet",
    "route": "POST /api/lab2/lab/zet",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -42299,8 +42418,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -42717,10 +42836,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "lab2.opbrengst",
+   "mutatieId": "lab2.opbrengst.lezen",
    "route": "POST /api/lab2/opbrengst",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -42738,16 +42857,16 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
   {
-   "mutatieId": "lab2.overzicht",
+   "mutatieId": "lab2.overzicht.lezen",
    "route": "POST /api/lab2/overzicht",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -42765,8 +42884,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -43311,10 +43430,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "lab2.themas",
+   "mutatieId": "lab2.themas.lezen",
    "route": "POST /api/lab2/themas",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -43332,8 +43451,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -46373,10 +46492,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "link.koppelingen",
+   "mutatieId": "link.koppelingen.lezen",
    "route": "POST /api/link/koppelingen",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -46392,8 +46511,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -46615,14 +46734,12 @@
   {
    "mutatieId": "locatie.deel",
    "route": "POST /api/locatie/deel",
-   "semantiek": {
-    "klasse": "onbekend"
-   },
+   "semantiek": null,
    "duplicaatregel": null,
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": null,
-    "bedoeld": "AUTHENTICATED",
+    "bedoeld": null,
     "bewakers": [
      "auth"
     ]
@@ -46634,10 +46751,10 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
-   "voorstel": null,
-   "voorstelGrond": null
+   "stand": "LEGACY_PENDING_CLASSIFICATION",
+   "herkomst": null,
+   "voorstel": "NOT_APPLICABLE",
+   "voorstelGrond": "kale ronde: twee geslaagde oproepen zonder spoor in de opslag, EN de effectmeter telde op allebei `geen` (geen schrijfpoging, geen mail, geen sms). Twee meters, twee keer nul. Wat geen van beide ziet: bestand,externe-aanroep."
   },
   {
    "mutatieId": "locatie.mijn",
@@ -46669,14 +46786,12 @@
   {
    "mutatieId": "locatie.stop",
    "route": "POST /api/locatie/stop",
-   "semantiek": {
-    "klasse": "onbekend"
-   },
+   "semantiek": null,
    "duplicaatregel": null,
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": null,
-    "bedoeld": "AUTHENTICATED",
+    "bedoeld": null,
     "bewakers": [
      "auth"
     ]
@@ -46688,10 +46803,10 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "LEGACY_PENDING_CLASSIFICATION",
+   "herkomst": null,
    "voorstel": null,
-   "voorstelGrond": null
+   "voorstelGrond": "de eerste kale oproep deed geen werk (status 404)"
   },
   {
    "mutatieId": "login",
@@ -47878,7 +47993,7 @@
    "mutatieId": "mall.bestel",
    "route": "POST /api/mall/bestel",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "sleutelVereist"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -47896,8 +48011,8 @@
     "grond": "gemerkt",
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -48199,10 +48314,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "mall.land-bestel",
+   "mutatieId": "mall.land.bestel",
    "route": "POST /api/mall/land-bestel",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "sleutelVereist"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -48220,8 +48335,8 @@
     "grond": "gemerkt",
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -53383,10 +53498,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "member.identiteit.verzoeken",
+   "mutatieId": "member.identiteit.verzoeken.lezen",
    "route": "POST /api/member/identiteit/verzoeken",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -53404,8 +53519,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -54625,10 +54740,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "member.loonstroken",
+   "mutatieId": "member.loonstroken.lezen",
    "route": "POST /api/member/loonstroken",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -54646,8 +54761,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -64187,10 +64302,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "mijn.post",
+   "mutatieId": "mijn.post.lezen",
    "route": "POST /api/mijn/post",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -64208,8 +64323,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -64217,7 +64332,7 @@
    "mutatieId": "mijn.post.alles-uit",
    "route": "POST /api/mijn/post/alles-uit",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -64235,16 +64350,16 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
   {
-   "mutatieId": "mijn.post.geschiedenis",
+   "mutatieId": "mijn.post.geschiedenis.lezen",
    "route": "POST /api/mijn/post/geschiedenis",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -64262,8 +64377,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -64295,10 +64410,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "mijn.sessies",
+   "mutatieId": "mijn.sessies.lezen",
    "route": "POST /api/mijn/sessies",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -64316,8 +64431,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -64460,7 +64575,7 @@
    "mutatieId": "mijn.toestel.uitdaging",
    "route": "POST /api/mijn/toestel/uitdaging",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "nietHerhaalbaar"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -64478,16 +64593,16 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "INTENTIONALLY_NON_IDEMPOTENT",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
   {
-   "mutatieId": "mijn.tweefactor",
+   "mutatieId": "mijn.tweefactor.lezen",
    "route": "POST /api/mijn/tweefactor",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -64505,8 +64620,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -64730,7 +64845,7 @@
    "mutatieId": "mob.annuleer",
    "route": "POST /api/mob/annuleer",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "hooguitEens"
    },
    "duplicaatregel": "nietIdempotent",
    "toegang": {
@@ -64748,8 +64863,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -88106,7 +88221,7 @@
    "mutatieId": "ontmoeten.aan",
    "route": "POST /api/ontmoeten/aan",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -88124,8 +88239,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -88295,7 +88410,7 @@
    "mutatieId": "ontmoeten.state",
    "route": "POST /api/ontmoeten/state",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -88313,8 +88428,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -91816,7 +91931,7 @@
    "mutatieId": "partner.applications.mijn",
    "route": "POST /api/partner/applications/mijn",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -91832,8 +91947,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -91920,7 +92035,7 @@
    "mutatieId": "partner.types",
    "route": "POST /api/partner/types",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -91936,8 +92051,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -92857,14 +92972,12 @@
   {
    "mutatieId": "pin.check",
    "route": "POST /api/pin/check",
-   "semantiek": {
-    "klasse": "onbekend"
-   },
+   "semantiek": null,
    "duplicaatregel": null,
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": "een echt account",
-    "bedoeld": "AUTHENTICATED",
+    "bedoeld": null,
     "bewakers": [
      "auth"
     ]
@@ -92876,10 +92989,10 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
-   "voorstel": null,
-   "voorstelGrond": null
+   "stand": "LEGACY_PENDING_CLASSIFICATION",
+   "herkomst": null,
+   "voorstel": "NOT_APPLICABLE",
+   "voorstelGrond": "kale ronde: twee geslaagde oproepen zonder spoor in de opslag, EN de effectmeter telde op allebei `geen` (geen schrijfpoging, geen mail, geen sms). Twee meters, twee keer nul. Wat geen van beide ziet: bestand,externe-aanroep."
   },
   {
    "mutatieId": "pin.herstel",
@@ -92910,7 +93023,7 @@
    "mutatieId": "pin.status",
    "route": "POST /api/pin/status",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -92928,22 +93041,20 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
   {
    "mutatieId": "pin.vergeten",
    "route": "POST /api/pin/vergeten",
-   "semantiek": {
-    "klasse": "onbekend"
-   },
+   "semantiek": null,
    "duplicaatregel": null,
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": "een echt account",
-    "bedoeld": "AUTHENTICATED",
+    "bedoeld": null,
     "bewakers": [
      "auth"
     ]
@@ -92955,10 +93066,10 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "LEGACY_PENDING_CLASSIFICATION",
+   "herkomst": null,
    "voorstel": null,
-   "voorstelGrond": null
+   "voorstelGrond": "kale ronde: de herhaling deed het werk OPNIEUW -- of dat een dubbeltik is of een tweede handeling, beantwoordt geen meting"
   },
   {
    "mutatieId": "pin.zet",
@@ -93423,7 +93534,7 @@
    "mutatieId": "podium.kanalen",
    "route": "POST /api/podium/kanalen",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -93441,8 +93552,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -95608,7 +95719,7 @@
    "mutatieId": "reservering.annuleer",
    "route": "POST /api/reservering/annuleer",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "hooguitEens"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -95626,8 +95737,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -100488,10 +100599,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "rtf.meldingen.gelezen",
+   "mutatieId": "rtf.gezin.meldingen.gelezen",
    "route": "POST /api/rtf/meldingen/gelezen",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -100509,8 +100620,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -100596,10 +100707,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "rtf.ontkoppel",
+   "mutatieId": "rtf.gezin.ontkoppel",
    "route": "POST /api/rtf/ontkoppel",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -100617,16 +100728,16 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
   {
-   "mutatieId": "rtf.overzicht",
+   "mutatieId": "rtf.gezin.overzicht",
    "route": "POST /api/rtf/overzicht",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -100644,8 +100755,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -108899,7 +109010,7 @@
    "mutatieId": "rtfos.ruil.lijst",
    "route": "POST /api/rtfos/ruil/lijst",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -108918,8 +109029,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -110856,14 +110967,12 @@
   {
    "mutatieId": "rtgid.intrek",
    "route": "POST /api/rtgid/intrek",
-   "semantiek": {
-    "klasse": "onbekend"
-   },
+   "semantiek": null,
    "duplicaatregel": null,
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": null,
-    "bedoeld": "AUTHENTICATED",
+    "bedoeld": null,
     "bewakers": [
      "auth",
      "eigenAccount"
@@ -110876,16 +110985,16 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "LEGACY_PENDING_CLASSIFICATION",
+   "herkomst": null,
    "voorstel": null,
-   "voorstelGrond": null
+   "voorstelGrond": "kale ronde: de herhaling deed het werk OPNIEUW -- of dat een dubbeltik is of een tweede handeling, beantwoordt geen meting"
   },
   {
    "mutatieId": "rtgid.inzage",
    "route": "POST /api/rtgid/inzage",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -110904,8 +111013,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -113987,7 +114096,7 @@
    "mutatieId": "sleutelwoorden.status",
    "route": "POST /api/sleutelwoorden/status",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -114005,8 +114114,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -114014,7 +114123,7 @@
    "mutatieId": "sleutelwoorden.weg",
    "route": "POST /api/sleutelwoorden/weg",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -114032,8 +114141,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -114579,7 +114688,7 @@
    "mutatieId": "sport.ai",
    "route": "POST /api/sport/ai",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -114598,8 +114707,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -114607,7 +114716,7 @@
    "mutatieId": "sport.cockpit",
    "route": "POST /api/sport/cockpit",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -114626,8 +114735,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -114635,7 +114744,7 @@
    "mutatieId": "sport.financien",
    "route": "POST /api/sport/financien",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -114654,8 +114763,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -114691,7 +114800,7 @@
    "mutatieId": "sport.kampen",
    "route": "POST /api/sport/kampen",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -114710,8 +114819,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -114719,9 +114828,9 @@
    "mutatieId": "sport.moment.maak",
    "route": "POST /api/sport/moment/maak",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "sleutelVereist"
    },
-   "duplicaatregel": null,
+   "duplicaatregel": "velden",
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": null,
@@ -114738,8 +114847,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -114747,7 +114856,7 @@
    "mutatieId": "sport.momenten",
    "route": "POST /api/sport/momenten",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -114766,8 +114875,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -114775,7 +114884,7 @@
    "mutatieId": "sport.plattegrond",
    "route": "POST /api/sport/plattegrond",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -114794,8 +114903,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -114803,7 +114912,7 @@
    "mutatieId": "sport.plattegrond.zet",
    "route": "POST /api/sport/plattegrond/zet",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -114822,8 +114931,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -114831,7 +114940,7 @@
    "mutatieId": "sport.programma",
    "route": "POST /api/sport/programma",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -114850,8 +114959,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -114859,7 +114968,7 @@
    "mutatieId": "sport.scan",
    "route": "POST /api/sport/scan",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "hooguitEens"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -114878,8 +114987,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -114971,7 +115080,7 @@
    "mutatieId": "sport.sponsors",
    "route": "POST /api/sport/sponsors",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -114990,8 +115099,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -114999,7 +115108,7 @@
    "mutatieId": "sport.stand",
    "route": "POST /api/sport/stand",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -115018,8 +115127,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -115027,9 +115136,9 @@
    "mutatieId": "sport.team.maak",
    "route": "POST /api/sport/team/maak",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "sleutelVereist"
    },
-   "duplicaatregel": null,
+   "duplicaatregel": "velden",
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": null,
@@ -115046,8 +115155,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -115055,7 +115164,7 @@
    "mutatieId": "sport.teams",
    "route": "POST /api/sport/teams",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -115074,8 +115183,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -115139,7 +115248,7 @@
    "mutatieId": "sport.velden",
    "route": "POST /api/sport/velden",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -115158,8 +115267,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -115167,9 +115276,9 @@
    "mutatieId": "sport.wedstrijd.maak",
    "route": "POST /api/sport/wedstrijd/maak",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "sleutelVereist"
    },
-   "duplicaatregel": null,
+   "duplicaatregel": "velden",
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": null,
@@ -115186,8 +115295,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -115565,14 +115674,12 @@
   {
    "mutatieId": "staff.clock",
    "route": "POST /api/staff/clock",
-   "semantiek": {
-    "klasse": "onbekend"
-   },
+   "semantiek": null,
    "duplicaatregel": null,
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": null,
-    "bedoeld": "AUTHENTICATED",
+    "bedoeld": null,
     "bewakers": [
      "supplierAuth"
     ]
@@ -115584,10 +115691,10 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "LEGACY_PENDING_CLASSIFICATION",
+   "herkomst": null,
    "voorstel": null,
-   "voorstelGrond": null
+   "voorstelGrond": "kale ronde: de herhaling deed het werk OPNIEUW -- of dat een dubbeltik is of een tweede handeling, beantwoordt geen meting"
   },
   {
    "mutatieId": "staff.dm.history",
@@ -115620,7 +115727,7 @@
    "mutatieId": "staff.dm.lijst",
    "route": "POST /api/staff/dm/lijst",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -115638,8 +115745,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -115728,7 +115835,7 @@
    "mutatieId": "staff.doe.kaart",
    "route": "POST /api/staff/doe/kaart",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -115746,8 +115853,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -115782,7 +115889,7 @@
    "mutatieId": "staff.flits.rond",
    "route": "POST /api/staff/flits/rond",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -115800,8 +115907,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -115836,7 +115943,7 @@
    "mutatieId": "staff.fluister.focus",
    "route": "POST /api/staff/fluister/focus",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -115854,8 +115961,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -115863,7 +115970,7 @@
    "mutatieId": "staff.fluister.profiel",
    "route": "POST /api/staff/fluister/profiel",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -115881,8 +115988,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -116187,7 +116294,7 @@
    "mutatieId": "staff.mine",
    "route": "POST /api/staff/mine",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -116205,8 +116312,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -116376,7 +116483,7 @@
    "mutatieId": "staff.mob.mijn",
    "route": "POST /api/staff/mob/mijn",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -116394,8 +116501,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -116403,7 +116510,7 @@
    "mutatieId": "staff.mob.positie",
    "route": "POST /api/staff/mob/positie",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "nietHerhaalbaar"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -116421,8 +116528,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "INTENTIONALLY_NON_IDEMPOTENT",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -116430,7 +116537,7 @@
    "mutatieId": "staff.mob.status",
    "route": "POST /api/staff/mob/status",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "hooguitEens"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -116448,8 +116555,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -116481,10 +116588,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "staff.oog",
+   "mutatieId": "staff.oog.overzicht",
    "route": "POST /api/staff/oog",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -116502,8 +116609,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -116562,10 +116669,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "staff.oog.nulmeting.van",
+   "mutatieId": "staff.oog.nulmeting.lezen",
    "route": "POST /api/staff/oog/nulmeting/van",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -116583,8 +116690,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -116592,7 +116699,7 @@
    "mutatieId": "staff.oog.schouw",
    "route": "POST /api/staff/oog/schouw",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "nietHerhaalbaar"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -116610,8 +116717,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "INTENTIONALLY_NON_IDEMPOTENT",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -116619,7 +116726,7 @@
    "mutatieId": "staff.oog.schouwen",
    "route": "POST /api/staff/oog/schouwen",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -116637,8 +116744,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -117024,7 +117131,7 @@
    "mutatieId": "staff.trust.thread",
    "route": "POST /api/staff/trust/thread",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -117042,8 +117149,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -117829,10 +117936,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.advies",
+   "mutatieId": "supplier.advies.overzicht",
    "route": "POST /api/supplier/advies",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -117850,8 +117957,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -118047,14 +118154,12 @@
   {
    "mutatieId": "supplier.agenda.wijzig",
    "route": "POST /api/supplier/agenda/wijzig",
-   "semantiek": {
-    "klasse": "onbekend"
-   },
+   "semantiek": null,
    "duplicaatregel": null,
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": "manager",
-    "bedoeld": "AUTHENTICATED",
+    "bedoeld": null,
     "bewakers": [
      "supplierAuth"
     ]
@@ -118066,10 +118171,10 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "LEGACY_PENDING_CLASSIFICATION",
+   "herkomst": null,
    "voorstel": null,
-   "voorstelGrond": null
+   "voorstelGrond": "kale ronde: de herhaling deed het werk OPNIEUW -- of dat een dubbeltik is of een tweede handeling, beantwoordt geen meting"
   },
   {
    "mutatieId": "supplier.agent",
@@ -118207,10 +118312,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.alpine",
+   "mutatieId": "supplier.alpine.overzicht",
    "route": "POST /api/supplier/alpine",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -118228,8 +118333,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -118693,10 +118798,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.beauty",
+   "mutatieId": "supplier.beauty.overzicht",
    "route": "POST /api/supplier/beauty",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -118714,8 +118819,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -118777,7 +118882,7 @@
    "mutatieId": "supplier.beauty.uren",
    "route": "POST /api/supplier/beauty/uren",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -118795,8 +118900,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -118993,7 +119098,7 @@
    "mutatieId": "supplier.beveiliging.aanvragen",
    "route": "POST /api/supplier/beveiliging/aanvragen",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -119011,8 +119116,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -119020,7 +119125,7 @@
    "mutatieId": "supplier.beveiliging.budget",
    "route": "POST /api/supplier/beveiliging/budget",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -119038,8 +119143,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -119047,7 +119152,7 @@
    "mutatieId": "supplier.beveiliging.command",
    "route": "POST /api/supplier/beveiliging/command",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -119065,8 +119170,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -119182,7 +119287,7 @@
    "mutatieId": "supplier.beveiliging.pda.diensten",
    "route": "POST /api/supplier/beveiliging/pda/diensten",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -119200,8 +119305,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -119209,9 +119314,9 @@
    "mutatieId": "supplier.beveiliging.pda.incident",
    "route": "POST /api/supplier/beveiliging/pda/incident",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "sleutelVereist"
    },
-   "duplicaatregel": null,
+   "duplicaatregel": "velden",
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": "beveiliging",
@@ -119227,8 +119332,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -119344,7 +119449,7 @@
    "mutatieId": "supplier.beveiliging.pda.sos",
    "route": "POST /api/supplier/beveiliging/pda/sos",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "nietHerhaalbaar"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -119362,8 +119467,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "INTENTIONALLY_NON_IDEMPOTENT",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -119398,7 +119503,7 @@
    "mutatieId": "supplier.beveiliging.planauto",
    "route": "POST /api/supplier/beveiliging/planauto",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -119416,8 +119521,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -119425,9 +119530,9 @@
    "mutatieId": "supplier.beveiliging.post",
    "route": "POST /api/supplier/beveiliging/post",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "sleutelVereist"
    },
-   "duplicaatregel": null,
+   "duplicaatregel": "velden",
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": null,
@@ -119443,8 +119548,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -119479,7 +119584,7 @@
    "mutatieId": "supplier.beveiliging.rooster",
    "route": "POST /api/supplier/beveiliging/rooster",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -119497,8 +119602,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -119587,7 +119692,7 @@
    "mutatieId": "supplier.bezorg.instellingen",
    "route": "POST /api/supplier/bezorg/instellingen",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -119605,8 +119710,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -119910,14 +120015,12 @@
   {
    "mutatieId": "supplier.boerderij.ai",
    "route": "POST /api/supplier/boerderij/ai",
-   "semantiek": {
-    "klasse": "onbekend"
-   },
+   "semantiek": null,
    "duplicaatregel": null,
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": "manager",
-    "bedoeld": "AUTHENTICATED",
+    "bedoeld": null,
     "bewakers": [
      "supplierAuth"
     ]
@@ -119929,10 +120032,10 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
-   "voorstel": null,
-   "voorstelGrond": null
+   "stand": "LEGACY_PENDING_CLASSIFICATION",
+   "herkomst": null,
+   "voorstel": "NOT_APPLICABLE",
+   "voorstelGrond": "kale ronde: twee geslaagde oproepen zonder spoor in de opslag, EN de effectmeter telde op allebei `geen` (geen schrijfpoging, geen mail, geen sms). Twee meters, twee keer nul. Wat geen van beide ziet: bestand,externe-aanroep."
   },
   {
    "mutatieId": "mall.bestelling.boerstap",
@@ -120100,7 +120203,7 @@
    "mutatieId": "supplier.boerderij.overzicht",
    "route": "POST /api/supplier/boerderij/overzicht",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -120118,8 +120221,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -120775,7 +120878,7 @@
    "mutatieId": "supplier.care.agenda",
    "route": "POST /api/supplier/care/agenda",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -120793,8 +120896,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -120802,7 +120905,7 @@
    "mutatieId": "supplier.care.gemist",
    "route": "POST /api/supplier/care/gemist",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -120820,8 +120923,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -122152,7 +122255,7 @@
    "mutatieId": "supplier.contract.teken",
    "route": "POST /api/supplier/contract/teken",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "hooguitEens"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -122170,8 +122273,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -122692,9 +122795,9 @@
    "mutatieId": "supplier.def.eenheid.maak",
    "route": "POST /api/supplier/def/eenheid/maak",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "sleutelVereist"
    },
-   "duplicaatregel": null,
+   "duplicaatregel": "velden",
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": "manager",
@@ -122710,8 +122813,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -122854,9 +122957,9 @@
    "mutatieId": "supplier.def.oefening.maak",
    "route": "POST /api/supplier/def/oefening/maak",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "sleutelVereist"
    },
-   "duplicaatregel": null,
+   "duplicaatregel": "velden",
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": "manager",
@@ -122872,8 +122975,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -122908,7 +123011,7 @@
    "mutatieId": "supplier.def.overzicht",
    "route": "POST /api/supplier/def/overzicht",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -122926,8 +123029,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -123556,7 +123659,7 @@
    "mutatieId": "supplier.eten.status",
    "route": "POST /api/supplier/eten/status",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -123574,8 +123677,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -124066,10 +124169,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.fitclub",
+   "mutatieId": "supplier.fitclub.overzicht",
    "route": "POST /api/supplier/fitclub",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -124087,8 +124190,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -124471,10 +124574,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.gebouw",
+   "mutatieId": "supplier.gebouw.overzicht",
    "route": "POST /api/supplier/gebouw",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -124492,8 +124595,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -125257,7 +125360,7 @@
    "mutatieId": "supplier.ghost",
    "route": "POST /api/supplier/ghost",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -125275,8 +125378,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -125389,10 +125492,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.golf",
+   "mutatieId": "supplier.golf.overzicht",
    "route": "POST /api/supplier/golf",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -125410,8 +125513,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -125419,7 +125522,7 @@
    "mutatieId": "supplier.golf.baan",
    "route": "POST /api/supplier/golf/baan",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -125437,8 +125540,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -125634,14 +125737,12 @@
   {
    "mutatieId": "supplier.groothandel.order.status",
    "route": "POST /api/supplier/groothandel/order/status",
-   "semantiek": {
-    "klasse": "onbekend"
-   },
+   "semantiek": null,
    "duplicaatregel": null,
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": "groothandel",
-    "bedoeld": "AUTHENTICATED",
+    "bedoeld": null,
     "bewakers": [
      "supplierAuth"
     ]
@@ -125653,16 +125754,16 @@
     "grond": "geweigerd",
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "LEGACY_PENDING_CLASSIFICATION",
+   "herkomst": null,
    "voorstel": null,
-   "voorstelGrond": null
+   "voorstelGrond": "kale ronde: de herhaling werd GEWEIGERD (200/409) -- dat is een toestandscontrole en geen idempotentie; welke van de twee dit is, leest geen meter af"
   },
   {
    "mutatieId": "supplier.groothandel.overzicht",
    "route": "POST /api/supplier/groothandel/overzicht",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -125680,8 +125781,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -125689,9 +125790,9 @@
    "mutatieId": "supplier.groothandel.product",
    "route": "POST /api/supplier/groothandel/product",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "sleutelVereist"
    },
-   "duplicaatregel": null,
+   "duplicaatregel": "velden",
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": "manager",
@@ -125707,8 +125808,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -125716,7 +125817,7 @@
    "mutatieId": "supplier.groothandel.voorraad",
    "route": "POST /api/supplier/groothandel/voorraad",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -125734,8 +125835,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -125797,7 +125898,7 @@
    "mutatieId": "supplier.handel.aanvraag",
    "route": "POST /api/supplier/handel/aanvraag",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "sleutelVereist"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -125815,8 +125916,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -125878,7 +125979,7 @@
    "mutatieId": "supplier.handel.betalen",
    "route": "POST /api/supplier/handel/betalen",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "hooguitEens"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -125896,8 +125997,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -125959,7 +126060,7 @@
    "mutatieId": "supplier.handel.factureren",
    "route": "POST /api/supplier/handel/factureren",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "hooguitEens"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -125977,8 +126078,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -126010,10 +126111,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.handel.intrekken",
+   "mutatieId": "handel.intrekken",
    "route": "POST /api/supplier/handel/intrekken",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "hooguitEens"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -126031,16 +126132,16 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.handel.leveren",
+   "mutatieId": "handel.leveren",
    "route": "POST /api/supplier/handel/leveren",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "hooguitEens"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -126058,8 +126159,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -126091,10 +126192,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.handel.offreren",
+   "mutatieId": "handel.offreren",
    "route": "POST /api/supplier/handel/offreren",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "nietHerhaalbaar"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -126112,16 +126213,16 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "INTENTIONALLY_NON_IDEMPOTENT",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.handel.plannen",
+   "mutatieId": "handel.plannen",
    "route": "POST /api/supplier/handel/plannen",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "hooguitEens"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -126139,8 +126240,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -126334,10 +126435,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.horeca.bezorg.check",
+   "mutatieId": "horeca.bezorg.check",
    "route": "POST /api/supplier/horeca/bezorg/check",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -126355,8 +126456,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -130171,9 +130272,9 @@
    "mutatieId": "supplier.hulp.melding.maak",
    "route": "POST /api/supplier/hulp/melding/maak",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "sleutelVereist"
    },
-   "duplicaatregel": null,
+   "duplicaatregel": "velden",
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": null,
@@ -130189,8 +130290,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -130303,10 +130404,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.hulp.overzicht",
+   "mutatieId": "hulp.overzicht",
    "route": "POST /api/supplier/hulp/overzicht",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -130324,8 +130425,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -130600,10 +130701,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.inkoop.annuleer",
+   "mutatieId": "inkoop.annuleer",
    "route": "POST /api/supplier/inkoop/annuleer",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "hooguitEens"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -130621,16 +130722,16 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.inkoop.bestel",
+   "mutatieId": "inkoop.bestel",
    "route": "POST /api/supplier/inkoop/bestel",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "sleutelVereist"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -130648,8 +130749,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -131869,10 +131970,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.keten.status",
+   "mutatieId": "keten.status",
    "route": "POST /api/supplier/keten/status",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -131890,8 +131991,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -133030,10 +133131,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.marina",
+   "mutatieId": "marina.staat",
    "route": "POST /api/supplier/marina",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -133051,8 +133152,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -134918,10 +135019,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.mob.akkoord",
+   "mutatieId": "mob.akkoord",
    "route": "POST /api/supplier/mob/akkoord",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -134939,16 +135040,16 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.mob.beleid",
+   "mutatieId": "mob.beleid",
    "route": "POST /api/supplier/mob/beleid",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -134966,16 +135067,16 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.mob.cdt",
+   "mutatieId": "mob.cdt",
    "route": "POST /api/supplier/mob/cdt",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -134993,16 +135094,16 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.mob.cdt.dienstverlener",
+   "mutatieId": "mob.cdt.dienstverlener",
    "route": "POST /api/supplier/mob/cdt/dienstverlener",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -135020,8 +135121,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -135107,10 +135208,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.mob.dispatch",
+   "mutatieId": "mob.dispatch",
    "route": "POST /api/supplier/mob/dispatch",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -135128,8 +135229,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -135188,10 +135289,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.mob.pendel",
+   "mutatieId": "mob.pendel",
    "route": "POST /api/supplier/mob/pendel",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -135209,8 +135310,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -135323,10 +135424,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.mob.plekken",
+   "mutatieId": "mob.plekken",
    "route": "POST /api/supplier/mob/plekken",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -135344,8 +135445,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -135539,10 +135640,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.mob.toewijzen",
+   "mutatieId": "mob.toewijzen",
    "route": "POST /api/supplier/mob/toewijzen",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "hooguitEens"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -135560,16 +135661,16 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.mob.vloot",
+   "mutatieId": "mob.vloot",
    "route": "POST /api/supplier/mob/vloot",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -135587,8 +135688,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -135596,9 +135697,9 @@
    "mutatieId": "supplier.mob.voertuig",
    "route": "POST /api/supplier/mob/voertuig",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "sleutelVereist"
    },
-   "duplicaatregel": null,
+   "duplicaatregel": "velden",
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": "manager",
@@ -135614,8 +135715,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -135647,10 +135748,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.mob.wegingen",
+   "mutatieId": "mob.wegingen",
    "route": "POST /api/supplier/mob/wegingen",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -135668,16 +135769,16 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.mob.zakelijk",
+   "mutatieId": "mob.zakelijk",
    "route": "POST /api/supplier/mob/zakelijk",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -135695,8 +135796,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -136349,10 +136450,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.opvang",
+   "mutatieId": "opvang.staat",
    "route": "POST /api/supplier/opvang",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -136370,8 +136471,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -137030,10 +137131,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.pay.budget",
+   "mutatieId": "pay.budget",
    "route": "POST /api/supplier/pay/budget",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "sleutelVereist"
    },
    "duplicaatregel": "nietIdempotent",
    "toegang": {
@@ -137051,8 +137152,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -137300,10 +137401,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.pay.tegoed.zet",
+   "mutatieId": "pay.tegoed.zet",
    "route": "POST /api/supplier/pay/tegoed/zet",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "sleutelVereist"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -137321,8 +137422,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -137732,10 +137833,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.payroll.openvoorwerk",
+   "mutatieId": "payroll.openvoorwerk",
    "route": "POST /api/supplier/payroll/openvoorwerk",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -137753,8 +137854,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -137894,10 +137995,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.petcare",
+   "mutatieId": "petcare.staat",
    "route": "POST /api/supplier/petcare",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -137915,8 +138016,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -138002,10 +138103,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.petcare.ronde",
+   "mutatieId": "petcare.ronde",
    "route": "POST /api/supplier/petcare/ronde",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "nietHerhaalbaar"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -138023,8 +138124,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "INTENTIONALLY_NON_IDEMPOTENT",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -138191,10 +138292,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.polis",
+   "mutatieId": "polis.staat",
    "route": "POST /api/supplier/polis",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -138212,8 +138313,8 @@
     "grond": "opslag",
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -138920,10 +139021,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.redactie.artikel.verwijder",
+   "mutatieId": "redactie.artikel.verwijder",
    "route": "POST /api/supplier/redactie/artikel/verwijder",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -138941,16 +139042,16 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.redactie.artikelen",
+   "mutatieId": "redactie.artikelen",
    "route": "POST /api/supplier/redactie/artikelen",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -138968,16 +139069,16 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.redactie.assist",
+   "mutatieId": "redactie.assist",
    "route": "POST /api/supplier/redactie/assist",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -138995,16 +139096,16 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.redactie.huisstijl",
+   "mutatieId": "redactie.huisstijl",
    "route": "POST /api/supplier/redactie/huisstijl",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -139022,16 +139123,16 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.redactie.rubriek.bewaar",
+   "mutatieId": "redactie.rubriek.bewaar",
    "route": "POST /api/supplier/redactie/rubriek/bewaar",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -139049,16 +139150,16 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.redactie.rubriek.verwijder",
+   "mutatieId": "redactie.rubriek.verwijder",
    "route": "POST /api/supplier/redactie/rubriek/verwijder",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -139076,16 +139177,16 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.redactie.site.bewaar",
+   "mutatieId": "redactie.site.bewaar",
    "route": "POST /api/supplier/redactie/site/bewaar",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -139103,8 +139204,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -139136,10 +139237,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.redactie.staat",
+   "mutatieId": "redactie.staat",
    "route": "POST /api/supplier/redactie/staat",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -139157,8 +139258,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -139568,10 +139669,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.reservering.beslis",
+   "mutatieId": "reservering.beslis",
    "route": "POST /api/supplier/reservering/beslis",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "hooguitEens"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -139589,8 +139690,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -139703,10 +139804,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.retail",
+   "mutatieId": "retail.staat",
    "route": "POST /api/supplier/retail",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -139724,8 +139825,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -139841,9 +139942,9 @@
    "mutatieId": "supplier.retail.collectie",
    "route": "POST /api/supplier/retail/collectie",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "sleutelVereist"
    },
-   "duplicaatregel": null,
+   "duplicaatregel": "velden",
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": null,
@@ -139859,8 +139960,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -139919,10 +140020,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.retail.klant.maten",
+   "mutatieId": "retail.klant.maten",
    "route": "POST /api/supplier/retail/klant/maten",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -139940,16 +140041,16 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.retail.klant.notitie",
+   "mutatieId": "retail.klant.notitie",
    "route": "POST /api/supplier/retail/klant/notitie",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "nietHerhaalbaar"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -139967,8 +140068,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "INTENTIONALLY_NON_IDEMPOTENT",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -140081,10 +140182,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.retail.zoek",
+   "mutatieId": "retail.zoek",
    "route": "POST /api/supplier/retail/zoek",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -140102,8 +140203,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -144076,7 +144177,7 @@
    "mutatieId": "supplier.thuis.bericht",
    "route": "POST /api/supplier/thuis/bericht",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "nietHerhaalbaar"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -144094,8 +144195,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "INTENTIONALLY_NON_IDEMPOTENT",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -144130,7 +144231,7 @@
    "mutatieId": "supplier.thuis.beslis",
    "route": "POST /api/supplier/thuis/beslis",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "hooguitEens"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -144148,8 +144249,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -144157,7 +144258,7 @@
    "mutatieId": "supplier.thuis.blokkeer",
    "route": "POST /api/supplier/thuis/blokkeer",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -144175,8 +144276,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -144211,7 +144312,7 @@
    "mutatieId": "supplier.thuis.checkuit",
    "route": "POST /api/supplier/thuis/checkuit",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "hooguitEens"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -144229,8 +144330,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -144238,9 +144339,9 @@
    "mutatieId": "supplier.thuis.huis",
    "route": "POST /api/supplier/thuis/huis",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "sleutelVereist"
    },
-   "duplicaatregel": null,
+   "duplicaatregel": "velden",
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": "manager",
@@ -144256,8 +144357,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -144319,7 +144420,7 @@
    "mutatieId": "supplier.thuis.review",
    "route": "POST /api/supplier/thuis/review",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "hooguitEens"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -144337,8 +144438,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -144991,10 +145092,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.vak.ai",
+   "mutatieId": "vak.ai",
    "route": "POST /api/supplier/vak/ai",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "nietHerhaalbaar"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -145012,16 +145113,16 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "INTENTIONALLY_NON_IDEMPOTENT",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.vak.bord",
+   "mutatieId": "vak.bord",
    "route": "POST /api/supplier/vak/bord",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -145039,16 +145140,16 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.vak.capaciteit",
+   "mutatieId": "vak.capaciteit",
    "route": "POST /api/supplier/vak/capaciteit",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -145066,8 +145167,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -145099,10 +145200,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.vak.klantnotitie",
+   "mutatieId": "vak.klantnotitie",
    "route": "POST /api/supplier/vak/klantnotitie",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -145120,8 +145221,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -145207,10 +145308,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.vak.pro",
+   "mutatieId": "vak.pro",
    "route": "POST /api/supplier/vak/pro",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -145228,8 +145329,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -145261,10 +145362,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.vak.uren",
+   "mutatieId": "vak.uren",
    "route": "POST /api/supplier/vak/uren",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -145282,16 +145383,16 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.vak.uren-zet",
+   "mutatieId": "vak.uren.zet",
    "route": "POST /api/supplier/vak/uren-zet",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -145309,8 +145410,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -146503,10 +146604,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.weddings",
+   "mutatieId": "weddings.staat",
    "route": "POST /api/supplier/weddings",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -146524,8 +146625,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -147259,10 +147360,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.zorg.overzicht",
+   "mutatieId": "zorg.overzicht",
    "route": "POST /api/supplier/zorg/overzicht",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -147280,8 +147381,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -147529,10 +147630,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.zorgpolis",
+   "mutatieId": "zorgpolis.staat",
    "route": "POST /api/supplier/zorgpolis",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -147550,8 +147651,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -149330,7 +149431,7 @@
    "mutatieId": "tenant.export",
    "route": "POST /api/tenant/export",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -149346,8 +149447,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -149380,7 +149481,7 @@
    "mutatieId": "tenant.groepen",
    "route": "POST /api/tenant/groepen",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -149396,8 +149497,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -149430,7 +149531,7 @@
    "mutatieId": "tenant.status",
    "route": "POST /api/tenant/status",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -149446,8 +149547,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -149963,7 +150064,7 @@
    "mutatieId": "thuis.annuleer",
    "route": "POST /api/thuis/annuleer",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "hooguitEens"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -149981,8 +150082,8 @@
     "grond": "gemerkt",
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -149990,7 +150091,7 @@
    "mutatieId": "thuis.bericht",
    "route": "POST /api/thuis/bericht",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "nietHerhaalbaar"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -150008,8 +150109,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "INTENTIONALLY_NON_IDEMPOTENT",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -150044,7 +150145,7 @@
    "mutatieId": "thuis.beslis",
    "route": "POST /api/thuis/beslis",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "hooguitEens"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -150062,8 +150163,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -150098,7 +150199,7 @@
    "mutatieId": "thuis.blokkeer",
    "route": "POST /api/thuis/blokkeer",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -150116,8 +150217,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -150125,7 +150226,7 @@
    "mutatieId": "thuis.boek",
    "route": "POST /api/thuis/boek",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "hooguitEens"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -150143,8 +150244,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -150179,7 +150280,7 @@
    "mutatieId": "thuis.checkin",
    "route": "POST /api/thuis/checkin",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "hooguitEens"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -150197,8 +150298,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -150206,7 +150307,7 @@
    "mutatieId": "thuis.checkuit",
    "route": "POST /api/thuis/checkuit",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "hooguitEens"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -150224,8 +150325,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -150341,7 +150442,7 @@
    "mutatieId": "thuis.huis",
    "route": "POST /api/thuis/huis",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "sleutelVereist"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -150359,8 +150460,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -150449,7 +150550,7 @@
    "mutatieId": "thuis.review",
    "route": "POST /api/thuis/review",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "hooguitEens"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -150467,8 +150568,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -151607,10 +151708,10 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "vakbewijs",
+   "mutatieId": "vakbewijs.eigen",
    "route": "POST /api/vakbewijs",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": "leest",
    "toegang": {
@@ -151628,8 +151729,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -153825,13 +153926,13 @@
    "mutatieId": "vonk.mijn",
    "route": "POST /api/vonk/mijn",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": null,
-    "bedoeld": "AUTHENTICATED",
+    "bedoeld": "CAPABILITY_GATED",
     "bewakers": [
      "auth"
     ]
@@ -153843,8 +153944,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -153852,13 +153953,13 @@
    "mutatieId": "vonk.profiel",
    "route": "POST /api/vonk/profiel",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": null,
-    "bedoeld": "AUTHENTICATED",
+    "bedoeld": "CAPABILITY_GATED",
     "bewakers": [
      "auth"
     ]
@@ -153870,8 +153971,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -153987,13 +154088,13 @@
    "mutatieId": "vonk.selectie",
    "route": "POST /api/vonk/selectie",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": null,
-    "bedoeld": "AUTHENTICATED",
+    "bedoeld": "CAPABILITY_GATED",
     "bewakers": [
      "auth"
     ]
@@ -154005,8 +154106,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -154584,7 +154685,7 @@
    "mutatieId": "webauthn.lijst",
    "route": "POST /api/webauthn/lijst",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -154602,8 +154703,8 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },

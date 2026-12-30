@@ -20,7 +20,7 @@
    heeft gezien), dus het vraagt `bevestig: 'WIS'`. Bestaande gegevens van voor
    dit besluit blijven leesbaar; wat NIEUW wordt bewaard vraagt de toestemming. */
 'use strict';
-const { ouderGeeftToestemming } = require('../lib/leeftijd');
+const { ouderGeeftToestemming, zelfstandig } = require('../lib/leeftijd');
 
 const VOLWASSEN = ['beheerder', 'ouder'];
 
@@ -41,7 +41,9 @@ module.exports = (ctx) => {
   }
 
   function wis(g) {
-    delete g.gezondheid;
+    // de kaart van iemand van 18 of ouder is niet van de ouder (./gezinachttien.js)
+    const blijft = Object.entries(g.gezondheid || {}).filter(([pid]) => zelfstandig((g.profielen || {})[pid]));
+    if (blijft.length) g.gezondheid = Object.fromEntries(blijft); else delete g.gezondheid;
     if (g.oppasinfo) g.oppasinfo.allergie = '';
     // het dagboek van wie jonger is dan 16 rust op deze toestemming (kern/welzijn.js)
     for (const p of Object.values(g.profielen || {})) {

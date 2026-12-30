@@ -119,6 +119,8 @@ module.exports = (ctx, eigen) => {
     if (waarom.length < 5) return { status: 400, error: 'Waarom deze termijn? Een termijn zonder reden is een gewoonte.' };
     z.stand = 'gesloten';
     z.gesloten = { uitkomst, door: wie(req).key, at: nu() };
+    // een gesloten zaak laat geen opvangaanvraag openstaan
+    if (typeof ctx.opvangStopVoorZaak === 'function') ctx.opvangStopVoorZaak(z.id, 'zaak gesloten');
     z.bewaarTot = new Date(Date.now() + dagen * 86400000).toISOString();
     z.bewaarWaarom = waarom;
     z.bijgewerkt = nu();

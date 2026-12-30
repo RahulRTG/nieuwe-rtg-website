@@ -20,6 +20,9 @@ module.exports = ({ app, auth, officeAuth, rtfos, H, veilig }) => {
   app.post('/api/rtfos/opvang/vervolgplan', officeAuth,
     H((req, b) => rtfos.opvang.vervolgplan(req, b)));
 
+  app.post('/api/rtfos/opvang/intrek', officeAuth, H((req, b) => rtfos.opvang.trekIn(req, b)));
+  app.post('/api/rtfos/opvang/afronden', officeAuth, H((req, b) => rtfos.opvang.rondAf(req, b)));
+
   const partner = werk => (req, res) => veilig(res, () =>
     koppel.met(req, 'partner', codeVan(req), () => werk(codeVan(req), req.body || {})));
   app.post('/api/rtfos/portaal/partner/opvang', auth, bronRem, codeRem,
@@ -28,6 +31,8 @@ module.exports = ({ app, auth, officeAuth, rtfos, H, veilig }) => {
     partner((code, b) => rtfos.opvang.capaciteit(code, b)));
   app.post('/api/rtfos/portaal/partner/opvang/besluit', auth, bronRem, codeRem,
     partner((code, b) => rtfos.opvang.besluit(code, b)));
+  app.post('/api/rtfos/portaal/partner/opvang/terug', auth, bronRem, codeRem,
+    partner((code, b) => rtfos.opvang.neemTerug(code, b)));
   app.post('/api/rtfos/portaal/partner/opvang/aankomst', auth, bronRem, codeRem,
     partner((code, b) => rtfos.opvang.aankomst(code, b)));
 };

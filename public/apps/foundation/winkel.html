@@ -125,6 +125,10 @@ function zeg(t, goed) {
   $('#melding').innerHTML = '<div class="melder' + (goed ? ' goed' : '') + ' ruimte">' + t + '</div>';
 }
 
+// een herhaalsleutel per koop, gebonden aan artikel en aantal; na succes een nieuwe
+let KOOPSLEUTEL = null;
+const STAND = { klaar: 'wordt klaargelegd', verstuurd: 'verstuurd', opgehaald: 'opgehaald', geannuleerd: 'geannuleerd, geld terug' };
+
 async function teken() {
   try {
     const r = await api('', {});
@@ -147,7 +151,9 @@ async function teken() {
       const aantal = Number(($('[data-aantal="' + id + '"]') || {}).value || 1);
       b.disabled = true;
       try {
-        const uit = await api('/koop', { artikelId: id, aantal });
+        if (!KOOPSLEUTEL || KOOPSLEUTEL.wat !== id + '|' + aantal) KOOPSLEUTEL = { wat: id + '|' + aantal, idem: RTGId('winkel') };
+        const uit = await api('/koop', { artikelId: id, aantal, idem: KOOPSLEUTEL.idem });
+        KOOPSLEUTEL = null;
         zeg(uit.zegt.map(z => esc(z)).join('<br>'), true);
         teken(); mijnTeken();
       } catch (e) { zeg(esc(e.message)); b.disabled = false; }
@@ -163,8 +169,15 @@ async function mijnTeken() {
     $('#mijnIn').innerHTML = r.bestellingen.length
       ? r.bestellingen.map(o => '<div class="kosten"><b>' + esc(o.artikel) + '</b>' +
           (o.aantal > 1 ? ' (' + o.aantal + 'x)' : '') + ' &middot; ' + esc(eur(o.euro)) +
-          ' &middot; ' + esc(o.stand) + '</div>').join('')
+          ' &middot; ' + esc(o.stand === 'klaar' && o.afhalen ? 'ligt klaar' : STAND[o.stand] || o.stand) +
+          (o.stand === 'klaar' && o.afhalen ? '<br>' + esc(o.afhalen) : '') + (o.reden && o.stand === 'geannuleerd' ? '<br>' + esc(o.reden) : '') +
+          (o.magAnnuleren ? '<div class="rij ruimte"><button class="gknop" data-weg="' + esc(o.id) + '">Annuleren, geld terug</button></div>' : '') + '</div>').join('')
       : '<div class="uitleg">Je hebt hier nog niets gekocht.</div>';
+    $('#mijnIn').querySelectorAll('[data-weg]').forEach(b => b.addEventListener('click', async () => {
+      b.disabled = true;
+      try { const u = await api('/annuleer', { id: b.dataset.weg }); zeg('Geannuleerd. Er staat ' + esc(eur(u.bestelling.euro)) + ' terug op je RTG-saldo.', true); teken(); mijnTeken(); }
+      catch (e) { b.disabled = false; zeg(esc(e.message)); }
+    }));
   } catch (e) { $('#mijnIn').innerHTML = '<div class="uitleg">' + esc(e.message) + '</div>'; }
 }
 

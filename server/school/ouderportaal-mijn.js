@@ -23,8 +23,10 @@ module.exports = (sctx) => {
     const uit = { ok: true, facturen: [], aanwezigheid: [], toestemmingen: [], afspraken: [], vrijeMomenten: [], verlof: [], rapporten: [] };
     for (const sch of Object.values(S())) {
       const leerlingen = Object.values(sch.leerlingen || {}).filter(l => mijn.includes(l.sleutel));
+      // een rekening blijft bij wie hem betaalt, ook als het kind intussen 18 is
+      const betaalt = s.beheerder ? Object.values(sch.leerlingen || {}).filter(l => String(l.sleutel || '').startsWith(s.g.code + ':')) : leerlingen;
       for (const f of (sch.facturen || [])) {
-        if (!leerlingen.some(l => l.id === f.leerlingId)) continue;
+        if (!betaalt.some(l => l.id === f.leerlingId)) continue;
         uit.facturen.push({ school: sch.naam, nummer: f.nummer, soort: f.soort, omschrijving: f.omschrijving,
           centen: f.centen, open: openBedrag(f), vervalt: f.vervalt, vrijwillig: !!f.vrijwillig, betaallink: f.betaallink || null });
       }

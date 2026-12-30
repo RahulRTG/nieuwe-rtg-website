@@ -123,6 +123,8 @@ module.exports = (kern) => {
     (req, res) => veilig(res, () => rtfos.gift.plan.lijst()));
   app.post('/api/rtfos/gift/plan/vastleggen', officeAuth,
     (req, res) => veilig(res, () => rtfos.gift.plan.vastleggen(req.body, kern.boardroomWie && kern.boardroomWie(req))));
+  app.post('/api/rtfos/gift/plan/afwijzen', officeAuth,
+    (req, res) => veilig(res, () => rtfos.gift.plan.afwijzen(req.body, kern.boardroomWie && kern.boardroomWie(req))));
   app.post('/api/rtfos/gift/stand/zet', kern.boardroomAuth || officeAuth,
     (req, res) => veilig(res, () => rtfos.gift.standZet(req.body, kern.boardroomWie && kern.boardroomWie(req))));
   require('./incasso')({ app, rtfos, veilig, boardroomAuth: kern.boardroomAuth || officeAuth,
@@ -131,7 +133,7 @@ module.exports = (kern) => {
      De STAND van een bestelling zet een MENS -- software die zelf "verstuurd"
      aanvinkt, liegt over de enige stap die telt. */
   app.post('/api/rtfos/winkel/artikelen', officeAuth,
-    (req, res) => veilig(res, () => rtfos.winkel.etalage()));
+    (req, res) => veilig(res, () => rtfos.winkel.etalage(true)));
   app.post('/api/rtfos/winkel/artikel/zet', officeAuth,
     (req, res) => veilig(res, () => rtfos.winkel.artikelZet(req.body, kern.boardroomWie && kern.boardroomWie(req))));
   app.post('/api/rtfos/winkel/bestellingen', officeAuth,
@@ -140,6 +142,7 @@ module.exports = (kern) => {
     (req, res) => veilig(res, () => rtfos.winkel.standZet(req.body, kern.boardroomWie && kern.boardroomWie(req))));
 
   require('./portalen')({ app, auth, officeAuth, rtfos, veilig, genootschapDrager: kern.genootschapDrager });
+  require('./vrijwilligerlus')({ app, auth, officeAuth, rtfos, veilig, H, liveCodename: kern.liveCodename, accounts: kern.accounts });
   require('./opvang')({ app, auth, officeAuth, rtfos, veilig, H });
   require('./voordeur')({ app, rtfos, veilig });
 };

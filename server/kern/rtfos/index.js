@@ -10,8 +10,11 @@ module.exports = (state) => {
   const ctx = require('./basis')({ db, save, bewerkCollectie, crypto, boardroomWie, magBoardroom });
   // De schrijflaag en de kluis gaan mee op dezelfde context: elk deel schrijft
   // via dezelfde save() en versleutelt via dezelfde sleutel.
-  Object.assign(ctx, { db, save, crypto, kluis, pay, lopendePas: state.lopendePas, volgendePas: state.volgendePas });
+  Object.assign(ctx, { db, save, crypto, kluis, pay, lopendePas: state.lopendePas, volgendePas: state.volgendePas,
+    // het opgeslagen bericht aan een account; komt het niet aan, dan staat de handeling nog wel
+    meld: (key, note) => { try { if (key && state.meldLid) state.meldLid(key, note); } catch (e) { /* zie hierboven */ } } });
 
+  ctx.codekoppeling = require('../codekoppel')({ db, save });
   const steden = require('./steden')(ctx);
   const partners = require('./partners')(ctx);
   const projecten = require('./projecten')(ctx);
@@ -85,6 +88,9 @@ module.exports = (state) => {
 
   const vrijwilligerportaal = require('./vrijwilligerportaal')(ctx);
   const deelnemerportaal = require('./deelnemerportaal')(ctx, { toestemmingWegDirect: casus.toestemmingWegDirect });
+  ctx.casusBericht = require('./casusbericht')(ctx, { zichtbaar: deelnemerportaal.OPEN_STAPPEN, UITLEG: deelnemerportaal.UITLEG });
+  // een gemeld aanbod in de wachtrij van het kantoor
+  require('../moderatie-bronnen').inschrijven(db, state.meldLid).set('ruil', ruil.bron);
   const publiek = require('./publiek')(ctx);
   /* De laatste twee ingangen: de medewerker die op pad is (alleen wat aan hem
      is toegewezen) en de gever (alleen zijn eigen giften). Beide leunen op iets
@@ -101,7 +107,7 @@ module.exports = (state) => {
 
   return { rtfos: {
     ik, auditlog,
-    codekoppeling: require('../codekoppel')({ db, save }),
+    codekoppeling: ctx.codekoppeling,
     boom: steden.boom, stad: steden.stad, stadMaak: steden.stadMaak, stadStatus: steden.stadStatus,
     vlagZet: steden.vlagZet, limietZet: steden.limietZet, zetelZet: steden.zetelZet,
     zetelWeg: steden.zetelWeg, kernteamZet: steden.kernteamZet,
@@ -110,6 +116,7 @@ module.exports = (state) => {
     netwerk, inkoop, uitwisseling, campagnes, koppeling,
     bestuur, beleid, jaarverslag, risico, herkomst, meldcode, beschermzaak, opvang,
     vrijwilligerportaal, deelnemerportaal, publiek,
+    ...require('./vergeet')({ gift, ruil, winkel, aanmelding: vrijwilligerportaal.aanmelding }), hulpvraagRonde: () => ctx.casusBericht.ronde(),
     veld, donateur, codeRoteren: require('./coderoteer')(ctx, { partners, gemeente, ondernemers }),
     VLAGGEN: ctx.VLAGGEN, ROLLEN: ctx.ROLLEN
   } };

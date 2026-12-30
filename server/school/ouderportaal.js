@@ -18,7 +18,7 @@ module.exports = (sctx) => {
   const T = (sch) => { if (!sch.toestemmingen) sch.toestemmingen = []; return sch.toestemmingen; };
   const A = (sch) => { if (!sch.afspraken) sch.afspraken = []; return sch.afspraken; };
   const openBedrag = (f) => Math.max(0, f.centen - (f.betaald || 0) + (f.terugbetaald || 0));
-  const mijnSleutels = (s) => Object.values(s.g.profielen || {}).map(p => leerlingSleutel(s.g.code, p.id));
+  const mijnSleutels = (s) => s.mijnIds.map(id => leerlingSleutel(s.g.code, id));
 
   /* ---------- toestemmingsformulieren ---------- */
   router.post('/school/toestemming/vraag', (req, res) => {
@@ -38,7 +38,7 @@ module.exports = (sctx) => {
 
   router.post('/school/toestemming/antwoord', (req, res) => {
     const s = gezinSessie(req, res); if (!s) return;
-    if (!s.beheerder) return res.status(403).json({ error: 'Toestemming geeft een ouder of verzorger.' });
+    if (!s.beslist) return res.status(403).json({ error: 'Toestemming geeft een ouder of verzorger.' });
     let gevonden = null, school = null;
     for (const sch of Object.values(S())) { const t = T(sch).find(x => x.id === String(req.body.toestemmingId || '')); if (t) { gevonden = t; school = sch; break; } }
     if (!gevonden) return res.status(404).json({ error: 'Die vraag kennen we niet.' });
@@ -93,7 +93,7 @@ module.exports = (sctx) => {
 
   router.post('/school/afspraak/boek', (req, res) => {
     const s = gezinSessie(req, res); if (!s) return;
-    if (!s.beheerder) return res.status(403).json({ error: 'Een afspraak met de leraar maakt een ouder of verzorger.' });
+    if (!s.beslist) return res.status(403).json({ error: 'Een afspraak met de leraar maakt een ouder of verzorger.' });
     let moment = null, school = null;
     for (const sch of Object.values(S())) { const m = A(sch).find(x => x.id === String(req.body.momentId || '')); if (m) { moment = m; school = sch; break; } }
     if (!moment) return res.status(404).json({ error: 'Dat moment kennen we niet.' });

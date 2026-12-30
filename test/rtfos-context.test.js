@@ -84,6 +84,12 @@ function bouwContext() {
      bovenaan; gezet in opzet/kernlaag7.js). gift-maand.js leest ze LUI en
      controleert zelf of ze er zijn. */
   ctx.lopendePas = () => false;
+  /* De berichten (30 december 2026), ook in kern/rtfos/index.js gezet en lui gelezen: het
+     bericht aan een account, de koppeling van een code aan een account, en wie er iets hoort
+     over een hulpvraag. */
+  ctx.meld = () => {};
+  ctx.codekoppeling = { sleutelVan: () => null, sleutelBijDossier: () => null };
+  ctx.casusBericht = { nieuweStand() {}, nieuweStap() {}, ingetrokken() {}, ronde: () => ({ gedaan: 0 }) };
   ctx.volgendePas = () => null;
   return ctx;
 }

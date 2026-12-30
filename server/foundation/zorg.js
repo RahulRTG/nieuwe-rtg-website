@@ -97,10 +97,13 @@ router.post('/gezin/oppasinfo', (req, res) => {
    helper komt laat op de context (foundation/gasten/gezinsagenda.js wordt na
    deze module gemount), dus hij wordt bij het wissen opgehaald en niet bij het
    laden -- en ontbreekt hij, dan gaat het wissen niet door. */
-function wisGezin(g) {
+function wisGezin(g, { alles } = {}) {
   if (typeof ctx.wisGezinsagenda !== 'function') throw new Error('gezinsagenda-wisser ontbreekt');
   ctx.wisGezinsagenda(g.code);
-  delete G()[g.code]; save();
+  // wat van een 18-jarige met een eigen account is, blijft (./gezinachttien.js)
+  const blijft = !alles && ctx.houdZelfstandig ? ctx.houdZelfstandig(g) : null;
+  if (blijft) G()[g.code] = blijft; else delete G()[g.code];
+  save();
   /* foto's bij schoolwerk gaan mee zodra het wissen vaststaat, in een eigen beurt: de opslag van beelden laat op
      zich wachten, en dan is dit verzoek al klaar. Lukt het niet, dan bij de volgende ronde van de bewaarveger. */
   const beelden = ctx.bijlageBrug && ctx.bijlageBrug.veeg, ruim = () => klokbeurt('schoolbijlagen', beelden);

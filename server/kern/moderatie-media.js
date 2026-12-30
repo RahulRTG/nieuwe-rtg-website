@@ -27,7 +27,7 @@ module.exports = ({ db, save, bericht, keyVanCodenaam, nu, kort }) => {
         const it = b.item(id);
         uit.push({ soort, naam: b.naam + (it && it.zone ? ' \u00b7 ' + it.zone : ''), id, persoon: !!b.persoon, weg: !it,
           codenaam: it ? it.codenaam : null, tekst: kort(it ? it.tekst : 'Bestaat niet meer.'), melders: new Set(ms.map(m => m.van)).size,
-          redenen: ms.map(m => m.reden).filter(Boolean).slice(0, 5), verborgen: false,
+          redenen: ms.map(m => m.reden).filter(Boolean).slice(0, 5), verborgen: !!(it && it.verborgen),
           sinds: ms.map(m => m.at).sort()[0], eerderBesluit: null });
       }
     }
@@ -66,7 +66,8 @@ module.exports = ({ db, save, bericht, keyVanCodenaam, nu, kort }) => {
       link: bezwaarLink(b.scherm, soort, id) });
     for (const van of new Set(ms.map(m => m.van))) {
       let k = null;
-      try { k = keyVanCodenaam ? await keyVanCodenaam(van) : null; } catch (e) { /* onbekend, dan is er niemand om te berichten */ }
+      if (b.melderKey) k = { key: b.melderKey({ van }) }; // deze bron kent haar melders op sleutel
+      else try { k = keyVanCodenaam ? await keyVanCodenaam(van) : null; } catch (e) { /* onbekend, dan is er niemand om te berichten */ }
       if (k && k.key) bericht(k.key, { title: 'Uw melding is bekeken', link: b.scherm, body: 'Een medewerker van RTG heeft uw melding in ' + b.naam + ' bekeken. ' +
         (b.persoon ? 'Zij is afgehandeld.' : weg ? 'Het is weggehaald.' : 'Het blijft staan.') });
     }

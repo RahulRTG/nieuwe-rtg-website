@@ -99,6 +99,9 @@ module.exports = ({ G, save, nu, heeftGezinscode, wisGezin }) => {
       aangekondigd++;
       if (g.eigenaar && g.eigenaar.userId != null && typeof meldLid === 'function') {
         try {
+          for (const p of Object.values(g.profielen || {})) if (p.zelfstandig && p.account && p.account.userId !== g.eigenaar.userId)
+            meldLid('user-' + p.account.userId, { icon: 'pas', title: 'Uw profiel in FoundationOS',
+              body: 'Uw profiel is een jaar niet gebruikt. Over ' + AANKONDIGING_DAGEN + ' dagen kan het worden gewist. Open Mijn gezin om het te bewaren.' });
           if (meldLid('user-' + g.eigenaar.userId, { icon: 'pas', title: 'Uw gezin in FoundationOS',
             body: 'Uw gezin is een jaar niet gebruikt. Over ' + AANKONDIGING_DAGEN + ' dagen kan het worden gewist. Open Mijn gezin om het te bewaren.' })) bericht++;
         } catch (e) { /* het bericht is een extra; de stempel staat */ }
@@ -114,7 +117,7 @@ module.exports = ({ G, save, nu, heeftGezinscode, wisGezin }) => {
   function veeg({ echt } = {}) {
     const t = ms(nu());
     const rijpe = Object.values(G()).filter(g => rijp(g, t));
-    if (echt) for (const g of rijpe) wisGezin(g);
+    if (echt) for (const g of rijpe) wisGezin(g, { alles: true });
     return { echt: !!echt, gewist: echt ? rijpe.length : 0, zouWissen: rijpe.length, rapport: rapport() };
   }
 

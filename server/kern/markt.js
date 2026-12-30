@@ -155,14 +155,18 @@ function maakMarkt({ db, save, crypto, anthropic, schoon, notify, notifySupplier
   const ctx = { save, notify, notifySupplier, haversine, betaalWaarheid,
     store, kijk, nu, clip, pk, zichtbaar, vind };
   const { reageer, antwoord, postvak, chatOpen, chatPub, dealVoorstel, dealHier, dealBetaal } = require('./markt/handel')(ctx);
-  const { meld, blokkeer, deblokkeer, aiHelp } = require('./markt/toezicht')({ save, anthropic, store, nu, clip, pk, vind });
+  // een gemelde advertentie in de wachtrij van het kantoor
+  let gezinKey = () => null;
+  const toezicht = require('./markt/bron')({ kijk, vind, pk, notify, notifySupplier, gezinKey: code => gezinKey(code) });
+  require('./moderatie-bronnen').inschrijven(db, notify).set('markt', toezicht.bron);
+  const { meld, blokkeer, deblokkeer, aiHelp } = require('./markt/toezicht')({ verborgen: toezicht.verborgen, save, anthropic, store, nu, clip, pk, vind });
 
   return {
     CATEGORIEEN, STATEN, LEVERING,
     plaats, lijst, detail, vind, mijn, zetStatus: zetAdvertentiestatus, verwijder,
     reageer, antwoord, postvak, chatOpen, chatPub,
     dealVoorstel, dealHier, dealBetaal,
-    meld, blokkeer, deblokkeer, aiHelp,
+    meld, blokkeer, deblokkeer, aiHelp, setGezinKey: fn => { gezinKey = fn; },
     // hulp voor routes/tests
     _pk: pk
   };

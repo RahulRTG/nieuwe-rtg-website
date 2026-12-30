@@ -2,6 +2,7 @@
    AI-hulp (prijsadvies, veiligheidsscan, nette beschrijving). Krijgt de
    gedeelde context een keer bij het opstarten vanuit kern/markt.js. */
 const { CATEGORIEEN, STATEN, RICHTPRIJS, STAAT_FACTOR, SCAM_WOORDEN, CONTACT_BUITEN } = require('./regels');
+const { advertentieOpenbaar } = require('./openbaar');
 const { isAiVrij, werkkaart } = require('../../lib/ai-vrij');
 module.exports = (ctx) => {
   const { save, anthropic, store, nu, clip, pk, vind } = ctx;
@@ -12,11 +13,15 @@ module.exports = (ctx) => {
     if (pk(ad.verkoper) === pk(melder)) return { error: 'Je kunt je eigen advertentie niet melden.', status: 400 };
     ad.melders = ad.melders || [];
     const k = pk(melder);
-    if (!ad.melders.includes(k)) ad.melders.push(k);
+    const nieuw = !ad.melders.includes(k), was = advertentieOpenbaar(ad);
+    if (nieuw) ad.melders.push(k);
     ad.meldRedenen = ad.meldRedenen || [];
-    if (reden) ad.meldRedenen.push({ reden: clip(reden, 200), at: nu() });
+    // `van` voor de uitkomst (./bron.js); een tweede tik van dezelfde melder is geen tweede melding
+    if (nieuw) ad.meldRedenen.push({ van: k, reden: clip(reden, 200), at: nu() });
+    const verborgen = !advertentieOpenbaar(ad);
+    if (was && verborgen && ctx.verborgen) ctx.verborgen(ad);
     save();
-    return { ok: true, verborgen: ad.melders.length >= 3 };
+    return { ok: true, verborgen };
   }
   function blokkeer(partij, doelSoort, doelId) {
     const m = store();

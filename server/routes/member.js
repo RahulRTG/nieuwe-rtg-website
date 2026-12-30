@@ -28,6 +28,7 @@ module.exports = (kern, aanvraagPrivacy) => {
   // ---- de submodules: elk een eigen, behapbaar domein ----
   // De RTF-gezinskoppeling (oppas/familie aan een gezin, kanaal, berichten).
   require('./member/gezin')(kern);
+  require('./member/gezin-achttien')(kern);
   // Betalen: facturen (provider + 30% RTF-afdracht), munten, PDF-facturen.
   require('./member/betalen')(kern);
   // Het partner- en bedrijvenkanaal: niet-leden-boekingen, partner-aanvraag, winkel.

@@ -66,7 +66,7 @@ module.exports = (sctx) => {
   router.post('/school/planner', (req, res) => {
     const s = gezinSessie(req, res); if (!s) return;
     if (s.p.rol === 'gast') return res.status(403).json({ error: 'Schoolzaken zijn van het gezin zelf.' });
-    const mijnIds = s.beheerder ? Object.keys(s.g.profielen) : [s.p.id];
+    const mijnIds = s.mijnIds;
     const start = Date.now();
     const van = dagStr(start), tot = dagStr(start + 13 * DAG);
     const perDag = {};

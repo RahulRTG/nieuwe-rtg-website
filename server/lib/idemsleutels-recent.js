@@ -51,6 +51,8 @@ const SLEUTELS = Object.assign({},
   /* Het marketingteam van een zaak (MARKETING.md). */
   require('./idemsleutels-marketing').SLEUTELS,
   /* Mall, zakelijk inkopen en verblijf: de lussen van december 2026. */
-  require('./idemsleutels-mallverblijf').SLEUTELS);
+  require('./idemsleutels-mallverblijf').SLEUTELS,
+  /* De lussen van de RTFoundation: 18 worden, vrijwilliger, opvang, gift, meldingen. */
+  require('./idemsleutels-foundationlus').SLEUTELS);
 
 module.exports = { SLEUTELS };

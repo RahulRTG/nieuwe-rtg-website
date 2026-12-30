@@ -169,7 +169,8 @@ function toonPartner(r) {
         : '<div class="leeg">Nog geen projecten aan uw stichting gekoppeld.</div>') + '</div>' +
     '<div class="kaart"><div class="sec">Uw dossier bij RTF</div>' +
       (p.documenten.length ? p.documenten.map(d => '<div class="lijnrij"><span class="naam">' + esc(d.naam) + '</span><span class="pil">' + esc(d.soort) + '</span></div>').join('')
-        : '<div class="leeg">Er staan nog geen documenten in uw dossier.</div>') + '</div>';
+        : '<div class="leeg">Er staan nog geen documenten in uw dossier.</div>') + '</div><div id="opvang"></div>';
+  toonOpvang(String($('#code').value || '').trim().toUpperCase()); // os-portaal-opvang.js
 }
 
 function toonGemeente(r) {
@@ -237,6 +238,7 @@ function toonOndernemer(r) {
 $('#open').addEventListener('click', open);
 $('#code').addEventListener('keydown', e => { if (e.key === 'Enter') open(); });
 </script>
+<script src="os-portaal-opvang.js"></script>
 <script src="/shared/deelmenu.js" defer></script>
 <script src="/shared/metgezel.js" defer></script>
 <script src="/shared/basis.js" defer></script>

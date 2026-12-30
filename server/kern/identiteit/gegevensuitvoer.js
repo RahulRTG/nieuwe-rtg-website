@@ -39,14 +39,14 @@ const ONTBREEKT = [
   'Uw projecten met anderen in Leren, en de gesprekken die Rahul met de Rahul van een vriend voerde.',
   'Uw loopbaan in Mijn loopbaan. Die downloadt u daar zelf.',
   'Waar u met RTG iD inlogde, en wie dat namens u mocht. Dat leest u in RTG iD zelf.',
-  'Uw reisverzekering en wat u uw verzekeraar vroeg, en uw maandgift aan de RTFoundation.',
+  'Uw reisverzekering en wat u uw verzekeraar vroeg.',
   'Uw ritten, de tickets die u liet lezen, en wat u invulde voor een gezamenlijke reis.',
   'Waar u bent aangemeld, uw toestellen, en waarvoor RTG u zelf post mag sturen.',
   'In welke werkruimtes van Werk OS u staat, en wat u daar deed. Dat is het dossier van die organisatie; vraag het daar.'
 ];
 
 module.exports = function maakGegevensuitvoer({ db, stateFor, myApplications, handelingsspoor, commGast, ordersVanKlant,
-  lidBoard, lidBoardLog, lidBoardLogKeten, gezinVan, zaakpost, codenaamVan, zaaknaamVan, prijsmeldingen, mallBestellingenVan, zakelijkeAankopenVan }) {
+  lidBoard, lidBoardLog, lidBoardLogKeten, gezinVan, foundationVan, zaakpost, codenaamVan, zaaknaamVan, prijsmeldingen, mallBestellingenVan, zakelijkeAankopenVan }) {
   const eigenAantekeningen = require('./eigenuitvoer')({ opslag: () => db.data });
 
   /* Van welke zaken wil dit lid post, sinds wanneer, en welke zette hij weer uit
@@ -88,7 +88,9 @@ module.exports = function maakGegevensuitvoer({ db, stateFor, myApplications, ha
       eigenAantekeningen: eigenAantekeningen(key),
       prijsmeldingen: prijsmeldingen ? prijsmeldingen.lijst({ key }) : [],
       // het gezin aan dit account (foundation/gezinseigenaar.js): profielen en codenamen
-      foundationGezin: eigenGezin && eigenGezin.gezin ? eigenGezin : null,
+      foundationGezin: eigenGezin && (eigenGezin.gezin || eigenGezin.eigenIngang) ? eigenGezin : null,
+      // vrijwilligerswerk en giften bij de RTFoundation (kern/rtfos/vergeet.js)
+      foundation: foundationVan ? foundationVan(key, codenaamVan(sessie)) : null,
       /* Uw boardroom hoort in dit dossier. Die knoppen bepalen of uw locatie
          gedeeld wordt, of uw paspoort opvraagbaar is en of u vindbaar bent:
          dat is niet zomaar een voorkeur, dat is de instelling waarmee u uw

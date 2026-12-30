@@ -4,6 +4,7 @@
    sollicitant in de app zijn eigen sollicitaties met live status terugziet.
    Gemount vanuit foundation.js op de gedeelde context. */
 const { isOpen, houdOpen } = require('../kern/sollicitatiestand');
+const { zelfstandig } = require('../lib/leeftijd');
 module.exports = (ctx) => {
   const { router, db, save, nu, G, profielVan, familieVan, isGast, ensureCodenaam, rtfHandle, isBeschermd, groepVan, gezinstoken } = ctx;
 
@@ -17,7 +18,7 @@ module.exports = (ctx) => {
     if (!isGast(p)) ensureCodenaam(p);
     const h = gezinstoken?.zoek(g, token);
     const authenticatie = h?.p === p ? h.authenticatie : null;
-    return { g, p, authenticatie, gast: isGast(p), handle: rtfHandle(g.code, p.id), codenaam: p.codenaam, kind: p.rol === 'kind', beschermd: isBeschermd(p), groep: groepVan(p), beheerder: p.rol === 'beheerder' };
+    return { g, p, authenticatie, gast: isGast(p), handle: rtfHandle(g.code, p.id), codenaam: p.codenaam, kind: p.rol === 'kind' && !zelfstandig(p), beschermd: isBeschermd(p), groep: groepVan(p), beheerder: p.rol === 'beheerder' };
   }
   const vindBij = (x) => ((db.data.applications && db.data.applications[x.supplierCode]) || []).find(y => y.id === x.appId);
   function bewaarSollicitatie(code, profielId, ref) {

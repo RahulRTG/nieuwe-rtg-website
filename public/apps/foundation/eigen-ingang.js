@@ -1,0 +1,83 @@
+/* 18 GEWORDEN: DE EIGEN INGANG (server: foundation/gezinachttien.js).
+
+   Twee kanten van dezelfde stap, in het venster van eigen-gezin.js. De ouder opent het
+   profiel niet meer en maakt een eenmalige link. De jongvolwassene opent die link, of kiest
+   de knop in Mijn kring op een toestel waar hij nog is ingelogd, en beslist met het eigen
+   account wat meegaat. Het geheim staat achter het hekje: dat deel gaat nooit naar een
+   server of logboek, en het verdwijnt uit het adres zodra het gelezen is. */
+(function () {
+  'use strict';
+  var $ = function (s) { return document.querySelector(s); };
+  function el(soort, klas, tekst) { var e = document.createElement(soort); if (klas) e.className = klas; if (tekst) e.textContent = tekst; return e; }
+  function lid() { try { return localStorage.getItem('rtg_member_token'); } catch (e) { return null; } }
+  function vraag(pad, body) {
+    return fetch('/api/rtf/eigen-ingang/' + pad, { method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + lid() }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) {
+        if (!r.ok) { var e = new Error(d.error || 'Er ging iets mis.'); e.status = r.status; e.hoe = d.hoe; throw e; }
+        return d;
+      }); });
+  }
+
+  /* De ouder: geen knop om te openen, wel de link om door te geven. */
+  function voorOuder(lijst, p, _, fout) {
+    if (p.heeftIngang) { lijst.appendChild(el('p', 'mini', p.naam + ' heeft een eigen ingang.')); return; }
+    var vak = el('div'), knop = el('button', 'knop grijs', 'Eigen ingang voor ' + p.naam);
+    vak.appendChild(el('p', 'mini', p.naam + ' is 18 of ouder. U opent dit profiel niet meer. Geef de eigen ingang door.'));
+    vak.appendChild(knop); lijst.appendChild(vak);
+    knop.addEventListener('click', function () {
+      fout(''); knop.disabled = true;
+      vraag('uitnodig', { profielId: p.id }).then(function (d) {
+        var veld = el('input', 'veld'); veld.readOnly = true; veld.setAttribute('aria-label', 'Link voor ' + p.naam);
+        veld.value = location.origin + '/apps/foundation/index.html#ingang=' + d.uitnodiging;
+        vak.appendChild(veld);
+        vak.appendChild(el('p', 'mini', 'Stuur deze link naar ' + p.naam + '. Hij werkt een keer, zeven dagen lang, en alleen met het eigen gecontroleerde account van ' + p.naam + '.'));
+        knop.hidden = true; veld.focus(); veld.select();
+      }).catch(function (e) { knop.disabled = false; fout(e.message); });
+    });
+  }
+
+  function toon(dlg, bewijs, naarInlog, openSessie, fout) {
+    if (!lid()) { naarInlog(); $('#aSub').appendChild(el('span', '', ' Open daarna deze link opnieuw.')); return; }
+    try { if (!dlg.open) dlg.showModal(); } catch (e) {}
+    ['#aMaak', '#aMee', '#aProfielen', '#aKind', '#aDoe', '#aIngang'].forEach(function (s) { $(s).hidden = true; });
+    $('#aTitel').textContent = 'Uw eigen ingang'; $('#aSub').textContent = ''; fout('');
+    vraag('bekijk', bewijs).then(function (d) {
+      $('#aSub').textContent = 'U bent 18, ' + d.naam + '. Dit profiel is van u. Kies wat u wilt houden.';
+      var lijst = $('#aILijst'); lijst.textContent = '';
+      d.stukken.filter(function (s) { return s.aantal; }).forEach(function (s) {
+        var rij = el('div'), l = el('label', 'mini'), v = el('input');
+        v.type = 'checkbox'; v.checked = true; v.dataset.stuk = s.id;
+        l.appendChild(v); l.appendChild(document.createTextNode(' ' + s.naam)); rij.appendChild(l); lijst.appendChild(rij);
+      });
+      if (!lijst.firstChild) lijst.appendChild(el('p', 'mini', 'Er staat nog niets waar u over hoeft te kiezen.'));
+      $('#aIUitleg').textContent = 'Wat u uitvinkt, wordt gewist en komt niet terug. Uw schoolgegevens en leerdossier blijven staan. ' +
+        'Uw ouders openen dit profiel niet meer. U blijft op het gezinsbord staan. Overal waar dit profiel nog open staat, wordt u uitgelogd.';
+      $('#aIngang').hidden = false;
+      $('#aIDoe').onclick = function () {
+        var weg = [].slice.call(lijst.querySelectorAll('[data-stuk]')).filter(function (v) { return !v.checked; }).map(function (v) { return v.dataset.stuk; });
+        $('#aIDoe').disabled = true; fout('');
+        vraag('kies', Object.assign({ akkoord: true, wissen: weg }, bewijs)).then(function () { return openSessie(null); })
+          .catch(function (e) { $('#aIDoe').disabled = false; fout(e.message); });
+      };
+    }).catch(function (e) {
+      if (e.status === 401) return naarInlog();
+      fout(e.message);
+      if (e.hoe === 'paspoort') { var a = el('a', '', 'Naar RTG iD'); a.href = '/apps/rtgid.html'; $('#aSub').appendChild(a); }
+    });
+  }
+
+  function start(dlg, naarInlog, laad, openSessie, fout) {
+    var eigen = $('#rtfIngang');
+    if (eigen) eigen.addEventListener('click', function () {
+      var s = window.Sessie.huidig() || {};
+      toon(dlg, { code: s.code, token: s.token }, naarInlog, openSessie, fout);
+    });
+    var m = /^#ingang=([A-Z0-9]{6}\.[A-Za-z0-9_-]{30,60})$/.exec(location.hash);
+    if (!m) return false;
+    history.replaceState(null, '', location.pathname);
+    toon(dlg, { uitnodiging: m[1] }, naarInlog, openSessie, fout);
+    return true;
+  }
+  window.RTGEigenIngang = { voorOuder: voorOuder, start: start };
+})();

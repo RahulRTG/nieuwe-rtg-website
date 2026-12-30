@@ -10,6 +10,7 @@ module.exports = ({ opCode, NIETS_KLAAR }) => {
       plek_aangevraagd: 'Een opvangplek is aangevraagd. Die is nog niet bevestigd.',
       plek_bevestigd: 'De opvangaanbieder heeft een plek bevestigd.',
       aangekomen: 'De aankomst bij de opvang is bevestigd.',
+      afgerond: 'De opvang is afgerond.',
       vervolg_gepland: 'De volgende stap na de opvang is gepland.',
       alternatief_nodig: 'Deze plek lukte niet. De begeleider zoekt een alternatief.'
     };

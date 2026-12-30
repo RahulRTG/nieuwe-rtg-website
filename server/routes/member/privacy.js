@@ -16,6 +16,7 @@ module.exports = (kern, aanvraagPrivacy) => {
   const { wisLid } = maakVergeten(kern, aanvraagPrivacy);
   const { uitvoerVan } = maakGegevensuitvoer({ db, stateFor, myApplications, handelingsspoor, commGast, ordersVanKlant,
     lidBoard, lidBoardLog, lidBoardLogKeten, gezinVan: (accountId) => kern.rtf.eigenGezin(accountId),
+    foundationVan: (key, codenaam) => kern.rtf.uitvoerVan(key, codenaam),
     zaakpost: require('../../kern/marketing/aanmelding')({ db, save }), codenaamVan: liveCodename,
     zaaknaamVan: (code) => { const z = findSupplier(code); return z ? z.name : null; },
     zakelijkeAankopenVan: (key) => kern.aankoop.mijn(key, 5000).aankopen,

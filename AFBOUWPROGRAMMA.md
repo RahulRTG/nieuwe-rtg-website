@@ -106,6 +106,13 @@ opnieuw beoordelen. CURE: schuldreductie is deze gereproduceerde race;
 consolidatie gebruikt de bestaande reparatie van de hoofdopdracht; retirement
 vervangt uitsluitend de dubbele reparatie, geen functionaliteit of bewijseis.
 
+De volledige voorbereiding op 46fb21e22 bevestigde alle 18 broncontroles en
+842 van 843 registertoetsen, inclusief de herstelde Slotsuite-onderbreking.
+De enige resterende afwijking was de bronhash in EXPERIENCEWERKT na de wijziging
+aan de procescode. Het bestaande Experience-script leidt die opnieuw af;
+status, dekking en appkwalificatie worden daardoor niet opgewaardeerd. De
+opvolgende kandidaat vereist opnieuw volledige voorbereiding en CI.
+
 ## RTG ONE: architectuurdossier en expliciete routerhandelingen — 30 december 2026
 
 Eigenaarsopdracht: bouw de volledige RTG ONE-schets met alle vijftien hervormingen

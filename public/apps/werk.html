@@ -45,6 +45,10 @@
         <p class="stil wk-mt50">Snelle acties: <span id="wActies"></span></p>
         <section aria-label="Beschikbare werkcommando's"><h3>Met bevestiging uitvoeren</h3><div id="wCommandos"></div></section>
       </div>
+      <div class="kaart" id="wMijnKaart" hidden>
+        <div class="kop">Waar was ik gebleven</div>
+        <div id="wMijn"></div>
+      </div>
       <div class="ds-werkos-overzicht" id="wBlokken"></div>
       </article><article class="wk-view wk-attention"><div class="wk-ey">AANDACHT</div><h2>Wat vraagt aandacht?</h2>
       <div class="kaart">
@@ -70,6 +74,7 @@
         <div class="kop">Directiebeeld</div>
         <div id="wBeeld"></div>
         <p class="stil wk-mt40" id="wBeeldLet"></p>
+        <div id="wConcern"></div>
       </div>
       <section class="wk-rule"><i></i><p><b>Bevoegdheden blijven leidend</b><small>Rollen, werkruimtegrenzen, menselijke productie-goedkeuring en eerlijk niet-gemeten.</small></p></section></article>
     </section>
@@ -90,6 +95,8 @@
             <option value="recht">Contracten</option>
             <option value="besluit">Besluiten</option>
             <option value="uitgaven">Uitgaven</option>
+            <option value="besparing">BankingOS: besparing en afrekening</option>
+            <option value="samenhang">Samenhang en geschiedenis</option>
           </select>
         </div>
         <div class="rij wk-mt60" id="mZoekRij" hidden>
@@ -106,7 +113,7 @@
         <div class="kop">Wat aandacht vraagt</div>
         <div id="mExtra"></div>
       </div>
-      <div id="mActie"></div>
+      <div id="mActie" class="ds-werkos-vak"></div>
     </section>
     <section id="vPeople" class="wk-people" aria-label="Human Enterprise" hidden><article class="wk-human"><header><span>MEDEWERKERS · INWERKEN</span><em id="wkPeopleCount">LADEN…</em></header><div class="wk-humanhead"><div><div class="wk-humanmark">◌</div><h1>De organisatie vormt<br>zich rond de mens.</h1><p>Onboarding verbindt bedoeling, vermogen, bevoegdheid, relaties en welzijn. Gemeten werk wordt nooit handmatig afgevinkt.</p></div><div class="wk-orbit"><i>H<small>UNIVERSE</small></i><span class="s-pls3o">Purpose<b aria-label="Niet gemeten">&mdash;</b></span><span class="s-pls3p">Capability<b aria-label="Niet gemeten">&mdash;</b></span><span class="s-pls3q">Bevoegdheden<b aria-label="Niet gemeten">&mdash;</b></span><span class="s-pls3r">Network<b aria-label="Niet gemeten">&mdash;</b></span><span class="s-pls3s">Wellbeing<b aria-label="Niet gemeten">&mdash;</b></span></div></div><nav class="wk-human-nav"><button class="actief" data-human="journey">Inwerken</button><button data-human="worlds">Aanpak</button><button data-human="authority">Bevoegdheden</button><button data-human="growth">Eerste 90 dagen</button></nav><section data-human-panel="journey"><div class="wk-person-select"><span>MEDEWERKERS</span><select id="wkPerson" aria-label="Medewerker"></select></div><div id="wkOnboarding" class="wk-onboarding"></div></section><section data-human-panel="worlds" hidden><div class="wk-worldcards"><button data-onboard-world="fast"><span>FAST START</span><strong>21 dagen</strong><p>Snel zelfstandig, intensievere begeleiding en meer vroege controlemomenten.</p><small>Teamimpact hoog · autonomie vroeg</small></button><button class="actief" data-onboard-world="balanced"><span>BALANCED START</span><strong>45 dagen</strong><p>Verantwoordelijkheid groeit mee met werkelijk bewijs en persoonlijke rust.</p><small>Teamimpact gezond · aanbevolen</small></button><button data-onboard-world="deep"><span>DEEP FOUNDATION</span><strong>90 dagen</strong><p>Eerst context, relaties en oefensituaties; daarna brede zelfstandigheid.</p><small>Risico minimaal · autonomie later</small></button></div><aside class="wk-world-note"><span>VOORBEELD VAN EEN AANPAK</span><p id="wkWorldAdvice">Voorbeeld van een opbouw in stappen. Kies samen met de medewerker; bevoegdheid volgt pas na bevestigd bewijs.</p></aside></section><section data-human-panel="authority" hidden><div class="wk-permission-flow"><header><span>BEVOEGDHEDEN IN STAPPEN</span><em>OP HET JUISTE MOMENT</em></header><div><i>01</i><p><b>Basisrechten</b><small>Actief vanaf eerste werkdag</small></p><em>CONTROLE NODIG</em></div><div><i>02</i><p><b>Operationele bevoegdheid</b><small>Na instructie en praktijksimulatie</small></p><em>VOORBEREID</em></div><div><i>03</i><p><b>Tijdelijk projectrecht</b><small>Alleen zolang het resultaat dit nodig heeft</small></p><em>MENS AKKOORD</em></div><div><i>04</i><p><b>Automatisch intrekken</b><small>Bij einde project, rol of dienstverband</small></p><em>BELEID</em></div></div></section><section data-human-panel="growth" hidden><div class="wk-days"><header><div><span>DE EERSTE 90 DAGEN</span><h2>Van welkom naar meesterschap.</h2></div><b>Dag 01 <small>van 90</small></b></header><div class="wk-dayline"><i class="s-m1xl2u"></i><i class="s-18dwphg"></i><i class="s-18dwrsz"></i><i class="s-18dwu2s"></i></div><div class="wk-daystages"><span>Welkom<small>relaties & veiligheid</small></span><span>Meedoen<small>werk met begeleiding</small></span><span>Zelfstandig<small>bewijs & bevoegdheid</small></span><span>Meesterschap<small>reflectie & volgende groei</small></span></div><section><b>Knowledge Flight Simulator</b><p>Oefen een boze gast, privacyverzoek, leveranciersuitval of veiligheidsincident voordat echte bevoegdheid wordt vrijgegeven.</p><button id="wkSimulation">Start veilige simulatie →</button></section></div></section></article><article class="wk-human-side"><header><span>BEGELEIDING</span><em>GEEN VERGADERDRUKTE</em></header><h2>De juiste mensen,<br>op het juiste moment.</h2><div class="wk-rel"><i>M</i><p><b>Manager</b><small>verwachting en beslisruimte</small></p><em>25 min</em></div><div class="wk-rel"><i>B</i><p><b>Buddy</b><small>dagelijkse werkelijkheid</small></p><em>15 min</em></div><div class="wk-rel"><i>S</i><p><b>Safety steward</b><small>één praktijksituatie</small></p><em>20 min</em></div><section class="wk-invisible"><span>ONDERSTEUNING</span><p><i></i>Account en werkruimte</p><p><i></i>Apparatuur en toegang</p><p><i></i>Contract en payroll-overdracht</p><p><i></i>Kennis en eerste planning</p><small>Alleen uitzonderingen komen naar een mens.</small></section><section class="wk-ethics"><b>Persoonlijke grenzen</b><p>Geen verborgen persoonlijkheidsranglijst, gezondheidsafleiding of automatisch personeelsbesluit.</p></section></article></section>
     <section id="vStatus" class="wk-status" aria-label="Organisatiestand" hidden>
@@ -151,6 +158,8 @@
 <div class="melding" id="melding" role="status"></div>
 
 <script src="/apps/werk/kern.js"></script>
+<script src="/apps/werk/mijnwerk.js"></script>
+<script src="/apps/werk/concern.js"></script>
 <script src="/apps/werk/merk.js"></script>
 <script src="/apps/werk/start.js"></script>
 <script src="/apps/werk/command-catalogus.js"></script>
@@ -158,7 +167,12 @@
 <script src="/apps/werk/klant-contacten.js"></script>
 <script src="/apps/werk/contract-beheer.js"></script>
 <script src="/apps/werk/modules.js"></script>
-<script src="/apps/werk/actieregister.js"></script>
+<script src="/apps/werk/handelingen.js"></script>
+<script src="/apps/werk/handelingen-samenhang.js"></script>
+<script src="/apps/werk/samenhang.js"></script>
+<script src="/apps/werk/kiezers.js"></script>
+<script src="/apps/werk/antwoorden.js"></script>
+<script src="/apps/werk/antwoorden-samenhang.js"></script>
 <script src="/apps/werk/acties.js"></script>
 <script src="/apps/werk/uitgave-beoordeling.js"></script>
 <script src="/apps/werk/uitgaven.js"></script>
@@ -174,7 +188,11 @@
 <script src="/apps/werk/ondernemen-uren.js"></script>
 <script src="/apps/werk/ondernemen-aanpassing.js"></script>
 <script src="/apps/werk/ondernemen.js"></script>
+<script src="/apps/werk/ondernemen-grootboek.js"></script>
 <script src="/apps/werk/ondernemen-financien.js"></script>
+<script src="/apps/werk/besparing-formulieren.js"></script>
+<script src="/apps/werk/besparing-beeld.js"></script>
+<script src="/apps/werk/besparing.js"></script>
 <script src="/apps/werk/overdracht-ui.js"></script>
 <script src="/apps/werk/overdracht.js"></script>
 <script src="/apps/werk/startacties.js"></script>
@@ -189,6 +207,7 @@
 <script src="/apps/werk/praktijk-gast.js"></script>
 <script src="/apps/werk/praktijk-team.js"></script>
 <script src="/apps/werk/navigatie.js"></script>
+<script src="/apps/werk/instelling.js"></script>
 <script src="/apps/werk/app.js"></script>
 <script src="/apps/werk/status.js"></script>
 <script src="/apps/werk/regels.js"></script>

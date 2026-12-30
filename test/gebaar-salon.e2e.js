@@ -19,7 +19,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { startServer, stopHard, letOpFouten, veegDoor, laadPlaywright, browserOpties, geenBrowser } = require('./helper');
+const { startServer, stopHard, wachtOpSchil, letOpFouten, veegDoor, laadPlaywright, browserOpties, geenBrowser } = require('./helper');
 
 const pw = laadPlaywright();
 const BROWSER = process.env.RTG_CHROMIUM || undefined;
@@ -97,6 +97,9 @@ test('een veeg archiveert een post en draait terug; bewaren drukt de knop in en 
     }, reg.token);
     await page.goto(base + '/apps/salon.html', { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#main article.post.gb-rij', { timeout: 20000 });
+    /* Het wereldkader verhuist de feed nog een keer als het later komt dan de
+       posts. Meten we daarvoor, dan veegt de proef naast de post. */
+    await wachtOpSchil(page, { timeout: 20000 });
     /* De feed staat niet leeg voor een vers lid -- er staat demo-post in. Deze
        proef zoekt daarom zijn EIGEN posts op hun tekst en telt niet op een
        aantal dat van de seed afhangt. */

@@ -2,6 +2,7 @@
    (ledenprijs nooit boven de publieke prijs) en de menukaart voor het lid.
    Verbatim afgesplitst uit routes/supplier.js; alleen de routes, de helpers
    komen via het kern-object binnen. */
+const voordeel = require('../../kern/ledenvoordeel');
 module.exports = (kern) => {
   const {
     alcoholGrensVan, app, auth, crypto, db, express, findSupplier, geborenVan, i18n, ledenPrijs,
@@ -116,7 +117,7 @@ app.post('/api/supplier/menu/get', auth, (req, res) => {
   const s = findSupplier(req.body.code);
   if (!s) return res.status(404).json({ error: 'Leverancier niet gevonden.' });
   const lang = req.body.lang;
-  const menu = (s.menu || []).map(m => ({ ...m, name: i18n.localize(m.name, lang), desc: i18n.localize(m.desc, lang), cat: i18n.localize(m.cat, lang) }));
+  const menu = voordeel.aanbodVoorLid(s, s.menu || []).map(m => ({ ...m, name: i18n.localize(m.name, lang), desc: i18n.localize(m.desc, lang), cat: i18n.localize(m.cat, lang) }));
   // leeftijdsinfo voor de bestelflow: mag dit lid hier alcohol bestellen?
   const aInfo = alcoholGrensVan(s);
   const lftM = leeftijdVan(geborenVan(req.session));

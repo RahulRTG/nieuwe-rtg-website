@@ -53,6 +53,11 @@ test('Edge-menu projecteert registeracties en bewaart overige bronacties zonder 
   const menu = o.menu();
   assert.deepEqual(Array.from(menu, x => x.id), ['reis.open', 'reis.verstuur']);
 });
+test('een contextactie houdt de id die het scherm aan dezelfde handeling gaf', () => {
+  const o = omgeving(), uit = o.C([{ id: 'documents.trash', label: 'Reis openen', doe: () => assert.fail('dubbele uitvoering') }]);
+  assert.deepEqual(Array.from(uit, x => x.id), ['documents.trash', 'reis.verstuur']);
+  assert.equal(uit[0].doe(), true); assert.deepEqual(o.gedaan, ['reis.open']);
+});
 test('oude acties voeren niets uit na werkstuk-, actor- of declaratieverandering', () => {
   for (const wijzig of [o => o.context('reis.b'), o => o.actor('actor-b'), o => o.declareer('reis.open', 'Reis openen')]) {
     const o = omgeving(), oud = o.C([])[0]; wijzig(o);

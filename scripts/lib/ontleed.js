@@ -114,24 +114,28 @@ function eersteElement(html, naam) {
    iets van klassen hoeft te weten -- en zonder dat er weer een patroon over
    hele HTML gaat lopen. */
 function elementen(html, namen, max, mag) {
+  return elementenMetTag(html, namen, max, mag).map((x) => x.tekst);
+}
+/* Dezelfde lezing, met de openingstag erbij (voor het id van een knop). */
+function elementenMetTag(html, namen, max, mag) {
   const zoek = new Set(namen);
   const uit = [];
-  let start = -1, open = null, diepte = 0;
+  let start = -1, open = null, diepte = 0, begin = '';
   loop(String(html || ''), () => {}, (tag, sluit, rauw, eind) => {
     if (uit.length >= (max || 999)) return;
     if (open === null) {
       if (sluit || !zoek.has(tag)) return;
       if (mag && !mag(rauw)) return;
       if (rauw[rauw.length - 2] === '/') return;      // <a/> opent niets
-      open = tag; diepte = 1; start = eind;
+      open = tag; diepte = 1; start = eind; begin = rauw;
       return;
     }
     if (tag !== open) return;
     if (!sluit) { diepte++; return; }
     diepte--;
-    if (diepte === 0) { uit.push(tekst(html.slice(start, eind - rauw.length))); open = null; }
+    if (diepte === 0) { uit.push({ tekst: tekst(html.slice(start, eind - rauw.length)), tag: begin, van: start - begin.length, tot: eind }); open = null; }
   });
   return uit;
 }
 
-module.exports = { tekst, eersteElement, elementen, loop };
+module.exports = { tekst, eersteElement, elementen, elementenMetTag, loop };

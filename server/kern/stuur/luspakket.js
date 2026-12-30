@@ -21,11 +21,39 @@ const { stelContextSamen } = require('../ai/contextpakket');
 
 const KORT_TEKENS = 400;
 
+/* Een gewogen plan zegt per stap drie keer hetzelfde: het gevolg staat in
+   `gevolg.stappen` en nog eens in elk scenario van de Plan Twin, met steeds
+   dezelfde basis en vaak dezelfde waarborg. Drie stappen kwamen zo boven de
+   contextgrens en Rahul brak elk normaal plan af. Hier staat elk feit een keer,
+   met een verwijzing; wat NIET letterlijk gelijk is blijft staan. Het scherm
+   krijgt het volledige plan, want dit bouwt een kopie. */
+function planEenKeer(uit) {
+  const tw = uit && uit.tweeling;
+  if (!tw || !Array.isArray(tw.scenarios) || !tw.scenarios.length) return uit;
+  const gelijk = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const perId = new Map(((uit.gevolg && uit.gevolg.stappen) || []).map(g => [g.id, g]));
+  const basis = tw.scenarios[0].basis, eenBasis = tw.scenarios.every(s => gelijk(s.basis, basis));
+  const waarborgen = [];
+  const scenarios = tw.scenarios.map(s => {
+    const k = Object.assign({}, s), g = perId.get(s.id);
+    if (g && s.gevolg && Object.keys(s.gevolg).every(v => gelijk(s.gevolg[v], g[v]))) k.gevolg = 'zie gevolg.stappen';
+    if (eenBasis) delete k.basis;
+    if (s.waarborg && s.waarborg.capability === s.capability) {
+      const w = Object.assign({}, s.waarborg); delete w.capability; delete k.waarborg;
+      const al = waarborgen.find(x => gelijk(x.waarborg, w));
+      if (al) al.voor.push(s.id); else waarborgen.push({ voor: [s.id], waarborg: w });
+    }
+    return k;
+  });
+  return Object.assign({}, uit, { tweeling: Object.assign({}, tw,
+    { scenarios }, eenBasis ? { basis } : {}, waarborgen.length ? { waarborgen } : {}) });
+}
+
 /* Een nieuwe uitkomst gaat heel naar het model of helemaal niet. De oude
    slice(0, 6000) kon een fout of voorwaarde achteraan stil verwijderen.
    Dit is een contextgrens, geen uitspraak over het al uitgevoerde domeineffect. */
 function toolTekst(uit) {
-  const tekst = JSON.stringify(uit);
+  const tekst = JSON.stringify(planEenKeer(uit));
   if (typeof tekst !== 'string' || tekst.length > 6000)
     throw Object.assign(new Error('Toolantwoord past niet volledig in de context.'), { code: 'TOOLANTWOORD_TE_GROOT' });
   return tekst;
@@ -84,4 +112,4 @@ function lusPakket({ systeem, messages, tools, venster, antwoord }) {
   return stelContextSamen({ blokken, venster, antwoord, gereedschap: tools });
 }
 
-module.exports = { lusPakket, inkort, toolTekst, modelAntwoord };
+module.exports = { lusPakket, inkort, toolTekst, planEenKeer, modelAntwoord };

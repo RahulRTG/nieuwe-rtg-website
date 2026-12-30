@@ -270,7 +270,11 @@
     open(uitHash ? uitHash[1] : (bewaard || delen[0].id), true);
 
     menu = { balk: balk, api: { open: open, herscan: herscan,
-      delen: function () { return delen.map(function (d) { return d.id; }); } } };
+      delen: function () { return delen.map(function (d) { return d.id; }); },
+      // Opent het deel met dit element (rahul-tab/brengen.js).
+      toon: function (el) { delen.forEach(function (d) {
+        if (d.leden.some(function (l) { return l.contains(el); })) open(d.id); });
+      } } };
     deelUit(menu.api);
     return true;
   }
@@ -290,7 +294,7 @@
      niets te openen. Op een plek, zodat er nooit twee "geen menu"-standen naast
      elkaar rondgaan. open() geeft hier null terug en niet stilzwijgend niets:
      wie een deel opvraagt hoort te merken dat er geen menu staat. */
-  var geenMenu = { herscan: herscan, open: function () { return null; },
+  var geenMenu = { herscan: herscan, open: function () { return null; }, toon: function () {},
     delen: function () { return []; } };
 
   /* Opnieuw indelen. Veel apps bouwen hun scherm pas na een fetch, en

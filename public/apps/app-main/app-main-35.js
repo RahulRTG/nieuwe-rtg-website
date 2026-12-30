@@ -68,6 +68,8 @@
 
   const FID_MINI = '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 19 V13 a7 7 0 0 1 7-7 h6"/><path d="M45 6 h6 a7 7 0 0 1 7 7 v6"/><path d="M58 45 v6 a7 7 0 0 1-7 7 h-6"/><path d="M19 58 h-6 a7 7 0 0 1-7-7 v-6"/><circle cx="23.5" cy="26.5" r="3" fill="currentColor"/><circle cx="40.5" cy="26.5" r="3" fill="currentColor"/><path d="M32 26 v8.5 a2.2 2.2 0 0 1-2.2 2.2"/><path d="M23 42.5 a12.5 8.5 0 0 0 18 0"/></svg>';
 
+  // het ledenvoordeel geeft de zaak zelf; de getoonde prijzen zijn al de ledenprijzen
+  const lvTekst = pct => pct ? ' · ' + pct + '% ' + T('app.lv.in','ledenvoordeel in deze prijzen') : '';
   async function openMenu(code){
     let data;
     try { data = await API.call('/supplier/menu/get', { code }); }
@@ -77,7 +79,7 @@
     // kaart meteen gemarkeerd (en de server keurt ze af bij het bestellen)
     try { menuState.allergenen = (((await API.call('/zorgprofiel', {})).zorg || {}).allergenen || []).map(a => String(a).toLowerCase()); } catch(e){ menuState.allergenen = []; }
     $('#msName').textContent = data.supplier.name;
-    $('#msMeta').textContent = tType(data.supplier.typeLabel) + ' · ' + data.supplier.city + (data.supplier.loc ? ' · ' + data.supplier.loc.label : '');
+    $('#msMeta').textContent = tType(data.supplier.typeLabel) + ' · ' + data.supplier.city + (data.supplier.loc ? ' · ' + data.supplier.loc.label : '') + lvTekst(data.supplier.ledenvoordeelPct);
     // mode-/retailpartner: haal de catalogus en de eigen apart/styling erbij
     if ((data.supplier.caps || []).includes('retail')){
       try { menuState.retail = await API.call('/retail/catalogus', { supplierCode: code }); } catch(e){}

@@ -71,7 +71,7 @@ waren het er 17, en vijf daarvan waren precies de signalen die de Edge zou
 moeten krijgen (`rtg-adaptive-project`, `-presence`, `-identity`,
 `-continuation`, `-action`: de adaptieve Edge luisterde, en geen enkel scherm
 verstuurde ze). Ronde 1 heeft ze alle 17 gesloten (par. 11). Daarnaast staan er
-<!--getal:edgekaart.levendeKanalen-->25<!--/getal--> levende kanalen, met zender
+<!--getal:edgekaart.levendeKanalen-->27<!--/getal--> levende kanalen, met zender
 én luisteraar: dat getal houdt de nul eerlijk, want een wandeling die niets ziet
 geeft ook nul dood. Namen die in code worden samengesteld, staan apart onder
 `dynamisch` en worden niet geraden.
@@ -82,21 +82,21 @@ ledensessie, gelezen uit `RTGEdgeBlikveld.lees()` — nooit geraden uit de bron.
 Per veld een telling, en met opzet **geen samengesteld percentage**: een
 gemiddelde over tien velden verbergt welk veld bewoog (`BEWIJSMACHINE.md`).
 
-Uitslag over <!--getal:edgedekking.schermen-->317<!--/getal--> schermen, waarvan er
-<!--getal:edgedekking.metBlikveld-->287<!--/getal--> een blikveld laden (de rest is
+Uitslag over <!--getal:edgedekking.schermen-->318<!--/getal--> schermen, waarvan er
+<!--getal:edgedekking.metBlikveld-->288<!--/getal--> een blikveld laden (de rest is
 een doorverwijzing, een scherm zonder Edge, of een scherm dat een lid niet
 opent — elk met de reden in het register):
 
 | Veld | Schermen met een waarde | waarvan het scherm hem zelf levert |
 |---|---|---|
 | identiteit | <!--getal:edgedekking.identiteit-->0<!--/getal--> | <!--getal:edgedekking.identiteitZelf-->0<!--/getal--> |
-| wereld | <!--getal:edgedekking.wereld-->286<!--/getal--> | <!--getal:edgedekking.wereldZelf-->0<!--/getal--> |
-| context | <!--getal:edgedekking.context-->287<!--/getal--> | <!--getal:edgedekking.contextZelf-->83<!--/getal--> |
+| wereld | <!--getal:edgedekking.wereld-->287<!--/getal--> | <!--getal:edgedekking.wereldZelf-->0<!--/getal--> |
+| context | <!--getal:edgedekking.context-->288<!--/getal--> | <!--getal:edgedekking.contextZelf-->84<!--/getal--> |
 | object | <!--getal:edgedekking.object-->0<!--/getal--> | <!--getal:edgedekking.objectZelf-->0<!--/getal--> |
 | activiteit | <!--getal:edgedekking.activiteit-->0<!--/getal--> | <!--getal:edgedekking.activiteitZelf-->0<!--/getal--> |
 | presence | <!--getal:edgedekking.presence-->0<!--/getal--> | <!--getal:edgedekking.presenceZelf-->0<!--/getal--> |
 | voortzetting | <!--getal:edgedekking.voortzetting-->0<!--/getal--> | <!--getal:edgedekking.voortzettingZelf-->0<!--/getal--> |
-| hoofdactie | <!--getal:edgedekking.hoofdactie-->87<!--/getal--> | <!--getal:edgedekking.hoofdactieZelf-->82<!--/getal--> |
+| hoofdactie | <!--getal:edgedekking.hoofdactie-->88<!--/getal--> | <!--getal:edgedekking.hoofdactieZelf-->83<!--/getal--> |
 | trust | <!--getal:edgedekking.trust-->0<!--/getal--> | <!--getal:edgedekking.trustZelf-->0<!--/getal--> |
 
 Lees ook de ja's goed, want een `ja` zegt dat er een waarde is en niet wie hem
@@ -1330,6 +1330,134 @@ hun functies zitten in de balk en de drie pagina's.
 
 Nog niet over: de poort (inloggen) houdt de oude Edge, en de overige vlakken van
 de app hebben nog hun oude vorm.
+
+---
+
+## 16. Eén register van handelingen voor Rahul, de Edge en de widgets (29 december 2026)
+
+De eigenaar vroeg om een Universal Action Layer: één plek waaruit Rahul, de Edge en
+de widgets weten wat er kan. De inventaris vooraf vond geen ontbrekende motor maar
+ontbrekende verbindingen. Er is dus niets naast het bestaande gebouwd.
+
+> **Rahul begrijpt. De Edge en de widgets bedienen. Het scherm toont. De server beslist.**
+
+### 16.1 Wat het register is
+
+`public/shared/handelingindex.json`, gegenereerd door `scripts/handelingindex.js` uit
+de knoppen van de schermen zelf. Een rij zegt welke handeling het is (`id`), hoe zij
+heet, in welke app en op welk adres zij woont. Een rij draagt **geen** route, recht of
+risicocijfer: dat is al van `EXECUTION_MAP.json`, `MUTATIECONTRACT.json` en
+`kern/stuur/beleid.js`, en een kopie zou op een dag iets anders zeggen.
+
+Sprong, Spotlight, de Edge ("Hele app"), Rahul en de widgets lezen alle vijf dit
+register, en brengen de mens langs een functie: `RTGRahulBrengen.handeling`. Die opent
+het scherm (ook in een widgetvlak of een blad van de leden-app), opent zo nodig het
+dichte deel langs zijn eigenaar, zet de focus op de knop en zegt waar u staat. Zij
+drukt nooit op de knop.
+
+### 16.2 De garanties, en wat ze afdwingt
+
+| garantie | afgedwongen door |
+|---|---|
+| Unieke naam | `keur()`: een dubbele `id` en het script schrijft niet |
+| Blijvende naam | het eigen `id` van de knop (`pay.gZet`), dus tekst en vertaling mogen veranderen |
+| Vanzelf geregistreerd | gegenereerd uit de schermen; CI zakt als hij achterloopt |
+| Contract gekeurd | scherm bestaat, knop staat erop, adres is intern, scherm heeft een eigenaar in `SCHERMEIGENAAR.json` |
+| Oude koppelingen blijven werken | `verzoen()`: een naam die verdwijnt krijgt een verwijzing, of een mens zegt dat hij vervallen is; `versie` staat in het register |
+| Dezelfde beveiliging voor elke ingang | geen enkele ingang voert uit; een test houdt een ingang tegen die niet langs `handeling` gaat. `voor` (kantoor, zaak) bepaalt alleen wat we tonen |
+| Overlap zichtbaar | `--rapport` noemt elk etiket dat binnen een wereld op meer schermen staat; samenvoegen beslist een mens |
+| CURE | de meters `handelingZonderVasteNaam` `handelingOverlap` en `schermKopieparen` (dezelfde eigen code in twee schermen) in `NORM.json` mogen alleen dalen |
+
+`later` merkt een knop die pas bestaat na een keuze ("Ik kom" bij een uitnodiging). Die
+is vindbaar, maar een widget stelt hem niet voor.
+
+### 16.3 De zeven niveaus, per stand
+
+| niveau | stand | waar |
+|---|---|---|
+| Ontdekken | **staat** | "Wat kan ik doen in Agenda?", Hele app, de widgets |
+| Uitleggen | **een stap weg** | het register heeft een naam en een plek, nog geen uitleg per handeling |
+| Brengen | **staat** | `public/shared/rahul-tab/brengen/` |
+| Klaarzetten | **staat voor een deel** | conceptwerk (par. 14.6); niet per handeling uit dit register |
+| Uitvoeren | **staat, begrensd** | `kern/stuur/`: alleen paden op de lijst, met een voorstel dat een mens bevestigt |
+| Verbinden | **een stap weg** | `kern/stuur/plan.js` weegt een keten en voert haar niet uit |
+| Volgen | **een stap weg** | actiebewijs (`bon.js`) en spoor staan; een onderbroken keten hervatten niet |
+
+Wat nog ontbreekt voor klaarzetten en uitvoeren vanuit het register is de koppeling van
+een knop aan zijn serverhandeling. Die is er vandaag niet, en hij wordt gemeten en niet
+met de hand bijgehouden.
+
+### 16.4 Grenzen
+
+- Op kantoor leest en brengt Rahul alleen (besluit C2). Een widget verandert dat niet.
+- Geld verlaat het huis nooit vanuit een voorstel, een widget of een keten.
+- Een link met een vaste naam (`#doe=pay.gZet`) wijst alleen aan; hij kan van iedereen komen.
+- Geen tweede actielijst, geen eigen widgetlogica en geen eigen uitvoerder.
+
+### 16.5 De verbinding als geheel nagelopen (29 december 2026)
+
+De eigenaar vroeg geen nieuwe motor maar bewijs, op zes punten. De proef is
+`test/ecosysteem-verbinding.e2e.js`, met een echt lid in een echte browser. Zij loopt
+langs Agenda, Notities, Pay, de widgets en Rahul; zij loopt **niet** elk scherm af.
+
+| vraag | uitkomst | wat er is hersteld of nog open staat |
+|---|---|---|
+| Blijft de context? | **ja, in de proef** | wie van app wisselt in de werkruimte, houdt wat hij typte. Verlaat Rahul de hele pagina, dan vraagt hij het nu eerst |
+| Ziet iedereen dezelfde stand? | **ja, bij teruggaan** | alle widgets lezen opnieuw na werk in een app of na een handeling van Rahul; eerst las alleen de eigen widget. Tussen twee schermen die tegelijk open staan is het geen live beeld: een widget leest opnieuw als u terugkomt |
+| Gelden overal dezelfde rechten? | **ja, in de proef** | app, widget en Rahul weigeren dezelfde onbekende sessie. Handelingen van kantoor en zaak staan niet bij een lid |
+| Kunt u terug? | **terug: ja. Ongedaan maken: per functie** | een algemene "maak ongedaan" bestaat niet (EXECUTIE.md) |
+| Doet een nieuwe functie vanzelf mee? | **ja, als vindbare handeling** | een nieuwe knop laat de controle zakken tot hij in het register staat. Zelf uitvoeren door Rahul blijft een besluit per route |
+| Kan het oude weg? | **ja: zes eigen Rahul-chats zijn vervangen** | zie hieronder |
+
+**Wat weg is.** Zes schermen (camera, gemeente, mall, muziek, overheid, uitgaan) hadden
+nog een eigen lijn naar `/api/fluister` die alleen de tekst toonde. Een voorstel dat op
+bevestiging wachtte, zag u daar niet. Die code is weg; de vraag gaat naar de ene Rahul.
+De voorbeeldvragen per tabblad van Gemeente en Overheid zijn gebleven
+(`window.RTGRahulVragen`), en camera en muziek proberen eerst hun eigen vakkennis. De
+bevestigknop staat nu, op elk scherm, ook direct onder het antwoord: op een telefoon stond
+hij twee schermen lager. `test/rahul-een-ingang.e2e.js` houdt dit vast.
+
+**Wat nog een eigen vak heeft.** De balies `gemeenteloket`, `rijksloket` en `gemeentepda`
+praten met de assistent van hun eigen dienst en niet met de Rahul van het lid. Die zijn
+hier niet aangeraakt.
+
+### 16.6 De widgets komen naar u toe (29 december 2026)
+
+De eigenaar vroeg dat de benodigde widgets vanzelf verschijnen, en om een eigen vorm
+voor de telefoon. Er is geen scherm bij verzonnen: Rahul meldt waar het over gaat, en
+`public/shared/interface/world-widget-nodig.js` zet de bestaande levende widgets neer.
+
+| waar | in het gesprek | als Rahul dicht is |
+|---|---|---|
+| breed scherm | rechts, in het vak "Alleen wat u nodig heeft" | rechts in beeld |
+| telefoon | veegbare kaarten onder het antwoord | een greep boven de Edge; tik of veeg omhoog |
+
+- **Wanneer.** Als een woord in uw vraag bij de app hoort, of als een voorstel van Rahul
+  aan die app raakt. Een vervolgvraag wisselt de widgets. Hoogstens drie, en geen als er
+  geen nodig is. Dit is een vaste regel, geen keuze van een taalmodel.
+- **Wat ze mogen.** Precies wat ze al mochten: eigen bron, eigen rechten, eigen knoppen.
+  Er wordt niets bewaard en "Leg weg" haalt ze weg. Gezinsgegevens van de Foundation
+  komen hier nooit tussen; op de schermen van de Foundation verschijnt dit vak niet.
+- **Uw onderneming.** Omzet, klanten en openstaande en verlopen facturen komen uit
+  `/api/onderneming/dagbeeld`, dat bij elke lezing toetst of de zaak nog van u is. Omzet
+  staat naast dezelfde dagen van vorige maand (`kern/onderneming/omzetmaand.js`) en telt
+  bestellingen, kassabonnen, ritten en boekingen, elke verkoop een keer: dezelfde lijst als
+  de maandboekhouding (`kern/fiscaal/omzetposten.js`). Gaan de bewaarde bonnen niet ver
+  genoeg terug, dan komt er geen vergelijking (`kern/kassa/bonlade.js`). De ploeg van vandaag (`ploeg.js`) telt alleen een
+  VASTGESTELD rooster: het standaardpatroon op het weekscherm is geen planning. Voorraad
+  onder het bestelpunt komt uit de registers van de zaak. Het
+  personeelsbudget is een bedrag dat de ondernemer zelf kiest; wat ervan op is, zijn de
+  geklokte uren maal het uurloon plus lasten (`personeelsbudget.js`), geen loonrun.
+  Wie meer ondernemingen heeft, ziet de eerste, met haar naam erbij.
+- **Rahul zegt het ook.** Vraagt u hoe uw onderneming ervoor staat, dan antwoordt hij uit
+  hetzelfde dagbeeld (`kern/onderneming/antwoord.js`), ook als er een taalmodel aanstaat:
+  een bedrag komt uit de boeken. Alleen op een vraag, nooit op een opdracht. Die cijfers
+  gaan niet zijn geheugen in en niet naar een model.
+- **Tikken in plaats van typen.** Wie Rahul opent, ziet bovenaan maximaal drie handelingen
+  van het scherm waar hij is. Een tik brengt hem erheen, ook als die op een ander tabblad
+  staat. Wat nu niet te bereiken is, wordt niet aangeboden.
+
+`test/widgets-nodig.e2e.js` houdt dit vast, op beide schermmaten.
 
 
 ## Universal Context & Execution Architecture — 27 december 2026

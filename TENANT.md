@@ -391,7 +391,7 @@ wat op `mag: true` staat.
 |---|---|
 | Versleutelde opslag | staat `RTG_ENC_KEY` gezet |
 | Auditspoor | het aantal journaalregels over de werkruimtes van deze tenant |
-| Eigen identiteitsprovider | een actieve SSO-koppeling op deze org |
+| Eigen identiteitsprovider | een actieve SSO-koppeling op deze org; op een installatie van één instelling de enige inlog (`BANKINGOS.md` par. 7a) |
 | Commercieel contract | een lopend contract |
 | Dagelijkse back-up | de nieuwste map in `<datamap>/backups`, hooguit twee dagen oud |
 | Eigen domein | **altijd nee**, met de reden en `TAKEN.md` 4.21 |

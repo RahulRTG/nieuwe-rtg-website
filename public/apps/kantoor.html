@@ -299,6 +299,7 @@
 <script src="/shared/rtg-route-memory-core.js"></script>
 <script src="/shared/rtg-route-memory.js"></script>
 <script src="/apps/work-doelgroepen.js"></script>
+<script src="/shared/wereldregel.js"></script>
 <script>
 (() => {
   const $ = s => document.querySelector(s);
@@ -307,40 +308,17 @@
   const token = () => { try { return localStorage.getItem('rtg_member_token'); } catch (e) { return null; } };
   const SOORT = { afspraak: 'Afspraak', taak: 'Taak', document: 'Document', bestand: 'Bestand' };
 
-  /* Eén iconenset, 24x24 grid, één lijndikte (ONTWERP.md par. 13). Inline SVG
-     en geen emoji: beeld komt uit de eigen set, en een emoji ziet er op elk
-     toestel anders uit. */
-  const ic = (d, n) => '<svg width="' + (n || 16) + '" height="' + (n || 16) + '" viewBox="0 0 24 24" ' +
-    'fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" ' +
-    'stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
-  const ICO = {
-    klok: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-    lijst:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
-    blad: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/>',
-    map:  '<path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.6-.8L9.4 3.8A2 2 0 0 0 7.8 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/>',
-    mens: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'
-  };
-
   /* De vier specialisten. Dit is de kern van de super-app-regel: hier staan
      LINKS naar volwaardige producten, geen vervangingen ervan. */
   const WERELD = [
-    ['RTDocs', 'Documenten, versies en besluiten', '/apps/office.html', ICO.blad],
-    ['Agenda', 'Afspraken, uitnodigingen, ICS', '/apps/agenda.html', ICO.klok],
-    ['Notities', 'Aantekeningen en taken', '/apps/notities.html', ICO.lijst],
-    ['Bestanden', 'Uw versleutelde kluis', '/apps/bestanden.html', ICO.map]
+    ['RTDocs', 'Documenten, versies en besluiten', '/apps/office.html', 'blad'],
+    ['Agenda', 'Afspraken, uitnodigingen, ICS', '/apps/agenda.html', 'klok'],
+    ['Notities', 'Aantekeningen en taken', '/apps/notities.html', 'lijst'],
+    ['Bestanden', 'Uw versleutelde kluis', '/apps/bestanden.html', 'map']
   ];
 
-  const WD = ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'];
-  const MND = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
-  const VANDAAG = new Date().toISOString().slice(0, 10);
-  function dagdeel(d) {
-    if (!d) return null;
-    const x = new Date(d + 'T00:00:00');
-    if (isNaN(x)) return { wd: '', nr: d, mnd: '' };
-    // twee cijfers, want 06 en 29 horen in een kolom even breed te zijn
-    return { wd: WD[x.getDay()], nr: String(x.getDate()).padStart(2, '0'), mnd: MND[x.getMonth()] };
-  }
-
+  /* De rij en de poorten: shared/wereldregel.js, gedeeld met Sociaal. */
+  const REGEL = RTGWereldregel({ soort: SOORT, open: 'open', poorten: WERELD }), werkRegel = REGEL.regel;
   /* Laag 0 en 1 van het Canvas. Dit scherm bepaalt NIET zelf wanneer iets
      'Operationeel' heet -- dat oordeel komt mee uit de wereld (d.stand), zodat
      de acht werelden er niet acht meningen op na houden (LAT.md regel 4). Wat
@@ -371,41 +349,6 @@
     });
   }
 
-  function werkRegel(x) {
-    const d = dagdeel(x.wanneer);
-    const feiten = [];
-    // alleen tonen wat het domein echt weet; niets verzinnen
-    if (x.open) feiten.push('<span class="open">' + ic(ICO.lijst) + x.open + ' open</span>');
-    if (x.door) feiten.push('<span>' + ic(ICO.mens) + esc(x.door) + '</span>');
-    return '<a class="reis" href="' + esc(x.link) + '"' + (x.sig ? ' data-sig="' + esc(x.sig) + '"' : '') + '>' +
-      '<span class="stip"></span>' +
-      '<span class="doos">' +
-        '<span class="dag">' + (d
-          ? '<span class="wd">' + esc(d.wd) + '</span>' +
-            '<span class="nr rtg-datum">' + esc(d.nr) + '</span>' +
-            (x.wanneer === VANDAAG && x.tijd
-              ? '<span class="uur">' + esc(x.tijd) + '</span>'
-              : '<span class="mnd">' + esc(d.mnd) + '</span>')
-          /* Geen datum is geen "vandaag". Een document zonder wijzigingsdatum
-             krijgt daarom een streep en geen verzonnen dag. */
-          : '<span class="mnd">&mdash;</span>') + '</span>' +
-        '<span class="kern">' +
-          '<h3>' + esc(x.titel || SOORT[x.soort] || 'Regel') + '</h3>' +
-          (x.status ? '<span class="status"><span class="rtg-status"' +
-            (x.sig ? ' data-sig="' + esc(x.sig) + '"' : '') +
-            ' data-teken="' + esc(x.teken || '·') + '">' + esc(x.status) + '</span></span>' : '') +
-          (feiten.length ? '<span class="feiten">' + feiten.join('<span aria-hidden="true">·</span>') + '</span>' : '') +
-          '<span class="onder">' +
-            (x.kenmerk ? '<button class="rtg-ref" type="button" data-ref="' + esc(x.kenmerk) +
-              '" title="Kopieer kenmerk">' + esc(x.kenmerk) + '</button>' : '') +
-            '<span class="bron">' + esc(x.app) + '</span>' +
-          '</span>' +
-        '</span>' +
-      '</span>' +
-      '<span class="pijl" aria-hidden="true">&rsaquo;</span>' +
-    '</a>';
-  }
-
   /* LAAG 3: de Command Timeline van vandaag.
 
      WAT ER OP DE KLOK STAAT, en dat is smaller dan "wat er vandaag speelt": een
@@ -416,25 +359,7 @@
      Op TIJD gesorteerd en niet op signaal, anders dan het register: om tien voor
      elf is de vraag niet wat het zwaarst weegt maar wat er zo begint. Dat is
      precies waarom een tijdlijn iets anders is dan een lijst. */
-  function opDeKlok(x) { return x.wanneer === VANDAAG && !!x.tijd; }
-
-  function tekenVandaag(r) {
-    const punten = r.filter(opDeKlok)
-      .sort((a, b) => String(a.tijd).localeCompare(String(b.tijd)));
-    $('#vandaagVak').hidden = !punten.length;
-    $('#telVandaag').textContent = punten.length
-      ? punten.length + (punten.length === 1 ? ' moment' : ' momenten') : '';
-    if (!punten.length) return;
-    RTGCanvas.lijn('#vandaag', punten.map(x => ({
-      uur: x.tijd, titel: x.titel || SOORT[x.soort] || 'Regel', sig: x.sig,
-      /* De toelichting zegt alleen wat het domein WEET: waar het vandaan komt
-         en hoe het ervoor staat. Hier hoort geen zin als "Rahul heeft dit
-         alvast voorbereid" te staan zolang Rahul dat niet echt deed. */
-      toe: x.status ? x.app + ' · ' + x.status : x.app,
-      // en de weg loopt naar de specialist, net als elke regel eronder
-      href: x.link
-    })));
-  }
+  const opDeKlok = REGEL.opDeKlok, tekenVandaag = REGEL.tijdlijn;
 
   function teken(d) {
     RTGWorldHome.work(d, 'ready');
@@ -454,9 +379,7 @@
         ? '<p class="stil">Verder staat er niets open; wat er vandaag is, staat hierboven.</p>'
         : '');
 
-    $('#poorten').innerHTML = WERELD.map(([n, z, h, i]) =>
-      '<a class="poort" href="' + h + '"><span class="ic">' + ic(i, 22) + '</span>' +
-      '<b>' + esc(n) + '</b><span>' + esc(z) + '</span></a>').join('');
+    $('#poorten').innerHTML = REGEL.poorten();
   }
 
   /* ELKE REGEL DRAAGT ZIJN ACTIES (shared/gebaar.js). Veeg naar links: openen
@@ -472,18 +395,6 @@
   if (window.RTGGebaar) gebaren();
   else document.addEventListener('rtg-gebaar', gebaren, { once: true });
 
-  // klikken op een kenmerk kopieert het (ONTWERP.md: de referentie is wat een
-  // professional zoekt, dus hij staat er en is met een klik mee te nemen)
-  document.addEventListener('click', (e) => {
-    const b = e.target.closest('.rtg-ref');
-    if (!b) return;
-    e.preventDefault();
-    try {
-      navigator.clipboard.writeText(b.dataset.ref);
-      const oud = b.textContent; b.textContent = 'gekopieerd';
-      setTimeout(() => { b.textContent = oud; }, 1200);
-    } catch (err) {}
-  });
 
   (async function laad() {
     /* De stand staat er vanaf de eerste seconde, en zegt dan wat hij is:
@@ -507,9 +418,7 @@
       RTGCanvas.rust('#rust', { kop: RTGCanvas.groet(), zin: e.message + ' Log eerst in via de leden-app.' });
       RTGWorldHome.work(null, token() ? 'error' : 'guest');
       $('#werkdag').textContent = '';
-      $('#poorten').innerHTML = WERELD.map(([n, z, h, i]) =>
-        '<a class="poort" href="' + h + '"><span class="ic">' + ic(i, 22) + '</span>' +
-        '<b>' + esc(n) + '</b><span>' + esc(z) + '</span></a>').join('');
+      $('#poorten').innerHTML = REGEL.poorten();
     }
   })();
 })();

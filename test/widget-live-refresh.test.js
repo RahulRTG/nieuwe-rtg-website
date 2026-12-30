@@ -23,7 +23,7 @@ function fixture() {
     run: (_, payload) => new Promise((resolve, reject) => requests.push({ payload, resolve, reject })) });
   function tick() { const [id, fn] = timers.entries().next().value; timers.delete(id); fn(); }
   function visibility(hidden) { document.hidden = hidden; document.dispatchEvent(new Event('visibilitychange')); }
-  return { instance, requests, rendered, timers, root, tick, visibility, document };
+  return { window, instance, requests, rendered, timers, root, tick, visibility, document };
 }
 const flush = () => new Promise(resolve => setImmediate(resolve));
 const data = { widgetReadAt: 1800000000000 };
@@ -46,4 +46,14 @@ test('verlies van toegang stopt automatisch verversen en verwijdert de oude succ
   const e = new Error('denied'); e.status = 403; f.requests[1].reject(e); await flush();
   assert.equal(f.root.dataset.state, 'locked'); assert.equal(f.timers.size, 0);
   f.visibility(false); assert.equal(f.requests.length, 2); f.instance.destroy();
+});
+test('een opengeklapt lijstje handelingen blijft staan tijdens het verversen', async () => {
+  const f = fixture(); let lijst = null;
+  f.window.RTGIdentityRuntime = () => ({ authenticated: () => true });
+  f.window.RTGDesktopUI.el = (tag) => { const x = { dataset: {}, appendChild() {} }; if (tag === 'details') lijst = x; return x; };
+  f.window.RTGRahulBrengen = { vanScherm: () => Promise.resolve([{ id: 'notities.nieuw', label: 'Nieuw' }]) };
+  f.requests[0].resolve(data); await flush(); await flush();
+  assert.ok(lijst, 'de handelingen van de app staan bij de widget');
+  lijst.open = true; f.tick(); assert.equal(f.requests.length, 1, 'open: niet onder de vinger vandaan verversen');
+  lijst.open = false; f.tick(); assert.equal(f.requests.length, 2); f.instance.destroy();
 });

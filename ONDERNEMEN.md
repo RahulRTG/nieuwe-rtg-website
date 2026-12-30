@@ -224,7 +224,7 @@ par. 4.
 
 **`invariant` is bezet, en dat is goed nieuws.** Het woord staat in 22 bestanden
 en op de belangrijkste plekken betekent het al precies wat de opzet bedoelt:
-`kern/commercie/subsidie.js` en `vergoeding.js` dragen een invariant die geen
+`kern/commercie/vergoeding.js` draagt een invariant die geen
 functie kan verzetten en waar een toets op een opgeslagen rij op afketst. Dit is
 geen botsing maar een **precedent** — de Business Invariant is een uitbreiding
 van een bestaand mechanisme en geen nieuw begrip.

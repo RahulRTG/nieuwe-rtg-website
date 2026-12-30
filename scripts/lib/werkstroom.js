@@ -1090,6 +1090,27 @@ function leestBestand(gat, pad) {
   return new RegExp("['\"`](?:\\./)?" + pad.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + "['\"`]").test(doelBronnen.get(gat.doel));
 }
 
+/* EEN ARTEFACT DAT DEZE MACHINE ZELF MAAKT. Een stap na een download is hier
+   niet lokaal, want het artefact komt uit een andere job. Een uitzondering, en
+   alleen als alles klopt: de omgeving van de stap wijst letterlijk naar de map
+   van de download, en een job in `needs` draait een node-stap die met
+   --uit=<die map>/... precies daar schrijft en diezelfde map uploadt. Dan staat
+   de invoer hier op dezelfde plek zodra de rijen van die job gedraaid hebben.
+   Dat is de vorm van experience-a11y in desktop-standard.yml, waar de lezer
+   zelf elk deel aan commit en bron toetst (scripts/lib/experience/a11y-delen.js).
+   Elke andere download blijft wat hij was. */
+function lokaalGemaakt(jobs, job, stap, naar) {
+  const kaal = p => path.posix.normalize(String(p || '')).replace(/\/+$/, '');
+  if (!naar || naar === '.' || !Object.values((stap && stap.env) || {}).some(v => kaal(v) === kaal(naar))) return false;
+  return [].concat(job.needs || []).some(id => {
+    const stappen = Array.isArray((jobs[id] || {}).steps) ? jobs[id].steps : [];
+    const upload = stappen.some(s => s && /upload-artifact/.test(String(s.uses || '')) && s.with && kaal(s.with.path) === kaal(naar));
+    const maakt = stappen.some(s => s && !s.if && typeof s.run === 'string' && /^node scripts\/[\w-]+\.js /.test(s.run) &&
+      s.run.includes(' --uit=' + kaal(naar) + '/'));
+    return upload && maakt;
+  });
+}
+
 function poortenVanDoc(ws) {
   const scripts = pakketScripts();
   const uit = [];
@@ -1163,7 +1184,7 @@ function poortenVanDoc(ws) {
         gat.node = nodeVoor(stappen, stap);
         metSluiting(gat);
         gat.runnernaam = Object.keys(gat.env).filter(n => RUNNERNAAM.test(n)).sort();
-        gat.artefact = artefact;
+        gat.artefact = artefact && !(geladen.length === 1 && lokaalGemaakt(jobs, job, stap, geladen[0]));
         gat.actieUitvoer = [...actieUitvoer].find(pad => actiepadGebruikt(gat, pad)) || null;
         /* De laatste stap ervoor die het pad noemt: dat is wat de lezer in de
            keten ziet. `producenten` zijn ze allemaal, in volgorde: wie er een

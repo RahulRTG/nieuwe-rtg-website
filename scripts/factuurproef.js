@@ -68,6 +68,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { kantoorPasskey } = require('../test/kantoorpasskey');
 const W = require('./lib/wegwerpserver.js');
 
 /* De factuur uit de zaaiset. Staat hij er niet, dan STOPT de proef met BLOCKED
@@ -357,7 +358,13 @@ async function geldpad(uit) {
     }
     const lijf = { userId, invoiceId: fac.id, grond: 'niet-geleverd',
       reden: 'de verticale proef voert de terugweg uit' };
-    const c1 = await post(srv.basis, '/api/office/pay/factuurcorrectie', lijf, tokKantoor);
+    /* Sinds 29 december 2026 vraagt de terugweg een passkey op naam. De proef zet er
+       dus een op het account van de medewerker en doet de ceremonie per aanroep. */
+    const pk = kantoorPasskey(srv.basis);
+    const sleutel = await pk.zet(tokEig, process.env.DEMO_PASS || 'Imran');
+    const metVinger = async (b) => Object.assign({}, b,
+      await pk.ceremonie(sleutel, '/api/office/pay/factuurcorrectie/opties', b, tokKantoor));
+    const c1 = await post(srv.basis, '/api/office/pay/factuurcorrectie', await metVinger(lijf), tokKantoor);
     const b3 = await beeld(srv.basis, tokLid, tokEig, fac.id);
     const v3 = bakverschil(b2, b3);
     const terug = c1.status === 200
@@ -379,7 +386,7 @@ async function geldpad(uit) {
        op `inv.correcties` en de deterministische idem-sleutel richting
        pay.huisUit. Nagemeten met twee mutaties, zie de kop van dit bestand. */
     const c2 = await post(srv.basis, '/api/office/pay/factuurcorrectie',
-      Object.assign({}, lijf, { reden: 'tweede poging met een andere reden' }), tokKantoor);
+      await metVinger(Object.assign({}, lijf, { reden: 'tweede poging met een andere reden' })), tokKantoor);
     const b4 = await beeld(srv.basis, tokLid, tokEig, fac.id);
     const v4 = bakverschil(b3, b4);
     const stilTerug = v4.geld.length === 0

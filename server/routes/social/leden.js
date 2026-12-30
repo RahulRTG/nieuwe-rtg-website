@@ -4,7 +4,7 @@
 module.exports = (sctx) => {
   const { kern, isKindVanGezin, rtfOnbSess, rtfSociaal, dmPost } = sctx;
   const { app, auth, geenGast, db, liveCodename, codenaamVan, sseToCustomer } = kern;
-  const { socialZoek, socialVerbind, socialAntwoord, socialIntrek, socialConnecties, connectieTussen, verbActief } = kern.sociaalRoutes;
+  const { socialZoek, socialVerbind, socialAntwoord, socialIntrek, socialConnecties, connectieTussen, verbActief, mijnBlokkades } = kern.sociaalRoutes;
 
 // leden en RTF-gezinsleden zoeken op codenaam (nooit op echte naam).
 // De eigen naamlaag zoekt mee: wie zijn vriend een eigen naam gaf, vindt
@@ -52,7 +52,7 @@ app.post('/api/member/connections', auth, (req, res) => {
   const sc = socialConnecties(req.session.key);
   // de eigen naamlaag: elk contact draagt (alleen hier) het eigen etiket mee
   const eigen = l => kern.naamlaag ? kern.naamlaag.verrijk(req.session.key, l, 'codename') : l;
-  res.json({ me: req.session.key, codename: liveCodename(req.session), connections: eigen(sc.connections), requests: eigen(sc.requests) });
+  res.json({ me: req.session.key, codename: liveCodename(req.session), connections: eigen(sc.connections), requests: eigen(sc.requests), blokkades: mijnBlokkades(req.session.key) });
 });
 
 // gesprek ophalen (en als gelezen markeren). Moedertaal: heeft de lezer een

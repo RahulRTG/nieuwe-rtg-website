@@ -108,7 +108,7 @@ function toonLeeg(){
 function teken(){
   const o=ONDS.find(x=>x.id===HUIDIG)||{};
   zetTitel(DAG.naam||'Mijn onderneming');
-  $('#hoofd').innerHTML=[vakGroet(),vakGezond(),vakActies(),vakIntake(),vakKans(),vakSimulatie(),vakStress(),vakPlan(o),vakRechtsvorm(o),vakOprichting(),vakZaak(o),vakEersteKlant(),vakMall(),vakRelaties(),vakBestuur(),vakToegang(),vakKlussen(),vakPijplijn(),vakDebiteuren(),vakCrediteuren(),vakContracten(),vakBelasting(),vakKas(),vakCapaciteit(),vakWerving(),vakVoorraad()].join('');
+  $('#hoofd').innerHTML=[vakGroet(),vakGezond(),vakActies(),vakIntake(),vakKans(),vakSimulatie(),vakStress(),vakPlan(o),vakRechtsvorm(o),vakOprichting(),vakZaak(o),vakEersteKlant(),vakMall(),vakRelaties(),vakBestuur(),vakToegang(),vakKlussen(),vakPijplijn(),vakDebiteuren(),vakCrediteuren(),vakContracten(),vakBelasting(),vakKas(),vakPersoneelsbudget(),vakCapaciteit(),vakWerving(),vakVoorraad()].join('');
   haakKnoppen();
 }
 
@@ -125,7 +125,10 @@ function vakGezond(){
   const cijHtml=cij.length?'<div class="cijfers r10">'+cij.map(c=>
     '<div class="cijfer"><div class="lbl">'+esc(c.label)+'</div><div class="wrd">'+
     (c.eenheid==='euro'?euro(c.waarde):esc(String(c.waarde)))+'</div>'+
-    (c.eenheid&&c.eenheid!=='euro'?'<div class="eh">'+esc(c.eenheid)+'</div>':'')+'</div>').join('')+'</div>':'';
+    (c.eenheid&&c.eenheid!=='euro'?'<div class="eh">'+esc(c.eenheid)+'</div>':'')+
+    (c.vorige?'<div class="eh">'+(c.vorige.procent===null?'':(c.vorige.procent>0?'+':'')+String(c.vorige.procent).replace('.',',')+'% t.o.v. ')+euro(c.vorige.waarde)+' vorige maand, zelfde dagen</div>':'')+(c.let?'<div class="eh">'+esc(c.let)+'</div>':'')+'</div>').join('')+
+    (DAG.ploeg&&DAG.ploeg.gemeten?'<div class="cijfer"><div class="lbl">Ingepland vandaag</div><div class="wrd">'+DAG.ploeg.ingepland+' van '+DAG.ploeg.team+'</div><div class="eh">'+
+      (DAG.ploeg.open===null?'afwezigheid nu niet te lezen':DAG.ploeg.open+' open door afwezigheid')+'</div></div>':'')+'</div>':'';
   let kop;
   if(g.score===null||g.score===undefined){
     kop='<p class="geenscore">'+esc(g.uitleg||'Nog geen cijfer te geven.')+'</p>';
@@ -497,6 +500,19 @@ function vakBelasting(){
 }
 
 
+function vakPersoneelsbudget(){
+  const p=DAG&&DAG.personeelsbudget;
+  if(!p) return '';
+  const cel=(l,w,e)=>'<div class="cijfer"><div class="lbl">'+l+'</div><div class="wrd">'+w+'</div><div class="eh">'+esc(e)+'</div></div>';
+  return '<div class="vak" id="budgetVak"><h2>Personeelsbudget</h2>'+
+    (p.gemeten?'<div class="cijfers">'+cel('Gebruikt deze maand',euro(p.gebruikt),p.budget?String(p.procent).replace('.',',')+'% van uw budget':String(p.uren).replace('.',',')+' uren')+
+      (p.budget?cel('Budget per maand',euro(p.budget),'door u gekozen')+cel(p.over<0?'Te veel':'Nog over',euro(Math.abs(p.over)),'deze maand'):'')+'</div>'
+      :'<p class="subtxt">'+esc(p.reden)+(p.budget?' Uw budget is '+euro(p.budget)+' per maand.':'')+'</p>')+
+    '<div class="rij r9"><label class="veld smal">Budget per maand<input id="budgetIn" type="number" min="0" inputmode="decimal" value="'+esc(String(p.budget||''))+'"></label></div>'+
+    '<div class="rij r5"><button class="knop" id="budgetKnop" data-key="onderneming.personeelsbudget">Budget opslaan</button></div>'+
+    '<p class="subtxt r9">'+esc(p.grondslag||'Wij rekenen met de geklokte uren en het uurloon van uw zaak.')+' Vul 0 in om het budget weg te halen.</p></div>';
+}
+
 function vakKas(){
   const k=DAG&&DAG.kas;
   if(!k) return '';
@@ -761,6 +777,11 @@ function haakKnoppen(){
     const bedrag=($('#kasSaldo')||{}).value;
     if(bedrag==='') {meld('Vul uw banksaldo in.');return;}
     try{ await api('/api/onderneming/kas/saldo',{id:HUIDIG,bedrag:Number(bedrag)}); meld('Doorgerekend op uw saldo.'); await herlaad(); }
+    catch(err){ meld(err.message); }});
+  const bk=$('#budgetKnop'); if(bk) bk.addEventListener('click',async()=>{
+    const bedrag=$('#budgetIn').value;
+    if(bedrag===''){meld('Vul een maandbedrag in.');return;}
+    try{ await api('/api/onderneming/personeelsbudget',{id:HUIDIG,bedrag:Number(bedrag)}); meld(Number(bedrag)?'Budget opgeslagen.':'Budget weggehaald.'); await herlaad(); }
     catch(err){ meld(err.message); }});
   const wr=$('#wrKnop'); if(wr) wr.addEventListener('click',async()=>{
     const code=(($('#wrCode')||{}).value||'').trim();

@@ -9,6 +9,7 @@
   laadStijl('/shared/edge/taakbeeld.js');
   laadStijl('/shared/edge/conceptwerk.js');
   laadStijl('/shared/rahul-tab/session.js');
+  laadStijl('/shared/rahul-tab/brengen.js');
   laadStijl('/shared/rahul-tab/approval.js');
   laadStijl('/shared/rahul-tab/reisbewaren.js');
   laadStijl('/shared/edge/concepthost.js');
@@ -37,7 +38,7 @@
   var vorige=null, bezig=false, ingang=false, historie=[],sessieStore=null,sessieOwner='',approval=null;
   function tekst(s){return window.RTGRahulTabHelpers.tekst(s)}
   function context(){return window.RTGRahulTabHelpers.context()}
-  function voorstellen(c){var s=window.RTGRahulTabHelpers.suggesties(c);suggest.innerHTML=s.map(function(x){return'<button type="button">'+tekst(x)+'</button>'}).join('');suggest.querySelectorAll('button').forEach(function(b){b.onclick=function(){input.value=b.textContent;vraag()}})}
+  function voorstellen(c){/* Een scherm mag zijn eigen voorbeeldvragen geven; het blijven gewone vragen. */var s=typeof window.RTGRahulVragen==='function'?window.RTGRahulVragen().slice(0,3).map(String):window.RTGRahulTabHelpers.suggesties(c);suggest.innerHTML=s.map(function(x){return'<button type="button">'+tekst(x)+'</button>'}).join('');suggest.querySelectorAll('button').forEach(function(b){b.onclick=function(){input.value=b.textContent;vraag()}})}
   function render(bewaar){log.innerHTML=historie.map(window.RTGRahulTabHelpers.bericht).join('');log.scrollTop=log.scrollHeight;if(bewaar!==false&&sessieStore&&sessieOwner)sessieStore.write(sessieOwner,historie)}
   function voeg(rol,waarde,noot){historie.push({rol:rol,tekst:waarde,noot:noot||void 0});historie=historie.slice(-12);render()}
   function beslissingen(){return approval||(approval=RTGRahulApproval.create({win:window,page:page,sync:synchroniseer,owner:function(){return sessieOwner},add:voeg}))}
@@ -54,12 +55,17 @@
       page.scrollTop=0;
     },120);
   }
-  async function open(ja){if(ja)await synchroniseer();page.hidden=!ja;tab.classList.toggle('actief',ja);if(ja){page.scrollTop=0;vorige=document.querySelector('.rtg-rahul-tab~.actief,.wk-tabs>.actief,.lo-tabs>.actief,.po-tabs>.actief')||vorige;var c=context();page.querySelector('[data-app]').textContent=c.app;page.querySelector('[data-selection]').textContent=c.selectie||c.deel||'Geen selectie gemeten';page.querySelector('[data-context]').textContent='Ik zie '+c.deel+' in '+c.app+'. Ik combineer alleen gegevens waarvoor uw huidige rol toegang heeft.';page.querySelector('[data-greeting]').textContent=c.deel+' staat klaar.';voorstellen(c);if(window.RTGLiveTwin)RTGLiveTwin.context(c);if(!historie.length)voeg('rahul','Vertel het gewenste resultaat; ik toon de stappen, uitzonderingen en beslissingen.');focusNaOpen()}else if(vorige)vorige.classList.add('actief')}
+  /* De widgets luisteren zelf (interface/world-widget-nodig.js); Rahul kent ze niet. */
+  function meld(d){document.dispatchEvent(new CustomEvent('rtg-rahul-onderwerp',{detail:Object.assign({open:!page.hidden,sluit:function(){return open(false)}},d)}))}
+  async function open(ja){if(ja)await synchroniseer();page.hidden=!ja;meld({});tab.classList.toggle('actief',ja);if(ja){page.scrollTop=0;vorige=document.querySelector('.rtg-rahul-tab~.actief,.wk-tabs>.actief,.lo-tabs>.actief,.po-tabs>.actief')||vorige;var c=context();page.querySelector('[data-app]').textContent=c.app;page.querySelector('[data-selection]').textContent=c.selectie||c.deel||'Geen selectie gemeten';page.querySelector('[data-context]').textContent='Ik zie '+c.deel+' in '+c.app+'. Ik combineer alleen gegevens waarvoor uw huidige rol toegang heeft.';page.querySelector('[data-greeting]').textContent=c.deel+' staat klaar.';voorstellen(c);if(window.RTGRahulBrengen)RTGRahulBrengen.hier(window,page.querySelector('.rtg-command-chat h1'),function(){return open(false)});if(window.RTGLiveTwin)RTGLiveTwin.context(c);if(!historie.length)voeg('rahul','Vertel het gewenste resultaat; ik toon de stappen, uitzonderingen en beslissingen.');focusNaOpen()}else if(vorige)vorige.classList.add('actief')}
   /* Een vraag draagt de context van het Edge Blikveld. Laadt dat nog (traag
      toestel), dan wacht hij daar hooguit 4 s op: anders ging hij met de
      terugvalcontext weg en wees actueel() het antwoord af zodra het Blikveld er
      was, terwijl er op het scherm niets veranderd was. Zonder Edge meteen. */
   function contextKlaar(){var t0=Date.now();return new Promise(function(ok){(function kijk(){if(window.RTGEdgeBlikveld||window.RTGEdgeRahulzicht||!document.getElementById('rtg-edge-2-loader-js')||Date.now()-t0>4000)return ok();setTimeout(kijk,50)})()})}
+  /* Naar de actie zelf (rahul-tab/brengen.js): knoppen onder het antwoord, en bij
+     "breng me naar ..." met een plek gaat hij meteen. */
+  function plek(lijst,q){var B=window.RTGRahulBrengen;if(!B)return false;var p=(lijst||[]).filter(Boolean);B.knoppen(window,log,p,function(){return open(false)});if(q&&p.length===1&&p[0].zeker&&B.opdracht(q)){open(false).then(function(){B.naar(window,p[0])});return true}return false}
   async function vraag(voorstel){
     if(bezig)return false;
     bezig=true;
@@ -75,19 +81,24 @@
       RTGRahulTabHelpers.begin(page,beslissingen());
       var eigenaar=sessieOwner;
       if(typeof voorstel!=='string')input.value='';
-      voeg('user',q);
+      voeg('user',q);meld({vraag:q});
       if(window.RTGKompas)RTGKompas.denkt(true);
       voeg('rahul','Context en grenzen controleren…');
-      var token='',supplier='';
-      try{token=localStorage.getItem('rtg_member_token')||'';supplier=localStorage.getItem('rtg_sup_token')||''}catch(e){}
-      var pad=token?'/api/fluister':'/api/supplier/ai',auth=token||supplier;
+      var in_=RTGRahulSession.ingang(window),pad=in_.pad,auth=in_.auth,token=in_.wereld==='member'?auth:'',kantoor=in_.wereld==='office',nee='';
+      plek([]);
       try{
         if(!auth)throw new Error('geen sessie');
+        /* Op kantoor wijst de server de plek aan, elders de indexen van het huis. */
+        var plekken=!kantoor&&window.RTGRahulBrengen?await RTGRahulBrengen.plekken(window,q):[];
+        if(sessieOwner!==eigenaar)return true;
+        if(plekken.length===1&&plekken[0].zeker&&RTGRahulBrengen.opdracht(q)){historie.pop();voeg('rahul','Ik breng u naar '+plekken[0].label+'. De handeling zelf doet u.');plek(plekken,q);return true}
         if(window.RTGLiveTwin){RTGLiveTwin.context(c);RTGLiveTwin.denkt(true)}
-        var r=await fetch(pad,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+auth},body:JSON.stringify({q:q,context:c})});
+        var r=await fetch(pad,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+auth},body:JSON.stringify(kantoor?{q:q,context:c,pad:location.pathname}:{q:q,context:c})});
         var d=await r.json();
         await synchroniseer();
         if(sessieOwner!==eigenaar)return true;
+        /* Op kantoor zegt een weigering zelf wat er moet gebeuren (inloggen op naam). */
+        if(kantoor&&d&&d.error)nee=d.error;
         if(!r.ok||!d||d.error||d.ok===false)throw new Error('Antwoord niet geslaagd');
         historie.pop();
         if(!RTGRahulTabHelpers.actueel(c,voeg)){beslissingen().clear();return true}
@@ -95,13 +106,17 @@
         if(window.RTGLiveTwin)RTGLiveTwin.toon(d,c);
         var st=page.querySelector('[data-ai-state]'),g=window.RTGKompas&&RTGKompas.regel&&RTGKompas.regel(d);
         if(st&&d){var t=g||(d.aiBeschikbaar===false?'Handmatige werkmodus · alles blijft bruikbaar':d.modus==='lokaal'?(d.verwerking==='eigen-netwerk'?'RTG Kompas · lokaal in eigen omgeving':'RTG Kompas · eigen modelserver van RTG'):d.modus==='hybride'?'RTG Kompas · externe uitwijk zichtbaar':d.aiBeschikbaar===true?'AI ondersteund · menselijke autoriteit':'');if(t)st.innerHTML='<i></i>'+t}
-        voeg('rahul',(d&&(d.antwoord||d.reply||d.error))||'Ik kon dit nog niet afronden.',window.RTGRahulTabHelpers.noot(d));
+        voeg('rahul',(d&&(d.antwoord||d.reply||d.error))||'Ik kon dit nog niet afronden.',window.RTGRahulTabHelpers.noot(d)||(kantoor&&d.let)||void 0);
+        plek(kantoor?d.plekken:plekken,q);
         if(token)RTGRahulTabHelpers.werk(d,page,token);
+        meld({paden:[].concat(d.goedkeuringen||[],d.gedaan||[]).map(function(x){return x&&x.pad})});
         beslissingen().show(d,auth,!!token,sessieOwner,c);
+        if(log.lastElementChild&&log.lastElementChild.scrollIntoView)log.lastElementChild.scrollIntoView({block:'center'});
+        if(d&&d.gedaan)document.dispatchEvent(new CustomEvent('rtg-widget-changed',{detail:{alle:true}}));
         if(d&&d.gedaan)page.querySelector('[data-done]').textContent='Laatste opdracht uitgevoerd en vastgelegd';
       }catch(e){
         await synchroniseer();
-        if(sessieOwner===eigenaar){historie.pop();voeg('rahul','Vrije hulp is nu niet bereikbaar. Uw werkblad, navigatie en alle handmatige functies blijven gewoon beschikbaar.')}
+        if(sessieOwner===eigenaar){historie.pop();voeg('rahul',nee||'Vrije hulp is nu niet bereikbaar. Uw werkblad, navigatie en alle handmatige functies blijven gewoon beschikbaar.')}
       }
       return true;
     }finally{

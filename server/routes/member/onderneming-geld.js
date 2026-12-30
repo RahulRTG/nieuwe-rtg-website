@@ -9,7 +9,7 @@
 module.exports = (kern, mijn, stuur, nietGevonden) => {
   const { app, auth, ondernemingRelaties, ondernemingKlantNotitie,
     ondernemingDebiteuren, ondernemingCrediteuren, ondernemingContracten,
-    ondernemingWerkruimte, ondernemingBelasting, ondernemingKas, ondernemingKasSaldo, ondernemingCapaciteit,
+    ondernemingWerkruimte, ondernemingBelasting, ondernemingKas, ondernemingKasSaldo, ondernemingPersoneelsbudgetZet, ondernemingCapaciteit,
     ondernemingWerving, ondernemingPijplijn, ondernemingVoorraad, ondernemingKlussen } = kern;
 
   /* Het klantenboek en de opvolging. Alles op codenaam: dit boek kent geen
@@ -80,6 +80,14 @@ module.exports = (kern, mijn, stuur, nietGevonden) => {
     const o = mijn(req);
     if (!o) return stuur(res, nietGevonden);
     stuur(res, ondernemingKasSaldo(o, (req.body || {}).bedrag));
+  });
+
+  /* Het maandbedrag voor personeel, door de ondernemer zelf gekozen; 0 haalt het weg.
+     Wat er al op is, staat in het dagbeeld (kern/onderneming/personeelsbudget.js). */
+  app.post('/api/onderneming/personeelsbudget', auth, (req, res) => {
+    const o = mijn(req);
+    if (!o) return stuur(res, nietGevonden);
+    stuur(res, ondernemingPersoneelsbudgetZet(o, (req.body || {}).bedrag));
   });
 
   /* De bezetting van de agenda over een venster van dagen (standaard 28).

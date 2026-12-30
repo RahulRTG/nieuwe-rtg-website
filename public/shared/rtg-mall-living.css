@@ -73,8 +73,6 @@ body.rtg-mall-living main{max-width:1240px!important;padding:0 24px 10rem!import
 body.rtg-mall-living .shop-hero{display:none}
 body.rtg-mall-living .wd-output,
 body.rtg-mall-living #rtgWorldContent>.ios-nav{display:none!important}
-body.rtg-mall-living>.rahulfab,
-body.rtg-mall-living>.rahulsheet,
 body.rtg-mall-living:not(.mall-complete-open) #main>.vind,
 body.rtg-mall-living:not(.mall-complete-open) #main>#trefWrap,
 body.rtg-mall-living:not(.mall-complete-open) #main>#vast{display:none!important}

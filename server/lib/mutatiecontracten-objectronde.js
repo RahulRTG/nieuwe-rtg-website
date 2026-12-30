@@ -30,6 +30,7 @@ gemerkt('POST /api/lab2/werk/document', 'lab2.werk.document');
 gemerkt('POST /api/lab2/werk/log', 'lab2.werk.log');
 gemerkt('POST /api/lab2/werk/taak', 'lab2.werk.taak');
 gemerkt('POST /api/onderneming/kas/saldo', 'onderneming.kas.saldo');
+gemerkt('POST /api/onderneming/personeelsbudget', 'onderneming.personeelsbudget');
 gemerkt('POST /api/rtfos/stad/kernteam', 'rtfos.stad.kernteam');
 metSleutel('POST /api/concern/boom', 'concern.boom');
 metSleutel('POST /api/concern/discovery', 'concern.discovery');

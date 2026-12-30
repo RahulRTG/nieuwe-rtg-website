@@ -468,3 +468,70 @@ test('gedeeltelijke Stripe-refunds zijn idempotent; cross-provider refund boekt 
   assert.equal((adyen.terugbetalingen || []).length, 0);
   assert.ok(data.betaalWaarheidMeldingen.evt_cross_provider.verwerktAt);
 });
+
+/* ---- 29 december 2026: de bank haalt geld terug ---- */
+test('Stripe: een geschil van de kaarthouder zet de betaling op controle en blokkeert een tweede teruggave', async () => {
+  const data = {};
+  const fouten = [];
+  const betaal = {
+    async maakBetaling(o) { return { id: 'pi_geschil', status: 'processing', aanbieder: 'stripe', bedrag: o.bedrag, valuta: o.valuta }; },
+    verifieerWebhook(buf) { return JSON.parse(Buffer.from(buf).toString('utf8')); },
+    async maakTerugbetaling() { throw new Error('er mag na een terugboeking geen terugbetaling naar de bank'); }
+  };
+  const log = Object.assign({}, stil, { error: (m, x) => fouten.push([m, x]) });
+  const waarheid = maakBetaalWaarheid({ d: () => data, save() {}, crypto, betaal, nu: klok(), log });
+  waarheid.registreerAfhandeling('bestelling', async () => {});
+  const w = waarheid.maak({ actor: 'Ibis', idem: 'geschil', soort: 'bestelling', bronRef: 'ORDER-G', centen: 2500, valuta: 'eur' });
+  await waarheid.begin(w.id, { aanbieder: 'stripe' });
+  const post = routeTuig({ betaal, betaalWaarheid: waarheid });
+  const kop = { 'stripe-signature': 't=1,v1=x' };
+  assert.equal((await post('/api/betaal/webhook', stripeGebeurtenis('evt_g_ok', 'payment_intent.succeeded', 'pi_geschil', 'succeeded', 2500, w.id), kop)).status, 200);
+  assert.equal(waarheid.publiek(w).status, 'BEVESTIGD');
+
+  const geschil = type => Buffer.from(JSON.stringify({ id: 'evt_' + type, type, data: { object: {
+    id: 'dp_1', payment_intent: 'pi_geschil', amount: 2500, currency: 'eur', reason: 'fraudulent', status: 'needs_response' } } }));
+  const r1 = await post('/api/betaal/webhook', geschil('charge.dispute.created'), kop);
+  assert.equal(r1.status, 200);
+  // ZAKT OP: zonder de dispute-tak in kaartwebhooks.js blijft de betaling BEVESTIGD
+  assert.equal(waarheid.publiek(w).status, 'CONTROLE_NODIG', 'een mens moet kijken');
+  assert.equal(data.betaalWaarheid[w.id].blokkade, 'teruggeboekt-door-bank');
+  assert.ok(fouten.some(f => /terugboeking/.test(f[0])), 'en het staat als fout in het logboek, niet als info');
+
+  // dezelfde melding nog eens en een vervolgbericht: een register-rij, geen twee
+  await post('/api/betaal/webhook', geschil('charge.dispute.created'), kop);
+  await post('/api/betaal/webhook', geschil('charge.dispute.funds_withdrawn'), kop);
+  const lijst = waarheid.terugboekingen();
+  assert.equal(lijst.length, 1);
+  assert.equal(lijst[0].betalingId, w.id);
+  assert.equal(lijst[0].centen, 2500);
+  assert.equal(lijst[0].berichten.length, 2);
+
+  // het bedrag mag niet OOK nog als gewone terugbetaling de deur uit
+  await assert.rejects(() => waarheid.terugbetalen(w.id, { centen: 2500, reden: 'Klant belde ook nog' }));
+});
+
+test('een terugboeking zonder bekende betaling verdwijnt niet, en raakt geen betaling van een andere provider', async () => {
+  const data = {};
+  const betaal = { async maakBetaling(o) { return { id: 'tr_mollie', status: 'open', aanbieder: 'mollie', bedrag: o.bedrag, valuta: o.valuta }; },
+    verifieerWebhook(buf) { return JSON.parse(Buffer.from(buf).toString('utf8')); } };
+  const waarheid = maakBetaalWaarheid({ d: () => data, save() {}, crypto, betaal, nu: klok(), log: stil });
+  const w = waarheid.maak({ actor: 'Ibis', idem: 'ander', soort: 'bestelling', bronRef: 'ORDER-M', centen: 900, valuta: 'eur' });
+  await waarheid.begin(w.id, { aanbieder: 'mollie' });
+  const voor = waarheid.publiek(w).status;
+  const post = routeTuig({ betaal, betaalWaarheid: waarheid });
+  const r = await post('/api/betaal/webhook', Buffer.from(JSON.stringify({ id: 'evt_los', type: 'charge.dispute.created', data: { object: {
+    id: 'dp_los', payment_intent: 'pi_onbekend', amount: 900, currency: 'eur', metadata: { referentie: w.id } } } })), { 'stripe-signature': 't=1,v1=x' });
+  assert.equal(r.status, 200);
+  assert.equal(waarheid.publiek(w).status, voor, 'een Stripe-bericht raakt geen Mollie-betaling, ook niet via de RTG-referentie');
+  const lijst = waarheid.terugboekingen();
+  assert.equal(lijst.length, 1);
+  assert.equal(lijst[0].zonderBetaling, true);
+});
+
+test('de betaalkamer toont een terugboeking die aan geen betaling hangt', () => {
+  const cijfers = require('../server/kern/betaalregie-waarheid')({ betaalWaarheid: {}, betaalTerugboekingen: [
+    { id: 'tb_1', aanbieder: 'stripe', geschilId: 'dp_los', centen: 900, stand: 'open', zonderBetaling: true, ontvangenAt: '2026-12-29T10:00:00.000Z', berichten: [] },
+    { id: 'tb_2', aanbieder: 'stripe', geschilId: 'dp_won', centen: 900, stand: 'gewonnen', zonderBetaling: true, berichten: [] }] });
+  assert.deepEqual(cijfers.regels.map(r => r.code), ['TERUGBOEKING-ZONDER-BETALING']);
+  assert.match(cijfers.regels[0].tekst, /EUR 9,00/);
+});

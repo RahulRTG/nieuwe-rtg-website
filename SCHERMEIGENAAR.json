@@ -183,6 +183,7 @@
     "site.juridisch.privacy": "apps/juridisch/privacy.html",
     "site.juridisch.voorwaarden": "apps/juridisch/voorwaarden.html",
     "wereld.work": "apps/kantoor.html",
+    "kantoor.geldherstel": "apps/kantoor-geld.html",
     "kantoor.kantoren": "apps/kantoren.html",
     "handel.kassa": "apps/kassa.html",
     "kantoor.uitgavenaam": "apps/klankwerk-kantoor.html",
@@ -2022,6 +2023,13 @@
       "rol": "eigenaar",
       "doelgroep": "publiek",
       "doel": "De algemene voorwaarden van RTG lezen, inclusief actuele pasprijzen."
+    },
+    "apps/kantoor-geld.html": {
+      "afbouw": {"workPackages":["P0","P1","P2","P4","P5","P6","P7"],"workFunctions":[],"sceneFamily":"Ledger","riskClass":"critical","scenarioFamilies":["transaction","governance"],"rationale":"Geld terug naar een lid of af van een lid: op naam, met passkey en boven de grens een tweede mens; de server beslist en het scherm toont alleen de uitslag."},
+      "capability": "kantoor.geldherstel",
+      "rol": "eigenaar",
+      "doelgroep": "kantoor",
+      "doel": "Als RTG-medewerker geld rechtzetten: een betaalde factuur terugbetalen, een reis terugboeken, servicekosten innen en een mislukte bankbetaling melden."
     },
     "apps/kantoor.html": {
       "afbouw": {"workPackages":["P0","P1","P2","P4","P5","P6","P7"],"workFunctions":["link:werkos"],"sceneFamily":"Horizon","riskClass":"sensitive","scenarioFamilies":["orientation","operations"],"rationale":"Work-dagoverzicht verwijst naar bestaande project-, agenda- en teameigenaren; organisatiecontext blijft bij wisselen herkenbaar."},

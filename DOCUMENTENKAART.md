@@ -953,6 +953,14 @@ de knop een manier om om de vergunningplicht heen te komen. Ontbreekt de stand,
 dan geldt per vermogen het strengste gezicht, en dat is niet voor allebei
 hetzelfde.
 
+**`BANKINGOS.md` is de bancaire software voor externe instellingen** — lees het
+verplicht vóór werk aan bank, RTG Pay-infrastructuur of de vergoeding voor
+instellingen. In één zin: RTG verdient uitsluitend een afgesproken deel van een
+nettobesparing die de instelling zelf meet, controleert en goedkeurt. Par. 2 zijn
+de regels (geen tweede motor, geen standaardpercentage, geen beslissing door AI),
+par. 6 wat er van een volledige bank wel en niet is, par. 7 hoe onafhankelijk het
+draait.
+
 **`CONCERN.md` is het diepte-document van de bedrijvenkant** — RTG Concern,
 het Company Launch & Workforce OS: van bedrijfsnaam of idee naar een ingericht
 concern, en daarna mensen er moeiteloos in laten werken. Lees vóór je aan
@@ -1141,8 +1149,8 @@ fee, allocatie, btw en claims. Drie prijsmechanismen (free, fixed, contract) en
 het onderscheid dat alles bij elkaar houdt: **catalogusprijs ≠ contractprijs ≠
 factuurbedrag**. Vijf regels die er hard staan: de partnervergoeding over omzet
 is **nul** en dat is geen instelling; een **bodem is geen prijs** en mag nooit op
-een factuur belanden; het ledenvoordeel heeft **vier** bedragen met de invariant
-`lid + RTG === bruto === zaak`; een **prijswijziging raakt geen lopend contract**;
+een factuur belanden; het ledenvoordeel is van de **zaak zelf** en zit in haar
+prijs (`kern/ledenvoordeel.js`); een **prijswijziging raakt geen lopend contract**;
 en er ontstaan **nooit ongemerkt** variabele kosten (AI boven het tegoed vraagt
 altijd een keuze vooraf, en automatisch aanvullen vraagt een maandmaximum).
 `claims.poort()` is de release-gate: een bewering die zich AFGEDWONGEN noemt
@@ -1649,7 +1657,7 @@ mórgen nog klopt. Lees die vóór je een begrip introduceert, een register aanl
 of een scorecard bouwt. De opzet vraagt een semantisch register naar aanleiding
 van de twee `VERMOGENS`; de vraag ervóór is gemeten (`scripts/semantiek.js`,
 `SEMANTIEK.json`) en het was **geen incident**: van de <!--getal:semantiek.namen-->147<!--/getal--> namen die in meer dan
-één domein staan, dragen er **<!--getal:semantiek.betekenissen-->128<!--/getal--> meer dan één betekenis** — samen <!--getal:semantiek.betekenissenTotaal-->485<!--/getal-->
+één domein staan, dragen er **<!--getal:semantiek.betekenissen-->128<!--/getal--> meer dan één betekenis** — samen <!--getal:semantiek.betekenissenTotaal-->489<!--/getal-->
 betekenissen, met `SOORTEN` op **39**. Daarnaast **29** betekenissen die op meer
 dan één plek wonen én **106** paren die dezelfde waarheid onder een ándere naam
 dragen — die tweede ronde bestaat omdat de eerste ze miste, en de duurste
@@ -1908,7 +1916,7 @@ NORM.json en geen achteruitgang. Daarnaast vond ronde 0
 luisterde en die geen scherm verstuurde -- ronde 1 sloot ze alle 17 (zestien
 weggehaald, een aangesloten; er is geen zender bij verzonnen), en de kaart staat
 nu op <!--getal:edgekaart.dodeKanalen-->0<!--/getal--> dode tegenover
-<!--getal:edgekaart.levendeKanalen-->25<!--/getal--> levende kanalen. Het **Edge
+<!--getal:edgekaart.levendeKanalen-->27<!--/getal--> levende kanalen. Het **Edge
 Blikveld** (`shared/edge/blikveld.js`) is het ene leespad: elke waarde draagt
 herkomst, gezag en sinds, een leeg veld draagt zijn reden, en `autoritatief` is
 voorbehouden aan de server -- die er vandaag niet is, dus staat `bevoegdheid` op

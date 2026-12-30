@@ -43,6 +43,8 @@
   <h2>Mijn sessies</h2>
   <div id="lijst" tabindex="-1"><p class="stil">Bezig met ophalen…</p></div>
 
+  <section id="beveiliging"></section>
+
   <section id="overigeBlok" tabindex="-1" class="weg">
     <h2>Alles behalve deze</h2>
     <div class="let">
@@ -332,9 +334,13 @@
     laad();
   });
 
+  window.RTGMijn = { api, zeg, tekst, maak };   // voor /apps/mijn-beveiliging.js
   laad();
 })();
 </script>
+<script src="/shared/qr.js"></script>
+<script src="/shared/qrteken.js"></script>
+<script src="/apps/mijn-beveiliging.js"></script>
 <script src="/shared/toestelsleutel.js"></script>
 <script src="/shared/passkey.js"></script>
 <script src="/shared/herbevestig.js"></script>

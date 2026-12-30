@@ -44,7 +44,17 @@
     noRoute: ['Kies in Navigatie een bestemming om uw route te berekenen.', 'Choose a destination in Navigation to calculate your route.'],
     safeEmpty: ['Er is geen actieve wacht. Open Veilig om uw instellingen te bekijken.', 'There is no active watch. Open Safety to review your settings.'],
     current: ['Opgehaald', 'Retrieved'], grid: ['Toon kaarten', 'Show cards'], list: ['Toon een lijst', 'Show a list'],
-    week: ['Week kiezen', 'Choose week'],
+    week: ['Week kiezen', 'Choose week'], doen: ['Wat u hier kunt doen', 'What you can do here'],
+    rahul: ['Vraag Rahul hierover', 'Ask Rahul about this'], rahulVraag: ['Wat kan ik doen in {app}?', 'Wat kan ik doen in {app}?'],
+    zaakEmpty: ['Er staat nog geen onderneming op uw naam.', 'There is no business in your name yet.'],
+    zaakOpen: ['Openstaand: {n} facturen, waarvan {v} te laat', 'Outstanding: {n} invoices, {v} of them overdue'],
+    zaakGroei: ['{p}% t.o.v. {b} t/m {d}', '{p}% vs {b} by {d}'], zaakVorige: ['vorige maand t/m {d}: {b}', 'last month by {d}: {b}'],
+    zaakPloeg: ['{n} van {t} ingepland vandaag', '{n} of {t} scheduled today'], zaakPloegRond: ['Geen uitval gemeld', 'No absences reported'],
+    zaakOpenDienst: ['{n} open door afwezigheid', '{n} open due to absence'], zaakVerzuimOnbekend: ['Afwezigheid is nu niet te lezen', 'Absence cannot be read right now'],
+    zaakBudget: ['Personeelskosten, {p}% van {b}', 'Staff costs, {p}% of {b}'], zaakLoon: ['Personeelskosten deze maand', 'Staff costs this month'],
+    zaakLaag: ['{n} onder het bestelpunt', '{n} below reorder point'], zaakVoorraadGoed: ['Voorraad op peil', 'Stock is fine'],
+    zaakLaat: ['Verlopen facturen', 'Overdue invoices'], zaakDagen: ['{n} dagen te laat', '{n} days overdue'],
+    nodig: ['Nu van pas', 'Useful now'], weg: ['Leg weg', 'Put away'],
     all: ['Alle apps', 'All apps'], favorites: ['Mijn widgets', 'My widgets']
   };
   w.I18N = w.I18N || {}; w.I18N.en = w.I18N.en || {};

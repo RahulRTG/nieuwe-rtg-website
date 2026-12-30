@@ -75,6 +75,7 @@
     return lopend[soort].idem;
   }
   function klaar(soort, e) { if (!e || e.status) delete lopend[soort]; }
+  B.bedoeling = bedoeling; B.klaar = klaar;   // ook voor bankd.js
   B.bind = function () {
     var Geld = w.Geld;
     $('#bkNopen').addEventListener('click', async function () {
@@ -123,7 +124,7 @@
       try {
         var r = await Geld.api('/api/bank/pas/uitgeven', { iban: b.dataset.bkpas, soort: 'debit', idem: bedoeling('pasuit', b.dataset.bkpas) });
         klaar('pasuit');
-        Geld.melding('Pas uitgegeven: ' + r.pas.nummer);
+        Geld.melding('Pas uitgegeven: ' + r.pas.nummer); await B.herlaad();
       } catch (e) { klaar('pasuit', e); Geld.melding(e.message); }
     });
     elk('[data-bkdoel]', async function (b) {

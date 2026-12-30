@@ -61,6 +61,8 @@
     if (x.hasAttribute('data-ds-edge-klaar')) return false;
     return !('value' in x) || !/^(?:INPUT|SELECT|TEXTAREA)$/.test(x.tagName) || !String(x.value).trim();
   }
+  /* Waar Rahul u net bracht (rahul-tab/brengen.js). Geldt tot u iets anders doet. */
+  var hier = null;
   function lees() {
     var begin = R.gast && R.gast.begin(), doc = bron();
     if (begin) return begin;
@@ -76,15 +78,14 @@
         return { el: n, label: tekst(n, 'data-ds-edge-nodig') || naamVan(n), open: open(n) };
       }).filter(function (n) { return n.label; }) : [],
       hoofd: hoofd ? { el: hoofd, label: tekst(hoofd, 'data-ds-actie') } : null,
-      status: status ? tekst(status) : '',
+      status: hier ? hier.zin : (status ? tekst(status) : ''),
       /* Pas opvragen als het paneel ze toont: de lijst is van het appmenu. */
       acties: !(R.edgeScherm && R.edgeScherm.stand() === 'open') ? [] : eigen ? Array.prototype.filter.call(x.querySelectorAll('[data-ds-actie]'), bruikbaar).filter(function (a) { return a !== hoofd; })
         .map(function (a) { return { label: tekst(a, 'data-ds-actie'), doe: function () { a.click(); } }; })
         : (R.gast ? R.gast.acties() : R.edge.delen.schermActies()).filter(function (a) { return !hoofd || a.label !== tekst(hoofd, 'data-ds-actie'); })
     };
   }
-  /* Naar een element van het scherm gaan: in beeld brengen en de focus geven.
-     De Edge vult niets in; het veld is van het scherm. */
+  /* In beeld brengen en focus geven; het veld blijft van het scherm. */
   function toon(el) {
     var rustig = w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches;
     el.scrollIntoView({ block: 'center', behavior: rustig ? 'auto' : 'smooth' });
@@ -128,7 +129,7 @@
   /* Alleen een scroll van de mens verandert de Edge (HERITAGE.md par. 6); een
      scroll van de software laat hem staan. */
   var mens = -1e6, gevolgd = new w.WeakSet(), leesklok = 0;
-  /* Zolang de mens scrolt, wijken de lippen; staat het stil, dan zijn ze er weer. */
+  /* Tijdens het scrollen wijken de lippen. */
   function leest() {
     var e = d.querySelector('.ds-edge');
     if (!e) return;
@@ -163,22 +164,22 @@
   volg(d);
   if (R.gast) w.addEventListener('rtg-command-surfacechange', plan);
 
-  /* Eén presentatiecontract voor contextacties en schermwerkbladen.
-     Het register bezit de actuele binding, rechten en bevestiging. */
+  /* Het register bezit binding, rechten en bevestiging; een id van het scherm blijft. */
   function contextActies(acties) {
     var A = w.RTGAdaptief;
     if (!A || typeof A.voorNu !== 'function') return acties;
     var contextueel = A.voorNu().filter(function (item) { return !item.verhinderd; }).map(function (item) {
-      return { id: item.id, label: item.naam, doe: function () {
+      var van = acties.filter(function (a) { return a.label === item.naam && a.id; })[0];
+      return { id: van ? van.id : item.id, label: item.naam, doe: function () {
         if (!item.binding || !item.binding.geldig()) return false;
         return A.doe(item.id);
       } };
     });
-    var labels = contextueel.map(function (item) { return item.label; });
-    return contextueel.concat(acties.filter(function (item) { return labels.indexOf(item.label) < 0; }));
+    return contextueel.concat(acties.filter(function (a) { return !contextueel.some(function (c) { return c.label === a.label; }); }));
   }
   R.edgeContext = Object.assign(contextActies, {
     lees: lees, toon: toon, ververs: plan,
+    gebracht: function (x) { hier = x; plan(); if (x.el) x.el.addEventListener('blur', function () { hier = null; plan(); }, { once: true }); },
     bij: function (fn) { luisteraars.push(fn); fn(lees()); }
   });
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', plan, { once: true }); else plan();

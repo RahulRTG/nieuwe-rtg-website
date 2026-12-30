@@ -1,6 +1,5 @@
-/* RTG Shared Assets, stap 3 en 4 van de aanvraag (./aanvraag.js): na goedkeuring
-   betalen via de betaalwaarheid, de tickets pas na een definitieve betaling en
-   precies een keer, en herroepen dat alleen zegt wat waar is. */
+/* RTG Shared Assets, stap 3 en 4 van de aanvraag (./aanvraag.js): betalen via de
+   betaalwaarheid, tickets pas na definitieve betaling, en eerlijk herroepen. */
 'use strict';
 const tijdzone = require('../tijdzone');
 const { werkStaat } = require('../../db/blijvend');
@@ -113,6 +112,7 @@ module.exports = (ctx, { lijst, publiek, SOORT }) => {
       if (s === 'BEVESTIGD') return rondAf(t);
       if (s === 'CONTROLE_NODIG') return { status: 409, error: 'De terugbetaling ligt bij RTG ter controle; er is nog niets teruggekomen. Uw ticket blijft staan tot dat besloten is.' };
     } else if (!binnenBedenktijd(t)) return { status: 409, error: 'De bedenktijd van ' + BEDENKTIJD_DAGEN + ' dagen is voorbij. Uitstappen kan (voor de Asset-smaak) via de wachtlijst of de terugkoop.' };
+    if (t.overname) return ctx.herroepOvername(t); // ./overname.js
     if (!t.betalingId || !betaalWaarheid) return { status: 409, error: 'Bij dit ticket hoort geen bevestigde betaling; er valt niets terug te betalen. Het kantoor kijkt ernaar.' };
     let gestart = true;
     try { await betaalWaarheid.terugbetalen(t.betalingId, { centen: t.prijs * 100, reden: redenVan(t), idem: 'herroep-' + t.id }); }

@@ -605,7 +605,7 @@ test('de Slotsuite: de keten-laag eist de voorzieningen van de rijen die hij zel
    het profiel, en daar zit keten.eist zelf in: een rij die iets vraagt wat geen
    harde laag eist, staat dan als `voorziening` en niet als `draait`, en telt
    niet mee. Zo is hij een vast punt: hij slaagt met en zonder die eis. Zo
-   glipte webkit erdoor. desktop-standard.yml:56 (de mobiele inhoud in WebKit)
+   glipte webkit erdoor. desktop-standard.yml:58 (de mobiele inhoud in WebKit)
    en :107 (de kernroutes in WebKit) draaien op een pull request, dus in de
    ronde van deze laag, en zonder webkit meldde scripts/ci-lokaal.js ze NIET
    GEDRAAID, met exit 0. Hier staat elke voorziening er: dan draait elke rij

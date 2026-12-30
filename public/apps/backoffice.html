@@ -19,12 +19,12 @@
 <script src="/ds/shell.js"></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body class="ds-scherm ds-backoffice" data-ds-schermtype="taak" data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard">
+<body class="ds-scherm ds-backoffice" data-ds-schermtype="taak" data-rahul-wereld="kantoor" data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard">
 <a class="skip" href="#hoofd">Naar de inhoud</a>
 
 <header>
   <div class="wrap">
-    <a class="brand" href="/apps/command.html" aria-label="RTG Command" data-i18n-aria="bo.commandLabel">RTG</a><nav class="ds-backoffice-links" aria-label="Kantoor" data-i18n-aria="bo.officeLabel"><a href="/apps/command.html" data-i18n="bo.command">Command</a><a href="/apps/kantoren.html" data-i18n="bo.offices">Kantoren</a></nav>
+    <a class="brand" href="/apps/command.html" aria-label="RTG Command" data-i18n-aria="bo.commandLabel">RTG</a><nav class="ds-backoffice-links" aria-label="Kantoor" data-i18n-aria="bo.officeLabel"><a href="/apps/command.html" data-i18n="bo.command">Command</a><a href="/apps/kantoren.html" data-i18n="bo.offices">Kantoren</a><a href="/apps/foundation/kantoor.html" data-i18n="bo.naarrtf">RTF-kantoor</a><a href="/apps/platformregister.html" data-i18n="bo.naarreg">Platformregister</a><a href="/apps/kantoor-geld.html" data-i18n="bo.naargeld">Geldherstel</a></nav>
     <span class="s-hamxpa"><button type="button" class="hbtn" id="panelenKnop" data-ds-actie aria-label="Panelen bekijken" data-i18n-aria="bo.panelsOpen" data-i18n="bo.panelList">Panelen</button>
       <a href="/apps/klankwerk-kantoor.html" title="Aanvragen om onder de RTG-naam uit te geven" class="zijlink">RTG-naam</a>
       <!-- De keuringskant van de App Store (APPSTORE.md, grens 2): de
@@ -106,6 +106,27 @@
         <div class="rows" id="leerstofAfgekeurd"></div>
       </div>
       <div class="panel">
+        <h2><span data-i18n="panel.prijsgarantie">Ledenprijsgarantie</span> <span id="pgTel" class="i-hzmdv0" data-fxtel></span></h2>
+        <p class="uitleg" data-i18n="bo.pguitleg">Een lid zag bij de zaak zelf een lagere prijs. De zaak antwoordt eerst; jij beslist als zij het betwist of stil blijft. Het bedrag ligt vast en gaat van het RTG Pay-saldo van de zaak naar dat van het lid.</p>
+        <div class="rows" id="prijsgarantie"></div>
+      </div>
+      <div class="panel">
+        <h2><span data-i18n="panel.sharedassets">Shared Assets</span> <span id="saTel" class="i-hzmdv0" data-fxtel></span></h2>
+        <p class="uitleg" data-i18n="bo.sauitleg">Aanvragen voor een ticket en leden die hun ticket terug willen verkopen. Goedkeuren doe je op naam; daarna betaalt het lid pas. Een terugkoop betaal je nooit alleen uit: een collega tekent mee.</p>
+        <p class="uitleg"><a href="/apps/kantoor-geld.html" class="i-19wudh" data-i18n="bo.naarfee">Servicekosten innen en ander geldherstel →</a></p>
+        <div class="rows" id="sharedAssets"></div>
+      </div>
+      <div class="panel">
+        <h2 data-i18n="panel.voogdij">Voogdij</h2>
+        <p class="uitleg" data-i18n="bo.vguitleg">Een jongere wees een voogd aan en die heeft aanvaard. Bevestig alleen als je een stuk hebt gezien waaruit het gezag blijkt; RTG raadpleegt geen gezagsregister.</p>
+        <div class="rows" id="voogdij"></div>
+      </div>
+      <div class="panel">
+        <h2 data-i18n="panel.kampen">Trainingskampen</h2>
+        <p class="uitleg" data-i18n="bo.kmuitleg">Een sportclub vraagt een kamp aan. Bevestig pas als het verblijf vaststaat; de club leest verblijf en kosten.</p>
+        <div class="rows" id="kampen"></div>
+      </div>
+      <div class="panel">
         <h2 data-i18n="panel.concierge">Concierge-inbox</h2>
         <div class="rows" id="concierge"></div>
       </div>
@@ -174,11 +195,6 @@
         <div class="rows" id="paList"></div>
       </div>
     </div>
-    <div class="panel backoffice-afstand">
-      <h2><span data-i18n="panel.prijsmeld">Ledenprijsgarantie</span></h2>
-      <p class="sub ds-inhoud-onder60" data-i18n="panel.prijsmeld.sub">Leden die bij de zaak zelf een lagere prijs zagen. Geeft de zaak het lid gelijk, dan zet u het verschil recht. Zijn ze het niet eens, dan beslist u.</p>
-      <div class="rows" id="pgList"></div>
-    </div>
     <div class="cols backoffice-afstand">
       <div class="panel">
         <h2>FOUNDATION-registraties</h2>
@@ -215,6 +231,8 @@
 <script src="/shared/accounts-brug.js" data-wereld="kantoor"></script>
 <script src="/shared/uitvoer.js"></script>
 <script src="/apps/backoffice-panelen.js"></script>
+<script src="/shared/passkey.js"></script>
+<script src="/shared/zwaarstap.js"></script>
 <script src="/apps/backoffice.js"></script>
 <script>
 window.I18N = { en: {
@@ -284,6 +302,8 @@ window.I18N = { en: {
   'bo.rtfteStorten':'RTF to transfer', 'bo.rtfNaar':'to', 'bo.rtfGeenIban':'IBAN not set yet',
   'bo.munt':'Coins (in euro)', 'bo.muntWacht':'pending',
   'panel.actie':'Action centre', 'bo.brief':'Daily briefing', 'panel.perf':'Partner performance', 'panel.week':'Revenue per day',
+  'bo.naarkan':'The offices →', 'bo.naarrtf':'RTF office →', 'bo.naarreg':'Platform register →', 'bo.naargeld':'Money recovery →',
+  'bo.naarfee':'Collect service fees and other money recovery →',
   'bo.zoekph':'Search by guest, partner, reference or place…', 'bo.csv':'CSV',
   'bo.livenu':'On the move', 'bo.today':'Today', 'bo.weekrev':'Week revenue', 'bo.actions':'Open actions',
   'bo.nudge':'Send reminder', 'bo.nudged':'reminded',

@@ -96,14 +96,7 @@ module.exports = (ctx) => {
           'op MISLUKT staan en vraagt het herstel een mens of een melding van de rail; dit pad pakt het niet ' +
           'zelf weer op. Niet atomair.' },
     });
-    /* OPNIEUW NA EEN GESTAAKTE UITVOERING, zoals bij ./reisteruggave.js. Kwam het bij het tekenen niet
-       rond, dan staat het voornemen op GESTAAKT en de opdracht nog op ONBEKEND. Met dezelfde sleutel
-       kwam steeds dat gestaakte voornemen terug en bleef het geld vaststaan. Een nieuwe poging noemt
-       daarom het gestaakte voornemen: twee keer drukken na dezelfde mislukking is dezelfde poging. Een
-       AFGEWEZEN voornemen krijgt er geen: een nee wordt geen ja door het nog eens te vragen. */
-    let klaar = zetKlaar(basis);
-    for (let poging = 1; poging < 20 && klaar.eindstand && klaar.voornemen.stand === 'GESTAAKT'; poging++)
-      klaar = zetKlaar(basis + ':na:' + klaar.voornemen.id);
+    const klaar = require('./geldpoging')(basis, zetKlaar); // ook na een gestaakte uitvoering
     if (!klaar.ok) return veilig(res, () => klaar);
     /* Een voornemen dat al een eindstand heeft, krijgt geen nieuw ticket: dan zou een
        tweede mens tekenen voor iets dat niet meer uitgevoerd kan worden. */

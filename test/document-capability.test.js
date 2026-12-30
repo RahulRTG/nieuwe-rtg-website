@@ -100,6 +100,7 @@ test('Rahul prepares the same contract; only the bound human confirmation execut
   const onbekend = await api('/api/member/doe/bevestig', { ...confirm, goedkeuringId: 'onbekend' }, b);
   assert.equal(vreemd.status, 404);
   assert.deepEqual(vreemd.body, onbekend.body, 'Vreemde en onbekende voorstellen geven dezelfde weigering.');
+  assert.equal((await list()).find(x => x.id === f.id).weg, false, 'de vreemde bevestiging voerde niets uit');
   const confirmationKey = crypto.randomUUID();
   const done = await api('/api/member/doe/bevestig', confirm, a, confirmationKey);
   assert.equal(done.body.status, 200, JSON.stringify(done));

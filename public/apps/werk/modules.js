@@ -131,6 +131,12 @@
           a.bijNaam ? 'bij ' + esc(a.bijNaam) : 'in beheer');
       }), 'Nog geen apparaten.');
     });
+    C.api('/api/bedrijf/licenties', {}).then(function (r) {
+      if (r.body.error || !r.body.aantal) return;
+      $('mLet').textContent = 'Licenties: ' + r.body.licenties.map(function (l) {
+        return l.product + ' ' + l.inGebruik + ' van ' + l.gekocht + (l.overschrijding ? ' (te veel in gebruik)' : '');
+      }).join(', ') + '. Samen ' + K.euro(r.body.kostenPerJaarCenten) + ' per jaar.';
+    });
     C.api('/uitdienst', {}).then(function (r) {
       if (r.body.error) return;
       K.lijst($('mExtra'), (r.body.uitdienst || []).map(function (u) {
@@ -163,8 +169,8 @@
     C.begin();
     var id = $('mKeuze').value;
     if (!$('vModules').hidden) window.RTGWerkNavigatie.markeer(id);
-    $('vModules').classList.toggle('ds-on-module', ['ondernemen', 'financien', 'continuiteit'].includes(id));
-    $('vModules').classList.toggle('wk-modules', !['ondernemen', 'financien', 'continuiteit'].includes(id));
+    $('vModules').classList.toggle('ds-on-module', ['ondernemen', 'financien', 'continuiteit', 'besparing'].includes(id));
+    $('vModules').classList.toggle('wk-modules', !['ondernemen', 'financien', 'continuiteit', 'besparing'].includes(id));
     var m = MODULES[id];
     if (!m) return;
     $('mTitel').textContent = m.titel;

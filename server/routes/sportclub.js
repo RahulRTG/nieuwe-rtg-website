@@ -47,7 +47,7 @@ module.exports = (kern) => {
   });
 
   /* ---- het RTG-kantoor: de reisdesk beslist over trainingskampen ---- */
-  app.post('/api/office/sport/kampen', officeAuth, (req, res) => res.json(sport.kampen(String(req.body.club || 'FCRTG'))));
+  app.post('/api/office/sport/kampen', officeAuth, (req, res) => res.json({ ...sport.kampen(String(req.body.club || 'FCRTG')), open: sport.kampenOpen() }));
   app.post('/api/office/sport/kamp/beslis', officeAuth, (req, res) => stuur(res,
     sport.kampBeslis(String(req.body.naam || 'RTG reisdesk'), String(req.body.club || 'FCRTG'),
       String(req.body.id || ''), req.body.akkoord === true, req.body || {})));

@@ -127,6 +127,13 @@ async function openAls(sessie) {
   return { ctx, page, fouten };
 }
 
+/* De inhoud staat er eerder dan het wereldkader, en dat verhuist de pagina nog
+   een keer. Klikt een toets daar middenin, dan mist hij de knop. */
+async function schermStaat(page) {
+  await page.waitForSelector('body[data-rtg-desktop-state="ready"]');
+  await wachtOpVloeiend(page);
+}
+
 const optiewaarden = (page, sel) => page.evaluate((s) =>
   [...document.querySelectorAll(s + ' option')].map((o) => o.value).filter(Boolean), sel);
 
@@ -169,6 +176,7 @@ test('2. het kind van 11: de ladder van de basisschool, inschrijven op groep 5, 
       assert.deepEqual(await optiewaarden(page, '#examenKies'), [],
         'de examenkiezer biedt een kind van 11 niets aan (examentraining is 12+)');
 
+      await schermStaat(page);
       await page.selectOption('#ladderKies', 'po-g5');
       const inschrijf = page.waitForResponse((r) => r.url().endsWith('/api/rtf/leerling/inschrijf'));
       await openActie(page,'Inschrijven op mijn gekozen fase');
@@ -217,6 +225,7 @@ test('4. oefenen: de leerlijn komt van de server, en de server kijkt het antwoor
       await wachtTot(page, () => document.querySelectorAll('#leerKies option').length > 1, null,
         { wat: 'fasen in de leerlijnkiezer' });
       const vakken = page.waitForResponse((r) => r.url().endsWith('/api/rtf/leerling/vakken'));
+      await schermStaat(page);
       await page.selectOption('#leerKies', 'po-g5');
       assert.equal((await vakken).status(), 200, 'de leerlijn van groep 5 komt van de server');
       await wachtTot(page, () => document.querySelectorAll('#vakken [data-oefen]').length > 0, null,
@@ -264,6 +273,7 @@ test('5. de tiener van 14: havo op de ladder, en de examentraining begint',
       assert.ok(examen.includes('havo') && !examen.some((f) => /^po-/.test(f)),
         'de examenkiezer biedt het voortgezet onderwijs en niet de basisschool: ' + examen.join(', '));
 
+      await schermStaat(page);
       await page.selectOption('#examenKies', 'havo');
       const start = page.waitForResponse((r) => r.url().endsWith('/api/rtf/leerling/examen'));
       await page.locator('#examenStartKnop').click();
@@ -293,10 +303,16 @@ test('6. de startcheck: van "weet ik nog niet" naar een begin in het dagplan',
     try {
       await page.goto(base + SCHERM, { waitUntil: 'domcontentloaded' });
       await wachtTot(page, () => document.querySelectorAll('#ladderKies option').length > 1, null, { wat: 'fasen op de ladder' });
+      await schermStaat(page);
       await page.selectOption('#ladderKies', 'havo');
       await page.click('#inschrijfKnop');
       await wachtOpZichtbaar(page, '#peilKaart [data-peil="rekenen"]');
-      await page.click('#peilKaart [data-peil="rekenen"]');
+      /* Een verversing van het dagplan midden in de tik mag de tik niet inslikken. */
+      await wachtOpVloeiend(page);
+      await page.hover('#peilKaart [data-peil="rekenen"]');
+      await page.mouse.down();
+      await page.evaluate(() => window.RTGSchool.toonDag());
+      await page.mouse.up();
       await wachtOpZichtbaar(page, '#peilVraag');
       assert.match(await page.textContent('#peilStand'), /stap 1 van hooguit 8/);
       for (let i = 0; i < 16 && await page.locator('#peilVraag').count(); i++) {
@@ -332,6 +348,13 @@ test('7. van de schoolbibliotheek naar de les: lezen, bewaren en oefenen',
       await page.click('#sbGrid a[href^="leerpaspoort.html?doel="] >> nth=0');
       await wachtOpZichtbaar(page, '#lesKaart');
       await wachtOpTekst(page, naam, { in: '#lesInhoud' });
+      await schermStaat(page);
+      /* De les staat in beeld, onder de vaste bovenbalk: de sprong mag niet verloren gaan als de
+         schil intussen het schuivende deel wisselt, en de balk mag de kop niet bedekken. */
+      await wachtTot(page, () => {
+        const les = document.getElementById('lesKaart').getBoundingClientRect().top;
+        return les >= document.querySelector('.school-boven').getBoundingClientRect().bottom && les < window.innerHeight / 2;
+      }, null, { wat: 'de les in beeld onder de bovenbalk' });
       await wachtOpVloeiend(page);
       await klikEnWacht(page, '#lesOefen', '/leerling/oefen');
       await wachtOpZichtbaar(page, '#oefenKaart');

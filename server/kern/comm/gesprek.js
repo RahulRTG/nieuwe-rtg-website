@@ -14,6 +14,8 @@
 'use strict';
 
 const MAX_DEELNEMERS = 256;
+const levenscontext = require('./context');
+const { createHash } = require('node:crypto');
 
 function maakGesprek({ db, save, nu, id, SOORTEN }) {
   /* ---------------------------------------------------------- opslag */
@@ -47,6 +49,10 @@ function maakGesprek({ db, save, nu, id, SOORTEN }) {
     return g;
   }
 
+  function controleerContext(key, gid, gekozen) {
+    levenscontext.eisSelectie(eis(gid, key), gekozen);
+  }
+
   /* --------------------------------------------------- een gesprek maken */
   /* DE ENIGE MANIER waarop er een gesprek bij komt, en dus de plek waar elke
      module langskomt. Idempotent op meta.sleutel: een rit, een bestelling of
@@ -59,10 +65,14 @@ function maakGesprek({ db, save, nu, id, SOORTEN }) {
     const soort = SOORTEN.includes(o.soort) ? o.soort : 'personal';
     const deelnemers = [...new Set((o.deelnemers || []).filter(Boolean).map(String))].slice(0, MAX_DEELNEMERS);
     if (deelnemers.length < 1) throw new Error('Een gesprek heeft deelnemers nodig.');
+    const context = levenscontext.voorDeelnemers(o.levenscontext, deelnemers);
     const sleutel = o.meta && o.meta.sleutel ? String(o.meta.sleutel).slice(0, 120) : null;
     if (sleutel) {
       const bestaat = G().find((g) => g.meta && g.meta.sleutel === sleutel);
       if (bestaat) {
+        const bestaandContext = levenscontext.vanGesprek(bestaat);
+        if (!bestaandContext || bestaandContext.id !== context.id || bestaandContext.organisatie !== context.organisatie)
+          throw new Error('Deze gesprekssleutel hoort bij een andere levenscontext.');
         /* Wie er later bij komt (een tweede chauffeur, een collega die de zaak
            overneemt) schuift gewoon aan. Wie eruit moet, gaat er niet vanzelf
            uit: dat is een handeling met gevolgen en hoort een eigen weg te
@@ -79,6 +89,7 @@ function maakGesprek({ db, save, nu, id, SOORTEN }) {
       op: nu(), laatst: nu(),
       meta: Object.assign({}, o.meta || {})
     };
+    if (o.levenscontext != null) g.levenscontext = context;
     G().push(g);
     B()[g.id] = [];
     save();
@@ -100,8 +111,15 @@ function maakGesprek({ db, save, nu, id, SOORTEN }) {
      het soort fout dat pas opvalt als iemand zegt "ik heb je wel geantwoord". */
   function tussen(a, b, opties) {
     const paar = [String(a), String(b)].sort();
-    return gesprekMaak(Object.assign({ soort: 'personal', deelnemers: paar,
-      meta: { sleutel: 'paar:' + paar.join('|') } }, opties || {}));
+    const o = opties || {};
+    const context = levenscontext.voorDeelnemers(o.levenscontext, paar);
+    const standaard = levenscontext.voorDeelnemers(null, paar);
+    // De oude privé- en collegasleutels blijven exact gelijk. Andere contexten
+    // hebben een begrensde, volgorde-onafhankelijke sleutel zonder afkapping.
+    const sleutel = context.id === standaard.id ? 'paar:' + paar.join('|')
+      : 'paar-context:' + createHash('sha256').update(JSON.stringify([paar, context])).digest('hex');
+    return gesprekMaak(Object.assign({}, o, { soort: o.soort || 'personal', deelnemers: paar,
+      meta: Object.assign({}, o.meta || {}, { sleutel }) }));
   }
 
   /* Wie er TEGENOVER een deelnemer zit, voor de poorten van de routes
@@ -115,7 +133,7 @@ function maakGesprek({ db, save, nu, id, SOORTEN }) {
   }
 
   return { G, B, S, GKijk, BKijk, standVan, standZet, gesprekVan, magErin, eis,
-    gesprekMaak, gesprekMetSleutel, tussen, tegenover };
+    gesprekMaak, gesprekMetSleutel, tussen, tegenover, controleerContext };
 }
 
 module.exports = { maakGesprek, MAX_DEELNEMERS };

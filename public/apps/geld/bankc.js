@@ -8,7 +8,25 @@
   var $ = function (s) { return d.querySelector(s); };
   var ES = null, EST = null, hulpGeneratie = 0;
 
-  function render() {
+  /* Een seintje mag niet wissen wat iemand net typt: de velden (en de cursor)
+     gaan mee over de hertekening heen. Alleen dan; na een eigen handeling hoort
+     een formulier juist leeg te zijn. */
+  function onthoud(el) {
+    var vast = {}, actief = d.activeElement && d.activeElement.id;
+    el.querySelectorAll('input[id],select[id],textarea[id]').forEach(function (v) { vast[v.id] = v.type === 'checkbox' ? v.checked : v.value; });
+    return function () {
+      Object.keys(vast).forEach(function (id) {
+        var v = d.getElementById(id);
+        if (!v) return;
+        if (v.type === 'checkbox') { v.checked = vast[id]; return; }
+        if (v.tagName === 'SELECT' && !Array.from(v.options).some(function (o) { return o.value === vast[id]; })) return;
+        v.value = vast[id];
+      });
+      if (actief && vast[actief] !== undefined && d.getElementById(actief)) d.getElementById(actief).focus({ preventScroll: true });
+    };
+  }
+
+  function render(stil) {
     var Geld = w.Geld, el = $('#bkApp');
     if (!el) return; // een laat antwoord na het wisselen van stand
     if (!B.ov.online) { el.innerHTML = B.offline(); return; }
@@ -20,16 +38,18 @@
       });
       return;
     }
-    el.innerHTML = B.vol();
+    var terug = stil ? onthoud(el) : null;
+    el.innerHTML = B.vol() + B.beheerHtml();
     B.bind();
+    B.beheer();
+    if (terug) terug();
     hartLaad();
     // na een seintje van de stream ververst het paneel stil: de AI-bankier
     // hoeft niet bij elke binnenkomende boeking opnieuw het woord te nemen
-    if (!B.stil) B.ai();
-    B.stil = false;
+    if (!stil) B.ai();
   }
 
-  B.herlaad = async function () { B.ov = await w.Geld.api('/api/bank/overzicht'); render(); };
+  B.herlaad = async function (stil) { B.ov = await w.Geld.api('/api/bank/overzicht'); render(stil); };
 
   async function laad() {
     try { B.ov = await w.Geld.api('/api/bank/overzicht'); render(); }
@@ -108,8 +128,7 @@
       if (scope !== 'bank' || !B.ov) return;
       clearTimeout(EST);
       EST = setTimeout(function () {
-        B.stil = true;
-        B.herlaad().catch(function () { B.stil = false; });
+        B.herlaad(true).catch(function () { /* het volgende seintje probeert het weer */ });
       }, 400);
     });
   }
@@ -124,7 +143,7 @@
   }
 
   function start() {
-    B.ov = null; B.hart = null; B.stil = false;
+    B.ov = null; B.hart = null;
     /* Meenemen (shared/uitvoer.js): het financiele hart als CSV/JSON, met de
        velden los. De datum komt als getal (ms) uit het grootboek; dus via
        new Date(), anders staat er "1785764826" in het bestand. Bij stop()

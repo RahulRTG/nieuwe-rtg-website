@@ -2,6 +2,7 @@
    (tijdsloten met capaciteit, entreecode) en de transferaanvraag bij een
    ticket. Krijgt de gedeelde kern een keer bij het opstarten vanuit
    routes/member/kopen.js. */
+const voordeel = require('../../../kern/ledenvoordeel');
 module.exports = (kern) => {
   const { app, auth, crypto, db, findSupplier, liveCodename, notifySupplier, save, schoon, sseToOffice, sseToSupplier, salonZichtbaar, zorgMee, koopTicketVoor, gegevensStop } = kern;
   const { tickettoegang } = kern.codebewijsLid;
@@ -12,7 +13,8 @@ module.exports = (kern) => {
 app.post('/api/tickets/aanbod', auth, (req, res) => {
   const partners = db.data.suppliers
     .filter(s => (db.capsVan(s)).includes('tickets') && (s.activiteiten || []).length && salonZichtbaar(s))
-    .map(s => ({ code: s.code, name: s.name, city: s.city, loc: s.loc || null, activiteiten: s.activiteiten.slice(0, 30),
+    .map(s => ({ code: s.code, name: s.name, city: s.city, loc: s.loc || null, ledenvoordeelPct: voordeel.pctVan(s),
+      activiteiten: voordeel.aanbodVoorLid(s, s.activiteiten.slice(0, 30), 'prijs'),
       /* de gesloten dagen gaan mee, zodat het lid ze ziet VOOR hij het
          probeert; de reden is van de zaak en mag hij lezen */
       dicht: (s.activiteitenDicht || []).map(r => ({ datum: r.datum, activiteitId: r.activiteitId || null, reden: r.reden || null })) }));
@@ -52,7 +54,7 @@ app.post('/api/tickets/mijn', auth, (req, res) => {
         gebruikt: !!b.checkin, checkin: b.checkin || null,
         // de eigen transferdienst van de zaak, en de lopende rit met chauffeur
         transferAan: !!(zaak && zaak.transfer && zaak.transfer.aan),
-        transferPrijs: zaak && zaak.transfer ? (zaak.transfer.prijs || 0) : 0,
+        transferPrijs: zaak && zaak.transfer ? voordeel.prijsVoorLid(zaak, zaak.transfer.prijs || 0) : 0,
         transfer: rit ? { ref: rit.ref, status: rit.status, prijs: rit.quote || 0, paid: !!rit.paid,
           chauffeur: rit.driver ? rit.driver.name : null, etaMin: rit.pickupEtaMin || null } : null };
     });
@@ -75,7 +77,7 @@ app.post('/api/transfer/aanvraag', auth, (req, res) => {
     return res.status(409).json({ error: (s ? s.name : 'Deze zaak') + ' heeft geen eigen transferdienst.' });
   if (db.data.rides.some(r => r.ticketRef === t.ref && !['afgerond', 'geweigerd'].includes(r.status)))
     return res.status(409).json({ error: 'Er staat al een transfer voor dit ticket.' });
-  const prijs = s.transfer.prijs || 0;
+  const prijs = voordeel.prijsVoorLid(s, s.transfer.prijs || 0);
   const codename = liveCodename(req.session);
   const ref = require('../../../kern/lidacties/ritreferentie')(db.data.rides, crypto);
   if (!ref) return res.status(503).json({ error: 'Een unieke ritaanvraag maken lukt nu niet. Probeer het opnieuw.' });
@@ -89,7 +91,7 @@ app.post('/api/transfer/aanvraag', auth, (req, res) => {
     plannedFor: t.datum + 'T' + t.tijd + ':00',
     passengers: t.personen || 1, luggage: 0,
     note: schoon(req.body.note, 140),
-    km: null, quote: prijs, ticketRef: t.ref,
+    km: null, quote: prijs, ...voordeel.merk(s, s.transfer.prijs, prijs), ticketRef: t.ref,
     zorg: zorgMee(req.session.key, { zaak: s.code, reden: 'zorgprofiel meegegeven bij een ticket' }),
     driver: null, vehicle: null,
     betaalMoment: 'vooraf',

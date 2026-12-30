@@ -43,6 +43,8 @@
     <div class="kaart pay-saldo">
       <div class="pay-label">Saldo van <span id="pNaam" class="pay-naam"></span></div>
       <div class="saldo" id="pSaldo">0,00<small> eur</small></div>
+      <p id="pLaadUit" hidden></p>
+      <div id="pLaadBlok">
       <div class="chiprij" role="group" aria-label="Oplaadbedrag">
         <button class="chip" data-laad="2500">+ 25</button>
         <button class="chip" data-laad="5000">+ 50</button>
@@ -50,6 +52,7 @@
         <input class="veld pay-bedrag" id="pLaadVrij" aria-label="Ander oplaadbedrag in euro" inputmode="numeric" placeholder="anders...">
       </div>
       <button class="knop pay" id="pLaad">Opladen met Apple Pay</button>
+      </div>
     </div>
 
     <h3 class="sec">Tikken</h3>
@@ -213,6 +216,9 @@ async function ververs(){
   toon('vPay');
   $('#pNaam').textContent = d.codenaam;
   $('#pSaldo').innerHTML = esc(euro(d.saldo)) + '<small> eur</small>';
+  $('#pLaadUit').textContent = d.opladenUit || '';
+  $('#pLaadUit').hidden = !d.opladenUit;
+  $('#pLaadBlok').hidden = !!d.opladenUit;
   // voor jou: elk verzoek is EEN knop
   $('#pAanMij').innerHTML = d.aanMij.length ? d.aanMij.map(v =>
     '<div class="tikkie"><div class="wie"><b>'+esc(v.van)+'</b><small>'+esc(v.oms)+'</small></div>'+

@@ -41,11 +41,11 @@ test('bronkaartwijzigingen falen expliciet in plaats van verbindingen stil weg t
   assert.throws(() => sourceMap('const sources = {};'), /niet herkenbaar/);
 });
 test('de actuele inventaris blijft afgeleid en bewaart de historische nulmeting', () => {
-  const original = JSON.parse(fs.readFileSync('WIDGET-INVENTARIS.json', 'utf8')), text = build(), built = JSON.parse(text);
+  const original = JSON.parse(fs.readFileSync('docs/widget-inventaris.json', 'utf8')), text = build(), built = JSON.parse(text);
   const { afbouw, ...baseline } = built, { afbouw: previous, ...old } = original;
   controleerStructuur(afbouw, baseline);
   assert.deepEqual(baseline, old); assert.equal(new Set(afbouw.apps.map(x => x.id)).size, afbouw.apps.length);
-  assert.equal(fs.readFileSync('WIDGET-INVENTARIS.json', 'utf8'), text);
+  assert.equal(fs.readFileSync('docs/widget-inventaris.json', 'utf8'), text);
   for (const row of afbouw.apps) assert.ok(row.nextAudit && row.widgetQualification === 'NOT_AUDITED');
 });
 

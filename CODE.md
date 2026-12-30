@@ -134,8 +134,8 @@ elke dekkingsvraag triviaal waar; alleen de tweede teller zegt nog iets.
 bronboom aflopen (dat doet `SCHRIJFANALYSE.json`) maar het de **router** vragen —
 wat de server werkelijk aanbiedt — en daar de plek in de bron bij zoeken.
 
-<!--getal:routebron.vergeleken-->5025<!--/getal--> routes kennen beide wegen (was 32), <!--getal:routebron.gelijk-->5025<!--/getal--> geven hetzelfde bestand,
-**<!--getal:routebron.tegenspraak-->0<!--/getal--> echte tegenspraken** en <!--getal:routebron.verouderd-->0<!--/getal--> verschil dat er geen is.
+<!--getal:routebron.vergeleken-->5025<!--/getal--> routes kennen beide wegen (was 32), <!--getal:routebron.gelijk-->5015<!--/getal--> geven hetzelfde bestand,
+**<!--getal:routebron.tegenspraak-->0<!--/getal--> echte tegenspraken** en <!--getal:routebron.verouderd-->10<!--/getal--> verschil dat er geen is.
 
 Dat ene verschil is de opbrengst van de hele oefening. `POST /api/auth/me` staat
 volgens de router in `inlog-pas.js` en volgens `SCHRIJFANALYSE.json` in
@@ -158,8 +158,8 @@ twee betekenissen is precies wat `SEMANTIEK.json` hier 99 keer heeft geteld.
 
 **Gat 2 — over de schermen wisten de registers niets** (gedragsdekking 6,6%).
 `scripts/schermroutes.js` → `SCHERMROUTES.json` (`npm run schermroutes`) leest
-per bestand in `public/` welke API-paden het noemt: <!--getal:schermroutes.schermen-->543<!--/getal--> schermen,
-<!--getal:schermroutes.paden-->1982<!--/getal--> exacte paden over <!--getal:schermroutes.verwijzingen-->2331<!--/getal--> verwijzingen, plus <!--getal:schermroutes.voorvoegsels-->96<!--/getal--> voorvoegsels.
+per bestand in `public/` welke API-paden het noemt: <!--getal:schermroutes.schermen-->572<!--/getal--> schermen,
+<!--getal:schermroutes.paden-->1994<!--/getal--> exacte paden over <!--getal:schermroutes.verwijzingen-->2351<!--/getal--> verwijzingen, plus <!--getal:schermroutes.voorvoegsels-->104<!--/getal--> voorvoegsels.
 Daarmee bestaat de keten **scherm → route** die een impactvraag nodig heeft.
 
 **Correctie op een eerdere versie van deze paragraaf.** Hier stond dat `public/`

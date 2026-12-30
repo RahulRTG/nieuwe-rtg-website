@@ -57,6 +57,7 @@
 <script src="/shared/meelezen.js"></script>
 <script src="/shared/connection-communication-view.js"></script>
 <script src="/shared/connection-communication.js"></script>
+<script src="/shared/blokkeerdialoog.js" data-handelingen></script>
 <script>
 /* Samenvoeging van twee rondes. De dating-premium-ronde van main levert de
    opzet: de shell (command/werk/context), de tabs-runtime, toonGate met
@@ -70,7 +71,7 @@
   const $ = s => document.querySelector(s);
   const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   let token = null; try { token = localStorage.getItem('rtg_member_token'); } catch (e) {}
-  let tab = 'ontdek', uitvoer = null, locaties = [], safetyTarget = null, connectionEdge = null, communicationClients=[];
+  let tab = 'ontdek', uitvoer = null, locaties = [], connectionEdge = null, communicationClients=[];
   const voorkeuren = ['Gastronomie','Kunst','Zeilen','Wellness','Reizen','Cultuur'];
   document.addEventListener('DOMContentLoaded', () => { document.querySelector('.rtg-spring')?.remove(); document.body.prepend($('.skip')); }, { once:true });
 
@@ -116,21 +117,7 @@
     const knop = inlog ? 'Naar de leden-app' : identiteit ? 'Start identiteitscontrole' : leeftijd ? 'Terug naar de leden-app' : 'Bekijk Signature';
     $('#main').innerHTML = '<section class="dating-gate"><div class="dating-seal">R</div><span class="dating-eyebrow">Toegang bewaakt</span><h2>'+esc(titel)+'</h2><p>'+esc(tekst)+'</p><div class="dating-actions"><a class="dating-button primary" href="'+href+'" data-rtg-safe-exit>'+knop+'</a></div></section>';
   }
-  function openSafety(id, naam) {
-    safetyTarget = { id, naam }; $('#safetyReason').value = '';
-    $('#safetyTitle').textContent = naam + ' blokkeren?'; $('#safetyDialog').showModal();
-  }
-  async function safety(report) {
-    if (!safetyTarget) return;
-    const reden = $('#safetyReason').value.trim();
-    if (report && !reden) { meld('Vul kort een reden in voor RTG.'); return; }
-    try {
-      await api('/api/member/rendezvous/blokkeer', { id:safetyTarget.id, meld:report ? reden : '' });
-      $('#safetyDialog').close(); meld(report ? 'Geblokkeerd en veilig gemeld bij RTG.' : 'Geblokkeerd. Jullie zien elkaar niet meer.'); laad();
-    } catch (e) { meld(e.message); }
-  }
-  $('#blockOnly').addEventListener('click', e => { e.preventDefault(); safety(false); });
-  $('#blockReport').addEventListener('click', e => { e.preventDefault(); safety(true); });
+  const openSafety = RTGBlokkeerdialoog({ blokkeer: (id, reden) => api('/api/member/rendezvous/blokkeer', { id, meld: reden }), meld: t => meld(t), klaar: () => laad() });
 
   function zetTab(nieuw) { tab = nieuw; laad(); }
   function bindIntroductionContexts() {

@@ -1,17 +1,17 @@
 {
   "stempel": {
-    "op": "2026-12-26T21:17:11.400Z",
-    "commit": "4a5a5dca2",
+    "op": "2026-12-30T16:55:54.074Z",
+    "commit": "79e9c84f2",
     "boomVuil": false,
-    "boomAnders": 3,
+    "boomAnders": 13,
     "instrument": "scripts/bodemdruk.js",
-    "node": "v26.15.0"
+    "node": "v24.24.0"
   },
   "graad": "vermoed",
   "uitleg": "Per scherm dat een pad van de universele bodem aanroept (afgeleid uit de verklaring, het functieregister en SCHERMROUTES.json): staat er een uitnodiging om te betalen op? SAMENLEVING.md par. 6, eis 5.",
   "grens": "Lexicaal en zonder commentaar gelezen, dus een ONDERGRENS: druk zonder deze woorden (een slotje, een kleur, een badge) ziet deze meter niet. Een deur die zegt dat iets bij een pas hoort is een weigering en geen druk; of die weigering op de bodem mag, meet npm run onvervreemdbaar. Gebruikstijd wordt niet gemeten (SAM-05).",
   "gemeten": {
-    "schermen": 60,
+    "schermen": 63,
     "metDruk": 0,
     "treffers": 0
   },
@@ -406,6 +406,24 @@
       ]
     },
     {
+      "bestand": "public/apps/rtgschool/nakijken.js",
+      "werkwoorden": [
+        "leren"
+      ],
+      "functies": [
+        "dom-leerstof"
+      ]
+    },
+    {
+      "bestand": "public/apps/rtgschool/peiling.js",
+      "werkwoorden": [
+        "leren"
+      ],
+      "functies": [
+        "dom-leerstof"
+      ]
+    },
+    {
       "bestand": "public/apps/salon.html",
       "werkwoorden": [
         "verbinden"
@@ -507,6 +525,15 @@
     },
     {
       "bestand": "public/shared/basis/basis-02b.js",
+      "werkwoorden": [
+        "hulp-vinden"
+      ],
+      "functies": [
+        "service"
+      ]
+    },
+    {
+      "bestand": "public/shared/basis/basis-02c.js",
       "werkwoorden": [
         "hulp-vinden"
       ],

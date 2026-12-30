@@ -38,7 +38,7 @@ Alle catalogusregels dragen `L0`; die classificatie zegt iets over de catalogusi
 
 In `world-widget-data.js` zijn 18 bronkoppelingen aanwezig. Het gedeelde contract biedt twee acties: `desktop.widget.read` en `desktop.task.check`. Andere bediening kan de bestaande app openen. Voor 295 ingangen ontbreekt in deze compacte laag een eigen livebron; de terugval toont onderwerpen/mogelijkheden.
 
-Volledige lijst: [WIDGET-INVENTARIS.json](WIDGET-INVENTARIS.json). Bron: [widgetdata](public/shared/interface/world-widget-data.js), [weergave en terugval](public/shared/interface/world-widget-live.js).
+Volledige lijst: [docs/widget-inventaris.json](docs/widget-inventaris.json). Bron: [widgetdata](public/shared/interface/world-widget-data.js), [weergave en terugval](public/shared/interface/world-widget-live.js).
 
 ## 3. De gaten die widgets daadwerkelijk kunnen sluiten
 

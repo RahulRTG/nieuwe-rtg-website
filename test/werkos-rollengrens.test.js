@@ -42,7 +42,7 @@ const OPEN_VOOR_ELK_LID = [
   '/api/bedrijf/koppeling', '/api/bedrijf/lid/ontkoppel', '/api/bedrijf/mijn-rechten', '/api/bedrijf/mijnwerk',
   '/api/bedrijf/rollen', '/api/bedrijf/start',
   // beperkt tot de soorten waar het lid recht op heeft (laagVoor / maakWerkRegister)
-  '/api/bedrijf/dossier', '/api/bedrijf/gevolg', '/api/bedrijf/samenhang', '/api/bedrijf/toen', '/api/bedrijf/toen/object',
+  '/api/bedrijf/dossier', '/api/bedrijf/gevolg', '/api/bedrijf/keuzes', '/api/bedrijf/samenhang', '/api/bedrijf/toen', '/api/bedrijf/toen/object',
   '/api/bedrijf/verloop', '/api/bedrijf/wandel', '/api/bedrijf/zoek',
   '/api/bedrijf/handeling/bonnen', '/api/bedrijf/handeling/doe', '/api/bedrijf/handeling/plan',
   '/api/bedrijf/keur', '/api/bedrijf/keuring',
@@ -50,7 +50,7 @@ const OPEN_VOOR_ELK_LID = [
   '/api/bedrijf/lid/aanmeld', '/api/bedrijf/werkruimte/maak',
 ].sort();
 /* Wat een extern lid op de open routes vraagt om iets te kunnen zien. */
-const LIJF = { '/api/bedrijf/zoek': { q: 'GEHEIM' }, '/api/bedrijf/start': { beeld: 'werkruimte' } };
+const LIJF = { '/api/bedrijf/zoek': { q: 'GEHEIM' }, '/api/bedrijf/keuzes': { type: 'ticket' }, '/api/bedrijf/start': { beeld: 'werkruimte' } };
 /* Routes die meer vragen dan de weigering van "extern" noemt: het eerste
    recht weigert, het tweede staat daarna in de route (zonder rechtveld). */
 const MEER_NODIG = { '/api/bedrijf/loop/procedure/change': 'kennis+besluit', '/api/bedrijf/loop/runbook/change': 'kennis+besluit' };
@@ -122,6 +122,9 @@ test('elk Werk OS-recht is de deur van zijn routes, en wie het mist ziet niets',
     }
     const dir = await vraag('/api/bedrijf/zoek', leden.directie, { q: 'GEHEIM' });
     assert.ok(JSON.stringify(dir.body).includes('GEHEIM'), 'tegenproef: directie vindt GEHEIM via zoek ' + JSON.stringify(dir.body).slice(0, 200));
+
+    const kies = await vraag('/api/bedrijf/keuzes', leden.directie, { type: 'ticket' });
+    assert.ok(JSON.stringify(kies.body).includes('Ticket GEHEIM'), 'tegenproef: directie kiest het ticket wel');
 
     // punt 4: routes van het beheer-token: geen enkel lid komt erin, ook directie niet
     for (const pad of ['/api/bedrijf/leden', '/api/bedrijf/lid/rollen', '/api/bedrijf/werkruimte']) {

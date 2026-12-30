@@ -148,6 +148,7 @@
   laadScript('/shared/edge/concepthost.js');
   laadScript('/ds/edge.js');
   laadScript('/ds/edge-modi.js');
+  laadScript('/shared/rahul-tab/brengen.js');
   /* De Edge als tweede scherm (EDGE.md par. 15), op elk DS-scherm
      (eigenaarsbesluit 22 december 2026). Ingebed is er geen Edge. */
   if (!d.documentElement.classList.contains('ds-ingebed')) {

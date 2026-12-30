@@ -1,10 +1,10 @@
 /* DE HERITAGE-ROUTEKAART IS FAIL-CLOSED.
    Een nieuw echt scherm mag niet ongemerkt een vijfde kleur erven en een oude
    redirect mag geen tweede productoppervlak worden. Daarom wordt het manifest
-   hier tegen de werkelijke HTML-boom gehouden: 297 schermen, 20 doorwijzers,
+   hier tegen de werkelijke HTML-boom gehouden: 298 schermen, 20 doorwijzers,
    ieder exact eenmaal. Kantoor-PDA en Zorgbalie waren al aliases volgens
    SCHERMEIGENAAR.json en hun meta/JS; hun overbodige basis-loader maakte hen
-   geen productschermen. De totale boom blijft 317 documenten. */
+   geen productschermen. De totale boom blijft 318 documenten. */
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
@@ -33,16 +33,16 @@ const ECHTE_ROUTES = BESTANDEN.filter((bestand) =>
   !isDoorwijzer(bestand)).map(route).sort();
 const DOORWIJZERS = BESTANDEN.filter(isDoorwijzer).map(route).sort();
 
-test('het manifest dekt 297 echte schermen en 20 redirects precies eenmaal', () => {
+test('het manifest dekt 298 echte schermen en 20 redirects precies eenmaal', () => {
   /* DE MUTATIE: voeg een HTML-scherm toe zonder manifestregel, of zet één pad
      in twee werelden. De setvergelijking of de lengtetoets moet dan zakken. */
   const echtManifest = identiteit.VALUES.flatMap((wereld) => identiteit.MANIFEST[wereld]);
   const allesManifest = echtManifest.concat(identiteit.REDIRECTS);
 
-  assert.equal(BESTANDEN.length, 317, 'de appboom hoort 317 HTML-bestanden te bevatten');
-  assert.equal(ECHTE_ROUTES.length, 297, 'exact 297 blijvende schermen');
+  assert.equal(BESTANDEN.length, 318, 'de appboom hoort 318 HTML-bestanden te bevatten');
+  assert.equal(ECHTE_ROUTES.length, 298, 'exact 298 blijvende schermen');
   assert.equal(DOORWIJZERS.length, 20, 'exact 20 oude adressen horen doorwijzers te blijven');
-  assert.equal(echtManifest.length, 297, 'het vierwereldenmanifest hoort 297 schermen te bevatten');
+  assert.equal(echtManifest.length, 298, 'het vierwereldenmanifest hoort 298 schermen te bevatten');
   assert.deepEqual(identiteit.VALUES, ['living', 'travel', 'work', 'foundation'],
     'Core ondersteunt de werelden maar mag geen vijfde zichtbare wereld zijn');
   assert.equal(identiteit.REDIRECTS.length, 20, 'het redirectmanifest hoort 20 adressen te bevatten');
@@ -62,7 +62,7 @@ test('het manifest dekt 297 echte schermen en 20 redirects precies eenmaal', () 
 
 test('de bestaande coveragelezer leidt redirectprofielen af zonder nieuwe schermen of signatures', () => {
   const screens = require('../scripts/lib/experience/coverage').screenInventory(WORTEL);
-  assert.equal(screens.length, 317);
+  assert.equal(screens.length, 318);
   assert.deepEqual(screens.filter((screen) => screen.profile === 'redirect').map((screen) => screen.route).sort(), DOORWIJZERS);
   assert.deepEqual(screens.filter((screen) => screen.profile === 'interface').map((screen) => screen.route).sort(), ECHTE_ROUTES);
   assert.equal(screens.every((screen) => screen.profile !== 'redirect' || screen.owner.rol === 'alias'), true);

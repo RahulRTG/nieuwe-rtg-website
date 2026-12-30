@@ -104,7 +104,26 @@ function maakContracten({ opslag, save, nu }) {
 
   const geschiedenis = (code, staffId, nr) => versiesVan(code, staffId, nr).slice();
 
-  return { leg, opDatum: arbeidscontractOpDatum, nummersVan, geschiedenis, keur, SOORTEN, BETALING };
+  /* IN DIENST OP EEN DAG, en het contract dat in een PERIODE telt. De loonrun
+     keek alleen naar de eerste dag van de maand: wie op de 15e begon had op de
+     1e geen contract en kreeg geen strook, en wie voor het eind van de maand
+     wegging stond niet meer op de personeelslijst. Een periode heeft dagen;
+     iemand is er een deel van in dienst of niet. */
+  const inDienstOp = (code, staffId, dag, nr) => versiesVan(code, staffId, nr)
+    .some(v => v.vanaf <= dag && (!v.tot || v.tot >= dag));
+  function inPeriode(code, staffId, van, tot, nr) {
+    const opDagEen = arbeidscontractOpDatum(code, staffId, van, nr);
+    if (opDagEen) return opDagEen;
+    return versiesVan(code, staffId, nr).find(v => v.vanaf > van && v.vanaf <= tot) || null;
+  }
+  /* Iedereen die bij deze zaak ooit een contract kreeg -- ook wie niet meer op
+     de personeelslijst staat. De aanroeper beslist per periode wie meetelt. */
+  function staffIdsVan(code) {
+    const voor = String(code).toUpperCase() + ':';
+    return [...new Set(Object.keys(bak()).filter(k => k.startsWith(voor)).map(k => k.slice(voor.length).split(':')[0]))];
+  }
+
+  return { leg, opDatum: arbeidscontractOpDatum, inPeriode, inDienstOp, staffIdsVan, nummersVan, geschiedenis, keur, SOORTEN, BETALING };
 }
 
 module.exports = { maakContracten, keur, SOORTEN, BETALING };

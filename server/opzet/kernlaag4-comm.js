@@ -68,8 +68,11 @@ const commActorNaam = require('../kern/comm/wie').maakNaam({
    Alleen de weergave gaat hierlangs -- wie ergens IN mag hangt aan de
    deelnemerslijst en verandert hier niet. */
 const commNaam = (sleutel) => commActorNaam(sleutel) || (kern.codenaamVan ? kern.codenaamVan(sleutel) : null) || null;
+const commLeespoort = require('../kern/comm/ledenpoort').maakLedenpoort({
+  isGeblokkeerd: (mij, van) => kern.sociaalRelaties.isGeblokkeerd(mij, van)
+});
 kern.comm = require('../kern/comm').maakComm({ db, save: commSave, crypto,
-  codenaamVan: kern.codenaamVan, naamVan: commNaam,
+  codenaamVan: kern.codenaamVan, naamVan: commNaam, zichtVoor: commLeespoort.zicht,
   sein: require('../kern/comm/wie').maakSein({ sseToCustomer: hulp.sseToCustomer,
     sseToSupplier: hulp.sseToSupplier, sseToOffice: hulp.sseToOffice }) });
 kern.commBronnen = require('../kern/comm/bronnen').maakBronnen({ db,
@@ -99,6 +102,6 @@ kern.commGast = require('../kern/comm/gast').maakCommGast({ db, save: commSave, 
 kern.commWerk = require('../kern/comm/werk').maakCommWerk({ db, save: commSave, comm: kern.comm });
 kern.commAi = require('../kern/berichten/ai')({
   // de kern gooit als een gesprek niet van jou is; de AI-laag verwacht null
-  draad: (mijKey, gesprekId) => { try { return kern.comm.draad(mijKey, gesprekId); } catch (e) { return null; } },
+  draad: (mijKey, gesprekId, opties) => { try { return kern.comm.draad(mijKey, gesprekId, undefined, opties); } catch (e) { return null; } },
   anthropic });
 };

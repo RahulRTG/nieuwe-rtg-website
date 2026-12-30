@@ -37,6 +37,8 @@ const bundels = {
   'apps/reizen-veilig.js': 'apps/reizen-veilig',
   'shared/interface/world-desktop-frame.js': 'shared/interface/world-desktop-frame',
   'shared/rahul-tab.js': 'shared/rahul-tab-entry',
+  // Rahul brengt u naar de actie: zoeken, aankomen, reizen.
+  'shared/rahul-tab/brengen.js': 'shared/rahul-tab/brengen',
   'shared/rtg-edge-2-loader.js': 'shared/rtg-edge-2-loader',
   'shared/wereldschil.js': 'shared/wereldschil',
   // Bestaande owners houden hun ene browserbestand en gesloten scope. Bron

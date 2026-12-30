@@ -36,7 +36,11 @@
         rollen.body.rollen.map(x=>'<label class="pr-keuze"><input type="checkbox" name="rollen" value="' + K.esc(x.id) + '"' +
           (l.rollen.some(z=>z.id===x.id)?' checked':'') + '> ' + K.esc(x.naam) + '</label>').join('') +
         '<label>Geldig vanaf (optioneel)<input type="date" name="van"></label><label>Geldig tot en met (optioneel)<input type="date" name="tot"></label>' +
-        '<button type="submit" class="knop">Rechten vervangen</button><p role="status"></p></form>' : '') + '</details>').join('');
+        '<button type="submit" class="knop">Rechten vervangen</button><p role="status"></p></form>' +
+        '<form data-pr-uitdienst="' + K.esc(l.id) + '"><p>Uit dienst: de toegang stopt meteen. Het werk van deze persoon blijft staan, met de naam erbij.</p>' +
+        '<label>Waarom eindigt dit<input name="reden" required maxlength="120"></label><label>Laatste dag (optioneel)<input type="date" name="laatsteDag"></label>' +
+        '<label class="pr-keuze"><input type="checkbox" name="zeker" required> Ik weet zeker dat ' + K.esc(l.naam) + ' geen toegang meer mag hebben</label>' +
+        '<button type="submit" class="knop">Uit dienst zetten</button><p role="status"></p></form>' : '') + '</details>').join('');
     houder.querySelectorAll('[data-pr-toelaten]').forEach(k=>k.addEventListener('click',async()=>{
       k.disabled=true;
       const versie=K.sessieVersie();
@@ -51,6 +55,13 @@
       catch(err){if(actueel(versie)){f.querySelector('[role=status]').textContent=err.message;k.disabled=false;}}
     }));
   }
+  document.addEventListener('submit',async ev=>{
+    const f=ev.target.closest('[data-pr-uitdienst]');if(!f)return;
+    ev.preventDefault();ev.stopPropagation();const k=f.querySelector('button'),houder=f.closest('#prTeam');if(k.disabled)return;k.disabled=true;
+    const versie=K.sessieVersie();
+    try { const x=await K.api('/api/bedrijf/lid/uit-dienst',{lidId:f.dataset.prUitdienst,reden:f.elements.reden.value,laatsteDag:f.elements.laatsteDag.value});if(!x.isActueel())return;if(!x.body.ok)throw new Error(x.body.error);K.meld(x.body.lid.naam+' is uit dienst. De toegang is gestopt.');await laad(houder); }
+    catch(err){if(actueel(versie)){f.querySelector('[role=status]').textContent=err.message;k.disabled=false;}}
+  });
   document.addEventListener('click',async ev=>{
     const k=ev.target.closest('[data-pr-team]');if(!k)return;
     const houder=document.getElementById('prTeam');if(!houder)return;

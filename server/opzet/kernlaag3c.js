@@ -40,13 +40,9 @@ Object.assign(kern, (() => {
   const tegoed = require('../kern/commercie/tegoed').maakTegoed({ db, save });
   const verrekening = maakVerrekening({ db, save,
     boekAsync: (b) => kern.pay.boekAsync(b), prijsmeldingen, allocatie,
-    rekLid: kern.pay.rekLid, rekPartner: kern.pay.rekPartner });
-  /* Het abonnement van een ZAAK. Zonder dit gegeven kan het capability-profiel
-     niets afdwingen: een zaak droeg helemaal geen trede, en dan is
-     `mag(zaak, 'can_use_pos')` een vraag zonder onderwerp. Zie
-     kern/commercie/zaakabonnement.js, met name waarom een zaak zonder
-     vastgelegd abonnement op `business` terugvalt en waarom die terugval
-     telbaar moet blijven. */
+    rekLid: kern.pay.rekLid, rekPartner: kern.pay.rekPartner,
+    teruggestort: (ref) => require('../kern/commercie/prijsbon')(kern.transactiesLid).teruggestort(ref) });
+  // waarom een zaak zonder vastgelegd abonnement op `business` terugvalt: zie zaakabonnement.js
   const zaakAbonnement = require('../kern/commercie/zaakabonnement').maakZaakabonnement({ db, save });
   const ronde = maakRonde({
     fees: kern.pay.fees, contracten: kern.aanmeldingen && kern.aanmeldingen.contracten,
@@ -57,7 +53,7 @@ Object.assign(kern, (() => {
     /* Meldingen gaan door het bestaande kanaal; faalt dat, dan mag de ronde niet
        omvallen -- een melding is geen geld. */
     melden: (m) => { try { if (typeof notify === 'function') notify(m.houder || 'kantoor', { icon: 'geld', title: 'RTG', body: m.tekst }); } catch (e) {} },
-    env: process.env });
+    env: process.env, zorgTerug: () => (kern.careTerugRonde ? kern.careTerugRonde() : null) });
   /* De tik. Zelfde patroon als de opdrachtenronde van de bank: een vaste
      interval die alleen KIJKT, en die zichzelf niet in de weg zit als een ronde
      langer duurt (elke ronde is idempotent). `unref` zodat een test-server niet

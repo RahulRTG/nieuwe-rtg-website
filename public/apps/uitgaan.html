@@ -196,26 +196,7 @@ function sluitAvond(){ if(aanmeldBezig)return; $('#blad').classList.remove('open
 $('#bladTerug').addEventListener('click',sluitAvond);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')sluitAvond();});
 </script>
-<button class="rahulfab" id="rahulFab" data-ds-actie="Open mijn vraag aan Rahul" type="button">Vraag Rahul</button>
-<section class="rahulsheet" id="rahulSheet" aria-label="Vraag Rahul" hidden>
-  <div class="rahulkop"><b>Vraag het Rahul</b><button class="terug" id="rahulSluit" type="button" aria-label="Sluiten">✕</button></div>
-  <div class="rahuluit" id="rahulUit" aria-live="polite"></div>
-  <form class="rahulrij" id="rahulForm"><input id="rahulIn" placeholder="Bijv. boek Ibiza voor 2 personen" autocomplete="off" maxlength="300" aria-label="Vraag of opdracht"><button class="rahulgo" type="submit" aria-label="Versturen">→</button></form>
-</section>
 
-<script>(function(){
-  var tok=null; try{tok=localStorage.getItem('rtg_member_token');}catch(e){}
-  var fab=document.getElementById('rahulFab'), sheet=document.getElementById('rahulSheet');
-  var uit=document.getElementById('rahulUit'), form=document.getElementById('rahulForm'), inp=document.getElementById('rahulIn');
-  if(!tok){ if(fab) fab.style.display='none'; return; }
-  fab.addEventListener('click',function(){ sheet.hidden=false; fab.style.display='none'; inp.focus(); if(!uit.textContent) uit.textContent='Zeg wat je wilt. Ik reserveer, boek, meld je aan en bestel, alles met jouw eigen inlog.'; });
-  document.getElementById('rahulSluit').addEventListener('click',function(){ sheet.hidden=true; fab.style.display=''; });
-  form.addEventListener('submit',function(ev){ ev.preventDefault(); var q=inp.value.trim(); if(!q) return; inp.value=''; uit.textContent='Rahul denkt na...';
-    fetch('/api/fluister',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({q:q})})
-      .then(function(r){return r.json();}).then(function(d){ uit.textContent=(d&&(d.antwoord||d.error))||'Ik kwam er niet uit.'; })
-      .catch(function(){ uit.textContent='Er ging iets mis. Probeer het opnieuw.'; });
-  });
-})();</script>
 
 <script src="/shared/metgezel.js" defer></script>
 <script src="/shared/basis.js" defer></script>

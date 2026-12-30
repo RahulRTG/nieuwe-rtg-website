@@ -46,23 +46,19 @@
 'use strict';
 
 const { GRONDEN, GROND, NIET_GEBOUWD } = require('./factuurcorrectie-gronden');
+const { ontvangenCenten, keurOpgave, keurFactuur } = require('./factuurcorrectie/keur');
 
 function maakFactuurCorrectie({ db, accounts, payVan, fonds, bijeen, log, broadcastSync }) {
   const bezig = new Set();
-
-  /* Wat er op deze factuur werkelijk is binnengekomen. NIET `bijdrage`: dat is
-     wat er gevraagd wérd, en bij een deelbetaling is dat meer dan er staat. */
-  const ontvangenCenten = (inv) => Math.round(Number(inv && inv.deelbetaald) || 0);
 
   async function corrigeerFactuur({ own, accountId, wie, tier, codenaam, invoiceId, grond, reden, door }) {
     // dezelfde zekering als de heenweg: staat betalen stil, dan ook dit
     const zPay = db.data.techniek && db.data.techniek.zekeringen && db.data.techniek.zekeringen.betalingen;
     if (zPay && zPay.aan === false) return { status: 503, error: 'Betalen is tijdelijk uitgeschakeld.' };
 
-    const g = GROND.get(String(grond || ''));
-    if (!g) return { status: 400, error: 'Kies een grond: ' + GRONDEN.map(x => x.id).join(', ') + '.' };
-    const uitleg = String(reden || '').trim();
-    if (uitleg.length < 3) return { status: 400, error: 'Een correctie draagt altijd een reden.' };
+    const opgave = keurOpgave({ grond, reden });
+    if (!opgave.ok) return opgave;
+    const { g, uitleg } = opgave;
     /* WIE HEM ZET HOORT ERBIJ. Een terugbetaling zonder naam is een bedrag dat
        uit het niets komt; bij een geschil is dat precies het veld dat je zoekt. */
     const mens = String(door || '').trim();
@@ -74,21 +70,15 @@ function maakFactuurCorrectie({ db, accounts, payVan, fonds, bijeen, log, broadc
 
     const md = own ? accounts.getMemberState(accountId) : db.data;
     const inv = md && (md.invoices || []).find(i => i.id === String(invoiceId || ''));
-    if (!inv) return { status: 404, error: 'Factuur niet gevonden.' };
-    /* ALLEEN EEN BETAALDE FACTUUR. Op een openstaande factuur valt niets te
-       compenseren -- die trek je in, en dat is een andere handeling. */
-    if (inv.status !== 'paid') return { status: 409, error: 'Alleen een betaalde factuur kan worden gecorrigeerd.' };
-
-    const centen = ontvangenCenten(inv);
-    if (centen < 1) return { status: 409, error: 'Op deze factuur is niets ontvangen om terug te boeken.' };
+    const gekeurd = keurFactuur(inv);
+    if (!gekeurd.ok) return gekeurd;
+    const centen = gekeurd.centen;
 
     /* AL GECORRIGEERD IS KLAAR, en dat is een toestandscontrole en geen
        idempotentie -- het onderscheid staat in de kop van lib/idem-poort.js.
        De sleutel hieronder doet het echte werk; dit voorkomt alleen dat er een
        tweede regel bij komt. */
-    if (Array.isArray(inv.correcties) && inv.correcties.length) {
-      return { ok: true, herhaald: true, correctie: inv.correcties[0] };
-    }
+    if (gekeurd.al) return { ok: true, herhaald: true, correctie: gekeurd.al };
 
     const slot = wie + ':corr:' + inv.id;
     if (bezig.has(slot)) return { status: 409, error: 'Deze correctie loopt al.' };

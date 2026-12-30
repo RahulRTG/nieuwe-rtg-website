@@ -1,30 +1,30 @@
 {
  "stempel": {
-  "op": "2026-12-30T07:56:32.299Z",
-  "commit": "ba20433ed",
+  "op": "2026-12-30T16:55:51.886Z",
+  "commit": "79e9c84f2",
   "boomVuil": false,
-  "boomAnders": 10,
+  "boomAnders": 11,
   "instrument": "scripts/refundmigratie.js",
-  "node": "v22.24.0"
+  "node": "v24.24.0"
  },
  "soort": "meting",
  "uitleg": "Welke lezer van een betaalstand (`paid`) kan mee naar de tegenboeking. Orders zijn om; rides, tickets en boekingen niet. Dit telt de lezers en wijst ze aan; het VERKLAART ze niet -- een lezer staat op onbekend tot iemand hem met de hand heeft ingedeeld.",
  "grens": "De toewijzing van een bestand aan een collectie is lexicaal en dus een BOVENgrens: een bestand dat twee collecties noemt, staat bij allebei. Elke rij draagt daarom zijn `leesbreedte` -- `venster` is toegewezen uit vijftien regels rond de treffer en is scherp, `bestand` uit het hele bestand en is ruim. Het zegt ook niets over of een verklaring KLOPT -- alleen dat de plek nog bestaat. En het ziet geen lezer die de betaalstand via een hulpfunctie leest zonder `.paid` te noemen; dat is een ONDERgrens die naast de bovengrens staat en er niet tegen wegvalt.",
  "perCollectie": {
   "orders": {
-   "verklaard": 38,
+   "verklaard": 39,
    "onbekend": 0,
-   "om": 19,
+   "om": 20,
    "geenWerk": 19,
    "wacht": 0,
    "scherm": 7
   },
   "rides": {
-   "verklaard": 4,
+   "verklaard": 5,
    "onbekend": 0,
    "om": 1,
    "geenWerk": 1,
-   "wacht": 2,
+   "wacht": 3,
    "scherm": 0
   },
   "tickets": {
@@ -36,11 +36,11 @@
    "scherm": 0
   },
   "boekingen": {
-   "verklaard": 22,
+   "verklaard": 21,
    "onbekend": 0,
    "om": 1,
    "geenWerk": 11,
-   "wacht": 10,
+   "wacht": 9,
    "scherm": 1
   }
  },
@@ -134,6 +134,17 @@
    "gedaan": "vraagt levering en betaling, en rekent bij `refunded` het deel van de commissie terug dat bij het teruggestorte bedrag hoort"
   },
   {
+   "bestand": "server/kern/commercie/prijsbon.js",
+   "treffers": 1,
+   "laag": "server",
+   "leesbreedte": "venster",
+   "collectie": "orders",
+   "soort": "grendel",
+   "stand": "om",
+   "wat": "laat een prijsmelding alleen toe op een betaalde bon, en houdt het rechtzetten tegen na een terugstorting",
+   "gedaan": "leest `paid` en `refunded` samen, met de eindstatussen erbij; een teruggestorte bestelling of boeking geeft geen recht op een verschil"
+  },
+  {
    "bestand": "server/kern/ervaring/leden/annuleren.js",
    "treffers": 4,
    "laag": "server",
@@ -178,14 +189,14 @@
    "gedaan": "beide nul bij een terugstorting; een teruggestorte bon is niet betaald en ook niet openstaand"
   },
   {
-   "bestand": "server/kern/fiscaal/maandomzet.js",
+   "bestand": "server/kern/fiscaal/omzetposten.js",
    "treffers": 2,
    "laag": "server",
    "leesbreedte": "venster",
    "collectie": "orders",
    "soort": "telt",
    "stand": "om",
-   "wat": "de omzet van de maand, en sinds deze ronde de tegenboeking ernaast",
+   "wat": "welke bestelling en boeking omzet dragen, met de tegenboeking ernaast; de maandboekhouding en de onderneming lezen hier",
    "gedaan": "telt twee gebeurtenissen per bon: de verkoop op paidAt, de terugstorting negatief op refundedAt"
   },
   {
@@ -336,17 +347,6 @@
    "gedaan": "leest nu `paid && !refunded`; anders zag het lid \"betaald\" bij een teruggestorte bon"
   },
   {
-   "bestand": "server/kern/onderneming/dagbeeld.js",
-   "treffers": 2,
-   "laag": "server",
-   "leesbreedte": "venster",
-   "collectie": "boekingen",
-   "soort": "telt",
-   "stand": "wacht",
-   "wat": "de maandomzet en het dagbeeld van een onderneming uit haar boekingen",
-   "tedoen": "twee optellingen op `b.paid` zonder `refunded` ernaast -- dit is de stille soort, dus hij gaat mee op de dag dat boekingen omgaan"
-  },
-  {
    "bestand": "server/kern/onderneming/klussen.js",
    "treffers": 1,
    "laag": "server",
@@ -473,17 +473,6 @@
    "tedoen": "drie plekken: de lijst en de grendel sluiten `refunded` niet uit, en de transferrit toont zijn betaalstand door -- alle drie gaan mee met hun eigen collectie"
   },
   {
-   "bestand": "server/routes/member/prijsgarantie.js",
-   "treffers": 1,
-   "laag": "server",
-   "leesbreedte": "venster",
-   "collectie": "orders",
-   "soort": "grendel",
-   "stand": "om",
-   "wat": "of een lid over een bon een lagere prijs mag melden, en of het verschil nog rechtgezet mag worden",
-   "gedaan": "beide weigeren een bon met `refunded`; anders kreeg het lid het verschil bovenop de hele terugbetaling"
-  },
-  {
    "bestand": "server/routes/member/voertuigen/charter.js",
    "treffers": 2,
    "laag": "server",
@@ -595,7 +584,7 @@
   },
   {
    "bestand": "server/routes/supplier/orders/afhandeling.js",
-   "treffers": 2,
+   "treffers": 1,
    "laag": "server",
    "leesbreedte": "venster",
    "collectie": "orders",
@@ -603,6 +592,17 @@
    "stand": "om",
    "wat": "de terugstortroute van de zaak",
    "gedaan": "de grendel hangt nu aan `refunded`; hing hij aan `paid`, dan kon dezelfde bon twee keer geld terugsturen"
+  },
+  {
+   "bestand": "server/routes/supplier/orders/terugstorten.js",
+   "treffers": 3,
+   "laag": "server",
+   "leesbreedte": "venster",
+   "collectie": "orders",
+   "soort": "grendel",
+   "stand": "om",
+   "wat": "de terugstortroute van de zaak en het weigeren van een betaalde bon",
+   "gedaan": "de grendel hangt aan `refunded`; het geld wordt eerst geboekt en pas dan verandert de bon, `paid` blijft staan"
   },
   {
    "bestand": "server/routes/supplier/pda/vloer.js",
@@ -675,6 +675,17 @@
    "stand": "wacht",
    "wat": "het huuroverzicht van de verhuurder (lopend, of vandaag afgerond)",
    "tedoen": "idem als het charteroverzicht hierboven"
+  },
+  {
+   "bestand": "server/routes/supplier/vervoer.js",
+   "treffers": 2,
+   "laag": "server",
+   "leesbreedte": "venster",
+   "collectie": "rides",
+   "soort": "grendel",
+   "stand": "wacht",
+   "wat": "een betaalde rit die de vervoerder weigert: eerst het geld terug, dan de stand",
+   "tedoen": "sluit `refunded` al uit, maar zet `paid` nog op false zoals de rest van de ritten; gaan rides om, dan moet `paid` hier blijven staan"
   },
   {
    "bestand": "public/apps/app-main/app-main-20.js",
@@ -768,13 +779,13 @@
  "onbekend": [],
  "verdwenen": [],
  "telling": {
-  "bestanden": 71,
-  "verklaard": 63,
+  "bestanden": 73,
+  "verklaard": 64,
   "onbekend": 0,
   "verdwenen": 0,
-  "server": 55,
+  "server": 56,
   "scherm": 8,
-  "scherp": 59,
+  "scherp": 60,
   "ruim": 4
  }
 }

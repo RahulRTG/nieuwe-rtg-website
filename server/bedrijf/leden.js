@@ -79,6 +79,10 @@ module.exports = (sctx) => {
     const w = beheerVan(req, res); if (!w) return;
     const l = eigenVeld(w.leden, String(req.body.lidId || ''));
     if (!l) return res.status(404).json({ error: 'Dat lid kennen we niet.' });
+    /* Niemand zet zichzelf uit dienst: dan kan een werkruimte zonder beheerder achterblijven,
+       en is er niemand meer die een ander kan toelaten. */
+    if (req.werkosContext && req.werkosContext.lid === l)
+      return res.status(409).json({ error: 'U kunt uzelf niet uit dienst zetten. Vraag een andere beheerder dat te doen.' });
     if (l.status === 'uit dienst') return res.status(409).json({ error: 'Dit lid staat al uit dienst.' });
     const reden = schoon(req.body.reden, 120);
     if (!reden) return res.status(400).json({ error: 'Noteer waarom dit lidmaatschap eindigt; een lege uitstroom is later niet te reconstrueren.' });

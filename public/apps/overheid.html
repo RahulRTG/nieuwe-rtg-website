@@ -319,7 +319,6 @@ function wegwijzer(instanties){
   $('#main').innerHTML = '<div class="kaart"><h3>Regel het bij de instantie zelf</h3>'+
     '<p>RTG is niet aangesloten op de overheid. We nemen dus geen aangifte, aanvraag of inschrijving aan, en we ontvangen je post niet. Hier staat wie waarover gaat.</p></div>'+
     instanties.map(i => '<div class="item"><h4><a href="'+esc(i.url)+'" target="_blank" rel="noopener noreferrer">'+esc(i.naam)+'</a></h4><div class="meta">'+esc(i.wat)+'</div></div>').join('');
-  ['#rahulFab','#rahulSheet'].forEach(s => { const el = $(s); if (el) el.remove(); });
 }
 async function vernieuwBadge(){
   try { const d = await api('/api/overheid/berichten'); const t = $('#tabs').querySelector('[data-t="box"]');
@@ -583,20 +582,8 @@ async function laadBekend(){
    const aanraken voordat hij bestaat gooit, dus bleef het scherm leeg. */
 if (TOKEN) start();
 </script>
-<button class="rahulfab" id="rahulFab" type="button">Vraag Rahul</button>
-<section class="rahulsheet" id="rahulSheet" aria-label="Vraag Rahul" hidden>
-  <div class="rahulkop"><b>Vraag het Rahul</b><button class="terug" id="rahulSluit" type="button" aria-label="Sluiten">✕</button></div>
-  <div class="rahulsug" id="rahulSug"></div>
-  <div class="rahuluit" id="rahulUit" aria-live="polite"></div>
-  <form class="rahulrij" id="rahulForm"><input id="rahulIn" placeholder="Bijv. doe mijn aangifte met inkomen 48000" autocomplete="off" maxlength="300" aria-label="Vraag of opdracht"><button class="rahulgo" type="submit" aria-label="Versturen">→</button></form>
-</section>
-
-<script>(function(){
-  var tok=null; try{tok=localStorage.getItem('rtg_member_token');}catch(e){}
-  var fab=document.getElementById('rahulFab'), sheet=document.getElementById('rahulSheet');
-  var uit=document.getElementById('rahulUit'), form=document.getElementById('rahulForm'), inp=document.getElementById('rahulIn'), sug=document.getElementById('rahulSug');
-  if(!tok){ if(fab) fab.style.display='none'; return; }
-  // contextuele suggesties: passen zich aan aan de tab waar je op staat
+<script>/* Voorbeeldvragen bij het open tabblad; Rahul zelf komt van het huis (shared/rahul-tab.js). */
+(function(){
   var SUG = {
     box: ['Zijn er nieuwe berichten voor mij?', 'Wat moet ik nog doen bij de overheid?'],
     belasting: ['Doe mijn aangifte, ik verdien 48000 bruto', 'Vraag zorgtoeslag aan', 'Hoeveel krijg ik terug?'],
@@ -607,20 +594,7 @@ if (TOKEN) start();
     water: ['Betaal mijn waterschapsbelasting', 'Meld wateroverlast bij de haven'],
     stem: ['Stem voor het referendum', 'Wat zijn de laatste bekendmakingen?']
   };
-  function stuur(q){ inp.value=''; uit.textContent='Rahul denkt na…';
-    fetch('/api/fluister',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({q:q})})
-      .then(function(r){return r.json();}).then(function(d){ uit.textContent=(d&&(d.antwoord||d.error))||'Ik kwam er niet uit.'; })
-      .catch(function(){ uit.textContent='Er ging iets mis. Probeer het opnieuw.'; });
-  }
-  function vulSug(){
-    var lijst = SUG[document.body.dataset.tab] || SUG.box;
-    sug.innerHTML = '';
-    lijst.forEach(function(s){ var b=document.createElement('button'); b.type='button'; b.textContent=s;
-      b.addEventListener('click',function(){ stuur(s); }); sug.appendChild(b); });
-  }
-  fab.addEventListener('click',function(){ sheet.hidden=false; fab.style.display='none'; vulSug(); inp.focus(); if(!uit.textContent) uit.textContent='Zeg wat je wilt, of tik een suggestie. Ik doe je aangifte, vraag een toeslag aan, schrijf je in bij de KVK of laat je stemmen · met jouw eigen inlog.'; });
-  document.getElementById('rahulSluit').addEventListener('click',function(){ sheet.hidden=true; fab.style.display=''; });
-  form.addEventListener('submit',function(ev){ ev.preventDefault(); var q=inp.value.trim(); if(!q) return; stuur(q); });
+  window.RTGRahulVragen = function(){ return SUG[document.body.dataset.tab] || SUG.box; };
 })();</script>
 <script src="/shared/metgezel.js" defer></script>
 <script src="/shared/basis.js" defer></script>

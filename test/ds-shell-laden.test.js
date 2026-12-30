@@ -21,6 +21,8 @@ for(const embed of ['nee','frame','query'])test('shell laadt bestaande Edgevolgo
   ['script','/shared/rahul-tab/reisbewaren.js',false],
   ['script','/shared/edge/concepthost.js',false],
   ['script','/ds/edge.js',false],['script','/ds/edge-modi.js',false],
+  // Rahul brengt u naar de actie, op elk DS-scherm
+  ['script','/shared/rahul-tab/brengen.js',false],
   // De Edge als tweede scherm (EDGE.md par. 15) bestaat niet binnen een ingebed blad.
   ...(embed==='nee'?TWEEDE_SCHERM.map(src=>['script',src,false]):[])]);
  const klik=events.filter(e=>e[0]==='click');assert.equal(klik.length,1);
@@ -41,6 +43,7 @@ test('shell vaste laadpaden zijn in bestaande scanner werkelijk DOMloads',()=>{
   {href:'/shared/rahul-tab/reisbewaren.js',soort:'dom'},
   {href:'/shared/edge/concepthost.js',soort:'dom'},
   {href:'/ds/edge.js',soort:'dom'},{href:'/ds/edge-modi.js',soort:'dom'},
+  {href:'/shared/rahul-tab/brengen.js',soort:'dom'},
   ...TWEEDE_SCHERM.map(href=>({href,soort:'dom'}))]);
  assert.equal(a.injecties+a.mogelijkeInjecties,0);
 });

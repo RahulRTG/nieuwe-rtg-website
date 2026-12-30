@@ -507,9 +507,9 @@ wáárde zou hebben: het antwoord aan de aanbieder. Een eerdere versie keek alle
 in het overzicht van het lid en bleef groen terwijl er een telling aan de
 aanbieder werd teruggegeven.
 
-**En wat het lid krijgt is geen berisping maar een aanbod:** wilt u uw
-herinnering voortaan eerder? Dat is het enige dat een gemiste ochtend echt
-oplost.
+**En wat het lid krijgt is geen berisping maar een weg terug:** zelf een nieuwe
+dag en tijd kiezen. Tot 29 december 2026 bood het bericht aan de herinnering
+eerder te zetten; die instelling bestaat bij zorgafspraken niet.
 
 ## De noodkaart, en waarom er geen break-glass is
 

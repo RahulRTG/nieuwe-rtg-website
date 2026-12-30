@@ -4,6 +4,10 @@
      eromheen die hoort te geven. In de schoolschil gebeurt dat niet, en dan plakt
      de tekst tegen de rand van de telefoon. Een doorzichtige rand geeft hem terug. */
   .ds-schoolkader { border-inline: var(--v4-frame, 1rem) solid transparent; }
+  /* De vaste bovenbalk (.school-boven, tot 180px) mag de kop van een geopende kaart niet bedekken. */
+  .ds-schoolkader > .kaart[id] { scroll-margin-block-start: 7rem; }
+  /* Op de telefoon schuift body, en die kent de scroll-padding van het venster niet. */
+  @media (max-width: 999px) { .ds-schoolkader > .kaart[id] { scroll-margin-block-start: 13.5rem; } }
   .ds-schooltekst { margin-block: .5rem; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
   /* Beeld in een kaart krijgt ronde hoeken (Heritage). De rand houdt die van het
      werk zelf af, zodat er geen letter in een hoek verdwijnt. */

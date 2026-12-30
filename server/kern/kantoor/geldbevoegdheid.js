@@ -76,6 +76,15 @@ const LIJST = Object.freeze({
       'kern/reisbureau-teruggave.js#uitvoeren. Deze regel schrijft die bestaande bevoegdheid op; ' +
       'hij breidt hem niet uit.',
   }),
+  GELD_TERUGKOPEN: Object.freeze({
+    wat: 'een Asset-ticket van een lid terugkopen en het lid op zijn eigen rekening betalen',
+    rol: 'kantoor-op-naam',
+    scope: '*',
+    grenzen: Object.freeze({}),
+    grond: 'Besluit eigenaar, 29 december 2026: RTG boekt zelf terug, veilig en misbruikbestendig. De weg is ' +
+      'SMALLER dan daarvoor (toen betaalde de gedeelde code uit): POST /api/office/asset/terugkoop staat achter ' +
+      'kluisAuth, eist een passkey zonder terugval en altijd een tweede mens.',
+  }),
   /* De afstemming van een uitbetaling met onbekende uitkomst (MONEY-012). Ook die
      bevoegdheid bestond al: POST /api/office/bank/opdrachten/afstemming staat achter
      kluisAuth en voert na een tweede handtekening kern/betaalopdracht/afstemming.js#stemAf

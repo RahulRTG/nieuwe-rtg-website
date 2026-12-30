@@ -13,7 +13,7 @@ test('iedere snelle actie van de server heeft een bestaande schermingang; onbeke
   route({}, { json: body => { response = body; } });
   const window = { RTGWerk: { esc: String, poort: () => false }, RTGWerkModules: { MODULES: {} } };
   const context = vm.createContext({ window, document: {} });
-  for (const naam of ['actieregister', 'acties', 'uitgaven', 'startacties'])
+  for (const naam of ['handelingen', 'acties', 'uitgaven', 'startacties'])
     vm.runInContext(fs.readFileSync(path.join(__dirname, '../public/apps/werk/' + naam + '.js'), 'utf8'), context);
   assert.equal(response.snelleActies.length, 10);
   for (const actie of response.snelleActies)

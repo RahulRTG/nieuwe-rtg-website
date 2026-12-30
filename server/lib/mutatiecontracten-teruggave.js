@@ -16,5 +16,6 @@ module.exports = {
     /* de asset-aanvraag: betalen pas na goedkeuring, herroepen langs de
        betaalwaarheid (19 oktober 2026). Hier en niet in ./mutatiecontracten.js,
        want dat bestand zit op de 10 kB. */
-    require('./mutatiecontracten-assetaanvraag').CONTRACTEN)
+    require('./mutatiecontracten-assetaanvraag').CONTRACTEN,
+    require('./mutatiecontracten-terugboeken').CONTRACTEN, require('./mutatiecontracten-geldherstel').CONTRACTEN)
 };

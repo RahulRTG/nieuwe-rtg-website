@@ -512,10 +512,8 @@ console.log('\n13) modulegrootte: productcode onder de 10 KB per bestand');
      WAARSCHUWEN hier dus, ze breken de keuring niet -- anders staat het licht
      voor iedereen op rood voor iets wat gepland is. De lijst hoort te krimpen. */
   const NOG = new Set([
-    /* Deze resterende bestanden kwamen bij de brede PR-integratie net over de lat. De naden zijn
-       benoemd, maar horen met hun gerichte toetsen in een aparte onderhoudsronde
-       te worden geknipt en niet tijdens het samenvoegen van twintig releases. */
-    'public/apps/app-main/app-main-09a.js',
+    /* public/apps/app-main/app-main-09a.js STOND HIER en is er weer af (30 december 2026): zeven
+       functies stonden ook in 09a1, dat later laadt en dus won. De oude kopie is weg. */
     /* server/kern/vergeten.js STOND HIER en is er weer af (18 oktober 2026): het
        account met zijn identiteitsmap woont in kern/vergeten/account.js en de
        positie per domein in kern/vergeten/positie.js. Van 12,2 naar 9,8 KB. */
@@ -3535,6 +3533,8 @@ console.log('\n47) saveDuurzaam() staat alleen waar duurzaamheid vóór bevestig
     ['server/kern/reisbureau-aanvraag.js', 'aanbod en eigen voorbereiding opnieuw controleren en de aanvraag met bronverwijzing duurzaam onder dezelfde collectiegrendel ontvangen'],
     ['server/kern/rechterhand/reisconcept.js', 'een expliciet bewaard reisconcept en zijn ontvangst moeten samen vaststaan voor de bevestiging; dezelfde collectiepoort bewaakt herhaling en herstel'],
     ['server/kern/rechterhand/reisboek-schrijf.js', 'vervolgwerk en verwijderen in hetzelfde Reisboek bevestigen eveneens pas na de bestaande duurzame collectiecommit'],
+    ['test/reisbetaling-integriteit.test.js', 'de reisaanvraag eist een duurzame commit; de fixture bevestigt die zonder te schrijven. Geen productaanroeper; de echte commit toetst widget-reisaanvraag'],
+    ['test/reisketen-financiele-herstel.test.js', 'zelfde fixture als reisbetaling-integriteit, voor de herstelweg na een onzekere inning; geen productaanroeper of bewijs van fysieke duurzaamheid'],
     ['test/widget-reisaanvraag.test.js', 'toetst de echte duurzame aanvraagcommit op schrijfverlies en SIGKILL zonder tweede ontvangst'],
     ['test/widget-reisconcept.test.js', 'toetst de echte collectiecommit op JSON met verloren writes en SIGKILL voor voorbereiding, vervolgwerk en verwijderen'],
     ['test/collectie-afwijzing.test.js', 'toetst gecontroleerde JSON-terugrol en weigering van hergebruikte opslaguitkomsten; schrijvers moeten bij afwijzing ongebruikt blijven, geen productaanroeper'],
@@ -3545,6 +3545,7 @@ console.log('\n47) saveDuurzaam() staat alleen waar duurzaamheid vóór bevestig
     ['test/factuur-creditnota.test.js', 'controleert de duurzaamheidsvraag aan een geïsoleerde collectiepoort bij nummering en creditnota; fysieke opslag wordt afzonderlijk getoetst'],
     ['test/facturatie-opslagvorm.test.js', 'controleert de duurzaamheidsvraag in de geïsoleerde factuurcollectiefixture; de afzonderlijke echte SQLite- en herstartproef blijft behouden'],
     ['test/zaakgeldduurzaam.test.js', 'controleert de bestaande handfactuurfixture via de expliciet gecontroleerde collectiepoort; geen productaanroeper'],
+    ['server/bedrijf/bankingos.js', 'een vastgestelde besparing is de grond onder een factuur; besluit, journaal en herhaalantwoord staan samen vast vóór de bevestiging'],
     ['server/foundation/gezinsidentiteit.js', 'eigen passkeybewijs, teller en gezinstoken worden binnen de bestaande getypeerde foundation- en WebAuthn-commit samen bevestigd'],
     ['server/routes/welzijn.js', 'Steun-toestemming, intrekking en eigen versleutelde historie worden na herauthenticatie en revisiecontrole samen duurzaam bevestigd'],
     ['test/gezin-eigen-authenticatie.test.js', 'bewijst de echte account-, passkey- en foundation-commit bij herhaling, intrekking en opslagfalen; geen productaanroeper'],

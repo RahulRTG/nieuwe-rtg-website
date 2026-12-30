@@ -13,11 +13,9 @@
    regel 4). Wat ontbrak is wat eromheen hoort: een aanvraag die blijft staan,
    een bevroren lijf, een tweede mens die bevestigt, en een verlooptijd.
 
-   WAAROM NIET `kern/bankregie/autorisatie.js` UITBREIDEN. Die doet vier-ogen op
-   de bankKNOP, maar houdt precies ÉÉN openstaande autorisatie (enkelvoud) en
-   zijn acties zijn hard ingebakken. Hier staan er meerdere tegelijk open en
-   draagt de handeling een ONDERWERP; dat oprekken zou de bankknop verbouwen om
-   er iets naast te hangen.
+   WAAROM NIET `kern/bankregie/autorisatie.js` UITBREIDEN. Die houdt precies ÉÉN
+   openstaande autorisatie, met ingebakken acties. Hier staan er meerdere tegelijk
+   open en draagt de handeling een ONDERWERP.
 
    DRIE DINGEN LIGGEN HARD VAST.
 
@@ -65,9 +63,9 @@ module.exports = function maakTweedeHandtekening({ db, save, bewerkCollectie }) 
   /* De uitvoerders, per actienaam. Een actie zonder uitvoerder kan geen aanvraag
      worden: anders staat er straks een bevestigde handeling die niemand doet. */
   const uitvoerders = new Map();
-  function neemHandelingOp(actie, { wat, voerUit, geld }) {
+  function neemHandelingOp(actie, { wat, voerUit, geld, mag }) {
     if (typeof voerUit !== 'function') throw new Error('tweedehandtekening: ' + actie + ' heeft geen uitvoerder');
-    uitvoerders.set(String(actie), { wat: String(wat || actie), voerUit, geld: geld === true });
+    uitvoerders.set(String(actie), { wat: String(wat || actie), voerUit, geld: geld === true, mag });
   }
   /* Beweegt de aanvraag geld? Dan eist de bevestiging een passkey (routes/kantoren/bank-passkey.js). */
   function raaktGeld(id) {
@@ -123,8 +121,7 @@ module.exports = function maakTweedeHandtekening({ db, save, bewerkCollectie }) 
     const gezien = opruimen().find(x => x.id === String(id || ''));
     if (!gezien) return weg;
     /* EERST DE SLEUTEL, DAN DE VERGELIJKING: op een lege `doorKey` valt `toets` terug
-       op de naam-tak of op `onbekend`, en beide kanten horen een bewezen sleutel te
-       hebben. */
+       op de naam-tak, en beide kanten horen een bewezen sleutel te hebben. */
     if (!isMens(door)) {
       return { status: 403,
         error: 'De tweede persoon moet met een eigen RTG-account zijn ingelogd.',
@@ -134,15 +131,17 @@ module.exports = function maakTweedeHandtekening({ db, save, bewerkCollectie }) 
        bepaalt of twee handelingen van dezelfde mens zijn. Er gaat met opzet geen
        `naam` in: die tak is een ZWAKKERE vergelijking dan twee bewezen sleutels.
 
-       Zijn REDEN wordt niet overgenomen: die gaat over een app-inzending, en dit
-       is een bankmedewerker. Het OORDEEL wordt geleend, de zin niet -- daar zijn
-       `code` en `graad` voor. */
+       Zijn REDEN niet: die gaat over een app-inzending. Het OORDEEL wordt geleend. */
     const oordeel = vierogen.toets({ inzender: { id: gezien.door }, doorKey: door });
     if (!oordeel.mag) {
       return { status: 403, code: oordeel.code,
         error: 'De tweede persoon moet iemand anders zijn dan wie het aanvroeg. ' +
           'Laat een collega met een eigen kantooraccount bevestigen.' };
     }
+
+    // de eigen eis van een handeling, VOOR de uitvoering: anders verbruikt een verkeerde tekenaar de aanvraag
+    const { mag } = uitvoerders.get(gezien.actie) || {}, nee = mag && mag(gezien.lijf, { aangevraagdDoor: gezien.door, bevestigdDoor: door });
+    if (nee) return nee;
 
     const { a, uit: r, bezet: elders } = await beurt.voer(gezien.id, x => {
       const u = uitvoerders.get(x.actie);
@@ -171,9 +170,8 @@ module.exports = function maakTweedeHandtekening({ db, save, bewerkCollectie }) 
     return { ok: true, ingetrokken: pub(a), door: door || null };
   }
 
-  /* De open aanvragen. Het LIJF gaat niet mee naar buiten: wie bevestigt hoort
-     te zien WAT er gebeurt (`wat` en `onderwerp`), niet de rauwe invoer -- daar
-     kan een bedrag of een codenaam in staan die op dit scherm niet hoort. */
+  /* De open aanvragen, zonder het LIJF: wie bevestigt ziet WAT er gebeurt, niet de
+     rauwe invoer -- daar kan een codenaam in staan die op dit scherm niet hoort. */
   function open() { return { ok: true, aanvragen: opruimen().map(pub), verlooptOverMs: VERLOOPT_MS }; }
 
   return { registreer: neemHandelingOp, vraag, bevestig, annuleer, open, raaktGeld, VERLOOPT_MS };

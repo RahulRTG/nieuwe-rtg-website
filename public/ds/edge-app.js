@@ -101,6 +101,19 @@
       .classList.add('ds-edge__werelden');
   }
   /* Hele app: de lijst, met een zoekveld als versnelling (nooit als voorwaarde). */
+  /* Wat u kunt DOEN, onder waar u heen kunt: pas bij een zoekwoord. Een tik brengt
+     u op het grote scherm bij de knop zelf; drukken doet u (EDGE.md par. 16). */
+  var doen = null;
+  function handelingen(q) {
+    return (doen || []).filter(function (h) { return ROUTE.test(h.url) && (h.label + ' ' + h.app).toLowerCase().indexOf(q) >= 0; }).slice(0, 12)
+      .map(function (h) { return { id: h.id, titel: h.label, klein: 'Breng me erheen · ' + h.app, doe: function () {
+        R.edgeScherm.sluit(); w.RTGRahulBrengen.handeling(w, h); } }; });
+  }
+  function haalDoen(dan) {
+    if (doen || !w.RTGRahulBrengen) return;
+    w.fetch('/shared/handelingindex.json', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : {}; })
+      .then(function (j) { doen = (j.items || []).filter(function (h) { return w.RTGRahulBrengen.mag(w, h); }); dan(); }).catch(function () {});
+  }
   function lijst(p) {
     p.textContent = '';
     var nu = el('div', 'ds-edge__nulijst'); p.appendChild(nu);
@@ -115,6 +128,7 @@
         return !q || x.titel.toLowerCase().indexOf(q) >= 0 || x.woorden.indexOf(q) >= 0;
       });
       raak = raak.slice(0, 400);
+      if (q) raak = raak.concat(handelingen(q));
       houder.textContent = '';
       if (!raak.length) { var n = el('p', 'ds-edge__sub', { role: 'status' }); n.textContent = 'Geen functie gevonden.'; houder.appendChild(n); return; }
       rijen(houder, raak, function (x) {
@@ -127,7 +141,7 @@
       var eerste = houder.querySelector('button');
       if (ev.key === 'Enter' && eerste) { ev.preventDefault(); eerste.click(); }
     });
-    teken();
+    teken(); haalDoen(teken);
   }
   var appBegonnen = false;
   function app(p) {

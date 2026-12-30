@@ -270,6 +270,7 @@
       "auth",
       "bestanden"
     ],
+    "bestanden-drop-routes": [],
     "bestanden-pdf": [
       "app",
       "auth",
@@ -397,6 +398,7 @@
       "relatiesVan",
       "status"
     ],
+    "creator": [],
     "dagcoach": [
       "app",
       "auth",
@@ -694,6 +696,7 @@
       "toegankelijkVan",
       "toegankelijkZet"
     ],
+    "ik-workspace-continuity": [],
     "ik-workspace-rechten": [],
     "inrichting": [
       "app",
@@ -841,6 +844,7 @@
       "anthropic",
       "app",
       "architect",
+      "assetsKantoor",
       "atelier",
       "bank",
       "bankAutoriseerAnnuleer",
@@ -848,6 +852,7 @@
       "bankClearingMislukt",
       "bankDraai",
       "bankDraaiTerug",
+      "bankGeldmodelZet",
       "bankInstellingenZet",
       "bankLedenZet",
       "bankModusZet",
@@ -857,7 +862,6 @@
       "bankPartnerRailZet",
       "bankSalarisRekeningen",
       "bankTerugstorting",
-      "bankTerugstortingZet",
       "bankVergunningZet",
       "beleidsmotor",
       "betaal",
@@ -870,13 +874,16 @@
       "cadeaubonBeeld",
       "cadeaubonStandZet",
       "capGezondheid",
+      "codenaamVan",
       "commercieRechten",
       "commercieRonde",
       "commercieVerrekening",
+      "corrigeerFactuur",
       "db",
       "doosSleutels",
       "entiteitRekeningStand",
       "entiteitRekeningZet",
+      "facturatie",
       "findSupplier",
       "fonds",
       "geldAiInkoopZet",
@@ -891,7 +898,6 @@
       "ideeen",
       "kantoorIntrekking",
       "kantoorUitnodiging",
-      "kern",
       "keyVanCodenaam",
       "kluisAuth",
       "magBoardroom",
@@ -900,6 +906,7 @@
       "mall",
       "naam",
       "naamAuth",
+      "notify",
       "officeAuth",
       "pay",
       "payrollOS",
@@ -915,6 +922,7 @@
       "stad",
       "studio",
       "stuur",
+      "stuurLus",
       "tweedeHand",
       "veilig",
       "voornemens",
@@ -1005,12 +1013,14 @@
       "rtfos",
       "save"
     ],
+    "leerhuis-lezen": [],
     "leerstof": [
       "app",
       "auth",
       "leerMateriaal",
       "officeAuth"
     ],
+    "leerstof-nakijk": [],
     "leren": [
       "app",
       "auth",
@@ -1226,6 +1236,7 @@
       "aantal",
       "accounts",
       "aiSystemPrompt",
+      "alcoholGrensVan",
       "ankerdienst",
       "ankerpost",
       "anthropic",
@@ -1425,6 +1436,7 @@
       "ondernemingOntwerp",
       "ondernemingOprichting",
       "ondernemingOprichtingZet",
+      "ondernemingPersoneelsbudgetZet",
       "ondernemingPijplijn",
       "ondernemingPlan",
       "ondernemingPlanVastleggen",
@@ -1726,7 +1738,6 @@
       "app",
       "appUrl",
       "archief",
-      "assetsKantoor",
       "beleidsmotor",
       "boardroomAuth",
       "boardroomWie",
@@ -1876,12 +1887,8 @@
     ],
     "papieren-deur": [],
     "pay": [
-      "accounts",
       "app",
       "auth",
-      "boardroomWie",
-      "codenaamVan",
-      "corrigeerFactuur",
       "factuurSaldo",
       "liveCodename",
       "managerOnly",
@@ -1890,14 +1897,6 @@
       "pay",
       "sseToOffice",
       "supplierAuth"
-    ],
-    "pay-correctie": [
-      "accounts",
-      "app",
-      "boardroomWie",
-      "codenaamVan",
-      "corrigeerFactuur",
-      "officeAuth"
     ],
     "pay-tegoed": [
       "app",
@@ -2122,6 +2121,7 @@
       "samenRtf",
       "tooManyTries"
     ],
+    "rtfschool-handmatig": [],
     "rtgid": [
       "app",
       "appUrl",
@@ -2585,8 +2585,7 @@
       "cannedBoekhouder",
       "careAfronden",
       "careAgenda",
-      "careGemist",
-      "careNietVerschenen",
+      "careUitval",
       "careVastleg",
       "carriereledger",
       "centen",
@@ -2809,6 +2808,7 @@
       "vakbewijsZet",
       "vakbewijzenVan",
       "vakbewijzenVerlopend",
+      "vakschemaVakman",
       "vakwerk",
       "verbindCode",
       "verbindLid",

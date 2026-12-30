@@ -13,6 +13,7 @@ module.exports = (kern, herhaling) => {
   const { maakFactuurVoorLid } = require('../../../kern/lidacties/factuur');
   const factuurVoorLid = maakFactuurVoorLid(facturatie);
   const { bonregels } = require('../../../kern/kassa/bonregels');
+  const { bonErbij } = require('../../../kern/kassa/bonlade');
 /* BON EN BETALING STAAN BINNEN eenmalig(), niet alleen de betaling. De
    sleutel lag hier al jaren (kassa.html stuurt `idem` mee) maar ging alleen
    naar RTG Pay, en dan nog alleen bij method 'rtgpay'. Contant en pin kenden
@@ -110,9 +111,7 @@ app.post('/api/supplier/pos/sale', supplierAuth, async (req, res) => {
     offlineVanaf: req.body.offlineVanaf ? String(req.body.offlineVanaf).slice(0, 30) : null,
     at: require('../../../lib/klok').datum().toISOString()
   };
-  const list = db.data.posSales[req.supplier.code] = (db.data.posSales[req.supplier.code] || []);
-  list.unshift(sale);
-  db.data.posSales[req.supplier.code] = list.slice(0, 300);
+  db.data.posSales[req.supplier.code] = bonErbij(db.data.posSales[req.supplier.code], sale);
   save();
   // het keukenbrein boekt de ingredienten van de bon af via de recepten
   try { kern.keuken.boekVerkoopAf(req.supplier, items || [], 'kassa (' + req.actor.name + ')'); } catch (e) {}

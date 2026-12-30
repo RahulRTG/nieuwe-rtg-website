@@ -86,6 +86,19 @@
     <p class="hint h-mt60">Uitbetalen stuurt het hele saldo naar de rekening van de zaak. Dat is een handeling van de manager; een medewerker krijgt hier een weigering te zien en dat is geen storing.</p>
   </section>
 
+  <section class="kaart" id="rekeningKaart" hidden>
+    <div class="sec">Rekening van de zaak</div>
+    <p class="hint" id="rekStand" aria-live="polite"></p>
+    <div class="rij h-mt55">
+      <input class="veld h-rek9-2" id="rekIban" placeholder="IBAN" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="42" aria-label="IBAN van de zaak">
+      <input class="veld h-rek9" id="rekNaam" placeholder="Op naam van" maxlength="100" aria-label="Naam op de rekening">
+    </div>
+    <div class="rij h-mt55">
+      <button class="knop" id="rekZet">Rekening opslaan</button>
+    </div>
+    <p class="hint h-mt60">Hier gaat het saldo naartoe als u uitbetaalt. Wijzigt u een rekening die er al staat, dan kunt u de eerste 24 uur niet uitbetalen. Zo kan iemand die uw inlog overneemt het saldo niet snel wegsluizen.</p>
+  </section>
+
   <section class="kaart">
     <div class="sec">Innen aan de kassa</div>
     <div class="rij">
@@ -262,6 +275,35 @@ $('#uitbetaal').addEventListener('click', async () => {
   knop.disabled = false;
 });
 
+/* ---------- de rekening van de zaak ----------
+   Zonder rekening weigert de server elke uitbetaling, en tot nu toe kon niemand
+   er een opgeven. Alleen de manager mag hem zien en zetten; krijgt dit scherm
+   een weigering, dan blijft de kaart dicht. Het volledige nummer komt nooit
+   terug van de server, alleen de laatste vier cijfers. */
+async function verversRekening(){
+  let d;
+  try { d = await api('pay/rekening/stand'); } catch (e) { return; }
+  $('#rekeningKaart').hidden = false;
+  const vanaf = d.bruikbaarVanaf ? new Date(d.bruikbaarVanaf).toLocaleString('nl-NL', { weekday:'long', day:'numeric', month:'long', hour:'2-digit', minute:'2-digit' }) : '';
+  $('#rekStand').textContent = d.ingesteld
+    ? 'Uitbetalen gaat naar de rekening die eindigt op ' + d.eind + (d.naam ? ', op naam van ' + d.naam : '') + '.'
+    : d.reden === 'nog-in-wachttijd'
+      ? 'De nieuwe rekening is opgeslagen. Uitbetalen kan vanaf ' + vanaf + '.'
+      : 'Er staat nog geen rekening. Uitbetalen kan pas als u er een opgeeft.';
+}
+$('#rekZet').addEventListener('click', async () => {
+  const knop = $('#rekZet'), nummer = $('#rekIban').value.trim();
+  if (!nummer) { meld('Vul het IBAN van de zaak in.'); return; }
+  knop.disabled = true;
+  try {
+    const r = await api('pay/rekening', { iban: nummer, naam: $('#rekNaam').value.trim() });
+    $('#rekIban').value = ''; $('#rekNaam').value = '';
+    meld(r.melding);
+    await verversRekening();
+  } catch (e) { meld(e.message); }
+  knop.disabled = false;
+});
+
 /* ---------- tegoed klaarzetten ---------- */
 $('#tZet').addEventListener('click', async () => {
   const centen = Math.round(Number(String($('#tBedrag').value).replace(',', '.')) * 100);
@@ -292,6 +334,7 @@ async function start(){
   } catch (e) { /* de naam is versiering; het geld eronder telt */ }
   await ververs();
   await verversTegoed();
+  await verversRekening();
 }
 if (TOKEN) start().catch(() => uitgelogd());
 </script>

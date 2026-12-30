@@ -68,6 +68,7 @@ module.exports = (ctx) => {
       // een betaling tegelijk voor dit stuk: hier op wat dit verzoek ziet, hieronder op wat vaststaat (./bron.js)
       const keur = opties.enkel && (kaart => eisVrij(kaart, id, opties.enkel));
       if (keur) keur(doos());
+      require('./bewijsruimte').eisRuimte(r); // zonder plek voor het bewijs wordt de bank niet gebeld
       // startopties vast, eenmalig: een hervatting moet dezelfde aanbieder gebruiken (./hervat.js)
       const eersteStart = !r.start;
       if (eersteStart) r.start = require('./hervat').startVan(opties);

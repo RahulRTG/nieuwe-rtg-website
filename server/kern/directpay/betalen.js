@@ -76,6 +76,8 @@ module.exports = (ctx) => {
       uit = await betaalWaarheid.begin(w.id, { bestemming: s.stripeAccount || undefined,
         omschrijving: (s.name + ' · ' + (omschrijving || 'Directe betaling')).slice(0, 120) });
     } catch (e) {
+      const geenPlek = require('../betaalwaarheid/bewijsruimte').weigering(e, w.id);
+      if (geenPlek) return geenPlek;
       return { status: 502, betalingId: w.id, onbekend: e && e.code !== 'BETAAL_AFHANDELING_MISLUKT',
         error: 'De betaling gaf geen uitsluitsel. Betaal niet opnieuw: RTG zoekt het na met dezelfde sleutel.' };
     }

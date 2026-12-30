@@ -28,6 +28,8 @@ function zinNa(stand, wat) {
    poging al een providerId -- dan liep hij al, en zegt een mislukte navraag
    niets nieuws. Anders weten we werkelijk niet wat de rail deed. */
 function naFout(r, e, alGestart, id, wat) {
+  const geenPlek = require('../betaalwaarheid/bewijsruimte').weigering(e, id);
+  if (geenPlek) return geenPlek;
   if (e && e.code === 'BETAAL_AFHANDELING_MISLUKT')
     return { status: 502, betalingId: id, error: hoofd(wat) + ' is bevestigd maar nog niet bijgeschreven; dat gebeurt vanzelf.' };
   if (alGestart && r && LOPEND.includes(r.status))

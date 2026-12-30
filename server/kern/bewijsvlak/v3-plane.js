@@ -93,6 +93,7 @@ function maakV3(opties) {
     counts: store.counts, capacity: store.capacity });
   return Object.freeze({ version: 3, mode: o.mode || 'shadow', record: recordUntrusted,
     derive: deriveClaim, decide, reconcile: reconcileClaim,
+    schrijfbaar: () => transaction.snapshot().acceptingWrites,
     reproduce: resolver.reproduce, profiles, store: publicStore,
     evidence: id => store.get('evidence', id), claim: id => store.get('claims', id),
     snapshot: () => {

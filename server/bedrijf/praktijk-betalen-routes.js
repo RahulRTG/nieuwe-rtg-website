@@ -20,8 +20,10 @@ module.exports = ({ app, db, kern }, deel, betalen, stuur) => {
       // Ontvanger, bedrag, provideropties en hervatsleutel zijn al duurzaam.
       const uit = await kern.betaalWaarheid.begin(r.id,{});
       return stuur(res,{ ok:true, ...uit });
-    } catch (_) {
+    } catch (e) {
       werkStaat(); // de opdracht onthoudt haar betaling: anders past de bevestiging er straks niet op
+      const geenPlek = require('../kern/betaalwaarheid/bewijsruimte').weigering(e, r.id);
+      if (geenPlek) return stuur(res,geenPlek);
       return stuur(res,{ status:502, error:'De betaalprovider gaf nog geen uitsluitsel. Vernieuw de betaalstatus; start geen andere betaling.' });
     }
   });

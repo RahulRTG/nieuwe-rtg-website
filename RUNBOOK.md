@@ -131,6 +131,18 @@ Gemeten RTO, RPO, en de twee dingen die die cijfers níet zeggen: `PRODUCTION.md
 
 Voor een datalek is er een eigen draaiboek met de 72-uursklok: `DATALEK.md`.
 
+### Betalen staat stil: "Betalen kan op dit moment niet. Er is niets afgeschreven"
+
+Elke betaling laat bewijs achter, en dat heeft een vaste grens (na ongeveer 20.000 betalingen).
+`/api/ready` zegt onder `betaalbewijs` hoe het staat:
+
+- `ruim`: niets te doen.
+- `bijna-vol`: nog een vijfde over. Maak nu ruimte, voordat het betalen stopt.
+- `vol`: er begint geen nieuwe betaling meer. Wat al liep kan nog af; daar is twee procent voor vrijgehouden.
+- `dicht`: het bewijs kon na een storing niet worden weggeschreven. Zoek die storing uit en herstart de server.
+
+Ouder bewijs opbergen kan nog niet met een opdracht: dat vraagt eerst een besluit over hoe lang het bewaard blijft.
+
 ## 5. Meten en onderhouden
 
 | Vraag | Commando |

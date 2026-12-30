@@ -54,12 +54,14 @@ app.get('/api/ready', (req, res) => {
   klaar = klaar && redisGereed;
   let pool = null;
   try { pool = pgPoolStatus(); } catch (e) { pool = null; }
+  let betaalbewijs = 'onbekend';
+  try { betaalbewijs = require('../kern/betaalwaarheid/bewijsruimte').stand(); } catch (e) {}
   res.status(klaar ? 200 : 503).json({
     ready: klaar, data: dataOk, writable: !!clusterStand().writable, store: STORE,
     ...(STORE === 'postgres' ? postgresSchrijfStand() : {}),
     ...(pool ? { pool } : {}),
     redis: process.env.REDIS_URL ? 'geconfigureerd' : 'uit', redisGereed,
-    intrekking, up: Math.round(process.uptime())
+    intrekking, betaalbewijs, up: Math.round(process.uptime())
   });
 });
 };

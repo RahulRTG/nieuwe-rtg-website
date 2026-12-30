@@ -52,7 +52,12 @@ Gerichte bronmutatie op e8d52214a gevangen: terugzetten van het contextanker
 naar de oude module laat de ankercontracttoets falen. Baseline en herstel
 groen, bewijs in MUTATIES.json en ../rahul-mutation-evidence-ci-ankers.
 Normcontrole groen zonder normwijziging (ci-herstel-norm.log); historische
-prestatiecijfers niet vergelijkbaar. Volledige voorbereiding volgt op deze kandidaat.
+prestatiecijfers niet vergelijkbaar. Volledige voorbereiding op
+`e7d91902a999708e1485681ada177df5167496e0`: VOORBEREID, alle 18 broncontroles
+en geselecteerde registertests groen. Ronde 0865841b-03d8-4c7e-882a-372b77f9552f,
+log ci-herstel-ready.log. Impactplan 1097 unit- en 18 browserbestanden; volledige
+CI blijft vereist. De twee genoemde remote bevindingen blijven open. De volgende
+commit registreert uitsluitend deze uitslag.
 
 ### Grote capabilitykaarten in pagina's lezen — vervolg op fa8421b76
 

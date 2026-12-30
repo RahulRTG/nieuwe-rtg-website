@@ -2,10 +2,10 @@
  "uitleg": "Kandidaat-tegenhangers per route, afgeleid uit de NAMEN. Niets hierin is bevestigd: de hoogste graad is `vermoed`. Een terugweg beloven op grond van een vermoeden is precies wat server/kern/stuur/bon.js weigert. Herstel heeft een verklaringsregister nodig zoals IDEMBESLUIT.json.",
  "gemeten": {
   "routes": 5829,
-  "vermoed": 54,
+  "vermoed": 46,
   "dubbelzinnig": 4,
-  "zonderKandidaat": 5771,
-  "dekkingPct": 1
+  "zonderKandidaat": 5779,
+  "dekkingPct": 0.9
  },
  "grens": "Deze afleiding kijkt alleen naar het LAATSTE segment binnen hetzelfde voorvoegsel. Zij mist elke terugweg die anders heet (een compensatie, een creditnota, een annulering bij een derde) en zij vindt paren die geen omkering zijn -- /agenda/bewaar is een wijziging en geen aanmaak. Het percentage is dus een bovengrens van wat NAMEN kunnen zeggen, niet van wat waar is. En zij mist een hele VORM: een schakelaar. Het paar bevries/ontdooi stond hier eerst in en werd door de toets verworpen omdat `ontdooi` nergens als route-einde bestaat -- /api/bank/bevries zet de stand vermoedelijk in EEN route met een vlag in het lichaam. Zo n terugweg is per definitie onzichtbaar voor een vergelijking van namen.",
  "bevestigd": [
@@ -77,6 +77,16 @@
   {
    "heen": "/api/foundation/school/module/weg",
    "terug": "/api/foundation/school/module/maak",
+   "soort": "compensatie"
+  },
+  {
+   "heen": "/api/foundation/school/oefenbedrijf/maak",
+   "terug": "/api/foundation/school/oefenbedrijf/weg",
+   "soort": "exact"
+  },
+  {
+   "heen": "/api/foundation/school/oefenbedrijf/weg",
+   "terug": "/api/foundation/school/oefenbedrijf/maak",
    "soort": "compensatie"
   },
   {
@@ -195,6 +205,26 @@
    "soort": "compensatie"
   },
   {
+   "heen": "/api/rtfos/bescherming/open",
+   "terug": "/api/rtfos/bescherming/sluit",
+   "soort": "compensatie"
+  },
+  {
+   "heen": "/api/rtfos/bescherming/sluit",
+   "terug": "/api/rtfos/bescherming/open",
+   "soort": "compensatie"
+  },
+  {
+   "heen": "/api/rtfos/gift/maand/stop",
+   "terug": "/api/rtfos/gift/maand/zet",
+   "soort": "compensatie"
+  },
+  {
+   "heen": "/api/rtfos/gift/maand/zet",
+   "terug": "/api/rtfos/gift/maand/stop",
+   "soort": "compensatie"
+  },
+  {
    "heen": "/api/samen/maak",
    "terug": "/api/samen/weg",
    "soort": "compensatie"
@@ -292,6 +322,16 @@
   {
    "heen": "/api/supplier/site/publiceer",
    "terug": "/api/supplier/site/offline",
+   "soort": "compensatie"
+  },
+  {
+   "heen": "/api/thuis/annuleer",
+   "terug": "/api/thuis/boek",
+   "soort": "compensatie"
+  },
+  {
+   "heen": "/api/thuis/boek",
+   "terug": "/api/thuis/annuleer",
    "soort": "compensatie"
   },
   {
@@ -488,14 +528,16 @@
    "reden": "de terugweg deed werk, maar 1 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering"
   },
   "/api/foundation/school/oefenbedrijf/maak": {
-   "graad": "vermoed",
+   "graad": "bevestigd",
+   "soort": "exact",
    "tegenhanger": "/api/foundation/school/oefenbedrijf/weg",
-   "reden": "de namen zijn elkaars omkering; niemand heeft bevestigd dat de handeling dat ook is"
+   "reden": "na de terugweg is de inhoud van elke geraakte collectie letterlijk terug op de oude waarde"
   },
   "/api/foundation/school/oefenbedrijf/weg": {
-   "graad": "vermoed",
+   "graad": "bevestigd",
+   "soort": "compensatie",
    "tegenhanger": "/api/foundation/school/oefenbedrijf/maak",
-   "reden": "de namen zijn elkaars omkering; niemand heeft bevestigd dat de handeling dat ook is"
+   "reden": "de terugweg deed werk, maar 1 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering"
   },
   "/api/geld/beleid/weg": {
    "graad": "bevestigd",
@@ -721,24 +763,28 @@
    "reden": "de namen zijn elkaars omkering; niemand heeft bevestigd dat de handeling dat ook is"
   },
   "/api/rtfos/bescherming/open": {
-   "graad": "vermoed",
+   "graad": "bevestigd",
+   "soort": "compensatie",
    "tegenhanger": "/api/rtfos/bescherming/sluit",
-   "reden": "de namen zijn elkaars omkering; niemand heeft bevestigd dat de handeling dat ook is"
+   "reden": "de terugweg deed werk, maar 1 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering"
   },
   "/api/rtfos/bescherming/sluit": {
-   "graad": "vermoed",
+   "graad": "bevestigd",
+   "soort": "compensatie",
    "tegenhanger": "/api/rtfos/bescherming/open",
-   "reden": "de namen zijn elkaars omkering; niemand heeft bevestigd dat de handeling dat ook is"
+   "reden": "de terugweg deed werk, maar 1 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering"
   },
   "/api/rtfos/gift/maand/stop": {
-   "graad": "vermoed",
+   "graad": "bevestigd",
+   "soort": "compensatie",
    "tegenhanger": "/api/rtfos/gift/maand/zet",
-   "reden": "de namen zijn elkaars omkering; niemand heeft bevestigd dat de handeling dat ook is"
+   "reden": "de terugweg deed werk, maar 1 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering"
   },
   "/api/rtfos/gift/maand/zet": {
-   "graad": "vermoed",
+   "graad": "bevestigd",
+   "soort": "compensatie",
    "tegenhanger": "/api/rtfos/gift/maand/stop",
-   "reden": "de namen zijn elkaars omkering; niemand heeft bevestigd dat de handeling dat ook is"
+   "reden": "de terugweg deed werk, maar 1 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering"
   },
   "/api/rtfos/meldcode/open": {
    "graad": "vermoed",
@@ -931,14 +977,16 @@
    "reden": "de terugweg deed werk, maar 1 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering"
   },
   "/api/thuis/annuleer": {
-   "graad": "vermoed",
+   "graad": "bevestigd",
+   "soort": "compensatie",
    "tegenhanger": "/api/thuis/boek",
-   "reden": "de namen zijn elkaars omkering; niemand heeft bevestigd dat de handeling dat ook is"
+   "reden": "de terugweg deed werk, maar 2 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering"
   },
   "/api/thuis/boek": {
-   "graad": "vermoed",
+   "graad": "bevestigd",
+   "soort": "compensatie",
    "tegenhanger": "/api/thuis/annuleer",
-   "reden": "de namen zijn elkaars omkering; niemand heeft bevestigd dat de handeling dat ook is"
+   "reden": "de terugweg deed werk, maar 3 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering"
   },
   "/api/vak/ritme/start": {
    "graad": "vermoed",

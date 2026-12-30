@@ -13,8 +13,8 @@
   let ctx = null, uren = null, runs = null, bev = {}, open = null, bezig = false, fout = '';
   const T = (k, nl) => (ctx && ctx.T) ? ctx.T(k, nl) : nl;
   const esc = s => ctx.esc(s == null ? '' : s);
-  const op = iso => new Date(iso).toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-  const geld = (centen, munt) => { try { return new Intl.NumberFormat('nl-NL', { style: 'currency', currency: munt || 'EUR' }).format((centen || 0) / (munt === 'JPY' ? 1 : 100)); } catch(e){ return String((centen || 0) / 100); } };
+  const op = iso => new Date(iso).toLocaleString(document.documentElement.lang || undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const geld = (centen, munt) => { try { return new Intl.NumberFormat(document.documentElement.lang || undefined, { style: 'currency', currency: munt || 'EUR' }).format((centen || 0) / (munt === 'JPY' ? 1 : 100)); } catch(e){ return String((centen || 0) / 100); } };
   // een datumveld toont de klok van dit toestel, niet UTC
   const lokaal = iso => { const d = new Date(iso); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
   const veld = id => { const e = document.getElementById(id); return e ? e.value.trim() : ''; };

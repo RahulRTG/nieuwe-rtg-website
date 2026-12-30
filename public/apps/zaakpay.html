@@ -284,7 +284,7 @@ async function verversRekening(){
   let d;
   try { d = await api('pay/rekening/stand'); } catch (e) { return; }
   $('#rekeningKaart').hidden = false;
-  const vanaf = d.bruikbaarVanaf ? new Date(d.bruikbaarVanaf).toLocaleString('nl-NL', { weekday:'long', day:'numeric', month:'long', hour:'2-digit', minute:'2-digit' }) : '';
+  const vanaf = d.bruikbaarVanaf ? new Date(d.bruikbaarVanaf).toLocaleString(document.documentElement.lang || undefined, { weekday:'long', day:'numeric', month:'long', hour:'2-digit', minute:'2-digit' }) : '';
   $('#rekStand').textContent = d.ingesteld
     ? 'Uitbetalen gaat naar de rekening die eindigt op ' + d.eind + (d.naam ? ', op naam van ' + d.naam : '') + '.'
     : d.reden === 'nog-in-wachttijd'

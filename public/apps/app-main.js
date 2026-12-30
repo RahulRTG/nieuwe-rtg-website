@@ -3789,7 +3789,7 @@ var RTG_BOUW = '2d29e27b';
       '<div class="card" style="border-color:'+(c.getekendDoorMij?'rgba(91,185,140,0.4)':'rgba(208,172,87,0.5)')+';">'+
       '<div style="font-size:0.62rem;letter-spacing:0.12em;text-transform:uppercase;color:'+(c.getekendDoorMij?'var(--rtg-leesgroen,var(--green))':'var(--gold)')+';">\uD83D\uDCDD '+esc(c.supplierName)+' \u00B7 '+T('con.'+c.soort, c.soort)+'</div>'+
       '<div class="s-g18z7m"><b>'+esc(c.titel)+'</b></div>'+
-      (c.status === 'wacht' && c.verloopt ? '<div class="s-doqu8l">'+T('con.tot','Verloopt op')+' '+new Date(c.verloopt).toLocaleDateString('nl-NL')+'</div>' : '')+
+      (c.status === 'wacht' && c.verloopt ? '<div class="s-doqu8l">'+T('con.tot','Verloopt op')+' '+new Date(c.verloopt).toLocaleDateString(document.documentElement.lang || undefined)+'</div>' : '')+
       (c.velden && c.velden.length ? '<div class="s-doqu8l">'+c.velden.map(v=>esc(v.label)+': '+esc(v.waarde)).join(' \u00B7 ')+'</div>' : '')+
       '<details class="h-mt40"><summary class="s-1qj41co">'+T('con.lees','Lees de voorwaarden')+'</summary><div class="s-1530dfj">'+escT(c.tekst)+'</div></details>'+
       (c.getekendDoorMij

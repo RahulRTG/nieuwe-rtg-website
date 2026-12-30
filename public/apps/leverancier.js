@@ -4495,7 +4495,7 @@
           '<details class="h-mt30"><summary class="s-1e3zego">'+T('ct.tekst','Voorwaarden')+'</summary><div class="s-17ktn50">'+esc(c.tekst)+'</div></details>'+
           ((magZaakTekenen||magIkTekenen)?'<div class="h-mt50"><button class="obtn primary" data-cteken="'+c.ref+'">'+T('ct.teken','Onderteken')+'</button></div>':'')+
           (canEdit && c.status === 'wacht' && !partijGetekend ? '<div class="h-mt50"><button class="obtn" data-ctintrek="'+c.ref+'">'+T('ct.intrek','Intrekken')+'</button></div>' : '')+
-          (c.status === 'wacht' && c.verloopt ? '<div class="ds">'+T('ct.tot','Verloopt op')+' '+new Date(c.verloopt).toLocaleDateString('nl-NL')+'</div>' : '')+
+          (c.status === 'wacht' && c.verloopt ? '<div class="ds">'+T('ct.tot','Verloopt op')+' '+new Date(c.verloopt).toLocaleDateString(document.documentElement.lang || undefined)+'</div>' : '')+
           (c.gesloten && c.gesloten.reden ? '<div class="ds">'+T('ct.reden','Reden')+': '+esc(c.gesloten.reden)+'</div>' : '')+
           '</div>';
       }).join('') : '<div class="empty">'+T('ct.geen','Nog geen contracten.')+'</div>')+'</div>';

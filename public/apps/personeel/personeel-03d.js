@@ -19,7 +19,7 @@
   function toonKlokherstel(){
     const lijst = ((zaken && zaken.herstel) || []).filter(e => e.stand !== 'open' || Date.now() - new Date(e.in) > 12 * 3600000);
     if (!lijst.length) return;
-    const op = iso => new Date(iso).toLocaleString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    const op = iso => new Date(iso).toLocaleString(document.documentElement.lang || undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
     const zet = iso => { const d = new Date(iso); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
     $('#todayWrap').insertAdjacentHTML('afterbegin', '<div class="card" id="pdKlokherstel"><div class="k">' + T('pd.herstel.kop', 'Vergeten uit te klokken?') + '</div>' + lijst.map(e =>
       '<div class="task"><div class="t"><b>' + T('pd.herstel.van', 'Ingeklokt op') + ' ' + op(e.in) + '</b><span>' + (e.stand === 'wacht' ? T('pd.herstel.wacht', 'Doorgegeven') + ': ' + op(e.out) + '. ' + T('pd.herstel.wacht2', 'Je manager kijkt dit na.')

@@ -18,7 +18,7 @@
 'use strict';
 
 module.exports = (kern) => {
-  const { app, officeAuth, naamAuth, payrollOS, findSupplier, accounts, schoon } = kern;
+  const { app, officeAuth, naamAuth, payrollOS, findSupplier, schoon } = kern;
   if (!payrollOS) return;
   const invoer = require('./payroll-os-invoer')(kern);
   // dezelfde regel als in ./payroll-os.js: wie de handeling deed, voor het spoor

@@ -463,7 +463,7 @@
      Onder de wachtrij van aanmeldingen: wat er na het akkoord nog mensenwerk is. Een termijn
      aftekenen (een bevestiging dat het geld er is, geen incasso), een lidmaatschap verlengen en
      een bewijsstuk nakijken. De server zegt wie er aandacht vraagt; hier wordt niets gerekend. */
-  const lmDag = iso => iso ? new Date(iso).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+  const lmDag = iso => iso ? new Date(iso).toLocaleDateString(document.documentElement.lang || undefined, { day: 'numeric', month: 'long', year: 'numeric' }) : '';
   async function loadLidmaatschappen(el){
     let b, g, h;
     try { b = await call('/aanmelding/betalingen', { aandacht: true }); g = await call('/aanmelding/bewijs/open', {}); h = await call('/aanmelding/bewijs/herkeuring', {}); }
@@ -477,7 +477,7 @@
       const t = l.termijnen.find(x => x.open);
       return '<div class="vrow" data-lid="'+escHtml(l.aanmeldingId)+'" data-einde="'+escHtml(l.contract ? l.contract.einde : '')+'"><div class="vi"><div class="nm">'+escHtml(l.naam)+' <span class="s-1caek87">· '+escHtml(l.pasNaam)+'</span></div>' +
         (l.contract ? '<div class="sub">'+T('bo.lm.tot','Loopt tot')+' '+lmDag(l.contract.einde)+'</div>' : '') +
-        (t ? '<div class="sub">'+T('bo.lm.termijn','Termijn')+' '+t.maand+' · '+lmDag(t.vervalt)+(t.bedrag != null ? ' · € '+Number(t.bedrag).toLocaleString('nl-NL', { minimumFractionDigits: 2 }) : '')+'</div>' : '')+'</div>' +
+        (t ? '<div class="sub">'+T('bo.lm.termijn','Termijn')+' '+t.maand+' · '+lmDag(t.vervalt)+(t.bedrag != null ? ' · € '+Number(t.bedrag).toLocaleString(document.documentElement.lang || undefined, { minimumFractionDigits: 2 }) : '')+'</div>' : '')+'</div>' +
         (t ? '<button class="vbtn ok" data-voldaan="'+t.maand+'">'+T('bo.lm.voldaan','Betaling ontvangen')+'</button>' : '') +
         (l.verlengen ? '<button class="vbtn" data-verleng>'+T('bo.lm.verleng','Verlengen')+'</button>' : '')+'</div>';
     });

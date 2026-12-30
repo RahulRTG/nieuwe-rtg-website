@@ -5,9 +5,9 @@ const KANTOORBANK = Object.freeze({ __proto__: null,
   /* ---- JA: er staat daarna een ander bedrag op een positie ---- */
   '/api/office/bank/handtekening/bevestig': [true,
     'voert de bevestigde geldhandeling uit (uitvoerders.get(a.actie)): een incassoronde ' +
-    'boekt, bank.rood zet een limiet -- de eerste beweegt geld en dus kan deze route dat'],
+    'boekt, een goedgekeurde lening wordt gestort, bank.rood zet een limiet -- de eerste twee ' +
+    'bewegen geld en dus kan deze route dat'],
   '/api/office/bank/rente': [true, 'bankRenteRonde schrijft rente bij of af op echte rekeningen'],
-  '/api/office/bank/krediet/besluit': [true, 'een akkoord verandert de kredietpositie van de aanvrager'],
   '/api/office/bank/salaris/run': [true,
     'betaalt een definitieve loonrun uit; de route weigert zelfs zonder runId omdat ' +
     'uitbetalen op geklokte uren het brutoloon zou overmaken'],
@@ -26,6 +26,9 @@ const KANTOORBANK = Object.freeze({ __proto__: null,
   '/api/office/bank/incasso': [false,
     'zet een voornemen klaar voor een tweede mens; het eigen gevolgcontract sluit ' +
     'GELD_BEWEGEN met zoveel woorden uit', ['VOORSTEL_MAKEN']],
+  '/api/office/bank/krediet/besluit': [false,
+    'een akkoord zet een goedkeuring klaar voor een tweede mens en stort zelf niets; een ' +
+    'afwijzing sluit de aanvraag', ['VOORSTEL_MAKEN', 'SCHRIJVEN_ANDERMANS']],
   '/api/office/bank/incasso/dossier': [false, 'leest het dossier van de keten', ['LEZEN_ANDERMANS']],
   '/api/office/bank/incasso/opties': [false, 'zet een passkeyceremonie klaar', []],
   '/api/office/bank/incasso/risico': [false,

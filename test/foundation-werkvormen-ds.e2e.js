@@ -59,7 +59,7 @@ test('Projecten DS: maken, taak oppakken en loslaten, afronden en teruglezen',{s
  await paneel(p,'#pNotities','Notities en vondsten');assert.match(await p.locator('#pNotities').textContent(),/Eerst toestemming/);
 }));
 test('Klas DS: echte deelname, antwoord en afsluiting zonder ranglijst',{skip,timeout:90000},async()=>{
- const les=await post(srv.base,'/api/les/maak',{onderwerp:'veilig internet',niveau:'kind'});
+ const les=await post(srv.base,'/api/les/maak',{onderwerp:'breuken',niveau:'kind'});
  const ctx=await context(browser,sessie);try{
   const p=await ctx.newPage();await p.goto(srv.base+'/apps/foundation/klas.html');
   await p.locator('#cCode').fill(les.code);await p.locator('#cNaam').fill('Leerling');

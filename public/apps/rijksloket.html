@@ -58,8 +58,8 @@
     <section class="paneel" id="p-bek">
       <div class="item">
         <h3>Nieuwe rijksbekendmaking</h3>
-        <div class="lbl">Titel</div><input class="i-186m9v veld" id="bekTitel" maxlength="120">
-        <div class="lbl">Tekst</div><textarea class="veld s-9cvirx" id="bekTekst" maxlength="800"></textarea>
+        <div class="lbl">Titel</div><input class="i-186m9v veld" id="bekTitel" data-ds-actie="Bekendmaking voorbereiden" aria-label="Titel" maxlength="120">
+        <div class="lbl">Tekst</div><textarea class="veld s-9cvirx" id="bekTekst" aria-label="Tekst" maxlength="800"></textarea>
         <div class="lbl">Soort</div>
         <select class="veld" id="bekSoort"><option value="algemeen">Algemeen</option><option value="belasting">Belasting</option><option value="rdw">RDW</option><option value="sociaal">Sociaal</option><option value="wet">Wet & regeling</option></select>
         <div class="rij"><button class="knop" id="bekGo">Plaatsen</button></div>
@@ -84,6 +84,7 @@
 const $ = s => document.querySelector(s);
 const esc = t => String(t==null?'':t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function meld(t){ const m = $('#melding'); m.textContent = t; m.style.opacity = '1'; clearTimeout(m._t); m._t = setTimeout(() => m.style.opacity = '0', 2800); }
+document.addEventListener('click', e => { if (e.target.matches('input[data-ds-actie]')) { e.target.scrollIntoView({block:'center'}); e.target.focus(); } });
 let TOKEN = null;
 const api = (pad, body) => fetch(pad, {
   method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, TOKEN ? { Authorization: 'Bearer ' + TOKEN } : {}),
@@ -334,8 +335,8 @@ async function laadKvk(){
     '<span class="status">'+(k.viaOnderneming?'onderneming':'inwoner')+'</span></div>').join('') : '<div class="leeg">Nog geen inschrijvingen.</div>';
 }
 async function laadStem(){
-  let d; try { d = await api('/api/overheid/verkiezing'); } catch(e){ return; }
-  const v = d.verkiezing;
+  let d; try { d = await api('/api/overheid/regie'); } catch(e){ return; }
+  const v = d.stemming;
   UIT = null;
   if (!v){ $('#p-stem').innerHTML = '<div class="leeg">Er is geen stemming.</div>'; return; }
   uitZet('stemming', ['optie','stemmen','percentage'], (v.opties||[]).map(o => [o.label||'', o.stemmen||0, o.pct||0]));

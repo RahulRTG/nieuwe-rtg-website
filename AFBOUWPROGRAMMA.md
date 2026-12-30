@@ -37,10 +37,41 @@ een groene baseline, bedoelde assertiefout en groen herstel. De algemene
 linkinspectiemutatie is als onderbroken ronde bewaard; zijn resterende eigen
 kindprocessen zijn gestopt en de bron is via de bestaande herstelroute hersteld.
 De opvolgende gerichte kaartproef is geldig. Alle bronkopieën en bewijs blijven
-bewaard. Twee geïsoleerde werkbomen meten nu elk 42 overige themafiles op
-`c9bc43f94`; uitkomsten worden pas na controle van herstel en hashes geïntegreerd.
-Deze parallelle metingen schrijven niet aan de hoofdwerkboom en zijn geen
-prestatiemeting of volledige platformkwalificatie.
+bewaard. Twee geïsoleerde werkbomen hebben elk 42 overige themafiles gemeten op
+`c9bc43f94`: 78 bestanden hebben een groene baseline, bedoelde assertiefout en
+groen herstel, zes waren al rood en zijn niet als gemeten geteld. Alle 84 records
+zijn na controle van bronherstel, test-/bronhash en bewijs-/TAP-hashes opgenomen;
+per record blijft de werkelijk gemeten commit staan. De hoofdwerkboomstempel
+is hiermee niet als nieuwe meting voorgesteld. Manifest:
+`../bronnen/mutatie-thema-samenvoeging.json`; volledige brongebonden uitvoer in
+`../bronnen/mutatie-thema-{a,b}-c9bc43f94`. De voorraad ongemeten bestanden daalt
+van 426 naar 348, boven de ongewijzigde norm van 282. Deze parallelle metingen
+zijn geen prestatiemeting of volledige platformkwalificatie.
+
+
+De zes al-rode browserbestanden uit de themameting zijn hersteld bij hun bestaande
+eigenaren. Beroepen en Schoolbieb gebruiken de actuele bewaarbediening, benoemen
+specifieke lessen en melden fouten inline. Klas gebruikt de werkelijk beschikbare
+les breuken. Het Rijksloket leest steminformatie via de bestaande medewerkersregie
+(in plaats van een ledenroute met een medewerkerssessie); de voorbereidingsactie
+is teruggezet. Privékantoor hergebruikt de gedeelde paneelversie/foutafhandeling
+naast zijn bestaande actor-/beurtgrens en heeft zijn focusactie terug. Daardoor
+kan een oud antwoord niet over het nieuwe zakenpaneel schrijven.
+
+Payroll wordt afzonderlijk gemeten in demo en een nieuwe lokale installatie met
+demo uit en een via bootstrap geregistreerde eigenaar. Vier echte werktafels
+blijven bereikbaar zonder voorbeeldrun; zonder medewerkers is er geen exportbron.
+De vijfde voorbeeldwerktafel en echte export worden in demo getoetst. De eerdere
+poging een demo-eigenaar na uitschakelen van demo te hergebruiken werd terecht
+geweigerd; deze beveiliging is niet veranderd.
+
+Bewijs op Node 26.15.1: Foundation 10/10 en Privékantoor 1/1 in
+`browser-herstel-derde.log`; de daarna gewijzigde Loket/Payroll-proeven 6/6 in
+`browser-herstel.log`, nul skips. Dit zijn 17 afzonderlijke scenario's, geen
+platformkwalificatie. Eerdere mislukte herstelronden blijven bewaard. Preflights
+melden contextonbekenden (exit 2), geen architectuurgoedkeuring. Nieuwe gerichte
+mutatieproeven op deze herstelde bron volgen; de historische rode records blijven
+vooralsnog eerlijk rood.
 
 
 Zes zaakrouters (Alpine, Marina, Gebouw, Clubs, Planners en Verzorging) ontvangen

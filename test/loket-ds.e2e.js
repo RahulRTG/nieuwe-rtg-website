@@ -27,8 +27,12 @@ for(const loket of loketten)test(loket.code+' DS: medewerkersdeur, alle onderdel
   assert.equal(await p.locator('#tabs .tab').count(),loket.aantal);
   await weergaven(p,loket.code+'-werk');
   for(const tab of await p.locator('#tabs .tab').all()){
-   await tab.click();
-   if(await tab.getAttribute('data-t')==='stem')await p.locator('#stemToggle').waitFor();
+   if(await tab.getAttribute('data-t')==='stem'){
+    const [response]=await Promise.all([p.waitForResponse(r=>r.url().endsWith('/api/overheid/regie')&&r.request().method()==='POST'),tab.click()]);
+    assert.equal(response.status(),200);const bron=await response.json();
+    if(bron.stemming)await p.locator('#stemToggle').waitFor();
+    else {await p.locator('#p-stem').getByText('Er is geen stemming.',{exact:true}).waitFor();assert.equal(await p.locator('#stemToggle').count(),0);}
+   }else await tab.click();
    await geenOverloop(p);
    assert.equal(await p.locator('.paneel.aan').count(),1);
   }

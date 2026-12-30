@@ -43,6 +43,7 @@
   </div>
   <div class="apps" id="sbGrid"><div class="leeg">Laden...</div></div>
   <div class="blader" id="sbBlader"></div>
+  <p id="sbStatus" role="status" aria-live="polite"></p>
 </main>
 
 <script src="/shared/glyf.js"></script>
@@ -95,12 +96,13 @@ function vulVakken(){
   $('#sbVak').innerHTML = '<option value="">Alle vakken</option>' + vakken.map(v => '<option value="'+esc(v)+'">'+esc(groot(v))+'</option>').join('');
 }
 function kaart(a, vanMij){
+  const actie = (vanMij ? 'Niet meer bewaren: ' : 'Bewaar les: ') + a.naam;
   return '<div class="kaart app"><span class="cat">'+esc(a.jaar)+' · '+esc(groot(a.vak))+'</span><b>'+esc(a.naam)+'</b>'+
     '<details><summary>Lees de les</summary><p>'+esc(a.uitleg)+'</p>'+
     a.anders.map(u => '<p><b>'+esc(UITLEGNAAM[u.soort] || u.soort)+'</b>'+esc(u.tekst)+'</p>').join('')+'</details>'+
     '<div class="rij">'+
     (OEFENEN ? '<a class="knop" href="leerpaspoort.html?doel='+encodeURIComponent(a.id)+'">'+(a.oefenbaar ? 'Oefenen' : 'Bekijk de opdracht')+'</a>' : '')+
-    (BEWAREN ? '<button data-ds-actie type="button" class="knop stil '+(vanMij ? 'sweg' : 'sin')+'" data-id="'+esc(a.id)+'">'+(vanMij ? 'Niet meer bewaren' : 'Bewaren')+'</button>' : '')+
+    (BEWAREN ? '<button data-ds-actie="'+esc(actie)+'" aria-label="'+esc(actie)+'" type="button" class="knop stil '+(vanMij ? 'sweg' : 'sin')+'" data-id="'+esc(a.id)+'">'+(vanMij ? 'Niet meer bewaren' : 'Bewaren')+'</button>' : '')+
     '</div></div>';
 }
 async function teken(){
@@ -127,9 +129,9 @@ async function teken(){
       if (n) n.addEventListener('click', () => blad(1));
     }
     const doe = (kies, pad) => grid.querySelectorAll(kies).forEach(b => b.addEventListener('click', async () => {
-      b.disabled = true;
-      try { await api(pad, { id: b.dataset.id }); await teken(); const nu = grid.querySelector('[data-id="'+CSS.escape(b.dataset.id)+'"]'); if (nu) nu.focus(); }
-      catch (e) { b.disabled = false; alert(e.message); }
+      b.disabled = true; $('#sbStatus').textContent = '';
+      try { await api(pad, { id: b.dataset.id }); await teken(); const nu = grid.querySelector('[data-id="'+CSS.escape(b.dataset.id)+'"]'); if (nu) nu.focus(); $('#sbStatus').textContent = pad === '/installeer' ? 'Les bewaard.' : 'Les niet meer bewaard.'; }
+      catch (e) { b.disabled = false; $('#sbStatus').textContent = e.message; }
     }));
     doe('.sin', '/installeer'); doe('.sweg', '/weg');
   } catch (e) { grid.innerHTML = '<div class="leeg">'+esc(e.message)+'</div>'; }

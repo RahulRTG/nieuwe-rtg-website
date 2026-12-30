@@ -43,7 +43,8 @@
   </div>
   <div class="apps" id="bbGrid"><div class="leeg">Laden...</div></div>
   <div class="blader" id="bbBlader"></div>
-</div>
+  <p id="bbStatus" role="status" aria-live="polite"></p>
+</main>
 
 <script src="/shared/glyf.js"></script>
 <script src="sessie.js"></script>
@@ -111,9 +112,15 @@ async function teken(){
     if ($('#bbVorig')) { $('#bbVorig').addEventListener('click', () => blad(-1)); $('#bbVolgend').addEventListener('click', () => blad(1)); }
     // alleen de knop verandert: de les die openstaat, blijft openstaan
     grid.querySelectorAll('.bbBewaar').forEach(k => k.addEventListener('click', async () => {
-      k.disabled = true;
-      try { await api(k.textContent === 'Bewaren' ? '/installeer' : '/weg', { id: k.dataset.id }); if (ST.mijn) await teken(); else { k.textContent = k.textContent === 'Bewaren' ? 'Niet meer bewaren' : 'Bewaren'; k.disabled = false; k.focus(); } }
-      catch (e) { k.disabled = false; alert(e.message); }
+      const bewaren = k.textContent === 'Bewaren';
+      k.disabled = true; $('#bbStatus').textContent = '';
+      try {
+        await api(bewaren ? '/installeer' : '/weg', { id: k.dataset.id });
+        if (ST.mijn) await teken();
+        else { k.textContent = bewaren ? 'Niet meer bewaren' : 'Bewaren'; k.disabled = false; k.focus(); }
+        $('#bbStatus').textContent = bewaren ? 'Beroep bewaard.' : 'Beroep niet meer bewaard.';
+      }
+      catch (e) { k.disabled = false; $('#bbStatus').textContent = e.message; }
     }));
   } catch (e) { if (nr === tekenNr) grid.innerHTML = '<div class="leeg">'+esc(e.message)+'</div>'; }
 }

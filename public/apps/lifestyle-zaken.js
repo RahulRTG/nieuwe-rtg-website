@@ -8,8 +8,10 @@ let zaakBedoeling='';
 try { zaakBedoeling=sessionStorage.getItem('rtg_bureau_zaak_bedoeling')||''; } catch(e){}
 let zakenBeurt=0;
 async function vZaken(){
+  if(tab!=='zaken') return;
+  const {geldig,fout}=laadContext();
   const beurt=++zakenBeurt, paneel=$('#paneel');
-  const actueel=()=>paneel.isConnected && paneel===$('#paneel') && beurt===zakenBeurt && TOKEN===localStorage.getItem('rtg_member_token');
+  const actueel=()=>geldig() && paneel.isConnected && paneel===$('#paneel') && beurt===zakenBeurt && TOKEN===localStorage.getItem('rtg_member_token');
   const gekozen=new URLSearchParams(location.search).get('zaak');
   if(window.RTGAdaptief) RTGAdaptief.wisContext('privekantoor.zaak');
   let d, del; try{ [d, del] = await Promise.all([api('/api/member/bureau/zaken'), api('/api/member/bureau/delegatie')]); }catch(e){ if(actueel()) fout(e); return; }
@@ -26,7 +28,7 @@ async function vZaken(){
   const LUS = window.RTGLusLid;
   let h = (LUS ? LUS.intakeKaart() : '')
     + '<div class="kaart"><h2>Een zaak aanleggen</h2><div class="sub">Zegt u wat er moet gebeuren. Wij bepalen wie het oppakt.</div>'
-    + '<label class="lbl">Wat wilt u geregeld hebben</label><input class="veld" id="zT" placeholder="Diner voor twaalf, zaterdag, bij ons thuis">'
+    + '<button type="button" class="knop stil" id="verzoekVoorbereiden" data-ds-actie="Bereid een verzoek voor">Verzoek invullen</button><label class="lbl" for="zT">Wat wilt u geregeld hebben</label><input class="veld" id="zT" placeholder="Diner voor twaalf, zaterdag, bij ons thuis">'
     + '<label class="lbl">Toelichting</label><textarea class="veld" id="zW" placeholder="Alles wat wij moeten weten."></textarea>'
     + '<div class="rij"><div><label class="lbl">Soort</label><select class="veld" id="zS">'
     + d.soorten.map(s=>'<option value="'+s+'">'+({regulier:'Regulier',bijzonder:'Bijzonder verzoek',warroom:'Incident'}[s])+'</option>').join('')
@@ -77,6 +79,7 @@ async function vZaken(){
     if(LUS && zaak.werkwijze==='voorstel') LUS.open(zaak.id);
     return;
   }
+  $('#verzoekVoorbereiden').onclick=()=>$('#zT').focus();
   const toonUitleg = () => { $('#zU').textContent = SOORT_UITLEG[$('#zS').value] || ''; };
   $('#zS').onchange = toonUitleg; toonUitleg();
   $('#zK').onclick = async () => {

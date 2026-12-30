@@ -23,7 +23,7 @@ test.before(async()=>{
 });
 test.after(async()=>{if(browser)await browser.close();if(srv)await stop(srv.child);if(tmp)fs.rmSync(tmp,{recursive:true,force:true});});
 async function bezoek(naam,werk){const ctx=await context(browser,sessie);try{const p=await ctx.newPage();await land(p,schermen[naam].split('/').at(-1).replace('.html',''),srv.base);await werk(p);}finally{await ctx.close();}}
-async function antwoord(p,pad,werk){const r=p.waitForResponse(r=>r.url().endsWith(pad)&&r.request().method()==='POST');await werk();const res=await r;assert.equal(res.status(),200);return res.json();}
+async function antwoord(p,pad,werk){const [res]=await Promise.all([p.waitForResponse(r=>r.url().endsWith(pad)&&r.request().method()==='POST'),werk()]);assert.equal(res.status(),200);return res.json();}
 test('Schrijven DS: controle, bewust bewaren en eigen tekst opnieuw openen', {skip,timeout:120000},async()=>bezoek('schrijven',async p=>{
  await p.waitForFunction(()=>document.querySelector('#opdracht').textContent!=='…');
  const tekst='Vandaag ging ik naar buiten. Ik zag een vogel in de boom. Daarna schreef ik mijn eigen verhaal over deze wandeling.';
@@ -48,13 +48,13 @@ test('Toetsplanner DS: via Edge plannen, afvinken, teruglezen en bewust verwijde
  await p.waitForFunction(()=>!document.querySelector('.toets'));const gelezen=p.waitForResponse(r=>r.url().endsWith('/api/rtf/tiener/toetsen'));
  await land(p,'toetsen',srv.base);assert.deepEqual((await (await gelezen).json()).toetsen,[]);assert.equal(await p.locator('.toets').count(),0);
 }));
-test('School-Bibliotheek DS: specifieke app via Edge toevoegen, teruglezen en opruimen', {skip,timeout:120000},async()=>bezoek('schoolbieb',async p=>{
+test('School-Bibliotheek DS: specifieke les via Edge bewaren, teruglezen en niet meer bewaren', {skip,timeout:120000},async()=>bezoek('schoolbieb',async p=>{
  await p.locator('#sbGrid .sin').first().waitFor();const naam=await p.locator('#sbGrid .app b').first().textContent();
- await antwoord(p,'/api/rtf/school/installeer',()=>openActie(p,'Installeer '+naam));
+ await antwoord(p,'/api/rtf/school/installeer',()=>openActie(p,'Bewaar les: '+naam));
  await p.locator('#sbGrid .sweg').first().waitFor();await land(p,'schoolbieb',srv.base);
- await openActie(p,'Mijn school-apps bekijken');await p.locator('#sbGrid .sweg').first().waitFor();
+ await openActie(p,'Mijn bewaarde lessen');await p.locator('#sbGrid .sweg').first().waitFor();
  assert.equal(await p.locator('#sbGrid .app b').first().textContent(),naam);await weergaven(p,'foundation-schoolbieb');
- await antwoord(p,'/api/rtf/school/weg',()=>openActie(p,'Opruimen '+naam));
+ await antwoord(p,'/api/rtf/school/weg',()=>openActie(p,'Niet meer bewaren: '+naam));
  await p.waitForFunction(()=>!document.querySelector('#sbGrid .app'));
 }));
 

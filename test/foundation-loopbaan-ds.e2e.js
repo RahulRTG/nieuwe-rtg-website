@@ -60,19 +60,22 @@ test('Begroting DS: rekenen, posten wijzigen, spaartijd en heropenen zonder bewa
 
 test('Beroepen DS: echte selectie bewaren, heropenen, verwijderen en foutmelding',{skip:f.skip,timeout:90000},async()=>{
  await f.bezoek('beroepen',async p=>{
- await p.locator('#bbGrid .app').first().waitFor();await p.locator('#bbBeroep').selectOption({label:'Lasser'});await p.waitForFunction(()=>[...document.querySelectorAll('#bbGrid .cat')].every(e=>e.textContent.includes('Lasser')));
- const id=await p.locator('#bbGrid .bin').first().getAttribute('data-id');
- await f.antwoord(p,'/api/rtf/beroepen/installeer',()=>p.locator('#bbGrid .bin').first().click());
- await p.locator('#bbGrid .bweg').first().waitFor();
- await openActie(p,'Mijn beroepsselectie bekijken');await p.waitForFunction(()=>document.querySelectorAll('#bbGrid .app').length===1);
- assert.equal(await p.locator('#bbGrid .bweg').getAttribute('data-id'),id);await weergaven(p,'foundation-beroepen-selectie');await p.setViewportSize({width:390,height:900});await p.locator('#bbGrid').scrollIntoViewIfNeeded();await beeld(p,'foundation-beroepen-inhoud-390');
- await p.reload();await p.locator('#bbGrid .app').first().waitFor();await openActie(p,'Mijn beroepsselectie bekijken');await p.locator('#bbGrid .bweg').waitFor();
+ await p.locator('#bbGrid .app').first().waitFor();
+ await f.antwoord(p,'/api/rtf/beroepen/catalogus',()=>p.getByRole('textbox',{name:'Zoeken',exact:true}).fill('Lasser'));
+ await p.waitForFunction(()=>{const namen=[...document.querySelectorAll('#bbGrid .app > b')];return namen.length&&namen.every(e=>/lasser/i.test(e.textContent));});
+ const bewaren=()=>p.getByRole('button',{name:'Bewaren',exact:true}),weg=()=>p.getByRole('button',{name:'Niet meer bewaren',exact:true});
+ const id=await bewaren().first().getAttribute('data-id');
+ await f.antwoord(p,'/api/rtf/beroepen/installeer',()=>bewaren().first().click());
+ await weg().first().waitFor();assert.equal(await p.locator('#bbStatus').textContent(),'Beroep bewaard.');
+ await openActie(p,'Mijn bewaarde beroepen');await p.waitForFunction(()=>document.querySelectorAll('#bbGrid .app').length===1);
+ assert.equal(await weg().getAttribute('data-id'),id);await weergaven(p,'foundation-beroepen-selectie');await p.setViewportSize({width:390,height:900});await p.locator('#bbGrid').scrollIntoViewIfNeeded();await beeld(p,'foundation-beroepen-inhoud-390');
+ await p.reload();await p.locator('#bbGrid .app').first().waitFor();await openActie(p,'Mijn bewaarde beroepen');await weg().waitFor();
  await p.route('**/api/rtf/beroepen/weg',r=>r.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:'Verwijderen tijdelijk niet bereikbaar'})}));
- await p.locator('#bbGrid .bweg').click();await p.waitForFunction(()=>document.querySelector('#bbStatus').textContent.includes('tijdelijk'));
- assert.equal(await p.locator('#bbGrid .bweg').isEnabled(),true);await p.unroute('**/api/rtf/beroepen/weg');
+ await weg().click();await p.waitForFunction(()=>document.querySelector('#bbStatus').textContent.includes('tijdelijk'));
+ assert.equal(await weg().isEnabled(),true);await p.unroute('**/api/rtf/beroepen/weg');
  const eigen={code:f.sessie.code,token:f.sessie.token};assert.equal((await post(f.srv.base,'/api/rtf/beroepen/mijn',eigen)).apps.length,1);
- await f.antwoord(p,'/api/rtf/beroepen/weg',()=>p.locator('#bbGrid .bweg').click());await p.waitForFunction(()=>document.querySelectorAll('#bbGrid .app').length===0);
- await openActie(p,'Beroepencatalogus bekijken');await p.locator('[data-w="zaken"]').click();await p.waitForFunction(()=>document.querySelector('[data-w="zaken"]').getAttribute('aria-pressed')==='true');
+ await f.antwoord(p,'/api/rtf/beroepen/weg',()=>weg().click());await p.waitForFunction(()=>document.querySelectorAll('#bbGrid .app').length===0);
+ await openActie(p,'Alle beroepen');await f.antwoord(p,'/api/rtf/beroepen/catalogus',()=>p.getByRole('combobox',{name:'Wereld',exact:true}).selectOption('zaken'));assert.equal(await p.locator('#bbWereld').inputValue(),'zaken');
  await p.locator('#bbZoek').fill('qqqxyz');await p.waitForFunction(()=>document.querySelector('#bbGrid .leeg'));await weergaven(p,'foundation-beroepen-leeg');
  await p.locator('#bbZoek').fill('');await p.locator('#bbGrid .app').first().waitFor();await weergaven(p,'foundation-beroepen');
  });

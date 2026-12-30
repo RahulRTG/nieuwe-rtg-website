@@ -56,6 +56,14 @@ Nieuwe grens-/NORM-registerwijzigingen overlappen met onder meer PR #840, #839,
 #836, #835 en #821. Samenvoegen moet hun expliciete rechten behouden én opnieuw
 kwalificeren; nooit de oude globale interface terugzetten om een conflict te lossen.
 
+Kandidaat 35afbb3be passeerde alle 18 bronpoorten. De registerronde vond vier
+bevindingen in drie afleidingen: CAPABILITEIT en SEMANTIEK telden de twee verwijderde
+globale lijsten nog mee; STILLEZING had oud bronbereik en een verschoven catch-adres.
+De bestaande producenten hebben uitsluitend die afleidingen opnieuw berekend;
+ratels en toleranties zijn niet versoepeld. De 27 gerichte registertoetsen slagen
+zonder overslagen (`.release/rtg-one/breed-register-herstel.log`). De opvolgende
+kandidaat moet de volledige lokale voorbereiding opnieuw doorlopen.
+
 ## RTG ONE: architectuurdossier en expliciete routerhandelingen — 30 december 2026
 
 Eigenaarsopdracht: bouw de volledige RTG ONE-schets met alle vijftien hervormingen

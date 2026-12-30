@@ -3,12 +3,12 @@
  "uitleg": "Lezers van bewijs- en gezagsstate die een ONLEESBAAR bestand als een AFWEZIG bestand behandelen. Bewijs kent drie toestanden (bestaat+geldig, bestaat+ongeldig, bestaat niet) en een catch die op null valt, maakt van de tweede de derde -- en leeg betekent in dit huis bijna overal \"geen beperking\". De spiegel van STILSPOOR.json: die meet schrijvers wier falen wordt opgegeten, deze meet lezers die het onderscheid verliezen. Nooit optellen.",
  "grens": "Lexicaal, dus een ONDERGRENS: de werkelijke schuld is minstens dit. server/ en scripts/ worden nooit opgeteld -- daar staat een handeling tegenover een meting. `smeltSamen` mag alleen dalen, `bewijslezingen` alleen stijgen: een schuld die daalt doordat de meter blind wordt, is de gevaarlijkste vorm van vooruitgang.",
  "stempel": {
-  "op": "2026-12-30T07:56:18.110Z",
-  "commit": "ba20433ed",
+  "op": "2026-12-30T13:27:44.492Z",
+  "commit": "35afbb3be",
   "boomVuil": false,
-  "boomAnders": 5,
+  "boomAnders": 2,
   "instrument": "scripts/stillezing.js",
-  "node": "v22.24.0"
+  "node": "v26.15.1"
  },
  "gemeten": {
   "server": {
@@ -21,7 +21,7 @@
    "anders": 1
   },
   "scripts": {
-   "bewijslezingen": 194,
+   "bewijslezingen": 195,
    "metVanger": 114,
    "smeltSamen": 1,
    "zegtHet": 20,
@@ -475,7 +475,7 @@
    },
    {
     "bestand": "scripts/grenslijst.js",
-    "regel": 81,
+    "regel": 78,
     "leest": [
      "GRENZEN.json"
     ],

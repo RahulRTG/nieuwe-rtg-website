@@ -42,6 +42,7 @@ test('2. winkel: een dubbele tik koopt een keer; klaarleggen, annuleren en geld 
   const koop = idem => f.post('/api/rtfos/winkel/koop', { artikelId: a.id, aantal: 2, idem }, koper.token);
   const [x, y] = await Promise.all([koop('k1'), koop('k1')]);
   assert.equal(x.status, 200, JSON.stringify(x.body)); assert.equal(x.body.bestelling.id, y.body.bestelling.id);
+  assert.equal((await f.post('/api/rtfos/winkel/koop', { artikelId: a.id, aantal: 1, idem: 'k1' }, koper.token)).status, 409, 'een andere koop met dezelfde sleutel');
   const voorraad = async () => (await f.o('winkel/artikelen', {})).artikelen[0].voorraad;
   assert.equal(await voorraad(), 3, 'een keer van de voorraad af');
   assert.equal(await saldo(koper), 500, 'Pay laadde 30 euro bij en schreef 25 af, een keer');

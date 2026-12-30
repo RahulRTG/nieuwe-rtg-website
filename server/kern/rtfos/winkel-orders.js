@@ -48,7 +48,7 @@ module.exports = (ctx, { A, B, STANDEN }) => {
   }
 
   /* GRENDEL 4: een mens zet de stand. */
-  async function standZet(b, wie) {
+  function standZet(b, wie) {
     b = b || {};
     const o = vind(b.id);
     if (!o) return { status: 404, error: 'Deze bestelling bestaat niet.' };
@@ -57,9 +57,10 @@ module.exports = (ctx, { A, B, STANDEN }) => {
     if (stand === 'geannuleerd') {
       const reden = schoon(b.reden, 200);
       if (o.stand !== 'geannuleerd' && reden.length < 5) return { status: 400, error: 'Schrijf waarom. De koper leest dit.' };
-      const r = await annuleer(o, reden, door);
-      if (r.ok && !r.al) zeg(o, 'Je bestelling is geannuleerd', o.naam + ': ' + reden + ' Er staat ' + bedrag(o) + ' terug op je RTG-saldo.');
-      return r;
+      return annuleer(o, reden, door).then(r => {
+        if (r.ok && !r.al) zeg(o, 'Je bestelling is geannuleerd', o.naam + ': ' + reden + ' Er staat ' + bedrag(o) + ' terug op je RTG-saldo.');
+        return r;
+      });
     }
     if (o.stand === 'geannuleerd') return { status: 409, error: 'Deze bestelling is geannuleerd en terugbetaald.' };
     const afhalen = stand === 'klaar' ? schoon(b.afhalen, 160) || o.afhalen || null : o.afhalen || null;

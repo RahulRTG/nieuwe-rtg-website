@@ -90,11 +90,14 @@ module.exports = (ctx) => {
     const a = A().find(x => x.id === String(b.artikelId || ''));
     /* DEZELFDE KOOP: Pay betaalt op deze sleutel een keer, dus er hoort ook een keer een
        bestelling te staan en een keer iets van de voorraad te gaan. */
+    const stuks = Math.max(1, Math.min(20, Math.round(Number(b.aantal) || 1)));
     const eigenIdem = schoon(b.idem, 60) || null;
     const eerder = sleutel => sleutel && B().find(o => o.codenaam === codenaam && o.idem === sleutel);
-    if (eigenIdem && eerder(eigenIdem)) return gekocht(eerder(eigenIdem), { herhaald: true });
+    const zelfde = eerder(eigenIdem);
+    if (zelfde) return zelfde.artikelId === String(b.artikelId || '') && zelfde.aantal === stuks ? gekocht(zelfde, { herhaald: true })
+      : { status: 409, error: 'Deze herhaalsleutel hoort bij een andere koop.' };
     if (!a || a.open === false) return { status: 404, error: 'Dit artikel staat niet te koop.' };
-    const aantal = Math.max(1, Math.min(20, Math.round(Number(b.aantal) || 1)));
+    const aantal = stuks;
     /* GRENDEL 1 */
     if (a.voorraad < aantal) {
       return { status: 409, error: a.voorraad > 0

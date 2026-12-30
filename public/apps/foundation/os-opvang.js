@@ -10,7 +10,7 @@ const OPVANGSOORT = { nachtopvang: 'Nachtopvang', crisisopvang: 'Crisisopvang', 
 const OPVANGSTAND = { aangevraagd: 'wacht op de aanbieder', geaccepteerd: 'plek toegezegd', aangekomen: 'aangekomen', vervolg: 'vervolg gepland',
   geweigerd: 'geweigerd', vervallen: 'vervallen', ingetrokken: 'ingetrokken', teruggenomen: 'plek weggevallen', afgerond: 'afgerond' };
 const OPVANGLOOPT = ['aangevraagd', 'geaccepteerd', 'aangekomen', 'vervolg'];
-const opvangTijd = t => (t ? new Date(t).toLocaleString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
+const opvangTijd = t => (t ? new Date(t).toLocaleString(document.documentElement.lang || 'nl', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
 const opvangKeuze = (klas, naam, opties) => '<select class="veld ' + klas + '" aria-label="' + esc(naam) + '"><option value="">' + esc(naam) + '</option>' +
   opties.map(([w, n]) => '<option value="' + esc(w) + '">' + esc(n) + '</option>').join('') + '</select>';
 const opvangVeld = (klas, naam, max) => '<input class="veld ' + klas + '" maxlength="' + max + '" placeholder="' + esc(naam) + '" aria-label="' + esc(naam) + '">';

@@ -62,7 +62,8 @@ module.exports = (ctx) => {
       return werk(staat, t.gebonden, t.toegang);
     });
   }
-  const daden = require('./vrijwilligerdaden')(ctx), { eigenBeeld, werkBij, urenDoor, urenVan } = daden;
+  const daden = require('./vrijwilligerdaden')(ctx);
+  const { eigenBeeld, werkBij, urenDoor, urenVan } = daden;
   const aanmelding = require('./vrijwilligeraanmelding')(ctx, Object.assign({ DAGDELEN }, daden));
 
   function portaal(c) {

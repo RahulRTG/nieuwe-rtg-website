@@ -88,6 +88,8 @@ const EIGEN = [
   // een buurtruilaanbod en een voorstel voor een meerjarig plan dragen hun sleutel zelf
   '/api/rtfos/ruil/plaats',
   '/api/rtfos/gift/plan/voorstel',
+  // een koop bij de stichting onthoudt zijn sleutel op de bestelling (kern/rtfos/winkel.js)
+  '/api/rtfos/winkel/koop',
   // een pot onthoudt zijn reserveringssleutels en geeft 409 bij een ander bedrag (kern/geldbeleid/potten.js)
   '/api/geld/pot/reserveer',
   /* het OV-kaartje, het abonnement en de Flits-melding bewaren hun sleutel bij

@@ -14,7 +14,7 @@ async function toonOpvang(code) {
     if (!res.ok) throw Object.assign(new Error(d.error || 'Er ging iets mis.'), { status: res.status });
     return d;
   };
-  const vak = $('#opvang'), tijd = t => new Date(t).toLocaleString('nl-NL', { weekday: 'short', hour: '2-digit', minute: '2-digit' });
+  const vak = $('#opvang'), tijd = t => new Date(t).toLocaleString(document.documentElement.lang || 'nl', { weekday: 'short', hour: '2-digit', minute: '2-digit' });
   let r;
   try { r = await vraag(''); } catch (e) { if (e.status !== 403) vak.innerHTML = '<div class="kaart"><div class="melder">' + esc(e.message) + '</div></div>'; return; }
   const knop = (stap, tekst, id, stil) => '<button class="knop' + (stil ? ' stil' : '') + '" data-pstap="' + stap + '" data-id="' + esc(id) + '">' + tekst + '</button>';

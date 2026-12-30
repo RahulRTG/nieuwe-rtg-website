@@ -33,10 +33,8 @@ const CONTRACTEN = {
   'POST /api/rtfos/portaal/vrijwilliger/stop': stap('foundation.vrijwilliger.stoppen.code', 'auth', 'code', VRIJWILLIGER),
   'POST /api/rtfos/vrijwilliger/besluit': stap('foundation.vrijwilliger.besluit', 'officeAuth', 'id', VRIJWILLIGER),
   'POST /api/rtfos/vrijwilliger/uren-weiger': stap('foundation.vrijwilliger.uren.weigeren', 'officeAuth', 'meldingId', VRIJWILLIGER),
-  'POST /api/rtfos/gift/plan/vastleggen': stap('foundation.giftplan.vastleggen', 'officeAuth', 'id', GIFTPLAN),
   'POST /api/rtfos/gift/plan/afwijzen': stap('foundation.giftplan.weigeren', 'officeAuth', 'id', GIFTPLAN),
   'POST /api/rtfos/winkel/annuleer': stap('foundation.winkel.annuleren', 'auth', 'id', WINKEL),
-  'POST /api/rtfos/winkel/stand': stap('foundation.winkel.stand', 'officeAuth', 'id', WINKEL),
   'POST /api/rtfos/opvang/intrek': stap('foundation.opvang.intrekken', 'officeAuth', 'id', OPVANG),
   'POST /api/rtfos/opvang/afronden': stap('foundation.opvang.afronden', 'officeAuth', 'id', OPVANG),
   'POST /api/rtfos/portaal/partner/opvang/terug': stap('foundation.opvang.terugnemen', 'auth', 'code', OPVANG)

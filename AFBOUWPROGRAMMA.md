@@ -48,6 +48,15 @@ geen andere broadcasts, handmatige paden of capability verwijderd.
 Volledige taakannulering blijft open: een verbinding sluiten is geen bewezen
 intrekking van een opdracht. Geen nieuwe annulering of duurzame taak geclaimd.
 
+Gerichte bronmutatie op 84b7f8ebf766445589b512af65418e159eb41653 gevangen:
+terugzetten van pasgroepadressering laat de echte ontvangersproef falen.
+Baseline en herstelde bron beide 15/15 groen, nul skips; bronbinding in
+MUTATIES.json en ../rahul-mutation-evidence-voortgang. Normcontrole groen zonder
+normwijziging (voortgang-norm.log). Historische performancegegevens blijven
+niet vergelijkbaar; geen actuele performancekwalificatie. Canonieke generators
+vernieuwen testtellingen, bronhash en een kandidaatverwijzing in de bestaande
+coverageprojectie; geen nieuwe operationele capability of bewijsstatus.
+
 ### Modelenvelop vóór plannerfallback en uitvoering — vervolg op 51caee10e
 
 Basis: 51caee10e1b6c4d18ad8325ee5a6a6276c95a666. De gedeelde

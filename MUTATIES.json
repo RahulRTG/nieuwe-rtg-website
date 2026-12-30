@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-30T05:27:35.498Z",
-    "commit": "2c3bab257",
+    "op": "2026-12-30T05:41:57.665Z",
+    "commit": "84b7f8ebf",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -7006,12 +7006,19 @@
       "geprobeerd": 1
     },
     "envelop.test.js": {
-      "soort": "puur",
+      "soort": "gericht",
       "staat": "gezakt",
-      "module": "server/kern/envelop.js",
-      "operator": "!==->===#0",
-      "gezakt": 3,
-      "geprobeerd": 1
+      "module": "server/routes/member/persoonlijk-rahul-stuur.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-29/github-nieuwe-rtg-website-2/rahul-mutation-evidence-voortgang/envelop.test.js.evidence.json",
+        "sha256": "0a7e84542403131a012f397022434a7b478dabf586211202df75f64183852431",
+        "commit": "84b7f8ebf766445589b512af65418e159eb41653",
+        "sourceSha256": "85dc6876550b7e90c51e86506dfe76f84991b52c1dc43a86eea9157d034c2a93",
+        "testSha256": "6f8e32bdd2cae85bb4df080c08f8c2ecd42fadea372fca05beebdbe2012e8f6c"
+      }
     },
     "envelopv2.test.js": {
       "soort": "puur",

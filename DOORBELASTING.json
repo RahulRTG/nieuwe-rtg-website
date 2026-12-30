@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-12-30T07:56:44.335Z",
-    "commit": "ba20433ed",
+    "op": "2026-12-30T13:36:49.386Z",
+    "commit": "faa930f75",
     "boomVuil": false,
-    "boomAnders": 13,
+    "boomAnders": 0,
     "instrument": "scripts/doorbelasting.js",
-    "node": "v22.24.0"
+    "node": "v26.15.1"
   },
   "graad": "gemeten",
   "wat": "of de doorbelasting van RTG aantoonbaar te classificeren is: per vorm en per euro",
@@ -21,8 +21,8 @@
   ],
   "regel": "onbekend is een uitkomst en nooit een aanname: een bedrag zonder aantoonbare herkomst wordt niet naar rtgEigen of derdePartij geduwd, want beide fouten zijn onzichtbaar en komen allebei iemand goed uit",
   "vorm": {
-    "vormenTotaal": 2401,
-    "geldvormen": 321,
+    "vormenTotaal": 2410,
+    "geldvormen": 322,
     "volgbaar": 92,
     "perHerkomstveld": {
       "bron": 65,
@@ -32,7 +32,7 @@
       "leverancier": 11,
       "economischeHerkomst": 4
     },
-    "nietVolgbaar": 229,
+    "nietVolgbaar": 230,
     "volgbareModules": [
       "server/bedrijf/praktijk-werk.js",
       "server/bedrijf/praktijk-werk.js",
@@ -369,7 +369,7 @@
         "volgbaar": 1
       },
       "server/kern/overheid": {
-        "geldvormen": 2,
+        "geldvormen": 3,
         "volgbaar": 0
       },
       "server/kern/pasladder.js": {

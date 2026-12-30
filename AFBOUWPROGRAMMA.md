@@ -13324,3 +13324,17 @@ aan de buitenste Edge doorgeven. Die fout blijft open en wordt niet als
 foutgevoeligheid geteld. De bron is hersteld; alleen MUTATIES.json veranderde.
 Alle afzonderlijke uitslagen en logs staan in
 `../bronnen/main-0b95-integratie/widget-mutatie-manifest.json`.
+
+### Gezamenlijke integratie: Privékantoor houdt zijn zaakcontext
+
+Basis `d17093a78`: Privékantoor laadt opnieuw het bestaande niet-visuele
+contextregister, de objectpoort en de actieve-framebrug, zoals het native
+DS-Reisboek. De DS-schil blijft de presentatie-eigenaar. De zaakpublicatie
+wacht zo nodig op de geladen registratie; bron-, token- en beurtcontroles
+blijven intact. De oorspronkelijke bureauwidgettest is niet versoepeld.
+Alle 112 toetsen slagen zonder skips: de volledige bureauwidgetketen, de
+registervolgorde en de gehele DS-controle. Dit herstelt het werkelijk
+gevonden contextverlies; de eerdere statische consumentenlijstreparatie
+was op zichzelf geen bewijs dat deze keten bleef werken. De lijst bevat
+Lifestyle nu terecht weer. Bewijs en bronhashes staan in
+`../bronnen/main-0b95-integratie/bureaucontext-manifest.json`.

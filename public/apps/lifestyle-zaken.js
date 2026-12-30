@@ -74,7 +74,7 @@ async function vZaken(){
     const zaak=d.zaken[0];
     const publiceer=()=>{ if(actueel() && window.RTGAdaptief) RTGAdaptief.context({bron:'privekantoor.zaak',titel:zaak.titel,
       object:{soort:'concierge',id:zaak.id},activiteit:zaak.status}); };
-    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',publiceer,{once:true});
+    if(document.readyState==='loading' || !window.RTGAdaptief) document.addEventListener('DOMContentLoaded',publiceer,{once:true});
     else publiceer();
     if(LUS && zaak.werkwijze==='voorstel') LUS.open(zaak.id);
     return;

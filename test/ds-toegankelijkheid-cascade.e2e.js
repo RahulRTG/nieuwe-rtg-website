@@ -90,3 +90,16 @@ for (const [naam, selector, aantal, lid] of [
     }
   } finally {await p.close();}
 });
+
+for (const route of ['/apps/bestellen.html','/apps/veilig.html#vitaal'])
+  test('native inhoudssprong behoudt contrast en toetsenbordfocus: '+route,async()=>{
+    const p=await open(route,true);
+    try {
+      await p.waitForFunction(()=>document.body.dataset.rtgDesktopState==='ready');
+      const a=p.locator('a.ds-skip').first(); await a.focus();
+      await leesbaar(p,'a.ds-skip');
+      const r=await a.boundingBox(); assert.ok(r.x>=0&&r.y>=0&&r.x+r.width<=391&&r.height>=48,JSON.stringify(r));
+      await a.press('Enter');
+      assert.equal(await a.evaluate(e=>document.getElementById(e.hash.slice(1))===document.activeElement),true);
+    }finally{await p.close();}
+  });

@@ -4,9 +4,9 @@
   .ds-randen-hint, .ds-randen-toets {
     --ds-randen-metaal: var(--ds-metaal, var(--gold, goldenrod));
     --ds-randen-accent: var(--ds-accent, maroon);
-    /* Deze systeemknop staat altijd op de donkere wereldaccenten. Een
-       paginabrede inktoewijzing mag de bedieningslaag daarom niet donker maken. */
-    --ds-randen-accent-inkt: var(--ds-cover-inkt, white);
+    /* Accent en accentinkt vormen één themapaar. Het accent kan in donkere
+       modi licht zijn; coverinkt zou daar onleesbaar worden. */
+    --ds-randen-accent-inkt: var(--ds-accent-inkt, white);
     --rtg-txt: var(--ds-randen-accent-inkt);
     --wh-ink: var(--ds-randen-accent-inkt);
     --rtg-world-ink: var(--ds-randen-accent-inkt);

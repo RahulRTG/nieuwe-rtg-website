@@ -41,12 +41,17 @@
         return result;
       } finally { preparing = false; }
     }
-    async function resume(tripId) {
+    async function resume(tripId, reisboekId) {
+      const g=generation;
       if(!sameSession())throw error('Uw sessie is gewijzigd.',401);
       const response=await api('/api/member/doe/eap/list',{protocol:1});
-      if(!sameSession())throw error('Uw sessie is gewijzigd.',401);
-      const rows=Array.isArray(response.operation)?response.operation:[];
+      if(!valid(g))throw error('De reiscontext is gewijzigd. Open uw reis opnieuw.',409);
+      if(!response || !Array.isArray(response.operation) || response.operation.some(r=>
+        !r || !r.id || !r.input || typeof r.input !== 'object' || !r.action || !r.state))
+        throw error('Eerdere uitvoeringen konden niet betrouwbaar worden gelezen.',502);
+      const rows=response.operation;
       const pending=rows.find(r=>r.action==='/api/reisbureau/boek' && r.input.tripId===tripId &&
+        (r.input.reisboekId||'')===(reisboekId||'') &&
         ['executing','uncertain','needs_review'].indexOf(r.state)>=0);
       inFlight=pending?pending.id:null;
       return pending || null;

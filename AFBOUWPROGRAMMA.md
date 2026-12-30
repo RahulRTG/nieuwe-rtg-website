@@ -2,6 +2,25 @@
 
 ## Gezamenlijke afbouw — 30 december 2026, in uitvoering
 
+Reis-hervatten is aanvullend gebonden aan de gekozen Reisboek-bron en de
+actuele contextgeneratie. Een oud antwoord kan het nieuwe werkstuk niet
+overschrijven; een ontbrekende of misvormde lijst telt niet als nul uitvoeringen.
+Drie regressies falen op de oude bron (7/10); na herstel 13/13 gerichte
+EAP-/bronbindingtests, nul skips. Sluiten en heropenen bewaakt ook late
+presentatie-antwoorden zonder de nieuwe bediening te blokkeren.
+
+De bestaande Rahul/widgetbrowserproef loopt nu door met de echte Rust-motor
+en SQLite: concept bewaren, twee onafhankelijke werkstukken, invoer in scherm,
+Edge-voorbereiding, expliciet EAP-akkoord, verloren antwoord, readback en
+bronstatus na herladen. Intrekking bij de tweede voorbereiding voorkomt een
+extra aanvraag; sessiewisseling kan de eerste bron niet openen. De voormalige
+widgetaanvraagproef onderschept nu EAP-confirm in plaats van de oude directe
+boekroute, met behoud van alle bestaande herstelinvarianten. De gecombineerde
+reisbrowserronde slaagt voor 11/11, nul skips (`reisketen-eap-browser.log`).
+Dit is een lokale functionele keten, geen externe getuige of volledige
+productie-/herstelkwalificatie. De voorbereiding op `cdef985c0` is bewust
+onderbroken voor dit herstel en telt niet als groen.
+
 Aanvullende gezamenlijke controle: build en statische huisregels geslaagd
 (`huisregels-herstel.log`). De echte websitebeelden zijn bijgewerkt en bekeken.
 De brede browserronde had 26/28 groen; Aandacht bevatte twee gelijknamige

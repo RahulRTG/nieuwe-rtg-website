@@ -102,3 +102,35 @@ test('toegangsfout tijdens nameting na succes blijft onzeker',async()=>{
  await flow.prepare(request);
  await assert.rejects(flow.api('/api/reisbureau/boek',request),e=>e.status===502&&!e.notStarted);
 });
+
+test('hetzelfde aanbod hervat uitsluitend de gekozen Reisboek-bron',async()=>{
+ const rows=['0123abcd','0123abce',''].map((id,i)=>({id:'werk-'+i,action:'/api/reisbureau/boek',state:'uncertain',input:{...request,...(id?{reisboekId:id}:{})}}));
+ for(const source of ['0123abcd','0123abce','']){
+  let reconciled;
+  const flow=create(async(path,body)=>{
+   if(path.endsWith('/list'))return {operation:rows};
+   if(path.endsWith('/reconcile')){reconciled=body.id;return {operation:{state:'needs_review'}};}
+  },()=>true);
+  const expected=rows.find(r=>(r.input.reisboekId||'')===source);
+  assert.equal((await flow.resume(request.tripId,source)).id,expected.id);
+  await flow.api('/api/reisbureau/mijn');assert.equal(reconciled,expected.id);
+ }
+});
+test('een oud hervatantwoord overschrijft geen nieuw werkstuk',async()=>{
+ let release,count=0,reconciled;
+ const row=id=>({id,action:'/api/reisbureau/boek',state:'uncertain',input:request});
+ const flow=create(async(path,body)=>{
+  if(path.endsWith('/list'))return ++count===1?new Promise(r=>{release=r;}):{operation:[row('nieuw')]};
+  if(path.endsWith('/reconcile')){reconciled=body.id;return {operation:{state:'needs_review'}};}
+ },()=>true);
+ const old=flow.resume(request.tripId);flow.invalidate();
+ assert.equal((await flow.resume(request.tripId)).id,'nieuw');release({operation:[row('oud')]});
+ await assert.rejects(old,/gewijzigd/);
+ await flow.api('/api/reisbureau/mijn');assert.equal(reconciled,'nieuw');
+});
+test('een ontbrekende of misvormde hervatlijst is geen bewijs van nul uitvoeringen',async()=>{
+ for(const response of [{},null,{operation:{}},{operation:[null]},{operation:[{id:'a'}]}]){
+  const flow=create(async()=>response,()=>true);
+  await assert.rejects(flow.resume(request.tripId));
+ }
+});

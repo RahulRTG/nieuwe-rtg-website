@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4243 bestanden en 28746 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4243 bestanden en 28749 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -13,7 +13,7 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | | Aantal |
 |---|---|
 | toetsbestanden | 4243 |
-| losse beweringen (`test(...)`) | 28746 |
+| losse beweringen (`test(...)`) | 28749 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 975 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3704 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3539 bestanden, 27346 beweringen.
+3539 bestanden, 27349 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -842,7 +842,7 @@ toets omvalt.
 | `edge-eap.pg.test.js` | 8 | -- | Real PostgreSQL commit boundaries and separate processes. No mocked DB, no production database, no claim of end-to-end PostgreSQL travel recovery. |
 | `edge-offline.test.js` | 3 | gezakt op `!==->===#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `edge-planmotor.test.js` | 4 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `edge-reis-uitvoering.test.js` | 7 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `edge-reis-uitvoering.test.js` | 10 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `edge-system.test.js` | 8 | gezakt op `return-weg#0` | Het gedeelde interactieve randenstelsel van WorkOS, TravelOS, LivingOS en RTFoundation. Deze toets bewaakt de dunne geometrie, eigen wereldpaletten, volledige functieroutes, echte bediening en de maximaal vier... |
 | `edge-trust-anchor.test.js` | 8 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `edge-uitvoering-http.test.js` | 5 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |

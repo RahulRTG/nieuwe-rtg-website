@@ -5,9 +5,10 @@ const h = require('./helper'), pw = h.laadPlaywright();
 test('voorbereiding vergelijken, expliciet aanvragen, verloren antwoord herstellen en bronstatus hervatten',
   { skip: h.geenBrowser(pw), timeout: 180000 }, async () => {
     const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-widget-aanvraag-http-'));
-    let srv, browser;
+    let srv, browser, motor;
     try {
-      srv = await h.startServer({ env: { RTG_DATA_DIR: map, RTG_STORE: 'sqlite', SMTP_URL: '', RTG_EXTERNE_AI_UIT: '1', OFFICE_CODE: 'REISPROEF' } });
+      motor = await require('./lib/echte-motor').startEchteMotor();
+    srv = await h.startServer({ env: { RTG_DATA_DIR: map, RTG_STORE: 'sqlite', RTG_MOTOR_REKEN_URL: motor.url, RTG_EDGE_RUST: 'motor', SMTP_URL: '', RTG_EXTERNE_AI_UIT: '1', OFFICE_CODE: 'REISPROEF' } });
       async function api(route, body, token) {
         const r = await fetch(srv.base + route, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: JSON.stringify(body || {}) });
         return { status: r.status, body: await r.json() };
@@ -34,7 +35,7 @@ test('voorbereiding vergelijken, expliciet aanvragen, verloren antwoord herstell
       await ctx.addInitScript(t => { if (!localStorage.getItem('rtg_member_token')) localStorage.setItem('rtg_member_token', t); localStorage.setItem('rtg_cookieinfo_v1', '1'); localStorage.setItem('rtg_lang', 'nl'); }, token);
       const page = await ctx.newPage(), fouten = h.letOpFouten(page, []);
       let sends = 0;
-      await page.route('**/api/reisbureau/boek', async route => {
+      await page.route('**/api/member/doe/eap/confirm', async route => {
         sends++; const response = await route.fetch(); assert.equal(response.status(), 200);
         // De bron heeft ontvangen; alleen het antwoord aan dit scherm gaat verloren.
         await route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: 'Antwoord verloren in de proef' }) });
@@ -116,5 +117,5 @@ test('voorbereiding vergelijken, expliciet aanvragen, verloren antwoord herstell
       assert.equal(sends, 1);
       assert.deepEqual(fouten, []);
       await ctx.close();
-    } finally { if (browser) await browser.close(); if (srv) h.stop(srv.child); fs.rmSync(map, { recursive: true, force: true }); }
+    } finally { if (browser) await browser.close(); if (srv) await h.stop(srv.child); if (motor) motor.stop(); fs.rmSync(map, { recursive: true, force: true }); }
   });

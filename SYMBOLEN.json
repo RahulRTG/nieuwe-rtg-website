@@ -3,8 +3,8 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-30",
-  "commit": "38c93d99",
-  "seconden": 9.1,
+  "commit": "78d12367",
+  "seconden": 8.2,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -9039,7 +9039,7 @@
   "nietGelezen": 344,
   "waarvanBundeldeel": 344,
   "waarvanParsefout": 0,
-  "symbolen": 34542,
+  "symbolen": 34543,
   "bestandenMetUitvoer": 5850,
   "uitvoerMetNamen": 2651,
   "uitvoerOnvolledig": 13,
@@ -317167,45 +317167,51 @@
      "geexporteerd": "onbekend"
     },
     {
-     "naam": "vertaling",
+     "naam": "laadDeurScript",
      "soort": "functie",
      "lijn": 38,
      "geexporteerd": "onbekend"
     },
     {
+     "naam": "vertaling",
+     "soort": "functie",
+     "lijn": 43,
+     "geexporteerd": "onbekend"
+    },
+    {
      "naam": "passkey",
      "soort": "functie",
-     "lijn": 47,
+     "lijn": 51,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "eis",
      "soort": "functie",
-     "lijn": 59,
+     "lijn": 63,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "teken",
      "soort": "functie",
-     "lijn": 65,
+     "lijn": 69,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "gelukt",
      "soort": "functie",
-     "lijn": 85,
+     "lijn": 89,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "mis",
      "soort": "functie",
-     "lijn": 90,
+     "lijn": 94,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "v",
      "soort": "functie",
-     "lijn": 96,
+     "lijn": 100,
      "geexporteerd": "onbekend"
     }
    ],

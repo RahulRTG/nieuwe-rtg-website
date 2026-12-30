@@ -101,7 +101,7 @@ function maakHandelingsspoor({ db, save, nu, max, sleutel }) {
   function noteer(opdracht) {
     const regel = regelVan(opdracht);
     if (opslag) return opslag.append(vorige => keten.schakel(regel, vorige?.hash || null, (Number(vorige?.nr) || 0) + 1), r => Boolean(r?.hash));
-    if (grens === aanhang.GRENS.handelingLog && aanhang.zet(verzoekcontext.huidige(), 'handelingLog', regel)) return regel;
+    if (db.data && grens === aanhang.GRENS.handelingLog && aanhang.zet(verzoekcontext.huidige(), 'handelingLog', regel)) return regel;
     return keten.noteerIn(rij(), regel, grens);
   }
   const bewaar = () => { if (!opslag) { if (save.sleutels) save.sleutels(['handelingLog']); else save(['handelingLog']); } };
@@ -128,8 +128,7 @@ function maakHandelingsspoor({ db, save, nu, max, sleutel }) {
   }
 
   /* Dezelfde lijst voor een ANTWOORD: het kantoorscherm en de AVG-export. Wat
-     een regel naar buiten meeneemt, staat bij naarBuiten in ./handelingwie.js;
-     de top van de keten is de hash van de nieuwste regel en volgt die regel. */
+     een regel naar buiten meeneemt: naarBuiten in ./handelingwie.js; de top volgt de nieuwste regel. */
   function beeld(vraag) {
     const { totaal, regels, keten: stand } = lijst(vraag);
     return { totaal, regels: regels.map(naarBuiten), keten: isOud(rij()[0]) ? { ...stand, top: null } : stand };
@@ -146,10 +145,9 @@ function maakHandelingsspoor({ db, save, nu, max, sleutel }) {
 
      scripts/handelingproef-route.js vond het: /api/assets en
      /api/avond/voorkeuren gaven 200 en stonden niet in het spoor. Een auditlog
-     dat zwijgt over wat er wél gebeurde is erger dan geen auditlog.
+     dat zwijgt over wat er gebeurde is erger dan geen auditlog.
 
-     'finish' vuurt ongeacht hoe het antwoord is verstuurd. Bijkomend voordeel: het
-     loggen gebeurt NA het antwoord, dus een journaalstoring kost de gebruiker niets.
+     'finish' vuurt altijd, en NA het antwoord.
 
      'close' zonder 'finish' betekent een afgebroken verbinding: er is niets
      afgemaakt, en dan hoort er ook niets in het spoor. */

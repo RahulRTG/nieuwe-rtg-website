@@ -123,3 +123,38 @@ test('query op een gesloten client faalt direct in plaats van eeuwig te wachten'
   );
   assert.equal(c.wachtrij.length, 0, 'een onuitvoerbare rollback blijft niet in de wachtrij staan');
 });
+
+/* --- de ontvangst: stukjes zeggen niets over berichten (server/pgwire/ontvangst.js) --- */
+const maakOntvangst = require('../server/pgwire/ontvangst');
+const bericht = (type, inhoud) => { const b = Buffer.from(inhoud), kop = Buffer.alloc(5); kop[0] = type.charCodeAt(0); kop.writeInt32BE(4 + b.length, 1); return Buffer.concat([kop, b]); };
+
+test('elke verdeling in stukjes geeft dezelfde berichten', () => {
+  const reeks = [['D', 'een'], ['C', ''], ['D', 'x'.repeat(70)], ['Z', 'I'], ['D', 'laatste']];
+  const alles = Buffer.concat(reeks.map(([t, i]) => bericht(t, i)));
+  for (let maat = 1; maat <= alles.length; maat++) {
+    const kreeg = [], o = maakOntvangst((t, p) => kreeg.push([t, p.toString()]), assert.fail);
+    for (let i = 0; i < alles.length; i += maat) o.neem(alles.subarray(i, i + maat));
+    assert.deepEqual(kreeg, reeks, 'stukjes van ' + maat);
+    assert.equal(o.wacht(), 0);
+  }
+});
+
+test('een grote rij in honderden stukjes wordt een keer gekopieerd, niet bij elk stukje opnieuw', (t) => {
+  const groot = bericht('D', 'r'.repeat(4 * 1024 * 1024)), kreeg = [];
+  const o = maakOntvangst((type, p) => kreeg.push(p.length), assert.fail);
+  let gekopieerd = 0; const echt = Buffer.concat;
+  t.after(() => { Buffer.concat = echt; });
+  Buffer.concat = (lijst, n) => { const uit = echt(lijst, n); gekopieerd += uit.length; return uit; };
+  for (let i = 0; i < groot.length; i += 16384) o.neem(groot.subarray(i, i + 16384));
+  assert.deepEqual(kreeg, [4 * 1024 * 1024]);
+  assert.ok(gekopieerd <= 2 * groot.length, 'gekopieerd: ' + gekopieerd + ' van ' + groot.length);
+});
+
+test('een bericht dat niet te verwerken is meldt een fout, en het volgende stukje gaat gewoon verder', () => {
+  const fouten = [], kreeg = [];
+  const o = maakOntvangst((t) => { if (t === 'X') throw new Error('stuk'); kreeg.push(t); }, (e) => fouten.push(e.message));
+  o.neem(Buffer.concat([bericht('A', '1'), bericht('X', '2'), bericht('B', '3')]));
+  assert.deepEqual([kreeg, fouten], [['A'], ['stuk']]);
+  o.neem(bericht('C', '4'));
+  assert.deepEqual(kreeg, ['A', 'B', 'C']);
+});

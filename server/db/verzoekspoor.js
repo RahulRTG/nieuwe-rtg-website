@@ -79,7 +79,7 @@ function voorVroegeCommit(collecties, ruw, mee = []) {
   for (const sleutel of sporen) {
     // zonder vak veranderde het verzoek hier niets; alleen het handelingsspoor krijgt dan nog een regel
     if (geraakt.includes(sleutel) || (sleutel !== 'handelingLog' && !ctx.vakken.has(sleutel))) continue;
-    if (sleutel === 'handelingLog' && aanhang.kan(ctx, sleutel)) {
+    if (sleutel === 'handelingLog' && (ctx.bron || context.dataVoor(ruw)) && aanhang.kan(ctx, sleutel)) {
       const regel = regelVoor && ctx.req ? regelVoor(ctx.req, geraakt) : null;
       const kernen = [...((ctx.aanhang && ctx.aanhang.get(sleutel)) || []), ...(regel ? [regel] : [])];
       if (kernen.length) { erbij.set(sleutel, kernen); wijzigingen.push(aanhang.wijziging(sleutel, kernen)); }

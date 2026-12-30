@@ -8,6 +8,7 @@ const { losVanVerzoek } = require('../lib/losvanverzoek');
 const { EventEmitter } = require('events');
 const { cstr, bericht, int16, int32, leesCstrs, foutVelden, decodeer, paramTekst } = require('./protocol');
 const { openSsl } = require('./tls-verbinding');
+const maakOntvangst = require('./ontvangst');
 
 class Client extends EventEmitter {
   constructor(cfg) {
@@ -22,7 +23,7 @@ class Client extends EventEmitter {
     } else this.cfg = ruw;
     require('./transport').eisProductieTransport(ruw, this.cfg, process.env);
     this.sock = null;
-    this.buf = Buffer.alloc(0);
+    this.stroom = maakOntvangst((type, p) => this._verwerk(type, p), (e) => this._fout(e));
     this.klaarVerbinden = null;   // { resolve, reject } tijdens connect()
     this.wachtrij = [];           // wachtende query-taken
     this.actief = null;           // huidige query-taak
@@ -61,27 +62,7 @@ class Client extends EventEmitter {
   _fout(e) { if (this.klaarVerbinden) { this.klaarVerbinden.reject(e); this.klaarVerbinden = null; } if (this.actief) { this.actief.reject(e); this.actief = null; } this.emit('error', e); }
   _sluiten() { this._dood = true; const e = new Error('pg: verbinding gesloten'); if (this.klaarVerbinden) { this.klaarVerbinden.reject(e); this.klaarVerbinden = null; } if (this.actief) { this.actief.reject(e); this.actief = null; } for (const t of this.wachtrij) t.reject(e); this.wachtrij = []; this.emit('close'); }
 
-  /* berichten uit de stroom halen: 1 byte type + Int32 lengte(incl. zichzelf) + payload */
-  _ontvang(data) {
-    this.buf = this.buf.length ? Buffer.concat([this.buf, data]) : data;
-    while (this.buf.length >= 5) {
-      const len = this.buf.readInt32BE(1);
-      if (this.buf.length < 1 + len) break;
-      const type = String.fromCharCode(this.buf[0]);
-      const payload = this.buf.subarray(5, 1 + len);
-      this.buf = this.buf.subarray(1 + len);
-      try { this._verwerk(type, payload); } catch (e) { this._fout(e); return; }
-    }
-    // subarray() deelt de onderliggende ArrayBuffer: na een grote respons zou de
-    // (bijna) lege restbuffer die hele allocatie in leven houden, en elke
-    // poolverbinding zou zo de grootste respons ooit blijven vasthouden. Een
-    // lege rest laten we los; een kleine rest in een grote ouder kopieren we uit.
-    if (this.buf.length === 0) {
-      if (this.buf.buffer && this.buf.buffer.byteLength > 4096) this.buf = Buffer.alloc(0);
-    } else if (this.buf.buffer && this.buf.buffer.byteLength > 65536 && this.buf.length < this.buf.buffer.byteLength / 4) {
-      this.buf = Buffer.from(this.buf);
-    }
-  }
+  _ontvang(data) { this.stroom.neem(data); }   // berichten uit de stroom: ./ontvangst.js
 
   _verwerk(type, p) {
     switch (type) {

@@ -15,12 +15,13 @@ const eerste = () => { const l = []; for (let i = 0; i < 3; i++) keten.noteerIn(
 
 async function wereld(t, handler, basis = {}) {
   const gezien = { vakken: [] };
-  const w = await opzet(t, { handelingLog: eerste(), dingen: { a: 1 }, ...basis }, (app, stap) => {
+  const w = await opzet(t, { handelingLog: eerste(), dingen: { a: 1 }, ...basis }, (app, stap, o) => {
+    gezien.ander = o.ander;
     const spoor = maakSpoor({ db: state.db, save, sleutel: null });
     verzoekspoor.haakRegel(spoor.regelVoorVroegeCommit);
     app.use((req, res, door) => { req.id = 'v-' + (req.body.nr || 0); door(); });
     app.use(spoor.middleware);
-    app.use((req, res, door) => { const ctx = context.huidige(); context.haakNaCommit(() => gezien.vakken.push(ctx.vakken.has('handelingLog'))); door(); });
+    app.use((req, res, door) => { const ctx = context.huidige(); context.haakNaCommit(() => gezien.vakken.push(ctx.vakken.has('handelingLog'))); if (!req.body.kaal) state.db.data.dingen; door(); });
     app.post('/api/doe', (req, res) => handler(req, res, { spoor, stap }));
   });
   t.after(() => verzoekspoor.haakRegel(null));
@@ -57,6 +58,7 @@ test('wie het spoor in hetzelfde verzoek leest of zelf beschrijft, ziet zijn eig
     gelezen = spoor.lijst({ max: 3 });
     if (req.body.nr === 2) keten.noteerIn(state.db.data.handelingLog, { at: 'nu', wie: 'zelf' }, 50000);
     spoor.noteer(regel('drie'));
+    assert.equal(spoor.lijst({ max: 1 }).regels[0].stand, 'drie', 'ook na het lezen ziet het verzoek zijn volgende regel');
     res.json({ ok: true });
   });
   assert.equal((await w.post('/api/doe', { nr: 1 })).status, 200);
@@ -79,6 +81,7 @@ test('een vroege vastlegging neemt de wachtende regels en haar eigen regel mee, 
   assert.deepEqual(w.log().map((r) => r.stand), ['vastgelegd', 'toegestaan', undefined, undefined, undefined]); heel(w.log());
   assert.equal((await w.post('/api/doe', { nr: 2 })).status, 200);
   assert.deepEqual(w.log().slice(0, 3).map((r) => r.stand), [undefined, 'vastgelegd', 'toegestaan'], 'niets dubbel'); heel(w.log());
+  assert.deepEqual(w.gezien.vakken, [false], 'ook hier geen kopie van het spoor');
 });
 
 test('faalt de vroege vastlegging, dan staat er niets en blijft de wachtende regel van het verzoek', async (t) => {
@@ -108,4 +111,24 @@ test('een spoor dat in de database is vervalst: de handeling gaat niet door en e
   const w = await wereld(t, (req, res) => { state.db.data.dingen.b = 2; save(); res.json({ ok: true }); }, { handelingLog: kapot });
   assert.notEqual((await w.post('/api/doe', { nr: 1 })).status, 200);
   assert.equal(w.log().length, 3); assert.equal(w.bewaard('dingen').b, undefined);
+});
+
+test('raakte het verzoek de gegevens nog niet aan voor zijn eerste regel, dan kost die ook geen kopie', async (t) => {
+  const w = await wereld(t, (req, res) => res.json({ ok: true }));
+  assert.equal((await w.post('/api/doe', { nr: 1, kaal: true })).status, 200);
+  assert.deepEqual(w.gezien.vakken, [false]); assert.equal(w.log().length, 4); heel(w.log());
+});
+
+test('wat een andere server erbij schreef wordt ingelezen zonder de bekende regels opnieuw te maken', async (t) => {
+  const w = await wereld(t, (req, res) => res.json({ ok: true }));
+  assert.equal((await w.post('/api/doe', { nr: 1 })).status, 200);
+  const voor = w.data().handelingLog.slice();
+  w.gezien.ander('handelingLog', (l) => keten.noteerIn(l, { at: 'nu', wie: 'andere server' }, 50000));
+  await w.motor.haalNieuwer(w.data());
+  const na = w.data().handelingLog;
+  assert.equal(na[0].wie, 'andere server'); assert.equal(JSON.stringify(na), JSON.stringify(w.log()));
+  assert.equal(voor.length, 4);
+  voor.forEach((rij, i) => assert.equal(na[i + 1] === rij, true, 'regel ' + i + ' is hetzelfde object gebleven'));
+  assert.equal((await w.post('/api/doe', { nr: 2 })).status, 200);
+  assert.deepEqual(w.log().slice(0, 3).map((r) => r.verzoek || r.wie), ['v-2', 'andere server', 'v-1']); heel(w.log());
 });

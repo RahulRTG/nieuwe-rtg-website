@@ -3,9 +3,7 @@
 'use strict';
 
 const { AsyncLocalStorage } = require('async_hooks');
-/* Dit bestand is de LEVENSLOOP van een verzoek; hoe een object er onderweg
-   uitziet staat in ./verzoekwikkel.js. De twee haken gaan als functie mee: geen
-   kring. */
+/* De LEVENSLOOP van een verzoek; hoe een object er onderweg uitziet: ./verzoekwikkel.js. */
 const wijziging = require('./verzoekwijziging');
 const aanhang = require('./aanhang');
 const { losWaarde, objectProxy, stamVan } = require('./verzoekwikkel')({ vakVoor, bijStam: wijziging.bijStam, eisMutatieOpen });
@@ -154,7 +152,7 @@ function haakNaCommit(fn) {
 }
 
 async function draaiVoorCommit(ctx) {
-  while (ctx.voorCommit.length) await voer(ctx, ctx.voorCommit.shift()); // een haak mag er een bij hangen
+  while (ctx.voorCommit.length) await voer(ctx, ctx.voorCommit.shift()); // een haak mag er een bijhangen
 }
 function meldEffectFout(e) {
   console.error('[requestcommit] best-effort na-commiteffect mislukt:', String(e && e.message || e));

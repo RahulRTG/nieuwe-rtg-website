@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-30T05:54:30.159Z",
-  "commit": "9e9c91cb35",
+  "op": "2026-12-30T06:27:15.688Z",
+  "commit": "9bdd6685a4",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,

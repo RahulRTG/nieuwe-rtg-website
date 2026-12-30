@@ -44,14 +44,19 @@
       soort.value = p && p.soort || 'verblijf'; label.appendChild(soort); rij.appendChild(label);
       veld(rij, 'centen', 'Verkoopbedrag in eurocenten (100 = € 1)', p && String(p.centen), { type: 'number' });
       veld(rij, 'verschuldigdCenten', 'Verschuldigd aan aanbieder in eurocenten', p && String(p.verschuldigdCenten), { type: 'number' });
+      var gebied = node('label', null, 'ds-veldlabel'); gebied.appendChild(node('span', 'Waar vindt dit onderdeel plaats?'));
+      var waar = node('select', null, 'ds-invoer'); waar.name = 'btwGebied'; waar.required = !!reis.commissieregel;
+      [['', 'Kies'], ['eu', 'Binnen de EU'], ['buiten-eu', 'Buiten de EU']].forEach(function (s) { var opt = node('option', s[1]); opt.value = s[0]; waar.appendChild(opt); });
+      waar.value = p && p.btwGebied || ''; gebied.appendChild(waar); rij.appendChild(gebied);
       rij._bron = w.RTGReisBronkeuze.maak(rij, p, reis.aanbod, form);
       programma.regel(rij, p);
-      var weg = knop('Onderdeel verwijderen'); weg.addEventListener('click', function () { rij.remove(); programma.toon(); form._gewijzigd = true; });
+      var weg = knop('Onderdeel verwijderen'); weg.addEventListener('click', function () { rij.remove(); programma.toon(); commissie(); form._gewijzigd = true; });
       rij.appendChild(weg); regels.appendChild(rij);
     }
+    var commissie = w.RTGReisCommissie.vooraf(form, reis.commissieregel);
     (o.onderdelen && o.onderdelen.length ? o.onderdelen : [null]).forEach(regel);
-    programma.toon();
-    var erbij = knop('Reisonderdeel toevoegen'); erbij.addEventListener('click', function () { if (regels.children.length < 20) { regel(null); programma.toon(); form._gewijzigd = true; } });
+    programma.toon(); commissie();
+    var erbij = knop('Reisonderdeel toevoegen'); erbij.addEventListener('click', function () { if (regels.children.length < 20) { regel(null); programma.toon(); commissie(); form._gewijzigd = true; } });
     form.appendChild(erbij);
     if (concept) {
       form.appendChild(node('p', 'Uw onopgeslagen concept uit bronversie ' + concept.basisVersie + '. Actuele bronversie: ' + reis.versie + '. Geen automatische samenvoeging. Sluiten of sessiewisselen wist dit concept.', 'ds-meta'));
@@ -70,7 +75,7 @@
         onderdelen: Array.from(regels.children).map(function (rij) {
           var waarde = function (naam) { return rij.querySelector('[name="' + naam + '"]').value; };
           return { ...rij._bron(), id: rij.dataset.onderdeel, wat: waarde('wat'), supplierCode: waarde('supplierCode'), productRef: waarde('productRef'),
-            soort: waarde('soort'), centen: waarde('centen'), verschuldigdCenten: waarde('verschuldigdCenten') };
+            soort: waarde('soort'), ...(waarde('btwGebied') ? { btwGebied: waarde('btwGebied') } : {}), centen: waarde('centen'), verschuldigdCenten: waarde('verschuldigdCenten') };
         }) };
     };
     form.addEventListener('submit', function (event) {

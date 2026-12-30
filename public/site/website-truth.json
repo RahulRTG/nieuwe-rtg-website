@@ -14,7 +14,7 @@
     "public/apps/leverancier.html",
     "public/apps/app.html"
   ],
-  "sourceHash": "9acd868897a448b5bb9ea651c4fe22bff61b7fb9849d966c2a62c29f87d55ed4",
+  "sourceHash": "03e75754baa2d725a3275261c781e2f93af0a914de5a6cb547ad852d5c7d9cf0",
   "platform": [
     {
       "id": "organisatie",
@@ -30,7 +30,7 @@
         "Kies een module en zie de lijst plus wat aandacht vraagt; koppel eenmalig uw RTG-account voor agenda, postvak en kluis"
       ],
       "note": "Wat u niet mag zien, staat er niet als lege doos; en wat nergens wordt gemeten, staat er met de reden erbij.",
-      "sourceHash": "1b0eb68188288cca29fc5159b0c39fb2b57561243bd30035f1a20abaf4fb3f07"
+      "sourceHash": "5c20aa04605032c2d43840d7ce60e4d871cc3af9bd2f85648d862eb16219645d"
     },
     {
       "id": "partner",
@@ -45,7 +45,7 @@
         "Stuur uw team aan met rooster en taken"
       ],
       "note": "Kijk elke ochtend één minuut naar het actiecentrum; dan begint de dag zonder verrassingen.",
-      "sourceHash": "9e7388cbf29c1a700a467a64aa31c64d2b2cec6918f12219640cb2d3bce76582"
+      "sourceHash": "ed6a29c656a64d094a9606f442c0d8bbb88a933942c3a2fec1cc5523b52a76f5"
     },
     {
       "id": "gebruiker",
@@ -61,7 +61,7 @@
         "Je ledenpas ligt in je wallet, de tegel rechts onder de klok"
       ],
       "note": "Je echte naam blijft in de kluis; partners zien alleen je codenaam. Dat is bewust ons ontwerp.",
-      "sourceHash": "dc30046db33c5032c0072d95b4cc6307362fe4a535e6935e382a2bf92849b575"
+      "sourceHash": "aed4d9e0291c2ea74ef8c2c379897a6652fd98ee773a274d632ed2798e1474b3"
     }
   ],
   "worlds": {
@@ -1752,7 +1752,7 @@
       "contractPrice": false,
       "priceLabel": "€ 150",
       "billingNote": "Per maand, exclusief btw.",
-      "audience": "zzp en klein MKB: software-as-a-service, geen omzetcommissie"
+      "audience": "zzp en klein MKB: software-as-a-service; commissie op verkopen via RTG 5% bij gratis leden, 0% bij betaalde leden"
     },
     "business": {
       "appId": "business",

@@ -26,6 +26,7 @@ const CONTRACTEN = Object.assign({},
   require('./mutatiecontracten-vertegenwoordiging').CONTRACTEN,
   require('./mutatiecontracten-staffgemoed').CONTRACTEN,
   require('./mutatiecontracten-zaakkant').CONTRACTEN,
+  require('./mutatiecontracten-verkoopcommissie').CONTRACTEN,
   require('./mutatiecontracten-rugdekking').CONTRACTEN);
 
 module.exports = { CONTRACTEN };

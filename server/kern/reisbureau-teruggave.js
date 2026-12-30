@@ -83,6 +83,19 @@ function maakTeruggave({ eigen, bureau, pay, klok, nieuwId, save, rijenVan, KAS 
     return { ok: true, teruggedraaid: uit.rijen.length, centen: uit.terugCenten, volledig: uit.volledig, recht: recht.id };
   }
 
+  /* Een recht uit de reisketen (./reisbureau-ketenteruggave.js): bedrag en betaaladres staan
+     daar vast. `bron` is de nazorgvraag; dezelfde vraag geeft hetzelfde recht. */
+  function klaarzetten({ ref, bron, centen, codenaam, grond }) {
+    const al = lijst().find(r => r.ref === ref && r.bron === bron);
+    if (al) return { ok: true, recht: al.id };
+    const recht = { id: nieuwId('RTG'), ref, bron, at: klok(), centen, valuta: 'EUR', economischeHerkomst: 'rtg', aan: 'lid',
+      grond: String(grond).slice(0, 200), codenaam, uitgevoerd: false, besluit: null,
+      hoe: 'teruggaveRECHT; een mens van het kantoor voert hem uit langs kern/pay (GELD.md)' };
+    eigen.bak('reisTeruggaven').push(recht);
+    save();
+    return { ok: true, recht: recht.id };
+  }
+
   const open = (r) => !r.uitgevoerd && !r.besluit;
 
   /* UITVOEREN. `door` en (vanaf de vier-ogengrens) `tweede` komen van de route,
@@ -120,7 +133,7 @@ function maakTeruggave({ eigen, bureau, pay, klok, nieuwId, save, rijenVan, KAS 
   }
 
   return {
-    terugboeken, uitvoeren, afwijzen, teruggaveVan,
+    terugboeken, klaarzetten, uitvoeren, afwijzen, teruggaveVan,
     teruggavenVan: (ref) => lijst().filter(r => r.ref === String(ref || '')),
     teruggavenOpen: () => lijst().filter(open).slice(-200)
   };

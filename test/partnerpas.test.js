@@ -12,8 +12,9 @@
    sindsdien de capability `can_be_partner` en geen pas-id, zodat een volgende
    trede zichzelf niet opnieuw buitensluit.
 
-   Een consumentenpas is dus geen bedrijf. Wie helemaal geen pas heeft, komt er
-   nog steeds niet in -- die regel is niet veranderd.
+   SINDS HET COMMISSIEBESLUIT (PRIJZEN.md par. 9) begint een zaak ook gratis: elk lid
+   met een eigen account meldt haar aan. Die weg staat in
+   test/gratis-ondernemer.test.js. Wie geen account heeft, komt er niet in.
    Draai: node --experimental-sqlite --test test/partnerpas.test.js */
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -69,12 +70,12 @@ test('zonder pas geen aanvraag (en dus geen code)', async () => {
   assert.equal(gast.status, 403, 'een ingelogde gast zonder pas komt er niet in');
 });
 
-test('een consumentenpas is geen bedrijf: de partnerpoort vraagt een zakelijke trede', async () => {
+test('een demo-pas zonder account is geen persoon en meldt geen zaak aan', async () => {
   const rtg = await api('/api/partner/apply', aanvraag({ company: 'Casa Marisol', passToken: rtgToken }));
-  assert.equal(rtg.status, 403, 'een RTG Pass is een persoonlijke pas en geen zaak');
+  assert.equal(rtg.status, 403, 'er staat geen account achter dat manager kan worden');
   const uit = await json(rtg);
-  assert.match(String(uit.error || ''), /zakelijke pas/,
-    'en de weigering zegt WELKE pas het wel doet, anders is 403 een doodlopende weg');
+  assert.match(String(uit.error || ''), /eigen RTG-account/,
+    'en de weigering zegt wat er wel nodig is, anders is 403 een doodlopende weg');
   const st = await json(await api('/api/office/state', {}, officeToken));
   const a = (st.state.partnerApplications || []).find(x => x.company === 'Casa Marisol');
   assert.equal(a, undefined, 'een geweigerde aanvraag hoort ook niet stil op het kantoor te landen');

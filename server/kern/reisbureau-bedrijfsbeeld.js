@@ -21,6 +21,7 @@ module.exports = (reizen, nu) => {
     if (r.betaling && r.betaling.status === 'bezig') voeg(r, 'Betaaluitkomst onzeker; controleer dezelfde inning, niet opnieuw innen.');
     const open = (r.nazorg || []).filter(v => v.status === 'aangevraagd').length;
     if (open) voeg(r, open + ' open nazorgvraag/vragen.');
+    if ((r.nazorg || []).some(v => v.teruggave && v.teruggave.status === 'open')) voeg(r, 'De reiziger wacht op zijn terugbetaling; controleer uw tegoed bij RTG.');
     if (r.economie && r.economie.geraamdeBijdrageCenten < 0) voeg(r, 'Kostenraming hoger dan verkoop; beoordeel de bijdrage.');
     if (r.status === 'geleverd' && r.offerte.programma && !r.programmaEvaluatie) voeg(r, 'Evalueer voorbereiding en structuur voor hergebruik.');
     if (r.programmaEvaluatie && r.offerte && r.offerte.programma) {

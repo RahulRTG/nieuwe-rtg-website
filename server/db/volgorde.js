@@ -1,21 +1,23 @@
-/* WIE VAN DEZELFDE AFZENDER HET LAATST KWAM (alleen op PostgreSQL, en per server).
+/* EEN NIEUWE RONDE ZET GEEN OUDE KEUZE OVER EEN NIEUWERE HEEN (alleen op PostgreSQL).
 
-   Een verzoek dat botst loopt nog een keer, "alsof het een tel later was gekomen" (./herkans.js). Tussen twee
-   mensen is dat goed: wie van hen eerst was, maakt niet uit. Bij EEN mens klopt het niet. Wie twee keer achter
-   elkaar bewaart, wil dat het laatste blijft staan. Liep het eerste na het tweede nog een keer, dan stond het
-   oude er weer, terwijl het scherm twee keer "opgeslagen" zei (nalezing van 29 december 2026).
+   Een verzoek dat botst loopt nog een keer, "alsof het een tel later was gekomen" (./herkans.js). Rekent het opnieuw,
+   dan is dat goed. Zet het blind dezelfde tekst neer als zonet, dan verdwijnt wat een ander intussen koos.
 
-   DE REGEL. Legde een LATER aangekomen verzoek van dezelfde afzender iets vast in een collectie waar dit verzoek
-   ook in schrijft, dan legt een nieuwe ronde niets vast die een oude keuze over een nieuwere heen zet
-   (./overschrijft.js). Het krijgt dan het antwoord van de botsing, zoals het dat altijd al kreeg. Raken de twee
-   iets anders, dan hinderen ze elkaar niet: twee bonnen kort na elkaar op een kassa, twee gerechten op een
+   DE REGEL. Wijzigen twee mensen tegelijk hetzelfde veld, dan krijgt de tweede het antwoord van de botsing: "laad
+   opnieuw" (besluit van de eigenaar, 30 december 2026). Dat is te zien aan wat het verzoek de vorige keer las en
+   schreef (./vorigeronde.js en ./overschrijft.js), dus ook als de ander op een andere server zat. Raken de twee iets
+   anders, dan hinderen ze elkaar niet: twee bestellingen, twee bonnen op een kassa, twee gerechten op een
    keukenscherm. De logboeken tellen niet mee: daar schrijft elk verzoek in, en een regel erbij verdringt niets.
    De eerste ronde van een verzoek raakt dit nooit: daar waakt de opslag zelf (../pg/verzoekmerge.js).
 
-   ZONDER VERGELIJKING IS HET NEE. Om te zien wat een oude keuze is, moet er bewaard zijn wat het verzoek de vorige
-   keer las en schreef. Dat kunnen grote lijsten zijn. Ze blijven dus alleen staan als er op dat moment een later
-   verzoek van dezelfde afzender loopt of al vastlag. Kwam dat pas daarna, of ging het om een account (dat loopt
-   naast de collecties), dan geldt de collectie als geheel en is er geen nieuwe ronde.
+   WAT AL VASTLIGT WORDT AFGEMAAKT. Legde dit verzoek al een stap vast, zoals een betaling (./vroegestap.js), dan weigert
+   deze regel het niet meer om wat een ander schreef: afgeschreven geld zonder bestelling is erger dan een veld dat twee
+   keer verandert. Voor die stap weigert hij wel.
+
+   WIE VAN DEZELFDE AFZENDER HET LAATST KWAM gaat verder. Wie twee keer achter elkaar bewaart, wil dat het laatste blijft
+   staan (nalezing van 29 december 2026). Legde een LATER aangekomen verzoek van dezelfde afzender iets vast, dan geldt
+   de regel ook na een vastgelegde stap, en voor een account als geheel: dat loopt naast de collecties en is niet per
+   veld te vergelijken.
 
    WIE DE AFZENDER IS. Deze laag draait voor de inlogcontrole, dus er is nog geen account. Wel de legitimatie die
    het verzoek aanbiedt. Die gaat er gehasht in, zoals bij ../lib/dubbeltik.js: er staat geen token in het
@@ -24,13 +26,13 @@
    nieuwe ronde kwijt zijn die juist voor hen bedoeld is. Wie een legitimatie deelt (een toestel met een
    personeelscode) telt wel als een afzender en krijgt dan soms het antwoord van de botsing terug.
 
-   DE GRENS. Dit is het geheugen van een server. Komt het latere verzoek bij een andere server binnen, dan weet
-   deze het niet. Een scherm dat uit zichzelf blijft bewaren stuurt daarom een bewaring tegelijk. */
+   DE GRENS. Wie de afzender is, is het geheugen van een server. Een account dat twee mensen tegelijk wijzigen, krijgt
+   de laatste stand. En dit gaat over HETZELFDE MOMENT: wie een scherm van een uur geleden bewaart, botst niet. */
 'use strict';
 
 const crypto = require('crypto');
 const context = require('./verzoekcontext');
-const overschrijft = require('./overschrijft');
+const ronde = require('./vorigeronde');
 
 /* Zo lang kan een ouder verzoek van dezelfde afzender nog onderweg zijn: ruim boven de vijf seconden van
    ./herkans.js en boven wat een verzoek mag duren. */
@@ -38,7 +40,7 @@ const HOUD_MS = 120000, MAX = 50000;
 const ACCOUNTS = ' accounts';              // een accountwijziging loopt naast de collecties (../accounts/transactie.js)
 const LOGBOEK = new Set(['apiSpoor', 'handelingLog', 'inzageLog', 'securityLog']);   // SPOREN uit ./verzoekspoor.js
 let teller = 0;
-const kwam = new WeakMap();                // req -> { nr, wie, raakt, vorige }
+const kwam = new WeakMap();                // req -> { nr, wie, raakt, vorige, naast, weg }
 const bezig = new Map();                   // wat nu loopt: nr -> req, op volgorde van aankomst
 const laatst = new Map();                  // afzender -> { waar: collectie -> hoogste nr dat er vastlegde, tot }
 
@@ -53,10 +55,10 @@ function afzender(req) {
 function komtAan(req, res) {
   if (kwam.has(req)) return;
   const nr = ++teller;
-  kwam.set(req, { nr, wie: null, raakt: null, vorige: null });
+  kwam.set(req, { nr, wie: null, raakt: null, vorige: null, naast: false, weg: false });
   if (!res || req.method === 'GET' || req.method === 'HEAD') return;
   bezig.set(nr, req);
-  res.on('close', () => bezig.delete(nr));
+  res.on('close', () => { bezig.delete(nr); const k = kwam.get(req); k.weg = true; ronde.laatGaan(k.vorige); k.vorige = null; });
 }
 
 function van(req) {
@@ -64,6 +66,7 @@ function van(req) {
   if (k && k.wie === null) k.wie = afzender(req);   // staat de legitimatie in de invoer en is die nog niet gelezen: straks weer
   return k && k.wie ? k : null;   // zonder legitimatie doet het verzoek niet mee
 }
+
 const looptLater = k => { for (const [nr, req] of bezig) if (nr > k.nr) { const l = van(req); if (l && l.wie === k.wie) return true; } return false; };
 
 /* De collecties waar dit verzoek in schrijft: wat al vroeg vastlag (./verzoekwijziging.js) en wat klaarstaat. */
@@ -97,26 +100,33 @@ function geraakt(r, wijzigingen) {
 }
 const ingehaald = (r, wijzigingen) => geraakt(r, wijzigingen).length > 0;
 
-/* Een ronde botste met fout `e`: is een nieuwe zinloos? Zo niet, dan blijft staan waarmee de volgende te vergelijken is. */
+/* Een ronde botste met fout `e`: is een nieuwe zinloos? Zo niet, dan blijft staan waarmee de volgende te vergelijken is.
+   Zonder plek om dat te bewaren komt er geen nieuwe ronde. */
 function wijkt(r, e) {
   if (e && e.ingehaald) return true;
-  const k = r && van(r.req), nu = k ? context.onbevestigdeWijzigingen(r.ctx).filter(w => !LOGBOEK.has(w.sleutel)) : [];
+  const k = r && kwam.get(r.req);
+  if (!k) return false;
+  const nu = context.onbevestigdeWijzigingen(r.ctx).filter(w => !LOGBOEK.has(w.sleutel));
   const raakt = geraakt(r, nu);
-  if (nu.length) k.vorige = raakt.length || looptLater(k) ? new Map(nu.map(w => [w.sleutel, { basisJson: w.basisJson, waardeJson: w.waardeJson }])) : null;
-  return raakt.some(c => c === ACCOUNTS || !k.vorige);
+  if (raakt.includes(ACCOUNTS)) return true;
+  if (!nu.length || k.weg) return false;
+  k.naast = raakt.length > 0 || (!!van(r.req) && looptLater(k));
+  ronde.laatGaan(k.vorige);
+  k.vorige = ronde.bewaar(nu);
+  return !k.vorige;
 }
 
-/* Voor de plekken die alleen de context hebben: loopt hier een nieuwe ronde, en zet die iets ouds over iets nieuws? */
+/* Voor de plekken die alleen de context hebben: loopt hier een nieuwe ronde, en zet die iets ouds over iets nieuws?
+   `voorStap`: het gaat nu iets vastleggen en is nog niet klaar, dus wat het gaat schrijven is niet altijd te zien. Kwam
+   het latere verzoek van dezelfde afzender pas na de botsing binnen, dan zet het die stap niet: anders lag de stap
+   vast en werd de rest daarna geweigerd. */
 const RONDE = Symbol.for('rtg.ronde');     // ./herkans.js zet hem op het verzoek
-function rondeIngehaald(ctx, wijzigingen) {
+function rondeIngehaald(ctx, wijzigingen, voorStap = false) {
   if (!ctx || !ctx.req || ctx.req[RONDE] !== ctx) return false;
-  const k = van(ctx.req), nu = wijzigingen || context.onbevestigdeWijzigingen(ctx);
-  return geraakt({ req: ctx.req, ctx }, nu).some(c => {
-    if (c === ACCOUNTS || !k.vorige) return true;
-    // een collectie die er de vorige keer niet bij was, of die al vroeg vastligt, las wat er nu staat
-    const was = k.vorige.get(c);
-    return !!was && nu.some(w => w.sleutel === c && overschrijft(was, w));
-  });
+  const k = kwam.get(ctx.req), nu = wijzigingen || context.onbevestigdeWijzigingen(ctx);
+  const later = geraakt({ req: ctx.req, ctx }, nu), ligtVast = ctx.gezet || ctx.stappen || ctx.eerdereStappen || ctx.achter;
+  if (later.includes(ACCOUNTS) || (later.length && (!k.vorige || (voorStap && !k.naast)))) return true;
+  return !!k && !!k.vorige && nu.some(w => (!ligtVast || later.includes(w.sleutel)) && ronde.verdringt(k.vorige, w));
 }
 const botsing = () => Object.assign(new Error('Een later verzoek van dezelfde afzender ligt al vast.'), { code: 'PG_REQUEST_CONFLICT', ingehaald: true });
 

@@ -10,6 +10,7 @@
 
 const beleid = require('../reservering/beleid');
 const capaciteit = require('../reservering/capaciteit');
+const { perPersoon } = require('../reservering/aanbetaling');
 const { tegenvoorstelVerlopen, aanvraagVerlopen } = capaciteit;
 const plaats = t => String(t || '').trim().toLowerCase();
 const minuten = t => { const [u, m] = String(t).split(':').map(Number); return u * 60 + m; };
@@ -18,7 +19,7 @@ const SAMEN = capaciteit.TAFELDUUR_MIN;   // twee tafels binnen twee uur zijn vo
 module.exports = ({ db, save, findSupplier, notify, vandaag }, { reserveer, annuleer }) => {
   const alle = () => db.data.reserveringen || [];
   const lopend = r => ['aangevraagd', 'bevestigd'].includes(r.status) && !aanvraagVerlopen(r);
-  const gratis = s => !((s.settings && s.settings.aanbetalingCenten) > 0);
+  const gratis = s => !perPersoon(s);
   const eigen = (key, id) => alle().find(x => x.id === id && x.customerKey === key) || null;
   const open = r => ['aangevraagd', 'tegenvoorstel'].includes(r.status) && !tegenvoorstelVerlopen(r) && !aanvraagVerlopen(r);
   /* Staat hij er nog? Een voorstel voor een andere tijd telt tot het verloopt; daarna is

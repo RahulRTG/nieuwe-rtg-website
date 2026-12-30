@@ -5,6 +5,15 @@
         await API.call('/ride/pay', { ref: b.dataset.rref });
       }, { message: () => T('live.ritbetaald','Rit betaald en definitief:') + ' ' + bedrag, after: () => renderLive() });
     }));
+    document.querySelectorAll('.js-rweg').forEach(b => b.addEventListener('click', async () => {
+      if (!window.confirm(T('live.ritwegvraag','Wilt u deze rit annuleren?'))) return;
+      b.disabled = true;
+      try {
+        const d = await window.RTGRitVooraf.annuleer((pad, x) => API.call(pad, x), '/annuleer', { soort: 'ride', ref: b.dataset.rref });
+        toast(T('live.ritweg','Uw rit is geannuleerd.') + (d.kosten ? ' ' + T('live.ritwegkost','Kosten:') + ' ' + eur(d.kosten / 100) + '.' : '') + (d.terugbetaald ? ' ' + T('live.ritwegterug','Terug op uw RTG-saldo:') + ' ' + eur(d.terugbetaald) + '.' : ''));
+        await renderLive();
+      } catch (e){ b.disabled = false; toast(e.message); }
+    }));
     $('#liveShare').addEventListener('click', shareMyLocation);
     const tx = $('#liveTaxi'); if (tx) tx.addEventListener('click', requestTaxi);
     const pre = $('#livePre'); if (pre) pre.addEventListener('click', () => { if (dest) openMenu(dest.code); });
@@ -33,7 +42,7 @@
     const code = $('#ride-sheet').dataset.code;
     const wanneer = $('#ridePlan').value === 'later' ? ($('#rideTijd').value ? T('live.om','om') + ' ' + $('#rideTijd').value : 'Zo snel mogelijk') : 'Zo snel mogelijk';
     try {
-      const d = await API.call('/ride/request', {
+      const d = await window.RTGRitVooraf.vraag((pad, b) => API.call(pad, b), '/ride/request', {
         supplierCode: code,
         toCode: (liveData && liveData.destCode) || undefined,
         passengers: Number($('#ridePax').value) || 1,

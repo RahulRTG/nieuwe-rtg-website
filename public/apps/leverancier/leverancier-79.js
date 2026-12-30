@@ -12,6 +12,7 @@
      op de server: het ticket draagt een HMAC-zegel, en bij het afrekenen wordt dat
      zegel vers gecontroleerd -- een gewijzigde of gemanipuleerde rekening ketst af.
      De AI (Rahul) doet ditzelfde via /api/supplier/tafelticket. */
+  let ttVooraf = 0; // wat er vooraf voor deze tafel is betaald, in centen
   let ttHuidig = null; // het laatst opgehaalde ticket (met zegel + at)
   function ttRender(container){
     const t = ttHuidig;
@@ -21,6 +22,7 @@
       gasten.map(([naam, som]) => '<div class="tt-gast"><span>' + naam + '</span><span class="n">' + eur(som) + '</span></div>').join('') +
       (t.bonnen || []).map(b => '<div class="tt-bon">• ' + b.ref + ' · ' + b.codename + ' · ' + eur(b.total) + '</div>').join('') +
       '<div class="tt-tot"><span>' + T('tt.totaal','Totaal') + '</span><span>' + eur(t.subtotaal) + '</span></div>' +
+      (ttVooraf ? '<div class="tt-gast"><span>' + T('tt.vooraf','Vooraf betaald') + '</span><span class="n">− ' + eur(ttVooraf/100) + '</span></div><div class="tt-tot"><span>' + T('tt.nog','Nu te betalen') + '</span><span>' + eur(t.subtotaal - ttVooraf/100) + '</span></div>' : '') +
       '<div class="tt-zegel">' + T('tt.zegel','Gezegeld ticket') + ': ' + String(t.zegel || '').slice(0, 24) + '…</div>' +
       '<button class="tt-btn" id="ttAfreken">' + T('tt.afrekenen','Reken dit ticket in een keer af (contant)') + '</button>';
     const ab = document.getElementById('ttAfreken');
@@ -29,7 +31,7 @@
   async function ttOphalen(table){
     try {
       const d = await API.call('/supplier/tafelticket', { table });
-      ttHuidig = d.ticket;
+      ttHuidig = d.ticket; ttVooraf = d.voorafCenten || 0;
       const box = document.getElementById('ttBody');
       if (box) ttRender(box);
     } catch(e){ ttHuidig = null; const box = document.getElementById('ttBody'); if (box) box.innerHTML = '<div class="tt-bon s-1gbkfgg">' + e.message + '</div>'; }
@@ -39,7 +41,7 @@
     if (!confirm(T('tt.bevestig','Alle bonnen aan ') + (ttHuidig.table || '') + T('tt.bevestig2',' in een keer afrekenen (contant)?'))) return;
     try {
       const d = await API.call('/supplier/tafelticket/afrekenen', { table: ttHuidig.table, zegel: ttHuidig.zegel, at: ttHuidig.at, method: 'contant' });
-      toast('' + T('tt.klaar','Tafelticket afgerekend: ') + eur(d.subtotaal) + ' (' + d.aantalBonnen + ' ' + T('tt.bonnen','bon(nen)') + ')');
+      toast('' + T('tt.klaar','Tafelticket afgerekend: ') + eur(d.restCenten == null ? d.subtotaal : d.restCenten/100) + ' (' + d.aantalBonnen + ' ' + T('tt.bonnen','bon(nen)') + ')');
       const ov = document.getElementById('ttOverlay'); if (ov) ov.remove();
     } catch(e){
       // beveiliging: gewijzigde of gemanipuleerde rekening -> vers ophalen

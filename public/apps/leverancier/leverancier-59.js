@@ -47,17 +47,19 @@
     if (r.status === 'aangekomen') knoppen.push('<button class="obtn js-resweg">'+T('res.weg','Vertrokken')+'</button>');
     return '<div class="s-18ylv35" data-res="'+r.id+'">'+
       '<span><b>'+r.tijd+'</b> · <b class="cn">'+esc(r.customerCodename)+'</b> · '+r.personen+'p'+
-        (r.tafel?' ·  '+esc(r.tafel):'')+(r.notitie?' ·  '+esc(r.notitie):'')+(vandaag?'':' · '+r.datum)+resUitzonderTekst(r)+
+        (r.tafel?' ·  '+esc(r.tafel):'')+(r.notitie?' ·  '+esc(r.notitie):'')+(vandaag&&r.datum===planDag?'':' · '+r.datum)+(r.aanbetaling?' · '+esc(r.aanbetaling.uitleg):'')+resUitzonderTekst(r)+
         (r.zorg?'<span class="s-12agxa1">'+esc(zorgTekst(r.zorg))+'</span>':'')+'</span>'+
       (knoppen.length ? '<span class="s-mif44q">'+knoppen.join('')+'</span>'
         : '<span class="pill '+(RES_PILL[r.status]||'klaar')+' s-11qsifn">'+resStatusTekst(r.status)+'</span>')+'</div>';
   }
+  let planDag = null; // de dag van de planning; een open tafel van gisteren krijgt zijn datum erbij
   async function renderReserveringen(){
     const wrap = $('#resWrap');
     if (!wrap) return;
     const later = (state.reserveringen || []).filter(r => r.datum > new Date().toISOString().slice(0,10) && ['aangevraagd','tegenvoorstel','bevestigd'].includes(r.status));
     let plan = null;
     try { plan = await API.call('/supplier/tafelplan', {}); } catch(e){ plan = { reserveringen: [], tafels: [], verwachtePersonen: 0, openAanvragen: 0, zonderTafel: 0 }; }
+    planDag = plan.datum || null;
     if (!plan.reserveringen.length && !later.length && !plan.tafels.length){ wrap.innerHTML = ''; return; }
     const chips = plan.tafels.length
       ? '<div class="pos-chips h-mt50">'+plan.tafels.map(t => t.status==='vrij'

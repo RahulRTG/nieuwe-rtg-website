@@ -68,7 +68,7 @@ module.exports = (ctx) => {
       aanbieder: r.supplierName, aanbiederCode: r.supplierCode,
       status: r.status,
       // een tafel kent geen betaling tenzij de zaak een aanbetaling vraagt
-      betaald: r.aanbetaling ? !!r.aanbetaling.betaald : null,
+      betaald: r.aanbetaling ? !!r.aanbetaling.betaaldAt : null,
       bedrag: r.aanbetaling ? (r.aanbetaling.centen || 0) / 100 : null,
       wanneer: r.datum + ' ' + r.tijd, at: r.at, pagina: '/apps/foodcourt.html'
     }));

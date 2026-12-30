@@ -9,6 +9,7 @@
    later bij komt, blijft bij RTG tot iemand het hier bewust bijzet. De kamers
    hebben hun eigen lijst in ../verblijf/receptie.js. */
 'use strict';
+const aanbetaling = require('./aanbetaling');
 
 const VELDEN = Object.freeze([
   'id', 'supplierCode', 'customerCodename', 'datum', 'tijd', 'personen', 'notitie', 'zorg',
@@ -24,6 +25,8 @@ const VELDEN = Object.freeze([
 function zaakbeeld(r) {
   const beeld = {};
   for (const veld of VELDEN) if (r[veld] !== undefined) beeld[veld] = r[veld];
+  // het geld als stand en uitleg; de codenaam van de betaler blijft bij RTG
+  if (r.aanbetaling) beeld.aanbetaling = aanbetaling.beeld(r);
   return beeld;
 }
 

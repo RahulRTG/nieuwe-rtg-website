@@ -134,6 +134,8 @@ module.exports = ({ db }) => ({
 module.exports.VORMEN = VORMEN;
 module.exports.vormenVan = vormenVan;
 module.exports.capsVan = capsVan;
+/* Hoe een zaak heet, voor wie alleen haar code kent. */
+module.exports.naamBijCode = (db, code) => (((db.data && db.data.suppliers) || []).find(x => x && x.code === code) || {}).name || null;
 module.exports.heeft = heeft;
 module.exports.haakAan = haakAan;
 module.exports.profielVan = werkvormProfielVan;

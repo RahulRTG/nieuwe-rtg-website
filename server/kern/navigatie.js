@@ -9,6 +9,7 @@ const { REF, BOUNDS, GRID, ARTERIE, V_HOOFD, V_STAD, MODI, LANGS_M, POI } = requ
 const intelligence = require('./navigatie/intelligentie');
 const { maakNederlandNet, binnenNederland } = require('./navigatie/nederland');
 const dekking = require('./navigatie/dekking');
+const { demoAan } = require('./demostand');
 let nederlandNetCache;
 
 function maakNavigatie({ db, save, crypto, haversine, flitsRond, flitsMeld }) {
@@ -52,12 +53,13 @@ function maakNavigatie({ db, save, crypto, haversine, flitsRond, flitsMeld }) {
        3. binnen Nederland zonder enige import: de bestaande weigering;
        4. een AANGEBODEN gebied zonder geladen pakket: weigeren met de reden.
 
-     Geen gebied blijft null en laat het demonstratieraster staan. */
+     Geen gebied: in Magnaat Test blijft het demonstratieraster staan, en
+     daarbuiten weigeren we, want zijn straten bestaan niet. */
   const gebiedStuk = (hier, post) => {
     const g = post === undefined ? netten.voorPunt(hier) : post;
     if (g && g.net) return null;
     if (inNLZonderNet(hier)) return dekking.geenNederlandsNet();
-    return g ? dekking.geenGebiedsnet(g) : null;
+    return g || (hier && !demoAan()) ? dekking.geenGebiedsnet(g) : null;
   };
 
   const { bestemmingen, poiLagen } = require('./navigatie/plekzoeker')({ gebiedStuk, eigenPlekken, nederland, meters, flitsRond });
@@ -82,7 +84,7 @@ function maakNavigatie({ db, save, crypto, haversine, flitsRond, flitsMeld }) {
     const g = netten.routeVoor(vraag && vraag.van, vraag && vraag.naar);
     if (g && g.error) return g;
     if (g && g.motor) return g.motor(vraag);
-    return lokaleRoute(vraag);
+    return demoAan() ? lokaleRoute(vraag) : dekking.geenGebiedsnet(null);
   }
 
   function status(hier) {
@@ -104,6 +106,7 @@ function maakNavigatie({ db, save, crypto, haversine, flitsRond, flitsMeld }) {
     const g = netten.voorPunt(hier);
     const stuk = gebiedStuk(hier, g); if (stuk) return stuk;
     if (g) return g.net.kaart(hier, eigenPlekken());
+    if (!demoAan()) return dekking.geenGebiedsnet(null);
     return {
       status: 200, ref: REF, bounds: BOUNDS, grid: GRID, arterie: ARTERIE,
       plekken: eigenPlekken().map(p => {

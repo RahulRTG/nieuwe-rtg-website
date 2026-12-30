@@ -17,6 +17,7 @@
    Regel 1 is de belangrijkste. Zonder hem is dit register precies wat WETTEN.json
    over zichzelf zegt: het bevat alleen wat iemand heeft opgeschreven. */
 'use strict';
+process.env.RTG_MAGNAAT_TEST = '1';   // deze toets rekent op de voorbeeldwereld
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');

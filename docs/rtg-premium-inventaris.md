@@ -30,7 +30,7 @@ Publieke fysieke schermbronnen: 332, uit `scripts/lib/schermbronnen.js`. Daarnaa
 | uniekeCatalogusPaden | 122 |
 | capabilities | 306 |
 | openOordelen | 8 |
-| routerPaden | 5777 |
+| routerPaden | 5824 |
 | zonderEigenaarApps | 0 |
 
 ## Codebasis
@@ -55,7 +55,7 @@ Publieke fysieke schermbronnen: 332, uit `scripts/lib/schermbronnen.js`. Daarnaa
 | infra | 2 | 14729 |
 | motor | 26 | 458023 |
 | ontwerp | 36 | 330374 |
-| public | 2427 | 59144856 |
+| public | 2456 | 59324948 |
 | screenshots | 3 | 114378 |
 | scripts | 942 | 13153761 |
 | server | 5720 | 31923827 |

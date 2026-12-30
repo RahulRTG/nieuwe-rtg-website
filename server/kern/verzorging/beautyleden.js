@@ -15,9 +15,10 @@ const { TIJD, DATUM } = require('../genrehulp');
 
 /* De openingstijden komen uit de salon zelf (zie ./beauty.js). Hier stond
    eerder een constante met een briefje erbij dat dat een gat was; dat gat is
-   gedicht. Wat blijft staan is een TERUGVAL voor een salon die er nog geen
-   heeft -- die moet niet onzichtbaar worden, maar gewoon open zijn. */
-const TERUGVAL = { van: '09:00', tot: '18:00', stapMin: 30 };
+   gedicht. Een salon die nog geen tijden invulde heeft ook geen vrije tijden:
+   wij verzinnen niet dat zij om negen uur open is. */
+const STAP = 30;
+const openVan = s => (s.opening && s.opening.van && s.opening.tot ? s.opening : null);
 
 const alsTijd = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
 const alsMin = t => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
@@ -37,8 +38,9 @@ module.exports = ({ db, save, beauty }) => {
   function vrijeTijden(s, beh, datum) {
     const stoelen = s.stoelen.filter(x => x.soort === beh.soort);
     const bezet = s.afspraken.filter(a => a.datum === datum && a.status !== 'weg');
-    const o = s.opening || TERUGVAL;
-    const van = alsMin(o.van), tot = alsMin(o.tot), stap = o.stapMin || TERUGVAL.stapMin;
+    const o = openVan(s);
+    if (!o) return [];
+    const van = alsMin(o.van), tot = alsMin(o.tot), stap = o.stapMin || STAP;
     const uit = [];
     for (let m = van; m + beh.duurMin <= tot; m += stap) {
       const van = alsTijd(m), tot = alsTijd(m + beh.duurMin);
@@ -58,7 +60,7 @@ module.exports = ({ db, save, beauty }) => {
       return {
         code: p.code, naam: s.naam || p.name, waar: (p.loc && p.loc.label) || p.city || null,
         soort: 'verzorging', medisch: false, icon: 'beauty',
-        opening: s.opening || TERUGVAL,
+        opening: openVan(s),
         behandelingen: s.behandelingen.map(b => ({
           id: b.id, naam: b.naam, vak: b.soort, soort: 'cosmetisch',
           duurMin: b.duurMin, prijs: b.prijs,

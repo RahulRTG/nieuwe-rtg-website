@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-30T04:07:19.731Z",
-  "commit": "f8548a1d8c",
+  "op": "2026-12-30T06:26:02.683Z",
+  "commit": "9bdd6685a4",
   "boomVuil": false,
   "boomAnders": 8,
   "instrument": "scripts/handlerwacht.js",
@@ -336,7 +336,6 @@
     "server/db/hoogstens.js",
     "server/db/index.js",
     "server/db/keuze.js",
-    "server/db/kv-delen.js",
     "server/db/ledengids-zoek.js",
     "server/db/ledengids.js",
     "server/db/legebak.js",
@@ -358,7 +357,6 @@
     "server/db/samenhang.js",
     "server/db/snapshot.js",
     "server/db/sqlite-barriere.js",
-    "server/db/sqlite-blokken.js",
     "server/db/sqlite-bron.js",
     "server/db/sqlite-checkpoint.js",
     "server/db/sqlite-duurzaam.js",
@@ -397,6 +395,7 @@
     "server/db/verzoekwikkel.js",
     "server/db/volgorde.js",
     "server/db/voorcheck.js",
+    "server/db/vorigeronde.js",
     "server/db/vroegestap.js",
     "server/dkim.js",
     "server/effectbon-classificatie.js",
@@ -723,6 +722,7 @@
     "server/kern/assets/gebruik.js",
     "server/kern/assets/kantoor.js",
     "server/kern/assets/vergeten.js",
+    "server/kern/assets/voorbeelden.js",
     "server/kern/assets/winkel.js",
     "server/kern/atelier/aiwerk.js",
     "server/kern/atelier/bank.js",
@@ -847,6 +847,28 @@
     "server/kern/berichten/vergeten.js",
     "server/kern/beroepenbieb/data.js",
     "server/kern/beroepenbieb/index.js",
+    "server/kern/beroepenbieb/lessen-afbouw.js",
+    "server/kern/beroepenbieb/lessen-bouw.js",
+    "server/kern/beroepenbieb/lessen-dieren.js",
+    "server/kern/beroepenbieb/lessen-gasten.js",
+    "server/kern/beroepenbieb/lessen-geld-mensen.js",
+    "server/kern/beroepenbieb/lessen-geldzaken.js",
+    "server/kern/beroepenbieb/lessen-grens.js",
+    "server/kern/beroepenbieb/lessen-groen.js",
+    "server/kern/beroepenbieb/lessen-handel-advies.js",
+    "server/kern/beroepenbieb/lessen-hout-energie.js",
+    "server/kern/beroepenbieb/lessen-infra.js",
+    "server/kern/beroepenbieb/lessen-installatie.js",
+    "server/kern/beroepenbieb/lessen-land.js",
+    "server/kern/beroepenbieb/lessen-leiden.js",
+    "server/kern/beroepenbieb/lessen-media.js",
+    "server/kern/beroepenbieb/lessen-metaal.js",
+    "server/kern/beroepenbieb/lessen-ondernemen.js",
+    "server/kern/beroepenbieb/lessen-online.js",
+    "server/kern/beroepenbieb/lessen-raad.js",
+    "server/kern/beroepenbieb/lessen-techniek.js",
+    "server/kern/beroepenbieb/lessen-voertuigen.js",
+    "server/kern/beroepenbieb/lessen-zaak.js",
     "server/kern/beschermstand-lijst.js",
     "server/kern/beschermstand.js",
     "server/kern/beschermzaak/deurstand.js",
@@ -1670,6 +1692,7 @@
     "server/kern/genrehulp.js",
     "server/kern/geschikt.js",
     "server/kern/gewoonten.js",
+    "server/kern/ghost-feiten.js",
     "server/kern/ghost-ritme.js",
     "server/kern/ghost-uitloop.js",
     "server/kern/ghost.js",
@@ -1767,6 +1790,7 @@
     "server/kern/hulpdienst/index.js",
     "server/kern/hulpdienst/meldkamer.js",
     "server/kern/hulpdienst/zorg.js",
+    "server/kern/huurapk.js",
     "server/kern/huurherhaal.js",
     "server/kern/ideeen-uitwerking.js",
     "server/kern/ideeen.js",
@@ -1826,6 +1850,8 @@
     "server/kern/initdata/isolatiesleutels.js",
     "server/kern/initdata/na-laden.js",
     "server/kern/initdata/voorbeelden.js",
+    "server/kern/inrichting-schema.js",
+    "server/kern/inrichting.js",
     "server/kern/instant-reality.js",
     "server/kern/instelling.js",
     "server/kern/integriteitswacht.js",
@@ -2017,6 +2043,7 @@
     "server/kern/leerhuis/zicht-eigen.js",
     "server/kern/leerhuis/zicht.js",
     "server/kern/leerplan-officieel.js",
+    "server/kern/leerplan-overstap.js",
     "server/kern/leerplan.js",
     "server/kern/leerstof-bibliotheek.js",
     "server/kern/leerstof-dag.js",
@@ -2073,9 +2100,12 @@
     "server/kern/leerstof-gen.js",
     "server/kern/leerstof-gen/toeval.js",
     "server/kern/leerstof-herhalen.js",
+    "server/kern/leerstof-hervat.js",
     "server/kern/leerstof-lijn.js",
     "server/kern/leerstof-nakijk.js",
     "server/kern/leerstof-officieel.js",
+    "server/kern/leerstof-peiling.js",
+    "server/kern/leerstof-startpunt.js",
     "server/kern/leerstof-taalvorm.js",
     "server/kern/leerstof-vervolg.js",
     "server/kern/leerstof-vinger.js",
@@ -2089,7 +2119,9 @@
     "server/kern/leren/projecten.js",
     "server/kern/leren/schrijven.js",
     "server/kern/leren/vergeten.js",
-    "server/kern/lesmaker-demo.js",
+    "server/kern/lescasus.js",
+    "server/kern/lesconcept.js",
+    "server/kern/lesmaker-leerlijn.js",
     "server/kern/lesmaker.js",
     "server/kern/lesroute.js",
     "server/kern/levensband/banden.js",
@@ -2135,6 +2167,7 @@
     "server/kern/leverancier/zaak.js",
     "server/kern/library/agreements.js",
     "server/kern/library/editions.js",
+    "server/kern/library/education-school.js",
     "server/kern/library/education.js",
     "server/kern/library/feedback.js",
     "server/kern/library/index.js",
@@ -2247,6 +2280,7 @@
     "server/kern/livinglab/waarnemen.js",
     "server/kern/livinglab/werkplaats.js",
     "server/kern/logies.js",
+    "server/kern/loketaansluiting.js",
     "server/kern/loop-fabric/constitution.js",
     "server/kern/loop-fabric/coverage-policy.js",
     "server/kern/loop-fabric/decision-context.js",
@@ -2683,6 +2717,9 @@
     "server/kern/objectlaag/persoon.js",
     "server/kern/objectlaag/samen.js",
     "server/kern/ochtendkaart.js",
+    "server/kern/oefenbedrijf-beeld.js",
+    "server/kern/oefenbedrijf-soorten.js",
+    "server/kern/oefenbedrijf.js",
     "server/kern/office.js",
     "server/kern/office/basis.js",
     "server/kern/office/delen.js",
@@ -3882,6 +3919,7 @@
     "server/kern/voorspel/index.js",
     "server/kern/voorspel/plaatsweging.js",
     "server/kern/voorspel/rekenen.js",
+    "server/kern/vormen.js",
     "server/kern/vracht-handelingen.js",
     "server/kern/vracht-toegang.js",
     "server/kern/vracht-toegang/legacy.js",
@@ -4181,6 +4219,7 @@
     "server/lib/idemsleutels-geld.js",
     "server/lib/idemsleutels-gemeenschap.js",
     "server/lib/idemsleutels-horecateruggave.js",
+    "server/lib/idemsleutels-inrichting.js",
     "server/lib/idemsleutels-isolatie.js",
     "server/lib/idemsleutels-kaarten.js",
     "server/lib/idemsleutels-kaleronde-b.js",
@@ -4241,6 +4280,7 @@
     "server/lib/idemsleutels-rtgid.js",
     "server/lib/idemsleutels-salon.js",
     "server/lib/idemsleutels-samenvoeging.js",
+    "server/lib/idemsleutels-schoollesruimte.js",
     "server/lib/idemsleutels-stage.js",
     "server/lib/idemsleutels-toestemming.js",
     "server/lib/idemsleutels-travelos.js",
@@ -4341,6 +4381,7 @@
     "server/lib/mutatiecontracten-horecateruggave.js",
     "server/lib/mutatiecontracten-ijs.js",
     "server/lib/mutatiecontracten-inhaal.js",
+    "server/lib/mutatiecontracten-inrichting.js",
     "server/lib/mutatiecontracten-integratie.js",
     "server/lib/mutatiecontracten-isolatie-lid.js",
     "server/lib/mutatiecontracten-isolatie.js",
@@ -4380,6 +4421,7 @@
     "server/lib/mutatiecontracten-neiging.js",
     "server/lib/mutatiecontracten-network.js",
     "server/lib/mutatiecontracten-objectronde.js",
+    "server/lib/mutatiecontracten-oefenbedrijf.js",
     "server/lib/mutatiecontracten-officeformaten.js",
     "server/lib/mutatiecontracten-onderwijs.js",
     "server/lib/mutatiecontracten-ontmoeting-sos.js",
@@ -4394,6 +4436,7 @@
     "server/lib/mutatiecontracten-portaalrotatie.js",
     "server/lib/mutatiecontracten-praktijk.js",
     "server/lib/mutatiecontracten-premium-opdrachten.js",
+    "server/lib/mutatiecontracten-prijsgarantie.js",
     "server/lib/mutatiecontracten-proefronde-bouw.js",
     "server/lib/mutatiecontracten-proefronde-lijst.js",
     "server/lib/mutatiecontracten-proefronde-rijk.js",
@@ -4767,7 +4810,6 @@
     "server/papieren/index.js",
     "server/papieren/opslag.js",
     "server/papieren/vragen.js",
-    "server/pg/blokken.js",
     "server/pg/collectietransactie.js",
     "server/pg/collectiewerk.js",
     "server/pg/economische-boeking.js",
@@ -4951,6 +4993,7 @@
     "server/routes/ik-workspace-continuity.js",
     "server/routes/ik-workspace-rechten.js",
     "server/routes/ik.js",
+    "server/routes/inrichting.js",
     "server/routes/instant-reality.js",
     "server/routes/inzagekaart.js",
     "server/routes/isolatie-ceremonie.js",
@@ -5541,6 +5584,7 @@
     "server/school.js",
     "server/school/aandacht.js",
     "server/school/aanwezigheid.js",
+    "server/school/ai-concept.js",
     "server/school/analyse-signalen.js",
     "server/school/analyse.js",
     "server/school/beheer.js",
@@ -5548,6 +5592,7 @@
     "server/school/bellen.js",
     "server/school/bewijs.js",
     "server/school/bijdrage.js",
+    "server/school/bijlage-opname.js",
     "server/school/bijlage-regels.js",
     "server/school/bijlage-termijn.js",
     "server/school/bijles.js",
@@ -5567,28 +5612,48 @@
     "server/school/inschrijving.js",
     "server/school/instap.js",
     "server/school/invoer-lezer.js",
+    "server/school/invoer-pdf.js",
+    "server/school/invoer-powerpoint.js",
     "server/school/invoer-word.js",
     "server/school/invoer-xml.js",
     "server/school/invoer.js",
     "server/school/klas.js",
     "server/school/koppelbeleid.js",
     "server/school/koppelingen.js",
+    "server/school/leerlijn-beeld.js",
+    "server/school/leerlijn-klas.js",
+    "server/school/leerlijn-regels.js",
+    "server/school/leerlijn.js",
     "server/school/leerplan.js",
     "server/school/les.js",
+    "server/school/lesmateriaal-casus.js",
     "server/school/lesmateriaal-herkomst.js",
+    "server/school/lesmateriaal-kopie.js",
     "server/school/lesmateriaal-leerling.js",
+    "server/school/lesmateriaal-meelezen.js",
     "server/school/lesmateriaal.js",
+    "server/school/lestekst.js",
     "server/school/machtiging.js",
+    "server/school/oefenbedrijf-leerling.js",
+    "server/school/oefenbedrijf.js",
     "server/school/omroep.js",
+    "server/school/opdracht-bijlage-toon.js",
     "server/school/opdracht-bijlage.js",
+    "server/school/opdracht-gesproken.js",
     "server/school/opdracht-leerling.js",
     "server/school/opdracht-oordeel.js",
+    "server/school/opdracht-reactie.js",
     "server/school/opdracht.js",
     "server/school/opvolging.js",
     "server/school/organisatie.js",
     "server/school/ouderportaal-mijn.js",
     "server/school/ouderportaal.js",
     "server/school/overdracht.js",
+    "server/school/pdf-filters.js",
+    "server/school/pdf-letters.js",
+    "server/school/pdf-objecten.js",
+    "server/school/pdf-opmaak.js",
+    "server/school/pdf-pagina.js",
     "server/school/peiling-antwoord.js",
     "server/school/peiling-telling.js",
     "server/school/peiling.js",
@@ -5607,6 +5672,7 @@
     "server/school/toets-aanpassing.js",
     "server/school/toets-bewijs.js",
     "server/school/toets-leerling.js",
+    "server/school/toets-vragen.js",
     "server/school/toets.js",
     "server/school/toetsbieb.js",
     "server/school/toetskeuring.js",
@@ -5615,7 +5681,16 @@
     "server/school/verbonden.js",
     "server/school/verlof.js",
     "server/school/volgnummer.js",
+    "server/school/vraag-bank.js",
+    "server/school/vraag-boom.js",
+    "server/school/vraag-deel.js",
+    "server/school/vraag-lezer.js",
+    "server/school/vraag-qti.js",
+    "server/school/vraag-regels.js",
+    "server/school/vragenbank.js",
     "server/school/waarneming.js",
+    "server/school/watals-regels.js",
+    "server/school/watals.js",
     "server/school/webhook.js",
     "server/school/zorg.js",
     "server/scim/filter.js",
@@ -7071,8 +7146,8 @@
  },
  "uitleg": "Per schrijfroute ZONDER bewakerslaag: roept de handler een bekende gezagsfunctie aan, en gebeurt dat voor het eerste antwoord? Dit is geen oordeel over de controle zelf -- alleen of er een staat. Zie de kop van scripts/handlerwacht.js voor de drie uitkomsten en waarom nietGelezen apart telt.",
  "gemeten": {
-  "zonderBewakerslaag": 708,
-  "bewaakt": 620,
+  "zonderBewakerslaag": 745,
+  "bewaakt": 657,
   "openbaarMetReden": 45,
   "eigenControle": 26,
   "sleutelDoorgegeven": 10,
@@ -7114,11 +7189,11 @@
   },
   {
    "naam": "poort",
-   "aantal": 107
+   "aantal": 108
   },
   {
    "naam": "klasVan",
-   "aantal": 77
+   "aantal": 97
   },
   {
    "naam": "familieVan",
@@ -7153,12 +7228,16 @@
    "aantal": 13
   },
   {
+   "naam": "schoolVan",
+   "aantal": 13
+  },
+  {
    "naam": "beheerVan",
    "aantal": 12
   },
   {
-   "naam": "schoolVan",
-   "aantal": 12
+   "naam": "klasLeerling",
+   "aantal": 11
   },
   {
    "naam": "viaBeheerOfDirectie",
@@ -7174,10 +7253,6 @@
   },
   {
    "naam": "praktijkMutatie -> poort",
-   "aantal": 7
-  },
-  {
-   "naam": "klasLeerling",
    "aantal": 7
   },
   {
@@ -7197,6 +7272,14 @@
    "aantal": 4
   },
   {
+   "naam": "maker -> poort",
+   "aantal": 4
+  },
+  {
+   "naam": "werk -> klasLeerling",
+   "aantal": 4
+  },
+  {
    "naam": "lidVan",
    "aantal": 3
   },
@@ -7205,11 +7288,19 @@
    "aantal": 2
   },
   {
+   "naam": "collega -> personeelVan",
+   "aantal": 2
+  },
+  {
    "naam": "wieScant",
    "aantal": 2
   },
   {
    "naam": "plaats -> klasLeerling",
+   "aantal": 1
+  },
+  {
+   "naam": "werkplek -> klasVan",
    "aantal": 1
   }
  ],
@@ -9115,6 +9206,12 @@
    "wacht": "poort"
   },
   {
+   "sleutel": "POST /api/foundation/school/ai-concept",
+   "bestand": "server/school/ai-concept.js:28",
+   "staat": "bewaakt",
+   "wacht": "klasVan"
+  },
+  {
    "sleutel": "POST /api/foundation/school/bel",
    "bestand": "server/school/bellen.js:120",
    "staat": "bewaakt",
@@ -9295,7 +9392,13 @@
   },
   {
    "sleutel": "POST /api/foundation/school/directie/mededeling",
-   "bestand": "server/school/directie.js:60",
+   "bestand": "server/school/directie.js:63",
+   "staat": "bewaakt",
+   "wacht": "schoolVan"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/directie/meelezen",
+   "bestand": "server/school/lesmateriaal-meelezen.js:94",
    "staat": "bewaakt",
    "wacht": "schoolVan"
   },
@@ -9576,7 +9679,7 @@
   },
   {
    "sleutel": "POST /api/foundation/school/invoer/neem",
-   "bestand": "server/school/invoer.js:49",
+   "bestand": "server/school/invoer.js:50",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
@@ -9653,6 +9756,48 @@
    "wacht": "poort"
   },
   {
+   "sleutel": "POST /api/foundation/school/leerlijn/klas",
+   "bestand": "server/school/leerlijn-klas.js:41",
+   "staat": "bewaakt",
+   "wacht": "klasVan"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/leerlijn/les",
+   "bestand": "server/school/leerlijn.js:75",
+   "staat": "bewaakt",
+   "wacht": "klasVan"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/leerlijn/lijst",
+   "bestand": "server/school/leerlijn.js:42",
+   "staat": "bewaakt",
+   "wacht": "maker -> poort"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/leerlijn/open",
+   "bestand": "server/school/leerlijn.js:47",
+   "staat": "bewaakt",
+   "wacht": "maker -> poort"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/leerlijn/stand",
+   "bestand": "server/school/leerlijn.js:108",
+   "staat": "bewaakt",
+   "wacht": "maker -> poort"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/leerlijn/start",
+   "bestand": "server/school/leerlijn-klas.js:59",
+   "staat": "bewaakt",
+   "wacht": "klasVan"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/leerlijn/zet",
+   "bestand": "server/school/leerlijn.js:53",
+   "staat": "bewaakt",
+   "wacht": "maker -> poort"
+  },
+  {
    "sleutel": "POST /api/foundation/school/leerling/aanmeld",
    "bestand": "server/school/inschrijving.js:37",
    "staat": "bewaakt",
@@ -9684,25 +9829,25 @@
   },
   {
    "sleutel": "POST /api/foundation/school/leerplan/keur",
-   "bestand": "server/school/leerplan.js:15",
+   "bestand": "server/school/leerplan.js:17",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/leerplan/officieel",
-   "bestand": "server/school/leerplan.js:31",
+   "bestand": "server/school/leerplan.js:33",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/leerplan/raakt",
-   "bestand": "server/school/leerplan.js:23",
+   "bestand": "server/school/leerplan.js:25",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/leerplan/school",
-   "bestand": "server/school/leerplan.js:38",
+   "bestand": "server/school/leerplan.js:40",
    "staat": "bewaakt",
    "wacht": "poort"
   },
@@ -9797,44 +9942,68 @@
    "wacht": "personeelVan"
   },
   {
+   "sleutel": "POST /api/foundation/school/module/casus",
+   "bestand": "server/school/lesmateriaal-casus.js:11",
+   "staat": "bewaakt",
+   "wacht": "klasLeerling"
+  },
+  {
    "sleutel": "POST /api/foundation/school/module/kopieer",
-   "bestand": "server/school/lesmateriaal.js:123",
+   "bestand": "server/school/lesmateriaal.js:141",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/module/lijst",
-   "bestand": "server/school/lesmateriaal.js:100",
+   "bestand": "server/school/lesmateriaal.js:118",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/module/maak",
-   "bestand": "server/school/lesmateriaal.js:78",
+   "bestand": "server/school/lesmateriaal.js:96",
+   "staat": "bewaakt",
+   "wacht": "klasVan"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/module/meelees-lijst",
+   "bestand": "server/school/lesmateriaal-meelezen.js:63",
+   "staat": "bewaakt",
+   "wacht": "collega -> personeelVan"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/module/meelees-oordeel",
+   "bestand": "server/school/lesmateriaal-meelezen.js:74",
+   "staat": "bewaakt",
+   "wacht": "collega -> personeelVan"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/module/meelees-vraag",
+   "bestand": "server/school/lesmateriaal-meelezen.js:38",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/module/mijn",
-   "bestand": "server/school/lesmateriaal-leerling.js:10",
+   "bestand": "server/school/lesmateriaal-leerling.js:14",
    "staat": "bewaakt",
    "wacht": "klasLeerling"
   },
   {
    "sleutel": "POST /api/foundation/school/module/stuk-af",
-   "bestand": "server/school/lesmateriaal-leerling.js:23",
+   "bestand": "server/school/lesmateriaal-leerling.js:27",
    "staat": "bewaakt",
    "wacht": "klasLeerling"
   },
   {
    "sleutel": "POST /api/foundation/school/module/weg",
-   "bestand": "server/school/lesmateriaal.js:110",
+   "bestand": "server/school/lesmateriaal.js:128",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/module/zet",
-   "bestand": "server/school/lesmateriaal.js:89",
+   "bestand": "server/school/lesmateriaal.js:107",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
@@ -9851,6 +10020,72 @@
    "wacht": "poort"
   },
   {
+   "sleutel": "POST /api/foundation/school/oefenbedrijf/bedrijf",
+   "bestand": "server/school/oefenbedrijf.js:71",
+   "staat": "bewaakt",
+   "wacht": "klasVan"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/oefenbedrijf/begin",
+   "bestand": "server/school/oefenbedrijf-leerling.js:36",
+   "staat": "bewaakt",
+   "wacht": "werk -> klasLeerling"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/oefenbedrijf/leen",
+   "bestand": "server/school/oefenbedrijf.js:91",
+   "staat": "bewaakt",
+   "wacht": "klasVan"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/oefenbedrijf/lijst",
+   "bestand": "server/school/oefenbedrijf.js:47",
+   "staat": "bewaakt",
+   "wacht": "klasVan"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/oefenbedrijf/maak",
+   "bestand": "server/school/oefenbedrijf.js:55",
+   "staat": "bewaakt",
+   "wacht": "klasVan"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/oefenbedrijf/mijn",
+   "bestand": "server/school/oefenbedrijf-leerling.js:31",
+   "staat": "bewaakt",
+   "wacht": "klasLeerling"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/oefenbedrijf/reken",
+   "bestand": "server/school/oefenbedrijf-leerling.js:65",
+   "staat": "bewaakt",
+   "wacht": "werk -> klasLeerling"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/oefenbedrijf/stel",
+   "bestand": "server/school/oefenbedrijf.js:79",
+   "staat": "bewaakt",
+   "wacht": "klasVan"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/oefenbedrijf/terugblik",
+   "bestand": "server/school/oefenbedrijf-leerling.js:73",
+   "staat": "bewaakt",
+   "wacht": "werk -> klasLeerling"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/oefenbedrijf/week",
+   "bestand": "server/school/oefenbedrijf-leerling.js:46",
+   "staat": "bewaakt",
+   "wacht": "werk -> klasLeerling"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/oefenbedrijf/weg",
+   "bestand": "server/school/oefenbedrijf.js:99",
+   "staat": "bewaakt",
+   "wacht": "klasVan"
+  },
+  {
    "sleutel": "POST /api/foundation/school/ontruiming",
    "bestand": "server/school/veiligheid-incident.js:93",
    "staat": "bewaakt",
@@ -9858,91 +10093,127 @@
   },
   {
    "sleutel": "POST /api/foundation/school/opdracht/beoordeel",
-   "bestand": "server/school/opdracht-oordeel.js:39",
+   "bestand": "server/school/opdracht-oordeel.js:42",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/opdracht/bijlage/kies",
-   "bestand": "server/school/opdracht-bijlage.js:82",
+   "bestand": "server/school/opdracht-bijlage.js:88",
    "staat": "bewaakt",
    "wacht": "plaats -> klasLeerling"
   },
   {
    "sleutel": "POST /api/foundation/school/opdracht/bijlage/lees",
-   "bestand": "server/school/opdracht-bijlage.js:163",
+   "bestand": "server/school/opdracht-bijlage-toon.js:35",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/opdracht/bijlage/toon",
-   "bestand": "server/school/opdracht-bijlage.js:153",
+   "bestand": "server/school/opdracht-bijlage-toon.js:24",
    "staat": "bewaakt",
    "wacht": "klasLeerling"
   },
   {
    "sleutel": "POST /api/foundation/school/opdracht/bijlage/weg",
-   "bestand": "server/school/opdracht-bijlage.js:120",
+   "bestand": "server/school/opdracht-bijlage.js:138",
    "staat": "bewaakt",
    "wacht": "klasLeerling"
   },
   {
    "sleutel": "POST /api/foundation/school/opdracht/bijlage/wis",
-   "bestand": "server/school/opdracht-bijlage.js:131",
+   "bestand": "server/school/opdracht-bijlage.js:149",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
+   "sleutel": "POST /api/foundation/school/opdracht/feedback-opname",
+   "bestand": "server/school/opdracht-gesproken.js:28",
+   "staat": "bewaakt",
+   "wacht": "werkplek -> klasVan"
+  },
+  {
    "sleutel": "POST /api/foundation/school/opdracht/inleveren",
-   "bestand": "server/school/opdracht-leerling.js:50",
+   "bestand": "server/school/opdracht-leerling.js:52",
    "staat": "bewaakt",
    "wacht": "klasLeerling"
   },
   {
    "sleutel": "POST /api/foundation/school/opdracht/inzending",
-   "bestand": "server/school/opdracht.js:107",
+   "bestand": "server/school/opdracht.js:106",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/opdracht/lijst",
-   "bestand": "server/school/opdracht.js:96",
+   "bestand": "server/school/opdracht.js:95",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/opdracht/maak",
-   "bestand": "server/school/opdracht.js:68",
+   "bestand": "server/school/opdracht.js:67",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/opdracht/mijn",
-   "bestand": "server/school/opdracht-leerling.js:45",
+   "bestand": "server/school/opdracht-leerling.js:47",
    "staat": "bewaakt",
    "wacht": "klasLeerling"
   },
   {
    "sleutel": "POST /api/foundation/school/opdracht/peer-geef",
-   "bestand": "server/school/opdracht-leerling.js:83",
+   "bestand": "server/school/opdracht-leerling.js:85",
    "staat": "bewaakt",
    "wacht": "klasLeerling"
   },
   {
    "sleutel": "POST /api/foundation/school/opdracht/peer-verdeel",
-   "bestand": "server/school/opdracht-oordeel.js:86",
+   "bestand": "server/school/opdracht-oordeel.js:97",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/opdracht/peer-vrijgeven",
-   "bestand": "server/school/opdracht-oordeel.js:101",
+   "bestand": "server/school/opdracht-oordeel.js:112",
+   "staat": "bewaakt",
+   "wacht": "klasVan"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/opdracht/reactie",
+   "bestand": "server/school/opdracht-reactie.js:60",
+   "staat": "bewaakt",
+   "wacht": "klasLeerling"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/opdracht/reactie-besluit",
+   "bestand": "server/school/opdracht-reactie.js:49",
+   "staat": "bewaakt",
+   "wacht": "klasVan"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/opdracht/reactie-terug",
+   "bestand": "server/school/opdracht-reactie.js:78",
+   "staat": "bewaakt",
+   "wacht": "klasLeerling"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/opdracht/reacties",
+   "bestand": "server/school/opdracht-reactie.js:32",
+   "staat": "bewaakt",
+   "wacht": "klasVan"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/opdracht/reacties-zet",
+   "bestand": "server/school/opdracht-reactie.js:39",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/opdracht/rubric-concept",
-   "bestand": "server/school/opdracht.js:59",
+   "bestand": "server/school/opdracht.js:58",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
@@ -10309,6 +10580,12 @@
    "wacht": "klasVan"
   },
   {
+   "sleutel": "POST /api/foundation/school/tekst/lijst",
+   "bestand": "server/school/lestekst.js:26",
+   "staat": "bewaakt",
+   "wacht": "klasVan"
+  },
+  {
    "sleutel": "POST /api/foundation/school/telefoonboom",
    "bestand": "server/school/bijdrage.js:144",
    "staat": "bewaakt",
@@ -10370,7 +10647,7 @@
   },
   {
    "sleutel": "POST /api/foundation/school/toets/antwoord",
-   "bestand": "server/school/toets-leerling.js:65",
+   "bestand": "server/school/toets-leerling.js:67",
    "staat": "bewaakt",
    "wacht": "gezinSessie"
   },
@@ -10388,25 +10665,25 @@
   },
   {
    "sleutel": "POST /api/foundation/school/toets/keuring",
-   "bestand": "server/school/toetskeuring.js:30",
+   "bestand": "server/school/toetskeuring.js:33",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/toets/lijst",
-   "bestand": "server/school/toets.js:60",
+   "bestand": "server/school/toets.js:56",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/toets/maak",
-   "bestand": "server/school/toets.js:35",
+   "bestand": "server/school/toets.js:28",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/toets/mo",
-   "bestand": "server/school/toets.js:84",
+   "bestand": "server/school/toets.js:80",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
@@ -10418,25 +10695,25 @@
   },
   {
    "sleutel": "POST /api/foundation/school/toets/sluit",
-   "bestand": "server/school/toets.js:75",
+   "bestand": "server/school/toets.js:71",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/toets/spiegel",
-   "bestand": "server/school/toetskeuring.js:55",
+   "bestand": "server/school/toetskeuring.js:59",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/toets/start",
-   "bestand": "server/school/toets-leerling.js:40",
+   "bestand": "server/school/toets-leerling.js:37",
    "staat": "bewaakt",
    "wacht": "gezinSessie"
   },
   {
    "sleutel": "POST /api/foundation/school/toets/voor-mij",
-   "bestand": "server/school/toets-leerling.js:23",
+   "bestand": "server/school/toets-leerling.js:20",
    "staat": "bewaakt",
    "wacht": "gezinSessie"
   },
@@ -10491,6 +10768,42 @@
   {
    "sleutel": "POST /api/foundation/school/voortgang",
    "bestand": "server/school/rapport-tekst.js:122",
+   "staat": "bewaakt",
+   "wacht": "poort"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/vraag/bewaar",
+   "bestand": "server/school/vragenbank.js:78",
+   "staat": "bewaakt",
+   "wacht": "klasVan"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/vraag/deel",
+   "bestand": "server/school/vraag-deel.js:11",
+   "staat": "bewaakt",
+   "wacht": "klasVan"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/vraag/lees",
+   "bestand": "server/school/vragenbank.js:61",
+   "staat": "bewaakt",
+   "wacht": "klasVan"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/vraag/lijst",
+   "bestand": "server/school/vragenbank.js:110",
+   "staat": "bewaakt",
+   "wacht": "klasVan"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/vraag/weg",
+   "bestand": "server/school/vragenbank.js:123",
+   "staat": "bewaakt",
+   "wacht": "klasVan"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/watals",
+   "bestand": "server/school/watals.js:12",
    "staat": "bewaakt",
    "wacht": "poort"
   },
@@ -10758,31 +11071,31 @@
   },
   {
    "sleutel": "POST /api/rtf/beroepen",
-   "bestand": "server/routes/rtfschool.js:51",
-   "staat": "bewaakt",
-   "wacht": "profiel"
-  },
-  {
-   "sleutel": "POST /api/rtf/beroepen/catalogus",
    "bestand": "server/routes/rtfschool.js:55",
    "staat": "bewaakt",
    "wacht": "profiel"
   },
   {
+   "sleutel": "POST /api/rtf/beroepen/catalogus",
+   "bestand": "server/routes/rtfschool.js:59",
+   "staat": "bewaakt",
+   "wacht": "profiel"
+  },
+  {
    "sleutel": "POST /api/rtf/beroepen/installeer",
-   "bestand": "server/routes/rtfschool.js:61",
+   "bestand": "server/routes/rtfschool.js:65",
    "staat": "bewaakt",
    "wacht": "profiel"
   },
   {
    "sleutel": "POST /api/rtf/beroepen/mijn",
-   "bestand": "server/routes/rtfschool.js:71",
+   "bestand": "server/routes/rtfschool.js:75",
    "staat": "bewaakt",
    "wacht": "profiel"
   },
   {
    "sleutel": "POST /api/rtf/beroepen/weg",
-   "bestand": "server/routes/rtfschool.js:66",
+   "bestand": "server/routes/rtfschool.js:70",
    "staat": "bewaakt",
    "wacht": "profiel"
   },
@@ -10872,55 +11185,55 @@
   },
   {
    "sleutel": "POST /api/rtf/rahul",
-   "bestand": "server/routes/rtfschool.js:154",
+   "bestand": "server/routes/rtfschool.js:158",
    "staat": "bewaakt",
    "wacht": "profiel"
   },
   {
    "sleutel": "POST /api/rtf/samen/chat",
-   "bestand": "server/routes/rtfschool.js:124",
-   "staat": "bewaakt",
-   "wacht": "samenSess"
-  },
-  {
-   "sleutel": "POST /api/rtf/samen/code",
-   "bestand": "server/routes/rtfschool.js:116",
-   "staat": "bewaakt",
-   "wacht": "samenSess"
-  },
-  {
-   "sleutel": "POST /api/rtf/samen/maak",
-   "bestand": "server/routes/rtfschool.js:97",
-   "staat": "bewaakt",
-   "wacht": "samenSess"
-  },
-  {
-   "sleutel": "POST /api/rtf/samen/mee",
-   "bestand": "server/routes/rtfschool.js:101",
-   "staat": "bewaakt",
-   "wacht": "samenSess"
-  },
-  {
-   "sleutel": "POST /api/rtf/samen/sluit",
-   "bestand": "server/routes/rtfschool.js:132",
-   "staat": "bewaakt",
-   "wacht": "samenSess"
-  },
-  {
-   "sleutel": "POST /api/rtf/samen/staat",
-   "bestand": "server/routes/rtfschool.js:136",
-   "staat": "bewaakt",
-   "wacht": "samenSess"
-  },
-  {
-   "sleutel": "POST /api/rtf/samen/weg",
    "bestand": "server/routes/rtfschool.js:128",
    "staat": "bewaakt",
    "wacht": "samenSess"
   },
   {
-   "sleutel": "POST /api/rtf/samen/zet",
+   "sleutel": "POST /api/rtf/samen/code",
    "bestand": "server/routes/rtfschool.js:120",
+   "staat": "bewaakt",
+   "wacht": "samenSess"
+  },
+  {
+   "sleutel": "POST /api/rtf/samen/maak",
+   "bestand": "server/routes/rtfschool.js:101",
+   "staat": "bewaakt",
+   "wacht": "samenSess"
+  },
+  {
+   "sleutel": "POST /api/rtf/samen/mee",
+   "bestand": "server/routes/rtfschool.js:105",
+   "staat": "bewaakt",
+   "wacht": "samenSess"
+  },
+  {
+   "sleutel": "POST /api/rtf/samen/sluit",
+   "bestand": "server/routes/rtfschool.js:136",
+   "staat": "bewaakt",
+   "wacht": "samenSess"
+  },
+  {
+   "sleutel": "POST /api/rtf/samen/staat",
+   "bestand": "server/routes/rtfschool.js:140",
+   "staat": "bewaakt",
+   "wacht": "samenSess"
+  },
+  {
+   "sleutel": "POST /api/rtf/samen/weg",
+   "bestand": "server/routes/rtfschool.js:132",
+   "staat": "bewaakt",
+   "wacht": "samenSess"
+  },
+  {
+   "sleutel": "POST /api/rtf/samen/zet",
+   "bestand": "server/routes/rtfschool.js:124",
    "staat": "bewaakt",
    "wacht": "samenSess"
   },
@@ -10932,25 +11245,25 @@
   },
   {
    "sleutel": "POST /api/rtf/school/catalogus",
-   "bestand": "server/routes/rtfschool.js:29",
+   "bestand": "server/routes/rtfschool.js:32",
    "staat": "bewaakt",
    "wacht": "profiel"
   },
   {
    "sleutel": "POST /api/rtf/school/installeer",
-   "bestand": "server/routes/rtfschool.js:33",
+   "bestand": "server/routes/rtfschool.js:36",
    "staat": "bewaakt",
    "wacht": "profiel"
   },
   {
    "sleutel": "POST /api/rtf/school/mijn",
-   "bestand": "server/routes/rtfschool.js:43",
+   "bestand": "server/routes/rtfschool.js:46",
    "staat": "bewaakt",
    "wacht": "profiel"
   },
   {
    "sleutel": "POST /api/rtf/school/weg",
-   "bestand": "server/routes/rtfschool.js:38",
+   "bestand": "server/routes/rtfschool.js:41",
    "staat": "bewaakt",
    "wacht": "profiel"
   },

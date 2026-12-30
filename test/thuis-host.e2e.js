@@ -6,7 +6,7 @@
    verhuurder had er geen knop voor. Dan komt het verblijf nooit af, en de uitbetaling ook niet.
 
    Vastgelegd in een echte browser: de verhuurder ziet het lopende verblijf zonder de naam van
-   de gast, checkt hem uit, en de uitbetaling staat gepland. Bij een verblijf dat nog moet
+   de gast, checkt hem uit, en RTG belooft geen uitbetaling. Bij een verblijf dat nog moet
    beginnen staat geen knop.
    Draai: node --test test/thuis-host.e2e.js */
 'use strict';
@@ -43,7 +43,7 @@ test.after(async () => {
   finally { if (srv && srv.child.exitCode === null) await stopNet(srv.child); fs.rmSync(TMP, { recursive: true, force: true }); }
 });
 
-test('de verhuurder checkt een verwijderde gast uit, en de uitbetaling staat gepland', { skip }, async () => {
+test('de verhuurder checkt een verwijderde gast uit, en RTG belooft geen uitbetaling', { skip }, async () => {
   const host = await lid('Bram'), gast = await lid('Anna'), later = await lid('Carla'), vandaag = datumIn();
   const { huis } = await post('/api/thuis/huis', { huis: { titel: 'Tuinhuis', plaats: 'Haarlem', type: 'appartement', prijs: 90, maxGasten: 2, instant: true } }, host.token);
   const nu = (await post('/api/thuis/boek', { id: huis.id, van: vandaag, tot: morgen(vandaag, 2), gasten: 1 }, gast.token)).boeking;
@@ -81,6 +81,6 @@ test('de verhuurder checkt een verwijderde gast uit, en de uitbetaling staat gep
   await stopNet(srv.child);
   const bewaard = JSON.parse(fs.readFileSync(path.join(TMP, 'db.json'), 'utf8')).thuisBoekingen.find((b) => b.ref === nu.ref);
   assert.equal(bewaard.status, 'uitgecheckt');
-  assert.equal(bewaard.uitbetaling.status, 'gepland');
+  assert.equal(bewaard.uitbetaling.status, 'zelf-afspreken');
   assert.equal(bewaard.uitbetaling.bedrag, nu.prijsopbouw.totaal);
 });

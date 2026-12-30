@@ -27,6 +27,7 @@
     if (!el) return;
     try {
       var d = await api('/api/leerstof/dag');
+      if (window.RTGSchoolPeiling) RTGSchoolPeiling.toon(d.peilen || []);
       el.innerHTML = (d.stukken.length
         ? d.stukken.map(function (x) {
             var knop = x.soort === 'herhalen' ? 'herhaal' : 'oefen';

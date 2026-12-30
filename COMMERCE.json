@@ -2,18 +2,18 @@
   "uitleg": "Gemeten met scripts/commerce.js; de vraag en de methode staan in de kop van dat bestand en in COMMERCE.md par. 1. De meting is met opzet royaal: zij maakt Koopbaar rijker dan hij is, zodat een negatieve uitslag zwaar weegt. Een gedeelde NAAM is geen gedeelde BETEKENIS.",
   "vastgelegd": "2026-12-30",
   "gemeten": {
-    "bestanden": 3766,
-    "domeinenTotaal": 896,
-    "koopbareVormen": 694,
-    "koopbareDomeinen": 143,
+    "bestanden": 3837,
+    "domeinenTotaal": 911,
+    "koopbareVormen": 699,
+    "koopbareDomeinen": 145,
     "envelopDrempel": 9,
-    "envelop": 43,
-    "veldenDomeineigen": 858,
-    "veldenNietEnvelop": 1164,
+    "envelop": 41,
+    "veldenDomeineigen": 859,
+    "veldenNietEnvelop": 1175,
     "gelijkendeVormparen": 20,
     "werkwoordenVolledig": 4,
     "werkwoordenOveral": 0,
-    "werkwoordCombinaties": 45,
+    "werkwoordCombinaties": 46,
     "wagenVormen": 38,
     "wagenVormenUniek": 35,
     "wagenDomeinen": 22,
@@ -39,7 +39,6 @@
     "economischeSleutel",
     "id",
     "idem",
-    "items",
     "kosten",
     "label",
     "naam",
@@ -48,7 +47,6 @@
     "ok",
     "oms",
     "omschrijving",
-    "pagina",
     "prijs",
     "reden",
     "ref",
@@ -70,11 +68,11 @@
     "zaak"
   ],
   "perWerkwoord": {
-    "toon": 102,
-    "prijs": 49,
+    "toon": 101,
+    "prijs": 51,
     "beschikbaarheid": 61,
-    "reserveer": 41,
-    "bevestig": 69,
+    "reserveer": 42,
+    "bevestig": 71,
     "lever": 28,
     "annuleer": 41,
     "retour": 11
@@ -289,6 +287,29 @@
         "bevestig": "afkoopsom",
         "lever": "levering",
         "annuleer": "vervalMs"
+      },
+      "telt": 7
+    },
+    {
+      "domein": "school",
+      "heeft": {
+        "toon": true,
+        "prijs": true,
+        "beschikbaarheid": true,
+        "reserveer": true,
+        "bevestig": true,
+        "lever": true,
+        "annuleer": true,
+        "retour": false
+      },
+      "bewijs": {
+        "toon": "beeld",
+        "prijs": "som",
+        "beschikbaarheid": "geefVrij",
+        "reserveer": "inhoud",
+        "bevestig": "akkoord",
+        "lever": "bezorg",
+        "annuleer": "vervalt"
       },
       "telt": 7
     },
@@ -874,27 +895,6 @@
       "telt": 5
     },
     {
-      "domein": "school",
-      "heeft": {
-        "toon": true,
-        "prijs": false,
-        "beschikbaarheid": true,
-        "reserveer": false,
-        "bevestig": true,
-        "lever": true,
-        "annuleer": true,
-        "retour": false
-      },
-      "bewijs": {
-        "toon": "beeld",
-        "beschikbaarheid": "knopen",
-        "bevestig": "plaats",
-        "lever": "bezorg",
-        "annuleer": "vervalt"
-      },
-      "telt": 5
-    },
-    {
       "domein": "kern/assets",
       "heeft": {
         "toon": true,
@@ -1344,7 +1344,7 @@
       },
       "bewijs": {
         "toon": "afsprakenLijst",
-        "beschikbaarheid": "burgerzakenSlots",
+        "beschikbaarheid": "aangesloten",
         "annuleer": "afspraakAnnuleer"
       },
       "telt": 3
@@ -1476,7 +1476,7 @@
         "retour": false
       },
       "bewijs": {
-        "toon": "overzicht",
+        "toon": "kaart",
         "bevestig": "chaletBoek"
       },
       "telt": 2
@@ -1680,6 +1680,24 @@
       "telt": 2
     },
     {
+      "domein": "kern/marina",
+      "heeft": {
+        "toon": true,
+        "prijs": false,
+        "beschikbaarheid": false,
+        "reserveer": false,
+        "bevestig": true,
+        "lever": false,
+        "annuleer": false,
+        "retour": false
+      },
+      "bewijs": {
+        "toon": "kaart",
+        "bevestig": "plaats"
+      },
+      "telt": 2
+    },
+    {
       "domein": "kern/mediaos",
       "heeft": {
         "toon": true,
@@ -1694,6 +1712,24 @@
       "bewijs": {
         "toon": "beeld",
         "prijs": "som"
+      },
+      "telt": 2
+    },
+    {
+      "domein": "kern/oefenbedrijf",
+      "heeft": {
+        "toon": false,
+        "prijs": true,
+        "beschikbaarheid": false,
+        "reserveer": false,
+        "bevestig": true,
+        "lever": false,
+        "annuleer": false,
+        "retour": false
+      },
+      "bewijs": {
+        "prijs": "inkoopPrijs",
+        "bevestig": "inkoopPrijs"
       },
       "telt": 2
     },
@@ -1879,23 +1915,6 @@
     },
     {
       "domein": "kern/aidata",
-      "heeft": {
-        "toon": true,
-        "prijs": false,
-        "beschikbaarheid": false,
-        "reserveer": false,
-        "bevestig": false,
-        "lever": false,
-        "annuleer": false,
-        "retour": false
-      },
-      "bewijs": {
-        "toon": "overzicht"
-      },
-      "telt": 1
-    },
-    {
-      "domein": "kern/beroepenbieb",
       "heeft": {
         "toon": true,
         "prijs": false,
@@ -2286,23 +2305,6 @@
       "telt": 1
     },
     {
-      "domein": "kern/schoolbieb",
-      "heeft": {
-        "toon": true,
-        "prijs": false,
-        "beschikbaarheid": false,
-        "reserveer": false,
-        "bevestig": false,
-        "lever": false,
-        "annuleer": false,
-        "retour": false
-      },
-      "bewijs": {
-        "toon": "overzicht"
-      },
-      "telt": 1
-    },
-    {
       "domein": "kern/socialegraaf",
       "heeft": {
         "toon": true,
@@ -2493,6 +2495,21 @@
       "telt": 0
     },
     {
+      "domein": "kern/inrichting-schema",
+      "heeft": {
+        "toon": false,
+        "prijs": false,
+        "beschikbaarheid": false,
+        "reserveer": false,
+        "bevestig": false,
+        "lever": false,
+        "annuleer": false,
+        "retour": false
+      },
+      "bewijs": {},
+      "telt": 0
+    },
+    {
       "domein": "kern/leerstof",
       "heeft": {
         "toon": false,
@@ -2554,6 +2571,21 @@
     },
     {
       "domein": "kern/move",
+      "heeft": {
+        "toon": false,
+        "prijs": false,
+        "beschikbaarheid": false,
+        "reserveer": false,
+        "bevestig": false,
+        "lever": false,
+        "annuleer": false,
+        "retour": false
+      },
+      "bewijs": {},
+      "telt": 0
+    },
+    {
+      "domein": "kern/oefenbedrijf-soorten",
       "heeft": {
         "toon": false,
         "prijs": false,

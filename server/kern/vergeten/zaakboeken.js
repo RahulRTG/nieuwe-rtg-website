@@ -32,7 +32,6 @@
    OPEN, en hier opgeschreven zodat het niet als gedaan leest. Op deze plekken bij een zaak kan
    hij nog staan. Geen domein wist ze, en de wandeling van de bezem komt er niet:
 
-     prijsmeldingen       wat hij goedkoper zag, met zijn bewijs (kern/commercie/prijsmelding.js)
      commerceRetouren     wat hij terugstuurt en waarom (kern/commerce/retour.js)
      horeca               een clublijst, een hotelrekening (kern/horeca/vergeten.js)
 
@@ -82,6 +81,7 @@ module.exports = (kern) => {
       rtmail: post.weg + post.geschoond,
       volgers: volgers.vergeet(db, key),
       winkel: winkel.vergeet(db, key, codenaam),
+      prijsmeldingen: require('../commercie/prijsmelding').maakPrijsmeldingen({ db, save }).prijsmeldingenVergeet(codenaam),
       uitjes: uitjes(key, codenaam),
       werklijst: werklijst.vergeet(db, { key, codenaam, sleutelVoor })
     };

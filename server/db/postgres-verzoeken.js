@@ -117,8 +117,8 @@ module.exports = function maakPostgresVerzoeken(o) {
         const ctx = r.ctx;
         // de uitkomst valt een keer, na de laatste ronde: wie erop wacht, staat in ./verzoekuitkomst.js
         Promise.resolve().then(() => context.voer(ctx, () => rondAf(r, args, eisGezond)))
-          .then(() => { uitkomst.meld(req, ctx.verzoekGecommit === true); return herkans.gelukt(r); },
-            e => herkans.mislukt(r, e, () => { uitkomst.meld(req, false); return commits.fout(req, res, buffer.end, buffer.herstel, ctx, e); }));
+          .then(() => { uitkomst.meld(req, ctx.verzoekGecommit === true); volgorde.klaar(req); return herkans.gelukt(r); },
+            e => herkans.mislukt(r, e, () => { uitkomst.meld(req, false); volgorde.klaar(req); return commits.fout(req, res, buffer.end, buffer.herstel, ctx, e); }));
         return res;
       };
       context.voer(r.ctx, next);

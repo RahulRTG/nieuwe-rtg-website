@@ -51,7 +51,7 @@ async function lidOp(base, dataDir) {
 
 test('zonder RTG_DEMO staat er geen verzonnen inhoud op het platform', async () => {
   const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-geendemo-'));
-  const srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP, RTG_DEMO: '' } });
+  const srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP, RTG_DEMO: '', RTG_MAGNAAT_TEST: '', OFFICE_CODE: 'PROEF-KANTOOR-1234' } });
   try {
     const { P, token } = await lidOp(srv.base, TMP);
 
@@ -122,6 +122,40 @@ test('zonder RTG_DEMO staat er geen verzonnen inhoud op het platform', async () 
     const verlengd = await P('/api/overheid/rijbewijs/verleng', {}, token);
     assert.equal(verlengd.status, 409); assert.match(verlengd.body.error, /niet aangesloten/);
     assert.deepEqual((await P('/api/overheid/berichten', {}, token)).body.berichten, [], 'en geen bericht dat het verlengd is');
+
+    /* Een loket zonder instantie erachter neemt niets aan. Hier kreeg een lid een
+       aanslag, een KVK-nummer en "betaling ontvangen" van diensten die nooit iets hoorden. */
+    for (const [pad, lijf] of [['/api/overheid/aangifte', { inkomen: 40000 }], ['/api/overheid/toeslag', { soort: 'zorgtoeslag', inkomen: 20000 }],
+      ['/api/overheid/aanslag/betaal', { ref: 'X' }], ['/api/overheid/kvk/inschrijven', { naam: 'Mijn zaak' }], ['/api/overheid/uitkering', { soort: 'ww' }],
+      ['/api/overheid/voertuig/meld', { kenteken: '12ABC3' }], ['/api/overheid/subsidies', {}], ['/api/overheid/belasting/bereken', { inkomen: 40000 }]]) {
+      const r = await P(pad, lijf, token);
+      assert.equal(r.status, 409, pad); assert.match(r.body.error, /niet aangesloten/);
+      assert.ok(r.body.instanties.length > 0, pad + ' noemt een instantie');
+      assert.ok(r.body.instanties.every(i => /^https:\/\//.test(i.url)), 'met de weg naar de instantie zelf');
+    }
+    assert.equal((await P('/api/overheid/berichten', {}, token)).body.aangesloten, false);
+    for (const pad of ['/api/gemeente/meld', '/api/gemeente/verhuizing', '/api/gemeente/vergunning', '/api/gemeente/belasting/betaal']) {
+      const r = await P(pad, { tekst: 'Lantaarn kapot', categorie: 'verlichting' }, token);
+      assert.equal(r.status, 409, pad); assert.match(r.body.error, /geen gemeente/);
+    }
+
+    /* 9b. Geen bedachte stad, wegen, apparaten, merken, huizen of lessen. */
+    const kantoor = (await P('/api/office/login', { code: 'PROEF-KANTOOR-1234' })).body.token;
+    assert.ok(kantoor, 'het kantoor kan erin');
+    const stad = (await P('/api/office/weefsel/kaart', {}, kantoor)).body;
+    assert.deepEqual([stad.objecten, stad.zaken], [[], []], 'geen verzonnen lantaarns of meldingen');
+    assert.equal((await P('/api/office/weefsel/leegstand', {}, kantoor)).body.aantal, 0, 'geen verzonnen lege panden');
+    const raad = (await P('/api/office/weefsel/organen', {}, kantoor)).body.organen.find(o => o.soort === 'raad');
+    assert.deepEqual(raad.fracties, [], 'geen verzonnen fracties');
+    const huis = (await P('/api/office/afdelingshotel', { kamer: 'hr' }, kantoor)).body;
+    assert.ok(huis.kamers.length && huis.kamers.every(k => k.aantal === 0), 'geen kamers die niemand heeft opgegeven');
+    const thuis = (await P('/api/home', {}, token)).body;
+    assert.equal(JSON.stringify(thuis).includes('lamp-woon'), false, 'geen verzonnen lampen');
+    const lesOver = await P('/api/les/maak', { onderwerp: 'kwantumchromodynamica', niveau: 'kind' }, token);
+    assert.equal(lesOver.status, 404, 'zonder echte les geen neples');
+
+    const taxi = (await P('/api/mob/aanbod', {}, token)).body.direct || [];
+    assert.ok(taxi.length && taxi.every(c => c.voertuigen === 0), 'zonder aangemelde wagen noemt de taxi er geen');
 
     /* 10. Geen enkele wereld valt om zonder zijn demo-instelling: een leeg
        antwoord is goed, een 500 is dat niet. */

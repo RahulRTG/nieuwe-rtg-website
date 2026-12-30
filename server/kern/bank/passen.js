@@ -7,6 +7,7 @@ const idemContract = require('../../lib/idem-contract');/* RTG Bank, deel "passe
    bodem van de rekening, dus ook de rood-staan-ruimte bij een creditcard). Het volle
    pasnummer en de CVC bewaren we NOOIT -- alleen een gemaskeerd nummer en de laatste
    vier cijfers. Krijgt de gedeelde ctx van kern/bank/index.js. */
+const { demoAan } = require('../demostand');
 module.exports = (ctx) => {
   const { db, save, crypto, nu, d, boekAsync, rekMeta, saldoVan, seintje, metIdem } = ctx;
 
@@ -16,7 +17,7 @@ module.exports = (ctx) => {
 
   // Luhn-geldig 16-cijferig nummer met RTG-prefix; we tonen alleen gemaskeerd.
   function genPan() {
-    let cijfers = '5355'; // RTG-reeks
+    let cijfers = '5355'; // bedachte reeks, alleen in Magnaat Test
     for (let i = 0; i < 11; i++) cijfers += crypto.randomInt(0, 10);
     let som = 0, dubbel = true;
     for (let i = cijfers.length - 1; i >= 0; i--) { let n = Number(cijfers[i]); if (dubbel) { n *= 2; if (n > 9) n -= 9; } som += n; dubbel = !dubbel; }
@@ -36,6 +37,8 @@ module.exports = (ctx) => {
   function uitgeven({ iban, soort = 'debit', naam, codenaam, idem }) {
     const m = rekMeta(iban);
     if (!magBij(m, codenaam)) return { status: 404, error: 'De rekening bestaat niet.' };
+    // een pas zonder uitgever en zonder kaartnetwerk werkt in geen enkele winkel
+    if (!demoAan()) return { status: 409, error: 'Passen kunnen nog niet: er is nog geen pasuitgever aangesloten.' };
     if (!SOORTEN[soort]) return { status: 400, error: 'Kies een betaalpas of creditcard.' };
     if (Object.values(passen()).filter(p => p.codenaam === m.codenaam).length >= 20) return { status: 429, error: 'Het maximaal aantal passen is bereikt.' };
     /* De identiteit van deze handeling staat sinds september 2026 VERKLAARD in

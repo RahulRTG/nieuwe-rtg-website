@@ -199,7 +199,7 @@ try { const q = new URLSearchParams(location.search); if (q.get('zaak')) CAMPAGN
 if (window.RTGUitvoer) RTGUitvoer.bron(() => ({
   naam: 'restaurants',
   kolommen: ['naam', 'keuken', 'prijs', 'stad', 'aanbod', 'reserveren mogelijk'],
-  rijen: ALLE.map(r => [r.naam, r.keuken, r.prijs, r.stad || '', r.deal || '', r.reserverenOpen ? 'ja' : 'nee'])
+  rijen: ALLE.map(r => [r.naam, r.keuken, r.prijs || '', r.stad || '', r.deal || '', r.reserverenOpen ? 'ja' : 'nee'])
 }));
 async function laad(){
   let d;
@@ -218,7 +218,7 @@ function tekenRestaurants(){
     [r.naam,r.keuken,r.stad,r.tagline].filter(Boolean).join(' ').toLowerCase().includes(q)));
   $('#lijst').innerHTML = lijst.length ? lijst.map(r =>
     '<button class="resto" data-code="'+esc(r.code)+'" data-naam="'+esc(r.naam)+'" data-keuken="'+esc(r.keuken)+'" data-deal="'+esc(r.deal||'')+'">'+
-      '<span class="meta">'+esc(r.keuken)+' · '+esc(r.prijs)+(r.stad?' · '+esc(r.stad):'')+'</span>'+
+      '<span class="meta">'+esc(r.keuken)+(r.prijs?' · '+esc(r.prijs):'')+(r.stad?' · '+esc(r.stad):'')+'</span>'+
       '<h3>'+esc(r.naam)+'</h3>'+
       '<span class="tag">'+esc(r.tagline)+'</span>'+
       (r.deal?'<span class="deal">'+esc(r.deal)+'</span>':'')+

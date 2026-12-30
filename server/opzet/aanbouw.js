@@ -27,12 +27,12 @@ module.exports = function bouwKernAan(kern, grens) {
      ERR-01 permanent groen stond. ../db en ../log zijn singletons. */
   const { bewerkCollectie } = require('../db');
   const { log } = require('../log');
-  /* De School-Bibliotheek (kern/schoolbieb.js): per leeftijdsgroep 10.000
-     school-apps, van kleuter tot universiteit; plus Samen voor de gezinsapps
+  /* De School-Bibliotheek (kern/schoolbieb.js): de eigen lessen van
+     RTG per niveau en vak; plus Samen voor de gezinsapps
      (kern/samenrtf.js): kindveilig meekijken binnen gezin en vrienden. */
   Object.assign(kern, require('../kern/schoolbieb').maakSchoolBieb({ db, save }));
-  /* De Beroepen-Bibliotheek (kern/beroepenbieb): twee werelden van elk een
-     miljoen leer-apps (technisch/agrarisch + bedrijfsleven), altijd gratis. */
+  /* De Beroepen-Bibliotheek (kern/beroepenbieb): per beroep een les uit
+     het vak (technisch/agrarisch + bedrijfsleven), altijd gratis. */
   Object.assign(kern, require('../kern/beroepenbieb').maakBeroepenBieb({ db, save }));
   /* De bibliothecaris (kern/bibliothecaris.js): de AI-assistent van de echte
      RTG Bibliotheek; adviseert alleen apps die echt in de catalogi staan. */
@@ -100,8 +100,8 @@ module.exports = function bouwKernAan(kern, grens) {
     commGast: kern.commGast }) });
   require('../routes/zaakcommand')(grens('zaakcommand'));
   require('../routes/gemeente')(grens('gemeente'));
-  /* De Rijks-Bibliotheek (kern/rijksbieb.js): 10.000 werk-apps voor elke
-     overheidsafdeling, inbegrepen voor rijksambtenaren; routes in overheid. */
+  /* De Rijks-Bibliotheek (kern/rijksbieb.js): de wegwijzer naar het
+     werk dat een rijksambtenaar hier echt kan doen; routes in overheid. */
   Object.assign(kern, require('../kern/rijksbieb').maakRijksBieb({ db, save }));
   require('../routes/overheid')(grens('overheid'));
   require('../routes/luchthaven')(grens('luchthaven'));

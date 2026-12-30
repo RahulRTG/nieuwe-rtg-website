@@ -292,7 +292,7 @@ test('15. een tweede, totaal andere bron past zonder wijziging in hetzelfde cont
 });
 
 test('16. zonder een woord om op te zoeken grijpt de bron NIET in het wilde weg', async () => {
-  /* Twee miljoen combinaties: de "eerste 25" zijn geen vondsten maar willekeur
+  /* De "eerste 25" van een beroepenlijst zijn geen vondsten maar willekeur
      met een net randje. Een verzonnen beroep is een verzonnen advies, dus de
      eerlijke uitkomst is leeg MET reden -- en die reden noemt de bron. */
   const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-bron2-leeg-'));
@@ -313,7 +313,7 @@ test('16. zonder een woord om op te zoeken grijpt de bron NIET in het wilde weg'
 
 test('17. een bron mag zijn GEVONDEN totaal melden, en zwijgen is null', () => {
   /* Dit gat liep door beide bronnen en niet door een domein: de werkbron kapt
-     af op een eindige lijst, de opleidingsbron op twee miljoen. Zonder het
+     af, en de opleidingsbron ook. Zonder het
      gevonden aantal leest "24 leerpaden" als "er zijn er 24".
 
      Een kale lijst blijft geldig en betekent dan NIET NAGEGAAN -- nooit
@@ -389,14 +389,14 @@ test('20. een echte vraag raakt beide werelden, met een identieke vondstvorm', a
     assert.equal([...vormen][0], 'beschikbaarheid,dektNiet,herkomst,ingang,terrein,wat');
 
     /* En het verschil in AANTAL is leesbaar in plaats van suggestief: een
-       vacature van een gevonden vacature is iets heel anders dan
-       vierentwintig leerpaden van tienduizend. */
+       vacature van een gevonden vacature. Afkappen boven MAX wordt in toets 17
+       beproefd; de echte bibliotheek heeft er per beroep een. */
     const g = r.d.vondstenGeleverd || [];
     const werk = g.find((x) => x.herkomst === 'werk');
     const opl = g.find((x) => x.herkomst === 'opleiding');
     assert.ok(werk && opl, 'niet beide bronnen melden wat ze leverden');
     assert.equal(werk.getoond, werk.gevonden, 'de werkbron toont niet alles wat hij vond');
-    assert.ok(opl.gevonden > opl.getoond, 'de opleidingsbron meldt geen afkapping terwijl hij afkapt');
+    assert.deepEqual([opl.getoond, opl.gevonden], [1, 1], 'er is een les over lassen; meer melden is verzinnen');
   } finally { await stop(child); }
 });
 

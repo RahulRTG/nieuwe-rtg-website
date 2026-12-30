@@ -244,64 +244,50 @@ function toon(t){
   if (t === 'bieb') laadBieb();
 }
 
-/* ---- de Rijks-Bibliotheek: 10.000 werk-apps per afdeling, inbegrepen ---- */
-const RB = { afdeling: '', zoek: '', pagina: 1, mijn: false, klaar: false };
+/* ---- de Rijks-Bibliotheek: wat hier echt kan, per afdeling, met de weg ernaartoe ---- */
+const RB = { afdeling: '', zoek: '', mijn: false, klaar: false };
 async function laadBieb(){
   let d; try { d = await api('/api/overheid/bieb'); } catch(e){ $('#p-bieb').innerHTML = '<div class="leeg">'+esc(e.message)+'</div>'; return; }
   if (!RB.klaar){
     $('#p-bieb').innerHTML =
-      '<p class="meta s-11qe8p2">'+d.totaal.toLocaleString('nl-NL')+' werk-apps · 10.000 per afdeling · voor rijksambtenaren inbegrepen</p>'+
+      '<p class="meta s-11qe8p2">'+d.totaal+' onderdelen waarmee u hier kunt werken. Open er een, of bewaar wat u vaak gebruikt.</p>'+
       '<div class="rij s-kysaxf">'+
         '<select class="veld s-jv81uh" id="rbAfd" aria-label="Afdeling"><option value="">Alle afdelingen</option>'+
-          d.afdelingen.map(a => '<option value="'+esc(a.id)+'">'+RTGGlyf.tekst(a.icon)+' '+esc(a.label)+' ('+a.aantal.toLocaleString('nl-NL')+')</option>').join('')+'</select>'+
-        '<input class="veld s-1cv76ip" id="rbZoek" maxlength="60" placeholder="Zoek een taak (bijv. dossierscan)" aria-label="Zoeken">'+
-        '<button class="tab" id="rbMijn" type="button">Mijn werk-apps</button>'+
-      '</div><div id="rbGrid"></div><div id="rbBlader" class="s-1ppn6yv"></div>';
-    $('#rbAfd').addEventListener('change', () => { RB.afdeling = $('#rbAfd').value; RB.pagina = 1; RB.mijn = false; tekenBieb(); });
-    let zt; $('#rbZoek').addEventListener('input', () => { clearTimeout(zt); zt = setTimeout(() => { RB.zoek = $('#rbZoek').value; RB.pagina = 1; RB.mijn = false; tekenBieb(); }, 300); });
-    $('#rbMijn').addEventListener('click', () => { RB.mijn = !RB.mijn; RB.pagina = 1; tekenBieb(); });
+          d.afdelingen.map(a => '<option value="'+esc(a.id)+'">'+esc(a.label)+' ('+a.aantal+')</option>').join('')+'</select>'+
+        '<input class="veld s-1cv76ip" id="rbZoek" maxlength="60" placeholder="Zoek werk (bijv. bezwaar)" aria-label="Zoeken">'+
+        '<button class="tab" id="rbMijn" type="button">Bewaard werk</button>'+
+      '</div><div id="rbGrid"></div>';
+    $('#rbAfd').addEventListener('change', () => { RB.afdeling = $('#rbAfd').value; RB.mijn = false; tekenBieb(); });
+    let zt; $('#rbZoek').addEventListener('input', () => { clearTimeout(zt); zt = setTimeout(() => { RB.zoek = $('#rbZoek').value; RB.mijn = false; tekenBieb(); }, 300); });
+    $('#rbMijn').addEventListener('click', () => { RB.mijn = !RB.mijn; tekenBieb(); });
     RB.klaar = true;
   }
   tekenBieb();
 }
 function biebKaart(a, heeft){
+  const open = a.scherm === location.pathname
+    ? '<button class="knop rbopen" data-deel="'+esc(a.deel)+'">Openen</button>'
+    : '<a class="knop" href="'+esc(a.scherm)+(a.deel ? '#'+esc(a.deel) : '')+'">Openen</a>';
   return '<div class="item"><h4>'+RTGGlyf.tekst(a.icon)+' '+esc(a.naam)+'</h4>'+
-    '<div class="meta">'+esc(a.afdelingLabel)+' · '+esc(a.taak)+' · v'+esc(a.versie)+' · '+a.grootteMB+' MB ·  '+a.sterren.toFixed(1)+
-    ' · <s>€ '+(a.winkelwaardeCenten/100).toLocaleString('nl-NL')+'</s> <b class="s-12itpbj">inbegrepen</b></div>'+
-    (heeft ? '<button class="tab rbweg" data-id="'+esc(a.id)+'">Verwijder</button>'
-           : '<button class="tab aan rbin" data-id="'+esc(a.id)+'">Installeer</button>')+'</div>';
+    '<div class="meta">'+esc(a.afdelingLabel)+'</div><p class="meta">'+esc(a.uitleg)+'</p><div class="rij">'+open+
+    '<button class="knop stil '+(heeft?'rbweg':'rbin')+'" data-id="'+esc(a.id)+'">'+(heeft?'Niet meer bewaren':'Bewaren')+'</button></div></div>';
 }
 async function tekenBieb(){
-  const grid = $('#rbGrid'), blader = $('#rbBlader');
+  const grid = $('#rbGrid');
   $('#rbMijn').classList.toggle('aan', RB.mijn);
   try {
-    let mijnIds = [];
-    try { mijnIds = ((await api('/api/overheid/bieb/mijn')).apps || []).map(a => a.id); } catch(e){}
-    if (RB.mijn){
-      const mijn = (await api('/api/overheid/bieb/mijn')).apps || [];
-      uitZet('mijn werk-apps', ['naam','afdeling','taak','versie','grootte MB','sterren'],
-        mijn.map(a => [a.naam||'', a.afdelingLabel||'', a.taak||'', a.versie||'', a.grootteMB||0, a.sterren||0]));
-      grid.innerHTML = mijn.length ? mijn.map(a => biebKaart(a, true)).join('') : '<div class="leeg">Nog geen werk-apps geïnstalleerd.</div>';
-      blader.innerHTML = '';
-    } else {
-      const d = await api('/api/overheid/bieb/catalogus', { afdeling: RB.afdeling, zoek: RB.zoek, pagina: RB.pagina });
-      uitZet('werk-apps', ['naam','afdeling','taak','versie','grootte MB','sterren'],
-        (d.items||[]).map(a => [a.naam||'', a.afdelingLabel||'', a.taak||'', a.versie||'', a.grootteMB||0, a.sterren||0]));
-      grid.innerHTML = d.items.length ? d.items.map(a => biebKaart(a, mijnIds.includes(a.id))).join('')
-        : '<div class="leeg">'+esc(d.hint || 'Niets gevonden.')+'</div>';
-      blader.innerHTML = d.paginas > 1
-        ? '<button class="tab" id="rbVorig"'+(d.pagina<=1?' disabled':'')+'>← Vorige</button>'+
-          '<span class="meta">pagina '+d.pagina.toLocaleString('nl-NL')+' van '+d.paginas.toLocaleString('nl-NL')+' · '+d.totaal.toLocaleString('nl-NL')+' apps</span>'+
-          '<button class="tab" id="rbVolgend"'+(d.pagina>=d.paginas?' disabled':'')+'>Volgende →</button>' : '';
-      const vo = $('#rbVorig'), vl = $('#rbVolgend');
-      if (vo) vo.addEventListener('click', () => { RB.pagina--; tekenBieb(); });
-      if (vl) vl.addEventListener('click', () => { RB.pagina++; tekenBieb(); });
-    }
+    const mijn = (await api('/api/overheid/bieb/mijn')).apps || [];
+    const d = RB.mijn ? { items: mijn, hint: 'Nog niets bewaard.' }
+      : await api('/api/overheid/bieb/catalogus', { afdeling: RB.afdeling, zoek: RB.zoek });
+    uitZet(RB.mijn ? 'bewaard werk' : 'onderdelen', ['naam','afdeling','uitleg'], d.items.map(a => [a.naam, a.afdelingLabel, a.uitleg]));
+    grid.innerHTML = d.items.length ? d.items.map(a => biebKaart(a, mijn.some(m => m.id === a.id))).join('')
+      : '<div class="leeg">'+esc(d.hint || 'Niets gevonden.')+'</div>';
+    grid.querySelectorAll('.rbopen').forEach(b => b.addEventListener('click', () => toon(b.dataset.deel)));
     grid.querySelectorAll('.rbin').forEach(b => b.addEventListener('click', async () => {
-      try { await api('/api/overheid/bieb/installeer', { id: b.dataset.id }); tekenBieb(); } catch(e){ alert(e.message); }
+      try { await api('/api/overheid/bieb/installeer', { id: b.dataset.id }); tekenBieb(); } catch(e){ meld(e.message); }
     }));
     grid.querySelectorAll('.rbweg').forEach(b => b.addEventListener('click', async () => {
-      try { await api('/api/overheid/bieb/weg', { id: b.dataset.id }); tekenBieb(); } catch(e){ alert(e.message); }
+      try { await api('/api/overheid/bieb/weg', { id: b.dataset.id }); tekenBieb(); } catch(e){ meld(e.message); }
     }));
   } catch(e){ grid.innerHTML = '<div class="leeg">'+esc(e.message)+'</div>'; }
 }

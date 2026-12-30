@@ -14,6 +14,6 @@
  .ds-foundation-informatie .tabelwrap { overflow-x:auto; }
  .ds-foundation-informatie table { inline-size:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
  .ds-foundation-informatie :is(th,td) { text-align:start; padding:var(--ds-ruimte-3); border-block-end:1px solid var(--ds-lijnkleur); }
- .ds-foundation-informatie a { color:var(--ds-inkt); text-decoration-color:var(--ds-detail-goud); text-underline-offset:.25em; }
+ .ds-foundation-informatie a:not(.ds-knop) { color:var(--ds-inkt); text-decoration-color:var(--ds-detail-goud); text-underline-offset:.25em; }
  .ds-foundation-informatie a:hover { text-decoration-color:var(--ds-detail-rood); }
 }

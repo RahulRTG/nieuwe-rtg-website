@@ -16,6 +16,8 @@
     pointer-events: none;
   }
   .ds-canvaslaag > * { pointer-events: auto; min-inline-size: 0; }
+  .ds-canvaslaag > .ds-chips .ds-chip { background: var(--ds-cover-grond); color: var(--ds-cover-inkt); }
+  .ds-canvaslaag > .ds-chips .ds-chip:hover { color: var(--ds-cover-metaal); }
   .ds-canvaslaag .ds-label { color: var(--ds-cover-metaal); }
   .ds-canvaslaag .ds-meta { color: var(--ds-cover-inkt); }
   .ds-canvaslaag--onder {

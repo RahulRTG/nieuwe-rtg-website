@@ -1,0 +1,68 @@
+'use strict';
+const test = require('node:test'), assert = require('node:assert/strict');
+const { startServer, stop, laadPlaywright, browserOpties } = require('./helper');
+const { kleur, ratio, BRON } = require('../scripts/a11ykeuring');
+let srv, browser, token;
+test.before(async () => {
+  srv = await startServer({ env: { SMTP_URL:'', RTG_AI_UIT:'1' } });
+  const r=await fetch(srv.base+'/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'Contrast Proef',email:'contrast@example.test',phone:'0612345801',password:'geheim12345',geboortedatum:'1990-01-01',tier:'rtg'})});
+  assert.equal(r.status,200); token=(await r.json()).token;
+  const pw = laadPlaywright(); assert.ok(pw, 'Echte browser vereist');
+  browser = await pw.chromium.launch(browserOpties(pw));
+});
+test.after(async () => { if (browser) await browser.close(); if (srv) await stop(srv.child); });
+async function open(route, aangemeld=false) {
+  const page = await browser.newPage({ viewport:{ width:390, height:844 }, reducedMotion:'reduce', serviceWorkers:'block' });
+  await page.addInitScript(() => { localStorage.setItem('rtg_lang','nl'); localStorage.setItem('rtg_cookieinfo_v1','1'); });
+  page.setDefaultTimeout(10000);
+  if(aangemeld)await page.addInitScript(t=>localStorage.setItem('rtg_member_token',t),token);
+  await page.goto(srv.base+route); await page.evaluate(() => document.fonts.ready);
+  return page;
+}
+async function leesbaar(page, selector) {
+  const data = await page.locator(selector).evaluateAll(es => es.map(e => {
+    const s = getComputedStyle(e); let p=e,bg;
+    while(p) { bg=getComputedStyle(p).backgroundColor; if(bg!=='rgba(0, 0, 0, 0)')break; p=p.parentElement; }
+    return { fg:s.color,bg,text:e.textContent.trim() };
+  }));
+  assert.ok(data.length,selector);
+  for(const d of data) assert.ok(ratio(kleur(d.fg),kleur(d.bg))>=4.5,JSON.stringify(d));
+}
+for(const route of ['/apps/rtgone.html','/apps/genootschap.html','/apps/festival.html'])
+  test('springlink blijft leesbaar en focust inhoud: '+route,async()=>{
+    const p=await open(route);
+    try {
+      await p.waitForSelector('.ds-basis__spring',{state:'attached'});
+      await p.waitForFunction(()=>document.body.dataset.rtgDesktopState==='ready');
+      const a=p.locator('.ds-basis__spring').first(); await a.focus();
+      await leesbaar(p,'.ds-basis__spring');
+      const r=await a.boundingBox(); assert.ok(r.x>=0&&r.y>=0&&r.x+r.width<=391&&r.height>=44,JSON.stringify(r));
+      await a.press('Enter');
+      assert.equal(await a.evaluate(e=>document.getElementById(e.hash.slice(1))===document.activeElement),true);
+    } finally { await p.close(); }
+  });
+for(const route of ['/apps/foundation/rechten.html','/apps/foundation/campus.html','/apps/foundation/school.html'])
+  test('gesloten Foundation-deur behoudt leesbare uitweg: '+route,async()=>{
+    const p=await open(route);
+    try {
+      await p.locator('#rtf-toegang-slot .ds-knop').first().waitFor();
+      await leesbaar(p,'#rtf-toegang-slot .ds-knop');
+      assert.equal(await p.locator('#rtf-toegang-slot [data-rtf-uitweg]').getAttribute('href'),'/apps/app.html');
+    }finally{await p.close();}
+  });
+test('canvasbediening blijft leesbaar op de donkere ondergrond',async()=>{
+  const p=await open('/apps/residentie.html',true);
+  try { await p.locator('#knopGids').waitFor(); await leesbaar(p,'#knopGids,#knopSuite'); }
+  finally {await p.close();}
+});
+test('atelier slaat de reviewbediening over naar het huidige paneel',async()=>{
+  const p=await open('/ds/atelier.html');
+  try {
+    await p.keyboard.press('Tab');
+    assert.equal(await p.evaluate(()=>document.activeElement.classList.contains('ds-basis__spring')),true);
+    await p.keyboard.press('Enter');
+    assert.equal(await p.evaluate(()=>document.activeElement.matches('[data-paneel]:not([hidden]) h1')),true);
+    const scan=await p.evaluate('(function(){'+BRON+'\nreturn window.__a11yKeur()})()');
+    assert.deepEqual(scan.overtredingen,[]);
+  }finally{await p.close();}
+});

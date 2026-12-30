@@ -30,6 +30,11 @@
     });
     if (focus) paneel.querySelector('h1')?.focus({ preventScroll: true });
   }
+  document.getElementById('atelierSpring').addEventListener('click', e => {
+    e.preventDefault();
+    const kop = panelen.find(p => !p.hidden)?.querySelector('h1');
+    if (kop) { kop.tabIndex = -1; kop.focus(); }
+  });
   window.addEventListener('hashchange', () => toon(true));
   toon(false);
   document.getElementById('weergave').addEventListener('change', e => { scherm.dataset.dsWeergave = e.target.value; });

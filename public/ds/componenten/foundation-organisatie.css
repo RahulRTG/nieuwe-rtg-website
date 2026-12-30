@@ -16,7 +16,7 @@
 .ds-foundation-organisatie :is(main,dialog) :is(input,select,textarea){inline-size:100%;}
 .ds-foundation-organisatie :is(main,dialog) textarea{resize:vertical;min-block-size:7rem;}
 .ds-foundation-organisatie :is(main,dialog) input[type=checkbox]{inline-size:1.3rem;min-block-size:1.3rem;accent-color:var(--ds-detail-groen);}
-.ds-foundation-organisatie :is(main,dialog,.zij,.ds-contacten-kop) a{color:inherit;text-underline-offset:.25em;}
+.ds-foundation-organisatie :is(main,dialog,.zij,.ds-contacten-kop) a:not(.ds-knop){color:inherit;text-underline-offset:.25em;}
 .ds-foundation-organisatie :is(.rijknop,.naarkeuze,.codepaneel,.klkies,.avkies,.sp){display:flex;flex-wrap:wrap;gap:var(--ds-ruimte-3);align-items:center;margin-block:var(--ds-ruimte-4);}
 .ds-foundation-organisatie .code{font-size:1.3rem;letter-spacing:.08em;overflow-wrap:anywhere;}
 .ds-foundation-organisatie .deelcode{padding:var(--ds-ruimte-4);border-inline-start:1px solid var(--ds-detail-blauw);overflow-wrap:anywhere;}

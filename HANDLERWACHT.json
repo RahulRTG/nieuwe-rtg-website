@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-30T03:49:19.388Z",
-  "commit": "efa6966404",
+  "op": "2026-12-30T04:56:17.933Z",
+  "commit": "471820ccb8",
   "boomVuil": false,
-  "boomAnders": 5,
+  "boomAnders": 8,
   "instrument": "scripts/handlerwacht.js",
   "node": "v26.15.1",
   "invoer": {
@@ -395,6 +395,7 @@
     "server/db/verzoekwikkel.js",
     "server/db/volgorde.js",
     "server/db/voorcheck.js",
+    "server/db/vorigeronde.js",
     "server/db/vroegestap.js",
     "server/dkim.js",
     "server/effectbon-classificatie.js",

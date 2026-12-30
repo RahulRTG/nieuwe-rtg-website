@@ -18,6 +18,7 @@ const AFGEROND = {
   boeking: ['afgerond'],
   reservering: ['geweest'],
   verblijf: ['uitgecheckt'],
+  vracht: ['afgeleverd', 'retour'],
   // 'thuis': de reiziger is terug (reisbureau-nazorg.js weerThuis)
   reis: ['geboekt', 'afgerond', 'thuis'],
   // de Mall: boerderij en eigen merk, de groothandel, en thuisbezorgd door een boutiek

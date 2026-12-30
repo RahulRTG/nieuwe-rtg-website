@@ -78,6 +78,12 @@ const LEZERS = {
     wat: 'maakt een transferrit bij een ticket, sluit bestaande ritreferenties uit en weigert een tweede op dezelfde ticketRef',
     naOmzetting: 'idem; let op de ticketRef-controle, die kent de opdrachtwereld niet' },
 
+  'server/kern/mobiliteit/opslag.js': { soort: 'stand',
+    wat: 'kijkt of de app-rit achter een opdracht na een half uur nog onbetaald is, zodat hij van het bord verdwijnt',
+    naOmzetting: 'leest de betaalstand van de opdracht zelf' },
+  'server/kern/slotannulering.js': { soort: 'stand',
+    wat: 'zoekt de transferrit bij een geannuleerd kaartje, geeft hem terug en zet hem op geweigerd',
+    naOmzetting: 'de opdracht krijgt de stand al via de appbrug; de rit-rij vervalt mee' },
   'server/kern/live.js': { soort: 'stand',
     wat: 'de lopende rit van een lid: status, chauffeur, voertuig, betaald',
     naOmzetting: 'na het besluit: de opdracht draagt dit rijker (tien standen, uitzonderingen). Nu niet -- een lid met een bestemmingsloze rit zou zijn taxi niet meer zien staan' },

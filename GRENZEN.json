@@ -1217,6 +1217,7 @@
       "verbond",
       "voorspel",
       "vraagRitVoor",
+      "vrachtOntvangerVergeet",
       "wachtlijstAf",
       "wachtlijstVan",
       "wachtlijstZet",
@@ -1243,7 +1244,9 @@
       "status"
     ],
     "mobiliteit": [
+      "appbrug",
       "bestemmingsaanbod",
+      "ervaringLid",
       "mobiliteitKantoor",
       "mobiliteitLid",
       "mobiliteitReis",

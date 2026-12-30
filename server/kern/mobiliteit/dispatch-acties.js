@@ -16,6 +16,7 @@ module.exports = (ctx) => {
     const o = opdrachtMet(schoon(body.ref, 30));
     if (!o) return { status: 404, error: 'Opdracht niet gevonden.' };
     if (o.vervoerder && o.vervoerder !== vervoerder) return { status: 403, error: 'Deze opdracht hoort bij een andere vervoerder.' };
+    if (ctx.ritVerlopen(o)) return { status: 409, error: 'Deze aanvraag is verlopen. De reiziger krijgt daar bericht van.' };
     if (o.boeking !== 'direct' && !body.bevestigd)
       return { status: 409, error: 'Dit vervoer gaat op aanvraag: bevestig eerst met de exploitant.', bevestigingNodig: true };
 
@@ -81,13 +82,17 @@ module.exports = (ctx) => {
     const naar = schoon(body.naar, 20);
     const partner = (opslag.vreemd.leveranciers() || []).find(s => s.code === naar);
     if (!partner) return { status: 404, error: 'Onbekende partnervervoerder.' };
-    if (['voltooid', 'afgerekend', 'geannuleerd'].includes(o.status))
+    if (['voltooid', 'afgerekend', 'geannuleerd', 'no-show'].includes(o.status))
       return { status: 409, error: 'Een afgeronde rit boek je niet meer over.' };
+    if (naar === vervoerder) return { status: 409, error: 'Deze rit staat al bij uw zaak.' };
+    const wasToegezegd = ['geaccepteerd', 'onderweg', 'aangekomen'].includes(o.status);
     o.overgeboekt = (o.overgeboekt || []).concat([{ van: vervoerder, naar, at: nu(), door: actor }]);
     o.vervoerder = naar; o.voertuig = null; o.chauffeur = null;
     o.gebeurtenissen = (o.gebeurtenissen || []).concat([{ soort: 'ride.transferred', at: nu(), door: actor, naar }]);
-    if (['geaccepteerd', 'onderweg', 'aangekomen'].includes(o.status)) o.status = 'aangeboden';
+    if (wasToegezegd) o.status = 'aangeboden';
     save();
+    ctx.vervoerderHoort(naar, 'Rit naar u overgeboekt', o.ref + ': ' + ctx.ritRoute(o) + '. Hij staat open op uw bord.');
+    if (wasToegezegd) ctx.reizigerHoort(o, 'aangeboden', 'Uw rit gaat over naar een andere vervoerder. U hoort het zodra die een chauffeur bevestigt.');
     logActivity(vervoerder, actor, 'boekte ' + o.ref + ' over naar ' + partner.name);
     sseToOffice('sync', { scope: 'mobiliteit' });
     return { ok: true, opdracht: opdrachtBeeld(o, true) };
@@ -119,5 +124,24 @@ module.exports = (ctx) => {
     return { ok: true, ref: o.ref, status: o.status, gebeurtenissen: o.gebeurtenissen || [], overgeboekt: o.overgeboekt || [] };
   }
 
-  return { dispatchWijsToe, dispatchOverboek, dispatchTelefoonboeking, dispatchSpoor };
+  /* De vervoerder zegt af. Zonder deze knop bleef een rit die hij niet kan rijden
+     op zijn bord staan, met een reiziger die op de stoep wacht. */
+  function dispatchZegAf(vervoerder, actor, body = {}) {
+    const o = opdrachtMet(schoon(body.ref, 30));
+    if (!o) return { status: 404, error: 'Opdracht niet gevonden.' };
+    if (o.vervoerder !== vervoerder) return { status: 403, error: 'Deze opdracht hoort bij een andere vervoerder.' };
+    if (o.status === 'geannuleerd') return { ok: true, herhaald: true, opdracht: opdrachtBeeld(o, true) };
+    if (o.uitApp) return { status: 409, error: 'Weiger deze rit bij Ritten in uw zaak-app. Is hij betaald, dan krijgt het lid daar zijn geld terug.' };
+    if (!['aangevraagd', 'geprijsd', 'aangeboden', 'geaccepteerd', 'onderweg', 'aangekomen', 'vervangend-voertuig'].includes(o.status))
+      return { status: 409, error: 'Een rit die al rijdt of klaar is, zegt u niet meer af.' };
+    const reden = schoon(body.reden, 200);
+    if (!reden) return { status: 400, error: 'Schrijf op waarom u afzegt. De reiziger leest dit.' };
+    const r = opdrachtNaar(o.ref, 'geannuleerd', 'vervoerder', { reden,
+      bericht: 'De vervoerder zegt uw rit van ' + ctx.ritRoute(o) + ' af: ' + reden + '. U betaalt niets. U kunt de rit opnieuw aanvragen.' });
+    if (r.error) return r;
+    logActivity(vervoerder, actor, 'zegde rit ' + o.ref + ' af');
+    return r;
+  }
+
+  return { dispatchZegAf, dispatchWijsToe, dispatchOverboek, dispatchTelefoonboeking, dispatchSpoor };
 };

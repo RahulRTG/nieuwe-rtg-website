@@ -9,7 +9,7 @@ const { canoniek } = require('../lib/dubbeltik');
 const MAX_BEWIJZEN = 100;
 
 module.exports = ({ crypto, nu, metKaart, zaakIn, zoek, toon, meld, schoon,
-  internationaal, etappeTekst }) => {
+  internationaal, etappeTekst, naarOntvanger }) => {
   const hash = tekst => crypto.createHash('sha256').update(String(tekst || '')).digest('hex');
   const sleutel = idem => {
     const s = String(idem || '').trim();
@@ -36,17 +36,25 @@ module.exports = ({ crypto, nu, metKaart, zaakIn, zoek, toon, meld, schoon,
   }
 
   function voer(code, id, soort, idem, invoer, werk) {
-    return metKaart(kaart => {
+    /* Het bericht aan de ontvanger gaat pas na het vastleggen de deur uit, en bij een
+       herhaalde opdracht niet nog eens. Wat een mens intikte staat er niet in. */
+    let bericht = null;
+    const belNa = r => { naarOntvanger(bericht); return r; };
+    const uit = metKaart(kaart => {
+      bericht = null;
       const z = zoek(kaart, code, id);
       if (!z) return { status:404, error:'Zending niet gevonden.' };
       const poort = begin(z, soort, idem, invoer);
       if (poort.fout) return poort.fout;
       if (poort.herhaald) return { ok:true, herhaald:true, zending:toon(z, null, code) };
+      const wie = z.ontvanger && z.ontvanger.key;
       const fout = werk(z);
       if (fout) return fout;
       voltooi(z, poort.bewijs);
+      bericht = { key:wie, ref:z.ref, tekst: soort === 'melding' ? 'De vervoerder schreef een nieuwe melding bij uw zending.' : z.gebeurtenissen[0].tekst };
       return { ok:true, zending:toon(z, null, code) };
     });
+    return uit && typeof uit.then === 'function' ? uit.then(belNa) : belNa(uit);
   }
 
   const etappeKlaar = (code, id, idem) => voer(code, id, 'etappe-klaar', idem, { id }, z => {
@@ -80,5 +88,5 @@ module.exports = ({ crypto, nu, metKaart, zaakIn, zoek, toon, meld, schoon,
     return voer(code, id, 'melding', idem, { id, tekst:t }, z => { meld(z, t); return null; });
   }
 
-  return { etappeKlaar, douaneVrij, afleveren, melding };
+  return { etappeKlaar, douaneVrij, afleveren, melding, voer };
 };

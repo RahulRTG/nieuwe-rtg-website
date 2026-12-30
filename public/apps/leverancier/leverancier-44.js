@@ -7,7 +7,7 @@
     if (z.status==='onderweg') acties += '<button data-vret="'+z.id+'" class="s-7o62ce">'+T('vr.etklaar','Etappe klaar')+'</button>';
     if (z.status==='douane') acties += '<button data-vrdouane="'+z.id+'" class="s-7o62ce">'+T('vr.douane','Douane heeft ingeklaard')+'</button>';
     if (z.status==='aangekomen') acties += '<button data-vraf="'+z.id+'" class="s-7o62ce">'+T('vr.afleveren','Afleveren')+'</button>';
-    if (z.status!=='afgeleverd') acties += '<button data-vrmeld="'+z.id+'" class="s-1gth2jo">'+T('vr.melding','Melding')+'</button>';
+    if (z.status!=='afgeleverd' && z.status!=='retour') acties += '<button data-vrmeld="'+z.id+'" class="s-1gth2jo">'+T('vr.melding','Melding')+'</button>';
     acties += '<button data-vrcode="'+z.id+'" data-vrcode-actief="'+(actief?'1':'0')+'" class="obtn">'+(actief?T('vr.codevernieuw','Nieuwe volgcode'):T('vr.codeuitgeven','Volgcode uitgeven'))+'</button>';
     if (actief) acties += '<button data-vrcode-weg="'+z.id+'" class="obtn warn">'+T('vr.codeintrek','Volgcode intrekken')+'</button>';
     return '<div class="' + (z.status==='afgeleverd' ? 's-1aizwhk' : 's-18tbc4') + '">'+
@@ -17,6 +17,7 @@
       '<div class="sub">'+esc(z.van.plaats)+' ('+esc(z.van.land)+') → '+esc(z.naar.plaats)+' ('+esc(z.naar.land)+') · ETA '+esc(z.eta)+'</div>'+
       vrTijdlijn(z)+
       '<div class="sub h-mt40">'+T('vr.docs','Documenten')+': '+docs+' · '+esc(codeStand)+'</div>'+
+      vrOntvanger(z)+
       (z.gebeurtenissen.length ? '<details class="h-mt35"><summary class="sub" style="cursor:pointer;">'+T('vr.logboek','Logboek')+' ('+z.gebeurtenissen.length+')</summary>'+
         z.gebeurtenissen.map(g=>'<div class="sub">'+new Date(g.at).toLocaleString('nl-NL')+' · '+esc(g.tekst)+'</div>').join('')+'</details>' : '')+
       (acties ? '<div class="s-1e47xc3">'+acties+'</div>' : '')+'</div>';
@@ -46,11 +47,13 @@
       '<button id="vrBoek" class="s-ytc7pj">'+T('vr.boek','Zending boeken')+'</button></div></div>';
 
     // de zendingen zelf: lopend eerst, afgeleverd inklapbaar
-    const lopend = d.zendingen.filter(z=>z.status!=='afgeleverd'), af = d.zendingen.filter(z=>z.status==='afgeleverd');
+    const klaar = z => (z.status==='afgeleverd' || z.status==='retour') && !vrSchadeOpen(z);   // een open melding blijft in beeld
+    const lopend = d.zendingen.filter(z=>!klaar(z)), af = d.zendingen.filter(klaar);
     h += '<div class="st-sec h-mt100">'+T('vr.lopend','Lopende zendingen')+'</div>';
     h += lopend.length ? lopend.map(vrKaart).join('') : '<p class="sub">'+T('vr.geen','Geen lopende zendingen.')+'</p>';
-    if (af.length) h += '<details class="h-mt60"><summary class="sub" style="cursor:pointer;">'+T('vr.afgeleverd','Afgeleverd')+' ('+af.length+')</summary>'+af.map(vrKaart).join('')+'</details>';
+    if (af.length) h += '<details class="h-mt60"><summary class="sub" style="cursor:pointer;">'+T('vr.afgerond','Afgerond')+' ('+af.length+')</summary>'+af.map(vrKaart).join('')+'</details>';
     el.innerHTML = h;
+    vrOntvangerBind(el);
 
     // de etappe-bouwer onthoudt wat er al getypt is voordat hij opnieuw tekent
     const leesEtappes = () => {

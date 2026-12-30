@@ -151,7 +151,7 @@
     const doel = sectorVan(sup);
     if (!doel || SECTOR === doel) return false;
 /* de sectorwissel en de tabbladen per sector */
-    location.replace(location.pathname + '?sector=' + doel + (KAMERS[location.hash] ? location.hash : ''));
+    location.replace(location.pathname + '?sector=' + doel + (KAMERS[location.hash] || /^#tab=[a-z]+$/.test(location.hash) ? location.hash : ''));
     return true;
   }
 
@@ -5798,7 +5798,7 @@
     const laag = document.createElement('div'); laag.id = 'vrCodeEenmalig';
     laag.className = 'vr-code-laag';
     laag.innerHTML = '<div class="vr-code-kaart" role="dialog" aria-modal="true" aria-labelledby="vrCodeKop">'+
-      '<b id="vrCodeKop">'+esc(kop)+'</b><p class="sub">'+T('vr.codeonce','Kopieer deze klantcode nu. RTG bewaart haar niet leesbaar en toont haar later niet opnieuw.')+'</p>'+
+      '<b id="vrCodeKop">'+esc(kop)+'</b><p class="sub">'+T('vr.codeonce','Kopieer deze klantcode nu. RTG bewaart haar niet leesbaar en toont haar later niet opnieuw. De klant vult haar in op Mijn bestellingen, bij Zendingen.')+'</p>'+
       '<input id="vrVerseCode" class="st-in" readonly autocomplete="off" spellcheck="false">'+
       '<div class="vr-code-acties"><button class="obtn primary" data-vrcode-copy>'+T('vr.kopieer','Kopieer')+'</button><button class="obtn" data-vrcode-dicht>'+T('vr.sluit','Sluit')+'</button></div></div>';
     document.body.appendChild(laag);
@@ -5823,7 +5823,7 @@
     weg:         { label:'Weg' },
     spoor:       { label:'Spoor' }
   };
-  const VR_STATUS = { onderweg:'onderweg', douane:'bij de douane', aangekomen:'aangekomen', afgeleverd:'afgeleverd' };
+  const VR_STATUS = { onderweg:'onderweg', douane:'bij de douane', aangekomen:'aangekomen', afgeleverd:'afgeleverd', geweigerd:'geweigerd', retour:'terug naar afzender' };
   let vrEtappes = [{ modaliteit:'weg', van:'', naar:'' }];
 
   function vrModOpties(gekozen){
@@ -5839,6 +5839,37 @@
       '</div>').join('');
   }
 /* De vrachtkaart met etappetijdlijn, documenten en klantcode-acties. */
+  /* WAT DE ONTVANGER MELDDE en het antwoord erop (kern/vracht-ontvanger.js). De ontvanger
+     leest elke tekst; de knop waarop u drukt is de keus. */
+  const vrConcept = {};   // wat er getypt is, blijft staan als het bord opnieuw tekent
+  function vrAntwoordVorm(z, uitleg, knoppen){
+    return '<form data-vrant="'+z.id+'" class="h-mt50"><label class="sub">'+uitleg+'<textarea class="st-in" rows="2" maxlength="600" required>'+esc(vrConcept[z.id]||'')+'</textarea></label>'+
+      '<div class="row-gap h-mt40">'+knoppen.map(k=>'<button class="obtn'+(k[2]||'')+'" type="submit" value="'+k[0]+'">'+k[1]+'</button>').join('')+'</div></form>';
+  }
+  const vrSchadeOpen = z => (z.schade||[]).some(s=>!s.antwoord);
+  function vrOntvanger(z){
+    const w = z.weigering, sch = z.schade || [];
+    return (z.ontvanger ? '<div class="sub h-mt40">'+T('vr.volgt','Ontvanger met account')+': <b>'+esc(z.ontvanger.codenaam)+'</b>'+
+        (w || sch.length ? '' : ' <button class="obtn" data-vrlos="'+z.id+'">'+T('vr.los','Loskoppelen')+'</button>')+'</div>' : '')+
+      (w ? '<div class="sub h-mt40"><b>'+T('vr.geweigerd','Geweigerd')+':</b> '+esc(w.reden)+(w.antwoord ? '<br><b>'+T('vr.uwantwoord','Uw antwoord')+':</b> '+esc(w.antwoord) : '')+'</div>' : '')+
+      sch.map(s=>'<div class="sub h-mt40"><b>'+T('vr.schade','Schade gemeld')+':</b> '+esc(s.tekst)+(s.antwoord ? '<br><b>'+T('vr.uwantwoord','Uw antwoord')+':</b> '+esc(s.antwoord) : '')+'</div>').join('')+
+      (z.status==='geweigerd' ? vrAntwoordVorm(z, T('vr.antweiger','Uw antwoord aan de ontvanger'), [['opnieuw',T('vr.opnieuw','Opnieuw aanbieden'),' primary'],['retour',T('vr.retour','Terug naar afzender')]]) : '')+
+      (vrSchadeOpen(z) ? vrAntwoordVorm(z, T('vr.antschade','Uw antwoord op de schademelding'), [['schade',T('vr.stuur','Antwoord versturen'),' primary']]) : '')+
+      (z.status==='aangekomen' ? '<details class="h-mt40"><summary class="sub">'+T('vr.aandedeur','Ontvanger neemt het niet aan')+'</summary>'+vrAntwoordVorm(z, T('vr.waaromniet','Waarom niet?'), [['weigering',T('vr.legvast','Weigering vastleggen')]])+'</details>' : '');
+  }
+  function vrOntvangerBind(el){
+    const doe = async (id, wat, tekst) => {
+      try { await API.call('/supplier/vracht/antwoord', { id, wat, tekst, idem:RTGIdem('vracht-antwoord') }); delete vrConcept[id]; toast(T('vr.vast','Vastgelegd.')); renderVracht(); } catch(e){ toast(e.message); }
+    };
+    el.querySelectorAll('[data-vrant] textarea').forEach(t => t.addEventListener('input', () => { vrConcept[t.form.dataset.vrant] = t.value; }));
+    el.querySelectorAll('[data-vrant]').forEach(f => f.addEventListener('submit', async e => {
+      e.preventDefault();
+      const knoppen = f.querySelectorAll('button'); knoppen.forEach(k => { k.disabled = true; });
+      await doe(f.dataset.vrant, e.submitter.value, f.querySelector('textarea').value.trim());
+      knoppen.forEach(k => { k.disabled = false; });
+    }));
+    el.querySelectorAll('[data-vrlos]').forEach(b => b.addEventListener('click', () => doe(b.dataset.vrlos, 'loskoppelen')));
+  }
   function vrTijdlijn(z){
     return '<div class="vr-tijdlijn">'+z.etappes.map(e => {
       const stand = e.status==='bezig' ? ' bezig' : e.status==='klaar' ? ' klaar' : '';
@@ -5858,7 +5889,7 @@
     if (z.status==='onderweg') acties += '<button data-vret="'+z.id+'" class="s-7o62ce">'+T('vr.etklaar','Etappe klaar')+'</button>';
     if (z.status==='douane') acties += '<button data-vrdouane="'+z.id+'" class="s-7o62ce">'+T('vr.douane','Douane heeft ingeklaard')+'</button>';
     if (z.status==='aangekomen') acties += '<button data-vraf="'+z.id+'" class="s-7o62ce">'+T('vr.afleveren','Afleveren')+'</button>';
-    if (z.status!=='afgeleverd') acties += '<button data-vrmeld="'+z.id+'" class="s-1gth2jo">'+T('vr.melding','Melding')+'</button>';
+    if (z.status!=='afgeleverd' && z.status!=='retour') acties += '<button data-vrmeld="'+z.id+'" class="s-1gth2jo">'+T('vr.melding','Melding')+'</button>';
     acties += '<button data-vrcode="'+z.id+'" data-vrcode-actief="'+(actief?'1':'0')+'" class="obtn">'+(actief?T('vr.codevernieuw','Nieuwe volgcode'):T('vr.codeuitgeven','Volgcode uitgeven'))+'</button>';
     if (actief) acties += '<button data-vrcode-weg="'+z.id+'" class="obtn warn">'+T('vr.codeintrek','Volgcode intrekken')+'</button>';
     return '<div class="' + (z.status==='afgeleverd' ? 's-1aizwhk' : 's-18tbc4') + '">'+
@@ -5868,6 +5899,7 @@
       '<div class="sub">'+esc(z.van.plaats)+' ('+esc(z.van.land)+') → '+esc(z.naar.plaats)+' ('+esc(z.naar.land)+') · ETA '+esc(z.eta)+'</div>'+
       vrTijdlijn(z)+
       '<div class="sub h-mt40">'+T('vr.docs','Documenten')+': '+docs+' · '+esc(codeStand)+'</div>'+
+      vrOntvanger(z)+
       (z.gebeurtenissen.length ? '<details class="h-mt35"><summary class="sub" style="cursor:pointer;">'+T('vr.logboek','Logboek')+' ('+z.gebeurtenissen.length+')</summary>'+
         z.gebeurtenissen.map(g=>'<div class="sub">'+new Date(g.at).toLocaleString('nl-NL')+' · '+esc(g.tekst)+'</div>').join('')+'</details>' : '')+
       (acties ? '<div class="s-1e47xc3">'+acties+'</div>' : '')+'</div>';
@@ -5897,11 +5929,13 @@
       '<button id="vrBoek" class="s-ytc7pj">'+T('vr.boek','Zending boeken')+'</button></div></div>';
 
     // de zendingen zelf: lopend eerst, afgeleverd inklapbaar
-    const lopend = d.zendingen.filter(z=>z.status!=='afgeleverd'), af = d.zendingen.filter(z=>z.status==='afgeleverd');
+    const klaar = z => (z.status==='afgeleverd' || z.status==='retour') && !vrSchadeOpen(z);   // een open melding blijft in beeld
+    const lopend = d.zendingen.filter(z=>!klaar(z)), af = d.zendingen.filter(klaar);
     h += '<div class="st-sec h-mt100">'+T('vr.lopend','Lopende zendingen')+'</div>';
     h += lopend.length ? lopend.map(vrKaart).join('') : '<p class="sub">'+T('vr.geen','Geen lopende zendingen.')+'</p>';
-    if (af.length) h += '<details class="h-mt60"><summary class="sub" style="cursor:pointer;">'+T('vr.afgeleverd','Afgeleverd')+' ('+af.length+')</summary>'+af.map(vrKaart).join('')+'</details>';
+    if (af.length) h += '<details class="h-mt60"><summary class="sub" style="cursor:pointer;">'+T('vr.afgerond','Afgerond')+' ('+af.length+')</summary>'+af.map(vrKaart).join('')+'</details>';
     el.innerHTML = h;
+    vrOntvangerBind(el);
 
     // de etappe-bouwer onthoudt wat er al getypt is voordat hij opnieuw tekent
     const leesEtappes = () => {
@@ -8157,7 +8191,7 @@
   let programma = null;
   async function laadProgramma(){
     if (!has('tickets') || !API.live) return;
-    try { programma = await API.call('/supplier/programma', {}); } catch(e){ programma = { datum: '', slots: [] }; } // nooit null laten: dat zou opnieuw laden blijven aanroepen
+    try { programma = await API.call('/supplier/programma', { datum: window.RTGSlot.dag }); } catch(e){ programma = { datum: '', slots: [] }; } // nooit null laten: dat zou opnieuw laden blijven aanroepen
     renderTickets();
   }
   function renderTickets(){
@@ -8174,13 +8208,13 @@
       '<div id="tkUit" style="margin-top:0.5rem;font-size:0.82rem;color:var(--muted);"></div></div>';
     // dagprogramma
     const slots = programma.slots || [];
-    html += '<div class="card"><div class="tt-h">'+T('tk2.prog','Programma vandaag')+' \u00B7 '+programma.datum+'</div>'+
+    html += '<div class="card"><div class="tt-h">'+T('tk2.prog','Programma')+'</div><div class="field"><label for="tkDag">'+T('tk2.dag','Dag')+'</label><input type="date" id="tkDag" value="'+esc(programma.datum)+'"></div>'+
       (slots.length ? slots.map((sl, i) =>
         '<div class="mitem"><div class="r1"><span class="nm">'+sl.tijd+' \u00B7 '+esc(sl.naam)+'</span>'+
         '<span class="pr">'+sl.binnen+'/'+sl.verkocht+' '+T('tk2.binnenkort','binnen')+' \u00B7 '+sl.verkocht+'/'+sl.capaciteit+'</span></div>'+
         (sl.gasten.length ? '<div class="ds"><button class="obtn" data-tkg="'+i+'" style="padding:0.2rem 0.8rem;font-size:0.7rem;">'+T('tk2.gasten','Gastenlijst')+' ('+sl.gasten.length+')</button>'+
           '<span id="tkGast-'+i+'" style="display:none;">'+sl.gasten.map(g => '<br>'+(g.binnen?'\u2705':'\u25CB')+' '+esc(g.codename)+' \u00B7 '+g.personen+'p \u00B7 '+esc(g.ref)).join('')+'</span></div>' : '')+
-        '</div>').join('')
+        window.RTGSlot.onder(sl, { manager: canEdit, T, esc })+'</div>').join('')
       : '<div class="empty">'+T('tk2.leeg','Nog geen tijdsloten. '+(canEdit?'Voeg hieronder een activiteit toe.':''))+'</div>')+'</div>';
     // de eigen transferdienst (chauffeurs van de zaak rijden; ritten in de Ritten-tab)
     const tr = state.transfer;
@@ -8212,6 +8246,7 @@
         '<div class="field"><label>'+T('tk2.f.tijden','Tijdsloten (komma\'s)')+'</label><input id="tkTijden" placeholder="10:00, 14:00, 17:30"></div>'+
         '<button class="obtn primary" id="tkAdd">'+T('tk2.f.voeg','Toevoegen')+'</button></div>' : '')+'</div>';
     el.innerHTML = html;
+    window.RTGSlot.bind({ api: (p, b) => API.call(p, b), T, toast, slots, datum: programma.datum, teken: renderTickets, laad: laadProgramma });
     const check = document.getElementById('tkCheck');
     if (check) check.addEventListener('click', async () => {
       const uit = document.getElementById('tkUit');

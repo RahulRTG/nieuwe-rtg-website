@@ -19,8 +19,10 @@
    per kostenplaats, met de uitstoot erbij als SCHATTING (zie ./reisfactoren --
    die zegt er zelf bij hoe hij eraan komt). */
 
+const { opRekening } = require('./ritgeld');
+
 module.exports = (ctx) => {
-  const { db, save, schoon, nu, notify, findSupplier, opdrachtMet, opdrachtBeeld,
+  const { save, schoon, nu, findSupplier, opdrachtMet, opdrachtBeeld,
     opdrachtAnnuleer, co2Van, sseToOffice, beleidToets, werktBij, opslag } = ctx;
 
   const zakelijkeOpdrachten = org => (opslag.bak('mobOpdrachten') || [])
@@ -54,7 +56,7 @@ module.exports = (ctx) => {
      is de personeelsnaam die hij al kent. */
   function zakelijkWacht(org) {
     const uit = zakelijkeOpdrachten(org)
-      .filter(o => o.goedkeuring && o.goedkeuring.status === 'wacht')
+      .filter(o => o.goedkeuring && o.goedkeuring.status === 'wacht' && o.status !== 'geannuleerd')
       .map(o => ({ ref: o.ref, van: o.van, naar: o.naar, prijs: o.prijs, km: o.km,
         ritsoort: o.ritsoort, kostenplaats: o.kostenplaats || null,
         medewerker: o.medewerkerNaam || o.reizigerCodenaam,
@@ -72,7 +74,7 @@ module.exports = (ctx) => {
     const o = opdrachtMet(schoon(body.ref, 30));
     if (!o) return { status: 404, error: 'Opdracht niet gevonden.' };
     if (o.organisatie !== code) return { status: 403, error: 'Deze rit staat niet op uw organisatie.' };
-    if (!o.goedkeuring || o.goedkeuring.status !== 'wacht')
+    if (!o.goedkeuring || o.goedkeuring.status !== 'wacht' || o.status === 'geannuleerd')
       return { status: 409, error: 'Deze rit wacht niet (meer) op een besluit.' };
 
     const akkoord = !!body.akkoord;
@@ -89,9 +91,8 @@ module.exports = (ctx) => {
       opdrachtAnnuleer(o.ref, 'werkgever', 'niet goedgekeurd: ' +
         (o.goedkeuring.toelichting || 'geen toelichting'));
     }
-    if (o.reiziger) notify(o.reiziger, { icon: 'auto', title: 'RTG Vervoer',
-      body: akkoord ? 'Uw zakelijke rit is goedgekeurd.' : 'Uw zakelijke rit is niet goedgekeurd.',
-      scope: 'mobiliteit' });
+    ctx.reizigerHoort(o, null, akkoord ? 'Uw zakelijke rit is goedgekeurd. Wij zoeken een chauffeur.' : 'Uw zakelijke rit is niet goedgekeurd.');
+    if (akkoord) ctx.nieuweRitGemeld(o);
     sseToOffice('sync', { scope: 'mobiliteit' });
     return { ok: true, opdracht: opdrachtBeeld(opdrachtMet(o.ref), true),
       uitleg: akkoord ? 'De rit is vrijgegeven en staat nu op het planbord.'
@@ -129,7 +130,7 @@ module.exports = (ctx) => {
     return { ok: true, organisatie: code, naam: zaak ? zaak.name : code, maand,
       totaal: tel(gereden),
       geannuleerd: tel(ritten.filter(o => o.status === 'geannuleerd')),
-      wachtend: ritten.filter(o => o.goedkeuring && o.goedkeuring.status === 'wacht').length,
+      wachtend: ritten.filter(o => o.goedkeuring && o.goedkeuring.status === 'wacht' && o.status !== 'geannuleerd').length,
       geweigerd: ritten.filter(o => o.goedkeuring && o.goedkeuring.status === 'geweigerd').length,
       perKostenplaats: Object.entries(perKostenplaats)
         .map(([k, v]) => Object.assign({ kostenplaats: k }, tel(v)))
@@ -139,7 +140,7 @@ module.exports = (ctx) => {
         .sort((a, b) => b.centen - a.centen),
       ritten: gereden.slice(0, 200).map(o => ({ ref: o.ref, gemaakt: o.gemaakt,
         van: o.van.label, naar: o.naar.label, km: o.km, prijs: o.prijs,
-        kostenplaats: o.kostenplaats || null, status: o.status,
+        kostenplaats: o.kostenplaats || null, status: o.status, opRekening: opRekening(o), factuur: ctx.ritFactuurStand(o),
         medewerker: o.medewerkerNaam || o.reizigerCodenaam })),
       co2Uitleg: 'De uitstoot is een schatting op basis van indicatieve gemiddelden per reizigerskilometer, ' +
         'geen meting aan het voertuig.' };

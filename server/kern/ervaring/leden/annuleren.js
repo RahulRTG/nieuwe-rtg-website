@@ -61,9 +61,11 @@ module.exports = (ctx) => {
       notifySupplier(r.supplierCode, { icon: 'betalen', title: 'Rit geannuleerd', body: r.customerCodename + ' annuleerde ' + r.ref + (wasBetaald ? ' (€ ' + r.quote + ' retour)' : '') });
       sseToSupplier(r.supplierCode, 'sync', { scope: 'orders' });
       sseToOffice('sync', { scope: 'orders' });
-      return { ok: true, terugbetaald: wasBetaald ? r.quote : 0 };
+      return { ok: true, terugbetaald: wasBetaald ? r.quote : 0, opdrachtRef: r.opdrachtRef || null };
     }
     if (soort === 'boeking') return annuleerBoeking(sess, ref, opties);
+    // alleen de zaak: het slot of event gaat niet door, dus wie wachtte hoeft niet langer te wachten
+    if (soort === 'wachtlijst' && opties && opties.zaak) return wachtlijst.wachtlijstVervalt(ref);
     return { status: 400, error: 'Onbekend soort (order, ride of boeking).' };
   }
 

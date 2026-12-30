@@ -219,6 +219,9 @@ const LEZERS = {
   'server/kern/ervaring/leden/boeking-annuleren.js': { collectie: 'boekingen', soort: 'grendel', stand: 'wacht',
     wat: 'bepaalt of de annulering geld terug moet geven en wacht op de bevestigde terugontvangst',
     tedoen: 'zet paid na bevestigde terugbetaling nog op false; omzetting vereist een eigen refunded-grendel voor de terugweg, met behoud van claim en ontvangstcontrole' },
+  'server/kern/slotannulering.js': { collectie: 'boekingen', soort: 'grendel', stand: 'wacht',
+    wat: 'de organisator zegt een tijdslot af: telt wat er betaald is, geeft elk kaartje terug via boeking-annuleren en de transferrit via dezelfde terugweg',
+    tedoen: 'zet `paid` van de transferrit na de terugbetaling nog op false, zoals de weigering door de vervoerder; gaat mee als rides om gaan' },
   'server/kern/reisoverzicht.js': { collectie: 'boekingen', soort: 'toont', stand: 'wacht',
     wat: 'toont het betaalde bedrag van de eigen boekingen in het reisoverzicht',
     tedoen: 'leest paid zonder refunded; na omzetting mag een teruggestorte boeking niet als nog betaald worden getoond' },
@@ -311,6 +314,7 @@ const LEZERS = {
 /* Plekken die `paid` noemen zonder er een betaalstand uit te lezen. Ze staan
    hier zodat de telling klopt en niemand ze aanziet voor werk. */
 const GEEN_LEZER = {
+  'public/apps/app-main/app-main-230.js': 'toont "Goedkoper gezien?" alleen op een betaalde bon zonder teruggave; het leest `refunded` al mee en rekent niets',
   'server/kern/mall/bestellingen.js': 'de mall heeft een eigen bestelwereld met een eigen betaalstand; niet db.data.orders',
   'server/kern/mall/bestelbronnen.js': 'toont `ride.paid` van een rit in het Mall-overzicht, alleen lezen; een rit wist zijn betaalstand bij teruggave, dus "betaald" klopt hier vanzelf',
   'public/apps/app-main/app-main-48.js': 'leest `delen[].paid` van een GESPLITSTE rekening (/splitsen/mijn) -- een eigen betaalstand, geen bestelling',

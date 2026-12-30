@@ -17,10 +17,6 @@
    kreeg was een melding over de SSE-stroom; was die verbinding weg, dan was de
    rit alleen nog te bereiken door de ref te kennen.
 
-   Pijnlijk detail: de kop van ./dispatch.js belooft dat een telefoonboeking
-   "dezelfde keten" krijgt als een app-rit. Die belofte klopt omgekeerd -- het
-   was de app-rit die het bord nooit haalde.
-
    HET BESLUIT: DE OPDRACHT WORDT DE WAARHEID. Een app-rit komt binnen als
    vervoersopdracht; de rij in `rides` blijft bestaan voor de plekken die haar
    lezen (scripts/ritmigratie.js deelt ze in) en draagt voortaan `opdrachtRef`.
@@ -46,12 +42,9 @@
       (geprijsd, aangeboden, geaccepteerd) en `aan-boord` -> `afgerond` twee
       (rijdt, voltooid).
 
-      Geen kunstgrepen: bij een app-rit staat de prijs meteen vast en is hij
-      meteen aangeboden aan die ene vervoerder -- de gebeurtenissen zijn echt
-      gebeurd, alleen niet apart zichtbaar in de grovere ritketen. De brug loopt
-      de kortste weg door de HOOFDketen; uitzonderingsstanden (incident,
-      no-show, betaalprobleem) doen niet mee, want die zijn nooit een tussenstap
-      maar een besluit.
+      Bij een app-rit staat de prijs meteen vast en is hij meteen aangeboden aan
+      die ene vervoerder. De brug loopt de kortste weg door de HOOFDketen;
+      uitzonderingsstanden zijn nooit een tussenstap maar een besluit.
 
    2. DE STANDEN WORDEN VERTAALD EN NIET GELIJKGETROKKEN. De twee ketens delen
       vier standen letterlijk en twee onder een andere naam. Het gevaarlijke
@@ -156,7 +149,7 @@ module.exports = ({ opdrachtMaak, opdrachtMet, opdrachtNaar, keten }) => {
       const v = lijfVan(ride, body, vanaf, magZonderDoel);
       if (v.error) return { ok: false, reden: v.error };
       uit = opdrachtMaak({ soort: 'lid', key: session.key, session, groep: session.tier,
-        org: null, stad: null }, v.lijf);
+        org: null, stad: null, appRit: ride.ref }, v.lijf);
     } catch (e) {
       return { ok: false, reden: 'de opdrachtlaag gaf een fout: ' + (e && e.message || e) };
     }
@@ -167,17 +160,16 @@ module.exports = ({ opdrachtMaak, opdrachtMet, opdrachtNaar, keten }) => {
   }
 
   /* De stand van een rit doorzetten naar zijn opdracht. Stil overslaan waar er
-     geen opdracht is (zie punt 1) en waar de stand niet vertaalbaar is --
-     `geweigerd` bijvoorbeeld heeft in de opdrachtketen een eigen weg
-     (annuleren) en hoort niet stilzwijgend op een keten-stand te belanden. */
+     geen opdracht is (zie punt 1) en waar de stand niet vertaalbaar is. */
   function standDoor(ride, nieuweStand) {
     if (!ride || !ride.opdrachtRef) return { ok: false, reden: 'deze rit heeft geen opdracht' };
-    const doel = STAND_NAAR_OPDRACHT[String(nieuweStand || '')];
+    const doel = String(nieuweStand) === 'geweigerd' ? 'geannuleerd' : STAND_NAAR_OPDRACHT[String(nieuweStand || '')];
     if (!doel) return { ok: false, reden: 'stand "' + nieuweStand + '" heeft geen tegenhanger in de opdrachtketen' };
     const o = opdrachtMet ? opdrachtMet(ride.opdrachtRef) : null;
     if (!o) return { ok: false, reden: 'de opdracht bestaat niet meer' };
     if (o.status === doel) return { ok: true, stand: doel, stappen: [] };
-    const pad = padNaar(o.status, doel);
+    // geweigerd door de zaak of geannuleerd door het lid: anders bleef hij op het bord staan
+    const pad = doel === 'geannuleerd' ? [doel] : padNaar(o.status, doel);
     if (!pad) return { ok: false, reden: 'geen weg door de opdrachtketen van "' + o.status + '" naar "' + doel + '"' };
     const gezet = [];
     try {

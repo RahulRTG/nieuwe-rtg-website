@@ -1,7 +1,8 @@
 /* Het ritbeeld met een expliciet onderscheid tussen lijstgegevens en
    volledige veiligheidsdetails. Boeking en dispatch blijven bij hun eigenaren. */
 'use strict';
-module.exports = ({ ontvangstBeeld }) => {
+const { betaalBeeld } = require('./ritgeld');
+module.exports = ({ ontvangstBeeld, verlopen }) => {
   /* Wat de reiziger en de dispatcher zien. `vol` geeft de chauffeurs- en
      veiligheidsgegevens erbij; die horen niet in een lijstweergave. */
   function opdrachtBeeld(o, vol) {
@@ -16,6 +17,7 @@ module.exports = ({ ontvangstBeeld }) => {
       km: o.km, minuten: o.minuten, prijs: o.prijs, tarief: o.tarief,
       status: o.status, gemaakt: o.gemaakt, stad: o.stad, notitie: o.notitie,
       annulering: o.annulering, afgerekend: o.afgerekend || null,
+      betaling: betaalBeeld(o), verlopen: o.verlopen ? o.verlopen.reden : (verlopen(o) ? 'geen-chauffeur' : null),
       // wat de chauffeur meldde en wat de reiziger bevestigde, naast elkaar (./ontvangst.js)
       ontvangst: ontvangstBeeld(o) };
     if (vol) { b.veiligheid = o.veiligheid; b.gebeurtenissen = o.gebeurtenissen || []; }

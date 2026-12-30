@@ -1337,6 +1337,9 @@ jobs:
           node-version-file: '.nvmrc'
           cache: 'npm'
       - run: npm ci
+      - name: De Rust-motor en de Sentinel bouwen
+        working-directory: motor
+        run: cargo build --release --locked
       - name: Schakel tijdelijk onbereikbare Microsoft apt-bron uit
         shell: bash
         run: |

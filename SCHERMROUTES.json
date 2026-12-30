@@ -3,16 +3,13 @@
  "uitleg": "Welk bestand in public/ noemt welk API-pad. Gelezen met de lexer (dus zonder commentaar) zodat ook de bundeldelen meetellen, die niet parsen. De bewering per vondst is \"dit bestand noemt dit pad\" -- niet \"roept het aan\".",
  "stempel": {
   "op": "2026-12-30",
-  "commit": "e6e524767",
+  "commit": "f47b8fcb9",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
-   "boomVuil": true,
+   "boomVuil": false,
    "ongecommitteInvoer": [
-    "public/apps/kantoor-geld/factuur.js",
-    "public/apps/kantoor-geld/overig.js",
-    "public/apps/kantoor-stad/handelingen-bestuur.js",
-    "public/apps/kantoor-stad/handelingen.js"
+    "ROUTEBRON.json"
    ],
    "bestanden": [
     "ROUTEBRON.json",
@@ -2376,9 +2373,7 @@
     }
    ],
    "omgevingGekopieerd": false,
-   "omgeving": [
-    "SANDBOX_NODE_STARTUP"
-   ],
+   "omgeving": [],
    "onwaarneembaar": [],
    "nodeHoofdversie": 22
   }
@@ -2387,8 +2382,8 @@
  "gemetenTegen": {
   "register": "ROUTEBRON.json",
   "stempel": {
-   "op": "2026-12-30T13:04:53.779Z",
-   "commit": "a5d7af54f",
+   "op": "2026-12-30T13:30:45.413Z",
+   "commit": "f47b8fcb9",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,

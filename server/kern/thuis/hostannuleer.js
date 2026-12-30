@@ -2,13 +2,13 @@
 /* RTG Thuis, deel "de verhuurder": een bevestigd verblijf afzeggen, een verblijf
    afsluiten waarvan de gast het inchecken vergat, en het einde van een aanvraag waar
    niemand op antwoordt. Een vervallen aanvraag is een afgewezen aanvraag: de kalender
-   is dan weer vrij (../thuis/index.js, `vrij`). Er is niets betaald, dus er gaat hier
-   ook geen geld terug. */
+   is dan weer vrij (../thuis/index.js, `vrij`). Zegt de verhuurder een betaald verblijf
+   af, dan krijgt de gast eerst alles terug (./geldvrij.js) en verandert daarna de stand. */
 const { datumIn } = require('../tijdzone');
 const REACTIE_DAGEN = 7, DAG = 86400000;
 
 module.exports = (ctx) => {
-  const { save, schoon, boekingen, huizen, magBeheren } = ctx;
+  const { geld, save, schoon, boekingen, huizen, magBeheren } = ctx;
   const huisklok = require('../../lib/klok').nu;
   const vanHost = (codenaam, ref) => { const b = boekingen().find(x => x.ref === String(ref || '')); return b && magBeheren(huizen()[b.huisId], codenaam) ? b : null; };
 
@@ -16,10 +16,12 @@ module.exports = (ctx) => {
     const b = vanHost(codenaam, ref);
     if (!b) return { status: 404, error: 'Deze boeking is er niet.' };
     if (b.status === 'geannuleerd' && b.doorHost) return { ok: true, herhaald: true, boeking: ctx.thuisHostZicht(b) };
-    if (b.status !== 'bevestigd') return { status: 409, error: 'Alleen een bevestigd verblijf dat nog niet begon kun je annuleren.' };
+    if (b.status !== 'bevestigd' && b.status !== geld.OPEN) return { status: 409, error: 'Alleen een bevestigd verblijf dat nog niet begon kun je annuleren.' };
     const waarom = schoon(reden, 200);
     if (!waarom || waarom.length < 3) return { status: 400, error: 'Schrijf kort waarom; de gast leest dit.' };
-    Object.assign(b, { status: 'geannuleerd', doorHost: true, terugPct: 100, reden: waarom });
+    const zet = x => Object.assign(x, { status: 'geannuleerd', doorHost: true, terugPct: 100, reden: waarom });
+    if (b.geld) return ctx.geldvrij.annuleer(b.ref, 100, 'host', zet).then(r => (r.error ? r : { ok: true, terug: r.terugCenten / 100, boeking: ctx.thuisHostZicht(vanHost(codenaam, ref) || b) }));
+    zet(b);
     save();
     return { ok: true, boeking: ctx.thuisHostZicht(b) };
   }
@@ -30,7 +32,7 @@ module.exports = (ctx) => {
     if (!b) return { status: 404, error: 'Deze boeking is er niet.' };
     if (b.status === 'uitgecheckt') return { ok: true, herhaald: true, boeking: ctx.thuisHostZicht(b) };
     if (b.status !== 'bevestigd' || b.tot > datumIn()) return { status: 409, error: 'Dit verblijf is nog niet voorbij.' };
-    Object.assign(b, { status: 'uitgecheckt', uitbetaling: { status: 'zelf-afspreken', bedrag: b.prijsopbouw.totaal } });
+    Object.assign(b, { status: 'uitgecheckt' }, b.viaRtg ? {} : { uitbetaling: { status: 'zelf-afspreken', bedrag: b.prijsopbouw.totaal } });
     save();
     return { ok: true, boeking: ctx.thuisHostZicht(b) };
   }

@@ -42,6 +42,8 @@ module.exports = function hangHulplaagOp(kern, hulp) {
     /* Een klacht van een lid gaat over iets van HEM: gezocht in dezelfde lijsten die
        hij zelf ziet (Mijn Mall en zijn ritten), dus nooit in die van een ander. */
     meld: (key, note) => (kern.meldLid ? kern.meldLid(key, note) : null),
+    // het geld van een verblijf bij RTG Thuis wacht op het besluit over een klacht
+    verblijfgeld: { stand: ref => kern.thuis.thuisGeldStand(ref), besluit: (ref, terug, sleutel) => kern.thuis.thuisGeldBesluit(ref, terug, sleutel) },
     eigenHandeling: (sessie, soort, code) => {
       if (soort === 'rit') {
         const o = ((kern.mobiliteitLid && kern.mobiliteitLid.mobMijn(sessie).ritten) || []).find(x => x.ref === code);

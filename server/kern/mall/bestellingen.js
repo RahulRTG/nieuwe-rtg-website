@@ -96,7 +96,7 @@ module.exports = (ctx) => {
     return boekingen.filter(b => b.gast === codenaam).map(b => regel({
       id: b.ref, koopbaarIds: ['thuis:' + b.huisId], bron: 'thuis', soort: 'verblijf',
       titel: b.titel, aanbieder: b.plaats || 'RTG Thuis',
-      status: b.status, betaald: null,   // Thuis houdt geen betaling bij; dat is geen "nee"
+      status: b.status, statusLabel: b.status === 'wacht-op-betaling' ? 'nog te betalen' : b.status, betaald: b.viaRtg ? !!b.geld : null,   // zonder RTG Pay houdt Thuis geen betaling bij; dat is geen "nee"
       bedrag: b.prijsopbouw ? b.prijsopbouw.totaal : null,
       wanneer: b.van + ' t/m ' + b.tot, at: b.at || null,
       pagina: '/apps/thuis.html'

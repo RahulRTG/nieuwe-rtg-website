@@ -5,6 +5,8 @@
 const stand = (waarom) => ({ nietIdempotent: true, waarom });
 
 const SLEUTELS = {
-  'POST /api/mall/bestelling/betaal': stand('de betaling heeft de vaste sleutel mall:<id>; wie al betaald heeft krijgt herhaald')
+  'POST /api/mall/bestelling/betaal': stand('de betaling heeft de vaste sleutel mall:<id>; wie al betaald heeft krijgt herhaald'),
+  'POST /api/thuis/betaal': stand('de betaling heeft de vaste sleutel thuis:<ref>; wie al betaald heeft krijgt herhaald'),
+  'POST /api/office/service/klacht/geld': stand('een klacht krijgt een besluit; een tweede keer geeft herhaald, en het geld heeft de vaste sleutel van de klacht')
 };
 module.exports = { SLEUTELS };

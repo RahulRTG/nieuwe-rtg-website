@@ -102,10 +102,14 @@ test('de prijsopbouw: weekkorting, schoonmaak en ALTIJD 0 servicekosten', async 
 });
 
 let aanvraagRef, instantRef;
+// sinds 30 december 2026 betaalt de gast vooraf via RTG Pay; pas daarna is het bevestigd
+const betaal = (b, t = gastLid.token) => api('/api/thuis/betaal', { ref: b.ref, totaal: b.prijsopbouw.totaal }, t);
 test('boeken: instant is meteen bevestigd; een aanvraag wacht op de host; dubbel kan niet', async () => {
   const inst = await api('/api/thuis/boek', { id: instantId, van: dag(10), tot: dag(12), gasten: 2 }, gastLid.token);
   assert.equal(inst.status, 200);
-  assert.equal(inst.body.boeking.status, 'bevestigd');
+  assert.equal(inst.body.boeking.status, 'wacht-op-betaling');
+  assert.equal((await betaal(inst.body.boeking)).status, 200);
+  assert.equal((await api('/api/thuis/mijn', {}, gastLid.token)).body.reizen[0].status, 'bevestigd', 'betaald is bevestigd, zonder dat de host iets hoeft te doen');
   assert.equal(inst.body.reiswijzer.code, 'ES', 'de reiswijzer reist mee met de boeking');
   instantRef = inst.body.boeking.ref;
   const dubbel = await api('/api/thuis/boek', { id: instantId, van: dag(11), tot: dag(13), gasten: 1 }, gastLid.token);
@@ -123,13 +127,16 @@ test('de host ziet de aanvraag op zijn bord en accepteert; de gast checkt in en 
   const bord = await api('/api/thuis/bord', {}, host.token);
   assert.equal(bord.body.aanvragen.length, 1);
   const ok = await api('/api/thuis/beslis', { ref: aanvraagRef, akkoord: true }, host.token);
-  assert.equal(ok.body.boeking.status, 'bevestigd');
+  assert.equal(ok.body.boeking.status, 'wacht-op-betaling');
+  assert.equal((await api('/api/thuis/checkin', { ref: aanvraagRef }, gastLid.token)).status, 409, 'onbetaald kom je er niet in');
+  assert.equal((await betaal(ok.body.boeking)).status, 200);
   // de instant-boeking (keyless is uit op de loft): geen deurcode; de finca heeft keyless
   /* EEN VERBLIJF VER WEG: geen deurcode, en inchecken kan nog niet. Er stond
      geen datumcontrole op de check-in, dus wie voor over een maand boekte kon
      meteen inchecken en had dan de deurcode. */
   const ver = await api('/api/thuis/boek', { id: huisId, van: dag(100), tot: dag(104), gasten: 2 }, gastLid.token);
   await api('/api/thuis/beslis', { ref: ver.body.boeking.ref, akkoord: true }, host.token);
+  await betaal(ver.body.boeking);
   const mijnVoor = await api('/api/thuis/mijn', {}, gastLid.token);
   const finca = mijnVoor.body.reizen.find(b => b.ref === ver.body.boeking.ref);
   assert.equal(finca.deurcode, null, 'de deurcode is er pas dichtbij aankomst of na check-in');
@@ -138,13 +145,14 @@ test('de host ziet de aanvraag op zijn bord en accepteert; de gast checkt in en 
   assert.equal(teVroeg.status, 409, 'inchecken kan pas op de dag van aankomst');
   assert.match(teVroeg.body.error, new RegExp(dag(100)), 'en de melding zegt vanaf wanneer');
   assert.equal((await api('/api/thuis/mijn', {}, gastLid.token)).body.reizen.find(b => b.ref === ver.body.boeking.ref).deurcode, null, 'en de deurcode blijft dicht');
-  assert.equal((await api('/api/thuis/annuleer', { ref: ver.body.boeking.ref }, gastLid.token)).status, 200, 'annuleren kan dan ook nog gewoon');
+  assert.equal((await api('/api/thuis/annuleer', { ref: ver.body.boeking.ref, terug: ver.body.boeking.prijsopbouw.totaal }, gastLid.token)).status, 200, 'annuleren kan dan ook nog gewoon');
   const inChk = await api('/api/thuis/checkin', { ref: aanvraagRef }, gastLid.token);
   assert.equal(inChk.body.boeking.status, 'ingecheckt');
   assert.match(inChk.body.boeking.deurcode, /^\d{6}$/, 'na check-in staat de keyless deurcode klaar');
   const uit = await api('/api/thuis/checkuit', { ref: aanvraagRef }, gastLid.token);
   assert.equal(uit.body.boeking.status, 'uitgecheckt');
-  assert.equal(uit.body.boeking.uitbetaling.status, 'zelf-afspreken', 'RTG belooft geen uitbetaling die niemand doet');
+  assert.equal(uit.body.boeking.uitbetaling, undefined, 'wie via RTG betaalde hoeft niets meer af te spreken');
+  assert.equal(uit.body.boeking.geld.stand, 'vast', 'en het geld staat vast tot de dag na vertrek');
 });
 
 test('reviews twee kanten op, een keer per kant; het huis krijgt zijn rating', async () => {
@@ -212,7 +220,7 @@ test('hosts horen bij de leveranciers: de zaak host onder de zaaknaam, manager b
   assert.equal(bord.body.aanvragen.length, 1, 'het hele team leest het bord');
   assert.equal((await sup('/api/supplier/thuis/beslis', { ref: b.body.boeking.ref, akkoord: true }, stafT)).status, 403, 'beslissen is voor de manager');
   const ok = await sup('/api/supplier/thuis/beslis', { ref: b.body.boeking.ref, akkoord: true }, manT);
-  assert.equal(ok.body.boeking.status, 'bevestigd');
+  assert.equal(ok.body.boeking.status, 'wacht-op-betaling');
   assert.equal((await sup('/api/supplier/thuis/prijsadvies', { id: zaakHuisId }, stafT)).status, 200, 'het prijsadvies mag het team lezen');
 });
 

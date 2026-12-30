@@ -9,7 +9,12 @@ const stap = (id, deur, veld, gemeten) => ({
   stand: 'PROTECTED', bewijs: { gemeten, op: '2026-12-30' }, afgetekend: AF });
 
 const MALL = 'test/mall-winkelbetaling.test.js: betalen, dubbel betalen en een vreemde via de echte routes; precies een afschrijving';
+const THUIS = 'test/thuis-geld.test.js: betalen, een tweede tik en een vreemde via de echte routes; precies een afschrijving';
 const CONTRACTEN = {
-  'POST /api/mall/bestelling/betaal': stap('mall.bestelling.betalen', 'auth', 'id', MALL)
+  'POST /api/mall/bestelling/betaal': stap('mall.bestelling.betalen', 'auth', 'id', MALL),
+  'POST /api/thuis/betaal': stap('thuis.verblijf.betalen', 'auth', 'ref', THUIS),
+  'POST /api/office/service/klacht/geld': { ...stap('service.klacht.geldbesluit', 'balieAuth', 'klachtId',
+    'test/thuis-geld.test.js: een deel terug, dezelfde klik nog eens geeft herhaald en boekt niets'),
+  toegang: { klasse: 'AUTHENTICATED', deur: 'officeAuth + balieAuth', let: 'alleen een medewerker op naam aan de balie' } }
 };
 module.exports = { CONTRACTEN };

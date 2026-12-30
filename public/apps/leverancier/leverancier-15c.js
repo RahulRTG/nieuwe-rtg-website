@@ -20,7 +20,7 @@
           '<div class="st-row"><span>'+T('th.ink','Inkomsten (afgeronde verblijven)')+'</span><b class="s-12itpbj">'+eur(bord.inkomstenTotaal)+'</b></div>'+
           '<div class="st-row"><span>'+T('th.bez','Bezetting komende 30 dagen')+'</span><b>'+bord.bezettingPct+'%</b></div>'+
           '<div class="st-row"><span>Superhost</span><b>'+(bord.superhost ? '★ '+T('th.ja','ja') : T('th.nog','nog niet (3 verblijven, gemiddeld 4,8+)'))+'</b></div>'+
-          '<div class="tkc-who">'+T('th.uitbet','RTG rekent verblijven nog niet af. Spreek de betaling zelf af met uw gast; RTG houdt 0% in. Gasten zien uw zaaknaam als host.')+'</div></div>';
+          '<div class="tkc-who">'+(bord.vast ? T('th.vast','Staat vast bij RTG')+': '+eur(bord.vast)+'. ' : '')+T('th.viartg','Uw gast betaalt vooraf via RTG Pay. Het geld komt 1 dag na vertrek op uw zaaksaldo, als er geen klacht openstaat. RTG houdt 0% in. Gasten zien uw zaaknaam als host.')+'</div></div>';
         html += '<div class="tkc h-volbreed"><h3>'+T('th.aanvragen','Aanvragen')+' ('+bord.aanvragen.length+')</h3>'+
           (bord.aanvragen.length ? bord.aanvragen.map(function(a){
             return '<div class="st-row"><span><b>'+escT(a.titel)+'</b> · '+escT(a.van)+' → '+escT(a.tot)+' · '+a.gasten+' '+T('th.gasten','gasten')+
@@ -29,9 +29,10 @@
           }).join('') : '<div class="tkc-who">'+T('th.geenaanvr','Geen openstaande aanvragen.')+'</div>')+'</div>';
         html += '<div class="tkc h-volbreed"><h3>'+T('th.komend','Komende en lopende verblijven')+'</h3>'+
           (bord.komend.length ? bord.komend.map(function(k){
-            return '<div class="st-row"><span>'+escT(k.titel)+' · '+escT(k.van)+' → '+escT(k.tot)+'<span class="sub">'+escT(k.status)+' · '+T('th.gast','gast')+' '+escT(k.gast)+'</span></span>'+
+            return '<div class="st-row"><span>'+escT(k.titel)+' · '+escT(k.van)+' → '+escT(k.tot)+'<span class="sub">'+escT(k.status === 'wacht-op-betaling' ? T('th.wacht','wacht op betaling') : k.status)+' · '+T('th.gast','gast')+' '+escT(k.gast)+
+                (k.geld && k.geld.vast ? ' · '+eur(k.geld.vast)+' '+(k.geld.klacht ? T('th.klacht','staat vast tot RTG over een klacht beslist') : T('th.tot','staat vast tot')+' '+escT(k.geld.vrijVanaf)) : '')+'</span></span>'+
               (k.status === 'ingecheckt' ? '<button class="obtn" data-thuit="'+escT(k.ref)+'">'+T('th.uit','Check uit')+'</button>' : '')+
-              (k.status === 'bevestigd' ? '<span>'+(k.tot <= new Date().toISOString().slice(0,10) ? '<button class="obtn" data-thrond="'+escT(k.ref)+'">'+T('th.rondaf','Afronden')+'</button> ' : '')+
+              (k.status === 'bevestigd' || k.status === 'wacht-op-betaling' ? '<span>'+(k.status === 'bevestigd' && k.tot <= new Date().toISOString().slice(0,10) ? '<button class="obtn" data-thrond="'+escT(k.ref)+'">'+T('th.rondaf','Afronden')+'</button> ' : '')+
                 '<button class="obtn warn" data-thweg="'+escT(k.ref)+'">'+T('th.weg','Annuleer')+'</button></span>' : '')+'</div>';
           }).join('') : '<div class="tkc-who">'+T('th.geenkomend','Nog niets geboekt.')+'</div>')+'</div>';
         /* de commerciele tak: wat een zaak anders maakt dan een prive-host --

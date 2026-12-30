@@ -182,6 +182,32 @@ komt. Daarna volgden vier besluiten die de rest van dat beeld afmaken.
    beschikbare deel gaat mee, en de vrijgavepoort (B3) bepaalt nog altijd of
    het open staat. Bewijs: `test/tegoedterug-gratisaccount.test.js`.
 
+## 7d. Verblijven bij RTG Thuis -- besluit van 30 december 2026
+
+De eigenaar besliste: via RTG, de klant betaalt, en de verhuurder krijgt het 1 dag na
+vertrek als alles goed ging. Zo loopt het (`server/kern/thuis/geld.js` en `geldvrij.js`):
+
+- **Wanneer de gast betaalt.** Zodra de verhuurder ja zegt; bij een huis dat je direct boekt
+  meteen. De gast ziet het bedrag en de voorwaarden en bevestigt precies dat bedrag. Tot dan
+  staan de dagen voor hem vast: 2 dagen na het ja, 2 uur bij direct boeken. Daarna vervalt het.
+- **Tot de vrijgave staat het vast** op een eigen rekening per verblijf. Beide kanten zien het
+  bedrag en de datum.
+- **Annuleren.** De gast ziet eerst wat hij terugkrijgt volgens de voorwaarden van het huis;
+  de rest is voor de verhuurder. Annuleert de verhuurder, dan krijgt de gast alles terug.
+- **Klacht.** Een open klacht houdt het geld tegen. Een medewerker van de Ledenbalie kiest
+  hoeveel er teruggaat, met uitleg. Sluit hij de klacht zonder bedrag, dan krijgt de verhuurder alles.
+- **Niemand doet iets.** Dan geeft de uurronde het geld de dag na vertrek vrij. Lukt dat
+  niet, bijvoorbeeld door een volle wallet, dan blijft het staan en probeert de volgende ronde het opnieuw.
+- **Geen borg.** RTG int die niet; dat blijft tussen gast en verhuurder.
+- **Boven € 5.000 per verblijf** past het niet in een RTG Pay-betaling. Dan spreken gast en
+  verhuurder het zelf af, en dat staat vooraf op het scherm.
+
+**In productie mag dit pas open via de betaalpartner met uitgestelde uitbetaling.** RTG bewaart
+geen geld van derden. De tussenrekening is nu een regel in het grootboek van RTG Pay; bij het
+openzetten hoort daar het uitgestelde uitbetalen van de partner onder (`server/betaal/connect/`,
+`server/kern/betaalopdracht/`). Betalen loopt langs dezelfde vrijgavepoort als de rest van RTG
+Pay (`geld.intern_saldo`): is die dicht, dan kan er niet worden betaald en zegt het scherm dat.
+
 ## 8. De elf gezichtspunten
 
 | Stand | Rol in het systeem |

@@ -80,7 +80,7 @@ module.exports = (ctx) => {
      incheckte onderaan; van die twee samen vijftig. */
   function komend(rijen) {
     const vandaag = datumIn(), opAankomst = (a, b) => a.van < b.van ? -1 : a.van > b.van ? 1 : 0;
-    const [binnen, open] = ['ingecheckt', 'bevestigd'].map(s => rijen.filter(b => b.status === s).sort(opAankomst));
+    const [binnen, open] = [['ingecheckt'], ['bevestigd', 'wacht-op-betaling']].map(s => rijen.filter(b => s.includes(b.status)).sort(opAankomst));
     const straks = open.filter(b => b.tot >= vandaag), voorbij = open.filter(b => b.tot < vandaag).reverse();
     return [...binnen, ...[...straks, ...voorbij].slice(0, 50)];
   }
@@ -91,7 +91,8 @@ module.exports = (ctx) => {
     const mijn = Object.values(huizen()).filter(h => magBeheren(h, codenaam));
     const ids = mijn.map(h => h.id);
     const alle = boekingen().filter(b => ids.includes(b.huisId));
-    const inkomsten = Math.round(alle.filter(b => b.status === 'uitgecheckt').reduce((s, b) => s + b.prijsopbouw.totaal, 0) * 100) / 100;
+    const inkomsten = Math.round(alle.filter(b => b.status === 'uitgecheckt').reduce((s, b) => s + b.prijsopbouw.totaal - ((ctx.geld.zicht(b) || {}).terug || 0), 0) * 100) / 100;
+    const vast = alle.reduce((s, b) => s + (b.geld ? ctx.geld.vast(b) : 0), 0) / 100, viaRtg = !!ctx.geld.pay();
     const van = new Date().toISOString().slice(0, 10), tot = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
     let bezetteNachten = 0;
     for (const b of alle) if (['bevestigd', 'ingecheckt'].includes(b.status) && raakt(van, tot, b.van, b.tot))
@@ -103,7 +104,9 @@ module.exports = (ctx) => {
       komend: komend(alle).map(ctx.thuisHostZicht),
       inkomstenTotaal: inkomsten, bezettingPct: Math.min(100, Math.round(bezetteNachten / capaciteit * 100)),
       superhost: superhost(codenaam),
-      uitbetaling: String(codenaam).startsWith('zaak:')
+      vast,
+      uitbetaling: viaRtg ? (String(codenaam).startsWith('zaak:') ? 'Uw gast betaalt vooraf via RTG Pay. Het geld staat vast en komt 1 dag na vertrek op uw zaaksaldo, als er geen klacht openstaat. RTG rekent hierover geen commissie.'
+        : 'Je gast betaalt vooraf via RTG Pay. Het geld staat vast en komt 1 dag na vertrek op je RTG Pay, als er geen klacht openstaat. RTG houdt 0% in.') : String(codenaam).startsWith('zaak:')
         ? 'RTG rekent verblijven nog niet af. Spreek de betaling zelf af met uw gast. RTG rekent over deze verblijven geen commissie; het lid betaalt momenteel ' + (ctx.servicePct ? ctx.servicePct() : 0) + '% servicekosten.'
         : 'RTG rekent verblijven nog niet af. Spreek de betaling zelf af met je gast. RTG houdt 0% in.' };
   }

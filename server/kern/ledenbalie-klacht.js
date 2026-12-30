@@ -27,7 +27,7 @@ const beeld = k => ({ id: k.id, tekst: k.tekst, status: k.status, at: k.at, over
   bezwaar: k.bezwaar ? { tekst: k.bezwaar.tekst, at: k.bezwaar.at } : null,
   magBezwaar: klaar(k) && !k.bezwaar });
 
-module.exports = ({ Klees, save, meld, eigenHandeling, hulp, leg }) => {
+module.exports = ({ Klees, save, meld, eigenHandeling, verblijfgeld, hulp, leg }) => {
   const { nu, kort, inhoud, wie, lidOf, REDEN_MIN } = hulp;
   const bericht = (k, body) => {
     if (typeof meld !== 'function' || k.lidId == null) return;
@@ -93,14 +93,37 @@ module.exports = ({ Klees, save, meld, eigenHandeling, hulp, leg }) => {
     const open = Klees().filter(k => !klaar(k));
     const dag = at => Math.max(0, Math.floor((Date.parse(nu()) - Date.parse(at)) / 86400000)) || 0;
     const rij = open.map(k => ({ id: k.id, codenaam: k.codenaam, soort: k.soort, tekst: k.tekst, status: k.status, over: k.over || null,
-      bron: k.bron || 'balie', zaak: k.zaak || null, dagen: dag(k.bezwaar ? k.bezwaar.at : k.at), sinds: k.bezwaar ? k.bezwaar.at : k.at,
+      bron: k.bron || 'balie', zaak: k.zaak || null, geld: geldBij(k), dagen: dag(k.bezwaar ? k.bezwaar.at : k.at), sinds: k.bezwaar ? k.bezwaar.at : k.at,
       bezwaar: k.bezwaar ? { tekst: k.bezwaar.tekst, eersteBesluit: k.bezwaar.eerste.status, eersteUitleg: k.bezwaar.eerste.uitleg } : null,
       nietVoorU: !!(k.bezwaar && k.bezwaar.eerste.door === wie(door)) }))
       .sort((a, b) => String(a.sinds).localeCompare(String(b.sinds)));
     return { ok: true, open: rij.length, klachten: rij.slice(0, 200) };
   }
 
+  // loopt er nog een klacht over deze boeking? (het geld van RTG Thuis wacht daarop)
+  const klachtLoopt = (soort, code) => Klees().some(k => k.over && k.over.soort === soort && k.over.code === code && !klaar(k));
+
+  /* EEN BESLUIT MET GELD: bij een verblijf dat via RTG is betaald kiest de medewerker
+     hoeveel de gast terugkrijgt. Eerst het geld, dan het besluit; mislukt het geld, dan
+     blijft de klacht open. De sleutel is de klacht en de hoeveelste keer, dus een dubbele
+     klik betaalt niet dubbel. `sluit` is de gewone statusweg. */
+  async function klachtGeld(id, { door, uitleg, terug } = {}, sluit) {
+    const k = Klees().find(x => x.id === String(id || ''));
+    if (!k) return { status: 404, error: 'Deze klacht kennen we niet.' };
+    if (!k.over || k.over.soort !== 'verblijf' || !verblijfgeld) return { status: 409, error: 'Bij deze klacht staat er geen geld vast.' };
+    if (klaar(k)) return { ok: true, herhaald: true, klacht: { id: k.id, status: k.status } };
+    const tekst = kort(uitleg, 440), nee = magStand(k, 'opgelost', door, tekst);
+    if (nee) return nee;
+    const r = await verblijfgeld.besluit(k.over.code, terug, k.id + (k.bezwaar ? '-2' : ''));
+    if (r.error) return r;
+    if (klaar(k)) return { ok: true, herhaald: true, klacht: { id: k.id, status: k.status } };
+    const bedrag = '\u20AC\u00A0' + (r.terugCenten / 100).toFixed(2).replace('.', ',');
+    const s = sluit(k.id, 'opgelost', { door, uitleg: (r.terugCenten ? 'U krijgt ' + bedrag + ' terug. ' : 'U krijgt geen geld terug. ') + tekst });
+    return s.error ? s : { ok: true, klacht: { id: k.id, status: k.status }, terug: r.terugCenten / 100, vast: r.vastCenten / 100 };
+  }
+  const geldBij = k => (k.over && k.over.soort === 'verblijf' && verblijfgeld ? verblijfgeld.stand(k.over.code) : null);
+
   const lidKlachten = key => ({ ok: true, klachten: vanLid(key).slice(0, 50).map(beeld) });
-  return { lidKlachtOpen, lidKlachtBezwaar, lidKlachten, balieKlachtRij, magStand, naStand };
+  return { klachtLoopt, klachtGeld, lidKlachtOpen, lidKlachtBezwaar, lidKlachten, balieKlachtRij, magStand, naStand };
 };
 module.exports.klachtBeeld = beeld;

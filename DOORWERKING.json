@@ -4,8 +4,8 @@
     "server/kern/gastzorg-profiel.js"
   ],
   "stempel": {
-    "op": "2026-12-29T20:51:43.552Z",
-    "commit": "95f67904",
+    "op": "2026-12-30T08:10:24.115Z",
+    "commit": "97832674b",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/doorwerking.js",
@@ -27,12 +27,12 @@
   "gestempeld": [
     "server/kern/fluister/bevestig.js:117",
     "server/kern/fluister/gegevens.js:47",
-    "server/kern/lidacties/ritten.js:75",
-    "server/kern/lidacties.js:67",
-    "server/routes/member/kopen/bezorg.js:96",
-    "server/routes/member/kopen/tickets.js:93",
-    "server/routes/member/voertuigen/charter.js:66",
-    "server/routes/member/voertuigen/huur.js:76"
+    "server/kern/lidacties/ritten.js:78",
+    "server/kern/lidacties.js:69",
+    "server/routes/member/kopen/bezorg.js:102",
+    "server/routes/member/kopen/tickets.js:95",
+    "server/routes/member/voertuigen/charter.js:68",
+    "server/routes/member/voertuigen/huur.js:69"
   ],
   "punten": [
     {
@@ -57,7 +57,7 @@
     },
     {
       "plek": "server/kern/care/leden.js",
-      "regel": 53,
+      "regel": 56,
       "benoemd": true,
       "bewaard": false,
       "gestempeld": true,
@@ -87,7 +87,7 @@
     },
     {
       "plek": "server/kern/lidacties/bestellen.js",
-      "regel": 64,
+      "regel": 68,
       "benoemd": false,
       "bewaard": false,
       "gestempeld": false,
@@ -97,7 +97,7 @@
     },
     {
       "plek": "server/kern/lidacties/ritten.js",
-      "regel": 75,
+      "regel": 78,
       "benoemd": true,
       "bewaard": true,
       "gestempeld": true,
@@ -107,7 +107,7 @@
     },
     {
       "plek": "server/kern/lidacties.js",
-      "regel": 67,
+      "regel": 69,
       "benoemd": true,
       "bewaard": true,
       "gestempeld": true,
@@ -137,7 +137,7 @@
     },
     {
       "plek": "server/routes/member/boeken.js",
-      "regel": 57,
+      "regel": 60,
       "benoemd": true,
       "bewaard": false,
       "gestempeld": true,
@@ -147,7 +147,7 @@
     },
     {
       "plek": "server/routes/member/kopen/bezorg.js",
-      "regel": 69,
+      "regel": 74,
       "benoemd": false,
       "bewaard": false,
       "gestempeld": false,
@@ -157,7 +157,7 @@
     },
     {
       "plek": "server/routes/member/kopen/bezorg.js",
-      "regel": 96,
+      "regel": 102,
       "benoemd": true,
       "bewaard": true,
       "gestempeld": true,
@@ -167,7 +167,7 @@
     },
     {
       "plek": "server/routes/member/kopen/tickets.js",
-      "regel": 93,
+      "regel": 95,
       "benoemd": true,
       "bewaard": true,
       "gestempeld": true,
@@ -177,7 +177,7 @@
     },
     {
       "plek": "server/routes/member/voertuigen/charter.js",
-      "regel": 66,
+      "regel": 68,
       "benoemd": true,
       "bewaard": true,
       "gestempeld": true,
@@ -187,7 +187,7 @@
     },
     {
       "plek": "server/routes/member/voertuigen/huur.js",
-      "regel": 76,
+      "regel": 69,
       "benoemd": true,
       "bewaard": true,
       "gestempeld": true,

@@ -37,6 +37,9 @@ const CONTRACTEN = {
     'test/groepen-lus.test.js: een tweede keer is een fout en de anderen houden hun gesprek.'),
   'POST /api/member/connect/beeindig': eens('member.connect.beeindig',
     'Alleen de eigen vriendschap; voor een beschermd kind doet een ouder dit.',
-    'test/groepen-lus.test.js: een tweede keer is 404 en de ander krijgt geen bericht.')
+    'test/groepen-lus.test.js: een tweede keer is 404 en de ander krijgt geen bericht.'),
+  'POST /api/zakelijk/kans/sluit': eens('zakelijk.kans.sluit',
+    'Alleen de plaatser sluit zijn eigen kans; kiezen kan alleen uit wie reageerde.',
+    'test/kansen-lus.test.js: een tweede keer is 409 en niemand krijgt een tweede bericht.')
 };
 module.exports = { CONTRACTEN };

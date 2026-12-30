@@ -11,6 +11,7 @@ const SLEUTELS = {
   'POST /api/supplier/salon/weg': stand('een post die al weg is geeft 404; er gaat geen tweede bericht uit'),
   'POST /api/genootschap/weiger': stand('zonder open uitnodiging is het 404; de beheerders horen het een keer'),
   'POST /api/comm/verlaat': stand('wie er niet meer in zit krijgt een fout; er verandert niets'),
-  'POST /api/member/connect/beeindig': stand('wie niet meer verbonden is krijgt 404; er gaat geen bericht uit')
+  'POST /api/member/connect/beeindig': stand('wie niet meer verbonden is krijgt 404; er gaat geen bericht uit'),
+  'POST /api/zakelijk/kans/sluit': stand('een gesloten kans is 409; wie wachtte hoort het een keer')
 };
 module.exports = { SLEUTELS };

@@ -13,7 +13,7 @@
    op de codenaam plus een zelfgekozen professionele naam. Niemand komt in de
    gids zonder er zelf voor te kiezen. */
 module.exports = (kern) => {
-  const { app, auth, crypto, db, save, schoon, liveCodename, gidsHaal, talen, codenaamVan, sseToCustomer, werkNetwerk, sociaalNetwerk } = kern;
+  const { app, auth, crypto, db, save, schoon, liveCodename, gidsHaal, talen, codenaamVan, sseToCustomer, notify, werkNetwerk, sociaalNetwerk } = kern;
   const { connectieTussen, statusVan } = kern.sociaalNetwerk;
 
   function Z() {
@@ -84,7 +84,7 @@ module.exports = (kern) => {
   /* De netwerk- en prikbordlaag draaien als submodules op een gedeelde
      context, een keer opgebouwd bij het opstarten. */
   const zctx = { app, auth, crypto, db, save, schoon, liveCodename, werkNetwerk, gidsHaal, talen,
-    sociaalNetwerk, codenaamVan, sseToCustomer,
+    sociaalNetwerk, codenaamVan, sseToCustomer, notify,
     Z, nu, rid, pro, mijnProfiel, pasVan, connectiesVan, gedeeldeConnecties, publiek };
   require('./zakelijk/netwerk')(zctx);
   require('./zakelijk/prikbord')(zctx);

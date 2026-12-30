@@ -3,7 +3,7 @@
  "uitleg": "De symbool-naar-symboolgraaf van server/: welke functie roept welke functie aan. Elke kant draagt HOE hij is afgeleid (lokaal, ingevoerd, lid). Wat niet af te leiden viel staat als onopgelost in de uitslag, met aantallen -- niet weggelaten.",
  "stempel": {
   "op": "2026-12-30",
-  "commit": "e2c245f7b",
+  "commit": "5830698f8",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -6926,10 +6926,10 @@
  "gemeten": {
   "bestanden": 5846,
   "nietGelezen": 0,
-  "aanroepen": 223745,
-  "kanten": 40313,
+  "aanroepen": 223754,
+  "kanten": 40315,
   "kantenLokaal": 24363,
-  "kantenIngevoerd": 4998,
+  "kantenIngevoerd": 5000,
   "kantenLid": 4217,
   "kantenViaKern": 5337,
   "kantenModuleAlsFunctie": 363,
@@ -6937,23 +6937,23 @@
   "kantenUitFabriek": 632,
   "kantenViaKernZonderSymbool": 4793,
   "kernherkomstGelezen": 1137,
-  "onopgelosteAanroepen": 163119,
-  "onopgelosteNamen": 17089,
+  "onopgelosteAanroepen": 163126,
+  "onopgelosteNamen": 17090,
   "onopgelostNaarSoort": {
    "ingebouwd": 45404,
    "externeModule": 1275,
    "kader": 13557,
    "contextobject": 22676,
    "uitgepaktObject": 1877,
-   "lokaleWaarde": 30686,
-   "methodeOpWaarde": 46210,
+   "lokaleWaarde": 30689,
+   "methodeOpWaarde": 46214,
    "overig": 1434
   },
   "opgelostPct": 27.1,
   "doelOnbekend": 0,
   "bewaakteVooruitwijzing": 0,
   "doelNietVastTeStellen": 126,
-  "symbolenMetAanroeper": 16320,
+  "symbolenMetAanroeper": 16321,
   "routesMetSymbool": 3557,
   "routeSymboolKanten": 7754
  },
@@ -36058,7 +36058,7 @@
  "onopgelostTop": [
   {
    "naam": "MemberExpression",
-   "aantal": 42313
+   "aantal": 42317
   },
   {
    "naam": "require",
@@ -36288,7 +36288,7 @@
    "namen": [
     {
      "naam": "MemberExpression",
-     "aantal": 42288
+     "aantal": 42292
     },
     {
      "naam": "CallExpression",
@@ -244077,7 +244077,23 @@
    "naarBestand": "server/kern/stuur/luspakket.js",
    "naar": "modelAntwoord",
    "hoe": "ingevoerd",
-   "lijn": 44
+   "lijn": 45
+  },
+  {
+   "vanBestand": "server/kern/stuur/lus-zwaar.js",
+   "van": "zwaar",
+   "naarBestand": "server/kern/stuur/taakbeeld.js",
+   "naar": "uitkomsten",
+   "hoe": "ingevoerd",
+   "lijn": 74
+  },
+  {
+   "vanBestand": "server/kern/stuur/lus-zwaar.js",
+   "van": "zwaar",
+   "naarBestand": "server/kern/stuur/taakbeeld.js",
+   "naar": "eindtekst",
+   "hoe": "ingevoerd",
+   "lijn": 105
   },
   {
    "vanBestand": "server/kern/stuur/lus.js",

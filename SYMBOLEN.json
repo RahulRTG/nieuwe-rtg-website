@@ -3,7 +3,7 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-30",
-  "commit": "e2c245f7b",
+  "commit": "5830698f8",
   "seconden": 9.4,
   "invoer": {
    "meting": "invoerspoor",
@@ -985,6 +985,7 @@
     "public/apps/techniek/techniek-03c.js",
     "public/apps/techniek/techniek-03d-sso.js",
     "public/apps/techniek/techniek-04.js",
+    "public/apps/training-app.js",
     "public/apps/training-werkstuk.js",
     "public/apps/translate.js",
     "public/apps/util.js",
@@ -9187,17 +9188,17 @@
  },
  "grens": "Dit register kent GEEN symbool-naar-symboolaanroepen: een naam in aanroeppositie is geen verwijzing. De kanten hier zijn require-kanten, en die wijzen naar een bestand dat bestaat.",
  "gemeten": {
-  "bestandenGezien": 7514,
-  "gelezen": 7150,
+  "bestandenGezien": 7515,
+  "gelezen": 7151,
   "nietGelezen": 364,
   "waarvanBundeldeel": 364,
   "waarvanParsefout": 0,
-  "symbolen": 35082,
+  "symbolen": 35097,
   "bestandenMetUitvoer": 5921,
   "uitvoerMetNamen": 2684,
   "uitvoerOnvolledig": 13,
   "uitvoerZonderNamen": 3224,
-  "zonderUitvoer": 1229,
+  "zonderUitvoer": 1230,
   "requireKanten": 11527
  },
  "nietGelezen": [
@@ -193681,7 +193682,7 @@
     {
      "naam": "zwaar",
      "soort": "functie",
-     "lijn": 41,
+     "lijn": 42,
      "geexporteerd": true
     }
    ],
@@ -277954,33 +277955,39 @@
      "geexporteerd": "onbekend"
     },
     {
+     "naam": "declareer",
+     "soort": "functie",
+     "lijn": 99,
+     "geexporteerd": "onbekend"
+    },
+    {
      "naam": "caps",
      "soort": "functie",
-     "lijn": 95,
+     "lijn": 104,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "zet",
      "soort": "functie",
-     "lijn": 100,
+     "lijn": 109,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "kaal",
      "soort": "functie",
-     "lijn": 155,
+     "lijn": 164,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "meld",
      "soort": "functie",
-     "lijn": 156,
+     "lijn": 165,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "start",
      "soort": "functie",
-     "lijn": 172,
+     "lijn": 181,
      "geexporteerd": "onbekend"
     }
    ],
@@ -316468,6 +316475,99 @@
    "gebruiktDoor": []
   },
   {
+   "bestand": "public/apps/training-app.js",
+   "symbolen": [
+    {
+     "naam": "$",
+     "soort": "pijl",
+     "lijn": 2,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "esc",
+     "soort": "pijl",
+     "lijn": 3,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "tekenGrens",
+     "soort": "functie",
+     "lijn": 6,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "dagenTekst",
+     "soort": "pijl",
+     "lijn": 13,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "tekenVandaag",
+     "soort": "functie",
+     "lijn": 17,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "tekenSchema",
+     "soort": "functie",
+     "lijn": 39,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "tekenLog",
+     "soort": "functie",
+     "lijn": 56,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "teken",
+     "soort": "functie",
+     "lijn": 72,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "tekenVoorstellen",
+     "soort": "functie",
+     "lijn": 91,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "laadVoorstellen",
+     "soort": "functie",
+     "lijn": 110,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "laad",
+     "soort": "functie",
+     "lijn": 115,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "invoer",
+     "soort": "functie",
+     "lijn": 121,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "wisBevestigd",
+     "soort": "functie",
+     "lijn": 122,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "start",
+     "soort": "functie",
+     "lijn": 126,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": null,
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": []
+  },
+  {
    "bestand": "public/apps/training-werkstuk.js",
    "symbolen": [
     {
@@ -321308,7 +321408,7 @@
     {
      "naam": "contextActies",
      "soort": "functie",
-     "lijn": 169,
+     "lijn": 168,
      "geexporteerd": "onbekend"
     }
    ],

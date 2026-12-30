@@ -1,135 +1,33 @@
 <!doctype html>
-<html lang="nl" data-rtg-thema="bordeaux">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Het Privékantoor · Lifestyle Pass</title>
 <link rel="icon" href="/icons/partners.svg">
-<link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<link href="/shared/canvas.css" rel="stylesheet">
-<style>
-  :root{ --bg:var(--rtg-bg); --card:var(--rtg-card); --card2:var(--rtg-card2); --line:var(--rtg-line);
-    --txt:var(--rtg-txt); --muted:var(--rtg-muted); --soft:var(--rtg-soft);
-    --burgundy:#C23A5E; --gold:#A98F1C; --green:#4C9A75; }
-  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:3rem;}
-  h1,h2,h3{font-family:'Bodoni Moda',serif;font-weight:500;letter-spacing:-.01em;}
-  a{color:inherit;}
-  header{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 86%,transparent));backdrop-filter:blur(8px);padding:1rem 1.1rem .7rem;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:.8rem;}
-  header .ey{font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));}
-  header h1{font-size:1.4rem;margin-top:.05rem;}
-  .terug{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:0;padding:.4rem .7rem;font:inherit;font-size:.8rem;cursor:pointer;margin-left:auto;}
-  main{padding:1.1rem;max-width:820px;margin:0 auto;}
-  body.rtg-stijl .chips{display:flex;flex-wrap:nowrap;gap:.15rem;overflow-x:auto;margin:0 0 1.1rem;
-    padding:0 0 .1rem;border-bottom:1px solid var(--line);}
-  body.rtg-stijl .chips > button.chip{white-space:nowrap;background:none;border:0;border-bottom:2px solid transparent;
-    border-radius:0;margin-bottom:-1px;padding:.55rem .8rem .6rem;font-family:Inter,system-ui,sans-serif;
-    font-size:.72rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);cursor:pointer;}
-  body.rtg-stijl .chips > button.chip:hover{color:var(--txt);border-color:transparent;}
-  body.rtg-stijl .chips > button.chip.aan{background:none;color:var(--txt);border-bottom-color:var(--gold);}
-  .kaart{background:var(--card);border:1px solid var(--line);border-radius:0;padding:1.1rem 1.2rem;margin-bottom:1rem;}
-  .kaart h2{font-size:1.12rem;margin-bottom:.2rem;}
-  .kaart h2 + .sub{color:var(--soft);font-size:.85rem;margin-bottom:.8rem;}
-  /* ---- De kop van de Situation Room. Dit is het enige echt grote element op
-     de pagina: één zin die zegt of u iets moet doen. Alles eronder onderbouwt
-     hem. Geen tweede signatuurelement erbij -- zie CLAUDE.md. ---- */
-  .kop{padding:1.6rem 0 1.3rem;border-bottom:1px solid var(--line);margin-bottom:1.2rem;}
-  .kop .datum{font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:var(--soft);}
-  .kop h2{font-size:1.9rem;line-height:1.2;margin-top:.5rem;}
-  .kop.hoog h2,.kop.storing h2{color:var(--burgundy);}
-  .kop .telling{color:var(--soft);font-size:.85rem;margin-top:.6rem;line-height:1.6;}
-  .regel{display:flex;gap:.8rem;align-items:flex-start;border-top:1px solid var(--line);padding:.85rem 0;}
-  .regel:first-child{border-top:0;}
-  .regel .streep{width:2px;align-self:stretch;background:var(--line);flex-shrink:0;border-radius:0;}
-  .regel.e3 .streep{background:var(--burgundy);}
-  .regel.e2 .streep{background:var(--gold);}
-  .regel .body{flex:1;min-width:0;}
-  .regel b{display:block;font-weight:600;font-size:.94rem;}
-  .regel .meta{font-size:.8rem;color:var(--soft);margin-top:.15rem;line-height:1.5;}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.7rem;margin-bottom:1rem;}
-  .stat{background:var(--card);border:1px solid var(--line);border-radius:0;padding:.9rem 1rem;}
-  .stat .n{font-family:'Bodoni Moda',serif;font-size:1.6rem;}
-  .stat .l{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin-top:.15rem;}
-  .veld,select.veld,textarea.veld{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:0;color:var(--txt);font:inherit;font-size:.9rem;padding:.55rem .7rem;}
-  textarea.veld{min-height:4rem;resize:vertical;}
-  .lbl{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);margin:.6rem 0 .25rem;display:block;}
-  .knop{background:var(--gold);color:#000;border:none;border-radius:0;font:inherit;font-weight:600;font-size:.88rem;padding:.55rem 1rem;cursor:pointer;}
-  .knop.stil{background:transparent;color:var(--txt);border:1px solid var(--line);font-weight:400;}
-  .knop.klein{padding:.3rem .6rem;font-size:.78rem;}
-  .rij{display:flex;gap:.6rem;flex-wrap:wrap;align-items:flex-end;}
-  .rij > div{flex:1;min-width:8rem;}
-  .item{border-top:1px solid var(--line);padding:.7rem 0;display:flex;gap:.7rem;align-items:flex-start;}
-  .item:first-child{border-top:0;}
-  .item .body{flex:1;min-width:0;}
-  .item .body b{display:block;}
-  .item .meta{font-size:.78rem;color:var(--soft);margin-top:.15rem;line-height:1.5;}
-  .status{font-size:.72rem;padding:.15rem .55rem;border-radius:0;border:1px solid var(--line);color:var(--muted);white-space:nowrap;}
-  .status.wacht{border-color:var(--gold);color:var(--rtg-leesgoud,var(--gold));}
-  .status.loopt{border-color:var(--rtg-leesgroen,var(--green));color:var(--rtg-leesgroen,var(--green));}
-  .status.klaar,.status.weg{opacity:.55;}
-  .leeg{color:var(--soft);font-size:.88rem;padding:.4rem 0;}
-  /* de plattegrond: twintig werelden, de nog-niet-gebouwde ingetogen maar zichtbaar */
-  .kamers{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:.7rem;}
-  .kamer{background:var(--card);border:1px solid var(--line);border-radius:0;padding:.9rem 1rem;display:block;text-decoration:none;}
-  .kamer h3{font-size:1rem;}
-  .kamer .wat{font-size:.78rem;color:var(--soft);margin-top:.3rem;line-height:1.5;}
-  .kamer .tel{font-size:.72rem;color:var(--muted);margin-top:.55rem;letter-spacing:.04em;}
-  .kamer.aanbouw{opacity:.5;}
-  .kamer .apps{margin-top:.5rem;display:flex;gap:.35rem;flex-wrap:wrap;}
-  .kamer .apps a{font-size:.72rem;border:1px solid var(--line);border-radius:0;padding:.14rem .5rem;color:var(--muted);text-decoration:none;}
-  .kamer .apps a:hover{border-color:var(--gold);color:var(--txt);}
-  /* de mandaatschuif */
-  .niv{display:flex;gap:.25rem;flex-wrap:wrap;margin-top:.35rem;}
-  .niv button{background:none;border:1px solid var(--line);border-radius:0;color:var(--muted);font:inherit;font-size:.72rem;padding:.25rem .55rem;cursor:pointer;}
-  .niv button.aan{border-color:var(--gold);color:var(--rtg-leesgoud,var(--gold));}
-  .niv button:disabled{opacity:.3;cursor:not-allowed;}
-  .chatbox{background:var(--bg);border:1px solid var(--line);border-radius:0;padding:.8rem;min-height:3rem;font-size:.92rem;line-height:1.55;white-space:pre-wrap;}
-  .melding{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);background:var(--card2);border:1px solid var(--line);border-radius:0;padding:.6rem 1rem;font-size:.85rem;opacity:0;transition:opacity .3s;z-index:30;pointer-events:none;}
-  .inlog{text-align:center;padding:2.5rem 1rem;}
-  /* Kleine hulpklassen in plaats van style="..."-attributen: elk zo'n attribuut
-     houdt style-src-attr open in de CSP, en de meter telt ze. Vandaar hier en
-     niet in de opbouw van de HTML. */
-  .knoprij{display:flex;gap:.4rem;margin-top:.5rem;}
-  .goud{color:var(--rtg-leesgoud,var(--gold));}
-  .rood{color:var(--burgundy);}
-  .zacht{opacity:.7;}
-  .mt-s{margin-top:.5rem;}
-  .mt-m{margin-top:.7rem;}
-  .mt-l{margin-top:1rem;}
-  .fijn{font-size:.78rem;color:var(--soft);line-height:1.6;}
-  .fijn.mt{margin-top:.55rem;}
-  .fijner{font-size:.75rem;color:var(--soft);margin-top:.4rem;}
-  .fijner.goud{color:var(--rtg-leesgoud,var(--gold));margin-top:.45rem;}
-  .briefkop{font-family:'Bodoni Moda',serif;font-size:1.15rem;margin:.6rem 0 .2rem;}
-  .kaart.let{border-color:var(--burgundy);}
-  .verborgen{display:none;}
-</style>
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/dagkleur.css" rel="stylesheet">
+
+
+
+
+
+
 <script src="/shared/seizoen.js" defer></script>
-<link href="/shared/ios.css" rel="stylesheet">
-<link href="/shared/rtg-worlds-2026.css" rel="stylesheet">
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
+
+
+
+
+
+
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/ds/rtg-ds.css">
+<script src="/ds/shell.js" defer></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
-<div class="os-switcher" role="navigation" aria-label="De vier RTG-werelden">
-  <a class="os-switcher__brand" href="/apps/app.html"><b>RTG</b><span>Vier werelden &middot; één kern</span></a>
-  <div class="os-switcher__links">
-    <a href="/apps/rtg.html" aria-current="page"><span>01</span>LivingOS</a>
-    <a href="/apps/kantoor.html"><span>02</span>WorkOS</a>
-    <a href="/apps/reizen.html"><span>03</span>TravelOS</a>
-    <a href="/apps/foundation/os-publiek.html"><span>04</span>FoundationOS</a>
-  </div>
-  <span class="os-switcher__state">Kern verbonden</span>
-</div>
+<body class="ds-scherm ds-private-office" data-ds-schermtype="taak" data-ds-nadruk="gereedschap" data-rtg-world="living">
+<a class="skip" href="#main">Naar inhoud</a>
 <header>
   <div><div class="ey">Lifestyle Pass · uw private office</div><h1>Het Privékantoor</h1></div>
   <a class="terug" href="/apps/app.html?pas=lifestyle">← app</a>
@@ -141,7 +39,9 @@
      een scherm dat werkt en dat niemand kan vinden, geeft nooit een foutmelding.
      Gemeten met de graaf in test/bereikbaar.test.js, die sinds vandaag
      verhindert dat er nog een bijkomt. -->
-<nav class="wereldapps" aria-label="Apps in deze wereld">
+
+<main id="main"><div class="leeg">Laden…</div></main>
+<details class="apps-menu"><summary data-ds-actie="Bekijk alle diensten">Uw diensten</summary><nav class="wereldapps" aria-label="Apps in deze wereld">
   <a href="/apps/bestellen.html">Bestellen</a>
   <a href="/apps/voeding.html">Voeding</a>
   <a href="/apps/medicijnen.html">Medicijnen</a>
@@ -157,9 +57,8 @@
   <a href="/apps/life.html">Life</a>
   <a href="/apps/home.html">Home Kit</a>
   <a href="/apps/personeel.html">Zorgbalie</a>
-</nav>
-<main id="main"><div class="leeg">Laden…</div></main>
-<div class="melding" id="melding"></div>
+</nav></details>
+<div class="melding" id="melding" role="status" aria-live="polite"></div>
 
 <script src="/shared/deur.js"></script>
 <script src="/shared/uitvoer.js"></script>
@@ -168,7 +67,7 @@
 const $ = s => document.querySelector(s);
 const esc = t => String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let TOKEN=null; try{ TOKEN = localStorage.getItem('rtg_member_token'); }catch(e){}
-function meld(t){ const m=$('#melding'); m.textContent=t; m.style.opacity='1'; clearTimeout(m._t); m._t=setTimeout(()=>m.style.opacity='0',2600); }
+function meld(t){ const m=$('#melding'); m.textContent=t; m.classList.add('aan'); clearTimeout(m._t); m._t=setTimeout(()=>m.classList.remove('aan'),2600); }
 const api = (pad, body) => fetch(pad, {
   method:'POST', headers:{'Content-Type':'application/json', Authorization:'Bearer '+TOKEN}, body:JSON.stringify(body||{})
 }).then(async r=>{ const d=await r.json().catch(()=>({})); if(!r.ok){ const e=new Error(d.error||'Er ging iets mis.'); e.status=r.status; throw e; } return d; });
@@ -195,20 +94,39 @@ async function start(){
   teken();
 }
 function teken(){
+  UIT=null;
   $('#main').innerHTML = '<div class="chips" id="chips"></div><div id="paneel"><div class="leeg">Laden…</div></div>';
-  $('#chips').innerHTML = TABS.map(([k,l])=>'<button class="chip'+(k===tab?' aan':'')+'" data-t="'+k+'" data-stand="lifestyle-'+k+'">'+l+'</button>').join('');
+  $('#chips').innerHTML = TABS.map(([k,l])=>'<button class="chip'+(k===tab?' aan':'')+'" data-t="'+k+'" data-ds-actie="Bekijk '+l+'" aria-pressed="'+(k===tab)+'" data-stand="lifestyle-'+k+'">'+l+'</button>').join('');
   $('#chips').querySelectorAll('.chip').forEach(b=> b.onclick=()=>{ tab=b.dataset.t; teken(); });
   ({nu:vNu, vooruit:vVooruit, zaken:vZaken, kantoor:vKantoor, woning:vWoning, kring:vKring, bezit:vBezit, reis:vReis, veilig:vVeilig, mandaat:vMandaat, graaf:vGraaf}[tab])();
 }
-const P = h => { $('#paneel').innerHTML = h; };
-const fout = e => P('<div class="leeg">'+esc(e.message)+'</div>');
+const P = h => {
+  const paneel=$('#paneel'); paneel.innerHTML=h;
+  paneel.querySelectorAll('label.lbl').forEach(label=>{
+    const veld=label.nextElementSibling;
+    if(veld && /^(INPUT|SELECT|TEXTAREA)$/.test(veld.tagName) && veld.id) label.htmlFor=veld.id;
+  });
+  paneel.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(veld=>{
+    if(!veld.labels.length && !veld.hasAttribute('aria-label')) veld.setAttribute('aria-label',veld.placeholder);
+  });
+};
+let paneelVersie=0;
+function laadContext(){
+  const versie=++paneelVersie;
+  UIT=null;
+  return {geldig:()=>versie===paneelVersie, fout:e=>{if(versie===paneelVersie){UIT=null;P('<div class="leeg" role="status">'+esc(e.message)+'</div>');}}};
+}
+
 
 /* ============================ NU -- de Situation Room ============================
    Eén kop, en daaronder alleen regels die die kop waarmaken. De beslissingen
    krijgen hier meteen hun twee knoppen: wie op dit scherm ziet dat er iets op
    hem wacht, hoort het niet ergens anders te moeten gaan zoeken. */
 async function vNu(){
+  if(tab!=='nu') return;
+  const {geldig,fout}=laadContext();
   let d; try{ d = await api('/api/member/bureau/nu'); /* Ontbreekt een deel, dan de melding -- nooit een lege situation room (LIEGRONDE.json). */ if(!(d && d.tellingen && typeof d.tellingen === 'object' && Array.isArray(d.regels))) throw new Error('Het antwoord was onvolledig, dus dit kon niet worden geladen.'); }catch(e){ return fout(e); }
+  if(!geldig()) return;
   const t = d.tellingen;
   let h = '<div class="kop '+esc(d.ernst)+'"><div class="datum">'+esc(datum(d.datum))+'</div><h2>'+esc(d.kop)+'</h2>'
     + '<div class="telling">'+t.knopen+' zaken in uw kantoor'
@@ -226,7 +144,7 @@ async function vNu(){
     + '<button class="knop stil" id="rvK">Wat raakt dat?</button></div><div id="rvUit"></div></div>';
 
   h += '<div class="kaart"><h2>Werkhulp</h2><div class="sub">Het statusoverzicht telt automatisch zonder AI. Een vrije vraag blijft apart; beoordeling en bevestiging doet een bevoegd mens.</div>'
-    + '<button class="knop stil" id="aiFeiten">Statusoverzicht zonder AI</button>'
+    + '<button class="knop stil" id="aiFeiten" data-ds-actie="Bekijk statusoverzicht zonder AI">Statusoverzicht zonder AI</button>'
     + '<div class="rij"><div><input class="veld" id="aiV" placeholder="Wij gaan in augustus zes weken naar Ibiza…"></div>'
     + '<button class="knop" id="aiK">Vraag</button></div>'
     + '<div class="chatbox verborgen mt-m" id="aiUit"></div></div>';
@@ -324,7 +242,10 @@ async function vNu(){
    Alle datums uit alle premium-apps, in vier vensters. Achterstallig staat
    bovenaan en apart: dat venster bestond nergens. */
 async function vVooruit(){
+  if(tab!=='vooruit') return;
+  const {geldig,fout}=laadContext();
   let d; try{ d = await api('/api/member/bureau/tower'); }catch(e){ return fout(e); }
+  if(!geldig()) return;
   const regel = r => '<div class="item"><div class="body"><b>'+esc((r.waarvan? r.waarvan+' · ':'')+r.naam)+'</b>'
     + '<div class="meta">'+esc(r.bron)+' · '+esc(datum(r.datum))
     + (r.dagen<0 ? ' · <span class="rood">'+Math.abs(r.dagen)+' dagen te laat</span>'
@@ -356,14 +277,17 @@ const SOORT_UITLEG = {
 let zaakBedoeling='';
 try { zaakBedoeling=sessionStorage.getItem('rtg_bureau_zaak_bedoeling')||''; } catch(e){}
 async function vZaken(){
+  if(tab!=='zaken') return;
+  const {geldig,fout}=laadContext();
   let d, del; try{ [d, del] = await Promise.all([api('/api/member/bureau/zaken'), api('/api/member/bureau/delegatie')]); }catch(e){ return fout(e); }
+  if(!geldig()) return;
   const doms = del.domeinen.map(x=>'<option value="'+esc(x.domein)+'">'+esc(x.naam)+'</option>').join('');
   /* De concierge-lus (apps/lifestyle-lus.js): een wens in een zin bovenaan, en
      bij een zaak uit de lus een knop naar het voorstel. Geen tweede scherm. */
   const LUS = window.RTGLusLid;
   let h = (LUS ? LUS.intakeKaart() : '')
     + '<div class="kaart"><h2>Een zaak aanleggen</h2><div class="sub">Zegt u wat er moet gebeuren. Wij bepalen wie het oppakt.</div>'
-    + '<label class="lbl">Wat wilt u geregeld hebben</label><input class="veld" id="zT" placeholder="Diner voor twaalf, zaterdag, bij ons thuis">'
+    + '<button type="button" class="knop stil" id="verzoekVoorbereiden" data-ds-actie="Bereid een verzoek voor">Verzoek invullen</button><label class="lbl">Wat wilt u geregeld hebben</label><input class="veld" id="zT" placeholder="Diner voor twaalf, zaterdag, bij ons thuis">'
     + '<label class="lbl">Toelichting</label><textarea class="veld" id="zW" placeholder="Alles wat wij moeten weten."></textarea>'
     + '<div class="rij"><div><label class="lbl">Soort</label><select class="veld" id="zS">'
     + d.soorten.map(s=>'<option value="'+s+'">'+({regulier:'Regulier',bijzonder:'Bijzonder verzoek',warroom:'Incident'}[s])+'</option>').join('')
@@ -390,6 +314,7 @@ async function vZaken(){
   P(h);
   zetUit('Zaken', ['Titel','Soort','Domein','Status','Bedrag'], d.zaken.map(z=>[z.titel,z.soort,z.domein,z.status,z.bedragCenten/100]));
 
+  $('#verzoekVoorbereiden').onclick=()=>$('#zT').focus();
   if(LUS) LUS.bind(vZaken);
   const toonUitleg = () => { $('#zU').textContent = SOORT_UITLEG[$('#zS').value] || ''; };
   $('#zS').onchange = toonUitleg; toonUitleg();
@@ -421,7 +346,10 @@ async function vZaken(){
 
 /* ==================== KANTOOR -- de plattegrond van twintig ==================== */
 async function vKantoor(){
+  if(tab!=='kantoor') return;
+  const {geldig,fout}=laadContext();
   let d; try{ d = await api('/api/member/bureau/kamers'); }catch(e){ return fout(e); }
+  if(!geldig()) return;
   const kaart = k => '<div class="kamer'+(k.status==='in aanbouw'?' aanbouw':'')+'">'
     + '<h3>'+esc(k.naam)+'</h3><div class="wat">'+esc(k.wat)+'</div>'
     + (k.apps.length ? '<div class="apps">'+k.apps.map(a=>'<a href="'+esc(a.url)+'">'+esc(a.naam)+'</a>').join('')+'</div>' : '')
@@ -440,7 +368,10 @@ async function vKantoor(){
    verzekeringen -- deze pagina heeft geen eigen waarschuwingen. */
 let twinHuis='';
 async function vWoning(){
+  if(tab!=='woning') return;
+  const {geldig,fout}=laadContext();
   let d; try{ d = await api('/api/member/bureau/twin', {huisId:twinHuis}); }catch(e){ return fout(e); }
+  if(!geldig()) return;
   if(!d.woningen.length) return P('<div class="kaart"><h2>Uw woningen</h2>'
     + '<div class="leeg">U heeft nog geen vastgoed in uw register staan. Leg een woning vast onder Zaken → uw bezittingen, dan kunt u hem hier inrichten.</div></div>');
   let h = '<div class="kaart"><h2>Uw woningen</h2><div class="sub">Kies een woning om hem in te richten.</div>'
@@ -496,7 +427,10 @@ async function vWoning(){
    dossier. */
 let kringId='';
 async function vKring(){
+  if(tab!=='kring') return;
+  const {geldig,fout}=laadContext();
   let d; try{ d = await api('/api/member/bureau/relaties', {relatieId:kringId}); }catch(e){ return fout(e); }
+  if(!geldig()) return;
   if(!d.relaties.length) return P('<div class="kaart"><h2>Uw kring</h2><div class="leeg">'
     + 'U heeft nog geen relaties vastgelegd. Dat doet u in Attenties; hier komt daarna de kring eromheen.</div>'
     + '<div class="mt-m"><a class="knop stil" href="/apps/attenties.html">Naar Attenties</a></div></div>');
@@ -543,7 +477,10 @@ async function vKring(){
    horloges en sieraden uit uw register: die drie zijn het waard. */
 let colId='';
 async function vBezit(){
+  if(tab!=='bezit') return;
+  const {geldig,fout}=laadContext();
   let d; try{ d = await api('/api/member/bureau/collectie', {bezitId:colId}); }catch(e){ return fout(e); }
+  if(!geldig()) return;
   if(!d.stukken.length) return P('<div class="kaart"><h2>Uw collectie</h2><div class="leeg">'
     + 'Er staat nog geen kunst, horloge of sieraad in uw register.</div></div>');
   let h = '<div class="kaart"><h2>Uw collectie</h2><div class="sub">'+d.stukken.length+' stukken</div>'
@@ -588,7 +525,10 @@ async function vBezit(){
 /* ===================== REIS -- verstoringen en nazorg ========================= */
 let reisId='';
 async function vReis(){
+  if(tab!=='reis') return;
+  const {geldig,fout}=laadContext();
   let d; try{ d = await api('/api/member/bureau/reisdek', {reisId}); }catch(e){ return fout(e); }
+  if(!geldig()) return;
   if(!d.reizen.length) return P('<div class="kaart"><h2>Uw reizen</h2><div class="leeg">'
     + 'Er staat nog geen reis in uw reisboek.</div><div class="mt-m"><a class="knop stil" href="/apps/reisboek.html">Naar het Reisboek</a></div></div>');
   let h = '<div class="kaart"><h2>Uw reizen</h2><div class="niv">'
@@ -639,9 +579,12 @@ async function vReis(){
    Drie kamers op een tabblad omdat ze alle drie klein beginnen en alle drie over
    hetzelfde gaan: wat er klaarstaat voordat er iets gebeurt. */
 async function vVeilig(){
+  if(tab!=='veilig') return;
+  const {geldig,fout}=laadContext();
   let b, r, d;
   try{ [b, r, d] = await Promise.all([api('/api/member/bureau/beveiliging'), api('/api/member/bureau/reputatie'), api('/api/member/bureau/dieren')]); }
   catch(e){ return fout(e); }
+  if(!geldig()) return;
   let h = '<div class="kaart"><h2>Beveiliging</h2><div class="sub">'+esc(b.bron)+'</div>'
     + (b.posten.length ? b.posten.map(p=>'<div class="meta">'+esc(p.waar)+' · '+esc(p.soort)
         + (p.contractTot? ' · contract tot '+esc(datum(p.contractTot)):'')
@@ -711,7 +654,10 @@ async function vVeilig(){
    staat erbij: een niveau dat niet kan, is uitgeschakeld en niet stiekem
    weggelaten -- dan zou het lijken of het er nooit was. */
 async function vMandaat(){
+  if(tab!=='mandaat') return;
+  const {geldig,fout}=laadContext();
   let d; try{ d = await api('/api/member/bureau/delegatie'); }catch(e){ return fout(e); }
+  if(!geldig()) return;
   let h = '<div class="kaart"><h2>Wat mogen wij zelf?</h2><div class="sub">Per onderwerp bepaalt u hoe ver wij gaan, en tot welk bedrag. '
     + 'Alles staat standaard op voorbereiden: wij doen niets zonder uw akkoord tot u dat verandert.</div>'
     + d.niveaus.map(n=>'<div class="meta fijn"><b>L'+n.n+' '+esc(n.label)+'</b> · '+esc(n.uitleg)+'</div>').join('')
@@ -758,7 +704,10 @@ async function vMandaat(){
    en dat is een lijst: dit ding, waar het onder hangt, en wat eraan hangt. */
 let graafKamer='';
 async function vGraaf(){
+  if(tab!=='graaf') return;
+  const {geldig,fout}=laadContext();
   let d; try{ d = await api('/api/member/bureau/graaf'); }catch(e){ return fout(e); }
+  if(!geldig()) return;
   const knopen = d.graaf.knopen;
   const kamers = [...new Set(knopen.map(k=>k.kamer))].sort();
   const zicht = graafKamer ? knopen.filter(k=>k.kamer===graafKamer) : knopen;
@@ -802,10 +751,10 @@ start();
 <script src="/shared/schermbeeld.js" defer></script>
 <script src="/shared/metgezel.js" defer></script>
 <script src="/shared/basis.js" defer></script>
-<script src="/shared/bediening.js" defer></script>
-<script src="/shared/randen.js" defer></script>
+
+
 <script src="/shared/volscherm.js" defer></script>
 <script src="/shared/cookie.js" defer></script>
-<script src="/shared/ios.js" defer></script>
+
 </body>
 </html>

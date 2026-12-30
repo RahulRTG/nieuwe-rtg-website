@@ -4362,3 +4362,43 @@ geslaagd (**3/3**). Build en websitebeeldgeneratie slagen. De afsluitende
 repositorycontrole slaagt **78/78**; de DS-controle meldt geen schendingen.
 De bestaande 912 verlopen APPWERKT-bewijzen blijven gemeld. Het afsluitlog
 staat in `.review/settings-check-final.log`; er is niet gedeployd.
+
+## Privékantoor: elf werkdelen met dezelfde Edge — 30 december 2026
+
+`/apps/lifestyle.html` gebruikt nu de volledige DS-root voor Nu, Vooruit,
+Zaken, Kantoor, Woning, Kring, Bezit, Reis, Veilig, Mandaat en Overzicht.
+Lokale stijlblokken en legacybladen zijn verwijderd. De app-ingangen blijven
+bereikbaar via een uitklapbare dienstenlijst. De werkdelen delen dunne
+selectielijnen, thema's, leesbare veldlabels en één contextuele Edge.
+
+Edge opent de bestaande werkdelen, het modelvrije statusoverzicht en de
+invoer van een verzoek. Voorbereiden schrijft niets; de bestaande knoppen
+en domeinserver blijven eigenaar van aanvragen, beslissingen en mandaten.
+De route weigert een gast of een lid zonder passende toegang nog steeds.
+
+Een verouderd antwoord na wisselen van werkdeel kan het actuele scherm niet
+meer overschrijven. Dezelfde generatiecontrole beschermt foutmeldingen en
+exportgegevens. Tijdens laden of na een bronfout wordt het oude exportmodel
+gewist. Veldlabels zijn waar mogelijk met de bestaande veld-ID's verbonden.
+
+Lokaal zijn **74/74 gerichte controles** geslaagd, zonder skips: DS-contract,
+bureaudomein, modelvrij statusoverzicht, de bestaande conciergeketen en de
+nieuwe schermketen. Na de laatste vormcorrectie is de uitgebreide browserketen
+opnieuw geslaagd (**1/1**). Deze doorloopt alle elf werkdelen op
+390/820/1440 pixels in licht, donker en bordeaux, RTL, 200% tekst bij het
+verzoek, voorbereiding zonder mutatie, expliciete aanvraag en teruglezen,
+bronfout, uitgestelde reactie en geweigerde toegang. Mobiele beelden van
+Nu, Zaken en Mandaat zijn visueel bekeken. De conciergeproef gebruikt lokale
+fixtures; dit bewijst geen uitvoering door een externe dienstverlener.
+
+Stand: **315/330 productroutes aangesloten; 15 resteren**. Logs:
+`.review/private-office-tests.log`, `.review/private-office-browser-final.log`,
+`.review/private-office-ds.log`. Beelden: `.review/private-office-beelden/`.
+EAP/Trust Anchor, onafhankelijke productiekwalificatie en de resterende
+schermmigraties blijven open. Geen deployment.
+
+Afsluiting: build en websitebeeldgeneratie geslaagd, DS-controle zonder
+schendingen en **78/78 repositorycontroles geslaagd**. De bestaande 912
+verlopen APPWERKT-bewijzen blijven gemeld. Afsluitlog:
+`.review/private-office-check.log`; inventaris:
+`.review/private-office-inventory.json`. Geen merge of deployment.

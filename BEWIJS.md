@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4169 bestanden en 28463 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4169 bestanden en 28465 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -13,7 +13,7 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | | Aantal |
 |---|---|
 | toetsbestanden | 4169 |
-| losse beweringen (`test(...)`) | 28463 |
+| losse beweringen (`test(...)`) | 28465 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 949 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3806 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3548 bestanden, 27248 beweringen.
+3548 bestanden, 27250 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -291,7 +291,7 @@ toets omvalt.
 | `bank-eigendom.test.js` | 5 | gezakt op `true->false#0` | EEN LEGE AANVRAGER IS GEEN VRIJBRIEF. De bankmodules hielden bezit tegen de aanvrager met deze vorm: if (!m \|\| (codenaam && m.codenaam !== String(codenaam).trim())) ... |
 | `bank-entiteit-afschrift.test.js` | 9 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `bank-entiteit-afstemming.test.js` | 6 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `bank-kredietrente.test.js` | 6 | gezakt op `voorwaarde-omkeren#0` | De leenrente loopt per dag over wat nog openstaat, en een lening goedkeuren vraagt twee mensen (besluit eigenaar, 30 december 2026). Dit toetst de rekenregel zelf op een klok die we verzetten; de weg over HTTP staat... |
+| `bank-kredietrente.test.js` | 8 | gezakt op `voorwaarde-omkeren#0` | De leenrente loopt per dag over wat nog openstaat, en een lening goedkeuren vraagt twee mensen (besluit eigenaar, 30 december 2026). Dit toetst de rekenregel zelf op een klok die we verzetten; de weg over HTTP staat... |
 | `bank-lezen.test.js` | 3 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `bank-modelvrij.test.js` | 2 | gezakt op `===->!==#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `bank.test.js` | 27 | gezakt op `liegpoort /api/` | RTG Bank: de eigen bank op het RTG Pay-grootboek, met de 3-standen knop van de boardroom (partner -> hybride -> eigen). Getest: de leden-bank die pas open gaat als de boardroom hem live zet + akkoord (opt-in) die de... |

@@ -118,3 +118,23 @@ test('5. een token- of sid-intrekking sluit de bestaande stream synchroon', () =
   assert.equal(intrekking.meldSessie('bbbbbbbbbbbb'), true);
   assert.equal(resSid.writableEnded, true);
 });
+
+test('Rahul-voortgang blijft onder de bestaande realtime-intrekkingspoort', async () => {
+  const { maakSse: bouw, trekIn } = opstelling();
+  const sse = bouw(), res = antwoord();
+  const sessie = { tier: 'rtg', key: 'user-live', account: { id: 7 } };
+  assert.equal(realtime.registreer({ res, token: 'token-live', sessie }).toegestaan, true);
+  sse.sseClients.push({ key: sessie.key, tier: sessie.tier, res });
+  let meld;
+  const lus = require('../server/routes/member/persoonlijk-rahul-stuur')({
+    bus: { publish: (kanaal, bericht) => sse.leverSse(bericht) }, liveCodename: () => 'Reiziger Zeven',
+    stuurLus: async (req, opties) => { meld = opties.opStap; } });
+  await lus({ session: sessie, body: { q: 'vraag' } }, {});
+  meld({ stap: 1, bericht: 'Voor intrekking' });
+  const voor = res.tekst;
+  assert.match(voor, /Voor intrekking/);
+  trekIn();
+  meld({ stap: 2, bericht: 'Na intrekking', klaar: true });
+  assert.equal(res.tekst, voor, 'Na intrekking mag geen verdere voortgang worden afgeleverd.');
+  assert.equal(res.writableEnded, true);
+});

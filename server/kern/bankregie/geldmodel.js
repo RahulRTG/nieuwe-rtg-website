@@ -68,8 +68,16 @@ module.exports = ({ d, kijk, save, tegoed }) => {
     return uit;
   }
 
+  /* De leden-bank live zetten (zichtbaar in de app): de spiegel van de regel hierboven.
+     Geen clearing-opschaling, dus geen vier ogen; wel altijd in het auditlog via de route. */
+  function ledenZet({ aan, wie }) {
+    if (aan === true && geldmodel() !== 'partner')
+      return { status: 409, error: 'De RTG Rekening past alleen bij geldmodel A (een partner bewaart het geld).' };
+    d().ledenAan = aan === true; save(); return { ok: true, ledenAan: d().ledenAan, wie: wie || 'boardroom' };
+  }
+
   const geldmodelBeeld = () => ({ stand: geldmodel(), tegoed: tegoed(),
     modellen: Object.keys(MODELLEN).map(id => ({ id, letter: MODELLEN[id].letter, naam: MODELLEN[id].naam, uitleg: MODELLEN[id].uitleg })) });
 
-  return { geldmodel, terugstorting, nieuwSaldoDicht, geldmodelZet, geldmodelBeeld };
+  return { geldmodel, terugstorting, nieuwSaldoDicht, geldmodelZet, geldmodelBeeld, ledenZet };
 };

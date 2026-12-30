@@ -81,9 +81,10 @@ function bouw() {
        hetzelfde woord gaat gebruiken of het scherm er knoppen bij krijgt. */
     const oudje = (e) => bekend.has(contract.identiteit(item.url, e));
     /* Een knop uit een los script (`los`) blijft staan als hij al een naam had: zijn code verhuisde,
-       de knop niet. Nieuwe namen komen alleen uit de pagina zelf. */
+       de knop niet. Nieuwe namen komen alleen uit de pagina zelf.
+       `vast`: het scherm noemt deze handeling zelf in zijn lijst; die telt niet mee voor de grens. */
     const kan = ruw.get(item).filter((e) => !e.los || oudje(e));
-    const eigen = kan.filter(oudje).concat(kan.filter((e) => !oudje(e) && telling.get(e.label.toLowerCase()) <= DREMPEL)
+    const eigen = kan.filter((e) => oudje(e) || e.vast).concat(kan.filter((e) => !oudje(e) && !e.vast && telling.get(e.label.toLowerCase()) <= DREMPEL)
       .slice(0, Math.max(0, PER_SCHERM - kan.filter(oudje).length)));
     const voor = contract.voorWie(item.url, perScherm);
     for (const e of eigen) items.push({ id: contract.identiteit(item.url, e), label: e.label, app: item.naam, wereld: item.wereld, url: item.url, ...(voor ? { voor } : {}), ...(e.later ? { later: 1 } : {}) });
@@ -112,4 +113,7 @@ if (process.argv.includes('--rapport')) {
   const s = contract.schuld(JSON.parse(nieuw));
   console.log(s.zonderVasteNaam + ' van ' + s.totaal + ' handelingen hangen nog aan hun tekst; ' + s.overlap.length + ' mogelijke overlappingen:');
   s.overlap.forEach((o) => console.log('- ' + o.handeling + ': ' + o.schermen.join(', ')));
+  const k = require('./lib/schermkopie'), paren = k.kopieparen(k.schermen());
+  console.log(paren.length + ' schermparen met gekopieerde eigen code:');
+  paren.forEach((p) => console.log('- ' + p.paar + ': ' + p.tekens + ' tekens'));
 }

@@ -131,28 +131,33 @@ module.exports = (sctx) => {
 
      Het koppelen gebeurt op het e-mailadres van een contactpersoon. Vindt hij
      niets, dan zegt hij dat ook: een contextpaneel dat bij twijfel iets toont,
-     zet een bericht bij de verkeerde klant en dat is erger dan leeg. */
+     zet een bericht bij de verkeerde klant en dat is erger dan leeg. Daarom telt
+     alleen het HELE adres: info@a.nl en info@b.nl zijn twee klanten.
+
+     DEZELFDE RECHTEN ALS IN DE MODULES. Tot 30 december 2026 kreeg elk lid hier de
+     bedragen en contracten van een klant te zien, ook zonder recht op die modules. */
   app.post('/api/bedrijf/post/context', auth, (req, res) => {
-    const g = sctx.lidVan(req, res); if (!g) return;
+    const g = werkPoort(req, res, 'klant'); if (!g) return;
     const b = berichtVoor(req.session, String(req.body.berichtId || ''));
     if (b.error) return res.status(404).json({ error: b.error });
-    const van = String(b.m.van || '').toLowerCase();
-    const lokaal = van.split('@')[0];
+    const van = String(b.m.van || '').trim().toLowerCase();
     const klanten = Object.values(g.w.klanten || {});
-    const klant = klanten.find(k => (k.contacten || []).some(c =>
-      c.email && (String(c.email).toLowerCase() === van || String(c.email).toLowerCase().split('@')[0] === lokaal)));
+    const klant = klanten.find(k => van && (k.contacten || []).some(c =>
+      c.email && String(c.email).trim().toLowerCase() === van));
     if (!klant) {
       return res.json({ ok: true, berichtId: b.m.id, klant: null,
         let: 'Deze afzender staat bij geen enkele klant in deze werkruimte als contactpersoon. Er wordt niets geraden.' });
     }
     const kansen = Object.values(g.w.kansen || {}).filter(k => k.klantId === klant.id && k.fase !== 'verloren' && k.fase !== 'gewonnen');
-    const tickets = Object.values(g.w.tickets || {}).filter(t => t.klantId === klant.id && t.status !== 'gesloten');
-    const contracten = Object.values(g.w.contracten || {}).filter(c => c.klantId === klant.id);
+    const ziet = recht => g.rechten.includes(recht);
+    const tickets = !ziet('service') ? null : Object.values(g.w.tickets || {}).filter(t => t.klantId === klant.id && t.status !== 'gesloten');
+    const contracten = !ziet('recht') ? null : Object.values(g.w.contracten || {}).filter(c => c.klantId === klant.id);
     res.json({ ok: true, berichtId: b.m.id,
       klant: { id: klant.id, naam: klant.naam, eigenaar: klant.eigenaar || null, producten: klant.producten || [] },
       openKansen: kansen.map(k => ({ id: k.id, titel: k.titel, fase: k.fase, bedragCenten: k.bedragCenten })),
-      openTickets: tickets.map(t => ({ id: t.id, onderwerp: t.onderwerp, prioriteit: t.prioriteit, status: t.status })),
-      contracten: contracten.map(c => ({ id: c.id, naam: c.naam || c.titel || null, eindigt: c.eindigt || null })),
+      openTickets: tickets && tickets.map(t => ({ id: t.id, onderwerp: t.onderwerp, prioriteit: t.prioriteit, status: t.status })),
+      contracten: contracten && contracten.map(c => ({ id: c.id, naam: c.naam || c.titel || null, eindigt: c.eindigt || null })),
+      nietGetoond: [!tickets && 'tickets', !contracten && 'contracten'].filter(Boolean),
       werk: werkHier(g, b.m) });
   });
 

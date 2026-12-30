@@ -2227,6 +2227,14 @@ const IJKINGEN = {
       (j) => { for (const s of ['ijk', 'ook']) j.items.push({ id: s + '.knop', label: 'IJk een', app: s, wereld: 'IJk', url: '/apps/' + s + '.html' }); return j; },
       () => meet().handelingOverlap - voor.handelingOverlap)
   },
+  /* Een stuk schermcode dat ook in een tweede scherm wordt geplakt. */
+  schermKopieparen: {
+    proef: (voor) => {
+      const blok = '<script>\n' + Array.from({ length: 25 }, (_, i) => "const ijkRegel" + i + " = () => ijk('een regel die letterlijk twee keer bestaat');").join('\n') + '\n</script>';
+      return metTijdelijkBestand('public/apps/ijk-kopie-een.html', blok, () => metTijdelijkBestand('public/apps/ijk-kopie-twee.html', blok,
+        () => meet().schermKopieparen - voor.schermKopieparen));
+    }
+  },
   /* DE TAND VAN 12 SEPTEMBER 2026: eersteMinuutGezakt telt de toetsen van de
      eerste minuut die ZAKKEN (EERSTEMINUUT.json, telling.gezakt). Zelfde vorm
      als de vier hierboven -- hij leest een getal uit een bestaand register, dus

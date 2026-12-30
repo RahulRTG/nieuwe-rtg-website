@@ -7,9 +7,7 @@ function omgeving() {
   const document = { getElementById: id => elementen[id] ||= { value: '', hidden: false, textContent: '',
     classList: { add() {}, remove() {} }, setAttribute() {},
     addEventListener(soort, fn) { this[soort] = fn; } } };
-  const window = { RTGWerkStart: { laad: () => { ++starts; } }, RTGWerkModules: { laad() {} },
-    /* instelling.js: zonder eenmalig bewijs in het adres is er niets te wisselen. */
-    RTGWerkInstelling: { klaar: Promise.resolve() } };
+  const window = { RTGWerkStart: { laad: () => { ++starts; } }, RTGWerkModules: { laad() {} }, RTGWerkInstelling: { klaar: Promise.resolve() } };
   const context = vm.createContext({ window, document, location: { search: '', hash: '' }, URLSearchParams,
     localStorage: { getItem: k => opslag.get(k) || null, setItem: (k, v) => opslag.set(k, v), removeItem: k => opslag.delete(k) },
     setTimeout: () => 1, clearTimeout() {},

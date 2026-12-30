@@ -112,6 +112,8 @@
   <span class="tel" id="tel" hidden></span></header>
 <main id="main"><div class="leeg">Laden…</div></main>
 <script src="/shared/uitvoer.js"></script>
+<script src="/shared/huislink.js"></script>
+<script src="/shared/postlezer.js" data-handelingen></script>
 <script src="/apps/leverancier-rtmail-leiding.js"></script>
 <script src="/apps/leverancier-rtmail-concepten.js"></script>
 <script>
@@ -136,40 +138,7 @@ if(window.RTGUitvoer) RTGUitvoer.bron(function(){
     rijen: LIJST.map(function(m){
       return [m.van||'', m.onderwerp||'', String(m.at||'').slice(0,10), m.vertrouwd?'ja':'nee']; }) };
 });
-const tijd=iso=>{ if(!iso) return ''; const d=new Date(iso), nu=new Date(), dag=86400000;
-  if(nu-d<dag && d.getDate()===nu.getDate()) return d.toTimeString().slice(0,5);
-  if(nu-d<7*dag) return ['zo','ma','di','wo','do','vr','za'][d.getDay()];
-  return d.getDate()+'/'+(d.getMonth()+1); };
-const langTijd=iso=>{ try{ return new Date(iso).toLocaleString('nl-NL',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; } };
-const SCHILD='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg>';
-const SLOT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
-function bandVan(m){
-  if(m.bron==='systeem') return {cls:'sys',t:'Systeem · Rahul - geverifieerd afzender'};
-  if(m.vertrouwd) return {cls:'ok',t:m.bron==='zaak'?'Geverifieerde RTG-partner':'Geverifieerd RTG-lid'};
-  return {cls:'no',t:'Niet-geverifieerde afzender - links en bijlagen zijn geblokkeerd'};
-}
-const LINK_RE=/(?:https?:\/\/|ftp:\/\/|www\.)[^\s<>()"']+/gi;
-function veiligBody(raw, vertrouwd){
-  raw=String(raw==null?'':raw); let out='',last=0,mm;
-  while((mm=LINK_RE.exec(raw))){
-    out+=esc(raw.slice(last,mm.index));
-    const full=mm[0], u=full.replace(/[.,;:!?)]+$/,''), rest=full.slice(u.length);
-    if(vertrouwd) out+='<a href="#" class="lk ok" data-ext="'+esc(u)+'">'+esc(u)+'</a>';
-    else out+='<span class="lk no" title="Niet-geverifieerd - geblokkeerd">'+esc(u)+'<span class="lkb">geblokkeerd</span></span>';
-    out+=esc(rest); last=mm.index+full.length;
-  }
-  out+=esc(raw.slice(last)); LINK_RE.lastIndex=0; return out;
-}
-function bindLinks(root){ root.querySelectorAll('a.lk.ok[data-ext]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault(); externPoort(a.dataset.ext);})); }
-function externPoort(url){
-  const m=document.createElement('div'); m.className='modal';
-  m.innerHTML='<div class="box"><h2>Externe link</h2><p>Deze link leidt buiten RTG. RTG heeft de bestemming niet gecontroleerd - open alleen wat u vertrouwt.</p><div class="url">'+esc(url)+'</div><div class="rij2"><button id="mAnn">Annuleren</button><button class="prim" id="mOpen">Toch openen</button></div></div>';
-  document.body.appendChild(m);
-  const weg=()=>m.remove();
-  m.addEventListener('click',e=>{ if(e.target===m) weg(); });
-  m.querySelector('#mAnn').addEventListener('click',weg);
-  m.querySelector('#mOpen').addEventListener('click',()=>{ let u=url; if(/^www\./i.test(u)) u='https://'+u; window.open(u,'_blank','noopener,noreferrer'); weg(); });
-}
+const {tijd,langTijd,bandVan,SCHILD,SLOT,veiligBody,bindLinks}=RTGPostlezer({esc});
 async function api(pad, body, hoe){
   const r=await fetch('/api/supplier/rtmail/'+pad,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+TOKEN},body:JSON.stringify(body||{}),...hoe});
   const d=await r.json().catch(()=>({})); if(!r.ok) throw new Error(d.error||'Er ging iets mis.'); return d;

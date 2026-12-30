@@ -638,6 +638,10 @@ const EIGEN_MODULE = new Map([
   ['werkos-werkruimtegrens.test.js', ['server/bedrijf/deuren.js']],
   ['werkos-sessiegrens.test.js', ['server/bedrijf/praktijk-delen.js']],
   ['werkos-rollengrens.test.js', ['server/bedrijf/rollen.js']],
+  ['werkkeuzes.test.js', ['server/bedrijf/keuzes.js']],
+  /* De weergavekeuze leeft in de browser: een liegende API raakt haar niet. */
+  ['ds-weergave.e2e.js', ['public/ds/shell.js', 'public/ds/edge-voet.js']],
+  ['werkhandelingen.e2e.js', ['public/apps/werk/kiezers.js', 'public/apps/werk/antwoorden.js']],
   // Bouwt de keten zaak <- onderneming <- entiteit <- werkruimte langs de echte
   // routes en vraagt daarna wat de afdelingen van de zaak uit Werk OS zien. Het
   // onderwerp is de keten zelf: welke werkruimte voor welke zaak spreekt.
@@ -895,6 +899,9 @@ const EIGEN_MODULE = new Map([
   ['spraak-ds.e2e.js', ['public/shared/spraak.js']],
   // Rahuls antwoord is hier nagespeeld; wat telt is of de bevestigknop verschijnt en niets doet.
   ['rahul-een-ingang.e2e.js', ['public/shared/rahul-tab/approval.js']],
+  // De dialoog krijgt zijn API-functies van de toets, en de lezer draait in een vm-context.
+  ['blokkeerdialoog.e2e.js', ['public/shared/blokkeerdialoog.js']],
+  ['postlezer.test.js', ['public/shared/postlezer.js']],
   /* De grendel op een openbare Magnaat Test-installatie draait VOOR er ook maar
      een route bestaat: server/config.js weigert de start. Tien van de twaalf
      rijen doen daarom nooit een verzoek, en de twee die wel een proces starten

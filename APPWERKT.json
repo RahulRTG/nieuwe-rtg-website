@@ -4246,23 +4246,23 @@
   "bron": {
    "documenten": 188,
    "besluitbestand": "TOEZEGKLASSEN.json",
-   "vingerafdruk": "6f80936456551bd7"
+   "vingerafdruk": "fb3b882e6674a874"
   },
   "telling": {
-   "toegezegd": 937,
+   "toegezegd": 938,
    "afgewezen-met-grens": 20,
    "vraagt-besluit": 94,
    "extern": 10
   },
   "perStand": {
-   "staat": 558,
+   "staat": 559,
    "een-stap-weg": 307,
    "jaren-weg": 71,
    "vraagt-besluit": 88
   },
   "nietGeteld": {
    "prozaMarkeringen": 238,
-   "standOnbekend": 1122,
+   "standOnbekend": 1121,
    "uitleg": "prozaMarkeringen: een vetgedrukte stand in lopende tekst of een tabelrij zonder onderdeel; standOnbekend: een cel in een stand-kolom die geen van de vier standen is (bv. \"gedekt\", \"proven\", \"half\"). Beide worden niet geraden."
   },
   "perDocument": {
@@ -4574,6 +4574,12 @@
    },
    "SAMENLEVING.md": {
     "toegezegd": 17,
+    "afgewezen-met-grens": 0,
+    "vraagt-besluit": 0,
+    "extern": 0
+   },
+   "SCHOOL.md": {
+    "toegezegd": 1,
     "afgewezen-met-grens": 0,
     "vraagt-besluit": 0,
     "extern": 0
@@ -11019,7 +11025,7 @@
    {
     "document": "MAATSTAF.md",
     "regel": 80,
-    "citaat": "| U31 | Dezelfde opdracht twee keer versturen veroorzaakt niet twee bestellingen | MUTATIECONTRACT.md: 100% geclassificeerd, niet 100% idempotent | `IDEMPROEF.json`, `lib/idemsleutels.js` | toetsen op de classificatie | <!--getal:idem.beoordeeld-->1840<!--/getal--> beoordeeld | **staat** |",
+    "citaat": "| U31 | Dezelfde opdracht twee keer versturen veroorzaakt niet twee bestellingen | MUTATIECONTRACT.md: 100% geclassificeerd, niet 100% idempotent | `IDEMPROEF.json`, `lib/idemsleutels.js` | toetsen op de classificatie | <!--getal:idem.beoordeeld-->1888<!--/getal--> beoordeeld | **staat** |",
     "onderdeel": "U31 Dezelfde opdracht twee keer versturen veroorzaakt niet twee bestellingen",
     "stand": "staat",
     "klasse": "toegezegd",
@@ -13943,6 +13949,15 @@
     "regel": 527,
     "citaat": "| 11 | Opnieuw beginnen als projectie over wat er staat | **staat** (11 okt 2026), de schuld uitgezonderd: geen module, met de reden |",
     "onderdeel": "11 Opnieuw beginnen als projectie over wat er staat",
+    "stand": "staat",
+    "klasse": "toegezegd",
+    "herkomst": "tabel"
+   },
+   {
+    "document": "SCHOOL.md",
+    "regel": 1443,
+    "citaat": "| 4. Textbook Studio | LibraryOS: edities, credits, rechten, vrijgave (`LIBRARYOS.md`) | staat als besloten proef voor volwassen makers; een docent kan een vrijgegeven tekst in een les zetten (29 december 2026) |",
+    "onderdeel": "4. Textbook Studio",
     "stand": "staat",
     "klasse": "toegezegd",
     "herkomst": "tabel"

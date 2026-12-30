@@ -10,8 +10,8 @@
    DE GRONDSLAG is de verkoopwaarde zonder btw, na korting van de zaak zelf.
    Fooi, bezorgkosten, borg en servicekosten van RTG tellen niet mee: daarom
    rekent `grondslag()` met de verkochte regels en nooit met het totaal van de
-   bon. Wat RTG bijlegt aan ledenvoordeel is geen korting van de zaak en gaat er
-   dus ook niet af.
+   bon. Het ledenvoordeel is een korting van de zaak (../ledenvoordeel.js) en zit
+   al in de prijs van die regels; RTG legt niets bij.
 
    EEN REIS VAN EEN ANDER REISBUREAU telt voor het eigen deel van dat bureau
    (./reisverkopen.js). Een reis van RTG zelf kost geen commissie.

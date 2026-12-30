@@ -131,6 +131,12 @@
           a.bijNaam ? 'bij ' + esc(a.bijNaam) : 'in beheer');
       }), 'Nog geen apparaten.');
     });
+    C.api('/api/bedrijf/licenties', {}).then(function (r) {
+      if (r.body.error || !r.body.aantal) return;
+      $('mLet').textContent = 'Licenties: ' + r.body.licenties.map(function (l) {
+        return l.product + ' ' + l.inGebruik + ' van ' + l.gekocht + (l.overschrijding ? ' (te veel in gebruik)' : '');
+      }).join(', ') + '. Samen ' + K.euro(r.body.kostenPerJaarCenten) + ' per jaar.';
+    });
     C.api('/uitdienst', {}).then(function (r) {
       if (r.body.error) return;
       K.lijst($('mExtra'), (r.body.uitdienst || []).map(function (u) {

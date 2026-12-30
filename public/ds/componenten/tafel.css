@@ -1,0 +1,37 @@
+/* Table-presentatie uit PR #821; huidige DS-tokens en broncontroller blijven leidend. */
+@layer rtg.component {
+.ds-tafel{color-scheme:light;}
+.ds-tafel:where([data-ds-weergave="donker"] *,[data-ds-weergave="rtg"] *){color-scheme:dark;}
+.ds-tafel main,.ds-tafel__kop{max-inline-size:54rem;margin-inline:auto;padding:var(--ds-ruimte-8) var(--ds-goot);}
+.ds-tafel__kop{padding-block-end:0;}
+.ds-tafel h1,.ds-tafel h2,.ds-tafel .tafel-naam{font-family:var(--ds-letter-display);font-weight:500;line-height:1.2;}
+.ds-tafel h1{font-size:clamp(2rem,4vw,3rem);margin-block-end:1rem;}
+.ds-tafel h2{font-size:1.4rem;margin-block-end:1rem;}
+.ds-tafel .tafel-naam{font-size:2rem;}
+.ds-tafel__kop nav{display:flex;gap:1.5rem;margin-block-start:1rem;border-block-end:1px solid var(--ds-lijnkleur);}
+.ds-tafel__kop nav a{display:inline-flex;align-items:center;min-block-size:44px;color:var(--ds-inkt-zacht);font-size:.85rem;text-decoration:none;border-block-end:1px solid transparent;}
+.ds-tafel__kop nav a:hover{color:var(--ds-inkt);border-color:var(--ds-metaal);}
+.ds-tafel .kaart{padding-block:1.5rem;border-block-end:1px solid var(--ds-lijnkleur);}
+.ds-tafel .lbl{display:block;color:var(--ds-inkt-zacht);font-size:.8rem;margin-block:.75rem .4rem;}
+.ds-tafel .deel{margin-block:2rem .25rem;}
+.ds-tafel .ev{display:block;inline-size:100%;text-align:start;background:transparent;color:var(--ds-inkt);border:0;border-block-end:1px solid var(--ds-lijnkleur);font:inherit;cursor:pointer;}
+.ds-tafel .ev:hover{border-color:var(--ds-accent);}
+.ds-tafel .b{flex:1;min-inline-size:0;overflow-wrap:anywhere;}
+.ds-tafel .ev .nm,.ds-tafel .ev .meta{display:block;}
+.ds-tafel .nm{font-weight:500;}
+.ds-tafel .meta,.ds-tafel small{font-size:.84rem;line-height:1.6;color:var(--ds-inkt-zacht);}
+.ds-tafel .veld{inline-size:100%;min-inline-size:0;min-block-size:44px;border:1px solid var(--ds-lijnkleur);border-radius:0;padding:.65rem .75rem;background:var(--ds-oppervlak-sterk);color:var(--ds-inkt);font:inherit;font-size:.88rem;}
+.ds-tafel .veld::placeholder{color:var(--ds-inkt-zacht);opacity:1;}
+.ds-tafel .rij{display:flex;gap:.65rem;flex-wrap:wrap;margin-block-start:.65rem;}
+.ds-tafel .rij>*{flex:1;min-inline-size:9rem;}
+.ds-tafel .tafel-acties{margin-block-start:1rem;}
+.ds-tafel .knop,.ds-tafel .weg{min-block-size:44px;padding:.55rem .9rem;background:var(--ds-accent);color:var(--ds-accent-inkt);border:1px solid var(--ds-accent);border-radius:0;font:inherit;font-size:.85rem;cursor:pointer;}
+.ds-tafel .knop.stil,.ds-tafel .weg{background:transparent;color:var(--ds-inkt);border-color:var(--ds-lijnkleur);}
+.ds-tafel .knop:hover,.ds-tafel .weg:hover{border-color:var(--ds-metaal);}
+.ds-tafel .item{display:flex;gap:1rem;align-items:center;padding-block:.85rem;border-block-end:1px solid var(--ds-lijnkleur);}
+.ds-tafel .weg{min-inline-size:44px;flex-shrink:0;}
+.ds-tafel .leeg,.ds-tafel .tafel-antwoord{color:var(--ds-inkt-zacht);font-size:.9rem;line-height:1.6;margin-block-start:.5rem;}
+.ds-tafel .melding{position:fixed;inset-inline-start:50%;inset-block-end:calc(var(--ds-edge-hoogte) + var(--ds-ruimte-8));transform:translateX(-50%);max-inline-size:90%;padding:1rem;background:var(--ds-oppervlak-sterk);color:var(--ds-inkt);border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-systeem);opacity:0;pointer-events:none;z-index:9600;}
+.ds-tafel :is(button,input,select,a):focus-visible{outline:1px solid var(--ds-metaal);outline-offset:3px;}
+@media (max-width:30rem){.ds-tafel .rij{flex-direction:column;}.ds-tafel .rij>*{flex:auto;}.ds-tafel .ev{align-items:flex-start;flex-wrap:wrap;}}
+}

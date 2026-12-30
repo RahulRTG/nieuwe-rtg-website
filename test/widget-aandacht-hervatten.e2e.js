@@ -19,6 +19,7 @@ test('Aandacht hervat twee eigen relaties, bewaart vervolgwerk en ververst allee
   await page.locator('.wd-library [data-widget="attenties"] .wd-widget-pin').click();
   await page.locator('.wd-favorites [data-resume-relation="'+first.id+'"]').click();
   const one=page.frameLocator('iframe[data-widget-instance="widget-1"]');await one.locator('#erN').waitFor();assert.equal(await one.locator('#erN').inputValue(),first.naam);
+  assert.equal(await one.locator('.ds-edge,.rtg-suitebar,.rtg-suitenav').count(),0);assert.equal(await one.locator('.ds-kop').isVisible(),false);assert.equal(await one.locator('#main').isVisible(),true);
   await page.waitForFunction(id=>RTGEdgeRahulzicht.lees(window)?.context?.verwijzingen?.some(x=>x.id===id&&x.soort==='attentie'),first.id);
   assert.doesNotMatch(JSON.stringify(await page.evaluate(()=>RTGEdgeRahulzicht.lees(window).context)),/Privé|Eerste relatie|vriend/);
   await page.locator('.wd-focus-head').getByRole('button',{name:'Terug naar uw overzicht'}).click();

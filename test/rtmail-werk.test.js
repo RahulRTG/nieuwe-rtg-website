@@ -148,6 +148,26 @@ test('de zakelijke context naast een bericht raadt niets', async () => {
   assert.equal(c.klant.naam, 'Hotel X B.V.');
   assert.ok(c.openKansen.length >= 1, 'de kans van de vorige toets staat er nog open');
 
+  /* DEZELFDE RECHTEN ALS IN DE MODULES: verkoop en service, geen contracten. Een lid zonder
+     recht op klanten krijgt hier niets, en dat is niet hetzelfde als "geen klant gevonden". */
+  await post('/api/bedrijf/contract/zet', { werkruimte: W, beheerToken: B, titel: 'Raamcontract GEHEIM', wederpartij: 'Hotel X B.V.', klantId: c.klant.id });
+  const zonderRecht = await post('/api/bedrijf/post/context', Object.assign({ berichtId: m.id }, VK), bTok);
+  assert.ok(Array.isArray(zonderRecht.openTickets), 'service mag tickets zien');
+  assert.equal(zonderRecht.contracten, null);
+  assert.deepEqual(zonderRecht.nietGetoond, ['contracten']);
+  assert.ok(!JSON.stringify(zonderRecht).includes('GEHEIM'));
+  const jurist = await werkLid('Jo', ['jurist']);
+  const dicht = await rauw('/api/bedrijf/post/context', Object.assign({ berichtId: m.id }, jurist), bTok);
+  assert.equal(dicht.status, 403);
+  assert.equal(dicht.body.recht, 'klant');
+  assert.ok(!JSON.stringify(dicht.body).includes('Hotel X'));
+
+  /* Zelfde naam, ander domein: dat is iemand anders. */
+  await post('/api/bedrijf/klant/zet', Object.assign({ klantId: c.klant.id, naam: 'Hotel X B.V.',
+    contacten: [{ naam: 'R. Ismail', email: aAdres.split('@')[0] + '@ergens-anders.example' }] }, VK));
+  const ander = await post('/api/bedrijf/post/context', Object.assign({ berichtId: m.id }, VK), bTok);
+  assert.equal(ander.klant, null, 'een half adres is geen klant');
+
   // een afzender die bij niemand staat, levert een LEEG antwoord met de reden
   const onbekend = await schrijf(bTok, bAdres, 'Aan mezelf', 'test');
   const leeg = await post('/api/bedrijf/post/context', Object.assign({ berichtId: onbekend.id }, VK), bTok);
@@ -321,7 +341,7 @@ test('een oude verwijzing zonder werkruimtecode hoort bij niemand en wordt niet 
   const deuren = {}, oud = { soort: 'ticket', id: 'T-OUD', naam: 'Een andere werkruimte', at: '2026-12-01T10:00:00.000Z' };
   const bericht = { id: 'm1', van: 'klant@rtmail', naar: 'balie@rtmail', onderwerp: 'Vraag', tekst: 'Een vraag', at: '2026-12-01T09:00:00.000Z',
     werk: [oud, { ...oud, id: 'T-LEEG', werkruimte: null }, { ...oud, id: 'T-HIER', naam: 'Hier', werkruimte: 'WHIER' }] };
-  const g = { w: { code: 'WHIER', naam: 'Hier', klanten: { k: { id: 'k', naam: 'Klant', contacten: [{ email: 'klant@rtmail' }] } } }, l: { naam: 'Vera', rtgKey: 'user-1' } };
+  const g = { w: { code: 'WHIER', naam: 'Hier', klanten: { k: { id: 'k', naam: 'Klant', contacten: [{ email: 'klant@rtmail' }] } } }, l: { naam: 'Vera', rtgKey: 'user-1' }, rechten: ['klant'] };
   require('../server/bedrijf/postbrug')({
     app: { post: (pad, ...h) => { deuren[pad] = h[h.length - 1]; } }, save: () => {}, nu: () => '2026-12-22T10:00:00.000Z', rid: () => 'NIEUW',
     werkPoort: () => g, lidVan: () => g, prioFout: () => null, eigenVeld: (o, k) => (Object.hasOwn(o, k) ? o[k] : null),

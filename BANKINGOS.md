@@ -180,7 +180,7 @@ intern adres, `test/hoofdboek.test.js` het hoofdboek. Alles draait op synthetisc
 
 - Er is geen echte instelling, geen echt bankbestand (alleen zelfgemaakte volgens de standaard) en geen juridische of fiscale beoordeling geweest.
 - Alleen een Nederlandse koper met 21% btw. Buitenlands factureren vraagt eerst de juiste verleggingstekst.
-- De pdf van een factuur met RTG als verkoper wacht op de factuurkop uit PR #838.
+- De pdf van een factuur met RTG als verkoper: de factuurkop uit PR #838 kent alleen commissiefacturen en moet nog voor BankingOS gelden.
 - Bewijsstukken zijn verwijzingen. De bestanden zelf blijven bij de instelling.
 - Een onafhankelijke controleur van buiten kan de uitvoer narekenen, maar heeft nog geen eigen inlog.
 - DORA, AVG, PSD2 en Wwft zijn niet per product beoordeeld. Software is geen bewijs van naleving.

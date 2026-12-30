@@ -19,13 +19,17 @@ test('Reisboek bindt aanmaken en verwijderen aan bevestiging, herlezing en dezel
   await newForm.locator('[name="naam"]').fill('Milaan');await newForm.locator('[type="submit"]').click();await arrived;
   await page.locator('[data-beheer-reis="'+a.id+'"]').click();await program.locator('[name="tekst"]').fill('Rome blijft open');
   const done=page.waitForResponse('**/api/member/rechterhand/reis/zet');release();await done;
-  // Een volgende browsertaak laat de asynchrone antwoordverwerking afronden.
-  await h.wachtOpNetstilte(page);
+  // Tien vloeiende beelden: de asynchrone antwoordverwerking is dan ook getekend.
+  await h.wachtOpVloeiend(page);
   assert.equal(await program.locator('[name="tekst"]').inputValue(),'Rome blijft open');
   assert.equal(await page.evaluate(()=>RTGAdaptief.context().object.id),a.id);
   await page.unroute('**/api/member/rechterhand/reis/zet');
   await page.locator('[data-terug-beheer]').click();
+  assert.equal(await newForm.locator('[type="submit"]').isDisabled(),true);
   await newForm.locator('[name="naam"]').fill('Parijs');
+  await page.getByRole('button',{name:'Opnieuw ophalen',exact:true}).click();
+  await page.locator('[data-beheer-reis]').filter({hasText:'Milaan'}).waitFor();
+  assert.equal(await newForm.locator('[name="naam"]').inputValue(),'Parijs');
   let writes=0;page.on('request',r=>{if(/\/reis\/(zet|weg|item\/weg)$/.test(new URL(r.url()).pathname))writes++});
   await page.route('**/api/member/rechterhand/reisboek',r=>r.fulfill({json:{reizen:[a],attenties:[]}}));
   await newForm.locator('[type="submit"]').click();const retry=page.getByRole('button',{name:'Opnieuw ophalen',exact:true});await retry.waitFor();
@@ -69,7 +73,7 @@ test('Reisboek bindt aanmaken en verwijderen aan bevestiging, herlezing en dezel
   await page.locator('[data-reis-weg]').click();await arrived;
   await page.locator('[data-terug-beheer]').click();await page.locator('[data-beheer-reis]').filter({hasText:'Milaan'}).click();
   await program.locator('[name="tekst"]').fill('Milaan blijft open');
-  const deletion=page.waitForResponse('**/api/member/rechterhand/reis/weg');release();await deletion;await h.wachtOpNetstilte(page);
+  const deletion=page.waitForResponse('**/api/member/rechterhand/reis/weg');release();await deletion;await h.wachtOpVloeiend(page);
   assert.equal(await program.locator('[name="tekst"]').inputValue(),'Milaan blijft open');
   const milaan=book.reizen.find(r=>r.naam==='Milaan');assert.equal(await page.evaluate(()=>RTGAdaptief.context().object.id),milaan.id);
   assert.deepEqual((await api(base+'reisboek',{},token)).reizen.map(r=>r.naam),['Milaan']);

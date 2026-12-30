@@ -16,14 +16,14 @@ het?**
 
 | | |
 |---|---|
-| Functieschakelaars (aan/uit per functie) | **231** in 17 categorieën |
+| Functieschakelaars (aan/uit per functie) | **229** in 17 categorieën |
 | Apps in de leden-catalogus | **90** in 8 categorieën |
 | Bedrijfsgenres | **79** in 28 sectoren |
 | Genre-caps (waar de apps op sturen) | **40** |
 | API-routes (uit de router) | **4738** |
-| Kernmodules (`server/kern/**`) | **3754** |
+| Kernmodules (`server/kern/**`) | **3677** |
 | App-pagina's (`public/apps/**.html`) | **318** |
-| Testbestanden | **4211** |
+| Testbestanden | **4167** |
 
 ## De vier werelden
 
@@ -54,7 +54,7 @@ ook blokkeert.
 
 ---
 
-# 1. De 231 functieschakelaars
+# 1. De 229 functieschakelaars
 
 ### Leden (RTG-app) — 27
 
@@ -345,7 +345,7 @@ ook blokkeert.
 - **Rahul doet het (AI-stuur)** (`stuur`) — De AI voert acties uit op elk toegestaan API-pad, met de eigen inlog van wie het vraagt (nooit meer rechten dan de persoon zelf). Geld-acties vragen altijd eerst een bevestiging.  
   _voor: rtg, lifestyle, business, gast, leverancier, personeel_
 
-### Diensten (leden) — 25
+### Diensten (leden) — 24
 
 - **Overheidsloket** (`dom-overheid`) — Belasting, toeslagen, rijbewijs, voertuigen, KVK, uitkeringen, bezwaar, subsidies en waterschap in een loket.  
   _voor: rtg, lifestyle, business_
@@ -374,8 +374,6 @@ ook blokkeert.
 - **Reizen boeken** (`bk-reizen`) — Het boeken zelf: aanbod, slots, betalen en de eigen boekingen, inclusief het partnerkanaal voor niet-leden.  
   _voor: rtg, lifestyle, business, gast_
 - **Verblijf en reserveringen** (`bk-verblijf`) — Verblijf, de deur van een kamer, reserveren en het annuleren daarvan.  
-  _voor: rtg, lifestyle, business_
-- **Kopen op rekening van je bedrijf** (`bk-zakelijk`) — Een medewerker boekt of bestelt namens zijn bedrijf en ziet zijn eigen aanvragen. Uit: alles gaat weer op eigen rekening.  
   _voor: rtg, lifestyle, business_
 - **Reiswijzer en landeninfo** (`bk-reiswijzer`) — De wijzer met landen, regels en wat je moet weten voor je gaat.  
   _voor: rtg, lifestyle, business, gast_
@@ -539,7 +537,7 @@ ook blokkeert.
 - **AI-tegoed en bundels** (`gld-aitegoed`) — De stand van het inbegrepen AI-tegoed, wat er bij het plafond gebeurt, en het bijkopen van een bundel.  
   _voor: rtg, lifestyle, business_
 
-### Toegang en identiteit — 9
+### Toegang en identiteit — 8
 
 - **Inloggen en registreren** (`tg-inlog`) — De voordeur: inloggen, uitloggen, registreren en wachtwoord vergeten -- met een wachtwoord of met een passkey. Uit betekent dat niemand meer binnenkomt; de eigenaar houdt het techniekbord.  
   _voor: rtg, lifestyle, business, gast, leverancier, personeel, foundation_
@@ -556,8 +554,6 @@ ook blokkeert.
 - **De gegevenspoort** (`tg-gegevens`) — Het gesprek waarin een lid zelf zijn ontbrekende gegevens aanvult, inclusief het opzoeken van een adres bij postcode en huisnummer.  
   _voor: rtg, lifestyle, business, gast, leverancier, personeel, foundation_
 - **Aanmelden voor een pas** (`tg-aanmeld`) — Nieuwe aanmeldingen en aanbiedingen; Business en Lifestyle behouden menselijke toelating.  
-  _voor: rtg, lifestyle, business, gast, leverancier, personeel, foundation_
-- **Bezwaar maken** (`tg-bezwaar`) — Bezwaar tegen een besluit van RTG over eigen inhoud, en de stand daarvan. Uit zetten neemt de weg terug weg terwijl besluiten doorgaan; zet dan ook het beoordelen stil.  
   _voor: rtg, lifestyle, business, gast, leverancier, personeel, foundation_
 
 ### Festival — 3

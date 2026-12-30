@@ -108,6 +108,13 @@ for (const width of [390, 1440]) test('opdracht naar factuur, PDF, debiteuren en
     await page.getByText('Beginsaldo door u opgegeven op', { exact: false }).waitFor();
     const financieel = (await f.api('/api/bedrijf/ondernemen/financien', f.eigenaar.context)).body;
     assert.equal(financieel.kas.stand.start, 500);
+    /* Het grootboek leest: wat niet aansluit staat er met de reden, en er is geen boekknop. */
+    await page.getByText('Grootboek per maand', { exact: true }).click();
+    const gelezen = page.waitForResponse('**/api/bedrijf/ondernemen/grootboek/beeld');
+    await page.locator('#doe-grootboek-lees').click();
+    assert.equal((await gelezen).status(), 200);
+    await page.getByText('Er is geen gecontroleerde openingsbalans vastgelegd.', { exact: true }).waitFor();
+    await page.getByText('Deze maand is nog open.', { exact: false }).waitFor();
     await page.locator('#mKeuze').selectOption('ondernemen');
     await kaart.locator(':scope > summary').click();
     await kaart.getByText('Ontvangsten en betwisting', { exact: true }).click();

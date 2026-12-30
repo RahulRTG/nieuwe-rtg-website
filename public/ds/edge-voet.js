@@ -33,12 +33,15 @@
       b.textContent = NAMEN[v];
       b.addEventListener('click', function () {
         R.weergave(v);
-        Array.prototype.forEach.call(r.querySelectorAll('button'), function (x) { x.setAttribute('aria-pressed', String(x === b)); });
       });
       r.appendChild(b);
     });
     return r;
   }
+
+  R.weergave.open = function () {
+    R.edge.delen.openBlad('Weergave', w.document.activeElement, weergaveRij());
+  };
 
   R.edgeVoet = { rahul: rahulVeld, weergave: weergaveRij };
 }(window));

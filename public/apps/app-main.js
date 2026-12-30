@@ -13,7 +13,7 @@
    zodat een blijvend verschil (een proxy die niets doorlaat) geen herlaadlus
    wordt maar gewoon doorgaat. Doorgaan met een mismatch is nog altijd beter
    dan een zwart scherm, en de melding in de console zegt dan wat er speelt. */
-var RTG_BOUW = '0e2d16e9';
+var RTG_BOUW = '427b7fad';
 (function bouwWacht(){
   try {
     var m = document.querySelector('meta[name="rtg-bouw"]');
@@ -963,20 +963,13 @@ var RTG_BOUW = '0e2d16e9';
       const attempt = ++passkeyAttempt;
       const controller = new AbortController(); passkeyAbort = controller;
       el('agPasskey').disabled = true;
-      const b2u = s => Uint8Array.from(atob(String(s).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
-      const u2b = buf => btoa(String.fromCharCode.apply(null,new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
       try {
         message(()=>T('access.portal.confirm_on_your_device_that_you_want_to_sign_in','Bevestig op uw apparaat dat u wilt inloggen.'));
         const o = await accessRequest('identity.passkey.challenge',{});
         if (attempt !== passkeyAttempt) return;
-        const pub = o.opties; pub.challenge = b2u(pub.challenge);
-        pub.allowCredentials = (pub.allowCredentials || []).map(c=>Object.assign({},c,{id:b2u(c.id)}));
-        const cred = await navigator.credentials.get({publicKey:pub,signal:controller.signal});
+        const cred = await navigator.credentials.get({publicKey:RTGPasskey.leesOpties(o.opties),signal:controller.signal});
         if (attempt !== passkeyAttempt) return;
-        const antwoord = { id:cred.id,rawId:u2b(cred.rawId),type:cred.type,
-          clientExtensionResults:cred.getClientExtensionResults(),
-          response:{authenticatorData:u2b(cred.response.authenticatorData),clientDataJSON:u2b(cred.response.clientDataJSON),
-            signature:u2b(cred.response.signature),userHandle:cred.response.userHandle?u2b(cred.response.userHandle):null} };
+        const antwoord = RTGPasskey.schrijfAntwoord(cred);
         // Once the signed proof is submitted, do not offer a competing route.
         waiting(true);
         const result = await accessRequest('identity.passkey.verify',{ceremonie:o.ceremonie,antwoord,pasApp:vastePas||undefined});
@@ -1793,56 +1786,6 @@ var RTG_BOUW = '0e2d16e9';
     if (!mijnPin) pinHalen();
   }
 
-  async function pinHalen(){
-    try { mijnPin = await API.call('/member/pin', {}); } catch(e){ return; }
-    pinStandTonen();
-  }
-  // een uitgezette pin blijft leesbaar (het is je pin, je mag hem zien) maar
-  // draagt zichtbaar dat hij niemand aanwijst
-  function pinStandTonen(){
-    const c = $('#scPinCode'); if (!c || !mijnPin) return;
-    c.textContent = mijnPin.toon;
-    c.classList.toggle('uit', !!mijnPin.uit);
-    const u = $('#scPinUit'); if (u) u.textContent = mijnPin.uit ? T('pin.aan','Pin aanzetten') : T('pin.uit','Pin uitzetten');
-    const n = $('#scPinUitNoot'); if (n) n.hidden = !mijnPin.uit;
-  }
-  async function pinNieuw(){
-    if (!confirm(T('pin.nieuwvraag','Een nieuwe pin maken? Wie je oude pin nog heeft, kan je daarmee niet meer toevoegen. Je huidige vrienden merken er niets van.'))) return;
-    try { mijnPin = await API.call('/member/pin/nieuw', {}); } catch(e){ toast(e.message); return; }
-    pinStandTonen();
-    const b = $('#scPinQrBeeld'); if (b && !b.hidden) pinQrTeken();
-    toast(T('pin.nieuwok','Je hebt een nieuwe pin.'));
-  }
-  function pinKopieer(){
-    if (!mijnPin) return;
-    /* Zonder klembord (oudere webweergaven, of een pagina zonder toestemming)
-       niet stil mislukken: dan selecteren we de pin zodat hij met de hand te
-       kopieren is. Een knop die niets doet en niets zegt is erger dan geen knop. */
-    const klaar = () => toast(T('pin.gekopieerd','Pin gekopieerd.'));
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(mijnPin.toon).then(klaar, () => pinSelecteer());
-    } else pinSelecteer();
-  }
-  function pinSelecteer(){
-    const el = $('#scPinCode'); if (!el || !window.getSelection) return;
-    const r = document.createRange(); r.selectNodeContents(el);
-    const s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
-    toast(T('pin.selecteer','Kopieer de pin met de hand.'));
-  }
-  function pinQrWissel(){
-    const b = $('#scPinQrBeeld'); if (!b) return;
-    if (!b.hidden) { b.hidden = true; return; }
-    if (!pinQrTeken()) return;
-    b.hidden = false;
-  }
-  function pinQrTeken(){
-    const b = $('#scPinQrBeeld');
-    if (!b || !mijnPin || !window.RTGQRteken || !window.RTGCode) { toast(T('pin.qrniet','De QR-code kan hier niet getekend worden.')); return false; }
-    try { b.src = RTGQRteken.dataURLRTG(RTGCode.bouwPin(mijnPin.pin), { schaal: 5 }); }
-    catch(e){ toast(T('pin.qrniet','De QR-code kan hier niet getekend worden.')); return false; }
-    return true;
-  }
-
   /* Scannen gaat langs de HUISOVERLAY (/shared/scanknop.js). Hier stond een
      eigen camerablad met een RTGScanner eromheen -- de laatste tweede
      uitvoering van iets dat het huis al heeft. Wat dit scherm ermee wint is
@@ -2019,17 +1962,8 @@ var RTG_BOUW = '0e2d16e9';
     if (!o.nodig) return {};
     if (!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.get))
       throw new Error(T('pin.pkgeen','Deze wijziging vraagt je passkey. Open dit op een toestel met je Face ID, vingerafdruk of beveiligingssleutel.'));
-    const b2u = s => Uint8Array.from(atob(String(s).replace(/-/g,'+').replace(/_/g,'/')), c => c.charCodeAt(0));
-    const u2b = buf => btoa(String.fromCharCode.apply(null,new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-    const pub = o.opties;
-    pub.challenge = b2u(pub.challenge);
-    pub.allowCredentials = (pub.allowCredentials || []).map(c => Object.assign({},c,{ id:b2u(c.id) }));
-    const cred = await navigator.credentials.get({ publicKey:pub });
-    const antwoord = { id:cred.id, rawId:u2b(cred.rawId), type:cred.type,
-      clientExtensionResults:cred.getClientExtensionResults(), response:{
-        authenticatorData:u2b(cred.response.authenticatorData), clientDataJSON:u2b(cred.response.clientDataJSON),
-        signature:u2b(cred.response.signature), userHandle:cred.response.userHandle?u2b(cred.response.userHandle):null } };
-    return { ceremonie:o.ceremonie, antwoord };
+    const cred = await navigator.credentials.get({ publicKey:RTGPasskey.leesOpties(o.opties) });
+    return { ceremonie:o.ceremonie, antwoord:RTGPasskey.schrijfAntwoord(cred) };
   }
 
   function pinLiveWissel(){

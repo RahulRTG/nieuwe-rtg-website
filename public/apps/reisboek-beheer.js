@@ -4,7 +4,7 @@
    en daarin de route, verblijven, documenten en het programma bijhouden. Dit
    is wat het lid zelf vastlegt, geen reservering bij een vervoerder of hotel. */
 function maak(c){
-  let actief='',beurt=0;
+  let actief='',beurt=0,hersteld=false;
   const huidig=t=>t.beurt===beurt&&t.id===actief&&c.$('#rbBeheer').open;
   const werk=w.RTGReisboekBewerkingen.maak({...c,huidig,open,ticket:soort=>({id:actief,beurt,soort})});
   const veld=(label,naam,extra)=>'<label class="ds-veldlabel">'+label+'<input class="ds-invoer" name="'+naam+'"'+(extra||'')+'></label>';
@@ -14,6 +14,9 @@ function maak(c){
   function blok(titel,soort,items,velden){return'<form class="ds-velden" data-lijst="'+soort+'"><h3 class="ds-kaart__titel">'+titel+'</h3>'+lijst(items||[],soort)+velden+opslaan('+ Toevoegen')+'</form>'}
   function nieuw(vak){
     vak.innerHTML='<form class="ds-velden" id="nieuweReis"><h3 class="ds-kaart__titel">Nieuwe reis</h3>'+veld('Naam','naam',' required maxlength="80" placeholder="Bijv. Ibiza in september"')+groep(veld('Bestemming','bestemming',' maxlength="80"')+veld('Van','van',' type="date"')+veld('Tot','tot',' type="date"'))+opslaan('In mijn reisboek')+'</form><div class="ds-velden"><h3 class="ds-kaart__titel">Uw reizen</h3>'+((c.boek().reizen||[]).map(x=>'<button class="ds-veld" type="button" data-beheer-reis="'+c.esc(x.id)+'"><span></span><span><span class="ds-veld__label">'+c.esc(x.naam)+'</span><span class="ds-veld__waarde">'+c.esc([x.bestemming,c.periode(x)].filter(Boolean).join(' · ')||'Open het draaiboek')+'</span></span><svg class="ds-veld__pijl" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>').join('')||'<p class="ds-meta">Nog geen reizen.</p>')+'</div>';
+    for(const id of werk.verwijzingen())if(id&&!(c.boek().reizen||[]).some(r=>r.id===id)){
+      const b=document.createElement('button');b.type='button';b.className='ds-knop ds-knop--stil';b.dataset.beheerReis=id;b.textContent='Eerdere bewerking controleren';vak.append(b);
+    }
     vak.querySelector('#nieuweReis').addEventListener('submit',e=>{e.preventDefault();werk.nieuw(e.currentTarget)});
     vak.querySelectorAll('[data-beheer-reis]').forEach(b=>b.addEventListener('click',()=>open(b.dataset.beheerReis)));
   }
@@ -35,11 +38,11 @@ function maak(c){
     vak.querySelectorAll('[data-item-weg]').forEach(b=>b.addEventListener('click',()=>werk.itemWeg(r,b)));
   }
 
-  function open(id){const dialoog=c.$('#rbBeheer'),vak=c.$('#rbBeheerInhoud');beurt++;actief=id||'';const r=(c.boek().reizen||[]).find(x=>x.id===actief);r?bestaand(vak,r):nieuw(vak);if(w.RTGReisboekContext)w.RTGReisboekContext.zet(r);if(!dialoog.open)dialoog.showModal()}
+  function open(id){const dialoog=c.$('#rbBeheer'),vak=c.$('#rbBeheerInhoud');werk.parkeer();beurt++;actief=id||'';const r=(c.boek().reizen||[]).find(x=>x.id===actief);if(r)bestaand(vak,r);else if(actief&&werk.heeft(actief))vak.innerHTML='<p class="ds-meta">Deze reis staat niet meer in de laatst opgehaalde lijst. Controleer de actuele stand van uw bewerking.</p>';else nieuw(vak);if(w.RTGReisboekContext)w.RTGReisboekContext.zet(r);if(!dialoog.open)dialoog.showModal();werk.hervat()}
   function bind(){c.$$('#inhoud [data-beheer]').forEach(b=>b.addEventListener('click',()=>open('')));c.$$('#inhoud [data-open-reis]').forEach(b=>b.addEventListener('click',()=>open(b.dataset.openReis)))}
-  c.$('#rbBeheer').addEventListener('close',()=>{beurt++});
+  c.$('#rbBeheer').addEventListener('close',()=>{werk.parkeer();beurt++});
   c.$('[data-beheer-sluit]').addEventListener('click',()=>c.$('#rbBeheer').close());c.$('#rbBeheer').addEventListener('click',e=>{if(e.target===c.$('#rbBeheer'))c.$('#rbBeheer').close()});
-  return{open,bind,ververs:werk.ververs,controleer:werk.controleer,leesfout:werk.leesfout};
+  return{klaar:werk.klaar,herstel(){if(!hersteld){hersteld=true;const id=werk.verwijzingen()[0];if(id!==undefined)open(id)}},open,bind,ververs:werk.ververs,controleer:werk.controleer,leesfout:werk.leesfout};
 }
 w.RTGReisboekBeheer={maak};
 })(window);

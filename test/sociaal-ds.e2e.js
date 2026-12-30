@@ -25,6 +25,6 @@ test('Sociaal DS: echte kring en bijeenkomst, filters, bronobject en context via
   await nativeModalTab(page,dlg);
  }
  await page.setViewportSize({width:390,height:900});await page.evaluate(()=>document.documentElement.dir='rtl');await geenOverloop(page);await page.evaluate(()=>{document.documentElement.dir='ltr';document.documentElement.style.fontSize='200%';});await geenOverloop(page);await page.evaluate(()=>document.documentElement.style.fontSize='');await page.keyboard.press('Escape');
- await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));await page.waitForTimeout(300);await openActie(page,'Sociale context bekijken');await dlg.waitFor();await page.keyboard.press('Escape');await alleenDs(page);assert.equal(await page.locator('.ds-edge__balk').count(),1);assert.deepEqual(errors,[]);
+ await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));await page.waitForFunction(()=>{const e=document.scrollingElement;return e.scrollTop>=e.scrollHeight-e.clientHeight-2;});await openActie(page,'Sociale context bekijken');await dlg.waitFor();await page.keyboard.press('Escape');await alleenDs(page);assert.equal(await page.locator('.ds-edge__balk').count(),1);assert.deepEqual(errors,[]);
  }finally{if(browser)await browser.close();await stopHard(srv.child);fs.rmSync(dir,{recursive:true,force:true});}
 });

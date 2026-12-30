@@ -3,8 +3,8 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-30",
-  "commit": "c8f7c6e29",
-  "seconden": 8.9,
+  "commit": "e1616987d",
+  "seconden": 8.8,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -321186,49 +321186,49 @@
     {
      "naam": "toon",
      "soort": "functie",
-     "lijn": 90,
+     "lijn": 89,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "meld",
      "soort": "functie",
-     "lijn": 95,
+     "lijn": 94,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "plan",
      "soort": "functie",
-     "lijn": 106,
+     "lijn": 105,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "inBeeld",
      "soort": "functie",
-     "lijn": 111,
+     "lijn": 110,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "slim",
      "soort": "functie",
-     "lijn": 116,
+     "lijn": 115,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "leest",
      "soort": "functie",
-     "lijn": 134,
+     "lijn": 133,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "volg",
      "soort": "functie",
-     "lijn": 141,
+     "lijn": 140,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "contextActies",
      "soort": "functie",
-     "lijn": 170,
+     "lijn": 169,
      "geexporteerd": "onbekend"
     }
    ],
@@ -321423,43 +321423,43 @@
     {
      "naam": "appmenuActie",
      "soort": "functie",
-     "lijn": 35,
+     "lijn": 33,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "voegAppmenuActiesToe",
      "soort": "functie",
-     "lijn": 44,
+     "lijn": 42,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "systeemActies",
      "soort": "functie",
-     "lijn": 57,
+     "lijn": 55,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "vraagRahul",
      "soort": "functie",
-     "lijn": 99,
+     "lijn": 97,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "nietGeopend",
      "soort": "functie",
-     "lijn": 101,
+     "lijn": 99,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "vraag",
      "soort": "functie",
-     "lijn": 125,
+     "lijn": 123,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "veldMetStuur",
      "soort": "functie",
-     "lijn": 143,
+     "lijn": 141,
      "geexporteerd": "onbekend"
     }
    ],

@@ -1,5 +1,4 @@
-/* Browserclient van het RTG Experience Kernel. Geen businesslogica: hij toont
-   serverprojecties en stuurt actions altijd via preview + Action Broker. */
+/* RTG: serverprojecties en acties via preview + Action Broker. */
 (function (w, d) {
   'use strict';
   if (w.RTGExperience) return;
@@ -22,6 +21,7 @@
   }
   function element(tag, cls, tekst) {
     var e = d.createElement(tag); if (cls) e.className = cls;
+    if (w.RTGExperienceActions) w.RTGExperienceActions.vorm(e);
     if (tekst != null) e.textContent = tekst; return e;
   }
   function idem() {
@@ -69,8 +69,7 @@
       dlg.appendChild(flash); state.flash = null; }
 
     var lijst = element('div', 'xp-list');
-    /* ACKNOWLEDGED blijft als bewijs in de projectie bestaan, maar is geen
-       open aandacht meer. Het paneel is een werkvoorraad, geen auditlog. */
+    /* Bevestigde aandacht blijft bewijs, geen werkvoorraad. */
     var openAandacht = p.attention.filter(function (a) { return a.lifecycle !== 'ACKNOWLEDGED'; });
     if (!openAandacht.length) lijst.appendChild(element('p', 'xp-empty', 'Er vraagt op dit moment niets om uw aandacht.'));
     openAandacht.forEach(function (a) {
@@ -153,8 +152,7 @@
   function start() {
     if (!token || !world) return;
     var links = d.querySelector('.os-switcher__links'), actief = links && links.querySelector('[aria-current="page"]');
-    /* Op een telefoon blijft de huidige wereld volledig in beeld; de andere
-       werelden blijven horizontaal bereikbaar. */
+    /* Huidige wereld zichtbaar houden op oudere hosts. */
     if (links && actief && w.matchMedia && w.matchMedia('(max-width:760px)').matches) {
       var ankerWereld = function () {
         var vak = links.getBoundingClientRect(), plek = actief.getBoundingClientRect();
@@ -164,9 +162,10 @@
       w.requestAnimationFrame(ankerWereld);
       w.addEventListener('load', ankerWereld, { once: true });
     }
-    var oud = d.querySelector('.os-switcher__state');
+    var oud = d.querySelector('.os-switcher__state') || (w.RTGExperienceActions && w.RTGExperienceActions.ingang());
     if (oud) {
       var knop = element('button', oud.className + ' xp-trigger', 'Verbinden…'); knop.type = 'button';
+      if (d.documentElement.hasAttribute('data-ds')) knop.setAttribute('data-ds-actie', 'Open context en aandacht');
       knop.addEventListener('click', function () { tekenDialog();
         if (state.dialog.showModal) state.dialog.showModal(); else state.dialog.setAttribute('open', ''); });
       oud.replaceWith(knop); state.trigger = knop;

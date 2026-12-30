@@ -4,6 +4,7 @@
   'use strict';
   function el(tag, cls, text) {
     var n = d.createElement(tag); if (cls) n.className = cls;
+    if (tag === 'button' && d.documentElement.hasAttribute('data-ds')) n.classList.add('ds-knop');
     if (text != null) n.textContent = text; return n;
   }
   function render(root, ctx) {
@@ -15,7 +16,7 @@
     open.setAttribute('aria-expanded', 'false'); head.appendChild(open); section.appendChild(head);
     var form = el('form', 'xp-plan'); form.hidden = true;
     function field(label, name, max) {
-      var l = el('label', '', label), i = el('input'); i.name = name; i.maxLength = max;
+      var l = el('label', 'ds-veldlabel', label), i = el('input', 'ds-invoer'); i.name = name; i.maxLength = max;
       l.appendChild(i); form.appendChild(l); return i;
     }
     var title = field('Naam van uw plan', 'network-title', 60); title.required = true;

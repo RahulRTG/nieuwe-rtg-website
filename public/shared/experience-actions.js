@@ -6,7 +6,14 @@
   if (w.RTGExperienceActions) return;
   function el(tag, cls, text) {
     var node = d.createElement(tag); if (cls) node.className = cls;
+    vorm(node);
     if (text != null) node.textContent = text; return node;
+  }
+  function vorm(node) {
+    if (!d.documentElement.hasAttribute('data-ds')) return;
+    if (node.tagName === 'BUTTON') node.classList.add('ds-knop');
+    if (/^(INPUT|SELECT|TEXTAREA)$/.test(node.tagName)) node.classList.add('ds-invoer');
+    if (node.tagName === 'DIALOG') node.classList.add('ds-dialoog', 'ds-dialoog--appmedia', 'ds-dialoog--experience');
   }
   function lokaleDatum() {
     var x = new Date(); return [x.getFullYear(), String(x.getMonth() + 1).padStart(2, '0'),
@@ -135,5 +142,11 @@
     if (w.RTGExperienceNetwork) w.RTGExperienceNetwork.render(root, ctx);
     proofs(root, ctx); actionProofs(root, ctx);
   }
-  w.RTGExperienceActions = { render: render };
+  function ingang() {
+    if (!d.documentElement.hasAttribute('data-ds')) return null;
+    var host = d.querySelector('main'); if (!host) return null;
+    var knop = el('button', '', 'Context en aandacht'); knop.type = 'button';
+    host.appendChild(knop); return knop;
+  }
+  w.RTGExperienceActions = { render: render, ingang: ingang, vorm: vorm };
 })(window, document);

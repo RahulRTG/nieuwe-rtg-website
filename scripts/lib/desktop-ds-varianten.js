@@ -50,6 +50,7 @@ async function controleer(page, row, errors) {
       template:document.body.classList.contains('ds-labdossier'),
       placeholder:[...document.body.childNodes].filter(n=>n.nodeType===Node.COMMENT_NODE && n.data.trim()==='DOSSIER').length,
       elements:document.body.children.length,
+      help:count('#dossierStart') === 1 && count('#dossierStart h1') === 1 && count('#dossierStart a[href="/apps/lab.html"]') === 1,
       scripts:[...document.scripts].filter(e => e.hasAttribute('src')
         ? !['/shared/foutmelder.js','/shared/hand.js','/shared/sprong.js'].includes(e.getAttribute('src'))
         : !inline.includes(e.textContent)).length,
@@ -83,7 +84,7 @@ async function controleer(page, row, errors) {
   }
   if (variant === 'atelier' && (!s.review || s.panels !== 9 || s.current !== 1 || s.formats !== 3 || s.modes !== 3 || !s.notice))
     fail.push('invalid-local-design-review');
-  if (variant === 'exportsjabloon' && (!s.template || s.placeholder !== 1 || s.elements || s.scripts || s.styles || s.persoonlijkeBediening))
+  if (variant === 'exportsjabloon' && (!s.template || s.placeholder !== 1 || s.elements !== 1 || !s.help || s.scripts || s.styles || s.persoonlijkeBediening))
     fail.push('invalid-dossier-export-template');
 }
 module.exports = { soort, controleer };

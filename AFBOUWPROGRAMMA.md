@@ -13611,3 +13611,27 @@ herstelbaan volgt de bestaande hersteleigenaar. Retirement: onvoorwaardelijke
 quarantaineverwachting vervangen; geen productcode of bevoegdheidsgrens
 gewijzigd. Rode remote log, patch en deelbewijs staan in
 `../bronnen/main-7abc-integratie/herstel-fasegrens/manifest.json`.
+
+### Gezamenlijke integratie: Experience via DS en zichtbare exportmal
+
+Remote Experience op `f0e447f1d` vond een ontbrekende ingang: de kernel laadde
+wel, maar zijn knop hing uitsluitend aan de oude wereldrand. De bestaande
+surface-eigenaar biedt nu op DS een gedeclareerde actie; dezelfde preview,
+bevestiging, broker en bewijslezing blijven behouden. Dialoog, knoppen en
+velden gebruiken DS; de oudere hostingang blijft werken waar hij bestaat.
+
+De publieke dossiermal toont nu algemene uitleg en een bereikbare ingang naar
+het Onderzoekslab. De bestaande exportproducent verwijdert die uitleg uit een
+ingevuld dossier. De variantcontrole vereist de uitleg en de oorspronkelijke
+exportmarkering; geen uitzondering op de mobiele leegtegrens toegevoegd.
+
+Netwerk, Economic Proof/afspraak en Ontdekken/dossierexport slagen 6/6, zonder
+skips. De eerste lokale 2/6-ronde blijft bewaard. Netwerkcontracten, herstel en
+de export met beide handen in de echte mobiele meter slagen daarna 32/32.
+Schuldreductie: verdwenen ingang en leeg publiek sjabloon hersteld. Consolidatie:
+bestaande DS-, Experience- en exporteigenaren. Retirement: afhankelijkheid van
+de oude rand en lege malweergave vervangen; geen domein-, privacy- of betaalrecht
+gewijzigd. Bewijs: `../bronnen/main-7abc-integratie/experience-ingang-export/manifest.json`.
+Volledige nieuwe CI blijft vereist. Voorbereiding op tussenbron `e85a2d143`
+stopte correct bij een achterhaalde Experience-projectie (19/20 stappen groen);
+projecties worden na deze samenhangende reparaties opnieuw afgeleid.

@@ -97,40 +97,21 @@ test('Experience surface: Economic Proof en bevestigde actie zijn mobiel zichtba
     const page = await context.newPage(), fouten = [];
     letOpFouten(page, fouten);
     await page.goto(base + '/apps/rtg.html', { waitUntil: 'domcontentloaded' });
-    await page.waitForSelector('body[data-rtg-edge-2-rendered="true"]', { timeout: 15000 });
-    await require('./helper').edgeActies(page);
-    await page.waitForFunction(() => {
-      const b = document.querySelector('.rtg-edge-action .xp-trigger');
-      if (!b || /Verbinden/.test(b.textContent)) return false;
-      const r = b.getBoundingClientRect();
-      const voor = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-      return r.width > 0 && r.height > 0 && !!voor && b.contains(voor);
-    }, null, { timeout: 15000 });
-    assert.equal(await page.locator('.rtg-edge-action .xp-trigger').count(), 1,
-      'Economic Proof heeft exact één zichtbare ingang in de Edge-onderrand');
-    const randMaat = await page.evaluate(() => {
-      const slot = document.querySelector('.rtg-edge-action');
-      const sr = slot.getBoundingClientRect();
-      const knoppen = [...slot.querySelectorAll('button')].filter(x => x.offsetParent !== null).map(x => {
-        const r = x.getBoundingClientRect();
-        return { naam: x.getAttribute('aria-label') || x.textContent.trim(), left: r.left,
-          right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height };
-      }).sort((a, b) => a.left - b.left);
-      return { slot: { left: sr.left, right: sr.right }, knoppen };
-    });
-    assert.equal(randMaat.knoppen.length, 3,
-      'Context, dagactie en Experience delen exact dezelfde actieruimte: ' + JSON.stringify(randMaat));
-    for (const k of randMaat.knoppen) {
-      assert.ok(k.width >= 24 && k.height >= 24,
-        'raakvlak is te klein op 320 px: ' + JSON.stringify(k));
-      assert.ok(k.left >= randMaat.slot.left - 1 && k.right <= randMaat.slot.right + 1,
-        'bediening wordt op 320 px afgeknipt: ' + JSON.stringify({ randMaat, k }));
-    }
-    for (let i = 1; i < randMaat.knoppen.length; i++) assert.ok(
-      randMaat.knoppen[i - 1].right <= randMaat.knoppen[i].left + .5,
-      'bedieningen overlappen op 320 px: ' + JSON.stringify(randMaat));
-    await require('./helper').edgeActies(page);
-    await page.click('.rtg-edge-action .xp-trigger');
+    await page.waitForFunction(() => window.RTGExperience && RTGExperience.bootstrap());
+    assert.equal(await page.locator('.xp-trigger[data-ds-actie]').count(), 1,
+      'Experience heeft precies één eigenaar met een gedeclareerde DS-actie');
+    await require('./lib/persoonlijk-ds').openActie(page, 'Open context en aandacht');
+    const dialog = page.getByRole('dialog', { name: 'Context en aandacht' });
+    assert.equal(await dialog.isVisible(), true);
+    const targets = await dialog.locator('button').evaluateAll(xs => xs.filter(e => e.getClientRects().length).map(e => {
+      const r = e.getBoundingClientRect(); return { label:e.textContent, width:r.width, height:r.height };
+    }));
+    assert.ok(targets.length > 0);
+    for (const target of targets) assert.ok(target.width >= 24 && target.height >= 24, JSON.stringify(target));
+    assert.equal(await page.locator('.ds-edge__balk').count(), 1);
+
+    assert.equal(await dialog.evaluate(e => e.scrollWidth <= e.clientWidth + 1), true);
+
     await page.waitForSelector('.xp-dialog[open]', { timeout: 5000 });
     await page.waitForSelector('.xp-proofs .xp-proof', { timeout: 5000 });
     const valueProof = await page.textContent('.xp-proofs');

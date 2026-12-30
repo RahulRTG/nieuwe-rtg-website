@@ -42,13 +42,22 @@ test('Onderzoekslab DS: voorbereiding, project, herladen en afdrukbaar dossier',
  const template=await browser.newPage();await template.goto(base+'/ds/sjablonen/lab-dossier.html');
  const audit=require('../scripts/lib/desktop-ds'), row={route:'/ds/sjablonen/lab-dossier.html',http:200};
  await audit(template,row,[]);assert.deepEqual(row.failures,[]);
+ await template.setViewportSize({width:390,height:900});await geenOverloop(template);
+ assert.equal(await template.getByRole('heading',{name:'Onderzoeksdossier',exact:true}).isVisible(),true);
+ assert.equal(await template.getByRole('link',{name:'Open het Onderzoekslab'}).getAttribute('href'),'/apps/lab.html');
+ const mob=require('../scripts/mobielkeuring');
+ for(const hand of ['rechts','links']){
+  const m=await template.evaluate(mob.mobielInPagina,{hand,maat:mob.MAAT,onder:mob.ONDER,smal:mob.SMAL,kwart:mob.ANKERKWART});
+  assert.equal(m.leeg,false,'de echte mobiele meter ziet de uitleg voor '+hand);
+ }
+
  assert.equal(await template.evaluate(()=>!!window.RTGi18n),false,'de ruwe mal voert geen taalcode uit');
  assert.equal(await template.locator('#dossiertaal').evaluate(e=>e instanceof HTMLTemplateElement && [...e.content.querySelectorAll('script[src]')].filter(s=>new URL(s.getAttribute('src'),location.href).pathname==='/shared/i18n.js').length===1),true);
 
  await template.evaluate(()=>{for(const n of document.body.childNodes)if(n.nodeType===Node.COMMENT_NODE)n.data='ontbreekt';});
  await audit(template,row,[]);assert.ok(row.failures.includes('invalid-dossier-export-template'));await template.close();
  assert.equal((await p.request.get(base+'/ds/sjablonen/lab-dossier.html')).status(),200);const popup=p.waitForEvent('popup');await p.locator('[data-p]').filter({hasText:'Water in de tuin'}).locator('[data-dossier]').click();const dossier=await popup;letOpFouten(dossier,errors);
- await dossier.waitForURL('blob:**');await dossier.waitForLoadState();assert.match(await dossier.locator('h1').innerText(),/Water in de tuin/);assert.equal(await dossier.locator('style').count(),0);
+ await dossier.waitForURL('blob:**');await dossier.waitForLoadState();assert.match(await dossier.locator('h1').innerText(),/Water in de tuin/);assert.equal(await dossier.locator('style').count(),0);assert.equal(await dossier.locator('#dossierStart').count(),0);
  await dossier.waitForFunction(()=>window.RTGi18n && window.RTGAutoVertaling && RTGi18n.lang==='nl');
  assert.equal(await dossier.locator('script[src]').evaluateAll(xs=>xs.filter(s=>new URL(s.src).pathname==='/shared/i18n.js').length),1);
  for(const tekst of ['Water in de tuin','Regenwater meten']) {

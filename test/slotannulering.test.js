@@ -4,7 +4,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const lusFixture = require('./lib/lus-fixture');
-const { keurLidGoed } = require('./helper');
+const { keurLidGoed, maakBetaaldRtgTestaccount } = require('./helper');
 const { datumIn, plusDagen } = require('../server/kern/tijdzone');
 const VANDAAG = datumIn(), MORGEN = plusDagen(VANDAAG, 3);
 
@@ -21,6 +21,7 @@ async function koop(l, tijd, datum) {
 test.before(async () => {
   f = await lusFixture('slot');
   [een, twee, drie] = [await f.lid('Gast Een'), await f.lid('Gast Twee'), await f.lid('Gast Drie')];
+  for (const l of [twee, drie]) maakBetaaldRtgTestaccount(f.map, l.email);   // wachtlijst en events zijn voor leden
   for (const l of [een, twee]) { await keurLidGoed(f.base, l.token, l.codenaam, '1990-01-01'); await f.ok('/api/pay/oplaad', { centen: 90000, idem: 'slot-' + l.codenaam }, l.token); }
   baas = await f.manager('ESVEDRA');
 });
@@ -76,4 +77,26 @@ test('heeft de zaak te weinig saldo, dan blijft het open staan en maakt een volg
   assert.deepEqual([goed.status, goed.body.gelukt, goed.body.open], [200, 1, 0], JSON.stringify(goed.body));
   assert.equal(await saldo(een), voor + t.price * 100);
   assert.match((await post(een))[0].body, /Te veel wind/, 'de reden van de eerste keer');
+});
+
+test('wie wachtte hoort het ook: een vol tijdslot, en een event dat de zaak verwijdert', async () => {
+  const dag = plusDagen(VANDAAG, 6), wacht = async l => (await f.ok('/api/wachtlijst/mijn', {}, l.token)).wachtlijst.length;
+  const nietDoor = async l => (await f.ok('/api/notifications', {}, l.token)).notifications.filter(n => n.title === 'Dit gaat niet door');
+  const vol = await f.ok('/api/ticket/koop', { supplierCode: 'ESVEDRA', activiteitId: 'a2', datum: dag, tijd: '14:00', personen: 10 }, een.token);
+  assert.ok(vol.ticket.ref);
+  await f.ok('/api/wachtlijst', { supplierCode: 'ESVEDRA', activiteitId: 'a2', datum: dag, tijd: '14:00' }, drie.token);
+  assert.equal(await wacht(drie), 1);
+  await f.ok('/api/supplier/activiteit/annuleer', slot('14:00', { datum: dag }), baas);
+  assert.equal(await wacht(drie), 0);
+  assert.equal((await nietDoor(drie)).length, 1);
+
+  const bar = await f.manager('KIKUNOI');
+  const e = (await f.ok('/api/supplier/event', { action: 'add', event: { name: 'Proeverij', date: dag, capacity: 1 } }, bar)).events[0];
+  await f.ok('/api/supplier/event', { action: 'publish', id: e.id }, bar);
+  await f.ok('/api/event/rsvp', { supplierCode: 'KIKUNOI', eventId: e.id, qty: 1 }, twee.token);
+  await f.ok('/api/wachtlijst', { supplierCode: 'KIKUNOI', eventId: e.id }, drie.token);
+  await f.ok('/api/supplier/event', { action: 'remove', id: e.id }, bar);
+  assert.match((await nietDoor(twee))[0].body, /Proeverij/);
+  assert.equal((await nietDoor(drie)).length, 2);
+  assert.equal(await wacht(drie), 0);
 });

@@ -13475,3 +13475,13 @@ De eerste uitbreiding van de preflight gebruikte een onjuist subject; de
 herhaling met het bestaande bronpad is geldig, met bekende contextwaarschuwingen.
 Log- en bronbinding: `../bronnen/main-0b95-integratie/randen-bovenrand-manifest.json`.
 Volledige kwalificatie en de remote CURE-/huisregelblokkades blijven open.
+
+### Gezamenlijke integratie: bronregisters na bovenrandherstel
+
+De build op `a1f6cc996` is geslaagd; de beeldbinding is vastgelegd in
+`6f5800d30`. Daarna slagen alle 33 geplande registerstappen met de bestaande
+generatoren. DEKKING blijft bewust ongewijzigd: daarvoor ontbreken nog de
+volledige kandidaatgebonden routejournalen. Schuldreductie: actuele bronkaarten
+en toetsindex. Consolidatie: uitsluitend bestaande producenten. Retirement:
+geen meetgrens of historische bewijsuitslag verwijderd. Bouw- en registerlogs:
+`../bronnen/main-0b95-integratie/herleiding-bovenrand-manifest.json`.

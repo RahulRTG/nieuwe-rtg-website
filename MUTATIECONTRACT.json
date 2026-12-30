@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-30T19:03:48.608Z",
-  "commit": "478d23634",
+  "op": "2026-12-30T20:51:28.929Z",
+  "commit": "6f5800d30",
   "boomVuil": false,
-  "boomAnders": 10,
+  "boomAnders": 11,
   "instrument": "scripts/mutatiecontract.js",
   "node": "v26.15.1"
  },
@@ -52559,7 +52559,7 @@
    "semantiek": {
     "klasse": "idempotent"
    },
-   "duplicaatregel": null,
+   "duplicaatregel": "leest",
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": null,

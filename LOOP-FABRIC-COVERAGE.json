@@ -13,8 +13,8 @@
   "measured": {
     "capabilities": 229,
     "routes": 5881,
-    "mutationContracts": 5729,
-    "screens": 332
+    "mutationContracts": 5751,
+    "screens": 333
   },
   "classifications": [
     "LOOP_CAPABLE",
@@ -9596,10 +9596,10 @@
       "behaviourEvidence": {
         "routeCount": 493,
         "mutationRoutes": 492,
-        "declaredMutationSemantics": 214,
+        "declaredMutationSemantics": 215,
         "sourceFileCount": 47,
         "kernelDependencyCount": 405,
-        "screenCount": 28,
+        "screenCount": 29,
         "sourceFiles": [
           "server/routes/borden.js",
           "server/routes/democratie/index.js",
@@ -9660,7 +9660,7 @@
           "public/apps/lifestyle.html",
           "public/apps/living-os.html"
         ],
-        "screensOmitted": 16,
+        "screensOmitted": 17,
         "signals": [
           "decision",
           "feedback",
@@ -10166,7 +10166,7 @@
         "declaredMutationSemantics": 44,
         "sourceFileCount": 3,
         "kernelDependencyCount": 51,
-        "screenCount": 11,
+        "screenCount": 12,
         "sourceFiles": [
           "server/routes/member/rechterhand.js",
           "server/routes/member/rendezvous-connection.js",
@@ -10210,6 +10210,7 @@
           "public/apps/hangar.html",
           "public/apps/maison.html",
           "public/apps/reisboek.html",
+          "public/apps/reisbureau.html",
           "public/apps/rendezvous.html",
           "public/apps/table.html"
         ],
@@ -11391,7 +11392,7 @@
         "declaredMutationSemantics": 117,
         "sourceFileCount": 26,
         "kernelDependencyCount": 124,
-        "screenCount": 29,
+        "screenCount": 27,
         "sourceFiles": [
           "server/routes/baby.js",
           "server/routes/connect.js",
@@ -11441,7 +11442,6 @@
         "screens": [
           "public/apps/app.html",
           "public/apps/connect.html",
-          "public/apps/foundation/arena.html",
           "public/apps/foundation/babyboek.html",
           "public/apps/foundation/beroepen.html",
           "public/apps/foundation/bieb.html",
@@ -11450,9 +11450,10 @@
           "public/apps/foundation/geld-later.html",
           "public/apps/foundation/geloofbieb.html",
           "public/apps/foundation/gevoel.html",
-          "public/apps/foundation/index.html"
+          "public/apps/foundation/index.html",
+          "public/apps/foundation/leerpaspoort.html"
         ],
-        "screensOmitted": 17,
+        "screensOmitted": 15,
         "signals": [
           "decision",
           "feedback",
@@ -12940,7 +12941,7 @@
         "declaredMutationSemantics": 30,
         "sourceFileCount": 2,
         "kernelDependencyCount": 4,
-        "screenCount": 6,
+        "screenCount": 4,
         "sourceFiles": [
           "server/routes/spellen.js",
           "server/routes/spellen/projectie.js"
@@ -12954,8 +12955,6 @@
         ],
         "kernelDependenciesOmitted": 0,
         "screens": [
-          "public/apps/foundation/arena.html",
-          "public/apps/foundation/societeit.html",
           "public/apps/magnaat.html",
           "public/apps/residentie.html",
           "public/apps/spelen.html",
@@ -14188,8 +14187,8 @@
       ],
       "behaviourEvidence": {
         "routeCount": 101,
-        "mutationRoutes": 99,
-        "declaredMutationSemantics": 45,
+        "mutationRoutes": 100,
+        "declaredMutationSemantics": 46,
         "sourceFileCount": 14,
         "kernelDependencyCount": 11,
         "screenCount": 3,
@@ -17677,8 +17676,8 @@
       ],
       "behaviourEvidence": {
         "routeCount": 1093,
-        "mutationRoutes": 1090,
-        "declaredMutationSemantics": 401,
+        "mutationRoutes": 1092,
+        "declaredMutationSemantics": 405,
         "sourceFileCount": 215,
         "kernelDependencyCount": 310,
         "screenCount": 41,
@@ -18732,11 +18731,11 @@
       ],
       "behaviourEvidence": {
         "routeCount": 722,
-        "mutationRoutes": 688,
-        "declaredMutationSemantics": 421,
+        "mutationRoutes": 702,
+        "declaredMutationSemantics": 438,
         "sourceFileCount": 123,
         "kernelDependencyCount": 251,
-        "screenCount": 21,
+        "screenCount": 22,
         "sourceFiles": [
           "server/routes/atelierweb.js",
           "server/routes/bankhart.js",
@@ -18789,15 +18788,15 @@
           "public/apps/concierge.html",
           "public/apps/foundation/kantoor.html",
           "public/apps/foundation/kwestiekantoor.html",
+          "public/apps/kantoor-geld.html",
           "public/apps/kantoren.html",
           "public/apps/klankwerk-kantoor.html",
           "public/apps/kosten.html",
           "public/apps/magnaat-kantoor.html",
           "public/apps/merken.html",
-          "public/apps/office.html",
-          "public/apps/payroll.html"
+          "public/apps/office.html"
         ],
-        "screensOmitted": 9,
+        "screensOmitted": 10,
         "signals": [
           "decision",
           "feedback",
@@ -19376,11 +19375,11 @@
       ],
       "behaviourEvidence": {
         "routeCount": 167,
-        "mutationRoutes": 163,
-        "declaredMutationSemantics": 96,
+        "mutationRoutes": 167,
+        "declaredMutationSemantics": 100,
         "sourceFileCount": 64,
         "kernelDependencyCount": 216,
-        "screenCount": 1,
+        "screenCount": 2,
         "sourceFiles": [
           "server/bedrijf/aansluiting.js",
           "server/bedrijf/bankingos.js",
@@ -19428,6 +19427,7 @@
         ],
         "kernelDependenciesOmitted": 192,
         "screens": [
+          "public/apps/rtmail.html",
           "public/apps/werk.html"
         ],
         "screensOmitted": 0,
@@ -20074,8 +20074,8 @@
       ],
       "behaviourEvidence": {
         "routeCount": 57,
-        "mutationRoutes": 56,
-        "declaredMutationSemantics": 14,
+        "mutationRoutes": 57,
+        "declaredMutationSemantics": 15,
         "sourceFileCount": 20,
         "kernelDependencyCount": 71,
         "screenCount": 4,
@@ -20364,7 +20364,7 @@
         "declaredMutationSemantics": 9,
         "sourceFileCount": 3,
         "kernelDependencyCount": 46,
-        "screenCount": 3,
+        "screenCount": 1,
         "sourceFiles": [
           "server/routes/edge-eap.js",
           "server/routes/edge-plan.js",
@@ -20399,9 +20399,7 @@
         ],
         "kernelDependenciesOmitted": 22,
         "screens": [
-          "public/apps/gemeenteloket.html",
-          "public/apps/gemeentepda.html",
-          "public/apps/rijksloket.html"
+          "public/apps/gemeentepda.html"
         ],
         "screensOmitted": 0,
         "signals": [
@@ -21096,14 +21094,16 @@
         "declaredMutationSemantics": 0,
         "sourceFileCount": 1,
         "kernelDependencyCount": 0,
-        "screenCount": 0,
+        "screenCount": 1,
         "sourceFiles": [
           "server/routes/vakbewijs.js"
         ],
         "sourceFilesOmitted": 0,
         "kernelDependencies": [],
         "kernelDependenciesOmitted": 0,
-        "screens": [],
+        "screens": [
+          "public/apps/rtgschool.html"
+        ],
         "screensOmitted": 0,
         "signals": [
           "decision",
@@ -21954,7 +21954,7 @@
         "declaredMutationSemantics": 14,
         "sourceFileCount": 2,
         "kernelDependencyCount": 17,
-        "screenCount": 3,
+        "screenCount": 4,
         "sourceFiles": [
           "server/routes/member/reisketen.js",
           "server/routes/member/winkel.js"
@@ -21981,6 +21981,7 @@
         ],
         "kernelDependenciesOmitted": 0,
         "screens": [
+          "public/apps/reisboek.html",
           "public/apps/reisbureau.html",
           "public/apps/reizen-veilig.html",
           "public/site/werelden/travelos.html"
@@ -23370,7 +23371,7 @@
         "declaredMutationSemantics": 3,
         "sourceFileCount": 3,
         "kernelDependencyCount": 40,
-        "screenCount": 9,
+        "screenCount": 3,
         "sourceFiles": [
           "server/routes/member/persoonlijk-concept.js",
           "server/routes/member/persoonlijk-rahul.js",
@@ -23406,14 +23407,8 @@
         "kernelDependenciesOmitted": 16,
         "screens": [
           "public/apps/app.html",
-          "public/apps/camera.html",
-          "public/apps/gemeente.html",
           "public/apps/living-os.html",
-          "public/apps/mall.html",
-          "public/apps/muziek.html",
-          "public/apps/overheid.html",
-          "public/apps/reizen.html",
-          "public/apps/uitgaan.html"
+          "public/apps/reizen.html"
         ],
         "screensOmitted": 0,
         "signals": [
@@ -27370,7 +27365,7 @@
         "declaredMutationSemantics": 2,
         "sourceFileCount": 1,
         "kernelDependencyCount": 9,
-        "screenCount": 0,
+        "screenCount": 1,
         "sourceFiles": [
           "server/routes/bank.js"
         ],
@@ -27387,7 +27382,9 @@
           "server/kern/tijdzone.js"
         ],
         "kernelDependenciesOmitted": 0,
-        "screens": [],
+        "screens": [
+          "public/apps/geld.html"
+        ],
         "screensOmitted": 0,
         "signals": [
           "decision",
@@ -28866,7 +28863,7 @@
         "declaredMutationSemantics": 9,
         "sourceFileCount": 5,
         "kernelDependencyCount": 11,
-        "screenCount": 0,
+        "screenCount": 1,
         "sourceFiles": [
           "server/routes/scim-groepen.js",
           "server/routes/scim.js",
@@ -28889,7 +28886,9 @@
           "server/kern/ssrf.js"
         ],
         "kernelDependenciesOmitted": 0,
-        "screens": [],
+        "screens": [
+          "public/apps/werk.html"
+        ],
         "screensOmitted": 0,
         "signals": [
           "decision",
@@ -32529,7 +32528,7 @@
       "behaviourEvidence": {
         "routeCount": 2,
         "mutationRoutes": 2,
-        "declaredMutationSemantics": 1,
+        "declaredMutationSemantics": 2,
         "sourceFileCount": 1,
         "kernelDependencyCount": 5,
         "screenCount": 0,

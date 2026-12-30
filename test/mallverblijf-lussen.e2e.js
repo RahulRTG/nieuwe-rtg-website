@@ -1,0 +1,100 @@
+/* DE LUSSEN VAN KOPEN, VERBLIJF EN REIS IN EEN ECHTE BROWSER, op 390 px (het kantoor
+   op 1280): elke knop wordt bediend en de server wordt daarna nagevraagd.
+   Draai los: node --test test/mallverblijf-lussen.e2e.js */
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs'), path = require('node:path'), os = require('node:os');
+const { startServer, stop, laadPlaywright, browserOpties, geenBrowser, letOpFouten, maakBetaaldRtgTestaccount, kantoorAlsPersoon } = require('./helper');
+const pw = laadPlaywright(), skip = geenBrowser(pw);
+let srv, browser, lid, boer, office, dataDir;
+
+async function post(pad, body, auth) {
+  const r = await fetch(srv.base + pad, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(auth ? { Authorization: 'Bearer ' + auth } : {}) }, body: JSON.stringify(body || {}) });
+  const uit = await r.json(); assert.equal(r.status, 200, pad + ' ' + JSON.stringify(uit).slice(0, 200)); return uit;
+}
+const zaakIn = async code => {
+  const wie = (await post('/api/supplier/roster', { code })).staff.find(s => s.role === 'manager');
+  return (await post('/api/supplier/login', { code, staffId: wie.id, pin: '1234' })).token;
+};
+test.before(async () => {
+  if (skip) return;
+  dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-mallverblijf-'));
+  srv = await startServer({ env: { NODE_ENV: 'test', RTG_DEMO: '1', RTG_AI_UIT: '1', SMTP_URL: '', RTG_DATA_DIR: dataDir, OFFICE_CODE: 'KANTOOR-MV-1' } });
+  browser = await pw.chromium.launch(browserOpties(pw));
+  lid = (await post('/api/auth/register', { name: 'Lus Lid', email: 'lus-lid@example.test', phone: '0612345621', password: 'geheim12345', geboortedatum: '1990-01-01', tier: 'rtg', pasApp: 'rtg' })).token;
+  maakBetaaldRtgTestaccount(dataDir, 'lus-lid@example.test');
+  boer = await zaakIn('CANFERRER');
+  await post('/api/supplier/boerderij/product', { naam: 'Olijfolie', eenheid: 'fles', voorraad: 10, prijs: 12 }, boer);
+  office = await kantoorAlsPersoon(srv.base, 'KANTOOR-MV-1');
+});
+test.after(async () => {
+  try { if (browser) await browser.close(); }
+  finally { if (srv) await stop(srv.child); if (dataDir) fs.rmSync(dataDir, { recursive: true, force: true }); }
+});
+
+async function open(sleutel, token, pad, width, antwoord) {
+  const ctx = await browser.newContext({ viewport: { width: width || 390, height: 900 }, serviceWorkers: 'block', reducedMotion: 'reduce' });
+  await ctx.addInitScript(([k, t]) => { localStorage.setItem(k, t); localStorage.setItem('rtg_lang', 'nl'); localStorage.setItem('rtg_cookieinfo_v1', '1'); }, [sleutel, token]);
+  const page = await ctx.newPage(), fouten = letOpFouten(page, []);
+  page.on('dialog', d => d.accept(antwoord));
+  await page.goto(srv.base + pad, { waitUntil: 'domcontentloaded' });
+  return { page, klaar: async () => { try { assert.deepEqual(fouten, []); } finally { await ctx.close(); } } };
+}
+async function zaakscherm(token, weergave, doel, antwoord) {
+  const s = await open('rtg_sup_token', token, '/apps/leverancier.html', 390, antwoord);
+  await s.page.waitForSelector('#app.active', { timeout: 30000 });
+  await s.page.waitForFunction(([v, d]) => {
+    const w = document.querySelector('.view[data-view="' + v + '"]'), b = document.querySelector('[data-goto2="' + v + '"],[data-goto="' + v + '"]');
+    if (w && w.classList.contains('active') && w.querySelector(d)) return true;
+    if (b) b.click(); return false;
+  }, [weergave, doel], { timeout: 30000, polling: 700 });
+  if (!await s.page.locator(doel).first().isVisible()) await s.page.locator('.card', { has: s.page.locator(doel) }).last().locator('.tt-h').first().click();
+  return s;
+}
+const mijn = async () => (await post('/api/mall/bestellingen', {}, lid)).bestellingen;
+
+test('boerderij: het lid bestelt zonder naam of e-mail, de boer neemt aan, het lid annuleert', { skip }, async () => {
+  const m = await open('rtg_member_token', lid, '/apps/mall.html');
+  await m.page.getByRole('button', { name: 'Open de volledige Mall' }).click();
+  await m.page.locator('.boutiek[data-code="CANFERRER"]').first().click();
+  await m.page.locator('.koopf').first().click();
+  assert.equal(await m.page.locator('#kfNaam, #kfMail').count(), 0);
+  await m.page.fill('#kfAantal', '2'); await m.page.dblclick('#kfBevestig');
+  await m.page.locator('#kfBevestig').waitFor({ state: 'detached' });
+  await m.klaar();
+  const [b, ...rest] = await mijn(); assert.equal(rest.length, 0, 'een dubbele tik is een bestelling');
+
+  const z = await zaakscherm(boer, 'boerderij', '[data-mallorder]');
+  await z.page.locator('[data-mallorder="' + b.id + '"] [data-mallstap="aanvaard"]').click();
+  await z.page.locator('[data-mallorder="' + b.id + '"] [data-mallstap="klaar"]').waitFor();
+  await z.klaar();
+
+  const k = await open('rtg_member_token', lid, '/apps/mijnmall.html');
+  await k.page.locator('#bestellingen').getByText('Aangenomen').waitFor();
+  await k.page.locator('[data-annuleer="' + b.id + '"]').click();
+  await k.page.locator('#bestellingen').getByText('Geannuleerd').waitFor();
+  assert.equal(await k.page.locator('[data-annuleer]').count(), 0);
+  await k.klaar();
+  assert.equal((await mijn())[0].status, 'geannuleerd');
+});
+
+test('eigen merk: het lid bestelt, het kantoor weigert met reden, het lid leest die', { skip }, async () => {
+  const m = await open('rtg_member_token', lid, '/apps/mall.html');
+  await m.page.getByRole('button', { name: 'Open de volledige Mall' }).click();
+  await m.page.locator('.boutiek[data-kind="eigen"]').first().click();
+  await m.page.locator('.koop[data-slug="rtg-pda"]').click();
+  await m.page.click('#koopBevestig'); await m.page.locator('#koopBevestig').waitFor({ state: 'detached' });
+  await m.klaar();
+  const b = (await mijn()).find(x => x.status === 'nieuw');
+  const o = await open('rtg_office_token', office, '/apps/backoffice.html', 1280, 'Even niet leverbaar');
+  const rij = o.page.locator('[data-mallorder="' + b.id + '"]');
+  await rij.waitFor({ state: 'attached', timeout: 20000 });
+  if (!await rij.isVisible()) await o.page.locator('.panel', { has: o.page.locator('#mallwerk') }).locator('h2').click();
+  await rij.locator('[data-ml="weiger"]').click();
+  await rij.waitFor({ state: 'detached' });
+  await o.klaar();
+  const k = await open('rtg_member_token', lid, '/apps/mijnmall.html');
+  await k.page.locator('#bestellingen').getByText('Even niet leverbaar').waitFor();
+  await k.klaar();
+});

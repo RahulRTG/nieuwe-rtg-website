@@ -7,8 +7,9 @@
 const { eigenVeld } = require('../util');
 
 module.exports = (ctx) => {
-  const { db, save, crypto, nu, winkelCatalogus, ETAGE_IDS, isBoer, farmTeKoop } = ctx;
+  const { db, winkelCatalogus, ETAGE_IDS, isBoer, farmTeKoop } = ctx;
 
+  ctx.boerVan = code => (db.data.suppliers || []).find(x => x.code === String(code || '') && isBoer(x));
   function vanafPrijs(s) {
     const prijzen = (s.artikelen || []).map(a => Math.max(0, Number(a.publiekePrijs || a.price) || 0)).filter(Boolean);
     return prijzen.length ? Math.min(...prijzen) : null;
@@ -73,7 +74,7 @@ module.exports = (ctx) => {
     return (db.data.suppliers || []).filter(s => isBoer(s) && !(s.mall && s.mall.verborgen)).map(farmBoutiek).filter(Boolean);
   }
   function farmCatalogus(code) {
-    const s = (db.data.suppliers || []).find(x => x.code === String(code || '') && isBoer(x));
+    const s = ctx.boerVan(code);
     if (!s) return { status: 404, error: 'Boerderij niet gevonden.' };
     return {
       ok: true, naam: s.name, stad: s.city || null,
@@ -81,61 +82,35 @@ module.exports = (ctx) => {
       valuta: 'EUR'
     };
   }
-  function memberBestelFarm(data) {
+  /* Bestellen: hier de prijs en het product van de server, in ./winkelorders.js
+     de bestelling zelf en alles wat er daarna mee gebeurt. */
+  function memberBestelFarm(wie, data) {
     data = data || {};
-    const s = (db.data.suppliers || []).find(x => x.code === String(data.code || '') && isBoer(x));
+    const s = ctx.boerVan(data.code);
     if (!s) return { status: 404, error: 'Boerderij niet gevonden.' };
     const p = (s.boerderij.producten || []).find(x => x.id === String(data.productId || ''));
     if (!p || !((p.prijs || 0) > 0)) return { status: 400, error: 'Kies een geldig product.' };
-    const naam = String(data.naam || '').replace(/[<>]/g, '').trim().slice(0, 60);
-    const email = String(data.email || '').trim().toLowerCase().slice(0, 80);
     const aantal = Math.min(100, Math.max(1, Math.round(Number(data.aantal) || 1)));
-    if (!naam) return { status: 400, error: 'Vul je naam in voor de levering.' };
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { status: 400, error: 'Vul een geldig e-mailadres in.' };
-    if ((p.voorraad || 0) < aantal) return { status: 409, error: 'Niet genoeg voorraad. Nog ' + (p.voorraad || 0) + ' beschikbaar.' };
-    p.voorraad -= aantal;
-    if (!Array.isArray(db.data.winkelBestellingen)) db.data.winkelBestellingen = [];
-    const entry = {
-      id: crypto.randomBytes(4).toString('hex'),
-      product: p.id, productNaam: p.naam, aantal,
+    const r = ctx.winkelorders.plaats(wie, { product: p.id, productNaam: p.naam, aantal,
       prijs: { stuk: Math.max(0, Number(p.prijs) || 0), totaal: Math.round((p.prijs || 0) * aantal * 100) / 100, valuta: 'EUR' },
-      leverancier: s.code, leverancierNaam: s.name,
-      contactName: naam, email, kanaal: 'lid', status: 'nieuw', at: nu()
-    };
-    db.data.winkelBestellingen.unshift(entry);
-    db.data.winkelBestellingen = db.data.winkelBestellingen.slice(0, 500);
-    save();
-    return { ok: true, bestelling: { id: entry.id, product: entry.productNaam, aantal, prijs: entry.prijs, restVoorraad: p.voorraad } };
+      leverancier: s.code, leverancierNaam: s.name }, data, () => {
+      if ((p.voorraad || 0) < aantal) return { status: 409, error: 'Niet genoeg voorraad. Nog ' + (p.voorraad || 0) + ' beschikbaar.' };
+      p.voorraad -= aantal; return null;
+    });
+    if (r.ok) r.bestelling.restVoorraad = p.voorraad;
+    return r;
   }
 
   /* Een lid bestelt een eigen-merk-product rechtstreeks in de app. De
-     bestelling landt bij het kantoor (winkelBestellingen, kanaal "lid"); de
-     prijs wordt vastgelegd zoals die op dat moment gold. */
-  function memberBestel(data) {
+     bestelling landt bij het kantoor; de prijs wordt vastgelegd zoals die op dat
+     moment gold. */
+  function memberBestel(wie, data) {
     data = data || {};
-    const cat = winkelCatalogus(db);
-    const product = eigenVeld(cat, data.slug || data.product);
+    const slug = String(data.slug || data.product || ''), product = eigenVeld(winkelCatalogus(db), slug);
     if (!product) return { status: 400, error: 'Kies een geldig product.' };
-    const naam = String(data.naam || '').replace(/[<>]/g, '').trim().slice(0, 60);
-    const email = String(data.email || '').trim().toLowerCase().slice(0, 80);
-    const note = String(data.note || '').replace(/[<>]/g, '').trim().slice(0, 500);
-    const aantal = Math.min(50, Math.max(1, Math.round(Number(data.aantal) || 1)));
-    if (!naam) return { status: 400, error: 'Vul je naam in voor de levering.' };
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { status: 400, error: 'Vul een geldig e-mailadres in.' };
-    if (!Array.isArray(db.data.winkelBestellingen)) db.data.winkelBestellingen = [];
-    if (db.data.winkelBestellingen.some(o => o.status === 'nieuw' && o.kanaal === 'lid' && o.email === email && o.product === String(data.slug || data.product)))
-      return { status: 409, error: 'Deze bestelling staat al open. We nemen contact met je op.' };
-    const entry = {
-      id: crypto.randomBytes(4).toString('hex'),
-      product: String(data.slug || data.product), productNaam: product.naam, aantal,
-      prijs: { eenmalig: product.eenmalig, perMaand: product.perMaand, valuta: 'EUR', exBtw: true },
-      contactName: naam, email, note, kanaal: 'lid',
-      akkoord: { prijs: true, at: nu() }, status: 'nieuw', at: nu()
-    };
-    db.data.winkelBestellingen.unshift(entry);
-    db.data.winkelBestellingen = db.data.winkelBestellingen.slice(0, 500);
-    save();
-    return { ok: true, bestelling: { id: entry.id, product: entry.productNaam, aantal, prijs: entry.prijs } };
+    return ctx.winkelorders.plaats(wie, { product: slug, productNaam: product.naam,
+      aantal: Math.min(50, Math.max(1, Math.round(Number(data.aantal) || 1))),
+      prijs: { eenmalig: product.eenmalig, perMaand: product.perMaand, valuta: 'EUR', exBtw: true } }, data);
   }
 
   // de boutiekweergaven delen met de etalage (overzicht toont ze per etage)

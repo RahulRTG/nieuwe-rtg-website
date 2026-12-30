@@ -31,7 +31,10 @@ zetRtgai(kern.rtgai || null);
    orders-collectie trekken. */
 if (gekozenDomeinen.includes('office')) {
   try { archief.archiveerNu(); } catch (e) { console.warn('[archief] ronde mislukt:', e.message); }
-  const archiefTimer = setInterval(() => require('../lib/klokbeurt').klokbeurt('archief', archief.archiveerNu), 3600000);
+  /* Hetzelfde uur sluit wat bleef liggen omdat niemand reageerde (./verloopronde.js). */
+  const verloop = require('./verloopronde')(kern);
+  verloop();
+  const archiefTimer = setInterval(() => { require('../lib/klokbeurt').klokbeurt('archief', archief.archiveerNu); verloop(); }, 3600000);
   if (archiefTimer.unref) archiefTimer.unref();
 }
 

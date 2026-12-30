@@ -1717,21 +1717,19 @@ function koopFarm(code, productId, naam){
   wrap.innerHTML = '<div class="blad-kop"><button class="terug" id="kfTerug" aria-label="Sluit bestelling">← Terug</button>'+
     '<div><div class="ey s-z2auej">Van het land</div><h1 class="s-1ik90f3">'+esc(naam)+'</h1></div></div>'+
     '<div class="art s-hlytrm"><div class="kaart">'+
-      '<label class="opties">Naam voor de levering</label><input class="veld h-mb50" id="kfNaam" maxlength="60">'+
-      '<label class="opties">E-mail</label><input class="veld h-mb50" id="kfMail" type="email" maxlength="80">'+
-      '<label class="opties">Aantal</label><input class="veld h-mb60" id="kfAantal" type="number" min="1" max="100" value="1">'+
+      '<label class="opties" for="kfAantal">Aantal</label><input class="veld h-mb50" id="kfAantal" type="number" min="1" max="100" value="1">'+
+      '<textarea class="veld s-1059wtf" id="kfNote" rows="2" maxlength="500" aria-label="Opmerking voor de boer" placeholder="Opmerking voor de boer (optioneel)"></textarea>'+
       '<button class="knop s-186m9vs" id="kfBevestig">Bestelling plaatsen</button>'+
-      '<p class="opties h-mt50">Vers van het erf; we nemen contact op voor de levering. Prijs in euro.</p>'+
+      '<p class="opties h-mt50">De boer ziet uw codenaam, niet uw naam. U volgt de bestelling in Mijn Mall en rekent af bij de boer.</p>'+
     '</div></div>';
   document.body.appendChild(wrap);
   wrap.querySelector('#kfTerug').addEventListener('click', () => wrap.remove());
-  wrap.querySelector('#kfBevestig').addEventListener('click', async () => {
-    const naamV = wrap.querySelector('#kfNaam').value.trim(), mail = wrap.querySelector('#kfMail').value.trim();
-    const aantal = wrap.querySelector('#kfAantal').value;
-    if (!naamV){ meld('Vul je naam in.'); return; }
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){ meld('Vul een geldig e-mailadres in.'); return; }
-    try { await api('/api/mall/land-bestel', { code, productId, naam: naamV, email: mail, aantal }); wrap.remove(); meld('Bestelling geplaatst. We nemen contact op.'); openBoutiek(code, naam, '', 'farm'); }
-    catch(e){ meld(e.message); }
+  const sleutel = RTGIdem('mall-land');
+  wrap.querySelector('#kfBevestig').addEventListener('click', async (e) => {
+    const knop = e.currentTarget, aantal = wrap.querySelector('#kfAantal').value, note = wrap.querySelector('#kfNote').value.trim();
+    knop.disabled = true;
+    try { await api('/api/mall/land-bestel', { code, productId, aantal, note, sleutel }); wrap.remove(); meld('Bestelling geplaatst. U volgt haar in Mijn Mall.'); openBoutiek(code, naam, '', 'farm'); }
+    catch(e){ meld(e.message); knop.disabled = false; }
   });
 }
 function tekenEigen(prod){
@@ -1753,22 +1751,19 @@ function koopEigen(slug, naam){
   wrap.innerHTML = '<div class="blad-kop"><button class="terug" id="koopTerug" aria-label="Sluit bestelling">← Terug</button>'+
     '<div><div class="ey s-z2auej">Bestellen</div><h1 class="s-1ik90f3">'+esc(naam)+'</h1></div></div>'+
     '<div class="art s-hlytrm"><div class="kaart">'+
-      '<label class="opties">Naam voor de levering</label><input class="veld h-mb50" id="koopNaam" maxlength="60">'+
-      '<label class="opties">E-mail</label><input class="veld h-mb50" id="koopMail" type="email" maxlength="80">'+
-      '<label class="opties">Aantal</label><input class="veld h-mb50" id="koopAantal" type="number" min="1" max="50" value="1">'+
-      '<textarea class="veld s-1059wtf" id="koopNote" rows="2" maxlength="500" placeholder="Opmerking (optioneel)"></textarea>'+
+      '<label class="opties" for="koopAantal">Aantal</label><input class="veld h-mb50" id="koopAantal" type="number" min="1" max="50" value="1">'+
+      '<textarea class="veld s-1059wtf" id="koopNote" rows="2" maxlength="500" aria-label="Opmerking" placeholder="Opmerking (optioneel)"></textarea>'+
       '<button class="knop s-186m9vs" id="koopBevestig">Bestelling plaatsen</button>'+
-      '<p class="opties h-mt50">We nemen contact op voor de levering. Facturatie in euro, ex btw.</p>'+
+      '<p class="opties h-mt50">U volgt de bestelling in Mijn Mall. Er wordt nu niets afgeschreven; u rekent af bij de levering. Prijs in euro, ex btw.</p>'+
     '</div></div>';
   document.body.appendChild(wrap);
   wrap.querySelector('#koopTerug').addEventListener('click', () => wrap.remove());
-  wrap.querySelector('#koopBevestig').addEventListener('click', async () => {
-    const naamV = wrap.querySelector('#koopNaam').value.trim(), mail = wrap.querySelector('#koopMail').value.trim();
-    const aantal = wrap.querySelector('#koopAantal').value, note = wrap.querySelector('#koopNote').value.trim();
-    if (!naamV){ meld('Vul je naam in.'); return; }
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){ meld('Vul een geldig e-mailadres in.'); return; }
-    try { await api('/api/mall/bestel', { slug, naam: naamV, email: mail, aantal, note }); wrap.remove(); meld('Bestelling geplaatst. We nemen contact op.'); }
-    catch(e){ meld(e.message); }
+  const sleutel = RTGIdem('mall-eigen');
+  wrap.querySelector('#koopBevestig').addEventListener('click', async (e) => {
+    const knop = e.currentTarget, aantal = wrap.querySelector('#koopAantal').value, note = wrap.querySelector('#koopNote').value.trim();
+    knop.disabled = true;
+    try { await api('/api/mall/bestel', { slug, aantal, note, sleutel }); wrap.remove(); meld('Bestelling geplaatst. U volgt haar in Mijn Mall.'); }
+    catch(e){ meld(e.message); knop.disabled = false; }
   });
 }
 function tekenArt(arts){

@@ -59,7 +59,7 @@ const GENRE_PAGINA = {
   taxi: '/apps/ov.html', verhuur: '/apps/mall.html', tweewielers: '/apps/mall.html'
 };
 
-function maakMall({ db, save, bijeen, bewerkCollectie, inBundel, crypto, isRetail, anthropic, haalThuis, haalLandVind, haalVakwerk, haalFoodcourt, haalZaakFunctie, haalGroothandel }) {
+function maakMall({ db, save, bijeen, bewerkCollectie, inBundel, crypto, isRetail, anthropic, haalThuis, haalLandVind, haalVakwerk, haalFoodcourt, haalZaakFunctie, haalGroothandel, haalLopend, notify, notifySupplier, seinKantoor }) {
   const nu = () => new Date().toISOString();
   const va = (sku, kleuren, maten, v) => {
     const out = [];
@@ -75,7 +75,7 @@ function maakMall({ db, save, bijeen, bewerkCollectie, inBundel, crypto, isRetai
 
   // de gedeelde ctx voor de deelbestanden
   const ctx = {
-    db, save, bijeen, bewerkCollectie, inBundel, crypto, isRetail, anthropic, haalThuis, haalLandVind, haalVakwerk, haalFoodcourt, haalZaakFunctie, haalGroothandel,
+    db, save, bijeen, bewerkCollectie, inBundel, crypto, isRetail, anthropic, haalThuis, haalLandVind, haalVakwerk, haalFoodcourt, haalZaakFunctie, haalGroothandel, haalLopend, notify, notifySupplier, seinKantoor,
     nu, va, isBoer, farmTeKoop, verborgen, winkelCatalogus,
     ETAGES, ETAGE_IDS, GIDS_GENRES, GENRE_PAGINA
   };
@@ -83,6 +83,7 @@ function maakMall({ db, save, bijeen, bewerkCollectie, inBundel, crypto, isRetai
   const { seed } = require('./demozaken')(ctx);
   const api = { ETAGES, seed };
   Object.assign(api, require('./catalogus')(ctx)); // vult ctx met de boutiekweergaven
+  Object.assign(api, require('./winkelorders')(ctx)); // de lus van zo'n bestelling: verkoper, koper en voorraad
   Object.assign(api, require('./diensten')(ctx)); // vult ctx met het Dienstenplein
   Object.assign(api, require('./thuisplein')(ctx)); // vult ctx met de verdieping RTG Thuis
   Object.assign(api, require('./etalage')(ctx));

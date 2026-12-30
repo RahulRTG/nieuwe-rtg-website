@@ -4548,6 +4548,7 @@
       '<div class="s-eul1qn">'+(window.RTGGlyf?RTGGlyf.svgHTML(o.typeIcon,{klasse:'gl-inline'}):'')+' <b>'+esc(o.typeLabel||T('boer.geen','nog niet gekozen'))+'</b></div>'+
       (canEdit ? '<div class="s-1738il7">'+
         o.types.map(t => '<button class="obtn'+(t.id===o.type?' primary':'')+'" data-btype="'+t.id+'">'+(window.RTGGlyf?RTGGlyf.svgHTML(t.icon,{klasse:'gl-inline'}):'')+' '+esc(t.label)+'</button>').join('')+'</div>' : '')+'</div>';
+    html += '<div class="card"><div class="tt-h">'+T('boer.mall','Bestellingen uit de Mall')+'</div><div id="boerMall"></div></div>';
     // Vandaag-briefing
     const br = o.briefing || { punten:[] };
     html += '<div class="card"><div class="tt-h">'+T('boer.vandaag','Vandaag')+' · '+esc(br.seizoenLabel||'')+'</div>'+
@@ -4614,6 +4615,7 @@
         '<div class="s-1stuony"><input id="boerAiIn" placeholder="'+T('boer.ai.ph','Uw vraag of opdracht...')+'" class="s-15cxk9r"><button class="obtn primary" id="boerAiGo">'+T('boer.ai.go','Vraag')+'</button></div></div>';
     }
     el.innerHTML = html;
+    laadBoerMall();
     // wiring
     el.querySelectorAll('[data-btype]').forEach(b => b.addEventListener('click', async () => { try { boerToe(await API.call('/supplier/boerderij/type', { type: b.dataset.btype })); toast(T('boer.typeok','Boerderijtype ingesteld.')); } catch(e){ toast(e.message); } }));
     el.querySelectorAll('[data-zaaisel]').forEach(s2 => s2.addEventListener('change', async () => { if (!s2.value) return; try { const r = await API.call('/supplier/boerderij/zaai', { id: s2.dataset.zaaisel, gewas: s2.value }); toast(T('boer.zaaiok','Gezaaid. Oogst verwacht rond ')+r.oogstVerwacht); boerToe(r); } catch(e){ toast(e.message); } }));
@@ -4766,6 +4768,28 @@
     h += g.evaluaties.slice(-10).reverse().map(e=>'<details class="card"><summary>'+esc(e.uitslag.replaceAll('_',' '))+' · '+esc(e.at)+'</summary><p>'+esc(e.grens)+'</p><p>'+esc(e.redenen.join(', '))+'</p><pre>'+esc(JSON.stringify({ bronnen:e.bronnen, laatsteWaarde:e.laatsteWaarde, verschil:e.verschil, meeteenheid:e.meeteenheid },null,2))+'</pre></details>').join('');
     return h+'</section>';
   }
+/* de boerderij: bestellingen uit de Mall aannemen, klaarzetten, afronden of weigeren */
+  async function laadBoerMall(){
+    const el = $('#boerMall'); if (!el) return;
+    let d;
+    try { d = await API.call('/supplier/boerderij/bestellingen', {}); }
+    catch(e){ return laadMislukt('#boerMall', 'empty', e, laadBoerMall); }
+    const KNOP = { aanvaard:T('boer.m.aan','Aannemen'), klaar:T('boer.m.klaar','Staat klaar'), afrond:T('boer.m.af','Opgehaald en betaald'), weiger:T('boer.m.weiger','Weigeren') };
+    const rij = b => '<div class="mitem" data-mallorder="'+escAttr(b.id)+'"><div class="r1"><span class="nm">'+b.aantal+'× '+esc(b.product)+'</span><span class="pr">'+esc(b.statusLabel)+'</span></div>'+
+      '<div class="ds">'+esc(b.codenaam)+' · € '+(Number(b.prijs)*b.aantal).toFixed(2).replace('.',',')+(b.note?' · '+esc(b.note):'')+(b.reden?' · '+esc(b.reden):'')+'</div>'+
+      (b.acties.length?'<div class="s-15zpg3n">'+b.acties.map(a=>'<button class="obtn'+(a==='weiger'?'':' primary')+'" data-mallstap="'+a+'">'+KNOP[a]+'</button>').join('')+'</div>':'')+'</div>';
+    el.innerHTML = '<p class="sub h-mt30">'+T('boer.m.sub','De koper volgt elke stap in Mijn Mall en rekent bij u af. Reageert u niet binnen twee weken, dan vervalt de bestelling.')+'</p>'+
+      (d.open.length ? d.open.map(rij).join('') : '<div class="ds h-mt50">'+T('boer.m.leeg','Geen open bestellingen.')+'</div>')+
+      (d.klaar.length ? '<details><summary class="sub">'+T('boer.m.oud','Eerdere bestellingen')+'</summary>'+d.klaar.map(rij).join('')+'</details>' : '');
+    el.querySelectorAll('[data-mallstap]').forEach(b => b.addEventListener('click', async () => {
+      const actie = b.dataset.mallstap; let reden = '';
+      if (actie === 'weiger'){ reden = (prompt(T('boer.m.waarom','Waarom kunt u niet leveren? De koper leest dit.')) || '').trim(); if (!reden) return; }
+      b.disabled = true;
+      try { await API.call('/supplier/boerderij/bestelling', { id: b.closest('[data-mallorder]').dataset.mallorder, actie, reden }); } catch(e){ toast(e.message); }
+      laadBoerMall();
+    }));
+  }
+
 /* Makersproeven bedienen en het eigen proefdossier downloaden. */
   function bindCreatorGroei(el){
     async function verzend(pad, body, knop){

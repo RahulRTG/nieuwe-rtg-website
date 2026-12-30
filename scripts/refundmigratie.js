@@ -312,6 +312,7 @@ const LEZERS = {
    hier zodat de telling klopt en niemand ze aanziet voor werk. */
 const GEEN_LEZER = {
   'server/kern/mall/bestellingen.js': 'de mall heeft een eigen bestelwereld met een eigen betaalstand; niet db.data.orders',
+  'server/kern/mall/bestelbronnen.js': 'toont `ride.paid` van een rit in het Mall-overzicht, alleen lezen; een rit wist zijn betaalstand bij teruggave, dus "betaald" klopt hier vanzelf',
   'public/apps/app-main/app-main-48.js': 'leest `delen[].paid` van een GESPLITSTE rekening (/splitsen/mijn) -- een eigen betaalstand, geen bestelling',
   'public/apps/app-main/app-main-34b.js': 'leest `ride.paid`; ritten wissen hun betaalstand nog en gaan met hun eigen kaart om (het Onderweg-paneel verhuisde op 29 september uit app-main-34.js)',
   /* De zorgwereld heeft een EIGEN collectie (`careBoekingen` en

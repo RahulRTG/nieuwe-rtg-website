@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="nl" data-ds="1">
+<head>
+<script src="/shared/id.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0C0C0B">
+<meta name="robots" content="noindex,nofollow">
+<title>Stad beheren</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
+<script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+</head>
+<body class="ds-scherm" data-rtg-world="work" data-rtg-skin="heritage" data-ds-schermtype="taak" data-ds-nadruk="gereedschap" data-rahul-wereld="kantoor">
+<header class="ds-kop"><a class="ds-kop__actie" href="/apps/kantoren.html" aria-label="Terug naar Kantoren"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 5l-7 7 7 7"/></svg></a><a class="ds-kop__merk" href="/apps/kantoor.html" aria-label="Terug naar RTG Kantoor">RTG</a></header>
+<main class="ds-taak" id="main">
+  <div class="ds-taak__kop">
+    <p class="ds-label">RTG Kantoor</p>
+    <h1 class="ds-titel ds-titel--scherm">Stad beheren</h1>
+    <p class="ds-meta">Alles wat in de stad staat, wat er stuk is, wat het kost en wie erover beslist. Dit scherm rekent en legt vast; het schakelt zelf niets in de stad.</p>
+  </div>
+
+  <section class="ds-sectie ds-sectie--open" id="poort" aria-labelledby="poortKop" hidden>
+    <h2 class="ds-titel" id="poortKop">Log in op naam</h2>
+    <p class="ds-meta" id="poortTekst" data-uitleg="Wat u hier vastlegt, komt op uw naam in het auditlog. Daarvoor logt u in met uw eigen RTG-account, waaraan de kantoorrol gekoppeld is."></p>
+    <a class="ds-knop ds-knop--primair" href="/apps/app.html" data-hoofdactie data-ds-actie="Inloggen">Inloggen met uw RTG-account</a>
+  </section>
+
+  <div id="werk" hidden>
+    <section class="ds-sectie ds-sectie--open" id="nu" aria-labelledby="nuKop">
+      <h2 class="ds-titel" id="nuKop">De stad nu</h2>
+      <div id="beeld" aria-live="polite"><p class="ds-meta">Laden…</p></div>
+    </section>
+    <section class="ds-sectie" id="handtekeningen" aria-labelledby="handKop" hidden>
+      <h2 class="ds-titel" id="handKop">Wacht op een tweede handtekening</h2>
+      <p class="ds-meta">Dit raakt iets dat veiligheidskritiek of zwaar is. Een andere collega dan de aanvrager bevestigt het, binnen tien minuten.</p>
+      <ul class="ds-lijst ds-lijst--tekst" id="handLijst"></ul>
+    </section>
+    <p class="ds-meta" id="handUit" role="status"></p>
+    <div id="handelingen"></div>
+  </div>
+</main>
+<script src="/shared/passkey.js"></script>
+<script src="/shared/zwaarstap.js"></script>
+<script src="/shared/kantoorscherm/kern.js"></script>
+<script src="/apps/kantoor-stad/handelingen.js"></script>
+<script src="/apps/kantoor-stad/handelingen-bestuur.js"></script>
+<script src="/shared/kantoorscherm/antwoord.js"></script>
+<script src="/shared/kantoorscherm/lijst.js"></script>
+<script src="/apps/kantoor-stad/scherm.js"></script>
+<script src="/shared/metgezel.js" defer></script>
+<script src="/shared/basis.js" defer></script>
+<script src="/shared/cookie.js" defer></script>
+<script src="/shared/adaptief.js" defer></script>
+<script src="/shared/objectverwijzing.js" defer></script>
+<script src="/shared/adaptief/vorm.js" defer></script>
+<script src="/shared/adaptief/register.js" defer></script>
+<script src="/shared/adaptief/brug.js" defer></script>
+<script src="/apps/kantoor-stad/context.js" defer></script>
+</body>
+</html>

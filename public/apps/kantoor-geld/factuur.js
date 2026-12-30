@@ -1,7 +1,7 @@
 /* RTG GELDHERSTEL, deel factuur: codenaam -> betaalde factuur -> reden -> passkey. */
 (function (w, d) {
   'use strict';
-  var K = w.KantoorGeld, $ = K.$, lid = null, gronden = [];
+  var K = w.RTGKantoorScherm, $ = K.$, lid = null, gronden = [];
   var form = $('factuurForm'), keuze = form.elements.invoiceId, grond = form.elements.grond;
 
   function optie(waarde, tekst, dicht) {
@@ -46,7 +46,7 @@
     });
   });
 
-  d.addEventListener('kantoorgeld:open', function () {
+  d.addEventListener('kantoorscherm:open', function () {
     K.api('pay/factuurcorrectie/gronden').then(function (r) {
       gronden = r.gronden || [];
       grond.replaceChildren.apply(grond, gronden.map(function (g) { return optie(g.id, g.label); }));

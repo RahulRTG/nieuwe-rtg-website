@@ -3,7 +3,7 @@
    Daaronder een telling zonder knop: oude terugbetalingen zonder creditnota. */
 (function (w, d) {
   'use strict';
-  var K = w.KantoorGeld, $ = K.$, stand = '';
+  var K = w.RTGKantoorScherm, $ = K.$, stand = '';
 
   K.formulier('reisForm', 'reisUit', function (v, f) {
     return K.api('reisbureau/terugboeking', { ref: v.ref, reden: v.reden }).then(function (r) {
@@ -43,7 +43,7 @@
       f.reset(); toonStand(r.terugstorting); return r.uitleg;
     });
   });
-  d.addEventListener('kantoorgeld:open', function () {
+  d.addEventListener('kantoorscherm:open', function () {
     K.api('bank/bevoegdheid', {}).then(function (r) {
       var s = r.terugstorting && r.terugstorting.stand || r.terugstorting;
       if (s !== 'open' && s !== 'gesloten') throw new Error('De stand is nu niet te lezen.');

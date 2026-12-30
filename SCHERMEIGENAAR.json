@@ -182,6 +182,7 @@
     "site.juridisch.voorwaarden": "apps/juridisch/voorwaarden.html",
     "wereld.work": "apps/kantoor.html",
     "kantoor.geldherstel": "apps/kantoor-geld.html",
+    "kantoor.stadsbeheer": "apps/kantoor-stad.html",
     "kantoor.kantoren": "apps/kantoren.html",
     "handel.kassa": "apps/kassa.html",
     "kantoor.uitgavenaam": "apps/klankwerk-kantoor.html",
@@ -2019,6 +2020,13 @@
       "rol": "eigenaar",
       "doelgroep": "publiek",
       "doel": "De algemene voorwaarden van RTG lezen, inclusief actuele pasprijzen."
+    },
+    "apps/kantoor-stad.html": {
+      "afbouw": {"workPackages":["P0","P1","P2","P4","P5","P6","P7"],"workFunctions":[],"sceneFamily":"Command","riskClass":"critical","scenarioFamilies":["governance","operations"],"rationale":"Bureauwerk voor de stad op naam: vastleggen, gunnen en besluiten. Wat veiligheidskritiek of zwaar is, voert de server pas uit na een tweede persoon; het scherm schakelt zelf niets."},
+      "capability": "kantoor.stadsbeheer",
+      "rol": "eigenaar",
+      "doelgroep": "kantoor",
+      "doel": "Als RTG-medewerker de stad beheren: objecten, zaken, werkorders, onderhoud, energie, begroting, besluiten, voorzieningen en de noodstand."
     },
     "apps/kantoor-geld.html": {
       "afbouw": {"workPackages":["P0","P1","P2","P4","P5","P6","P7"],"workFunctions":[],"sceneFamily":"Ledger","riskClass":"critical","scenarioFamilies":["transaction","governance"],"rationale":"Geld terug naar een lid of af van een lid: op naam, met passkey en boven de grens een tweede mens; de server beslist en het scherm toont alleen de uitslag."},

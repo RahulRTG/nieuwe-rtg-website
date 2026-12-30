@@ -1,5 +1,7 @@
-/* RTG GELDHERSTEL, de gedeelde laag: praten met de server, een passkey geven en
-   een formulier dat zijn uitslag altijd zegt.
+/* EEN KANTOORSCHERM OP NAAM, de gedeelde laag van Geldherstel en Stad beheren:
+   praten met de server, een passkey geven, de deur, en een formulier dat zijn
+   uitslag altijd zegt. Waarom er een eigen inlog nodig is, zegt het scherm zelf in
+   data-uitleg op #poortTekst.
 
    Het scherm rekent niets en beslist niets. Elke weigering komt van de server en
    staat woordelijk onder het formulier waar hij bij hoort. */
@@ -32,7 +34,7 @@
   }
   function poort(reden) {
     $('werk').hidden = true; $('poort').hidden = false;
-    $('poortTekst').textContent = reden || 'Hier werkt u met geld van leden. Daarvoor logt u in met uw eigen RTG-account, waaraan de kantoorrol gekoppeld is.';
+    $('poortTekst').textContent = reden || $('poortTekst').dataset.uitleg;
   }
   /* Een formulier: een keer tegelijk, en de uitslag blijft staan. */
   function formulier(id, uitId, doe) {
@@ -48,14 +50,15 @@
         .then(function () { bezig = false; knop.disabled = false; });
     });
   }
-  w.KantoorGeld = { $: $, api: api, metVinger: metVinger, formulier: formulier, euro: euro, poort: poort };
+  w.RTGKantoorScherm = { kaal: kaal, goed: goed, $: $, api: api, metVinger: metVinger, formulier: formulier, euro: euro, poort: poort };
 
   /* De deur: pas als de server deze mens op naam kent, gaat het werk open. */
   if (!token) return poort();
   api('/api/office/doe/kaart', {}).then(function () {
     $('werk').hidden = false;
-    d.dispatchEvent(new CustomEvent('kantoorgeld:open'));
+    d.dispatchEvent(new CustomEvent('kantoorscherm:open'));
     var doel = /^#[a-z]+$/.test(w.location.hash) && d.querySelector(w.location.hash);
+    for (var x = doel; x; x = x.parentElement) if (x.tagName === 'DETAILS') x.open = true;
     if (doel) doel.scrollIntoView();
   }, function (fout) { if ($('poort').hidden) poort(fout.message); });
 })(window, document);

@@ -23,5 +23,9 @@
   .ds-klets-toestemming-extra { color: var(--ds-inkt-zacht); font-size: var(--ds-maat-meta); }
   .ds-klets-eerder { display: block; inline-size: 100%; padding-block: var(--ds-ruimte-2); padding-inline: 0; color: inherit; background: none; border: 0; font: inherit; text-align: start; cursor: pointer; }
   .ds-klets-eerder-tekst { display: block; overflow: hidden; color: var(--ds-inkt-zacht); font-size: calc(var(--ds-maat-klein) * .94); text-overflow: ellipsis; white-space: nowrap; }
+  /* Een blad van de ledenapp (chat, menu, mandje) ligt in de schil, en die laat op de werktafel
+     klikken door. Zonder dit kwam geen enkele tik op zo'n blad aan. */
+  .ds-ledenblad { pointer-events: auto; }
+  .ds-ledenblad__belkop { flex-wrap: wrap; gap: var(--ds-ruimte-2); }
   @media (prefers-reduced-motion: reduce) { .ds-collegachat, .ds-collegachat #ccKaart { scroll-behavior: auto; } }
 }

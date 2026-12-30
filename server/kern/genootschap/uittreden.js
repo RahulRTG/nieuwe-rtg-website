@@ -5,12 +5,13 @@
    zodat zijn plaats vrij is voor een ander. Een wachtlijst is er met opzet niet (zie
    bijeenkomst.js). Wat geweest is blijft staan: dat was zo. */
 'use strict';
+const tijdzone = require('../tijdzone');
 module.exports = ({ S, groepMet, isLid, save, codenaamVan, notify }) => {
   const meld = (key, body) => { try { if (notify) notify(key, { title: 'Genootschap', body }); } catch (e) {} };
 
   function neemLidWeg(gr, key) {
     gr.leden = (gr.leden || []).filter(l => l.key !== key);
-    const vandaag = new Date().toISOString().slice(0, 10);
+    const vandaag = tijdzone.datumIn();
     for (const b of S().bijeenkomst[gr.id] || []) if (b.datum >= vandaag && b.antwoorden) delete b.antwoorden[key];
   }
 

@@ -9,7 +9,7 @@
 window.RTGPodiumToegang = function (o) {
   'use strict';
   const { api, zeg, eur, esc, idem, laad } = o;
-  const wanneer = (iso) => new Date(iso).toLocaleString('nl-NL', { weekday: 'short', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+  const wanneer = (iso) => new Date(iso).toLocaleString(document.documentElement.lang || undefined, { weekday: 'short', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
   const kaart = (html) => { const d = document.createElement('div'); d.className = 'kaart'; d.innerHTML = html; return d; };
   /* Een knop die iets onherroepelijks doet vraagt het op dezelfde plek nog een keer. */
   function tweeStap(knop, zeker, doe) {

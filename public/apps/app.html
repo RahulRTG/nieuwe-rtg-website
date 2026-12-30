@@ -997,7 +997,6 @@ try {
   .dm-m:not(.mine) .dm-post{border-color:var(--line);}
   .dm-post b{display:block;font-size:0.7rem;}
   .dm-call{display:flex;gap:0.5rem;}
-  .ms-head:has(.dm-call){flex-wrap:wrap;gap:0.6rem;}
   .dm-call button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:1rem;}
 
   .cs-scrim{position:absolute;inset:0;z-index:120;background:rgba(10,10,9,0.94);display:none;align-items:center;justify-content:center;flex-direction:column;gap:1.2rem;}
@@ -2683,8 +2682,8 @@ try {
   </div>
 
   <!-- menu / bestel-overlay -->
-  <div id="menu-scrim" class="menu-scrim"></div>
-  <div id="menu-sheet" class="menu-sheet">
+  <div id="menu-scrim" class="menu-scrim ds-ledenblad"></div>
+  <div id="menu-sheet" class="menu-sheet ds-ledenblad">
     <div class="ms-head">
       <div><b id="msName"></b><span id="msMeta"></span></div>
       <button class="ms-close" id="msClose" aria-label="Sluiten">✕</button>
@@ -2694,8 +2693,8 @@ try {
   </div>
 
   <!-- cv-builder: solliciteer met uw RTG-cv bij elke partner -->
-  <div id="cv-scrim" class="menu-scrim"></div>
-  <div id="cv-sheet" class="menu-sheet">
+  <div id="cv-scrim" class="menu-scrim ds-ledenblad"></div>
+  <div id="cv-sheet" class="menu-sheet ds-ledenblad">
     <div class="ms-head">
       <div><b data-i18n="cv.h">Je RTG-cv</b><span data-i18n="cv.sub">Eenmaal maken, overal mee solliciteren</span></div>
       <button class="ms-close" id="cvClose" aria-label="Sluiten">✕</button>
@@ -2713,8 +2712,8 @@ try {
   </div>
 
   <!-- RTG Zakelijk: het professionele netwerk van de Business Pass -->
-  <div id="zak-scrim" class="menu-scrim"></div>
-  <div id="zak-sheet" class="menu-sheet">
+  <div id="zak-scrim" class="menu-scrim ds-ledenblad"></div>
+  <div id="zak-sheet" class="menu-sheet ds-ledenblad">
     <div class="ms-head">
       <div><b data-i18n="zak.h">RTG Zakelijk</b><span data-i18n="zak.sub">Het professionele netwerk van de Lifestyle en Business Pass</span></div>
       <button class="ms-close" id="zakClose" aria-label="Sluiten">✕</button>
@@ -2729,8 +2728,8 @@ try {
   </div>
 
   <!-- Mijn backoffice: de slimme accountkamer van elke pas -->
-  <div id="bo-scrim" class="menu-scrim"></div>
-  <div id="bo-sheet" class="menu-sheet">
+  <div id="bo-scrim" class="menu-scrim ds-ledenblad"></div>
+  <div id="bo-sheet" class="menu-sheet ds-ledenblad">
     <div class="ms-head">
       <div><b data-i18n="bo2.h">Mijn backoffice</b><span id="boSub"></span></div>
       <button class="ms-close" id="boClose" aria-label="Sluiten">✕</button>
@@ -2739,8 +2738,8 @@ try {
   </div>
 
   <!-- gastchat met een partner (roomservice, eigenaar) -->
-  <div id="pchat-scrim" class="menu-scrim"></div>
-  <div id="pchat-sheet" class="menu-sheet">
+  <div id="pchat-scrim" class="menu-scrim ds-ledenblad"></div>
+  <div id="pchat-sheet" class="menu-sheet ds-ledenblad">
     <div class="ms-head">
       <div><b id="pcName"></b><span data-i18n="app.pc.sub">Rechtstreeks contact, op je codenaam</span></div>
       <button class="pc-salon" id="pcSalon" data-i18n="app.pc.salon">Bekijk Salon</button>
@@ -2760,16 +2759,16 @@ try {
   </div>
 
   <!-- rit aanvragen: personen, bagage, tijdstip; prijs komt direct terug -->
-  <div id="boek-scrim" class="menu-scrim"></div>
-  <div id="boek-sheet" class="menu-sheet">
+  <div id="boek-scrim" class="menu-scrim ds-ledenblad"></div>
+  <div id="boek-sheet" class="menu-sheet ds-ledenblad">
     <div class="ms-head">
       <div><b id="boekSup"></b><span data-i18n="boek.sub">Diensten en producten, vaste nettoprijs</span></div>
       <button id="boekClose" aria-label="Sluit">✕</button>
     </div>
     <div class="ms-body" id="boekBody"></div>
   </div>
-  <div id="ride-scrim" class="menu-scrim"></div>
-  <div id="ride-sheet" class="menu-sheet">
+  <div id="ride-scrim" class="menu-scrim ds-ledenblad"></div>
+  <div id="ride-sheet" class="menu-sheet ds-ledenblad">
     <div class="ms-head">
       <div><b id="rideSup"></b><span data-i18n="ride.sub">Vaste nettoprijs, direct bevestigd</span></div>
       <button class="ms-close" id="rideClose" aria-label="Sluiten">✕</button>
@@ -2801,9 +2800,9 @@ try {
   </div>
 
   <!-- dm tussen leden (Salon-connecties) -->
-  <div id="dm-scrim" class="menu-scrim"></div>
-  <div id="dm-sheet" class="menu-sheet">
-    <div class="ms-head">
+  <div id="dm-scrim" class="menu-scrim ds-ledenblad"></div>
+  <div id="dm-sheet" class="menu-sheet ds-ledenblad">
+    <div class="ms-head ds-ledenblad__belkop">
       <div><b id="dmNaam"></b><span data-i18n="sal.dm.sub">Ledenchat, op codenaam</span></div>
       <div class="dm-call">
         <button id="dmBel" title="Bellen"></button>
@@ -2821,8 +2820,8 @@ try {
   </div>
 
   <!-- het salongesprek: jouw Rahul en die van je vriend, over hoe de dag was -->
-  <div id="klets-scrim" class="menu-scrim"></div>
-  <div id="klets-sheet" class="menu-sheet">
+  <div id="klets-scrim" class="menu-scrim ds-ledenblad"></div>
+  <div id="klets-sheet" class="menu-sheet ds-ledenblad">
     <div class="ms-head">
       <div><b>Rahul &amp; Rahul</b><span>Een gesprek over jullie dag &middot; <span id="kletsNaam"></span></span></div>
       <button class="ms-close" id="kletsClose" aria-label="Sluiten">✕</button>
@@ -2831,8 +2830,8 @@ try {
   </div>
 
   <!-- salon-post delen met een connectie -->
-  <div id="share-scrim" class="menu-scrim"></div>
-  <div id="share-sheet" class="menu-sheet">
+  <div id="share-scrim" class="menu-scrim ds-ledenblad"></div>
+  <div id="share-sheet" class="menu-sheet ds-ledenblad">
     <div class="ms-head">
       <div><b data-i18n="sal.share.h">Deel met een connectie</b></div>
       <button class="ms-close" id="shareClose" aria-label="Sluiten">✕</button>

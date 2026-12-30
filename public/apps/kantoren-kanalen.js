@@ -15,7 +15,7 @@ window.RTGKanalen = function (o) {
     const sleutel = esc(k.huis) + '|' + esc(k.id);
     const waar = k.huis === 'podium' ? 'RTG Podium · ' + (k.wereld || k.zone) : 'RTG Theater' + (k.intern ? ' · intern voor een zaak' : '');
     return '<div class="betaal-waarschuwing" data-kanaal="' + sleutel + '"><strong>' + esc(k.naam) + '</strong> · ' + esc(k.codenaam || 'onbekend') +
-      '<p class="stil">' + esc(waar) + ' · ' + esc(k.genre || '') + ' · aangemeld op ' + esc(new Date(k.at).toLocaleDateString('nl-NL')) + '</p>' +
+      '<p class="stil">' + esc(waar) + ' · ' + esc(k.genre || '') + ' · aangemeld op ' + esc(new Date(k.at).toLocaleDateString(document.documentElement.lang || undefined)) + '</p>' +
       (k.bio ? '<p class="stil">' + esc(k.bio) + '</p>' : '') +
       '<input class="veld" maxlength="300" aria-label="Reden van weigeren" placeholder="Reden bij weigeren; de maker leest dit">' +
       '<div class="taakrij"><button class="knop" type="button" data-besluit="goedgekeurd">Goedkeuren</button>' +

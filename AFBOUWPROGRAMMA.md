@@ -2,6 +2,16 @@
 
 ## Gezamenlijke afbouw — 30 december 2026, in uitvoering
 
+Kandidaat `faa930f752` haalde op Node 26.15.1 alle negentien broncontroles.
+De registerstap faalde: 878/885 geslaagd, nul skips. DOORBELASTING, EDGEKAART,
+GROEPVORM, HANDELINGSKLASSE en sprongindex waren verouderd; daarnaast misten
+zeven EAP/planroutes in de historische waarnemingsunie (twee falende toetsen).
+De vijf projecties zijn via hun canonieke generator op schone bron bijgewerkt.
+De nieuwe volledige EAP-ronde gebruikt de voorgeschreven Node-versie en echte
+routejournalen. Oude waarnemingen zijn aan hun bestaande hashes getoetst; hun
+herkomst blijft historisch en wordt geen actuele volledige kwalificatie.
+De eerdere gerichte gedragproeven draaiden op Node 24.18.0.
+
 De volledige lokale voorbereiding op `ae93dbd7c` eindigde met 18/19 bronstappen
 groen; alleen de deltapoort faalde, de registerstap is daardoor niet uitgevoerd.
 De acht meldingen betroffen drie onschone registerstempels, inline exportstijl,

@@ -63,6 +63,7 @@
       (todos.length ? todos.map(t =>
         '<button class="todo-row" data-goto="' + t.tab + '"><span>' +RTGGlyf.tekst(t.icon)+ '</span><b>' + t.txt + '</b><i>›</i></button>'
       ).join('') : '<div class="s-12fq584">✓ ' + T('todo.none','Alles is bij. Geen openstaande acties.') + '</div>') +
+      (actor().manager ? '<button class="todo-row" id="homeBoek"><span></span><b>' + T('home.boek','Boekhouding, commissie en facturen van RTG') + '</b><i>›</i></button>' : '') +
       '</div>';
 
     // recente reviews van gasten (1-5 sterren, geplaatst na afronding)
@@ -83,10 +84,11 @@
         '</div>').join('')+'</div>';
     }
     extra += '<div class="card"><div class="s-e7z6gs">'+T('sup.yourprice','Uw prijs voor RTG-leden')+'</div>'+
-      '<div class="s-de44td">'+T('sup.pricebody','U levert RTG-leden uw beste prijs; RTG brengt de gasten en rekent 0% commissie. Bij RTG Pay gaat alleen het tarief van de betaaldienst eraf.')+'</div>'+
+      '<div class="s-de44td">'+T('sup.pricebody','U levert RTG-leden uw beste prijs; RTG brengt de gasten. Wat RTG inhoudt, staat bij Boekhouding in uw verkoopafspraak. Bij RTG Pay gaat ook het tarief van de betaaldienst eraf.')+'</div>'+
       '<button class="obtn primary h-mt80" data-goto="price">'+T('sup.newprice','Nieuwe prijs doorgeven')+'</button></div>';
     if (has('menu')) extra += '<div class="card"><div class="s-e7z6gs">'+T('sup.menu','Menukaart')+'</div><div class="s-de44td">'+(state.menu||[]).length+' '+T('sup.dishesvisible','gerechten zichtbaar voor gasten.')+'</div><button class="obtn h-mt80" data-goto="menu">'+T('sup.viewmenu','Bekijk menu')+'</button></div>';
     $('#homeExtra').innerHTML = extra;
+    const boek = $('#homeBoek'); if (boek) boek.addEventListener('click', () => { kantoorSec = 'fin'; enterStation('kantoor'); });
     document.querySelectorAll('#content [data-goto]').forEach(b => b.addEventListener('click', ()=>openTab(b.dataset.goto)));
   }
 

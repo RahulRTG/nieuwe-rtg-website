@@ -115,4 +115,9 @@ function overzicht() {
   }));
 }
 
-module.exports = { CAPS, PROFIEL, capsVan, mag, tredenMet, overzicht };
+/* Op welk abonnement begint een zaak die iemand met deze pas aanmeldt? Een zakelijke
+   pas neemt zijn trede mee; ieder ander lid begint op de gratis zakelijke basis
+   (PRIJZEN.md par. 9). Een persoonlijke betaalde pas verandert dat niet. */
+function zaaktrede(pas) { return mag(pas, 'can_be_partner') ? pas : 'gratis'; }
+
+module.exports = { zaaktrede, CAPS, PROFIEL, capsVan, mag, tredenMet, overzicht };

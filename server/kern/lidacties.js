@@ -62,6 +62,7 @@ function koopTicketVoor(session, body) {
     kind: 'ticket',
     supplierCode: s.code, supplierName: s.name,
     customerTier: session.tier, customerKey: session.key, customerCodename: codename,
+    ...(session.contractOnbekend ? { koperOnbekend: true } : {}),
     service: { id: act.id, name: act.name, soort: 'ticket' },
     activiteitId: act.id, datum, tijd, personen,
     zorg: zorgMee(session.key, { zaak: s.code, reden: 'zorgprofiel meegegeven bij een boeking' }),

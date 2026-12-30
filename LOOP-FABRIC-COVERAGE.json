@@ -12,8 +12,8 @@
   },
   "measured": {
     "capabilities": 229,
-    "routes": 5842,
-    "mutationContracts": 5713,
+    "routes": 5850,
+    "mutationContracts": 5721,
     "screens": 330
   },
   "classifications": [
@@ -42,11 +42,11 @@
   },
   "semanticSurfaces": {
     "evidenceLevel": "STATIC_SOURCE_CANDIDATE_NOT_LEARNING_PROOF",
-    "kernelFiles": 3609,
+    "kernelFiles": 3622,
     "kernelGroups": [
       {
         "group": "_root",
-        "files": 781
+        "files": 785
       },
       {
         "group": "aanmeldingen",
@@ -202,7 +202,7 @@
       },
       {
         "group": "commercie",
-        "files": 60
+        "files": 67
       },
       {
         "group": "concern",
@@ -258,7 +258,7 @@
       },
       {
         "group": "factuur",
-        "files": 1
+        "files": 2
       },
       {
         "group": "factuurcorrectie",
@@ -598,7 +598,7 @@
       },
       {
         "group": "pay",
-        "files": 55
+        "files": 56
       },
       {
         "group": "payroll",
@@ -1506,6 +1506,10 @@
       "server/kern/commercie/allocatie.js",
       "server/kern/commercie/allocatie/regels.js",
       "server/kern/commercie/capgezondheid.js",
+      "server/kern/commercie/commissiebeoordeling.js",
+      "server/kern/commercie/commissiefactuur.js",
+      "server/kern/commercie/commissieoverzicht.js",
+      "server/kern/commercie/commissierekening.js",
       "server/kern/commercie/contract.js",
       "server/kern/commercie/contract/verplichting.js",
       "server/kern/commercie/contract/vorm.js",
@@ -1516,6 +1520,7 @@
       "server/kern/commercie/organisatieabonnement.js",
       "server/kern/commercie/prijsmelding.js",
       "server/kern/commercie/rechten.js",
+      "server/kern/commercie/reisverkopen.js",
       "server/kern/commercie/risicouitzondering.js",
       "server/kern/commercie/schaduw.js",
       "server/kern/commercie/subsidie.js",
@@ -1524,6 +1529,7 @@
       "server/kern/commercie/tegoed.js",
       "server/kern/commercie/tegoed/betaalbewijs.js",
       "server/kern/commercie/veiligheidskern.js",
+      "server/kern/commercie/verkoopafspraak.js",
       "server/kern/commercie/verrekening.js",
       "server/kern/commercie/voornemen.js",
       "server/kern/commercie/voornemen/keuring.js",
@@ -2544,13 +2550,18 @@
       "server/kern/reisbureau-inning.js",
       "server/kern/reisbureau-keten.js",
       "server/kern/reisbureau-ketenafrekening.js",
+      "server/kern/reisbureau-ketenannulering.js",
       "server/kern/reisbureau-ketenbetaling.js",
       "server/kern/reisbureau-ketenbronnen.js",
+      "server/kern/reisbureau-ketencommissie.js",
       "server/kern/reisbureau-ketencontract.js",
       "server/kern/reisbureau-ketenexport.js",
       "server/kern/reisbureau-ketenleren.js",
       "server/kern/reisbureau-ketennazorg.js",
+      "server/kern/reisbureau-ketenopdracht.js",
       "server/kern/reisbureau-ketenopslag.js",
+      "server/kern/reisbureau-ketenscenario.js",
+      "server/kern/reisbureau-ketenteruggave.js",
       "server/kern/reisbureau-nazorg.js",
       "server/kern/reisbureau-nazorgtransactie.js",
       "server/kern/reisbureau-teruggave.js",
@@ -3205,6 +3216,7 @@
       "server/lib/idemsleutels-samenvoeging.js",
       "server/lib/idemsleutels-schoollesruimte.js",
       "server/lib/idemsleutels-veilig.js",
+      "server/lib/idemsleutels-verkoopcommissie.js",
       "server/lib/keten-stukken.js",
       "server/lib/mutatiecontracten-aankomst.js",
       "server/lib/mutatiecontracten-abonnementen.js",
@@ -3277,6 +3289,7 @@
       "server/lib/mutatiecontracten-toestemming.js",
       "server/lib/mutatiecontracten-uitgave.js",
       "server/lib/mutatiecontracten-verbond.js",
+      "server/lib/mutatiecontracten-verkoopcommissie.js",
       "server/lib/mutatiecontracten-vluchtorder.js",
       "server/lib/mutatiecontracten-voorstelintrek.js",
       "server/lib/mutatiecontracten-vrijgave.js",
@@ -3487,6 +3500,7 @@
       "server/routes/kantoren/geld.js",
       "server/routes/kantoren/geld/capgezondheid.js",
       "server/routes/kantoren/geld/commercie.js",
+      "server/routes/kantoren/geld/commissie.js",
       "server/routes/kantoren/geld/terugval.js",
       "server/routes/kantoren/index.js",
       "server/routes/kantoren/integraties-proef.js",
@@ -3815,6 +3829,7 @@
       "server/routes/supplier/pda/posities.js",
       "server/routes/supplier/pda/vloer-missies.js",
       "server/routes/supplier/pda/vloer.js",
+      "server/routes/supplier/poort.js",
       "server/routes/supplier/prplus-klok.js",
       "server/routes/supplier/prplus-plan.js",
       "server/routes/supplier/prplus.js",
@@ -3844,6 +3859,7 @@
       "server/routes/supplier/verblijf.js",
       "server/routes/supplier/verhuur/rit.js",
       "server/routes/supplier/verhuur/vloot.js",
+      "server/routes/supplier/verkoopafspraak.js",
       "server/routes/supplier/verkoopweg.js",
       "server/routes/supplier/vervoer.js",
       "server/routes/supplier/vooruit.js",
@@ -4318,6 +4334,9 @@
       "server/kern/commercie/bundelprijs.js",
       "server/kern/commercie/capaciteiten.js",
       "server/kern/commercie/claims.js",
+      "server/kern/commercie/commissiematrix.js",
+      "server/kern/commercie/commissieoverzicht.js",
+      "server/kern/commercie/commissierekening.js",
       "server/kern/commercie/contract.js",
       "server/kern/commercie/contract/verplichting.js",
       "server/kern/commercie/geldomkeer.js",
@@ -4709,8 +4728,10 @@
       "server/kern/registerblik/kennis.js",
       "server/kern/reisbureau-besluit.js",
       "server/kern/reisbureau-context.js",
-      "server/kern/reisbureau-keten.js",
+      "server/kern/reisbureau-ketenannulering.js",
       "server/kern/reisbureau-ketenexport.js",
+      "server/kern/reisbureau-ketenopdracht.js",
+      "server/kern/reisbureau-ketenteruggave.js",
       "server/kern/reisbureau-nazorg.js",
       "server/kern/reisbureau-nazorgtransactie.js",
       "server/kern/reisbureau-opslag.js",
@@ -4970,6 +4991,7 @@
       "server/lib/idemsleutels-schoollesruimte.js",
       "server/lib/idemsleutels-stage.js",
       "server/lib/idemsleutels-veilig.js",
+      "server/lib/idemsleutels-verkoopcommissie.js",
       "server/lib/idemsleutels-vrijgave.js",
       "server/lib/idemsleutels-werelden.js",
       "server/lib/idemsleutels.js",
@@ -5024,6 +5046,7 @@
       "server/lib/mutatiecontracten-ssogeheim.js",
       "server/lib/mutatiecontracten-staffgemoed.js",
       "server/lib/mutatiecontracten-tweedehandeling.js",
+      "server/lib/mutatiecontracten-verkoopcommissie.js",
       "server/lib/mutatiecontracten-vertegenwoordiging.js",
       "server/lib/mutatiecontracten-voorstelintrek.js",
       "server/lib/mutatiecontracten-vrijgave.js",
@@ -5131,6 +5154,7 @@
       "server/routes/kantoren/geld.js",
       "server/routes/kantoren/geld/capgezondheid.js",
       "server/routes/kantoren/geld/commercie.js",
+      "server/routes/kantoren/geld/commissie.js",
       "server/routes/kantoren/index.js",
       "server/routes/kantoren/integraties.js",
       "server/routes/kantoren/magnaat-leren.js",
@@ -5333,6 +5357,7 @@
       "server/kern/facturatie/posten.js",
       "server/kern/facturatie/saldo-op-datum.js",
       "server/kern/factuur.js",
+      "server/kern/factuur/commissiekop.js",
       "server/kern/factuurcorrectie-gronden.js",
       "server/kern/factuurcorrectie.js",
       "server/kern/factuurcorrectie/afdracht.js",
@@ -5817,11 +5842,13 @@
       "server/kern/reisbureau-betaling.js",
       "server/kern/reisbureau-betalingsrijen.js",
       "server/kern/reisbureau-inning.js",
-      "server/kern/reisbureau-keten.js",
+      "server/kern/reisbureau-ketenannulering.js",
       "server/kern/reisbureau-ketenbetaling.js",
       "server/kern/reisbureau-ketenexport.js",
       "server/kern/reisbureau-ketennazorg.js",
+      "server/kern/reisbureau-ketenopdracht.js",
       "server/kern/reisbureau-ketenopslag.js",
+      "server/kern/reisbureau-ketenteruggave.js",
       "server/kern/reisbureau-nazorg.js",
       "server/kern/reisbureau-prijsgrond.js",
       "server/kern/residentie/lezen.js",
@@ -7948,7 +7975,6 @@
       "server/kern/pakketten/catalogus.js",
       "server/kern/partnerpersoneelscode-migratie.js",
       "server/kern/partnerpersoneelscode.js",
-      "server/kern/paseis.js",
       "server/kern/paspoort.js",
       "server/kern/paspoort/opslag.js",
       "server/kern/pay/bewijs.js",
@@ -9411,7 +9437,7 @@
         "mutationRoutes": 484,
         "declaredMutationSemantics": 206,
         "sourceFileCount": 45,
-        "kernelDependencyCount": 369,
+        "kernelDependencyCount": 370,
         "screenCount": 28,
         "sourceFiles": [
           "server/routes/borden.js",
@@ -9458,7 +9484,7 @@
           "server/kern/ai/contextpakket.js",
           "server/kern/ai/demoantwoorden.js"
         ],
-        "kernelDependenciesOmitted": 345,
+        "kernelDependenciesOmitted": 346,
         "screens": [
           "public/apps/app.html",
           "public/apps/attenties.html",
@@ -17476,11 +17502,11 @@
         "/api/partner"
       ],
       "behaviourEvidence": {
-        "routeCount": 1087,
-        "mutationRoutes": 1086,
-        "declaredMutationSemantics": 397,
-        "sourceFileCount": 212,
-        "kernelDependencyCount": 276,
+        "routeCount": 1091,
+        "mutationRoutes": 1090,
+        "declaredMutationSemantics": 401,
+        "sourceFileCount": 213,
+        "kernelDependencyCount": 282,
         "screenCount": 41,
         "sourceFiles": [
           "server/opzet/aanwezigheidsroutes.js",
@@ -17500,7 +17526,7 @@
           "server/routes/inrichting.js",
           "server/routes/journalistiek.js"
         ],
-        "sourceFilesOmitted": 196,
+        "sourceFilesOmitted": 197,
         "kernelDependencies": [
           "server/kern/aanmeldingen/abonnementsaanbod-intrekken.js",
           "server/kern/aanmeldingen/abonnementsaanbod-ontvangst.js",
@@ -17527,7 +17553,7 @@
           "server/kern/bedrijfscontrole-catalogus.js",
           "server/kern/bedrijfscontrole.js"
         ],
-        "kernelDependenciesOmitted": 252,
+        "kernelDependenciesOmitted": 258,
         "screens": [
           "public/apps/belastingkantoor.html",
           "public/apps/chauffeur.html",
@@ -18528,11 +18554,11 @@
         "/api/office"
       ],
       "behaviourEvidence": {
-        "routeCount": 705,
-        "mutationRoutes": 685,
-        "declaredMutationSemantics": 418,
-        "sourceFileCount": 117,
-        "kernelDependencyCount": 207,
+        "routeCount": 708,
+        "mutationRoutes": 688,
+        "declaredMutationSemantics": 421,
+        "sourceFileCount": 118,
+        "kernelDependencyCount": 211,
         "screenCount": 21,
         "sourceFiles": [
           "server/routes/atelierweb.js",
@@ -18552,7 +18578,7 @@
           "server/routes/kantoren/bank-bevoegd.js",
           "server/routes/kantoren/bank-incasso-dossier.js"
         ],
-        "sourceFilesOmitted": 101,
+        "sourceFilesOmitted": 102,
         "kernelDependencies": [
           "server/kern/aanmeldingen/abonnementsaanbod-intrekken.js",
           "server/kern/aanmeldingen/abonnementsaanbod-ontvangst.js",
@@ -18562,6 +18588,7 @@
           "server/kern/aanmeldingen/abonnementsherstel.js",
           "server/kern/aanmeldingen/abonnementsmeldingen.js",
           "server/kern/aanmeldingen/abonnementstoelating.js",
+          "server/kern/afgeleid.js",
           "server/kern/agentteken.js",
           "server/kern/ai/contextpakket.js",
           "server/kern/appgids-data/besturing-en-verantwoording.js",
@@ -18576,10 +18603,9 @@
           "server/kern/appgids-data/deel1c.js",
           "server/kern/appgids-data/deel2.js",
           "server/kern/appgids-data/deel2b.js",
-          "server/kern/appgids-data/deel3.js",
-          "server/kern/appgids-data/deel4.js"
+          "server/kern/appgids-data/deel3.js"
         ],
-        "kernelDependenciesOmitted": 183,
+        "kernelDependenciesOmitted": 187,
         "screens": [
           "public/apps/backoffice.html",
           "public/apps/boardroom.html",
@@ -21733,9 +21759,9 @@
         "/api/reisbureau"
       ],
       "behaviourEvidence": {
-        "routeCount": 15,
-        "mutationRoutes": 15,
-        "declaredMutationSemantics": 13,
+        "routeCount": 16,
+        "mutationRoutes": 16,
+        "declaredMutationSemantics": 14,
         "sourceFileCount": 2,
         "kernelDependencyCount": 17,
         "screenCount": 3,
@@ -26454,7 +26480,7 @@
         "mutationRoutes": 33,
         "declaredMutationSemantics": 25,
         "sourceFileCount": 2,
-        "kernelDependencyCount": 8,
+        "kernelDependencyCount": 9,
         "screenCount": 3,
         "sourceFiles": [
           "server/routes/bank.js",
@@ -26466,6 +26492,7 @@
           "server/kern/facturatie/betaalregeling-beeld.js",
           "server/kern/facturatie/stand.js",
           "server/kern/factuur.js",
+          "server/kern/factuur/commissiekop.js",
           "server/kern/factuur/pdf.js",
           "server/kern/tijdzone-format.js",
           "server/kern/tijdzone-instant.js",
@@ -26731,7 +26758,7 @@
         "mutationRoutes": 2,
         "declaredMutationSemantics": 2,
         "sourceFileCount": 2,
-        "kernelDependencyCount": 8,
+        "kernelDependencyCount": 9,
         "screenCount": 1,
         "sourceFiles": [
           "server/routes/bank.js",
@@ -26743,6 +26770,7 @@
           "server/kern/facturatie/betaalregeling-beeld.js",
           "server/kern/facturatie/stand.js",
           "server/kern/factuur.js",
+          "server/kern/factuur/commissiekop.js",
           "server/kern/factuur/pdf.js",
           "server/kern/tijdzone-format.js",
           "server/kern/tijdzone-instant.js",
@@ -26836,7 +26864,7 @@
         "mutationRoutes": 2,
         "declaredMutationSemantics": 2,
         "sourceFileCount": 1,
-        "kernelDependencyCount": 8,
+        "kernelDependencyCount": 9,
         "screenCount": 1,
         "sourceFiles": [
           "server/routes/bank.js"
@@ -26847,6 +26875,7 @@
           "server/kern/facturatie/betaalregeling-beeld.js",
           "server/kern/facturatie/stand.js",
           "server/kern/factuur.js",
+          "server/kern/factuur/commissiekop.js",
           "server/kern/factuur/pdf.js",
           "server/kern/tijdzone-format.js",
           "server/kern/tijdzone-instant.js",
@@ -26940,7 +26969,7 @@
         "mutationRoutes": 1,
         "declaredMutationSemantics": 1,
         "sourceFileCount": 1,
-        "kernelDependencyCount": 8,
+        "kernelDependencyCount": 9,
         "screenCount": 1,
         "sourceFiles": [
           "server/routes/bank.js"
@@ -26951,6 +26980,7 @@
           "server/kern/facturatie/betaalregeling-beeld.js",
           "server/kern/facturatie/stand.js",
           "server/kern/factuur.js",
+          "server/kern/factuur/commissiekop.js",
           "server/kern/factuur/pdf.js",
           "server/kern/tijdzone-format.js",
           "server/kern/tijdzone-instant.js",
@@ -27044,7 +27074,7 @@
         "mutationRoutes": 1,
         "declaredMutationSemantics": 1,
         "sourceFileCount": 1,
-        "kernelDependencyCount": 8,
+        "kernelDependencyCount": 9,
         "screenCount": 1,
         "sourceFiles": [
           "server/routes/bank.js"
@@ -27055,6 +27085,7 @@
           "server/kern/facturatie/betaalregeling-beeld.js",
           "server/kern/facturatie/stand.js",
           "server/kern/factuur.js",
+          "server/kern/factuur/commissiekop.js",
           "server/kern/factuur/pdf.js",
           "server/kern/tijdzone-format.js",
           "server/kern/tijdzone-instant.js",
@@ -27148,7 +27179,7 @@
         "mutationRoutes": 3,
         "declaredMutationSemantics": 2,
         "sourceFileCount": 1,
-        "kernelDependencyCount": 8,
+        "kernelDependencyCount": 9,
         "screenCount": 0,
         "sourceFiles": [
           "server/routes/bank.js"
@@ -27159,6 +27190,7 @@
           "server/kern/facturatie/betaalregeling-beeld.js",
           "server/kern/facturatie/stand.js",
           "server/kern/factuur.js",
+          "server/kern/factuur/commissiekop.js",
           "server/kern/factuur/pdf.js",
           "server/kern/tijdzone-format.js",
           "server/kern/tijdzone-instant.js",
@@ -27251,7 +27283,7 @@
         "mutationRoutes": 6,
         "declaredMutationSemantics": 6,
         "sourceFileCount": 1,
-        "kernelDependencyCount": 8,
+        "kernelDependencyCount": 9,
         "screenCount": 1,
         "sourceFiles": [
           "server/routes/bank.js"
@@ -27262,6 +27294,7 @@
           "server/kern/facturatie/betaalregeling-beeld.js",
           "server/kern/facturatie/stand.js",
           "server/kern/factuur.js",
+          "server/kern/factuur/commissiekop.js",
           "server/kern/factuur/pdf.js",
           "server/kern/tijdzone-format.js",
           "server/kern/tijdzone-instant.js",
@@ -27355,7 +27388,7 @@
         "mutationRoutes": 3,
         "declaredMutationSemantics": 0,
         "sourceFileCount": 1,
-        "kernelDependencyCount": 8,
+        "kernelDependencyCount": 9,
         "screenCount": 0,
         "sourceFiles": [
           "server/routes/bank.js"
@@ -27366,6 +27399,7 @@
           "server/kern/facturatie/betaalregeling-beeld.js",
           "server/kern/facturatie/stand.js",
           "server/kern/factuur.js",
+          "server/kern/factuur/commissiekop.js",
           "server/kern/factuur/pdf.js",
           "server/kern/tijdzone-format.js",
           "server/kern/tijdzone-instant.js",
@@ -27458,7 +27492,7 @@
         "mutationRoutes": 2,
         "declaredMutationSemantics": 1,
         "sourceFileCount": 1,
-        "kernelDependencyCount": 8,
+        "kernelDependencyCount": 9,
         "screenCount": 0,
         "sourceFiles": [
           "server/routes/bank.js"
@@ -27469,6 +27503,7 @@
           "server/kern/facturatie/betaalregeling-beeld.js",
           "server/kern/facturatie/stand.js",
           "server/kern/factuur.js",
+          "server/kern/factuur/commissiekop.js",
           "server/kern/factuur/pdf.js",
           "server/kern/tijdzone-format.js",
           "server/kern/tijdzone-instant.js",
@@ -27560,7 +27595,7 @@
         "mutationRoutes": 1,
         "declaredMutationSemantics": 1,
         "sourceFileCount": 1,
-        "kernelDependencyCount": 8,
+        "kernelDependencyCount": 9,
         "screenCount": 1,
         "sourceFiles": [
           "server/routes/bank.js"
@@ -27571,6 +27606,7 @@
           "server/kern/facturatie/betaalregeling-beeld.js",
           "server/kern/facturatie/stand.js",
           "server/kern/factuur.js",
+          "server/kern/factuur/commissiekop.js",
           "server/kern/factuur/pdf.js",
           "server/kern/tijdzone-format.js",
           "server/kern/tijdzone-instant.js",
@@ -29288,7 +29324,7 @@
         "mutationRoutes": 23,
         "declaredMutationSemantics": 13,
         "sourceFileCount": 5,
-        "kernelDependencyCount": 372,
+        "kernelDependencyCount": 373,
         "screenCount": 4,
         "sourceFiles": [
           "server/routes/ik-workspace-continuity.js",
@@ -29324,7 +29360,7 @@
           "server/kern/ai/contextpakket.js",
           "server/kern/ai/demoantwoorden.js"
         ],
-        "kernelDependenciesOmitted": 348,
+        "kernelDependenciesOmitted": 349,
         "screens": [
           "public/apps/app.html",
           "public/apps/geld.html",
@@ -30635,7 +30671,7 @@
         "mutationRoutes": 7,
         "declaredMutationSemantics": 3,
         "sourceFileCount": 3,
-        "kernelDependencyCount": 26,
+        "kernelDependencyCount": 27,
         "screenCount": 4,
         "sourceFiles": [
           "server/routes/member/boeken.js",
@@ -30664,12 +30700,12 @@
           "server/kern/marketing/campagnes.js",
           "server/kern/marketing/kliks.js",
           "server/kern/partnerstand.js",
+          "server/kern/paseis.js",
           "server/kern/pasladder.js",
           "server/kern/ssrf.js",
-          "server/kern/tijdzone-format.js",
-          "server/kern/tijdzone-instant.js"
+          "server/kern/tijdzone-format.js"
         ],
-        "kernelDependenciesOmitted": 2,
+        "kernelDependenciesOmitted": 3,
         "screens": [
           "public/apps/app.html",
           "public/apps/hotels.html",
@@ -32034,7 +32070,7 @@
         "mutationRoutes": 2,
         "declaredMutationSemantics": 2,
         "sourceFileCount": 2,
-        "kernelDependencyCount": 70,
+        "kernelDependencyCount": 73,
         "screenCount": 3,
         "sourceFiles": [
           "server/routes/balans.js",
@@ -32050,6 +32086,7 @@
           "server/kern/aanmeldingen/abonnementsherstel.js",
           "server/kern/aanmeldingen/abonnementsmeldingen.js",
           "server/kern/aanmeldingen/abonnementstoelating.js",
+          "server/kern/afgeleid.js",
           "server/kern/agentteken.js",
           "server/kern/ai/contextpakket.js",
           "server/kern/auditboek/sleutels.js",
@@ -32064,10 +32101,9 @@
           "server/kern/commercie/bevoegdheid-grenzen.js",
           "server/kern/commercie/bevoegdheid.js",
           "server/kern/commercie/btw.js",
-          "server/kern/commercie/capaciteiten.js",
-          "server/kern/commercie/claims.js"
+          "server/kern/commercie/capaciteiten.js"
         ],
-        "kernelDependenciesOmitted": 46,
+        "kernelDependenciesOmitted": 49,
         "screens": [
           "public/apps/geld.html",
           "public/apps/juridisch/partnervoorwaarden.html",
@@ -32171,7 +32207,7 @@
         "mutationRoutes": 3,
         "declaredMutationSemantics": 3,
         "sourceFileCount": 1,
-        "kernelDependencyCount": 70,
+        "kernelDependencyCount": 73,
         "screenCount": 1,
         "sourceFiles": [
           "server/routes/kantoren/geld.js"
@@ -32186,6 +32222,7 @@
           "server/kern/aanmeldingen/abonnementsherstel.js",
           "server/kern/aanmeldingen/abonnementsmeldingen.js",
           "server/kern/aanmeldingen/abonnementstoelating.js",
+          "server/kern/afgeleid.js",
           "server/kern/agentteken.js",
           "server/kern/ai/contextpakket.js",
           "server/kern/auditboek/sleutels.js",
@@ -32200,10 +32237,9 @@
           "server/kern/commercie/bevoegdheid-grenzen.js",
           "server/kern/commercie/bevoegdheid.js",
           "server/kern/commercie/btw.js",
-          "server/kern/commercie/capaciteiten.js",
-          "server/kern/commercie/claims.js"
+          "server/kern/commercie/capaciteiten.js"
         ],
-        "kernelDependenciesOmitted": 46,
+        "kernelDependenciesOmitted": 49,
         "screens": [
           "public/apps/juridisch/partnervoorwaarden.html"
         ],

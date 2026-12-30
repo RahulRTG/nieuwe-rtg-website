@@ -89,7 +89,7 @@ const LADDER = [
     nieuwAanbod: { maandCenten: 15000, basis: 'netto', mens: false },
     bodemCenten: 15000, standaardCenten: 15000,
     vast: false, contractueel: false, beschikbaar: true,
-    voor: 'zzp en klein MKB: software-as-a-service, geen omzetcommissie' },
+    voor: 'zzp en klein MKB: software-as-a-service; commissie op verkopen via RTG 5% bij gratis leden, 0% bij betaalde leden' },
 
   { id: 'business', naam: 'RTG Business Pass',
     nieuwAanbod: { maandCenten: null, bodemCenten: 350000, basis: 'netto', mens: true },

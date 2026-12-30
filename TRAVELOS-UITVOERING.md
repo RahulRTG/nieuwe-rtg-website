@@ -492,6 +492,9 @@ die genres zijn geen bewijs van een echt hotel-, vervoer- of activiteitencontrac
 | bevestigd onderdeel → geleverd | eigen aanbieder, na betaling | nieuwe leveringsverklaring naast het oorspronkelijke acceptatiebewijs; één onderdeel maakt niet de hele reis geleverd |
 | geaccepteerde offerte → nazorgvraag | eigen reiziger | exacte offertehash/onderdelen, zaakversie en ontvangstsleutel; oorspronkelijke reis, opdrachten en betaling blijven ongewijzigd |
 | nazorgvraag → antwoord | huidige eigen verkoper | voorstel/toelichting met bronreferentie als verklaring; niet overschrijfbaar, niet juridisch geverifieerd en niet uitgevoerd |
+| annuleringsvoorstel → aanvaard | eigen reiziger | exact bedrag, zeven dagen geldig, niet vervangen door een nieuwere vraag; alleen niet-geleverde onderdelen, en voor betaling alleen de hele reis |
+| aanvaard → terugbetaald | Pay, van het tegoed van het bureau; bij een RTG-reis een mens van het kantoor | een economische sleutel per annulering; te weinig tegoed laat de terugbetaling open staan en de commerciële ronde probeert het opnieuw |
+| geannuleerde opdracht → lagere vergoeding | eigen aanbieder | tot zijn akkoord blijft het hele bedrag verschuldigd |
 | geleverd → afgewikkeld | nog niet vrijgegeven | harde weigering: settlement, mogelijke teruggaven en financiële aansluiting zijn niet aangesloten/gekwalificeerd voor deze contractvorm |
 
 De proef is beperkt tot één valuta en expliciete handmatige
@@ -541,8 +544,8 @@ archief, geen uitvoerbare reis of nieuwe bevoegdheid.
 ### Nog geen volledige autonomie- of afrondingsclaim
 
 De volgende delen zijn **nog niet geïmplementeerd of integraal bewezen** voor
-de nieuwe contractvorm: uitvoering van wijzigingen na akkoord, gedeeltelijke annulering en
-refund, provideruitval met alternatief, leverancierssettlement, externe PSP
+de nieuwe contractvorm: uitvoering van wijzigingen na akkoord
+(annuleren en terugbetalen werkt lokaal sinds 29 december 2026), provideruitval met alternatief, leverancierssettlement, externe PSP
 per tenant, volledige tenantbrede reisexport, offline noodset en synchronisatie,
 reisprojectie naar alle bestaande werelden en een economische nul-/nameting.
 Het tonen van open leveranciersbedragen is geen uitbetaling of verrekening.
@@ -733,8 +736,8 @@ dekt de contractregels in dit beeld. Dit is intern grootboekbewijs, geen
 bankafschrift, leveranciersbetaling of beschikbaar uitbetaalsaldo.
 
 Per onderdeel staan verkoopbedrag, leveranciersbedrag, verschil en levering
-naast elkaar. Onbekende providerkosten, refunds en uitbetalingen zijn `null`,
-nooit impliciet nul. Er wordt geen reisledger, commissiecalculator of tweede
+naast elkaar. Onbekende providerkosten en uitbetalingen zijn `null`,
+nooit impliciet nul. Terugbetaald is wat Pay of het kantoor werkelijk heeft geboekt. Er wordt geen reisledger, commissiecalculator of tweede
 geldadministratie toegevoegd. De lezing verandert geen reisstatus, ontvangt
 geen mutatie-idem en vraagt nooit een nieuwe Pay-boeking of Connect-transfer.
 

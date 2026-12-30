@@ -42,7 +42,7 @@
       (fotos.length ? '<section><h2>' + T('pr2.beeld','Beeld') + '</h2><div class="fgrid">' + fotos.map(f => '<img src="' + esc(f) + '" alt="">').join('') + '</div></section>' : '') +
       (bereik.length ? '<section><h2>' + T('pr2.bereik','Bereik per bericht') + '</h2>' +
         bereik.slice(0, 8).map(p => '<div class="rij"><span>' + esc(p.tekst) + '</span><span>&hearts; ' + p.likes + ' &middot; ' + p.reacties + '</span></div>').join('') + '</section>' : '') +
-      '<section><h2>' + T('pr2.contact','Boeken en contact') + '</h2><p class="blok">' + T('pr2.contact.s','Leden boeken rechtstreeks in de RTG-app; RTG rekent 0% commissie. Volg de zaak op De Salon voor aanbiedingen en nieuws.') + '</p></section>' +
+      '<section><h2>' + T('pr2.contact','Boeken en contact') + '</h2><p class="blok">' + T('pr2.contact.s','Leden boeken rechtstreeks in de RTG-app. Volg de zaak op De Salon voor aanbiedingen en nieuws.') + '</p></section>' +
       '</div><script>document.getElementById("pbtn").addEventListener("click",function(){window.print();});<\/script></body></html>';
     const blob = new Blob([html], { type: 'text/html' });
     const url = URL.createObjectURL(blob);

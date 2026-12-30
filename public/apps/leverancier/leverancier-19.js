@@ -61,7 +61,7 @@
       } else {
         const h = histData;
         html += '<div class="tkc h-volbreed"><h3>'+T('kt.historie','Historie')+' ('+h.total+')</h3>'+
-          '<div class="tkc-who">'+T('kt.omzet','Totale ritomzet')+': <b class="s-12itpbj">'+eur(h.omzet)+'</b> · '+T('kt.nulcom','RTG rekent 0% commissie.')+'</div>'+
+          '<div class="tkc-who">'+T('kt.omzet','Totale ritomzet')+': <b class="s-12itpbj">'+eur(h.omzet)+'</b> · '+T('kt.nulcom','Voor aftrek van wat RTG volgens uw verkoopafspraak inhoudt.')+'</div>'+
           '<div class="s-1w18tsl"><input class="st-in h-flex1" id="ktHz" placeholder="'+T('kt.zoekrit','Zoek op gast, referentie of chauffeur')+'" value="'+histQ.replace(/"/g,'&quot;')+'">'+
           '<button class="obtn" id="ktHzGo">'+T('kt.zoek','Zoek')+'</button></div>'+
           (h.items.length ? h.items.map(r =>

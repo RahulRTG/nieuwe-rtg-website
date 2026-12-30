@@ -16,7 +16,7 @@ const { eigenVeld } = require('../util');
 
 module.exports = (ctx) => {
   const { save, schoon, id, nu, lijsten, kanaalVan, kanaalMet, videoMet, videoBeeld,
-    eigenBeeld, codenaamVan, sseToOffice, zaak, GENRES, REACTIES_MAX, MAX_VIDEO_MB } = ctx;
+    eigenBeeld, codenaamVan, sseToOffice, notify, tussen, zaak, GENRES, REACTIES_MAX, MAX_VIDEO_MB } = ctx;
   const T = ctx.opslag; // ./opslag.js
 
   function zaal(key) {
@@ -26,7 +26,7 @@ module.exports = (ctx) => {
        zou elke volgende lezer hem opnieuw moeten onthouden. */
     const rijen = T.bak('theaterVideos').filter(v => {
       const k = kanaalMet(v.kanaalId);
-      return v.klaar && k && k.status === 'goedgekeurd' && !k.zaakCode;
+      return v.klaar && k && k.status === 'goedgekeurd' && !k.zaakCode && !tussen(key, v.key);
     }).map(videoBeeld).sort((a, b) => String(b.at).localeCompare(String(a.at)));
     const mijnAbb = new Set(T.bak('theaterKanalen').filter(k => (k.volgers || []).includes(key)).map(k => k.id));
     const eigen = kanaalVan(key);
@@ -36,7 +36,7 @@ module.exports = (ctx) => {
       mijn: eigen ? eigenBeeld(eigen) : null, genres: GENRES, maxMb: MAX_VIDEO_MB };
   }
   function abonneer(key, kid, aan) {
-    const k = kanaalMet(kid); if (!k || k.status !== 'goedgekeurd') return { status: 404, error: 'Kanaal niet gevonden.' };
+    const k = kanaalMet(kid); if (!k || k.status !== 'goedgekeurd' || (aan !== false && tussen(key, k.key))) return { status: 404, error: 'Kanaal niet gevonden.' };
     k.volgers = (k.volgers || []).filter(x => x !== key);
     if (aan !== false) k.volgers.push(key);
     save();
@@ -51,7 +51,7 @@ module.exports = (ctx) => {
   function reactie(key, vid, tekst, idem) {
     const v = videoMet(vid); if (!v || !v.klaar) return { status: 404, error: 'Video niet gevonden.' };
     // een interne video bestaat niet voor wie er niet werkt -- ook niet om op te reageren
-    if (!zaak.zaakMagVideo(key, v)) return { status: 404, error: 'Video niet gevonden.' };
+    if (!zaak.zaakMagVideo(key, v) || tussen(key, v.key)) return { status: 404, error: 'Video niet gevonden.' };
     tekst = schoon(tekst, 300); if (!tekst) return { status: 400, error: 'Lege reactie.' };
     const R = T.bak('theaterReacties'); const rij = R[vid] = R[vid] || [];
     const sleutel = typeof idem === 'string' && idem.trim() ? idem.trim().slice(0, 80) : null;
@@ -60,6 +60,8 @@ module.exports = (ctx) => {
     const r = { codenaam: codenaamVan(key), tekst, at: nu(), ...(sleutel ? { idem: sleutel } : {}) };
     rij.push(r); if (rij.length > REACTIES_MAX) R[vid] = rij.slice(-REACTIES_MAX);
     save();
+    // de maker hoort dat er iets staat, niet wat; bij zijn eigen reactie niet
+    if (v.key !== key) notify(v.key, { title: 'RTG Theater', body: 'Nieuwe reactie bij "' + v.titel + '".', scope: 'theater' });
     return { status: 200, ok: true, reactie: { codenaam: r.codenaam, tekst: r.tekst, at: r.at } };
   }
   const reacties = vid => ({ status: 200, reacties: (eigenVeld(T.kijk('theaterReacties'), vid) || []).slice(-40)

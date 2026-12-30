@@ -11,8 +11,9 @@
    filtert de lijst op poort.magKanaal).
 
    Krijgt de gedeelde ctx van kern/podium/index.js. */
+const { geldigTot } = require('./evenement');
 module.exports = (ctx) => {
-  const { save, nu, kanaalMet, metIdem, codenaamVan, pay, zones, poort } = ctx;
+  const { save, notify, kanaalMet, metIdem, codenaamVan, pay, zones, poort } = ctx;
 
   /* ---- het kaartje ----
      Een kaartje is een EENMALIGE betaling die deze kijker voor een periode
@@ -26,7 +27,10 @@ module.exports = (ctx) => {
     const zone = zones.ZONES[zones.zoneVan(k)];
     const basis = poort.magZone(key, zones.zoneVan(k));
     if (!basis.ok) return { status: 403, error: basis.reden };
-    if ((k.geblokkeerd || []).includes(key)) return { status: 403, error: 'Dit kanaal is niet beschikbaar.' };
+    if ((k.geblokkeerd || []).includes(key) || poort.blokkade(key, k.key)) return { status: 403, error: 'Dit kanaal is niet beschikbaar.' };
+    const ev = ctx.evenement.lopend(k);
+    if (ev && ev.uitgezonden && !k.live) return { status: 409, error: 'Dit evenement is al uitgezonden.' };
+    if (!ev && k.evenement) return { status: 409, error: 'Er staat nu geen evenement gepland.' };
     const centen = Math.round(Number(k.kaartCenten) || 0);
     if (!(centen > 0)) return { status: 409, error: 'Voor dit evenement staat nog geen kaartprijs.' };
     /* De volgorde is gedrag: EERST de idempotentie, DAARNA de vraag of u al een
@@ -36,17 +40,18 @@ module.exports = (ctx) => {
        nogmaals koopt terwijl zijn kaartje nog loopt, wordt hieronder wel
        geweigerd; dat is een tweede aankoop en geen herhaling. */
     return metIdem(k, idem ? 'k:' + key + ':' + idem : null, async () => {
-      if (poort.kaartjeGeldig(k, key)) return { status: 409, error: 'U heeft al een kaartje.' };
+      if (ctx.evenement.heeftKaartje(k, key, ev)) return { status: 409, error: 'U heeft al een kaartje.' };
       const r = await pay.stuur({ van: codenaamVan(key), aanCodenaam: codenaamVan(k.key), centen,
         oms: 'Podium · kaartje ' + k.naam, idem: idem ? 'podiumkaart:' + idem : undefined, soort: 'podium' });
       if (r.error) return { status: r.status || 400, error: r.error };
       k.verdiend = Math.round((k.verdiend || 0) + centen);
       k.kaartjes = k.kaartjes || {};
-      /* Geldig tot het einde van de dag NA de uitzending: wie een kaartje koopt
-         mag het ook nog terugkijken, en het loopt vanzelf af. */
-      k.kaartjes[key] = new Date(Date.now() + 36 * 3600 * 1000).toISOString();
-      save();
-      return { status: 200, ok: true, tot: k.kaartjes[key], zone: zone.naam, saldo: r.saldo };
+      /* Geldig tot anderhalve dag na de BEGINTIJD: een kaartje dat dagen vooraf is
+         gekocht, liep anders af voordat het begon. Zonder datum telt het vanaf nu. */
+      const tot = k.kaartjes[key] = geldigTot(k);
+      const { weg } = await ctx.evenement.verkocht(k, key, centen, ev, tot);
+      if (weg) return { status: 409, error: 'Dit evenement gaat niet door. Uw geld gaat terug; zie Mijn kaartjes.' };
+      return { status: 200, ok: true, tot, zone: zone.naam, saldo: r.saldo };
     });
   }
 
@@ -62,13 +67,29 @@ module.exports = (ctx) => {
        zonder dat er iets klaagt. Dezelfde val als in kern/mediaos/hub.js. */
     const rij = ctx.keyVanCodenaam ? await ctx.keyVanCodenaam(String(codenaam || '')) : null;
     const doel = rij && rij.key ? rij.key : null;
-    if (!doel) return { status: 404, error: 'Deze codenaam kent RTG niet.' };
+    if (!doel || poort.blokkade(key, doel)) return { status: 404, error: 'Deze codenaam kent RTG niet.' };
     if (doel === key) return { status: 400, error: 'Uzelf uitnodigen hoeft niet.' };
+    const was = (k.genodigd || []).includes(doel);
+    if (aan !== false && !was && (k.geblokkeerd || []).includes(doel)) return { status: 409, error: 'Dit lid staat op uw blokkeerlijst.' };
     k.genodigd = (k.genodigd || []).filter(x => x !== doel);
     if (aan !== false) k.genodigd.push(doel);
     save();
-    return { status: 200, ok: true, genodigd: k.genodigd.length };
+    // een keer bericht, bij een nieuwe uitnodiging; intrekken is stil
+    if (aan !== false && !was) notify(doel, { title: 'RTG Podium', scope: 'podium', link: '/apps/podium.html?zone=besloten',
+      body: codenaamVan(key) + ' nodigt u uit voor het besloten kanaal "' + k.naam + '".' });
+    return { status: 200, ok: true, genodigd: k.genodigd.length, kanaal: ctx.eigenBeeld(k) };
+  }
+  /* De genodigde slaat het af: zijn plek vervalt en het kanaal is voor hem weer weg. */
+  function afslaan(key, kid) {
+    const k = kanaalMet(kid);
+    if (!k || !(k.genodigd || []).includes(key)) return { status: 404, error: 'U heeft hier geen uitnodiging.' };
+    k.genodigd = k.genodigd.filter(x => x !== key);
+    delete (k.kijkers || {})[key];
+    save();
+    notify(k.key, { title: 'RTG Podium', scope: 'podium', link: '/apps/podium.html?zone=besloten',
+      body: codenaamVan(key) + ' komt niet naar uw besloten kanaal "' + k.naam + '".' });
+    return { status: 200, ok: true };
   }
 
-  return { kaartje, nodig };
+  return { kaartje, nodig, afslaan };
 };

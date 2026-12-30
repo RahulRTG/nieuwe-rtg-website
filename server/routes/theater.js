@@ -128,7 +128,7 @@ module.exports = (kern) => {
     res.json(theaterOfficeLijst());
   });
   app.post('/api/office/theater/beslis', officeAuth, (req, res) => {
-    stuur(res, theaterOfficeBeslis(String(req.body.id || ''), String(req.body.besluit || '')));
+    stuur(res, theaterOfficeBeslis(String(req.body.id || ''), String(req.body.besluit || ''), req.body.reden));
   });
   app.post('/api/office/theater/verwijder', officeAuth, (req, res) => {
     stuur(res, theaterVerwijder(null, String(req.body.id || ''), true));

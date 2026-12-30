@@ -1,0 +1,12 @@
+/* PODIUM, THEATER, GROEPEN EN VRIENDEN: de schrijfroutes die een halve lus rond maken.
+   De stand op de rij zelf weigert of herkent de tweede keer; er wordt geen antwoord bewaard. */
+'use strict';
+const stand = (waarom) => ({ nietIdempotent: true, waarom });
+
+const SLEUTELS = {
+  'POST /api/podium/nodig/af': stand('wie niet meer is uitgenodigd krijgt 404; er gaat geen tweede bericht uit'),
+  'POST /api/podium/evenement/zet': stand('zet hetzelfde evenement op dezelfde waarden; zijn er kaartjes verkocht, dan 409'),
+  'POST /api/podium/evenement/af': stand('elke verkoop draagt een eigen betaalsleutel voor zijn teruggave; is alles terug, dan 409'),
+  'POST /api/podium/kaartje/terug': stand('de betaalsleutel hangt aan het kaartje; een kaartje dat terug is geeft 409')
+};
+module.exports = { SLEUTELS };

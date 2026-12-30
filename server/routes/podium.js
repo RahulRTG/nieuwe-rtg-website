@@ -6,7 +6,7 @@ module.exports = (kern) => {
   const { app, auth, officeAuth, podiumKanalen, podiumKanaalMaak, podiumKanaalZet, podiumMijn,
     podiumLiveZet, podiumKijk, podiumWeg, podiumSignaal, podiumChatStuur, podiumCadeau,
     podiumAbonneer, podiumBlokkeer, podiumMeld, podiumOfficeLijst, podiumOfficeBeslis,
-    podiumKaartje, podiumNodig, podiumWaarZet, podiumKoop } = kern;
+    podiumKaartje, podiumNodig, podiumWaarZet, podiumKoop, podiumNodigAf, podiumEvenementZet, podiumEvenementAf, podiumKaartjeTerug } = kern;
   /* Bij een weigering gaat er meer mee dan de tekst: `mag` (mag ik in deze
      wereld), `kaartje` (het ligt aan een kaartje en niet aan de deur) en de
      zonelijst. Zonder die velden moet het scherm de reden uit de zin raden, en
@@ -97,6 +97,25 @@ module.exports = (kern) => {
     stuur(res, await podiumNodig(req.session.key, String(req.body.id || ''), req.body.codenaam, req.body.aan !== false));
   });
 
+  app.post('/api/podium/nodig/af', auth, (req, res) => {
+    if (geenGast(req, res)) return;
+    stuur(res, podiumNodigAf(req.session.key, String(req.body.id || '')));
+  });
+  /* Het evenement: de maker plant het en last het af (dan gaat het geld terug); een
+     koper vraagt zijn geld terug als het niet doorging (kern/podium/evenement.js). */
+  app.post('/api/podium/evenement/zet', auth, (req, res) => {
+    if (geenGast(req, res)) return;
+    stuur(res, podiumEvenementZet(req.session.key, req.body || {}));
+  });
+  app.post('/api/podium/evenement/af', auth, async (req, res) => {
+    if (geenGast(req, res)) return;
+    stuur(res, await podiumEvenementAf(req.session.key));
+  });
+  app.post('/api/podium/kaartje/terug', auth, async (req, res) => {
+    if (geenGast(req, res)) return;
+    stuur(res, await podiumKaartjeTerug(req.session.key, String(req.body.kaartje || '')));
+  });
+
   // veiligheid in de zaal: de maker blokkeert, iedereen kan melden
   app.post('/api/podium/blokkeer', auth, (req, res) => {
     if (geenGast(req, res)) return;
@@ -115,6 +134,6 @@ module.exports = (kern) => {
     res.json(podiumOfficeLijst(String((req.body || {}).zone || '')));
   });
   app.post('/api/office/podium/beslis', officeAuth, (req, res) => {
-    stuur(res, podiumOfficeBeslis(String(req.body.id || ''), String(req.body.besluit || '')));
+    stuur(res, podiumOfficeBeslis(String(req.body.id || ''), String(req.body.besluit || ''), req.body.reden));
   });
 };

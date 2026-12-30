@@ -3,6 +3,7 @@
    live gaan en stoppen, meekijken en weggaan, het WebRTC-doorgeefluik voor de
    signalering, en de lijsten die kijker en maker zien. Krijgt de gedeelde ctx van
    kern/podium/index.js. */
+const { magOpnieuw, opnieuwAan } = require('../kanaalbesluit');
 module.exports = (ctx) => {
   const { save, schoon, id, nu, mag, lijsten, kanaalMet, kanaalVan, isAbonnee, verseKijkers,
     stuurRond, kijkBeeld, eigenBeeld, codenaamVan, sseToCustomer, sseToOffice, notify, nieuwWerk,
@@ -23,7 +24,8 @@ module.exports = (ctx) => {
     const zone = zones.ZONES[data.zone] ? data.zone : zones.STANDAARD;
     const m = poort.magZenden(key, zone); if (!m.ok) return { status: 403, error: m.reden };
     lijsten();
-    if (kanaalVan(key)) return { status: 409, error: 'U heeft al een kanaal.' };
+    const eerder = kanaalVan(key);
+    if (eerder && !magOpnieuw(eerder)) return { status: 409, error: 'U heeft al een kanaal.' };
     const naam = schoon(data.naam, 40); if (!naam) return { status: 400, error: 'Geef het kanaal een naam.' };
     /* Een interne uitzending hoort BIJ EEN ZAAK, en bij welke moet vaststaan
        voordat er iemand kijkt: de deur van die wereld vergelijkt hem met de
@@ -35,10 +37,11 @@ module.exports = (ctx) => {
       if (!mijne.some(z => z.code === zaakCode))
         return { status: 403, error: 'Kies een zaak waar u de leiding heeft.' };
     }
-    const k = { id: id(), key, naam, zone, zaakCode, genre: GENRES.includes(data.genre) ? data.genre : 'salon',
-      bio: schoon(data.bio, 300), status: 'wacht', abbCenten: 0, verdiend: 0,
+    const velden = { naam, zone, zaakCode, genre: GENRES.includes(data.genre) ? data.genre : 'salon', bio: schoon(data.bio, 300) };
+    const k = eerder || { id: id(), key, ...velden, status: 'wacht', abbCenten: 0, verdiend: 0,
       live: null, kijkers: {}, abonnees: {}, kaartjes: {}, genodigd: [], geblokkeerd: [], at: nu() };
-    P.bak('podiumKanalen').push(k); save();
+    if (eerder) opnieuwAan(k, velden, { nu }); else P.bak('podiumKanalen').push(k);
+    save();
     sseToOffice('sync', { scope: 'podium' });
     return { status: 200, ok: true, kanaal: eigenBeeld(k) };
   }
@@ -52,7 +55,7 @@ module.exports = (ctx) => {
     if (data.kaartCenten != null) { const c = Math.round(Number(data.kaartCenten)); k.kaartCenten = Number.isFinite(c) ? Math.min(Math.max(c, 0), 50000) : 0; }
     save(); return { status: 200, ok: true, kanaal: eigenBeeld(k) };
   }
-  const { officeLijst, officeBeslis } = require("./kanaalbeoordeling")({ bronnen: ctx.bronnen, stuurRond, lijsten, P, zones, codenaamVan, kanaalMet, nu, save, notify });
+  const { officeLijst, officeBeslis } = require("./kanaalbeoordeling")({ bronnen: ctx.bronnen, stuurRond, lijsten, P, zones, codenaamVan, kanaalMet, nu, save, notify, schoon });
 
   /* ---- live gaan en kijken ---- */
   function liveZet(key, aan, data) {
@@ -61,6 +64,7 @@ module.exports = (ctx) => {
       const m = poort.magZenden(key, zones.zoneVan(k)); if (!m.ok) return { status: 403, error: m.reden };
       if (k.status !== 'goedgekeurd') return { status: 403, error: 'Uw kanaal wacht nog op goedkeuring door RTG-kantoor.' };
       k.live = { sinds: nu(), titel: schoon(data && data.titel, 80) || k.naam, alleenAbonnees: !!(data && data.alleenAbonnees) };
+      ctx.evenement.begonnen(k);
     } else {
       if (k.live) stuurRond(k, { kind: 'einde', kanaalId: k.id });
       k.live = null; k.kijkers = {}; k.boom = {};

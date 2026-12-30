@@ -139,6 +139,26 @@ afwijkende clientbelofte. Volledige gecontroleerde TAP-/bronbinding staat in
 bewaard; de tests en norm zijn niet aangepast. Volledige hercontrole volgt.
 
 
+De eerdere WebKit-fouten zijn hersteld in de proeven voor de actuele eigenaren.
+De Travel-proef gebruikt de echte Rust/EAP-keten, wacht op de asynchrone
+voorbereiding en verliest het antwoord bij confirm; mislukte reconcile blijft
+onzeker en leidt niet tot een tweede aanvraag. De bestaande gegevens-,
+privacy-, ontvangst-, status- en overflowasserties blijven behouden. De
+WebKit-CI-job bouwt daarvoor dezelfde vastgepinde Rust-motor.
+
+Alle acht huidige routes worden rechtstreeks vanaf de server als DS-scherm
+getoetst, inclusief echte iframes zonder tweede Edge. Foundation-wereldnavigatie
+en Work-bediening zijn expliciet als lokale inhoud behouden en getoetst op
+enkelvoudige aanwezigheid, handelingen en afwezigheid van een tweede vaste rand.
+De drie oorspronkelijke Edge 2-voorkeurregressies blijven ongewijzigd draaien
+tegen de echte command-entry en legacy-eigenaren in een expliciete geïsoleerde
+presentatiefixture; ze worden niet als huidige DS-productbediening voorgesteld.
+De bestaande V4-negatieve controle blijft staan. Chromium en WebKit slagen
+ieder 33/33 op Node 26.15.1, nul skips (`browser-contracten-{chromium,webkit}.log`).
+Eerdere rode ronden zijn bewaard. CI-contractcontrole slaagt; CURE-preflight
+blijft contextonbekenden melden, geen onafhankelijke goedkeuring.
+
+
 Zes zaakrouters (Alpine, Marina, Gebouw, Clubs, Planners en Verzorging) ontvangen
 geen db meer. Hun bestaande inrichtingseigenaar beantwoordt uitsluitend de
 werkvormvraag via de actuele canonieke capregel. Kinderopvang deelt alleen

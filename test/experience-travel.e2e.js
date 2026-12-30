@@ -2,10 +2,10 @@
    menselijke bevestiging en terugvinden in het reisoverzicht. */
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),h=require('./helper');
-const pw=h.laadPlaywright();let srv,office;
+const pw=h.laadPlaywright();let srv,office,motor;
 async function api(route,body={},token){const r=await fetch(srv.base+route,{method:'POST',headers:{'content-type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body)});const d=await r.json();assert.equal(r.status,200,JSON.stringify(d));return d;}
-test.before(async()=>{assert.ok(pw,'Travel Proof vereist een echte browser.');srv=await h.startServer({env:{SMTP_URL:'',RTG_AI_UIT:'1'}});office=await h.kantoorAlsPersoon(srv.base);assert.ok(office);});
-test.after(async()=>{if(srv)await h.stop(srv.child);});
+test.before(async()=>{assert.ok(pw,'Travel Proof vereist een echte browser.');motor=await require('./lib/echte-motor').startEchteMotor();srv=await h.startServer({env:{SMTP_URL:'',RTG_AI_UIT:'1',RTG_MOTOR_REKEN_URL:motor.url,RTG_EDGE_RUST:'motor'}});office=await h.kantoorAlsPersoon(srv.base);assert.ok(office);});
+test.after(async()=>{try{if(srv)await h.stop(srv.child);}finally{if(motor)motor.stop();}});
 for(const width of [390,1440])test(width+'px: Travel bewaart context, herstelt antwoordverlies en toont de bevestigde reis',async()=>{
  /* Deze proef meet Travel, niet de betaalprovider. Gebruik daarom de expliciete
     betaalde testpersona; registratie alleen levert terecht een gratis account. */
@@ -43,18 +43,18 @@ for(const width of [390,1440])test(width+'px: Travel bewaart context, herstelt a
   let sends=0;
   const out=path.join(__dirname,'../artifacts/experience');fs.mkdirSync(out,{recursive:true});
   await page.screenshot({path:path.join(out,'travel-form-'+width+'.png')});
-  await page.route('**/api/reisbureau/boek',async route=>{sends++;await route.fetch();await route.abort('failed');});
-  await app.locator('#rReview').click();assert.equal(sends,0,'controleren verstuurt niets');
+  await page.route('**/api/member/doe/eap/confirm',async route=>{sends++;const response=await route.fetch();assert.equal(response.status(),200);await route.abort('failed');});
+  await app.locator('#rReview').click();await app.locator('#rBoek').waitFor({state:'visible'});assert.equal(sends,0,'controleren verstuurt niets');
   assert.match(await app.locator('#rSummary').textContent(),/3 reizigers/);
   await app.locator('#rBoek').click();await app.waitForSelector('#rCheck:not([hidden])');
   assert.match(await app.locator('#rStatus').textContent(),/onbekend/);assert.equal(sends,1);
   assert.equal(await app.locator('#rBoek').isDisabled(),true);assert.equal(await app.locator('#rDatum').inputValue(),date);
   // Een mislukte broncontrole blijft onzeker en veroorzaakt geen tweede mutatie.
-  await page.route('**/api/reisbureau/mijn',route=>route.abort('failed'));
+  await page.route('**/api/member/doe/eap/reconcile',route=>route.abort('failed'));
   await druk('#rCheck');await app.waitForFunction(()=>document.querySelector('#rStatus').textContent.includes('Controleren lukt nu niet'));
-  assert.equal(sends,1);await page.unroute('**/api/reisbureau/mijn');
+  assert.equal(sends,1);await page.unroute('**/api/member/doe/eap/reconcile');
   await druk('#rCheck');await app.waitForSelector('#rTrips:not([hidden])');
-  assert.match(await app.locator('#rStatus').textContent(),/nog niet bevestigd/);
+  assert.match(await app.locator('#rStatus').textContent(),/nog niet definitief geboekt/);
   const rows=(await api('/api/reisbureau/mijn',{},token)).aanvragen.filter(x=>!bestaandeRefs.has(x.ref));assert.equal(rows.length,1);const ref=rows[0].ref;
   assert.equal(rows[0].personen,3);assert.equal(rows[0].vertrek,date);
   await app.waitForSelector('[data-aanvraag="'+ref+'"]',{state:'attached'});

@@ -12,7 +12,7 @@
   },
   "measured": {
     "capabilities": 229,
-    "routes": 5808,
+    "routes": 5855,
     "mutationContracts": 5679,
     "screens": 331
   },
@@ -42,11 +42,11 @@
   },
   "semanticSurfaces": {
     "evidenceLevel": "STATIC_SOURCE_CANDIDATE_NOT_LEARNING_PROOF",
-    "kernelFiles": 3586,
+    "kernelFiles": 3625,
     "kernelGroups": [
       {
         "group": "_root",
-        "files": 768
+        "files": 783
       },
       {
         "group": "aanmeldingen",
@@ -86,7 +86,7 @@
       },
       {
         "group": "assets",
-        "files": 8
+        "files": 9
       },
       {
         "group": "atelier",
@@ -130,7 +130,7 @@
       },
       {
         "group": "beroepenbieb",
-        "files": 2
+        "files": 24
       },
       {
         "group": "beschermzaak",
@@ -450,7 +450,7 @@
       },
       {
         "group": "library",
-        "files": 15
+        "files": 16
       },
       {
         "group": "lid",
@@ -936,6 +936,7 @@
       "server/bedrijf/inzicht-graaf.js",
       "server/bedrijf/it.js",
       "server/bedrijf/kennis.js",
+      "server/bedrijf/keuzes.js",
       "server/bedrijf/klant-contacten.js",
       "server/bedrijf/klant.js",
       "server/bedrijf/leden.js",
@@ -1865,6 +1866,7 @@
       "server/kern/initdata/deel2-kern.js",
       "server/kern/initdata/deel4-genres.js",
       "server/kern/initdata/isolatiesleutels.js",
+      "server/kern/inrichting.js",
       "server/kern/instant-reality.js",
       "server/kern/instelling.js",
       "server/kern/integriteitswacht.js",
@@ -1969,10 +1971,12 @@
       "server/kern/leerhuis/zicht-eigen.js",
       "server/kern/leerhuis/zicht.js",
       "server/kern/leerplan-officieel.js",
+      "server/kern/leerplan-overstap.js",
       "server/kern/leerstof-herhalen.js",
       "server/kern/leerstof-lijn.js",
       "server/kern/leerstof-nakijk.js",
       "server/kern/leerstof-officieel.js",
+      "server/kern/leerstof-peiling.js",
       "server/kern/leerstof.js",
       "server/kern/leren.js",
       "server/kern/leren/overhoren/curve.js",
@@ -1980,6 +1984,7 @@
       "server/kern/leren/overhoren/lijsten.js",
       "server/kern/leren/projecten.js",
       "server/kern/leren/schrijven.js",
+      "server/kern/lescasus.js",
       "server/kern/lesmaker.js",
       "server/kern/lesroute.js",
       "server/kern/levensband/banden.js",
@@ -1995,6 +2000,7 @@
       "server/kern/leverancier/zaak.js",
       "server/kern/library/agreements.js",
       "server/kern/library/editions.js",
+      "server/kern/library/education-school.js",
       "server/kern/library/education.js",
       "server/kern/library/feedback.js",
       "server/kern/library/index.js",
@@ -2074,6 +2080,7 @@
       "server/kern/livinglab/waarnemen.js",
       "server/kern/livinglab/werkplaats.js",
       "server/kern/logies.js",
+      "server/kern/loketaansluiting.js",
       "server/kern/loop-fabric/constitution.js",
       "server/kern/loop-fabric/coverage-policy.js",
       "server/kern/loop-fabric/decision-context.js",
@@ -2320,6 +2327,8 @@
       "server/kern/objectlaag/persoon.js",
       "server/kern/objectlaag/samen.js",
       "server/kern/ochtendkaart.js",
+      "server/kern/oefenbedrijf-beeld.js",
+      "server/kern/oefenbedrijf.js",
       "server/kern/office.js",
       "server/kern/office/delen.js",
       "server/kern/office/docs.js",
@@ -3205,6 +3214,7 @@
       "server/lib/idemsleutels-reisgezelschap.js",
       "server/lib/idemsleutels-reisherkomst.js",
       "server/lib/idemsleutels-samenvoeging.js",
+      "server/lib/idemsleutels-schoollesruimte.js",
       "server/lib/idemsleutels-veilig.js",
       "server/lib/keten-stukken.js",
       "server/lib/mutatiecontracten-aankomst.js",
@@ -3244,6 +3254,7 @@
       "server/lib/mutatiecontracten-horecabon.js",
       "server/lib/mutatiecontracten-ijs.js",
       "server/lib/mutatiecontracten-inhaal.js",
+      "server/lib/mutatiecontracten-inrichting.js",
       "server/lib/mutatiecontracten-kaleronde-b.js",
       "server/lib/mutatiecontracten-kaleronde.js",
       "server/lib/mutatiecontracten-kantoorstuur.js",
@@ -3257,6 +3268,7 @@
       "server/lib/mutatiecontracten-marketing.js",
       "server/lib/mutatiecontracten-muziekfeed.js",
       "server/lib/mutatiecontracten-neiging.js",
+      "server/lib/mutatiecontracten-oefenbedrijf.js",
       "server/lib/mutatiecontracten-officeformaten.js",
       "server/lib/mutatiecontracten-praktijk.js",
       "server/lib/mutatiecontracten-premium-opdrachten.js",
@@ -3460,6 +3472,7 @@
       "server/routes/gids.js",
       "server/routes/home.js",
       "server/routes/ik.js",
+      "server/routes/inrichting.js",
       "server/routes/instant-reality.js",
       "server/routes/isolatie-ceremonie.js",
       "server/routes/isolatie.js",
@@ -3557,7 +3570,6 @@
       "server/routes/member/comm-stand.js",
       "server/routes/member/comm.js",
       "server/routes/member/gegevens.js",
-      "server/routes/member/gemeente.js",
       "server/routes/member/genootschap-gezin.js",
       "server/routes/member/genootschap.js",
       "server/routes/member/gezin.js",
@@ -3576,7 +3588,6 @@
       "server/routes/member/onderneming-geld.js",
       "server/routes/member/onderneming.js",
       "server/routes/member/onderweg.js",
-      "server/routes/member/overheid.js",
       "server/routes/member/partneraanmelding-aanvraag.js",
       "server/routes/member/partneraanmelding.js",
       "server/routes/member/partnerkanaal.js",
@@ -3932,6 +3943,7 @@
       "server/school.js",
       "server/school/aandacht.js",
       "server/school/aanwezigheid.js",
+      "server/school/ai-concept.js",
       "server/school/analyse-signalen.js",
       "server/school/analyse.js",
       "server/school/beheer.js",
@@ -3957,20 +3969,30 @@
       "server/school/invoer.js",
       "server/school/klas.js",
       "server/school/koppelingen.js",
+      "server/school/leerlijn-klas.js",
+      "server/school/leerlijn.js",
       "server/school/les.js",
+      "server/school/lesmateriaal-casus.js",
       "server/school/lesmateriaal-leerling.js",
+      "server/school/lesmateriaal-meelezen.js",
       "server/school/lesmateriaal.js",
       "server/school/machtiging.js",
+      "server/school/oefenbedrijf-leerling.js",
+      "server/school/oefenbedrijf.js",
       "server/school/omroep.js",
+      "server/school/opdracht-bijlage-toon.js",
       "server/school/opdracht-bijlage.js",
+      "server/school/opdracht-gesproken.js",
       "server/school/opdracht-leerling.js",
       "server/school/opdracht-oordeel.js",
+      "server/school/opdracht-reactie.js",
       "server/school/opdracht.js",
       "server/school/opvolging.js",
       "server/school/organisatie.js",
       "server/school/ouderportaal-mijn.js",
       "server/school/ouderportaal.js",
       "server/school/overdracht.js",
+      "server/school/pdf-opmaak.js",
       "server/school/peiling-antwoord.js",
       "server/school/peiling-telling.js",
       "server/school/peiling.js",
@@ -3994,7 +4016,10 @@
       "server/school/veiligheid.js",
       "server/school/verbonden.js",
       "server/school/verlof.js",
+      "server/school/vraag-deel.js",
+      "server/school/vragenbank.js",
       "server/school/waarneming.js",
+      "server/school/watals.js",
       "server/school/webhook.js",
       "server/school/zorg.js",
       "server/scim/groep-sync.js",
@@ -4224,6 +4249,8 @@
       "server/kern/beraad/stembus.js",
       "server/kern/beraad/uitvoer.js",
       "server/kern/beraad/zicht.js",
+      "server/kern/beroepenbieb/index.js",
+      "server/kern/beroepenbieb/lessen-geldzaken.js",
       "server/kern/beschermstand-lijst.js",
       "server/kern/beschermzaak/keten.js",
       "server/kern/beschermzaak/toestemming.js",
@@ -4313,7 +4340,6 @@
       "server/kern/commercie/contract/verplichting.js",
       "server/kern/commercie/geldomkeer.js",
       "server/kern/commercie/lidpoort.js",
-      "server/kern/commercie/prijsmelding.js",
       "server/kern/commercie/rechten.js",
       "server/kern/commercie/risicouitzondering.js",
       "server/kern/commercie/ronde.js",
@@ -4461,6 +4487,7 @@
       "server/kern/kantoor/kluispoort.js",
       "server/kern/kantoor/mensdeur.js",
       "server/kern/kantoor/metrics-week.js",
+      "server/kern/kantoor/metrics.js",
       "server/kern/kantoor/productiedeur.js",
       "server/kern/kantoor/tweedehandtekening.js",
       "server/kern/kantoor/uitnodiging.js",
@@ -4512,6 +4539,7 @@
       "server/kern/levenslijn/index.js",
       "server/kern/leverancier.js",
       "server/kern/leverancier/logboekzicht.js",
+      "server/kern/library/education-school.js",
       "server/kern/library/feedback.js",
       "server/kern/library/loop-source.js",
       "server/kern/link/cap-bak.js",
@@ -4723,6 +4751,7 @@
       "server/kern/revenue/entitlement-eligibility-v1.js",
       "server/kern/revenue/entitlement-overzicht-v1.js",
       "server/kern/revenue/entitlement-projectie-v1/gedeeld.js",
+      "server/kern/rijksbieb-data.js",
       "server/kern/rtc/poort.js",
       "server/kern/rtc/turnclient.js",
       "server/kern/rtfos/basis.js",
@@ -4773,6 +4802,7 @@
       "server/kern/samenwerking-oplevering.js",
       "server/kern/samenwerking-uitvoering.js",
       "server/kern/schooladvies.js",
+      "server/kern/schoolbieb.js",
       "server/kern/securityos/beoordeling.js",
       "server/kern/service/gesprek-lijn.js",
       "server/kern/service/gesprek.js",
@@ -4958,6 +4988,7 @@
       "server/lib/idemsleutels-reisteruggave.js",
       "server/lib/idemsleutels-restbak.js",
       "server/lib/idemsleutels-rtflabfonds.js",
+      "server/lib/idemsleutels-schoollesruimte.js",
       "server/lib/idemsleutels-stage.js",
       "server/lib/idemsleutels-veilig.js",
       "server/lib/idemsleutels-vrijgave.js",
@@ -5009,6 +5040,7 @@
       "server/lib/mutatiecontracten-rtgboek.js",
       "server/lib/mutatiecontracten-rugdekking.js",
       "server/lib/mutatiecontracten-samenvoeging.js",
+      "server/lib/mutatiecontracten-schoollesruimte.js",
       "server/lib/mutatiecontracten-ssogeheim.js",
       "server/lib/mutatiecontracten-staffgemoed.js",
       "server/lib/mutatiecontracten-terugboeken.js",
@@ -5250,18 +5282,22 @@
       "server/routes/zaakcommand/herstel.js",
       "server/school.js",
       "server/school/aanwezigheid.js",
+      "server/school/ai-concept.js",
       "server/school/analyse.js",
       "server/school/beheer.js",
       "server/school/directie.js",
       "server/school/hr-verlof.js",
       "server/school/inschrijving.js",
       "server/school/les.js",
+      "server/school/lestekst.js",
       "server/school/machtiging.js",
       "server/school/omroep.js",
+      "server/school/opdracht-reactie.js",
       "server/school/opdracht.js",
       "server/school/rapport-tekst.js",
       "server/school/toets.js",
       "server/school/verlof.js",
+      "server/school/watals-regels.js",
       "server/scim/groepen.js",
       "server/scim/sleutels.js",
       "server/seed/genres-lijst-b.js",
@@ -5298,6 +5334,9 @@
       "server/kern/auditboek/gebeurtenissen.js",
       "server/kern/bank/zakelijk.js",
       "server/kern/bankpositie.js",
+      "server/kern/beroepenbieb/lessen-media.js",
+      "server/kern/beroepenbieb/lessen-ondernemen.js",
+      "server/kern/beroepenbieb/lessen-online.js",
       "server/kern/betaalopdracht/afstemming.js",
       "server/kern/betaalopdracht/index.js",
       "server/kern/betaalopdracht/inzending.js",
@@ -5348,6 +5387,7 @@
       "server/kern/identiteit/commercieel.js",
       "server/kern/invoer.js",
       "server/kern/journalistiek-artikelen.js",
+      "server/kern/kantoor/metrics.js",
       "server/kern/kosten/meter.js",
       "server/kern/ledenbalie-zaken.js",
       "server/kern/ledenbalie.js",
@@ -5432,6 +5472,7 @@
       "server/lib/idemsleutels-geld.js",
       "server/lib/idemsleutels-horecateruggave.js",
       "server/lib/idemsleutels-reisketen.js",
+      "server/lib/idemsleutels-schoollesruimte.js",
       "server/lib/idemsleutels-werelden.js",
       "server/lib/logboekretentie.js",
       "server/lib/mutatiecontracten-appstore-lus.js",
@@ -5443,6 +5484,7 @@
       "server/lib/mutatiecontracten-prijsgarantie.js",
       "server/lib/mutatiecontracten-reisketen.js",
       "server/lib/mutatiecontracten-reisnazorg.js",
+      "server/lib/mutatiecontracten-schoollesruimte.js",
       "server/lib/mutatiecontracten-teruggave.js",
       "server/lib/mutatiecontracten-verseronde-b.js",
       "server/middleware/foundation-veilige-uitgangen.js",
@@ -5491,6 +5533,10 @@
       "server/routes/webbrowser.js",
       "server/school.js",
       "server/school/aanwezigheid.js",
+      "server/school/bijlage-regels.js",
+      "server/school/opdracht-bijlage-toon.js",
+      "server/school/opdracht-bijlage.js",
+      "server/school/opdracht-gesproken.js",
       "server/school/opdracht-leerling.js",
       "server/school/opdracht-oordeel.js",
       "server/school/opdracht.js",
@@ -6178,6 +6224,7 @@
       "server/kern/beraad/zicht.js",
       "server/kern/berichten/ai.js",
       "server/kern/berichten/index.js",
+      "server/kern/beroepenbieb/lessen-hout-energie.js",
       "server/kern/bestanden-delen.js",
       "server/kern/betaalopdracht/afstemming.js",
       "server/kern/betekenis.js",
@@ -6393,11 +6440,14 @@
       "server/kern/leren/projecten-plan.js",
       "server/kern/leren/projecten.js",
       "server/kern/leren/schrijven.js",
+      "server/kern/lescasus.js",
+      "server/kern/lesconcept.js",
       "server/kern/lesmaker.js",
       "server/kern/leverancier.js",
       "server/kern/leverancier/zaak.js",
       "server/kern/library/agreements.js",
       "server/kern/library/editions.js",
+      "server/kern/library/education-school.js",
       "server/kern/library/education.js",
       "server/kern/library/feedback.js",
       "server/kern/library/index.js",
@@ -6488,6 +6538,7 @@
       "server/kern/neiging/besluiten.js",
       "server/kern/neiging/index.js",
       "server/kern/neiging/opslag.js",
+      "server/kern/oefenbedrijf.js",
       "server/kern/office.js",
       "server/kern/office/basis.js",
       "server/kern/office/delen.js",
@@ -6751,6 +6802,7 @@
       "server/lib/idemsleutels-objectronde.js",
       "server/lib/idemsleutels-proefronde.js",
       "server/lib/idemsleutels-rechterhand.js",
+      "server/lib/idemsleutels-schoollesruimte.js",
       "server/lib/idemsleutels-terugboeken.js",
       "server/lib/lokale-taal.js",
       "server/lib/losvanverzoek.js",
@@ -6769,6 +6821,7 @@
       "server/lib/mutatiecontracten-naleesronde-c.js",
       "server/lib/mutatiecontracten-reisconcept.js",
       "server/lib/mutatiecontracten-ronde6.js",
+      "server/lib/mutatiecontracten-schoollesruimte.js",
       "server/lib/mutatiecontracten-service-bel.js",
       "server/lib/mutatiecontracten-service-kantoor.js",
       "server/lib/mutatiecontracten-service.js",
@@ -7000,7 +7053,10 @@
       "server/routes/werkplek.js",
       "server/routes/zaakcommand/index.js",
       "server/school.js",
+      "server/school/ai-concept.js",
       "server/school/bijles.js",
+      "server/school/lesmateriaal-herkomst.js",
+      "server/school/lesmateriaal.js",
       "server/school/omroep.js",
       "server/school/opdracht.js",
       "server/school/overdracht.js",
@@ -7216,7 +7272,6 @@
       "server/kern/agent.js",
       "server/kern/agentteken.js",
       "server/kern/ai.js",
-      "server/kern/ai/demoantwoorden.js",
       "server/kern/ai/prompt.js",
       "server/kern/aipoort.js",
       "server/kern/algpin-herstel.js",
@@ -7323,6 +7378,10 @@
       "server/kern/beraad/index.js",
       "server/kern/beraad/leesweergave.js",
       "server/kern/beraad/standen.js",
+      "server/kern/beroepenbieb/lessen-afbouw.js",
+      "server/kern/beroepenbieb/lessen-bouw.js",
+      "server/kern/beroepenbieb/lessen-grens.js",
+      "server/kern/beroepenbieb/lessen-hout-energie.js",
       "server/kern/beschermstand-lijst.js",
       "server/kern/beschermzaak/index.js",
       "server/kern/beschermzaak/keten.js",
@@ -7868,6 +7927,7 @@
       "server/kern/objectlaag/event.js",
       "server/kern/objectlaag/eventwereld.js",
       "server/kern/objectlaag/persoon.js",
+      "server/kern/oefenbedrijf.js",
       "server/kern/office/delen.js",
       "server/kern/office/docs.js",
       "server/kern/office/formaten.js",
@@ -8003,6 +8063,7 @@
       "server/kern/rendezvous.js",
       "server/kern/retail.js",
       "server/kern/revenue/entitlement-overzicht-v1.js",
+      "server/kern/rijksbieb-data.js",
       "server/kern/routedekking.js",
       "server/kern/rtc/ijs.js",
       "server/kern/rtc/poort.js",
@@ -8098,7 +8159,6 @@
       "server/kern/samen-toegang.js",
       "server/kern/samen.js",
       "server/kern/samenrtf.js",
-      "server/kern/schoolbieb.js",
       "server/kern/service/bevestiging.js",
       "server/kern/service/foutsignaal.js",
       "server/kern/service/kwaliteit.js",
@@ -8396,6 +8456,7 @@
       "server/lib/idemsleutels-rtc.js",
       "server/lib/idemsleutels-rtflabfonds.js",
       "server/lib/idemsleutels-salon.js",
+      "server/lib/idemsleutels-schoollesruimte.js",
       "server/lib/idemsleutels-stage.js",
       "server/lib/idemsleutels-terugboeken.js",
       "server/lib/idemsleutels-travelos.js",
@@ -8450,6 +8511,7 @@
       "server/lib/mutatiecontracten-kaleronde.js",
       "server/lib/mutatiecontracten-knelpunt.js",
       "server/lib/mutatiecontracten-leerhuis.js",
+      "server/lib/mutatiecontracten-leerstofnakijk.js",
       "server/lib/mutatiecontracten-leest.js",
       "server/lib/mutatiecontracten-leidingtermijn.js",
       "server/lib/mutatiecontracten-loop-fabric.js",
@@ -8983,12 +9045,18 @@
       "server/school/hulplijn.js",
       "server/school/inschrijving-mutatie.js",
       "server/school/inschrijving.js",
+      "server/school/invoer-pdf.js",
       "server/school/invoer.js",
       "server/school/koppelingen.js",
+      "server/school/leerlijn.js",
       "server/school/leerplan.js",
+      "server/school/lesmateriaal-meelezen.js",
       "server/school/machtiging.js",
+      "server/school/oefenbedrijf.js",
       "server/school/omroep.js",
+      "server/school/opdracht-bijlage-toon.js",
       "server/school/opdracht-bijlage.js",
+      "server/school/opdracht-gesproken.js",
       "server/school/opdracht-leerling.js",
       "server/school/organisatie.js",
       "server/school/ouderportaal.js",
@@ -9005,7 +9073,9 @@
       "server/school/veiligheid-incident.js",
       "server/school/veiligheid.js",
       "server/school/verlof.js",
+      "server/school/vragenbank.js",
       "server/school/waarneming.js",
+      "server/school/watals.js",
       "server/school/webhook.js",
       "server/school/zorg.js",
       "server/scim/groepen.js",
@@ -9382,7 +9452,7 @@
         "mutationRoutes": 484,
         "declaredMutationSemantics": 207,
         "sourceFileCount": 45,
-        "kernelDependencyCount": 371,
+        "kernelDependencyCount": 374,
         "screenCount": 28,
         "sourceFiles": [
           "server/routes/borden.js",
@@ -9429,7 +9499,7 @@
           "server/kern/ai/contextpakket.js",
           "server/kern/ai/demoantwoorden.js"
         ],
-        "kernelDependenciesOmitted": 347,
+        "kernelDependenciesOmitted": 350,
         "screens": [
           "public/apps/app.html",
           "public/apps/attenties.html",
@@ -11167,11 +11237,11 @@
         "/api/rtf"
       ],
       "behaviourEvidence": {
-        "routeCount": 270,
+        "routeCount": 272,
         "mutationRoutes": 269,
         "declaredMutationSemantics": 115,
         "sourceFileCount": 26,
-        "kernelDependencyCount": 119,
+        "kernelDependencyCount": 124,
         "screenCount": 29,
         "sourceFiles": [
           "server/routes/baby.js",
@@ -11218,7 +11288,7 @@
           "server/kern/knelpunt/aanvoer-opvang.js",
           "server/kern/knelpunt/aanvoer-werk.js"
         ],
-        "kernelDependenciesOmitted": 95,
+        "kernelDependenciesOmitted": 100,
         "screens": [
           "public/apps/app.html",
           "public/apps/connect.html",
@@ -11813,13 +11883,15 @@
         "mutationRoutes": 6,
         "declaredMutationSemantics": 2,
         "sourceFileCount": 1,
-        "kernelDependencyCount": 6,
+        "kernelDependencyCount": 8,
         "screenCount": 1,
         "sourceFiles": [
           "server/routes/member/voertuigen/huur.js"
         ],
         "sourceFilesOmitted": 0,
         "kernelDependencies": [
+          "server/kern/demostand.js",
+          "server/kern/huurapk.js",
           "server/kern/huurherhaal.js",
           "server/kern/ledenvoordeel.js",
           "server/kern/tijdzone-format.js",
@@ -11837,6 +11909,7 @@
           "booking",
           "transaction",
           "failure",
+          "version",
           "event",
           "ai"
         ]
@@ -14703,7 +14776,7 @@
         "mutationRoutes": 35,
         "declaredMutationSemantics": 5,
         "sourceFileCount": 12,
-        "kernelDependencyCount": 19,
+        "kernelDependencyCount": 25,
         "screenCount": 2,
         "sourceFiles": [
           "server/routes/gast/afrekenen.js",
@@ -14721,6 +14794,7 @@
         ],
         "sourceFilesOmitted": 0,
         "kernelDependencies": [
+          "server/kern/demostand.js",
           "server/kern/ervaring/beoordelingen.js",
           "server/kern/eten/capaciteit.js",
           "server/kern/eten/ontdekken.js",
@@ -14734,14 +14808,18 @@
           "server/kern/horeca/kaart.js",
           "server/kern/horeca/keukenlaag.js",
           "server/kern/horeca/stappen.js",
+          "server/kern/inrichting-schema.js",
+          "server/kern/inrichting.js",
           "server/kern/ledenvoordeel.js",
           "server/kern/reservering/capaciteit.js",
           "server/kern/tijdzone-format.js",
           "server/kern/tijdzone-instant.js",
           "server/kern/tijdzone.js",
-          "server/kern/util.js"
+          "server/kern/util.js",
+          "server/kern/vormen.js",
+          "server/kern/werkvormen-voorstel.js"
         ],
-        "kernelDependenciesOmitted": 0,
+        "kernelDependenciesOmitted": 1,
         "screens": [
           "public/apps/bestellen.html",
           "public/apps/gast.html"
@@ -17443,11 +17521,11 @@
         "/api/partner"
       ],
       "behaviourEvidence": {
-        "routeCount": 1085,
+        "routeCount": 1089,
         "mutationRoutes": 1084,
         "declaredMutationSemantics": 397,
-        "sourceFileCount": 211,
-        "kernelDependencyCount": 277,
+        "sourceFileCount": 212,
+        "kernelDependencyCount": 280,
         "screenCount": 41,
         "sourceFiles": [
           "server/opzet/aanwezigheidsroutes.js",
@@ -17464,10 +17542,10 @@
           "server/routes/gemeente.js",
           "server/routes/ghost.js",
           "server/routes/home.js",
-          "server/routes/journalistiek.js",
-          "server/routes/kantoorpakket-formaten.js"
+          "server/routes/inrichting.js",
+          "server/routes/journalistiek.js"
         ],
-        "sourceFilesOmitted": 195,
+        "sourceFilesOmitted": 196,
         "kernelDependencies": [
           "server/kern/aanmeldingen/abonnementsaanbod-intrekken.js",
           "server/kern/aanmeldingen/abonnementsaanbod-ontvangst.js",
@@ -17494,7 +17572,7 @@
           "server/kern/bedrijfscontrole-catalogus.js",
           "server/kern/bedrijfscontrole.js"
         ],
-        "kernelDependenciesOmitted": 253,
+        "kernelDependenciesOmitted": 256,
         "screens": [
           "public/apps/belastingkantoor.html",
           "public/apps/chauffeur.html",
@@ -17949,7 +18027,7 @@
         "mutationRoutes": 11,
         "declaredMutationSemantics": 1,
         "sourceFileCount": 3,
-        "kernelDependencyCount": 5,
+        "kernelDependencyCount": 6,
         "screenCount": 0,
         "sourceFiles": [
           "server/routes/supplier/events/catering.js",
@@ -17959,6 +18037,7 @@
         "sourceFilesOmitted": 0,
         "kernelDependencies": [
           "server/kern/context.js",
+          "server/kern/demostand.js",
           "server/kern/tijdzone-format.js",
           "server/kern/tijdzone-instant.js",
           "server/kern/tijdzone.js",
@@ -17972,6 +18051,7 @@
           "booking",
           "transaction",
           "failure",
+          "version",
           "event",
           "ai"
         ]
@@ -18499,7 +18579,7 @@
         "mutationRoutes": 694,
         "declaredMutationSemantics": 430,
         "sourceFileCount": 120,
-        "kernelDependencyCount": 213,
+        "kernelDependencyCount": 214,
         "screenCount": 22,
         "sourceFiles": [
           "server/routes/atelierweb.js",
@@ -18546,7 +18626,7 @@
           "server/kern/appgids-data/deel3.js",
           "server/kern/appgids-data/deel4.js"
         ],
-        "kernelDependenciesOmitted": 189,
+        "kernelDependenciesOmitted": 190,
         "screens": [
           "public/apps/backoffice.html",
           "public/apps/boardroom.html",
@@ -18755,11 +18835,11 @@
         "/api/foundation"
       ],
       "behaviourEvidence": {
-        "routeCount": 402,
+        "routeCount": 439,
         "mutationRoutes": 374,
         "declaredMutationSemantics": 175,
-        "sourceFileCount": 95,
-        "kernelDependencyCount": 155,
+        "sourceFileCount": 109,
+        "kernelDependencyCount": 166,
         "screenCount": 26,
         "sourceFiles": [
           "server/foundation.js",
@@ -18779,7 +18859,7 @@
           "server/foundation/gezinsuitnodiging.js",
           "server/foundation/gezondheidstoestemming.js"
         ],
-        "sourceFilesOmitted": 79,
+        "sourceFilesOmitted": 93,
         "kernelDependencies": [
           "server/kern/agenda-ics.js",
           "server/kern/agenda-idempotentie.js",
@@ -18806,7 +18886,7 @@
           "server/kern/command/sensorstilte-koppelingen.js",
           "server/kern/command/sensorstilte.js"
         ],
-        "kernelDependenciesOmitted": 131,
+        "kernelDependenciesOmitted": 142,
         "screens": [
           "public/apps/app.html",
           "public/apps/foundation/babyboek.html",
@@ -18901,15 +18981,16 @@
         "/api/foundation/school"
       ],
       "behaviourEvidence": {
-        "routeCount": 249,
+        "routeCount": 286,
         "mutationRoutes": 248,
         "declaredMutationSemantics": 124,
-        "sourceFileCount": 68,
-        "kernelDependencyCount": 135,
+        "sourceFileCount": 82,
+        "kernelDependencyCount": 146,
         "screenCount": 0,
         "sourceFiles": [
           "server/school/aandacht.js",
           "server/school/aanwezigheid.js",
+          "server/school/ai-concept.js",
           "server/school/analyse-signalen.js",
           "server/school/analyse.js",
           "server/school/beheer.js",
@@ -18922,10 +19003,9 @@
           "server/school/dag.js",
           "server/school/denkfout.js",
           "server/school/directie.js",
-          "server/school/dossier.js",
-          "server/school/excursie.js"
+          "server/school/dossier.js"
         ],
-        "sourceFilesOmitted": 52,
+        "sourceFilesOmitted": 66,
         "kernelDependencies": [
           "server/kern/ai/contextpakket.js",
           "server/kern/auditboek/sleutels.js",
@@ -18952,7 +19032,7 @@
           "server/kern/commercie/tegoed/plafond.js",
           "server/kern/commercie/tegoed/rij.js"
         ],
-        "kernelDependenciesOmitted": 111,
+        "kernelDependenciesOmitted": 122,
         "screens": [],
         "screensOmitted": 0,
         "signals": [
@@ -19139,11 +19219,11 @@
         "/api/werk-leverancier"
       ],
       "behaviourEvidence": {
-        "routeCount": 163,
+        "routeCount": 164,
         "mutationRoutes": 163,
         "declaredMutationSemantics": 96,
-        "sourceFileCount": 62,
-        "kernelDependencyCount": 194,
+        "sourceFileCount": 63,
+        "kernelDependencyCount": 195,
         "screenCount": 1,
         "sourceFiles": [
           "server/bedrijf/aansluiting.js",
@@ -19163,7 +19243,7 @@
           "server/bedrijf/gezondheid.js",
           "server/bedrijf/handeling.js"
         ],
-        "sourceFilesOmitted": 46,
+        "sourceFilesOmitted": 47,
         "kernelDependencies": [
           "server/bedrijf/aansluiting.js",
           "server/bedrijf/bedrijfsprofiel.js",
@@ -19190,7 +19270,7 @@
           "server/bedrijf/gebeurtenis-veld.js",
           "server/bedrijf/gebeurtenis-zicht.js"
         ],
-        "kernelDependenciesOmitted": 170,
+        "kernelDependenciesOmitted": 171,
         "screens": [
           "public/apps/werk.html"
         ],
@@ -21176,7 +21256,7 @@
         "mutationRoutes": 97,
         "declaredMutationSemantics": 44,
         "sourceFileCount": 5,
-        "kernelDependencyCount": 1,
+        "kernelDependencyCount": 3,
         "screenCount": 5,
         "sourceFiles": [
           "server/routes/member/overheid.js",
@@ -21187,6 +21267,8 @@
         ],
         "sourceFilesOmitted": 0,
         "kernelDependencies": [
+          "server/kern/demostand.js",
+          "server/kern/loketaansluiting.js",
           "server/kern/onvervreemdbaar.js"
         ],
         "kernelDependenciesOmitted": 0,
@@ -21202,6 +21284,7 @@
           "decision",
           "transaction",
           "failure",
+          "version",
           "ai"
         ]
       },
@@ -21287,7 +21370,7 @@
         "mutationRoutes": 23,
         "declaredMutationSemantics": 14,
         "sourceFileCount": 2,
-        "kernelDependencyCount": 1,
+        "kernelDependencyCount": 3,
         "screenCount": 3,
         "sourceFiles": [
           "server/routes/gemeente.js",
@@ -21295,6 +21378,8 @@
         ],
         "sourceFilesOmitted": 0,
         "kernelDependencies": [
+          "server/kern/demostand.js",
+          "server/kern/loketaansluiting.js",
           "server/kern/onvervreemdbaar.js"
         ],
         "kernelDependenciesOmitted": 0,
@@ -21307,6 +21392,7 @@
         "signals": [
           "decision",
           "transaction",
+          "version",
           "ai"
         ]
       },
@@ -22460,7 +22546,7 @@
         "/api/library"
       ],
       "behaviourEvidence": {
-        "routeCount": 42,
+        "routeCount": 43,
         "mutationRoutes": 42,
         "declaredMutationSemantics": 42,
         "sourceFileCount": 1,
@@ -24808,7 +24894,7 @@
         "/api/leerstof"
       ],
       "behaviourEvidence": {
-        "routeCount": 13,
+        "routeCount": 15,
         "mutationRoutes": 13,
         "declaredMutationSemantics": 5,
         "sourceFileCount": 2,
@@ -29244,7 +29330,7 @@
         "mutationRoutes": 23,
         "declaredMutationSemantics": 13,
         "sourceFileCount": 5,
-        "kernelDependencyCount": 374,
+        "kernelDependencyCount": 377,
         "screenCount": 4,
         "sourceFiles": [
           "server/routes/ik-workspace-continuity.js",
@@ -29280,7 +29366,7 @@
           "server/kern/ai/contextpakket.js",
           "server/kern/ai/demoantwoorden.js"
         ],
-        "kernelDependenciesOmitted": 350,
+        "kernelDependenciesOmitted": 353,
         "screens": [
           "public/apps/app.html",
           "public/apps/geld.html",
@@ -33730,11 +33816,11 @@
         "/api/rtf/leerling"
       ],
       "behaviourEvidence": {
-        "routeCount": 18,
+        "routeCount": 20,
         "mutationRoutes": 18,
         "declaredMutationSemantics": 0,
         "sourceFileCount": 1,
-        "kernelDependencyCount": 60,
+        "kernelDependencyCount": 65,
         "screenCount": 3,
         "sourceFiles": [
           "server/routes/rtfleerling.js"
@@ -33749,6 +33835,7 @@
           "server/kern/leerstof-data/geschiedenis.js",
           "server/kern/leerstof-data/natuur-middenbouw.js",
           "server/kern/leerstof-data/natuur.js",
+          "server/kern/leerstof-data/officieel-koppeling.js",
           "server/kern/leerstof-data/rekenen-aanpak.js",
           "server/kern/leerstof-data/rekenen-denken-g78.js",
           "server/kern/leerstof-data/rekenen-denken.js",
@@ -33763,10 +33850,9 @@
           "server/kern/leerstof-data/taal-g56.js",
           "server/kern/leerstof-data/taal-g78.js",
           "server/kern/leerstof-data/taal-gebruik.js",
-          "server/kern/leerstof-data/taal-maken-g78.js",
-          "server/kern/leerstof-data/taal-maken.js"
+          "server/kern/leerstof-data/taal-maken-g78.js"
         ],
-        "kernelDependenciesOmitted": 36,
+        "kernelDependenciesOmitted": 41,
         "screens": [
           "public/apps/foundation/index.html",
           "public/apps/foundation/leerpaspoort.html",
@@ -33776,6 +33862,7 @@
         "signals": [
           "decision",
           "feedback",
+          "booking",
           "transaction",
           "failure",
           "version",

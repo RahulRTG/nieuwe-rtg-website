@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-29T22:36:04.698Z",
-  "commit": "6febb80d",
+  "op": "2026-12-30T05:28:40.662Z",
+  "commit": "53768c57",
   "boomVuil": false,
   "boomAnders": 1,
   "instrument": "scripts/refundmigratie.js",
@@ -746,13 +746,13 @@
  "onbekend": [],
  "verdwenen": [],
  "telling": {
-  "bestanden": 70,
-  "verklaard": 62,
+  "bestanden": 69,
+  "verklaard": 61,
   "onbekend": 0,
   "verdwenen": 0,
-  "server": 54,
+  "server": 53,
   "scherm": 8,
-  "scherp": 59,
+  "scherp": 58,
   "ruim": 3
  }
 }

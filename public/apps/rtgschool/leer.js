@@ -142,7 +142,7 @@
   var UITLEGNAAM = { eenvoudig: 'Eenvoudiger', stap: 'Stap voor stap', visueel: 'Voor je zien',
     praktijk: 'Uit het echte leven', verhaal: 'Als verhaal', analogie: 'Vergelijking', hoger: 'Een stap verder' };
 
-  async function toonLes(doelId) {
+  async function toonLes(doelId, binnenkomst) {
     try {
       var d = await api('/api/leerstof/les', { doel: doelId });
       var k = document.getElementById('lesKaart');
@@ -186,7 +186,9 @@
       Array.prototype.forEach.call(document.querySelectorAll('[data-naar]'), function (b) {
         b.addEventListener('click', function () { toonLes(b.dataset.naar); });
       });
-      k.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      /* Binnenkomen op een les is een sprong, zoals een anker: glijden begint op een plek die
+         tijdens het laden nog verschuift, en komt dan naast de les uit. */
+      k.scrollIntoView(binnenkomst ? { block: 'start' } : { behavior: 'smooth', block: 'nearest' });
     } catch (e) { meld(e.message); }
   }
 
@@ -343,6 +345,20 @@
     };
   });
 
+  /* De stand staat op body (shared/rtg-world-desktop.js); in een frame komt er geen schil. */
+  function schilKlaar() {
+    var b = document.body;
+    function staat() {
+      return window.self !== window.top || new URLSearchParams(location.search).get('embed') === '1' ||
+        b.dataset.rtgLayout !== 'standard' || /^(ready|error)$/.test(b.dataset.rtgDesktopState || '');
+    }
+    return new Promise(function (klaar) {
+      if (staat()) return klaar();
+      var o = new MutationObserver(function () { if (staat()) { o.disconnect(); klaar(); } });
+      o.observe(b, { attributes: true, attributeFilter: ['data-rtg-desktop-state', 'data-rtg-layout'] });
+    });
+  }
+
   async function start() {
     try {
       LADDER = await api('/api/onderwijs/ladder');
@@ -386,7 +402,9 @@
     /* Vanuit de schoolbibliotheek kom je binnen op een les; de server bepaalt of
        die bij je leeftijd hoort. */
     var gevraagd = new URLSearchParams(location.search).get('doel');
-    if (gevraagd) toonLes(gevraagd);
+    /* Pas als de schil gebouwd is: die wisselt wat er schuift (body wordt venster), en een
+       sprong van daarvoor is dan verloren. De les staat dan buiten beeld. */
+    if (gevraagd) schilKlaar().then(function () { toonLes(gevraagd, true); });
     if (window.RTGSchoolMeer) RTGSchoolMeer.start();
   }
 

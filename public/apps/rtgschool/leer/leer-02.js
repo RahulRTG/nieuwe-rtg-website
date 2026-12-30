@@ -66,7 +66,7 @@
   var UITLEGNAAM = { eenvoudig: 'Eenvoudiger', stap: 'Stap voor stap', visueel: 'Voor je zien',
     praktijk: 'Uit het echte leven', verhaal: 'Als verhaal', analogie: 'Vergelijking', hoger: 'Een stap verder' };
 
-  async function toonLes(doelId) {
+  async function toonLes(doelId, binnenkomst) {
     try {
       var d = await api('/api/leerstof/les', { doel: doelId });
       var k = document.getElementById('lesKaart');
@@ -110,7 +110,9 @@
       Array.prototype.forEach.call(document.querySelectorAll('[data-naar]'), function (b) {
         b.addEventListener('click', function () { toonLes(b.dataset.naar); });
       });
-      k.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      /* Binnenkomen op een les is een sprong, zoals een anker: glijden begint op een plek die
+         tijdens het laden nog verschuift, en komt dan naast de les uit. */
+      k.scrollIntoView(binnenkomst ? { block: 'start' } : { behavior: 'smooth', block: 'nearest' });
     } catch (e) { meld(e.message); }
   }
 

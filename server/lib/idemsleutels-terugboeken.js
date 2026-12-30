@@ -15,6 +15,9 @@ const SLEUTELS = {
   'POST /api/office/pay/factuurcorrectie/opties': { nietIdempotent: true, waarom: vers },
   'POST /api/office/asset/fees/opties': { nietIdempotent: true, waarom: vers },
   'POST /api/office/pay/factuurcorrectie/zoek': { leest: true },
+  // een RTG-factuur aan een zaak afboeken (routes/kantoren/rtgfactuur.js)
+  'POST /api/office/pay/rtgfactuur/open': { leest: true },
+  'POST /api/office/pay/rtgfactuur': { nietIdempotent: true, waarom: 'een herhaling vindt een factuur die al is afgeboekt en zegt dat (herhaald: true); er komt geen tweede regel' },
   'POST /api/office/rahul': { leest: true },
   'POST /api/supplier/care/terugbetaal': { nietIdempotent: true, waarom: toestand }
 };

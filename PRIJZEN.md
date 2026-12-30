@@ -2088,3 +2088,10 @@ zonder btw (€ 6,05 met 21%). Het bedrag staat in `kern/commercie/tarieven.js` 
 bevestigt het, en de factuur ontstaat samen met de handtekening
 (`kern/payroll/vervangtekenaar.js`). Voor een zaak buiten Nederland zonder vastgestelde btw
 kan RTG niet tekenen; dan blijven de eigenaar en de accountant over.
+
+**De factuur wordt met de hand voldaan geboekt (30 december 2026).** RTG is hier zelf de
+verkoper, dus het kantoor ziet het geld binnenkomen en boekt af in RTG Geldherstel
+(`apps/kantoor-geld.html`, `kern/facturatie/kantoorontvangst.js`): op naam, met datum en
+kenmerk van het bankafschrift en een reden, langs de afwikkeling die elke factuur heeft. Wie
+zelf bij de zaak werkt boekt haar factuur niet af. Een vergissing krijgt een tegenregel; er
+wordt niets gewist en er gaat geen geld weg. De zaak krijgt bericht.

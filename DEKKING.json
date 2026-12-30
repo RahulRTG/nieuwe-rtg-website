@@ -1,10 +1,10 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2026-12-30T05:43:01.871Z",
-    "commit": "584c8d4d8021beae9be8b14bd383314e6ac5de5e",
+    "op": "2026-12-30T08:18:18.264Z",
+    "commit": "828b68057ae7b9bb483223a8cc52f4eef9ded7a0",
     "broncommit": null,
-    "routesToen": 5859
+    "routesToen": 5867
   },
   "herkomst": {
     "soort": "geimporteerde-waarnemingsunie",
@@ -13,13 +13,13 @@
     "bestanden": [
       {
         "pad": "dekking-bestaand.lijst",
-        "bytes": 190407,
-        "sha256": "3ddd992775c2afc37b28601e502f8f493d3811da9162ac5a44a9811b073a753f"
+        "bytes": 190432,
+        "sha256": "1be1f6f67efabbfe2cad0b424ddd7f0a0f5136457d15c8593fa85b778f51be4d"
       },
       {
-        "pad": "dekking-werkos.lijst",
-        "bytes": 34636,
-        "sha256": "0b51de9d9811155eb84f46cd97e6f1f060d3efff00e921fe40e3b93871379be9"
+        "pad": "dekking-commissie.lijst",
+        "bytes": 48516,
+        "sha256": "808a565e25fd3c0b7f2734595a78b1d120c2f17fcec08d48943c6864dd889976"
       }
     ],
     "suiteStatus": null
@@ -2687,6 +2687,9 @@
     "POST /api/office/commercie/ronde",
     "POST /api/office/commercie/zaakabonnement/zet",
     "POST /api/office/commercie/zaakabonnementen",
+    "POST /api/office/commissie",
+    "POST /api/office/commissie/besluit",
+    "POST /api/office/commissie/btw",
     "POST /api/office/concierge",
     "POST /api/office/concierge/voortgang",
     "POST /api/office/connect/afrekening",
@@ -3567,6 +3570,7 @@
     "POST /api/reisbureau/keten/akkoord",
     "POST /api/reisbureau/keten/betaal",
     "POST /api/reisbureau/keten/nazorg",
+    "POST /api/reisbureau/keten/nazorg/akkoord",
     "POST /api/reisbureau/keten/programma/feedback",
     "POST /api/reisbureau/keten/start",
     "POST /api/reisbureau/mijn",
@@ -5153,6 +5157,7 @@
     "POST /api/supplier/reisbureau/keten/nazorg/antwoord",
     "POST /api/supplier/reisbureau/keten/offerte",
     "POST /api/supplier/reisbureau/keten/programma/evaluatie",
+    "POST /api/supplier/reisbureau/keten/teruggave",
     "POST /api/supplier/reisbureau/opdracht/besluit",
     "POST /api/supplier/reisbureau/opdrachten",
     "POST /api/supplier/reispolis",
@@ -5384,6 +5389,9 @@
     "POST /api/supplier/verkoop/auto/weg",
     "POST /api/supplier/verkoop/deal",
     "POST /api/supplier/verkoop/overzicht",
+    "POST /api/supplier/verkoopafspraak",
+    "POST /api/supplier/verkoopafspraak/aanvaard",
+    "POST /api/supplier/verkoopafspraak/factuurgegevens",
     "POST /api/supplier/verkoopweg/lijst",
     "POST /api/supplier/verkoopweg/publiceer",
     "POST /api/supplier/verkoopweg/wis",

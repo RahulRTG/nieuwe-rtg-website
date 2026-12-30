@@ -3,8 +3,8 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-30",
-  "commit": "1292bf69",
-  "seconden": 8,
+  "commit": "83efe3ba",
+  "seconden": 8.8,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -9060,7 +9060,7 @@
   "nietGelezen": 344,
   "waarvanBundeldeel": 344,
   "waarvanParsefout": 0,
-  "symbolen": 34672,
+  "symbolen": 34674,
   "bestandenMetUitvoer": 5868,
   "uitvoerMetNamen": 2661,
   "uitvoerOnvolledig": 13,
@@ -10187,7 +10187,7 @@
   {
    "bestand": "public/apps/rtgschool/leer/leer-04.js",
    "reden": "bundeldeel: begint middenin een programma en is pas samengevoegd te lezen (scripts/bundel.js)",
-   "melding": "parsefout regel 81: onverwacht token bij \"}\""
+   "melding": "parsefout regel 97: onverwacht token bij \"}\""
   },
   {
    "bestand": "public/apps/schoolpartner/app/app-01.js",
@@ -308941,49 +308941,61 @@
     {
      "naam": "vraagToon",
      "soort": "functie",
-     "lijn": 194,
+     "lijn": 196,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "toonDag",
      "soort": "functie",
-     "lijn": 217,
+     "lijn": 219,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "toonHerhalingen",
      "soort": "functie",
-     "lijn": 250,
+     "lijn": 252,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "herhaalStart",
      "soort": "functie",
-     "lijn": 271,
+     "lijn": 273,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "oefenStart",
      "soort": "functie",
-     "lijn": 282,
+     "lijn": 284,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "oefenAntwoord",
      "soort": "functie",
-     "lijn": 293,
+     "lijn": 295,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "laadPaspoort",
      "soort": "functie",
-     "lijn": 322,
+     "lijn": 324,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "schilKlaar",
+     "soort": "functie",
+     "lijn": 349,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "staat",
+     "soort": "functie",
+     "lijn": 351,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "start",
      "soort": "functie",
-     "lijn": 346,
+     "lijn": 362,
      "geexporteerd": "onbekend"
     }
    ],
@@ -309154,25 +309166,25 @@
     {
      "naam": "vraag",
      "soort": "functie",
-     "lijn": 42,
+     "lijn": 47,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "klaar",
      "soort": "functie",
-     "lijn": 54,
+     "lijn": 59,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "start",
      "soort": "functie",
-     "lijn": 64,
+     "lijn": 69,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "antwoord",
      "soort": "functie",
-     "lijn": 67,
+     "lijn": 72,
      "geexporteerd": "onbekend"
     }
    ],

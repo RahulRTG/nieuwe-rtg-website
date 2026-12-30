@@ -627,6 +627,8 @@ const EIGEN_MODULE = new Map([
   ['werkos-sessiegrens.test.js', ['server/bedrijf/praktijk-delen.js']],
   ['werkos-rollengrens.test.js', ['server/bedrijf/rollen.js']],
   ['werkkeuzes.test.js', ['server/bedrijf/keuzes.js']],
+  /* De weergavekeuze leeft in de browser: een liegende API raakt haar niet. */
+  ['ds-weergave.e2e.js', ['public/ds/shell.js', 'public/ds/edge-voet.js']],
   ['werkhandelingen.e2e.js', ['public/apps/werk/kiezers.js', 'public/apps/werk/antwoorden.js']],
   // Bouwt de keten zaak <- onderneming <- entiteit <- werkruimte langs de echte
   // routes en vraagt daarna wat de afdelingen van de zaak uit Werk OS zien. Het

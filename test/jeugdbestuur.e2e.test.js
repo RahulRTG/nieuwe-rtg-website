@@ -113,11 +113,16 @@ test('5. een voogdijbesluit staat op naam, en de gedeelde kantoorcode is geen na
   const kaal = await fetch(BASE + '/api/office/voogdij/besluit', { method: 'POST',
     headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ client: jongereCode, akkoord: true }) });
   assert.ok(kaal.status === 401 || kaal.status === 403, 'zonder kantoorsessie komt er niemand bij');
+  const stapel = await fetch(BASE + '/api/office/voogdij/open', { method: 'POST' });
+  assert.ok(stapel.status === 401 || stapel.status === 403, 'ook de stapel met kinderen is dicht zonder kantoorsessie');
 });
 
 test('6. na het besluit van een mens van RTG kan er wel worden voorgesteld, met twee handtekeningen', async () => {
+  const wacht = async () => (await post('/api/office/voogdij/open', {}, office)).body.open.filter(x => x.client === jongereCode);
+  assert.equal((await wacht()).length, 1, 'de aanvaarde voogdij staat op de stapel van het kantoor');
   const b = await post('/api/office/voogdij/besluit', { client: jongereCode, akkoord: true }, office);
   assert.equal(b.status, 200, JSON.stringify(b.body).slice(0, 200));
+  assert.equal((await wacht()).length, 0, 'na het besluit is hij van de stapel');
 
   const v = await post('/api/vertegenwoordiging/voorstel', { client: jongereCode,
     hoedanigheid: 'zaakwaarnemer', bevoegdheden: ['aanbod.ontvangen'], tot: TOT }, agent);

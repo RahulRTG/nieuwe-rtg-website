@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-12-30T12:22:21.183Z",
-    "commit": "b68b6f1d8",
+    "op": "2026-12-30T14:26:12.704Z",
+    "commit": "27681a5d7",
     "boomVuil": false,
-    "boomAnders": 0,
+    "boomAnders": 13,
     "instrument": "scripts/doorbelasting.js",
-    "node": "v22.24.0"
+    "node": "v24.24.0"
   },
   "graad": "gemeten",
   "wat": "of de doorbelasting van RTG aantoonbaar te classificeren is: per vorm en per euro",
@@ -21,11 +21,11 @@
   ],
   "regel": "onbekend is een uitkomst en nooit een aanname: een bedrag zonder aantoonbare herkomst wordt niet naar rtgEigen of derdePartij geduwd, want beide fouten zijn onzichtbaar en komen allebei iemand goed uit",
   "vorm": {
-    "vormenTotaal": 2409,
-    "geldvormen": 324,
-    "volgbaar": 94,
+    "vormenTotaal": 2422,
+    "geldvormen": 325,
+    "volgbaar": 95,
     "perHerkomstveld": {
-      "bron": 66,
+      "bron": 67,
       "herkomst": 8,
       "provider": 2,
       "aanbieder": 19,
@@ -59,6 +59,7 @@
       "server/kern/eten/orderbeeld-legacy.js",
       "server/kern/eten/orderbeeld-rekening.js",
       "server/kern/facturatie/posten.js",
+      "server/kern/factuurcorrectie/keur.js",
       "server/kern/groothandel/assortiment.js",
       "server/kern/horeca/bon-maak.js",
       "server/kern/horeca/bon-migratie.js",
@@ -147,7 +148,7 @@
         "volgbaar": 0
       },
       "server/kern/assets": {
-        "geldvormen": 4,
+        "geldvormen": 5,
         "volgbaar": 0
       },
       "server/kern/autoverkoop": {
@@ -232,6 +233,10 @@
       },
       "server/kern/facturatie": {
         "geldvormen": 5,
+        "volgbaar": 1
+      },
+      "server/kern/factuurcorrectie": {
+        "geldvormen": 1,
         "volgbaar": 1
       },
       "server/kern/festival": {
@@ -391,7 +396,7 @@
         "volgbaar": 0
       },
       "server/kern/podium": {
-        "geldvormen": 6,
+        "geldvormen": 5,
         "volgbaar": 0
       },
       "server/kern/rechterhand": {
@@ -732,10 +737,41 @@
     "grens": "Dit is de NORM en geen waarneming: deze wereld is verzonnen en deterministisch. Hij bewijst dat de machine niet gaat raden, en zegt NIETS over wat RTG werkelijk verdient. Dat staat in B2, en die twee worden nooit opgeteld. Dat geldt ook voor de dekkingsgetallen hierboven: een zaadwereld bewijst dat de rekenmachine werkt, productie vertelt hoeveel van de werkelijkheid zij begrijpt."
   },
   "euros": {
-    "noemerCenten": 0,
-    "rijen": 0,
-    "perKlasse": null,
-    "waaromGeen": "er is geen server/data/store.db -- deze meter verzint geen bedragen"
+    "noemerCenten": 24,
+    "rijen": 1,
+    "perKlasse": {
+      "rtgEigen": {
+        "rijen": 0,
+        "centen": 0
+      },
+      "derdePartij": {
+        "rijen": 0,
+        "centen": 0
+      },
+      "belasting": {
+        "rijen": 0,
+        "centen": 0
+      },
+      "fee": {
+        "rijen": 0,
+        "centen": 0
+      },
+      "kortingRefund": {
+        "rijen": 0,
+        "centen": 0
+      },
+      "onbekend": {
+        "rijen": 1,
+        "centen": 24
+      }
+    },
+    "redenen": [
+      {
+        "reden": "onbekend: wel een bedrag (totaal), geen herkomstveld -- niet te volgen",
+        "rijen": 1
+      }
+    ],
+    "waaromGeen": null
   },
   "euroDekkingProductie": {
     "status": "GEEN_NOEMER",
@@ -743,16 +779,15 @@
     "verklaardEuro": null,
     "totaalEuro": null,
     "verklaardCenten": 0,
-    "noemerCenten": 0,
+    "noemerCenten": 24,
     "kanoniekeRijen": 0,
-    "bedragrijen": 0,
+    "bedragrijen": 1,
     "ontbreekt": {},
     "beletsels": [
-      "er is geen server/data/store.db -- deze meter verzint geen bedragen",
       "de bedragen in de opslag dragen geen valuta, dus deze noemer is niet aantoonbaar in euro; kern/waarde/dekking.js weigert om die reden ook een totaal over meerdere munten",
       "niemand heeft verklaard of deze opslag productie of een ontwikkelomgeving is (RTG_ECONOMIE_WERELD is niet gezet). Een dekkingscijfer zonder die verklaring leest als productie, en zaaddata is uiterlijk niet van echte handel te onderscheiden."
     ],
-    "reden": "er is geen server/data/store.db -- deze meter verzint geen bedragen",
+    "reden": "de bedragen in de opslag dragen geen valuta, dus deze noemer is niet aantoonbaar in euro; kern/waarde/dekking.js weigert om die reden ook een totaal over meerdere munten",
     "grens": "De noemer is ELK bedrag dat deze meter in de opslag vindt, niet alleen de rijen die de economische keten dragen -- anders meldt zes goede rijen naast tienduizend losse bedragen 100%. De teller is de STRENGE: bedrag, herkomst, eigenaar, tegenpartij, bron en classificatie moeten er alle zes staan. Dit getal wordt nooit vergeleken met de vormdekking uit A (die telt vormen) en nooit met de dekking uit B1 (die rekent over een fixture)."
   }
 }

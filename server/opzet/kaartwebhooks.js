@@ -7,6 +7,7 @@ const { alsAanbieder } = require('../kern/dienstidentiteit');
 module.exports = function hangKaartWebhooks({ app, express, db, save, log, betaal,
   betaalWaarheid, webhookRem, webhookPoort, settleFactuur, opdrachtenVan }) {
   const payout = require('./kaartpayout')(opdrachtenVan, log);
+  const terugboeking = require('./kaartterugboeking')(betaalWaarheid);
 
   async function settleWachtend(p, hoe) {
     if (!p || !p.id) return;
@@ -76,7 +77,7 @@ module.exports = function hangKaartWebhooks({ app, express, db, save, log, betaa
             providerRefundId: p.id, referentie: p.metadata && p.metadata.referentie,
             centen: Math.round(Number(p.amount) || 0), valuta: p.currency,
             gelukt: String(p.status).toLowerCase() === 'succeeded' });
-        }
+        } else await terugboeking.stripe(evt, soort, p);
         await payout(evt, p);
         log.info('betaal-webhook', { type: soort || 'onbekend', id: evt && evt.id });
         return res.json({ ok: true });
@@ -157,7 +158,7 @@ module.exports = function hangKaartWebhooks({ app, express, db, save, log, betaa
               providerPaymentId: item.originalReference, providerRefundId: item.pspReference,
               referentie: item.merchantReference, centen: bedrag, valuta,
               gelukt: soort === 'REFUND' && gelukt });
-          }
+          } else await terugboeking.adyen(item, { eventId, soort, bedrag, valuta });
           log.info('adyen-webhook verwerkt', { pspReference: item.pspReference,
             eventCode: soort, success: gelukt });
         }

@@ -2,6 +2,7 @@
    Krijgt de gedeelde context een keer bij het opstarten vanuit
    routes/member/voertuigen.js. */
 const { coord } = require('../../../kern/util');
+const voordeel = require('../../../kern/ledenvoordeel');
 module.exports = (vctx) => {
   const { app, auth, crypto, db, eisAccount, express, findSupplier, geborenVan, leeftijdVan, liveCodename, notifySupplier, save, schoon, sseToOffice, sseToSupplier, salonZichtbaar, ontmoetZet, ontmoetPos, ontmoetKies, ontmoetTeken, ontmoetHier, ontmoetStop, ontmoetSignaalKantoor, ontmoetMijnState, zorgVoor, zorgMee, zorgContact, media, openLijn, gegevensStop } = vctx;
   const { boekingMetRef, boekingenVanZaak, boekingenVoegToe } = vctx.transactiesLid;
@@ -22,7 +23,8 @@ app.post('/api/charter/aanbod', auth, (req, res) => {
   const partners = db.data.suppliers
     .filter(s => s.type === 'charter' && (s.boten || []).some(v => v.actief !== false) && salonZichtbaar(s))
     .map(s => ({ code: s.code, name: s.name, city: s.city, loc: s.loc || null,
-      boten: (s.boten || []).filter(v => v.actief !== false).slice(0, 40) }));
+      boten: voordeel.aanbodVoorLid(s, voordeel.aanbodVoorLid(s,
+        (s.boten || []).filter(v => v.actief !== false).slice(0, 40), 'dagprijs'), 'skipperPrijsPerDag') }));
   res.json({ partners });
 });
 
@@ -56,7 +58,6 @@ app.post('/api/charter/boek', auth, (req, res) => {
     b.van < tot && van < b.tot);
   if (bezet) return res.status(409).json({ error: boot.naam + ' is in (een deel van) deze periode al gecharterd.' });
   const codename = liveCodename(req.session);
-  const skipperKosten = metSkipper ? (boot.skipperPrijsPerDag || 0) * dagen : 0;
   const charter = {
     ref: 'RTG-C-' + crypto.randomBytes(3).toString('hex').toUpperCase(),
     kind: 'charter', supplierCode: s.code, supplierName: s.name,
@@ -66,7 +67,7 @@ app.post('/api/charter/boek', auth, (req, res) => {
     van, tot, dagen, gasten, metSkipper, skipperNaam: null,
     zorg: zorgMee(req.session.key, { zaak: s.code, reden: 'zorgprofiel meegegeven bij een charter' }),
     service: { id: boot.id, name: boot.naam + ', ' + dagen + ' dag(en)' + (metSkipper ? ' met schipper' : ' bareboat'), soort: 'charter' },
-    price: (boot.dagprijs || 0) * dagen + skipperKosten,
+    ...voordeel.regel(s, [boot.dagprijs, metSkipper ? boot.skipperPrijsPerDag : 0], dagen),
     wanneer: van,
     betaalMoment: 'vooraf', status: 'wacht-op-betaling', paid: false,
     sos: [], at: new Date().toISOString()

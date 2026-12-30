@@ -140,7 +140,7 @@ lijstprijs én van de bodem.
 |---|---|---|---|
 | Betaaldienst (RTG Pay, kassa) | € 0,10 + 1% per transactie | de zaak, direct verrekend | `kern/geldregie.js`, `kern/pay/kassa.js` |
 | Partnervergoeding over omzet | **0% — en dat is geen instelling** | niemand | `kern/commercie/vergoeding.js` |
-| RTG-ledenvoordeel per genre | 0–50%, RTG legt bij | het lid krijgt, RTG betaalt | `kern/commercie/subsidie.js` |
+| Ledenvoordeel per zaak | 0–50%, de zaak kiest zelf | het lid krijgt, de zaak betaalt | `kern/ledenvoordeel.js` |
 | Bijdrage partnerkanaal (gast) | max 5% over de **service**, nooit over de netto reissom | de partner | `kern/onderneming/regie.js` |
 | Partner-entree | **geen** — een partnerplek hoort bij een zakelijk abonnement | — | `kern/commercie/capaciteiten.js` |
 | AI boven het inbegrepen tegoed | een bundel, na een keuze vooraf | het lid of de zaak | `kern/commercie/tegoed.js` |
@@ -223,28 +223,26 @@ dan worden de kosten stilzwijgend nul in plaats van dat de transactie het meldt.
 staat nu zichtbaar op HERKANSING in `kostenOpen`, maar er is niemand die hem
 oppakt — dat blijft mensenwerk tot die ronde er is.
 
-### 4.4 ~~Het ledenvoordeel wordt getoond maar door niemand betaald~~ — GESLOTEN
+### 4.4 Het ledenvoordeel is van de zaak — BESLUIT van 29 december 2026
 
-*Opgelost op de rekenkant: alle vier de bedragen worden vastgelegd met de
-invariant `lid + RTG === bruto === zaak` (`kern/commercie/subsidie.js`), en
-`betaalRekeningVoor` rapporteert niet langer `subtotaal + fooi` als betaald
-bedrag terwijl er twee kortingen af waren. `test/commercie.test.js` 5–9, vijf
-mutaties, vijf raak. En sinds de commerciële ronde (`kern/commercie/ronde.js`)
-wordt die verplichting ook opgepakt: RTG boekt het bedrag naar de zaak, en een
-opbouw die onderweg is aangepast wordt afgekeurd in plaats van uitbetaald. Legde
-RTG het voordeel bij het afrekenen al bij, dan boekt de ronde niet nog eens. Wat er
-was:*
+Elke zaak kiest zelf of zij leden een korting geeft, en hoeveel (0–50%). Zonder
+keuze is er geen voordeel. De korting gaat van haar eigen prijs af; RTG legt
+niets bij en stelt nooit namens een zaak iets in. Alleen de manager zet het, in
+de zaak-app onder Beheer. Zo staat het ook in de partnervoorwaarden (art. 1).
 
-De belofte is *"RTG legt bij, dus de zaak houdt het volle bedrag"*
-(`kern/geldregie.js`). In de code wordt `regieKorting` alleen **geschreven en
-getoond** (`lidacties/betalen.js:41`, `lidacties/rekening.js:55`,
-`app-main-20.js:96`). Er is geen boeking die geld van RTG naar de zaak beweegt.
-In `betaalRekeningVoor` is het bedrag dat als betaald wordt gerapporteerd
-bovendien `subtotaal + fooi` — de korting gaat er aan geen van beide kanten af.
+**Het voordeel zit in de prijs en niet in de afrekening**
+(`server/kern/ledenvoordeel.js`): een bestelling, dienst, ticket, verhuur of rit
+wordt meteen tegen de ledenprijs aangemaakt, en de getoonde prijs komt uit
+dezelfde functie. Factuur, btw, omzet, punten en terugstorting lezen die prijs
+en hoeven niets van een korting te weten. Kamers, events, retailartikelen en de
+eigen kassa vallen erbuiten. `test/ledenvoordeel.test.js`.
 
-`test/geldregie.test.js` toets 3 dekt dit niet af: die controleert dat
-`order.total` 22 blijft en dat `regieKorting` 2,20 is — precies de twee velden
-die ook kloppen als er niets gebeurt.
+*Wat er was:* RTG zette een percentage per genre en legde dat bij het betalen bij
+(`kern/pay/zaakbetaling.js`, van `extern:treasury`). Dezelfde korting stond
+daarnaast nog eens als schuld klaar voor de commerciële ronde. Alleen omdat die
+rekening (`rtg:ledenvoordeel`) leeg was, is er nooit dubbel betaald. De ronde
+sluit oude rijen nu af zonder te boeken; een rij zonder zichtbare bijleg gaat
+naar een mens. De genreknop in de boardroom weigert met uitleg.
 
 ### 4.5 ~~Er is geen maand 13~~ — GESLOTEN
 
@@ -344,15 +342,19 @@ zijn. Een Lifestyle-lid buiten Nederland krijgt nu 21% Nederlandse btw.
 zaak erkent of betwist, het kantoor komt erbij als het vastloopt. Het bedrag ligt
 vast op het moment van melden — wie het bij het rechtzetten mag meegeven, kan een
 verschil van 3 euro voor 999 euro rechtzetten. Er wordt niets automatisch
-beoordeeld en niets automatisch overgemaakt; dat is een besluit, geen omissie.*
+beoordeeld en niets automatisch overgemaakt; dat is een besluit, geen omissie.
+Sinds 29 december 2026 hebben alle drie de kanten een scherm: het lid op zijn
+betaalde bestelling, de zaak op Home, het kantoor in de backoffice. Wat er betaald
+is komt van de bon en niet van het lid (`kern/commercie/prijsbon.js`), en erkent de
+zaak, dan gaat haar prijs op de kaart mee omlaag.*
 
-*Sinds 29 december 2026 is er ook een scherm voor: het lid meldt onder Ter
-plaatse vanaf zijn eigen betaalde bestelling (de betaalde prijs komt van de bon),
-de zaak reageert bij Facturen, en het kantoor beslist in de backoffice. Die keten
-is van scherm tot saldo gelopen in `test/prijsgarantie.e2e.js`, en dat legde twee
-fouten bloot: de melding droeg de sessiesleutel in plaats van de codenaam, en de
-ronde boekte uit een rekening die nergens werd gevuld. Het verschil komt nu uit de
-RTG-kas (`extern:treasury`), net als het ledenvoordeel. Wat er was:*
+**Besluit van de eigenaar, 29 december 2026: de zaak betaalt het verschil.** Zo stond
+het al in de partnervoorwaarden. De ronde boekt het van haar RTG Pay-saldo naar dat
+van het lid. Staat daar te weinig, dan wacht het lid en probeert elke ronde het
+opnieuw; RTG schiet niets voor. Wordt de bestelling intussen teruggestort, dan
+vervalt het verschil.
+
+*Wat er was:*
 
 Het plafond is echt gebouwd: de ledenprijs wordt server-side afgekapt op de
 publieke prijs, zowel bij het opslaan van de menukaart als bij het bestellen
@@ -924,7 +926,7 @@ planningsaannames; vóór verkoop toetsen aan offertes, capaciteit, vraag en met
 - Variabele AI/infrastructuur: €3 / €10 / €100 / €150 per betaald contract per
   maand. Acquisitie: €120 / €360 / €2.400 / €6.000 per gewonnen klant, verdeeld
   over twaalf maanden. RTG-gefinancierd ledenvoordeel: €2 / €5 / €25 / €100
-  per maand. Volgorde steeds RTG / Lite / Business / Lifestyle.
+  per maand (vervallen sinds 29 december 2026, par. 4.4; het model is niet herrekend). Volgorde steeds RTG / Lite / Business / Lifestyle.
 - Vaste organisatie: €35.125 per maand, inclusief ondernemersbeloning (€6.000),
   twee technische FTE (€14.000), kerninfrastructuur (€1.000), security/privacy/juridisch
   (€3.000), administratie (€1.500), verzekerings-/garantiepremies (€2.000),
@@ -1534,7 +1536,7 @@ echte fooien, terugbetaalbare borg en aantoonbare afzonderlijk doorbelaste
 verzendkosten. Geen productprijs naar een fictieve verzendpost verplaatsen.
 Een ingehouden borg is niet automatisch een nieuwe commissiehoudende verkoop.
 
-Een RTG-gefinancierd ledenvoordeel is geen verkoperskorting. Klantbetaling,
+Het gewone ledenvoordeel geeft de zaak zelf (par. 4.4). Een RTG-gefinancierd ledenvoordeel, mocht het er ooit komen, is geen verkoperskorting. Klantbetaling,
 RTG-bijdrage, oorspronkelijke verkoopwaarde en partneraanspraak blijven apart
 herleidbaar; de bestaande subsidie-invariant wordt niet stilzwijgend vervangen
 door een netto-uitbetaling na commissie. Correcties volgen de originele verdeling.

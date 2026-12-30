@@ -77,7 +77,7 @@ test('4. een leesaanroep, verwerkte mutatie en voorstel blijven afzonderlijk zic
     { pad: '/api/agenda/toevoegen', status: 428, goedkeuring: { token: 'x' } },
     { pad: '/api/bank/pas/betaal', status: 403 }
   ] });
-  assert.deepEqual(t.plan.stappen.map((s) => s.staat), ['GELEZEN', 'WACHT']);
+  assert.deepEqual(t.plan.stappen.map((s) => s.staat), ['BESCHIKBAAR', 'BESCHIKBAAR']);
   assert.deepEqual(t.gelezen.map((u) => u.pad), ['/api/agenda/mijn']);
   assert.deepEqual(t.uitgevoerd.map((u) => u.pad), ['/api/member/voorstel/intrek']);
   assert.deepEqual(t.wachtOpBevestiging, ['/api/agenda/toevoegen']);
@@ -138,10 +138,10 @@ test('7. een lus zonder woorden onderscheidt informatie van een verwerkte handel
   const { eindtekst } = require('../server/kern/stuur/taakbeeld');
   const plan = planVan([{ capability: '/api/agenda/mijn' }]);
   assert.equal(eindtekst('', [{ pad: 'plan', status: 200, plan }]), '', 'een gewogen plan is niets gedaan');
-  assert.equal(eindtekst('', [{ pad: '/api/agenda/toevoegen', status: 428, goedkeuring: {} }]), '', 'een voorstel is niets gedaan');
+  assert.match(eindtekst('', [{ pad: '/api/agenda/toevoegen', status: 428, goedkeuring: {} }]), /bevestiging/, 'een voorstel wacht op de mens');
   assert.equal(eindtekst('', [{ pad: '/api/agenda/mijn', status: 200, niveau: NIVEAUS.lezen }]), 'De informatie is opgehaald.');
   assert.equal(eindtekst('', [{ pad: '/api/member/voorstel/intrek', status: 200, niveau: NIVEAUS.klein }]), 'De handeling is verwerkt.');
-  assert.equal(eindtekst('', [{ pad: '/api/agenda/mijn', status: 200 }]), 'De uitkomst is nog niet bevestigd.');
+  assert.match(eindtekst('', [{ pad: '/api/agenda/mijn', status: 200 }]), /niet bevestigd/);
   assert.equal(eindtekst('Klaar met lezen.', []), 'Klaar met lezen.');
 });
 
@@ -158,4 +158,95 @@ test('8. de Rahul-tab zet dezelfde regels in zijn notitie, en zonder taak blijft
   assert.equal(w.RTGRahulTabHelpers.noot({ staving: { nietGevonden: ['€ 800'] } }),
     'Niet teruggevonden in wat Rahul opzocht: € 800. Lees dat als onbekend.', 'de staving blijft zoals hij was');
   assert.equal(w.RTGRahulTabHelpers.noot({}), '');
+});
+
+
+test('eindtekst laat geweigerde, onzekere en wachtende acties niet door modeltekst overschrijven', () => {
+  const { eindtekst } = require('../server/kern/stuur/taakbeeld');
+  const basis = { pad: '/api/agenda/toevoegen', niveau: 'voorstel' };
+  for (const [actie, verwacht] of [
+    [{ ...basis, status: 403 }, /geweigerd|mislukt/i],
+    [{ ...basis, status: 428, goedkeuring: { id: 'voorbeeld' } }, /bevestiging/i],
+    [{ ...basis, status: 502, onzeker: true }, /onzeker|niet bevestigd/i],
+    [{ ...basis, status: 200, mislukt: true }, /geweigerd|mislukt/i]
+  ]) {
+    for (const modeltekst of ['', 'Alles geboekt en betaald.']) {
+      const uit = eindtekst(modeltekst, [{ pad: '/api/mediaos/volg', status: 200, niveau: 'klein' }, actie]);
+      assert.match(uit, verwacht);
+      assert.doesNotMatch(uit, /Alles geboekt en betaald|^De handeling is verwerkt/);
+    }
+  }
+});
+
+test('eindtekst bewaart bruikbare modeltekst als geen open actieuitkomst bekend is', () => {
+  const { eindtekst } = require('../server/kern/stuur/taakbeeld');
+  for (const acties of [[], [{ pad: '/api/agenda/mijn', status: 200, niveau: 'lezen' }]])
+    assert.equal(eindtekst('Uw vrije momenten staan hieronder.', acties), 'Uw vrije momenten staan hieronder.');
+});
+
+
+test('eindtekst behoudt een verduidelijkingsvraag maar maskeert geen herkomstweigering', () => {
+  const { eindtekst } = require('../server/kern/stuur/taakbeeld');
+  const vraag = 'Voor welke datum wilt u dit plannen?';
+  const actie = { pad: '/api/agenda/toevoegen', status: 0, gevraagd: true };
+  assert.equal(eindtekst(vraag, [actie]), vraag);
+  assert.match(eindtekst('Alles geregeld.', [{ ...actie, geweigerd: 'HERKOMST' }]), /geweigerd/);
+});
+
+
+test('een latere aanroep naar hetzelfde pad wist een eerdere weigering niet uit', () => {
+  const { eindtekst } = require('../server/kern/stuur/taakbeeld');
+  const pad = '/api/agenda/toevoegen';
+  assert.match(eindtekst('Beide afspraken zijn gemaakt.', [
+    { pad, status: 403, niveau: 'voorstel' },
+    { pad, status: 200, niveau: 'voorstel' }
+  ]), /geweigerd|mislukt/);
+});
+
+
+test('routegelijkheid bewijst geen uitvoering van een planstap', () => {
+  const pad = '/api/agenda/mijn';
+  const plan = planVan([{ id: 'a', capability: pad }, { id: 'b', capability: pad }]);
+  const aanroep = { pad, status: 200, niveau: NIVEAUS.lezen };
+  for (const acties of [[{ pad: 'plan', plan }, aanroep], [aanroep, { pad: 'plan', plan }]]) {
+    const t = taakBeeld({ acties });
+    assert.deepEqual(t.plan.stappen.map(s => s.staat), ['BESCHIKBAAR', 'BESCHIKBAAR'],
+      'Een routeantwoord bewijst geen planstap.');
+    assert.equal(t.gelezen.length, 1);
+    const tekst = Tekenaar.teken(t, nepDocument()).textContent;
+    assert.equal((tekst.match(/informatie opgehaald/g) || []).length, 1,
+      'De echte aanroep blijft zichtbaar naast het voorstel.');
+  }
+  const t = taakBeeld({ acties: [{ pad: 'plan', plan }, aanroep], plafond: { trede: 'geen', mag: () => false } });
+  assert.ok(t.plan.stappen.every(s => s.staat === 'GEBLOKKEERD'), 'Een aanroep heft de plangrens niet op.');
+});
+
+test('taakbeeld en tekenaar bewaren iedere aanroep naar hetzelfde pad', () => {
+  const pad = '/api/agenda/toevoegen';
+  const t = taakBeeld({ acties: [
+    { pad, status: 403, niveau: NIVEAUS.voorstel },
+    { pad, status: 428, goedkeuring: {} },
+    { pad, status: 502, onzeker: true },
+    { pad, status: 200, niveau: NIVEAUS.voorstel }
+  ] });
+  assert.deepEqual(t.geweigerd, [pad], 'Een latere aanroep wist geen eerdere weigering uit.');
+  assert.deepEqual(t.wachtOpBevestiging, [pad]);
+  assert.equal(t.onbevestigd.length, 1);
+  assert.equal(t.uitgevoerd.length, 1);
+  const tekst = Tekenaar.teken(t, nepDocument()).textContent;
+  for (const woord of ['niet gelukt', 'wacht op uw bevestiging', 'uitkomst niet bevestigd', 'uitgevoerd'])
+    assert.ok(tekst.includes(woord), woord);
+  const alleenWeigering = taakBeeld({ acties: [{ pad, status: 403 }] });
+  assert.match(Tekenaar.teken(alleenWeigering, nepDocument()).textContent, /niet gelukt/);
+});
+
+test('"laat maar" bij twee open voorstellen eindigt met de vraag welke, en beweert geen afronding', () => {
+  const { eindtekst } = require('../server/kern/stuur/taakbeeld');
+  const intrek = { pad: '/api/member/voorstel/intrek', status: 409, mislukt: true };
+  const t = eindtekst('Ik heb het laten vervallen.', [intrek]);
+  assert.match(t, /Welk voorstel moet ik laten vervallen\?$/);
+  assert.match(t, /niets vervallen/); assert.doesNotMatch(t, /Ik heb het laten/);
+  const samen = eindtekst('Klaar.', [intrek, { pad: '/api/agenda/toevoegen', status: 409, mislukt: true }]);
+  assert.match(samen, /Niet alles afgerond/); assert.match(samen, /geweigerd of mislukt/); assert.match(samen, /Welk voorstel/);
+  assert.doesNotMatch(eindtekst('Klaar.', [{ ...intrek, status: 404 }]), /Welk voorstel/, 'niets gevonden is geen keuze');
 });

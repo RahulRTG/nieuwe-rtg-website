@@ -2,15 +2,15 @@
   "uitleg": "Gemeten met scripts/objectmodel.js; de vraag en de methode staan in de kop van dat bestand en in DEVELOPERCLOUD.md par. 2. Een gedeelde NAAM is geen gedeelde BETEKENIS: dit wijst kandidaten aan, een mens beslist.",
   "vastgelegd": "2026-12-30",
   "gemeten": {
-    "bestanden": 3858,
-    "vormen": 2409,
-    "velden": 3171,
-    "modules": 1292,
-    "domeinen": 394,
+    "bestanden": 3899,
+    "vormen": 2422,
+    "velden": 3180,
+    "modules": 1299,
+    "domeinen": 396,
     "envelopDrempel": 24,
     "envelop": 35,
-    "veldenDomeineigen": 2096,
-    "veldenGedeeldVanafVier": 358,
+    "veldenDomeineigen": 2103,
+    "veldenGedeeldVanafVier": 359,
     "gelijkendeVormparen": 90
   },
   "envelop": [
@@ -64,6 +64,30 @@
       ]
     },
     {
+      "veld": "sinds",
+      "domeinen": 22,
+      "waar": [
+        "bedrijf",
+        "kern/afdelingen",
+        "kern/care",
+        "kern/clubs",
+        "kern/command",
+        "kern/commercie"
+      ]
+    },
+    {
+      "veld": "key",
+      "domeinen": 22,
+      "waar": [
+        "kern/appstore",
+        "kern/assets",
+        "kern/care",
+        "kern/commercie",
+        "kern/ervaring",
+        "kern/gemeente"
+      ]
+    },
+    {
       "veld": "categorie",
       "domeinen": 21,
       "waar": [
@@ -73,30 +97,6 @@
         "kern/command",
         "kern/democratie",
         "kern/geloofbieb"
-      ]
-    },
-    {
-      "veld": "key",
-      "domeinen": 21,
-      "waar": [
-        "kern/appstore",
-        "kern/assets",
-        "kern/care",
-        "kern/ervaring",
-        "kern/gemeente",
-        "kern/instant-reality"
-      ]
-    },
-    {
-      "veld": "sinds",
-      "domeinen": 20,
-      "waar": [
-        "bedrijf",
-        "kern/afdelingen",
-        "kern/clubs",
-        "kern/command",
-        "kern/commercie",
-        "kern/ledenbalie-inzage"
       ]
     },
     {
@@ -316,6 +316,30 @@
       ]
     },
     {
+      "veld": "betaald",
+      "domeinen": 16,
+      "waar": [
+        "bedrijf",
+        "kern/assets",
+        "kern/commercie",
+        "kern/facturatie",
+        "kern/festival",
+        "kern/gemeente"
+      ]
+    },
+    {
+      "veld": "bestemming",
+      "domeinen": 16,
+      "waar": [
+        "kern/bank",
+        "kern/betaalopdracht",
+        "kern/invoer-bevestiging",
+        "kern/invoer-onderdelen",
+        "kern/luchthaven",
+        "kern/rechterhand"
+      ]
+    },
+    {
       "veld": "kanaal",
       "domeinen": 16,
       "waar": [
@@ -472,18 +496,6 @@
       ]
     },
     {
-      "veld": "betaald",
-      "domeinen": 15,
-      "waar": [
-        "bedrijf",
-        "kern/commercie",
-        "kern/facturatie",
-        "kern/festival",
-        "kern/gemeente",
-        "kern/koppel"
-      ]
-    },
-    {
       "veld": "regels",
       "domeinen": 14,
       "waar": [
@@ -517,18 +529,6 @@
         "kern/command",
         "kern/concern",
         "kern/leerhuis"
-      ]
-    },
-    {
-      "veld": "nummer",
-      "domeinen": 14,
-      "waar": [
-        "bedrijf",
-        "kern/appstore",
-        "kern/bank",
-        "kern/bankingos",
-        "kern/facturatie",
-        "kern/kosten"
       ]
     }
   ],

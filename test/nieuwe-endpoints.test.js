@@ -87,6 +87,7 @@ const NIEUW = [
   '/api/office/kernjournaal',
   '/api/office/prijsgarantie',
   '/api/office/prijsgarantie/afwijzen',
+  '/api/office/prijsgarantie/erken',
   '/api/office/prijsgarantie/rechtzetten',
   '/api/office/rechten',
   '/api/office/sociaal',

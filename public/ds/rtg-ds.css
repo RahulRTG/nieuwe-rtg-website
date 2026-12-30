@@ -18,6 +18,11 @@
 @import url("componenten/knop.css");
 @import url("componenten/icoon.css");
 @import url("componenten/kaart.css");
+@import url("componenten/tafel.css");
+@import url("componenten/aandacht.css");
+@import url("componenten/persoonlijk.css");
+@import url("componenten/training.css");
+@import url("componenten/uiteten.css");
 @import url("componenten/veld.css");
 @import url("componenten/accountdeur.css");
 @import url("componenten/lijst.css");
@@ -27,7 +32,6 @@
 @import url("componenten/gebaar.css");
 @import url("componenten/ios.css");
 @import url("componenten/wereldwerkruimte.css");
-@import url("componenten/wereldwerkruimte-widgets.css");
 @import url("componenten/wereldwerkruimte-beelden.css");
 @import url("componenten/volscherm.css");
 @import url("componenten/edge.css");

@@ -338,16 +338,19 @@ function vakantiehuizen() {
   const { thuis } = require(path.join(S, 'kern', 'thuis'))({ db, save() {}, crypto, schoon: (t, n) => String(t == null ? '' : t).trim().slice(0, n), reiswijzer: null, landVind: () => null, findSupplier: null, LANDEN: {} });
   const huis = (host, extra) => thuis.thuisHuisZet(host, { titel: 'Finca van ' + host, plaats: 'Ibiza', prijs: 100, instant: true, annulering: 'streng', ...extra }).huis.id;
   const boek = (gast, id, van, tot, extra) => { const r = thuis.thuisBoek(gast, { id, van: dag(van), tot: dag(tot), gasten: 1, ...extra }); assert.equal(r.ok, true, r.error); return db.data.thuisBoekingen.find((b) => b.ref === r.boeking.ref); };
-  const verblijf = (gast, id, van, sterren, tekst) => { const b = boek(gast, id, van, van + 1); thuis.thuisCheckin(gast, b.ref); thuis.thuisCheckuit(gast, b.ref); if (sterren) thuis.thuisReview(gast, { ref: b.ref, sterren, tekst }); return b; };
-  return { db, thuis, huis, boek, verblijf, vergeet: require(path.join(S, 'kern', 'thuis', 'vergeten'))({ db }) };
+  /* Inchecken kan alleen op de dagen van het verblijf (kern/thuis/boeken.js). Deze toetsen gaan over
+     vergeten en schuiven de klok niet: een verblijf op een latere dag staat er als geschiedenis. */
+  const binnen = (gast, b) => { if (b.van <= dag(0)) assert.equal(thuis.thuisCheckin(gast, b.ref).ok, true); else b.status = 'ingecheckt'; };
+  const verblijf = (gast, id, van, sterren, tekst) => { const b = boek(gast, id, van, van + 1); binnen(gast, b); thuis.thuisCheckuit(gast, b.ref); if (sterren) thuis.thuisReview(gast, { ref: b.ref, sterren, tekst }); return b; };
+  return { db, thuis, huis, boek, verblijf, binnen, vergeet: require(path.join(S, 'kern', 'thuis', 'vergeten'))({ db }) };
 }
 
 test('9. RTG Thuis als gast: haar cijfer telt mee en haar beoordeling is nergens meer te lezen; wat nog moest beginnen vervalt', () => {
-  const { db, thuis, huis, boek, verblijf, vergeet } = vakantiehuizen(), id = huis('Cor de Host');
+  const { db, thuis, huis, boek, verblijf, binnen: zetBinnen, vergeet } = vakantiehuizen(), id = huis('Cor de Host');
   verblijf(NW, id, 0, 1, 'Mijn dochter viel van de trap');
   verblijf(NB, id, 2, 5, 'Prachtig, zei ook ' + NW);
   const binnen = boek(NW, id, 4, 6, { bericht: 'Graag een bedhek' }), komt = boek(NW, id, 20, 22), vanBram = boek(NB, id, 30, 32, { bericht: 'Tot dan' });
-  thuis.thuisCheckin(NW, binnen.ref);
+  zetBinnen(NW, binnen);
   thuis.thuisBericht(NW, binnen.ref, 'De kraan lekt'); thuis.thuisBericht('Cor de Host', binnen.ref, 'Ik kom eraan, ' + NW);
   thuis.thuisWensToggle(NW, id); thuis.thuisWensToggle(NB, id);
   const bram = kopie(vanBram);

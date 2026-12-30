@@ -59,9 +59,19 @@ test(store + ': echte zakelijke broker herstelt preview en ontvangst na harde he
     assert.equal(bewijs.evidence[0].result.actiebon.id,w.actiebonnen[0].id);
     assert.equal(h.data.tenants.T.contract.teller.n,4);
     const inzage=await h.bewijs();assert.equal(inzage.status,200);assert.equal(inzage.body.evidence.length,1);
+    const http=await require('./test/lib/experience-workos-http')(h);
+    const stuur=require('./server/kern/stuur').maakStuur({crypto:require('node:crypto'),app:{}});
+    const viaRahul=()=>stuur.stuurRoep({socket:{localPort:http.port},get:()=> 'Bearer '+http.token},
+      '/api/experience/evidence',{werkruimte:'W',world:'work'},{wereld:'member'});
+    const herlezen=await viaRahul();
+    assert.equal(herlezen.status,200,'Rahul moet de werkbon na harde herstart kunnen teruglezen.');
+    assert.equal(herlezen.antwoord.evidence.length,1);
+    assert.equal(herlezen.antwoord.evidence[0].result.actiebon.id,w.actiebonnen[0].id);
     await h.bewerk('werkruimtes',ws=>{ws.W.leden.L.rollen=[]},{duurzaam:true});
     const nee=await h.execute(${body});assert.equal(nee.status,403);assert.equal(nee.body.evidence,undefined);
     const geenBewijs=await h.bewijs();assert.equal(geenBewijs.status,403);assert.equal(geenBewijs.body.evidence,undefined);
+    const geenRahulBewijs=await viaRahul();assert.equal(geenRahulBewijs.status,403);
+    assert.equal(geenRahulBewijs.antwoord.evidence,undefined);await http.close();
     klaar(uit.body);
   `));
   assert.equal(herhaald.evidence.id, geslaagd.evidence.id);

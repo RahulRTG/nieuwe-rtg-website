@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-12-29T21:58:33.546Z",
-    "commit": "76d6042e",
+    "op": "2026-12-30T11:05:45.338Z",
+    "commit": "28455d68e",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
-    "node": "v22.24.0"
+    "node": "v24.24.0"
   },
   "uitleg": "Per toetsbestand: kan hij zakken? Pure toetsen krijgen een bronmutatie in de module die ze laden; servertoetsen krijgen de liegpoort (RTG_LIEG). scherp = de deuren bleven open, dus hij zakte op de INHOUD en niet op de inlog.",
   "grens": "een toets die zakt is bewezen GEVOELIG, niet bewezen GOED -- hij kan op de verkeerde reden zakken. Een toets die groen blijft is niet bewezen waardeloos: de operatoren zijn mechanisch en er zijn fouten die ze niet maken.",
@@ -37,6 +37,13 @@
       "operator": "!==->===#0",
       "gezakt": 1,
       "geprobeerd": 1
+    },
+    "aandacht-ds.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 3,
+      "scherp": "gezakt"
     },
     "aankomst-chauffeur-voorzijde.test.js": {
       "soort": "puur",
@@ -743,6 +750,14 @@
       "operator": "===->!==#3",
       "gezakt": 3,
       "geprobeerd": 17
+    },
+    "afdracht-openpost.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/settlement.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 3,
+      "geprobeerd": 1
     },
     "afgeleid.test.js": {
       "soort": "puur",
@@ -1807,6 +1822,35 @@
       "operator": "liegpoort /api/",
       "gezakt": 1,
       "scherp": "gezakt"
+    },
+    "assets-kantoor.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "assets-terugkoop.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "assets-terugkoop.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "assets-uitbetalen.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/assets.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 7,
+      "geprobeerd": 1
     },
     "assets-waarheid-saveherstel.test.js": {
       "soort": "gericht",
@@ -3469,6 +3513,29 @@
       "gezakt": 1,
       "geprobeerd": 12
     },
+    "blokkade-overal.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/sociaal/blokkade.js",
+      "operator": "!==->===#0",
+      "gezakt": 6,
+      "geprobeerd": 1
+    },
+    "blokkade-terug.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "blokkeerdialoog.e2e.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/shared/blokkeerdialoog.js",
+      "operator": "browser-export-weg#0",
+      "gezakt": 2,
+      "geprobeerd": 1
+    },
     "boarding-pass-credential.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -3669,6 +3736,13 @@
       "staat": "gezakt",
       "operator": "liegpoort /api/",
       "gezakt": 4,
+      "scherp": "gezakt"
+    },
+    "bouwdoek.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 3,
       "scherp": "gezakt"
     },
     "bron-release-bewijs.test.js": {
@@ -4133,6 +4207,13 @@
       "gezakt": 8,
       "geprobeerd": 1
     },
+    "care-keuzes.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 2,
+      "scherp": "gezakt"
+    },
     "care-meldingen-historie.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -4264,6 +4345,21 @@
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 10,
       "geprobeerd": 8
+    },
+    "care-teruggave.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "care-teruggave.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/care.js",
+      "operator": "===->!==#0",
+      "gezakt": 8,
+      "geprobeerd": 3
     },
     "care-vault-backupketen.test.js": {
       "soort": "puur",
@@ -4827,6 +4923,22 @@
       "operator": "liegpoort /api/",
       "gezakt": 3,
       "scherp": "gezakt"
+    },
+    "comm-leesgrens.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/comm/index.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
+    "comm-levenscontext.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/comm/index.js",
+      "operator": "true->false#0",
+      "gezakt": 1,
+      "geprobeerd": 2
     },
     "comm-stand-routes.test.js": {
       "soort": "server",
@@ -6505,6 +6617,14 @@
       "gezakt": 2,
       "geprobeerd": 1
     },
+    "ds-edge-context.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/shared/adaptief.js",
+      "operator": "===->!==#0",
+      "gezakt": 3,
+      "geprobeerd": 3
+    },
     "ds-edge-continuiteit.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -6518,7 +6638,7 @@
       "staat": "gezakt",
       "module": "public/shared/rahul-tab/session.js",
       "operator": "voorwaarde-omkeren#0",
-      "gezakt": 2,
+      "gezakt": 3,
       "geprobeerd": 1
     },
     "ds-edge-scroll.test.js": {
@@ -6541,6 +6661,22 @@
       "soort": "puur",
       "staat": "al rood",
       "gezakteZonderMutatie": 2
+    },
+    "ds-weergave.e2e.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/ds/shell.js",
+      "operator": "browser-export-weg#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
+    "ds-weergave.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/ds/shell.js",
+      "operator": "browser-export-weg#0",
+      "gezakt": 4,
+      "geprobeerd": 1
     },
     "dubbeleklasse-takken.test.js": {
       "soort": "puur",
@@ -6680,6 +6816,13 @@
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 6,
       "geprobeerd": 1
+    },
+    "ecosysteem-verbinding.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 3,
+      "scherp": "gezakt"
     },
     "edge-action-binding.test.js": {
       "soort": "puur",
@@ -7059,12 +7202,19 @@
       "geprobeerd": 1
     },
     "envelop.test.js": {
-      "soort": "puur",
+      "soort": "gericht",
       "staat": "gezakt",
-      "module": "server/kern/envelop.js",
-      "operator": "!==->===#0",
-      "gezakt": 3,
-      "geprobeerd": 1
+      "module": "server/routes/member/persoonlijk-rahul-stuur.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-29/github-nieuwe-rtg-website-2/rahul-mutation-evidence-voortgang/envelop.test.js.evidence.json",
+        "sha256": "0a7e84542403131a012f397022434a7b478dabf586211202df75f64183852431",
+        "commit": "84b7f8ebf766445589b512af65418e159eb41653",
+        "sourceSha256": "85dc6876550b7e90c51e86506dfe76f84991b52c1dc43a86eea9157d034c2a93",
+        "testSha256": "6f8e32bdd2cae85bb4df080c08f8c2ecd42fadea372fca05beebdbe2012e8f6c"
+      }
     },
     "envelopv2.test.js": {
       "soort": "puur",
@@ -7748,7 +7898,7 @@
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
-      "gezakt": 11,
+      "gezakt": 14,
       "scherp": "gezakt"
     },
     "factuurdag-nacht.test.js": {
@@ -8074,6 +8224,13 @@
       "gezakt": 1,
       "scherp": "gezakt"
     },
+    "foodcourt-ds.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
     "foodcourt.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -8123,6 +8280,13 @@
         "sourceSha256": "f8dfa5e49d98023c5ce4e3568a5c06b4352d687f566d40464b9efcca5d2dc5d2",
         "testSha256": "f1232e9fe694418c36f7323a02254820fc6d5f3586e72e6653d91ef1815fb20f"
       }
+    },
+    "foundation-gedeeld.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 7,
+      "scherp": "gezakt"
     },
     "foundation-geld-later.test.js": {
       "soort": "puur",
@@ -8550,6 +8714,13 @@
       "staat": "gezakt",
       "operator": "liegpoort /api/",
       "gezakt": 3,
+      "scherp": "gezakt"
+    },
+    "gatendicht-scherm.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
       "scherp": "gezakt"
     },
     "gebaar-bestanden.e2e.js": {
@@ -9733,6 +9904,14 @@
       "gezakt": 1,
       "geprobeerd": 1
     },
+    "handelingcontract.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "scripts/lib/handelingcontract.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 2,
+      "geprobeerd": 1
+    },
     "handelingselectie.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -10543,8 +10722,8 @@
       "staat": "gezakt",
       "module": "public/shared/huislink.js",
       "operator": "!==->===#0",
-      "gezakt": 7,
-      "geprobeerd": 1
+      "gezakt": 8,
+      "geprobeerd": 2
     },
     "huisstijl.test.js": {
       "soort": "server",
@@ -10800,6 +10979,21 @@
       "operator": "return-weg#4",
       "gezakt": 1,
       "geprobeerd": 470
+    },
+    "idemwereld-service.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "scripts/lib/idemwereld.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-29/github-nieuwe-rtg-website-2/rahul-mutation-evidence-servicefixture/idemwereld-service.test.js.evidence.json",
+        "sha256": "76ea9783d24e8a33dc05bd93322df24f4f6354b077d1b752c0dc796d54577bb3",
+        "commit": "bea940903bd7193d139207393a3816c240686380",
+        "sourceSha256": "2aa6b2c089024c7f1a1af74150d2d998463ee72b1a9440976f0f6b4c3c95415f",
+        "testSha256": "298f77122bdcb41465d52226218a5bc3e4288b67ae17c53c7cdb7a203d9f0766"
+      }
     },
     "idemwereld-takken.test.js": {
       "soort": "puur",
@@ -11479,6 +11673,13 @@
       "gezakt": 1,
       "scherp": "gezakt"
     },
+    "kantoor-geld.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 7,
+      "scherp": "gezakt"
+    },
     "kantoor-koppel-passkey.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -11493,6 +11694,13 @@
       "operator": "===->!==#0",
       "gezakt": 4,
       "geprobeerd": 1
+    },
+    "kantoor-wacht.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
     },
     "kantoor-weekberekening.test.js": {
       "soort": "gericht",
@@ -11646,6 +11854,13 @@
       "gezakt": 10,
       "scherp": "gezakt"
     },
+    "kantoorrahul.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
     "kantoorregisters.e2e.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -11708,6 +11923,14 @@
       "soort": "puur",
       "staat": "gezakt",
       "module": "server/kern/kappen.js",
+      "operator": "===->!==#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
+    "kasbonnen.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/kasbonnen.js",
       "operator": "===->!==#0",
       "gezakt": 1,
       "geprobeerd": 1
@@ -12579,6 +12802,20 @@
       "staat": "gezakt",
       "operator": "liegpoort /api/",
       "gezakt": 3,
+      "scherp": "gezakt"
+    },
+    "ledenvoordeel.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "ledenvoordeel.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 5,
       "scherp": "gezakt"
     },
     "leeg-ds.test.js": {
@@ -15167,12 +15404,19 @@
       "geprobeerd": 1
     },
     "mensmutatie.test.js": {
-      "soort": "puur",
+      "soort": "gericht",
       "staat": "gezakt",
       "module": "scripts/mensmutatie.js",
-      "operator": "!==->===#1",
-      "gezakt": 6,
-      "geprobeerd": 10
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-29/github-nieuwe-rtg-website-2/rahul-mutation-evidence-ci-ankers/mensmutatie.test.js.evidence.json",
+        "sha256": "0cccebcd30b75e9c5440a5e6b3a40f27e2fbbf14d89d17ba04fc639f70cb5251",
+        "commit": "e8d52214a942a4a016ccf77a9820f1b5ff851b9e",
+        "sourceSha256": "98e167fdd4cd1894dca3d6320681a80b7586b8b7c5a25d3d9465c276a093d85d",
+        "testSha256": "b147d89307d48bb77c09a98f06a83806da727e902270dfae8f08c589098baba8"
+      }
     },
     "menstaal.test.js": {
       "soort": "puur",
@@ -15309,6 +15553,13 @@
       "operator": "&&->||#0",
       "gezakt": 7,
       "geprobeerd": 1
+    },
+    "mijn-beveiliging.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
     },
     "mijn-isolatie.e2e.js": {
       "soort": "server",
@@ -15470,6 +15721,14 @@
       "gezakt": 5,
       "scherp": "gezakt"
     },
+    "modebezorg-betaling.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/modebezorg.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 4,
+      "geprobeerd": 1
+    },
     "modebezorg.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -15521,6 +15780,13 @@
       "operator": "!==->===#0",
       "gezakt": 6,
       "geprobeerd": 1
+    },
+    "moderatie.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
     },
     "moedertaal.test.js": {
       "soort": "server",
@@ -16701,19 +16967,11 @@
       }
     },
     "ondernemen-financien.e2e.js": {
-      "soort": "gericht",
+      "soort": "server",
       "staat": "gezakt",
-      "module": "server/kern/facturatie/betaalregeling-beeld.js",
-      "operator": "expliciete bronmutatie",
+      "operator": "liegpoort /api/",
       "gezakt": 2,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/private/tmp/rtg-betaalregeling-mutatiebewijs/ondernemen-financien.e2e.js.evidence.json",
-        "sha256": "8fc5c38de30ad99b75571262d893964dde6f035fdfe75b8ccf55aa23036b5a0d",
-        "commit": "65287f9f41a0e463a58eab400a5f58363ccc13d0",
-        "sourceSha256": "56df8c9a91574b69f1441b6694f59f02303085111fad5ba0ce0267459a0d4369",
-        "testSha256": "32c9f61223cd14af1d22356bd253b90706076869d4daf20d3004326d14953ab9"
-      }
+      "scherp": "gezakt"
     },
     "ondernemen-financien.test.js": {
       "soort": "puur",
@@ -16864,6 +17122,14 @@
       "operator": "===->!==#0",
       "gezakt": 1,
       "geprobeerd": 2
+    },
+    "onderneming-antwoord.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/onderneming/antwoord.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 2,
+      "geprobeerd": 1
     },
     "onderneming-belasting.test.js": {
       "soort": "puur",
@@ -17031,6 +17297,14 @@
       "reden": "de asserties deden hun werk, maar het proces sloot niet af: deze toets LEKT een handle. Uitslag gemeten met --test-force-exit; het lek is een eigen gebrek en hoort gerepareerd.",
       "operator": "liegpoort /api/",
       "scherp": "gezakt"
+    },
+    "onderneming-stand-nu.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/onderneming/omzetmaand.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 6,
+      "geprobeerd": 1
     },
     "onderneming-toegang.test.js": {
       "soort": "puur",
@@ -18026,6 +18300,13 @@
       "gezakt": 3,
       "scherp": "gezakt"
     },
+    "passkeydeuren.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
     "passkeys-eerste.test.js": {
       "soort": "puur",
       "staat": "geen module gevonden"
@@ -18862,6 +19143,14 @@
       "gezakt": 2,
       "geprobeerd": 3
     },
+    "postlezer.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/shared/postlezer.js",
+      "operator": "browser-export-weg#0",
+      "gezakt": 4,
+      "geprobeerd": 1
+    },
     "pqc-meting.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -19083,6 +19372,14 @@
       "operator": "liegpoort /api/",
       "gezakt": 1,
       "scherp": "gezakt"
+    },
+    "prijsbon.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/commercie/prijsbon.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 2,
+      "geprobeerd": 1
     },
     "prijsgarantie.e2e.js": {
       "soort": "server",
@@ -19544,12 +19841,35 @@
       "gezakt": 2,
       "geprobeerd": 3
     },
+    "rahul-brengen.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "rahul-brengen.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/shared/rahul-tab/brengen.js",
+      "operator": "route-doel-weg#0",
+      "gezakt": 1,
+      "geprobeerd": 3
+    },
     "rahul-capability-manifest.test.js": {
       "soort": "puur",
       "staat": "gezakt",
       "module": "public/shared/interface/workspace-assistant-manifest.js",
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 2,
+      "geprobeerd": 1
+    },
+    "rahul-een-ingang.e2e.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/shared/rahul-tab/approval.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
       "geprobeerd": 1
     },
     "rahul-eerlijk.test.js": {
@@ -20094,6 +20414,14 @@
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 2,
       "geprobeerd": 1
+    },
+    "reisboek-herstel.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/apps/reisboek-herstel.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 4,
+      "geprobeerd": 2
     },
     "reisboek-voorzijde.test.js": {
       "soort": "puur",
@@ -21212,6 +21540,14 @@
       "gezakt": 1,
       "geprobeerd": 2
     },
+    "routezonderscherm.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "scripts/lib/routezonderscherm.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
     "rtc-relay.e2e.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -22209,7 +22545,7 @@
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
-      "gezakt": 11,
+      "gezakt": 13,
       "scherp": "gezakt"
     },
     "rtmail-zaak.test.js": {
@@ -22735,6 +23071,14 @@
       "operator": ">=->>#0",
       "gezakt": 1,
       "geprobeerd": 3
+    },
+    "schermkopie.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "scripts/lib/schermkopie.js",
+      "operator": "optie-uit#0",
+      "gezakt": 1,
+      "geprobeerd": 1
     },
     "schermleugen.test.js": {
       "soort": "puur",
@@ -24027,19 +24371,12 @@
       "geprobeerd": 14
     },
     "spel-nieuw-sleutel.test.js": {
-      "soort": "gericht",
+      "soort": "puur",
       "staat": "gezakt",
-      "module": "public/apps/spelen.html",
-      "operator": "expliciete bronmutatie",
+      "module": "public/shared/duelzaal.js",
+      "operator": "api-actie-weg#4",
       "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/private/tmp/rtg-vier-integratiebewijs/spel-nieuw-sleutel.test.js.evidence.json",
-        "sha256": "12f9d3d61e9265c847b2004437f67a0f8a24f09f0babccfcbdb533f799a64693",
-        "commit": "f1f8da6ee0a7d059c4624436a552b8fbd2a565ff",
-        "sourceSha256": "0c77632840766bf0a71091d75b3ac8fa477e8bd07aae66e9c51b2bd56e1c3d4d",
-        "testSha256": "0ba372b37428310eea71e959b1e935c704f73afdd6609ef70b36023f51e937a0"
-      }
+      "geprobeerd": 35
     },
     "spelaandeel.test.js": {
       "soort": "puur",
@@ -25231,12 +25568,49 @@
       "geprobeerd": 1
     },
     "stuur-aanval.test.js": {
-      "soort": "puur",
+      "soort": "gericht",
       "staat": "gezakt",
-      "module": "server/kern/stuur/beleid.js",
-      "operator": "!==->===#0",
+      "module": "server/kern/stuur/goedkeuring.js",
+      "operator": "expliciete bronmutatie",
       "gezakt": 1,
-      "geprobeerd": 6
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-29/github-nieuwe-rtg-website-2/rahul-mutation-evidence-voorstelbestaan/stuur-aanval.test.js.evidence.json",
+        "sha256": "96094448538fadaf0e5407dc04c09251d0dc364ec2b9955b12d5a910b73eaff2",
+        "commit": "4d8a6128936a821b13f745f7f91b10ae7111bb52",
+        "sourceSha256": "9de21bd38366e28b68e62602f49f517205d9856e86323be002ce8ae0c23b52f1",
+        "testSha256": "555671aff56519e94ec2a23972eab3cd2f9e1980a2277a87dcd18f2c6bf07074"
+      }
+    },
+    "stuur-concierge.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/stuur/beleid-lezen.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 6,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-29/github-nieuwe-rtg-website-2/rahul-mutation-evidence-formulier-asserties/stuur-concierge.test.js.evidence.json",
+        "sha256": "083fe13e2602d198bd8294edc1aaaa91c17bf1805e48faacde1d7f2edbb61cc8",
+        "commit": "9a567ed97f149255dfb97b00be02d81b7455993e",
+        "sourceSha256": "dafc1fc53629efb23caafb24f998fe52607d7b28e1a1819fe78be5a4346df7ff",
+        "testSha256": "404450c75676b10932463c6bb6f7281956b6356fc457e98c504ca7e8c0193374"
+      }
+    },
+    "stuur-documentclassificatie.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/stuur.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-29/github-nieuwe-rtg-website-2/rahul-mutation-evidence-formulier-asserties/stuur-documentclassificatie.test.js.evidence.json",
+        "sha256": "1df8c65f347f51989f29e795c039657d5673a7e921cc1c49f5265f9602573d09",
+        "commit": "9a567ed97f149255dfb97b00be02d81b7455993e",
+        "sourceSha256": "d5a5ffd93b27062c1eb4247fad1d2fb5e6a7ea2e582ee487143f82ebbbc7026b",
+        "testSha256": "fc3610f84a05413b97081e7e373e835e8bf69cf2a711389e013e5ed9801e2435"
+      }
     },
     "stuur-gevolg.test.js": {
       "soort": "puur",
@@ -25245,6 +25619,36 @@
       "operator": "!==->===#0",
       "gezakt": 2,
       "geprobeerd": 1
+    },
+    "stuur-kaartpagina.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/stuur/lusstap-kaart.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 3,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-29/github-nieuwe-rtg-website-2/rahul-mutation-evidence-kaartpagina/stuur-kaartpagina.test.js.evidence.json",
+        "sha256": "96eb4ae1d32dbeccb6895fbc3a04d9d76c3318869e201c227cb213637d1828eb",
+        "commit": "b3a57871839d09947d4f025b2abe803564936f95",
+        "sourceSha256": "38ed4358b9492f2daca66a3c1e24ee9969dfe6f38c76c816633b9c3ce2d94bee",
+        "testSha256": "d642110446943359cfa2840b9765dda56f29ecbf8bb1e1f957fb84000240751e"
+      }
+    },
+    "stuur-kaartzoeken.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/stuur/lusstap.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 3,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-29/github-nieuwe-rtg-website-2/rahul-mutation-evidence-kaartzoeken/stuur-kaartzoeken.test.js.evidence.json",
+        "sha256": "0b1f78e5639f6dbf42248ab806c8c6c07e71c7730970b0de846a9b9f5741f163",
+        "commit": "7312d518388b2b6047b34ee4c334532aaa6ff653",
+        "sourceSha256": "1ca529fd63183772084a660f1bf9c8ec5ea6549b14e411c3fea7b11b0afb1078",
+        "testSha256": "0d0724b7016f5c469d9b384707d3f7a94774d75667efcff27ba9ce244d235981"
+      }
     },
     "stuur-kantoor.test.js": {
       "soort": "server",
@@ -25277,13 +25681,50 @@
       "gezakt": 4,
       "geprobeerd": 1
     },
-    "stuur-plan.test.js": {
-      "soort": "puur",
+    "stuur-omleiding.test.js": {
+      "soort": "gericht",
       "staat": "gezakt",
-      "module": "server/kern/stuur/plan.js",
-      "operator": "===->!==#0",
-      "gezakt": 4,
-      "geprobeerd": 1
+      "module": "server/kern/stuur.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-29/github-nieuwe-rtg-website-2/rahul-mutation-evidence-omleiding/stuur-omleiding.test.js.evidence.json",
+        "sha256": "35bb6c72c24967011e8a04c12aa5b6b7fdbf8132d387fd3460ec956f1ae57f09",
+        "commit": "7fb8a77f4bfd5485eb115395635dea40c7f85481",
+        "sourceSha256": "22c6f38a85bf5ec0d0940c1d5d77c9824b92f58e9deb98385662ed99387fbb93",
+        "testSha256": "41dd5291a14abc036871447d47c70e8360224fa58723ca0703b317da08f80e9a"
+      }
+    },
+    "stuur-ontvangst.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/stuur/toets.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-29/github-nieuwe-rtg-website-2/rahul-mutation-evidence-invoervorm/stuur-ontvangst.test.js.evidence.json",
+        "sha256": "1ed00b2bf806965df7124b05146c4b53fc4210c6f085a50d002c96d780944eb1",
+        "commit": "1f09639492d8e2ceadf5c0ec10cb2c3ab2b29077",
+        "sourceSha256": "28e75e749cc425c3ac84f290482279f1d583e1fdf3f77b20061055d5b950f436",
+        "testSha256": "3b6869e1c52a9e81a8110e40a3b7d82ea71004f3f457520dcf4746d8f0dddad2"
+      }
+    },
+    "stuur-plan.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/stuur/lusstap-plan.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-29/github-nieuwe-rtg-website-2/rahul-mutation-evidence-compactplan/stuur-plan.test.js.evidence.json",
+        "sha256": "2e7e602bd14a28557c30d4a14cbd319687289ff9fc520a4b3ed78bf0336e2f4d",
+        "commit": "401e0defc416385fdb2addb4eff24200733f928a",
+        "sourceSha256": "8c1ba108b5fc87b6c139b23355b4abd561cea133c3ea253442c7daa0a76d92f1",
+        "testSha256": "6415404e47ec27c2da8150e40ecfe914a00b5330232ac2be4cd96b423e95769d"
+      }
     },
     "stuur-resolver-taal.test.js": {
       "soort": "puur",
@@ -25301,20 +25742,110 @@
       "gezakt": 1,
       "geprobeerd": 1
     },
-    "stuur.test.js": {
-      "soort": "server",
+    "stuur-service.test.js": {
+      "soort": "gericht",
       "staat": "gezakt",
-      "operator": "liegpoort /api/",
-      "gezakt": 9,
-      "scherp": "gezakt"
+      "module": "server/kern/stuur/beleid-lezen.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 4,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-29/github-nieuwe-rtg-website-2/rahul-mutation-evidence-service/stuur-service.test.js.evidence.json",
+        "sha256": "c9e438c993c70eadc942ce5e35c84e4e9ff519bf5b12f43cd8d3a59c5555534b",
+        "commit": "800e4fea726a8864281428415b043507aa2cbedc",
+        "sourceSha256": "d78303a4278afe94a66782500e8e90f142f4b570445cce6f6265ef9c0ec08cdb",
+        "testSha256": "8ffad78c662d0cc2d3dd4a4a2b260466b0613257e74bc71a72eae5d0e27ecfe3"
+      }
     },
-    "stuurlus-voltooiing.test.js": {
-      "soort": "puur",
+    "stuur-workos-bewijs.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/stuur/beleid-lezen.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 4,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-29/github-nieuwe-rtg-website-2/rahul-mutation-evidence-werkbewijs/stuur-workos-bewijs.test.js.evidence.json",
+        "sha256": "6548b566dea16531d9c44c48ab3836ae057d4637792d1f61ce28d838b2d3d835",
+        "commit": "475b4cdeac9e34155d76d57b3f1777f741fb5b84",
+        "sourceSha256": "a79dc5db9e90374aeacc27c6fc9e4e877699ed9bbf9107737378c0822151c0a8",
+        "testSha256": "41688f392725d10939bc4a2d4a071a7b5b95db89638528225a7b8349284e2e14"
+      }
+    },
+    "stuur.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/stuur/goedkeuring.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-29/github-nieuwe-rtg-website-2/rahul-mutation-evidence-voorstelbestaan/stuur.test.js.evidence.json",
+        "sha256": "7b61a060e5acf7a37568e968f801c49597a1164ae9eede39c997a8d9a2f90ecb",
+        "commit": "4d8a6128936a821b13f745f7f91b10ae7111bb52",
+        "sourceSha256": "9de21bd38366e28b68e62602f49f517205d9856e86323be002ce8ae0c23b52f1",
+        "testSha256": "fa4e284927e5e30cd9b4069f6d3c7823c7687789611b59f5dd445fbbfbfdc827"
+      }
+    },
+    "stuurlus-antwoordgrens.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/stuur/luspakket.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 4,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-29/github-nieuwe-rtg-website-2/rahul-mutation-evidence-antwoordgrens/stuurlus-antwoordgrens.test.js.evidence.json",
+        "sha256": "5e56cd86105a39710df8928c52038f8afe68ef3b62dabbd4dc549962b26ba535",
+        "commit": "38ee2a338e8ee44a084546450af3f5920828f545",
+        "sourceSha256": "c9da6b470931a4860ec797d4255d30206eeea3c3d41cfec32c2b45bf6122dd3a",
+        "testSha256": "ad06ab823e27a2d19a2f25663be3b2612eb1292909020c1cfaff73b875254a7b"
+      }
+    },
+    "stuurlus-grenzen.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/stuur/lusstap.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-29/github-nieuwe-rtg-website-2/rahul-mutation-evidence-formulier-asserties/stuurlus-grenzen.test.js.evidence.json",
+        "sha256": "cb390e8d7614863a68bec1f68645862fdbc668b8488908e7a2ee8a743da90285",
+        "commit": "9a567ed97f149255dfb97b00be02d81b7455993e",
+        "sourceSha256": "3fd563109293204008504cf5a848a3239fab34a1c16aadace715e8f6e6f6a7e2",
+        "testSha256": "f740e18478dd9cbde7db3862f8b08e57a4e84f43cbfca55aaef413d219617dc2"
+      }
+    },
+    "stuurlus-modelgrens.test.js": {
+      "soort": "gericht",
       "staat": "gezakt",
       "module": "server/kern/stuur/lus.js",
-      "operator": "voorwaarde-omkeren#0",
+      "operator": "expliciete bronmutatie",
       "gezakt": 1,
-      "geprobeerd": 1
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-29/github-nieuwe-rtg-website-2/rahul-mutation-evidence-compactplan/stuurlus-modelgrens.test.js.evidence.json",
+        "sha256": "4cc7ed53d03a1603995ba5df5c8f7edc88d9a05c76e50b1458863789f5bd0fd9",
+        "commit": "401e0defc416385fdb2addb4eff24200733f928a",
+        "sourceSha256": "4be1262752498aa96db1de4338e7975db7e5cae7cfd0e05732c087010db5b737",
+        "testSha256": "14e1a426eb6d7a516329ed9132b4b0bb35ac3491c614564d254073b9def4e568"
+      }
+    },
+    "stuurlus-voltooiing.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/stuur/lus-zwaar.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 3,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-29/github-nieuwe-rtg-website-2/rahul-mutation-evidence-deelpoort/stuurlus-voltooiing.test.js.evidence.json",
+        "sha256": "505fed01daf411393f45b23675a7c33c9ed4378ca7f537070010c55de816c225",
+        "commit": "6e1e3dd86d9f5799be482fd8e4f502169fcccbaa",
+        "sourceSha256": "ef24621ec8a5c83ac3dc72c9cb774f56ec6a6e638fa710a42104d3af21d759bf",
+        "testSha256": "1069bdef0224d7f29d41fb3b9a6af0b4b5ce6c184181783a3273e3c64fe441d3"
+      }
     },
     "stuurplafond.test.js": {
       "soort": "puur",
@@ -25505,11 +26036,19 @@
       "geprobeerd": 1
     },
     "taakbeeld-model.test.js": {
-      "soort": "server",
+      "soort": "gericht",
       "staat": "gezakt",
-      "operator": "liegpoort /api/",
-      "gezakt": 6,
-      "scherp": "gezakt"
+      "module": "server/kern/stuur/lus.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-29/github-nieuwe-rtg-website-2/rahul-mutation-evidence-compactplan-http/taakbeeld-model.test.js.evidence.json",
+        "sha256": "29f46059b19fed58338cc04c63e84dbd986c7b80d31aa8a2f3205a08f4403f22",
+        "commit": "7adf3a1e720feabe9ab7785abbe0374508b9424d",
+        "sourceSha256": "4be1262752498aa96db1de4338e7975db7e5cae7cfd0e05732c087010db5b737",
+        "testSha256": "1db087e07757b4d0460793410cc47d42fa259bd2e63e3181dd95a48ffa422d2e"
+      }
     },
     "taakbeeld.e2e.js": {
       "soort": "server",
@@ -25519,12 +26058,19 @@
       "scherp": "gezakt"
     },
     "taakbeeld.test.js": {
-      "soort": "puur",
+      "soort": "gericht",
       "staat": "gezakt",
       "module": "server/kern/stuur/taakbeeld.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 2,
-      "geprobeerd": 1
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-29/github-nieuwe-rtg-website-2/rahul-mutation-evidence-planbinding/taakbeeld.test.js.evidence.json",
+        "sha256": "9aa61725e421ab3b8a00209c3344ce174fe4f4db819d04b01cc6396804d91749",
+        "commit": "f3d8f111c4042c5977a106dccd7ce1652a526547",
+        "sourceSha256": "7cfa88d47dc3ea27a20e7da078b93ef9817d12b6720bed93aa390e9d31a0f77c",
+        "testSha256": "c6f6925e0093d9d624309956acb664deb4cc393479696d79d09a1de55ece4388"
+      }
     },
     "taalcheck.test.js": {
       "soort": "server",
@@ -25600,6 +26146,13 @@
       "staat": "gezakt",
       "operator": "liegpoort /api/",
       "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "table-ds.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 3,
       "scherp": "gezakt"
     },
     "tafeldek.test.js": {
@@ -26442,6 +26995,13 @@
       "gezakt": 19,
       "geprobeerd": 1
     },
+    "training-ds.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 2,
+      "scherp": "gezakt"
+    },
     "training.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -26861,6 +27421,11 @@
       "gezakt": 3,
       "geprobeerd": 8
     },
+    "uitloggen-werksleutels.test.js": {
+      "soort": "puur",
+      "staat": "geen bronmutatie mogelijk",
+      "reden": "doLogout is een lijst sleutelnamen zonder operator; rtg_pda_token uit die lijst halen laat toets 1 zakken (app-main-04.js) en toets 2 (de bundel)"
+    },
     "uitloggen.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -27254,6 +27819,14 @@
       "gezakt": 1,
       "scherp": "gezakt"
     },
+    "vergeten-handelsboeken.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/vergeten/handelsboeken.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 2,
+      "geprobeerd": 1
+    },
     "vergeten-openbaar-route.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -27451,7 +28024,7 @@
       "staat": "gezakt",
       "module": "server/kern/commercie/commissiematrix.js",
       "operator": "voorwaarde-omkeren#0",
-      "gezakt": 11,
+      "gezakt": 12,
       "geprobeerd": 1
     },
     "verraad.test.js": {
@@ -28415,6 +28988,13 @@
       "gezakt": 1,
       "geprobeerd": 2
     },
+    "wachtwoordbevestiging.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
     "wachtwoordkosten.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -29153,6 +29733,14 @@
       "gezakt": 4,
       "geprobeerd": 1
     },
+    "werkhandelingen.e2e.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/apps/werk/kiezers.js",
+      "operator": "browser-export-weg#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
     "werkherkomst.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -29179,6 +29767,14 @@
     "werkinlog-context.test.js": {
       "soort": "puur",
       "staat": "geen module gevonden"
+    },
+    "werkkeuzes.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/bedrijf/keuzes.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 3,
+      "geprobeerd": 1
     },
     "werkmail.test.js": {
       "soort": "server",
@@ -29409,6 +30005,13 @@
       "gezakt": 1,
       "geprobeerd": 3
     },
+    "werksamenhang.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 3,
+      "scherp": "gezakt"
+    },
     "werkscherm.e2e.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -29616,6 +30219,376 @@
       "operator": "===->!==#0",
       "gezakt": 1,
       "geprobeerd": 1
+    },
+    "widget-aandacht-hervatten.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "widget-aandacht-werkstuk.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/apps/attenties-werkstuk.js",
+      "operator": "browser-export-weg#0",
+      "gezakt": 9,
+      "geprobeerd": 1
+    },
+    "widget-afbouw.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "scripts/widget-afbouw.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 5,
+      "geprobeerd": 1
+    },
+    "widget-agenda-antwoorden.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "widget-agenda-bronsignaal.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "widget-agenda-bronsignaal.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/shared/rtg-operation.js",
+      "operator": "===->!==#0",
+      "gezakt": 4,
+      "geprobeerd": 4
+    },
+    "widget-agenda-context.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "widget-agenda-hervatten.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "widget-agenda-revisie.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "widget-bestand-antwoorden.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "widget-bestand-bronsignaal.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "widget-bestand-bronsignaal.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/shared/rtg-operation.js",
+      "operator": "===->!==#0",
+      "gezakt": 4,
+      "geprobeerd": 4
+    },
+    "widget-bestand-hervatten.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "widget-comm-bronsignaal.test.js": {
+      "soort": "puur",
+      "staat": "geen bronmutatie mogelijk",
+      "reden": "de bron staat in public/apps/comm.html; d.ok === true omkeren laat een toets zakken, /api/comm/wis uit de lijst halen ook"
+    },
+    "widget-coordination-sources.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/shared/interface/modules/coordination.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 7,
+      "geprobeerd": 1
+    },
+    "widget-edge-binding.e2e.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/shared/edge/blikveld.js",
+      "operator": "===->!==#0",
+      "gezakt": 1,
+      "geprobeerd": 2
+    },
+    "widget-foodcourt-hervatten.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "widget-gesprek-context.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/apps/comm-context.js",
+      "operator": "browser-export-weg#0",
+      "gezakt": 2,
+      "geprobeerd": 1
+    },
+    "widget-gesprek-hervatten.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "widget-handelingen.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "widget-live-refresh.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/shared/interface/world-widget-live.js",
+      "operator": "browser-export-weg#0",
+      "gezakt": 2,
+      "geprobeerd": 1
+    },
+    "widget-native-close.e2e.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/shared/interface/workspace-runtime.js",
+      "operator": "browser-export-weg#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
+    "widget-native-create.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "widget-native-instances.e2e.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/shared/interface/workspace-runtime.js",
+      "operator": "browser-export-weg#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
+    "widget-native-instances.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/shared/interface/workspace-assistant-manifest.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
+    "widget-notitie-bronsignaal.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "widget-notitie-bronsignaal.test.js": {
+      "soort": "puur",
+      "staat": "geen bronmutatie mogelijk",
+      "reden": "app-01.js is een deelbestand dat los niet ontleedt; b.ok === true omkeren laat 2 toetsen zakken, de sessiecontrole altijd waar maken 1"
+    },
+    "widget-notitie-hervatten.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "widget-notitie-invoer.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "widget-orchestration.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/shared/interface/workspace-orchestrator.js",
+      "operator": "browser-export-weg#0",
+      "gezakt": 4,
+      "geprobeerd": 1
+    },
+    "widget-people-actualiseren.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/shared/interface/world-desktop-people.js",
+      "operator": "browser-export-weg#0",
+      "gezakt": 4,
+      "geprobeerd": 1
+    },
+    "widget-regie-bureau.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "widget-regie-gesprek.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "widget-regie-hulpzaak.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "widget-reisaanvraag.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "widget-reisaanvraag.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/reisbureau-aanvraag.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 2,
+      "geprobeerd": 1
+    },
+    "widget-reisboek-antwoordverlies.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "widget-reisboek-bewerkingen.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "widget-reisboek-herladen.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "widget-reisboek-heropenen.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "widget-reisboek-invoer.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "widget-reisconcept.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "widget-reisconcept.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/rechterhand/reisconcept.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 4,
+      "geprobeerd": 1
+    },
+    "widget-reiswijzer.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "widget-taak-revisie.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "widget-table-hervatten.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "widget-table-werkstuk.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/apps/table-werkstuk.js",
+      "operator": "browser-export-weg#0",
+      "gezakt": 8,
+      "geprobeerd": 1
+    },
+    "widget-training-hervatten.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "widget-training-werkstuk.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/apps/training-werkstuk.js",
+      "operator": "browser-export-weg#0",
+      "gezakt": 8,
+      "geprobeerd": 1
+    },
+    "widget-workpieces.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "widgets-nodig.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 3,
+      "scherp": "gezakt"
     },
     "winkel-scherm.e2e.js": {
       "soort": "server",
@@ -30092,6 +31065,13 @@
       "gezakt": 4,
       "scherp": "gezakt"
     },
+    "zaak-terugweg.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 4,
+      "scherp": "gezakt"
+    },
     "zaak-vloot-en-facturen.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -30253,6 +31233,14 @@
       "soort": "puur",
       "staat": "gezakt",
       "module": "server/kern/zaakregiebeeld.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
+    "zaakrekening-wachttijd.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/lib/klok.js",
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 1,
       "geprobeerd": 1

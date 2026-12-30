@@ -1,13 +1,13 @@
 {
   "grens": "Telt alleen benoemde catalogi (een hoofdletterconstante met een gesloten verzameling ids) onder server/; een begrip dat anders wordt vastgelegd ziet hij niet. Een naam in twee domeinen met weinig gedeelde leden is een KANDIDAAT-botsing, geen bewezen misverstand: of het hetzelfde ding hoort te zijn, beslist een mens.",
-  "catalogi": 1348,
-  "verschillendeNamen": 815,
+  "catalogi": 1353,
+  "verschillendeNamen": 817,
   "namenInMeerDomeinen": 147,
   "woordenMetMeerBetekenissen": 128,
-  "betekenissenTotaal": 487,
+  "betekenissenTotaal": 489,
   "ergsteWoord": "SOORTEN",
   "ergsteAantal": 51,
-  "dubbelingen": 39,
+  "dubbelingen": 40,
   "dubbelingLijst": [
     {
       "naam": "PALET",
@@ -250,6 +250,21 @@
         "kind",
         "tiener",
         "jong"
+      ]
+    },
+    {
+      "naam": "KLAAR",
+      "betekenissenVanDitWoord": 2,
+      "waar": [
+        "server/archief.js",
+        "server/routes/supplier/bezorg.js"
+      ],
+      "leden": 5,
+      "voorbeeld": [
+        "geserveerd",
+        "geweigerd",
+        "terugbetaald",
+        "bezorgd"
       ]
     },
     {
@@ -615,7 +630,7 @@
       ]
     }
   ],
-  "dubbelingenZonderNaam": 246,
+  "dubbelingenZonderNaam": 249,
   "dubbelingZonderNaamLijst": [
     {
       "overlap": 1,
@@ -3947,62 +3962,58 @@
       ]
     },
     {
-      "naam": "CAPS",
+      "naam": "BESLUITEN",
       "domeinen": 4,
       "betekenissen": 4,
-      "hoogsteOverlap": 0.03,
+      "hoogsteOverlap": 0,
       "soort": "botsing",
       "waar": [
         {
           "bestanden": [
-            "server/kern/commercie/capaciteiten.js"
+            "server/bedrijf/contract-beheer-kern.js"
           ],
-          "leden": 8,
+          "leden": 3,
           "voorbeeld": [
-            "can_use_workos",
-            "can_manage_staff",
-            "can_use_pos",
-            "can_use_ai"
+            "behouden",
+            "onderzoeken",
+            "opzegging-voorbereiden"
           ]
         },
         {
           "bestanden": [
-            "server/kern/lidboard/catalogus.js"
+            "server/kern/livinglab/cyclus.js"
           ],
-          "leden": 33,
+          "leden": 3,
           "voorbeeld": [
-            "reizen",
+            "doorzetten",
+            "opschalen",
+            "gestopt"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/marechaussee.js"
+          ],
+          "leden": 3,
+          "voorbeeld": [
+            "akkoord",
+            "nader-onderzoek",
+            "vrijgegeven"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/moderatie.js"
+          ],
+          "leden": 3,
+          "voorbeeld": [
             "salon",
-            "spelen",
-            "bestellen"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/objectlaag/caps.js"
-          ],
-          "leden": 15,
-          "voorbeeld": [
-            "berichten",
-            "wbw",
-            "samengroep",
-            "vonk"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/zaak.js"
-          ],
-          "leden": 6,
-          "voorbeeld": [
-            "orders",
-            "reserveren",
-            "bezorgen",
-            "modebezorg"
+            "pulse",
+            "persoon"
           ]
         }
       ]
     }
   ],
-  "bestanden": 5763
+  "bestanden": 5819
 }

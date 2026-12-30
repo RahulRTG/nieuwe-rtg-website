@@ -29,8 +29,9 @@ module.exports = (kern) => {
     if (r.error) return res.status(r.status).json({ error: r.error });
     res.json(r);
   });
-  app.post('/api/care/annuleer', auth, (req, res) => {
-    const r = careAnnuleer(req.session.key, req.body.ref);
+  // geeft bij een betaalde afspraak ook wat er met het geld gebeurt (kern/care/annuleren.js)
+  app.post('/api/care/annuleer', auth, async (req, res) => {
+    const r = await careAnnuleer(req.session.key, req.body.ref);
     if (r.error) return res.status(r.status).json({ error: r.error });
     res.json(r);
   });

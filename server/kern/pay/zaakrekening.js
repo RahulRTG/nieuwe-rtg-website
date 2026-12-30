@@ -76,12 +76,24 @@ module.exports = (ctx) => {
     if (!naam) return { status: 400, error: 'Op welke naam staat de rekening?' };
     const oud = s.uitbetaal || null;
     const wijziging = !!(oud && oud.iban && oud.iban !== nieuw);
-    s.uitbetaal = { iban: nieuw, naam, sinds: nu ? nu() : klok.datum().toISOString(),
-      bruikbaarVanaf: wijziging ? klok.nu() + WACHT_UUR * 3600000 : klok.nu(),
-      vorige: wijziging ? oud.iban : (oud && oud.vorige) || null };
+    /* HETZELFDE IBAN NOG EENS OPSLAAN VERKORT DE WACHTTIJD NIET. Hier stond
+       `wijziging ? nu + 24 uur : nu`, en "geen wijziging" was ook: dezelfde
+       nieuwe rekening een tweede keer insturen. Dat zette de klok op NU, en
+       daarmee was de hele wachttijd met twee verzoeken weg -- precies voor de
+       aanvaller waar hij tegen bedoeld is. Een onveranderd IBAN houdt nu de
+       klok die er liep (en `sinds` en `vorige`); alleen de naam mag mee. */
+    const zelfde = !!(oud && oud.iban && oud.iban === nieuw);
+    s.uitbetaal = zelfde
+      ? { ...oud, naam, bruikbaarVanaf: Number(oud.bruikbaarVanaf) || klok.nu() }
+      : { iban: nieuw, naam, sinds: nu ? nu() : klok.datum().toISOString(),
+        bruikbaarVanaf: wijziging ? klok.nu() + WACHT_UUR * 3600000 : klok.nu(),
+        vorige: wijziging ? oud.iban : (oud && oud.vorige) || null };
     save();
+    const wacht = s.uitbetaal.bruikbaarVanaf > klok.nu();
     return { ok: true, rekening: { iban: nieuw, naam, bruikbaarVanaf: s.uitbetaal.bruikbaarVanaf },
-      melding: wijziging
+      melding: wacht && zelfde
+        ? 'De rekening is ongewijzigd. De wachttijd van ' + WACHT_UUR + ' uur loopt door en begint niet opnieuw.'
+        : wijziging
         ? 'De rekening is gewijzigd. Uitbetalen kan na ' + WACHT_UUR + ' uur; die wachttijd is er om te voorkomen dat iemand die de inlog van de zaak overneemt het saldo naar zijn eigen rekening stuurt.'
         : 'De rekening staat ingesteld. Uitbetalen kan meteen.' };
   }

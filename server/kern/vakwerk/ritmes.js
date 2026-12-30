@@ -2,6 +2,7 @@
    Een tick heeft de actuele zaakbevoegdheid van zijn bestaande aanroeper;
    geen timer of HTTP-identiteit wordt hier verzonnen. */
 'use strict';
+const voordeel = require('../ledenvoordeel');
 module.exports = ctx => {
   const { db, scho, crypto, notify, notifySupplier, sseToCustomer, sseToSupplier,
     vandaagStr, geldigeTijd, boekingsWerk, isVak } = ctx;
@@ -16,11 +17,12 @@ module.exports = ctx => {
     if (s.settings?.ordersOpen === false) return { status: 409, error: 'Deze zaak neemt geen boekingen aan.' };
     const vrij = agenda.controleerAanvraag(s.code, d.id, datum, r.tijd);
     if (vrij.error) return vrij;
+    const prijs = voordeel.prijsVoorLid(s, d.price);
     const b = { ref: 'RTG-B-' + crypto.randomBytes(6).toString('hex').toUpperCase(),
       supplierCode: s.code, supplierName: s.name,
       customerTier: r.customerTier, customerKey: r.customerKey, customerCodename: r.customerCodename,
       service: { id: d.id, name: d.name, soort: d.soort || 'dienst', duurMin: d.duurMin || null },
-      price: d.price, wanneer: datum + ' ' + r.tijd, note: 'Vaste afspraak ' + r.id,
+      price: prijs, ...voordeel.merk(s, d.price, prijs), wanneer: datum + ' ' + r.tijd, note: 'Vaste afspraak ' + r.id,
       betaalMoment: 'achteraf', status: 'aangevraagd', paid: false, at: nu() };
     w.boekingen.unshift(b); r.laatst = datum;
     return { ok: true, boeking: b };

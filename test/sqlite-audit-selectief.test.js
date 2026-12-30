@@ -690,7 +690,7 @@ function aanvraagMetMelding(t, soort, oudeMelding = false) {
     ordersVoegToe: order => p.db.data.orders.push(order),
     notifySupplier: oudeMelding ? (code, note) => notify(code, note) : notify,
     sseToSupplier: () => sein('supplier'), sseToOffice: () => sein('office'), pushLive: () => sein('push'),
-    fooiUit: () => 0, pasTegoedToe: () => 0, ledenvoordeelVoor: () => 0,
+    fooiUit: () => 0, pasTegoedToe: () => 0,
     herstelTegoed() {}, verdienPunten() {}, factuurVoorLid() {},
     pay: { betaalZaak: async () => ({ ok: true, betaaldCenten: 1200, bijgelegdCenten: 0 }) } };
   const actor = { key: 'lid', tier: 'rtg' };

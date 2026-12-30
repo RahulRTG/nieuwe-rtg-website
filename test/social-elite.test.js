@@ -59,7 +59,7 @@ test('Social OS heeft overal dezelfde vijf primaire ruimtes', () => {
   }
   for (const app of ['comm', 'genootschap', 'pulse', 'meet', 'vonk', 'rendezvous', 'cercle', 'entourage', 'attenties']) {
     const html = lees('public/apps/' + app + '.html');
-    if (['genootschap', 'pulse'].includes(app)) {
+    if (['genootschap', 'pulse', 'attenties'].includes(app)) {
       assert.match(html, /\/shared\/randen\.js/);
       assert.doesNotMatch(html, /\/shared\/social-suite\.(?:css|js)/,
         app + ' krijgt geen tweede suitebalk naast de gedeelde Edge');
@@ -153,7 +153,7 @@ test('Reality Engine is in elke Social-ruimte dezelfde werkende systeemlaag', ()
   const apps = ['sociaal', 'salon', 'comm', 'genootschap', 'sociaal-prive', 'pulse',
     'meet', 'vonk', 'rendezvous', 'cercle', 'entourage', 'attenties'];
   for (const app of apps) {
-    if (['salon', 'genootschap', 'pulse'].includes(app)) {
+    if (['salon', 'genootschap', 'pulse', 'attenties'].includes(app)) {
       const html = lees('public/apps/' + app + '.html');
       assert.match(html, /\/shared\/randen\.js/);
       assert.doesNotMatch(html, /\/shared\/social-intelligence(?:-(?:deck|runtime|data))?\.(?:css|js)/,
@@ -216,10 +216,16 @@ test('bestaande Social-functies hebben een bedienbare ingang in hun eigen ruimte
     'pulse.html': ["api('profiel'", "api('volg'"],
     'cercle.html': ["api('cercle/club'", "api('cercle/gast/terug'"],
     'entourage.html': ["api('entourage/persoon'", "api('entourage/doc'", "api('entourage/doc/weg'"],
-    'attenties.html': ["api('attenties/relatie'", "api('attenties/gift'", "api('attenties/gift/weg'"]
+    'attenties.html': ["schrijf('attenties/relatie'", "schrijf('attenties/gift'", "schrijf('attenties/gift/weg'"]
   };
   for (const [bestand, routes] of Object.entries(verwachtingen)) {
-    const html = lees('public/apps/' + bestand);
+    let html = lees('public/apps/' + bestand);
+    if (bestand === 'attenties.html') {
+      assert.ok(html.includes('/apps/attenties-app.js'));
+      assert.ok(html.includes('/apps/sociaal.html'));
+      const bron = lees('public/apps/attenties-app.js');
+      assert.doesNotThrow(() => new Function(bron)); html += bron;
+    }
     for (const route of routes) assert.ok(html.includes(route), route + ' is aangesloten in ' + bestand);
     const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
     for (const script of scripts) assert.doesNotThrow(() => new Function(script), bestand + ' blijft geldige browsersyntaxis');

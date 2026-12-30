@@ -15,7 +15,7 @@
    test/doorbelasting.test.js toets 17 houdt dat vast over beide bestanden.
 
    WAAROM DE FUNCTIE NIET `splits` HEET. Dat was de eerste naam en hij is bezet:
-   kern/commercie/subsidie.js en kern/pdf-bouw.js dragen hem allebei al, met een
+   het vroegere kern/commercie/subsidie.js en kern/pdf-bouw.js droegen hem allebei, met een
    andere betekenis (een subsidie verdelen, en een document opdelen). Een derde
    betekenis op dezelfde naam is de botsing waar SEMANTIEK.json over gaat -- 105
    van de 123 gedeelde namen dragen daar meer dan een betekenis -- en de keuring

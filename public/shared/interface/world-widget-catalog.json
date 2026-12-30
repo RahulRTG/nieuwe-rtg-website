@@ -3047,6 +3047,24 @@
       "maturity": "L0"
     },
     {
+      "id": "kantoor-geld",
+      "url": "/apps/kantoor-geld.html",
+      "name": "Geldherstel",
+      "world": "work",
+      "worlds": [
+        "work"
+      ],
+      "type": "money",
+      "icon": "wallet",
+      "sections": [
+        "Factuur terugbetalen",
+        "Reis terugboeken",
+        "Servicekosten"
+      ],
+      "description": "Geld van leden rechtzetten, op uw naam.",
+      "maturity": "L0"
+    },
+    {
       "id": "kantoor",
       "url": "/apps/kantoor.html",
       "name": "RTG Kantoor",

@@ -64,14 +64,12 @@ module.exports = (kern, { heeftTickets }) => {
     } else {
       kern.transactiesZaak.boekingenVoegToe(ticket);
     }
-    const bonnen = db.data.posSales[s.code] = (db.data.posSales[s.code] || []);
-    bonnen.unshift({
+    db.data.posSales[s.code] = require('../../kern/kassa/bonlade').bonErbij(db.data.posSales[s.code], {
       id: crypto.randomBytes(4).toString('hex'), bon: ticket.ref, actor: req.actor.name,
       desc: 'Deurverkoop ' + act.name + (vip ? ' (VIP)' : ''), room: null,
       items: [{ name: act.name + (vip ? ' VIP' : ''), qty: personen, price: act.prijs || 0 }],
       total, method, betaler, at: new Date().toISOString()
     });
-    db.data.posSales[s.code] = bonnen.slice(0, 300);
     save();
     logActivity(s.code, req.actor, 'verkocht ' + personen + 'x ' + act.name + (vip ? ' (VIP)' : '') + ' aan de deur (' + method + ', € ' + total + ')');
     sseToSupplier(s.code, 'sync', { scope: 'tickets' });

@@ -87,11 +87,13 @@ test('een partnerketen wordt geen RTG-aanbodblokkade of openbaar aanvraagcijfer'
 function routes(wie) {
   const w = wereld(), handlers = new Map();
   const officeAuth = () => {};
-  const app = { post(pad, poort, fn) { assert.equal(poort, officeAuth); handlers.set(pad, fn); } };
+  /* Een betaalde reis terugboeken vraagt een mens op naam; al het andere de kantoorpoort. */
+  const kluisAuth = () => {};
+  const app = { post(pad, poort, fn) { assert.equal(poort, /terugboeking$/.test(pad) ? kluisAuth : officeAuth); handlers.set(pad, fn); } };
   const save = () => {};
   const besluit = require('../server/kern/reisbureau-besluit')({ rij: w.opslag.aanvragen, save,
     nu: () => '2030-04-01T12:00:00Z', visum: () => null });
-  const kern = { reisbureau: besluit, boardroomWie: () => wie,
+  const kern = { kluisAuth, reisbureau: besluit, boardroomWie: () => wie,
     reisaanbod: require('../server/kern/reisaanbod').maakReisaanbod({ db: w.db, save, crypto }).reisaanbod };
   const veilig = (res, fn) => res.json(fn());
   const stuur = (res, value) => res.json(value);

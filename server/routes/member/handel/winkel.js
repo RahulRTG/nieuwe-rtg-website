@@ -12,12 +12,12 @@ module.exports = (hctx) => {
    Een lid laat gekochte/apart-gelegde mode-artikelen thuisbezorgen. Veilig: een
    bezorgcode die je alleen aan de echte koerier geeft, live volgen, en bij dure
    stukken een ID-controle aan de deur (RTG-geverifieerd account vereist). */
-app.post('/api/mode/bezorg/aanvraag', auth, express.json({ limit: '1mb' }), (req, res) => {
+app.post('/api/mode/bezorg/aanvraag', auth, express.json({ limit: '1mb' }), async (req, res) => {
   // er komt een koerier langs: het bezorgadres staat in het verzoek, het nummer niet
   if (gegevensStop(req, res, 'bestelling')) return;
-  const r = mbAanvraag(req.session.key, liveCodename(req.session), String(req.body.supplierCode || ''), req.body.items,
-    { adres: req.body.adres, lat: req.body.lat, lng: req.body.lng });
-  if (r.error) return res.status(r.status).json({ error: r.error });
+  const r = await mbAanvraag(req.session.key, liveCodename(req.session), String(req.body.supplierCode || ''), req.body.items,
+    { adres: req.body.adres, lat: req.body.lat, lng: req.body.lng, totaal: req.body.totaal });
+  if (r.error) return res.status(r.status).json({ error: r.error, code: r.code, totaal: r.totaal });
   openLijn(findSupplier(req.body.supplierCode), req);
   res.json({ ok: true, bezorging: r.bezorging });
 });

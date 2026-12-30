@@ -20,7 +20,7 @@ function fixture() {
     wanneer: datum + ' ' + tijd, status, paid: false, betaalMoment: 'vooraf', at: new Date().toISOString() });
   const db = { data: { suppliers: [zaak], boekingen: [boek('A'), boek('B', 'lid:B')],
     vakRitmes: [], vakOffertes: [], punten: {}, payIdem: {}, payIdemAfdruk: {} } };
-  let geldig = true, voorPoort = null, betalen = null, retour = null, payAantal = 0, retourAantal = 0, voordeel = 0, inCollectie = false;
+  let geldig = true, voorPoort = null, betalen = null, retour = null, payAantal = 0, retourAantal = 0, tegoed = 0, inCollectie = false;
   const effecten = [];
   function bewerkCollectie(typen, werk, opties) {
     assert.equal(opties.duurzaam, true);
@@ -68,7 +68,7 @@ function fixture() {
   };
   const ctx = { db, bewerkCollectie, save: tel('save'), pay, vakwerk: vak, findSupplier,
     liveCodename: s => s.key === sessie.key ? 'ALFA' : 'BETA',
-    pasTegoedToe: () => 0, ledenvoordeelVoor: () => voordeel, herstelTegoed() {},
+    pasTegoedToe: () => tegoed, herstelTegoed() {},
     boekingMetRef: ref => db.data.boekingen.find(b => b.ref === ref),
     factuurVoorLid: tel('factuur'), openLijnVoor: tel('contact'), notifySupplier: tel('melding'),
     sseToSupplier: tel('zaak-sync'), sseToOffice: tel('office-sync') };
@@ -87,7 +87,7 @@ function fixture() {
     andereBetaler: (ref = 'A') => maakBetaler()(sessie, { ref }, opties),
     annuleer: (ref = 'A') => annuleer(sessie, ref, opties),
     get payAantal() { return payAantal; }, get retourAantal() { return retourAantal; }, get inCollectie() { return inCollectie; }, set geldig(x) { geldig = x; },
-    set voordeel(x) { voordeel = x; }, set voorPoort(x) { voorPoort = x; }, set betalen(x) { betalen = x; }, set retour(x) { retour = x; } };
+    set tegoed(x) { tegoed = x; }, set voorPoort(x) { voorPoort = x; }, set betalen(x) { betalen = x; }, set retour(x) { retour = x; } };
 }
 
 test('Agenda: actuele bevoegdheid wordt na wachten op de claimpoort opnieuw beoordeeld', async () => {
@@ -188,7 +188,7 @@ test('Agenda: gewijzigde bron na Pay geeft geen hybride boeking of vrijgave', as
 
 for (const gedrag of ['ontbreekt', 'gedeeltelijk', 'worp', 'intrekking', 'volledig'])
   test('Agenda: annulering ' + gedrag + ' geeft capaciteit uitsluitend na volledige terugbetaling vrij', async () => {
-    const f = fixture(); if (gedrag === 'gedeeltelijk') f.voordeel = 10;
+    const f = fixture(); if (gedrag === 'gedeeltelijk') f.tegoed = 10;
     assert.equal((await f.betaal()).ok, true);
     const betaalstand = kopie(f.db.data.boekingen[0]);
     if (gedrag === 'ontbreekt') delete f.pay.terugZaak;

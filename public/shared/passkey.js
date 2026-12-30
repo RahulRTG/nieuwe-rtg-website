@@ -5,7 +5,7 @@
    zetten, dan werkt het op de ene browser en niet op de andere, en dat merk je
    pas bij een mens die zijn beveiliging niet meer uit krijgt.
 
-   WAAROM DIT BESTAND ER IS. De vertaling stond in apps/rtgid.html, in
+   WAAROM DIT BESTAND ER IS. De vertaling stond ooit in apps/rtgid.html, in
    apps/passkeys.html en in app-main -- drie kopieen. Een vierde erbij zetten voor
    de ontsluitceremonie zou LAT.md regel 4 nog een keer overtreden. Dit is de
    plek; nieuwe aanroepers gebruiken hem.
@@ -13,7 +13,7 @@
    WAT HIER NIET IN ZIT, met de reden: het REGISTREREN van een passkey. Dat is
    een andere ceremonie (navigator.credentials.create, een ander lijf, een andere
    route) en hij hoort bij het beheer van sleutels, niet bij het bevestigen van
-   een handeling. Ze samen in een module zetten omdat ze allebei "passkey" heten,
+   een handeling; dat staat in shared/passkeymaak.js. Ze samen in een module zetten omdat ze allebei "passkey" heten,
    is precies de naamsbotsing die SEMANTIEK.json in dit huis 94 keer heeft
    gevonden.
 

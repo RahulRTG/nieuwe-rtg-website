@@ -17,7 +17,7 @@
       direct over (verkoper ontvangt de ticketwaarde, de koper betaalt de
       ticketwaarde plus 5% overdrachtskosten die in de poolkas vallen);
    2. anders koopt RTG terug: het verzoek staat vast en het kantoor betaalt
-      binnen dertig dagen uit via een Tik, uit de poolkas van het object.
+      binnen dertig dagen uit, op zijn RTG Rekening (./assets/terugkoop.js).
 
    De exploitatie is gedekt: elke Asset-koop stort de 15%-premie in de
    poolkas, elk actief ticket betaalt een jaarlijkse servicefee (2% van de
@@ -43,7 +43,7 @@ const ACCESS_FACTOR = 0.25;
 const ASSET_FACTOR = 1.15;
 const netjes = n => Math.round(n / 100) * 100; // prijzen op honderden
 
-module.exports = ({ db, save, bijeen, inBundel, crypto, schoon, notify, pay, betaalWaarheid }) => {
+module.exports = ({ db, save, bijeen, inBundel, crypto, schoon, notify, pay, bank, betaalWaarheid }) => {
   /* HET MERKTEKEN VAN EEN GEINDE FEE IS GEEN AFGELEIDE TOESTAND, en daarom
      hangt deze module aan de duurzame vastlegger. De reden staat uitgeschreven
      bij assetFeesInnen() in ./assets/kantoor.js: de BETALING was al duurzaam
@@ -110,7 +110,7 @@ module.exports = ({ db, save, bijeen, inBundel, crypto, schoon, notify, pay, bet
 
   /* De drie lagen (winkel, gebruik, kantoor) draaien als submodules op een
      gedeelde context, een keer opgebouwd bij het opstarten. */
-  const ctx = { db, save, vastleggen, crypto, schoon, notify, pay, betaalWaarheid,
+  const ctx = { db, save, vastleggen, crypto, schoon, notify, pay, bank, betaalWaarheid,
     TICKETS_PER_OBJECT, UREN_PER_TICKET, JAREN_GELDIG, BETALENDE_PASSEN, BEDENKTIJD_DAGEN,
     TERUGKOOP_VENSTER_DAGEN, SERVICE_FEE_PCT, OVERDRACHT_FEE_PCT, ONDERHOUD_DAGEN, PIEK_MAANDEN,
     ACCESS_FACTOR, ASSET_FACTOR, netjes,
@@ -126,8 +126,7 @@ module.exports = ({ db, save, bijeen, inBundel, crypto, schoon, notify, pay, bet
   const { assetKoop, assetHerroep, assetHerroepBijwerken, assetAanvragenMijn, assetAanvragenKantoor, assetAanvraagBeslis, assetAanvraagBetaal } = require('./assets/aanvraag')(ctx);
   const { assetGebruik, assetUitstap } = deelGebruik;
   const assetMijn = (key) => { assetHerroepBijwerken(key); return deelGebruik.assetMijn(key); };
-  const { assetHertaxeer, assetKantoor, assetTerugkoopUit, assetFeesInnen } = deelKantoor;
 
-  return { assetsOverzicht, assetDocument, assetKoop, assetHerroep, assetWachtlijstZet, assetMijn, assetGebruik, assetUitstap, assetHertaxeer, assetKantoor, assetTerugkoopUit, assetFeesInnen,
+  return { assetsOverzicht, assetDocument, assetKoop, assetHerroep, assetWachtlijstZet, assetMijn, assetGebruik, assetUitstap, ...deelKantoor,
     assetAanvragenMijn, assetAanvragenKantoor, assetAanvraagBeslis, assetAanvraagBetaal };
 };

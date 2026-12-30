@@ -59,6 +59,7 @@ w.RTGReisbureauAanvragen = function (c) {
       : (a.status === 'bevestigd' || a.status === 'wijziging-gevraagd') ? knop('Wijzigen of afzeggen', 'open', a.ref) : '';
     return '<article class="ds-kaart" tabindex="0" data-aanvraag="' + esc(a.ref) + '"' + (gekozen === a.ref ? ' aria-current="true"' : '') + '><div class="ds-kaart__inhoud">' +
       '<h3 class="ds-kaart__titel">' + esc(a.titel) + '</h3>' +
+      (a.voorbereiding && /^[a-f0-9]{8}$/.test(a.voorbereiding.id) ? '<a class="ds-knop ds-knop--stil" href="/apps/reisboek.html?reis=' + esc(a.voorbereiding.id) + '">Mijn voorbereiding</a>' : '') +
       '<p class="ds-meta">' + esc(a.bestemming) + ' · ' + esc(a.personen) + ' pers' + (a.vertrek ? ' · ' + esc(a.vertrek) : '') + '</p>' +
       '<p class="ds-detail__status">' + esc(STAND_WOORD[a.status] || a.status) + '</p>' +
       (a.besluit && a.besluit.bericht ? '<p class="ds-meta">' + esc(a.besluit.bericht) + '</p>' : '') +
@@ -74,7 +75,8 @@ w.RTGReisbureauAanvragen = function (c) {
       vak.innerHTML = '<p class="ds-meta" role="status">Uw aanvragen konden niet worden opgehaald. ' + esc(e.message) + '</p>' + knop('Probeer opnieuw', 'opnieuw');
       vak.querySelector('[data-doe="opnieuw"]').addEventListener('click', laadMijn); return;
     }
-    const rijen = (d.aanvragen || []).slice(0, 8);
+    const bron = new URLSearchParams(location.search).get('voorbereiding');
+    const rijen = (d.aanvragen || []).filter(a => !bron || a.voorbereiding && a.voorbereiding.id === bron).slice(0, 8);
     if (!rijen.length) { vak.innerHTML = ''; return; }
     vak.innerHTML = '<div class="ds-collectie__kop"><h2 class="ds-titel ds-titel--scherm">Mijn aanvragen</h2></div><div class="ds-velden">' + rijen.map(kaart).join('') + '</div>';
 

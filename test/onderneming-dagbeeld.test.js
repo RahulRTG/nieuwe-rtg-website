@@ -165,9 +165,9 @@ test('het oprichtingsproject komt op zodra er een rechtsvorm is om het op te bou
 test('een draaiende zaak levert wél cijfers en wél een gezondheidsscore', () => {
   const nu = new Date().toISOString();
   const zaak = { code: 'GLAS', name: 'Glas', type: 'zzp', staff: [{ id: 1 }], boekingen: [
-    { customerCodename: 'Reiger', status: 'bevestigd', paid: true, price: 900, at: nu },
-    { customerCodename: 'Wilg', status: 'bevestigd', paid: true, price: 800, at: nu },
-    { customerCodename: 'Els', status: 'aangevraagd' }
+    { supplierCode: 'GLAS', customerCodename: 'Reiger', status: 'bevestigd', paid: true, price: 900, at: nu },
+    { supplierCode: 'GLAS', customerCodename: 'Wilg', status: 'bevestigd', paid: true, price: 800, at: nu },
+    { supplierCode: 'GLAS', customerCodename: 'Els', status: 'aangevraagd' }
   ] };
   const K = stubKern([zaak]);
   const o = maakOnd(K, GEZOND);
@@ -190,7 +190,7 @@ test('een draaiende zaak levert wél cijfers en wél een gezondheidsscore', () =
 
 test('zonder betaalde omzet deze maand blijft die bron onmeetbaar, en zakt de score niet naar nul', () => {
   const zaak = { code: 'GLAS', name: 'Glas', type: 'zzp', staff: [{ id: 1 }], boekingen: [
-    { customerCodename: 'Reiger', status: 'bevestigd', paid: true, price: 900, at: '2020-01-01T00:00:00.000Z' }
+    { supplierCode: 'GLAS', customerCodename: 'Reiger', status: 'bevestigd', paid: true, price: 900, at: '2020-01-01T00:00:00.000Z' }
   ] };
   const K = stubKern([zaak]);
   const o = maakOnd(K, GEZOND);

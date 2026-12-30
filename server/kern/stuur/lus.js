@@ -1,21 +1,19 @@
-/* Stuur-deel "lus": Rahul aan het stuur -- de AI-tool-lus. Met een AI-sleutel
-   verstaat Rahul een vrije vraag en voert hij hem ook uit, met twee gereedschappen:
-   'kaart' (welke paden kan ik) en 'doe' (voer uit via het stuur, dus met de inlog
-   en de remmen van kern/stuur.js). Een lichte taak krijgt een korte lus van 4
-   stappen; een zware taak wordt in maximaal 3 deeltaken gesplitst binnen een
-   budget van 24. Zonder sleutel geeft dit null terug en blijven de vaste antwoorden
-   van de assistenten staan. Draait op de context die kern/stuur.js opbouwt. */
+/* Rahul aan het stuur: plan, kaart en doe via de bestaande sessie en
+   domeinpoorten. Iedere toolpoging telt, ook een geweigerde en ook binnen
+   een batch: maximaal 4 bij een lichte taak, 24 over maximaal 3 deeltaken.
+   Zonder model blijft de handmatige werking beschikbaar. Na een onderbreking
+   blijven eerdere uitkomsten zichtbaar; ze geven geen toestemming tot herhaling. */
+const { modelWeergave } = require('./lusstap-plan');
 const { TOOLS } = require('./gereedschap');
 const besmetting = require('./besmetting');
 const maakLusstap = require('./lusstap');
 const { maakSpoor, spoorNaarBuiten } = require('./spoor');
 const { zwaar } = require('./lus-zwaar');
-const menscontext = require('./menscontext');
+const { gesprekscontext } = require('./luscontext');
 const { LUS_REGELS, CONTEXT_REGELS } = require('./lusregels');
-const { inhoudswoorden } = require('./resolver-woorden');
 const beleid = require('./beleid');
 const { maakIsolatiefilter } = require('./isolatiefilter');
-const { lusPakket } = require('./luspakket');
+const { lusPakket, toolTekst, modelAntwoord } = require('./luspakket');
 const { vensterVan } = require('../ai/contextpakket');
 const { staaf, uitStuur } = require('./staving');
 const { eindtekst } = require('./taakbeeld');
@@ -45,26 +43,7 @@ module.exports = ({ anthropic, app, log, stuurRoep, stuurPaden, classificeer, pa
     const vuil = besmetting.nieuw();
     /* Het spoor: observeert, beslist niets. Zie ./spoor.js. */
     const spoor = (opties && opties.spoor) || maakSpoor({ vraag });
-    /* DE MENSELIJKE CONTEXT, gesaneerd voor hij ergens aankomt (./menscontext.js).
-       Hij levert WOORDEN voor de resolver en EEN REGEL voor het gesprek -- nooit
-       een pad, een rol of een bevoegdheid. De stand is die van ./spoor.js zelf:
-       geen context is OVERGESLAGEN, context zonder bruikbare rest is NOT_RUN. En
-       PASS zegt alleen dat er iets gesaneerd is; of de resolver hem GEBRUIKT
-       heeft staat op INTENT_RESOLVED (./lusstap.js). */
-    /* De opzoeking komt van de ROUTE, die de sessie kent (./menscontext-opzoek.js);
-       zonder haar blijft elke verwijzing ONOPGELOST, zoals voorheen. */
-    const ctx = menscontext.saneer(opties && opties.context, opties && opties.opzoeking);
-    const verw = ctx.verwijzingenUitslag || [];
-    spoor && spoor.mark('CONTEXT_SANITIZED', ctx.stand, { woorden: ctx.woorden.length,
-      gewist: ctx.gewist.length, verwijzingen: verw.length,
-      canoniek: verw.filter((v) => v.stand === 'CANONIEK').length });
-    const ctxRegel = menscontext.handtekening(ctx);
-    /* WAT DE CONTEXT TOEVOEGT BOVENOP DE VRAAG, en niet meer dan dat. Een woord
-       dat de mens zelf al typte, bewijst niets over de context -- alleen het
-       verschil maakt `contextGebruikt` in ./lusstap.js een echte bewering. */
-    const gezegd = new Set(inhoudswoorden(vraag));
-    const ctxEigen = ctx.woorden.filter((w) => !gezegd.has(w));
-    const metContext = (t) => (ctxRegel ? t + '\n\nActieve context: ' + ctxRegel : t);
+    const { ctxRegel, ctxEigen, metContext } = gesprekscontext(vraag, opties, spoor);
     /* MANDATE_EVALUATED valt hier: zie de kop van ./spoor.js. */
     const paden = () => {
       const alle = stuurPaden(app, opties.wereld, isoContext(), vuil.bronnen());
@@ -85,6 +64,7 @@ module.exports = ({ anthropic, app, log, stuurRoep, stuurPaden, classificeer, pa
     const systeem = (opties.systeem || '') + '\n' + LUS_REGELS +
       (ctxRegel ? '\n' + CONTEXT_REGELS : '');
     const acties = [];
+    let verbruikt = 0;
     /* Wat deze beurt zag, voor de staving (./staving.js). De vraag telt mee als
        bron `onbekend`: een getal dat de mens zelf noemde is geen bewijs. */
     const gezien = [{ gereedschap: 'vraag', uit: vraag, graad: 'onbekend' }];
@@ -99,15 +79,16 @@ module.exports = ({ anthropic, app, log, stuurRoep, stuurPaden, classificeer, pa
          kan met woorden alleen een lijst kleiner maken die hij binnenkrijgt,
          dus context kan hier structureel geen vermogen toevoegen. */
       const kaartVraag = [vraag, deeltaak, ctxEigen.join(' ')].filter(Boolean).join(' ');
-      for (let s = 0; s < budget; s++) {
+      let gebruikt = 0;
+      while (gebruikt < budget && tel < totaal) {
         /* Per beurt een pakket dat in het venster past (./luspakket.js). Past
            zelfs het verplichte deel niet, dan stopt de lus met die reden en
            vangen de vaste antwoorden het op -- nooit een stil afgekapt verzoek. */
         const pak = lusPakket({ systeem, messages, tools: TOOLS, venster: vensterVan(anthropic), antwoord: 1400 });
         if (!pak.ok) throw Object.assign(new Error(pak.uitleg), { code: pak.code });
-        const resp = await anthropic.messages.create({
+        const resp = modelAntwoord(await anthropic.messages.create({
           model: 'claude-sonnet-5', max_tokens: 1400, system: pak.system, tools: TOOLS, messages: pak.messages
-        });
+        }));
         const wilTools = resp.content.filter(c => c.type === 'tool_use');
         if (!wilTools.length || resp.stop_reason !== 'tool_use') {
           const tekst = resp.content.filter(c => c.type === 'text').map(c => c.text).join('').trim();
@@ -116,12 +97,18 @@ module.exports = ({ anthropic, app, log, stuurRoep, stuurPaden, classificeer, pa
         messages.push({ role: 'assistant', content: resp.content });
         const uitkomsten = [];
         for (const t of wilTools) {
+          if (gebruikt >= budget || tel >= totaal) return { tekst: '', tel, klaar: false };
+          // Een modelantwoord kan meerdere tools bevatten. Elke poging telt,
+          // ook een geweigerde; het model mag de fan-out niet zelf vergroten.
+          gebruikt++;
+          tel++;
+          verbruikt = tel;
           const uit = await stap.voerUit(req, t,
             { wereld: opties.wereld, kaartVraag, paden, acties, ctxWoorden: ctxEigen });
+          const content = toolTekst(t.name === 'plan' ? modelWeergave(uit) : uit);
           gezien.push(uitStuur(t, uit));
-          uitkomsten.push({ type: 'tool_result', tool_use_id: t.id, content: JSON.stringify(uit).slice(0, 6000) });
+          uitkomsten.push({ type: 'tool_result', tool_use_id: t.id, content });
         }
-        tel++;
         try { opStap({ stap: tel, totaal, bericht: label }); } catch (e) {}
         messages.push({ role: 'user', content: uitkomsten });
       }
@@ -134,7 +121,9 @@ module.exports = ({ anthropic, app, log, stuurRoep, stuurPaden, classificeer, pa
       if (!cls.zwaar) {
         const r = await loop([{ role: 'user', content: metContext(vraag) }], 4, 0, 4, 'Bezig...');
         spoor && spoor.mark('PROJECTED', r.tekst ? 'PASS' : 'NOT_RUN', { tekens: (r.tekst || '').length });
-        return { tekst: eindtekst(r.tekst, acties), acties, zwaar: false, stappen: r.tel, staving: staaf(r.tekst, gezien),
+        const tekst = r.klaar ? eindtekst(r.tekst, acties)
+          : 'Niet afgerond: het stappenbudget is bereikt. Controleer de afzonderlijke uitkomsten.';
+        return { tekst, acties, zwaar: false, stappen: r.tel, staving: staaf(r.tekst, gezien),
           spoor: (spoorMag && spoor) ? spoor.uitslag() : undefined };
       }
 
@@ -146,6 +135,19 @@ module.exports = ({ anthropic, app, log, stuurRoep, stuurPaden, classificeer, pa
       return z && Object.assign(z, { staving: staaf(z.tekst, gezien) });
     } catch (e) {
       try { log && log.warn && log.warn('stuurlus', { fout: (e && e.message || '').slice(0, 120) }); } catch (e2) {}
+      const antwoordTeGroot = e && e.code === 'TOOLANTWOORD_TE_GROOT';
+      if (acties.length || antwoordTeGroot || e?.code === 'MODELANTWOORD_ONVOLLEDIG') {
+        try { opStap({ stap: verbruikt, totaal: cls.maxStappen,
+          bericht: 'Opdracht onderbroken', klaar: true }); } catch (e2) {}
+        return { tekst: antwoordTeGroot
+          ? 'De opdracht is onderbroken: het bronantwoord is te groot om volledig te verwerken. ' +
+            'Bekijk de bron of vraag een kleiner onderdeel op. Eerdere uitkomsten en voorstellen blijven staan; ' +
+            'controleer hun status voordat u een handeling opnieuw vraagt.'
+          : 'De opdracht is onderbroken en niet afgerond. Eerdere uitkomsten en voorstellen ' +
+          'blijven hieronder staan. Controleer hun status voordat u een handeling opnieuw vraagt.',
+          acties, zwaar: cls.zwaar, stappen: verbruikt, onderbroken: true,
+          staving: staaf('', gezien), spoor: (spoorMag && spoor) ? spoor.uitslag() : undefined };
+      }
       return null; // de vaste antwoorden vangen het op
     }
   }

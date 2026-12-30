@@ -1,5 +1,5 @@
-/* Vervolg van basis-02: de hulplaag van de app-gids, plus de afsluiting van
-   start() en van de omhulling. Geknipt omdat basis-02.js met 15,6 KB over de
+/* Vervolg van basis-02: de algemene hulp van de app-gids. Het gekozen gesprek
+   en de afsluiting staan in basis-02c. Geknipt omdat basis-02.js met 15,6 KB over de
    grens van keuringsregel 13 ging; de delen worden rauw aaneengeplakt op
    alfabet, dus dit bestand begint en eindigt midden in een scope. Zelfde vorm
    als de knip tussen basis-01, -01b en -01c.
@@ -25,7 +25,7 @@
         body: JSON.stringify(lijf || {}) }).then(function (r) {
         return r.json().then(function (d) {
           if (!hulpActueel(blok)) { blok.remove(); throw new Error('sessie gewijzigd'); }
-          if (!r.ok || !d || d.error || d.ok === false || (/\/(bevestig|weiger|mens|open)$/.test(pad) && d.ok !== true)) throw new Error('service niet bevestigd');
+          if (!r.ok || !d || d.error || d.ok === false || (/\/(bevestig|weiger|mens|open|bericht)$/.test(pad) && d.ok !== true)) throw new Error('service niet bevestigd');
           return d;
         });
       });
@@ -42,10 +42,10 @@
       b.addEventListener('click', doe);
       return b;
     }
-    function hulplaag() {
+    function hulplaag(zaak) {
       if (!tok() || !sheet) return;
       var blok = el('div', 'bss-hulp');
-      blok._token = tok(); blok._sheet = sheet;
+      blok._token = tok(); blok._sheet = sheet; blok._zaak = zaak || '';
       blok.appendChild(el('b', null, 'Hulp nodig?'));
       sheet.appendChild(blok);
       Promise.all([
@@ -108,6 +108,10 @@
       var lopend = ((mijn && mijn.zaken) || []).filter(function (z) {
         return z.stand !== 'opgelost' && z.stand !== 'gesloten';
       });
+      if (blok._zaak) {
+        lopend = lopend.filter(function (z) { return z.id === blok._zaak; });
+        if (!lopend.length) blok.appendChild(el('p', null, 'Deze zaak is niet meer beschikbaar in uw lopende zaken.'));
+      }
       lopend.slice(0, 3).forEach(function (z) {
         var r = el('div', 'bss-zaak');
         r.appendChild(el('i', null, z.id + ' / ' + z.standNaam));
@@ -115,6 +119,7 @@
         blok.appendChild(r);
       });
 
+      if (blok._zaak && lopend.length) zaakGesprek(blok, blok._zaak);
       var rij = el('div', 'bss-rij');
       rij.appendChild(knop(null, lopend.length ? 'Nog iets melden' : 'Iets melden', function () { meldForm(blok); }));
       /* "IK WIL EEN MENS", en dit is de knop die er niet was. Een lid kon wel
@@ -138,7 +143,7 @@
          geen weglating). Een mens vragen staat er al; dat is een ondergrens
          (kern/service/mens.js). Een eigen scherm, want deze la verdwijnt zodra
          je navigeert, en een gesprek dat daarmee wegvalt is erger dan geen knop. */
-      if (bel && bel.mag && bel.mag.mag) {
+      if (bel && bel.mag && bel.mag.mag && (!blok._zaak || lopend.length)) {
         rij.appendChild(knop(null, 'Bel RTG', function () {
           var z = lopend.length ? ('?zaak=' + encodeURIComponent(lopend[0].id)) : '';
           location.href = '/apps/service-bel.html' + z;
@@ -173,10 +178,3 @@
       blok.appendChild(f);
       veld.focus();
     }
-
-    window.RTGGids = { open: openGids, sluit: sluit };
-    document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') sluit(); });
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
-  else start();
-})();

@@ -218,22 +218,34 @@
 
 </main>
 <script src="/shared/deur.js"></script>
+<script src="/shared/duelzaal.js" data-handelingen></script>
 <script>
 (() => {
-  const $ = s => document.querySelector(s);
-  let sess = null;
-  try { sess = JSON.parse(localStorage.getItem('rtf_sessie') || 'null'); } catch (e) {}
-  /* De deur op de Arena zelf in plaats van wegsturen (TAKEN 5.5, dezelfde
-     kwaal als bij de acht kantoor-apps). Wie hier zonder gezinssessie komt
-     landde op de RTF-startpagina en zag niet meer waar hij heen wilde. */
-  if (!sess || !sess.token) {
-    var naarHuis = '/apps/foundation/index.html';
-    if (!window.RTGDeur) { location.href = naarHuis; return; }
-    setTimeout(function () {
-      RTGDeur.toon(document.getElementById('main') || document.body, { soort: 'gezin' });
-    }, 0);
-    return;
-  }
+  /* De zaal zelf -- deur, uitnodigingen, tegenstanders, volgen, uitslag -- is
+     gedeeld met de Societeit (shared/duelzaal.js). Hier staan alleen de duels. */
+  let modus = 'solo';
+  const multi = () => { modus = 'multi'; };
+  const Z = RTGDuelzaal({
+    schermen: ['sMenu', 'sKies', 'sWacht', 'sFlits', 'sReactie', 'sGeheugen', 'sUitslag'],
+    duels: {
+      flits: { naam: 'Flitsduel', scherm: 'sFlits', begin: multi, toon: () => flitsToonStaat() },
+      reactie: { naam: 'Reactieduel', scherm: 'sReactie', begin: multi, toon: () => reactieToonStaat() },
+      geheugen: { naam: 'Geheugenduel', scherm: 'sGeheugen', begin: () => { multi(); gehGetoond = -1; }, toon: () => gehToon() }
+    },
+    meeKnop: 'Speel mee', fbMs: 900,
+    leegTekst: 'Nog niemand om uit te dagen: vraag je ouder om vrienden toe te voegen, of sluit je aan bij je klas.',
+    uitslag() {
+      const p = Z.st.potje, s = p.soort, st = p.staat || {};
+      return {
+        kop: p.gelijk ? 'Precies gelijk!' : (p.winnaar === p.spelers[p.ik] ? 'Jij wint!' : p.winnaar + ' wint'),
+        sub: s === 'flits' ? 'De meeste sommen goed telt.' : s === 'geheugen' ? 'De meeste reeksen foutloos telt.' : 'De laagste totaaltijd wint.',
+        rij: i => (s === 'flits' ? st.stand[i].goed + ' van ' + st.tot + ' goed'
+          : s === 'geheugen' ? st.stand[i].punten + ' van ' + st.tot + ' foutloos' : st.stand[i].totaal + ' ms totaal')
+      };
+    }
+  });
+  if (!Z) return;
+  const { $, toon, standRijen, fb, zet } = Z, staat = () => (Z.st.potje && Z.st.potje.staat) || {};
 
   /* ---------- de sterrenhemel op de achtergrond ---------- */
   const doek = $('#doek'), ctx = doek.getContext('2d');
@@ -260,156 +272,11 @@
     requestAnimationFrame(hemel);
   })();
 
-  /* ---------- api en schermwissel ---------- */
-  async function api(actie, body) {
-    const r = await fetch('/api/rtf/spel/' + actie, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(Object.assign({ code: sess.code, token: sess.token }, body || {})) });
-    const d = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(d.error || 'Er ging iets mis.');
-    return d;
-  }
-  const SCHERMEN = ['sMenu', 'sKies', 'sWacht', 'sFlits', 'sReactie', 'sGeheugen', 'sUitslag'];
-  let potje = null, modus = 'solo', soort = 'flits', pollT = null;
-  function toon(id) {
-    SCHERMEN.forEach(s => { $('#' + s).hidden = s !== id; });
-    $('#bovenrij').hidden = id === 'sMenu';
-    if (id === 'sMenu') { potje = null; clearInterval(pollT); laadUitnodigingen(); }
-  }
-  document.querySelectorAll('[data-terug]').forEach(b => b.addEventListener('click', () => toon('sMenu')));
-  $('#terugMenu').addEventListener('click', async () => {
-    if (potje && potje.status === 'bezig') { try { await api('opgeven', { id: potje.id }); } catch (e) {} }
-    toon('sMenu');
-  });
-  $('#naarhuis').addEventListener('click', () => { location.href = '/apps/foundation/index.html'; });
-
-  /* ---------- het menu: starten en uitnodigingen ---------- */
   document.querySelectorAll('[data-start]').forEach(b => b.addEventListener('click', () => {
-    const [sp, md] = b.dataset.start.split('-');
-    soort = sp; modus = md;
-    if (md === 'solo') return sp === 'flits' ? flitsSolo() : reactieSolo();
-    openKies();
+    const [soort, wijze] = b.dataset.start.split('-');
+    if (wijze === 'solo') return soort === 'flits' ? flitsSolo() : reactieSolo();
+    Z.kies(soort);
   }));
-  async function laadUitnodigingen() {
-    const vak = $('#uitnodigingen');
-    try {
-      const d = await api('mijn', {});
-      const duels = (d.uitnodigingen || []).filter(u => u.soort === 'flits' || u.soort === 'reactie' || u.soort === 'geheugen');
-      vak.innerHTML = '';
-      for (const u of duels.slice(0, 4)) {
-        const rij = document.createElement('div');
-        rij.className = 'uitnodiging';
-        const tekst = document.createElement('span');
-        tekst.textContent = u.van + ' daagt je uit: ' + u.naam;
-        const knop = document.createElement('button');
-        knop.type = 'button'; knop.textContent = 'Speel mee';
-        knop.addEventListener('click', async () => {
-          try { await api('antwoord', { id: u.id, akkoord: true }); openPotje(u.id); }
-          catch (e) { rij.remove(); }
-        });
-        rij.append(tekst, knop); vak.append(rij);
-      }
-    } catch (e) {}
-  }
-  setInterval(() => { if (!$('#sMenu').hidden && !document.hidden) laadUitnodigingen(); }, 5000);
-
-  /* ---------- kiezen: vrienden en klasgenoten ---------- */
-  const gekozen = new Set();
-  async function openKies() {
-    gekozen.clear();
-    $('#kiesKop').textContent = (soort === 'flits' ? 'Flitsduel' : soort === 'reactie' ? 'Reactieduel' : 'Geheugenduel') + ': wie daag je uit?';
-    $('#kiesLijst').textContent = 'Even laden...';
-    $('#kiesStart').disabled = true;
-    toon('sKies');
-    let vrienden = [], klasgenoten = [];
-    try {
-      const r = await fetch('/api/rtf/social/connections', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code: sess.code, token: sess.token }) });
-      vrienden = ((await r.json()).connections || []);
-    } catch (e) {}
-    try { klasgenoten = (await api('klasgenoten', {})).klasgenoten || []; } catch (e) {}
-    const lijst = $('#kiesLijst');
-    lijst.innerHTML = '';
-    const vriendKeys = new Set(vrienden.map(v => v.key));
-    const blok = (kop, rijen, bron) => {
-      if (!rijen.length) return;
-      const h = document.createElement('h3'); h.textContent = kop; lijst.append(h);
-      for (const p of rijen) {
-        const rij = document.createElement('div');
-        rij.className = 'persoon'; rij.dataset.key = p.key; rij.dataset.bron = bron;
-        rij.innerHTML = '<span class="vink"></span><span class="wie"></span><span class="waar"></span>';
-        rij.querySelector('.wie').textContent = p.codename || p.codenaam;
-        rij.querySelector('.waar').textContent = bron === 'klas' ? (p.klas || 'klasgenoot') : 'vriend';
-        rij.addEventListener('click', () => {
-          if (gekozen.has(p.key)) { gekozen.delete(p.key); rij.classList.remove('aan'); rij.querySelector('.vink').textContent = ''; }
-          else if (gekozen.size < 3) { gekozen.add(p.key); rij.classList.add('aan'); rij.querySelector('.vink').textContent = '✓'; }
-          $('#kiesStart').disabled = !gekozen.size;
-        });
-        lijst.append(rij);
-      }
-    };
-    blok('Vrienden', vrienden, 'vriend');
-    blok('Klasgenoten', klasgenoten.filter(k => !vriendKeys.has(k.key)), 'klas');
-    if (!lijst.children.length) lijst.textContent = 'Nog niemand om uit te dagen: vraag je ouder om vrienden toe te voegen, of sluit je aan bij je klas.';
-  }
-  $('#kiesStart').addEventListener('click', async () => {
-    const vrienden = [], klasgenoten = [];
-    document.querySelectorAll('.persoon.aan').forEach(r => (r.dataset.bron === 'klas' ? klasgenoten : vrienden).push(r.dataset.key));
-    try {
-      // een sleutel per uitdaging: een tweede tik of een nieuwe poging is hetzelfde potje
-      const knop = $('#kiesStart'); if (!knop.dataset.idem) knop.dataset.idem = RTGIdem('spel-nieuw');
-      const d = await api('nieuw', { soort, grootte: gekozen.size + 1, vrienden, klasgenoten, idem: knop.dataset.idem });
-      delete knop.dataset.idem;
-      $('#wachtWie').textContent = 'We wachten tot iedereen de uitdaging heeft aangenomen...';
-      toon('sWacht');
-      volgPotje(d.id);
-    } catch (e) { alert(e.message); }
-  });
-  function volgPotje(id) {
-    clearInterval(pollT);
-    pollT = setInterval(async () => {
-      try {
-        const d = await api('staat', { id });
-        potje = d.potje;
-        if (potje.status === 'bezig') { clearInterval(pollT); startDuel(); }
-        else if (potje.status === 'klaar') { clearInterval(pollT); toonUitslag(); }
-      } catch (e) { clearInterval(pollT); toon('sMenu'); }
-    }, 2000);
-  }
-  async function openPotje(id) {
-    try {
-      const d = await api('staat', { id });
-      potje = d.potje; modus = 'multi'; soort = potje.soort;
-      if (potje.status === 'bezig') startDuel();
-      else if (potje.status === 'klaar') toonUitslag();
-      else { $('#wachtWie').textContent = 'We wachten tot iedereen de uitdaging heeft aangenomen...'; toon('sWacht'); volgPotje(id); }
-    } catch (e) { toon('sMenu'); }
-  }
-  function startDuel() {
-    if (soort === 'flits') { toon('sFlits'); flitsToonStaat(); }
-    else if (soort === 'geheugen') { gehGetoond = -1; toon('sGeheugen'); gehToon(); }
-    else { toon('sReactie'); reactieToonStaat(); }
-    clearInterval(pollT);
-    pollT = setInterval(async () => {
-      if (!potje || document.hidden) return;
-      try {
-        const d = await api('staat', { id: potje.id });
-        potje = d.potje;
-        if (potje.status === 'klaar') { clearInterval(pollT); return toonUitslag(); }
-        if (soort === 'flits') flitsToonStaat(); else if (soort === 'geheugen') gehToon(); else reactieToonStaat();
-      } catch (e) {}
-    }, 2500);
-  }
-  function standRijen(el, maak) {
-    el.innerHTML = '';
-    if (!potje) return;
-    potje.spelers.forEach((cn, i) => {
-      const rij = document.createElement('div');
-      rij.className = 'rij' + (i === potje.ik ? ' ik' : '');
-      const b = document.createElement('b'); b.textContent = cn;
-      const s = document.createElement('span'); s.className = 'voortgang'; s.textContent = maak(i);
-      rij.append(b, s); el.append(rij);
-    });
-  }
 
   /* ---------- Flitsduel (en Sprint solo): tien sommen ---------- */
   let invoer = '', soloSommen = null, soloNr = 0, soloGoed = 0;
@@ -422,7 +289,7 @@
     const b = R(3, 12), u = R(4, 19); return { t: (b * u) + ' : ' + b, a: u };
   }
   function flitsSolo() {
-    modus = 'solo'; soort = 'flits';
+    modus = 'solo';
     soloSommen = []; for (let i = 0; i < 10; i++) soloSommen.push(somMaak());
     soloNr = 0; soloGoed = 0; invoer = '';
     toon('sFlits'); flitsToonSolo();
@@ -435,15 +302,13 @@
     $('#flitsStand').innerHTML = '';
   }
   function flitsToonStaat() {
-    const st = potje.staat || {};
+    const st = staat();
     $('#kopInfo').textContent = 'Flitsduel';
     $('#flitsNr').textContent = st.som ? ('Som ' + (st.nr + 1) + ' van ' + st.tot + ' · ' + st.goed + ' goed') : 'Klaar! Wachten op de rest...';
     $('#flitsSom').textContent = st.som || '✓';
     $('#flitsInvoer').textContent = invoer || ' ';
     standRijen($('#flitsStand'), i => st.stand[i].af + '/' + st.tot + ' af · ' + st.stand[i].goed + ' goed');
   }
-  const fb = (el, goed, tekst) => { el.textContent = tekst; el.className = 'fb ' + (goed ? 'goed' : 'fout');
-    setTimeout(() => { el.textContent = ' '; el.className = 'fb'; }, 900); };
   $('#flitsToetsen').addEventListener('click', async (e) => {
     const t = e.target.closest('button'); if (!t) return;
     if (t.dataset.t === 'wis') { invoer = ''; }
@@ -459,10 +324,9 @@
         return flitsToonSolo();
       }
       try {
-        const r = await api('zet', { id: potje.id, zet: { actie: 'antwoord', a } });
+        const r = await zet({ actie: 'antwoord', a });
         fb($('#flitsFb'), r.goedWas, r.goedWas ? 'Goed!' : 'Het was ' + r.juisteA);
-        if (r.potje) { potje = r.potje; if (potje.status === 'klaar') return toonUitslag(); }
-        flitsToonStaat();
+        if (!r.uit) flitsToonStaat();
       } catch (e2) {}
       return;
     }
@@ -476,7 +340,7 @@
   let fase = 'idle', groenOm = 0, wachtT = null, soloTijden = [];
   const licht = $('#licht');
   function reactieSolo() {
-    modus = 'solo'; soort = 'reactie'; soloTijden = [];
+    modus = 'solo'; soloTijden = [];
     toon('sReactie'); fase = 'idle'; reactieToonSolo();
   }
   function reactieToonSolo() {
@@ -487,7 +351,7 @@
     licht.className = ''; licht.textContent = 'Tik om te beginnen';
   }
   function reactieToonStaat() {
-    const st = potje.staat || {};
+    const st = staat();
     $('#kopInfo').textContent = 'Reactieduel';
     $('#reactieNr').textContent = st.ronde < st.tot ? ('Ronde ' + (st.ronde + 1) + ' van ' + st.tot) : 'Klaar! Wachten op de rest...';
     $('#reactieTijden').textContent = (st.tijden || []).map(t => t + ' ms').join(' · ');
@@ -511,17 +375,16 @@
       return setTimeout(reactieToonSolo, 700);
     }
     try {
-      const r = await api('zet', { id: potje.id, zet: vals ? { actie: 'tik', vals: true } : { actie: 'tik', ms } });
+      const r = await zet(vals ? { actie: 'tik', vals: true } : { actie: 'tik', ms }, 700);
       licht.className = ''; licht.textContent = r.vals ? 'Te vroeg! (1500 ms straf)' : r.ms + ' ms';
-      if (r.potje) { potje = r.potje; if (potje.status === 'klaar') return setTimeout(toonUitslag, 700); }
-      setTimeout(reactieToonStaat, 700);
+      if (!r.uit) setTimeout(reactieToonStaat, 700);
     } catch (e) { reactieToonStaat(); }
   }
   function lichtTik() {
     if ($('#sReactie').hidden) return;
     if (fase === 'idle') {
       if (modus === 'solo') { if (soloTijden.length < 5) rondeStart(1200 + Math.random() * 2600); return; }
-      const st = (potje && potje.staat) || {};
+      const st = staat();
       if (st.ronde < st.tot && st.wacht != null) rondeStart(st.wacht);
       return;
     }
@@ -534,7 +397,7 @@
   /* ---------- Geheugenduel: dezelfde reeksen, foutloos natikken ---------- */
   let gehGetoond = -1, gehFase = 'wacht', gehInvoer = [], gehTimer = null;
   function gehToon() {
-    const st = potje.staat || {};
+    const st = staat();
     $('#kopInfo').textContent = 'Geheugenduel';
     $('#gehNr').textContent = st.reeks ? ('Ronde ' + (st.nr + 1) + ' van ' + st.tot + ' · ' + st.punten + ' punten') : 'Klaar! Wachten op de rest...';
     standRijen($('#gehStand'), i => st.stand[i].af + '/' + st.tot + ' af · ' + st.stand[i].punten + ' punten');
@@ -560,18 +423,17 @@
   }
   $('#gehPads').addEventListener('click', async (e) => {
     const pad = e.target.closest('.pad');
-    if (!pad || gehFase !== 'doe' || !potje) return;
-    const st = potje.staat || {};
+    if (!pad || gehFase !== 'doe') return;
+    const st = staat();
     if (!st.reeks) return;
     pad.classList.add('aan'); setTimeout(() => pad.classList.remove('aan'), 200);
     gehInvoer.push(Number(pad.dataset.p));
     if (gehInvoer.length < st.reeks.length) return;
     gehFase = 'wacht';
     try {
-      const r = await api('zet', { id: potje.id, zet: { actie: 'reeks', r: gehInvoer } });
+      const r = await zet({ actie: 'reeks', r: gehInvoer }, 1100);
       fb($('#gehFb'), r.goedWas, r.goedWas ? 'Foutloos!' : 'Net niet -- dit was hem: ' + r.juistR.map(k => k + 1).join(' '));
-      if (r.potje) { potje = r.potje; if (potje.status === 'klaar') return setTimeout(toonUitslag, 1100); }
-      setTimeout(gehToon, 1100);
+      if (!r.uit) setTimeout(gehToon, 1100);
     } catch (e2) { gehToon(); }
   });
 
@@ -585,21 +447,7 @@
       rij.querySelector('b').textContent = 'Ronde ' + (i + 1); rij.querySelector('.voortgang').textContent = r; el.append(rij); });
     toon('sUitslag');
   }
-  function toonUitslag() {
-    $('#uitslagKop').textContent = potje.gelijk ? 'Precies gelijk!' : (potje.winnaar === potje.spelers[potje.ik] ? 'Jij wint!' : potje.winnaar + ' wint');
-    $('#uitslagSub').textContent = (soort === 'flits' ? 'De meeste sommen goed telt.' : soort === 'geheugen' ? 'De meeste reeksen foutloos telt.' : 'De laagste totaaltijd wint.') + ' Niets wordt bewaard.';
-    const st = potje.staat || {};
-    standRijen($('#uitslagStand'), i => !st.stand ? '' : soort === 'flits'
-      ? st.stand[i].goed + ' van ' + st.tot + ' goed'
-      : soort === 'geheugen' ? st.stand[i].punten + ' van ' + st.tot + ' foutloos'
-      : st.stand[i].totaal + ' ms totaal');
-    toon('sUitslag');
-  }
-
-  /* ---------- diepe link vanuit een uitnodiging elders ---------- */
-  const qs = new URLSearchParams(location.search);
-  if (qs.get('potje')) openPotje(qs.get('potje'));
-  else laadUitnodigingen();
+  Z.begin();
 })();
 </script>
 <script src="/shared/basis.js" defer></script>

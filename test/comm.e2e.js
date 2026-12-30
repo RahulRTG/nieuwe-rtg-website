@@ -317,3 +317,66 @@ test('er is EEN communicatie-app: het oude berichtenpad leidt erheen en bellen s
     } finally { await browser.close(); }
   });
 });
+
+test('levenscontext in de browser scheidt zoeken, maken en rechtstreeks openen',
+  { skip: geenBrowser(pw), timeout: 60000 }, async () => {
+    await metServer(async base => {
+      const { A, kb } = await drieLeden(base);
+      const prive = await post(base, '/api/comm/begin', { met: kb }, A.token);
+      const familie = await post(base, '/api/comm/begin', { met: kb, levenscontext: 'familie' }, A.token);
+      for (const [g, tekst] of [[prive, 'Zoekproef persoonlijk'], [familie, 'Zoekproef familie']])
+        assert.equal((await post(base, '/api/comm/stuur', { id: g.gesprek.id, tekst }, A.token)).ok, true);
+      const browser = await pw.chromium.launch(browserOpties(pw));
+      let vrij;
+      try {
+        const ctx = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 1280, height: 900 } });
+        await ctx.addInitScript(token => {
+          localStorage.setItem('rtg_member_token', token);
+          localStorage.setItem('rtg_lang', 'nl');
+          localStorage.setItem('rtg_cookieinfo_v1', '1');
+        }, A.token);
+        const page = await ctx.newPage(), fouten = letOpFouten(page, []);
+        await page.goto(base + '/apps/comm.html');
+        await page.locator('#levenscontext option[value="familie"]').waitFor({ state: 'attached' });
+        await page.locator('#levenscontext').selectOption('prive');
+        await page.locator('#gesprekken .gsp').filter({ hasText: 'Zoekproef persoonlijk' }).waitFor();
+        const wachten = new Promise(resolve => { vrij = resolve; });
+        let aangekomen;
+        const gelezen = new Promise(resolve => { aangekomen = resolve; });
+        await page.route('**/api/comm/zoek', async route => {
+          const response = await route.fetch(); aangekomen();
+          await wachten; await route.fulfill({ response });
+        });
+        await page.locator('#zoek').fill('Zoekproef');
+        await gelezen;
+        await page.locator('#levenscontext').selectOption('familie');
+        await page.locator('#gesprekken .gsp').filter({ hasText: 'Zoekproef familie' }).waitFor();
+        const afgeleverd = page.waitForResponse('**/api/comm/zoek');
+        vrij(); await afgeleverd;
+        // Twee renderbeurten laten de oude response-handler daadwerkelijk lopen.
+        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        assert.doesNotMatch(await page.locator('#gesprekken').textContent(), /persoonlijk/);
+        await page.locator('#nieuwBtn').click();
+        await page.locator('#nieuwContext').waitFor();
+        assert.equal(await page.locator('#nieuwContext').inputValue(), 'familie');
+        assert.equal(await page.locator('#nieuwContext option[value="alles"]').count(), 0);
+        await page.locator('#blad [data-key]').first().click();
+        await page.locator('#bubbels .bub').filter({ hasText: 'Zoekproef familie' }).waitFor();
+        await page.locator('#veld').fill('Mijn onvoltooide familiebericht');
+        await page.locator('#levenscontext').selectOption('prive');
+        await page.locator('#gesprekken .gsp').filter({ hasText: 'Zoekproef persoonlijk' }).waitFor();
+        const concept = await post(base, '/api/comm/gesprek', { id: familie.gesprek.id }, A.token);
+        assert.equal(concept.gesprek.concept, 'Mijn onvoltooide familiebericht');
+        // Een uit de lijst gehaald gesprek moet zonder inboxvoorwaarde openen.
+        await post(base, '/api/comm/vlag', { id: prive.gesprek.id, vlag: 'weg', aan: true }, A.token);
+        const verzoeken = [];
+        page.on('request', r => { if (/\/api\/comm\/(gesprek|inbox)$/.test(r.url())) verzoeken.push(r.url().split('/').at(-1)); });
+        await page.goto(base + '/apps/comm.html?gesprek=' + encodeURIComponent(prive.gesprek.id));
+        await page.locator('#bubbels .bub').filter({ hasText: 'Zoekproef persoonlijk' }).waitFor();
+        assert.equal(verzoeken[0], 'gesprek', 'deeplink opent voordat de inbox wordt opgehaald');
+        await page.locator('#levenscontext option[value="prive"]').waitFor({ state: 'attached' });
+        assert.equal(await page.locator('#levenscontext').inputValue(), 'prive');
+        assert.deepEqual(fouten, []);
+      } finally { if (vrij) vrij(); await browser.close(); }
+    }, { RTG_EXTERNE_AI_UIT: '1' });
+  });

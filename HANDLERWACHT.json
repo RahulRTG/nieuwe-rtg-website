@@ -1,11 +1,11 @@
 {
  "stempel": {
-  "op": "2026-12-30T12:47:39.892Z",
-  "commit": "5c0dd0618",
+  "op": "2026-12-30T14:25:37.797Z",
+  "commit": "27681a5d7",
   "boomVuil": false,
-  "boomAnders": 12,
+  "boomAnders": 1,
   "instrument": "scripts/handlerwacht.js",
-  "node": "v22.24.0",
+  "node": "v24.24.0",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -129,6 +129,7 @@
     "server/bedrijf/inzicht.js",
     "server/bedrijf/it.js",
     "server/bedrijf/kennis.js",
+    "server/bedrijf/keuzes.js",
     "server/bedrijf/klant-contacten.js",
     "server/bedrijf/klant-pijplijn.js",
     "server/bedrijf/klant.js",
@@ -564,6 +565,8 @@
     "server/kern/afgeleid.js",
     "server/kern/afhaalcode-toegang.js",
     "server/kern/afhaalcode.js",
+    "server/kern/agenda-bewaren.js",
+    "server/kern/agenda-context.js",
     "server/kern/agenda-ics.js",
     "server/kern/agenda-idempotentie.js",
     "server/kern/agenda-opslag.js",
@@ -709,6 +712,8 @@
     "server/kern/assets/aanvraag.js",
     "server/kern/assets/gebruik.js",
     "server/kern/assets/kantoor.js",
+    "server/kern/assets/overname.js",
+    "server/kern/assets/terugkoop.js",
     "server/kern/assets/vergeten.js",
     "server/kern/assets/voorbeelden.js",
     "server/kern/assets/winkel.js",
@@ -755,6 +760,7 @@
     "server/kern/bank/grootboek.js",
     "server/kern/bank/hart.js",
     "server/kern/bank/hoofdboek.js",
+    "server/kern/bank/huis.js",
     "server/kern/bank/incasso.js",
     "server/kern/bank/index.js",
     "server/kern/bank/krediet.js",
@@ -939,6 +945,7 @@
     "server/kern/betaalwaarheid/terug-opdracht.js",
     "server/kern/betaalwaarheid/terug-uitvoering.js",
     "server/kern/betaalwaarheid/terug.js",
+    "server/kern/betaalwaarheid/terugboeking.js",
     "server/kern/betaalwaarheid/terugveeg.js",
     "server/kern/betekenis.js",
     "server/kern/betrouwbaarheid.js",
@@ -1058,6 +1065,8 @@
     "server/kern/cadeaukaart-toegang.js",
     "server/kern/cadeaukaart.js",
     "server/kern/care.js",
+    "server/kern/care/annuleren.js",
+    "server/kern/care/betaaltijd.js",
     "server/kern/care/bevoegdheid.js",
     "server/kern/care/casus.js",
     "server/kern/care/consentprojectie.js",
@@ -1098,6 +1107,7 @@
     "server/kern/comm/bericht.js",
     "server/kern/comm/bronnen.js",
     "server/kern/comm/collega.js",
+    "server/kern/comm/context.js",
     "server/kern/comm/deelnemer.js",
     "server/kern/comm/dm.js",
     "server/kern/comm/gast-lijn.js",
@@ -1247,7 +1257,9 @@
     "server/kern/commercie/lidpoort.js",
     "server/kern/commercie/organisatieabonnement.js",
     "server/kern/commercie/overgang.js",
+    "server/kern/commercie/prijsbon.js",
     "server/kern/commercie/prijsmelding.js",
+    "server/kern/commercie/prijsverrekening.js",
     "server/kern/commercie/rechten.js",
     "server/kern/commercie/reisverkopen.js",
     "server/kern/commercie/risicouitzondering.js",
@@ -1255,7 +1267,6 @@
     "server/kern/commercie/routepoort.js",
     "server/kern/commercie/schaduw.js",
     "server/kern/commercie/schaduw/rijpheid.js",
-    "server/kern/commercie/subsidie.js",
     "server/kern/commercie/tarieven.js",
     "server/kern/commercie/tegenfeit.js",
     "server/kern/commercie/tegoed.js",
@@ -1524,6 +1535,7 @@
     "server/kern/factuurcorrectie-gronden.js",
     "server/kern/factuurcorrectie.js",
     "server/kern/factuurcorrectie/afdracht.js",
+    "server/kern/factuurcorrectie/keur.js",
     "server/kern/factuursaldo.js",
     "server/kern/festival/artiest.js",
     "server/kern/festival/bezetting.js",
@@ -1576,6 +1588,7 @@
     "server/kern/fiscaal/landen.js",
     "server/kern/fiscaal/maandomzet.js",
     "server/kern/fiscaal/meegeleverd/index.js",
+    "server/kern/fiscaal/omzetposten.js",
     "server/kern/fiscaal/preflight.js",
     "server/kern/fiscaal/rapporten.js",
     "server/kern/fiscaal/regel-btw.js",
@@ -1836,6 +1849,7 @@
     "server/kern/identiteit/tweefactor-codes.js",
     "server/kern/identiteit/tweefactor.js",
     "server/kern/identiteit/vertrouwen.js",
+    "server/kern/identiteit/wachtwoordbevestiging.js",
     "server/kern/identiteit/wachtwoordrem.js",
     "server/kern/incidentcontrole-beeld.js",
     "server/kern/incidentcontrole-bescherm.js",
@@ -1947,9 +1961,11 @@
     "server/kern/kantoor/tweedehandtekening.js",
     "server/kern/kantoor/uitnodiging.js",
     "server/kern/kantoorgesprek.js",
+    "server/kern/kantoorrahul.js",
     "server/kern/kantoorwereld.js",
     "server/kern/kantoorwissen.js",
     "server/kern/kappen.js",
+    "server/kern/kassa/bonlade.js",
     "server/kern/kassa/bonregels.js",
     "server/kern/kassa/herhaling.js",
     "server/kern/ketenchat.js",
@@ -2016,6 +2032,7 @@
     "server/kern/ledenbalie.js",
     "server/kern/ledenregister.js",
     "server/kern/ledenregister/omzet.js",
+    "server/kern/ledenvoordeel.js",
     "server/kern/leerhuis/aanwijzen.js",
     "server/kern/leerhuis/acties-bouw.js",
     "server/kern/leerhuis/acties-cert.js",
@@ -2195,6 +2212,7 @@
     "server/kern/lidacties.js",
     "server/kern/lidacties/afrekenen.js",
     "server/kern/lidacties/bestellen.js",
+    "server/kern/lidacties/bestelveiligheid.js",
     "server/kern/lidacties/betalen.js",
     "server/kern/lidacties/boekingen.js",
     "server/kern/lidacties/factuur.js",
@@ -2540,6 +2558,7 @@
     "server/kern/markt/handel.js",
     "server/kern/markt/handel/chat.js",
     "server/kern/markt/handel/deal.js",
+    "server/kern/markt/handel/dealbeeld.js",
     "server/kern/markt/handel/dealbetaal.js",
     "server/kern/markt/handel/samenkomst.js",
     "server/kern/markt/ingang.js",
@@ -2646,9 +2665,12 @@
     "server/kern/mobiliteit/werktoegang.js",
     "server/kern/mobiliteit/zakelijk.js",
     "server/kern/modebezorg.js",
+    "server/kern/modebezorg/betaling.js",
     "server/kern/modebezorg/bezorgcode.js",
+    "server/kern/modebezorg/instellingen.js",
     "server/kern/modebezorg/koerier.js",
     "server/kern/modebezorg/winkel.js",
+    "server/kern/moderatie.js",
     "server/kern/motorverbinding.js",
     "server/kern/motorzekering.js",
     "server/kern/move/gevolg.js",
@@ -2712,6 +2734,7 @@
     "server/kern/notities-lezen.js",
     "server/kern/notities-opslag.js",
     "server/kern/notities-vergeten.js",
+    "server/kern/notities-vink.js",
     "server/kern/notities.js",
     "server/kern/objectlaag/caps.js",
     "server/kern/objectlaag/event.js",
@@ -2773,6 +2796,7 @@
     "server/kern/onboarding/vergeten.js",
     "server/kern/ondernemerpoort.js",
     "server/kern/onderneming/aanvraag.js",
+    "server/kern/onderneming/antwoord.js",
     "server/kern/onderneming/beeld.js",
     "server/kern/onderneming/belasting.js",
     "server/kern/onderneming/bestuur-handelingen.js",
@@ -2804,13 +2828,16 @@
     "server/kern/onderneming/mallprofiel.js",
     "server/kern/onderneming/meter.js",
     "server/kern/onderneming/offertebouw.js",
+    "server/kern/onderneming/omzetmaand.js",
     "server/kern/onderneming/ontwerper.js",
     "server/kern/onderneming/oprichting.js",
     "server/kern/onderneming/oprichtingsvoorwaarden.js",
     "server/kern/onderneming/ouderdom.js",
+    "server/kern/onderneming/personeelsbudget.js",
     "server/kern/onderneming/pijplijn-opvolging.js",
     "server/kern/onderneming/pijplijn.js",
     "server/kern/onderneming/plan.js",
+    "server/kern/onderneming/ploeg.js",
     "server/kern/onderneming/rechtsvorm-angelsaksisch.js",
     "server/kern/onderneming/rechtsvorm-be.js",
     "server/kern/onderneming/rechtsvorm-de.js",
@@ -2999,6 +3026,7 @@
     "server/kern/payroll/samenstellen.js",
     "server/kern/payroll/uren.js",
     "server/kern/payroll/valuta.js",
+    "server/kern/payroll/verzuim-sluit.js",
     "server/kern/payroll/verzuim.js",
     "server/kern/pda/modules.js",
     "server/kern/pdf-bouw.js",
@@ -3049,6 +3077,7 @@
     "server/kern/postdatum.js",
     "server/kern/presentatie-beelden.js",
     "server/kern/pulse/index.js",
+    "server/kern/pulse/opslag.js",
     "server/kern/pulse/vergeten.js",
     "server/kern/pulse/vrij.js",
     "server/kern/rahul-fases.js",
@@ -3076,7 +3105,11 @@
     "server/kern/rechterhand/maison.js",
     "server/kern/rechterhand/mecenaat.js",
     "server/kern/rechterhand/nalatenschap.js",
+    "server/kern/rechterhand/reisboek-aanvraagbron.js",
+    "server/kern/rechterhand/reisboek-context.js",
+    "server/kern/rechterhand/reisboek-schrijf.js",
     "server/kern/rechterhand/reisboek.js",
+    "server/kern/rechterhand/reisconcept.js",
     "server/kern/rechterhand/table.js",
     "server/kern/redactie/hoofdredacteur.js",
     "server/kern/redactie/index.js",
@@ -3102,6 +3135,7 @@
     "server/kern/reisbieb/gidsen/midden-oosten-noord-afrika.js",
     "server/kern/reisbieb/gidsen/oceanie.js",
     "server/kern/reisbieb/index.js",
+    "server/kern/reisbureau-aanvraag.js",
     "server/kern/reisbureau-advies.js",
     "server/kern/reisbureau-bedrijfsbeeld.js",
     "server/kern/reisbureau-besluit.js",
@@ -3459,11 +3493,13 @@
     "server/kern/sessies.js",
     "server/kern/sessiestroom-kijk.js",
     "server/kern/sessiestroom.js",
+    "server/kern/settlement-afdracht.js",
     "server/kern/settlement.js",
     "server/kern/sleutelwoorden-kluis.js",
     "server/kern/sleutelwoorden-uitdaging.js",
     "server/kern/sleutelwoorden.js",
     "server/kern/sociaal.js",
+    "server/kern/sociaal/blokkade.js",
     "server/kern/sociaal/dagopdracht.js",
     "server/kern/sociaal/dmpost.js",
     "server/kern/sociaal/opslag.js",
@@ -3713,6 +3749,7 @@
     "server/kern/stuur/luspakket.js",
     "server/kern/stuur/lusregels.js",
     "server/kern/stuur/lusstap-herkomst.js",
+    "server/kern/stuur/lusstap-kaart.js",
     "server/kern/stuur/lusstap-plan.js",
     "server/kern/stuur/lusstap.js",
     "server/kern/stuur/mandaat.js",
@@ -3799,6 +3836,7 @@
     "server/kern/thuis/aanbod.js",
     "server/kern/thuis/annuleren.js",
     "server/kern/thuis/boeken.js",
+    "server/kern/thuis/checkindag.js",
     "server/kern/thuis/extra.js",
     "server/kern/thuis/herhaal.js",
     "server/kern/thuis/index.js",
@@ -3883,6 +3921,7 @@
     "server/kern/vergeten/eigen.js",
     "server/kern/vergeten/eigenladen.js",
     "server/kern/vergeten/gesprekken.js",
+    "server/kern/vergeten/handelsboeken.js",
     "server/kern/vergeten/inloggen.js",
     "server/kern/vergeten/ledenbel.js",
     "server/kern/vergeten/positie.js",
@@ -3896,6 +3935,7 @@
     "server/kern/vertegenwoordiging/handelen.js",
     "server/kern/vertegenwoordiging/index.js",
     "server/kern/vertegenwoordiging/jeugd-acties.js",
+    "server/kern/vertegenwoordiging/jeugd-lezen.js",
     "server/kern/vertegenwoordiging/jeugd-tekent.js",
     "server/kern/vertegenwoordiging/jeugd.js",
     "server/kern/vertegenwoordiging/machtiging-gebruik.js",
@@ -4045,6 +4085,7 @@
     "server/kern/wereld/feed.js",
     "server/kern/wereld/inzicht.js",
     "server/kern/wereld/koppel.js",
+    "server/kern/wereld/levenscontext.js",
     "server/kern/wereld/lijsten.js",
     "server/kern/wereld/netwerk.js",
     "server/kern/wereld/opslag.js",
@@ -4291,6 +4332,7 @@
     "server/lib/idemsleutels-samenvoeging.js",
     "server/lib/idemsleutels-schoollesruimte.js",
     "server/lib/idemsleutels-stage.js",
+    "server/lib/idemsleutels-terugboeken.js",
     "server/lib/idemsleutels-toestemming.js",
     "server/lib/idemsleutels-travelos.js",
     "server/lib/idemsleutels-tweedelid.js",
@@ -4376,11 +4418,13 @@
     "server/lib/mutatiecontracten-eigengezin.js",
     "server/lib/mutatiecontracten-entiteitkoppeling.js",
     "server/lib/mutatiecontracten-finance.js",
+    "server/lib/mutatiecontracten-gatendicht.js",
     "server/lib/mutatiecontracten-geld-b.js",
     "server/lib/mutatiecontracten-geld-lees.js",
     "server/lib/mutatiecontracten-geld-tegenboeking.js",
     "server/lib/mutatiecontracten-geld.js",
     "server/lib/mutatiecontracten-geldgrens.js",
+    "server/lib/mutatiecontracten-geldherstel.js",
     "server/lib/mutatiecontracten-gelduit.js",
     "server/lib/mutatiecontracten-gezinsdeur.js",
     "server/lib/mutatiecontracten-gezinstoken.js",
@@ -4487,6 +4531,7 @@
     "server/lib/mutatiecontracten-supplier-notificaties.js",
     "server/lib/mutatiecontracten-tarieven.js",
     "server/lib/mutatiecontracten-tegoedbon.js",
+    "server/lib/mutatiecontracten-terugboeken.js",
     "server/lib/mutatiecontracten-teruggave.js",
     "server/lib/mutatiecontracten-terugvast.js",
     "server/lib/mutatiecontracten-terugweg.js",
@@ -4689,6 +4734,7 @@
     "server/opzet/identiteitsdiensten.js",
     "server/opzet/inzagespoor.js",
     "server/opzet/kaartpayout.js",
+    "server/opzet/kaartterugboeking.js",
     "server/opzet/kaartwebhooks.js",
     "server/opzet/kanalentoegang-afdelingen.js",
     "server/opzet/kanalentoegang-buiten.js",
@@ -5015,6 +5061,7 @@
     "server/routes/kantoorpakket-huis.js",
     "server/routes/kantoorpakket-samen.js",
     "server/routes/kantoorpakket.js",
+    "server/routes/kantoren/assets.js",
     "server/routes/kantoren/bank-afstemming-uitvoer.js",
     "server/routes/kantoren/bank-afstemming.js",
     "server/routes/kantoren/bank-bevoegd.js",
@@ -5030,16 +5077,20 @@
     "server/routes/kantoren/bureaus.js",
     "server/routes/kantoren/connect.js",
     "server/routes/kantoren/doossleutels.js",
+    "server/routes/kantoren/factuurcorrectie.js",
     "server/routes/kantoren/geld.js",
     "server/routes/kantoren/geld/bankingos.js",
     "server/routes/kantoren/geld/capgezondheid.js",
     "server/routes/kantoren/geld/commercie.js",
     "server/routes/kantoren/geld/commissie.js",
     "server/routes/kantoren/geld/terugval.js",
+    "server/routes/kantoren/geldpoging.js",
     "server/routes/kantoren/index.js",
     "server/routes/kantoren/integraties-proef.js",
     "server/routes/kantoren/integraties.js",
     "server/routes/kantoren/magnaat-leren.js",
+    "server/routes/kantoren/moderatie.js",
+    "server/routes/kantoren/rahul.js",
     "server/routes/kantoren/redactie.js",
     "server/routes/kantoren/regie-schakel.js",
     "server/routes/kantoren/regie-toegang.js",
@@ -5049,10 +5100,13 @@
     "server/routes/kantoren/reisteruggave-keten.js",
     "server/routes/kantoren/reisteruggave.js",
     "server/routes/kantoren/reizen.js",
+    "server/routes/kantoren/risicotekenaar.js",
     "server/routes/kantoren/salon.js",
     "server/routes/kantoren/stad.js",
     "server/routes/kantoren/tarieven.js",
     "server/routes/kantoren/techniek.js",
+    "server/routes/kantoren/terugkoop-keten.js",
+    "server/routes/kantoren/terugkoop.js",
     "server/routes/kantoren/uitnodiging.js",
     "server/routes/kantoren/vrijgave.js",
     "server/routes/kantoren/weefsel.js",
@@ -5234,7 +5288,6 @@
     "server/routes/overheid-bieb.js",
     "server/routes/overheid.js",
     "server/routes/papieren-deur.js",
-    "server/routes/pay-correctie.js",
     "server/routes/pay-tegoed.js",
     "server/routes/pay-terug.js",
     "server/routes/pay-waarde.js",
@@ -5327,6 +5380,7 @@
     "server/routes/staff.js",
     "server/routes/staff/bellen.js",
     "server/routes/staff/collega.js",
+    "server/routes/staff/dienst-beter.js",
     "server/routes/staff/dienst-fluister.js",
     "server/routes/staff/dienst-klok.js",
     "server/routes/staff/dienst-vertrouwen.js",
@@ -5454,6 +5508,7 @@
     "server/routes/supplier/orders.js",
     "server/routes/supplier/orders/afhandeling.js",
     "server/routes/supplier/orders/keukenlijn.js",
+    "server/routes/supplier/orders/terugstorten.js",
     "server/routes/supplier/paspoort.js",
     "server/routes/supplier/pda.js",
     "server/routes/supplier/pda/netwerk.js",
@@ -5469,6 +5524,7 @@
     "server/routes/supplier/reserveringen.js",
     "server/routes/supplier/retail.js",
     "server/routes/supplier/retour.js",
+    "server/routes/supplier/rithistorie.js",
     "server/routes/supplier/salon.js",
     "server/routes/supplier/salon/claims.js",
     "server/routes/supplier/salon/mag.js",
@@ -6186,22 +6242,40 @@
      "pad": "server/data/backups"
     },
     {
-     "pad": "server/data/backups/.weg-1798630824225-2026-12-30"
+     "pad": "server/data/backups/.weg-1798635083502-2026-12-30"
     },
     {
-     "pad": "server/data/backups/.weg-1798630824225-2026-12-30/journaal"
+     "pad": "server/data/backups/.weg-1798635083502-2026-12-30/journaal"
     },
     {
-     "pad": "server/data/backups/.weg-1798632045782-2026-12-30"
+     "pad": "server/data/backups/.weg-1798636616345-2026-12-30"
     },
     {
-     "pad": "server/data/backups/.weg-1798632045782-2026-12-30/journaal"
+     "pad": "server/data/backups/.weg-1798636616345-2026-12-30/journaal"
     },
     {
-     "pad": "server/data/backups/.weg-1798634745362-2026-12-30"
+     "pad": "server/data/backups/.weg-1798637063453-2026-12-30"
     },
     {
-     "pad": "server/data/backups/.weg-1798634745362-2026-12-30/journaal"
+     "pad": "server/data/backups/.weg-1798637063453-2026-12-30/journaal"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798637659351-2026-12-30"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798637659351-2026-12-30/journaal"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798640359107-2026-12-30"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798640359107-2026-12-30/journaal"
+    },
+    {
+     "pad": "server/data/backups/2026-12-28"
+    },
+    {
+     "pad": "server/data/backups/2026-12-28/journaal"
     },
     {
      "pad": "server/data/backups/2026-12-29"
@@ -7201,19 +7275,17 @@
     }
    ],
    "omgevingGekopieerd": true,
-   "omgeving": [
-    "SANDBOX_NODE_STARTUP"
-   ],
+   "omgeving": [],
    "onwaarneembaar": [
     "node scripts/routekaart.js --json"
    ],
-   "nodeHoofdversie": 22
+   "nodeHoofdversie": 24
   }
  },
  "uitleg": "Per schrijfroute ZONDER bewakerslaag: roept de handler een bekende gezagsfunctie aan, en gebeurt dat voor het eerste antwoord? Dit is geen oordeel over de controle zelf -- alleen of er een staat. Zie de kop van scripts/handlerwacht.js voor de drie uitkomsten en waarom nietGelezen apart telt.",
  "gemeten": {
-  "zonderBewakerslaag": 748,
-  "bewaakt": 660,
+  "zonderBewakerslaag": 749,
+  "bewaakt": 661,
   "openbaarMetReden": 45,
   "eigenControle": 26,
   "sleutelDoorgegeven": 10,
@@ -7255,7 +7327,7 @@
   },
   {
    "naam": "werkPoort",
-   "aantal": 108
+   "aantal": 109
   },
   {
    "naam": "klasVan",
@@ -7592,7 +7664,7 @@
   },
   {
    "sleutel": "POST /api/auth/tweede",
-   "bestand": "server/routes/member/tweefactor.js:130",
+   "bestand": "server/routes/member/tweefactor.js:126",
    "staat": "eigenControle"
   },
   {
@@ -7896,6 +7968,12 @@
    "wacht": "werkPoort"
   },
   {
+   "sleutel": "POST /api/bedrijf/keuzes",
+   "bestand": "server/bedrijf/keuzes.js:32",
+   "staat": "bewaakt",
+   "wacht": "werkPoort"
+  },
+  {
    "sleutel": "POST /api/bedrijf/klant",
    "bestand": "server/bedrijf/klant.js:88",
    "staat": "bewaakt",
@@ -7933,7 +8011,7 @@
   },
   {
    "sleutel": "POST /api/bedrijf/leden",
-   "bestand": "server/bedrijf/leden.js:116",
+   "bestand": "server/bedrijf/leden.js:120",
    "staat": "bewaakt",
    "wacht": "beheerVan"
   },
@@ -8257,13 +8335,13 @@
   },
   {
    "sleutel": "POST /api/bedrijf/sleutel/intrek",
-   "bestand": "server/bedrijf/leden.js:108",
+   "bestand": "server/bedrijf/leden.js:112",
    "staat": "bewaakt",
    "wacht": "beheerVan"
   },
   {
    "sleutel": "POST /api/bedrijf/sleutel/roteer",
-   "bestand": "server/bedrijf/leden.js:100",
+   "bestand": "server/bedrijf/leden.js:104",
    "staat": "bewaakt",
    "wacht": "beheerVan"
   },
@@ -11070,7 +11148,7 @@
   },
   {
    "sleutel": "POST /api/mijn/herstelkanaal/email/bevestig",
-   "bestand": "server/routes/member/herstelkanaal.js:138",
+   "bestand": "server/routes/member/herstelkanaal.js:136",
    "staat": "openbaar",
    "reden": "de bevestigingslink IS de geloofsbrief (verifyActionToken, doel mailwissel); komt uit de mailbox van het nieuwe adres en heeft dus geen sessie"
   },
@@ -11087,7 +11165,7 @@
   },
   {
    "sleutel": "POST /api/partner",
-   "bestand": "server/routes/member/kopen/bezorg.js:14",
+   "bestand": "server/routes/member/kopen/bezorg.js:16",
    "staat": "openbaar",
    "reden": "het partnerkanaal is bedoeld voor niet-leden"
   },

@@ -44,7 +44,7 @@ test('een onbekende succesvolle aanroep krijgt geen uitvoering toegewezen',()=>{
   const acties=[{pad:'/api/onbekend',status:200,niveau}],taak=taakBeeld({acties});
   assert.deepEqual(taak.uitgevoerd,[]);assert.deepEqual(taak.gelezen,[]);
   assert.equal(taak.onbevestigd.length,1);assert.equal(taak.onbevestigd[0].uitkomst,'ONBEVESTIGD');
-  assert.equal(eindtekst('',acties),'De uitkomst is nog niet bevestigd.');
+  assert.match(eindtekst('',acties),/uitkomsten zijn nog niet bevestigd/);
   assert.match(tekenaar.regels(taak).map(r=>r.tekst).join('\n'),/uitkomst niet bevestigd/);
  }
 });
@@ -58,5 +58,5 @@ test('lezen, kleine handeling en menselijke bevestiging behouden hun afzonderlij
  assert.deepEqual(t.uitgevoerd.map(a=>a.pad),['/api/member/voorstel/intrek']);
  assert.deepEqual(t.wachtOpBevestiging,['/api/agenda/toevoegen']);assert.deepEqual(t.geweigerd,['/api/geweigerd']);
  const opnieuw=taakBeeld({acties:[...acties,{pad:'/api/agenda/mijn',status:503,niveau:NIVEAUS.lezen}]});
- assert.deepEqual(opnieuw.gelezen,[]);assert.ok(opnieuw.geweigerd.includes('/api/agenda/mijn'));
+ assert.deepEqual(opnieuw.gelezen.map(a=>a.pad),['/api/agenda/mijn']);assert.ok(opnieuw.geweigerd.includes('/api/agenda/mijn'));
 });

@@ -64,7 +64,7 @@ module.exports = (m) => ({
     rdVergeten: m.rd.rdVergeten, rdPunten: m.rd.rdPunten,
     // de concierge-lus, de kant van het lid
     lusIntake: m.lus.lusIntake, lusToelichting: m.lus.lusToelichting, lusVerrassing: m.lus.lusVerrassing,
-    lusBeslis: m.lus.lusBeslis, lusLid: m.lus.lusLid
+    lusBeslis: m.lus.lusBeslis, lusLid: m.lus.lusLid, lusZaken: m.lus.lusZaken
   },
   bureauBalie: {
     desk: m.cases.bureauDesk, voortgang: m.cases.bureauVoortgang,

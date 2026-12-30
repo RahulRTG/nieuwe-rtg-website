@@ -106,8 +106,8 @@ function handmatigConcept(d, opdracht) {
 module.exports = ({ draad, anthropic }) => {
   const geenDraad = { ok: false, status: 403, reden: 'Dit gesprek kan ik niet lezen.' };
 
-  async function samenvat(mij, id) {
-    const d = draad(mij, id);
+  async function samenvat(mij, id, opties) {
+    const d = draad(mij, id, opties);
     if (!d) return geenDraad;
     const t = lokaalSamenvatten(d.regels.join('\n'), { maxZinnen: 5, maxTekens: 900 });
     return { ok: true, titel: d.titel, samenvatting: t || 'Er staat nog niets in dit gesprek.',
@@ -116,8 +116,8 @@ module.exports = ({ draad, anthropic }) => {
 
   /* Een CONCEPT-antwoord. Komt terug als tekst en gaat nergens heen: de mens
      leest het, past het aan en drukt zelf op versturen. */
-  async function concept(mij, id, wens) {
-    const d = draad(mij, id);
+  async function concept(mij, id, wens, opties) {
+    const d = draad(mij, id, opties);
     if (!d) return geenDraad;
     const opdracht = String(wens || '').slice(0, 300).trim();
     const t = await tekst(anthropic, TOON + ' Schrijf EEN antwoord dat ik als "Ik" kan versturen. ' +
@@ -129,8 +129,8 @@ module.exports = ({ draad, anthropic }) => {
   /* Concrete afspraken zijn patroonherkenning, geen schrijfwerk. De parser
      herkent expliciete en relatieve datums en geeft onbekende velden leeg terug.
      Daardoor blijft een agendaknop gebaseerd op controleerbare bronwoorden. */
-  async function afspraken(mij, id) {
-    const d = draad(mij, id);
+  async function afspraken(mij, id, opties) {
+    const d = draad(mij, id, opties);
     if (!d) return geenDraad;
     const nu = new Date();
     const lijst = [];

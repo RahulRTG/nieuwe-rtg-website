@@ -24,7 +24,7 @@ module.exports = (kern) => {
   });
   app.post('/api/notities/vink', auth, async (req, res) => {
     if (geenGast(req, res)) return;
-    stuur(res, await notities.notitiesVink(req.session.key, String(req.body.id || ''), req.body.index, req.body.af !== false));
+    stuur(res, await notities.notitiesVink(req.session.key, String(req.body.id || ''), req.body.index, req.body.af !== false, req.body.revisie));
   });
   app.post('/api/notities/deel', auth, async (req, res) => {
     if (geenGast(req, res)) return;

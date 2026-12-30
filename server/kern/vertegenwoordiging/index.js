@@ -45,7 +45,7 @@ const { simuleer } = require('./simulatie');
 const MAX_PER_LID = 40, MAX_LOG = 500;
 
 function maakVertegenwoordiging(state) {
-  const { db, save, bijeen, inBundel, crypto, schoon, keyVanCodenaam, codenaamVan, volwassen, lidstandVan } = state;
+  const { db, save, bijeen, inBundel, crypto, schoon, keyVanCodenaam, codenaamVan, volwassen, lidstandVan, notify } = state;
 
   const vastleggen = require('../../lib/duurzaam')({ bijeen, save, inBundel, bron: 'vertegenwoordiging' });
   const eigen = require('../eigencollectie')({ db, domein: 'kern/vertegenwoordiging',
@@ -54,6 +54,8 @@ function maakVertegenwoordiging(state) {
   const nu = () => klok.datum().toISOString();
   const scho = schoon || ((v, n) => String(v == null ? '' : v).trim().slice(0, n || 200));
   const naam = (k) => (codenaamVan && codenaamVan(k)) || 'een lid';
+  /* een bericht dat niet aankomt mag de daad niet laten mislukken: die staat dan al vast */
+  const bericht = (k, title, body) => { try { if (notify) notify(k, { icon: 'document', title, body, scope: 'vertegenwoordiging' }); } catch (e) {} };
   const volw = (k) => (typeof volwassen === 'function' ? !!volwassen(k) : false);
 
   const bak = () => eigen.bak('vertegenwoordigingen');
@@ -125,8 +127,13 @@ function maakVertegenwoordiging(state) {
          par. 2: nooit sturen maar openen -- wie meetekent voor jou, hoor je te
          kunnen zien zonder het te moeten vragen. */
       jeugd: jeugdApi ? jeugdApi.jeugdbeeld(key) : null,
-      log: d.log.slice(0, 100) };
+      voogdVoor: lezen.voogdVoor(key),
+      /* wie bij RTG besloot staat als sleutel in het dossier, voor de controle; het
+         lid leest alleen DAT het RTG was */
+      log: d.log.slice(0, 100).map(r => r.soort === 'voogd-bevestigd' || r.soort === 'voogd-afgewezen' ? { ...r, door: 'RTG' } : r) };
   }
+
+  const lezen = require('./jeugd-lezen')({ dossiersRuw, naam, publiek });
 
   /* DE SIMULATIE. Hij leest en schrijft niets; ./simulatie.js kent geen db. */
   function simulatie(key, id) {
@@ -150,13 +157,13 @@ function maakVertegenwoordiging(state) {
     vastleggen, nu, scho, crypto, keyVanCodenaam, naam, volw, MAX_PER_LID, MAX_LOG,
     jeugdHaal: () => jeugdApi });
   jeugdApi = require('./jeugd')({ dossier, dossierKijk, dossiersRuw, vastleggen, nu, naam, scho,
-    keyVanCodenaam, volw, spoor: acties.spoor,
+    keyVanCodenaam, volw, spoor: acties.spoor, bericht,
     lidstand: (k) => (typeof lidstandVan === 'function' ? lidstandVan(k) : null) });
   /* `spoor` is intern: ./jeugd.js krijgt hem hierboven, maar hij hoort niet op
      het kern-object waar de routes bij kunnen. Een route die zelf het spoor kan
      schrijven, kan een handeling vastleggen die nooit heeft plaatsgevonden. */
   const { spoor: _intern, ...actiesPubliek } = acties;
-  return Object.assign({ lijst, mijn, simulatie, bevoegdhedenVan }, actiesPubliek, jeugdApi);
+  return Object.assign({ lijst, mijn, simulatie, bevoegdhedenVan, voogdijOpen: lezen.voogdijOpen }, actiesPubliek, jeugdApi);
 }
 
 module.exports = { maakVertegenwoordiging };

@@ -98,6 +98,8 @@ function maakVerzuim({ opslag, save, nu }) {
     return { ok: true, melding: m };
   }
 
+  const { sluit } = require('./verzuim-sluit')({ rijVan, isDatum, SOORTEN, save, tijd }); // beter melden
+
   const inPeriode = (code, staffId, van, tot) => rijVan(code, staffId)
     .filter(m => m.van <= tot && (!m.tot || m.tot >= van));
 
@@ -171,7 +173,7 @@ function maakVerzuim({ opslag, save, nu }) {
     });
   }
 
-  return { meld, bronWeg, heeftBron, zonderBron, zetInzetbaarheid, voorPlanning, afwezigOp, voorPayroll, keur, SOORTEN, INZETBAARHEID };
+  return { meld, sluit, bronWeg, heeftBron, zonderBron, zetInzetbaarheid, voorPlanning, afwezigOp, voorPayroll, keur, SOORTEN, INZETBAARHEID };
 }
 
 module.exports = { maakVerzuim, keur, SOORTEN, INZETBAARHEID };

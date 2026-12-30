@@ -12,7 +12,8 @@
                         en draagt nooit een stand.
      de aanroepen       wat stuurRoep werkelijk teruggaf (./lusstap.js), met
                         het servergekozen beleidsniveau. Lezen is GELEZEN;
-                        een bekende mutatie met 2xx is UITGEVOERD. Zonder
+                        een bekende, verwerkte mutatie is UITGEVOERD. HTTP 202 blijft
+                        ONBEVESTIGD: aanvaarding is nog geen voltooiing. Zonder
                         bekende betekenis is de uitkomst ONBEVESTIGD. Een
                         goedkeuring wacht op een mens; fouten zijn geweigerd.
                         Het plan zelf is NOOIT een uitvoering.
@@ -30,9 +31,11 @@
 'use strict';
 /* De trede komt uit de schaal van het beleid en wordt niet overgetypt. */
 const { NIVEAUS } = require('./beleid');
+const { uitkomsten } = require('./bon');
 const { vooruitblikVanPlan, vooruitblikVanStap } = require('./taakbeeld-vooruitblik');
 
 const MAX_TEKST = 200;
+const INTREK = '/api/member/voorstel/intrek';
 
 /* WAT EEN MENS LEEST, NAAST WAT HET SYSTEEM BESLOOT. `waarom` blijft de reden
    van het beleid of het plafond, woordelijk -- dat is diagnose, en hij reist in
@@ -50,41 +53,25 @@ function tekst(x) {
   return String(x == null ? '' : x).replace(/[\x00-\x1f\x7f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, MAX_TEKST);
 }
 
-/* Wat stuurRoep teruggaf, per pad. Een pad kan vaker voorkomen; de laatste telt,
-   want die zag de mens als laatste. */
-function uitkomsten(acties) {
-  const per = new Map();
-  for (const a of acties || []) {
-    if (!a || !a.pad || a.pad === 'plan') continue;
-    const st = typeof a.status === 'number' ? a.status : null;
-    const succes = st !== null && st >= 200 && st < 300;
-    const uitkomst = a.goedkeuring ? 'WACHT' : !succes ? 'GEWEIGERD'
-      : a.niveau === NIVEAUS.lezen ? 'GELEZEN'
-      : [NIVEAUS.klein, NIVEAUS.voorstel].includes(a.niveau) ? 'UITGEVOERD'
-      : 'ONBEVESTIGD';
-    per.set(a.pad, { pad: a.pad, status: st, uitkomst });
-  }
-  return per;
-}
-
 /* `plafond` is de grendel van DEZE vraag (./plafond.js): wat de vraagbalk met
    `tonen` stelt, mag geen voorstel klaarzetten. Een stap die het beleid kent
    maar die de grendel tegenhoudt, is voor deze vraag geblokkeerd -- anders
    toont de Edge "beschikbaar" waar de server bij `doe` zou weigeren. */
-function planBeeld(plan, per, plafond) {
+// Een route kan meerdere objecten of planstappen bedienen. Zonder vertrouwde
+// stapbinding blijven planstatus en werkelijke aanroepen afzonderlijk.
+function planBeeld(plan, plafond) {
   if (!plan) return null;
   const vooruitblik = vooruitblikVanPlan(plan);
   const stappen = (plan.stappen || []).map((s) => {
-    const boven = !s.bezwaar && s.niveau !== NIVEAUS.verboden && plafond && typeof plafond.mag === 'function' && !plafond.mag(s.capability);
+    const boven = s.niveau !== NIVEAUS.verboden && plafond && typeof plafond.mag === 'function' && !plafond.mag(s.capability);
     if (boven) s = Object.assign({}, s, { bezwaar: 'deze vraag mag alleen ' + (plafond.trede || 'tonen') + '; dit klaarzetten vraagt een ruimer plafond' });
     const geblokkeerd = s.niveau === NIVEAUS.verboden || !!s.bezwaar;
     const soort = boven ? 'plafond' : s.niveau === NIVEAUS.verboden ? 'beleid' : 'anders';
-    const na = per.get(s.capability) || null;
     const stapVooruit = vooruitblik ? vooruitblikVanStap(s, plan) : null;
     return Object.assign({
       id: tekst(s.id), capability: tekst(s.capability),
       uitkomst: { tekst: tekst(s.uitkomst), herkomst: 'model' },
-      staat: na ? na.uitkomst : geblokkeerd ? 'GEBLOKKEERD' : 'BESCHIKBAAR',
+      staat: geblokkeerd ? 'GEBLOKKEERD' : 'BESCHIKBAAR',
       waarom: geblokkeerd ? tekst(s.bezwaar || s.waarom || 'deze capability bestaat niet voor deze rol') : null,
       voorMens: geblokkeerd ? VOOR_MENS[soort] : null,
       bevestiging: !geblokkeerd && s.bevestigingNodig ? 'mens' : null
@@ -106,11 +93,15 @@ function planBeeld(plan, per, plafond) {
    ONDERWERP (welk object, als de vraag er over gaat); de technische schermregel
    gaat alleen mee als diagnose. `concept` is een voorbereiding die een domein
    herkende (bijvoorbeeld een reiswens) en die nergens is ingediend. */
+function aanroepUitkomsten(acties) {
+  return (acties || []).filter(a => a && (!a.gevraagd || a.geweigerd))
+    .flatMap(a => [...uitkomsten([a]).values()]);
+}
+
 function taakBeeld({ vraag, sch, acties, plafond, concept }) {
-  const per = uitkomsten(acties);
   const plannen = (acties || []).filter((a) => a && a.pad === 'plan' && a.plan);
-  const plan = planBeeld(plannen.length ? plannen[plannen.length - 1].plan : null, per, plafond);
-  const lijst = [...per.values()];
+  const plan = planBeeld(plannen.length ? plannen[plannen.length - 1].plan : null, plafond);
+  const lijst = aanroepUitkomsten(acties);
   const uitgevoerd = lijst.filter((u) => u.uitkomst === 'UITGEVOERD');
   const gelezen = lijst.filter((u) => u.uitkomst === 'GELEZEN');
   const onbevestigd = lijst.filter((u) => u.uitkomst === 'ONBEVESTIGD');
@@ -134,15 +125,31 @@ function taakBeeld({ vraag, sch, acties, plafond, concept }) {
   };
 }
 
-/* DE EINDTEKST VAN EEN LUS ZONDER WOORDEN VAN HET MODEL. Hier stond in
-   ./lus.js en ./lus-zwaar.js `tekst || 'Gedaan.'`: een leeg antwoord werd
-   "Gedaan." ook als er niets was gedaan. Een leesaanroep meldt nu alleen
-   opgehaalde informatie; een ontbrekende betekenis bevestigt niets. */
+/* Een modelafsluiting is geen uitvoeringsbewijs. Open uitkomsten uit dezelfde
+   projectie als de actiekaarten gaan vóór vrije tekst, ook bij een deels
+   geslaagde opdracht. Geen analyse van modeltaal of tweede statusschaal. */
 function eindtekst(tekst, acties) {
+  // Een vraag om verduidelijking is nog geen domeinaanroep. Behoud daar de
+  // concrete vraag; een herkomstweigering blijft wel een blokkade.
+  // Hetzelfde pad kan verschillende objecten bedienen. Een latere 200 is
+  // geen herstelbewijs voor een eerdere fout: beoordeel iedere aanroep.
+  /* Twee voorstellen open en een lid zegt "laat maar": de poort koos niet (409).
+     Dat is een vraag en geen mislukking; de vraag komt van de server. */
+  const rij = (acties || []).filter(a => a && !(a.pad === INTREK && a.status === 409));
+  const kies = rij.length < (acties || []).filter(Boolean).length;
+  const uit = aanroepUitkomsten(rij);
+  const open = [];
+  if (kies) open.push('Er staan meerdere voorstellen open; er is niets vervallen. Welk voorstel moet ik laten vervallen?');
+  if (uit.some(u => u.uitkomst === 'ONBEVESTIGD'))
+    open.push('Een of meer uitkomsten zijn nog niet bevestigd. Controleer de bron voordat u opnieuw probeert.');
+  if (uit.some(u => u.uitkomst === 'WACHT'))
+    open.push('Er staan voorstellen klaar die uw bevestiging nodig hebben.');
+  if (uit.some(u => u.uitkomst === 'GEWEIGERD'))
+    open.push('Een of meer handelingen zijn geweigerd of mislukt.');
+  if (kies && open.length === 1) return open[0];
+  if (open.length) return 'Niet alles afgerond. ' + open.join(' ') + ' Bekijk de afzonderlijke uitkomsten.';
   if (tekst) return tekst;
-  const uit = [...uitkomsten(acties).values()];
   if (uit.some(u => u.uitkomst === 'UITGEVOERD')) return 'De handeling is verwerkt.';
-  if (uit.some(u => u.uitkomst === 'ONBEVESTIGD')) return 'De uitkomst is nog niet bevestigd.';
   return uit.some(u => u.uitkomst === 'GELEZEN') ? 'De informatie is opgehaald.' : '';
 }
 

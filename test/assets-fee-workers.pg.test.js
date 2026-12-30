@@ -21,6 +21,7 @@ test('assetfee: twee workers boeken één ticketjaar, retries en herstart behoud
     kluis: require('../server/kluis'), log: { warn() {} } });
   const workers = [], barrier = path.join(tmp, 'barriere');
   const jaar = require('../server/kern/tijdzone').jaarIn();
+  let passkey;
   const env = { DATABASE_URL: iso.url, PG_URL: '', REDIS_URL: '', RTG_STORE: 'postgres',
     RTG_SIMULATIEBANK: '1', OFFICE_CODE: 'RTG-ASSET-PROEF', SMTP_URL: '',
     STRIPE_SECRET_KEY: '', MOLLIE_API_KEY: '', ADYEN_API_KEY: '' };
@@ -34,8 +35,10 @@ test('assetfee: twee workers boeken één ticketjaar, retries en herstart behoud
     const w = await startServer({ script: path.join(__dirname, 'fixtures/assets-fee-worker.cjs'),
       env: { ...env, RTG_DATA_DIR: path.join(tmp, naam), RTG_ASSET_BARRIER: samen ? barrier : '' } });
     workers.push(w);
-    const login = await api(w, 'office/login', { code: env.OFFICE_CODE }, null);
-    assert.equal(login.status, 200, JSON.stringify(login)); w.token = login.body.token;
+    // innen vraagt een mens op naam met een passkey; die ene passkey geldt op elke werker
+    const mens = await require('./kantoorpasskey').kantoorPasskey(w.base).eigenaar(passkey);
+    passkey = mens.sleutel;
+    w.token = mens.kantoor; w.innen = async () => api(w, 'office/asset/fees', await mens.vinger('asset/fees/opties', {}));
     return w;
   }
   async function controle() {
@@ -52,7 +55,7 @@ test('assetfee: twee workers boeken één ticketjaar, retries en herstart behoud
     const warm = await start('warm');
     await pg.schema();
     await t.test('lege assettoestand initialiseert duurzaam zonder 500 of gefingeerde inning', async () => {
-      const leeg = await api(warm, 'office/asset/fees');
+      const leeg = await warm.innen();
       assert.equal(leeg.status, 200, JSON.stringify(leeg));
       assert.equal(leeg.body.geind, 0); assert.equal(leeg.body.totaal, 0);
       assert.equal(leeg.body.mislukt, 0);
@@ -76,7 +79,7 @@ test('assetfee: twee workers boeken één ticketjaar, retries en herstart behoud
     for (const [key, value] of Object.entries(fixture)) assert.deepEqual(ingezaaid[key], value, 'fixture duurzaam: ' + key);
     const a = await start('a', true), b = await start('b', true);
     assert.notEqual(a.child.pid, b.child.pid);
-    const beide = Promise.all([api(a, 'office/asset/fees'), api(b, 'office/asset/fees')]);
+    const beide = Promise.all([a.innen(), b.innen()]);
     const eind = Date.now() + 15000;
     while (![a, b].every(w => fs.existsSync(barrier + '.' + w.child.pid))) {
       if (Date.now() > eind) throw new Error('niet beide fee-rondes bereikten de echte huisbetaling');
@@ -90,7 +93,7 @@ test('assetfee: twee workers boeken één ticketjaar, retries en herstart behoud
     await sluitWorker(a); await sluitWorker(b);
     const vers = await start('vers');
     for (let i = 0; i < 2; i++) {
-      const r = await api(vers, 'office/asset/fees');
+      const r = await vers.innen();
       assert.equal(r.status, 200, JSON.stringify(r)); assert.equal(r.body.geind, 0);
       await controle();
     }

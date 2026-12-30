@@ -1,5 +1,1822 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+## RTG Social: uitvoeringscontract en gedeelde groepsleesgrens - 29 december 2026
+
+Basis `152d98cbaf051a372a3237a26946bea315f765fb`, branch
+`codex/rtg-social-context`. Beide eigenaarsopdrachten staan als bindend contract
+in `docs/rtg-social.md`. Het volledige programma en de capability-behoudsmatrix
+zijn nog niet gekwalificeerd. Eerlijke distributie, Attention Policy,
+contextinstellingen en integratie van de sociale ervaring blijven open.
+
+De communicatiekern gebruikt nu de bestaande actuele blokkaderegel voor
+inbox, directe groepslezing, zoeken, AI-draad, online/typen en realtime seinen.
+Een extra leesfilter kan de bronpoort alleen beperken. De sorteertijd van een
+groep volgt het zichtbare bericht. Persoonlijke historie en organisatieactoren
+blijven behouden. Er is geen nieuwe collectie, gegevensmigratie of route.
+
+Op de oorspronkelijke code falen de vier nieuwe HTTP-proeven voor zoeken,
+samenvatten, concept en afspraken. Na herstel slagen 91 gerichte tests zonder
+skips op Node 24.18.0. Drie afzonderlijke verwijderingen van het zoekfilter,
+AI-filter en realtimefilter worden door de regressies gevangen. Bewijs staat
+lokaal in `.release/rtg-social/`: `http-reproductie.log`,
+`regressie-definitief.log` en `mutatie-{zoek,ai,realtime}.log`.
+De brede broncontrole meldt drie achterlopende afgeleide documenten
+(ARCHITECTUUR, BEWIJS, FUNCTIES); dit is geen groene repositorykwalificatie.
+De voorgeschreven Node 26.15.1, volledige CI, PostgreSQL, browsers en
+releasepoorten zijn met deze deelreeks niet gekwalificeerd.
+
+CURE: schuldreductie sluit de gereproduceerde groepslekken; consolidatie
+verbindt bestaande lees- en seinpaden aan hetzelfde bronbeleid; retirement
+verwijdert twee rechtstreekse berichtlezingen, geen API of historische data.
+Bredere retentie, privacy-instellingen en alle overige productcriteria blijven
+open. PR #839 en verzameltak #836 bevatten verwante bronblokkades, maar de
+gecontroleerde open PR's bevatten deze gewijzigde comm-bestanden niet.
+Geen push, merge of deployment uitgevoerd. Volgende stap: levenscontext
+los van gesprekstype en bevoegdheid door de bestaande communicatiekern voeren.
+
+
+### Vervolg: levenscontext in de bestaande communicatiekern
+
+Op basis van bovenstaande commit en het lokale vervolg `f3a2a3af1` zijn
+levenscontext, gesprekstype en deelname afzonderlijk gehouden. Het gedeelde
+woordenboek woont bij Wereld; Comm leidt de organisatie uitsluitend uit de
+bestaande bedrijfsactoren af. Oude privé- en collegasleutels blijven gelijk.
+Familie en beste vrienden krijgen een eigen idempotente gesprekssleutel tussen
+dezelfde personen. Er is geen tweede berichtenvoorraad of datamigratie.
+
+Inbox, zoeken, directe lezing en Rahul gebruiken dezelfde selectie. Een
+verkeerde context weigert ook sturen, bewerken, wissen, reacties, leesstand,
+concepten, typen en porren vóór de handeling. Alles is geen gespreksdoel en
+sluit dating uit; de gewone ledeningang kan geen dating- of werkgesprek maken.
+De bestaande bronrechten blijven altijd vereist.
+
+Het bestaande communicatiescherm heeft een contextkeuze en een expliciete
+keuze bij een nieuw gesprek. Wisselen bewaart eerst het concept en verwijdert
+de oude gespreksweergave. Een laat zoek- of AI-antwoord wordt niet in een
+andere context getoond. Deeplinks lezen het gesprek rechtstreeks vóór de
+inbox, ook wanneer het gesprek uit die lijst is gehaald.
+
+Verificatie: 143 tests geslaagd op Node 24.18.0 én Node 26.15.1, nul skips,
+inclusief echte HTTP-routes,
+Chromium, zakelijke/gast-/sollicitatiegesprekken en bestaande dienstgrenzen
+(`.release/rtg-social/context-definitief.log` en `context-node26.log`).
+De volledige statische broncontrole slaagt op Node 26.15.1
+(`check-context-node26.log`), na regeneratie van de afgeleide documenten en
+OBJECTMODEL/COMMERCE. Volledige CI, PostgreSQL, routedekking en de gecombineerde
+PR-kandidaat zijn hiermee niet gekwalificeerd. Het plan op de schone kandidaat
+selecteert 317 unit- en 15 browserbestanden: boven de incrementele grens van
+80, dus de volledige CI blijft vereist (`pr-ready-plan-context.log`).
+Afzonderlijke mutaties van de
+paarsleutel, selectiefilter, bedrijfsgrens, AI-doorgifte, schrijfpoort en het
+browserzoekfilter zijn gevangen. De eerste HTTP-ronde ontdekte een ontbrekende
+doorgifte in de dienstinterface; die is hersteld. Een browserproef gebruikte
+aanvankelijk een onjuiste exacte tekstselector inclusief tijd; de selector is
+op de echte berichtbel gericht, zonder de gedragsnorm te versoepelen.
+
+CURE: één contextwoordenboek en één Comm-adapter vervangen verspreide
+contextinterpretatie; de zoek-/AI-/schrijfgrenzen zijn controleerbaar.
+Retirement verwijdert de inboxafhankelijkheid van een deeplink. Geen oude
+route, collectie of historie is verwijderd. De capability-inventarisatie is
+nog geen volledig bewezen behoudsmatrix. Eigen kringen, contextinstellingen,
+de globale sociale schil, aandachtbeleid, vertraagde media, eerlijke
+verspreiding, retentie en paginering blijven open.
+
+Integratie: PR #836 op `05847a3372f155144b7093a14a770fc46614fca4`
+bevat #830 en heeft twee tekstuele samenvoegpunten in `comm.html`: de
+API-helper moet zowel levenscontext als sessiecontrole behouden; de fouttak
+moet ook de widgetcontext wissen. PR #821 op
+`2286ee7247e4e211817fb74d9e6c87ee2c87c8a0` heeft één samenvoegpunt:
+behoud de nieuwe zoektekst én de centrale ontwerpknop. De browsertoets voegt
+zonder tekstconflict samen met #821. De vergelijkingen staan lokaal in
+`.release/rtg-social/integratie/rapport.json`; lokale `.resolved`-bestanden
+behouden beide kanten en zijn op JavaScript-syntaxis gecontroleerd. De Code
+Architect-poort blijft open wegens overlap en onvolledige impactcontext.
+Dit is geen kwalificatie van de
+samengestelde PR's. Er is niets gepusht of aan een andere agenttak gewijzigd.
+
+Volgende integratiestap: deze afgebakende bronwijzigingen samenbrengen met de
+bestaande widget- en scherm-PR's en de gecombineerde kandidaat toetsen. De
+volledige productopdracht blijft het contract in `docs/rtg-social.md`.
+
+
+## Rahul Universal Intelligence — in uitvoering, 29 december 2026
+
+**Opdracht:** volledige masterdirective plus twaalf aanvullende vermogens uit
+`INTELLIGENTIE.md`. Geen nieuwe agentcatalogus als surrogaat voor werking.
+**Nulbron:** `64d5f345cf5815278ad502669db0e8c2b6a7d77b` (origin/main), geïsoleerde
+branch `codex/rahul-universal-intelligence`. Naburige werkboom
+`codex/widgets-werkplekken` is niet gewijzigd of geïntegreerd. Meetomgeving:
+Node v24.18.0, macOS arm64. Op verzoek voortgezet in draft-PR #831;
+geen merge naar main of productieactie.
+
+### Integratie na PR #838 — actuele main 6a8b2f54a
+
+Kandidaat d9fcb971281f8ea03b3891739247f0d46e26a0e8 is volledig lokaal
+VOORBEREID, ronde 205f72ec-daaf-4129-ab4e-a478a5b73585: achttien
+broncontroles en alle geselecteerde registertests groen. Impact 1086 unit- en
+19 browserbestanden; CI_FULL_REQUIRED. Na push bleek PR #831 CONFLICTING:
+main was verder gegaan naar 6a8b2f54a met onder meer de verkoopcommissie- en
+onderwijswijzigingen. Daarom wordt die hoofdlijn in de werkbranch geïntegreerd,
+zonder merge naar main of productieactie.
+
+23 conflicten in afgeleide projecties, tellingen, meetregisters en beeldherkomst;
+geen tekstconflict in de Rahul-bron. Bestaande canonieke scripts herbouwen de
+projecties uit de gecombineerde bron. MUTATIES behoudt alle twintig gewijzigde
+toetsregels van deze branch en twaalf uit main; geen overlappende wijzigingen
+van dezelfde regel. Groei-historie van bewijsschuld blijft behouden. Achterstand
+762, inclusief de eerder gedocumenteerde drie open gevolgmetingen; geen nieuwe
+aflossingsclaim. De snapshots van beide ouders staan onder
+.release/rahul-universal/commissie-{basis,branch,main}-*.json.
+
+De nieuwe DEKKING-projectie bevat 5855 historisch waargenomen routes, afgeleid
+uit de 5854 aangeraakt-regels van main plus het bestaande PR-routejournaal.
+Export: main-6a8b2f54a-historische-waarnemingen.txt onder dezelfde logmap.
+Dit is expliciet een geïmporteerde waarnemingsunie, geen nieuwe volledige
+suite, actueel uitvoeringsbewijs of releasekwalificatie.
+
+333/333 integratietests groen, nul skips: de 21 gewijzigde unit-/HTTP-toetsbestanden
+uit main plus tien gerichte Rahul-toetsbestanden; selectie, log en echt
+routejournaal staan in commissie-testselectie.json, commissie-tests.log en
+commissie-integratie-routes.log. Node v24.18.0, macOS arm64, concurrency 2.
+De 116 eerder genoemde tests zitten hierin en worden niet opgeteld.
+Twee echte appbeelden opnieuw vastgelegd met het bestaande websitebeelden-script,
+één ongewijzigd beeld hergebruikt; het gewijzigde partnerbeeld is visueel
+gecontroleerd. Geen browser-/dependencywijziging. De volledige browser-suite,
+remote CI, actuele performance en productieachtige kwalificatie blijven open.
+Mergecommit 4701fd041 behoudt beide ouders. Daarna zijn de schone projecties
+opnieuw gegenereerd. De eerste normcontrole wees één inventaris uit de vuile
+mergetoestand af; canonieke hergeneratie van MUTATIEINVENTARIS herstelde die
+herkomst. Herhaalde normcontrole groen zonder normwijziging, nul registers
+uit vuile bron (commissie-norm-herstel.log). De volgende bewijscommit bevat
+alleen dit verslag en projecties; volledige voorbereiding en remote CI op die
+gecombineerde kandidaat blijven vereist.
+
+### Vervolgdeeltaken stoppen bij open werk — vervolg op 5df77af22
+
+De eerdere slotblokkade is opgeheven. Kandidaat
+5df77af22ed0932d06c041cb5e8cbff9fd4bdd57 is volledig lokaal VOORBEREID,
+ronde b64ddcc4-a007-47b6-9177-c1ae8d957ae3: achttien broncontroles en alle
+geselecteerde registertests groen. Impact 1086 unit- en 19 browserbestanden;
+CI_FULL_REQUIRED. Log compactplan-ready-vervolg.log. CodeQL is remote groen;
+de overige CI is bij deze doorsnede nog niet volledig afgerond. Geen merge.
+
+De zware stuurlus ging na een onvoltooide deeltaak of wachtend voorstel door
+naar een volgende deeltaak zolang nog budget over was. De planner levert
+alleen namen, geen contract dat onafhankelijkheid van dat vervolg aantoont.
+De bestaande orkestratie stopt nu na een ontbrekend/onvoltooid eindantwoord
+of open route-uitkomst. Uitkomsten worden per afzonderlijke aanroep via de
+bestaande taakbeeld/bon-projectie beoordeeld: een latere 200 op hetzelfde pad
+wist een eerdere weigering, fout of bevestigingsvraag niet. Een normale
+leesuitkomst blijft vervolgwerk toelaten. Niet gestarte deeltaken en hun reden
+blijven zichtbaar, ook wanneer de vaste eindtekst een modelclaim vervangt.
+Er volgt geen synthese van deze onvoltooide keten.
+
+Nulmeting 8/11 groen: drie nieuwe regressies falen. Na herstel 116/116 gerichte
+en aansluitende tests groen, nul skips (inclusief de 51 gerichte tests, niet
+optellen). Logs deelpoort-{voor,na,volledig}.log onder .release/rahul-universal.
+De lokale HTTP-proef gebruikt de echte voorstel- en bevestigingspoort: nul
+vervolgaanroepen, voorstelinhoud intact, vervolgens precies één aanroep na
+expliciete menselijke bevestiging en afwijzing van een herhaalde bevestiging.
+Provider, sessie en domeinantwoord zijn fixtures. Geen live-modelkwaliteit,
+productieauthenticatie of onafhankelijke domeinpostconditie bewezen.
+
+CURE: het impliciete vervolgpad ondanks open werk is verwijderd. Consolidatie:
+hergebruik van de bestaande uitkomstsemantiek, geen tweede statusregister,
+taakopslag of orkestrator. Dit is stoppen tussen deeltaken, geen duurzame
+pauze/hervatting, algemene annulering of afhankelijkheidsbewaking tussen alle
+tools binnen één deeltaak. Een routeantwoord blijft onderscheiden van bewezen
+domeinuitvoering. Die bredere masteronderdelen blijven open.
+
+Gerichte bronmutatie op 6e1e3dd86d9f5799be482fd8e4f502169fcccbaa gevangen:
+weglaten van de stop laat de drie nieuwe regressies falen. Begin en herstel
+11/11 groen, nul skips; bronbinding in MUTATIES.json en
+../rahul-mutation-evidence-deelpoort. Alleen de betreffende toetsregel is
+inhoudelijk vernieuwd. Canonieke projecties bijgewerkt en normcontrole groen
+zonder normwijziging (deelpoort-norm.log). De volgende bewijscommit verandert
+alleen projecties en verslag en krijgt een nieuwe volledige voorbereiding.
+Remote CI en onafhankelijke releasekwalificatie blijven vereist.
+
+### Compact plantransport met behoud van betekenis — vervolg op 862a74de8
+
+Basis 862a74de8aa7dda5b61112429b57a334aceaf92f is lokaal VOORBEREID,
+ronde 90cc85bb-6fc6-4859-bfe8-7aca4c206077: achttien broncontroles en
+alle geselecteerde registertests groen. De remote bewijs-preflight en drie
+broncontroles zijn inmiddels groen; overige CI loopt of wacht nog.
+
+De bestaande plantool levert voortaan alleen voor te grote modelantwoorden een
+compacte transportprojectie. Gelijke reden/getoetst-velden gelden expliciet voor
+iedere rij; een exact gelijk scenario-gevolg verwijst naar de oorspronkelijke
+gevolgstap. Afwijkende waarden worden niet samengevoegd. Het volledige plan
+blijft ongewijzigd in acties, staving en de bestaande menselijke taakweergave.
+De 6000-tekenlimiet blijft gelden, ook wanneer de compacte vorm niet past.
+Geen nieuwe capability, register, opslag, autorisatie of uitvoeringsroute.
+
+Correctie op de eerdere onderzoeksnotitie: /api/pay/saldo is POST voor een
+factuurbetaling, geen leesactie (server/routes/pay.js, factuurSaldo). Het
+contract en de bevestiging waren terecht; de omschrijving was verkeerd.
+Het concrete plan agenda/mijn + pay/saldo met doel 'Bereid voor' meet 7171
+tekens volledig en 5728 compact. Dit is uitsluitend een payloadmeting, geen
+provider-, latency-, kosten- of productiekwalificatie.
+
+Regressieproef met de oude lusaanroep: 43/44 groen, de nieuwe integratieproef
+faalt doordat geen volgende modelbeurt wordt bereikt. Met compact transport
+100/100 gerichte en aansluitende tests groen, nul skips. De verliesloze
+reconstructie controleert alle voorwaarden, onbekenden, afhankelijkheden en
+bronvelden; afwijkende metingen/waarborgwaarden blijven afzonderlijk.
+De echte lus bereikt de volgende modelbeurt met nul domeinaanroepen en behoudt
+de betaalbevestiging. Provider en sessie zijn fixtures; geen oordeel over de
+begripskwaliteit van een live model. Logs: compactplan-{voor,na,volledig}.log
+onder .release/rahul-universal, Node v24.18.0, macOS arm64.
+
+CURE: onnodige onderbreking door herhaalde contracttekst weggenomen zonder
+waarden te verwijderen. Consolidatie blijft in de bestaande plantool; alleen
+het modeltransport deelt tekst, de domeinbronnen blijven eigenaar. Geen
+component retirement of generieke compressie-infrastructuur. Zeer grote
+plannen blijven expliciet onderbroken; live-modelevaluatie en volledige
+kwalificatie blijven open. Twee gerichte bronmutaties op
+401e0defc416385fdb2addb4eff24200733f928a zijn gevangen: weglaten van de
+compacte lusaanroep en beschadigen van gedeelde waarden. Baseline en herstelde
+bron 26/26 respectievelijk 18/18 groen, nul skips; bronbinding in MUTATIES.json
+en ../rahul-mutation-evidence-compactplan. Alleen die twee toetsregels zijn
+inhoudelijk vernieuwd; eerdere uitslagen blijven via hun broncommits vindbaar.
+Canonieke projecties bijgewerkt en normcontrole groen zonder normwijziging
+(compactplan-norm.log). De bewijscommit verandert alleen projecties en verslag.
+Volledige voorbereiding van die kandidaat en remote CI blijven vereist;
+de masteropdracht is niet voltooid.
+
+De eerste voorbereiding op ae27d7f5d is bewust ONDERBROKEN, ronde
+84dc5ec6-fc50-463f-a5d8-cf0aa6c2d86e, nadat een bestaande HTTP-acceptatie
+nog het oude transportprobleem bleek te verwachten. Geen geslaagde kwalificatie
+voor die kandidaat. De fixture met drie stappen meet 6071 volledig en 5600
+compact en kan nu het correcte modelantwoord over het gewogen plan ontvangen.
+Alle bestaande controles op blokkades, taakbeeld, geen uitvoering en geen
+alternatieve gespreksrail blijven staan; alleen de oude onderbrekingsverwachting
+is vervangen. Met de gewone antwoordgrenstests eerst 11/12, daarna 12/12 groen,
+nul skips (compactplan-http-{voor,na}.log). Dit gebruikt de echte lokale
+app-, sessie- en HTTP-keten met een synthetische modelserver; geen live-provider.
+Deze twaalf tests overlappen niet met de eerder genoemde honderd.
+Gerichte HTTP-bronmutatie op 7adf3a1e720feabe9ab7785abbe0374508b9424d
+gevangen: zonder compact transport faalt de acceptatie. Begin en herstel
+7/7 groen, nul skips; ../rahul-mutation-evidence-compactplan-http en
+MUTATIES.json. Canonieke projecties opnieuw bijgewerkt; ook de herhaalde
+normcontrole is groen zonder normwijziging (compactplan-http-norm.log).
+Volledige voorbereiding van bewijscommit 74b4d8388799a3e4a367bd46f2c8be189a850ef6
+kon niet starten: het gedeelde hostslot was eigendom van een actieve andere
+werkboom. Na een begrensde wachttijd van zes minuten bleef het bezet; geen
+slot verwijderd, lease overgenomen of proces van de andere werkboom gestopt.
+Log compactplan-ready-herhaling.log. Deze kandidaat is dus NIET volledig
+VOORBEREID. De concept-PR wordt met dit expliciete open punt bijgewerkt.
+Eerstvolgende stap: volledige voorbereiding op de uiteindelijke PR-kop zodra
+het slot vrij is, daarna remote CI en resterende masterdoorsneden. Geen merge
+naar main, deployment of productie-readinessclaim.
+
+### Tegenstrijdige modelstatus stopt de opdracht — vervolg op f847da6e8
+
+Basis f847da6e814f02c1663ee924f41c2b38eb32ba69 is volledig lokaal
+VOORBEREID, ronde dbf29caf-f375-4f7c-9234-1120c8629b8a: achttien
+broncontroles en alle geselecteerde registertests groen. Impact 1086 unit- en
+19 browserbestanden; CI_FULL_REQUIRED. PR #831 is MERGEABLE, remote checks
+staan bij aanvang van deze doorsnede nog in de wachtrij. Geen main-merge.
+
+De bestaande modelantwoordpoort accepteerde een tool_use-status zonder tools,
+of een expliciete eindstatus naast tools. Daardoor kon de lus een beurt stil
+als afgerond teruggeven; de planner kon doorgaan en de synthese kon een geldig
+deelantwoord vervangen door onbevestigde succeswoorden. De gedeelde controle
+in luspakket.js toetst nu ook de samenhang tussen expliciete eindstatus en
+werkelijke toolblokken. Dezelfde MODELANTWOORD_ONVOLLEDIG-onderbreking geldt;
+geen nieuwe validator, fallback of autorisatie. Oudere interne rails zonder
+expliciete status behouden hun bestaande contract. Provideradapters zijn niet
+gewijzigd: deze proef kwalificeert de genormaliseerde rail, geen volledige
+providerprotocolvalidatie.
+
+Nulmeting: vier nieuwe regressies rood, 21/25 groen. Na herstel 98/98 gerichte
+en aansluitende toetsen groen, nul skips. De echte lokale HTTP-route controleert
+nul nieuwe aanroepen bij de tegenstrijdigheid, behoud van eerdere uitkomsten,
+geen plannerfallback of vervolgende deeltaak en behoud van het oorspronkelijke
+deelantwoord bij een ongeldige synthese. Provider, sessie en domeinantwoord
+zijn fixtures; geen live-provider- of productieauthenticatiebewijs. Logs
+modelconsistentie-voor.log en modelconsistentie-volledig.log onder
+.release/rahul-universal; Node v24.18.0, macOS arm64.
+
+CURE-schuldreductie: stilzwijgende acceptatie van tegenstrijdige modelstatus
+verwijderd en met negatieve regressies bewaakt. Consolidatie: dezelfde
+antwoordpoort wordt door lus, planner en synthese gebruikt. Retirement:
+het impliciete succespad bij deze combinatie vervalt; geen andere component,
+handmatige bediening, opslag of provider verwijderd. Volledige taakannulering,
+duurzame opdrachten en onafhankelijke uitvoeringsverificatie blijven open.
+
+Onderzoek naar compacte plannen bevestigt een afzonderlijke lacune: een leesstap
+en een factuurbetaling (/api/agenda/mijn en /api/pay/saldo, doel 'Bereid voor') leveren
+7171 JSON-tekens via de echte plantool op deze baseline, boven de bestaande
+6000-tekenlimiet. Gevolg en Plan Twin bevatten deels dubbele maar ook unieke
+voorwaarden en onzekerheden. Geen velden stil verwijderd of limiet verhoogd;
+een expliciet compact antwoordcontract met behoud van die grenzen blijft open.
+Dit is een payloadmeting, geen latency- of kostenkwalificatie.
+
+Gerichte bronmutatie op 2a60735982e181454458575ac9f7c03adc3ffbec gevangen:
+weglaten van de samenhangcontrole laat de vier nieuwe regressies falen.
+Baseline en herstelde bron beide 25/25 groen, nul skips; bronbinding in
+MUTATIES.json en ../rahul-mutation-evidence-modelconsistentie. Geen andere
+mutatietoetsregel inhoudelijk gewijzigd of verwijderd. Canonieke projecties
+bijgewerkt; normcontrole groen zonder normwijziging (modelconsistentie-norm.log).
+De hierop volgende bewijscommit verandert alleen die projecties en dit verslag.
+Volledige voorbereiding van deze nieuwe kandidaat en remote CI blijven vereist.
+
+### Integratie met actuele main — 30 december 2026
+
+De volledige lokale voorbereiding op 35f10bc7519842172d09cfa7342e6dae167703ba
+is geslaagd: VOORBEREID, ronde bcbf74f4-1d8e-47e9-9317-7e2190c3823e,
+achttien broncontroles en alle geselecteerde registertests. De eerder genoemde
+hostslotblokkade is voor die kandidaat opgeheven. Impact 1097 unit- en 19
+browserbestanden; CI_FULL_REQUIRED, geen releasekwalificatie. Log:
+.release/rahul-universal/voortgang-ready-herhaling.log.
+
+PR #831 had geen checks op de huidige kop en was CONFLICTING. Daarom wordt
+main 73f3a52c07e2925eea91f218c0077201563f9a19 in deze featurebranch
+geïntegreerd; geen merge naar main of productieactie. De 24 conflicten betroffen
+registers, gegenereerde documentatie en schermbewijs. De achttien gewijzigde
+mutatietoetsen uit onze branch en de 27 uit main overlappen niet; beide sets
+brongebonden bewijs blijven behouden. Canonieke generators herleiden de
+registers opnieuw uit de samengevoegde bron; normen blijven gelijk.
+
+DEKKING bevat 5847 historisch waargenomen routes. De 5846 aangeraakt-regels
+uit de main-projectie zijn samengevoegd met het bestaande echte routejournaal
+pr831-integratie-routes.log. De geïmporteerde main-projectie levert geen
+originele volledige suite of actuele bronkwalificatie: dit is expliciet een
+historische union, geen nieuwe volledige routedekkingsmeting. Snapshots en
+invoer staan onder .release/rahul-universal/dekking-*-voor-merge.json en
+main-73f3a52c-historische-waarnemingen.txt.
+
+Gerichte integratiereeks: eerst 163/164 groen. Main gebruikt een dynamisch
+ongemeten pad in de systeemwettenproef; de bestaande proefcontext liet alleen
+het oude agendapad toe. De toegestane-padenfixture gebruikt nu hetzelfde
+ongemeten pad, zodat effectonzekerheid wordt getoetst in plaats van een
+contextweigering. Daarna 164/164 groen, nul skips, inclusief payroll, crash-
+fixtures, service, conciërge, modelgrenzen, taakbeeld en persoonlijke realtime-
+isolatie. Main levert inmiddels het payrollpakket voor 2027; de eerder falende
+kalendergebonden test slaagt nu. Dit is functionele integratievalidatie, geen
+onafhankelijke fiscale beoordeling. Logs integratie-tests*.log.
+
+Het bestaande websitebeelden-script heeft één echt ledenappbeeld vernieuwd;
+twee ongewijzigde beelden zijn hergebruikt. Lokale wegwerpomgeving, gebundelde
+Playwright 1.62.1 en aanwezige Chromium 161 via expliciete runtimepaden; geen
+pakketwijziging. Eerste poging vond geen browser; tweede poging slaagde.
+Het nieuwe beeld is visueel bekeken. Log integratie-websitebeelden-runtime.log.
+
+CURE: de drie reeds verantwoorde open gevolgmetingen voor bureau/lus/zaak,
+bureau/lus/zaken en service/zaak blijven bovenop main zichtbaar: gevolg-onbekend
+68 naar 71; totale meetachterstand 759 naar 762. Historische groeiverantwoording
+behouden, geen nieuwe effectkwalificatie. De normcontrole wijst alleen vier
+registers uit de nog ongecommitte merge af. Eerst bron vastleggen, daarna
+canoniek opnieuw genereren vanaf de schone commit en volledig voorbereiden.
+De huidige integratie is dus nog niet gekwalificeerd; remote CI, performance,
+productieachtige configuratie en de resterende masterfasen blijven open.
+
+Integratiebron vastgelegd als 50113bad45aa211707849827a7df440a2b37130a.
+Daarna zijn de betrokken registers canoniek opnieuw gegenereerd: nul registers
+uit een vuile bron. Aanvullende register-, execution-, Experience- en kaarttests
+100/100 groen, nul skips (integratie-registertests.log). De herhaalde normcontrole
+slaagt zonder normwijziging (integratie-norm-schoon.log). Historische performance
+is niet vergelijkbaar met deze lokale omgeving; geen actuele SLO-claim. De
+volgende bewijscommit verandert alleen projecties en dit voortgangsverslag.
+
+### Persoonlijke voortgang blijft bij het eigen lid — vervolg op 169d016b6
+
+Basis: 169d016b6c65cf588fbda3f69dbffed0408d452e. Volledige lokale
+voorbereiding op deze basis geslaagd: achttien broncontroles en registertests,
+ronde 7db7e960-ce1e-40dd-a47b-3247c85cf657, VOORBEREID. Daarmee is de eerdere
+hostslotblokkade voor deze kandidaat opgeheven. Impact 1097 unit- en 19
+browserbestanden; CI_FULL_REQUIRED, geen releasebewijs. Log
+.release/rahul-universal/modelenvelop-ready-herhaling.log.
+
+Onderzoek naar taakstop vond eerst een concrete privacyfout: de Rahul-
+voortgangsafzender publiceerde aan de hele pasgroep. De SSE-laag selecteert op
+doel/match; actor en classificatie in de envelop zijn geen ontvangersfilter.
+Voortgang kan de persoonlijke opdracht of een deeltaak bevatten. De echte
+lokale afzender/bus/SSE-proef toont aflevering aan een ander lid met dezelfde pas.
+
+De bestaande afzender in routes/member/persoonlijk-rahul-stuur.js gebruikt nu
+de persoonlijke key-adressering, gebonden aan de sessiesleutel bij aanvang.
+Geen ontvanger uit body of modeltekst; een ontbrekende of ongeldige sleutel
+publiceert niets. Twee geldige toestellen van hetzelfde lid blijven bereikbaar.
+De bestaande realtime-poort hercontroleert sessie-intrekking vóór aflevering.
+Geen nieuwe bus, eventsoort, opslag, replay-ID of autorisatieprojectie.
+
+Nulmeting: twee nieuwe regressies rood, 19/21 groen. Na herstel 55/55 toetsen
+groen, nul skips, inclusief drie nieuwe proeven. Toetsen gebruiken de echte
+afzender, lokale bus en SSE-afleverlaag met synthetische sessies en schrijvers;
+geen volledige HTTP-login, browser- of multi-proces-Rediskwalificatie. De
+intrekkingsproef gebruikt de bestaande realtimepoort en sessieoplosser.
+Logs voortgang-voor.log en voortgang-na.log onder .release/rahul-universal;
+Node v24.18.0, macOS arm64.
+
+CURE: bewezen te brede adressering van persoonlijke voortgang gesloten.
+Consolidatie: persoonlijke key-routing en bestaande intrekkingspoort hergebruikt.
+Retirement: pasgroepbroadcast van deze persoonlijke eventsoort vervangen;
+geen andere broadcasts, handmatige paden of capability verwijderd.
+Volledige taakannulering blijft open: een verbinding sluiten is geen bewezen
+intrekking van een opdracht. Geen nieuwe annulering of duurzame taak geclaimd.
+
+Gerichte bronmutatie op 84b7f8ebf766445589b512af65418e159eb41653 gevangen:
+terugzetten van pasgroepadressering laat de echte ontvangersproef falen.
+Baseline en herstelde bron beide 15/15 groen, nul skips; bronbinding in
+MUTATIES.json en ../rahul-mutation-evidence-voortgang. Normcontrole groen zonder
+normwijziging (voortgang-norm.log). Historische performancegegevens blijven
+niet vergelijkbaar; geen actuele performancekwalificatie. Canonieke generators
+vernieuwen testtellingen, bronhash en een kandidaatverwijzing in de bestaande
+coverageprojectie; geen nieuwe operationele capability of bewijsstatus.
+
+Volledige voorbereiding op 2ecea47c648573cc7914a87150c10304d47a2d47 kon
+niet starten: het gedeelde slot hoort bij de actieve checkout
+2026-12-29/github-nieuwe-rtg-website/repo, PID 88517, gestart
+2026-12-30T05:40:19.871Z. Eigenaar en proces gecontroleerd; niet omzeild.
+Log voortgang-ready.log. Impact 1097 unit- en 19 browserbestanden; volledige
+CI blijft vereist. De nieuwe voortgangsreparatie is nog niet volledig lokaal
+VOORBEREID. De volgende commit registreert uitsluitend deze blokkade.
+
+### Modelenvelop vóór plannerfallback en uitvoering — vervolg op 51caee10e
+
+Basis: 51caee10e1b6c4d18ad8325ee5a6a6276c95a666. De gedeelde
+modelantwoordpoort liet ontbrekende of verkeerd gevormde content en niet-tekstuele
+text-velden door. Filter/map kon daarna falen; de planner behandelde die fout
+als een mislukte splitsing en begon alsnog een fallbackdeeltaak. Een object als
+text kon bovendien stil naar [object Object] worden omgezet. Een geldige tool
+naast zo'n tekstblok kon al worden uitgevoerd.
+
+De bestaande modelantwoordpoort controleert nu de objectvorm, content-array,
+objectblokken met een niet-lege type-string en stringvorm van text. Een ongeldige
+envelop krijgt dezelfde MODELANTWOORD_ONVOLLEDIG-onderbreking als onvolledige
+modelantwoorden; geen tweede validator of andere fallbackmotor. De hele batch
+wordt vóór uitvoering bekeken. Eerdere uitkomsten blijven bewaard. Geldige
+nevenblokken worden niet herschreven; hun inhoud wordt hiermee niet gevalideerd.
+Een expliciet lege content-array en lege tekst behouden hun bestaande gedrag;
+geen claim van volledig provider-schema of inhoudelijke juistheid.
+
+Nulmeting: vier nieuwe proeven rood, 16/20 groen op de oude bron. Na herstel
+117/117 gerichte en aansluitende tests groen, nul skips, inclusief vijf nieuwe
+proeven. Ongeldige enveloppen worden bij gewone opdrachten en planner gebruikt;
+HTTP-proeven controleren nul uitvoering en behoud van eerdere uitkomsten.
+Sessie en domeinantwoord zijn fixtures, geen productieauthenticatie, werkelijk
+domeineffect of live modelkwaliteit. Node v24.18.0, macOS arm64; logs
+.release/rahul-universal/modelenvelop-voor.log en modelenvelop-na.log.
+
+CURE: concreet aangetoonde foutafhandeling en stilzwijgende tekstcoercie gesloten.
+Consolidatie: de bestaande gedeelde poort en onderbrekingsroute hergebruikt.
+Retirement: geen capability of handmatig pad verwijderd; normale nevenblokken
+blijven compatibel. Volledige schema-audit, duurzame taken, werelddekking en
+releasekwalificatie blijven open.
+
+Gerichte bronmutatie op 2c3bab2572a72c20a048ec7c5c722d398fb96226 gevangen:
+zonder tekstveldcontrole falen vier proeven. Baseline en herstelde bron beide
+21/21 groen, nul skips; brongebonden bewijs in MUTATIES.json en
+../rahul-mutation-evidence-modelenvelop. Normcontrole groen zonder normwijziging
+(modelenvelop-norm.log). De historische performancegegevens zijn niet
+vergelijkbaar met de normomgeving; geen actuele latency- of kostenclaim.
+Canonieke generators vernieuwen uitsluitend testtellingen en de Experience-
+bronhash; geen capability of bewijsstatus is hiermee operationeel verklaard.
+
+Voorbereiding op a3c471f7ba029cc222c35fece6c7c7a2577c7b00 kon niet starten:
+het gedeelde hostslot hoort nog bij de actieve andere werkboom
+kan-je-de-repo-van-nieuwe/repo, PID 67326, ronde
+375f0bff-a4a7-4bfb-afd7-83305e8b3cab, rapport BEZIG. Eigenaar, proces en rapport
+gecontroleerd; geen slot omzeild. Log modelenvelop-ready.log. Impactplan:
+1097 unit- en 19 browserbestanden, CONSTITUTION / incrementieel-te-breed.
+Nog niet volledig lokaal VOORBEREID; volledige actuele CI blijft vereist.
+De volgende commit registreert uitsluitend deze blokkade.
+
+### Eenduidige toolidentiteit vóór uitvoering — vervolg op bcaf05214
+
+Basis: bcaf052149b673859ec07e6619ba52d01809a8cc. De stuurlus koppelt een
+uitkomst met tool_use_id aan de ID van de modelaanvraag. De bestaande
+modelantwoordpoort controleerde argumenten en eindstatus, maar niet deze
+identiteit. Een batch met een ontbrekende, ongeldige of herhaalde ID kon daardoor
+al een voorafgaande geldige schrijfpoging uitvoeren en daarna doorgaan.
+
+De bestaande poort in server/kern/stuur/luspakket.js weigert nu de volledige
+batch als een tool-ID geen niet-lege string is of al binnen dezelfde batch
+voorkomt. Geen ID herschreven of bedacht. De lokale verzameling bestaat alleen
+voor deze antwoordcontrole; geen nieuw register, opslag of tweede validator.
+Bestaande onderbreking stopt ook latere deeltaken en synthese. Eerder uitgevoerde
+HTTP-uitkomsten blijven bewaard. Geldige verschillende ID's houden hun eigen
+resultaatkoppeling. Dit verleent geen bevoegdheid en is geen domein-idempotentie
+of deduplicatie tussen verzoeken/sessies; die grenzen blijven afzonderlijk.
+
+Nulmeting: drie nieuwe proeven rood; 13/16 groen. Na herstel 44/44 gerichte
+model-, antwoordgrens-, plan- en kaartpaginatests en 68/68 aansluitende stuur-,
+rail-, context- en echte taakbeeld-HTTP-tests groen, nul skips. Zestien ongeldige
+ID-varianten via OpenAI-normalisatie en interne railvorm: ontbrekend, null, leeg,
+witte ruimte, getal, object, array en dubbel. De echte lokale HTTP-server bewijst
+nul schrijfpogingen uit een geweigerde batch; domeinantwoord en sessie zijn
+fixtures, geen productiedomeineffect of live providerkwaliteit. Logs
+.release/rahul-universal/toolidentiteit-voor.log, toolidentiteit-na.log en
+toolidentiteit-aansluiting.log. Node v24.18.0, macOS arm64.
+
+CURE: een concrete onvolledigheid in het bestaande toolcontract gesloten.
+Consolidatie: dezelfde centrale modelantwoordpoort en foutafhandeling gebruikt;
+geen aparte providerregel of uitvoeringsroute. Retirement: geen capability,
+compatibiliteitsroute of veiligheidscontrole verwijderd. De rest van het
+modelenvelopcontract, duurzame hervatting en volledige masterdekking blijven open.
+De eerdere volledige lokale kwalificatie na Living Lab moet nog worden herhaald.
+
+Gerichte bronmutatie op 02a68e5d900fb4e024cd2655b13c1cc8add3334d:
+het uitschakelen van ids.has(c.id) wordt door drie proeven gevangen;
+baseline en herstelde bron beide 16/16 groen, nul skips. MUTATIES.json verwijst
+naar het bron- en testgebonden bewijs in ../rahul-mutation-evidence-toolidentiteit.
+Normcontrole groen zonder normwijziging (toolidentiteit-norm.log). De historische
+prestatiemeting is niet vergelijkbaar met de huidige normomgeving en levert
+geen actuele performancekwalificatie. Canonieke bewijsregeneratie geeft geen
+verdere wijziging na de mutatieproef.
+
+Volledige voorbereiding op 523b5af5e398e98139029fadf50f3827c377078c kon
+niet starten: het gedeelde hostslot is bezet door de andere werkboom
+kan-je-de-repo-van-nieuwe/repo, PID 67326, gestart 2026-12-30T05:21:44.536Z.
+Proces en eigenaar zijn gecontroleerd; geen slot omzeild of ander werk gestopt.
+Log toolidentiteit-ready.log. Impactplan: 1097 unit- en 19 browserbestanden,
+CONSTITUTION / incrementieel-te-breed; volledige CI blijft vereist.
+Deze kandidaat is nog niet volledig lokaal VOORBEREID. De volgende commit
+registreert uitsluitend deze blokkade.
+
+### Living Lab: wachten op werkelijk vernieuwde dossierinhoud — vervolg op 2a197a564
+
+Basis: 2a197a564e2af0818f6710ae8425ef21aff172de. De browserproef wachtte
+na een handeling op een HTTP-antwoord en schermrust. Fetch kan al bij headers
+klaar zijn terwijl de JSON-body nog niet is verwerkt; een tijdelijk leeg of oud
+blad is dan geen gereed dossier. De lokale actiehelper wacht nu op een blad dat
+niet vóór de actie bestond. De eenmalige labpas blijft volgens de domeineigenaar
+in hetzelfde blad: daarvoor wordt gewijzigde inhoud afgewacht. Geweigerde
+handelingen blijven op het bestaande blad. Geen productcode, bevoegdheid,
+herhaalbeleid of timeout aangepast.
+
+De bewijscontrole leest nu de conclusie zonder select-, input- en knopelementen
+en controleert zowel het toegenomen aantal dragers als de gekoppelde soort.
+Een interviewoptie in de keuzelijst kan daardoor niet langer als gekoppeld
+interviewbewijs tellen.
+
+Gerichte tegenproef: de echte `/api/lab2/studie`-body wordt na ontvangst
+tegengehouden tot de toets hem vrijgeeft. Het oude blad is dan verwijderd en
+het scherm stil, maar de actie moet nog wachten. Met de oorspronkelijke helper
+faalt precies die assertie (1/2 groen); met het herstel slagen beide volledige
+browserproeven (2/2, nul skips). De bestaande 400/403/404/409-weigeringsscenario's
+blijven uitgevoerd. Logs: .release/rahul-universal/livinglab-studie-voor.log en
+livinglab-studie-na.log. Node v24.18.0, macOS arm64, Playwright 1.62.1 en lokaal
+Chromium 161; geen kwalificatie van de CI-browserversie of productie.
+
+Onderzoeksrondes blijven in livinglab-race-*.log bewaard. De eerste injectie op
+app/lijst hield ook een achtergrondpaneel tegen en was geen geldig bewijs voor
+de dossierhertekening. Een tussentijdse helper miste de inline-labpasuitzondering.
+Twee gelijktijdige rustmetingen deelden bovendien meetstaat; de negatieve proef
+heeft daarom eigen meetstaat. Alleen de genoemde studie-voor/na-vergelijking
+telt als het uiteindelijke gerichte herstelbewijs. Dit sluit een reproduceerbare
+wachtrace; nieuwe remote CI blijft nodig voor de eerder waargenomen schermfout.
+
+CURE: twee blinde vlekken in dezelfde bestaande schermtoets gerepareerd
+(te vroege gereedmelding en keuzelijst als schijnbewijs). Consolidatie: dezelfde
+actiehelper en domeinschermen blijven eigenaar, geen nieuwe testinfrastructuur.
+Retirement: de zwakke bewijsasserties vervangen, geen capability verwijderd.
+De kalendergebonden loonregelopvolging en de overige masteropdracht blijven open.
+
+Voorbereiding op 9d99bce81: alle 18 broncontroles groen, registerbatch
+843/844 met uitsluitend een achterlopende Experience-bronhash na de testwijziging.
+Ronde 96de69a7-cb38-45bd-b904-c89fc41381ba; log livinglab-studie-ready.log.
+De bestaande generator vernieuwt uitsluitend sourceHash in EXPERIENCEWERKT.json;
+geen dekkings- of kwalificatiestatus wijzigt. Daarna 17/17 gerichte Experience-tests
+groen, nul skips (livinglab-experience-test.log). Nieuwe volledige voorbereiding
+vereist; impactplan 1097 unit- en 19 browserbestanden, CI_FULL_REQUIRED.
+
+Herhaling op `6c502fdc74b0743d2725bb0d861b135e50b8c21f` kon niet starten:
+het gedeelde voorbereidingsslot behoort aan een actieve andere werkboom
+(PID 87906, ronde 278b3380-2682-49b8-b57c-b03310febd10, rapport BEZIG).
+Proces en rapport gecontroleerd; geen slot omzeild of ander werk gestopt.
+Log livinglab-studie-ready-herstel.log. Deze kandidaat is nog niet volledig
+lokaal VOORBEREID. Eerstvolgende kwalificatiestap: volledige voorbereiding
+herhalen zodra het bestaande hostslot vrij is, daarna actuele remote CI beoordelen.
+
+### Remote regressies na capabilitypaginering — vervolg op 4a249a273
+
+CI-run 52633925606 op 4a249a273 faalde in drie unitscherven en schermschijf 1.
+De drie bronvoorbereidingen, lokale kwalificatie, CodeQL, adversarial toets,
+PostgreSQL/wettenbewijs, desktop en mobiel waren groen. Dit is geen geslaagde
+volledige CI. Ruwe foutlog: .release/rahul-universal/ci-4a249-failed.log.
+
+Vijf lokaal gereproduceerde fouten hersteld zonder productrechten of normen
+te wijzigen: de context-, resolver- en planmutaties grijpen de huidige eigenaren
+en bronaanroepen weer aan; de crashfixture levert het vereiste bevestigde eigen
+servicedossier; de documentproef verwacht dezelfde 404 en antwoordinhoud voor
+een vreemd en een onbekend voorstel; de planproef verwacht expliciete onderbreking
+bij te grote uitvoer, precies één modelbeurt en geen gespreksfallback, met behoud
+van alle bestaande plan-, taakbeeld- en niet-uitvoeringasserties; getallen in
+CODE.md zijn via de bestaande generator gelijkgetrokken met het routeregister.
+
+Nulmeting: 58/63 groen, vijf fouten. Na herstel 63/63 groen, nul skips, met echte
+lokale servers voor de document- en taakbeeldproeven. De crashvorm blijft een
+synthetische contractfixture, geen crash-/herstartbewijs. Mutatieankers passen
+weer; dat op zichzelf is geen nieuwe uitvoering van de gehele semantische
+mutatiemotor. Logs ci-herstel-voor.log en ci-herstel-na.log.
+
+Twee remote bevindingen blijven afzonderlijk open: de kalendergebonden
+payroll-proef vereist een geverifieerde opvolger van de NL-jaargang die tot
+2026-12-31 geldt; geen fictieve jaargang of andere datum ingebouwd. De Living
+Lab-browserproef vond in CI tijdelijk geen interviewoptie. De ongewijzigde
+browserreeks slaagt lokaal 2/2, nul skips, met Playwright 1.62.1 en lokaal
+Chromium 161; dit is geen reproductie of herstelbewijs voor de CI-browserversie.
+Log ci-livinglab-voor.log. Geen timeout verhoogd, test overgeslagen of poort
+versoepeld. De oorzaak van de remote schermfout blijft te onderzoeken.
+
+CURE: achterlopende controleankers en testcontracten hersteld. Consolidatie:
+bestaande mutatiemotor, domeinfixtures en getallengenerator hergebruikt.
+Retirement: geen capability of veiligheidscontrole verwijderd. De grote
+planuitvoer wordt nog bewust onderbroken; een compacte volledige planprojectie
+is aanvullend functioneel werk. Volledige CI en de masteropdracht blijven open.
+
+Gerichte bronmutatie op e8d52214a gevangen: terugzetten van het contextanker
+naar de oude module laat de ankercontracttoets falen. Baseline en herstel
+groen, bewijs in MUTATIES.json en ../rahul-mutation-evidence-ci-ankers.
+Normcontrole groen zonder normwijziging (ci-herstel-norm.log); historische
+prestatiecijfers niet vergelijkbaar. Volledige voorbereiding op
+`e7d91902a999708e1485681ada177df5167496e0`: VOORBEREID, alle 18 broncontroles
+en geselecteerde registertests groen. Ronde 0865841b-03d8-4c7e-882a-372b77f9552f,
+log ci-herstel-ready.log. Impactplan 1097 unit- en 18 browserbestanden; volledige
+CI blijft vereist. De twee genoemde remote bevindingen blijven open. De volgende
+commit registreert uitsluitend deze uitslag.
+
+### Grote capabilitykaarten in pagina's lezen — vervolg op fa8421b76
+
+De eerdere gerichte zoekvraag hielp bij herkenbare intenties, maar een grote
+volledige kaart of onbekende zoekterm kon nog op de contextgrens stoppen.
+De bestaande kaarttool heeft nu optionele limiet (1 tot 25), vanaf en versie.
+Elke pagina leest opnieuw het actuele werkveld. Een versie verwijst uitsluitend
+naar dezelfde selectie en beveiligingsstand; na wijziging moet de lezer opnieuw
+beginnen. Geen cursordatabase, nieuw capabilityregister of autorisatie. De
+bestaande resolver, routepoorten, vierstappenlimiet en contextgrens blijven gelden.
+Zonder paginering blijft het bestaande gedrag behouden. Volgende=null betekent
+uitsluitend dat deze selectie volledig is gelezen, niet dat alle RTG-capabilities
+beschikbaar zijn of dat een gebruiker iets mag uitvoeren.
+
+De kaartselectie heeft een eigen helper binnen dezelfde stuurlus gekregen:
+`server/kern/stuur/lusstap-kaart.js`. Deze bezit selectie, zoekvalidatie,
+beveiligingsstandprojectie en paginering; de stap behoudt trace, herkomst en
+uitvoering. De bestaande logica is verplaatst, niet gekopieerd. Zo hoeft de
+uitvoeringsmodule geen lijstversies en pagina-invoer te beheren.
+
+Nulmeting fa8421b76: vier nieuwe contractproeven rood. Na implementatie en
+herstel van een bij de extractie gemiste isolatieverwijzing: 51/51 gerichte
+stuur-, resolver-, isolatie- en modelgrenstests groen, nul skips. Zes nieuwe
+proeven: 401 paden over 17 afzonderlijke aanvragen zonder verlies/dubbelen;
+intrekking, gewijzigde volgorde/selectie, ongeldige invoer, zoekselectie en lege
+catalogus. Echte stuurlus en HTTP bereiken de agendaleesroute via pagina twee
+in drie toolstappen en vier modelbeurten. Model, sessie en domeinantwoord zijn
+fixtures; dit bewijst geen productieauthenticatie of modelkwaliteit. Logs
+kaartpagina-voor.log, kaartpagina-na.log (mislukte extractie),
+kaartpagina-finaal.log onder .release/rahul-universal/.
+
+CURE: grote kaarten kunnen gericht in begrensde delen worden opgevraagd.
+Consolidatie: één bestaande kaartselectie, verplaatst naar de passende helper.
+Retirement: geen capability verwijderd. Niet alle 17 pagina's passen in één
+normale Rahul-beurt; het bestaande stappenbudget is bewust niet verhoogd.
+Uitzonderlijk lange paden/metadata kunnen nog de contextgrens raken. Algemene
+bronpaginering, duurzame taken, volledige coverage en de overige masteropdracht
+blijven open. Gerichte bronmutatie op b3a578718 gevangen: weglaten van de
+paginabegrenzing laat de nieuwe regressie falen. Baseline en herstel 6/6 groen.
+Bewijs: MUTATIES.json en ../rahul-mutation-evidence-kaartpagina. Normcontrole
+groen zonder normwijziging (kaartpagina-norm.log). Historische prestatiecijfers
+zijn niet vergelijkbaar. Volledige voorbereiding op bf5a4752b: 17 broncontroles
+groen, huisregels rood op twee achterlopende bestandsaantallen in OBJECTMODEL
+en COMMERCE (3758 naar 3759). Ronde 07e8a019-2450-44cc-8013-e4662d3dd685,
+log kaartpagina-ready.log. Beide registers opnieuw gegenereerd via hun bestaande
+eigenaars; geen normwijziging. Herhaling ef8ebdfbf: alle 18 broncontroles groen,
+registerbatch 843/844 met MAGNAATLAB-kernmoduletelling achterlopend; aparte
+capabilities-reeks 8/9 met CAPABILITEIT-bestandstelling achterlopend. De andere
+aparte reeks 8/8 groen. Ronde 4ed2f3b5-7e16-44bb-ab7f-72b997cad1a9. Beide
+registers via bestaande generators bijgewerkt, daarna 19/19 gerichte registertests
+groen, nul skips (kaartpagina-registerherstel.log). Volledige herhaling op
+`ccf49028d0262bbd8f78923ca515fdfa66fa24a9`: VOORBEREID, alle 18 broncontroles
+en geselecteerde registertests groen. Ronde aa2dd1cf-6049-497d-8cdb-71c92a5d19d4,
+log kaartpagina-ready-herstel2.log. Dit omvat ook de eerdere toolinvoerwijziging.
+Impactplan 1095 unit- en 18 browserbestanden; volledige CI blijft vereist.
+Geen volledige suite of productiegereedheid. De volgende commit registreert
+uitsluitend deze uitslag.
+
+### Toolinvoer controleren vóór de batch — vervolg op cc5b0861c
+
+Ongeldige JSON werd in de OpenAI-adapter stil een leeg object; Gemini deed
+hetzelfde bij expliciete null- en false-invoer. De adapters behouden zulke
+ongeldige invoer nu herkenbaar. Alleen ontbrekende Gemini-args blijven een
+leeg object: dit veld is optioneel volgens de officiële FunctionCall-specificatie
+(https://aistudio.google.com/api-reference/caching). De bestaande
+modelantwoordcontrole controleert alle toolinputs op objectvorm vóór dispatch.
+Een ongeldige latere opdracht blokkeert dus ook de eerste opdracht van die batch.
+Veldinhoud en bevoegdheid blijven verantwoordelijkheid van bestaande domeinpoorten.
+
+Nulmeting op cc5b0861c: twee nieuwe regressies rood, tien tests groen.
+Na herstel 52/52 gerichte tests en 22/22 aanvullende streaming-, spraak- en
+registertests groen, nul skips. De nieuwe HTTP-proef controleert 26 ongeldige
+invoervormen over twee adapters en de genormaliseerde rail. Eerdere echte
+HTTP-uitkomsten blijven behouden bij een latere ongeldige batch. Expliciete
+lege objecten en ontbrekende optionele Gemini-args blijven bruikbaar.
+Logs toolinvoer-voor.log, toolinvoer-na.log en toolinvoer-stroom.log onder
+.release/rahul-universal/. Modeluitvoer en sessies zijn fixtures; geen live
+provider-, productie-login- of algemene domeinmutatieproef.
+
+CURE: stille reparatie naar een andere opdracht verwijderd. Consolidatie:
+bestaande adapters en gedeelde modelantwoordcontrole hergebruikt. Retirement:
+geen module verwijderd. Dit controleert inputvorm, niet het volledige model-
+contract; andere modelclients, namen/IDs en inhoudsschema's vragen verdere audit.
+Gerichte bronmutatie op 2ac4d5a73 gevangen: uitschakelen van de batchcontrole
+laat de nieuwe HTTP-regressie falen. Baseline en herstel 12/12 groen, bewijs
+in MUTATIES.json en ../rahul-mutation-evidence-toolinvoer. Normcontrole groen
+zonder normwijziging (toolinvoer-norm.log); historische prestaties niet
+vergelijkbaar. Volledige voorbereiding op
+`d53326134abdf94f75c320bf9c1f567e20fbc436` kon niet starten: actief gedeeld
+voorbereidingsslot van de andere werkboom, PID 42579, ronde
+`f118983e-f9f2-47b9-88ef-3d8a7dc7647f`, status BEZIG. Proces en rapport
+alleen gelezen; geen slot omzeild of werk gestopt. Log toolinvoer-ready.log.
+Deze kandidaat is dus niet volledig voorbereid. Volledige voorbereiding en
+remote CI blijven open; de gehele masteropdracht blijft in uitvoering.
+
+### Providerstop blijft een stop — vervolg op ab73291e6
+
+De vorige doorsnede bewaakte tokenlimieten. De twee adapters classificeerden
+andere stopredenen echter nog als normaal einde of toolaanroep. OpenAI accepteert
+nu alleen de bestaande normale eindredenen `stop` en `tool_calls`; Gemini alleen
+`STOP`. De lengtecodes blijven apart behouden. Iedere andere of ontbrekende
+eindstatus wordt `incomplete`, zonder een providerreden als succes te vertalen.
+De bestaande modelantwoordcontrole weigert expliciete afwijkende railstatussen
+vóór planner, stuurlus en synthese. Geen extra retry of providerwisseling.
+
+Nulmeting: twee nieuwe regressies rood; de zeven eerdere tests groen. Na herstel
+49/49 gerichte tests groen, nul skips. De nieuwe HTTP-proef controleert elf
+providerstatusvarianten en vijf expliciete railstatussen: nul domeinaanroepen
+en één modelbeurt per geval. Modelantwoorden en sessie blijven fixtures, geen
+live provider- of volledige loginproef. Contractbronnen zijn dezelfde officiële
+providerdocumenten als in de vorige doorsnede. Logs `modelstop-voor.log` en
+`modelstop-na.log` onder `.release/rahul-universal/`.
+
+CURE: het stil promoveren van onvolledige provideruitvoer verwijderd.
+Consolidatie: bestaande adapters en één modelantwoordcontrole hergebruikt.
+Retirement: geen module verwijderd. Compatibiliteitsgrens: interne rails zonder
+`stop_reason` behouden hun bestaande gedrag; de twee adapters maken een ontbrekende
+providerstatus wel expliciet onvolledig. Ongeldige toolargumenten en overige
+modelclients vragen verdere contractaudit. Dit is geen volledige modelcontract-
+of veiligheidskwalificatie. Aanvullend 31/31 integratietests groen, nul skips.
+Gerichte bronmutatie op `66b21d4b4` gevangen: terugzetten naar alleen de
+max_tokens-controle laat de nieuwe regressie falen. Baseline en herstel 9/9
+groen; bewijs in MUTATIES.json en `../rahul-mutation-evidence-modelstop`.
+Normcontrole groen zonder normwijziging (`modelstop-norm.log`). Historische
+prestatiecijfers zijn niet vergelijkbaar. Aanvullend 15/15 streaming- en
+spraaktests groen, nul skips (`modelstop-stroom.log`). Volledige lokale
+voorbereiding op `25e917f281b4b80050d96d5a4d3c861a0bd1981b`: VOORBEREID,
+alle 18 broncontroles en geselecteerde registertests groen, ronde
+`7958d373-e6e2-4426-9331-056e1ccdcccc`. Log `modelstop-ready.log`.
+Impactplan 1079 unit- en 18 browserbestanden; volledige CI blijft vereist.
+Geen volledige suite of productiegereedheid. De volgende commit registreert
+uitsluitend deze uitslag.
+
+### Afgebroken modelantwoorden niet uitvoeren — vervolg op f9499c89c
+
+Een modelantwoord met `max_tokens` werd als afgerond antwoord behandeld.
+De OpenAI- en Gemini-adapters verborgen bovendien hun bestaande tokenlimietstatus
+wanneer dezelfde uitvoer een tool bevatte. De bestaande adapters behouden nu
+die status vóór toolclassificatie. De contextsamensteller controleert de status
+vóór interpretatie door de stuurlus, planner of synthese. Een afgebroken planner
+start ook geen fallbackdeeltaak. Een afgebroken deeltaak stopt latere stappen;
+eerdere route-uitkomsten blijven staan. Een afgebroken synthese wordt niet
+getoond: de volledige deeluitkomsten blijven beschikbaar. Geen automatische
+retry, providerwissel, extra modelbudget of verruiming van uitvoering.
+
+Nulmeting: zes regressies rood en één compatibiliteitsproef groen. Daarna
+47/47 gerichte tests groen, nul skips. De echte stuurlus en HTTP zijn beproefd
+met synthetische sessie, gecontroleerde modelantwoorden en domeinfixture;
+geen live providerkwaliteit of productiedomeineffect bewezen. Broncontracten:
+[OpenAI Chat Completions](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create)
+en [Gemini GenerateContent](https://aistudio.google.com/api-reference/generate-content),
+geraadpleegd 29 december 2026. De bestaande lengtecodes blijven behouden;
+ontbrekende of andere providerstopredenen zijn hiermee niet volledig geaudit.
+Logs `modelgrens-voor.log` en `modelgrens-na.log` onder
+`.release/rahul-universal/`.
+
+CURE: twee statusmaskeringen en het accepteren van afgebroken modeluitvoer
+hersteld. Consolidatie: dezelfde controle in de bestaande contextsamensteller
+voor de drie modelaanroepen; geen nieuw model-, agent- of uitvoeringssysteem.
+Retirement: geen module verwijderd. Algemene taakcontinuïteit en de overige
+masteropdracht blijven open. Mutatiebewijs, norm en volledige voorbereiding
+worden apart geregistreerd.
+Gerichte bronmutatie op `f93125991` gevangen: verwijderen van de gedeelde
+modelantwoordcontrole laat de onderbrekingsregressie falen. Baseline en herstel
+7/7 groen, nul skips; bronbinding in MUTATIES.json en
+`../rahul-mutation-evidence-modelgrens`. Normcontrole groen zonder normwijziging
+(`modelgrens-norm.log`); historische prestatiecijfers niet vergelijkbaar.
+
+CI van vorige kandidaat `f9499c89c` (run 52538050835, samengestelde kandidaat
+`bfa3e17fc5f3b44920e1848817961a7b18985afa`) vond één huisstijlfout: het brede
+streepje in de nieuwe zoekmelding. De tekst is veranderd naar `1 tot 200`,
+zonder wijziging van de invoergrens. Alle andere 17 broncontroles waren groen;
+deze bronronde blijft historisch GEZAKT. Rapport en log lokaal bewaard onder
+`modelgrens-vorige-ci/`. De volledige lokale herhaling op
+`ba805d2e353216fbd1a99db8b012cd429464cc07` is VOORBEREID: alle 18 broncontroles
+en geselecteerde registertests groen, ronde
+`6832b2f3-4a2d-429f-8780-57e70ee890fe`. Deze ronde omvat ook de eerder door
+hostbezetting geblokkeerde zoek- en toolantwoordgrens. Log `modelgrens-ready.log`.
+Impactselectie: 1079 unit- en 18 browserbestanden; volledige CI blijft vereist.
+Dit is geen uitgevoerde volledige suite, live providerkwalificatie of release.
+De daaropvolgende documentatiecommit registreert uitsluitend deze uitslag.
+
+
+### Gericht capabilities ontdekken — vervolg op 1dc7b645f
+
+De bestaande kaarttool accepteert nu een begrensde zoekvraag. De bestaande
+resolver selecteert uit de op dat moment toegestane paden; geen extra register,
+route, autorisatie of bedrijfsregel. Daarmee kan Rahul een passende capability
+vinden zonder eerst een te grote volledige kaart te laden. Ontbrekende zoekvraag,
+alles=true en onbekende woorden behouden het bestaande gedrag. Ongeldige invoer
+of zoek gecombineerd met alles wordt vóór raadpleging afgewezen.
+
+Nulmeting: drie van vier nieuwe regressies rood. Na implementatie 94/94 gerichte
+tests groen, nul skips. Echte stuurlus en HTTP bewijzen de koppeling zoeken →
+lezen; model, sessie en domeinantwoord zijn fixtures. Geen bewijs voor echte
+modelselectiekwaliteit of productieauthenticatie. Getest: actuele intrekking,
+verzonnen routes, modelrollen, invoergrenzen en compatibiliteit. Logs in
+`.release/rahul-universal/kaartzoeken-voor.log` en `kaartzoeken-na.log`.
+
+CURE: ontbrekende gerichte selectie hersteld met de bestaande resolver.
+Consolidatie: geen duplicaat van routing of beleid. Retirement: geen module
+verwijderd. Geen algemene paginering: onbekende zoekwoorden kunnen nog steeds
+een te grote kaart opleveren en stoppen dan expliciet. Grote domeinantwoorden,
+duurzame taken en de overige masteropdracht blijven open. Mutatiebewijs,
+normcontrole, kandidaatvoorbereiding en brede CI worden afzonderlijk vastgelegd.
+Gerichte bronmutatie op `7312d5183` gevangen: vervangen van de zoekvraag door
+de oorspronkelijke opdracht laat de HTTP-regressie falen. Baseline en herstel
+4/4 groen, nul skips; bronbinding in MUTATIES.json en
+`../rahul-mutation-evidence-kaartzoeken`. Normcontrole groen, zonder normwijziging
+(`kaartzoeken-norm.log`); historische prestatiecijfers zijn niet vergelijkbaar.
+Volledige voorbereiding op `78458c526` geblokkeerd door de gedeelde hostlease:
+actieve PID 11209, werkboom `2026-12-28/kan-je-de-repo-van-nieuwe/repo`,
+BEZIG-rapport gecontroleerd. Slot niet omzeild. Log `kaartzoeken-ready.log`.
+Impactplan: 451 unit- en 14 browserbestanden; dit is uitsluitend selectie,
+geen uitgevoerde brede test. Deze kandidaat is nog niet lokaal VOORBEREID.
+
+
+### Volledige toolantwoorden of expliciete onderbreking — vervolg op da2bd1596
+
+De stuurlus kapte nieuwe toolantwoorden stil op 6.000 tekens af. Daardoor kon
+een fout of voorwaarde achteraan ontbreken en kon dezelfde modelbatch daarna
+nog een handeling uitvoeren. De bestaande contextsamensteller bezit nu de
+serialisatiegrens: een nieuw antwoord past geheel of de hele taak stopt.
+Geen gedeeltelijk JSON-antwoord naar het model, geen volgende tool, deeltaak
+of synthese op basis daarvan. Ook een te grote kaart zonder domeinactie geeft
+een expliciete onderbreking, geen null die een tweede interpretatiepad opent.
+De oorspronkelijke route-uitkomst en eventuele exacte menselijke voorstellen
+blijven behouden. Grootte is geen bewijs dat een al aangeroepen domein faalde.
+
+Drie nieuwe regressies rood vóór herstel (waaronder twee HTTP-aanroepen waar
+er één hoorde te blijven); de bestaande werking voor kleine antwoorden groen.
+Daarna 43/43 gerichte tests groen, nul skips. Getoetst: exacte grens, JSON-escaping,
+kleine antwoorden bytegelijk, fout achteraan, lezen en kleine mutatie via echte
+HTTP, lichte en zware taak, kaart zonder domeinactie, groot voorstel met exacte
+menselijke bevestiging en geweigerde replay. Modeluitvoer en HTTP-domeinantwoorden
+zijn gecontroleerde fixtures; geen modelkwaliteits- of productie-effectbewijs.
+Logs `.release/rahul-universal/antwoordgrens-voor.log` en `antwoordgrens-na.log`.
+
+CURE: de stille afkapoperatie is verwijderd. Consolidatie: de bestaande
+contextpakket- en onderbrekingspaden hergebruikt; geen nieuw register of runtime.
+Retirement: geen module verwijderd. Grens blijft 6.000 geserialiseerde tekens;
+grotere antwoorden vragen een kleinere bronselectie of de bronapp. Automatische
+paginering en volledige verwerking van grote documenten blijven open. Oudere
+contextparen behouden hun bestaande expliciet gemarkeerde inkorting.
+Dit begrenst modelcontext, niet de omvang van het ontvangen HTTP-antwoord in
+geheugen. Brede CI, normcontrole en kandidaatvoorbereiding blijven afzonderlijk.
+Aanvullend 71/71 integratietoetsen groen, nul skips (stuur, aanval, spoor,
+plafond, Experience en Loop Fabric-registers). Gerichte bronmutatie op
+`38ee2a338` gevangen: verwijderen van de groottecontrole laat de echte
+HTTP-regressie falen. Baseline en herstel 5/5 groen, nul skips; bronbinding in
+MUTATIES.json en `../rahul-mutation-evidence-antwoordgrens`.
+Eerste normmeting wees uitsluitend het nieuwe, nog niet gemuteerde testbestand
+aan (283 bij norm 282). Na de gerichte mutatie is de volledige normcontrole
+groen zonder normwijziging. Logs `antwoordgrens-integratie.log`,
+`antwoordgrens-mutatie.log` en `antwoordgrens-norm-herhaling.log`.
+Volledige kandidaatvoorbereiding op `28f3d6d95` kon niet starten: de gedeelde
+hostlease is in gebruik door de andere werkboom `github-nieuwe-rtg-website`
+(actieve PID 66441 en BEZIG-rapport gecontroleerd). Niet omzeild. Log
+`antwoordgrens-ready.log`; deze wijziging is nog niet lokaal VOORBEREID.
+Impactselectie: 449 unit- en 14 browserbestanden, volledige CI vereist.
+De vorige gepushte kandidaat `da2bd1596` is inmiddels door de remote
+bewijsvoorcontrole, CodeQL en adversarial-controle; de brede CI draait nog.
+Dat bewijs kwalificeert de nieuwe antwoordgrens niet.
+
+### Bestaande werkbonnen via Rahul teruglezen — vervolg op 255755475
+
+Rahul kan `/api/experience/evidence` nu gebruiken als member-lezing. De resolver
+herkent actiebon en actiebonnen. De bestaande Experience-eigenaar scheidt
+persoonlijk bewijs van zakelijke ontvangsten; WorkOS herbindt account,
+werkruimte, lidmaatschap en actuele rechten. De broker blijft eigenaar van
+preview, uitvoering en bewijs. Zijn preview-, execute- en resume-routes zijn
+niet via Rahul geopend. Geen tweede opdracht- of bewijsopslag.
+
+Vier nieuwe HTTP-regressies faalden vóór aansluiting. Daarna 38/38 tests groen,
+nul skips: actuele rolgrenzen, twee werkruimtes met dezelfde lid-ID, een andere
+actor, privécontext, ontbrekende sessiehercontrole, gratis persoonlijk account
+met zakelijk lidmaatschap en ongewijzigde taak/bon/bewijsbron. De bestaande
+JSON- en SQLite-proeven zijn uitgebreid: na SIGKILL en verse opslaginstantie
+leest Rahul via HTTP dezelfde werkbon terug; rolintrekking blokkeert ook die
+inzage. Dit is lezen van bestaande bewezen uitvoering, geen algemene hervatting
+van Rahul-plannen. De sessie-uitgifte is een expliciete testopstelling; geen
+volledige login-/passkey-, PostgreSQL- of productiekwalificatie. Logs:
+`.release/rahul-universal/werkbewijs-voor.log` en `werkbewijs-na.log`.
+
+CURE: één bestaande bewijslezing was onbereikbaar voor Rahul en is aangesloten.
+Consolidatie: bestaande domain policy, persoonlijke/zakelijke bewijsselectie,
+SQLite/JSON-opslag en HTTP-fixture hergebruikt. Retirement: geen module verwijderd.
+De zakelijke leespoort behoudt de bestaande quotumboekhouding; de toets claimt
+uitsluitend dat taak, actiebon en bewijsbron niet wijzigen. Brede autonome
+uitvoering, duurzame algemene Rahul-opdrachten en releasekwalificatie blijven open.
+Gerichte bronmutatie op `475b4cdea` gevangen: verwijderen van de aansluiting
+laat de expliciete regressie falen. Baseline en herstelrun 4/4 groen, nul skips;
+bronbinding in MUTATIES.json en `../rahul-mutation-evidence-werkbewijs`.
+Normcontrole groen zonder normwijziging. Canonieke bewijsschuld opnieuw gemeten
+op `7ebadbe58`: 762, gevolg-onbekend 79, beide ongewijzigd. Geen open
+bewijsstand met de gerichte proeven afgelost. De volledige kandidaatvoorbereiding
+en onafhankelijke CI blijven afzonderlijke poorten.
+Eerste voorbereiding op `a3d96a88f`: zeventien broncontroles groen; huisregel
+47 meldt de nog niet geregistreerde duurzame testopbouw. De bestaande expliciete
+aanroeperslijst vermeldt nu uitsluitend deze SQLite-fixture met haar reden.
+Geen productaanroeper, normverruiming of omzeiling. Herhaling van de HTTP- en
+harde-herstartproeven 6/6 groen, nul skips. De nieuwe bronhash van de bestaande
+Experience-projectie gesynchroniseerd. Eindcontrole op `e97ad3bac`: 36/36 groen,
+nul skips (Experience-coverage, handelingsklasse, Rahul-inzage en harde herstart).
+Volledige herhaling kan niet starten: de bestaande hostlease wordt gehouden door
+een actieve pr-ready van de werkboom van 28 december (PID 36812 gecontroleerd).
+Niet omzeild. Log `.release/rahul-universal/werkbewijs-ready-herstel.log`;
+deze kandidaat is nog niet volledig lokaal VOORBEREID. Impact: 447 unit- en
+14 browserbestanden; volledige CI blijft vereist. De broncheck van een remote
+ronde op de vorige PR-kandidaat is geannuleerd, niet groen; geen releaseclaim.
+
+Vervolg op `b4d333705`: het hostslot was vrij. Voorbereidingsronde
+`d3b13a81-d714-481d-a87a-1f9cdeac7975` doorliep alle achttien broncontroles
+groen. Registerbatch 843/844 groen, nul skips; aparte reeksen 9/9 en 8/8 groen.
+De ene afwijking was een verschoven catch-regel in `scripts/check.js` na de
+fixture-registratie. `STILLEZING.json` canoniek opnieuw gegenereerd: zes
+regelverwijzingen verschuiven één regel, geen schuldstand of norm gewijzigd.
+Gerichte registertoets daarna 7/7 groen, nul skips. Logs:
+`.release/rahul-universal/werkbewijs-ready-vervolg.log` en
+`werkbewijs-stillezing-test.log`. Volledige herhaling volgt op de vastgelegde
+registerreparatie; deze gefaalde ronde blijft bewaard.
+Herhaling op `4a2b2221f`, ronde `dede39d7-2d07-4f15-89e3-db237357ea82`:
+**VOORBEREID**, alle achttien broncontroles en geselecteerde registertests groen.
+Log `.release/rahul-universal/werkbewijs-ready-registerherstel.log`.
+CI-run `52527617023` van push `b4d333705` bevestigde dezelfde enige registerfout
+op zijn samengestelde kandidaat `829a213cd`; het gedownloade voorbereidingsbewijs
+staat onder `.release/rahul-universal/werkbewijs-ci-voorbereiding/`.
+De reparatie is daarmee gericht op zowel de lokale als de remote bevinding.
+Volledige CI blijft vereist (447 unit- en 14 browserbestanden); deze lokale
+voorbereiding vervangt geen productiekwalificatie of onafhankelijke review.
+
+Vervolgonderzoek: `experience/resume.js` bewaart navigatie, geen uitvoerbare
+Rahul-opdracht. Voor verdere taakcontinuïteit blijft de bestaande WorkOS-broker
+de uitvoerings- en bewijseigenaar. Geen algemene hervatclaim toegevoegd.
+De kaarttool levert paden; de bestaande plantool levert beleid en gevolgen
+per gekozen stap. Een volledige kopie van routebeleid naast de ledenpaden zou
+in de huidige registerprojectie 14.715 tekens vragen tegenover 2.907 nu,
+terwijl `stuur/lus.js` toolantwoorden op 6.000 tekens afkapt. Uitbreiding van
+capabilitymetadata vraagt daarom eerst begrensde, expliciet volledige of
+onvolledige antwoorden; geen extra register of blind toegevoegd contextvolume.
+
+### Bevestigd pad blijft de enige ontvanger — vervolg op ce33f3106
+
+Bij onderzoek naar veilige voortzetting bleek de bestaande interne HTTP-aanroep
+redirects automatisch te volgen. Een mens bevestigt een exact pad en body; een
+Location-antwoord mag die opdracht niet naar een andere ontvanger verplaatsen.
+De bestaande stuurtransportlaag volgt nu geen redirects. Een 3xx, ook zonder
+Location, levert een onzekere uitkomst: de eerste ontvanger kan al hebben
+gehandeld. De redirect-body en bestemming gaan niet naar het model. De bestaande
+bon, eenmalige goedkeuring en lusstop behandelen deze onzekerheid; geen nieuwe
+orkestratie of toestemmingslaag.
+
+Twee echte HTTP-regressies faalden vóór de reparatie: een tweede ontvanger werd
+bereikt en een redirectlus veroorzaakte 21 aanroepen. Daarna 38/38 tests groen,
+nul skips: vijf redirectstatussen, dezelfde en andere lokale origin, ontbrekende
+Location, lezen en bevestigde mutatie, replay, lusstop en bestaande uitvoering.
+Een normaal 200-antwoord blijft werken. Logs: `.release/rahul-universal/omleiding-voor.log`
+en `omleiding-na.log`. Alleen synthetische gegevens en lokale proefontvangers;
+dit bewijst de transportgrens, geen productie-uitvoering of duurzame opslag.
+
+CURE: impliciete vervolgverzoeken buiten het getoetste pad verwijderd.
+Consolidatie: transportgrens in de bestaande eigenaar, status en stop gebruiken
+de bestaande uitvoeringsketen. Retirement: automatisch redirectgedrag vervallen;
+geen module verwijderd. De open fase-5-opdracht blijft staan: proceslokale
+voorstellen zijn nog geen duurzame opdrachten. Brede CI en releasekwalificatie
+blijven open.
+Gerichte bronmutatie op `7fb8a77f4` gevangen: automatisch volgen opnieuw
+inschakelen bereikt de tweede ontvanger en laat de expliciete regressie falen.
+Baseline en herstelrun 2/2 groen, nul skips. Bronbinding in MUTATIES.json en
+`../rahul-mutation-evidence-omleiding`.
+Normcontrole op `b849bdc8a` groen zonder normwijziging. Volledige voorbereiding:
+achttien broncontroles groen; registerbatch 843/844 met uitsluitend achterlopende
+LOOP-FABRIC-COVERAGE, aparte reeksen 9/9 en 8/8 groen. De canonieke generator
+voegt uitsluitend de gewijzigde stuurbron aan de bestaande bronlijst toe.
+Na regeneratie 8/8 gerichte coverage-, execution- en redirecttests groen,
+nul skips. Volledige herhaling op `59478862a`: VOORBEREID, alle achttien
+broncontroles en geselecteerde registertests geslaagd. Log:
+`.release/rahul-universal/omleiding-ready-herstel.log`, ronde
+`141cd31c-c353-46eb-9f77-c8209454cf64`. De brede PR vereist volledige CI
+(444 unit- en 14 browserbestanden); geen merge- of releasekwalificatie.
+
+Vervolgbron voor duurzame uitvoering: `server/bedrijf/handeling-voorstel.js`
+bewaart een plan bij zijn werkruimte, `handeling-bevestiging.js` toetst actuele
+rechten en `handeling-commit.js` bundelt synchroon plan, mutatie en bon vóór
+antwoord met `{ duurzaam: true }`. Dit is een bestaand werkruimtecontract,
+geen algemene opslag voor willekeurige Rahul-tools. Hergebruik vereist behoud
+van die eigenaar, actorbinding en synchroniteit; een HTTP-effect buiten die
+bundel vraagt afzonderlijk bewijs. Deze verkenning is geen nieuwe herstartproef.
+
+
+### Servicelezing werkelijk voorbereiden voor de herhaalproef — vervolg op ce4d4e24b
+
+De vorige PR-kandidaat heeft inmiddels een groene remote bewijs-preflight,
+broncontroles, CodeQL, norm/build en WebKit-kernroutes. De brede CI was bij
+start van deze doorsnede nog bezig; dit is geen releasekwalificatie.
+
+De algemene idempotentieproef stuurde een niet-bestaand servicezaaknummer en
+mat alleen een 404. De bestaande voorzieningentabel bereidt nu voor deze route
+een werkelijk eigen dossier voor via `/api/service/open`, met de sessie van de
+gemeten pas. Alleen een succesvol domeinantwoord met bevestigd dossier-ID wordt
+gebruikt. Een ontbrekende sessie, foutstatus, domeinfout of ongeldig ID levert een
+zichtbare voorzieningsfout. Geen directe database-invoer of gewijzigde poort.
+De bestaande meetmotor herijkt de opbouw vóór hij de leesroute meet.
+
+Twee nieuwe regressies rood vóór aansluiting. Daarna 24 tests groen, nul skips:
+voorziening, toerekening van voorwerk, bestaande serviceaansluiting en de echte
+HTTP-herhaalproef. Het opslagmeetpunt ziet eerst de dossieropbouw; de volgende
+lezingen met en zonder sleutel veranderen de servicecollectie niet. Het dossier
+is daadwerkelijk teruggelezen en voor een tweede account ontoegankelijk. Deze
+uitkomst betreft de servicecollectie, niet alle platformeffecten. Logs:
+`.release/rahul-universal/servicefixture-voor.log` en `servicefixture-na.log`.
+
+CURE: de oorzaak van het ontbreken van een bruikbaar proefobject hersteld.
+Consolidatie: voorziening en herijking in de bestaande meetketen; geen tweede
+meetinstrument of register. Retirement: geen module verwijderd. IDEMPROEF.json
+en de daaruit afgeleide open bewijsstand blijven ongewijzigd: pas een volledige
+canonieke meetronde mag dat register vervangen. Geen gedeeltelijke overschrijving
+of onterechte schuldaflossing. Gerichte bronmutatie op `bea940903` gevangen:
+foutstatus en domeinfout accepteren laat de expliciete regressie falen. Baseline
+en herstelrun 2/2 groen, nul skips; bronbinding in MUTATIES.json en
+`../rahul-mutation-evidence-servicefixture`. Normcontrole en volledige lokale
+voorbereiding op `3d2b00e02` groen: achttien broncontroles en alle geselecteerde
+registertests geslaagd. Geen normwijziging. De totale PR vereist volledige CI
+(443 unit- en 14 browserbestanden); onafhankelijke releasekwalificatie blijft open.
+
+Vervolgonderzoek voor fase 5: `server/db/blijvend.js:werkStaat` markeert bestaand
+verzoekwerk voor vastlegging ondanks een foutantwoord; het is geen duurzame
+opdrachtopslag. `server/kern/stuur/goedkeuring.js` gebruikt nog een proceslokale
+Map. De transactie- en operatiepatronen in `server/kern/loop-fabric/index.js`
+hebben een eigen recallcontract en mogen niet als algemene voorstelopslag
+worden hernoemd. Hervatten vereist een passende bestaande eigenaar, duurzame
+consumptie vóór effect, hercontrole van mandaat en herstart-/concurrentieproeven.
+Er is in deze doorsnede geen algemene taakcontinuïteit geïmplementeerd.
+
+### Eigen serviceopvolging via Rahul — vervolg op cd049758f
+
+Rahul kan nu de bestaande eigen servicezaken vinden en hun klanttijdlijn lezen
+via `/api/service/mijn` en `/api/service/zaak`. De domeinroute blijft eigenaar
+van de sessiecontrole, klantprojectie en werkelijke stand. De resolver herkent
+klantenservice en hulpvragen. Geen tweede dossier, opslag of wachtrij toegevoegd.
+De twee routes zijn uitsluitend voor de member-rol geopend; aanvragen, berichten,
+menselijke overdracht en supportmachtigingen blijven bij de bestaande bediening.
+De aansluiting vereist geen betaalde pas. Leveranciersprojecties zijn in deze
+doorsnede niet geopend: die hebben een ander dossiercontract.
+
+42 gerichte tests groen, nul skips: de nieuwe echte HTTP-keten, bestaande
+conciërge-aansluiting, resolver, servicebasis en menselijke hulp per pas. Een eigen
+zaak met werkelijk kantoorantwoord blijft na nette serverherstart en opnieuw
+inloggen via Rahul leesbaar; een ander account wordt nog steeds geweigerd. Geen
+bewijs van stroomuitvalherstel of een duurzame Rahul-opdracht: het bestaande
+servicedossier overleeft hier de herstart. Interne triagevelden blijven buiten de
+klantprojectie; lezen verandert de tijdlijn niet. Onbekend en andermans dossier
+geven dezelfde afwijzing. Logs: `.release/rahul-universal/service-voor.log` en
+`service-na.log`. De eerste proef legde drie ontbrekende aansluitingen bloot;
+een vierde mislukking was een foutieve testveldnaam, hersteld naar `tekst`.
+
+CURE: twee bestaande maar voor Rahul onbereikbare lezingen aangesloten.
+Consolidatie: service houdt dossier, tijdlijn, toegang en menselijke SLA in eigen
+beheer. Retirement: geen module verwijderd; geen duplicatie geïntroduceerd.
+De bredere stuursuite: 212/214 groen, uitsluitend twee ontbrekende verklaringen
+voor de bewuste bereikuitbreiding. Beide toegevoegd aan de bestaande historische
+bevoegdhedentoets; herhaling daarvan en de serviceketen 14/14 groen, nul skips.
+Gerichte bronmutatie op `800e4fea7` gevangen: verwijderen van de aansluiting
+laat de expliciete regressie falen. Baseline en herstelrun groen, nul skips;
+bronbinding in MUTATIES.json en `../rahul-mutation-evidence-service`.
+Normcontrole op `64d0fd0b1` groen zonder normwijziging. Eerste voorbereiding:
+zeventien broncontroles groen; huisregels melden twee achterlopende registers.
+Canoniek hersteld: functielijst en bewijsschuld. De achterstand groeit 761→762,
+gevolg-onbekend 78→79: de algemene IDEMPROEF van `/api/service/zaak` bevat alleen
+een 404 zonder dossier. Reden bij de registergroei vastgelegd; deze meetlacune
+blijft open en wordt niet door de gerichte HTTP-proef groen verklaard.
+Herhaling op `721a44885`: alle achttien broncontroles groen; registerbatch
+824/825 met uitsluitend achterlopende HANDELINGSKLASSE-telling. Aparte reeksen
+9/9 en 8/8 groen. Canonieke regeneratie verwerkt de twee extra leesroutes;
+13 gerichte handelingsklassetests groen, nul skips. CI op `721a44885` bevestigt
+uitsluitend dezelfde registerfout (843/844, aparte reeksen 9/9 en 8/8 groen);
+artifact 18139642918 van run 52510231899 geïnspecteerd. De broncontroles en
+CodeQL van die versie zijn groen. Volledige herhaling op `dd8609d47` kon niet
+starten: een andere actieve werkboom bezet het gedeelde hostslot (proces 93425).
+Slot niet omzeild. Laatste kandidaat nog niet volledig lokaal VOORBEREID;
+onafhankelijke CI en releasekwalificatie blijven open.
+De gehele masteropdracht blijft in uitvoering volgens de open fasematrix.
+
+### Planning binnen het actuele werkveld — vervolg op 0b122be82
+
+De plantool woog alleen het rolbeleid; kaart en uitvoering gebruikten daarnaast
+het actuele werkveld (vraagplafond, isolatie en herkomst). Daardoor kon het model
+een plan als uitvoerbaar ontvangen terwijl de uitvoeringspoort het weigerde.
+Twee regressies faalden vóór herstel. De plantool vraagt nu bij ieder plan
+dezelfde padenfunctie op en geeft uitsluitend die servercontext aan de bestaande
+compiler door. Die grens kan rolbeleid alleen versmallen. Modelinvoer verleent
+geen werkveld; een ontbrekende of ongeldige lijst blokkeert het plan. Zelfstandig
+compilergebruik zonder opdrachtcontext behoudt het bestaande rolbeleidsoordeel.
+
+227 gerichte tests groen, nul skips, inclusief de echte stuurlus en HTTP-keten,
+Plan Twin en de systeemwettenproeven. Intrekking tussen twee plannen, ontbrekend
+werkveld, modelspoofing, verboden rolpad en nul domeinaanroepen afzonderlijk
+getoetst. Het scherm behoudt de specifieke plafondreden. Twee directe Plan Twin-
+fixtures leveren nu hun bedoelde werkveld expliciet. Logs: planwerkveld-voor.log
+en planwerkveld-na.log onder `.release/rahul-universal`.
+
+CURE: planning en uitvoering spreken elkaar binnen deze opdrachtgrens niet meer
+tegen. Consolidatie: dezelfde actuele padenfunctie voor kaart, plan en doe;
+beleidsniveaus blijven bij de bestaande owner. Retirement: geen module verwijderd;
+de onbegrensde runtime-aanroep naar de compiler vervangen. Geen nieuwe registers,
+rechten of uitvoeringsmotor. Planning is nog steeds geen toestemming; de controle
+vóór iedere daadwerkelijke uitvoering blijft bestaan. Gerichte bronmutatie op
+`0e270f984` gevangen: overslaan van de werkveldcontrole laat de regressies falen.
+Baseline en herstelrun groen, nul skips; bronbinding via MUTATIES.json en
+`../rahul-mutation-evidence-planwerkveld`. Normcontrole op `1b3e4afd8` groen,
+zonder normwijziging. Eerste volledige voorbereiding: zeventien broncontroles
+groen, huisregels rood op het achterlopende appbeeld van de gebruiker. Dezelfde
+enige fout bevestigd in het CI-artifact van de vorige PR-versie `0b122be82`.
+
+Herstel via bestaande `websitebeelden`- en `websitewaarheid`-generators: één
+werkelijk appbeeld vernieuwd en visueel bekeken, twee ongewijzigde beelden
+hergebruikt. Geen bronhash handmatig aangepast. De meegeleverde Playwright 1.62.1
+via NODE_PATH en reeds geïnstalleerde Chromium 161.0.8219.4 via RTG_CHROMIUM
+gebruikt; herkomst vastgelegd in het beeldenregister. Deze lokale combinatie
+vervangt de gepinde CI-browser niet. De eerder overgeslagen taakbeeld-browserproef
+nu met dezelfde browser via RTG_BROWSER_PATH: 1/1 groen, nul skips. Logs:
+planwerkveld-websitebeelden-runtime.log en planwerkveld-browser.log. Herhaling
+op `800b3e31b`: alle achttien broncontroles groen; registerbatch 843/844 met één
+achterlopende Experience-bronhash door het vernieuwde appbeeld. De twee aparte
+registerreeksen 9/9 en 8/8 groen. Na canonieke regeneratie verandert uitsluitend
+de bronhash; 17 gerichte Experience-tests groen, nul skips. Volledige voorbereiding
+kon op `00939945e` niet starten: het gedeelde hostslot is opnieuw bezet door
+een andere actieve werkboom. Slot niet omzeild. De bekende registerafwijking is
+gericht hersteld, maar de laatste kandidaat is nog niet volledig VOORBEREID.
+Remote CI en onafhankelijke releasekwalificatie blijven open.
+
+### Planstappen en aanroepen eerlijk onderscheiden — vervolg op d4ae09976
+
+Het taakbeeld leidde uitvoering van een planstap af uit uitsluitend hetzelfde
+routepad. Eén aanroep kon daardoor twee stappen voltooid laten lijken, ook
+wanneer de aanroep vóór het plan lag. Een latere aanroep wiste bovendien een
+eerdere fout uit het taakbeeld. Nieuwe regressies legden beide fouten bloot.
+Planstappen tonen nu uitsluitend het actuele beleidsoordeel; aanroepen blijven
+afzonderlijk zichtbaar, inclusief weigering, wachtende bevestiging en onbekend
+effect. Een vertrouwde binding tussen uitvoering en specifieke planstap ontbreekt
+nog en wordt niet gesimuleerd. Domeinpostcondities blijven afzonderlijk te bewijzen.
+
+211 gerichte tests groen, nul skips, inclusief de bestaande HTTP- en modelroute-
+proeven. De aparte browserproef is overgeslagen: Playwright ontbreekt. Twee oude
+verwachtingen bijgewerkt: de inmiddels uitgebreidere onzekerheidsmelding en het
+bewaren van een eerdere geslaagde lezing naast een latere weigering. Logs onder
+`.release/rahul-universal/planbinding-*`. CURE: onterechte voltooiingsprojectie
+hersteld. Consolidatie: eindtekst en taakbeeld gebruiken dezelfde classificatie
+per aanroep. Retirement: koppeling en verbergen op routegelijkheid verwijderd.
+Geen nieuwe statusgrammatica, register of uitvoeringsmacht. Gerichte bronmutatie op `f3d8f111c` gevangen: opnieuw samenvoegen per route
+laat de regressie falen. Baseline en herstelrun groen, nul skips; bronbinding
+via MUTATIES.json en `../rahul-mutation-evidence-planbinding`. Volledige
+voorbereiding kon op `360d7fc5d` niet starten: een andere actieve RTG-werkboom
+bezet het gedeelde hostslot. Geen slot omzeild. Normcontrole op dezelfde kandidaat
+groen, zonder normwijziging. De scope vraagt 431 unit- en 13 browserbestanden
+in volledige CI. Deze kandidaat is nog niet lokaal VOORBEREID; remote CI,
+browsercontrole en releasekwalificatie blijven open.
+
+### Planinvoer en afhankelijkheden blijven expliciet — vervolg op 2b1d9b4e7
+
+De vorige kandidaat `2b1d9b4e7` is volledig lokaal VOORBEREID: achttien
+broncontroles en de geselecteerde registertests groen. De volgende doorsnede
+herstelt de bestaande plancompiler, zonder een uitvoeringsmotor toe te voegen.
+Niet-serialiseerbare stapinvoer werd stilzwijgend een leeg object; losse waarden
+werden geaccepteerd. Een afhankelijkheid als tekst verdween uit de keten.
+Het stappenmaximum werd pas na het lezen en filteren van de invoer getoetst.
+Vier nieuwe regressies faalden vóór herstel, inclusief de echte plantool.
+
+De compiler weigert nu ongeldige JSON-objectinvoer en verkeerd gevormde
+lijsten van afhankelijkheden met een bezwaar bij het stapkenmerk. Ontbrekende
+of null-invoer blijft compatibel met een leeg object. Het bestaande maximum
+van 24 stappen wordt vóór inhoudelijke verwerking gehandhaafd. De tool bewaart
+de afwijzing in het taakresultaat; de proef telt nul domeinaanroepen. Dit is
+bewijs van planning en veilige afwijzing, niet van uitvoering of herstel.
+Zakelijke veldvalidatie en autorisatie blijven eigendom van de domeinen.
+
+Na herstel 199 gerichte tests groen, nul skips. Geldige geneste objecten en de
+juiste volgorde bij een geldige afhankelijkheid blijven werken. Logs:
+planinvoer-voor.log en planinvoer-na.log onder `.release/rahul-universal`.
+CURE: stilzwijgende wijziging van gebruikersbedoeling en late budgetcontrole
+hersteld. Consolidatie: de bestaande compiler blijft eigenaar van deze
+plancontroles. Retirement: de verliesgevende fallback, typecoercie van
+stapreferenties, late budgetcheck en ongebruikte optiesvariabele verwijderd.
+Geen nieuwe laag, register of bevoegdheid. Gerichte bronmutatie op `47766a5a8`
+gevangen: een verdwenen afhankelijkheid laat compiler én plantool falen.
+Baseline en herstelrun groen, nul skips; bewijs via MUTATIES.json in
+`../rahul-mutation-evidence-planinvoer`. Normcontrole op `2687d0ce3` groen,
+zonder normwijziging. Volledige lokale voorbereiding kon niet starten: het
+gedeelde hostslot is in gebruik door een andere actieve RTG-werkboom. Het slot
+is niet omzeild. Deze kandidaat is dus nog niet volledig lokaal VOORBEREID;
+remote CI en releasekwalificatie blijven open. Log: planinvoer-ready.log.
+
+### Geen bestaansinformatie over andermans voorstel — vervolg op f61690195
+
+De vorige kandidaat `f61690195` is volledig lokaal VOORBEREID, met achttien
+broncontroles en de geselecteerde registertests groen. De nieuwe doorsnede
+herstelt een afzonderlijke informatiegrens: bevestigen van een vreemd bestaand
+voorstel gaf 403, terwijl een onbekend voorstel 404 gaf. Zowel de unitproef als
+de echte HTTP-proef met twee ingelogde accounts faalden vóór herstel op dit
+verschil. De bestaande goedkeuringsowner geeft nu dezelfde status en uitleg
+voor onbekende, verlopen en niet-toegankelijke voorstellen. De HTTP-authenticatie
+en personeelsrolpoort blijven ongewijzigd; zij hoeven geen voorstel te lezen.
+
+Na herstel 195 gerichte tests groen, nul skips. De vreemde poging levert geen
+bon en verbruikt het voorstel niet. De eigenaar bevestigt vervolgens met succes;
+het echte Office-document wordt teruggelezen en replay blijft geweigerd. De
+unitproef omvat ook de verkeerde wereld en ontbrekende sessie. Dit bewijst
+gelijke applicatieantwoorden, geen constante responstijd of volledige audit
+van alle identificatielekken. Logs: voorstelbestaan-voor.log en
+voorstelbestaan-na.log onder `.release/rahul-universal`.
+
+CURE: aantoonbare informatieonthulling gesloten. Consolidatie: één bestaande
+afwijzingspoort voor de verschillende niet-toegankelijke toestanden. Retirement:
+de afzonderlijke fouttak die het bestaan onthulde is verwijderd. Geen nieuwe
+infrastructuur, normwijziging of uitbreiding van bevoegdheden. Beide gerichte
+bronmutaties op `4d8a61289` gevangen: een onderscheidende foutstatus laat zowel
+de unit- als de echte serverassertie falen. Baseline en herstelruns groen, nul
+skips; bewijs via MUTATIES.json in `../rahul-mutation-evidence-voorstelbestaan`.
+Voorbereiding van deze kandidaat volgt.
+
+### Getypeerde actie-invoer — vervolg op a7ed41db2
+
+De vorige geïntegreerde kandidaat `a7ed41db2` is volledig lokaal VOORBEREID:
+achttien broncontroles en alle geselecteerde registercontroles groen. Remote
+CI en onafhankelijke releasekwalificatie blijven afzonderlijke vereisten.
+
+Het bestaande doe-contract schrijft een object voor, maar de centrale
+stuurtoets liet lijsten en losse JSON-waarden door. De nieuwe echte HTTP-proef
+faalde vóór herstel (200 in plaats van 400). De bestaande vormpoort controleert
+nu zowel het aangeleverde object als de geserialiseerde JSON-vorm, vóór
+voorstelopslag en transport. Niet-serialiseerbare waarden geven gecontroleerd
+400, geen exception of onzeker effect. Null en ontbrekende body blijven voor
+compatibiliteit het bestaande lege object; geneste lijsten blijven toegestaan.
+Veldschema's en zakelijke validatie blijven bij de domeineigenaar.
+
+Na herstel: 194 gerichte tests groen, nul skips. De nieuwe proef controleert
+lezing, kleine mutatie en voorstel; ongeldige invoer bereikt de HTTP-ontvanger
+nul keer en levert geen goedkeuring op. Het is transportbewijs met een lokale
+ontvanger, geen bewijs van alle domeincontracten. Logs: invoervorm-voor.log en
+invoervorm-na.log onder `.release/rahul-universal`.
+CURE: bewezen contractgat gesloten. Consolidatie: de bestaande gedeelde poort
+bedient alle aanroepers; geen tweede validator of registratie toegevoegd.
+Retirement: geen afzonderlijk oud pad aanwezig om verantwoord te verwijderen.
+Gerichte bronmutatie op `1f0963949` gevangen: weglaten van de controle op
+de geserialiseerde objectvorm laat dezelfde HTTP-assertie falen. Baseline en
+herstelde bron groen, nul skips; bestaande MUTATIES-eigenaar schrijft het
+bewijs naar `../rahul-mutation-evidence-invoervorm`. Voorbereiding volgt.
+
+### Aanvaarding is geen voltooiing — vervolg op efa674493
+
+Voorbereiding op `70a2ee47e` volledig VOORBEREID: achttien broncontroles en
+alle geselecteerde registercontroles groen. Brede scope vereist CI_FULL_REQUIRED;
+dit is geen mergebewijs. Main `152d98cba` (PR #834) wordt geïntegreerd.
+Geen overlap in de gewijzigde stuurcode; registerconflicten herleid tot hun
+eigenaars. De vier branchmutatiemetingen blijven naast die van main behouden.
+De normen komen ongewijzigd uit main. Routedekking is expliciet een unie van
+historische waarnemingen uit beide branches, geen nieuwe volledige suite.
+Andere asynchrone domeincontracten dan HTTP 202 blijven buiten deze reparatie.
+Na integratie: 237 gerichte tests groen, nul skips, inclusief Office en
+contextoverdracht. Volledige voorbereiding van de mergekandidaat volgt. De canonieke schuldmeting
+telt 761 (main: 759): de twee al benoemde conciërgeroutes zonder gevolgmeting
+blijven expliciet open. De generator legt de reden vast; geen normverruiming.
+Bronregisters zijn na de mergecommit opnieuw op een schone bronboom gemeten.
+
+HTTP 202 werd als verwerkte handeling geteld. De echte HTTP-regressie faalt
+vóór herstel op de bon (gelukt=true). RouteUitkomst onderscheidt nu aanvaarde
+verwerking van voltooiing. Lusstap bewaart dit en stopt de opdracht bij een
+nog lopende mutatie, zonder retry, vervolgmutatie of hergebruik van akkoord.
+Bon, staving en taakbeeld gebruiken dezelfde betekenis; de bestaande stand
+ONBEVESTIGD blijft leidend. Lezingen mogen andere lezingen laten doorgaan.
+Een expliciete domeinfout blijft een fout, ook bij status 202.
+
+CURE: onterechte succesclaim en onveilig vervolg na ontvangstbevestiging
+hersteld. Consolidatie: taakbeeldclassificatie hergebruikt routeUitkomst in
+plaats van een tweede 2xx-succesregel. Retirement: die dubbele regel verwijderd;
+geen routes of domeinfuncties verwijderd. Geen nieuwe worker of statusmachine.
+Duurzame opvolging van externe taken en onafhankelijke voltooiingscontrole
+blijven open; een taak-ID of modelclaim promoveert niets tot effectbewijs.
+Logs: `.release/rahul-universal/aanvaard-*`. Eindproef: 193 tests groen,
+nul skips, inclusief de echte HTTP-keten en aanvullende grensgevallen.
+Gerichte bronmutatie op `cbb00eb9b` gevangen: de oorspronkelijke 202-fout
+laat dezelfde HTTP-assertie falen; baseline en herstelrun groen, nul skips.
+MUTATIES.json is door de bestaande motor bijgewerkt. Bewijsmap:
+`../rahul-mutation-evidence-aanvaard`. Volledige voorbereiding volgt.
+
+### Formulieruitslagen en de CI-blokkade
+
+Voorbereiding op `feb2697b8`: alle achttien broncontroles geslaagd. De
+registerronde is gezakt: 823 tests in de batch, 802 geslaagd, 21 gefaald;
+twee afzonderlijke reeksen 9/9 en 8/8. Expliciete ENOSPC, SQLite I/O-fouten
+en een afgebroken testproces maken dit geen volledige validatie. Daarnaast
+was LOOP-FABRIC-COVERAGE.json achterhaald door verplaatste bronverwijzingen
+en de formulierpoort. Via de eigenaar geregenereerd; 27 gerichte registertests
+daarna groen, nul skips. Geen herclassificatie van de mislukte volledige ronde.
+Volledige herhaling vereist voldoende opslagruimte; geen bestanden van anderen
+verwijderd. Logs: formulier-pr-ready.log en formulier-registerherstel.log.
+
+Na consolidatie: 235 gerichte tests groen, nul skips, inclusief bestaande
+contextbrug- en menscontextproeven. Volledige normmeting groen: omvang 211
+(norm 211), ongemeten toetsen 467 (norm 467). Lus.js is 8703 bytes;
+luscontext.js 3433 bytes. Performance is niet vergeleken wegens afwijkende
+meetomgeving; dit is geen releasekwalificatie. Logs: contextconsolidatie-*.log.
+
+De hermeting bevestigt 467 ongemeten toetsen (norm 467). De omvangmelding
+bleek uit lus.js te komen (9280 naar 10137 bytes), niet uit taakbeeld.
+Gesprekscontextvoorbereiding is daarom ondergebracht in de bestaande
+luscontextmodule, gescheiden van sessiegezag. Geen nieuwe module of policy.
+
+Basis `d50fd7db5`. De Office-uitslagroute gaf vragen en ingezonden antwoorden
+van een strikt formulier nog door aan Rahul. De nieuwe serverregressie faalt
+vóór herstel (200 in plaats van 403). Uitslagen dragen nu de classificatie uit
+de bestaande Office-poort; de stuurtransportlaag toetst open én uitslag met
+dezelfde modelprojectietoets. Geen tweede beleidsregel of extra bevoegdheid.
+
+De echte proef doorloopt intern, vertrouwelijk, strikt en terug naar intern,
+controleert anonimiteit van inzendingen en vergelijkt de handmatige uitslag
+vóór en na iedere lezing. Handmatige eigenaarstoegang blijft behouden. Na
+herstel 191 tests groen, nul skips; na onderstaande consolidatie 208 tests
+groen, nul skips, inclusief bon en taakbeeld. Reeksen overlappen.
+
+Remote CI op `d50fd7db5` blokkeerde op omvangnabijheid (212 bij norm 211) en
+vier nieuwe toetsen zonder mutatiemeting (471 bij norm 467). De volledige
+suite werd daardoor overgeslagen en is niet als mislukt gedrag geïnterpreteerd.
+De actieuitkomstclassificatie is naar de bestaande bonmodule verplaatst:
+routeuitkomst en actieuitkomst horen bij dezelfde bewijsverantwoordelijkheid;
+taakbeeld houdt de gebruikersprojectie. De bestaande export blijft compatibel.
+Taakbeeld daalt van 9248 naar 8570 bytes; bon groeit van 4388 naar 5160 bytes.
+Geen nieuwe module en geen normwijziging. De vier nieuwe toetsbestanden krijgen
+gerichte bronmutaties via de bestaande mutatiemotor, met baseline en herstel.
+
+CURE: bestaande privacyomweg gesloten en omvangdruk in het gewijzigde gebied
+verminderd. Consolidatie: hergebruik van Office-poort en bon; geen eigen
+classificatieregister. Retirement: de classificatiefunctie is uit taakbeeld
+verwijderd en blijft één keer bestaan, met behoud van de publieke interface.
+Logs: `.release/rahul-universal/formulierpoort-*` en `ci-d50-*`.
+Volledige kandidaat-CI, performance en onafhankelijke releasekwalificatie open.
+
+Mutatievervolg op `9a567ed97`: vier gerichte mutanten gevangen, vier baselines
+en vier herstelruns groen, nul skips. Getroffen grenzen: conciërgebereik,
+strikte formulieruitslag, domeinfout als succes en onbekende tooluitvoering.
+De bestaande mutatiemotor heeft de vier nieuwe testbestanden vastgelegd in
+MUTATIES.json, met kandidaat-, bron-, test- en bewijsbinding. Geen handmatig
+succesvinkje. De eerste ronde werd terecht niet aanvaard omdat expectedFailure
+naar de testnaam verwees in plaats van naar de assertiediagnose; de herhaling
+gebruikt concrete assertieberichten. Beide rondes blijven lokaal beschikbaar.
+Bewijsmap van de geaccepteerde ronde: `../rahul-mutation-evidence-formulier-asserties`.
+Dit toont gevoeligheid voor deze vier fouten, geen volledige mutatiedekking
+of onafhankelijk beheerd security-examen.
+
+### Office-documentinhoud passeert de bestaande modeluitgang
+
+Basis `1a9807299`. Onderzoek naar aanvullende zakelijke documentkoppelingen
+vond eerst een bestaande privacyfout: de eigenaar mocht een strikt document
+handmatig openen, waarna dezelfde open-route via Rahul de inhoud doorgaf.
+De echte serverproef gaf vóór herstel HTTP 200 met documentinhoud terug.
+
+De stuurtransportlaag toetst geopende Office-documenten nu vóór teruggave aan
+de modellus met de bestaande domeineigen modelpoort. De poorteigenaar vertaalt
+de autoritatieve open-projectie; de classificatieregel wordt niet gekopieerd.
+Ontbrekende of onbekende markering valt dicht. Modelinvoer kan de markering
+niet vervangen. Geen nieuw register, nieuwe modelcall of uitbreiding van
+lees- of schrijfrechten. De overwogen extra supplier-documentroutes blijven
+vooralsnog gesloten.
+
+Bewijs: 188 tests groen, nul skips, inclusief de bestaande kantoorpakketketen,
+stuursuites en codegrenzen. De echte serverproef doorloopt intern, vertrouwelijk,
+strikt en terug naar intern. Alleen strikt wordt geweigerd aan het stuur;
+de eigenaar behoudt handmatige toegang en de documenttoestand blijft gelijk.
+De unitproef controleert ontbrekende en onbekende classificaties. Een eerste
+hertest wees een verkeerde verwachting in de nieuwe test aan: de bestaande
+stuur-HTTP-route retourneert fouten als buitenste HTTP-status, niet als
+binnenste statusveld. Die verwachting is gecorrigeerd zonder routewijziging.
+Logs: `.release/rahul-universal/documentpoort-*`.
+
+CURE: één aangetoonde ontbrekende privacycontrole hersteld. Consolidatie:
+bestaande Office-uitgangspoort bepaalt het beleid, stuur bewaakt zijn eigen
+modeluitgang. Retirement: geen module verwijderd; onvoorwaardelijke teruggave
+van deze documentinhoud vervangen. De scope is de Office-openroute, niet een
+volledige audit van alle metadata-, zoek- en documentuitgangen. Geen claim van
+productiegereedheid, providerkwaliteit of duurzame artifactcontinuïteit.
+
+Kwalificatievervolg: op `581165d0a` slagen zeventien broncontroles. Huisregels
+vindt drie achterlopende afgeleide bestanden, die via de bestaande generators
+zijn bijgewerkt. Op `6afd5c9a9` slagen de huisregels en de gerichte registertests.
+De commerce-generator classificeerde de nieuwe naam `modelpoortVoorOpen`
+abusievelijk als beschikbaarheidsfunctie. De adapter heet daarom nauwkeuriger
+`toetsModelprojectie`: hij opent niets en levert geen beschikbaarheid. Het
+gegenereerde bewijs verwijst daardoor weer naar de bestaande `open`-functie.
+De naamheuristiek van dit register blijft een beperking, geen onafhankelijk
+bewijs van werking. Volledige CI, registerkwalificatie, performance en
+onafhankelijke releasebeoordeling blijven open op de uiteindelijke kandidaat.
+
+### Vastgelegde voorstellen blijven gelijk aan de aangeboden actie
+
+Basis `5cab1b2fe`. De goedkeuringspoort deelde haar interne body-object met de
+teruggegeven voorstelweergave en gaf via `mijne()` interne rijen terug.
+Een interne aanroeper kon daardoor na klaarzetten de vastgelegde actie wijzigen.
+De bestaande poort retourneert nu onafhankelijke kopieën, ook van geneste
+gegevens. `neem()` blijft de enige vrijgave en verbruikt het voorstel vóór
+transport. Geen nieuwe goedkeuringsroute, register of bevoegdheid.
+
+Daarnaast valideert dezelfde poort JSON vóór verdringing bij de bestaande
+limiet van acht voorstellen per identiteit. Een ongeldig negende voorstel
+verwijdert zo geen nog geldige menselijke keuze. De limieten blijven gelijk.
+
+Drie regressies faalden vóór herstel. Na herstel slagen 244 gecombineerde
+functionele tests, nul skips. De echte HTTP-ontvanger krijgt de oorspronkelijke
+body, ondanks wijzigingen aan invoer en teruggegeven weergave; klaarzetten
+geeft nul aanroepen en herbevestigen geen tweede aanroep. De unitproef bewaakt
+ook wijzigingen aan pad, vervaltijd en geneste body via de overzichtsfunctie.
+Ook de bestaande serverproeven voor intrekken, meerdere voorstellen en
+actorisolatie slagen: 26 gerichte tests, nul skips (overlap met de 244).
+Logs: `.release/rahul-universal/voorstel-vast-*`.
+
+CURE: twee bestaande oorzaken hersteld: gedeelde veranderbare referenties en
+verdringing vóór invoervalidatie. Consolidatie: de bestaande eigenaar en
+JSON-kopieerfunctie blijven leidend. Retirement: geen aparte module verwijderd;
+de onveilige referentieteruggave is vervangen. Geen extra modelaanroep of
+infrastructuur. De poort blijft proceslokaal: duurzame hervatting en gedeelde
+opslag zijn hiermee niet gebouwd. Deze proef bewijst transport en eenmalige
+vrijgave, geen werkelijke documentopslag of volledige releasekwalificatie.
+
+Kwalificatie op `8ed62f73c`: twintig experience-coverage- en codegrenstoetsen
+slagen, nul skips; deltapoort tegen `cf8fc2ef9` groen. De poortmodule groeit van
+7505 naar 7729 bytes, onder 10240; geen normwijziging. BEWIJS.md is gegenereerd
+en EXPERIENCEWERKT.json wijzigt uitsluitend zijn bronhash. De volledige lokale
+voorbereiding kon niet starten: het gedeelde slot behoort aan de nog actieve
+voorbereiding van de werkboom van 28 december (PID 7545). Dat slot is niet
+verwijderd. Het plan vraagt de volledige CI wegens het brede bestaande
+PR-bereik. Remote CI op de nieuwe kandidaat, performance en onafhankelijke
+releasekwalificatie blijven open.
+
+### Eindmelding volgt bekende actieuitkomsten
+
+Basis `da0c74691`. `taakbeeld.eindtekst` gaf vrije modeltekst onvoorwaardelijk
+terug. Een weigering, een domeinfout binnen HTTP 200 of een voorstel dat op
+menselijke bevestiging wacht, kon daardoor als afgerond worden samengevat.
+De bestaande eindtekstfunctie toetst nu eerst iedere aanroep met de bestaande
+uitkomstclassificatie. Open uitkomsten vervangen vrije afsluittekst door een
+concrete melding van onzekerheid, vereiste bevestiging en/of mislukking.
+Eerdere geslaagde acties blijven in de actielijst beschikbaar.
+
+Iedere aanroep telt afzonderlijk: hetzelfde endpoint kan verschillende
+objecten bedienen en een latere 200 bewijst geen herstel van een eerdere fout.
+Er is geen nieuwe statusadministratie. Een gewone verduidelijkingsvraag zonder
+domeinaanroep behoudt haar concrete vraag; een herkomstweigering blijft een
+blokkade. Zonder bekende open uitkomst blijft bruikbare modeltekst behouden.
+Dit is geen algemene factchecker of bewijs van iedere vrije modeluitspraak.
+Bij gemengde resultaten vervangt de veilige melding de vrije samenvatting;
+verdere inhoud staat nog niet als afzonderlijk geverifieerd resultaat klaar.
+
+Bewijs: twee oorspronkelijke regressies faalden vóór herstel; een aanvullende
+proef vond het wegvallen van een eerdere fout bij herhaald gebruik van hetzelfde
+pad. Na herstel 241 gecombineerde functionele tests groen, nul skips. Getest:
+lichte en zware lus, domeinfout in 200, onzekerheid, gedeeltelijke uitvoering,
+herkomstweigering, verduidelijking en de echte servervoorstelpoort. Die laatste
+maakt een voorstel met id; de eindmelding beweert geen opgeslagen document.
+Twee bestaande tests zijn explicieter gemaakt: de leesfixture draagt haar echte
+beleidsniveau en een leeg modelantwoord bij een voorstel meldt nu de wachtstand.
+Logs: `.release/rahul-universal/eindmelding-*`.
+
+CURE: twee aangetoonde oorzaken van misleidende afronding aangepakt (blind
+vertrouwen in afsluittekst en verlies van eerdere uitkomsten per endpoint).
+Consolidatie: dezelfde taakbeeldclassificatie voor korte en samengestelde lussen,
+geen nieuw register of model. Retirement: de onvoorwaardelijke vroege terugkeer
+van modeltekst is vervangen; geen andere code zonder bewijs verwijderd.
+De module groeit van 8503 naar 9248 bytes, onder de norm van 10240. Geen extra
+modelaanroep; maximaal het bestaande begrensde aantal toolpogingen wordt gewogen.
+Volledige CI, performance en onafhankelijke releasekwalificatie blijven open.
+De vorige lokale voorpoort eindigde op ENOSPC bij het opslaan van het rapport;
+losse groene controles kwalificeren deze nieuwe kandidaat niet.
+
+**Kwalificatievervolg eindmelding:** op `903b78ec1` slagen alle achttien
+broncontroles. De registerronde rapporteert 842/843 geslaagd, nul skips; alleen
+de bronhash van EXPERIENCEWERKT.json loopt achter. De bestaande generator
+vernieuwt exact die ene hash, zonder dekking of bewijsstatus te wijzigen.
+Daarna slagen alle zeventien experience-coverage-tests. De volledige voorpoort
+is daarmee niet alsnog als groen geboekt; CI op de herstelkandidaat blijft
+leidend. Logs: `eindmelding-preparation.log`, `eindmelding-experience.log` en
+`eindmelding-experience-test.log` onder `.release/rahul-universal/`.
+
+### Onzeker effect onderbreekt de volledige modellus
+
+Basis `0283d16c1`. De HTTP-laag meldde een verloren of onleesbaar antwoord
+terecht als onzeker, maar `lusstap` liet de modellus doorgaan. Daardoor kon
+het model dezelfde muterende route opnieuw aanroepen binnen dezelfde batch,
+of vervolgstappen uitvoeren zonder betrouwbare uitkomst van de vorige stap.
+Een echte HTTP-foutproef ontving vóór herstel vier effectpogingen in plaats
+van één. Ook de batch- en deeltakentoets faalden vóór herstel.
+
+De bestaande lusstap onderbreekt nu na het vastleggen van een onzekere uitkomst
+als het serverbeleid de route niet als lezen classificeert. De bestaande
+lusvangst bewaart eerdere uitkomsten en toont dat broncontrole nodig is.
+Ook volgende tools in dezelfde batch, latere deeltaken en synthese stoppen.
+Modelinvoer en routeantwoord kunnen de route niet als lezen herclassificeren.
+Onzekere lezingen blijven beschikbaar voor verdere analyse. Er is geen nieuwe
+opslag, nieuwe bevoegdheid, automatische compensatie of claim van rollback.
+Dit is een stop binnen één opdracht, geen duurzame deduplicatie tussen losse
+opdrachten; hervatten na onafhankelijke bronverificatie blijft open werk.
+
+Bewijs: 234 gecombineerde functionele tests groen, nul skips, daarna 13
+gerichte varianten groen met een extra toets voor behoud van eerdere successen
+bij een misleidende leesclaim. Deze reeksen overlappen en worden niet opgeteld.
+De echte HTTP-proef gebruikt de daadwerkelijke stuurtransportlaag en een
+gecontroleerde ontvanger die eerst het effect telt en daarna zijn antwoord
+verliest of corrupt maakt; dit kwalificeert geen productieprovider of database.
+Deltapoort tegen main groen. De voorpoort vond daarna een losse gezagsterm
+en verouderde testdocumentatie; de stop gebruikt daarom de bestaande
+NIVEAUS.lezen-constante en BEWIJS.md wordt door zijn generator bijgewerkt. Logs: `.release/rahul-universal/onzeker-*`.
+
+CURE: één aangetoonde oorzaak van herhaalde effectpogingen weggenomen; bestaande
+beleidseigenaar en foutopvang hergebruikt; codeverwijdering niet van toepassing.
+De lusstap groeit van 8012 naar 8499 bytes en blijft onder de bestaande grens
+van 10240; geen normwijziging. Volledige CI, duurzame effectdeduplicatie en
+onafhankelijke releasekwalificatie blijven open.
+
+### PR #831 en aansluiting op actuele main
+
+Concept-PR: https://github.com/RahulRTG/nieuwe-rtg-website/pull/831.
+De eigenaar vroeg om de PR en voortzetting. De bestaande branch is gepusht;
+er is geen main-merge of productieactie uitgevoerd. Main `04c8dae86` wordt
+via een mergecommit geïntegreerd, zonder rebase of force-push. De broncode
+mergeert zonder tekstconflict; afgeleide registerconflicten zijn opgelost met
+actuele main als basis en regeneratie op de gecombineerde bron. Normwaarden
+uit main blijven behouden. De eerdere voorpoort op `03e626dba` kwalificeert
+deze nieuwe kandidaat niet.
+
+Na integratie: 229 gerichte tests groen, plus acht echte HTTP-conciërgeproeven
+met een nieuw routejournaal. De aanroepunie van 5800 routes behoudt expliciet
+historische main-waarnemingen; geen volledige nieuwe CI-meting. Herkomst en
+logs: `.release/rahul-universal/pr831-*`.
+
+CURE-beoordelingen voor deze integratie:
+- Schuldreductie: geen extra reductie geclaimd; main-metingen en hun afbouw
+  behouden. Extra gevolg-onbekend bij Rahul-lezen blijft expliciet meetwerk.
+- Consolidatie: dezelfde bureau-eigenaar, leesprojecties, stuurbeleid en
+  generators; geen tweede bron of nieuw uitvoeringssysteem.
+- Codeverwijdering: niet van toepassing; geen veilig bewezen redundante
+  runtimecode gevonden die voor deze integratie verwijderd moet worden.
+
+**Kwalificatie na integratie:** de lokale voorpoort op `9f2453027` kon niet
+starten doordat een aantoonbaar actieve andere RTG-voorbereiding het gedeelde
+hostslot bezet hield. Oude groene voorpoorten blijven historisch. De PR heeft
+geen mergeconflict en de GitHub-controles zijn gestart/in de wachtrij, nog niet
+groen. Bij de diffcontrole bleek dat rechtstreeks gestarte generators bestaande
+invoersporen weglieten. ROUTEBRON, MUTATIECONTRACT, MUTATIEINVENTARIS en
+STILLEZING zijn daarom opnieuw met de bestaande invoerspoor-preload gegenereerd;
+EXECUTION_MAP volgt die bron opnieuw. Daarna 69 gerichte registertests groen,
+nul skips (`pr831-registertoets.log`). Geen bewijsmetadata opzettelijk verwijderd.
+Eerstvolgende kwalificatiestap: officiële voorpoort op de nieuwe schone kandidaat
+zodra het hostslot vrij is, plus volledige PR-CI. Geen merge of deployment.
+
+### Herstel CI-voorpoort op schone bron
+
+Op `d08ae5ff8` stopten CI, CodeQL en de desktopworkflow op dezelfde
+Deltapoort: BEWIJSSCHULD.json droeg nog een vuile-bronstempel. In de remote
+CI-voorbereiding slaagden de overige zeventien controles; vervolgtests waren
+overgeslagen en leveren dus geen bewijs. De lokale herhaling bevestigde deze
+fout en kreeg daarnaast ENOSPC bij de contracttelling in huisregels.
+
+De bestaande bewijsschuldgenerator is opnieuw uitgevoerd op de schone commit
+`d08ae5ff8`. Alleen tijd, commit en werkboomstempel veranderden; aantallen,
+classificaties, historie en groeiverklaring bleven gelijk. Negen schuldtests
+slagen zonder skips en de deltapoort tegen `origin/main` is groen. Geen norm
+verruimd, geen schuldpost gesloten en geen runtimecode gewijzigd. CURE:
+herkomstfout hersteld, bestaande generator hergebruikt, codeverwijdering niet
+van toepassing. Logs: `.release/rahul-universal/pr831-d08-*`,
+`pr831-schuld-hermeting.log`, `pr831-schuld-tests.log` en
+`pr831-delta-herstel.log`. Volledige kwalificatie blijft open tot de
+voorbereiding en vervolgchecks op de herstelkandidaat werkelijk slagen.
+
+### Aansluiting op main na PR #829
+
+Na push van `84378ca83` startte GitHub geen nieuwe PR-run wegens een
+mergeconflict met main `cf8fc2ef9`. De update bevat negen register-/normbestanden,
+geen runtime- of testcode. De aflossingsdocumentatie uit main is overgenomen.
+De vijf conflicten betroffen uitsluitend vernieuwde meetstempels en de daarvan
+afgeleide routebronhash. Daar zijn de bestaande Rahul-registers behouden:
+zij bevatten de extra leesroute en hun invoersporen horen bij de ongewijzigde
+broncode. Geen historische meting als nieuwe run aangeduid. De lokale
+herstelvoorbereiding kon niet starten door het opnieuw bezette hostslot;
+regressie- en registercontroles op deze integratie blijven vereist.
+
+### Vervolg na PR: intrekking boven oude bevestigingen
+
+Op geïntegreerde basis `bbae69aaf` bleven gastberichten na intrekking soms
+zeggen dat alles geregeld was, of dat er nog werd gewerkt. Oorzaak:
+`bureau/lus-regels.js: gastBericht` keek alleen naar onderdelen en niet naar
+de actuele opdrachtstatus. De bestaande domeineigenaar geeft nu eerst aan dat
+de opdracht is ingetrokken, zonder externe annulering te claimen. Geen wijziging
+van reserveringen, mandaten of onderdeelhistorie.
+
+Twee nieuwe regressies faalden vóór herstel (pure regel en echte Rahul-HTTP).
+Daarna 230 gerichte tests groen, nul skips. De regelproef bestrijkt lege,
+geplande, bevestigde en geleverde onderdelen en controleert ongewijzigde data.
+Logs: `.release/rahul-universal/pr831-intrekking-voor.log` en `-na.log`.
+CURE: één aangetoonde verkeerde statusclaim hersteld; dezelfde bron voor native
+UI en Rahul, geen parallelle regel; geen runtimecode verwijderd omdat dat hier
+geen bewezen verbetering oplevert. Overige bewijs- en kwalificatiepunten blijven
+open. Externe annulering is nadrukkelijk geen gevolg van deze statusreparatie.
+
+### Vervolg: eigen conciërgezaken vinden zonder bekend zaaknummer
+
+Op basis van `0d0062adb` is de ontbrekende ontdekstap aangesloten. De bestaande
+algemene zakenlijst geeft volledige dossiers terug en is daarom niet aan Rahul
+blootgesteld. In de bestaande bureau-eigenaar projecteert `lusZaken` uitsluitend
+conciërgezaken naar id, titel en actuele status. De nieuwe native leesroute
+`/api/member/bureau/lus/zaken` gebruikt dezelfde sessie- en paspoort als de
+andere bureauroutes en staat expliciet in het bestaande Rahul-leesbeleid.
+Geen nieuwe agent, opslag of tweede register. Vijftig resultaten per pagina;
+alleen een niet-negatieve veilige gehele offset is geldig. Details blijven bij
+`lusLid`; mutaties en menselijke besluiten zijn niet toegevoegd.
+
+**Bewijs:** nieuwe ontdekproeven faalden vóór de wijziging. Daarna 229 tests
+in de gecombineerde reeks groen, nul skips. Een echte HTTP-proef vindt een zaak
+zonder id, opent vervolgens de bestaande detailroute, controleert de exacte drie
+velden, native equivalentie, lege lijst voor een ander lid, weigering zonder pas
+of sessie, andere rol en ingetrokken sessie. Een kernproef met 53 conciërgezaken
+en een regulier dossier controleert paginering, uitsluiting, ongeldige offsets en
+ongewijzigde bron. Log: `.release/rahul-universal/concierge-ontdekking-suite.log`.
+Dezelfde testcommando's hieronder blijven bruikbaar. Geen modelkwaliteit,
+menselijke overdracht, productiegeschiktheid of platformbrede dekking geclaimd.
+
+**Kwalificatievervolg:** de voorpoort kon op `4fdce1f86` starten zodra het
+hostslot vrij was. Vier controles slaagden; huisregels en registers zakten op
+verouderde afleidingen door de nieuwe route. Het bestaande conciërgecontract
+verklaart de nieuwe route als lezen, met testherkomst en expliciet zonder
+onafhankelijke menselijke review. Mutatiecontract, inventaris, semantiek,
+handelingsklasse en Loop Fabric worden met hun eigen generators bijgewerkt.
+Normwaarden blijven ongewijzigd.
+
+De nieuwe HTTP-proef schrijft een echt routejournaal
+(`concierge-ontdekking-routes.log`). `DEKKING.json` combineert die nieuwe
+waarnemingen met een expliciet historische export van de bestaande unie
+(SHA-256 van het oorspronkelijke register:
+`2591026e9b61`, prefix; volledige hash en oorspronkelijke herkomst in
+`.release/rahul-universal/dekking-historische-herkomst.json`). De unie telt
+5707 routeparen; **geen volledige actuele suite of releasekwalificatie**.
+De executionmap telt 5596 POST-routes en 188 toegestane rol-routeparen.
+
+De bewijsschuldmeter stijgt van 763 naar 765, volledig in gevolg-onbekend
+(76 naar 78). De reden staat in het bestaande register: de extra leesbereikbaarheid
+heeft lokale leesproeven, maar de historische effectmeting is niet vernieuwd.
+Dit is open meetwerk bij de bureau-/stuur-eigenaar, geen schulddaling en geen
+reden om de norm te verlagen. De gewijzigde domeinmodules blijven onder 5 kB;
+geen nieuwe infrastructuur of gekopieerde domeinregels.
+
+### Tweede verticale doorsnede: bestaande conciërgestatus via Rahul
+
+Opvolging op kandidaat `d3e3a5c05`: twee bestaande leesroutes zijn aangesloten
+op het canonieke leesbeleid. Een bevoegd lid kan zijn eigen conciërgezaak lezen;
+een uitvoerder ziet uitsluitend zijn eigen toegewezen onderdelen. De oorspronkelijke
+bureau- en conciërge-eigenaars blijven verantwoordelijk voor toestand, pascontrole
+en gegevensprojectie. Er is geen nieuwe opslag, agent, workflow of autorisatiebron.
+
+De resolver herkent ook “conciërge” en “rechterhand”. De executionmap neemt nu
+ook de werkelijk gebruikte beleidslijsten en leesregels in zijn bronvingerafdruk
+op. Actueel bereik: 187 toegestane rol-routeparen (member 126, supplier 41,
+staff 16, office 4), tegenover 185 in de eerste meting. De 5595 POST-routes zijn
+ongewijzigd. Dit bewijst twee leesverbindingen, geen volledige menselijke overdracht.
+
+**Bewijs:** 227 tests groen, nul skips, in de gecombineerde stuur-, conciërge-,
+bon-, taakbeeld-, staving-, menscontext-, codegrens- en resolverreeks; daarnaast
+18 executionmap-contracttests groen. De nieuwe integratietests gebruiken echte
+lokale HTTP, twee leden, twee uitvoerders, een account zonder passend pasrecht
+en intrekking van een sessie. Zij bewijzen dezelfde beperkte projectie als de
+native route, ongewijzigde zaak na herhaald lezen, geen inzage in andere leden
+of uitvoerders, herstelstatus na menselijke wijziging en verdwijnen uit de
+uitvoerderslijst na native intrekking. Onbevoegde mutaties blijven geweigerd.
+De nieuwe lees- en resolverproeven faalden vóór aansluiting. Geen modelprovider,
+productieconfiguratie, verzending of bindende boeking is hiermee gekwalificeerd.
+
+Reproduceerbaar:
+
+```sh
+node --test --test-concurrency=2 test/stuur*.test.js test/conciergelus*.test.js test/bon.test.js test/taakbeeld.test.js test/staving.test.js test/menscontext.test.js test/codegrens.test.js test/resolverbereik.test.js
+node scripts/executionmap.js
+node --test test/executionmap.test.js
+```
+
+Logs: `.release/rahul-universal/concierge-suite.log`,
+`concierge-executionmap-test.log` en `concierge-resolverbereik.json`.
+De officiële lokale voorpoort is geprobeerd op de schone kandidaat
+`229cd0fe9885378edf0e053736781f18dd9679b2`, maar startte niet: het gedeelde
+hostslot was bezet door een aantoonbaar actieve voorbereiding in een andere
+werkboom. Het slot en het andere proces zijn ongemoeid gelaten. Het bestaande
+`.release/pr-voorbereiding/rapport.json` hoort dus bij de vorige kandidaat en
+kwalificeert deze aansluiting niet. Zie `concierge-pr-ready.log`. Het testplan
+selecteert 311 unit- en 13 browserbestanden en vereist volledige CI. Na vrijgave
+van het slot moet `npm run pr:ready` op de dan actuele schone commit opnieuw
+worden uitgevoerd. Volledige CI, performance en productie-achtige kwalificatie
+blijven vereist.
+Menselijke overdracht voorbereiden, goedkeuren, verzenden en duurzaam opvolgen
+blijft open werk binnen de bestaande conciërgecontracten.
+
+### Eerste verticale doorsnede: grenzen en eerlijke uitvoeringsstatus
+
+- Onbekende modeltools voeren niets uit. Iedere `doe` hercontroleert het actuele
+  werkveld van de opdracht; een eerdere kaart blijft geen bevoegdheid.
+- Het stappenbudget telt iedere toolpoging, ook in een batch en bij weigering.
+  Provideruitval na eerdere stappen bewaart die uitkomsten en voorstellen;
+  de aanroeper krijgt geen `null` om ongemerkt een tweede uitvoeringspad te starten.
+- De bestaande bon, spoor, staving en routes delen één beoordeling van het
+  routeantwoord. Een domeinfout binnen HTTP 200 is geen succes. Bij verloren,
+  onleesbare of ongeldige ontvangst is het effect onzeker, niet afwezig.
+  De bon bereikt nu ook de client van de bevestigingsroute.
+- Resolverbereik leest de huidige router in plaats van de historische
+  idempotentieproef. Resolver en executionmap leiden rollen af uit het bestaande
+  beleid, inclusief office; lege/mislukte inventaris is geen groene dekking.
+
+**Lokaal bewijs:** vóór wijziging 48 bestaande gerichte tests en 11 echte
+serverproeven groen; alle vijf nieuwe grensproeven faalden op de nulbron. Na
+herstel: 201 tests in de stuur-/bon-/taakbeeld-/staving-/menscontext-/codegrens-/
+resolverreeks groen, nul skips. Daarin echte lokale HTTP met effect vóór een
+verloren/corrupt antwoord en eenmalige bevestiging; modelgedrag wordt gestubd en
+bewijst geen productiemodelkwaliteit. Executionmap: 18 contracttests groen.
+Overlappende reeksen worden niet tot een platformtotaal opgeteld.
+
+**Bereikmeting:** actuele router 5706 method-routeparen, waarvan 5595 POST;
+185 volgens beleid toegestane rol-routeparen (member 125, supplier 40, staff 16,
+office 4). Het huidige intentregister bevat 31 definities. Dit zijn verschillende
+projecties, geen optelbare unieke capabilities of bewezen eindgebruikertaken.
+`WERELDLIJST.md` komt overeen met zijn generator. Historische coverage-, herstel-
+en idempotentieregisters blijven historische bewijsbronnen totdat opnieuw gemeten.
+Lokale logs staan onder `.release/rahul-universal/`; zij zijn niet gepubliceerd
+of remote release-evidence. Herhaalbare toetscommando's:
+
+```sh
+node --test --test-concurrency=2 test/stuur*.test.js test/bon.test.js test/taakbeeld.test.js test/staving.test.js test/menscontext.test.js test/codegrens.test.js test/resolverbereik.test.js
+node scripts/executionmap.js
+node --test test/executionmap.test.js
+node scripts/wereldlijst.js --controle
+```
+
+### Kwalificatie en technische schuld van deze doorsnede
+
+De eerste officiële lokale voorpoort op `8a0659df4` is **gezakt** op afgeleide
+registerdrift: vier huisregelmeldingen en drie van 668 registertests. De bestaande
+generators voor ARCHITECTUUR, BEWIJS, COMMERCE, STILLEZING, EXPERIENCEWERKT en
+FUNCTIES zijn daarna opnieuw uitgevoerd. De uitkomst voor de daaropvolgende
+exacte kandidaat staat in `.release/pr-voorbereiding/rapport.json`; een bijgewerkt
+register is zelf geen vrijgavebewijs. Het plan selecteert 273 unit- en 13
+browsertestbestanden en vereist volledige CI buiten de lokale voorpoort.
+
+De keuring op de nulbron en de gewijzigde code telt in beide gevallen 118
+groepen gelijknamige functies en één harde omvangoverschrijding (server.js).
+Omvangwaarschuwingen nemen toe van 169 naar 170: `stuur/lus.js` meet 10137 bytes,
+onder de bestaande grens van 10240. Dit is een open onderhoudspunt bij de
+eigenaar van de stuurlus, geen gemeten schulddaling. De nieuwe budget- en
+onderbrekingsafhandeling zijn getest; een eventuele afsplitsing van de bestaande
+lus vraagt eigen equivalentiebewijs en mag geen tweede orkestratiemotor worden.
+De gedeelde route-uitkomst vervangt verschillende succescriteria; er is geen
+nieuwe service, database, modelprovider of bevoegdheidslijst toegevoegd.
+Volledige taaklatency, kosten, providerkwaliteit en productieherstel zijn nog
+niet gemeten. De schijfruimtebeperking tijdens registergeneratie is verholpen door
+uitsluitend de eigen tijdelijke baseline-worktree te verwijderen; nulmeting,
+code en testlogs zijn behouden.
+
+### Resterende scope en noodzakelijke bewijsstappen
+
+| Fase | Stand en eerstvolgende concrete stap |
+|---|---|
+| 0 Discovery | Gedeeltelijk: kerninstructies, world-registers, stuur, Experience en bronprojecties onderzocht. Volledige app-/branche-/rolinventaris met afzonderlijke ontdek/lezen/voorbereiden/uitvoeren/verifiëren/herstellen-assen ontbreekt nog. |
+| 1–2 Integratie en cognitie | Eerste P0-doorsnede hierboven getest. Bestaande specialisten nog niet allemaal via Rahul geïntegreerd; typed contractdekking, selectie-evaluatie en onafhankelijke postcondities per capability staan open. |
+| 3–4 Vier werelden en branches | Alle scenario's uit de directive blijven vereist. Geen nieuwe naam of bestaande route wordt daarmee automatisch als operationele expertise geteld. |
+| 5 Durable, memory, observer | Open: stuurgoedkeuring gebruikt nu een proceslokale Map. Geen bewezen herstart-/apparaatcontinuïteit, duurzaam checkpoint of volledige intrekkings-/verwijderingsketen voor Rahul. Eerst aansluiting op bestaande opslageigenaars onderzoeken. |
+| 6 Cross-world en human handoff | Open: doelgebonden projecties, toestemming per gegevensoverdracht, bevoegde menselijke acceptatie, gedeeltelijke voltooiing en geverifieerde recovery end-to-end bewijzen. |
+| 7 Evaluatie, consolidatie, prestaties | Bestaande meetinstrumenten hergebruiken. Geen volledig actueel latency-/kosten-/taakvoltooiingsbaseline of onafhankelijke vergelijking. Gaps en consolidatiekandidaten in bestaande kwaliteitsketen opnemen. |
+| 8 Hardening en release | Open: volledige CI, PostgreSQL/Redis, passkey-/auth-keten, browser/PWA, adversarial matrix en hardwarevergelijkbare performancegate nog niet voor deze kandidaat bewezen. Geen productiegereedheid. |
+
+De twaalf aanvullingen blijven onderdeel van deze scope. Prioriteit na de
+veiligheidsdoorsnede: Universal Reach, bestaande menselijke conciërgeoverdracht,
+metacognitieve selectie/controle, multimodale continuïteit en taakbenchmarks.
+`routes/webbrowser.js` is een RTG-sitebrowser, geen universele externe browser.
+Spraakondertiteling en providerroutering zijn bouwstenen, geen bewijs dat al deze
+vermogens aangesloten zijn. Geen live externe boekingen, berichten of
+providerwijzigingen om een demonstratie groen te maken.
+
+
 
 ## Oude architectuurafspraken inhoudelijk afgebouwd — 11 december 2026
 
@@ -1817,12 +3634,12 @@ geblokkeerd item zegt welke voorwaarde aantoonbaar vervuld moet zijn. Valt een
 item op dezelfde regel als een gelezen markering, dan wint het besluitbestand.
 
 **De stand bij lezing** (levende getallen uit `APPWERKT.json`, bijgehouden door
-`npm run getallen`): over <!--getal:toezeg.documenten-->184<!--/getal-->
-documenten zijn er <!--getal:toezeg.toegezegd-->898<!--/getal--> onderdelen
+`npm run getallen`): over <!--getal:toezeg.documenten-->188<!--/getal-->
+documenten zijn er <!--getal:toezeg.toegezegd-->938<!--/getal--> onderdelen
 `toegezegd`, <!--getal:toezeg.afgewezen-->20<!--/getal-->
-`afgewezen-met-grens`, <!--getal:toezeg.besluit-->89<!--/getal-->
+`afgewezen-met-grens`, <!--getal:toezeg.besluit-->94<!--/getal-->
 `vraagt-besluit` en <!--getal:toezeg.extern-->10<!--/getal--> `extern`.
-Daarnaast liggen er <!--getal:toezeg.proza-->221<!--/getal--> markeringen in
+Daarnaast liggen er <!--getal:toezeg.proza-->238<!--/getal--> markeringen in
 lopende tekst die bewust niet zijn gelezen.
 
 **Wat hij niet is.** Geen tweede belofteregister: `BELOFTE.json` zegt of de

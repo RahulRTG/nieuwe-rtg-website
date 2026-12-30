@@ -34,7 +34,7 @@ let provider = 0, srv, pool;
   const punten = require('../../server/kern/ervaring/leden/punten')({ db, save: dbm.save, nu: () => new Date().toISOString() });
   const lid = require('../../server/kern/lidacties')({ db, save: dbm.save, crypto, pay, ...punten,
     schoon: x => String(x || ''), findSupplier: c => db.data.suppliers.find(s => s.code === c),
-    fooiUit: () => 0, ledenvoordeelVoor: () => 0, liveCodename: () => 'ALFA',
+    fooiUit: () => 0, liveCodename: () => 'ALFA',
     facturatie: { boekMetCodenaam() {} }, keuken: { boekVerkoopAf() {} },
     notifySupplier() {}, sseToSupplier() {}, sseToOffice() {}, pushLive() {} });
   const betaalLid = () => lid[{ order: 'betaalOrderVoor', rit: 'betaalRitVoor', rekening: 'betaalRekeningVoor' }[soort]](

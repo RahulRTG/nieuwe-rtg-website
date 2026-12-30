@@ -43,6 +43,48 @@ test.after(async () => {
   finally { if (srv && srv.child.exitCode === null) await stopNet(srv.child); fs.rmSync(TMP, { recursive: true, force: true }); }
 });
 
+/* EEN TIK GELDT VOOR WAT JE INDRUKTE. Het wereldkader komt pas als zijn scripts binnen zijn en
+   verhuist dan de hele pagina. Hier valt dat precies tussen indrukken en loslaten op het tabblad
+   Host; wegslepen blijft annuleren. Muis en aanraken apart: bij aanraken kiest de browser het doel
+   van de klik pas na het loslaten. */
+for (const [wat, slepen, vinger] of [['met de muis komt de tik aan', 0], ['met de muis annuleert wegslepen', 60],
+  ['met de vinger komt de tik aan', 0, true], ['met de vinger annuleert wegslepen', 60, true]]) {
+  test('de pagina verhuist onder je tik: ' + wat, { skip }, async () => {
+    const host = await lid('Tik' + nr);
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, serviceWorkers: 'block', reducedMotion: 'reduce', hasTouch: !!vinger });
+    try {
+      await ctx.addInitScript((t) => { localStorage.setItem('rtg_member_token', t); localStorage.setItem('rtg_lang', 'nl'); localStorage.setItem('rtg_cookieinfo_v1', '1'); }, host.token);
+      const page = await ctx.newPage(), fouten = letOpFouten(page, []);
+      let laat; const wacht = new Promise((r) => { laat = r; });
+      await page.route('**/shared/interface/world-desktop-surface.js*', async (r) => { await wacht; await r.continue(); });
+      await page.goto(srv.base + '/apps/thuis.html', { waitUntil: 'domcontentloaded' });
+      const knop = page.locator('#tabHost'), stil = () => page.evaluate(() => new Promise((klaar) => {
+        /* Een halve seconde op dezelfde plek: dan staat de knop stil. */
+        let top = NaN, sinds = 0;
+        const kijk = (nu) => { const t = document.querySelector('#tabHost').getBoundingClientRect().top;
+          if (t !== top) { top = t; sinds = nu; } if (nu - sinds > 500) klaar(); else requestAnimationFrame(kijk); };
+        requestAnimationFrame(kijk);
+      }));
+      await stil();
+      const vak = await knop.boundingBox(), x = vak.x + vak.width / 2, y = vak.y + vak.height / 2;
+      const cdp = await ctx.newCDPSession(page);
+      const raak = (type, ...touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+      if (vinger) await raak('touchStart', { x, y });
+      else { await page.mouse.move(x, y); await page.mouse.down(); }
+      laat();
+      await page.waitForSelector('body[data-rtg-desktop-state="ready"]');
+      await stil();
+      const na = await knop.boundingBox();
+      assert.ok(y < na.y || y > na.y + na.height, 'de proef klopt: de knop ligt niet meer onder de vinger (' + vak.y + ' naar ' + na.y + ')');
+      if (slepen) await (vinger ? raak('touchMove', { x, y: y + slepen }) : page.mouse.move(x, y + slepen));
+      await (vinger ? raak('touchEnd') : page.mouse.up());
+      if (slepen) { await page.waitForTimeout(700); assert.equal(await page.locator('#secHost').isVisible(), false, 'wegslepen opent het tabblad niet'); }
+      else await page.locator('#secHost').waitFor({ timeout: 8000 });
+      assert.deepEqual(fouten, [], 'geen JS-fouten: ' + fouten.join(' | '));
+    } finally { await ctx.close(); }
+  });
+}
+
 test('de verhuurder checkt een verwijderde gast uit, en RTG belooft geen uitbetaling', { skip }, async () => {
   const host = await lid('Bram'), gast = await lid('Anna'), later = await lid('Carla'), vandaag = datumIn();
   const { huis } = await post('/api/thuis/huis', { huis: { titel: 'Tuinhuis', plaats: 'Haarlem', type: 'appartement', prijs: 90, maxGasten: 2, instant: true } }, host.token);
@@ -53,6 +95,7 @@ test('de verhuurder checkt een verwijderde gast uit, en RTG belooft geen uitbeta
   const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, serviceWorkers: 'block', reducedMotion: 'reduce' });
   await ctx.addInitScript((t) => { localStorage.setItem('rtg_member_token', t); localStorage.setItem('rtg_lang', 'nl'); localStorage.setItem('rtg_cookieinfo_v1', '1'); }, host.token);
   const page = await ctx.newPage(), fouten = letOpFouten(page, []);
+  const geladen = []; page.on('framenavigated', (f) => { if (f === page.mainFrame()) geladen.push(f.url().replace(srv.base, '')); });
   await page.goto(srv.base + '/apps/thuis.html', { waitUntil: 'domcontentloaded' });
   await page.locator('#tabHost').click();
   const bord = page.locator('#hBord'), rij = (b) => bord.locator('.boeking', { hasText: b.van + ' tot ' + b.tot });
@@ -61,6 +104,7 @@ test('de verhuurder checkt een verwijderde gast uit, en RTG belooft geen uitbeta
   await rij(nu).waitFor().catch(async (e) => {
     const api = await post('/api/thuis/bord', {}, host.token).catch((f) => ({ komend: f.message }));
     throw new Error('het lopende verblijf staat niet op het bord. Scherm: ' + JSON.stringify(await bord.innerText()) +
+      '; tabblad: ' + (await page.locator('.tabs .aan').innerText()) + '; geladen: ' + geladen.join(' ') +
       '; server: ' + JSON.stringify(api.komend) + '; fouten: ' + JSON.stringify(fouten), { cause: e });
   });
   assert.match(await rij(nu).innerText(), /ingecheckt/i);

@@ -98,3 +98,26 @@ test('stap 0: een oud verzoek dat al bestond, loopt op zijn eigen plek door tot 
   assert.equal(vz.conciergeDesk().verzoeken[0].id, 'v1');
   assert.ok(bureauGeroepen >= 1, 'de lijst vraagt ook de lus, zodat nieuwe cases erbij staan');
 });
+
+
+test('zaakontdekking is begrensd, uitsluitend de eigen lus, en schrijft niets', () => {
+  const eigen = Array.from({ length: 53 }, (_, i) => ({ id: 'c' + i, titel: 'Wens ' + i,
+    status: 'in voorbereiding', werkwijze: 'voorstel', geheim: 'dossierinhoud' }));
+  eigen.splice(2, 0, { id: 'regulier', werkwijze: 'regulier', geheim: 'andere kamer' });
+  const voor = JSON.stringify(eigen);
+  const lus = require('../server/kern/bureau/lus-wens')({
+    caseLijst: key => key === 'eigen' ? eigen : [],
+    save() { assert.fail('lezen schrijft niet'); }
+  });
+  const begin = lus.lusZaken('eigen');
+  assert.equal(begin.zaken.length, 50); assert.equal(begin.volgendeOffset, 50);
+  assert.deepEqual(begin.zaken[0], { id: 'c0', titel: 'Wens 0', status: 'in voorbereiding' });
+  const eind = lus.lusZaken('eigen', 50);
+  assert.deepEqual(eind.zaken.map(z => z.id), ['c50', 'c51', 'c52']);
+  assert.equal(eind.volgendeOffset, null);
+  assert.deepEqual(lus.lusZaken('ander').zaken, []);
+  assert.deepEqual(lus.lusZaken('eigen', 100).zaken, []);
+  for (const offset of [-1, 0.5, '0', null, {}, Infinity, Number.MAX_SAFE_INTEGER + 1])
+    assert.equal(lus.lusZaken('eigen', offset).status, 400);
+  assert.equal(JSON.stringify(eigen), voor);
+});

@@ -46,6 +46,7 @@ const EIGEN = {
   'server/kern/fluister/reis/kleding.js': 'schrijft één zin in het antwoord AAN het lid',
   'server/kern/fluister/reis/reisplan.js': 'schrijft één zin in het antwoord AAN het lid',
   'server/kern/lidacties/bestellen.js': 'vergelijkt de eigen allergenen met de bestelling om het lid te waarschuwen',
+  'server/routes/member/kopen/bezorg.js': 'de zorgVoor-lezing vergelijkt de eigen allergenen met de bezorging om het lid te waarschuwen (de kopie voor de zaak loopt via zorgMee en telt gewoon mee)',
   'server/kern/fluister/bevestig.js': 'de zorgVoor-lezing schrijft een zin AAN het lid (de kopie verderop loopt via zorgMee en telt gewoon mee)'
 };
 

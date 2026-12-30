@@ -47,6 +47,38 @@ test('artifact dependency starts after download and never leaks into another job
   assert.equal(W.oordeel(gates[2]).lokaal, true);
 });
 
+/* Een artefact dat deze machine zelf maakt: de Experience-proef leest de map
+   waar de drie deelmetingen hier ook schrijven. Elke voorwaarde afzonderlijk
+   weg, en de stap is weer niet lokaal. */
+test('een download is alleen lokaal als een needs-job precies die map hier vult en de stap ernaar wijst', () => {
+  const regels = ['on:', '  pull_request:', 'jobs:', '  meten:', '    steps:',
+    '      - run: node scripts/experience-a11y-deel.js --deel=1/3 --uit=uit/delen/deel-1.json',
+    '      - uses: actions/upload-artifact@fixture', '        with:', '          path: uit/delen/',
+    '  bewijs:', '    needs: [meten]', '    steps:',
+    '      - uses: actions/download-artifact@fixture', '        with:', '          path: uit/delen',
+    '      - run: node scripts/experience.js --prove', '        env:', '          DELEN: uit/delen'];
+  const lezer = (van, naar) => {
+    const tekst = regels.join('\n');
+    if (van) assert.ok(tekst.includes(van), van);
+    return W.poortenVan('fixture.yml', van ? tekst.replace(van, naar) : tekst)
+      .find(g => g.job === 'bewijs' && g.soort === 'toets').artefact;
+  };
+  assert.equal(lezer(), false);
+  for (const [van, naar] of [['needs: [meten]', 'needs: []'], ['DELEN: uit/delen', 'DELEN: elders'],
+    ['--uit=uit/delen/', '--uit=elders/'], ['path: uit/delen/', 'path: elders/'],
+    ['          path: uit/delen\n', '          path: ander\n']]) assert.equal(lezer(van, naar), true, van);
+});
+
+/* DE MATRIX VAN DE DEELMETING IS DE VERDELING VAN DE LEZER: een vierde deel in
+   de een en niet in de ander zou in de keten pas na een uur zakken. */
+test('desktop-standard meet precies de delen die de Experience-proef verlangt', () => {
+  const { DELEN } = require('../scripts/experience-a11y-scan');
+  const jobs = W.ontleed(fs.readFileSync(path.join(W.MAP, 'desktop-standard.yml'), 'utf8')).jobs;
+  assert.deepEqual(jobs['experience-a11y'].strategy.matrix.deel.map(Number), Array.from({ length: DELEN }, (_, i) => i + 1));
+  assert.ok(jobs['experience-a11y'].steps.some(s => String(s.run).includes('--deel=${{ matrix.deel }}/' + DELEN + ' ')));
+  assert.ok([].concat(jobs['experience-bewijs'].needs).includes('experience-a11y'));
+});
+
 /* EEN BESTAND DAT EEN EERDERE STAP VAN ZIJN JOB MAAKT (herstelronde 7). In
    ronde.yml stelt een shellstap DEKKING-LCOV.info samen uit de lcov van de
    hele suite, en een paar stappen later leest `npm run samenhang` dat bestand.

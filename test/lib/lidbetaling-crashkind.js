@@ -165,7 +165,7 @@ const lid = require('../../server/kern/lidacties')({
     boekingenVanZaak: dbm.boekingenVanZaak, ordersVanZaak: dbm.ordersVanZaak }).vakwerk : undefined,
   schoon: x => String(x || ''),
   findSupplier: code => db.data.suppliers.find(s => s.code === code),
-  fooiUit: () => 0, ...punten, ledenvoordeelVoor: () => 0,
+  fooiUit: () => 0, ...punten,
   liveCodename: () => 'ALFA',
   facturatie,
   keuken: { boekVerkoopAf() { nevenwerk++; } },

@@ -7,6 +7,7 @@ const { log } = require('../../log');
 module.exports = (tctx) => {
   const { app, accounts, anthropic, archief, beveilig, crypto, db, save, sendPushToUser, staat,
           isEigenaar, techAuth, eigenaarAlleen, zwaar, sessieSleutel } = tctx;
+  const wachtwoord = require('../../kern/identiteit/wachtwoordbevestiging').wachtwoordBevestigingVan(tctx);
   const eisZwaar = (req, a, wat) => zwaar.eis(req.techUser, a, sessieSleutel(req), req, wat);
   /* De eigenaar vraagt ZELF om een update/modernisering, in gewone taal. De AI
      geeft een concreet, veilig plan. NIETS gaat live naar de gasten: het verzoek
@@ -110,13 +111,10 @@ module.exports = (tctx) => {
     if (!nieuw) return res.status(400).json({ error: 'Vul het e-mailadres van de nieuwe eigenaar in.' });
 
     // slot 1: het wachtwoord van de HUIDIGE eigenaar, hier en nu
-    const wachtwoord = String(req.body.wachtwoord || '');
-    if (!wachtwoord || !await accounts.verifyPassword(wachtwoord, req.techUser.password_hash)) {
-      if (beveilig) beveilig.meld('eigenaar-overdracht-mislukt', 'kritiek',
-        'Poging tot overdracht van het eigenaarschap met een onjuist wachtwoord.',
-        { bron: 'user:' + req.techUser.id });
-      return res.status(401).json({ error: 'Onjuist wachtwoord; er is niets gewijzigd.' });
-    }
+    const mis = () => beveilig && beveilig.meld('eigenaar-overdracht-mislukt', 'kritiek',
+      'Poging tot overdracht van het eigenaarschap met een onjuist wachtwoord.', { bron: 'user:' + req.techUser.id });
+    if (!await wachtwoord.eis(req, res, req.techUser, req.body.wachtwoord,
+      { status: 401, tekst: 'Onjuist wachtwoord; er is niets gewijzigd.', bijFout: mis })) return;
 
     // slot 1b: een verse passkey -- een wachtwoord weet een gestolen sessie ook
     const bewijs = await eisZwaar(req, 'eigenaar-overdracht', 'Het overdragen van het eigenaarschap');

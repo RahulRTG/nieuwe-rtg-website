@@ -8,7 +8,7 @@
       if (!w.RTGIntent || typeof w.RTGIntent.forSession !== 'function' || !identity.sameSession()) return Promise.resolve(null);
       var auth = identity.headers().Authorization || '', token = auth.replace(/^Bearer\s+/i, '');
       if (!token) return Promise.resolve(null);
-      return w.RTGIntent.forSession(w, token, purpose).then(function (value) {
+      return w.RTGIntent.forSession(w, token, purpose, options.instanceId).then(function (value) {
         return identity.sameSession() ? value : null;
       });
     }

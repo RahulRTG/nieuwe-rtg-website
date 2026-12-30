@@ -9,7 +9,10 @@
   laadStijl('/shared/edge/taakbeeld.js');
   laadStijl('/shared/edge/conceptwerk.js');
   laadStijl('/shared/rahul-tab/session.js');
+  laadStijl('/shared/rahul-tab/brengen.js');
   laadStijl('/shared/rahul-tab/approval.js');
+  laadStijl('/shared/rahul-tab/reisbewaren.js');
+  laadStijl('/shared/edge/concepthost.js');
   laadStijl('/shared/rahul-tab/helpers.js');
 
   var selectors='.wk-tabs,.rv-tabs>div,.lo-tabs,.pn-tabs,.pn-top>div,.po-tabs,.ir-tabs,.ir-shell>main>header>div,.cmd-tabs,[data-tabs],[role="tablist"],main>header>div,.topbar,.appbar,body>header,.wd-page>header'.split(','),host=null;
@@ -35,7 +38,7 @@
   var vorige=null, bezig=false, ingang=false, historie=[],sessieStore=null,sessieOwner='',approval=null;
   function tekst(s){return window.RTGRahulTabHelpers.tekst(s)}
   function context(){return window.RTGRahulTabHelpers.context()}
-  function voorstellen(c){var s=window.RTGRahulTabHelpers.suggesties(c);suggest.innerHTML=s.map(function(x){return'<button type="button">'+tekst(x)+'</button>'}).join('');suggest.querySelectorAll('button').forEach(function(b){b.onclick=function(){input.value=b.textContent;vraag()}})}
+  function voorstellen(c){/* Een scherm mag zijn eigen voorbeeldvragen geven; het blijven gewone vragen. */var s=typeof window.RTGRahulVragen==='function'?window.RTGRahulVragen().slice(0,3).map(String):window.RTGRahulTabHelpers.suggesties(c);suggest.innerHTML=s.map(function(x){return'<button type="button">'+tekst(x)+'</button>'}).join('');suggest.querySelectorAll('button').forEach(function(b){b.onclick=function(){input.value=b.textContent;vraag()}})}
   function render(bewaar){log.innerHTML=historie.map(window.RTGRahulTabHelpers.bericht).join('');log.scrollTop=log.scrollHeight;if(bewaar!==false&&sessieStore&&sessieOwner)sessieStore.write(sessieOwner,historie)}
   function voeg(rol,waarde,noot){historie.push({rol:rol,tekst:waarde,noot:noot||void 0});historie=historie.slice(-12);render()}
   function beslissingen(){return approval||(approval=RTGRahulApproval.create({win:window,page:page,sync:synchroniseer,owner:function(){return sessieOwner},add:voeg}))}

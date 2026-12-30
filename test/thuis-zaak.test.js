@@ -54,7 +54,9 @@ async function lid(naam) {
   maakBetaaldRtgTestaccount(TMP, 'tz' + u + '@voorbeeld.test');
   return reg.body.token;
 }
-const dag = n => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+// dagen in de huiszone, dezelfde klok als de check-in (kern/tijdzone.js): rond middernacht UTC scheelt dat een dag
+const tijdzone = require('../server/kern/tijdzone');
+const dag = n => tijdzone.plusDagen(tijdzone.datumIn(), n);
 
 test.before(async () => {
   srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP } });
@@ -113,7 +115,7 @@ test('2. blokkades: een periode die achteruit loopt is geen periode', async () =
 });
 
 test('3. het berichtenspoor is van de gast en de host, en van niemand anders', async () => {
-  const boek = await api('/api/thuis/boek', { id: huisId, van: dag(40), tot: dag(43), gasten: 2 }, gast);
+  const boek = await api('/api/thuis/boek', { id: huisId, van: dag(0), tot: dag(3), gasten: 2 }, gast); // begint vandaag: straks wordt er ingecheckt
   assert.equal(boek.status, 200, 'de gast boekt');
   ref = boek.body.boeking.ref;
 

@@ -628,16 +628,11 @@ window.Studio = (function () {
   });
 
   /* ---------- Rahul: tips uit het ene AI-hart, en spraaksturing ---------- */
-  const token = (() => { try { return localStorage.getItem('rtg_member_token'); } catch (e) { return null; } })();
+  /* Een vrije vraag gaat naar de ene Rahul van het huis (shared/rahul-tab.js), zodat een
+     voorstel daar ook te bevestigen is. Zonder sessie blijft de vakkennis hierboven. */
   async function vraagRahul(q) {
-    if (!token) { volgendeTip(); return; }
-    try {
-      const r = await fetch('/api/fluister', { method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-        body: JSON.stringify({ q }) });
-      const j = await r.json();
-      if (j && j.antwoord) zegRahul(j.antwoord); else volgendeTip();
-    } catch (e) { volgendeTip(); }
+    const R = window.RTGMetgezel && window.RTGMetgezel.rahul;
+    if (!R || await R(q) === false) volgendeTip();
   }
   $('#rahulKaart').addEventListener('click', volgendeTip);
   if (window.Spraak) Spraak.koppel($('#micKnop'), {

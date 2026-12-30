@@ -130,11 +130,11 @@ const KBIJ = { lat: 38.909107, lng: 1.433119 };   // koper een paar meter verder
 
 test('2a. markt: het eerste punt wacht, het punt van wie te ver is blijft niet', () => {
   const { db, m, verkoper, koper, cid, deal } = marktMet();
-  const een = m.dealHier(cid, verkoper, V.lat, V.lng);
+  const een = m.dealHier(cid, verkoper, V.lat, V.lng, 40);
   assert.equal(een.samen, false);
   assert.equal(deal().wacht.rol, 'verkoper', 'alleen het eerste punt wacht');
   assert.ok(!('koperGps' in deal()) && !('verkoperGps' in deal()), 'geen twee punten op de deal');
-  const ver = m.dealHier(cid, koper, KVER.lat, KVER.lng);
+  const ver = m.dealHier(cid, koper, KVER.lat, KVER.lng, 40);
   assert.equal(ver.samen, false);
   assert.ok(ver.afstand > 100000, 'de afstand wordt wel gerekend');
   /* ZAKT OP: in samenkomst.js het punt van de nieuwkomer ook bewaren (bv. `deal.wacht = { rol, lat, lng, at }`
@@ -145,8 +145,8 @@ test('2a. markt: het eerste punt wacht, het punt van wie te ver is blijft niet',
 
 test('2b. markt: samen vervangt beide punten door de uitkomst', () => {
   const { db, m, verkoper, koper, cid, deal } = marktMet();
-  m.dealHier(cid, verkoper, V.lat, V.lng);
-  const bij = m.dealHier(cid, koper, KBIJ.lat, KBIJ.lng);
+  m.dealHier(cid, verkoper, V.lat, V.lng, 40);
+  const bij = m.dealHier(cid, koper, KBIJ.lat, KBIJ.lng, 40);
   assert.equal(bij.samen, true, 'een paar meter uit elkaar is samen');
   assert.ok(bij.chat.deal.factuur, 'de factuur staat klaar');
   assert.equal(typeof deal().afstand, 'number', 'de afstand in meters blijft');
@@ -163,12 +163,12 @@ test('2b. markt: samen vervangt beide punten door de uitkomst', () => {
 test('2c. markt: een wachtend punt vervalt na zijn venster, ook als de ander nooit komt', () => {
   const { SAMEN_VERS_MS } = require('../server/kern/markt/regels');
   const a = marktMet();
-  a.m.dealHier(a.cid, a.verkoper, V.lat, V.lng);
+  a.m.dealHier(a.cid, a.verkoper, V.lat, V.lng, 40);
   a.deal().wacht.at = Date.now() - SAMEN_VERS_MS - 1000;   // de ander kwam nooit
   // een deal in een ander gesprek van dezelfde markt raakt het oude punt kwijt
   const r = a.m.reageer(a.db.data.markt.ads[0].id, { soort: 'lid', id: 'user-3', naam: 'Derde' }, 'Hallo');
   a.m.dealVoorstel(r.chat.id, { soort: 'lid', id: 'user-3', naam: 'Derde' }, 40);
-  a.m.dealHier(r.chat.id, { soort: 'lid', id: 'user-3', naam: 'Derde' }, 52.1, 5.1);
+  a.m.dealHier(r.chat.id, { soort: 'lid', id: 'user-3', naam: 'Derde' }, 52.1, 5.1, 40);
   /* ZAKT OP: de veegregel `for (const c of Object.values(store().chats || {})) S.vervalWacht(...)`
      in server/kern/markt/handel/deal.js weghalen -- dan blijft een verlopen punt eeuwig op de chat. */
   assert.ok(!('wacht' in a.deal()), 'het verlopen punt van de verkoper is weg');

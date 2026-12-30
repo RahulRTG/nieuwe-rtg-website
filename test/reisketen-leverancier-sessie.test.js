@@ -75,9 +75,11 @@ test('lifecycle-simulatie: gebruikerswissel wist stationinhoud voordat een nieuw
   });
   Object.assign(x.ctx, { $: s => elementen.get(s), source: null, stationMode: 'kantoor',
     pendingStation: null, state: { eigenaar: 'A' }, S: { naam: 'A' }, notifs: ['A'], pickCode: null });
+  x.ctx.API.token = 'sleutel-A'; const afgemeld = []; x.ctx.RTGApp = { meldAf: l => { afgemeld.push(...l); } };
   const samen = deel + bron('public/apps/leverancier/leverancier-07.js');
   const sluit = samen.slice(samen.indexOf('  function switchUser(){'), samen.indexOf('  function applyState('));
   vm.runInContext(sluit + '\nswitchUser();', x.ctx);
+  assert.deepEqual(afgemeld, ['sleutel-A'], 'de wissel meldt de oude sleutel ook op de server af');
   assert.equal(elementen.get('#stBody').inhoud, ''); assert.equal(x.ctx.API.token, null);
   assert.equal(x.ctx.state, null); assert.equal(x.ctx.S, null); assert.equal(x.opslag.has('rtg_sup_token'), false);
 });

@@ -109,7 +109,7 @@ async function kind(actie, invoer) {
     ordersVanZaak: dbm.ordersVanZaak }).vakwerk;
   const session = { key: KLANT, tier: 'business' };
   const ctx = { db, save: dbm.save, crypto, pay, vakwerk, facturatie, ...punten,
-    findSupplier, liveCodename: () => 'ALFA', ledenvoordeelVoor: () => 0,
+    findSupplier, liveCodename: () => 'ALFA',
     zorgContact() { meldingen++; }, notifySupplier() { meldingen++; }, sseToSupplier() { meldingen++; }, sseToOffice() { meldingen++; } };
   const lid = require('../../server/kern/lidacties')(ctx);
   if (actie === 'wacht-boek' || actie === 'wacht-herstel' || actie === 'wacht-credit') {

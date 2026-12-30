@@ -168,54 +168,11 @@
 </style>
 <!-- uitvoer.js zonder defer en voor het eigen script: dat meldt hieronder zijn eigen model aan -->
 <script src="/shared/uitvoer.js"></script>
+<script src="/shared/loketdienst.js"></script>
 <script>
-const $ = s => document.querySelector(s);
-const esc = t => String(t==null?'':t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function meld(t){ const m = $('#melding'); m.textContent = t; m.style.opacity = '1'; clearTimeout(m._t); m._t = setTimeout(() => m.style.opacity = '0', 2800); }
-let TOKEN = null;
-const api = (pad, body) => fetch(pad, {
-  method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, TOKEN ? { Authorization: 'Bearer ' + TOKEN } : {}),
-  body: JSON.stringify(body || {})
-}).then(async r => { const d = await r.json().catch(() => ({})); if (r.status === 401 && TOKEN) afgemeld(); if (!r.ok) throw new Error(d.error || 'Er ging iets mis.'); return d; });
-
-const CODE = 'RIJK';
-/* Altijd aangemeld op de werkvloer: de dienst blijft op dit toestel staan.
-   Verloopt de sessie, dan val je DIRECT terug op het inlogscherm; wisselen
-   van collega kan met de wissel-knop in de kop. */
-const SLEUTEL = 'rtg_werk_' + CODE.toLowerCase();
-function afgemeld(){
-  TOKEN = null;
-  try { localStorage.removeItem(SLEUTEL); } catch(e){}
-  const w = document.getElementById('wissel'); if (w) w.hidden = true;
-  $('#app').hidden = true; $('#login').hidden = false;
-}
-function wisselToon(){
-  let w = document.getElementById('wissel');
-  if (!w){
-    const h = document.querySelector('header');
-    if (!h) return;
-    w = document.createElement('button');
-    w.id = 'wissel'; w.textContent = 'Wissel';
-    w.style.cssText = 'background:none;border:1px solid rgba(255,255,255,0.10);border-radius:0;color:rgba(244,241,236,0.68);font:inherit;font-size:.8rem;padding:.35rem .7rem;cursor:pointer;margin-left:.4rem;';
-    w.addEventListener('click', () => { afgemeld(); meld('Afgemeld; kies wie je bent.'); });
-    h.appendChild(w);
-  }
-  w.hidden = false;
-}
-async function vulWie(){
-  try { const r = await api('/api/supplier/roster', { code: CODE });
-    $('#wie').innerHTML = (r.staff || []).map(m => '<option value="'+m.id+'">'+esc(m.name)+' ('+esc(m.role)+')</option>').join('') || '<option value="">Geen medewerkers</option>';
-  } catch(e){ $('#wie').innerHTML = '<option value="">Loket niet bereikbaar</option>'; }
-}
-vulWie();
-$('#loginGo').addEventListener('click', async () => {
-  const staffId = $('#wie').value, pin = $('#pin').value.trim();
-  if (!staffId || !pin){ meld('Kies wie je bent en vul je pincode in.'); return; }
-  try { const r = await api('/api/supplier/login', { code: CODE, staffId: Number(staffId), pin }); TOKEN = r.token; try { localStorage.setItem(SLEUTEL, TOKEN); } catch(e){}
-    $('#login').hidden = true; $('#app').hidden = false; wisselToon(); start();
-  } catch(e){ meld(e.message); }
-});
-
+/* Aanmelden, wisselen en Rahul: shared/loketdienst.js, gedeeld met het andere loket. */
+const { $, esc, api, meld, open } = RTGLoketdienst({ code: 'RIJK', leeg: 'Loket niet bereikbaar', start: () => start(),
+  ververs: () => { laadRegie(); toon(HUIDIG); }, suggesties: () => RSUG[HUIDIG] || RSUG.tos });
 const TABS = [['tos','Toeslagen'],['uit','Uitkeringen'],['bez','Bezwaren'],['sub','Subsidies'],['wm','Watermeldingen'],['kvk','Handelsregister'],['stem','Stemming'],['bek','Bekendmakingen'],['bieb','Bibliotheek']];
 let HUIDIG = 'tos';
 /* Meenemen (shared/uitvoer.js): dit loket houdt negen registers en toont er een
@@ -295,7 +252,6 @@ function start(){
   $('#tabs').innerHTML = TABS.map(([t,l]) => '<button class="tab" data-t="'+t+'">'+esc(l)+'</button>').join('');
   $('#tabs').querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => toon(b.dataset.t)));
   laadRegie(); toon('tos');
-  $('#rahulFab').hidden = false;
 }
 // Rahul, de AI-assistent van de rijksbalie (vraagt en doet met jouw medewerker-inlog)
 const BRIEF = 'Geef me een briefing met referenties';
@@ -309,18 +265,6 @@ const RSUG = {
   stem: ['Wat is de stand van de stemming?', 'Sluit de stemming'],
   bek: ['Stel een bekendmaking voor over de nieuwe tarieven']
 };
-function rahulVul(){
-  var lijst = RSUG[HUIDIG] || RSUG.tos, sug = $('#rahulSug'); sug.innerHTML = '';
-  lijst.forEach(function(s){ var b=document.createElement('button'); b.type='button'; b.textContent=s; b.addEventListener('click',function(){ rahulVraag(s); }); sug.appendChild(b); });
-}
-async function rahulVraag(q){
-  $('#rahulIn').value=''; $('#rahulUit').textContent='Rahul denkt na…';
-  try { const d = await api('/api/supplier/ai', { q }); $('#rahulUit').textContent = (d && (d.reply || d.error)) || 'Ik kwam er niet uit.'; const v=(d.goedkeuringen||[])[0]; if(v&&confirm('Controleer deze exacte actie:\n\n'+(v.samenvatting||v.pad)+'\n\nWilt u dit eenmalige voorstel uitvoeren?')){const b=await api('/api/supplier/doe/bevestig',{goedkeuringId:v.id,akkoord:true});if(b.ok){$('#rahulUit').textContent+=' Uitgevoerd na uw bevestiging.';laadRegie();toon(HUIDIG);}} else if (d && d.did){ laadRegie(); toon(HUIDIG); } }
-  catch(e){ $('#rahulUit').textContent = e.message; }
-}
-document.getElementById('rahulFab').addEventListener('click',function(){ $('#rahulSheet').hidden=false; this.hidden=true; rahulVul(); $('#rahulIn').focus(); if(!$('#rahulUit').textContent) $('#rahulUit').textContent='Vraag me om een briefing, of tik een suggestie. Ik lees mee met de openstaande zaken.'; });
-document.getElementById('rahulSluit').addEventListener('click',function(){ $('#rahulSheet').hidden=true; $('#rahulFab').hidden=false; });
-document.getElementById('rahulForm').addEventListener('submit',function(ev){ ev.preventDefault(); var q=$('#rahulIn').value.trim(); if(q) rahulVraag(q); });
 async function laadRegie(){
   let d; try { d = await api('/api/overheid/regie'); } catch(e){ return; }
   $('#kpis').innerHTML =
@@ -450,9 +394,7 @@ async function laadBekend(){
   $('#bekLijst').innerHTML = l.length ? l.map(b => '<div class="item"><h4>'+esc(b.titel)+'</h4><div class="meta">'+esc(b.tekst)+'</div><span class="status">'+esc(b.soort)+'</span></div>').join('') : '<div class="leeg">Nog geen bekendmakingen.</div>';
 }
 
-// de bewaarde dienst van dit toestel: meteen naar binnen, nooit onaangemeld blijven hangen
-try { TOKEN = localStorage.getItem(SLEUTEL); } catch(e){}
-if (TOKEN){ $('#login').hidden = true; $('#app').hidden = false; wisselToon(); start(); }
+open();
 </script>
 <script src="/shared/metgezel.js" defer></script>
 <script src="/shared/basis.js" defer></script>

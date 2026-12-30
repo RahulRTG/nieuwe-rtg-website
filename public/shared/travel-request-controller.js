@@ -19,12 +19,14 @@
   function aanvraagVoor(reis, invoer) {
     invoer = invoer || {};
     if (!reis || !reis.id) return null;
-    return {
+    var aanvraag = {
       tripId: reis.id,
       personen: Number(invoer.participants),
       vertrek: invoer.date || undefined,
       notitie: schoonNotitie(invoer.note)
     };
+    if (invoer.reisboekId) aanvraag.reisboekId = invoer.reisboekId;
+    return aanvraag;
   }
 
   function nieuweMatches(lijst, eerder, aanvraag) {
@@ -34,7 +36,8 @@
       return eerder.indexOf(a.ref) < 0 && a.tripId === aanvraag.tripId &&
         a.personen === aanvraag.personen &&
         (a.vertrek || '') === (aanvraag.vertrek || '') &&
-        (a.notitie || '') === aanvraag.notitie;
+        (a.notitie || '') === aanvraag.notitie &&
+        (a.voorbereiding && a.voorbereiding.id || '') === (aanvraag.reisboekId || '');
     });
   }
 
@@ -114,11 +117,13 @@
         meld('submitting');
         verzonden = true;
         antwoord = await opties.api('/api/reisbureau/boek', verstuurd);
+        if (!geldig()) return { ok: false, type: 'ignored', reason: 'session' };
         if (!antwoord || !antwoord.aanvraag || !antwoord.aanvraag.ref) throw new Error('Geen ontvangstbewijs');
         fase = 'received';
         meld('received');
         return { ok: true, type: 'received', application: antwoord.aanvraag, matched: false };
       } catch (e) {
+        if (!geldig()) return { ok: false, type: 'ignored', reason: 'session' };
         if (verzonden && (!e.status || e.status >= 500 || e.status === 409)) {
           fase = 'uncertain';
           meld('uncertain');
@@ -142,6 +147,7 @@
         var antwoord = await opties.api('/api/reisbureau/mijn');
         var lijst = antwoord && antwoord.aanvragen;
         if (!Array.isArray(lijst)) throw new Error('Ongeldig antwoord');
+        if (!geldig()) return { ok: false, type: 'ignored', reason: 'session' };
         var gevonden = nieuweMatches(lijst, eerder, verstuurd);
         if (gevonden.length === 1) {
           fase = 'received';
@@ -150,6 +156,7 @@
         }
         return { ok: false, type: 'unmatched' };
       } catch (e) {
+        if (!geldig()) return { ok: false, type: 'ignored', reason: 'session' };
         return { ok: false, type: 'check-failed', error: e };
       } finally {
         bezig = false;

@@ -91,7 +91,16 @@
     return uit;
   }
 
-  /* ------------------------------------------------------- de handelingen -- */
+  /* ------------------------------------------------------- de handelingen --
+     Opnieuw declareren verbreekt de binding van een knop die al in de Edge staat
+     (adaptief/register.js). Dus alleen bij een ander bestand of een andere
+     inhoud; meld() draait na elke tik, ook na de tik die het menu opent. */
+  var gedeclareerd = {};
+  function declareer(spec, f) {
+    var sleutel = JSON.stringify(spec), was = gedeclareerd[spec.id];
+    if (was && was.file === f && was.sleutel === sleutel && A.capability(spec.id) === was.cap) return;
+    gedeclareerd[spec.id] = { file: f, sleutel: sleutel, cap: A.declareer(spec) };
+  }
   function caps() {
     var f = nu(), b = B();
     if (!f || !b) return [];
@@ -102,7 +111,7 @@
         telefoon: ['balk', 'lade'], tablet: ['werkbalk', 'lade'], bureau: ['werkbalk'],
         doe: doe };
       if (extra && extra.verhinderd) spec.verhinderd = extra.verhinderd;
-      A.declareer(spec);
+      declareer(spec, f);
       uit.push({ id: id, staat: (extra && extra.staat) || {} });
     }
 

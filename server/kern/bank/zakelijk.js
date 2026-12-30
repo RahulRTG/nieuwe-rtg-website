@@ -11,7 +11,7 @@ const { LANDEN } = require('../fiscaal');
 const { magBij } = require('./eigendom');
 const { demoAan } = require('../demostand');
 module.exports = (ctx) => {
-  const { schoon, d, boekAsync, rekMeta, saldoVan, bodem, rekeningen, accounts, metIdem } = ctx;
+  const { schoon, d, boekAsync, rekMeta, saldoVan, bodem, accounts, metIdem } = ctx;
 
   const MAX_POSTEN = 5000;
 
@@ -67,12 +67,7 @@ module.exports = (ctx) => {
      lid-koppeling of rekening heeft, staat apart in `zonderRekening` -- het
      voorstel verzwijgt niemand. Dit stelt alleen voor; de run zelf loopt
      daarna door dezelfde batch-voorcontrole als elke bulkbetaling. */
-  function eersteBetaalRekening(codenaam) {
-    let beste = null;
-    for (const m of Object.values(rekeningen()))
-      if (m.codenaam === codenaam && m.soort === 'betaal' && !m.bevroren && (!beste || m.geopend < beste.geopend)) beste = m;
-    return beste;
-  }
+  const { eersteBetaalRekening } = ctx; // ./huis.js
 
   /* De IBAN's van het personeel van een zaak, als staffId -> IBAN. Dit is wat
      de bank WEL weet en de payroll niet: welk personeelslid aan welk RTG-lid

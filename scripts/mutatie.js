@@ -585,6 +585,12 @@ function draaiToets(bestand, env, wacht, forceer, logPrefix) {
    De tien andere staan nog open; dat is een geteld gat in TAKEN.md en geen
    vergeten hoekje. */
 const EIGEN_MODULE = new Map([
+  /* De widgettoetsen van #830 laden browsermodules als tekst in een VM of een kale
+     pagina en starten geen server, dus de liegpoort zegt niets over ze. */
+  ['widget-coordination-sources.test.js', ['public/shared/interface/modules/coordination.js']],
+  ['widget-edge-binding.e2e.js', ['public/shared/edge/blikveld.js', 'public/shared/interface/workspace-runtime.js']],
+  ['widget-native-close.e2e.js', ['public/shared/interface/workspace-runtime.js']],
+  ['widget-native-instances.e2e.js', ['public/shared/interface/workspace-runtime.js']],
   // Deze toetsen draaien hun onderwerp in een kindproces, met een eigen omgeving
   // en sleutelring. De heuristiek ziet dan geen module of alleen de liegpoort.
   ['haal.test.js', ['server/lib/haal.js']],
@@ -620,6 +626,10 @@ const EIGEN_MODULE = new Map([
   ['werkos-werkruimtegrens.test.js', ['server/bedrijf/deuren.js']],
   ['werkos-sessiegrens.test.js', ['server/bedrijf/praktijk-delen.js']],
   ['werkos-rollengrens.test.js', ['server/bedrijf/rollen.js']],
+  ['werkkeuzes.test.js', ['server/bedrijf/keuzes.js']],
+  /* De weergavekeuze leeft in de browser: een liegende API raakt haar niet. */
+  ['ds-weergave.e2e.js', ['public/ds/shell.js', 'public/ds/edge-voet.js']],
+  ['werkhandelingen.e2e.js', ['public/apps/werk/kiezers.js', 'public/apps/werk/antwoorden.js']],
   // Bouwt de keten zaak <- onderneming <- entiteit <- werkruimte langs de echte
   // routes en vraagt daarna wat de afdelingen van de zaak uit Werk OS zien. Het
   // onderwerp is de keten zelf: welke werkruimte voor welke zaak spreekt.
@@ -875,6 +885,11 @@ const EIGEN_MODULE = new Map([
   // De spraakpresentatie gebruikt een browserfixture, geen API-antwoord.
   // Muteren moet de werkelijk geladen bediening raken, niet de liegpoort.
   ['spraak-ds.e2e.js', ['public/shared/spraak.js']],
+  // Rahuls antwoord is hier nagespeeld; wat telt is of de bevestigknop verschijnt en niets doet.
+  ['rahul-een-ingang.e2e.js', ['public/shared/rahul-tab/approval.js']],
+  // De dialoog krijgt zijn API-functies van de toets, en de lezer draait in een vm-context.
+  ['blokkeerdialoog.e2e.js', ['public/shared/blokkeerdialoog.js']],
+  ['postlezer.test.js', ['public/shared/postlezer.js']],
   /* De grendel op een openbare Magnaat Test-installatie draait VOOR er ook maar
      een route bestaat: server/config.js weigert de start. Tien van de twaalf
      rijen doen daarom nooit een verzoek, en de twee die wel een proces starten
@@ -1584,6 +1599,15 @@ const EIGEN_MODULE = new Map([
    Elke reden noemt hoeveel mutaties er zijn geprobeerd, want een reden zonder
    poging is een vermoeden. */
 const GEEN_BRONMUTATIE = new Map([
+  /* Toetsen die een stuk schermbron als tekst knippen en uitvoeren. De motor
+     vindt daar geen bruikbare plek; op 29 december 2026 met de hand gemuteerd in een
+     aparte werkboom en teruggezet, en elke wijziging liet de toets zakken. */
+  ['widget-comm-bronsignaal.test.js', 'de bron staat in public/apps/comm.html; d.ok === true omkeren laat een toets zakken, /api/comm/wis uit de lijst halen ook'],
+  ['widget-notitie-bronsignaal.test.js', 'app-01.js is een deelbestand dat los niet ontleedt; b.ok === true omkeren laat 2 toetsen zakken, de sessiecontrole altijd waar maken 1'],
+  ['uitloggen-werksleutels.test.js', 'voert de uitlogfunctie uit het scherm uit tegen een nagemaakte opslag; ' +
+    'de bron is een rij sleutelnamen en geen operator raakt die. Met de hand driemaal raak: rtg_pda_token en ' +
+    'rtg_werk_sessie in de deelbron laten elk toets 1 zakken, rtg_pda_token in de bundel laat toets 2 zakken. Op 29 december 2026: ' +
+    'meldAf uit de uitlogfunctie laat toets 1 zakken, de afmeldregel uit server/opzet/lid-auth.js laat toets 3 zakken'],
   /* Het onderwerp is een shellscript, en de operatoren kennen alleen JavaScript. Op
      27 december 2026 met de hand gemuteerd en teruggezet. */
   ['livebeheer.test.js', 'scripts/docker/live.sh is een shellscript; ieder script toelaten bij `beheer` laat toets 2 zakken, de opdracht stop-app hernoemen laat 3 en 4 zakken'],

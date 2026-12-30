@@ -15,26 +15,21 @@
         !x.closest('dialog:not([open])') && (x.getClientRects().length > 0 || x.hasAttribute('data-rtg-edge-bar'));
     }).map(function (x) {
       return { id: x.getAttribute('data-ds-actie-id') || x.id || '',
-        /* Een pictogramknop heeft soms bewust geen zichtbare tekst. Dezelfde
-           toegankelijke naam die de knop zelf bezit is dan ook de naam in de
-           Edge. Zonder deze stap verschenen Vorige en Volgende als losse
-           tekens en waren ze vanuit de universele bediening niet vindbaar. */
+        // Gebruik ook de toegankelijke naam van pictogramknoppen.
         label: x.getAttribute('data-ds-actie') || x.getAttribute('aria-label') || x.textContent.trim(),
         doe: function () { x.click(); } };
     });
-    /* Een open wereldwerkblad blijft eigenaar van zijn levende formulier en
-       listeners. Het framecontract geeft uitsluitend de expliciet
-       gedeclareerde acties door; de Edge kopieert geen domeinlogica. */
+    /* Een open wereldwerkblad houdt zijn eigen formulier en listeners; het
+       framecontract geeft alleen de gedeclareerde acties door. */
     if (w.RTGDesktopFrame && typeof w.RTGDesktopFrame.actions === 'function') {
       acties = acties.concat(w.RTGDesktopFrame.actions());
     }
+    if (typeof R.edgeContext === 'function') acties = R.edgeContext(acties);
     return voegAppmenuActiesToe(acties, 'functies');
   }
 
-  /* Appmenu ontdekt de actuele handelingen en bezit hun uitvoeringscontract.
-     De Edge maakt daarvan alleen een presentatie-adapter; zo blijven
-     appknoppen, springpunten en expliciet geregistreerde acties exact dezelfde
-     functies uitvoeren en ontstaat er geen tweede actieregister. */
+  /* Appmenu ontdekt de actuele handelingen en voert ze uit. De Edge maakt daarvan
+     alleen een presentatie: dezelfde functies, geen tweede actieregister. */
   function appmenuActie(item) {
     return { id: item.id || item.capability || '', label: item.label, doe: function () {
       if (typeof item.doe === 'function') return item.doe();
@@ -59,6 +54,7 @@
   }
   function systeemActies() {
     var acties = [];
+    if (R.weergave && R.weergave.open) acties.push({ label: 'Weergave', doe: R.weergave.open });
     if (w.RTGSprong && typeof w.RTGSprong.open === 'function') {
       acties.push({ label: 'Alle functies', doe: function () { w.RTGSprong.open(); } });
     }
@@ -71,7 +67,6 @@
     return voegAppmenuActiesToe(acties, 'systeemfuncties');
   }
 
-  /* Ook voor /ds/edge-context.js. */
   D.schermActies = schermActies;
 
   E.registreer('navigatie', function () {
@@ -98,10 +93,7 @@
     }));
   });
 
-  /* Een scherm met Rahul Command behoudt zijn bestaande eigenaar, context,
-     historie en goedkeuringsweg. De Edge opent die bediening via haar
-     publieke hook; hij kiest daar geen eigen actor of tweede transport.
-     Schermen zonder die bediening houden hun bestaande ledenvraagweg. */
+  /* Bestaande Command-eigenaar eerst; anders de ledenvraagweg. */
   function vraagRahul(q, bron) {
     if (w.RTGMetgezel && typeof w.RTGMetgezel.rahul === 'function') {
       function nietGeopend() {
@@ -124,17 +116,27 @@
       f.appendChild(D.lijst([{ label: 'Inloggen', href: '/apps/app.html' }]));
       return D.openBlad('Rahul', bron, f);
     }
+    var vak = el('div'); vak.appendChild(uit);
     uit.textContent = 'Rahul denkt mee...';
-    D.openBlad('Rahul', bron, uit);
-    fetch('/api/fluister', {
+    D.openBlad('Rahul', bron, vak);
+    var Z = w.RTGEdgeRahulzicht, z = Z && Z.lees(w);
+    function vraag() { fetch('/api/fluister', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t },
-      /* Wat het scherm aanwijst (EDGE.md par. 14.4): alleen als het scherm het
-         blikveld laadt, en dan alleen soort en id; de server zoekt zelf op. */
-      body: JSON.stringify(w.RTGEdgeBlikveld ? { q: q, context: w.RTGEdgeBlikveld.voorRahul() } : { q: q })
+      body: JSON.stringify(z ? { q: q, context: z.context } : w.RTGEdgeBlikveld ? { q: q, context: w.RTGEdgeBlikveld.voorRahul() } : { q: q })
     }).then(function (r) { return r.json().catch(function () { return {}; }); })
-      .then(function (data) { uit.textContent = (data && (data.antwoord || data.reply || data.error)) || 'Ik kwam er niet uit.'; })
-      .catch(function () { uit.textContent = 'Even geen verbinding; probeer het zo weer.'; });
+      .then(function (data) {
+        if (R.token() !== t || !uit.isConnected) return;
+        if (z && JSON.stringify(z.context.verwijzingen) !== JSON.stringify((Z.lees(w) || { context: {} }).context.verwijzingen)) {
+          uit.textContent = 'Uw selectie is veranderd. Vraag opnieuw bij het juiste werkstuk.'; return;
+        }
+        uit.textContent = (data && (data.antwoord || data.reply || data.error)) || 'Ik kwam er niet uit.';
+        if (w.RTGEdgeConcepthost) w.RTGEdgeConcepthost.toon(data, vak, t);
+      })
+      .catch(function () { uit.textContent = 'Even geen verbinding; probeer het zo weer.'; }); }
+    /* Naar de actie zelf: shared/rahul-tab/brengen.js. */
+    var B = w.RTGRahulBrengen;
+    if (B) B.bij(w, q, uit, D.lijst).then(function (weg) { if (!weg) vraag(); }); else vraag();
   }
   function veldMetStuur(balk, label, max, bij) {
     var veld = el('input', 'ds-edge__veld', { type: 'text', maxlength: String(max), autocomplete: 'off', 'aria-label': label, placeholder: label });
@@ -166,7 +168,7 @@
     setTimeout(function () { veld.focus(); }, 0);
   });
 
-  /* Objectacties: een scherm geeft het object en zijn handelingen mee. */
+  /* Objectacties blijven van het scherm. */
   E.registreer('object', function (opties) {
     opties = opties || {};
     var balk = D.balk();

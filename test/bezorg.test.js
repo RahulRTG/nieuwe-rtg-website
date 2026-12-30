@@ -49,7 +49,8 @@ test('assortiment: manager zet producten en de dienst aan; leeg mag de dienst ni
   assert.equal((await api('/api/supplier/bezorg/product', { name: 'Paella om mee te nemen', price: 24 }, pdaToken)).status, 403);
   const p1 = await json(await api('/api/supplier/bezorg/product', { name: 'Paella om mee te nemen', desc: 'Voor 2 personen', price: 24 }, managerToken));
   assert.equal(p1.producten.length, 1);
-  await api('/api/supplier/bezorg/product', { name: 'Sangria-pakket', price: 18 }, managerToken);
+  // geen alcohol in dit pakket: het lid in deze test heeft geen geverifieerde leeftijd (zie de laatste test)
+  await api('/api/supplier/bezorg/product', { name: 'Tapas-pakket', price: 18 }, managerToken);
   const zet = await json(await api('/api/supplier/bezorg/instellingen', { aan: true, ophalen: true, bezorgen: true }, managerToken));
   assert.equal(zet.bezorg.aan, true);
 });
@@ -138,4 +139,41 @@ test('grenzen: een hotel heeft geen bezorgdienst en een vreemde bezorger meldt a
   const man = roster.staff.find(x => x.role === 'manager');
   const hotelToken = (await json(await api('/api/supplier/login', { code: 'HOSHI', staffId: man.id, pin: '1234' }))).token;
   assert.equal((await api('/api/supplier/bezorg/product', { name: 'X', price: 5 }, hotelToken)).status, 409, 'hotels hebben eigen kanalen');
+});
+
+/* ---- 29 december 2026: dezelfde grenzen als de gewone bestelling ---- */
+test('de bezorgdienst toetst leeftijd, allergie en of de zaak open is, net als de gewone bestelling', async () => {
+  const product = async (lijf) => (await json(await api('/api/supplier/bezorg/product', lijf, managerToken))).producten.find(p => p.name === lijf.name);
+  const wijn = await product({ name: 'Huiswijn rood', price: 16, alcohol: true });
+  const nul = await product({ name: 'Bier 0,0%', price: 4, alcohol: false });
+  const vis = await product({ name: 'Zeebaars uit de oven', price: 22, allergens: 'Vis, Selderij' });
+  assert.equal(wijn.alcohol, true);
+  assert.deepEqual(vis.allergens, ['vis', 'selderij'], 'de zaak geeft de allergenen op');
+  const bestel = (items, extra) => api('/api/bezorg/bestel', Object.assign({ supplierCode: 'KIKUNOI', levering: 'ophalen', items }, extra), lidToken);
+
+  // dit lid heeft geen door RTG geverifieerde leeftijd: de standaard is "onder de 18"
+  const metWijn = await bestel([{ id: wijn.id, qty: 1 }]);
+  // ZAKT OP: zonder alcoholWeigering() in routes/member/kopen/bezorg.js is dit 200
+  assert.equal(metWijn.status, 403, 'alcohol aan huis zonder geverifieerde leeftijd kan niet');
+  assert.match((await json(metWijn)).error, /onder de 18/);
+  assert.equal((await bestel([{ id: nul.id, qty: 1 }])).status, 200, 'wat de zaak als alcoholvrij indeelt, kan gewoon');
+  // een product van VOOR de indeling: het vangnet leest de naam
+  const sangria = await product({ name: 'Sangria-pakket', price: 18 });
+  assert.equal(sangria.alcohol, undefined, 'dit product is nooit ingedeeld');
+  assert.equal((await bestel([{ id: sangria.id, qty: 1 }])).status, 403, 'niet ingedeeld en het heet sangria: bij twijfel niet');
+
+  // het allergieprofiel van het lid
+  assert.equal((await api('/api/zorgprofiel/zet', { allergenen: ['vis'], delen: true }, lidToken)).status, 200);
+  const botst = await bestel([{ id: vis.id, qty: 1 }]);
+  assert.equal(botst.status, 409, 'vis op het bord van iemand met een visallergie vraagt een bewuste keuze');
+  assert.equal((await json(botst)).allergieBotsing[0].allergenen[0], 'vis');
+  const bewust = await bestel([{ id: vis.id, qty: 1 }], { allergieAkkoord: true });
+  assert.equal(bewust.status, 200);
+  assert.equal((await json(bewust)).order.allergieAkkoord, true, 'en de keuken ziet dat het lid bewust doorzette');
+
+  // de zaak zet zijn bestellingen dicht
+  assert.equal((await api('/api/supplier/settings', { ordersOpen: false }, managerToken)).status, 200);
+  assert.equal((await bestel([{ id: nul.id, qty: 1 }])).status, 409, 'dicht is dicht, ook langs de bezorgdienst');
+  await api('/api/supplier/settings', { ordersOpen: true }, managerToken);
+  assert.equal((await bestel([{ id: nul.id, qty: 1 }])).status, 200);
 });

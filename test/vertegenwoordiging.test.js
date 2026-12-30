@@ -241,3 +241,19 @@ test('18. CAR-05: de laag sorteert mensen nergens op een getal', async () => {
     }
   }
 });
+
+test('de stapels van het jeugdbestuur lezen alleen: er verandert niets in de opslag', () => {
+  const db = { data: {} }; let saves = 0;
+  const V = maakVertegenwoordiging({ db, save: () => { saves++; }, bijeen: async (f) => f(), inBundel: () => true, crypto,
+    codenaamVan: (k) => 'Code ' + k });
+  assert.deepEqual(V.voogdijOpen(), { ok: true, open: [] });
+  assert.deepEqual(db.data, {}, 'een blik maakt geen lege collectie aan');
+  db.data.vertegenwoordigingen = { 'lid:kind': { machtigingen: [], log: [], grens: null,
+    voogd: { key: 'ouder', stand: 'aanvaard', at: '2026-01-01', aanvaardAt: '2026-01-02' } } };
+  const voor = structuredClone(db.data);
+  assert.deepEqual(V.voogdijOpen(), V.voogdijOpen());
+  assert.deepEqual(V.voogdijOpen().open, [{ client: 'Code kind', voogd: 'Code ouder', gevraagdAt: '2026-01-01', aanvaardAt: '2026-01-02' }]);
+  assert.deepEqual(V.mijn('ouder').voogdVoor, [{ client: 'Code kind', stand: 'aanvaard', at: '2026-01-01', teTekenen: [] }]);
+  assert.deepEqual(db.data, voor);
+  assert.equal(saves, 0);
+});

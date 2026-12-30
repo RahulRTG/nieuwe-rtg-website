@@ -32,6 +32,17 @@ test.before(async () => {
 });
 test.after(() => stop(srv && srv.child));
 
+/* Een bezorging bestaat alleen uit stukken die de winkel voor dit lid apart
+   heeft gelegd; prijs en voorraad komen daar vandaan (29 december 2026). Dit
+   hulpje maakt een artikel met de gevraagde prijs en legt het apart. */
+const post = (pad, body, token) => api(base, pad, body, token);
+const aanvraag = (body, token) => require('./lib/modebetaal')(post, body, token);
+let legApartFn;
+const legApart = (naam, prijs) => (legApartFn || (legApartFn = require('./lib/modeapart')({
+  post: (pad, body, token) => api(base, pad, body, token), winkelToken: winkel, lidToken: lid })))(naam, prijs);
+const voorraadVan = async vsku => (await api(base, '/api/supplier/retail', {}, winkel)).body.retail.artikelen
+  .flatMap(a => a.varianten).find(v => v.vsku === vsku).voorraad;
+
 test('1. de winkel heeft de bezorgdienst aan (demo) en kan hem instellen', async () => {
   const st = await api(base, '/api/supplier/mode/bezorg/setup', { aan: true, kosten: 6.5, gratisVanaf: 150, waardegrensId: 250 }, winkel);
   assert.equal(st.status, 200);
@@ -39,9 +50,11 @@ test('1. de winkel heeft de bezorgdienst aan (demo) en kan hem instellen', async
 });
 
 test('2. een lid laat bezorgen en krijgt een bezorgcode; onder de drempel kost het geld', async () => {
-  const r = await api(base, '/api/mode/bezorg/aanvraag', { supplierCode: 'MAISON', adres: ADRES,
-    items: [{ naam: 'Linnen jurk', maat: 'M', kleur: 'ecru', prijs: 80, aantal: 1 }] }, lid);
-  assert.equal(r.status, 200);
+  const stuk = await legApart('Linnen jurk', 80);
+  const r = await aanvraag({ supplierCode: 'MAISON', adres: ADRES,
+    items: [{ apartId: stuk.apartId }] }, lid);
+  assert.equal(r.status, 200, JSON.stringify(r.body).slice(0, 200));
+  assert.equal(r.body.bezorging.waarde, 80, 'de waarde is de prijs van het artikel');
   assert.equal(r.body.bezorging.bezorgcode, undefined, 'de aanvraag zelf draagt geen code');
   const c = await api(base, '/api/mode/bezorg/code', { ref: r.body.bezorging.ref }, lid);
   assert.match(String(c.body.bezorgcode), /^\d{4}$/, 'een 4-cijferige bezorgcode, eenmalig getoond');
@@ -50,15 +63,37 @@ test('2. een lid laat bezorgen en krijgt een bezorgcode; onder de drempel kost h
 });
 
 test('3. gratis bezorgen boven de drempel', async () => {
-  const r = await api(base, '/api/mode/bezorg/aanvraag', { supplierCode: 'MAISON', adres: ADRES,
-    items: [{ naam: 'Wollen jas', prijs: 200, aantal: 1 }] }, lid);
+  const stuk = await legApart('Wollen jas', 200);
+  const r = await aanvraag({ supplierCode: 'MAISON', adres: ADRES,
+    items: [{ apartId: stuk.apartId }] }, lid);
   assert.equal(r.body.bezorging.kosten, 0, 'boven € 150 is bezorgen gratis');
 });
 
 test('4. dure levering vereist een geverifieerd account (ID aan de deur)', async () => {
-  const r = await api(base, '/api/mode/bezorg/aanvraag', { supplierCode: 'MAISON', adres: ADRES,
-    items: [{ naam: 'Designer tas', prijs: 900, aantal: 1 }] }, lid);
+  const stuk = await legApart('Designer tas', 900);
+  const r = await aanvraag({ supplierCode: 'MAISON', adres: ADRES,
+    items: [{ apartId: stuk.apartId }] }, lid);
   assert.equal(r.status, 403, 'boven de waardegrens is een geverifieerd account nodig');
+  /* DE PRIJS KOMT NIET UIT DE BROWSER. Hetzelfde stuk met "prijs: 1" erbij ging
+     er vroeger wel door: de waarde zakte onder de grens en de ID-controle
+     verviel. ZAKT OP: als aanvraag() weer `it.prijs` uit het verzoek leest. */
+  const nep = await aanvraag({ supplierCode: 'MAISON', adres: ADRES,
+    items: [{ apartId: stuk.apartId, naam: 'Designer tas', prijs: 1, aantal: 1 }] }, lid);
+  assert.equal(nep.status, 403, 'een eigen prijs in het verzoek verandert de waarde niet');
+});
+
+test('4b. alleen wat apart ligt kan bezorgd worden, en een stuk maar een keer', async () => {
+  const los = await aanvraag({ supplierCode: 'MAISON', adres: ADRES,
+    items: [{ naam: 'Horloge', prijs: 1, aantal: 1 }] }, lid);
+  assert.equal(los.status, 400, 'een vrij ingevuld artikel bestaat niet');
+  const vreemd = await aanvraag({ supplierCode: 'MAISON', adres: ADRES,
+    items: [{ apartId: 'bestaat-niet' }] }, lid);
+  assert.equal(vreemd.status, 409);
+  const stuk = await legApart('Zomerjurk', 60);
+  const body = { supplierCode: 'MAISON', adres: ADRES, items: [{ apartId: stuk.apartId }] };
+  assert.equal((await aanvraag(body, lid)).status, 200);
+  // ZAKT OP: zonder de bezorgRef-grendel (dubbele klik = twee koeriers voor een stuk)
+  assert.equal((await aanvraag(body, lid)).status, 409, 'hetzelfde stuk gaat niet twee keer op pad');
 });
 
 test('5. de koerier krijgt de kortste route en neemt een bezorging aan', async () => {
@@ -92,12 +127,75 @@ test('6. veilig afronden: verkeerde bezorgcode faalt, juiste code levert af', as
 });
 
 test('7. retour aan de deur (past niet)', async () => {
-  const nieuw = await api(base, '/api/mode/bezorg/aanvraag', { supplierCode: 'MAISON', adres: ADRES,
-    items: [{ naam: 'Zijden blouse', prijs: 90, aantal: 1 }] }, lid);
+  const stuk = await legApart('Zijden blouse', 90);
+  const voor = await voorraadVan(stuk.vsku);
+  const nieuw = await aanvraag({ supplierCode: 'MAISON', adres: ADRES,
+    items: [{ apartId: stuk.apartId }] }, lid);
   const ref = nieuw.body.bezorging.ref;
   await api(base, '/api/supplier/mode/bezorg/neem', { ref }, winkel);
   const r = await api(base, '/api/supplier/mode/bezorg/retour', { ref, reden: 'Past niet' }, winkel);
   assert.equal(r.status, 200);
   const mijn = await api(base, '/api/mode/bezorg/mijn', {}, lid);
   assert.equal(mijn.body.bezorgingen.find(x => x.ref === ref).status, 'retour');
+  // ZAKT OP: zonder de voorraadregel in retour() blijft het stuk voor altijd weg
+  assert.equal(await voorraadVan(stuk.vsku), voor + 1, 'het retourstuk staat weer in de verkoop');
+  const apart = (await api(base, '/api/retail/mijn', {}, lid)).body.apart;
+  assert.ok(!apart.some(a => a.id === stuk.apartId), 'en ligt niet meer apart');
+});
+
+/* ---- vooraf betalen via RTG Pay (besluit eigenaar, 29 december 2026) ---- */
+const saldoLid = async () => (await post('/api/pay/overzicht', {}, lid)).body.saldo;
+const saldoWinkel = async () => (await post('/api/supplier/pay/overzicht', {}, winkel)).body.saldo;
+const bord = async ref => { const b = (await post('/api/supplier/mode/bezorg/overzicht', {}, winkel)).body;
+  return [...b.open, ...b.afgerond].find(x => x.ref === ref); };
+
+test('8. zonder bevestigd bedrag geen betaling en geen bezorging', async () => {
+  const stuk = await legApart('Vest', 70);
+  const body = { supplierCode: 'MAISON', adres: ADRES, items: [{ apartId: stuk.apartId }] };
+  const voor = await saldoWinkel(), open = (await post('/api/supplier/mode/bezorg/overzicht', {}, winkel)).body.open.length;
+  const r = await post('/api/mode/bezorg/aanvraag', body, lid);
+  assert.equal(r.status, 409); assert.equal(r.body.code, 'BEVESTIG_BEDRAG'); assert.equal(r.body.totaal, 76.5);
+  // ZAKT OP: zonder de vergelijking in teller.toets() betaalt het lid een bedrag dat hij niet zag
+  assert.equal((await post('/api/mode/bezorg/aanvraag', { ...body, totaal: 1 }, lid)).status, 409);
+  assert.equal(await saldoWinkel(), voor);
+  assert.equal((await post('/api/supplier/mode/bezorg/overzicht', {}, winkel)).body.open.length, open);
+});
+
+test('9. het lid betaalt vooraf, en een retour geeft precies dat bedrag een keer terug', async () => {
+  const stuk = await legApart('Rok', 90);
+  const winkelVoor = await saldoWinkel();
+  const r = await aanvraag({ supplierCode: 'MAISON', adres: ADRES, items: [{ apartId: stuk.apartId }] }, lid);
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal(r.body.bezorging.betaald, true);
+  assert.equal(await saldoWinkel() - winkelVoor, 9650, 'stuk en bezorgkosten staan bij de winkel');
+  const lidNa = await saldoLid(), ref = r.body.bezorging.ref;
+  const twee = await Promise.all([1, 2].map(() => post('/api/supplier/mode/bezorg/retour', { ref, reden: 'Past niet' }, winkel)));
+  assert.deepEqual(twee.map(x => x.status).sort(), [200, 409]);
+  assert.equal(twee.find(x => x.status === 200).body.terugCenten, 9650);
+  assert.equal(await saldoWinkel(), winkelVoor);
+  assert.equal(await saldoLid() - lidNa, 9650);
+});
+
+test('10. twee tikken tegelijk betalen een keer', async () => {
+  const stuk = await legApart('Broek', 55);
+  const voor = await saldoWinkel();
+  const body = { supplierCode: 'MAISON', adres: ADRES, items: [{ apartId: stuk.apartId }], totaal: 61.5 };
+  const uit = await Promise.all([1, 2].map(() => post('/api/mode/bezorg/aanvraag', body, lid)));
+  assert.ok(uit.some(x => x.status === 200), JSON.stringify(uit.map(x => x.body)));
+  assert.equal(await saldoWinkel() - voor, 6150);
+  assert.equal(new Set(uit.filter(x => x.status === 200).map(x => x.body.bezorging.ref)).size, 1);
+});
+
+test('11. na de overhandiging krijgt het lid een factuur van het stuk en de bezorging', async () => {
+  const stuk = await legApart('Overhemd', 65);
+  const ref = (await aanvraag({ supplierCode: 'MAISON', adres: ADRES, items: [{ apartId: stuk.apartId }] }, lid)).body.bezorging.ref;
+  const facturen = async () => ((await post('/api/facturen/mijn', {}, lid)).body.facturen || []).filter(f => f.ref === ref);
+  assert.equal((await facturen()).length, 0, 'tot de overhandiging kan het stuk nog terug');
+  await post('/api/supplier/mode/bezorg/neem', { ref }, winkel);
+  const code = (await post('/api/mode/bezorg/code', { ref }, lid)).body.bezorgcode;
+  assert.equal((await post('/api/supplier/mode/bezorg/overhandig', { ref, bezorgcode: code }, winkel)).status, 200);
+  let f = []; for (let i = 0; i < 40 && !f.length; i++) f = await facturen();
+  assert.equal(f.length, 1); assert.equal(f[0].totaal, 71.5);
+  assert.equal((await bord(ref)).status, 'afgeleverd');
+  assert.equal((await post('/api/supplier/mode/bezorg/retour', { ref }, winkel)).status, 409);
 });

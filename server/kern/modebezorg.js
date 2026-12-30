@@ -19,7 +19,7 @@
 const KETEN = { aangevraagd: 'klaargezet', klaargezet: 'onderweg', onderweg: 'afgeleverd' };
 const KLAAR = { afgeleverd: true, retour: true, geannuleerd: true };
 
-function maakModebezorg({ db, save, crypto, bewerkCollectie, dataDir, findSupplier, accounts, notify, notifySupplier, sseToCustomer, sseToSupplier, sseToOffice, haversine, etaMinutes, leesUploadDataUrl }) {
+function maakModebezorg({ db, save, crypto, bewerkCollectie, dataDir, findSupplier, accounts, notify, notifySupplier, sseToCustomer, sseToSupplier, sseToOffice, haversine, etaMinutes, leesUploadDataUrl, payVan, facturatieVan }) {
   const id = (p) => (p || 'MB') + crypto.randomBytes(4).toString('hex').toUpperCase();
   const nu = () => new Date().toISOString();
   // de bezorgcode: kort, gebonden, geremd en hash-only (./modebezorg/bezorgcode.js)
@@ -36,6 +36,9 @@ function maakModebezorg({ db, save, crypto, bewerkCollectie, dataDir, findSuppli
      gebruikt. */
   const ctx = { db, save, crypto, findSupplier, accounts, notify, notifySupplier, sseToCustomer, sseToSupplier, sseToOffice, haversine, etaMinutes, leesUploadDataUrl,
     KETEN, KLAAR, id, nu, bezorgcode, houderVan, schoon, getal, lijst };
+  // wat er voor leden apart ligt; winkel, koerier en betaling lezen dezelfde lijst
+  ctx.apartLijst = () => (Array.isArray(db.data.retailApart) ? db.data.retailApart : []);
+  ctx.betaling = require('./modebezorg/betaling')({ save, nu, lijst, zetLijst: l => { db.data.modeBezorg = l; }, apartLijst: ctx.apartLijst, payVan, facturatieVan });
   const deelWinkel = require('./modebezorg/winkel')(ctx);
   Object.assign(ctx, deelWinkel);
   const deelKoerier = require('./modebezorg/koerier')(ctx);
@@ -51,7 +54,8 @@ function maakModebezorg({ db, save, crypto, bewerkCollectie, dataDir, findSuppli
     let n = 0;
     for (const b of key ? lijst() : []) {
       if (!b || b.key !== key) continue;
-      b.loc = null; b.gps = null; b.key = null; b.codenaam = '(verwijderd)';
+      b.loc = null; b.gps = null; b.key = null; b.codenaam = '(verwijderd)'; if (b.betaling) b.betaling.codenaam = null;
+      if (b.status === ctx.betaling.OPEN) b.status = 'geannuleerd';
       if (KLAAR[b.status]) b.adres = null;
       n++;
     }

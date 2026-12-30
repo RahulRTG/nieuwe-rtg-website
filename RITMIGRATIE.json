@@ -1,5 +1,5 @@
 {
-  "stempel": "2026-12-27",
+  "stempel": "2026-12-30",
   "uitleg": "Per lezer van db.data.rides: wat hij eruit haalt en of de opdrachtwereld dat kan leveren. Geschreven vóór de migratie, zodat die niet wordt geraden. Zie MAATSTAF.md par. 7.5.",
   "blokkade": {
     "stand": "opgeheven",
@@ -53,7 +53,7 @@
       },
       {
         "bestand": "server/kern/ghost.js",
-        "treffers": 1,
+        "treffers": 2,
         "wat": "ritten in de ghost-weergave (de chauffeurskant zonder eigen account)",
         "naOmzetting": "na het besluit; deze leest alleen en heeft geen eigen standenlogica"
       },
@@ -77,7 +77,7 @@
       },
       {
         "bestand": "server/routes/supplier/vervoer.js",
-        "treffers": 6,
+        "treffers": 5,
         "wat": "status zetten, toewijzen, voorstellen, en de historie van een vervoerder",
         "naOmzetting": "de drie schrijfroutes zetten nu al door naar de opdracht; de leesroutes na het besluit"
       }

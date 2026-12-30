@@ -60,16 +60,36 @@ module.exports = (ctx) => {
      stap van dispatchWijsToe zet o.vervoerder). Opdrachten uit een andere stad
      blijven buiten beeld -- anders staat een planner in Haarlem naar ritten in
      Ibiza te kijken. */
+  /* Een rit die nog van niemand is: de rit zelf, niet de mens erachter. Wie
+     hij is, voor welk bedrijf, op welke kostenplaats en wat hij erbij schreef,
+     hoort bij de vervoerder die de rit aanneemt -- niet bij iedereen die kijkt. */
+  const MARKT_DICHT = ['reizigerCodenaam', 'organisatie', 'medewerker', 'goedkeuring', 'kostenplaats', 'geboektDoor', 'notitie', 'betaler'];
+  function marktBeeld(o) {
+    const b = opdrachtBeeld(o);
+    for (const veld of MARKT_DICHT) b[veld] = null;
+    b.opDeMarkt = true;
+    return b;
+  }
   function dispatchBeeld(vervoerder, waar = {}) {
     const eigen = opdrachtenVanVervoerder(vervoerder);
     const zaak = (opslag.vreemd.leveranciers() || []).find(s => s.code === vervoerder);
     const stad = (waar && waar.stad) || (zaak && zaak.city) || null;
-    const markt = opdrachtenOpen().filter(o => !o.vervoerder &&
+    /* DE MARKT IS VOOR WIE KAN RIJDEN. Deze route hangt achter de gewone
+       zaak-inlog, dus elk restaurant, elke winkel en elk hotel vroeg het bord
+       op en zag de vrije ritten van zijn stad: waar een lid wordt opgehaald,
+       waar hij heen gaat, wanneer, onder welke codenaam en voor welk bedrijf.
+       Rijden kan een vervoersbedrijf (`rides`), ook als het zijn wagens hier nog
+       niet invoerde, of elke zaak met een eigen vloot. Een uitje of festival heeft
+       `rides` voor zijn pendel en is geen vervoerder. Wie de rit kan oppakken,
+       ziet tot het toewijzen alleen wat nodig is om te beslissen (marktBeeld). */
+    const kanRijden = assetsVan(vervoerder).length > 0 ||
+      (!!zaak && !['activiteit', 'events'].includes(zaak.type) && db.capsVan(zaak).includes('rides'));
+    const markt = !kanRijden ? [] : opdrachtenOpen().filter(o => !o.vervoerder &&
       ['aangevraagd', 'geprijsd', 'aangeboden'].includes(o.status) &&
       (!o.stad || !stad || o.stad === stad));
     const opdrachten = eigen;
     // ook een rit MET vervoerder verdwijnt van het bord zolang hij op akkoord wacht
-    const open = eigen.filter(o => ['aangevraagd', 'geprijsd', 'aangeboden'].includes(o.status) && !wachtOpAkkoord(o)).concat(markt);
+    const open = eigen.filter(o => ['aangevraagd', 'geprijsd', 'aangeboden'].includes(o.status) && !wachtOpAkkoord(o));
     const lopend = opdrachten.filter(o => ['geaccepteerd', 'onderweg', 'aangekomen', 'ingestapt', 'rijdt', 'incident', 'vervangend-voertuig'].includes(o.status));
     const klaar = opdrachten.filter(o => ['voltooid', 'afgerekend'].includes(o.status)).slice(0, 25);
     const vloot = assetsVan(vervoerder).map(a => assetBeeld(a, waar));
@@ -78,7 +98,7 @@ module.exports = (ctx) => {
       inzetbaar: vloot.filter(a => a.inzetbaar).length,
       papierenLet: vloot.filter(a => !a.inzetbaar || (a.bijnaOp || []).length)
         .map(a => ({ id: a.id, naam: a.naam, redenen: a.redenen, bijnaOp: a.bijnaOp })),
-      open: open.map(o => opdrachtBeeld(o)),
+      open: open.map(o => opdrachtBeeld(o)).concat(markt.map(marktBeeld)),
       lopend: lopend.map(o => Object.assign(opdrachtBeeld(o), { positie: o.positie || null })),
       klaar: klaar.map(o => opdrachtBeeld(o)) };
   }

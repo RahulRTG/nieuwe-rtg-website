@@ -117,7 +117,7 @@
   },
   "eindpunten": {
     "betekenis": "hier spreekt een protocol zelf de sleutel af; welk algoritme dat wordt, staat meestal niet in de bron",
-    "bestanden": 53,
+    "bestanden": 52,
     "regels": {
       "TLS (rol niet opgelost)": 2,
       "TLS door certbot": 5,
@@ -127,7 +127,7 @@
       "TLS-client": 27,
       "TLS-server": 6,
       "Web Push": 2,
-      "WebAuthn": 9,
+      "WebAuthn": 6,
       "WebRTC": 17
     }
   },
@@ -708,12 +708,6 @@
         "public/apps/app-main.js": {
           "WebAuthn": 2
         },
-        "public/apps/passkeys.html": {
-          "WebAuthn": 2
-        },
-        "public/apps/rtgid.html": {
-          "WebAuthn": 2
-        },
         "public/shared/accountdeur.js": {
           "WebAuthn": 1
         },
@@ -721,6 +715,9 @@
           "WebAuthn": 1
         },
         "public/shared/passkey.js": {
+          "WebAuthn": 1
+        },
+        "public/shared/passkeymaak.js": {
           "WebAuthn": 1
         },
         "server/webauthn/cbor.js": {

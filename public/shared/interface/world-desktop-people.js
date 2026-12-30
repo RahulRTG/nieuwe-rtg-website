@@ -8,9 +8,9 @@
       capabilities: ['messages.read', 'messages.open', 'workspace.layout'], services: ['kern-comm', 'tg-account'],
       actions: ['desktop.layout.read', 'desktop.layout.save'], permissions: [], maturity: 'L3'
     }, function (ctx) {
-      var root, state = 'loading', rows = [], pending = false, loaded = false;
+      var root, state = 'loading', rows = [], pending = false, loaded = false, queued = false, destroyed = false, revision = 0;
       var abort = new AbortController();
-      function changed(e) { if (e.detail && e.detail.id === 'comm') load(); }
+      function changed(e) { if (!family && e.detail && e.detail.id === 'comm') load(); }
       d.addEventListener('rtg-widget-changed', changed);
       function link(text, url, title) {
         var destinationLink = document.createElement('a'); destinationLink.className = 'wd-person'; destinationLink.textContent = text; destinationLink.href = url;
@@ -40,17 +40,33 @@
         if (world === 'foundation') root.appendChild(UI.copy(UI.el('p', 'wd-muted'), 'free'));
       }
       function load() {
-        if (pending || !root) return; pending = true; state = 'loading'; rows = []; draw();
-        var request = family ? ctx.services.familyRequest('/api/rtf/social/connections', {}) : ctx.request('/api/comm/inbox', {}, { signal: abort.signal });
-        request.then(function (j) {
-          var list = family ? j.connections : j.gesprekken;
-          if (!Array.isArray(list)) throw new Error('invalid-inbox');
+        if (destroyed || !root) return;
+        if (pending) { queued = true; revision++; return; }
+        pending = true; state = 'loading'; rows = []; draw();
+        var version = ++revision;
+        function current() { return !destroyed && root && version === revision; }
+        function session() {
+          if (!family && !(ctx.session && ctx.session.unchanged && ctx.session.unchanged())) throw new Error('signed-out');
+        }
+        Promise.resolve().then(function () {
+          if (!current()) return null;
+          session();
+          return family ? ctx.services.familyRequest('/api/rtf/social/connections', {}) : ctx.request('/api/comm/inbox', {}, { signal: abort.signal });
+        }).then(function (j) {
+          if (!current()) return;
+          session();
+          var list = j && (family ? j.connections : j.gesprekken);
+          if (!j || j.error || j.ok === false || !Array.isArray(list)) throw new Error('invalid-inbox');
           rows = list.slice(0, 5).map(function (r) { return family ? { titel: r.codename, laatste: r.last } : r; });
           state = rows.length ? 'ready' : family ? 'familyEmpty' : 'empty'; loaded = true;
         }).catch(function (e) {
-          if (e.name === 'AbortError') return;
+          if (!current() || e.name === 'AbortError') return;
           rows = []; state = e.message === 'signed-out' ? family ? 'familyGuest' : 'guest' : 'error'; loaded = true;
-        }).finally(function () { pending = false; draw(); });
+        }).finally(function () {
+          pending = false;
+          if (destroyed) return;
+          if (queued) { queued = false; load(); } else draw();
+        });
       }
       return {
         mount: function (body) { root = UI.el('div', 'wd-people-body'); body.appendChild(root); load(); },
@@ -67,7 +83,7 @@
             });
           } }
         },
-        destroy: function () { abort.abort(); d.removeEventListener('rtg-widget-changed', changed); root = null; }
+        destroy: function () { destroyed = true; revision++; queued = false; abort.abort(); d.removeEventListener('rtg-widget-changed', changed); root = null; }
       };
     });
   };

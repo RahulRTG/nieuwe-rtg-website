@@ -7,15 +7,18 @@
    keer bij het opstarten vanuit kern/lidacties.js. */
 const { servicekostenVoor } = require('../servicekosten');
 
+const voordeel = require('../ledenvoordeel');
+
 module.exports = (ctx) => {
   /* De namen die BETALEN nodig had (fooiUit, pasTegoedToe, verdienPunten,
-     ledenvoordeelVoor, orderMetRef, factuurVoorLid) staan hier niet meer: die
+     orderMetRef, factuurVoorLid) staan hier niet meer: die
      zijn met betaalOrderVoor mee naar ./betalen.js gegaan. */
   const { db, save, crypto, schoon, PERSONAS, findSupplier, ledenPrijs, optieAan,
     leeftijdVan, geborenVan, idGeverifieerd, alcoholGrensVan, pickupCode, entreeCode, ticketsVoorSlot,
     liveCodename, haversine, pushLive,
     notifySupplier, sseToSupplier, sseToOffice, zorgVoor, zorgContact, keuken,
     ordersVoegToe, boekingMetRef, boekingenVoegToe, openLijnVoor } = ctx;
+const veiligheid = require('./bestelveiligheid');
 function plaatsOrderVoor(session, body) {
   // betalen bij partners mag ook zonder pas (gratis gebruiker)
   const s = findSupplier(body.supplierCode);
@@ -23,7 +26,7 @@ function plaatsOrderVoor(session, body) {
   if (s.settings && s.settings.ordersOpen === false) return { status: 409, error: s.name + ' neemt op dit moment geen bestellingen aan.' };
   const wanted = Array.isArray(body.items) ? body.items : [];
   const items = [];
-  let total = 0;
+  let total = 0, lijst = 0;
   for (const w of wanted) {
     const m = (s.menu || []).find(x => x.id === w.id);
     const qty = Math.min(20, Math.max(1, parseInt(w.qty, 10) || 1));
@@ -37,46 +40,35 @@ function plaatsOrderVoor(session, body) {
        etenpot zodra de zaak het item van de kaart haalde. Een bestelregel hoort
        vast te leggen WAT er verkocht is, niet te verwijzen naar iets dat nog
        kan veranderen. Gemeten met scripts/omzetproef.js. */
-    if (m) { const unit = ledenPrijs(m.publiekePrijs, m.price);
+    if (m) { const kaart = ledenPrijs(m.publiekePrijs, m.price), unit = voordeel.prijsVoorLid(s, kaart);
       items.push({ id: m.id, name: m.name, qty, price: unit, station: m.station === 'bar' ? 'bar' : 'keuken' });
-      total += unit * qty; }
+      total += unit * qty; lijst += kaart * qty; }
   }
+  const merk = voordeel.merk(s, lijst, total);
+  if (merk.ledenvoordeel) total = Math.round(total * 100) / 100;
   if (!items.length) return { status: 400, error: 'Geen geldige gerechten gekozen.' };
   const codename = session.account ? session.account.codename : PERSONAS[session.tier].codename;
   // leeftijd uit het paspoort: alcohol (bar-items) alleen boven de grens van
   // het land van de zaak; de partner ziet enkel dat de leeftijd geverifieerd is.
   // Zonder RTG-geverifieerd ID geldt de STANDAARD "onder de 18": een onbekende
   // of ongeverifieerde leeftijd telt dus als te jong, nooit als volwassen.
-  const lft = idGeverifieerd(session) ? leeftijdVan(geborenVan(session)) : null;
   /* `m.alcohol` en niet `m.station`: de werkplek zegt waar iets wordt gemaakt,
      niet wat erin zit. Zie kern/supplierdefaults.js -- in een bar of club kreeg
-     elk item de werkplek 'bar', en dan telde een Virgin Colada 0% als alcohol. */
+     elk item de werkplek 'bar', en dan telde een Virgin Colada 0% als alcohol.
+     De regel zelf staat in ./bestelveiligheid.js, samen met de allergiecontrole:
+     de bezorgdienst past precies dezelfde twee toe. */
   const metAlcohol = items.some(it => { const m = (s.menu || []).find(x => x.id === it.id); return !!(m && m.alcohol); });
-  if (metAlcohol) {
-    const a = alcoholGrensVan(s);
-    if (lft == null) return { status: 403, error: 'Zonder geverifieerde leeftijd geldt de standaard "onder de 18": alcohol kan niet. Laat uw identiteit verifieren, of kies iets zonder alcohol.' };
-    if (lft < a.grens) return { status: 403, error: 'Alcohol is in ' + a.land + ' vanaf ' + a.grens + ' jaar; je leeftijd is via je paspoort geverifieerd. Kies iets zonder alcohol.' };
-  }
+  const leeftijd = veiligheid.alcoholWeigering({ session, zaak: s, metAlcohol, idGeverifieerd, leeftijdVan, geborenVan });
+  if (leeftijd.weigering) return leeftijd.weigering;
+  const lft = leeftijd.lft;
   // zorg-/allergieveiligheid: keur gerechten af die botsen met het allergieprofiel
-  // van het lid (een allergeen van het gerecht staat in de eigen allergenenlijst),
-  // tenzij het lid bewust doorzet. De menukaart, de kassa EN Rahul roepen dezelfde
-  // /api/order, dus ze weigeren dit allemaal automatisch. Dieet en medische
-  // aandachtspunten reizen als context mee naar de keuken.
+  // van het lid, tenzij het lid bewust doorzet. De menukaart, de kassa EN Rahul
+  // roepen dezelfde /api/order, dus ze weigeren dit allemaal automatisch. Dieet
+  // en medische aandachtspunten reizen als context mee naar de keuken.
   const zorg = zorgVoor(session.key);
-  if (zorg && (zorg.allergenen || []).length && !body.allergieAkkoord) {
-    const eigen = zorg.allergenen.map(a => String(a).toLowerCase());
-    const botsers = [];
-    for (const it of items) {
-      const m = (s.menu || []).find(x => x.id === it.id);
-      const raak = ((m && m.allergens) || []).filter(a => eigen.includes(String(a).toLowerCase()));
-      if (raak.length) botsers.push({ id: it.id, naam: it.name, allergenen: raak });
-    }
-    if (botsers.length) return {
-      status: 409,
-      error: 'Dit botst met je allergieprofiel: ' + botsers.map(b => b.naam + ' (' + b.allergenen.join(', ') + ')').join('; ') + '. Kies iets anders, of bevestig bewust dat je het toch wilt.',
-      allergieBotsing: botsers
-    };
-  }
+  const botsing = veiligheid.allergieWeigering({ zorg, items, akkoord: body.allergieAkkoord,
+    allergenenVan: it => ((s.menu || []).find(x => x.id === it.id) || {}).allergens });
+  if (botsing) return botsing;
   // de zaak kiest het betaalmoment: vooraf (standaard, pas zichtbaar na
   // afrekenen) of achteraf (direct zichtbaar, betalen via de app volgt);
   // jeugdleden (15-17) betalen altijd vooraf, ook bij een achteraf-zaak.
@@ -110,7 +102,7 @@ function plaatsOrderVoor(session, body) {
     supplierCode: s.code, supplierName: s.name, type: s.type,
     customerTier: session.tier, customerKey: session.key, customerCodename: codename,
     ...(session.contractOnbekend ? { koperOnbekend: true } : {}), // zie kern/commercie/commissierekening.js
-    items, total,
+    items, total, ...merk,
     // alleen als er echt iets te melden is: een lid krijgt geen veld, geen nul
     ...(servicekosten ? { servicekosten } : {}),
     table: schoon(body.table, 24),

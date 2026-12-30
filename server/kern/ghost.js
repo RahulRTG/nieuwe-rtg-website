@@ -12,10 +12,10 @@
    maakGhost(state) volgt het vaste kern-patroon.
 
    ELKE BRON EEN KEER PER BEELD. De simulatie vroeg de rittenhistorie en de
-   uitloop per knooppunt per uur opnieuw op, en dat twee keer (een gang voor
-   het uurbeeld, een voor de waarschuwingen). Elke vraag liep over alle ritten
+   uitloop per knooppunt per uur opnieuw op, en dat twee keer (uurbeeld en
+   waarschuwingen). Elke vraag liep over alle ritten
    van het huis: 7.224 gangen voor het kantoorbeeld over zeven zaken. In De Beproeving stond dat 45 tot
-   92 ms op de lus, en het groeide met elke rit die werd aangevraagd; op de
+   92 ms op de lus, en het groeide met elke rit; op de
    demowereld met 200 ritten kostte het kantoorbeeld ruim een seconde. Nu
    lezen we de ritten, de tickets en de knooppunten een keer per beeld en
    rekenen daarna op gewone getallen. De uitkomst is dezelfde voor elke

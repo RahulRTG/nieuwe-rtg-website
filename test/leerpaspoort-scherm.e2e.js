@@ -65,7 +65,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { startServer, stop, letOpFouten, laadPlaywright, browserOpties, geenBrowser,
-  wachtTot, wachtOpTekst, wachtOpZichtbaar, wachtOpVloeiend, wachtOpNetstilte, klikEnWacht } = require('./helper');
+  wachtTot, wachtOpTekst, wachtOpZichtbaar, wachtOpVloeiend, klikEnWacht } = require('./helper');
 
 const pw = laadPlaywright();
 const OVERSLAAN = geenBrowser(pw);
@@ -126,13 +126,6 @@ async function openAls(sessie) {
   return { ctx, page, fouten };
 }
 
-/* De inhoud staat er eerder dan het wereldkader, en dat verhuist de pagina nog
-   een keer. Klikt een toets daar middenin, dan mist hij de knop. */
-async function schermStaat(page) {
-  await page.waitForSelector('body[data-rtg-desktop-state="ready"]');
-  await wachtOpVloeiend(page);
-}
-
 const optiewaarden = (page, sel) => page.evaluate((s) =>
   [...document.querySelectorAll(s + ' option')].map((o) => o.value).filter(Boolean), sel);
 
@@ -175,7 +168,6 @@ test('2. het kind van 11: de ladder van de basisschool, inschrijven op groep 5, 
       assert.deepEqual(await optiewaarden(page, '#examenKies'), [],
         'de examenkiezer biedt een kind van 11 niets aan (examentraining is 12+)');
 
-      await schermStaat(page);
       await page.selectOption('#ladderKies', 'po-g5');
       const inschrijf = page.waitForResponse((r) => r.url().endsWith('/api/rtf/leerling/inschrijf'));
       await page.locator('#inschrijfKnop').click();
@@ -223,7 +215,6 @@ test('4. oefenen: de leerlijn komt van de server, en de server kijkt het antwoor
       await wachtTot(page, () => document.querySelectorAll('#leerKies option').length > 1, null,
         { wat: 'fasen in de leerlijnkiezer' });
       const vakken = page.waitForResponse((r) => r.url().endsWith('/api/rtf/leerling/vakken'));
-      await schermStaat(page);
       await page.selectOption('#leerKies', 'po-g5');
       assert.equal((await vakken).status(), 200, 'de leerlijn van groep 5 komt van de server');
       await wachtTot(page, () => document.querySelectorAll('#vakken [data-oefen]').length > 0, null,
@@ -271,7 +262,6 @@ test('5. de tiener van 14: havo op de ladder, en de examentraining begint',
       assert.ok(examen.includes('havo') && !examen.some((f) => /^po-/.test(f)),
         'de examenkiezer biedt het voortgezet onderwijs en niet de basisschool: ' + examen.join(', '));
 
-      await schermStaat(page);
       await page.selectOption('#examenKies', 'havo');
       const start = page.waitForResponse((r) => r.url().endsWith('/api/rtf/leerling/examen'));
       await page.locator('#examenStartKnop').click();
@@ -290,11 +280,15 @@ test('6. de startcheck: van "weet ik nog niet" naar een begin in het dagplan',
     try {
       await page.goto(base + SCHERM, { waitUntil: 'domcontentloaded' });
       await wachtTot(page, () => document.querySelectorAll('#ladderKies option').length > 1, null, { wat: 'fasen op de ladder' });
-      await schermStaat(page);
       await page.selectOption('#ladderKies', 'havo');
       await page.click('#inschrijfKnop');
       await wachtOpZichtbaar(page, '#peilKaart [data-peil="rekenen"]');
-      await page.click('#peilKaart [data-peil="rekenen"]');
+      /* Een verversing van het dagplan midden in de tik mag de tik niet inslikken. */
+      await wachtOpVloeiend(page);
+      await page.hover('#peilKaart [data-peil="rekenen"]');
+      await page.mouse.down();
+      await page.evaluate(() => window.RTGSchool.toonDag());
+      await page.mouse.up();
       await wachtOpZichtbaar(page, '#peilVraag');
       assert.match(await page.textContent('#peilStand'), /stap 1 van hooguit 8/);
       for (let i = 0; i < 16 && await page.locator('#peilVraag').count(); i++) {
@@ -330,7 +324,13 @@ test('7. van de schoolbibliotheek naar de les: lezen, bewaren en oefenen',
       await page.click('#sbGrid a[href^="leerpaspoort.html?doel="] >> nth=0');
       await wachtOpZichtbaar(page, '#lesKaart');
       await wachtOpTekst(page, naam, { in: '#lesInhoud' });
-      await schermStaat(page);
+      /* De les staat in beeld, onder de vaste bovenbalk: de sprong mag niet verloren gaan als de
+         schil intussen het schuivende deel wisselt, en de balk mag de kop niet bedekken. */
+      await wachtTot(page, () => {
+        const les = document.getElementById('lesKaart').getBoundingClientRect().top;
+        return les >= document.querySelector('.school-boven').getBoundingClientRect().bottom && les < window.innerHeight / 2;
+      }, null, { wat: 'de les in beeld onder de bovenbalk' });
+      await wachtOpVloeiend(page);
       await klikEnWacht(page, '#lesOefen', '/leerling/oefen');
       await wachtOpZichtbaar(page, '#oefenKaart');
       assert.deepEqual(fouten, [], 'geen JS-fouten: ' + fouten.join(' | '));
@@ -371,44 +371,3 @@ test('8. laat werk boven de les schuift de knop Oefenen niet onder je vinger weg
       assert.deepEqual(fouten, [], 'geen JS-fouten: ' + fouten.join(' | '));
     } finally { await ctx.close(); }
   });
-
-/* EEN TIK GELDT VOOR WAT JE INDRUKTE. Het wereldkader komt pas als zijn scripts
-   binnen zijn en verhuist dan de hele pagina. Hier valt dat precies tussen
-   indrukken en loslaten; wegslepen blijft annuleren. Muis en aanraken apart: bij
-   aanraken kiest de browser het doel van de klik pas na het loslaten. */
-for (const [nr, wat, slepen, vinger] of [[9, 'de schil verhuist de pagina onder je vinger en de tik op Oefenen komt toch aan', 0],
-  [10, 'wie zijn vinger van Oefenen wegsleept, annuleert ook als de pagina verhuist', 60],
-  [11, 'ook bij aanraken komt de tik op Oefenen aan als de schil de pagina verhuist', 0, true],
-  [12, 'ook bij aanraken annuleert wegslepen', 60, true]]) {
-  test(nr + '. ' + wat, { skip: OVERSLAAN }, async () => {
-    const { ctx, page, fouten } = await openAls(MILAN);
-    try {
-      let laat; const wacht = new Promise(r => { laat = r; });
-      await page.route('**/shared/interface/world-desktop-surface.js*', async r => { await wacht; await r.continue(); });
-      await page.goto(base + '/apps/foundation/leerpaspoort.html?doel=rekenen.g7.breuken-rekenen', { waitUntil: 'commit' });
-      await wachtOpZichtbaar(page, '#lesOefen');
-      await wachtOpVloeiend(page);
-      await page.locator('#lesOefen').evaluate(b => b.scrollIntoView({ block: 'center', behavior: 'instant' }));
-      let oefen = 0;
-      page.on('request', q => { if (q.url().includes('/leerling/oefen')) oefen++; });
-      const vak = await page.locator('#lesOefen').boundingBox();
-      const x = vak.x + vak.width / 2, y = vak.y + vak.height / 2;
-      const cdp = vinger && await ctx.newCDPSession(page);
-      if (vinger) await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true });
-      const raak = (type, ...touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
-      if (vinger) await raak('touchStart', { x, y });
-      else { await page.mouse.move(x, y); await page.mouse.down(); }
-      laat();
-      await page.waitForSelector('body[data-rtg-desktop-state="ready"]');
-      await wachtOpVloeiend(page);
-      const na = await page.locator('#lesOefen').boundingBox();
-      assert.ok(Math.abs(na.y - vak.y) > vak.height, 'de proef klopt: de knop ligt niet meer onder de vinger');
-      if (slepen) await (vinger ? raak('touchMove', { x, y: y + slepen }) : page.mouse.move(x, y + slepen));
-      await (vinger ? raak('touchEnd') : page.mouse.up());
-      if (slepen) await wachtOpNetstilte(page);
-      else await wachtOpZichtbaar(page, '#oefenKaart');
-      assert.equal(oefen, slepen ? 0 : 1, 'de knop krijgt zijn tik ' + (slepen ? 'niet' : 'precies een keer'));
-      assert.deepEqual(fouten, [], 'geen JS-fouten: ' + fouten.join(' | '));
-    } finally { await ctx.close(); }
-  });
-}

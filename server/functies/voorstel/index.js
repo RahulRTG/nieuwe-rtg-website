@@ -37,7 +37,7 @@ function catalogus(staat) {
 
 /* Valideer een lijst voorgestelde wijzigingen. Naast het klassieke schakelen
    ({ id, doelgroep|genre, aan }) kent het contract nu ook de geld-regie:
-   { soort:'pasprijs', pas, euro }, { soort:'korting', genre, pct } en
+   { soort:'pasprijs', pas, euro } en
    { soort:'commissie', genre|code, pct }. Alleen bestaande functies en
    doelgroepen komen erdoor; genres en zaakcodes worden schoongemaakt en bij
    het toepassen nogmaals door de geld-/genre-motor gecontroleerd. Zo kan de
@@ -58,13 +58,12 @@ function valideerVoorstel(arr) {
         uit.push({ soort, pas, euro, naam: 'Pasprijs ' + (pas === 'rtg' ? 'RTG Pass' : 'Lifestyle Pass') + ' naar € ' + euro + ' per maand (ex btw)' });
       continue;
     }
-    if (soort === 'korting' || soort === 'commissie') {
+    if (soort === 'commissie') {
       const pct = Number(w.pct);
-      const max = soort === 'korting' ? 50 : 30;
-      const genre = schoonGenre(w.genre), code = soort === 'commissie' ? schoonCode(w.code) : null;
-      if (Number.isFinite(pct) && pct >= 0 && pct <= max && (genre || code))
+      const genre = schoonGenre(w.genre), code = schoonCode(w.code);
+      if (Number.isFinite(pct) && pct >= 0 && pct <= 30 && (genre || code))
         uit.push({ soort, genre, code, pct,
-          naam: (soort === 'korting' ? 'Ledenvoordeel ' : 'Partnervergoeding ') + (code || genre) + ' naar ' + pct + '%' });
+          naam: 'Partnervergoeding ' + (code || genre) + ' naar ' + pct + '%' });
       continue;
     }
     const f = OP_ID[w.id];

@@ -223,20 +223,55 @@
 
 </main>
 <script src="/shared/deur.js"></script>
+<script src="/shared/duelzaal.js" data-handelingen></script>
 <script>
 (() => {
-  const $ = s => document.querySelector(s);
-  let sess = null;
-  try { sess = JSON.parse(localStorage.getItem('rtf_sessie') || 'null'); } catch (e) {}
-  /* De deur op de Societeit zelf; wie hier zonder gezinssessie kwam landde op
-     de RTF-startpagina en zag niet meer waar hij heen wilde (TAKEN 5.5). */
-  if (!sess || !sess.token) {
-    if (!window.RTGDeur) { location.href = '/apps/foundation/index.html'; return; }
-    setTimeout(function () {
-      RTGDeur.toon(document.getElementById('main') || document.body, { soort: 'gezin' });
-    }, 0);
-    return;
-  }
+  /* De zaal zelf -- deur, uitnodigingen, tegenstanders, volgen, uitslag -- is
+     gedeeld met de Arena (shared/duelzaal.js). Hier staan alleen de duels. */
+  const punt = n => n + (n === 1 ? ' punt' : ' punten');
+  const Z = RTGDuelzaal({
+    schermen: ['sMenu', 'sKies', 'sWacht', 'sQuiz', 'sSchat', 'sOrde', 'sUitslag'],
+    duels: {
+      quiz: { naam: 'Quizduel', scherm: 'sQuiz', toon: () => quizToon() },
+      schat: { naam: 'Schatduel', scherm: 'sSchat', toon: () => schatToon() },
+      orde: { naam: 'Rangschikduel', scherm: 'sOrde', begin: () => { ordeRonde = -1; }, toon: () => ordeToon() }
+    },
+    meeKnop: 'Doe mee', fbMs: 1600,
+    leegTekst: 'Nog geen vrienden of klasgenoten hier -- nodig iemand uit op codenaam.',
+    async voorKeuze(soort) {
+      $('#cnVeld').value = ''; $('#cnFout').textContent = '';
+      qBron = 'algemeen'; qModus = 'vrij';
+      $('#quizKeuze').hidden = soort !== 'quiz';
+      if (soort === 'quiz') { await laadVarianten(); tekenBronRij(); }
+    },
+    /* 2 tegen 2 kan alleen bij een vol potje: met drie spelers valt het niet
+       eerlijk te verdelen. Dat is dezelfde regel als op de server (teams:
+       'keuze'), en hij staat hier alleen om de knop niet aan te bieden. */
+    keuzeKlaar(soort, aantal) {
+      const kan = soort === 'quiz' && aantal === 3;
+      $('#teamKop').hidden = $('#teamRij').hidden = !kan;
+      if (!kan) qModus = 'vrij';
+      tekenTeamRij();
+    },
+    /* De variant reist alleen mee als er iets te kiezen viel. Een leeg blok
+       meesturen bij een spel zonder varianten is een 400 -- met opzet: wie
+       denkt iets gekozen te hebben hoort dat te horen. */
+    nieuw: soort => ({ modus: qModus,
+      variant: soort === 'quiz' ? (qBron === 'school' ? { bron: 'school', stof: qStof } : { bron: 'algemeen' }) : undefined }),
+    fout(e) { $('#cnFout').textContent = e.message; $('#cnFout').className = 'fb fout'; toon('sKies'); },
+    uitslag() {
+      const p = Z.st.potje, s = p.soort, st = p.staat || {};
+      return {
+        kop: p.gelijk ? 'Precies gelijk' : (p.winnaar === p.spelers[p.ik] ? 'De eer is aan jou' : 'De eer is aan ' + p.winnaar),
+        sub: s === 'quiz' ? (p.modus === 'teams' ? 'De meeste vragen goed samen telt.' : 'De meeste vragen goed telt.')
+          : s === 'orde' ? 'Alleen de enige juiste volgorde telde.' : 'Het dichtstbij pakte elk punt.',
+        rij: i => (s === 'quiz' ? st.stand[i].goed + ' van ' + st.tot + ' goed' : st.stand[i].punten + ' van ' + st.tot + ' punten'),
+        na: el => { if (st.teams) teamRegel(el, st.teams); }
+      };
+    }
+  });
+  if (!Z) return;
+  const { $, api, toon, standRijen, fb, zet } = Z, staat = () => (Z.st.potje && Z.st.potje.staat) || {};
 
   /* ---------- kaarslicht op de achtergrond ---------- */
   const doek = $('#doek'), ctx = doek.getContext('2d');
@@ -266,68 +301,7 @@
     requestAnimationFrame(gloed);
   })();
 
-  /* ---------- api en schermwissel ---------- */
-  async function api(actie, body) {
-    const r = await fetch('/api/rtf/spel/' + actie, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(Object.assign({ code: sess.code, token: sess.token }, body || {})) });
-    const d = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(d.error || 'Er ging iets mis.');
-    return d;
-  }
-  const SCHERMEN = ['sMenu', 'sKies', 'sWacht', 'sQuiz', 'sSchat', 'sOrde', 'sUitslag'];
-  let potje = null, soort = 'quiz', pollT = null;
-  function toon(id) {
-    SCHERMEN.forEach(s => { $('#' + s).hidden = s !== id; });
-    $('#bovenrij').hidden = id === 'sMenu';
-    if (id === 'sMenu') { potje = null; clearInterval(pollT); laadUitnodigingen(); }
-  }
-  document.querySelectorAll('[data-terug]').forEach(b => b.addEventListener('click', () => toon('sMenu')));
-  $('#terugMenu').addEventListener('click', async () => {
-    if (potje && potje.status === 'bezig') { try { await api('opgeven', { id: potje.id }); } catch (e) {} }
-    toon('sMenu');
-  });
-  $('#naarhuis').addEventListener('click', () => { location.href = '/apps/foundation/index.html'; });
-
-  /* ---------- het menu: starten en uitnodigingen ---------- */
-  document.querySelectorAll('[data-start]').forEach(b => b.addEventListener('click', () => {
-    soort = b.dataset.start;
-    openKies();
-  }));
-  async function laadUitnodigingen() {
-    const vak = $('#uitnodigingen');
-    try {
-      const d = await api('mijn', {});
-      const duels = (d.uitnodigingen || []).filter(u => u.soort === 'quiz' || u.soort === 'schat' || u.soort === 'orde');
-      vak.innerHTML = '';
-      for (const u of duels.slice(0, 4)) {
-        const rij = document.createElement('div');
-        rij.className = 'uitnodiging';
-        const tekst = document.createElement('span');
-        tekst.textContent = u.van + ' daagt je uit: ' + u.naam;
-        const knop = document.createElement('button');
-        knop.type = 'button'; knop.textContent = 'Doe mee';
-        knop.addEventListener('click', async () => {
-          try { await api('antwoord', { id: u.id, akkoord: true }); openPotje(u.id); }
-          catch (e) { rij.remove(); }
-        });
-        rij.append(tekst, knop); vak.append(rij);
-      }
-    } catch (e) {}
-  }
-  setInterval(() => { if (!$('#sMenu').hidden && !document.hidden) laadUitnodigingen(); }, 5000);
-
-  /* ---------- kiezen: vrienden, klasgenoten en codenamen ---------- */
-  const gekozen = new Map(); // key -> bron ('vriend' | 'klas' | 'cn:<naam>')
-  function telStart() {
-    $('#kiesStart').disabled = !gekozen.size;
-    // 2 tegen 2 kan alleen bij een vol potje: met drie spelers valt het niet
-    // eerlijk te verdelen. Dat is dezelfde regel als op de server (teams:
-    // 'keuze'), en hij staat hier alleen om de knop niet aan te bieden.
-    const kanTeams = soort === 'quiz' && gekozen.size === 3;
-    $('#teamKop').hidden = $('#teamRij').hidden = !kanTeams;
-    if (!kanTeams) qModus = 'vrij';
-    tekenTeamRij();
-  }
+  document.querySelectorAll('[data-start]').forEach(b => b.addEventListener('click', () => Z.kies(b.dataset.start)));
 
   /* ---------- wat er bij het Quizduel te kiezen valt ----------
      De lijsten komen van de server: `varianten` leest ze uit de descriptor, en
@@ -378,133 +352,9 @@
     }
   }
   $('#stofKeuze').addEventListener('change', (e) => { qStof = e.target.value; });
-  async function openKies() {
-    gekozen.clear();
-    $('#kiesKop').textContent = (soort === 'quiz' ? 'Quizduel' : soort === 'schat' ? 'Schatduel' : 'Rangschikduel') + ': wie daag je uit?';
-    $('#kiesLijst').textContent = 'Even laden...';
-    $('#cnVeld').value = ''; $('#cnFout').textContent = '';
-    qBron = 'algemeen'; qModus = 'vrij';
-    $('#quizKeuze').hidden = soort !== 'quiz';
-    if (soort === 'quiz') { await laadVarianten(); tekenBronRij(); }
-    telStart(); toon('sKies');
-    let vrienden = [], klasgenoten = [];
-    try {
-      const r = await fetch('/api/rtf/social/connections', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code: sess.code, token: sess.token }) });
-      vrienden = ((await r.json()).connections || []);
-    } catch (e) {}
-    try { klasgenoten = (await api('klasgenoten', {})).klasgenoten || []; } catch (e) {}
-    const lijst = $('#kiesLijst');
-    lijst.innerHTML = '';
-    const vriendKeys = new Set(vrienden.map(v => v.key));
-    const blok = (kop, rijen, bron) => {
-      if (!rijen.length) return;
-      const h = document.createElement('h3'); h.textContent = kop; lijst.append(h);
-      for (const p of rijen) {
-        const rij = document.createElement('div');
-        rij.className = 'persoon';
-        rij.innerHTML = '<span class="vink"></span><span class="wie"></span><span class="waar"></span>';
-        rij.querySelector('.wie').textContent = p.codename || p.codenaam;
-        rij.querySelector('.waar').textContent = bron === 'klas' ? (p.klas || 'klasgenoot') : 'vriend';
-        rij.addEventListener('click', () => {
-          if (gekozen.has(p.key)) { gekozen.delete(p.key); rij.classList.remove('aan'); rij.querySelector('.vink').textContent = ''; }
-          else if (gekozen.size < 3) { gekozen.set(p.key, bron); rij.classList.add('aan'); rij.querySelector('.vink').textContent = '✓'; }
-          telStart();
-        });
-        lijst.append(rij);
-      }
-    };
-    blok('Vrienden', vrienden, 'vriend');
-    blok('Klasgenoten', klasgenoten.filter(k => !vriendKeys.has(k.key)), 'klas');
-    if (!lijst.children.length) lijst.textContent = 'Nog geen vrienden of klasgenoten hier -- nodig iemand uit op codenaam.';
-  }
-  $('#cnVoeg').addEventListener('click', () => {
-    const naam = $('#cnVeld').value.trim();
-    if (naam.length < 2 || gekozen.size >= 3) return;
-    gekozen.set('cn:' + naam.toLowerCase(), 'cn:' + naam);
-    const rij = document.createElement('div');
-    rij.className = 'persoon aan';
-    rij.innerHTML = '<span class="vink">✓</span><span class="wie"></span><span class="waar">op codenaam</span>';
-    rij.querySelector('.wie').textContent = naam;
-    rij.addEventListener('click', () => { gekozen.delete('cn:' + naam.toLowerCase()); rij.remove(); telStart(); });
-    $('#kiesLijst').append(rij);
-    $('#cnVeld').value = '';
-    telStart();
-  });
-  $('#kiesStart').addEventListener('click', async () => {
-    const vrienden = [], klasgenoten = [], codenamen = [];
-    for (const [key, bron] of gekozen) {
-      if (bron === 'vriend') vrienden.push(key);
-      else if (bron === 'klas') klasgenoten.push(key);
-      else codenamen.push(bron.slice(3));
-    }
-    try {
-      /* De variant reist alleen mee als er iets te kiezen viel. Een leeg blok
-         meesturen bij een spel zonder varianten is een 400 -- met opzet: wie
-         denkt iets gekozen te hebben hoort dat te horen. */
-      const variant = soort === 'quiz'
-        ? (qBron === 'school' ? { bron: 'school', stof: qStof } : { bron: 'algemeen' }) : undefined;
-      // een sleutel per uitdaging: een tweede tik of een nieuwe poging is hetzelfde potje
-      const knop = $('#kiesStart'); if (!knop.dataset.idem) knop.dataset.idem = RTGIdem('spel-nieuw');
-      const d = await api('nieuw', { soort, grootte: gekozen.size + 1, modus: qModus, vrienden, klasgenoten, codenamen, variant, idem: knop.dataset.idem });
-      delete knop.dataset.idem;
-      $('#wachtWie').textContent = 'We wachten tot iedereen de uitdaging heeft aangenomen...';
-      toon('sWacht');
-      volgPotje(d.id);
-    } catch (e) { $('#cnFout').textContent = e.message; $('#cnFout').className = 'fb fout'; toon('sKies'); }
-  });
-  function volgPotje(id) {
-    clearInterval(pollT);
-    pollT = setInterval(async () => {
-      try {
-        const d = await api('staat', { id });
-        potje = d.potje;
-        if (potje.status === 'bezig') { clearInterval(pollT); startDuel(); }
-        else if (potje.status === 'klaar') { clearInterval(pollT); toonUitslag(); }
-      } catch (e) { clearInterval(pollT); toon('sMenu'); }
-    }, 2000);
-  }
-  async function openPotje(id) {
-    try {
-      const d = await api('staat', { id });
-      potje = d.potje; soort = potje.soort;
-      if (potje.status === 'bezig') startDuel();
-      else if (potje.status === 'klaar') toonUitslag();
-      else { $('#wachtWie').textContent = 'We wachten tot iedereen de uitdaging heeft aangenomen...'; toon('sWacht'); volgPotje(id); }
-    } catch (e) { toon('sMenu'); }
-  }
-  function startDuel() {
-    if (soort === 'quiz') { toon('sQuiz'); quizToon(); }
-    else if (soort === 'orde') { ordeRonde = -1; toon('sOrde'); ordeToon(); }
-    else { toon('sSchat'); schatToon(); }
-    clearInterval(pollT);
-    pollT = setInterval(async () => {
-      if (!potje || document.hidden) return;
-      try {
-        const d = await api('staat', { id: potje.id });
-        potje = d.potje;
-        if (potje.status === 'klaar') { clearInterval(pollT); return toonUitslag(); }
-        if (soort === 'quiz') quizToon(); else if (soort === 'orde') ordeToon(); else schatToon();
-      } catch (e) {}
-    }, 2500);
-  }
-  function standRijen(el, maak) {
-    el.innerHTML = '';
-    if (!potje) return;
-    potje.spelers.forEach((cn, i) => {
-      const rij = document.createElement('div');
-      rij.className = 'rij' + (i === potje.ik ? ' ik' : '');
-      const b = document.createElement('b'); b.textContent = cn;
-      const s = document.createElement('span'); s.className = 'voortgang'; s.textContent = maak(i);
-      rij.append(b, s); el.append(rij);
-    });
-  }
-  const fb = (el, goed, tekst) => { el.textContent = tekst; el.className = 'fb ' + (goed ? 'goed' : 'fout');
-    setTimeout(() => { el.textContent = ' '; el.className = 'fb'; }, 1600); };
-
   /* ---------- het Quizduel ---------- */
   function quizToon() {
-    const st = potje.staat || {};
+    const st = staat();
     $('#kopInfo').textContent = 'Het Quizduel';
     $('#quizNr').textContent = st.vraag ? ('Vraag ' + (st.nr + 1) + ' van ' + st.tot + ' · ' + st.goed + ' goed') : 'Klaar! Wachten op de rest...';
     $('#quizVraag').textContent = st.vraag || '✓';
@@ -515,10 +365,9 @@
       k.type = 'button'; k.textContent = optie;
       k.addEventListener('click', async () => {
         try {
-          const r = await api('zet', { id: potje.id, zet: { actie: 'antwoord', keuze: i } });
+          const r = await zet({ actie: 'antwoord', keuze: i });
           fb($('#quizFb'), r.goedWas, r.goedWas ? 'Goed!' : 'Het was: ' + r.juistTekst);
-          if (r.potje) { potje = r.potje; if (potje.status === 'klaar') return toonUitslag(); }
-          quizToon();
+          if (!r.uit) quizToon();
         } catch (e) {}
       });
       vak.append(k);
@@ -531,7 +380,7 @@
   /* De teamstand onder de rijen. Welk team van jou is leest hij uit het potje
      (`teams[ik]`) en niet uit een aanname over de volgorde. */
   function teamRegel(el, som) {
-    const mijn = potje.teams ? potje.teams[potje.ik] : null;
+    const mijn = Z.st.potje.teams ? Z.st.potje.teams[Z.st.potje.ik] : null;
     const rij = document.createElement('div');
     rij.className = 'rij';
     const b = document.createElement('b');
@@ -545,13 +394,13 @@
   /* ---------- het Schatduel ---------- */
   let invoer = '';
   function schatToon() {
-    const st = potje.staat || {};
+    const st = staat();
     $('#kopInfo').textContent = 'Het Schatduel';
     $('#schatNr').textContent = st.vraag ? ('Ronde ' + (st.nr + 1) + ' van ' + st.tot) : 'Klaar! Wachten op de rest...';
     $('#schatVraag').textContent = st.vraag || '✓';
     $('#schatEenheid').textContent = st.eenheid ? 'in ' + st.eenheid : '';
     $('#schatInvoer').textContent = invoer || ' ';
-    standRijen($('#schatStand'), i => st.stand[i].af + '/' + st.tot + ' af · ' + st.stand[i].punten + (st.stand[i].punten === 1 ? ' punt' : ' punten'));
+    standRijen($('#schatStand'), i => st.stand[i].af + '/' + st.tot + ' af · ' + punt(st.stand[i].punten));
   }
   $('#schatToetsen').addEventListener('click', async (e) => {
     const t = e.target.closest('button'); if (!t) return;
@@ -560,10 +409,9 @@
       if (!invoer) return;
       const w = Number(invoer); invoer = '';
       try {
-        const r = await api('zet', { id: potje.id, zet: { actie: 'schat', w } });
+        const r = await zet({ actie: 'schat', w }, 900);
         fb($('#schatFb'), true, 'Het echte antwoord: ' + r.juist + (r.eenheid && r.eenheid !== 'jaartal' ? ' ' + r.eenheid : ''));
-        if (r.potje) { potje = r.potje; if (potje.status === 'klaar') return setTimeout(toonUitslag, 900); }
-        schatToon();
+        if (!r.uit) schatToon();
       } catch (e2) {}
       return;
     }
@@ -574,7 +422,7 @@
   /* ---------- het Rangschikduel ---------- */
   let ordeRonde = -1, ordeKeuze = [];
   function ordeToon() {
-    const st = potje.staat || {};
+    const st = staat();
     $('#kopInfo').textContent = 'Het Rangschikduel';
     $('#ordeNr').textContent = st.opdracht ? ('Ronde ' + (st.nr + 1) + ' van ' + st.tot + ' · ' + st.punten + ' punten') : 'Klaar! Wachten op de rest...';
     $('#ordeOpdracht').textContent = st.opdracht || '✓';
@@ -596,38 +444,20 @@
       vak.append(k);
     });
     $('#ordeVast').disabled = ordeKeuze.length !== 4;
-    standRijen($('#ordeStand'), i => st.stand[i].af + '/' + st.tot + ' af · ' + st.stand[i].punten + (st.stand[i].punten === 1 ? ' punt' : ' punten'));
+    standRijen($('#ordeStand'), i => st.stand[i].af + '/' + st.tot + ' af · ' + punt(st.stand[i].punten));
   }
   $('#ordeVast').addEventListener('click', async () => {
-    if (ordeKeuze.length !== 4 || !potje) return;
+    if (ordeKeuze.length !== 4) return;
     const volgorde = ordeKeuze.slice(); ordeKeuze = [];
     $('#ordeVast').disabled = true;
     try {
-      const r = await api('zet', { id: potje.id, zet: { actie: 'orde', volgorde } });
+      const r = await zet({ actie: 'orde', volgorde }, 1600);
       fb($('#ordeFb'), r.goedWas, r.goedWas ? 'De enige juiste volgorde!' : 'Het was: ' + r.juist.join(' · '));
-      if (r.potje) { potje = r.potje; if (potje.status === 'klaar') return setTimeout(toonUitslag, 1600); }
-      setTimeout(ordeToon, 400);
+      if (!r.uit) setTimeout(ordeToon, 400);
     } catch (e) { ordeToon(); }
   });
 
-  /* ---------- de uitslag ---------- */
-  function toonUitslag() {
-    $('#uitslagKop').textContent = potje.gelijk ? 'Precies gelijk' : (potje.winnaar === potje.spelers[potje.ik] ? 'De eer is aan jou' : 'De eer is aan ' + potje.winnaar);
-    $('#uitslagSub').textContent = (soort === 'quiz'
-      ? (potje.modus === 'teams' ? 'De meeste vragen goed samen telt.' : 'De meeste vragen goed telt.')
-      : soort === 'orde' ? 'Alleen de enige juiste volgorde telde.' : 'Het dichtstbij pakte elk punt.') + ' Niets wordt bewaard.';
-    const st = potje.staat || {};
-    standRijen($('#uitslagStand'), i => !st.stand ? '' : soort === 'quiz'
-      ? st.stand[i].goed + ' van ' + st.tot + ' goed'
-      : st.stand[i].punten + ' van ' + st.tot + ' punten');
-    if (st.teams) teamRegel($('#uitslagStand'), st.teams);
-    toon('sUitslag');
-  }
-
-  /* ---------- diepe link vanuit een uitnodiging elders ---------- */
-  const qs = new URLSearchParams(location.search);
-  if (qs.get('potje')) openPotje(qs.get('potje'));
-  else laadUitnodigingen();
+  Z.begin();
 })();
 </script>
 <script src="/shared/basis.js" defer></script>

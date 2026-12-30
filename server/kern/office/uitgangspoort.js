@@ -71,4 +71,16 @@ function poort(d, uitgang) {
   return { mag: true, classificatie, label };
 }
 
-module.exports = { CLASSIFICATIES, LABELS, UITGANGEN, classificatieVan, poort };
+/* De document- en uitslagroutes leveren een projectie, geen opslagdocument. Een modeluitgang
+   vertaalt alleen die autoritatieve markering terug naar het bestaande beleid.
+   Een ontbrekende/onbekende markering is hier geen bewijs van intern: een
+   gewijzigde antwoordvorm moet dichtvallen voordat tekst het model bereikt. */
+function toetsModelprojectie(antwoord) {
+  const classificatie = antwoord && antwoord.samenwerken && antwoord.samenwerken.classificatie;
+  if (!CLASSIFICATIES.includes(classificatie))
+    return { mag: false, code: 'CLASSIFICATIE_ONBEKEND',
+      reden: 'De documentclassificatie is niet bevestigd. Open het document zelf in RTG Office.' };
+  return poort({ beheer: { classificatie } }, 'model');
+}
+
+module.exports = { CLASSIFICATIES, LABELS, UITGANGEN, classificatieVan, poort, toetsModelprojectie };

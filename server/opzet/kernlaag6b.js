@@ -19,6 +19,15 @@ module.exports = (kern, hulp) => {
 require('./library')(kern, hulp);
 require('./loop-fabric')(kern, hulp);
 
+/* De rem voor elke deur die binnen een sessie het wachtwoord vraagt. Eén
+   instantie, bij de accounts: `member` mag de pogingenteller zelf niet lezen
+   (./domeingrens.js), en twee instanties tellen elkaars lopende pogingen niet.
+   `hulp` draagt tooManyTries niet; zonder die draad remt hij stil niet, dus dan
+   start de server niet. */
+if (!kern.tooManyTries || !noteFailedTry || !loginFails) throw new Error('wachtwoordbevestiging: de pogingenteller is niet aangesloten');
+accounts.wachtwoordBevestiging = require('../kern/identiteit/wachtwoordbevestiging')
+  .maakWachtwoordBevestiging({ accounts, tooManyTries: kern.tooManyTries, noteFailedTry, loginFails });
+
 /* Het werkvenster (kern/werkvenster.js): de werkgever bepaalt wanneer
    personeel op de werkpagina en de PDA mag; de server dwingt dat af bij elke
    ingang naar een personeelssessie. Rahul adviseert los daarvan (agenda,

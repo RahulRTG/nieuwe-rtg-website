@@ -16,10 +16,11 @@
    Kreeg het lid al een prijsverschil terug (../commercie/prijsverrekening.js), dan gaat
    dat eraf: anders komt er meer terug dan er is betaald. */
 'use strict';
+const { prijsverschilCenten } = require('../commercie/prijsverschil');
 
-const nogTerugCenten = item => Math.max(0, (item.payBetaaldCenten || 0) - (item.prijsverschilCenten || 0));
+const nogTerugCenten = item => Math.max(0, (item.payBetaaldCenten || 0) - prijsverschilCenten(item));
 /* Hetzelfde voor wat lid en zaak te lezen krijgen, in euro's. */
-const nogTerugEuro = (item, euro) => Math.max(0, Math.round(euro * 100) - (item.prijsverschilCenten || 0)) / 100;
+const nogTerugEuro = (item, euro) => Math.max(0, Math.round(euro * 100) - prijsverschilCenten(item)) / 100;
 
 async function bonTerug(pay, item, oms) {
   if (item.payBetaaldCenten == null) return { ok: true, overgeslagen: true };

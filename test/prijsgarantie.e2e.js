@@ -105,8 +105,20 @@ test('annuleren na een betaald verschil geeft de rest terug, en het lid komt op 
   const m = (await post('/api/member/prijsgarantie/meld', { ref: bon.ref, itemId: g.id, gezien: g.price - 1 }, a)).body.melding;
   assert.equal((await post('/api/supplier/prijsgarantie/erken', { id: m.id }, sup)).status, 200);
   assert.equal((await post('/api/office/prijsgarantie/rechtzetten', { id: m.id }, kantoor)).status, 200);
+  const boeken = async () => {
+    const f = (await post('/api/supplier/finance', {}, sup)).body;
+    const b = (await post('/api/supplier/btw/verklaar', { periode: f.maand }, sup)).body;
+    return { omzet: Math.round(f.btw.reduce((t, r) => t + r.omzet, 0) * 100), overzicht: Math.round(f.btwTotaal * 100), aangifte: b.verschuldigdCenten };
+  };
+  const open = (await post('/api/supplier/prijsgarantie', {}, sup)).body.meldingen.filter(x => x.status === 'RECHTGEZET' && !x.verrekend)
+    .reduce((t, x) => t + Math.round(x.rechtgezet * 100), 0);
+  const voor = await boeken();
   assert.equal((await post('/api/office/commercie/ronde', {}, kantoor)).status, 200);
   assert.equal(await saldo() - naBetalen, 100, 'het verschil staat er');
+  const na = await boeken();
+  assert.equal(voor.omzet - na.omzet, open, 'de omzet van de zaak daalt met wat zij betaalde');
+  assert.ok(voor.aangifte > na.aangifte, 'en de btw-aangifte daalt mee, via de creditnota');
+  assert.ok(Math.abs((voor.overzicht - na.overzicht) - (voor.aangifte - na.aangifte)) <= 1, 'evenveel als het maandoverzicht');
   const r = await post('/api/annuleer', { soort: 'order', ref: bon.ref }, a);
   assert.equal(r.status, 200, JSON.stringify(r.body));
   assert.equal(await saldo() - naBetalen, Math.round(bon.total * 100), 'samen precies wat er is betaald');

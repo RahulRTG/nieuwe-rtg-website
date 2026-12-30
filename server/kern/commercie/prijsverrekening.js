@@ -12,19 +12,21 @@
    bezet; en is de hele bestelling intussen teruggestort, dan vervalt het
    verschil, anders betaalt de zaak het twee keer.
 
-   HET BETAALDE VERSCHIL STAAT OOK OP DE VERKOOP (`prijsverschilCenten`). Daar lezen
-   twee anderen het: de commissie komt naar verhouding terug (./commissierekening.js),
-   en een latere terugbetaling van de hele bon trekt het eraf (../pay/bonterug.js). */
+   HET BETAALDE VERSCHIL STAAT OOK OP DE VERKOOP (./prijsverschil.js). Daar lezen
+   drie anderen het: de commissie komt naar verhouding terug (./commissierekening.js),
+   een latere terugbetaling van de hele bon trekt het eraf (../pay/bonterug.js) en de
+   omzet daalt in de maand van betalen (../fiscaal/omzetposten.js). De factuur krijgt
+   zijn eigen creditnota (./prijscredit.js). */
 'use strict';
 const { maakSleutel } = require('../../db/economische-identiteit');
 
 function maakPrijsverrekening({ prijsmeldingen, save, boek, rekLid, rekPartner, teruggestort, verkoopVan, tijd }) {
   const open = () => (prijsmeldingen ? prijsmeldingen.teBetalen() : []);
 
-  /* De som van alle betaalde meldingen op die bon, dus opnieuw rekenen telt nooit dubbel. */
+  /* Alle betaalde meldingen op die bon opnieuw, dus dat telt nooit dubbel. */
   function opVerkoop(m) {
     const v = m.ref && verkoopVan ? verkoopVan(m) : null;
-    if (v) v.prijsverschilCenten = prijsmeldingen.betaaldOp(m.ref);
+    if (v) v.prijsverschillen = prijsmeldingen.betaaldOp(m.ref);
   }
 
   async function verreken({ maxPerRonde = 100 } = {}) {

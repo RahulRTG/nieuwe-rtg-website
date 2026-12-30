@@ -40,7 +40,7 @@ Object.assign(kern, (() => {
   const tegoed = require('../kern/commercie/tegoed').maakTegoed({ db, save });
   const verrekening = maakVerrekening({ db, save,
     boekAsync: (b) => kern.pay.boekAsync(b), prijsmeldingen, allocatie,
-    rekLid: kern.pay.rekLid, rekPartner: kern.pay.rekPartner,
+    rekLid: kern.pay.rekLid, rekPartner: kern.pay.rekPartner, facturatie: () => kern.facturatie,
     teruggestort: (ref) => require('../kern/commercie/prijsbon')(kern.transactiesLid).teruggestort(ref) });
   /* Het abonnement van een ZAAK; zonder dit dwingt het capability-profiel niets af
      (waarom de terugval `business` is en telbaar blijft: kern/commercie/zaakabonnement.js). */

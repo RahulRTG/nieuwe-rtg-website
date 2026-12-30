@@ -128,9 +128,9 @@ test('2d. het betaalde verschil staat op de verkoop, en gaat van een latere teru
     total: 44, paid: true, payBetaaldCenten: 4400 };
   w.db.data.orders.push(o);
   rechtgezet(w, 'KIKUNOI', 'V1');
-  assert.equal(o.prijsverschilCenten, undefined, 'toegezegd is nog niet betaald');
+  assert.equal(o.prijsverschillen, undefined, 'toegezegd is nog niet betaald');
   await w.verrekening.verrekenPrijsgarantie(); await w.verrekening.verrekenPrijsgarantie();
-  assert.equal(o.prijsverschilCenten, 300);
+  assert.deepEqual(o.prijsverschillen.map(p => [p.centen, p.op]), [[300, new Date(NU).toISOString()]]);
   let gevraagd;
   const { bonTerug, terugTekst } = require('../server/kern/pay/bonterug');
   const r = await bonTerug({ terugZaak: async x => { gevraagd = x; return { ok: true, terugCenten: x.centen }; } }, o, 'terug');

@@ -44,8 +44,9 @@ const klok = require('../../lib/klok');
 const REK = { sociaal: 'rtg:sociaal' };
 
 const { maakPrijsverrekening } = require('./prijsverrekening');
+const { maakPrijscredit } = require('./prijscredit');
 
-function maakVerrekening({ db, save, boekAsync, prijsmeldingen, allocatie, rekLid, rekPartner, teruggestort, nu }) {
+function maakVerrekening({ db, save, boekAsync, prijsmeldingen, allocatie, rekLid, rekPartner, teruggestort, facturatie, nu }) {
   const tijd = nu || klok.nu;
   const boek = typeof boekAsync === 'function' ? boekAsync : null;
 
@@ -79,9 +80,11 @@ function maakVerrekening({ db, save, boekAsync, prijsmeldingen, allocatie, rekLi
     return { ok: true, gesloten, afgekeurd, centen };
   }
 
+  const verkoopVan = m => (verkopenVia(m.supplierCode).find(x => x.v.ref === m.ref) || {}).v;
+
   /* ---- 2. DE PRIJSGARANTIE: de zaak betaalt het verschil aan het lid ---- */
-  const garantie = maakPrijsverrekening({ prijsmeldingen, save, boek, rekLid, rekPartner, teruggestort, tijd,
-    verkoopVan: m => (verkopenVia(m.supplierCode).find(x => x.v.ref === m.ref) || {}).v });
+  const garantie = maakPrijsverrekening({ prijsmeldingen, save, boek, rekLid, rekPartner, teruggestort, tijd, verkoopVan });
+  const credit = maakPrijscredit({ db, save, prijsmeldingen, facturatie, verkoopVan, tijd });
 
   /* ---- 3. DE SOCIALE AFDRACHT: betaalbaar maken zodra de bestemming er is ----
      Geen uitbetaling: die loopt via kern/fonds.js en de betaalopdracht, want
@@ -122,7 +125,7 @@ function maakVerrekening({ db, save, boekAsync, prijsmeldingen, allocatie, rekLi
     };
   }
 
-  return { REK, sluitLedenvoordeel, verrekenPrijsgarantie: garantie.verreken, maakSociaalBetaalbaar, openstaand, verkopenVia };
+  return { REK, sluitLedenvoordeel, verrekenPrijsgarantie: garantie.verreken, crediteerPrijsverschil: credit.crediteer, maakSociaalBetaalbaar, openstaand, verkopenVia };
 }
 
 module.exports = { maakVerrekening, REK };

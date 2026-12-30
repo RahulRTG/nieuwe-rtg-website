@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-30T08:01:05.422Z",
-    "commit": "3a4c3632",
+    "op": "2026-12-30T10:34:02.727Z",
+    "commit": "d6c08cf4",
     "boomVuil": false,
     "boomAnders": 3,
     "instrument": "scripts/groepvorm.js",

@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-30T08:00:56.773Z",
-    "commit": "3a4c3632",
+    "op": "2026-12-30T10:33:53.380Z",
+    "commit": "d6c08cf4",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -1834,7 +1834,7 @@
       "staat": "gezakt",
       "module": "server/kern/assets.js",
       "operator": "voorwaarde-omkeren#0",
-      "gezakt": 3,
+      "gezakt": 7,
       "geprobeerd": 1
     },
     "assets-waarheid-saveherstel.test.js": {

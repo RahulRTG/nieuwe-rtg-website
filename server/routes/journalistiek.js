@@ -2,7 +2,7 @@
    - /api/supplier/redactie/*  : de redactie zelf (achter de leverancier-inlog)
    - /api/krant/*              : de gepubliceerde krant lezen (openbaar) */
 module.exports = (kern) => {
-  const { app, auth, db, supplierAuth, journalistiek } = kern;
+  const { app, auth, supplierAuth, journalistiek } = kern;
   const stuur = (res, r) => r && r.error ? res.status(r.status || 400).json({ error: r.error }) : res.json(r);
   const code = req => req.supplier.code;
 
@@ -20,7 +20,7 @@ module.exports = (kern) => {
      dezelfde vorm als eisRetail in routes/supplier/retail.js, zodat er een
      manier is en niet twee. */
   function eisRedactie(req, res) {
-    if (!db.capsVan(req.supplier).includes('redactie')) {
+    if (!journalistiek.magZaak(req.supplier)) {
       res.status(409).json({ error: 'Deze zaak heeft geen redactie. Een krant hoort bij de werkvorm journalistiek.' });
       return false;
     }

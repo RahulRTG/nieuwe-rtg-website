@@ -742,7 +742,6 @@
     "journalistiek": [
       "app",
       "auth",
-      "db",
       "journalistiek",
       "supplierAuth"
     ],
@@ -2072,7 +2071,6 @@
     "reispolis": [
       "app",
       "auth",
-      "db",
       "reisoverzicht",
       "reispolis",
       "supplierAuth"
@@ -3147,7 +3145,6 @@
     ],
     "vracht": [
       "app",
-      "db",
       "status",
       "supplierAuth",
       "vracht"

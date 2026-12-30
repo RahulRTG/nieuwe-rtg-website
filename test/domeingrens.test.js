@@ -25,6 +25,59 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { maakDoorkijk } = require('../server/opzet/domeingrens');
 
+test('drie zaakrouters hebben alleen hun actuele werkvormvraag, geen opslagrecht', async t => {
+  const gevallen = [['vracht', 'vracht', 403, 8], ['journalistiek', 'redactie', 409, 13], ['reispolis', 'polis', 403, 3]];
+  for (const [naam, cap, verboden, aantal] of gevallen) await t.test(naam, async () => {
+    const routes = [], aanroepen = [], supplier = { code: 'EIGEN', caps: [] };
+    const db = { data: {}, capsVan: s => s.caps };
+    const hulp = { db, kern: {}, save() {}, crypto: require('node:crypto'),
+      schoon: (v, n) => String(v ?? '').trim().slice(0, n),
+      bewerkCollectie: (n, werk) => werk(db.data[n] || (db.data[n] = {})) };
+    const bron = naam === 'reispolis' ? require('../server/kern/reispolis').maakReispolis(hulp).reispolis
+      : naam === 'vracht' ? require('../server/kern/vracht')(hulp).vracht : require('../server/kern/journalistiek')(hulp);
+    const supplierAuth = () => {}, auth = () => {};
+    const kern = { db, save: hulp.save, auth, supplierAuth,
+      app: { post: (pad, ...stappen) => routes.push({ pad, stappen }) },
+      [naam]: new Proxy(bron, { get(doel, sleutel) {
+        if (sleutel === 'magZaak') return doel.magZaak;
+        assert.equal(typeof doel[sleutel], 'function', 'de router gebruikt een bestaande domeinfunctie');
+        return (...args) => { aanroepen.push({ sleutel, args }); return { ok: true }; };
+      } }) };
+    const context = require('../server/opzet/domeingrens').maakVoor(kern)(naam);
+    assert.equal('db' in context, false, 'de router heeft geen breed opslagrecht');
+    assert.equal(Reflect.ownKeys(context).includes('db'), false);
+    assert.equal(Reflect.getOwnPropertyDescriptor(context, 'db'), undefined);
+    assert.throws(() => context.db, /domeingrens/);
+    assert.throws(() => { context.db = {}; }, /domeingrens/);
+    assert.throws(() => context.save, /domeingrens/);
+    assert.equal(kern.db, db, 'een geweigerde schrijfpoging laat de bron intact');
+    supplier.caps = gevallen.map(g => g[1]).filter(c => c !== cap);
+    assert.equal(bron.magZaak(supplier), false);
+    supplier.caps = [cap];
+    assert.equal(bron.magZaak(supplier), true);
+    supplier.caps = [];
+    assert.equal(bron.magZaak(supplier), false, 'intrekking wordt opnieuw gelezen');
+    db.capsVan = s => { assert.equal(s, supplier); return [cap]; };
+    assert.equal(bron.magZaak(supplier), true, 'ook de bevoegdheidsregel wordt opnieuw gelezen');
+    db.capsVan = s => s.caps;
+    require('../server/routes/' + naam)(context);
+    const zaken = routes.filter(r => r.pad.startsWith('/api/supplier/'));
+    assert.equal(zaken.length, aantal, 'iedere bestaande zaakhandeling wordt geraakt');
+    for (const { pad, stappen } of zaken) {
+      assert.equal(stappen[0], supplierAuth, pad + ': bestaande authenticatie');
+      const start = aanroepen.length;
+      for (const [caps, status, uitgevoerd] of [[gevallen.map(g => g[1]).filter(c => c !== cap), verboden, 0], [[cap], 200, 1], [[], verboden, 1]]) {
+        supplier.caps = caps;
+        const res = { statusCode: 200, status(v) { this.statusCode = v; return this; }, json(v) { this.body = v; return this; } };
+        await stappen.at(-1)({ supplier, actor: { name: 'EIGENAAR' }, body: {} }, res);
+        assert.equal(res.statusCode, status, pad);
+        assert.equal(aanroepen.length, start + uitgevoerd, pad + ': alleen toegestaan eenmaal uitvoeren');
+      }
+    }
+    assert.deepEqual(db.data, {}, 'bevoegdheidsvragen en registratie maken geen domeingegevens');
+  });
+});
+
 test('reizigers en kantoor hebben ieder een beperkt reisdossiervenster', () => {
   const bron = { invoer: { SOORTEN: ['vlucht'], lees: key => key, leesVoor: tekst => tekst },
     reisuitnodiging: { nodigUit: key => key, zetKlaar: wie => wie } };

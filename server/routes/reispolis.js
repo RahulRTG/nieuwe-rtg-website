@@ -3,11 +3,11 @@
    De regels staan in kern/reispolis.js, het overzicht in kern/reisoverzicht.js. */
 'use strict';
 module.exports = (kern) => {
-  const { app, db, auth, supplierAuth, reispolis } = kern;
+  const { app, auth, supplierAuth, reispolis } = kern;
   const stuur = (res, r) => { const { status, ...rest } = r; return r.error ? res.status(status || 400).json({ error: r.error }) : res.json(rest); };
   const veilig = async (res, werk) => { try { stuur(res, await werk()); } catch (e) { res.status(503).json({ error: 'Dit lukte nu niet. Probeer het zo opnieuw.' }); } };
   const lid = werk => (req, res) => (req.session.tier === 'guest' ? res.status(403).json({ error: 'Dit is voor leden.' }) : veilig(res, () => werk(req.session, req.body || {})));
-  const zaak = werk => (req, res) => (!db.capsVan(req.supplier).includes('polis') ? res.status(403).json({ error: 'Deze zaak is geen verzekeraar.' })
+  const zaak = werk => (req, res) => (!reispolis.magZaak(req.supplier) ? res.status(403).json({ error: 'Deze zaak is geen verzekeraar.' })
     : veilig(res, () => werk(req.supplier.code, req.body || {}, req.actor && req.actor.name)));
 
   app.post('/api/member/reisoverzicht', auth, lid(sess => reispolis.reizen(sess)));

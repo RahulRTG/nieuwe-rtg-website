@@ -20,7 +20,7 @@ De actuele app-/scherminventaris blijft de noemer, niet het historische getal 11
 | 4. Kwaliteitsregels beschermen | CURE/NORM; `.github/workflows/ci.yml`, `scripts/lib/proof-envelope-cure.js` | Normen zijn niet versoepeld. GitHub dwingt vier checks en actuele branch af; verplichte onafhankelijke goedkeuring ontbreekt. | Bewuste verlaging van norm, test of bewijs mag geen eigen groen opleveren. Onafhankelijke handhaving blijft OPEN; een test uit dezelfde wijziging is geen onafhankelijk oordeel. |
 | 5. Nieuwe-app-proef | Bestaande inventaris, eigenaar, impact en kwalificatie | Bestaande tijdelijke Git-fixtures toetsen bewijsbinding. De samengestelde fictieve app met alle acht gevraagde ingangen/effecten ontbreekt nog. | Scherm, widget, API, domein, synthetische gevoelige stroom, taak, Rahul-capability en neptransactie ontdekken en overtredingen afkeuren. Geen productieresten. OPEN. |
 | 6. Reizen over domeinen | Domeineigenaren, Authority, EAP, Experience | Reisaanvraag/EAP/agenda/herstel hebben gerichte ketenproeven; volledige oorspronkelijke domein- en scenariomatrix is niet gekwalificeerd. | Onderbreking, intrekking, dubbelen, gelijktijdigheid en uitval toetsen met echte canonieke handelingen en gecontroleerde externe fixtures. Volledige kandidaatkwalificatie OPEN. |
-| 7. Asymmetrische overerving | `server/opzet/domeingrens.js`, `GRENZEN.json`, bronautorisatie | 244 expliciete contexten, geen globale interface. Zes opslagrechten verwijderd; 44 brede opslag- en 35 accountcontexten blijven. Indirecte ingangen en achtergrondwerk niet platformbreed bewezen. | Negatieve reflectie-/schrijfproeven en 42/42 zaak-/grensproeven plus 51/51 HTTP-proeven op de gezamenlijke bron. Geen automatisch recht door registratie. Verdere afbouw OPEN. |
+| 7. Asymmetrische overerving | `server/opzet/domeingrens.js`, `GRENZEN.json`, bronautorisatie | 244 expliciete contexten, geen globale interface. Negen opslagrechten verwijderd; 41 brede opslag- en 35 accountcontexten blijven. Indirecte ingangen en achtergrondwerk niet platformbreed bewezen. | Negatieve reflectie-/schrijfproeven en 42/42 zaak-/grensproeven plus 51/51 HTTP-proeven op de gezamenlijke bron. Geen automatisch recht door registratie. Verdere afbouw OPEN. |
 | 8. Herkwalificatie | `scripts/lib/stempel.js`, `scripts/lib/bewijsraakvlak.js`, `scripts/lib/experience/evidence.js` | Aantoonbaar gat gerepareerd: GRENZEN is nu gedeelde runtimebron in de bestaande bronclassificatie. Omgevingsconfiguratie en alle overige externe/persistente beleidsbronnen blijven te onderzoeken. | Oude bewaker: 3/4 nieuwe proeven faalden, positieve equivalentiecontrole slaagde. Na reparatie 14/14 kandidaatbindingsproeven groen, nul skips: gewijzigd, toegevoegd, verwijderd en ongecommit beleid worden geweigerd; identieke bron en documentatie blijven geldig. Brede regressiecontrole 120/120 groen op 61b5163bb; onafhankelijke kwalificatie nog OPEN. |
 | 9. Vervangbaarheid | Domeincontracten, `server/db/index.js`, `server/kern/ai.js`, EAP-protocol | Bestaande infrastructuur- en providergrenzen blijven eigenaar. Geen nieuwe adapter of live wissel. Compleet compatibiliteits-/migratiebewijs voor alle technische vervangingen ontbreekt. | Gecontroleerde implementatiewissel bewaart semantiek, migratie, foutuitkomsten en herstel. Gevestigde cryptografische interoperabiliteit uitsluitend defensief. OPEN. |
 | 10. Bewakers verbeteren | CURE/NORM/Code Architect; bestaande CI/review en bewaarde referentiegevallen | Concrete blinde vlek in bewijsbinding gevonden en gerepareerd. Geen onafhankelijke menselijke goedkeuring verplicht op main; aanpassing van de controle is dus nog niet onafhankelijk gekwalificeerd. | Positieve en negatieve oude/nieuwe referentiegevallen, brongebonden volledige CI en onafhankelijk oordeel. GitHub-bron: `main-bescherming-mechanismen.json`; reviewervereiste 0, code-owner- en last-push-goedkeuring niet verplicht. OPEN. |
@@ -157,6 +157,25 @@ De bestaande V4-negatieve controle blijft staan. Chromium en WebKit slagen
 ieder 33/33 op Node 26.15.1, nul skips (`browser-contracten-{chromium,webkit}.log`).
 Eerdere rode ronden zijn bewaard. CI-contractcontrole slaagt; CURE-preflight
 blijft contextonbekenden melden, geen onafhankelijke goedkeuring.
+
+
+Vracht, Journalistiek en Reispolis vragen hun actuele werkvorm nu via de
+bestaande domeineigenaar (`magZaak`); hun routers ontvangen geen `db` meer.
+De oorspronkelijke drie negatieve beginproeven falen op aanwezig opslagrecht.
+Na herstel slagen 80/80 grens- en domeinproeven op Node 26.15.1 zonder skips,
+inclusief de bestaande HTTP-scenario's. Alle 24 zaakhandelingen weigeren een
+andere werkvorm en intrekking, voeren de toegestane handeling eenmaal uit en
+behouden hun authenticatie. Lezen, schrijven en reflectie geven geen opslag
+prijs; ook een gewijzigde bevoegdheidsregel wordt opnieuw gelezen. Geen cache,
+nieuwe rechten of nieuwe opslaglaag. De overige 41 opslagcontexten en indirecte
+bereiken blijven open. Logs: `drie-zaakgrenzen-{baseline,gericht,regressie}.log`.
+
+De registercontrole op `2e5a6c49a` vond een verschoven hardgecodeerd WebKit-
+regelnummer en een verouderde Experience-bronhash. De test bindt nu exact aan
+workflow, job en testdoel; de ontbrekende-voorzieningseisen blijven ongewijzigd.
+Het bestaande Experience-register is opnieuw afgeleid. Beide volledige
+registerproeven slagen samen 88/88 zonder skips (`registerverwijzing-toets.log`).
+De mislukte voorbereidingsronde blijft bewaard; volledige hercontrole volgt.
 
 
 De volledige normcontrole slaagt op `f95ababa5`: geen ratel overschreden, 25

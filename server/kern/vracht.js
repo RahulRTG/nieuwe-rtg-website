@@ -125,6 +125,7 @@ module.exports = ({ db, save, bewerkCollectie, crypto, schoon }) => {
   const volgcodeRoteer = (code, id, actor, idem) => volgToegang.roteer(code, id, actor, idem);
   const volgcodeIntrekken = (code, id, actor, reden) => volgToegang.intrekken(code, id, actor, reden);
 
-  return { vracht: { overzicht, maak, etappeKlaar, douaneVrij, afleveren, melding,
+  const magZaak = supplier => db.capsVan(supplier).includes('vracht');
+  return { vracht: { magZaak, overzicht, maak, etappeKlaar, douaneVrij, afleveren, melding,
     volg, volgcodeRoteer, volgcodeIntrekken, MODALITEITEN } };
 };

@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-30T07:47:23.777Z",
-    "commit": "82c25da16",
+    "op": "2026-12-30T08:04:18.564Z",
+    "commit": "f912d3cc1",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -37,6 +37,13 @@
       "operator": "!==->===#0",
       "gezakt": 1,
       "geprobeerd": 1
+    },
+    "aandacht-ds.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 3,
+      "scherp": "gezakt"
     },
     "aankomst-chauffeur-voorzijde.test.js": {
       "soort": "puur",
@@ -3521,6 +3528,14 @@
       "gezakt": 1,
       "scherp": "gezakt"
     },
+    "blokkeerdialoog.e2e.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/shared/blokkeerdialoog.js",
+      "operator": "browser-export-weg#0",
+      "gezakt": 2,
+      "geprobeerd": 1
+    },
     "boarding-pass-credential.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -3721,6 +3736,13 @@
       "staat": "gezakt",
       "operator": "liegpoort /api/",
       "gezakt": 4,
+      "scherp": "gezakt"
+    },
+    "bouwdoek.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 3,
       "scherp": "gezakt"
     },
     "bron-release-bewijs.test.js": {
@@ -8251,6 +8273,13 @@
         "sourceSha256": "f8dfa5e49d98023c5ce4e3568a5c06b4352d687f566d40464b9efcca5d2dc5d2",
         "testSha256": "f1232e9fe694418c36f7323a02254820fc6d5f3586e72e6653d91ef1815fb20f"
       }
+    },
+    "foundation-gedeeld.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 7,
+      "scherp": "gezakt"
     },
     "foundation-geld-later.test.js": {
       "soort": "puur",
@@ -18264,6 +18293,13 @@
       "gezakt": 3,
       "scherp": "gezakt"
     },
+    "passkeydeuren.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
     "passkeys-eerste.test.js": {
       "soort": "puur",
       "staat": "geen module gevonden"
@@ -19099,6 +19135,14 @@
       "operator": "!==->===#0",
       "gezakt": 2,
       "geprobeerd": 3
+    },
+    "postlezer.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/shared/postlezer.js",
+      "operator": "browser-export-weg#0",
+      "gezakt": 4,
+      "geprobeerd": 1
     },
     "pqc-meting.test.js": {
       "soort": "puur",
@@ -23020,6 +23064,14 @@
       "operator": ">=->>#0",
       "gezakt": 1,
       "geprobeerd": 3
+    },
+    "schermkopie.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "scripts/lib/schermkopie.js",
+      "operator": "optie-uit#0",
+      "gezakt": 1,
+      "geprobeerd": 1
     },
     "schermleugen.test.js": {
       "soort": "puur",

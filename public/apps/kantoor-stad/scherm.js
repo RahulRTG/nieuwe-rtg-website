@@ -3,7 +3,7 @@
 (function (w, d) {
   'use strict';
   var K = w.RTGKantoorScherm, $ = K.$, esc = w.RTGKantoorLijst.esc, plekken = {};
-  var stad = function (route, body) { return K.api('weefsel' + (route ? '/' + route : ''), body || {}); };
+  var stad = function (route, body) { return K.api('/api/office/weefsel' + (route ? '/' + route : ''), body || {}); };
   function rijen(lijst, naam) { return (lijst || []).map(function (x) { return { id: x.id, naam: naam(x) }; }); }
   function uit(route, veld, naam, body) { return function () { return stad(route, body).then(function (r) { return rijen(r[veld], naam); }); }; }
   function gebied(niveau) {

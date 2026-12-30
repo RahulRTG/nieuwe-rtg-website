@@ -2441,6 +2441,7 @@
       "server/kern/pasprijs.js",
       "server/kern/pay/boeking-bekend.js",
       "server/kern/pay/boeking.js",
+      "server/kern/pay/bonterug.js",
       "server/kern/pay/budget.js",
       "server/kern/pay/dekking.js",
       "server/kern/pay/graaf.js",

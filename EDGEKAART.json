@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-30T13:36:50.457Z",
-    "commit": "e0bcba7bb",
+    "op": "2026-12-30T19:03:26.654Z",
+    "commit": "478d23634",
     "boomVuil": false,
-    "boomAnders": 0,
+    "boomAnders": 1,
     "instrument": "scripts/edgekaart.js",
     "node": "v26.15.1"
   },
@@ -4241,6 +4241,11 @@
         "uitdrukking": "k.slice(2).toLowerCase()"
       },
       {
+        "pad": "public/shared/bouwdoek-paneel.js",
+        "soort": "luistert",
+        "uitdrukking": "wat"
+      },
+      {
         "pad": "public/shared/gezinsstroom.js",
         "soort": "luistert",
         "uitdrukking": "naam"
@@ -4286,6 +4291,6 @@
     "rollen": 220,
     "dubbeleEigenaars": 12,
     "dodeKanalen": 0,
-    "levendeKanalen": 25
+    "levendeKanalen": 27
   }
 }

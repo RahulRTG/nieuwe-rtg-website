@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-30T13:36:49.386Z",
-    "commit": "faa930f75",
+    "op": "2026-12-30T19:03:25.945Z",
+    "commit": "478d23634",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/doorbelasting.js",
@@ -21,23 +21,25 @@
   ],
   "regel": "onbekend is een uitkomst en nooit een aanname: een bedrag zonder aantoonbare herkomst wordt niet naar rtgEigen of derdePartij geduwd, want beide fouten zijn onzichtbaar en komen allebei iemand goed uit",
   "vorm": {
-    "vormenTotaal": 2410,
-    "geldvormen": 322,
-    "volgbaar": 92,
+    "vormenTotaal": 2429,
+    "geldvormen": 326,
+    "volgbaar": 95,
     "perHerkomstveld": {
-      "bron": 65,
+      "bron": 67,
+      "herkomst": 8,
       "provider": 2,
-      "herkomst": 7,
       "aanbieder": 19,
       "leverancier": 11,
       "economischeHerkomst": 4
     },
-    "nietVolgbaar": 230,
+    "nietVolgbaar": 231,
     "volgbareModules": [
       "server/bedrijf/praktijk-werk.js",
       "server/bedrijf/praktijk-werk.js",
       "server/kern/appbieb.js",
       "server/kern/bank/afstembron.js",
+      "server/kern/bankingos/afrekening.js",
+      "server/kern/bankingos/invoer.js",
       "server/kern/bestemmingsaanbod.js",
       "server/kern/bestemmingsaanbod.js",
       "server/kern/bestemmingsaanbod.js",
@@ -57,6 +59,7 @@
       "server/kern/eten/orderbeeld-legacy.js",
       "server/kern/eten/orderbeeld-rekening.js",
       "server/kern/facturatie/posten.js",
+      "server/kern/factuurcorrectie/keur.js",
       "server/kern/groothandel/assortiment.js",
       "server/kern/horeca/bon-maak.js",
       "server/kern/horeca/bon-migratie.js",
@@ -145,7 +148,7 @@
         "volgbaar": 0
       },
       "server/kern/assets": {
-        "geldvormen": 4,
+        "geldvormen": 5,
         "volgbaar": 0
       },
       "server/kern/autoverkoop": {
@@ -155,6 +158,10 @@
       "server/kern/bank": {
         "geldvormen": 9,
         "volgbaar": 1
+      },
+      "server/kern/bankingos": {
+        "geldvormen": 3,
+        "volgbaar": 2
       },
       "server/kern/bestemmingsaanbod.js": {
         "geldvormen": 4,
@@ -226,6 +233,10 @@
       },
       "server/kern/facturatie": {
         "geldvormen": 5,
+        "volgbaar": 1
+      },
+      "server/kern/factuurcorrectie": {
+        "geldvormen": 1,
         "volgbaar": 1
       },
       "server/kern/festival": {
@@ -385,7 +396,7 @@
         "volgbaar": 0
       },
       "server/kern/podium": {
-        "geldvormen": 6,
+        "geldvormen": 5,
         "volgbaar": 0
       },
       "server/kern/rechterhand": {

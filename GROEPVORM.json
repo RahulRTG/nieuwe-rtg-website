@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-30T13:36:52.564Z",
-    "commit": "dfef9f514",
+    "op": "2026-12-30T19:03:28.999Z",
+    "commit": "478d23634",
     "boomVuil": false,
-    "boomAnders": 0,
+    "boomAnders": 3,
     "instrument": "scripts/groepvorm.js",
     "node": "v26.15.1"
   },
@@ -49,8 +49,8 @@
         "reden": "geen enkele objectvorm gevonden onder /^server\\/kern\\/muziek-samen\\.js$/"
       }
     ],
-    "vormen": 201,
-    "velden": 371,
+    "vormen": 202,
+    "velden": 375,
     "perModel": {
       "genootschap": {
         "velden": 28,
@@ -63,7 +63,7 @@
         ]
       },
       "gesprekken": {
-        "velden": 34,
+        "velden": 35,
         "modules": [
           "server/kern/comm/bericht.js",
           "server/kern/comm/bronnen.js",
@@ -98,7 +98,7 @@
         ]
       },
       "sportclub": {
-        "velden": 35,
+        "velden": 38,
         "modules": [
           "server/kern/clubs/fitclub.js",
           "server/kern/clubs/golf.js",
@@ -223,7 +223,7 @@
     },
     "inAlleModellen": [],
     "inMinstensHelft": [],
-    "inEenModelPct": 89.5,
+    "inEenModelPct": 89.6,
     "breedGedeeld": [
       {
         "veld": "af",
@@ -434,7 +434,7 @@
           "democratie"
         ],
         "gedeeld": 2,
-        "overlap": 0.039,
+        "overlap": 0.037,
         "velden": [
           "categorie",
           "deelnemers"

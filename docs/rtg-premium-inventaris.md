@@ -1,6 +1,6 @@
 # RTG - volledige broninventaris voor premium migratie
 
-Gemeten: 2026-12-30T18:34:49.354Z. Branch: `codex/rtg-gezamenlijke-afbouw`. Commit: `c5777aa74e63915878443ed818161e8013f19c98`, inclusief lokale wijzigingen.
+Gemeten: 2026-12-30T19:04:22.951Z. Branch: `codex/rtg-gezamenlijke-afbouw`. Commit: `478d23634b858dec5add28c4fb36beb928c82bb1`, inclusief lokale wijzigingen.
 
 Dit is een reproduceerbare inventaris van de lokale checkout, niet van de live productieomgeving. Geen nieuwe waarheid naast SCHERMEIGENAAR, APPWERKT of het DS-contract. De JSON-bijlage bevat iedere bestandsvingerafdruk, schermrij, laadgraaf, catalogusregel, eigenaarsbesluit en geregistreerde serverroute.
 
@@ -13,24 +13,24 @@ Dit is een reproduceerbare inventaris van de lokale checkout, niet van de live p
 - Routes zijn vers geregistreerd in een geïsoleerde server; niet alle routes zijn aangeroepen.
 - Geen productwijzigingen, consolidatiebesluiten, verwijderingen of deployment in deze ronde.
 
-Publieke fysieke schermbronnen: 334, uit `scripts/lib/schermbronnen.js`. Daarnaast 34 HTML-bronnen buiten dat bereik, afzonderlijk ingedeeld als apppakket, ontwerpbron, historische foutopname of nog te onderzoeken bron. Apppakketten blijven productscope onder hun eigen sandbox en toelatingspoort. Iedere bron heeft een expliciete reden in de JSON-bijlage. Explore behoudt zijn canonieke route `/explore/`.
+Publieke fysieke schermbronnen: 335, uit `scripts/lib/schermbronnen.js`. Daarnaast 34 HTML-bronnen buiten dat bereik, afzonderlijk ingedeeld als apppakket, ontwerpbron, historische foutopname of nog te onderzoeken bron. Apppakketten blijven productscope onder hun eigen sandbox en toelatingspoort. Iedere bron heeft een expliciete reden in de JSON-bijlage. Explore behoudt zijn canonieke route `/explore/`.
 
 | Doorsnede | Aantal |
 |---|---|
-| bestanden | 14651 |
-| html | 368 |
-| publiekeHtml | 334 |
-| appsHtml | 317 |
-| dsGemigreerd | 323 |
-| dsPaginas | 334 |
+| bestanden | 14842 |
+| html | 369 |
+| publiekeHtml | 335 |
+| appsHtml | 318 |
+| dsGemigreerd | 319 |
+| dsPaginas | 335 |
 | stijlblokken | 7 |
-| stijlbladen | 450 |
+| stijlbladen | 452 |
 | injecterendeScripts | 76 |
 | catalogus | 149 |
 | uniekeCatalogusPaden | 123 |
-| capabilities | 308 |
+| capabilities | 309 |
 | openOordelen | 8 |
-| routerPaden | 5840 |
+| routerPaden | 5863 |
 | zonderEigenaarApps | 0 |
 
 ## Codebasis
@@ -38,33 +38,33 @@ Publieke fysieke schermbronnen: 334, uit `scripts/lib/schermbronnen.js`. Daarnaa
 | Map | Bestanden | Bytes |
 |---|---|---|
 | .claude | 3 | 1820 |
-| (root) | 431 | 114846052 |
+| (root) | 431 | 115365164 |
 | .evidence | 1 | 1176851 |
 | .githooks | 1 | 966 |
-| .github | 19 | 222766 |
+| .github | 19 | 225648 |
 | .ontwerp | 5 | 38214 |
 | artifacts | 30 | 4187161 |
 | bin | 1 | 2961 |
-| deploy | 16 | 64997 |
+| deploy | 17 | 65850 |
 | design | 26 | 48430423 |
-| docs | 84 | 19259357 |
-| experience-architecture | 2 | 1535991 |
+| docs | 86 | 19941616 |
+| experience-architecture | 2 | 1538671 |
 | experience | 7 | 32726 |
 | explore | 1 | 6019 |
 | finetune | 2 | 139894 |
 | infra | 2 | 14729 |
 | motor | 27 | 460632 |
 | ontwerp | 36 | 330374 |
-| public | 2693 | 59563871 |
+| public | 2740 | 59884628 |
 | screenshots | 3 | 114378 |
-| scripts | 960 | 13292316 |
-| server | 5815 | 32372824 |
+| scripts | 967 | 13348905 |
+| server | 5884 | 32644985 |
 | storeapps | 16 | 57175 |
-| test | 4470 | 44501361 |
+| test | 4535 | 44966048 |
 
 ## Wat de migratie moet oplossen
 
-- 323 pagina’s voldoen aan de bestaande statische DS-migratiemeting; dat bewijst nog geen overeenkomst met de goedgekeurde concepten.
+- 319 pagina’s voldoen aan de bestaande statische DS-migratiemeting; dat bewijst nog geen overeenkomst met de goedgekeurde concepten.
 - 7 HTML-bronnen bevatten stijlblokken. 76 scripts hebben gemeten stijlinjecties. Niet blind verwijderen: eerst de werkelijke laadweg en taak bewijzen.
 - 0 HTML-bronnen onder apps hebben geen rij in SCHERMEIGENAAR. Dat kan een hulpscherm of pakket zijn; het is geen automatische opdracht tot verwijderen.
 - Edge-signalen zijn geen bewijs dat alle schermacties via Edge werken. Per capability blijven actie, rol/tenant, bevestiging, resultaat, fout en hervatten te kwalificeren.
@@ -152,7 +152,7 @@ DS = de bestaande statische migratiemeting. Edge = letterlijke integratiesignale
 | public/apps/arrival.html | RTG Invisible Arrival | eigenaar: reizen.aankomst | gesprek | Ja | RTGEdgeBrand, RTGEdgeGast, RTGEdgePreferences, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
 | public/apps/attenties.html | Attenties · Lifestyle Pass | eigenaar: relaties.attenties | Niet verklaard | Ja | RTGAdaptief, RTGEdge, RTGEdgeActiestaat, RTGEdgeBlikveld, RTGEdgeBlikveldHoofdactie, RTGEdgeBrand, RTGEdgeGast, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
 | public/apps/avond.html | Een avond · RTG | eigenaar: leven.avond | taak | Ja | RTGAdaptief, RTGEdgeBrand, RTGEdgeGast, RTGEdgePreferences, RTGGewicht, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
-| public/apps/backoffice.html | RTG Backoffice | eigenaar: kantoor.appstore-keuring | taak | Ja | RTGEdge, RTGEdgeBrand, RTGEdgeGast, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/backoffice.html | RTG Backoffice | eigenaar: kantoor.appstore-keuring | taak | Nee | RTGEdge, RTGEdgeBrand, RTGEdgeGast, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel, RTGSprong | Migreren naar bestaande DS-compositie; taak en rechten behouden |
 | public/apps/balans.html | Balans | alias:  | status | Ja | Geen directe vermelding | Alias behouden; bestemming/context toetsen |
 | public/apps/bank.html | Bank | alias:  | status | Ja | Geen directe vermelding | Alias behouden; bestemming/context toetsen |
 | public/apps/belastingkantoor.html | Belastingkantoor (inspecteur) | eigenaar: overheid.belastingdienst | taak | Ja | RTGAdaptief, RTGEdge, RTGEdgeBrand, RTGEdgeGast, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
@@ -219,6 +219,7 @@ DS = de bestaande statische migratiemeting. Edge = letterlijke integratiesignale
 | public/apps/juridisch/partnervoorwaarden.html | Partnervoorwaarden, Rahul Travel Group | eigenaar: site.juridisch.partnervoorwaarden | detail | Ja | RTGEdgeBrand, RTGEdgeGast, RTGEdgePreferences, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
 | public/apps/juridisch/privacy.html | Privacybeleid, Rahul Travel Group | eigenaar: site.juridisch.privacy | detail | Ja | RTGEdgeBrand, RTGEdgeGast, RTGEdgePreferences, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
 | public/apps/juridisch/voorwaarden.html | Algemene voorwaarden, Rahul Travel Group | eigenaar: site.juridisch.voorwaarden | detail | Ja | RTGEdgeBrand, RTGEdgeGast, RTGEdgePreferences, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/kantoor-geld.html | RTG Geldherstel | eigenaar: kantoor.geldherstel | taak | Ja | RTGAdaptief, RTGEdgeBrand, RTGEdgeGast, RTGEdgePreferences, RTGGewicht, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
 | public/apps/kantoor.html | WorkOS · RTG Kantoor | eigenaar: wereld.work | collectie | Ja | RTGEdgeBrand, RTGEdgeGast, RTGEdgePreferences, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
 | public/apps/kantoorpda.html | De Kantoor-PDA zit nu in de personeels-app | alias:  | status | Ja | Geen directe vermelding | Alias behouden; bestemming/context toetsen |
 | public/apps/kantoren.html | RTG Kantoren | eigenaar: kantoor.kantoren | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
@@ -270,7 +271,7 @@ DS = de bestaande statische migratiemeting. Edge = letterlijke integratiesignale
 | public/apps/mijn-neigingen.html | Mijn neigingen | eigenaar: privacy.voorkeuren | taak | Ja | RTGEdgeBrand, RTGEdgeGast, RTGEdgePreferences, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
 | public/apps/mijn-post.html | Post van RTG | eigenaar: instellingen.postvoorkeuren | Niet verklaard | Ja | RTGAdaptief, RTGEdgeBrand, RTGEdgeGast, RTGEdgePreferences, RTGGewicht, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
 | public/apps/mijn-relaties.html | Wie heeft toegang tot mij | eigenaar: privacy.toegang | taak | Ja | RTGEdgeBrand, RTGEdgeGast, RTGEdgePreferences, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
-| public/apps/mijn-sessies.html | Waar ben ik aanwezig | eigenaar: account.sessies | taak | Ja | RTGEdgeBrand, RTGEdgeGast, RTGEdgePreferences, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/mijn-sessies.html | Waar ben ik aanwezig | eigenaar: account.sessies | taak | Nee | RTGEdgeBrand, RTGEdgeGast, RTGEdgePreferences, RTGMetgezel, RTGSprong | Migreren naar bestaande DS-compositie; taak en rechten behouden |
 | public/apps/mijnmall.html | Mijn Mall | eigenaar: winkel.bestellingen | Niet verklaard | Ja | RTGAdaptief, RTGEdge, RTGEdgeBrand, RTGEdgeGast, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
 | public/apps/move.html | RTG Move | eigenaar: reizen.haalbaarheid | status | Ja | RTGEdgeBrand, RTGEdgeGast, RTGEdgePreferences, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
 | public/apps/muziek.html | RTG Sound | eigenaar: media.luisteren | collectie | Ja | RTGAdaptief, RTGEdgeBrand, RTGEdgeGast, RTGEdgePreferences, RTGGewicht, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
@@ -301,7 +302,7 @@ DS = de bestaande statische migratiemeting. Edge = letterlijke integratiesignale
 | public/apps/pulse.html | Pulse · RTG | eigenaar: sociaal.pulse | Niet verklaard | Ja | RTGAppMenu, RTGEdge, RTGEdgeBrand, RTGEdgeGast, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel, RTGSprong | Open consolidatieoordeel eerst behandelen |
 | public/apps/rechtbank.html | De Rechtspraak (griffie) | eigenaar: overheid.rechtbank | taak | Ja | RTGAdaptief, RTGEdge, RTGEdgeBrand, RTGEdgeGast, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
 | public/apps/redactie-pda.html | Redactie PDA · RTG | schil: zaak.redactie | taak | Ja | RTGEdge, RTGEdgeBrand, RTGEdgeGast, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
-| public/apps/redactie.html | RTG Redactie · Journalistiek | eigenaar: zaak.redactie | taak | Ja | RTGEdge, RTGEdgeBrand, RTGEdgeGast, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/redactie.html | RTG Redactie · Journalistiek | eigenaar: zaak.redactie | taak | Nee | RTGEdge, RTGEdgeBrand, RTGEdgeGast, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel, RTGSprong | Migreren naar bestaande DS-compositie; taak en rechten behouden |
 | public/apps/redactiekantoor.html | RTG Redactie (kantoor) | eigenaar: kantoor.redactie | taak | Ja | RTGEdge, RTGEdgeBrand, RTGEdgeGast, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
 | public/apps/reisboek.html | RTG TravelOS · Reisboek | eigenaar: reizen.reisboek | detail | Ja | RTGAdaptief, RTGEdgeBrand, RTGEdgeGast, RTGEdgePreferences, RTGGewicht, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
 | public/apps/reisbureau.html | RTG Reisbureau | eigenaar: reizen.reisbureau | collectie | Ja | RTGAdaptief, RTGEdge, RTGEdgeActiestaat, RTGEdgeBlikveld, RTGEdgeBlikveldHoofdactie, RTGEdgeBrand, RTGEdgeGast, RTGEdgeIcons, RTGEdgePreferences, RTGEdgeReisPresentatie, RTGEdgeReisUitvoering, RTGGewicht, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
@@ -327,7 +328,7 @@ DS = de bestaande statische migratiemeting. Edge = letterlijke integratiesignale
 | public/apps/schoolpartner.html | RTG School Partner | eigenaar: werk.schoolbeheer | taak | Ja | RTGEdge, RTGEdgeBrand, RTGEdgeGast, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
 | public/apps/service-bel.html | Bellen met RTG | eigenaar: service.bellen | Niet verklaard | Ja | RTGEdgeBrand, RTGEdgeGast, RTGEdgePreferences, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
 | public/apps/service.html | RTG Service · de wachtrij | eigenaar: kantoor.servicewachtrij | taak | Ja | RTGEdge, RTGEdgeBrand, RTGEdgeGast, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
-| public/apps/sitemaker.html | Website-maker · RTG | eigenaar: werk.website-maker | canvas | Ja | RTGAdaptief, RTGEdge, RTGEdgeBrand, RTGEdgeGast, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/sitemaker.html | Website-maker · RTG | eigenaar: werk.website-maker | canvas | Nee | RTGAdaptief, RTGEdge, RTGEdgeBrand, RTGEdgeGast, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel, RTGSprong | Migreren naar bestaande DS-compositie; taak en rechten behouden |
 | public/apps/sociaal-prive.html | Privé · RTG Social | eigenaar: sociaal.prive-ruimtes | collectie | Ja | RTGEdgeBrand, RTGEdgeGast, RTGEdgePreferences, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
 | public/apps/sociaal.html | RTG Sociaal | eigenaar: sociaal.leven | Niet verklaard | Ja | RTGAdaptief, RTGEdgeBrand, RTGEdgeGast, RTGEdgePreferences, RTGGewicht, RTGMetgezel, RTGSprong | Open consolidatieoordeel eerst behandelen |
 | public/apps/spelen.html | Spelen | eigenaar: spelen.bordspel | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
@@ -359,7 +360,7 @@ DS = de bestaande statische migratiemeting. Edge = letterlijke integratiesignale
 | public/apps/vonk.html | RTG Vonk · geverifieerde introducties | eigenaar: daten.vonk | collectie | Ja | RTGAdaptief, RTGEdge, RTGEdgeBrand, RTGEdgeGast, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
 | public/apps/wallet.html | Wallet | alias:  | status | Ja | Geen directe vermelding | Alias behouden; bestemming/context toetsen |
 | public/apps/wbw.html | Wie betaalt wat | alias:  | status | Ja | Geen directe vermelding | Alias behouden; bestemming/context toetsen |
-| public/apps/websitestudio.html | Website-studio · RTG Atelier | eigenaar: site.bouwen | canvas | Ja | RTGAdaptief, RTGEdge, RTGEdgeBrand, RTGEdgeGast, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/websitestudio.html | Website-studio · RTG Atelier | eigenaar: site.bouwen | canvas | Nee | RTGAdaptief, RTGEdge, RTGEdgeBrand, RTGEdgeGast, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel, RTGSprong | Migreren naar bestaande DS-compositie; taak en rechten behouden |
 | public/apps/wereld.html | RTG | eigenaar: sociaal.alles | collectie | Ja | RTGAdaptief, RTGEdgeBrand, RTGEdgeGast, RTGEdgePreferences, RTGGewicht, RTGMetgezel, RTGSprong | Open consolidatieoordeel eerst behandelen |
 | public/apps/werk.html | RTG Werk OS | eigenaar: werk.organisatie | taak | Ja | RTGEdge, RTGEdge2, RTGEdgeBrand, RTGEdgeGast, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
 | public/apps/werkplek.html | RTG Enterprise Campus | eigenaar: werk.werkplek | taak | Ja | RTGEdge, RTGEdgeBrand, RTGEdgeGast, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
@@ -761,4 +762,4 @@ Voor uitvoering: eerst open eigenaarschap en consolidatiegevallen beoordelen; da
 
 `node scripts/premium-inventaris.js --schrijf`
 
-De generator leest de huidige checkout en start uitsluitend de bestaande geïsoleerde routekaart. Uitvoer: dit rapport en `rtg-premium-inventaris.json`. SHA-256 van het bronmanifest: `9e244657aae79489fe3b7f0d0834159800e224808e7565c90c07295f5945f22e`. Genegeerde build-, runtime- en geheime bestanden zijn geen broninventaris; de inventaris meldt daarover geen volledigheid.
+De generator leest de huidige checkout en start uitsluitend de bestaande geïsoleerde routekaart. Uitvoer: dit rapport en `rtg-premium-inventaris.json`. SHA-256 van het bronmanifest: `abc877cea592fe37ac0a5d6cb43d833be32f44131230fa36e37a423c861849a2`. Genegeerde build-, runtime- en geheime bestanden zijn geen broninventaris; de inventaris meldt daarover geen volledigheid.

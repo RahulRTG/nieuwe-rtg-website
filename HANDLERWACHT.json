@@ -1,16 +1,16 @@
 {
  "stempel": {
-  "op": "2026-12-30T18:34:22.893Z",
-  "commit": "c5777aa74",
+  "op": "2026-12-30T19:03:33.317Z",
+  "commit": "478d23634",
   "boomVuil": false,
-  "boomAnders": 1,
+  "boomAnders": 4,
   "instrument": "scripts/handlerwacht.js",
   "node": "v26.15.1"
  },
  "uitleg": "Per schrijfroute ZONDER bewakerslaag: roept de handler een bekende gezagsfunctie aan, en gebeurt dat voor het eerste antwoord? Dit is geen oordeel over de controle zelf -- alleen of er een staat. Zie de kop van scripts/handlerwacht.js voor de drie uitkomsten en waarom nietGelezen apart telt.",
  "gemeten": {
-  "zonderBewakerslaag": 745,
-  "bewaakt": 657,
+  "zonderBewakerslaag": 749,
+  "bewaakt": 661,
   "openbaarMetReden": 45,
   "eigenControle": 26,
   "sleutelDoorgegeven": 10,
@@ -47,12 +47,12 @@
  "klachten": [],
  "perWacht": [
   {
-   "naam": "werkPoort",
-   "aantal": 108
+   "naam": "poort",
+   "aantal": 111
   },
   {
-   "naam": "poort",
-   "aantal": 108
+   "naam": "werkPoort",
+   "aantal": 109
   },
   {
    "naam": "klasVan",
@@ -389,7 +389,7 @@
   },
   {
    "sleutel": "POST /api/auth/tweede",
-   "bestand": "server/routes/member/tweefactor.js:130",
+   "bestand": "server/routes/member/tweefactor.js:126",
    "staat": "eigenControle"
   },
   {
@@ -421,6 +421,24 @@
    "bestand": "server/bedrijf/it.js:77",
    "staat": "bewaakt",
    "wacht": "werkPoort"
+  },
+  {
+   "sleutel": "POST /api/bedrijf/bankingos/beeld",
+   "bestand": "server/bedrijf/bankingos.js:38",
+   "staat": "bewaakt",
+   "wacht": "poort"
+  },
+  {
+   "sleutel": "POST /api/bedrijf/bankingos/doe",
+   "bestand": "server/bedrijf/bankingos.js:47",
+   "staat": "bewaakt",
+   "wacht": "poort"
+  },
+  {
+   "sleutel": "POST /api/bedrijf/bankingos/uitvoer",
+   "bestand": "server/bedrijf/bankingos.js:63",
+   "staat": "bewaakt",
+   "wacht": "poort"
   },
   {
    "sleutel": "POST /api/bedrijf/beeld",
@@ -675,6 +693,12 @@
    "wacht": "werkPoort"
   },
   {
+   "sleutel": "POST /api/bedrijf/keuzes",
+   "bestand": "server/bedrijf/keuzes.js:32",
+   "staat": "bewaakt",
+   "wacht": "werkPoort"
+  },
+  {
    "sleutel": "POST /api/bedrijf/klant",
    "bestand": "server/bedrijf/klant.js:88",
    "staat": "bewaakt",
@@ -712,7 +736,7 @@
   },
   {
    "sleutel": "POST /api/bedrijf/leden",
-   "bestand": "server/bedrijf/leden.js:116",
+   "bestand": "server/bedrijf/leden.js:120",
    "staat": "bewaakt",
    "wacht": "beheerVan"
   },
@@ -1036,13 +1060,13 @@
   },
   {
    "sleutel": "POST /api/bedrijf/sleutel/intrek",
-   "bestand": "server/bedrijf/leden.js:108",
+   "bestand": "server/bedrijf/leden.js:112",
    "staat": "bewaakt",
    "wacht": "beheerVan"
   },
   {
    "sleutel": "POST /api/bedrijf/sleutel/roteer",
-   "bestand": "server/bedrijf/leden.js:100",
+   "bestand": "server/bedrijf/leden.js:104",
    "staat": "bewaakt",
    "wacht": "beheerVan"
   },
@@ -3849,7 +3873,7 @@
   },
   {
    "sleutel": "POST /api/mijn/herstelkanaal/email/bevestig",
-   "bestand": "server/routes/member/herstelkanaal.js:138",
+   "bestand": "server/routes/member/herstelkanaal.js:136",
    "staat": "openbaar",
    "reden": "de bevestigingslink IS de geloofsbrief (verifyActionToken, doel mailwissel); komt uit de mailbox van het nieuwe adres en heeft dus geen sessie"
   },
@@ -3866,7 +3890,7 @@
   },
   {
    "sleutel": "POST /api/partner",
-   "bestand": "server/routes/member/kopen/bezorg.js:14",
+   "bestand": "server/routes/member/kopen/bezorg.js:16",
    "staat": "openbaar",
    "reden": "het partnerkanaal is bedoeld voor niet-leden"
   },

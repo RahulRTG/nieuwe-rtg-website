@@ -4,6 +4,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {startServer,stop,laadPlaywright,browserOpties,geenBrowser,maakBetaaldRtgTestaccount}=require('./helper');
 const {startEchteMotor}=require('./lib/echte-motor');
+const {edgeUit}=require('./lib/edge-uit');
 const {digest}=require('../server/lib/eap-recovery-signature');
 const pw=laadPlaywright();
 test('mobile Edge executes through Trust Anchor and preserves uncertainty when the anchor fences the next action',{skip:geenBrowser(pw)},async t=>{
@@ -28,7 +29,7 @@ test('mobile Edge executes through Trust Anchor and preserves uncertainty when t
  async function prepare(page,index){
   await page.locator('#lijst [data-id]').nth(index).click();
   const response=page.waitForResponse(r=>r.url().endsWith('/api/member/doe/eap/prepare'));
-  await page.locator('[data-ds-edge="acties"]').click();await page.locator('[data-ds-action-id="travel.edge.continue"]').click();
+  await edgeUit(page);await page.locator('[data-ds-edge="acties"]').click();await page.locator('[data-ds-action-id="travel.edge.continue"]').click();
   const http=await response;assert.equal(http.status(),200);const operation=(await http.json()).operation;
   await page.locator('#rBoek').waitFor({state:'visible'});return operation;
  }
@@ -49,7 +50,7 @@ test('mobile Edge executes through Trust Anchor and preserves uncertainty when t
  await page.locator('#rBoek').click();await page.waitForFunction(()=>/uitkomst is onbekend/i.test(document.querySelector('#rStatus').textContent));
  const status=(await post('/api/member/doe/eap/status',{protocol:1,id:second.id})).operation;assert.equal(status.state,'uncertain');
  assert.equal((await post('/api/reisbureau/mijn')).aanvragen.length,1);
- await page.locator('[data-ds-edge="acties"]').click();const action=page.locator('[data-ds-action-id="travel.edge.continue"]');
+ await edgeUit(page);await page.locator('[data-ds-edge="acties"]').click();const action=page.locator('[data-ds-action-id="travel.edge.continue"]');
  assert.match(await action.textContent(),/ontvangst/i);await action.click();
  await page.waitForFunction(()=>/uitkomst is nog onbekend/i.test(document.querySelector('#rStatus').textContent));
  assert.equal(confirms,3,'Edge only reconciles; it never resubmits the fenced operation');

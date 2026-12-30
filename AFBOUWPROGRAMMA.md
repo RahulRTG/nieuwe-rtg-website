@@ -13379,3 +13379,22 @@ presentatiecontract en het gehele DS-contract. Geometrie, mislukte rondes en
 de eindmeting staan in `../bronnen/main-0b95-integratie/eerste-bezoek-manifest.json`.
 Geen nieuwe stijllaag of tweede menu-eigenaar; bredere kandidaatkwalificatie
 en overige browserbevindingen blijven afzonderlijk open.
+
+### Gezamenlijke integratie: APPWERKT-gereedsignaal en legacy-Rahulproef
+
+Op basis van `ee681b79d` zijn APPWERKT, leveranciers en negen Lifestyle-schermen
+volledig opnieuw gemeten: 18 toetsen, 16 geslaagd, één legacyproef gefaald en
+één Schoolpasproef verlopen. De Lifestyle-toegang/eigen gegevens, leveranciers-
+mutaties, OS-ingangen, Gezin, Zorg en Navigatie slaagden in die nulmeting.
+APPWERKT wachtte bij iedere native DS-heropening acht seconden op het verdwenen
+legacy-gereedsignaal. Het leest nu `data-ds-ready` bij native DS en behoudt
+`data-rtg-adaptive-ready` bij legacy/gasthosts. De ongewijzigde volledige
+Schoolpasproef slaagt vervolgens in 93,9 seconden binnen dezelfde 120 seconden.
+De legacy-presentatieproef gebruikt nu de daadwerkelijke Magnaat-profielruimte
+en het HR-kantoor met passende testsessies. Websitestudio en Cellier zijn DS;
+Spelen bezit geen host voor die oude Rahul-tab. Aanraakruimte, drie breedtes,
+stijleigenaar, tekstbehoud en heropenen blijven beproefd. De drie geselecteerde
+hermetingen slagen; daarnaast slagen alle 13 ingang- en linkcontracttoetsen.
+Bewijs: `../bronnen/main-0b95-integratie/browsergereed-manifest.json`.
+Geen timeoutverruiming, normwijziging, tweede meetmotor of verklaring dat
+de eerdere 18 toetsen op deze gewijzigde bron opnieuw als geheel zijn gedraaid.

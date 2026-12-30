@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-30T11:52:23.402Z",
-    "commit": "03eaa497",
+    "op": "2026-12-30T12:10:13.352Z",
+    "commit": "b4a244a7",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -19183,6 +19183,14 @@
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 2,
       "geprobeerd": 1
+    },
+    "prijscredit.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/commercie/prijsmelding.js",
+      "operator": "===->!==#0",
+      "gezakt": 4,
+      "geprobeerd": 3
     },
     "prijsgarantie.e2e.js": {
       "soort": "server",

@@ -69,10 +69,16 @@ function maakAgenda({ db, save, bewerkCollectie, bijeen, inBundel, crypto, anthr
       arr.push(item);
       return { ok: true, item: itemPubliek(item) };
     };
-    if (typeof bewerkCollectie === 'function') return bewerkCollectie({ agendas: 'kaart' }, v => {
-      if (!Array.isArray(v.agendas[ownerKey])) v.agendas[ownerKey] = [];
-      return plaats(v.agendas[ownerKey]);
-    }, { duurzaam: true });
+    if (typeof bewerkCollectie === 'function') {
+      try {
+        return await bewerkCollectie({ agendas: 'kaart' }, v => {
+          if (!Array.isArray(v.agendas[ownerKey])) v.agendas[ownerKey] = [];
+          return plaats(v.agendas[ownerKey]);
+        }, { duurzaam: true });
+      } catch (e) {
+        return { status: 503, error: 'De opslag van uw afspraak is niet bevestigd. Controleer uw agenda voordat u opnieuw probeert.' };
+      }
+    }
     let resultaat;
     const mis = await vastleggen(() => { resultaat = plaats(ruw(ownerKey)); });
     return mis || resultaat;

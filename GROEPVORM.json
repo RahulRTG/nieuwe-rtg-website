@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-30T11:52:49.817Z",
-    "commit": "e416fc358",
+    "op": "2026-12-30T17:17:11.601Z",
+    "commit": "dd6b08f68",
     "boomVuil": false,
-    "boomAnders": 0,
+    "boomAnders": 1,
     "instrument": "scripts/groepvorm.js",
     "node": "v22.24.0"
   },
@@ -49,8 +49,8 @@
         "reden": "geen enkele objectvorm gevonden onder /^server\\/kern\\/muziek-samen\\.js$/"
       }
     ],
-    "vormen": 203,
-    "velden": 383,
+    "vormen": 205,
+    "velden": 387,
     "perModel": {
       "genootschap": {
         "velden": 28,
@@ -139,9 +139,10 @@
         ]
       },
       "gezin": {
-        "velden": 43,
+        "velden": 47,
         "modules": [
           "server/foundation/gezin.js",
+          "server/foundation/gezinachttien-hulp.js",
           "server/foundation/gezinachttien-spullen.js",
           "server/foundation/gezinsclaim.js",
           "server/foundation/gezinseigenaar.js",
@@ -224,7 +225,7 @@
     },
     "inAlleModellen": [],
     "inMinstensHelft": [],
-    "inEenModelPct": 89.8,
+    "inEenModelPct": 89.9,
     "breedGedeeld": [
       {
         "veld": "af",
@@ -448,7 +449,7 @@
           "gezin"
         ],
         "gedeeld": 2,
-        "overlap": 0.037,
+        "overlap": 0.034,
         "velden": [
           "eigenaar",
           "rol"

@@ -158,6 +158,10 @@ function maakPrijsmeldingen({ db, save, nu }) {
   const teBetalen = () => eigen.kijk('prijsmeldingen').filter(m => m.status === STATUS.RECHTGEZET &&
     !m.boekingRef && !m.vervallenOp && m.rechtgezetCenten > 0);
 
+  // wat er op een bon al aan prijsverschil is betaald, over alle producten
+  const betaaldOp = ref => eigen.kijk('prijsmeldingen').filter(m => m.ref === ref && m.verrekendOp)
+    .reduce((s, m) => s + m.rechtgezetCenten, 0);
+
   function stand(supplierCode) {
     const alle = rij().filter(m => !supplierCode || m.supplierCode === String(supplierCode).toUpperCase());
     const open = alle.filter(m => OPEN.has(m.status));
@@ -178,7 +182,7 @@ function maakPrijsmeldingen({ db, save, nu }) {
     return geboekt.length + eigen.ruim('prijsmeldingen', vanHem);
   }
 
-  return { STATUS, meld, vergeet, erken, betwist, zetRecht, wijsAf, lijst, teBetalen, stand, vind, publiek, magOvergaan };
+  return { STATUS, meld, vergeet, erken, betwist, zetRecht, wijsAf, lijst, teBetalen, betaaldOp, stand, vind, publiek, magOvergaan };
 }
 
 module.exports = { maakPrijsmeldingen, STATUS, OVERGANG, OPEN, magOvergaan };

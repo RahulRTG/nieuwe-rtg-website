@@ -123,6 +123,21 @@ test('2c. is de bestelling teruggestort terwijl het lid wachtte, dan betaalt de 
   assert.equal(w.prijsmeldingen.lijst({ open: true }).length, 0);
 });
 
+test('2d. het betaalde verschil staat op de verkoop, en gaat van een latere terugbetaling af', async () => {
+  const w = wereld(), o = { ref: 'V1', supplierCode: 'KIKUNOI', customerKey: 'k', customerCodename: 'Anemoon',
+    total: 44, paid: true, payBetaaldCenten: 4400 };
+  w.db.data.orders.push(o);
+  rechtgezet(w, 'KIKUNOI', 'V1');
+  assert.equal(o.prijsverschilCenten, undefined, 'toegezegd is nog niet betaald');
+  await w.verrekening.verrekenPrijsgarantie(); await w.verrekening.verrekenPrijsgarantie();
+  assert.equal(o.prijsverschilCenten, 300);
+  let gevraagd;
+  const { bonTerug, terugTekst } = require('../server/kern/pay/bonterug');
+  const r = await bonTerug({ terugZaak: async x => { gevraagd = x; return { ok: true, terugCenten: x.centen }; } }, o, 'terug');
+  assert.equal(gevraagd.centen, 4100, 'anders krijgt het lid meer terug dan het betaalde');
+  assert.match(terugTekst(r), /41,00/);
+});
+
 /* DE BEWERING. Een ronde die per ongeluk twee keer loopt, zou anders twee keer
    betalen. */
 test('3. twee keer draaien betaalt niet twee keer', async () => {

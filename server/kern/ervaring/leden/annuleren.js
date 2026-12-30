@@ -10,6 +10,7 @@ module.exports = (ctx) => {
   const { db, save, findSupplier, notify, notifySupplier, sseToSupplier, sseToOffice, sseToCustomer,
     ticketsVoorSlot, orderMetRef, boekingMetRef, id, nu, payVan } = ctx;
 
+  const { nogTerugEuro } = require('../../pay/bonterug');
   /* Geld terug, alleen voor wat echt via RTG is betaald: zie ../../pay/bonterug.js. */
   const geldTerug = (item, oms) => require('../../pay/bonterug').bonTerug(typeof payVan === 'function' ? payVan() : null, item, oms);
 
@@ -38,11 +39,11 @@ module.exports = (ctx) => {
       if (o.geo) o.geo = null;   // geannuleerd: het bezorgpunt gaat, het adres blijft (NAVIGATIE.md N20)
       save();
       if (wasBetaald || o.status !== 'wacht-op-betaling') {
-        notifySupplier(o.supplierCode, { icon: 'betalen', title: 'Bestelling geannuleerd', body: o.customerCodename + ' annuleerde ' + o.ref + (wasBetaald ? ' (€ ' + o.total + ' retour)' : '') });
+        notifySupplier(o.supplierCode, { icon: 'betalen', title: 'Bestelling geannuleerd', body: o.customerCodename + ' annuleerde ' + o.ref + (wasBetaald ? ' (€ ' + nogTerugEuro(o, o.total) + ' retour)' : '') });
         sseToSupplier(o.supplierCode, 'sync', { scope: 'orders' });
       }
       sseToOffice('sync', { scope: 'orders' });
-      return { ok: true, terugbetaald: wasBetaald ? o.total : 0 };
+      return { ok: true, terugbetaald: wasBetaald ? nogTerugEuro(o, o.total) : 0 };
     }
     if (soort === 'ride') {
       const r = db.data.rides.find(x => x.ref === ref && (x.customerKey || x.customerTier) === key);

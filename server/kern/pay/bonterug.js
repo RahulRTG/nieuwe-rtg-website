@@ -11,19 +11,26 @@
 
    De codenaam komt van de TRANSACTIE en niet uit de sessie: het geld hoort terug
    naar de wallet waar het vandaan kwam. De sleutel hangt aan de bon, dus lid en zaak
-   kunnen samen nooit twee keer terugbetalen. */
+   kunnen samen nooit twee keer terugbetalen.
+
+   Kreeg het lid al een prijsverschil terug (../commercie/prijsverrekening.js), dan gaat
+   dat eraf: anders komt er meer terug dan er is betaald. */
 'use strict';
+
+const nogTerugCenten = item => Math.max(0, (item.payBetaaldCenten || 0) - (item.prijsverschilCenten || 0));
+/* Hetzelfde voor wat lid en zaak te lezen krijgen, in euro's. */
+const nogTerugEuro = (item, euro) => Math.max(0, Math.round(euro * 100) - (item.prijsverschilCenten || 0)) / 100;
 
 async function bonTerug(pay, item, oms) {
   if (item.payBetaaldCenten == null) return { ok: true, overgeslagen: true };
   if (!pay || !pay.terugZaak) return { ok: true, overgeslagen: true };
   const r = await pay.terugZaak({
     codenaam: item.customerCodename, supplierCode: item.supplierCode,
-    centen: item.payBetaaldCenten, bijlageCenten: item.payBijgelegdCenten || 0,
+    centen: nogTerugCenten(item), bijlageCenten: item.payBijgelegdCenten || 0,
     oms, ref: item.ref, idem: 'terug:' + item.ref
   });
   if (r.error) return r;
-  const lidCenten = item.payBetaaldCenten;
+  const lidCenten = nogTerugCenten(item);
   item.payTerugCenten = r.terugCenten;
   item.payBetaaldCenten = null;   // een bon gaat maar een keer retour
   item.payBijgelegdCenten = null;
@@ -34,4 +41,4 @@ async function bonTerug(pay, item, oms) {
 const terugTekst = r => (r.lidCenten > 0 ? 'Er staat \u20AC ' + (r.lidCenten / 100).toFixed(2).replace('.', ',') + ' terug op uw RTG-saldo.'
   : r.overgeslagen ? 'U heeft niet via RTG betaald; de zaak geeft het geld zelf aan u terug.' : 'Uw voordeel is teruggedraaid.');
 
-module.exports = { bonTerug, terugTekst };
+module.exports = { bonTerug, nogTerugCenten, nogTerugEuro, terugTekst };

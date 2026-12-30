@@ -80,7 +80,8 @@ function maakVerrekening({ db, save, boekAsync, prijsmeldingen, allocatie, rekLi
   }
 
   /* ---- 2. DE PRIJSGARANTIE: de zaak betaalt het verschil aan het lid ---- */
-  const garantie = maakPrijsverrekening({ prijsmeldingen, save, boek, rekLid, rekPartner, teruggestort, tijd });
+  const garantie = maakPrijsverrekening({ prijsmeldingen, save, boek, rekLid, rekPartner, teruggestort, tijd,
+    verkoopVan: m => (verkopenVia(m.supplierCode).find(x => x.v.ref === m.ref) || {}).v });
 
   /* ---- 3. DE SOCIALE AFDRACHT: betaalbaar maken zodra de bestemming er is ----
      Geen uitbetaling: die loopt via kern/fonds.js en de betaalopdracht, want

@@ -98,6 +98,21 @@ test('wat er betaald is komt van de eigen, betaalde bon', async () => {
   await twee('/api/office/prijsgarantie/rechtzetten', { id: goed }, kantoor);
 });
 
+test('annuleren na een betaald verschil geeft de rest terug, en het lid komt op nul uit', async () => {
+  const a = await lid(), g = (await gerechten())[0];
+  const saldo = async () => (await post('/api/pay/overzicht', {}, a)).body.saldo;
+  const bon = await bestel(a, g.id, 1, true), naBetalen = await saldo();
+  const m = (await post('/api/member/prijsgarantie/meld', { ref: bon.ref, itemId: g.id, gezien: g.price - 1 }, a)).body.melding;
+  assert.equal((await post('/api/supplier/prijsgarantie/erken', { id: m.id }, sup)).status, 200);
+  assert.equal((await post('/api/office/prijsgarantie/rechtzetten', { id: m.id }, kantoor)).status, 200);
+  assert.equal((await post('/api/office/commercie/ronde', {}, kantoor)).status, 200);
+  assert.equal(await saldo() - naBetalen, 100, 'het verschil staat er');
+  const r = await post('/api/annuleer', { soort: 'order', ref: bon.ref }, a);
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal(await saldo() - naBetalen, Math.round(bon.total * 100), 'samen precies wat er is betaald');
+  assert.equal(r.body.terugbetaald, Math.round(bon.total * 100 - 100) / 100);
+});
+
 test('door de schermen: melden, erkennen, rechtzetten, en de zaak betaalt het lid',
   { skip: geenBrowser(pw) }, async () => {
   const a = await lid(), g = (await gerechten())[1];

@@ -836,10 +836,10 @@ body.rtg-stijl .melding.fout{background:color-mix(in srgb,var(--rtg-rood) 16%,tr
    sectietitel (.titel). Ook die krijgen hier de vormtaal van de boardroom, zodat
    een pagina met EEN classe op de body echt helemaal meegaat. */
 
-/* statistiek-tegels: een cijfer met een klein label eronder */
+/* statistiek-tegels; 8rem past om het langste label */
 body.rtg-stijl .kpis{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.8rem;}
 body.rtg-stijl .kpi{
-  flex:1;min-width:4.5rem;background:var(--rtg-card2);border:1px solid var(--rtg-line);
+  flex:1 1 8rem;min-width:0;background:var(--rtg-card2);border:1px solid var(--rtg-line);
   border-radius:0;padding:.7rem .8rem;
 }
 /* HET CIJFER STAAT IN INTER, NIET IN BODONI, en dat is geen smaakkwestie.

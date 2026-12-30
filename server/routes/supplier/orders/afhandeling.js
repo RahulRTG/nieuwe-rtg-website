@@ -2,7 +2,7 @@
    een bon, de orderstatusketen en de terugbetaling. Krijgt de gedeelde
    kern een keer bij het opstarten vanuit routes/supplier/orders.js. */
 const { overgang } = require('../../../kern/horeca/bezorgovergang');
-const { bonTerug, terugTekst } = require('../../../kern/pay/bonterug');
+const { bonTerug, terugTekst, nogTerugEuro } = require('../../../kern/pay/bonterug');
 module.exports = (kern) => {
   const { app, broadcastSync, logActivity, managerOnly, notify, save, sectiesForOrder, sseToOffice, sseToSupplier, stationsForOrder, supplierAuth } = kern;
   const { afhaalcode } = kern.codebewijsZaak;
@@ -140,7 +140,7 @@ app.post('/api/supplier/refund', supplierAuth, async (req, res) => {
   o.status = 'terugbetaald';
   if (o.geo) o.geo = null;   // er wordt niets meer bezorgd, dus ook geen punt meer (NAVIGATIE.md N20)
   save();
-  (logActivity.alleenActiviteit || logActivity)(req.supplier.code, req.actor, 'stortte € ' + o.total + ' terug (' + o.ref + ')');
+  (logActivity.alleenActiviteit || logActivity)(req.supplier.code, req.actor, 'stortte € ' + nogTerugEuro(o, o.total) + ' terug (' + o.ref + ')');
   broadcastSync([o.customerTier], 'orders');
   sseToOffice('sync', { scope: 'orders' });
   (notify.alleenMelding || notify)(o.customerKey, { icon: 'betalen', title: req.supplier.name + ', terugstorting', body: terugTekst(retour), scope: 'orders' });

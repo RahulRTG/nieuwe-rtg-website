@@ -354,6 +354,13 @@ van het lid. Staat daar te weinig, dan wacht het lid en probeert elke ronde het
 opnieuw; RTG schiet niets voor. Wordt de bestelling intussen teruggestort, dan
 vervalt het verschil.
 
+Het betaalde verschil staat ook op de verkoop (`prijsverschilCenten`). Daardoor krijgt
+de zaak de commissie en de btw daarover naar verhouding terug, zoals de
+partnervoorwaarden beloven, met een creditnota als er al een factuur was. Betaalt de
+zaak de bestelling later alsnog terug, dan gaat het verschil daarvan af: het lid krijgt
+nooit meer terug dan het betaalde. **Nog open:** de maandboekhouding van de zaak telt
+de verkoop nog voor het oude bedrag, dus de omzet en de btw dalen niet mee.
+
 *Wat er was:*
 
 Het plafond is echt gebouwd: de ledenprijs wordt server-side afgekapt op de

@@ -52,7 +52,7 @@ module.exports = (ctx) => {
     if (data.kaartCenten != null) { const c = Math.round(Number(data.kaartCenten)); k.kaartCenten = Number.isFinite(c) ? Math.min(Math.max(c, 0), 50000) : 0; }
     save(); return { status: 200, ok: true, kanaal: eigenBeeld(k) };
   }
-  const { officeLijst, officeBeslis } = require("./kanaalbeoordeling")({ lijsten, P, zones, codenaamVan, kanaalMet, nu, save, notify });
+  const { officeLijst, officeBeslis } = require("./kanaalbeoordeling")({ bronnen: ctx.bronnen, stuurRond, lijsten, P, zones, codenaamVan, kanaalMet, nu, save, notify });
 
   /* ---- live gaan en kijken ---- */
   function liveZet(key, aan, data) {

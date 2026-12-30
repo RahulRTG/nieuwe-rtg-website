@@ -32,6 +32,9 @@ module.exports = ({ opslag: P }) => function podiumVergeet(key, codenaam) {
   for (const rij of Object.values(chat)) for (const r of rij || []) if (r && r.van === key) { r.van = null; r.codenaam = WEG; }
   for (const m of P.kijk('podiumMeldingen')) {
     if (m && zijn.has(m.kanaalId)) m.kanaal = WEG;
+    if (m && m.dossier && m.dossier.key === key) {
+      Object.assign(m.dossier, { key: null, codenaam: WEG, tekst: WEG }); delete m.dossier.weg; delete m.dossier.bezwaar;
+    }
     if (m && codenaam && m.van === codenaam) m.van = WEG;
   }
 };

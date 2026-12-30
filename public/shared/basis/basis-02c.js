@@ -97,6 +97,8 @@
     window.RTGGids = { open: openGids, sluit: sluit };
     /* Een melding over een hulpvraag wijst naar `#hulp=<zaak>` (server/lib/meldingsdoel.js). */
     function uitAdres() {
+      var b = /^#bezwaar=([a-z]+)\.([A-Za-z0-9_%-]{1,60})$/.exec(location.hash);
+      if (b && tok()) { sluit(); besluitGids(b[1], decodeURIComponent(b[2])); return; }
       var m = /^#hulp=([A-Za-z0-9-]{4,40})$/.exec(location.hash);
       if (!m || !tok()) return;
       try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* dan blijft het adres staan */ }

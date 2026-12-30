@@ -37,6 +37,7 @@ const LID = {
 const LID_ICOON = { hotel: '/apps/hotels.html', sleutel: '/apps/hotels.html', table: '/apps/foodcourt.html', reisboek: '/apps/reisbureau.html' };
 /* Schrijvers zonder scope, of met een gedeelde: hun vaste titel zegt welk scherm. */
 const LID_TITEL = [
+  [/^Melding vervallen$/, null], // van wie weg is (kern/vergeten/ledenbel.js): er is geen onderwerp meer
   [/^Rendez-vous/, '/apps/rendezvous.html'], [/^(Vonk$|Een vonk!|U koos hetzelfde|Tafel aangevraagd)/, '/apps/vonk.html'],
   [/^Genootschap/, '/apps/genootschap.html'], [/^De Salon/, '/apps/salon.html'], [/^Pulse/, '/apps/pulse.html'],
   [/^M\u00e9tier/, '/apps/geld.html#metier'], [/^Klankwerk/, '/apps/klankwerk.html'],

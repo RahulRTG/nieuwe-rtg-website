@@ -137,7 +137,7 @@ function maakPodium({ db, save, crypto, accounts, leeftijdVan, codenaamVan, keyV
   // de gedeelde ctx voor de deelbestanden
   const ctx = {
     db, opslag: P, save, schoon, id, nu, mag, lijsten, kanaalMet, kanaalVan, isAbonnee, verseKijkers,
-    stuurRond, kijkBeeld, eigenBeeld, metIdem, codenaamVan, sseToCustomer, sseToOffice, notify, nieuwWerk, pay,
+    bronnen: require('../moderatie-bronnen').inschrijven(db, codenaamVan), stuurRond, kijkBeeld, eigenBeeld, metIdem, codenaamVan, sseToCustomer, sseToOffice, notify, nieuwWerk, pay,
     zones, poort, keyVanCodenaam, zakenVan,
     koppel, herstelBoom, ouderKeyVan, kiesOuder,
     GENRES, CADEAUS, CHAT_MAX, ABB_DAGEN, SIGNALEN, FANOUT

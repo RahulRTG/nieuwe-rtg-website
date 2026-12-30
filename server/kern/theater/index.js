@@ -115,6 +115,7 @@ function maakTheater({ db, save, crypto, schoon, codenaamVan, notify, sseToOffic
   const merk = require('./huisstijl')(ctx);
   ctx.merk = merk;
   const v = require('./video')(ctx);
+  require('./moderatie')(ctx);
   /* De zaal (chronologisch, abonnementen eerst), abonneren, reageren en melden
      staan in ./zaal.js: dat is WAT DE KIJKER ZIET EN DOET, een ander onderwerp
      dan het beheren van een kanaal en zijn bytes. */

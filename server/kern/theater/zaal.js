@@ -70,7 +70,8 @@ module.exports = (ctx) => {
     lijsten();
     T.bak('theaterMeldingen').push({ id: id(), videoId: v.id, titel: v.titel, van: codenaamVan(key),
       reden: schoon(reden, 300) || 'Geen reden opgegeven', at: nu() });
-    T.zet('theaterMeldingen', T.bak('theaterMeldingen').slice(-200));
+    // een melding die een weggehaalde video bewaart blijft staan: haar bestand staat nog op schijf
+    T.zet('theaterMeldingen', T.bak('theaterMeldingen').filter((m, i, r) => i >= r.length - 200 || !!(m.dossier && m.dossier.weg)));
     save(); sseToOffice('sync', { scope: 'theater' });
     return { status: 200, ok: true };
   }

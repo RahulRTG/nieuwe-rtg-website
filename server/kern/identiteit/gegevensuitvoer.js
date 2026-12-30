@@ -32,7 +32,7 @@ const ONTBREEKT = [
   'Uw adres, uw geboortedatum, uw handtekening, uw identiteitsbewijs en andere bestanden die u uploadde.',
   'Uw voorkeuren en favoriete adressen, uw apparaten thuis, uw fotoalbums en afspeellijsten, en wat Rahul over u onthoudt.',
   'Uw saldo, uw punten, uw cadeaukaarten en uw wallet.',
-  'Wat u plaatste in Pulse, RTG Clips, RTG Theater, RTG Podium en RTG Sound, en uw suite in De Résidence.',
+  'Wat u plaatste in Pulse, RTG Clips, RTG Theater, RTG Podium en RTG Sound, een bezwaar als daar iets van u is weggehaald, en uw suite in De Résidence.',
   'Uw documenten in RTDocs (RTG Office). Die kunt u daar zelf exporteren.',
   'Uw eigen website, de foto\'s daarvan en de oude versies.',
   'Uw profiel, uw matches en uw gesprekken in Vonk en Rendez-vous.',

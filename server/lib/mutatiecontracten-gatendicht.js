@@ -40,6 +40,23 @@ const CONTRACTEN = {
     bewijs: { gemeten: 'test/moderatie.test.js op de kern: zonder naam 403, zonder reden 400, een tweede besluit op ' +
       'een bericht 409 en op een persoon 404; pas een nieuwe melding opent de zaak opnieuw.', op: OP },
     afgetekend: AF
+  },
+  'POST /api/bezwaar/stand': {
+    mutatieId: 'moderatie.bezwaar.stand', herkomst: 'mens',
+    semantiek: { klasse: 'idempotent' },
+    toegang: { klasse: 'AUTHENTICATED', let: 'Alleen een besluit over iets van de sessie zelf; al het andere is 404.' },
+    stand: 'NOT_APPLICABLE',
+    nagekeken: 'Claude, 2026-12-30: bezwaarStand() zoekt en vormt een bestaand besluit; geen save(), geen toewijzing.',
+    bewijs: { gemeten: 'test/lus-moderatie.test.js: twee keer lezen geeft hetzelfde antwoord.', op: '2026-12-30' },
+    afgetekend: { ...AF, op: '2026-12-30' }
+  },
+  'POST /api/bezwaar': {
+    mutatieId: 'moderatie.bezwaar.maken', herkomst: 'mens',
+    semantiek: { klasse: 'hooguitEens' },
+    toegang: { klasse: 'AUTHENTICATED', let: 'De maker komt uit de sessie; wat van een ander is, is 404.' },
+    stand: 'PROTECTED',
+    bewijs: { gemeten: 'test/lus-moderatie.test.js: het eerste bezwaar 200, een tweede op hetzelfde besluit 409.', op: '2026-12-30' },
+    afgetekend: { ...AF, op: '2026-12-30' }
   }
 };
 module.exports = { CONTRACTEN };

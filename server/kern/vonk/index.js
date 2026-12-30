@@ -149,6 +149,7 @@ function maakVonk({ db, save, bewerkCollectie, crypto, schoon, accounts, leeftij
   Object.assign(api, require('./selectie')(ctx));
   Object.assign(api, require('./kiezen')(ctx));
   Object.assign(api, require('./match')(ctx));
+  require('./moderatie')({ db, gelezen: () => db.data.vonk });
   return api;
 }
 

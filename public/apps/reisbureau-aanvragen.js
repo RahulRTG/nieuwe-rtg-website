@@ -64,7 +64,7 @@ w.RTGReisbureauAanvragen = function (c) {
       (a.teruggaven || []).map(t => '<p class="ds-meta">' + TERUG[t.stand] + euro(t.centen) + '.' + (t.reden ? ' ' + esc(t.reden) : '') + '</p>').join('') +
       (a.teBetalenCenten ? '<div>' + knop('Betaal ' + euro(a.teBetalenCenten) + ' met RTG Pay', 'betaal', a.ref, 'primair') + '</div>' : '');
   }
-  const vertrokken = (a) => a.status === 'bevestigd' && a.vertrek && a.vertrek <= new Date().toISOString().slice(0, 10);
+  const vertrokken = (a) => a.status === 'bevestigd' && a.vertrek && a.vertrek <= new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Amsterdam' }).format(new Date());
   function kaart(a) {
     const actie = a.status === 'aangevraagd' ? knop('Intrekken', 'intrek', a.ref)
       : (a.status === 'bevestigd' || a.status === 'wijziging-gevraagd') ? knop('Wijzigen of afzeggen', 'open', a.ref) : '';

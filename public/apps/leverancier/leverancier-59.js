@@ -56,7 +56,7 @@
   async function renderReserveringen(){
     const wrap = $('#resWrap');
     if (!wrap) return;
-    const later = (state.reserveringen || []).filter(r => r.datum > new Date().toISOString().slice(0,10) && ['aangevraagd','tegenvoorstel','bevestigd'].includes(r.status));
+    const later = (state.reserveringen || []).filter(r => r.datum > new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Amsterdam' }).format(new Date()) && ['aangevraagd','tegenvoorstel','bevestigd'].includes(r.status));
     let plan = null;
     try { plan = await API.call('/supplier/tafelplan', {}); } catch(e){ plan = { reserveringen: [], tafels: [], verwachtePersonen: 0, openAanvragen: 0, zonderTafel: 0 }; }
     planDag = plan.datum || null;

@@ -451,7 +451,7 @@ async function laadWens(){
 }
 
 /* ---------- host ---------- */
-const VANDAAG = () => new Date().toISOString().slice(0, 10);
+const VANDAAG = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Amsterdam' }).format(new Date());
 /* Ook de host kan een klacht indienen; die houdt het geld niet vast (er is geen borg). */
 const hostKlacht = k => '<div class="rij h-mt40"><a class="knop stil" href="/apps/mijnmall.html?klachtover=verblijf:'+encodeURIComponent(k.ref)+'">Klacht indienen</a></div>';
 async function laadBord(){

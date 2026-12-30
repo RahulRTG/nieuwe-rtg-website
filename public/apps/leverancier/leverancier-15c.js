@@ -32,7 +32,7 @@
             return '<div class="st-row"><span>'+escT(k.titel)+' · '+escT(k.van)+' → '+escT(k.tot)+'<span class="sub">'+escT(k.status === 'wacht-op-betaling' ? T('th.wacht','wacht op betaling') : k.status)+' · '+T('th.gast','gast')+' '+escT(k.gast)+
                 (k.geld && k.geld.vast ? ' · '+eur(k.geld.vast)+' '+(k.geld.klacht ? T('th.klacht','staat vast tot RTG over een klacht beslist') : T('th.tot','staat vast tot')+' '+escT(k.geld.vrijVanaf)) : '')+'</span></span>'+
               (k.status === 'ingecheckt' ? '<button class="obtn" data-thuit="'+escT(k.ref)+'">'+T('th.uit','Check uit')+'</button>' : '')+
-              (k.status === 'bevestigd' || k.status === 'wacht-op-betaling' ? '<span>'+(k.status === 'bevestigd' && k.tot <= new Date().toISOString().slice(0,10) ? '<button class="obtn" data-thrond="'+escT(k.ref)+'">'+T('th.rondaf','Afronden')+'</button> ' : '')+
+              (k.status === 'bevestigd' || k.status === 'wacht-op-betaling' ? '<span>'+(k.status === 'bevestigd' && k.tot <= new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Amsterdam' }).format(new Date()) ? '<button class="obtn" data-thrond="'+escT(k.ref)+'">'+T('th.rondaf','Afronden')+'</button> ' : '')+
                 '<button class="obtn warn" data-thweg="'+escT(k.ref)+'">'+T('th.weg','Annuleer')+'</button></span>' : '')+'</div>';
           }).join('') : '<div class="tkc-who">'+T('th.geenkomend','Nog niets geboekt.')+'</div>')+'</div>';
         /* de commerciele tak: wat een zaak anders maakt dan een prive-host --

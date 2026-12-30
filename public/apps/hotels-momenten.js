@@ -15,7 +15,7 @@ w.RTGVerblijfMomenten=function(c){
       +(['wacht-akkoord','aangevraagd','bevestigd'].includes(v.status)?'<button class="ds-knop ds-knop--stil" type="button" data-annuleer="'+esc(v.id)+'">'+(v.status==='bevestigd'?'Verblijf annuleren':'Aanvraag annuleren')+'</button>':'')+'</div></article>';
   }
   function tekenMijn(){
-    const open=mijn().filter(v=>!['geannuleerd','geweigerd'].includes(v.status)||(v.reden&&v.vertrek>=new Date().toISOString().slice(0,10))),a=actief();
+    const open=mijn().filter(v=>!['geannuleerd','geweigerd'].includes(v.status)||(v.reden&&v.vertrek>=new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Amsterdam' }).format(new Date()))),a=actief();
     $('#inhoud').innerHTML=open.length?'<div class="ds-collectie__kop"><h2 class="ds-kaart__titel">Uw verblijf</h2><p class="ds-meta">'+open.length+' in uw reis</p></div><div class="ds-collectie__raster">'+open.map(v=>kaart(v,v===a)).join('')+'</div>':leeg('Nog geen verblijf.','Zoek een plek waar alles voor uw aankomst kan worden klaargezet.','Vind een verblijf');
     document.querySelectorAll('[data-naar-service]').forEach(b=>b.addEventListener('click',()=>zetTab('service')));
     document.querySelectorAll('[data-deur]').forEach(b=>b.addEventListener('click',async()=>{try{const d=await api('/api/verblijf/deur',{supplierCode:b.dataset.code,welke:b.dataset.deur});meld(d.door.name+' is open en sluit over '+d.door.relockSec+' seconden.')}catch(e){meld(e.message)}}));

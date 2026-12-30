@@ -89,16 +89,22 @@ De voorbereiding op ca8ddcff5 passeerde alle 18 broncontroles en 842 van 843
 registertoetsen. De Slotsuite-onderbrekingsproef vond een race in de bestaande
 procesbewaking: een groepsleider kan tussen de proceslijst en zijn starttijdlezing
 verdwijnen. Een losse herproef slaagde, maar een deterministische tegenproef
-reproduceerde de fout op ongewijzigde procescode. `voorbereidingsproces` herleest
-nu bij ontbrekende starttijd de groep; alleen een verse lijst zonder levende
-leider gebruikt de bestaande opruiming voor leiderloze groepen. Afwijkende
-starttijd, ontbrekende geregistreerde identiteit en een nog aanwezige onleesbare
-leider blijven blokkeren zonder signaal en met behoud van de registratie.
-De 22 proces-/hostslottoetsen en de oorspronkelijke Slotsuite-onderbrekingsproef
-slagen na herstel. De rode ronde blijft bewaard; volledige voorbereiding en CI
-moeten ook deze reparatie opnieuw beoordelen. CURE: schuldreductie is deze
-gereproduceerde race; consolidatie hergebruikt de bestaande groepscontrole;
-retirement verwijdert geen zelfstandige functionaliteit of bewijseis.
+reproduceerde de fout op ongewijzigde procescode. De gezamenlijke hoofdopdracht
+had hiervoor al een strengere reparatie in commit 5197d2a5ab9a19411908bd89f5b7fd1acc0e7f91.
+Die bestaande bron en tegenproeven zijn ongewijzigd overgenomen; de afzonderlijk
+gemaakte variant is vervangen. `voorbereidingsproces` herleest bij ontbrekende
+starttijd de groep; uitsluitend bevestigde afwezigheid van ALLE levende leden
+mag die onzekerheid opheffen. Een overlevend kind, afwijkende starttijd,
+ontbrekende geregistreerde identiteit, onleesbare lijst en nog aanwezige
+onleesbare leider blijven blokkeren zonder signaal en met behoud van registratie.
+Alle 29 proces-/hostslottoetsen en de oorspronkelijke Slotsuite-onderbrekingsproef
+slagen op deze overgenomen bron (`integratie-procesrace-canoniek.log` en
+`integratie-onderbreking-canoniek.log`). De eigen tussenronde op 885fc14b6 is
+bewust onderbroken vóór vervanging; zij geldt niet als geslaagd. De rode ronde
+blijft bewaard; volledige voorbereiding en CI moeten de geconsolideerde reparatie
+opnieuw beoordelen. CURE: schuldreductie is deze gereproduceerde race;
+consolidatie gebruikt de bestaande reparatie van de hoofdopdracht; retirement
+vervangt uitsluitend de dubbele reparatie, geen functionaliteit of bewijseis.
 
 ## RTG ONE: architectuurdossier en expliciete routerhandelingen — 30 december 2026
 

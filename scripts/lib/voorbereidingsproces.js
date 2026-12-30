@@ -6,32 +6,25 @@ const path = require('node:path');
 const { spawn, execFileSync } = require('node:child_process');
 const bewaakteWachters = new Set();
 
-function leesGroepsleden(pid) {
+function groepsleden(groep, herlezing = false) {
   const tekst = execFileSync('ps', ['-ax', '-o', 'pid=', '-o', 'pgid=', '-o', 'stat='],
     { encoding: 'utf8', timeout: 5000, stdio: ['ignore', 'pipe', 'pipe'] });
-  return tekst.trim().split('\n').filter(Boolean).map(regel => {
+  const leden = tekst.trim().split('\n').filter(Boolean).map(regel => {
     const m = regel.trim().match(/^(\d+)\s+(\d+)\s+(\S+)/);
     if (!m) throw new Error('Procesgroepen zijn niet betrouwbaar leesbaar; hostslot blijft staan.');
     return { pid: Number(m[1]), groep: Number(m[2]), zombie: m[3].startsWith('Z') };
-  }).filter(p => p.groep === pid && !p.zombie);
-}
-
-function groepsleden(groep) {
-  const leden = leesGroepsleden(groep.pid);
-  let onbekend = !groep.start;
-  if (!onbekend && leden.some(p => p.pid === groep.pid)) {
-    const start = require('./procinfo').procesStart(groep.pid);
-    if (start === null) {
-      // De leider kan tussen ps en de starttijdlezing stoppen. Alleen een
-      // verse lijst zonder levende leider mag de bestaande leiderloze-groep-
-      // opruiming gebruiken. Een aanwezige/onleesbare of hergebruikte PID niet.
-      const vers = leesGroepsleden(groep.pid);
-      if (!vers.some(p => p.pid === groep.pid)) return vers;
+  }).filter(p => p.groep === groep.pid && !p.zombie);
+  if (leden.length) {
+    const start = groep.start && leden.some(p => p.pid === groep.pid)
+      ? require('./procinfo').procesStart(groep.pid) : groep.start;
+    if (!groep.start || start !== groep.start) {
+      // De leider kan tussen ps en de identiteitslezing verdwijnen. Alleen
+      // vers bevestigde afwezigheid van ALLE levende leden mag dit oplossen.
+      // Een andere identiteit, overlevend kind of tweede onbekende blijft rood.
+      if (groep.start && start === null && !herlezing && !groepsleden(groep, true).length) return [];
+      throw new Error('Procesidentiteit veranderde; geen signaal verstuurd en hostslot blijft staan.');
     }
-    onbekend = start !== groep.start;
   }
-  if (leden.length && onbekend)
-    throw new Error('Procesidentiteit veranderde; geen signaal verstuurd en hostslot blijft staan.');
   return leden;
 }
 

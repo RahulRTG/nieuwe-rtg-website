@@ -1727,3 +1727,11 @@ Geen skips of timeouts. Beide brongebonden reeksen blijven bewaard in
 De eerste gecombineerde declaratie is vóór uitvoering geweigerd omdat dezelfde
 toets tweemaal voorkwam; daarop zijn afzonderlijke declaraties gebruikt.
 Dit is instrumentkwalificatie, geen onafhankelijk beheerd CURE-examen.
+
+Tijdens deze ronde is main gewijzigd naar `73f3a52c0` (PR #826). De remote
+bronvoorbereiding van de vorige CURE-kandidaat faalde doordat de nieuwe hoofdlijn
+geen voorouder was van de oude GitHub-mergekandidaat. De branch is lokaal
+geïntegreerd; conflicterende afgeleide tellingen zijn via hun bestaande
+producenten vernieuwd. De nieuwe hoofdlijn bevat payrollonderhoud, waaronder
+een expliciet ongecontroleerde jaargang. Dat is geen door CURE gekwalificeerde
+loonbron. Historische CI-uitkomsten blijven bij hun oorspronkelijke kandidaat.

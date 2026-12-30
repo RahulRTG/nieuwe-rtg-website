@@ -1,9 +1,10 @@
 /* RTG Werk OS: de KEUZELIJST achter de formulieren (server/bedrijf/keuzes.js), tegen een
-   echte server. Vier beweringen:
+   echte server. Vijf beweringen:
    1. een lid krijgt namen bij de ids van zijn eigen werkruimte, nieuwste eerst;
    2. zonder het recht van een module bestaat die soort niet, ook niet als lege lijst;
    3. IT ziet wie uit dienst is en verder geen mensen;
    4. er reist niets mee dan id, titel en sub: geen sleutel en geen RTG-account.
+   5. de route leest alleen: de hele stand is na het vragen gelijk en er wordt niets bewaard.
    Draai los: node --test test/werkkeuzes.test.js */
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict');
@@ -64,4 +65,17 @@ test('een beheerder zet zichzelf niet uit dienst', () => {
   routes['/api/bedrijf/lid/uit-dienst']({ body: { lidId: 'l1', reden: 'weg' }, werkosContext: { lid: l } }, res);
   assert.equal(uit.status, 409);
   assert.equal(l.status, 'actief');
+});
+
+test('de keuzelijst leest alleen: de stand blijft gelijk en een herhaling geeft hetzelfde', () => {
+  let route, bewaard = 0;
+  const w = { code: 'W1', leden: { a: { id: 'a', naam: 'Ada', status: 'actief' }, b: { id: 'b', naam: 'Bas', status: 'uit dienst', laatsteDag: '2026-12-01' } } };
+  const db = { data: { bedrijven: { W1: w } } }, voor = JSON.stringify(db.data);
+  require('../server/bedrijf/keuzes')({ app: { post: (p, f) => { route = f; } }, db, save() { bewaard++; }, schoon: String,
+    werkPoort: () => ({ w, rechten: ['it', 'mensen', 'projecten', 'taken'] }) });
+  const vraag = type => { let uit; const res = { status() { return this; }, json(b) { uit = b; } }; route({ body: { type } }, res); return uit; };
+  assert.deepEqual(vraag('vertrokken').keuzes, [{ id: 'b', titel: 'Bas', sub: 'laatste dag 2026-12-01' }]);
+  for (const type of ['vertrokken', 'lid', 'taak', 'bestaatniet']) assert.deepEqual(vraag(type), vraag(type));
+  assert.equal(JSON.stringify(db.data), voor);
+  assert.equal(bewaard, 0);
 });

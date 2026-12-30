@@ -1,4 +1,4 @@
-/* Vier lees-/voorstelroutes. De bestaande domeineigenaar houdt de schrijfdeur;
+/* Vijf lees-/voorstelroutes. De bestaande domeineigenaar houdt de schrijfdeur;
    een profiel, vergelijking of kandidaat-capability is geen activering. */
 'use strict';
 
@@ -11,6 +11,15 @@ const lees = (mutatieId, toegang, gemeten, nagekeken) => ({
 });
 
 const CONTRACTEN = {
+  'POST /api/bedrijf/keuzes': {
+    mutatieId: 'bedrijf.keuzes', herkomst: 'mens', semantiek: { klasse: 'idempotent' }, stand: 'NOT_APPLICABLE',
+    toegang: { klasse: 'OBJECT_SCOPED', objectVeld: 'werkruimte',
+      uitleg: 'werkPoort bindt het lid aan zijn werkruimte; het objectregister laat alleen soorten toe waar zijn rol het recht op heeft.' },
+    bewijs: { op: '2026-12-30', gemeten: 'test/werkkeuzes.test.js: de stand is voor en na elke soort gelijk, er wordt niets bewaard en een herhaling ' +
+      'geeft hetzelfde; over HTTP geven een vreemde werkruimte en een ontbrekend recht 403 en 404.' },
+    nagekeken: 'Claude Code, 2026-12-30: bedrijf/keuzes.js leest de rijen uit het objectregister en geeft nieuwe objecten met id, titel en sub. ' +
+      'Geen save, bestand, bericht of externe aanroep. De gedeelde werkpoort behoudt haar operationele teller.',
+    afgetekend: { door: 'Claude Code, handler gelezen en de stand voor en na gemeten', op: '2026-12-30' } },
   'POST /api/bedrijf/bedrijfsprofiel': lees('bedrijf.bedrijfsprofiel',
     { klasse: 'OBJECT_SCOPED', objectVeld: 'werkruimte',
       uitleg: 'Actief persoonlijk account, gekoppeld WorkOS-lid en onafhankelijk Concern-eigendom of vestigingsbeheer.' },

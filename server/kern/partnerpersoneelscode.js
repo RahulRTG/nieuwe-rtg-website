@@ -7,8 +7,8 @@
    (128 bits), alleen de hash in de opslag, kaal alleen bij uitgeven of roteren,
    issuer/doel/scope/onderwerp (partner + medewerkerplek), verval, een maximum
    aantal boekingen, intrekken en roteren aan de serverkant, en zoeken over ALLE
-   rijen met timingSafeEqual. Een boeking verbruikt een gebruik in EEN
-   collectietransactie (PostgreSQL: advisory lock + FOR UPDATE).
+   rijen met timingSafeEqual. Een boeking verbruikt een gebruik, en die twee
+   liggen op PostgreSQL samen vast (../db/metverzoek.js).
 
    Een medewerker is een PLEK (`pm_<hex>`) met hooguit een interne verwijzing als
    label, nooit een naam. De oude, door mensen gekozen `partner.staff.code` wordt
@@ -35,11 +35,10 @@ function maakPersoneelscodes({ db, crypto, bewerkCollectie, zoekPartner, nu }) {
   const iso = () => new Date(tijd()).toISOString();
   const bearer = require('./bearercode')({ crypto, namespace: 'partnerkanaal.personeelscode', nu: iso });
   const eigen = require('./eigencollectie')({ db, domein: 'kern/partnerpersoneelscode', bezit: { [COLLECTIE]: 'kaart' } });
-  const transactie = werk => bewerkCollectie(COLLECTIE, bron => {
+  const transactie = (werk, plek) => bewerkCollectie(COLLECTIE, bron => {
     if (!bron || typeof bron !== 'object' || Array.isArray(bron)) throw new Error(COLLECTIE + ' hoort een kaart te zijn');
     return werk(bron);
-  });
-  // personeelskanaal = een eigen tarief
+  }, { metVerzoek: { plek } });
   const kanaal = code => {
     const p = zoekPartner(partnerVan(code));
     return p && p.staff && Number.isFinite(p.staff.serviceRate) ? p : null;
@@ -77,7 +76,7 @@ function maakPersoneelscodes({ db, crypto, bewerkCollectie, zoekPartner, nu }) {
       const g = bearer.maak(spec(z, id, d, m));
       bron[id] = { id, partner: z, label: l, toegang: g.toegang, uitgegeven_door: wie };
       return uitgifte(bron[id], g.code);
-    });
+    }, r => r.partner);
   }
 
   function uitgifte(r, code) {

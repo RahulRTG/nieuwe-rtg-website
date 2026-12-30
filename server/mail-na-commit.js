@@ -1,6 +1,8 @@
 /* Een uitgaand bericht is een gevolg van de opgeslagen handeling, niet van de
    nog ongecommitteerde werkkopie. Binnen een PG-request of een wachtende
-   achtergrondcommit gaat de echte verzender daarom pas na duurzaamheid open. */
+   achtergrondcommit gaat de echte verzender daarom pas na duurzaamheid open.
+   Ook voor wat rechtstreeks naar een open live-verbinding gaat: de les, de
+   gezinschat en het belkanaal. */
 'use strict';
 
 const context = require('./db/verzoekcontext');

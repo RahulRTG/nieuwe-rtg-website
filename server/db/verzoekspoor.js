@@ -37,7 +37,9 @@
         commit bestaat: zonder hem kon een collectietransactie op een gewoon
         pad nog altijd zonder enige regel blijven staan. `vastgelegd` zegt
         precies wat waar is -- de regel en de mutatie zijn samen gecommit -- en
-        niets over hoe het verzoek afliep; dat zegt de eindregel.
+        niets over hoe het verzoek afliep; dat zegt de eindregel;
+     3. `mee`: wat de aanroeper erbij noemt. Het bewijs van een betaling ligt zo
+        in dezelfde transactie als de betaling (../opzet/betaalketen.js).
    Wat hier niet gebeurt: het spoor IN de werkkopie schrijven voordat de commit
    slaagt. De nieuwe regel bestaat alleen in de transactie; mislukt die, dan
    staat er ook niets in de werkkopie dat later zou beweren dat er iets is
@@ -49,6 +51,7 @@ const context = require('./verzoekcontext');
 const vak = require('./verzoekvak');
 const { eigenWerk, eigenWerkElders } = require('./verzoekwijziging');
 const keten = require('../lib/keten');
+const volgorde = require('./volgorde');
 
 /* De auditcollecties van de werkkopie. Een collectie hoort hier als een
    handeling zonder haar regel niet achteraf te herleiden is. */
@@ -63,17 +66,18 @@ function haakRegel(fn) { regelVoor = typeof fn === 'function' ? fn : null; }
 
 /* Voor een vroege commit: het spoor dat in DEZELFDE transactie mee moet, of
    null buiten een verzoek. `collecties` zijn de collecties die de commit raakt. */
-function voorVroegeCommit(collecties, ruw) {
+function voorVroegeCommit(collecties, ruw, mee = []) {
   const ctx = context.huidige();
   /* Na de requestcommit staat het spoor van dit verzoek al vast; een
      na-commiteffect (de aanwezigheid van de dag) is geen handeling van het lid
      meer en krijgt geen regel. */
   if (!ctx || !ctx.open || ctx.verzoekGecommit) return null;
-  const geraakt = [].concat(collecties || []).map(String);
+  const geraakt = [].concat(collecties || []).map(String), sporen = [...SPOREN, ...mee];
   const wijzigingen = [];
   const verwacht = new Map();
-  for (const sleutel of SPOREN) {
-    if (geraakt.includes(sleutel)) continue;
+  for (const sleutel of sporen) {
+    // zonder vak veranderde het verzoek hier niets; alleen het handelingsspoor krijgt dan nog een regel
+    if (geraakt.includes(sleutel) || (sleutel !== 'handelingLog' && !ctx.vakken.has(sleutel))) continue;
     const s = vak.vakStand(ctx, sleutel, ruw);
     let waardeJson = s.waardeJson, bestaat = s.bestaat, gewijzigd = s.gewijzigd;
     if (sleutel === 'handelingLog' && regelVoor && ctx.req) {
@@ -87,11 +91,11 @@ function voorVroegeCommit(collecties, ruw) {
     if (!gewijzigd) continue;
     verwacht.set(sleutel, s.waardeJson);
     wijzigingen.push({ sleutel, basisBestaat: s.basisBestaat, basisJson: s.basisJson,
-      waardeBestaat: bestaat, waardeJson });
+      ...(s.kende === undefined ? {} : { kende: s.kende }), waardeBestaat: bestaat, waardeJson });
   }
   // `eigen`: wat het verzoek al in de geraakte collecties zelf had gezet (./verzoekwijziging.js)
   return { wijzigingen, verwacht, geschreven: false, ctx, eigen: eigenWerk(ctx, geraakt), eigenMee: false,
-    elders: () => eigenWerkElders(ctx, [...geraakt, ...SPOREN]) };
+    elders: () => eigenWerkElders(ctx, [...geraakt, ...sporen]) };
 }
 
 /* Na de vroege commit: wat er mee is gecommit, laat de werkkopie los, zodat
@@ -105,6 +109,7 @@ function voorVroegeCommit(collecties, ruw) {
    met dezelfde inhoud over, zodat er niets dubbel en niets verloren gaat. Een
    harde fout hier zou het eerste verzoek van de dag van een lid laten zakken. */
 function naVroegeCommit(spoor) {
+  if (spoor) volgorde.legdeVast(spoor.ctx);   // wat nu vastligt, telt voor wie van dezelfde afzender eerder kwam
   if (!spoor || !spoor.geschreven) return;
   for (const [sleutel, json] of spoor.verwacht) vak.laatVakLos(spoor.ctx, sleutel, json);
 }

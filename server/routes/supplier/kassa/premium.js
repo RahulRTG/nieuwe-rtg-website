@@ -52,10 +52,9 @@ module.exports = (kern) => {
      De bon wordt vrij samengesteld -- naam, aantal en prijs komen alle drie uit
      het verzoek -- en er hoeft geen oorspronkelijke verkoop tegenover te staan.
      Elke medewerker met een pincode kon dus een retour van een willekeurig
-     bedrag boeken en dat contant uit de kassa nemen; de kasopmaak klopte
-     daarna keurig, want de minbon stond er netjes bij. Dit is de klassieke
-     kassafraude, en elk kassasysteem lost hem hetzelfde op: onder een grens
-     doet de medewerker het zelf, daarboven komt de manager erbij.
+     bedrag boeken en dat contant uit de kassa nemen, met een kloppende
+     kasopmaak. Daarom: onder een grens doet de medewerker het zelf,
+     daarboven komt de manager erbij.
 
      RETOUR_ZELF is de standaard; de zaak kan hem verlagen of verhogen met
      kassa.retourGrens (manager-instelling, zie ./modus.js). Nul betekent:

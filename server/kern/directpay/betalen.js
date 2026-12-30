@@ -1,6 +1,8 @@
 /* Directpay-handeling voor kaart- en reeds bevestigde muntbetalingen.
    De gedeelde grenzen, idempotentie en boekhouding komen via index.js. */
 
+const { eenTel } = require('../../db/terugdraaien');
+
 module.exports = (ctx) => {
   const { save, crypto, betaal, betaalWaarheid, ensure, centenVan, id, schoon, nu, ledger, publiek,
     idemZoek, idemVast, tempoOk, findSupplier, notifySupplier, logActivity,
@@ -64,7 +66,8 @@ module.exports = (ctx) => {
     let w;
     try {
       w = betaalWaarheid.maak({ actor: 'dp:' + key, soort: 'direct', bronRef: s.code, supplierCode: s.code,
-        idem: idemSleutel || ('los:' + crypto.randomUUID()), centen: cent, valuta: 'eur',
+        // zonder sleutel een nummer per verzoek: begint de server het zelf opnieuw, dan is dit dezelfde betaling
+        idem: idemSleutel || eenTel(inVlucht, key, () => 'los:' + crypto.randomUUID()), centen: cent, valuta: 'eur',
         context: { key, codename, supplierCode: s.code, omschrijving: schoon(omschrijving, 120) || 'Directe betaling',
           bron: ['ai', 'salon', 'verzoek', 'app'].includes(bron) ? bron : 'app', idem: idemSleutel || null } });
     } catch (e) { return { status: 409, error: e.message }; }

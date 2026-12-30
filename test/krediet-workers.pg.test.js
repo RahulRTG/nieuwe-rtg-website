@@ -66,7 +66,9 @@ test('twee servers lossen tegelijk af: de rente gaat een keer van de rekening', 
       uitslag[i].push(...await Promise.all([los(a, token, ids[i]), los(b, tokenB, ids[i])]));
     const na = await lees();
     assert.ok(uitslag.flat().every(r => [200, 409].includes(r.status)), JSON.stringify(uitslag));
-    assert.ok(uitslag.flat().some(r => r.status === 409), 'de aflossingen liepen niet door elkaar; deze ronde bewijst niets');
+    /* Wie botst, doet de server zelf nog eens (server/db/herkans.js): het bewijs dat er iets te botsen viel, staat in zijn telling. */
+    const over = await Promise.all([a, b].map(async w => (await (await fetch(w.base + '/api/ready')).json()).tweedeKans.gegeven));
+    assert.ok(over[0] + over[1] > 0 || uitslag.flat().some(r => r.status === 409), 'de aflossingen liepen niet door elkaar; deze ronde bewijst niets');
     ids.forEach((id, i) => {
       const k = na.bankKredieten.find(x => x.id === id);
       const geboekt = soort => na.bankBoekingen.filter(r => r.soort === soort && r.oms.endsWith(id)).reduce((n, r) => n + r.centen, 0);

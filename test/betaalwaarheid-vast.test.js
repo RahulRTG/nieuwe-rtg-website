@@ -29,14 +29,14 @@ function tuig(begin) {
     return uit;
   };
   const save = () => context.noteerSave();
+  const rail = {
+    maakBetaling: async v => { if (bank.tussendoor) { const doe = bank.tussendoor; bank.tussendoor = null; await doe(); }
+      return bel('betaling', { id: 'pi_' + (++p), status: bank.status, aanbieder: 'stripe', bedrag: bank.bedrag || v.bedrag, valuta: v.valuta }); },
+    haalBetaling: async (_a, id) => bel('navraag', { id, status: bank.status, aanbieder: 'stripe', bedrag: 2500, valuta: 'eur' }),
+    maakTerugbetaling: async v => bel('terug', { id: 're_' + (++n), status: bank.terug, aanbieder: 'stripe', bedrag: v.bedrag, valuta: v.valuta })
+  };
   const { betaalWaarheid: bw } = require('../server/opzet/betaalketen')({ db, save, crypto, env: {},
-    bewerkCollectie: o.stap, log: { uitzondering() {} },
-    betaal: {
-      maakBetaling: async v => { if (bank.tussendoor) { const doe = bank.tussendoor; bank.tussendoor = null; await doe(); }
-        return bel('betaling', { id: 'pi_' + (++p), status: bank.status, aanbieder: 'stripe', bedrag: bank.bedrag || v.bedrag, valuta: v.valuta }); },
-      haalBetaling: async (_a, id) => bel('navraag', { id, status: bank.status, aanbieder: 'stripe', bedrag: 2500, valuta: 'eur' }),
-      maakTerugbetaling: async v => bel('terug', { id: 're_' + (++n), status: bank.terug, aanbieder: 'stripe', bedrag: v.bedrag, valuta: v.valuta })
-    } });
+    bewerkCollectie: o.stap, log: { uitzondering() {} }, betaal: rail });
   bw.registreerAfhandeling('bestelling', async r => {
     db.data.bestellingen[r.bronRef] = { betaald: true, betalingId: r.id }; save();
     if (bank.domeinFout) throw new Error('de zaak kon het niet bevestigen');
@@ -44,7 +44,20 @@ function tuig(begin) {
   const start = (opties) => o.verzoek(async () => bw.begin(bw.maak(vraag).id, { aanbieder: 'stripe' }), opties);
   /* Nog een betaling, voor hetzelfde of een ander stuk; `enkel` zegt dat er maar een tegelijk mag lopen. */
   const nog = (bronRef, enkel) => bw.begin(bw.maak({ ...vraag, idem: 'proef-' + (++nummer), bronRef }).id, { aanbieder: 'stripe', enkel });
-  return { o, bw, bank, gebeld, start, nog, alle: vastgelegd, rij: () => vastgelegd()[0],
+  /* Het bewijsvlak zoals opzet/trust-bewijs.js het aansluit; het hangt aan het hele proces, dus na de toets gaat het eraf. */
+  const metBewijs = (t, betaal = {}) => {
+    t.after(() => require('../server/kern/bewijsvlak/runtime').configure({ state: {} }));
+    Object.assign(rail, betaal);
+    require('../server/opzet/trust-bewijs')({ db, save, betaal: rail, vindReservering: () => null });
+  };
+  /* Van elke betaling met bewijs hoe vaak dat er ligt; `heel` zegt of de keten sluit. */
+  const bewijs = () => {
+    const vast = o.bewaard('trustEvidence') || {}, per = {};
+    for (const e of Object.values((vast.v3 || {}).evidence || {}))
+      if (e.factType === 'payment.ledger.posted') per[e.subjectRef.id] = (per[e.subjectRef.id] || 0) + 1;
+    return { per, heel: require('../server/kern/bewijsvlak/ledger-verifier').verifieerLedger(vast.ledger || []).ok, regels: (vast.ledger || []).length };
+  };
+  return { o, bw, bank, gebeld, start, nog, metBewijs, bewijs, alle: vastgelegd, rij: () => vastgelegd()[0],
     soorten: () => vastgelegd()[0].gebeurtenissen.map(g => g.soort) };
 }
 
@@ -205,4 +218,48 @@ test('zonder verzoek (JSON, SQLite) geldt dezelfde grens, op wat er dan staat', 
   t.bank.status = 'processing'; await t.nog('rek-1', []);
   await assert.rejects(t.nog('rek-1', []), { code: 'BETAALBRON_BEZET' });
   assert.equal(t.gebeld.length, 1);
+});
+
+/* HET BEWIJS VAN EEN BETALING (server/kern/bewijsvlak) ligt in dezelfde vastlegging als haar uitkomst. */
+test('een bevestigde betaling en haar bewijs liggen samen vast, ook als het verzoek daarna weigert', async t => {
+  const w = tuig({ trustEvidence: {} }); w.metBewijs(t);   // een verse database: alleen het geheugen heeft de lege vakken al
+  await w.start({ geweigerd: true });
+  const id = w.rij().id;
+  assert.equal(w.rij().status, 'BEVESTIGD');
+  assert.deepEqual([w.bewijs().per, w.bewijs().heel], [{ [id]: 1 }, true]);
+  assert.equal(w.rij().afgehandeldAt, undefined);
+  await w.o.verzoek(() => w.bw.ronde({ tot: Date.now() + 3600000 }));   // later alsnog afgehandeld
+  assert.ok(w.rij().afgehandeldAt); assert.deepEqual(w.bewijs().per, { [id]: 1 }, 'en er komt geen tweede bewijs bij');
+});
+
+test('vijf leden betalen tegelijk: elke betaling heeft haar bewijs, en de keten sluit', async t => {
+  const w = tuig(); w.metBewijs(t);
+  await w.o.verzoek(() => w.nog('rek-0', []));
+  const perKeer = w.bewijs().regels;
+  await Promise.all([1, 2, 3, 4, 5].map(nr => w.o.verzoek(() => w.nog('rek-' + nr, []))));
+  assert.equal(w.alle().length, 6); assert.ok(w.alle().every(r => r.status === 'BEVESTIGD' && r.afgehandeldAt));
+  assert.deepEqual(w.bewijs().per, Object.fromEntries(w.alle().map(r => [r.id, 1])));
+  assert.deepEqual([w.bewijs().heel, w.bewijs().regels], [true, 6 * perKeer]);
+  assert.deepEqual(w.o.storingen, []);
+});
+
+test('weigert het bewijsvlak, dan staat de uitkomst van de bank er toch, en hoort de aanroeper het', async t => {
+  const w = tuig(); let gevraagd = 0;
+  w.metBewijs(t, { providerBewijsVan: () => ({ verzonnen: true }), providerAssertionVan: () => ({}),
+    verifieerProviderBewijs() { gevraagd++; throw Object.assign(new Error('vals bewijs'), { code: 'INGRESS_PROOF_INVALID' }); } });
+  const fout = await w.start().then(() => null, e => e);
+  assert.ok(fout && fout.code !== 'PG_REQUEST_CONFLICT', String(fout && fout.code)); assert.ok(gevraagd, 'het bewijsvlak heeft echt gekeurd');
+  assert.deepEqual([w.rij().status, w.rij().providerId], ['BEVESTIGD', 'pi_1']);
+  assert.deepEqual([w.bewijs().per, w.bewijs().heel], [{}, true]);
+  assert.equal(w.gebeld.length, 1);
+});
+
+test('geeft de bank geen antwoord, dan liggen de poging en het bewijs daarvan samen vast', async t => {
+  const w = tuig(); w.metBewijs(t); w.bank.fout = { code: 'ECONNRESET' };
+  await assert.rejects(w.start(), /geen antwoord van de bank/);
+  assert.equal(w.soorten().at(-1), 'PROVIDER_FOUT');
+  const vast = w.o.bewaard('trustEvidence');
+  assert.equal(Object.values(vast.v3.evidence)[0].factType, 'payment.provider.outcome_unknown');
+  assert.deepEqual(Object.values(vast.v3.decisions).map(b => b.outcome), ['DO_NOT_RETRY']);
+  assert.equal(w.bewijs().heel, true);
 });

@@ -16,6 +16,7 @@
    Krijgt de gedeelde ctx plus de besluithelpers van ./bestuur.js. */
 const { schoon } = require('../util');
 const tijdzone = require('../tijdzone');
+const hoogstens = require('../../db/hoogstens');
 
 module.exports = (ctx, H) => {
   const { save, crypto, nu, geo } = ctx;
@@ -45,6 +46,7 @@ module.exports = (ctx, H) => {
       door: schoon(wie, 60) || 'kantoor', at: nu(), besletenAt: null
     };
     besluiten().unshift(b);
+    hoogstens.eenKeer('weefselBesluiten', r => [r], 'ref', b.ref);   // twee voorstellen tegelijk telden dezelfde lijst
     if (besluiten().length > 5000) besluiten().length = 5000;
     save();
     return { ok: true, besluit: publiek(b) };

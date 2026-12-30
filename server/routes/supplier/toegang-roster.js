@@ -9,6 +9,7 @@
    bedrijf niet kent, krijgt dezelfde 404 als voorheen.
 
    Buiten die geïsoleerde omgeving is er dus geen publiek personeelsregister. */
+const { eenTel } = require('../../db/terugdraaien');   // een verzoek telt een keer, ook als de server het zelf opnieuw begint
 module.exports = ({ app, accounts, findSupplier }) => {
 /* Een eigen, ruime teller. Bewust NIET tooManyTries/noteFailedTry: die tellen
    MISLUKTE inlogpogingen en slaan bij tien alarm ("mogelijk brute force"). Een
@@ -16,12 +17,12 @@ module.exports = ({ app, accounts, findSupplier }) => {
    wordt niemand veiliger. Dertig zaken per kwartier is ruim voor iemand die van
    bedrijf wisselt en te weinig om alle partners leeg te trekken. */
 const rosterTeller = new Map();
-function rosterMag(ip) {
+const rosterMag = ip => eenTel(rosterTeller, ip, () => {
   const nu = Date.now(), r = rosterTeller.get(ip);
   if (!r || nu > r.tot) { rosterTeller.set(ip, { n: 1, tot: nu + 15 * 60000 }); return true; }
   if (rosterTeller.size > 5000) rosterTeller.clear();  // geheugenplafond
   return ++r.n <= 30;
-}
+});
 app.post('/api/supplier/roster', (req, res) => {
   if (!accounts.legacyStaffPinToegestaan || !accounts.legacyStaffPinToegestaan())
     return res.status(403).json({ error: 'De openbare personeelskiezer bestaat alleen in Magnaat Test. Log in met uw persoonlijke RTG-account.' });

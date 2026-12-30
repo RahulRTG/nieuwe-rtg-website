@@ -254,6 +254,16 @@ test('same-path conflict faalt gesloten; onafhankelijke velden blijven samenvoeg
     e => e && e.code === 'PG_REQUEST_CONFLICT');
 });
 
+test('zet de een een lege lijst klaar die de ander al vulde, dan geldt de gevulde; vulden ze hem allebei, dan botst het', () => {
+  const leeg = { _keys: [] }, vol = { _keys: ['a'], a: { ok: true } };
+  for (const [ons, hun] of [[leeg, vol], [vol, leeg]]) assert.deepEqual(voegVeilig(undefined, ons, hun, 'kassaIdem'), vol);
+  assert.deepEqual(voegVeilig(undefined, { MODE: [] }, { MODE: [{ id: 'b1' }], KAPPER: [] }, 'posSales'), { MODE: [{ id: 'b1' }], KAPPER: [] });
+  const botst = e => e && e.code === 'PG_REQUEST_CONFLICT';
+  assert.throws(() => voegVeilig(undefined, { _keys: ['b'] }, vol, 'kassaIdem'), botst);
+  // stond de lijst er al, dan is hem leegmaken een wijziging
+  assert.throws(() => voegVeilig({ _keys: ['x'] }, leeg, vol, 'kassaIdem'), botst);
+});
+
 test('na een botsing leest de server bij voordat hij antwoordt, zodat de herhaling op de verse stand landt', async () => {
   state.setRuweData({ bewijs: { n: 1 } });
   let gemist = { n: 2 }, bijgelezen = 0, stuk = false;

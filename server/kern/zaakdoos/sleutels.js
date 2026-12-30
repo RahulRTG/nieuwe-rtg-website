@@ -13,10 +13,9 @@
    geldige sleutel per doos, hooguit MAX_DOZEN_PER_ZAAK dozen per zaak, de scope,
    de IP-rem op verkeerde sleutels (routes/doos-wacht.js) en intrekken.
 
-   Uitgeven, roteren en intrekken lopen in EEN collectietransactie (PostgreSQL:
-   advisory lock + FOR UPDATE), zodat een intrekking op de ene instance niet door
-   een gelijktijdige uitgifte op de andere wordt overschreven en het plafond per
-   zaak niet door twee gelijktijdige uitgiftes wordt gepasseerd.
+   Uitgeven, roteren en intrekken lopen in EEN collectietransactie: een uitgifte
+   elders overschrijft geen intrekking, en twee uitgiftes passeren het plafond per
+   zaak niet. Op PostgreSQL ligt het kantoorspoor erbij vast (../../db/metverzoek.js).
 
    Een oude sleutel (48 hex, zonder zaak of vervaldatum) opent niets meer en staat
    als `legacy` in het overzicht. De schaduw van de gedeelde sleutel: ./sleutels-schaduw.js. */
@@ -42,10 +41,10 @@ function maakDoosSleutels({ db, save, crypto, bewerkCollectie, nu, uitgeverWeg }
     bezit: { doosSleutels: 'kaart', doosSleutelGebruik: 'kaart' } });
   const schaduw = require('./sleutels-schaduw')({ db, save, nu: tijd,
     heeftEigen: n => !!(eigen.kijk('doosSleutels') || {})[n] });
-  const transactie = werk => bewerkCollectie('doosSleutels', bron => {
+  const transactie = (werk, plek) => bewerkCollectie('doosSleutels', bron => {
     if (!bron || typeof bron !== 'object' || Array.isArray(bron)) throw new Error('doosSleutels hoort een kaart te zijn');
     return werk(bron);
-  });
+  }, { metVerzoek: { plek } });
   const stand = t => bearer.reden(t, { doel: DOEL, scope: t.scope, negeerGebruik: true });
   const actief = t => !!t && !stand(t);
 
@@ -86,7 +85,7 @@ function maakDoosSleutels({ db, save, crypto, bewerkCollectie, nu, uitgeverWeg }
         rotatie: g.toegang.rotatie,
         let: 'Deze sleutel wordt maar een keer getoond. Zet hem op de doos als RTG_DOOS_EIGEN_SLEUTEL, met RTG_DOOS_ID=' + n +
           '. Hij vervalt op ' + g.toegang.expires_at.slice(0, 10) + '; roteer hem daarvoor.' };
-    });
+    }, r => r.zaak);
   }
 
   /* Intrekken. Met `zaak` (de manager) alleen een doos van die zaak; een andere bestaat voor hem niet. */

@@ -4,6 +4,7 @@
    tafel; de tafelstatussen lopen automatisch mee. Draait op dezelfde context als
    kern/ervaring/tafels.js, plus de gedeelde rijpMaak-sweep. */
 const { zaakbeeld } = require('../reservering/zaakbeeld');
+const hoogstens = require('../../db/hoogstens');
 module.exports = (ctx, { rijpMaak }) => {
   const { db, save, notify, sseToCustomer, sseToSupplier, id, nu, vandaag, tafeldekVan, trustPlane } = ctx;
 
@@ -116,6 +117,9 @@ module.exports = (ctx, { rijpMaak }) => {
     if (!t) return { status: 404, error: 'Deze tafel bestaat niet.' };
     if (t.status !== 'vrij') return { status: 409, error: 'Tafel ' + t.name + ' is niet vrij (' + t.status + ').' };
     const personen = Math.min(20, Math.max(1, parseInt(personenIn, 10) || 2));
+    /* De tafel is vrij: wie hier nog als aangekomen staat, is al weg (de kassa gaf de tafel vrij en liet de rij staan). */
+    const zitHier = x => x.status === 'aangekomen' && x.tafel === t.name && x.supplierCode === supplier.code;
+    const alWeg = new Set((db.data.reserveringen || []).filter(zitHier).map(x => x.id));
     t.status = 'bezet';
     const r = {
       id: id(), supplierCode: supplier.code, supplierName: supplier.name,
@@ -126,6 +130,8 @@ module.exports = (ctx, { rijpMaak }) => {
     };
     db.data.reserveringen.unshift(r);
     db.data.reserveringen = db.data.reserveringen.slice(0, 20000);
+    // twee medewerkers die dezelfde vrije tafel tegelijk geven: een van beide, ook als hier eerder al gasten zaten
+    hoogstens('reserveringen', x => zitHier(x) && !alWeg.has(x.id), 1);
     save();
     sseToSupplier(supplier.code, 'sync', { scope: 'reserveringen' });
     return { ok: true, reservering: zaakbeeld(r) };

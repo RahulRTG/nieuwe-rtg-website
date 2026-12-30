@@ -8,6 +8,7 @@ const MAX_VIDEO_BYTES = 60 * 1024 * 1024;
 const UPLOAD_TTL = 60 * 60 * 1000;
 const { schoonCues } = require('../ondertitels');
 const { importeerTijdregels } = require('../media-invoer');
+const { houdRij } = require('../../db/terugdraaien');
 
 module.exports = ({ media, crypto, spraaktekst }) => {
   const uploads = new Map();
@@ -17,7 +18,7 @@ module.exports = ({ media, crypto, spraaktekst }) => {
     for (const [id, item] of uploads) {
       if (item.at >= grens) continue;
       uploads.delete(id);
-      try { media.verwijder(item.src); } catch (e) {}
+      try { media.verwijder(item.src, { nu: true }); } catch (e) {}
     }
   }
 
@@ -111,7 +112,7 @@ module.exports = ({ media, crypto, spraaktekst }) => {
     try { return await werk; }
     finally { if (item.modelBezig && item.modelBezig.werk === werk) delete item.modelBezig; }
   }
-  function verbruikUploads(ids) { for (const id of ids || []) uploads.delete(id); }
+  function verbruikUploads(ids) { for (const id of ids || []) { houdRij(uploads, id, { volgt: true }); uploads.delete(id); } }
 
   return { upload, ondertitel, neem, verbruik: verbruikUploads, MAX_FOTO_BYTES, MAX_VIDEO_BYTES };
 };

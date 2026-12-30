@@ -2,7 +2,8 @@
    De eigenaar van de jaargangen levert de lezers; deze module bewaart niets. */
 'use strict';
 const { isDatum, diep, opVolgorde } = require('./jaargangen-tijdlijn');
-module.exports = ({ TABEL, BASIS, bak, lijstVan, vandaag, voegSamen }) => {
+module.exports = ({ TABEL, BASIS, landen: opgeslagen, kijk, vandaag, voegSamen }) => {
+  const geraakt = new Set();   // wat hier ooit op de tabel is gezet, moet er ook weer af kunnen
   /* ---------- projecteren ---------- */
   /* De huidige stand op de GEDEELDE tabel zetten. Dit is wat de Regelwacht
      voorheen `herstelOverlay` noemde, met een verschil dat ertoe doet: een
@@ -13,9 +14,10 @@ module.exports = ({ TABEL, BASIS, bak, lijstVan, vandaag, voegSamen }) => {
   function projecteer(datum) {
     const d = isDatum(datum) ? String(datum).slice(0, 10) : vandaag();
     let landen = 0, wachtend = 0;
-    for (const l of Object.keys(bak())) {
+    for (const l of new Set([...opgeslagen(), ...geraakt])) {
       if (!TABEL[l] || !BASIS[l]) continue;
-      const lijst = opVolgorde(lijstVan(l));
+      geraakt.add(l);
+      const lijst = opVolgorde(kijk(l));
       const actief = lijst.filter(j => j.geldigVanaf <= d);
       wachtend += lijst.length - actief.length;
       /* Terug naar de basis en opnieuw opbouwen, en niet "het verschil erbij".
@@ -34,5 +36,16 @@ module.exports = ({ TABEL, BASIS, bak, lijstVan, vandaag, voegSamen }) => {
     return { landen, wachtend, op: d };
   }
 
-  return { projecteer };
+  /* VOLGEN WAT ER STAAT. De tabel is geheugen van dit proces. Een regel die een andere server doorvoerde, en een
+     wachtende regel waarvan de dag er is, stonden hier tot 29 december 2026 pas na een herstart op. Een klok kijkt
+     (opzet/kernlaag4c.js); er wordt alleen geprojecteerd als er iets anders staat dan de vorige keer. */
+  let gezien = null;
+  function volg() {
+    const merk = [vandaag(), ...opgeslagen().map(l => l + ':' + kijk(l).map(j => j.id).join(','))].join('|');
+    if (merk === gezien) return false;
+    projecteer(); gezien = merk;
+    return true;
+  }
+
+  return { projecteer, volg };
 };

@@ -16,17 +16,19 @@ const zaak = () => ({ code: 'MODE', name: 'Mode', type: 'retail', caps: ['retail
 
 /* `ogen` ziet elke vraag aan de betaalkant langskomen en mag er zelf op antwoorden: `int(bon, echt)` en zo verder.
    `ogen.klaar` draait een keer als een verzoek zijn antwoord klaar heeft en het werk nog niet vastligt: wat daar gebeurt,
-   valt dus tussen zijn laatste blik op de stand en de vastlegging aan het eind. */
-module.exports = async function winkelkassa(t, { bonnen = [], ogen = {} } = {}) {
+   valt dus tussen zijn laatste blik op de stand en de vastlegging aan het eind. `eerst` en `daarna` zijn voor een andere
+   kassa van dezelfde zaak (./gewonekassa.js): wat er voor en na de routes van de winkelvloer hangt. */
+module.exports = async function winkelkassa(t, { bonnen = [], ogen = {}, zaak: extra = {}, eerst, daarna } = {}) {
   const db = { get data() { return state.db.data; }, capsVan: s => s.caps || [] };
   const vind = code => state.db.data.suppliers.find(s => s.code === code);
   let kas, retail, facturatie, kern, ander;
   const facturering = [];
-  const basis = { suppliers: [zaak()], posSales: { MODE: bonnen }, retailApart: [{ id: 'r1', key: 'user-9', vsku: VSKU, status: 'apart' }],
+  const basis = { suppliers: [{ ...zaak(), ...extra }], posSales: { MODE: bonnen }, retailApart: [{ id: 'r1', key: 'user-9', vsku: VSKU, status: 'apart' }],
     paySaldi: { 'lid:Kobalt': 20000, 'lid:Amber': 20000 }, payBoekingen: [], payKasToegang: {}, linkCapToegang: {},
     betaaldienstFees: [], facturen: [], factuurTeller: 0 };
   const k = await opzet(t, basis, (app, bewerkCollectie, o) => {
     ander = o.ander;
+    if (eerst) eerst(app);
     app.use((q, r, verder) => { const json = r.json.bind(r);
       r.json = async b => { const doe = ogen.klaar; ogen.klaar = null; if (doe) await doe(); return json(b); }; verder(); });
     kas = kaswereld({ opslag: { db, save, bewerkCollectie, boekEenmaal: o.boek } });
@@ -55,11 +57,12 @@ module.exports = async function winkelkassa(t, { bonnen = [], ogen = {} } = {}) 
       retailZaak: { ...retail, retailVerkoop: retail.verkoop, retailAnnuleer: retail.annuleerVerkoop, retailBon: retail.bonBeeld } });
     // de gewone kassa van dezelfde zaak: zij int zonder bonnummer (server/routes/supplier/kassa/verkoop.js)
     app.post('/gewone-kassa', async (q, r) => { const u = await kern.kasInnen({ supplierCode: 'MODE', ...q.body }); r.status(u.error ? u.status : 200).json(u); });
+    if (daarna) daarna({ app, kern, kas, db, vind, facturatie, supplierAuth: wie });
   });
   const bewaard = k.bewaard;
   // De factuur komt net na de vastlegging van de verkoop (kern/lidacties/factuur.js), dus ook net na het antwoord.
   const af = async uit => { const r = await uit; await new Promise(r => setTimeout(r, 2)); await Promise.allSettled(facturering); return r; };
-  return { ...k, kas, kern, retail, facturatie, VSKU, stuk: kas.stuk, ander, ogen,
+  return { ...k, kas, kern, retail, facturatie, facturering, VSKU, stuk: kas.stuk, ander, ogen,
     code: async (wie = 'Kobalt', maxCenten = 15000) => (await kas.kassa.kasCode({ codenaam: wie, maxCenten })).code,
     qr: async (wie = 'Kobalt') => { const r = await kern.qr(wie); if (!r.token) throw new Error(JSON.stringify(r)); return r.token; },
     // een code in haar twee vormen: de QR, en wat het lid voorleest als de kassa geen camera heeft

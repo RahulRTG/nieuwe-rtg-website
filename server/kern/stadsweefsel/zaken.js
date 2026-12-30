@@ -29,6 +29,7 @@ const { schoon, coordPaar } = require('../util');
 const { CATS, PLOEG, OBJECTSOORT, PRIO, UIT_STAD } = require('./categorien');
 const { herhaling } = require('./herhaal');
 const tijdzone = require('../tijdzone');
+const hoogstens = require('../../db/hoogstens');
 
 const STATUS = ['open', 'in-behandeling', 'klaar', 'afgewezen'];
 const PRIOS = ['laag', 'normaal', 'hoog', 'urgent'];
@@ -144,6 +145,7 @@ module.exports = (ctx) => {
       status: 'open', prioriteit: PRIO[categorie] || 'normaal', ploeg: PLOEG[categorie],
       waarnemingen: [w], werkorders: [], oorzaak: null, notities: [], at: nu(), klaarAt: null, klaarDoor: null
     };
+    hoogstens.eenKeer('weefselZaken', r => [r], 'ref', z.ref);
     z.prioriteit = prioriteitVan(z);
     zaken().unshift(z);
     save();

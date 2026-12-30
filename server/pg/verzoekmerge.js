@@ -19,6 +19,7 @@
 
 const { itemSleutel, soort, volgorde } = require('../db/merge');
 const { exactNodig } = require('../db/voorcheck');
+const { breekt } = require('../db/samenhang');
 const json = v => JSON.stringify(v);
 
 function conflict(pad) {
@@ -48,15 +49,18 @@ function voegVeilig(base, ons, hun, pad, wissing) {
   if (so === 'scalar') return conflict(pad);
 
   if (so === 'object') {
+    if (base && wissing && wissing.stand && wissing.stand(base, ons, hun)) return conflict(pad);
     const uit = {}, b = base || {};
     const sleutels = new Set([...Object.keys(b), ...Object.keys(ons), ...Object.keys(hun)]);
     for (const k of sleutels) {
       const waarde = voegVeilig(b[k], ons[k], hun[k], pad ? pad + '.' + k : k, wissing);
       if (waarde !== undefined) uit[k] = waarde;
     }
-    return uit;
+    return breekt(pad, uit, ons, hun) ? conflict(pad) : uit;
   }
 
+  // de een zette alleen een lege lijst klaar, de ander vulde hem al
+  if (base === undefined && !(ons.length && hun.length)) return ons.length ? ons : hun;
   const b = base || [];
   const lijst = wissing && wissing.lijst(b, ons, hun, pad, (x, y, z, p) => voegVeilig(x, y, z, p, wissing));
   if (lijst) return lijst;

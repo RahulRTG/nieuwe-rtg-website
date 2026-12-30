@@ -3,22 +3,25 @@
    doen mee met een klascode + voornaam. Bewust zonder zware inlog (zoals
    een quizbord in de klas): de leraarsleutel beschermt de regie, kinderen
    kunnen alleen antwoorden. Een lichte uurgrens remt misbruik. */
+const { eenTel } = require('../db/terugdraaien');   // een verzoek telt een keer, ook als de server het zelf opnieuw begint
 module.exports = (kern) => {
   const { app, lesmaker } = kern;
   const { schoolbieb, appbieb, reisbieb } = kern.leerLesmaker;
   const stuur = (res, r) => { const { status, ...rest } = r; res.status(status || 200).json(rest); };
 
   const maakTellers = new Map(); // ip -> [timestamps]
+  const magMaken = ip => eenTel(maakTellers, ip, () => {
+    const t = Date.now(), rij = (maakTellers.get(ip) || []).filter(x => t - x < 3600000);
+    if (rij.length >= 20) return false;
+    rij.push(t); maakTellers.set(ip, rij);
+    if (maakTellers.size > 5000) maakTellers.delete(maakTellers.keys().next().value);
+    return true;
+  });
   app.post('/api/les/maak', async (req, res) => {
     // req.ip is het zorgvuldig afgeleide adres (server/web/verrijk.js: van
     // rechts, alleen bij een vertrouwde proxy). De kop zelf terugvallen zou
     // de aanvaller zijn eigen teller laten kiezen; liever een vaste emmer.
-    const ip = String(req.ip || 'onbekend');
-    const t = Date.now();
-    const rij = (maakTellers.get(ip) || []).filter(x => t - x < 3600000);
-    if (rij.length >= 20) return res.status(429).json({ error: 'Rustig aan: maximaal twintig lessen per uur.' });
-    rij.push(t); maakTellers.set(ip, rij);
-    if (maakTellers.size > 5000) maakTellers.delete(maakTellers.keys().next().value);
+    if (!magMaken(String(req.ip || 'onbekend'))) return res.status(429).json({ error: 'Rustig aan: maximaal twintig lessen per uur.' });
     stuur(res, await lesmaker.maakLes(req.body || {}));
   });
 

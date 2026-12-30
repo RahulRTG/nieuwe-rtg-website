@@ -10,6 +10,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const { opzet, save, state } = require('./lib/verzoekdeur');
+const herkans = require('../server/db/herkans');
 
 let nummer = 0; // het bewijsvlak is van het hele proces en kent een betaling een keer
 
@@ -33,6 +34,7 @@ async function eettent(t) {
       haalBetaling: async (_a, id) => antwoord(id, 1600) };
     ({ betaalWaarheid: bw } = require('../server/opzet/betaalketen')({ db: state.db, save, crypto, env: {}, bewerkCollectie: stap,
       log: { uitzondering() {}, warn() {} }, betaal }));
+    app.use(herkans.terugpunt);
     const kassa = { H: z => state.db.data.H[z], nu: () => new Date().toISOString(),
       openstaand: r => r.bedrag - r.betalingen.reduce((n, b) => n + b.centen, 0) };
     require('../server/routes/gast/betalen-buiten')({ horeca: kassa, orderlaag: { audit() {} }, naad: { isVan: (r, wie) => r.van === wie },
@@ -109,6 +111,15 @@ test('twee tabbladen tegelijk, ook terwijl de bank traag is: een betaling, en ge
   const [een, twee] = [await e.betaal('tab-1'), await e.betaal('tab-2')];
   assert.equal(een.status, 200); assert.deepEqual(adres(een), adres(twee));
   assert.equal(e.verschillend(), 1); assert.deepEqual(e.d.storingen, []);
+});
+
+test('betaalde de bank meteen en botst het verzoek daarna, dan is het nog steeds die ene betaling en is de rekening dicht', async t => {
+  const e = await eettent(t); e.bank.status = 'paid';
+  let keer = 2; e.d.motor.code = 'PG_REQUEST_CONFLICT'; e.d.motor.faal = () => keer-- > 0;
+  const r = await e.betaal('knop');
+  assert.deepEqual([r.status, r.body.betaling && r.body.betaling.status], [200, 'BEVESTIGD'], JSON.stringify(r.body));
+  assert.deepEqual([e.verschillend(), e.betalingen().length, e.bon().status, e.bon().betalingen.length, e.bon().betaalSlot], [1, 1, 'betaald', 1, undefined]);
+  assert.ok(e.betalingen()[0].afgehandeldAt);
 });
 
 test('is er betaald, dan is de rekening dicht en begint er niets nieuws', async t => {

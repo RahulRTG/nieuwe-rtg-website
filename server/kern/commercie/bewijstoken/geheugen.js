@@ -2,6 +2,7 @@
    injecteren; dit geheugen levert geen garantie over processen of herstarts. */
 'use strict';
 const klok = require('../../../lib/klok');
+const { houdRij } = require('../../../db/terugdraaien');
 
 function geheugenGezien(nu) {
   const tijd = nu || klok.nu;
@@ -14,6 +15,7 @@ function geheugenGezien(nu) {
       return true;
     },
     onthoud(nonce, vervalt) {
+      houdRij(kaart, nonce);
       kaart.set(nonce, vervalt);
       // Opruimen bij schrijven: geen timer met een eigen levenscyclus.
       if (kaart.size > 5000) for (const [n, t] of kaart) if (t <= tijd()) kaart.delete(n);

@@ -24,8 +24,8 @@
 
 /* EEN collectietransactie, met de proceslokale kopie als terugval voor een
    losse toets zonder opslag -- in productie weigert die terugval hard. */
-const transactieOp = ({ d, save, bewerkCollectie }) => (sleutel, werk) => {
-  if (typeof bewerkCollectie === 'function') return bewerkCollectie(sleutel, werk);
+const transactieOp = ({ d, save, bewerkCollectie }) => (sleutel, werk, opties) => {
+  if (typeof bewerkCollectie === 'function') return bewerkCollectie(sleutel, werk, opties);
   if (process.env.NODE_ENV === 'production')
     throw new Error(sleutel + ' vraagt in productie een collectietransactie.');
   const v = d()[sleutel];
@@ -49,10 +49,10 @@ module.exports = ({ d, save, crypto, nu, bewerkCollectie, COL, oud, namespace, p
   const kopie = v => JSON.parse(JSON.stringify(v));
 
   const doeIn = transactieOp({ d, save, bewerkCollectie });
-  const transactie = werk => doeIn(COL, bron => {
+  const transactie = (werk, opties) => doeIn(COL, bron => {
     if (!bron || typeof bron !== 'object' || Array.isArray(bron)) throw new Error(COL + ' hoort een kaart te zijn');
     return werk(bron);
-  });
+  }, opties);
   /* De oude kale codes weg. Geen nieuwe array aanmaken waar er geen is. */
   let oudGewist = false;
   async function wisOud() {
@@ -68,7 +68,7 @@ module.exports = ({ d, save, crypto, nu, bewerkCollectie, COL, oud, namespace, p
   function ruim(bron) {
     const grens = nu() - bewaarMs;
     for (const [id, r] of Object.entries(bron))
-      if (!r || (r.stand !== 'claimend' && !(Date.parse(r.bijgewerkt_at) >= grens))) delete bron[id];
+      if (!r || (r.stand !== 'claimend' && !(r.claim && r.claim.stuk) && !(Date.parse(r.bijgewerkt_at) >= grens))) delete bron[id];
   }
   const openVan = (bron, codenaam) => Object.values(bron).filter(r => r && r.codenaam === codenaam &&
     r.stand === 'open' && r.toegang && !r.toegang.ingetrokken_at);

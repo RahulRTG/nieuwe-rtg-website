@@ -121,6 +121,13 @@ function meld(soortId, aantal, opties) {
   catch (e) { return false; }
 }
 
+/* HET VERZOEK ZELF. Begint de server het na een botsing opnieuw (../../db/herkans.js), dan loopt het weer langs de
+   poort die hier meldt, en blijft het voor de drager een verzoek. Lui geladen, om dezelfde reden als hierboven. */
+function verzoek(opties) {
+  const { eenTel } = require('../../db/terugdraaien');
+  return eenTel(meld, String((opties || {}).drager), () => meld('verzoek', 1, opties));
+}
+
 /* DE GRENSWACHT -- de enige plek waar deze haak NEE kan zeggen.
 
    meld() is achteraf: er is al iets uitgegeven. Dit is ervoor. server/ai.js
@@ -140,5 +147,5 @@ function magUitgeven(d) {
   catch (e) { return { ok: true }; }
 }
 
-module.exports = { binnen, zetWaarnemer, wieNu, drager, ontleed, zetMeter, meterStaat, meld,
+module.exports = { binnen, zetWaarnemer, wieNu, drager, ontleed, zetMeter, meterStaat, meld, verzoek,
   zetGrenswacht, magUitgeven, HUIS, SOORTEN_DRAGER };

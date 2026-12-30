@@ -45,4 +45,17 @@
      include zet daarom beide publieke namen opnieuw op dezelfde CSPRNG-functie. */
   window.RTGId = veiligId;
   window.RTGIdem = veiligId;
+
+  /* DE SLEUTEL VAN EEN BETALING HOORT BIJ DE BON, NIET BIJ DE TIK. Komt het antwoord niet aan, dan weet de kassa niet of er
+     betaald is, en de medewerker tikt nog eens. Met een nieuwe sleutel is dat een tweede betaling. Met dezelfde herkent
+     de server haar, en geeft hij de bon van de eerste. Na een ja (`klaar`), bij een andere bon en na vijf minuten is het
+     een nieuwe verkoop; een nieuwe betaalcode maakt het geen andere bon. */
+  var lopend = {};
+  window.RTGIdemBon = function (voor, bon) {
+    var wat = JSON.stringify(bon, function (k, v) { return k === 'payCode' || k === 'idem' ? undefined : v; });
+    var al = lopend[voor];
+    if (!al || al.wat !== wat || Date.now() - al.at > 300000) al = lopend[voor] = { wat: wat, at: Date.now(), sleutel: veiligId(voor) };
+    return al.sleutel;
+  };
+  window.RTGIdemBon.klaar = function (voor) { delete lopend[voor]; };
 })();

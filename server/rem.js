@@ -1,9 +1,10 @@
 /* De rem: een kleine, eigen in-memory rate-limiter (verving express-rate-limit).
    Vaste-venster-telling per sleutel (standaard het IP): binnen elk venster van
    windowMs mag een sleutel maximaal `limit` verzoeken; daarboven springt de rem
-   aan (standaard 429). Geen externe store, geen dependency -- precies wat we
+   aan (standaard 429). Geen externe store, geen pakket van buiten -- precies wat we
    nodig hebben, niets meer. Verlopen bakken worden periodiek opgeruimd zodat de
-   Map niet oneindig groeit.
+   Map niet oneindig groeit. Begint de server een verzoek zelf opnieuw, dan telt
+   het toch een keer (./db/terugdraaien.js, eenTel).
 
    Puur telwerk, geen cryptografie -- dit botst niet met regel 1 van de lijn.
 
@@ -18,6 +19,8 @@
      skip      (req) => boolean: sla dit verzoek helemaal over
      handler   (req, res, next) => ...: wat te doen boven de grens (standaard 429) */
 'use strict';
+
+const { eenTel } = require('./db/terugdraaien');
 
 function rem(opts) {
   opts = opts || {};
@@ -37,13 +40,15 @@ function rem(opts) {
 
   const mw = (req, res, next) => {
     if (skip && skip(req)) return next();
-    const nu = Date.now();
     const k = key(req);
-    const b = bakken.get(k) || { vanaf: nu, n: 0 };
-    if (nu - b.vanaf > windowMs) { b.vanaf = nu; b.n = 0; } // venster verlopen: opnieuw
-    b.n += 1;
-    bakken.set(k, b);
-    if (b.n > limit) return handler(req, res, next);
+    const over = eenTel(bakken, k, () => {
+      const nu = Date.now(), b = bakken.get(k) || { vanaf: nu, n: 0 };
+      if (nu - b.vanaf > windowMs) { b.vanaf = nu; b.n = 0; } // venster verlopen: opnieuw
+      b.n += 1;
+      bakken.set(k, b);
+      return b.n > limit;
+    });
+    if (over) return handler(req, res, next);
     next();
   };
   mw.bakken = bakken; // inzichtelijk voor tests

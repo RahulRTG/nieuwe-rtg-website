@@ -317,6 +317,15 @@ test('Boekingsfactuur: nulherstel breekt geweigerd gezag of binding af voor comm
   }
 });
 
+// Op PostgreSQL staat het geld bij de factuurstap nog in het verzoek zelf; daar volgt de factuur pas na de vastlegging.
+test('Boekingsfactuur: binnen een PostgreSQL-verzoek blijft een factuur open, behalve waar niets te factureren valt', async () => {
+  const helper = require('../server/kern/lidacties/factuur').maakBoekingFactuur(null, {});
+  const rond = price => helper.afronden({ key: KLANT }, { ref: REF, price }, { actueel: () => true }, true);
+  assert.deepEqual(await rond(0), { factuurVereist: false, factuurOpen: false, factuur: null });
+  const open = await rond(24.2);
+  assert.equal(open.factuurOpen, true); assert.equal(open.factuurVereist, undefined); assert.match(open.waarschuwing, /nog niet bevestigd/);
+});
+
 test('Boekingsfactuur: nulontvangst weigert extra lokale effecten voor punten of boekingsmutatie', { timeout: 60000 }, async t => {
   const d = plek(t); await kostelozeBron(d); const a = await draai(d, 'pay'); kosteloos(a);
   for (const gebrek of ['sparen', 'puntenKorting', 'regieKorting', 'fooi', 'extra', 'claim', 'status',

@@ -308,3 +308,29 @@ test('een mislukte eind-save laat de domeinafhandeling niet vals als duurzaam kl
   assert.equal(handelingen, 2, 'de handler moet idempotent zijn en wordt na de onzekere save opnieuw aangeroepen');
   assert.ok(betaling.afgehandeldAt);
 });
+
+/* EEN GEWEIGERDE KAART EN DAN NOG EENS OP DE KNOP (./aanmaken.js, `opnieuw`). Bij Stripe blijft dezelfde betaling open voor
+   een andere kaart en kan zij later alsnog slagen; een nieuwe ernaast was twee keer afschrijven voor een factuur. */
+for (const [hoe, aanbieder, providerId, stand, melding, nieuwe] of [
+  ['een geweigerde Stripe-betaling', 'stripe', 'pi_1', 'requires_payment_method', 'payment_intent.payment_failed', false],
+  ['een geannuleerde Stripe-betaling', 'stripe', 'pi_1', 'canceled', 'payment_intent.canceled', true],
+  ['een geweigerde Stripe-kassapagina', 'stripe', 'cs_1', 'open', 'payment_intent.payment_failed', true],
+  ['een geweigerde Mollie-betaling', 'mollie', 'tr_1', 'failed', 'status', true]
+]) test(hoe + ' en dan opnieuw: ' + (nieuwe ? 'een nieuwe betaling' : 'dezelfde betaling, en de bank wordt niet nog eens gestart'), async () => {
+  let gestart = 0, status = 'requires_action';
+  const data = {}, w = maak({ d: () => data, save() {}, crypto, betaal: {
+    async maakBetaling(o) { gestart++; return { id: providerId, status, aanbieder, clientSecret: 'geheim', bedrag: o.bedrag, valuta: o.valuta }; },
+    async haalBetaling() { return { id: providerId, status, aanbieder, clientSecret: 'geheim', bedrag: 2500, valuta: 'eur' }; }
+  } });
+  const tik = () => w.maak({ actor: 'lid', idem: 'inv:1', opnieuw: true, soort: 'factuur', bronRef: '1', centen: 2500 });
+  const een = tik(); await w.begin(een.id);
+  status = stand;
+  await w.providerMelding({ eventId: 'e1', gebeurtenis: melding, aanbieder, providerId, status, referentie: een.id, bedrag: 2500, valuta: 'eur' });
+  assert.ok(['GEWEIGERD', 'GEANNULEERD'].includes(w.van(een.id).status), w.van(een.id).status);
+  if (nieuwe) status = 'requires_action';   // de bank begint een nieuwe betaling open
+  const twee = tik(), uit = await w.begin(twee.id);
+  assert.equal(twee.id !== een.id, nieuwe);
+  assert.equal(gestart, nieuwe ? 2 : 1);
+  assert.equal(w.opSleutel('lid', 'inv:1').id, twee.id);
+  if (!nieuwe) assert.deepEqual([uit.actie.clientSecret, uit.betaling.status], ['geheim', 'WACHT_OP_KLANT'], 'het lid kan een andere kaart kiezen');
+});

@@ -12,16 +12,20 @@ module.exports = (sctx) => {
   const klanten = new Map(); // klasCode -> Set van { res, wie: 'leraar' | 'gezin:CODE', magNog }
   /* Een kanaal blijft uren open. Of het nog van die leraar of dat gezin is, wordt daarom bij
      elk bericht opnieuw gevraagd: een waarneming stopt, iemand gaat van school. Dan gaat het
-     dicht, en telt het niet mee als bezorgd. */
+     dicht, en telt het niet mee als bezorgd. Bellen gaat pas als het verzoek vastligt: loopt dat
+     nog een keer, dan gaat de bel niet twee keer (../mail-na-commit.js). */
+  const schrijfNaar = require('../mail-na-commit')((doel, payload) => {
+    for (const c of doel) { try { c.res.write(payload); } catch (e) {} }
+  });
   function stuur(kc, data, wie) {
     const set = klanten.get(kc); if (!set) return 0;
-    let n = 0;
-    const payload = 'event: bel\ndata: ' + JSON.stringify(data) + '\n\n';
+    const doel = [];
     for (const c of set) if (c.wie === wie) {
-      if (!c.magNog()) { set.delete(c); try { c.res.end(); } catch (e) {} continue; }
-      try { c.res.write(payload); n++; } catch (e) {}
+      if (c.magNog()) { doel.push(c); continue; }
+      set.delete(c); try { c.res.end(); } catch (e) {}
     }
-    return n;
+    schrijfNaar(doel, 'event: bel\ndata: ' + JSON.stringify(data) + '\n\n');
+    return doel.length;
   }
 
   // wie ben je? (de klas-auth op een token dat uit een ticket of uit het lijf komt)

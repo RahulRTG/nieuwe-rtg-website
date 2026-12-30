@@ -34,6 +34,6 @@ module.exports = ({ db }) => function kostenpoort(req, res, next) {
   const gezinnen = (db.data.foundation && db.data.foundation.gezinnen) || {};
   if (!code || !gezinnen[code]) return next();
   const drager = kostenhaak.drager('gezin', code);
-  kostenhaak.meld('verzoek', 1, { drager, pas: 'gezin' });
+  kostenhaak.verzoek({ drager, pas: 'gezin' });
   kostenhaak.binnen(drager, next, 'gezin', 'lichaam');   // herkomst: B5a, zie hierboven
 };

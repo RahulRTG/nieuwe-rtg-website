@@ -248,11 +248,23 @@ test('raken twee verzoeken elk een andere rekening, of staat er al nul, dan gaan
 /* Hetzelfde voor wat opraakt of waarde heeft, waar het ook staat. Twee klanten die tegelijk elk een stuk kopen,
    halen er samen twee van de plank; zaken staan in een lijst zonder `id`, dus gelijk was hier echt weg. */
 const VOORRAAD = { suppliers: [{ code: 'HOEVE', boerderij: { producten: [{ id: 'p1', voorraad: 10 }] } }], beds: { B1: { bezet: 0 } },
-  punten: { 'user-1': { saldo: 200, tegoedCenten: 0 } }, meter: { gezien: 4 }, stand: { 'z-1': { open: 1 } } };
+  punten: { 'user-1': { saldo: 200, tegoedCenten: 0 } }, meter: { gezien: 4 }, stand: { 'z-1': { open: 1 } },
+  horeca: { ZAAK: { bezorg: { sloten: { '2026-12-30': { '18:00': 5 } } } }, NIEUW: {} } };
+/* Keukenminuten in een bezorgmoment, zoals ../server/kern/horeca/bezorglaag.js ze bijschrijft: ook het eerste verzoek van
+   een moment, van een dag of van een zaak telt, want dat begint op niets. */
+const minuten = (zaak, dag, tijd) => h => {
+  const b = h[zaak].bezorg || (h[zaak].bezorg = { zones: [], sloten: {}, open: true, ritten: {} });
+  b.sloten[dag] = b.sloten[dag] || {};
+  b.sloten[dag][tijd] = (b.sloten[dag][tijd] || 0) + 5;
+};
 for (const [wat, collectie, doe] of [
   ['een stuk van de plank', 'suppliers', l => { l[0].boerderij.producten[0].voorraad -= 1; }],
   ['een bed bezet', 'beds', b => { b.B1.bezet++; }],
-  ['punten verzilverd', 'punten', p => { p['user-1'].saldo -= 100; p['user-1'].tegoedCenten += 1000; }]
+  ['punten verzilverd', 'punten', p => { p['user-1'].saldo -= 100; p['user-1'].tegoedCenten += 1000; }],
+  ['keukenminuten in een moment dat al liep', 'horeca', minuten('ZAAK', '2026-12-30', '18:00')],
+  ['keukenminuten in een leeg moment', 'horeca', minuten('ZAAK', '2026-12-30', '19:00')],
+  ['keukenminuten op een dag die er nog niet was', 'horeca', minuten('ZAAK', '2026-12-31', '18:00')],
+  ['keukenminuten bij een zaak die nog niet bezorgde', 'horeca', minuten('NIEUW', '2026-12-30', '18:00')]
 ]) test('doen twee verzoeken tegelijk hetzelfde met wat opraakt, dan telt het niet stil een keer: ' + wat, async () => {
   const o = opslag(VOORRAAD);
   await assert.rejects(o.verzoek(() => { doe(db.data[collectie]); context.noteerSave(); o.ander(collectie, doe); }),

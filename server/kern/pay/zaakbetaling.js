@@ -11,8 +11,10 @@ module.exports = (ctx) => {
 
   /* `centen` is wat het LID betaalt, `bijlageCenten` wat RTG erbovenop legt.
      Allebei in centen, want de aanroepers rekenen in euro's en dat omrekenen
-     hoort aan de rand te gebeuren -- niet hier, en niet twee keer. */
-  async function betaalZaak({ codenaam, supplierCode, centen, bijlageCenten, soort, oms, ref, idem }, { registreerBijdrage, afhandeling } = {}) {
+     hoort aan de rand te gebeuren -- niet hier, en niet twee keer.
+     `bundelCenten` is het totaal als dit een van meer betalingen in hetzelfde
+     verzoek is: dat wordt dan vooraf gedekt (./dekking.js). */
+  async function betaalZaak({ codenaam, supplierCode, centen, bijlageCenten, bundelCenten, soort, oms, ref, idem }, { registreerBijdrage, afhandeling } = {}) {
     // Interne synchrone opslagregistratie van de aanroepende eigenaar, nooit
     // een veld uit het verzoek. De bestaande metIdem-bundel commit het geheel.
     if (registreerBijdrage !== undefined && typeof registreerBijdrage !== 'function')
@@ -46,7 +48,7 @@ module.exports = (ctx) => {
         if (c > 0) {
           /* EEN knop: schiet het saldo tekort, dan laadt de wallet zelf bij en
              betaalt door -- exact zoals bij een Klompje of de kassa. */
-          const { z, b } = await betaalMetDekking({ codenaam: lid, centen: c, idem,
+          const { z, b } = await betaalMetDekking({ codenaam: lid, centen: c, bundelCenten, idem,
             boeking: { van: rekLid(lid), naar, centen: c, soort: soort || 'zaak', oms, ref } });
           if (z.error) return z;
           bijgeladen = z.bijgeladen || 0;

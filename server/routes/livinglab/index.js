@@ -56,7 +56,7 @@ module.exports = (kern) => {
   app.use('/api/lab2', (req, res, next) => {
     const d = dragerVanVerzoek(req);
     if (!d) return next();
-    kostenhaak.meld('verzoek', 1, { drager: d });
+    kostenhaak.verzoek({ drager: d });
     kostenhaak.binnen(d, next, null, 'lichaam');
   });
 

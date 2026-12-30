@@ -122,7 +122,19 @@ function handelingenVan(wortel, url) {
      ander scherm en geen handeling van dit scherm. */
   const bedienend = (tag) => /class\s*=\s*"[^"]*(?:tab|nav|kaart|knop)[^"]*"/i.test(tag);
   ontleed.elementenMetTag(schoon, ['a'], 200, bedienend).forEach(neem);
-  return uit.slice(0, 40);
+  /* EEN SCHERM DAT ZIJN FORMULIEREN UIT EEN LIJST TEKENT, noemt die lijst zelf: Werk OS in
+     public/apps/werk/handelingen.js. Die knoppen staan niet in de html, dus zonder deze regel
+     kende Rahul er geen een. Hun naam is hun route en `later`: eerst opent de module. */
+  const vast = lijstVan(wortel, html);
+  return uit.slice(0, 40).filter((x) => !vast.some((v) => v.label === x.label)).concat(vast);
 }
 
-module.exports = { STOP, woordenUit, vanScherm, vanSchermBreed, etikettenVan, handelingenVan };
+function lijstVan(wortel, html) {
+  if (!html.includes('src="/apps/werk/handelingen.js"')) return [];
+  const window = {};
+  require('vm').runInNewContext(fs.readFileSync(path.join(wortel, 'public/apps/werk/handelingen.js'), 'utf8'), { window });
+  return Object.values(window.RTGWerkHandelingen).flat()
+    .map((h) => ({ label: h[0], knop: window.RTGWerkHandelingId(h[1]), later: true, vast: true }));
+}
+
+module.exports = { STOP, woordenUit, vanScherm, vanSchermBreed, etikettenVan, handelingenVan, lijstVan };

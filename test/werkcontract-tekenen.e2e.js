@@ -39,7 +39,7 @@ test('WorkOS toont contractvoorwaarden, weigert een verouderde bevestiging en re
     await page.fill('#a_h0_titel', invoer.titel);
     await page.fill('#a_h0_wederpartij', invoer.wederpartij);
     await page.selectOption('#a_h0_soort', 'arbeid');
-    await page.fill('#a_h0_medewerkerId', l.lidId);
+    await page.selectOption('#a_h0_medewerkerId', l.lidId);
     const gemaakt = page.waitForResponse(r => r.url().endsWith('/contract/zet'));
     await page.click('#mActie [data-doe="0"]');
     const maak = await gemaakt;
@@ -48,7 +48,7 @@ test('WorkOS toont contractvoorwaarden, weigert een verouderde bevestiging en re
     assert.equal(c.medewerkerId, l.lidId);
     assert.equal((await api('/contract/zet', { ...invoer, contractId: c.id })).status, 200);
     async function vul() {
-      await page.fill('#a_h1_contractId', c.id);
+      await page.selectOption('#a_h1_contractId', c.id);
       await page.fill('#a_h1_naam', 'Jurist');
     }
     await vul();

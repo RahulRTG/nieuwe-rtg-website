@@ -80,7 +80,8 @@ function bouw() {
     /* Wat er al een naam had, houdt die: een knop raakt niet zoek omdat een ander scherm
        hetzelfde woord gaat gebruiken of het scherm er knoppen bij krijgt. */
     const kan = ruw.get(item), oudje = (e) => bekend.has(contract.identiteit(item.url, e));
-    const eigen = kan.filter(oudje).concat(kan.filter((e) => !oudje(e) && telling.get(e.label.toLowerCase()) <= DREMPEL)
+    /* `vast`: het scherm noemt deze handeling zelf in zijn lijst; die telt niet mee voor de grens. */
+    const eigen = kan.filter((e) => oudje(e) || e.vast).concat(kan.filter((e) => !oudje(e) && !e.vast && telling.get(e.label.toLowerCase()) <= DREMPEL)
       .slice(0, Math.max(0, PER_SCHERM - kan.filter(oudje).length)));
     const voor = contract.voorWie(item.url, perScherm);
     for (const e of eigen) items.push({ id: contract.identiteit(item.url, e), label: e.label, app: item.naam, wereld: item.wereld, url: item.url, ...(voor ? { voor } : {}), ...(e.later ? { later: 1 } : {}) });

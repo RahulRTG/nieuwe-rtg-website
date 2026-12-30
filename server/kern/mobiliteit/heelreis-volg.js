@@ -15,7 +15,6 @@
 
 const { PER_WAGEN } = require('./heelreis-plan');
 const { besluit, VERZETBAAR, ONDERWEG, VOORBIJ } = require('./heelreis-besluit');
-const TOEGEWEZEN = ['geaccepteerd', 'onderweg', 'aangekomen'];
 const zin = (...delen) => delen.filter(Boolean).join(' ');
 
 /* Waarom RTG een rit laat staan, en wat het lid dan zelf doet. */
@@ -26,15 +25,12 @@ const ritTekst = (o, b) => (ONDERWEG.includes(o.status) ? 'De chauffeur is al on
 const kaartTekst = b => (b.doe === 'schuif' ? 'Uw kaartje blijft op de oude tijd staan. Vraag de vervoerder of het mee kan.'
   : zin(b.uitleg, b.doe === 'weg' ? 'Dit kaartje heeft u niet meer nodig.' : '', 'Vraag de vervoerder of u geld terugkrijgt voor uw kaartje.'));
 
+const { annuleerCenten } = require('./ritafspraak');
 module.exports = (ctx) => {
   const { opdrachtMet, opdrachtAnnuleer, lucht, opslag, heelStap, heelMeeZet, klok } = ctx;
   const alle = () => opslag.lees('mobHeleReizen');
   /* Dezelfde regel als opdrachtAnnuleer, vooraf: wat kost het loslaten van deze rit? */
-  function losKosten(o) {
-    const v = o.annulering || { gratisTotMin: 5, kostenDeel: 0 };
-    const min = (klok() - Date.parse(o.geaccepteerdAt || o.gemaakt)) / 60000;
-    return TOEGEWEZEN.includes(o.status) && min > v.gratisTotMin ? Math.round(o.prijs * (v.kostenDeel || 0)) : 0;
-  }
+  const losKosten = o => annuleerCenten(o, klok());
   const bijOrder = (key, orderId) => alle().find(r => r.key === key && r.status === 'geboekt' &&
     r.onderdelen.some(d => d.soort === 'vlucht' && d.ref === orderId)) || null;
   const mensen = order => ((order && order.reizigers) || []).filter(x => !x.weg).length;

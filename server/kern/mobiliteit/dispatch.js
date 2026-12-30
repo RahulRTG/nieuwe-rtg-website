@@ -111,7 +111,8 @@ module.exports = (ctx) => {
       open: open.map(o => opdrachtBeeld(o)).concat(markt.map(marktBeeld)),
       lopend: lopend.map(o => Object.assign(opdrachtBeeld(o), { positie: o.positie || null })),
       klaar: klaar.map(o => opdrachtBeeld(o)),
-      geld: eigen.filter(teRegelen).slice(0, 25).map(o => opdrachtBeeld(o)) };
+      geld: eigen.filter(teRegelen).slice(0, 25).map(o => opdrachtBeeld(o)),
+      kosten: eigen.filter(o => o.ritKosten).slice(0, 25).map(o => opdrachtBeeld(o)) };
   }
 
   // het voorstel van de motor, met de rekensom per kandidaat

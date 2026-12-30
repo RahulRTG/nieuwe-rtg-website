@@ -61,6 +61,7 @@ module.exports = (ctx) => {
        (de keten, of een rit die op akkoord van de werkgever wacht) liet zijn
        code achter op andermans opdracht, en daarna zag geen enkele andere
        planner die rit nog op de markt. */
+    if (!o.vervoerder) ctx.ritAfspraakNaar(o, vervoerder);
     o.vervoerder = vervoerder;
     save();
     logActivity(vervoerder, actor, 'wees ' + o.ref + ' toe aan ' + (a.naam || a.id));
@@ -87,6 +88,7 @@ module.exports = (ctx) => {
     if (naar === vervoerder) return { status: 409, error: 'Deze rit staat al bij uw zaak.' };
     const wasToegezegd = ['geaccepteerd', 'onderweg', 'aangekomen'].includes(o.status);
     o.overgeboekt = (o.overgeboekt || []).concat([{ van: vervoerder, naar, at: nu(), door: actor }]);
+    ctx.ritAfspraakNaar(o, naar);
     o.vervoerder = naar; o.voertuig = null; o.chauffeur = null;
     o.gebeurtenissen = (o.gebeurtenissen || []).concat([{ soort: 'ride.transferred', at: nu(), door: actor, naar }]);
     if (wasToegezegd) o.status = 'aangeboden';

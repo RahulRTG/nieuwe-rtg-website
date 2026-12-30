@@ -144,7 +144,7 @@ module.exports = ({ opdrachtMaak, opdrachtMet, opdrachtNaar, ritAnnuleren, keten
     if (!o) return { ok: false, reden: 'de opdracht bestaat niet meer' };
     if (o.status === doel) return { ok: true, stand: doel, stappen: [] };
     // geweigerd door de zaak of geannuleerd door het lid: anders bleef hij op het bord staan
-    const pad = doel === 'geannuleerd' ? [doel] : padNaar(o.status, doel);
+    const pad = ['geannuleerd', 'no-show'].includes(doel) ? [doel] : padNaar(o.status, doel);
     if (!pad) return { ok: false, reden: 'geen weg door de opdrachtketen van "' + o.status + '" naar "' + doel + '"' };
     const gezet = [];
     try {
@@ -162,13 +162,16 @@ module.exports = ({ opdrachtMaak, opdrachtMet, opdrachtNaar, ritAnnuleren, keten
   /* Het lid annuleert een app-rit vanaf zijn vervoerscherm. De betaling hangt aan de
      RIT, dus eerst de bestaande annulering daarvan (met het geld terug), en pas als
      die lukt volgt de opdracht. Wat er terugkomt is het antwoord van de rit. */
-  async function annuleerAppRit(session, ritRef, opdrachtRef) {
-    const rit = await ritAnnuleren(session, ritRef);
+  async function annuleerAppRit(session, ritRef, opdrachtRef, opties) {
+    const rit = await ritAnnuleren(session, ritRef, opties);
     if (!rit.error) standDoor({ opdrachtRef }, 'geweigerd');
     return rit;
   }
 
-  return { opdrachtBijRit, standDoor, annuleerAppRit, padNaar, STAND_NAAR_OPDRACHT, NIET_OVERBRUGD, lijfVan };
+  /* De vervoerder vraagt wat er bij app-ritten is ingehouden, of geeft het terug. */
+  const appRitKosten = (wat, ref, meer) => ritAnnuleren({ key: null }, ref, { ...meer, wat });
+
+  return { opdrachtBijRit, standDoor, annuleerAppRit, appRitKosten, padNaar, STAND_NAAR_OPDRACHT, NIET_OVERBRUGD, lijfVan };
 };
 module.exports.STAND_NAAR_OPDRACHT = STAND_NAAR_OPDRACHT;
 module.exports.NIET_OVERBRUGD = NIET_OVERBRUGD;

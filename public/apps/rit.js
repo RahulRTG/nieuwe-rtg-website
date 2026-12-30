@@ -14,7 +14,7 @@ const PARAMS=new URLSearchParams(location.search);let GEVRAAGD=PARAMS.get('rit')
 let TAB=['chauffeur','aankomst'].includes(PARAMS.get('view'))?PARAMS.get('view'):(GEVRAAGD?'chauffeur':'aanvragen');
 let RITTEN=[],ACTIEF=null,VERBLIJVEN=[],AANBOD=[],ZOEKTIJD=null,POLL=null;
 const GEKOZEN={van:null,naar:null,categorie:'taxi'};
-const api=(pad,body,herkans)=>fetch(pad,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+TOKEN},body:JSON.stringify(body||{})}).then(async r=>{const d=await r.json().catch(()=>({}));const p=herkans?null:(window.RTGGegevensPoort&&window.RTGGegevensPoort.vang(d,r.status,()=>api(pad,body,true),api));if(p)return p;if(!r.ok)throw new Error(d.error||'Dit lukt nu niet.');return d});
+const api=(pad,body,herkans)=>fetch(pad,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+TOKEN},body:JSON.stringify(body||{})}).then(async r=>{const d=await r.json().catch(()=>({}));const p=herkans?null:(window.RTGGegevensPoort&&window.RTGGegevensPoort.vang(d,r.status,()=>api(pad,body,true),api));if(p)return p;if(!r.ok)throw Object.assign(new Error(d.error||'Dit lukt nu niet.'),{data:d});return d});
 function meld(t){const m=$('#melding');m.textContent=t;m.classList.add('toon');clearTimeout(m._t);m._t=setTimeout(()=>m.classList.remove('toon'),3800)}
 function plaats(o){return o&&typeof o==='object'?(o.label||'Onbekende plek'):(o||'Onbekende plek')}
 function actieveRit(){return ACTIEF||RITTEN.find(r=>!['afgerekend','geannuleerd','voltooid'].includes(r.status))||RITTEN[0]||null}
@@ -47,7 +47,7 @@ async function vraagRit(form){
   const datum=$('#ritDatum').value,tijd=$('#ritTijd').value;if(!datum||!tijd){meld('Kies de datum en tijd waarop u wilt worden opgehaald.');return}
   const knop=form.querySelector('[type=submit]');knop.disabled=true;knop.textContent='Uw rit veilig aanvragen…';
   try{
-    const d=await api('/api/mob/vraag',{ritsoort:'luchthaven',categorie:GEKOZEN.categorie,van:plekSpec(GEKOZEN.van),naar:plekSpec(GEKOZEN.naar),reizigers:Number($('#ritReizigers').value)||1,bagage:Number($('#ritBagage').value)||0,stad:GEKOZEN.naar.stad||null,vertrek:datum+'T'+tijd});
+    const d=await window.RTGRitVooraf.vraag(api,'/api/mob/vraag',{ritsoort:'luchthaven',categorie:GEKOZEN.categorie,van:plekSpec(GEKOZEN.van),naar:plekSpec(GEKOZEN.naar),reizigers:Number($('#ritReizigers').value)||1,bagage:Number($('#ritBagage').value)||0,stad:GEKOZEN.naar.stad||null,vertrek:datum+'T'+tijd});
     ACTIEF=d.opdracht;GEVRAAGD=ACTIEF.ref;RITTEN.unshift(ACTIEF);const u=new URL(location.href);u.searchParams.set('rit',ACTIEF.ref);u.searchParams.set('view','chauffeur');history.replaceState(null,'',u.pathname+u.search);meld('Uw rit is aangevraagd. Uw chauffeur wordt persoonlijk bevestigd.');zetTab('chauffeur',false);
   }catch(e){meld(e.message);knop.disabled=false;knop.textContent='Vraag uw rit aan'}
 }

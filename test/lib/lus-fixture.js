@@ -7,7 +7,10 @@ const h = require('../helper');
 
 module.exports = async function lusFixture(naam, env) {
   const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-lus-' + naam + '-'));
-  const srv = await h.startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: map, OFFICE_CODE: 'RTG-OFFICE', RTG_AI_UIT: '1', RTG_EXTERNE_AI_UIT: '1', ...env } });
+  const start = meer => h.startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: map, OFFICE_CODE: 'RTG-OFFICE', RTG_AI_UIT: '1', RTG_EXTERNE_AI_UIT: '1', ...env, ...meer } });
+  let srv = await start();
+  // dezelfde gegevens, een andere klok (RTG_KLOK) of vlag
+  const herstart = async meer => { await h.stop(srv.child); srv = await start(meer); };
   const klaar = async () => { await h.stop(srv.child); fs.rmSync(map, { recursive: true, force: true }); };
   const post = async (pad, body, token) => {
     const r = await fetch(srv.base + pad, { method: 'POST', headers: { 'Content-Type': 'application/json',
@@ -40,6 +43,6 @@ module.exports = async function lusFixture(naam, env) {
     const twee = (await ok('/api/account/start', { rol: 'kantoor' }, mens.token)).token;
     const id = (await ok('/api/office/balie/zoek', { codenaam: mens.codenaam }, een)).treffers[0].id;
     await ok('/api/office/balie/zetel', { key: 'user-' + id }, een);
-    return { srv, base: srv.base, map, post, ok, lid, manager, een, twee, klaar };
+    return { get srv() { return srv; }, get base() { return srv.base; }, map, herstart, post, ok, lid, manager, een, twee, klaar };
   } catch (e) { await klaar(); throw e; }
 };

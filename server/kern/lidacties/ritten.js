@@ -4,6 +4,7 @@
    Context: kern/lidacties.js. */
 const ritreferentie = require('./ritreferentie');
 const voordeel = require('../ledenvoordeel');
+const ritafspraak = require('../mobiliteit/ritafspraak');
 module.exports = (ctx) => {
   const { db, save, crypto, schoon, PERSONAS, findSupplier, ledenPrijs, optieAan,
     leeftijdVan, geborenVan, alcoholGrensVan, pickupCode, entreeCode, ticketsVoorSlot,
@@ -11,7 +12,7 @@ module.exports = (ctx) => {
     notifySupplier: meld, sseToSupplier, sseToOffice, zorgVoor, zorgMee, zorgContact, keuken,
     orderMetRef, ordersVoegToe, boekingMetRef, boekingenVoegToe, openLijnVoor, factuurVoorLid } = ctx;
   const { rekenAf, metBetaalslot } = require('./afrekenen')(ctx);
-function vraagRitVoor(session, body) {
+function vraagRitVoor(session, body, { vraagtAkkoord } = {}) {
   if (session.tier === 'guest') return { status: 403, error: 'Alleen voor leden.' };
   const s = findSupplier(body.supplierCode);
   const caps = s ? (db.capsVan(s)) : [];
@@ -56,6 +57,12 @@ function vraagRitVoor(session, body) {
   if (!t) return { status: 409, error: s.name + ' heeft nog geen tarief ingesteld, dus een rit aanvragen kan nog niet.' };
   const tarief = Math.round(Math.max(t.minimum || 0, (t.start || 0) + (t.perKm || 0) * km));
   const quote = voordeel.prijsVoorLid(s, tarief);
+  /* Kosten bij te laat annuleren of niet komen: alleen vooraf getoond en alleen als de
+     reiziger vooraf betaalt. Wie het niet kan bevestigen (de assistent), betaalt ze niet. */
+  const vooraf = (optieAan(s, 'betaalVooraf') || !volwassen) && quote > 0;
+  const ritAfspraak = vraagtAkkoord && vooraf ? ritafspraak.afspraakVan(s, quote * 100) : null;
+  if (!ritafspraak.magDoor(ritAfspraak, body.ritkosten)) return { status: 409, code: 'BEVESTIG_RITKOSTEN', ritkosten: ritAfspraak, prijs: quote * 100,
+    error: ritafspraak.voorwaarden(ritAfspraak, !!body.date) };
   const ref = ritreferentie(db.data.rides, crypto);
   if (!ref) return { status: 503, error: 'Een unieke ritaanvraag maken lukt nu niet. Probeer het opnieuw.' };
   const ride = {
@@ -77,12 +84,12 @@ function vraagRitVoor(session, body) {
     // de chauffeur weet het (alleen met toestemming): bijv. rolstoel of medicatie
     zorg: zorgMee(session.key, { zaak: s.code, reden: 'zorgprofiel meegegeven bij een rit' }),
     km: Math.round(km * 10) / 10, quote, ...voordeel.merk(s, tarief, quote),
-    driver: null, vehicle: null,
+    driver: null, vehicle: null, ...(ritAfspraak ? { ritAfspraak } : {}),
     // de vervoerder kiest het betaalmoment: vooraf (standaard) of achteraf;
     // jeugdleden (15-17) betalen altijd vooraf
     // ook hier fail-closed: onbekende leeftijd telt als jeugdlid, dus vooraf betalen
     betaalMoment: (optieAan(s, 'betaalVooraf') || !volwassen) ? 'vooraf' : 'achteraf',
-    status: (optieAan(s, 'betaalVooraf') || !volwassen) && quote > 0 ? 'wacht-op-betaling' : 'aangevraagd',
+    status: vooraf ? 'wacht-op-betaling' : 'aangevraagd',
     paid: quote === 0, at: new Date().toISOString()
   };
   if (ride.plannedFor) ride.when = 'Gepland: ' + ride.plannedFor.slice(0, 16).replace('T', ' ');

@@ -220,6 +220,7 @@
      geen verzonnen startpunt. -->
 <script src="/shared/plek.js" defer></script>
 <script src="/shared/uitvoer.js"></script>
+<script src="/shared/rit-vooraf.js"></script>
 <script>
 (() => {
   const $ = s => document.querySelector(s);
@@ -601,7 +602,7 @@
 
     // de geschiedenis
     const h = $('#ritHistorie'); h.innerHTML = '';
-    const klaar = (m.body.ritten || []).filter(o => ['afgerekend', 'voltooid', 'geannuleerd'].includes(o.status));
+    const klaar = (m.body.ritten || []).filter(o => ['afgerekend', 'voltooid', 'geannuleerd', 'no-show'].includes(o.status));
     if (!klaar.length) h.innerHTML = '<p class="ds-meta">Nog geen ritten.</p>';
     for (const o of klaar.slice(0, 10)) {
       const d = rij('weg');
@@ -614,10 +615,15 @@
     }
   }
 
+  // kost annuleren geld, dan eerst het bedrag (shared/rit-vooraf.js)
+  const ritWeg = ref => window.RTGRitVooraf.annuleer((pad, body) => post(pad, body).then(r => {
+    if (r.body.error) throw Object.assign(new Error(r.body.error), { data: r.body });
+    return r;
+  }), '/api/mob/annuleer', { ref }).catch(e => ({ body: { error: e.message } }));
   $('#lopendAnnuleer').addEventListener('click', async () => {
     const reisId = $('#lopendAnnuleer').dataset.reis;
     const r = reisId ? await post('/api/mob/reis/annuleer', { id: reisId })
-      : (lopendRef ? await post('/api/mob/annuleer', { ref: lopendRef }) : null);
+      : (lopendRef ? await ritWeg(lopendRef) : null);
     if (!r) return;
     if (r.body.error) return zeg(r.body.error);
     zeg(r.body.uitleg || r.body.kostenUitleg || 'Geannuleerd.');

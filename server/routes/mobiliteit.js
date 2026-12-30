@@ -146,6 +146,7 @@ module.exports = (kern) => {
     const o = ritVanZaak(req, res); if (!o) return;
     // afzeggen heeft een reden en bericht nodig: /api/supplier/mob/zegaf
     if (o.uitApp && req.body.status === 'geannuleerd') return stuur(res, { status: 409, error: 'Weiger deze rit bij Ritten in uw zaak-app.' });
+    if (o.uitApp && req.body.status === 'no-show') return stuur(res, { status: 409, error: 'Meld dit bij Ritten in uw zaak-app. Daar hoort de betaling bij.' });
     stuur(res, opdrachtNaar(o.ref, schoon(req.body.status, 30), 'chauffeur', { reden: req.body.reden }));
   });
   app.post('/api/staff/mob/positie', supplierAuth, (req, res) => {

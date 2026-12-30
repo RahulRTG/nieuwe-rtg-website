@@ -35,7 +35,7 @@
       R.toast('Log eerst in. Zonder ledensessie wordt geen rit aangemaakt.'); herstelKnop();
       return;
     }
-    R.api('/api/mob/vraag', body).then(function (d) { toonBevestiging(d.opdracht || d); R.laadReizen(false); })
+    window.RTGRitVooraf.vraag(R.api, '/api/mob/vraag', body).then(function (d) { toonBevestiging(d.opdracht || d); R.laadReizen(false); })
       .catch(function (fout) { R.toast(fout.message); }).finally(herstelKnop);
   }
   $('#taxiForm').addEventListener('submit', boekRit);

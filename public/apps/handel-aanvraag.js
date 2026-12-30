@@ -60,7 +60,7 @@
     document.getElementById('hZet').addEventListener('click', function () {
       var best = modus.value === 'bestelling';
       sleutel = sleutel || RTGId('handel');
-      RTGHandel.api(best ? '/bestellen' : '/aanvraag', {
+      RTGHandel.api(best ? '/api/supplier/handel/bestellen' : '/api/supplier/handel/aanvraag', {
         idem: sleutel,
         genre: document.getElementById('hGenre').value,
         leverancierCode: document.getElementById('hZaak').value,

@@ -3,8 +3,8 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-30",
-  "commit": "5e0588c96",
-  "seconden": 9.3,
+  "commit": "95aa27e84",
+  "seconden": 11,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -9193,7 +9193,7 @@
   "nietGelezen": 364,
   "waarvanBundeldeel": 364,
   "waarvanParsefout": 0,
-  "symbolen": 35097,
+  "symbolen": 35101,
   "bestandenMetUitvoer": 5921,
   "uitvoerMetNamen": 2684,
   "uitvoerOnvolledig": 13,
@@ -45658,45 +45658,69 @@
    "bestand": "server/kern/bank/krediet.js",
    "symbolen": [
     {
+     "naam": "renteBij",
+     "soort": "functie",
+     "lijn": 22,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "renteCenten",
+     "soort": "pijl",
+     "lijn": 29,
+     "geexporteerd": "onbekend"
+    },
+    {
      "naam": "kredieten",
      "soort": "functie",
-     "lijn": 14,
+     "lijn": 30,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "renteVandaag",
+     "soort": "pijl",
+     "lijn": 32,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "publiek",
      "soort": "pijl",
-     "lijn": 15,
+     "lijn": 33,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "aanvraag",
      "soort": "functie",
-     "lijn": 18,
+     "lijn": 36,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "lijst",
      "soort": "functie",
-     "lijn": 33,
+     "lijn": 51,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "openstaand",
      "soort": "functie",
-     "lijn": 38,
+     "lijn": 56,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "keur",
+     "soort": "functie",
+     "lijn": 61,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "besluit",
      "soort": "functie",
-     "lijn": 43,
+     "lijn": 70,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "aflossing",
      "soort": "functie",
-     "lijn": 57,
+     "lijn": 88,
      "geexporteerd": "onbekend"
     }
    ],
@@ -245036,7 +245060,7 @@
     {
      "naam": "sync",
      "soort": "pijl",
-     "lijn": 37,
+     "lijn": 39,
      "geexporteerd": "onbekend"
     }
    ],

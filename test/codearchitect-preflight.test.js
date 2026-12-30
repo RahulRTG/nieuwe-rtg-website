@@ -47,11 +47,13 @@ test('Proof Envelope bindt een schermtaak aan commit, eigenaar en gerichte toets
 
 for (const value of [NaN, Infinity, -1, false, '', '12', [], {}, Number.MAX_SAFE_INTEGER + 1]) {
   test('API weigert ongeldige budgetwaarde vóór brononderzoek: ' + String(value), () => {
-    assert.throws(() => P.buildEnvelope({ root: '/bestaat-niet-budgetproef', budgetMinutes: value }), /budget/i);
+    assert.throws(() => P.buildEnvelope({ root: '/bestaat-niet-budgetproef', budgetMinutes: value }),
+      { message: 'Ongeldige budgetdeclaratie.' });
   });
 }
 test('API weigert fractionele tokens vóór brononderzoek', () => {
-  assert.throws(() => P.buildEnvelope({ root: '/bestaat-niet-budgetproef', budgetTokens: 0.5 }), /budget/i);
+  assert.throws(() => P.buildEnvelope({ root: '/bestaat-niet-budgetproef', budgetTokens: 0.5 }),
+    { message: 'Ongeldige budgetdeclaratie.' });
 });
 
 for (const budget of [null, false, [], {}, { minutes: 1, tokens: 2 },

@@ -1654,9 +1654,12 @@ tokenfractie die numeriek naar een geheel getal afrondt en een positieve
 minuutfractie die naar nul onderloopt worden geweigerd. Dit verandert geen
 kwaliteitsnorm en verleent geen uitvoerbevoegdheid.
 
-De eerste 32 gerichte tegenproeven geven vóór de reparatie twintig fouten en
-twaalf geldige controles. Twee aanvullende afrondingsproeven zakken vóór de
-aangescherpte tekstcontrole. Daarna slagen alle 86 Envelope-, kandidaat- en
+De eerste tegenproef gebruikte een te brede foutmatch: ook de naam van een
+ontbrekende testmap kon het verwachte woord bevatten. Die controle is aangescherpt
+tot de exacte budgetfout. Een herproef van de historische bronnen op `a4bee06e3`
+geeft vervolgens 33 rode en twee geldige controles in 35 gerichte tests.
+Twee aanvullende afrondingsproeven zakken vóór de aangescherpte tekstcontrole.
+Na herstel slagen alle 86 Envelope-, kandidaat- en
 CLI-tests, inclusief het echte CLI-proces met exit 2; geen skips. De voorafgaande
 broninspectie is schema-geldig, maar meldt onvoldoende algemene architectuur-
 en toetscontext. De volledige beschikbare lijsten van elf andere open PR's

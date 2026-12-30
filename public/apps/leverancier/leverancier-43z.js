@@ -1,8 +1,9 @@
 /* De vrachtkaart met etappetijdlijn, documenten en klantcode-acties. */
   /* WAT DE ONTVANGER MELDDE en het antwoord erop (kern/vracht-ontvanger.js). De ontvanger
      leest elke tekst; de knop waarop u drukt is de keus. */
+  const vrConcept = {};   // wat er getypt is, blijft staan als het bord opnieuw tekent
   function vrAntwoordVorm(z, uitleg, knoppen){
-    return '<form data-vrant="'+z.id+'" class="h-mt50"><label class="sub">'+uitleg+'<textarea class="st-in" rows="2" maxlength="600" required></textarea></label>'+
+    return '<form data-vrant="'+z.id+'" class="h-mt50"><label class="sub">'+uitleg+'<textarea class="st-in" rows="2" maxlength="600" required>'+esc(vrConcept[z.id]||'')+'</textarea></label>'+
       '<div class="row-gap h-mt40">'+knoppen.map(k=>'<button class="obtn'+(k[2]||'')+'" type="submit" value="'+k[0]+'">'+k[1]+'</button>').join('')+'</div></form>';
   }
   const vrSchadeOpen = z => (z.schade||[]).some(s=>!s.antwoord);
@@ -18,8 +19,9 @@
   }
   function vrOntvangerBind(el){
     const doe = async (id, wat, tekst) => {
-      try { await API.call('/supplier/vracht/antwoord', { id, wat, tekst, idem:RTGIdem('vracht-antwoord') }); toast(T('vr.vast','Vastgelegd.')); renderVracht(); } catch(e){ toast(e.message); }
+      try { await API.call('/supplier/vracht/antwoord', { id, wat, tekst, idem:RTGIdem('vracht-antwoord') }); delete vrConcept[id]; toast(T('vr.vast','Vastgelegd.')); renderVracht(); } catch(e){ toast(e.message); }
     };
+    el.querySelectorAll('[data-vrant] textarea').forEach(t => t.addEventListener('input', () => { vrConcept[t.form.dataset.vrant] = t.value; }));
     el.querySelectorAll('[data-vrant]').forEach(f => f.addEventListener('submit', async e => {
       e.preventDefault();
       const knoppen = f.querySelectorAll('button'); knoppen.forEach(k => { k.disabled = true; });

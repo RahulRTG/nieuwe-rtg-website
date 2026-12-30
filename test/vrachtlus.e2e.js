@@ -47,6 +47,13 @@ test('zending volgen, schade melden, antwoord geven en lezen', { skip: h.geenBro
     await baas.page.goto(f.base + '/apps/leverancier.html#tab=vracht', { waitUntil: 'domcontentloaded' });
     const vorm = baas.page.locator('[data-vrant="' + z.id + '"]');
     await vorm.locator('textarea').fill('Wij halen de rol op.');
+    // er komt een ander bericht binnen en het bord tekent opnieuw: wat er getypt is blijft staan
+    await vorm.evaluate(el => { el.dataset.oud = '1'; });
+    const nog = (await f.ok('/api/supplier/vracht/maak', { idem: idem(), klant: 'Atelier', inhoud: 'Linnen', gewichtKg: 3, colli: 1,
+      van: { plaats: 'Madrid', land: 'Spanje' }, naar: { plaats: 'Ibiza', land: 'Spanje' }, etappes: [{ modaliteit: 'weg', van: 'Madrid', naar: 'Ibiza' }] }, zaak)).zending;
+    await f.ok('/api/vracht/koppel', { code: nog.volgcode }, lid.token);
+    await baas.page.locator('[data-oud]').waitFor({ state: 'detached' });
+    assert.equal(await vorm.locator('textarea').inputValue(), 'Wij halen de rol op.');
     await vorm.getByRole('button', { name: 'Antwoord versturen' }).click();
     await vorm.waitFor({ state: 'detached' });
     await past(baas.page);

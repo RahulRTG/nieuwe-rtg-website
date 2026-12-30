@@ -23,7 +23,7 @@ omlaag.
 
 ## `apps/app-main.js`
 
-`public/apps/app-main/` -- 113 delen, 10967 regels in de delen
+`public/apps/app-main/` -- 113 delen, 10901 regels in de delen
 
 | deel | onderwerp |
 |---|---|

@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-30T18:19:58.695Z",
-    "commit": "6e5c72a07",
+    "op": "2026-12-30T19:54:24.959Z",
+    "commit": "68e24af53",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -14216,6 +14216,13 @@
       "staat": "gezakt",
       "operator": "liegpoort /api/",
       "gezakt": 5,
+      "scherp": "gezakt"
+    },
+    "lus-dubbel-maken.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 14,
       "scherp": "gezakt"
     },
     "lus-foundationmeldingen.e2e.js": {

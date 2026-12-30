@@ -3,12 +3,12 @@
   "uitleg": "Feiten per scherm (paden, domeinen, rol, wereld, inkomende links, alias) en de paren schermen die dezelfde API-paden raken. Het oordeel over die paren staat in SCHERMEIGENAAR.json; dit register stelt niets vast behalve wat er gemeten is.",
   "stempel": {
     "op": "2026-12-30",
-    "commit": "9a858be2"
+    "commit": "eb54dd0a"
   },
   "bronnen": {
     "schermroutes": {
       "op": "2026-12-30",
-      "commit": "9a858be2",
+      "commit": "eb54dd0a",
       "invoer": {
         "meting": "invoerspoor",
         "versie": 1,
@@ -555,6 +555,7 @@
           "public/apps/kantoorpda.html",
           "public/apps/kantoren-atelier3d.js",
           "public/apps/kantoren-collectieboek.js",
+          "public/apps/kantoren-commissie.js",
           "public/apps/kantoren-reisteruggave.js",
           "public/apps/kantoren-reisuitnodiging.js",
           "public/apps/kantoren-rtgboek.js",
@@ -658,6 +659,7 @@
           "public/apps/leverancier/leverancier-12a1.js",
           "public/apps/leverancier/leverancier-12a2.js",
           "public/apps/leverancier/leverancier-12a3.js",
+          "public/apps/leverancier/leverancier-12a4.js",
           "public/apps/leverancier/leverancier-12b.js",
           "public/apps/leverancier/leverancier-13.js",
           "public/apps/leverancier/leverancier-14.js",
@@ -1017,6 +1019,7 @@
           "public/apps/reisketen-bedrijfsbeeld.js",
           "public/apps/reisketen-briefing.js",
           "public/apps/reisketen-bronkeuze.js",
+          "public/apps/reisketen-commissie.js",
           "public/apps/reisketen-feedback.js",
           "public/apps/reisketen-leverancier.js",
           "public/apps/reisketen-nazorg.js",

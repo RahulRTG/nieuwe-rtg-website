@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-30T07:54:50.213Z",
-  "commit": "9a858be2",
+  "op": "2026-12-30T08:01:53.255Z",
+  "commit": "eb54dd0a",
   "boomVuil": false,
   "boomAnders": 2,
   "instrument": "scripts/refundmigratie.js",
@@ -121,6 +121,17 @@
    "stand": "om",
    "wat": "de bezorgstatus die de klant op zijn scherm volgt",
    "gedaan": "liet een teruggestorte bon doorvallen naar \"in de keuken\" -- `paid` blijft immers staan; een terugstorting is nu een eigen eindtoestand met een eigen zin"
+  },
+  {
+   "bestand": "server/kern/commercie/commissierekening.js",
+   "treffers": 1,
+   "laag": "server",
+   "leesbreedte": "bestand",
+   "collectie": "orders",
+   "soort": "telt",
+   "stand": "om",
+   "wat": "of er commissie op een verkoop staat, en hoeveel daarvan terug moet",
+   "gedaan": "vraagt levering en betaling, en rekent bij `refunded` het deel van de commissie terug dat bij het teruggestorte bedrag hoort"
   },
   {
    "bestand": "server/kern/commercie/prijsbon.js",
@@ -573,7 +584,7 @@
   },
   {
    "bestand": "server/routes/supplier/orders/afhandeling.js",
-   "treffers": 3,
+   "treffers": 2,
    "laag": "server",
    "leesbreedte": "venster",
    "collectie": "orders",
@@ -746,11 +757,11 @@
  "onbekend": [],
  "verdwenen": [],
  "telling": {
-  "bestanden": 69,
-  "verklaard": 61,
+  "bestanden": 70,
+  "verklaard": 62,
   "onbekend": 0,
   "verdwenen": 0,
-  "server": 53,
+  "server": 54,
   "scherm": 8,
   "scherp": 58,
   "ruim": 4

@@ -9,7 +9,7 @@ uiteenlopen; deze index zegt waar je moet zijn. Een deel zonder onderwerp staat
 er als een liggend streepje; de meter `delenZonderOnderwerp` in `NORM.json` telt ze en mag alleen
 omlaag.
 
-**76 bundels, 556 delen, 0 zonder onderwerp.**
+**76 bundels, 557 delen, 0 zonder onderwerp.**
 
 ## `apps/app-main.js`
 
@@ -253,7 +253,7 @@ omlaag.
 
 ## `apps/leverancier.js`
 
-`public/apps/leverancier/` -- 123 delen, 10381 regels in de delen
+`public/apps/leverancier/` -- 124 delen, 10485 regels in de delen
 
 | deel | onderwerp |
 |---|---|

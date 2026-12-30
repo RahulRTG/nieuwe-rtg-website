@@ -3,12 +3,12 @@
   "uitleg": "Feiten per scherm (paden, domeinen, rol, wereld, inkomende links, alias) en de paren schermen die dezelfde API-paden raken. Het oordeel over die paren staat in SCHERMEIGENAAR.json; dit register stelt niets vast behalve wat er gemeten is.",
   "stempel": {
     "op": "2026-12-30",
-    "commit": "75ee95c78"
+    "commit": "cf6397470"
   },
   "bronnen": {
     "schermroutes": {
       "op": "2026-12-30",
-      "commit": "75ee95c78",
+      "commit": "cf6397470",
       "invoer": {
         "meting": "invoerspoor",
         "versie": 1,
@@ -1248,6 +1248,7 @@
           "public/apps/thuiswacht.html",
           "public/apps/tijdlijn.html",
           "public/apps/toestemming.html",
+          "public/apps/training-app.js",
           "public/apps/training-werkstuk.js",
           "public/apps/training.html",
           "public/apps/translate.js",
@@ -2506,7 +2507,7 @@
     },
     {
       "script": "public/ds/shell.js",
-      "schermen": 72
+      "schermen": 74
     },
     {
       "script": "public/shared/adaptief/grammatica.js",
@@ -4854,6 +4855,7 @@
       ],
       "schrijft": "ja",
       "schil": [
+        "public/ds/shell.js",
         "public/apps/schermcontext.js"
       ],
       "paden": [
@@ -4870,7 +4872,7 @@
       ],
       "zonderServer": false,
       "inkomend": 20,
-      "inIndex": 7,
+      "inIndex": 8,
       "inkomendVan": [
         "public/apps/app-main/app-main-23b.js",
         "public/apps/gast.html",
@@ -6772,7 +6774,7 @@
         "/api/rtfos"
       ],
       "zonderServer": false,
-      "inkomend": 48,
+      "inkomend": 47,
       "inIndex": 9,
       "inkomendVan": [
         "public/apps/app-main/app-main-04.js",
@@ -6786,7 +6788,7 @@
         "public/apps/comm.html",
         "public/apps/commerce.html",
         "public/apps/entourage.html",
-        "public/apps/foodcourt.html"
+        "public/apps/foundation/os-portaal.html"
       ]
     },
     {
@@ -8759,12 +8761,13 @@
         "/api/home"
       ],
       "zonderServer": false,
-      "inkomend": 8,
+      "inkomend": 9,
       "inIndex": 3,
       "inkomendVan": [
         "public/apps/attenties.html",
         "public/apps/lifestyle.html",
         "public/apps/table.html",
+        "public/apps/training.html",
         "public/apps/wonen.html",
         "public/apps/wonen.js",
         "public/apps/woningdossier.html",
@@ -9450,7 +9453,7 @@
         "/api/kantoor"
       ],
       "zonderServer": false,
-      "inkomend": 73,
+      "inkomend": 72,
       "inIndex": 7,
       "inkomendVan": [
         "public/apps/app-main/app-main-24a2.js",
@@ -13186,7 +13189,7 @@
         "/api/reis"
       ],
       "zonderServer": false,
-      "inkomend": 83,
+      "inkomend": 82,
       "inIndex": 8,
       "inkomendVan": [
         "public/apps/app-main/app-main-24a2b.js",
@@ -13200,7 +13203,7 @@
         "public/apps/commerce.html",
         "public/apps/entourage.html",
         "public/apps/flits.html",
-        "public/apps/foodcourt.html"
+        "public/apps/foundation/vrienden.html"
       ]
     },
     {
@@ -14887,7 +14890,9 @@
         "member"
       ],
       "schrijft": "onbekend",
-      "schil": [],
+      "schil": [
+        "public/ds/shell.js"
+      ],
       "paden": [
         "/api/training",
         "/api/training/deed",
@@ -14904,7 +14909,7 @@
       ],
       "zonderServer": false,
       "inkomend": 2,
-      "inIndex": 3,
+      "inIndex": 4,
       "inkomendVan": [
         "public/apps/lifestyle.html",
         "server/kern/appgids-data/deel7b.js"

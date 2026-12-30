@@ -3,7 +3,7 @@
  "uitleg": "Welk bestand in public/ noemt welk API-pad. Gelezen met de lexer (dus zonder commentaar) zodat ook de bundeldelen meetellen, die niet parsen. De bewering per vondst is \"dit bestand noemt dit pad\" -- niet \"roept het aan\".",
  "stempel": {
   "op": "2026-12-30",
-  "commit": "75ee95c78",
+  "commit": "cf6397470",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -1243,6 +1243,7 @@
     "public/apps/thuiswacht.html",
     "public/apps/tijdlijn.html",
     "public/apps/toestemming.html",
+    "public/apps/training-app.js",
     "public/apps/training-werkstuk.js",
     "public/apps/training.html",
     "public/apps/translate.js",
@@ -2431,8 +2432,8 @@
  "gemetenTegen": {
   "register": "ROUTEBRON.json",
   "stempel": {
-   "op": "2026-12-30T08:05:52.076Z",
-   "commit": "0ddc3fadc",
+   "op": "2026-12-30T08:18:20.374Z",
+   "commit": "23549fd9d",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -10204,8 +10205,8 @@
   {
    "pad": "/api/training",
    "schermen": [
+    "public/apps/training-app.js",
     "public/apps/training-werkstuk.js",
-    "public/apps/training.html",
     "public/shared/interface/world-widget-data.js"
    ],
    "aantal": 3
@@ -11387,16 +11388,16 @@
   {
    "pad": "/api/training/deed",
    "schermen": [
-    "public/apps/training-werkstuk.js",
-    "public/apps/training.html"
+    "public/apps/training-app.js",
+    "public/apps/training-werkstuk.js"
    ],
    "aantal": 2
   },
   {
    "pad": "/api/training/weg",
    "schermen": [
-    "public/apps/training-werkstuk.js",
-    "public/apps/training.html"
+    "public/apps/training-app.js",
+    "public/apps/training-werkstuk.js"
    ],
    "aantal": 2
   },
@@ -22327,35 +22328,35 @@
   {
    "pad": "/api/training/deed-weg",
    "schermen": [
-    "public/apps/training.html"
+    "public/apps/training-app.js"
    ],
    "aantal": 1
   },
   {
    "pad": "/api/training/voorstel/aanvaard",
    "schermen": [
-    "public/apps/training.html"
+    "public/apps/training-app.js"
    ],
    "aantal": 1
   },
   {
    "pad": "/api/training/voorstel/weiger",
    "schermen": [
-    "public/apps/training.html"
+    "public/apps/training-app.js"
    ],
    "aantal": 1
   },
   {
    "pad": "/api/training/voorstellen",
    "schermen": [
-    "public/apps/training.html"
+    "public/apps/training-app.js"
    ],
    "aantal": 1
   },
   {
    "pad": "/api/training/zet",
    "schermen": [
-    "public/apps/training.html"
+    "public/apps/training-app.js"
    ],
    "aantal": 1
   },
@@ -29181,16 +29182,7 @@
    "voorvoegsels": []
   },
   {
-   "bestand": "public/apps/training-werkstuk.js",
-   "exact": [
-    "/api/training",
-    "/api/training/deed",
-    "/api/training/weg"
-   ],
-   "voorvoegsels": []
-  },
-  {
-   "bestand": "public/apps/training.html",
+   "bestand": "public/apps/training-app.js",
    "exact": [
     "/api/training",
     "/api/training/deed",
@@ -29200,6 +29192,15 @@
     "/api/training/voorstellen",
     "/api/training/weg",
     "/api/training/zet"
+   ],
+   "voorvoegsels": []
+  },
+  {
+   "bestand": "public/apps/training-werkstuk.js",
+   "exact": [
+    "/api/training",
+    "/api/training/deed",
+    "/api/training/weg"
    ],
    "voorvoegsels": []
   },

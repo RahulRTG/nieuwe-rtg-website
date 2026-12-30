@@ -52,10 +52,10 @@ test('postidentiteit volgt alleen de actuele sessie en geeft geen opslag of roll
 
 test('postidentiteit vervangt brede opslagrechten in alle vijf postrouters', async t => {
   for (const naam of ['rtmail', 'rtmail-vak', 'rtmail-schrijf', 'rtmail-bestuur', 'rtmail-team']) await t.test(naam, () => {
-    const routes = [], db = { data: {} }, rtmail = require('../server/kern/rtmail-adres');
+    const routes = [], db = { data: {} }, rtmail = { ...require('../server/kern/rtmail-adres') };
     const kern = { db, save() {}, codenaamVan: () => 'Gouden Panter', rtmail, accounts: {},
       app: { post: (pad, ...handlers) => routes.push({ pad, handlers }) }, auth() {}, supplierAuth() {}, boardroomAuth() {} };
-    kern.rtmailIdentiteit = require('../server/kern/rtmail-wie')(kern);
+    kern.rtmail.identiteit = require('../server/kern/rtmail-wie')(kern);
     const context = require('../server/opzet/domeingrens').maakVoor(kern)(naam);
     for (const verboden of ['db', 'save', 'codenaamVan']) {
       assert.equal(verboden in context, false, naam + ': geen ' + verboden);
@@ -63,8 +63,8 @@ test('postidentiteit vervangt brede opslagrechten in alle vijf postrouters', asy
       assert.throws(() => context[verboden], /domeingrens/);
       assert.throws(() => { context[verboden] = {}; }, /domeingrens/);
     }
-    assert.equal(context.rtmailIdentiteit, kern.rtmailIdentiteit);
-    assert.equal(Object.isFrozen(context.rtmailIdentiteit), true);
+    assert.equal(context.rtmail.identiteit, kern.rtmail.identiteit);
+    assert.equal(Object.isFrozen(context.rtmail.identiteit), true);
     require('../server/routes/' + naam)(context);
     assert.ok(routes.length > 5, 'de werkelijke router en zijn submodules zijn gemonteerd');
     for (const { pad, handlers } of routes) {

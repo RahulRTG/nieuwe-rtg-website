@@ -14,8 +14,8 @@
 const { magKlokZien } = require('../kern/leverancier/logboekzicht');
 const { zelfdeBus } = require('../kern/rtmail-adres');
 module.exports = (kern) => {
-  const { app, auth, supplierAuth, rtmail, rtmailRecht, rtmailBewaar, rtmailIdentiteit } = kern;
-  const wie = rtmailIdentiteit;
+  const { app, auth, supplierAuth, rtmail, rtmailRecht, rtmailBewaar } = kern;
+  const wie = rtmail.identiteit;
   const body = (req) => (req && req.body) || {};
 
   const paren = [

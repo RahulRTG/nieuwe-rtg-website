@@ -2156,7 +2156,6 @@
       "geenGast",
       "leren",
       "rtmail",
-      "rtmailIdentiteit",
       "supplierAuth"
     ],
     "rtmail-bestuur": [
@@ -2166,7 +2165,6 @@
       "boardroomWie",
       "rtmail",
       "rtmailBewaar",
-      "rtmailIdentiteit",
       "rtmailRecht",
       "supplierAuth",
       "zwaarbewijs"
@@ -2186,7 +2184,6 @@
       "auth",
       "mailSleutel",
       "rtmail",
-      "rtmailIdentiteit",
       "rtmailRegels",
       "rtmailSchrijf",
       "supplierAuth"
@@ -2197,7 +2194,6 @@
       "keyVanCodenaam",
       "rtmail",
       "rtmailDossier",
-      "rtmailIdentiteit",
       "rtmailSla",
       "rtmailTeam"
     ],
@@ -2207,7 +2203,6 @@
       "rtmail",
       "rtmailAi",
       "rtmailDraad",
-      "rtmailIdentiteit",
       "rtmailVak",
       "supplierAuth"
     ],

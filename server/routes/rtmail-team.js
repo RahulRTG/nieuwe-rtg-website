@@ -2,15 +2,15 @@
    (kern/rtmail-team.js). Staat los van routes/rtmail.js omdat het een eigen
    begrip is -- daar gaat het over JOUW postvak, hier over dat van een functie. */
 module.exports = (kern) => {
-  const { app, auth, rtmail, rtmailTeam, rtmailDossier, rtmailSla, keyVanCodenaam, rtmailIdentiteit } = kern;
-  const { lidCodenaam, lidSoort } = rtmailIdentiteit;
+  const { app, auth, rtmail, rtmailTeam, rtmailDossier, rtmailSla, keyVanCodenaam } = kern;
+  const identiteit = rtmail.identiteit;
 
   /* ---- teams: een adres dat je samen leest (kern/rtmail-team.js) ----
      Een receptie, een keuken, een boekhouding. De sessie die de kern in gaat
      draagt alleen wat hij nodig heeft: de sleutel (intern), de codenaam (staat
      onder wat je namens het team schrijft) en de soort (bepaalt het domein).
      Nooit een echte naam -- die blijft in de kluis. */
-  const teamSess = (req) => ({ key: req.session.key, codenaam: lidCodenaam(req) || '', soort: lidSoort(req) });
+  const teamSess = (req) => ({ key: req.session.key, codenaam: identiteit.lidCodenaam(req) || '', soort: identiteit.lidSoort(req) });
   const teamOp = (fn) => (req, res) => {
     if (!rtmailTeam) return res.status(503).json({ error: 'Teams staan niet aan.' });
     const r = fn(teamSess(req), req.body || {});

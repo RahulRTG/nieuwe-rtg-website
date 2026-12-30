@@ -11,8 +11,8 @@
    is, gaat de deur uit zodra iemand zijn concepten opvraagt of zijn postvak
    opent. Een wekker die een keer niet loopt, verstuurt niets en zegt niets. */
 module.exports = (kern) => {
-  const { app, auth, supplierAuth, rtmail, rtmailSchrijf, rtmailRegels, mailSleutel, rtmailIdentiteit } = kern;
-  const wie = rtmailIdentiteit;
+  const { app, auth, supplierAuth, rtmail, rtmailSchrijf, rtmailRegels, mailSleutel } = kern;
+  const wie = rtmail.identiteit;
   const body = (req) => (req && req.body) || {};
 
   const paren = [

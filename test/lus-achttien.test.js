@@ -17,7 +17,7 @@ const ENV = { RTG_ENC_KEY: 'k'.repeat(64), RTG_VAULT_KEY: 'v'.repeat(64), RTG_SE
   SMTP_URL: '', RTG_DATA_DIR: TMP, RTG_DEMO: '1', RTF_GEZIN_ACCOUNTPLICHT: '1' };
 // jarig over vier dagen: vandaag nog een jaar te jong
 const jarig = jaren => { const d = new Date(Date.now() + 4 * 86400000); return (d.getUTCFullYear() - jaren) + d.toISOString().slice(4, 10); };
-let child, base, gezin, noor, noorSessie, post;
+let child, base, gezin, noor, noorSessie, vol, post;
 const maakPost = b => async (pad, body, token) => {
   const r = await fetch(b + pad, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, token ? { Authorization: 'Bearer ' + token } : {}), body: JSON.stringify(body || {}) });
   const tekst = await r.text(); let lijf = {}; try { lijf = JSON.parse(tekst); } catch (e) {}
@@ -47,6 +47,7 @@ test.before(async () => {
     assert.equal(s.status, 200, s.tekst);
     const d = await post('/api/rtf/welzijn/stemming', { code: gezin.code, token: noorSessie, gevoel: 'blij', notitie: 'van mij' });
     assert.equal(d.status, 200, d.tekst);
+    vol = await post('/api/rtf/welzijn/dagboek', { code: gezin.code, token: noorSessie });
     const t = await post('/api/foundation/gezin/toestemming/gezondheid', { code: gezin.code, token: gezin.token, aan: true });
     assert.equal(t.status, 200, t.tekst);
     const m = await post('/api/foundation/gezin/gezondheid/medicijn', { code: gezin.code, token: gezin.token, voor: noor.id, naam: 'Pufje' });
@@ -120,6 +121,7 @@ test('4. de jongvolwassene kiest wat meegaat; een dubbele klik doet niets dubbel
   const s = await post('/api/rtf/eigen-gezin/sessie', {}, jong.token);
   assert.equal(s.status, 200, s.tekst); assert.equal(s.body.profiel.id, noor.id);
   jong.gezin = s.body.token;
+  assert.equal(vol.body.stemmingen.length, 1, 'er stond een stemming in voordat er iets te wissen viel');
   const dag = await post('/api/rtf/welzijn/dagboek', { code: gezin.code, token: jong.gezin });
   assert.equal(dag.body.stemmingen.length, 0, 'gewist');
   assert.equal((await lees('/gezondheid', jong.gezin)).body.personen.find(p => p.pid === noor.id).medicijnen.length, 1, 'behouden');

@@ -3409,7 +3409,7 @@
         },
         {
           "bestanden": [
-            "server/kern/eten/lus.js"
+            "server/kern/eten/lusmelding.js"
           ],
           "leden": 6,
           "voorbeeld": [
@@ -4070,5 +4070,5 @@
       ]
     }
   ],
-  "bestanden": 5920
+  "bestanden": 5947
 }

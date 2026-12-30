@@ -649,9 +649,9 @@ vast:
 De aanvraag verschijnt nu op het dispatchbord, en schakel 1 sluit.
 
 **De migratie is in kaart gebracht, en de kaart stopte hem meteen.**
-`scripts/ritmigratie.js` (`npm run ritmigratie`) deelt de <!--getal:ritmigratie.bestanden-->23<!--/getal-->
+`scripts/ritmigratie.js` (`npm run ritmigratie`) deelt de <!--getal:ritmigratie.bestanden-->26<!--/getal-->
 plekken die `db.data.rides` noemen in naar wat ze ermee doen:
-<!--getal:ritmigratie.stand-->7<!--/getal--> lezen de **lopende** rit,
+<!--getal:ritmigratie.stand-->10<!--/getal--> lezen de **lopende** rit,
 <!--getal:ritmigratie.historie-->10<!--/getal--> tellen **historie** af,
 2 **schrijven**, en 3 noemen hem alleen in commentaar.
 
@@ -693,7 +693,7 @@ Wat er gebeurt bij een rit zonder bestemming:
   én de weg eromheen: *"vraagt om een bestemming voordat de rit begint."*
 
 Zo of zo heeft elke rit die bestáát voortaan een opdracht. De teller in de
-migratiekaart staat daarmee op **<!--getal:ritmigratie.kanNu-->7<!--/getal-->
+migratiekaart staat daarmee op **<!--getal:ritmigratie.kanNu-->10<!--/getal-->
 lezers die om kunnen** (de stand-lezers), daarna
 <!--getal:ritmigratie.daarna-->12<!--/getal--> (historie, dan de schrijvers).
 

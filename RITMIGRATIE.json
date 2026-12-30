@@ -12,14 +12,14 @@
     "bijOmzetting": "elke lezer die naar de opdrachtwereld gaat, moet zo'n rit afvangen -- zichtbaar, met de reden erbij, en nooit door hem stil uit de lijst te laten vallen."
   },
   "telling": {
-    "bestanden": 23,
-    "treffers": 41,
+    "bestanden": 26,
+    "treffers": 44,
     "schrijver": 2,
-    "stand": 7,
+    "stand": 10,
     "historie": 10,
     "geenLezer": 4,
     "onbekend": 0,
-    "kanNu": 7,
+    "kanNu": 10,
     "wachtOpBesluit": 0,
     "daarna": 12
   },
@@ -68,6 +68,24 @@
         "treffers": 3,
         "wat": "de lopende rit van een lid: status, chauffeur, voertuig, betaald",
         "naOmzetting": "na het besluit: de opdracht draagt dit rijker (tien standen, uitzonderingen). Nu niet -- een lid met een bestemmingsloze rit zou zijn taxi niet meer zien staan"
+      },
+      {
+        "bestand": "server/kern/mall/bestelbronnen.js",
+        "treffers": 1,
+        "wat": "toont de ritten van een lid in het overzicht van wat er loopt, met status en betaald; schrijft niets",
+        "naOmzetting": "leest de opdracht van het lid zoals het scherm Rit dat doet"
+      },
+      {
+        "bestand": "server/kern/mobiliteit/opslag.js",
+        "treffers": 1,
+        "wat": "kijkt of de app-rit achter een opdracht na een half uur nog onbetaald is, zodat hij van het bord verdwijnt",
+        "naOmzetting": "leest de betaalstand van de opdracht zelf"
+      },
+      {
+        "bestand": "server/kern/slotannulering.js",
+        "treffers": 1,
+        "wat": "zoekt de transferrit bij een geannuleerd kaartje, geeft hem terug en zet hem op geweigerd",
+        "naOmzetting": "de opdracht krijgt de stand al via de appbrug; de rit-rij vervalt mee"
       },
       {
         "bestand": "server/kern/vervoer.js",

@@ -9,7 +9,7 @@ uiteenlopen; deze index zegt waar je moet zijn. Een deel zonder onderwerp staat
 er als een liggend streepje; de meter `delenZonderOnderwerp` in `NORM.json` telt ze en mag alleen
 omlaag.
 
-**86 bundels, 582 delen, 0 zonder onderwerp.**
+**86 bundels, 592 delen, 0 zonder onderwerp.**
 
 ## `apps/agenda/app.js`
 
@@ -23,7 +23,7 @@ omlaag.
 
 ## `apps/app-main.js`
 
-`public/apps/app-main/` -- 113 delen, 10967 regels in de delen
+`public/apps/app-main/` -- 113 delen, 11008 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -143,7 +143,7 @@ omlaag.
 
 ## `apps/backoffice.js`
 
-`public/apps/backoffice/` -- 13 delen, 1319 regels in de delen
+`public/apps/backoffice/` -- 15 delen, 1409 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -152,12 +152,14 @@ omlaag.
 | `backoffice-01b.js` | backoffice, vervolg van deel 01 |
 | `backoffice-01c.js` | backoffice, vervolg van deel 01b: DE OFFICIELE BRONWACHT |
 | `backoffice-01d.js` | backoffice, DE VAKBEWIJZEN |
+| `backoffice-01e.js` | backoffice, deel 01e: LOPENDE LIDMAATSCHAPPEN |
 | `backoffice-02.js` | paspoort-incidenten: RTG beoordeelt of een opgeeiste identiteit vrijkomt |
 | `backoffice-03.js` | Live meekijken bij een SOS: het lid stuurt een WebRTC-aanbod via de office- stream ('ontmoeting-signaal'); wij openen... |
 | `backoffice-03c.js` | DE REISBALIE EN DE INSTELLINGEN -- twee kantoorschermen voor twee deuren die er wel waren maar nergens op uitkwamen |
 | `backoffice-03d.js` | LEDENPRIJSGARANTIE: hier ligt een melding als de zaak haar betwist, als de zaak niet antwoordt, en als zij erkend is... |
 | `backoffice-03e.js` | SHARED ASSETS: een lid vraagt een ticket aan of wil zijn geld terug, en daar beslist een mens over |
 | `backoffice-03f.js` | TWEE STAPELS WAAR EEN MENS OP HET KANTOOR WACHT: de voogdij van een jongere (alleen op naam) en de trainingskampen di... |
+| `backoffice-03g.js` | DE MALL OP HET KANTOOR: bestellingen van het eigen merk, en vragen van leden waar geen enkele zaak op reageerde |
 | `backoffice-04.js` | De tijdlijn is schaalvast: de server bladert en zoekt door de volledige historie; het scherm toont altijd 25 regels p... |
 | `backoffice-05.js` | de backoffice: RENDEZ-VOUS -- THE TABLE |
 
@@ -274,7 +276,7 @@ omlaag.
 
 ## `apps/leverancier.js`
 
-`public/apps/leverancier/` -- 124 delen, 10490 regels in de delen
+`public/apps/leverancier/` -- 130 delen, 10874 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -333,8 +335,10 @@ omlaag.
 | `leverancier-31.js` | Verkoop: producten (oogst vult de voorraad) en verkopen via de Salon |
 | `leverancier-32.js` | de boerderij-AI: een vraag over het bedrijf |
 | `leverancier-32a.js` | portfolio en trajecten van een creator |
+| `leverancier-32b.js` | de boerderij: bestellingen uit de Mall aannemen, klaarzetten, afronden of weigeren |
 | `leverancier-33.js` | Makersproeven bedienen en het eigen proefdossier downloaden |
 | `leverancier-34.js` | creator: leveranciers vinden en open oproepen |
+| `leverancier-34a.js` | facturen aan bedrijven: een kamer of bestelling op rekening van een ander bedrijf (kern/aankoop) |
 | `leverancier-34b.js` | facturen: automatisch bij elke verkoop, plus de AI-factuurtool |
 | `leverancier-35.js` | de AI-factuurtool |
 | `leverancier-36.js` | iets op de marktplaats plaatsen |
@@ -344,6 +348,7 @@ omlaag.
 | `leverancier-40.js` | incident melden |
 | `leverancier-41.js` | de functies van een groothandel aan- en uitzetten |
 | `leverancier-42.js` | de inkoop-AI: wat is er nodig bij deze groothandel |
+| `leverancier-42b.js` | de veilige bezorgdienst van een modezaak |
 | `leverancier-43.js` | een verkoopaanvraag aanvaarden of een tegenbod doen |
 | `leverancier-43z.js` | De vrachtkaart met etappetijdlijn, documenten en klantcode-acties |
 | `leverancier-44.js` | de statusknoppen van een vrachtzending |
@@ -398,6 +403,9 @@ omlaag.
 | `leverancier-83.js` | de recepten en hun marges |
 | `leverancier-84.js` | de meldingenlijst van de zaak |
 | `leverancier-84a.js` | HET ETEN-WERKBLAD AAN ZIJN KNOPPEN, en de rest van het werkblad zelf |
+| `leverancier-84a0.js` | RTG ETEN: DE WEG TERUG op de orderkaart |
+| `leverancier-84a0b.js` | NIEMAND THUIS, en een rit teruggeven: de knoppen op het bezorgblad van de zaak (./leverancier-68.js tekent de leverin... |
+| `leverancier-84a0c.js` | TUSSEN JA EN NEE BIJ EEN TAFEL: een andere tijd voorstellen, doorzetten naar een manager, en een bevestigde tafel toc... |
 | `leverancier-84a1.js` | ledenprijsgarantie: een lid zag uw prijs elders lager |
 | `leverancier-84a2.js` | HET LEDENVOORDEEL van deze zaak (server/kern/ledenvoordeel.js) |
 | `leverancier-84ab.js` | Alleen een voorstel: dezelfde werkvormenbron, geen lokale bedrijfsopslag |
@@ -490,7 +498,7 @@ omlaag.
 
 ## `apps/personeel.js`
 
-`public/apps/personeel/` -- 35 delen, 3460 regels in de delen
+`public/apps/personeel/` -- 36 delen, 3513 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -500,6 +508,7 @@ omlaag.
 | `personeel-03a.js` | De vaste-PDA-ingang kent niet alleen de geseede demonstratiezaken |
 | `personeel-03b.js` | Team access uses the same canvas and Edge as the member portal |
 | `personeel-03c.js` | MIJN TIJD (VRIJHEID.md): de tab waarin een medewerker zijn eigen tijd ziet en vraagt |
+| `personeel-03d.js` | BERICHTEN AAN MIJZELF: rooster gewijzigd, verlof beslist, uren nagekeken |
 | `personeel-04.js` | De apparaatpoort: bedrijf, medewerker en pincode; daarna de kantoorpoort |
 | `personeel-04a.js` | de kantoorinlog: de code (buiten productie), de ene accountdeur en de uitnodiging |
 | `personeel-05.js` | de kantoordeur op naam (pin, passkey, het antwoord) en het begin van het kantoorscherm |
@@ -674,7 +683,7 @@ omlaag.
 
 ## `apps/zakelijk-voorzijde.js`
 
-`public/apps/zakelijk-voorzijde/` -- 2 delen, 179 regels in de delen
+`public/apps/zakelijk-voorzijde/` -- 2 delen, 200 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -696,7 +705,7 @@ omlaag.
 
 ## `shared/basis.js`
 
-`public/shared/basis/` -- 14 delen, 1026 regels in de delen
+`public/shared/basis/` -- 15 delen, 1108 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -713,6 +722,7 @@ omlaag.
 | `basis-01c.js` | de toegankelijkheidshelpers van de gedeelde laag |
 | `basis-02.js` | 5. het lopende werk: de gangreserve-laag van het huis |
 | `basis-02b.js` | Vervolg van basis-02: de algemene hulp van de app-gids |
+| `basis-02ba.js` | Een besluit over iets van het lid zelf, en een keer bezwaar (server/kern/moderatie-bezwaar.js) |
 | `basis-02c.js` | Het gekozen Servicegesprek blijft in de bestaande gids en bij de ledenbron |
 
 ## `shared/bediening.js`
@@ -833,7 +843,7 @@ omlaag.
 
 ## `shared/handenvrij-balk.js`
 
-`public/shared/handenvrij-balk/` -- 3 delen, 242 regels in de delen
+`public/shared/handenvrij-balk/` -- 3 delen, 250 regels in de delen
 
 | deel | onderwerp |
 |---|---|

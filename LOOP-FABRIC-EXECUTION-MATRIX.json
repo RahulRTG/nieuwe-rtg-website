@@ -204,8 +204,8 @@
       "blastRadius": {
         "sourceOwners": 13,
         "kernelModules": 241,
-        "mutationContracts": 1116,
-        "routes": 1137,
+        "mutationContracts": 1125,
+        "routes": 1146,
         "screens": 31,
         "dataSchema": "versioned source targets en duurzame events waar zij ontbreken",
         "newSharedPrimitive": "geen",
@@ -319,8 +319,8 @@
       "blastRadius": {
         "sourceOwners": 8,
         "kernelModules": 39,
-        "mutationContracts": 93,
-        "routes": 95,
+        "mutationContracts": 95,
+        "routes": 97,
         "screens": 10,
         "dataSchema": "LivingOS mist intervention/completion/versioned asset target",
         "newSharedPrimitive": "geen",
@@ -391,8 +391,8 @@
       "blastRadius": {
         "sourceOwners": 14,
         "kernelModules": 92,
-        "mutationContracts": 144,
-        "routes": 148,
+        "mutationContracts": 149,
+        "routes": 153,
         "screens": 21,
         "dataSchema": "versioned process/change target ontbreekt deels",
         "newSharedPrimitive": "geen",
@@ -477,8 +477,8 @@
       "blastRadius": {
         "sourceOwners": 32,
         "kernelModules": 108,
-        "mutationContracts": 578,
-        "routes": 582,
+        "mutationContracts": 598,
+        "routes": 602,
         "screens": 43,
         "dataSchema": "geen centrale uitbreiding toegestaan",
         "newSharedPrimitive": "partitionerings- en querycontract vereist vóór brede aansluiting",
@@ -541,8 +541,8 @@
       "blastRadius": {
         "sourceOwners": 11,
         "kernelModules": 116,
-        "mutationContracts": 159,
-        "routes": 159,
+        "mutationContracts": 160,
+        "routes": 160,
         "screens": 13,
         "dataSchema": "geen inference- of rankinggeheugen zonder besluit",
         "newSharedPrimitive": "geen",
@@ -641,8 +641,8 @@
       "blastRadius": {
         "sourceOwners": 38,
         "kernelModules": 258,
-        "mutationContracts": 1245,
-        "routes": 1275,
+        "mutationContracts": 1263,
+        "routes": 1293,
         "screens": 94,
         "dataSchema": "pas na product/juridisch besluit",
         "newSharedPrimitive": "geen",
@@ -679,7 +679,8 @@
         "health-care",
         "identity-organizations",
         "pay",
-        "personal-life"
+        "personal-life",
+        "platform"
       ],
       "capabilities": [
         "member",
@@ -751,10 +752,12 @@
         "tg-link",
         "tg-gegevens",
         "tg-aanmeld",
+        "tg-bezwaar",
         "kern-meldingen",
         "kern-berichten",
         "kern-comm",
         "kern-locatie",
+        "bk-zakelijk",
         "gld-munt",
         "gld-rekening",
         "gld-splitsen",
@@ -771,8 +774,8 @@
       ],
       "readiness": {
         "READY_TO_IMPLEMENT": 0,
-        "NEEDS_TECHNICAL_PREREQUISITE": 13,
-        "NEEDS_HUMAN_DECISION": 73,
+        "NEEDS_TECHNICAL_PREREQUISITE": 14,
+        "NEEDS_HUMAN_DECISION": 74,
         "BLOCKED_BY_SCALE_ARCHITECTURE": 0,
         "PROHIBITED": 0,
         "NO_LEARNING_VALUE": 0
@@ -794,10 +797,10 @@
         "P08_PERSONAL_STRUCTURAL_RELEASE"
       ],
       "blastRadius": {
-        "sourceOwners": 86,
-        "kernelModules": 570,
-        "mutationContracts": 2164,
-        "routes": 2187,
+        "sourceOwners": 88,
+        "kernelModules": 572,
+        "mutationContracts": 2214,
+        "routes": 2237,
         "screens": 107,
         "dataSchema": "geen learning-opslag vóór menselijke/juridische beslissing",
         "newSharedPrimitive": "geen",
@@ -814,6 +817,7 @@
         ]
       },
       "blockers": [
+        "durable-event",
         "human-decision",
         "lawful-basis",
         "memory-class",
@@ -822,7 +826,9 @@
         "retention",
         "retention-proof",
         "source-contract",
-        "source-flow"
+        "source-flow",
+        "source-object",
+        "versioned-change-target"
       ]
     }
   ]

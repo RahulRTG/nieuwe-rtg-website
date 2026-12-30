@@ -1849,7 +1849,7 @@
       "staat": "gezakt",
       "module": "server/kern/assets.js",
       "operator": "voorwaarde-omkeren#0",
-      "gezakt": 3,
+      "gezakt": 7,
       "geprobeerd": 1
     },
     "assets-waarheid-saveherstel.test.js": {

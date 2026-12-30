@@ -4,6 +4,7 @@
    wachtlijst zonder dat de koper betaalde. Hier dwingt een valse betaalkant elke
    afloop af. Draai los: node --test test/assets-uitbetalen.test.js */
 'use strict';
+process.env.RTG_MAGNAAT_TEST = '1';   // de voorbeeldobjecten bestaan alleen in Magnaat Test
 const test = require('node:test');
 const assert = require('node:assert/strict');
 

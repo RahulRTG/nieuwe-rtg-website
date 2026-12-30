@@ -119,6 +119,7 @@ test('zoeken telt verborgen groepsberichten niet mee en bewaart de overige lezer
   assert.deepEqual(verborgen.body.treffers, []);
   const zichtbaar = await api('/api/comm/zoek', { vraag: 'Groepsgeheim' }, a.token);
   assert.equal(zichtbaar.body.totaal, 1);
+  assert.equal(zichtbaar.body.treffers.length, 1, 'wie het wel mag lezen, vindt het');
 });
 
 for (const taak of ['samenvat', 'concept', 'afspraken']) {

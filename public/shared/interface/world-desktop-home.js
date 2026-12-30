@@ -5,8 +5,8 @@
     if (d.querySelector('.wd-shell')) return;
     var home = w.RTGDesktopSurface.prepare(), world = d.body.dataset.rtgWorld, U = w.RTGDesktopUI;
     if (!home) throw new Error('desktop-content-missing');
-    // De bestaande runtime houdt ook native canvassen; DS draagt hun begrensde
-    // presentatie. Wereldbeginschermen volgen hun afzonderlijke migratie.
+    // De runtime houdt ook native canvassen; DS draagt hun presentatie.
+    // Wereldbeginschermen volgen hun eigen migratie.
     if (d.documentElement.hasAttribute('data-ds') && !d.body.dataset.worldHome) {
       d.body.classList.add('ds-wereldwerkruimte');
     }
@@ -83,11 +83,11 @@
       var cards = w.RTGDesktopCards({ world: world, apps: apps, favorites: favorites, library: library, runtime: runtime,
         defaults: defaults[world].filter(function (id) { return w.RTGWidgetData.previewAvailable(id) && apps.some(function (a) { return a.id === id; }); }),
         open: function (app, trigger, action) {
-          var targets = { reisboek: ['reisId', 'reis', /^[a-f0-9]{8}$/], notities: ['noteId', 'notitie', /^nt[a-f0-9]{8}$/],
+          var id8 = /^[a-f0-9]{8}$/, targets = { reisboek: ['reisId', 'reis', id8], notities: ['noteId', 'notitie', /^nt[a-f0-9]{8}$/],
             bestanden: ['fileId', 'bestand', /^b[a-f0-9]{12}$/], agenda: ['appointmentId', 'afspraak', /^ag[a-f0-9]{8}$/],
-            comm: ['conversationId', 'gesprek', /^gsp_[a-f0-9]{16}$/], training: ['trainingId', 'training', /^[a-f0-9]{8}$/],
+            comm: ['conversationId', 'gesprek', /^gsp_[a-f0-9]{16}$/], training: ['trainingId', 'training', id8],
             foodcourt: ['restaurantCode', 'zaak', /^[a-zA-Z0-9_-]{1,100}$/],
-            table: ['occasionId', 'gelegenheid', /^[a-f0-9]{8}$/], attenties: ['relationId', 'relatie', /^[a-f0-9]{8}$/] };
+            table: ['occasionId', 'gelegenheid', id8], attenties: ['relationId', 'relatie', id8] };
           var target = targets[app.id], value = target && action && typeof action === 'object' && action[target[0]];
           var chosen = typeof value === 'string' && target[2].test(value);
           if (runtime.navigation.open(app.url + (chosen ? '?' + target[1] + '=' + value : ''), app.name, 'desktop-catalog') !== false &&

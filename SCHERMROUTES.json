@@ -2,13 +2,15 @@
  "soort": "index",
  "uitleg": "Welk bestand in public/ noemt welk API-pad. Gelezen met de lexer (dus zonder commentaar) zodat ook de bundeldelen meetellen, die niet parsen. De bewering per vondst is \"dit bestand noemt dit pad\" -- niet \"roept het aan\".",
  "stempel": {
-  "op": "2026-12-29",
-  "commit": "05b94cfb6",
+  "op": "2026-12-30",
+  "commit": "ef2c94387",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
-   "boomVuil": false,
-   "ongecommitteInvoer": [],
+   "boomVuil": true,
+   "ongecommitteInvoer": [
+    "public/shared/interface/world-desktop-home.js"
+   ],
    "bestanden": [
     "ROUTEBRON.json",
     "public/apps/access/meaning.js",
@@ -2403,8 +2405,8 @@
  "gemetenTegen": {
   "register": "ROUTEBRON.json",
   "stempel": {
-   "op": "2026-12-29T22:47:45.009Z",
-   "commit": "93828b8dd",
+   "op": "2026-12-30T00:00:03.305Z",
+   "commit": "d40851ca6",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -2658,6 +2660,7 @@
      "server/config.js",
      "server/config/adressoort.js",
      "server/config/connection-realtime-evidence.js",
+     "server/config/eigen-instelling.js",
      "server/config/evidence-runner-trust.js",
      "server/config/external-machine-evidence.js",
      "server/config/external-release-schema.js",
@@ -3155,6 +3158,7 @@
      "server/kern/bank/entiteit.js",
      "server/kern/bank/grootboek.js",
      "server/kern/bank/hart.js",
+     "server/kern/bank/hoofdboek.js",
      "server/kern/bank/huis.js",
      "server/kern/bank/incasso.js",
      "server/kern/bank/index.js",
@@ -3172,11 +3176,15 @@
      "server/kern/bank/walletbrug.js",
      "server/kern/bank/zakelijk.js",
      "server/kern/bankingos/afrekening.js",
+     "server/kern/bankingos/bankbestand-vorm.js",
+     "server/kern/bankingos/bankbestand.js",
      "server/kern/bankingos/besluiten.js",
+     "server/kern/bankingos/camt053.js",
      "server/kern/bankingos/invoer.js",
      "server/kern/bankingos/lijstafstemming.js",
      "server/kern/bankingos/maandafstemming.js",
      "server/kern/bankingos/metingen.js",
+     "server/kern/bankingos/mt940.js",
      "server/kern/bankingos/rekenen.js",
      "server/kern/bankingos/uitvoer.js",
      "server/kern/bankingos/voorwaarden.js",
@@ -3483,6 +3491,7 @@
      "server/kern/comm/bericht.js",
      "server/kern/comm/bronnen.js",
      "server/kern/comm/collega.js",
+     "server/kern/comm/context.js",
      "server/kern/comm/deelnemer.js",
      "server/kern/comm/dm.js",
      "server/kern/comm/gast-lijn.js",
@@ -3963,6 +3972,7 @@
      "server/kern/fiscaal/landen.js",
      "server/kern/fiscaal/maandomzet.js",
      "server/kern/fiscaal/meegeleverd/index.js",
+     "server/kern/fiscaal/omzetposten.js",
      "server/kern/fiscaal/preflight.js",
      "server/kern/fiscaal/rapporten.js",
      "server/kern/fiscaal/regel-btw.js",
@@ -4339,7 +4349,7 @@
      "server/kern/kantoorwereld.js",
      "server/kern/kantoorwissen.js",
      "server/kern/kappen.js",
-     "server/kern/kasbonnen.js",
+     "server/kern/kassa/bonlade.js",
      "server/kern/kassa/bonregels.js",
      "server/kern/kassa/herhaling.js",
      "server/kern/ketenchat.js",
@@ -5167,6 +5177,7 @@
      "server/kern/onboarding/vergeten.js",
      "server/kern/ondernemerpoort.js",
      "server/kern/onderneming/aanvraag.js",
+     "server/kern/onderneming/antwoord.js",
      "server/kern/onderneming/beeld.js",
      "server/kern/onderneming/belasting.js",
      "server/kern/onderneming/bestuur-handelingen.js",
@@ -5203,6 +5214,7 @@
      "server/kern/onderneming/oprichting.js",
      "server/kern/onderneming/oprichtingsvoorwaarden.js",
      "server/kern/onderneming/ouderdom.js",
+     "server/kern/onderneming/personeelsbudget.js",
      "server/kern/onderneming/pijplijn-opvolging.js",
      "server/kern/onderneming/pijplijn.js",
      "server/kern/onderneming/plan.js",
@@ -6118,6 +6130,7 @@
      "server/kern/stuur/luspakket.js",
      "server/kern/stuur/lusregels.js",
      "server/kern/stuur/lusstap-herkomst.js",
+     "server/kern/stuur/lusstap-kaart.js",
      "server/kern/stuur/lusstap-plan.js",
      "server/kern/stuur/lusstap.js",
      "server/kern/stuur/mandaat.js",
@@ -6453,6 +6466,7 @@
      "server/kern/wereld/feed.js",
      "server/kern/wereld/inzicht.js",
      "server/kern/wereld/koppel.js",
+     "server/kern/wereld/levenscontext.js",
      "server/kern/wereld/lijsten.js",
      "server/kern/wereld/netwerk.js",
      "server/kern/wereld/opslag.js",
@@ -7007,6 +7021,7 @@
      "server/middleware/compressie-json.js",
      "server/middleware/compressie.js",
      "server/middleware/csp.js",
+     "server/middleware/eigen-instelling.js",
      "server/middleware/foundation-nog-gesloten.js",
      "server/middleware/foundation-productiepoort.js",
      "server/middleware/foundation-veilige-uitgangen.js",
@@ -7738,6 +7753,7 @@
      "server/routes/spellen/projectie.js",
      "server/routes/sportclub.js",
      "server/routes/spraaktekst.js",
+     "server/routes/sso-instelling.js",
      "server/routes/sso-saml.js",
      "server/routes/sso.js",
      "server/routes/stad.js",
@@ -9576,7 +9592,7 @@
     "nodeHoofdversie": 24
    }
   },
-  "bekendePaden": 5842
+  "bekendePaden": 5844
  },
  "gemeten": {
   "schermenMetPad": 563,
@@ -9585,24 +9601,15 @@
   "verwijzingen": 2350,
   "voorvoegsels": 101,
   "basisPaden": 3,
-  "doodPad": 2,
-  "doodPadVerwijzingen": 2
+  "doodPad": 0,
+  "doodPadVerwijzingen": 0
  },
  "basisPadLijst": [
   "/api/appstore",
   "/api/appstore/kantoor",
   "/api/foundation"
  ],
- "doodPad": [
-  {
-   "pad": "/api/onderneming/personeelsbudget",
-   "scherm": "public/apps/onderneming.html"
-  },
-  {
-   "pad": "/api/sso/instelling",
-   "scherm": "public/apps/werk/instelling.js"
-  }
- ],
+ "doodPad": [],
  "nietGelezen": [],
  "perPad": [
   {

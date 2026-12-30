@@ -159,7 +159,7 @@ twee betekenissen is precies wat `SEMANTIEK.json` hier 99 keer heeft geteld.
 **Gat 2 — over de schermen wisten de registers niets** (gedragsdekking 6,6%).
 `scripts/schermroutes.js` → `SCHERMROUTES.json` (`npm run schermroutes`) leest
 per bestand in `public/` welke API-paden het noemt: <!--getal:schermroutes.schermen-->563<!--/getal--> schermen,
-<!--getal:schermroutes.paden-->2027<!--/getal--> exacte paden over <!--getal:schermroutes.verwijzingen-->2386<!--/getal--> verwijzingen, plus <!--getal:schermroutes.voorvoegsels-->100<!--/getal--> voorvoegsels.
+<!--getal:schermroutes.paden-->2000<!--/getal--> exacte paden over <!--getal:schermroutes.verwijzingen-->2350<!--/getal--> verwijzingen, plus <!--getal:schermroutes.voorvoegsels-->103<!--/getal--> voorvoegsels.
 Daarmee bestaat de keten **scherm → route** die een impactvraag nodig heeft.
 
 **Correctie op een eerdere versie van deze paragraaf.** Hier stond dat `public/`
@@ -200,7 +200,7 @@ geldt:
    `alleRoutes` (<!--getal:routebron.routerRoutes-->5859<!--/getal-->, bestaan) en `perRoute` (met bestand), en
    <!--getal:routebron.zonderBestand-->4<!--/getal--> routes zitten wél in de eerste en niet in de tweede.
 
-Nul dode paden is hier geen lege controle: <!--getal:schermroutes.paden-->2027<!--/getal--> exacte paden zijn tegen
+Nul dode paden is hier geen lege controle: <!--getal:schermroutes.paden-->2000<!--/getal--> exacte paden zijn tegen
 <!--getal:routebron.routerRoutes-->5859<!--/getal--> echte routes gehouden.
 
 ### 0.4 De aanroepgraaf en de brug route → symbool (3 september 2026)

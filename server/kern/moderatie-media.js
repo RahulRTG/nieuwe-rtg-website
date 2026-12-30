@@ -40,7 +40,7 @@ module.exports = ({ db, save, bericht, keyVanCodenaam, nu, kort }) => {
     for (const [soort, b] of bronnen) for (const m of b.rijen()) {
       const d = m && m.dossier;
       if (d) uit.push({ soort, naam: b.naam, id: d.id, key: d.key, codenaam: d.codenaam, tekst: d.tekst, d, scherm: b.scherm,
-        terug: () => { const ok = !!d.weg && b.zet(d.weg); delete d.weg; return ok; },
+        terug: () => { const ok = !!d.weg && b.zet(d.weg); if (ok) delete d.weg; return ok; },
         definitief: () => { if (d.weg) b.wis(d.weg); delete d.weg; } });
     }
     return uit;

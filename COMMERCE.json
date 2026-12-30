@@ -2,7 +2,7 @@
   "uitleg": "Gemeten met scripts/commerce.js; de vraag en de methode staan in de kop van dat bestand en in COMMERCE.md par. 1. De meting is met opzet royaal: zij maakt Koopbaar rijker dan hij is, zodat een negatieve uitslag zwaar weegt. Een gedeelde NAAM is geen gedeelde BETEKENIS.",
   "vastgelegd": "2026-12-30",
   "gemeten": {
-    "bestanden": 3861,
+    "bestanden": 3863,
     "domeinenTotaal": 917,
     "koopbareVormen": 710,
     "koopbareDomeinen": 148,
@@ -17,9 +17,9 @@
     "wagenVormen": 39,
     "wagenVormenUniek": 36,
     "wagenDomeinen": 22,
-    "optellingen": 151,
+    "optellingen": 152,
     "optelDomeinen": 70,
-    "optelCenten": 78,
+    "optelCenten": 79,
     "optelEuro": 5,
     "optelGemengd": 0,
     "optelOnbekend": 68
@@ -3182,6 +3182,16 @@
   ],
   "optelling": [
     {
+      "domein": "kern/commercie",
+      "plekken": 8,
+      "waar": [
+        "server/kern/commercie/allocatie/regels.js",
+        "server/kern/commercie/fee.js",
+        "server/kern/commercie/prijsbon.js",
+        "server/kern/commercie/prijsverschil.js"
+      ]
+    },
+    {
       "domein": "kern/mobiliteit",
       "plekken": 8,
       "waar": [
@@ -3199,16 +3209,6 @@
         "server/kern/onderneming/debiteuren.js",
         "server/kern/onderneming/kas.js",
         "server/kern/onderneming/klussen.js"
-      ]
-    },
-    {
-      "domein": "kern/commercie",
-      "plekken": 7,
-      "waar": [
-        "server/kern/commercie/allocatie/regels.js",
-        "server/kern/commercie/fee.js",
-        "server/kern/commercie/prijsbon.js",
-        "server/kern/commercie/prijsverschil.js"
       ]
     },
     {

@@ -3,7 +3,7 @@
  "uitleg": "Welk bestand in public/ noemt welk API-pad. Gelezen met de lexer (dus zonder commentaar) zodat ook de bundeldelen meetellen, die niet parsen. De bewering per vondst is \"dit bestand noemt dit pad\" -- niet \"roept het aan\".",
  "stempel": {
   "op": "2026-12-30",
-  "commit": "3a7f9afc",
+  "commit": "15c46ee81",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -544,8 +544,12 @@
     "public/apps/kantoor-geld.html",
     "public/apps/kantoor-geld/context.js",
     "public/apps/kantoor-geld/factuur.js",
-    "public/apps/kantoor-geld/kern.js",
     "public/apps/kantoor-geld/overig.js",
+    "public/apps/kantoor-stad.html",
+    "public/apps/kantoor-stad/context.js",
+    "public/apps/kantoor-stad/handelingen-bestuur.js",
+    "public/apps/kantoor-stad/handelingen.js",
+    "public/apps/kantoor-stad/scherm.js",
     "public/apps/kantoor.html",
     "public/apps/kantoorpda.html",
     "public/apps/kantoren-atelier3d.js",
@@ -1269,6 +1273,7 @@
     "public/apps/werk.html",
     "public/apps/werk/acties.js",
     "public/apps/werk/ai-toggle.js",
+    "public/apps/werk/antwoorden-leren.js",
     "public/apps/werk/antwoorden-samenhang.js",
     "public/apps/werk/antwoorden.js",
     "public/apps/werk/app.js",
@@ -1281,11 +1286,13 @@
     "public/apps/werk/command.js",
     "public/apps/werk/concern.js",
     "public/apps/werk/contract-beheer.js",
+    "public/apps/werk/handelingen-leren.js",
     "public/apps/werk/handelingen-samenhang.js",
     "public/apps/werk/handelingen.js",
     "public/apps/werk/kern.js",
     "public/apps/werk/kiezers.js",
     "public/apps/werk/klant-contacten.js",
+    "public/apps/werk/leren.js",
     "public/apps/werk/merk.js",
     "public/apps/werk/mijnwerk.js",
     "public/apps/werk/module-context.js",
@@ -1588,6 +1595,9 @@
     "public/shared/kaartpakket.js",
     "public/shared/kantoordeur.js",
     "public/shared/kantoorgesprek.js",
+    "public/shared/kantoorscherm/antwoord.js",
+    "public/shared/kantoorscherm/kern.js",
+    "public/shared/kantoorscherm/lijst.js",
     "public/shared/keukenlicht.js",
     "public/shared/klok/klok-01.js",
     "public/shared/klok/klok-01b.js",
@@ -1975,6 +1985,9 @@
      "pad": "public/apps/kantoor-geld"
     },
     {
+     "pad": "public/apps/kantoor-stad"
+    },
+    {
      "pad": "public/apps/kassa"
     },
     {
@@ -2257,6 +2270,9 @@
      "pad": "public/shared/ios"
     },
     {
+     "pad": "public/shared/kantoorscherm"
+    },
+    {
      "pad": "public/shared/klok"
     },
     {
@@ -2366,8 +2382,8 @@
  "gemetenTegen": {
   "register": "ROUTEBRON.json",
   "stempel": {
-   "op": "2026-12-30T12:22:24.949Z",
-   "commit": "3a7f9afc",
+   "op": "2026-12-30T13:01:40.870Z",
+   "commit": "15c46ee81",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -3586,6 +3602,7 @@
      "server/kern/commercie/contract/abonnement.js",
      "server/kern/commercie/contract/verplichting.js",
      "server/kern/commercie/contract/vorm.js",
+     "server/kern/commercie/creditstuk.js",
      "server/kern/commercie/fee.js",
      "server/kern/commercie/fee/vorm.js",
      "server/kern/commercie/geldomkeer.js",
@@ -3619,6 +3636,7 @@
      "server/kern/commercie/veiligheidskern.js",
      "server/kern/commercie/vergoeding.js",
      "server/kern/commercie/verkoopafspraak.js",
+     "server/kern/commercie/verkoopcredit.js",
      "server/kern/commercie/verrekening.js",
      "server/kern/commercie/voornemen.js",
      "server/kern/commercie/voornemen/keuring.js",
@@ -7424,6 +7442,7 @@
      "server/routes/kantoren/terugkoop.js",
      "server/routes/kantoren/uitnodiging.js",
      "server/routes/kantoren/vrijgave.js",
+     "server/routes/kantoren/weefsel-vierogen.js",
      "server/routes/kantoren/weefsel.js",
      "server/routes/kantoren/weefsel2.js",
      "server/routes/kantoren/weefsel3.js",
@@ -9524,11 +9543,11 @@
   "bekendePaden": 5845
  },
  "gemeten": {
-  "schermenMetPad": 563,
+  "schermenMetPad": 567,
   "nietGelezen": 0,
-  "exactePaden": 2000,
-  "verwijzingen": 2350,
-  "voorvoegsels": 103,
+  "exactePaden": 2008,
+  "verwijzingen": 2366,
+  "voorvoegsels": 105,
   "basisPaden": 3,
   "doodPad": 0,
   "doodPadVerwijzingen": 0
@@ -11341,10 +11360,74 @@
    "aantal": 2
   },
   {
+   "pad": "/api/bedrijf/loop/incident/lifecycle",
+   "schermen": [
+    "public/apps/werk/handelingen-leren.js",
+    "public/apps/werk/leren.js"
+   ],
+   "aantal": 2
+  },
+  {
+   "pad": "/api/bedrijf/loop/incident/observe",
+   "schermen": [
+    "public/apps/werk/handelingen-leren.js",
+    "public/apps/werk/leren.js"
+   ],
+   "aantal": 2
+  },
+  {
+   "pad": "/api/bedrijf/loop/procedure/change",
+   "schermen": [
+    "public/apps/werk/handelingen-leren.js",
+    "public/apps/werk/leren.js"
+   ],
+   "aantal": 2
+  },
+  {
+   "pad": "/api/bedrijf/loop/runbook/change",
+   "schermen": [
+    "public/apps/werk/handelingen-leren.js",
+    "public/apps/werk/leren.js"
+   ],
+   "aantal": 2
+  },
+  {
+   "pad": "/api/loop/observation/inbox",
+   "schermen": [
+    "public/apps/werk/handelingen-leren.js",
+    "public/apps/werk/leren.js"
+   ],
+   "aantal": 2
+  },
+  {
+   "pad": "/api/loop/proof",
+   "schermen": [
+    "public/apps/werk/handelingen-leren.js",
+    "public/apps/werk/leren.js"
+   ],
+   "aantal": 2
+  },
+  {
+   "pad": "/api/loop/recall/present",
+   "schermen": [
+    "public/apps/werk/handelingen-leren.js",
+    "public/apps/werk/leren.js"
+   ],
+   "aantal": 2
+  },
+  {
    "pad": "/api/bedrijf/mijn",
    "schermen": [
     "public/apps/werk/kern.js",
     "public/shared/interface/modules/work.js"
+   ],
+   "aantal": 2
+  },
+  {
+   "pad": "/api/bedrijf/besluiten",
+   "schermen": [
+    "public/apps/werk/leren.js",
+    "public/apps/werk/startacties.js"
    ],
    "aantal": 2
   },
@@ -16069,13 +16152,6 @@
    "pad": "/api/betaaldiensttarief",
    "schermen": [
     "public/apps/juridisch/partnervoorwaarden.html"
-   ],
-   "aantal": 1
-  },
-  {
-   "pad": "/api/office/doe/kaart",
-   "schermen": [
-    "public/apps/kantoor-geld/kern.js"
    ],
    "aantal": 1
   },
@@ -22793,6 +22869,13 @@
    "aantal": 1
   },
   {
+   "pad": "/api/loop/recall/disposition",
+   "schermen": [
+    "public/apps/werk/antwoorden-leren.js"
+   ],
+   "aantal": 1
+  },
+  {
    "pad": "/api/bedrijf/geconsolideerd",
    "schermen": [
     "public/apps/werk/concern.js"
@@ -23137,13 +23220,6 @@
   },
   {
    "pad": "/api/bedrijf/apparaten",
-   "schermen": [
-    "public/apps/werk/startacties.js"
-   ],
-   "aantal": 1
-  },
-  {
-   "pad": "/api/bedrijf/besluiten",
    "schermen": [
     "public/apps/werk/startacties.js"
    ],
@@ -23657,6 +23733,13 @@
    "pad": "/api/office/journaal",
    "schermen": [
     "public/shared/journaalbord.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/office/doe/kaart",
+   "schermen": [
+    "public/shared/kantoorscherm/kern.js"
    ],
    "aantal": 1
   },
@@ -26392,12 +26475,10 @@
    "voorvoegsels": []
   },
   {
-   "bestand": "public/apps/kantoor-geld/kern.js",
-   "exact": [
-    "/api/office/doe/kaart"
-   ],
+   "bestand": "public/apps/kantoor-stad/scherm.js",
+   "exact": [],
    "voorvoegsels": [
-    "/api/office/"
+    "/api/office/weefsel"
    ]
   },
   {
@@ -29412,6 +29493,13 @@
    "voorvoegsels": []
   },
   {
+   "bestand": "public/apps/werk/antwoorden-leren.js",
+   "exact": [
+    "/api/loop/recall/disposition"
+   ],
+   "voorvoegsels": []
+  },
+  {
    "bestand": "public/apps/werk/bijstand.js",
    "exact": [],
    "voorvoegsels": [
@@ -29432,6 +29520,19 @@
     "/api/bedrijf/geconsolideerd",
     "/api/bedrijf/werkruimte",
     "/api/bedrijf/werkruimte/maak"
+   ],
+   "voorvoegsels": []
+  },
+  {
+   "bestand": "public/apps/werk/handelingen-leren.js",
+   "exact": [
+    "/api/bedrijf/loop/incident/lifecycle",
+    "/api/bedrijf/loop/incident/observe",
+    "/api/bedrijf/loop/procedure/change",
+    "/api/bedrijf/loop/runbook/change",
+    "/api/loop/observation/inbox",
+    "/api/loop/proof",
+    "/api/loop/recall/present"
    ],
    "voorvoegsels": []
   },
@@ -29476,7 +29577,8 @@
    ],
    "voorvoegsels": [
     "/api/",
-    "/api/bedrijf"
+    "/api/bedrijf",
+    "/api/loop/"
    ]
   },
   {
@@ -29493,6 +29595,20 @@
     "/api/bedrijf/klant",
     "/api/bedrijf/klant/contacten/beeld",
     "/api/bedrijf/klant/contacten/zet"
+   ],
+   "voorvoegsels": []
+  },
+  {
+   "bestand": "public/apps/werk/leren.js",
+   "exact": [
+    "/api/bedrijf/besluiten",
+    "/api/bedrijf/loop/incident/lifecycle",
+    "/api/bedrijf/loop/incident/observe",
+    "/api/bedrijf/loop/procedure/change",
+    "/api/bedrijf/loop/runbook/change",
+    "/api/loop/observation/inbox",
+    "/api/loop/proof",
+    "/api/loop/recall/present"
    ],
    "voorvoegsels": []
   },
@@ -30221,6 +30337,15 @@
    "exact": [],
    "voorvoegsels": [
     "/api/account/"
+   ]
+  },
+  {
+   "bestand": "public/shared/kantoorscherm/kern.js",
+   "exact": [
+    "/api/office/doe/kaart"
+   ],
+   "voorvoegsels": [
+    "/api/office/"
    ]
   },
   {

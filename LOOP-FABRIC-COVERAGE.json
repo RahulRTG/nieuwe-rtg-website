@@ -42,7 +42,7 @@
   },
   "semanticSurfaces": {
     "evidenceLevel": "STATIC_SOURCE_CANDIDATE_NOT_LEARNING_PROOF",
-    "kernelFiles": 3640,
+    "kernelFiles": 3642,
     "kernelGroups": [
       {
         "group": "_root",
@@ -202,7 +202,7 @@
       },
       {
         "group": "commercie",
-        "files": 70
+        "files": 72
       },
       {
         "group": "concern",
@@ -1536,6 +1536,7 @@
       "server/kern/commercie/tegoed/betaalbewijs.js",
       "server/kern/commercie/veiligheidskern.js",
       "server/kern/commercie/verkoopafspraak.js",
+      "server/kern/commercie/verkoopcredit.js",
       "server/kern/commercie/verrekening.js",
       "server/kern/commercie/voornemen.js",
       "server/kern/commercie/voornemen/keuring.js",
@@ -4371,6 +4372,7 @@
       "server/kern/commercie/tegoed/plafond.js",
       "server/kern/commercie/veiligheidskern.js",
       "server/kern/commercie/vergoeding.js",
+      "server/kern/commercie/verkoopcredit.js",
       "server/kern/commercie/verrekening.js",
       "server/kern/commercie/voornemen.js",
       "server/kern/commercie/voornemen/keuring.js",
@@ -18605,7 +18607,7 @@
         "routeCount": 717,
         "mutationRoutes": 697,
         "declaredMutationSemantics": 433,
-        "sourceFileCount": 121,
+        "sourceFileCount": 122,
         "kernelDependencyCount": 219,
         "screenCount": 22,
         "sourceFiles": [
@@ -18626,7 +18628,7 @@
           "server/routes/kantoren/bank-afstemming.js",
           "server/routes/kantoren/bank-bevoegd.js"
         ],
-        "sourceFilesOmitted": 105,
+        "sourceFilesOmitted": 106,
         "kernelDependencies": [
           "server/kern/aanmeldingen/abonnementsaanbod-intrekken.js",
           "server/kern/aanmeldingen/abonnementsaanbod-ontvangst.js",

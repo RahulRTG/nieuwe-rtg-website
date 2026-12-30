@@ -13,7 +13,7 @@ test.before(async () => {
   await o.post('/api/supplier/bezorg/instellingen', { aan: true, ophalen: true, bezorgen: true }, o.MGR);
 });
 test.after(async () => { if (o) await o.dicht(); });
-const bz = (pad, ref, meer, token) => o.post('/api/supplier/bezorg/' + pad, Object.assign({ ref }, meer), token || o.MENS);
+const bz = (pad, ref, meer, token) => o.post(pad.startsWith('/') ? pad : '/api/supplier/bezorg/' + pad, Object.assign({ ref }, meer), token || o.MENS);
 const volg = async (lid, ref) => (await o.post('/api/bezorg/volg', { ref }, lid)).body;
 const aantal = (lijst, re) => lijst.filter(n => re.test(n.title + ' ' + n.body)).length;
 
@@ -26,6 +26,10 @@ async function levering(lid) {
   await bz('inpak', ref, { bon: ref, tas: 'tas 1', items: [p.id] });
   return ref;
 }
+const andereZaak = async () => {
+  const wie = (await o.post('/api/supplier/roster', { code: 'HOSHI' })).body.staff.find(x => x.role === 'manager');
+  return (await o.post('/api/supplier/login', { code: 'HOSHI', staffId: wie.id, pin: '1234' })).body.token;
+};
 async function rijd(ref) {
   assert.equal((await bz('neem', ref)).status, 200);
   assert.equal((await bz('pakcheck', ref)).status, 200);
@@ -35,28 +39,32 @@ async function rijd(ref) {
 test('een aangenomen rit gaat terug zolang hij niet weg is, en is dan weer vrij', async () => {
   const lid = await o.lid(), ref = await levering(lid);
   await bz('neem', ref); await bz('pakcheck', ref);
-  assert.equal((await bz('teruggeef', ref)).body.ok, true);
-  assert.equal((await bz('teruggeef', ref)).body.herhaald, true);
+  assert.equal((await bz('/api/supplier/bezorg/teruggeef', ref)).body.ok, true);
+  assert.equal((await bz('/api/supplier/bezorg/teruggeef', ref)).body.herhaald, true);
   assert.equal(aantal(await o.zaakPost(), new RegExp(ref + ' heeft weer een bezorger nodig')), 1);
   let order = (await volg(lid, ref)).order;
   assert.equal(order.bezorger, undefined); assert.ok(order.inpak, 'de tas blijft ingepakt');
   assert.equal((await bz('neem', ref, null, o.MGR)).status, 200, 'een ander kan hem nemen');
-  assert.equal((await bz('teruggeef', ref)).status, 403, 'andermans rit geef je niet terug');
+  assert.equal((await bz('/api/supplier/bezorg/teruggeef', ref)).status, 403, 'andermans rit geef je niet terug');
   await bz('pakcheck', ref, null, o.MGR); await bz('status', ref, { status: 'onderweg' }, o.MGR);
-  assert.equal((await bz('teruggeef', ref, null, o.MGR)).body.code, 'al-vertrokken');
+  assert.equal((await bz('/api/supplier/bezorg/teruggeef', ref, null, o.MGR)).body.code, 'al-vertrokken');
 });
 
 test('niemand thuis: opnieuw bezorgen loopt door tot bezorgd', async () => {
   const lid = await o.lid(), ref = await levering(lid);
-  assert.equal((await bz('niet-thuis', ref)).status, 409, 'niet voor vertrek');
+  assert.equal((await bz('/api/supplier/bezorg/niet-thuis', ref)).status, 409, 'niet voor vertrek');
   await rijd(ref);
-  assert.equal((await bz('niet-thuis', ref, { notitie: 'Bel deed het niet' })).body.status, 'niet thuis');
-  assert.equal((await bz('niet-thuis', ref)).body.herhaald, true);
+  const vreemd = await andereZaak();
+  for (const pad of ['/api/supplier/bezorg/niet-thuis', '/api/supplier/bezorg/niet-thuis/besluit', '/api/supplier/bezorg/teruggeef'])
+    assert.equal((await bz(pad, ref, { besluit: 'opnieuw' }, vreemd)).status, 404, pad + ': niet van deze zaak');
+  assert.equal((await volg(lid, ref)).order.status, 'onderweg');
+  assert.equal((await bz('/api/supplier/bezorg/niet-thuis', ref, { notitie: 'Bel deed het niet' })).body.status, 'niet thuis');
+  assert.equal((await bz('/api/supplier/bezorg/niet-thuis', ref)).body.herhaald, true);
   assert.equal(aantal(await o.gastPost(lid), /deed niemand open/), 1);
   assert.equal((await bz('status', ref, { status: 'bezorgd' })).body.code, 'besluit-nodig');
   assert.match(JSON.stringify(await volg(lid, ref)), /deed niemand open/);
-  assert.equal((await bz('niet-thuis/besluit', ref, { besluit: 'opnieuw' })).body.status, 'klaar');
-  assert.equal((await bz('niet-thuis/besluit', ref, { besluit: 'opnieuw' })).body.herhaald, true);
+  assert.equal((await bz('/api/supplier/bezorg/niet-thuis/besluit', ref, { besluit: 'opnieuw' })).body.status, 'klaar');
+  assert.equal((await bz('/api/supplier/bezorg/niet-thuis/besluit', ref, { besluit: 'opnieuw' })).body.herhaald, true);
   assert.equal(aantal(await o.gastPost(lid), /opnieuw bezorgd/), 1);
   await rijd(ref);
   assert.equal((await bz('status', ref, { status: 'bezorgd' })).status, 200);
@@ -64,10 +72,10 @@ test('niemand thuis: opnieuw bezorgen loopt door tot bezorgd', async () => {
 
 test('niemand thuis: terug naar de zaak, met geld terug of met een reden waarom niet', async () => {
   const lid = await o.lid(), a = await levering(lid), b = await levering(lid);
-  for (const ref of [a, b]) { await rijd(ref); await bz('niet-thuis', ref); }
-  assert.equal((await bz('niet-thuis/besluit', a, { besluit: 'retour', reden: 'x' })).status, 403, 'een medewerker houdt geen geld in');
-  assert.equal((await bz('niet-thuis/besluit', a, { besluit: 'retour' }, o.MGR)).status, 400, 'niet zonder reden');
-  assert.equal((await bz('niet-thuis/besluit', a, { besluit: 'retour', reden: 'Drie keer gebeld' }, o.MGR)).body.status, 'retour');
+  for (const ref of [a, b]) { await rijd(ref); await bz('/api/supplier/bezorg/niet-thuis', ref); }
+  assert.equal((await bz('/api/supplier/bezorg/niet-thuis/besluit', a, { besluit: 'retour', reden: 'x' })).status, 403, 'een medewerker houdt geen geld in');
+  assert.equal((await bz('/api/supplier/bezorg/niet-thuis/besluit', a, { besluit: 'retour' }, o.MGR)).status, 400, 'niet zonder reden');
+  assert.equal((await bz('/api/supplier/bezorg/niet-thuis/besluit', a, { besluit: 'retour', reden: 'Drie keer gebeld' }, o.MGR)).body.status, 'retour');
   assert.equal(aantal(await o.gastPost(lid), /geen geld terug: Drie keer gebeld/), 1);
   assert.equal((await volg(lid, a)).order.geo, null, 'het bezorgpunt gaat weg');
   assert.equal((await o.post('/api/supplier/refund', { ref: b }, o.MGR)).status, 200);
@@ -125,7 +133,7 @@ test('RTG Eten: geen geld terug kan alleen met een reden die de gast leest', asy
 
 test('een besluit dat uitblijft: de zaak hoort het na een dag nog een keer', async () => {
   const lid = await o.lid(), ref = await levering(lid);
-  await rijd(ref); await bz('niet-thuis', ref);
+  await rijd(ref); await bz('/api/supplier/bezorg/niet-thuis', ref);
   await o.herstart({ RTG_KLOK: '+2d' });
   await bz('overzicht', ref); await bz('overzicht', ref);
   assert.equal(aantal(await o.zaakPost(), new RegExp('wacht op uw besluit.*' + ref)), 1);

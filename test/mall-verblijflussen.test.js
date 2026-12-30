@@ -9,7 +9,7 @@ const { startServer, stop, maakBetaaldRtgTestaccount } = require('./helper');
 
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-verblijflus-'));
 const env = { SMTP_URL: '', RTG_AI_UIT: '1', RTG_DEMO: '1', RTG_DATA_DIR: TMP };
-let srv, gast, host, derde, hotel, kamers;
+let srv, gast, host, derde, hotel, kamers, zaakHuis, zaakRef;
 const dag = n => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
 const api = async (pad, body, token) => {
   const r = await fetch(srv.base + pad, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: JSON.stringify(body || {}) });
@@ -91,6 +91,26 @@ test('Thuis: annuleert de gast, dan hoort de verhuurder dat; niets belooft een b
   assert.equal(tel(await post(host), /heeft geannuleerd/), 1);
 });
 
+test('Thuis via de zaak: de manager zegt af en rondt af, een medewerker of een andere zaak niet', async () => {
+  const ploeg = (await goed('/api/supplier/roster', { code: 'HOSHI' })).staff.find(x => x.role !== 'manager');
+  const mens = (await goed('/api/supplier/login', { code: 'HOSHI', staffId: ploeg.id, pin: '5678' })).token;
+  const wie = (await goed('/api/supplier/roster', { code: 'KIKUNOI' })).staff.find(x => x.role === 'manager');
+  const vreemd = (await goed('/api/supplier/login', { code: 'KIKUNOI', staffId: wie.id, pin: '1234' })).token;
+  zaakHuis = (await goed('/api/supplier/thuis/huis', { huis: { titel: 'Zaakhuis', plaats: 'Haarlem', type: 'appartement', prijs: 120, maxGasten: 2, instant: true } }, hotel)).huis.id;
+  const b = (await boekHuis(zaakHuis, 40, 42)).body.boeking, kort = { ref: b.ref, reden: 'De verwarming is stuk' };
+  const af = (body, t = hotel) => api('/api/supplier/thuis/annuleer', body, t);
+  assert.equal((await af(kort, mens)).status, 403); assert.equal((await af(kort, vreemd)).status, 404);
+  assert.equal((await af({ ref: b.ref })).status, 400, 'zonder reden niet');
+  assert.equal((await af(kort)).body.boeking.status, 'geannuleerd');
+  assert.equal((await af(kort)).body.herhaald, true);
+  assert.equal(tel(await post(gast), /De verwarming is stuk/), 1, 'de gast leest de reden, een keer');
+  assert.equal((await boekHuis(zaakHuis, 40, 42, derde)).status, 200, 'de dagen zijn weer vrij');
+  zaakRef = (await boekHuis(zaakHuis, 2, 4)).body.boeking.ref;
+  const rond = t => api('/api/supplier/thuis/rondaf', { ref: zaakRef }, t);
+  assert.equal((await rond(hotel)).status, 409, 'nog niet voorbij');
+  assert.equal((await rond(mens)).status, 403); assert.equal((await rond(vreemd)).status, 404);
+});
+
 test('niemand antwoordt: na een week vervalt de aanvraag, een keer gemeld, en is alles weer vrij', async () => {
   const id = await huis('Boothuis', false), open = (await boekHuis(id, 80, 82)).body.boeking;
   const kort = (await boekHuis(await huis('Schuur', true), 2, 4)).body.boeking;
@@ -109,4 +129,8 @@ test('niemand antwoordt: na een week vervalt de aanvraag, een keer gemeld, en is
   await goed('/api/thuis/host/rondaf', { ref: kort.ref }, host);
   assert.equal((await goed('/api/thuis/host/rondaf', { ref: kort.ref }, host)).herhaald, true);
   assert.equal((await th()).reizen.find(x => x.ref === kort.ref).status, 'uitgecheckt');
+  // en de zaak doet hetzelfde aan haar eigen deur
+  assert.equal((await goed('/api/supplier/thuis/rondaf', { ref: zaakRef }, hotel)).herhaald, undefined);
+  assert.equal((await goed('/api/supplier/thuis/rondaf', { ref: zaakRef }, hotel)).herhaald, true);
+  assert.equal((await th()).reizen.find(x => x.ref === zaakRef).status, 'uitgecheckt');
 });

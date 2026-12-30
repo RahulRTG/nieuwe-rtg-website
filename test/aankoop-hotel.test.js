@@ -173,3 +173,22 @@ test('reageert niemand, dan vervalt de aanvraag en hoort iedereen het een keer',
   assert.equal((await o.lidPost(werker.token)).filter(x => /Er kwam geen akkoord/.test(x)).length, 1);
   assert.equal((await o.zaakPost(baas)).filter(x => /Niemand besliste op tijd/.test(x)).length, 1);
 });
+
+test('het hotel legt uit waarom de factuur klopt: een antwoord, een keer, en alleen door de verkoper', async () => {
+  hotel = await o.manager('HOSHI');   // de klok staat sinds de vorige toets vijftien dagen verder
+  const id = (await boek(werker, 15)).body.verblijf.id, zelf = { soort: 'verblijf', id };
+  const antwoord = (tekst, wie) => post('supplier/aankoop/antwoord', { ...zelf, antwoord: tekst }, wie);
+  assert.equal((await besluit(id, true, baas)).status, 200);
+  assert.equal((await antwoord('Alles klopt', hotel)).status, 404, 'er is nog geen vraag');
+  assert.equal((await post('supplier/verblijf/beslis', { id, actie: 'bevestig' }, hotel)).status, 200);
+  assert.equal((await post('supplier/verblijf/checkin', { id }, hotel)).status, 200);
+  assert.equal((await post('supplier/verblijf/checkout', { id }, hotel)).status, 200);
+  assert.equal((await post('supplier/aankoop/bezwaar', { ...zelf, reden: 'Het ontbijt staat er dubbel op' }, baas)).status, 200);
+  assert.equal((await antwoord('ok', hotel)).status, 400, 'een antwoord zonder inhoud');
+  assert.equal((await antwoord('Wij vinden van niet', baas)).status, 404, 'het bedrijf antwoordt niet op zijn eigen vraag');
+  assert.equal((await antwoord('Twee ontbijten, voor twee dagen', hotel)).body.ok, true);
+  assert.equal((await antwoord('Iets anders', hotel)).body.herhaald, true);
+  const rij = (await o.overzicht(baas)).besteld.find(x => x.id === id).factuur.bezwaar;
+  assert.deepEqual([rij.status, rij.antwoord], ['uitgelegd', 'Twee ontbijten, voor twee dagen'], 'het tweede antwoord schrijft niets over');
+  assert.equal((await o.zaakPost(baas)).filter(x => /Antwoord op uw vraag over factuur/.test(x)).length, 1);
+});

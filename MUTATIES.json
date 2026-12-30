@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-12-30T05:39:55.056Z",
-    "commit": "03ccea522",
+    "op": "2026-12-30T10:14:17.176Z",
+    "commit": "18968d92e",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
-    "node": "v24.24.0"
+    "node": "v22.24.0"
   },
   "uitleg": "Per toetsbestand: kan hij zakken? Pure toetsen krijgen een bronmutatie in de module die ze laden; servertoetsen krijgen de liegpoort (RTG_LIEG). scherp = de deuren bleven open, dus hij zakte op de INHOUD en niet op de inlog.",
   "grens": "een toets die zakt is bewezen GEVOELIG, niet bewezen GOED -- hij kan op de verkeerde reden zakken. Een toets die groen blijft is niet bewezen waardeloos: de operatoren zijn mechanisch en er zijn fouten die ze niet maken.",
@@ -42,6 +42,29 @@
       "soort": "puur",
       "staat": "geen bronmutatie mogelijk",
       "reden": "HTML-contract; data-ds-schermtype taak hernoemen laat de toets zakken"
+    },
+    "aankoop-eten.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/aankoop/factuur.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 4,
+      "geprobeerd": 1
+    },
+    "aankoop-hotel.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/aankoop/factuur.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 2,
+      "geprobeerd": 1
+    },
+    "aankoop-schermen.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 4,
+      "scherp": "gezakt"
     },
     "aanmeldbesluit.test.js": {
       "soort": "server",
@@ -1867,6 +1890,13 @@
       "gezakt": 18,
       "scherp": "gezakt"
     },
+    "assistent-wereld.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 5,
+      "scherp": "gezakt"
+    },
     "ast-grens.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -3369,6 +3399,21 @@
       "module": "server/kern/identiteit/bezitsbewijs.js",
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 16,
+      "geprobeerd": 1
+    },
+    "bezorg-mislukt.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 4,
+      "scherp": "gezakt"
+    },
+    "bezorg-mislukt.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/horeca/nietthuis.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 4,
       "geprobeerd": 1
     },
     "bezorg.test.js": {
@@ -7201,6 +7246,14 @@
       "gezakt": 1,
       "scherp": "gezakt"
     },
+    "eten-klacht.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/routes/supplier/eten-lus.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
     "eten-kortingscode-routes.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -7223,6 +7276,29 @@
       "operator": "===->!==#0",
       "gezakt": 1,
       "geprobeerd": 1
+    },
+    "eten-lus.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 3,
+      "scherp": "gezakt"
+    },
+    "eten-lus.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/eten/stoppen.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
+    "eten-stoppen.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/eten/stoppen.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 2,
+      "geprobeerd": 8
     },
     "eten-uitgaan-voorzijde.test.js": {
       "soort": "puur",
@@ -9712,6 +9788,20 @@
       "gezakt": 5,
       "scherp": "gezakt"
     },
+    "groepen-lus.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "groepen-lus.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 6,
+      "scherp": "gezakt"
+    },
     "groepvorm.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -11599,6 +11689,20 @@
       "gezakt": 1,
       "scherp": "gezakt"
     },
+    "kansen-lus.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "kansen-lus.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 2,
+      "scherp": "gezakt"
+    },
     "kantoor-eerste-account.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -12178,6 +12282,13 @@
       "staat": "gezakt",
       "operator": "liegpoort /api/",
       "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "klok-herstel.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 4,
       "scherp": "gezakt"
     },
     "klok.test.js": {
@@ -13211,6 +13322,13 @@
       "gezakt": 11,
       "scherp": "gezakt"
     },
+    "lidmaatschap-lus.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 3,
+      "scherp": "gezakt"
+    },
     "lidmaatschap.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -13704,6 +13822,20 @@
       "gezakt": 1,
       "geprobeerd": 1
     },
+    "loon-uren.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "loonrun-lus.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 4,
+      "scherp": "gezakt"
+    },
     "loonstrook-portaal.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -13939,6 +14071,105 @@
       "gezakt": 5,
       "geprobeerd": 1
     },
+    "lus-achttien.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "lus-achttien.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 5,
+      "scherp": "gezakt"
+    },
+    "lus-foundationmeldingen.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "lus-foundationmeldingen.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 6,
+      "scherp": "gezakt"
+    },
+    "lus-giftplan.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "lus-giftplan.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/rtfos/gift-periodiek-kantoor.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 3,
+      "geprobeerd": 1
+    },
+    "lus-hulp.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "lus-hulp.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "lus-klacht.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "lus-klacht.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 2,
+      "scherp": "gezakt"
+    },
+    "lus-moderatie.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "lus-moderatie.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 8,
+      "scherp": "gezakt"
+    },
+    "lus-opvang.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "lus-opvang.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 4,
+      "scherp": "gezakt"
+    },
     "lus-terugweg.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -13946,6 +14177,20 @@
       "operator": "route-doel-weg#0",
       "gezakt": 1,
       "geprobeerd": 45
+    },
+    "lus-vrijwilliger.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "lus-vrijwilliger.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 4,
+      "scherp": "gezakt"
     },
     "lusproef.test.js": {
       "soort": "puur",
@@ -14437,6 +14682,13 @@
       "gezakt": 5,
       "geprobeerd": 1
     },
+    "mall-aanvraagseinen.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 3,
+      "scherp": "gezakt"
+    },
     "mall-bestellingen.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -14479,6 +14731,13 @@
       "gezakt": 13,
       "scherp": "gezakt"
     },
+    "mall-inkooplus.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 7,
+      "scherp": "gezakt"
+    },
     "mall-kaart.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -14500,11 +14759,25 @@
       "gezakt": 4,
       "scherp": "gezakt"
     },
+    "mall-retourlus.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 6,
+      "scherp": "gezakt"
+    },
     "mall-supplieros.test.js": {
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
       "gezakt": 9,
+      "scherp": "gezakt"
+    },
+    "mall-verblijflussen.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 7,
       "scherp": "gezakt"
     },
     "mall-vestigingen.test.js": {
@@ -14528,11 +14801,25 @@
       "gezakt": 9,
       "scherp": "gezakt"
     },
+    "mall-winkelorders.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 5,
+      "scherp": "gezakt"
+    },
     "mall.test.js": {
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
       "gezakt": 8,
+      "scherp": "gezakt"
+    },
+    "mallverblijf-lussen.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 7,
       "scherp": "gezakt"
     },
     "malwarescan-dicht.test.js": {
@@ -15232,12 +15519,27 @@
       "gezakt": 2,
       "geprobeerd": 4
     },
+    "melding-zaak.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
     "meldingen-isolatie.test.js": {
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
       "gezakt": 1,
       "scherp": "gezakt"
+    },
+    "meldingsdoel.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/lib/meldingsdoel.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 2,
+      "geprobeerd": 1
     },
     "member-call-text.test.js": {
       "soort": "server",
@@ -18907,6 +19209,20 @@
       "gezakt": 1,
       "geprobeerd": 1
     },
+    "podium-lus.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "podium-lus.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 7,
+      "scherp": "gezakt"
+    },
     "podium.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -20239,6 +20555,13 @@
       "gezakt": 10,
       "scherp": "gezakt"
     },
+    "reis-lidlus.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 3,
+      "scherp": "gezakt"
+    },
     "reis-overstap.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -21195,6 +21518,20 @@
       "module": "public/apps/rit-momenten.js",
       "operator": "browser-export-weg#0",
       "geprobeerd": 1
+    },
+    "ritlus.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "ritlus.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 9,
+      "scherp": "gezakt"
     },
     "ritmigratie.test.js": {
       "soort": "puur",
@@ -22601,6 +22938,20 @@
       "gezakt": 1,
       "scherp": "gezakt"
     },
+    "salon-reactie-lus.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "salon-reactie-lus.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 4,
+      "scherp": "gezakt"
+    },
     "salon-verplicht.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -22622,6 +22973,14 @@
       "operator": "liegpoort /api/",
       "gezakt": 6,
       "scherp": "gezakt"
+    },
+    "salonpromo-weg.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/salonpromo.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 4,
+      "geprobeerd": 1
     },
     "salonviraal.test.js": {
       "soort": "puur",
@@ -24085,6 +24444,20 @@
       "gezakt": 1,
       "scherp": "gezakt"
     },
+    "slotannulering.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "slotannulering.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 3,
+      "scherp": "gezakt"
+    },
     "slotsuite.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -24249,6 +24622,13 @@
         "sourceSha256": "59a85757e573f30f2e7817f11518b25e1178e8c54faf2099cb6a2024fa87ad69",
         "testSha256": "9459bb80d000862a4a6a3e096e24aa10e2e3767c12a817f4c7d2d2098bfe02ef"
       }
+    },
+    "sollicitatie-lus.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 3,
+      "scherp": "gezakt"
     },
     "sonde-bewaking.test.js": {
       "soort": "server",
@@ -26050,6 +26430,20 @@
       "gezakt": 1,
       "scherp": "gezakt"
     },
+    "tafel-lus.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "tafel-lus.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 8,
+      "scherp": "gezakt"
+    },
     "tafeldek.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -27218,6 +27612,20 @@
     "txledger.pg.test.js": {
       "soort": "puur",
       "staat": "geen module gevonden"
+    },
+    "uit-dienst-lus.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "uit-dienst.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 2,
+      "scherp": "gezakt"
     },
     "uitbetaalgrendel.test.js": {
       "soort": "puur",
@@ -28513,6 +28921,21 @@
       "gezakt": 5,
       "scherp": "gezakt"
     },
+    "vrachtlus.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "vrachtlus.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/vracht-ontvanger.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 3,
+      "geprobeerd": 1
+    },
     "vrienden-blok.e2e.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -29370,6 +29793,23 @@
         "sourceSha256": "e713b3cae00393b18af52f922f969182985c6f7edfba6fb24912ea59932a246a",
         "testSha256": "0d4d989a0121219c611ea458628c40c40b57f572bfdea73251db42a1c54f50ed"
       }
+    },
+    "werk-lidmaatschap-lus.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 2,
+      "scherp": "gezakt"
+    },
+    "werk-melding.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "gezakt": 1,
+      "traag": true,
+      "reden": "kwam er niet uit binnen het gewone budget van 90s maar wel binnen 360s: deze toets is TRAAG, hij lekt niets",
+      "module": "server/bedrijf/taak.js",
+      "operator": "voorwaarde-omkeren#0",
+      "geprobeerd": 1
     },
     "werk-overdracht-account.test.js": {
       "soort": "puur",
@@ -30979,6 +31419,13 @@
       "gezakt": 1,
       "geprobeerd": 1
     },
+    "zaakcontract-lus.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 3,
+      "scherp": "gezakt"
+    },
     "zaakdoos-kloon.test.js": {
       "soort": "server",
       "staat": "al rood",
@@ -31154,6 +31601,13 @@
       "staat": "gezakt",
       "operator": "liegpoort /api/",
       "gezakt": 14,
+      "scherp": "gezakt"
+    },
+    "zakenrit-factuur.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 2,
       "scherp": "gezakt"
     },
     "zandbak.test.js": {

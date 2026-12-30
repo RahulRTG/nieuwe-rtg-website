@@ -151,8 +151,10 @@ test('een vrij woord bederft geen gedeeld overzicht', () => {
   assert.deepEqual(weefsel.werkKaart().map(w => [w.wijk, w.vacatures, w.functies[WOORD]]), [[WOORD, 2, 2]]);
 
   const rit = { organisatie: 'PROEF', gemaakt: at, status: 'klaar', prijs: 900, km: 4, van: {}, naar: {}, kostenplaats: WOORD, medewerkerNaam: WOORD };
-  const zakelijk = kern('mobiliteit/zakelijk')({ schoon: (t, n) => String(t).slice(0, n), nu: () => at, findSupplier: () => null,
-    co2Van: () => ({ gram: 1 }), opslag: { bak: () => [rit, rit] } }).zakelijkOverzicht('PROEF');
+  // sinds de zakenritfactuur leest dit overzicht de stand van de factuur uit het buurdeel, zoals in mobiliteit/index.js
+  const mob = { schoon: (t, n) => String(t).slice(0, n), nu: () => at, findSupplier: () => null,
+    co2Van: () => ({ gram: 1 }), opslag: { bak: () => [rit, rit] } };
+  const zakelijk = kern('mobiliteit/zakelijk')(Object.assign(mob, kern('mobiliteit/zakenfactuur')(mob))).zakelijkOverzicht('PROEF');
   assert.deepEqual([zakelijk.perKostenplaats.map(k => [k.kostenplaats, k.aantal]), zakelijk.perMedewerker.map(m => m.aantal)], [[[WOORD, 2]], [2]]);
 
   const stad = { projecten: [], vrijwilligers: [], bronnen: [], uitgaven: [], incidenten: [], partners: [], casussen: [1, 2].map(() => ({ stad: 's', soort: 'zorg', wijk: WOORD })) };

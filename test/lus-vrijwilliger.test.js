@@ -68,7 +68,21 @@ test('1. aanmelden zonder code, een keer, op codenaam; een mens van de stad hoor
   const id = a.dossier.id;
   await o('vrijwilliger/zet', { id, gedragscode: true }, coord.kantoor);
   await o('vrijwilliger/koppel', { id, projectId: project.id }, coord.kantoor);
-  await Promise.all([1, 2].map(() => o('vrijwilliger-mijn/uren', { id, uren: 3, datum: '2026-12-01' }, l.token)));
+  // eigen gegevens: alleen de eigenaar, en nooit de velden die de afdeling zet
+  const mijnZet = (body, token = l.token) => post('/api/rtfos/vrijwilliger-mijn/zet', body, token);
+  assert.equal((await mijnZet({ id, talen: ['Frans'] }, jong.token)).status, 404, 'een ander lid komt er niet in');
+  assert.equal((await mijnZet({ id, talen: ['Frans'] }, null)).status, 401);
+  assert.equal((await mijnZet({ id, vogGeldigTot: '2030-01-01' })).status, 403, 'zijn VOG zet hij niet zelf');
+  assert.equal((await mijnZet({ id, beschikbaar: ['nooit'] })).status, 400);
+  for (let i = 0; i < 2; i++) {
+    const z = await mijnZet({ id, talen: ['Frans'], beschikbaar: ['za', 'zo', 'za'], rijbewijs: true });
+    assert.equal(z.status, 200); assert.deepEqual(z.body.vrijwilliger.beschikbaar, ['za', 'zo']);
+  }
+  const eigen = (await o('vrijwilliger-mijn', {}, l.token)).dossiers[0].werk;
+  assert.deepEqual([eigen.talen, eigen.beschikbaar, eigen.rijbewijs, eigen.vogGeldigTot], [['Frans'], ['za', 'zo'], true, null], 'wat geweigerd is, staat er niet');
+  assert.equal((await post('/api/rtfos/vrijwilliger-mijn/uren', { id, uren: 3 }, jong.token)).status, 404);
+  assert.equal((await post('/api/rtfos/vrijwilliger-mijn/uren', { id, uren: 25 }, l.token)).status, 400);
+  await Promise.all([1, 2].map(() => ok('/api/rtfos/vrijwilliger-mijn/uren', { id, uren: 3, datum: '2026-12-01' }, l.token)));
   let v = (await o('vrijwilligers', { stad }, coord.kantoor)).vrijwilligers.find(x => x.id === id);
   assert.equal(v.gemeldeUren.length, 1, 'dubbele klik is een melding');
   assert.equal((await post('/api/rtfos/vrijwilliger/uren-weiger', { id, meldingId: v.gemeldeUren[0].id }, coord.kantoor)).status, 400);
@@ -102,7 +116,10 @@ test('3. wie alleen een code heeft kan ook stoppen', async () => {
   await o('vrijwilliger/zet', { id: v.id, status: 'actief' });
   const code = (await o('vrijwilliger/code', { id: v.id })).code;
   const voor = (await post_(coord, 'Een vrijwilliger stopt')).length;
-  for (let i = 0; i < 2; i++) await o('portaal/vrijwilliger/stop', { code }, l.token);
+  assert.equal((await post('/api/rtfos/portaal/vrijwilliger/stop', { code: 'RTF-BESTAAT-NIET' }, l.token)).status, 404);
+  assert.equal((await post('/api/rtfos/portaal/vrijwilliger/stop', { code })).status, 401, 'zonder account geen portaal');
+  assert.equal((await post_(coord, 'Een vrijwilliger stopt')).length, voor, 'een mislukte poging meldt niets');
+  for (let i = 0; i < 2; i++) await ok('/api/rtfos/portaal/vrijwilliger/stop', { code }, l.token);
   assert.equal((await post_(coord, 'Een vrijwilliger stopt')).length, voor + 1);
   assert.equal((await post('/api/rtfos/portaal/vrijwilliger', { code }, l.token)).status, 403);
 });

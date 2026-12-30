@@ -71,8 +71,8 @@ const DOEL = path.join(WORTEL, 'RITMIGRATIE.json');
    een reden, en scripts/ritmigratie.js controleert alleen dat de plek nog
    bestaat -- niet dat het oordeel klopt. */
 const LEZERS = {
-  'server/kern/mall/bestelbronnen.js': { soort: 'stand',
-    wat: 'toont de ritten van een lid in het overzicht van wat er loopt, met status en betaald; schrijft niets',
+  'server/kern/mall/bestellingen.js': { soort: 'stand',
+    wat: 'geeft ./bestelbronnen.js de ritten van een lid in het overzicht van wat er loopt, met status en betaald; schrijft niets',
     naOmzetting: 'leest de opdracht van het lid zoals het scherm Rit dat doet' },
   'server/kern/lidacties/ritten.js': { soort: 'schrijver',
     wat: 'maakt de rit (unshift), geeft bestaande referenties door aan de pure botsingscontrole en zoekt hem terug om te betalen',
@@ -84,8 +84,8 @@ const LEZERS = {
   'server/kern/mobiliteit/opslag.js': { soort: 'stand',
     wat: 'kijkt of de app-rit achter een opdracht na een half uur nog onbetaald is, zodat hij van het bord verdwijnt',
     naOmzetting: 'leest de betaalstand van de opdracht zelf' },
-  'server/kern/slotannulering.js': { soort: 'stand',
-    wat: 'zoekt de transferrit bij een geannuleerd kaartje, geeft hem terug en zet hem op geweigerd',
+  'server/routes/supplier/tickets-dicht.js': { soort: 'stand',
+    wat: 'laat kern/slotannulering.js de transferrit bij een geannuleerd kaartje zoeken, die geeft hem terug en zet hem op geweigerd',
     naOmzetting: 'de opdracht krijgt de stand al via de appbrug; de rit-rij vervalt mee' },
   'server/kern/live.js': { soort: 'stand',
     wat: 'de lopende rit van een lid: status, chauffeur, voertuig, betaald',

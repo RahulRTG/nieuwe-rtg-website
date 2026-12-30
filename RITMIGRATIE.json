@@ -70,9 +70,9 @@
         "naOmzetting": "na het besluit: de opdracht draagt dit rijker (tien standen, uitzonderingen). Nu niet -- een lid met een bestemmingsloze rit zou zijn taxi niet meer zien staan"
       },
       {
-        "bestand": "server/kern/mall/bestelbronnen.js",
+        "bestand": "server/kern/mall/bestellingen.js",
         "treffers": 1,
-        "wat": "toont de ritten van een lid in het overzicht van wat er loopt, met status en betaald; schrijft niets",
+        "wat": "geeft ./bestelbronnen.js de ritten van een lid in het overzicht van wat er loopt, met status en betaald; schrijft niets",
         "naOmzetting": "leest de opdracht van het lid zoals het scherm Rit dat doet"
       },
       {
@@ -82,16 +82,16 @@
         "naOmzetting": "leest de betaalstand van de opdracht zelf"
       },
       {
-        "bestand": "server/kern/slotannulering.js",
-        "treffers": 1,
-        "wat": "zoekt de transferrit bij een geannuleerd kaartje, geeft hem terug en zet hem op geweigerd",
-        "naOmzetting": "de opdracht krijgt de stand al via de appbrug; de rit-rij vervalt mee"
-      },
-      {
         "bestand": "server/kern/vervoer.js",
         "treffers": 1,
         "wat": "de actieve ritten van een vervoerder, op vier standen",
         "naOmzetting": "na het besluit; let op de standvertaling in kern/mobiliteit/appbrug.js"
+      },
+      {
+        "bestand": "server/routes/supplier/tickets-dicht.js",
+        "treffers": 1,
+        "wat": "laat kern/slotannulering.js de transferrit bij een geannuleerd kaartje zoeken, die geeft hem terug en zet hem op geweigerd",
+        "naOmzetting": "de opdracht krijgt de stand al via de appbrug; de rit-rij vervalt mee"
       },
       {
         "bestand": "server/routes/supplier/vervoer.js",

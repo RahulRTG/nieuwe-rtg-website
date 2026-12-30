@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-30T14:57:59.506Z",
-    "commit": "b9754ddb7",
+    "op": "2026-12-30T15:39:17.053Z",
+    "commit": "40f8d4c25",
     "boomVuil": false,
-    "boomAnders": 0,
+    "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
     "node": "v26.15.1"
   },
@@ -2933,15 +2933,17 @@
       "geprobeerd": 1
     },
     "bestanden-drop-close-ui.test.js": {
-      "soort": "puur",
-      "staat": "geen module gevonden",
-      "meting": {
-        "commit": "61b5163bb2baf63096cf5be01a99c3c1d44d9020",
-        "node": "v26.15.1",
-        "register": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/MUTATIES.json",
-        "registerSha256": "305445bf7604659b81e4b40201f52ff0c10222284186fac9b5ae621cdaf696d5",
-        "log": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/meting.log",
-        "logSha256": "d07cec654c5bd683627af60e054a4a8f285f3921961c866f57354bb5b01629bf",
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/apps/mijn-relaties.html",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-contracten-40f8d4c25/bestanden-drop-close-ui.test.js.evidence.json",
+        "sha256": "ad7174196e8af1886cf20de5f87beac6ab14a7b245dd5326e44f6e82465a6a7f",
+        "commit": "40f8d4c252e25123512b719d0c1da7cece384f08",
+        "sourceSha256": "5691e5984d090a4b3fe6eea915e84b46b8217a6eecd44844c5805920bda2c35d",
         "testSha256": "64e0cc35ecab709c9b76274a64869be2dfa7a871428622a50293b37136dcc9d2"
       }
     },
@@ -6168,17 +6170,18 @@
       "scherp": "gezakt"
     },
     "dagkamer-ds.test.js": {
-      "soort": "puur",
-      "staat": "al rood",
-      "gezakteZonderMutatie": 1,
-      "meting": {
-        "commit": "61b5163bb2baf63096cf5be01a99c3c1d44d9020",
-        "node": "v26.15.1",
-        "register": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/MUTATIES.json",
-        "registerSha256": "305445bf7604659b81e4b40201f52ff0c10222284186fac9b5ae621cdaf696d5",
-        "log": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/meting.log",
-        "logSha256": "d07cec654c5bd683627af60e054a4a8f285f3921961c866f57354bb5b01629bf",
-        "testSha256": "7d8762069c430eccd9c735a5134b5e68d0ed08d1e96eeea92c58f3739fa6a4c2"
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/apps/notities/app/app-02.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-contracten-40f8d4c25/dagkamer-ds.test.js.evidence.json",
+        "sha256": "10f3d37f52c3af8ceb873704b17008a483f4930558cfb2512318b4654f85488d",
+        "commit": "40f8d4c252e25123512b719d0c1da7cece384f08",
+        "sourceSha256": "e623becb07129c35f1cb38419198591828d3bcbeb3be7133191ba6f9c9c68cf6",
+        "testSha256": "95a0a63d14ff5bac4c6a605afdc58b1dd4c73d53ad9a4516ea6ffcd1fe7dd71f"
       }
     },
     "dagplan.test.js": {
@@ -7101,6 +7104,23 @@
       "operator": "!==->===#0",
       "gezakt": 1,
       "geprobeerd": 2
+    },
+    "edge-reis-uitvoering.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/shared/edge/reis-uitvoering.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 6,
+      "geprobeerd": 1,
+      "meting": {
+        "commit": "61b5163bb2baf63096cf5be01a99c3c1d44d9020",
+        "node": "v26.15.1",
+        "register": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/MUTATIES.json",
+        "registerSha256": "305445bf7604659b81e4b40201f52ff0c10222284186fac9b5ae621cdaf696d5",
+        "log": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/meting.log",
+        "logSha256": "d07cec654c5bd683627af60e054a4a8f285f3921961c866f57354bb5b01629bf",
+        "testSha256": "c9f1cdabccb15b6b798ebe5136da75c2fa94b20cb6847bdb0941abc99965968d"
+      }
     },
     "edge-system.test.js": {
       "soort": "puur",
@@ -8174,6 +8194,21 @@
       "gezakt": 11,
       "geprobeerd": 2
     },
+    "festival-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/festival-ds.e2e.js.evidence.json",
+        "sha256": "4c44378c370b43fc1970a29262e9309c215fd3cae228ebc44cb1b4103c289a1a",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "4cacab8fbf15ed12b61290bc96a7105659feec96e6a06fe83a19af0ac3804546"
+      }
+    },
     "festival-gast.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -8466,6 +8501,51 @@
       "gezakt": 3,
       "scherp": "gezakt"
     },
+    "foundation-bestuur-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 3,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/foundation-bestuur-ds.e2e.js.evidence.json",
+        "sha256": "99b364bf1edc5ce2bd0f363b0aff9f26377752019b36bfd736aafa249d68f7fe",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "f6afed0b3b89f3a34a39a9c9b0eb95f16904c608bec153dd2b7e0b30be7dd8ac"
+      }
+    },
+    "foundation-bijdragen-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/foundation-bijdragen-ds.e2e.js.evidence.json",
+        "sha256": "036fc3ae0d570968bc954de8ac0e1703baa1936abaada9585d8fa4007df2a7b2",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "15264687e09aed3fe557eddb881640ee32f0bb804851e3e962f2b8a3d5bbf8b1"
+      }
+    },
+    "foundation-buurt-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/foundation-buurt-ds.e2e.js.evidence.json",
+        "sha256": "0eb12e2f56d6d9bc12053afe344da4444008f34d4c1b3078588ec7f51c8fbf15",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "fbe370bb88234df282323ff64f58e812c57efaa8e47c7e14060a66c0ffbb0e5e"
+      }
+    },
     "foundation-coach-ds.e2e.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -8485,6 +8565,36 @@
       "staat": "gezakt",
       "operator": "liegpoort /api/",
       "gezakt": 6
+    },
+    "foundation-contacten-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/foundation-contacten-ds.e2e.js.evidence.json",
+        "sha256": "ea28d24c34a38d6381dee0a847a593dd0f5ad1f69d0b7c29e849db1b62dafd7d",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "8efddd4dec2955a776bb122ea5119e588f1a5fa49b2922f68eb542619eb91251"
+      }
+    },
+    "foundation-dag-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 3,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/foundation-dag-ds.e2e.js.evidence.json",
+        "sha256": "6215c142e9bfc9d467df541d225a017993e617a9a54aa97e00ef0d0e37f6091e",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "95efc7a64b8ff6d6e7dee4ffb95dcb44b2107aa2205b1a712600824258136265"
+      }
     },
     "foundation-dossier.test.js": {
       "soort": "puur",
@@ -8514,6 +8624,36 @@
       "staat": "geen bronmutatie mogelijk",
       "reden": "tekstcontract; de Vandaag-belofte verwijderen laat de toets zakken"
     },
+    "foundation-gezin-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 3,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/foundation-gezin-ds.e2e.js.evidence.json",
+        "sha256": "a2b8bce05970d0f9efd78d314e315fbaf96a1550da40a1e4fab1c2c7d115c88a",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "38b6b0b2b6b62d5a19483b7b38b66e64874da162dfbc15c9b2a61e65f267c10a"
+      }
+    },
+    "foundation-gezinboek-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/foundation-gezinboek-ds.e2e.js.evidence.json",
+        "sha256": "1200e6dd036424d107bcf32842e969b857ad6ed97d605bac4d5e85efda73fc6e",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "0892e07ef04abbfe4c4bbd53e069e87a6963414582410f2b7cb9091b80d28164"
+      }
+    },
     "foundation-gezinstoken-productie.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -8526,10 +8666,70 @@
       "staat": "geen bronmutatie mogelijk",
       "reden": "tekstcontract; de Stap-voor-stap-belofte verwijderen laat de toets zakken"
     },
+    "foundation-home-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/foundation-home-ds.e2e.js.evidence.json",
+        "sha256": "1f35d02b42941cceaa32b458a425ef88a45cc5480f2121a78ca8dddd60f76547",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "790a7c016594f83dd7ce666d7675ffe37eb706572a0491f7087e058e3910a87e"
+      }
+    },
+    "foundation-huishouden-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 3,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/foundation-huishouden-ds.e2e.js.evidence.json",
+        "sha256": "ce8391d69e68a095b5e37b9e5db4bf5356c0903948648c56d358214b8488109c",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "282526d7902c04fbb3e8f1dc0fb968d820fdb1a1153b4da5276a61af8e50e963"
+      }
+    },
     "foundation-hulp-zorg.test.js": {
       "soort": "puur",
       "staat": "geen bronmutatie mogelijk",
       "reden": "tekstcontract; de meebewegende-hulpbelofte verwijderen laat de toets zakken"
+    },
+    "foundation-informatie-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/foundation-informatie-ds.e2e.js.evidence.json",
+        "sha256": "37c50c7429274467c6c941b9f562b40e77bf92d25d652261038fe448c2e5aa0b",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "f46c7817c5319c093c117b8ea581f5e18a34f77719d5908b58981ddc0925e82e"
+      }
+    },
+    "foundation-kansen-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 5,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/foundation-kansen-ds.e2e.js.evidence.json",
+        "sha256": "ce34bbd64d7b319738b39b32cccabcab65910c2c8655b38b302e4ef0f7fc888e",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "b8ffa57c1cbe23ae6fcca770670ff3b3bcfa5980de375296db3ee7afd834f86c"
+      }
     },
     "foundation-kind-ds.test.js": {
       "soort": "puur",
@@ -8546,6 +8746,36 @@
         "log": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/meting.log",
         "logSha256": "d07cec654c5bd683627af60e054a4a8f285f3921961c866f57354bb5b01629bf",
         "testSha256": "a5b9efae423d9ebaa3cd7fda0d9c1a7bdcb79e3e46de34dee7493359d66a44da"
+      }
+    },
+    "foundation-kring-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 4,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/foundation-kring-ds.e2e.js.evidence.json",
+        "sha256": "8f07148751b0f5978b890bd40a6dd810785debb8d6ae32564a8c5deda368cd7a",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "68ffc202b03baf8f601a7d67f87d4fd41374d1c73e7ed3a91f5a48d35e7fc10b"
+      }
+    },
+    "foundation-leren-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 4,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-herstel-61b5163bb/foundation-leren-ds.e2e.js.evidence.json",
+        "sha256": "2012199cd3a041933bfecdbcc67fd53b98820175d3d09574127a3ebea1afd881",
+        "commit": "61b5163bb2baf63096cf5be01a99c3c1d44d9020",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "fe487ecb267b5dadae35a13a05db0373d28c7f4c9517f905014c839fdf748a78"
       }
     },
     "foundation-leren-groei.test.js": {
@@ -8600,6 +8830,51 @@
       "gezakt": 4,
       "scherp": "gezakt"
     },
+    "foundation-leswerk-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/foundation-leswerk-ds.e2e.js.evidence.json",
+        "sha256": "8a67061e5a3f1fd3345560c80813fc1be6502f4127a8384ca0ca9edd95d12cfb",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "53b7b798355ca2532535d1cf4aa9afc7138ff2ada72cbbed79ff314c72ea7121"
+      }
+    },
+    "foundation-lezen-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 3,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/foundation-lezen-ds.e2e.js.evidence.json",
+        "sha256": "56c32a98e1e4aca675987724c68421d2da36a2863c16549ef0b4a1149fefe32d",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "0b0d29f235c21f85805c9d252cdf917a695a326574dfe30174a99280ce0f0b30"
+      }
+    },
+    "foundation-loopbaan-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 3,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-herstel-61b5163bb/foundation-loopbaan-ds.e2e.js.evidence.json",
+        "sha256": "1f37c0810aab213025fa069647a55df64a81c36b91aa3f23104460b8190b0e39",
+        "commit": "61b5163bb2baf63096cf5be01a99c3c1d44d9020",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "dbb21421af1904cc8d99a9f0553ef7746ce739f3b0a6c3feaf88f9a13dee64da"
+      }
+    },
     "foundation-markt.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -8611,6 +8886,36 @@
       "soort": "puur",
       "staat": "geen bronmutatie mogelijk",
       "reden": "tekstcontract; de welkom-belofte verwijderen laat de toets zakken"
+    },
+    "foundation-ontspanning-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/foundation-ontspanning-ds.e2e.js.evidence.json",
+        "sha256": "a03aabdc1307c90a4093a0ddb73ac86d1a7bd3337484821869c72dcd1cd92ad3",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "fcc3e1c7b9ec895fdcf8f326400020c6e5c8845d97055b679758681150e8dafb"
+      }
+    },
+    "foundation-organisatie-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 3,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/foundation-organisatie-ds.e2e.js.evidence.json",
+        "sha256": "933ea1f8011b433bc5dfd602205e5a8040eeb87ad1cc55103b6003f11e415181",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "788a0e8f768cd4721a91e5e9d4c4a108151780e39daddb03386036ca13f26168"
+      }
     },
     "foundation-persoonscodes.pg.test.js": {
       "soort": "puur",
@@ -8627,18 +8932,34 @@
       "gezakt": 13,
       "scherp": "gezakt"
     },
+    "foundation-persoonsportalen-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 3,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/foundation-persoonsportalen-ds.e2e.js.evidence.json",
+        "sha256": "525e7a58620a468d42ed065ae30a8ce50d338272d28f0baefeae598078724a4f",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "af23fe35226bf69e5fc8baef166a044b208b40a6b2111fa95da9d21c7260d173"
+      }
+    },
     "foundation-premium-ui.test.js": {
-      "soort": "puur",
-      "staat": "al rood",
-      "gezakteZonderMutatie": 1,
-      "meting": {
-        "commit": "61b5163bb2baf63096cf5be01a99c3c1d44d9020",
-        "node": "v26.15.1",
-        "register": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/MUTATIES.json",
-        "registerSha256": "305445bf7604659b81e4b40201f52ff0c10222284186fac9b5ae621cdaf696d5",
-        "log": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/meting.log",
-        "logSha256": "d07cec654c5bd683627af60e054a4a8f285f3921961c866f57354bb5b01629bf",
-        "testSha256": "16c75da8e6fa0bdc97d0553af759427fb43686bb461d0fa62ce3629145c39dd9"
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/apps/foundation/beroepen.html",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-contracten-40f8d4c25/foundation-premium-ui.test.js.evidence.json",
+        "sha256": "1b7af649622d8020d3bba7595d5a7f5e586b3968504c266564aaad1115cb7106",
+        "commit": "40f8d4c252e25123512b719d0c1da7cece384f08",
+        "sourceSha256": "5e10ce02aedbfc070990fc8b2a1d270acb4589631ed0789b0f45a85ddeef702d",
+        "testSha256": "d73b8b081f58c4e7282d2ec4668d86c10f4c9262cbcf18b149410d88303ef046"
       }
     },
     "foundation-productiepoort.test.js": {
@@ -8648,6 +8969,36 @@
       "operator": "true->false#0",
       "gezakt": 3,
       "geprobeerd": 1
+    },
+    "foundation-publiek-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/foundation-publiek-ds.e2e.js.evidence.json",
+        "sha256": "2a948d088c416ed363c2e3f49815f722c8a0fb786792b4c22617cfd990f4a950",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "59da04d35747d1a61ed24b53e42fd571b81e475b486c73eab273529e1cd9974b"
+      }
+    },
+    "foundation-registreren-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/foundation-registreren-ds.e2e.js.evidence.json",
+        "sha256": "fa1a9a6bb2313280810adaff87ba1bc6064dca95470fe6e9ad6a1408ad1bc711",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "b72bfee6113df84926b06d76c028c3a961af7ab8178b6a8b72513ae633097c3a"
+      }
     },
     "foundation-reisrem.test.js": {
       "soort": "server",
@@ -8663,6 +9014,21 @@
       "gezakt": 4,
       "scherp": "gezakt"
     },
+    "foundation-route-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 3,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/foundation-route-ds.e2e.js.evidence.json",
+        "sha256": "16a74b0618b16695e79a85774b460bafbdcf0688a37939b5d691b9ecbce88721",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "1a4f5f3a7d712fbe2d43473313ab0d32cc5ed6f9553dc54e26b04c2816058dd9"
+      }
+    },
     "foundation-samen-thuis.test.js": {
       "soort": "puur",
       "staat": "geen bronmutatie mogelijk",
@@ -8675,6 +9041,21 @@
       "operator": "browser-export-weg#0",
       "gezakt": 3,
       "geprobeerd": 1
+    },
+    "foundation-school-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 4,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/foundation-school-ds.e2e.js.evidence.json",
+        "sha256": "10dafad3ae8ed9335905cd5cad9f481c11c8d2c141472beaf57bb1440dc3e345",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "d7e6da9f6a4e57291055264f552190d597bc9ce16fa731f12fad635dfed36fa6"
+      }
     },
     "foundation-schoolbrug.test.js": {
       "soort": "gericht",
@@ -8691,6 +9072,36 @@
         "testSha256": "df103b38ad02fe52f15e1d9c41ffe0ff7fba64c0f47f716794b5e21d34b76469"
       }
     },
+    "foundation-spelen-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 3,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/foundation-spelen-ds.e2e.js.evidence.json",
+        "sha256": "4ed421047b8879006e6dc689f519d48805cb12b67e464519e1e0205b493292fe",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "76f23db60a17fe823b5f2d318f70a517a26ea2df1776f6c635d1ccc9c572ce98"
+      }
+    },
+    "foundation-spelwereld-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 7,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/foundation-spelwereld-ds.e2e.js.evidence.json",
+        "sha256": "6e065f918cdd48dfa4622858ab7a0db6c25fd3090a5ce3b07b3fbdf7e1b65cf3",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "31c9bdb0182ce80d72e291c971f7523f8493047dc94f7e94d6a4c14af6894ec6"
+      }
+    },
     "foundation-sw-cache.e2e.js": {
       "soort": "gericht",
       "staat": "gezakt",
@@ -8704,6 +9115,21 @@
         "commit": "4520ebf44571a9fae935272fdfa61e22f0530e1a",
         "sourceSha256": "774caf43786cf7ec6f59ce2df9e70c7c387fec257582c8e7e9c4cf75f490f587",
         "testSha256": "badba537e0938c6ea0c7ee9e940ccb73542cfe2c23e67957da1300d5c82796e0"
+      }
+    },
+    "foundation-uitvoering-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 4,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/foundation-uitvoering-ds.e2e.js.evidence.json",
+        "sha256": "28883997ae294ec6b2344e3ad7e3398b4d17dde8000da31d88272fab8ea38da8",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "dd8ba1d572976f4a87021cbc6d32f56659bc7fb89c0de3909fc703345c25368b"
       }
     },
     "foundation-veilig-vertrouwd.test.js": {
@@ -8731,17 +9157,18 @@
       "scherp": "gezakt"
     },
     "foundation-voorzijde.test.js": {
-      "soort": "puur",
-      "staat": "al rood",
-      "gezakteZonderMutatie": 1,
-      "meting": {
-        "commit": "61b5163bb2baf63096cf5be01a99c3c1d44d9020",
-        "node": "v26.15.1",
-        "register": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/MUTATIES.json",
-        "registerSha256": "305445bf7604659b81e4b40201f52ff0c10222284186fac9b5ae621cdaf696d5",
-        "log": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/meting.log",
-        "logSha256": "d07cec654c5bd683627af60e054a4a8f285f3921961c866f57354bb5b01629bf",
-        "testSha256": "9c2ddce9cde0e6b9f0df6cc65cabe0a64e809e86e621185886337b132c1826b8"
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/apps/foundation/index.html",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-contracten-40f8d4c25/foundation-voorzijde.test.js.evidence.json",
+        "sha256": "900861415879e970a70058bafadcbba9f05bf17bb0ebda54505b3a1ed284adfe",
+        "commit": "40f8d4c252e25123512b719d0c1da7cece384f08",
+        "sourceSha256": "595d7f2ed61a595fabbdb713fa9ebc8624df8d54b5d43282543a2011f5947965",
+        "testSha256": "7a0e9d7e36f3908c6e1e64d6ed5454fdccf3130cded36c0802f58f5fa6c62aae"
       }
     },
     "foundation-vrijgave.test.js": {
@@ -8751,6 +9178,66 @@
       "operator": "===->!==#0",
       "gezakt": 1,
       "geprobeerd": 2
+    },
+    "foundation-wensen-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 3,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/foundation-wensen-ds.e2e.js.evidence.json",
+        "sha256": "bf14c7fdaeb865bbc04a3dea294812c55c70388de9c5e2488c8be51e2711b9a4",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "e7098b86a8575c2e8eac667f131447724c64d413c1674b07202dd9da41cfd1c0"
+      }
+    },
+    "foundation-werkportalen-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/foundation-werkportalen-ds.e2e.js.evidence.json",
+        "sha256": "7193ac7e58d354a5831487b48d62f2c40daac41c611d3b931818be63b256b53a",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "ab2a03f75c4801eedc100d581b14d6294af5054fd1094b7d3cf6576dd2df4431"
+      }
+    },
+    "foundation-werkvormen-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 3,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-herstel-61b5163bb/foundation-werkvormen-ds.e2e.js.evidence.json",
+        "sha256": "acdb0807a27941c7e468569f75c7d04fc31211f7fc65864d967266475be21f88",
+        "commit": "61b5163bb2baf63096cf5be01a99c3c1d44d9020",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "20306a83232e92bed746515fc4824749c354c2a5994c3a4cb3c5b8c427c56d4b"
+      }
+    },
+    "foundation-zorg-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 3,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/foundation-zorg-ds.e2e.js.evidence.json",
+        "sha256": "6a4acd245a0c0d3e81bcc67d79d01110313092feea0bedbbf2aaf0f465fc5a91",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "397b7379381ab1ff765431ec86122c11de64657ab92888cbea5e20c72076365c"
+      }
     },
     "foundation.test.js": {
       "soort": "server",
@@ -8774,15 +9261,17 @@
       "scherp": "gezakt"
     },
     "foundationschil.test.js": {
-      "soort": "puur",
-      "staat": "geen module gevonden",
-      "meting": {
-        "commit": "61b5163bb2baf63096cf5be01a99c3c1d44d9020",
-        "node": "v26.15.1",
-        "register": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/MUTATIES.json",
-        "registerSha256": "305445bf7604659b81e4b40201f52ff0c10222284186fac9b5ae621cdaf696d5",
-        "log": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/meting.log",
-        "logSha256": "d07cec654c5bd683627af60e054a4a8f285f3921961c866f57354bb5b01629bf",
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/apps/foundation/sw.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-contracten-40f8d4c25/foundationschil.test.js.evidence.json",
+        "sha256": "9bc98f7aae3897e6c1c7fea68fbf6a4695c7931d1c4231f5b37dd5983df13b9b",
+        "commit": "40f8d4c252e25123512b719d0c1da7cece384f08",
+        "sourceSha256": "765e0791832147c38830b006799e46326b04214438e127c6185cff9fe3290889",
         "testSha256": "7459cd5984024fa465ec4f621c042e4ee80ad308e8eff85b0a0cf2bb638c3ad7"
       }
     },
@@ -9195,6 +9684,21 @@
       "gezakt": 1,
       "scherp": "gezakt"
     },
+    "geld-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/geld-ds.e2e.js.evidence.json",
+        "sha256": "339a96a332b5ee9c9a96866fcda4caa4d89befb96a492962a6d20ddab7dc7c94",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "45d43e179567c7d63321cd1f9301b867243483c3566cb6436db74c3560e771ac"
+      }
+    },
     "geld-lidmaatschap.e2e.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -9211,15 +9715,17 @@
       "geprobeerd": 1
     },
     "geld-onderdelen-presentatie.test.js": {
-      "soort": "puur",
-      "staat": "geen module gevonden",
-      "meting": {
-        "commit": "61b5163bb2baf63096cf5be01a99c3c1d44d9020",
-        "node": "v26.15.1",
-        "register": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/MUTATIES.json",
-        "registerSha256": "305445bf7604659b81e4b40201f52ff0c10222284186fac9b5ae621cdaf696d5",
-        "log": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/meting.log",
-        "logSha256": "d07cec654c5bd683627af60e054a4a8f285f3921961c866f57354bb5b01629bf",
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/rtg-ds.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-contracten-40f8d4c25/geld-onderdelen-presentatie.test.js.evidence.json",
+        "sha256": "18268382f5401d761b28c77399236d438a7c67f7e8ce136171ed6c372db26b12",
+        "commit": "40f8d4c252e25123512b719d0c1da7cece384f08",
+        "sourceSha256": "c7e439840863096e35cc07b617a63e5e09d144e644efa0fddd954ea6b9f6808f",
         "testSha256": "622b6bbc241ecf01417003394325d48bb33da346e5deef5c2218301a43ed6e5f"
       }
     },
@@ -9713,6 +10219,21 @@
       "module": "scripts/gezakte-toetsen.js",
       "operator": "===->!==#0",
       "geprobeerd": 1
+    },
+    "gezelschap-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/gezelschap-ds.e2e.js.evidence.json",
+        "sha256": "a2f99b785a5c6257b5d82626e9dd4c69109431d81a8eef520435ab5220320a9e",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "48caeee956316439538b9287dd6bc71feb761e920f9d2d9e95165200d6ccbf17"
+      }
     },
     "gezelschap.test.js": {
       "soort": "server",
@@ -10908,6 +11429,21 @@
       "gezakt": 4,
       "geprobeerd": 1
     },
+    "horeca-service-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/horeca-service-ds.e2e.js.evidence.json",
+        "sha256": "52196337ba465c343fa3a3aa60f78252fef5b1206d202d46bb4564d2ae54f26d",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "b11ccb7c28435e7be04e40eaef526afc7e25974fa209ced4987145509290136d"
+      }
+    },
     "horeca-stappen.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -11155,6 +11691,21 @@
       "operator": "true->false#0",
       "gezakt": 1,
       "geprobeerd": 5
+    },
+    "hulpruimte-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-herstel-61b5163bb/hulpruimte-ds.e2e.js.evidence.json",
+        "sha256": "bbc326a07ea02a0705ee582cdfaa334fdee6883e026311157a845fbd7ddc652c",
+        "commit": "61b5163bb2baf63096cf5be01a99c3c1d44d9020",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "6ce29d2728c1025626c2dc7fd6d9dc08346c7b21db64b41d6fca642a723c9476"
+      }
     },
     "human-reality.test.js": {
       "soort": "puur",
@@ -11433,6 +11984,21 @@
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 1,
       "geprobeerd": 1
+    },
+    "identiteitsregie-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/identiteitsregie-ds.e2e.js.evidence.json",
+        "sha256": "171ec9739dc312a36b49276b9151aa36e43872cc02815976beee0df35ffe88f0",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "785a76fc6ba8f88edfab5cea6ecd6834579c2292ea5cec9e622fb93f5852b847"
+      }
     },
     "idor-methode.test.js": {
       "soort": "puur",
@@ -12294,6 +12860,21 @@
       "gezakt": 2,
       "geprobeerd": 1
     },
+    "kantoorwerk-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/kantoorwerk-ds.e2e.js.evidence.json",
+        "sha256": "9074d6671df32f1426e765fecb2abb7df5027f9ca86f53cebff1a798fa6d69ca",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "21bf4d49d170cbf4cc7034cb835bde1b0ae8efb804715a06a06f948afb3be302"
+      }
+    },
     "kantoren-uitbreiding.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -12354,6 +12935,21 @@
       "operator": "===->!==#0",
       "gezakt": 2,
       "geprobeerd": 1
+    },
+    "kassa-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/kassa-ds.e2e.js.evidence.json",
+        "sha256": "a6170601f1cf6e28d02941abb514c9d8e32ab079c07a3e988f1ca7cbe616c5ad",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "ed7777e868f6f0e30cc9d73fc742574c92562e86e25def1d5f5faba2e452c853"
+      }
     },
     "kassa-herhaling.test.js": {
       "soort": "server",
@@ -12829,6 +13425,21 @@
       "gezakt": 1,
       "geprobeerd": 2
     },
+    "kringbeheer-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/kringbeheer-ds.e2e.js.evidence.json",
+        "sha256": "8618cb3e5e725484e7f1042ebcd937c2197681fbb1e2bcd19782770f67561ce0",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "59755ee196a384c6f0544c8e639d74834b6edf5b9cfafbb85f6997b5043df614"
+      }
+    },
     "kringronde.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -13090,6 +13701,21 @@
       "gezakt": 3,
       "scherp": "gezakt"
     },
+    "labwerk-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/labwerk-ds.e2e.js.evidence.json",
+        "sha256": "1f84dbac1d9691bd9c6dd07f91f73de69460773a05c7196d9b930c8ee2e23d99",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "08c71a97d9149d62838586d938b204eba1aa816b708e5a20c83e914d01cff008"
+      }
+    },
     "landdekking.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -13193,6 +13819,36 @@
       "operator": "liegpoort /api/",
       "gezakt": 3,
       "scherp": "gezakt"
+    },
+    "leefritme-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/leefritme-ds.e2e.js.evidence.json",
+        "sha256": "d50795ce46944453004a52c2c9f002d413dff2f69525fb75785ce5061a637b05",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "1ae3c27d05784ad1b725fc0320bc4d8cc60777f2663ea942e5f313c0bbd8fc1e"
+      }
+    },
+    "leefruimte-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/leefruimte-ds.e2e.js.evidence.json",
+        "sha256": "929c548e1005c1238010ffe3c40c4a093df0b750323003865ef51e3e73392c23",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "bbd2ad39d8595837611cbc9a510151db5fff19860a3417ef04fc3ca05cc10cfd"
+      }
     },
     "leeg-ds.test.js": {
       "soort": "puur",
@@ -13427,15 +14083,17 @@
       "scherp": "gezakt"
     },
     "letters.test.js": {
-      "soort": "puur",
-      "staat": "geen module gevonden",
-      "meting": {
-        "commit": "61b5163bb2baf63096cf5be01a99c3c1d44d9020",
-        "node": "v26.15.1",
-        "register": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/MUTATIES.json",
-        "registerSha256": "305445bf7604659b81e4b40201f52ff0c10222284186fac9b5ae621cdaf696d5",
-        "log": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/meting.log",
-        "logSha256": "d07cec654c5bd683627af60e054a4a8f285f3921961c866f57354bb5b01629bf",
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/fonts/fonts.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-contracten-40f8d4c25/letters.test.js.evidence.json",
+        "sha256": "c63b0f857fe36cf40e3295875540b27ff528073ba3a14ac907cb3d83140ffdc2",
+        "commit": "40f8d4c252e25123512b719d0c1da7cece384f08",
+        "sourceSha256": "a9ae8b75e2e2d3733e18ccc857213cab7538752a06e6baf76bb5394edbb12c89",
         "testSha256": "29190fa0f4ee2f57b145a16a62cfd6c40f58ee81df56193de7f979988497f419"
       }
     },
@@ -13705,6 +14363,21 @@
         "testSha256": "49ea9859dc0f87f2d6d065b72d260f2932aa3311634d2a4fb767aaf177a1d611"
       }
     },
+    "liedjes-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-herstel-61b5163bb/liedjes-ds.e2e.js.evidence.json",
+        "sha256": "ab0f90893420531e1f94c20537bb0ca0885d3e63714cb77d8038b0388412c693",
+        "commit": "61b5163bb2baf63096cf5be01a99c3c1d44d9020",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "c78b7800bb51ab7f9a5fb5aabcdafc647194c1b403d78bca402d23c744206ab8"
+      }
+    },
     "liegend-scherm.e2e.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -13728,6 +14401,21 @@
       "operator": "!==->===#0",
       "gezakt": 1,
       "geprobeerd": 2
+    },
+    "life-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/life-ds.e2e.js.evidence.json",
+        "sha256": "5060fb0b0f85e56dbea75c76e9a5a4710ee663a5f914d3a8c19c57c67db51031",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "0eafe6a31be83926a507964113eb8fe0438af25de67c28594cacbd849f9419f8"
+      }
     },
     "life-lagen.test.js": {
       "soort": "puur",
@@ -14183,6 +14871,51 @@
       "gezakt": 1,
       "geprobeerd": 1
     },
+    "loket-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-herstel-61b5163bb/loket-ds.e2e.js.evidence.json",
+        "sha256": "33f32e9a64f3bdececbec6a679d48132d2ec6dee3e2d78b4025096486ca309b2",
+        "commit": "61b5163bb2baf63096cf5be01a99c3c1d44d9020",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "27a9c80413f5cb6fc080a87228bff8394c63396fb21408840732198e1ee6052e"
+      }
+    },
+    "loon-kring-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 4,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-herstel-61b5163bb/loon-kring-ds.e2e.js.evidence.json",
+        "sha256": "1f217e1118288b7a30e34e9bdb80b4bd5e3574230e119e7cbf0ff8eaac100e41",
+        "commit": "61b5163bb2baf63096cf5be01a99c3c1d44d9020",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "0edac1ea562dbe8e68a0c6f22f03ed608bf7dda882348f1df5c0508a22a9284b"
+      }
+    },
+    "loonstrook-portaal.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/loonstrook-portaal.e2e.js.evidence.json",
+        "sha256": "f213a651bb489b833952eb887f2e9fef588886f1217a1d7489b8f8ef3238f5d9",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "b88913af23b173a37021a51e1a3c7db255806626abe66e645a14c57104feb08b"
+      }
+    },
     "loonstrook-portaal.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -14609,15 +15342,17 @@
       "geprobeerd": 2
     },
     "magnaat-sandbox-ds.test.js": {
-      "soort": "puur",
-      "staat": "geen module gevonden",
-      "meting": {
-        "commit": "61b5163bb2baf63096cf5be01a99c3c1d44d9020",
-        "node": "v26.15.1",
-        "register": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/MUTATIES.json",
-        "registerSha256": "305445bf7604659b81e4b40201f52ff0c10222284186fac9b5ae621cdaf696d5",
-        "log": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/meting.log",
-        "logSha256": "d07cec654c5bd683627af60e054a4a8f285f3921961c866f57354bb5b01629bf",
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/apps/magnaat-sandbox.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 3,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-contracten-40f8d4c25/magnaat-sandbox-ds.test.js.evidence.json",
+        "sha256": "6648e6939cda8a3811441cd220ed43b61cea968793274a8bfc8b8e96c735cd9f",
+        "commit": "40f8d4c252e25123512b719d0c1da7cece384f08",
+        "sourceSha256": "16a4094a207fa39a7c4cf79c53258237305a3f7e3f890bd87a1d04590bcfaa28",
         "testSha256": "c6bab79d836221c50bf2d8b7070c5f4a8f426defc448d7a1cab9f36ffab5a460"
       }
     },
@@ -14866,6 +15601,21 @@
       "gezakt": 12,
       "geprobeerd": 4
     },
+    "magnaatwerk-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/magnaatwerk-ds.e2e.js.evidence.json",
+        "sha256": "07a42b9ffd991742122f26bb2bd06bcaecb5c221bba99bfab44577b16c4aebac",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "3633cf9ef60fbe40f42488250150c4345dac635cd2bbe28f29867cdb499c559f"
+      }
+    },
     "mail-eigen.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -14926,6 +15676,21 @@
       "operator": "liegpoort /api/",
       "gezakt": 11,
       "scherp": "gezakt"
+    },
+    "maison-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/maison-ds.e2e.js.evidence.json",
+        "sha256": "e55e6621862703bd08fa92715dab65fa1a89af1c77b4154c888a82fc634dea50",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "294fcea0e266d2456691fceab2f86826eb0b4a64c53884dcba0ad6b2d9f908f5"
+      }
     },
     "makers.test.js": {
       "soort": "puur",
@@ -15483,6 +16248,21 @@
       "gezakt": 1,
       "geprobeerd": 2
     },
+    "media-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/media-ds.e2e.js.evidence.json",
+        "sha256": "51bf1061430a5a580004e523baafbc1effc452eb41da85575440e8bfa9f7e56e",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "0c354390a3f5d1544c1ca111dc38cd25e31c8fa3059ce51516e2f9daeecd9293"
+      }
+    },
     "media-gedeelde-proef.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -15662,6 +16442,21 @@
       "operator": "liegpoort /api/",
       "gezakt": 6,
       "scherp": "gezakt"
+    },
+    "mediazaal-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 5,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/mediazaal-ds.e2e.js.evidence.json",
+        "sha256": "7873a848e46f83ffccfca3d7eb13f0a389b2f3a13188a31f412f3fe9b4ebd3da",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "0889f6b1b3bfa6f68670f432baf4d6b4772c54c3fcd86b93d425e193ac5b688e"
+      }
     },
     "medicatie.test.js": {
       "soort": "server",
@@ -16613,6 +17408,21 @@
       "gezakt": 1,
       "geprobeerd": 1
     },
+    "naamkantoor-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/naamkantoor-ds.e2e.js.evidence.json",
+        "sha256": "19988fb822593ca1f84cb1bd522a904653547bfc054929d559b98bf4f441cb0c",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "d10c0814ee200d12a3abf8b98140d9eaf1bb92f7ae7355e97999d5b7aa4ec4c8"
+      }
+    },
     "naamlaag.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -16895,6 +17705,21 @@
       "gezakt": 3,
       "scherp": "gezakt"
     },
+    "nieuws-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/nieuws-ds.e2e.js.evidence.json",
+        "sha256": "97a76cb537c797003bb9942ad447d75c08717292c0d7c709ae63225d956f0a31",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "c1601b809642a3100808b657f1019604b02d1eb37cd430ccedeb194d486aa943"
+      }
+    },
     "nood.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -16958,19 +17783,17 @@
       "geprobeerd": 1
     },
     "notities-editor-reacties.test.js": {
-      "soort": "puur",
-      "staat": "geen bruikbare mutatie",
-      "modules": [
-        "public/apps/notities/app/app-02.js"
-      ],
-      "posities": 1,
-      "meting": {
-        "commit": "61b5163bb2baf63096cf5be01a99c3c1d44d9020",
-        "node": "v26.15.1",
-        "register": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/MUTATIES.json",
-        "registerSha256": "305445bf7604659b81e4b40201f52ff0c10222284186fac9b5ae621cdaf696d5",
-        "log": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/meting.log",
-        "logSha256": "d07cec654c5bd683627af60e054a4a8f285f3921961c866f57354bb5b01629bf",
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/apps/notities/app/app-02.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-contracten-40f8d4c25/notities-editor-reacties.test.js.evidence.json",
+        "sha256": "cc1e6fed1017f5be386f88c81cb1923931b197c5ab157fca6b27807673567c08",
+        "commit": "40f8d4c252e25123512b719d0c1da7cece384f08",
+        "sourceSha256": "e623becb07129c35f1cb38419198591828d3bcbeb3be7133191ba6f9c9c68cf6",
         "testSha256": "aa1260e1916ff90b7980b52f4147f5ff61a59a27cd84076a87fb290386b952bb"
       }
     },
@@ -17168,6 +17991,21 @@
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 1,
       "geprobeerd": 1
+    },
+    "office-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/office-ds.e2e.js.evidence.json",
+        "sha256": "c07e88e717fbdac2b0022ce825e817f02b0046e0903b60cfdc397fe0c14c0668",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "4d0e19362a0216b94ce415bea358ad3355e2ddb56e654ab540d24821f16dfce8"
+      }
     },
     "office-enterprise.test.js": {
       "soort": "server",
@@ -17928,15 +18766,17 @@
       }
     },
     "ontwerp.test.js": {
-      "soort": "puur",
-      "staat": "geen module gevonden",
-      "meting": {
-        "commit": "61b5163bb2baf63096cf5be01a99c3c1d44d9020",
-        "node": "v26.15.1",
-        "register": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/MUTATIES.json",
-        "registerSha256": "305445bf7604659b81e4b40201f52ff0c10222284186fac9b5ae621cdaf696d5",
-        "log": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/meting.log",
-        "logSha256": "d07cec654c5bd683627af60e054a4a8f285f3921961c866f57354bb5b01629bf",
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/shared/rtg-ontwerp.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-contracten-40f8d4c25/ontwerp.test.js.evidence.json",
+        "sha256": "ab740d2d7641cf68c2b7c6e021d998a325c06d3914c4a588e880a58f4adbedda",
+        "commit": "40f8d4c252e25123512b719d0c1da7cece384f08",
+        "sourceSha256": "a3f2234ff19c7818fb532cb80954780fdfa1064f22e26d7a693d08d64ff4118c",
         "testSha256": "34e4afa9f80d75cb83dfdb034ab1c4836e6ef784d5d3c3ff505b8bb3dc3278a9"
       }
     },
@@ -17963,17 +18803,18 @@
       "scherp": "gezakt"
     },
     "ontwerpsysteem-laadgraaf.test.js": {
-      "soort": "puur",
-      "staat": "al rood",
-      "gezakteZonderMutatie": 1,
-      "meting": {
-        "commit": "61b5163bb2baf63096cf5be01a99c3c1d44d9020",
-        "node": "v26.15.1",
-        "register": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/MUTATIES.json",
-        "registerSha256": "305445bf7604659b81e4b40201f52ff0c10222284186fac9b5ae621cdaf696d5",
-        "log": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/meting.log",
-        "logSha256": "d07cec654c5bd683627af60e054a4a8f285f3921961c866f57354bb5b01629bf",
-        "testSha256": "8818af6634976a6a5f3f9c58d6952c263b939ef223309873c7030c757d34600b"
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/shared/social-intelligence.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-contracten-40f8d4c25/ontwerpsysteem-laadgraaf.test.js.evidence.json",
+        "sha256": "8a8a6cb4b28b33688c96a0f3c4dba105da00d2c0aa28b2a887652326fd9b2e80",
+        "commit": "40f8d4c252e25123512b719d0c1da7cece384f08",
+        "sourceSha256": "1465b673c8c72a8dcfab6b7e947c893c04194df374152984df71332818c709d0",
+        "testSha256": "1c91478f99dc96e6791db4e42b9a12c488c43c9692a6bf6d22ae014c90dab010"
       }
     },
     "ontwerpsysteem-token.test.js": {
@@ -18023,17 +18864,18 @@
       "scherp": "gezakt"
     },
     "opdracht-client-race.test.js": {
-      "soort": "puur",
-      "staat": "al rood",
-      "gezakteZonderMutatie": 4,
-      "meting": {
-        "commit": "61b5163bb2baf63096cf5be01a99c3c1d44d9020",
-        "node": "v26.15.1",
-        "register": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/MUTATIES.json",
-        "registerSha256": "305445bf7604659b81e4b40201f52ff0c10222284186fac9b5ae621cdaf696d5",
-        "log": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/meting.log",
-        "logSha256": "d07cec654c5bd683627af60e054a4a8f285f3921961c866f57354bb5b01629bf",
-        "testSha256": "9594556e3dbe2b48886f8786e860042d077351d7f62daa32ebc76218d685eeff"
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/apps/lifestyle-zaken.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-contracten-40f8d4c25/opdracht-client-race.test.js.evidence.json",
+        "sha256": "7ff231ee921e02f258eff15decfa59058297f163a724b17e0350286232de3c3a",
+        "commit": "40f8d4c252e25123512b719d0c1da7cece384f08",
+        "sourceSha256": "5d7736e6803d60d4bff3f403cbe38eae8bf9996eddfa72be009a83f3676a5d46",
+        "testSha256": "f324bed6c2d47186294226aca1ba126701020c107e796bf5d26b08e799449140"
       }
     },
     "openbare-bouwstand.test.js": {
@@ -18208,6 +19050,21 @@
       "operator": "optie-uit#0",
       "gezakt": 1,
       "geprobeerd": 1
+    },
+    "organisatie-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 3,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/organisatie-ds.e2e.js.evidence.json",
+        "sha256": "ff241f7c8dd6dd626391c20fa7364eb21b37b6ec1da641f20f530acb6912a905",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "b2eee8ece0dcc8d917a7c777bf3aaf816a61be6f55250fdd7340c7d3f787ae22"
+      }
     },
     "organisatieabonnement-betaalstart.test.js": {
       "soort": "puur",
@@ -18423,6 +19280,21 @@
       "gezakt": 5,
       "geprobeerd": 1
     },
+    "overheid-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/overheid-ds.e2e.js.evidence.json",
+        "sha256": "5c12befee651bddd21fb391bcdf1c42bc78a4af705797a1158cd7e6822fe999d",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "e3945eed6f761a2c22e7e15e0e5aad82c583c1201fda09fac7385aca2dd5f2e3"
+      }
+    },
     "overheid.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -18436,6 +19308,21 @@
       "operator": "liegpoort /api/",
       "gezakt": 2,
       "scherp": "overleefd"
+    },
+    "overheidswerk-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/overheidswerk-ds.e2e.js.evidence.json",
+        "sha256": "54d95194b4eab864824ff2ecbc228d73ad45512b66a1ed33c18cac519ec42742",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "ab0483d2ff2431a1eb8c7e4f3356c64bc7d5d10eeb474e67688d892e7f85aedb"
+      }
     },
     "overleving.test.js": {
       "soort": "puur",
@@ -18833,6 +19720,21 @@
       "operator": "liegpoort /api/",
       "gezakt": 1,
       "scherp": "overleefd"
+    },
+    "pay-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/pay-ds.e2e.js.evidence.json",
+        "sha256": "a4f9fab6df3307d35315435755e63ddb0c70b1a481aa0eeab42e1d818b4a3eac",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "f42143185d700835d05031b4cd9a156dd2e42b592141548e80e257f1a9391d30"
+      }
     },
     "pay-grootboek.test.js": {
       "soort": "server",
@@ -19234,6 +20136,21 @@
       "gezakt": 4,
       "scherp": "gezakt"
     },
+    "persoonlijk-inzicht-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/persoonlijk-inzicht-ds.e2e.js.evidence.json",
+        "sha256": "429abc72994442f68b525d60a0d6bc56af414abb92908dc93d93b20f8e7335c5",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "4d62902c02cf2bfa8876c7e849e3cb68244021126e81b4ad2b37956bb3652227"
+      }
+    },
     "persoonseis.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -19483,15 +20400,17 @@
       "gezakt": 7
     },
     "plek-ds.test.js": {
-      "soort": "puur",
-      "staat": "geen module gevonden",
-      "meting": {
-        "commit": "61b5163bb2baf63096cf5be01a99c3c1d44d9020",
-        "node": "v26.15.1",
-        "register": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/MUTATIES.json",
-        "registerSha256": "305445bf7604659b81e4b40201f52ff0c10222284186fac9b5ae621cdaf696d5",
-        "log": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/meting.log",
-        "logSha256": "d07cec654c5bd683627af60e054a4a8f285f3921961c866f57354bb5b01629bf",
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/shared/plek.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-contracten-40f8d4c25/plek-ds.test.js.evidence.json",
+        "sha256": "7d0f289a801086a86e55c4897b844ef1249e6e7f382efcb38f77bd1bce148bc8",
+        "commit": "40f8d4c252e25123512b719d0c1da7cece384f08",
+        "sourceSha256": "df45f917e4d11b8f0625518fa5f8802fc841070681260985e08ee20f204e917d",
         "testSha256": "6b202721506c5b61ac55a3a6225cb599b1fe0fa39a6cca91eb08bcb6861a6137"
       }
     },
@@ -19913,6 +20832,21 @@
       "operator": "===->!==#0",
       "gezakt": 5,
       "geprobeerd": 1
+    },
+    "private-office-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-herstel-61b5163bb/private-office-ds.e2e.js.evidence.json",
+        "sha256": "b6a27a85a60188d6fccb522ffbcd741f3bfdf2461131f7abd821098014f7f3e9",
+        "commit": "61b5163bb2baf63096cf5be01a99c3c1d44d9020",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "1c8fd703273afbc82e761e4dad437417f5851faf3d6f58b2b2974c3842c546b0"
+      }
     },
     "procinfo-takken.test.js": {
       "soort": "puur",
@@ -20697,6 +21631,21 @@
       "gezakt": 7,
       "scherp": "gezakt"
     },
+    "redactiewerk-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/redactiewerk-ds.e2e.js.evidence.json",
+        "sha256": "24d35759d7626466cdd48e716b7713408d5b9d20b9bb33cc217220d69e10b08a",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "5c32abe5eb2dc11158e1c9d9c608ddbd859500993df4afe6a23bd8b0189f3010"
+      }
+    },
     "redis-url-niet-gelogd.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -20827,6 +21776,21 @@
         "commit": "cc06037ec58f1148d2e39e151476b1e75ee7e83d",
         "sourceSha256": "5dfcd837be8c2632eab501ed4465867d9fe03ccfda0bc36517dec87f87c138a3",
         "testSha256": "c8683f332a5f6937a8b5ea30a07d8317fc85fb69a387a0d0f6fc5ef5f21eef18"
+      }
+    },
+    "registerruimte-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/registerruimte-ds.e2e.js.evidence.json",
+        "sha256": "fb519f949637bf33e6066e9e59fe307ffb0db0e47f89e7a8d1cb6828cf7f306e",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "cf5c368caf5bef987c401f19f2445f8c5e95148a5af1cd9f5b2a2cc83ddbe2b5"
       }
     },
     "registratie-basis.test.js": {
@@ -21676,6 +22640,21 @@
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 2,
       "geprobeerd": 1
+    },
+    "rencontre-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 5,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/rencontre-ds.e2e.js.evidence.json",
+        "sha256": "72db198e33427009de85f2e9c664be1b71de5e5fed86cf44baaa9cbdfdf89e60",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "e88db5b63b5e04c0a636d574122a838221e76809e51a9d116fab65f955546eea"
+      }
     },
     "rendezvous.test.js": {
       "soort": "server",
@@ -22706,16 +23685,17 @@
       "geprobeerd": 1
     },
     "rtg-heritage-transition.test.js": {
-      "soort": "puur",
-      "staat": "al rood",
-      "gezakteZonderMutatie": 1,
-      "meting": {
-        "commit": "61b5163bb2baf63096cf5be01a99c3c1d44d9020",
-        "node": "v26.15.1",
-        "register": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/MUTATIES.json",
-        "registerSha256": "305445bf7604659b81e4b40201f52ff0c10222284186fac9b5ae621cdaf696d5",
-        "log": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/meting.log",
-        "logSha256": "d07cec654c5bd683627af60e054a4a8f285f3921961c866f57354bb5b01629bf",
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/apps/camera.html",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-contracten-40f8d4c25/rtg-heritage-transition.test.js.evidence.json",
+        "sha256": "c704c20bbe2f3aeda720f1fc8b3c620b098486d331daa22043c3754c95db6982",
+        "commit": "40f8d4c252e25123512b719d0c1da7cece384f08",
+        "sourceSha256": "984e787fa54839a00029ec7df4bb8ecda4fcf14d5657069c4c863e873371c11e",
         "testSha256": "ce8b62fbf7debc3a8ca36802349b0a39121101a5f000601e49f1ca661dc3d838"
       }
     },
@@ -22953,6 +23933,21 @@
       "operator": "liegpoort /api/",
       "gezakt": 4,
       "scherp": "gezakt"
+    },
+    "rtgone-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/rtgone-ds.e2e.js.evidence.json",
+        "sha256": "4afaa5e709452dcd890dda92b4aa34b0d8ff735a5ed41d68186067520c6cfe29",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "4d22d943554175d525b022b8aec445f4df799d0bbdba36af781ad6fea8279808"
+      }
     },
     "rtgone-voorzijde.test.js": {
       "soort": "puur",
@@ -23301,6 +24296,21 @@
       "operator": "liegpoort /api/",
       "gezakt": 8,
       "scherp": "gezakt"
+    },
+    "salon-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/salon-ds.e2e.js.evidence.json",
+        "sha256": "a8f5626bbba570ff6e5398cb4337a2944bc2e2a53f70a1e74dba6310c18a951b",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "4164f2ce0c4db06205a164a36abb03bf43d448be340873011265fbe483f6d8b5"
+      }
     },
     "salon-reactie-herhaal.test.js": {
       "soort": "server",
@@ -23785,6 +24795,21 @@
       "staat": "al rood",
       "gezakteZonderMutatie": 2
     },
+    "school-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/school-ds.e2e.js.evidence.json",
+        "sha256": "c32e72880a4c7bc6e096ca04aa699ee6ba46abfa955434ece5ab0418f2b4a4c1",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "6df2255c822e0c132719e04f1ca42c5d569d8338e71c7f7aebc2d0ce7b193c1e"
+      }
+    },
     "school.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -23990,6 +25015,21 @@
       "operator": "liegpoort /api/",
       "gezakt": 4,
       "scherp": "gezakt"
+    },
+    "schoolpartner-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 4,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/schoolpartner-ds.e2e.js.evidence.json",
+        "sha256": "7b7dd6ff111f627744fc933eeeee4ef2ed62549c897cc2f15025f55e8b7d633d",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "15210f9cac719330f3fdbd1cea6b3054a0994c04a33414b07622b22e3e0bc4f6"
+      }
     },
     "schoolpeiling.test.js": {
       "soort": "server",
@@ -24385,6 +25425,21 @@
       "gezakt": 1,
       "scherp": "gezakt"
     },
+    "service-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/service-ds.e2e.js.evidence.json",
+        "sha256": "cbe2042463ab2020642da4ca7036763dec8a2cd98b625f59d6161524dfb8317b",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "51beb373c7163c81505ccbc93a9fa540b96131028a147beeb7079be757db5f65"
+      }
+    },
     "service-kantoor-learning.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -24424,19 +25479,17 @@
       "scherp": "gezakt"
     },
     "servicebasis-ui.test.js": {
-      "soort": "puur",
-      "staat": "geen bruikbare mutatie",
-      "modules": [
-        "public/apps/app-main/app-main-50.js"
-      ],
-      "posities": 1,
-      "meting": {
-        "commit": "61b5163bb2baf63096cf5be01a99c3c1d44d9020",
-        "node": "v26.15.1",
-        "register": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/MUTATIES.json",
-        "registerSha256": "305445bf7604659b81e4b40201f52ff0c10222284186fac9b5ae621cdaf696d5",
-        "log": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/meting.log",
-        "logSha256": "d07cec654c5bd683627af60e054a4a8f285f3921961c866f57354bb5b01629bf",
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/apps/app-main/app-main-50.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-contracten-40f8d4c25/servicebasis-ui.test.js.evidence.json",
+        "sha256": "835d6d486d31079881d793659b42caaeb84a9b5740092d517653487b0ae2f52b",
+        "commit": "40f8d4c252e25123512b719d0c1da7cece384f08",
+        "sourceSha256": "5402be9e3c32a272c8d8b50b1a0d69fe881efb343fbecf57c2da56323dfecf16",
         "testSha256": "8af8bebd804973db6d4994e1f83c76301d44636da21c4bc37a313a00e46658b2"
       }
     },
@@ -24680,6 +25733,21 @@
       "gezakt": 2,
       "geprobeerd": 1
     },
+    "settings-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/settings-ds.e2e.js.evidence.json",
+        "sha256": "f1022fb4e57121a804459514156557a5b76ac7bd2629d6ac787747c15ee09226",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "b757ff8312c6d0e40dc5b7b36f0824078b0a17f404bd66c8ff90de1d4e8b623b"
+      }
+    },
     "sfeerbeeld-muis.e2e.js": {
       "soort": "gericht",
       "staat": "gezakt",
@@ -24877,6 +25945,21 @@
         "testSha256": "6929a1356012269b8ef0464b40c5dee6588798988da985414f874a63d1632e0d"
       }
     },
+    "sociaal-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/sociaal-ds.e2e.js.evidence.json",
+        "sha256": "1d8ab3038d5f36019df99ee9805eea8c043541ea1bb67b4e77fc1088e984d603",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "5142b830a2da704e0237fa6b0d8c992adc61f5af6178b124ef92f455963a1450"
+      }
+    },
     "sociaal-edge.e2e.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -25003,6 +26086,21 @@
       "operator": "true->false#0",
       "gezakt": 3,
       "geprobeerd": 1
+    },
+    "sound-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-herstel-61b5163bb/sound-ds.e2e.js.evidence.json",
+        "sha256": "f8145f9abd6b453946b653a376e07a0136cd84cca4885f94c47a62e1255e1722",
+        "commit": "61b5163bb2baf63096cf5be01a99c3c1d44d9020",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "bade494be94bd0349211103ad3b05f4f938aae11ccd202a687d864fe91e7109f"
+      }
     },
     "sparren.test.js": {
       "soort": "server",
@@ -25310,6 +26408,21 @@
       "gezakt": 3,
       "geprobeerd": 1
     },
+    "sport-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/sport-ds.e2e.js.evidence.json",
+        "sha256": "4a182a40c90147c05b240b453373e0623ed95c51d88bbc2cca21ee4173ecf6d4",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "ebe92b556a0ae03ecefd8f9c7f741582a3a8fea5a588d6af1ef6393b6e00b7df"
+      }
+    },
     "sport-stand-onvolledig.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -25319,15 +26432,17 @@
       "geprobeerd": 34
     },
     "sport-voorzijde.test.js": {
-      "soort": "puur",
-      "staat": "geen module gevonden",
-      "meting": {
-        "commit": "61b5163bb2baf63096cf5be01a99c3c1d44d9020",
-        "node": "v26.15.1",
-        "register": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/MUTATIES.json",
-        "registerSha256": "305445bf7604659b81e4b40201f52ff0c10222284186fac9b5ae621cdaf696d5",
-        "log": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/meting.log",
-        "logSha256": "d07cec654c5bd683627af60e054a4a8f285f3921961c866f57354bb5b01629bf",
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/apps/sport.html",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-contracten-40f8d4c25/sport-voorzijde.test.js.evidence.json",
+        "sha256": "9da79cfbed0e28fe1dd100c86ff3f4ec6135cf6989a801f2a77c79d457b8daba",
+        "commit": "40f8d4c252e25123512b719d0c1da7cece384f08",
+        "sourceSha256": "ee2ac8d5222bb019b35688cf41d3222868f81b1e84dfefdccf40d2842c9966b6",
         "testSha256": "b19cb52079f64b92a7d60ef7c745760d39bc3b933de019475c26ea814975f1ac"
       }
     },
@@ -26225,6 +27340,21 @@
       "operator": "===->!==#0",
       "gezakt": 1,
       "geprobeerd": 1
+    },
+    "studio-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/studio-ds.e2e.js.evidence.json",
+        "sha256": "65b38d48c0591a69e39f40e96c38db03d20bb9f04e38e11146a926acb9aecf74",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "e34411aefbbed60fbb9f28812af3da073796a9c17886592efc7f5fb8a66dbae3"
+      }
     },
     "studio.test.js": {
       "soort": "server",
@@ -27175,6 +28305,21 @@
       "gezakt": 1,
       "geprobeerd": 20
     },
+    "thuis-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/thuis-ds.e2e.js.evidence.json",
+        "sha256": "abe14e20592a92da8be20a5e465a1fc25d1962774b905239be49630e9655c900",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "0cbc2323a7a46fbd20b992c0bab2d0adccde9ede5ff2039c33ebf4735f30a421"
+      }
+    },
     "thuis-host.e2e.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -27195,6 +28340,21 @@
       "operator": "liegpoort /api/",
       "gezakt": 10,
       "scherp": "gezakt"
+    },
+    "thuisbediening-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/thuisbediening-ds.e2e.js.evidence.json",
+        "sha256": "163ec433361d76042a61dfe66a425423347a6b618ea0c521a300065b7378dbd6",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "53616d92fec5cd6eedb423994c31ac16a04e20337b93bccf99c14b528fa105f9"
+      }
     },
     "thuiszakelijk.test.js": {
       "soort": "server",
@@ -28021,6 +29181,21 @@
       "gezakt": 4,
       "geprobeerd": 3
     },
+    "uiteten-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/uiteten-ds.e2e.js.evidence.json",
+        "sha256": "f90ee0cd547333770287a64bc9c4e07c0462c9772355bbc557e2c0780ba52f75",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "bdc0fd6399c09e5bd226058c89da8098f059c2d9ac4fdece362c38e3374913b4"
+      }
+    },
     "uitgave-beoordeling-http.test.js": {
       "soort": "gericht",
       "staat": "gezakt",
@@ -28079,6 +29254,21 @@
         "commit": "1cdfd923949de7959aabc2565584480247c06e47",
         "sourceSha256": "e3a6976ec1006b3a439ad00f436f3d76ca62e34608ae5d6b6201765804595ba7",
         "testSha256": "f6982596a3b57ae756be07adb5727da324818efc22037188d049e1e83b5ed045"
+      }
+    },
+    "uitgeefruimte-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/uitgeefruimte-ds.e2e.js.evidence.json",
+        "sha256": "55c7df9d711534dd7b369539ade1b63eff851747588e672999a931aa32244937",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "d5c578f2742b8ea963535456471fdeb739b82199fa44c5b392b609cc09209c31"
       }
     },
     "uitgeven-inwisselen.test.js": {
@@ -28292,17 +29482,18 @@
       "scherp": "overleefd"
     },
     "vandaag-surface-pilots.test.js": {
-      "soort": "puur",
-      "staat": "al rood",
-      "gezakteZonderMutatie": 1,
-      "meting": {
-        "commit": "61b5163bb2baf63096cf5be01a99c3c1d44d9020",
-        "node": "v26.15.1",
-        "register": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/MUTATIES.json",
-        "registerSha256": "305445bf7604659b81e4b40201f52ff0c10222284186fac9b5ae621cdaf696d5",
-        "log": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/meting.log",
-        "logSha256": "d07cec654c5bd683627af60e054a4a8f285f3921961c866f57354bb5b01629bf",
-        "testSha256": "7b223029ee04b058a07faff22ebbc377eb0d73bdc03abfa1b609bd696cc6590a"
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/apps/werk.html",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-contracten-40f8d4c25/vandaag-surface-pilots.test.js.evidence.json",
+        "sha256": "39d5fa04298f6baf426ab21a27204f03077f38ff5598bf1535f30360cc818084",
+        "commit": "40f8d4c252e25123512b719d0c1da7cece384f08",
+        "sourceSha256": "357e57a47cc45f7fdc0f2caeb2f5710b0c4702273ae6bf627314ba225c41a77e",
+        "testSha256": "55471e6f8a3513ba490724137f4a2a1c4b018239f981146c480f6ed032ae9a61"
       }
     },
     "vastgoed-keyless-productie.test.js": {
@@ -28424,6 +29615,21 @@
       "operator": "!==->===#0",
       "gezakt": 6,
       "geprobeerd": 1
+    },
+    "veiligwerk-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/veiligwerk-ds.e2e.js.evidence.json",
+        "sha256": "f0fbc85ec2ac141976b8495ba277c1cfaac474da8c3bb08f8ebc728771ba5f90",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "c0d6604fc4125c0d79ddd48386ace2cb890beb885deaf195d4645baacddb5b49"
+      }
     },
     "veranderbereik.test.js": {
       "soort": "puur",
@@ -28720,6 +29926,21 @@
       "operator": "liegpoort /api/",
       "gezakt": 4,
       "scherp": "gezakt"
+    },
+    "verkenning-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/verkenning-ds.e2e.js.evidence.json",
+        "sha256": "0052e05a723220a213c186ccf486af52e867eed9d9f403a6322486aa8b34e84f",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "9d8dcd405a345d3de83002d3473c14ecb35778656015ac21cfc4d23ad1abb50b"
+      }
     },
     "verkoop-etalage.test.js": {
       "soort": "server",
@@ -29936,15 +31157,17 @@
       "geprobeerd": 3
     },
     "website-aanvraag-handoff.test.js": {
-      "soort": "puur",
-      "staat": "geen module gevonden",
-      "meting": {
-        "commit": "61b5163bb2baf63096cf5be01a99c3c1d44d9020",
-        "node": "v26.15.1",
-        "register": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/MUTATIES.json",
-        "registerSha256": "305445bf7604659b81e4b40201f52ff0c10222284186fac9b5ae621cdaf696d5",
-        "log": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/meting.log",
-        "logSha256": "d07cec654c5bd683627af60e054a4a8f285f3921961c866f57354bb5b01629bf",
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/apps/app-main/app-main-02.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-contracten-40f8d4c25/website-aanvraag-handoff.test.js.evidence.json",
+        "sha256": "8888a897bfdc070f6c95dd8d2f8da5472ccfce241a023930c3b2c653c745fd04",
+        "commit": "40f8d4c252e25123512b719d0c1da7cece384f08",
+        "sourceSha256": "2e78f02f4572ccb2b76da233cacfe670d81167c7d51122811ee583eb4bb03311",
         "testSha256": "94268f91e297d6eb3c280f95df50e7d9073036108addf3282e4874044c2b79cb"
       }
     },
@@ -29988,6 +31211,21 @@
       "operator": "===->!==#0",
       "gezakt": 1,
       "geprobeerd": 3
+    },
+    "webstudio-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 3,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/webstudio-ds.e2e.js.evidence.json",
+        "sha256": "f49bdb23d02ddeb1935cecf75885178f2ec9976cc8dd879c67adb0317c3ff87c",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "94023a0039d5c033659d25b60dcd96a15ffc5dfc5059ce3e9f58430a0f6c91b5"
+      }
     },
     "webvindbaar.test.js": {
       "soort": "puur",
@@ -30067,6 +31305,21 @@
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 1,
       "geprobeerd": 1
+    },
+    "wereld-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/wereld-ds.e2e.js.evidence.json",
+        "sha256": "0729616e6f105d259bbd740b5f6d7ba9e4a22705e4be055593020c98d434ec68",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "a14c45874210592c5e0faabc70fbbaf2c02f56660cd385161dc7073e07357be5"
+      }
     },
     "wereld.test.js": {
       "soort": "server",
@@ -30322,17 +31575,18 @@
       "scherp": "gezakt"
     },
     "werkcommand-broker.test.js": {
-      "soort": "puur",
-      "staat": "al rood",
-      "gezakteZonderMutatie": 11,
-      "meting": {
-        "commit": "61b5163bb2baf63096cf5be01a99c3c1d44d9020",
-        "node": "v26.15.1",
-        "register": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/MUTATIES.json",
-        "registerSha256": "305445bf7604659b81e4b40201f52ff0c10222284186fac9b5ae621cdaf696d5",
-        "log": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/meting.log",
-        "logSha256": "d07cec654c5bd683627af60e054a4a8f285f3921961c866f57354bb5b01629bf",
-        "testSha256": "bd1d9f75c4ae40cd1b24c7ca838e204f2712ef624636efee1b91c79cf5424513"
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/apps/werk/command-broker.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-contracten-40f8d4c25/werkcommand-broker.test.js.evidence.json",
+        "sha256": "cd6712ce1cb91e5edeeeb5162c86f192ea5ff7ed40f1ad87abee552a784ad899",
+        "commit": "40f8d4c252e25123512b719d0c1da7cece384f08",
+        "sourceSha256": "f38183656c9646612afc854355e2065819320135641d09892600f4a78ee3a409",
+        "testSha256": "9e3e2cc3b75537cefdd005ee56a8308bc144ed14cd2f8e8ec0cea01292e510fc"
       }
     },
     "werkcommand-catalogus.test.js": {
@@ -30344,17 +31598,18 @@
       "geprobeerd": 1
     },
     "werkcommand-context.test.js": {
-      "soort": "puur",
-      "staat": "al rood",
-      "gezakteZonderMutatie": 7,
-      "meting": {
-        "commit": "61b5163bb2baf63096cf5be01a99c3c1d44d9020",
-        "node": "v26.15.1",
-        "register": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/MUTATIES.json",
-        "registerSha256": "305445bf7604659b81e4b40201f52ff0c10222284186fac9b5ae621cdaf696d5",
-        "log": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/meting.log",
-        "logSha256": "d07cec654c5bd683627af60e054a4a8f285f3921961c866f57354bb5b01629bf",
-        "testSha256": "3ad2b2bf125faacdf0ad3752ae5ae1cfdfdb2aed684164555a5f89d369fad9a2"
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/apps/werk/command.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-contracten-40f8d4c25/werkcommand-context.test.js.evidence.json",
+        "sha256": "987f58e1bf7249d440bd417325548bfdb1e8cb57a3e08933c653f581121c9149",
+        "commit": "40f8d4c252e25123512b719d0c1da7cece384f08",
+        "sourceSha256": "647083d69bd7b8b508734c33abf136189a69041dc6b485c713ec5a4e8b005b27",
+        "testSha256": "533e9c7a848ff42335bc1560498a3734a59130db3f398f013400f44508acee32"
       }
     },
     "werkcommandbalk.e2e.js": {
@@ -30553,17 +31808,18 @@
       "scherp": "gezakt"
     },
     "werkinlog-context.test.js": {
-      "soort": "puur",
-      "staat": "al rood",
-      "gezakteZonderMutatie": 2,
-      "meting": {
-        "commit": "61b5163bb2baf63096cf5be01a99c3c1d44d9020",
-        "node": "v26.15.1",
-        "register": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/MUTATIES.json",
-        "registerSha256": "305445bf7604659b81e4b40201f52ff0c10222284186fac9b5ae621cdaf696d5",
-        "log": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/meting.log",
-        "logSha256": "d07cec654c5bd683627af60e054a4a8f285f3921961c866f57354bb5b01629bf",
-        "testSha256": "8d12ddcd3838ddefb6cf6f7aecf93cc8c08b849c24af3451c40a855ee7ef752b"
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/apps/werk/kern.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 3,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-contracten-40f8d4c25/werkinlog-context.test.js.evidence.json",
+        "sha256": "a543f3d3ba4fc868ba5e682437598f903ef8be3ade997bb82632c53a77ad72e9",
+        "commit": "40f8d4c252e25123512b719d0c1da7cece384f08",
+        "sourceSha256": "7167d568cbe864075b69c66a4dc3272118e43135d224120fbfaeea9e7aabd258",
+        "testSha256": "544eccc8da931f9f4948f991631f9a44ae66a8b927349a651be32f717a105b7a"
       }
     },
     "werkmail.test.js": {
@@ -30590,17 +31846,18 @@
       "geprobeerd": 1
     },
     "werkobject-entry.test.js": {
-      "soort": "puur",
-      "staat": "al rood",
-      "gezakteZonderMutatie": 3,
-      "meting": {
-        "commit": "61b5163bb2baf63096cf5be01a99c3c1d44d9020",
-        "node": "v26.15.1",
-        "register": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/MUTATIES.json",
-        "registerSha256": "305445bf7604659b81e4b40201f52ff0c10222284186fac9b5ae621cdaf696d5",
-        "log": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/meting.log",
-        "logSha256": "d07cec654c5bd683627af60e054a4a8f285f3921961c866f57354bb5b01629bf",
-        "testSha256": "9657e0712c50e38f52bb63136c6fac56eeaea8a2ac3cff639f4b5880cbb19882"
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/apps/werk/object-entry.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-contracten-40f8d4c25/werkobject-entry.test.js.evidence.json",
+        "sha256": "f430ac76b69ae0e17f268971cf99f6777cfbb0d4dc23eb0e8cf96ad5ff7ba225",
+        "commit": "40f8d4c252e25123512b719d0c1da7cece384f08",
+        "sourceSha256": "31706e7ac38236322015a530df9c4b27ebe6bb95bde8948462d7cd1b8a30b0ab",
+        "testSha256": "28f638a389123602d03930a4e4b9f21bc67d7ec443a1ac4624f85b63712dfa46"
       }
     },
     "werkos-factuur-idor.test.js": {
@@ -30780,17 +32037,18 @@
       "scherp": "gezakt"
     },
     "werkruimte-kantoor.test.js": {
-      "soort": "puur",
-      "staat": "al rood",
-      "gezakteZonderMutatie": 2,
-      "meting": {
-        "commit": "61b5163bb2baf63096cf5be01a99c3c1d44d9020",
-        "node": "v26.15.1",
-        "register": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/MUTATIES.json",
-        "registerSha256": "305445bf7604659b81e4b40201f52ff0c10222284186fac9b5ae621cdaf696d5",
-        "log": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/meting.log",
-        "logSha256": "d07cec654c5bd683627af60e054a4a8f285f3921961c866f57354bb5b01629bf",
-        "testSha256": "34223bd1eb4d201fae05e091fdb50e42f01ec1e65c2b4d79a922a1c3b0e1f698"
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/componenten/office-editor.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-contracten-40f8d4c25/werkruimte-kantoor.test.js.evidence.json",
+        "sha256": "a15be93d5768bd53a048a99431d345d619c01787f02fae70f24e50bb9f93dab9",
+        "commit": "40f8d4c252e25123512b719d0c1da7cece384f08",
+        "sourceSha256": "3da40660bbe0d3851d64a061be825368ed7214375512945fa010164308e40e7d",
+        "testSha256": "6c8099d9ed57bd79beb09bc9133dbdeb9533aaef4bcf1f1c7e9a8921d55e2c91"
       }
     },
     "werkruimte-maak-idem.test.js": {
@@ -30899,6 +32157,21 @@
       "gezakt": 1,
       "geprobeerd": 1
     },
+    "werktafel-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/werktafel-ds.e2e.js.evidence.json",
+        "sha256": "93ec0b1e9943f4417c8f11ad2cd80398e1cc26cd632152182a98b0b5744c5a97",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "a9410d6e70684e3caf70878d6319f8c241082c898783bc0083573471cf46078b"
+      }
+    },
     "werktafel-lussen.e2e.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -30946,6 +32219,21 @@
       "operator": "liegpoort /api/",
       "gezakt": 14,
       "scherp": "gezakt"
+    },
+    "werktools-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 3,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/werktools-ds.e2e.js.evidence.json",
+        "sha256": "64021380148aa84c225580e46161c36b355489384dfe0f13486142fc9c3f5c5d",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "db31d7f9ffd7ac1d3e9e3da3a290d5ba3ad3a318d04b4d8ba839983a457902f0"
+      }
     },
     "werkuitgaven.e2e.js": {
       "soort": "server",
@@ -31207,17 +32495,18 @@
       "scherp": "gezakt"
     },
     "winkel-voorzijde.test.js": {
-      "soort": "puur",
-      "staat": "al rood",
-      "gezakteZonderMutatie": 2,
-      "meting": {
-        "commit": "61b5163bb2baf63096cf5be01a99c3c1d44d9020",
-        "node": "v26.15.1",
-        "register": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/MUTATIES.json",
-        "registerSha256": "305445bf7604659b81e4b40201f52ff0c10222284186fac9b5ae621cdaf696d5",
-        "log": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/meting.log",
-        "logSha256": "d07cec654c5bd683627af60e054a4a8f285f3921961c866f57354bb5b01629bf",
-        "testSha256": "97cc7fd61db5a7adde37b721c19ac308ffe3dcdbee2d78ed69d36ac435c6e488"
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/apps/mijnmall.html",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-contracten-40f8d4c25/winkel-voorzijde.test.js.evidence.json",
+        "sha256": "fa7d358f83918a630522c954557a3031f2b4cc9e8ec081ff097e906e301d8dd5",
+        "commit": "40f8d4c252e25123512b719d0c1da7cece384f08",
+        "sourceSha256": "ff166fae0543e8b13d5a3e7bf81778e3d6c8711ceef169fa95c605f9ca7bdd5b",
+        "testSha256": "cbf4cafd108f1ac7dd53292787e747e445df3c9ec538457977a83e3bbe6f0e06"
       }
     },
     "winkelvloer-betaalcode.test.js": {
@@ -31291,6 +32580,21 @@
       "operator": "===->!==#0",
       "gezakt": 2,
       "geprobeerd": 2
+    },
+    "work-home-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/work-home-ds.e2e.js.evidence.json",
+        "sha256": "34bdafe6bf36a845e59e8409c3f5c6c6f238c85324bd0803dc81a2438182d25c",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "a2202e8bd3850d694fba62e8c64986a054ceb4a4cf35bfded7e082ba905043d5"
+      }
     },
     "worker-neemt-over.e2e.js": {
       "soort": "puur",
@@ -31387,15 +32691,17 @@
       "geprobeerd": 1
     },
     "workspace-drop-flow.test.js": {
-      "soort": "puur",
-      "staat": "geen module gevonden",
-      "meting": {
-        "commit": "61b5163bb2baf63096cf5be01a99c3c1d44d9020",
-        "node": "v26.15.1",
-        "register": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/MUTATIES.json",
-        "registerSha256": "305445bf7604659b81e4b40201f52ff0c10222284186fac9b5ae621cdaf696d5",
-        "log": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/meting.log",
-        "logSha256": "d07cec654c5bd683627af60e054a4a8f285f3921961c866f57354bb5b01629bf",
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/shared/interface/workspace-drop-flow.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-contracten-40f8d4c25/workspace-drop-flow.test.js.evidence.json",
+        "sha256": "6ae6c52af1aa5cde440b8106ddf2583c72275c37fdc8743ab4a7817b2c9b414d",
+        "commit": "40f8d4c252e25123512b719d0c1da7cece384f08",
+        "sourceSha256": "ca2783f31449c22ae36bd6e07cdfe8b6758ac3af6675427b72218a9d0a78cfe9",
         "testSha256": "5ba6a833c1aae55cf1dd545bcdc85458df496e00f57df35b43c26b37dad8fde9"
       }
     },
@@ -31806,6 +33112,21 @@
       "gezakt": 6,
       "geprobeerd": 1
     },
+    "zaakpay-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/zaakpay-ds.e2e.js.evidence.json",
+        "sha256": "9ab3bddb5afe8610596ee474749b4bdaa863b2bfe219dac2c5451d3bcfdc3076",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "3a3b523e2e47b3eb56172c291e04eae460bb92d2f0f849178d233b00c4398062"
+      }
+    },
     "zaakpay.e2e.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -31881,6 +33202,21 @@
       "gezakt": 2,
       "geprobeerd": 7
     },
+    "zaakwebsite-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/zaakwebsite-ds.e2e.js.evidence.json",
+        "sha256": "88b600e4b7342b5f3ef5e3cfadad33c9c0b5a263080f36cb3da1abf55f3e4f82",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "938a2e8475c322592f1ee42bc77008831859db67353344068ddde616b10d7350"
+      }
+    },
     "zaakwig.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -31903,6 +33239,21 @@
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 1,
       "geprobeerd": 1
+    },
+    "zakelijk-schermen-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/zakelijk-schermen-ds.e2e.js.evidence.json",
+        "sha256": "31e5b6b86de2ddc86c2ca0c8b1405d8e0d3f809b614c3972a226dc5981618108",
+        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "f2eed0182d5bfdc1ca5b9b459e189a425828204fb340d11e46f3de3a8ca2fa6d"
+      }
     },
     "zakelijk.test.js": {
       "soort": "server",
@@ -32040,1328 +33391,6 @@
       "operator": "===->!==#0",
       "gezakt": 1,
       "geprobeerd": 1
-    },
-    "festival-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/festival-ds.e2e.js.evidence.json",
-        "sha256": "4c44378c370b43fc1970a29262e9309c215fd3cae228ebc44cb1b4103c289a1a",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "4cacab8fbf15ed12b61290bc96a7105659feec96e6a06fe83a19af0ac3804546"
-      }
-    },
-    "foundation-bijdragen-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 2,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/foundation-bijdragen-ds.e2e.js.evidence.json",
-        "sha256": "036fc3ae0d570968bc954de8ac0e1703baa1936abaada9585d8fa4007df2a7b2",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "15264687e09aed3fe557eddb881640ee32f0bb804851e3e962f2b8a3d5bbf8b1"
-      }
-    },
-    "foundation-contacten-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 2,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/foundation-contacten-ds.e2e.js.evidence.json",
-        "sha256": "ea28d24c34a38d6381dee0a847a593dd0f5ad1f69d0b7c29e849db1b62dafd7d",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "8efddd4dec2955a776bb122ea5119e588f1a5fa49b2922f68eb542619eb91251"
-      }
-    },
-    "foundation-gezin-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 3,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/foundation-gezin-ds.e2e.js.evidence.json",
-        "sha256": "a2b8bce05970d0f9efd78d314e315fbaf96a1550da40a1e4fab1c2c7d115c88a",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "38b6b0b2b6b62d5a19483b7b38b66e64874da162dfbc15c9b2a61e65f267c10a"
-      }
-    },
-    "foundation-home-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/foundation-home-ds.e2e.js.evidence.json",
-        "sha256": "1f35d02b42941cceaa32b458a425ef88a45cc5480f2121a78ca8dddd60f76547",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "790a7c016594f83dd7ce666d7675ffe37eb706572a0491f7087e058e3910a87e"
-      }
-    },
-    "foundation-informatie-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 2,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/foundation-informatie-ds.e2e.js.evidence.json",
-        "sha256": "37c50c7429274467c6c941b9f562b40e77bf92d25d652261038fe448c2e5aa0b",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "f46c7817c5319c093c117b8ea581f5e18a34f77719d5908b58981ddc0925e82e"
-      }
-    },
-    "foundation-kring-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 4,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/foundation-kring-ds.e2e.js.evidence.json",
-        "sha256": "8f07148751b0f5978b890bd40a6dd810785debb8d6ae32564a8c5deda368cd7a",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "68ffc202b03baf8f601a7d67f87d4fd41374d1c73e7ed3a91f5a48d35e7fc10b"
-      }
-    },
-    "foundation-leswerk-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/foundation-leswerk-ds.e2e.js.evidence.json",
-        "sha256": "8a67061e5a3f1fd3345560c80813fc1be6502f4127a8384ca0ca9edd95d12cfb",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "53b7b798355ca2532535d1cf4aa9afc7138ff2ada72cbbed79ff314c72ea7121"
-      }
-    },
-    "foundation-loopbaan-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 3,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-herstel-61b5163bb/foundation-loopbaan-ds.e2e.js.evidence.json",
-        "sha256": "1f37c0810aab213025fa069647a55df64a81c36b91aa3f23104460b8190b0e39",
-        "commit": "61b5163bb2baf63096cf5be01a99c3c1d44d9020",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "dbb21421af1904cc8d99a9f0553ef7746ce739f3b0a6c3feaf88f9a13dee64da"
-      }
-    },
-    "foundation-organisatie-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 3,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/foundation-organisatie-ds.e2e.js.evidence.json",
-        "sha256": "933ea1f8011b433bc5dfd602205e5a8040eeb87ad1cc55103b6003f11e415181",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "788a0e8f768cd4721a91e5e9d4c4a108151780e39daddb03386036ca13f26168"
-      }
-    },
-    "foundation-publiek-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/foundation-publiek-ds.e2e.js.evidence.json",
-        "sha256": "2a948d088c416ed363c2e3f49815f722c8a0fb786792b4c22617cfd990f4a950",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "59da04d35747d1a61ed24b53e42fd571b81e475b486c73eab273529e1cd9974b"
-      }
-    },
-    "foundation-route-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 3,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/foundation-route-ds.e2e.js.evidence.json",
-        "sha256": "16a74b0618b16695e79a85774b460bafbdcf0688a37939b5d691b9ecbce88721",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "1a4f5f3a7d712fbe2d43473313ab0d32cc5ed6f9553dc54e26b04c2816058dd9"
-      }
-    },
-    "foundation-spelen-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 3,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/foundation-spelen-ds.e2e.js.evidence.json",
-        "sha256": "4ed421047b8879006e6dc689f519d48805cb12b67e464519e1e0205b493292fe",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "76f23db60a17fe823b5f2d318f70a517a26ea2df1776f6c635d1ccc9c572ce98"
-      }
-    },
-    "foundation-uitvoering-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 4,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/foundation-uitvoering-ds.e2e.js.evidence.json",
-        "sha256": "28883997ae294ec6b2344e3ad7e3398b4d17dde8000da31d88272fab8ea38da8",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "dd8ba1d572976f4a87021cbc6d32f56659bc7fb89c0de3909fc703345c25368b"
-      }
-    },
-    "foundation-werkportalen-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 2,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/foundation-werkportalen-ds.e2e.js.evidence.json",
-        "sha256": "7193ac7e58d354a5831487b48d62f2c40daac41c611d3b931818be63b256b53a",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "ab2a03f75c4801eedc100d581b14d6294af5054fd1094b7d3cf6576dd2df4431"
-      }
-    },
-    "foundation-zorg-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 3,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/foundation-zorg-ds.e2e.js.evidence.json",
-        "sha256": "6a4acd245a0c0d3e81bcc67d79d01110313092feea0bedbbf2aaf0f465fc5a91",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "397b7379381ab1ff765431ec86122c11de64657ab92888cbea5e20c72076365c"
-      }
-    },
-    "gezelschap-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/gezelschap-ds.e2e.js.evidence.json",
-        "sha256": "a2f99b785a5c6257b5d82626e9dd4c69109431d81a8eef520435ab5220320a9e",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "48caeee956316439538b9287dd6bc71feb761e920f9d2d9e95165200d6ccbf17"
-      }
-    },
-    "identiteitsregie-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/identiteitsregie-ds.e2e.js.evidence.json",
-        "sha256": "171ec9739dc312a36b49276b9151aa36e43872cc02815976beee0df35ffe88f0",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "785a76fc6ba8f88edfab5cea6ecd6834579c2292ea5cec9e622fb93f5852b847"
-      }
-    },
-    "kassa-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 2,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/kassa-ds.e2e.js.evidence.json",
-        "sha256": "a6170601f1cf6e28d02941abb514c9d8e32ab079c07a3e988f1ca7cbe616c5ad",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "ed7777e868f6f0e30cc9d73fc742574c92562e86e25def1d5f5faba2e452c853"
-      }
-    },
-    "labwerk-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/labwerk-ds.e2e.js.evidence.json",
-        "sha256": "1f84dbac1d9691bd9c6dd07f91f73de69460773a05c7196d9b930c8ee2e23d99",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "08c71a97d9149d62838586d938b204eba1aa816b708e5a20c83e914d01cff008"
-      }
-    },
-    "leefruimte-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/leefruimte-ds.e2e.js.evidence.json",
-        "sha256": "929c548e1005c1238010ffe3c40c4a093df0b750323003865ef51e3e73392c23",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "bbd2ad39d8595837611cbc9a510151db5fff19860a3417ef04fc3ca05cc10cfd"
-      }
-    },
-    "loket-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 2,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-herstel-61b5163bb/loket-ds.e2e.js.evidence.json",
-        "sha256": "33f32e9a64f3bdececbec6a679d48132d2ec6dee3e2d78b4025096486ca309b2",
-        "commit": "61b5163bb2baf63096cf5be01a99c3c1d44d9020",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "27a9c80413f5cb6fc080a87228bff8394c63396fb21408840732198e1ee6052e"
-      }
-    },
-    "loonstrook-portaal.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/loonstrook-portaal.e2e.js.evidence.json",
-        "sha256": "f213a651bb489b833952eb887f2e9fef588886f1217a1d7489b8f8ef3238f5d9",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "b88913af23b173a37021a51e1a3c7db255806626abe66e645a14c57104feb08b"
-      }
-    },
-    "maison-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/maison-ds.e2e.js.evidence.json",
-        "sha256": "e55e6621862703bd08fa92715dab65fa1a89af1c77b4154c888a82fc634dea50",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "294fcea0e266d2456691fceab2f86826eb0b4a64c53884dcba0ad6b2d9f908f5"
-      }
-    },
-    "mediazaal-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 5,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/mediazaal-ds.e2e.js.evidence.json",
-        "sha256": "7873a848e46f83ffccfca3d7eb13f0a389b2f3a13188a31f412f3fe9b4ebd3da",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "0889f6b1b3bfa6f68670f432baf4d6b4772c54c3fcd86b93d425e193ac5b688e"
-      }
-    },
-    "nieuws-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/nieuws-ds.e2e.js.evidence.json",
-        "sha256": "97a76cb537c797003bb9942ad447d75c08717292c0d7c709ae63225d956f0a31",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "c1601b809642a3100808b657f1019604b02d1eb37cd430ccedeb194d486aa943"
-      }
-    },
-    "organisatie-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 3,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/organisatie-ds.e2e.js.evidence.json",
-        "sha256": "ff241f7c8dd6dd626391c20fa7364eb21b37b6ec1da641f20f530acb6912a905",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "b2eee8ece0dcc8d917a7c777bf3aaf816a61be6f55250fdd7340c7d3f787ae22"
-      }
-    },
-    "overheidswerk-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/overheidswerk-ds.e2e.js.evidence.json",
-        "sha256": "54d95194b4eab864824ff2ecbc228d73ad45512b66a1ed33c18cac519ec42742",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "ab0483d2ff2431a1eb8c7e4f3356c64bc7d5d10eeb474e67688d892e7f85aedb"
-      }
-    },
-    "persoonlijk-inzicht-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/persoonlijk-inzicht-ds.e2e.js.evidence.json",
-        "sha256": "429abc72994442f68b525d60a0d6bc56af414abb92908dc93d93b20f8e7335c5",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "4d62902c02cf2bfa8876c7e849e3cb68244021126e81b4ad2b37956bb3652227"
-      }
-    },
-    "redactiewerk-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/redactiewerk-ds.e2e.js.evidence.json",
-        "sha256": "24d35759d7626466cdd48e716b7713408d5b9d20b9bb33cc217220d69e10b08a",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "5c32abe5eb2dc11158e1c9d9c608ddbd859500993df4afe6a23bd8b0189f3010"
-      }
-    },
-    "rencontre-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 5,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/rencontre-ds.e2e.js.evidence.json",
-        "sha256": "72db198e33427009de85f2e9c664be1b71de5e5fed86cf44baaa9cbdfdf89e60",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "e88db5b63b5e04c0a636d574122a838221e76809e51a9d116fab65f955546eea"
-      }
-    },
-    "salon-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/salon-ds.e2e.js.evidence.json",
-        "sha256": "a8f5626bbba570ff6e5398cb4337a2944bc2e2a53f70a1e74dba6310c18a951b",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "4164f2ce0c4db06205a164a36abb03bf43d448be340873011265fbe483f6d8b5"
-      }
-    },
-    "schoolpartner-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 4,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/schoolpartner-ds.e2e.js.evidence.json",
-        "sha256": "7b7dd6ff111f627744fc933eeeee4ef2ed62549c897cc2f15025f55e8b7d633d",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "15210f9cac719330f3fdbd1cea6b3054a0994c04a33414b07622b22e3e0bc4f6"
-      }
-    },
-    "settings-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/settings-ds.e2e.js.evidence.json",
-        "sha256": "f1022fb4e57121a804459514156557a5b76ac7bd2629d6ac787747c15ee09226",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "b757ff8312c6d0e40dc5b7b36f0824078b0a17f404bd66c8ff90de1d4e8b623b"
-      }
-    },
-    "sport-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 2,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/sport-ds.e2e.js.evidence.json",
-        "sha256": "4a182a40c90147c05b240b453373e0623ed95c51d88bbc2cca21ee4173ecf6d4",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "ebe92b556a0ae03ecefd8f9c7f741582a3a8fea5a588d6af1ef6393b6e00b7df"
-      }
-    },
-    "thuis-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/thuis-ds.e2e.js.evidence.json",
-        "sha256": "abe14e20592a92da8be20a5e465a1fc25d1962774b905239be49630e9655c900",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "0cbc2323a7a46fbd20b992c0bab2d0adccde9ede5ff2039c33ebf4735f30a421"
-      }
-    },
-    "uiteten-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 2,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/uiteten-ds.e2e.js.evidence.json",
-        "sha256": "f90ee0cd547333770287a64bc9c4e07c0462c9772355bbc557e2c0780ba52f75",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "bdc0fd6399c09e5bd226058c89da8098f059c2d9ac4fdece362c38e3374913b4"
-      }
-    },
-    "veiligwerk-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/veiligwerk-ds.e2e.js.evidence.json",
-        "sha256": "f0fbc85ec2ac141976b8495ba277c1cfaac474da8c3bb08f8ebc728771ba5f90",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "c0d6604fc4125c0d79ddd48386ace2cb890beb885deaf195d4645baacddb5b49"
-      }
-    },
-    "webstudio-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 3,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/webstudio-ds.e2e.js.evidence.json",
-        "sha256": "f49bdb23d02ddeb1935cecf75885178f2ec9976cc8dd879c67adb0317c3ff87c",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "94023a0039d5c033659d25b60dcd96a15ffc5dfc5059ce3e9f58430a0f6c91b5"
-      }
-    },
-    "werktafel-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 2,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/werktafel-ds.e2e.js.evidence.json",
-        "sha256": "93ec0b1e9943f4417c8f11ad2cd80398e1cc26cd632152182a98b0b5744c5a97",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "a9410d6e70684e3caf70878d6319f8c241082c898783bc0083573471cf46078b"
-      }
-    },
-    "work-home-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/work-home-ds.e2e.js.evidence.json",
-        "sha256": "34bdafe6bf36a845e59e8409c3f5c6c6f238c85324bd0803dc81a2438182d25c",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "a2202e8bd3850d694fba62e8c64986a054ceb4a4cf35bfded7e082ba905043d5"
-      }
-    },
-    "zaakwebsite-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-a-c9bc43f94/zaakwebsite-ds.e2e.js.evidence.json",
-        "sha256": "88b600e4b7342b5f3ef5e3cfadad33c9c0b5a263080f36cb3da1abf55f3e4f82",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "938a2e8475c322592f1ee42bc77008831859db67353344068ddde616b10d7350"
-      }
-    },
-    "foundation-bestuur-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 3,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/foundation-bestuur-ds.e2e.js.evidence.json",
-        "sha256": "99b364bf1edc5ce2bd0f363b0aff9f26377752019b36bfd736aafa249d68f7fe",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "f6afed0b3b89f3a34a39a9c9b0eb95f16904c608bec153dd2b7e0b30be7dd8ac"
-      }
-    },
-    "foundation-buurt-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 2,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/foundation-buurt-ds.e2e.js.evidence.json",
-        "sha256": "0eb12e2f56d6d9bc12053afe344da4444008f34d4c1b3078588ec7f51c8fbf15",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "fbe370bb88234df282323ff64f58e812c57efaa8e47c7e14060a66c0ffbb0e5e"
-      }
-    },
-    "foundation-dag-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 3,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/foundation-dag-ds.e2e.js.evidence.json",
-        "sha256": "6215c142e9bfc9d467df541d225a017993e617a9a54aa97e00ef0d0e37f6091e",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "95efc7a64b8ff6d6e7dee4ffb95dcb44b2107aa2205b1a712600824258136265"
-      }
-    },
-    "foundation-gezinboek-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 2,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/foundation-gezinboek-ds.e2e.js.evidence.json",
-        "sha256": "1200e6dd036424d107bcf32842e969b857ad6ed97d605bac4d5e85efda73fc6e",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "0892e07ef04abbfe4c4bbd53e069e87a6963414582410f2b7cb9091b80d28164"
-      }
-    },
-    "foundation-huishouden-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 3,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/foundation-huishouden-ds.e2e.js.evidence.json",
-        "sha256": "ce8391d69e68a095b5e37b9e5db4bf5356c0903948648c56d358214b8488109c",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "282526d7902c04fbb3e8f1dc0fb968d820fdb1a1153b4da5276a61af8e50e963"
-      }
-    },
-    "foundation-kansen-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 5,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/foundation-kansen-ds.e2e.js.evidence.json",
-        "sha256": "ce34bbd64d7b319738b39b32cccabcab65910c2c8655b38b302e4ef0f7fc888e",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "b8ffa57c1cbe23ae6fcca770670ff3b3bcfa5980de375296db3ee7afd834f86c"
-      }
-    },
-    "foundation-leren-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 4,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-herstel-61b5163bb/foundation-leren-ds.e2e.js.evidence.json",
-        "sha256": "2012199cd3a041933bfecdbcc67fd53b98820175d3d09574127a3ebea1afd881",
-        "commit": "61b5163bb2baf63096cf5be01a99c3c1d44d9020",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "fe487ecb267b5dadae35a13a05db0373d28c7f4c9517f905014c839fdf748a78"
-      }
-    },
-    "foundation-lezen-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 3,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/foundation-lezen-ds.e2e.js.evidence.json",
-        "sha256": "56c32a98e1e4aca675987724c68421d2da36a2863c16549ef0b4a1149fefe32d",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "0b0d29f235c21f85805c9d252cdf917a695a326574dfe30174a99280ce0f0b30"
-      }
-    },
-    "foundation-ontspanning-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 2,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/foundation-ontspanning-ds.e2e.js.evidence.json",
-        "sha256": "a03aabdc1307c90a4093a0ddb73ac86d1a7bd3337484821869c72dcd1cd92ad3",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "fcc3e1c7b9ec895fdcf8f326400020c6e5c8845d97055b679758681150e8dafb"
-      }
-    },
-    "foundation-persoonsportalen-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 3,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/foundation-persoonsportalen-ds.e2e.js.evidence.json",
-        "sha256": "525e7a58620a468d42ed065ae30a8ce50d338272d28f0baefeae598078724a4f",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "af23fe35226bf69e5fc8baef166a044b208b40a6b2111fa95da9d21c7260d173"
-      }
-    },
-    "foundation-registreren-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/foundation-registreren-ds.e2e.js.evidence.json",
-        "sha256": "fa1a9a6bb2313280810adaff87ba1bc6064dca95470fe6e9ad6a1408ad1bc711",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "b72bfee6113df84926b06d76c028c3a961af7ab8178b6a8b72513ae633097c3a"
-      }
-    },
-    "foundation-school-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 4,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/foundation-school-ds.e2e.js.evidence.json",
-        "sha256": "10dafad3ae8ed9335905cd5cad9f481c11c8d2c141472beaf57bb1440dc3e345",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "d7e6da9f6a4e57291055264f552190d597bc9ce16fa731f12fad635dfed36fa6"
-      }
-    },
-    "foundation-spelwereld-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 7,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/foundation-spelwereld-ds.e2e.js.evidence.json",
-        "sha256": "6e065f918cdd48dfa4622858ab7a0db6c25fd3090a5ce3b07b3fbdf7e1b65cf3",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "31c9bdb0182ce80d72e291c971f7523f8493047dc94f7e94d6a4c14af6894ec6"
-      }
-    },
-    "foundation-wensen-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 3,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/foundation-wensen-ds.e2e.js.evidence.json",
-        "sha256": "bf14c7fdaeb865bbc04a3dea294812c55c70388de9c5e2488c8be51e2711b9a4",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "e7098b86a8575c2e8eac667f131447724c64d413c1674b07202dd9da41cfd1c0"
-      }
-    },
-    "foundation-werkvormen-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 3,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-herstel-61b5163bb/foundation-werkvormen-ds.e2e.js.evidence.json",
-        "sha256": "acdb0807a27941c7e468569f75c7d04fc31211f7fc65864d967266475be21f88",
-        "commit": "61b5163bb2baf63096cf5be01a99c3c1d44d9020",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "20306a83232e92bed746515fc4824749c354c2a5994c3a4cb3c5b8c427c56d4b"
-      }
-    },
-    "geld-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/geld-ds.e2e.js.evidence.json",
-        "sha256": "339a96a332b5ee9c9a96866fcda4caa4d89befb96a492962a6d20ddab7dc7c94",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "45d43e179567c7d63321cd1f9301b867243483c3566cb6436db74c3560e771ac"
-      }
-    },
-    "horeca-service-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/horeca-service-ds.e2e.js.evidence.json",
-        "sha256": "52196337ba465c343fa3a3aa60f78252fef5b1206d202d46bb4564d2ae54f26d",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "b11ccb7c28435e7be04e40eaef526afc7e25974fa209ced4987145509290136d"
-      }
-    },
-    "kantoorwerk-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/kantoorwerk-ds.e2e.js.evidence.json",
-        "sha256": "9074d6671df32f1426e765fecb2abb7df5027f9ca86f53cebff1a798fa6d69ca",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "21bf4d49d170cbf4cc7034cb835bde1b0ae8efb804715a06a06f948afb3be302"
-      }
-    },
-    "kringbeheer-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/kringbeheer-ds.e2e.js.evidence.json",
-        "sha256": "8618cb3e5e725484e7f1042ebcd937c2197681fbb1e2bcd19782770f67561ce0",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "59755ee196a384c6f0544c8e639d74834b6edf5b9cfafbb85f6997b5043df614"
-      }
-    },
-    "leefritme-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 2,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/leefritme-ds.e2e.js.evidence.json",
-        "sha256": "d50795ce46944453004a52c2c9f002d413dff2f69525fb75785ce5061a637b05",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "1ae3c27d05784ad1b725fc0320bc4d8cc60777f2663ea942e5f313c0bbd8fc1e"
-      }
-    },
-    "life-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 2,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/life-ds.e2e.js.evidence.json",
-        "sha256": "5060fb0b0f85e56dbea75c76e9a5a4710ee663a5f914d3a8c19c57c67db51031",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "0eafe6a31be83926a507964113eb8fe0438af25de67c28594cacbd849f9419f8"
-      }
-    },
-    "loon-kring-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 4,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-herstel-61b5163bb/loon-kring-ds.e2e.js.evidence.json",
-        "sha256": "1f217e1118288b7a30e34e9bdb80b4bd5e3574230e119e7cbf0ff8eaac100e41",
-        "commit": "61b5163bb2baf63096cf5be01a99c3c1d44d9020",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "0edac1ea562dbe8e68a0c6f22f03ed608bf7dda882348f1df5c0508a22a9284b"
-      }
-    },
-    "magnaatwerk-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 2,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/magnaatwerk-ds.e2e.js.evidence.json",
-        "sha256": "07a42b9ffd991742122f26bb2bd06bcaecb5c221bba99bfab44577b16c4aebac",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "3633cf9ef60fbe40f42488250150c4345dac635cd2bbe28f29867cdb499c559f"
-      }
-    },
-    "media-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/media-ds.e2e.js.evidence.json",
-        "sha256": "51bf1061430a5a580004e523baafbc1effc452eb41da85575440e8bfa9f7e56e",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "0c354390a3f5d1544c1ca111dc38cd25e31c8fa3059ce51516e2f9daeecd9293"
-      }
-    },
-    "naamkantoor-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/naamkantoor-ds.e2e.js.evidence.json",
-        "sha256": "19988fb822593ca1f84cb1bd522a904653547bfc054929d559b98bf4f441cb0c",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "d10c0814ee200d12a3abf8b98140d9eaf1bb92f7ae7355e97999d5b7aa4ec4c8"
-      }
-    },
-    "office-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/office-ds.e2e.js.evidence.json",
-        "sha256": "c07e88e717fbdac2b0022ce825e817f02b0046e0903b60cfdc397fe0c14c0668",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "4d0e19362a0216b94ce415bea358ad3355e2ddb56e654ab540d24821f16dfce8"
-      }
-    },
-    "overheid-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/overheid-ds.e2e.js.evidence.json",
-        "sha256": "5c12befee651bddd21fb391bcdf1c42bc78a4af705797a1158cd7e6822fe999d",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "e3945eed6f761a2c22e7e15e0e5aad82c583c1201fda09fac7385aca2dd5f2e3"
-      }
-    },
-    "pay-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/pay-ds.e2e.js.evidence.json",
-        "sha256": "a4f9fab6df3307d35315435755e63ddb0c70b1a481aa0eeab42e1d818b4a3eac",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "f42143185d700835d05031b4cd9a156dd2e42b592141548e80e257f1a9391d30"
-      }
-    },
-    "private-office-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-herstel-61b5163bb/private-office-ds.e2e.js.evidence.json",
-        "sha256": "b6a27a85a60188d6fccb522ffbcd741f3bfdf2461131f7abd821098014f7f3e9",
-        "commit": "61b5163bb2baf63096cf5be01a99c3c1d44d9020",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "1c8fd703273afbc82e761e4dad437417f5851faf3d6f58b2b2974c3842c546b0"
-      }
-    },
-    "registerruimte-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/registerruimte-ds.e2e.js.evidence.json",
-        "sha256": "fb519f949637bf33e6066e9e59fe307ffb0db0e47f89e7a8d1cb6828cf7f306e",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "cf5c368caf5bef987c401f19f2445f8c5e95148a5af1cd9f5b2a2cc83ddbe2b5"
-      }
-    },
-    "rtgone-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/rtgone-ds.e2e.js.evidence.json",
-        "sha256": "4afaa5e709452dcd890dda92b4aa34b0d8ff735a5ed41d68186067520c6cfe29",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "4d22d943554175d525b022b8aec445f4df799d0bbdba36af781ad6fea8279808"
-      }
-    },
-    "school-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 2,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/school-ds.e2e.js.evidence.json",
-        "sha256": "c32e72880a4c7bc6e096ca04aa699ee6ba46abfa955434ece5ab0418f2b4a4c1",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "6df2255c822e0c132719e04f1ca42c5d569d8338e71c7f7aebc2d0ce7b193c1e"
-      }
-    },
-    "service-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/service-ds.e2e.js.evidence.json",
-        "sha256": "cbe2042463ab2020642da4ca7036763dec8a2cd98b625f59d6161524dfb8317b",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "51beb373c7163c81505ccbc93a9fa540b96131028a147beeb7079be757db5f65"
-      }
-    },
-    "sociaal-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/sociaal-ds.e2e.js.evidence.json",
-        "sha256": "1d8ab3038d5f36019df99ee9805eea8c043541ea1bb67b4e77fc1088e984d603",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "5142b830a2da704e0237fa6b0d8c992adc61f5af6178b124ef92f455963a1450"
-      }
-    },
-    "studio-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/studio-ds.e2e.js.evidence.json",
-        "sha256": "65b38d48c0591a69e39f40e96c38db03d20bb9f04e38e11146a926acb9aecf74",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "e34411aefbbed60fbb9f28812af3da073796a9c17886592efc7f5fb8a66dbae3"
-      }
-    },
-    "thuisbediening-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 2,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/thuisbediening-ds.e2e.js.evidence.json",
-        "sha256": "163ec433361d76042a61dfe66a425423347a6b618ea0c521a300065b7378dbd6",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "53616d92fec5cd6eedb423994c31ac16a04e20337b93bccf99c14b528fa105f9"
-      }
-    },
-    "uitgeefruimte-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/uitgeefruimte-ds.e2e.js.evidence.json",
-        "sha256": "55c7df9d711534dd7b369539ade1b63eff851747588e672999a931aa32244937",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "d5c578f2742b8ea963535456471fdeb739b82199fa44c5b392b609cc09209c31"
-      }
-    },
-    "verkenning-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 2,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/verkenning-ds.e2e.js.evidence.json",
-        "sha256": "0052e05a723220a213c186ccf486af52e867eed9d9f403a6322486aa8b34e84f",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "9d8dcd405a345d3de83002d3473c14ecb35778656015ac21cfc4d23ad1abb50b"
-      }
-    },
-    "wereld-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/wereld-ds.e2e.js.evidence.json",
-        "sha256": "0729616e6f105d259bbd740b5f6d7ba9e4a22705e4be055593020c98d434ec68",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "a14c45874210592c5e0faabc70fbbaf2c02f56660cd385161dc7073e07357be5"
-      }
-    },
-    "werktools-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 3,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/werktools-ds.e2e.js.evidence.json",
-        "sha256": "64021380148aa84c225580e46161c36b355489384dfe0f13486142fc9c3f5c5d",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "db31d7f9ffd7ac1d3e9e3da3a290d5ba3ad3a318d04b4d8ba839983a457902f0"
-      }
-    },
-    "zaakpay-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/zaakpay-ds.e2e.js.evidence.json",
-        "sha256": "9ab3bddb5afe8610596ee474749b4bdaa863b2bfe219dac2c5451d3bcfdc3076",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "3a3b523e2e47b3eb56172c291e04eae460bb92d2f0f849178d233b00c4398062"
-      }
-    },
-    "zakelijk-schermen-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-thema-b-c9bc43f94/zakelijk-schermen-ds.e2e.js.evidence.json",
-        "sha256": "31e5b6b86de2ddc86c2ca0c8b1405d8e0d3f809b614c3972a226dc5981618108",
-        "commit": "c9bc43f943a84b3010f09246fb68f939fc5ed794",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "f2eed0182d5bfdc1ca5b9b459e189a425828204fb340d11e46f3de3a8ca2fa6d"
-      }
-    },
-    "edge-reis-uitvoering.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "public/shared/edge/reis-uitvoering.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 6,
-      "geprobeerd": 1,
-      "meting": {
-        "commit": "61b5163bb2baf63096cf5be01a99c3c1d44d9020",
-        "node": "v26.15.1",
-        "register": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/MUTATIES.json",
-        "registerSha256": "305445bf7604659b81e4b40201f52ff0c10222284186fac9b5ae621cdaf696d5",
-        "log": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/meting.log",
-        "logSha256": "d07cec654c5bd683627af60e054a4a8f285f3921961c866f57354bb5b01629bf",
-        "testSha256": "c9f1cdabccb15b6b798ebe5136da75c2fa94b20cb6847bdb0941abc99965968d"
-      }
-    },
-    "liedjes-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-herstel-61b5163bb/liedjes-ds.e2e.js.evidence.json",
-        "sha256": "ab0f90893420531e1f94c20537bb0ca0885d3e63714cb77d8038b0388412c693",
-        "commit": "61b5163bb2baf63096cf5be01a99c3c1d44d9020",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "c78b7800bb51ab7f9a5fb5aabcdafc647194c1b403d78bca402d23c744206ab8"
-      }
-    },
-    "sound-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-herstel-61b5163bb/sound-ds.e2e.js.evidence.json",
-        "sha256": "f8145f9abd6b453946b653a376e07a0136cd84cca4885f94c47a62e1255e1722",
-        "commit": "61b5163bb2baf63096cf5be01a99c3c1d44d9020",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "bade494be94bd0349211103ad3b05f4f938aae11ccd202a687d864fe91e7109f"
-      }
-    },
-    "hulpruimte-ds.e2e.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "public/ds/thema/weergave.css",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-herstel-61b5163bb/hulpruimte-ds.e2e.js.evidence.json",
-        "sha256": "bbc326a07ea02a0705ee582cdfaa334fdee6883e026311157a845fbd7ddc652c",
-        "commit": "61b5163bb2baf63096cf5be01a99c3c1d44d9020",
-        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
-        "testSha256": "6ce29d2728c1025626c2dc7fd6d9dc08346c7b21db64b41d6fca642a723c9476"
-      }
     }
   }
 }

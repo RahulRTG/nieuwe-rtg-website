@@ -118,6 +118,17 @@ capabilities slagen op de hoofdwerkboom in `registers-basis.log`; hun historisch
 rode workerrecords zijn daarmee niet als nieuwe mutatiemeting opgewaardeerd.
 
 
+Op `40f8d4c25` zijn 25 aanvullende gerichte bronmutaties daadwerkelijk ontdekt.
+Iedere proef heeft een groene beginrun, de bedoelde assertiefout en een groene
+herstelrun op Node 26.15.1, zonder skips. Bron-/testhashes en alle stdout-/stderr-
+hashes zijn gecontroleerd. De voorraad ongemeten bestanden daalt van 307 naar
+282, precies de bestaande normgrens. Dit is nog geen volledige normuitslag.
+De proeven bewaken onder meer late antwoorden, bevestiging, intentieopruiming,
+werkelijke dialoogopening, bronroutes, offline-inhoud en de centrale presentatie.
+Volledig bewijs: `../bronnen/mutatie-contracten-40f8d4c25`; de bestaande proeven
+en norm zijn niet versoepeld. De tijdelijk gewijzigde bronnen zijn hersteld.
+
+
 Zes zaakrouters (Alpine, Marina, Gebouw, Clubs, Planners en Verzorging) ontvangen
 geen db meer. Hun bestaande inrichtingseigenaar beantwoordt uitsluitend de
 werkvormvraag via de actuele canonieke capregel. Kinderopvang deelt alleen

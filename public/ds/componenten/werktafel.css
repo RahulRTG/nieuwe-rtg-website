@@ -7,6 +7,13 @@
 .ds-werktafel .praktijk { grid-column:1/-1; }
 
 .ds-werktafel .wk-shell { max-inline-size:100rem; margin-inline:auto; padding-block-end:calc(var(--ds-edge-hoogte) + var(--ds-ruimte-12)); }
+/* Het bestaande tenantaccent blijft uitsluitend decor aan het eigen merkblok. */
+.ds-werktafel .wk-merk { display:flex; flex-wrap:wrap; align-items:center; gap:var(--ds-ruimte-3); padding:var(--ds-ruimte-4); margin-block-end:var(--ds-ruimte-4); border:1px solid var(--ds-lijnkleur); border-inline-start:3px solid var(--wk-merk-accent,var(--ds-detail-rood)); }
+.ds-werktafel .wk-merk-logo { inline-size:var(--ds-doel); block-size:var(--ds-doel); object-fit:contain; }
+.ds-werktafel .wk-merk-naam { min-inline-size:0; overflow-wrap:anywhere; }
+.ds-werktafel .wk-merk-naam b { display:block; font-family:var(--ds-letter-display); }
+.ds-werktafel .wk-merk-naam span { display:block; color:var(--ds-inkt-zacht); }
+.ds-werktafel .wk-merk-voet { flex-basis:100%; min-inline-size:0; overflow-wrap:anywhere; border-block-start:1px solid var(--ds-lijnkleur); padding-block-start:var(--ds-ruimte-3); font-size:var(--ds-maat-klein); line-height:1.65; }
 .ds-werktafel .wk-bank { padding:var(--ds-ruimte-4); border-block-end:1px solid var(--ds-lijnkleur); }
 .ds-werktafel .wk-bank summary { min-block-size:var(--ds-doel); cursor:pointer; padding-block:var(--ds-ruimte-3); }
 .ds-werktafel .wk-bank :is(nav,footer) { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-2); }

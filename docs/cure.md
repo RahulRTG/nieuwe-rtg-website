@@ -1687,3 +1687,34 @@ naar een assertie ná de daadwerkelijke eerste fout en leverde daarom terecht
 dezelfde bron en tests aan de feitelijke exitcode-assertie. Bewijs blijft bij
 `MUTATIES.json`, `../cure-budget-input-proof/` en
 `../cure-budget-input-cli-proof/`; dit is geen onafhankelijk CURE-examen.
+
+### Gezamenlijke middelen in de schuldportefeuille
+
+De bestaande `bewijsschuld.js --plan=BESTAND` accepteert ook
+`rtg-schuldplan-v2`. Naast de v1-velden bevat dit plan `middelen` met exact
+`budget` en `verbruikt`; iedere taak heeft `reservering`. Elk van deze vectoren
+bevat exact `rekenMs`, `tokens`, `reviewMs` en `ciMs`: een niet-negatief veilig
+geheel getal of `null`. Tijd staat in milliseconden; nul is een echte grens.
+Deze verklaring gebruikt geen impliciete conversie uit Envelope-minuten.
+
+Alle taken, inclusief noodzakelijke voorwaarden, tellen mee. Er is geen saldering
+tussen middelen of prioriteiten. Overschrijding geeft `BUDGET_OVERSCHREDEN`,
+onbekende invoer `ONVOLDOENDE_CONTEXT`; beide leveren geen uitvoeringsvolgorde
+en CLI-exit 2. De voorraad, restposten en alle taken blijven zichtbaar. Een reeds
+bekende ondergrens boven het budget bewijst overschrijding ook wanneer ander
+verbruik onbekend is. Onveilige sommen worden geweigerd. Gelijkheid past precies.
+
+Het rapport noemt dit `VERKLAARD`, met `verbruikGemeten: false` en ongewijzigd
+`uitvoeringToegestaan: false`. V1 blijft compatibel en meldt budgetten expliciet
+als `NIET_BEOORDEELD`. Deze controle kwalificeert uitsluitend de samenhang van
+opgegeven planningswaarden. Werkelijk gedeeld verbruik, betrouwbare token- en
+reviewtijdmeters, actualiteit van verbruiksverklaringen en het stoppen van
+lopende activiteiten blijven open. V1 is geen ingang voor budgetgoedkeuring;
+ook een passend v2-plan verleent geen bevoegdheid en geen onafhankelijke
+inhoudelijke goedkeuring. Er is geen nieuwe budgetmotor of schuldregistratie.
+
+De gerichte planner- en schuldtests slagen samen met 63 tests zonder skips.
+De tegenproeven vóór deze uitbreiding zijn bewaard in
+`.release/cure/portfolio-budget-before.tap`; de herproef staat in
+`.release/cure/portfolio-budget-tests.tap`. Dit is geen volledige kwalificatie
+van de 22 CURE-vermogens.

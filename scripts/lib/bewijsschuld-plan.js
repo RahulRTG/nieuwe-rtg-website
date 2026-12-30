@@ -24,6 +24,36 @@ function pad(s) {
 function controleerUitvoerder() {
   eis(hash(fs.readFileSync(__filename)) === uitvoerderSha256, 'De geladen uitvoerder is gewijzigd.');
 }
+function beoordeelMiddelen(p) {
+  if (p.formaat === 'rtg-schuldplan-v1') return { staat: 'NIET_BEOORDEELD', verbruikGemeten: false };
+  const sleutels = ['rekenMs', 'tokens', 'reviewMs', 'ciMs'], assen = {};
+  eis(velden(p.middelen, ['budget', 'verbruikt']), 'Ongeldige middelenverklaring.');
+  const vectoren = [p.middelen.budget, p.middelen.verbruikt, ...p.taken.map(t => t.reservering)];
+  eis(vectoren.every(v => velden(v, sleutels) && sleutels.every(k => v[k] === null ||
+    Number.isSafeInteger(v[k]) && v[k] >= 0)), 'Ongeldige middelenwaarden.');
+  for (const k of sleutels) {
+    const budget = p.middelen.budget[k], onbekend = [];
+    if (budget === null) onbekend.push('budget');
+    let bekendeOndergrens = 0, onvolledig = false;
+    const waarden = [['verbruikt', p.middelen.verbruikt[k]],
+      ...p.taken.map(t => ['taak:' + t.id, t.reservering[k]])];
+    for (const [bron, waarde] of waarden) {
+      if (waarde === null) { onbekend.push(bron); onvolledig = true; }
+      else {
+        bekendeOndergrens += waarde;
+        eis(Number.isSafeInteger(bekendeOndergrens), 'Middelensom buiten veilig bereik.');
+      }
+    }
+    const staat = budget !== null && bekendeOndergrens > budget ? 'BUDGET_OVERSCHREDEN' :
+      onbekend.length ? 'ONVOLDOENDE_CONTEXT' : 'BINNEN_DECLARATIE';
+    assen[k] = { budget, bekendeOndergrens, totaal: onvolledig ? null : bekendeOndergrens,
+      onbekend: onbekend.sort(), staat };
+  }
+  const staten = Object.values(assen).map(x => x.staat);
+  return { basis: 'VERKLAARD', verbruikGemeten: false, assen,
+    staat: staten.includes('BUDGET_OVERSCHREDEN') ? 'BUDGET_OVERSCHREDEN' :
+      staten.includes('ONVOLDOENDE_CONTEXT') ? 'ONVOLDOENDE_CONTEXT' : 'BINNEN_DECLARATIE' };
+}
 function leesBestand(bestand) {
   const fd = fs.openSync(bestand, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK);
   try {
@@ -42,7 +72,9 @@ function plan(registerBytes, invoer) {
   eis(typeof registerBytes === 'string' || Buffer.isBuffer(registerBytes), 'Registerbytes ontbreken.');
   const bytes = Buffer.from(registerBytes), p = structuredClone(invoer);
   eis(bytes.length <= MAX && Buffer.byteLength(JSON.stringify(p) || '') <= MAX, 'Plan of register is groter dan 1 MiB.');
-  eis(velden(p, ['formaat', 'registerSha256', 'taken']) && p.formaat === 'rtg-schuldplan-v1', 'Ongeldig schuldplan.');
+  const v2 = p?.formaat === 'rtg-schuldplan-v2';
+  eis(velden(p, ['formaat', 'registerSha256', 'taken', ...(v2 ? ['middelen'] : [])]) &&
+    (v2 || p.formaat === 'rtg-schuldplan-v1'), 'Ongeldig schuldplan.');
   eis(p.registerSha256 === hash(bytes), 'Registerbinding is niet actueel voor deze bytes.');
   const register = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)), posten = new Map(), taken = new Map();
   eis(Array.isArray(register.posten) && register.posten.length <= 1000, 'Ongeldige voorraad.');
@@ -53,7 +85,7 @@ function plan(registerBytes, invoer) {
   }
   eis(Array.isArray(p.taken) && p.taken.length > 0 && p.taken.length <= 100, 'Plan vereist 1 tot 100 taken.');
   for (const t of p.taken) {
-    eis(velden(t, ['id', 'posten', 'prioriteit', 'vereist', 'paden', 'reden']) && naam(t.id) && !taken.has(t.id), 'Ongeldige of dubbele taak.');
+    eis(velden(t, ['id', 'posten', 'prioriteit', 'vereist', 'paden', 'reden', ...(v2 ? ['reservering'] : [])]) && naam(t.id) && !taken.has(t.id), 'Ongeldige of dubbele taak.');
     eis(lijst(t.posten, naam) && t.posten.length && lijst(t.vereist, naam) &&
       lijst(t.paden, pad) && t.paden.length && PRIORITEIT.includes(t.prioriteit) &&
       typeof t.reden === 'string' && t.reden.trim().length > 0 && t.reden.length <= 2000, 'Onvolledige taakverklaring.');
@@ -93,14 +125,17 @@ function plan(registerBytes, invoer) {
     if (gedeeldePaden || gedeeldePosten) overlap.push({ taken: [a.id, b.id], gedeeldePaden, gedeeldePosten });
   }
   const voorraad = [...posten.values()].sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+  const middelen = beoordeelMiddelen(p);
+  const staat = middelen.staat === 'BUDGET_OVERSCHREDEN' ? 'BUDGET_OVERSCHREDEN' :
+    geblokkeerd.size || middelen.staat === 'ONVOLDOENDE_CONTEXT' ? 'ONVOLDOENDE_CONTEXT' : 'VOORSTEL';
   controleerUitvoerder();
-  return { formaat: 'rtg-schuldplan-rapport-v1', staat: geblokkeerd.size ? 'ONVOLDOENDE_CONTEXT' : 'VOORSTEL',
+  return { formaat: v2 ? 'rtg-schuldplan-rapport-v2' : 'rtg-schuldplan-rapport-v1', staat, middelen,
     registerSha256: hash(bytes), planSha256: hash(JSON.stringify(p)), uitvoerderSha256,
     registerVersheid: 'NIET_BEOORDEELD', causaleConclusie: false, onafhankelijkeGoedkeuring: false,
     uitvoeringToegestaan: false, parallelleUitvoeringBewezen: false,
     grens: 'Prioriteiten en afhankelijkheden zijn verklaringen, geen oorzaak- of batenbewijs. Overlap betreft exacte padnamen en post-id\'s; afwezigheid bewijst geen isolatie. Geen telling wordt afgelost door dit plan.',
     voorraad, restposten: voorraad.filter(x => !gekozen.has(x.id)),
     taken: ids.map(id => { const { rang, ...t } = taken.get(id); return { ...t, effectievePrioriteit: PRIORITEIT[rang] }; }),
-    geblokkeerdeTaken: [...geblokkeerd].sort(), volgorde: geblokkeerd.size ? [] : volgorde, overlap };
+    geblokkeerdeTaken: [...geblokkeerd].sort(), volgorde: staat === 'VOORSTEL' ? volgorde : [], overlap };
 }
 module.exports = { plan, leesBestand };

@@ -13350,3 +13350,15 @@ open toegangsdeuren. Beide eerdere rode nulmetingen zijn hiermee vervangen
 door echte metingen; geen norm of timeout is aangepast. Alle tijdelijke
 bronwijzigingen zijn hersteld. Buildbinding, logs en uitslagen:
 `../bronnen/main-0b95-integratie/mutatie-herstel-manifest.json`.
+
+### Gezamenlijke integratie: registeromvang en native Website-dialoog
+
+Op basis van `b9ac6a10d` zijn de twee recente leesverklaringen naar het bestaande
+recente deelregister verplaatst. Alle registerwaarden zijn voor/na gelijk; geen
+routeverklaring is verwijderd. Dit herstelt beide omvangmeldingen zonder een
+nieuwe abstractie of aanpassing van NORM.json. De Website-browserproef wacht op
+het native dialoogvenster zelf, niet op een verdwenen CSS-klasse. Alle 42 toetsen
+(idemschuld, idem-poort, planmotor en vier volledige modelvrije browserflows)
+slagen, zonder skips. De aansluitende volledige normcontrole slaagt.
+Bewijs: `../bronnen/main-0b95-integratie/register-dialoog-manifest.json`.
+Dit is lokale norm- en gedragscontrole, geen volledige kandidaatkwalificatie.

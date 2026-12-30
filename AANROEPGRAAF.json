@@ -3,7 +3,7 @@
  "uitleg": "De symbool-naar-symboolgraaf van server/: welke functie roept welke functie aan. Elke kant draagt HOE hij is afgeleid (lokaal, ingevoerd, lid). Wat niet af te leiden viel staat als onopgelost in de uitslag, met aantallen -- niet weggelaten.",
  "stempel": {
   "op": "2026-12-30",
-  "commit": "d03e95102",
+  "commit": "a188f8611",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -6925,9 +6925,9 @@
  "gemeten": {
   "bestanden": 5845,
   "nietGelezen": 0,
-  "aanroepen": 223681,
-  "kanten": 40305,
-  "kantenLokaal": 24358,
+  "aanroepen": 223684,
+  "kanten": 40307,
+  "kantenLokaal": 24360,
   "kantenIngevoerd": 4996,
   "kantenLid": 4217,
   "kantenViaKern": 5336,
@@ -6936,7 +6936,7 @@
   "kantenUitFabriek": 632,
   "kantenViaKernZonderSymbool": 4792,
   "kernherkomstGelezen": 1137,
-  "onopgelosteAanroepen": 163064,
+  "onopgelosteAanroepen": 163065,
   "onopgelosteNamen": 17088,
   "onopgelostNaarSoort": {
    "ingebouwd": 45384,
@@ -6945,14 +6945,14 @@
    "contextobject": 22673,
    "uitgepaktObject": 1875,
    "lokaleWaarde": 30680,
-   "methodeOpWaarde": 46190,
+   "methodeOpWaarde": 46191,
    "overig": 1434
   },
   "opgelostPct": 27.1,
   "doelOnbekend": 0,
   "bewaakteVooruitwijzing": 0,
   "doelNietVastTeStellen": 126,
-  "symbolenMetAanroeper": 16315,
+  "symbolenMetAanroeper": 16316,
   "routesMetSymbool": 3556,
   "routeSymboolKanten": 7750
  },
@@ -36047,7 +36047,7 @@
  "onopgelostTop": [
   {
    "naam": "MemberExpression",
-   "aantal": 42294
+   "aantal": 42295
   },
   {
    "naam": "require",
@@ -36277,7 +36277,7 @@
    "namen": [
     {
      "naam": "MemberExpression",
-     "aantal": 42269
+     "aantal": 42270
     },
     {
      "naam": "CallExpression",
@@ -206207,10 +206207,18 @@
   {
    "vanBestand": "server/kern/rechterhand/reisboek.js",
    "van": "reisZet",
+   "naarBestand": "server/kern/rechterhand/reisboek.js",
+   "naar": "verzoek",
+   "hoe": "lokaal",
+   "lijn": 15
+  },
+  {
+   "vanBestand": "server/kern/rechterhand/reisboek.js",
+   "van": "reisZet",
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 13
+   "lijn": 16
   },
   {
    "vanBestand": "server/kern/rechterhand/reisboek.js",
@@ -206218,7 +206226,7 @@
    "naarBestand": "server/kern/rechterhand/reisboek.js",
    "naar": "reisVan",
    "hoe": "lokaal",
-   "lijn": 18
+   "lijn": 21
   },
   {
    "vanBestand": "server/kern/rechterhand/reisboek.js",
@@ -206226,7 +206234,15 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 24
+   "lijn": 28
+  },
+  {
+   "vanBestand": "server/kern/rechterhand/reisboek.js",
+   "van": "reisItem",
+   "naarBestand": "server/kern/rechterhand/reisboek.js",
+   "naar": "verzoek",
+   "hoe": "lokaal",
+   "lijn": 31
   },
   {
    "vanBestand": "server/kern/rechterhand/reisboek.js",
@@ -206234,7 +206250,7 @@
    "naarBestand": "server/kern/rechterhand/reisboek.js",
    "naar": "reisVan",
    "hoe": "lokaal",
-   "lijn": 27
+   "lijn": 32
   },
   {
    "vanBestand": "server/kern/rechterhand/reisboek.js",
@@ -206242,7 +206258,7 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 34
+   "lijn": 39
   },
   {
    "vanBestand": "server/kern/rechterhand/reisboek.js",
@@ -206250,7 +206266,7 @@
    "naarBestand": "server/kern/rechterhand/reisboek.js",
    "naar": "reisVan",
    "hoe": "lokaal",
-   "lijn": 42
+   "lijn": 48
   },
   {
    "vanBestand": "server/kern/rechterhand/reisboek.js",
@@ -206258,7 +206274,7 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 44
+   "lijn": 50
   },
   {
    "vanBestand": "server/kern/rechterhand/reisboek.js",
@@ -206266,7 +206282,7 @@
    "naarBestand": "server/kern/rechterhand/reisboek.js",
    "naar": "vandaag",
    "hoe": "lokaal",
-   "lijn": 49
+   "lijn": 55
   },
   {
    "vanBestand": "server/kern/rechterhand/reisconcept.js",

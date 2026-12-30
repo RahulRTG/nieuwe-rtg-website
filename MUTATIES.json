@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-30T04:40:25.204Z",
-    "commit": "fa5e02f23",
+    "op": "2026-12-30T04:40:50.787Z",
+    "commit": "bb6c89df3",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -4580,15 +4580,15 @@
     },
     "codearchitect-preflight-cli.test.js": {
       "soort": "gericht",
-      "staat": "onvolledig gericht bewijs",
+      "staat": "gezakt",
       "module": "scripts/lib/codearchitect-preflight-cli.js",
       "operator": "expliciete bronmutatie",
       "gezakt": 4,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-budget-input-proof/codearchitect-preflight-cli.test.js.evidence.json",
-        "sha256": "8e0c15787f2ecafd74f5f8d04057592fa39bed71eaf06703386bc5cafebf7f65",
-        "commit": "fa5e02f23b235b2a8df0099b48171a9ed5943daa",
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-budget-input-cli-proof/codearchitect-preflight-cli.test.js.evidence.json",
+        "sha256": "b0d66b08cbfd31debb2701d45f078ab659574d177d2f27bd3c83b29fbf16e3f3",
+        "commit": "bb6c89df3737b62042dd925c172ce96efc8b0c3e",
         "sourceSha256": "2c138dd662ad370069e404f5e30135e97ad7243e3379a7193c0c657c6baf7557",
         "testSha256": "e16f2218d4a7a3999b8a8e07d870b8d7956104f581f4da7f9786776bbf74c25f"
       }

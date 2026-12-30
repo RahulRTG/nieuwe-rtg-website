@@ -1677,3 +1677,13 @@ de NL-jaargang eindigt op 31 december 2026 zonder opvolger in de proefopstelling
 De drie overige workflows slagen. Geen jaargang, geldigheidsdatum, test of norm
 is hiervoor gewijzigd; deze onderhoudsblokkade blijft zichtbaar. Een nieuwe
 jaargang vereist eigen bronkwalificatie, geen kalenderverlenging voor groene CI.
+
+De bestaande mutatiemotor kwalificeert de API-afwijzing op `fa5e02f23` met
+29 groen, tien rode asserties en 29 groen na herstel. De CLI-tekstcontrole
+kwalificeert op `bb6c89df3` met 24 groen, vier rode asserties en 24 groen.
+Beide reeksen hebben geen skips of timeouts. De eerste CLI-declaratie verwees
+naar een assertie ná de daadwerkelijke eerste fout en leverde daarom terecht
+`onvolledig gericht bewijs`; die ronde is bewaard. De nieuwe declaratie bindt
+dezelfde bron en tests aan de feitelijke exitcode-assertie. Bewijs blijft bij
+`MUTATIES.json`, `../cure-budget-input-proof/` en
+`../cure-budget-input-cli-proof/`; dit is geen onafhankelijk CURE-examen.

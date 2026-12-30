@@ -23,6 +23,7 @@ module.exports = bronnen => Object.freeze({
     serviceFoutsignaal: servicedienst(bronnen.serviceFoutsignaal, ["koppel","lijst","tel"])
   }),
   hulpBalie: Object.freeze({
+    serviceKlacht: servicedienst(bronnen.klacht, ["balieKlachtRij"]),
     serviceZaken: servicedienst(bronnen.serviceZaken, ["dossier","lijst","tel"]),
     serviceLoop: servicedienst(bronnen.serviceLoop, ["bericht","eigenaar","koppel","stand","weeg"]),
     serviceMachtiging: servicedienst(bronnen.serviceMachtiging, ["lijst","tekenBij","tel","trekIn","magNu"]),
@@ -40,6 +41,7 @@ module.exports = bronnen => Object.freeze({
     servicePersoonlijk: servicedienst(bronnen.servicePersoonlijk, ["stand"])
   }),
   hulpMelder: Object.freeze({
+    serviceKlacht: servicedienst(bronnen.klacht, ["lidKlachtOpen","lidKlachtBezwaar","lidKlachten"]),
     serviceZaken: servicedienst(bronnen.serviceZaken, ["dossier","lijst","open","vind"]),
     serviceLoop: servicedienst(bronnen.serviceLoop, ["bericht","mensVraag"]),
     serviceBevestiging: servicedienst(bronnen.serviceBevestiging, ["bevestig","toon","voorLid","weiger"], ["MINUTEN"]),

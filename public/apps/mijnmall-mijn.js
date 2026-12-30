@@ -72,7 +72,7 @@ async function tekenWijzigingen() {
 async function tekenBestellingen() {
   let d;
   try { d = await api('/api/mall/bestellingen', {}); }
-  catch (e) { $('#bestellingen').innerHTML = '<div class="leeg">' + esc(e.message) + '</div>'; tekenZaakpost([]); return; }
+  catch (e) { $('#bestellingen').innerHTML = '<div class="leeg">' + esc(e.message) + '</div>'; tekenZaakpost([]); tekenKlachten([]); return; }
 
   // een kapotte bron eerst, en met naam: stil weglaten is hier het ergste
   const stuk = (d.stuk || []).length
@@ -83,6 +83,7 @@ async function tekenBestellingen() {
   tekenZaakpost(d.bestellingen || []);
   if (!d.aantal) {
     $('#bestellingen').innerHTML = stuk + '<div class="leeg">U heeft op dit moment niets lopen.</div>';
+    tekenKlachten([]);
     return;
   }
   $('#bestellingen').innerHTML = stuk +
@@ -100,6 +101,7 @@ async function tekenBestellingen() {
           (r.betaald === true ? ' &middot; betaald' : '') + '</small></span><span class="shop-order-open">&#8594;</span>' +
       '</a>').join('') + '</div>' +
     '<p class="shop-order-note">' + esc(d.opmerking) + '</p>';
+  tekenKlachten(d.bestellingen);
 }
 
 /* ---------- samengesteld aanbod ---------- */

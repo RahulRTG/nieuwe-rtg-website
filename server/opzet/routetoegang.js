@@ -56,6 +56,7 @@ module.exports = function koppelRoutetoegang(kern) {
     mall: () => kern.mall && kern.mall.mallAanvragen, save: () => kern.save, accounts: () => kern.accounts
   }));
   Object.assign(kern, require('./servicetoegang')({
+    klacht: () => kern, // de klachtenlijst van de ledenbalie; alleen de vier benoemde handelingen gaan door
     serviceBevestiging: () => kern.serviceBevestiging,
     serviceFoutsignaal: () => kern.serviceFoutsignaal,
     serviceGesprek: () => kern.serviceGesprek,

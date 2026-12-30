@@ -1329,6 +1329,10 @@
     <p class="stil">Wat leden melden in De Salon, in Pulse of over een persoon. Een bericht dat door meldingen verborgen is, blijft verborgen tot u hier beslist.</p>
     <div id="balModeratie"></div>
 
+    <h3 class="sec">Klachten die openstaan</h3>
+    <p class="stil">De oudste eerst. Uw uitleg gaat naar het lid. Een bezwaar bekijkt een andere medewerker dan wie het eerste besluit nam.</p>
+    <div id="balKlachtRij"></div>
+
     <div id="balWerk">
       <h3 class="sec">Zoeken op codenaam of steuncode</h3>
       <div class="kaart s-1fw8npy">
@@ -1420,6 +1424,7 @@
 <script src="/apps/kantoren-reisteruggave.js"></script>
 <script src="/apps/kantoren-terugbetaling.js"></script>
 <script src="/apps/kantoren-moderatie.js"></script>
+<script src="/apps/kantoren-klachten.js"></script>
 <script src="/apps/kantoren-commissie.js"></script>
 <script src="/apps/kantoren-hoofdboek.js"></script>
 <script src="/apps/kantoren-bankingos.js"></script>
@@ -3736,6 +3741,7 @@ async function openBalie(){
      codenaam intypt; een 400 ("vul iets in") negeren we hier bewust. */
   try { await balieApi('zoek', {}); } catch (e) {}
   RTGModeratie({ api, meld, esc }).laad($('#balModeratie'));
+  RTGKlachtenrij({ api, balieApi, meld, esc }).laad($('#balKlachtRij'));
 }
 $('#balTerug').addEventListener('click', () => laadKamers());
 
@@ -3837,6 +3843,7 @@ function balieTekenKlachten(){
       '<div class="s-oi1g6i"><b>'+esc(k.soort || 'klacht')+'</b> '+
         '<span class="stil tstMeta">'+esc(balDatum(k.at))+'</span></div>'+
       '<div class="s-f3eftw">'+esc(k.tekst || '')+'</div>'+
+      '<input class="veld" maxlength="500" data-baluitleg="'+esc(k.id)+'" aria-label="Uitleg voor het lid" placeholder="Uitleg voor het lid">'+
       '<div class="taakrij"><select class="veld s-jv5hwd" data-balstat="'+esc(k.id)+'" aria-label="Status van deze klacht">'+
         BALIE_STATUS.map(s => '<option value="'+s[0]+'"'+(k.status === s[0] ? ' selected' : '')+'>'+s[1]+'</option>').join('')+
       '</select><button class="knop stil s-xm5uva" data-balzet="'+esc(k.id)+'" type="button">Werk bij</button></div>'+
@@ -3845,7 +3852,8 @@ function balieTekenKlachten(){
     const sel = box.querySelector('[data-balstat="' + b.dataset.balzet + '"]');
     if (!sel) return;
     try {
-      const r = await balieApi('klacht/status', { klachtId: b.dataset.balzet, status: sel.value });
+      const r = await balieApi('klacht/status', { klachtId: b.dataset.balzet, status: sel.value,
+        uitleg: box.querySelector('[data-baluitleg="' + b.dataset.balzet + '"]').value });
       balieVervangKlacht(r.klacht);
       meld('Status bijgewerkt.');
     } catch (e) { if (e.message !== BALIE_DICHT) meld(e.message); }

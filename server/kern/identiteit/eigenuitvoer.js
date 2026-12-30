@@ -11,6 +11,7 @@
    EEN ANDER LID STAAT ER NIET BIJ. Een gedeelde lijst zegt met hoeveel anderen, een afspraak
    hoeveel genodigden; wie dat zijn, is van hen. */
 'use strict';
+const { klachtBeeld } = require('../ledenbalie-klacht'); // de klacht zoals het lid hem ziet: zonder wie besliste
 module.exports = ({ opslag }) => function eigenAantekeningen(key) {
   const takken = opslag(), lijst = (v) => (Array.isArray(v) ? v.filter(Boolean) : []);
   const lade = (tak) => (takken[tak] && takken[tak][key]) || null;
@@ -30,6 +31,7 @@ module.exports = ({ opslag }) => function eigenAantekeningen(key) {
     overhoorlijsten: lijst(Object.values(lijsten || {})).filter((l) => l.van === key).map(({ van, ...l }) => l),
     bijles: lijst(les && les.beurten), leerdossier: lijst(dossier && dossier[key]),
     interesses: mijnHorizon ? mijnHorizon.onderwerpen || null : null,
+    klachten: lijst(takken.balieKlachten).filter((k) => k.lidId != null && 'user-' + k.lidId === key).map(klachtBeeld),
     agenda: bord('agendas').map(({ vanKey, bronId, deelnemers, ...i }) =>
       ({ ...i, doorEenAnderGestuurd: !!vanKey, genodigden: lijst(deelnemers).length }))
   };

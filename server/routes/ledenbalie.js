@@ -94,7 +94,7 @@ module.exports = (kern) => {
   app.post('/api/office/balie/klacht', officeAuth, balieAuth, (req, res) => veilig(res, () =>
     balieKlachtOpen(ident(lijf(req).id), { door: req.balieKey, tekst: kort(lijf(req).tekst, 4000), soort: kort(lijf(req).soort, 40) })));
   app.post('/api/office/balie/klacht/status', officeAuth, balieAuth, (req, res) => veilig(res, () =>
-    balieKlachtStatus(ident(lijf(req).klachtId), kort(lijf(req).status, 40), { door: req.balieKey })));
+    balieKlachtStatus(ident(lijf(req).klachtId), kort(lijf(req).status, 40), { door: req.balieKey, uitleg: kort(lijf(req).uitleg, 500) })));
 
   /* Een abonnementsvoorstel. Richting Lifestyle of Business LEGT DIT ALLEEN EEN
      VOORSTEL VAST en verleent het niets: die passen gaan uitsluitend via een

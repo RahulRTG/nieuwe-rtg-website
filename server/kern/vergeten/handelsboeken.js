@@ -110,6 +110,9 @@ const REGELS = {
     for (const k of lijst(tak('balieKlachten'))) {
       if (!k || !((accountId != null && k.lidId === accountId) || (codenaam && k.codenaam === codenaam))) continue;
       k.lidId = null; k.codenaam = null; k.tekst = OP_VERZOEK;
+      if (k.bezwaar) k.bezwaar.tekst = OP_VERZOEK;
+      if (k.over) k.over = { soort: k.over.soort, code: WEG, titel: WEG }; // de boeking is van hem
+      for (const b of [k.besluit, k.bezwaar && k.bezwaar.eerste]) if (b && b.uitleg) b.uitleg = heelnaam(codenaam).zonder(b.uitleg, WEG);
       n++;
     }
     return n;

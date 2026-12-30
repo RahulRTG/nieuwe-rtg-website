@@ -101,9 +101,10 @@ function envelopVoorBalie(kern) {
   return (klacht) => {
     if (!kern.serviceZaken || !kern.serviceLoop) return null;
     const r = kern.serviceZaken.open({
-      melder: 'user-' + klacht.lidId, doelgroep: 'lid', soort: 'klacht', kanaal: 'balie',
+      melder: 'user-' + klacht.lidId, doelgroep: 'lid', soort: 'klacht', kanaal: klacht.bron === 'lid' ? 'app' : 'balie',
       onderwerp: ONDERWERP[klacht.soort] || 'anders',
-      titel: String(klacht.tekst).slice(0, 110), tekst: klacht.tekst, bron: 'balie'
+      titel: String(klacht.tekst).slice(0, 110), tekst: klacht.tekst, bron: klacht.bron || 'balie',
+      betrokken: klacht.over ? { soort: klacht.over.soort, code: klacht.over.code } : null
     });
     if (!r || !r.zaak) return null;
     kern.serviceLoop.koppel(r.zaak.id, { soort: 'klacht', code: klacht.id, door: klacht.door });

@@ -40,7 +40,7 @@ const { maandCentenVoor, contractueel } = require('./pasprijs');  // een antwoor
 const REDEN_MIN = 10;
 const { PASSEN, pasVan } = require('./passen');   // een plek, zie ./passen.js
 
-module.exports = ({ db, save, accounts, onboarding, geldPasprijzen, magBoardroom, herstelStart, serviceEnvelop }) => {
+module.exports = ({ db, save, accounts, onboarding, geldPasprijzen, magBoardroom, herstelStart, serviceEnvelop, meld, eigenHandeling }) => {
   const nu = () => new Date().toISOString();
   const rid = () => crypto.randomBytes(4).toString('hex');
   const kort = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').trim().slice(0, n);
@@ -54,7 +54,7 @@ module.exports = ({ db, save, accounts, onboarding, geldPasprijzen, magBoardroom
   }
 
   const zetels = require('./ledenbalie-zetels')({ db, save, accounts, magBoardroom });
-  const zaken = require('./ledenbalie-zaken')({ db, save, inzagelog, serviceEnvelop,
+  const zaken = require('./ledenbalie-zaken')({ db, save, inzagelog, serviceEnvelop, meld, eigenHandeling,
     hulp: { nu, rid, kort, inhoud, wie, redenOf, lidOf, pasVan, PASSEN, REDEN_MIN, geenReden, geenLid } });
 
   /* De steuncode en de stad komen uit ./ledenbalie-pseudoniem.js: daar woont de
@@ -117,6 +117,9 @@ module.exports = ({ db, save, accounts, onboarding, geldPasprijzen, magBoardroom
     balieZetelWeg: zetels.balieZetelWeg, magBalie: zetels.magBalie,
     balieKlachtOpen: zaken.balieKlachtOpen, balieKlachtStatus: zaken.balieKlachtStatus,
     balieAboVoorstel: zaken.balieAboVoorstel,
+    // de klacht van het lid zelf, en de rij die de balie afwerkt (./ledenbalie-klacht.js)
+    balieKlachtRij: zaken.balieKlachtRij, lidKlachtOpen: zaken.lidKlachtOpen,
+    lidKlachtBezwaar: zaken.lidKlachtBezwaar, lidKlachten: zaken.lidKlachten,
     // het werk dat in de kluis kijkt
     balieZoek, balieDossier, balieHerstel,
     // zodat de app van het lid dezelfde steuncode toont als de balie zoekt

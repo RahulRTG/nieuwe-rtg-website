@@ -607,7 +607,10 @@
       const d = rij('weg');
       const l = document.createElement('span'); l.textContent = o.naar.label + ' · ' + o.status;
       const p = document.createElement('span'); p.className = 'ds-meta'; p.textContent = eur(o.prijs);
-      d.appendChild(l); d.appendChild(p); h.appendChild(d);
+      const kl = document.createElement('a'); kl.className = 'ds-knop ds-knop--stil ds-knop--klein'; kl.textContent = 'Klacht';
+      kl.href = '/apps/mijnmall.html?klachtover=rit:' + encodeURIComponent(o.ref) + '#bestellingen';
+      kl.setAttribute('aria-label', 'Klacht indienen over de rit naar ' + o.naar.label);
+      d.appendChild(l); d.appendChild(p); d.appendChild(kl); h.appendChild(d);
     }
   }
 

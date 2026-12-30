@@ -38,7 +38,19 @@ module.exports = function hangHulplaagOp(kern, hulp) {
     herstelStart: (u, req) => (kern.herstelStart ? kern.herstelStart(u, req) : null),
     // een klacht krijgt een servicezaak omheen; hij blijft van de balie zelf.
     // Een functie, want die laag hangt hieronder en bestaat hier nog niet.
-    serviceEnvelop: require('./servicelaag').envelopVoorBalie(kern)
+    serviceEnvelop: require('./servicelaag').envelopVoorBalie(kern),
+    /* Een klacht van een lid gaat over iets van HEM: gezocht in dezelfde lijsten die
+       hij zelf ziet (Mijn Mall en zijn ritten), dus nooit in die van een ander. */
+    meld: (key, note) => (kern.meldLid ? kern.meldLid(key, note) : null),
+    eigenHandeling: (sessie, soort, code) => {
+      if (soort === 'rit') {
+        const o = ((kern.mobiliteitLid && kern.mobiliteitLid.mobMijn(sessie).ritten) || []).find(x => x.ref === code);
+        return o ? { soort, code, titel: 'uw rit naar ' + String((o.naar && o.naar.label) || 'uw bestemming').slice(0, 80) } : null;
+      }
+      const mijn = kern.mall && kern.mall.mallBestellingen;
+      const r = mijn && mijn.mijn(sessie.key, kern.liveCodename && kern.liveCodename(sessie)).bestellingen.find(x => x.id === code && x.soort === soort);
+      return r ? { soort, code, titel: (r.titel + ' bij ' + r.aanbieder).slice(0, 120) } : null;
+    }
   }));
 
   /* RTG Service (kern/service/): de gedeelde envelop over de vier hulplijnen

@@ -56038,22 +56038,6 @@
    },
    "watErMoetKomen": "de proef kwam hier niet bij: \"Maak eerst je zakelijke profiel aan.\". Bouw die toestand in scripts/lib/idemwereld.js voordat deze route iets over zijn duplicaatgedrag kan zeggen."
   },
-  "POST /api/zakelijk/kans/sluit": {
-   "mutatieId": "zakelijk.kans.sluit",
-   "herkomst": "afgeleid",
-   "semantiek": {
-    "klasse": "onbekend"
-   },
-   "toegang": {
-    "klasse": "AUTHENTICATED"
-   },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "afgetekend": {
-    "door": "scripts/mutatiecontract.js --afleiden, op grond van de gemeten hindernis; geen mens heeft deze route gelezen",
-    "op": "2026-12-27"
-   },
-   "watErMoetKomen": "de proef kwam hier niet bij: \"Kans niet gevonden.\". Bouw die toestand in scripts/lib/idemwereld.js voordat deze route iets over zijn duplicaatgedrag kan zeggen."
-  },
   "POST /api/zakelijk/like": {
    "mutatieId": "zakelijk.like",
    "herkomst": "afgeleid",

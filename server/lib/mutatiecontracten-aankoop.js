@@ -11,6 +11,12 @@ const eens = (naam, let_, gemeten) => ['POST /api/supplier/aankoop/' + naam, {
   toegang: { klasse: 'AUTHENTICATED', let: let_ }, stand: 'PROTECTED',
   bewijs: { gemeten: 'tegen een draaiende server: test/aankoop-hotel.test.js: ' + gemeten, op: OP }, afgetekend: AF
 }];
+/* Een leesroute: verandert niets, dus er valt ook niets te dubbelen. */
+const lees = (pad, naam, let_, nagekeken, gemeten) => ['POST /api/' + pad, {
+  mutatieId: naam, herkomst: 'mens', semantiek: { klasse: 'idempotent' },
+  toegang: { klasse: 'AUTHENTICATED', let: let_ }, stand: 'NOT_APPLICABLE', nagekeken: nagekeken + '; geen save()',
+  bewijs: { gemeten: 'tegen een draaiende server: test/aankoop-hotel.test.js: ' + gemeten, op: OP }, afgetekend: AF
+}];
 const KOPER = 'managerOnly; het bedrijf komt uit het token en een aankoop van een ander bedrijf is 404';
 const VERKOPER = 'managerOnly; de verkoper komt uit het token en een factuur van een ander is 404';
 
@@ -22,6 +28,14 @@ const CONTRACTEN = Object.fromEntries([
   eens('voldaan', KOPER + '.', 'een tweede melding is herhaald.'),
   eens('credit', VERKOPER + '.', 'dezelfde creditering nog eens geeft geen tweede creditnota.'),
   eens('antwoord', VERKOPER + '.', 'een tweede antwoord verandert niets.'),
-  eens('afboeken', VERKOPER + '.', 'staat er niets open, dan is het herhaald en komt er geen tweede boeking.')
+  eens('afboeken', VERKOPER + '.', 'staat er niets open, dan is het herhaald en komt er geen tweede boeking.'),
+  lees('aankoop/werkgevers', 'aankoop.werkgevers.lezen', 'auth; de plekken komen uit de sessie.',
+    'werkgevers() in aankoop/regels.js leest teamplekken en beleid', 'wie nergens werkt leest een lege lijst.'),
+  lees('aankoop/mijn', 'aankoop.mijn.lezen', 'auth; alleen de eigen aankopen, zonder de factuur van het bedrijf.',
+    'mijn() in aankoop/overzicht.js filtert en kopieert', 'elke medewerker leest alleen de zijne.'),
+  lees('supplier/aankoop/overzicht', 'supplier.aankoop.overzicht', 'managerOnly; het bedrijf komt uit het token.',
+    'voorZaak() telt op en kopieert, het beleid wordt alleen gelezen', 'een medewerker zonder die rol krijgt 403.'),
+  lees('supplier/aankoop/verkocht', 'supplier.aankoop.verkocht', 'managerOnly; de verkoper komt uit het token.',
+    'verkocht() in aankoop/overzicht.js filtert en kopieert, zonder kostenplaats en reden van de koper', 'leest de stand van de eigen factuur.')
 ]);
 module.exports = { CONTRACTEN };

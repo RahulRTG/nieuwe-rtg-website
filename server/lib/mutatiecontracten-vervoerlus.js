@@ -13,6 +13,13 @@ const eens = (mutatieId, let_, gemeten) => ({
   bewijs: { gemeten: 'tegen een draaiende server: ' + gemeten, op: OP }, afgetekend: AF
 });
 
+/* Een leesroute: verandert niets, dus er valt ook niets te dubbelen. */
+const lees = (mutatieId, let_, nagekeken, gemeten) => ({
+  mutatieId, herkomst: 'mens', semantiek: { klasse: 'idempotent' },
+  toegang: { klasse: 'AUTHENTICATED', let: let_ }, stand: 'NOT_APPLICABLE', nagekeken,
+  bewijs: { gemeten: 'tegen een draaiende server: ' + gemeten, op: OP }, afgetekend: AF
+});
+
 const CONTRACTEN = {
   'POST /api/mob/betaal': eens('mob.betaal',
     'Alleen de reiziger zelf, alleen het bedrag dat hij bevestigde, en alleen na een gereden rit.',
@@ -38,6 +45,12 @@ const CONTRACTEN = {
     'test/ritlus.test.js: twee keer terugbetalen boekt een keer.'),
   'POST /api/supplier/mob/rekening/factuur': eens('mob.zakenrit.factuur',
     'managerOnly met actueel gezag; alleen eigen gereden ritten op rekening van dit bedrijf.',
-    'test/zakenrit-factuur.test.js: twee keer tegelijk geeft een factuur en een 409.')
+    'test/zakenrit-factuur.test.js: twee keer tegelijk geeft een factuur en een 409.'),
+  'POST /api/vracht/mijn': lees('vracht.ontvanger.lezen', 'De lidsleutel komt uit de sessie; alleen zendingen die aan dit lid gekoppeld zijn.',
+    'vracht-ontvanger.js lijst() filtert en projecteert; de zending zelf verandert niet.',
+    'test/vrachtlus.test.js: na elke stap opnieuw gelezen.'),
+  'POST /api/supplier/mob/rekening': lees('mob.zakenrit.lezen', 'managerOnly; de vervoerder komt uit het token.',
+    'zakenritOpen() telt eigen ritten per bedrijf en maand op; geen save().',
+    'test/zakenrit-factuur.test.js: leest wat er nog te factureren is.')
 };
 module.exports = { CONTRACTEN };

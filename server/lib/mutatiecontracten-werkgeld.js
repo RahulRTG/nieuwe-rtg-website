@@ -13,6 +13,13 @@ const eens = (mutatieId, let_, gemeten) => ({
   bewijs: { gemeten: 'tegen een draaiende server: ' + gemeten, op: OP }, afgetekend: AF
 });
 
+/* Een leesroute: verandert niets, dus er valt ook niets te dubbelen. */
+const lees = (mutatieId, let_, nagekeken, gemeten) => ({
+  mutatieId, herkomst: 'mens', semantiek: { klasse: 'idempotent' },
+  toegang: { klasse: 'AUTHENTICATED', let: let_ }, stand: 'NOT_APPLICABLE', nagekeken,
+  bewijs: { gemeten: 'tegen een draaiende server: ' + gemeten, op: OP }, afgetekend: AF
+});
+
 const CONTRACTEN = {
   'POST /api/staff/klok/voorstel': eens('staff.klok.voorstel',
     'Alleen een eigen dienst: staffId komt uit de sessie en een dienst van een ander is 404.',
@@ -43,6 +50,15 @@ const CONTRACTEN = {
     'test/sollicitatie-lus.test.js: een tweede keer is 409.'),
   'POST /api/aanmelding/bewijs/weiger': eens('aanmelding.bewijs.weiger',
     'officeAuth, en op naam: zonder herleidbaar persoon is het 400.',
-    'test/lidmaatschap-lus.test.js: een tweede besluit over hetzelfde stuk is 409 en de aanvrager krijgt een bericht.')
+    'test/lidmaatschap-lus.test.js: een tweede besluit over hetzelfde stuk is 409 en de aanvrager krijgt een bericht.'),
+  'POST /api/mijn/aanmelding': lees('aanmelding.mijn.lezen', 'Het account uit de sessie; zonder account is de lijst leeg.',
+    'aanmeldingen/mijn.js filtert en kopieert, zonder de naam of notitie van het kantoor; geen save().',
+    'test/lidmaatschap-lus.test.js: herhaald gelezen, en een ander account ziet niets.'),
+  'POST /api/aanmelding/bewijs/open': lees('aanmelding.bewijs.open.lezen', 'officeAuth.',
+    'bewijsOpen() in aanmeldingen/klaarzetten.js filtert op "ingediend" en kopieert; geen save().',
+    'test/lidmaatschap-lus.test.js: herhaald gelezen; een stuk staat er tot een mens beslist.'),
+  'POST /api/concern/toegang': lees('concern.toegang.lezen', 'Alleen de eigenaar van de entiteit; ieder ander leest 404.',
+    'concernGelijkloop() telt en verandert niets; geen save().',
+    'test/uit-dienst-lus.test.js: herhaald gelezen, en een ander krijgt 404.')
 };
 module.exports = { CONTRACTEN };

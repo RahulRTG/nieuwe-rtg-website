@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-30T08:10:17.326Z",
-  "commit": "97832674b",
-  "boomVuil": false,
-  "boomAnders": 0,
+  "op": "2026-12-30T08:55:28.630Z",
+  "commit": "862ad7815",
+  "boomVuil": true,
+  "boomAnders": 4,
   "instrument": "scripts/mutatiecontract.js",
   "node": "v22.24.0"
  },
@@ -11,15 +11,14 @@
  "grens": "Een stand wordt nooit afgeleid uit bewijs. Het bewijs draagt hooguit een VOORSTEL; de stand komt uit een verklaring van een mens. Zonder die regel staat dit register binnen een uur op 100% en weet niemand meer wat dat betekent.",
  "gemeten": {
   "totaal": 5838,
-  "geclassificeerd": 5829,
+  "geclassificeerd": 5838,
   "perStand": {
    "BLOCKED_BY_TEST_FIXTURE": 3128,
-   "LEGACY_PENDING_CLASSIFICATION": 9,
-   "NOT_APPLICABLE": 1436,
+   "NOT_APPLICABLE": 1445,
    "PROTECTED": 984,
    "INTENTIONALLY_NON_IDEMPOTENT": 281
   },
-  "vastgesteldDoorMens": 2774,
+  "vastgesteldDoorMens": 2783,
   "afgeleidDoorScript": 3055,
   "toegangWaargenomen": {
    "AUTHENTICATED": 4814,
@@ -1401,42 +1400,46 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "aankoop.mijn",
+   "mutatieId": "aankoop.mijn.lezen",
    "route": "POST /api/aankoop/mijn",
-   "semantiek": null,
+   "semantiek": {
+    "klasse": "idempotent"
+   },
    "duplicaatregel": "leest",
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": null,
-    "bedoeld": null,
+    "bedoeld": "AUTHENTICATED",
     "bewakers": [
      "auth"
     ]
    },
    "bewijs": null,
-   "stand": "LEGACY_PENDING_CLASSIFICATION",
-   "herkomst": null,
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
-   "voorstelGrond": "niet gemeten"
+   "voorstelGrond": null
   },
   {
-   "mutatieId": "aankoop.werkgevers",
+   "mutatieId": "aankoop.werkgevers.lezen",
    "route": "POST /api/aankoop/werkgevers",
-   "semantiek": null,
+   "semantiek": {
+    "klasse": "idempotent"
+   },
    "duplicaatregel": "leest",
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": null,
-    "bedoeld": null,
+    "bedoeld": "AUTHENTICATED",
     "bewakers": [
      "auth"
     ]
    },
    "bewijs": null,
-   "stand": "LEGACY_PENDING_CLASSIFICATION",
-   "herkomst": null,
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
-   "voorstelGrond": "niet gemeten"
+   "voorstelGrond": null
   },
   {
    "mutatieId": "aanmeld.start",
@@ -1620,23 +1623,25 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "aanmelding.bewijs.open",
+   "mutatieId": "aanmelding.bewijs.open.lezen",
    "route": "POST /api/aanmelding/bewijs/open",
-   "semantiek": null,
+   "semantiek": {
+    "klasse": "idempotent"
+   },
    "duplicaatregel": "leest",
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": null,
-    "bedoeld": null,
+    "bedoeld": "AUTHENTICATED",
     "bewakers": [
      "officeAuth"
     ]
    },
    "bewijs": null,
-   "stand": "LEGACY_PENDING_CLASSIFICATION",
-   "herkomst": null,
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
-   "voorstelGrond": "niet gemeten"
+   "voorstelGrond": null
   },
   {
    "mutatieId": "aanmelding.bewijs.stand",
@@ -19257,23 +19262,25 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "concern.toegang",
+   "mutatieId": "concern.toegang.lezen",
    "route": "POST /api/concern/toegang",
-   "semantiek": null,
+   "semantiek": {
+    "klasse": "idempotent"
+   },
    "duplicaatregel": "leest",
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": "object: schoolCode",
-    "bedoeld": null,
+    "bedoeld": "AUTHENTICATED",
     "bewakers": [
      "auth"
     ]
    },
    "bewijs": null,
-   "stand": "LEGACY_PENDING_CLASSIFICATION",
-   "herkomst": null,
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
-   "voorstelGrond": "niet gemeten"
+   "voorstelGrond": null
   },
   {
    "mutatieId": "concern.toegang.intrek",
@@ -63364,23 +63371,25 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "mijn.aanmelding",
+   "mutatieId": "aanmelding.mijn.lezen",
    "route": "POST /api/mijn/aanmelding",
-   "semantiek": null,
+   "semantiek": {
+    "klasse": "idempotent"
+   },
    "duplicaatregel": "leest",
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": null,
-    "bedoeld": null,
+    "bedoeld": "AUTHENTICATED",
     "bewakers": [
      "auth"
     ]
    },
    "bewijs": null,
-   "stand": "LEGACY_PENDING_CLASSIFICATION",
-   "herkomst": null,
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
-   "voorstelGrond": "niet gemeten"
+   "voorstelGrond": null
   },
   {
    "mutatieId": "lidabonnement.lezen",
@@ -116310,40 +116319,44 @@
   {
    "mutatieId": "supplier.aankoop.overzicht",
    "route": "POST /api/supplier/aankoop/overzicht",
-   "semantiek": null,
+   "semantiek": {
+    "klasse": "idempotent"
+   },
    "duplicaatregel": "leest",
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": null,
-    "bedoeld": null,
+    "bedoeld": "AUTHENTICATED",
     "bewakers": [
      "supplierAuth"
     ]
    },
    "bewijs": null,
-   "stand": "LEGACY_PENDING_CLASSIFICATION",
-   "herkomst": null,
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
-   "voorstelGrond": "niet gemeten"
+   "voorstelGrond": null
   },
   {
    "mutatieId": "supplier.aankoop.verkocht",
    "route": "POST /api/supplier/aankoop/verkocht",
-   "semantiek": null,
+   "semantiek": {
+    "klasse": "idempotent"
+   },
    "duplicaatregel": "leest",
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": null,
-    "bedoeld": null,
+    "bedoeld": "AUTHENTICATED",
     "bewakers": [
      "supplierAuth"
     ]
    },
    "bewijs": null,
-   "stand": "LEGACY_PENDING_CLASSIFICATION",
-   "herkomst": null,
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
-   "voorstelGrond": "niet gemeten"
+   "voorstelGrond": null
   },
   {
    "mutatieId": "supplier.aankoop.voldaan",
@@ -134062,23 +134075,25 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.mob.rekening",
+   "mutatieId": "mob.zakenrit.lezen",
    "route": "POST /api/supplier/mob/rekening",
-   "semantiek": null,
+   "semantiek": {
+    "klasse": "idempotent"
+   },
    "duplicaatregel": "leest",
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": "manager",
-    "bedoeld": null,
+    "bedoeld": "AUTHENTICATED",
     "bewakers": [
      "supplierAuth"
     ]
    },
    "bewijs": null,
-   "stand": "LEGACY_PENDING_CLASSIFICATION",
-   "herkomst": null,
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
-   "voorstelGrond": "niet gemeten"
+   "voorstelGrond": null
   },
   {
    "mutatieId": "mob.zakenrit.factuur",
@@ -152526,23 +152541,25 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "vracht.mijn",
+   "mutatieId": "vracht.ontvanger.lezen",
    "route": "POST /api/vracht/mijn",
-   "semantiek": null,
+   "semantiek": {
+    "klasse": "idempotent"
+   },
    "duplicaatregel": "leest",
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": null,
-    "bedoeld": null,
+    "bedoeld": "AUTHENTICATED",
     "bewakers": [
      "auth"
     ]
    },
    "bewijs": null,
-   "stand": "LEGACY_PENDING_CLASSIFICATION",
-   "herkomst": null,
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
-   "voorstelGrond": "niet gemeten"
+   "voorstelGrond": null
   },
   {
    "mutatieId": "vracht.ontvanger.schade",

@@ -36,7 +36,7 @@ app.post('/api/supplier/activiteit/open', supplierAuth, (req, res) => {
 
 /* EEN TIJDSLOT ANNULEREN (kern/slotannulering.js): dicht, en iedereen zijn geld
    terug. Zonder `bevestig` komt eerst terug om hoeveel kaartjes en euro's het gaat. */
-const { slotAnnuleer } = require('../../kern/slotannulering')({ db, save, nu: () => new Date().toISOString(),
+const { slotAnnuleer } = require('../../kern/slotannulering')({ ritten: () => db.data.rides, save, nu: () => new Date().toISOString(),
   ervaring: kern.ervaringZaak, boekingenVanZaak: kern.transactiesZaak.boekingenVanZaak, appbrug: kern.appbrug,
   notify: kern.notify, sseToCustomer: kern.sseToCustomer });
 app.post('/api/supplier/activiteit/annuleer', supplierAuth, async (req, res) => {

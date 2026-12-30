@@ -43,12 +43,12 @@ function vacatureDicht(lijst, vac, { weg, at, meld }) {
   return n;
 }
 /* De eigen sollicitaties van een lid, over alle zaken heen, nieuwste eerst. */
-const maakEigenLijst = ({ db, findSupplier }) => (key, alles) => {
+const maakEigenLijst = ({ lijsten, chats, findSupplier }) => (key, alles) => {
   const out = [];
-  for (const [code, list] of Object.entries(db.data.applications || {})) {
+  for (const [code, list] of Object.entries(lijsten() || {})) {
     const s = findSupplier(code);
     for (const a of list) if (a.key === key) {
-      const chat = (db.data.applyChats || {})[a.id];
+      const chat = (chats() || {})[a.id];
       out.push({ id: a.id, company: s ? s.name : code, func: a.func, status: a.status, at: a.at, chatId: chat ? a.id : null });
     }
   }

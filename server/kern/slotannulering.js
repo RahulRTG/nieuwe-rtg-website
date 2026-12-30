@@ -24,12 +24,12 @@ const EIND = ['geweigerd', 'geannuleerd', 'terugbetaald', 'afgerond'];
 const RIT_KLAAR = ['geweigerd', 'afgerond', 'aan-boord'];
 const bezig = new Set();   // een tweede tik terwijl de eerste nog loopt
 
-module.exports = ({ db, save, nu, ervaring, boekingenVanZaak, appbrug, notify, sseToCustomer }) => {
+module.exports = ({ ritten, save, nu, ervaring, boekingenVanZaak, appbrug, notify, sseToCustomer }) => {
   const euro = n => '\u20AC\u00A0' + Number(n || 0).toFixed(2).replace('.', ',');
   const vanSlot = (code, v) => boekingenVanZaak(code).filter(b => b.kind === 'ticket' && b.activiteitId === v.activiteitId &&
     b.datum === v.datum && b.tijd === v.tijd);
   const open = b => !EIND.includes(b.status) && (b.paid || b.betaalClaim || Date.now() - Date.parse(b.at) < 30 * 60000);
-  const ritVan = b => db.data.rides.find(r => r.ticketRef === b.ref && !RIT_KLAAR.includes(r.status));
+  const ritVan = b => ritten().find(r => r.ticketRef === b.ref && !RIT_KLAAR.includes(r.status));
 
   /* Wat er nog te doen is; ook wat de zaak ziet voordat hij drukt. */
   function slotStand(code, v) {

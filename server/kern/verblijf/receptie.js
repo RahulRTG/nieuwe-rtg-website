@@ -2,6 +2,7 @@
    aanvraag, check-in en check-out (met keyless deur voor de gast),
    no-show, de kamerkalender en het receptiebord. Krijgt de gedeelde
    context een keer bij het opstarten vanuit kern/verblijf.js. */
+const { bonErbij } = require('../kassa/bonlade');
 module.exports = (ctx) => {
   const { db, save, crypto, schoon, findSupplier, notify, notifySupplier, sseToSupplier, sseToCustomer,
     id, nu, vandaag, isDatum, lijst, nachtenTussen, ACTIEF, overlapt } = ctx;
@@ -11,8 +12,13 @@ module.exports = (ctx) => {
      RTG ook het maximum van de gast, wie er al nee zei en welke boeking hij
      vervangt (./vervang.js), en op elk verblijf de sleutel van het lid. De tafels
      hebben hun lijst in ../reservering/zaakbeeld.js. */
+  /* De kassabonnen van het huis: wat er op een kamer open staat, en een bon erbij. */
+  const kamerlade = ctx.kamerlade = {
+    open: (code, kamer) => ((db.data.posSales || {})[code] || []).filter(s2 => s2.method === 'kamer' && !s2.settled && s2.room === kamer),
+    erbij: (code, bon) => { db.data.posSales[code] = bonErbij(db.data.posSales[code], bon); }
+  };
   const openVan = (code, kamer) => {
-    const open = ((db.data.posSales || {})[code] || []).filter(s2 => s2.method === 'kamer' && !s2.settled && s2.room === kamer);
+    const open = kamerlade.open(code, kamer);
     return open.length ? Math.round(open.reduce((n, s2) => n + (s2.total || 0), 0) * 100) / 100 : 0;
   };
   const kaal = v => ({ id: v.id, bron: 'aanbod:' + v.supplierCode, ref: v.ref, codenaam: v.codenaam, roomName: v.roomName, aankomst: v.aankomst, vertrek: v.vertrek, nachten: v.nachten, personen: v.personen, totaal: v.totaal, notitie: v.notitie, status: v.status, openLast: openVan(v.supplierCode, v.roomName), zorg: v.zorg || null, deurId: v.deurId || null, zakelijk: ctx.zakelijk.voorHuis(v) });
@@ -67,7 +73,7 @@ module.exports = (ctx) => {
     if (!v) return { status: 404, error: 'Verblijf niet gevonden.' };
     if (v.status !== 'ingecheckt') return { status: 409, error: 'Deze gast is niet ingecheckt (' + v.status + ').' };
     // de rekening eerst: open kamerlasten horen bij de kassa-check-out
-    const open = (db.data.posSales[supplier.code] || []).filter(s2 => s2.method === 'kamer' && !s2.settled && s2.room === v.roomName);
+    const open = kamerlade.open(supplier.code, v.roomName);
     if (open.length) {
       const totaal = Math.round(open.reduce((n, s2) => n + (s2.total || 0), 0) * 100) / 100;
       return { status: 409, error: 'Er staat nog ' + totaal.toFixed(2) + ' euro open op ' + v.roomName + '; reken de kamer eerst af op de kassa.', openLast: totaal };

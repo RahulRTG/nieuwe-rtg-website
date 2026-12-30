@@ -144,7 +144,8 @@ function maakLid(deps) {
   }
 
   // De sollicitaties van dit lid, over alle partners heen, nieuwste eerst.
-  const myApplications = require('./sollicitatiestand').maakEigenLijst({ db, findSupplier });
+  const myApplications = require('./sollicitatiestand').maakEigenLijst({ findSupplier,
+    lijsten: () => db.data.applications, chats: () => db.data.applyChats });
 
   // memberTemplate gaat mee naar buiten: server.js heeft dezelfde lege
   // startinhoud nodig vóór deze fabriek draait (hoisted), en twee bestanden die

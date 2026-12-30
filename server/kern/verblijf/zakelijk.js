@@ -10,10 +10,10 @@
    - bij het uitchecken boekt het hotel de factuur, eerst de factuur en dan pas de status. Een
      no-show of een annulering geeft er geen. */
 'use strict';
-const { bonErbij } = require('../kassa/bonlade');
 
 module.exports = (ctx) => {
-  const { db, save, crypto, sseToCustomer, lijst, vandaag, overlapt, findSupplier, nu } = ctx;
+  const { save, crypto, sseToCustomer, lijst, vandaag, overlapt, findSupplier, nu } = ctx;
+  const kas = () => ctx.kamerlade;   // de bonnen van het huis (./receptie.js)
   let laag = null;
   const STAND = { 'wacht-akkoord': 'nog niet aangevraagd', aangevraagd: 'aangevraagd bij het hotel', bevestigd: 'bevestigd', ingecheckt: 'ingecheckt', uitgecheckt: 'verblijf afgerond', geweigerd: 'het hotel kon niet', geannuleerd: 'geannuleerd', 'no-show': 'niet verschenen' };
   const LOOPT = ['aangevraagd', 'bevestigd', 'ingecheckt', 'uitgecheckt'];
@@ -47,7 +47,7 @@ module.exports = (ctx) => {
   const sein = v => { if (v.customerKey) sseToCustomer(v.customerKey, 'sync', { scope: 'verblijf' }); };
   /* De omzet van het hotel (dagrapport) telt bonnen; de btw telt facturen. */
   function bon(v, total, desc, method) {
-    db.data.posSales[v.supplierCode] = bonErbij(db.data.posSales[v.supplierCode], { id: crypto.randomBytes(4).toString('hex'), bon: 'V' + crypto.randomBytes(2).toString('hex').toUpperCase(),
+    kas().erbij(v.supplierCode, { id: crypto.randomBytes(4).toString('hex'), bon: 'V' + crypto.randomBytes(2).toString('hex').toUpperCase(),
       actor: 'Receptie', desc, room: v.roomName, items: null, total, method, betaler: null, factuur: v.zakelijk.factuur ? v.zakelijk.factuur.id : null, at: nu() });
   }
 
@@ -55,7 +55,7 @@ module.exports = (ctx) => {
      straks alles in een keer (logies plus minibar plus roomservice). Zakelijk niet. */
   function logies(v, actorName) {
     if (v.zakelijk) return;
-    db.data.posSales[v.supplierCode] = bonErbij(db.data.posSales[v.supplierCode], { id: crypto.randomBytes(4).toString('hex'), bon: 'V' + crypto.randomBytes(2).toString('hex').toUpperCase(),
+    kas().erbij(v.supplierCode, { id: crypto.randomBytes(4).toString('hex'), bon: 'V' + crypto.randomBytes(2).toString('hex').toUpperCase(),
       actor: actorName || 'Receptie', desc: 'Logies ' + v.roomName + ', ' + v.nachten + ' nacht(en) (' + v.ref + ')',
       room: v.roomName, items: null, total: v.totaal, method: 'kamer', betaler: null, at: nu() });
   }
@@ -78,8 +78,7 @@ module.exports = (ctx) => {
 
   async function uitchecken(supplier, vid, checkOut) {
     const v = lijst().find(x => x.id === vid && x.supplierCode === supplier.code);
-    const open = v && (db.data.posSales[supplier.code] || []).some(b => b.method === 'kamer' && !b.settled && b.room === v.roomName);
-    if (!v || !v.zakelijk || v.status !== 'ingecheckt' || open) return checkOut(supplier, vid);
+    if (!v || !v.zakelijk || v.status !== 'ingecheckt' || kas().open(supplier.code, v.roomName).length) return checkOut(supplier, vid);
     const f = await laag.factureer('verblijf', v.id, [{ omschrijving: 'Logies ' + v.roomName + ', ' + v.aankomst + ' tot ' + v.vertrek + ' (' + v.ref + ')', aantal: 1, stuk: v.totaal }], true);
     if (f.error) return { status: f.status || 409, error: 'De factuur aan ' + v.zakelijk.orgNaam + ' is niet gemaakt: ' + f.error };
     const uit = checkOut(supplier, vid), na = lijst().find(x => x.id === vid);

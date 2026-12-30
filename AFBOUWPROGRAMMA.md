@@ -40,6 +40,30 @@ afgeleid; vervolgens zijn volledige lokale én remote kwalificatie vereist.
 | `schermregistratie-0dcdca777` | Bestaand reisatelier en lab-afdruksjabloon expliciet in het bestaande eigenaarsregister. Elf volledige controles tegen verse scherminventaris groen. |
 | `vroege-overgang-a01addf09` | Bestaande generator herstelt uitsluitend de vroege overgangsobserver op 212 schermen. Vier eerste-paint-, zes controller- en drie echte navigatieproeven groen; generator daarna idempotent. |
 
+Vervolgreeksen, eveneens brongebonden in `../bronnen/`:
+
+| Archief / commit | Herstel en begrensd bewijs |
+|---|---|
+| `contextcontracten-701d37057` | 24 native schermen dragen geen onjuiste legacy-layoutverklaring meer; echte Edge-producent en canvasdelenregister aangesloten. 53/53 bron- en browsercontroles groen, inclusief negen echte reisbureauproeven met Rust-motor. |
+| `appkamerthema-752bf8557` | Acht volledige appkamerproeven gebruiken de actuele thema-eigenaar en lezen ook gebundelde CSS-herkomst. Bewaren en heropenen van lokale mailconcepten behouden; geen externe bezorging. |
+| `randencontrast-668c9c25d` | Werkelijk fout accentcontrast in de instellingen hersteld met het bestaande tokenpaar. 19 toegankelijkheids- en acht contrastcontroles groen. De twee nieuwe springlinkproeven waren al groen; daarvoor is geen productreparatie geclaimd. |
+| `wereldcontracten-c63da6f28` | Actuele wereldbeelden, daglink, expliciete adaptieve consumenten en één DS-Edge bewaakt. 95 broncontroles en twee bestaande volledige browserscenario's groen. |
+| `stuurrailbeleid-92b39274f` | Reisroute blijft expliciet voorstel; werkelijk verboden bestel- en kantoorroute blijven uit de resolver. 37/37 rail-, beleids- en corpuscontroles groen. Historische reisprojecties in het proefcorpus zijn hiermee niet volledig bijgewerkt. |
+| `exporttaal-557537fa2`, `exportlaadgraaf-dec93f886` | Atelier en werkelijk gevuld onderzoeksdossier laden de bestaande taalrail. Projectwaarden en lokale conceptinhoud blijven buiten UI-vertaalverzoeken. Inerte native afdruktemplate maakt de laadgraaf herleidbaar, zonder uitzondering in de bewaker. 16 taal-, twee onderzoeks-, acht atelier- en 32 ontwerpcontroles groen op hun vastgelegde reeksen; geen claim van volledige vertaling van alle talen. |
+| `life-dagbron-1e20fc065` | Synthetische lange bronlabels door de echte Life-renderer: 320/390/768px, 200 procent tekst en RTL, met raakbaarheid en zonder overloop. Bestaande opslag-/toegangsproeven behouden. Twee bron- en drie browserproeven groen; geen CSS-reparatie nodig. |
+| `antwoordinventaris-d6dfc9967` | Bestaande generator hermeet alle 409 waarneembare profielen; vier eerder onwaarneembare blijven apart geregistreerd. Zes inhoudelijke profielverschillen gecontroleerd. Volledige premiumbroninventaris opnieuw gegenereerd: 368 HTML-bronnen, waarvan 334 publieke. Acht eerder falende suites samen 542/542 groen. |
+| `wereldbrowser-0992e9f8c` | Vier wereldhomes op zes breedtes met eigen inhoud en echte acties. Correcte bestaande lagenmeting legt 1:1-chipcontrast op donkere cover bloot; bestaand coverkleurpaar herstelt gewone, hover- en geselecteerde toestand. 59/59 wereld-, component- en ontwerpcontroles groen; aanvullende semantische chipcontrole 2/2. |
+| `edge-ruststand-a9a86a919` | Memo, Saloon en Werkstatus gebruiken de bestaande zichtbare opening vanuit de lippen. Saloon-menu op dekkend vlak, schaduw en minstens 4.5:1 tekstcontrast getoetst. Vier volledige browserscenario's groen, met echte opslag, intrekking/toegang, lezen/bewaren/teruggaan en bronuitval. |
+
+**Gerichte eenheidshermeting op `0992e9f8c`: 737/737 groen, nul skips.**
+Dit zijn de 35 volledige testbestanden waarin de oude remote kandidaat zijn
+66 eenheidsfouten had. Archief: `../bronnen/eenheidsherstel-0992e9f8c`.
+De eerdere ronde op `d6dfc9967` had 736/737: de nieuwe dynamische dossierloader
+was niet herleidbaar. Die fout is door de inerte, statische template gerepareerd;
+de bewaker is niet versoepeld. Dit is geen volledige unit-suite of nieuwe remote
+CI-ronde. De volledige bronbinding, afgeleide projecties, premiuminventaris en
+releasevoorbereiding moeten op de volgende kandidaat opnieuw worden vastgelegd.
+
 Deze reeksen overlappen en worden niet opgeteld tot platformdekking. Geen norm,
 minimumdekking of onafhankelijkheidsvereiste is verlaagd. CURE-preflights met
 contextonbekenden zijn geen geslaagde onafhankelijke beoordeling. Alle vijf

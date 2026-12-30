@@ -90,7 +90,7 @@ module.exports = function planStap(t, { wereld, acties, spoor, paden }) {
    gewone toolantwoordlimiet passen. */
 module.exports.modelWeergave = function modelWeergave(plan) {
   if (JSON.stringify(plan).length <= 6000 || !plan.tweeling) return plan;
-  function groepeer(rijen) {
+  function deelWaarborgtekst(rijen) {
     if (!Array.isArray(rijen) || rijen.length < 2) return rijen;
     const gedeeld = {};
     for (const sleutel of ['getoetst', 'reden']) {
@@ -105,7 +105,7 @@ module.exports.modelWeergave = function modelWeergave(plan) {
     modelweergave: 'gedeeld geldt voor elke rij; gevolgVan verwijst naar gevolg.stappen[index vanaf 0], zonder id en capability.',
     tweeling: { ...plan.tweeling, scenarios: plan.tweeling.scenarios.map(s => {
       const uit = { ...s, waarborg: { ...s.waarborg,
-        precondities: groepeer(s.waarborg.precondities), invarianten: groepeer(s.waarborg.invarianten) } };
+        precondities: deelWaarborgtekst(s.waarborg.precondities), invarianten: deelWaarborgtekst(s.waarborg.invarianten) } };
       const i = plan.gevolg.stappen.findIndex(g => g.id === s.id && g.capability === s.capability);
       if (i >= 0) {
         const { id, capability, ...gevolg } = plan.gevolg.stappen[i];

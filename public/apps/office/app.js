@@ -928,6 +928,7 @@
       zeg('Documentbeleid bewaard.'); samenVervers(); laadLijst();
     });
   });
+/* Modelvrije briefhulp en regelgewijs voorlezen met de bestaande rechten en opslag. */
   function zetSpraak(media, adres) {
     if (!(media instanceof HTMLMediaElement)) return;
     media.src = adres;

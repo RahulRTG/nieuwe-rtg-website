@@ -1,3 +1,4 @@
+/* Werkplekcheckpoints bewaren en herstellen met revisie- en generatiebewaking. */
     function schedule() {
       clearTimeout(timer);
       timer = setTimeout(function () {

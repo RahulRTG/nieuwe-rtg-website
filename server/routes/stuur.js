@@ -12,7 +12,7 @@ const { dragersVanVerzoek } = require('../kern/isolatie/sessiedragers');
 const { routeUitkomst } = require('../kern/stuur/bon');
 
 module.exports = (kern) => {
-  const { app, auth, supplierAuth, naamAuth, stuurRoep, stuurBevestig, stuurPaden } = kern;
+  const { app, auth, supplierAuth, naamAuth, stuurRoep, stuurPaden } = kern;
 
   /* DE ISOLATIECONTEXT HOORT OOK HIER, en dat werd bijna vergeten. De tool-lus
      (kern/stuur/lus.js) versmalt zijn kaart al op de stand van de aanroeper --
@@ -35,8 +35,8 @@ module.exports = (kern) => {
     catch (e) { return null; }
   };
 
-  require('./edge-plan')(kern, isoContext);
-  require('./edge-eap')(kern);
+  require('./edge-plan')({ app, auth }, req => stuurPaden(app, 'member', isoContext(req)));
+  require('./edge-eap')({ app, auth }, kern.stuurBevestiging.eap);
 
   /* Wat er door een stand wegviel, gaat MEE in het antwoord. Een kaart die
      stilletjes korter is, laat de aanroeper denken dat die vermogens niet
@@ -73,7 +73,7 @@ module.exports = (kern) => {
     if (!alleenPersoneel(req, res, wereld)) return;
     if (req.body.akkoord !== true)
       return res.status(400).json({ error: 'Bevestig dit voorstel uitdrukkelijk met akkoord=true.' });
-    const r = await stuurBevestig(req, String(req.body.goedkeuringId || ''), wereld);
+    const r = await kern.stuurBevestiging.bevestig(req, String(req.body.goedkeuringId || ''), wereld);
     antwoord(res, r);
   };
   /* ---- INTREKKEN: een klaargezet voorstel laten vervallen voor het loopt ----
@@ -95,7 +95,7 @@ module.exports = (kern) => {
      wordt met opzet niet gelezen. */
   const intrekHandler = (wereld) => (req, res) => {
     if (!alleenPersoneel(req, res, wereld)) return;
-    const r = kern.stuurIntrek(req, wereld);
+    const r = kern.stuurBevestiging.intrek(req, wereld);
     if (r.error) return res.status(r.status || 500).json(r);
     return res.json({ ok: true, ingetrokken: r.ingetrokken, aantal: r.aantal });
   };

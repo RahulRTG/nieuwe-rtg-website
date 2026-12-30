@@ -1,3 +1,4 @@
+/* Widgetruntime initialiseren en definities koppelen aan hun vaste identiteit. */
 (function (w, d) {
   'use strict';
   var SDK = w.RTGModuleSDK, nummer = 0, rechtenGedeeld = null;

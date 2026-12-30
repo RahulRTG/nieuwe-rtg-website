@@ -1,3 +1,4 @@
+/* Begrensde contextvelden met hun herkomst projecteren naar het Rahul-zicht. */
   function projecteer(blik, werkruimte, assistent) {
     var v = blik && blik.velden;
     if (!v || typeof v !== 'object') return null;

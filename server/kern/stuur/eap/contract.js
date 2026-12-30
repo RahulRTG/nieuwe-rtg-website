@@ -1,7 +1,7 @@
 'use strict';
 const crypto = require('node:crypto');
 const { tekst: canonical } = require('../../../lib/experience-canon');
-function binding(r) {
+function uitvoeringsBinding(r) {
   return crypto.createHash('sha256').update(canonical({ id:r.id, owner:r.owner, action:r.action,
     ...(Object.hasOwn(r,'recoveryEpoch') ? {recoveryEpoch:r.recoveryEpoch} : {}), version:r.version, input:r.input, contract:r.contract, protocol:r.protocol, createdAt:r.createdAt, expiresAt:r.expiresAt })).digest('hex');
 }
@@ -11,7 +11,7 @@ function intact(r) {
   const historyValid=Array.isArray(h) && h.length===r.revision && h.length>0 &&
     h[0].state==='prepared' && h[0].at===r.createdAt && h.at(-1).state===r.state && h.at(-1).at===r.updatedAt &&
     h.every((e,i)=>i===0 || (e.at>=h[i-1].at && (transitions[h[i-1].state]||[]).includes(e.state)));
-  if (!historyValid || r.protocol !== 1 || r.binding !== binding(r))
+  if (!historyValid || r.protocol !== 1 || r.binding !== uitvoeringsBinding(r))
     throw Object.assign(new Error('Onverenigbare of gewijzigde uitvoeringsenvelop.'), { status: 409 });
 }
 // Read-only gate used INSIDE the domain transaction. A client cannot invent
@@ -29,4 +29,4 @@ function assertClaim(records, stamp, owner, action, input, expectedVersion) {
     throw Object.assign(new Error('Uitvoeringsclaim staat deze mutatie niet toe.'), { status: 403 });
   return r;
 }
-module.exports = { canonical, binding, intact, assertClaim };
+module.exports = { canonical, binding: uitvoeringsBinding, intact, assertClaim };

@@ -26,7 +26,7 @@ module.exports = ({ kern, bewerkCollectie }) => {
       const p=await kern.stuurRoep(actor.req,r.action,{...r.input,eap:{id:r.id,binding:r.binding}},
         {wereld:'member',alleenVoorbereiden:true});
       if(!p.bevestigNodig || !p.goedkeuring)fail(p.status||409,'Actie is niet meer toegestaan.');
-      const result=await kern.stuurBevestig(actor.req,p.goedkeuring.id,'member','edge');
+      const result=await kern.stuurBevestiging.bevestig(actor.req,p.goedkeuring.id,'member','edge');
       if(result.error || result.status>=400 || !result.antwoord || !result.antwoord.aanvraag)
         fail(502,'Uitkomst niet bevestigd; reconciliatie vereist.');
     },

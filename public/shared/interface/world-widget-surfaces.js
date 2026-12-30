@@ -1,3 +1,4 @@
+/* Gedeelde widgetbediening en de compacte agenda-, hervat- en notitieoppervlakken. */
 (function (w, d) {
   'use strict';
   w.RTGWidgetSurfaces = function (app, root, o) {
@@ -65,6 +66,7 @@
       });
       if (!notes.length) empty('notesEmpty'); root.appendChild(button('newTask', function () { o.open('newList'); }));
     }
+/* Reis-, personen-, geld- en documentoppervlakken van de wereldwidgets tekenen. */
     function travel(j) {
       var trips = array(j, 'reizen');
       if (app.id === 'reisboek') return w.RTGWidgetTripbook(trips, { empty, row, date, button, open }, o, root);

@@ -1,3 +1,4 @@
+/* Brongebonden blikvelditems, hoofdacties en voortzettingen voor Edge en Rahul lezen. */
   function contextVan(bij, c, t) {
     if (c && c.bron) {
       var value = { bron: c.bron, titel: c.titel || '', selectie: !!c.selectie };

@@ -191,6 +191,7 @@
     "bestanden": [
       "bestanden"
     ],
+    "bestanden-drop-routes": [],
     "bestanden-pdf": [
       "bestanden"
     ],
@@ -279,6 +280,7 @@
       "relatiesVan",
       "status"
     ],
+    "creator": [],
     "dagcoach": [
       "dagVoor"
     ],
@@ -314,6 +316,8 @@
       "economie",
       "kosten"
     ],
+    "edge-eap": [],
+    "edge-plan": [],
     "eigenaarherstel": [
       "appUrl",
       "eigenaarAlleen",
@@ -321,8 +325,8 @@
       "zwaar"
     ],
     "experience": [
-      "experience",
-      "bedrijf"
+      "bedrijf",
+      "experience"
     ],
     "facturatie": [
       "facturatie"
@@ -473,6 +477,7 @@
       "toegankelijkVan",
       "toegankelijkZet"
     ],
+    "ik-workspace-continuity": [],
     "ik-workspace-rechten": [],
     "inrichting": [
       "managerOnly"
@@ -712,9 +717,11 @@
       "library",
       "rtfos"
     ],
+    "leerhuis-lezen": [],
     "leerstof": [
       "leerMateriaal"
     ],
+    "leerstof-nakijk": [],
     "leren": [
       "leren"
     ],
@@ -1528,7 +1535,8 @@
     ],
     "reispolis": [
       "reisoverzicht",
-      "reispolis"
+      "reispolis",
+      "status"
     ],
     "rtfbieb": [
       "leerGezinsbieb",
@@ -1559,6 +1567,7 @@
       "samenRtf",
       "tooManyTries"
     ],
+    "rtfschool-handmatig": [],
     "rtgid": [
       "appUrl",
       "rtgid",
@@ -1847,8 +1856,7 @@
       "edgeEap",
       "isolatie",
       "naamAuth",
-      "stuurBevestig",
-      "stuurIntrek",
+      "stuurBevestiging",
       "stuurPaden",
       "stuurRoep"
     ],
@@ -2090,6 +2098,7 @@
       "supplierState",
       "supplierVanCode",
       "tafelticket",
+      "teLang",
       "temperatuurC",
       "thuisZaak",
       "ticketsVoorSlot",
@@ -2106,6 +2115,7 @@
       "vakbewijsZet",
       "vakbewijzenVan",
       "vakbewijzenVerlopend",
+      "vakschemaVakman",
       "vakwerk",
       "verbindCode",
       "verbindLid",

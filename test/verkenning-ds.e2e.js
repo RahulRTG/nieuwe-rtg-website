@@ -39,6 +39,11 @@ test('Onderzoekslab DS: voorbereiding, project, herladen en afdrukbaar dossier',
  await p.getByRole('navigation',{name:'Delen van deze app'}).getByRole('button',{name:'Projecten',exact:true}).click();await p.getByRole('heading',{name:'Water in de tuin',exact:true}).waitFor();assert.equal(writes,1);
  await weergaven(p,'onderzoekslab-projecten');await tekstgroot(p);
  await p.reload();await p.getByRole('heading',{name:'Water in de tuin',exact:true}).waitFor();
+ const template=await browser.newPage();await template.goto(base+'/ds/sjablonen/lab-dossier.html');
+ const audit=require('../scripts/lib/desktop-ds'), row={route:'/ds/sjablonen/lab-dossier.html',http:200};
+ await audit(template,row,[]);assert.deepEqual(row.failures,[]);
+ await template.evaluate(()=>{for(const n of document.body.childNodes)if(n.nodeType===Node.COMMENT_NODE)n.data='ontbreekt';});
+ await audit(template,row,[]);assert.ok(row.failures.includes('invalid-dossier-export-template'));await template.close();
  assert.equal((await p.request.get(base+'/ds/sjablonen/lab-dossier.html')).status(),200);const popup=p.waitForEvent('popup');await p.locator('[data-p]').filter({hasText:'Water in de tuin'}).locator('[data-dossier]').click();const dossier=await popup;letOpFouten(dossier,errors);
  await dossier.waitForURL('blob:**');await dossier.waitForLoadState();assert.match(await dossier.locator('h1').innerText(),/Water in de tuin/);assert.equal(await dossier.locator('style').count(),0);
  await dossier.setViewportSize({width:390,height:900});await geenOverloop(dossier);await beeld(dossier,'onderzoekslab-dossier');await dossier.emulateMedia({media:'print'});assert.equal(await dossier.locator('.balk').isVisible(),false);await dossier.close();

@@ -15,6 +15,11 @@ test('Hulpruimte: neutrale deuren, gedeelde vormgeving en bereikbare uitstap',{s
   const p=await ctx.newPage(),fouten=[];letOpFouten(p,fouten);
   for(const pad of ['/apps/foundation/onveilig.html','/apps/foundation/wegwijzer.html']){
    await p.goto(srv.base+pad);await p.locator('#rtg-uitstap').waitFor();
+   const audit = require('../scripts/lib/desktop-ds'), row = {route:pad,http:200};
+   await audit(p,row,[]);assert.deepEqual(row.failures,[]);
+   await p.locator('#rtg-uitstap').evaluate(e=>e.disabled=true);
+   await audit(p,row,[]);assert.ok(row.failures.includes('unreachable-emergency-exit'));
+   await p.locator('#rtg-uitstap').evaluate(e=>e.disabled=false);
    assert.equal(await p.title(),'Wegwijzer');assert.equal(await p.locator('.ds-edge__balk,.wd-favorites,.wd-people').count(),0);
    for(const width of [390,820,1440]){
     await p.setViewportSize({width,height:900});const kleuren=new Set();

@@ -2,6 +2,46 @@
 
 ## Gezamenlijke afbouw — 30 december 2026, in uitvoering
 
+CI op bron `7c99e3fef` / tree `c960d61ec220c1a20217e1dc5d14c4f39acbc8d2`
+haalde alle twintig voorbereidingsstappen, CodeQL en de lokale kwalificatieroute,
+maar faalde op acht NORM-tanden en de desktopaudit. De volledige CI-suite werd
+niet uitgevoerd. PR #848 blijft draft; geen merge of uitrol.
+
+Herstel op de gezamenlijke werkbron: de bestaande reisopslagdeur vervangt één
+directe db.data-lezing. Bevestigen, intrekken en EAP delen de bestaande
+bevestigingseigenaar; Edge-subroutes ontvangen alleen app/auth en hun benodigde
+handeling. Member-, staff- en supplierinterfaces blijven ongewijzigd. De
+bronmeters zijn 493 db-deuren, 1317 kernnamen, 193 gedeelde namen en 136
+functienaampatronen, binnen de bestaande grenzen. Twaalf bundeldelen hebben hun
+feitelijke onderwerp; drie widgetartefacten hebben een expliciete bron- of
+fragmenteigenaar. De widgetinventaris heeft een negatieve structurele ratel:
+verdwenen schermen/eigenaren/hoofdtaken en nieuwe ononderzochte deelapps falen.
+De oorspronkelijke historische deelappvragen blijven open.
+
+De desktopaudit toetst neutrale hulppagina's, openbare projectie, lokaal
+ontwerpatelier en exportsjabloon tegen hun bestaande eigen contracten. Ze zijn
+niet overgeslagen. Tegenproeven weigeren een onbereikbare nooduitstap, persoonlijke
+widgets op de projectie, ontbrekende ontwerpuitleg en een kapot exportsjabloon.
+Lazy beelden buiten het viewport blokkeren de audit niet; kapotte zichtbare
+beelden blijven rood. De Bordeaux-alias en donkere detailcontrasten zijn
+centraal hersteld. Build en beeldherkomst zijn via hun bestaande producenten
+ververst. Op Node 26.15.1: 13/13 browserproeven, 79/79 domeinproeven en afzonderlijk
+11/11 eigenaar/widgetproeven plus 20/20 registerratelproeven; nul overslagen.
+De zes eerder falende auditroutes slagen op zowel 390 als 1440 pixels.
+Logs: `.release/gezamenlijk/vervolg/ci-herstel-*`. Dit is gerichte reparatie,
+geen volledige platformkwalificatie. Ongemeten mutatieproeven en herleiding van
+de overige registers blijven open voordat een nieuwe CI-kandidaat wordt gepusht.
+
+De eigenaar heeft vervolgens RTG ONE #847 voor integratie én platformbrede
+architectuurafbouw overgedragen. Bron `87b002ec3567b5e5be152207df02e2ad25397d77`
+wordt in dezelfde tak verwerkt. De vijftien hervormingen en vijf garanties uit
+MODULAIR blijven volledig onderdeel van de hoofdopdracht, naast Schermen,
+Widgets, Agents en CURE. De 244 contexten, 2874 naamtoekenningen, 50 brede
+opslagcontexten en 35 accountcontexten zijn bronmetingen; ze moeten na integratie
+opnieuw worden vastgesteld. Geen globale interface terugzetten, geen normen
+versoepelen en geen registermerge als nieuwe meting opvoeren.
+
+
 De volledige bestaande EAP-suite op Node 26.15.1 slaagt nu voor 125/125, nul
 skips (`eap-node26-herstel.log`, bron `151b556ec`). De eerste ronde had 124/125:
 de Trust Anchor-browserproef probeerde de ingeklapte actiebalk rechtstreeks te

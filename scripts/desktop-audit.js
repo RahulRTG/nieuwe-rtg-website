@@ -46,8 +46,8 @@ async function main() {
              maken; de concrete DOM-, beeld- en stabiliteitscontroles hieronder
              bewijzen afzonderlijk dat het scherm bruikbaar klaarstaat. */
           await page.waitForLoadState('load', { timeout: 12000 }).catch(() => {});
-          await page.waitForSelector('body[data-rtg-desktop-state="ready"],body[data-public-platform],body[data-rtg-projectie],body.ds-scherm', { timeout: 12000 });
-          row.ds = await page.evaluate(() => document.body.classList.contains('ds-scherm'));
+          await page.waitForSelector('body[data-rtg-desktop-state="ready"],body[data-public-platform],body[data-rtg-projectie],body.ds-scherm,body.ds-atelier,body.ds-labdossier', { timeout: 12000, state: 'attached' });
+          row.ds = await page.evaluate(() => document.documentElement.hasAttribute('data-ds') && document.body.matches('.ds-scherm,.ds-atelier,.ds-labdossier'));
           if (route.startsWith('/apps/') && !row.ds) await page.waitForFunction(() =>
             document.body.dataset.rtgEditorialV4 === 'true' || document.body.hasAttribute('data-rtg-projectie'), null, { timeout:12000 });
           row.contentReadyMs = Date.now() - started;

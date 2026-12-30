@@ -131,6 +131,7 @@
     });
   }
 
+/* Bestandsmetadata versiegebonden bewaren, verwijderen en delen vanuit het paneel. */
   $('#bkBewaar').addEventListener('click', function () {
     if (!open) return;
     var g = beurt;

@@ -2,16 +2,16 @@
 'use strict';
 const { compileer } = require('../kern/stuur/plan');
 const { bouw } = require('../kern/stuur/plantweeling');
-module.exports = (kern, isoContext) => {
+module.exports = ({ app, auth }, padenVoor) => {
   const motor = require('../kern/stuur/edge-planmotor')();
-  kern.app.post('/api/member/doe/plan', kern.auth, async (req, res) => {
+  app.post('/api/member/doe/plan', auth, async (req, res) => {
     res.set('Cache-Control', 'no-store');
     try {
       const input = req.body || {};
       if (!Array.isArray(input.stappen) || input.stappen.length > 24 || JSON.stringify(input).length > 16000)
         return res.status(400).json({ error: 'Ongeldig of te groot plan.' });
       const plan = compileer(input, 'member');
-      const allowed = kern.stuurPaden(kern.app, 'member', isoContext(req));
+      const allowed = padenVoor(req);
       if (plan.stappen.some(s => !allowed.includes(s.capability)))
         return res.status(403).json({ error: 'Een stap is niet beschikbaar binnen uw huidige bevoegdheden.' });
       if (!plan.uitvoerbaar) return res.status(409).json({ error: plan.samenvatting, plan });

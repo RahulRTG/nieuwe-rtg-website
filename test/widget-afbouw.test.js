@@ -1,6 +1,6 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs');
-const { sourceMap, reconcile, build } = require('../scripts/widget-afbouw');
+const { sourceMap, reconcile, build, controleerStructuur } = require('../scripts/widget-afbouw');
 function fixture() {
   const app = { id: 'reisboek', name: 'Reisboek', url: '/apps/reisboek.html', world: 'travel', worlds: ['travel'], type: 'travel' };
   const owners = { capabilities: { reis: 'apps/reisboek.html' }, schermen: { 'apps/reisboek.html': { capability: 'reis', rol: 'eigenaar', doel: 'Mijn reis vervolgen', doelgroep: 'lid' } } };
@@ -43,7 +43,20 @@ test('bronkaartwijzigingen falen expliciet in plaats van verbindingen stil weg t
 test('de actuele inventaris blijft afgeleid en bewaart de historische nulmeting', () => {
   const original = JSON.parse(fs.readFileSync('WIDGET-INVENTARIS.json', 'utf8')), text = build(), built = JSON.parse(text);
   const { afbouw, ...baseline } = built, { afbouw: previous, ...old } = original;
+  controleerStructuur(afbouw, baseline);
   assert.deepEqual(baseline, old); assert.equal(new Set(afbouw.apps.map(x => x.id)).size, afbouw.apps.length);
   assert.equal(fs.readFileSync('WIDGET-INVENTARIS.json', 'utf8'), text);
   for (const row of afbouw.apps) assert.ok(row.nextAudit && row.widgetQualification === 'NOT_AUDITED');
+});
+
+test('structurele ratel weigert verdwenen schermen en nieuwe ononderzochte deelapps', () => {
+  const f = fixture();
+  assert.doesNotThrow(() => controleerStructuur(f.run(), f.baseline));
+  assert.throws(() => controleerStructuur(f.run(() => false), f.baseline), /SCREEN_MISSING/);
+  f.catalog.apps.push({ ...f.baseline.apps[0], id:'nieuw-deel', url:'/apps/reisboek.html#nieuw' });
+  assert.throws(() => controleerStructuur(f.run(), f.baseline), /SUBAPP_TASK_REVIEW/);
+  const historical = { ...f.catalog.apps[1] }; f.baseline.apps.push(historical);
+  assert.doesNotThrow(() => controleerStructuur(f.run(), f.baseline));
+  f.catalog.apps = [];
+  assert.throws(() => controleerStructuur(f.run(), f.baseline), /CATALOG_ENTRY_REMOVED/);
 });

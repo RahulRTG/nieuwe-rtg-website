@@ -96,6 +96,7 @@
         local: clean(huidig, alle), server: clean(conflict, alle)
       } : null);
     }
+/* Werkplekcheckpoints bewaren en herstellen met revisie- en generatiebewaking. */
     function schedule() {
       clearTimeout(timer);
       timer = setTimeout(function () {

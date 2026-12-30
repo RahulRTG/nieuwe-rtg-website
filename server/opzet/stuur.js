@@ -8,9 +8,14 @@ const {log,anthropic,app,crypto}=hulp;
    vanuit routes/isolatie.js, en die wordt na deze regel gemount. Hem hier als
    waarde meegeven zou hem voorgoed op `undefined` vastzetten -- en dan versmalt
    het stuur nooit, zonder dat iets dat zegt. */
-Object.assign(kern, require('../kern/stuur').maakStuur({ log, anthropic, app, crypto,
-  isolatie: () => kern.isolatie }));
-kern.edgeEap = require('../kern/stuur/eap/runtime')({ kern, bewerkCollectie: hulp.bewerkCollectie });
+/* Bevestigen en intrekken delen hun bestaande voorstelscope. De duurzame
+   uitvoeringsbevestiging blijft bij dezelfde eigenaar; andere domeinen krijgen
+   hierdoor geen ruimere stuurinterface. */
+const { stuurBevestig, stuurIntrek, ...uitvoering } = require('../kern/stuur').maakStuur({ log, anthropic, app, crypto,
+  isolatie: () => kern.isolatie });
+Object.assign(kern, uitvoering);
+kern.stuurBevestiging = { bevestig: stuurBevestig, intrek: stuurIntrek,
+  eap: require('../kern/stuur/eap/runtime')({ kern, bewerkCollectie: hulp.bewerkCollectie }) };
 /* De opzoekers achter de verwijzingsketen (kern/stuur/menscontext-opzoek.js,
    EDGE.md par. 14.4): elk domein meldt zijn EIGEN soort; de rest blijft ONOPGELOST. */
 kern.contextDomeinen = require('../kern/stuur/menscontext-opzoek').maakContextDomeinen();

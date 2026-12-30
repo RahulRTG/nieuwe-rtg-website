@@ -17,6 +17,13 @@ test('LivingOS: Vandaag, diensten, mensen en Edge gebruiken echte bronnen',{skip
  await ctx.addInitScript(t=>{localStorage.setItem('rtg_member_token',t);localStorage.setItem('rtg_cookieinfo_v1','1');localStorage.setItem('rtg_lang','nl');},lid.token);
  const p=await ctx.newPage(),errors=[];p.setDefaultTimeout(10000);letOpFouten(p,errors);
  await p.goto(srv.base+'/apps/rtg.html');
+ const audit=require('../scripts/lib/desktop-ds'), row={route:'/apps/rtg.html',http:200};
+ await p.evaluate(()=>{const img=document.createElement('img');img.id='audit-lazy';img.loading='lazy';img.src='/audit-lazy.webp';img.width=40;img.height=40;img.style.cssText='position:absolute;top:100000px;left:0';document.body.appendChild(img);});
+ assert.equal(await p.locator('#audit-lazy').evaluate(e=>e.complete),false);
+ await audit(p,row,[]);assert.deepEqual(row.failures,[]);
+ await p.locator('#audit-lazy').evaluate(e=>{e.loading='eager';e.src='data:image/png;base64,AA==';e.style.top='100px';});
+ await audit(p,row,[]);assert.ok(row.failures.includes('broken-image'));
+ await p.locator('#audit-lazy').evaluate(e=>e.remove());
  const datum=await p.evaluate(()=>{const n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');});
  const afspraak=await api('/api/agenda/bewaar',{titel:'Duidelijke dagplanning',datum,tijd:'09:30'},lid.token);assert.equal(afspraak.ok,true);
  await p.reload();await p.locator('#kompasAgenda').filter({hasText:'Duidelijke dagplanning'}).waitFor();

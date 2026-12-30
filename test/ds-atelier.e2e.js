@@ -19,6 +19,12 @@ test('negen schermen, drie weergaven en drie containerbreedtes zonder overloop',
   const errors = letOpFouten(page, [], { eigenZeef: true });
   await page.goto(srv.base + '/ds/atelier.html');
   await page.evaluate(() => document.fonts.ready);
+  const audit = require('../scripts/lib/desktop-ds'), row = { route:'/ds/atelier.html', http:200 };
+  await audit(page,row,[]); assert.deepEqual(row.failures,[]);
+  const notice = await page.locator('#atelierStatus').textContent();
+  await page.locator('#atelierStatus').evaluate(e=>e.textContent='');
+  await audit(page,row,[]); assert.ok(row.failures.includes('invalid-local-design-review'));
+  await page.locator('#atelierStatus').evaluate((e,text)=>e.textContent=text,notice);
   const namen = await page.locator('[data-paneel]').evaluateAll(xs => xs.map(x => x.dataset.paneel));
   assert.equal(namen.length, 9);
   for (const thema of ['licht', 'donker', 'bordeaux']) {

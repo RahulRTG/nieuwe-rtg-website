@@ -85,6 +85,22 @@ function reconcile(baseline, catalog, owners, experience, sources, exists) {
       widgetQualification: 'NOT_AUDITED' },
     unmappedCompactSources: Object.keys(sources).filter(id => !now.has(id)).sort(), apps: rows };
 }
+/* De historische deelapp-ingangen blijven open onderzoek. Andere structurele
+   schade mag niet achter een verse afdruk verdwijnen: geen verdwenen bron,
+   eigenaar of hoofdtaak en geen stil verwijderde oorspronkelijke ingang. */
+function controleerStructuur(report, baseline) {
+  const original = unique(baseline.apps, 'id', 'nulmeting');
+  const current = unique(report.apps, 'id', 'afbouw');
+  for (const id of original.keys()) if (!current.has(id)) throw new Error('Oorspronkelijke widget ontbreekt: ' + id);
+  for (const row of current.values()) {
+    const old = original.get(row.id);
+    for (const blocker of row.blockers) {
+      if (blocker === 'SUBAPP_TASK_REVIEW' && old?.url === row.url && /[?#]/.test(old.url)) continue;
+      throw new Error('Structurele widgetregressie: ' + row.id + ' / ' + blocker);
+    }
+  }
+  if (report.unmappedCompactSources.length) throw new Error('Widgetbron zonder catalogusingang.');
+}
 function build(root = ROOT) {
   const baseline = JSON.parse(fs.readFileSync(path.join(root, TARGET), 'utf8'));
   const { afbouw: ignored, ...original } = baseline;
@@ -104,9 +120,11 @@ if (require.main === module) {
     const args = process.argv.slice(2);
     if (args.length !== 1 || !['--write', '--check'].includes(args[0])) throw new Error('Gebruik --write of --check');
     const text = build(), target = path.join(ROOT, TARGET);
+    const inventory = JSON.parse(text);
+    controleerStructuur(inventory.afbouw, inventory);
     if (args[0] === '--write') fs.writeFileSync(target, text);
     else if (fs.readFileSync(target, 'utf8') !== text) throw new Error('Widgetafbouwinventaris is verouderd; draai node scripts/widget-afbouw.js --write');
     console.log(JSON.stringify(JSON.parse(text).afbouw.summary));
   } catch (e) { console.error(e.message); process.exitCode = 1; }
 }
-module.exports = { sourceMap, reconcile, build };
+module.exports = { sourceMap, reconcile, build, controleerStructuur };

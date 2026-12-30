@@ -14,7 +14,7 @@
     "public/apps/leverancier.html",
     "public/apps/app.html"
   ],
-  "sourceHash": "bf79e70ddd1a9f3e7c4de7e3f88ce7ae27515b4d5de9dbf7e1594777afe18bad",
+  "sourceHash": "7b6bebfdfd6e645918816a3dc0a154950fdca391454e32f5fc8f1a321f55c421",
   "platform": [
     {
       "id": "organisatie",
@@ -30,7 +30,7 @@
         "Kies een module en zie de lijst plus wat aandacht vraagt; koppel eenmalig uw RTG-account voor agenda, postvak en kluis"
       ],
       "note": "Wat u niet mag zien, staat er niet als lege doos; en wat nergens wordt gemeten, staat er met de reden erbij.",
-      "sourceHash": "c0d5d2da5b803b81fef04f73f22386fb0b2173925887061bbfd8c479596d6b0e"
+      "sourceHash": "f19246ce10e3078743e0bafcd5947a9982d761a275ec35e99d69cdac975dbbf7"
     },
     {
       "id": "partner",
@@ -45,7 +45,7 @@
         "Stuur uw team aan met rooster en taken"
       ],
       "note": "Kijk elke ochtend één minuut naar het actiecentrum; dan begint de dag zonder verrassingen.",
-      "sourceHash": "d45e94ac4e0779feb732bd8ae2bdbbce34c9e4a67e4b9759ea1424bc75794bcb"
+      "sourceHash": "dae50d7cc0df30c7b2baa3843dd1f4c3c3f6634a221603512cd214d7918cd63c"
     },
     {
       "id": "gebruiker",

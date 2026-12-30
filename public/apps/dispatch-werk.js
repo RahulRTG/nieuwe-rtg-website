@@ -71,6 +71,6 @@
         d.dataset.rekening = o.organisatie; lijst.appendChild(d);
       });
     }
-    return { zegAf: zegAf, geld: geld, rekening: rekening };
+    return { zegAf: zegAf, geld: geld, rekening: rekening, kosten: w.RTGDispatchKosten({ c: c, knop: knop, doe: doe, metReden: metReden }) };
   };
 })(window);

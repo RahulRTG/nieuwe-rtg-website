@@ -20,5 +20,10 @@ function publicUser(u) {
   };
 }
 
-  return { publicUser };
+/* Komt dit woord voor in de echte naam? Alleen ja of nee: de naam zelf verlaat de kluis niet
+   (de vraag om een eigen ingang, foundation/gezinachttien-hulp.js). */
+const kaal = v => String(v || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const heetZo = (u, naam) => !!u && !!kaal(naam) && (' ' + kaal(realNameOf(u)) + ' ').includes(' ' + kaal(naam) + ' ');
+
+  return { publicUser, heetZo };
 };

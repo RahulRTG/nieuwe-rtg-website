@@ -6,7 +6,7 @@ const envelop = require('./envelop');
 const kostenhaak = require('../kern/kosten/haak');
 const lidpoort = require('../kern/commercie/lidpoort');
 module.exports = ({ DEMO, PERSONAS, resolveSession, lidBoardUit, lidPadFunctie,
-  contractStandVoor, bezitsbewijs, dirTouch }) => {
+  contractStandVoor, bezitsbewijs, dirTouch, sociaalDicht = () => null }) => {
   return function auth(req, res, next) {
   const header = req.get('authorization') || '';
   const token = header.startsWith('Bearer ') ? header.slice(7) : null;
@@ -36,6 +36,9 @@ module.exports = ({ DEMO, PERSONAS, resolveSession, lidBoardUit, lidPadFunctie,
   if (_fid && sess.key && lidBoardUit(sess.key, _fid)) {
     return res.status(403).json({ error: 'Deze functie staat uit in je boardroom.', functieUit: _fid });
   }
+  // een medewerker sloot het sociale deel voor een tijd (kern/sociaal/rust.js); al het andere blijft open
+  const rust = sociaalDicht(sess.key, req.path);
+  if (rust) return res.status(403).json(rust);
   /* DE CONTRACTSTAND ERBIJ -- leest, telt, en houdt niemand tegen. Additief: hij
      staat VOOR de bezitsbewijstak omdat die asynchroon vertakt, en een regel die
      alleen op de lichte helft van de paden meeloopt meet de helft van het huis.

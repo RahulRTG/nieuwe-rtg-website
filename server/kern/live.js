@@ -6,6 +6,7 @@
    SSE-routers, geo-helpers en i18n) en komen uit maakLive(state), zodat de
    logica los te testen is en server.js dun blijft. */
 
+const { magNog } = require('./ervaring/leden/ritkosten');
 function maakLive({ db, bus, nextSseId, PERSONAS, sseToSupplier, sseToOffice, findSupplier, haversine, etaMinutes, i18n, ordersVanKlant }) {
   // De transactie-index (O(1) per klant) komt via injectie mee, net als de rest
   // van de afhankelijkheden; zonder (bijv. een unit-test met een eigen db-stub)
@@ -73,7 +74,7 @@ function maakLive({ db, bus, nextSseId, PERSONAS, sseToSupplier, sseToOffice, fi
         taxiEtaMin: ride && me && s.loc ? etaMinutes(haversine(s.loc, me), 'driving') : null,
         order: order ? { ref: order.ref, status: order.status, items: order.items.reduce((n, i) => n + i.qty, 0), total: order.total, paid: order.paid && !order.refunded } : null,
         ride: ride ? { ref: ride.ref, status: ride.status, to: ride.to, quote: ride.quote, km: ride.km,
-                       passengers: ride.passengers, driver: ride.driver ? ride.driver.name : null,
+                       passengers: ride.passengers, magWeg: magNog(ride), driver: ride.driver ? ride.driver.name : null,
                        vehicle: ride.vehicle ? ride.vehicle.name + (ride.vehicle.plate ? ' · ' + ride.vehicle.plate : '') : null,
                        paid: !!ride.paid,
                        pickupEtaMin: ride.pickupEtaMin, dropEtaMin: ride.dropEtaMin } : null

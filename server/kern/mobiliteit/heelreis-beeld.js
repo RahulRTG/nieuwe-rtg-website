@@ -19,6 +19,7 @@
 const { merk } = require('./heelreis-plan');
 const { wissel, RIT, VERZETBAAR, VOORBIJ } = require('./heelreis-besluit');
 
+const { voorwaarden } = require('./ritafspraak');
 module.exports = (ctx) => {
   const { opdrachtMet, kaartMet, kaartStand, klok, lucht, opslag, heelOordeel, heelMensen } = ctx;
 
@@ -27,13 +28,13 @@ module.exports = (ctx) => {
      van het plan. Of dat er nog is, kijken we hier niet na. */
   const tarief = t => { const [soort, ...id] = String(t || '').split(':'); return id.length ? { soort, id: id.join(':'), beschikbaar: null } : null; };
   function rit(uit, d) {
-    const o = opdrachtMet(d.ref), a = (o && o.annulering) || { gratisTotMin: 5, kostenDeel: 0 };
+    const o = opdrachtMet(d.ref), a = (o && o.ritAfspraak) || null;
     Object.assign(uit, (o && RIT[o.status]) || { stand: 'onbekend', signaal: 'let-op' });
     if (o) { uit.prijs = o.status === 'geannuleerd' ? o.annuleerKosten || 0 : o.prijs; uit.betaald = o.status === 'afgerekend' ? o.prijs : 0; }
     uit.bron = bron('vervoersopdracht', d.ref, o); uit.code = (o && o.vervoerder) || null;
     uit.wie = uit.code || 'De chauffeur die de rit aanneemt';
     uit.betaling = 'U betaalt na de rit.';
-    uit.terug = 'Annuleren is kosteloos tot ' + a.gratisTotMin + ' minuten nadat een chauffeur aanneemt' + (a.kostenDeel ? ', daarna ' + Math.round(a.kostenDeel * 100) + '% van de prijs.' : '.');
+    uit.terug = voorwaarden(a, true);
     return o;
   }
   function kaartje(uit, d) {

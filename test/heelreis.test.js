@@ -97,7 +97,7 @@ function wereld(breuk = {}, bewaard = null) {
       etappes: [{ wijze: 'lopen', minuten: 10, van: plek('Thuis', 0), naar: plek('a', 1) }, Object.assign(ov(1), { kaartTeKoop: false, kaartReden: 'geen afspraak' })] }] : [{ id: 'mix', naam: 'Mix', totaal: { minuten: 60 },
       etappes: [{ wijze: 'taxi', prijs: 1500, bron: 'tarief:standaard', minuten: 20, van: plek('Thuis', 0), naar: plek('Halte', 1) }, ov(b.van.zaak || b.naar.zaak ? 1 : 2), ov(3)] }] }),
     opdrachtMaak(a, b) { leef(); const f = breek('taxi', 'leg'); if (f) return f; const o = { ref: 'r' + (++teller), status: 'aangevraagd', prijs: 1500, gemaakt: ctx.nu(), van: b.van, naar: b.naar, vertrek: b.vertrek, reizigers: b.reizigers,
-      annulering: { gratisTotMin: 5, kostenDeel: 0.5 } }; db.data.mobOpdrachten.push(o); return { ok: true, opdracht: o }; },
+      vertrekWens: b.vertrek, ritAfspraak: { annuleerCenten: 750, noshowCenten: 0, termijnMin: 30 * 1440 } }; db.data.mobOpdrachten.push(o); return { ok: true, opdracht: o }; },
     opdrachtMet: ref => db.data.mobOpdrachten.find(o => o.ref === ref) || null,
     opdrachtAnnuleer(ref) { const f = breek('taxi', 'los'); if (f) return f; const o = ctx.opdrachtMet(ref), kosten = o.status === 'geaccepteerd' && klokt - Date.parse(o.gemaakt) > 300000 ? o.prijs / 2 : 0;
       Object.assign(o, { status: 'geannuleerd', annuleerKosten: kosten }); return { ok: true, kosten }; },
@@ -303,7 +303,7 @@ test('een dag later: de ritten gaan mee, met hun kosten, en een kaartje blijft s
   const later = t => new Date(Date.parse(t) + 86400000).toISOString();
   const v = { ...w.vlucht, vertrekAt: later(w.vlucht.vertrekAt), aankomstAt: later(w.vlucht.aankomstAt) };
   const g = w.ctx.heelGevolg(S.key, order, v);
-  assert.equal(g.bijkomend, 750, 'de chauffeur was al toegewezen: de helft');
+  assert.equal(g.bijkomend, 750, 'de chauffeur was al toegewezen: het afgesproken bedrag (ritafspraak.js, 30 december 2026)');
   assert.equal(g.regels.filter(x => x.uitkomst === 'gaat-mee').length, 4);
   assert.ok(g.regels.filter(x => x.soort === 'vervoerbewijs').every(x => x.uitkomst === 'zelf'));
   assert.equal(w.ctx.heelGevolg('ander', order, v).regels.length, 0);

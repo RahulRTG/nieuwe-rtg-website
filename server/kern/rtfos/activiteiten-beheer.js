@@ -33,7 +33,9 @@ module.exports = (ctx, eigen) => {
     b = b || {};
     if (b.naam !== undefined) a.naam = schoon(b.naam, 120) || a.naam;
     if (b.locatie !== undefined) a.locatie = schoon(b.locatie, 120);
-    if (b.tijd !== undefined) a.tijd = schoon(b.tijd, 20);
+    if (b.tijd !== undefined) { a.tijd = schoon(b.tijd, 20); ctx.leeftijd.hertoets(a); }
+    const nee = ctx.leeftijd.markeer(a, b, w.key); // geschikt vanaf 16
+    if (nee) { save(); return nee; }
     if (b.veiligheidsplan !== undefined) a.veiligheidsplan = schoon(b.veiligheidsplan, 600) || null;
     if (Array.isArray(b.sponsors)) a.sponsors = b.sponsors.map(x => schoon(x, 80)).filter(Boolean).slice(0, 20);
     if (b.capaciteit !== undefined) {
@@ -75,6 +77,8 @@ module.exports = (ctx, eigen) => {
     for (const vid of gekozen) {
       const v = S().vrijwilligers.find(x => x.id === vid);
       if (!v || v.stad !== a.stad) return { status: 400, error: 'Een van deze vrijwilligers hoort niet bij deze stad.' };
+      const jong = ((a.begeleiders || []).includes(v.id) && ctx.leeftijd.onbevestigd(v) ? null : ctx.leeftijd.weigerJongere(v, a)) || (ctx.leeftijd.isJongere(v) && v.status !== 'actief' ? { status: 400, error: v.naam + ' staat op "' + v.status + '".' } : null);
+      if (jong) return jong;
       uitStad.push(v);
     }
     a.begeleiders = gekozen;

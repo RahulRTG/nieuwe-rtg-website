@@ -33,13 +33,13 @@ window.RTGPodiumToegang = function (o) {
     const d = kaart('<p><strong>' + esc(ev ? ev.titel : k.naam) + '</strong> · ' + esc(k.naam) + ' · ' + esc(k.codenaam) + '</p>' +
       '<p class="stil">' + (ev ? (ev.geweest ? 'Dit evenement is geweest.' : esc(wanneer(ev.start))) : 'Er staat nog geen datum.') + '</p>' +
       (k.ikKaartje ? '<p class="stil">U heeft een kaartje. Kijken kan zodra de maker live is.</p>'
-        : ev && !ev.geweest && k.kaartCenten ? '<p class="stil">Gaat het niet door, dan krijgt u uw geld terug.</p><div class="rij"><button class="knop vol" type="button">Koop een kaartje · ' + eur(k.kaartCenten) + '</button></div>' : ''));
+        : ev && !ev.geweest && k.kaartCenten ? '<p class="stil" data-annuleren>' + esc(ev.annuleren) + '</p><div class="rij"><button class="knop vol" type="button">Koop een kaartje · ' + eur(k.kaartCenten) + '</button></div>' : ''));
     const knop = d.querySelector('button');
     if (knop) {
       const sleutel = idem(); // een sleutel per getekende kaart: een tweede tik koopt er geen twee
       knop.addEventListener('click', async () => {
         knop.disabled = true;
-        const r = await stuur('/api/podium/kaartje', { id: k.id, idem: sleutel }, 'Uw kaartje is gekocht. U vindt het bij Mijn kaartjes.');
+        const r = await stuur('/api/podium/kaartje', { id: k.id, idem: sleutel, terugUur: ev.terugUur }, 'Uw kaartje is gekocht. U vindt het bij Mijn kaartjes.');
         if (r.body.error) knop.disabled = false;
       });
     }
@@ -52,9 +52,11 @@ window.RTGPodiumToegang = function (o) {
     const kop = document.createElement('h2'); kop.textContent = 'Mijn kaartjes'; el.appendChild(kop);
     for (const v of lijst) {
       const d = kaart('<p><strong>' + esc(v.titel) + '</strong> · ' + eur(v.centen) + '</p><p class="stil">' +
-        (v.start ? esc(wanneer(v.start)) + ' · ' : '') + esc(STAND[v.stand] || v.stand) + (v.waarom ? ' · ' + esc(v.waarom) : '') + '</p>' +
-        (v.kanTerug ? '<div class="rij"><button class="knop vol" type="button">Vraag mijn geld terug</button></div>' : ''));
-      const knop = d.querySelector('button');
+        (v.start ? esc(wanneer(v.start)) + ' · ' : '') + esc(STAND[v.stand] || v.stand) + (v.waarom ? ' · ' + esc(v.waarom) : '') + '</p>' + (v.annuleren ? '<p class="stil">' + esc(v.annuleren) + '</p>' : '') +
+        (v.kanWeg ? '<div class="rij"><button class="knop" type="button" data-weg>Annuleer mijn kaartje</button></div>' : '') +
+        (v.kanTerug ? '<div class="rij"><button class="knop vol" type="button" data-terug>Vraag mijn geld terug</button></div>' : ''));
+      const weg = d.querySelector('[data-weg]'), knop = d.querySelector('[data-terug]');
+      if (weg) tweeStap(weg, 'Ja, annuleer en geef ' + eur(v.centen) + ' terug', () => stuur('/api/podium/kaartje/terug', { kaartje: v.id }, b => 'Geannuleerd. ' + eur(b.centen) + ' staat weer op uw RTG-saldo.'));
       if (knop) knop.addEventListener('click', async () => {
         knop.disabled = true;
         await stuur('/api/podium/kaartje/terug', { kaartje: v.id }, b => eur(b.centen) + ' staat weer op uw RTG-saldo.');
@@ -65,25 +67,30 @@ window.RTGPodiumToegang = function (o) {
   }
 
   /* ---- de maker: plannen en aflasten ---- */
+  const UUR = ev => '<label for="evTerug">Koper mag zelf annuleren tot zoveel uur vooraf (leeg is niet)</label><input id="evTerug" type="number" min="0" max="720" step="1" value="' + (ev && ev.terugUur != null ? ev.terugUur : '') + '">';
   function evenementBeheer(m) {
     const ev = m.evenement && !m.evenement.geweest ? m.evenement : null, open = m.teruggave || { aantal: 0, centen: 0 };
     const d = kaart('<p><strong>Uw evenement</strong></p>' +
-      (ev ? '<p class="stil">' + esc(ev.titel) + ' · ' + esc(wanneer(ev.start)) + ' · ' + ev.verkocht + (ev.verkocht === 1 ? ' kaartje' : ' kaartjes') + ' verkocht</p>' : '') +
+      (ev ? '<p class="stil">' + esc(ev.titel) + ' · ' + esc(wanneer(ev.start)) + ' · ' + ev.verkocht + (ev.verkocht === 1 ? ' kaartje' : ' kaartjes') + ' verkocht</p><p class="stil">' + esc(ev.annuleren) + '</p>' : '') +
       (open.aantal ? '<p class="stil">Nog terug te geven: ' + eur(open.centen) + ' aan ' + open.aantal + (open.aantal === 1 ? ' koper' : ' kopers') + '.</p>' +
         '<div class="rij"><button class="knop vol" type="button" data-doe="rest">Geef het geld terug</button></div>' : '') +
       (ev && ev.verkocht ? '' : '<label for="evTitel">Titel</label><input id="evTitel" maxlength="80" value="' + esc(ev ? ev.titel : '') + '">' +
         '<label for="evStart">Datum en tijd</label><input id="evStart" type="datetime-local">' +
         '<label for="evPrijs">Kaartprijs in euro</label><input id="evPrijs" inputmode="decimal" value="' + (m.kaartCenten ? m.kaartCenten / 100 : '') + '">' +
+        UUR(ev) +
         '<div class="rij"><button class="knop vol" type="button" data-doe="plan">' + (ev ? 'Wijzig het evenement' : 'Zet het evenement klaar') + '</button></div>') +
+      (ev && ev.verkocht ? UUR(ev) + '<div class="rij"><button class="knop vol" type="button" data-doe="regel">Bewaar deze regel</button></div><p class="stil">Wie al kocht houdt minstens wat bij het kopen gold.</p>' : '') +
       (ev ? '<p class="stil">Annuleren betaalt elke koper terug van uw RTG-saldo. Is dat te laag, dan vult RTG Pay het aan zoals bij elke betaling.</p>' +
         '<div class="rij"><button class="knop rood" type="button" data-doe="af">Annuleer dit evenement</button></div>' : ''));
+    const uur = () => { const w = d.querySelector('#evTerug').value.trim(); return w === '' ? null : Number(w.replace(',', '.')); };
     const zoek = s => d.querySelector('[data-doe="' + s + '"]');
     const terug = b => (b.terug ? b.terug + (b.terug === 1 ? ' koper heeft' : ' kopers hebben') + ' het geld terug.' : 'Het evenement is geannuleerd.');
     if (zoek('plan')) zoek('plan').addEventListener('click', () => {
       const start = d.querySelector('#evStart').value;
       stuur('/api/podium/evenement/zet', { titel: d.querySelector('#evTitel').value, start: start ? new Date(start).toISOString() : (ev ? ev.start : ''),
-        kaartCenten: Math.round(parseFloat(String(d.querySelector('#evPrijs').value).replace(',', '.')) * 100) || 0 }, 'Uw evenement staat klaar.');
+        kaartCenten: Math.round(parseFloat(String(d.querySelector('#evPrijs').value).replace(',', '.')) * 100) || 0, terugUur: uur() }, 'Uw evenement staat klaar.');
     });
+    if (zoek('regel')) zoek('regel').addEventListener('click', () => stuur('/api/podium/evenement/zet', { alleenAnnuleren: true, terugUur: uur() }, 'De regel is bewaard.'));
     if (zoek('af')) tweeStap(zoek('af'), 'Ja, annuleer en geef het geld terug', () => stuur('/api/podium/evenement/af', {}, terug));
     if (zoek('rest')) zoek('rest').addEventListener('click', () => stuur('/api/podium/evenement/af', {}, terug));
     return d;

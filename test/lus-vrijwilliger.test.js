@@ -112,7 +112,7 @@ test('2. afwijzen vraagt een reden en de aanmelder leest hem; intrekken kan ervo
 
 test('3. wie alleen een code heeft kan ook stoppen', async () => {
   const l = await lid('Code Mens');
-  const v = (await o('vrijwilliger/maak', { stad, naam: 'Saskia V.' })).vrijwilliger;
+  const v = (await o('vrijwilliger/maak', { volwassen: true, stad, naam: 'Saskia V.' })).vrijwilliger;
   await o('vrijwilliger/zet', { id: v.id, status: 'actief' });
   const code = (await o('vrijwilliger/code', { id: v.id })).code;
   const voor = (await post_(coord, 'Een vrijwilliger stopt')).length;

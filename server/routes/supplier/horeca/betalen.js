@@ -56,6 +56,18 @@ module.exports = (kern) => {
     if (dicht(r)) return res.status(409).json({ error: dicht(r) });
     const wijze = String(req.body.wijze || 'pin');
     if (!WIJZEN.includes(wijze)) return res.status(400).json({ error: 'Onbekende betaalwijze. Kies uit: ' + WIJZEN.join(', ') + '.' });
+    /* Wat de gast vooraf voor deze tafel betaalde gaat er eerst af, als eigen betaalregel
+       (kern/ervaring/tafel-verrekenen.js). Dekt het alles, dan is de rekening klaar. */
+    const vooraf = r.tafel && kern.reserveringUitzondering.geld.pakTegoed(req.supplier.code, r.tafel, Math.max(0, openstaand(r)));
+    if (vooraf && vooraf.centen) {
+      r.betalingen.push({ id: id(3), wijze: 'vooraf', centen: vooraf.centen, at: nu(), door: req.actor.name, valuta: 'EUR', koers: null, bonId: null, bonRef: null, kamer: null });
+      await vooraf.boek();
+      if (openstaand(r) <= 0) {
+        r.status = 'betaald'; r.geslotenAt = nu(); voorraad.boekRekeningAf(r, req.supplier); save();
+        sseToSupplier(req.supplier.code, 'sync', { scope: 'horeca' });
+        return res.json({ ok: true, betaling: r.betalingen[r.betalingen.length - 1], openstaand: 0, gesloten: true, rekening: publiek(r) });
+      }
+    }
     const open = openstaand(r);
     if (open <= 0) return res.status(409).json({ error: 'Er staat niets meer open op deze rekening.' });
     let bedrag = req.body.centen != null ? heleCenten(req.body.centen) : (req.body.bedrag != null ? uitEuro(req.body.bedrag) : open);

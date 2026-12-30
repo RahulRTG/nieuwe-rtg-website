@@ -90,6 +90,8 @@ module.exports = (kern) => {
   app.post('/api/office/balie/herstel', officeAuth, balieAuth, (req, res) => veilig(res, () =>
     balieHerstel(ident(lijf(req).id), { door: req.balieKey, reden: kort(lijf(req).reden, 500) })));
 
+  require('./ledenbalie-ingang')(kern, { balieAuth, veilig }); // 18 geworden, ouder werkt niet mee
+
   // een klacht vastleggen, en later de stand ervan bijwerken
   app.post('/api/office/balie/klacht', officeAuth, balieAuth, (req, res) => veilig(res, () =>
     balieKlachtOpen(ident(lijf(req).id), { door: req.balieKey, tekst: kort(lijf(req).tekst, 4000), soort: kort(lijf(req).soort, 40) })));

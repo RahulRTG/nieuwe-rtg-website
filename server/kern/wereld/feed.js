@@ -124,7 +124,7 @@ module.exports = ({ db, codenaamVan, zijnVrienden, salonToegang, pulseLezen }) =
        enige bron die niet publiek is, en hij loopt daarom langs zijnVrienden --
        dezelfde graaf die de Salon en de chat gebruiken, niet een tweede lijst. */
     verhalen: (mij) => (db.data.stories || [])
-      .filter(s => Date.now() - tijd(s.at) < 86400000)
+      .filter(s => !s.weg && Date.now() - tijd(s.at) < 86400000) // weg: ../moderatie-gezin.js
       .filter(s => s.van === mij || (zijnVrienden && zijnVrienden(mij, s.van)))
       .map(s => item('verhalen', {
         id: s.id, kring: true, wereld: 'prive',

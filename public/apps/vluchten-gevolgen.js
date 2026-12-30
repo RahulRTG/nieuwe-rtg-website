@@ -48,8 +48,9 @@ w.RTGVluchtGevolgen = function (c) {
   const open = {};
   async function stuur(v, klaar = 'Aangevraagd; de zaak bevestigt.') {
     const wat = JSON.stringify(v), idem = open[wat] = open[wat] || w.RTGIdem('aanvraag');
-    try { const r = await api(v[0], Object.assign({ idem }, v[1])); delete open[wat]; return r.herhaald ? 'Deze aanvraag deed u al. Kijk bij Mijn reizen hoe het ervoor staat.' : klaar; } catch (e) {
+    try { const r = await api(v[0], Object.assign({ idem }, v[1])); delete open[wat]; if (r.reservering) await w.RTGTafelVooraf.betaal(api, r.reservering); return r.herhaald ? 'Deze aanvraag deed u al. Kijk bij Mijn reizen hoe het ervoor staat.' : klaar; } catch (e) {
       if (e.onbekend) e.message = 'Er kwam geen antwoord. Misschien is het toch gelukt: kijk eerst bij Mijn reizen voordat u iets anders aanvraagt.'; else delete open[wat];
+      if (e.data && e.data.code === 'BEVESTIG_AANBETALING') return stuur([v[0], Object.assign({}, v[1], { aanbetalingCenten: w.RTGTafelVooraf.akkoord(e) })], 'Vooraf betaald en aangevraagd; de zaak bevestigt.');
       throw e; }
   }
   async function aanbod(vak, reis) {
@@ -65,7 +66,7 @@ w.RTGVluchtGevolgen = function (c) {
         (kan && x.tijden.length > 1 ? '<select class="ds-veld__invoer" data-abt="' + n + '" aria-label="Tijd voor ' + esc(x.titel + ' bij ' + x.zaak) + '">' + x.tijden.map(t => '<option>' + esc(t) + '</option>').join('') + '</select>' : x.tijden.length ? '<span class="ds-lijst__tekst">' + esc(x.tijden[0]) + '</span>' : '') +
         '<span class="ds-lijst__tekst" data-abs="' + n + '" aria-live="polite"></span></span><span>' + (kan ? '' : '<a class="ds-knop ds-knop--stil" href="' + esc(x.link) + '" aria-label="Open ' + esc(x.titel + ' bij ' + x.zaak) + '">Open</a>') + '</span></li>'; }).join('') + '</ul>').join('') +
       (r.stil.length ? '<p class="ds-meta">Dit konden we nu niet lezen: ' + esc(r.stil.join(', ')) + '.</p>' : '') +
-      (items.some(x => x.regel === 'vraag') ? knop('Vraag gekozen aan', 'data-ab-ja', 'primair') + '<p class="ds-meta">Elke zaak bevestigt zelf. Aanvragen kost nu niets.</p>' : '') + '</section>';
+      (items.some(x => x.regel === 'vraag') ? knop('Vraag gekozen aan', 'data-ab-ja', 'primair') + '<p class="ds-meta">Elke zaak bevestigt zelf. Vraagt een restaurant vooraf een bedrag, dan ziet u dat eerst.</p>' : '') + '</section>';
     const lijst = vak.firstElementChild, ja = lijst.querySelector('[data-ab-ja]');
     if (ja) ja.addEventListener('click', async () => {
       ja.disabled = true; const klaar = [];

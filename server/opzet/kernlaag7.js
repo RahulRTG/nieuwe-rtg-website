@@ -157,6 +157,7 @@ Object.assign(kern, require('../kern/rtfos')({ db, save, bewerkCollectie, crypto
   // (een RTF-activiteit als afspraak in je eigen RTG-agenda). Zonder hem
   // meldt het koppelbord hem eerlijk als kapot, en dat is hij dan ook.
   agenda: kern.agenda,
+  ...require('./jongerenhaak')(kern, { accounts, leeftijdVan }),
   /* En de betaallaag, voor de online gift (kern/rtfos/gift-betalen.js). Die
      boekt langs pay.partnerIn -- de stichting heeft een wallet zoals een
      leverancier -- en bouwt zelf geen betaalweg. Ontbreekt pay, dan weigert die

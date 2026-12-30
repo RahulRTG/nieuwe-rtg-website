@@ -12,7 +12,9 @@ const lees = (id, deur, wat, gemeten) => ({
   toegang: { klasse: 'AUTHENTICATED', deur }, stand: 'NOT_APPLICABLE', nagekeken: wat, bewijs: { gemeten, op: OP }, afgetekend: AF });
 
 const ACHTTIEN = 'test/lus-achttien.test.js: de overgang via de echte routes, dubbele keuze, verkeerde mens, ouder en jongvolwassene vertrekken';
+const HULP = 'test/lus-achttien-hulp.test.js: vragen, weigeren, vrijgeven, journaal en overgang via de echte routes, elke stap twee keer';
 const VRIJWILLIGER = 'test/lus-vrijwilliger.test.js: aanmelden, besluit, uren, stoppen, verloop en wissen via de echte routes, elke stap twee keer';
+const JONG = 'test/lus-vrijwilliger-jong.test.js: vragen, toestemming, licht werk, intrekken en vervallen via de echte routes, elke stap twee keer';
 const OPVANG = 'test/lus-opvang.test.js: aanvragen, weigeren, toezeggen, terugnemen, afronden en verloop via de echte routes, elke stap twee keer';
 const GIFTPLAN = 'test/lus-giftplan.test.js: vastleggen, weigeren, stoppen en verloop via de echte routes, elk twee keer';
 const WINKEL = 'test/lus-foundationmeldingen.test.js: kopen, klaarleggen, annuleren en terugbetalen via de echte routes, elk twee keer, met het saldo erbij';
@@ -24,8 +26,14 @@ const CONTRACTEN = {
     waarom: 'Elke oproep maakt een nieuwe eenmalige link en sluit de vorige; een herhaald geheim uit een cache mag niet bestaan.',
     bewijs: { gemeten: ACHTTIEN, op: OP }, afgetekend: AF },
   'POST /api/rtf/eigen-ingang/bekijk': lees('foundation.ingang.bekijken', 'auth', 'achttien.bekijk telt alleen wat er staat; geen save()', ACHTTIEN),
+  'POST /api/foundation/school/kosten/betaler': stap('foundation.school.betaler', 'auth', 'code', 'test/lus-schoolkosten.test.js: stoppen, terugdraaien, vreemde en dubbele tik via de echte routes'),
+  'POST /api/rtf/eigen-ingang/hulp': stap('foundation.ingang.hulp', 'auth', 'kenmerk', HULP),
+  'POST /api/office/balie/ingang': lees('office.balie.ingang', 'balieAuth', 'achttien.hulp.rij leest de open vragen; geen save()', HULP),
+  'POST /api/office/balie/ingang/beslis': stap('office.balie.ingang.beslis', 'balieAuth', 'id', HULP),
   'POST /api/rtf/eigen-ingang/kies': stap('foundation.ingang.kiezen', 'auth', 'uitnodiging', ACHTTIEN),
   'POST /api/rtfos/vrijwilliger-mijn': lees('foundation.vrijwilliger.mijn', 'auth', 'aanmelding.mijn leest de eigen dossiers; geen save()', VRIJWILLIGER),
+  'POST /api/rtfos/vrijwilliger-ouder': lees('foundation.vrijwilliger.ouder', 'auth', 'ouder.overzicht leest de kinderen van dit account; geen save()', JONG),
+  'POST /api/rtfos/vrijwilliger-ouder/beslis': stap('foundation.vrijwilliger.ouder.beslis', 'auth', 'id', JONG),
   'POST /api/rtfos/vrijwilliger-mijn/aanmelden': stap('foundation.vrijwilliger.aanmelden', 'auth', 'stad', VRIJWILLIGER),
   'POST /api/rtfos/vrijwilliger-mijn/zet': stap('foundation.vrijwilliger.bijwerken', 'auth', 'id', VRIJWILLIGER),
   'POST /api/rtfos/vrijwilliger-mijn/uren': stap('foundation.vrijwilliger.uren', 'auth', 'id', VRIJWILLIGER),

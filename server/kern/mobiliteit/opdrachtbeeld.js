@@ -2,7 +2,7 @@
    volledige veiligheidsdetails. Boeking en dispatch blijven bij hun eigenaren. */
 'use strict';
 const { betaalBeeld } = require('./ritgeld');
-module.exports = ({ ontvangstBeeld, verlopen }) => {
+module.exports = ({ ontvangstBeeld, verlopen, kostenBeeld }) => {
   /* Wat de reiziger en de dispatcher zien. `vol` geeft de chauffeurs- en
      veiligheidsgegevens erbij; die horen niet in een lijstweergave. */
   function opdrachtBeeld(o, vol) {
@@ -17,7 +17,7 @@ module.exports = ({ ontvangstBeeld, verlopen }) => {
       km: o.km, minuten: o.minuten, prijs: o.prijs, tarief: o.tarief,
       status: o.status, gemaakt: o.gemaakt, stad: o.stad, notitie: o.notitie,
       annulering: o.annulering, afgerekend: o.afgerekend || null,
-      betaling: betaalBeeld(o), verlopen: o.verlopen ? o.verlopen.reden : (verlopen(o) ? 'geen-chauffeur' : null),
+      betaling: betaalBeeld(o), ritkosten: kostenBeeld ? kostenBeeld(o) : null, verlopen: o.verlopen ? o.verlopen.reden : (verlopen(o) ? 'geen-chauffeur' : null),
       // wat de chauffeur meldde en wat de reiziger bevestigde, naast elkaar (./ontvangst.js)
       ontvangst: ontvangstBeeld(o) };
     if (vol) { b.veiligheid = o.veiligheid; b.gebeurtenissen = o.gebeurtenissen || []; }

@@ -10,6 +10,7 @@ module.exports = (kern) => {
     broadcastSync, sseToSupplier, shiftSamenvatting, notifySupplier } = kern;
   const G = require('../../kern/geschikt');
   const ledenvoordeel = require('../../kern/ledenvoordeel');
+  const aanbetaling = require('../../kern/reservering/aanbetaling');
   const ConnectionPartner = require('../../kern/connection-partner');
 
   app.post('/api/supplier/settings', supplierAuth, (req, res) => {
@@ -17,6 +18,8 @@ module.exports = (kern) => {
     // Eerst keuren, dan pas iets zetten: een geweigerd voordeel verandert niets.
     const lv = req.body.ledenvoordeelPct == null ? null : ledenvoordeel.keur(req.body.ledenvoordeelPct);
     if (lv && lv.error) return res.status(400).json({ error: lv.error });
+    const vooraf = aanbetaling.keurInstelling(req.body.aanbetaling);
+    if (vooraf.error) return res.status(400).json({ error: vooraf.error });
     const st = req.supplier.settings = req.supplier.settings || { ordersOpen: true, reservationsOpen: true };
     const changed = [];
     if (typeof req.body.ordersOpen === 'boolean' && st.ordersOpen !== req.body.ordersOpen) { st.ordersOpen = req.body.ordersOpen; changed.push('bestellingen ' + (st.ordersOpen ? 'open' : 'dicht')); }
@@ -54,6 +57,10 @@ module.exports = (kern) => {
       st.ledenvoordeelPct = lv.pct;
       changed.push('het ledenvoordeel op ' + lv.pct + '%');
     }
+    /* Vooraf betalen voor een tafel: een bedrag per persoon, en aan tot de zaak het uitzet.
+       Zonder bedrag is er geen aanbetaling. Lopende tafels houden wat zij hadden. */
+    if (vooraf.centen != null && (st.aanbetalingCenten || 0) !== vooraf.centen) { st.aanbetalingCenten = vooraf.centen; changed.push('vooraf betalen op ' + aanbetaling.euro(vooraf.centen) + ' per persoon'); }
+    if (vooraf.aan != null && !st.aanbetalingUit !== vooraf.aan) { st.aanbetalingUit = !vooraf.aan; changed.push('vooraf betalen ' + (vooraf.aan ? 'aan' : 'uit')); }
     // boekhouding: het land bepaalt de tarieven en regels, het uurloon de personeelskosten
     if (typeof req.body.land === 'string' && LANDEN[req.body.land] && st.land !== req.body.land) {
       st.land = req.body.land;

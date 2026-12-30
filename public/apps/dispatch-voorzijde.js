@@ -109,7 +109,7 @@
       werk.zegAf(lop, o, zaakCode);
     }
     werk.geld(r.body.geld || []);
-    werk.rekening();
+    werk.rekening(); werk.kosten(r.body.lopend, r.body.kosten || []);
 
     // de vloot: de stand staat in woorden naast de wagen, niet alleen als kleur
     const vl = $('#lijstVloot'); leeg(vl);

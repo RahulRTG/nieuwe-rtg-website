@@ -10,6 +10,7 @@ module.exports = ({ gift, ruil, winkel, aanmelding }) => ({
   },
   uitvoer: (key, codenaam) => ({
     vrijwilligerswerk: key ? aanmelding.mijn(key).dossiers || [] : [],
+    toestemmingVrijwilligerswerk: key ? aanmelding.ouder.overzicht(key).kinderen : [],
     maandgift: codenaam ? gift.maand.mijn(codenaam) : null,
     meerjarigeGiften: codenaam ? gift.plan.uitvoer(codenaam) : [],
     machtigingen: codenaam ? gift.machtiging.mijn(codenaam).machtigingen : [],

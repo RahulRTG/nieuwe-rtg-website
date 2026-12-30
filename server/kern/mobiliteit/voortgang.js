@@ -19,6 +19,8 @@
 const { magNaar, GEBEURTENIS, EIND, KETEN, UITZONDERINGEN, VOLGENDE } = require('./keten');
 const { VOORBIJ, wisRitpunten } = require('./ritpunten');
 
+const huisklok = require('../../lib/klok');
+const { annuleerCenten, noShow, euro, klok } = require('./ritafspraak');
 const GEBEURTENIS_MAX = 60;        // per opdracht; genoeg voor een lange rit met stops
 
 module.exports = (ctx) => {
@@ -55,6 +57,10 @@ module.exports = (ctx) => {
     const afrekening = status === 'afgerekend' ? ctx.afrekenStand(o, door, extra) : null;
     if (afrekening && afrekening.error) return afrekening;
 
+    // niet gekomen kost alleen iets als het zo is afgesproken en de chauffeur echt wachtte
+    const kost = status === 'no-show' ? noShow(o, huisklok.nu()) : { centen: 0 };
+    if (kost.wachtTot) return { status: 409, code: 'NOG_WACHTEN', error: 'Wacht nog tot ' + klok(kost.wachtTot) + '. Daarna kunt u melden dat de reiziger niet kwam.' };
+
     const vorige = o.status;
     o.status = status;
     o[status + 'At'] = nu();
@@ -73,9 +79,10 @@ module.exports = (ctx) => {
     save();
 
     // de reiziger hoort het, in gewone taal en nooit als kale statusnaam
-    ctx.reizigerHoort(o, status, extra.bericht || (afrekening && afrekening.bericht));
+    if (!kost.centen) ctx.reizigerHoort(o, status, extra.bericht || (afrekening && afrekening.bericht));
     if (o.reiziger) sseToCustomer(o.reiziger, 'sync', { scope: 'mobiliteit' });
     sseToOffice('sync', { scope: 'mobiliteit' });
+    ctx.ritKostenZet(o, 'noshow', kost.centen);
     return { ok: true, van: vorige, opdracht: opdrachtBeeld(o, true) };
   }
 
@@ -97,29 +104,24 @@ module.exports = (ctx) => {
     return { ok: true, positie: o.positie };
   }
 
-  /* Annuleren, met de voorwaarde die BIJ DE BOEKING is vastgelegd en niet met
-     de voorwaarde van vandaag. Wie na de gratis termijn annuleert betaalt een
-     deel; wie annuleert voordat er een chauffeur op weg was, betaalt niets --
-     er is dan ook niemand die iets is misgelopen. */
+  /* Annuleren, met de afspraak die BIJ DE BOEKING is vastgelegd en niet met de
+     instelling van vandaag (./ritafspraak.js). Alleen de reiziger kan kosten maken; de
+     werkgever, de vervoerder en het systeem nooit. */
   function opdrachtAnnuleer(ref, door, reden) {
     const o = opdrachtMet(ref);
     if (!o) return { status: 404, error: 'Opdracht niet gevonden.' };
     const check = magNaar(o.status, 'geannuleerd');
     if (!check.mag) return { status: 409, error: check.reden, van: o.status };
-    const v = o.annulering || { gratisTotMin: 5, kostenDeel: 0 };
-    const minutenSinds = (Date.now() - new Date(o.geaccepteerdAt || o.gemaakt).getTime()) / 60000;
-    const naToewijzing = ['geaccepteerd', 'onderweg', 'aangekomen'].includes(o.status);
-    const kosten = (naToewijzing && minutenSinds > v.gratisTotMin)
-      ? Math.round(o.prijs * (v.kostenDeel || 0)) : 0;
+    const kosten = door === 'lid' ? annuleerCenten(o, huisklok.nu()) : 0;
     o.annuleerKosten = kosten;
     const zaak = o.vervoerder;
     const r = opdrachtNaar(ref, 'geannuleerd', door, { reden });
     if (r.error) return r;
     // de vervoerder die hem had, hoort het; wie zelf afzegde weet het al
     if (zaak && door !== 'vervoerder') ctx.vervoerderHoort(zaak, 'Rit geannuleerd', o.ref + ' (' + ctx.ritRoute(o) + ') gaat niet door. U hoeft niet te rijden.');
-    return Object.assign(r, { kosten, kostenUitleg: kosten
-      ? 'Er was al een chauffeur onderweg; ' + Math.round((v.kostenDeel || 0) * 100) + '% annuleringskosten. RTG schrijft hiervoor niets af; de vervoerder kan ze zelf met u verrekenen.'
-      : 'Geen annuleringskosten.' });
+    ctx.ritKostenZet(o, 'annuleren', kosten);
+    return Object.assign(r, { opdracht: opdrachtBeeld(o, true), kosten, kostenUitleg: kosten
+      ? 'Geannuleerd. Te laat annuleren kost ' + euro(kosten) + ', zoals bij het boeken getoond.' : 'Geen annuleringskosten.' });
   }
 
   // wat mag er nu, gezien de status? voedt de knoppen in dispatch en de app

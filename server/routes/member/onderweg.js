@@ -102,8 +102,8 @@ module.exports = (kern) => {
   });
 
   app.post('/api/ride/request', auth, (req, res) => {
-    const r = vraagRitVoor(req.session, req.body);
-    if (r.error) return res.status(r.status).json({ error: r.error });
+    const r = vraagRitVoor(req.session, req.body, { vraagtAkkoord: true });
+    if (r.error) { const { status, ...uit } = r; return res.status(status).json(uit); }
     /* DE APPBRUG: dezelfde aanvraag wordt ook een vervoersOPDRACHT, zodat de
        vervoerder hem op zijn dispatchbord ziet in plaats van alleen als
        melding (kern/mobiliteit/appbrug.js, en het besluit erachter staat in

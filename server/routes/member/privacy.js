@@ -19,6 +19,7 @@ module.exports = (kern, aanvraagPrivacy) => {
     foundationVan: (key, codenaam) => kern.rtf.uitvoerVan(key, codenaam),
     zaakpost: require('../../kern/marketing/aanmelding')({ db, save }), codenaamVan: liveCodename,
     zaaknaamVan: (code) => { const z = findSupplier(code); return z ? z.name : null; },
+    maatregelenVan: (key) => (kern.gedragsmaatregel ? kern.gedragsmaatregel.vanLid(key) : []),
     zakelijkeAankopenVan, klachtBeeld: require('../../kern/ledenbalie-klacht').klachtBeeld,
     mallBestellingenVan: (key) => kern.mall.winkelOrders.vanKoper(key),
     prijsmeldingen: require('../../kern/commercie/prijsmelding').maakPrijsmeldingen({ db, save }) });

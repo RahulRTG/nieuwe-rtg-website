@@ -58,6 +58,20 @@ module.exports = function hangHulplaagOp(kern, hulp) {
     }
   }));
 
+  /* Wat een medewerker na een gegronde melding met een lid kan doen (kern/moderatie-maatregel.js).
+     Beëindigen loopt over de opzegweg die er al was, met bevestiging en al; een pas zonder
+     afspraak gaat langs de bestaande weg van het kantoor naar gast. */
+  const accountId = key => Number(String(key).replace(/^user-/, ''));
+  kern.gedragsmaatregel = require('../kern/moderatie-maatregel')({ db, save, notify: (k, m) => kern.notify(k, m),
+    pasVan: key => (accounts.getUserById(accountId(key)) || {}).tier || 'guest',
+    audit: (wie, wat) => kern.afdelingen && kern.afdelingen.audit(wie, wat),
+    opzeggen: async (key, { door, reden }) => {
+      const id = accountId(key), { lidAbonnement, naarGast } = kern.aanmeldingen, u = accounts.getUserById(id);
+      if (!u || u.tier === 'guest') return { ok: true }; // het lid zei zelf al op
+      const v = lidAbonnement.opzegVoorbeeld(id);
+      return v.status === 404 ? naarGast.kantoor(id, door, reden) : v.error ? v : naarGast.lidEinde(id, v);
+    } });
+
   /* RTG Service (kern/service/): de gedeelde envelop over de vier hulplijnen
      die dit huis al had -- de AI van de RTG Pass, de menselijke concierge, de
      balie hierboven en RTG Bijstand. Die vier blijven bepalen wat iets

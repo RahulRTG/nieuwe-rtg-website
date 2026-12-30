@@ -79,6 +79,8 @@ module.exports = (kern) => {
         // waarom een medewerker zijn aanvraag doorzette (kern/ervaring/tafeluitzondering.js)
         if (r.annuleerReden) r.annuleerReden = OP_VERZOEK; // waarom de zaak afzegde (kern/ervaring/tafel-einde.js)
         if (r.doorgezet) r.doorgezet = { ...r.doorgezet, reden: OP_VERZOEK };
+        // wie er betaalde; een teruggave die nog open staat kan dan niet meer (kern/ervaring/tafel-geldterug.js)
+        if (r.aanbetaling) { delete r.aanbetaling.codenaam; delete r.aanbetaling.poging; }
         // bij een aankomst schrijft de motor de zone in de notitie; de wensen zelf meldt horeca hieronder
         meld(r, r.arrivalId ? zorg : stond, 'de tafel van ' + r.datum + ' om ' + r.tijd);
         r.customerKey = null;

@@ -91,6 +91,8 @@ module.exports = (ctx) => {
       return { status: 403, error: 'De module "volunteer_management" staat uit voor ' + naar.naam + '.' };
     }
     if (v.status !== 'actief') return { status: 400, error: v.naam + ' staat op "' + v.status + '".' };
+    if (ctx.leeftijd.onbevestigd(v)) return ctx.leeftijd.eerstBevestigen(v);
+    if (ctx.leeftijd.isJongere(v)) return { status: 403, error: 'Uitlenen naar een andere stad kan vanaf 18 jaar. De ouder gaf toestemming voor deze stad.' };
     const van = schoon(b.van, 10), tot = schoon(b.tot, 10);
     if (!tot || Number.isNaN(Date.parse(tot))) {
       return { status: 400, error: 'Tot wanneer loopt deze uitleen? Zonder einddatum is het een overplaatsing met een ander woord.' };

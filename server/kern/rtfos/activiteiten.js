@@ -52,7 +52,7 @@ module.exports = (ctx, eigen) => {
     soort: a.soort, wanneer: a.wanneer, tijd: a.tijd, locatie: a.locatie, status: a.status,
     capaciteit: a.capaciteit, ingeschreven: ingeschreven(a).length, wachtlijst: wachtlijst(a).length,
     aanwezig: aanwezig(a).length, jeugd: JEUGD.includes(a.soort),
-    begeleiders: (a.begeleiders || []).length, veiligheidsplan: a.veiligheidsplan || null,
+    begeleiders: (a.begeleiders || []).length, vanaf16: !!a.vanaf16, kanVanaf16: ctx.leeftijd.kanVanaf16(a), veiligheidsplan: a.veiligheidsplan || null,
     kosten: euro(a.kostenCenten), sponsors: a.sponsors || [],
     evaluatie: a.evaluatie || null,
     inschrijvingen: (a.inschrijvingen || []).map(i => ({ id: i.id, codenaam: i.codenaam,

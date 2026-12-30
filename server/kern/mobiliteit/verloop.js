@@ -64,8 +64,8 @@ module.exports = (ctx) => {
           : 'Wij vonden geen chauffeur voor uw rit van ' + waar + '. U betaalt niets. U kunt hem opnieuw aanvragen, of een andere tijd kiezen.' });
       if (zaak) ctx.vervoerderHoort(zaak, 'Rit vervallen', o.ref + ' (' + waar + ') is niet op tijd aangenomen en staat niet meer open.');
     }
-    return { verlopen: klaar.length };
+    return { verlopen: klaar.length, kosten: ctx.ritKostenRonde() };
   }
-  return { ritVerlopen, ritVerloopRonde, ritVerloopNodig: () => rijen().length > 0 };
+  return { ritVerlopen, ritVerloopRonde, ritVerloopNodig: () => rijen().length > 0 || ctx.ritKostenNodig() };
 };
 module.exports.verloopMoment = verloopMoment;

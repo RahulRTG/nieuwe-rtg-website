@@ -86,6 +86,7 @@ module.exports = (ctx) => {
     const vers = verseKijkers(k), nieuw = !vers.includes(key);
     for (const x of Object.keys(k.kijkers)) if (!vers.includes(x)) delete k.kijkers[x];
     k.kijkers[key] = nu();
+    require('./zelfannuleren').gebruikt(k, key, nu());   // een gebruikt kaartje gaat niet meer terug
     k.boom = k.boom || {};
     herstelBoom(k);                                  // wezen van vertrokken kijkers eerst herstellen
     if (nieuw || !k.boom[key]) koppel(k, key);       // hang deze kijker in de boom en laat zijn ouder aanbieden

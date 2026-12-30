@@ -26,9 +26,13 @@ app.post('/api/supplier/pos/checkout', supplierAuth, async (req, res) => {
   if (!open.length) return { status: 404, error: 'Geen open rekening voor deze kamer of tafel.' };
   let total = 0;
   for (const s of open) total += s.total;
+  // wat de gast vooraf voor deze tafel betaalde gaat eraf (kern/ervaring/tafel-verrekenen.js)
+  const geld = kern.reserveringUitzondering.geld;
+  const vooraf = geld.pakTegoed(req.supplier.code, open[0].method === 'tafel' ? room : null, Math.round(total * 100));
+  const restCenten = Math.round(total * 100) - vooraf.centen;
   // eerst het geld (bij RTG Pay via de betaalcode), dan pas de lasten sluiten
   let betaler = null, betaaldienstKosten = 0;
-  if (method === 'rtgpay') {
+  if (method === 'rtgpay' && restCenten > 0) {
     /* TWEE DRAGERS, EEN INNING (kern/pay/kasinnen.js). Hier stond `pay.kasInt`
        rechtstreeks, en daarmee nam deze ingang alleen de code van zes tekens:
        wie zijn QR ophield -- sinds RTG Link een ondertekende verwijzing -- kon
@@ -36,10 +40,10 @@ app.post('/api/supplier/pos/checkout', supplierAuth, async (req, res) => {
        wel kon. Dat is geen besluit maar een halve verhuizing. */
     const p = await kern.kasInnen({
       supplierCode: req.supplier.code, supplierNaam: req.supplier.name,
-      code: req.body.payCode, centen: Math.round(total * 100),
+      code: req.body.payCode, centen: restCenten,
       oms: 'Check-out ' + room + ', ' + req.supplier.name, idem: req.body.idem
     });
-    if (p.error) return { status: p.status || 400, error: p.error };
+    if (p.error) { vooraf.los(); return { status: p.status || 400, error: p.error }; }
     betaler = p.van;
     // de kosten van de betaaldienst, per transactie DIRECT verrekend met de zaak
     betaaldienstKosten = p.kosten || 0;
@@ -54,7 +58,10 @@ app.post('/api/supplier/pos/checkout', supplierAuth, async (req, res) => {
     betaaldienstKosten: betaaldienstKosten || null,
     at: require('../../../lib/klok').datum().toISOString()
   };
-  db.data.posSales[req.supplier.code] = require('../../../kern/kassa/bonlade').bonErbij(list, sale);
+  const delen = geld.bonDelen(sale, vooraf.centen, crypto.randomBytes(4).toString('hex'), pickupCode());
+  db.data.posSales[req.supplier.code] = require('../../../kern/kassa/bonlade').bonErbij(list, delen[0]);
+  if (delen[1]) db.data.posSales[req.supplier.code] = require('../../../kern/kassa/bonlade').bonErbij(db.data.posSales[req.supplier.code], delen[1]);
+  await vooraf.boek();
   // na het uitchecken staat de kamer automatisch op "vuil" voor housekeeping
   const rm = (req.supplier.rooms || []).find(r => r.name === room);
   if (rm) rm.hk = { status: 'vuil', by: 'Systeem (check-out)', at: require('../../../lib/klok').datum().toISOString() };
@@ -62,7 +69,7 @@ app.post('/api/supplier/pos/checkout', supplierAuth, async (req, res) => {
   const tf = (req.supplier.tables || []).find(t => t.name === room);
   if (tf) tf.status = 'vrij';
   save();
-  logActivity(req.supplier.code, req.actor, 'checkte ' + room + ' uit: € ' + total + ' (' + method + ')');
+  logActivity(req.supplier.code, req.actor, 'checkte ' + room + ' uit: € ' + total + ' (' + method + ')' + (vooraf.centen ? ', waarvan ' + vooraf.centen / 100 + ' vooraf betaald' : ''));
   sseToSupplier(req.supplier.code, 'sync', { scope: 'pos' });
   /* Splitsen vanaf de rekening: de betaler rekent het geheel af met RTG Pay
      en de tafelgenoten krijgen meteen een Klompje voor hun deel, uit naam
@@ -72,13 +79,13 @@ app.post('/api/supplier/pos/checkout', supplierAuth, async (req, res) => {
   const splitsMet = Array.isArray(req.body.splitsMet) ? req.body.splitsMet.filter(x => typeof x === 'string' && x.trim()).slice(0, 10) : [];
   if (betaler && splitsMet.length) {
     const v = await pay.verzoekMaak({
-      van: betaler, aan: splitsMet, totaalCenten: Math.round(total * 100),
+      van: betaler, aan: splitsMet, totaalCenten: restCenten,
       oms: 'Rekening ' + room + ', ' + req.supplier.name, splitsMetMij: true
     });
     if (v.error) splitsFout = v.error;
     else gesplitst = { vrienden: splitsMet.length, perPersoon: v.perPersoon };
   }
-  return { ok: true, sale, betaler, gesplitst, splitsFout };
+  return { ok: true, sale, betaler, gesplitst, splitsFout, ...(vooraf.centen ? { voorafCenten: vooraf.centen, restCenten } : {}) };
  });
  if (antwoord && antwoord.error) return res.status(antwoord.status || 400).json({ error: antwoord.error });
  res.json(antwoord);

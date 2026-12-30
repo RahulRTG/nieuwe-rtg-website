@@ -184,6 +184,25 @@ doet deze laag met opzet niet. En een vers lid zonder twee opeenvolgende
 onderdelen ziet nog steeds alleen de lege stand: er is dan niets om door te
 rekenen, en een knop zonder werk zou schijn zijn.
 
+## 5b. Wat annuleren of niet komen kost (besluit van de eigenaar, 30 december 2026)
+
+De vervoerder stelt een annuleringsbedrag, een no-showbedrag en een termijn in. De
+reiziger ziet dat voor hij boekt en stemt ermee in. De afspraak wordt op de rit
+bewaard (`ritAfspraak`), dus een latere wijziging geldt alleen voor nieuwe ritten.
+
+- **Alleen bij te laat annuleren of niet komen door de reiziger.** Nooit als de
+  vervoerder afzegt of te laat is, en nooit in de eerste vijf minuten na aannemen.
+- **Geen akkoord, geen kosten.** Een rit via een hele reis, de telefoon, de
+  bedrijfspendel of de assistent kent geen akkoord en kost dus niets.
+- **Zorg- en schoolritten kosten hier nooit iets.** Dat is een voorzichtige keuze tot
+  de eigenaar anders besluit.
+- **Het geld** gaat van wat al betaald is, of de reiziger betaalt het zelf via RTG
+  Pay, of het staat als regel op de zakelijke maandfactuur. RTG schrijft niets
+  vanzelf af. De vervoerder kan het laten vervallen; bezwaar loopt via de klachtweg.
+
+De regels staan in `kern/mobiliteit/ritafspraak.js`, het bewijs in
+`test/rit-kosten.test.js`.
+
 ## 6. Wat er niet is, met de reden
 
 - **Twee van de zes bronnen leveren geen plek**, en dat blijft zo tot het

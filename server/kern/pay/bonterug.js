@@ -14,16 +14,17 @@
    kunnen samen nooit twee keer terugbetalen. */
 'use strict';
 
-async function bonTerug(pay, item, oms) {
+/* `inhouden` is wat de zaak volgens een vooraf getoonde afspraak houdt (kosten van een rit). */
+async function bonTerug(pay, item, oms, inhouden) {
   if (item.payBetaaldCenten == null) return { ok: true, overgeslagen: true };
   if (!pay || !pay.terugZaak) return { ok: true, overgeslagen: true };
   const r = await pay.terugZaak({
     codenaam: item.customerCodename, supplierCode: item.supplierCode,
-    centen: item.payBetaaldCenten, bijlageCenten: item.payBijgelegdCenten || 0,
+    centen: item.payBetaaldCenten - (inhouden || 0), bijlageCenten: item.payBijgelegdCenten || 0,
     oms, ref: item.ref, idem: 'terug:' + item.ref
   });
   if (r.error) return r;
-  const lidCenten = item.payBetaaldCenten;
+  const lidCenten = item.payBetaaldCenten == null ? 0 : item.payBetaaldCenten - (inhouden || 0);
   item.payTerugCenten = r.terugCenten;
   item.payBetaaldCenten = null;   // een bon gaat maar een keer retour
   item.payBijgelegdCenten = null;

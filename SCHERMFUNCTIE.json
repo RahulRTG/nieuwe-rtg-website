@@ -3,19 +3,17 @@
   "uitleg": "Feiten per scherm (paden, domeinen, rol, wereld, inkomende links, alias) en de paren schermen die dezelfde API-paden raken. Het oordeel over die paren staat in SCHERMEIGENAAR.json; dit register stelt niets vast behalve wat er gemeten is.",
   "stempel": {
     "op": "2026-12-30",
-    "commit": "28cda87bd"
+    "commit": "1ddfd4e28"
   },
   "bronnen": {
     "schermroutes": {
       "op": "2026-12-30",
-      "commit": "28cda87bd",
+      "commit": "1ddfd4e28",
       "invoer": {
         "meting": "invoerspoor",
         "versie": 1,
-        "boomVuil": true,
-        "ongecommitteInvoer": [
-          "public/shared/interface/world-widget-surfaces/01.js"
-        ],
+        "boomVuil": false,
+        "ongecommitteInvoer": [],
         "bestanden": [
           "ROUTEBRON.json",
           "public/apps/access/meaning.js",
@@ -374,7 +372,9 @@
           "public/apps/foundation/school-extra.js",
           "public/apps/foundation/school-hulplijn.js",
           "public/apps/foundation/school-lessen.js",
+          "public/apps/foundation/school-oefenbedrijf.js",
           "public/apps/foundation/school-oefenen.js",
+          "public/apps/foundation/school-oefenzaak.js",
           "public/apps/foundation/school-opdrachten.js",
           "public/apps/foundation/school-portaal.js",
           "public/apps/foundation/school-reactie.js",
@@ -1179,6 +1179,8 @@
           "public/apps/schoolpartner/mail.js",
           "public/apps/schoolpartner/meelezen.js",
           "public/apps/schoolpartner/mijnhr.js",
+          "public/apps/schoolpartner/oefenbedrijf.js",
+          "public/apps/schoolpartner/oefenzaak.js",
           "public/apps/schoolpartner/omroep.js",
           "public/apps/schoolpartner/opdrachten.js",
           "public/apps/schoolpartner/opdrachtreacties.js",

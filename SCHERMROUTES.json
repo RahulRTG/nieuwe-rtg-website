@@ -3,14 +3,12 @@
  "uitleg": "Welk bestand in public/ noemt welk API-pad. Gelezen met de lexer (dus zonder commentaar) zodat ook de bundeldelen meetellen, die niet parsen. De bewering per vondst is \"dit bestand noemt dit pad\" -- niet \"roept het aan\".",
  "stempel": {
   "op": "2026-12-30",
-  "commit": "28cda87bd",
+  "commit": "1ddfd4e28",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
-   "boomVuil": true,
-   "ongecommitteInvoer": [
-    "public/shared/interface/world-widget-surfaces/01.js"
-   ],
+   "boomVuil": false,
+   "ongecommitteInvoer": [],
    "bestanden": [
     "ROUTEBRON.json",
     "public/apps/access/meaning.js",
@@ -369,7 +367,9 @@
     "public/apps/foundation/school-extra.js",
     "public/apps/foundation/school-hulplijn.js",
     "public/apps/foundation/school-lessen.js",
+    "public/apps/foundation/school-oefenbedrijf.js",
     "public/apps/foundation/school-oefenen.js",
+    "public/apps/foundation/school-oefenzaak.js",
     "public/apps/foundation/school-opdrachten.js",
     "public/apps/foundation/school-portaal.js",
     "public/apps/foundation/school-reactie.js",
@@ -1174,6 +1174,8 @@
     "public/apps/schoolpartner/mail.js",
     "public/apps/schoolpartner/meelezen.js",
     "public/apps/schoolpartner/mijnhr.js",
+    "public/apps/schoolpartner/oefenbedrijf.js",
+    "public/apps/schoolpartner/oefenzaak.js",
     "public/apps/schoolpartner/omroep.js",
     "public/apps/schoolpartner/opdrachten.js",
     "public/apps/schoolpartner/opdrachtreacties.js",
@@ -2405,8 +2407,8 @@
  "gemetenTegen": {
   "register": "ROUTEBRON.json",
   "stempel": {
-   "op": "2026-12-30T00:12:19.797Z",
-   "commit": "e1dde7a9d",
+   "op": "2026-12-30T00:25:24.443Z",
+   "commit": "938b3d3d5",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,

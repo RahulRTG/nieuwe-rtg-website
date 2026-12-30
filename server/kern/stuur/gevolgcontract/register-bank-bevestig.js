@@ -11,15 +11,16 @@ const BANK_BEVESTIG = Object.freeze({
     capability: '/api/office/bank/handtekening/bevestig',
     handeling: 'TWEEDE_HANDTEKENING_ZETTEN',
     classificatie: 'intern',
-    streefstand: 'de aangevraagde geldhandeling is uitgevoerd door een ANDERE mens dan wie hem ' +
+    streefstand: 'de aangevraagde handeling is uitgevoerd door een ANDERE mens dan wie hem ' +
       'aanvroeg, en de openstaande aanvraag bestaat niet meer',
-    /* DE WERKWOORDEN GELDEN VOOR ALLE VIER gedelegeerde handelingen -- anders is de
+    /* DE WERKWOORDEN GELDEN VOOR ALLE gedelegeerde handelingen -- anders is de
        lijst onwaar zodra een andere wordt bevestigd. Nagelezen (11 oktober 2026): de
        incassoronde en de reisteruggave boeken via boekAsync, de afstemming zet een
-       betaalopdracht op uitgevoerd of boekt hem terug, en bank.rood zet een limiet. Geen
+       betaalopdracht op uitgevoerd of boekt hem terug, en bank.rood zet een limiet. De twee
+       stadshandelingen (30 december 2026) schrijven alleen in het stadsweefsel. Geen
        ervan bericht iemand of laadt code van buiten; het `seintje` van kern/pay na een
        teruggave is een SSE-signaal aan de eigen app van het lid en geen bericht. Een
-       VIJFDE handeling laat de uitkomsttoets zakken. */
+       ACHTSTE handeling laat de uitkomsttoets zakken. */
     veroorzaakt: ['GELD_BEWEGEN', 'SCHRIJVEN_ANDERMANS'],
     nooit: ['EXTERN_BEREIKEN', 'DERDENCODE_UITVOEREN', 'ONVERTROUWDE_BYTES'],
     voorwaarden: [
@@ -34,10 +35,11 @@ const BANK_BEVESTIG = Object.freeze({
         reden: 'b.splice(i, 1); save() in bevestig(). NIET gemeten: de proef komt hier niet, ' +
           'want de tweede mens kan geen script zijn' },
       { soort: 'afgeleid', graad: 'vermoed',
-        wat: 'de aangevraagde geldhandeling wordt uitgevoerd, met het lijf dat bij de AANVRAAG is bevroren',
-        uitkomsten: ['bank.afstemming', 'bank.incasso', 'bank.rood', 'connect.afrekening', 'reisbureau.teruggave'],
-        reden: 'uitvoerders.get(a.actie) -- een gesloten set van vijf geregistreerde handelingen ' +
-          '(routes/kantoren/bank-tweedehand.js, bank-afstemming.js, connect.js en reisteruggave.js). Wat elk ' +
+        wat: 'de aangevraagde handeling (geld, of een opdracht in de stad) wordt uitgevoerd, met het lijf dat bij de AANVRAAG is bevroren',
+        uitkomsten: ['bank.afstemming', 'bank.incasso', 'bank.rood', 'connect.afrekening', 'reisbureau.teruggave',
+          'stad.energie', 'stad.onderhoud'],
+        reden: 'uitvoerders.get(a.actie) -- een gesloten set van zeven geregistreerde handelingen ' +
+          '(routes/kantoren/bank-tweedehand.js, bank-afstemming.js, connect.js, reisteruggave.js en weefsel-vierogen.js). Wat elk ' +
           'daarvan veroorzaakt, staat in HUN contract en niet in dit; deze route bezit dat gevolg niet' },
       { soort: 'afgeleid', graad: 'vermoed',
         wat: 'er komt een auditregel bij op naam van de bevestiger, met de aanvrager erin',

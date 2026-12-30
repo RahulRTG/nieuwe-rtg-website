@@ -386,7 +386,14 @@
     /* Vanuit de schoolbibliotheek kom je binnen op een les; de server bepaalt of
        die bij je leeftijd hoort. */
     var gevraagd = new URLSearchParams(location.search).get('doel');
-    if (gevraagd) toonLes(gevraagd);
+    if (gevraagd) {
+      /* Je kwam voor deze les, dus staat hij boven wat er vandaag klaarstaat. Dat
+         werk komt later binnen; stond het erboven, dan schoof de knop Oefenen
+         onder je vinger weg en ging je tik verloren. */
+      var vandaag = document.getElementById('dagLijst').closest('.kaart');
+      ['lesKaart', 'oefenKaart'].forEach(function (id) { vandaag.parentNode.insertBefore(document.getElementById(id), vandaag); });
+      toonLes(gevraagd);
+    }
     if (window.RTGSchoolMeer) RTGSchoolMeer.start();
   }
 

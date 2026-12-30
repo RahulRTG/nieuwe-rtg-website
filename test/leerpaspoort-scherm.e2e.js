@@ -325,3 +325,38 @@ test('7. van de schoolbibliotheek naar de les: lezen, bewaren en oefenen',
       assert.deepEqual(fouten, [], 'geen JS-fouten: ' + fouten.join(' | '));
     } finally { await ctx.close(); }
   });
+
+/* DE LES MAG NIET VERSPRINGEN ONDER JE VINGER. "Vandaag" en "Wat komt er terug"
+   komen los van de les binnen en stonden erboven: kwam hun antwoord terwijl je op
+   Oefenen drukte, dan schoof de knop weg en ging je tik verloren. Hier houdt de
+   toets die twee antwoorden vast tussen indrukken en loslaten. */
+test('8. laat werk boven de les schuift de knop Oefenen niet onder je vinger weg',
+  { skip: OVERSLAAN }, async () => {
+    const { ctx, page, fouten } = await openAls(MILAN);
+    try {
+      let laat; const wacht = new Promise(r => { laat = r; });
+      const binnen = [];
+      for (const deel of ['dag', 'herhalen']) await page.route('**/leerling/' + deel, async r => {
+        const antwoord = await r.fetch(); await wacht; await r.fulfill({ response: antwoord }); binnen.push(deel);
+      });
+      await page.goto(base + '/apps/foundation/leerpaspoort.html?doel=rekenen.g7.breuken-rekenen', { waitUntil: 'domcontentloaded' });
+      await wachtOpZichtbaar(page, '#lesOefen');
+      await wachtOpVloeiend(page);
+      await page.locator('#lesOefen').evaluate(b => b.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      const plek = () => page.evaluate(() => Math.round(document.getElementById('lesKaart').getBoundingClientRect().top + scrollY));
+      const voor = await plek(), vak = await page.locator('#lesOefen').boundingBox();
+      const oefen = page.waitForResponse(r => r.url().includes('/leerling/oefen'));
+      oefen.catch(() => {});
+      await page.mouse.move(vak.x + vak.width / 2, vak.y + vak.height / 2);
+      await page.mouse.down();
+      laat();
+      await wachtTot(page, () => !/Laden/.test(document.getElementById('dagLijst').textContent), null, { wat: 'de dag is binnen' });
+      await wachtOpVloeiend(page);
+      await page.mouse.up();
+      assert.deepEqual([...new Set(binnen)].sort(), ['dag', 'herhalen']);
+      assert.equal(await plek(), voor, 'de les staat nog op dezelfde plek');
+      assert.equal((await oefen).status(), 200, 'de tik komt aan');
+      await wachtOpZichtbaar(page, '#oefenKaart');
+      assert.deepEqual(fouten, [], 'geen JS-fouten: ' + fouten.join(' | '));
+    } finally { await ctx.close(); }
+  });

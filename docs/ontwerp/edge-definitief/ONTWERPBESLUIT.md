@@ -180,3 +180,49 @@ onderscheid; actieve navigatie heeft naast kleur ook een onderstreping.
 `test/edge-dichtheid.e2e.js` meet de kolommen, overloop, klikdoelen, vergroten,
 widgetselectie, invoerbehoud, lokale voorkeur en RTL op desktop en mobiel, met
 opgeslagen testgegevens. De kleurthema- en functionele ketenproeven blijven gelden.
+
+## Leidende verfijning — werkpanelen en rustige bediening
+
+De gebruiker keurde daarna [deze verfijnde referentie](atelier-verfijnd-referentie.png)
+goed met “Maak het precies zo”. Deze vervangt de eerdere gelijkkleurige widgets
+als compositie: twee comfortabele kolommen, lichte agenda/notities, donkere of
+themagebonden ondersteunende panelen, een compact optiemenu per widget, één
+werkruimtebewaaractie in de kop en een compacte werkbladkeuze. Dichtheid verandert
+ruimte en zo nodig het kolomaantal, maar compact dwingt niet meer drie kolommen af.
+
+Rahul krijgt een rustige introductie met een werkende contextknop. De tekst noemt
+wat de huidige eigenaar kan delen: appnamen en toelichting. De referentie bevat
+voorbeeldgegevens; geen reis, bestand of autonome voorbereiding wordt verzonnen.
+Licht en donker volgen dezelfde compositie als bordeaux.
+
+Het [migratieplan](SCHERMMIGRATIE.md) en de [route-inventaris](SCHERMMIGRATIE.csv)
+leggen de vervolgstappen voor alle normale schermen vast, met toetsbare grenzen.
+
+[Browserbeeld van de uitvoering](atelier-uitvoering-bordeaux.png): 1600 × 1000,
+bordeaux/compact, met opgeslagen agenda- en notitiegegevens van een testaccount.
+Reisboek en Bestanden tonen hun echte beschikbaarheids-/leegtoestand. Dit is een
+uitvoeringsbeeld, geen overgenomen mockup; het illustreert ook de inhoudelijke
+afwijkingen van de referentie.
+
+## Mobiele verfijningsronde — permanente navigatie
+
+Op verzoek van de gebruiker blijven Werelden, Widgets en Rahul & contacten
+permanent bereikbaar onderaan. Elke ingang heeft een lijnicoon én een tekstlabel.
+De hoofdheader bevat alleen inklappen, RTG Edge en het menu met drie puntjes.
+Schermstand, kleurthema, informatiedichtheid en indeling bewaren staan in dat menu;
+de eerder beschreven bewaaractie in de kop verhuist hiermee naar het menu.
+
+Compact herschikt de agenda: datum bovenaan, het tijdstip dominant, afspraakgegevens
+ernaast, weekkeuze en openen op één rij. Op mobiel worden panelen niet opgerekt om
+de hoogte van een andere widget te volgen. De Edge-widgets gebruiken hier een
+expliciet centraal 8px-hoektoken; gewone schermpanelen houden hun bestaande norm.
+Champagneaccenten blijven subtiel en tekstlabels dragen de betekenis.
+
+De browserproef bewaakt de compacte header, aantoonbaar lagere agendahoogte,
+blijvend bereikbare ondernavigatie bij kleinere schermhoogte, menu/Escape/focus en
+de bestaande echte widget- en gespreksacties. Dit is een mobiele compositie, geen
+verkleining van het desktoprooster.
+
+[Mobiele uitvoering](atelier-uitvoering-mobiel.png): 390 × 900, bordeaux/compact,
+met echte testaccountgegevens. De instellingen staan gesloten in het menu, alle
+drie onderste ingangen blijven zichtbaar en agenda/notities behouden hun bronacties.

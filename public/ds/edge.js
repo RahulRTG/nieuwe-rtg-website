@@ -89,7 +89,7 @@
     blad.appendChild(kop);
     blad.appendChild(inhoud);
     blad.hidden = false;
-    if (bron) bron.setAttribute('aria-expanded', 'true');
+    if (bron && bron.tagName !== 'SUMMARY') bron.setAttribute('aria-expanded', 'true');
     var eerste = blad.querySelector('a,button,input,textarea');
     if (eerste) eerste.focus();
   }

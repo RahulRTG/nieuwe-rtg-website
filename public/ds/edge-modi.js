@@ -64,7 +64,7 @@
       { label: 'Acties op dit scherm', doe: function () {
         var a = schermActies(), inhoud = a.length ? D.lijst(a) : el('p', 'ds-edge__bladtekst');
         if (!a.length) inhoud.textContent = 'Op dit scherm zijn geen handelingen.';
-        D.openBlad('Acties', d.querySelector('.ds-edgewerk__kop button[aria-label="Menu"]'), inhoud);
+        D.openBlad('Acties', d.querySelector('.ds-edgewerk__menu > summary'), inhoud);
       } }
     ];
     if (R.weergave) acties.push({ label: 'Weergave', doe: R.weergave.open });

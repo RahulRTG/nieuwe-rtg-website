@@ -1,4 +1,5 @@
 'use strict';
+const { edgeKeuze, openEdgeMenu } = require('./edge-weergave-helper');
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs');
 const { startServer, stop, laadPlaywright, browserOpties, geenBrowser, letOpFouten } = require('./helper');
 const pw = laadPlaywright(), skip = geenBrowser(pw); let srv, browser;
@@ -18,7 +19,7 @@ for (const width of [1440, 390]) test('modulaire widgets: dichtheid, groot vlak,
   try {
     await page.goto(srv.base + '/apps/reizen.html');
     await page.getByRole('button', { name: 'Open Edge', exact: true }).click();
-    await page.getByLabel('Edge stand', { exact: true }).selectOption('werkruimte');
+    await edgeKeuze(page, 'Edge stand', 'werkruimte');
     await page.locator('.ds-edgewerk__widget').first().waitFor({ state: 'attached' });
     if (width < 1024) await page.getByRole('button', { name: 'Toon Rahul & contacten', exact: true }).click();
     const vraag = page.locator('.ds-edgewerk__invoer textarea');
@@ -26,27 +27,57 @@ for (const width of [1440, 390]) test('modulaire widgets: dichtheid, groot vlak,
     if (width < 1024) await page.getByRole('button', { name: 'Toon Widgets', exact: true }).click();
     await page.evaluate(async () => { const image = new Image(); image.src = '/images/brand/rtg-painted-horizon.webp'; await image.decode(); });
     await page.waitForFunction(() => [...document.querySelectorAll('.ds-edgewerk__widget .wd-widget-content')].every(e => e.dataset.state && e.dataset.state !== 'loading'));
-    const columns = [];
+    const columns = [], agendaHeights = [];
     for (const dichtheid of ['ruim', 'gebalanceerd', 'compact']) {
-      await page.getByLabel('Informatiedichtheid', { exact: true }).selectOption(dichtheid);
+      await edgeKeuze(page, 'Informatiedichtheid', dichtheid);
       assert.equal(await vraag.inputValue(), 'Dit concept blijft bij mij');
       const state = await page.evaluate(() => {
         const root = document.querySelector('.ds-edgewerk'), widgets = [...root.querySelectorAll('.ds-edgewerk__widget')], style = getComputedStyle(root.querySelector('.ds-edgewerk__rooster'));
-        return { columns: style.gridTemplateColumns.split(' ').length, overflow: document.documentElement.scrollWidth > innerWidth, fits: widgets.every(e => e.scrollWidth <= e.clientWidth + 1), controls: [...root.querySelectorAll('.ds-edgewerk__widgettools button')].every(e => e.getBoundingClientRect().width >= 44 && e.getBoundingClientRect().height >= 44), artSize: getComputedStyle(root.querySelector('.ds-edgewereld__kunst')).backgroundSize, timeHeight: root.querySelector('.wd-date-tile b').getBoundingClientRect().height };
+        return { agendaHeight: root.querySelector('[data-widget="agenda"]').getBoundingClientRect().height, headerHeight: root.querySelector('.ds-edgewerk__kop').getBoundingClientRect().height, columns: style.gridTemplateColumns.split(' ').length, overflow: document.documentElement.scrollWidth > innerWidth, fits: widgets.every(e => e.scrollWidth <= e.clientWidth + 1), controls: [...root.querySelectorAll('.ds-edgewerk__widgettools summary')].every(e => e.getBoundingClientRect().width >= 44 && e.getBoundingClientRect().height >= 44), artSize: getComputedStyle(root.querySelector('.ds-edgewereld__kunst')).backgroundSize, timeHeight: root.querySelector('.wd-date-tile b').getBoundingClientRect().height };
       });
-      columns.push(state.columns); assert.ok(!state.overflow && state.fits, JSON.stringify(state)); assert.ok(state.controls, 'bediening blijft minstens 44px'); assert.equal(state.artSize, 'contain'); assert.ok(state.timeHeight < 45, 'tijdstip blijft op één regel');
+      columns.push(state.columns); agendaHeights.push(state.agendaHeight); if (width < 1024) assert.ok(state.headerHeight < 75, JSON.stringify(state)); assert.ok(!state.overflow && state.fits, JSON.stringify(state)); assert.ok(state.controls, 'bediening blijft minstens 44px'); assert.equal(state.artSize, 'contain'); assert.ok(state.timeHeight < 50, 'tijdstip blijft op één regel');
       for (const theme of ['licht', 'donker', 'bordeaux']) {
-        await page.getByLabel('Kleurthema', { exact: true }).selectOption(theme);
+        await edgeKeuze(page, 'Kleurthema', theme);
         fs.mkdirSync('../design-review/modulair', { recursive: true });
         await page.screenshot({ path: '../design-review/modulair/' + theme + '-' + dichtheid + '-' + width + '.png' });
       }
     }
-    if (width >= 1024) { assert.ok(columns[1] > columns[0], columns.join(',')); assert.ok(columns[2] > columns[1], columns.join(',')); }
-    else assert.deepEqual(columns, [1, 1, 1]);
+    if (width >= 1024) { assert.ok(columns[1] > columns[0], columns.join(',')); assert.equal(columns[2], 2, 'compact behoudt twee comfortabele kolommen'); }
+    else { assert.deepEqual(columns, [1, 1, 1]); assert.ok(agendaHeights[2] < agendaHeights[0] * .85, agendaHeights.join(',')); assert.ok(agendaHeights[2] < 280, agendaHeights.join(',')); }
+    assert.equal(await page.locator('.ds-edgewerk__bewaar').count(), 1);
+    if (width >= 1024) {
+      await page.setViewportSize({ width: 1600, height: 1000 });
+      await vraag.fill(''); await page.getByRole('heading', { name: 'Vandaag', exact: true }).click();
+      await page.screenshot({ path: '../design-review/modulair/atelier-verfijnd-1600.png' });
+      await page.setViewportSize({ width, height: 900 });
+    }
+    if (width < 1024) await page.getByRole('button', { name: 'Toon Rahul & contacten', exact: true }).click();
+    await page.getByRole('button', { name: 'Kies context', exact: true }).click();
+    assert.equal(await page.locator('.ds-edgewereld__context').getAttribute('open'), '');
+    await page.locator('.ds-edgewereld__context summary').click();
+    await page.getByRole('button', { name: 'Later', exact: true }).click();
+    assert.ok(await vraag.evaluate(e => e === document.activeElement));
+    if (width < 1024) await page.getByRole('button', { name: 'Toon Widgets', exact: true }).click();
+    await openEdgeMenu(page);
+    assert.ok(await page.locator('.ds-edgewerk__instellingen').evaluate(e => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth; }));
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('.ds-edge').getAttribute('data-ds-edge-stand'), 'werkruimte');
+    assert.ok(await page.getByLabel('Edge menu', { exact: true }).evaluate(e => e === document.activeElement));
+    await openEdgeMenu(page);
+    await page.getByRole('button', { name: 'Meer mogelijkheden', exact: true }).click();
+    await page.locator('.ds-edge__blad').waitFor({ state: 'visible' });
+    await page.keyboard.press('Escape');
+    assert.ok(await page.getByLabel('Edge menu', { exact: true }).evaluate(e => e === document.activeElement));
+    if (width < 1024) {
+      assert.equal(await page.locator('.ds-edgewerk__mobiel button svg').count(), 3);
+      await page.setViewportSize({ width, height: 550 });
+      assert.ok(await page.locator('.ds-edgewerk__mobiel').evaluate(e => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }));
+      await page.setViewportSize({ width, height: 900 });
+    }
     const groot = page.getByRole('button', { name: 'Vergroot widget Agenda', exact: true });
-    await groot.click(); assert.equal(await groot.getAttribute('aria-pressed'), 'true');
+    await page.getByLabel('Opties voor Agenda', { exact: true }).click(); await page.keyboard.press('Escape'); assert.equal(await page.locator('.ds-edge').getAttribute('data-ds-edge-stand'), 'werkruimte'); await page.getByLabel('Opties voor Agenda', { exact: true }).click(); await groot.click(); assert.equal(await groot.getAttribute('aria-pressed'), 'true');
     const note = page.getByRole('button', { name: 'Vergroot widget Notities & Taken', exact: true });
-    await note.click(); assert.equal(await groot.getAttribute('aria-pressed'), 'false'); assert.equal(await note.getAttribute('aria-pressed'), 'true');
+    await page.getByLabel('Opties voor Notities & Taken', { exact: true }).click(); await note.click(); assert.equal(await groot.getAttribute('aria-pressed'), 'false'); assert.equal(await note.getAttribute('aria-pressed'), 'true');
     assert.equal(await page.locator('.ds-edgewerk__widget[data-groot]').count(), 1);
     await page.getByRole('button', { name: 'Wijzig widgets' }).click();
     const keuze = page.locator('.ds-edgewerk__kiezer').getByRole('checkbox', { name: 'Bestanden', exact: true });

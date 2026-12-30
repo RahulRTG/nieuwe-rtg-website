@@ -1,4 +1,5 @@
 'use strict';
+const { edgeKeuze, openEdgeMenu } = require('./edge-weergave-helper');
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs');
 const { startServer, stop, laadPlaywright, browserOpties, geenBrowser, letOpFouten } = require('./helper');
 const pw = laadPlaywright(), skip = geenBrowser(pw);
@@ -13,14 +14,14 @@ for (const width of [390, 1440]) test('Edge werkruimte: widgets, gesprekken en b
     await page.goto(srv.base + '/apps/reizen.html', { waitUntil: 'domcontentloaded' });
     const edge = page.locator('.ds-edge'), lippen = edge.locator('.ds-edge__ontvouw');
     await lippen.waitFor(); assert.equal(await edge.locator('.ds-edge__balk').isVisible(), false);
-    await lippen.click(); await page.getByLabel('Edge stand', { exact: true }).selectOption('paneel'); await page.locator('.ds-edgewerk__widget').first().waitFor();
+    await lippen.click(); await edgeKeuze(page, 'Edge stand', 'paneel'); await page.locator('.ds-edgewerk__widget').first().waitFor();
     assert.equal(await lippen.isVisible(), false);
     assert.equal(await page.locator('.ds-edgewerk__widget').count(), 4);
     assert.equal(await page.locator('.ds-edgewerk__widget [data-state="guest"]').count(), 4);
     const vraag = page.getByRole('textbox', { name: 'Vraag Rahul', exact: true });
     await vraag.fill('Mijn concept blijft hier');
     await page.getByRole('button', { name: 'Klap de Edge in' }).click();
-    await lippen.click(); await page.getByLabel('Edge stand', { exact: true }).selectOption('paneel'); assert.equal(await vraag.inputValue(), 'Mijn concept blijft hier');
+    await lippen.click(); await edgeKeuze(page, 'Edge stand', 'paneel'); assert.equal(await vraag.inputValue(), 'Mijn concept blijft hier');
     await page.locator('.ds-edgewerk').getByRole('button', { name: 'Verstuur naar Rahul' }).click();
     await page.getByText('Meld u aan om Rahul te spreken. Uw vraag blijft staan.').waitFor();
     assert.equal(await vraag.inputValue(), 'Mijn concept blijft hier');
@@ -74,7 +75,7 @@ test('Edge gebruikt echte taken, bewaart werkstuk en draagt Rahul over aan zijn 
   const page = await ctx.newPage(), fouten = letOpFouten(page, []);
   try {
     await page.goto(srv.base + '/apps/agenda.html');
-    await page.getByRole('button', { name: 'Open Edge', exact: true }).click(); await page.getByLabel('Edge stand', { exact: true }).selectOption('paneel');
+    await page.getByRole('button', { name: 'Open Edge', exact: true }).click(); await edgeKeuze(page, 'Edge stand', 'paneel');
     const kaart = page.locator('.ds-edgewerk__widget[data-widget="notities"]');
     await kaart.getByRole('checkbox', { name: 'Paspoort meenemen' }).click();
     await page.waitForFunction(() => document.querySelector('.ds-edgewerk__widget[data-widget="notities"] input')?.checked);
@@ -86,7 +87,7 @@ test('Edge gebruikt echte taken, bewaart werkstuk en draagt Rahul over aan zijn 
     await frame.locator('#ntScrim.open').waitFor();
     await frame.locator('#ntTitel').fill('Mijn onopgeslagen lijst');
     await page.getByRole('button', { name: 'Klap de Edge in' }).click();
-    await page.getByRole('button', { name: 'Open Edge', exact: true }).click(); await page.getByLabel('Edge stand', { exact: true }).selectOption('paneel');
+    await page.getByRole('button', { name: 'Open Edge', exact: true }).click(); await edgeKeuze(page, 'Edge stand', 'paneel');
     assert.equal(await frame.locator('#ntTitel').inputValue(), 'Mijn onopgeslagen lijst');
     await page.getByRole('button', { name: 'Terug naar widgets' }).click();
     await page.waitForFunction(() => window.RTGMetgezel?.inEdge);

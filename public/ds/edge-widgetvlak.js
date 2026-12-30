@@ -14,9 +14,10 @@
         c.addEventListener('change', function () { veranderd++; gekozen = c.checked ? gekozen.concat(app.id) : gekozen.filter(function (id) { return id !== app.id; }); teken(app.id); });
       });
       gekozen.filter(function (id) { return !!byId[id]; }).forEach(function (id, index) {
-        var app = byId[id], kaart = el('article', 'ds-edgewerk__widget', { 'data-widget': id }), naam = knop('Open ' + app.name, '', function () { openApp(app); }); naam.textContent = app.name;
+        var app = byId[id], kaart = el('article', 'ds-edgewerk__widget', { 'data-widget': id }), naam = knop('Open ' + app.name, '', function () { openApp(app); }); naam.textContent = app.name; if (w.RTGDesktopUI) naam.prepend(w.RTGDesktopUI.icon(app.icon));
         kaart.toggleAttribute('data-groot', groot === id);
-        var tools = el('div', 'ds-edgewerk__widgettools');
+        var tools = el('details', 'ds-edgewerk__widgettools'), menu = el('summary', '', { 'aria-label': 'Opties voor ' + app.name }); menu.textContent = '···'; tools.appendChild(menu);
+        tools.addEventListener('keydown', function (e) { if (e.key === 'Escape') { tools.open = false; menu.focus(); } });
         var op = knop('Widget ' + app.name + ' naar voren', '↑', function () { veranderd++; var oud = gekozen[index - 1]; gekozen[index - 1] = id; gekozen[index] = oud; teken(id); }); op.disabled = index === 0;
         var neer = knop('Widget ' + app.name + ' naar achteren', '↓', function () { veranderd++; var oud = gekozen[index + 1]; gekozen[index + 1] = id; gekozen[index] = oud; teken(id); }); neer.disabled = index === gekozen.length - 1;
         var vergroot = knop('Vergroot widget ' + app.name, '↗', function () { veranderd++; groot = groot === id ? null : id; kaart.toggleAttribute('data-groot', groot === id); vergroot.setAttribute('aria-pressed', String(groot === id)); Array.prototype.forEach.call(rooster.children, function (x) { if (x !== kaart) { x.removeAttribute('data-groot'); var andere = x.querySelector('.ds-edgewerk__widgettools [aria-pressed]'); if (andere) andere.setAttribute('aria-pressed', 'false'); } }); }); vergroot.setAttribute('aria-pressed', String(groot === id));

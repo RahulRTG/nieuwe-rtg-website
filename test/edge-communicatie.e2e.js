@@ -1,4 +1,5 @@
 'use strict';
+const { edgeKeuze, openEdgeMenu } = require('./edge-weergave-helper');
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs');
 const { startServer, stop, laadPlaywright, browserOpties, geenBrowser } = require('./helper');
 const pw = laadPlaywright(), skip = geenBrowser(pw); let srv, browser;
@@ -15,7 +16,7 @@ for (const width of [390, 1440]) test('communicatie behoudt concepten en opent a
   try {
     await page.goto(srv.base + '/apps/agenda.html');
     await page.getByRole('button', { name: 'Open Edge', exact: true }).click();
-    await page.getByLabel('Edge stand', { exact: true }).selectOption('werkruimte');
+    await edgeKeuze(page, 'Edge stand', 'werkruimte');
     if (width < 1024) await page.getByRole('button', { name: 'Toon Rahul & contacten', exact: true }).click();
     const host = page.locator('.ds-edgewerk__gesprek'), keuze = page.locator('#dsEdgeOntvanger');
     const vraag = page.getByRole('textbox', { name: 'Vraag Rahul', exact: true });
@@ -74,7 +75,7 @@ test('berichten gebruikt de echte gesprekseigenaar en bewaart de composer naast 
   try {
     await page.goto(srv.base + '/apps/agenda.html');
     await page.getByRole('button', { name: 'Open Edge', exact: true }).click();
-    await page.getByLabel('Edge stand', { exact: true }).selectOption('werkruimte');
+    await edgeKeuze(page, 'Edge stand', 'werkruimte');
     const keuze = page.locator('#dsEdgeOntvanger'); await keuze.selectOption('contacten');
     const frame = page.frameLocator('iframe[data-communicatie="contacten"]');
     await frame.locator('.gsp').filter({ hasText: 'Alleen lokale communicatieproef.' }).click();

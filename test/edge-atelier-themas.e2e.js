@@ -1,4 +1,5 @@
 'use strict';
+const { edgeKeuze, openEdgeMenu } = require('./edge-weergave-helper');
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs');
 const { startServer, stop, laadPlaywright, browserOpties, geenBrowser, letOpFouten } = require('./helper');
 const pw = laadPlaywright(), skip = geenBrowser(pw); let srv, browser;
@@ -18,7 +19,7 @@ for (const width of [1440, 390]) test('atelier: drie leesbare thema’s, concept
   try {
     await page.goto(srv.base + '/apps/reizen.html');
     await page.getByRole('button', { name: 'Open Edge', exact: true }).click();
-    await page.getByLabel('Edge stand', { exact: true }).selectOption('werkruimte');
+    await edgeKeuze(page, 'Edge stand', 'werkruimte');
     await page.locator('.ds-edgewerk__widget').first().waitFor({ state: 'attached' });
     await page.waitForFunction(() => [...document.querySelectorAll('.ds-edgewerk__widget .wd-widget-content')].every(e => e.dataset.state && e.dataset.state !== 'loading'));
     if (width < 1024) await page.getByRole('button', { name: 'Toon Rahul & contacten', exact: true }).click();
@@ -29,7 +30,7 @@ for (const width of [1440, 390]) test('atelier: drie leesbare thema’s, concept
     });
     const backgrounds = new Set();
     for (const thema of ['licht', 'donker', 'bordeaux']) {
-      await page.getByLabel('Kleurthema', { exact: true }).selectOption(thema);
+      await edgeKeuze(page, 'Kleurthema', thema);
       assert.equal(await vraag.inputValue(), 'Mijn onopgeslagen vraag');
       assert.equal(await page.evaluate(() => localStorage.getItem('rtg.ds.weergave')), thema);
       const state = await page.evaluate(() => {
@@ -54,7 +55,7 @@ for (const width of [1440, 390]) test('atelier: drie leesbare thema’s, concept
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await page.getByRole('button', { name: 'Klap de Edge in' }).click();
     await page.getByRole('button', { name: 'Open Edge', exact: true }).click();
-    await page.getByLabel('Edge stand', { exact: true }).selectOption('werkruimte');
+    await edgeKeuze(page, 'Edge stand', 'werkruimte');
     if (width < 1024) await page.getByRole('button', { name: 'Toon Rahul & contacten', exact: true }).click();
     assert.equal(await vraag.inputValue(), 'Mijn onopgeslagen vraag');
     await page.reload();

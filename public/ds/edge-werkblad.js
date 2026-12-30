@@ -14,11 +14,30 @@
       .catch(function (e) { catalogus = null; throw e; });
     return catalogus;
   };
+  R.edgeIndelingBewaren = function (host, voorkeur, status, waarde, knop) {
+    var bewaren = knop('Bewaar werkruimte', 'Indeling bewaren', function () {
+      bewaren.disabled = true;
+      voorkeur.bewaar(waarde()).then(function () { if (voorkeur.actueel()) status.textContent = 'Werkruimte opgeslagen.'; })
+        .catch(function (e) { if (voorkeur.actueel()) status.textContent = e.message; }).finally(function () { bewaren.disabled = false; });
+    });
+    bewaren.classList.add('ds-edgewerk__bewaar'); host.closest('.ds-edgewerk').querySelector('.ds-edgewerk__instellingen').appendChild(bewaren);
+  };
+  R.edgeBegroeting = function (gesprek) {
+    var box = el('div', 'ds-edgewerk__welkom'), title = el('h3'), voorstel = el('div', 'ds-edgewerk__voorstel');
+    title.textContent = 'Goed voorbereid.';
+    var kop = el('strong'), tekst = el('p'); kop.textContent = 'Waar wilt u mee verder?';
+    tekst.textContent = 'Kies de appnamen en voeg uw toelichting toe. U bepaalt wat Rahul meekrijgt.'; voorstel.append(kop, tekst);
+    var acties = el('div', 'ds-edgewerk__voorstelacties'), kies = el('button', 'ds-edgewerk__knop', { type: 'button' }), later = el('button', 'ds-edgewerk__knop', { type: 'button' });
+    kies.textContent = 'Kies context'; later.textContent = 'Later';
+    kies.addEventListener('click', function () { var context = gesprek.querySelector('.ds-edgewereld__context'); context.open = true; context.querySelector('summary').focus(); });
+    later.addEventListener('click', function () { box.hidden = true; gesprek.querySelector('.ds-edgewerk__invoer textarea').focus(); });
+    acties.append(kies, later); box.append(title, voorstel, acties); return box;
+  };
   R.edgeWereldcontext = function (gesprek, wijzig) {
     var context = el('details', 'ds-edgewereld__context'), summary = el('summary'); summary.textContent = 'Context voor dit gesprek';
     var uitleg = el('p'); uitleg.textContent = 'Deel alleen de gekozen appnamen en uw toelichting. Gegevens uit de apps worden niet automatisch gelezen.';
     var keuzes = el('div'), notitie = el('textarea', '', { maxlength: '1000', rows: '2', 'aria-label': 'Toelichting voor Rahul', placeholder: 'Wat wilt u uit deze werelden bespreken?' });
-    notitie.addEventListener('input', wijzig); context.append(summary, uitleg, keuzes, notitie); gesprek.prepend(context);
+    notitie.addEventListener('input', wijzig); context.append(summary, uitleg, keuzes, notitie); gesprek.querySelector('.ds-edgewerk__kanalen').after(context);
     return { keuzes: keuzes, notitie: notitie };
   };
   R.edgeWerkblad = function (root, kies, openApp, knop) {

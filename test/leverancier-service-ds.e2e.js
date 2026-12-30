@@ -1,5 +1,6 @@
 /* Twee echte leveranciersflows op dezelfde DS-schil; geen API-stubs. */
 'use strict';
+const { edgeKeuze, openEdgeMenu } = require('./edge-weergave-helper');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path');
@@ -65,7 +66,7 @@ test.after(async () => {
 });
 async function gesprek(page) {
   await edgeRahul(page);
-  await page.getByLabel('Edge stand',{exact:true}).selectOption('paneel');
+  await edgeKeuze(page, 'Edge stand', 'paneel');
   const invoer=page.locator('.ds-edgewerk__invoer textarea');
   await invoer.fill('Toon de context en grenzen van deze werkruimte.');
   await invoer.press('Enter');

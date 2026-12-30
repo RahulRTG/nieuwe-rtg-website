@@ -1,4 +1,5 @@
 'use strict';
+const { edgeKeuze, openEdgeMenu } = require('./edge-weergave-helper');
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs');
 const { startServer, stop, laadPlaywright, browserOpties, geenBrowser } = require('./helper');
 const pw = laadPlaywright(), skip = geenBrowser(pw); let srv, browser;
@@ -15,7 +16,7 @@ for (const width of [1600, 390]) test('vier Edge standen, uitgesteld geladen wer
     assert.equal(await edge.getAttribute('data-ds-edge-stand'), 'balk');
     await page.getByRole('textbox', { name: 'Vraag Rahul', exact: true }).fill('Mijn onopgeslagen vraag');
     assert.equal(await page.locator('.ds-edgewerk__widgets').isVisible(), false);
-    await mode.selectOption('werkruimte');
+    await edgeKeuze(page, 'Edge stand', 'werkruimte');
     await page.waitForFunction(() => document.querySelectorAll('.ds-edgewereld__app').length === 4);
     assert.equal(await page.locator('.ds-edgewereld__paneel').count(), 4);
     assert.equal(await page.locator('.ds-edgewereld iframe').count(), 0, 'geen ongetoetste achtergrondprocessen');
@@ -32,10 +33,10 @@ for (const width of [1600, 390]) test('vier Edge standen, uitgesteld geladen wer
     await page.getByLabel('Focus op wereld').selectOption('travel');
     assert.equal(await page.locator('.ds-edgewereld__paneel:visible').count(), 1);
     if (width === 1600) await page.getByRole('button', { name: 'Toon werkblad' }).click();
-    await mode.selectOption('paneel'); await mode.selectOption('balk');
+    await edgeKeuze(page, 'Edge stand', 'paneel'); await edgeKeuze(page, 'Edge stand', 'balk');
     await page.getByRole('button', { name: 'Klap de Edge in' }).click();
     assert.equal(await edge.getAttribute('data-ds-edge-stand'), 'gesloten');
-    await page.getByRole('button', { name: 'Open Edge', exact: true }).click(); await mode.selectOption('werkruimte');
+    await page.getByRole('button', { name: 'Open Edge', exact: true }).click(); await edgeKeuze(page, 'Edge stand', 'werkruimte');
     assert.equal(await page.locator('.ds-edgewereld__app').first().getAttribute('data-test-identity'), 'retained');
     assert.equal(await page.locator('.ds-edgewerk__invoer textarea').inputValue(), 'Mijn onopgeslagen vraag');
     assert.ok(await edge.evaluate(e => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight + 1; }));
@@ -56,7 +57,7 @@ test('accountindeling bewaart namen en groepen zonder oude werkruimte te oversch
   try {
     await page.goto(srv.base + '/apps/agenda.html');
     await page.getByRole('button', { name: 'Open Edge', exact: true }).click();
-    await page.getByLabel('Edge stand', { exact: true }).selectOption('werkruimte');
+    await edgeKeuze(page, 'Edge stand', 'werkruimte');
     await page.getByLabel('Focus op wereld').selectOption('living');
     const living = page.locator('.ds-edgewereld__paneel[data-world="living"]');
     await living.getByRole('button', { name: 'Pas navigatie aan in living' }).click();
@@ -67,7 +68,7 @@ test('accountindeling bewaart namen en groepen zonder oude werkruimte te oversch
     const saved = (await post('/api/ik/workspace', { scope: 'edge-living' }, token)).data.workspace;
     assert.equal(saved.labels[saved.order[0]], 'Mijn dag'); assert.equal(saved.groups[saved.order[0]], 'Persoonlijk');
     assert.deepEqual((await post('/api/ik/workspace', { scope: 'living' }, token)).data.workspace.order, ['agenda']);
-    await page.reload(); await page.getByRole('button', { name: 'Open Edge', exact: true }).click(); await page.getByLabel('Edge stand', { exact: true }).selectOption('werkruimte');
+    await page.reload(); await page.getByRole('button', { name: 'Open Edge', exact: true }).click(); await edgeKeuze(page, 'Edge stand', 'werkruimte');
     await page.getByLabel('Focus op wereld').selectOption('living');
     await living.getByRole('button', { name: 'Mijn dag', exact: true }).waitFor();
     await page.evaluate(() => { localStorage.removeItem('rtg_member_token'); window.dispatchEvent(new Event('focus')); });
@@ -96,7 +97,7 @@ test('beheerste owner pauzeert werkelijk en behoudt invoer zonder buurvlak te st
         };
       } } };
     });
-    await page.getByLabel('Edge stand', { exact: true }).selectOption('werkruimte');
+    await edgeKeuze(page, 'Edge stand', 'werkruimte');
     await page.getByLabel('Focus op wereld').selectOption('living');
     const living = page.locator('.ds-edgewereld__paneel[data-world="living"]');
     await living.getByRole('button', { name: 'Werk in Agenda', exact: true }).click();
@@ -106,7 +107,7 @@ test('beheerste owner pauzeert werkelijk en behoudt invoer zonder buurvlak te st
     const before = await page.evaluate(() => edgeProbe.ticks);
     await page.evaluate(() => new Promise(resolve => setTimeout(resolve, 160)));
     assert.equal(await page.evaluate(() => edgeProbe.ticks), before, 'ingeklapt draait geen timer door');
-    await page.getByRole('button', { name: 'Open Edge', exact: true }).click(); await page.getByLabel('Edge stand', { exact: true }).selectOption('werkruimte');
+    await page.getByRole('button', { name: 'Open Edge', exact: true }).click(); await edgeKeuze(page, 'Edge stand', 'werkruimte');
     await living.getByRole('button', { name: 'Werk in Agenda', exact: true }).click();
     assert.equal(await page.getByLabel('Owner concept').inputValue(), 'Bewaar mijn werk');
     assert.equal(await page.evaluate(() => edgeProbe.mounts), 1);
@@ -134,7 +135,7 @@ for (const allesVerborgen of [false, true]) test('bewaarde navigatie herstelt de
         lees: async () => ({ updatedAt: '2026-12-30', order: ['agenda', 'notities'], hidden: allesVerborgen ? ['agenda', 'notities'] : ['agenda'], active: allesVerborgen ? null : 'notities', labels: {}, groups: {} })
       } : original(scope);
     }, allesVerborgen);
-    await page.getByLabel('Edge stand', { exact: true }).selectOption('werkruimte');
+    await edgeKeuze(page, 'Edge stand', 'werkruimte');
     await page.getByLabel('Focus op wereld').selectOption('living');
     const living = page.locator('.ds-edgewereld__paneel[data-world="living"]');
     if (allesVerborgen) {
@@ -162,7 +163,7 @@ test('een late accountindeling overschrijft geen nieuwe navigatiekeuze', { skip 
         actueel: () => true, lees: () => new Promise(resolve => { window.edgePrefResolve = resolve; })
       } : original(scope);
     });
-    await page.getByLabel('Edge stand', { exact: true }).selectOption('werkruimte');
+    await edgeKeuze(page, 'Edge stand', 'werkruimte');
     await page.getByLabel('Focus op wereld').selectOption('living');
     const living = page.locator('.ds-edgewereld__paneel[data-world="living"]');
     await living.locator('.ds-edgewereld__links [data-app="notities"]').click();

@@ -201,10 +201,16 @@
        systeemlagen herkenbaar rond, een knop mag een capsule zijn. */
     --ds-radius-inhoud: 2px;
     --ds-radius-beeld: 4px;
+    --ds-radius-edge-widget: 8px;
     --ds-radius-knop: 4px;
     --ds-radius-systeem: 24px;
     /* Goedgekeurde Edge, 30 december: zachte widgetvlakken en gesprek op glas. */
     --ds-radius-widget: 24px;
+    --ds-edge-focus-vlak: var(--ds-p-ivoor);
+    --ds-edge-focus-inkt: var(--ds-p-zwart);
+    --ds-edge-focus-zacht: var(--ds-p-grijs);
+    --ds-edge-focus-lijn: var(--ds-p-lijn);
+    --ds-edge-focus-actie: var(--ds-p-bordeaux);
     --ds-edge-widget-min: 18rem;
     --ds-edge-widget-padding: var(--ds-ruimte-4);
     --ds-edge-widget-gap: var(--ds-ruimte-3);

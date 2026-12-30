@@ -20,7 +20,7 @@
     var kop = el('h3'); kop.textContent = 'Mijn werkblad'; tools.appendChild(kop);
     var kunst = el('span', 'ds-edgewereld__kunst', { 'aria-hidden': 'true' }); tools.appendChild(kunst);
     var focuskeuze = el('select', '', { 'aria-label': 'Focus op wereld' });
-    var o = el('option', '', { value: '' }); o.textContent = 'Mijn werkblad'; focuskeuze.appendChild(o);
+    var o = el('option', '', { value: '' }); o.textContent = 'Persoonlijk werkblad'; focuskeuze.appendChild(o);
     werelden.forEach(function (id, i) { var opt = el('option', '', { value: id }); opt.textContent = namen[i]; focuskeuze.appendChild(opt); });
     focuskeuze.addEventListener('change', function () { gewijzigd++; zetFocus(focuskeuze.value); }); tools.appendChild(focuskeuze);
     var naast = el('select', '', { 'aria-label': 'Naast elkaar' });
@@ -30,11 +30,8 @@
     [['65', 'Ruimer hoofdvlak'], ['50', 'Gelijke ruimte'], ['75', 'Compact bijvlak']].forEach(function (x) { var opt = el('option', '', { value: x[0] }); opt.textContent = x[1]; ratio.appendChild(opt); });
     ratio.addEventListener('change', function () { gewijzigd++; verhouding = ratio.value; zetFocus(focus); }); tools.append(naast, ratio);
     var voorkeur = R.edgeVoorkeur('edge'), status = el('p', 'ds-edgewereld__status', { role: 'status' });
-    var bewaren = knop('Bewaar werkruimte', 'Indeling bewaren', function () {
-      bewaren.disabled = true;
-      voorkeur.bewaar({ order: werelden, active: focus || null, companion: tweede || null, ratio: verhouding }).then(function () { status.textContent = 'Werkruimte opgeslagen.'; })
-        .catch(function (e) { if (voorkeur.actueel()) status.textContent = e.message; }).finally(function () { bewaren.disabled = false; });
-    }); tools.appendChild(bewaren); tools.appendChild(status); root.append(tools, grid); host.appendChild(root); root.hidden = true;
+    R.edgeIndelingBewaren(host, voorkeur, status, function () { return { order: werelden, active: focus || null, companion: tweede || null, ratio: verhouding }; }, knop);
+    tools.appendChild(status); root.append(tools, grid); host.appendChild(root); root.hidden = true;
     var blad = R.edgeWerkblad(root, function (id) { gewijzigd++; zetFocus(id); }, openApp, knop);
     var contextUI = R.edgeWereldcontext(gesprek, function () { versie++; }), keuzes = contextUI.keuzes, notitie = contextUI.notitie;
     function selecties() {

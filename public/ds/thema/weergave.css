@@ -75,10 +75,10 @@
     --ds-edge-atelier-vlak: var(--ds-p-wijn-hover);
     --ds-edge-atelier-inkt: var(--ds-p-ivoor-licht);
     --ds-edge-atelier-zacht: var(--ds-p-ivoor);
-    --ds-edge-atelier-lijn: var(--ds-editorial-dark-line);
+    --ds-edge-atelier-lijn: color-mix(in srgb, var(--ds-p-champagne-licht) 40%, transparent);
     --ds-edge-atelier-actie: var(--ds-p-ivoor);
     --ds-edge-atelier-actie-inkt: var(--ds-p-wijn);
-    --ds-edge-atelier-nav: var(--ds-p-wijn);
+    --ds-edge-atelier-nav: var(--ds-p-wijn-hover);
     --ds-edge-atelier-navinkt: var(--ds-p-ivoor-licht);
   }
 }

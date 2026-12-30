@@ -1,4 +1,5 @@
 'use strict';
+const { edgeKeuze, openEdgeMenu } = require('./edge-weergave-helper');
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs');
 const { startServer, stop, laadPlaywright, browserOpties, geenBrowser, letOpFouten } = require('./helper');
 const pw = laadPlaywright(), skip = geenBrowser(pw); let srv, browser;
@@ -17,7 +18,7 @@ test('werkblad verbindt echte widgets, twee apps, accountindeling en een waarhei
   page.on('request', r => { if (/\/api\/(fluister(?:\/|$)|supplier\/ai)/.test(new URL(r.url()).pathname)) aiRequests.push(r.url()); });
   try {
     await page.goto(srv.base + '/apps/agenda.html'); await page.getByRole('button', { name: 'Open Edge', exact: true }).click();
-    await page.getByLabel('Edge stand', { exact: true }).selectOption('werkruimte');
+    await edgeKeuze(page, 'Edge stand', 'werkruimte');
     await page.locator('.ds-edgewerk__widgets').getByText('Vertrek voorbereiden', { exact: true }).waitFor();
     await page.waitForFunction(() => document.querySelectorAll('.ds-edgewereld__paneel').length === 4);
     assert.equal(await page.locator('.ds-edgewereld__paneel:visible').count(), 0, 'geen vier gelijke dashboardvlakken');
@@ -40,7 +41,7 @@ test('werkblad verbindt echte widgets, twee apps, accountindeling en een waarhei
     await page.getByLabel('Verdeling werkvlakken').selectOption('50');
     assert.equal(await page.locator('.ds-edgewereld__grid').getAttribute('data-ratio'), '50');
     assert.equal(await page.locator('.ds-edgewereld iframe').count(), 1, 'bijvlak start niet zonder opdracht');
-    await page.getByRole('button', { name: 'Bewaar werkruimte', exact: true }).click();
+    await openEdgeMenu(page); await page.getByRole('button', { name: 'Bewaar werkruimte', exact: true }).click(); await page.getByLabel('Edge menu', { exact: true }).click();
     await page.getByText('Werkruimte opgeslagen.', { exact: true }).waitFor();
     const pref = (await post('/api/ik/workspace', { scope: 'edge' }, reg.token)).workspace;
     assert.equal(pref.active, 'living'); assert.equal(pref.companion, 'travel'); assert.equal(pref.ratio, '50');

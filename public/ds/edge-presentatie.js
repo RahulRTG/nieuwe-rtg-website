@@ -18,6 +18,7 @@
     }
     new MutationObserver(function () { if (open && edge.dataset.dsEdgeStand === 'werkruimte') isoleer(true); }).observe(d.body, { childList: true });
     function sluit() {
+      var menu = werk.root.querySelector('.ds-edgewerk__menu'); if (menu) menu.open = false;
       isoleer(false); open = false; werk.sluit(); edge.dataset.dsEdgeStand = 'gesloten'; edge.setAttribute('data-ds-ingeklapt', 'true'); edge.removeAttribute('data-ds-werkruimte');
       knop.hidden = false; knop.setAttribute('aria-expanded', 'false'); balk.inert = true;
       if (edge.contains(d.activeElement)) knop.focus({ preventScroll: true });
@@ -35,6 +36,9 @@
       ev.preventDefault(); ev.stopImmediatePropagation(); toon();
     }, true);
     d.addEventListener('keydown', function (ev) {
+      var menu = werk.root.querySelector('.ds-edgewerk__menu[open]');
+      if (ev.key === 'Escape' && open && menu) { ev.preventDefault(); ev.stopImmediatePropagation(); menu.open = false; menu.querySelector('summary').focus(); return; }
+      if (ev.key === 'Escape' && ev.target.closest('.ds-edgewerk__widgettools[open]')) return;
       if (ev.key !== 'Escape' || !open || !blad.hidden || ev.defaultPrevented || d.querySelector('dialog[open]') || Array.prototype.some.call(d.querySelectorAll('[aria-modal="true"]'), function (node) { return node.getClientRects().length && w.getComputedStyle(node).visibility !== 'hidden'; })) return;
       ev.preventDefault(); ev.stopImmediatePropagation(); sluit();
     }, true);

@@ -9,7 +9,7 @@
     var kop = el('header', 'ds-edgewerk__kop'), titel = el('h2'), dicht = knop('Klap de Edge in', h.svg('<path d="m6 9 6 6 6-6"/>'), sluit);
     titel.textContent = 'RTG Edge'; kop.append(dicht, titel);
     var menu = knop('Menu', h.svg(h.ICONEN.menu), function () {
-      R.edge.openMenu(menu);
+      R.edge.openMenu(root.querySelector('.ds-edgewerk__menu > summary') || menu);
     });
     kop.appendChild(menu);
     var standen = el('select', 'ds-edgewerk__standen', { 'aria-label': 'Edge stand' });
@@ -20,10 +20,10 @@
     function toonThema() { sfeer.value = d.documentElement.dataset.dsWeergave || 'licht'; }
     toonThema(); w.addEventListener('rtg-weergave', toonThema);
     sfeer.addEventListener('change', function () { if (R.weergave) R.weergave.zet(sfeer.value); }); kop.appendChild(sfeer);
-    R.weergave.dichtheidskeuze(kop);
+    R.weergave.dichtheidskeuze(kop); R.weergave.menu(kop, menu);
     var inhoud = el('div', 'ds-edgewerk__inhoud'), widgets = el('section', 'ds-edgewerk__widgets ds-wereldwerkruimte', { 'aria-label': 'Uw widgets' });
-    var widgetkop = el('div', 'ds-edgewerk__widgetkop'), wt = el('h3'); wt.textContent = 'Uw widgets';
-    var wijzig = knop('Wijzig widgets', 'Wijzig', function () { kiezer.hidden = !kiezer.hidden; wijzig.setAttribute('aria-expanded', String(!kiezer.hidden)); });
+    var widgetkop = el('div', 'ds-edgewerk__widgetkop'), wt = el('h3'); wt.textContent = 'Vandaag';
+    var wijzig = knop('Wijzig widgets', 'Widgets wijzigen', function () { kiezer.hidden = !kiezer.hidden; wijzig.setAttribute('aria-expanded', String(!kiezer.hidden)); });
     wijzig.setAttribute('aria-expanded', 'false'); widgetkop.append(wt, wijzig);
     var kiezer = el('div', 'ds-edgewerk__kiezer'), rooster = el('div', 'ds-edgewerk__rooster'); kiezer.hidden = true;
     var werk = el('div', 'ds-edgewerk__werkstuk'); werk.hidden = true;
@@ -36,7 +36,7 @@
     var avatar = el('span', 'ds-edgewerk__avatar', { 'aria-hidden': 'true' }); avatar.textContent = 'R';
     wissel.append(avatar, label, ontvanger);
     var rahul = el('div', 'ds-edgewerk__rahul'), log = el('div', 'ds-edgewerk__log', { role: 'log', 'aria-label': 'Gesprek met Rahul', 'aria-live': 'polite' });
-    var welkom = el('p', 'ds-edgewerk__welkom'); welkom.textContent = 'Waar kan ik u bij helpen?'; log.appendChild(welkom);
+    var welkom = R.edgeBegroeting(gesprek); log.appendChild(welkom);
     var vorm = el('form', 'ds-edgewerk__invoer'), veld = el('textarea', '', { rows: '1', maxlength: '300', placeholder: 'Vraag Rahul…', 'aria-label': 'Vraag Rahul' });
     var stuur = knop('Verstuur naar Rahul', h.svg(h.ICONEN.stuur)); stuur.type = 'submit'; stuur.classList.add('ds-edgewerk__stuur');
     var mic = knop('Spreek uw vraag in', '', function () {}); mic.hidden = true;

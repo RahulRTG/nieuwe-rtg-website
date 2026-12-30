@@ -1,4 +1,5 @@
 'use strict';
+const { edgeKeuze, openEdgeMenu } = require('./edge-weergave-helper');
 const test = require('node:test'), assert = require('node:assert/strict');
 const { startServer, stop, laadPlaywright, browserOpties, geenBrowser } = require('./helper');
 const pw = laadPlaywright(), skip = geenBrowser(pw); let srv, browser;
@@ -14,7 +15,7 @@ test('mobiel: één wereld, vaste wissels, echte appinvoer en optioneel apart op
   async function tab(name) { const b = page.getByRole('button', { name: 'Toon ' + name, exact: true }); assert.ok(await b.evaluate(e => { const r=e.getBoundingClientRect();return r.top>=0 && r.bottom<=innerHeight+1; }), 'tab altijd binnen viewport'); await b.click(); }
   try {
     await page.goto(srv.base + '/apps/reizen.html'); await page.getByRole('button', { name: 'Open Edge', exact: true }).click();
-    await page.getByLabel('Edge stand', { exact: true }).selectOption('werkruimte');
+    await edgeKeuze(page, 'Edge stand', 'werkruimte');
     const living = page.locator('.ds-edgewereld__paneel[data-world="living"]'); await living.waitFor();
     assert.equal(await page.locator('.ds-edgewereld__paneel:visible').count(), 1);
     for (const id of ['travel','work','foundation','living']) {

@@ -21,6 +21,18 @@
   if (!d.body) d.addEventListener('DOMContentLoaded', herstel, { once: true });
   w.addEventListener('storage', function (e) { if (e.key === sleutel) pas(e.newValue); if (e.key === dichtheidsleutel) pasDichtheid(e.newValue || 'gebalanceerd'); });
   R.weergave = {
+    menu: function (kop, meer) {
+      var el = R.hulp.el, menu = el('details', 'ds-edgewerk__menu'), toggle = el('summary', '', { 'aria-label': 'Edge menu' });
+      toggle.innerHTML = R.hulp.svg(R.hulp.ICONEN.menu);
+      var paneel = el('div', 'ds-edgewerk__instellingen', { 'aria-label': 'Edge instellingen' });
+      Array.prototype.forEach.call(kop.querySelectorAll('select'), function (select) {
+        var label = el('label'), tekst = el('span'); tekst.textContent = select.getAttribute('aria-label'); label.append(tekst, select); paneel.appendChild(label);
+      });
+      meer.textContent = 'Meer mogelijkheden'; meer.setAttribute('aria-label', 'Meer mogelijkheden');
+      meer.addEventListener('click', function () { menu.open = false; }); paneel.appendChild(meer);
+      menu.append(toggle, paneel); kop.appendChild(menu);
+      d.addEventListener('click', function (e) { if (menu.open && !menu.contains(e.target)) menu.open = false; });
+    },
     dichtheidskeuze: function (host) {
       var keuze = R.hulp.el('select', 'ds-edgewerk__dichtheid', { 'aria-label': 'Informatiedichtheid' });
       dichtheden.forEach(function (waarde) { var optie = R.hulp.el('option', '', { value: waarde }); optie.textContent = { ruim: 'Ruim', gebalanceerd: 'Gebalanceerd', compact: 'Compact' }[waarde]; keuze.appendChild(optie); });

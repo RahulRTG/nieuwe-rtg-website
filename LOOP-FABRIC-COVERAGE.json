@@ -34,11 +34,11 @@
   ],
   "readinessSummary": {
     "READY_TO_IMPLEMENT": 1,
-    "NEEDS_TECHNICAL_PREREQUISITE": 99,
-    "NEEDS_HUMAN_DECISION": 85,
+    "NEEDS_TECHNICAL_PREREQUISITE": 98,
+    "NEEDS_HUMAN_DECISION": 84,
     "BLOCKED_BY_SCALE_ARCHITECTURE": 32,
-    "PROHIBITED": 6,
-    "NO_LEARNING_VALUE": 8
+    "PROHIBITED": 7,
+    "NO_LEARNING_VALUE": 9
   },
   "semanticSurfaces": {
     "evidenceLevel": "STATIC_SOURCE_CANDIDATE_NOT_LEARNING_PROOF",
@@ -2110,7 +2110,6 @@
       "server/kern/livinglab/werkplaats.js",
       "server/kern/logies.js",
       "server/kern/loketaansluiting.js",
-      "server/kern/loop-fabric/constitution.js",
       "server/kern/loop-fabric/coverage-policy.js",
       "server/kern/loop-fabric/decision-context.js",
       "server/kern/loop-fabric/delivery.js",
@@ -4645,6 +4644,7 @@
       "server/kern/livinglab/uitleenketen.js",
       "server/kern/livinglab/vraagbesluit.js",
       "server/kern/livinglab/werkplaats.js",
+      "server/kern/loop-fabric/coverage-policy.js",
       "server/kern/loop-fabric/decision-context.js",
       "server/kern/loop-fabric/index.js",
       "server/kern/loop-fabric/learning-eligibility.js",
@@ -5325,6 +5325,7 @@
       "server/routes/supplier.js",
       "server/routes/supplier/ai/ambtenaar.js",
       "server/routes/supplier/beveiliging.js",
+      "server/routes/supplier/bezorg.js",
       "server/routes/supplier/btw.js",
       "server/routes/supplier/doossleutels.js",
       "server/routes/supplier/groothandel.js",
@@ -5614,6 +5615,7 @@
       "server/routes/livinglab/openbaar.js",
       "server/routes/member.js",
       "server/routes/member/prijsgarantie.js",
+      "server/routes/member/privacy.js",
       "server/routes/member/reisketen.js",
       "server/routes/member/tweefactor.js",
       "server/routes/service-kantoor.js",
@@ -9353,12 +9355,12 @@
     {
       "domain": "identity-organizations",
       "capabilities": 21,
-      "eligibleFlows": 21,
+      "eligibleFlows": 20,
       "LOOP_CAPABLE": 0,
       "PARTIALLY_LOOP_CAPABLE": 0,
-      "NOT_YET_LOOP_CAPABLE": 9,
+      "NOT_YET_LOOP_CAPABLE": 8,
       "NO_LEARNING_VALUE": 0,
-      "PROHIBITED_FROM_LEARNING": 0,
+      "PROHIBITED_FROM_LEARNING": 1,
       "HUMAN_REVIEW_REQUIRED": 12
     },
     {
@@ -9474,11 +9476,11 @@
     {
       "domain": "platform",
       "capabilities": 7,
-      "eligibleFlows": 1,
+      "eligibleFlows": 0,
       "LOOP_CAPABLE": 0,
       "PARTIALLY_LOOP_CAPABLE": 0,
-      "NOT_YET_LOOP_CAPABLE": 1,
-      "NO_LEARNING_VALUE": 6,
+      "NOT_YET_LOOP_CAPABLE": 0,
+      "NO_LEARNING_VALUE": 7,
       "PROHIBITED_FROM_LEARNING": 0,
       "HUMAN_REVIEW_REQUIRED": 0
     },
@@ -9551,10 +9553,10 @@
   ],
   "consentCoverage": {
     "explicitConsentNeeded": 24,
-    "otherBasisMustBeProven": 62,
+    "otherBasisMustBeProven": 61,
     "organizationalOrTechnicalState": 46,
-    "prohibited": 6,
-    "humanOrLegalReview": 85
+    "prohibited": 7,
+    "humanOrLegalReview": 84
   },
   "capabilities": [
     {
@@ -29518,15 +29520,11 @@
           "ai"
         ]
       },
-      "classification": "NOT_YET_LOOP_CAPABLE",
-      "classificationReason": "Er bestaan betekenisvolle mutaties of uitkomsten, maar geen bewezen eligibility → change → recall-contract voor deze capability.",
+      "classification": "PROHIBITED_FROM_LEARNING",
+      "classificationReason": "De primaire flow bevat bewust private inhoud; alleen afzonderlijke, inhoudsvrije technische incidenten mogen later apart worden beoordeeld.",
       "loop": {
-        "occurrences": [
-          "SEMANTIC_MUTATION"
-        ],
-        "observations": [
-          "SOURCE_OWNED_ONLY"
-        ],
+        "occurrences": [],
+        "observations": [],
         "expectations": [
           "SOURCE_EVENT_CANDIDATE"
         ],
@@ -29534,51 +29532,31 @@
           "SOURCE_EVENT_CANDIDATE"
         ],
         "claimsContests": [],
-        "changes": [
-          "SOURCE_OWNED_CHANGE_REQUIRED"
-        ],
-        "verification": [
-          "NEW_SOURCE_OBSERVATION"
-        ],
-        "recallOpportunities": [
-          "CONTEXTUAL_SOURCE_RESOLUTION"
-        ]
+        "changes": [],
+        "verification": [],
+        "recallOpportunities": []
       },
       "participation": {
-        "eligibility": "SOURCE_MUST_ISSUE",
-        "purposes": [
-          "DOMAIN_IMPROVEMENT_EXPLICIT"
-        ],
-        "lawfulBasis": "SOURCE_MUST_PROVE",
+        "eligibility": "DENY",
+        "purposes": [],
+        "lawfulBasis": "NONE",
         "consent": "NOT_INFERRED_FROM_USE",
-        "allowedMemoryClasses": [
-          "ORGANIZATIONAL"
-        ],
-        "retention": "SOURCE_OWNED_EXPLICIT",
-        "promotion": "SEPARATE_ELIGIBILITY_REQUIRED",
-        "crossDomain": "SEPARATE_SOURCE_ISSUED_ELIGIBILITY",
-        "ai": "SEPARATE_EXPLICIT_SCOPE",
+        "allowedMemoryClasses": [],
+        "retention": "NO_ARTIFACT",
+        "promotion": "FORBIDDEN",
+        "crossDomain": "DENY",
+        "ai": "DENY",
         "minimization": "ALLOWLIST_FIELDS_ONLY",
-        "sensitivity": "ordinary"
+        "sensitivity": "private-content"
       },
       "crossDomainHandoffs": [],
-      "missing": [
-        "source-issued-learning-eligibility",
-        "semantic-observation-or-outcome",
-        "source-change-receipt",
-        "recall-policy",
-        "vertical-slice-proof"
-      ],
+      "missing": [],
       "execution": {
-        "readiness": "NEEDS_HUMAN_DECISION",
-        "batchId": "B09_REGULATED_PRIVATE",
-        "action": "NO_RUNTIME_IMPLEMENTATION",
-        "reason": "De capability mengt persoonlijke of hoog-impact context met operationele state; de toegestane scheiding is niet besloten.",
-        "blockers": [
-          "human-decision",
-          "memory-class",
-          "purpose-scope"
-        ]
+        "readiness": "PROHIBITED",
+        "batchId": "B00_FINAL_GUARDS",
+        "action": "ENFORCE_DENY",
+        "reason": "De primaire inhoud mag bewust geen learning artifact worden.",
+        "blockers": []
       }
     },
     {
@@ -31230,15 +31208,11 @@
           "ai"
         ]
       },
-      "classification": "NOT_YET_LOOP_CAPABLE",
-      "classificationReason": "Er bestaan betekenisvolle mutaties of uitkomsten, maar geen bewezen eligibility → change → recall-contract voor deze capability.",
+      "classification": "NO_LEARNING_VALUE",
+      "classificationReason": "Deze capability is een read model, transport- of presentatielaag en bezit geen semantische leeruitkomst.",
       "loop": {
-        "occurrences": [
-          "SEMANTIC_MUTATION"
-        ],
-        "observations": [
-          "SOURCE_OWNED_ONLY"
-        ],
+        "occurrences": [],
+        "observations": [],
         "expectations": [
           "SOURCE_EVENT_CANDIDATE"
         ],
@@ -31246,52 +31220,31 @@
           "SOURCE_EVENT_CANDIDATE"
         ],
         "claimsContests": [],
-        "changes": [
-          "SOURCE_OWNED_CHANGE_REQUIRED"
-        ],
-        "verification": [
-          "NEW_SOURCE_OBSERVATION"
-        ],
-        "recallOpportunities": [
-          "CONTEXTUAL_SOURCE_RESOLUTION"
-        ]
+        "changes": [],
+        "verification": [],
+        "recallOpportunities": []
       },
       "participation": {
-        "eligibility": "SOURCE_MUST_ISSUE",
-        "purposes": [
-          "DOMAIN_IMPROVEMENT_EXPLICIT"
-        ],
-        "lawfulBasis": "SOURCE_MUST_PROVE",
+        "eligibility": "DENY",
+        "purposes": [],
+        "lawfulBasis": "NONE",
         "consent": "NOT_INFERRED_FROM_USE",
-        "allowedMemoryClasses": [
-          "ORGANIZATIONAL"
-        ],
-        "retention": "SOURCE_OWNED_EXPLICIT",
-        "promotion": "SEPARATE_ELIGIBILITY_REQUIRED",
-        "crossDomain": "SEPARATE_SOURCE_ISSUED_ELIGIBILITY",
-        "ai": "SEPARATE_EXPLICIT_SCOPE",
+        "allowedMemoryClasses": [],
+        "retention": "NOT_APPLICABLE",
+        "promotion": "NOT_APPLICABLE",
+        "crossDomain": "DENY",
+        "ai": "DENY",
         "minimization": "ALLOWLIST_FIELDS_ONLY",
         "sensitivity": "ordinary"
       },
       "crossDomainHandoffs": [],
-      "missing": [
-        "source-issued-learning-eligibility",
-        "semantic-observation-or-outcome",
-        "source-change-receipt",
-        "recall-policy",
-        "vertical-slice-proof"
-      ],
+      "missing": [],
       "execution": {
-        "readiness": "NEEDS_TECHNICAL_PREREQUISITE",
-        "batchId": "B09_REGULATED_PRIVATE",
-        "action": "BUILD_SOURCE_PREREQUISITE_BEFORE_ADAPTER",
-        "reason": "Learning value is mogelijk, maar een stabiel source-object, versioned change target, durable event of recoverybewijs ontbreekt.",
-        "blockers": [
-          "source-object",
-          "versioned-change-target",
-          "durable-event",
-          "recovery-proof"
-        ]
+        "readiness": "NO_LEARNING_VALUE",
+        "batchId": "B00_FINAL_GUARDS",
+        "action": "KEEP_OUTSIDE_FABRIC",
+        "reason": "De capability bezit geen semantische learning lifecycle.",
+        "blockers": []
       }
     },
     {

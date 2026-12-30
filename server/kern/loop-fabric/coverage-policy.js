@@ -35,8 +35,12 @@ const DOMAINS=Object.freeze([
 ]);
 
 // Een eigen makersvergelijking geeft geen toestemming voor gedeeld Fabric-geheugen.
-const PROHIBITED=new Set(['creator-prive','gedachten','member-dm','dom-notities','rtf-samen','noodkaart']);
-const NO_VALUE=new Set(['kern-state','kern-live','kern-klok','kern-gids','ov-media','dom-asset','ov-browser','kern-taal']);
+const PROHIBITED=new Set(['creator-prive','gedachten','member-dm','dom-notities','rtf-samen','noodkaart',
+  // een bezwaar tegen een besluit van RTG: iemands eigen woorden over zijn eigen inhoud, en een recht
+  'tg-bezwaar']);
+const NO_VALUE=new Set(['kern-state','kern-live','kern-klok','kern-gids','ov-media','dom-asset','ov-browser','kern-taal',
+  // het lid LEEST hier alleen voor wie hij mag kopen en wat hij aanvroeg; de aankoop zelf is van het domein waar hij koopt
+  'bk-zakelijk']);
 const HUMAN=new Set([
   'dagmetingen','gemoed','medicijnen','ov-zorgprofiel','dom-care','opvangwijzer','dom-beschermdeur',
   'tg-inlog','tg-pin','tg-sso','tg-gegevens','tg-aanmeld','dom-rtgid','paspoort','verificatie','webauthn',

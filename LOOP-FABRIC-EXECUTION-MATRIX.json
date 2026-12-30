@@ -54,6 +54,7 @@
         "communication",
         "files-documents",
         "health-care",
+        "identity-organizations",
         "loop-fabric",
         "personal-life",
         "platform"
@@ -66,11 +67,13 @@
         "loop-fabric",
         "dom-notities",
         "dom-asset",
+        "tg-bezwaar",
         "kern-state",
         "kern-live",
         "kern-taal",
         "kern-klok",
         "kern-gids",
+        "bk-zakelijk",
         "ov-media",
         "ov-browser",
         "rtf-samen"
@@ -80,16 +83,16 @@
         "NEEDS_TECHNICAL_PREREQUISITE": 0,
         "NEEDS_HUMAN_DECISION": 0,
         "BLOCKED_BY_SCALE_ARCHITECTURE": 0,
-        "PROHIBITED": 6,
-        "NO_LEARNING_VALUE": 8
+        "PROHIBITED": 7,
+        "NO_LEARNING_VALUE": 9
       },
       "decisionDossiers": [],
       "technicalPrerequisites": [],
       "blastRadius": {
-        "sourceOwners": 15,
-        "kernelModules": 394,
-        "mutationContracts": 78,
-        "routes": 81,
+        "sourceOwners": 17,
+        "kernelModules": 396,
+        "mutationContracts": 82,
+        "routes": 85,
         "screens": 23,
         "dataSchema": "geen runtimewijziging",
         "newSharedPrimitive": "geen",
@@ -679,8 +682,7 @@
         "health-care",
         "identity-organizations",
         "pay",
-        "personal-life",
-        "platform"
+        "personal-life"
       ],
       "capabilities": [
         "member",
@@ -752,12 +754,10 @@
         "tg-link",
         "tg-gegevens",
         "tg-aanmeld",
-        "tg-bezwaar",
         "kern-meldingen",
         "kern-berichten",
         "kern-comm",
         "kern-locatie",
-        "bk-zakelijk",
         "gld-munt",
         "gld-rekening",
         "gld-splitsen",
@@ -774,8 +774,8 @@
       ],
       "readiness": {
         "READY_TO_IMPLEMENT": 0,
-        "NEEDS_TECHNICAL_PREREQUISITE": 14,
-        "NEEDS_HUMAN_DECISION": 74,
+        "NEEDS_TECHNICAL_PREREQUISITE": 13,
+        "NEEDS_HUMAN_DECISION": 73,
         "BLOCKED_BY_SCALE_ARCHITECTURE": 0,
         "PROHIBITED": 0,
         "NO_LEARNING_VALUE": 0
@@ -797,10 +797,10 @@
         "P08_PERSONAL_STRUCTURAL_RELEASE"
       ],
       "blastRadius": {
-        "sourceOwners": 88,
-        "kernelModules": 572,
-        "mutationContracts": 2214,
-        "routes": 2237,
+        "sourceOwners": 86,
+        "kernelModules": 570,
+        "mutationContracts": 2210,
+        "routes": 2233,
         "screens": 107,
         "dataSchema": "geen learning-opslag vóór menselijke/juridische beslissing",
         "newSharedPrimitive": "geen",
@@ -817,7 +817,6 @@
         ]
       },
       "blockers": [
-        "durable-event",
         "human-decision",
         "lawful-basis",
         "memory-class",
@@ -826,9 +825,7 @@
         "retention",
         "retention-proof",
         "source-contract",
-        "source-flow",
-        "source-object",
-        "versioned-change-target"
+        "source-flow"
       ]
     }
   ]

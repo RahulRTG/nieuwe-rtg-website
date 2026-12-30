@@ -28,7 +28,7 @@ const path = require('path');
 
 const WORTEL = path.join(__dirname, '..');
 const SCHERMEN = ['office', 'app', 'bestanden', 'reizen-veilig', 'reizen',
-  'sociaal', 'comm', 'meet', 'vonk', 'rendezvous', 'entourage', 'attenties', 'cercle', 'sociaal-prive', 'magnaat',
+  'sociaal', 'comm', 'meet', 'vonk', 'rendezvous', 'entourage', 'attenties', 'cercle', 'magnaat',
   'leverancier-aanvragen', 'leverancier-marketing', 'mijnmall', 'wereld', 'living-world', 'library', 'agenda', 'notities', 'reisbureau',
   /* De schuldlijst van besluit 11 (CONTEXT_SCHULD, scripts/edgedekking.js), afgelost
      met apps/schermcontext.js: elk van deze schermen laadt het register
@@ -39,10 +39,12 @@ const SCHERMEN = ['office', 'app', 'bestanden', 'reizen-veilig', 'reizen',
   'onderneming', 'ov', 'overheidspda', 'partner-worden', 'passkeys', 'podium', 'rechtbank', 'rijksloket', 'rtgid',
   'rtgschool', 'scanner', 'sitemaker', 'sportclub', 'techniek', 'theater', 'thuis', 'websitestudio',
   'boardroom', 'boeken', 'foodcourt', 'hotels', 'mijn-post', 'nieuws', 'reisboek', 'rtmail', 'salon',
-  'sport', 'uitgaan', 'vluchten', 'wonen', 'zaal'];
+  'sport', 'uitgaan', 'vluchten', 'wonen', 'zaal', 'table', 'training'];
 /* De volgorde die het register eist: eerst de leer, dan de delen, dan het register.
    De objectpoort (shared/objectverwijzing.js, stap 20) is zo'n deel: het register
    pakt hem bij het laden, en zonder poort gaat er geen object door. */
+// Sociaal-prive gebruikt inmiddels uitsluitend de native DS-context; zijn
+// eigen volledige browsercontract staat in test/gezelschap-ds.e2e.js.
 const VOLGORDE = ['/shared/adaptief.js', '/shared/objectverwijzing.js', '/shared/adaptief/vorm.js', '/shared/adaptief/register.js'];
 
 function scripts(scherm) {

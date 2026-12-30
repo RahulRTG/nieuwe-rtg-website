@@ -11,6 +11,40 @@ branch `codex/rahul-universal-intelligence`. Naburige werkboom
 Node v24.18.0, macOS arm64. Op verzoek voortgezet in draft-PR #831;
 geen merge of productieactie.
 
+### Eenduidige toolidentiteit vóór uitvoering — vervolg op bcaf05214
+
+Basis: bcaf052149b673859ec07e6619ba52d01809a8cc. De stuurlus koppelt een
+uitkomst met tool_use_id aan de ID van de modelaanvraag. De bestaande
+modelantwoordpoort controleerde argumenten en eindstatus, maar niet deze
+identiteit. Een batch met een ontbrekende, ongeldige of herhaalde ID kon daardoor
+al een voorafgaande geldige schrijfpoging uitvoeren en daarna doorgaan.
+
+De bestaande poort in server/kern/stuur/luspakket.js weigert nu de volledige
+batch als een tool-ID geen niet-lege string is of al binnen dezelfde batch
+voorkomt. Geen ID herschreven of bedacht. De lokale verzameling bestaat alleen
+voor deze antwoordcontrole; geen nieuw register, opslag of tweede validator.
+Bestaande onderbreking stopt ook latere deeltaken en synthese. Eerder uitgevoerde
+HTTP-uitkomsten blijven bewaard. Geldige verschillende ID's houden hun eigen
+resultaatkoppeling. Dit verleent geen bevoegdheid en is geen domein-idempotentie
+of deduplicatie tussen verzoeken/sessies; die grenzen blijven afzonderlijk.
+
+Nulmeting: drie nieuwe proeven rood; 13/16 groen. Na herstel 44/44 gerichte
+model-, antwoordgrens-, plan- en kaartpaginatests en 68/68 aansluitende stuur-,
+rail-, context- en echte taakbeeld-HTTP-tests groen, nul skips. Zestien ongeldige
+ID-varianten via OpenAI-normalisatie en interne railvorm: ontbrekend, null, leeg,
+witte ruimte, getal, object, array en dubbel. De echte lokale HTTP-server bewijst
+nul schrijfpogingen uit een geweigerde batch; domeinantwoord en sessie zijn
+fixtures, geen productiedomeineffect of live providerkwaliteit. Logs
+.release/rahul-universal/toolidentiteit-voor.log, toolidentiteit-na.log en
+toolidentiteit-aansluiting.log. Node v24.18.0, macOS arm64.
+
+CURE: een concrete onvolledigheid in het bestaande toolcontract gesloten.
+Consolidatie: dezelfde centrale modelantwoordpoort en foutafhandeling gebruikt;
+geen aparte providerregel of uitvoeringsroute. Retirement: geen capability,
+compatibiliteitsroute of veiligheidscontrole verwijderd. De rest van het
+modelenvelopcontract, duurzame hervatting en volledige masterdekking blijven open.
+De eerdere volledige lokale kwalificatie na Living Lab moet nog worden herhaald.
+
 ### Living Lab: wachten op werkelijk vernieuwde dossierinhoud — vervolg op 2a197a564
 
 Basis: 2a197a564e2af0818f6710ae8425ef21aff172de. De browserproef wachtte

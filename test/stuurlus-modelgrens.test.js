@@ -21,11 +21,11 @@ function provider(soort, afgebroken, metTool) {
   return metTool ? { ...tools, stop_reason: afgebroken ? 'max_tokens' : 'tool_use' }
     : tekst('Alles geregeld.', afgebroken ? 'max_tokens' : 'end_turn');
 }
-async function omgeving(t, antwoord) {
+async function omgeving(t, antwoord, pad = PAD) {
   let httpCalls = 0, modelCalls = 0;
   const server = http.createServer((req, res) => {
     req.resume(); req.on('end', () => {
-      assert.equal(req.url, PAD); httpCalls++;
+      assert.equal(req.url, pad); httpCalls++;
       res.setHeader('Content-Type', 'application/json'); res.end('{"afspraken":[]}');
     });
   });
@@ -33,7 +33,7 @@ async function omgeving(t, antwoord) {
   t.after(() => { server.closeAllConnections(); return new Promise(resolve => server.close(resolve)); });
   const { stuurRoep } = maakStuur({ crypto, app: {} });
   const lus = maakLus({ anthropic: { messages: { create: async input => antwoord(++modelCalls, input) } },
-    app: {}, classificeer, parseSubs, stuurPaden: () => [PAD], stuurRoep });
+    app: {}, classificeer, parseSubs, stuurPaden: () => [pad], stuurRoep });
   return { telling: () => ({ httpCalls, modelCalls }), run: (vraag = 'Lees mijn agenda') =>
     lus({ session: { key: 'modelgrens-testlid' }, socket: { localPort: server.address().port }, get: () => '' },
       { vraag, wereld: 'member' }) };
@@ -171,4 +171,61 @@ test('lege argumentobjecten en weggelaten optionele Gemini-args blijven geldig',
     assert.equal(uit.onderbroken, undefined);
     assert.deepEqual(o.telling(), { httpCalls: 0, modelCalls: 2 });
   }
+});
+
+// Een tool-ID koppelt de uitkomst aan precies één aanvraag in deze batch.
+// Het is geen domein-idempotentiesleutel of toestemming om iets uit te voeren.
+const SCHRIJF = '/api/mediaos/volg';
+const schrijf = { ...tool, id: 'eerste', input: { pad: SCHRIJF, body: {}, zeker: true,
+  begrepen: 'Volg het gekozen onderwerp voor dit testlid' } };
+function identiteitsBatch(soort, id) {
+  const content = [schrijf, { type: 'tool_use', id, name: 'kaart', input: {} }];
+  if (soort === 'openai') return openai({ choices: [{ finish_reason: 'tool_calls', message: {
+    tool_calls: content.map(c => ({ id: c.id, function: { name: c.name, arguments: JSON.stringify(c.input) } }))
+  } }] });
+  return { stop_reason: 'tool_use', content };
+}
+
+test('ontbrekende, ongeldige of dubbele tool-ID blokkeert de hele batch vóór een schrijfpoging', async t => {
+  for (const soort of ['openai', 'rail']) for (const id of [undefined, null, '', '  ', 42, {}, [], 'eerste']) {
+    const o = await omgeving(t, n => n === 1 ? identiteitsBatch(soort, id) : tekst('Alles geregeld.'), SCHRIJF);
+    const uit = await o.run();
+    assert.deepEqual(o.telling(), { httpCalls: 0, modelCalls: 1 },
+      'Een ongeldige tool-ID mag ook de voorafgaande geldige schrijfstap niet uitvoeren.');
+    assert.equal(uit?.onderbroken, true); assert.deepEqual(uit.acties, []);
+    assert.doesNotMatch(uit.tekst, /Alles geregeld/);
+  }
+});
+
+test('eerdere HTTP-uitkomst blijft bewaard wanneer een latere batch dubbele tool-ID heeft', async t => {
+  const o = await omgeving(t, n => n === 1 ? { stop_reason: 'tool_use', content: [schrijf] }
+    : n === 2 ? identiteitsBatch('rail', 'eerste') : tekst('Alles geregeld.'), SCHRIJF);
+  const uit = await o.run();
+  assert.deepEqual(o.telling(), { httpCalls: 1, modelCalls: 2 });
+  assert.equal(uit.onderbroken, true); assert.equal(uit.acties.length, 1);
+  assert.equal(uit.acties[0].pad, SCHRIJF); assert.equal(uit.acties[0].status, 200);
+});
+
+test('dubbele tool-ID in een deeltaak stopt vervolgtaken en synthese', async t => {
+  const o = await omgeving(t, n => n === 1 ? tekst('["Lees agenda", "Bekijk reis"]')
+    : n === 2 ? identiteitsBatch('rail', 'eerste') : tekst('Alles geregeld.'), SCHRIJF);
+  const uit = await o.run('Plan een complete reis voor 4 personen');
+  assert.equal(uit.onderbroken, true);
+  assert.deepEqual(o.telling(), { httpCalls: 0, modelCalls: 2 });
+  assert.deepEqual(uit.acties, []);
+});
+
+test('verschillende tool-ID koppelt ieder antwoord aan zijn eigen aanvraag', async t => {
+  const batch = { stop_reason: 'tool_use', content: [tool, { ...tool, id: 'tweede' }] };
+  let ontvangen;
+  const o = await omgeving(t, (n, invoer) => {
+    if (n === 1) return batch;
+    ontvangen = invoer.messages.at(-1).content;
+    return tekst('Beide bronnen gelezen.');
+  });
+  const uit = await o.run();
+  assert.equal(uit.onderbroken, undefined);
+  assert.deepEqual(o.telling(), { httpCalls: 2, modelCalls: 2 });
+  assert.deepEqual(ontvangen.map(c => c.tool_use_id), ['lees', 'tweede']);
+  assert.equal(uit.acties.length, 2, 'De ID-controle is geen semantische deduplicatie van domeinacties.');
 });

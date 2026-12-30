@@ -34,8 +34,16 @@ function toolTekst(uit) {
 /* Ook het inkomende modelantwoord moet heel zijn. Een afgebroken toolbatch
    kan syntactisch bruikbare maar inhoudelijk onvolledige opdrachten bevatten. */
 function modelAntwoord(antwoord) {
-  const ongeldigeInvoer = Array.isArray(antwoord?.content) && antwoord.content.some((c) =>
-    c?.type === 'tool_use' && (!c.input || typeof c.input !== 'object' || Array.isArray(c.input)));
+  // tool_result verwijst naar deze ID. Een ontbrekende of dubbele ID maakt
+  // die koppeling ambigu; keur de hele batch vóór de eerste domeinaanroep.
+  // Alleen deze batch: dit is geen durable idempotentie- of autorisatiebewijs.
+  const ids = new Set();
+  const ongeldigeInvoer = Array.isArray(antwoord?.content) && antwoord.content.some((c) => {
+    if (c?.type !== 'tool_use') return false;
+    if (typeof c.id !== 'string' || !c.id.trim() || ids.has(c.id)) return true;
+    ids.add(c.id);
+    return !c.input || typeof c.input !== 'object' || Array.isArray(c.input);
+  });
   if (ongeldigeInvoer || (antwoord && ![undefined, 'end_turn', 'stop_sequence', 'tool_use'].includes(antwoord.stop_reason)))
     throw Object.assign(new Error('Modelantwoord niet volledig afgerond.'), { code: 'MODELANTWOORD_ONVOLLEDIG' });
   return antwoord;

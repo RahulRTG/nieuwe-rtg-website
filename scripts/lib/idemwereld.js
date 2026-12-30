@@ -358,6 +358,19 @@ async function zetWereldKlaar({ post, tokens, datamap, geldlid, tweedeLid }) {
       const acc = await stil('/api/foundation/school/personeel/uitnodiging/accepteer', { uitnodiging });
       w.personeelToken = veld(acc, 'personeelToken');
     }
+    /* Een tweede leraar, want meelezen met een les doet een ander dan de maker.
+       De postbus houdt de vorige uitnodiging nog vast; vandaar het wachten op
+       een andere. */
+    await stil('/api/foundation/school/personeel/uitnodig', {
+      schoolCode: w.schoolCode, beheerToken: w.schoolBeheerToken,
+      naam: 'Proefcollega', email: 'proefcollega@example.invalid', rollen: ['leraar']
+    });
+    let tweede = null;
+    for (let i = 0; i < 10 && !tweede; i++) {
+      const u = await uitPostbus(datamap, 'uitnodiging=');
+      if (u && u !== uitnodiging) tweede = u; else await new Promise(r => setTimeout(r, 200));
+    }
+    if (tweede) w.collegaToken = veld(await stil('/api/foundation/school/personeel/uitnodiging/accepteer', { uitnodiging: tweede }), 'personeelToken');
     if (w.personeelToken) {
       const klas = await stil('/api/foundation/school/leraar/klas/maak', {
         schoolCode: w.schoolCode, personeelToken: w.personeelToken, naam: 'Proefklas'
@@ -1260,6 +1273,7 @@ const siteOnline = (basis, rol, sleutel) => async ({ post, tokenVoor, w }) => {
 
 const VOORZIENINGEN = {
   ...require('./idemwereld-agenda')(versSleutel),
+  ...require('./idemwereld-inrichting')(versSleutel),
   ...require('./idemwereld-locatie')(versSleutel),
   ...require('./idemschoolles').schoolles,
   /* EEN VERS SJABLOON, want verwijderen vraagt er sinds 18 oktober 2026 een dat

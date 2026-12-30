@@ -88,6 +88,13 @@ test('LibraryOS-scherm: Work naar Edition 1, lezen, feedback, correctie en Editi
     for (const id of ['#solo-decision', '#solo-rights', '#solo-foundation']) await page.check(id);
     await page.click('#solo'); await page.waitForFunction(() => /rechten zijn vastgelegd/.test(document.querySelector('#status').textContent));
     await page.click('#release'); await page.waitForFunction(() => /immutable vrijgegeven/.test(document.querySelector('#status').textContent), null, { timeout: 10000 });
+    await page.click('#editions summary'); await page.click('[data-schoolvrij]');
+    await page.waitForFunction(() => /Vul de schoolcode/.test(document.querySelector('#status').textContent));
+    await page.fill('[data-schoolcode]', 'proef1'); await page.fill('[data-schoolnaam]', 'Library maker'); await page.check('[data-schoolrecht]');
+    assert.ok(await page.locator('[data-schoolcode]').evaluate(e => e.getBoundingClientRect().width) > 150, 'het veld is breed genoeg om in te vullen');
+    await page.click('[data-schoolvrij]'); await page.waitForFunction(() => /Vrijgegeven voor school PROEF1/.test(document.querySelector('#status').textContent));
+    await page.click('#editions summary'); await page.click('[data-schoolweg]');
+    await page.waitForFunction(() => /dicht voor deze school/.test(document.querySelector('#status').textContent));
     await page.click('[data-read]'); await page.waitForFunction(() => /1964/.test(document.querySelector('#paper').textContent));
     await page.fill('#reader-note', 'Persoonlijke vraag voor later.'); await page.click('#save-note');
     await page.selectOption('#feedback-kind', 'correction');

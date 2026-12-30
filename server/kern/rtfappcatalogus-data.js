@@ -49,7 +49,7 @@ const R = [
   ['rust', 'Even rust', 'gevoel', 'kind', '/apps/foundation/rust.html', 'Een stille plek in de app als het te druk wordt in je hoofd.'],
   ['pesten', 'Sterker dan pesten', 'gevoel', 'kind', '/apps/foundation/pesten.html', 'Wat je kunt doen als je gepest wordt, en bij wie je terechtkunt.'],
   ['kompas', 'Kompas', 'gevoel', 'tiener', '/apps/foundation/kompas.html', 'Het tienerkompas: koers houden als alles tegelijk komt.'],
-  ['steun', 'Steun voor jou', 'gevoel', 'tiener', '/apps/foundation/steun.html', 'Een luisterend oor en echte hulplijnen, altijd bereikbaar.'],
+  ['steun', 'Steun voor jou', 'gevoel', 'tiener', '/apps/foundation/steun.html', 'Een luisterend oor en echte hulplijnen, met wanneer ze bereikbaar zijn.'],
   ['hulpwijzer', 'Hulpwijzer', 'gevoel', 'gezin', '/apps/foundation/hulpwijzer.html', 'Welke hulp bestaat er, en waar klop je aan? Alles op een rij.'],
   ['onveilig', 'Als je niet veilig bent', 'gevoel', 'gezin', '/apps/foundation/onveilig.html', 'Waar je gratis terechtkunt bij geweld, misbruik, uitbuiting of geen slaapplek.'],
   ['wegwijzer', 'Zelf iets in gang zetten', 'gevoel', 'gezin', '/apps/foundation/wegwijzer.html', 'Zonder account en zonder je naam een hulpvraag achterlaten, met een code om hem in te trekken.'],
@@ -77,7 +77,7 @@ const R = [
 
   // ---- bibliotheken ----
   ['schoolbieb', 'School-Bibliotheek', 'bieb', 'kind', '/apps/foundation/schoolbieb.html', 'Lesmateriaal en oefenstof per vak en per jaar.'],
-  ['beroepen', 'Beroepen-Bibliotheek', 'bieb', 'tiener', '/apps/foundation/beroepen.html', 'Wat je later kunt worden: honderden beroepen, eerlijk beschreven.'],
+  ['beroepen', 'Beroepen-Bibliotheek', 'bieb', 'tiener', '/apps/foundation/beroepen.html', 'Wat je later kunt worden: per beroep een echte les uit het vak.'],
   ['geloofbieb', 'Geloof & Wijsheid', 'bieb', 'gezin', '/apps/foundation/geloofbieb.html', 'Alle tradities als gelijken naast elkaar, met echte leesbare teksten.']
 ];
 

@@ -37,7 +37,7 @@
       '<button data-ftlin="'+l.id+'" class="s-ytc7pj">'+T('fit.les.in','Meld aan')+'</button></div></div>').join('');
 
     // padel- en tennisbanen zonder dubbele boekingen
-    h += '<div class="st-sec h-mt100">'+T('fit.banen','Banen')+' · '+eur(d.baanUurprijs)+' '+T('fit.peruur','per uur')+'</div>'+
+    h += '<div class="st-sec h-mt100">'+T('fit.banen','Banen')+' · '+inEur(d.baanUurprijs)+' '+T('fit.peruur','per uur')+'</div>'+
       '<div class="s-owx58s">'+
       '<div class="row-gap"><select id="ftBaan" class="st-in h-flex2">'+d.banen.map(b=>'<option value="'+b.id+'">'+esc(b.naam)+'</option>').join('')+'</select>'+
       '<input id="ftBNaam" class="st-in h-flex2" placeholder="'+T('fit.baan.naam','Op naam van')+'" maxlength="60"></div>'+

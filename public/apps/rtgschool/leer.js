@@ -157,6 +157,7 @@
       }).join('');
       document.getElementById('lesInhoud').innerHTML = '<b>' + esc(d.doel.naam) + '</b> (' + esc(d.doel.vak) + ')' +
         '<p id="lesTekst" class="leer-les-tekst" >' + esc(d.doel.les) + '</p>' +
+        (d.doel.oefenbaar ? '<div class="rij h-mt50"><button class="knop" id="lesOefen" type="button">Oefenen</button></div>' : '') +
         (uitleg ? '<div class="rij h-mt50"><span class="sec leer-uitleg-kop" >Leg anders uit</span>' + uitleg + '</div>' : '') +
         (d.doel.maken ? '<div class="sec h-mt80">Zo laat je het zien</div><p>' + esc(d.doel.maken.opdracht) + '</p>' +
           '<p class="leeg">Hier let je leraar op: ' + esc(d.doel.maken.punten.join('; ')) + '. Lever het in als je leraar de opdracht klaarzet.</p>' : '') +
@@ -166,6 +167,8 @@
               '. Dat eerst doen scheelt hier veel gepuzzel.</p>'
             : '<p class="leeg">Alles wat hieronder ligt, heb je al behaald.</p>')
           : '');
+      var oef = document.getElementById('lesOefen');
+      if (oef) oef.addEventListener('click', function () { oefenStart(doelId); });
       var kern = d.doel.les;
       Array.prototype.forEach.call(document.querySelectorAll('[data-uitleg]'), function (b) {
         b.addEventListener('click', function () {
@@ -216,6 +219,7 @@
     if (!el) return;
     try {
       var d = await api('/api/leerstof/dag');
+      if (window.RTGSchoolPeiling) RTGSchoolPeiling.toon(d.peilen || []);
       el.innerHTML = (d.stukken.length
         ? d.stukken.map(function (x) {
             var knop = x.soort === 'herhalen' ? 'herhaal' : 'oefen';
@@ -361,7 +365,7 @@
     document.getElementById('inschrijfKnop').addEventListener('click', async function () {
       var f = document.getElementById('ladderKies').value;
       if (!f) { meld('Kies eerst een fase op de ladder.'); return; }
-      try { await api('/api/onderwijs/inschrijf', { fase: f }); meld('Ingeschreven; je paspoort loopt vanaf hier mee.'); laadPaspoort(); }
+      try { await api('/api/onderwijs/inschrijf', { fase: f }); meld('Ingeschreven; je paspoort loopt vanaf hier mee.'); laadPaspoort(); toonDag(); }
       catch (e) { meld(e.message); }
     });
     document.getElementById('jaarKnop').addEventListener('click', async function () {
@@ -379,8 +383,12 @@
     document.getElementById('oefenIn').addEventListener('keydown', function (e) { if (e.key === 'Enter') oefenAntwoord(this.value); });
     toonHerhalingen();
     toonDag();
+    /* Vanuit de schoolbibliotheek kom je binnen op een les; de server bepaalt of
+       die bij je leeftijd hoort. */
+    var gevraagd = new URLSearchParams(location.search).get('doel');
+    if (gevraagd) toonLes(gevraagd);
     if (window.RTGSchoolMeer) RTGSchoolMeer.start();
   }
 
-  window.RTGSchool = { start: start, laadPaspoort: laadPaspoort, oefenAntwoord: oefenAntwoord };
+  window.RTGSchool = { start: start, laadPaspoort: laadPaspoort, oefenAntwoord: oefenAntwoord, toonDag: toonDag };
 })();

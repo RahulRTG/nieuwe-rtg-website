@@ -12,35 +12,46 @@ window.SPart.invoer = function () {
   vak.dataset.klas = P.klasCode();
 
   function begin(tekst) {
-    vak.innerHTML = '<label class="stil">Word-bestand of cursuspakket<br><input type="file" id="invBestand" accept=".docx,.imscc,.zip"></label>' +
+    vak.innerHTML = '<label class="ds-schoolveld">Word, PowerPoint, pdf of cursusexport<input class="veld" type="file" id="invBestand" accept=".docx,.pptx,.pdf,.imscc,.zip"></label>' +
       '<div id="invUit" role="status">' + (tekst ? '<p class="stil">' + esc(tekst) + '</p>' : '') + '</div>';
     q('invBestand').addEventListener('change', kies);
-  }
-  function url(blob) {
-    return new Promise(function (ok, mis) {
-      var r = new FileReader(); r.onload = function () { ok(r.result); }; r.onerror = function () { mis(new Error('Dit bestand kan niet worden gelezen.')); };
-      r.readAsDataURL(blob);
-    });
   }
   async function kies() {
     var f = q('invBestand').files[0], klas = vak.dataset.klas; if (!f) return;
     q('invUit').innerHTML = '<p class="stil">Bezig met lezen.</p>';
     try {
-      var r = await kl('/school/invoer/lees', { dataUrl: await url(await P.invoerPakket.licht(f)), naam: f.name });
+      var r = await kl('/school/invoer/lees', { dataUrl: await P.invoerPakket.dataUrl(await ((await P.invoerPdf.is(f)) ? P.invoerPdf : P.invoerPakket).licht(f)), naam: f.name });
       if (vak.dataset.klas !== klas) return;
       if (r.body.error) throw new Error(r.body.error);
       toon(r.body);
     } catch (e) { if (vak.dataset.klas === klas) begin(e.message); }
   }
 
+  /* Wat u hier verandert, staat meteen in het voorstel; bewaren gebeurt pas bij
+     het overnemen. */
+  function stukken(m, in_) {
+    in_.innerHTML = m.stukken.map(function (s, j) {
+      return '<div class="h-my50"><label class="ds-schoolveld">Kop<input class="veld" data-kop="' + j + '" maxlength="100" value="' + esc(s.titel) + '"></label>' +
+        (s.soort === 'link' ? '<div class="stil ds-schooltekst">' + esc(s.url) + '</div>'
+          : '<label class="ds-schoolveld">Tekst<textarea class="veld" data-tekst="' + j + '" maxlength="8000" rows="' + Math.min(14, 3 + Math.ceil(s.tekst.length / 70)) + '">' + esc(s.tekst) + '</textarea></label>') +
+        '<button class="knop h-mt50" type="button" data-weg="' + j + '" aria-label="Haal weg: ' + esc(s.titel) + '">Haal dit stuk weg</button></div>';
+    }).join('') || '<p class="stil">Deze module is nu leeg.</p>';
+    in_.querySelectorAll('[data-kop]').forEach(function (e) { e.addEventListener('input', function () { m.stukken[e.dataset.kop].titel = e.value; }); });
+    in_.querySelectorAll('[data-tekst]').forEach(function (e) { e.addEventListener('input', function () { m.stukken[e.dataset.tekst].tekst = e.value; }); });
+    in_.querySelectorAll('[data-weg]').forEach(function (e) { e.addEventListener('click', function () {
+      var j = Number(e.dataset.weg); m.stukken.splice(j, 1); stukken(m, in_);
+      var na = in_.querySelectorAll('[data-weg]'); if (na.length) na[Math.min(j, na.length - 1)].focus();
+    }); });
+  }
+
   function toon(d) {
     q('invUit').innerHTML = '<p class="stil">' + esc(d.soort) + '. ' + esc(d.uitleg) + '</p>' +
       d.modules.map(function (m, i) {
-        return '<div class="item"><label><input type="checkbox" data-invmee="' + i + '" checked> <b>' + esc(m.titel) + '</b> <span class="stil">' + m.stukken.length + (m.stukken.length === 1 ? ' stuk' : ' stukken') + '</span></label></div>' +
-          '<details class="h-my40"><summary class="stil">Lees de inhoud</summary>' + m.stukken.map(function (s) {
-            return '<div class="h-my40"><b>' + esc(s.titel) + '</b><div class="ds-schooltekst">' + esc(s.tekst || s.url) + '</div></div>';
-          }).join('') + '</details>' +
-          '<input class="veld h-mb50" data-invdoel="' + i + '" maxlength="80" placeholder="Leerdoel (mag leeg)" aria-label="Leerdoel van ' + esc(m.titel) + '">';
+        return '<fieldset class="item"><legend class="stil">' + (d.modules.length > 1 ? 'Module ' + (i + 1) + ' van ' + d.modules.length : 'Module') + ', ' + m.stukken.length + (m.stukken.length === 1 ? ' stuk' : ' stukken') + '</legend>' +
+          '<label class="ds-schoolkeuze"><input type="checkbox" data-invmee="' + i + '" checked> Neem deze module over</label>' +
+          '<label class="ds-schoolveld">Titel<input class="veld" data-invtitel="' + i + '" maxlength="100" value="' + esc(m.titel) + '"></label>' +
+          '<label class="ds-schoolveld">Leerdoel (mag leeg)<input class="veld" data-invdoel="' + i + '" maxlength="80"></label>' +
+          '<details class="ds-schoolveld" data-invopen="' + i + '"><summary>Lees en verbeter de inhoud</summary><div></div></details></fieldset>';
       }).join('') +
       (d.nietMee.length ? '<div class="kop h-mt50">Komt niet mee</div>' + d.nietMee.map(function (x) {
         return '<div class="stil">' + esc(x.wat) + ': ' + x.aantal + (x.titels.length ? ' (' + esc(x.titels.join(', ')) + (x.aantal > x.titels.length ? ' en meer' : '') + ')' : '') + '</div>';
@@ -54,13 +65,20 @@ window.SPart.invoer = function () {
       '<label class="stil">Mag tot en met <input class="veld" id="invTot" type="date"></label></div>' +
       '<div class="rij h-mt50"><button class="knop p" id="invNeem" type="button">Zet als concept in de klas</button>' +
       '<button class="knop" id="invStop" type="button">Neem niets over</button></div>';
+    // pas opbouwen als u kijkt: een boek heeft honderden velden
+    vak.querySelectorAll('[data-invopen]').forEach(function (det) {
+      det.addEventListener('toggle', function () { if (det.open && !det.lastChild.firstChild) stukken(d.modules[det.dataset.invopen], det.lastChild); });
+    });
     q('invStop').addEventListener('click', function () { begin(''); });
     q('invNeem').addEventListener('click', function () {
       var mee = d.modules.filter(function (m, i) {
+        m.titel = vak.querySelector('[data-invtitel="' + i + '"]').value.trim();
         m.doel = vak.querySelector('[data-invdoel="' + i + '"]').value.trim();
         return vak.querySelector('[data-invmee="' + i + '"]').checked;
       });
       if (!mee.length) return meld('Kies minstens een module.');
+      if (mee.some(function (m) { return !m.titel || !m.stukken.length; })) return meld('Elke module heeft een titel en minstens een stuk nodig.');
+      if (mee.some(function (m) { return m.stukken.some(function (s) { return !s.titel.trim() || (s.soort !== 'link' && !s.tekst.trim()); }); })) return meld('Een stuk heeft een titel en tekst nodig. Haal een leeg stuk weg.');
       if (!q('invGrond').value) return meld('Kies eerst het gebruiksrecht.');
       var knop = q('invNeem'), klas = vak.dataset.klas; knop.disabled = true;
       kl('/school/invoer/neem', { modules: mee, gebruik: { grond: q('invGrond').value, houder: q('invHouder').value.trim(), tot: q('invTot').value } }).then(function (r) {

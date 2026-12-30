@@ -37,6 +37,8 @@ const PIEK_MAANDEN = ['07', '08'];  // hooguit de helft van je dagen in juli/aug
    ze automatisch meebewegen als RTG-kantoor het object hertaxeert:
    - Access = 25% van de ticketwaarde: alleen het gebruik.
    - Asset = ticketwaarde + 15% pool-premie (beheer en onderhoud). */
+const { demoAan } = require('./demostand');
+const { voorbeeldObjecten, VOORBEELD_IDS } = require('./assets/voorbeelden');
 const ACCESS_FACTOR = 0.25;
 const ASSET_FACTOR = 1.15;
 const netjes = n => Math.round(n / 100) * 100; // prijzen op honderden
@@ -65,22 +67,15 @@ module.exports = ({ db, save, bijeen, inBundel, crypto, schoon, notify, pay, bet
     if (!db.data.assetWachtlijst) db.data.assetWachtlijst = []; // kopers die op een Asset-ticket wachten
     if (!db.data.assetTerugkoop) db.data.assetTerugkoop = [];   // uitstapverzoeken die op de kantoor-uitbetaling wachten
     if (!db.data.assetKas) db.data.assetKas = {};               // poolkas per object, in centen
-    if (!Array.isArray(db.data.sharedAssets) || !db.data.sharedAssets.length) {
-      gewijzigd = true;
-      db.data.sharedAssets = [
-        { id: 'sa-jet', naam: 'Aria One, Gulfstream G650', soort: 'privejet', icon: 'vluchten', waar: 'Thuisbasis Schiphol Oost',
-          entiteit: 'RTG Asset Pool Aria One B.V.',
-          beschrijving: 'Volledig bemand, wereldwijd inzetbaar. Uw 24 uur is een retour binnen Europa of een enkele reis intercontinentaal.',
-          waarde: 42000000 },
-        { id: 'sa-jacht', naam: 'Azul Horizon, 34 meter', soort: 'jacht', icon: 'boot', waar: 'Marina Botafoc, Ibiza',
-          entiteit: 'RTG Asset Pool Azul Horizon B.V.',
-          beschrijving: 'Met schipper en hostess. Uw 24 uur is een dag en een nacht op zee, Es Vedra bij zonsondergang inbegrepen.',
-          waarde: 9000000 },
-        { id: 'sa-villa', naam: 'Sunset Beach Villa', soort: 'villa', icon: 'parasol', waar: 'Cala Conta, Ibiza',
-          entiteit: 'RTG Asset Pool Sunset Beach B.V.',
-          beschrijving: 'Zes slaapkamers, eigen strandpad, dagelijkse housekeeping. Uw 24 uur is een volledige nacht met late check-out.',
-          waarde: 6000000 }
-      ];
+    if (!Array.isArray(db.data.sharedAssets)) { db.data.sharedAssets = []; gewijzigd = true; }
+    if (demoAan()) {
+      if (!db.data.sharedAssets.length) { db.data.sharedAssets = voorbeeldObjecten(); gewijzigd = true; }
+    } else if (db.data.sharedAssets.length) {
+      /* RTG bezit deze drie niet. Alleen een voorbeeld waar iemand een ticket op
+         heeft blijft staan: die aankoop moet afgewikkeld kunnen worden. */
+      const inBezit = new Set(db.data.assetTickets.map(t => t.assetId));
+      const houd = db.data.sharedAssets.filter(a => inBezit.has(a.id) || !VOORBEELD_IDS.includes(a.id));
+      if (houd.length !== db.data.sharedAssets.length) { db.data.sharedAssets = houd; gewijzigd = true; }
     }
     // oudere pools: elk object hoort in een eigen entiteit
     for (const a of db.data.sharedAssets) if (!a.entiteit) {

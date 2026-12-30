@@ -277,6 +277,7 @@
        (routes/office/ondernemers.js). Op CODENAAM -- de echte naam ligt in de
        kluis en hoort niet in een lijst. */
     renderCatalogusWensen();
+    renderPrijsmeldingen();
 
     /* De reisbalie en de instellingen. Ook eigen routes: het aanbod en de
        instellingen staan niet in de kantoorstaat, want ze horen bij een andere

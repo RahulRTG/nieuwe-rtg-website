@@ -9,7 +9,8 @@
 const { datumIn } = require('../kern/tijdzone');
 const { datum } = require('../lib/klok');
 const { inzendingVan, groepVan, deadlineVoor, kanInleveren } = require('../kern/opdracht');
-const { toonbaar, klaargezet, kies, termijnVan, inWoorden } = require('./bijlage-regels');
+const { toonbaar, klaargezet, kies, opnameVan, magIets, termijnVan, inWoorden, gesproken } = require('./bijlage-regels');
+const { reactiesVoor } = require('./opdracht-reactie');
 
 const MAX_TEKST = 20000;
 const MAX_VERSIES = 10;
@@ -30,9 +31,10 @@ module.exports = (sctx) => {
       groep: groepVan(o, l.sleutel).filter(s => s !== l.sleutel).map(naam),
       stand: w ? w.stand : 'nog-niet', versies: w ? w.versies.length : 0,
       tekst: w ? w.versies[w.versies.length - 1].tekst : '',
-      magBijlagen: !!o.magBijlagen, anoniem: !!o.anoniem, bijlagen: w ? toonbaar(o, w.versies[w.versies.length - 1].bijlagen) : [],
+      magBijlagen: !!o.magBijlagen, magOpname: opnameVan(o), anoniem: !!o.anoniem, bijlagen: w ? toonbaar(o, w.versies[w.versies.length - 1].bijlagen) : [],
       bijlagenBlijven: inWoorden(termijnVan(k.schoolCode ? eigenVeld(S(), k.schoolCode) : null)),
       klaargezet: toonbaar(o, klaargezet(o, l.sleutel).map(b => b.id)),
+      gesproken: w ? toonbaar(o, gesproken(o, w).filter(b => b.vrij).map(b => b.id)) : [],
       terug: w && w.stand === 'terug' ? w.terug.feedback : null,
       beoordeling: w && w.beoordeling ? { scores: w.beoordeling.scores, feedback: w.beoordeling.feedback, cijfer: w.beoordeling.cijfer } : null,
       teLezen: paren.filter(p => p.van === l.sleutel && !p.at).map(p => {
@@ -44,7 +46,7 @@ module.exports = (sctx) => {
 
   router.post('/school/opdracht/mijn', (req, res) => {
     const v = klasLeerling(req, res, false); if (!v) return;
-    res.json({ ok: true, opdrachten: (v.k.opdrachten || []).map(o => beeld(v.k, o, v.l)) });
+    res.json({ ok: true, opdrachten: (v.k.opdrachten || []).map(o => Object.assign(beeld(v.k, o, v.l), { reacties: reactiesVoor(v.k, o, v.l, !!req.body.profielId) })) });
   });
 
   router.post('/school/opdracht/inleveren', (req, res) => {
@@ -60,7 +62,7 @@ module.exports = (sctx) => {
     if (ruw.length > MAX_TEKST) return res.status(400).json({ error: 'Je werk is te lang (' + ruw.length + ' tekens; het mag tot ' + MAX_TEKST + ').' });
     const tekst = schoon(ruw, MAX_TEKST);
     let w = inzendingVan(o, l.sleutel);
-    const mee = kies(o, w, l.sleutel, o.magBijlagen ? req.body.bijlagen : []);
+    const mee = kies(o, w, l.sleutel, magIets(o) ? req.body.bijlagen : []);
     if (mee.error) return res.status(400).json({ error: mee.error });
     if (!tekst && !mee.ids.length) return res.status(400).json({ error: 'Er staat nog niets in je werk.' });
     const laatste = w && w.versies[w.versies.length - 1];

@@ -4,6 +4,7 @@ module.exports = (kern) => {
   const { anthropic, app, crypto, logActivity, save, sseToSupplier, supplierAuth, weekdagFactor } = kern;
   const { ordersVanZaak } = kern.transactiesZaak;
   const { dagContext } = require('../../../kern/context');
+  const { demoAan } = require('../../../kern/demostand');
   const { isAiVrij } = require('../../../lib/ai-vrij');
   const { eigenVeld } = require('../../../kern/util');
 
@@ -19,7 +20,7 @@ app.post('/api/supplier/mep/daily', supplierAuth, async (req, res) => {
   // de dagcontext weegt mee: warme avonden lopen vol (terras), gure dagen niet
   const ctx = dagContext(doel);
   const factor = Math.round(wkFactor * ctx.factor * 100) / 100;
-  const factorLabel = wkLabel + ', ' + ctx.seizoen + ' ~' + ctx.temperatuurC + '°C';
+  const factorLabel = wkLabel + ', ' + ctx.seizoen + (ctx.temperatuurC == null ? '' : ' ~' + ctx.temperatuurC + '°C');
 
   // historie: bestellingen van de afgelopen 21 dagen
   const sinds = Date.now() - 21 * 86400000;
@@ -32,7 +33,9 @@ app.post('/api/supplier/mep/daily', supplierAuth, async (req, res) => {
       if (m) { perGerecht[m.id] = (perGerecht[m.id] || 0) + it.qty; histQty += it.qty; }
     }
   }
-  const stoelen = (s.tables || []).reduce((n, t) => n + (t.seats || 0), 0) || 24;
+  const stoelen = (s.tables || []).reduce((n, t) => n + (t.seats || 0), 0) || (demoAan() ? 24 : 0);
+  // zonder tafels en zonder verkoop is er niets om op te voorspellen
+  if (!stoelen && !histQty) return res.status(409).json({ error: 'Er zijn nog te weinig gegevens voor een voorspelling. Vul uw tafels in, of wacht tot er bestellingen zijn.' });
   const basis = Math.round(stoelen * 2 * factor);                 // twee zittingen
   const histGem = histDagen.size ? Math.round((histQty / histDagen.size) * factor) : 0;
   const covers = Math.max(basis, histGem);

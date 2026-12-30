@@ -7,7 +7,7 @@ const writes = ['work/create', 'revision/add', 'contribution/invite', 'contribut
   'agreement/propose', 'agreement/accept', 'agreement/conflict', 'rights/grant', 'rights/revoke',
   'structure/reorder', 'edition/create', 'edition/freeze', 'edition/withdraw', 'edition/warn',
   'publication/consent', 'publication/revoke-consent', 'publication/confirm',
-  'feedback/create', 'feedback/decide', 'feedback/resolve', 'education/release', 'education/withdraw', 'reader/progress', 'reader/bookmark',
+  'feedback/create', 'feedback/decide', 'feedback/resolve', 'education/release', 'education/release-school', 'education/withdraw', 'reader/progress', 'reader/bookmark',
   'reader/bookmark/remove', 'reader/highlight', 'reader/highlight/remove', 'reader/note', 'reader/note/remove'];
 for (const path of [...reads, ...writes]) {
   const reading = reads.includes(path);

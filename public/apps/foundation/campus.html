@@ -33,7 +33,7 @@
   .inhoud{padding:1.25rem;max-width:92rem;margin:auto}.welkom{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(16rem,.7fr);gap:1rem;margin-bottom:1rem}
   .hero{padding:1.5rem;background:radial-gradient(circle at 85% 10%,color-mix(in oklab,var(--campus-blauw) 30%,transparent),transparent 42%),var(--paneel);border:1px solid var(--lijn);border-radius:0}.hero .kick{margin-bottom:.45rem}.hero h1{font-family:var(--serif);font-size:clamp(1.7rem,4vw,3rem);font-weight:500;line-height:1.08;max-width:16ch}.hero p{color:var(--zacht);line-height:1.55;max-width:58ch;margin:.7rem 0 1rem}
   .doorgaan{display:inline-flex;align-items:center;gap:.5rem;background:var(--goud);color:#17130d;text-decoration:none;border:0;border-radius:0;padding:.7rem 1rem;font-weight:800;cursor:pointer}
-  .dag{padding:1.1rem}.dag h2,.sectie h2{font-family:var(--serif);font-size:1.15rem;font-weight:600}.daglijn{height:.42rem;background:var(--paneel2);border-radius:0;margin:.9rem 0;overflow:hidden}.daglijn i{display:block;width:36%;height:100%;background:linear-gradient(90deg,var(--campus-groen),var(--goud));border-radius:0}.dag p{font-size:.78rem;color:var(--zacht);line-height:1.5}
+  .dag{padding:1.1rem}.dag h2,.sectie h2{font-family:var(--serif);font-size:1.15rem;font-weight:600}.dag p{font-size:.78rem;color:var(--zacht);line-height:1.5}
   .passen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;margin:.8rem 0 1rem}.passtatus{display:flex;align-items:center;gap:.65rem;padding:.72rem .8rem;border:1px solid var(--lijn);border-radius:0;background:var(--paneel)}.passtatus i{width:.65rem;height:.65rem;border-radius:50%;background:var(--campus-groen);box-shadow:0 0 0 4px color-mix(in oklab,var(--campus-groen) 15%,transparent)}.passtatus.wacht i{background:var(--goud)}.passtatus b{display:block;font-size:.75rem}.passtatus span{display:block;color:var(--zacht);font-size:.64rem;margin-top:.08rem}
   .werkplekgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.6rem}.werktool{min-height:7.5rem;padding:.8rem;border:1px solid var(--lijn);border-radius:0;background:var(--paneel);color:var(--txt);text-align:left;cursor:pointer}.werktool:hover{border-color:var(--campus-blauw)}.werktool small{color:var(--campus-blauw);font-size:.56rem;letter-spacing:.1em;text-transform:uppercase}.werktool strong{display:block;font-family:var(--serif);font-size:.95rem;margin:.45rem 0 .25rem}.werktool span{color:var(--zacht);font-size:.65rem;line-height:1.4}
   .sectie{margin-top:1.2rem}.sectiekop{display:flex;align-items:end;justify-content:space-between;margin-bottom:.65rem}.sectiekop p{font-size:.75rem;color:var(--zacht)}
@@ -109,7 +109,7 @@
     <div class="inhoud">
       <section class="welkom">
         <div class="hero"><div class="kick">Vandaag op de campus</div><h1>Jouw toekomst. Op wereldniveau.</h1><p>School, talent, projecten en spel horen bij dezelfde ontwikkeling. Alles wat je nodig hebt om verder te komen, in één veilige en toegankelijke wereld.</p><button class="doorgaan" data-url="school.html" data-titel="Mijn school" data-app="rtf-school">Ga verder met school →</button></div>
-        <div class="kaart dag"><h2>Jouw ontwikkeling</h2><div class="daglijn"><i></i></div><p><b>2 van 4 stappen verkend.</b><br>De campus beloont aandacht, groei en eigen keuzes. Nooit gedachteloos blijven klikken.</p></div>
+        <div class="kaart dag"><h2>Jouw ontwikkeling</h2><p>De campus beloont aandacht, groei en eigen keuzes. Nooit gedachteloos blijven klikken.</p></div>
       </section>
       <section class="passen" id="passen" aria-label="Jouw toegangspassen"><div class="passtatus"><i></i><div><b>Foundation-pas</b><span>controle wordt geladen</span></div></div></section>
       <section class="sectie"><div class="sectiekop"><div><h2>Jouw leerlingwerkplek</h2><p>De losse schooltools werken hier als één geheel.</p></div></div>
@@ -136,9 +136,9 @@
       </section>
       <section class="sectie"><div class="sectiekop"><div><h2>Leerreizen</h2><p>Geen losse apps, maar routes met een duidelijk doel.</p></div></div>
         <div class="routes">
-          <article class="kaart route" data-app="rtf-geld"><div class="routetop"><h3>Van rekenen naar ondernemen</h3><span>4 stappen</span></div><p>Oefen procenten, maak een begroting en pas ze daarna toe in Magnaat.</p><button data-url="geld.html" data-titel="Geldmaatje">Begin de route →</button></article>
-          <article class="kaart route" data-app="rtf-projecten"><div class="routetop"><h3>Van idee naar presentatie</h3><span>5 stappen</span></div><p>Onderzoek, schrijf, werk samen en presenteer een eigen project.</p><button data-url="projecten.html" data-titel="Projectstudio">Open je project →</button></article>
-          <article class="kaart route" data-app="rtf-mediawijs"><div class="routetop"><h3>Sterk en veilig online</h3><span>3 stappen</span></div><p>Herken groepsdruk, bescherm je gegevens en bespreek lastige situaties.</p><button data-url="mediawijs.html" data-titel="Online wijs">Ontdek de route →</button></article>
+          <article class="kaart route" data-app="rtf-geld"><div class="routetop"><h3>Van rekenen naar ondernemen</h3></div><p>Oefen procenten, maak een begroting en pas ze daarna toe in Magnaat.</p><button data-url="geld.html" data-titel="Geldmaatje">Begin de route →</button></article>
+          <article class="kaart route" data-app="rtf-projecten"><div class="routetop"><h3>Van idee naar presentatie</h3></div><p>Onderzoek, schrijf, werk samen en presenteer een eigen project.</p><button data-url="projecten.html" data-titel="Projectstudio">Open je project →</button></article>
+          <article class="kaart route" data-app="rtf-mediawijs"><div class="routetop"><h3>Sterk en veilig online</h3></div><p>Herken groepsdruk, bescherm je gegevens en bespreek lastige situaties.</p><button data-url="mediawijs.html" data-titel="Online wijs">Ontdek de route →</button></article>
         </div>
       </section>
       <section class="ecosysteem" id="ecosysteem">

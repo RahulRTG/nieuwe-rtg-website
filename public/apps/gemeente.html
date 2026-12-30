@@ -255,7 +255,9 @@ if (window.RTGUitvoer) RTGUitvoer.bron(function () {
   };
 });
 
-function start(){
+async function start(){
+  // geen gemeente: dan geen loket waar een melding in verdwijnt
+  try { const d = await api('/api/gemeente/afval'); if (d.aangesloten === false) return geenGemeente(); } catch(e){}
   $('#tabs').innerHTML = TABS.map(([t,l]) => '<button class="tab" data-t="'+t+'">'+esc(l)+'</button>').join('');
   $('#tabs').querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => toon(b.dataset.t)));
   $('#meldCats').innerHTML = Object.entries(CATS).map(([k,l]) => '<button class="chip'+(k===meldCat?' aan':'')+'" data-k="'+k+'">'+esc(l)+'</button>').join('');
@@ -286,6 +288,12 @@ $('#meldGo').addEventListener('click', async () => {
     $('#meldTekst').value = ''; $('#meldLoc').value = ''; meldPos = null; $('#meldGpsUit').textContent = ''; meld('Melding verstuurd. Je volgt de status hier.'); laadMijnMeldingen();
   } catch(e){ meld(e.message); }
 });
+function geenGemeente(){
+  $('#main').innerHTML = '<div class="kaart"><h3>Er is nog geen gemeente aangesloten</h3>'+
+    '<p>Een melding, afspraak of aanvraag via RTG zou nu nergens aankomen. Neem dus zelf contact op met je gemeente. Zodra jouw gemeente meedoet, opent dit loket vanzelf.</p>'+
+    '<p><a href="https://www.officielebekendmakingen.nl" target="_blank" rel="noopener noreferrer">Bekendmakingen bij jou in de buurt</a></p></div>';
+  ['#rahulFab','#rahulSheet'].forEach(s => { const el = $(s); if (el) el.remove(); });
+}
 async function laadMijnMeldingen(){
   let d; try { d = await api('/api/gemeente/meldingen/mijn'); } catch(e){ return; }
   const l = mijnMeld = d.meldingen || [];

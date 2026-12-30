@@ -30,12 +30,13 @@
           '<div class="item"><span>Functie</span><span class="stil">' + esc(c.functie || 'Nog niet ingevuld') + '</span></div>' +
           '<div class="item"><span>Contract</span><span class="stil">' + esc(c.soort || 'Nog niet ingevuld') + (c.uren ? ' · ' + c.uren + ' uur' : '') + '</span></div>' +
           '<div class="item"><span>Bevoegdheden</span><span class="stil">' + (bevoegd.length ? bevoegd.map(function (x) { return esc(x.wat); }).join(', ') : 'Nog niets vastgelegd') + '</span></div></div></div>' +
-          '<div class="deel">Mijn werkzaken</div><div class="enterprise-start"><div class="kaart"><div class="kop">Uren registreren</div>' +
+          (rechten.indexOf('bestuur') > -1 ? '<div class="kaart" id="puWatals"></div>' : '') + '<div class="deel">Mijn werkzaken</div><div class="enterprise-start"><div class="kaart"><div class="kop">Uren registreren</div>' +
           '<div class="rij"><input class="veld" id="puDatum" type="date" aria-label="Datum"><input class="veld" id="puUren" type="number" min="0.25" max="24" step="0.25" placeholder="Uren" aria-label="Uren">' +
           '<input class="veld" id="puWat" maxlength="80" placeholder="Werkzaamheden" aria-label="Werkzaamheden"><button class="knop p" id="puBewaar" type="button">Bewaar</button></div></div>' +
           '<div class="kaart"><div class="kop">Afwezigheid</div><p class="stil">Bij ziekmelden wordt bewust geen reden of diagnose gevraagd.</p>' +
           '<div class="rij"><button class="knop" id="puZiek" type="button">Ziekmelden</button><button class="knop" id="puBeter" type="button">Betermelden</button>' +
           '<button class="knop" id="puVerlof" type="button">Verlof aanvragen</button></div></div></div>';
+        if (document.getElementById('puWatals')) window.SPart.watals(document.getElementById('puWatals'), function (v) { return api('/school/watals', sleutel(v)); }, esc, meld);
         document.getElementById('puDatum').value=new Date().toISOString().slice(0,10);
         document.getElementById('puBewaar').addEventListener('click', function () {
           api('/school/hr/uren', sleutel({ datum:document.getElementById('puDatum').value, uren:document.getElementById('puUren').value, wat:document.getElementById('puWat').value }))

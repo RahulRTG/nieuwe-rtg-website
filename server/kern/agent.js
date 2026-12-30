@@ -71,10 +71,10 @@ function maakAgent({ db, crypto, findSupplier, notifySupplier, ghBijbestelVoorst
     const vandaag = tijdzone.datumIn(klok.datum());
     const morgen = tijdzone.plusDagen(vandaag, 1);
     const plan = dms[morgen] || dms[vandaag];
-    const stoelen = (s.tables || []).reduce((n, t) => n + (t.seats || 0), 0) || 24;
-    // de dagcontext weegt mee: seizoen en temperatuur sturen de aantallen
+    const stoelen = (s.tables || []).reduce((n, t) => n + (t.seats || 0), 0);
+    // de dagcontext weegt mee, als de temperatuur bekend is
     const ctx = dagContext();
-    const factor = (plan ? Math.max(0.6, Math.min(2, plan.covers / (stoelen * 2))) : 1) * ctx.factor;
+    const factor = (plan && stoelen ? Math.max(0.6, Math.min(2, plan.covers / (stoelen * 2))) : 1) * ctx.factor;
     const regels = basis.regels.map(r => ({ ...r, aantal: Math.max(1, Math.round(r.aantal * factor)) }));
     const totaal = Math.round(regels.reduce((n, r) => n + r.aantal * r.prijs, 0) * 100) / 100;
     /* Een verse MEP-berekening mag een nieuw voorstel opleveren, maar nooit
@@ -93,7 +93,7 @@ function maakAgent({ db, crypto, findSupplier, notifySupplier, ghBijbestelVoorst
       regels: regels.slice(0, 40), totaal,
       uitleg: basis.uitleg
         + (a.partners.length > 1 ? ' Gekozen uit ' + a.partners.length + ' gekoppelde groothandels (beste dekking en prijs): ' + basis.groothandelNaam + '.' : '')
-        + (plan ? ' Aantallen geschaald op de verwachte drukte (' + plan.covers + ' couverts, factor ' + factor.toFixed(1) + ').' : '') + ' ' + ctx.zin,
+        + (plan && stoelen ? ' Aantallen geschaald op de verwachte drukte (' + plan.covers + ' couverts, factor ' + factor.toFixed(1) + ').' : '') + ' ' + ctx.zin,
       status: 'wacht-op-goedkeuring', door: wie || 'AI-agent', ref: null
     };
     a.voorstellen.push(v);

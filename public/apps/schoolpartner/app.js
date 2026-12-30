@@ -177,8 +177,12 @@
     });
     window.SPart.toetslijst();
     if (window.SPart.opdrachten) window.SPart.opdrachten();
+    if (window.SPart.oefenbedrijf) window.SPart.oefenbedrijf();
     if (window.SPart.lesmodules) window.SPart.lesmodules();
+    if (window.SPart.meelezen) window.SPart.meelezen();
+    if (window.SPart.leerlijnMaak) window.SPart.leerlijnMaak();
     if (window.SPart.invoer) window.SPart.invoer();
+    if (window.SPart.vragenbank) window.SPart.vragenbank();
     if (window.SPart.leerplan) window.SPart.leerplan();
     if (window.SPart.presentie) window.SPart.presentie();
     if (window.SPart.rapport) window.SPart.rapport();
@@ -230,8 +234,9 @@
       // wat een leerling maakt of zegt, is niet te toetsen: daar hoort een opdracht bij
       if (d.oefenbaar === false) return '<div class="item"><span>' + esc(d.naam) + ' <span class="stil">' + esc(d.vak) + '</span></span>' +
         '<button class="knop" type="button" data-opdracht="' + esc(d.id) + '">Maak een opdracht</button></div>';
-      return '<label><input type="checkbox" value="' + esc(d.id) + '"> ' + esc(d.naam) + ' <span class="stil">' + esc(d.vak) + '</span></label>';
+      return '<label><input type="checkbox" value="' + esc(d.id) + '" data-naam="' + esc(d.naam) + '" data-vragen="' + d.vragen + '"> ' + esc(d.naam) + ' <span class="stil">' + esc(d.vak) + '</span></label>';
     }).join('');
+    window.SPart.toetsmatrijs.toon(); // een andere groep: dan zijn de vinkjes weg
     Array.prototype.forEach.call(document.querySelectorAll('#tDoelen [data-opdracht]'), function (b) {
       b.addEventListener('click', function () { window.SPart.opdrachtVoor(b.dataset.opdracht); });
     });
@@ -243,7 +248,7 @@
   $('#tMaak').addEventListener('click', function () {
     var doelen = gekozen();
     if (!doelen.length) return meld('Vink minstens een leerdoel aan.');
-    kl('/school/toets/maak', { soort: $('#tSoort').value, naam: $('#tNaam').value, doelen: doelen,
+    kl('/school/toets/maak', { soort: $('#tSoort').value, bron: $('#tBron').value, naam: $('#tNaam').value, doelen: doelen, aantallen: window.SPart.toetsmatrijs.lees(),
       minuten: Number($('#tMinuten').value) || 0, pogingen: Number($('#tPogingen').value) || 1 })
       .then(function (r) { meld(r.body.error || 'Toets staat klaar: ' + r.body.toets.vragen + ' vragen.'); werkbank(); });
   });

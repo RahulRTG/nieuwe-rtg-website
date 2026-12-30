@@ -265,7 +265,7 @@ test('7. leren: een lijst weggooien en de eigen schrijfsels', async () => {
   assert.equal((await leer('/api/rtf/leren/schrijfsels', {}, 'verzonnen')).status, 403);
 });
 
-test('8. de school-apps: installeren en weghalen doet het gezin zelf', async () => {
+test('8. de schoolbibliotheek: lessen bewaren en weghalen doet het gezin zelf', async () => {
   const mijn = await post('/api/rtf/school/mijn', { code: A.code, token: A.kid });
   assert.equal(mijn.status, 200);
 

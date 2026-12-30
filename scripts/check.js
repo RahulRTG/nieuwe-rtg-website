@@ -2551,6 +2551,7 @@ console.log('\n34) elke AI-ingang draagt de toegangsregel, of staat erkend op de
     ['kern/leren/overhoren/lijsten.js', 'RTF-onderwijs: overhoorlijsten, geen pasgesprek'],
     ['kern/leren/projecten.js', 'RTF-onderwijs: projecten voor kinderen en gezinnen, geen pasgesprek'],
     ['kern/leren/schrijven.js', 'RTF-onderwijs: schrijfcoach, geen pasgesprek'],
+    ['kern/lesconcept.js', 'JSON-uitvoer voor een leraar: les of toetsvragen als concept, geen pasgesprek'],
     ['kern/lesmaker.js', 'RTF-onderwijs: lesontwerper, geen pasgesprek'],
     ['kern/markt/toezicht.js', 'begrensd: advertentietekst schrijven'],
     ['kern/office/schrijfhulp.js', 'RTG Office werk-tool met vaste opdrachtenlijst, geen pasgesprek'],

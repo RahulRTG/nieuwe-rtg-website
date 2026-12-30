@@ -3,7 +3,7 @@
   "uitleg": "Feiten per scherm (paden, domeinen, rol, wereld, inkomende links, alias) en de paren schermen die dezelfde API-paden raken. Het oordeel over die paren staat in SCHERMEIGENAAR.json; dit register stelt niets vast behalve wat er gemeten is.",
   "stempel": {
     "op": "2026-12-30",
-    "commit": "6337eeb962"
+    "commit": "b3d2a9826"
   },
   "bronnen": {
     "schermroutes": {
@@ -3494,13 +3494,14 @@
         "/api/supplier"
       ],
       "zonderServer": false,
-      "inkomend": 5,
+      "inkomend": 6,
       "inIndex": 3,
       "inkomendVan": [
         "public/apps/rijksloket.html",
         "server/kern/appgids-data/overheid-loketten.js",
         "server/kern/bureau/plattegrond.js",
         "server/kern/overheid/kantoor-ai.js",
+        "server/kern/rijksbieb-data.js",
         "server/routes/overheid-bd.js"
       ]
     },
@@ -6018,7 +6019,7 @@
         "/api/rtf"
       ],
       "zonderServer": false,
-      "inkomend": 9,
+      "inkomend": 10,
       "inIndex": 3,
       "inkomendVan": [
         "public/apps/foundation/campus.html",
@@ -6026,6 +6027,7 @@
         "public/apps/foundation/leren-groei.js",
         "public/apps/foundation/leren.html",
         "public/apps/foundation/school.html",
+        "public/apps/foundation/schoolbieb.html",
         "public/apps/foundation/voorzijde-weergave.js",
         "server/kern/appgids-data/deel8.js",
         "server/kern/experience/foundation-projectie.js",
@@ -7213,9 +7215,10 @@
         "/api/rtf"
       ],
       "zonderServer": false,
-      "inkomend": 7,
+      "inkomend": 8,
       "inIndex": 4,
       "inkomendVan": [
+        "public/apps/foundation/beroepen.html",
         "public/apps/foundation/campus.html",
         "public/apps/foundation/index.html",
         "public/apps/foundation/leerpaspoort.html",
@@ -12105,14 +12108,15 @@
         "/api/supplier"
       ],
       "zonderServer": false,
-      "inkomend": 5,
+      "inkomend": 6,
       "inIndex": 3,
       "inkomendVan": [
         "public/apps/belastingkantoor.html",
         "public/apps/rechtbank.html",
         "public/apps/rijksloket.html",
         "server/kern/appgids-data/overheid-loketten.js",
-        "server/kern/overheid/pda/bode.js"
+        "server/kern/overheid/pda/bode.js",
+        "server/kern/rijksbieb-data.js"
       ]
     },
     {
@@ -12664,12 +12668,13 @@
         "/api/supplier"
       ],
       "zonderServer": false,
-      "inkomend": 3,
+      "inkomend": 4,
       "inIndex": 3,
       "inkomendVan": [
         "public/apps/rijksloket.html",
         "server/kern/appgids-data/overheid-loketten.js",
-        "server/kern/overheid/rechtbank-ai.js"
+        "server/kern/overheid/rechtbank-ai.js",
+        "server/kern/rijksbieb-data.js"
       ]
     },
     {
@@ -13225,12 +13230,13 @@
         "/api/supplier"
       ],
       "zonderServer": false,
-      "inkomend": 3,
+      "inkomend": 4,
       "inIndex": 3,
       "inkomendVan": [
         "public/apps/belastingkantoor.html",
         "public/apps/rechtbank.html",
-        "server/kern/appgids-data/overheid-loketten.js"
+        "server/kern/appgids-data/overheid-loketten.js",
+        "server/kern/rijksbieb-data.js"
       ]
     },
     {
@@ -13393,7 +13399,7 @@
         "/api/stream"
       ],
       "zonderServer": false,
-      "inkomend": 57,
+      "inkomend": 56,
       "inIndex": 8,
       "inkomendVan": [
         "public/apps/app-main/app-main-23a.js",

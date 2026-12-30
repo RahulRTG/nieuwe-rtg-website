@@ -64,6 +64,9 @@ function huis() {
   const save = () => {};
   const state = { db, save, crypto, schoon: (v, n) => String(v == null ? '' : v).trim().slice(0, n) };
   const opvang = require('../server/kern/verzorging/opvang')(state).opvang;
+  // een echte opvang begint leeg; deze vult zich in zoals de manager dat doet
+  for (const [lijst, waarden] of [['groepen', { naam: 'Vlinders', capaciteit: 9 }], ['nannies', { naam: 'Sofia', gescreend: 'ja' }],
+    ['nannies', { naam: 'Mees', gescreend: 'ja' }], ['nannies', { naam: 'Noor', gescreend: 'nee' }]]) opvang.inrichting.rijZet('NIDO', lijst, null, waarden);
   const wijzer = require('../server/kern/verzorging/opvangleden')({ db, opvang }).opvangwijzer;
   return { db, opvang, wijzer };
 }
@@ -89,7 +92,7 @@ test('2. nannys komen als aantal terug, niet als namen', () => {
   const { wijzer } = huis();
   const beeld = wijzer.overzicht('Amberen Vos');
   const heel = JSON.stringify(beeld);
-  assert.ok(!/Sofia|Mees/.test(heel),
+  assert.ok(!/Sofia|Mees|Noor/.test(heel),
     'nannys zijn medewerkers op hun werkplek; hun namen horen niet in een lijst die elke ouder opvraagt');
   const nido = beeld.opvangen.find(o => o.code === 'NIDO');
   assert.equal(nido.nannysGescreend, 2, 'hoeveel er gescreend zijn mag wel, want dat gaat over de opvang');
@@ -151,7 +154,7 @@ test('6. een aanvraag van iemand anders is een 404', () => {
 
   /* Een BEVESTIGDE aanvraag trekt de ouder niet zelf terug: daar staat een mens
      voor ingepland. De melding zegt dat, en zegt niet "dit kan niet". */
-  const bev = opvang.nannyZet('NIDO', { id: r.aanvraag.id, status: 'bevestigd', nannyId: 'n1' });
+  const bev = opvang.nannyZet('NIDO', { id: r.aanvraag.id, status: 'bevestigd', nannyId: opvang.overzicht('NIDO').nannies[0].id });
   assert.ok(bev.ok, bev.error || '');
   const na = wijzer.weg('Amberen Vos', 'NIDO', r.aanvraag.id);
   assert.equal(na.status, 409);

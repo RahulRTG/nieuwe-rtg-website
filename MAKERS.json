@@ -100,7 +100,7 @@
       "naam": "Lesmaker",
       "bestanden": 2,
       "vormen": 0,
-      "talen": 1,
+      "talen": 2,
       "opslag": [],
       "levensloop": [],
       "poorten": []
@@ -311,10 +311,12 @@
       "b": "appstore",
       "gedeeldeKern": false,
       "via": null,
-      "vorm": 0,
-      "vormA": null,
-      "vormB": null,
-      "vormGedeeld": [],
+      "vorm": 0.08,
+      "vormA": "server/kern/webplatform-recepten.js",
+      "vormB": "server/kern/appstore/toegankelijk.js",
+      "vormGedeeld": [
+        "versie"
+      ],
       "taal": 0,
       "taalA": null,
       "taalB": null,
@@ -334,7 +336,35 @@
         "supplierAuth",
         "techAuth"
       ],
-      "waarom": "taal 0 en vorm 0 halen de drempel 0.6 niet"
+      "waarom": "taal 0 en vorm 0.08 halen de drempel 0.6 niet"
+    },
+    {
+      "a": "websitemaker",
+      "b": "partnerstudio",
+      "gedeeldeKern": false,
+      "via": null,
+      "vorm": 0.04,
+      "vormA": "server/kern/webplatform-recepten.js",
+      "vormB": "server/kern/magnaat-partnerstudio-basis.js",
+      "vormGedeeld": [
+        "versie"
+      ],
+      "taal": 0,
+      "taalA": null,
+      "taalB": null,
+      "taalGedeeld": [],
+      "opslagGedeeld": [
+        "suppliers"
+      ],
+      "levensloopGedeeld": [
+        "live",
+        "offline"
+      ],
+      "poortGedeeld": [
+        "auth",
+        "supplierAuth"
+      ],
+      "waarom": "taal 0 en vorm 0.04 halen de drempel 0.6 niet"
     },
     {
       "a": "websitemaker",
@@ -372,32 +402,6 @@
       "poortGedeeld": [
         "auth",
         "officeAuth",
-        "supplierAuth"
-      ],
-      "waarom": "taal 0 en vorm 0 halen de drempel 0.6 niet"
-    },
-    {
-      "a": "websitemaker",
-      "b": "partnerstudio",
-      "gedeeldeKern": false,
-      "via": null,
-      "vorm": 0,
-      "vormA": null,
-      "vormB": null,
-      "vormGedeeld": [],
-      "taal": 0,
-      "taalA": null,
-      "taalB": null,
-      "taalGedeeld": [],
-      "opslagGedeeld": [
-        "suppliers"
-      ],
-      "levensloopGedeeld": [
-        "live",
-        "offline"
-      ],
-      "poortGedeeld": [
-        "auth",
         "supplierAuth"
       ],
       "waarom": "taal 0 en vorm 0 halen de drempel 0.6 niet"

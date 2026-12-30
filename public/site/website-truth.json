@@ -14,7 +14,7 @@
     "public/apps/leverancier.html",
     "public/apps/app.html"
   ],
-  "sourceHash": "342193274ee574c520016ca662acd228f09a2176097fd2f5fa36d5c8c9f4ae97",
+  "sourceHash": "737cd6ccd492379b5366d46b5b5cc3836aea43216ed2404b82945f36806539d5",
   "platform": [
     {
       "id": "organisatie",
@@ -30,7 +30,7 @@
         "Kies een module en zie de lijst plus wat aandacht vraagt; koppel eenmalig uw RTG-account voor agenda, postvak en kluis"
       ],
       "note": "Wat u niet mag zien, staat er niet als lege doos; en wat nergens wordt gemeten, staat er met de reden erbij.",
-      "sourceHash": "6a38c66cb23f6e18c30297d5b8a7b9b2e9c2055d9b2a65d4541fab1c41e23900"
+      "sourceHash": "b09a6af3052ab8566b6ba83288d81374281b33658e9386baf145c3fd5160ac53"
     },
     {
       "id": "partner",
@@ -45,7 +45,7 @@
         "Stuur uw team aan met rooster en taken"
       ],
       "note": "Kijk elke ochtend één minuut naar het actiecentrum; dan begint de dag zonder verrassingen.",
-      "sourceHash": "a7b74b32c89ed7fce1d35fed6822a2be9d7ec0757cac89b7a963d03f3c210d69"
+      "sourceHash": "5406218a812bf547aba7459b17e00e80e80a98d66279f593785be2f09a8fd2f2"
     },
     {
       "id": "gebruiker",
@@ -61,7 +61,7 @@
         "Je ledenpas ligt in je wallet, de tegel rechts onder de klok"
       ],
       "note": "Je echte naam blijft in de kluis; partners zien alleen je codenaam. Dat is bewust ons ontwerp.",
-      "sourceHash": "056aa5aeede76df1eee6e7e7466005722b8da9b747ab14ea8d999274a32412ba"
+      "sourceHash": "83fbbfe720ce632d30e6266284cd727985d7439bebb25b0733fa1abf3da556eb"
     }
   ],
   "worlds": {

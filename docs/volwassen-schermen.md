@@ -4402,3 +4402,52 @@ schendingen en **78/78 repositorycontroles geslaagd**. De bestaande 912
 verlopen APPWERKT-bewijzen blijven gemeld. Afsluitlog:
 `.review/private-office-check.log`; inventaris:
 `.review/private-office-inventory.json`. Geen merge of deployment.
+
+## Foundation-ingang: gezin, ontwikkeling en kring — 30 december 2026
+
+`/apps/foundation/index.html` gebruikt nu de volledige DS-root en de gedeelde
+Edge. Welkom, gezinslogin, de bestaande overeenkomst, Vandaag, Ontwikkeling,
+Mijn kring en de rolgebonden appzoeker delen dezelfde typografie, fijne lijnen
+en semantische kleuren. De eigen onderste navigatie is vervangen door gewone
+sectietabs; de bestaande gezins- en berichtenbediening staat in een bereikbaar
+uitklapvak en is ook vanuit Edge te openen. Er staat geen tekst onder het RTG-merk.
+
+Edge opent de bestaande bronbediening. Navigeren en voorbereiden maken geen
+gezin aan en tekenen geen overeenkomst. Invoer heeft toegankelijke namen,
+fouten worden aangekondigd en de pincode bij gezinsaanmaak is afgeschermd.
+De bestaande versiegebonden ondertekening en serverrechten zijn behouden.
+Een storing bij leergegevens of persoonlijke banden levert een foutmelding
+met een herhaalroute op, geen verzonnen lege lijst of nul leerdoelen.
+
+Het bestaande profielgebonden hoofdbeeldslot `foundation/hoofd` is expliciet
+behouden voor de nieuwe compositie. Hoofdfoto en sfeerbeeld hebben afzonderlijke
+Edge-acties. Upload, bewaren, galerij, annuleren en wisselen van profiel zijn
+getoetst via de bestaande server. Een ander profiel kan het bestand niet lezen
+of gebruiken; het beeld wordt niet naar de ledenopslag verplaatst.
+
+Lokale verificatie:
+
+- 47 gerichte DS-, onboarding- en toestemmingscontroles geslaagd.
+- De nieuwe browserketen slaagt voor ouder en kind: licht/donker/bordeaux,
+  390/820/1440 pixels, RTL, 200% tekst, één Edge, alleen DS-presentatie,
+  ongeldige login, echte gezins- en contractgegevens, appzoeken, rolgrenzen,
+  leesfouten en herstel. Geen gezinsmutatie door de navigatieproef.
+- De vijf leeftijdsingangen via Rahul, browsergeschiedenis, serverherstart
+  en geforceerde servercrash slagen. De proef observeert nu het rechtstreeks
+  zichtbare welkom, niet het vervallen desktop-uitklapvak `#reisoverzicht`.
+- De bestaande browserproef voor gezinsfoto's slaagt inclusief profielisolatie.
+
+Logs: `.review/foundation-home-tests.log` (47 controles groen; de oude
+keuzeselector faalde daar nog), `.review/foundation-home-keuze.log` (herstelde
+keuzeketen groen), `.review/foundation-home-browser-final.log` en
+`.review/foundation-home-photos.log`. Mobiele beelden zijn visueel bekeken.
+
+Stand: **316/330 productroutes aangesloten; 14 resteren**. Dit is geen
+volledige platformkwalificatie. EAP/Trust Anchor, onafhankelijke beoordeling
+en productievoorzieningen zijn niet opnieuw gekwalificeerd in deze schermbatch.
+
+Afsluiting: build en websitebeeldgeneratie slagen; de DS-controle meldt geen
+schendingen. De taalbewijsreeks slaagt met 27 controles, zonder claim dat alle
+114 talen productiegekwalificeerd zijn. De definitieve repositorycontrole
+slaagt **78/78** (`.review/foundation-home-check-final.log`). De bestaande
+912 verlopen APPWERKT-bewijzen blijven zichtbaar. Geen merge of deployment.

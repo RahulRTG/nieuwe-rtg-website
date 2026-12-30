@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3758 bestanden en 24304 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3759 bestanden en 24305 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,13 +12,13 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 3758 |
-| losse beweringen (`test(...)`) | 24304 |
+| toetsbestanden | 3759 |
+| losse beweringen (`test(...)`) | 24305 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 858 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3322 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 195 |
-| alleen in de kop *genoemd*, nog niet gemeten | 23 |
+| alleen in de kop *genoemd*, nog niet gemeten | 24 |
 | niets van beide | 218 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
@@ -3170,7 +3170,7 @@ toets omvalt.
 
 ## Schermtoetsen (`npm run e2e`, met een browser)
 
-628 bestanden, 1244 beweringen.
+629 bestanden, 1245 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3317,6 +3317,7 @@ toets omvalt.
 | `foundation-entry-lifecycle.e2e.js` | 2 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `foundation-gezin-ds.e2e.js` | 3 | -- | Gezinsritme, verjaardagen en een Foundation-reis: echte domeinketens en DS. |
 | `foundation-gezinboek-ds.e2e.js` | 4 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `foundation-home-ds.e2e.js` | 1 | genoemd | De Foundation-ingang behoudt de echte gezinssessie, rolgrenzen en toestemming. |
 | `foundation-huishouden-ds.e2e.js` | 4 | -- | Gezinsbediening via echte domeinroutes; uitval alleen gericht onderschept. |
 | `foundation-informatie-ds.e2e.js` | 2 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `foundation-kansen-ds.e2e.js` | 6 | genoemd | Echte handels- en werkketens. Edge bereidt voor; de bronknoppen verzenden. |

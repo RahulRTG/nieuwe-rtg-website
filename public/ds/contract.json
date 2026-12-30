@@ -246,7 +246,8 @@
     "living-home",
     "work-home",
     "settings",
-    "private-office"
+    "private-office",
+    "foundation-home"
   ],
   "themabaar": [
     "--ds-grond",
@@ -646,6 +647,7 @@
     "public/apps/rtg.html": "test/living-home-ds.e2e.js",
     "public/apps/kantoor.html": "test/work-home-ds.e2e.js",
     "public/apps/ik.html": "test/settings-ds.e2e.js",
-    "public/apps/lifestyle.html": "test/private-office-ds.e2e.js"
+    "public/apps/lifestyle.html": "test/private-office-ds.e2e.js",
+    "public/apps/foundation/index.html": "test/foundation-home-ds.e2e.js"
   }
 }

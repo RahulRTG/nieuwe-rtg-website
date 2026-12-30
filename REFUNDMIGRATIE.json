@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-30T12:22:27.268Z",
-  "commit": "3a7f9afc",
+  "op": "2026-12-30T13:00:24.858Z",
+  "commit": "af4cc292d",
   "boomVuil": false,
-  "boomAnders": 2,
+  "boomAnders": 4,
   "instrument": "scripts/refundmigratie.js",
   "node": "v22.24.0"
  },
@@ -146,7 +146,7 @@
   },
   {
    "bestand": "server/kern/ervaring/leden/annuleren.js",
-   "treffers": 4,
+   "treffers": 3,
    "laag": "server",
    "leesbreedte": "venster",
    "collectie": "orders",
@@ -190,7 +190,7 @@
   },
   {
    "bestand": "server/kern/fiscaal/omzetposten.js",
-   "treffers": 2,
+   "treffers": 3,
    "laag": "server",
    "leesbreedte": "venster",
    "collectie": "orders",

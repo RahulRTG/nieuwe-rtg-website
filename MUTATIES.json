@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-30T12:21:07.357Z",
-    "commit": "f61fff29",
+    "op": "2026-12-30T13:00:15.633Z",
+    "commit": "af4cc292d",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -11510,7 +11510,7 @@
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
-      "gezakt": 7,
+      "gezakt": 8,
       "scherp": "gezakt"
     },
     "kantoor-koppel-passkey.test.js": {
@@ -11527,6 +11527,13 @@
       "operator": "===->!==#0",
       "gezakt": 4,
       "geprobeerd": 1
+    },
+    "kantoor-stad.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 6,
+      "scherp": "gezakt"
     },
     "kantoor-wacht.e2e.js": {
       "soort": "server",
@@ -27599,6 +27606,14 @@
       "gezakt": 14,
       "geprobeerd": 1
     },
+    "verkoopcredit.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/commercie/prijsmelding.js",
+      "operator": "===->!==#0",
+      "gezakt": 1,
+      "geprobeerd": 3
+    },
     "verraad.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -29347,6 +29362,13 @@
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 3,
       "geprobeerd": 1
+    },
+    "werkleren.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 5,
+      "scherp": "gezakt"
     },
     "werkmail.test.js": {
       "soort": "server",

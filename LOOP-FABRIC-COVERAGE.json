@@ -42,7 +42,7 @@
   },
   "semanticSurfaces": {
     "evidenceLevel": "STATIC_SOURCE_CANDIDATE_NOT_LEARNING_PROOF",
-    "kernelFiles": 3638,
+    "kernelFiles": 3640,
     "kernelGroups": [
       {
         "group": "_root",
@@ -202,7 +202,7 @@
       },
       {
         "group": "commercie",
-        "files": 68
+        "files": 70
       },
       {
         "group": "concern",
@@ -1525,6 +1525,7 @@
       "server/kern/commercie/organisatieabonnement.js",
       "server/kern/commercie/prijsbon.js",
       "server/kern/commercie/prijsmelding.js",
+      "server/kern/commercie/prijsverschil.js",
       "server/kern/commercie/rechten.js",
       "server/kern/commercie/reisverkopen.js",
       "server/kern/commercie/risicouitzondering.js",
@@ -9479,7 +9480,7 @@
         "mutationRoutes": 484,
         "declaredMutationSemantics": 207,
         "sourceFileCount": 45,
-        "kernelDependencyCount": 375,
+        "kernelDependencyCount": 376,
         "screenCount": 28,
         "sourceFiles": [
           "server/routes/borden.js",
@@ -9526,7 +9527,7 @@
           "server/kern/ai/contextpakket.js",
           "server/kern/ai/demoantwoorden.js"
         ],
-        "kernelDependenciesOmitted": 351,
+        "kernelDependenciesOmitted": 352,
         "screens": [
           "public/apps/app.html",
           "public/apps/attenties.html",
@@ -17550,7 +17551,7 @@
         "mutationRoutes": 1092,
         "declaredMutationSemantics": 405,
         "sourceFileCount": 213,
-        "kernelDependencyCount": 286,
+        "kernelDependencyCount": 287,
         "screenCount": 41,
         "sourceFiles": [
           "server/opzet/aanwezigheidsroutes.js",
@@ -17597,7 +17598,7 @@
           "server/kern/bedrijfscontrole-catalogus.js",
           "server/kern/bedrijfscontrole.js"
         ],
-        "kernelDependenciesOmitted": 262,
+        "kernelDependenciesOmitted": 263,
         "screens": [
           "public/apps/belastingkantoor.html",
           "public/apps/chauffeur.html",
@@ -18604,7 +18605,7 @@
         "mutationRoutes": 697,
         "declaredMutationSemantics": 433,
         "sourceFileCount": 121,
-        "kernelDependencyCount": 218,
+        "kernelDependencyCount": 219,
         "screenCount": 22,
         "sourceFiles": [
           "server/routes/atelierweb.js",
@@ -18651,7 +18652,7 @@
           "server/kern/appgids-data/deel2b.js",
           "server/kern/appgids-data/deel3.js"
         ],
-        "kernelDependenciesOmitted": 194,
+        "kernelDependenciesOmitted": 195,
         "screens": [
           "public/apps/backoffice.html",
           "public/apps/boardroom.html",
@@ -29364,7 +29365,7 @@
         "mutationRoutes": 23,
         "declaredMutationSemantics": 13,
         "sourceFileCount": 5,
-        "kernelDependencyCount": 378,
+        "kernelDependencyCount": 379,
         "screenCount": 4,
         "sourceFiles": [
           "server/routes/ik-workspace-continuity.js",
@@ -29400,7 +29401,7 @@
           "server/kern/ai/contextpakket.js",
           "server/kern/ai/demoantwoorden.js"
         ],
-        "kernelDependenciesOmitted": 354,
+        "kernelDependenciesOmitted": 355,
         "screens": [
           "public/apps/app.html",
           "public/apps/geld.html",
@@ -32381,7 +32382,7 @@
         "mutationRoutes": 2,
         "declaredMutationSemantics": 2,
         "sourceFileCount": 1,
-        "kernelDependencyCount": 5,
+        "kernelDependencyCount": 6,
         "screenCount": 0,
         "sourceFiles": [
           "server/routes/member/prijsgarantie.js"
@@ -32391,6 +32392,7 @@
           "server/kern/commercie/overgang.js",
           "server/kern/commercie/prijsbon.js",
           "server/kern/commercie/prijsmelding.js",
+          "server/kern/commercie/prijsverschil.js",
           "server/kern/eigencollectie.js",
           "server/kern/util.js"
         ],

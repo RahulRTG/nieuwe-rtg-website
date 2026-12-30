@@ -97,10 +97,10 @@ async function fixture(doe){
 async function pageFor(browser,base,token,width){const page=await browser.newPage({viewport:{width,height:900},isMobile:width<600,hasTouch:width<600,reducedMotion:'reduce'});
  await page.addInitScript(t=>{localStorage.setItem('rtg_member_token',t);localStorage.setItem('rtg_lang','nl');localStorage.setItem('rtg_cookieinfo_v1','1')},token);
  await page.goto(base+'/apps/office.html');await page.waitForFunction(()=>window.RTGOffice&&window.RTGOffice.stand());return page}
-async function drive(page){const first=page.locator('#rtdVoorzijde [data-rtd-diep="lijst"]').first();if(await first.isVisible())await first.click();await page.waitForSelector('#nieuwTekst');await page.locator('body[data-rtg-adaptive-ready="true"]').waitFor();
+async function drive(page){const first=page.locator('#rtdVoorzijde [data-rtd-diep="lijst"]').first();if(await first.isVisible())await first.click();await page.waitForSelector('#nieuwTekst');await page.locator('.ds-edge__balk').waitFor({state:'attached'});
  const last=page.locator('#mijnDocs .doc,#nieuwBord').filter({visible:true}).last();
  await last.scrollIntoViewIfNeeded();await last.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
- const visible=await last.evaluate(e=>{const r=e.getBoundingClientRect(),edge=document.querySelector('.rtg-adaptive-bar').getBoundingClientRect();return r.bottom<=edge.top&&e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))});
+ const visible=await last.evaluate(e=>{const r=e.getBoundingClientRect(),edge=[...document.querySelectorAll('.ds-edge__balk,.ds-edge__ontvouw')].find(x=>x.getClientRects().length&&getComputedStyle(x).visibility!=='hidden').getBoundingClientRect();return r.bottom<=edge.top&&e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))});
  assert.equal(visible,true,'de laatste documentactie kan boven de Edge worden gebracht en ontvangt de aanraking');}
 async function drawer(page,row){await row.scrollIntoViewIfNeeded();await row.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));await veegDoor(page,await row.boundingBox(),{afstand:-145,stappen:16});await row.locator('.gb-lade').waitFor();}
 async function confirmGesture(page){const b=page.locator('dialog.gb-blad .gb-borg');await b.waitFor();await b.focus();await page.keyboard.press('Enter');await page.keyboard.press('Enter')}

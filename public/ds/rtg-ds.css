@@ -295,3 +295,7 @@
 @import url("componenten/private-office.css");
 
 @import url("componenten/foundation-home.css");
+
+@import url("componenten/office-editor.css");
+@import url("componenten/office-workflow.css");
+@import url("componenten/office-docs.css");

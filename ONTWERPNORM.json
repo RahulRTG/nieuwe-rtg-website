@@ -3,8 +3,8 @@
   "grens": "Telt bytes, !important en hexkleuren per stijlbron en stijlinjecties per script. Zegt niets over hoe een scherm eruitziet en niets over stijl die een script tijdens het draaien via element.style zet.",
   "totaal": {
     "bladen": 160,
-    "schermenMetStijlblok": 14,
-    "important": 7307
+    "schermenMetStijlblok": 13,
+    "important": 7305
   },
   "uitzonderingen": [],
   "bladen": {
@@ -851,12 +851,6 @@
       "bytes": 10391,
       "important": 3,
       "hex": 27
-    },
-    "public/apps/office.html": {
-      "blokken": 2,
-      "bytes": 25086,
-      "important": 2,
-      "hex": 51
     },
     "public/apps/personeel.html": {
       "blokken": 3,

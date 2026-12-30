@@ -963,6 +963,19 @@ function scriptLaadAnalyse(bron, { ds = false, poort = [] } = {}) {
         p?.type === 'CallExpression' && p.arguments.includes(n) || ['ReturnStatement', 'Property', 'ArrayExpression'].includes(p?.type);
     });
   }
+  // UMD-rekenmodules laden hun Node-afhankelijkheden alleen in de expliciete
+  // CommonJS-tak. Een overschreven module/require of een vrije require telt niet.
+  function commonJsTak(n, pad) {
+    if (!nativeBinding('module') || !nativeBinding('require')) return false;
+    function guard(t) {
+      return t?.type === 'LogicalExpression' && t.operator === '&&' &&
+        t.left?.type === 'BinaryExpression' && t.left.operator === '!==' &&
+        t.left.left?.type === 'UnaryExpression' && t.left.left.operator === 'typeof' &&
+        naam(t.left.left.argument) === 'module' && tekst(t.left.right) === 'undefined' && naam(t.right) === 'module.exports';
+    }
+    return pad.some((x,i) => ['IfStatement','ConditionalExpression'].includes(x.type) && guard(x.test) &&
+      (pad.slice(i+1).includes(x.consequent) || x.consequent === n));
+  }
   for (const [n, pad] of nodes) {
     const t = tekst(n), href = t && /^\/(?:shared|apps|site|ds|fonts)\/[^\s]+?\.(?:css|js)(?:[?#].*)?$/.test(t) ? t.split(/[?#]/)[0] : null;
     const uit = dsUit(n, pad), p = pad[pad.length - 1];
@@ -974,6 +987,7 @@ function scriptLaadAnalyse(bron, { ds = false, poort = [] } = {}) {
     const functieOnzeker = pad.some(f => isFunctie(f) && !(paden.get(f) || []).some((a, i, pp) => i === pp.length - 1 && a.type === 'CallExpression' && a.callee === f));
     const aanroep = p && (p.type === 'CallExpression' || p.type === 'NewExpression') && p.arguments[0] === n;
     const k = aanroep ? naam(p.callee) : '';
+    if (t && aanroep && k === 'require' && /^\.\.?\/[\w./-]+\.js$/.test(t) && commonJsTak(p,pad)) { vermeld.add(t); continue; }
     const worker = aanroep && (['navigator.serviceWorker.register', 'window.navigator.serviceWorker.register'].includes(k) || p.type === 'NewExpression' && ['Worker', 'SharedWorker', 'window.Worker', 'window.SharedWorker'].includes(k));
     // Een bewezen worker-call laadt geen document-CSS, ook niet op /sw.js
     // of een relatief adres. De URL blijft in de broninventaris vermeld.

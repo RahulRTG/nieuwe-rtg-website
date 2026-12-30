@@ -250,3 +250,12 @@ test('de echte boom: geen schendingen van ratel of contract', () => {
   const r = spawnSync(process.execPath, [path.join(WORTEL, 'scripts/ontwerpsysteem.js'), '--controle'], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
 });
+
+test('Node-rekenmodules: alleen expliciet bewaakte CommonJS-imports zijn geen browserload',()=>{
+ const run=bron=>os_.scriptLaadAnalyse(bron,{ds:true});
+ const guarded="if(typeof module !== 'undefined' && module.exports){module.exports={};require('./rekenlezer.js')}";
+ assert.deepEqual(run(guarded).onzeker,[]);
+ assert.deepEqual(run("var lezer = typeof module !== 'undefined' && module.exports ? require('./rekenlezer.js') : window.RTGRekenlezer;").onzeker,[]);
+ for(const source of ["require('./rekenlezer.js')", "function x(require){"+guarded+"}","module={exports:1};"+guarded,"if(typeof module !== 'undefined' && module.exports){}else{require('./rekenlezer.js')}"])
+  assert.ok(run(source).onzeker.length,source);
+});

@@ -9,7 +9,7 @@ uiteenlopen; deze index zegt waar je moet zijn. Een deel zonder onderwerp staat
 er als een liggend streepje; de meter `delenZonderOnderwerp` in `NORM.json` telt ze en mag alleen
 omlaag.
 
-**75 bundels, 539 delen, 0 zonder onderwerp.**
+**75 bundels, 539 delen, 1 zonder onderwerp.**
 
 ## `apps/app-main.js`
 
@@ -412,7 +412,7 @@ omlaag.
 
 ## `apps/office/app.js`
 
-`public/apps/office/app/` -- 10 delen, 1166 regels in de delen
+`public/apps/office/app/` -- 10 delen, 1174 regels in de delen, waarvan 1 zonder onderwerp
 
 | deel | onderwerp |
 |---|---|
@@ -424,7 +424,7 @@ omlaag.
 | `app-02a2.js` | menselijke documentwerkstroom |
 | `app-02b.js` | delen |
 | `app-02c.js` | live samenwerking en documentbeleid |
-| `app-02d.js` | Modelvrije briefopbouw en klassiek voorlezen delen de Office-rechten en opslag |
+| `app-02d.js` | -- |
 | `app-03.js` | Rahul leest mee |
 
 ## `apps/office/blad.js`

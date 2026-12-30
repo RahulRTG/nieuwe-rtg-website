@@ -247,7 +247,10 @@
     "work-home",
     "settings",
     "private-office",
-    "foundation-home"
+    "foundation-home",
+    "office-editor",
+    "office-workflow",
+    "office-docs"
   ],
   "themabaar": [
     "--ds-grond",
@@ -648,6 +651,7 @@
     "public/apps/kantoor.html": "test/work-home-ds.e2e.js",
     "public/apps/ik.html": "test/settings-ds.e2e.js",
     "public/apps/lifestyle.html": "test/private-office-ds.e2e.js",
-    "public/apps/foundation/index.html": "test/foundation-home-ds.e2e.js"
+    "public/apps/foundation/index.html": "test/foundation-home-ds.e2e.js",
+    "public/apps/office.html": "test/office-ds.e2e.js"
   }
 }

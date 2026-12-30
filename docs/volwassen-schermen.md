@@ -4451,3 +4451,83 @@ schendingen. De taalbewijsreeks slaagt met 27 controles, zonder claim dat alle
 114 talen productiegekwalificeerd zijn. De definitieve repositorycontrole
 slaagt **78/78** (`.review/foundation-home-check-final.log`). De bestaande
 912 verlopen APPWERKT-bewijzen blijven zichtbaar. Geen merge of deployment.
+
+## RTDocs en Office: dossier, besluit en zes editors — 30 december 2026
+
+`office.html` gebruikt nu één DS-root voor het werkmoment, de documentlijst,
+het levende dossier, besluitklaarheid, tekst, rekenblad, presentatie,
+formulier, schets en bord. De drie centrale Office-componenten vervangen
+beide lokale stijlblokken en de oude Office-, enterprise-, collaboratie- en
+RTDocs-stijlbladen. Licht, donker en bordeaux komen uit de semantische tokens.
+De desktopwerkruimte en bestaande documentcontrollers blijven behouden.
+
+De vaste RTDocs-navigatie is een gewone sectienavigatie geworden; onderaan
+blijft één Edge. Edge opent de bestaande documentstatus, samenwerking,
+opmaak, versiehistorie, deel- en exportvoorbereiding. Sjablonen staan achter
+één uitklapkeuze. In de editors zijn alleen de werkbalken van het actuele
+documenttype zichtbaar. De oorspronkelijke hulpklassen zijn vervangen door
+eigen Office-presentatieklassen. De bordkaarten en hun bewerkpaneel gebruiken
+nu eveneens DS-klassen, semantische labelkleuren, leesbare velden en benoemde
+bediening in plaats van samengestelde inline stijlattributen.
+
+De zeven bestaande dialoogvensters gebruiken native modale focus en een
+inactieve achtergrond. Sluiten en Escape volgen de bestaande sluitknoppen;
+een onopgelost versieconflict wordt niet via Escape weggepoetst. Edge
+voorbereiding deelt, exporteert of keurt geen document automatisch goed.
+De bestaande serverrechten, classificatie, versiecontrole en autosave blijven
+ongewijzigd eigenaar van uitvoering.
+
+Een mislukte documentopvraag wordt niet meer als een lege werkruimte getoond.
+De voorzijde toont een expliciete fout met opnieuw proberen en verwijdert
+oude documentacties. Een dossier vereist ook een geslaagde versieopvraag;
+ontbrekende historie verschijnt niet als nul eerdere versies. Bij een nieuwe
+of mislukte dossieropvraag vervalt de oude besluitcontext. Een generatiecontrole
+voorkomt dat een ouder dossierantwoord een nieuwere selectie overschrijft.
+
+De laadgraaf herkent nu uitsluitend expliciet bewaakte, niet overschreven
+CommonJS-imports als Node-afhankelijkheden; vrije of overschreven require-
+bindingen blijven onbeslist. De rekenmotor gebruikt dezelfde CommonJS-grens
+als zijn functies. Media- en downloadtoekenningen houden aantoonbare native
+node-identiteiten. Er is geen laadgraafuitzondering toegevoegd.
+
+Lokale verificatie:
+
+- 156 gerichte controles voor rekenmotor, laadgraaf, DS-contract, documentmotor,
+  workflowversies, atomair bewaren en borden zijn geslaagd. De zes bestaande
+  RTDocs-structuurcontroles zijn na de laatste klassenwijziging opnieuw groen.
+- De zeven interactieproeven slagen: de nieuwe DS-keten en zes bestaande
+  bedieningstests, met bewaren, vertraagde autosave, oude lijstantwoorden,
+  herladen, favorieten, gebaren, expliciet verwijderen en eigenaarsgrenzen.
+- De DS-keten controleert 390/820/1440 pixels in drie thema's, RTL, 200% tekst,
+  één Edge, de actieve stijl- en scriptbronnen, de zichtbaarheid van de juiste
+  werkbalk, toetsenbordfocus, fout en herstel. Mobiele en desktopbeelden zijn
+  visueel bekeken.
+
+De eerste controle vond nog een oude hulpklasse; de oorspronkelijke
+bedieningstests verwachtten daarnaast de vervangen adaptive-bar, ook als Edge
+was ingeklapt. Deze afhankelijkheden zijn verwijderd. De aanrakingstest blijft
+controleren dat de laatste actie boven de werkelijk zichtbare Edge bereikbaar is.
+
+Stand: **317/330 productroutes aangesloten; 13 resteren**. Logs en beelden:
+`.review/office-focused.log`, `.review/office-domain.log`,
+`.review/office-board-unit.log`, `.review/office-structure-final.log`,
+`.review/office-interaction-final.log` en `.review/office-beelden/`.
+Dit is geen volledige platform- of EAP/Trust Anchor-kwalificatie.
+
+Ook de zes aanvullende editorproeven slagen: rekenbladfuncties en grafiek,
+XLSX-export/import met classificatie, formulier delen/invullen en uitslag,
+schets bewaren/herladen, tekstbewerking, presentatie en versieherstel,
+plus formulebouw op mobiel en desktop. Samen met de zeven interactieproeven
+zijn dit **13 verschillende geslaagde browserproeven**, zonder skips.
+De laatste DS-proef is opnieuw geslaagd na het expliciet behouden van wit
+tekenpapier en zwart-op-witte afdrukken in het bordeauxthema.
+Bewijs: `.review/office-editors-final.log` en
+`.review/office-ds-browser-final.log`. Geen merge of deployment.
+
+Afsluiting: de laatste DS-browserproef bewijst ook met een vastgehouden echt
+antwoord dat een oud dossier de nieuwere selectie niet terugzet. Build en
+websitebeeldgeneratie slagen; de DS-controle meldt geen schendingen.
+De definitieve repositorycontrole slaagt **78/78**
+(`.review/office-check-complete.log`). De bestaande 912 verlopen
+APPWERKT-bewijzen blijven zichtbaar; onafhankelijke productie-, EAP- en
+Trust Anchor-kwalificatie zijn hiermee niet afgerond.

@@ -25,6 +25,7 @@ module.exports = (ctx) => {
     const h = b && huizen()[b.huisId];
     if (!b || !h || !ctx.magBeheren(h, hostCodenaam)) return { status: 404, error: 'Deze aanvraag is er niet (meer).' };
     if (b.status !== 'aangevraagd') return { status: 409, error: 'Deze aanvraag is al behandeld.' };
+    if (b.viaRtg && !geld.open()) geld.zelfAfspreken(b);
     // zei de host ja, dan betaalt de gast eerst; pas daarna gaat het verblijf door
     b.status = !akkoord ? 'afgewezen' : b.viaRtg ? geld.OPEN : 'bevestigd';
     if (b.status === geld.OPEN) geld.zetTermijn(b);

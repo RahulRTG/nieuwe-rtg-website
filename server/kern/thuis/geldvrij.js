@@ -71,8 +71,11 @@ module.exports = ({ geld, boekingen, huizen, save, facturatieVan, hostNaam }) =>
   /* Onbetaald en te laat: is er toch afgeschreven, dan gaat het gewoon door. */
   async function vervalOnbetaald(ref) {
     let b = vind(ref);
-    if (!b || b.status !== OPEN || Date.parse(b.betaalVoor) > huisklok()) return false;
+    const dicht = !geld.open();
+    if (!b || b.status !== OPEN || (!dicht && Date.parse(b.betaalVoor) > huisklok())) return false;
     if (!b.gastWeg && geld.ontvangst(b)) { await geld.betaal(b); b = vind(ref); if (!b || b.status !== OPEN) return false; }
+    // kan betalen via RTG niet, dan vervalt een boeking daar niet om
+    if (dicht) { geld.zelfAfspreken(b); save(); return false; }
     Object.assign(b, { status: 'geannuleerd', verlopen: true, terugPct: 0, reden: 'Er is niet op tijd betaald.' });
     save();
     return true;

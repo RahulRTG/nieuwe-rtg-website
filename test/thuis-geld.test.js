@@ -153,7 +153,8 @@ test('wie zijn account wist krijgt niets kwijtgemaakt: de verhuurder houdt zijn 
 /* ---------- wat er misgaat, met een kassa die de proef bestuurt ---------- */
 function proef() {
   const data = {}, kas = { weiger: null, boek: null, log: [] };
-  const pay = { rekLid: c => 'lid:' + c, rekPartner: c => 'partner:' + c, ontvangstZaak: () => null,
+  // de eigen poort voor geld dat vaststaat: hier open (beide standen: thuis-geldpoort.test.js)
+  const pay = { vrijgavePoort: { verblijfVasthouden: () => null }, rekLid: c => 'lid:' + c, rekPartner: c => 'partner:' + c, ontvangstZaak: () => null,
     betaalZaak: async o => { kas.log.push(['in', o.centen]); if (kas.tijdens) kas.tijdens(); return kas.weiger || { ok: true }; },
     terugZaak: async o => { if (kas.terug) return kas.terug; kas.log.push(['terug', o.centen, o.idem]); return { ok: true }; },
     boekAsync: async o => { if (kas.boek) return kas.boek; kas.log.push(['vrij', o.centen, o.naar]); return { ok: true }; } };

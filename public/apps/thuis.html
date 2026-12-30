@@ -333,7 +333,7 @@ async function openHuis(id){
             (p.langverblijf ? ' ' + esc(p.langverblijf.tekst) : '')+
             (p.zakelijk ? ' ' + esc(p.btwTekst || '') + (p.opFactuur ? (HUIDIG.viaRtg ? ' De factuur krijg je na je verblijf.' : ' Een factuur vraag je aan de zaak zelf; RTG maakt die niet.') : '') : '')+'</div>'
         : '<div class="leeg">Kies eerst datums in de zoekbalk voor de volledige prijsopbouw.</div>')+
-        '<div class="s-10sogmv">'+esc(HUIDIG.annuleringTekst||'')+(!p ? '' : HUIDIG.viaRtg ? '. Je betaalt via RTG Pay'+(HUIDIG.instant?'':', zodra de host ja zegt')+'. De host krijgt het geld 1 dag na je vertrek.' : '. RTG int en betaalt niets; de betaling spreek je af met de host.')+'</div></div>'+
+        '<div class="s-10sogmv">'+esc(HUIDIG.annuleringTekst||'')+(!p ? '' : HUIDIG.viaRtg ? '. Je betaalt via RTG Pay'+(HUIDIG.instant?'':', zodra de host ja zegt')+'. De host krijgt het geld 1 dag na je vertrek.' : (HUIDIG.rtgDicht ? '. Betalen via RTG kan nog niet; de betaling spreek je af met de host.' : '. RTG int en betaalt niets; de betaling spreek je af met de host.'))+'</div></div>'+
       ((HUIDIG.prijsopbouw && HUIDIG.prijsopbouw.opFactuur) ?
         '<div class="kaart"><h3 class="s-gidsbo">Zakelijk boeken</h3>'+
         '<p class="s-l7mhk8">Deze zaak verhuurt beroepsmatig. Geef een kostenplaats mee, dan ziet de zaak die bij je boeking.</p>'+
@@ -391,7 +391,7 @@ async function laadReizen(){
       '<div class="boeking" data-reis="'+esc(b.ref)+'"><div class="st">'+esc(STAND[b.status]||b.status)+'</div><b>'+esc(b.titel)+'</b> · '+esc(b.plaats)+'<br>'+
       '<span class="s-1pv2lmv">'+esc(b.van)+' tot '+esc(b.tot)+' · '+b.gasten+' gasten · '+euro(b.prijsopbouw.totaal)+' · host '+esc(b.host)+'</span>'+
       (b.deurcode ? '<div class="s-9vyt3z">Deurcode: <span class="deur">'+esc(b.deurcode)+'</span></div>' : '')+
-      (b.reden ? '<div class="s-1pv2lmv">'+(b.doorHost?'De verhuurder annuleerde: ':'')+esc(b.reden)+'</div>' : '')+geldRegel(b)+
+      (!b.viaRtg && b.status==='bevestigd' && b.betaling ? '<div class="s-1pv2lmv">'+esc(b.betaling)+'</div>' : '')+(b.reden ? '<div class="s-1pv2lmv">'+(b.doorHost?'De verhuurder annuleerde: ':'')+esc(b.reden)+'</div>' : '')+geldRegel(b)+
       '<div class="rij h-mt40">'+
         (b.status==='wacht-op-betaling' ? '<button class="knop" id="betaal-'+esc(b.ref)+'" data-doe="betaal" data-ref="'+esc(b.ref)+'">Betaal '+bedrag(b.geld.totaal)+' met RTG Pay</button>' : '')+
         (b.status==='bevestigd' ? '<button class="knop stil" data-doe="checkin" data-ref="'+esc(b.ref)+'">Check-in</button>' : '')+
@@ -418,7 +418,7 @@ async function betaalReis(ref){
   const b = (REIZEN || []).find(x => x.ref === ref), knop = document.getElementById('betaal-' + ref);
   if (!b || !knop) return;
   knop.disabled = true;
-  try { await api('/api/thuis/betaal', { ref, totaal: b.geld.totaal }); meld('Betaald. Je verblijf gaat door.'); laadReizen(); }
+  try { const d = await api('/api/thuis/betaal', { ref, totaal: b.geld.totaal }); meld(d.melding || 'Betaald. Je verblijf gaat door.'); laadReizen(); }
   catch(e){ meld(e.message); if ((e.data || {}).code === 'BEVESTIG_BEDRAG') laadReizen(); else knop.disabled = false; }
 }
 async function doeActie(doe, ref, terug){

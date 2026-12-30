@@ -70,6 +70,7 @@ module.exports = (ctx) => {
       uit.beschikbaar = vrij(id, van, tot);
       uit.prijsopbouw = prijsVoor(h, nachten(van, tot));
       uit.viaRtg = geld.kan(uit.prijsopbouw); // zo zegt het scherm vooraf hoe de betaling loopt
+      uit.rtgDicht = !geld.open();
     }
     if (h.land && reiswijzer) { const w = reiswijzer(h.land); if (!w.error) uit.reiswijzer = w; }
     return { ok: true, huis: uit };
@@ -107,7 +108,7 @@ module.exports = (ctx) => {
       kostenplaats: opbouw.opFactuur ? (schoon(data.kostenplaats, 40) || null) : null,
       betaling: viaRtg ? 'Je betaalt via RTG Pay. De host krijgt het geld 1 dag na je vertrek.' : opbouw.opFactuur
         ? 'RTG schrijft niets af en maakt geen factuur. Spreek die af met de zaak.'
-        : 'RTG schrijft niets af. Spreek de betaling af met de host.',
+        : geld.ZELF,
       berichten: [], at: nu(), ...(idem ? { idem } : {})
     };
     if (b.status === geld.OPEN) geld.zetTermijn(b, true);

@@ -92,7 +92,7 @@ module.exports = (ctx) => {
     const ids = mijn.map(h => h.id);
     const alle = boekingen().filter(b => ids.includes(b.huisId));
     const inkomsten = Math.round(alle.filter(b => b.status === 'uitgecheckt').reduce((s, b) => s + b.prijsopbouw.totaal - ((ctx.geld.zicht(b) || {}).terug || 0), 0) * 100) / 100;
-    const vast = alle.reduce((s, b) => s + (b.geld ? ctx.geld.vast(b) : 0), 0) / 100, viaRtg = !!ctx.geld.pay();
+    const vast = alle.reduce((s, b) => s + (b.geld ? ctx.geld.vast(b) : 0), 0) / 100, viaRtg = ctx.geld.open();
     const van = new Date().toISOString().slice(0, 10), tot = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
     let bezetteNachten = 0;
     for (const b of alle) if (['bevestigd', 'ingecheckt'].includes(b.status) && raakt(van, tot, b.van, b.tot))
@@ -104,11 +104,11 @@ module.exports = (ctx) => {
       komend: komend(alle).map(ctx.thuisHostZicht),
       inkomstenTotaal: inkomsten, bezettingPct: Math.min(100, Math.round(bezetteNachten / capaciteit * 100)),
       superhost: superhost(codenaam),
-      vast,
+      vast, viaRtg,
       uitbetaling: viaRtg ? (String(codenaam).startsWith('zaak:') ? 'Uw gast betaalt vooraf via RTG Pay. Het geld staat vast en komt 1 dag na vertrek op uw zaaksaldo, als er geen klacht openstaat. RTG rekent hierover geen commissie.'
         : 'Je gast betaalt vooraf via RTG Pay. Het geld staat vast en komt 1 dag na vertrek op je RTG Pay, als er geen klacht openstaat. RTG houdt 0% in.') : String(codenaam).startsWith('zaak:')
-        ? 'RTG rekent verblijven nog niet af. Spreek de betaling zelf af met uw gast. RTG rekent over deze verblijven geen commissie; het lid betaalt momenteel ' + (ctx.servicePct ? ctx.servicePct() : 0) + '% servicekosten.'
-        : 'RTG rekent verblijven nog niet af. Spreek de betaling zelf af met je gast. RTG houdt 0% in.' };
+        ? 'Betalen via RTG kan nog niet. Spreek de betaling zelf af met uw gast. RTG rekent over deze verblijven geen commissie; het lid betaalt momenteel ' + (ctx.servicePct ? ctx.servicePct() : 0) + '% servicekosten.'
+        : 'Betalen via RTG kan nog niet. Spreek de betaling zelf af met je gast. RTG houdt 0% in.' };
   }
 
   return { thuisReview: review, thuisHuisReviews: huisReviews, thuisWensToggle: wensToggle,

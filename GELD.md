@@ -205,8 +205,15 @@ vertrek als alles goed ging. Zo loopt het (`server/kern/thuis/geld.js` en `geldv
 **In productie mag dit pas open via de betaalpartner met uitgestelde uitbetaling.** RTG bewaart
 geen geld van derden. De tussenrekening is nu een regel in het grootboek van RTG Pay; bij het
 openzetten hoort daar het uitgestelde uitbetalen van de partner onder (`server/betaal/connect/`,
-`server/kern/betaalopdracht/`). Betalen loopt langs dezelfde vrijgavepoort als de rest van RTG
-Pay (`geld.intern_saldo`): is die dicht, dan kan er niet worden betaald en zegt het scherm dat.
+`server/kern/betaalopdracht/`). Dat dwingt de code af met een eigen poort naast die van RTG Pay:
+`geld.verblijf_vasthouden` in het vrijgaveregister. Die gaat pas open met een gezonde
+Connect-koppeling, een open partnerafrekening en het vastgelegde besluit `verblijf.uitgesteld`
+(de afspraak met de betaalpartner). Lokaal en in de toetsen staat hij open.
+
+**Is de poort dicht**, of is hij niet te lezen, dan staat vooraf op het scherm dat betalen via RTG
+nog niet kan en dat gast en verhuurder de betaling zelf afspreken. Een boeking vervalt dan niet
+om niet-betalen: wat nog op betaling wachtte gaat door, en beide kanten krijgen bericht. Geld dat
+al vaststond wordt altijd afgewikkeld, ook met de poort dicht.
 
 ## 8. De elf gezichtspunten
 

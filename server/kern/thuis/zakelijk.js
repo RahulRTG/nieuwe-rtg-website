@@ -146,7 +146,7 @@ module.exports = (ctx) => {
       commissiePct: pct, commissie, nettoUitbetaling: Math.round((excl - commissie) * 100) / 100,
       opFactuur: klaar.filter(b => b.opFactuur).length,
       huizen: comm.map(profiel),
-      uitleg: 'Het lid betaalt ' + (ctx.servicePct ? ctx.servicePct() : 0) + '% servicekosten en RTG rekent over deze verblijven geen commissie; u draagt alleen de logies-btw af. ' + (ctx.geld.pay() ? 'Het geld komt 1 dag na vertrek op uw zaaksaldo.' : 'RTG rekent verblijven nog niet af. Spreek de betaling zelf af met uw gast.')
+      uitleg: 'Het lid betaalt ' + (ctx.servicePct ? ctx.servicePct() : 0) + '% servicekosten en RTG rekent over deze verblijven geen commissie; u draagt alleen de logies-btw af. ' + (ctx.geld.open() ? 'Het geld komt 1 dag na vertrek op uw zaaksaldo.' : 'Betalen via RTG kan nog niet. Spreek de betaling zelf af met uw gast.')
     };
   }
 

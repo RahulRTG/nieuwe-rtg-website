@@ -8,8 +8,10 @@
    boeking. Niemand kan daar iets mee: geen lid, geen zaak, en RTG telt het niet als
    eigen geld. Gast en verhuurder zien allebei wat er vaststaat en tot wanneer.
 
-   HET MAG IN PRODUCTIE PAS OPEN via een betaalpartner die later uitbetaalt. Betalen loopt
-   langs dezelfde vrijgavepoort als de rest van RTG Pay (`geld.intern_saldo`): dicht is dicht.
+   HET MAG IN PRODUCTIE PAS OPEN via een betaalpartner die later uitbetaalt. Dat bewaakt een
+   eigen poort, `geld.verblijf_vasthouden` (../vrijgave/), naast die van RTG Pay zelf. Dicht
+   of niet te lezen: dan spreken gast en verhuurder de betaling zelf af, en vervalt er niets
+   omdat er niet via RTG is betaald. Wat al vaststaat wordt altijd afgewikkeld.
 
    VASTE SLEUTELS. `thuis:<ref>` heen, `thuis-terug:<ref>:<waarom>` terug en een
    economische sleutel voor de verhuurder. Een tweede tik of een herstart boekt niets extra.
@@ -20,6 +22,7 @@ const { datumIn, plusDagen } = require('../tijdzone');
 const huisklok = require('../../lib/klok').nu;
 const UUR = 3600000, MAX_CENTEN = 500000;
 const cent = n => Math.round((Number(n) || 0) * 100);
+const ZELF = 'RTG schrijft niets af. Spreek de betaling af met de host.';
 const euro = c => '\u20AC\u00A0' + (c / 100).toFixed(2).replace('.', ',');
 
 module.exports = ({ payVan, klachtVan, boekingen, huizen, save, ANNULERING }) => {
@@ -33,14 +36,23 @@ module.exports = ({ payVan, klachtVan, boekingen, huizen, save, ANNULERING }) =>
   const klachtOpen = b => { if (!klachtVan) return false; try { return !!klachtVan(b.ref); } catch (e) { return true; } };
   const vrijVanaf = b => plusDagen(b.tot, 1);
 
-  /* Boven het maximum per betaling, of zonder RTG Pay, blijft het zoals het was. */
-  const kan = opbouw => !!pay() && cent(opbouw.totaal) > 0 && cent(opbouw.totaal) <= MAX_CENTEN;
+  // mag er nu nieuw geld vaststaan? Geen antwoord is nee.
+  const open = () => { try { return pay().vrijgavePoort.verblijfVasthouden() === null; } catch (e) { return false; } };
+  /* Boven het maximum per betaling, of met de poort dicht, spreken zij het zelf af. */
+  const kan = opbouw => open() && cent(opbouw.totaal) > 0 && cent(opbouw.totaal) <= MAX_CENTEN;
 
   /* Twee uur bij direct boeken, twee dagen nadat de verhuurder ja zei; nooit voorbij de
      dag van aankomst, en altijd minstens een uur. */
   function zetTermijn(b, direct) {
     const nu = huisklok(), eind = Date.parse(b.van + 'T23:00:00Z');
     b.betaalVoor = new Date(Math.max(nu + UUR, Math.min(nu + (direct ? 2 : 48) * UUR, eind))).toISOString();
+  }
+
+  /* De poort ging dicht terwijl er nog niet betaald was: de boeking gaat door, zonder RTG. */
+  function zelfAfspreken(b) {
+    delete b.viaRtg; delete b.betaalVoor;
+    if (b.status === OPEN) b.status = 'bevestigd';
+    b.betaling = ZELF;
   }
 
   const heen = b => ({ codenaam: b.gast, supplierCode: b.ref, idem: 'thuis:' + b.ref, ref: b.ref });
@@ -77,6 +89,7 @@ module.exports = ({ payVan, klachtVan, boekingen, huizen, save, ANNULERING }) =>
     const gezien = data.totaal;
     if (gezien == null || gezien === '' || cent(gezien) !== totaal(b)) return { status: 409, code: 'BEVESTIG_BEDRAG', totaal: totaal(b) / 100,
       error: 'Dit verblijf kost ' + euro(totaal(b)) + '. Bevestig dit bedrag om te betalen.' };
+    if (!open() && !ontvangst(b)) { zelfAfspreken(b); save(); return { ok: true, zelfAfspreken: true, melding: 'Betalen via RTG kan nu niet. Je boeking gaat door en er is niets afgeschreven. ' + ZELF }; }
     return betaal(b);
   }
 
@@ -114,6 +127,6 @@ module.exports = ({ payVan, klachtVan, boekingen, huizen, save, ANNULERING }) =>
       wacht: v > 0 ? b.geld.wacht || null : null };
   }
 
-  return { OPEN, kan, zetTermijn, ontvangst, betaal, betaalDoorGast, terug, vast, klachtOpen, vrijVanaf, deel, annuleerNu, zicht, euro, pay, vind,
+  return { OPEN, ZELF, open, zelfAfspreken, kan, zetTermijn, ontvangst, betaal, betaalDoorGast, terug, vast, klachtOpen, vrijVanaf, deel, annuleerNu, zicht, euro, pay, vind,
     vandaag: () => datumIn() };
 };

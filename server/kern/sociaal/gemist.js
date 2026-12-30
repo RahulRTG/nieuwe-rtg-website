@@ -36,7 +36,8 @@ module.exports = ({ opslag, save, connectieTussen, codenaamVan }) => {
     const note = gemist ? melding(c, beller) : null;
     c.bel = null;
     save();
-    return note ? { naar: gemist && van === beller ? naar : van, note } : null;
+    // een gezinsprofiel heeft geen lijst met meldingen; er is daar nog geen scherm voor
+    return note && !String(van === beller ? naar : van).startsWith('rtf:') ? { naar: van === beller ? naar : van, note } : null;
   }
 
   // oproepen aan `mij` die nooit zijn afgemaakt

@@ -8,6 +8,7 @@ let srv,motor,lid,ander,trip,operation;
 const env=()=>({RTG_STORE:'sqlite',RTG_DATA_DIR:dir,SMTP_URL:'',RTG_AI_UIT:'1',RTG_MOTOR_REKEN_URL:motor.url,RTG_EDGE_RUST:'motor'});
 async function post(p,body={},token=lid){
   const r=await fetch(srv.base+p,{method:'POST',headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{})},body:JSON.stringify(body)});
+  if(token && p.startsWith('/api/member/doe/eap/')) assert.equal(r.headers.get('cache-control'),'no-store');
   return {status:r.status,body:await r.json()};
 }
 const eap=(p,b={},token=lid)=>post('/api/member/doe/eap/'+p,{protocol:1,...b},token);

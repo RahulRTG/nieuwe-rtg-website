@@ -10,7 +10,7 @@ const LINK = '/apps/foundation/index.html#mijn-gezin';
 // soort, leeftijd, en hoeveel dagen ervoor (of, met een min, erna)
 const STAPPEN = [['dertien', 13, 0], ['zestien', 16, 0], ['bijna', 18, 30], ['achttien', 18, 0], ['herinnering', 18, -30]];
 
-module.exports = ({ G, save, nu, aanGezinslid }) => {
+module.exports = ({ G, save, nu, aanGezinslid, leer }) => {
   let melder = null;
   const setMelder = fn => { melder = typeof fn === 'function' ? fn : null; };
   const nuMs = () => Date.parse(nu());
@@ -22,11 +22,13 @@ module.exports = ({ G, save, nu, aanGezinslid }) => {
   }
   /* Op het gezinsbord mag de voornaam staan: dat leest alleen het gezin. In de meldingen van
      het account staat nooit een naam. */
-  function vertel(g, p, soort) {
-    const t = teksten[soort];
+  function vertel(g, p, soort, { alleenZelf } = {}) {
+    const t = teksten[soort], extra = t.link ? { link: t.link } : {};
+    if (t.zelfKort && p.account) meld(p.account.userId, { title: t.zelfTitel, body: t.zelfKort, ...extra });
+    if (alleenZelf) return;
     for (const o of ouders(g)) if (o.id !== p.id) aanGezinslid({ code: g.code, profielId: o.id, tekst: t.ouder(p.naam) });
     if (t.zelf) aanGezinslid({ code: g.code, profielId: p.id, tekst: t.zelf });
-    if (g.eigenaar && g.eigenaar.userId != null) meld(g.eigenaar.userId, { title: t.titel, body: t.kort });
+    if (g.eigenaar && g.eigenaar.userId != null) meld(g.eigenaar.userId, { title: t.titel, body: t.kort, ...extra });
   }
 
   /* De ronde (server/opzet/verloopronde.js, elk uur). Elke stap een keer: de stempel staat op
@@ -34,6 +36,7 @@ module.exports = ({ G, save, nu, aanGezinslid }) => {
   function ronde() {
     let verteld = 0;
     for (const g of Object.values(G())) for (const p of Object.values(g.profielen || {})) {
+      if (p && p.leerWis) leer.wis(g, p); // bij de overgang gekozen en toen niet gelukt
       if (!p || p.rol !== 'kind' || p.account) continue;
       const jaren = leeftijdVan(p.geboren);
       if (jaren == null) continue;
@@ -46,6 +49,7 @@ module.exports = ({ G, save, nu, aanGezinslid }) => {
         if (soort !== 'achttien' && dagen > VERS_DAGEN) continue;
         if (soort === 'achttien') delete p.pin; // de pincode kende de ouder ook
         vertel(g, p, soort); verteld++;
+        if (soort === 'achttien' && leer.scholen(g, p).length) vertel(g, p, 'schoolkosten');
       }
       if (p.overgang && Date.parse(p.overgang.verlooptAt) <= nuMs()) delete p.overgang;
     }

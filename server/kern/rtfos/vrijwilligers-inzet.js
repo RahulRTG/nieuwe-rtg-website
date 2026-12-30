@@ -76,6 +76,8 @@ module.exports = (ctx, eigen) => {
         (v.vogGeldigTot ? 'De VOG van ' + v.naam + ' is verlopen op ' + v.vogGeldigTot + '.'
           : 'Er staat geen VOG in het dossier van ' + v.naam + '.') };
     }
+    const jong = ctx.leeftijd.weigerJongere(v, p); // 16 en 17: ./vrijwilligerleeftijd.js
+    if (jong) return jong;
     if (!v.gedragscode) {
       return { status: 403, error: v.naam + ' heeft de gedragscode nog niet ondertekend. Dat gaat vooraf aan het eerste project.' };
     }

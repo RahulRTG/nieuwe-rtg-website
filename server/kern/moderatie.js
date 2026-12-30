@@ -18,14 +18,15 @@
 
    Clips, Theater, Podium en Vonk doen mee via ./moderatie-media.js, en wie het met weghalen
    niet eens is kan een keer bezwaar maken (./moderatie-bezwaar.js). Ook de melder hoort
-   wat er met zijn melding is gebeurd.
+   wat er met zijn melding is gebeurd. Een maatregel tegen het LID zelf staat in
+   ./moderatie-maatregel.js en hangt aan hetzelfde besluit.
 
    Privacy: het kantoor ziet codenamen en hoeveel melders, nooit wie meldde. */
 'use strict';
 const crypto = require('crypto');
 const maakBezwaar = require('./moderatie-bezwaar');
 
-module.exports = function moderatie({ db, save, notify, keyVanCodenaam, salonPosts }) {
+module.exports = function moderatie({ db, save, notify, keyVanCodenaam, salonPosts, maatregel = null, gezin = null }) {
   const nu = () => new Date().toISOString();
   /* Elke bron via haar eigen opslag; lezen legt niets aan. De Salon-posts geeft de aanroeper mee. */
   const sociaal = require('./sociaal/opslag')({ db });
@@ -45,11 +46,13 @@ module.exports = function moderatie({ db, save, notify, keyVanCodenaam, salonPos
   const naarMelders = (sleutels, waar, wat, link) => { for (const k of new Set(sleutels)) if (/^user-\d+$/.test(String(k)))
     bericht(k, { title: 'Je melding is bekeken', body: 'Een medewerker van RTG heeft je melding ' + waar + ' bekeken. ' + wat, link }); };
   const media = require('./moderatie-media')({ db, save, bericht, keyVanCodenaam, nu, kort });
+  // een profiel uit een gezin: ./moderatie-gezin.js
+  const thuis = require('./moderatie-gezin')({ save, bericht, nu, kort, sociaal, reports, idVan, maatregel, gezin });
   const { salonOpen, pulseOpen, eigenDossiers } = require('./moderatie-berichten')({ salonPosts, pulsePosts });
-  const bezwaar = maakBezwaar({ save, bericht, nu, kort, dossiers: () => eigenDossiers().concat(media.dossiers()) });
+  const bezwaar = maakBezwaar({ save, bericht, nu, kort, dossiers: () => eigenDossiers().concat(media.dossiers(), thuis.dossiers(), maatregel ? maatregel.dossiers() : []) });
 
   function wachtrij(kijker) {
-    const uit = bezwaar.open(kijker).concat(media.open());
+    const uit = bezwaar.open(kijker).concat(maatregel ? maatregel.open(kijker) : [], media.open(), thuis.open());
     for (const p of salonPosts()) {
       const open = salonOpen(p);
       if (!open.length) continue;
@@ -68,30 +71,30 @@ module.exports = function moderatie({ db, save, notify, keyVanCodenaam, salonPos
     reports().forEach((m) => {
       if (m.afgehandeld) return;
       uit.push({ soort: 'persoon', id: idVan(m), codenaam: m.codenaamDoel || null, tekst: kort(m.reden),
-        melders: 1, redenen: [], verborgen: false, sinds: m.at, eerderBesluit: null });
+        melders: 1, redenen: [], ...thuis.rij(m), maatregelen: maatregel ? maatregel.actief(m.doel) : [], verborgen: false, sinds: m.at, eerderBesluit: null });
     });
     uit.sort((a, b) => String(a.sinds || '').localeCompare(String(b.sinds || '')));
-    return { status: 200, ok: true, open: uit.length, verborgen: uit.filter(x => x.verborgen).length, wachtrij: uit.slice(0, 200) };
+    return { status: 200, ok: true, open: uit.length, verborgen: uit.filter(x => x.verborgen).length, wachtrij: uit.slice(0, 200), maatregelen: maatregel ? maatregel.keuzes : [] };
   }
 
-  const BESLUITEN = { salon: ['terugzetten', 'weghalen'], pulse: ['terugzetten', 'weghalen'], persoon: ['afgehandeld'] };
+  const BESLUITEN = { salon: ['terugzetten', 'weghalen'], pulse: ['terugzetten', 'weghalen'], persoon: ['afgehandeld'], maatregel: ['terugzetten', 'weghalen'], gezin: ['terugzetten', 'weghalen', 'bericht', 'geenbericht'] };
 
   /* Geeft bij Clips, Theater, Podium en Vonk een belofte: daar worden de melders eerst opgezocht. */
-  function beslis({ soort, id, besluit, reden, door } = {}) {
+  function oordeel({ soort, id, besluit, reden, door, gedaan } = {}) {
     const wie = String(door || '').trim(), waarom = String(reden || '').trim();
     if (!wie) return { status: 403, error: 'Een melding beoordeelt een mens op naam.' };
     if (!media.kent(soort) && (!BESLUITEN[soort] || !BESLUITEN[soort].includes(besluit))) return { status: 400, error: 'Kies een geldig besluit.' };
     if (waarom.length < 10) return { status: 400, error: 'Schrijf op wat u zag en waarom u zo beslist (minstens tien tekens).' };
     const opnieuw = bezwaar.beslis({ soort, id, besluit, door: wie, reden: waarom.slice(0, 300) });
     if (opnieuw) return opnieuw;
-    if (media.kent(soort)) return media.beslis({ soort, id, besluit, door: wie, reden: waarom.slice(0, 300) });
+    if (media.kent(soort)) return media.beslis({ soort, id, besluit, door: wie, reden: waarom.slice(0, 300), gedaan });
     const stempel = { besluit, door: wie, at: nu(), reden: waarom.slice(0, 300), gedeeld: true };
     if (soort === 'persoon') {
       const m = reports().find(x => !x.afgehandeld && idVan(x) === String(id));
       if (!m) return { status: 404, error: 'Deze melding staat niet (meer) open.' };
       m.afgehandeld = stempel;
       save();
-      naarMelders([m.door], 'over een lid', 'Hij is afgehandeld.');
+      naarMelders([m.door], 'over een lid', gedaan ? 'Wij hebben er iets aan gedaan. Wat precies, hoort alleen het lid zelf.' : 'Hij is afgehandeld.');
       return { status: 200, ok: true, soort, id: idVan(m), besluit };
     }
     const p = soort === 'salon' ? salonPosts().find(x => String(x.id) === String(id))
@@ -116,6 +119,9 @@ module.exports = function moderatie({ db, save, notify, keyVanCodenaam, salonPos
     return { status: 200, ok: true, soort, id: String(p.id), besluit, zichtbaar: terug };
   }
 
+  // hetzelfde besluit, met desgewenst een maatregel tegen het lid erbij
+  const beslis = require('./moderatie-besluit')({ oordeel, thuis, maatregel, media, bezwaar, salonPosts, pulsePosts,
+    persoon: id => reports().find(x => !x.afgehandeld && idVan(x) === String(id)) });
   return { wachtrij, beslis, BESLUITEN, bezwaarMaak: bezwaar.maak, bezwaarStand: bezwaar.stand };
 };
 

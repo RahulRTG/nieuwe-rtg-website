@@ -1,9 +1,8 @@
 /* RTFoundation (deelmodule): WAT ER OP HET GEZINSRECORD VAN EEN JONGVOLWASSENE STAAT, en hoe
    het weggaat als hij dat bij zijn overgang kiest (./gezinachttien.js).
 
-   HET LEERDOSSIER STAAT HIER NIET BIJ. Dat ligt bij School en bij zijn leerpaspoort, onder
-   dezelfde sleutel, en blijft staan: weggooien kan niet worden teruggedraaid. Het scherm zegt
-   dat ook. Gesprekken met gezinsleden blijven, want die zijn ook van de ander. */
+   HET LEERDOSSIER is de vijfde keuze en staat in ./gezinachttien-leer.js: het ligt niet op het
+   gezinsrecord. Wat de school bewaart blijft daar. Gesprekken met gezinsleden blijven, want die zijn ook van de ander. */
 'use strict';
 const zonder = (bak, id) => { if (bak && typeof bak === 'object') delete bak[id]; };
 const tel = l => (Array.isArray(l) ? l.length : 0);

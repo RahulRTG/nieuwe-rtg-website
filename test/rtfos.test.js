@@ -260,7 +260,7 @@ test('een uitgezette module blokkeert het werk in die stad', async () => {
    komt, en dat is precies de avond waarop het misgaat.
    ------------------------------------------------------------------------- */
 test('zonder geldige VOG geen vrijwilliger op werk met kinderen', async () => {
-  const v = await os_('/api/rtfos/vrijwilliger/maak', { stad: HAARLEM, naam: 'Nieuwe Vrijwilliger' }, BESTUUR);
+  const v = await os_('/api/rtfos/vrijwilliger/maak', { volwassen: true, stad: HAARLEM, naam: 'Nieuwe Vrijwilliger' }, BESTUUR);
   const id = v.body.vrijwilliger.id;
   await os_('/api/rtfos/vrijwilliger/zet', { id, status: 'actief', gedragscode: true }, BESTUUR);
 

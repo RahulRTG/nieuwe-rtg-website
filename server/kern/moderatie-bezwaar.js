@@ -16,6 +16,10 @@ module.exports = ({ save, bericht, nu, kort, dossiers }) => {
     .sort((a, b) => String(b.d.at).localeCompare(String(a.d.at)))[0] || null;
   const weg = { status: 404, error: 'Hierover ligt geen besluit bij ons.' };
   const loopt = x => x.d.bezwaar && !x.d.bezwaar.besluit;
+  /* Ook een maatregel tegen het lid zelf (./moderatie-maatregel.js) staat hier: `terug()` trekt hem
+     in. `dicht` = uitgevoerd en niet meer terug te draaien. Wie al besliste, beslist niet weer. */
+  const kan = x => ['weghalen', 'maatregel'].includes(x.d.besluit) && !x.dicht && !verlopen(x.d, nu());
+  const beslisteAl = (x, door) => [x.d.door, x.d.tweede].includes(door) || x.key === door;
 
   function beeld(x) {
     const d = x.d, b = d.bezwaar;
@@ -23,7 +27,7 @@ module.exports = ({ save, bericht, nu, kort, dossiers }) => {
       reden: d.gedeeld ? d.reden : '', // voor 30 december 2026 schreef een medewerker die alleen voor het kantoor
       bezwaar: b ? { tekst: b.tekst, at: b.at } : null,
       uitkomst: b && b.besluit ? { teruggezet: b.besluit.besluit === 'terugzetten', reden: b.besluit.reden, at: b.besluit.at } : null,
-      magBezwaar: !b && d.besluit === 'weghalen' && !verlopen(d, nu()) };
+      magBezwaar: !b && kan(x), ...(x.maatregel ? { maatregel: x.maatregel } : {}), ...(x.gezin ? { gezin: x.gezin } : {}) };
   }
   const stand = (key, { soort, id } = {}) => { const x = mijn(key, soort, id); return x ? { status: 200, ok: true, besluit: beeld(x) } : weg; };
 
@@ -31,7 +35,7 @@ module.exports = ({ save, bericht, nu, kort, dossiers }) => {
     const x = mijn(key, soort, id), t = String(tekst || '').replace(/[<>]/g, '').trim().slice(0, 1000);
     if (!x) return weg;
     if (x.d.bezwaar) return { status: 409, error: 'U heeft al bezwaar gemaakt.' };
-    if (x.d.besluit !== 'weghalen' || verlopen(x.d, nu())) return { status: 409, error: 'Bezwaar maken kan hier niet meer.' };
+    if (!kan(x)) return { status: 409, error: 'Bezwaar maken kan hier niet meer.' };
     if (t.length < 10) return { status: 400, error: 'Schrijf op waarom u het er niet mee eens bent (minstens tien tekens).' };
     x.d.bezwaar = { tekst: t, at: nu() };
     save();
@@ -40,14 +44,14 @@ module.exports = ({ save, bericht, nu, kort, dossiers }) => {
 
   const open = (door) => dossiers().filter(loopt).map(x => ({ soort: x.soort, naam: x.naam, id: String(x.id), codenaam: x.codenaam || null,
     tekst: kort(x.tekst), melders: 0, redenen: [], verborgen: true, sinds: x.d.bezwaar.at, eerderBesluit: x.d.besluit,
-    bezwaar: { tekst: x.d.bezwaar.tekst, eersteReden: x.d.reden }, nietVoorU: !!door && x.d.door === door }));
+    bezwaar: { tekst: x.d.bezwaar.tekst, eersteReden: x.d.reden }, nietVoorU: !!door && beslisteAl(x, door), ...(x.maatregel ? { maatregel: x.maatregel } : {}) }));
 
   /* De tweede blik. Null = hierover loopt geen bezwaar, dan is het een gewone melding. */
   function beslis({ soort, id, besluit, reden, door }) {
     const x = dossiers().find(d => d.soort === soort && String(d.id) === String(id) && loopt(d));
     if (!x) return null;
     if (!['terugzetten', 'weghalen'].includes(besluit)) return { status: 400, error: 'Kies een geldig besluit.' };
-    if (x.d.door === door) return { status: 403, error: 'U nam het eerste besluit. Een andere medewerker bekijkt het bezwaar.' };
+    if (beslisteAl(x, door)) return { status: 403, error: 'U nam het eerste besluit. Een andere medewerker bekijkt het bezwaar.' };
     const terug = besluit === 'terugzetten';
     if (terug && x.terug() === false) return { status: 409, error: 'Terugzetten kan niet meer; het is er niet meer.' };
     if (!terug) x.definitief();
@@ -55,10 +59,12 @@ module.exports = ({ save, bericht, nu, kort, dossiers }) => {
     if (terug) x.d.besluit = 'terugzetten';
     save();
     bericht(x.key, { title: x.naam, link: bezwaarLink(x.scherm, soort, id), body: 'Een andere medewerker van RTG heeft opnieuw gekeken. ' +
-      (terug ? 'U krijgt gelijk: het staat er weer.' : 'Het blijft weg. Lees waarom.') });
+      (x.maatregel || x.gezin ? (terug ? 'U krijgt gelijk: het besluit is ingetrokken.' : 'Het besluit blijft staan. Lees waarom.')
+        : terug ? 'U krijgt gelijk: het staat er weer.' : 'Het blijft weg. Lees waarom.') });
     return { status: 200, ok: true, soort, id: String(x.id), besluit, zichtbaar: terug, bezwaar: true };
   }
 
-  return { open, beslis, maak, stand };
+  const bezig = (soort, id) => dossiers().some(x => x.soort === soort && String(x.id) === String(id) && loopt(x));
+  return { open, beslis, maak, stand, bezig };
 };
 Object.assign(module.exports, { BEZWAAR_DAGEN, verlopen, bezwaarLink });

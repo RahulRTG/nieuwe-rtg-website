@@ -46,7 +46,7 @@ module.exports = ({ db, save, bericht, keyVanCodenaam, nu, kort }) => {
     return uit;
   }
 
-  async function beslis({ soort, id, besluit, reden, door }) {
+  async function beslis({ soort, id, besluit, reden, door, gedaan }) {
     const b = bron(soort);
     const mag = b.persoon ? ['afgehandeld'] : ['terugzetten', 'weghalen'];
     if (!mag.includes(besluit)) return { status: 400, error: 'Kies een geldig besluit.' };
@@ -69,10 +69,17 @@ module.exports = ({ db, save, bericht, keyVanCodenaam, nu, kort }) => {
       if (b.melderKey) k = { key: b.melderKey({ van }) }; // deze bron kent haar melders op sleutel
       else try { k = keyVanCodenaam ? await keyVanCodenaam(van) : null; } catch (e) { /* onbekend, dan is er niemand om te berichten */ }
       if (k && k.key) bericht(k.key, { title: 'Uw melding is bekeken', link: b.scherm, body: 'Een medewerker van RTG heeft uw melding in ' + b.naam + ' bekeken. ' +
-        (b.persoon ? 'Zij is afgehandeld.' : weg ? 'Het is weggehaald.' : 'Het blijft staan.') });
+        (b.persoon ? (gedaan ? 'Wij hebben er iets aan gedaan. Wat precies, hoort alleen het lid zelf.' : 'Zij is afgehandeld.') : weg ? 'Het is weggehaald.' : 'Het blijft staan.') });
     }
     return { status: 200, ok: true, soort, id: String(id), besluit, zichtbaar: !weg };
   }
 
-  return { kent: soort => bronnen.has(soort), open, dossiers, beslis };
+  // over wie dit gaat, voor een maatregel (./moderatie-maatregel.js)
+  async function lidVan(soort, id) {
+    const it = bron(soort).item(id);
+    if (!it || it.key) return it ? { key: it.key, codenaam: it.codenaam } : null;
+    try { const k = keyVanCodenaam && await keyVanCodenaam(it.codenaam); return k && k.key ? { key: k.key, codenaam: it.codenaam } : null; } catch (e) { return null; }
+  }
+
+  return { kent: soort => bronnen.has(soort), lidVan, open, dossiers, beslis };
 };

@@ -100,14 +100,14 @@ async function verhaalPlaatsen(van, foto, tekst, metOpdracht) {
 // de verhalen van mijn vrienden (en die van mezelf)
 function verhalenVoor(mij) {
   opschonenSnaps();
-  return S.lijst('stories').filter(s => s.van === mij || zijnVrienden(mij, s.van))
+  return S.lijst('stories').filter(s => !s.weg && (s.van === mij || zijnVrienden(mij, s.van))) // weg = door een medewerker weggehaald
     .sort((a, b) => String(b.at).localeCompare(String(a.at)))
     .map(s => ({ id: s.id, van: codenaamVan(s.van), vanMij: s.van === mij, at: s.at, gezien: s.kijkers.includes(mij), opdracht: s.opdracht || null }));
 }
 async function verhaalBekijken(mij, id) {
   opschonenSnaps();
   const s = S.lijst('stories').find(x => x.id === id);
-  if (!s || (s.van !== mij && !zijnVrienden(mij, s.van))) return { status: 404, error: 'Dit verhaal is er niet meer.' };
+  if (!s || s.weg || (s.van !== mij && !zijnVrienden(mij, s.van))) return { status: 404, error: 'Dit verhaal is er niet meer.' };
   if (!s.kijkers.includes(mij)) { s.kijkers.push(mij); save(); }
   return { status: 200, foto: await media.leesDataUrl(s.foto), tekst: s.tekst, van: codenaamVan(s.van), at: s.at, opdracht: s.opdracht || null };
 }

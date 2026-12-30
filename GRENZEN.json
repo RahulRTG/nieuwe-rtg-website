@@ -636,6 +636,7 @@
       "facturatie",
       "findSupplier",
       "fonds",
+      "gedragsmaatregel",
       "geldAiInkoopZet",
       "geldBetaaldienst",
       "geldBetaaldienstZet",
@@ -726,6 +727,7 @@
       "magBalie",
       "zwaarbewijs"
     ],
+    "ledenbalie-ingang": [],
     "ledenregister": [
       "boardroomAuth",
       "ledenregister"
@@ -966,6 +968,7 @@
       "forgetSession",
       "gastDeur",
       "geborenVan",
+      "gedragsmaatregel",
       "gegevensNodig",
       "gegevensStart",
       "gegevensZeg",

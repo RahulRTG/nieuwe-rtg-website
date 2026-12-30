@@ -254,7 +254,7 @@ test('het projectdossier draagt activiteiten, bewijs en een rapportage met knelp
    ------------------------------------------------------------------------- */
 test('uren boeken kan alleen op een project waar de vrijwilliger op staat', async () => {
   const jaar = new Date(Date.now() + 365 * 86400000).toISOString().slice(0, 10);
-  const v = await os_('/api/rtfos/vrijwilliger/maak', { stad: STAD, naam: 'Vrijwilliger Zuid', contact: 'zuid@example.org' });
+  const v = await os_('/api/rtfos/vrijwilliger/maak', { volwassen: true, stad: STAD, naam: 'Vrijwilliger Zuid', contact: 'zuid@example.org' });
   const id = v.body.vrijwilliger.id;
   await os_('/api/rtfos/vrijwilliger/zet', { id, status: 'actief', gedragscode: true, vogGeldigTot: jaar,
     talen: ['Nederlands', 'Arabisch'], vaardigheden: ['huiswerkbegeleiding'], beschikbaar: ['di-a', 'do-a'], rijbewijs: true });

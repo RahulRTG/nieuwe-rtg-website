@@ -92,7 +92,9 @@ function maakBijles({ winkel, save, schoon, anthropic }) {
     return { ok: true, beurten: g ? g.beurten.slice(-30) : [] };
   };
 
-  return { vraag, gesprek };
+  const wisGesprek = sleutel => { delete winkel()[sleutel]; save(); };
+
+  return { vraag, gesprek, wisGesprek };
 }
 
 module.exports = { maakBijles };

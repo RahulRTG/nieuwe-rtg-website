@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-29T23:57:07.320Z",
-   "commit": "5b4faff37",
+   "op": "2026-12-30T02:20:25.993Z",
+   "commit": "91ed6716b",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -5983,6 +5983,7 @@
      "server/kern/payroll",
      "server/kern/payroll/jaargangen",
      "server/kern/payroll/jaargangen/nl-2026.json",
+     "server/kern/payroll/jaargangen/nl-2027.json",
      "server/kern/pda",
      "server/kern/personalos",
      "server/kern/plaats",
@@ -7134,7 +7135,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "6b7dd53243b91a16",
+  "ROUTEBRON.json": "687e7ea1e8db5d2a",
   "IDEMPROEF.json": "efc157569f27aec1",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "9fc436fd198d7b81",

@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-30T07:32:14.611Z",
-  "commit": "753d04654",
+  "op": "2026-12-30T07:41:54.193Z",
+  "commit": "bb33c07d3",
   "boomVuil": false,
-  "boomAnders": 8,
+  "boomAnders": 4,
   "instrument": "scripts/mutatieinventaris.js",
   "node": "v24.24.0",
   "invoer": {

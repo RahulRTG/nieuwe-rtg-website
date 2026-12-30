@@ -27,7 +27,8 @@ module.exports = (kern) => {
     ['verloop-buurtruil', () => kern.rtfos.ruil.ronde()],
     ['verloop-winkel', () => kern.rtfos.winkel.ronde()],
     ['verloop-hulpvraag', () => kern.rtfos.hulpvraagRonde()],
-    ['verloop-vrijwilliger', () => kern.rtfos.vrijwilligerportaal.aanmelding.verloop()]
+    ['verloop-vrijwilliger', () => kern.rtfos.vrijwilligerportaal.aanmelding.verloop()],
+    ['verloop-maatregel', () => kern.gedragsmaatregel.ronde()]
   ];
   return () => Promise.all(BEURTEN.map(([naam, doe]) => klokbeurt(naam, doe)));
 };

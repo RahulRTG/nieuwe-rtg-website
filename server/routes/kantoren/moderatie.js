@@ -7,7 +7,7 @@
 module.exports = (ctx, { salonPosts }) => {
   const { app, officeAuth, veilig, db, save, kern, afdelingen } = ctx;
   const moderatie = require('../../kern/moderatie')({ db, save, salonPosts, notify: (k, m) => kern.notify(k, m),
-    keyVanCodenaam: c => kern.keyVanCodenaam(c) });
+    keyVanCodenaam: c => kern.keyVanCodenaam(c), maatregel: kern.gedragsmaatregel });
   const wie = (req) => String(req.kantoorKey || (req.eigenaar ? req.officeKey : '') || '');
 
   app.post('/api/office/moderatie', officeAuth, (req, res) => veilig(res, () => moderatie.wachtrij(String(req.kantoorKey || req.officeKey || ''))));
@@ -19,6 +19,7 @@ module.exports = (ctx, { salonPosts }) => {
   app.post('/api/office/moderatie/beslis', kern.naamAuth, (req, res) => veilig(res, async () => {
     const b = req.body || {};
     const r = await moderatie.beslis({ soort: String(b.soort || ''), id: String(b.id || ''), besluit: String(b.besluit || ''),
+      maatregel: b.maatregel && typeof b.maatregel === 'object' ? { soort: String(b.maatregel.soort || ''), dagen: b.maatregel.dagen } : null,
       reden: b.reden, door: wie(req) });
     if (r.ok && afdelingen && afdelingen.audit) afdelingen.audit(wie(req), 'Melding beoordeeld (' + r.soort + ' ' + r.id + '): ' + r.besluit);
     return r;

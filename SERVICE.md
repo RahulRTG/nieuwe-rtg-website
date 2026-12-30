@@ -740,6 +740,32 @@ op de server wel, maar komt er geen regel "gemist" in de zaak. En een gesprek
 hervatten na herladen, het beeld van het lid bij videobellen en betere bediening
 met schermlezer en toetsenbord horen hier niet bij.
 
+## 13k. Een maatregel na een gegronde melding (besluit 30 december 2026)
+
+De eigenaar koos alle drie, naar gelang de situatie. Op de Ledenbalie kiest een medewerker op naam,
+bij het besluit over de melding (`/api/office/moderatie/beslis`, veld `maatregel`):
+
+| maatregel | wat | looptijd |
+|---|---|---|
+| inhoud weghalen | bestond al | tot een ander na bezwaar terugzet |
+| waarschuwing | het lid leest wat niet kan | 30, 90 of 180 dagen |
+| sociale deel dicht | niet plaatsen, reageren of een gesprek beginnen; de lijst staat in `kern/sociaal/rust.js` | 1, 7, 14, 30 of 90 dagen |
+| lidmaatschap beëindigen | een voorstel; een tweede medewerker beslist | na bevestiging 14 dagen voor bezwaar, dan de gewone opzegweg |
+
+- Altijd een reden, altijd bericht aan het lid, en alles met een looptijd gaat vanzelf voorbij.
+- Niets gaat vanzelf omhoog: er is geen teller. De medewerker ziet wel wat er al loopt.
+- Hulp, zorg, betalen, boekingen, RTG Veilig en het gezin blijven altijd open. Wat niet op de lijst
+  van `rust.js` staat, is niet dicht. Lezen en antwoorden in een lopend gesprek kan ook.
+- Bezwaar loopt over `/api/bezwaar` en komt nooit bij iemand die al besliste. Zolang het loopt,
+  wordt er niets opgezegd, want een opgezegd contract is niet te heropenen.
+- De melder hoort dat er iets is gedaan, niet wat.
+- Een gezinsprofiel krijgt geen maatregel. Inhoud weghalen kan wel; de rest gaat via de ouder.
+- De veertien dagen, de dertig dagen waarna een voorstel vervalt en de keuzes in dagen zijn
+  startwaarden van de bouwer, geen besluit van de eigenaar.
+
+Code: `kern/moderatie-maatregel.js`, `-ronde.js` en `moderatie-besluit.js`. Bewijs:
+`test/lus-maatregel.test.js` en `.e2e.js`.
+
 ## 14. Wat er staat, en wat er niet staat
 
 **Staat** (gemeten, met toetsen die zijn zien zakken):

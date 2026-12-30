@@ -964,11 +964,27 @@
           });
         });
       }
+      /* Een besluit over het lid zelf (server/kern/moderatie-maatregel.js): wat geldt er, en tot wanneer. */
+      function maatregel(b, terug) {
+        var m = b.maatregel, op = function (d) { return new Date(d).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' }); };
+        blok.appendChild(el('h3', null, terug ? 'Dit besluit is ingetrokken' : b.naam));
+        if (terug) return;
+        blok.appendChild(el('p', null, m.soort === 'beeindigen'
+          ? (m.uitgevoerd ? 'Uw lidmaatschap is opgezegd en loopt tot ' + op(m.uitgevoerd) + '.'
+            : 'Twee medewerkers besloten dit. ' + (b.bezwaar && !b.uitkomst ? 'Zolang uw bezwaar loopt, zeggen wij niets op.' : 'Op ' + op(m.uitvoerAt) + ' zeggen wij uw lidmaatschap op, met de gewone opzegtermijn.'))
+          : !m.loopt ? 'Dit liep tot ' + op(m.tot) + ' en is voorbij.'
+            : m.soort === 'schorsing' ? 'Tot ' + op(m.tot) + ' kunt u niet plaatsen, reageren of een gesprek beginnen. Lezen, boeken, betalen en hulp vragen kan wel. Daarna gaat het vanzelf weer open.'
+              : 'Deze waarschuwing geldt tot ' + op(m.tot) + ' en vervalt dan vanzelf.'));
+      }
       function toon(b) {
         if (!er()) return;
         blok.textContent = '';
-        blok.appendChild(el('h3', null, b.uitkomst && b.uitkomst.teruggezet ? 'Dit staat er weer' : 'Dit is weggehaald'));
-        blok.appendChild(el('p', null, b.naam + ': ' + b.tekst));
+        var terug = b.uitkomst && b.uitkomst.teruggezet;
+        if (b.maatregel) maatregel(b, terug);
+        else {
+          blok.appendChild(el('h3', null, terug ? 'Dit staat er weer' : 'Dit is weggehaald'));
+          blok.appendChild(el('p', null, b.naam + ': ' + b.tekst));
+        }
         regel('Waarom', b.reden);
         if (b.bezwaar) regel('Uw bezwaar', b.bezwaar.tekst);
         if (b.uitkomst) return regel('Een andere medewerker keek opnieuw', b.uitkomst.reden);

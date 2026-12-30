@@ -164,19 +164,18 @@
   volg(d);
   if (R.gast) w.addEventListener('rtg-command-surfacechange', plan);
 
-  /* Eén presentatiecontract voor contextacties en schermwerkbladen.
-     Het register bezit de actuele binding, rechten en bevestiging. */
+  /* Het register bezit binding, rechten en bevestiging; een id van het scherm blijft. */
   function contextActies(acties) {
     var A = w.RTGAdaptief;
     if (!A || typeof A.voorNu !== 'function') return acties;
     var contextueel = A.voorNu().filter(function (item) { return !item.verhinderd; }).map(function (item) {
-      return { id: item.id, label: item.naam, doe: function () {
+      var van = acties.filter(function (a) { return a.label === item.naam && a.id; })[0];
+      return { id: van ? van.id : item.id, label: item.naam, doe: function () {
         if (!item.binding || !item.binding.geldig()) return false;
         return A.doe(item.id);
       } };
     });
-    var labels = contextueel.map(function (item) { return item.label; });
-    return contextueel.concat(acties.filter(function (item) { return labels.indexOf(item.label) < 0; }));
+    return contextueel.concat(acties.filter(function (a) { return !contextueel.some(function (c) { return c.label === a.label; }); }));
   }
   R.edgeContext = Object.assign(contextActies, {
     lees: lees, toon: toon, ververs: plan,

@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-30T00:39:42.317Z",
-  "commit": "f3e84f631",
+  "op": "2026-12-30T03:12:48.640Z",
+  "commit": "0f010342c",
   "boomVuil": false,
-  "boomAnders": 6,
+  "boomAnders": 1,
   "instrument": "scripts/handlerwacht.js",
   "node": "v24.24.0",
   "invoer": {
@@ -6061,6 +6061,7 @@
     "server/kern/payroll",
     "server/kern/payroll/jaargangen",
     "server/kern/payroll/jaargangen/nl-2026.json",
+    "server/kern/payroll/jaargangen/nl-2027.json",
     "server/kern/pda",
     "server/kern/personalos",
     "server/kern/plaats",
@@ -6240,16 +6241,34 @@
      "pad": "server/data/backups"
     },
     {
-     "pad": "server/data/backups/.weg-1798587404441-2026-12-29"
+     "pad": "server/data/backups/.weg-1798594662900-2026-12-30"
     },
     {
-     "pad": "server/data/backups/.weg-1798587404441-2026-12-29/journaal"
+     "pad": "server/data/backups/.weg-1798594662900-2026-12-30/journaal"
     },
     {
-     "pad": "server/data/backups/.weg-1798588364611-2026-12-29"
+     "pad": "server/data/backups/.weg-1798597922039-2026-12-30"
     },
     {
-     "pad": "server/data/backups/.weg-1798588364611-2026-12-29/journaal"
+     "pad": "server/data/backups/.weg-1798597922039-2026-12-30/journaal"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798598307431-2026-12-30"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798598307431-2026-12-30/journaal"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798599004569-2026-12-30"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798599004569-2026-12-30/journaal"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798600191545-2026-12-30"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798600191545-2026-12-30/journaal"
     },
     {
      "pad": "server/data/backups/2026-12-28"

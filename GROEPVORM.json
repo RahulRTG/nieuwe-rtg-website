@@ -1,18 +1,16 @@
 {
   "stempel": {
-    "op": "2026-12-30T00:40:06.595Z",
-    "commit": "f3e84f631",
+    "op": "2026-12-30T03:13:13.925Z",
+    "commit": "0f010342c",
     "boomVuil": false,
-    "boomAnders": 19,
+    "boomAnders": 8,
     "instrument": "scripts/groepvorm.js",
     "node": "v24.24.0",
     "invoer": {
       "meting": "invoerspoor",
       "versie": 1,
       "boomVuil": false,
-      "ongecommitteInvoer": [
-        "OBJECTMODEL.json"
-      ],
+      "ongecommitteInvoer": [],
       "bestanden": [
         "OBJECTMODEL.json",
         "scripts/ast/lexer.js",
@@ -4188,6 +4186,7 @@
         "server/kern/payroll",
         "server/kern/payroll/jaargangen",
         "server/kern/payroll/jaargangen/nl-2026.json",
+        "server/kern/payroll/jaargangen/nl-2027.json",
         "server/kern/pda",
         "server/kern/personalos",
         "server/kern/plaats",

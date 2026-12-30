@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-30T00:39:52.593Z",
-  "commit": "f3e84f631",
+  "op": "2026-12-30T03:12:59.345Z",
+  "commit": "0f010342c",
   "boomVuil": false,
-  "boomAnders": 9,
+  "boomAnders": 4,
   "instrument": "scripts/mutatieinventaris.js",
   "node": "v24.24.0",
   "invoer": {
@@ -6061,6 +6061,7 @@
     "server/kern/payroll",
     "server/kern/payroll/jaargangen",
     "server/kern/payroll/jaargangen/nl-2026.json",
+    "server/kern/payroll/jaargangen/nl-2027.json",
     "server/kern/pda",
     "server/kern/personalos",
     "server/kern/plaats",

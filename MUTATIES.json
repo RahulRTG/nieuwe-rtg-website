@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-30T14:50:40.872Z",
-    "commit": "96d14cbb0",
+    "op": "2026-12-30T14:52:35.450Z",
+    "commit": "08f85c1ab",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -2863,6 +2863,21 @@
       "operator": "liegpoort /api/",
       "gezakt": 1,
       "scherp": "gezakt"
+    },
+    "bestanden-drop-link-inspect.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/bestanden-drop-link-inspect.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-linkinspect-kaart/bestanden-drop-link-inspect.test.js.evidence.json",
+        "sha256": "1c6b60232ef0c4a88e83d087fcc4151431306c1e4781fa1aac67409ef45c234e",
+        "commit": "08f85c1ab2277172dcf7440d0af883d4ef8609e5",
+        "sourceSha256": "350943eabe1bd4d9dc3b3dce883a502ae045fdd756a78c97fed0546024d3841c",
+        "testSha256": "8d63d2af62430aca4ba186b7018bf629d5fad07079d287b2b62d1659fa148090"
+      }
     },
     "bestanden-drop-request-http.test.js": {
       "soort": "puur",

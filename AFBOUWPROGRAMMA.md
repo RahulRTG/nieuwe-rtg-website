@@ -111,6 +111,13 @@ skips: `presentatiecontracten.log`, `presentatie-browser.log` en
 kwalificatie. Oude mislukte ronden zijn bewaard.
 
 
+De Work OS-broncontrole volgt ook voor Office de bestaande centrale embedded-
+bovenbalk en containerafhankelijke presentatieregie. De volledige gerichte proef
+slaagt; `werkruimte-contract.log` bevat de uitkomst. Functielijst en Magnaat-
+capabilities slagen op de hoofdwerkboom in `registers-basis.log`; hun historische
+rode workerrecords zijn daarmee niet als nieuwe mutatiemeting opgewaardeerd.
+
+
 Zes zaakrouters (Alpine, Marina, Gebouw, Clubs, Planners en Verzorging) ontvangen
 geen db meer. Hun bestaande inrichtingseigenaar beantwoordt uitsluitend de
 werkvormvraag via de actuele canonieke capregel. Kinderopvang deelt alleen

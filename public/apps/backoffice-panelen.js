@@ -13,7 +13,9 @@
     lijst.setAttribute('aria-label', T('bo.panelList', 'Panelen'));
     document.querySelectorAll('#app .panel h2').forEach(h => {
       const knop = document.createElement('button'); knop.type = 'button'; knop.className = 'hbtn';
-      const label = h.querySelector('[data-i18n]'); knop.textContent = (label || h).textContent.trim();
+      const label = (h.querySelector('[data-i18n]') || h).cloneNode(true);
+      label.querySelectorAll('[aria-hidden="true"]').forEach(el => el.remove());
+      knop.textContent = label.textContent.trim();
       knop.onclick = () => { panelen.close(); if (h.getAttribute('aria-expanded') === 'false') h.click(); if (!h.hasAttribute('tabindex')) h.tabIndex = -1; h.focus(); h.scrollIntoView({block:'start'}); };
       lijst.appendChild(knop);
     });

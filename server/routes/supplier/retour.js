@@ -57,7 +57,7 @@ module.exports = (kern) => {
       uitkomst: schoon(b.uitkomst, 30),
       bedragCenten: b.bedragCenten,
       reden: schoon(b.reden, 300),
-      orderKenmerk: schoon(b.orderKenmerk, 80)
+      orderKenmerk: schoon(b.orderKenmerk, 80), voorraadTerug: b.voorraadTerug === true
     }));
   });
 
@@ -71,6 +71,7 @@ module.exports = (kern) => {
   app.post('/api/supplier/retour/uitvoeren', supplierAuth, async (req, res) => {
     const door = managerOf(req, res); if (!door) return;
     antwoord(res, await commerce.retourVoerUit({
-      id: schoon((req.body || {}).id, 60), verkoper: req.supplier.code, wie: door }));
+      id: schoon((req.body || {}).id, 60), verkoper: req.supplier.code, wie: door,
+      buitenom: (req.body || {}).buitenom === true }));
   });
 };

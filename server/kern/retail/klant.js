@@ -67,7 +67,7 @@ module.exports = (ctx) => {
     const rec = {
       id: id(), supplierCode: s.code, supplierName: s.name, key,
       codenaam: (gidsHaal(key) || {}).codename || null,
-      vsku, artikelNaam: hit.artikel.naam, kleur: hit.variant.kleur, maat: hit.variant.maat,
+      vsku, artikelId: hit.artikel.id, artikelNaam: hit.artikel.naam, kleur: hit.variant.kleur, maat: hit.variant.maat,
       price: hit.artikel.price, status: 'apart', door: schoon(door, 60) || 'Team',
       tot: new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10), at: nu()
     };

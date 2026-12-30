@@ -114,7 +114,7 @@ test('op factuur boeken met een kostenplaats, en nooit de belofte dat er betaald
   assert.equal(b.body.boeking.status, 'bevestigd', 'instant boeken');
   assert.equal(b.body.boeking.kostenplaats, 'PROJECT-IBIZA-07');
   assert.equal(b.body.boeking.opFactuur, true);
-  assert.match(b.body.boeking.betaling, /nog niets afgeschreven|factuur volgt/i);
+  assert.match(b.body.boeking.betaling, /schrijft niets af en maakt geen factuur/i);
   assert.ok(!/is betaald|betaling verwerkt/i.test(b.body.boeking.betaling), 'nooit beweren dat het rond is');
   assert.equal(b.body.boeking.prijsopbouw.btw, 96, 'de btw reist mee op de boeking');
   assert.ok(b.body.reiswijzer, 'de Reiswijzer van Spanje reist gewoon mee');

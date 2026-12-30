@@ -18,7 +18,12 @@ const AFGEROND = {
   boeking: ['afgerond'],
   reservering: ['geweest'],
   verblijf: ['uitgecheckt'],
-  reis: ['geboekt', 'afgerond']
+  // 'thuis': de reiziger is terug (reisbureau-nazorg.js weerThuis)
+  reis: ['geboekt', 'afgerond', 'thuis'],
+  // de Mall: boerderij en eigen merk, de groothandel, en thuisbezorgd door een boutiek
+  winkel: ['afgerond'],
+  groothandel: ['geleverd'],
+  bezorging: ['afgeleverd']
 };
 
 /* Afgezegd is iets anders dan afgerond: het is wel klaar, maar er kwam niets
@@ -33,7 +38,7 @@ const AFGEROND = {
    op" en niet "moet ik hier nog iets mee". Twee schermen, twee vragen, en het
    zou fout zijn ze met een lijst te beantwoorden. */
 const AFGEZEGD = ['geannuleerd', 'geweigerd', 'terugbetaald', 'ingetrokken', 'afgezegd',
-  'vervallen', 'afgewezen'];
+  'vervallen', 'afgewezen', 'no-show', 'retour'];
 
 function isAfgerond(soort, status) {
   return (AFGEROND[soort] || []).includes(String(status || ''));

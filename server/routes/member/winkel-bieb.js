@@ -3,7 +3,8 @@
    RTF-Bibliotheek). Apart gehouden zodat winkel.js klein blijft; alleen routes,
    de logica woont in de kern-modules. */
 module.exports = (kern) => {
-  const { app, auth, foodcourt, mall, gegevensStop } = kern;
+  const { app, auth, foodcourt, mall, gegevensStop, liveCodename } = kern;
+  const koper = req => ({ key: req.session.key, codenaam: liveCodename(req.session) });
   const { appbieb, reisbieb, rtfbieb } = kern.leerLidApps;
   const levendeEtalage = require('../../kern/mall/levende-etalage');
 
@@ -59,7 +60,7 @@ module.exports = (kern) => {
   // een lid bestelt een eigen-merk-product direct in de app
   app.post('/api/mall/bestel', auth, (req, res) => {
     if (gegevensStop(req, res, 'bestelling')) return;
-    const r = mall.memberBestel(req.body || {});
+    const r = mall.memberBestel(koper(req), req.body || {});
     if (r.error) return res.status(r.status || 400).json({ error: r.error });
     res.json(r);
   });
@@ -72,7 +73,13 @@ module.exports = (kern) => {
   // een lid bestelt een boerderijproduct direct; de voorraad daalt
   app.post('/api/mall/land-bestel', auth, (req, res) => {
     if (gegevensStop(req, res, 'bestelling')) return;
-    const r = mall.memberBestelFarm(req.body || {});
+    const r = mall.memberBestelFarm(koper(req), req.body || {});
+    if (r.error) return res.status(r.status || 400).json({ error: r.error });
+    res.json(r);
+  });
+  // annuleren zolang het niet klaarstaat; de voorraad komt terug (kern/mall/winkelorders.js)
+  app.post('/api/mall/bestelling/annuleer', auth, (req, res) => {
+    const r = mall.winkelOrders.koperAnnuleert(req.session.key, (req.body || {}).id);
     if (r.error) return res.status(r.status || 400).json({ error: r.error });
     res.json(r);
   });

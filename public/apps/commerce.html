@@ -364,6 +364,11 @@ async function tekenMand(){
 
 function toonMand(m){
   const el = $('#mand');
+  const besteld = besteldBlok(m.besteld || []);
+  if (!(m.afrekeningen||[]).length && besteld) {
+    el.innerHTML = besteld + ((m.geweigerd||[]).length ? geweigerdBlok(m.geweigerd) : '');
+    bindBesteld(el); return;
+  }
   if (m.leeg || !(m.afrekeningen||[]).length) {
     el.innerHTML = RTGLeeg.html({
       ey: 'Mand', titel: 'Je mand is leeg.',
@@ -381,11 +386,10 @@ function toonMand(m){
       /* Hoe dit bedrag is opgebouwd, als het uit een keuze kwam. Een koper die
          "Sea-view suite x 3 nachten" leest, hoeft niet te rekenen. */
       (r.keuze && r.keuze.uitleg ? '<span class="gaf">'+esc(r.keuze.uitleg)+'</span>' : '')+
-      /* HET MERKJE: aan wie is deze regel doorgegeven, en wanneer. Er staat met
-         opzet niet "besteld" -- RTG hoort niet van het domein of de koper heeft
-         doorgezet, en dat zou een bewering zijn zonder meting. Weghalen doet de
-         koper zelf. */
-      (r.overdracht ? '<span class="gaf">Doorgegeven aan '+esc(r.overdracht.naar)+' om '+tijd(r.overdracht.at)+'. Of het is bevestigd, weet RTG niet.</span>' : '')+
+      /* HET MERKJE: aan wie is deze regel doorgegeven, en wanneer. Er staat nog
+         niet "besteld": is er besteld, dan zegt de server dat en staat de regel
+         onder "Al besteld". */
+      (r.overdracht ? '<span class="gaf">Doorgegeven aan '+esc(r.overdracht.naar)+' om '+tijd(r.overdracht.at)+'. Er is nog niet besteld.</span>' : '')+
       '</span><span>'+(r.gratis?'gratis':euroC(r.totaalCenten))+'</span></div>').join('')+
     '<div class="btwr">'+(a.btw
       ? 'Inclusief '+a.btw.tariefProcent+'% btw ('+euroC(a.btw.btwCenten)+') over '+euroC(a.btw.nettoCenten)+' netto.'
@@ -415,12 +419,30 @@ function toonMand(m){
     (m.samenReden ? ' ' + esc(m.samenReden) : '') + '</div>';
   if (m.genegeerd) h += '<div class="stuk z-boven">'+esc(m.genegeerd)+'</div>';
   if ((m.geweigerd||[]).length) h += geweigerdBlok(m.geweigerd);
-  el.innerHTML = h;
+  el.innerHTML = h + besteld;
+  bindBesteld(el);
 
   /* De knoppen worden NA het tekenen gebonden en niet met een inline-handler:
      de nonce-CSP van dit huis staat die niet toe. Zelfde patroon als de rest
      van dit scherm. */
   el.querySelectorAll('[data-ga]').forEach(b => b.onclick = () => overdragen(b));
+}
+
+/* WAT AL BESTELD IS. De server leest dat uit de bestelling zelf; wordt die
+   geannuleerd, dan staat de regel vanzelf weer gewoon in de mand. */
+function besteldBlok(lijst){
+  if (!lijst.length) return '';
+  return '<div class="afrek" data-besteld><div class="top"><h3>Al besteld</h3></div>' + lijst.map(r =>
+    '<div class="regel"><span class="l">'+esc(r.titel)+'<span class="gaf">'+esc(r.aanbieder)+' · '+esc(r.statusLabel||r.status)+'</span></span>'+
+    '<span class="acties"><a class="knop" href="'+esc(r.pagina)+'">Bekijk bestelling</a> '+
+    '<button type="button" class="knop" data-mandweg="'+esc(r.koopbaarId)+'">Uit mijn mand</button></span></div>').join('') + '</div>';
+}
+function bindBesteld(el){
+  el.querySelectorAll('[data-mandweg]').forEach(b => b.onclick = async () => {
+    b.disabled = true;
+    try { toonMand(await api('/api/commerce/mand/zet', { koopbaarId: b.getAttribute('data-mandweg'), aantal: 0 })); }
+    catch (e) { b.disabled = false; meld(e.message); }
+  });
 }
 
 /* DE OVERDRACHT AANVRAGEN EN DE DEUR OPENEN. Wat er meegaat, bepaalt de server
@@ -447,10 +469,9 @@ async function overdragen(knop){
   }
 }
 
-/* HET AANVRAAGFORMULIER. Drie dingen worden gevraagd en geen vierde: welke
-   bestelling (het kenmerk dat de verkoper gaf -- RTG kan dat niet nakijken en
-   doet niet alsof), waarom (een keuze uit de lijst, geen vrij tekstveld), en wat
-   het kostte. Een toelichting mag erbij en is niet verplicht.
+/* HET AANVRAAGFORMULIER. Twee dingen worden gevraagd: welke bestelling (kiezen uit
+   wat je kocht) en waarom (een keuze uit de lijst, geen vrij tekstveld). Wat het
+   kostte weet de server. Een toelichting mag erbij en is niet verplicht.
 
    DE GRONDEN KOMEN VAN DE SERVER en staan niet hier: een tweede lijst in het
    scherm loopt binnen een maand uiteen met kern/commerce/retourlijst.js. */
@@ -478,23 +499,31 @@ function retourVorm(knop, id){
   if (!el) return;
   if (!el.hidden) { el.hidden = true; el.innerHTML = ''; return; }
   el.hidden = false;
-  el.innerHTML =
-    '<div class="acties"><input placeholder="Bestelkenmerk van de verkoper" data-veld="ref" class="ref">' +
-    '<select data-veld="grond">' + GRONDEN.map(g => '<option value="'+g[0]+'">'+esc(g[1])+'</option>').join('') + '</select>' +
-    '<input placeholder="Bedrag in euro" data-veld="bedrag" class="bedrag">' +
+  tekenRetourVorm(el, id, () => { el.hidden = true; el.innerHTML = ''; });
+}
+
+/* Het lid kiest zijn bestelling; het bedrag en het kenmerk staan er al bij. Zonder
+   `koopbaarId` staan alle bestellingen erin die terug kunnen. */
+async function tekenRetourVorm(el, koopbaarId, klaar){
+  let lijst;
+  try { lijst = (await api('/api/commerce/retour/bestellingen', {})).bestellingen.filter(b => !koopbaarId || b.koopbaarId === koopbaarId); }
+  catch (e) { el.innerHTML = '<div class="stuk">'+esc(e.message)+'</div>'; return; }
+  if (!lijst.length) {
+    el.innerHTML = '<p class="leeg">' + (koopbaarId ? 'Je hebt dit niet via RTG gekocht, of het is nog niet afgerond.' : 'Er is geen afgeronde bestelling die terug kan.') +
+      ' Kocht je het zonder RTG, ga dan met je bon naar de verkoper.</p>'; return;
+  }
+  el.innerHTML = '<div class="acties"><select data-veld="bestelling" aria-label="Welke bestelling">' + lijst.map((b, i) => '<option value="'+i+'">'+
+      esc(b.aantal+'× '+b.titel+', '+b.aanbieder+', '+new Date(b.at).toLocaleDateString(document.documentElement.lang||undefined)+', '+euroC(b.centen))+'</option>').join('') + '</select>' +
+    '<select data-veld="grond" aria-label="Waarom">' + GRONDEN.map(g => '<option value="'+g[0]+'">'+esc(g[1])+'</option>').join('') + '</select>' +
     '<button class="knop" data-veld="doe">Aanvragen</button></div>' +
     '<input placeholder="Toelichting (mag leeg)" data-veld="tel" class="breed">';
-  el.querySelector('[data-veld="doe"]').onclick = async () => {
-    const v = (w) => { const e = el.querySelector('[data-veld="'+w+'"]'); return e ? e.value : ''; };
-    const euro = v('bedrag');
+  el.querySelector('[data-veld="doe"]').onclick = async (ev) => {
+    const v = (w) => el.querySelector('[data-veld="'+w+'"]').value, b = lijst[Number(v('bestelling'))];
+    ev.target.disabled = true;
     try {
-      await api('/api/commerce/retour/vraag', { koopbaarId: id, orderRef: v('ref'), grond: v('grond'),
-        toelichting: v('tel'),
-        /* Euro's op het scherm, centen naar de server. */
-        centen: euro ? Math.round(Number(String(euro).replace(',', '.')) * 100) : 0 });
-      el.hidden = true; el.innerHTML = '';
-      meld('Aangevraagd.'); tekenRetouren();
-    } catch (e) { meld(e.message); }
+      await api('/api/commerce/retour/vraag', { koopbaarId: b.koopbaarId, orderRef: b.orderRef, grond: v('grond'), toelichting: v('tel') });
+      meld('Aangevraagd. De verkoper heeft bericht.'); klaar(); tekenRetouren();
+    } catch (e) { ev.target.disabled = false; meld(e.message); }
   };
 }
 
@@ -513,8 +542,8 @@ async function tekenRetouren(){
     const r = await api('/api/commerce/retour/mijn', {});
     const lijst = r.retouren || [];
     if (!lijst.length) {
-      el.innerHTML = '<p class="leeg">Je hebt niets teruggestuurd. Bij een aanbod dat terug kan, staat hierboven de knop Terugsturen; ' +
-        'die vraagt om het bestelkenmerk dat je van de verkoper kreeg.</p>';
+      el.innerHTML = '<p class="leeg">Je hebt niets teruggestuurd. Kies hieronder wat terug moet.</p><div class="retourvorm" id="retour-nieuw"></div>';
+      tekenRetourVorm($('#retour-nieuw'), null, () => {});
       return;
     }
     el.innerHTML = lijst.map(x => {
@@ -528,7 +557,7 @@ async function tekenRetouren(){
         '<div class="klaar">' + (b.geldTerug
           ? '<b>' + euroC(b.centen) + '</b> staat klaar om terug te gaan' +
             (b.btwCenten ? ' (waarvan ' + euroC(b.btwCenten) + ' btw tegen ' + b.tariefProcent + '%)' : '') +
-            '. ' + (b.uitgevoerd ? 'Uitgevoerd.' : 'Nog niet uitgevoerd: een mens bij de verkoper doet dat, RTG stuurt geen geld uit zichzelf.')
+            '. ' + (b.uitgevoerd ? (b.buitenom ? 'Terugbetaald door de verkoper, buiten RTG Pay om.' : 'Het staat weer op je RTG Pay.') + (b.creditnota ? ' Creditnota ' + esc(b.creditnota.nummer || '') + '.' : '') : 'Nog niet uitgevoerd: een mens bij de verkoper doet dat, RTG stuurt geen geld uit zichzelf.')
           : esc(b.reden || b.soort)) + '</div>';
       const knop = x.stand === 'aanvaard'
         ? '<div class="acties"><button class="knop" data-verstuurd="' + esc(x.id) + '">Ik heb het verstuurd</button></div>' : '';
@@ -537,7 +566,8 @@ async function tekenRetouren(){
         ' &middot; bestelling ' + esc(x.orderRef) +
         (x.orderGecontroleerd ? '' : ' (nog niet door de verkoper nagekeken)') + '</div>' +
         stappen + besluit + knop + '</div>';
-    }).join('');
+    }).join('') + '<h3 class="kop-lijst verder">Nog iets terugsturen</h3><div class="retourvorm" id="retour-nieuw"></div>';
+    tekenRetourVorm($('#retour-nieuw'), null, () => {});
     el.querySelectorAll('[data-verstuurd]').forEach(btn => btn.onclick = async () => {
       try { await api('/api/commerce/retour/verstuurd', { id: btn.getAttribute('data-verstuurd') });
         meld('Genoteerd.'); tekenRetouren(); } catch (e) { meld(e.message); }

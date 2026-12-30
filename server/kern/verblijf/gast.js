@@ -63,6 +63,7 @@ module.exports = (ctx) => {
   function annuleer(key, vid) {
     const v = lijst().find(x => x.id === vid && x.customerKey === key);
     if (!v) return { status: 404, error: 'Verblijf niet gevonden.' };
+    if (v.status === 'geannuleerd') return { ok: true, herhaald: true, verblijf: v };
     if (!['aangevraagd', 'bevestigd'].includes(v.status)) return { status: 409, error: 'Dit verblijf is al ' + v.status + '.' };
     if (v.aankomst <= vandaag() && v.status === 'bevestigd') return { status: 409, error: 'Op de aankomstdag zelf annuleren gaat via het hotel.' };
     v.status = 'geannuleerd';

@@ -2,7 +2,7 @@
 
    Een verblijf heeft een aankomst- en vertrekdatum, een kamer en een prijs
    (nachten maal kamerprijs) en loopt de keten aangevraagd -> bevestigd ->
-   ingecheckt -> uitgecheckt (of geweigerd, geannuleerd, no-show). De regels:
+   ingecheckt -> uitgecheckt (of geweigerd, geannuleerd, no-show; zie ./verblijf/afzeggen.js). De regels:
 
    - OVERLAP: een kamer kan maar een gast tegelijk hebben; een aanvraag die
      overlapt met een bevestigd of ingecheckt verblijf op dezelfde kamer
@@ -43,7 +43,10 @@ module.exports = ({ db, save, crypto, schoon, findSupplier, notify, notifySuppli
   /* Verschuift de reis, dan zoekt RTG zelf een andere kamer (./verblijf/vervang). */
   const { verblijfHerstel, verblijfVrij, naBesluit, naIncheck } = require('./verblijf/vervang')(ctx, { boek, annuleer });
   Object.assign(ctx, { naBesluit, naIncheck });
-  const { beslis, checkIn, checkOut, noShow, gastDeur, kamerplanning, receptie } = require('./verblijf/receptie')(ctx);
+  const { beslis: besluit, checkIn, checkOut, noShow, gastDeur, kamerplanning, receptie } = require('./verblijf/receptie')(ctx);
+  // het hotel zegt af, een no-show, en de aanvraag waar niemand op reageert
+  const { huisAnnuleert, metNoShow, verloopVerblijven } = require('./verblijf/afzeggen')(ctx, { noShow });
+  const beslis = (supplier, vid, actie, reden) => (actie === 'annuleer' ? huisAnnuleert(supplier, vid, reden) : besluit(supplier, vid, actie));
 
   /* Vergeten (./vergeten/bestellingen.js): de persoon eruit, het verblijf blijft bij het
      huis. Geeft terug bij welke kamers er een zorgprofiel of notitie stond. */
@@ -55,5 +58,5 @@ module.exports = ({ db, save, crypto, schoon, findSupplier, notify, notifySuppli
     });
   }
 
-  return { verblijfVergeet, verblijfHerstel, verblijfVrij, verblijfBoek: (sess, codenaam, body) => boek(sess, codenaam, body), mijnVerblijven, verblijfAnnuleer: annuleer, verblijfBeslis: beslis, verblijfCheckin: checkIn, verblijfCheckout: checkOut, verblijfNoShow: noShow, receptie, kamerplanning, gastDeur };
+  return { verblijfVergeet, verblijfHerstel, verblijfVrij, verblijfBoek: (sess, codenaam, body) => boek(sess, codenaam, body), mijnVerblijven, verblijfAnnuleer: annuleer, verblijfBeslis: beslis, verblijfCheckin: checkIn, verblijfCheckout: checkOut, verblijfNoShow: metNoShow, verblijfVerloop: verloopVerblijven, receptie, kamerplanning, gastDeur };
 };

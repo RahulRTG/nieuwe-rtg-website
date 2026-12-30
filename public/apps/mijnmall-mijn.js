@@ -95,13 +95,21 @@ async function tekenBestellingen() {
       '<a class="shop-order' + (r.stand === 'afgezegd' ? ' vervallen' : '') + '" href="' + esc(r.pagina) + '">' +
         '<span class="shop-order-kind">' + esc(r.soortLabel) + '</span>' +
         '<span class="shop-order-copy"><b>' + esc(r.titel) + '</b><small>' + esc(r.aanbieder) +
-          (r.wanneer ? ' &middot; ' + esc(r.wanneer) : '') + '</small></span>' +
-        '<span class="shop-order-state" data-state="' + esc(r.stand) + '"><b>' + esc(r.status) + '</b><small>' +
+          (r.wanneer ? ' &middot; ' + esc(r.wanneer) : '') + (r.reden ? ' &middot; ' + esc(r.reden) : '') + '</small></span>' +
+        '<span class="shop-order-state" data-state="' + esc(r.stand) + '"><b>' + esc(r.statusLabel || r.status) + '</b><small>' +
           (r.bedrag != null ? esc(euro(r.bedrag)) : 'Bedrag bij aanbieder') +
-          (r.betaald === true ? ' &middot; betaald' : '') + '</small></span><span class="shop-order-open">&#8594;</span>' +
-      '</a>').join('') + '</div>' +
+          (r.betaald === true ? ' &middot; betaald' : r.bron === 'mall' && r.stand === 'loopt' ? ' &middot; afrekenen bij de verkoper' : '') + '</small></span><span class="shop-order-open">&#8594;</span>' +
+      '</a>' +
+      (r.kanAnnuleren ? '<div class="rij" id="best-' + esc(r.id) + '"><span class="groei meta">Zolang uw bestelling niet klaarstaat, kunt u haar annuleren.</span>' +
+        '<button class="knop stil" type="button" data-annuleer="' + esc(r.id) + '" aria-label="Annuleer ' + esc(r.titel) + '">Annuleren</button></div>' : '')).join('') + '</div>' +
     '<p class="shop-order-note">' + esc(d.opmerking) + '</p>';
   tekenKlachten(d.bestellingen);
+  $('#bestellingen').querySelectorAll('[data-annuleer]').forEach((k) => k.addEventListener('click', async () => {
+    if (!confirm('Deze bestelling annuleren?')) return;
+    k.disabled = true;
+    try { await api('/api/mall/bestelling/annuleer', { id: k.dataset.annuleer }); meld('Uw bestelling is geannuleerd. De verkoper weet het.'); tekenBestellingen(); }
+    catch (e) { meld(e.message); k.disabled = false; tekenBestellingen(); }
+  }));
 }
 
 /* ---------- samengesteld aanbod ---------- */

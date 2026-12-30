@@ -9,6 +9,7 @@ module.exports = (ctx) => {
     id, nu, schoon, getal, isGroothandel, defaults, kijk, functieAan, klantSoortVan, functieVoorKlant, prijsVoor } = ctx;
   const { functieLijst, zetFunctie, zetProduct, zetVoorraad, orders, actieveGroothandels, publiekProduct, markt } = ctx;
   const { publiekeOrder, mijnBestellingen, inkomend } = require('./orderbeeld')({ orders, klantSoortVan, GH_KLAAR });
+  const lus = require('./leverlus')(ctx);
   function plaatsBestelling(groothandelCode, koper, regelsIn, opts) {
     opts = opts || {};
     const s = findSupplier(groothandelCode);
@@ -50,44 +51,34 @@ module.exports = (ctx) => {
       subtotaal += prijs * aantal;
     }
     if (!regels.length) return { status: 400, error: 'Kies minstens een product.' };
-    for (const [pid, aantal] of nodig) {
-      const p = g.producten.find(x => x.id === pid);
-      if (p && typeof p.voorraad === 'number') p.voorraad -= aantal;
-    }
+    /* Boven de grens van de zaak zelf wacht de bestelling van een medewerker op een
+       manager; de groothandel hoort dan nog niets (./leverlus.js). */
+    const akkoord = lus.akkoordNodig({ soort, id: koper.id }, subtotaal, opts.aanvrager), stand = akkoord ? 'wacht-akkoord' : 'aangevraagd';
     const order = {
       ref: id('GH').toUpperCase(), groothandelCode: s.code, groothandelNaam: s.name,
       klant: { soort, id: koper.id, naam: koper.naam || 'Klant' },
       regels, subtotaal: Math.round(subtotaal * 100) / 100, bezorgen,
       soort: soort === 'lid' ? 'boodschappen' : soort === 'groothandel' ? 'doorverkoop' : 'b2b',
-      bron: opts.bron === 'ai' ? 'ai' : 'handmatig', status: 'aangevraagd', at: nu(), stappen: [{ status: 'aangevraagd', at: nu() }],
-      ...(idem ? { idem } : {})
+      bron: opts.bron === 'ai' ? 'ai' : 'handmatig', status: stand, at: nu(), stappen: [{ status: stand, at: nu() }],
+      ...(idem ? { idem } : {}), ...(akkoord ? { akkoord } : {})
     };
+    if (!akkoord) lus.telBij(order, regels, -1);
     orders().unshift(order);
     db.data.groothandelOrders = orders().slice(0, 20000);
     save();
-    notifySupplier(s.code, { icon: '\u{1F4E6}', title: 'Nieuwe bestelling', body: order.klant.naam + ' · ' + regels.length + ' regel(s) · € ' + order.subtotaal + (order.bron === 'ai' ? ' (AI-bijbestelling)' : '') });
-    sseToSupplier(s.code, 'sync', { scope: 'groothandel' });
-    sseToOffice('sync', { scope: 'groothandel' });
+    if (akkoord) lus.meldWacht(order); else lus.meldNieuw(order);
     return { status: 200, ok: true, order: publiekeOrder(order, 'klant') };
   }
 
   // De gereserveerde voorraad terug op de plank. Een order valt maar een keer uit
-  // de keten (geannuleerd of geweigerd staan allebei in GH_KLAAR), dus dubbel kan niet.
-  function voorraadTerug(o) {
-    const s = findSupplier(o.groothandelCode);
-    if (!s) return;
-    const g = defaults(s);
-    for (const r of o.regels) {
-      const p = g.producten.find(x => x.id === r.productId);
-      if (p && typeof p.voorraad === 'number') p.voorraad += r.aantal;
-    }
-  }
+  // de keten (geannuleerd en geweigerd staan allebei in GH_KLAAR), dus dubbel kan niet.
+  const voorraadTerug = o => lus.telBij(o, o.regels, 1);
 
   /* `van`: de stand die het scherm zag. Een dubbele tik op "Volgende stap" sloeg
      anders een stap over (bevestigd -> onderweg); nu is de tweede een 409. */
   function orderVerder(groothandelCode, ref, actie, actor, van) {
     const o = orders().find(x => x.ref === ref && x.groothandelCode === groothandelCode);
-    if (!o) return { status: 404, error: 'Bestelling niet gevonden.' };
+    if (!o || o.status === 'wacht-akkoord') return { status: 404, error: 'Bestelling niet gevonden.' };
     if (GH_KLAAR[o.status]) return { status: 409, error: 'Deze bestelling is al afgerond.' };
     if (van && van !== o.status) return { status: 409, error: 'Deze bestelling staat al op ' + o.status + '.' };
     // weigeren is ook een niet-doorgegane bestelling: voorraad terug. Dat gebeurde
@@ -121,12 +112,14 @@ module.exports = (ctx) => {
     if (o.klant.soort === 'lid') { sseToCustomer(o.klant.id, 'sync', { scope: 'groothandel' }); notify(o.klant.id, { icon: '\u{1F6D2}', title: o.groothandelNaam, body: tekst, scope: 'orders' }); }
     else { sseToSupplier(o.klant.id, 'sync', { scope: 'inkoop' }); notifySupplier(o.klant.id, { icon: '\u{1F4E6}', title: o.groothandelNaam, body: tekst }); }
   }
+  ctx.notifKlant = notifKlant;
   function annuleer(koper, ref) {
     const o = orders().find(x => x.ref === ref && x.klant.soort === klantSoortVan(koper) && x.klant.id === koper.id);
     if (!o) return { status: 404, error: 'Bestelling niet gevonden.' };
-    if (o.status !== 'aangevraagd') return { status: 409, error: 'Alleen een nog niet bevestigde bestelling kan geannuleerd worden.' };
+    const lag = o.status === 'aangevraagd'; // anders wacht hij nog op akkoord en weet de groothandel van niets
+    if (!lag && o.status !== 'wacht-akkoord') return { status: 409, error: 'Alleen een nog niet bevestigde bestelling kan geannuleerd worden.' };
     o.status = 'geannuleerd'; o.stappen.push({ status: 'geannuleerd', at: nu() });
-    voorraadTerug(o);
+    if (lag) { voorraadTerug(o); notifySupplier(o.groothandelCode, { icon: '\u{1F4E6}', title: 'Bestelling geannuleerd', body: o.klant.naam + ' · € ' + o.subtotaal + '. De voorraad is weer vrij.' }); }
     save();
     sseToSupplier(o.groothandelCode, 'sync', { scope: 'groothandel' });
     return { status: 200, ok: true };
@@ -137,5 +130,5 @@ module.exports = (ctx) => {
      orderketen zelf. Afgesplitst toen dit bestand de 10 KB passeerde. */
   const { bijbestelVoorstel } = require('./bijbestel')({ db, findSupplier, isGroothandel, kijk, functieAan, prijsVoor });
 
-  return { plaatsBestelling, orderVerder, annuleer, mijnBestellingen, inkomend, bijbestelVoorstel };
+  return { lus, plaatsBestelling, orderVerder, annuleer, mijnBestellingen, inkomend, bijbestelVoorstel };
 };

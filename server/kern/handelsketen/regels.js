@@ -15,8 +15,10 @@ const STAPPEN = {
   aanvraag:      { offreren: 'leverancier', gunnen: 'koper', intrekken: 'koper' },
   gegund:        { plannen: 'leverancier', leveren: 'leverancier' },
   gepland:       { leveren: 'leverancier' },
-  geleverd:      { factureren: 'leverancier' },
-  gefactureerd:  { betalen: 'koper' },
+  geleverd:      { factureren: 'leverancier', afkeuren: 'koper' },
+  gefactureerd:  { betalen: 'koper', afkeuren: 'koper' },
+  afgekeurd:     { erkennen: 'leverancier', betwisten: 'leverancier' }, // daarna terug naar waar hij stond (./keuring.js)
+  vervallen:     {},
   betaald:       {},
   ingetrokken:   {}
 };
@@ -41,7 +43,8 @@ function rolVan(h, s) {
 function magStap(h, s, stap) {
   const rol = rolVan(h, s);
   if (!rol) return { status: 403, error: 'Deze aanvraag is niet van u.' };
-  const nodig = (STAPPEN[h.status] || {})[stap];
+  // over een levering wordt een keer gekeurd
+  const nodig = stap === 'afkeuren' && h.keuring ? null : (STAPPEN[h.status] || {})[stap];
   if (!nodig) return { status: 409, error: 'Dat kan niet in de stand "' + h.status + '".' };
   if (nodig !== rol) return { status: 403, error: 'Deze stap is aan de ' + nodig + '.' };
   return null;
@@ -61,11 +64,11 @@ function publiek(h, s) {
     id: h.id, ref: h.ref, titel: h.titel, genre: h.genre, genreLabel: h.genreLabel,
     regels: h.regels, ophalen: h.ophalen, retour: h.retour, status: h.status,
     koper: h.koper, gegundAan: h.gegundAan, planning: h.planning, levering: h.levering,
-    factuur: h.factuur, betaaldAt: h.betaaldAt, at: h.at,
+    factuur: h.factuur, keuring: h.keuring || null, betaaldAt: h.betaaldAt, at: h.at,
     rol: rol || 'geen',
     offertes: isKoper ? h.offertes : h.offertes.filter(o => o.code === s.code),
     mag: Object.entries(STAPPEN[h.status] || {})
-      .filter(([, wie]) => wie === rol).map(([stap]) => stap)
+      .filter(([stap, wie]) => wie === rol && !(stap === 'afkeuren' && h.keuring)).map(([stap]) => stap)
   };
 }
 

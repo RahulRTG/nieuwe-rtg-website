@@ -21,6 +21,9 @@
 module.exports = function mallDraden(kern, hulp) {
   return {
     bewerkCollectie: hulp.bewerkCollectie,
+    // de opgeslagen meldingen aan koper en verkoper, en het sein aan het kantoor
+    notify: hulp.notify, notifySupplier: hulp.notifySupplier,
+    seinKantoor: () => { if (hulp.sseToOffice) hulp.sseToOffice('sync', { scope: 'mall' }); },
     // de landbepaling van de Reiswijzer: van welke bestemming ligt in welk land
     haalLandVind: () => (typeof kern.landVind === 'function' ? kern.landVind : null),
     // de verdieping RTG Thuis (kern/thuis), met haar eigen commerciele aanbod
@@ -29,6 +32,9 @@ module.exports = function mallDraden(kern, hulp) {
     haalVakwerk: () => (kern.vakwerk && typeof kern.vakwerk.slots === 'function' ? kern.vakwerk : null),
     haalFoodcourt: () => (kern.foodcourt && typeof kern.foodcourt.tijden === 'function' ? kern.foodcourt : null),
     haalZaakFunctie: () => (typeof kern.zaakFunctieAan === 'function' ? kern.zaakFunctieAan : null),
+    // wat een lid lopen heeft bij hotel, groothandel en boutiek (kern/mall/bestelbronnen.js)
+    haalLopend: () => ({ verblijven: kern.mijnVerblijven, groothandel: kern.groothandel && kern.groothandel.ghMijnBestellingen,
+      bezorging: kern.modebezorgLid && kern.modebezorgLid.mbMijn, apart: kern.retailLid && kern.retailLid.mijnApart }),
     // de groothandel: dezelfde producten met een consument- en een inkoopprijs
     haalGroothandel: () => (typeof kern.ghIsGroothandel === 'function' && typeof kern.ghPrijsVoor === 'function'
       ? { ghIsGroothandel: kern.ghIsGroothandel, prijsVoor: kern.ghPrijsVoor } : null)

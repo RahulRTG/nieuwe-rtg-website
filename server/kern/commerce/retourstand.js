@@ -70,6 +70,19 @@ module.exports = ({ save, klok, tekst, bij, ruim, publiek }) => {
     return { ok: true, retour: publiek(r) };
   }
 
+  /* Het geld is buiten RTG Pay om terug (contant aan de kassa, zoals er ook is
+     afgerekend). Er wordt niets geboekt; er staat alleen wie dat meldde. */
+  function buitenom({ id, verkoper, wie }) {
+    const r = bij(id), b = r && r.besluit;
+    if (!r || (r.verkoper || null) !== (verkoper || null)) return { status: 404, error: 'Deze retouraanvraag bestaat niet.' };
+    if (r.stand !== 'afgehandeld' || !b || !b.geldTerug) return { status: 409, error: 'Er staat geen bedrag klaar om terug te geven.' };
+    if (b.uitgevoerd) return { ok: true, retour: publiek(r), alGedaan: true };
+    Object.assign(b, { uitgevoerd: true, uitgevoerdOp: klok(), buitenom: true });
+    r.bij = klok(); r.stappen.push({ stand: 'afgehandeld', door: 'verkoper', at: klok(), wie: tekst(wie, 80) || null, uitbetaald: b.centen, buitenom: true });
+    save();
+    return { ok: true, retour: publiek(r) };
+  }
+
   /* EEN STAND ZETTEN IS EEN HANDELING VAN EEN PARTIJ, en welke partij dat is
      staat in ./retourlijst.js. Deze functie controleert drie dingen en verzint
      er geen vierde bij: mag deze stand na de huidige, is de aanroeper de partij
@@ -124,9 +137,8 @@ module.exports = ({ save, klok, tekst, bij, ruim, publiek }) => {
       r.staat = st.id;
       stap.staat = st.id;
       /* WAT ER MET DE VOORRAAD GEBEURT, GEBEURT NIET HIER. Deze laag zegt
-         alleen of het TERUG KAN; de voorraad is van het domein (kern/retail,
-         kern/keuken) en er komt geen vijfde voorraad bij -- zie de kop van
-         kern/onderneming/voorraad.js. */
+         alleen of het TERUG KAN; ./retourlus.js vraagt het domein om hem terug
+         te zetten als de verkoper dat aanvinkt. */
       r.voorraadKan = st.terugInVoorraad;
       r.voorraadGeboekt = false;
     }
@@ -165,5 +177,5 @@ module.exports = ({ save, klok, tekst, bij, ruim, publiek }) => {
     return { ok: true, retour: publiek(r) };
   }
 
-  return { zet, voerUit, koppelPay };
+  return { zet, voerUit, koppelPay, buitenom };
 };

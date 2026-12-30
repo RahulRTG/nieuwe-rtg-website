@@ -49,4 +49,16 @@ function noteer(a, actor, actie, tekst) {
   a.verloop = (a.verloop || []).concat({ versie: a.versie, at: a.bij,
     door: actor.key === a.key ? 'lid' : actor.code, actie, tekst: tekst || null });
 }
-module.exports = { acties, controle: controleerAanvraagHandeling, noteer, versie, verlopen, eigenaar, DAGEN_GELDIG };
+/* De zaak wees de gekoppelde offerte af, of het lid trok haar in: dan hing de
+   bouwaanvraag voorgoed vast aan iets wat nooit meer doorgaat. Zij staat weer open
+   voor de andere zaken; de reactie van deze zaak vervalt. Loopt mee in de
+   transactie van de offerte zelf (kern/vakwerk/offertepoort.js). */
+function laatOfferteLos(aanvragen, offerte) {
+  const a = (aanvragen || []).find(x => x && x.offerteId === offerte.id && x.id === offerte.aanvraagId);
+  if (!a || a.key !== offerte.customerKey) return null;
+  a.offerteId = null; a.status = 'open'; a.at = new Date().toISOString(); a.laatste = null;
+  const r = eigenaar(a); if (r) { r.gekozen = false; r.ingetrokken = true; }
+  noteer(a, { code: offerte.supplierCode }, 'offerte-vervallen', offerte.status === 'afgewezen' ? 'De zaak kan deze klus niet aannemen.' : 'De offerte is ingetrokken.');
+  return a;
+}
+module.exports = { laatOfferteLos, acties, controle: controleerAanvraagHandeling, noteer, versie, verlopen, eigenaar, DAGEN_GELDIG };

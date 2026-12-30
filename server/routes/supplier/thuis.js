@@ -25,9 +25,9 @@ module.exports = (kern) => {
     if (!r.error) logActivity(req.supplier.code, req.actor, (req.body.id ? 'werkte een Thuis-huis bij' : 'zette een huis op RTG Thuis') + ': ' + r.huis.titel);
     stuur(res, r);
   });
-  app.post('/api/supplier/thuis/beslis', supplierAuth, (req, res) => {
+  app.post('/api/supplier/thuis/beslis', supplierAuth, async (req, res) => {
     if (!managerOnly(req, res)) return;
-    const r = thuis.thuisBeslis(vlag(req), req.body.ref, req.body.akkoord === true);
+    const r = await thuis.thuisBeslis(vlag(req), req.body.ref, req.body.akkoord === true);
     if (!r.error) logActivity(req.supplier.code, req.actor, (req.body.akkoord === true ? 'accepteerde' : 'wees af') + ' een Thuis-aanvraag');
     stuur(res, r);
   });
@@ -35,9 +35,19 @@ module.exports = (kern) => {
     if (!managerOnly(req, res)) return;
     stuur(res, thuis.thuisBlokkeer(vlag(req), String(req.body.id || ''), req.body.van, req.body.tot, req.body.weg === true));
   });
-  app.post('/api/supplier/thuis/checkuit', supplierAuth, (req, res) => {
+  app.post('/api/supplier/thuis/checkuit', supplierAuth, async (req, res) => {
     if (!managerOnly(req, res)) return;
-    stuur(res, thuis.thuisCheckuit(vlag(req), req.body.ref));
+    stuur(res, await thuis.thuisCheckuit(vlag(req), req.body.ref));
+  });
+  app.post('/api/supplier/thuis/annuleer', supplierAuth, async (req, res) => {
+    if (!managerOnly(req, res)) return;
+    const r = await thuis.thuisHostAnnuleer(vlag(req), req.body.ref, req.body.reden);
+    if (!r.error && !r.herhaald) logActivity(req.supplier.code, req.actor, 'annuleerde een Thuis-verblijf');
+    stuur(res, r);
+  });
+  app.post('/api/supplier/thuis/rondaf', supplierAuth, async (req, res) => {
+    if (!managerOnly(req, res)) return;
+    stuur(res, await thuis.thuisRondAf(vlag(req), req.body.ref));
   });
   app.post('/api/supplier/thuis/zakelijk', supplierAuth, (req, res) => {
     if (!managerOnly(req, res)) return;
@@ -46,7 +56,7 @@ module.exports = (kern) => {
       (r.huis.commercieel ? 'zette een Thuis-huis in de commerciele tak' : 'zette een Thuis-huis terug op prive-verhuur') + ': ' + r.huis.titel);
     stuur(res, r);
   });
-  app.post('/api/supplier/thuis/bericht', supplierAuth, (req, res) => stuur(res, thuis.thuisBericht(vlag(req), req.body.ref, req.body.tekst)));
+  app.post('/api/supplier/thuis/bericht', supplierAuth, async (req, res) => stuur(res, await thuis.thuisBericht(vlag(req), req.body.ref, req.body.tekst)));
   app.post('/api/supplier/thuis/review', supplierAuth, (req, res) => {
     if (!managerOnly(req, res)) return;
     stuur(res, thuis.thuisReview(vlag(req), req.body || {}));

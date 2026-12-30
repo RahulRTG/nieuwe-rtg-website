@@ -8,7 +8,8 @@
 const { eigenVeld } = require('../../kern/util');
 
 module.exports = (kern, { horeca, beeld }) => {
-  const { app, supplierAuth, managerOnly, schoon, sseToSupplier, logActivity, etenLus } = kern;
+  const { app, supplierAuth, managerOnly, schoon, sseToSupplier, logActivity } = kern;
+  const etenLus = kern.rtgEten.lus;
 
   function eigenOrder(req, res) {
     const r = eigenVeld(horeca.Hlees(req.supplier.code).rekeningen, (req.body || {}).rekeningId);

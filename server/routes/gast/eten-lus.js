@@ -4,7 +4,8 @@
 'use strict';
 
 module.exports = (kern, { eigenRekening }) => {
-  const { app, auth, sseToSupplier, etenLus } = kern;
+  const { app, auth, sseToSupplier } = kern;
+  const etenLus = kern.rtgEten.lus;
 
   app.post('/api/gast/eten/annuleer', auth, async (req, res) => {
     const x = eigenRekening(req, res); if (!x) return;

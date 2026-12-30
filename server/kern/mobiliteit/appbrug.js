@@ -69,7 +69,7 @@
 'use strict';
 
 const { STAND_NAAR_OPDRACHT, NIET_OVERBRUGD } = require('./appbruglijst');
-module.exports = ({ opdrachtMaak, opdrachtMet, opdrachtNaar, keten }) => {
+module.exports = ({ opdrachtMaak, opdrachtMet, opdrachtNaar, ritAnnuleren, keten }) => {
   const K = keten || require('./keten');
 
   /* De kortste weg door de HOOFDketen, van waar de opdracht staat naar waar hij
@@ -184,7 +184,16 @@ module.exports = ({ opdrachtMaak, opdrachtMet, opdrachtNaar, keten }) => {
     }
   }
 
-  return { opdrachtBijRit, standDoor, padNaar, STAND_NAAR_OPDRACHT, NIET_OVERBRUGD, lijfVan };
+  /* Het lid annuleert een app-rit vanaf zijn vervoerscherm. De betaling hangt aan de
+     RIT, dus eerst de bestaande annulering daarvan (met het geld terug), en pas als
+     die lukt volgt de opdracht. Wat er terugkomt is het antwoord van de rit. */
+  async function annuleerAppRit(session, ritRef, opdrachtRef) {
+    const rit = await ritAnnuleren(session, ritRef);
+    if (!rit.error) standDoor({ opdrachtRef }, 'geweigerd');
+    return rit;
+  }
+
+  return { opdrachtBijRit, standDoor, annuleerAppRit, padNaar, STAND_NAAR_OPDRACHT, NIET_OVERBRUGD, lijfVan };
 };
 module.exports.STAND_NAAR_OPDRACHT = STAND_NAAR_OPDRACHT;
 module.exports.NIET_OVERBRUGD = NIET_OVERBRUGD;

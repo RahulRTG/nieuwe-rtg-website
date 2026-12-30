@@ -11,7 +11,7 @@ const { maakOpnieuwBeginnen } = require('../../kern/opnieuwbeginnen');
 module.exports = (kern, aanvraagPrivacy) => {
   const { app, auth, db, save, stateFor, myApplications, handelingsspoor, findSupplier, liveCodename } = kern;
   const { commGast } = kern.communicatieLid;
-  const { ordersVanKlant } = kern.transactiesLid;
+  const { ordersVanKlant, zakelijkeAankopenVan } = kern.transactiesLid;
   const { lidBoard, lidBoardLog, lidBoardLogKeten } = kern.lidboard;
   const { wisLid } = maakVergeten(kern, aanvraagPrivacy);
   const { uitvoerVan } = maakGegevensuitvoer({ db, stateFor, myApplications, handelingsspoor, commGast, ordersVanKlant,
@@ -19,7 +19,7 @@ module.exports = (kern, aanvraagPrivacy) => {
     foundationVan: (key, codenaam) => kern.rtf.uitvoerVan(key, codenaam),
     zaakpost: require('../../kern/marketing/aanmelding')({ db, save }), codenaamVan: liveCodename,
     zaaknaamVan: (code) => { const z = findSupplier(code); return z ? z.name : null; },
-    zakelijkeAankopenVan: (key) => kern.aankoop.mijn(key, 5000).aankopen,
+    zakelijkeAankopenVan, klachtBeeld: require('../../kern/ledenbalie-klacht').klachtBeeld,
     mallBestellingenVan: (key) => kern.mall.winkelOrders.vanKoper(key),
     prijsmeldingen: require('../../kern/commercie/prijsmelding').maakPrijsmeldingen({ db, save }) });
   /* De gegevenskaart wordt later op de kern gezet (opzet/aanbouw4.js); daarom
@@ -79,7 +79,7 @@ module.exports = (kern, aanvraagPrivacy) => {
     // await: sinds de bytes (mediastore, kluis) meegaan is dit ook I/O, en de
     // bevestiging hoort pas te komen als het echt gebeurd is
     // openstaande kaartjes van zijn eigen evenement: eerst het geld terug, want daarna is het kanaal weg
-    try { if (kern.podiumWeggaan) await kern.podiumWeggaan(req.session.key); } catch (e) { /* wissen gaat door */ }
+    try { if (aanvraagPrivacy && aanvraagPrivacy.eerstGeldTerug) await aanvraagPrivacy.eerstGeldTerug(req.session.key); } catch (e) { /* wissen gaat door */ }
     await wisLid(req.session);
     /* HET SPOOR VAN DEZE HANDELING ZELF. Het API-spoor noteert een geslaagde
        schrijfhandeling NA het antwoord (server/opzet/auditspoor.js), dus deze

@@ -11,7 +11,7 @@ module.exports = ({ kern, zaakVan, handleVan, horeca, orderlaag, buitenshuis, fi
       const r = horeca.H(b.zaakcode).rekeningen[b.rekeningId];
       if (r) perZaak.set(b.zaakcode, (perZaak.get(b.zaakcode) || []).concat(r));
     }
-    for (const [code, rekeningen] of perZaak) await kern.etenLus.loopNa(code, rekeningen);
+    for (const [code, rekeningen] of perZaak) await kern.rtgEten.lus.loopNa(code, rekeningen);
     const bestellingen = buitenshuis.mijne(kern.db, handle).map(b => {
       const rek = horeca.H(b.zaakcode).rekeningen[b.rekeningId];
       const deelnemer = rek && (rek.deelnemers || []).find(d => d.handle === handle);

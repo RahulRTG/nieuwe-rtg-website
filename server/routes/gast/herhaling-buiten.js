@@ -47,7 +47,7 @@ module.exports = ({ kern, horeca, orderlaag, naad, betaalBuiten, save }) => {
     if (loopt) { res.status(loopt.status).json(loopt); return true; }
     if (!online && rek.status === 'open' && rek.betaalVoorkeur === 'online') {
       zetBetaalwijze(rek, b.betalingWijze);
-      kern.etenLus.nieuweBestelling(s.code, rek);
+      kern.rtgEten.lus.nieuweBestelling(s.code, rek);
       orderlaag.audit(rek, { actor: handle, bron: 'gast', wat: 'betaalwijze', van: 'online', naar: rek.betaalVoorkeur });
       save();
     }

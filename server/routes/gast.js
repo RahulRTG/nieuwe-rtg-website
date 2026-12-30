@@ -33,7 +33,7 @@ module.exports = (kern) => {
   const orderlaag = require('../kern/gast/order')({ save, schoon, horeca, regelbouw, beleid });
   const verdeling = require('../kern/gast/verdeling')({ save, horeca, orderlaag });
   const betaallaag = require('../kern/gast/betalen')({ save, schoon, horeca, beleid, orderlaag, verdeling,
-    naBetaald: (code, rek) => kern.etenLus.voorraad.boekRekeningAf(rek, kern.findSupplier(code)) });
+    naBetaald: (code, rek) => kern.rtgEten.lus.voorraad.boekRekeningAf(rek, kern.findSupplier(code)) });
   const afrekenlaag = Object.assign({}, verdeling, betaallaag);
 
   /* De poort. Hij doet drie dingen tegelijk en dat is met opzet: een handler

@@ -66,7 +66,8 @@ module.exports = function hangRoutesOp(kern) {
       controleerAanmeldingOntvangsten: kern.aanmeldingen.controleerOntvangstRedactie,
       redigeerAanmeldingOntvangsten: kern.aanmeldingen.redigeerOntvangsten,
       luchtVergeetLid: kern.lucht.luchtVergeetLid,
-      herstelStop: key => [kern.ervaringLid.tafelHerstel, kern.verblijfHerstel].forEach(h => h.stop(key))
+      herstelStop: key => [kern.ervaringLid.tafelHerstel, kern.verblijfHerstel].forEach(h => h.stop(key)),
+      eerstGeldTerug: key => kern.podiumEvenement.weggaan(key) // openstaande kaartjes van zijn evenement
     }) : undefined;
     require('../routes/' + naam)(grens(naam), aanvraagPrivacy);
   }

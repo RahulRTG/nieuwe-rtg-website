@@ -96,8 +96,8 @@ module.exports = (ctx) => {
   const heeftKaartje = (k, key, ev) => (ev ? (k.kaartVerkoop || []).some(v => v.koper === key && v.evenementId === ev.id && open(v)) : poort.kaartjeGeldig(k, key));
 
   Object.assign(ctx, { evenement: { makerBeeld, verkocht, begonnen, heeftKaartje, mijnKaartjes, lopend: k => (loopt(k.evenement) ? k.evenement : null) } });
-  return { podiumEvenementZet: plan, podiumEvenementAf: afgelasten, podiumKaartjeTerug: terugvragen,
-    // wie zijn account wist geeft eerst terug wat hij nog moet leveren (routes/member/privacy.js)
-    podiumWeggaan: (key) => (kanaalVan(key) ? afgelasten(key) : null) };
+  return { podiumEvenement: Object.freeze({ zet: plan, afgelasten, kaartjeTerug: terugvragen,
+    // wie zijn account wist geeft eerst terug wat hij nog moet leveren (opzet/routes.js, eerstGeldTerug)
+    weggaan: (key) => (kanaalVan(key) ? afgelasten(key) : null) }) };
 };
 Object.assign(module.exports, { beeld, geldigTot });

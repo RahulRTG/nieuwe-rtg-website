@@ -51,8 +51,9 @@ app.post('/api/supplier/team/message', supplierAuth, (req, res) => {
 const personeelzicht = require('../kern/leverancier/personeelzicht');
 require('./supplier/stroom')(kern, (code, kijker) => personeelzicht.meldingenVoor(db.data.supplierNotifications[code], kijker).filter(n => !n.read));
 
+const bezorgHerinner = require('./supplier/bezorg-vervolg')(kern).herinner;
 app.post('/api/supplier/state', supplierAuth, (req, res) => {
-  if (kern.bezorgHerinner) kern.bezorgHerinner(req.supplier.code); // een mislukte bezorging die op een besluit wacht
+  bezorgHerinner(req.supplier.code); // een mislukte bezorging die op een besluit wacht
   res.json({ state: supplierState(req.supplier, req.actor) });
 });
 

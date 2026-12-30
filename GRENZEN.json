@@ -3,9 +3,7 @@
   "grens": "Een vertrekpunt en geen waarheid: dat een naam hier staat zegt alleen dat het domein hem vandaag aanraakt of dat iemand hem met de hand toevoegde, niet dat het hem nodig heeft. Namen die een bestand zelf uitrekent (genrepuls, genreplan, genreblik, werkplek-bureaus) ziet de scanner niet; die komen er pas op als de grens knelt.",
   "domeinen": {
     "aankoop": [
-      "aankoop",
-      "mobiliteitLid",
-      "mobiliteitZaak"
+      "aankoop"
     ],
     "aanmeldgesprek": [
       "intakeStart",
@@ -386,19 +384,15 @@
       "appUrl",
       "beleid",
       "betaal",
-      "betaalWaarheid",
       "bezorglaag",
       "buitenshuis",
       "centen",
-      "etenKorting",
-      "etenLus",
       "findSupplier",
       "folioBoek",
       "folioVan",
       "foodcourtlaag",
       "gastAuth",
       "gastKaartVanZaak",
-      "geldgraaf",
       "handleVan",
       "haversine",
       "heleCenten",
@@ -412,6 +406,7 @@
       "notifySupplier",
       "orderlaag",
       "polslaag",
+      "rtgEten",
       "sessie",
       "sseToSupplier",
       "stuur",
@@ -878,7 +873,6 @@
       "noteFailedTry"
     ],
     "member": [
-      "aankoop",
       "AUTHOR_TIER",
       "DOOR_RELOCK_MS",
       "LANDEN",
@@ -1119,7 +1113,6 @@
       "pickupCode",
       "plaats",
       "plaatsOrderVoor",
-      "podiumWeggaan",
       "postdatum",
       "prikbord",
       "publicSupplier",
@@ -1253,7 +1246,6 @@
     "mobiliteit": [
       "appbrug",
       "bestemmingsaanbod",
-      "ervaringLid",
       "mobiliteitKantoor",
       "mobiliteitLid",
       "mobiliteitReis",
@@ -1332,7 +1324,6 @@
       "notities"
     ],
     "office": [
-      "commerce",
       "OFFICE_CODE",
       "ankerdienst",
       "ankerpost",
@@ -1346,6 +1337,7 @@
       "carriereledger",
       "catalogusWensBesluit",
       "catalogusWensen",
+      "commerce",
       "conciergeDesk",
       "conciergeInbox",
       "conciergeVoortgang",
@@ -1468,6 +1460,7 @@
       "pay"
     ],
     "pay-zaak": [
+      "notifySupplier",
       "pay"
     ],
     "pay-zaak-treasury": [
@@ -1486,6 +1479,11 @@
       "payrollOS"
     ],
     "payroll-os-dekking": [
+      "payrollOS"
+    ],
+    "payroll-os-invoer": [
+      "dienstverbandToets",
+      "notifySupplier",
       "payrollOS"
     ],
     "payroll-os-mens": [
@@ -1521,15 +1519,9 @@
       "weddings"
     ],
     "podium": [
-      "podiumAbonneer",
-      "podiumBlokkeer",
-      "podiumCadeau",
       "podiumChatStuur",
-      "podiumEvenementAf",
-      "podiumEvenementZet",
+      "podiumEvenement",
       "podiumGedeeld",
-      "podiumKaartje",
-      "podiumKaartjeTerug",
       "podiumKanaalMaak",
       "podiumKanaalZet",
       "podiumKanalen",
@@ -1538,11 +1530,11 @@
       "podiumLiveZet",
       "podiumMeld",
       "podiumMijn",
-      "podiumNodig",
-      "podiumNodigAf",
       "podiumOfficeBeslis",
       "podiumOfficeLijst",
       "podiumSignaal",
+      "podiumSteun",
+      "podiumToegang",
       "podiumWaarZet",
       "podiumWeg"
     ],
@@ -1705,6 +1697,7 @@
       "serviceLoopSource"
     ],
     "service-kantoor-zaakbeeld": [],
+    "service-klacht": [],
     "service-zaak": [
       "hulpOrganisatie"
     ],
@@ -1846,6 +1839,7 @@
       "stateFor",
       "tenant"
     ],
+    "sso-instelling": [],
     "sso-saml": [
       "appUrl",
       "logInlog"
@@ -1976,8 +1970,6 @@
       "dubbeltikMs",
       "ervaringZaak",
       "etaMinutes",
-      "etenKorting",
-      "etenLus",
       "eventsZaak",
       "factor",
       "facturatie",
@@ -2112,6 +2104,7 @@
       "roosterBeslis",
       "roosterVoorstel",
       "roteerInvite",
+      "rtgEten",
       "salonNaarVolgers",
       "salonZaak",
       "samenwerking",

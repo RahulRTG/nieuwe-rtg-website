@@ -13,13 +13,14 @@ module.exports = state => {
     mobiliteitKantoor: vervoersdeur(bron, ["modBord","modZet","modStoring","modAan","overeenkomstZet","overeenkomstLijst"]),
     mobiliteitAvond: vervoersdeur(bron, ["reisPlan","reisBoek","favLijst"]),
     mobiliteitBedrijf: vervoersdeur(bron, ["assetMet","assetBeeld"]),
-    mobiliteitAankoop: vervoersdeur(bron, ["werktBij","beleidVan","besteedDezeMaand"]), // kern/aankoop: hetzelfde beleid buiten het vervoer
+    mobiliteitAankoop: vervoersdeur(bron, ["werktBij","beleidVan","besteedDezeMaand","beleidLees","beleidZet"]), // kern/aankoop: hetzelfde beleid buiten het vervoer
     mobiliteitPrivacy: vervoersdeur(bron, ["mobVergeetLid"]),
     mobiliteitPlekken: vervoersdeur(bron, ["plekBepaal"]),
     mobiliteitKlok: vervoersdeur(bron, ["ritVerloopNodig","ritVerloopRonde"]),
     mobiliteitStoringen: vervoersdeur(bron, ["storingLijst"]),
     appbrug: require('../kern/mobiliteit/appbrug')({
-      opdrachtMaak: bron.opdrachtMaak, opdrachtMet: bron.opdrachtMet, opdrachtNaar: bron.opdrachtNaar
+      opdrachtMaak: bron.opdrachtMaak, opdrachtMet: bron.opdrachtMet, opdrachtNaar: bron.opdrachtNaar,
+      ritAnnuleren: state.ritAnnuleren
     })
   });
 };

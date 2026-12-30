@@ -44,7 +44,8 @@ Object.assign(kern, require('./mobiliteitsdiensten')({
   pay: kern.pay, ovPrijsVan: kern.ovPrijsVan,
   lucht: () => kern.lucht, facturatieVan: () => kern.facturatie, notifySupplier: hulp.notifySupplier,
   // voor de dienstverbandcontrole bij zakelijke ritten; de kaartcode claimt atomair
-  accounts, bewerkCollectie: hulp.bewerkCollectie, afwezigOp, zaakAbonnement: kern.zaakAbonnement
+  accounts, bewerkCollectie: hulp.bewerkCollectie, afwezigOp, zaakAbonnement: kern.zaakAbonnement,
+  ritAnnuleren: (sess, ref) => kern.ervaringLid.annuleerItem(sess, 'ride', ref)
 }));
 
 /* RTG Navigatie (kern/navigatie.js): het huiseigen navigatiesysteem. Een eigen

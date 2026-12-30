@@ -130,5 +130,8 @@ module.exports = (deps) => {
   const kern = { deps, fout, nu, eur, bronnen, vind, aankoopVanOrg, alles, telt, wie, aanLid, aanZaak };
   const beeld = require('./overzicht')(kern), geld = require('./factuur')(kern);
 
-  return Object.freeze({ bron, voorstel: toets.voorstel, werkgevers: toets.werkgevers, grens: toets.grens, gemaakt, gestopt: aankoopGestopt, besluit, trekIn, loopAf, lidVan, vergeet: require('./vergeet'), ...beeld, ...geld });
+  return Object.freeze({ bron, voorstel: toets.voorstel, werkgevers: toets.werkgevers, grens: toets.grens, gemaakt, gestopt: aankoopGestopt, besluit, trekIn, loopAf, lidVan,
+    // hetzelfde beleid als bij ritten en inkoop, voor een zaak zonder reisscherm
+    beleid: org => beleid.beleidLees(org).beleid, beleidZet: (org, velden, door) => beleid.beleidZet(org, velden, door),
+    vergeet: require('./vergeet'), ...beeld, ...geld });
 };

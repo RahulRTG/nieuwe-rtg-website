@@ -33,7 +33,7 @@ module.exports = (kern) => {
   const betaalBuiten = require('./betalen-buiten')({ kern, zaakVan, handleVan,
     horeca, orderlaag, naad });
 
-  const korting = kern.etenKorting; // kern/eten/kortingscode.js, een instantie (opzet/kernlaag5f.js)
+  const korting = kern.rtgEten.korting; // kern/eten/kortingscode.js, een instantie (opzet/kernlaag5f.js)
   const checkoutVan = require('./checkout-buiten')({ kern, horeca, bezorglaag, beleid, schoon, korting });
 
   const publiekCheckout = (uit) => {
@@ -75,7 +75,7 @@ module.exports = (kern) => {
         code: voorbeeld.blokkadeCode, checkout: publiekCheckout(voorbeeld) });
     const check = voorbeeld._check;
 
-    const zak = kern.etenLus.zakelijk.vraag(lidVan(req), b, s.code, voorbeeld.totaalCenten); // op rekening van een bedrijf
+    const zak = kern.rtgEten.lus.zakelijk.vraag(lidVan(req), b, s.code, voorbeeld.totaalCenten); // op rekening van een bedrijf
     if (zak && zak.error) return stuur(res, zak);
     const lop = buitenshuis.lopende(s.code, kanaal, handle, { eigen: !!zak });
     if (lop.error) return stuur(res, lop);
@@ -101,7 +101,7 @@ module.exports = (kern) => {
     let slot = null;
     if (b.tijd) {
       const minuten = Math.max(5, Math.min(120, (rek.regels || []).length * 5));
-      slot = kern.etenLus.neemSlot(s.code, rek, { datum: b.datum, tijd: b.tijd, minuten });
+      slot = kern.rtgEten.lus.neemSlot(s.code, rek, { datum: b.datum, tijd: b.tijd, minuten });
       if (slot.error && zak) { await claim.geefTerug(); wis(s.code, rek); return stuur(res, slot); } // een halve zakelijke bestelling bestaat niet
       if (slot.error) {
         orderlaag.herhaling.zetHalf(s.code, b.idem, true); // met een andere tijd maakt dezelfde knop haar af
@@ -129,13 +129,13 @@ module.exports = (kern) => {
     rek.fooiCenten = voorbeeld.fooiCenten || 0;
     zetKorting(rek, voorbeeld);
     rek.prijsversie = voorbeeld.prijsversie;
-    if (zak) kern.etenLus.zakelijk.plaats(rek, zak.kenmerk);
+    if (zak) kern.rtgEten.lus.zakelijk.plaats(rek, zak.kenmerk);
     else zetBetaalwijze(rek, b.betalingWijze); // en daarmee of de keuken al mag beginnen
     orderlaag.herhaling.zetHalf(s.code, b.idem, false);
     orderlaag.audit(rek, { actor: handle, bron: 'gast', apparaat: schoon(b.apparaat, 40) || null,
       wat: kanaal, naar: (b.tijd || 'zonder tijd') });
     // online betaald meldt zich pas na de betaling (./betalen-buiten.js)
-    if (!zak && rek.betaalVoorkeur !== 'online') kern.etenLus.nieuweBestelling(s.code, rek);
+    if (!zak && rek.betaalVoorkeur !== 'online') kern.rtgEten.lus.nieuweBestelling(s.code, rek);
     kern.save();
 
     res.json({ ok: true, kanaal, toegevoegd: uit.toegevoegd, bevestiging: uit.bevestiging || null,

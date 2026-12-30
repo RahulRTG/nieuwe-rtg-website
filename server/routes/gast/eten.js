@@ -78,7 +78,7 @@ module.exports = (kern) => {
       if (al) x.rek.incidentEerder = (x.rek.incidentEerder || []).concat([al]).slice(-10);
       x.rek.incident = { status:'open', verzoekId:uit.verzoek.id, tekst:uit.verzoek.tekst, at:klok.datum().toISOString() };
       // zonder de woorden van de gast: die blijven bij de bestelling en gaan met hem weg
-      kern.etenLus.meldZaak(x.s.code, 'RTG Eten: klacht over een bestelling', 'Bestelling ' + x.rek.id + ' wacht op uw antwoord.');
+      kern.rtgEten.lus.meldZaak(x.s.code, 'RTG Eten: klacht over een bestelling', 'Bestelling ' + x.rek.id + ' wacht op uw antwoord.');
     }
     save();
     if (sseToSupplier) sseToSupplier(x.s.code, 'sync', { scope:'eten' });

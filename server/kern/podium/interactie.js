@@ -95,6 +95,8 @@ module.exports = (ctx) => {
     return { status: 200, ok: true };
   }
 
-  return { podiumChatStuur: chat, podiumCadeau: cadeau, podiumAbonneer: abonneer, podiumBlokkeer: blokkeer,
-    podiumMeld: meld, podiumKaartje: toegang.kaartje, podiumNodig: toegang.nodig, podiumNodigAf: toegang.afslaan };
+  return { podiumChatStuur: chat, podiumMeld: meld,
+    podiumSteun: Object.freeze({ cadeau, abonneer }),
+    // wie er in de zaal mag: een kaartje, een uitnodiging (of het afslaan ervan), een blokkade
+    podiumToegang: Object.freeze({ kaartje: toegang.kaartje, nodig: toegang.nodig, afslaan: toegang.afslaan, blokkeer }) };
 };

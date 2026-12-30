@@ -15,9 +15,8 @@ module.exports = (kern, { stuur, eigenStop }) => {
     if (eigenStop(req, res)) return;
     const r = mobAnnuleer(req.session, req.body || {});
     if (r.code !== 'APP_RIT') return stuur(res, r);
-    const rit = await kern.ervaringLid.annuleerItem(req.session, 'ride', r.appRit);
+    const rit = await kern.appbrug.annuleerAppRit(req.session, r.appRit, String(req.body.ref));
     if (rit.error) return stuur(res, rit);
-    kern.appbrug.standDoor({ opdrachtRef: String(req.body.ref) }, 'geweigerd');
     res.json({ ok: true, kosten: 0, kostenUitleg: rit.terugbetaald ? 'Geannuleerd. Uw betaling is teruggedraaid.' : 'Geen annuleringskosten.',
       opdracht: (mobMijn(req.session).ritten || []).find(o => o.ref === String(req.body.ref)) || null });
   });

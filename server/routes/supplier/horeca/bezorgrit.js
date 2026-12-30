@@ -15,6 +15,7 @@
 module.exports = (kern) => {
   const { app, save, schoon, supplierAuth, logActivity, haversine, horeca } = kern;
   const { H, nu, id } = horeca;
+  const { nietThuis } = require('../bezorg-vervolg')(kern);
   const B = (code) => { const h = H(code); if (!h.bezorg) h.bezorg = { zones: [], sloten: {}, open: true, ritten: {} }; return h.bezorg; };
 
   /* ---------- de gecombineerde route ----------
@@ -74,7 +75,7 @@ module.exports = (kern) => {
     if (hoe === 'niet thuis') {
       const o = kern.transactiesZaak && kern.transactiesZaak.orderMetRef(ritId);
       if (o && o.supplierCode === req.supplier.code && o.levering && o.status !== 'niet thuis') {
-        const uit = kern.bezorgNietThuis(req, o, bewijs.notitie);
+        const uit = nietThuis(req, o, bewijs.notitie);
         if (!uit.ok) return res.status(uit.status || 409).json({ error: uit.error, code: uit.code });
       }
     }

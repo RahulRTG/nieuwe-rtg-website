@@ -21,14 +21,14 @@ module.exports = (kern) => {
   app.post('/api/aankoop/mijn', auth, (req, res) => { res.json(laag().mijn(req.session.key)); });
 
   app.post('/api/supplier/aankoop/overzicht', supplierAuth, manager((req, res, b) => {
-    const beleid = kern.mobiliteitLid.beleidLees(req.supplier.code).beleid;
+    const beleid = laag().beleid(req.supplier.code);
     res.json({ ...laag().voorZaak(req.supplier.code, req.actor, b.maand), naam: req.supplier.name,
       beleid: { akkoordVanaf: laag().grens(req.supplier.code), budgetPerMaand: beleid ? beleid.budgetPerMaand : 0,
         kostenplaatsen: beleid ? beleid.kostenplaatsen : [], kostenplaatsVerplicht: !!beleid && beleid.kostenplaatsVerplicht } });
   }));
   /* Hetzelfde beleid als bij inkoop en ritten; een zaak zonder vervoer heeft het reisscherm niet. */
   app.post('/api/supplier/aankoop/beleid', supplierAuth, manager((req, res, b) => {
-    const r = kern.mobiliteitZaak.beleidZet(req.supplier.code, { inkoopVanaf: b.akkoordVanaf, kostenplaatsen: b.kostenplaatsen, kostenplaatsVerplicht: b.kostenplaatsVerplicht }, req.actor.name);
+    const r = laag().beleidZet(req.supplier.code, { inkoopVanaf: b.akkoordVanaf, kostenplaatsen: b.kostenplaatsen, kostenplaatsVerplicht: b.kostenplaatsVerplicht }, req.actor.name);
     if (r.ok) logActivity(req.supplier.code, req.actor, 'wijzigde de regels voor zakelijke aankopen');
     stuur(res, r.ok ? { ok: true } : r);
   }));

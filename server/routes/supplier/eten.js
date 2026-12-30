@@ -10,7 +10,7 @@ module.exports = (kern) => {
   const partnerwerk = require('../../kern/eten/partnerwerk')({
     ordersVanZaak: kern.transactiesZaak.ordersVanZaak, schoon
   }, horeca);
-  const korting = kern.etenKorting; // kern/eten/kortingscode.js, een instantie (opzet/kernlaag5f.js)
+  const korting = kern.rtgEten.korting; // kern/eten/kortingscode.js, een instantie (opzet/kernlaag5f.js)
 
   const doos = code => horeca.H(code);
   /* De leesbroer van doos(). H() zet de horecadoos van een zaak neer zodra
@@ -23,7 +23,7 @@ module.exports = (kern) => {
   require('./eten-lus')(kern, { horeca, beeld });
 
   app.post('/api/supplier/eten/werkblad', supplierAuth, async (req, res) => {
-    await kern.etenLus.loopNa(req.supplier.code, Object.values(leesdoos(req.supplier.code).rekeningen || {}));
+    await kern.rtgEten.lus.loopNa(req.supplier.code, Object.values(leesdoos(req.supplier.code).rekeningen || {}));
     res.json(partnerwerk.werkbladVan(req.supplier, req.body || {}, req.actor));
   });
 
@@ -128,7 +128,7 @@ module.exports = (kern) => {
     }
     /* Op rekening van een bedrijf: eerst de factuur, dan pas de stand (kern/eten/zakelijk.js). */
     if (naar === 'geleverd' || (naar === 'overgedragen' && rek.kanaal === 'afhaal')) {
-      const f = await kern.etenLus.zakelijk.rondAf(rek);
+      const f = await kern.rtgEten.lus.zakelijk.rondAf(rek);
       if (f.error) return res.status(f.status).json({ error:f.error });
     }
     rek.fulfillment = rek.fulfillment || {};
@@ -152,7 +152,7 @@ module.exports = (kern) => {
     }
     delete rek.wachtOpZaak;
     audit(rek, req, 'status', null, naar);
-    await kern.etenLus.standGewijzigd(req.supplier.code, rek, naar); // de gast hoort elke stap een keer
+    await kern.rtgEten.lus.standGewijzigd(req.supplier.code, rek, naar); // de gast hoort elke stap een keer
     save();
     logActivity(req.supplier.code, req.actor, 'zette RTG Eten-order ' + rek.id + ' op ' + naar);
     if (sseToSupplier) sseToSupplier(req.supplier.code, 'sync', { scope:'eten' });

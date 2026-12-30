@@ -52,7 +52,7 @@ module.exports = (kern) => {
     const beeld = foodcourtlaag.mandjeBeeld(uit.mandjeId, handleVan(req), naamVan);
     for (const d of beeld.delen) { // elk loket hoort van zijn eigen deel, zoals bij een losse bestelling
       const rek = eigenVeld(kern.horeca.Hlees(d.zaak).rekeningen, d.rekeningId);
-      if (rek && kern.etenLus.nieuweBestelling(d.zaak, rek)) kern.save();
+      if (rek && kern.rtgEten.lus.nieuweBestelling(d.zaak, rek)) kern.save();
     }
     /* Een deel dat mislukt is GEEN 200 met een vinkje, maar ook geen 4xx die
        doet alsof er niets is gebeurd -- want bij de andere loketten staat de

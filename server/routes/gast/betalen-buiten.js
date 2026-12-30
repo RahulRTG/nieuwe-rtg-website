@@ -8,10 +8,11 @@ const { werkStaat } = require('../../db/blijvend');
 module.exports = function betaalBuiten(ctx) {
   const { zaakVan, handleVan, horeca, orderlaag, naad } = ctx;
   const kern = ctx.kern;
-  const { app, auth, betaal, betaalWaarheid, geldgraaf, appUrl, save,
+  const { app, auth, betaal, appUrl, save,
     sseToSupplier, gegevensStop } = kern;
 
-  const geldschildVan = require('./geldschild-checkout')(geldgraaf);
+  const betaalWaarheid = kern.rtgEten.betaling;
+  const geldschildVan = require('./geldschild-checkout')(() => kern.rtgEten.geldbeeld);
 
   function verrijkCheckout(req, uit) {
     const m = betaal.mogelijkheden();
@@ -53,19 +54,19 @@ module.exports = function betaalBuiten(ctx) {
           waarheid.provider === 'stripe' ? 'Stripe' : waarheid.provider === 'adyen' ? 'Adyen' : 'Magnaat Test',
         centen: waarheid.centen, at: horeca.nu() });
       // de bestelling stopte terwijl de bank nog bezig was: dit geld gaat terug (kern/eten/stoppen.js)
-      if (gestopt) kern.etenLus.laatGeld(rek, rek.betalingen[rek.betalingen.length - 1]);
+      if (gestopt) kern.rtgEten.lus.laatGeld(rek, rek.betalingen[rek.betalingen.length - 1]);
     }
     if (rek.stopt || !['open', 'betaald'].includes(rek.status)) { delete rek.betaalSlot; save(); return; }
     if (horeca.openstaand(rek) <= 0) {
       rek.status = 'betaald'; rek.geslotenAt = rek.geslotenAt || horeca.nu();
-      kern.etenLus.voorraad.boekRekeningAf(rek, kern.findSupplier(c.zaakcode), 'RTG Eten ' + rek.id);
+      kern.rtgEten.lus.voorraad.boekRekeningAf(rek, kern.findSupplier(c.zaakcode), 'RTG Eten ' + rek.id);
     }
     rek.betaalStatus = 'bevestigd';
     delete rek.betaalSlot;
     maakVrij(rek);
     orderlaag.audit(rek, { actor: waarheid.actor, bron: 'betaalwaarheid',
       wat: 'online-betaling', van: 'wacht', naar: 'bevestigd', reden: waarheid.provider });
-    kern.etenLus.nieuweBestelling(c.zaakcode, rek);
+    kern.rtgEten.lus.nieuweBestelling(c.zaakcode, rek);
     save();
     try { sseToSupplier(c.zaakcode, 'sync', { scope: 'horeca' }); } catch (e) {}
   });

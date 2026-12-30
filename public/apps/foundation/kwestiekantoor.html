@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -7,65 +7,20 @@
 <meta name="theme-color" content="#0C0C0B">
 <title>Kwesties behandelen · RTF-kantoor</title>
 <link rel="icon" href="/icons/foundation.svg">
-<link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<link href="premium.css" rel="stylesheet">
-<style>
-  :root{--bg:var(--rtg-bg);--card:var(--rtg-card);--line:var(--rtg-line);--txt:var(--rtg-txt);--muted:var(--rtg-muted);--soft:var(--rtg-soft);--burgundy:#A6002F;}
-  *{margin:0;padding:0;box-sizing:border-box;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;padding-bottom:3rem;}
-  h1,h2{font-family:'Bodoni Moda',serif;font-weight:500;}
-  header{padding:1rem;max-width:1100px;margin:0 auto;display:flex;gap:1rem;align-items:flex-end;flex-wrap:wrap;}
-  header .ey{font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--rtg-goud,#C9A24B);}
-  header h1{font-size:1.6rem;}
-  header a{color:inherit;font-size:.85rem;min-height:44px;display:inline-flex;align-items:center;}
-  main{padding:0 1rem 1rem;max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:1.1rem;}
-  .kkaart{background:var(--card);border:1px solid var(--line);padding:.95rem 1rem;}
-  .ksec{font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--rtg-goud,#C9A24B);margin-bottom:.6rem;}
-  .kknop{background:transparent;color:var(--txt);border:1px solid var(--line);padding:.55rem .9rem;font:inherit;font-weight:500;font-size:.84rem;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;}
-  .kknop.vol{background:var(--burgundy);color:var(--rtg-world-action-ink,#fff);border-color:var(--burgundy);font-weight:600;}
-  .kveld{flex:1;min-width:10rem;background:var(--bg);border:1px solid var(--line);color:var(--txt);font:inherit;font-size:.9rem;padding:.55rem .7rem;min-height:44px;}
-  textarea.kveld{min-height:4.5rem;width:100%;resize:vertical;}
-  .rij{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;}
-  .uitleg{font-size:.86rem;color:var(--muted);line-height:1.6;}
-  .leeg{color:var(--muted);font-size:.9rem;padding:.5rem 0;}
-  .melder{font-size:.88rem;padding:.6rem .8rem;border:1px solid #5C1B2C;color:#F0A9BB;}
-  .melder.goed{border-color:#2F5E42;color:#9FD6B4;}
-  .ruimte{margin-top:.7rem;}
-  .verborgen{display:none!important;}
-
-  .tellers{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:.6rem;}
-  .teller{border:1px solid var(--line);padding:.6rem .7rem;}
-  .teller b{display:block;font-size:1.3rem;font-weight:600;}
-  .teller span{font-size:.75rem;color:var(--muted);}
-  .teller.breuk b{color:#F0A9BB;}
-  .lijstje{font-size:.82rem;color:var(--muted);line-height:1.6;margin-top:.6rem;}
-  .lijstje li{margin-left:1.1rem;}
-
-  .kwestie{border-bottom:1px solid var(--line);padding:.9rem 0;}
-  .kwestie:last-child{border-bottom:none;}
-  .kwestie b{font-size:.98rem;font-weight:600;line-height:1.45;}
-  .kwestie .meta{font-size:.75rem;color:var(--soft);margin-top:.3rem;}
-  .stand{font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--line);padding:.2rem .55rem;color:var(--muted);}
-  .werk{margin-top:.7rem;display:flex;flex-direction:column;gap:.5rem;}
-  .eind{font-size:.88rem;line-height:1.55;margin-top:.5rem;border-left:3px solid var(--rtg-goud,#C9A24B);padding-left:.8rem;}
-</style>
-<link href="/shared/rtg-worlds-2026.css" rel="stylesheet">
 <script src="voorstelbeeld.js"></script>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard" data-rtg-edge-nvt-hoofdactie="Een kantoorscherm op naam: elke kwestie heeft zijn eigen handelingen, en zonder kantoorsessie is er niets te doen.">
-<header>
-  <div><div class="ey">RTFoundation · DemocratieOS</div><h1>Kwesties behandelen</h1></div>
+<body class="ds-scherm ds-foundation ds-foundation-afwerking ds-foundation-contacten ds-foundation-buurt ds-foundation-bestuur ds-foundation-kwestiekantoor" data-ds-schermtype="taak" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard" data-rtg-edge-nvt-hoofdactie="Een kantoorscherm op naam: elke kwestie heeft zijn eigen handelingen, en zonder kantoorsessie is er niets te doen.">
+<a class="ds-skip" href="#main">Naar de inhoud</a>
+<header class="ds-contacten-kop">
+  <div><div class="ey">RTFoundation · DemocratieOS</div><h1 class="ds-titel ds-titel--scherm">Kwesties behandelen</h1></div>
   <a href="kantoor.html">RTF-kantoor</a>
 </header>
-<main id="main">
+<main id="main" class="ds-taak ds-foundation-inhoud">
 
   <div id="poort" class="kkaart verborgen">
     <div class="ksec">Op naam</div>
@@ -74,6 +29,7 @@
   </div>
 
   <div id="app" class="verborgen">
+    <button type="button" id="bijwerken" data-ds-actie="Kwesties bijwerken">Kwesties bijwerken</button>
     <div class="kkaart">
       <div class="ksec">Niemand kwijt</div>
       <div class="tellers" id="tellers"><div class="leeg">Laden...</div></div>
@@ -85,7 +41,8 @@
     <div id="melding" role="status" aria-live="polite"></div>
 
     <div class="kkaart">
-      <div class="ksec">Partijenregister</div>
+      <h2>Partijenregister</h2>
+      <button type="button" id="registratieVoorbereiden" data-ds-actie="Registratie voorbereiden">Registratie voorbereiden</button>
       <div class="uitleg">Een partij komt erin op grond van een officiele registratie, niet op grond van een oordeel van ons. Elke
         partij krijgt dezelfde deur en dezelfde limieten. De koppelcode ziet u een keer; geef hem aan de partij. Een mens van de partij koppelt er zijn RTG-account mee en handelt daarna namens de partij; de code werkt dan niet meer.</div>
       <div id="pSleutel" class="ruimte" role="status" aria-live="polite"></div>
@@ -235,6 +192,9 @@ function koppel() {
 
 async function vernieuw() { await Promise.all([meter(), lijst()]); }
 
+$('#bijwerken').addEventListener('click', () => vernieuw().catch(e => zeg(e.message)));
+$('#registratieVoorbereiden').addEventListener('click', () => $('#pAanduiding').focus());
+
 $('#herbezorg').addEventListener('click', () => doe(() => api('kwestie/herbezorg'), 'Gemiste meldingen zijn opnieuw gestuurd.'));
 
 window.KwestieKantoor = { api, esc, zeg, lijst: () => lijst().catch(e => zeg(e.message)), aan: () => !!TOKEN };
@@ -249,7 +209,6 @@ else dicht();
 <script src="/shared/bediening.js" defer></script>
 <script src="/shared/randen.js" defer></script>
 <script src="/shared/volscherm.js" defer></script>
-<script src="/shared/levendekleur.js" defer></script>
 <script src="/shared/cookie.js" defer></script>
 <script src="/shared/sneltoets.js" defer></script>
 <script src="/shared/ios.js" defer></script>

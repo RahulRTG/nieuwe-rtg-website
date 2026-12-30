@@ -7,7 +7,7 @@
     align-items: center;
     justify-content: center;
     gap: var(--ds-ruimte-2);
-    min-block-size: 52px;
+    min-block-size: 48px;
     padding-inline: var(--ds-ruimte-6);
     background: var(--ds-oppervlak-sterk);
     color: var(--ds-inkt);
@@ -24,16 +24,17 @@
   .ds-knop--primair { background: var(--ds-accent); color: var(--ds-accent-inkt); }
   .ds-knop--primair:hover { background: var(--ds-accent-hover); }
   .ds-knop--stil { background: transparent; color: var(--ds-inkt); border-color: var(--ds-lijnkleur); }
-  .ds-knop--stil:hover { border-color: var(--ds-inkt); }
+  .ds-knop--stil:hover { border-color: var(--ds-detail-goud); background: var(--ds-detail-goud-vlak); }
   .ds-knop--klein { min-block-size: var(--ds-doel); padding-inline: var(--ds-ruimte-4); }
   .ds-knop--capsule { border-radius: var(--ds-radius-capsule); }
   .ds-knop--op-beeld {
     min-block-size: 48px;
-    padding-inline: var(--ds-ruimte-8) var(--ds-ruimte-6);
-    background: var(--ds-glas);
+    padding-inline: 0;
+    background: transparent;
     color: var(--ds-cover-inkt);
-    border-color: var(--ds-cover-metaal);
-    border-radius: var(--ds-radius-capsule);
+    border: 0;
+    border-block-end: 1px solid var(--ds-cover-metaal);
+    border-radius: 0;
     font-family: var(--ds-letter-display);
     font-size: 1.0625rem;
     letter-spacing: 0;

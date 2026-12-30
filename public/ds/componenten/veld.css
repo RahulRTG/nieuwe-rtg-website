@@ -34,11 +34,11 @@
     padding-inline: var(--ds-ruimte-4);
     background: var(--ds-oppervlak-sterk);
     border: 1px solid var(--ds-lijnkleur);
-    border-radius: var(--ds-radius-capsule);
+    border-radius: var(--ds-radius-knop);
     color: var(--ds-inkt);
     font: inherit;
   }
-  .ds-invoer:focus { border-color: var(--ds-accent); outline: none; }
+  .ds-invoer:focus { border-color: var(--ds-accent); outline: 2px solid var(--ds-focus); outline-offset: 2px; }
   /* De hint volgt dezelfde leesbare inkt als de invoer. */
   .ds-invoer::placeholder { color: inherit; opacity: 1; }
   .ds-invoer--tekst { min-block-size: 6rem; padding-block: var(--ds-ruimte-3); border-radius: var(--ds-radius-inhoud); resize: vertical; }

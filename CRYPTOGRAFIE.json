@@ -38,7 +38,7 @@
   "klassen": {
     "kwantumkwetsbaar": {
       "betekenis": "asymmetrisch en klassiek: een kwantumcomputer die groot genoeg is breekt dit",
-      "bestanden": 45,
+      "bestanden": 48,
       "regels": {
         "DH": 1,
         "EC": 22,
@@ -48,7 +48,7 @@
         "ECDSA-SHA384": 2,
         "ECDSA-SHA512": 1,
         "ES256": 5,
-        "Ed25519": 61,
+        "Ed25519": 64,
         "OKP": 1,
         "P-256": 20,
         "P-384": 1,
@@ -117,14 +117,14 @@
   },
   "eindpunten": {
     "betekenis": "hier spreekt een protocol zelf de sleutel af; welk algoritme dat wordt, staat meestal niet in de bron",
-    "bestanden": 53,
+    "bestanden": 55,
     "regels": {
       "TLS (rol niet opgelost)": 2,
       "TLS door certbot": 5,
       "TLS door cloudflared": 9,
       "TLS door coturn": 3,
       "TLS of SSH door git": 2,
-      "TLS-client": 27,
+      "TLS-client": 29,
       "TLS-server": 6,
       "Web Push": 2,
       "WebAuthn": 9,
@@ -133,9 +133,9 @@
   },
   "nietOpgelost": {
     "betekenis": "een aanroep met een asymmetrische sleutel waarvan het type niet in de bron staat",
-    "bestanden": 29,
+    "bestanden": 34,
     "regels": {
-      "asymmetrisch, type niet opgelost": 72
+      "asymmetrisch, type niet opgelost": 79
     }
   },
   "dreigingen": {
@@ -162,6 +162,8 @@
         "code-ophalen",
         "database-en-redis",
         "database-md5",
+        "eap-herstel-ondertekening",
+        "eap-interne-clients",
         "eigen-client",
         "eigenaar-claim",
         "interne-ca",
@@ -463,6 +465,53 @@
         "server/dkim.js": {
           "RSA": 1,
           "RSA-SHA256": 2
+        }
+      }
+    },
+    {
+      "id": "eap-herstel-ondertekening",
+      "doel": "Afzonderlijke gepinde rollen tekenen EAP-herstelberichten en checkpoints; de toepassing mag zichzelf geen herstelvrijgave geven.",
+      "dreiging": [
+        "VERVALSING"
+      ],
+      "fase": "gepland",
+      "actie": "Bestaande Node/OpenSSL-handtekeningen behouden. Onafhankelijke sleutelbewaring en productiekwalificatie zijn nog vereist; geen hybride of post-kwantumgarantie. Een toekomstige standaardmigratie vereist versiebeheer en interoperabiliteitsproeven.",
+      "bestanden": {
+        "scripts/eap-witness.js": {
+          "Ed25519": 1,
+          "asymmetrisch, type niet opgelost": 2
+        },
+        "scripts/lib/eap-trust-anchor-store.js": {
+          "Ed25519": 1,
+          "asymmetrisch, type niet opgelost": 1
+        },
+        "scripts/lib/eap-witness-store.js": {
+          "Ed25519": 1,
+          "asymmetrisch, type niet opgelost": 1
+        },
+        "server/kern/stuur/eap/trust-anchor.js": {
+          "asymmetrisch, type niet opgelost": 1
+        },
+        "server/lib/eap-recovery-signature.js": {
+          "asymmetrisch, type niet opgelost": 2
+        }
+      }
+    },
+    {
+      "id": "eap-interne-clients",
+      "doel": "TLS-clients voor de Rust-plancontrole en de afzonderlijke EAP-herstelgetuige.",
+      "dreiging": [
+        "HNDL",
+        "VERVALSING"
+      ],
+      "fase": "gepland",
+      "actie": "Bestaande certificaatverificatie behouden; gedeelde TLS-beleidsintegratie en werkelijke transportkwalificatie staan nog open. Geen claim dat een geconfigureerde URL onafhankelijk of hybride is.",
+      "bestanden": {
+        "server/kern/stuur/edge-planmotor.js": {
+          "TLS-client": 1
+        },
+        "server/lib/eap-witness-client.js": {
+          "TLS-client": 1
         }
       }
     },

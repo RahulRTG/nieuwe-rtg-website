@@ -1,0 +1,83 @@
+/* Het sociale overzicht houdt bronapps eigenaar. Context opent op verzoek. */
+@layer rtg.component {
+ .ds-sociaal { background:var(--ds-grond);color:var(--ds-inkt);font-family:var(--ds-letter-tekst);overflow-wrap:anywhere;padding-block-end:calc(8rem + env(safe-area-inset-bottom)); }
+ .ds-sociaal .sociaal-kop { display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.25rem clamp(1.25rem,4vw,4rem);border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-sociaal .sociaal-kop a:first-child { font:400 1.8rem var(--ds-letter-display);text-decoration:none; }
+ .ds-sociaal main,.ds-sociaal .wereldapps { max-inline-size:74rem;margin-inline:auto;padding:clamp(1.25rem,4vw,3rem); }
+ .ds-sociaal .wereldapps { display:flex;flex-wrap:wrap;gap:1.5rem;padding-block:1rem; }
+ .ds-sociaal :where(main,.sociaal-kop,.wereldapps,dialog) a { color:inherit;text-underline-offset:.25em; }
+ .ds-sociaal :where(main,dialog) :is(h1,h2,h3) { font-family:var(--ds-letter-display);font-weight:400;line-height:1.2; }
+ .ds-sociaal h1 { font-size:clamp(2.4rem,5vw,4.6rem);max-inline-size:18ch;margin-block:.6rem 1rem; }
+ .ds-sociaal :where(main,dialog) h2 { font-size:clamp(1.7rem,3vw,2.4rem);margin-block:1rem; }
+ .ds-sociaal :where(main,dialog) h3 { font-size:1.5rem;margin-block:.6rem; }
+ .ds-sociaal :where(main,dialog) p { line-height:1.7; }
+ .ds-sociaal :where(main,dialog) :is(button,input,textarea,select) { font:inherit;color:inherit;max-inline-size:100%;min-inline-size:0; }
+ .ds-sociaal :where(main,dialog) button { cursor:pointer;background:transparent;border:0;border-block-end:1px solid var(--ds-lijnkleur);border-radius:0;padding:.75rem;min-block-size:2.75rem; }
+ .ds-sociaal :where(main,dialog) button:disabled { opacity:.6;cursor:not-allowed; }
+ .ds-sociaal :where(main,dialog) :is(input,textarea,select) { border:1px solid var(--ds-lijnkleur);background:var(--ds-oppervlak);padding:.75rem;border-radius:var(--ds-radius-inhoud); }
+ .ds-sociaal :where(main,dialog,.wereldapps,.sociaal-kop) :is(button,a):hover { color:var(--ds-detail-groen);border-color:var(--ds-detail-goud); }
+ .ds-sociaal :where(main,dialog,.wereldapps,.sociaal-kop) :focus-visible { outline:2px solid var(--ds-focus);outline-offset:3px; }
+ .ds-sociaal :is(.sociaal-boven,.sociaal-paneelkop,.sociaal-uitgelicht,.soort) { color:var(--ds-detail-goud);font-size:var(--ds-maat-klein);letter-spacing:.08em; }
+ .ds-sociaal :is(.stil,.tel,.sociaal-inleiding,.bron,.wnr,.waarom,.bij,.over,.onder,.feiten,.sociaal-ruimtes small,.cv-app,.cv-cijfers,.cv-rust,.cv-toe) { color:var(--ds-inkt-zacht);line-height:1.6; }
+ .ds-sociaal .merkkop { position:relative;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1rem;padding-block-end:2rem; }
+ .ds-sociaal .merkkop > div:first-child { flex:1 1 24rem; }
+ .ds-sociaal .sociaal-inleiding { max-inline-size:48rem; }
+ .ds-sociaal .sociaal-filtermenu { position:absolute;z-index:5;inset-block-start:100%;inset-inline-end:0;inline-size:min(24rem,100%);background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);box-shadow:var(--ds-schaduw-systeem);padding:.75rem; }
+ .ds-sociaal .sociaal-filtermenu button { display:block;inline-size:100%;text-align:start; }
+ .ds-sociaal .sociaal-filtermenu small { display:block;color:var(--ds-inkt-zacht);margin-block-start:.25rem; }
+ .ds-sociaal .sociaal-filtermenu [aria-checked=true] { border-inline-start:2px solid var(--ds-detail-goud); }
+ .ds-sociaal .sociaal-ruimtes { display:flex;gap:1.5rem;overflow-x:auto;border-block:1px solid var(--ds-lijnkleur);padding-block:1rem;margin-block-end:2rem; }
+ .ds-sociaal .sociaal-ruimtes a { flex-shrink:0;text-decoration:none;padding-block:.5rem;border-block-end:1px solid transparent; }
+ .ds-sociaal .sociaal-ruimtes small { display:block;font-size:var(--ds-maat-klein); }
+ .ds-sociaal .sociaal-ruimtes .actief { border-color:var(--ds-detail-rood); }
+ .ds-sociaal .sociaal-ruimtes a:nth-child(2):hover { border-color:var(--ds-detail-blauw); }
+ .ds-sociaal .sociaal-ruimtes a:nth-child(3):hover { border-color:var(--ds-detail-goud); }
+ .ds-sociaal .sociaal-stage { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem; }
+ .ds-sociaal #vandaagVak { grid-column:1/-1; }
+ .ds-sociaal .sociaal-stage > * { min-inline-size:0; }
+ .ds-sociaal .regkop { display:flex;align-items:baseline;justify-content:space-between;gap:1rem;flex-wrap:wrap; }
+ .ds-sociaal .cv-woord { font:400 2rem var(--ds-letter-display);margin-block:1rem; }
+ .ds-sociaal .cv-teken { margin-inline-start:.5rem;color:var(--ds-detail-groen); }
+ .ds-sociaal .cv-cijfers { display:flex;flex-wrap:wrap;gap:1rem;padding-block:1rem;border-block:1px solid var(--ds-lijnkleur); }
+ .ds-sociaal .cv-cijfers b { color:var(--ds-inkt); }
+ .ds-sociaal :is(.sociaal-register,.sociaal-poorten) { margin-block-start:3rem;padding-block-start:1rem;border-block-start:1px solid var(--ds-lijnkleur); }
+ .ds-sociaal :is(.reis,.mom,.vst,.rel,.cap) { display:block;padding-block:1rem;border-block-end:1px solid var(--ds-lijnkleur);text-decoration:none; }
+ .ds-sociaal .doos { display:flex;gap:1.25rem; }
+ .ds-sociaal .dag { display:grid;align-content:start;flex:0 0 3rem;text-align:center; }
+ .ds-sociaal .nr { font:400 2rem var(--ds-letter-display); }
+ .ds-sociaal .kern { min-inline-size:0; }
+ .ds-sociaal .pijl,.ds-sociaal .stip { display:none; }
+ .ds-sociaal :is(.feiten,.onder,.keuzes,.mom) { display:flex;align-items:center;flex-wrap:wrap;gap:.75rem; }
+ .ds-sociaal .mom .uur { margin-inline-start:auto; }
+ .ds-sociaal :is(.wnr,.gevolg,.waarom,.cap .toe,.cap .bij) { display:block;margin-block:.5rem; }
+ .ds-sociaal .cv-stip { display:grid;grid-template-columns:4rem minmax(0,1fr);gap:1rem;padding-block:1rem; }
+ .ds-sociaal .cv-wat { border-inline-start:1px solid var(--ds-detail-goud);padding-inline-start:1rem; }
+ .ds-sociaal .cv-titel,.ds-sociaal .cv-toe { display:block; }
+ .ds-sociaal .cv-stip button { grid-column:2;justify-self:start; }
+ .ds-sociaal .poorten { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(16rem,100%),1fr));gap:1rem 2rem; }
+ .ds-sociaal .poort { display:grid;grid-template-columns:2rem 1fr;gap:.5rem;padding-block:1rem;text-decoration:none;border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-sociaal .poort .ic { grid-row:1/3;color:var(--ds-detail-goud); }
+ .ds-sociaal .poort > span:last-child { color:var(--ds-inkt-zacht); }
+ .ds-sociaal dialog { margin:auto;padding:clamp(1.25rem,4vw,2rem);inline-size:calc(100% - 2rem);max-inline-size:44rem;max-block-size:85dvh;overflow:auto;background:var(--ds-oppervlak);color:var(--ds-inkt);border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-systeem);box-shadow:var(--ds-schaduw-systeem); }
+ .ds-sociaal dialog::backdrop { background:var(--ds-glas); }
+ .ds-sociaal .rtg-intel-strip { display:none; }
+ .ds-sociaal .rtg-intel-scrim { max-inline-size:62rem; }
+ .ds-sociaal .rtg-intel-deck header { display:flex;justify-content:space-between;gap:1rem;align-items:start; }
+ .ds-sociaal .rtg-intel-close { flex-shrink:0;white-space:nowrap; }
+ .ds-sociaal .rtg-deck-context dl > div:last-child dd { font:inherit;padding-block-start:.5rem; }
+ .ds-sociaal .rtg-intel-deck header span,.ds-sociaal .rtg-panel-code,.ds-sociaal .rtg-deck-context > span,.ds-sociaal .rtg-deck-radar { display:none; }
+ .ds-sociaal .rtg-deck-tabs { display:flex;overflow-x:auto;gap:1rem;border-block-end:1px solid var(--ds-lijnkleur);margin-block:1rem; }
+ .ds-sociaal .rtg-deck-tabs button { flex-shrink:0; }
+ .ds-sociaal .rtg-deck-tabs [aria-selected=true] { border-color:var(--ds-detail-goud); }
+ .ds-sociaal .rtg-deck-context dl,.ds-sociaal .rtg-overview-stats { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem; }
+ .ds-sociaal .rtg-deck-context dd { margin:0;font:400 1.75rem var(--ds-letter-display); }
+ .ds-sociaal .rtg-overview-stats b,.ds-sociaal .rtg-overview-stats span { display:block; }
+ .ds-sociaal .rtg-source-list,.ds-sociaal .rtg-deck-links { display:flex;flex-wrap:wrap;gap:1rem;margin-block:1.5rem; }
+ .ds-sociaal .rtg-policy-row { display:flex;justify-content:space-between;gap:1rem;align-items:center;padding-block:1rem;border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-sociaal .rtg-policy-row button { flex-shrink:0; }
+ .ds-sociaal .rtg-rahul-form { display:grid;gap:1rem; }
+ .ds-sociaal .rtg-policy-horizon { display:flex;flex-wrap:wrap;align-items:center;gap:1rem;margin-block:1rem; }
+ .ds-sociaal .rtg-intel-deck footer { border-block-start:1px solid var(--ds-lijnkleur);padding-block-start:1rem;margin-block-start:2rem;color:var(--ds-inkt-zacht); }
+ .ds-sociaal .rtg-intel-deck footer b { display:none; }
+ @media(max-width:750px) { .ds-sociaal .sociaal-stage { grid-template-columns:minmax(0,1fr); } }
+}

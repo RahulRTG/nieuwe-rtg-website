@@ -34,7 +34,7 @@
         tegel('Wacht op de klant', d.tel.wachtOpKlant, '', 'voorstellen zonder besluit') +
         tegel('Permanente toegang', d.tel.permanenteToegang, '', 'en dat blijft nul') +
         '</div>';
-      u += '<div class="kaart"><h3>De vier niveaus</h3><ul class="h-keten">' + d.niveaus.map(function (n) {
+      u += '<div class="kaart"><h3>De vier niveaus</h3><ul class="commandketen">' + d.niveaus.map(function (n) {
         return '<li><b>' + esc(n.naam) + '</b> <span class="meta">hooguit ' + n.maxMinuten + ' min' +
           (n.voorafAkkoord ? ' · akkoord vooraf' : '') + '</span><div class="czegt">' + esc(n.wat) + '</div></li>';
       }).join('') + '</ul></div>';
@@ -69,8 +69,8 @@
   }
 
   function dossier(s) {
-    var u = '<div class="h-droog"><b>Handelingen</b>';
-    u += s.handelingenLijst.length ? '<ul class="h-keten">' + s.handelingenLijst.map(function (h) {
+    var u = '<div class="commanddroog"><b>Handelingen</b>';
+    u += s.handelingenLijst.length ? '<ul class="commandketen">' + s.handelingenLijst.map(function (h) {
       return '<li><span class="cniveau ' + (h.status === 'uitgevoerd' ? 'ok' : h.status === 'geweigerd' ? 'mis' : 'onbekend') +
         '">' + esc(h.status) + '</span> <b>' + esc(h.wat) + '</b>' +
         '<div class="meta">' + esc(h.door) + ' · ' + esc(C.tijd(h.at)) +
@@ -80,18 +80,18 @@
           '" data-i="' + h.index + '">Uitvoeren</button></div>' : '') + '</li>';
     }).join('') + '</ul>' : '<div class="meta">Nog geen.</div>';
 
-    u += '<div class="h-mt50"><b>Inhoud</b> <span class="meta">' +
+    u += '<div class="commandruimte"><b>Inhoud</b> <span class="meta">' +
       (s.inhoud.open ? 'open sinds het akkoord van de organisatie' : 'dicht') + '</span></div>' +
       '<div class="czegt">' + esc(s.inhoud.let) + '</div>' +
       (s.inhoud.verzoek ? '<div class="meta">Gevraagd door ' + esc(s.inhoud.verzoek.door) + ': ' +
         esc(s.inhoud.verzoek.reden) + (s.inhoud.besluitAt ? ' · besloten door ' + esc(s.inhoud.besluitDoor) : ' · nog geen besluit') + '</div>' : '');
 
-    u += '<div class="h-mt50"><b>Spoor</b> <span class="meta">dit leest de organisatie live mee</span></div>' +
+    u += '<div class="commandruimte"><b>Spoor</b> <span class="meta">dit leest de organisatie live mee</span></div>' +
       s.spoor.map(function (x) {
         return '<div class="lijn">' + esc(C.tijd(x.at)) + ' · ' + esc(x.wat) + '</div>';
       }).join('');
     if (s.verslag) {
-      u += '<div class="h-mt50"><b>Verslag</b> <span class="meta">' + esc(s.verslag.door) + ' · ' +
+      u += '<div class="commandruimte"><b>Verslag</b> <span class="meta">' + esc(s.verslag.door) + ' · ' +
         s.verslag.duurMinuten + ' min · ' + s.verslag.uitgevoerd + ' uitgevoerd, ' + s.verslag.geweigerd +
         ' geweigerd · inhoud ' + (s.verslag.inhoudGeopend ? 'geopend' : 'dicht gebleven') + '</span></div>' +
         '<p>' + esc(s.verslag.tekst) + '</p>';
@@ -101,14 +101,14 @@
   }
 
   function diagnoseBlok(d) {
-    var u = '<div class="h-mt50"><b>Diagnose · ' + esc(d.hoofdstuk) + '</b> <span class="meta">' +
+    var u = '<div class="commandruimte"><b>Diagnose · ' + esc(d.hoofdstuk) + '</b> <span class="meta">' +
       d.hoofdstukken.join(' · ') + '</span></div>';
     if (d.inrichting && d.inrichting.dicht) u += '<div class="czegt">' + esc(d.inrichting.waarom) + '</div>';
     if (d.platform) u += '<div class="meta">' + esc(d.platform.oordeel) + '</div><div class="czegt">' +
       esc(d.platform.let) + '</div>';
     if (d.stand) u += '<div class="meta">' + esc(d.stand.naam || d.stand.bestaatNiet || '') +
       (d.stand.aantallen ? ' · ' + d.stand.aantallen.werkruimtes + ' werkruimtes' : '') + '</div>';
-    return u + '<div class="meta"><b>Wat een sessie nooit toont:</b></div><ul class="h-keten">' +
+    return u + '<div class="meta"><b>Wat een sessie nooit toont:</b></div><ul class="commandketen">' +
       d.nooit.map(function (n) {
         return '<li>' + esc(n.wat) + '<div class="czegt">' + esc(n.waarom) + '</div></li>';
       }).join('') + '</ul>';

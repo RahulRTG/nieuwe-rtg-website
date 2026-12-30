@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl" data-rtg-thema="bordeaux">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -7,88 +7,28 @@
 <title>Maison · Lifestyle Pass</title>
 <link rel="icon" href="/icons/partners.svg">
 <link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  :root{ --bg:var(--rtg-bg); --card:var(--rtg-card); --card2:var(--rtg-card2); --line:var(--rtg-line);
-    --txt:var(--rtg-txt); --muted:var(--rtg-muted); --soft:var(--rtg-soft); --burgundy:#C23A5E; --gold:#A98F1C; }
-  *{margin:0;padding:0;box-sizing:border-box;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;padding-bottom:3rem;}
-  h1,h2{font-family:'Bodoni Moda',serif;font-weight:500;letter-spacing:-.01em;}
-  header{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 86%,transparent));backdrop-filter:blur(8px);padding:1rem 1.1rem .7rem;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:.8rem;}
-  header .ey{font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));}
-  header h1{font-size:1.35rem;}
-  .terug{margin-left:auto;background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:0;padding:.4rem .7rem;font:inherit;font-size:.8rem;cursor:pointer;}
-  main{padding:1.1rem;max-width:760px;margin:0 auto;}
-  .kaart{background:var(--card);border:1px solid var(--line);border-radius:0;padding:1rem 1.1rem;margin-bottom:.9rem;}
-  .kaart h2{font-size:1.05rem;margin-bottom:.5rem;}
-  .veld{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:0;color:var(--txt);font:inherit;font-size:.9rem;padding:.5rem .7rem;}
-  select.veld{appearance:none;}
-  .rij{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.5rem;}
-  .rij>*{flex:1;min-width:6rem;}
-  .knop{background:transparent;color:var(--txt);border:1px solid var(--line);border-radius:0;font:inherit;font-size:.82rem;padding:.45rem .9rem;cursor:pointer;}
-  .knop:hover{border-color:var(--gold);}
-  .item{border-top:1px solid var(--line);padding:.55rem 0;display:flex;gap:.6rem;align-items:flex-start;font-size:.9rem;}
-  .item:first-child{border-top:0;}
-  .item .b{flex:1;min-width:0;}
-  .item .b small{color:var(--soft);}
-  .item.klaar .b b{text-decoration:line-through;color:var(--soft);}
-  .vink{width:1.3rem;height:1.3rem;accent-color:var(--gold);flex-shrink:0;margin-top:.1rem;}
-  .weg{background:transparent;border:1px solid var(--line);color:var(--soft);border-radius:0;width:1.8rem;height:1.8rem;cursor:pointer;flex-shrink:0;}
-  .weg:hover{border-color:var(--gold);color:var(--txt);}
-  .leeg{color:var(--soft);font-size:.86rem;padding:.4rem 0;}
-  .melding{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);background:var(--card2);border:1px solid var(--line);border-radius:0;padding:.6rem 1rem;font-size:.85rem;opacity:0;transition:opacity .3s;z-index:30;pointer-events:none;}
-  .inlog{text-align:center;padding:2.5rem 1rem;}
-</style>
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/dagkleur.css" rel="stylesheet">
 <script src="/shared/seizoen.js" defer></script>
-<link href="/shared/ios.css" rel="stylesheet">
-<link href="/shared/rtg-worlds-2026.css" rel="stylesheet">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-11wi0in:not(#_#_#_){background:var(--gold);color:#000;border-color:var(--gold);font-weight:600}
-.s-44g4pt:not(#_#_#_){margin-top:0.5rem;font-size:.92rem;line-height:1.55;color:var(--muted)}
-.s-bro4np:not(#_#_#_){font-size:.75rem;color:var(--soft)}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
-<div class="os-switcher" role="navigation" aria-label="De vier RTG-werelden">
-  <a class="os-switcher__brand" href="/apps/app.html"><b>RTG</b><span>Vier werelden &middot; één kern</span></a>
-  <div class="os-switcher__links">
-    <a href="/apps/rtg.html" aria-current="page"><span>01</span>LivingOS</a>
-    <a href="/apps/kantoor.html"><span>02</span>WorkOS</a>
-    <a href="/apps/reizen.html"><span>03</span>TravelOS</a>
-    <a href="/apps/foundation/os-publiek.html"><span>04</span>FoundationOS</a>
-  </div>
-  <span class="os-switcher__state">Kern verbonden</span>
-</div>
-<header><div><div class="ey">Lifestyle Pass</div><h1>Maison</h1></div><a class="terug" href="/apps/lifestyle.html">&#8592; kantoor</a></header>
+<body class="ds-scherm ds-persoonlijk ds-maison" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
+<header class="ds-kop"><a class="ds-knop ds-knop--stil" href="/apps/lifestyle.html">← Lifestyle</a><a class="ds-kop__merk" href="/apps/home.html" aria-label="RTG Home">RTG</a></header>
+<div class="ds-maison__kop"><p class="ds-label">Aandacht voor thuis</p><h1>Maison</h1><p class="stil">Uw mensen, de dagelijkse taken en wat er in huis speelt.</p></div>
 <main id="main"><div class="leeg">Laden…</div></main>
-<div class="melding" id="melding"></div>
+<div class="ds-melding" id="melding" role="status" aria-live="polite"></div>
 <script src="/shared/deur.js"></script>
 <script src="/shared/uitvoer.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let TOKEN=null; try{ TOKEN=localStorage.getItem('rtg_member_token'); }catch(e){}
-function meld(t){ const m=$('#melding'); m.textContent=t; m.style.opacity='1'; clearTimeout(m._t); m._t=setTimeout(()=>m.style.opacity='0',2600); }
+function meld(t){ const m=$('#melding'); m.textContent=t; m.classList.add('aan'); clearTimeout(m._t); m._t=setTimeout(()=>m.classList.remove('aan'),2600); }
 const api=(pad,body)=>fetch('/api/member/rechterhand/'+pad,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+TOKEN},body:JSON.stringify(body||{})}).then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(d.error||'Er ging iets mis.');e.status=r.status;throw e;}return d;});
 const MND=['','jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
 const dt=d=>{ if(!d)return ''; const[y,m,dd]=d.split('-'); return Number(dd)+' '+MND[Number(m)]; };
-const AIBOX=app=>'<div class="kaart"><h2>Vraag de huismeester</h2><div style="display:flex;gap:.5rem;"><input class="veld h-flex1" id="aiV" placeholder="'+app+'"><button class="knop s-11wi0in" id="aiK">Vraag</button></div><div id="aiA" class="s-44g4pt"></div></div>';
+const AIBOX=app=>'<div class="kaart"><h2>Vraag de huismeester</h2><div class="rij"><input class="veld" id="aiV" aria-label="Vraag aan de huismeester" placeholder="'+app+'"><button class="knop" id="aiK">Vraag</button></div><div id="aiA" class="ds-maison__antwoord"></div></div>';
 function bindAi(app){ const k=$('#aiK'); if(!k)return; k.onclick=async()=>{ const v=$('#aiV').value.trim(); if(!v)return; $('#aiA').textContent='Een ogenblik…'; try{ const r=await api('ai',{app,vraag:v}); $('#aiA').textContent=r.antwoord; $('#aiV').value=''; }catch(e){ $('#aiA').textContent=e.message; } }; $('#aiV').addEventListener('keydown',e=>{ if(e.key==='Enter') k.click(); }); }
 /* Meenemen (shared/uitvoer.js): de takenlijst is wat Maison echt bijhoudt --
    wat er moet gebeuren, voor wie, wanneer en of het af is. De dag komt uit
@@ -105,14 +45,14 @@ async function laad(){
   STAND=d;
   let h='';
   // staf
-  h+='<div class="kaart"><h2>Personeel</h2><div id="staf">'+(d.staf.length?d.staf.map(s=>'<div class="item"><div class="b"><b>'+esc(s.naam)+'</b> <small>'+[esc(s.rol),esc(s.telefoon)].filter(Boolean).join(' · ')+'</small></div><button class="weg" data-staf="'+s.id+'">×</button></div>').join(''):'<div class="leeg">Nog geen personeel.</div>')+'</div>'
-    +'<div class="rij"><input class="veld" id="sN" placeholder="naam"><input class="veld" id="sR" placeholder="rol"><input class="veld" id="sT" placeholder="telefoon"></div><div class="h-mt50"><button class="knop" id="sAdd">+ toevoegen</button></div></div>';
+  h+='<div class="kaart"><h2>Personeel</h2><div id="staf">'+(d.staf.length?d.staf.map(s=>'<div class="item"><div class="b"><b>'+esc(s.naam)+'</b> <small>'+[esc(s.rol),esc(s.telefoon)].filter(Boolean).join(' · ')+'</small></div><button class="weg" aria-label="Personeelscontact verwijderen" data-staf="'+s.id+'">×</button></div>').join(''):'<div class="leeg">Nog geen personeel.</div>')+'</div>'
+    +'<div class="rij"><input class="veld" id="sN" aria-label="Naam" placeholder="naam"><input class="veld" id="sR" aria-label="Rol" placeholder="rol"><input class="veld" id="sT" aria-label="Telefoon" placeholder="telefoon"></div><div class="ds-persoonlijk__bewaar"><button class="knop" id="sAdd" data-ds-actie="Personeelscontact bewaren">+ toevoegen</button></div></div>';
   // taken
   const opts='<option value="">iedereen</option>'+d.staf.map(s=>'<option value="'+s.id+'">'+esc(s.naam)+'</option>').join('');
-  h+='<div class="kaart"><h2>Taken <small class="s-bro4np">('+d.openTaken+' open)</small></h2><div id="taken">'+(d.taken.length?d.taken.map(t=>'<div class="item'+(t.klaar?' klaar':'')+'"><input type="checkbox" class="vink" data-taak="'+t.id+'"'+(t.klaar?' checked':'')+'><div class="b"><b>'+esc(t.wat)+'</b> <small>'+[t.voorNaam,t.dag?dt(t.dag):''].filter(Boolean).join(' · ')+'</small></div><button class="weg" data-taakweg="'+t.id+'">×</button></div>').join(''):'<div class="leeg">Geen taken.</div>')+'</div>'
-    +'<div class="rij"><input class="veld" id="tW" placeholder="wat moet er gebeuren"><select class="veld" id="tV">'+opts+'</select><input class="veld" id="tD" type="date"></div><div class="h-mt50"><button class="knop" id="tAdd">+ taak</button></div></div>';
+  h+='<div class="kaart"><h2>Taken <small class="ds-maison__aantal">('+d.openTaken+' open)</small></h2><div id="taken">'+(d.taken.length?d.taken.map(t=>'<div class="item'+(t.klaar?' klaar':'')+'"><input type="checkbox" class="vink" aria-label="Taak afgerond" data-taak="'+t.id+'"'+(t.klaar?' checked':'')+'><div class="b"><b>'+esc(t.wat)+'</b> <small>'+[esc(t.voorNaam),t.dag?dt(t.dag):''].filter(Boolean).join(' · ')+'</small></div><button class="weg" aria-label="Taak verwijderen" data-taakweg="'+t.id+'">×</button></div>').join(''):'<div class="leeg">Geen taken.</div>')+'</div>'
+    +'<div class="rij"><input class="veld" id="tW" aria-label="Taak" placeholder="wat moet er gebeuren"><select class="veld" id="tV" aria-label="Voor wie">'+opts+'</select><input class="veld" id="tD" aria-label="Datum" type="date"></div><div class="ds-persoonlijk__bewaar"><button class="knop" id="tAdd" data-ds-actie="Huishoudelijke taak bewaren">+ taak</button></div></div>';
   // logboek
-  h+='<div class="kaart"><h2>Logboek</h2><div class="rij h-mt0"><input class="veld" id="lT" placeholder="Wat speelt er in en om huis?"><button class="knop" id="lAdd">Noteren</button></div><div class="h-mt60" id="log">'+(d.logboek.length?d.logboek.map(l=>'<div class="item"><div class="b">'+esc(l.tekst)+'</div><button class="weg" data-logweg="'+l.id+'">×</button></div>').join(''):'<div class="leeg">Nog niets genoteerd.</div>')+'</div></div>';
+  h+='<div class="kaart"><h2>Logboek</h2><div class="rij"><input class="veld" id="lT" aria-label="Logboeknotitie" placeholder="Wat speelt er in en om huis?"><button class="knop" id="lAdd" data-ds-actie="Logboeknotitie bewaren">Noteren</button></div><div class="ds-maison__log" id="log">'+(d.logboek.length?d.logboek.map(l=>'<div class="item"><div class="b">'+esc(l.tekst)+'</div><button class="weg" aria-label="Logboeknotitie verwijderen" data-logweg="'+l.id+'">×</button></div>').join(''):'<div class="leeg">Nog niets genoteerd.</div>')+'</div></div>';
   h+=AIBOX('Bijv. hoe plan ik de week voor de staf?');
   $('#main').innerHTML=h;
   bindAi('maison');

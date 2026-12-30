@@ -20,7 +20,7 @@ const pw = laadPlaywright();
 
 const ROUTES = [
   {
-    naam: 'LivingOS Vandaag', pad: '/apps/rtg.html', wereld: 'living',
+    naam: 'LivingOS Vandaag', pad: '/apps/rtg.html', wereld: 'living', ds: true,
     context: ['living-bank', 'living-top'],
     oud: [
       '.os-switcher', '.schil > .bank', '.schil > .topbar',
@@ -28,7 +28,7 @@ const ROUTES = [
     ]
   },
   {
-    naam: 'WorkOS Vandaag', pad: '/apps/kantoor.html', wereld: 'work',
+    naam: 'WorkOS Vandaag', pad: '/apps/kantoor.html', wereld: 'work', ds: true,
     context: ['wereldtabs'],
     oud: [
       'body > .wereldtabs', 'body > .wereldapps', 'body > .rtgdeel-balk',

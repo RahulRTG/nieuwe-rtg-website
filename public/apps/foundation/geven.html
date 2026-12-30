@@ -1,88 +1,32 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0C0C0B">
 <title>Geven aan de RTFoundation</title>
 <link rel="icon" href="/icons/foundation.svg">
-<link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<link href="premium.css" rel="stylesheet">
-<style>
-  :root{--bg:var(--rtg-bg);--card:var(--rtg-card);--line:var(--rtg-line);--txt:var(--rtg-txt);--muted:var(--rtg-muted);--soft:var(--rtg-soft);--burgundy:#A6002F;}
-  *{margin:0;padding:0;box-sizing:border-box;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;padding-bottom:3rem;}
-  h1,h2{font-family:'Bodoni Moda',serif;font-weight:500;}
-  main{padding:1rem;max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:1.1rem;}
-  .gkaart{background:var(--card);border:1px solid var(--line);padding:.95rem 1rem;}
-  .gsec{font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--rtg-goud,#C9A24B);margin-bottom:.6rem;}
-  .gknop{background:transparent;color:var(--txt);border:1px solid var(--line);padding:.6rem 1rem;font:inherit;font-weight:500;font-size:.88rem;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;text-decoration:none;}
-  .gknop.vol{background:var(--burgundy);color:#fff;border-color:var(--burgundy);font-weight:600;}
-  .gknop[disabled]{opacity:.55;cursor:not-allowed;}
-  .gveld{flex:1;min-width:8rem;background:var(--bg);border:1px solid var(--line);color:var(--txt);font:inherit;font-size:.95rem;padding:.6rem .7rem;min-height:44px;}
-  select.gveld{min-width:11rem;}
-  .rij{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;}
-  .uitleg{font-size:.86rem;color:var(--muted);line-height:1.65;}
-  .melder{font-size:.9rem;padding:.65rem .8rem;border:1px solid #5C1B2C;color:var(--txt);}
-  .melder.goed{border-color:#2F5E42;}
-  .ruimte{margin-top:.7rem;}
-  /* !important, en dat is hier geen luiheid. shared/rtg-ui.css zet
-     `body.rtg-stijl .rij{display:flex}` -- twee klassen en een element, dus
-     zwaarder dan deze ene klasse. Zonder dit bleef elk verborgen blok dat OOK
-     een .rij is gewoon staan: op dit scherm het projectveld, op
-     klimaatfonds.html het aliasveld. Een verbergklasse die soms niet verbergt,
-     is erger dan geen verbergklasse. */
-  .verborgen{display:none!important;}
 
-  .onthaal{position:relative;overflow:hidden;padding:2rem 2rem 1.8rem;
-    background:linear-gradient(155deg,#1B1817 0%,#151312 54%,#0C0C0B 100%);color:#F4F0E9;border:1px solid var(--line);}
-  .onthaal::before{content:"";position:absolute;inset:0;opacity:.22;pointer-events:none;
-    background:repeating-linear-gradient(112deg,rgba(201,162,75,.07) 0 2px,transparent 2px 28px);}
-  .onthaal > *{position:relative;}
-  .onthaal .ey{font-size:.66rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--rtg-goud,#C9A24B);margin-bottom:.6rem;}
-  #gkop{font-size:clamp(1.7rem,4vw,2.4rem);line-height:1.14;font-family:'Bodoni Moda',Georgia,serif!important;font-weight:400!important;text-transform:none!important;}
-  .onthaal p{font-size:.98rem;line-height:1.6;max-width:46ch;margin-top:.9rem;color:#F4F0E9;}
-
-  .bedragen{display:flex;gap:.5rem;flex-wrap:wrap;}
-  .bedragen button{min-width:5rem;}
-  .bedragen button[aria-pressed="true"]{border-color:var(--rtg-goud,#C9A24B);box-shadow:inset 0 -3px 0 var(--rtg-goud,#C9A24B);}
-  .vraag{display:flex;gap:.6rem;align-items:flex-start;padding:.7rem 0;border-top:1px solid var(--line);}
-  .vraag input[type=checkbox]{width:22px;height:22px;flex-shrink:0;margin-top:.15rem;accent-color:var(--burgundy);}
-  .vraag label{font-size:.9rem;line-height:1.55;}
-  .vraag .bij{display:block;font-size:.78rem;color:var(--muted);margin-top:.2rem;}
-
-  /* Het voornemen: de gevolgen, vóór de bevestiging. Elke regel komt van de
-     server -- dit scherm schrijft er geen zin bij. */
-  .gevolg{border-top:1px solid var(--line);padding:.7rem 0;font-size:.92rem;line-height:1.6;}
-  .gevolg:first-child{border-top:none;}
-  .bedrag{font-family:'Bodoni Moda',serif;font-size:2rem;}
-  .kosten{font-size:.82rem;color:var(--muted);margin-top:.3rem;}
-
-  @media (max-width:760px){ .onthaal{padding:1.4rem 1.1rem 1.2rem;} .gknop{width:100%;} .bedragen button{flex:1;} }
-</style>
-<link href="/shared/rtg-worlds-2026.css" rel="stylesheet">
 <script src="/shared/id.js"></script>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
-<main id="main">
+<body class="ds-scherm ds-foundation ds-foundation-afwerking ds-foundation-contacten ds-foundation-buurt ds-foundation-informatie ds-foundation-bijdragen" data-ds-schermtype="taak" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-skip" href="#main">Naar de inhoud</a>
+<main id="main" class="ds-foundation-inhoud">
 
   <section class="onthaal" aria-labelledby="gkop">
     <div class="ey">FoundationOS · Geven</div>
-    <h1 id="gkop">Geven aan de<br>RTFoundation.</h1>
+    <h1 id="gkop" class="ds-titel ds-titel--scherm">Geven aan de<br>RTFoundation.</h1>
     <p id="onthaalzin">Wat je geeft, gaat naar het werk van de stichting in de steden. Je ziet eerst wat
       er gebeurt, en pas daarna bevestig je.</p>
   </section>
 
   <div id="poort" class="gkaart verborgen">
-    <div class="gsec">Even inloggen</div>
+    <div class="gsec" role="heading" aria-level="2">Even inloggen</div>
     <div class="uitleg">Geven werkt op je eigen RTG-account: het bedrag gaat van je wallet, en je gift
       komt op je eigen naam in het donateursportaal te staan.</div>
     <div class="rij ruimte"><a class="gknop vol" href="/apps/app.html">Naar het inlogscherm</a></div>
@@ -92,14 +36,15 @@
        dicht, dan zegt de server met een zin waarom; die zin komt hier te staan.
        Zie GIFT.md par. 4. -->
   <div id="dicht" class="gkaart verborgen">
-    <div class="gsec">Geven kan hier nog niet</div>
+    <div class="gsec" role="heading" aria-level="2">Geven kan hier nog niet</div>
     <div class="uitleg" id="dichtzin"></div>
     <div class="rij ruimte"><a class="gknop" href="os-donateur.html">Ik heb al gegeven en zoek mijn overzicht</a></div>
   </div>
 
   <div id="app" class="verborgen">
     <div class="gkaart">
-      <div class="gsec">Wat wil je geven?</div>
+      <div class="gsec" role="heading" aria-level="2">Wat wil je geven?</div>
+      <button type="button" id="bereid" data-ds-actie="Gift voorbereiden">Gift voorbereiden</button>
       <div class="bedragen" id="bedragen">
         <button type="button" class="gknop" data-bedrag="10" aria-pressed="false">€ 10</button>
         <button type="button" class="gknop" data-bedrag="25" aria-pressed="false">€ 25</button>
@@ -128,14 +73,14 @@
       <div class="rij ruimte">
         <button class="gknop vol" id="reken">Laat zien wat er gebeurt</button>
       </div>
-      <div id="melding"></div>
+      <div id="melding" role="status" aria-live="polite"></div>
     </div>
 
     <!-- Het voornemen. Bevestigen kan pas nadat dit er heeft gestaan: GRAMMATICA.md
          vraagt bij een plechtige handeling dat een mens hem afmaakt, en dan hoort
          hij te weten waar hij ja op zegt. -->
     <div class="gkaart verborgen" id="voornemen">
-      <div class="gsec">Dit gebeurt er</div>
+      <div class="gsec" role="heading" aria-level="2">Dit gebeurt er</div>
       <div class="bedrag" id="vBedrag"></div>
       <div class="kosten" id="vKosten"></div>
       <div id="vGevolgen"></div>
@@ -150,7 +95,7 @@
          een periodieke gift is namelijk een AFSPRAAK en niet een bedrag, dus hij
          hoort niet in het formulier hierboven maar hier. -->
     <div class="gkaart verborgen" id="planKaart">
-      <div class="gsec">Meerjarig geven</div>
+      <div class="gsec" role="heading" aria-level="2">Meerjarig geven</div>
       <div class="uitleg">Een periodieke gift is een afspraak voor meerdere jaren, vastgelegd in een
         overeenkomst. Er wordt niets automatisch afgeschreven: je bevestigt elke termijn zelf.</div>
       <div class="rij ruimte">
@@ -163,7 +108,7 @@
     </div>
 
     <div class="gkaart">
-    <div class="gsec">Liever iets kopen?</div>
+    <div class="gsec" role="heading" aria-level="2">Liever iets kopen?</div>
     <div class="uitleg">De stichting heeft ook een winkel. Let op het verschil: bij een aankoop
       staat er iets tegenover, dus dat is <b>geen</b> aftrekbare gift en er komt geen giftbewijs bij.
       De opbrengst gaat wel naar hetzelfde werk.</div>
@@ -171,7 +116,7 @@
   </div>
 
   <div class="gkaart verborgen" id="klaar">
-      <div class="gsec">Gelukt</div>
+      <div class="gsec" role="heading" aria-level="2">Gelukt</div>
       <div id="klaarIn"></div>
       <div class="rij ruimte">
         <a class="gknop" href="os-donateur.html">Naar mijn overzicht</a>
@@ -246,6 +191,8 @@ const api = (pad, body) => fetch(pad, {
   if (!r.ok || d.error) { const e = new Error(d.error || 'Er ging iets mis.'); e.data = d; throw e; }
   return d;
 });
+
+$('#bereid').addEventListener('click', () => $('#euro').focus());
 
 const VORMNAAM = { eenmalig: 'Eenmalig', geoormerkt: 'Voor een project', periodiek: 'Periodiek' };
 let STAND = null;
@@ -501,7 +448,7 @@ start();
 <script src="/shared/bediening.js" defer></script>
 <script src="/shared/randen.js" defer></script>
 <script src="/shared/volscherm.js" defer></script>
-<script src="/shared/levendekleur.js" defer></script>
+
 <script src="/shared/cookie.js" defer></script>
 <script src="/shared/sneltoets.js" defer></script>
 <script src="/shared/ios.js" defer></script>

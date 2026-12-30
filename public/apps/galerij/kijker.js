@@ -15,19 +15,25 @@
     var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(op || ''));
     return m ? +m[3] + ' ' + MAANDEN[+m[2] - 1] + ' ' + m[1] : '';
   }
+  function zetKijkerBeeld(src, alt) {
+    var beeld = document.createElement('img');
+    beeld.src = src;
+    beeld.id = 'kkBeeld'; beeld.alt = alt;
+    $('#kkBeeld').replaceWith(beeld);
+  }
   function toon() {
     var b = huidig();
     if (!b) return dicht();
     var img = $('#kkBeeld');
     img.alt = b.naam || (b.uit === 'De Salon' ? 'Beeld uit De Salon' : 'Beeld');
-    if (b.src) img.src = b.src;
+    if (b.src) zetKijkerBeeld(b.src, img.alt);
     else {
       var klaar = G().thumbData(b.id);
-      if (klaar) img.src = klaar;
+      if (klaar) zetKijkerBeeld(klaar, img.alt);
       else {
         img.removeAttribute('src');
         G().api('bestanden/haal', { id: b.id }).then(function (r) {
-          if (!r.body.error && huidig() === b) img.src = r.body.dataUrl;
+          if (!r.body.error && huidig() === b) zetKijkerBeeld(r.body.dataUrl, img.alt);
         });
       }
     }

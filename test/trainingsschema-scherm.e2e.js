@@ -18,6 +18,7 @@ const path = require('path');
 const pw = laadPlaywright();
 
 async function openDeel(page, naam) {
+  if (await page.locator('html[data-ds]').count()) { await require('./lib/persoonlijk-ds').openActie(page, naam); return; }
   const knop = page.locator('.rtgdeel-balk button', { hasText: naam });
   if (await knop.count()) {
     await knop.click();

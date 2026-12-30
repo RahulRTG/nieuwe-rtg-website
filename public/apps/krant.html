@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl" data-rtg-thema="bordeaux">
+<html lang="nl" data-ds="1" data-rtg-thema="bordeaux">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -10,94 +10,19 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RTG Krant">
 <link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/webblok.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  :root{ --bg:var(--rtg-bg); --card:var(--rtg-card); --line:var(--rtg-line); --txt:var(--rtg-txt); --muted:var(--rtg-muted); --soft:var(--rtg-soft); --gold:#A98F1C; }
-  *{margin:0;padding:0;box-sizing:border-box;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;}
-  h1,h2,h3{font-family:'Bodoni Moda',serif;font-weight:500;}
-  header{position:sticky;top:0;z-index:10;background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 90%,transparent));backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:.5rem;padding:calc(env(safe-area-inset-top) + .55rem) .9rem .55rem;}
-  .nav{width:34px;height:34px;border-radius:0;border:1px solid var(--line);background:var(--card);color:var(--txt);cursor:pointer;display:grid;place-items:center;font-size:1rem;flex:0 0 auto;}
-  .nav:hover{border-color:var(--gold);}
-  .titel{flex:1;font-family:'Bodoni Moda',serif;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .ey{font-size:.56rem;letter-spacing:.26em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));}
-  main{min-height:calc(100dvh - 56px);}
-  .feed{max-width:900px;margin:0 auto;padding:1.6rem 1.1rem 4rem;}
-  .rubriek-lint{display:flex;gap:.4rem;flex-wrap:wrap;margin:0 0 1.2rem;}
-  .chip{font:inherit;font-size:.76rem;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:0;padding:.3rem .8rem;cursor:pointer;}
-  .chip.aan{border-color:var(--acc,var(--gold));color:var(--txt);}
-  .lead{display:grid;grid-template-columns:1.3fr 1fr;gap:1.2rem;border-bottom:1px solid var(--line);padding-bottom:1.4rem;margin-bottom:1.4rem;cursor:pointer;}
-  .lead .beeld{aspect-ratio:16/10;border-radius:0;overflow:hidden;background:var(--card);}
-  .lead .beeld img{width:100%;height:100%;object-fit:cover;display:block;}
-  .lead h2{font-size:clamp(1.5rem,3vw,2.2rem);line-height:1.1;}
-  .lead .chapo{color:var(--muted);margin-top:.6rem;line-height:1.6;}
-  .lead .meta{color:var(--soft);font-size:.76rem;margin-top:.6rem;letter-spacing:.04em;text-transform:uppercase;}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1.2rem;}
-  .kaart{cursor:pointer;border-top:2px solid var(--acc,var(--gold));padding-top:.7rem;}
-  .kaart .rub{color:var(--acc,var(--gold));font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;}
-  .kaart h3{font-size:1.1rem;line-height:1.15;margin:.25rem 0;}
-  .kaart .chapo{color:var(--muted);font-size:.86rem;line-height:1.5;}
-  .kaart .meta{color:var(--soft);font-size:.72rem;margin-top:.4rem;}
-  .leeg{text-align:center;color:var(--soft);padding:3rem 1rem;}
-  /* een artikel lezen */
-  .lezen{max-width:720px;margin:0 auto;padding:2rem 1.1rem 4rem;}
-  .lezen .rub{color:var(--acc,var(--gold));font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;}
-  .lezen h1{font-size:clamp(1.8rem,4vw,3rem);line-height:1.08;margin:.3rem 0 .5rem;}
-  .lezen .chapo{color:var(--muted);font-size:1.1rem;line-height:1.6;}
-  .lezen .meta{color:var(--soft);font-size:.8rem;margin:.7rem 0 1.2rem;border-bottom:1px solid var(--line);padding-bottom:1rem;}
-  .lezen .beeld{border-radius:0;overflow:hidden;margin-bottom:1.3rem;} .lezen .beeld img{width:100%;display:block;}
-  .lezen .inhoud p{line-height:1.8;margin-bottom:1.1rem;font-size:1.05rem;color:var(--txt);}
-  .lezen summary{min-height:30px;padding:.4rem 0;cursor:pointer;}
-  /* de gids van kranten */
-  .gids{max-width:900px;margin:0 auto;padding:2.2rem 1.1rem 4rem;}
-  .gids h1{font-size:clamp(1.8rem,5vw,2.8rem);text-align:center;}
-  .gids .lead2{text-align:center;color:var(--muted);max-width:48ch;margin:.4rem auto 1.8rem;line-height:1.6;}
-  .krantkaart{display:block;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:0;padding:1rem;cursor:pointer;color:var(--txt);border-left:3px solid var(--gold);}
-  .krantkaart:hover{border-color:var(--gold);}
-  .krantkaart .nm{font-family:'Bodoni Moda',serif;font-size:1.2rem;}
-  .krantkaart .po{color:var(--muted);font-size:.84rem;margin-top:.15rem;}
-  .krantkaart .mt{color:var(--soft);font-size:.72rem;margin-top:.5rem;}
-</style>
-<link href="/shared/ios.css" rel="stylesheet">
-<link href="/shared/rtg-worlds-2026.css" rel="stylesheet">
 <script src="/apps/redactie/publicatie.js"></script>
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-19h0v7y:not(#_#_#_){border:0;padding:0}
-.s-1ujuoye:not(#_#_#_){flex:1;min-width:0}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
-<div class="os-switcher" role="navigation" aria-label="De vier RTG-werelden">
-  <a class="os-switcher__brand" href="/apps/app.html"><b>RTG</b><span>Vier werelden &middot; één kern</span></a>
-  <div class="os-switcher__links">
-    <a href="/apps/rtg.html" aria-current="page"><span>01</span>LivingOS</a>
-    <a href="/apps/kantoor.html"><span>02</span>WorkOS</a>
-    <a href="/apps/reizen.html"><span>03</span>TravelOS</a>
-    <a href="/apps/foundation/os-publiek.html"><span>04</span>FoundationOS</a>
-  </div>
-  <span class="os-switcher__state">Kern verbonden</span>
-</div>
-<header>
+<body class="ds-scherm ds-krant" data-ds-schermtype="collectie" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
+<header class="krantkop">
   <button class="nav" id="terug" title="Terug" aria-label="Terug">‹</button>
-  <div class="s-1ujuoye"><div class="ey">RTG Krant</div><div class="titel" id="kop">Nieuws</div></div>
+  <div class="krantnaam"><div class="ey">RTG Krant</div><div class="titel" id="kop">Nieuws</div></div>
+<button class="nav" id="gidsKnop" data-ds-actie="Bekijk de krantengids">Kranten</button>
 </header>
-<main id="hoofd"></main>
+<main id="hoofd" tabindex="-1"></main>
 <!-- uitvoer.js zonder defer en voor het eigen script: dat meldt hieronder zijn eigen model aan -->
 <script src="/shared/accountdeur.js"></script>
 <script src="/shared/uitvoer.js"></script>
@@ -125,6 +50,7 @@ if (window.RTGUitvoer) RTGUitvoer.bron(function(){
   return null;
 });
 
+$('#gidsKnop').addEventListener('click',()=>{ ZAAK=''; gids(); });
 $('#terug').addEventListener('click',()=>{ if(location.hash){ location.hash=''; } if(document.body.dataset.view==='artikel'){ toonKrant(); } else { ZAAK=''; gids(); } });
 
 /* ---- versie voor de site-blokken (zelfde als de browser) ---- */
@@ -132,7 +58,7 @@ function versieNu(){ const w=Math.min(window.innerWidth,1080); return w<=640?'te
 function toonBlok(b,v){ if(v==='desktop')return b; const o=b.varianten&&b.varianten[v]; return o?Object.assign({},b,o):b; }
 function ordenSite(site,v){ const vs=site.volgorde&&site.volgorde[v]; if(v!=='desktop'&&vs&&vs.length){const m={};(site.blokken||[]).forEach(b=>m[b.id]=b);const u=[];vs.forEach(id=>{if(m[id]){u.push(m[id]);delete m[id];}});(site.blokken||[]).forEach(b=>{if(m[b.id])u.push(b);});return u;} return (site.blokken||[]).slice(); }
 function tk(el,v){el.textContent=v||'';return el;}
-function blokEl(b,v){ const T=toonBlok(b,v),s=document.createElement('section');s.className='wb-blok';const t=b.type;
+function blokEl(b,v){ const T=toonBlok(b,v),s=document.createElement('section');s.className='wb-blok ds-webblok__blok';const t=b.type;
   if(t==='hero'){s.classList.add('b-hero');s.appendChild(tk(document.createElement('h1'),T.kop));const p=document.createElement('div');p.className='sub';tk(p,T.sub);s.appendChild(p);if(T.knop){const a=document.createElement('span');a.className='b-knop';tk(a,T.knop);s.appendChild(a);}}
   else if(t==='kop'){s.classList.add('b-kop');s.appendChild(tk(document.createElement('h2'),T.tekst));}
   else if(t==='tekst'){s.classList.add('b-tekst');const d=document.createElement('div');tk(d,T.tekst);s.appendChild(d);}
@@ -141,7 +67,7 @@ function blokEl(b,v){ const T=toonBlok(b,v),s=document.createElement('section');
   else if(t==='kolommen'){s.classList.add('b-kol');[['lk','lt'],['rk','rt']].forEach(pr=>{const c=document.createElement('div');c.appendChild(tk(document.createElement('h3'),T[pr[0]]));const q=document.createElement('div');q.className='kt';tk(q,T[pr[1]]);c.appendChild(q);s.appendChild(c);});}
   else if(t==='galerij'){s.classList.add('b-gal');(b.beelden||[]).forEach(src=>{const im=document.createElement('img');im.src=src;im.alt='';s.appendChild(im);});}
   else if(t==='citaat'){s.classList.add('b-citaat');const q=document.createElement('div');q.className='q';tk(q,T.tekst);s.appendChild(q);const br=document.createElement('div');br.className='bron';tk(br,T.bron);s.appendChild(br);}
-  else if(t==='ruimte'){s.style.height=(b.hoogte||40)+'px';}
+  else if(t==='ruimte'){s.style.blockSize=(b.hoogte||40)+'px';}
   else if(t==='voettekst'){s.classList.add('b-voet');tk(s,T.tekst);}
   return s; }
 let _doek=null;
@@ -152,53 +78,59 @@ window.addEventListener('resize',()=>{ clearTimeout(window._t); window._t=setTim
 async function toonKrant(){
   document.body.dataset.view='krant';
   if(!KRANT){ try{ KRANT=await api('/api/krant/open',{code:ZAAK}); }catch(e){ $('#hoofd').innerHTML='<div class="leeg">'+esc(e.message)+'</div>'; return; } }
+  history.replaceState(null,'','?zaak='+encodeURIComponent(ZAAK));
   const acc=KRANT.huisstijl.accent||'#7F1634';
-  document.documentElement.style.setProperty('--acc',acc);
+
   $('#kop').textContent=KRANT.huisstijl.naam;
   const h=$('#hoofd'); h.innerHTML='';
   // kop-site in eigen huisstijl (als er blokken zijn)
   if((KRANT.site&&(KRANT.site.blokken||[]).length)){
-    const wrap=document.createElement('div'); const doek=document.createElement('div'); doek.className='doek'; doek.dataset.thema=KRANT.huisstijl.thema||'donker'; doek.dataset.ver=''; doek.style.setProperty('--acc',acc);
+    const wrap=document.createElement('div'); const doek=document.createElement('div'); doek.className='doek ds-webblok'; doek.dataset.thema=KRANT.huisstijl.thema||'donker'; doek.dataset.ver=''; doek.style.setProperty('--ds-webblok-accent',acc);
     wrap.appendChild(doek); h.appendChild(wrap); _doek=doek; schilderSite();
   } else { _doek=null; }
-  const feed=document.createElement('div'); feed.className='feed'; feed.style.setProperty('--acc',acc); h.appendChild(feed);
+  const feed=document.createElement('div'); feed.className='feed'; feed.style.setProperty('--ds-krant-accent',acc); h.appendChild(feed);
   // rubriek-lint
   const rubs=['alle'].concat(KRANT.rubrieken||[]);
   const lint=document.createElement('div'); lint.className='rubriek-lint';
-  rubs.forEach(r=>{ const c=document.createElement('button'); c.className='chip'+(r===RUBRIEK?' aan':''); c.textContent=r==='alle'?'Alles':r; c.addEventListener('click',()=>{RUBRIEK=r;toonKrant();}); lint.appendChild(c); });
+  rubs.forEach(r=>{ const c=document.createElement('button'); c.className='chip'+(r===RUBRIEK?' aan':''); c.textContent=r==='alle'?'Alles':r; c.setAttribute('aria-pressed',String(r===RUBRIEK)); c.addEventListener('click',()=>{RUBRIEK=r;toonKrant();}); lint.appendChild(c); });
   feed.appendChild(lint);
   let arts=(KRANT.artikelen||[]); if(RUBRIEK!=='alle') arts=arts.filter(a=>a.rubriek===RUBRIEK);
   if(!arts.length){ const l=document.createElement('div'); l.className='leeg'; l.textContent='Nog geen artikelen in deze rubriek.'; feed.appendChild(l); return; }
   // lead + grid
   const lead=arts[0];
-  const le=document.createElement('div'); le.className='lead'; le.addEventListener('click',()=>lees(lead.id));
+  const le=document.createElement('div'); le.className='lead'; le.tabIndex=0; le.setAttribute('role','button'); le.setAttribute('aria-label',lead.titel); le.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault();lees(lead.id);} }); le.addEventListener('click',()=>lees(lead.id));
   le.innerHTML=(lead.beeld?'<div class="beeld"><img src="'+esc(lead.beeld)+'" alt=""></div>':'<div></div>')+
-    '<div><div class="kaart s-19h0v7y"><div class="rub" style="color:'+esc(acc)+';">'+esc(lead.rubriek)+'</div></div><h2>'+esc(lead.titel)+'</h2><div class="chapo">'+esc(lead.chapo||'')+'</div><div class="meta">'+esc(lead.auteur||'Redactie')+' · '+(lead.gelezen||0)+' gelezen</div></div>';
+    '<div><div class="krantlabel"><div class="rub">'+esc(lead.rubriek)+'</div></div><h2>'+esc(lead.titel)+'</h2><div class="chapo">'+esc(lead.chapo||'')+'</div><div class="meta">'+esc(lead.auteur||'Redactie')+' · '+(lead.gelezen||0)+' gelezen</div></div>';
   feed.appendChild(le);
   const grid=document.createElement('div'); grid.className='grid';
-  arts.slice(1).forEach(a=>{ const k=document.createElement('div'); k.className='kaart'; k.addEventListener('click',()=>lees(a.id));
+  arts.slice(1).forEach(a=>{ const k=document.createElement('div'); k.className='kaart'; k.tabIndex=0; k.setAttribute('role','button'); k.setAttribute('aria-label',a.titel); k.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault();lees(a.id);} }); k.addEventListener('click',()=>lees(a.id));
     k.innerHTML='<div class="rub">'+esc(a.rubriek)+'</div><h3>'+esc(a.titel)+'</h3><div class="chapo">'+esc(a.chapo||'')+'</div><div class="meta">'+esc(a.auteur||'Redactie')+'</div>'; grid.appendChild(k); });
   feed.appendChild(grid);
 }
 async function lees(id){
+  $('#hoofd').innerHTML='<div class="leeg" role="status">Artikel laden…</div>';
   try{ const d=await api('/api/krant/artikel',{code:ZAAK,id}); const a=d.artikel; document.body.dataset.view='artikel';
-    document.documentElement.style.setProperty('--acc',a.accent||'#7F1634');
-    $('#kop').textContent=a.naam;
+
+    history.replaceState(null,'','?zaak='+encodeURIComponent(ZAAK)+'#'+encodeURIComponent(id));
+    _doek=null; $('#kop').textContent=a.naam;
     const paras=String(a.inhoud||'').split(/\n{2,}|\n/).filter(x=>x.trim()).map(p=>'<p>'+esc(p)+'</p>').join('')||'<p class="chapo">'+esc(a.chapo||'')+'</p>';
-    $('#hoofd').innerHTML='<article class="lezen"><div class="rub" style="color:'+esc(a.accent||'#7F1634')+';">'+esc(a.rubriek)+'</div><h1>'+esc(a.titel)+'</h1>'+
+    $('#hoofd').innerHTML='<article class="lezen"><div class="rub">'+esc(a.rubriek)+'</div><h1>'+esc(a.titel)+'</h1>'+
       (a.chapo?'<div class="chapo">'+esc(a.chapo)+'</div>':'')+'<div class="meta">'+esc(a.naam)+' · '+esc(a.auteur||'Redactie')+'</div>'+
       (a.beeld?'<div class="beeld"><img src="'+esc(a.beeld)+'" alt=""></div>':'')+'<div class="inhoud">'+paras+'</div>'+window.RTGPublicatieInfo(a,esc)+'</article>';
-    window.scrollTo(0,0);
-  }catch(e){ alert(e.message); }
+    $('#hoofd').focus({preventScroll:true}); window.scrollTo(0,0);
+  }catch(e){ $('#hoofd').innerHTML='<div class="leeg" role="status">'+esc(e.message)+'</div>'; }
 }
 
 /* ---- de gids van RTG-kranten ---- */
 async function gids(){
+  KRANT=null; GIDS=[]; _doek=null; ZAAK=''; history.replaceState(null,'',location.pathname);
   document.body.dataset.view='gids'; $('#kop').textContent='RTG Krant';
-  const h=$('#hoofd'); h.innerHTML='<div class="gids"><h1>RTG Krant</h1><p class="lead2">De kranten die nieuwsbedrijven binnen RTG uitgeven. Kies een titel om te lezen.</p><div class="grid" id="krantgrid"><div class="leeg">Laden…</div></div></div>';
+  const h=$('#hoofd');
+  await RTGAccountDeur.eis(h,{waarom:'De krant lees je met een RTG-account. Een gratis account is genoeg.'});
+  h.innerHTML='<div class="gids"><h1>RTG Krant</h1><p class="lead2">De kranten die nieuwsbedrijven binnen RTG uitgeven. Kies een titel om te lezen.</p><div class="grid" id="krantgrid"><div class="leeg">Laden…</div></div></div>';
   try{ const d=await api('/api/krant/gids'); GIDS=d.lijst||[]; const g=$('#krantgrid'); g.innerHTML='';
     if(!(d.lijst||[]).length){ g.innerHTML='<div class="leeg">Nog geen kranten online.</div>'; return; }
-    d.lijst.forEach(k=>{ const b=document.createElement('button'); b.className='krantkaart'; b.style.borderLeftColor=k.accent||'#7F1634';
+    d.lijst.forEach(k=>{ const b=document.createElement('button'); b.className='krantkaart'; b.style.setProperty('--ds-krant-accent',k.accent||'');
       b.innerHTML='<div class="nm">'+esc(k.naam)+'</div><div class="po">'+esc(k.payoff||'')+'</div><div class="mt">'+k.artikelen+' artikel'+(k.artikelen===1?'':'en')+'</div>';
       b.addEventListener('click',()=>{ ZAAK=k.code; KRANT=null; RUBRIEK='alle'; toonKrant(); }); g.appendChild(b);
     });

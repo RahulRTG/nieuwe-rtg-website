@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl" data-rtg-thema="bordeaux">
+<html lang="nl" data-ds="1" data-rtg-thema="bordeaux">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -7,109 +7,29 @@
 <title>RTG Uitgaan</title>
 <link rel="icon" href="/icons/partners.svg">
 <link href="/fonts/fonts.css" rel="stylesheet">
-  <link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/apps/rtg-onthul.css" rel="stylesheet">
-<script src="/apps/rtg-onthul.js" defer></script>
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  :root{
-    --bg:var(--rtg-bg); --card:var(--rtg-card); --card2:var(--rtg-card2); --line:var(--rtg-line);
-    --txt:var(--rtg-txt); --muted:var(--rtg-muted); --soft:var(--rtg-soft);
-    --burgundy:#C23A5E; --gold:#A98F1C; --green:#4C9A75;
-  }
-  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:3rem;}
-  h1,h2,h3{font-family:'Bodoni Moda',serif;font-weight:500;letter-spacing:-.01em;}
-  a{color:inherit;}
-  header{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 86%,transparent));backdrop-filter:blur(8px);padding:1rem 1.1rem .7rem;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:.8rem;}
-  header .ey{font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));}
-  header h1{font-size:1.4rem;margin-top:.05rem;}
-  .terug{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:0;padding:.4rem .7rem;font:inherit;font-size:.8rem;cursor:pointer;}
-  main{padding:1.1rem;max-width:900px;margin:0 auto;}
-  /* De soortenrij (Alles / Bars / Clubs / Beachclubs) is de eigen schakelaar
-     van deze app -- het filteren blijft van de pagina -- maar draagt de stijl
-     van het deelmenu (shared/deelmenu.js): geen pil met een randje, maar een
-     rustige balk met kleine kapitalen en een gouden streep onder de actieve.
-     De voorvoegsels zijn nodig omdat de gedeelde pilrij in rtg-ui.css anders
-     zwaarder weegt: die rij staat er als `body.rtg-stijl .chips > button` en
-     dat telt een klasse en een element MEER dan een kale `.chip`. Zonder de
-     `.chips >` ervoor stond deze regel er wel, maar deed hij niets -- gemeten
-     in de browser, niet gehoopt. */
-  body.rtg-stijl .chips{display:flex;gap:.15rem;overflow-x:auto;margin:.6rem 0 .2rem;padding:0 0 .1rem;
-    border-bottom:1px solid var(--line);scrollbar-width:none;}
-  body.rtg-stijl .chips::-webkit-scrollbar{display:none;}
-  body.rtg-stijl .chips > .chip{white-space:nowrap;background:none;border:0;border-bottom:2px solid transparent;
-    border-radius:0;margin-bottom:-1px;padding:.55rem .8rem .6rem;font-family:'Inter',system-ui,sans-serif;
-    font-size:.72rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
-    cursor:pointer;}
-  body.rtg-stijl .chips > .chip:hover{color:var(--txt);border-bottom-color:transparent;}
-  body.rtg-stijl .chips > .chip.aan{background:none;color:var(--txt);border-bottom-color:var(--gold);}
-  .lijst{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.9rem;margin-top:.6rem;}
-  .resto{background:var(--card);border:1px solid var(--line);border-radius:0;padding:1rem;cursor:pointer;transition:border-color .2s,transform .2s;display:flex;flex-direction:column;gap:.3rem;text-align:left;}
-  .resto:hover{border-color:var(--gold);transform:translateY(-2px);}
-  .resto h3{font-size:1.08rem;}
-  .resto .meta{font-size:.74rem;color:var(--soft);letter-spacing:.04em;text-transform:uppercase;}
-  .resto .tag{font-size:.84rem;color:var(--muted);line-height:1.5;}
-  .aantal{display:inline-block;margin-top:.2rem;font-size:.78rem;color:var(--rtg-leesgoud,var(--gold));}
-  .leeg{color:var(--muted);font-size:.9rem;padding:2rem 0;text-align:center;}
-  .blad{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;display:none;}
-  .blad.open{display:block;}
-  .blad-kop{position:sticky;top:0;background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 90%,transparent));backdrop-filter:blur(8px);padding:1rem 1.1rem .7rem;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:.8rem;}
-  .paneel{max-width:560px;margin:0 auto;padding:1.1rem;}
-  .step{display:flex;align-items:center;gap:.5rem;}
-  .step button{width:2rem;height:2rem;border-radius:0;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:1rem;cursor:pointer;}
-  .ev{border:1px solid var(--line);background:var(--card);border-radius:0;padding:.9rem 1rem;margin-bottom:.7rem;}
-  .ev h3{font-size:1.02rem;}
-  .ev .wanneer{font-size:.78rem;color:var(--soft);letter-spacing:.06em;text-transform:uppercase;margin:.15rem 0 .3rem;font-variant-numeric:tabular-nums;}
-  .ev .vrij{font-size:.78rem;color:var(--muted);}
-  .ev .vol{font-size:.78rem;color:var(--burgundy);}
-  .ev-rij{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-top:.6rem;flex-wrap:wrap;}
-  .knop{background:var(--gold);color:#000;border:none;border-radius:0;padding:.55rem .9rem;font:inherit;font-weight:600;font-size:.86rem;cursor:pointer;}
-  .knop:disabled{opacity:.4;cursor:not-allowed;}
-  .melding{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);background:#000;border:1px solid var(--gold);color:var(--txt);padding:.55rem .9rem;border-radius:0;font-size:.82rem;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90%;z-index:30;}
-  .inlog{max-width:420px;margin:4rem auto;text-align:center;padding:0 1.2rem;}
-  .inlog a{color:var(--rtg-leesgoud,var(--gold));border-bottom:1px solid var(--gold);}
-</style>
-<link href="/shared/dagkleur.css" rel="stylesheet">
+
+
+
+
+
 <script src="/shared/seizoen.js" defer></script>
-<link href="/shared/ios.css" rel="stylesheet">
-<link href="/shared/rtg-worlds-2026.css" rel="stylesheet">
-<link href="/shared/rtg-eten-uitgaan-2026.css" rel="stylesheet">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-14jo6ez:not(#_#_#_){font-family:'Bodoni Moda',serif}
-.s-16gpxl2:not(#_#_#_){color:var(--muted);margin-top:0.5rem;line-height:1.6}
-.s-1ik90f3:not(#_#_#_){font-family:'Bodoni Moda',serif;font-size:1.3rem}
-.s-nqf31i:not(#_#_#_){min-width:2rem;text-align:center}
-.s-z2auej:not(#_#_#_){font-size:.62rem;letter-spacing:.22em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold))}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
+
+
+
+
+
+
+
+
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 </head>
-<body data-rtg-context-bron="uitgaan" class="rtg-stijl rtg-night-flow rtg-night-evening" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
-<div class="os-switcher" role="navigation" aria-label="De vier RTG-werelden">
-  <a class="os-switcher__brand" href="/apps/app.html"><b>RTG</b><span>Vier werelden &middot; één kern</span></a>
-  <div class="os-switcher__links">
-    <a href="/apps/rtg.html" aria-current="page"><span>01</span>LivingOS</a>
-    <a href="/apps/kantoor.html"><span>02</span>WorkOS</a>
-    <a href="/apps/reizen.html"><span>03</span>TravelOS</a>
-    <a href="/apps/foundation/os-publiek.html"><span>04</span>FoundationOS</a>
-  </div>
-  <span class="os-switcher__state">Kern verbonden</span>
-</div>
-<header>
-  <a class="night-brand" href="/apps/rtg.html"><span>RTG</span><b>LivingOS</b><small>Eten · uitgaan · samen</small></a>
+<body data-rtg-context-bron="uitgaan" data-ds-schermtype="collectie" class="ds-scherm ds-uiteten rtg-night-flow rtg-night-evening" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
+<header class="uitetenkop">
+  <a class="night-brand" href="/apps/rtg.html"><span>RTG</span><b>LivingOS</b></a>
   <a class="terug" href="/apps/foodcourt.html">← Ontdekken</a>
 </header>
 <main id="main">
@@ -119,7 +39,7 @@
     <p>Uw tafels, tickets en gastenlijsten bij elkaar. Iedere aanbieder houdt zijn eigen bevestiging.</p>
   </section>
   <div id="mijnWrap"></div>
-  <section id="avondOntdek">
+  <section id="avondOntdek"><button class="terug" id="avondVervers" data-ds-actie="Lees mijn avond opnieuw">Opnieuw lezen</button>
     <h2 class="night-title">Nog iets toevoegen?</h2>
     <nav class="night-switch" aria-label="Kies wat u wilt ontdekken"><a href="/apps/foodcourt.html">Restaurants</a><a href="#ontdekken" aria-current="page">Bars en avonden</a></nav>
     <p class="meta">Bars, clubs en beachclubs met hun avonden. Uw codenaam is uw toegang aan de deur.</p>
@@ -128,10 +48,10 @@
   </section>
 </main>
 
-<section class="blad" id="blad" aria-label="Aanmelden">
+<section class="blad" id="blad" role="dialog" aria-modal="true" aria-label="Aanmelden">
   <div class="blad-kop">
     <button class="terug" id="bladTerug">← Uitgaan</button>
-    <div><div class="ey s-z2auej" id="bladMeta"></div><h1 id="bladNaam" class="s-1ik90f3"></h1></div>
+    <div><div class="ey dinner-ey" id="bladMeta"></div><h1 id="bladNaam" class="dinner-display"></h1></div>
   </div>
   <div class="paneel" id="events"></div>
 </section>
@@ -149,12 +69,13 @@ const api = (pad, body) => fetch(pad, {
 }).then(async r => { const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || 'Er ging iets mis.'); return d; });
 
 if (!TOKEN) {
-  $('#main').innerHTML = '<div class="inlog"><h2 class="s-14jo6ez">Log eerst in</h2>'+
-    '<p class="s-16gpxl2">Uitgaan regel je als lid. Open de app en log in met je RTG-account.</p>'+
-    '<p class="h-mt100"><a href="/apps/app.html">Naar de app →</a></p></div>';
-} else { laad(); }
+  $('#main').innerHTML = '<div class="inlog"><h2 class="dinner-display">Log eerst in</h2>'+
+    '<p class="dinner-uitleg">Uitgaan regel je als lid. Open de app en log in met je RTG-account.</p>'+
+    '<p><a href="/apps/app.html">Naar de app →</a></p></div>';
+} else { queueMicrotask(laad); }
 
 let ALLE = [], soort = '';
+$('#avondVervers')?.addEventListener('click',laad);
 const SOORTEN = [['','Alles'],['bar','Bars'],['club','Clubs'],['beachclub','Beachclubs']];
 
 /* Meenemen (shared/uitvoer.js): uit het eigen model, veld voor veld. Staat een
@@ -178,8 +99,9 @@ if (window.RTGUitvoer) RTGUitvoer.bron(() => {
   };
 });
 async function laad(){
+  ALLE=[]; ZAAK=null; $('#blad').classList.remove('open'); $('#lijst').textContent='Laden…'; $('#mijnWrap').textContent='Uw avond wordt gelezen…';
   let d;
-  try { d = await api('/api/uitgaan'); } catch(e){ $('#lijst').innerHTML = '<div class="leeg">'+esc(e.message)+'</div>'; return; }
+  try { d = await api('/api/uitgaan'); } catch(e){ $('#mijnWrap').textContent='Uw avond is niet bijgewerkt.'; $('#lijst').innerHTML = '<div class="leeg">'+esc(e.message)+'</div>'; return; }
   ALLE = d.zaken || [];
   $('#soorten').innerHTML = SOORTEN.map(([k,l]) => '<button class="chip'+(soort===k?' aan':'')+'" data-k="'+esc(k)+'">'+esc(l)+'</button>').join('');
   $('#soorten').querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => { soort = b.dataset.k; teken(); }));
@@ -197,11 +119,12 @@ async function laadMijn(){
     soort:r.soortLabel, titel:r.titel, aanbieder:r.aanbieder, datum:r.wanneer||'', tijd:'',
     status:r.status, pagina:r.pagina
   }))).sort((a,b) => (a.datum+' '+a.tijd).localeCompare(b.datum+' '+b.tijd));
+  const onvolledig = uitslagen.some(x => x.status === 'rejected');
   if (!momenten.length){
-    $('#mijnWrap').innerHTML = '<div class="leeg">Nog niets gepland. Kies hieronder een tafel of avond; alleen bevestigde gegevens verschijnen hier.</div>';
+    $('#mijnWrap').innerHTML = '<div class="leeg">'+(onvolledig ? 'Uw avond is momenteel niet volledig bereikbaar.' : 'Nog niets gepland. Kies hieronder een tafel of avond; alleen bevestigde gegevens verschijnen hier.')+'</div>';
     return;
   }
-  $('#mijnWrap').innerHTML = '<h2 class="night-title">Mijn avond</h2><div class="night-timeline">'+
+  $('#mijnWrap').innerHTML = (onvolledig ? '<p role="status">Een deel van uw avond is tijdelijk niet bereikbaar.</p>' : '')+'<h2 class="night-title">Mijn avond</h2><div class="night-timeline">'+
     momenten.map(a => '<div class="night-moment">'+
       '<span class="night-time">'+esc(a.tijd||a.datum||'Gepland')+'</span>'+
       '<span class="night-copy"><b>'+esc(a.titel)+'</b><small>'+esc(a.soort)+' · '+esc(a.aanbieder)+
@@ -215,6 +138,7 @@ async function laadMijn(){
   }));
 }
 function teken(){
+  $('#soorten').querySelectorAll('.chip').forEach(b=>{b.classList.toggle('aan',b.dataset.k===soort);b.setAttribute('aria-pressed',String(b.dataset.k===soort));});
   const lijst = ALLE.filter(z => !soort || z.soort === soort);
   $('#lijst').innerHTML = lijst.length ? lijst.map(z =>
     '<button class="resto" data-code="'+esc(z.code)+'">'+
@@ -233,7 +157,7 @@ function openZaak(code){
   $('#bladNaam').textContent = ZAAK.naam;
   $('#bladMeta').textContent = ZAAK.soortLabel;
   tekenEvents();
-  $('#blad').classList.add('open');
+  $('#blad').classList.add('open'); $('#bladTerug').focus();
 }
 function tekenEvents(){
   $('#events').innerHTML = ZAAK.events.map(e => {
@@ -244,7 +168,7 @@ function tekenEvents(){
       (e.vrij>0?'<div class="vrij">Nog '+e.vrij+' plekken vrij</div>':'<div class="vol">Vol</div>')+
       '<div class="ev-rij">'+
         '<div class="step"><button type="button" data-act="min" data-id="'+esc(e.id)+'">−</button>'+
-        '<span class="s-nqf31i">'+q+'</span>'+
+        '<span class="dinner-aantal">'+q+'</span>'+
         '<button type="button" data-act="plus" data-id="'+esc(e.id)+'">+</button></div>'+
         '<button class="knop" data-act="rsvp" data-id="'+esc(e.id)+'"'+(e.vrij>0?'':' disabled')+'>Aanmelden</button>'+
       '</div></div>';
@@ -256,33 +180,29 @@ function tekenEvents(){
     else if (b.dataset.act === 'rsvp'){ rsvp(id); }
   }));
 }
+let aanmeldBezig=false;
 async function rsvp(eventId){
+  if(aanmeldBezig)return; aanmeldBezig=true;
+  $('#events').querySelectorAll('button').forEach(b=>b.disabled=true);
   try {
     const r = await api('/api/event/rsvp', { supplierCode: ZAAK.code, eventId, qty: qty[eventId] || 2 });
     $('#blad').classList.remove('open');
     meld('Je staat op de gastenlijst. Nog ' + (r.spotsLeft!=null?r.spotsLeft:'') + ' plekken vrij.');
-  } catch(e){ meld(e.message); }
+    laad();
+  } catch(e){ meld(e.message); tekenEvents(); }
+  finally { aanmeldBezig=false; }
 }
-$('#bladTerug').addEventListener('click', () => $('#blad').classList.remove('open'));
+function sluitAvond(){ if(aanmeldBezig)return; $('#blad').classList.remove('open'); const b=ZAAK&&$('#lijst').querySelector('[data-code="'+ZAAK.code+'"]');if(b)b.focus(); }
+$('#bladTerug').addEventListener('click',sluitAvond);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')sluitAvond();});
 </script>
-<button class="rahulfab" id="rahulFab" type="button">Vraag Rahul</button>
+<button class="rahulfab" id="rahulFab" data-ds-actie="Open mijn vraag aan Rahul" type="button">Vraag Rahul</button>
 <section class="rahulsheet" id="rahulSheet" aria-label="Vraag Rahul" hidden>
   <div class="rahulkop"><b>Vraag het Rahul</b><button class="terug" id="rahulSluit" type="button" aria-label="Sluiten">✕</button></div>
   <div class="rahuluit" id="rahulUit" aria-live="polite"></div>
   <form class="rahulrij" id="rahulForm"><input id="rahulIn" placeholder="Bijv. boek Ibiza voor 2 personen" autocomplete="off" maxlength="300" aria-label="Vraag of opdracht"><button class="rahulgo" type="submit" aria-label="Versturen">→</button></form>
 </section>
-<style>
-.rahulfab{position:fixed;right:1rem;bottom:1rem;z-index:35;background:var(--gold);color:#000;border:none;border-radius:0;padding:.7rem 1.1rem;font-family:'Inter',system-ui,sans-serif;font-weight:600;font-size:.85rem;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.4);}
-.rahulsheet{position:fixed;right:1rem;bottom:1rem;z-index:36;width:min(360px,92vw);background:var(--card,#151312);border:1px solid var(--gold);border-radius:0;padding:.9rem;display:flex;flex-direction:column;gap:.6rem;box-shadow:0 10px 30px rgba(0,0,0,.5);}
-.rahulsheet[hidden]{display:none;}
-.rahulkop{display:flex;align-items:center;justify-content:space-between;}
-.rahulkop b{font-family:'Bodoni Moda',serif;font-weight:500;font-size:1rem;}
-.rahulkop .terug{padding:.2rem .55rem;}
-.rahuluit{font-size:.86rem;color:var(--muted,#bbb);line-height:1.55;max-height:40vh;overflow-y:auto;white-space:pre-wrap;}
-.rahulrij{display:flex;gap:.4rem;}
-.rahulrij input{flex:1;background:var(--bg,#0C0C0B);border:1px solid var(--line,#333);border-radius:0;color:var(--txt,#eee);font:inherit;font-size:.86rem;padding:.5rem .7rem;}
-.rahulgo{background:var(--gold);color:#000;border:none;border-radius:0;padding:.5rem .9rem;font-weight:700;cursor:pointer;}
-</style>
+
 <script>(function(){
   var tok=null; try{tok=localStorage.getItem('rtg_member_token');}catch(e){}
   var fab=document.getElementById('rahulFab'), sheet=document.getElementById('rahulSheet');

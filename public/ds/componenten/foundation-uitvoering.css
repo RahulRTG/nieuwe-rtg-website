@@ -1,0 +1,60 @@
+/* Foundation uitvoering en governance delen hun vormtaal, niet hun bevoegdheden. */
+@layer rtg.component {
+.ds-foundation-uitvoering{background:var(--ds-grond);color:var(--ds-inkt);font:1rem/1.6 var(--ds-letter-tekst);padding-block-end:calc(8rem + env(safe-area-inset-bottom));}
+.ds-foundation-uitvoering .ds-uitvoering-kop{display:flex;flex-wrap:wrap;align-items:center;gap:var(--ds-ruimte-4);padding:var(--ds-ruimte-6);border-block-end:1px solid var(--ds-lijnkleur);}
+.ds-foundation-uitvoering .ds-uitvoering-kop > div{flex:1 1 16rem;}
+.ds-foundation-uitvoering :is(main,.ds-uitvoering-kop) :is(h1,h2,h3){font-family:var(--ds-letter-display);font-weight:400;line-height:1.2;margin-block:0 var(--ds-ruimte-3);}
+.ds-foundation-uitvoering h1{font-size:clamp(2rem,4vw,3rem);}
+.ds-foundation-uitvoering h2{font-size:1.75rem;}
+.ds-foundation-uitvoering h3{font-size:1.5rem;}
+.ds-foundation-uitvoering :is(main,.ds-uitvoering-kop) a{color:inherit;text-underline-offset:.25em;display:inline-flex;align-items:center;min-block-size:2.75rem;}
+.ds-foundation-uitvoering main{max-inline-size:76rem;margin-inline:auto;padding:clamp(1rem,3vw,2.5rem);}
+.ds-foundation-uitvoering :is(main,.ds-uitvoering-kop) *{min-inline-size:0;overflow-wrap:anywhere;}
+.ds-foundation-uitvoering .kaart{padding-block:var(--ds-ruimte-6);border-block-end:1px solid var(--ds-lijnkleur);}
+.ds-foundation-uitvoering .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:var(--ds-ruimte-6);}
+.ds-foundation-uitvoering .stad{border-block-start:1px solid var(--ds-detail-groen);}
+.ds-foundation-uitvoering .ds-stad-open{font:inherit;text-align:start;padding-inline:0;inline-size:100%;}
+.ds-foundation-uitvoering .rij{display:flex;flex-wrap:wrap;align-items:center;gap:var(--ds-ruimte-3);margin-block:var(--ds-ruimte-3);}
+.ds-foundation-uitvoering .tussen{justify-content:space-between;}
+.ds-foundation-uitvoering :is(.ey,.deel,.sec){font-size:.875rem;letter-spacing:.08em;color:var(--ds-inkt-zacht);}
+.ds-foundation-uitvoering :is(.deel,.sec){margin-block:var(--ds-ruimte-6) var(--ds-ruimte-3);}
+.ds-foundation-uitvoering :is(.mi,.sub,.leeg,.uitleg){color:var(--ds-inkt-zacht);}
+.ds-foundation-uitvoering :is(.mi,.uitleg,.leeg){margin-block:var(--ds-ruimte-3);}
+.ds-foundation-uitvoering main :is(button,input,select,textarea){font:inherit;color:var(--ds-inkt);background:transparent;border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-inhoud);min-block-size:2.75rem;max-inline-size:100%;padding:var(--ds-ruimte-3);}
+.ds-foundation-uitvoering main button{cursor:pointer;white-space:normal;}
+.ds-foundation-uitvoering main :is(button.stil,.tabs button,.ds-stad-open){background:transparent;border:0;border-block-end:1px solid var(--ds-lijnkleur);}
+.ds-foundation-uitvoering main button:hover{background:var(--ds-detail-goud-vlak);border-color:var(--ds-detail-goud);}
+.ds-foundation-uitvoering main button:disabled{opacity:.5;cursor:not-allowed;}
+.ds-foundation-uitvoering :is(main,.ds-uitvoering-kop) :focus-visible{outline:2px solid var(--ds-focus);outline-offset:3px;}
+.ds-foundation-uitvoering main :is(input,textarea)::placeholder{color:var(--ds-inkt-zacht);opacity:1;}
+.ds-foundation-uitvoering .veld{flex:1 1 12rem;inline-size:100%;}
+.ds-foundation-uitvoering textarea{resize:vertical;min-block-size:7rem;}
+.ds-foundation-uitvoering .breed{inline-size:100%;}
+.ds-foundation-uitvoering .tabs{display:flex;flex-wrap:wrap;gap:var(--ds-ruimte-2);margin-block:var(--ds-ruimte-6);}
+.ds-foundation-uitvoering .tabs button.aan{border-block-end-color:var(--ds-detail-rood);background:transparent;}
+.ds-foundation-uitvoering .knop.aan{border-color:var(--ds-detail-groen);background:var(--ds-detail-groen-vlak);}
+.ds-foundation-uitvoering .pil{font-size:.875rem;display:inline-block;padding-inline:var(--ds-ruimte-2);border-inline-start:1px solid var(--ds-detail-blauw);}
+.ds-foundation-uitvoering :is(.pil.goed,.melder.goed){border-inline-start-color:var(--ds-detail-groen);}
+.ds-foundation-uitvoering .pil.let{border-inline-start-color:var(--ds-detail-goud);}
+.ds-foundation-uitvoering :is(.pil.fout,.melder.fout){border-inline-start-color:var(--ds-detail-rood);}
+.ds-foundation-uitvoering .melder{margin-block:var(--ds-ruimte-4);padding:var(--ds-ruimte-3);border-inline-start:1px solid var(--ds-detail-blauw);}
+.ds-foundation-uitvoering .melder:empty{display:none;}
+.ds-foundation-uitvoering .lijnrij{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--ds-ruimte-3);padding-block:var(--ds-ruimte-4);border-block-end:1px solid var(--ds-lijnkleur);}
+.ds-foundation-uitvoering .lijnrij .naam{flex:1 1 14rem;}
+.ds-foundation-uitvoering .lijnrij .sub{flex-basis:100%;}
+.ds-foundation-uitvoering .stat{flex:1 1 7rem;padding-block:var(--ds-ruimte-3);}
+.ds-foundation-uitvoering .stat b{display:block;font:400 2rem/1.2 var(--ds-letter-display);}
+.ds-foundation-uitvoering .stat i{font-style:normal;color:var(--ds-inkt-zacht);font-size:.875rem;}
+.ds-foundation-uitvoering .modules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:var(--ds-ruimte-3);}
+.ds-foundation-uitvoering .modules button{text-align:start;}
+.ds-foundation-uitvoering .verborgen{display:none;}
+.ds-foundation-uitvoering .ds-wereldnav{margin-inline:var(--ds-ruimte-4);border-block-start:1px solid var(--ds-lijnkleur);}
+.ds-foundation-uitvoering .ds-wereldnav .ds-knop{background:transparent;border:0;border-block-end:1px solid transparent;box-shadow:none;}
+.ds-foundation-uitvoering .ds-wereldnav [aria-current]{border-block-end-color:var(--ds-detail-rood);}
+.ds-foundation-uitvoering .ds-wereldnav .ds-knop:hover{border-block-end-color:var(--ds-detail-goud);}
+@media(max-width:40rem){
+.ds-foundation-uitvoering .rij > .veld{flex-basis:100%;}
+.ds-foundation-uitvoering .ds-uitvoering-kop{padding:var(--ds-ruimte-4);}
+.ds-foundation-uitvoering .tabs button{flex:1 1 8rem;text-align:start;}
+}
+}

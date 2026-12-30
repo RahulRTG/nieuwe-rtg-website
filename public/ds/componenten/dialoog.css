@@ -35,6 +35,12 @@
     border-radius: 0;
     background: var(--ds-grond);
   }
+  /* Een verplaatste Edge staat vast boven deze interne scroller.
+     Reserveer ook hier ruimte voor zichtbare knoppen en toetsenbordfocus. */
+  .ds-dialoog--vol:has(> .ds-edge:not([hidden])) {
+    scroll-padding-block-end: calc(var(--ds-edge-hoogte) + var(--ds-ruimte-6) + env(safe-area-inset-bottom, 0px));
+    padding-block-end: calc(var(--ds-edge-hoogte) + var(--ds-ruimte-6) + env(safe-area-inset-bottom, 0px));
+  }
   .ds-dialoog__acties { display: flex; gap: var(--ds-ruimte-3); justify-content: flex-end; margin-block-start: var(--ds-ruimte-6); }
   @container ds (min-width: 48rem) {
     .ds-dialoog--vol { inline-size: min(100% - 2 * var(--ds-goot), 44rem); block-size: auto; max-block-size: calc(100dvh - 2 * var(--ds-goot)); margin: auto; border-radius: var(--ds-radius-systeem); }

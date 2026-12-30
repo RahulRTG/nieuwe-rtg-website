@@ -8,6 +8,8 @@ const os = require('os');
 const path = require('path');
 const { startServer, stopHard, maakBetaaldRtgTestaccount, laadPlaywright, browserOpties, geenBrowser, letOpFouten } = require('./helper');
 
+const { openActie } = require('./lib/persoonlijk-ds');
+const { alleenDs } = require('./lib/ds-toets');
 const pw = laadPlaywright();
 function stilleWav() {
   const hz = 8000, samples = hz * 2, data = samples * 2, b = Buffer.alloc(44 + data);
@@ -63,7 +65,8 @@ test('RTG Sound: een betalende maker publiceert muziek en een betalend lid luist
       await page.waitForFunction(() => !document.querySelector('#eigenAudio').paused, null, { timeout: 8000 });
       assert.match(await page.textContent('#spTitel'), /Avond aan zee/);
       assert.match(await page.textContent('#spSub'), /muziek van mensen/);
-      await page.evaluate(() => document.querySelector('#knopSpeel').click());
+      await openActie(page, 'Afspelen of pauzeren');
+      await alleenDs(page);
       assert.equal(await page.evaluate(() => document.querySelector('#eigenAudio').paused), true,
         'de vaste afspeelknop pauzeert ook een eigen bestand');
       await contextB.close();

@@ -1,0 +1,144 @@
+/* Contacten, verhalen en gesprekken: dezelfde RTG-tokens, met eigen domeinbediening. */
+@layer rtg.component {
+.ds-foundation-vrienden .wrap{max-inline-size:44rem;margin:0 auto;padding:1.1rem 1.1rem 3rem;}
+.ds-foundation-vrienden h1{font-family:var(--ds-letter-display);font-weight:500;font-size:1.7rem;margin:.4rem 0 .2rem;}
+.ds-foundation-vrienden .intro{color:var(--ds-inkt-zacht);line-height:1.5;margin-block-end:1rem;}
+.ds-foundation-vrienden .mijncn{background:var(--ds-oppervlak-zacht);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:.7rem .9rem;margin-block-end:1rem;font-size:.9rem;}
+.ds-foundation-vrienden .mijncn b{color:var(--ds-inkt);}
+.ds-foundation-vrienden .pinrij{display:flex;align-items:baseline;gap:.6rem;margin-block-start:.6rem;padding-block-start:.6rem;border-block-start:1px solid var(--ds-lijnkleur);}
+.ds-foundation-vrienden .pinrij .pincode{font-family:var(--ds-letter-display);font-size:1.15rem;letter-spacing:.14em;color:var(--ds-inkt);}
+.ds-foundation-vrienden .pinakt{display:flex;gap:.4rem;flex-wrap:wrap;margin-block-start:.5rem;}
+.ds-foundation-vrienden .pinbeheer{margin-block-start:.5rem;}
+.ds-foundation-vrienden .pinbeheer > summary{list-style:none;cursor:pointer;font-size:.875rem;color:var(--ds-inkt-zacht);display:inline-flex;align-items:center;gap:.35rem;padding:.35rem 0;min-block-size:24px;}
+.ds-foundation-vrienden .pinbeheer > summary::-webkit-details-marker{display:none;}
+.ds-foundation-vrienden .pinbeheer > summary::before{content:"";inline-size:.42rem;block-size:.42rem;border-inline-end:1.5px solid currentColor;border-block-end:1.5px solid currentColor;transform:rotate(-45deg);transition:transform .15s;}
+.ds-foundation-vrienden .pinbeheer[open] > summary::before{transform:rotate(45deg);}
+.ds-foundation-vrienden .pinbeheer > summary:hover{color:var(--ds-inkt);}
+.ds-foundation-vrienden .uitlegrij{color:var(--ds-inkt-zacht);font-size:.82rem;line-height:1.5;margin:0 0 .6rem;}
+.ds-foundation-vrienden #pinQrBeeld{display:block;margin:.6rem auto 0;inline-size:min(180px,60%);block-size:auto;border-radius:0;}
+.ds-foundation-vrienden #pinUitNoot,.ds-foundation-vrienden #pinNoodNoot{margin-block-start:.55rem;font-size:.875rem;line-height:1.45;color:var(--ds-inkt-zacht);}
+.ds-foundation-vrienden #pinNoodNoot{border:1px solid var(--ds-detail-rood);border-radius:0;padding:.5rem .6rem;color:var(--ds-detail-rood);}
+.ds-foundation-vrienden #pinHistorie{margin-block-start:.65rem;border-block-start:1px solid var(--ds-lijnkleur);padding-block-start:.45rem;color:var(--ds-inkt-zacht);font-size:.875rem;line-height:1.6;}
+.ds-foundation-vrienden .pinlabel{color:var(--ds-inkt-zacht);font-size:.8rem;}
+.ds-foundation-vrienden .pinst{font-size:.875rem;color:var(--ds-inkt-zacht);}
+.ds-foundation-vrienden .pinst.ok{color:var(--ds-detail-groen);}
+.ds-foundation-vrienden #pinLiveDoek{margin-block-start:.6rem;}
+.ds-foundation-vrienden .pincode.uit{opacity:.45;text-decoration:line-through;}
+.ds-foundation-vrienden #pinQrBeeld[hidden],.ds-foundation-vrienden #mijnpin[hidden],.ds-foundation-vrienden #pinLiveDoek[hidden],.ds-foundation-vrienden #pinUitNoot[hidden]{display:none;}
+.ds-foundation-vrienden .stories{display:flex;gap:.7rem;overflow-x:auto;padding:.2rem 0 .8rem;}
+.ds-foundation-vrienden .story{flex:0 0 auto;text-align:center;inline-size:4.2rem;cursor:pointer;}
+.ds-foundation-vrienden .story .ring{inline-size:3.4rem;block-size:3.4rem;border-radius:var(--ds-radius-cirkel);margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:1.3rem;background:var(--ds-oppervlak-zacht);border:2px solid var(--ds-detail-goud);}
+.ds-foundation-vrienden .story.gezien .ring{border-color:var(--ds-lijnkleur);}
+.ds-foundation-vrienden .story .nm{font-size:.875rem;color:var(--ds-inkt-zacht);margin-block-start:.25rem;line-height:1.25;overflow-wrap:break-word;}
+.ds-foundation-vrienden .zoekrij{display:flex;gap:.5rem;margin-block-end:.6rem;}
+.ds-foundation-vrienden .zoekrij .veld{flex:1;}
+.ds-foundation-vrienden .lijst{display:flex;flex-direction:column;gap:.5rem;}
+.ds-foundation-vrienden .rij{display:flex;align-items:center;gap:.6rem;padding:.6rem .8rem;background:var(--ds-oppervlak-zacht);border:1px solid var(--ds-lijnkleur);border-radius:0;}
+.ds-foundation-vrienden .rij .av{inline-size:2.2rem;block-size:2.2rem;border-radius:var(--ds-radius-cirkel);background:var(--ds-oppervlak);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem;flex-shrink:0;}
+.ds-foundation-vrienden .rij .nm{flex:1;min-inline-size:0;font-weight:600;font-size:.9rem;overflow:hidden;text-overflow:ellipsis;}
+.ds-foundation-vrienden .rij .nm small{display:block;font-weight:400;color:var(--ds-inkt-zacht);font-size:.875rem;}
+.ds-foundation-vrienden .mini{padding:.3rem .6rem;font-size:.875rem;border-radius:0;}
+.ds-foundation-vrienden .sec{font-size:.875rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ds-inkt-zacht);margin:1.2rem 0 .5rem;}
+.ds-foundation-vrienden .leeg{color:var(--ds-inkt-zacht);font-size:.85rem;padding:.4rem 0;}
+.ds-foundation-vrienden .badge{background:var(--ds-detail-rood-vlak);color:var(--ds-inkt);border-radius:0;font-size:.875rem;font-weight:700;padding:.05rem .4rem;margin-inline-start:.3rem;}
+.ds-foundation-vrienden .ov{position:fixed;inset:0;z-index:9999;background:color-mix(in srgb,var(--ds-inkt) 45%,transparent);display:none;align-items:center;justify-content:center;}
+.ds-foundation-vrienden .ov.open{display:flex;}
+.ds-foundation-vrienden .ovkaart{background:var(--ds-grond);border:1px solid var(--ds-lijnkleur);border-radius:0;inline-size:min(100%,40rem);max-block-size:88vh;display:flex;flex-direction:column;overflow:hidden;}
+.ds-foundation-vrienden .ovkop{display:flex;align-items:center;gap:.6rem;padding:.8rem 1rem;border-block-end:1px solid var(--ds-lijnkleur);}
+.ds-foundation-vrienden .ovkop b{flex:1;}
+.ds-foundation-vrienden .ovx{background:none;border:none;color:var(--ds-inkt-zacht);font-size:1.3rem;cursor:pointer;}
+.ds-foundation-vrienden .msgs{flex:1;overflow:auto;padding:1rem;display:flex;flex-direction:column;gap:.4rem;min-block-size:12rem;}
+.ds-foundation-vrienden .bel{align-self:flex-start;max-inline-size:82%;padding:.45rem .75rem;border-radius:0;background:var(--ds-oppervlak-zacht);border:1px solid var(--ds-lijnkleur);white-space:pre-wrap;}
+.ds-foundation-vrienden .bel.ik{align-self:flex-end;background:var(--ds-detail-goud-vlak);color:var(--ds-inkt);}
+.ds-foundation-vrienden .invoer{display:flex;gap:.5rem;padding:.7rem 1rem;border-block-start:1px solid var(--ds-lijnkleur);}
+.ds-foundation-vrienden .invoer .veld{flex:1;}
+.ds-foundation-vrienden .snapfull{max-inline-size:100%;max-block-size:70vh;border-radius:0;}
+.ds-foundation-vrienden .opkaart{display:flex;align-items:center;gap:.8rem;background:var(--ds-detail-goud-vlak);border:1px solid var(--ds-inkt);border-radius:0;padding:.85rem 1rem;margin:.4rem 0 .8rem;}
+.ds-foundation-vrienden .opkaart .em{flex:none;}
+.ds-foundation-vrienden .leegregel{color:var(--ds-inkt-zacht);font-size:.85rem;line-height:1.5;margin:.1rem 0 1rem;}
+.ds-foundation-vrienden .opkaart .em{font-size:1.6rem;}
+.ds-foundation-vrienden .opkaart .tx{flex:1;font-size:.9rem;line-height:1.35;}
+.ds-foundation-vrienden .opkaart .tx b{color:var(--ds-inkt);}
+.ds-foundation-vrienden .opkaart .tx small{display:block;color:var(--ds-inkt-zacht);font-size:.875rem;margin-block-start:.15rem;}
+@media (max-width:560px){.ds-foundation-vrienden .opkaart{flex-wrap:wrap;}
+.ds-foundation-vrienden .opkaart .tx{flex:1 1 100%;order:2;}
+.ds-foundation-vrienden .opkaart .em{order:1;}
+.ds-foundation-vrienden .opkaart .knop{order:3;margin-inline-start:auto;}
+  }
+.ds-foundation-vrienden .studio-cv{inline-size:100%;border-radius:0;display:block;touch-action:none;background:var(--ds-oppervlak-sterk);}
+.ds-foundation-vrienden .strij{display:flex;gap:.4rem;align-items:center;margin-block-start:.5rem;flex-wrap:wrap;}
+.ds-foundation-vrienden .stchip{background:var(--ds-oppervlak-sterk);color:var(--ds-inkt);border-radius:0;padding:.3rem .7rem;font-size:.875rem;border:2px solid transparent;cursor:pointer;}
+.ds-foundation-vrienden .stchip.aan{border-color:var(--ds-detail-goud);color:var(--ds-inkt);}
+.ds-foundation-vrienden .stkleur{inline-size:1.6rem;block-size:1.6rem;border-radius:var(--ds-radius-cirkel);border:1px solid var(--ds-lijnkleur);cursor:pointer;}
+.ds-foundation-vrienden .stkleur.aan{border-color:var(--ds-inkt);transform:scale(1.12);}
+.ds-foundation-vrienden .stemoji{font-size:1.2rem;background:var(--ds-oppervlak-sterk);border-radius:0;inline-size:2.1rem;block-size:2.1rem;display:flex;align-items:center;justify-content:center;border:2px solid transparent;cursor:pointer;}
+.ds-foundation-vrienden .stemoji.aan{border-color:var(--ds-detail-goud);}
+.ds-foundation-vrienden .vt-knop{background:none;border:none;padding:0;margin-inline-start:.3rem;font-size:.875rem;letter-spacing:.04em;text-transform:uppercase;color:var(--ds-inkt);cursor:pointer;opacity:.75;}
+.ds-foundation-vrienden .ovkop .belk-kop{background:none;border:none;font-size:1.15rem;cursor:pointer;padding:0 .1rem;}
+.ds-foundation-vrienden .belwrap{position:relative;inline-size:100%;block-size:70vh;max-block-size:70vh;display:flex;align-items:center;justify-content:center;background:var(--ds-oppervlak-sterk);}
+.ds-foundation-vrienden #belRemote{inline-size:100%;block-size:100%;object-fit:cover;background:var(--ds-oppervlak-sterk);}
+.ds-foundation-vrienden #belLocal{position:absolute;inset-inline-end:.7rem;inset-block-end:5.4rem;inline-size:6.5rem;border-radius:0;border:1px solid var(--ds-inkt);object-fit:cover;background:var(--ds-oppervlak-sterk);}
+.ds-foundation-vrienden .belaudio{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;}
+.ds-foundation-vrienden .belav{inline-size:5.5rem;block-size:5.5rem;border-radius:var(--ds-radius-cirkel);background:var(--ds-oppervlak-zacht);display:flex;align-items:center;justify-content:center;font-size:2.2rem;border:2px solid var(--ds-detail-goud);}
+.ds-foundation-vrienden .belinfo{position:absolute;inset-block-start:1rem;inset-inline-start:0;inset-inline-end:0;text-align:center;color:var(--ds-inkt);}
+.ds-foundation-vrienden .beltijd{color:var(--ds-inkt);font-size:.82rem;margin-block-start:.15rem;}
+.ds-foundation-vrienden .belknoppen{position:absolute;inset-block-end:1.1rem;inset-inline-start:0;inset-inline-end:0;display:flex;gap:1.2rem;justify-content:center;}
+.ds-foundation-vrienden .belk{inline-size:3.2rem;block-size:3.2rem;border-radius:var(--ds-radius-cirkel);border:none;font-size:1.2rem;cursor:pointer;background:var(--ds-oppervlak-sterk);color:var(--ds-inkt);}
+.ds-foundation-vrienden .belk.op{background:var(--ds-detail-rood);}
+.ds-foundation-vrienden #melding{position:fixed;inset-inline-start:50%;inset-block-end:1.4rem;transform:translateX(-50%);background:var(--ds-oppervlak-sterk);color:var(--ds-inkt);padding:.6rem 1rem;border-radius:0;z-index:10001;font-size:.85rem;box-shadow:0 4px 20px color-mix(in srgb,var(--ds-inkt) 45%,transparent);opacity:0;transition:opacity .2s;pointer-events:none;}
+.ds-foundation-vrienden .skip{position:absolute;inset-inline-start:.6rem;inset-block-start:-3rem;z-index:60;background:var(--ds-detail-goud-vlak);color:var(--ds-inkt);padding:.5rem .9rem;
+    border-radius:0;font-weight:700;font-size:.9rem;text-decoration:none;transition:top .15s;}
+.ds-foundation-vrienden .skip:focus{inset-block-start:0;}
+.ds-foundation-vrienden :focus-visible{outline:2px solid var(--ds-focus);outline-offset:2px;}
+.ds-foundation-vrienden .deel{font-size:.875rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ds-inkt-zacht);margin:1.6rem 0 .5rem;}
+.ds-foundation-vrienden .i-l3zldl{background:var(--ds-oppervlak-sterk)}
+.ds-foundation-vrienden .i-1tafc2{border-color:var(--ds-inkt)}
+.ds-foundation-vrienden .i-16w2mv{padding:1rem;text-align:center}
+.ds-foundation-vrienden .i-1ln2u1{color:var(--ds-inkt);margin-block-start:0.5rem}
+
+}
+@layer rtg.component {
+.ds-foundation-vrienden{background:var(--ds-grond);color:var(--ds-inkt);font:1rem/1.6 var(--ds-letter-tekst);padding-block-end:calc(8rem + env(safe-area-inset-bottom));}
+.ds-foundation-vrienden :is(main,.ovkaart) :is(button,input,textarea,select,summary){font:inherit;min-block-size:var(--ds-doel);min-inline-size:0;max-inline-size:100%;color:var(--ds-inkt);background:transparent;border:0;border-block-end:1px solid var(--ds-lijnkleur);padding:var(--ds-ruimte-3);border-radius:var(--ds-radius-inhoud);}
+.ds-foundation-vrienden :is(main,.ovkaart) button{cursor:pointer;white-space:normal;overflow-wrap:anywhere;}
+.ds-foundation-vrienden :is(main,.ovkaart) button:hover{border-color:var(--ds-detail-goud);background:var(--ds-oppervlak-zacht);}
+.ds-foundation-vrienden :is(main,.ovkaart) button:disabled{opacity:.5;cursor:default;}
+.ds-foundation-vrienden :is(main,.ovkaart) input{border:1px solid var(--ds-lijnkleur);background:var(--ds-grond);}
+.ds-foundation-vrienden input::placeholder{color:var(--ds-inkt-zacht);}
+.ds-foundation-vrienden .wrap{padding:clamp(1rem,4vw,2.5rem);max-inline-size:60rem;}
+.ds-foundation-vrienden :is(main,.ovkaart) *{min-inline-size:0;overflow-wrap:anywhere;}
+.ds-foundation-vrienden h1{font:400 clamp(2rem,4vw,3rem)/1.15 var(--ds-letter-display);margin-block:var(--ds-ruimte-4);}
+.ds-foundation-vrienden :is(.deel,.sec){font-weight:500;}
+.ds-foundation-vrienden .mijncn{background:transparent;border:0;border-block-end:1px solid var(--ds-lijnkleur);padding-inline:0;}
+.ds-foundation-vrienden .rij{flex-wrap:wrap;background:transparent;border:0;border-block-end:1px solid var(--ds-lijnkleur);padding-block:var(--ds-ruimte-4);}
+.ds-foundation-vrienden .rij .nm{flex:1 1 11rem;white-space:normal;}
+.ds-foundation-vrienden :is(.zoekrij,.invoer){flex-wrap:wrap;}
+.ds-foundation-vrienden :is(.zoekrij,.invoer) .veld{flex:1 1 12rem;inline-size:100%;}
+.ds-foundation-vrienden .opkaart{background:transparent;border:0;border-inline-start:1px solid var(--ds-detail-groen);}
+.ds-foundation-vrienden .story{inline-size:5.5rem;}
+.ds-foundation-vrienden .story .ring{border-width:1px;}
+.ds-foundation-vrienden .ov{padding:var(--ds-ruimte-4);}
+.ds-foundation-vrienden .ovkaart{background:var(--ds-grond);color:var(--ds-inkt);border-radius:var(--ds-radius-systeem);max-block-size:calc(100dvh - 2rem);overflow-y:auto;}
+.ds-foundation-vrienden .bel{border:0;border-inline-start:1px solid var(--ds-detail-blauw);background:var(--ds-oppervlak-zacht);}
+.ds-foundation-vrienden .bel.ik{background:var(--ds-detail-goud-vlak);border-inline-start-color:var(--ds-detail-goud);color:var(--ds-inkt);}
+.ds-foundation-vrienden :is(.belinfo,.beltijd){color:var(--ds-inkt);background:var(--ds-grond);}
+.ds-foundation-vrienden .belk.op{background:var(--ds-detail-rood-vlak);}
+.ds-foundation-vrienden :is(.stchip,.stemoji,.stkleur).aan{outline:2px solid var(--ds-focus);outline-offset:2px;}
+.ds-foundation-vrienden #melding{inset-block-end:calc(8rem + env(safe-area-inset-bottom));background:var(--ds-grond);color:var(--ds-inkt);box-shadow:var(--ds-schaduw-systeem);}
+.ds-foundation-vrienden .ds-vrienden-upload{display:none;}
+.ds-foundation-vrienden .ds-vrienden-flex{flex:1;}
+.ds-foundation-vrienden .ds-vrienden-ruimte{margin-block-start:var(--ds-ruimte-3);}
+.ds-foundation-vrienden .ds-wereldnav{margin-inline:var(--ds-ruimte-4);border-block-start:1px solid var(--ds-lijnkleur);}
+.ds-foundation-vrienden .ds-wereldnav .ds-knop{background:transparent;border:0;border-block-end:1px solid transparent;box-shadow:none;}
+.ds-foundation-vrienden .ds-wereldnav [aria-current]{border-block-end-color:var(--ds-detail-rood);}
+.ds-foundation-vrienden .ds-wereldnav .ds-knop:hover{border-block-end-color:var(--ds-detail-goud);}
+}
+@layer rtg.component {
+.ds-foundation-vrienden dialog.ov{inline-size:100%;max-inline-size:100%;block-size:100dvh;max-block-size:100dvh;margin:0;border:0;background:transparent;color:var(--ds-inkt);}
+.ds-foundation-vrienden dialog.ov::backdrop{background:var(--ds-glas);}
+.ds-foundation-vrienden dialog.ov:not([open]){display:none;}
+}
+
+@layer rtg.component { .ds-foundation-vrienden .ds-vrienden-zonder-marge{margin-block-start:0;} }
+
+@layer rtg.component { .ds-foundation-vrienden .ds-vrienden-studio{max-inline-size:30rem;} }

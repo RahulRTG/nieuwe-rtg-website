@@ -65,7 +65,7 @@
             visit.disabled = true;
             ctx.api('network', { world: b.currentWorld, contextId: b.currentContext.id,
               mode: 'handoff', offerId: o.id, revision: o.revision }).then(function (r) {
-              w.location.href = r.destination;
+              w.location.assign(r.destination);
             }).catch(function (e) { feedback.textContent = e.message; visit.disabled = false; });
           });
           card.appendChild(visit); box.appendChild(card);
@@ -98,7 +98,7 @@
         if (r.preview) { pending = { previewId: r.preview.id, key: ctx.idem() };
           feedback.textContent = r.preview.confirmation.text; save.textContent = 'Bevestig en bewaar';
         } else { pending = null; save.hidden = true; feedback.textContent = 'Uw selectie is bewaard in Mijn lijsten.';
-          var link = el('a', 'xp-action', 'Open Mijn lijsten'); link.href = r.destination; results.appendChild(link); }
+          var link = el('a', 'xp-action', 'Open Mijn lijsten'); link.setAttribute('href', r.destination); results.appendChild(link); }
       }).catch(function (e) { feedback.textContent = e.message; })
         .finally(function () { busy = false; controls.forEach(function (control) { control.disabled = false; }); });
     });

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <script src="/shared/stroom.js"></script>
@@ -8,123 +8,27 @@
 <title>RTG School Partner</title>
 <link rel="icon" href="/icon.svg">
 <meta name="theme-color" content="#0C0C0B">
-<link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<link href="/shared/rtg-school-shell.css" rel="stylesheet">
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/accountdeur.css" rel="stylesheet">
+
 <!-- de melding van de mediapoort; tussen de andere bladen zodat hij in DEZELFDE
      stijlbundel meegaat en er geen tweede bundel bijkomt (test/stijlbundel.test.js) -->
-<link rel="stylesheet" href="/shared/media.css">
-<style>
-  :root{ --bg:var(--rtg-bg); --card:var(--rtg-card); --card2:var(--rtg-card2); --line:var(--rtg-line);
-    --txt:var(--rtg-txt); --muted:var(--rtg-muted); --soft:var(--rtg-soft);
-    --burgundy:#C23A5E; --gold:#A98F1C; --goed:#69B891; }
-  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;padding-bottom:3rem;}
-  h1,h2,h3{font-family:'Bodoni Moda',serif;font-weight:500;letter-spacing:-.01em;}
-  header{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 92%,transparent));
-    backdrop-filter:blur(8px);padding:calc(env(safe-area-inset-top) + .9rem) 1.1rem .7rem;
-    border-bottom:1px solid var(--line);display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;}
-  header .ey{display:block;font-size:.58rem;letter-spacing:.24em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));}
-  header h1{font-size:1.15rem;}
-  header a.terug{color:var(--muted);text-decoration:none;font-size:1.1rem;}
-  main{padding:1rem 1.1rem;max-width:760px;margin:0 auto;}
-  .kaart{background:var(--card);border:1px solid var(--line);border-radius:0;padding:1rem 1.1rem;margin-bottom:.8rem;}
-  .kop{font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));margin:0 0 .5rem;}
-  .stil{color:var(--soft);font-size:.82rem;line-height:1.55;}
-  /* een link die in zijn eentje een alinea vult is geen link IN een zin: WCAG
-     2.5.8 zondert hem niet uit, dus hij hoort 24px hoog te zijn */
-  .stil > a{display:inline-block;padding:.25rem 0;min-height:24px;}
-  .rij{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;}
-  .veld{background:var(--card2);border:1px solid var(--line);border-radius:0;color:var(--txt);
-    font:inherit;font-size:.86rem;padding:.55rem .7rem;min-width:0;flex:1;}
-  .knop{background:var(--card2);border:1px solid var(--line);border-radius:0;color:var(--txt);
-    font:inherit;font-size:.8rem;font-weight:600;padding:.5rem .85rem;cursor:pointer;}
-  .knop.p{background:var(--burgundy);border-color:transparent;color:#fff;}
-  .knop:hover{border-color:var(--gold);}
-  .knop:focus-visible,.veld:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
-  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:.55rem;margin-bottom:.8rem;}
-  .kpi{background:var(--card);border:1px solid var(--line);border-radius:0;padding:.7rem .8rem;}
-  .kpi b{display:block;font-family:'Bodoni Moda',serif;font-size:1.5rem;font-weight:500;}
-  .kpi span{font-size:.68rem;color:var(--soft);letter-spacing:.06em;text-transform:uppercase;}
-  .item{display:flex;gap:.6rem;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:.55rem 0;flex-wrap:wrap;}
-  .item:first-of-type{border-top:0;}
-  .tag{font-size:.66rem;border:1px solid var(--line);border-radius:0;padding:.12rem .5rem;color:var(--muted);}
-  .tag.aan{color:var(--goed);border-color:var(--goed);}
-  /* uit mail.js en personeel.js gehaald: afstanden en de brede berichtknop */
-  .boven5{margin-top:.5rem;}
-  .boven6{margin-top:.6rem;}
-  .boven7{margin-top:.7rem;}
-  .mail-item{width:100%;text-align:left;}
-  .mail-tekst{white-space:pre-wrap;margin-top:.7rem;}
-  .veld.vol{width:100%;}
-  .tag.ruim{margin:.2rem;}
-  .doelkies{display:flex;flex-wrap:wrap;gap:.35rem;margin:.5rem 0;}
-  .doelkies label{border:1px solid var(--line);border-radius:0;padding:.28rem .6rem;font-size:.74rem;cursor:pointer;display:inline-flex;gap:.3rem;align-items:center;}
-  .doelkies input{accent-color:var(--burgundy);}
-  .doelkies label:has(:checked){border-color:var(--burgundy);color:#fff;}
-  .melding{position:fixed;left:50%;bottom:1.4rem;transform:translateX(-50%);background:var(--card2);
-    border:1px solid var(--line);border-radius:0;padding:.5rem .95rem;font-size:.82rem;
-    opacity:0;transition:opacity .25s;pointer-events:none;z-index:30;max-width:90vw;}
-  .melding.zie{opacity:1;}
-  /* markeringen voor het deelmenu: ze bundelen de kaarten van de werkbank tot
-     zes delen. Staat het menu er, dan zijn ze weg; anders blijft het een kop. */
-  .deel{font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--soft);margin:1.4rem 0 .5rem;}
-  [hidden]{display:none !important;}
-  @media (prefers-reduced-motion: reduce){*{transition:none !important;}}
 
-/* Componentopmaak: behoudt de voormalige attributen en expliciete toestanden. */
-.schooldossier-deelkeuze{display:flex;gap:.3rem;align-items:center;min-height:24px;}
-body.rtg-stijl .kpi b.schoolgeld-samenvatting{font-size:1.05rem;}
-.veld.schoolhr-contracturen,.school-werk .rij>.veld.schoolhr-contracturen{flex:0 1 6rem;}
-.rij.schoolhr-stukrij{margin:.25rem 0;}
-.schoolhr-stuknaam{flex:1;min-width:12rem;}
-.schooltaal-vraag{margin:.4rem 0;font-size:1.02rem;}
-.veld.schooltoets-vragenveld{max-width:6rem;}
-.schoolveiligheid-meldingkeuze{display:flex;gap:.4rem;align-items:center;min-height:24px;margin-top:.4rem;}
-.schoolverlof-aanvraag{flex:1;min-width:13rem;}
-</style>
-<link href="/shared/dagkleur.css" rel="stylesheet">
 <script src="/shared/glyf.js" defer></script>
 <script src="/shared/seizoen.js" defer></script>
 <!-- niet defer: dit script draait voor elke inline-body-script en voor elk kader -->
 <script src="/shared/media.js"></script>
-<link href="/shared/ios.css" rel="stylesheet">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-12sbaw3:not(#_#_#_){flex:0 1 7rem}
-.s-12sckv5:not(#_#_#_){flex:0 1 9rem}
-.s-1dzu8du:not(#_#_#_){flex:3}
-.s-1s5ggrl:not(#_#_#_){margin-bottom:.7rem}
-.s-1tri4u1:not(#_#_#_){flex:0 1 12rem}
-.s-9vyt3z:not(#_#_#_){margin:0.5rem 0}
-.s-ini1ot:not(#_#_#_){margin:0.25rem 0 0}
-.s-kpqwcd:not(#_#_#_){margin:0.25rem 0}
-.s-t99ri:not(#_#_#_){border-bottom:1px solid #DEDBD5;padding:0.25rem 0}
-.s-yhw1rz:not(#_#_#_){padding:0.2rem 0}
-</style>
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/schoolbel.css" rel="stylesheet">
+
 <link href="/ds/componenten/schoolwerk.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
-<link href="/ds/componenten/meelezen.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
-<script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js" defer></script>
 </head>
-<body class="rtg-stijl school-shell" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
+<body class="ds-scherm ds-school ds-school-foundation ds-schoolpartner" data-ds-schermtype="taak" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-skip" href="#hoofd">Naar inhoud</a>
 <div class="school-kader">
-<aside class="school-zij" aria-label="Schoolnavigatie">
-  <a class="school-merk" href="/apps/foundation/campus.html"><span class="school-merkbeeld">F</span><span><strong>RTF School</strong><small>enterprise werkruimte</small></span></a>
+<aside class="school-zij" aria-label="Schoolnavigatie"><details><summary>Schoolomgeving</summary>
+  <a class="school-merk" href="/apps/foundation/campus.html"><strong>RTF School</strong></a>
   <div class="school-navkop">Werkruimte</div>
   <a class="school-nav" href="/apps/foundation/campus.html"><i>01</i>Campus</a>
   <a class="school-nav" href="/apps/foundation/school.html"><i>02</i>Gezin &amp; leerling</a>
@@ -132,8 +36,8 @@ body.rtg-stijl .kpi b.schoolgeld-samenvatting{font-size:1.05rem;}
   <div class="school-navkop">Onderwijs</div>
   <a class="school-nav" href="/apps/lesmaker.html"><i>04</i>Lesmaker</a>
   <a class="school-nav" href="/apps/foundation/schoolbieb.html"><i>05</i>Schoolbibliotheek</a>
-  <div class="school-veilig"><b>Enterprise beveiligd</b>Directie, leraar en ondersteuning krijgen ieder alleen hun eigen werk en bevoegdheden.</div>
-</aside>
+  <div class="school-veilig"><b>Toegang per rol</b>Directie, leraar en ondersteuning krijgen ieder alleen hun eigen werk en bevoegdheden.</div>
+</details></aside>
 <div class="school-werk">
 <header class="school-boven">
   <div class="school-boventitel"><span class="school-ey">RTG Partner</span><h1>School Partner</h1></div>
@@ -142,7 +46,7 @@ body.rtg-stijl .kpi b.schoolgeld-samenvatting{font-size:1.05rem;}
   <a class="school-toplink verberg-smal" href="/apps/foundation/campus.html">Campus</a>
   <button class="knop" id="uitlog" type="button" hidden>Uitloggen</button>
 </header>
-<main class="ds-schoolkader">
+<main class="ds-schoolkader" id="hoofd" tabindex="-1">
   <!-- de poort -->
   <div id="vPoort">
     <section class="enterprise-hero">
@@ -177,7 +81,7 @@ body.rtg-stijl .kpi b.schoolgeld-samenvatting{font-size:1.05rem;}
         <div class="kop">Nieuwe school of collega?</div>
         <p class="stil">Een school wordt eerst door RTG gecontroleerd. Daarna laat de directie iedere collega persoonlijk toe.</p>
         <div class="poort-stappen"><div class="poort-stap"><b><i>01</i>Aanmelden</b>De school vraagt toegang aan.</div><div class="poort-stap"><b><i>02</i>Controleren</b>RTG controleert de organisatie.</div><div class="poort-stap"><b><i>03</i>Toelaten</b>Directie geeft rollen aan medewerkers.</div></div>
-        <p class="stil h-mt80"><a class="h-witlink" href="/apps/foundation/school.html">Start de gecontroleerde aanmeldstroom →</a></p>
+        <p class="stil sp-mt80"><a class="sp-witlink" href="/apps/foundation/school.html">Start de gecontroleerde aanmeldstroom →</a></p>
       </div>
     </div>
   </div>
@@ -248,16 +152,16 @@ body.rtg-stijl .kpi b.schoolgeld-samenvatting{font-size:1.05rem;}
         <div class="rij">
           <button class="knop p" id="lesKnop" type="button">Online les starten</button>
           <span class="tag" id="lesTag" hidden></span>
-          <span class="h-flex1"></span>
-          <button class="knop" id="teamKnop" type="button">Team en overname</button>
+          <span class="sp-flex1"></span>
+          <button class="knop" id="teamKnop" data-ds-actie="Team en overname bekijken" type="button">Team en overname</button>
         </div>
-        <div class="h-mt60" id="teamBlok" hidden>
+        <div class="sp-mt60" id="teamBlok" hidden>
           <div id="teamLijst" class="stil"></div>
-          <div class="rij h-mt40">
+          <div class="rij sp-mt40">
             <input class="veld" id="teamId" placeholder="Personeels-id van de collega" aria-label="Personeels-id">
             <button class="knop" id="teamErbij" type="button">Vast op de klas (max 3)</button>
           </div>
-          <div class="rij h-mt40">
+          <div class="rij sp-mt40">
             <input class="veld" id="overneemCode" placeholder="Klascode van een collega" aria-label="Klascode om waar te nemen">
             <button class="knop" id="overneem" type="button">Neem waar</button>
             <button class="knop" id="overnameStop" type="button">Overname stoppen</button>
@@ -269,18 +173,18 @@ body.rtg-stijl .kpi b.schoolgeld-samenvatting{font-size:1.05rem;}
       <div class="kaart">
         <div class="kop">Toets uit de leerlijn</div>
         <p class="stil">Vink leerdoelen aan, kies de vorm, klaar. Elke leerling krijgt verse opgaven, of vragen uit de vragenbank; de motor kijkt na en het cijfervoorstel blijft een advies.</p>
-        <div class="rij h-my50">
+        <div class="rij sp-my50">
           <select class="veld s-1tri4u1" id="tSoort" aria-label="Toetsvorm">
             <option value="so">SO</option><option value="proefwerk">Proefwerk</option>
             <option value="examen">Examen</option><option value="mo">MO (mondeling)</option>
           </select>
-          <select class="veld h-kolom9" id="tGroep" aria-label="Groep"></select>
+          <select class="veld sp-kolom9" id="tGroep" aria-label="Groep"></select>
           <input class="veld" id="tNaam" placeholder="Naam (mag leeg)" aria-label="Naam van de toets">
         </div>
-        <div class="rij h-my50">
+        <div class="rij ds-inhoud-my50">
           <label class="stil">Vragen <select class="veld" id="tBron"><option value="">Verse opgaven</option><option value="bank">Mijn vragenbank</option><option value="school">Mijn vragenbank en die van de school</option></select></label>
-          <label class="stil">Minuten <input class="veld h-kolom9" id="tMinuten" type="number" min="0" max="240" placeholder="geen limiet"></label>
-          <label class="stil">Pogingen <input class="veld h-kolom9" id="tPogingen" type="number" min="1" max="5" value="1"></label>
+          <label class="stil">Minuten <input class="veld ds-inhoud-kolom9" id="tMinuten" type="number" min="0" max="240" placeholder="geen limiet"></label>
+          <label class="stil">Pogingen <input class="veld ds-inhoud-kolom9" id="tPogingen" type="number" min="1" max="5" value="1"></label>
         </div>
         <div class="doelkies" id="tDoelen" role="group" aria-label="Leerdoelen"></div>
         <div id="tMatrijs"></div>
@@ -302,7 +206,7 @@ body.rtg-stijl .kpi b.schoolgeld-samenvatting{font-size:1.05rem;}
       <div class="kaart">
         <div class="kop">Lesmodule maken</div>
         <p class="stil">Zet uitleg, links, leerdoelen, opdrachten en toetsen in de volgorde waarin de klas ze doorloopt. Een module is een concept tot u hem zichtbaar maakt.</p>
-        <details class="h-mb50"><summary>Laat AI een les voorbereiden</summary><div id="modAi"></div></details>
+        <details class="ds-inhoud-mb50"><summary>Laat AI een les voorbereiden</summary><div id="modAi"></div></details>
         <div id="modVorm"></div>
       </div>
       <div class="kaart">
@@ -334,7 +238,7 @@ body.rtg-stijl .kpi b.schoolgeld-samenvatting{font-size:1.05rem;}
         <p class="stil">Welke leerdoelen van dit jaar komen nog niet aan bod, en wat moet u nakijken als een leerdoel verandert?</p>
         <button class="knop" id="lpKeur" type="button">Kijk het leerplan na</button>
         <div id="lpUit"></div>
-        <p class="stil h-mt50">Of leg de lessen naast de officiële kerndoelen (nu: Nederlands en rekenen en wiskunde in het basisonderwijs).</p>
+        <p class="stil ds-inhoud-mt50">Of leg de lessen naast de officiële kerndoelen (nu: Nederlands en rekenen en wiskunde in het basisonderwijs).</p>
         <button class="knop" id="lpOfficieel" type="button">Vergelijk met de kerndoelen</button>
         <div id="lpOfficieelUit"></div>
       </div>
@@ -356,7 +260,7 @@ body.rtg-stijl .kpi b.schoolgeld-samenvatting{font-size:1.05rem;}
         <div class="kop">Oefenbedrijf</div>
         <p class="stil">Leerlingen runnen een verzonnen zaak: inkopen, inroosteren, een prijs kiezen en zelf de winst uitrekenen. Er is geen echte klant en geen echt geld. Er komt geen cijfer uit en u ziet geen ranglijst.</p>
         <div id="obLijst"></div>
-        <details class="h-mt50"><summary>Een oefenbedrijf klaarzetten</summary><div id="obVorm"></div></details>
+        <details class="ds-inhoud-mt50"><summary>Een oefenbedrijf klaarzetten</summary><div id="obVorm"></div></details>
       </div>
       <div class="kaart">
         <div class="kop">Thuistaal per vak</div>
@@ -402,9 +306,9 @@ body.rtg-stijl .kpi b.schoolgeld-samenvatting{font-size:1.05rem;}
         <div class="kop">Wat gaat er mee bij een overstap</div>
         <p class="stil">Geen dossier maar een pakket per doel. Wat op "nooit" staat gaat ook met toestemming niet mee, en elke standaard zegt wat hij niet kan dragen. Er wordt hier niets verstuurd.</p>
         <div id="overdrachtKaart"></div>
-        <div id="overdrachtPakket" class="h-mt60"></div>
-        <div id="overdrachtInlezen" class="h-mt60"></div>
-        <div id="overdrachtOverstap" class="h-mt60"></div>
+        <div id="overdrachtPakket" class="sp-mt60"></div>
+        <div id="overdrachtInlezen" class="sp-mt60"></div>
+        <div id="overdrachtOverstap" class="sp-mt60"></div>
       </div>
       <div class="kaart">
         <div class="kop">De week van deze klas</div>
@@ -446,7 +350,7 @@ body.rtg-stijl .kpi b.schoolgeld-samenvatting{font-size:1.05rem;}
       <div class="kaart">
         <div class="kop">Excursies</div>
         <p class="stil">Locaties bestaan alleen tijdens een actieve excursie (met toestemming van de ouders) en worden bij de stop gewist. Elke blik op de kaart wordt gelogd en is zichtbaar voor de gezinnen.</p>
-        <div class="rij h-my50">
+        <div class="rij sp-my50">
           <input class="veld" id="exTitel" placeholder="Naam (bijv. Artis)" aria-label="Naam van de excursie">
           <input class="veld" id="exBest" placeholder="Bestemming" aria-label="Bestemming">
           <button class="knop p" id="exMaak" type="button">Zet de excursie klaar</button>
@@ -458,9 +362,9 @@ body.rtg-stijl .kpi b.schoolgeld-samenvatting{font-size:1.05rem;}
       <div class="kaart">
         <div class="kop">Ouderbijdrage</div>
         <p class="stil">De ouderbijdrage is vrijwillig; een kind wordt nooit uitgesloten als er niet betaald is.</p>
-        <div class="rij h-my50">
+        <div class="rij sp-my50">
           <input class="veld" id="bijTitel" placeholder="Waarvoor (bijv. Museumbezoek)" aria-label="Naam van de bijdrage">
-          <input class="veld h-kolom8" id="bijBedrag" type="number" min="0" step="0.5" placeholder="Bedrag" aria-label="Bedrag in euro">
+          <input class="veld sp-kolom8" id="bijBedrag" type="number" min="0" step="0.5" placeholder="Bedrag" aria-label="Bedrag in euro">
           <button class="knop p" id="bijMaak" type="button">Vraag de bijdrage</button>
         </div>
         <div id="bijLijst"></div>
@@ -468,7 +372,7 @@ body.rtg-stijl .kpi b.schoolgeld-samenvatting{font-size:1.05rem;}
       <div class="kaart">
         <div class="kop">Telefoonboom</div>
         <p class="stil">De leraar belt twee gezinnen, elk gezin belt er weer twee. Iedereen ziet alleen de eigen takken.</p>
-        <div class="rij h-my50">
+        <div class="rij sp-my50">
           <button class="knop" id="boomMaak" type="button">Boom (opnieuw) maken</button>
           <input class="veld" id="boomBericht" placeholder="Bericht voor het alarm" aria-label="Alarmbericht">
           <button class="knop p" id="boomStart" type="button">Start het alarm</button>
@@ -495,9 +399,9 @@ body.rtg-stijl .kpi b.schoolgeld-samenvatting{font-size:1.05rem;}
       <div class="kaart">
         <div class="kop">Momenten voor het oudergesprek</div>
         <p class="stil">Zet een avond in een keer klaar; de tijden lopen vanzelf door. Ouders kiezen zelf een moment: wie het eerst komt.</p>
-        <div class="rij h-my50">
-          <input class="veld h-kolom10" id="afspraakDatum" type="date" aria-label="Datum">
-          <input class="veld h-kolom8" id="afspraakTijd" type="time" aria-label="Begintijd">
+        <div class="rij sp-my50">
+          <input class="veld sp-kolom10" id="afspraakDatum" type="date" aria-label="Datum">
+          <input class="veld sp-kolom8" id="afspraakTijd" type="time" aria-label="Begintijd">
           <input class="veld s-12sbaw3" id="afspraakMinuten" type="number" min="5" max="60" step="5" value="10" aria-label="Minuten per gesprek">
           <input class="veld s-12sbaw3" id="afspraakAantal" type="number" min="1" max="20" value="8" aria-label="Aantal momenten">
           <input class="veld" id="afspraakPlek" maxlength="60" placeholder="Lokaal" aria-label="Plek">
@@ -515,7 +419,7 @@ body.rtg-stijl .kpi b.schoolgeld-samenvatting{font-size:1.05rem;}
       <div class="kaart">
         <div class="kop">Rapport klaarzetten</div>
         <p class="stil">De cijfers en de aanwezigheid staan er meteen in. Het blijft een concept tot u het vaststelt; zolang ziet geen enkel gezin het.</p>
-        <div class="rij h-my50">
+        <div class="rij sp-my50">
           <input class="veld" id="rapPeriode" maxlength="30" placeholder="Periode (bijv. Periode 2)" aria-label="Periode van het rapport">
           <button class="knop p" id="rapMaak" type="button">Zet het rapport klaar</button>
         </div>

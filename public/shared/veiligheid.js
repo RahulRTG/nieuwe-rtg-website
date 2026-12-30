@@ -21,9 +21,9 @@
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (t || '') },
       body: JSON.stringify(body || {})
-    }).then(function (r) {
+    }).catch(function () { throw new Error("Geen verbinding. De uitkomst is niet bevestigd. Controleer de actuele stand voordat u opnieuw probeert."); }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (d) {
-        if (!r.ok) throw new Error(d.error || 'Er ging iets mis.');
+        if (!r.ok) { var e = new Error(d.error || 'Er ging iets mis.'); e.status = r.status; throw e; }
         return d;
       });
     });
@@ -89,7 +89,7 @@
         '<label class="stil lbl" for="mailIn">Of een e-mailadres, voor iemand buiten RTG</label>' +
         '<div class="rij"><input id="mailIn" type="email" maxlength="120" placeholder="naam@voorbeeld.nl">' +
         '<button class="knop" id="mailAdd">Toevoegen</button></div>' +
-        '<p class="stil">Een klein kringetje werkt beter dan een groot: ' +
+        '<p class="stil lbl">Een klein kringetje werkt beter dan een groot: ' +
         'als iedereen denkt dat een ander wel gaat kijken, gaat er niemand.</p>';
 
       function na(p) { p.then(function () { V.kringKaart(host, opnieuw); if (opnieuw) opnieuw(); }).catch(function (e) { V.melding(e.message); }); }

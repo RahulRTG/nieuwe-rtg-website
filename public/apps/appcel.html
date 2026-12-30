@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -7,139 +7,28 @@
 <title>App Store · cel</title>
 <link rel="icon" href="/icon.svg">
 <meta name="theme-color" content="#0C0C0B">
-<link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<link href="/shared/rtg-ontwerp.css" rel="stylesheet">
-<style>
-  :root{ --bg:var(--rtg-bg); --card:var(--rtg-card); --line:var(--rtg-line);
-    --txt:var(--rtg-txt); --muted:var(--rtg-muted); --soft:var(--rtg-soft);
-    --burgundy:#C23A5E; --gold:#A98F1C; }
-  *:not(dialog,dialog *,.ds-knop){margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  html,body{height:100%;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;
-    display:flex;flex-direction:column;}
-  h1,h2,h3{font-family:'Bodoni Moda',serif;font-weight:500;letter-spacing:-.01em;}
-  header{flex:0 0 auto;background:var(--bg);border-bottom:1px solid var(--line);
-    padding:calc(env(safe-area-inset-top) + .8rem) 1.1rem .7rem;display:flex;align-items:center;gap:.6rem;}
-  header > .ds-knop{flex:0 0 auto;}
-  header .wie{min-width:0;flex:1 1 auto;}
-  /* Leestoon, geen accent: het eigen --gold (#A98F1C) las 2,8:1 op parelmoer
-     zodra een lid champagne koos (a11y-themaronde). --rtg-leesgoud is per thema
-     de goudtoon die leest; buiten een thema valt hij terug op het eigen goud. */
-  header .ey{font-size:.6rem;letter-spacing:.24em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));}
-  header h1{font-size:1.1rem;margin-top:.1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  header .van{font-size:.72rem;color:var(--soft);margin-top:.1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  /* Op telefoonformaat is "Wat mag deze app?" te lang naast een naam die zelf
-     al mag afbreken; hij wordt dan een kort label zonder iets te verbergen --
-     ADAPTIEF.md: een handeling krijgt een andere VORM, hij verdwijnt niet. */
-  #watMag .lang{display:inline;}
-  #watMag .kort{display:none;}
-  /* OP EEN TELEFOON KRIJGT DE NAAM ZIJN EIGEN REGEL, en dat is geen smaak maar
-     een reparatie. In deze balk hangt ook de schil van het huis (de bank links,
-     Rahul rechts, via /shared/basis.js); die vier dingen naast een naam en een
-     knop passen niet op 430 px, en de naam brak dan onder de knoppen door. Nu
-     staan de handelingen op de eerste regel en de naam op de tweede -- niets
-     verdwijnt, alles verandert van VORM (ADAPTIEF.md). */
-  @media (max-width:560px){
-    #watMag .lang{display:none;}
-    #watMag .kort{display:inline;}
-    header{flex-wrap:wrap;}
-    header .wie{flex:1 0 100%;order:2;}
-    header h1{font-size:1.02rem;}
-  }
-  /* DE SYSTEEMBALK. Dit is geen versiering: de cel is het meest
-     onderscheidende deel van dit kanaal, en hij was nergens te zien. Wat hier
-     staat komt van de server (/api/appstore/open) en wordt hier niet verzonnen.
-     De letters zijn Inter en niet Bodoni -- dit is systeeminformatie, geen
-     merkregel (ONTWERP.md: Bodoni staat op een gesloten lijst rollen). */
-  .systeem{flex:0 0 auto;display:flex;align-items:center;gap:.9rem;flex-wrap:wrap;
-    padding:.45rem 1.1rem;border-bottom:1px solid var(--line);background:var(--card);
-    font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);gap:.7rem;}
-  .systeem .cel-id{color:var(--txt);display:inline-flex;align-items:center;gap:.45rem;}
-  .systeem .stip{width:.4rem;height:.4rem;border-radius:50%;background:var(--gold);display:inline-block;}
-  .systeem .feit{display:inline-flex;align-items:center;gap:.4rem;}
-  .systeem .feit b{color:var(--muted);font-weight:600;letter-spacing:.18em;}
-  .systeem .rek{flex:1 1 auto;}
-  .systeem .klasse{color:var(--gold);}
-  /* DE OPENING. Zevenhonderd milliseconden waarin er iets WAARS staat: de cel
-     wordt genoemd voordat de app hem vult. Wie hem niet wil, ziet hem ook niet
-     -- prefers-reduced-motion haalt de beweging eruit en laat de tekst staan. */
-  .opening{position:absolute;inset:0;z-index:4;background:var(--bg);display:flex;
-    flex-direction:column;align-items:center;justify-content:center;gap:.5rem;
-    transition:opacity .45s ease;}
-  .opening[data-weg="1"]{opacity:0;pointer-events:none;}
-  .opening .ey{font-size:.6rem;letter-spacing:.28em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));}
-  .opening h2{font-size:1.35rem;}
-  .opening .id{font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:var(--soft);}
-  .opening .streep{width:0;height:1px;background:var(--gold);margin-top:.6rem;
-    animation:celstreep .7s ease forwards;}
-  @keyframes celstreep{from{width:0;}to{width:8rem;}}
-  @media (prefers-reduced-motion:reduce){
-    .opening .streep{animation:none;width:8rem;}
-    .opening{transition:none;}
-  }
-  /* DE OVERDRACHTSKAART. Hij ligt OVER de cel en niet eronder: wat er
-     doorgegeven wordt, hoort te worden gelezen voordat de app het heeft. Hij
-     verdwijnt door een van de twee knoppen -- er is geen kruisje dat het
-     stilzwijgend doet gebeuren. */
-  .over{position:absolute;inset:0;z-index:5;background:rgba(12,12,11,.96);backdrop-filter:blur(6px);
-    overflow:auto;padding:1.2rem;display:none;}
-  .over[data-open="1"]{display:block;}
-  .over .binnen{max-width:520px;margin:0 auto;}
-  .over .ey{font-size:.6rem;letter-spacing:.24em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));}
-  .over h2{font-size:1.25rem;margin:.15rem 0 .5rem;}
-  .over .sub{font-size:.82rem;color:var(--soft);line-height:1.6;margin-bottom:.9rem;}
-  .over .veldrij{display:flex;justify-content:space-between;gap:.8rem;border-top:1px solid var(--line);
-    padding:.55rem 0;font-size:.9rem;}
-  .over .veldrij:last-of-type{border-bottom:1px solid var(--line);}
-  .over .veldnaam{color:var(--soft);font-size:.63rem;letter-spacing:.14em;text-transform:uppercase;padding-top:.2rem;}
-  .over .veldnaam small{display:block;letter-spacing:0;text-transform:none;font-size:.72rem;color:var(--soft);}
-  .over .veldwaarde{color:var(--txt);text-align:right;font-variant-numeric:tabular-nums;}
-  .over .let{font-size:.78rem;color:var(--muted);line-height:1.6;margin-top:.8rem;}
-  .cel{flex:1 1 auto;min-height:0;position:relative;background:var(--bg);}
-  /* HET KADER VULT DE CEL ABSOLUUT. Met height:100% in de stroom begon het
-     iframe 69 px lager dan de cel (de schil van het huis zet er zijn eigen
-     rijen omheen) en liep het er onderaan net zoveel uit -- gemeten, niet
-     vermoed. Een app die zijn onderste regel buiten beeld heeft, is een app die
-     het niet doet. */
-  .cel iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#fff;}
-  .paneel{position:absolute;inset:0;background:rgba(12,12,11,.94);backdrop-filter:blur(6px);overflow:auto;
-    padding:1.2rem;display:none;}
-  .paneel[data-open="1"]{display:block;}
-  .paneel .binnen{max-width:640px;margin:0 auto;}
-  .paneel h2{font-size:1.2rem;margin-bottom:.2rem;}
-  .paneel .sub{font-size:.8rem;color:var(--soft);line-height:1.6;margin-bottom:1rem;}
-  .m{border:1px solid var(--line);border-radius:0;padding:.85rem 1rem;margin-bottom:.6rem;background:var(--card);}
-  .m label{display:flex;gap:.7rem;align-items:flex-start;cursor:pointer;}
-  .m input{margin-top:.25rem;width:1.1rem;height:1.1rem;flex:0 0 auto;accent-color:#C23A5E;}
-  .m b{display:block;font-size:.92rem;}
-  .m .geeft{font-size:.78rem;color:var(--muted);line-height:1.55;display:block;margin-top:.2rem;}
-  .m .nooit{font-size:.76rem;color:var(--soft);line-height:1.55;display:block;margin-top:.3rem;}
-  .m .nooit b{display:inline;color:var(--gold);font-weight:600;}
-  .melding{position:fixed;left:50%;transform:translateX(-50%);bottom:1.4rem;background:var(--card);border:1px solid var(--line);
-    border-radius:0;padding:.6rem .9rem;font-size:.82rem;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9;max-width:88vw;}
-  .leeg{color:var(--soft);font-size:.85rem;line-height:1.6;padding:2rem 1.2rem;text-align:center;}
-  /* Uit de inline stijlattributen gehaald: die houden style-src-attr in
-     de CSP open, en de norm telt ze (scripts/norm.js, inlineStijlAttributen).
-     Op juist DEZE pagina telt dat dubbel -- dit is de schil om code van een
-     derde, en de CSP eromheen zo strak mogelijk houden is het hele punt. */
-  .vul{height:100%;}
-  .knoprij{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1rem;}
-  .leegregel{color:var(--soft);font-size:.85rem;line-height:1.6;}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/dialoog.css" rel="stylesheet">
-<link href="/ds/componenten/veld.css" rel="stylesheet">
-<link href="/ds/componenten/knop.css" rel="stylesheet">
 
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
+
+
+
+
+
+
+
+
+
+
+
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
-<script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+
+
+
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js" defer></script>
 </head>
-<body data-rtg-world="work" data-rtg-skin="heritage" data-rtg-edge-2-state="compact" data-rtg-edge-2-auto="false" data-rtg-layout="standard">
+<body class="ds-scherm ds-appcel" data-ds-schermtype="taak" data-rtg-world="work">
+<a class="ds-skip" href="#cel">Naar de app</a>
 
 <header>
   <a class="ds-knop ds-knop--klein ds-knop--stil" href="/apps/mall.html#appstore" id="terug">← Store</a>
@@ -160,10 +49,10 @@
        naam, de bank en Rahul, en op telefoonformaat schoven die vijf over
        elkaar heen. Hier hoort hij ook inhoudelijk: deze balk gaat over wat de
        cel is en wat erin mag. -->
-  <button class="ds-knop ds-knop--klein ds-knop--stil" id="watMag" type="button" aria-expanded="false"><span class="lang">Wat mag deze app?</span><span class="kort">Wat mag hij?</span></button>
+  <button class="ds-knop ds-knop--klein ds-knop--stil" id="watMag" data-ds-actie="Apprechten bekijken" type="button" aria-expanded="false"><span class="lang">Wat mag deze app?</span><span class="kort">Wat mag hij?</span></button>
 </div>
 
-<main class="cel" id="cel">
+<main class="cel" id="cel" tabindex="-1">
   <div class="opening" id="opening">
     <div class="ey">RTG</div>
     <h2>Er wordt een cel geopend</h2>
@@ -187,7 +76,7 @@
     <iframe id="cel-kader" sandbox="allow-scripts" allow="" referrerpolicy="no-referrer"
             title="Een app van een andere partij, in een afgeschermde cel" hidden></iframe>
   </div>
-  <div class="over" id="over" role="dialog" aria-label="Doorgeven aan deze app">
+  <dialog class="over" id="over" role="dialog" aria-label="Doorgeven aan deze app">
     <div class="binnen">
       <div class="ey">RTG geeft door</div>
       <h2 id="overKop">Deze waarden gaan naar de app</h2>
@@ -199,8 +88,8 @@
         <button class="ds-knop ds-knop--klein ds-knop--stil" id="overNee" type="button">Niet doorgeven</button>
       </div>
     </div>
-  </div>
-  <div class="paneel" id="paneel" role="dialog" aria-label="Wat mag deze app">
+  </dialog>
+  <dialog class="paneel" id="paneel" role="dialog" aria-label="Wat mag deze app">
     <div class="binnen">
       <h2>Wat mag deze app?</h2>
       <p class="sub" id="paneelSub"></p>
@@ -211,7 +100,7 @@
         <button class="ds-knop ds-knop--klein ds-knop--stil" id="weg" type="button">App verwijderen</button>
       </div>
     </div>
-  </div>
+  </dialog>
 </main>
 
 <div class="melding" id="melding" role="status"></div>
@@ -242,7 +131,11 @@
 const $ = s => document.querySelector(s);
 const esc = t => String(t==null?'':t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let TOKEN = null; try { TOKEN = localStorage.getItem('rtg_member_token'); } catch (e) {}
-function meld(t){ const m = $('#melding'); m.textContent = t; m.style.opacity = '1'; clearTimeout(m._t); m._t = setTimeout(() => m.style.opacity = '0', 2600); }
+function celDialoog(id,open){const d=$('#'+id);d.setAttribute('data-open',open?'1':'0');if(open&&!d.open)d.showModal();else if(!open&&d.open)d.close();}
+$('#paneel').addEventListener('close',()=>{$('#paneel').setAttribute('data-open','0');$('#watMag').setAttribute('aria-expanded','false');});
+// Escape weigert overdracht; sluiten verleent nooit gegevens.
+$('#over').addEventListener('cancel',e=>{e.preventDefault();$('#overNee').click();});
+function meld(t){ const m = $('#melding'); m.textContent = t; m.classList.add('zien'); clearTimeout(m._t); m._t = setTimeout(() => m.classList.remove('zien'), 2600); }
 const api = (pad, body) => fetch(pad, {
   method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + TOKEN },
   body: JSON.stringify(body || {})
@@ -356,7 +249,7 @@ async function toonOverdracht(){
     '<span class="veldwaarde">'+esc(v.tekst != null ? v.tekst : v.waarde)+'</span></div>').join('');
   $('#overLet').textContent = 'De app krijgt alleen dit. Niet je naam, niet je codenaam, en niet waar dit vandaan komt. '
     + 'Geef je het niet door, dan werkt de app gewoon: dan begint hij leeg.';
-  $('#over').setAttribute('data-open', '1');
+  celDialoog('over',true);
 }
 function stuurContext(velden){
   KLAAR = true;
@@ -365,7 +258,7 @@ function stuurContext(velden){
   }
 }
 $('#overJa').addEventListener('click', async () => {
-  $('#over').setAttribute('data-open', '0');
+  celDialoog('over',false);
   try {
     const r = await api('/api/appstore/context/geef', { id: OVERDRACHT, sleutel: SLEUTEL });
     stuurContext(r.velden || null);
@@ -373,7 +266,7 @@ $('#overJa').addEventListener('click', async () => {
   } catch (e) { meld(e.message); stuurContext(null); }
 });
 $('#overNee').addEventListener('click', () => {
-  $('#over').setAttribute('data-open', '0');
+  celDialoog('over',false);
   stuurContext(null);
   meld('Niet doorgegeven. De app begint leeg.');
 });
@@ -419,18 +312,18 @@ function tekenPaneel(){
 }
 $('#watMag').addEventListener('click', () => {
   const p = $('#paneel'), aan = p.getAttribute('data-open') === '1';
-  p.setAttribute('data-open', aan ? '0' : '1');
+  celDialoog('paneel',!aan);
   $('#watMag').setAttribute('aria-expanded', aan ? 'false' : 'true');
   if (!aan) tekenPaneel();
 });
-$('#sluit').addEventListener('click', () => { $('#paneel').setAttribute('data-open','0'); $('#watMag').setAttribute('aria-expanded','false'); });
+$('#sluit').addEventListener('click', () => { celDialoog('paneel',false); $('#watMag').setAttribute('aria-expanded','false'); });
 $('#bewaar').addEventListener('click', async () => {
   const houd = [...$('#lijst').querySelectorAll('input:checked')].map(i => i.value);
   try {
     const r = await api('/api/appstore/verleen', { sleutel: SLEUTEL, machtigingen: houd });
     STAND.verleend = r.verleend;
     meld(r.ingetrokken.length ? r.ingetrokken.length + ' ingetrokken. De app merkt dat meteen.' : 'Bewaard.');
-    $('#paneel').setAttribute('data-open','0'); $('#watMag').setAttribute('aria-expanded','false');
+    celDialoog('paneel',false); $('#watMag').setAttribute('aria-expanded','false');
   } catch (e) { meld(e.message); }
 });
 $('#weg').addEventListener('click', async () => {

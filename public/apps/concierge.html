@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -8,58 +8,18 @@
 <link rel="icon" href="/icons/pas-lifestyle.svg">
 <meta name="robots" content="noindex">
 <link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  :root{ --bg:var(--rtg-bg); --card:var(--rtg-card); --card2:var(--rtg-card2); --line:var(--rtg-line);
-    --txt:var(--rtg-txt); --muted:var(--rtg-muted); --soft:var(--rtg-soft);
-    --burgundy:#C23A5E; --gold:#A98F1C; --green:#4C9A75; }
-  *{margin:0;padding:0;box-sizing:border-box;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:3rem;}
-  h1,h2{font-family:'Bodoni Moda',serif;font-weight:500;letter-spacing:-.01em;}
-  header{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 86%,transparent));backdrop-filter:blur(8px);padding:1rem 1.1rem .7rem;border-bottom:1px solid var(--line);}
-  header .ey{font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));}
-  header h1{font-size:1.35rem;}
-  main{padding:1.1rem;max-width:760px;margin:0 auto;}
-  .kaart{background:var(--card);border:1px solid var(--line);border-radius:0;padding:1rem 1.1rem;margin-bottom:.9rem;}
-  .kaart .kop{display:flex;align-items:baseline;gap:.6rem;justify-content:space-between;}
-  .kaart .nm{font-weight:600;}
-  .kaart .cn{font-size:.78rem;color:var(--soft);letter-spacing:.04em;text-transform:uppercase;}
-  .meta{font-size:.82rem;color:var(--muted);margin-top:.3rem;line-height:1.5;}
-  .status{font-size:.72rem;padding:.15rem .55rem;border-radius:0;border:1px solid var(--line);color:var(--muted);white-space:nowrap;}
-  .status.aangevraagd{border-color:var(--gold);color:var(--rtg-leesgoud,var(--gold));}
-  .vk{font-size:.78rem;color:var(--soft);margin-top:.4rem;}
-  .acties{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.7rem;}
-  .knop{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:0;font:inherit;font-size:.8rem;padding:.4rem .7rem;cursor:pointer;}
-  .knop:hover{border-color:var(--gold);}
-  .knop.doe{background:var(--gold);color:#000;border-color:var(--gold);font-weight:600;}
-  .knop.af{border-color:var(--burgundy);color:var(--burgundy);}
-  .veld{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:0;color:var(--txt);font:inherit;font-size:.85rem;padding:.45rem .6rem;margin-top:.6rem;}
-  .leeg{color:var(--soft);text-align:center;padding:2.5rem 1rem;}
-  .inlog{max-width:340px;margin:3rem auto;text-align:center;}
-  .inlog input{width:100%;background:var(--card);border:1px solid var(--line);border-radius:0;color:var(--txt);font:inherit;padding:.6rem .8rem;margin:1rem 0;text-align:center;letter-spacing:.1em;}
-  .inlog .knop{width:100%;background:var(--gold);color:#000;border-color:var(--gold);font-weight:600;padding:.6rem;}
-  .melding{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);background:var(--card2);border:1px solid var(--line);border-radius:0;padding:.6rem 1rem;font-size:.85rem;opacity:0;transition:opacity .3s;z-index:30;pointer-events:none;}
-  .sectie{margin:2.2rem 0 .8rem;padding-bottom:.55rem;border-bottom:1px solid var(--line)}
-  .sectie span{font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold))}
-  .sectie h2{font-size:1.65rem;margin-top:.2rem}.veldblok{display:grid;gap:.45rem;margin-top:.7rem}.veldblok textarea{min-height:5rem;resize:vertical}
-</style>
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/dagkleur.css" rel="stylesheet">
 <script src="/shared/kantoorgesprek.js"></script>
 <script src="/shared/seizoen.js" defer></script>
-<link href="/shared/ios.css" rel="stylesheet">
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
-<header><div class="ey">RTG-kantoor</div><h1>Concierge-bureau</h1></header>
+<body class="ds-scherm ds-conciergebureau" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
+<header class="ds-kop"><a class="ds-knop ds-knop--stil" href="/apps/rtgkantoor.html">← Kantoor</a><a class="ds-kop__merk" href="/apps/home.html" aria-label="RTG Home">RTG</a></header>
+<div class="ds-conciergebureau__kop"><p class="ds-label">Persoonlijke aandacht</p><h1>Concierge-bureau</h1><p class="ds-meta">Verzoeken afstemmen, voorstellen voorbereiden en afspraken volgen.</p></div>
 <main id="main"><div class="leeg">Laden…</div></main>
-<div class="melding" id="melding"></div>
+<div class="melding" id="melding" role="status" aria-live="polite"></div>
 <script src="/shared/uitvoer.js"></script>
 <script src="/apps/concierge-lus-vorm.js"></script>
 <script src="/apps/concierge-lus.js"></script>
@@ -102,7 +62,11 @@ async function laad(){
   const uit = await Promise.allSettled([api('concierge'),api('rendezvous/concierge'),api('rendezvous/arrangements'),api('rendezvous/circles'),api('bureau')]);
   if(uit.some(x=>x.status==='rejected' && x.reason && x.reason.status===401)){ TOKEN=null; return inlog(); }
   const [d,rv,arrangements,circles,bureau] = uit.map(x=>x.status==='fulfilled'?x.value:null);
-  const reden = i => '<div class="leeg">Niet te laden: '+esc((uit[i].reason&&uit[i].reason.message)||'onbekende fout')+'</div>';
+  const reden = i => {
+    const fout=uit[i].reason;
+    if(fout && fout.status===403) return '<div class="leeg">Deze werksectie vraagt om een persoonlijk kantooraccount.<details><summary>Toegang bekijken</summary><p>'+esc(fout.message)+'</p></details></div>';
+    return '<div class="leeg">Niet te laden: '+esc((fout&&fout.message)||'onbekende fout')+'</div>';
+  };
   STATUS = (d&&d.statussen)||[];
   VERZOEKEN = (d&&d.verzoeken)||[];
   const oud=!d?reden(0):d.verzoeken.length?d.verzoeken.map(kaart).join(''):'<div class="leeg">Geen algemene verzoeken.</div>';
@@ -111,11 +75,11 @@ async function laad(){
   /* De zaken van het Privékantoor, met de werkvloer van de concierge-lus
      (apps/concierge-lus.js). Bovenaan: daar wacht een lid op een mens. */
   const LUS = window.RTGLusKantoor;
-  $('#main').innerHTML = (LUS ? (bureau ? LUS.sectie(bureau) : '<div class="sectie"><span>Privékantoor</span><h2>Zaken van De Rechterhand</h2></div>'+reden(4)) : '')+
-    '<div class="sectie"><span>Rendez-vous</span><h2>Concierge-verzoeken</h2></div>'+rvCards+
-    '<div class="sectie"><span>Rendez-vous</span><h2>Arrange It</h2></div>'+arrangeCards+
-    '<div class="sectie"><span>Society</span><h2>Circles</h2></div>'+(circles?circleBureau(circles.circles||[]):reden(3))+
-    '<div class="sectie"><span>RTG</span><h2>Algemene Concierge</h2></div>'+oud;
+  $('#main').innerHTML = '<nav class="ds-conciergebureau__nav" aria-label="Werksecties"><a href="#privekantoor" data-ds-actie="Bekijk het privékantoor">Privékantoor</a><a href="#rendezvous" data-ds-actie="Bekijk Rendez-vous">Rendez-vous</a><a href="#arrange" data-ds-actie="Bekijk arrangementen">Arrangementen</a><a href="#society" data-ds-actie="Bekijk Circles">Circles</a><a href="#algemeen" data-ds-actie="Bekijk algemene verzoeken">Algemeen</a></nav><section id="privekantoor">'+(LUS ? (bureau ? LUS.sectie(bureau) : '<div class="sectie"><span>Privékantoor</span><h2>Zaken van De Rechterhand</h2></div>'+reden(4)) : '')+
+    '</section><div class="sectie" id="rendezvous"><span>Rendez-vous</span><h2>Concierge-verzoeken</h2></div>'+rvCards+
+    '<div class="sectie" id="arrange"><span>Rendez-vous</span><h2>Arrange It</h2></div>'+arrangeCards+
+    '<div class="sectie" id="society"><span>Society</span><h2>Circles</h2></div>'+(circles?circleBureau(circles.circles||[]):reden(3))+
+    '<div class="sectie" id="algemeen"><span>RTG</span><h2>Algemene Concierge</h2></div>'+oud;
   VERZOEKEN.forEach(bind);
   if(LUS && bureau) LUS.bind(laad);
   if(rv) (rv.requests||[]).forEach(bindRv);
@@ -132,7 +96,7 @@ function kaart(v){
     + (v.laatste?'<div class="meta">Laatste stap: '+esc(v.laatste)+'</div>':'')
     + (vk?'<div class="vk">Vaste voorkeuren - '+vk+'</div>':'')
     + (v.zaak?'<div class="vk">Dit verzoek is een zaak in de concierge-lus; de volledige werkvloer staat bovenaan bij het Privékantoor.</div>':'')
-    + '<input class="veld notitie" placeholder="Notitie voor het lid (optioneel)">'
+    + '<input class="veld notitie" aria-label="Notitie voor het lid (optioneel)" placeholder="Notitie voor het lid (optioneel)">'
     + '<div class="acties">'+STATUS.map(s=>'<button class="knop'+(s==='afgewezen'?' af':s==='bevestigd'||s==='afgerond'?' doe':'')+'" data-s="'+esc(s)+'">'+esc(s)+'</button>').join('')+'</div>'
     + '</div>';
 }
@@ -148,12 +112,12 @@ function bind(v){
 function rvKaart(v){
   const nodig=v.state==='IN_PROGRESS'?'Voorstel voor het lid':v.state==='MEMBER_APPROVAL'?'Werkelijke bevestiging':'';
   const next={REQUESTED:['ACKNOWLEDGED','CANNOT_FULFIL'],ACKNOWLEDGED:['IN_PROGRESS','CANNOT_FULFIL'],IN_PROGRESS:['PROPOSED','CANNOT_FULFIL'],MEMBER_APPROVAL:['CONFIRMED','CANNOT_FULFIL']}[v.state]||[];
-  return '<div class="kaart" data-rv="'+esc(v.id)+'"><div class="kop"><span class="nm">'+esc(v.subject)+'</span><span class="status">'+esc(v.state)+'</span></div><div class="cn">'+esc(v.city||'Geen stad')+' · '+esc(v.window||'Geen datumvenster')+'</div><div class="meta">'+esc(v.request)+'</div>'+(v.proposal?'<div class="meta">Voorstel: '+esc(v.proposal)+'</div>':'')+(nodig?'<div class="veldblok"><textarea class="veld rv-inhoud" placeholder="'+esc(nodig)+'"></textarea></div>':'')+'<div class="acties">'+next.map(s=>'<button class="knop '+(s==='CONFIRMED'?'doe':s==='CANNOT_FULFIL'?'af':'')+'" data-rv-step="'+esc(s)+'">'+esc(s)+'</button>').join('')+'</div></div>';
+  return '<div class="kaart" data-rv="'+esc(v.id)+'"><div class="kop"><span class="nm">'+esc(v.subject)+'</span><span class="status">'+esc(v.state)+'</span></div><div class="cn">'+esc(v.city||'Geen stad')+' · '+esc(v.window||'Geen datumvenster')+'</div><div class="meta">'+esc(v.request)+'</div>'+(v.proposal?'<div class="meta">Voorstel: '+esc(v.proposal)+'</div>':'')+(nodig?'<div class="veldblok"><textarea class="veld rv-inhoud" aria-label="'+esc(nodig)+'" placeholder="'+esc(nodig)+'"></textarea></div>':'')+'<div class="acties">'+next.map(s=>'<button class="knop '+(s==='CONFIRMED'?'doe':s==='CANNOT_FULFIL'?'af':'')+'" data-rv-step="'+esc(s)+'">'+esc(s)+'</button>').join('')+'</div></div>';
 }
 function bindRv(v){const el=$('[data-rv="'+CSS.escape(v.id)+'"]');if(!el)return;el.querySelectorAll('[data-rv-step]').forEach(b=>b.onclick=async()=>{const value=(el.querySelector('.rv-inhoud')||{}).value||'';try{await api('rendezvous/concierge/step',{id:v.id,state:b.dataset.rvStep,proposal:value,confirmation:value});meld('Rendez-vous-verzoek bijgewerkt.');laad();}catch(e){meld(e.message);}});}
-function arrangeKaart(v){const next={REQUESTED:['ACKNOWLEDGED','CANNOT_FULFIL'],ACKNOWLEDGED:['IN_PROGRESS','CANNOT_FULFIL'],IN_PROGRESS:['CONFIRMED','CANNOT_FULFIL']}[v.state]||[];return '<div class="kaart" data-arrange="'+esc(v.id)+'"><div class="kop"><span class="nm">'+esc(v.setting||'Arrangement')+'</span><span class="status">'+esc(v.state)+'</span></div><div class="cn">'+esc((v.members||[]).join(' · '))+'</div><div class="meta">'+esc([v.city,v.from,v.to,v.daypart].filter(Boolean).join(' · '))+'</div>'+(v.state==='IN_PROGRESS'?'<div class="veldblok"><textarea class="veld arrange-confirmation" placeholder="Bevestigde locatie, datum, tijd en reserveringsinformatie"></textarea></div>':'')+'<div class="acties">'+next.map(s=>'<button class="knop '+(s==='CONFIRMED'?'doe':s==='CANNOT_FULFIL'?'af':'')+'" data-arrange-step="'+esc(s)+'">'+esc(s)+'</button>').join('')+'</div></div>';}
+function arrangeKaart(v){const next={REQUESTED:['ACKNOWLEDGED','CANNOT_FULFIL'],ACKNOWLEDGED:['IN_PROGRESS','CANNOT_FULFIL'],IN_PROGRESS:['CONFIRMED','CANNOT_FULFIL']}[v.state]||[];return '<div class="kaart" data-arrange="'+esc(v.id)+'"><div class="kop"><span class="nm">'+esc(v.setting||'Arrangement')+'</span><span class="status">'+esc(v.state)+'</span></div><div class="cn">'+esc((v.members||[]).join(' · '))+'</div><div class="meta">'+esc([v.city,v.from,v.to,v.daypart].filter(Boolean).join(' · '))+'</div>'+(v.state==='IN_PROGRESS'?'<div class="veldblok"><textarea class="veld arrange-confirmation" aria-label="Bevestigde locatie, datum, tijd en reserveringsinformatie" placeholder="Bevestigde locatie, datum, tijd en reserveringsinformatie"></textarea></div>':'')+'<div class="acties">'+next.map(s=>'<button class="knop '+(s==='CONFIRMED'?'doe':s==='CANNOT_FULFIL'?'af':'')+'" data-arrange-step="'+esc(s)+'">'+esc(s)+'</button>').join('')+'</div></div>';}
 function bindArrange(v){const el=$('[data-arrange="'+CSS.escape(v.id)+'"]');if(!el)return;el.querySelectorAll('[data-arrange-step]').forEach(b=>b.onclick=async()=>{try{await api('rendezvous/arrangement/step',{id:v.id,state:b.dataset.arrangeStep,confirmation:(el.querySelector('.arrange-confirmation')||{}).value||''});meld('Arrangement bijgewerkt.');laad();}catch(e){meld(e.message);}});}
-function circleBureau(circles){return '<div class="kaart"><div class="kop"><span class="nm">Nieuwe Circle</span></div><input class="veld" id="circleName" maxlength="80" placeholder="Naam"><input class="veld" id="circleTheme" maxlength="60" placeholder="Thema"><input class="veld" id="circleContext" maxlength="400" placeholder="Besloten context"><div class="acties"><button class="knop doe" id="circleCreate">Circle maken</button></div></div>'+circles.map(c=>'<div class="kaart" data-circle-office="'+esc(c.id)+'"><div class="kop"><span class="nm">'+esc(c.name)+'</span><span class="status">'+c.members+' leden · '+c.gatherings+' gatherings</span></div><div class="meta">'+esc(c.theme||'Private Society')+'</div><input class="veld circle-codename" maxlength="80" placeholder="Codenaam uitnodigen"><div class="acties"><button class="knop" data-circle-invite>Uitnodigen</button></div><input class="veld circle-title" maxlength="100" placeholder="Gathering"><input class="veld circle-city" maxlength="60" placeholder="Stad"><input class="veld circle-date" type="date"><input class="veld circle-context" maxlength="400" placeholder="Context"><div class="acties"><button class="knop" data-circle-gathering>Gathering toevoegen</button></div></div>').join('');}
+function circleBureau(circles){return '<div class="kaart"><div class="kop"><span class="nm">Nieuwe Circle</span></div><input class="veld" id="circleName" maxlength="80" aria-label="Naam" placeholder="Naam"><input class="veld" id="circleTheme" maxlength="60" aria-label="Thema" placeholder="Thema"><input class="veld" id="circleContext" maxlength="400" aria-label="Besloten context" placeholder="Besloten context"><div class="acties"><button class="knop doe" id="circleCreate">Circle maken</button></div></div>'+circles.map(c=>'<div class="kaart" data-circle-office="'+esc(c.id)+'"><div class="kop"><span class="nm">'+esc(c.name)+'</span><span class="status">'+c.members+' leden · '+c.gatherings+' gatherings</span></div><div class="meta">'+esc(c.theme||'Private Society')+'</div><input class="veld circle-codename" maxlength="80" aria-label="Codenaam uitnodigen" placeholder="Codenaam uitnodigen"><div class="acties"><button class="knop" data-circle-invite>Uitnodigen</button></div><input class="veld circle-title" maxlength="100" aria-label="Gathering" placeholder="Gathering"><input class="veld circle-city" maxlength="60" aria-label="Stad" placeholder="Stad"><input class="veld circle-date" type="date" aria-label="Datum bijeenkomst"><input class="veld circle-context" maxlength="400" aria-label="Context" placeholder="Context"><div class="acties"><button class="knop" data-circle-gathering>Gathering toevoegen</button></div></div>').join('');}
 function bindCircles(circles){const create=$('#circleCreate');if(create)create.onclick=async()=>{try{await api('rendezvous/circle/create',{name:$('#circleName').value,theme:$('#circleTheme').value,context:$('#circleContext').value,idempotencyKey:RTGId('rv-circle')});laad();}catch(e){meld(e.message);}};circles.forEach(c=>{const el=$('[data-circle-office="'+CSS.escape(c.id)+'"]');if(!el)return;el.querySelector('[data-circle-invite]').onclick=async()=>{try{await api('rendezvous/circle/invite',{circleId:c.id,codename:el.querySelector('.circle-codename').value});meld('Uitnodiging verwerkt.');laad();}catch(e){meld(e.message);}};el.querySelector('[data-circle-gathering]').onclick=async()=>{try{await api('rendezvous/circle/gathering',{circleId:c.id,title:el.querySelector('.circle-title').value,city:el.querySelector('.circle-city').value,date:el.querySelector('.circle-date').value,context:el.querySelector('.circle-context').value,idempotencyKey:RTGId('rv-gathering')});laad();}catch(e){meld(e.message);}};});}
 
 if(TOKEN) laad(); else inlog();

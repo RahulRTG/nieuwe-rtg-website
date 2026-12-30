@@ -26,8 +26,8 @@
       mandje is leeg, het tabblad "Mijn bestellingen" gaat open met het mandje
       erin, en de API kent datzelfde mandje met twee delen.
 
-   Wat NIET is beproefd: bezorgen en afhalen (die gaan langs de serverbevestigde
-   checkout en een betaalkeuze, en dat is een eigen weg), de 428 van de
+   Wat NIET is beproefd: de daadwerkelijke betaaluitvoering bij bezorgen en afhalen
+   (de afhaalcheckout wordt wel geopend en weer gesloten), de 428 van de
    gegevenspoort (het lid registreert met een telefoonnummer) en de concierge.
 
    Draai los: node --test test/bestellen-scherm.e2e.js */
@@ -38,6 +38,8 @@ const os = require('os');
 const path = require('path');
 const { startServer, stop, letOpFouten, laadPlaywright, browserOpties, geenBrowser } = require('./helper');
 
+const { geenOverloop, beeld } = require('./lib/ds-toets');
+const { weergaven } = require('./lib/persoonlijk-ds');
 const pw = laadPlaywright();
 
 test('Bestellen: zoeken vindt het gerecht, alcohol krijgt geen plusknop, en een foodcourt-mandje van twee loketten wordt echt besteld',
@@ -72,7 +74,7 @@ test('Bestellen: zoeken vindt het gerecht, alcohol krijgt geen plusknop, en een 
       assert.ok(alcohol && gewoonA && gewoonB, 'de zaaiset draagt de opstelling voor deze toets');
 
       browser = await pw.chromium.launch(browserOpties(pw));
-      const ctx = await browser.newContext({ viewport: { width: 1200, height: 900 } });
+      const ctx = await browser.newContext({ viewport: { width: 1200, height: 900 }, reducedMotion: 'reduce', serviceWorkers: 'block' });
       await ctx.addInitScript((token) => {
         localStorage.setItem('rtg_member_token', token);
         localStorage.setItem('rtg_lang', 'nl');
@@ -114,6 +116,7 @@ test('Bestellen: zoeken vindt het gerecht, alcohol krijgt geen plusknop, en een 
       assert.equal((await kaart1).status(), 200);
       await page.waitForFunction((n) => document.querySelectorAll('#kaartLijst .item').length === n,
         kaartA.length, { timeout: 15000 });
+      await weergaven(page,'eetgast-kaart');
       await page.selectOption('#modus', 'foodcourt');
       assert.equal(await verborgen('#adresVak'), true, 'de foodcourt vraagt geen bezorgadres');
       assert.equal(await tekst('#zakenKop'), 'Kies meerdere loketten');
@@ -129,6 +132,22 @@ test('Bestellen: zoeken vindt het gerecht, alcohol krijgt geen plusknop, en een 
       await page.waitForFunction(() => !document.querySelector('#mand').hidden, null, { timeout: 10000 });
       assert.equal(await tekst('#mandTekst'), '1 × gekozen');
       assert.equal(await page.locator('#bBestel').isDisabled(), false, 'met iets in het mandje mag er besteld worden');
+
+      /* Controle is geen bestelling; ook op mobiel blijft de dialoog bedienbaar. */
+      await page.selectOption('#modus','afhaal');
+      let mutaties=0;const tel=r=>{if (/\/(bestel|bevestig|betaal)$/.test(new URL(r.url()).pathname)) mutaties++;};page.on('request',tel);
+      await page.locator('#bBestel').click();await page.locator('#checkoutLaag:not([hidden])').waitFor();
+      for(const width of [390,820,1440]) {
+        await page.setViewportSize({width,height:900});await geenOverloop(page);
+        assert.equal(await page.locator('.checkoutkaart').evaluate(e=>e.scrollWidth<=e.clientWidth+1),true);
+        await beeld(page,'eetgast-checkout-'+width);
+      }
+      await page.locator('#bCheckoutSluit').focus();await page.keyboard.press('Shift+Tab');
+      assert.equal(await page.locator('#bBevestig').evaluate(e=>e===document.activeElement),true);
+      await page.keyboard.press('Escape');assert.equal(await page.locator('#checkoutLaag').isVisible(),false);
+      assert.equal(await page.locator('#bBestel').evaluate(e=>e===document.activeElement),true);
+      assert.equal(mutaties,0);page.off('request',tel);
+      await page.selectOption('#modus','foodcourt');
 
       const ontdekt = page.waitForResponse((r) => r.url().endsWith('/api/gast/eten/ontdekken'), { timeout: 20000 });
       await page.locator('[data-ingang="ontdekken"]').click();
@@ -209,10 +228,26 @@ test('Bestellen: zoeken vindt het gerecht, alcohol krijgt geen plusknop, en een 
         null, { timeout: 15000 });
       assert.match(await tekst('#lopendLijst'), /2 loketten/, 'het lopende mandje toont zijn twee loketten');
 
+      await weergaven(page,'eetgast-besteld');
       const mijn = await post('/api/gast/foodcourt/mijn', {}, LID);
       const mandje = (mijn.body.mandjes || []).find((m) => m.mandjeId === uit.mandjeId);
       assert.ok(mandje, 'het mandje van het scherm staat op de server');
       assert.equal(mandje.delen.length, 2, 'met twee delen');
+
+      /* Eigen optiegerecht via de echte zaakroute, uitsluitend in deze tijdelijke database. */
+      const roster=(await post('/api/supplier/roster',{code:'KIKUNOI'})).body;
+      const mgr=roster.staff.find(x=>x.role==='manager');assert.ok(mgr);
+      const zaak=(await post('/api/supplier/login',{code:'KIKUNOI',staffId:mgr.id,pin:'1234'})).body.token;assert.ok(zaak);
+      const kaartZet=await post('/api/supplier/menu',{menu:[{id:'ds-optiegerecht',name:'Proefgerecht',price:12,cat:'Lunch',station:'keuken',opties:[{id:'bereiding',naam:'Bereiding',max:1,keuzes:[{id:'warm',naam:'Warm',prijsCenten:0}]}]}]},zaak);assert.equal(kaartZet.status,200);
+      await page.reload();await page.locator('#zaken .zaakknop[data-zaak="KIKUNOI"]').click();
+      const optie={id:'ds-optiegerecht'};
+      page.on('request',tel);mutaties=0;
+      await page.locator('.configknop[data-config="'+optie.id+'"]').click();await page.locator('#configLaag:not([hidden])').waitFor();
+      await page.setViewportSize({width:390,height:900});await geenOverloop(page);await beeld(page,'eetgast-samenstellen-390');
+      await page.locator('#bConfigSluit').focus();await page.keyboard.press('Shift+Tab');
+      assert.equal(await page.locator('#bConfigBewaar').evaluate(e=>e===document.activeElement),true);
+      await page.keyboard.press('Escape');assert.equal(await page.locator('#configLaag').isVisible(),false);
+      assert.equal(mutaties,0);page.off('request',tel);
 
       assert.deepEqual(fouten, [], 'geen JS-fouten op het bestelscherm: ' + fouten.join(' | '));
     } finally {

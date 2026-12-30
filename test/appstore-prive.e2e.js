@@ -41,6 +41,7 @@ test('eigen project → privétester → echte cel → verbeterde versie → bev
     await maker.goto(srv.base + '/apps/appstore-uitgever.html');
     await maker.locator('#eigenEditor summary').click();
     await maker.locator('[data-basis]').click();
+    await maker.waitForFunction(() => document.querySelector('#mSleutel').value.startsWith('mijn-app-') && !document.querySelector('[data-basis]').disabled);
     await maker.locator('#mSleutel').fill('prive-browser');
     await maker.locator('#mNaam').fill('Mijn eigen product');
     await maker.locator('[data-bestand]').selectOption('app.js');
@@ -93,7 +94,7 @@ test('eigen project → privétester → echte cel → verbeterde versie → bev
     const cel = await browser.newPage(); volg(cel); await cel.addInitScript(t => { try { localStorage.setItem('rtg_member_token', t); } catch (e) {} }, lid);
     await tester.evaluate(async () => { await navigator.serviceWorker.register('/sw.js'); await navigator.serviceWorker.ready; });
     await cel.goto(srv.base + '/apps/appcel.html?app=prive-browser');
-    await cel.locator('#opening[data-weg="1"]').waitFor();
+    await cel.locator('#opening[data-weg="1"]').waitFor({state:'attached'});
     await cel.frameLocator('iframe').locator('#actie').hover();
     await cel.frameLocator('iframe').locator('#actie').click();
     await cel.frameLocator('iframe').locator('#resultaat').filter({ hasText: 'Mijn wijziging werkt' }).waitFor();

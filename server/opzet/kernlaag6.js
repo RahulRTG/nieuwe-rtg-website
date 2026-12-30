@@ -112,22 +112,7 @@ Object.assign(kern, require('../kern/clips').maakClips({
 Object.assign(kern, require('../kern/office').maakOffice({
   db, save, crypto, schoon, codenaamVan: kern.codenaamVan, keyVanCodenaam, sseToCustomer, anthropic
 }));
-/* Het AI-stuur (kern/stuur.js): Rahul voert acties uit op elk toegestaan
-   API-pad, als interne aanroep met de eigen inlog van de gebruiker. Een
-   codepad, dezelfde rechten en dezelfde schakelkast als de app-knoppen. */
-/* `isolatie` gaat LUI mee: de isolatielaag hangt zichzelf op kern.isolatie op
-   vanuit routes/isolatie.js, en die wordt na deze regel gemount. Hem hier als
-   waarde meegeven zou hem voorgoed op `undefined` vastzetten -- en dan versmalt
-   het stuur nooit, zonder dat iets dat zegt. */
-Object.assign(kern, require('../kern/stuur').maakStuur({ log, anthropic, app, crypto,
-  isolatie: () => kern.isolatie }));
-/* De opzoekers achter de verwijzingsketen (kern/stuur/menscontext-opzoek.js,
-   EDGE.md par. 14.4): elk domein meldt zijn EIGEN soort; de rest blijft ONOPGELOST. */
-kern.contextDomeinen = require('../kern/stuur/menscontext-opzoek').maakContextDomeinen();
-if (kern.agenda && kern.agenda.contextDomein) kern.contextDomeinen.meld(kern.agenda.contextDomein);
-if (kern.reisbureau && kern.reisbureau.contextDomein) kern.contextDomeinen.meld(kern.reisbureau.contextDomein);
-if (kern.fluister && kern.fluister.conceptDomein) kern.contextDomeinen.meld(kern.fluister.conceptDomein);
-if (kern.rechterhandDossier) kern.contextDomeinen.meld(kern.rechterhandDossier.reisboekContext);
+require('./stuur')(kern,hulp);
 /* Passkeys (kern/webauthn.js): inloggen met vingerafdruk/gezicht/sleutel.
    De verificatie draait op de eigen WebAuthn-laag (server/webauthn.js) op Node's
    crypto; wij bewaren alleen publieke sleutels per account, challenges leven kort

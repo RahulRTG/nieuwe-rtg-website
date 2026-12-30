@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <meta charset="utf-8">
 <!-- id.js zonder defer en vooraan: RTGId levert id's die al tijdens het parsen nodig zijn -->
@@ -10,122 +10,34 @@
 <meta name="theme-color" content="#0C0C0B">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Website-maker">
-<link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/webblok.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  :root{ --bg:var(--rtg-bg); --card:var(--rtg-card); --card2:var(--rtg-card2); --line:var(--rtg-line);
-    --txt:var(--rtg-txt); --muted:var(--rtg-muted); --soft:var(--rtg-soft); --burgundy:#C23A5E; --gold:#A98F1C; --green:#4C9A75; }
-  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;}
-  h1,h2{font-family:'Bodoni Moda',serif;font-weight:500;letter-spacing:-.01em;}
-  header{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 92%,transparent));backdrop-filter:blur(8px);border-bottom:1px solid var(--line);
-    display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;padding:calc(env(safe-area-inset-top) + .7rem) 1rem .7rem;}
-  header .ey{font-size:.6rem;letter-spacing:.24em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));}
-  header h1{font-size:1.05rem;}
-  header .terug{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:0;padding:.35rem .6rem;font:inherit;font-size:.78rem;cursor:pointer;text-decoration:none;}
-  .titelin{background:var(--card2);border:1px solid var(--line);color:var(--txt);font:inherit;font-size:.85rem;border-radius:0;padding:.4rem .6rem;min-width:11rem;}
-  .sp{flex:1 1 auto;}
-  .knop{background:var(--card2);border:1px solid var(--line);color:var(--txt);font:inherit;font-size:.8rem;font-weight:600;border-radius:0;padding:.45rem .8rem;cursor:pointer;white-space:nowrap;}
-  .knop:hover{border-color:var(--gold);}
-  .knop.prim{background:var(--burgundy);border-color:var(--burgundy);color:#fff;}
-  .knop.online{background:var(--green);border-color:var(--rtg-leesgroen,var(--green));color:#fff;}
-  .knop.aan{border-color:var(--gold);color:var(--rtg-leesgoud,var(--gold));}
-  .swatches{display:flex;gap:.35rem;align-items:center;}
-  .swatch{border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;}
-  .swatch.actief{border-color:#fff;}
-  .kleurbalk{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;}
-  .kleurbalk label{display:flex;flex-direction:column;align-items:center;gap:.15rem;font-size:.52rem;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);cursor:pointer;}
-  .kleurbalk input[type=color]{width:1.7rem;height:1.4rem;border:1px solid var(--line);border-radius:0;background:none;padding:0;cursor:pointer;}
-  .kleurbalk .knop{padding:.3rem .55rem;font-size:.7rem;}
-  .apparaten{display:flex;gap:.15rem;background:var(--card2);border:1px solid var(--line);border-radius:0;padding:.15rem;}
-  .apparaten button{background:transparent;border:0;color:var(--muted);font:inherit;font-size:.72rem;font-weight:600;padding:.3rem .55rem;border-radius:0;cursor:pointer;white-space:nowrap;}
-  .apparaten button.aan{background:var(--bg);color:var(--rtg-leesgoud,var(--gold));}
-  /* iOS places the page title here too: heading, access notice and editor
-     are successive content, never columns competing for a phone's width. */
-  main{padding:1.3rem;display:block;min-height:60vh;}
-  #hoofd>div{min-width:0;max-width:100%;margin-inline:auto;}
-  .doek{border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.4);}
-  .doek.mobielkader{border-radius:0;border:2px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.5);}
-  /* bewerk-affordances */
-  .bewerk .wb-blok{outline:1px dashed transparent;transition:outline-color .15s;}
-  .bewerk .wb-blok:hover{outline-color:color-mix(in srgb,var(--gold) 55%,transparent);}
-  .bew{outline:none;border-radius:0;cursor:text;}
-  .bewerk .bew:hover{box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 30%,transparent);}
-  .bewerk .b-beeld img,.bewerk .b-gal img{cursor:pointer;}
-  .bwbalk{position:absolute;top:6px;right:6px;display:flex;gap:.25rem;z-index:3;background:rgba(12,12,11,.86);border:1px solid var(--line);border-radius:0;padding:.2rem;opacity:.72;transition:opacity .15s;}
-  .bewerk .wb-blok:hover>.bwbalk,.bewerk .wb-blok:focus-within>.bwbalk{opacity:1;}
-  .bwbalk button{width:26px;height:26px;border-radius:0;border:1px solid var(--line);background:var(--card2);color:var(--txt);cursor:pointer;font-size:.85rem;line-height:1;display:grid;place-items:center;}
-  .bwbalk button:hover{border-color:var(--gold);}
-  .bwbalk button.aan{border-color:var(--gold);color:var(--rtg-leesgoud,var(--gold));}
-  .bwbalk button svg{display:block;}
-  .bwbalk .weg:hover{background:var(--burgundy);border-color:var(--burgundy);color:#fff;}
-  .wb-blok.sleep{opacity:.5;}
-  .bewerk .wb-blok.dim{opacity:.4;}
-  .vlabel{position:absolute;top:6px;left:6px;z-index:3;background:rgba(12,12,11,.86);border:1px solid var(--gold);color:var(--rtg-leesgoud,var(--gold));font-family:'Inter',sans-serif;font-size:.6rem;letter-spacing:.06em;text-transform:uppercase;padding:.16rem .45rem;border-radius:0;}
-  .vlabel.var{border-color:var(--rtg-leesgroen,var(--green));color:var(--rtg-leesgroen,var(--green));}
-  #versienoot{color:var(--rtg-leesgroen,var(--green));}
-  .leegdoek{padding:4rem 1.4rem;text-align:center;color:var(--dmut);}
-  /* onderweg-status-lint */
-  .lint{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;padding:.5rem 1rem;background:var(--card);border-bottom:1px solid var(--line);font-size:.82rem;color:var(--muted);}
-  .lint .adres{color:var(--rtg-leesgoud,var(--gold));font-weight:600;}
-  .lint .stip{width:.55rem;height:.55rem;border-radius:50%;background:var(--soft);display:inline-block;}
-  .lint .stip.aan{background:var(--green);}
-  .lint a{color:var(--rtg-leesgoud,var(--gold));}
-  /* sheets */
-  .sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;place-items:center;z-index:40;padding:1.2rem;}
-  .sheet.open{display:grid;}
-  .sheet .box{background:var(--card);border:1px solid var(--line);border-radius:0;padding:1.1rem;max-width:520px;width:100%;max-height:82vh;overflow:auto;}
-  .sheet h2{font-size:1.15rem;margin-bottom:.2rem;}
-  .sheet .sub{font-size:.8rem;color:var(--soft);margin-bottom:.9rem;}
-  .blokkies{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.5rem;}
-  .blokkies button{background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:0;padding:.7rem .5rem;font:inherit;font-size:.82rem;cursor:pointer;text-align:left;}
-  .blokkies button:hover{border-color:var(--gold);}
-  .blokkies .k{display:block;font-size:.66rem;color:var(--soft);margin-top:.2rem;}
-  .beeldgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:.5rem;}
-  .beeldgrid button{padding:0;border:2px solid var(--line);border-radius:0;overflow:hidden;cursor:pointer;background:none;}
-  .beeldgrid button:hover{border-color:var(--gold);}
-  .beeldgrid img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;}
-  .adresin{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:0;color:var(--txt);font:inherit;padding:.6rem .7rem;}
-  .adresrij{display:flex;align-items:center;gap:.3rem;margin:.5rem 0;}
-  .adresrij .suf{color:var(--rtg-leesgoud,var(--gold));font-weight:600;}
-  .lijstrij{display:flex;align-items:center;gap:.6rem;background:var(--card2);border:1px solid var(--line);border-radius:0;padding:.55rem .7rem;margin-bottom:.4rem;}
-  .lijstrij .nm{flex:1;font-size:.9rem;font-weight:600;}
-  .lijstrij .mt{font-size:.72rem;color:var(--soft);}
-  .lijstrij button{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:0;padding:.3rem .55rem;font:inherit;font-size:.75rem;cursor:pointer;}
-  .melding{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);background:#000;border:1px solid var(--gold);color:var(--txt);padding:.55rem .9rem;border-radius:0;font-size:.82rem;opacity:0;transition:opacity .25s;pointer-events:none;z-index:60;}
-  #hoofd>.inlog{width:min(100%,460px);min-width:0;margin:2rem auto;text-align:center;padding:1.3rem;overflow-wrap:anywhere;}
-  .inlog a{color:var(--rtg-leesgoud,var(--gold));}
-  .tip{max-width:640px;margin:0 auto 0;padding:.8rem 1rem;color:var(--muted);font-size:.86rem;line-height:1.6;border:1px solid var(--line);border-radius:0;background:var(--card);}
-  .tip b{color:var(--rtg-leesgoud,var(--gold));font-weight:600;}
-</style>
-<link href="/shared/ios.css" rel="stylesheet">
-<style data-rtg-stijlattr>
-/* Presentatie uit inline attributen blijft in het bestaande stijlblad. */
-.s-14jo6ez:not(#_#_#_){font-family:'Bodoni Moda',serif}
-.s-16gpxl2:not(#_#_#_){color:var(--muted);margin-top:0.5rem;line-height:1.6}
-.s-1eltjr2:not(#_#_#_){color:var(--soft);font-size:.85rem}
-.s-1tgxa33:not(#_#_#_){width:100%;max-width:1080px}
-.s-uavf10:not(#_#_#_){font-size:.8rem;color:var(--soft);margin-top:0.75rem}
-.s-xmivqi:not(#_#_#_){margin-bottom:1.25rem}
-.s-ykf4ln:not(#_#_#_){gap:.5rem;margin:0.25rem 0 0.75rem;align-items:center}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
-<link href="/ds/componenten/presentatierol.css" rel="stylesheet">
+
+
+
+
+
+
+
+
+
+
+
+
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
-<script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+
+
+
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js" defer></script>
+<script src="/apps/burgerrecht-edge.js" defer></script>
 </head>
-<body data-rtg-context-bron="sitemaker" class="rtg-stijl" data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard">
+<body class="ds-scherm ds-werktools ds-webstudio" data-ds-schermtype="canvas" data-rtg-world="work" data-rtg-context-bron="sitemaker">
+<a class="ds-skip" href="#hoofd">Naar het ontwerp</a>
 <header>
   <a class="terug" href="/apps/app.html">← Apps</a>
   <div><div class="ey">RTG · voor ondernemers</div><h1>Website-maker</h1></div>
   <input class="titelin" id="titel" maxlength="80" placeholder="Naam van je bedrijf" aria-label="Naam van je website">
-  <div class="swatches" id="swatches" aria-label="Accentkleur"></div>
+  <details class="ds-studio-instellingen"><summary>Vormgeving en toestellen</summary><div class="swatches" id="swatches" aria-label="Accentkleur"></div>
   <button class="knop" id="themaKnop" title="Licht of donker">Donker</button>
   <div class="kleurbalk" role="group" aria-label="Kleuren zelf kiezen">
     <label title="Accentkleur (knoppen, accenten)"><span>Accent</span><input type="color" id="kAcc" aria-label="Accentkleur"></label>
@@ -140,12 +52,12 @@
     <button type="button" data-a="tablet">Tablet</button>
     <button type="button" data-a="desktop">Desktop</button>
   </div>
-  <span class="sp"></span>
+  </details><button class="knop" type="button" data-ds-actie="Ontwerp benoemen" data-burgerrecht-doel="titel">Naam invullen</button><span class="sp"></span>
   <button class="knop" id="aiKnop" title="Vraag de assistent het ontwerp aan te passen">AI</button>
-  <button class="knop" id="terugKnop" title="Eerdere versies van deze site" aria-haspopup="dialog" aria-controls="openSheet">Historie</button>
-  <button class="knop" id="blokKnop" aria-haspopup="dialog" aria-controls="blokSheet">+ Blok</button>
-  <button class="knop" id="bewerkKnop">Voorbeeld</button>
-  <button class="knop" id="openKnop" aria-haspopup="dialog" aria-controls="openSheet">Mijn sites</button>
+  <button class="knop" id="terugKnop" data-ds-actie="Versiegeschiedenis" title="Eerdere versies van deze site" aria-haspopup="dialog" aria-controls="openSheet">Historie</button>
+  <button class="knop" id="blokKnop" data-ds-actie="Blok voorbereiden" aria-haspopup="dialog" aria-controls="blokSheet">+ Blok</button>
+  <button class="knop" id="bewerkKnop" data-ds-actie="Voorbeeld wisselen">Voorbeeld</button>
+  <button class="knop" id="openKnop" data-ds-actie="Ontwerpen openen" aria-haspopup="dialog" aria-controls="openSheet">Mijn sites</button>
   <button class="knop" id="bewaarKnop">Bewaren</button>
 </header>
 <!-- "Ga online" stond in de werkbalk hierboven, en die scrolt op een telefoon in
@@ -154,25 +66,25 @@
      /apps/websitestudio.html: de vaste strook onderaan (shared/rtg-ui.css,
      .rtg-duimbalk), boven telefoonmaat gewoon een rij onder de kop.
      GRAMMATICA.md: "ik wil iets doen -> mijn duim vindt het onderaan". -->
-<div class="rtg-duimbalk"><button class="knop prim" id="onlineKnop" data-hoofdactie aria-haspopup="dialog" aria-controls="onlineSheet">Ga online</button></div>
+<div class="ds-studio-acties"><button class="knop prim" id="onlineKnop" data-hoofdactie aria-haspopup="dialog" aria-controls="onlineSheet">Ga online</button></div>
 <div class="lint" id="lint" hidden>
   <span class="stip" id="lintStip"></span>
   <span id="lintTekst">Nog niet online. Klik op "Ga online" om je site een RTG-adres te geven.</span>
   <button class="knop" id="liveKnop" hidden>Zet wijzigingen online</button>
 </div>
 <div class="lint" id="versienoot" hidden></div>
-<main id="hoofd">
+<main id="hoofd" tabindex="-1">
   <div class="s-1tgxa33">
     <div class="tip s-xmivqi" id="tip"><b>Begin hier.</b> Bouw je bedrijfssite met blokken: klik in de tekst om te typen, kies een accentkleur en beeld. Klaar? Klik op <b>Ga online</b> - dan krijgt je site een RTG-adres (bijv. jouwzaak.rtg) en staat hij in de RTG-browser, voor alle leden te bezoeken.</div>
-    <div class="doek" id="doek" data-thema="donker"></div>
+    <div class="doek ds-webblok" id="doek" data-thema="donker"></div>
   </div>
 </main>
 
-<div class="sheet" id="blokSheet" role="dialog" aria-modal="true" aria-labelledby="blokSheetTitel"><div class="box">
+<dialog class="sheet" id="blokSheet" role="dialog" aria-modal="true" aria-labelledby="blokSheetTitel"><div class="box"><button type="button" class="knop ds-werktools-sluit" data-studio-sluit="blokSheet" aria-label="Sluiten">×</button>
   <h2 id="blokSheetTitel">Nieuw blok</h2><div class="sub">Kies een blok; je kunt het daarna verplaatsen en de tekst aanpassen.</div>
   <div class="blokkies" id="blokkies"></div>
-</div></div>
-<div class="sheet" id="beeldSheet"><div class="box">
+</div></dialog>
+<dialog class="sheet" id="beeldSheet" aria-label="Kies beeld"><div class="box"><button type="button" class="knop ds-werktools-sluit" data-studio-sluit="beeldSheet" aria-label="Sluiten">×</button>
   <h2>Kies beeld</h2><div class="sub">Kies een eigen RTG-campagnebeeld of upload je eigen foto (na een virusscan).</div>
   <div class="rij s-ykf4ln">
     <button class="knop prim" id="uploadKnop" type="button">Upload eigen foto</button>
@@ -180,51 +92,52 @@
     <span class="sub ds-presentatie-marge-nul" id="uploadStatus"></span>
   </div>
   <div class="beeldgrid" id="beeldgrid"></div>
-</div></div>
-<div class="sheet" id="openSheet" role="dialog" aria-modal="true" aria-labelledby="openSheetTitel"><div class="box">
+</div></dialog>
+<dialog class="sheet" id="openSheet" role="dialog" aria-modal="true" aria-labelledby="openSheetTitel"><div class="box"><button type="button" class="knop ds-werktools-sluit" data-studio-sluit="openSheet" aria-label="Sluiten">×</button>
   <h2 id="openSheetTitel">Mijn websites</h2><div class="sub">Open een eerder gemaakte site om verder te werken.</div>
   <div id="openlijst"></div>
-  <div class="h-mt100"><button class="knop" id="persoonlijkKnop" data-contextactie>Maak mijn persoonlijke pagina</button>
-    <div class="sub h-mt35">Je eigen plek op het RTG-web, op je codenaam -- in een keer klaar, daarna van jou.</div></div>
+  <div class="ds-studio-mt100"><button class="knop" id="persoonlijkKnop" data-contextactie>Maak mijn persoonlijke pagina</button>
+    <div class="sub ds-studio-mt35">Je eigen plek op het RTG-web, op je codenaam -- in een keer klaar, daarna van jou.</div></div>
   <div id="versievak" hidden>
-    <h2 class="h-mt110">Eerdere versies</h2>
+    <h2 class="ds-studio-mt110">Eerdere versies</h2>
     <div class="sub">De stand van voor elke bewaring. Terugzetten laat je adres en online-stand met rust -- en is zelf ook weer terug te draaien.</div>
     <div id="versielijst"></div>
   </div>
   <div id="sjabloonvak" hidden>
-    <h2 class="h-mt110">Begin met een sjabloon</h2>
+    <h2 class="ds-studio-mt110">Begin met een sjabloon</h2>
     <div class="sub">Ontwerpen van het RTG Atelier als startpunt -- daarna is het jouw site.</div>
     <div id="sjabloonlijst"></div>
   </div>
-</div></div>
-<div class="sheet" id="onlineSheet" role="dialog" aria-modal="true" aria-labelledby="onlineSheetTitel"><div class="box">
+</div></dialog>
+<dialog class="sheet" id="onlineSheet" role="dialog" aria-modal="true" aria-labelledby="onlineSheetTitel"><div class="box"><button type="button" class="knop ds-werktools-sluit" data-studio-sluit="onlineSheet" aria-label="Sluiten">×</button>
   <h2 id="onlineSheetTitel">Ga online</h2><div class="sub">Kies het RTG-adres waarop bezoekers je site vinden. Alleen letters, cijfers en koppeltekens.</div>
   <div class="adresrij"><input class="adresin" id="adresIn" maxlength="30" placeholder="jouwzaak" aria-label="Adres"><span class="suf">.rtg</span></div>
-  <div class="ds-presentatie-keuzerij h-mt50">
+  <div class="ds-presentatie-keuzerij ds-studio-mt50">
     <button class="knop online" id="publiceerKnop" data-contextactie>Zet online</button>
     <button class="knop" id="offlineKnop" hidden>Uit de lucht halen</button>
   </div>
   <div id="onlineNoot" class="s-uavf10"></div>
   <!-- De zaak had deze drie al; het lid had dezelfde routes zonder knoppen. -->
-  <div class="ds-presentatie-keuzerij h-mt50">
+  <div class="ds-presentatie-keuzerij ds-inhoud-mt50">
     <button class="knop" id="cijfersKnop">Cijfers</button>
     <button class="knop" id="planKnop" hidden>Later publiceren</button>
     <button class="knop" id="spoorKnop" hidden>Wat gebeurde er</button>
   </div>
   <div id="onlineExtra" class="s-uavf10" role="status"></div>
-</div></div>
+</div></dialog>
 
 <div class="melding" id="melding" role="status"></div>
 
 <script src="/shared/uitvoer.js"></script>
 <script>
 const $=s=>document.querySelector(s);
+document.querySelectorAll('[data-studio-sluit]').forEach(b=>b.addEventListener('click',()=>document.getElementById(b.dataset.studioSluit).close()));
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let TOKEN=null; try{ TOKEN=localStorage.getItem('rtg_member_token'); }catch(e){}
 /* een herhaalsleutel per upload; een herhaling na een afgebroken verbinding is dezelfde foto */
 let FOTO_IDEM='',FOTO_VOOR='';
 const api=(pad,body)=>fetch(pad,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+TOKEN},body:JSON.stringify(body||{})}).then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Er ging iets mis.');return d;});
-function meld(t){const m=$('#melding');m.textContent=t;m.style.opacity='1';clearTimeout(m._t);m._t=setTimeout(()=>m.style.opacity='0',2600);}
+function meld(t){const m=$('#melding');m.textContent=t;m.classList.add('zien');clearTimeout(m._t);m._t=setTimeout(()=>m.classList.remove('zien'),2600);}
 
 const BEELDEN=['bamboe','hero','huis-omslag','jet','kaiseki','kyoto-suite','onsen','palacio','riad'].map(n=>'/campagne/'+n+'.jpg');
 const ACCENTEN=['#7F1634','#9E1C40','#C23A5E','#857007','#A98F1C','#0C0C0B','#2E5D48'];
@@ -320,12 +233,12 @@ $('#aiKnop').addEventListener('click',async()=>{
 const THEMA_KLEUR={donker:{bg:'#0C0C0B',txt:'#F4F1EC',card:'#151312'},licht:{bg:'#F5F1EA',txt:'#20160F',card:'#FBF8F2'}};
 function pasDoekKleur(doek,d){
   doek.dataset.thema=d.thema||'donker';
-  doek.style.setProperty('--acc',d.accent||'#7F1634');
+  doek.style.setProperty('--ds-webblok-accent',d.accent||'#7F1634');
   const k=d.kleuren||{};
-  if(k.bg) doek.style.setProperty('--dbg',k.bg); else doek.style.removeProperty('--dbg');
-  if(k.card) doek.style.setProperty('--dcard',k.card); else doek.style.removeProperty('--dcard');
-  if(k.txt){ doek.style.setProperty('--dtxt',k.txt); doek.style.setProperty('--dmut','color-mix(in srgb,'+k.txt+' 66%,transparent)'); doek.style.setProperty('--dline','color-mix(in srgb,'+k.txt+' 16%,transparent)'); }
-  else { doek.style.removeProperty('--dtxt'); doek.style.removeProperty('--dmut'); doek.style.removeProperty('--dline'); }
+  if(k.bg) doek.style.setProperty('--ds-webblok-grond',k.bg); else doek.style.removeProperty('--ds-webblok-grond');
+  if(k.card) doek.style.setProperty('--ds-webblok-kaart',k.card); else doek.style.removeProperty('--ds-webblok-kaart');
+  if(k.txt){ doek.style.setProperty('--ds-webblok-inkt',k.txt); doek.style.setProperty('--ds-webblok-inkt-zacht','color-mix(in srgb,'+k.txt+' 66%,transparent)'); doek.style.setProperty('--ds-webblok-lijn','color-mix(in srgb,'+k.txt+' 16%,transparent)'); }
+  else { doek.style.removeProperty('--ds-webblok-inkt'); doek.style.removeProperty('--ds-webblok-inkt-zacht'); doek.style.removeProperty('--ds-webblok-lijn'); }
 }
 function syncKleurInputs(){
   const kb=THEMA_KLEUR[DESIGN.thema]||THEMA_KLEUR.donker, k=DESIGN.kleuren||{};
@@ -384,7 +297,7 @@ function balk(blok,p){
   return b;
 }
 function renderBlok(blok,p){
-  const s=document.createElement('section'); s.className='wb-blok'; s.dataset.p=p; const T=toon(blok);
+  const s=document.createElement('section'); s.className='wb-blok ds-webblok__blok'; s.dataset.p=p; const T=toon(blok);
   if(BEWERK){ s.draggable=true;
     s.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',p);s.classList.add('sleep');});
     s.addEventListener('dragend',()=>s.classList.remove('sleep'));
@@ -415,15 +328,15 @@ function renderBlok(blok,p){
        hem bij het bewaren vanzelf wegvallen (de schoonmaak gooit lege rijen
        weg), en met "+ rij" komt er een bij. */
     s.classList.add('b-tekst');
-    const h=document.createElement('h2'); h.style.cssText='font-family:\'Bodoni Moda\',serif;margin-bottom:.8rem;';
+    const h=document.createElement('h2'); h.className='ds-studio-regelkop';
     h.appendChild(veld(T.kop,v=>zetVeld(blok,'kop',v))); s.appendChild(h);
     const rijen=t==='faq'?(blok.vragen=blok.vragen||[]):(blok.regels=blok.regels||[]);
     const velden=t==='faq'?[['v','vraag',false],['a','antwoord',true]]:[['naam','dienst',false],['prijs','prijs',false],['wat','omschrijving',true]];
     rijen.forEach(r=>{
-      const d=document.createElement('div'); d.style.cssText='border-bottom:1px solid currentColor;padding:.5rem 0;';
+      const d=document.createElement('div'); d.className='ds-studio-regel';
       velden.forEach(([k,,meer])=>{
         const el=veld(r[k],v=>{r[k]=v;},meer);
-        el.style.display='block'; if(k==='v'||k==='naam')el.style.fontWeight='600'; else el.style.opacity='.8';
+        el.classList.add(k==='v'||k==='naam'?'ds-studio-regelsterk':'ds-studio-regelzacht');
         d.appendChild(el);
       });
       s.appendChild(d);
@@ -444,6 +357,7 @@ function renderBlok(blok,p){
     d.textContent='Formulier · "'+(blok.kop||'Stel ons een vraag')+'" -- bezoekers schrijven hier een bericht dat als klus bij de zaak binnenkomt.'; s.appendChild(d);
   }
   (blok.verberg||[]).forEach(d=>s.classList.add('v-weg-'+d));
+  s.hidden=!BEWERK&&(blok.verberg||[]).includes(APPARAAT);
   if(BEWERK && (blok.verberg||[]).includes(APPARAAT)){ s.classList.add('dim'); const lb=document.createElement('div'); lb.className='vlabel'; lb.textContent='Verborgen op '+devNaam(APPARAAT); s.appendChild(lb); }
   else if(BEWERK && heeftVariant(blok)){ const lb=document.createElement('div'); lb.className='vlabel var'; lb.textContent='Eigen tekst op '+devNaam(APPARAAT); s.appendChild(lb); }
   if(BEWERK) s.appendChild(balk(blok,p));
@@ -452,7 +366,7 @@ function renderBlok(blok,p){
 function render(){
   const doek=$('#doek'); pasDoekKleur(doek,DESIGN);
   const dev=APPARATEN.find(d=>d.k===APPARAAT)||APPARATEN[2]; doek.style.maxWidth=dev.w+'px';
-  doek.className='doek'+(BEWERK?' bewerk':'')+(APPARAAT!=='desktop'?' mobielkader':''); doek.textContent='';
+  doek.className='doek ds-webblok'+(BEWERK?' bewerk':'')+(APPARAAT!=='desktop'?' mobielkader':''); doek.textContent='';
   const lijst=ordening();
   if(!lijst.length){ const l=document.createElement('div'); l.className='leegdoek'; l.textContent='Leeg doek. Klik op "+ Blok" om te beginnen.'; doek.appendChild(l); return; }
   lijst.forEach((b,p)=>doek.appendChild(renderBlok(b,p)));
@@ -483,9 +397,9 @@ function verwijder(blok){
   render();
 }
 
-function kiesBeeld(doel){beeldDoel=doel;$('#beeldSheet').classList.add('open');}
+function kiesBeeld(doel){beeldDoel=doel;$('#beeldSheet').showModal();}
 let MIJNFOTOS=[], SALONFOTOS=[];
-function kiesSrc(src){ if(!beeldDoel)return; if(beeldDoel.veld)beeldDoel.blok[beeldDoel.veld]=src; else if(beeldDoel.index!=null)beeldDoel.blok.beelden[beeldDoel.index]=src; $('#beeldSheet').classList.remove('open'); render(); }
+function kiesSrc(src){ if(!beeldDoel)return; if(beeldDoel.veld)beeldDoel.blok[beeldDoel.veld]=src; else if(beeldDoel.index!=null)beeldDoel.blok.beelden[beeldDoel.index]=src; $('#beeldSheet').close(); render(); }
 function beeldTegel(g,src,titel){const b=document.createElement('button');b.type='button';if(titel)b.title=titel;const im=document.createElement('img');im.src=src;im.alt=titel||'';b.appendChild(im);b.addEventListener('click',()=>kiesSrc(src));g.appendChild(b);}
 function bouwBeeldgrid(){
   const g=$('#beeldgrid');g.textContent='';
@@ -498,8 +412,8 @@ function bouwBeeldgrid(){
 async function laadMijnFotos(){ try{ const r=await api('/api/site/fotos',{}); MIJNFOTOS=(r.fotos||[]); }catch(e){} }
 async function laadSalon(){ try{ const r=await fetch('/api/salon/promo',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+TOKEN},body:'{}'}); const d=await r.json().catch(()=>({})); if(r.ok)SALONFOTOS=(d.fotos||[]); }catch(e){} }
 function leesBestand(file){ return new Promise((res,rej)=>{ const fr=new FileReader(); fr.onload=()=>res(fr.result); fr.onerror=()=>rej(new Error('lezen mislukt')); fr.readAsDataURL(file); }); }
-function bouwBlokkies(){const g=$('#blokkies');g.textContent='';BLOKTYPES.forEach(bt=>{const b=document.createElement('button');b.type='button';b.setAttribute('data-contextactie','');b.setAttribute('data-stand','blok-'+bt.t);b.innerHTML=esc(bt.n)+'<span class="k">'+esc(bt.k)+'</span>';b.addEventListener('click',()=>{const nb=nieuwBlok(bt.t);DESIGN.blokken.push(nb);if(DESIGN.volgorde)Object.keys(DESIGN.volgorde).forEach(k=>DESIGN.volgorde[k].push(nb.id));$('#blokSheet').classList.remove('open');render();setTimeout(()=>window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'}),40);});g.appendChild(b);});}
-function bouwSwatches(){const g=$('#swatches');g.textContent='';ACCENTEN.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='swatch ds-werkos-kleurstaal'+(c===DESIGN.accent?' actief':'');b.style.background=c;b.title=c;b.addEventListener('click',()=>{DESIGN.accent=c;bouwSwatches();render();});g.appendChild(b);});}
+function bouwBlokkies(){const g=$('#blokkies');g.textContent='';BLOKTYPES.forEach(bt=>{const b=document.createElement('button');b.type='button';b.setAttribute('data-contextactie','');b.setAttribute('data-stand','blok-'+bt.t);b.innerHTML=esc(bt.n)+'<span class="k">'+esc(bt.k)+'</span>';b.addEventListener('click',()=>{const nb=nieuwBlok(bt.t);DESIGN.blokken.push(nb);if(DESIGN.volgorde)Object.keys(DESIGN.volgorde).forEach(k=>DESIGN.volgorde[k].push(nb.id));$('#blokSheet').close();render();setTimeout(()=>window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'}),40);});g.appendChild(b);});}
+function bouwSwatches(){const g=$('#swatches');g.textContent='';ACCENTEN.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='swatch ds-werkos-kleurstaal'+(c===DESIGN.accent?' actief':'');b.style.background=c;b.title=c;b.setAttribute('aria-label','Accentkleur '+c);b.addEventListener('click',()=>{DESIGN.accent=c;bouwSwatches();render();});g.appendChild(b);});}
 function zetBewerk(aan){BEWERK=aan;$('#bewerkKnop').textContent=aan?'Voorbeeld':'Bewerken';$('#bewerkKnop').classList.toggle('aan',!aan);render();}
 
 function lintBij(){
@@ -553,12 +467,12 @@ async function openen(){
   $('#versievak').hidden=true;   // het sheet doet twee dingen; toon alleen wat je vroeg
   try{ const d=await api('/api/site/mijn'); MIJNSITES=d.lijst||[]; const l=$('#openlijst'); l.textContent='';
     if(!(d.lijst||[]).length){ l.innerHTML='<div class="s-1eltjr2">Nog geen websites. Bouw je eerste en bewaar hem.</div>'; }
-    (d.lijst||[]).forEach(it=>{const r=document.createElement('div');r.className='lijstrij';r.innerHTML='<span class="nm">'+esc(it.titel)+'</span><span class="mt">'+(it.online?esc(it.adres)+'.rtg':it.blokken+' blok'+(it.blokken===1?'':'ken'))+'</span>';const ob=document.createElement('button');ob.textContent='Open';ob.setAttribute('data-contextactie','');ob.setAttribute('data-stand','site-'+it.id);ob.addEventListener('click',async()=>{try{const dd=await api('/api/site/haal',{id:it.id});DESIGN=dd.design;DESIGN.blokken=DESIGN.blokken||[];DESIGN.kleuren=DESIGN.kleuren||{};paginaReset();$('#titel').value=DESIGN.titel;bouwSwatches();syncKleurInputs();$('#themaKnop').textContent=DESIGN.thema==='licht'?'Licht':'Donker';$('#openSheet').classList.remove('open');zetBewerk(true);lintBij();meld('Geopend.');}catch(e){meld(e.message);}});r.appendChild(ob);
+    (d.lijst||[]).forEach(it=>{const r=document.createElement('div');r.className='lijstrij';r.innerHTML='<span class="nm">'+esc(it.titel)+'</span><span class="mt">'+(it.online?esc(it.adres)+'.rtg':it.blokken+' blok'+(it.blokken===1?'':'ken'))+'</span>';const ob=document.createElement('button');ob.textContent='Open';ob.setAttribute('data-contextactie','');ob.setAttribute('data-stand','site-'+it.id);ob.addEventListener('click',async()=>{try{const dd=await api('/api/site/haal',{id:it.id});DESIGN=dd.design;DESIGN.blokken=DESIGN.blokken||[];DESIGN.kleuren=DESIGN.kleuren||{};paginaReset();$('#titel').value=DESIGN.titel;bouwSwatches();syncKleurInputs();$('#themaKnop').textContent=DESIGN.thema==='licht'?'Licht':'Donker';$('#openSheet').close();zetBewerk(true);lintBij();meld('Geopend.');}catch(e){meld(e.message);}});r.appendChild(ob);
       /* Maken, online zetten en offline halen kon; weggooien niet. */
       const wb=document.createElement('button');wb.textContent='Verwijder';wb.setAttribute('aria-label','Verwijder de website '+(it.titel||''));
       wb.addEventListener('click',async()=>{if(!confirm('Wilt u "'+(it.titel||'deze website')+'" verwijderen? '+(it.online?'De site gaat daarmee ook offline. ':'')+'Dit kan niet ongedaan worden gemaakt.'))return;try{await api('/api/site/verwijder',{id:it.id});if(DESIGN&&DESIGN.id===it.id)delete DESIGN.id;meld('Website verwijderd.');openen();}catch(e){meld(e.message);}});
       r.appendChild(wb);l.appendChild(r);});
-    $('#openSheet').classList.add('open');
+    $('#openSheet').showModal();
     laadSjablonen();
   }catch(e){ meld(e.message); }
 }
@@ -567,7 +481,7 @@ function laadOntwerp(d,bericht){
   DESIGN=d;DESIGN.blokken=DESIGN.blokken||[];DESIGN.kleuren=DESIGN.kleuren||{};paginaReset();
   $('#titel').value=DESIGN.titel;bouwSwatches();syncKleurInputs();
   $('#themaKnop').textContent=DESIGN.thema==='licht'?'Licht':'Donker';
-  $('#openSheet').classList.remove('open');zetBewerk(true);lintBij();
+  $('#openSheet').close();zetBewerk(true);lintBij();
   if(bericht)meld(bericht);
 }
 /* wat je bewaarde staat in je concept; hiermee gaat het naar buiten */
@@ -596,7 +510,7 @@ $('#terugKnop').addEventListener('click',async()=>{
       });
       r.appendChild(hb);l.appendChild(r);
     });
-    vak.hidden=false;$('#openSheet').classList.add('open');
+    vak.hidden=false;$('#openSheet').showModal();
   }catch(e){ meld(e.message); }
 });
 /* de persoonlijke pagina: in een keer gegenereerd op je codenaam en meteen online */
@@ -624,7 +538,7 @@ async function laadSjablonen(){
         paginaReset();
         $('#titel').value=DESIGN.titel;bouwSwatches();syncKleurInputs();
         $('#themaKnop').textContent=DESIGN.thema==='licht'?'Licht':'Donker';
-        $('#openSheet').classList.remove('open');zetBewerk(true);lintBij();
+        $('#openSheet').close();zetBewerk(true);lintBij();
         meld('Sjabloon geladen als nieuwe site. Bewaar om hem van jou te maken.');
       }catch(e){ meld(e.message); }
     });
@@ -638,11 +552,11 @@ function onlineSheet(){
   $('#offlineKnop').hidden=!DESIGN.online;
   $('#planKnop').hidden=!DESIGN.online; $('#spoorKnop').hidden=!DESIGN.online; $('#onlineExtra').textContent='';
   $('#onlineNoot').textContent=DESIGN.online?('Je site is online op '+DESIGN.adres+'.rtg'):'';
-  $('#onlineSheet').classList.add('open');
+  $('#onlineSheet').showModal();
 }
 async function publiceer(){
   const adres=$('#adresIn').value.trim();
-  try{ const r=await api('/api/site/publiceer',{id:DESIGN.id,adres}); DESIGN.adres=r.adres; DESIGN.online=true; DESIGN.wacht=false; $('#onlineSheet').classList.remove('open'); lintBij(); meld('Je staat online op '+r.adres+'.rtg'); }
+  try{ const r=await api('/api/site/publiceer',{id:DESIGN.id,adres}); DESIGN.adres=r.adres; DESIGN.online=true; DESIGN.wacht=false; $('#onlineSheet').close(); lintBij(); meld('Je staat online op '+r.adres+'.rtg'); }
   catch(e){ meld(e.message); }
 }
 /* Cijfers, plannen en het spoor van de eigen site. Wat er NIET gemeten wordt
@@ -668,11 +582,12 @@ async function toonSpoor(){
   catch(e){ meld(e.message); }
 }
 async function offline(){
-  try{ await api('/api/site/offline',{id:DESIGN.id}); DESIGN.online=false; $('#onlineSheet').classList.remove('open'); lintBij(); meld('Je site is uit de lucht gehaald.'); }
+  try{ await api('/api/site/offline',{id:DESIGN.id}); DESIGN.online=false; $('#onlineSheet').close(); lintBij(); meld('Je site is uit de lucht gehaald.'); }
   catch(e){ meld(e.message); }
 }
 
-if(!TOKEN){ $('#hoofd').innerHTML='<div class="inlog"><h2 class="s-14jo6ez">Log in op de leden-app</h2><p class="s-16gpxl2">De Website-maker hoort bij je RTG-lidmaatschap. Open de leden-app en log in; kom dan hierheen terug.</p><p class="h-mt100"><a href="/apps/app.html">Naar de leden-app →</a></p></div>'; $('#lint').hidden=true; }
+document.body.dataset.studioToegang=TOKEN?'ja':'nee';
+if(!TOKEN){ $('#hoofd').innerHTML='<div class="inlog"><h2 class="s-14jo6ez">Log in op de leden-app</h2><p class="s-16gpxl2">De Website-maker hoort bij je RTG-lidmaatschap. Open de leden-app en log in; kom dan hierheen terug.</p><p class="ds-studio-mt100"><a href="/apps/app.html">Naar de leden-app →</a></p></div>'; $('#lint').hidden=true; }
 else {
   bouwSwatches(); bouwBlokkies(); bouwBeeldgrid();
   laadMijnFotos().then(bouwBeeldgrid);
@@ -685,7 +600,7 @@ else {
     try{ const dataUrl=await leesBestand(f); if(FOTO_VOOR!==f.name+'|'+f.size){FOTO_IDEM=RTGId('foto');FOTO_VOOR=f.name+'|'+f.size;} const r=await api('/api/site/foto',{dataUrl,idem:FOTO_IDEM}); FOTO_IDEM='';FOTO_VOOR=''; MIJNFOTOS=r.fotos||MIJNFOTOS; bouwBeeldgrid(); $('#uploadStatus').textContent='Toegevoegd. Klik de foto om hem te plaatsen.'; }
     catch(err){ $('#uploadStatus').textContent=err.message||'Uploaden mislukt.'; }
   });
-  $('#blokKnop').addEventListener('click',()=>$('#blokSheet').classList.add('open'));
+  $('#blokKnop').addEventListener('click',()=>$('#blokSheet').showModal());
   $('#bewaarKnop').addEventListener('click',()=>bewaar());
   $('#openKnop').addEventListener('click',openen);
   $('#bewerkKnop').addEventListener('click',()=>zetBewerk(!BEWERK));
@@ -703,7 +618,7 @@ else {
   $('#kReset').addEventListener('click',()=>{DESIGN.kleuren={};syncKleurInputs();render();});
   syncKleurInputs();
   document.querySelectorAll('#apparaten button').forEach(b=>b.addEventListener('click',()=>zetApparaat(b.dataset.a)));
-  document.querySelectorAll('.sheet').forEach(sh=>sh.addEventListener('click',e=>{if(e.target===sh)sh.classList.remove('open');}));
+  document.querySelectorAll('.sheet').forEach(sh=>sh.addEventListener('click',e=>{if(e.target===sh)sh.close();}));
   zetApparaat('desktop'); lintBij(); versieNoot();
 }
 </script>

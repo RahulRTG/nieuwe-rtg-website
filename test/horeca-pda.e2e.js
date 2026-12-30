@@ -341,7 +341,7 @@ test('de PDA toont uitgelogd een deur en ingelogd een werkbare servicelijst',
     await H('/api/supplier/horeca/wijk/neem', { wijkId: wijk.id });
     assert.equal(await page.locator('.workos-bottom').isVisible(),false,'WorkOS uses the same Edge, without a second bottom bar');
     await require('./helper').edgeActies(page);
-    await page.click('[data-rtg-adaptive-source="pVerversNu"]');
+    await page.locator('#dsEdgeBlad').getByRole('button',{name:'Lees de werklijst opnieuw',exact:true}).click();
     /* De wijk is zojuist via de API gezet en genomen; hij bestond nog niet op het
        scherm ("Er zijn nog geen wijken"). Zijn naam in het wijkbeeld is dus het
        teken dat deze ververs binnen is. */

@@ -313,7 +313,7 @@ test('8. wie het Canvas TEKENT, laadt de motor -- en niet uitgesteld', () => {
     /* Een ds-scherm tekent laag 0 en 3 in ds-vorm (canvas.js kent alleen
        .cv-klassen) maar neemt de zin over uit de gedeelde laag, en houdt de
        regel dat er zonder meting Onbekend staat en geen cijfers. */
-    if (dsScherm(lees(p))) {
+    if (dsScherm(lees(p)) && !/RTGCanvas\.stand\(/.test(html)) {
       assert.match(html, /RTGCanvas\.zin\(/, p + ' hoort de zin van de stand uit canvas-taal.js te halen');
       assert.match(html, /'canvas\.onbekend', 'Onbekend'/, p + ' hoort zonder meting Onbekend te zeggen');
       assert.match(html, /var cijfers = s \?/, p + ' hoort zonder meting geen cijfers te tonen');
@@ -326,7 +326,7 @@ test('8. wie het Canvas TEKENT, laadt de motor -- en niet uitgesteld', () => {
        precies de "eigen variant" waar CANVAS.md voor waarschuwt. */
     assert.match(html, /id="vandaagVak" hidden/, p + ' mist de tijdlijn van vandaag (laag 3), ' +
       'of laat hem niet leeg beginnen');
-    if (dsScherm(lees(p))) assert.match(html, /function lijn\(punten\)[\s\S]*p\.uur \|\| '-'/, p + ' tekent zijn tijdlijn niet, of verzint een uur');
+    if (dsScherm(lees(p)) && !/RTGCanvas\.lijn\(/.test(html)) assert.match(html, /function lijn\(punten\)[\s\S]*p\.uur \|\| '-'/, p + ' tekent zijn tijdlijn niet, of verzint een uur');
     else assert.match(html, /RTGCanvas\.lijn\(/, p + ' vult zijn tijdlijn niet met het Canvas');
     /* En de andere helft van dezelfde regel: wat op de lijn staat, hoort NIET
        ook in het register. Zonder deze filter staat hetzelfde overleg twee keer

@@ -13,18 +13,12 @@ const bron = lees('public/apps/office/app/app-03.js');
 const css = lees('public/shared/rtg-docs-2026.css');
 
 test('RTDocs opent met Nodig, Levend dossier en Besluitklaar in WorkOS-stijl', () => {
-  assert.match(html, /class="rtg-stijl rtg-work-flow rtd-voorzijde-actief"/);
-  for (const paneel of ['nodig', 'dossier', 'besluit']) {
-    assert.match(html, new RegExp('data-rtd-paneel="' + paneel + '"'));
-  }
-  assert.match(html, /Niet zoeken\. Meteen verder\./);
-  assert.match(html, /Klaar om te besluiten, met zicht op wat nog ontbreekt\./);
-  assert.equal((html.match(/\/shared\/rtg-docs-2026\.css/g) || []).length, 1);
-  assert.equal((html.match(/\/apps\/office\/voorzijde\.js/g) || []).length, 1);
-  for (const kleur of ['--docs-nacht:#061116', '--docs-goud:#c99b55', '--docs-teal:#7d9f98', '--docs-wijn:#7a1830']) {
-    assert.ok(css.includes(kleur), kleur);
-  }
-  assert.match(css, /\.rtd-nav\{position:fixed/);
+  assert.match(html, /data-ds="1"/);
+  assert.match(html, /ds-office rtd-voorzijde-actief/);
+  for (const paneel of ['nodig', 'dossier', 'besluit']) assert.match(html, new RegExp('data-rtd-paneel="' + paneel + '"'));
+  assert.equal((html.match(/\/ds\/rtg-ds\.css/g) || []).length, 1);
+  assert.doesNotMatch(html, /\/shared\/rtg-docs-2026\.css/);
+  assert.match(lees('public/ds/componenten/office-docs.css'), /--ds-grond/);
 });
 
 test('de rustige voorzijde gebruikt de bestaande Office-documentmotor', () => {
@@ -57,9 +51,9 @@ test('Office beheert documentstanden via de gedeelde presentatielaag', () => {
   const verborgen = ['werkChip', 'presBtn', 'tekstTools', 'bladTools', 'formBalk', 'bladWrap',
     'presWrap', 'formWrap', 'schetsWrap', 'bordWrap', 'gezinBlok', 'aiToepas'];
   for (const id of verborgen) {
-    assert.match(html, new RegExp('class="[^"]*h-weg[^"]*" id="' + id + '"'));
+    assert.match(html, new RegExp('class="[^"]*office-verborgen[^"]*" id="' + id + '"'));
   }
-  assert.match(html, /\/ds\/componenten\/presentatierol\.css/);
+  assert.match(lees('public/ds/rtg-ds.css'), /componenten\/presentatierol\.css/);
   const app = ['app-01.js', 'app-02.js', 'app-02a.js', 'app-02b.js', 'app-03.js']
     .map(naam => lees('public/apps/office/app/' + naam)).join('\n');
   for (const id of verborgen) {
@@ -69,7 +63,7 @@ test('Office beheert documentstanden via de gedeelde presentatielaag', () => {
 
 test('RTDocs verklaart diepe standen en contextacties aan Edge en replay', () => {
   const app = lees('public/apps/office/app/app-01b.js');
-  assert.match(html, /data-rtd-diep="lijst" data-stand="documenten"/);
+  assert.match(html, /data-rtd-diep="lijst"[^>]*data-stand="documenten"/);
   for (const id of ['nieuwTekst', 'nieuwBlad', 'nieuwPres', 'nieuwFormulier', 'nieuwSchets', 'nieuwBord', 'inleesXlsx']) {
     assert.match(html, new RegExp('id="' + id + '"[^>]*data-contextactie'));
   }

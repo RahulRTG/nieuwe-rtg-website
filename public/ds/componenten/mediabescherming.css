@@ -1,0 +1,14 @@
+/* Presentatie van de bestaande RTGProtect-owner; rechten en mediatoegang blijven daar. */
+@layer rtg.component {
+ .ds-scherm .rtgp { position:relative; isolation:isolate; overflow:hidden; }
+ .ds-scherm .rtgp :is(.rtgp-media,video,img,canvas) { display:block; max-inline-size:100%; user-select:none; -webkit-user-select:none; -webkit-user-drag:none; -webkit-touch-callout:none; }
+ .ds-scherm .rtgp--wazig :is(.rtgp-media,video,img,canvas) { filter:blur(26px) brightness(.42) saturate(.7); }
+ .ds-scherm .rtgp--slot :is(.rtgp-media,video,img,canvas) { filter:blur(34px) brightness(.34) saturate(.6); pointer-events:none; }
+ .ds-scherm .rtgp-overlay { position:absolute; inset:0; z-index:3; pointer-events:none; overflow:hidden; }
+ .ds-scherm .rtgp-mark { position:absolute; inset:-40%; transform:rotate(-24deg); display:grid; grid-template-columns:repeat(auto-fill,minmax(14rem,1fr)); gap:3.2rem 2.4rem; align-content:center; justify-items:center; opacity:.11; color:var(--ds-cover-inkt); font-family:var(--ds-letter-tekst); font-size:var(--ds-maat-klein); letter-spacing:.16em; text-transform:uppercase; white-space:nowrap; font-variant-numeric:tabular-nums; user-select:none; }
+ .ds-scherm .rtgp-lock { position:absolute; inset:0; z-index:4; display:none; align-items:center; justify-content:center; flex-direction:column; gap:var(--ds-ruimte-3); text-align:center; padding:var(--ds-ruimte-4); color:var(--ds-cover-inkt); background:color-mix(in srgb,var(--ds-cover-grond) 75%,transparent); backdrop-filter:blur(2px); }
+ .ds-scherm .rtgp--slot .rtgp-lock { display:flex; }
+ .ds-scherm .rtgp-lock b { font-family:var(--ds-letter-display); font-weight:400; font-size:1.2rem; }
+ .ds-scherm .rtgp-lock span { font-size:var(--ds-maat-klein); max-inline-size:30ch; line-height:1.5; }
+ .ds-scherm .rtgp-badge { position:absolute; inset-inline-end:var(--ds-ruimte-3); inset-block-end:var(--ds-ruimte-3); z-index:4; pointer-events:none; font-size:var(--ds-maat-klein); color:var(--ds-cover-inkt); background:color-mix(in srgb,var(--ds-cover-grond) 75%,transparent); padding:var(--ds-ruimte-2); }
+}

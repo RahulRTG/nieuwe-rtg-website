@@ -35,6 +35,32 @@
 @import url("componenten/wereldwerkruimte-widgets.css");
 @import url("componenten/wereldwerkruimte-beelden.css");
 @import url("componenten/volscherm.css");
+@import url("componenten/communicatie.css");
+@import url("componenten/postvak.css");
+@import url("componenten/winkel.css");
+@import url("componenten/mijnwinkel.css");
+@import url("componenten/handelsruimte.css");
+@import url("componenten/verkoopbeheer.css");
+@import url("componenten/zaakpost.css");
+@import url("componenten/conciergebureau.css");
+@import url("componenten/aandacht.css");
+@import url("componenten/tafel.css");
+@import url("componenten/garderobe.css");
+@import url("componenten/memo.css");
+@import url("componenten/persoonlijk.css");
+@import url("componenten/tijdlijn.css");
+@import url("componenten/cellier.css");
+@import url("componenten/maison.css");
+@import url("componenten/doos.css");
+@import url("componenten/nieuws.css");
+@import url("componenten/voeding.css");
+@import url("componenten/medicijnen.css");
+@import url("componenten/gereedschap.css");
+@import url("componenten/servicebel.css");
+@import url("componenten/loopbaan.css");
+@import url("componenten/post.css");
+@import url("componenten/bewijsmap.css");
+@import url("componenten/vertaler.css");
 @import url("componenten/edge.css");
 @import url("componenten/edge-command.css");
 @import url("componenten/edge-scherm.css");
@@ -44,6 +70,7 @@
 @import url("componenten/melding.css");
 @import url("componenten/toestel.css");
 @import url("componenten/paneel.css");
+@import url("componenten/reisregie.css");
 @import url("componenten/overgang.css");
 @import url("componenten/meter.css");
 @import url("componenten/lezer.css");
@@ -72,6 +99,11 @@
 @import url("componenten/daginhoud.css");
 @import url("componenten/dagkamer.css");
 @import url("componenten/foundation.css");
+@import url("componenten/foundation-leren.css");
+@import url("componenten/foundation-gezin.css");
+@import url("componenten/foundation-zorg.css");
+@import url("componenten/foundation-dag.css");
+@import url("componenten/foundation-route.css");
 @import url("componenten/foundation-coach.css");
 @import url("componenten/wereldnavigatie.css");
 @import url("componenten/verbinding.css");
@@ -85,6 +117,10 @@
 @import url("componenten/borden.css");
 @import url("componenten/teamcall.css");
 @import url("componenten/kostenbeeld.css");
+@import url("componenten/loonstrook.css");
+@import url("componenten/passkeys.css");
+@import url("componenten/bescherming.css");
+@import url("componenten/scanner.css");
 @import url("componenten/collegachat.css");
 @import url("componenten/zaakcommand.css");
 @import url("componenten/ondernemerpoort.css");
@@ -115,3 +151,173 @@
 @import url("schermen/status.css");
 
 @import url("componenten/one.css");
+@import url("./componenten/leerhuis.css");
+@import url("./componenten/galerij.css");
+@import url("./componenten/meet.css");
+@import url("./componenten/handel.css");
+
+@import url("componenten/foundation-loopbaan.css");
+
+@import url("componenten/foundation-wensen.css");
+
+@import url("componenten/foundation-contacten.css");
+
+@import url("componenten/foundation-lezen.css");
+
+@import url("componenten/foundation-spelen.css");
+
+@import url("componenten/foundation-huishouden.css");
+
+@import url("componenten/foundation-ontspanning.css");
+
+@import url("componenten/foundation-buurt.css");
+
+@import url("componenten/foundation-bestuur.css");
+@import url("componenten/foundation-persoonsportalen.css");
+@import url("componenten/foundation-informatie.css");
+@import url("componenten/foundation-gezinboek.css");
+@import url("componenten/foundation-bijdragen.css");
+@import url("componenten/foundation-leswerk.css");
+
+@import url("componenten/foundation-registreren.css");
+@import url("componenten/foundation-publiek.css");
+
+@import url("./componenten/school.css");
+
+@import url("componenten/vertrouwen.css");
+
+@import url("componenten/gezelschap.css");
+
+@import url("componenten/labwerk.css");
+
+@import url("componenten/veiligwerk.css");
+
+@import url("componenten/kantoorwerk.css");
+
+@import url("componenten/redactiewerk.css");
+
+@import url("componenten/persoonlijk-inzicht.css");
+
+@import url("componenten/hulpruimte.css");
+
+@import url("componenten/zakelijk-schermen.css");
+
+@import url("componenten/leefruimte.css");
+
+@import url("componenten/registerruimte.css");
+
+@import url("componenten/uitgeefruimte.css");
+
+@import url("componenten/kringbeheer.css");
+
+@import url("./componenten/horeca-service.css");
+
+@import url("./componenten/bedrijfspakketten.css");
+
+@import url("componenten/buitendienst.css");
+
+@import url("componenten/commandkantoor.css");
+
+@import url("componenten/zaakpay.css");
+
+@import url("componenten/zaakwebsite.css");
+
+@import url("componenten/naamkantoor.css");
+@import url("componenten/spelscherm.css");
+
+@import url("componenten/training.css");
+@import url("componenten/zaal.css");
+
+@import url("componenten/avond.css");
+@import url("componenten/krant.css");
+
+@import url("componenten/uiteten.css");
+
+@import url("componenten/sport.css");
+
+@import url("componenten/dienst.css");
+
+@import url("componenten/verkenning.css");
+
+@import url("./componenten/loket.css");
+
+@import url("componenten/bedrijfsborden.css");
+
+@import url("componenten/identiteitsregie.css");
+
+@import url("componenten/thuisbediening.css");
+
+@import url("componenten/festival.css");
+
+@import url("componenten/gemeente.css");
+@import url("componenten/rechtbank.css");
+@import url("componenten/overheidspda.css");
+@import url("componenten/belastingkantoor.css");
+@import url("componenten/overheid.css");
+@import url("componenten/service.css");
+@import url("componenten/kosten.css");
+@import url("componenten/boardroom.css");
+@import url("componenten/magnaatwerk.css");
+@import url("componenten/burgerrecht.css");
+@import url("componenten/overheidswerk.css");
+
+@import url("componenten/foundation-organisatie.css");
+@import url("componenten/foundation-kansen.css");
+
+@import url("componenten/foundation-uitvoering.css");
+@import url("componenten/foundation-spelwereld.css");
+@import url("componenten/foundation-vrienden.css");
+@import url("componenten/foundation-school.css");
+@import url("componenten/schoolpartner.css");
+
+@import url("./componenten/werktools.css");
+@import url("componenten/webstudio.css");
+@import url("componenten/appcel.css");
+
+@import url("./componenten/organisatie.css");
+
+@import url("./componenten/life.css");
+
+@import url("componenten/loonkantoor.css");
+@import url("componenten/genootschap.css");
+@import url("componenten/mediazaal.css");
+@import url("componenten/mediabescherming.css");
+@import url("componenten/eetgast.css");
+
+@import url("componenten/opname.css");
+@import url("componenten/rencontre.css");
+@import url("componenten/kassa.css");
+
+@import url("componenten/liedjes.css");
+
+@import url("componenten/werktafel.css");
+
+@import url("componenten/one.css");
+
+@import url("componenten/backoffice.css");
+
+@import url("componenten/pay.css");
+
+@import url("componenten/thuis.css");
+
+@import url("componenten/living-home.css");
+@import url("componenten/work-home.css");
+
+@import url("componenten/settings.css");
+
+@import url("componenten/private-office.css");
+
+@import url("componenten/foundation-home.css");
+
+@import url("componenten/office-editor.css");
+@import url("componenten/office-workflow.css");
+@import url("componenten/office-docs.css");
+
+@import url("componenten/wereld-feed.css");
+@import url("componenten/sociaal.css");
+@import url("componenten/salon.css");
+
+@import url("componenten/studio.css");
+
+@import url("componenten/sound.css");
+@import url("componenten/mediastudio.css");

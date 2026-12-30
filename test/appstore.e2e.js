@@ -229,6 +229,18 @@ test('de cel: naamloze herkomst, werkende brug, en een geweigerde machtiging', {
     assert.equal(await frame.textContent('#ouder'), 'geen toegang tot de ouder',
       'de app komt niet bij het venster erboven');
 
+    // DS presenteert de host; dezelfde sandbox en brug blijven actief.
+    const {weergaven,openActie}=require('./lib/persoonlijk-ds');
+    const {nativeModalTab}=require('./lib/ds-toets');
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.waitForSelector('body[data-rtg-desktop-state="ready"]');
+    await weergaven(page,'appcel-actief');
+    await openActie(page,'Apprechten bekijken');
+    await nativeModalTab(page,page.locator('#paneel'));
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(()=>document.querySelector('#watMag').getAttribute('aria-expanded')==='false');
+    assert.equal(await frame.textContent('#uit'),'stand=42','thema en dialoog herladen de cel niet');
+
     // en aan de RTG-kant staat de waarde echt
     const gelezen = await api(base, '/api/appstore/brug',
       { sleutel: 'cel-proef', methode: 'opslag.lees', args: { sleutel: 'stand' } }, lid);

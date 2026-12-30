@@ -7,10 +7,10 @@ window.SPart.vragenSchool = function (d, stand) {
   var P = window.SPart, esc = P.esc, vak = document.getElementById('vbSchool');
   if (!stand.heeftSchool) { vak.innerHTML = ''; return; }
   var open = Array.prototype.map.call(vak.querySelectorAll('details[open]'), function (x) { return x.dataset.vsdoel; });
-  vak.innerHTML = '<div class="kop h-mt50">Van de hele school</div>' +
+  vak.innerHTML = '<div class="kop ds-inhoud-mt50">Van de hele school</div>' +
     '<p class="stil">Collega\'s van uw school zien deze vragen met het antwoord erbij en kunnen ze in hun toetsen gebruiken. Leerlingen zien ze alleen in een toets.</p>' +
     (stand.school.map(function (g) {
-      return '<details class="h-my40" data-vsdoel="' + esc(g.doel) + '"><summary>' + esc(g.doelNaam) + ' <span class="stil">' + g.aantal + (g.aantal === 1 ? ' vraag' : ' vragen') + '</span></summary><div role="status"></div></details>';
+      return '<details class="ds-inhoud-my40" data-vsdoel="' + esc(g.doel) + '"><summary>' + esc(g.doelNaam) + ' <span class="stil">' + g.aantal + (g.aantal === 1 ? ' vraag' : ' vragen') + '</span></summary><div role="status"></div></details>';
     }).join('') || '<p class="stil">Er is nog niets gedeeld.</p>');
 
   function toon(det) {

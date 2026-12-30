@@ -52,6 +52,9 @@ RUN chmod 0555 /usr/local/bin/rtg-backup /usr/local/bin/rtg-herstel /usr/local/b
  && mkdir -m 1777 /stand \
  && install -d -m 0700 -o 1000 -g 1000 /app-data /motor-data \
  && /bin/sh /usr/local/bin/rtg-backup-controle zelftest
+COPY scripts/docker/eap-herstelblokkade.sh /usr/local/bin/rtg-eap-herstelblokkade
+COPY scripts/docker/eap-herstelarchief.sh /usr/local/bin/rtg-eap-herstelarchief
+RUN chmod 0555 /usr/local/bin/rtg-eap-herstelarchief /usr/local/bin/rtg-backup /usr/local/bin/rtg-herstel /usr/local/bin/rtg-eap-herstelblokkade
 
 # RTG / RTFoundation productie-image.
 # Node 26: dezelfde major als CI draait, zodat de GELEVERDE runtime ook de

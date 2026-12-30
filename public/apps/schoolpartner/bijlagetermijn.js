@@ -6,7 +6,7 @@ window.SPart.bijlagetermijn = function (vak, stand, stuur, esc, meld) {
   'use strict';
   vak.innerHTML = '<div class="kop">Foto\'s en pdf\'s bij opdrachten</div>' +
     '<p class="stil">Hoe lang blijven ze staan na het nakijken? Uw school bepaalt dit. Bewaar ze niet langer dan nodig en neem de keuze op in uw privacybeleid. Tekst, feedback en cijfer blijven staan.</p>' +
-    '<div class="rij h-mt60"><select class="veld" id="dpBijTermijn" aria-label="Bewaartermijn na het nakijken">' +
+    '<div class="rij ds-inhoud-mt60"><select class="veld" id="dpBijTermijn" aria-label="Bewaartermijn na het nakijken">' +
     stand.keuzes.map(function (k) {
       return '<option value="' + k.dagen + '"' + (k.dagen === stand.dagen ? ' selected' : '') + '>' + esc(k.naam) + (k.dagen === stand.standaard ? ' (standaard)' : '') + '</option>';
     }).join('') + '</select><button class="knop" id="dpBijZet" type="button">Vastleggen</button></div>' +

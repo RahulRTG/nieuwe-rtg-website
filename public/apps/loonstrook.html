@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -9,66 +9,21 @@
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
 <script src="/shared/toestelkluis.js" defer></script>
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  :root{--bg:var(--rtg-bg);--card:var(--rtg-card);--line:var(--rtg-line);--txt:var(--rtg-txt);
-    --soft:var(--rtg-soft);--gold:#C9A24B;--groen:#69B891;--burgundy:#C23A5E;}
-  *{margin:0;padding:0;box-sizing:border-box;}
-  body{background:var(--bg);color:var(--txt);font-family:Inter,system-ui,sans-serif;min-height:100dvh;}
-  .kop{display:flex;align-items:center;gap:0.7rem;padding:calc(env(safe-area-inset-top,0px) + 0.9rem) 1.1rem 0.6rem;}
-  .kop h1{font-family:'Bodoni Moda',serif;font-weight:600;font-size:1.3rem;}
-  .kop a{color:var(--txt);text-decoration:none;font-size:1.1rem;}
-  main{padding:0 1.1rem calc(env(safe-area-inset-bottom,0px) + 3rem);max-width:720px;margin:0 auto;}
-  h2{font-size:0.72rem;letter-spacing:0.16em;text-transform:uppercase;color:var(--soft);margin:1.3rem 0 0.5rem;}
-  .stil{color:var(--soft);font-size:0.82rem;line-height:1.55;}
-  .kaart{background:var(--card);border:1px solid var(--line);border-radius:0;padding:1rem;margin:0.7rem 0;}
-  .strookkop{display:flex;align-items:baseline;justify-content:space-between;gap:0.8rem;}
-  .strookkop b{font-size:0.95rem;}
-  .netto{font-family:'Bodoni Moda',serif;font-size:1.5rem;}
-  .uitleg{margin-top:0.55rem;font-size:0.86rem;line-height:1.6;}
-  /* De melding dat de strook op ongecontroleerde tabellen is gerekend: een
-     smalle bordeauxrand ernaast, zodat hij opvalt zonder een rood vlak te
-     worden. Als klasse, want de norm telt losse stijlattributen. */
-  .uitleg.let{margin-top:0.4rem;border-left:2px solid var(--burgundy);padding-left:0.6rem;}
-  .rij{display:flex;justify-content:space-between;gap:0.8rem;font-size:0.82rem;padding:0.32rem 0;border-bottom:1px solid var(--line);}
-  .rij:last-child{border-bottom:0;}
-  .rij .lbl{color:var(--soft);}
-  .rij.dik{font-weight:600;color:var(--txt);}
-  .rij.dik .lbl{color:var(--txt);}
-  .knop{background:none;border:1px solid var(--line);border-radius:0;color:var(--txt);
-    font:inherit;font-size:0.8rem;padding:0.5rem 0.85rem;cursor:pointer;margin-top:0.7rem;}
-  .knop:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
-  .merk{display:inline-block;font-size:0.62rem;letter-spacing:0.12em;text-transform:uppercase;
-    color:var(--soft);border:1px solid var(--line);border-radius:0;padding:0.12rem 0.5rem;}
-  .spoor{font-size:0.8rem;line-height:1.55;padding:0.5rem 0;border-bottom:1px solid var(--line);}
-  .spoor:last-child{border-bottom:0;}
-  details{margin-top:0.7rem;}
-  summary{font-size:0.8rem;color:var(--soft);cursor:pointer;}
-  summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
-  .stap{font-size:0.76rem;color:var(--soft);line-height:1.6;padding:0.22rem 0;}
-</style>
-<link href="/shared/dagkleur.css" rel="stylesheet">
 <script src="/shared/seizoen.js" defer></script>
-<link href="/shared/ios.css" rel="stylesheet">
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard">
-<a class="skip" href="#inhoud">Naar de inhoud</a>
-<header class="kop">
-  <a href="/apps/app.html" aria-label="Terug naar de app">←</a>
-  <h1>Mijn loon</h1>
-</header>
+<body class="ds-scherm ds-persoonlijk ds-loonstrook" data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-basis__spring" href="#inhoud">Naar de inhoud</a>
+<header class="ds-kop"><a class="ds-kop__actie" href="/apps/app.html" aria-label="Terug naar de app">←</a><a class="ds-kop__merk" href="/apps/home.html" aria-label="RTG Home">RTG</a></header>
 <main id="inhoud">
+  <div class="ds-persoonlijk__kop"><p class="ds-label">Uw werk</p><h1>Mijn loon</h1></div>
   <p class="stil">Uw loonstroken van alle bedrijven waar u werkt, met per strook in gewone taal waar het bedrag vandaan komt. Alleen definitieve loonruns staan hier; een proefberekening van uw werkgever is nog geen loonstrook.</p>
 
+  <button id="ververs" class="knop" type="button" data-ds-actie="Loonstroken opnieuw ophalen">Opnieuw ophalen</button>
   <section aria-label="Loonstroken">
     <h2>Loonstroken</h2>
     <div id="stroken"><p class="stil">Laden…</p></div>
@@ -115,7 +70,7 @@
   function api(pad, lijf) {
     return fetch(pad, { method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify(lijf || {}) })
-      .then(async (r) => { const d = await r.json(); if (!r.ok) throw new Error(d.error || 'Er ging iets mis.'); return d; });
+      .then(async (r) => { const d = await r.json().catch(() => { throw new Error('De gegevens konden niet worden opgehaald. Probeer het opnieuw.'); }); if (!r.ok) throw new Error(d.error || 'Er ging iets mis.'); return d; });
   }
 
   const regelRij = (r) => '<div class="rij"><span class="lbl">' + esc(r.naam) +
@@ -137,7 +92,7 @@
         (st.centen != null ? ' → ' + eur(st.centen) : '') + '</div>';
     }).join('');
     return '<details><summary>Hoe is dit uitgerekend?</summary>' + s +
-      '<div class="stap h-mt40">Gerekend met regelpakket ' +
+      '<div class="stap loon-toelichting">Gerekend met regelpakket ' +
       esc(strook.regelpakket ? strook.regelpakket.versie : '?') + ' (' +
       esc(strook.regelpakket ? strook.regelpakket.land : '') + ').' +
       (strook.regelpakket && strook.regelpakket.stand !== 'goedgekeurd'
@@ -158,7 +113,7 @@
       return '<div class="kaart">' +
         '<div class="strookkop"><b>' + esc(s.periode) + '<br><span class="stil">' + esc(s.zaak) + '</span></b>' +
         '<span class="netto">' + eur(st.nettoCenten) + '</span></div>' +
-        (s.correctieVan ? '<p class="stil h-mt40">Dit is een correctie op een eerdere periode. De oorspronkelijke strook blijft staan; deze zet het verschil recht.</p>' : '') +
+        (s.correctieVan ? '<p class="stil loon-toelichting">Dit is een correctie op een eerdere periode. De oorspronkelijke strook blijft staan; deze zet het verschil recht.</p>' : '') +
         /* WAAROP DEZE STROOK BERUST, en dat hoort HIER te staan en niet alleen
            in de backoffice. De administrateur kan het regelpakket erbij halen;
            de medewerker die naar zijn eigen bedrag kijkt, kan dat niet. Draait
@@ -169,7 +124,7 @@
           'Deze berekening staat op belastingtabellen die nog niet tegen de officiële bron zijn gelegd. ' +
           'De bedragen kunnen daardoor afwijken. Gebruik deze strook niet als bewijs van inkomen; vraag uw werkgever om een gecontroleerde versie.</p>' : '') +
         '<p class="uitleg">' + esc(s.uitleg) + '</p>' +
-        '<div class="h-mt70">' +
+        '<div class="loon-regels">' +
         bruto.map(regelRij).join('') +
         '<div class="rij dik"><span class="lbl">Bruto</span><span>' + eur(st.brutoCenten) + '</span></div>' +
         '<div class="rij"><span class="lbl">Loonheffing</span><span>− ' + eur(st.loonheffingCenten) + '</span></div>' +
@@ -181,7 +136,7 @@
            vragen die het loonkantoor kan stellen, maar dan over jouw bedrag.
            Lui geladen: het is een vraag die je stelt, geen tekst die je elke
            keer voorbij hoort te scrollen. */
-        '<details data-dossier="' + esc(s.runId) + '"><summary>Wie keurde dit goed, en waar ging het heen?</summary>' +
+        '<details data-dossier="' + esc(s.runId) + '"><summary data-ds-actie="' + esc('Onderbouwing ' + s.periode + ' · ' + s.zaak) + '">Wie keurde dit goed, en waar ging het heen?</summary>' +
         '<div class="stap">Laden…</div></details>' +
         '</div>';
     }).join('');
@@ -206,7 +161,7 @@
               ? 'ja, kenmerk ' + esc(w.aangegeven.kenmerk) : esc(w.aangegeven.uitleg)) + '<br>' +
             'uitbetaald: ' + (w.betaald.stand === 'beantwoord'
               ? 'ja, in ' + w.betaald.bestanden.length + ' betaalopdracht(en)' : esc(w.betaald.uitleg));
-        } catch (e) { vak.textContent = e.message; }
+        } catch (e) { delete this.dataset.geladen; vak.textContent = e.message + ' Sluit en open deze toelichting om opnieuw te proberen.'; }
       });
     });
   }
@@ -230,21 +185,28 @@
   }
 
   async function laad() {
-    if (!tok) {
-      $('#stroken').innerHTML = '<div class="kaart"><p class="stil">Log eerst in via de leden-app.</p></div>';
-      $('#inzage').innerHTML = '<p class="stil">Log eerst in via de leden-app.</p>';
-      return;
-    }
+    const knop = $('#ververs');
+    if (knop.disabled) return;
+    knop.disabled = true; $('#stroken').setAttribute('aria-busy', 'true');
+    STROKEN = [];
     try {
-      const d = await api('/api/member/loonstroken');
-      STROKEN = d.stroken || [];
-      tekenStroken(STROKEN);
-    } catch (e) { $('#stroken').innerHTML = '<div class="kaart"><p class="stil">' + esc(e.message) + '</p></div>'; }
-    try {
-      const d = await api('/api/member/identiteit/verzoeken');
-      tekenInzage(d.verzoeken || []);
-    } catch (e) { $('#inzage').innerHTML = '<p class="stil">' + esc(e.message) + '</p>'; }
+      if (!tok) {
+        $('#stroken').innerHTML = '<div class="kaart"><p class="stil">Log eerst in via de leden-app.</p></div>';
+        $('#inzage').innerHTML = '<p class="stil">Log eerst in via de leden-app.</p>';
+        return;
+      }
+      try {
+        const d = await api('/api/member/loonstroken');
+        STROKEN = d.stroken || [];
+        tekenStroken(STROKEN);
+      } catch (e) { $('#stroken').innerHTML = '<div class="kaart"><p class="stil">' + esc(e.message) + '</p></div>'; }
+      try {
+        const d = await api('/api/member/identiteit/verzoeken');
+        tekenInzage(d.verzoeken || []);
+      } catch (e) { $('#inzage').innerHTML = '<p class="stil">' + esc(e.message) + '</p>'; }
+    } finally { knop.disabled = false; $('#stroken').setAttribute('aria-busy', 'false'); }
   }
+  $('#ververs').addEventListener('click', laad);
   laad();
 })();
 </script>

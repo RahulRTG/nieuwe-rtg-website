@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl" data-rtg-thema="bordeaux">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -7,72 +7,24 @@
 <title>Leerhuis: aan het werk</title>
 <link rel="icon" href="/icons/partners.svg">
 <link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-ontwerp.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  :root{ --bg:var(--rtg-bg); --card:var(--rtg-card); --line:var(--rtg-line);
-    --txt:var(--rtg-txt); --muted:var(--rtg-muted); --soft:var(--rtg-soft); --gold:#A98F1C; }
-  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;padding-bottom:3rem;}
-  h1,h2,h3{font-family:'Bodoni Moda',serif;font-weight:500;letter-spacing:-.01em;}
-  header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(env(safe-area-inset-top) + 1rem) 1.1rem .7rem;border-bottom:1px solid var(--line);}
-  header .ey{font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));}
-  header h1{font-size:1.5rem;margin-top:.15rem;}
-  main{padding:1.1rem;max-width:680px;margin:0 auto;}
-  section{margin-bottom:2.2rem;}
-  section > h2{font-size:1.12rem;margin-bottom:.2rem;}
-  .uitleg{font-size:.85rem;color:var(--muted);line-height:1.6;margin-bottom:.9rem;}
-  .kaart{border:1px solid var(--line);padding:.95rem 1.05rem;margin-bottom:.7rem;background:var(--card);}
-  .kaart h3{font-size:1.05rem;}
-  .meta{font-size:.78rem;color:var(--muted);margin-top:.25rem;line-height:1.55;}
-  .stand{display:inline-block;font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;padding:.12rem .5rem;border:1px solid var(--line);color:var(--muted);margin-left:.4rem;}
-  .rij{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.8rem;align-items:center;}
-  .rij .veld{flex:1 1 12rem;}
-  .knop{background:var(--gold);color:#000;border:none;font:inherit;font-weight:600;font-size:.84rem;padding:.55rem 1.1rem;cursor:pointer;min-height:2.75rem;min-width:2.75rem;}
-  .veld{background:var(--bg);border:1px solid var(--line);color:var(--txt);font:inherit;font-size:.87rem;padding:.5rem .6rem;min-height:2.75rem;}
-  label{font-size:.8rem;color:var(--muted);display:block;}
-  .leeg{color:var(--soft);font-size:.9rem;padding:1rem .2rem;line-height:1.6;}
-  .let{border-left:2px solid var(--gold);padding:.5rem 0 .5rem .8rem;margin-top:.8rem;font-size:.82rem;color:var(--muted);line-height:1.6;}
-  .kaart .rij .knop{flex:0 0 auto;}
-  .knop.stil{background:transparent;color:var(--txt);border:1px solid var(--line);}
-  textarea.veld{width:100%;min-height:4.5rem;resize:vertical;}
-  details.bewijs{margin-top:.8rem;}
-  details.bewijs summary{cursor:pointer;font-size:.87rem;min-height:2.75rem;display:flex;align-items:center;}
-  details.bewijs .veld{display:block;width:100%;margin-top:.5rem;}
-  details.schrijf{margin-top:1rem;border-top:1px solid var(--line);padding-top:.6rem;}
-  details.schrijf summary{cursor:pointer;min-height:2.75rem;display:flex;align-items:center;font-size:.92rem;}
-  details.schrijf .veld{display:block;width:100%;margin-top:.5rem;}
-  fieldset.vinkjes{border:1px solid var(--line);margin:.6rem 0 0;padding:.4rem .7rem;}
-  fieldset.vinkjes legend{font-size:.82rem;padding:0 .3rem;}
-  .keuze{display:flex;gap:.5rem;align-items:center;font-size:.84rem;margin-top:.35rem;min-height:2.75rem;}
-  .keuze input{width:1.25rem;height:1.25rem;}
-  .tekst{font-size:.86rem;line-height:1.6;margin-top:.5rem;white-space:pre-wrap;}
-</style>
-<link href="/shared/dagkleur.css" rel="stylesheet">
-<link href="/shared/ios.css" rel="stylesheet">
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="work" data-rtg-skin="heritage"
+<body class="ds-scherm ds-persoonlijk ds-leerhuis" data-rtg-world="work" data-rtg-skin="heritage"
   data-rtg-edge-nvt-hoofdactie="een werkscherm met een handeling per kaart: elke leerling, beoordeling, elk concept, curriculum en certificaat heeft zijn eigen knop, er is geen handeling voor het hele scherm" data-rtg-layout="standard">
-<header>
-  <div class="ey">RTG Academy</div>
-  <h1>Leerhuis: aan het werk</h1>
-</header>
+<a class="ds-basis__spring" href="#inhoud">Naar de inhoud</a>
+<header class="ds-kop"><a class="ds-kop__actie" href="/apps/app.html" aria-label="Terug naar de app">←</a><a class="ds-kop__merk" href="/apps/home.html" aria-label="RTG Home">RTG</a></header>
 <main id="inhoud">
+<div class="ds-persoonlijk__kop"><p class="ds-label">RTG Academy</p><h1>Leerhuis: aan het werk</h1></div>
   <section>
     <h2>Welk leerhuis</h2>
     <p class="uitleg">Het werk van trainers, assessoren, kenniseigenaren, curriculumeigenaren, managers, autoriteiten en de eigenaar in het leerhuis van uw organisatie. U ziet alleen het deel dat bij uw rol hoort. Wat u zelf leert, staat in <a href="/apps/leerhuis.html">Mijn leerhuis</a>.</p>
     <form id="kies" class="rij">
       <label for="org">Code van de organisatie</label>
       <input id="org" class="veld" name="org" autocomplete="off" maxlength="60" placeholder="bijvoorbeeld RTG-OPS">
-      <button class="knop" type="submit">Toon</button>
+      <button class="knop" type="submit" data-ds-actie="Leerhuis ophalen">Toon</button>
     </form>
     <p id="melding" class="let" role="status" aria-live="polite">Nog geen leerhuis gekozen.</p>
   </section>
@@ -139,6 +91,7 @@
 <script src="/apps/leerhuis-werk-voorstellen.js"></script>
 <script src="/apps/leerhuis-werk-kaarten.js"></script>
 <script src="/apps/leerhuis-werk.js"></script>
+<script src="/apps/leerhuis-presentatie.js"></script>
 <script src="/shared/schermbeeld.js" defer></script>
 <script src="/shared/metgezel.js" defer></script>
 <script src="/shared/basis.js" defer></script>

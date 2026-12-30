@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -9,105 +9,21 @@
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link href="/fonts/fonts.css" rel="stylesheet">
-  <link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  :root{--bg:var(--rtg-bg);--card:var(--rtg-card);--line:var(--rtg-line);--txt:var(--rtg-txt);
-    --soft:var(--rtg-soft);--gold:#C9A24B;--groen:#69B891;--rood:#C23A5E;}
-  *{margin:0;padding:0;box-sizing:border-box;}
-  body{background:var(--bg);color:var(--txt);font-family:Inter,system-ui,sans-serif;min-height:100dvh;}
-  .kop{display:flex;align-items:center;gap:0.7rem;padding:calc(env(safe-area-inset-top,0px) + 0.9rem) 1.1rem 0.6rem;}
-  .kop h1{font-family:'Bodoni Moda',serif;font-weight:600;font-size:1.25rem;}
-  .kop .rek{flex:1;}
-  .kop a{color:var(--txt);text-decoration:none;font-size:1.1rem;}
-  main{padding:0 1.1rem calc(env(safe-area-inset-bottom,0px) + 3rem);max-width:860px;margin:0 auto;}
-  h2{font-size:0.72rem;letter-spacing:0.16em;text-transform:uppercase;color:var(--soft);margin:1.1rem 0 0.6rem;}
-  .stil{color:var(--soft);font-size:0.82rem;line-height:1.55;}
-  .kaart{background:var(--card);border:1px solid var(--line);border-radius:0;padding:1rem;margin:0.7rem 0;}
-  .veld,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:0;color:var(--txt);
-    font:inherit;font-size:0.85rem;padding:0.55rem 0.7rem;}
-  .knop{background:var(--card);border:1px solid var(--gold);border-radius:0;color:var(--rtg-leesgoud,var(--gold));
-    font:inherit;font-size:0.85rem;padding:0.55rem 0.95rem;cursor:pointer;}
-  .knop.klein{font-size:0.72rem;padding:0.3rem 0.6rem;}
-  .knop:focus-visible,.veld:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
-  .rij{display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;margin-top:0.5rem;}
-  .rij .veld{flex:1;min-width:8rem;}
-  .melding{border-top:1px solid var(--line);padding:0.6rem 0;font-size:0.85rem;line-height:1.5;}
-  .melding:first-child{border-top:none;}
-  .prio{display:inline-block;border-radius:0;padding:0.05rem 0.45rem;font-size:0.68rem;margin-right:0.4rem;border:1px solid var(--line);}
-  .prio.p1{color:var(--rood);border-color:var(--rood);}
-  .prio.p2{color:var(--rtg-leesgoud,var(--gold));border-color:var(--gold);}
-  .prio.p3{color:var(--groen);border-color:var(--groen);}
-  .eenheid{display:inline-block;border:1px solid var(--line);border-radius:0;padding:0.25rem 0.55rem;margin:0.2rem 0.3rem 0 0;font-size:0.75rem;}
-  .eenheid.vrij{border-color:var(--groen);color:var(--groen);}
-  .eenheid.onderweg,.eenheid.ter-plaatse{border-color:var(--gold);color:var(--rtg-leesgoud,var(--gold));}
-  .log{font-size:0.72rem;color:var(--soft);margin-top:0.3rem;line-height:1.5;}
-  .chat{max-height:16rem;overflow-y:auto;display:flex;flex-direction:column;gap:0.5rem;margin-bottom:0.6rem;}
-  .chat .b{border:1px solid var(--line);border-radius:0;padding:0.5rem 0.7rem;font-size:0.83rem;line-height:1.5;max-width:85%;}
-  .chat .ik{align-self:flex-end;border-color:var(--gold);}
-  .rkpi{background:var(--bg);border:1px solid var(--line);border-radius:0;padding:0.6rem;text-align:center;}
-  .rkpi b{display:block;font-size:1.3rem;font-family:'Bodoni Moda',serif;}
-  .rkpi span{font-size:0.64rem;color:var(--soft);}
-  .nvl{border-radius:0;padding:0.3rem 0.7rem;font-size:0.75rem;border:1px solid var(--line);cursor:pointer;background:var(--card);color:var(--txt);}
-  .nvl.on{border-color:var(--rood);color:var(--rood);}
-  .demo-hint{margin-top:0.6rem;}
 
-  /* Uit inline style-attributen gehaald door scripts/inlinestijl-omzet.js (TAKEN.md 4.51). Bewezen gelijk met
-     scripts/inlinestijl-proef.js: elk element, elke aangeraakte eigenschap,
-     berekend in een echte browser. Letterlijk wat er stond -- geen ontwerpbesluit. */
-  .i-jv5hwd{max-width:11rem}
-  .i-m3b83{margin-bottom:0.5rem}
-</style>
-<link href="/shared/ios.css" rel="stylesheet">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-12itpbj:not(#_#_#_){color:var(--rtg-leesgoud,var(--gold))}
-.s-183ghtj:not(#_#_#_){font-size:0.82rem;line-height:1.55;margin-top:0.5rem}
-.s-19heebm:not(#_#_#_){border-color:var(--rood);color:var(--rood)}
-.s-1bz9bon:not(#_#_#_){margin:0.25rem 0 0 1.25rem}
-.s-1puizbz:not(#_#_#_){color:var(--rood)}
-.s-1tbkltg:not(#_#_#_){color:var(--groen)}
-.s-1v3bz6p:not(#_#_#_){max-width:6rem}
-.s-1v3d95r:not(#_#_#_){max-width:8rem}
-.s-1v3dw5a:not(#_#_#_){max-width:9rem}
-.s-2tbnxi:not(#_#_#_){font-size:0.72rem}
-.s-2tdkw3:not(#_#_#_){font-size:0.75rem}
-.s-2tfhuo:not(#_#_#_){font-size:0.78rem}
-.s-47s4fr:not(#_#_#_){font-size:0.75rem;display:flex;gap:0.3rem;align-items:center}
-.s-b4px2c:not(#_#_#_){text-transform:uppercase}
-.s-b6h15g:not(#_#_#_){display:grid;grid-template-columns:repeat(auto-fit,minmax(6.5rem,1fr));gap:0.5rem;margin:0.5rem 0}
-.s-hajqrn:not(#_#_#_){display:flex;align-items:center;gap:0.3rem}
-.s-jv4uwu:not(#_#_#_){max-width:10rem}
-.s-jv64vw:not(#_#_#_){max-width:12rem}
-.s-m7re55:not(#_#_#_){display:block;font-size:0.68rem}
-.s-nqstjj:not(#_#_#_){font-size:0.83rem;line-height:1.55;margin-top:0.5rem;white-space:pre-wrap}
-.s-paonzv:not(#_#_#_){font-size:0.8rem}
-.s-wo6j0o:not(#_#_#_){font-size:0.7rem;margin-top:0.5rem}
-.s-y9zsje:not(#_#_#_){border:1px solid var(--line);border-radius:0;padding:0.6rem;margin-top:0.5rem}
-.s-zfzakd:not(#_#_#_){padding:0.4rem 0}
-.s-zx0wyk:not(#_#_#_){padding:0.5rem 0}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
+
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js" defer></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard">
+<body class="ds-scherm ds-dienst" data-ds-schermtype="taak" data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard">
 <a class="skip" href="#inhoud">Naar de inhoud</a>
 <header class="kop">
   <a href="/apps/app.html" aria-label="Terug naar de hub">←</a>
   <h1 id="titel">RTG Meldkamer</h1>
   <div class="rek"></div>
-  <button class="knop s-19heebm" id="noodKnop" type="button" hidden>Nood</button>
+  <button class="knop dienst-fout" id="noodKnop" type="button" hidden>Nood</button>
   <span class="stil" id="wie"></span>
 </header>
 <main id="inhoud">
@@ -115,81 +31,81 @@
     <p class="stil">De meldkamer van uw korps: meldingen, eenheden over land, water en door de lucht, bijstand tussen korpsen en de AI die meedenkt. Dit is het RTG-systeem voor besturing en oefening; het vervangt geen 112 en geen enkel officieel protocol.</p>
     <div class="kaart">
       <div class="rij">
-        <input class="veld s-b4px2c" id="lCode" placeholder="Korps-code (bijv. GUARDIA)" maxlength="20">
+        <input class="veld code-hoofdletters" id="lCode" data-ds-actie="Organisatie aanmelden" placeholder="Korps-code (bijv. GUARDIA)" maxlength="20" aria-label="Korps-code (bijv. GUARDIA)">
         <button class="knop" id="lZoek" type="button">Verder</button>
       </div>
       <div class="rij" id="lWieRij" hidden>
         <select id="lWie" aria-label="Wie bent u"></select>
-        <input class="veld s-1v3bz6p" id="lPin" type="password" inputmode="numeric" placeholder="PIN" maxlength="8">
+        <input class="veld" id="lPin" type="password" inputmode="numeric" placeholder="PIN" maxlength="8" aria-label="PIN">
         <button class="knop" id="lIn" type="button">Meld aan</button>
       </div>
-      <p class="stil h-mt50" id="lFout" aria-live="polite"></p>
+      <p class="stil" id="lFout" aria-live="polite"></p>
       <p class="stil demo-hint" data-demo-only hidden>Demokorpsen: GUARDIA (politie), BOMBERS (brandweer), URGENCIA (ambulance), CANMISSES (ziekenhuis), CONSULTA (huisarts), FALCO (special forces, besloten), FARMACIA (apotheek), CARDIO (specialist), ESTETICA (beauty medical). Manager-PIN 1234.</p>
     </div>
   </section>
 
   <section id="vBord" hidden>
     <div class="kaart" id="kMeldkamer">
-      <h2 class="h-mt0">De meldkamer</h2>
+      <h2>De meldkamer</h2>
       <div class="rij" id="rNieuw">
-        <input class="veld" id="mTekst" placeholder="Wat is er gemeld?" maxlength="300">
-        <input class="veld s-jv4uwu" id="mPlek" placeholder="Waar?" maxlength="80">
+        <input class="veld" id="mTekst" placeholder="Wat is er gemeld?" maxlength="300" aria-label="Wat is er gemeld?">
+        <input class="veld" id="mPlek" placeholder="Waar?" maxlength="80" aria-label="Waar?">
         <select id="mPrio" aria-label="Prioriteit"><option value="1">Prio 1</option><option value="2" selected>Prio 2</option><option value="3">Prio 3</option></select>
         <button class="knop" id="mMaak" type="button">Neem aan</button>
       </div>
       <div id="meldingen"><p class="stil">Laden…</p></div>
     </div>
     <div class="kaart" id="kEenheden">
-      <h2 class="h-mt0">De eenheden</h2>
+      <h2>De eenheden</h2>
       <div id="eenheden" class="stil">Laden…</div>
       <div class="rij">
-        <input class="veld" id="eNaam" placeholder="Nieuwe eenheid (naam)" maxlength="40">
+        <input class="veld" id="eNaam" data-ds-actie="Eenheid voorbereiden" placeholder="Nieuwe eenheid (naam)" maxlength="40" aria-label="Nieuwe eenheid (naam)">
         <select id="eSoort" aria-label="Soort"><option value="land">Land</option><option value="water">Water</option><option value="lucht">Lucht</option><option value="heli">Heli</option></select>
         <button class="knop" id="eMaak" type="button">Zet op het bord</button>
       </div>
     </div>
     <div class="kaart" id="kZiekenhuis" hidden>
-      <h2 class="h-mt0">Bedden en opnames</h2>
+      <h2>Bedden en opnames</h2>
       <div id="bedden" class="stil"></div>
       <div class="rij">
-        <input class="veld s-1v3dw5a" id="bTotaal" type="number" min="0" max="2000" placeholder="Totaal bedden">
+        <input class="veld" id="bTotaal" type="number" min="0" max="2000" placeholder="Totaal bedden" aria-label="Totaal bedden">
         <button class="knop" id="bZet" type="button">Zet het beddenbord</button>
       </div>
       <div id="opnames"></div>
     </div>
     <div class="kaart" id="kOverdracht" hidden>
-      <h2 class="h-mt0">Overdracht aan het ziekenhuis</h2>
+      <h2>Overdracht aan het ziekenhuis</h2>
       <div class="rij">
         <select id="oZiekenhuis" aria-label="Ziekenhuis"></select>
-        <input class="veld" id="oTriage" placeholder="Triage / reden van overdracht" maxlength="200">
+        <input class="veld" id="oTriage" placeholder="Triage / reden van overdracht" maxlength="200" aria-label="Triage / reden van overdracht">
         <button class="knop" id="oMaak" type="button">Kondig aan</button>
       </div>
       <p class="stil" id="oUit" aria-live="polite"></p>
     </div>
     <div class="kaart" id="kConsulten" hidden>
-      <h2 class="h-mt0">Consulten</h2>
+      <h2>Consulten</h2>
       <div class="rij">
-        <input class="veld" id="cKlacht" placeholder="Klacht" maxlength="200">
+        <input class="veld" id="cKlacht" placeholder="Klacht" maxlength="200" aria-label="Klacht">
         <select id="cUrgentie" aria-label="Urgentie"><option value="hoog">Hoog</option><option value="normaal" selected>Normaal</option><option value="laag">Laag</option></select>
-        <input class="i-jv5hwd veld" id="cWanneer" placeholder="Wanneer (bijv. ma 10:15)" maxlength="40">
+        <input class="veld" id="cWanneer" placeholder="Wanneer (bijv. ma 10:15)" maxlength="40" aria-label="Wanneer (bijv. ma 10:15)">
         <button class="knop" id="cMaak" type="button">Plan in</button>
       </div>
       <div id="consulten"></div>
     </div>
     <div class="kaart" id="kReceptie" hidden>
-      <h2 class="h-mt0">De medische receptie</h2>
-      <p class="i-m3b83 stil">Op dit bord staat een korte aanduiding, nooit een volledige naam: de echte naam blijft in de identiteitskluis.</p>
+      <h2>De medische receptie</h2>
+      <p class="stil">Op dit bord staat een korte aanduiding, nooit een volledige naam: de echte naam blijft in de identiteitskluis.</p>
       <div class="rij">
-        <input class="veld" id="pAanduiding" placeholder="Aanduiding (bijv. dhr. V., 10:15)" maxlength="60">
-        <input class="veld s-jv64vw" id="pReden" placeholder="Reden (optioneel)" maxlength="120">
+        <input class="veld" id="pAanduiding" placeholder="Aanduiding (bijv. dhr. V., 10:15)" maxlength="60" aria-label="Aanduiding (bijv. dhr. V., 10:15)">
+        <input class="veld" id="pReden" placeholder="Reden (optioneel)" maxlength="120" aria-label="Reden (optioneel)">
         <button class="knop" id="pAan" type="button">Meld aan</button>
       </div>
       <div id="wachtkamer"></div>
     </div>
     <div class="kaart" id="kSeh" hidden>
-      <h2 class="h-mt0">De eerste hulp (triagekleuren)</h2>
+      <h2>De eerste hulp (triagekleuren)</h2>
       <div class="rij">
-        <input class="veld" id="sKlacht" placeholder="Waarmee komt de patient binnen?" maxlength="200">
+        <input class="veld" id="sKlacht" placeholder="Waarmee komt de patient binnen?" maxlength="200" aria-label="Waarmee komt de patient binnen?">
         <select id="sTriage" aria-label="Triagekleur"><option value="rood">Rood</option><option value="oranje">Oranje</option><option value="geel" selected>Geel</option><option value="groen">Groen</option><option value="blauw">Blauw</option></select>
         <select id="sVia" aria-label="Via"><option value="balie">Balie</option><option value="ambulance">Ambulance</option></select>
         <button class="knop" id="sBinnen" type="button">Neem aan</button>
@@ -197,95 +113,95 @@
       <div id="sehRij"></div>
     </div>
     <div class="kaart" id="kRecepten" hidden>
-      <h2 class="h-mt0">Recepten voor deze apotheek</h2>
+      <h2>Recepten voor deze apotheek</h2>
       <div id="recepten"></div>
     </div>
     <div class="kaart" id="kVoorschrijf" hidden>
-      <h2 class="h-mt0">Recept voorschrijven</h2>
+      <h2>Recept voorschrijven</h2>
       <div class="rij">
         <select id="rApotheek" aria-label="Apotheek"></select>
-        <input class="veld" id="rMiddel" placeholder="Middel" maxlength="120">
-        <input class="i-jv5hwd veld" id="rDosering" placeholder="Dosering" maxlength="120">
+        <input class="veld" id="rMiddel" placeholder="Middel" maxlength="120" aria-label="Middel">
+        <input class="veld" id="rDosering" placeholder="Dosering" maxlength="120" aria-label="Dosering">
         <button class="knop" id="rSchrijf" type="button">Schrijf voor</button>
       </div>
       <div id="eigenRecepten" class="stil"></div>
     </div>
     <div class="kaart" id="kVerwijs" hidden>
-      <h2 class="h-mt0">Verwijzen naar een specialist</h2>
+      <h2>Verwijzen naar een specialist</h2>
       <div class="rij">
         <select id="vNaar" aria-label="Naar wie"></select>
-        <input class="veld" id="vReden" placeholder="Reden van de verwijzing" maxlength="200">
+        <input class="veld" id="vReden" placeholder="Reden van de verwijzing" maxlength="200" aria-label="Reden van de verwijzing">
         <button class="knop" id="vStuur" type="button">Verwijs door</button>
       </div>
       <p class="stil" id="vUit" aria-live="polite"></p>
     </div>
     <div class="kaart" id="kInbox" hidden>
-      <h2 class="h-mt0">Verwijzingen in de inbox</h2>
+      <h2>Verwijzingen in de inbox</h2>
       <div id="verwijzingen"></div>
     </div>
     <div class="kaart" id="kAfspraken" hidden>
-      <h2 class="h-mt0">De agenda</h2>
+      <h2>De agenda</h2>
       <div class="rij">
-        <input class="veld" id="aWat" placeholder="Waarvoor is de afspraak?" maxlength="120">
-        <input class="i-jv5hwd veld" id="aWanneer" placeholder="Wanneer (bijv. di 14:30)" maxlength="40">
-        <label class="stil s-hajqrn" id="aIntakeRij"><input type="checkbox" id="aIntake"> intake gedaan of dit is de intake</label>
+        <input class="veld" id="aWat" placeholder="Waarvoor is de afspraak?" maxlength="120" aria-label="Waarvoor is de afspraak?">
+        <input class="veld" id="aWanneer" placeholder="Wanneer (bijv. di 14:30)" maxlength="40" aria-label="Wanneer (bijv. di 14:30)">
+        <label class="stil dienst-keuze" id="aIntakeRij"><input type="checkbox" id="aIntake"> intake gedaan of dit is de intake</label>
         <button class="knop" id="aMaak" type="button">Plan in</button>
       </div>
       <p class="stil" id="aUit" aria-live="polite"></p>
       <div id="afspraken"></div>
     </div>
     <div class="kaart" id="kRamp" hidden>
-      <h2 class="h-mt0">Het gezamenlijke rampbeeld</h2>
-      <p class="i-m3b83 stil">De paraatheid van uw keten-partners in een overzicht. Schaal op of af zodat iedereen op hetzelfde niveau werkt.</p>
+      <h2>Het gezamenlijke rampbeeld</h2>
+      <p class="stil">De paraatheid van uw keten-partners in een overzicht. Schaal op of af zodat iedereen op hetzelfde niveau werkt.</p>
       <div class="rij" id="rampNiveau"></div>
-      <div class="kpis s-b6h15g" id="rampKpis"></div>
+      <div class="kpis kpis" id="rampKpis"></div>
       <div id="rampDetail"></div>
-      <div class="rij h-mt70">
+      <div class="rij">
         <button class="knop klein" id="coordKnop" type="button">Ketenoverzicht zonder AI</button>
       </div>
-      <div class="stil s-nqstjj" id="coordUit"></div>
-      <p class="stil s-wo6j0o">Telt uitsluitend het toegestane ketenbeeld. Geen inzetadvies, triage of afstandsbepaling. Een bevoegde mens beoordeelt en beslist.</p>
-      <div class="rij h-mt50">
+      <div class="stil dienst-verslag" id="coordUit"></div>
+      <p class="stil">Telt uitsluitend het toegestane ketenbeeld. Geen inzetadvies, triage of afstandsbepaling. Een bevoegde mens beoordeelt en beslist.</p>
+      <div class="rij">
         <button class="knop klein" id="rapportKnop" type="button">Naoefening-rapport</button>
       </div>
-      <div id="rapportUit" class="s-183ghtj"></div>
+      <div id="rapportUit"></div>
     </div>
     <div class="kaart" id="kKeten">
-      <h2 class="h-mt0">De ketenchat</h2>
-      <p class="i-m3b83 stil">Nodig een korps of zorg-zaak eenmalig uit; daarna deelt u het ketenkanaal. Besloten deelgroepen zijn alleen voor de leden; de meldkamer-chefs van de betrokken korpsen kijken mee.</p>
+      <h2>De ketenchat</h2>
+      <p class="stil">Nodig een korps of zorg-zaak eenmalig uit; daarna deelt u het ketenkanaal. Besloten deelgroepen zijn alleen voor de leden; de meldkamer-chefs van de betrokken korpsen kijken mee.</p>
       <div class="rij">
         <select id="ktKandidaat" aria-label="Korps om uit te nodigen"></select>
         <button class="knop klein" id="ktNodig" type="button">Nodig uit</button>
-        <span class="stil s-2tdkw3" id="ktLinks"></span>
+        <span class="stil" id="ktLinks"></span>
       </div>
       <div id="ktInkomend" class="rij"></div>
-      <div class="rij h-mt60">
+      <div class="rij">
         <select id="ktKanaal" aria-label="Kanaal"></select>
         <button class="knop klein" id="ktGroepToon" type="button">+ Nieuwe deelgroep</button>
       </div>
-      <div id="ktGroepMaak" hidden class="s-y9zsje">
+      <div id="ktGroepMaak" hidden class="dienst-kader">
         <div class="rij">
-          <input class="veld" id="ktGroepNaam" placeholder="Naam van de groep" maxlength="60">
+          <input class="veld" id="ktGroepNaam" placeholder="Naam van de groep" maxlength="60" aria-label="Naam van de groep">
           <select id="ktGroepKorps" aria-label="Korps voor leden"></select>
           <button class="knop klein" id="ktGroepRoster" type="button">Haal mensen op</button>
         </div>
         <div id="ktGroepLeden" class="rij"></div>
-        <button class="knop klein h-mt40" id="ktGroepMaakKnop" type="button">Maak de groep</button>
+        <button class="knop klein" id="ktGroepMaakKnop" type="button">Maak de groep</button>
       </div>
-      <div class="chat h-mt60" id="ktChat"></div>
+      <div class="chat" id="ktChat"></div>
       <div class="rij">
-        <input class="veld" id="ktTekst" placeholder="Bericht aan de keten of de groep" maxlength="500">
+        <input class="veld" id="ktTekst" placeholder="Bericht aan de keten of de groep" maxlength="500" aria-label="Bericht aan de keten of de groep">
         <button class="knop klein" id="ktStuur" type="button">Stuur</button>
       </div>
       <p class="stil" id="ktUit" aria-live="polite"></p>
     </div>
     <div class="kaart" id="kAi">
-      <h2 class="h-mt0">Bordoverzicht en werkhulp</h2>
+      <h2>Bordoverzicht en werkhulp</h2>
       <p class="stil">De vaste bordtelling werkt automatisch zonder AI, binnen de zichtbare bronvensters. Dit is geen triage, diagnose of inzetbesluit; een bevoegde mens beslist.</p>
-      <button class="knop" id="aiFeiten" type="button">Bordoverzicht zonder AI</button>
+      <button class="knop" id="aiFeiten" data-ds-actie="Lees het korpsoverzicht" type="button">Bordoverzicht zonder AI</button>
       <div class="chat" id="aiChat"></div>
       <div class="rij">
-        <input class="veld" id="aiVraag" placeholder="Bijv.: welke melding moet ik handmatig controleren?" maxlength="400">
+        <input class="veld" id="aiVraag" placeholder="Bijv.: welke melding moet ik handmatig controleren?" maxlength="400" aria-label="Bijv.: welke melding moet ik handmatig controleren?">
         <button class="knop" id="aiStuur" type="button">Vraag</button>
       </div>
     </div>

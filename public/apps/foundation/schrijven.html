@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -9,61 +9,36 @@
 <link rel="manifest" href="/manifests/foundation.webmanifest">
 <link rel="apple-touch-icon" href="/icons/foundation.svg">
 <link rel="icon" href="/icons/foundation.svg" type="image/svg+xml">
-<link rel="stylesheet" href="stijl.css">
 <script src="palet.js"></script>
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  .wrap{max-width:44rem;margin:0 auto;padding:1.1rem 1.1rem 3rem;}
-  h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:.4rem 0 .2rem;}
-  .intro{color:var(--zacht);line-height:1.5;margin-bottom:1.1rem;}
-  h2.sec{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--zacht);font-weight:700;margin:1.4rem 0 .7rem;}
-  .blok{padding:1rem 1.1rem;margin-bottom:.8rem;}
-  .opdracht{font-family:var(--serif);font-size:1.15rem;line-height:1.45;border-left:4px solid var(--goud);padding:.2rem 0 .2rem .8rem;margin:.2rem 0 .7rem;}
-  textarea.veld{width:100%;min-height:14rem;line-height:1.55;font-size:1rem;}
-  .teller{color:var(--zacht);font-size:.8rem;text-align:right;margin-top:.3rem;}
-  .fb{background:var(--paneel2);border:1px solid var(--lijn);border-radius:0;padding:.8rem 1rem;line-height:1.5;margin-top:.7rem;white-space:pre-wrap;}
-  .fb small{display:block;color:var(--accent-tekst);font-size:.78rem;margin-bottom:.3rem;}
-  .fout{color:var(--rood-tekst);font-size:.85rem;min-height:1.1rem;}
-  .leeg{color:var(--zacht);font-size:.9rem;padding:.3rem 0 .8rem;}
-  .rij{display:flex;align-items:center;gap:.6rem;padding:.7rem .9rem;margin-bottom:.5rem;cursor:pointer;}
-  .rij .nm{flex:1;min-width:0;}
-  .rij small{display:block;color:var(--zacht);font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .knoprij{display:flex;gap:.5rem;margin-top:.6rem;}
-  .knoprij .knop{flex:1;}
-</style>
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/ios.css" rel="stylesheet">
-<link rel="stylesheet" href="premium.css">
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
-<div id="balk"></div>
-<div class="wrap" role="main">
-  <h1>Schrijven</h1>
+<body class="ds-scherm ds-foundation ds-foundation-afwerking ds-foundation-leren ds-persoonlijk ds-schrijven" data-ds-schermtype="taak" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-skip" href="#main">Naar de inhoud</a>
+<div id="balk" class="ds-foundation-balk" role="banner"></div>
+<main class="wrap ds-taak ds-foundation-inhoud" id="main" tabindex="-1">
+  <h1 class="ds-titel ds-titel--scherm">Schrijven</h1>
   <p class="intro">Elke dag een nieuwe schrijfopdracht op jouw niveau. Controleer je eigen tekst met duidelijke tekstregels; de app schrijft nooit voor je.</p>
 
-  <div class="kaart blok">
+  <div class="kaart blok ds-foundation-blok">
     <div class="opdracht" id="opdracht">…</div>
-    <button class="knop grijs klein" id="anders">Andere opdracht</button>
-    <textarea class="veld h-mt80" id="tekst" placeholder="Begin maar; het hoeft niet in een keer goed."></textarea>
+    <button class="knop grijs klein" id="anders" data-ds-actie="Andere schrijfopdracht">Andere opdracht</button>
+    <textarea class="veld" id="tekst" aria-label="Jouw tekst" placeholder="Begin maar; het hoeft niet in een keer goed."></textarea>
     <div class="teller" id="teller">0 woorden</div>
     <div class="knoprij">
-      <button class="knop" id="lees">Controleer tekst</button>
-      <button class="knop grijs" id="bewaar">Bewaar</button>
+      <button class="knop" id="lees" data-ds-actie="Controleer mijn tekst">Controleer tekst</button>
+      <button class="knop grijs" id="bewaar" data-ds-actie="Bewaar mijn tekst">Bewaar</button>
     </div>
     <div class="fb" id="fb" hidden></div>
-    <div class="fout" id="fout"></div>
+    <div class="fout" id="fout" role="status"></div>
   </div>
 
   <h2 class="sec">Jouw bewaarde stukken</h2>
   <div id="schrijfsels"><div class="leeg">Nog niets bewaard.</div></div>
-</div>
+</main>
 
 <script src="sessie.js"></script>
 <script src="/shared/uitvoer.js"></script>
@@ -127,8 +102,8 @@ async function laadSchrijfsels(){
     const d = await api('schrijfsels');
     bewaarde = d.schrijfsels || [];
     $('#schrijfsels').innerHTML = d.schrijfsels.length ? d.schrijfsels.map(x =>
-      '<div class="kaart rij" data-id="'+x.id+'"><div class="nm">'+esc(x.opdracht || 'Vrij geschreven')+
-      '<small>'+new Date(x.at).toLocaleDateString('nl-NL',{day:'numeric',month:'long'})+' · '+woorden(x.tekst)+' woorden</small></div><span>→</span></div>').join('')
+      '<button type="button" class="kaart rij" data-id="'+x.id+'"><span class="nm">'+esc(x.opdracht || 'Vrij geschreven')+
+      '<small>'+new Date(x.at).toLocaleDateString('nl-NL',{day:'numeric',month:'long'})+' · '+woorden(x.tekst)+' woorden</small></span><span aria-hidden="true">→</span></button>').join('')
       : '<div class="leeg">Nog niets bewaard.</div>';
     $('#schrijfsels').querySelectorAll('[data-id]').forEach(r => r.addEventListener('click', () => {
       const x = d.schrijfsels.find(y => y.id === r.dataset.id);

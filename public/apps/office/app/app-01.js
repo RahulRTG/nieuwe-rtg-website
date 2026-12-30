@@ -68,9 +68,13 @@
         return null;
       })();
 
-  $('#terug').href = opzet.terug;
+  function zetTerug(anker, adres) {
+    if (!(anker instanceof HTMLAnchorElement)) return;
+    anker.href = adres;
+  }
+  zetTerug(document.getElementById('terug'), opzet.terug);
   $('#kopMijn').textContent = opzet.mijnKop;
-  if (opzet.chip) { $('#werkChip').textContent = opzet.chip; $('#werkChip').classList.remove('h-weg'); }
+  if (opzet.chip) { $('#werkChip').textContent = opzet.chip; $('#werkChip').classList.remove('office-verborgen'); }
   Array.prototype.forEach.call(document.querySelectorAll('[data-glyf]'), function (el) {
     el.innerHTML = glyf(el.dataset.glyf);
   });

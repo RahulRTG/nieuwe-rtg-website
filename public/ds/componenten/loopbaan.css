@@ -1,0 +1,28 @@
+/* Loopbaan en gedeelde regel: herkomst en voorbehoud blijven naast het feit. */
+@layer rtg.component {
+ .ds-loopbaan .uitleg,.ds-loopbaan .meta,.ds-loopbaan .leeg { color:var(--ds-inkt-zacht); line-height:1.75; overflow-wrap:anywhere; }
+ .ds-loopbaan .uitleg { font-size:.9rem; margin-block-end:1.5rem; }
+ .ds-loopbaan .meta { font-size:.85rem; margin-block-start:.75rem; }
+ .ds-loopbaan .kaart { border-block-start:1px solid var(--ds-lijnkleur); padding-block:1.5rem; }
+ .ds-loopbaan .kaart.weg { border-block-start-style:dashed; }
+ .ds-loopbaan .feit { font-family:var(--ds-letter-display); font-size:clamp(1.7rem,4cqi,2.4rem); line-height:1.3; overflow-wrap:anywhere; }
+ .ds-loopbaan .dag { font-variant-numeric:tabular-nums; }
+ .ds-loopbaan .stand { display:inline-block; font:500 .75rem var(--ds-letter-tekst); color:var(--ds-inkt-zacht); padding:.3rem .5rem; border-inline-start:1px solid var(--ds-lijnkleur); margin-inline-start:.5rem; vertical-align:middle; }
+ .ds-loopbaan .stand.weg,.ds-loopbaan .knop.weg { border-color:var(--ds-detail-rood); color:var(--ds-inkt); }
+ .ds-loopbaan .stand.bev { border-color:var(--ds-detail-groen); }
+ .ds-loopbaan div.bev { font-size:.9rem; padding-block:1rem; border-block-start:1px solid var(--ds-lijnkleur); line-height:1.7; }
+ .ds-loopbaan .bev .wie { font-weight:600; }
+ .ds-loopbaan .zegt { display:block; font-size:.85rem; color:var(--ds-inkt-zacht); margin-block-start:.5rem; }
+ .ds-loopbaan .nooit,.ds-loopbaan .lijst { list-style:none; padding:0; margin-block-start:1rem; }
+ .ds-loopbaan .nooit li,.ds-loopbaan .lijst li { padding-block:1rem; border-block-start:1px solid var(--ds-lijnkleur); color:var(--ds-inkt-zacht); line-height:1.7; }
+ .ds-loopbaan .sub { display:block; margin-block-start:.5rem; font-size:.85rem; }
+ .ds-loopbaan .veld + .veld { margin-block-start:.75rem; }
+ .ds-loopbaan .let { border-inline-start:1px solid var(--ds-detail-goud); padding-inline-start:1rem; margin-block:1.5rem; font-size:.9rem; color:var(--ds-inkt-zacht); line-height:1.75; }
+ .ds-loopbaan .voorraad { display:flex; justify-content:space-between; gap:1rem; padding-block:1rem; border-block-start:1px solid var(--ds-lijnkleur); }
+ .ds-loopbaan .op { display:block; color:var(--ds-inkt-zacht); font-size:.85rem; margin-block-start:.5rem; line-height:1.7; }
+ .ds-loopbaan .n { color:var(--ds-inkt-zacht); white-space:nowrap; font-variant-numeric:tabular-nums; }
+ .ds-loopbaan .leeg { padding-block:1rem; }
+ .ds-loopbaan dialog { margin:auto; inline-size:min(34rem,calc(100% - 2rem)); max-block-size:calc(100% - 2rem); overflow:auto; padding:1.5rem; color:var(--ds-inkt); background:var(--ds-grond); border:1px solid var(--ds-lijnkleur); border-radius:var(--ds-radius-inhoud); }
+ .ds-loopbaan dialog::backdrop { background:var(--ds-cover-grond); opacity:.7; }
+ .ds-loopbaan code.code { display:block; padding:1rem; border:1px solid var(--ds-lijnkleur); overflow-wrap:anywhere; font-size:.85rem; }
+}

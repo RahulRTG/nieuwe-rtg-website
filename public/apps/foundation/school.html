@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <script src="/shared/stroom.js"></script>
@@ -9,91 +9,21 @@
 <meta name="theme-color" content="#08090C">
 <link rel="manifest" href="/manifests/foundation.webmanifest">
 <link rel="icon" href="/icons/foundation.svg" type="image/svg+xml">
-<link rel="stylesheet" href="stijl.css">
-<script src="palet.js"></script>
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<link href="/shared/rtg-school-shell.css" rel="stylesheet">
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/accountdeur.css" rel="stylesheet">
 <!-- de melding van de mediapoort; tussen de andere bladen zodat hij in DEZELFDE
      stijlbundel meegaat en er geen tweede bundel bijkomt (test/stijlbundel.test.js) -->
-<link rel="stylesheet" href="/shared/media.css">
-<style>
-  .wrap{max-width:46rem;margin:0 auto;padding:1.2rem 1.2rem 3rem;}
-  h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:.6rem 0 .3rem;}
-  .intro{color:var(--zacht);font-size:.92rem;line-height:1.5;margin-bottom:1.1rem;}
-  .sec{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--zacht);font-weight:700;margin:1.6rem 0 .7rem;}
-  /* de schoolsoort-kop boven een groep klassen: serif, met een dunne lijn --
-     elk niveau zijn eigen deel van de pagina */
-  .soort{font-family:var(--serif);font-size:1.25rem;margin:1.8rem 0 .6rem;padding-bottom:.4rem;border-bottom:1px solid var(--lijn);}
-  .kaart.blok{padding:1rem 1.1rem;margin-bottom:.8rem;}
-  .kop{display:flex;justify-content:space-between;align-items:baseline;gap:.6rem;flex-wrap:wrap;}
-  .kop b{font-size:1.05rem;}
-  .kop .sub{color:var(--zacht);font-size:.8rem;}
-  .rij{display:flex;align-items:center;gap:.6rem;padding:.45rem 0;border-top:1px solid var(--lijn);font-size:.9rem;}
-  .rij:first-of-type{border-top:none;}
-  .rij .mid{flex:1;min-width:0;}
-  .rij small{display:block;color:var(--zacht);}
-  .cijfer{font-weight:700;min-width:2.4rem;text-align:center;border-radius:0;padding:.15rem .3rem;background:var(--paneel2);}
-  .cijfer.goed{color:#7EE0A3;}
-  .cijfer.slecht{color:#F4B8C6;}
-  .knoprij{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.7rem;}
-  .leeg{color:var(--zacht);font-size:.85rem;padding:.4rem 0;}
-  .af{opacity:.55;text-decoration:line-through;}
-  input.veld, textarea.veld, select.veld{width:100%;margin-bottom:.55rem;}
-  .mini{font-size:.78rem;color:var(--zacht);}
-  a.knop.schakel{display:inline-block;text-decoration:none;}
-  .mini a{color:var(--rtg-leesgoud,var(--goud));cursor:pointer;text-decoration:none;}
-  .skip{position:absolute;left:.6rem;top:-3rem;z-index:60;background:var(--goud);color:#0C0C0B;padding:.5rem .9rem;border-radius:0;font-weight:700;font-size:.9rem;text-decoration:none;transition:top .15s;}
-  .skip:focus{top:0;}
-  :focus-visible{outline:2px solid var(--goud);outline-offset:2px;}
-  /* berichten-overlay */
-  .ov{position:fixed;inset:0;background:rgba(4,4,3,.8);display:none;align-items:flex-end;justify-content:center;z-index:80;}
-  .ov.open{display:flex;}
-  .ovkaart{background:var(--paneel);border:1px solid var(--lijn);border-radius:0;width:100%;max-width:34rem;max-height:80vh;display:flex;flex-direction:column;}
-  .ovkop{display:flex;justify-content:space-between;align-items:center;padding:.8rem 1rem;border-bottom:1px solid var(--lijn);}
-  .ovx{background:none;border:none;color:var(--txt);font-size:1rem;cursor:pointer;}
-  .chatlijst{flex:1;overflow-y:auto;padding:.8rem 1rem;display:flex;flex-direction:column;gap:.45rem;}
-  .bub{max-width:80%;padding:.5rem .75rem;border-radius:0;background:var(--paneel2);font-size:.9rem;line-height:1.4;}
-  .bub.mijn{align-self:flex-end;background:#24371f;}
-  .bub small{display:block;color:var(--zacht);font-size:.68rem;margin-top:.15rem;}
-  .chatvoet{display:flex;gap:.5rem;padding:.7rem 1rem;border-top:1px solid var(--lijn);}
-  .chatvoet .veld{flex:1;margin:0;}
-
-  /* Uit inline style-attributen gehaald door scripts/inlinestijl-omzet.js (TAKEN.md 4.51). Bewezen gelijk met
-     scripts/inlinestijl-proef.js: elk element, elke aangeraakte eigenschap,
-     berekend in een echte browser. Letterlijk wat er stond -- geen ontwerpbesluit. */
-  .i-gptr7p{color:var(--rood);min-height:1rem}
-  .i-cd9ewb{margin:.3rem 0 .6rem}
-  .i-1a3ola{border-top:1px solid var(--lijn);margin:.9rem 0}
-
-/* Componentopmaak: behoudt de voormalige attributen en expliciete toestanden. */
-.school-opgave-vraag{margin:.5rem 0;font-size:1.02rem;line-height:1.6;}
-.school-opgave-alternatief{margin-top:.3rem;opacity:.9;}
-.school-verlof-acties{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.5rem;}
-</style>
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
 <!-- niet defer: dit script draait voor elke inline-body-script en voor elk kader -->
 <script src="/shared/media.js"></script>
-<link href="/shared/ios.css" rel="stylesheet">
-<link rel="stylesheet" href="premium.css">
-<link rel="stylesheet" href="/shared/rtg-anchor-experiences-2026.css">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
-<link href="/ds/componenten/presentatierol.css" rel="stylesheet">
-<link href="/ds/componenten/schoolbel.css" rel="stylesheet">
 <link href="/ds/componenten/schoolwerk.css" rel="stylesheet">
-<link href="/ds/componenten/meelezen.css" rel="stylesheet">
-<script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
-<script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js" defer></script>
+<script src="/apps/burgerrecht-edge.js" defer></script>
 </head>
-<body class="rtg-stijl school-shell rtg-school-experience" data-rtg-world="foundation" data-rtg-edge-2-state="overview" data-rtg-edge-2-auto="true" data-rtg-skin="heritage" data-rtg-layout="standard">
-<a class="skip" href="#hoofd">Naar de inhoud</a>
+<body class="ds-scherm ds-school ds-school-foundation" data-ds-schermtype="taak" data-rtg-world="foundation">
+<a class="ds-skip" href="#hoofd">Naar de inhoud</a>
 <div class="school-kader">
-<aside class="school-zij" aria-label="RTF Campus">
-  <a class="school-merk" href="campus.html"><span class="school-merkbeeld">F</span><span><strong>RTF Campus</strong><small>school &amp; ontwikkeling</small></span></a>
+<aside class="school-zij" aria-label="RTF Campus"><details><summary>Schoolomgeving</summary>
+  <a class="school-merk" href="campus.html"><span><strong>RTF Campus</strong></span></a>
   <div class="school-navkop">Leren</div>
   <a class="school-nav" href="campus.html"><i>01</i>Vandaag</a>
   <a class="school-nav aan" href="school.html" aria-current="page"><i>02</i>School</a>
@@ -108,20 +38,20 @@
   <a class="school-nav" href="/apps/schoolpartner.html"><i>08</i>School Partner</a>
   <a class="school-nav" href="/apps/lesmaker.html"><i>09</i>Lesmaker</a>
   <div class="school-veilig"><b>Veilige schoolomgeving</b>Rechten komen van de server. Kinderen zien alleen hun eigen klas, werk en berichten.</div>
-</aside>
+</details></aside>
 <div class="school-werk">
 <header class="school-boven">
   <div class="school-boventitel"><span class="school-ey">RTG · FoundationOS</span><h1>School</h1></div>
   <span class="school-bovenruimte"></span>
   <a class="school-toplink verberg-smal" href="campus.html">Campus</a>
-  <div id="balk" class="school-sessiebalk"></div>
+  <details class="school-account"><summary>Profiel en omgeving</summary><div id="balk" class="school-sessiebalk"></div></details>
 </header>
 <main class="wrap ds-schoolkader" id="hoofd" tabindex="-1">
   <!-- gezinsweergave -->
   <section id="vGezin" hidden>
     <section class="enterprise-hero">
       <div><span class="ey">Gezin &amp; leerling</span><h2 id="schoolWelkom">Een rustige schooldag.</h2><p id="schoolGroet">Rooster, huiswerk, toetsen en contact staan bij elkaar. Iedereen ziet alleen wat bij de eigen klas en het eigen gezin hoort.</p>
-        <div class="enterprise-acties"><span class="enterprise-chip"><i></i>Vandaag</span><span class="enterprise-chip"><i></i>Mijn werk</span><span class="enterprise-chip"><i></i>Berichten</span></div>
+        <div class="enterprise-acties"><a class="knop" href="agenda.html">Schooldag bekijken</a><a class="knop" href="leerpaspoort.html">Mijn leerpaspoort</a></div>
       </div>
       <div class="enterprise-belofte"><b>Jij houdt de regie</b>Een kind accepteert zelf een klasuitnodiging. Schoolberichten lopen via het gezin en gevoelige gegevens blijven afgeschermd.</div>
     </section>
@@ -132,14 +62,15 @@
     <div id="koppelBlok" hidden>
       <div class="sec" id="kopTitel">Kind uitnodigen voor een klas</div>
       <div class="kaart blok">
-        <div class="mini h-mb50" id="kopUitleg"></div>
-        <input class="veld" id="kopCode" placeholder="Klascode (van de leraar)" maxlength="8" autocapitalize="characters">
+        <div class="mini ds-school-mb50" id="kopUitleg"></div>
+        <button type="button" class="knop" data-ds-actie="Klasaansluiting voorbereiden" data-burgerrecht-doel="kopCode">Klascode invullen</button>
+        <label for="kopCode">Klascode</label><input class="veld" id="kopCode" placeholder="Klascode (van de leraar)" maxlength="8" autocapitalize="characters">
         <select class="veld" id="kopKind" aria-label="Welk kind nodig je uit"></select>
         <button class="knop" id="kopDoe">Uitnodigen</button>
-        <div class="i-gptr7p mini" id="kopFout"></div>
+        <div class="i-gptr7p mini" id="kopFout" role="status"></div>
       </div>
     </div>
-    <div class="mini h-mt100">Ben je leraar? <a id="naarLeraar">Open de leraaromgeving</a></div>
+    <div class="mini ds-school-mt100">Ben je leraar? <button type="button" class="knop" id="naarLeraar" data-ds-actie="Leraaromgeving">Open de leraaromgeving</button></div>
   </section>
 
   <!-- leraarweergave -->
@@ -150,7 +81,7 @@
       </div>
       <div class="enterprise-belofte"><b>Geen permanente sleutel</b>Professionele toegang blijft voortaan alleen in de huidige tabsessie en verloopt na inactiviteit.</div>
     </section>
-    <div class="sec">Aanmelden en toegang</div>
+    <div class="sec school-toegang-kop">Aanmelden en toegang</div>
     <div class="kaart blok" id="lrInlog">
       <b>1. School registreren</b>
       <div class="i-cd9ewb mini">De directie registreert de school via de veilige FOUNDATION-balie. De schoolcode en het beheer-token ontstaan pas nadat BRIN, bevoegdheid en privacy-inrichting zijn gecontroleerd.</div>
@@ -161,39 +92,34 @@
       <a class="knop schakel" href="/apps/schoolpartner.html">Open School Partner</a>
       <div class="i-1a3ola"></div>
       <b>Inloggen</b>
-      <div class="mini h-mt25 h-mb50">Met je schoolcode en je token (beheer of personeel).</div>
-      <input class="veld" id="inCode" placeholder="Schoolcode" maxlength="8" autocapitalize="characters" autocomplete="organization" spellcheck="false">
-      <input class="veld" id="inToken" placeholder="Persoonlijke toegangssleutel" type="password" autocomplete="current-password" spellcheck="false">
+      <div class="mini ds-school-mt25 ds-school-mb50">Met je schoolcode en je token (beheer of personeel).</div>
+      <button type="button" class="knop" data-ds-actie="Schooltoegang voorbereiden" data-burgerrecht-doel="inCode">Schooltoegang invullen</button>
+      <label for="inCode">Schoolcode</label><input class="veld" id="inCode" placeholder="Schoolcode" maxlength="8" autocapitalize="characters" autocomplete="organization" spellcheck="false">
+      <label for="inToken">Persoonlijke toegangssleutel</label><input class="veld" id="inToken" placeholder="Persoonlijke toegangssleutel" type="password" autocomplete="current-password" spellcheck="false">
       <button class="knop grijs" id="inDoe">Veilig inloggen</button>
-      <div class="i-gptr7p mini" id="lrFout"></div>
+      <div class="i-gptr7p mini" id="lrFout" role="status"></div>
     </div>
     <div id="lrOverzicht" hidden></div>
     <div id="lrDash" hidden></div>
-    <div class="mini h-mt100"><a id="terugGezin">← Terug naar de gezinsweergave</a></div>
+    <div class="mini ds-school-mt100"><button type="button" class="knop" id="terugGezin" data-ds-actie="Gezinsweergave">← Terug naar de gezinsweergave</button></div>
   </section>
 </main>
 </div>
 </div>
 
-<nav class="school-mobile-nav" aria-label="FoundationOS School">
-  <a href="school.html" aria-current="page"><b>⌂</b>Overzicht</a>
-  <a href="agenda.html"><b>□</b>Schooldag</a>
-  <a href="leren.html"><b>?</b>Huiswerkhulp</a>
-  <a href="mail.html"><b>◇</b>Berichten</a>
-  <a href="campus.html"><b>☰</b>Meer</a>
-</nav>
+
 
 <!-- berichten-overlay (leraar <-> gezin) -->
-<div class="ov" id="chatOv" aria-label="Schoolberichten">
+<dialog class="ov" id="chatOv" aria-labelledby="chatTitel">
   <div class="ovkaart">
     <div class="ovkop"><b id="chatTitel">Berichten</b><button class="ovx" id="chatX" aria-label="Sluiten">✕</button></div>
-    <div class="chatlijst" id="chatLijst"></div>
+    <div class="chatlijst" id="chatLijst" aria-live="polite"></div>
     <div class="chatvoet">
-      <input class="veld" id="chatIn" placeholder="Schrijf een bericht" maxlength="500">
+      <input class="veld" id="chatIn" aria-label="Bericht aan school" autofocus placeholder="Schrijf een bericht" maxlength="500">
       <button class="knop" id="chatStuur">Stuur</button>
     </div>
   </div>
-</div>
+</dialog>
 
 <script src="/apps/util.js"></script>
 <script src="sessie.js"></script>
@@ -247,7 +173,7 @@ async function laadGezin(){
   if (!s || !s.token){ toon('leraar'); return; }
   toon('gezin');
   let d;
-  try { d = await gezinApi('/school/mijn'); } catch(e){ vervang($('#schoolLijst'), E('div',{class:'leeg'}, e.message)); return; }
+  try { d = await gezinApi('/school/mijn'); } catch(e){ gezinStand = []; $('#schoolKerncijfers').hidden = true; $('#koppelBlok').hidden = true; vervang($('#uitnodigingen')); vervang($('#vandaagLeren')); vervang($('#schoolLijst'), E('div',{class:'leeg', role:'status'}, e.message)); return; }
   ouder = !!d.ouder;
   // iedereen kan aansluiten: de ouder nodigt een kind uit, een kind sluit zichzelf aan
   $('#koppelBlok').hidden = false;
@@ -304,7 +230,7 @@ async function laadGezin(){
 /* open uitnodigingen: het kind beslist zelf; de ouder ziet wat er nog wacht */
 function toonUitnodigingen(lijst){
   vervang($('#uitnodigingen'), lijst.map(u => {
-    const kaart = E('div',{class:'kaart blok', style:{borderColor:'var(--goud)'}},
+    const kaart = E('div',{class:'kaart blok', style:{borderColor:'var(--ds-detail-goud)'}},
       E('b', null, 'Uitnodiging: ' + u.klas.naam + (u.klas.school ? ' · ' + u.klas.school : '')),
       E('div',{class:'mini', style:{marginTop:'.3rem'}}, u.voorMij
         ? (u.door || 'Je ouder') + ' nodigt je uit voor deze klas van ' + u.klas.leraar + '. Jij beslist.'
@@ -329,7 +255,7 @@ async function laadPlanner(){
   const dagen = (d.dagen||[]).filter(x => x.items.length);
   if (!dagen.length){ vervang(host); return; }
   const NL = ['zondag','maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag'];
-  vervang(host, E('div',{class:'kaart blok', style:{borderColor:'var(--goud)'}},
+  vervang(host, E('div',{class:'kaart blok', style:{borderColor:'var(--ds-detail-goud)'}},
     E('b', null, 'Vandaag leren'),
     E('div',{class:'mini', style:{margin:'.2rem 0 .4rem'}},
       'Huiswerk, leerstappen uit de toetsplanner en toetsen, per dag op een rij.'),
@@ -395,13 +321,13 @@ function kaartVoor(x){
       : null,
     // acties
     E('div',{class:'knoprij'},
-      E('button',{class:'knop klein', onclick:()=>openChat(x, 'gezin')}, 'Bericht aan de leraar'),
+      E('button',{class:'knop klein', 'data-ds-actie':'Bericht voorbereiden · '+x.klas.naam, onclick:()=>openChat(x, 'gezin')}, 'Bericht aan de leraar'),
       ouder ? E('button',{class:'knop klein', onclick:()=>openChat(x, 'ouders')}, 'Privé met de leraar') : null,
       ouder ? E('button',{class:'knop grijs klein', onclick:()=>ziekmelden(x)}, 'Ziekmelden') : null,
       E('a',{class:'knop grijs klein', href:'leren.html', style:{textDecoration:'none'}}, 'AI-bijles')));
   for (const a of (x.absenties||[]).filter(a => !a.afgehandeld)) {
     const label = a.soort === 'te-laat' ? 'Van school: te laat gekomen' : a.soort === 'afwezig' ? 'Van school: afwezig zonder melding' : 'Ziek gemeld. De leraar ziet dit.';
-    kaart.appendChild(E('div',{class:'mini', style:{marginTop:'.5rem', color: a.bron === 'leraar' ? 'var(--rood)' : 'var(--goud2)'}},
+    kaart.appendChild(E('div',{class:'mini', style:{marginTop:'.5rem', color: a.bron === 'leraar' ? 'var(--ds-detail-rood)' : 'var(--ds-detail-goud)'}},
       label + (a.reden && a.bron === 'leraar' ? ' (' + a.reden + ')' : '')));
   }
   return kaart;
@@ -454,22 +380,29 @@ let chatCtx = null;
 function openChat(x, kanaal){
   chatCtx = { soort: 'gezin', kanaal: kanaal || 'gezin', klasCode: x.klas.code, profielId: x.kind.profielId };
   $('#chatTitel').textContent = (kanaal === 'ouders' ? 'Privé met ' : 'Berichten met ') + x.klas.leraar;
-  $('#chatOv').classList.add('open');
+  toonChat();
   chatLaad();
 }
+function toonChat(){
+  vervang($('#chatLijst')); $('#chatIn').value = '';
+  $('#chatOv').showModal();
+}
 async function chatLaad(tekst){
+  const ctx = chatCtx;
   try{
     let d;
-    if (chatCtx.soort === 'gezin') d = await gezinApi('/school/bericht/gezin', { klasCode: chatCtx.klasCode, profielId: chatCtx.profielId, kanaal: chatCtx.kanaal, tekst: tekst || '' });
-    else d = await api('/school/bericht/leraar', { klasCode: chatCtx.klasCode, leraarToken: chatCtx.leraarToken, leerling: chatCtx.leerling, kanaal: chatCtx.kanaal, tekst: tekst || '' });
-    const mijnKant = chatCtx.soort === 'gezin' ? (chatCtx.kanaal === 'ouders' ? 'ouder' : 'gezin') : 'leraar';
+    if (ctx.soort === 'gezin') d = await gezinApi('/school/bericht/gezin', { klasCode: ctx.klasCode, profielId: ctx.profielId, kanaal: ctx.kanaal, tekst: tekst || '' });
+    else d = await api('/school/bericht/leraar', { klasCode: ctx.klasCode, leraarToken: ctx.leraarToken, leerling: ctx.leerling, kanaal: ctx.kanaal, tekst: tekst || '' });
+    if (chatCtx !== ctx) return;
+    const mijnKant = ctx.soort === 'gezin' ? (ctx.kanaal === 'ouders' ? 'ouder' : 'gezin') : 'leraar';
     vervang($('#chatLijst'), (d.berichten||[]).map(b =>
       E('div',{class:'bub' + (b.van === mijnKant ? ' mijn' : '')}, b.tekst, E('small', null, b.naam + ' · ' + b.at.slice(11, 16)))));
+    if (tekst && $('#chatIn').value.trim() === tekst) $('#chatIn').value = '';
     $('#chatLijst').scrollTop = 1e9;
-  }catch(e){ alert(e.message); if (chatCtx.soort === 'gezin' && chatCtx.kanaal === 'ouders') $('#chatOv').classList.remove('open'); }
+  }catch(e){ if (chatCtx === ctx) vervang($('#chatLijst'), E('p', {role:'status'}, tekst ? 'Verzending niet bevestigd. Controleer het gesprek voordat je opnieuw verstuurt.' : 'Het gesprek kon niet worden geladen.')); }
 }
-$('#chatX').addEventListener('click', ()=> $('#chatOv').classList.remove('open'));
-$('#chatStuur').addEventListener('click', ()=>{ const t = $('#chatIn').value.trim(); if (t){ $('#chatIn').value=''; chatLaad(t); } });
+$('#chatX').addEventListener('click', ()=> $('#chatOv').close());
+$('#chatStuur').addEventListener('click', async()=>{ const t = $('#chatIn').value.trim(); if (!t || $('#chatStuur').disabled) return; $('#chatStuur').disabled = true; try { await chatLaad(t); } finally { $('#chatStuur').disabled = false; } });
 $('#chatIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('#chatStuur').click(); });
 
 /* ---------- leraaromgeving ---------- */
@@ -509,7 +442,7 @@ async function laadDirectie(code, token){
       E('div',{class:'kop'}, E('b', null, d.naam + (d.plaats ? ' · ' + d.plaats : '')),
         E('span',{class:'sub'}, 'schoolcode voor personeel: ' + d.schoolCode)),
       E('div',{class:'mini', style:{marginTop:'.3rem'}}, actief.length + ' personeelslid/-leden actief · ' + d.klassen.length + ' klas(sen)'),
-      d.status !== 'actief' ? E('div',{class:'mini', style:{marginTop:'.4rem', padding:'.5rem .6rem', border:'1px solid var(--goud, #c8a24a)', borderRadius:'10px'}},
+      d.status !== 'actief' ? E('div',{class:'mini', style:{marginTop:'.4rem', padding:'.5rem .6rem', border:'1px solid var(--ds-detail-goud)', borderRadius:'10px'}},
         d.status === 'afgewezen'
           ? 'RTG heeft deze schoolaanmelding afgewezen. Neem contact op met RTG als je denkt dat dit niet klopt.'
           : 'Deze school wacht op goedkeuring door RTG. Je kunt alvast aanmeldingen ontvangen, maar personeel toelaten en klassen maken kan pas na goedkeuring.') : null,
@@ -557,7 +490,7 @@ async function laadPersoneel(code, token){
      prompt. Het niveau (bijv. Groep 7, of Havo) komt uit d.ladder -- de
      server stuurt de fasen per schoolsoort mee, dus dit scherm verzint
      zelf geen lijst. De keuze is per schoolsoort geordend. */
-  const nkNaam = E('input',{class:'veld', placeholder:'Naam van de klas (bijv. 7B)', maxlength:'60', style:{flex:'1 1 9rem'}});
+  const nkNaam = E('input',{class:'veld', 'aria-label':'Naam van de klas', placeholder:'Naam van de klas (bijv. 7B)', maxlength:'60', style:{flex:'1 1 9rem'}});
   const nkFase = E('select',{class:'veld', 'aria-label':'Niveau van de klas, per schoolsoort geordend', style:{flex:'1 1 11rem'}});
   {
     const trapNaam = {}; ((d.ladder && d.ladder.trappen) || []).forEach(t => { trapNaam[t.id] = t.naam; });
@@ -567,7 +500,7 @@ async function laadPersoneel(code, token){
       Object.keys(perTrap).map(t => '<optgroup label="' + esc(trapNaam[t] || t) + '">' +
         perTrap[t].map(f => '<option value="' + esc(f.id) + '">' + esc(f.naam) + '</option>').join('') + '</optgroup>').join('');
   }
-  const nkVorm = E('div',{class:'rij', style:{display:'none', gap:'.4rem', flexWrap:'wrap', marginTop:'.5rem'}},
+  const nkVorm = E('div',{class:'rij', hidden:true},
     nkNaam, nkFase,
     E('button',{class:'knop klein', onclick:async()=>{
       const naam = nkNaam.value.trim(); if (!naam) { alert('Geef de klas een naam.'); return; }
@@ -580,13 +513,13 @@ async function laadPersoneel(code, token){
     E('div',{class:'kaart blok'},
       E('div',{class:'kop'}, E('b', null, d.naam + ' · ' + d.school.naam), E('span',{class:'sub'}, d.klassen.length + ' klas(sen)')),
       E('div',{class:'knoprij'},
-        E('button',{class:'knop klein', onclick:()=>{ nkVorm.style.display = nkVorm.style.display === 'none' ? 'flex' : 'none'; if (nkVorm.style.display !== 'none') nkNaam.focus(); }}, 'Nieuwe klas'), uitlog),
+        E('button',{class:'knop klein', 'data-ds-actie':'Nieuwe klas voorbereiden', onclick:()=>{ nkVorm.hidden = !nkVorm.hidden; if (!nkVorm.hidden) nkNaam.focus(); }}, 'Nieuwe klas'), uitlog),
       nkVorm),
     d.klassen.length ? d.klassen.map(k => E('div',{class:'kaart blok'},
       E('div',{class:'kop'}, E('b', null, k.naam + (k.niveau ? ' · ' + k.niveau : '')), E('span',{class:'sub'}, 'code ' + k.code)),
       E('div',{class:'mini', style:{margin:'.3rem 0 .5rem'}},
         k.leerlingen + ' leerling(en) · ' + k.huiswerk + ' huiswerk · ' + k.berichten + ' bericht(en)' + (k.openAbsenties ? ' · ' : ''),
-        k.openAbsenties ? E('b',{style:{color:'var(--rood)'}}, k.openAbsenties + ' open ziekmelding(en)') : null),
+        k.openAbsenties ? E('b',{style:{color:'var(--ds-detail-rood)'}}, k.openAbsenties + ' open ziekmelding(en)') : null),
       E('button',{class:'knop klein', onclick:()=>laadLeraar(k.code, token, ()=>laadPersoneel(code, token))}, 'Open klas')))
       : E('div',{class:'leeg'}, 'Nog geen klassen. Maak je eerste klas aan.'));
 }
@@ -602,7 +535,7 @@ async function laadLeraar(code, token, terug){
 
   const dash = E('div', null,
     terug ? E('div',{class:'mini', style:{marginBottom:'.5rem'}},
-      E('a',{onclick:()=>{ $('#lrDash').hidden = true; terug(); }}, '← Terug naar het overzicht')) : null,
+      E('button',{class:'knop', type:'button', onclick:()=>{ $('#lrDash').hidden = true; terug(); }}, '← Terug naar het overzicht')) : null,
     E('div',{class:'kaart blok'},
       E('div',{class:'kop'}, E('b', null, d.naam + (d.school ? ' · ' + d.school : '')),
         E('span',{class:'sub'}, 'klascode voor ouders: ' + d.code)),
@@ -620,10 +553,11 @@ async function laadLeraar(code, token, terug){
     // huiswerk
     E('div',{class:'sec'}, 'Huiswerk opgeven'),
     E('div',{class:'kaart blok'},
-      E('input',{class:'veld', id:'hwTitel', placeholder:'Titel (bijv. Hoofdstuk 4 lezen)', maxlength:80}),
-      E('input',{class:'veld', id:'hwVak', placeholder:'Vak', maxlength:40}),
-      E('input',{class:'veld', id:'hwDeadline', type:'date'}),
-      E('textarea',{class:'veld', id:'hwOms', placeholder:'Toelichting (optioneel)', rows:2, maxlength:500}),
+      E('button',{class:'knop', 'data-ds-actie':'Huiswerk voorbereiden', 'data-burgerrecht-doel':'hwTitel'}, 'Huiswerk voorbereiden'),
+      E('input',{class:'veld', id:'hwTitel', 'aria-label':'Titel van het huiswerk', placeholder:'Titel (bijv. Hoofdstuk 4 lezen)', maxlength:80}),
+      E('input',{class:'veld', id:'hwVak', 'aria-label':'Vak', placeholder:'Vak', maxlength:40}),
+      E('input',{class:'veld', id:'hwDeadline', 'aria-label':'Inleverdatum', type:'date'}),
+      E('textarea',{class:'veld', id:'hwOms', 'aria-label':'Toelichting', placeholder:'Toelichting (optioneel)', rows:2, maxlength:500}),
       E('button',{class:'knop', onclick:async()=>{
         try{ await lrApi('/school/huiswerk/maak', { titel: $('#hwTitel').value, vak: $('#hwVak').value, deadline: $('#hwDeadline').value, omschrijving: $('#hwOms').value }); her(); }
         catch(e){ alert(e.message); }
@@ -645,24 +579,24 @@ async function laadLeraar(code, token, terug){
           try{ await lrApi('/school/cijfer/geef', { leerling: l.sleutel, vak, cijfer: Number(String(cf).replace(',', '.')), omschrijving: oms }); alert('Cijfer ingevoerd. Het gezin ziet het meteen.'); her(); }
           catch(e){ alert(e.message); }
         }}, 'Cijfer'),
-        E('button',{class:'knop grijs mini', title:'Te laat of afwezig melden', onclick:async()=>{
+        E('button',{class:'knop grijs mini', 'aria-label':'Te laat of afwezig melden', title:'Te laat of afwezig melden', onclick:async()=>{
           const kies = prompt(l.naam + ':\n\nTyp 1 = te laat gekomen\nTyp 2 = afwezig zonder melding', '1'); if (kies === null) return;
           const notitie = prompt('Notitie voor de ouders (optioneel):', '') || '';
           try{ await lrApi('/school/absentie/meld', { leerling: l.sleutel, soort: kies === '2' ? 'afwezig' : 'te-laat', notitie }); alert('Gemeld. De ouders zien dit meteen.'); her(); }
           catch(e){ alert(e.message); }
-        }}, ''),
+        }}, 'Aanwezigheid'),
         E('button',{class:'knop grijs mini', title:'Gezinsdraad (kind leest mee)', onclick:()=>{
           chatCtx = { soort: 'leraar', kanaal: 'gezin', klasCode: code, leraarToken: token, leerling: l.sleutel };
           $('#chatTitel').textContent = 'Berichten met het gezin van ' + l.naam;
-          $('#chatOv').classList.add('open');
+          toonChat();
           chatLaad();
-        }}, ''),
+        }}, 'Gezinsbericht'),
         E('button',{class:'knop grijs mini', title:'Privé met de ouders (zonder het kind)', onclick:()=>{
           chatCtx = { soort: 'leraar', kanaal: 'ouders', klasCode: code, leraarToken: token, leerling: l.sleutel };
           $('#chatTitel').textContent = 'Privé met de ouders van ' + l.naam;
-          $('#chatOv').classList.add('open');
+          toonChat();
           chatLaad();
-        }}, '')))
+        }}, 'Ouderbericht')))
         : E('div',{class:'leeg'}, 'Nog geen leerlingen. Geef de klascode (' + d.code + ') aan de ouders.')),
     // mededeling + rooster
     E('div',{class:'sec'}, 'Mededeling en rooster'),
@@ -733,11 +667,9 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) naviga
 <script src="/shared/bediening.js" defer></script>
 <script src="/shared/randen.js" defer></script>
 <script src="/shared/volscherm.js" defer></script>
-<script src="/shared/levendekleur.js" defer></script>
 <script src="/shared/cookie.js" defer></script>
 <script src="/shared/metgezel.js" defer></script>
 <script src="/shared/sneltoets.js" defer></script>
 <script src="/shared/ios.js" defer></script>
-<script src="premium.js" defer></script>
 </body>
 </html>

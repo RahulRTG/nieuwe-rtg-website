@@ -71,10 +71,10 @@
     var nav = $('#standen');
     var namen = { overzicht: ['01', 'Overzicht'], betalen: ['02', 'Betalen'], vooruit: ['03', 'Vooruit'], meer: ['04', 'Meer'] };
     nav.innerHTML = ['overzicht', 'betalen'].map(function (id) {
-      return '<button type="button" data-id="' + id + '" data-nr="' + namen[id][0] + '" aria-current="false">' + namen[id][1] + '</button>';
+      return '<button type="button" data-ds-actie="' + namen[id][1] + '" data-id="' + id + '" data-nr="' + namen[id][0] + '" aria-current="false">' + namen[id][1] + '</button>';
     }).join('') + '<a class="gx-plus" href="/apps/pay.html" aria-label="Nieuwe betaling">+</a>' +
     ['vooruit', 'meer'].map(function (id) {
-      return '<button type="button" data-id="' + id + '" data-nr="' + namen[id][0] + '" aria-current="false">' + namen[id][1] + '</button>';
+      return '<button type="button" data-ds-actie="' + namen[id][1] + '" data-id="' + id + '" data-nr="' + namen[id][0] + '" aria-current="false">' + namen[id][1] + '</button>';
     }).join('');
     nav.addEventListener('click', function (e) {
       var b = e.target.closest('button[data-id]');

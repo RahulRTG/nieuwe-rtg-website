@@ -1,5 +1,5 @@
 /* Foundation-shell: network-first met een offline vangnet. */
-const CACHE = 'rtf-premium-foundation-samen-ds-0e02e3ea';
+const CACHE = 'rtf-premium-foundation-samen-ds-03a6ee58';
 const SHELL = [
   '/shared/interface/module-sdk.js',
   '/shared/interface/workspace-world-catalog.js',
@@ -77,8 +77,9 @@ const SHELL = [
   '/apps/foundation/os-veld.html', '/apps/foundation/os-donateur.html',
   '/apps/foundation/tekenen.js', '/apps/foundation/realtime.js', '/apps/foundation/stijl.css', '/apps/foundation/premium.css', '/apps/foundation/premium.js', '/apps/foundation/palet.js',
   '/apps/rtgschool/leer.js', '/apps/rtgschool/peiling.js', '/apps/rtgschool/examen.js', '/apps/rtgschool/bijles.js',
-  '/shared/id.js', '/shared/basis.js', '/shared/rtg-world-identity.js', '/shared/rtg-adaptive-edge-visual.js', '/shared/rtg-adaptive-edge-cinema.js', '/shared/rtg-foundation-thuis-2026.css', '/shared/rtg-foundation-leren-2026.css', '/shared/rtg-foundation-samen-thuis-2026.css', '/shared/rtg-foundation-geld-later-2026.css', '/shared/rtg-foundation-gezondheid-welzijn-2026.css', '/shared/rtg-foundation-veilig-vertrouwd-2026.css',
+  '/shared/id.js', '/shared/basis.js', '/shared/rtg-world-identity.js', '/shared/rtg-adaptive-edge-visual.js', '/shared/rtg-adaptive-edge-cinema.js', '/shared/rtg-foundation-thuis-2026.css', '/shared/rtg-foundation-gezondheid-welzijn-2026.css', '/shared/rtg-foundation-veilig-vertrouwd-2026.css',
   '/shared/rtg-foundation-hulp-2026.css', '/shared/rtg-foundation-meedoen-ontdekken-2026.css',
+  '/ds/rtg-ds.css', '/ds/shell.js',
   '/shared/rtg-world-home.css', '/shared/rtg-world-home-copy.js', '/shared/rtg-world-home.js',
   '/images/world-homes/foundation.webp',
   '/shared/rtg-world-start.css', '/shared/rtg-world-start.js',

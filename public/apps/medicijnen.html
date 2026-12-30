@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -9,53 +9,19 @@
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/veiligheid.css" rel="stylesheet">
-<link href="/shared/dagkleur.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  .grens{border:1px solid var(--line);border-left:2px solid var(--goldlicht);
-    padding:1rem 1.1rem;margin:.2rem 0 1.4rem;}
-  .grens b{display:block;font-family:'Bodoni Moda',Georgia,serif;font-size:1.05rem;font-weight:600;}
-  .grens p{font-size:.86rem;line-height:1.6;color:var(--soft);margin:.4rem 0 0;}
-  .grens ul{list-style:none;padding:0;margin:.6rem 0 0;}
-  .grens li{font-size:.84rem;line-height:1.6;padding:.2rem 0;}
-  .punt{display:flex;justify-content:space-between;align-items:center;gap:.8rem;
-    padding:.7rem 0;border-top:1px solid var(--line);}
-  .punt .tijd{font-family:'Bodoni Moda',Georgia,serif;font-size:1.3rem;min-width:3.6rem;}
-  .punt .wat{flex:1 1 auto;font-size:.88rem;}
-  .punt .wat span{display:block;color:var(--soft);font-size:.76rem;margin-top:.1rem;}
-  .punt.af .tijd,.punt.af .wat{color:var(--soft);}
-  .mid{border:1px solid var(--line);border-radius:0;padding:1rem;margin:.8rem 0;}
-  .mid h3{font-family:'Bodoni Moda',Georgia,serif;font-size:1.1rem;font-weight:600;margin:0;}
-  .mid .m{color:var(--soft);font-size:.82rem;line-height:1.55;margin:.25rem 0 0;}
-  .rij{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;margin-top:.8rem;}
-  .rij input{width:6.5rem;}
-  .knop.mini{padding:.4rem .7rem;font-size:.8rem;}
-  .lbl{display:block;margin:.7rem 0 .2rem;font-size:.8rem;color:var(--soft);}
-  .onbekend{color:var(--soft);font-style:italic;}
-  .knop.hoofd{margin-top:.9rem;}
-</style>
+
 <script src="/shared/seizoen.js" defer></script>
 <script src="/shared/plek.js" defer></script>
 <script src="/shared/veiligheid.js" defer></script>
-<link href="/shared/ios.css" rel="stylesheet">
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
-<a class="skip" href="#inhoud">Naar de inhoud</a>
-<header class="kop">
-  <a href="/apps/life.html" aria-label="Terug naar RTG Life">&#8592;</a>
-  <h1>Medicijnen</h1>
-  <div class="rek"></div>
-  <span class="stil">uw lijst, uw wekker</span>
-</header>
+<body class="ds-scherm ds-persoonlijk ds-medicijnen" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-basis__spring" href="#inhoud">Naar de inhoud</a>
+<header class="ds-kop"><a class="ds-knop ds-knop--stil" href="/apps/life.html">← RTG Life</a><a class="ds-kop__merk" href="/apps/home.html" aria-label="RTG Home">RTG</a></header>
+<div class="ds-medicijnen__kop"><p class="ds-label">Uw eigen lijst</p><h1>Medicijnen</h1></div>
 <main id="inhoud">
   <div id="grens"></div>
 
@@ -80,8 +46,8 @@
       <input id="mMomenten" maxlength="80" placeholder="08:00, 20:00">
       <label class="lbl" for="mNotitie">Iets om te onthouden (voor uzelf).</label>
       <input id="mNotitie" maxlength="200" placeholder="Bijv. bij het eten">
-      <button class="knop hoofd" id="mMaak">Toevoegen</button>
-      <div id="mFout"></div>
+      <button class="knop hoofd" id="mMaak" data-ds-actie="Middel toevoegen">Toevoegen</button>
+      <div id="mFout" role="status" aria-live="polite"></div>
     </div>
   </section>
 
@@ -101,6 +67,7 @@
 
   <div id="onder" class="rtgdeel-vast"></div>
 </main>
+<div class="ds-melding" id="vmelding" role="status" aria-live="polite"></div>
 <script>
 (() => {
   const $ = s => document.querySelector(s);
@@ -192,6 +159,7 @@
 
   function start() {
     $('#mMaak').addEventListener('click', async () => {
+      const knop=$('#mMaak'); if(knop.disabled)return; knop.disabled=true;
       try {
         const r = await Veilig.api('/api/medicatie/zet', {
           naam: $('#mNaam').value, sterkte: $('#mSterkte').value,
@@ -210,6 +178,7 @@
         teken(r);
         Veilig.melding('Toegevoegd.');
       } catch (e) { Veilig.melding(e.message); }
+      finally { knop.disabled=false; }
     });
     laad();
   }

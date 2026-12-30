@@ -44,14 +44,16 @@
 
   function knop(naam, label, icoon, extra) {
     var b = el('button', 'ds-edge__knop' + (extra ? ' ' + extra : ''), { type: 'button', 'data-ds-edge': naam });
-    b.innerHTML = icoon + '<span></span>';
+    b.innerHTML = (icoon || '') + '<span' + (icoon ? ' class="ds-verborgen"' : '') + '></span>';
     b.querySelector('span').textContent = label;
+    b.setAttribute('title', label);
     return b;
   }
   function linkKnop(href, label, icoon) {
     var a = el('a', 'ds-edge__knop', { href: href });
-    a.innerHTML = icoon + '<span></span>';
+    a.innerHTML = icoon + '<span class="ds-verborgen"></span>';
     a.querySelector('span').textContent = label;
+    a.setAttribute('title', label);
     return a;
   }
   function rahulKnop() {
@@ -96,7 +98,14 @@
     blad.textContent = '';
     var open = balk.querySelector('[aria-expanded="true"]');
     if (open) open.setAttribute('aria-expanded', 'false');
-    if (terugFocus && terugFocus.isConnected) terugFocus.focus();
+    if (terugFocus && terugFocus.isConnected) {
+      // Ontvouwen verbergt de lippenknop. Sluiten moet dan naar een
+      // zichtbare bediening terugkeren, niet naar die verborgen opener.
+      var bestemming = terugFocus.hidden
+        ? balk.querySelector('[data-ds-edge="rahul"]') || balk.querySelector('button,a,input')
+        : terugFocus;
+      if (bestemming) bestemming.focus({ preventScroll: true });
+    }
     terugFocus = null;
   }
   function lijst(regels) {

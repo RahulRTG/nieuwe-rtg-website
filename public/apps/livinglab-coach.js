@@ -26,7 +26,7 @@
         '<button class="knop stil" data-coach type="button">Vraag</button></div>' +
       '<div class="ai" data-cuit hidden></div>' +
 
-      '<div class="sec h-mt90">Welke methode past hierbij?</div>' +
+      '<div class="sec ds-labruimte">Welke methode past hierbij?</div>' +
       '<div class="rij">' +
         '<select class="veld" data-cambitie aria-label="Hoe sterk wilt u het maken?">' +
           KADER.bewijs.map(function (b) {
@@ -37,7 +37,7 @@
       '<div class="leeg" data-cmuit></div>' +
 
       (s.stap === 'resultaten' || s.stap === 'besluit'
-        ? '<div class="sec h-mt90">Conclusie handmatig opstellen</div>' +
+        ? '<div class="sec ds-labruimte">Conclusie handmatig opstellen</div>' +
           '<div class="rij"><input class="veld" data-cctekst placeholder="Waar moet hij naar kijken?" maxlength="300">' +
             '<button class="knop stil" data-cconc type="button">Open werkkaart</button></div>' +
           '<div class="leeg">Een bewijsgraad eraan hangen blijft mensenwerk. Zonder model wordt geen voorstel als conclusie opgeslagen.</div>' +

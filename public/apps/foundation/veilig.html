@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -9,112 +9,77 @@
 <link rel="manifest" href="/manifests/foundation.webmanifest">
 <link rel="apple-touch-icon" href="/icons/foundation.svg">
 <link rel="icon" href="/icons/foundation.svg" type="image/svg+xml">
-<link rel="stylesheet" href="stijl.css">
-<script src="palet.js"></script>
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  .wrap{max-width:44rem;margin:0 auto;padding:1.1rem 1.1rem 3rem;}
-  h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:.4rem 0 .2rem;}
-  .intro{color:var(--zacht);line-height:1.55;margin-bottom:1.3rem;}
-  .blok{padding:1.2rem;margin-bottom:1.2rem;}
-  .blok h2{font-family:var(--serif);font-weight:500;font-size:1.15rem;margin-bottom:.2rem;}
-  .blok .h{color:var(--zacht);font-size:.85rem;margin-bottom:1rem;line-height:1.4;}
-  .statusknoppen{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem;}
-  .statusknoppen button{background:var(--paneel2);border:1px solid var(--lijn);color:var(--txt);border-radius:0;padding:.5rem .9rem;font-size:.9rem;}
-  .statusknoppen button:hover{border-color:var(--goud);}
-  .knoprij{display:flex;gap:.6rem;flex-wrap:wrap;}
-  .deelstatus{font-size:.9rem;line-height:1.5;margin-top:.9rem;padding:.7rem .9rem;border-radius:0;background:var(--paneel2);border:1px solid var(--lijn);}
-  .deelstatus.aan{border-color:var(--groen);}
-  .fam{display:flex;flex-direction:column;gap:.6rem;}
-  .lid{display:flex;align-items:center;gap:.8rem;background:var(--paneel2);border:1px solid var(--lijn);border-radius:0;padding:.7rem .9rem;}
-  .lid .av{width:2.4rem;height:2.4rem;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;}
-  .lid .nm{font-weight:600;}
-  .lid .st{font-size:.82rem;color:var(--zacht);}
-  .lid .kaartlink{margin-left:auto;color:var(--rtg-leesgoud,var(--goud));text-decoration:none;font-size:.85rem;white-space:nowrap;}
-  .leeg{color:var(--zacht);font-size:.9rem;}
-  .sos{width:100%;background:var(--rood);color:#fff;font-weight:700;border-radius:0;padding:.9rem;font-size:1rem;}
-  .privaat{font-size:.8rem;color:var(--zacht);margin-top:.7rem;line-height:1.5;}
-  .ok{color:var(--groen);font-size:.88rem;min-height:1.1rem;margin-top:.4rem;}
-  .fout{color:var(--rood-tekst);font-size:.85rem;min-height:1.1rem;}
 
-  /* Uit inline style-attributen gehaald door scripts/inlinestijl-omzet.js (TAKEN.md 4.51). Bewezen gelijk met
-     scripts/inlinestijl-proef.js: elk element, elke aangeraakte eigenschap,
-     berekend in een echte browser. Letterlijk wat er stond -- geen ontwerpbesluit. */
-  .i-12izg7{color:var(--rtg-leesgoud,var(--goud))}
-</style>
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/ios.css" rel="stylesheet">
-<link rel="stylesheet" href="premium.css">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-186m9vs:not(#_#_#_){width:100%}
-.s-1auu4ix:not(#_#_#_){color:var(--rood);font-size:.85rem;min-height:1.1rem}
-.s-1gh2jvp:not(#_#_#_){display:flex;gap:.5rem;margin-top:.5rem}
-.s-1m9a70q:not(#_#_#_){text-align:center}
-.s-9u1b1a:not(#_#_#_){flex:1;text-align:center;text-decoration:none}
-.s-i6wi0a:not(#_#_#_){margin-top:.6rem;background:var(--paneel2);border-left:3px solid var(--goud);border-radius:0;padding:.7rem .9rem;font-size:.95rem;line-height:1.5;word-break:break-word}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
+<script src="palet.js"></script>
+
+
+
+
+
+
+
+
+
+
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js" defer></script>
+<script src="/apps/thuisbediening.js" defer></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
-<div id="balk"></div>
-<div class="wrap" role="main">
+<body class="ds-scherm ds-foundation ds-foundation-afwerking ds-veiligthuis" data-ds-schermtype="taak" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-skip" href="#main">Naar de inhoud</a>
+<div id="balk" class="ds-foundation-balk" role="banner"></div>
+<main id="main" class="wrap">
+
   <h1>Veilig thuis</h1>
   <div class="intro">Laat je gezin weten waar je bent en dat het goed met je gaat. Jij bepaalt zelf of je je plek deelt, en je kunt altijd stoppen. Zo hoeft niemand zich zorgen te maken.</div>
+<nav class="thuis-acties" aria-label="In dit scherm"><button data-thuis-doel="statuskn" data-thuis-deel="waar-ben-je-nu" data-ds-actie="Gezinsstatus kiezen">Gezinsstatus kiezen</button><button data-thuis-doel="famKop" data-thuis-deel="waar-is-iedereen" data-ds-actie="Gezinsberichten bekijken">Gezinsberichten bekijken</button><button data-thuis-doel="hulpKop" data-thuis-deel="ik-voel-me-niet-veilig" data-ds-actie="Hulpvraag voorbereiden">Hulpvraag voorbereiden</button></nav>
 
   <div class="kaart blok">
     <h2>Waar ben je nu?</h2>
     <div class="h">Tik een berichtje aan. Je gezin ziet het meteen.</div>
-    <div class="statusknoppen" id="statuskn"></div>
+    <div class="statusknoppen" id="statuskn" tabindex="-1"></div>
     <div class="knoprij">
-      <button class="knop" id="deelLoc">Deel ook mijn locatie</button>
-      <button class="knop grijs" id="stopLoc" hidden>Stop met delen</button>
+      <button class="ds-knop ds-knop--stil" id="deelLoc">Deel ook mijn locatie</button>
+      <button class="ds-knop ds-knop--stil grijs" id="stopLoc" hidden>Stop met delen</button>
     </div>
     <div class="deelstatus" id="deelstatus" hidden></div>
-    <div class="ok" id="ok"></div>
-    <div class="fout" id="fout"></div>
+    <div class="ok" id="ok" role="status"></div>
+    <div class="fout" id="fout" role="alert"></div>
     <div class="privaat">Je locatie blijft binnen je eigen gezin en wordt alleen bewaard als laatste plek. Stop je met delen, dan is hij weg.</div>
   </div>
 
   <div class="kaart blok">
-    <h2>Waar is iedereen?</h2>
+    <h2 id="famKop" tabindex="-1">Waar is iedereen?</h2>
     <div class="h">De laatste berichtjes van je gezin.</div>
     <div class="fam" id="fam"><div class="leeg">Laden...</div></div>
   </div>
 
   <div class="kaart blok">
-    <h2>Ik voel me niet veilig</h2>
+    <h2 id="hulpKop" tabindex="-1">Ik voel me niet veilig</h2>
     <div class="h">Voel je je onveilig of wil je opgehaald worden? Laat het je gezin meteen weten.</div>
-    <button class="sos" id="sos">Stuur mijn gezin een hulpvraag</button>
-    <div class="ok" id="sosOk" hidden>Je gezin heeft je hulpvraag gekregen. Blijf op een veilige, drukke plek als dat kan. Bij direct gevaar: bel 112.</div>
+    <label class="locatiekeuze"><input type="checkbox" id="sosLoc"> Voeg mijn locatie toe aan de hulpvraag</label>
+    <button class="sos ds-knop" id="sos">Stuur mijn gezin een hulpvraag</button>
+    <div class="ok" id="sosOk" role="status" hidden>Je hulpvraag is opgeslagen voor je gezin. Of iemand die heeft gelezen, is nog niet bevestigd. Blijf op een veilige, drukke plek als dat kan. Bij direct gevaar: bel 112.</div>
   </div>
 
   <div class="kaart blok">
-    <h2>Geen bereik? Noodbericht via satelliet</h2>
-    <div class="h">Nieuwere telefoons kunnen zonder bereik een sms via een satelliet sturen (buiten, met vrij zicht op de lucht). De app zet een zo kort mogelijk noodbericht voor je klaar, met de tijd en je locatie erin; je telefoon biedt de satellietweg zelf aan zodra er geen bereik is. Bij direct gevaar en gewoon bereik: bel altijd eerst 112.</div>
-    <button class="knop s-186m9vs" id="nsMaak">Maak mijn noodbericht</button>
-    <div id="nsTekst" class="s-i6wi0a" hidden></div>
-    <div id="nsKnoppen" class="s-1gh2jvp" hidden>
-      <a class="knop s-9u1b1a" id="nsSms">Open in Berichten</a>
-      <button class="knop grijs h-flex1" id="nsKopie">Kopieer</button>
+    <h2>Noodbericht voorbereiden</h2>
+    <div class="h">Maak een kort bericht met tijd en, als je toestemming geeft, je locatie. Je controleert en verstuurt het zelf vanuit Berichten. RTG bevestigt geen satellietverbinding of bezorging. Bij direct gevaar: bel 112.</div>
+    <button class="ds-knop ds-knop--stil veiligthuis-vorm-2" id="nsMaak">Maak mijn noodbericht</button>
+    <div id="nsTekst" class="veiligthuis-vorm-7" hidden></div>
+    <div id="nsKnoppen" class="veiligthuis-vorm-4" hidden>
+      <a class="ds-knop ds-knop--stil veiligthuis-vorm-6" id="nsSms">Open in Berichten</a>
+      <button class="ds-knop ds-knop--stil grijs thuis-rek" id="nsKopie">Kopieer</button>
     </div>
-    <div class="fout s-1auu4ix" id="nsFout"></div>
+    <div class="fout veiligthuis-vorm-3" id="nsFout"></div>
   </div>
 
-  <div class="privaat s-1m9a70q">Zit je ergens mee, ook als het niet om nu gaat? Praat even op <a href="steun.html" class="i-12izg7">Steun</a> of kijk in de <a href="hulpwijzer.html" class="i-12izg7">Hulpwijzer</a> waar je gratis hulp vindt.</div>
-</div>
+  <div class="privaat veiligthuis-vorm-5">Zit je ergens mee, ook als het niet om nu gaat? Praat even op <a href="steun.html" class="veiligthuis-vorm-1">Steun</a> of kijk in de <a href="hulpwijzer.html" class="veiligthuis-vorm-1">Hulpwijzer</a> waar je gratis hulp vindt.</div>
+</main>
 
 <script src="/shared/uitvoer.js"></script>
 <script src="sessie.js"></script>
@@ -143,20 +108,19 @@ async function zet(status, metLocatie){
     try{
       const pos = await new Promise((res,rej)=> navigator.geolocation.getCurrentPosition(res,rej,{enableHighAccuracy:true,timeout:10000}));
       body.lat = pos.coords.latitude; body.lon = pos.coords.longitude;
-    }catch(e){ $('#fout').textContent = 'Kon je locatie niet ophalen. Je berichtje is wel verstuurd.'; }
+    }catch(e){ $('#fout').textContent = 'Kon je locatie niet ophalen. Alleen je berichtje wordt aangeboden.'; }
   }
-  try{ await api('/gezin/locatie', body); $('#ok').textContent = metLocatie&&body.lat ? 'Je locatie en berichtje zijn gedeeld.' : 'Je berichtje is gedeeld: "'+status+'".'; laad(); }
-  catch(e){ $('#fout').textContent = e.message; }
+  try{ const r=await api('/gezin/locatie', body); if(r.ok!==true) throw new Error('Delen niet bevestigd'); $('#ok').textContent = metLocatie&&body.lat!=null ? 'Je locatie en berichtje zijn gedeeld.' : 'Je berichtje is gedeeld: "'+status+'".'; laad(); }
+  catch(e){ $('#fout').textContent = 'Delen is niet bevestigd. Controleer het overzicht voordat je opnieuw probeert.'; }
 }
 $('#deelLoc').onclick = ()=> zet('onderweg', true);
 
-/* het satelliet-noodbericht: kort, met tijd en locatie; versturen doet je
-   telefoon zelf (via satelliet als er geen bereik is) */
+/* Alleen een conceptbericht. De Berichten-app bepaalt transport en bezorging. */
 $('#nsMaak').addEventListener('click', async () => {
   $('#nsFout').textContent = '';
   if (!window.Satelliet || !Satelliet.noodtekst) { $('#nsFout').textContent = 'Nog even; de verbindingslaag laadt nog. Probeer het zo opnieuw.'; return; }
   $('#nsMaak').disabled = true; $('#nsMaak').textContent = 'Even je locatie ophalen…';
-  const tekst = await Satelliet.noodtekst({ naam: (s.profiel && s.profiel.naam) || '' });
+  const tekst = await Satelliet.noodtekst({ naam: (s.profiel && s.profiel.naam) || '', wat: 'Ik heb hulp nodig. Neem contact met me op.' });
   $('#nsTekst').textContent = tekst; $('#nsTekst').hidden = false;
   $('#nsSms').href = 'sms:?&body=' + encodeURIComponent(tekst);
   $('#nsKnoppen').hidden = false;
@@ -167,7 +131,7 @@ $('#nsKopie').addEventListener('click', async () => {
   catch (e) { $('#nsFout').textContent = 'Kopiëren lukte niet; houd de tekst ingedrukt om hem te kopiëren.'; }
   setTimeout(() => { $('#nsKopie').textContent = 'Kopieer'; }, 1500);
 });
-$('#stopLoc').onclick = async ()=>{ try{ await api('/gezin/locatie/stop', { code:s.code, token:s.token }); $('#ok').textContent='Je deelt niets meer.'; laad(); }catch(e){ $('#fout').textContent=e.message; } };
+$('#stopLoc').onclick = async ()=>{ try{ const r=await api('/gezin/locatie/stop', { code:s.code, token:s.token }); if(r.ok!==true) throw new Error('Stoppen is nog niet bevestigd. Controleer het overzicht.'); $('#ok').textContent='Je deelt niets meer.'; laad(); }catch(e){ $('#fout').textContent=e.message; } };
 
 /* Meenemen (shared/uitvoer.js): de berichtjes van het gezin zijn een lijstje
    dat mensen anders overtypen. Naam, berichtje en wanneer het gedeeld is --
@@ -194,7 +158,7 @@ if (window.RTGUitvoer) RTGUitvoer.bron(function () {
 
 async function laad(){
   try{
-    const d = await fetch('/api/foundation/gezin/'+s.code+'/locaties',{headers:{Authorization:'Bearer '+s.token}}).then(r=>r.json());
+    const d = await fetch('/api/foundation/gezin/'+s.code+'/locaties',{headers:{Authorization:'Bearer '+s.token}}).then(async r=>{ const d=await r.json(); if(!r.ok||!Array.isArray(d.locaties)) throw new Error('Overzicht niet beschikbaar'); return d; });
     LOCATIES = d.locaties || [];
     $('#stopLoc').hidden = !d.ikDeel;
     const ds = $('#deelstatus');
@@ -204,18 +168,21 @@ async function laad(){
     if (!d.locaties || !d.locaties.length){ fam.innerHTML = '<div class="leeg">Nog niemand heeft iets gedeeld. Wees de eerste.</div>'; return; }
     fam.innerHTML = d.locaties.map(l=>{
       const kaart = (l.lat!=null&&l.lon!=null) ? '<a class="kaartlink" href="geo:'+l.lat+','+l.lon+'?q='+l.lat+','+l.lon+'" target="_blank" rel="noopener">Op de kaart →</a>' : '';
-      return '<div class="lid"><span class="av" style="background:'+(l.kleur||'#C9A24B')+'">'+(l.avatar||'')+'</span>'+
+      return '<div class="lid"><span class="av">'+esc(l.avatar||'')+'</span>'+
         '<div><div class="nm">'+esc(l.naam)+(l.vanMij?' (jij)':'')+'</div><div class="st">'+esc(l.status)+' · '+geleden(l.at)+'</div></div>'+kaart+'</div>';
     }).join('');
-  }catch(e){ $('#fam').innerHTML='<div class="leeg">Kon het overzicht niet laden.</div>'; }
+  }catch(e){ LOCATIES=[]; $('#deelstatus').hidden=false; $('#deelstatus').textContent='Je deelstatus kan nu niet worden gecontroleerd.'; $('#fam').innerHTML='<div class="leeg">Kon het overzicht niet laden. Probeer het later opnieuw.</div>'; }
 }
 
 $('#sos').onclick = async ()=>{
+  $('#sosOk').hidden=true; $('#sos').disabled=true;
   try{
-    await api('/gezin/bericht', { code:s.code, token:s.token, naar:'allen', soort:'hulp', tekst:'Ik voel me niet veilig of wil graag opgehaald worden. Kan iemand me helpen?' });
-    let extra=''; try{ const pos=await new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(res,rej,{timeout:8000})); await api('/gezin/locatie', { code:s.code, token:s.token, status:'ik heb hulp nodig', lat:pos.coords.latitude, lon:pos.coords.longitude }); }catch(e){}
-    $('#sosOk').hidden=false; laad();
-  }catch(e){ alert(e.message); }
+    const antwoord=await api('/gezin/bericht', { code:s.code, token:s.token, naar:'allen', soort:'hulp', tekst:'Ik voel me niet veilig of wil graag opgehaald worden. Kan iemand me helpen?' });
+    if(antwoord.ok!==true||!antwoord.bericht) throw new Error('Je hulpvraag is nog niet bevestigd. Controleer je berichten.');
+    if($('#sosLoc').checked) try{ const pos=await new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(res,rej,{timeout:8000})); await api('/gezin/locatie', { code:s.code, token:s.token, status:'ik heb hulp nodig', lat:pos.coords.latitude, lon:pos.coords.longitude }); }catch(e){}
+    $('#sosOk').textContent='Je hulpvraag is opgeslagen voor je gezin. Of iemand die heeft gelezen, is nog niet bevestigd. Bij direct gevaar: bel 112.'; $('#sosOk').hidden=false; laad();
+  }catch(e){ $('#sosOk').textContent='Je hulpvraag is niet bevestigd. Controleer je berichten voordat je opnieuw probeert. Bij direct gevaar: bel 112.'; $('#sosOk').hidden=false; }
+  finally{ $('#sos').disabled=false; }
 };
 
 laad();
@@ -229,7 +196,6 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigat
 <script src="/shared/bediening.js" defer></script>
 <script src="/shared/randen.js" defer></script>
 <script src="/shared/volscherm.js" defer></script>
-<script src="/shared/levendekleur.js" defer></script>
 <script src="/shared/cookie.js" defer></script>
 <script src="/shared/metgezel.js" defer></script>
 <script src="/shared/sneltoets.js" defer></script>

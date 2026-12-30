@@ -12,7 +12,7 @@
       '<div class="sub">'+T('bo.pg.betaald','betaald')+' '+eu(m.betaald)+' \u00B7 '+T('bo.pg.gezien','gezien')+' '+eu(m.gezien)+' \u00B7 '+T('bo.pg.verschil','verschil')+' '+eu(m.verschil)+'</div>'+
       (m.bewijs ? '<div class="sub">'+T('bo.pg.lid','Het lid')+': '+escHtml(m.bewijs)+'</div>' : '')+
       (m.reden ? '<div class="sub">'+T('bo.pg.zaak','De zaak')+': '+escHtml(m.reden)+'</div>' : '')+'</div></div>'+
-      '<div class="s-mif44q h-mt50">'+(m.status === 'ERKEND' ? '<button class="vbtn ok" data-pgdoe="rechtzetten">'+T('bo.pg.recht','Zet recht')+'</button>'
+      '<div class="s-mif44q ds-inhoud-mt50">'+(m.status === 'ERKEND' ? '<button class="vbtn ok" data-pgdoe="rechtzetten">'+T('bo.pg.recht','Zet recht')+'</button>'
         : '<button class="vbtn ok" data-pgdoe="erken">'+T('bo.pg.ja','Lid heeft gelijk')+'</button>')+'<button class="vbtn" data-pgdoe="afwijzen">'+T('bo.pg.nee','Afwijzen')+'</button></div></div>').join('')
       : '<div class="empty">'+T('bo.pg.leeg','Geen openstaande prijsmeldingen.')+'</div>';
     el.querySelectorAll('[data-pgdoe]').forEach(b => b.addEventListener('click', async () => {

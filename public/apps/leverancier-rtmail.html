@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -11,105 +11,15 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="RTMAIL zaak">
 <link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  :root{ --bg:var(--rtg-bg); --card:var(--rtg-card); --card2:var(--rtg-card2); --line:var(--rtg-line);
-    --txt:var(--rtg-txt); --muted:var(--rtg-muted); --soft:var(--rtg-soft); --burgundy:#C23A5E; --gold:#A98F1C; }
-  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;padding-bottom:3rem;}
-  h1,h2{font-family:'Bodoni Moda',serif;font-weight:500;letter-spacing:-.01em;}
-  header{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 86%,transparent));backdrop-filter:blur(8px);padding:calc(env(safe-area-inset-top) + 1rem) 1.1rem .7rem;border-bottom:1px solid var(--line);display:flex;align-items:flex-end;gap:.8rem;}
-  header .ey{font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));}
-  header h1{font-size:1.35rem;}
-  header .tel{margin-left:auto;font-size:.72rem;background:var(--burgundy);color:#fff;border-radius:0;padding:.15rem .6rem;}
-  main{padding:1.1rem;max-width:640px;margin:0 auto;}
-  /* De mapbalk draagt dezelfde stijl als het deelmenu elders in het huis:
-     kale knoppen op een dunne lijn, de actieve map met een gouden streep
-     eronder. Het schakelen zelf blijft van deze pagina. */
-  .schakel{display:flex;flex-wrap:wrap;gap:.15rem;margin:0 0 1rem;padding:0 0 .1rem;border-bottom:1px solid var(--line);}
-  .schakel button{background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;
-    color:var(--muted);font-family:Inter,system-ui,sans-serif;font-size:.72rem;font-weight:600;
-    letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;padding:.55rem .8rem .6rem;cursor:pointer;}
-  .schakel button:hover{color:var(--txt);}
-  .schakel button.aan{background:none;color:var(--txt);border-bottom-color:var(--gold);}
-  .rij{display:flex;gap:.8rem;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:0;padding:.85rem .9rem;margin-bottom:.6rem;cursor:pointer;transition:border-color .15s;width:100%;text-align:left;color:inherit;font:inherit;}
-  .rij:hover{border-color:var(--gold);}
-  .rij .ic{width:2.4rem;height:2.4rem;display:grid;place-items:center;background:var(--card2);border-radius:0;flex-shrink:0;font-size:.72rem;font-weight:600;}
-  .rij .b{flex:1;min-width:0;}
-  .rij .nm{font-weight:600;font-size:.95rem;display:flex;align-items:center;gap:.45rem;}
-  .rij.ongelezen .nm::before{content:'';width:.5rem;height:.5rem;border-radius:50%;background:var(--burgundy);flex:0 0 auto;}
-  .rij .lt{font-size:.82rem;color:var(--soft);margin-top:.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .rij .tijd{font-size:.7rem;color:var(--soft);white-space:nowrap;}
-  .terug{background:none;border:0;color:var(--muted);font:inherit;font-size:.85rem;cursor:pointer;margin-bottom:.8rem;padding:.2rem 0;}
-  .kaart{background:var(--card);border:1px solid var(--line);border-radius:0;padding:1.1rem 1.15rem;}
-  .kaart h2{font-size:1.15rem;margin-bottom:.3rem;}
-  .kaart .meta{font-size:.72rem;color:var(--soft);margin-bottom:.9rem;}
-  .kaart .body{font-size:.92rem;line-height:1.65;white-space:pre-wrap;color:var(--muted);word-break:break-word;}
-  .band{display:flex;align-items:center;gap:.5rem;font-size:.72rem;border-radius:0;padding:.45rem .6rem;margin-bottom:.8rem;border:1px solid var(--line);}
-  .band svg{width:1rem;height:1rem;flex:0 0 auto;}
-  .band.ok{color:#8FD6A6;background:rgba(70,150,95,.1);border-color:rgba(120,200,150,.28);}
-  .band.sys{color:var(--rtg-leesgoud,var(--gold));background:rgba(169,143,28,.1);border-color:rgba(169,143,28,.3);}
-  .band.no{color:#E78AA0;background:rgba(194,58,94,.12);border-color:rgba(194,58,94,.35);}
-  .lk{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85em;}
-  .lk.no{color:var(--soft);text-decoration:line-through;text-decoration-color:rgba(194,58,94,.6);}
-  .lk.no .lkb{font-family:'Inter',sans-serif;font-size:.66rem;letter-spacing:.06em;text-transform:uppercase;color:#E78AA0;text-decoration:none;margin-left:.25rem;}
-  a.lk.ok{color:var(--rtg-leesgoud,var(--gold));text-decoration:underline;text-underline-offset:2px;cursor:pointer;}
-  .rij .lt .ongev{color:#E78AA0;font-weight:600;}
-  .bijlaag-noot{font-size:.72rem;color:var(--soft);margin-top:.9rem;border-top:1px solid var(--line);padding-top:.7rem;line-height:1.5;}
-  .ai{background:var(--card2);border:1px solid var(--line);border-radius:0;padding:.85rem .9rem;margin-bottom:.9rem;}
-  .ai h3{font-family:'Inter',sans-serif;font-size:.66rem;letter-spacing:.18em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));margin-bottom:.4rem;}
-  .ai .tx{font-size:.86rem;line-height:1.6;color:var(--muted);white-space:pre-wrap;}
-  .ai-knop{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--txt);font:inherit;font-size:.82rem;font-weight:600;border-radius:0;padding:.55rem;cursor:pointer;margin-bottom:.9rem;}
-  .ai-knop:hover{border-color:var(--gold);}
-  .modal{position:fixed;inset:0;background:rgba(0,0,0,.66);display:grid;place-items:center;z-index:20;padding:1.2rem;}
-  .modal .box{background:var(--card);border:1px solid var(--line);border-radius:0;padding:1.2rem;max-width:420px;width:100%;}
-  .modal h2{font-size:1.1rem;margin-bottom:.5rem;}
-  .modal p{font-size:.85rem;color:var(--muted);line-height:1.55;margin-bottom:.4rem;word-break:break-word;}
-  .modal .url{font-family:ui-monospace,monospace;font-size:.8rem;color:var(--rtg-leesgoud,var(--gold));background:var(--card2);border-radius:0;padding:.5rem .6rem;margin:.6rem 0;word-break:break-all;}
-  .modal .rij2{display:flex;gap:.5rem;margin-top:.8rem;}
-  .modal button{flex:1;border-radius:0;font:inherit;font-size:.85rem;font-weight:600;padding:.6rem;cursor:pointer;border:1px solid var(--line);background:var(--card2);color:var(--txt);}
-  .modal button.prim{background:var(--burgundy);border-color:var(--burgundy);color:#fff;}
-  .knop{display:inline-block;background:var(--burgundy);color:#fff;border:0;border-radius:0;font:inherit;font-size:.85rem;font-weight:600;padding:.55rem 1rem;cursor:pointer;margin-top:1rem;}
-  .knop.rand{background:transparent;border:1px solid var(--line);color:var(--muted);}
-  .veld{display:block;width:100%;background:var(--card2);border:1px solid var(--line);color:var(--txt);font:inherit;font-size:.9rem;border-radius:0;padding:.6rem .7rem;margin-top:.6rem;}
-  textarea.veld{min-height:8rem;resize:vertical;line-height:1.5;}
-  label.lab{display:block;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);margin-top:.9rem;}
-  .nieuwbtn{margin-left:.4rem;font-size:.72rem;background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:0;padding:.15rem .7rem;cursor:pointer;font:inherit;}
-  .leeg{color:var(--soft);font-size:.9rem;text-align:center;padding:2.5rem 1rem;line-height:1.6;}
-  .inlog{text-align:center;padding:3rem 1rem;}
-  .noot{font-size:.72rem;color:var(--soft);text-align:center;margin-top:1rem;line-height:1.5;}
-  .fout{color:var(--burgundy);font-size:.8rem;margin-top:.6rem;}
-</style>
-<link href="/shared/dagkleur.css" rel="stylesheet">
 <script src="/shared/seizoen.js" defer></script>
-<link href="/shared/ios.css" rel="stylesheet">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-1pxdjkg:not(#_#_#_){text-align:left;margin:0.5rem 0 0}
-.s-1s5h3r4:not(#_#_#_){margin-bottom:.8rem}
-.s-a402oz:not(#_#_#_){text-align:left;margin:0 0 .8rem}
-.s-e1a37p:not(#_#_#_){color:var(--rtg-leesgoud,var(--gold));cursor:pointer}
-.s-f4sti3:not(#_#_#_){color:var(--muted);margin-top:0.5rem;font-size:.9rem}
-.s-gidsbo:not(#_#_#_){font-size:1rem}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard">
-<header><div><div class="ey">Postvak van de zaak</div><h1>RTMAIL</h1></div>
-  <span class="tel" id="tel" hidden></span></header>
+<body class="ds-scherm ds-zaakpost" data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard">
+<header class="ds-kop"><a class="ds-knop ds-knop--stil" href="/apps/leverancier.html">← Uw zaak</a><a class="ds-kop__merk" href="/apps/leverancier.html" aria-label="Uw zaak">RTG</a></header>
+<div class="ds-zaakpost__kop"><p class="ds-label">Postvak van uw zaak</p><h1 class="ds-titel ds-titel--scherm">RTmail</h1><span class="post-teller" id="tel" hidden></span></div>
 <main id="main"><div class="leeg">Laden…</div></main>
 <script src="/shared/uitvoer.js"></script>
 <script src="/apps/leverancier-rtmail-leiding.js"></script>
@@ -179,7 +89,7 @@ function schakelBalk(){
     '<button id="tabUit" class="'+(MAP==='verzonden'?'aan':'')+'">Verzonden</button>'+
     '<button id="tabCon" class="'+(MAP==='concepten'?'aan':'')+'">'+RTGConcepten.naam()+'</button>'+
     '<button id="tabWm" class="'+(MAP==='werkmail'?'aan':'')+'">Werkmail</button>'+
-    '<button id="tabNieuw">Nieuw</button></div>';
+    '<button id="tabNieuw" data-ds-actie="Nieuw bericht voorbereiden">Nieuw</button></div>';
 }
 function bindBalk(){
   const i=$('#tabIn'); if(i) i.addEventListener('click',()=>{ MAP='inbox'; laad(); });
@@ -202,18 +112,18 @@ async function wmLaad(){
   MAP='werkmail'; LIJST=[]; $('#tel').hidden=true;   // het adressenscherm is geen postvak
   let d; try{ d=await apiW('overzicht'); }catch(e){ $('#main').innerHTML=schakelBalk()+'<div class="leeg">'+esc(e.message)+'</div>'; bindBalk(); return; }
   $('#main').innerHTML = schakelBalk()+
-    '<div class="kaart s-1s5h3r4"><h2>'+esc(d.domein)+'</h2>'+
+    '<div class="kaart post-ruimte"><h2>'+esc(d.domein)+'</h2>'+
     '<div class="meta">'+esc(d.uitleg)+' Externe afzenders blijven onbetrouwbaar tot SPF, DKIM en DMARC slagen.</div></div>'+
-    d.adressen.map((a,i)=>'<button class="rij'+(a.ongelezen?' ongelezen':'')+'"'+(a.toegang?' data-wa="'+esc(a.adres)+'"':'')+((a.actief&&a.toegang)?'':' style="opacity:.55"')+'>'+
+    d.adressen.map((a,i)=>'<button class="rij'+(a.ongelezen?' ongelezen':'')+((a.actief&&a.toegang)?'':' post-inactief')+'"'+(a.toegang?' data-wa="'+esc(a.adres)+'"':'')+'>'+
       '<span class="ic">'+esc(a.adres.slice(0,2).toUpperCase())+'</span>'+
       '<span class="b"><span class="nm">'+esc(a.publiekAdres||a.adres)+(a.ongelezen?' ('+a.ongelezen+')':'')+'</span>'+
       (a.publiekAdres?'<span class="lt">Intern: '+esc(a.adres)+'</span>':'')+
       '<span class="lt">'+esc(a.label)+' · '+esc(ROLNAAM[a.rol]||a.rol)+(a.actief?'':' · <span class="ongev">ingetrokken</span>')+(a.actief&&!a.toegang?' · adresbeheer, inhoud privé':'')+'</span></span>'+
       (!d.magBeheren||a.rol==='eigenaar'||a.rol==='rahul'?'':'<span class="nieuwbtn" data-slot="'+esc(a.adres)+'" data-aan="'+(a.actief?'0':'1')+'">'+(a.actief?'Intrekken':'Teruggeven')+'</span>')+
       '</button>').join('')+
-    (d.magBeheren?'<div class="kaart h-mt80"><h2 class="s-gidsbo">Gedeeld functieadres</h2>'+
-    '<label class="lab">Naam voor de apenstaart</label><input class="veld" id="wmLokaal" placeholder="bijv. balie of jamal">'+
-    '<label class="lab">Functie</label><input class="veld" id="wmLabel" placeholder="bijv. De balie">'+
+    (d.magBeheren?'<div class="kaart post-adres"><h2 class="post-subtitel">Gedeeld functieadres</h2>'+
+    '<label class="lab" for="wmLokaal">Naam voor de apenstaart</label><input class="veld" id="wmLokaal" placeholder="bijv. balie of jamal">'+
+    '<label class="lab" for="wmLabel">Functie</label><input class="veld" id="wmLabel" placeholder="bijv. De balie">'+
     '<div class="fout" id="wmFout" hidden></div>'+
     '<button class="knop" id="wmMaak">Adres aanmaken</button></div>':'');
   bindBalk();
@@ -236,8 +146,8 @@ async function wmInbox(adres){
   let d; try{ d=await apiW('inbox',{adres}); }catch(e){ wmLaad(); return; }
   const lijst=d.berichten||[];
   LIJST=lijst;
-  $('#main').innerHTML='<button class="terug" id="terug">← alle adressen</button>'+
-    '<div class="noot s-a402oz">Postvak van '+esc(adres)+' · <span id="wmSchrijf" class="s-e1a37p">nieuw bericht vanaf dit adres</span></div>'+
+  $('#main').innerHTML='<button class="terug" id="terug" data-ds-actie="Terug naar het postvak">← alle adressen</button>'+
+    '<div class="noot post-noot">Postvak van '+esc(adres)+' · <button type="button" id="wmSchrijf" class="post-schrijf" data-ds-actie="Nieuw werkbericht voorbereiden">nieuw bericht vanaf dit adres</button></div>'+
     (lijst.length?lijst.map((m,i)=>'<button class="rij'+(m.gelezen?'':' ongelezen')+'" data-i="'+i+'"><span class="ic">'+esc((m.van||'@').slice(0,4).toUpperCase())+'</span><span class="b"><span class="nm">'+esc(m.onderwerp)+'</span><span class="lt">'+(m.vertrouwd?'':'<span class="ongev">niet-geverifieerd</span> · ')+esc(m.tekst)+'</span></span><span class="tijd">'+tijd(m.at)+'</span></button>').join('')
     :'<div class="leeg">Dit postvak is nog leeg.</div>');
   $('#terug').addEventListener('click', wmLaad);
@@ -247,25 +157,25 @@ async function wmInbox(adres){
 async function wmBericht(adres, m){
   let volledig=m; try{ const d=await apiW('lees',{adres, id:m.id}); if(d.id) volledig=d; }catch(e){}
   const band=bandVan(volledig);
-  $('#main').innerHTML='<button class="terug" id="terug">← postvak '+esc(adres)+'</button>'+
+  $('#main').innerHTML='<button class="terug" id="terug" data-ds-actie="Terug naar het postvak">← postvak '+esc(adres)+'</button>'+
     '<div class="kaart"><div class="band '+band.cls+'">'+(band.cls==='no'?SLOT:SCHILD)+'<span>'+esc(band.t)+'</span></div>'+
     '<h2>'+esc(volledig.onderwerp)+'</h2>'+
     '<div class="meta">Van '+esc(volledig.van)+' · '+esc(langTijd(volledig.at))+'</div>'+
     '<div class="body" id="body">'+veiligBody(volledig.tekst, !!volledig.vertrouwd)+'</div>'+
     '<div class="bijlaag-noot">Werkmail draagt nooit een bijlage die te openen valt, en links van buiten RTG blijven op slot.</div>'+
-    '<button class="knop rand" id="antwoord">Antwoorden</button></div>';
+    '<button class="knop rand" id="antwoord" data-ds-actie="Antwoorden">Antwoorden</button></div>';
   bindLinks($('#body'));
   $('#terug').addEventListener('click',()=>wmInbox(adres));
   $('#antwoord').addEventListener('click',()=>wmOpstellen(adres,{naar:volledig.van, onderwerp:'Re: '+volledig.onderwerp}));
 }
 function wmOpstellen(van, voor){
   voor=voor||{};
-  $('#main').innerHTML='<button class="terug" id="terug">← postvak '+esc(van)+'</button>'+
+  $('#main').innerHTML='<button class="terug" id="terug" data-ds-actie="Terug naar het postvak">← postvak '+esc(van)+'</button>'+
     '<div class="kaart"><h2>Nieuw bericht</h2>'+
     '<div class="meta">Vanaf '+esc(van)+'. Intern (zaakcode, codenaam of werkmail-adres) of extern (een echt e-mailadres, via de buitenpost).</div>'+
-    '<label class="lab">Aan</label><input class="veld" id="wNaar" value="'+esc(voor.naar||'')+'" placeholder="bijv. groot of klant@voorbeeld.nl">'+
-    '<label class="lab">Onderwerp</label><input class="veld" id="wOnd" value="'+esc(voor.onderwerp||'')+'">'+
-    '<label class="lab">Bericht</label><textarea class="veld" id="wTxt"></textarea>'+
+    '<label class="lab" for="wNaar">Aan</label><input class="veld" id="wNaar" value="'+esc(voor.naar||'')+'" placeholder="bijv. groot of klant@voorbeeld.nl">'+
+    '<label class="lab" for="wOnd">Onderwerp</label><input class="veld" id="wOnd" value="'+esc(voor.onderwerp||'')+'">'+
+    '<label class="lab" for="wTxt">Bericht</label><textarea class="veld" id="wTxt"></textarea>'+
     '<div class="fout" id="wFout" hidden></div>'+
     '<button class="knop" id="wVerstuur">Versturen</button></div>';
   $('#terug').addEventListener('click',()=>wmInbox(van));
@@ -281,14 +191,14 @@ function wmOpstellen(van, voor){
   });
 }
 async function laad(){
-  if(!TOKEN){ $('#main').innerHTML='<div class="inlog"><h2>Log eerst in</h2><p class="s-f4sti3">Open de leverancier-app en log in met uw zaak; daarna staat het postvak hier.</p></div>'; return; }
+  if(!TOKEN){ $('#main').innerHTML='<div class="inlog"><h2>Log eerst in</h2><p class="post-intro">Open de leverancier-app en log in met uw zaak; daarna staat het postvak hier.</p></div>'; return; }
   const klaar=RTGConcepten.vanAdres(); if(klaar) MAP='concepten';
   if(MAP==='concepten'){ LIJST=[]; return RTGConcepten.toon(klaar&&klaar.id); }
   let d; try{ d=await api(MAP==='verzonden'?'verzonden':'inbox'); }catch(e){ $('#main').innerHTML=schakelBalk()+'<div class="leeg">'+esc(e.message)+'</div>'; bindBalk(); return; }
   LIJST=d.berichten||[]; if(d.adres) ADRES=d.adres;
   if(MAP==='inbox' && d.ongelezen){ $('#tel').textContent=d.ongelezen; $('#tel').hidden=false; } else $('#tel').hidden=true;
   const noot='<div class="noot">'+(ADRES?'Uw postadres: '+esc(ADRES)+'. ':'')+'RTMAIL draait op codenamen; echte namen blijven in de kluis. Links en bijlagen van niet-geverifieerde afzenders zijn geblokkeerd.</div>';
-  const aiKnop=(MAP==='inbox'&&LIJST.length)?'<button class="ai-knop" id="vatSamen">Rahul vat uw postvak samen</button>':'';
+  const aiKnop=(MAP==='inbox'&&LIJST.length)?'<button class="ai-knop" id="vatSamen" data-ds-actie="Postvak samenvatten">Rahul vat uw postvak samen</button>':'';
   $('#main').innerHTML = schakelBalk() + aiKnop + (LIJST.length ? LIJST.map((m,i)=>
     '<button class="rij'+((MAP==='inbox'&&!m.gelezen)?' ongelezen':'')+'" data-i="'+i+'"><span class="ic">'+(m.massa?'POST':m.van==='rtg@rtmail'?'RTG':esc(((MAP==='verzonden'?m.naar:m.van)||'@').replace('@rtmail','').slice(0,4).toUpperCase()))+'</span><span class="b"><span class="nm">'+esc(m.onderwerp)+'</span><span class="lt">'+(m.massa?'Aan '+esc(aanWie(m))+' · ':'')+((MAP==='inbox'&&!m.vertrouwd)?'<span class="ongev">niet-geverifieerd</span> · ':'')+esc(m.tekst)+'</span></span><span class="tijd">'+tijd(m.at)+'</span></button>'
   ).join('')+noot
@@ -309,10 +219,10 @@ async function openBericht(m){
   $('#tel').hidden=true;
   const uitgaand = MAP==='verzonden';
   const kanAntwoord = !uitgaand && volledig.van && volledig.van!=='rtg@rtmail';
-  const antwoord = kanAntwoord ? '<button class="knop rand" id="antwoord">Antwoorden</button>'+(volledig.vertrouwd?'<button class="knop rand" id="rahulAntw">Antwoord met Rahul</button>':'') : '';
+  const antwoord = kanAntwoord ? '<button class="knop rand" id="antwoord" data-ds-actie="Antwoorden">Antwoorden</button>'+(volledig.vertrouwd?'<button class="knop rand" id="rahulAntw" data-ds-actie="Antwoord voorbereiden met Rahul">Antwoord met Rahul</button>':'') : '';
   const band = uitgaand ? null : bandVan(volledig);
   $('#main').innerHTML =
-    '<button class="terug" id="terug">← alle berichten</button>'+
+    '<button class="terug" id="terug" data-ds-actie="Terug naar het postvak">← alle berichten</button>'+
     '<div class="kaart">'+(band?'<div class="band '+band.cls+'">'+(band.cls==='no'?SLOT:SCHILD)+'<span>'+esc(band.t)+'</span></div>':'')+
     '<h2>'+esc(volledig.onderwerp)+'</h2>'+
     '<div class="meta">'+(uitgaand?'Aan '+esc(aanWie(volledig)):'Van '+esc(volledig.van))+' · '+esc(langTijd(volledig.at))+'</div>'+
@@ -333,14 +243,14 @@ function opstellen(voor){
   voor=voor||{};
   $('#tel').hidden=true;
   $('#main').innerHTML =
-    '<button class="terug" id="terug">← terug</button>'+
+    '<button class="terug" id="terug" data-ds-actie="Terug naar het postvak">← terug</button>'+
     '<div class="kaart"><h2>Nieuw bericht</h2>'+
     '<div class="meta">Stuur naar een andere zaakcode of codenaam. RTMAIL vult "@rtmail" zelf aan.</div>'+
-    '<label class="lab">Aan (code of codenaam)</label><input class="veld" id="vNaar" value="'+esc((voor.naar||'').replace('@rtmail',''))+'" placeholder="bijv. groot">'+
-    '<label class="lab">Onderwerp</label><input class="veld" id="vOnd" value="'+esc(voor.onderwerp||'')+'">'+
-    '<label class="lab">Bericht</label><textarea class="veld" id="vTxt" placeholder="Uw bericht…">'+esc(voor.tekst||'')+'</textarea>'+
+    '<label class="lab" for="vNaar">Aan (code of codenaam)</label><input class="veld" id="vNaar" value="'+esc((voor.naar||'').replace('@rtmail',''))+'" placeholder="bijv. groot">'+
+    '<label class="lab" for="vOnd">Onderwerp</label><input class="veld" id="vOnd" value="'+esc(voor.onderwerp||'')+'">'+
+    '<label class="lab" for="vTxt">Bericht</label><textarea class="veld" id="vTxt" placeholder="Uw bericht…">'+esc(voor.tekst||'')+'</textarea>'+
     '<div class="fout" id="vFout" hidden></div>'+
-    (voor.tekst?'<div class="noot s-1pxdjkg">Voorstel van Rahul - lees het na en pas aan voordat u verstuurt.</div>':'')+
+    (voor.tekst?'<div class="noot post-noot">Voorstel van Rahul - lees het na en pas aan voordat u verstuurt.</div>':'')+
     '<button class="knop" id="verstuur">Versturen</button></div>';
   $('#terug').addEventListener('click', laad);
   $('#verstuur').addEventListener('click', verstuur);

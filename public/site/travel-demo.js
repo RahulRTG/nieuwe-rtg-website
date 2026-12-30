@@ -11,7 +11,8 @@
   var base=new URL('../../',d.baseURI), records=[], lose=false, generation=0, controller,delay=0,listeners=[];
   var root=d.createElement('div');root.className='ds-reisproef';
   root.innerHTML=w.RTGTravelDemoView.html;
-  root.querySelector('img').src=new URL('images/worlds/owner-20261114/living.jpg',base).href;
+  var coverImage=new Image();coverImage.src=new URL('images/worlds/owner-20261114/living.jpg',base).href;
+  var originalImage=root.querySelector('img');Array.from(originalImage.attributes).forEach(function(a){if(a.name!=='src')coverImage.setAttribute(a.name,a.value);});originalImage.replaceWith(coverImage);
   var photo=root.querySelector('img'), photoAction=d.createElement('button');photoAction.type='button';photoAction.className='ds-reisproef__photo';photoAction.setAttribute('aria-label','Ontdek het verblijf en pas uw voorkeur aan');photo.before(photoAction);photoAction.append(photo);photoAction.append(node('span','Ontdek uw verblijf ↗'));
   host.append(root);
   var form=root.querySelector('form'), status=root.querySelector('[data-status]'), actions=root.querySelector('[data-actions]');

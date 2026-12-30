@@ -1,0 +1,98 @@
+/* Besloten ontmoetingen: presentatie volgt de bestaande Connection-eigenaren. */
+@layer rtg.component {
+ .ds-rencontre { padding-block-end:calc(7rem + env(safe-area-inset-bottom)); }
+ .ds-rencontre :is(main,header,.connection-edge) { max-inline-size:74rem; margin-inline:auto; padding:var(--ds-goot); }
+ .ds-rencontre :is(article,section,div,aside,fieldset) { min-inline-size:0; overflow-wrap:anywhere; }
+ .ds-rencontre :where(main,header,dialog,.connection-edge) :is(h1,h2,h3) { font-family:var(--ds-letter-display); font-weight:400; line-height:1.15; }
+ .ds-rencontre :where(main,header,dialog,.connection-edge) h1 { font-size:var(--ds-maat-kop); margin:0; }
+ .ds-rencontre :where(main,header,dialog,.connection-edge) h2 { font-size:clamp(1.7rem,4cqi,3rem); margin-block:var(--ds-ruimte-3); }
+ .ds-rencontre :where(main,header,dialog,.connection-edge) h3 { font-size:1.6rem; margin-block:var(--ds-ruimte-3); }
+ .ds-rencontre :where(main,header,dialog,.connection-edge) p { line-height:1.65; max-inline-size:70ch; }
+ .ds-rencontre :where(main,header,dialog,.connection-edge) a { color:inherit; text-underline-offset:.25em; text-decoration-color:var(--ds-detail-goud); }
+ .ds-rencontre :where(main,header,dialog,.connection-edge) :is(button,.dating-button,.vonk-passport-nav a) { display:inline-flex; align-items:center; justify-content:center; min-block-size:var(--ds-doel); max-inline-size:100%; padding:var(--ds-ruimte-3) var(--ds-ruimte-4); font:inherit; color:var(--ds-inkt); background:transparent; border:1px solid var(--ds-lijnkleur); border-radius:var(--ds-radius-inhoud); cursor:pointer; text-decoration:none; }
+ .ds-rencontre :where(main,header,dialog,.connection-edge) :is(button,.dating-button):hover { background:var(--ds-oppervlak-zacht); border-color:var(--ds-detail-goud); }
+ .ds-rencontre :where(main,header,dialog,.connection-edge) button:disabled { opacity:.5; cursor:not-allowed; }
+ .ds-rencontre :where(main,header,dialog,.connection-edge) :is(button,a,input,select,textarea,summary):focus-visible { outline:2px solid var(--ds-focus); outline-offset:3px; }
+ .ds-rencontre :where(main,header,dialog,.connection-edge) :is(input:not([type=checkbox]):not([type=radio]),select,textarea) { inline-size:100%; min-inline-size:0; max-inline-size:100%; min-block-size:var(--ds-doel); font:inherit; color:var(--ds-inkt); background:var(--ds-grond); border:1px solid var(--ds-lijnkleur); border-radius:var(--ds-radius-inhoud); padding:var(--ds-ruimte-3); }
+ .ds-rencontre :where(main,header,dialog,.connection-edge) textarea { min-block-size:7rem; resize:vertical; }
+ .ds-rencontre :where(main,header,dialog,.connection-edge) input:is([type=checkbox],[type=radio]) { accent-color:var(--ds-accent); inline-size:1.2rem; block-size:1.2rem; min-inline-size:1.2rem; min-block-size:1.2rem; padding:0; }
+ .ds-rencontre :where(main,header,dialog,.connection-edge) label { display:block; line-height:1.5; }
+ .ds-rencontre :is(.dating-help,.dating-meta,.dating-bio,.dating-copy,.dating-save-status,.dating-context,.vonk-card__bio,.vonk-disclosure,.vonk-waarom,.rv-today-note,small) { color:var(--ds-inkt-zacht); line-height:1.65; }
+ .ds-rencontre :is(.dating-eyebrow,.vonk-kicker,.vonk-arrival__kicker,.dating-person-mark,.rv-state) { font-size:var(--ds-maat-klein); letter-spacing:.08em; }
+ .ds-rencontre :is(.dating-actions,.dating-chips,.dating-segments,.vonk-card__actions,.vonk-photo-actions,.vonk-profile-sheet__actions,.vonk-passport-nav,.connection-media-actions,.connection-live) { display:flex; flex-wrap:wrap; align-items:center; gap:var(--ds-ruimte-3); margin-block:var(--ds-ruimte-4); }
+ .ds-rencontre :is(.dating-chip,.vonk-card__shared span) { display:inline-block; padding:var(--ds-ruimte-2) var(--ds-ruimte-3); border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-rencontre :is(.dating-chip.shared,.dating-segments label:has(input:checked)) { border-block-end-color:var(--ds-detail-groen); }
+ .ds-rencontre .dating-segments label { display:flex; align-items:center; gap:var(--ds-ruimte-2); min-block-size:var(--ds-doel); padding:var(--ds-ruimte-2); border-block-end:1px solid var(--ds-lijnkleur); cursor:pointer; }
+ .ds-rencontre .dating-layout { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--ds-ruimte-6); }
+ .ds-rencontre .dating-context { border-block-start:1px solid var(--ds-lijnkleur); padding-block-start:var(--ds-ruimte-6); }
+ .ds-rencontre .dating-context dl>div { display:flex; justify-content:space-between; gap:var(--ds-ruimte-4); padding-block:var(--ds-ruimte-3); border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-rencontre :where(main,header,dialog,.connection-edge) dd { margin:0; }
+ .ds-rencontre .dating-command { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-6); padding-block:var(--ds-ruimte-4); margin-block-end:var(--ds-ruimte-6); border-block:1px solid var(--ds-lijnkleur); }
+ .ds-rencontre :is(.dating-command-main,.dating-command-cell) { flex:1 1 10rem; }
+ .ds-rencontre .dating-command :is(span,strong) { display:block; }
+ .ds-rencontre .dating-command span { color:var(--ds-inkt-zacht); font-size:var(--ds-maat-klein); }
+ .ds-rencontre .dating-command strong { font-weight:500; margin-block-start:var(--ds-ruimte-2); }
+ .ds-rencontre :is(.dating-form-grid,.vonk-six,.vonk-photo-list,.rv-today-grid) { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr)); gap:var(--ds-ruimte-6); }
+ .ds-rencontre .dating-field.wide { grid-column:1/-1; }
+ .ds-rencontre .dating-fieldset { border:0; padding:0; margin:0; }
+ .ds-rencontre :is(.dating-field,.dating-fieldset) { margin-block:var(--ds-ruimte-4); }
+ .ds-rencontre :is(.dating-person,.vonk-connection,.rv-service,.vonk-card,.vonk-optie,.vonk-meet-card) { border-block:1px solid var(--ds-lijnkleur); padding-block:var(--ds-ruimte-6); }
+ .ds-rencontre :is(.dating-person-actions,.vonk-photo-upload) { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-3); margin-block-start:var(--ds-ruimte-4); }
+ .ds-rencontre :is(.dating-visibility,.vonk-passport-privacy) { display:flex; justify-content:space-between; align-items:center; gap:var(--ds-ruimte-4); padding-block:var(--ds-ruimte-4); border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-rencontre :is(.dating-visibility,.vonk-passport-privacy) small { display:block; }
+ .ds-rencontre .dating-switch { min-inline-size:var(--ds-doel); min-block-size:var(--ds-doel); display:grid; place-items:center; }
+ .ds-rencontre .dating-switch span { display:none; }
+ .ds-rencontre .dating-switch input { appearance:none; display:grid; place-items:center; inline-size:var(--ds-doel); block-size:var(--ds-doel); background:transparent; border:0; cursor:pointer; }
+ .ds-rencontre .dating-switch input::before { content:""; inline-size:1.2rem; block-size:1.2rem; border:1px solid var(--ds-inkt-zacht); display:grid; place-items:center; }
+ .ds-rencontre .dating-switch input:checked::before { content:"✓"; color:var(--ds-inkt); border-color:var(--ds-detail-groen); }
+ .ds-rencontre :is(.dating-gate,.dating-empty,.vonk-empty) { padding:clamp(1.25rem,5cqi,4rem); text-align:center; border-block:1px solid var(--ds-lijnkleur); }
+ .ds-rencontre :is(.dating-gate,.dating-empty,.vonk-empty) p { margin-inline:auto; }
+ .ds-rencontre .dating-gate .dating-actions { justify-content:center; }
+ .ds-rencontre .dating-seal { font-family:var(--ds-letter-display); font-size:2rem; margin-block-end:var(--ds-ruimte-4); }
+ .ds-rencontre :is(.vonk-arrival,.vonk-passport-head,.vonk-connections-head) { padding-block:var(--ds-ruimte-6); border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-rencontre :is(.vonk-count,.vonk-passport-seal) { font-family:var(--ds-letter-display); font-size:2rem; }
+ .ds-rencontre .vonk-count span { font:var(--ds-maat-klein) var(--ds-letter-tekst); margin-inline-start:var(--ds-ruimte-3); }
+ .ds-rencontre :is(.vonk-passport-section,.vonk-blok,.dating-ruim,.vonk-manifest,.vonk-photo-studio) { margin-block:var(--ds-ruimte-6); scroll-margin-block-start:var(--ds-ruimte-6); }
+ .ds-rencontre :is(.vonk-card__portrait,.vonk-profile-sheet__hero) { display:grid; gap:var(--ds-ruimte-3); padding:var(--ds-ruimte-4); background:var(--ds-oppervlak-zacht); }
+ .ds-rencontre .vonk-card__initials { font-family:var(--ds-letter-display); font-size:3rem; padding-block:var(--ds-ruimte-6); }
+ .ds-rencontre :is(.vonk-card__photo,.rv-photo,.vonk-photo-item img,.vonk-profile-sheet__photo,.vonk-profile-sheet__hero img) { display:block; inline-size:100%; max-block-size:25rem; object-fit:cover; }
+ .ds-rencontre :is(.vonk-card__body,.vonk-connection__body,.vonk-profile-sheet__body,.vonk-profile-sheet__section) { padding-block:var(--ds-ruimte-4); }
+ .ds-rencontre :is(.vonk-card__verified,.vonk-connection__head,.vonk-photo-item) { display:flex; flex-wrap:wrap; align-items:center; gap:var(--ds-ruimte-4); }
+ .ds-rencontre .vonk-photo-item img { inline-size:8rem; block-size:10rem; }
+ .ds-rencontre .vonk-miniature { inline-size:3rem; block-size:3rem; display:grid; place-items:center; background:var(--ds-oppervlak-zacht); border-radius:var(--ds-radius-cirkel); overflow:hidden; }
+ .ds-rencontre .vonk-miniature img { inline-size:100%; block-size:100%; object-fit:cover; }
+ .ds-rencontre :is(.dating-perrij,.dating-range) { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-3); margin-block:var(--ds-ruimte-3); }
+ .ds-rencontre .dating-perrij>* { flex:1 1 8rem; }
+ .ds-rencontre .dating-range input { flex:1; inline-size:5rem; }
+ .ds-rencontre .vonk-as { border-block-start:1px solid var(--ds-lijnkleur); padding-block:var(--ds-ruimte-3); }
+ .ds-rencontre :where(main,header,dialog,.connection-edge) summary { cursor:pointer; min-block-size:var(--ds-doel); }
+ .ds-rencontre .vonk-rooster { inline-size:100%; border-collapse:collapse; font-size:var(--ds-maat-klein); }
+ .ds-rencontre .vonk-rooster :is(td,th) { text-align:start; padding:var(--ds-ruimte-2); }
+ .ds-rencontre .vonk-rooster label { display:grid; place-items:center; min-block-size:var(--ds-doel); border:1px solid var(--ds-lijnkleur); }
+ .ds-rencontre .vonk-rooster label:has(input:checked) { background:var(--ds-oppervlak-zacht); border-color:var(--ds-detail-groen); }
+ .ds-rencontre .vonk-weg { position:absolute; inline-size:1px; block-size:1px; clip-path:inset(50%); overflow:hidden; }
+ .ds-rencontre :is(.vonk-rooster label:focus-within) { outline:2px solid var(--ds-focus); }
+ .ds-rencontre :is(.dating-date,.vonk-disclosure,.vonk-waarom) { margin-block:var(--ds-ruimte-4); border-inline-start:1px solid var(--ds-detail-goud); padding-inline-start:var(--ds-ruimte-4); }
+ .ds-rencontre dialog { inline-size:min(44rem,calc(100% - 2rem)); max-block-size:calc(100dvh - 2rem); margin:auto; overflow:auto; padding:var(--ds-goot); color:var(--ds-inkt); background:var(--ds-grond); border:1px solid var(--ds-lijnkleur); border-radius:var(--ds-radius-systeem); }
+ .ds-rencontre dialog::backdrop { background:var(--ds-glas); backdrop-filter:blur(8px); }
+ .ds-rencontre .vonk-profile-sheet__close { margin-inline-start:auto; }
+ .ds-rencontre :is(.dating-message,.connection-compose) { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-3); margin-block:var(--ds-ruimte-4); }
+ .ds-rencontre :is(.dating-message,.connection-compose) input { flex:1 1 12rem; }
+ .ds-rencontre .connection-messages { max-block-size:24rem; overflow:auto; }
+ .ds-rencontre .connection-message { padding:var(--ds-ruimte-4); margin-block:var(--ds-ruimte-3); background:var(--ds-oppervlak-zacht); border-inline-start:1px solid var(--ds-lijnkleur); }
+ .ds-rencontre .connection-message.is-mine { border-inline-start-color:var(--ds-detail-rood); }
+ .ds-rencontre .connection-message-meta { display:flex; flex-wrap:wrap; align-items:center; gap:var(--ds-ruimte-3); font-size:var(--ds-maat-klein); }
+ .ds-rencontre :is(.connection-conversation img,.connection-conversation audio,.connection-call video) { max-inline-size:100%; max-block-size:20rem; }
+ .ds-rencontre .connection-edge { position:relative; border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-rencontre .connection-edge__rail { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-3); }
+ .ds-rencontre .connection-edge__action { border:0; border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-rencontre .connection-edge__action[aria-current=page] { border-block-end-color:var(--ds-detail-rood); }
+ .ds-rencontre :is(.connection-edge__context,.connection-edge__exit) { display:none; }
+ .ds-rencontre .connection-edge__status { font-size:var(--ds-maat-klein); }
+ .ds-rencontre .melding { position:fixed; z-index:10001; inset-inline:var(--ds-goot); inset-block-end:calc(7rem + env(safe-area-inset-bottom)); max-inline-size:40rem; margin-inline:auto; padding:var(--ds-ruimte-4); background:var(--ds-grond); border:1px solid var(--ds-lijnkleur); opacity:0; pointer-events:none; }
+ .ds-rencontre .skip { position:fixed; inset-block-start:var(--ds-ruimte-3); inset-inline-start:var(--ds-ruimte-3); z-index:10001; transform:translateY(-200%); background:var(--ds-grond); padding:var(--ds-ruimte-3); }
+ .ds-rencontre .skip:focus { transform:none; }
+ .ds-rencontre [hidden] { display:none; }
+ @container ds (min-width:60rem) { .ds-rencontre .dating-layout { grid-template-columns:minmax(0,1fr) 17rem; } .ds-rencontre .dating-context { border-block-start:0; border-inline-start:1px solid var(--ds-lijnkleur); padding-inline-start:var(--ds-ruimte-6); } }
+ @media(prefers-reduced-motion:reduce) { .ds-rencontre dialog::backdrop { backdrop-filter:none; } }
+}

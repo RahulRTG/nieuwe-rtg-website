@@ -1,0 +1,61 @@
+/* WorkOS ordent bestaande specialisten; deze leesvloer voert geen mutaties uit. */
+@layer rtg.component {
+ .ds-work-home { background:var(--ds-grond);color:var(--ds-inkt);overflow-wrap:anywhere;padding-block-end:calc(8rem + env(safe-area-inset-bottom)); }
+ .ds-work-home .work-kop { display:flex;align-items:center;gap:var(--ds-ruimte-4);padding:var(--ds-ruimte-6);border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-work-home .work-kop > a:first-child { font-family:var(--ds-letter-display);font-size:1.75rem;text-decoration:none; }
+ .ds-work-home .work-kop > a:last-child { margin-inline-start:auto; }
+ .ds-work-home a { color:inherit;text-underline-offset:.25em; }
+ .ds-work-home a:hover { color:var(--ds-detail-groen); }
+ .ds-work-home .wereldtabs { display:flex;gap:var(--ds-ruimte-4);padding-inline:var(--ds-ruimte-6);align-items:center; }
+ .ds-work-home .wereldtab { display:inline-flex;align-items:center;min-block-size:3rem;padding-inline:var(--ds-ruimte-3);border-block-end:1px solid var(--ds-lijnkleur);text-decoration:none; }
+ .ds-work-home .wereldtab[aria-current] { border-color:var(--ds-detail-goud); }
+ .ds-work-home main { max-inline-size:80rem;margin-inline:auto;padding:clamp(1.25rem,4vw,4rem); }
+ .ds-work-home h1,.ds-work-home h2,.ds-work-home h3 { font-family:var(--ds-letter-display);font-weight:400;line-height:1.15; }
+ .ds-work-home h1 { font-size:clamp(2.4rem,5vw,4.5rem); }
+ .ds-work-home h2 { font-size:clamp(1.6rem,3vw,2.4rem);margin-block:var(--ds-ruimte-4); }
+ .ds-work-home h3 { font-size:1.5rem; }
+ .ds-work-home p { line-height:1.6;color:var(--ds-inkt-zacht); }
+ .ds-work-home .wh-home { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1.5rem,4vw,4rem); }
+ .ds-work-home .wh-work-hero,.ds-work-home .wh-attention { grid-column:1/-1;min-inline-size:0; }
+ .ds-work-home .wh-photo img { display:block;inline-size:100%;block-size:clamp(12rem,26vw,24rem);object-fit:cover;margin-block-end:var(--ds-ruimte-6); }
+ .ds-work-home .wh-photo-copy > p { margin-block:var(--ds-ruimte-4); }
+ .ds-work-home .wh-caption,.ds-work-home .wh-eyebrow,.ds-work-home .work-ey,.ds-work-home .tel,.ds-work-home .stil,.ds-work-home .voet,.ds-work-home .wrooster-label { font-size:var(--ds-maat-klein);color:var(--ds-inkt-zacht);line-height:1.6; }
+ .ds-work-home .wh-caption { display:block;margin-block:var(--ds-ruimte-3); }
+ .ds-work-home .wh-work-feature,.ds-work-home .wh-support { display:block;text-decoration:none; }
+ .ds-work-home .wh-support { border-block-start:1px solid var(--ds-detail-groen);padding-block:var(--ds-ruimte-4); }
+ .ds-work-home .wh-link,.ds-work-home .work-open-day { display:inline-flex;gap:var(--ds-ruimte-3);align-items:center;min-block-size:3rem;border-block-end:1px solid var(--ds-detail-goud);text-decoration:none; }
+ .ds-work-home .regkop { display:flex;align-items:baseline;justify-content:space-between;gap:var(--ds-ruimte-4);flex-wrap:wrap; }
+ .ds-work-home details { margin-block:var(--ds-ruimte-6);border-block-start:1px solid var(--ds-lijnkleur); }
+ .ds-work-home summary { min-block-size:3rem;padding-block:var(--ds-ruimte-4);cursor:pointer; }
+ .ds-work-home .doelgroepnav { display:flex;flex-wrap:wrap;gap:var(--ds-ruimte-4);margin-block:var(--ds-ruimte-6); }
+ .ds-work-home .doelgroepnav a { display:inline-flex;align-items:center;min-block-size:3rem;padding-block:var(--ds-ruimte-3);text-decoration:none;border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-work-home .doelgroepnav a.actief { border-color:var(--ds-accent); }
+ .ds-work-home .doelgroeppoorten,.ds-work-home .poorten,.ds-work-home .wrooster,.ds-work-home .wereldapps { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:var(--ds-ruimte-6);margin-block:var(--ds-ruimte-6); }
+ .ds-work-home .doelgroeppoorten a,.ds-work-home .poort,.ds-work-home .wrooster-kaart { display:flex;flex-direction:column;gap:var(--ds-ruimte-3);padding-block:var(--ds-ruimte-4);border-block-end:1px solid var(--ds-lijnkleur);min-inline-size:0;text-decoration:none; }
+ .ds-work-home .doelgroeppoorten a:hover,.ds-work-home .poort:hover { border-color:var(--ds-detail-groen); }
+ .ds-work-home .doelgroeppoorten b,.ds-work-home .poort b { font-family:var(--ds-letter-display);font-size:1.4rem;font-weight:400; }
+ .ds-work-home .doelgroeppoorten span,.ds-work-home .poort > span { color:var(--ds-inkt-zacht);line-height:1.6; }
+ .ds-work-home .voet { display:flex;justify-content:space-between;gap:var(--ds-ruimte-4);margin-block-start:auto; }
+ .ds-work-home .voet em { font-style:normal; }
+ .ds-work-home .wereldapps > b { grid-column:1/-1;font-weight:500; }
+ .ds-work-home .wereldapps > a { display:flex;align-items:center;min-block-size:3rem;border-block-end:1px solid var(--ds-lijnkleur);text-decoration:none; }
+ .ds-work-home .reis { display:block;border-block-end:1px solid var(--ds-lijnkleur);padding-block:var(--ds-ruimte-4);text-decoration:none; }
+ .ds-work-home .reis .doos { display:grid;grid-template-columns:6rem minmax(0,1fr);gap:var(--ds-ruimte-4); }
+ .ds-work-home .dag { display:flex;flex-direction:column;align-items:start;font-variant-numeric:tabular-nums; }
+ .ds-work-home .dag .nr { font-family:var(--ds-letter-display);font-size:2rem; }
+ .ds-work-home .kern h3 { margin-block:0 var(--ds-ruimte-3); }
+ .ds-work-home .kern :is(.onder,.feiten) { display:flex;align-items:center;gap:var(--ds-ruimte-3);flex-wrap:wrap;margin-block-start:var(--ds-ruimte-3); }
+ .ds-work-home :is(.wd,.mnd,.uur,.bron,.status,.feiten) { color:var(--ds-inkt-zacht);font-size:var(--ds-maat-klein); }
+ .ds-work-home .rtg-ref { background:transparent;border:0;border-block-end:1px solid var(--ds-lijnkleur);color:var(--ds-inkt);font:inherit;min-block-size:3rem;cursor:pointer; }
+ .ds-work-home .cv-rij { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:var(--ds-ruimte-6);margin-block:var(--ds-ruimte-6); }
+ .ds-work-home .cv-stand,.ds-work-home .cv-rust { padding-block:var(--ds-ruimte-4);border-block-start:1px solid var(--ds-lijnkleur); }
+ .ds-work-home .cv-woord { color:var(--ds-inkt);font-family:var(--ds-letter-display);font-size:1.75rem; }
+ .ds-work-home .cv-teken { margin-inline-start:var(--ds-ruimte-3); }
+ .ds-work-home .cv-cijfers { display:flex;gap:var(--ds-ruimte-4);flex-wrap:wrap; }
+ .ds-work-home .cv-cijfers > span { display:flex;flex-direction:column; }
+ .ds-work-home .cv-stip { display:grid;grid-template-columns:4rem minmax(0,1fr);gap:var(--ds-ruimte-4);padding-block:var(--ds-ruimte-4);border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-work-home .cv-uur { font-variant-numeric:tabular-nums;color:var(--ds-inkt-zacht); }
+ .ds-work-home .cv-wat { display:flex;flex-direction:column;gap:var(--ds-ruimte-3);border-inline-start:1px solid var(--ds-detail-groen);padding-inline-start:var(--ds-ruimte-4);text-decoration:none; }
+ .ds-work-home .cv-toe { font-size:var(--ds-maat-klein);color:var(--ds-inkt-zacht); }
+ @media(max-width:48rem) { .ds-work-home .wh-home { grid-template-columns:1fr; }.ds-work-home .reis .doos { grid-template-columns:1fr; }.ds-work-home .dag { flex-direction:row;align-items:baseline;gap:var(--ds-ruimte-3);flex-wrap:wrap; } }
+}

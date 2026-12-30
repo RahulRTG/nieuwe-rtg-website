@@ -60,12 +60,19 @@ test('four desktop worlds use one composition and one Edge; the mobile home stay
         assert.equal(await page.locator('.ds-edge').count(), 1);
         assert.equal(await page.locator('.rtg-adaptive-bar').count(), 0, route + ': no second, legacy Edge');
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true, route);
-        await page.waitForSelector('body[data-world-home-state="guest"]');
-        assert.equal(await page.locator('#worldTravelAction').getAttribute('href'), '/apps/app.html');
-        assert.match(await page.locator('#worldTravelMessage').innerText(), /Meld u aan/);
+        const foundation = route.includes('foundation');
+        if (foundation) {
+          await page.locator('#onthaalkop').waitFor();
+          assert.match(await page.locator('.wh-free').innerText(), /100% gratis/);
+          assert.equal(await page.locator('[data-ds-actie="Hulp in uw stad"]').count(), 1);
+        } else {
+          await page.waitForSelector('body[data-world-home-state="guest"]');
+          assert.equal(await page.locator('#worldTravelAction').getAttribute('href'), '/apps/app.html');
+          assert.match(await page.locator('#worldTravelMessage').innerText(), /Meld u aan/);
+        }
         await page.setViewportSize({ width: 390, height: 844 });
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true, route + ' mobile');
-        assert.equal(await page.locator('.ds-cover').isVisible(), true, route + ' mobile');
+        assert.equal(await page.locator(foundation ? '.onthaal' : '.ds-cover').isVisible(), true, route + ' mobile');
         await page.setViewportSize({ width: 1440, height: 1050 });
         continue;
       }
@@ -276,7 +283,9 @@ test('Foundation widgets read the chosen family profile without a paid member ac
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
     await open(page, '/apps/foundation/agenda.html');
     await page.waitForFunction(() => !document.documentElement.classList.contains('rtf-toegang-dicht'));
-    assert.equal(await page.locator('.wd-home').isVisible(), true, 'the authorized family can still use the actual agenda');
+    await page.locator('#bord').waitFor();
+    assert.equal(await page.locator('.wd-home').evaluate(e => e.inert || e.hidden), false);
+    assert.match(await page.locator('#bord').innerText(), /Samen wandelen/, 'the authorized family sees its actual agenda entry');
   } finally { await ctx.close(); }
   } finally { await stop(srv.child); srv = hoofd; }
 });
@@ -357,7 +366,8 @@ test('the Foundation access gate uses the standard while protected controls stay
     assert.equal(await page.locator('.wd-home').isVisible(), false);
     assert.equal(await page.locator('.wd-home').evaluate(e => e.inert), true);
     assert.equal(await page.locator('.wd-access [data-rtf-wissel]').isVisible(), true);
-    assert.equal(await page.locator('.rtg-adaptive-bar').isVisible(), true);
+    assert.equal(await page.locator('.ds-edge__balk').isVisible(), true);
+    assert.equal(await page.locator('#bord').isVisible(), false);
     assert.equal(await page.locator('body').getAttribute('data-rtg-desktop-access'), 'locked');
   } finally { await ctx.close(); }
 });

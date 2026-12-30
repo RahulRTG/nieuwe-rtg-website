@@ -23,7 +23,7 @@
   });
   var topActions=node('div');topActions.className='ds-reisproef__actions';topActions.append(tour,button('Probeer zelf',function(){form.elements[0].focus();form.scrollIntoView({block:'center'});}));intro.append(topActions);
   var photo=button('',function(){form.elements[0].focus();form.scrollIntoView({block:'center'});say('Sfeerbeeld van '+def.world+'. Maak hieronder uw eigen keuzes.');});photo.className='ds-reisproef__photo';photo.setAttribute('aria-label','Maak uw eigen keuzes in '+def.world);
-  var img=node('img');img.src='../../images/worlds/owner-20261114/'+def.image+'.jpg';img.alt='';img.width=720;img.height=1280;img.loading='lazy';photo.append(img,node('span','Maak het uw moment ↗'));cover.append(intro,photo);root.append(cover);
+  var img=new Image();img.src='../../images/worlds/owner-20261114/'+def.image+'.jpg';img.alt='';img.width=720;img.height=1280;img.loading='lazy';photo.append(img,node('span','Maak het uw moment ↗'));cover.append(intro,photo);root.append(cover);
   var body=node('div');body.className='ds-reisproef__body';
   var form=node('form');form.className='ds-reisproef__form';form.setAttribute('aria-label',def.world+' oefenkeuzes');
   def.fields.forEach(function(f){var label=node('label',f[1]),select=node('select');select.name=f[0];f[2].forEach(function(o){var option=node('option',o[1]);option.value=o[0];select.append(option);});label.append(select);form.append(label);});
@@ -40,7 +40,7 @@
   var sharing=node('details'),sharingBody=node('div');sharing.append(node('summary','Wat krijgt de ander te zien?'),sharingBody);aside.append(sharing);
   var journal=node('details'),journalBody=node('ol');journal.append(node('summary','Volg mijn keuzes'),journalBody);aside.append(journal);
   var technology=node('details');technology.append(node('summary','Welke techniek ervaar ik?'),node('p','Dit scherm gebruikt de echte taakweergave uit de app (RTGEdgeTaakbeeld) en dezelfde Edge-panelmanager. Beide werkvlakken lezen één lokaal plan. De keuzes en controles zijn expliciete oefenregels, niet de productieplanning of de toegangscontrole van uw account.'),node('p','In de app beslist de server over rechten en uitvoering. Een andere oefenrol kiezen verleent geen echte bevoegdheden. Er worden geen agenda’s, contacten of dossiers opgehaald.'));aside.append(technology);
-  var app=node('a','Verder in '+def.world+' ↗');app.href='https://app.rahultravelgroup.com/apps/'+def.app;aside.append(app,node('p','Aanmelden gebeurt in de app. Oefengegevens worden niet meegenomen.'));
+  var app=document.createElement('a');app.textContent='Verder in '+def.world+' ↗';app.href='https://app.rahultravelgroup.com/apps/'+def.app;aside.append(app,node('p','Aanmelden gebeurt in de app. Oefengegevens worden niet meegenomen.'));
   body.append(form,aside);root.append(body);host.append(root);
   function say(text){status.textContent=text;}
   function sync(){def.fields.forEach(function(f){form.elements[f[0]].value=state.values[f[0]];});}

@@ -48,7 +48,7 @@ test('deelmenu: een deel tegelijk, wisselen werkt, deep-link werkt',
     assert.equal(voor.paspoort, true, 'het paspoort-deel is zichtbaar');
     assert.equal(voor.examen, false, 'het toetsing-deel is dan echt weg');
     await edgeActies(page);
-    await page.locator('.rtg-adaptive-controls').getByRole('button', { name: knoppen[2], exact: true }).click();
+    await page.locator('#dsEdgeBlad').getByRole('button', { name: knoppen[2], exact: true }).click();
     const na = await page.evaluate(() => ({
       paspoort: !!document.getElementById('paspoort').offsetParent,
       examen: !!document.getElementById('examenKies').offsetParent,

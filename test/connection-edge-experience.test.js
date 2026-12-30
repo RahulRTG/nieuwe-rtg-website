@@ -107,16 +107,16 @@ test('scroll verandert uitsluitend de presentatiemodus van de Edge', () => {
   assert.doesNotMatch(fn, /load\(|fetch\(|onAction|stateRevision/);
 });
 
-test('Vonk en Rendez-vous delen de engine maar niet hun presentatie', () => {
-  const css = lees('public/shared/connection-edge.css');
-  assert.match(css, /\.connection-edge--vonk\{/);
-  assert.match(css, /\.connection-edge--rendezvous\{/);
-  assert.match(css, /connection-edge--vonk[\s\S]*rgba\(72,19,36/);
-  assert.match(css, /connection-edge--rendezvous[\s\S]*Bodoni Moda/);
+test('Vonk en Rendez-vous delen de DS-schil en behouden hun productprojectie', () => {
+  const css = lees('public/ds/componenten/rencontre.css');
+  assert.match(css, /\.ds-rencontre/);
+  assert.match(lees('public/ds/rtg-ds.css'), /componenten\/rencontre\.css/);
   for (const app of ['vonk.html', 'rendezvous.html']) {
     const html = lees('public/apps/' + app);
     assert.match(html, /connection-edge-core\.js/); assert.match(html, /connection-edge-input\.js/);
-    assert.match(html, /connection-edge\.js/); assert.match(html, /connection-edge\.css/);
+    assert.match(html, /connection-edge\.js/); assert.match(html, /\/ds\/rtg-ds\.css/);
+    assert.doesNotMatch(html, /href="\/shared\/[^"]+\.css"/);
+    assert.ok(html.includes('data-rtg-dating="'+app.replace('.html','')+'"'));
     assert.match(html, /data-rtg-safe-exit/);
     assert.doesNotMatch(html, /const tabs =/);
   }

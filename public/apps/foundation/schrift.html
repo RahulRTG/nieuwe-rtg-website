@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
@@ -12,116 +12,40 @@
 <link rel="manifest" href="/manifests/foundation.webmanifest">
 <link rel="apple-touch-icon" href="/icons/foundation.svg">
 <link rel="icon" href="/icons/foundation.svg" type="image/svg+xml">
-<link rel="stylesheet" href="stijl.css">
-<script src="palet.js"></script>
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/accountdeur.css" rel="stylesheet">
-<style>
-  body{height:100vh;overflow:hidden;display:flex;flex-direction:column;}
-  .kop{display:flex;align-items:center;gap:.7rem;padding:.6rem .8rem;border-bottom:1px solid var(--lijn);}
-  .kop .brand{font-family:var(--serif);font-weight:500;}.kop .brand b{color:var(--rtg-leesgoud,var(--goud));}
-  .kop .mini{color:var(--zacht);font-size:.8rem;}
-  .kop .status{margin-left:auto;font-size:.78rem;color:var(--zacht);display:flex;align-items:center;gap:.4rem;}
-  .view{flex:1;overflow:hidden;position:relative;}
-  .tab{position:absolute;inset:0;display:none;flex-direction:column;padding:.7rem;gap:.6rem;overflow:auto;}
-  .tab.aan{display:flex;}
-  /* Het schrift houdt zijn eigen schakelaar (Bord / Schrift / Opgaven / Agenda /
-     buddy), maar draagt hem in de stijl van het deelmenu: kleine kapitalen in
-     Inter, rustig zacht, en een gouden streep bij het deel waar je staat. De
-     streep staat bovenaan omdat deze balk onderaan hangt. */
-  .tabbar{display:flex;border-top:1px solid var(--lijn);background:var(--paneel2);}
-  .tabbar button{flex:1;background:none;border:0;border-top:2px solid transparent;margin-top:-1px;
-    color:var(--zacht);padding:.5rem 0 .6rem;font-family:var(--sans);font-size:.62rem;font-weight:600;
-    letter-spacing:.12em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;gap:.15rem;}
-  .tabbar button .ic{font-size:1.2rem;letter-spacing:0;}
-  .tabbar button.aan{color:var(--txt);border-top-color:var(--goud);}
-  .boardbox{flex:1;background:var(--bord);border:1px solid var(--lijn);border-radius:0;position:relative;overflow:hidden;min-height:0;}
-  .boardbox canvas{position:absolute;inset:0;width:100%;height:100%;}
-  .wachtbord{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--zacht);font-size:.9rem;text-align:center;padding:2rem;}
-  .pgstrip{display:flex;gap:.4rem;overflow-x:auto;padding-bottom:.2rem;}
-  .pgstrip .pg{min-width:2.2rem;height:2.2rem;border-radius:0;background:#26221d;color:#fff;font-size:.8rem;display:flex;align-items:center;justify-content:center;border:2px solid transparent;}
-  .pgstrip .pg.aan{border-color:var(--goud);}
-  .pgstrip .add{background:#1c1a16;color:var(--rtg-leesgoud,var(--goud));font-size:1.1rem;}
-  .paginabox{flex:1;min-height:0;display:flex;flex-direction:column;}
-  textarea.schrijf{flex:1;background:#fbf7ec;color:#1a1a1a;border:1px solid var(--lijn);border-radius:0;padding:1rem;font-size:1.05rem;line-height:1.9;
-    background-image:repeating-linear-gradient(#fbf7ec 0 30px,#e6dcc4 30px 31px);resize:none;outline:none;}
-  .tekencanvasbox{flex:1;position:relative;background:var(--bord);border:1px solid var(--lijn);border-radius:0;overflow:hidden;min-height:0;}
-  .tekencanvasbox canvas{position:absolute;inset:0;width:100%;height:100%;}
-  .schrijftools{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;}
-  .tbtn{width:2rem;height:2rem;border-radius:0;background:#26221d;color:#fff;display:flex;align-items:center;justify-content:center;}
-  .tbtn.aan{background:var(--goud);color:#1a1710;}
-  .kleur{width:1.4rem;height:1.4rem;border-radius:50%;border:2px solid rgba(255,255,255,.2);}
-  .kleur.aan{border-color:#fff;}
-  .titelinp{background:none;border:none;border-bottom:1px solid var(--lijn);color:var(--txt);font-size:.95rem;padding:.2rem;outline:none;flex:1;min-width:6rem;}
-  .item{padding:.8rem;}
-  .item h4{font-size:.95rem;margin-bottom:.3rem;font-family:var(--serif);font-weight:500;}
-  .item .mini{color:var(--zacht);font-size:.75rem;}
-  .opgave-open textarea{width:100%;min-height:6rem;margin:.5rem 0;}
-  .klaar{color:var(--groen);font-weight:600;}
-  .chat{flex:1;overflow:auto;display:flex;flex-direction:column;gap:.5rem;padding:.2rem;}
-  .bubbel{max-width:85%;padding:.6rem .8rem;border-radius:0;font-size:.92rem;line-height:1.45;white-space:pre-wrap;}
-  .bubbel.bram{background:var(--paneel);border:1px solid var(--lijn);align-self:flex-start;border-bottom-left-radius:4px;}
-  .bubbel.ik{background:var(--goud);color:#1a1710;align-self:flex-end;border-bottom-right-radius:4px;}
-  .tip{background:linear-gradient(135deg,#26200f,#1c1809);border:1px solid #4a3d1c;border-radius:0;padding:.7rem .9rem;font-size:.9rem;}
-  .tip b{color:var(--rtg-leesgoud,var(--goud));}
-  .chatrij{display:flex;gap:.5rem;}
-  .chatrij input{flex:1;}
-.merkvlak{display:inline-block;background:transparent;color:#C39B4A;padding:0;border-radius:0;}.merkvlak b{color:#F4F0E7;font-weight:500;}
-</style>
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/ios.css" rel="stylesheet">
-<link rel="stylesheet" href="premium.css">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-12izg7a:not(#_#_#_){color:var(--rtg-leesgoud,var(--goud))}
-.s-160h9bn:not(#_#_#_){width:100%;border-radius:0;background:#12110F}
-.s-6dl9d4:not(#_#_#_){background:#3f6fb0}
-.s-6u92nb:not(#_#_#_){background:#5FA56A}
-.s-dbz74b:not(#_#_#_){font-weight:600;font-size:.9rem}
-.s-kpqwcd:not(#_#_#_){margin:0.25rem 0}
-.s-l3zm56:not(#_#_#_){background:#111}
-.s-rv65bw:not(#_#_#_){background:#b4574e}
-</style>
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
-<link href="/ds/componenten/presentatierol.css" rel="stylesheet">
+
+
+
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-edge-2-state="compact" data-rtg-edge-2-auto="false" data-rtg-layout="standard">
+<body class="ds-scherm ds-foundation ds-foundation-afwerking ds-foundation-contacten ds-foundation-leswerk" data-ds-schermtype="canvas" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
 <div class="kop">
-  <div class="brand"><span class="merkvlak">Rahul Travel <b>Foundation</b></span></div>
+  <h1 class="ds-titel ds-titel--scherm">Mijn schrift</h1>
   <div><div id="mVak" class="s-dbz74b">Les</div><div class="mini" id="mNaam"></div></div>
   <div class="status"><span class="dot" id="liveDot"></span><span id="liveTxt">verbinden…</span> · <span id="bewaard">opgeslagen</span></div>
 </div>
 
-<div class="view" role="main">
+<main id="main" class="view">
   <div class="tab aan" id="tab-bord">
-    <div class="boardbox"><canvas id="liveBord"></canvas><div class="wachtbord" id="wacht">Zodra de begeleider op het bord schrijft, zie je het hier live.</div></div>
+    <div class="boardbox"><canvas id="liveBord" aria-label="Bord van de begeleider"></canvas><div class="wachtbord" id="wacht">Zodra de begeleider op het bord schrijft, zie je het hier live.</div></div>
     <button class="knop groen" id="bewaarFoto">Bewaar dit bord in mijn schrift</button>
   </div>
 
   <div class="tab" id="tab-schrift">
     <div class="pgstrip" id="pgStrip"></div>
     <div class="schrijftools ds-presentatie-toestand" id="tekentools" hidden>
-      <button class="tbtn aan" data-tool="pen">✏</button>
-      <button class="tbtn" data-tool="gum">◻</button>
-      <span class="kleur aan s-l3zm56" data-kleur="#111111"></span>
-      <span class="kleur s-6dl9d4" data-kleur="#3f6fb0"></span>
-      <span class="kleur s-rv65bw" data-kleur="#b4574e"></span>
-      <span class="kleur s-6u92nb" data-kleur="#5FA56A"></span>
-      <button class="tbtn" id="tUndo">↶</button>
+      <button class="tbtn aan" data-tool="pen" aria-label="Pen">✏</button>
+      <button class="tbtn" data-tool="gum" aria-label="Gum">◻</button>
+      <button type="button" class="kleur aan s-l3zm56" data-kleur="#111111" aria-label="Zwart">Zwart</button>
+      <button type="button" class="kleur s-6dl9d4" data-kleur="#3f6fb0" aria-label="Blauw">Blauw</button>
+      <button type="button" class="kleur s-rv65bw" data-kleur="#b4574e" aria-label="Rood">Rood</button>
+      <button type="button" class="kleur s-6u92nb" data-kleur="#5FA56A" aria-label="Groen">Groen</button>
+      <button class="tbtn" id="tUndo" aria-label="Ongedaan maken">↶</button>
     </div>
-    <input class="titelinp s-kpqwcd" id="pgTitel" placeholder="Titel van deze bladzijde">
+    <input class="titelinp s-kpqwcd" id="pgTitel" aria-label="Titel van deze bladzijde" placeholder="Titel van deze bladzijde">
     <div class="paginabox" id="paginabox"></div>
   </div>
 
@@ -131,17 +55,17 @@
   <div class="tab" id="tab-bram">
     <div class="tip" id="tipBox"><b>Tip van de dag:</b> <span id="tipTxt">…</span></div>
     <div class="chat" id="chat"></div>
-    <div class="chatrij"><input class="veld" id="vraag" placeholder="Vraag om hulp met leren…"><button class="knop" id="stuur">Vraag</button></div>
+    <div class="chatrij"><input class="veld" id="vraag" aria-label="Vraag om leerhulp" placeholder="Vraag om hulp met leren…"><button class="knop" id="stuur">Vraag</button></div>
   </div>
-</div>
+</main>
 
-<div class="tabbar">
+<nav class="tabbar" aria-label="Onderdelen van de les">
   <button data-tab="bord" class="aan"><span class="ic">✎</span>Bord</button>
   <button data-tab="schrift"><span class="ic">▤</span>Schrift</button>
   <button data-tab="opgaven"><span class="ic">✍</span>Opgaven</button>
   <button data-tab="agenda"><span class="ic">▦</span>Agenda</button>
   <button data-tab="bram"><span class="ic">◉</span><span id="tabBuddyNaam">Rahul</span></button>
-</div>
+</nav>
 
 <script src="tekenen.js"></script>
 <script src="realtime.js"></script>
@@ -151,6 +75,8 @@
 <script>
 (function foundationPage() {
 const $ = s => document.querySelector(s);
+function selectiestatus(){document.querySelectorAll('[data-tool],[data-kleur],.tabbar button').forEach(b=>b.setAttribute('aria-pressed',String(b.classList.contains('aan'))));}
+selectiestatus();document.addEventListener('click',()=>queueMicrotask(selectiestatus));
 const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const q = new URLSearchParams(location.search);
 let CODE=(q.get('code')||'').toUpperCase(), TOKEN='', NAAM='';
@@ -171,13 +97,16 @@ async function api(p,b){ const r=await fetch(p,{method:'POST',headers:{'Content-
 async function get(p){ const r=await fetch(p,{headers:{Authorization:'Bearer '+TOKEN}}); return r.json(); }
 
 document.querySelectorAll('.tabbar button').forEach(b=> b.addEventListener('click', ()=>{
-  document.querySelectorAll('.tabbar button').forEach(x=>x.classList.remove('aan')); b.classList.add('aan');
+  document.querySelectorAll('.tabbar button').forEach(x=>{x.classList.remove('aan');x.setAttribute('aria-pressed','false');}); b.classList.add('aan');b.setAttribute('aria-pressed','true');
   document.querySelectorAll('.tab').forEach(t=>t.classList.remove('aan')); $('#tab-'+b.dataset.tab).classList.add('aan');
   if(b.dataset.tab==='schrift') setTimeout(()=> huidigePagina(), 30);
   if(b.dataset.tab==='bord') setTimeout(()=> liveBord.resize(), 30);
 }));
 
+$('#tab-bram').insertAdjacentHTML('afterbegin','<button type="button" id="bereid" data-ds-actie="Leerhulp voorbereiden">Leerhulp voorbereiden</button>');
+$('#bereid').addEventListener('click',()=>$('#vraag').focus());
 const liveBord = new TekenBord($('#liveBord'), { readOnly:true, background:'#12110F' });
+new ResizeObserver(()=>liveBord.resize()).observe($('#liveBord'));
 function bordNietLeeg(){ $('#wacht').style.display = liveBord.leeg() ? 'flex' : 'none'; }
 get('/api/foundation/bord/'+CODE).then(d=>{ liveBord.setStrokes(d.strokes||[]); bordNietLeeg(); });
 
@@ -194,8 +123,8 @@ function vangHuidigeTekening(){ if(tekenbord && pages[huidig] && pages[huidig].t
 async function bewaar(){ vangHuidigeTekening(); try{ await api('/api/foundation/schrift/opslaan',{ pages }); $('#bewaard').textContent='opgeslagen'; }catch(e){ $('#bewaard').textContent='niet opgeslagen'; } }
 function tekenStrip(){
   const strip=$('#pgStrip');
-  strip.innerHTML = pages.map((p,i)=> '<div class="pg '+(i===huidig?'aan':'')+'" data-i="'+i+'">'+(p.type==='tekening'?'✎':p.type==='foto'?'◨':(i+1))+'</div>').join('')
-    + '<div class="pg add" data-add="tekst" title="Tekstblad">T</div><div class="pg add" data-add="tekening" title="Tekenblad">✎</div>';
+  strip.innerHTML = pages.map((p,i)=> '<button type="button" class="pg '+(i===huidig?'aan':'')+'" aria-label="Bladzijde '+(i+1)+'" aria-pressed="'+(i===huidig)+'" data-i="'+i+'">'+(p.type==='tekening'?'✎':p.type==='foto'?'◨':(i+1))+'</button>').join('')
+    + '<button type="button" class="pg add" data-add="tekst" title="Tekstblad">Tekstblad</button><button type="button" class="pg add" data-add="tekening" title="Tekenblad">Tekenblad</button>';
   strip.querySelectorAll('[data-i]').forEach(el=> el.addEventListener('click', ()=>{ vangHuidigeTekening(); huidig=Number(el.dataset.i); huidigePagina(); tekenStrip(); }));
   strip.querySelectorAll('[data-add]').forEach(el=> el.addEventListener('click', ()=>{ vangHuidigeTekening(); pages.push(el.dataset.add==='tekening'?{type:'tekening',titel:'',strokes:[]}:{type:'tekst',titel:'',inhoud:''}); huidig=pages.length-1; huidigePagina(); tekenStrip(); markDirty(); }));
 }
@@ -203,7 +132,7 @@ function huidigePagina(){
   const box=$('#paginabox'), p=pages[huidig]; tekenbord=null; $('#tekentools').hidden=true;
   if(!p){ box.innerHTML='<div class="mini">Nog geen bladzijde. Maak er een met T (typen) of ✎ (tekenen).</div>'; $('#pgTitel').value=''; return; }
   $('#pgTitel').value = p.titel||'';
-  if(p.type==='tekst'){ box.innerHTML='<textarea class="schrijf" id="schrijf" placeholder="Schrijf hier…"></textarea>'; const ta=$('#schrijf'); ta.value=p.inhoud||''; ta.addEventListener('input', ()=>{ p.inhoud=ta.value; markDirty(); }); }
+  if(p.type==='tekst'){ box.innerHTML='<textarea class="schrijf" id="schrijf" aria-label="Tekst van deze bladzijde" placeholder="Schrijf hier…"></textarea>'; const ta=$('#schrijf'); ta.value=p.inhoud||''; ta.addEventListener('input', ()=>{ p.inhoud=ta.value; markDirty(); }); }
   else if(p.type==='foto'){ box.innerHTML='<img alt="Foto in je schrift" src="'+(String(p.data).startsWith('data:image/')?p.data:'')+'" class="s-160h9bn">'; }
   else { box.innerHTML='<div class="tekencanvasbox"><canvas id="schrijfcanvas"></canvas></div>'; $('#tekentools').hidden=false;
     setTimeout(()=>{ tekenbord=new TekenBord($('#schrijfcanvas'), { background:'#12110F', kleur:'#111111', onStroke:()=>markDirty() }); tekenbord.kleur='#111111'; tekenbord.dikte=5; tekenbord.setStrokes(p.strokes||[]); },20); }
@@ -219,7 +148,7 @@ function toonOpgaven(){
   if(!opgaven.length){ box.innerHTML='<div class="mini">Nog geen opgaven. De begeleider zet ze hier klaar.</div>'; return; }
   box.innerHTML = opgaven.slice().reverse().map(o=>
     '<div class="kaart item" data-o="'+esc(o.id)+'"><h4>Opgave</h4><div>'+esc(o.tekst)+'</div>'+
-    (o.klaar?'<div class="klaar">✓ Ingeleverd</div>':'<button class="knop klein groen h-mt50" data-open="'+esc(o.id)+'">Maken & inleveren</button>')+
+    (o.klaar?'<div class="klaar">✓ Ingeleverd</div>':'<button class="knop klein groen " data-open="'+esc(o.id)+'">Maken & inleveren</button>')+
     '<div class="opgave-open" id="op-'+esc(o.id)+'" style="display:none;"><textarea class="veld" placeholder="Typ hier je antwoord…"></textarea><button class="knop klein" data-lever="'+esc(o.id)+'">Inleveren</button></div></div>'
   ).join('');
   box.querySelectorAll('[data-open]').forEach(b=> b.addEventListener('click', ()=>{ $('#op-'+b.dataset.open).style.display='block'; b.style.display='none'; }));
@@ -289,7 +218,7 @@ window.addEventListener('beforeunload', ()=>{ try{ vangHuidigeTekening(); naviga
 <script src="/shared/bediening.js" defer></script>
 <script src="/shared/randen.js" defer></script>
 <script src="/shared/volscherm.js" defer></script>
-<script src="/shared/levendekleur.js" defer></script>
+
 <script src="/shared/cookie.js" defer></script>
 <script src="/shared/metgezel.js" defer></script>
 <script src="/shared/sneltoets.js" defer></script>

@@ -1,244 +1,156 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>De Overheid</title>
 <link rel="icon" href="/icons/partners.svg">
-<link href="/fonts/fonts.css" rel="stylesheet">
-  <link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  :root{
-    --bg:var(--rtg-bg); --card:var(--rtg-card); --card2:var(--rtg-card2); --line:var(--rtg-line);
-    --txt:var(--rtg-txt); --muted:var(--rtg-muted); --soft:var(--rtg-soft);
-    --burgundy:#C23A5E; --gold:#A98F1C; --green:#4C9A75;
-  }
-  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:3rem;}
-  h1,h2,h3{font-family:'Bodoni Moda',serif;font-weight:500;letter-spacing:-.01em;}
-  a{color:inherit;}
-  header{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 86%,transparent));backdrop-filter:blur(8px);padding:1rem 1.1rem .7rem;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:.8rem;}
-  header .ey{font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));}
-  header h1{font-size:1.4rem;margin-top:.05rem;}
-  .terug{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:0;padding:.4rem .7rem;font:inherit;font-size:.8rem;cursor:pointer;}
-  main{padding:1.1rem;max-width:760px;margin:0 auto;}
-  /* het tabmenu van het loket houdt zijn eigen werking, maar draagt de stijl
-     van het deelmenu: een balk met een gouden streep onder het open deel.
-     De selectors staan bewust op body.rtg-stijl .tabs > .tab: de gedeelde
-     rtg-ui.css maakt van .tabs > button pilknoppen, en die regel weegt
-     zwaarder dan een kale .tab hier. */
-  body.rtg-stijl .tabs{display:flex;flex-wrap:wrap;gap:.15rem;margin:.6rem 0 1.1rem;
-    padding:0 0 .1rem;border-bottom:1px solid var(--line);}
-  body.rtg-stijl .tabs > .tab{white-space:nowrap;background:none;border:0;border-bottom:2px solid transparent;
-    border-radius:0;margin-bottom:-1px;padding:.55rem .8rem .6rem;font-family:'Inter',system-ui,sans-serif;
-    font-size:.72rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);cursor:pointer;}
-  body.rtg-stijl .tabs > .tab:hover{color:var(--txt);border-color:transparent;border-bottom-color:var(--line);}
-  body.rtg-stijl .tabs > .tab.aan{background:none;color:var(--txt);border-bottom-color:var(--gold);}
-  section.paneel{display:none;}
-  section.paneel.aan{display:block;}
-  .kaart{background:var(--card);border:1px solid var(--line);border-radius:0;padding:1rem;margin-bottom:.8rem;}
-  .lbl{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);margin:.6rem 0 .25rem;}
-  .veld{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:0;color:var(--txt);font:inherit;font-size:.9rem;padding:.55rem .7rem;}
-  textarea.veld{resize:vertical;min-height:3rem;}
-  .knop{background:var(--gold);color:#000;border:none;border-radius:0;padding:.6rem 1rem;font:inherit;font-weight:600;font-size:.9rem;cursor:pointer;}
-  .knop.stil{background:transparent;color:var(--txt);border:1px solid var(--line);font-weight:500;}
-  .chips{display:flex;gap:.4rem;flex-wrap:wrap;margin:.3rem 0;}
-  .chip{background:var(--bg);border:1px solid var(--line);border-radius:0;padding:.35rem .8rem;font-size:.8rem;color:var(--txt);cursor:pointer;}
-  .chip.aan{background:var(--gold);color:#000;border-color:var(--gold);}
-  .item{border:1px solid var(--line);border-radius:0;padding:.7rem .85rem;margin-bottom:.55rem;background:var(--card2);}
-  .item h4{font-family:'Bodoni Moda',serif;font-weight:500;font-size:1rem;}
-  .item .meta{font-size:.76rem;color:var(--soft);margin-top:.15rem;}
-  .item.onge{border-color:var(--gold);}
-  .status{display:inline-block;font-size:.72rem;padding:.12rem .5rem;border-radius:0;border:1px solid var(--line);color:var(--muted);margin-top:.3rem;text-transform:capitalize;}
-  .status.op{border-color:var(--rtg-leesgroen,var(--green));color:var(--rtg-leesgroen,var(--green));}
-  .status.af{border-color:var(--burgundy);color:var(--burgundy);}
-  .leeg{color:var(--muted);font-size:.88rem;padding:1rem 0;}
-  .rij{display:flex;gap:.5rem;flex-wrap:wrap;}
-  .rij .veld{flex:1;min-width:8rem;}
-  .bedrag{font-family:'Bodoni Moda',serif;font-size:1.5rem;font-variant-numeric:tabular-nums;}
-  .bedrag.terug{color:var(--rtg-leesgroen,var(--green));} .bedrag.bij{color:var(--burgundy);}
-  .stemopt{display:flex;justify-content:space-between;align-items:center;gap:.6rem;border:1px solid var(--line);border-radius:0;padding:.6rem .8rem;margin-bottom:.5rem;background:var(--card2);}
-  .balk{height:6px;border-radius:0;background:var(--gold);margin-top:.35rem;}
-  .melding{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);background:#000;border:1px solid var(--gold);color:var(--txt);padding:.55rem .9rem;border-radius:0;font-size:.82rem;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90%;z-index:30;}
-  .inlog{max-width:420px;margin:4rem auto;text-align:center;padding:0 1.2rem;}
-  .inlog a{color:var(--rtg-leesgoud,var(--gold));border-bottom:1px solid var(--gold);}
-  .bad{display:inline-block;min-width:1.1rem;text-align:center;background:var(--burgundy);color:#fff;border-radius:0;font-size:.68rem;padding:.02rem .35rem;margin-left:.3rem;}
 
-  /* Uit inline style-attributen gehaald door scripts/inlinestijl-omzet.js (TAKEN.md 4.51). Bewezen gelijk met
-     scripts/inlinestijl-proef.js: elk element, elke aangeraakte eigenschap,
-     berekend in een echte browser. Letterlijk wat er stond -- geen ontwerpbesluit. */
-  .i-1jknqz{color:var(--muted);font-size:.86rem;line-height:1.5;margin-top:0.25rem}
-  .i-tafq05{margin:1.25rem 0 0.5rem}
-  .i-187ie3{width:auto}
-  .i-m7nt44{margin-top:0.75rem;width:auto}
-</style>
-<link href="/shared/dagkleur.css" rel="stylesheet">
 <script src="/shared/seizoen.js" defer></script>
-<link href="/shared/ios.css" rel="stylesheet">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-12itpbj:not(#_#_#_){color:var(--rtg-leesgoud,var(--gold))}
-.s-14jo6ez:not(#_#_#_){font-family:'Bodoni Moda',serif}
-.s-15cz7sm:not(#_#_#_){margin-top:.7rem;border-top:1px solid var(--line);padding-top:.6rem}
-.s-167v99s:not(#_#_#_){font-variant-numeric:tabular-nums}
-.s-16gpxl2:not(#_#_#_){color:var(--muted);margin-top:0.5rem;line-height:1.6}
-.s-16pr4ok:not(#_#_#_){color:var(--muted);font-size:.86rem;line-height:1.5;margin:.3rem 0 .7rem}
-.s-1b85ey:not(#_#_#_){text-align:right;min-width:3rem}
-.s-1feywrf:not(#_#_#_){margin-top:1.25rem;color:var(--muted)}
-.s-1kai0r3:not(#_#_#_){padding:.25rem .7rem;font-size:.78rem;margin-top:.2rem}
-.s-1m3vfhu:not(#_#_#_){background:var(--goud,#C9A24B);color:#0C0C0B;border:none;border-radius:0;padding:.6rem 1rem;font:inherit;font-weight:600;cursor:pointer}
-.s-1wa1pbr:not(#_#_#_){margin-top:0.5rem;width:auto}
-.s-2im4no:not(#_#_#_){font-family:'Bodoni Moda',serif;font-size:2rem;letter-spacing:.15em}
-.s-783wjo:not(#_#_#_){padding:.2rem .6rem;font-size:.76rem}
-.s-axy1rr:not(#_#_#_){color:var(--muted);margin-top:.6rem;line-height:1.6}
-.s-b72gi3:not(#_#_#_){font-size:.86rem;color:var(--muted);margin-top:0.25rem;line-height:1.5}
-.s-jwt5vg:not(#_#_#_){flex:1;min-width:8rem}
-.s-ohjkjq:not(#_#_#_){font-size:.78rem}
-.s-rqfp3t:not(#_#_#_){color:var(--muted);font-size:.84rem;line-height:1.55;border-left:2px solid var(--goud,#C9A24B);padding:.2rem 0 .2rem .8rem;margin:.7rem 0 0}
-.s-tafq05:not(#_#_#_){margin:1.25rem 0 0.5rem}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
+
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js" defer></script>
+<script src="/apps/burgerrecht-edge.js" defer></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
-<header>
+<body class="ds-scherm ds-overheid ds-burgerrecht" data-ds-schermtype="taak" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-basis__spring" href="#main">Naar de inhoud</a>
+<header class="burgerrecht-kop">
   <a class="terug" href="/apps/app.html">← App</a>
   <div><div class="ey">MijnOverheid · het rijk</div><h1>De Overheid</h1></div>
 </header>
-<main id="main">
+<main id="main" tabindex="-1">
   <div class="tabs" id="tabs"></div>
 
   <section class="paneel" id="p-box">
+<nav class="burgerrecht-acties" aria-label="Voorbereiden"><button type="button" data-burgerrecht-doel="boxLijst" data-ds-actie="Berichten bekijken">Berichten bekijken</button></nav>
     <div class="kaart">
       <h3>Berichtenbox</h3>
-      <p class="i-1jknqz">Je officiële post van het rijk · Belastingdienst, Toeslagen, RDW, UWV/SVB. Tik een bericht aan om het te lezen.</p>
+      <p class="overheid-i-1jknqz">Je officiële post van het rijk · Belastingdienst, Toeslagen, RDW, UWV/SVB. Tik een bericht aan om het te lezen.</p>
     </div>
-    <div id="boxLijst"><div class="leeg">Laden…</div></div>
+    <div id="boxLijst" tabindex="-1"><div class="leeg">Laden…</div></div>
   </section>
 
   <section class="paneel" id="p-belasting">
+<nav class="burgerrecht-acties" aria-label="Voorbereiden"><button type="button" data-burgerrecht-doel="ibInkomen" data-ds-actie="Aangifte voorbereiden">Aangifte voorbereiden</button></nav>
     <div class="kaart">
       <h3>Aangifte inkomstenbelasting</h3>
       <div class="rij">
-        <div class="h-flex1"><div class="lbl">Bruto jaarinkomen (€)</div><input class="veld" id="ibInkomen" inputmode="numeric" placeholder="Bijv. 48000"></div>
-        <div class="h-flex1"><div class="lbl">Aftrekposten (€)</div><input class="veld" id="ibAftrek" inputmode="numeric" placeholder="0"></div>
+        <div class="burgerrecht-groei"><div class="lbl">Bruto jaarinkomen (€)</div><input class="veld" id="ibInkomen" aria-label="Bruto jaarinkomen in euro" inputmode="numeric" placeholder="Bijv. 48000"></div>
+        <div class="burgerrecht-groei"><div class="lbl">Aftrekposten (€)</div><input class="veld" id="ibAftrek" aria-label="Aftrekposten in euro" inputmode="numeric" placeholder="0"></div>
       </div>
       <div class="lbl">Al ingehouden loonheffing (€, optioneel)</div>
-      <input class="veld" id="ibIngehouden" inputmode="numeric" placeholder="Leeg = schatting">
-      <div class="s-15cz7sm">
-        <div class="lbl s-12itpbj">Laat Rahul het invullen</div>
-        <textarea class="veld" id="ibAi" maxlength="300" placeholder="Bijv. ik verdien 48.000 bruto en had 3.200 aan hypotheekrente"></textarea>
-        <button class="knop stil s-1wa1pbr" id="ibAiGo">Rahul vult de velden in</button>
+      <input class="veld" id="ibIngehouden" aria-label="Ingehouden loonheffing in euro" inputmode="numeric" placeholder="Leeg = schatting">
+      <div class="overheid-s-15cz7sm">
+        <div class="lbl overheid-s-12itpbj">Laat Rahul het invullen</div>
+        <textarea class="veld" id="ibAi" aria-label="Aangifte toelichten aan Rahul" maxlength="300" placeholder="Bijv. ik verdien 48.000 bruto en had 3.200 aan hypotheekrente"></textarea>
+        <button class="knop stil overheid-s-1wa1pbr" id="ibAiGo">Rahul vult de velden in</button>
       </div>
-      <div class="h-mt80" id="ibUit"></div>
-      <div class="rij h-mt80">
-        <button class="i-187ie3 knop stil" id="ibBereken">Bereken</button>
-        <button class="i-187ie3 knop" id="ibGo">Aangifte indienen</button>
+      <div class="burgerrecht-ruimte-80" id="ibUit"></div>
+      <div class="rij burgerrecht-ruimte-80">
+        <button class="overheid-i-187ie3 knop stil" id="ibBereken">Bereken</button>
+        <button class="overheid-i-187ie3 knop" id="ibGo">Aangifte indienen</button>
       </div>
     </div>
-    <h3 class="i-tafq05">Mijn aanslagen</h3>
+    <h3 class="overheid-i-tafq05">Mijn aanslagen</h3>
     <div id="ibMijn"><div class="leeg">Nog geen aanslagen.</div></div>
-    <div class="kaart h-mt100">
+    <div class="kaart burgerrecht-ruimte-100">
       <h3>Toeslag aanvragen</h3>
       <div class="lbl">Welke toeslag?</div>
       <div class="chips" id="tsSoorten"></div>
       <div class="lbl">Jaarinkomen (€)</div>
-      <input class="veld" id="tsInkomen" inputmode="numeric" placeholder="Bijv. 22000">
-      <button class="knop h-mt80" id="tsGo">Toeslag aanvragen</button>
+      <input class="veld" id="tsInkomen" aria-label="Jaarinkomen voor toeslag in euro" inputmode="numeric" placeholder="Bijv. 22000">
+      <button class="knop burgerrecht-ruimte-80" id="tsGo">Toeslag aanvragen</button>
     </div>
     <div id="tsMijn"></div>
   </section>
 
   <section class="paneel" id="p-rdw">
+<nav class="burgerrecht-acties" aria-label="Voorbereiden"><button type="button" data-burgerrecht-doel="chkKenteken" data-ds-actie="Kenteken controleren voorbereiden">Kenteken controleren voorbereiden</button></nav>
     <div class="kaart">
       <h3>Rijbewijs</h3>
-      <div id="rbInfo" class="meta h-mt30">Laden…</div>
-      <button class="i-m7nt44 knop stil" id="rbVerleng">Rijbewijs verlengen</button>
+      <div id="rbInfo" class="meta burgerrecht-ruimte-30">Laden…</div>
+      <button class="overheid-i-m7nt44 knop stil" id="rbVerleng">Rijbewijs verlengen</button>
     </div>
     <div class="kaart">
       <h3>Voertuig registreren (RDW)</h3>
       <div class="rij">
-        <div class="h-flex1"><div class="lbl">Kenteken</div><input class="veld" id="vtKenteken" maxlength="12" placeholder="Bijv. 12-ABC-3"></div>
-        <div class="h-flex1"><div class="lbl">Merk</div><input class="veld" id="vtMerk" maxlength="40" placeholder="Bijv. Land Rover"></div>
+        <div class="burgerrecht-groei"><div class="lbl">Kenteken</div><input class="veld" id="vtKenteken" aria-label="Kenteken voor registratie" maxlength="12" placeholder="Bijv. 12-ABC-3"></div>
+        <div class="burgerrecht-groei"><div class="lbl">Merk</div><input class="veld" id="vtMerk" aria-label="Merk voertuig" maxlength="40" placeholder="Bijv. Land Rover"></div>
       </div>
-      <button class="knop h-mt80" id="vtGo">Op mijn naam zetten</button>
+      <button class="knop burgerrecht-ruimte-80" id="vtGo">Op mijn naam zetten</button>
     </div>
-    <h3 class="i-tafq05">Mijn voertuigen</h3>
+    <h3 class="overheid-i-tafq05">Mijn voertuigen</h3>
     <div id="vtMijn"><div class="leeg">Nog geen voertuigen.</div></div>
-    <div class="kaart h-mt100">
+    <div class="kaart burgerrecht-ruimte-100">
       <h3>Kenteken controleren</h3>
-      <p class="i-1jknqz">Check bij de RDW of een kenteken bekend is en of de APK geldig is · handig vóór je een auto huurt of instapt.</p>
-      <div class="rij h-mt50"><input class="veld s-jwt5vg" id="chkKenteken" maxlength="12" placeholder="Kenteken"><button class="i-187ie3 knop stil" id="chkGo">Controleer</button></div>
-      <div class="h-mt60" id="chkUit"></div>
+      <p class="overheid-i-1jknqz">Check bij de RDW of een kenteken bekend is en of de APK geldig is · handig vóór je een auto huurt of instapt.</p>
+      <div class="rij burgerrecht-ruimte-50"><input class="veld overheid-s-jwt5vg" id="chkKenteken" aria-label="Kenteken om te controleren" maxlength="12" placeholder="Kenteken"><button class="overheid-i-187ie3 knop stil" id="chkGo">Controleer</button></div>
+      <div class="burgerrecht-ruimte-60" id="chkUit"></div>
     </div>
   </section>
 
   <section class="paneel" id="p-kvk">
+<nav class="burgerrecht-acties" aria-label="Voorbereiden"><button type="button" data-burgerrecht-doel="kvNaam" data-ds-actie="Inschrijving voorbereiden">Inschrijving voorbereiden</button></nav>
     <div class="kaart">
       <h3>Handelsregister (KVK)</h3>
-      <p class="i-1jknqz">Start je eigen zaak: schrijf je in en krijg een KVK-nummer en uittreksel.</p>
+      <p class="overheid-i-1jknqz">Start je eigen zaak: schrijf je in en krijg een KVK-nummer en uittreksel.</p>
       <div class="lbl">Bedrijfsnaam</div>
-      <input class="veld" id="kvNaam" maxlength="120" placeholder="Bijv. Casa del Sol">
+      <input class="veld" id="kvNaam" aria-label="Bedrijfsnaam" maxlength="120" placeholder="Bijv. Casa del Sol">
       <div class="lbl">Rechtsvorm</div>
       <div class="chips" id="kvVormen"></div>
       <div class="lbl">SBI-code (optioneel)</div>
-      <input class="veld" id="kvSbi" maxlength="8" placeholder="Bijv. 5610">
-      <button class="knop h-mt80" id="kvGo">Inschrijven</button>
+      <input class="veld" id="kvSbi" aria-label="SBI-code" maxlength="8" placeholder="Bijv. 5610">
+      <button class="knop burgerrecht-ruimte-80" id="kvGo">Inschrijven</button>
     </div>
-    <h3 class="i-tafq05">Mijn inschrijvingen</h3>
+    <h3 class="overheid-i-tafq05">Mijn inschrijvingen</h3>
     <div id="kvMijn"><div class="leeg">Nog geen inschrijving.</div></div>
   </section>
 
   <section class="paneel" id="p-sociaal">
+<nav class="burgerrecht-acties" aria-label="Voorbereiden"><button type="button" data-burgerrecht-doel="szToe" data-ds-actie="Aanvraag voorbereiden">Aanvraag voorbereiden</button></nav>
     <div class="kaart">
       <h3>Sociale zekerheid (UWV/SVB)</h3>
       <div class="lbl">Regeling</div>
       <div class="chips" id="szSoorten"></div>
       <div class="lbl">Toelichting (optioneel)</div>
-      <textarea class="veld" id="szToe" maxlength="400" placeholder="Vertel kort je situatie"></textarea>
-      <button class="knop h-mt80" id="szGo">Aanvraag indienen</button>
+      <textarea class="veld" id="szToe" aria-label="Toelichting aanvraag" maxlength="400" placeholder="Vertel kort je situatie"></textarea>
+      <button class="knop burgerrecht-ruimte-80" id="szGo">Aanvraag indienen</button>
     </div>
     <div id="szMijn"></div>
     <div class="kaart">
       <h3>Bezwaar maken</h3>
       <div class="lbl">Waartegen?</div>
-      <input class="veld" id="bzTegen" maxlength="120" placeholder="Bijv. Aanslag IB 2026">
+      <input class="veld" id="bzTegen" aria-label="Waartegen maakt u bezwaar" maxlength="120" placeholder="Bijv. Aanslag IB 2026">
       <div class="lbl">Reden</div>
-      <textarea class="veld" id="bzReden" maxlength="800" placeholder="Waarom ben je het er niet mee eens?"></textarea>
-      <button class="i-m7nt44 knop stil" id="bzGo">Bezwaar indienen</button>
+      <textarea class="veld" id="bzReden" aria-label="Reden bezwaar" maxlength="800" placeholder="Waarom ben je het er niet mee eens?"></textarea>
+      <button class="overheid-i-m7nt44 knop stil" id="bzGo">Bezwaar indienen</button>
     </div>
     <div id="bzMijn"></div>
   </section>
 
   <section class="paneel" id="p-prov">
+<nav class="burgerrecht-acties" aria-label="Voorbereiden"><button type="button" data-burgerrecht-doel="sbProject" data-ds-actie="Subsidie voorbereiden">Subsidie voorbereiden</button></nav>
     <div class="kaart">
       <h3>Provinciale subsidie</h3>
-      <p class="i-1jknqz">De provincie draagt bij aan verduurzaming, natuur, cultuur en innovatie. Vraag een bijdrage aan.</p>
+      <p class="overheid-i-1jknqz">De provincie draagt bij aan verduurzaming, natuur, cultuur en innovatie. Vraag een bijdrage aan.</p>
       <div class="lbl">Regeling</div>
       <div class="chips" id="sbRegelingen"></div>
       <div class="lbl">Project</div>
-      <textarea class="veld" id="sbProject" maxlength="300" placeholder="Wat wil je doen?"></textarea>
+      <textarea class="veld" id="sbProject" aria-label="Projectbeschrijving" maxlength="300" placeholder="Wat wil je doen?"></textarea>
       <div class="lbl">Gevraagd bedrag (€)</div>
-      <input class="veld" id="sbBedrag" inputmode="numeric" placeholder="Bijv. 3000">
-      <button class="knop h-mt80" id="sbGo">Subsidie aanvragen</button>
+      <input class="veld" id="sbBedrag" aria-label="Gevraagd subsidiebedrag in euro" inputmode="numeric" placeholder="Bijv. 3000">
+      <button class="knop burgerrecht-ruimte-80" id="sbGo">Subsidie aanvragen</button>
     </div>
     <div id="sbMijn"></div>
   </section>
 
   <section class="paneel" id="p-water">
+<nav class="burgerrecht-acties" aria-label="Voorbereiden"><button type="button" data-burgerrecht-doel="wmTekst" data-ds-actie="Watermelding voorbereiden">Watermelding voorbereiden</button></nav>
     <div class="kaart">
       <h3>Waterschapsbelasting</h3>
       <div id="wbMijn"><div class="leeg">Laden…</div></div>
@@ -248,18 +160,19 @@
       <div class="lbl">Soort</div>
       <div class="chips" id="wmSoorten"></div>
       <div class="lbl">Wat is er aan de hand?</div>
-      <textarea class="veld" id="wmTekst" maxlength="500" placeholder="Bijv. ondergelopen tunnel na de bui"></textarea>
+      <textarea class="veld" id="wmTekst" aria-label="Toelichting watermelding" maxlength="500" placeholder="Bijv. ondergelopen tunnel na de bui"></textarea>
       <div class="lbl">Locatie (optioneel)</div>
-      <input class="veld" id="wmLoc" maxlength="120" placeholder="Straat of plek">
-      <button class="knop h-mt80" id="wmGo">Melding versturen</button>
+      <input class="veld" id="wmLoc" aria-label="Locatie watermelding" maxlength="120" placeholder="Straat of plek">
+      <button class="knop burgerrecht-ruimte-80" id="wmGo">Melding versturen</button>
     </div>
     <div id="wmMijn"></div>
   </section>
 
   <section class="paneel" id="p-stem">
+<nav class="burgerrecht-acties" aria-label="Voorbereiden"><button type="button" data-burgerrecht-doel="bekLijst" data-ds-actie="Bekendmakingen bekijken">Bekendmakingen bekijken</button></nav>
     <div class="kaart" id="stemKaart"><div class="leeg">Laden…</div></div>
-    <h3 class="i-tafq05">Bekendmakingen</h3>
-    <div id="bekLijst"><div class="leeg">Laden…</div></div>
+    <h3 class="overheid-i-tafq05">Bekendmakingen</h3>
+    <div id="bekLijst" tabindex="-1"><div class="leeg">Laden…</div></div>
   </section>
 </main>
 
@@ -271,7 +184,7 @@
 const $ = s => document.querySelector(s);
 const esc = t => String(t==null?'':t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let TOKEN = null; try { TOKEN = localStorage.getItem('rtg_member_token'); } catch (e) {}
-function meld(t){ const m = $('#melding'); m.textContent = t; m.style.opacity = '1'; clearTimeout(m._t); m._t = setTimeout(() => m.style.opacity = '0', 3000); }
+function meld(t){ const m = $('#melding'); m.textContent = t; m.classList.add('zichtbaar'); clearTimeout(m._t); m._t = setTimeout(() => m.classList.remove('zichtbaar'), 3000); }
 const api = (pad, body) => fetch(pad, {
   method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + TOKEN },
   body: JSON.stringify(body || {})
@@ -281,41 +194,62 @@ if (!TOKEN) {
   // Inloggen met RTG iD: de dienst toont een koppelcode; het lid bevestigt
   // in de eigen app (die ziet daar de dienstnaam en de gevraagde gegevens).
   // Phishing-bestendig: de code leeft twee minuten en werkt maar een keer.
-  $('#main').innerHTML = '<div class="inlog"><h2 class="s-14jo6ez">Inloggen met RTG iD</h2>'+
-    '<p class="s-axy1rr">Geen wachtwoord, geen sms. MijnOverheid vraagt alleen uw codenaam en een bewijs 18-plus; meer krijgt het loket niet.</p>'+
-    '<p class="h-mt100"><button id="idStart" class="s-1m3vfhu">Toon koppelcode</button></p>'+
-    '<div id="idFlow" style="display:none;margin-top:1rem;">'+
-      '<div class="s-2im4no" id="idCode"></div>'+
-      '<p class="s-16gpxl2">Open <b>RTG iD</b> in de leden-app en voer deze code in; u ziet daar dat <b>MijnOverheid</b> de aanvrager is. De code leeft twee minuten.</p>'+
-      '<p class="h-mt60" id="idStand">Wacht op bevestiging…</p></div>'+
-    '<div id="idKlaar" style="display:none;margin-top:1.25rem;"></div>'+
-    '<p class="s-1feywrf">Of <a href="/apps/app.html">log in via de leden-app</a>.</p></div>';
+  $('#main').innerHTML = '<div class="inlog"><h2 class="overheid-s-14jo6ez">Inloggen met RTG iD</h2>'+
+    '<p class="overheid-s-axy1rr">Geen wachtwoord, geen sms. MijnOverheid vraagt alleen uw codenaam en een bewijs 18-plus; meer krijgt het loket niet.</p>'+
+    '<p class="burgerrecht-ruimte-100"><button id="idStart" class="overheid-s-1m3vfhu">Toon koppelcode</button></p>'+
+    '<div id="idFlow" class="burgerrecht-ruimte-100" hidden>'+
+      '<div class="overheid-s-2im4no" id="idCode"></div>'+
+      '<p class="overheid-s-16gpxl2">Open <b>RTG iD</b> in de leden-app en voer deze code in; u ziet daar dat <b>MijnOverheid</b> de aanvrager is. De code leeft twee minuten.</p>'+
+      '<p class="burgerrecht-ruimte-60" id="idStand">Wacht op bevestiging…</p></div>'+
+    '<div id="idKlaar" class="burgerrecht-ruimte-100" hidden></div>'+
+    '<p class="overheid-s-1feywrf">Of <a href="/apps/app.html">log in via de leden-app</a>.</p></div>';
   const idApi = (pad, body) => fetch('/api/rtgid/' + pad, { method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body || {}) }).then(r => r.json());
-  let idPoll = null;
+  let idPoll = null, idBezig = false, idGeneratie = 0;
+  window.addEventListener('pagehide', () => { idGeneratie++; clearInterval(idPoll); });
   bind('#idStart', 'click', async () => {
-    const s = await idApi('start', { dienst: 'MijnOverheid', attributen: ['codenaam', '18plus'] });
+    if (idBezig) return; idBezig = true; const generatie = ++idGeneratie; $('#idStart').disabled = true;
+    clearInterval(idPoll);
+    $('#idFlow').hidden = true; $('#idKlaar').hidden = true; $('#idCode').textContent = '';
+    try {
+    const s = await idApi('start', { dienst: 'MijnOverheid', attributen: ['codenaam', '18plus'], idem: crypto.randomUUID() });
+    if (generatie !== idGeneratie) return;
     if (s.error) return meld(s.error);
-    $('#idFlow').style.display = ''; $('#idKlaar').style.display = 'none';
+    if (!s.code || !s.koppelId) throw new Error('Onbekende uitgifte');
+    $('#idFlow').hidden = false; $('#idKlaar').hidden = true;
     $('#idCode').textContent = s.code; $('#idStand').textContent = 'Wacht op bevestiging…';
     clearInterval(idPoll);
+    let pollBezig = false;
     idPoll = setInterval(async () => {
+      if (pollBezig) return; pollBezig = true;
+      try {
       const st = await idApi('status', { koppelId: s.koppelId });
+      if (generatie !== idGeneratie) return;
+      if (st.error || !st.stand || (st.stand === 'bevestigd' && !st.idToken)) throw new Error('Onbekende status');
       if (st.stand === 'wacht') return;
       clearInterval(idPoll);
       if (st.stand === 'bevestigd' && st.idToken) {
         const wie = await idApi('wie', { idToken: st.idToken });
-        const a = wie.attributen || {};
-        $('#idFlow').style.display = 'none';
-        $('#idKlaar').style.display = '';
+        if (generatie !== idGeneratie) return;
+        if (wie.error || !wie.attributen) throw new Error('Onbekende identiteit');
+        const a = wie.attributen;
+        $('#idFlow').hidden = true;
+        $('#idKlaar').hidden = false;
         $('#idKlaar').innerHTML = '<p><b>Ingelogd met RTG iD</b>'+(wie.namens?' (via gemachtigde '+esc(wie.namens)+')':'')+'</p>'+
-          '<p class="s-16gpxl2">Gedeeld met dit loket: codenaam <b>'+esc(a.codenaam||'')+'</b> en bewijs 18-plus: <b>'+(a['18plus']===true?'ja':a['18plus']===false?'nee':'onbekend')+'</b>. Uw geboortedatum en naam zijn niet gedeeld; dit staat in uw inzagelog.</p>'+
-          '<p class="h-mt80"><a href="/apps/app.html">Open het loket via de leden-app →</a></p>';
+          '<p class="overheid-s-16gpxl2">Gedeeld met dit loket: codenaam <b>'+esc(a.codenaam||'')+'</b> en bewijs 18-plus: <b>'+(a['18plus']===true?'ja':a['18plus']===false?'nee':'onbekend')+'</b>. Uw geboortedatum en naam zijn niet gedeeld; dit staat in uw inzagelog.</p>'+
+          '<p class="burgerrecht-ruimte-80"><a href="/apps/app.html">Open het loket via de leden-app →</a></p>';
       } else {
         $('#idStand').textContent = st.stand === 'geweigerd' ? 'U heeft de inlog geweigerd; er is niets gedeeld.'
           : 'De code is verlopen; vraag een nieuwe.';
       }
+      } catch(e) {
+        if (generatie !== idGeneratie) return;
+        clearInterval(idPoll);
+        $('#idStand').textContent = 'De bevestiging kan niet worden gecontroleerd. Er wordt geen toegang verleend.';
+      } finally { pollBezig = false; }
     }, 1500);
+    } catch(e) { meld('De koppelcode is niet bevestigd. Er wordt niet automatisch opnieuw aangevraagd.'); }
+    finally { idBezig = false; $('#idStart').disabled = false; }
   });
 }
 
@@ -325,6 +259,21 @@ if (!TOKEN) {
    velden zelf. */
 const UITVOER = {};
 if (window.RTGUitvoer) RTGUitvoer.bron(function(){ return UITVOER[document.body.dataset.tab] || null; });
+const LEZINGEN = {};
+async function leesLijst(pad, sleutel, host, uitvoer){
+  const generatie = (LEZINGEN[host] || 0) + 1; LEZINGEN[host] = generatie;
+  try {
+    const d = await api(pad);
+    if (LEZINGEN[host] !== generatie) return null;
+    if (!d || !Array.isArray(d[sleutel])) throw new Error('Onleesbare lijst');
+    return d;
+  } catch(e) {
+    if (LEZINGEN[host] !== generatie) return null;
+    if (uitvoer) delete UITVOER[uitvoer];
+    $(host).textContent = 'De actuele gegevens kunnen niet worden gecontroleerd. Er wordt niets opnieuw uitgevoerd.';
+    return null;
+  }
+}
 const jaNee = v => v ? 'ja' : 'nee';
 
 const TABS =[['box','Berichtenbox'],['belasting','Belasting'],['rdw','RDW'],['kvk','Onderneming'],['sociaal','Sociaal'],['prov','Provincie'],['water','Waterschap'],['stem','Stemmen']];
@@ -341,7 +290,9 @@ function chips(host, map, huidig, set){
 }
 function toon(t){
   document.body.dataset.tab = t;
-  $('#tabs').querySelectorAll('.tab').forEach(b => b.classList.toggle('aan', b.dataset.t === t));
+  $('#tabs').querySelectorAll('.tab').forEach(b => { b.classList.toggle('aan', b.dataset.t === t); b.setAttribute('aria-pressed', String(b.dataset.t === t)); });
+  const actief = $('#tabs').querySelector('[data-t="'+t+'"]');
+  if(actief) actief.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
   TABS.forEach(([x]) => $('#p-'+x).classList.toggle('aan', x === t));
   if (t === 'box') laadBox();
   if (t === 'belasting') { laadAanslagen(); laadToeslagen(); }
@@ -355,7 +306,7 @@ function toon(t){
 async function start(){
   // niet aangesloten: dan geen loket dat niets verwerkt, maar de weg naar de instantie zelf
   try { const d = await api('/api/overheid/berichten'); if (d.aangesloten === false) return wegwijzer(d.instanties); } catch(e){}
-  $('#tabs').innerHTML = TABS.map(([t,l]) => '<button class="tab" data-t="'+t+'">'+esc(l)+'</button>').join('');
+  $('#tabs').innerHTML = TABS.map(([t,l]) => '<button class="tab" data-ds-actie="'+esc(l)+'" aria-pressed="false" data-t="'+t+'">'+esc(l)+'</button>').join('');
   $('#tabs').querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => toon(b.dataset.t)));
   chips('#tsSoorten', TOESLAGEN, () => tsSoort, k => tsSoort = k);
   chips('#kvVormen', VORMEN, () => kvVorm, k => kvVorm = k);
@@ -377,13 +328,13 @@ async function vernieuwBadge(){
 
 // Berichtenbox
 async function laadBox(){
-  let d; try { d = await api('/api/overheid/berichten'); } catch(e){ return; }
-  const l = d.berichten || [];
+  const d = await leesLijst('/api/overheid/berichten', 'berichten', '#boxLijst', 'box'); if (!d) return;
+  const l = d.berichten;
   UITVOER.box = { naam: 'berichtenbox', kolommen: ['titel','van','gelezen'],
     rijen: l.map(b => [b.titel || '', b.van || '', jaNee(b.gelezen)]) };
   $('#boxLijst').innerHTML = l.length ? l.map(b =>
     '<div class="item'+(b.gelezen?'':' onge')+'" data-id="'+esc(b.id)+'"><h4>'+esc(b.titel)+'</h4><div class="meta">'+esc(b.van)+'</div>'+
-    '<div class="s-b72gi3">'+esc(b.tekst)+'</div></div>').join('') : '<div class="leeg">Nog geen berichten.</div>';
+    '<div class="overheid-s-b72gi3">'+esc(b.tekst)+'</div></div>').join('') : '<div class="leeg">Nog geen berichten.</div>';
   $('#boxLijst').querySelectorAll('.item.onge').forEach(el => el.addEventListener('click', async () => {
     try { await api('/api/overheid/bericht/gelezen', { id: el.dataset.id }); el.classList.remove('onge'); vernieuwBadge(); } catch(e){}
   }));
@@ -440,14 +391,14 @@ bind('#ibGo', 'click', async () => {
   } catch(e){ meld(e.message); }
 });
 async function laadAanslagen(){
-  let d; try { d = await api('/api/overheid/aanslagen/mijn'); } catch(e){ return; }
-  const l = d.aanslagen || [];
+  const d = await leesLijst('/api/overheid/aanslagen/mijn', 'aanslagen', '#ibMijn', 'belasting'); if (!d) return;
+  const l = d.aanslagen;
   UITVOER.belasting = { naam: 'aanslagen', kolommen: ['jaar','inkomen','saldo','betaald'],
     rijen: l.map(a => [a.jaar, a.inkomen, a.saldo, jaNee(a.betaald)]) };
   $('#ibMijn').innerHTML = l.length ? l.map(a => '<div class="item"><h4>Aanslag IB '+esc(a.jaar)+'</h4>'+
     '<div class="meta">'+(a.saldo<0?'Teruggaaf € '+Math.abs(a.saldo):a.saldo>0?'Te betalen € '+a.saldo:'Nul')+' · inkomen € '+esc(a.inkomen)+'</div>'+
     '<span class="status '+(a.betaald?'op':'')+'">'+(a.saldo>0?(a.betaald?'betaald':'openstaand'):'niets te betalen')+'</span>'+
-    ((a.saldo>0 && !a.betaald)?' <button class="knop stil s-783wjo" data-bet="'+esc(a.ref)+'">Betalen</button>':'')+'</div>').join('') : '<div class="leeg">Nog geen aanslagen.</div>';
+    ((a.saldo>0 && !a.betaald)?' <button class="knop stil overheid-s-783wjo" data-bet="'+esc(a.ref)+'">Betalen</button>':'')+'</div>').join('') : '<div class="leeg">Nog geen aanslagen.</div>';
   $('#ibMijn').querySelectorAll('button[data-bet]').forEach(b => b.addEventListener('click', async () => {
     if (!confirm('Deze aanslag nu betalen?')) return;
     try { await api('/api/overheid/aanslag/betaal', { ref: b.dataset.bet }); meld('Betaald. Bedankt.'); laadAanslagen(); vernieuwBadge(); } catch(e){ meld(e.message); }
@@ -459,9 +410,9 @@ bind('#tsGo', 'click', async () => {
   } catch(e){ meld(e.message); }
 });
 async function laadToeslagen(){
-  let d; try { d = await api('/api/overheid/toeslagen/mijn'); } catch(e){ return; }
-  const l = d.toeslagen || [];
-  $('#tsMijn').innerHTML = l.length ? '<h3 class="s-tafq05">Mijn toeslagen</h3>'+l.map(t =>
+  const d = await leesLijst('/api/overheid/toeslagen/mijn', 'toeslagen', '#tsMijn', ''); if (!d) return;
+  const l = d.toeslagen;
+  $('#tsMijn').innerHTML = l.length ? '<h3 class="overheid-s-tafq05">Mijn toeslagen</h3>'+l.map(t =>
     '<div class="item"><h4>'+esc(t.soortLabel)+'</h4><div class="meta">€ '+esc(t.maandbedrag)+' per maand</div>'+
     '<span class="status '+(t.status==='toegekend'?'op':t.status==='afgewezen'?'af':'')+'">'+esc(t.status)+'</span></div>').join('') : '';
 }
@@ -484,12 +435,12 @@ bind('#vtGo', 'click', async () => {
   } catch(e){ meld(e.message); }
 });
 async function laadVoertuigen(){
-  let d; try { d = await api('/api/overheid/voertuigen'); } catch(e){ return; }
-  const l = d.voertuigen || [];
+  const d = await leesLijst('/api/overheid/voertuigen', 'voertuigen', '#vtMijn', 'rdw'); if (!d) return;
+  const l = d.voertuigen;
   UITVOER.rdw = { naam: 'voertuigen', kolommen: ['kenteken','merk','bouwjaar','apk_tot','geschorst'],
     rijen: l.map(v => [v.kenteken || '', v.merk || '', v.bouwjaar, v.apkTot || '', jaNee(v.geschorst)]) };
   $('#vtMijn').innerHTML = l.length ? l.map(v => '<div class="item"><h4>'+esc(v.kenteken)+'</h4><div class="meta">'+esc(v.merk)+' · bouwjaar '+esc(v.bouwjaar)+' · APK tot '+esc(v.apkTot)+'</div>'+
-    '<span class="status'+(v.geschorst?' af':'')+'">'+(v.geschorst?'geschorst':'actief')+'</span> <button class="knop stil s-783wjo" data-sch="'+esc(v.id)+'" data-nu="'+(v.geschorst?'0':'1')+'">'+(v.geschorst?'Schorsing opheffen':'Schorsen')+'</button></div>').join('') : '<div class="leeg">Nog geen voertuigen.</div>';
+    '<span class="status'+(v.geschorst?' af':'')+'">'+(v.geschorst?'geschorst':'actief')+'</span> <button class="knop stil overheid-s-783wjo" data-sch="'+esc(v.id)+'" data-nu="'+(v.geschorst?'0':'1')+'">'+(v.geschorst?'Schorsing opheffen':'Schorsen')+'</button></div>').join('') : '<div class="leeg">Nog geen voertuigen.</div>';
   $('#vtMijn').querySelectorAll('button[data-sch]').forEach(b => b.addEventListener('click', async () => {
     try { await api('/api/overheid/voertuig/schors', { id: b.dataset.sch, schors: b.dataset.nu === '1' }); laadVoertuigen(); } catch(e){ meld(e.message); }
   }));
@@ -512,8 +463,8 @@ bind('#kvGo', 'click', async () => {
   } catch(e){ meld(e.message); }
 });
 async function laadKvk(){
-  let d; try { d = await api('/api/overheid/kvk/mijn'); } catch(e){ return; }
-  const l = d.inschrijvingen || [];
+  const d = await leesLijst('/api/overheid/kvk/mijn', 'inschrijvingen', '#kvMijn', 'kvk'); if (!d) return;
+  const l = d.inschrijvingen;
   UITVOER.kvk = { naam: 'handelsregister', kolommen: ['naam','kvknummer','rechtsvorm','sbi','vestiging'],
     rijen: l.map(k => [k.naam || '', k.kvkNummer || '', k.rechtsvormLabel || '', k.sbi || '', k.vestiging || '']) };
   $('#kvMijn').innerHTML = l.length ? l.map(k => '<div class="item"><h4>'+esc(k.naam)+'</h4><div class="meta">KVK '+esc(k.kvkNummer)+' · '+esc(k.rechtsvormLabel)+' · SBI '+esc(k.sbi)+' · '+esc(k.vestiging)+'</div></div>').join('') : '<div class="leeg">Nog geen inschrijving.</div>';
@@ -526,11 +477,11 @@ bind('#szGo', 'click', async () => {
   } catch(e){ meld(e.message); }
 });
 async function laadUitkeringen(){
-  let d; try { d = await api('/api/overheid/uitkeringen/mijn'); } catch(e){ return; }
-  const l = d.uitkeringen || [];
+  const d = await leesLijst('/api/overheid/uitkeringen/mijn', 'uitkeringen', '#szMijn', 'sociaal'); if (!d) return;
+  const l = d.uitkeringen;
   UITVOER.sociaal = { naam: 'uitkeringen', kolommen: ['soort','status'],
     rijen: l.map(u => [u.soortLabel || '', u.status || '']) };
-  $('#szMijn').innerHTML = l.length ? '<h3 class="s-tafq05">Mijn aanvragen</h3>'+l.map(u =>
+  $('#szMijn').innerHTML = l.length ? '<h3 class="overheid-s-tafq05">Mijn aanvragen</h3>'+l.map(u =>
     '<div class="item"><h4>'+esc(u.soortLabel)+'</h4><span class="status '+(u.status==='toegekend'?'op':u.status==='afgewezen'?'af':'')+'">'+esc(u.status)+'</span></div>').join('') : '';
 }
 bind('#bzGo', 'click', async () => {
@@ -540,9 +491,9 @@ bind('#bzGo', 'click', async () => {
   } catch(e){ meld(e.message); }
 });
 async function laadBezwaren(){
-  let d; try { d = await api('/api/overheid/bezwaren/mijn'); } catch(e){ return; }
-  const l = d.bezwaren || [];
-  $('#bzMijn').innerHTML = l.length ? '<h3 class="s-tafq05">Mijn bezwaren</h3>'+l.map(b =>
+  const d = await leesLijst('/api/overheid/bezwaren/mijn', 'bezwaren', '#bzMijn', ''); if (!d) return;
+  const l = d.bezwaren;
+  $('#bzMijn').innerHTML = l.length ? '<h3 class="overheid-s-tafq05">Mijn bezwaren</h3>'+l.map(b =>
     '<div class="item"><h4>'+esc(b.tegen)+'</h4><span class="status '+(b.status==='gegrond'?'op':b.status==='ongegrond'?'af':'')+'">'+esc(b.status)+'</span></div>').join('') : '';
 }
 
@@ -554,24 +505,24 @@ bind('#sbGo', 'click', async () => {
   } catch(e){ meld(e.message); }
 });
 async function laadSubsidies(){
-  let d; try { d = await api('/api/overheid/subsidies/mijn'); } catch(e){ return; }
-  const l = d.subsidies || [];
+  const d = await leesLijst('/api/overheid/subsidies/mijn', 'subsidies', '#sbMijn', 'prov'); if (!d) return;
+  const l = d.subsidies;
   UITVOER.prov = { naam: 'subsidies', kolommen: ['regeling','project','gevraagd','toegekend','status'],
     rijen: l.map(x => [x.regelingLabel || '', x.project || '', x.gevraagd, x.toegekend || '', x.status || '']) };
-  $('#sbMijn').innerHTML = l.length ? '<h3 class="s-tafq05">Mijn aanvragen</h3>'+l.map(s =>
+  $('#sbMijn').innerHTML = l.length ? '<h3 class="overheid-s-tafq05">Mijn aanvragen</h3>'+l.map(s =>
     '<div class="item"><h4>'+esc(s.regelingLabel)+'</h4><div class="meta">'+esc(s.project)+' · gevraagd € '+esc(s.gevraagd)+(s.toegekend?' · toegekend € '+esc(s.toegekend):'')+'</div>'+
     '<span class="status '+(s.status==='toegekend'?'op':s.status==='afgewezen'?'af':'')+'">'+esc(s.status)+'</span></div>').join('') : '';
 }
 
 // Waterschap
 async function laadWaterbelasting(){
-  let d; try { d = await api('/api/overheid/waterschap/mijn'); } catch(e){ return; }
-  const l = d.aanslagen || [];
+  const d = await leesLijst('/api/overheid/waterschap/mijn', 'aanslagen', '#wbMijn', 'water'); if (!d) return;
+  const l = d.aanslagen;
   UITVOER.water = { naam: 'waterschapsbelasting', kolommen: ['soort','jaar','bedrag','betaald'],
     rijen: l.map(a => [a.soort || '', a.jaar, a.bedrag, jaNee(a.betaald)]) };
   $('#wbMijn').innerHTML = l.length ? l.map(a => '<div class="item"><h4>'+esc(a.soort)+' '+esc(a.jaar)+'</h4><div class="meta">€ '+esc(a.bedrag)+'</div>'+
     '<span class="status '+(a.betaald?'op':'')+'">'+(a.betaald?'betaald':'openstaand')+'</span>'+
-    (a.betaald?'':' <button class="knop stil s-783wjo" data-bet="'+esc(a.ref)+'">Betalen</button>')+'</div>').join('') : '<div class="leeg">Geen aanslagen.</div>';
+    (a.betaald?'':' <button class="knop stil overheid-s-783wjo" data-bet="'+esc(a.ref)+'">Betalen</button>')+'</div>').join('') : '<div class="leeg">Geen aanslagen.</div>';
   $('#wbMijn').querySelectorAll('button[data-bet]').forEach(b => b.addEventListener('click', async () => {
     if (!confirm('Deze aanslag nu betalen?')) return;
     try { await api('/api/overheid/waterschap/betaal', { ref: b.dataset.bet }); meld('Betaald. Bedankt.'); laadWaterbelasting(); vernieuwBadge(); } catch(e){ meld(e.message); }
@@ -579,17 +530,18 @@ async function laadWaterbelasting(){
 }
 bind('#wmGo', 'click', async () => {
   if ($('#wmTekst').value.trim().length < 4){ meld('Omschrijf kort wat er is.'); return; }
-  try { await api('/api/overheid/water/meld', { soort: wmSoort, tekst: $('#wmTekst').value, locatie: $('#wmLoc').value });
+  try { const antwoord = await api('/api/overheid/water/meld', { soort: wmSoort, tekst: $('#wmTekst').value, locatie: $('#wmLoc').value });
+    if (!antwoord || antwoord.ok !== true || !antwoord.melding || !antwoord.melding.ref) throw new Error('De ontvangst is nog niet bevestigd. Controleer uw meldingen voordat u opnieuw verstuurt.');
     $('#wmTekst').value=''; $('#wmLoc').value=''; meld('Melding verstuurd.'); laadWaterMeldingen();
   } catch(e){ meld(e.message); }
 });
 async function laadWaterMeldingen(){
-  let d; try { d = await api('/api/overheid/water/meldingen/mijn'); } catch(e){ return; }
-  const l = d.meldingen || [];
-  $('#wmMijn').innerHTML = l.length ? '<h3 class="s-tafq05">Mijn meldingen</h3>'+l.map(m =>
+  const d = await leesLijst('/api/overheid/water/meldingen/mijn', 'meldingen', '#wmMijn', ''); if (!d) return;
+  const l = d.meldingen;
+  $('#wmMijn').innerHTML = l.length ? '<h3 class="overheid-s-tafq05">Mijn meldingen</h3>'+l.map(m =>
     '<div class="item"><h4>'+esc(m.soortLabel)+'</h4><div class="meta">'+esc(m.tekst)+(m.locatie?' · '+esc(m.locatie):'')+'</div>'+
     '<span class="status '+(m.status==='opgelost'?'op':m.status==='afgewezen'?'af':'')+'">'+esc(m.status)+'</span>'+
-    ((m.updates&&m.updates.length)?'<div class="meta h-mt30">Laatste: '+esc(m.updates[0].tekst)+'</div>':'')+'</div>').join('') : '';
+    ((m.updates&&m.updates.length)?'<div class="meta burgerrecht-ruimte-30">Laatste: '+esc(m.updates[0].tekst)+'</div>':'')+'</div>').join('') : '';
 }
 
 // Stemmen + bekendmakingen
@@ -601,16 +553,16 @@ async function laadStem(){
      stemknop die zomaar verdwijnt leest als een storing; hier staat wat er
      ontbreekt en wat eraan te doen is. De uitslag blijft altijd zichtbaar --
      niet mogen stemmen is iets anders dan niet mogen meekijken. */
-  const recht = v.stemrecht || { ok: true };
-  const magStemmen = v.open && !v.alGestemd && recht.ok;
-  $('#stemKaart').innerHTML = '<h3>'+esc(v.titel)+'</h3><p class="s-16pr4ok">'+esc(v.toelichting||'')+'</p>'+
-    v.opties.map(o => '<div class="stemopt"><div class="h-flex1"><b>'+esc(o.label)+'</b><div class="balk" style="width:'+o.pct+'%;"></div></div>'+
-      '<div class="s-1b85ey"><div class="s-167v99s">'+o.pct+'%</div>'+
-      (magStemmen?'<button class="knop s-1kai0r3" data-stem="'+esc(o.id)+'">Stem</button>':'')+'</div></div>').join('')+
+  const recht = v.stemrecht || { ok: false, reden: 'Uw stemrecht kan momenteel niet worden gecontroleerd.' };
+  const magStemmen = v.open === true && !v.alGestemd && recht.ok === true;
+  $('#stemKaart').innerHTML = '<h3>'+esc(v.titel)+'</h3><p class="overheid-s-16pr4ok">'+esc(v.toelichting||'')+'</p>'+
+    v.opties.map(o => '<div class="stemopt"><div class="burgerrecht-groei"><b>'+esc(o.label)+'</b><progress class="balk" max="100" value="'+esc(o.pct)+'" aria-label="'+esc(o.label)+'"></progress></div>'+
+      '<div class="overheid-s-1b85ey"><div class="overheid-s-167v99s">'+o.pct+'%</div>'+
+      (magStemmen?'<button class="knop overheid-s-1kai0r3" data-stem="'+esc(o.id)+'">Stem</button>':'')+'</div></div>').join('')+
     ((v.open && !v.alGestemd && !recht.ok)
-      ? '<p class="s-rqfp3t">'+
+      ? '<p class="overheid-s-rqfp3t">'+
         esc(recht.reden||'U kunt op dit moment niet stemmen.')+
-        (recht.niveau?'<br><span class="s-ohjkjq">Uw niveau: '+esc(recht.niveau.id)+' \u00b7 '+esc(recht.niveau.naam)+'.</span>':'')+'</p>'
+        (recht.niveau?'<br><span class="overheid-s-ohjkjq">Uw niveau: '+esc(recht.niveau.id)+' \u00b7 '+esc(recht.niveau.naam)+'.</span>':'')+'</p>'
       : '')+
     '<div class="meta">'+(v.open ? (v.alGestemd?'Je hebt gestemd. ':'') : 'Stemming gesloten. ')+v.totaal+' stem(men)</div>';
   $('#stemKaart').querySelectorAll('button[data-stem]').forEach(b => b.addEventListener('click', async () => {
@@ -618,8 +570,8 @@ async function laadStem(){
   }));
 }
 async function laadBekend(){
-  let d; try { d = await api('/api/overheid/bekendmakingen'); } catch(e){ return; }
-  const l = d.bekendmakingen || [];
+  const d = await leesLijst('/api/overheid/bekendmakingen', 'bekendmakingen', '#bekLijst', 'stem'); if (!d) return;
+  const l = d.bekendmakingen;
   UITVOER.stem = { naam: 'bekendmakingen', kolommen: ['soort','titel','tekst'],
     rijen: l.map(b => [b.soort || '', b.titel || '', b.tekst || '']) };
   $('#bekLijst').innerHTML = l.length ? l.map(b => '<div class="item"><h4>'+esc(b.titel)+'</h4><div class="meta">'+esc(b.tekst)+'</div><span class="status">'+esc(b.soort)+'</span></div>').join('') : '<div class="leeg">Geen bekendmakingen.</div>';
@@ -638,20 +590,7 @@ if (TOKEN) start();
   <div class="rahuluit" id="rahulUit" aria-live="polite"></div>
   <form class="rahulrij" id="rahulForm"><input id="rahulIn" placeholder="Bijv. doe mijn aangifte met inkomen 48000" autocomplete="off" maxlength="300" aria-label="Vraag of opdracht"><button class="rahulgo" type="submit" aria-label="Versturen">→</button></form>
 </section>
-<style>
-.rahulfab{position:fixed;right:1rem;bottom:1rem;z-index:35;background:var(--gold);color:#000;border:none;border-radius:0;padding:.7rem 1.1rem;font-family:'Inter',system-ui,sans-serif;font-weight:600;font-size:.85rem;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.4);}
-.rahulsheet{position:fixed;right:1rem;bottom:1rem;z-index:36;width:min(360px,92vw);background:var(--card,#151312);border:1px solid var(--gold);border-radius:0;padding:.9rem;display:flex;flex-direction:column;gap:.6rem;box-shadow:0 10px 30px rgba(0,0,0,.5);}
-.rahulsheet[hidden]{display:none;}
-.rahulkop{display:flex;align-items:center;justify-content:space-between;}
-.rahulkop b{font-family:'Bodoni Moda',serif;font-weight:500;font-size:1rem;}
-.rahulkop .terug{padding:.2rem .55rem;}
-.rahuluit{font-size:.86rem;color:var(--muted,#bbb);line-height:1.55;max-height:40vh;overflow-y:auto;white-space:pre-wrap;}
-.rahulrij{display:flex;gap:.4rem;}
-.rahulrij input{flex:1;background:var(--bg,#0C0C0B);border:1px solid var(--line,#333);border-radius:0;color:var(--txt,#eee);font:inherit;font-size:.86rem;padding:.5rem .7rem;}
-.rahulgo{background:var(--gold);color:#000;border:none;border-radius:0;padding:.5rem .9rem;font-weight:700;cursor:pointer;}
-.rahulsug{display:flex;gap:.35rem;flex-wrap:wrap;}
-.rahulsug button{background:var(--bg,#0C0C0B);border:1px solid var(--gold);color:var(--txt,#eee);border-radius:0;padding:.3rem .7rem;font:inherit;font-size:.76rem;cursor:pointer;}
-</style>
+
 <script>(function(){
   var tok=null; try{tok=localStorage.getItem('rtg_member_token');}catch(e){}
   var fab=document.getElementById('rahulFab'), sheet=document.getElementById('rahulSheet');

@@ -225,7 +225,7 @@ test('de buurt-app toont activiteiten en geen enkel gegeven over een mens',
     const d = await decor(srv.base);
     // de buurt-app vraagt een account (eigenaarsbesluit 19 oktober 2026): een gratis account is genoeg
     s = await schermMet(srv.base, pw, '/apps/foundation/os-publiek.html?stad=almere', (await registreerGratis(srv.base)).token);
-    await s.page.locator('.wp-domain summary').click();
+    assert.equal(await s.page.locator('.wp-domain').count(),0, 'DS toont de eigen buurtinhoud direct, zonder tweede cover');
     await s.page.waitForSelector('#uit .buurtkaart', { timeout: 15000 });
     await s.page.waitForSelector('body[data-rtg-world-dashboard-ready="true"]',
       { timeout: 15000 });
@@ -256,7 +256,7 @@ test('de buurt-app toont activiteiten en geen enkel gegeven over een mens',
     const vanaf = s.verzoeken.length;
     await s.page.goto(srv.base + '/apps/foundation/os-publiek.html?stad=almere',
       { waitUntil: 'domcontentloaded' });
-    await s.page.locator('.wp-domain summary').click();
+    assert.equal(await s.page.locator('.wp-domain').count(),0, 'DS toont de eigen buurtinhoud direct, zonder tweede cover');
     await s.page.waitForSelector('#uit .buurtkaart', { timeout: 15000 });
     assert.equal(s.verzoeken.slice(vanaf).some(url => url.includes('/api/experience/')), false,
       'de publieke stadsroute vraagt geen persoonlijke Experience-projectie op');

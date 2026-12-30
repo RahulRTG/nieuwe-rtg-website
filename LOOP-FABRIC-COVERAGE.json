@@ -12,9 +12,9 @@
   },
   "measured": {
     "capabilities": 229,
-    "routes": 5851,
-    "mutationContracts": 5722,
-    "screens": 330
+    "routes": 5858,
+    "mutationContracts": 5729,
+    "screens": 332
   },
   "classifications": [
     "LOOP_CAPABLE",
@@ -9438,15 +9438,17 @@
         "/api/member"
       ],
       "behaviourEvidence": {
-        "routeCount": 486,
-        "mutationRoutes": 485,
-        "declaredMutationSemantics": 207,
-        "sourceFileCount": 45,
+        "routeCount": 493,
+        "mutationRoutes": 492,
+        "declaredMutationSemantics": 214,
+        "sourceFileCount": 47,
         "kernelDependencyCount": 371,
         "screenCount": 28,
         "sourceFiles": [
           "server/routes/borden.js",
           "server/routes/democratie/index.js",
+          "server/routes/edge-eap.js",
+          "server/routes/edge-plan.js",
           "server/routes/huis.js",
           "server/routes/leren.js",
           "server/routes/luchthaven.js",
@@ -9458,11 +9460,9 @@
           "server/routes/member/berichten.js",
           "server/routes/member/berichtenapp.js",
           "server/routes/member/boardroom.js",
-          "server/routes/member/bureau-lus.js",
-          "server/routes/member/bureau.js",
-          "server/routes/member/lifestyle.js"
+          "server/routes/member/bureau-lus.js"
         ],
-        "sourceFilesOmitted": 29,
+        "sourceFilesOmitted": 31,
         "kernelDependencies": [
           "server/bedrijf/legacy-token-migratie.js",
           "server/bedrijf/productie-identiteit.js",
@@ -20185,13 +20185,15 @@
         "/api/staff/doe"
       ],
       "behaviourEvidence": {
-        "routeCount": 9,
-        "mutationRoutes": 9,
-        "declaredMutationSemantics": 2,
-        "sourceFileCount": 1,
+        "routeCount": 16,
+        "mutationRoutes": 16,
+        "declaredMutationSemantics": 9,
+        "sourceFileCount": 3,
         "kernelDependencyCount": 20,
         "screenCount": 3,
         "sourceFiles": [
+          "server/routes/edge-eap.js",
+          "server/routes/edge-plan.js",
           "server/routes/stuur.js"
         ],
         "sourceFilesOmitted": 0,

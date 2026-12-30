@@ -38,7 +38,8 @@ test('alle mediaschermen gebruiken de centrale DS-ondertitelcomponent', () => {
     const html = fs.readFileSync('public/apps/' + app + '.html', 'utf8');
     assert.equal((html.match(/\/shared\/ondertitelband\.css/g) || []).length, 0, app);
     assert.equal((html.match(/\/shared\/ondertitelband\.js/g) || []).length, 1, app);
-    assert.equal((html.match(/\/ds\/componenten\/ondertitelband\.css/g) || []).length, 1, app);
+    assert.equal((html.match(/\/ds\/(?:componenten\/ondertitelband|rtg-ds)\.css/g) || []).length, 1, app);
+    if (html.includes('/ds/rtg-ds.css')) assert.match(fs.readFileSync('public/ds/rtg-ds.css','utf8'), /@import url\("componenten\/ondertitelband\.css"\)/);
   }
   const css = fs.readFileSync('public/ds/componenten/ondertitelband.css', 'utf8');
   assert.match(css, /\.ds-ondertitelband/);

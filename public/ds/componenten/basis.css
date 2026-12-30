@@ -1,6 +1,9 @@
 /* Presentatie van de bestaande basis-owner: verbinding, springlink en hulp.
    Profielkeuzes blijven bij toegankelijk.js; er is geen tweede instellingenlaag. */
 @layer rtg.component {
+  .ds-scherm[data-ds-weergave="licht"] { color-scheme: light; }
+  .ds-scherm[data-ds-weergave="donker"], .ds-scherm[data-ds-weergave="bordeaux"] { color-scheme: dark; }
+
   .ds-basis__spring {
     position: fixed; inset-inline-start: -100vw; inset-block-start: 0; z-index: 10020;
     padding: var(--ds-ruimte-3) var(--ds-ruimte-4);
@@ -86,4 +89,23 @@
       animation-duration: .01ms; animation-iteration-count: 1; transition-duration: 0ms; scroll-behavior: auto;
     }
   }
+}
+
+@layer rtg.component {
+ .ds-scherm .ds-inhoud-kolom9 { flex: 0 1 9rem; }
+ .ds-scherm .ds-inhoud-mb50 { margin-block-end: .5rem; }
+ .ds-scherm .ds-inhoud-mt30 { margin-block-start: 0.3rem; }
+ .ds-scherm .ds-inhoud-mt40 { margin-block-start: 0.4rem; }
+ .ds-scherm .ds-inhoud-mt50 { margin-block-start: 0.5rem; }
+ .ds-scherm .ds-inhoud-mt60 { margin-block-start: 0.6rem; }
+ .ds-scherm .ds-inhoud-my50 { margin-block: .5rem; margin-inline:0; }
+ .ds-scherm .ds-inhoud-onder60 { margin-block:0 .6rem; margin-inline:0; }
+}
+
+@layer rtg.component {
+ .ds-scherm .ds-inhoud-boven { align-items: flex-start; }
+ .ds-scherm .ds-inhoud-kolom8 { flex: 0 1 8rem; }
+ .ds-scherm .ds-inhoud-my40 { margin-block: .4rem; margin-inline: 0; }
+ .ds-scherm .ds-inhoud-my35 { margin-block: .35rem; margin-inline: 0; }
+ .ds-scherm .ds-inhoud-meta { color: var(--ds-inkt-zacht); font-size: .72rem; }
 }

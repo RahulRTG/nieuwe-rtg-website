@@ -25,18 +25,18 @@
 
   // de bank staat nog niet aan: eerlijk zeggen, en wijzen op wat wel werkt
   B.offline = function () {
-    return '<div class="kaart s-1opwjnf"><strong>Binnenkort</strong>' +
-      '<p class="stil h-mt50">RTG Rekening opent hier zodra RTG hem live zet. ' +
+    return '<div class="kaart geld-wacht"><strong>Binnenkort</strong>' +
+      '<p class="stil geld-afstand">RTG Rekening opent hier zodra RTG hem live zet. ' +
       'Je RTG Pay-wallet werkt gewoon door.</p></div>';
   };
 
   B.akkoordVraag = function () {
-    return '<div class="kaart s-1opwjnf"><strong>Open je RTG Rekening</strong>' +
-      '<p class="stil h-mt50">Je eigen rekening binnen RTG: een intern RTG-rekeningnummer, dus geld van een andere bank kan hier niet op aankomen, met tegoedrente van ' +
+    return '<div class="kaart geld-wacht"><strong>Open je RTG Rekening</strong>' +
+      '<p class="stil geld-afstand">Je eigen rekening binnen RTG: een intern RTG-rekeningnummer, dus geld van een andere bank kan hier niet op aankomen, met tegoedrente van ' +
       w.Geld.esc(String(B.ov.spaarrentePct)) + '%. Gebouwd op hetzelfde grootboek als RTG Pay. ' +
       'Alle premium functies zijn inbegrepen, gratis. Heb je de Business Pass, dan komt je zakelijke rekening er ' +
       'automatisch bij. Ga je akkoord, dan openen we meteen je betaalrekening.</p>' +
-      '<button class="knop hoofd h-mt100" id="bkAkk">Ik ga akkoord en open mijn rekening</button></div>';
+      '<button class="knop hoofd geld-afstand" id="bkAkk">Ik ga akkoord en open mijn rekening</button></div>';
   };
 
   B.rekSelect = function (id) {
@@ -61,7 +61,7 @@
         '<button class="knop bk-mini" data-bkaf="' + Geld.esc(r.iban) + '">Afschrift</button>' +
         '<button class="knop bk-mini" data-bkcsv="' + Geld.esc(r.iban) + '" title="Download het afschrift als CSV-bestand">CSV</button>' +
       '</div>' +
-      '<div class="bk-blad stil s-1xp41ko" data-bkblad="' + Geld.esc(r.iban) + '" hidden ' +
+      '<div class="bk-blad stil geld-volrij" data-bkblad="' + Geld.esc(r.iban) + '" hidden ' +
         '></div></div>';
   };
 
@@ -90,7 +90,7 @@
     return '<p class="stil">' + Geld.esc(i.maand) + ' · ' + i.posten + ' posten · totaal ' +
       Geld.euro(i.uitgavenCenten) + '</p>' +
       (top.length ? top.map(function (s) {
-        return '<div class="s-v8b87u">' + Geld.esc(s.soort) + ' · ' + Geld.euro(s.centen) +
+        return '<div class="geld-noot">' + Geld.esc(s.soort) + ' · ' + Geld.euro(s.centen) +
           '<div class="bk-staaf"><i style="width:' + Math.max(4, Math.round(100 * s.centen / max)) + '%;"></i></div></div>';
       }).join('') : '<p class="leeg">Nog geen uitgaven deze maand.</p>');
   };

@@ -25,8 +25,9 @@ test('Website-maker houdt diepe bestaande acties in de actieve context bereikbaa
 });
 
 test('blokbediening blijft zichtbaar, aanraakbaar en benoemd zonder muishover', () => {
-  assert.match(html, /\.bwbalk\{[^}]*display:flex[^}]*opacity:\.72/);
-  assert.match(html, /\.wb-blok:focus-within>\.bwbalk\{opacity:1/);
+  const css=fs.readFileSync(path.join(__dirname,'../public/ds/componenten/werktools.css'),'utf8');
+  assert.match(css, /\.bwbalk\s*\{[^}]*display:flex/);
+  assert.doesNotMatch(css, /\.bwbalk\s*\{[^}]*display:none/);
   assert.match(html, /if\(titel\)x\.setAttribute\('aria-label',titel\)/);
   assert.doesNotMatch(html, /\.bwbalk\{[^}]*display:none/);
 });

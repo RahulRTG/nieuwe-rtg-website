@@ -1,0 +1,54 @@
+/* Kosten blijven afkomstig van de domeinserver; dit blad verzorgt alleen presentatie. */
+@layer rtg.component {
+
+.ds-kosten{background:var(--ds-grond);color:var(--ds-inkt);font-family:var(--ds-letter-tekst);-webkit-font-smoothing:antialiased;padding-block-end:4rem;}
+.ds-kosten main h1{font-family:var(--ds-letter-display);font-weight:500;letter-spacing:-.01em;}
+.ds-kosten main h2,.ds-kosten main h3{font-family:var(--ds-letter-tekst);font-weight:600;}
+.ds-kosten main a{color:inherit;}
+.ds-kosten .burgerrecht-kop{position:sticky;inset-block-start:0;z-index:5;background:linear-gradient(180deg,var(--ds-grond),color-mix(in srgb,var(--ds-grond) 88%,transparent));backdrop-filter:blur(8px);
+    padding:calc(env(safe-area-inset-top) + 1rem) 1.1rem .7rem;border-block-end:1px solid var(--ds-lijnkleur);display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;}
+.ds-kosten .burgerrecht-kop .ey{font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:var(--ds-detail-goud);}
+.ds-kosten .burgerrecht-kop h1{font-family:var(--ds-letter-display);font-weight:400;margin-block-start:.05rem;}
+.ds-kosten .burgerrecht-kop a.knop.stil{border:0;}
+.ds-kosten main{padding:1.1rem;max-inline-size:980px;margin:0 auto;}
+.ds-kosten .kaart{background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:0;
+    padding:calc(var(--ds-ruimte-4) * 1.2) calc(var(--ds-ruimte-4) * 1.4);margin-block-end:var(--ds-ruimte-4);}
+.ds-kosten .kaart h2{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ds-detail-goud);margin-block-end:.35rem;}
+.ds-kosten .kaart h2.fout{color:var(--ds-inkt);}
+.ds-kosten .sub{font-size:.8rem;color:var(--ds-inkt-zacht);line-height:1.6;}
+.ds-kosten .rij{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-block-start:.7rem;}
+.ds-kosten .rij.strak{margin-block-start:0;}
+.ds-kosten .groei{flex:1 1 auto;min-inline-size:8rem;}
+.ds-kosten .veld{background:transparent;border:1px solid var(--ds-lijnkleur);color:var(--ds-inkt);border-radius:0;padding:.5rem .7rem;font:inherit;font-size:.85rem;min-block-size:2.6rem;}
+.ds-kosten .veld.breed{flex:1 1 12rem;}
+.ds-kosten .knop{background:var(--ds-inkt);color:var(--ds-grond);border:none;border-radius:0;padding:.5rem .9rem;font:inherit;font-weight:600;font-size:.83rem;cursor:pointer;min-block-size:2.6rem;min-inline-size:2.6rem;}
+.ds-kosten .knop.stil{background:transparent;color:var(--ds-inkt);border:1px solid var(--ds-lijnkleur);font-weight:400;}
+.ds-kosten .scheiding{border-block-start:1px solid var(--ds-lijnkleur);padding-block-start:.7rem;margin-block-start:.7rem;}
+.ds-kosten .rtg-kpi{font-size:1.9rem;}
+.ds-kosten .bev{border-inline-start:3px solid var(--ds-detail-rood);padding:.45rem .7rem;margin-block-start:.5rem;
+    background:color-mix(in srgb,var(--ds-detail-rood) 7%,transparent);border-radius:0;font-size:.8rem;line-height:1.5;}
+.ds-kosten .bev.letop{border-inline-start-color:var(--ds-detail-goud);background:color-mix(in srgb,var(--ds-detail-goud) 8%,transparent);}
+.ds-kosten .bev.rust{border-inline-start-color:var(--ds-detail-groen);background:color-mix(in srgb,var(--ds-detail-groen) 8%,transparent);}
+.ds-kosten .st{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;padding:.16rem .5rem;border-radius:0;border:1px solid var(--ds-lijnkleur);color:var(--ds-inkt-zacht);}
+.ds-kosten main table{inline-size:100%;border-collapse:collapse;font-size:.83rem;}
+.ds-kosten main th,.ds-kosten main td{text-align:start;padding:var(--ds-ruimte-2) .35rem;border-block-end:1px solid var(--ds-lijnkleur);vertical-align:top;}
+.ds-kosten main th{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ds-inkt-zacht);font-weight:500;}
+.ds-kosten td.getal,.ds-kosten th.getal{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums;}
+.ds-kosten .schuif{overflow-x:auto;}
+.ds-kosten .kop3{font-size:.9rem;color:var(--ds-inkt-zacht);margin-block-start:1rem;font-weight:500;}
+.ds-kosten main code{font-family:ui-monospace,Menlo,monospace;font-size:.76rem;color:var(--ds-detail-goud);}
+.ds-kosten .melding{position:fixed;inset-inline-start:50%;transform:translateX(-50%);inset-block-end:1.4rem;background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);
+    border-radius:0;padding:.6rem .9rem;font-size:.82rem;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9;max-inline-size:88vw;}
+
+.ds-kosten .burgerrecht-kop{display:flex;flex-wrap:wrap;border-block-end:1px solid var(--ds-lijnkleur);}
+.ds-kosten .schuif{max-inline-size:100%;}
+.ds-kosten .bev{border-inline-start-width:1px;}
+.ds-kosten .rtg-kpi{font:400 2rem/1.3 var(--ds-letter-display);font-variant-numeric:tabular-nums;}
+.ds-kosten .rtg-status{display:inline-flex;align-items:center;gap:var(--ds-ruimte-2);color:var(--ds-inkt);}
+.ds-kosten .rtg-status::before{content:attr(data-teken);color:var(--ds-detail-goud);}
+.ds-kosten .rtg-status[data-sig="gezond"]::before{color:var(--ds-detail-groen);}
+.ds-kosten .rtg-status[data-sig="incident"]::before{color:var(--ds-detail-rood);}
+.ds-kosten .melding.zien{opacity:1;}
+.ds-kosten .rij > *{max-inline-size:100%;}
+
+}

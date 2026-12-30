@@ -4,6 +4,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { startServer, stop, laadPlaywright, browserOpties, geenBrowser, letOpFouten } = require('./helper');
+const {paneel}=require('./lib/foundation-kind-browser');
 const pw = laadPlaywright();
 test('modelvrij leren: lijsten en projectplan bewaren, openen en veilig opnieuw proberen',
   { skip: geenBrowser(pw), timeout: 90000 }, async () => {
@@ -35,11 +36,13 @@ test('modelvrij leren: lijsten en projectplan bewaren, openen en veilig opnieuw 
       const antwoord = await gemaakt, d = await antwoord.json();
       assert.equal(antwoord.status(), 200); assert.equal(d.bron, 'tafelregel-v1');
       assert.equal(d.handmatig, false); assert.equal(d.ai, false);
+      await paneel(page,'#lijsten','Jouw lijsten');
       await page.locator('[data-oefen="' + d.id + '"]').click();
       await page.locator('#vOverhoor').waitFor({ state: 'visible' });
       assert.equal(await page.locator('#oTitel').textContent(), 'De tafel van 2');
       assert.match(await page.locator('#oVraag').textContent(), /^(10|[1-9]) x 2$/);
       await page.goto(url, { waitUntil: 'networkidle' });
+      await paneel(page,'#lijsten','Jouw lijsten');
       await page.locator('[data-oefen="' + d.id + '"]').waitFor();
       const haal = await leer('lijst-haal', { id: d.id });
       assert.deepEqual(haal.body.lijst.paren.map(p => p.a), ['2','4','6','8','10','12','14','16','18','20']);
@@ -59,6 +62,7 @@ test('modelvrij leren: lijsten en projectplan bewaren, openen en veilig opnieuw 
       assert.equal(await page.locator('#mOnderwerp').inputValue(), 'Franse woordjes');
       await page.unroute('**/api/rtf/leren/lijst-ai', breek);
       await page.locator('#mAi').click();
+      await paneel(page,'#lijsten','Jouw lijsten');
       await page.locator('#lijsten .nm').filter({ hasText: 'Franse woordjes' }).waitFor();
       assert.equal((await leer('lijsten')).body.lijsten.length, voor + 1);
       const lid = await api('login', { tier: 'rtg', pasApp: 'rtg' });
@@ -90,6 +94,7 @@ test('modelvrij leren: lijsten en projectplan bewaren, openen en veilig opnieuw 
       assert.equal((await leer('project-ai', { id: project.id, sjabloon: 'onbekend' })).status, 422);
       assert.equal((await leer('project-ai', { id: project.id, sjabloon: 'bouwen' }, ander.body)).status, 404);
       await page.reload({ waitUntil: 'networkidle' });
+      await paneel(page,'#projecten','Jullie projecten');
       await page.locator('[data-open="' + project.id + '"]').click();
       await page.locator('#pTaken').getByText('Maak een hoofdstukindeling (inleiding, drie vragen, slot)', { exact: true }).waitFor();
       assert.deepEqual((await leer('project-staat', { id: project.id })).body.project.taken, planVoor.taken);

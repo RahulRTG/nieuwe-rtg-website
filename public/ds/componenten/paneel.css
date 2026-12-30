@@ -20,4 +20,17 @@
   @container ds (min-width: 48rem) {
     .ds-panelen--twee { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
+
+  /* Dossier: inhoud met een contextkolom; op kleine panelen één leesstroom. */
+  .ds-dossier { display: grid; gap: var(--ds-ruimte-8); align-items: start; }
+  .ds-dossier__inhoud { min-inline-size: 0; }
+  .ds-dossier__context { min-inline-size: 0; display: grid; gap: var(--ds-ruimte-6); padding: var(--ds-ruimte-6); background: var(--ds-oppervlak); border: 1px solid var(--ds-lijnkleur); }
+  .ds-dossier__context h2 { margin: 0; font: 400 var(--ds-maat-kop)/1.2 var(--ds-letter-display); }
+  .ds-dossier__context p { margin: 0; }
+  .ds-dossier__feiten { display: grid; gap: var(--ds-ruimte-4); margin: 0; }
+  .ds-dossier__feiten div { display: grid; gap: var(--ds-ruimte-1); padding-block-end: var(--ds-ruimte-4); border-block-end: 1px solid var(--ds-lijnkleur); }
+  .ds-dossier__feiten dt { color: var(--ds-inkt-zacht); font-size: var(--ds-maat-meta); }
+  .ds-dossier__feiten dd { margin: 0; font-size: var(--ds-maat-klein); }
+  @container ds (min-width: 62rem) { .ds-dossier { grid-template-columns: minmax(0, 1fr) 19rem; gap: var(--ds-ruimte-12); } }
+
 }

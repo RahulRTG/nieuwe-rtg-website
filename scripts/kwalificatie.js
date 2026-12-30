@@ -57,9 +57,11 @@ function vervang(doel, bron) {
   fs.cpSync(bron, doel, { recursive: true });
 }
 
-/* Het backupimage draagt vijf scripts uit deze werkboom. Ze moeten byte voor
+/* Het backupimage draagt zeven scripts uit deze werkboom. Ze moeten byte voor
    byte gelijk zijn: anders draait de back-up iets anders dan wat getest is. */
-const BACKUPSCRIPTS = [['/usr/local/bin/rtg-backup', 'scripts/docker/backup.sh'],
+const BACKUPSCRIPTS = [
+  ['/usr/local/bin/rtg-eap-herstelblokkade', 'scripts/docker/eap-herstelblokkade.sh'],
+  ['/usr/local/bin/rtg-eap-herstelarchief', 'scripts/docker/eap-herstelarchief.sh'],['/usr/local/bin/rtg-backup', 'scripts/docker/backup.sh'],
   ['/usr/local/bin/rtg-herstel', 'scripts/docker/herstel.sh'],
   ['/usr/local/bin/rtg-backup-envelop', 'scripts/docker/backup-envelop.sh'],
   ['/usr/local/bin/rtg-backup-controle', 'scripts/docker/backup-controle.sh'],

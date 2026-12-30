@@ -10,12 +10,13 @@
    Draai: npm run e2e */
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { startServer, stop, letOpFouten, laadPlaywright, browserOpties, geenBrowser, edgeActies } = require('./helper');
+const { startServer, stop, letOpFouten, laadPlaywright, browserOpties, geenBrowser } = require('./helper');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
 const pw = laadPlaywright();
+const {openActie,weergaven}=require('./lib/persoonlijk-ds');
 const overDagen = n => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
 
 /* shared/deelmenu.js knipt een lange pagina op in stukken met een balk erboven;
@@ -25,8 +26,7 @@ const overDagen = n => new Date(Date.now() + n * 86400000).toISOString().slice(0
 async function openDeel(page, naam) {
   const knop = page.locator('.rtgdeel-balk button', { hasText: naam });
   if (await knop.count()) {
-    await edgeActies(page);
-    await page.locator('.rtg-adaptive-controls').getByRole('button', { name: naam, exact: true }).click();
+    await knop.click();
   }
 }
 
@@ -44,7 +44,8 @@ test('Doelen: een doel neerzetten, meten, en de datum verzetten',
     assert.ok(reg.token, 'lid-registratie geeft een token');
 
     browser = await pw.chromium.launch(browserOpties(pw));
-    const page = await browser.newPage();
+    const page = await browser.newPage({viewport:{width:390,height:900},reducedMotion:'reduce'});
+    page.setDefaultTimeout(15000);
     const paginaFouten = [];
     letOpFouten(page, paginaFouten);
     await page.addInitScript((tok) => {
@@ -68,7 +69,7 @@ test('Doelen: een doel neerzetten, meten, en de datum verzetten',
     await page.fill('#dNul', '2');
     await page.fill('#dStreef', '10');
     await page.fill('#dOp', overDagen(60));
-    await tik('#dMaak');
+    await openActie(page,'Doel toevoegen');
     await page.waitForFunction(() => /hardlopen/i.test(document.getElementById('lijst').textContent),
       null, { timeout: 10000 });
     assert.match(await page.textContent('#lijst'), /nog niets gemeten/i,
@@ -108,6 +109,11 @@ test('Doelen: een doel neerzetten, meten, en de datum verzetten',
     assert.ok(stapNa < stapVoor, 'met meer tijd is de eerstvolgende stap kleiner geworden');
     const eind = await page.textContent('#lijst');
     assert.match(eind, /25%/, 'het beginpunt is niet teruggezet: nog steeds een kwart van 2 naar 10');
+
+    await page.reload();
+    await openDeel(page,'Mijn doelen');
+    await page.waitForFunction(()=>document.querySelector('#lijst').textContent.includes('25%'));
+    await weergaven(page,'doelen');
 
     assert.deepEqual(paginaFouten, [], 'geen JS-fouten tijdens het scherm');
   } finally {

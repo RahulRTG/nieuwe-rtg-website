@@ -82,7 +82,7 @@ async function scriptsVan(page) {
    dicht noemt laadt hier werkelijk niet. basis: de expliciete bronverwijzing
    moet aanwezig zijn (een openbare gastdeur laat hem met opzet buiten de deur).
    Werkelijk basisgedrag wordt in de gerichte functionele proeven beoordeeld. */
-async function alleenDs(page, { basis = true } = {}) {
+async function alleenDs(page, { basis = true, randenZonderPaneel = false } = {}) {
   const lijst = await bladen(page);
   assert.ok(lijst.length, 'er is minstens een blad actief');
   for (const b of lijst) assert.ok(/^\/(ds|fonts)\//.test(b), 'erfenisblad actief op een gemigreerd scherm: ' + b);
@@ -94,6 +94,17 @@ async function alleenDs(page, { basis = true } = {}) {
     if (dicht === '/shared/randen.js' && scripts.includes(dicht)) {
       const bron = fs.readFileSync(path.join(__dirname, '..', '..', 'public', new URL(page.url()).pathname), 'utf8');
       assert.ok(bron.includes('<script src="/shared/randen.js"'), 'Randen is een expliciete schermverantwoordelijkheid');
+      if (randenZonderPaneel) {
+        // Een openbare ontvanger heeft geen ledenpaneel. Randen bewaart zijn
+        // bestaande kanBoven-grens: zonder paneel ook geen lege ingang.
+        assert.ok(!scripts.includes('/shared/bediening.js'), 'geen Bediening op de gastdeur');
+        assert.equal(await page.locator('#osCcBtn').count(), 0);
+        assert.equal(await page.evaluate(() => !!window.__RTGRandenBoot), true, 'Randen is uitgevoerd');
+        assert.equal(await page.evaluate(() => !!(window.RTGBediening && window.RTGBediening.aanwezig)), false);
+        assert.equal(await page.locator('.rnd-toets,.rnd-hint,#rtgRandenJs,#rndCss').count(), 0,
+          'zonder paneel geen lege of legacy Randen-ingang');
+        continue;
+      }
       // De bestaande owner begint uitgesteld na DOMContentLoaded. Wacht op
       // zijn echte ingang; de aanwezigheid van een scripttag is geen ready-signaal.
       await page.locator('.rnd-toets.ds-randen-toets').waitFor({state:'visible'});

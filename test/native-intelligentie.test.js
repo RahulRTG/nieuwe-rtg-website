@@ -102,3 +102,22 @@ test('6. Plan Twin en waarborgcontract hebben structureel geen uitvoeringsweg', 
       assert.ok(!verboden.test(bron), bestand + ' heeft een uitvoeringsweg: ' + verboden);
   }
 });
+
+
+test('ontbrekende of onvolledige effectbon bewijst geen behouden invariant', () => {
+  for (const bon of [undefined, null, {}, { klassen: [] },
+    { klassen: [], dekking: {} }, { dekking: { schreefOpslag: false } }]) {
+    const uit = waarborg.controleerInvarianten('/api/office/bank/incasso', bon);
+    assert.equal(uit.stand, 'NIET_VOLLEDIG_MEETBAAR');
+    assert.ok(uit.rijen.length > 0);
+    assert.ok(uit.rijen.every(r => r.uitkomst === 'NIET_MEETBAAR'));
+  }
+});
+
+test('expliciete nulmeting blijft bewijs binnen de bekende meetdekking', () => {
+  const uit = waarborg.controleerInvarianten('/api/office/bank/incasso', {
+    klassen: [], dekking: { schreefOpslag: false, diep: true }
+  });
+  assert.ok(uit.rijen.some(r => r.meetweg === 'opslag' && r.uitkomst === 'BEHOUDEN'));
+  assert.ok(uit.rijen.filter(r => r.meetweg === 'geen').every(r => r.uitkomst === 'NIET_MEETBAAR'));
+});

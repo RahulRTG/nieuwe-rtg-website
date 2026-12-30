@@ -7,10 +7,10 @@
     $('#ontLiveNaam').textContent = '' + naam;
     $('#ontLiveStatus').textContent = T('bo.ontwacht','Wachten op het camerabeeld van het lid…');
     $('#ontLiveVid').srcObject = null;
-    $('#ontLiveScrim').classList.remove('h-weg');
+    $('#ontLiveScrim').hidden = false;
   }
   function ontLiveSluit(){
-    $('#ontLiveScrim').classList.add('h-weg');
+    $('#ontLiveScrim').hidden = true;
     const baan = $('#ontLiveTekst');
     if (baan){ baan.hidden = true; while (baan.firstChild) baan.removeChild(baan.firstChild); }
     if (ontPc){ try { ontPc.close(); } catch(e){} ontPc = null; }
@@ -21,7 +21,7 @@
     // een nieuw aanbod: open het scherm als dat nog niet openstaat
     if (d.payload.sdp && d.payload.sdp.type === 'offer'){
       ontLiveDate = d.dateId;
-      if ($('#ontLiveScrim').classList.contains('h-weg')){ $('#ontLiveNaam').textContent = '' + (d.codenaam||'SOS'); $('#ontLiveScrim').classList.remove('h-weg'); }
+      if ($('#ontLiveScrim').hidden){ $('#ontLiveNaam').textContent = '' + (d.codenaam||'SOS'); $('#ontLiveScrim').hidden = false; }
       await ontHaalIce();
       if (ontPc){ try { ontPc.close(); } catch(e){} }
       ontPc = new RTCPeerConnection({ iceServers: ontIce || [{ urls:'stun:stun.l.google.com:19302' }] });
@@ -39,12 +39,12 @@
          SOS-kanaal, maar de bron blijft zichtbaar: een noodkamer mag een
          onzekere transcriptie nooit als eigen woorden presenteren. */
       ontLiveDate = d.dateId;
-      if ($('#ontLiveScrim').classList.contains('h-weg')){
+      if ($('#ontLiveScrim').hidden){
         $('#ontLiveNaam').textContent = '' + (d.codenaam||'SOS');
         $('#ontLiveStatus').textContent = d.payload.bron === 'handmatig'
           ? T('bo.onttekstnu','Handmatig tekstbericht van het lid.')
           : T('bo.onttekstauto','Automatisch omgezette tekst van het lid.');
-        $('#ontLiveScrim').classList.remove('h-weg');
+        $('#ontLiveScrim').hidden = false;
       }
       const baan = $('#ontLiveTekst');
       if (baan){
@@ -75,7 +75,7 @@
     ).join('') : '<div class="empty">'+T('bo.noconv','Nog geen gesprekken.')+'</div>';
     $('#concierge').querySelectorAll('.vrow').forEach(row =>
       row.querySelector('[data-open]').addEventListener('click', () => openThread(Number(row.dataset.uid))));
-    if (convUser && $('#convScrim').classList.contains('open')) openThread(convUser);
+    if (convUser && $('#convScrim').open) openThread(convUser);
   }
   // Vertrouwenslijn: personeel van partners bereikt hier vertrouwelijk de
   // vertrouwenspersoon van RTG; de werkgever ziet deze gesprekken nooit.
@@ -89,7 +89,7 @@
       '<button class="vbtn ok" data-trust="'+t.id+'">'+T('bo.open','Open')+'</button></div>'
     ).join('') : '<div class="empty">'+T('bo.notrust','Geen berichten. De vertrouwenslijn is er voor het personeel van partners; werkgevers zien hier niets van.')+'</div>';
     $('#trustList').querySelectorAll('[data-trust]').forEach(b => b.addEventListener('click', () => openTrustThread(b.dataset.trust)));
-    if (trustId && $('#convScrim').classList.contains('open')) openTrustThread(trustId);
+    if (trustId && $('#convScrim').open) openTrustThread(trustId);
   }
   function openTrustThread(id){
     const t = trustData.find(x => x.id === id); if (!t) return;
@@ -97,7 +97,7 @@
     $('#convWho').textContent = '' + t.name + ' · ' + t.company;
     $('#convBody').innerHTML = t.messages.map(m =>
       '<div class="cmsg '+(m.from==='staff'?'in':'out')+'">'+escHtml(m.text)+'</div>').join('');
-    $('#convScrim').classList.add('open');
+    $('#convScrim').showModal();
     setTimeout(()=>{ const b=$('#convBody'); b.scrollTop=b.scrollHeight; }, 30);
   }
 
@@ -109,11 +109,12 @@
     $('#convBody').innerHTML = c.messages.map(m =>
       '<div class="cmsg '+(m.from==='member'?'in':'out')+'">'+escHtml(m.text)+'</div>'
     ).join('');
-    $('#convScrim').classList.add('open');
+    $('#convScrim').showModal();
     setTimeout(()=>{ const b=$('#convBody'); b.scrollTop=b.scrollHeight; }, 30);
   }
-  $('#convClose').addEventListener('click', () => { $('#convScrim').classList.remove('open'); trustId = null; });
-  $('#convScrim').addEventListener('click', () => { $('#convScrim').classList.remove('open'); trustId = null; });
+  $('#convScrim').addEventListener('close', () => { trustId = null; convUser = null; });
+  $('#convClose').addEventListener('click', () => { $('#convScrim').close(); trustId = null; });
+  $('#convScrim').addEventListener('click', () => { $('#convScrim').close(); trustId = null; });
   $('#convReply').addEventListener('submit', async e => {
     e.preventDefault();
     const t = $('#convText').value.trim(); if (!t) return;

@@ -1,0 +1,67 @@
+/* Details horen bij de bediening: rustig in rust, herkenbaar bij aandacht.
+   De vier merkkleuren wonen uitsluitend in de centrale semantische tokens. */
+@layer rtg.component {
+  .ds-reisregie :is(.ds-reisregie__button, .ds-reisregie__link, .ds-reisregie__filter, .ds-reisregie__day, .ds-reisregie__nav a, .ds-reisregie__todo, .ds-reisregie__merk) { position: relative; transition: background-color 160ms ease, transform 160ms ease; }
+  .ds-reisregie :is(.ds-reisregie__button, .ds-reisregie__link, .ds-reisregie__filter, .ds-reisregie__day, .ds-reisregie__nav a, .ds-reisregie__todo, .ds-reisregie__merk)::after { content: ''; position: absolute; inset-inline: 0; inset-block-end: 0; block-size: 1px; background: var(--ds-detail-spectrum); opacity: 0; transform: scaleX(.24); transform-origin: center; transition: opacity 160ms ease, transform 200ms ease; pointer-events: none; }
+  .ds-reisregie__filter { border-block-end-width: 1px; }
+  .ds-reisregie__filter:is([aria-pressed="true"], [aria-selected="true"]), .ds-reisregie__day[aria-pressed="true"] { border-block-end-color: transparent; }
+  .ds-reisregie :is(.ds-reisregie__filter[aria-pressed="true"], .ds-reisregie__filter[aria-selected="true"], .ds-reisregie__day[aria-pressed="true"], .ds-reisregie__nav a[aria-current="page"])::after { opacity: 1; transform: scaleX(.55); }
+  .ds-reisregie :is(.ds-reisregie__button, .ds-reisregie__link, .ds-reisregie__filter, .ds-reisregie__day, .ds-reisregie__nav a, .ds-reisregie__todo, .ds-reisregie__merk):not(:disabled):is(:focus-visible, :active)::after { opacity: 1; transform: scaleX(1); }
+  .ds-reisregie :is(.ds-reisregie__button, .ds-reisregie__link, .ds-reisregie__filter, .ds-reisregie__day, .ds-reisregie__nav a, .ds-reisregie__todo):not(:disabled):active { background-color: var(--ds-oppervlak-zacht); transform: translateY(1px); }
+  .ds-reisregie__field :is(input,textarea,select) { transition: border-color 160ms ease; }
+  .ds-reisregie__field :is(input,textarea,select):focus-visible { border-block-end-color: var(--ds-metaal); }
+  .ds-reisregie__check input::before { transition: border-color 160ms ease, background-color 160ms ease; }
+  /* Kleur helpt onderscheiden, de benaming blijft altijd zichtbaar. */
+  .ds-reisregie__nav a:nth-child(4n+1) .ds-reisregie__icoon { color: var(--ds-detail-rood); }
+  .ds-reisregie__nav a:nth-child(4n+1)[aria-current="page"] { background: var(--ds-detail-rood-vlak); }
+  .ds-reisregie__day:nth-child(4n+1) b { color: var(--ds-detail-rood); }
+  .ds-reisregie__day:nth-child(4n+1)[aria-pressed="true"] { background: var(--ds-detail-rood-vlak); }
+  .ds-reisregie__event:nth-child(4n+1) .ds-reisregie__eventbody { border-inline-start-color: var(--ds-detail-rood); }
+  .ds-reisregie__event:nth-child(4n+1) .ds-reisregie__time { color: var(--ds-detail-rood); }
+  .ds-reisregie__todo:nth-of-type(4n+1) > .ds-reisregie__icoon { color: var(--ds-detail-rood); }
+  .ds-reisregie__step:nth-child(4n+1) > span { color: var(--ds-detail-rood); border-color: var(--ds-detail-rood); background: var(--ds-detail-rood-vlak); }
+  .ds-reisregie__nav a:nth-child(4n+2) .ds-reisregie__icoon { color: var(--ds-detail-goud); }
+  .ds-reisregie__nav a:nth-child(4n+2)[aria-current="page"] { background: var(--ds-detail-goud-vlak); }
+  .ds-reisregie__day:nth-child(4n+2) b { color: var(--ds-detail-goud); }
+  .ds-reisregie__day:nth-child(4n+2)[aria-pressed="true"] { background: var(--ds-detail-goud-vlak); }
+  .ds-reisregie__event:nth-child(4n+2) .ds-reisregie__eventbody { border-inline-start-color: var(--ds-detail-goud); }
+  .ds-reisregie__event:nth-child(4n+2) .ds-reisregie__time { color: var(--ds-detail-goud); }
+  .ds-reisregie__todo:nth-of-type(4n+2) > .ds-reisregie__icoon { color: var(--ds-detail-goud); }
+  .ds-reisregie__step:nth-child(4n+2) > span { color: var(--ds-detail-goud); border-color: var(--ds-detail-goud); background: var(--ds-detail-goud-vlak); }
+  .ds-reisregie__nav a:nth-child(4n+3) .ds-reisregie__icoon { color: var(--ds-detail-groen); }
+  .ds-reisregie__nav a:nth-child(4n+3)[aria-current="page"] { background: var(--ds-detail-groen-vlak); }
+  .ds-reisregie__day:nth-child(4n+3) b { color: var(--ds-detail-groen); }
+  .ds-reisregie__day:nth-child(4n+3)[aria-pressed="true"] { background: var(--ds-detail-groen-vlak); }
+  .ds-reisregie__event:nth-child(4n+3) .ds-reisregie__eventbody { border-inline-start-color: var(--ds-detail-groen); }
+  .ds-reisregie__event:nth-child(4n+3) .ds-reisregie__time { color: var(--ds-detail-groen); }
+  .ds-reisregie__todo:nth-of-type(4n+3) > .ds-reisregie__icoon { color: var(--ds-detail-groen); }
+  .ds-reisregie__step:nth-child(4n+3) > span { color: var(--ds-detail-groen); border-color: var(--ds-detail-groen); background: var(--ds-detail-groen-vlak); }
+  .ds-reisregie__nav a:nth-child(4n+4) .ds-reisregie__icoon { color: var(--ds-detail-blauw); }
+  .ds-reisregie__nav a:nth-child(4n+4)[aria-current="page"] { background: var(--ds-detail-blauw-vlak); }
+  .ds-reisregie__day:nth-child(4n+4) b { color: var(--ds-detail-blauw); }
+  .ds-reisregie__day:nth-child(4n+4)[aria-pressed="true"] { background: var(--ds-detail-blauw-vlak); }
+  .ds-reisregie__event:nth-child(4n+4) .ds-reisregie__eventbody { border-inline-start-color: var(--ds-detail-blauw); }
+  .ds-reisregie__event:nth-child(4n+4) .ds-reisregie__time { color: var(--ds-detail-blauw); }
+  .ds-reisregie__todo:nth-of-type(4n+4) > .ds-reisregie__icoon { color: var(--ds-detail-blauw); }
+  .ds-reisregie__step:nth-child(4n+4) > span { color: var(--ds-detail-blauw); border-color: var(--ds-detail-blauw); background: var(--ds-detail-blauw-vlak); }
+  .ds-reisregie__map { background: var(--ds-detail-blauw-vlak); border-color: var(--ds-lijnkleur); }
+  .ds-reisregie__mapland { fill: var(--ds-detail-groen-vlak); stroke: var(--ds-detail-groen); stroke-width: 1; }
+  .ds-reisregie__maproute { stroke: var(--ds-detail-goud); stroke-width: 1.25; }
+  .ds-reisregie__map circle { stroke: var(--ds-detail-rood); stroke-width: 1.5; }
+  .ds-reisregie__map circle:nth-of-type(2n) { stroke: var(--ds-detail-blauw); }
+  .ds-reisregie__filter[aria-pressed="true"], .ds-reisregie__filter[aria-selected="true"] { background: var(--ds-detail-groen-vlak); }
+  .ds-reisregie__message { border-inline-start: 1px solid var(--ds-detail-groen); }
+  .ds-reisregie__message--eigen { border-inline-start-color: var(--ds-detail-rood); }
+  @media (hover: hover) and (pointer: fine) {
+    .ds-reisregie :is(.ds-reisregie__button, .ds-reisregie__link, .ds-reisregie__filter, .ds-reisregie__day, .ds-reisregie__nav a, .ds-reisregie__todo, .ds-reisregie__merk):not(:disabled):hover::after { opacity: 1; transform: scaleX(1); }
+    .ds-reisregie__check:hover input::before { border-color: var(--ds-metaal); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ds-reisregie :is(.ds-reisregie__button, .ds-reisregie__link, .ds-reisregie__filter, .ds-reisregie__day, .ds-reisregie__nav a, .ds-reisregie__todo, .ds-reisregie__merk, .ds-reisregie__field input, .ds-reisregie__field textarea, .ds-reisregie__field select), .ds-reisregie .ds-reisregie__check input::before, .ds-reisregie :is(.ds-reisregie__button, .ds-reisregie__link, .ds-reisregie__filter, .ds-reisregie__day, .ds-reisregie__nav a, .ds-reisregie__todo, .ds-reisregie__merk)::after { transition: none; }
+    .ds-reisregie :is(.ds-reisregie__button, .ds-reisregie__link, .ds-reisregie__filter, .ds-reisregie__day, .ds-reisregie__nav a, .ds-reisregie__todo):not(:disabled):active { transform: none; }
+  }
+  @media (forced-colors: active) {
+    .ds-reisregie :is(a,button)::after { display: none; }
+    .ds-reisregie :is([aria-current="page"], [aria-selected="true"], [aria-pressed="true"]) { border-block-end: 1px solid currentColor; }
+  }
+}

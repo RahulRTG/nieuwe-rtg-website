@@ -57,6 +57,18 @@ const FASEN = Object.freeze({
 });
 
 const INDELING = [
+  { id: 'eap-herstel-ondertekening', fase: 'gepland', dreiging: ['VERVALSING'],
+    doel: 'Afzonderlijke gepinde rollen tekenen EAP-herstelberichten en checkpoints; de toepassing mag zichzelf geen herstelvrijgave geven.',
+    paden: ['scripts/eap-witness.js', 'scripts/lib/eap-trust-anchor-store.js', 'scripts/lib/eap-witness-store.js',
+      'server/kern/stuur/eap/trust-anchor.js', 'server/lib/eap-recovery-signature.js'],
+    dekt: ['Ed25519', ONBEKEND],
+    actie: 'Bestaande Node/OpenSSL-handtekeningen behouden. Onafhankelijke sleutelbewaring en productiekwalificatie zijn nog vereist; geen hybride of post-kwantumgarantie. Een toekomstige standaardmigratie vereist versiebeheer en interoperabiliteitsproeven.' },
+  { id: 'eap-interne-clients', fase: 'gepland', dreiging: ['HNDL', 'VERVALSING'],
+    doel: 'TLS-clients voor de Rust-plancontrole en de afzonderlijke EAP-herstelgetuige.',
+    paden: ['server/kern/stuur/edge-planmotor.js', 'server/lib/eap-witness-client.js'],
+    dekt: ['TLS-client'],
+    actie: 'Bestaande certificaatverificatie behouden; gedeelde TLS-beleidsintegratie en werkelijke transportkwalificatie staan nog open. Geen claim dat een geconfigureerde URL onafhankelijk of hybride is.' },
+
   /* ------------------------------------------------------------- de back-up */
   { id: 'backup-envelop', fase: 'hybride', dreiging: ['HNDL'],
     doel: 'De versleutelde back-up. De RSA-omslag zit in een ML-KEM-1024-omslag, met de bedoeling dat wie een kopie wil lezen beide moet breken.',

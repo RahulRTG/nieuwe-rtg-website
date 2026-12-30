@@ -10,7 +10,7 @@ window.SPart.watals = function (vak, vraag, esc, meld) {
   var meer = function (n, een, veel) { return getal(n) + ' ' + (n === 1 ? een : veel); };
   var rij = function (links, rechts) { return '<div class="item"><span>' + links + '</span><span class="stil">' + rechts + '</span></div>'; };
   var invoer = function (id, label, hint) {
-    return '<div class="h-mt50"><label class="stil ds-schoolveld">' + label + '<input class="veld" id="' + id + '" inputmode="decimal" autocomplete="off" placeholder="' + hint + '"></label></div>';
+    return '<div class="ds-inhoud-mt50"><label class="stil ds-schoolveld">' + label + '<input class="veld" id="' + id + '" inputmode="decimal" autocomplete="off" placeholder="' + hint + '"></label></div>';
   };
   var kiezer = function (lijst, leeg) {
     return lijst.length ? lijst.map(function (x) {
@@ -68,7 +68,7 @@ window.SPart.watals = function (vak, vraag, esc, meld) {
     vraag({ soort: soort, procent: w('#waProcent'), maxPerKlas: w('#waMax'), urenPerDocent: w('#waUren'), docenten: gekozen, lokalen: gekozen }).then(function (r) {
       if (r.body.error) return meld(r.body.error);
       var uit = vak.querySelector('#waUit');
-      uit.innerHTML = '<div class="kop h-mt60">Uitkomst</div>' + TOON[soort](r.body.uitkomst) +
+      uit.innerHTML = '<div class="kop ds-inhoud-mt60">Uitkomst</div>' + TOON[soort](r.body.uitkomst) +
         r.body.ontbreekt.map(function (t) { return '<p class="stil">' + esc(t) + '</p>'; }).join('') + '<p class="stil">' + esc(r.body.let) + '</p>';
     });
   }
@@ -78,9 +78,9 @@ window.SPart.watals = function (vak, vraag, esc, meld) {
     gegevens = r.body;
     vak.innerHTML = '<div class="kop">Wat als?</div>' +
       '<p class="stil">Reken een verandering door voordat u besluit. Er wordt niets gewijzigd of bewaard.</p>' +
-      '<div class="rij h-mt60"><select class="veld" id="waSoort" aria-label="Wat verandert er?"><option value="leerlingen">Meer of minder leerlingen</option>' +
+      '<div class="rij ds-inhoud-mt60"><select class="veld" id="waSoort" aria-label="Wat verandert er?"><option value="leerlingen">Meer of minder leerlingen</option>' +
       '<option value="uitval">Docenten vallen uit</option><option value="lokaal">Een lokaal gaat dicht</option><option value="budget">Het budget verandert</option></select></div>' +
-      '<div id="waVelden"></div><div class="rij h-mt60"><button class="knop p" id="waReken" type="button">Reken door</button></div><div id="waUit" aria-live="polite"></div>';
+      '<div id="waVelden"></div><div class="rij ds-inhoud-mt60"><button class="knop p" id="waReken" type="button">Reken door</button></div><div id="waUit" aria-live="polite"></div>';
     var kies = vak.querySelector('#waSoort'), wissel = function () { vak.querySelector('#waVelden').innerHTML = velden(kies.value); vak.querySelector('#waUit').innerHTML = ''; };
     kies.addEventListener('change', wissel);
     vak.querySelector('#waReken').addEventListener('click', reken);

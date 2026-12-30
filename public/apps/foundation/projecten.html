@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -9,79 +9,25 @@
 <link rel="manifest" href="/manifests/foundation.webmanifest">
 <link rel="apple-touch-icon" href="/icons/foundation.svg">
 <link rel="icon" href="/icons/foundation.svg" type="image/svg+xml">
-<link rel="stylesheet" href="stijl.css">
 <script src="palet.js"></script>
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  .wrap{max-width:44rem;margin:0 auto;padding:1.1rem 1.1rem 3rem;}
-  h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:.4rem 0 .2rem;}
-  .intro{color:var(--zacht);line-height:1.5;margin-bottom:1.1rem;}
-  h2.sec{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--zacht);font-weight:700;margin:1.4rem 0 .7rem;}
-  .blok{padding:1rem 1.1rem;margin-bottom:.8rem;}
-  .rij{display:flex;align-items:center;gap:.6rem;padding:.7rem .9rem;margin-bottom:.5rem;}
-  .rij .nm{flex:1;min-width:0;}
-  .rij small{display:block;color:var(--zacht);font-size:.78rem;}
-  .fout{color:var(--rood-tekst);font-size:.85rem;min-height:1.1rem;}
-  .leeg{color:var(--zacht);font-size:.9rem;padding:.3rem 0 .8rem;}
-  .mini{background:transparent;color:var(--zacht);font-size:.82rem;padding:.3rem;}
-  .taak{display:flex;align-items:center;gap:.6rem;padding:.55rem .2rem;border-bottom:1px solid var(--lijn);}
-  .taak:last-child{border-bottom:0;}
-  .taak input[type=checkbox]{width:1.2rem;height:1.2rem;accent-color:var(--goud);}
-  .taak .tk{flex:1;min-width:0;line-height:1.35;}
-  .taak.af .tk{text-decoration:line-through;color:var(--zacht);}
-  .wiebadge{font-size:.72rem;background:var(--paneel2);border:1px solid var(--lijn);border-radius:0;padding:.15rem .55rem;color:var(--accent-tekst);white-space:nowrap;}
-  .noot{padding:.55rem .8rem;background:var(--paneel2);border-radius:0;margin-bottom:.45rem;font-size:.92rem;line-height:1.4;}
-  .noot small{display:block;color:var(--zacht);font-size:.75rem;margin-bottom:.15rem;}
-  .keuzerij{display:flex;gap:.4rem;flex-wrap:wrap;margin:.4rem 0;}
-  .chip{background:var(--paneel2);border:1px solid var(--lijn);color:var(--txt);border-radius:0;padding:.35rem .8rem;font-size:.85rem;cursor:pointer;}
-  .chip.aan{border-color:var(--goud);color:var(--accent-tekst);}
-  .ledenregel{color:var(--zacht);font-size:.85rem;margin:.2rem 0 .8rem;}
-  .deel{font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted,var(--zacht,#8A8680));margin:1.6rem 0 .5rem;}
-
-  /* Uit inline style-attributen gehaald door scripts/inlinestijl-omzet.js (TAKEN.md 4.51). Bewezen gelijk met
-     scripts/inlinestijl-proef.js: elk element, elke aangeraakte eigenschap,
-     berekend in een echte browser. Letterlijk wat er stond -- geen ontwerpbesluit. */
-  .i-1stvws{display:flex;gap:.5rem;margin-top:0.5rem}
-  .i-15bgfu{width:100%;margin-top:0.5rem}
-</style>
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/ios.css" rel="stylesheet">
-<link rel="stylesheet" href="premium.css">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-10ksllx:not(#_#_#_){display:flex;gap:.5rem}
-.s-12t26xb:not(#_#_#_){flex:0 1 auto}
-.s-1fpqyo3:not(#_#_#_){width:100%;margin-top:.4rem}
-.s-3vd53t:not(#_#_#_){cursor:pointer}
-.s-4nau5o:not(#_#_#_){padding:.3rem 0 0}
-.s-mfhf3b:not(#_#_#_){text-transform:none;letter-spacing:0}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
-<div id="balk"></div>
-<div class="wrap" role="main">
+<body class="ds-scherm ds-foundation ds-foundation-afwerking ds-foundation-leren ds-persoonlijk ds-projecten" data-ds-schermtype="taak" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
+<div id="balk" class="ds-foundation-balk" role="banner"></div>
+<main class="ds-taak ds-foundation-inhoud" id="main">
 
   <!-- overzicht -->
   <section id="vLijst">
     <h1>Samen aan een project</h1>
     <p class="intro">Een spreekbeurt, werkstuk of bouwplan: begin samen, verdeel de taken en houd bij wat af is. Nodig gezinsleden of vrienden uit; voor herkenbare projecten is er een vast, gecontroleerd sjabloon.</p>
     <div class="kaart blok">
-      <input class="veld" id="nTitel" placeholder="Waar gaan jullie aan werken? (bijv. Spreekbeurt over dolfijnen)" maxlength="80">
-      <input class="veld h-mt40" id="nWat" placeholder="Vertel er iets bij (mag leeg)" maxlength="300">
-      <button class="knop s-1fpqyo3" id="nMaak" data-hoofdactie>Start het project</button>
+      <input class="veld" id="nTitel" aria-label="Projecttitel" placeholder="Waar gaan jullie aan werken? (bijv. Spreekbeurt over dolfijnen)" maxlength="80">
+      <input class="veld" id="nWat" aria-label="Toelichting bij je project" placeholder="Vertel er iets bij (mag leeg)" maxlength="300">
+      <button class="knop" id="nMaak" data-ds-actie="Project starten" data-hoofdactie>Start het project</button>
       <div class="fout" id="nFout"></div>
     </div>
     <div id="uitnodigingen"></div>
@@ -98,44 +44,44 @@
     <!-- de andere twee koppen zijn kaal en gelden zelf als deelmarkering;
          deze draagt een hint in een <small>, dus krijgt hij er een naast zich -->
     <div class="deel">Taken</div>
-    <h2 class="sec">Taken <small class="s-mfhf3b">(tik  om een taak te pakken)</small></h2>
+    <h2 class="sec">Taken <small class="">(tik  om een taak te pakken)</small></h2>
     <div class="kaart blok">
       <div id="pTaken"></div>
-      <div class="i-1stvws">
-        <input class="veld h-flex1" id="tNieuw" placeholder="Nieuwe taak…" maxlength="140">
-        <button class="knop klein" id="tMaak">+</button>
+      <div class="">
+        <input class="veld" id="tNieuw" aria-label="Nieuwe taak" placeholder="Nieuwe taak…" maxlength="140">
+        <button class="knop klein" id="tMaak" aria-label="Taak toevoegen" data-ds-actie="Taak toevoegen">+</button>
       </div>
       <label for="pSjabloon">Vast projectplan, zonder AI</label>
       <select class="veld" id="pSjabloon"><option value="presentatie">Presentatie of spreekbeurt</option><option value="verslag">Verslag of werkstuk</option><option value="bouwen">Bouwen of knutselen</option></select>
       <p>Zes algemene stappen uit de gekozen aanpak. Geen interpretatie van je projecttitel, geen persoonlijke inhoud. Pas de taken daarna zelf aan.</p>
-      <button class="i-15bgfu knop grijs" id="pAi">Voeg taken uit een vast sjabloon toe</button>
+      <button class="knop grijs" id="pAi" data-ds-actie="Taken uit gekozen sjabloon toevoegen">Voeg taken uit een vast sjabloon toe</button>
       <div class="fout" id="pFout"></div>
     </div>
 
     <h2 class="sec">Notities en vondsten</h2>
     <div class="kaart blok">
       <div id="pNotities"><div class="leeg">Nog niets genoteerd.</div></div>
-      <div class="i-1stvws">
-        <input class="veld h-flex1" id="nNotitie" placeholder="Idee, bron of afspraak…" maxlength="500">
-        <button class="knop klein" id="nPlaats">+</button>
+      <div class="">
+        <input class="veld" id="nNotitie" aria-label="Notitie of bron" placeholder="Idee, bron of afspraak…" maxlength="500">
+        <button class="knop klein" id="nPlaats" aria-label="Notitie toevoegen" data-ds-actie="Notitie toevoegen">+</button>
       </div>
     </div>
 
     <h2 class="sec">Iemand erbij vragen</h2>
     <div class="kaart blok">
       <div class="keuzerij" id="uVrienden"><span class="leeg">Vrienden laden…</span></div>
-      <input class="veld h-mt30" id="uCodenaam" placeholder="Of nodig uit op codenaam">
-      <div class="leeg s-4nau5o">Samen werken maakt je niet automatisch vrienden; de ander accepteert zelf.</div>
-      <button class="i-15bgfu knop grijs" id="uStuur">Nodig uit</button>
+      <input class="veld" id="uCodenaam" aria-label="Codenaam voor uitnodiging" placeholder="Of nodig uit op codenaam">
+      <div class="leeg">Samen werken maakt je niet automatisch vrienden; de ander accepteert zelf.</div>
+      <button class="knop grijs" id="uStuur" data-ds-actie="Projectuitnodiging versturen">Nodig uit</button>
       <div class="fout" id="uFout"></div>
     </div>
 
-    <div class="rtgdeel-vast s-10ksllx">
-      <button class="knop grijs h-flex1" id="pTerug">← terug</button>
-      <button class="knop rood s-12t26xb" id="pWeg" hidden>Project opruimen</button>
+    <div class="rtgdeel-vast">
+      <button class="knop grijs" id="pTerug" data-ds-actie="Terug naar projecten">← terug</button>
+      <button class="knop rood" id="pWeg" hidden>Project opruimen</button>
     </div>
   </section>
-</div>
+</main>
 
 <script src="sessie.js"></script>
 <!-- uitvoer.js zonder defer en voor het eigen script: dat roept RTGUitvoer.bron aan -->
@@ -180,8 +126,8 @@ async function laadOverzicht(){
   $('#uitnodigingen').querySelectorAll('[data-ja]').forEach(b => b.addEventListener('click', async () => { await api('project-antwoord',{id:b.dataset.ja, akkoord:true}); openProject(b.dataset.ja); }));
   $('#uitnodigingen').querySelectorAll('[data-nee]').forEach(b => b.addEventListener('click', async () => { await api('project-antwoord',{id:b.dataset.nee, akkoord:false}); laadOverzicht(); }));
   $('#projecten').innerHTML = d.projecten.length ? d.projecten.map(p =>
-    '<div class="kaart rij s-3vd53t" data-open="'+p.id+'"><div class="nm">'+esc(p.titel)+
-    '<small>'+p.leden.map(esc).join(', ')+' · '+p.af+' van '+p.taken+' taken af</small></div><span>→</span></div>').join('')
+    '<button type="button" class="kaart rij project-open" data-open="'+p.id+'"><span class="nm">'+esc(p.titel)+
+    '<small>'+p.leden.map(esc).join(', ')+' · '+p.af+' van '+p.taken+' taken af</small></span><span aria-hidden="true">→</span></button>').join('')
     : '<div class="leeg">Nog geen projecten. Start er hierboven een.</div>';
   $('#projecten').querySelectorAll('[data-open]').forEach(r => r.addEventListener('click', () => openProject(r.dataset.open)));
 }
@@ -217,15 +163,15 @@ async function ververs(){
   $('#pLeden').textContent = 'Samen met: ' + p.leden.join(', ') + (p.wachtOp ? ' · wacht op ' + p.wachtOp + ' uitnodiging(en)' : '');
   $('#pWeg').hidden = !p.ikMaakte;
   $('#pTaken').innerHTML = p.taken.length ? p.taken.map(t =>
-    '<div class="taak'+(t.af?' af':'')+'"><input type="checkbox" data-af="'+t.id+'"'+(t.af?' checked':'')+'>'+
+    '<div class="taak'+(t.af?' af':'')+'"><input type="checkbox" aria-label="'+esc('Afgerond: '+t.tekst)+'" data-af="'+t.id+'"'+(t.af?' checked':'')+'>'+
     '<span class="tk">'+esc(t.tekst)+'</span>'+
     (t.wie ? '<span class="wiebadge">'+esc(t.wie)+'</span>' : '')+
     (t.bron==='gecontroleerd-projectsjabloon'?'<span class="wiebadge">Vast sjabloon</span>':t.bron==='model'?'<span class="wiebadge">Modelvoorstel</span>':'')+
-    '<button class="mini" data-claim="'+t.id+'" title="Deze taak pakken of loslaten">'+(t.wie===P.mijn?'':'')+'</button></div>').join('')
+    '<button class="mini" data-claim="'+t.id+'" data-van-mij="'+(t.wie===P.mijn)+'" aria-label="'+esc((t.wie===P.mijn?'Loslaten: ':'Oppakken: ')+t.tekst)+'">'+(t.wie===P.mijn?'Loslaten':'Oppakken')+'</button></div>').join('')
     : '<div class="leeg">Nog geen taken. Voeg er zelf een toe of kies een passend vast sjabloon.</div>';
   $('#pTaken').querySelectorAll('[data-af]').forEach(c => c.addEventListener('change', async () => { await api('taak-zet',{id:P.id, taakId:c.dataset.af, af:c.checked}); ververs(); }));
   $('#pTaken').querySelectorAll('[data-claim]').forEach(b => b.addEventListener('click', async () => {
-    const nuVanMij = b.textContent === ''; // claim wisselen: pakken of loslaten
+    const nuVanMij = b.dataset.vanMij === 'true'; // claim wisselen: pakken of loslaten
     await api('taak-zet', { id: P.id, taakId: b.dataset.claim, claim: !nuVanMij });
     ververs();
   }));

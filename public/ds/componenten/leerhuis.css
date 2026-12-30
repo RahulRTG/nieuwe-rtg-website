@@ -1,0 +1,18 @@
+/* Leerhuis: dezelfde visuele taal voor leerling en bevoegde begeleider. */
+@layer rtg.component {
+ .ds-leerhuis main a { color:var(--ds-inkt); text-decoration-color:var(--ds-detail-goud); text-underline-offset:.2em; }
+ .ds-leerhuis :is(.uitleg,.meta,.leeg,.let) { color:var(--ds-inkt-zacht); line-height:1.7; font-size:.9rem; }
+ .ds-leerhuis .kaart { padding-block:var(--ds-ruimte-4); border-block-end:1px solid var(--ds-lijnkleur); overflow-wrap:anywhere; }
+ .ds-leerhuis .kaart h3 { margin-block-end:var(--ds-ruimte-3); }
+ .ds-leerhuis .stand { display:inline-block; font:500 .75rem var(--ds-letter-tekst); color:var(--ds-detail-groen); margin-inline-start:.6rem; }
+ .ds-leerhuis .let { border-inline-start:1px solid var(--ds-detail-goud); padding-inline-start:var(--ds-ruimte-4); margin-block:var(--ds-ruimte-4); }
+ .ds-leerhuis .rij .veld { flex:1 1 12rem; }
+ .ds-leerhuis label { display:block; font-size:.88rem; margin-block:.6rem .3rem; }
+ .ds-leerhuis select { inline-size:100%; min-inline-size:0; min-block-size:var(--ds-doel); background:var(--ds-oppervlak-sterk); color:var(--ds-inkt); border:1px solid var(--ds-lijnkleur); font:inherit; }
+ .ds-leerhuis details { margin-block:var(--ds-ruimte-4); }
+ .ds-leerhuis summary { cursor:pointer; padding-block:.7rem; }
+ .ds-leerhuis fieldset { border:1px solid var(--ds-lijnkleur); margin-block:var(--ds-ruimte-4); padding:var(--ds-ruimte-4); }
+ .ds-leerhuis .keuze { display:flex; align-items:center; gap:var(--ds-ruimte-3); }
+ .ds-leerhuis .keuze input { inline-size:1.5rem; flex-shrink:0; accent-color:var(--ds-accent); }
+ .ds-leerhuis .tekst { white-space:pre-wrap; line-height:1.7; }
+}

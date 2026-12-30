@@ -1,3 +1,11 @@
+function schoolDownloadBron(anker, bron) {
+  if (!(anker instanceof HTMLAnchorElement)) return;
+  anker.href = bron;
+}
+function schoolOpnameBron(speler, bron) {
+  if (!(speler instanceof HTMLMediaElement)) return;
+  speler.src = bron;
+}
 /* Een bijlage bij schoolwerk tonen, voor leerling en leraar hetzelfde: een foto
    als beeld, een opname met een speler, een pdf altijd als download en nooit op
    de pagina zelf. */
@@ -5,7 +13,7 @@ window.toonSchoolbijlage = function (r, plek) {
   'use strict';
   if (r.soort === 'pdf') {
     var a = document.createElement('a');
-    a.href = r.dataUrl; a.download = 'bijlage.pdf';
+    schoolDownloadBron(a, r.dataUrl); a.download = 'bijlage.pdf';
     document.body.appendChild(a); a.click(); a.remove();
     return;
   }
@@ -39,10 +47,10 @@ window.toonSchoolopname = function (soort, blob, plek) {
   el.addEventListener('error', function () {
     var p = document.createElement('p'), a = document.createElement('a');
     p.className = 'mini stil'; p.textContent = 'Dit toestel kan deze opname niet afspelen. ';
-    a.href = url; a.download = 'opname.' + (blob.type.split('/')[1] || 'webm'); a.textContent = 'Download de opname';
+    schoolDownloadBron(a, url); a.download = 'opname.' + (blob.type.split('/')[1] || 'webm'); a.textContent = 'Download de opname';
     p.appendChild(a); if (el.parentNode) el.replaceWith(p);
   });
-  el.src = url;
+  schoolOpnameBron(el, url);
   plek.appendChild(el);
   return el;
 };

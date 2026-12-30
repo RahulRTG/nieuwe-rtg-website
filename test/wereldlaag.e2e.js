@@ -37,7 +37,7 @@ test('LivingOS editorial home: responsive example, real destinations, language a
     letOpFouten(page, errors);
     page.on('request', r => { if (/\/api\/(like|salon\/(bewaar|reageer|plaats))$/.test(new URL(r.url()).pathname)) writes.push(r.url()); });
     await page.goto(srv.base + '/apps/wereld.html', { waitUntil: 'domcontentloaded' });
-    await page.waitForSelector('body[data-rtg-adaptive-ready="true"]');
+    await page.waitForSelector('.ds-edge__balk');
     await page.waitForSelector('.living-example-head');
     assert.match(await page.locator('.living-example-head').innerText(), /Voorbeeldmoment/);
     assert.equal(await page.locator('.living-welcome .tel,.living-welcome .auteur').count(), 0, 'example is never a fabricated post');
@@ -47,9 +47,8 @@ test('LivingOS editorial home: responsive example, real destinations, language a
     assert.equal(await page.locator('#livingNearby').getAttribute('href'), '/apps/foodcourt.html');
     for (const width of [320, 390, 1440]) {
       await page.setViewportSize({ width, height: 844 });
-      if (width >= 1000) await page.locator('.wp-domain > summary').click();
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true, 'no horizontal overflow at ' + width);
-      assert.equal(await page.locator('.rtg-adaptive-bar').count(), 1);
+      assert.equal(await page.locator('.ds-edge__balk').count(), 1);
       assert.equal(await page.locator('.social-nav').isVisible(), false);
       assert.equal(await page.locator('#feedHeading h2').evaluate(e => e.getBoundingClientRect().height > 20), true, 'the editorial heading is visible');
     }
@@ -137,10 +136,9 @@ test('RTG Wereld: de schakelaar, de ene feed, en de sprong naar de berichten-app
 
     // 1. de vijf werelden staan er, en Business is voor de RTG-pas DICHT --
     //    zichtbaar, want wegstoppen wat je niet hebt is oneerlijk naar beide kanten
-    await page.locator('.wp-story a').click();
     await page.waitForSelector('#werelden button', { timeout: 15000 });
-    await page.waitForSelector('body[data-rtg-adaptive-ready="true"]');
-    assert.equal(await page.locator('main .wp-scene').isVisible(), true,
+    await page.waitForSelector('.ds-edge__balk');
+    assert.equal(await page.locator('#saloon').isVisible(), true,
       'het verhaal en de fotografische ingangen blijven inhoud, ook nadat de Edge de bediening overneemt');
     assert.equal(await page.locator('.moment img').count(), 3, 'de snelle ingangen dragen echte fotografie');
     await page.waitForSelector('#passport:not([hidden])', { timeout: 15000 });
@@ -208,19 +206,19 @@ test('RTG Wereld: de schakelaar, de ene feed, en de sprong naar de berichten-app
     await page.goto(base + '/apps/wereld.html', { waitUntil: 'domcontentloaded' });
     // The phone opens the native feed directly; no hidden desktop wrapper.
     await page.waitForSelector('#werelden button', { timeout: 15000 });
-    await page.waitForSelector('body[data-rtg-edge-2-rendered="true"]', { timeout: 15000 });
-    assert.equal(await page.locator('.rtg-edge-chrome').count(), 1,
+    await page.waitForSelector('.ds-edge__balk', { timeout: 15000 });
+    assert.equal(await page.locator('.ds-edge').count(), 1,
       'de wereld heeft exact één Edge-schil');
     // De standaard Edge Bar vervangt de app-eigen navigatie. Wacht tot die
     // overdracht af is; de oude balk kan tijdens het opstarten nog kort bestaan.
-    await page.waitForSelector('body[data-rtg-adaptive-ready="true"] .rtg-adaptive-bar', { state: 'visible' });
+    await page.waitForSelector('.ds-edge__balk', { state: 'visible' });
     const navmaat = await page.evaluate(() => {
-      const nav = document.querySelector('.rtg-adaptive-bar');
-      const oud = document.querySelector('body > nav.balk');
+      const nav = document.querySelector('.ds-edge__balk');
+      const oud = document.querySelector('.social-nav');
       const r = nav.getBoundingClientRect();
-      const links = [...nav.querySelectorAll('button')].map(a => {
+      const links = [...nav.querySelectorAll(':scope > button,:scope > a')].map(a => {
         const x = a.getBoundingClientRect();
-        return { naam: a.dataset.rtgAdaptiveAction, left: x.left, right: x.right,
+        return { naam: a.dataset.dsEdge || (a.getAttribute("href") === "/apps/wereld.html" ? "werelden" : null), left: x.left, right: x.right,
           top: x.top, bottom: x.bottom, width: x.width, height: x.height };
       });
       return { nav: { left: r.left, right: r.right, top: r.top, bottom: r.bottom,
@@ -228,7 +226,7 @@ test('RTG Wereld: de schakelaar, de ene feed, en de sprong naar de berichten-app
       oudeBalkVerborgen: getComputedStyle(oud).display === 'none', links };
     });
     assert.equal(navmaat.oudeBalkVerborgen, true, 'er hoort geen tweede app-eigen bedieningsbalk te blijven staan');
-    assert.deepEqual(navmaat.links.map(x => x.naam), ['home', 'worlds', 'ai', 'context', 'menu']);
+    assert.deepEqual(navmaat.links.map(x => x.naam), ['home', 'werelden', 'rahul', 'acties', 'menu']);
     assert.ok(navmaat.nav.left >= 0 && navmaat.nav.right <= 321,
       'de vijf gedeelde knoppen passen binnen het scherm: ' + JSON.stringify(navmaat));
     assert.ok(navmaat.nav.top >= 0 && navmaat.nav.bottom <= 721,
@@ -242,7 +240,7 @@ test('RTG Wereld: de schakelaar, de ene feed, en de sprong naar de berichten-app
         'gedeelde knoppen overlappen op 320 px: ' + JSON.stringify(navmaat.links));
     });
     await require('./helper').edgeActies(page);
-    await page.click('[data-rtg-adaptive-source="profielTab"]');
+    await page.locator('#dsEdgeBlad').getByRole('button', {name:'Bekijk uw profiel',exact:true}).click();
     await page.waitForSelector('.laag .veld select', { timeout: 15000 });
 
     const bron = await page.evaluate(() => document.querySelector('.laag .bron').textContent);
@@ -283,7 +281,7 @@ test('RTG Wereld: de schakelaar, de ene feed, en de sprong naar de berichten-app
        leeg paneel te tonen. Die regel komt uit /api/wereld/state en staat niet
        in de HTML -- dat is precies wat hier wordt nagetrokken. */
     await require('./helper').edgeActies(page);
-    await page.click('[data-rtg-adaptive-source="ontdekTab"]');
+    await page.locator('#dsEdgeBlad').getByRole('button', {name:'Zoek in uw netwerk',exact:true}).click();
     await page.waitForURL(/\/apps\/app\.html/, { timeout: 10000 });
 
     /* 7. dezelfde tab met een pas die het WEL heeft: zoeken werkt, en de
@@ -297,15 +295,14 @@ test('RTG Wereld: de schakelaar, de ene feed, en de sprong naar de berichten-app
       localStorage.setItem('rtg_lang', 'nl'); localStorage.setItem('rtg_cookieinfo_v1', '1');
     }, b);
     await page2.goto(base + '/apps/wereld.html', { waitUntil: 'domcontentloaded' });
-    await page2.locator('.wp-story a').click();
     await page2.waitForSelector('#werelden button', { timeout: 15000 });
-    await page2.waitForSelector('body[data-rtg-edge-2-rendered="true"]', { timeout: 15000 });
+    await page2.waitForSelector('.ds-edge__balk', { timeout: 15000 });
     assert.match(await page2.locator('#passport').innerText(), /Signature/i,
       'Lifestyle hoort als Signature in het member passport te staan');
     assert.equal(await page2.locator('#lenzen [aria-disabled="true"]').count(), 0,
       'Signature krijgt alle vijf de lenzen');
     await require('./helper').edgeActies(page2);
-    await page2.click('[data-rtg-adaptive-source="ontdekTab"]');
+    await page2.locator('#dsEdgeBlad').getByRole('button', {name:'Zoek in uw netwerk',exact:true}).click();
     await page2.waitForSelector('#zoekform', { timeout: 10000 });
     assert.equal(await page2.evaluate(() => location.pathname), '/apps/wereld.html',
       'met het vermogen hoort Ontdek IN de app te blijven');
@@ -320,7 +317,7 @@ test('RTG Wereld: de schakelaar, de ene feed, en de sprong naar de berichten-app
 
     // 8. en "wie bekeek mijn profiel" staat op de Profiel-tab van B
     await require('./helper').edgeActies(page2);
-    await page2.click('[data-rtg-adaptive-source="profielTab"]');
+    await page2.locator('#dsEdgeBlad').getByRole('button', {name:'Bekijk uw profiel',exact:true}).click();
     await page2.waitForSelector('#bezoekers', { timeout: 10000 });
     const bez = await page2.evaluate(() => document.getElementById('bezoekers').textContent);
     assert.match(bez, /geen onzichtbare stand/i,
@@ -330,7 +327,6 @@ test('RTG Wereld: de schakelaar, de ene feed, en de sprong naar de berichten-app
     // de projectie, nooit een eigen bericht of iemands identiteit.
     await api(base, '/api/wereld/modus', { modus: 'prive' }, b);
     await page2.goto(base + '/apps/wereld.html', { waitUntil: 'domcontentloaded' });
-    await page2.locator('.wp-domain > summary').click();
     await page2.waitForSelector('#feed .leeg', { timeout: 15000 });
     assert.match(await page2.locator('#feed .leeg').innerText(), /Geen resultaten/);
     assert.equal(await page2.locator('#feed .tel,#feed .auteur').count(), 0);
@@ -345,11 +341,11 @@ test('RTG Wereld: de schakelaar, de ene feed, en de sprong naar de berichten-app
     // Dezelfde route in een werkvlak houdt de inhoud, maar geen tweede balk.
     // Voor deze regel verscheen hier aantoonbaar nog de oude social-nav.
     await page2.goto(base + '/apps/wereld.html?embed=1', { waitUntil: 'domcontentloaded' });
-    await page2.waitForSelector('body.rtg-edge-embed');
+    await page2.waitForSelector('html.ds-ingebed');
     await page2.waitForSelector('#feed .leeg');
     assert.equal(await page2.locator('.social-nav').isVisible(), false);
     assert.equal(await page2.locator('main .living-intro').isVisible(), true);
-    assert.equal(await page2.locator('.rtg-adaptive-bar').count(), 0);
+    assert.equal(await page2.locator('.ds-edge__balk').count(), 0);
     assert.deepEqual(fouten, [], 'geen JS-fouten tijdens het scherm');
   } finally {
     if (browser) await browser.close();

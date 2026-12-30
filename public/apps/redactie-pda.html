@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -9,119 +9,36 @@
 <meta name="theme-color" content="#0C0C0B">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Redactie PDA">
-<link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<link href="/shared/workos-premium.css" rel="stylesheet">
-<style>
-  :root{ --bg:var(--rtg-bg); --card:var(--rtg-card); --card2:var(--rtg-card2); --line:var(--rtg-line);
-    --txt:var(--rtg-txt); --muted:var(--rtg-muted); --soft:var(--rtg-soft); --burgundy:#C23A5E; --gold:#A98F1C; --green:#4C9A75; }
-  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;max-width:520px;margin:0 auto;}
-  h1,h2{font-family:'Bodoni Moda',serif;font-weight:500;}
-  header{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top) + .7rem) 1rem .7rem;display:flex;align-items:center;gap:.6rem;}
-  header .ey{font-size:.58rem;letter-spacing:.24em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));}
-  header h1{font-size:1rem;}
-  .terug{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:0;padding:.35rem .6rem;font:inherit;font-size:.78rem;cursor:pointer;text-decoration:none;}
-  .sp{flex:1;}
-  main{padding:1rem;}
-  .kaart{background:var(--card);border:1px solid var(--line);border-radius:0;padding:1rem;margin-bottom:1rem;}
-  label.lab{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);display:block;margin:.5rem 0 .25rem;}
-  input,textarea,select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:0;color:var(--txt);font:inherit;font-size:1rem;padding:.65rem .7rem;}
-  textarea{resize:vertical;line-height:1.6;}
-  .knop{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--txt);font:inherit;font-size:.95rem;font-weight:600;border-radius:0;padding:.8rem;cursor:pointer;margin-top:.6rem;}
-  .knop.prim{background:var(--burgundy);border-color:var(--burgundy);color:#fff;font-weight:700;}
-  .knop.stil{background:transparent;}
-  .art{display:flex;align-items:center;gap:.6rem;border-bottom:1px solid var(--line);padding:.6rem 0;}
-  .art:last-child{border-bottom:0;} .art .t{flex:1;min-width:0;} .art .t b{display:block;font-size:.9rem;} .art .t small{color:var(--soft);}
-  .badge{font-size:.6rem;letter-spacing:.06em;text-transform:uppercase;padding:.12rem .45rem;border-radius:0;border:1px solid var(--line);}
-  .badge.live{color:var(--rtg-leesgroen,var(--green));border-color:var(--rtg-leesgroen,var(--green));} .badge.concept{color:var(--rtg-leesgoud,var(--gold));border-color:var(--gold);}
-  .mini{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:0;padding:.3rem .55rem;font:inherit;font-size:.75rem;cursor:pointer;}
-  .melding{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);background:#000;border:1px solid var(--gold);color:var(--txt);padding:.55rem .9rem;border-radius:0;font-size:.82rem;opacity:0;transition:opacity .25s;pointer-events:none;z-index:60;}
-  .inlog{margin:4rem auto;text-align:center;padding:0 1.2rem;}
-  /* een link die in zijn eentje een alinea vult is geen link IN een zin: WCAG
-     2.5.8 zondert hem niet uit, dus hij hoort 24px hoog te zijn */
-  .inlog a{color:var(--rtg-leesgoud,var(--gold));display:inline-block;padding:.25rem 0;min-height:24px;}
-  .hint{color:var(--soft);font-size:.8rem;line-height:1.5;}
-</style>
-<link href="/shared/ios.css" rel="stylesheet">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-14jo6ez:not(#_#_#_){font-family:'Bodoni Moda',serif}
-.s-gidsbo:not(#_#_#_){font-size:1rem}
-.s-prlthd:not(#_#_#_){font-size:1.1rem}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
+
+
+
+
+
+
+
+
+
+
+
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js" defer></script>
+<script src="/apps/redactiewerk-scherm.js" defer></script>
 </head>
-<body class="rtg-stijl" data-workos-premium data-workos-home="/apps/leverancier.html" data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard">
-<header>
+<body class="rtg-stijl ds-scherm ds-redactiewerk" data-ds-schermtype="taak" data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-skip" href="#hoofd">Naar de inhoud</a>
+<header class="ds-redactiekop">
   <a class="terug" href="/apps/redactie.html">← Redactie</a>
   <div><div class="ey">RTG Journalistiek</div><h1>Verslaggever</h1></div>
 </header>
 <main id="hoofd"></main>
-<div class="melding" id="melding" role="status"></div>
+<div class="melding" id="melding" aria-live="polite" role="status"></div>
 <!-- uitvoer.js zonder defer en voor het eigen script: dat meldt hieronder zijn eigen model aan -->
 <script src="/shared/uitvoer.js"></script>
-<script>
-const $=s=>document.querySelector(s);
-const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let TOKEN=null; try{ TOKEN=localStorage.getItem('rtg_sup_token'); }catch(e){}
-const api=(pad,body)=>fetch('/api/supplier/redactie/'+pad,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+TOKEN},body:JSON.stringify(body||{})}).then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Er ging iets mis.');return d;});
-function meld(t){const m=$('#melding');m.textContent=t;m.style.opacity='1';clearTimeout(m._t);m._t=setTimeout(()=>m.style.opacity='0',2600);}
-let RUBRIEKEN=[], STAND=null;
-async function laad(){ try{ const s=await api('staat'); STAND=s; RUBRIEKEN=s.rubrieken||[]; render(s); }catch(e){ meld(e.message); } }
-/* Meenemen (shared/uitvoer.js): de verslaggever neemt zijn recente stukken mee
-   met de velden los -- kop, rubriek, status, gelezen, datum -- en niet de regel
-   "Rubriek · 12 gelezen" die op het scherm staat. Precies de tien die de PDA
-   toont, want wat u ziet is wat u meeneemt. */
-if(window.RTGUitvoer) RTGUitvoer.bron(function(){
-  if(!STAND) return null;
-  return { naam:'artikelen', kolommen:['kop','rubriek','status','gelezen','bijgewerkt'],
-    rijen:(STAND.recent||[]).slice(0,10).map(function(a){
-      return [a.titel||'', a.rubriek||'', a.status||'', a.gelezen||0, String(a.bij||'').slice(0,10)]; }) };
-});
-function render(s){
-  const opts=RUBRIEKEN.map(r=>'<option>'+esc(r)+'</option>').join('');
-  $('#hoofd').innerHTML='<div class="kaart"><h2 class="s-prlthd">Snel vanaf locatie</h2><p class="hint">Schrijf kort, publiceer meteen. Bijschaven kan later op de redactie.</p>'+
-    '<label class="lab">Kop</label><input id="titel" maxlength="160" placeholder="Wat gebeurt er?">'+
-    '<label class="lab">Rubriek</label><select id="rubriek">'+opts+'</select>'+
-    '<label class="lab">Tekst</label><textarea id="tekst" rows="6" maxlength="20000" placeholder="Korte verslaggeving…"></textarea>'+
-    '<button class="knop prim" id="pub">Publiceer nu</button>'+
-    '<button class="knop stil" id="concept">Bewaar als concept</button></div>'+
-    '<div class="kaart"><h2 class="s-gidsbo">Recent</h2><div class="h-mt40" id="recent"></div></div>';
-  $('#pub').addEventListener('click',()=>verstuur(true));
-  $('#concept').addEventListener('click',()=>verstuur(false));
-  const r=$('#recent'); const lijst=(s.recent||[]).slice(0,10);
-  if(!lijst.length){ r.innerHTML='<div class="hint">Nog niets geplaatst.</div>'; return; }
-  r.innerHTML=''; lijst.forEach(a=>{
-    const el=document.createElement('div'); el.className='art';
-    el.innerHTML='<div class="t"><b>'+esc(a.titel)+'</b><small>'+esc(a.rubriek)+' · '+(a.gelezen||0)+' gelezen</small></div><span class="badge '+(a.status==='live'?'live">Live':'concept">Concept')+'</span>';
-    const b=document.createElement('button'); b.className='mini'; b.textContent=a.status==='live'?'Concept':'Publiceer';
-    b.addEventListener('click',async()=>{ try{ await api(a.status==='live'?'artikel/concept':'artikel/publiceer',{id:a.id}); laad(); }catch(e){meld(e.message);} });
-    el.appendChild(b); r.appendChild(el);
-  });
-}
-async function verstuur(publiceren){
-  const titel=$('#titel').value.trim(); if(!titel){ meld('Geef een kop.'); return; }
-  const body={titel,rubriek:$('#rubriek').value,inhoud:$('#tekst').value};
-  try{ if(publiceren) await api('snel',body); else await api('artikel/bewaar',body); meld(publiceren?'Gepubliceerd.':'Concept bewaard.'); laad(); }
-  catch(e){ meld(e.message); }
-}
-if(!TOKEN){ $('#hoofd').innerHTML='<div class="inlog"><h2 class="s-14jo6ez">Log in op de zaak-app</h2><p class="hint h-mt60">De verslaggevers-PDA hoort bij je nieuwsbedrijf.</p><p class="h-mt100"><a href="/apps/leverancier.html">Naar de zaak-app →</a></p></div>'; }
-else laad();
-</script>
+<script src="/apps/redactie-pda-scherm.js"></script>
 <script src="/shared/basis.js" defer></script>
 <script src="/shared/bediening.js" defer></script>
 <script src="/shared/randen.js" defer></script>
@@ -130,6 +47,6 @@ else laad();
 <script src="/shared/metgezel.js" defer></script>
 <script src="/shared/sneltoets.js" defer></script>
 <script src="/shared/ios.js" defer></script>
-<script src="/shared/workos-premium.js"></script>
+
 </body>
 </html>

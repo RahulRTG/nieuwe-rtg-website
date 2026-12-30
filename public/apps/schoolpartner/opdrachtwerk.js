@@ -18,11 +18,11 @@ window.SPart.opdrachtwerk = function (oid, wid, TEGEN, klaar) {
       return rij.map(function (x, i) {
         var naam = ({ pdf: 'Pdf ', geluid: 'Geluid ', video: 'Video ' }[x.soort] || 'Foto ') + (i + 1);
         if (x.weg) return '<p class="stil">' + naam + ': ' + esc(x.weg) + '</p>';
-        return '<div class="rij h-mt50"><span>' + naam + '</span><button class="knop" type="button" data-bijlees="' + esc(x.id) + '">' + ({ pdf: 'Download', geluid: 'Luister' }[x.soort] || 'Bekijk') + '</button>' +
+        return '<div class="rij ds-inhoud-mt50"><span>' + naam + '</span><button class="knop" type="button" data-bijlees="' + esc(x.id) + '">' + ({ pdf: 'Download', geluid: 'Luister' }[x.soort] || 'Bekijk') + '</button>' +
           '<button class="knop" type="button" data-bijwis="' + esc(x.id) + '">Haal weg</button></div><div data-bijplek="' + esc(x.id) + '"></div>' + (x.over ? '<p class="stil">' + esc(x.over) + '</p>' : '');
       }).join('');
     }
-    vak.innerHTML = '<div class="kaart h-mt50"><div class="kop">' + esc(w.naam) + '</div>' +
+    vak.innerHTML = '<div class="kaart ds-inhoud-mt50"><div class="kop">' + esc(w.naam) + '</div>' +
       '<div class="ds-schooltekst">' + esc(w.werk[w.werk.length - 1].tekst) + '</div>' + bijlagen(w.werk[w.werk.length - 1].bijlagen) +
       (w.werk.length > 1 ? '<details><summary class="stil">Eerdere versies</summary>' + w.werk.slice(0, -1).map(function (x, i) {
         return '<p class="stil">Versie ' + (i + 1) + '</p><div class="ds-schooltekst">' + esc(x.tekst) + '</div>' + bijlagen(x.bijlagen);
@@ -33,16 +33,16 @@ window.SPart.opdrachtwerk = function (oid, wid, TEGEN, klaar) {
             return '<option value="' + i + '"' + (b.scores[c.id] === i ? ' selected' : '') + '>' + esc(n.naam) + ' (' + n.punten + ')</option>';
           }).join('') + '</select></label>';
       }).join('') +
-      '<textarea class="ds-schoolschrijf veld h-mt50" id="opdFeedback" rows="3" maxlength="2000" placeholder="Feedback" aria-label="Feedback">' +
+      '<textarea class="ds-schoolschrijf veld ds-inhoud-mt50" id="opdFeedback" rows="3" maxlength="2000" placeholder="Feedback" aria-label="Feedback">' +
         esc(b.feedback || (w.stand === 'terug' && r.body.inzending.terug ? r.body.inzending.terug.feedback : '')) + '</textarea>' +
       P.gesproken.vak(w, bijlagen) +
-      '<div class="rij h-mt50"><input class="veld h-kolom9" id="opdCijfer" type="number" min="1" max="10" step="0.1" placeholder="Cijfer" aria-label="Cijfer" value="' + (b.cijfer || '') + '">' +
+      '<div class="rij ds-inhoud-mt50"><input class="veld ds-inhoud-kolom9" id="opdCijfer" type="number" min="1" max="10" step="0.1" placeholder="Cijfer" aria-label="Cijfer" value="' + (b.cijfer || '') + '">' +
       '<span class="stil" id="opdVoorstel"></span>' +
       (w.stand === 'terug' ? '<span class="tag">wacht op een nieuwe versie</span>'
         : '<button class="knop p" id="opdOordeel" type="button">' + (w.beoordeling ? 'Stel het oordeel bij' : 'Leg het oordeel vast') + '</button>' +
           (w.beoordeling ? '' : '<button class="knop" id="opdTerug" type="button">Stuur terug voor een nieuwe versie</button>')) + '</div>' +
       r.body.feedback.map(function (f) {
-        return '<div class="item h-boven"><span><b>Klasgenoot' + (f.van ? ' (' + esc(f.van) + ')' : '') + '</b><br>Sterk: ' + esc(f.sterk) + '<br>Tip: ' + esc(f.tip) + '</span>' +
+        return '<div class="item ds-inhoud-boven"><span><b>Klasgenoot' + (f.van ? ' (' + esc(f.van) + ')' : '') + '</b><br>Sterk: ' + esc(f.sterk) + '<br>Tip: ' + esc(f.tip) + '</span>' +
           '<label class="stil"><input type="checkbox" data-tegen="' + esc(f.id) + '"' + (TEGEN[oid].indexOf(f.id) >= 0 ? ' checked' : '') + '> tegenhouden</label></div>';
       }).join('') + '</div>';
 

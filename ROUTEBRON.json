@@ -2,13 +2,96 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-30T08:32:35.452Z",
-  "commit": "4701fd041",
+  "op": "2026-12-30T12:44:43.034Z",
+  "commit": "bc1492c3b",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
-   "boomVuil": false,
-   "ongecommitteInvoer": [],
+   "boomVuil": true,
+   "ongecommitteInvoer": [
+    "server/foundation/gezinshulp.js",
+    "server/kern/agenda.js",
+    "server/kern/agentteken.js",
+    "server/kern/lid/reisdossier.js",
+    "server/kern/overheid/bestuur.js",
+    "server/kern/reisbureau-aanvraag.js",
+    "server/kern/reisbureau-eap.js",
+    "server/kern/reisbureau-nevenbewijs.js",
+    "server/kern/reisbureau-prijsgrond.js",
+    "server/kern/reisbureau.js",
+    "server/kern/rtfappcatalogus-data.js",
+    "server/kern/stuur.js",
+    "server/kern/stuur/beleid-lijsten.js",
+    "server/kern/stuur/bevestiging.js",
+    "server/kern/stuur/eap/contract.js",
+    "server/kern/stuur/eap/deadline.js",
+    "server/kern/stuur/eap/lifecycle.js",
+    "server/kern/stuur/eap/minimum-epoch.js",
+    "server/kern/stuur/eap/protocol.js",
+    "server/kern/stuur/eap/restore-activate.js",
+    "server/kern/stuur/eap/restore-guard.js",
+    "server/kern/stuur/eap/restore-review.js",
+    "server/kern/stuur/eap/rollback-quarantine.js",
+    "server/kern/stuur/eap/runtime.js",
+    "server/kern/stuur/eap/trust-anchor.js",
+    "server/kern/stuur/eap/witness.js",
+    "server/kern/stuur/edge-planmotor.js",
+    "server/kern/stuur/waarborgcontract.js",
+    "server/kern/vertegenwoordiging/bevoegdheden.js",
+    "server/kern/visumtaak.js",
+    "server/lib/eap-recovery-signature.js",
+    "server/lib/eap-witness-client.js",
+    "server/lib/mutatiecontracten-eap.js",
+    "server/lib/mutatiecontracten.js",
+    "server/opzet/kernlaag6.js",
+    "server/opzet/stuur.js",
+    "server/routes/edge-eap.js",
+    "server/routes/edge-plan.js",
+    "server/routes/member/winkel.js",
+    "server/routes/stuur.js",
+    "server/server.js",
+    "server/foundation/gezinshulp.js",
+    "server/kern/agenda.js",
+    "server/kern/agentteken.js",
+    "server/kern/lid/reisdossier.js",
+    "server/kern/overheid/bestuur.js",
+    "server/kern/reisbureau-aanvraag.js",
+    "server/kern/reisbureau-eap.js",
+    "server/kern/reisbureau-nevenbewijs.js",
+    "server/kern/reisbureau-prijsgrond.js",
+    "server/kern/reisbureau.js",
+    "server/kern/rtfappcatalogus-data.js",
+    "server/kern/stuur.js",
+    "server/kern/stuur/beleid-lijsten.js",
+    "server/kern/stuur/bevestiging.js",
+    "server/kern/stuur/eap/contract.js",
+    "server/kern/stuur/eap/deadline.js",
+    "server/kern/stuur/eap/lifecycle.js",
+    "server/kern/stuur/eap/minimum-epoch.js",
+    "server/kern/stuur/eap/protocol.js",
+    "server/kern/stuur/eap/restore-activate.js",
+    "server/kern/stuur/eap/restore-guard.js",
+    "server/kern/stuur/eap/restore-review.js",
+    "server/kern/stuur/eap/rollback-quarantine.js",
+    "server/kern/stuur/eap/runtime.js",
+    "server/kern/stuur/eap/trust-anchor.js",
+    "server/kern/stuur/eap/witness.js",
+    "server/kern/stuur/edge-planmotor.js",
+    "server/kern/stuur/waarborgcontract.js",
+    "server/kern/vertegenwoordiging/bevoegdheden.js",
+    "server/kern/visumtaak.js",
+    "server/lib/eap-recovery-signature.js",
+    "server/lib/eap-witness-client.js",
+    "server/lib/mutatiecontracten-eap.js",
+    "server/lib/mutatiecontracten.js",
+    "server/opzet/kernlaag6.js",
+    "server/opzet/stuur.js",
+    "server/routes/edge-eap.js",
+    "server/routes/edge-plan.js",
+    "server/routes/member/winkel.js",
+    "server/routes/stuur.js",
+    "server/server.js"
+   ],
    "bestanden": [
     "SCHRIJFANALYSE.json",
     "scripts/lib/basis.js",
@@ -559,6 +642,8 @@
     "server/kern/afgeleid.js",
     "server/kern/afhaalcode-toegang.js",
     "server/kern/afhaalcode.js",
+    "server/kern/agenda-bewaren.js",
+    "server/kern/agenda-context.js",
     "server/kern/agenda-ics.js",
     "server/kern/agenda-idempotentie.js",
     "server/kern/agenda-opslag.js",
@@ -2692,6 +2777,7 @@
     "server/kern/notities-lezen.js",
     "server/kern/notities-opslag.js",
     "server/kern/notities-vergeten.js",
+    "server/kern/notities-vink.js",
     "server/kern/notities.js",
     "server/kern/objectlaag/caps.js",
     "server/kern/objectlaag/event.js",
@@ -3056,7 +3142,11 @@
     "server/kern/rechterhand/maison.js",
     "server/kern/rechterhand/mecenaat.js",
     "server/kern/rechterhand/nalatenschap.js",
+    "server/kern/rechterhand/reisboek-aanvraagbron.js",
+    "server/kern/rechterhand/reisboek-context.js",
+    "server/kern/rechterhand/reisboek-schrijf.js",
     "server/kern/rechterhand/reisboek.js",
+    "server/kern/rechterhand/reisconcept.js",
     "server/kern/rechterhand/table.js",
     "server/kern/redactie/hoofdredacteur.js",
     "server/kern/redactie/index.js",
@@ -3082,6 +3172,7 @@
     "server/kern/reisbieb/gidsen/midden-oosten-noord-afrika.js",
     "server/kern/reisbieb/gidsen/oceanie.js",
     "server/kern/reisbieb/index.js",
+    "server/kern/reisbureau-aanvraag.js",
     "server/kern/reisbureau-advies.js",
     "server/kern/reisbureau-bedrijfsbeeld.js",
     "server/kern/reisbureau-besluit.js",
@@ -3090,6 +3181,7 @@
     "server/kern/reisbureau-betalingsrijen.js",
     "server/kern/reisbureau-briefing.js",
     "server/kern/reisbureau-context.js",
+    "server/kern/reisbureau-eap.js",
     "server/kern/reisbureau-geldrijen.js",
     "server/kern/reisbureau-grenzen.js",
     "server/kern/reisbureau-inning.js",
@@ -3110,6 +3202,7 @@
     "server/kern/reisbureau-nazorg.js",
     "server/kern/reisbureau-nazorgbeeld.js",
     "server/kern/reisbureau-nazorgtransactie.js",
+    "server/kern/reisbureau-nevenbewijs.js",
     "server/kern/reisbureau-opslag.js",
     "server/kern/reisbureau-prijsgrond.js",
     "server/kern/reisbureau-programma.js",
@@ -3660,6 +3753,19 @@
     "server/kern/stuur/bevestiging.js",
     "server/kern/stuur/bon.js",
     "server/kern/stuur/classificatie.js",
+    "server/kern/stuur/eap/contract.js",
+    "server/kern/stuur/eap/deadline.js",
+    "server/kern/stuur/eap/lifecycle.js",
+    "server/kern/stuur/eap/minimum-epoch.js",
+    "server/kern/stuur/eap/protocol.js",
+    "server/kern/stuur/eap/restore-activate.js",
+    "server/kern/stuur/eap/restore-guard.js",
+    "server/kern/stuur/eap/restore-review.js",
+    "server/kern/stuur/eap/rollback-quarantine.js",
+    "server/kern/stuur/eap/runtime.js",
+    "server/kern/stuur/eap/trust-anchor.js",
+    "server/kern/stuur/eap/witness.js",
+    "server/kern/stuur/edge-planmotor.js",
     "server/kern/stuur/frictieschaduw-telling.js",
     "server/kern/stuur/frictieschaduw.js",
     "server/kern/stuur/gereedschap.js",
@@ -4155,6 +4261,8 @@
     "server/lib/dubbeltik.js",
     "server/lib/dubbeltikkast.js",
     "server/lib/duurzaam.js",
+    "server/lib/eap-recovery-signature.js",
+    "server/lib/eap-witness-client.js",
     "server/lib/eenmalig-geheim-routes.js",
     "server/lib/eindstatus.js",
     "server/lib/experience-canon.js",
@@ -4348,6 +4456,7 @@
     "server/lib/mutatiecontracten-document.js",
     "server/lib/mutatiecontracten-drager.js",
     "server/lib/mutatiecontracten-drop.js",
+    "server/lib/mutatiecontracten-eap.js",
     "server/lib/mutatiecontracten-eerste.js",
     "server/lib/mutatiecontracten-effect.js",
     "server/lib/mutatiecontracten-effectguard.js",
@@ -4770,6 +4879,7 @@
     "server/opzet/stopspoeling.js",
     "server/opzet/storingenwebhook.js",
     "server/opzet/stroomtoegang.js",
+    "server/opzet/stuur.js",
     "server/opzet/taalroutes.js",
     "server/opzet/theater.js",
     "server/opzet/thuistoegang.js",
@@ -4929,6 +5039,8 @@
     "server/routes/doos.js",
     "server/routes/drm.js",
     "server/routes/economie.js",
+    "server/routes/edge-eap.js",
+    "server/routes/edge-plan.js",
     "server/routes/eigenaarherstel.js",
     "server/routes/experience.js",
     "server/routes/facturatie.js",
@@ -5796,7 +5908,6 @@
     "server/betaal/connect",
     "server/betaal/uitbetaalgate.json",
     "server/config",
-    "server/data",
     "server/db",
     "server/db/tx",
     "server/foundation",
@@ -6026,6 +6137,7 @@
     "server/kern/stadsweefsel",
     "server/kern/studio",
     "server/kern/stuur",
+    "server/kern/stuur/eap",
     "server/kern/stuur/gevolgcontract",
     "server/kern/stuur/menstaal.json",
     "server/kern/systeemwetten",
@@ -6812,6 +6924,9 @@
      "pad": "server/kern/stuur"
     },
     {
+     "pad": "server/kern/stuur/eap"
+    },
+    {
      "pad": "server/kern/stuur/gevolgcontract"
     },
     {
@@ -7142,9 +7257,9 @@
  },
  "grens": "Een verschil is pas een TEGENSPRAAK als beide betrokken bestanden stilstaan sinds het stempel van het andere register. Verschilt de leeftijd, dan vergelijk je twee momenten -- dat wordt hier apart geteld en nooit als tegenspraak gepresenteerd.",
  "gemeten": {
-  "routerRoutes": 5855,
+  "routerRoutes": 5862,
   "routerRoutesZonderBestand": 4,
-  "routerRoutesMetBestand": 5851,
+  "routerRoutesMetBestand": 5858,
   "bronRoutesMetBestand": 5360,
   "beideKennen": 5025,
   "gelijk": 5025,
@@ -7152,9 +7267,9 @@
   "waarvanVerouderd": 0,
   "waarvanTegenspraak": 0,
   "waarvanNietVastTeStellen": 0,
-  "alleenRouter": 826,
+  "alleenRouter": 833,
   "alleenBron": 335,
-  "toetsbaarPct": 85.9
+  "toetsbaarPct": 85.8
  },
  "verschillen": [],
  "alleenRouterVoorbeeld": [
@@ -9250,7 +9365,14 @@
   "POST /api/member/dm/send",
   "POST /api/member/doe",
   "POST /api/member/doe/bevestig",
+  "POST /api/member/doe/eap/confirm",
+  "POST /api/member/doe/eap/list",
+  "POST /api/member/doe/eap/prepare",
+  "POST /api/member/doe/eap/reconcile",
+  "POST /api/member/doe/eap/revoke",
+  "POST /api/member/doe/eap/status",
   "POST /api/member/doe/kaart",
+  "POST /api/member/doe/plan",
   "POST /api/member/dossier",
   "POST /api/member/find",
   "POST /api/member/huis/dossier",
@@ -24210,7 +24332,7 @@
   {
    "route": "POST /api/meldingen/voorkeur",
    "bestand": "server/routes/member/winkel.js",
-   "regel": 154,
+   "regel": 155,
    "samengesteld": false
   },
   {
@@ -24924,19 +25046,61 @@
   {
    "route": "POST /api/member/doe",
    "bestand": "server/routes/stuur.js",
-   "regel": 113,
+   "regel": 116,
    "samengesteld": false
   },
   {
    "route": "POST /api/member/doe/bevestig",
    "bestand": "server/routes/stuur.js",
-   "regel": 114,
+   "regel": 117,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/member/doe/eap/confirm",
+   "bestand": "server/routes/edge-eap.js",
+   "regel": 14,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/member/doe/eap/list",
+   "bestand": "server/routes/edge-eap.js",
+   "regel": 22,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/member/doe/eap/prepare",
+   "bestand": "server/routes/edge-eap.js",
+   "regel": 13,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/member/doe/eap/reconcile",
+   "bestand": "server/routes/edge-eap.js",
+   "regel": 20,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/member/doe/eap/revoke",
+   "bestand": "server/routes/edge-eap.js",
+   "regel": 21,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/member/doe/eap/status",
+   "bestand": "server/routes/edge-eap.js",
+   "regel": 19,
    "samengesteld": false
   },
   {
    "route": "POST /api/member/doe/kaart",
    "bestand": "server/routes/stuur.js",
-   "regel": 122,
+   "regel": 125,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/member/doe/plan",
+   "bestand": "server/routes/edge-plan.js",
+   "regel": 7,
    "samengesteld": false
   },
   {
@@ -27066,7 +27230,7 @@
   {
    "route": "POST /api/member/voorstel/intrek",
    "bestand": "server/routes/stuur.js",
-   "regel": 111,
+   "regel": 114,
    "samengesteld": false
   },
   {
@@ -29124,13 +29288,13 @@
   {
    "route": "POST /api/office/doe",
    "bestand": "server/routes/stuur.js",
-   "regel": 156,
+   "regel": 159,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/doe/kaart",
    "bestand": "server/routes/stuur.js",
-   "regel": 157,
+   "regel": 160,
    "samengesteld": false
   },
   {
@@ -33480,19 +33644,19 @@
   {
    "route": "POST /api/paspoort/beslis",
    "bestand": "server/routes/member/winkel.js",
-   "regel": 140,
+   "regel": 141,
    "samengesteld": false
   },
   {
    "route": "POST /api/paspoort/mijn",
    "bestand": "server/routes/member/winkel.js",
-   "regel": 136,
+   "regel": 137,
    "samengesteld": false
   },
   {
    "route": "POST /api/paspoort/trek-in",
    "bestand": "server/routes/member/winkel.js",
-   "regel": 147,
+   "regel": 148,
    "samengesteld": false
   },
   {
@@ -34194,25 +34358,25 @@
   {
    "route": "POST /api/reisbureau/advies",
    "bestand": "server/routes/member/winkel.js",
-   "regel": 102,
+   "regel": 103,
    "samengesteld": false
   },
   {
    "route": "POST /api/reisbureau/afzeggen",
    "bestand": "server/routes/member/winkel.js",
-   "regel": 88,
+   "regel": 89,
    "samengesteld": false
   },
   {
    "route": "POST /api/reisbureau/annuleer",
    "bestand": "server/routes/member/winkel.js",
-   "regel": 70,
+   "regel": 71,
    "samengesteld": false
   },
   {
    "route": "POST /api/reisbureau/betaal",
    "bestand": "server/routes/member/winkel.js",
-   "regel": 62,
+   "regel": 63,
    "samengesteld": false
   },
   {
@@ -34266,19 +34430,19 @@
   {
    "route": "POST /api/reisbureau/mijn",
    "bestand": "server/routes/member/winkel.js",
-   "regel": 45,
+   "regel": 46,
    "samengesteld": false
   },
   {
    "route": "POST /api/reisbureau/thuis",
    "bestand": "server/routes/member/winkel.js",
-   "regel": 96,
+   "regel": 97,
    "samengesteld": false
   },
   {
    "route": "POST /api/reisbureau/wijzig",
    "bestand": "server/routes/member/winkel.js",
-   "regel": 82,
+   "regel": 83,
    "samengesteld": false
   },
   {
@@ -34446,25 +34610,25 @@
   {
    "route": "POST /api/retail/catalogus",
    "bestand": "server/routes/member/winkel.js",
-   "regel": 110,
+   "regel": 111,
    "samengesteld": false
   },
   {
    "route": "POST /api/retail/mijn",
    "bestand": "server/routes/member/winkel.js",
-   "regel": 132,
+   "regel": 133,
    "samengesteld": false
   },
   {
    "route": "POST /api/retail/paskamer",
    "bestand": "server/routes/member/winkel.js",
-   "regel": 123,
+   "regel": 124,
    "samengesteld": false
   },
   {
    "route": "POST /api/retail/wishlist",
    "bestand": "server/routes/member/winkel.js",
-   "regel": 116,
+   "regel": 117,
    "samengesteld": false
   },
   {
@@ -38748,19 +38912,19 @@
   {
    "route": "POST /api/staff/doe",
    "bestand": "server/routes/stuur.js",
-   "regel": 117,
+   "regel": 120,
    "samengesteld": false
   },
   {
    "route": "POST /api/staff/doe/bevestig",
    "bestand": "server/routes/stuur.js",
-   "regel": 118,
+   "regel": 121,
    "samengesteld": false
   },
   {
    "route": "POST /api/staff/doe/kaart",
    "bestand": "server/routes/stuur.js",
-   "regel": 140,
+   "regel": 143,
    "samengesteld": false
   },
   {
@@ -40242,19 +40406,19 @@
   {
    "route": "POST /api/supplier/doe",
    "bestand": "server/routes/stuur.js",
-   "regel": 115,
+   "regel": 118,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/doe/bevestig",
    "bestand": "server/routes/stuur.js",
-   "regel": 116,
+   "regel": 119,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/doe/kaart",
    "bestand": "server/routes/stuur.js",
-   "regel": 137,
+   "regel": 140,
    "samengesteld": false
   },
   {

@@ -53,6 +53,7 @@ function omgeving(metSprong, frameActies) {
   if (frameActies) window.RTGDesktopFrame = { actions: () => frameActies, isOpen: () => false };
   if (metSprong) window.RTGSprong = { open() { uitgevoerd.push('alle-functies'); } };
   const document = { querySelectorAll: () => [bestaand], createDocumentFragment: () => node('fragment') };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'public/ds/edge-context.js'), 'utf8'), {window});
   vm.runInNewContext(bron, { window, document, setTimeout: fn => fn(), fetch: async () => ({ json: async () => ({}) }) });
   modi.navigatie();
   return { bladen, uitgevoerd };

@@ -48,7 +48,7 @@ test('postvak op het scherm: mappen, opbergen, ster, zoeken en het gesprek',
        mappenwerkplek blijft via ‘Alle post’ bereikbaar; deze toets volgt die
        echte gebruikersroute voordat hij het postvak controleert. */
     await edgeActies(page);
-    await page.locator('.rtg-adaptive-controls').getByRole('button', { name: /Alle post$/i }).click();
+    await page.locator('#dsEdgeBlad').getByRole('button', { name: /Alle post$/i }).click();
     await page.waitForSelector('.mapbalk', { timeout: 15000 });
 
     // de vier mappen staan er, en "Postvak in" is de open map

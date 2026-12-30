@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl" data-rtg-thema="foundation">
+<html data-ds="1" lang="nl" data-rtg-thema="foundation">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -10,19 +10,11 @@
 <link rel="manifest" href="/manifests/foundation.webmanifest">
 <link rel="icon" href="/icons/foundation.svg" type="image/svg+xml">
 <link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-deep-flows-2026.css" rel="stylesheet">
-<link href="premium.css" rel="stylesheet">
-<link href="/shared/rtg-foundation-samen-thuis-2026.css" rel="stylesheet">
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
-<script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
-<script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js" defer></script>
 </head>
-<body class="rtg-stijl foundation-samen-thuis" data-rtg-world="foundation" data-rtg-skin="heritage" data-session-helper="Sessie" data-rtg-layout="standard">
-<a class="st-skip" href="#stInhoud">Naar de inhoud</a>
+<body class="ds-scherm ds-foundation ds-persoonlijk ds-foundation-dag" data-ds-schermtype="taak" data-rtg-world="foundation" data-rtg-skin="heritage" data-session-helper="Sessie" data-rtg-layout="standard">
+<a class="ds-skip" href="#stInhoud">Naar de inhoud</a>
 <div class="st-top" role="banner">
   <a class="st-brand" href="index.html" aria-label="Naar FoundationOS">RTG</a>
   <div class="st-world"><b>FoundationOS</b><span>Gezin · thuis · samen</span></div>
@@ -30,9 +22,15 @@
 </div>
 
 <main id="stInhoud" class="st-main" tabindex="-1">
+<nav class="st-nav" aria-label="Samen Thuis navigatie">
+  <button type="button" class="is-actief" data-st-tab="vandaag" aria-current="page"><i data-glyf="maison"></i><span>Vandaag</span></button>
+  <button type="button" data-st-tab="gezin"><i data-glyf="vrienden"></i><span>Gezin</span></button>
+  <button type="button" class="st-plus" data-st-tab="regelen" data-ds-actie="Gezinsafspraak voorbereiden" aria-label="Even regelen"><b aria-hidden="true">+</b><span>Regelen</span></button>
+  <a href="mail.html"><i data-glyf="berichten"></i><span>Berichten</span></a>
+  <a href="index.html#alle-apps"><i data-glyf="paneel"></i><span>Meer</span></a>
+</nav>
   <section class="st-view is-actief" data-st-view="vandaag" aria-labelledby="stVandaagTitel">
     <div class="st-hero">
-      <div class="st-hero__beeld" aria-hidden="true"></div>
       <div class="st-hero__copy">
         <p class="st-kicker">Thuis is een team</p>
         <h1 id="stVandaagTitel">Samen begint met overzicht.</h1>
@@ -87,10 +85,10 @@
         <label for="stWie">Voor wie?</label>
         <select id="stWie"><option value="">Het hele gezin</option></select>
         <div id="stWanneerVelden" class="st-wanneer">
-          <label>Wanneer?<span><input id="stDatum" type="date" required><input id="stTijd" type="time" aria-label="Tijd, mag leeg"></span></label>
+          <label>Wanneer?<span><input id="stDatum" aria-label="Datum" type="date" required><input id="stTijd" type="time" aria-label="Tijd, mag leeg"></span></label>
         </div>
         <p id="stFout" class="st-fout" role="alert"></p>
-        <button class="st-hoofdknop st-hoofdknop--breed" id="stBewaar" type="submit">Zet op onze dag <i data-glyf="rechterhand"></i></button>
+        <button class="st-hoofdknop st-hoofdknop--breed" id="stBewaar" data-ds-actie="" type="submit">Zet op onze dag <i data-glyf="rechterhand"></i></button>
       </form>
       <p id="stBevestiging" class="st-bevestiging" role="status" hidden></p>
       <p class="st-priveregel"><i data-glyf="schild"></i> Alleen zichtbaar voor uw gezin. Hulpvragen worden als gezinsbericht bewaard; er wordt niets buiten het gezin verstuurd.</p>
@@ -98,13 +96,7 @@
   </section>
 </main>
 
-<nav class="st-nav" aria-label="Samen Thuis navigatie">
-  <button type="button" class="is-actief" data-st-tab="vandaag" aria-current="page"><i data-glyf="maison"></i><span>Vandaag</span></button>
-  <button type="button" data-st-tab="gezin"><i data-glyf="vrienden"></i><span>Gezin</span></button>
-  <button type="button" class="st-plus" data-st-tab="regelen" aria-label="Even regelen"><b aria-hidden="true">+</b><span>Regelen</span></button>
-  <a href="mail.html"><i data-glyf="berichten"></i><span>Berichten</span></a>
-  <a href="index.html#alle-apps"><i data-glyf="paneel"></i><span>Meer</span></a>
-</nav>
+
 
 <script src="/shared/uitvoer.js"></script>
 <script src="sessie.js"></script>
@@ -113,6 +105,8 @@
 <script src="/shared/schermbeeld.js" defer></script>
 <script src="samen.js" defer></script>
 <script src="/shared/basis.js" defer></script>
+<script src="/shared/bediening.js" defer></script>
+<script src="/shared/randen.js" defer></script>
 <script src="/shared/cookie.js" defer></script>
 <script src="/shared/metgezel.js" defer></script>
 <script src="premium.js" defer></script>

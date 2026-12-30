@@ -1,93 +1,42 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RTG Lesmaker</title>
 <link rel="icon" href="/icons/foundation.svg">
-<link href="/fonts/fonts.css" rel="stylesheet">
-  <link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  :root{--bg:var(--rtg-bg);--card:var(--rtg-card);--line:var(--rtg-line);--txt:var(--rtg-txt);--muted:var(--rtg-muted);--soft:var(--rtg-soft);--gold:#A98F1C;--groen:#3E7A4E;}
-  *{margin:0;padding:0;box-sizing:border-box;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:3rem;}
-  h1,h2,h3{font-family:'Bodoni Moda',serif;font-weight:500;}
-  header{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 88%,transparent));backdrop-filter:blur(8px);padding:1rem 1.1rem .7rem;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:.8rem;}
-  header .ey{font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));}
-  .terug{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:0;padding:.4rem .7rem;font:inherit;font-size:.8rem;text-decoration:none;}
-  main{padding:1.1rem;max-width:860px;margin:0 auto;}
-  .kaart{background:var(--card);border:1px solid var(--line);border-radius:0;padding:1rem 1.1rem;margin-top:1rem;}
-  .lbl{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);margin:.6rem 0 .25rem;display:block;}
-  .veld{width:100%;background:#0C0C0B;border:1px solid #333;border-radius:0;color:var(--txt);font:inherit;font-size:.92rem;padding:.55rem .75rem;}
-  .rij{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;}
-  .knop{background:var(--gold);color:#000;border:none;border-radius:0;padding:.6rem 1.1rem;font:600 .9rem Inter,sans-serif;cursor:pointer;}
-  .knop.stil{background:transparent;color:var(--txt);border:1px solid var(--line);font-weight:500;}
-  .knop:disabled{opacity:.5;cursor:default;}
-  .stil2{color:var(--muted);font-size:.86rem;line-height:1.6;}
-  .code{font-family:ui-monospace,monospace;font-size:2.2rem;letter-spacing:.35em;color:var(--rtg-leesgoud,var(--gold));text-align:center;padding:.4rem 0;}
-  .appkeus{display:flex;flex-direction:column;gap:.3rem;margin-top:.3rem;}
-  .appkeus button{text-align:left;background:#0C0C0B;border:1px solid #333;border-radius:0;color:var(--txt);font:inherit;font-size:.85rem;padding:.5rem .7rem;cursor:pointer;}
-  .appkeus button.aan{border-color:var(--gold);}
-  .vraagkaart{border:1px solid var(--line);border-radius:0;padding:.8rem .9rem;margin-top:.6rem;}
-  .vraagkaart b{display:block;margin-bottom:.4rem;}
-  .optie{display:flex;gap:.5rem;align-items:center;font-size:.86rem;color:var(--muted);padding:.15rem 0;}
-  .optie.juist{color:#9CCB9C;}
-  .balken{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;margin-top:.6rem;}
-  .balk{background:#0C0C0B;border:1px solid #333;border-radius:0;padding:.5rem;text-align:center;font-size:.82rem;}
-  .balk b{display:block;font-size:1.3rem;font-family:'Bodoni Moda',serif;}
-  .stand{margin-top:.6rem;font-size:.88rem;line-height:1.8;}
-  .stand span{color:var(--rtg-leesgoud,var(--gold));font-weight:600;}
-  .leeg{color:var(--muted);text-align:center;padding:1.4rem 0;}
-  .stap{display:none;} .stap.aan{display:block;}
-</style>
-<link href="/shared/dagkleur.css" rel="stylesheet">
-<script src="/shared/seizoen.js" defer></script>
-<link href="/shared/ios.css" rel="stylesheet">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-1pv2lmv:not(#_#_#_){color:var(--soft)}
-.s-hfkoqo:not(#_#_#_){font-size:1.35rem}
-.s-izf9k4:not(#_#_#_){font-size:1.2rem;margin:0.5rem 0}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 </head>
-<body data-rtg-context-bron="lesmaker" class="rtg-stijl" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
-<header>
+<body data-rtg-context-bron="lesmaker" class="ds-scherm ds-school" data-ds-schermtype="taak" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-skip" href="#main">Naar de inhoud</a>
+<header class="ds-school-kop">
   <a class="terug" href="/apps/app.html">← Apps</a>
-  <div><div class="ey">Voor leraren</div><h1 class="s-hfkoqo">De Lesmaker</h1></div>
+  <div><div class="ey">Voor leraren</div><h1 class="ds-titel ds-titel--scherm">De Lesmaker</h1></div>
 </header>
-<main role="main">
+<main id="main">
   <!-- stap 1: de les maken -->
   <section class="stap aan" id="sMaak">
-    <p class="stil2">Maak in een paar tikken een complete les: kies een onderwerp (of hang de les aan een app uit de bibliotheken), en RTG zet de uitleg en een interactieve quiz klaar, uit de eigen leerlijn of, als die aanstaat, met AI. Lees de les zelf na voor u begint. Daarna zetten de kinderen hun eigen scherm (telefoon of iPad) op de klas-PDA en doen ze live mee. U houdt de regie: u start elke vraag zelf.</p>
+    <p class="stil2">Kies een onderwerp en een niveau. U bekijkt de lesstof voordat u de vragen met de klas doorloopt. Zonder AI-koppeling is lokale basisstof beschikbaar. Leerlingen doen mee via de klas-PDA; u start iedere vraag zelf.</p>
+    <button type="button" class="knop stil" data-ds-actie="Les voorbereiden" data-school-focus="mOnderwerp">Les voorbereiden</button>
     <div class="kaart">
-      <div class="lbl">Onderwerp van de les</div>
-      <input class="veld" id="mOnderwerp" maxlength="120" placeholder="Bijv. de tafels van 7, breuken, klokkijken…">
+      <label class="lbl" for="mOnderwerp">Onderwerp van de les</label>
+      <input class="veld" id="mOnderwerp" maxlength="120" placeholder="Bijv. de tafels van 7, de Romeinen, veilig internet…">
       <label class="lbl" for="mNiveau">Niveau</label>
       <select class="veld" id="mNiveau">
         <option value="mini">Kleuters</option><option value="kind" selected>Basisschool</option>
         <option value="tiener">Middelbare school</option><option value="jong">MBO/HBO/universiteit</option><option value="volw">Volwassenen</option>
       </select>
-      <div class="lbl">Ophangen aan een app uit de bibliotheken (optioneel)</div>
+      <label class="lbl" for="mAppZoek">App uit de bibliotheken (optioneel)</label>
       <input class="veld" id="mAppZoek" maxlength="60" placeholder="Zoek in de School-, App- en Reis-Bibliotheek…">
       <div class="appkeus" id="mApps"></div>
-      <div class="rij h-mt90">
+      <div class="rij ">
         <button class="knop" id="mGo" data-hoofdactie>Maak de les</button>
-        <span class="stil2" id="mStatus"></span>
+        <span class="stil2" id="mStatus" role="status"></span>
       </div>
     </div>
   </section>
@@ -97,20 +46,22 @@
     <div class="kaart">
       <div class="lbl">Klascode · laat dit op het bord zien; kinderen gaan naar <b>klas-PDA</b> in de RTFoundation-app</div>
       <div class="code" id="lCode"></div>
-      <h2 id="lTitel" class="s-izf9k4"></h2>
+      <h2 id="lTitel"></h2>
       <p class="stil2" id="lUitleg"></p>
       <p class="stil2" id="lDemo" hidden>Deze les komt uit de leerlijn van RTG.</p>
     </div>
     <div class="kaart">
       <div class="rij">
         <span class="stil2"><b id="lAantal">0</b> kinderen in de klas</span>
-        <span class="h-flex1"></span>
+        <span></span>
         <button class="knop" id="lVolgende">Start vraag 1 →</button>
         <button class="knop stil" id="lSluit">Les afsluiten</button>
       </div>
       <div id="lVraag" class="vraagkaart" hidden></div>
       <div class="balken" id="lBalken" hidden></div>
-      <div class="stand" id="lStand"></div>
+      <button type="button" class="knop stil" data-ds-actie="Klasvoortgang bekijken" data-school-focus="lStand">Klasvoortgang bekijken</button>
+      <p id="lesStatus" role="status"></p>
+      <div class="stand" id="lStand" tabindex="-1"></div>
     </div>
   </section>
 </main>
@@ -136,7 +87,7 @@ let zt; $('#mAppZoek').addEventListener('input', () => { clearTimeout(zt); zt = 
   if (!zoek){ $('#mApps').innerHTML=''; gekozenApp=''; return; }
   try {
     const d = await api('/api/les/apps', { zoek, niveau: $('#mNiveau').value });
-    $('#mApps').innerHTML = (d.apps||[]).map(a => '<button type="button" data-n="'+esc(a.naam)+'">'+esc(a.naam)+' <span class="s-1pv2lmv">· '+esc(a.bieb)+'</span></button>').join('') || '<span class="stil2">Niets gevonden; de les kan ook zonder app.</span>';
+    $('#mApps').innerHTML = (d.apps||[]).map(a => '<button type="button" data-n="'+esc(a.naam)+'">'+esc(a.naam)+' <span>· '+esc(a.bieb)+'</span></button>').join('') || '<span class="stil2">Niets gevonden; de les kan ook zonder app.</span>';
     $('#mApps').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
       gekozenApp = b.dataset.n;
       $('#mApps').querySelectorAll('button').forEach(x => x.classList.toggle('aan', x === b));
@@ -146,7 +97,7 @@ let zt; $('#mAppZoek').addEventListener('input', () => { clearTimeout(zt); zt = 
 }, 300); });
 
 $('#mGo').addEventListener('click', async () => {
-  $('#mGo').disabled = true; $('#mStatus').textContent = 'Uw les wordt klaargezet…';
+  $('#mGo').disabled = true; $('#mStatus').textContent = 'Uw les wordt voorbereid…';
   try {
     const d = await api('/api/les/maak', { onderwerp: $('#mOnderwerp').value, niveau: $('#mNiveau').value, app: gekozenApp });
     CODE = d.code; TOKEN = d.leraarToken; LES = d.les;
@@ -156,6 +107,7 @@ $('#mGo').addEventListener('click', async () => {
     $('#lUitleg').textContent = LES.uitleg;
     $('#lDemo').hidden = !LES.eigenLes;
     teken();
+    $('#lTitel').setAttribute('tabindex','-1'); $('#lTitel').focus();
     setInterval(ververs, 2500);
   } catch(e){ $('#mStatus').textContent = e.message; }
   $('#mGo').disabled = false;
@@ -163,7 +115,7 @@ $('#mGo').addEventListener('click', async () => {
 
 async function ververs(){
   if (!CODE) return;
-  try { LES = (await api('/api/les/leraar', { code: CODE, leraarToken: TOKEN })).les; teken(); } catch(e){}
+  try { LES = (await api('/api/les/leraar', { code: CODE, leraarToken: TOKEN })).les; teken(); $('#lesStatus').textContent=''; } catch(e){ $('#lesStatus').textContent='De actuele lesstatus kon niet worden opgehaald. Controleer de verbinding.'; }
 }
 function teken(){
   $('#lAantal').textContent = LES.aantal;
@@ -186,10 +138,10 @@ function teken(){
     : '<p class="leeg">Nog geen kinderen; deel de klascode.</p>';
 }
 $('#lVolgende').addEventListener('click', async () => {
-  try { LES = (await api('/api/les/volgende', { code: CODE, leraarToken: TOKEN })).les; teken(); } catch(e){ alert(e.message); }
+  try { LES = (await api('/api/les/volgende', { code: CODE, leraarToken: TOKEN })).les; teken(); } catch(e){ $('#lesStatus').textContent=e.message; }
 });
 $('#lSluit').addEventListener('click', async () => {
-  try { LES = (await api('/api/les/sluit', { code: CODE, leraarToken: TOKEN })).les; teken(); } catch(e){}
+  try { LES = (await api('/api/les/sluit', { code: CODE, leraarToken: TOKEN })).les; teken(); $('#lesStatus').textContent=''; } catch(e){ $('#lesStatus').textContent='Afsluiten niet bevestigd. Controleer de lesstatus. '+e.message; }
 });
 </script>
 <script src="/shared/sneltoets.js" defer></script>
@@ -209,5 +161,6 @@ $('#lSluit').addEventListener('click', async () => {
 <script src="/shared/adaptief/register.js" defer></script>
 <script src="/shared/adaptief/brug.js" defer></script>
 <script src="/apps/schermcontext.js" defer></script>
+<script src="/apps/rtgschool/scherm.js" defer></script>
 </body>
 </html>

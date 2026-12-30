@@ -3,7 +3,7 @@
   var hulpIngang = null;
   function openHulp(modelvrij) {
     if (!open) return;
-    $('#aiUit').value = ''; $('#aiToepas').classList.add('h-weg');
+    $('#aiUit').value = ''; $('#aiToepas').classList.add('office-verborgen');
     // in een rekenblad is de formule de enige zinnige opdracht
     Array.prototype.forEach.call($('#aiOpdracht').options, function (o) {
       o.disabled = !magBewerken ? o.value !== 'voorlezen' : open.soort === 'blad' ? o.value !== 'formule' :
@@ -35,7 +35,7 @@
     }
     if ($('#aiOpdracht').value === 'voorlezen') return leesRegelDeel(0);
     var did = open.id, opdracht = $('#aiOpdracht').value, vraag = hulpVraag(), generatie = ++hulpGeneratie;
-    $('#aiToepas').classList.add('h-weg');
+    $('#aiToepas').classList.add('office-verborgen');
     Promise.resolve(vuil ? bewaarNu() : true).then(function (veilig) {
       if (veilig === false) return null;
       $('#aiUit').value = 'Rahul leest…';
@@ -47,11 +47,11 @@
       $('#aiHerkomst').textContent = r.body.onderbouwing ? r.body.onderbouwing.toelichting :
         r.body.handmatig ? 'Handmatige werkkaart; geen automatisch geschreven resultaat.' :
         r.body.stand === 'lokaal' ? 'Lokale regels; geen model gebruikt.' : 'Modelvoorstel; controleer de inhoud.';
-      $('#aiToepas').classList.remove('h-weg');
+      $('#aiToepas').classList.remove('office-verborgen');
     }).catch(function () { if (generatie === hulpGeneratie) { $('#aiUit').value = ''; zeg('Voorstel niet opgehaald. Probeer opnieuw.'); } });
   });
   $('#aiToepas').addEventListener('click', function () {
-    if (!open || !magBewerken || $('#aiToepas').classList.contains('h-weg')) return;
+    if (!open || !magBewerken || $('#aiToepas').classList.contains('office-verborgen')) return;
     var stuk = $('#aiUit').value;
     if (open.soort === 'presentatie') pres.erbij({ indeling: 'punten', titel: 'Voorstel van Rahul', tekst: stuk });
     else if (open.soort === 'blad') blad.zetFormule(stuk.trim().split('\n')[0]);
@@ -66,9 +66,9 @@
      documentspoor noteert wie wat exporteerde. Wat er NIET meekwam, staat in
      het venster -- niet in een melding die na drie seconden weg is. */
   function laadNeer(data, naam, type) {
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([data], { type: type + ';charset=utf-8' }));
-    a.download = naam; a.click(); URL.revokeObjectURL(a.href);
+    var officeDownload = document.createElement('a');
+    officeDownload.href = URL.createObjectURL(new Blob([data], { type: type + ';charset=utf-8' }));
+    officeDownload.download = naam; officeDownload.click(); URL.revokeObjectURL(officeDownload.href);
     zeg('Geëxporteerd: ' + naam);
   }
   function bytesVan(b64) {

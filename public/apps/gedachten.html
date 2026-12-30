@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -9,53 +9,26 @@
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/veiligheid.css" rel="stylesheet">
-<link href="/shared/dagkleur.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  .notitie{border-top:1px solid var(--line);padding:1rem 0;}
-  .notitie .wanneer{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);}
-  .notitie p{font-size:.95rem;line-height:1.7;margin:.4rem 0 0;white-space:pre-wrap;}
-  .notitie .rij{margin-top:.5rem;}
-  .hulp{border:1px solid var(--line);border-left:2px solid var(--goldlicht);
-    padding:1rem 1.1rem;margin:.9rem 0;}
-  .hulp b{display:block;font-family:'Bodoni Moda',Georgia,serif;font-size:1.05rem;font-weight:600;}
-  .hulp p{font-size:.86rem;line-height:1.6;color:var(--soft);margin:.4rem 0 0;}
-  .hulp ul{list-style:none;padding:0;margin:.6rem 0 0;}
-  .hulp li{font-size:.84rem;line-height:1.6;padding:.2rem 0;}
-  .rij{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;margin-top:.7rem;}
-  .knop.mini{padding:.4rem .7rem;font-size:.8rem;}
-  #gTekst{width:100%;font-size:.95rem;line-height:1.7;}
-</style>
 <script src="/shared/seizoen.js" defer></script>
 <script src="/shared/plek.js" defer></script>
 <script src="/shared/veiligheid.js" defer></script>
-<link href="/shared/ios.css" rel="stylesheet">
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
-<a class="skip" href="#inhoud">Naar de inhoud</a>
-<header class="kop">
-  <a href="/apps/life.html" aria-label="Terug naar RTG Life">&#8592;</a>
-  <h1>Gedachtenboek</h1>
-  <div class="rek"></div>
-  <span class="stil">voor uzelf</span>
-</header>
+<body class="ds-scherm ds-persoonlijk ds-gedachten" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
+
+<header class="ds-kop"><a class="ds-knop ds-knop--stil" href="/apps/life.html">← Life</a><a class="ds-kop__merk" href="/apps/home.html" aria-label="RTG Home">RTG</a></header>
 <main id="inhoud">
+  <div class="ds-persoonlijk__kop"><p class="ds-label">Ruimte voor uw gedachten</p><h1>Gedachtenboek</h1></div>
   <section aria-label="Iets opschrijven">
     <h2>Iets opschrijven</h2>
     <p class="stil" id="uitleg">Voor uzelf. Er leest geen model mee, er wordt niets samengevat en er
     gaat niets naar een partner, een zaak of een coach.</p>
     <textarea id="gTekst" rows="6" maxlength="4000" aria-label="Wat wilt u opschrijven?"
       placeholder="Wat u kwijt wilt. Niemand leest mee."></textarea>
-    <div class="rij"><button class="knop hoofd" id="gBewaar">Bewaren</button></div>
+    <div class="rij"><button class="knop hoofd" id="gBewaar" data-ds-actie="Notitie bewaren">Bewaren</button></div>
     <div id="gHulp"></div>
   </section>
 
@@ -79,6 +52,7 @@
 
   <div id="onder" class="rtgdeel-vast"></div>
 </main>
+<div id="vmelding" class="ds-melding" role="status" aria-live="polite"></div>
 <script>
 (() => {
   const $ = s => document.querySelector(s);

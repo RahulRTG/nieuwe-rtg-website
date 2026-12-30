@@ -1,3 +1,7 @@
+function schoolFotoBron(foto, bron) {
+  if (!(foto instanceof HTMLImageElement)) return;
+  foto.src = bron;
+}
 /* RTF School, gezinskant: foto's, pdf's en opnames bij een opdracht. Hoort bij
    ./school-opdrachten.js, dat de opdracht zelf tekent.
 
@@ -63,7 +67,7 @@
         var x = c.getContext('2d'); x.fillStyle = 'white'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
         ok(c.toDataURL('image/jpeg', 0.8));
       };
-      img.src = url;
+      schoolFotoBron(img, url);
     });
   }
 

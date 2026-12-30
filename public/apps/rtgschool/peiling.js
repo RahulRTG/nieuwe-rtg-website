@@ -13,7 +13,7 @@
     if (!dag) return null;
     var el = document.createElement('section');
     el.className = 'kaart'; el.id = 'peilKaart'; el.hidden = true;
-    el.innerHTML = '<div class="sec">Kijk wat ik al kan</div><p class="leeg h-mb50">Begin je zonder school, of is het lang geleden? ' +
+    el.innerHTML = '<div class="sec">Kijk wat ik al kan</div><p class="leeg ds-inhoud-mb50">Begin je zonder school, of is het lang geleden? ' +
       'Beantwoord een paar vragen; dan weet je waar je het best begint. Het is geen toets en er komt geen cijfer uit.</p><div id="peilInhoud"></div><div id="peilKeuze" class="rij"></div>';
     var sectie = dag.closest('section');
     sectie.parentNode.insertBefore(el, sectie.nextSibling);
@@ -47,7 +47,7 @@
       (d.opties && d.opties.length
         ? '<div class="opties">' + d.opties.map(function (o) { return '<button class="knop stil" type="button" data-peilantw="' + esc(o) + '">' + esc(o) + '</button>'; }).join('') + '</div>'
         : '<div class="rij"><input class="veld" id="peilIn" aria-labelledby="peilVraag" placeholder="Jouw antwoord"><button class="knop" id="peilStuur" type="button">Antwoord</button></div>') +
-      '<div class="rij h-mt60"><button class="knop stil" type="button" data-peilantw="">Weet ik nog niet</button></div>');
+      '<div class="rij ds-inhoud-mt60"><button class="knop stil" type="button" data-peilantw="">Weet ik nog niet</button></div>');
     (document.getElementById('peilIn') || document.getElementById('peilVraag')).focus();
   }
 

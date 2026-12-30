@@ -1,6 +1,7 @@
 (function (w, d) {
   'use strict';
-  var actueel = null;
+  var actueel = null, generatie = 0;
+  function wis() { generatie++; actueel = null; }
   function veilig(v) {
     return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -66,20 +67,24 @@
       '<div class="rtd-contextblok"><span>Laatste wijziging</span><b>' + veilig((doc.werkstroom && doc.werkstroom.laatstDoor) || doc.door || 'Niet bekend') + ' · ' + veilig(datum(doc.gewijzigd)) + '</b></div>' +
       '<div class="rtd-contextblok"><span>Versies</span><b>' + veilig(String((versies || []).length)) + ' eerdere ' + ((versies || []).length === 1 ? 'versie' : 'versies') + ' bewaard</b></div>' +
       '<div class="rtd-contextblok"><span>Beslisroute</span><b>' + veilig(faseUitleg(fase)) + '</b></div></div>' +
-      '<div class="rtd-dossieracties"><button type="button" data-rtd-versies="' + veilig(doc.id) + '" data-contextactie>Bekijk versies</button><button type="button" data-rtd-open="besluit" data-contextactie>Naar besluitklaar &rarr;</button></div>';
+      '<div class="rtd-dossieracties"><button type="button" data-rtd-versies="' + veilig(doc.id) + '" data-contextactie data-ds-actie="Bekijk dossierhistorie">Bekijk versies</button><button type="button" data-rtd-open="besluit" data-contextactie data-ds-actie="Bekijk besluitklaarheid">Naar besluitklaar &rarr;</button></div>';
   }
   async function open(root, office, kop) {
+    var aanvraag = ++generatie; actueel = null;
     root.querySelector('#rtdDossier').innerHTML = '<div class="rtd-leeg">Het dossier wordt opgebouwd uit de echte documentgegevens…</div>';
     try {
       var uit = await Promise.all([office.api('open', { id: kop.id }), office.api('versies', { id: kop.id })]);
+      if (aanvraag !== generatie) return null;
       if (uit[0].status !== 200) throw new Error(uit[0].body.error || 'Dit dossier kon niet worden geopend.');
+      if (uit[1].status !== 200 || !Array.isArray(uit[1].body.versies)) throw new Error('De versiehistorie kon niet worden gecontroleerd. Open het dossier opnieuw.');
       actueel = { kop: kop, doc: uit[0].body, versies: (uit[1].body && uit[1].body.versies) || [] };
       teken(root, actueel.doc, actueel.versies);
       return actueel;
     } catch (e) {
+      if (aanvraag !== generatie) return null;
       root.querySelector('#rtdDossier').innerHTML = '<div class="rtd-leeg"><h2>Dossier niet beschikbaar.</h2><p>' + veilig(e.message || e) + '</p></div>';
       return null;
     }
   }
-  w.RTGDocsDossier = Object.freeze({ open: open, actueel: function () { return actueel; }, faseNaam: faseNaam, veilig: veilig });
+  w.RTGDocsDossier = Object.freeze({ open: open, wis: wis, actueel: function () { return actueel; }, faseNaam: faseNaam, veilig: veilig });
 }(window, document));

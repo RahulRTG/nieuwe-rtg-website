@@ -1,0 +1,7 @@
+{
+  "tenant": "rtg-production",
+  "url": "https://REPLACE_WITH_INDEPENDENT_HOST/eap/witness",
+  "signingKeyFile": "/run/secrets/eap-application-private.pem",
+  "publicKey": "REPLACE_WITH_WITNESS_ED25519_PUBLIC_PEM",
+  "minimumEpoch": 1
+}

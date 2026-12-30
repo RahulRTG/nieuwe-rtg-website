@@ -9,7 +9,7 @@ uiteenlopen; deze index zegt waar je moet zijn. Een deel zonder onderwerp staat
 er als een liggend streepje; de meter `delenZonderOnderwerp` in `NORM.json` telt ze en mag alleen
 omlaag.
 
-**85 bundels, 574 delen, 11 zonder onderwerp.**
+**85 bundels, 574 delen, 12 zonder onderwerp.**
 
 ## `apps/agenda/app.js`
 
@@ -143,7 +143,7 @@ omlaag.
 
 ## `apps/backoffice.js`
 
-`public/apps/backoffice/` -- 11 delen, 1215 regels in de delen
+`public/apps/backoffice/` -- 11 delen, 1217 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -190,7 +190,7 @@ omlaag.
 
 ## `apps/command.js`
 
-`public/apps/command/` -- 21 delen, 2950 regels in de delen
+`public/apps/command/` -- 21 delen, 2955 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -218,7 +218,7 @@ omlaag.
 
 ## `apps/defensie.js`
 
-`public/apps/defensie/` -- 3 delen, 176 regels in de delen
+`public/apps/defensie/` -- 3 delen, 177 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -228,7 +228,7 @@ omlaag.
 
 ## `apps/foundation/gezin-rt.js`
 
-`public/apps/foundation/gezin-rt/` -- 3 delen, 238 regels in de delen
+`public/apps/foundation/gezin-rt/` -- 3 delen, 242 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -431,7 +431,7 @@ omlaag.
 
 ## `apps/meldkamer.js`
 
-`public/apps/meldkamer/` -- 5 delen, 495 regels in de delen
+`public/apps/meldkamer/` -- 5 delen, 501 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -452,7 +452,7 @@ omlaag.
 
 ## `apps/office/app.js`
 
-`public/apps/office/app/` -- 10 delen, 1166 regels in de delen
+`public/apps/office/app/` -- 10 delen, 1174 regels in de delen, waarvan 1 zonder onderwerp
 
 | deel | onderwerp |
 |---|---|
@@ -464,7 +464,7 @@ omlaag.
 | `app-02a2.js` | menselijke documentwerkstroom |
 | `app-02b.js` | delen |
 | `app-02c.js` | live samenwerking en documentbeleid |
-| `app-02d.js` | Modelvrije briefopbouw en klassiek voorlezen delen de Office-rechten en opslag |
+| `app-02d.js` | -- |
 | `app-03.js` | Rahul leest mee |
 
 ## `apps/office/blad.js`
@@ -579,7 +579,7 @@ omlaag.
 
 ## `apps/schoolpartner/app.js`
 
-`public/apps/schoolpartner/app/` -- 3 delen, 320 regels in de delen
+`public/apps/schoolpartner/app/` -- 3 delen, 321 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -739,7 +739,7 @@ omlaag.
 
 ## `shared/clipdeler.js`
 
-`public/shared/clipdeler/` -- 2 delen, 225 regels in de delen
+`public/shared/clipdeler/` -- 2 delen, 230 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -757,7 +757,7 @@ omlaag.
 
 ## `shared/deelmenu.js`
 
-`public/shared/deelmenu/` -- 3 delen, 388 regels in de delen
+`public/shared/deelmenu/` -- 3 delen, 391 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -1129,7 +1129,7 @@ omlaag.
 
 ## `shared/uitvoer.js`
 
-`public/shared/uitvoer/` -- 3 delen, 309 regels in de delen
+`public/shared/uitvoer/` -- 3 delen, 312 regels in de delen
 
 | deel | onderwerp |
 |---|---|

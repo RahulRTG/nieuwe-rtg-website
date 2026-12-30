@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl" data-rtg-thema="bordeaux">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -8,141 +8,38 @@
 <meta name="theme-color" content="#0C0C0B">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/apps/rtg-protect.css" rel="stylesheet">
+
 <!-- Meenemen (shared/uitvoer.js) is hier bewust NIET geladen: deze pagina
      heeft geen tabel en meldt geen bron aan, dus de knop kon nooit iets
      ophalen. Een knop die niets kan halen is erger dan geen knop. -->
 <script src="/apps/rtg-protect.js" defer></script>
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
+
 <!-- de melding van de mediapoort; tussen de andere bladen zodat hij in DEZELFDE
      stijlbundel meegaat en er geen tweede bundel bijkomt (test/stijlbundel.test.js) -->
-<link rel="stylesheet" href="/shared/media.css">
-<style>
-  :root{--bg:var(--rtg-bg);--card:var(--rtg-card);--line:var(--rtg-line);--txt:var(--rtg-txt);
-    --soft:var(--rtg-soft);--gold:#C9A24B;--groen:#4C9A75;}
-  *{margin:0;padding:0;box-sizing:border-box;}
-  html,body{height:100%;}
-  body{background:var(--bg);color:var(--txt);font-family:Inter,system-ui,sans-serif;overflow:hidden;}
-  .zoeker{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#000;}
-  .zoeker video{width:100%;height:100%;object-fit:cover;}
-  .zoeker.spiegel video{transform:scaleX(-1);}
-  /* zonder camera blijft de app netjes staan met een rustige uitleg */
-  .geen-cam{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
-    gap:0.6rem;text-align:center;padding:2rem;background:radial-gradient(700px 500px at 50% 30%, #1B1817, #0C0C0B);}
-  .geen-cam.aan{display:flex;}
-  .geen-cam b{font-size:1.05rem;}
-  .geen-cam span{color:var(--soft);font-size:0.85rem;max-width:34ch;}
 
-  /* hulplagen: raster, waterpas en de food-cirkel */
-  .raster{position:absolute;inset:0;pointer-events:none;display:none;}
-  .raster.aan{display:block;}
-  .raster i{position:absolute;background:rgba(255,255,255,0.28);}
-  .raster .v1{left:33.33%;top:0;bottom:0;width:1px;} .raster .v2{left:66.66%;top:0;bottom:0;width:1px;}
-  .raster .h1{top:33.33%;left:0;right:0;height:1px;} .raster .h2{top:66.66%;left:0;right:0;height:1px;}
-  .waterpas{position:absolute;left:50%;top:50%;width:min(46vw,220px);height:2px;margin-left:calc(min(46vw,220px)/-2);
-    background:rgba(255,255,255,0.55);pointer-events:none;transition:background 0.2s;}
-  .waterpas.recht{background:var(--groen);}
-  .foodring{position:absolute;left:50%;top:50%;width:min(62vw,340px);height:min(62vw,340px);
-    transform:translate(-50%,-50%);border:1.5px dashed rgba(255,255,255,0.45);border-radius:50%;
-    pointer-events:none;display:none;transition:border-color 0.2s;}
-  .foodring.aan{display:block;} .foodring.recht{border-color:var(--groen);}
-
-  /* de balken: boven klein gereedschap, onder de sluiter */
-  .boven{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:0.5rem;
-    padding:calc(env(safe-area-inset-top,0px) + 0.6rem) 0.9rem 0.6rem;z-index:5;
-    background:linear-gradient(rgba(12,12,11,0.65),transparent);}
-  .boven .rek{flex:1;}
-  .knopje{background:rgba(21,19,18,0.72);border:1px solid var(--line);color:var(--txt);
-    min-width:42px;height:42px;border-radius:50%;font-size:1.05rem;cursor:pointer;
-    display:inline-flex;align-items:center;justify-content:center;}
-  .knopje[aria-pressed="true"]{border-color:var(--gold);color:var(--rtg-leesgoud,var(--gold));}
-  .knopje:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
-  .onder{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;flex-direction:column;gap:0.7rem;
-    padding:0.8rem 1rem calc(env(safe-area-inset-bottom,0px) + 0.9rem);
-    background:linear-gradient(transparent,rgba(12,12,11,0.78));}
-  .standen{display:flex;justify-content:center;gap:0.4rem;}
-  .standen button{background:none;border:1px solid transparent;color:var(--soft);font:inherit;font-size:0.72rem;
-    letter-spacing:0.14em;text-transform:uppercase;padding:0.35rem 0.8rem;border-radius:0;cursor:pointer;}
-  .standen button[aria-pressed="true"]{color:var(--rtg-leesgoud,var(--gold));border-color:var(--gold);}
-  .rij{display:flex;align-items:center;justify-content:space-between;gap:0.8rem;}
-  .duimpje{width:52px;height:52px;border-radius:0;border:1px solid var(--line);background:var(--card);
-    overflow:hidden;padding:0;cursor:pointer;}
-  .duimpje img{width:100%;height:100%;object-fit:cover;display:block;}
-  .sluiter{width:74px;height:74px;border-radius:50%;border:4px solid #fff;background:rgba(255,255,255,0.15);
-    cursor:pointer;transition:transform 0.1s;}
-  .sluiter:active{transform:scale(0.9);}
-  .sluiter:focus-visible{outline:2px solid var(--gold);outline-offset:4px;}
-
-  /* Rahul kijkt mee: de tipstrook boven de sluiter */
-  .rahul{margin:0 0.2rem;background:rgba(21,19,18,0.82);border:1px solid var(--line);border-radius:0;
-    padding:0.55rem 0.8rem;font-size:0.8rem;line-height:1.45;color:var(--txt);
-    display:flex;gap:0.55rem;align-items:flex-start;}
-  .rahul b{color:var(--rtg-leesgoud,var(--gold));font-weight:600;}
-  .rahul .tekst{flex:1;min-width:0;}
-  .flits-anim{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:9;}
-  .flits-anim.aan{animation:flits 0.28s ease-out;}
-  @keyframes flits{from{opacity:0.85;}to{opacity:0;}}
-  .vis-verborgen{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
-  @media (prefers-reduced-motion: reduce){.flits-anim.aan{animation:none;}}
-
-  /* ---- de Studio: professionele nabewerking over het volle scherm ---- */
-  .studio{position:fixed;inset:0;z-index:20;background:var(--bg);display:none;flex-direction:column;}
-  .studio.aan{display:flex;}
-  .studio-kop{display:flex;align-items:center;gap:0.5rem;
-    padding:calc(env(safe-area-inset-top,0px) + 0.6rem) 0.9rem 0.6rem;}
-  .studio-kop b{font-size:0.8rem;letter-spacing:0.16em;text-transform:uppercase;color:var(--soft);}
-  .studio-doek{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 0.6rem;}
-  .studio-doek canvas{max-width:100%;max-height:100%;border:1px solid var(--line);}
-  .studio-voet{padding:0.55rem 0.9rem calc(env(safe-area-inset-bottom,0px) + 0.8rem);
-    display:flex;flex-direction:column;gap:0.55rem;background:linear-gradient(transparent,rgba(12,12,11,0.85));}
-  .studio .rahul{margin:0;}
-  .chips{display:flex;gap:0.4rem;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;}
-  .chips::-webkit-scrollbar{display:none;}
-  .chips button{flex-shrink:0;background:var(--card);border:1px solid var(--line);color:var(--txt);
-    font:inherit;font-size:0.72rem;padding:0.4rem 0.75rem;border-radius:0;cursor:pointer;}
-  .chips button[aria-pressed="true"]{border-color:var(--gold);color:var(--rtg-leesgoud,var(--gold));}
-  .chips button:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
-  .regelaars{display:none;flex-direction:column;gap:0.3rem;max-height:31vh;overflow-y:auto;}
-  .regelaars.aan{display:flex;}
-  .regel{display:grid;grid-template-columns:6.4rem 1fr 2.6rem;align-items:center;gap:0.6rem;font-size:0.72rem;}
-  .regel label{color:var(--soft);}
-  .regel output{text-align:right;color:var(--soft);font-variant-numeric:tabular-nums;}
-  .regel input[type=range]{width:100%;accent-color:var(--gold);height:22px;}
-  .studio-acties{display:flex;gap:0.5rem;align-items:center;}
-  .studio-acties .rek{flex:1;}
-  .aknop{background:var(--card);border:1px solid var(--line);color:var(--txt);font:inherit;
-    font-size:0.78rem;padding:0.55rem 0.9rem;border-radius:0;cursor:pointer;}
-  .aknop.goud{border-color:var(--gold);color:var(--rtg-leesgoud,var(--gold));}
-  .aknop:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
-</style>
 <!-- niet defer: dit script draait voor elke inline-body-script en voor elk kader -->
 <script src="/shared/media.js"></script>
-<link href="/shared/ios.css" rel="stylesheet">
-<link href="/shared/rtg-worlds-2026.css" rel="stylesheet">
-<link href="/apps/camera-heritage.css" rel="stylesheet">
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
+
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
-<script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js" defer></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-edge-2-state="compact" data-rtg-edge-2-auto="false" data-rtg-layout="standard">
-<div class="os-switcher" role="navigation" aria-label="De vier RTG-werelden">
-  <a class="os-switcher__brand" href="/apps/app.html"><b>RTG</b><span>Vier werelden &middot; één kern</span></a>
-  <div class="os-switcher__links">
-    <a href="/apps/rtg.html" aria-current="page"><span>01</span>LivingOS</a>
-    <a href="/apps/kantoor.html"><span>02</span>WorkOS</a>
-    <a href="/apps/reizen.html"><span>03</span>TravelOS</a>
-    <a href="/apps/foundation/os-publiek.html"><span>04</span>FoundationOS</a>
-  </div>
-  <span class="os-switcher__state">Kern verbonden</span>
-</div>
+<body class="ds-scherm ds-opname ds-camera" data-ds-schermtype="canvas" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
+
 <h1 class="vis-verborgen">RTG Camera</h1>
 
+<header class="boven" aria-label="Camera bediening">
+  <button class="knopje" id="terug" aria-label="Terug naar de app">←</button>
+  <span class="camera-merk">RTG</span>
+  <span class="rek"></span>
+  <button class="knopje" id="openKnop" aria-label="Open een bestaande foto in de Studio"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 6h7l2 2h9v11H3z"/></svg></button>
+  <input type="file" id="openBestand" accept="image/*" class="vis-verborgen" tabindex="-1" aria-label="Fotobestand kiezen">
+  <button class="knopje" id="rasterKnop" data-ds-actie="Raster aan of uit" aria-label="Raster aan of uit" aria-pressed="true">▦</button>
+  <button class="knopje" id="flitsKnop" aria-label="Lamp aan of uit" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M13 2 5 14h6l-1 8 9-12h-6z"/></svg></button>
+  <button class="knopje" id="wisselKnop" data-ds-actie="Camera wisselen" aria-label="Wissel tussen voor- en achtercamera">⟲</button>
+</header>
 <div class="zoeker" id="zoeker" role="main">
   <video id="beeld" autoplay playsinline muted poster="/images/editorial/camera-studio.webp" aria-label="Camerabeeld"></video>
   <div class="raster aan" id="raster" aria-hidden="true"><i class="v1"></i><i class="v2"></i><i class="h1"></i><i class="h2"></i></div>
@@ -156,17 +53,6 @@
 </div>
 <div class="flits-anim" id="flitsAnim" aria-hidden="true"></div>
 
-<header class="boven" aria-label="Camera bediening">
-  <button class="knopje" id="terug" aria-label="Terug naar de app">←</button>
-  <span class="camera-merk"><b>RTG</b><span>Camera</span></span>
-  <span class="rek"></span>
-  <button class="knopje" id="openKnop" aria-label="Open een bestaande foto in de Studio"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 6h7l2 2h9v11H3z"/></svg></button>
-  <input type="file" id="openBestand" accept="image/*" class="vis-verborgen" tabindex="-1" aria-label="Fotobestand kiezen">
-  <button class="knopje" id="rasterKnop" aria-label="Raster aan of uit" aria-pressed="true">▦</button>
-  <button class="knopje" id="flitsKnop" aria-label="Lamp aan of uit" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M13 2 5 14h6l-1 8 9-12h-6z"/></svg></button>
-  <button class="knopje" id="wisselKnop" aria-label="Wissel tussen voor- en achtercamera">⟲</button>
-</header>
-
 <div class="onder">
   <div class="rahul" id="rahulKaart"><span aria-hidden="true">✦</span>
     <span class="tekst"><b>Rahul</b> · <span id="rahulTekst">Richt en tik op de sluiter; ik kijk mee en geef je per foto een tip.</span></span>
@@ -177,7 +63,7 @@
     <button data-stand="food" aria-pressed="false">Food</button>
   </div>
   <div class="rij">
-    <button class="duimpje" id="duimpje" aria-label="Laatste foto openen in de Studio" hidden><img id="duimBeeld" alt="Laatste foto"></button>
+    <button class="duimpje" id="duimpje" data-ds-actie="Laatste foto bewerken" aria-label="Laatste foto openen in de Studio" hidden><img id="duimBeeld" alt="Laatste foto"></button>
   <button class="sluiter" id="sluiter" data-hoofdactie aria-label="Maak een foto" disabled></button>
     <button class="knopje" id="micKnop" aria-label="Spraaksturing: zeg bijvoorbeeld foto, wissel of tip"></button>
   </div>

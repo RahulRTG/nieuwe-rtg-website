@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -9,77 +9,33 @@
 <link rel="manifest" href="/manifests/foundation.webmanifest">
 <link rel="apple-touch-icon" href="/icons/foundation.svg">
 <link rel="icon" href="/icons/foundation.svg" type="image/svg+xml">
-<link rel="stylesheet" href="stijl.css">
 <script src="palet.js"></script>
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  .wrap{max-width:44rem;margin:0 auto;padding:1.1rem 1.1rem 3rem;}
-  h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:.4rem 0 .2rem;}
-  .intro{color:var(--zacht);line-height:1.5;margin-bottom:1.1rem;}
-  h2.sec{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--zacht);font-weight:700;margin:1.4rem 0 .7rem;}
-  .blok{padding:1rem 1.1rem;margin-bottom:.8rem;}
-  .fout{color:var(--rood-tekst);font-size:.85rem;min-height:1.1rem;}
-  .leeg{color:var(--zacht);font-size:.9rem;padding:.3rem 0 .8rem;}
-  .mini{background:transparent;color:var(--zacht);font-size:.82rem;padding:.3rem;}
-  .toets{padding:.9rem 1rem;margin-bottom:.7rem;}
-  .toets .kop{display:flex;align-items:baseline;gap:.5rem;flex-wrap:wrap;}
-  .toets .vak{font-family:var(--serif);font-size:1.15rem;}
-  .toets .wanneer{font-size:.8rem;color:var(--accent-tekst);}
-  .toets .wanneer.snel{color:var(--rood-tekst);}
-  .toets .wat{color:var(--zacht);font-size:.85rem;margin:.15rem 0 .5rem;}
-  .stap{display:flex;align-items:flex-start;gap:.55rem;padding:.4rem 0;border-bottom:1px solid var(--lijn);}
-  .stap:last-child{border-bottom:0;}
-  .stap input[type=checkbox]{width:1.15rem;height:1.15rem;accent-color:var(--goud);margin-top:.1rem;flex-shrink:0;}
-  .stap .d{width:5.2rem;flex-shrink:0;font-size:.78rem;color:var(--zacht);padding-top:.15rem;}
-  .stap .d.nu{color:var(--accent-tekst);font-weight:700;}
-  .stap .t{flex:1;line-height:1.4;font-size:.92rem;}
-  .stap.af .t{text-decoration:line-through;color:var(--zacht);}
-  .voortgang{height:.45rem;border-radius:0;background:var(--paneel2);overflow:hidden;margin-top:.6rem;}
-  .voortgang div{height:100%;background:var(--goud);border-radius:0;transition:width .3s;}
-  .rij2{display:flex;gap:.5rem;}
-  .rij2 .veld{flex:1;min-width:0;}
-</style>
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/ios.css" rel="stylesheet">
-<link rel="stylesheet" href="premium.css">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-1fprlnm:not(#_#_#_){width:100%;margin-top:.5rem}
-.s-7myv37:not(#_#_#_){margin-left:auto}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
-<div id="balk"></div>
-<div class="wrap" role="main">
-  <h1>Toetsplanner</h1>
+<body class="ds-scherm ds-foundation ds-foundation-afwerking ds-foundation-leren ds-persoonlijk ds-toetsen" data-ds-schermtype="taak" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-skip" href="#main">Naar de inhoud</a>
+<div id="balk" class="ds-foundation-balk" role="banner"></div>
+<main class="wrap ds-taak ds-foundation-inhoud" id="main" tabindex="-1">
+  <h1 class="ds-titel ds-titel--scherm">Toetsplanner</h1>
   <p class="intro">Zet je toets erin en de planner spreidt het leren over de dagen: elke dag een klein stukje in plaats van alles op de avond ervoor. Afvinken mag, dat lucht op.</p>
 
-  <div class="kaart blok">
+  <div class="kaart blok ds-foundation-blok">
     <div class="rij2">
-      <input class="veld" id="nVak" placeholder="Vak (bijv. Frans)" maxlength="40">
-      <input class="veld" id="nDatum" type="date" aria-label="Datum van de toets">
+      <label>Vak<input class="veld" id="nVak" aria-label="Vak" placeholder="Vak (bijv. Frans)" maxlength="40"></label>
+      <label>Datum van de toets<input class="veld" id="nDatum" type="date" aria-label="Datum van de toets"></label>
     </div>
-    <input class="veld h-mt40" id="nWat" placeholder="Wat moet je kennen? (bijv. hoofdstuk 3, woordjes)" maxlength="120">
-    <button class="knop s-1fprlnm" id="nDoe" data-hoofdactie>Plan mijn toets</button>
-    <div class="fout" id="nFout"></div>
+    <label>Wat moet je kennen?<input class="veld" id="nWat" aria-label="Wat moet je kennen?" placeholder="Wat moet je kennen? (bijv. hoofdstuk 3, woordjes)" maxlength="120"></label>
+    <button class="knop" id="nDoe" data-ds-actie="Plan mijn toets" data-hoofdactie>Plan mijn toets</button>
+    <div class="fout" id="nFout" role="alert"></div>
   </div>
 
   <h2 class="sec">Jouw toetsen</h2>
   <div id="toetsen"><div class="leeg">Nog geen toetsen gepland. Lekker rustig, of tijd om er een in te zetten?</div></div>
-</div>
+</main>
 
 <script src="/shared/uitvoer.js"></script>
 <script src="sessie.js"></script>
@@ -127,12 +83,12 @@ async function laad(){
     const wanneer = t.dagenTot === 0 ? 'vandaag!' : t.dagenTot === 1 ? 'morgen' : t.dagenTot > 1 ? 'over ' + t.dagenTot + ' dagen' : 'geweest';
     return '<div class="kaart toets"><div class="kop"><span class="vak">' + esc(t.vak) + '</span>' +
       '<span class="wanneer' + (t.dagenTot <= 1 ? ' snel' : '') + '">' + wanneer + ' · ' + new Date(t.datum + 'T12:00:00').toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' }) + '</span>' +
-      '<button class="mini s-7myv37" data-weg="' + t.id + '" title="Toets weghalen">✕</button></div>' +
+      '<button class="mini" data-weg="' + t.id + '" title="Toets weghalen">✕</button></div>' +
       (t.wat ? '<div class="wat">' + esc(t.wat) + '</div>' : '') +
       t.plan.map(p => '<div class="stap' + (p.af ? ' af' : '') + '">' +
         '<input type="checkbox" data-id="' + t.id + '" data-dag="' + p.dag + '"' + (p.af ? ' checked' : '') + ' aria-label="Leerstap af">' +
         '<span class="d' + (p.dag === VANDAAG ? ' nu' : '') + '">' + dagLabel(p.dag) + '</span><span class="t">' + esc(p.taak) + '</span></div>').join('') +
-      '<div class="voortgang"><div style="width:' + Math.round(100 * af / t.plan.length) + '%"></div></div></div>';
+      '<progress class="voortgang" aria-label="Afgeronde leerstappen" max="' + Math.max(1,t.plan.length) + '" value="' + af + '"></progress></div>';
   }).join('') : '<div class="leeg">Nog geen toetsen gepland. Lekker rustig, of tijd om er een in te zetten?</div>';
   $('#toetsen').querySelectorAll('input[type=checkbox]').forEach(c => c.addEventListener('change', async () => {
     try { await api('toets-stap', { id: c.dataset.id, dag: c.dataset.dag, af: c.checked }); laad(); } catch (e) {}

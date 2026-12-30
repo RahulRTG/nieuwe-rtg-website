@@ -1,0 +1,31 @@
+/* Registratiekeuze, intake en voortgang; toelating blijft bij de domeinserver. */
+@layer rtg.component {
+ .ds-foundation-registreren .top { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-4); justify-content:space-between; margin-block-end:var(--ds-ruimte-6); }
+ .ds-foundation-registreren :is(.merk,.ey) { color:var(--ds-inkt-zacht); font-size:var(--ds-maat-klein); letter-spacing:.08em; }
+ .ds-foundation-registreren :is(.hero p,.uitleg,.bronvoet) { color:var(--ds-inkt-zacht); line-height:1.6; margin-block:var(--ds-ruimte-4); }
+ .ds-foundation-registreren .keuzes { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr)); gap:var(--ds-ruimte-6); margin-block:var(--ds-ruimte-6); }
+ .ds-foundation-registreren main .keuze { display:flex; flex-direction:column; gap:var(--ds-ruimte-3); text-align:start; border:0; border-block-end:1px solid var(--ds-lijnkleur); border-radius:0; padding:var(--ds-ruimte-4); }
+ .ds-foundation-registreren main .keuze[aria-expanded="true"] { border-block-end-color:var(--ds-detail-rood); }
+ .ds-foundation-registreren .keuze b { font:400 var(--ds-maat-kop)/1.2 var(--ds-letter-display); }
+ .ds-foundation-registreren .keuze span { color:var(--ds-inkt-zacht); line-height:1.6; }
+ .ds-foundation-registreren .keuze em { margin-block-start:auto; font-style:normal; font-size:var(--ds-maat-klein); padding-block-start:var(--ds-ruimte-3); }
+ .ds-foundation-registreren .ico { font-style:normal; border-inline-start:1px solid var(--ds-detail-goud); padding-inline-start:var(--ds-ruimte-3); }
+ .ds-foundation-registreren [data-type="school"] .ico { border-color:var(--ds-detail-blauw); }
+ .ds-foundation-registreren [data-type="vrijwilliger"] .ico { border-color:var(--ds-detail-groen); }
+ .ds-foundation-registreren [data-type="partnerstichting"] .ico { border-color:var(--ds-detail-rood); }
+ .ds-foundation-registreren .paneel { margin-block:var(--ds-ruimte-6); padding-block:var(--ds-ruimte-6); border-block-start:1px solid var(--ds-lijnkleur); }
+ .ds-foundation-registreren .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr)); gap:var(--ds-ruimte-4); }
+ .ds-foundation-registreren label { display:block; line-height:1.6; margin-block:var(--ds-ruimte-3); min-inline-size:0; }
+ .ds-foundation-registreren main :is(input,select,textarea) { inline-size:100%; margin-block-start:var(--ds-ruimte-2); }
+ .ds-foundation-registreren textarea { font:inherit; color:var(--ds-inkt); background:var(--ds-oppervlak-zacht); border:1px solid var(--ds-lijnkleur); padding:var(--ds-ruimte-3); min-block-size:8rem; resize:vertical; }
+ .ds-foundation-registreren .vink { display:flex; align-items:flex-start; gap:var(--ds-ruimte-3); }
+ .ds-foundation-registreren main .vink input { flex:0 0 1.5rem; margin-inline-end:0; }
+ .ds-foundation-registreren .acties { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-4); margin-block:var(--ds-ruimte-6); }
+ .ds-foundation-registreren :is(.controle,.statusrij) { border-block-end:1px solid var(--ds-lijnkleur); padding-block:var(--ds-ruimte-4); line-height:1.6; }
+ .ds-foundation-registreren .controle small { display:block; color:var(--ds-inkt-zacht); }
+ .ds-foundation-registreren .pill { border-inline-start:1px solid var(--ds-detail-goud); padding-inline-start:var(--ds-ruimte-3); }
+ .ds-foundation-registreren .pill.goed { border-color:var(--ds-detail-groen); }
+ .ds-foundation-registreren .geheim { white-space:pre-wrap; overflow-wrap:anywhere; padding:var(--ds-ruimte-4); background:var(--ds-oppervlak-zacht); }
+ .ds-foundation-registreren :is(.fout,#balieFout):not(:empty) { border-inline-start:1px solid var(--ds-detail-rood); padding:var(--ds-ruimte-3); margin-block:var(--ds-ruimte-4); }
+ .ds-foundation-registreren .hp { position:absolute; inline-size:1px; block-size:1px; overflow:hidden; clip-path:inset(50%); opacity:0; pointer-events:none; }
+}

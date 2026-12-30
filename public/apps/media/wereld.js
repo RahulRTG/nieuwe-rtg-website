@@ -42,7 +42,7 @@
   function kaart(s) {
     var k = el('div', 'stuk' + (s.mijn ? ' mijn' : ''));
     if (s.poster) {
-      var beeld = el('img', 'media-beeld');
+      var beeld = document.createElement('img'); beeld.className = 'media-beeld';
       beeld.src = s.poster; beeld.alt = '';
       k.appendChild(beeld);
     }

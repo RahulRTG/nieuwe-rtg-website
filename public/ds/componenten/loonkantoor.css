@@ -1,0 +1,24 @@
+/* Het loonkantoor behoudt zijn bronbesluiten; Edge opent alleen de juiste werktafel. */
+@layer rtg.component {
+ .ds-loonkantoor header nav { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-3); }
+ .ds-loonkantoor header nav button { min-block-size:var(--ds-doel); border:0; border-block-end:1px solid transparent; padding:var(--ds-ruimte-3); background:transparent; color:var(--ds-inkt-zacht); font:inherit; cursor:pointer; }
+ .ds-loonkantoor header nav button:is(.aan,:hover) { color:var(--ds-inkt); border-color:var(--ds-detail-goud); }
+ .ds-loonkantoor .kaart { padding-block:var(--ds-ruimte-6); border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-loonkantoor :is(.sec,.kpi,.noot,.leeg,.stat i) { color:var(--ds-inkt-zacht); line-height:1.7; font-size:var(--ds-maat-klein); }
+ .ds-loonkantoor .sec { margin-block-end:var(--ds-ruimte-4); }
+ .ds-loonkantoor .stat { flex:1 1 9rem; min-inline-size:0; border-inline-start:1px solid var(--ds-detail-groen); padding-inline:var(--ds-ruimte-4); }
+ .ds-loonkantoor .stat b { display:block; font-size:1.8rem; font-variant-numeric:tabular-nums; }
+ .ds-loonkantoor .stat i { font-style:normal; }
+ .ds-loonkantoor .regel .r { margin-inline-start:auto; text-align:end; }
+ .ds-loonkantoor :is(.i-7uiyo,.i-jwsivx,.i-jwtsuz,.s-7vsxq,.s-jwt5vg) { flex:1 1 12rem; min-inline-size:0; }
+ .ds-loonkantoor :is(.s-15bgfuc,.keurvak,.keurvak .veld) { inline-size:100%; }
+ .ds-loonkantoor .s-186qv2w { inline-size:8rem; }
+ .ds-loonkantoor .keurvak { border-inline-start:1px solid var(--ds-detail-goud); padding:var(--ds-ruimte-4); }
+ .ds-loonkantoor .kpi.blok { display:block; }
+ .ds-loonkantoor .pil:is(.rood,.goud) { color:var(--ds-inkt); border-color:var(--ds-detail-rood); }
+ .ds-loonkantoor .pil.goud { border-color:var(--ds-detail-goud); }
+ .ds-loonkantoor :is(.ds-loon-mt70,.ds-loon-mt60,.ds-loon-mt45,.ds-loon-mt40,.ds-loon-mt50,.ds-loon-mt35,.ds-loon-melding,.s-15bgfuc,.keurvak) { margin-block-start:var(--ds-ruimte-4); }
+ .ds-loonkantoor .i-m3b83 { margin-block-end:var(--ds-ruimte-3); }
+ .ds-loonkantoor .ds-uitvoer-host { position:static; display:block; text-align:end; max-inline-size:68rem; margin-inline:auto; padding:var(--ds-ruimte-3); }
+ .ds-loonkantoor .ds-uitvoer-host > .ds-uitvoer-knop[data-hoofdactie] { inline-size:auto; }
+}

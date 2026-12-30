@@ -16,14 +16,14 @@ test('de Samen-laag is als benoemde, niet-modale dialoog herkenbaar', () => {
   assert.match(samen, dialoog);
   assert.match(samenBron, dialoog);
 });
-const stijl = lees('public/shared/rtg-foundation-samen-thuis-2026.css');
+const stijl = lees('public/ds/componenten/foundation-dag.css');
 
 test('Samen Thuis draagt de drie getekende schermen en vijf herkenbare navigatiekeuzes', () => {
   for (const scherm of ['vandaag', 'gezin', 'regelen']) assert.match(html, new RegExp('data-st-view="' + scherm + '"'));
   for (const woord of ['Vandaag', 'Gezin', 'Regelen', 'Berichten', 'Meer']) assert.match(html, new RegExp('>' + woord + '<'));
   assert.match(html, /Samen begint met overzicht/);
   assert.match(html, /Alleen zichtbaar voor uw gezin/);
-  assert.match(stijl, /foundation-family\.webp/);
+  assert.match(stijl, /ds-foundation-dag/);
 });
 
 test('het overzicht leest uitsluitend de bestaande gezinsbronnen', () => {
@@ -44,7 +44,7 @@ test('regelen schrijft terug naar agenda, klusjes en het echte gezinsbericht', (
 test('profieltekst en gezinsdata worden ontsnapt voordat ze in de pagina komen', () => {
   assert.ok(beeld.includes('replace(/[&<>\"]/g'));
   assert.match(beeld, /esc\(p\.naam\)/);
-  assert.match(beeld, /opKleur/);
+  assert.doesNotMatch(beeld, /\.style\./);
   assert.ok(Buffer.byteLength(gedrag) < 10 * 1024);
   assert.ok(Buffer.byteLength(beeld) < 10 * 1024);
 });
@@ -54,5 +54,5 @@ test('Samen Thuis zit in hub, appgids, wereldroute en offline Foundation-schil',
   assert.match(lees('server/kern/appgids-data/deel4.js'), /foundation\/samen-thuis\.html/);
   assert.match(lees('server/kern/wereldroutes/foundation.js'), /foundation\/samen-thuis\.html/);
   const sw = lees('public/apps/foundation/sw.js');
-  for (const bestand of ['samen-thuis.html', 'samen-thuis.js', 'samen-thuis-weergave.js', 'rtg-foundation-samen-thuis-2026.css']) assert.match(sw, new RegExp(bestand.replace('.', '\\.')));
+  for (const bestand of ['samen-thuis.html', 'samen-thuis.js', 'samen-thuis-weergave.js', '/ds/rtg-ds.css']) assert.match(sw, new RegExp(bestand.replace('.', '\\.')));
 });

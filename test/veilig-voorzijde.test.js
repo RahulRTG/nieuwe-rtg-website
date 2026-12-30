@@ -9,9 +9,9 @@ const lees = bestand => fs.readFileSync(path.join(root, bestand), 'utf8');
 
 test('RTG Veilig draagt de goedgekeurde LivingOS-voordeur', () => {
   const html = lees('public/apps/veilig.html');
-  assert.match(html, /rtg-safe-experience/);
-  assert.match(html, /\/shared\/rtg-veilig-2026\.css/);
-  assert.match(html, /Rust omdat de juiste mensen weten wanneer ze nodig zijn/);
+  assert.match(html, /ds-veiligwerk/);
+  assert.match(html, /\/ds\/rtg-ds\.css/);
+  assert.match(html, /Uw veiligheid/);
   for (const id of ['vandaag', 'wacht', 'kring', 'vitaal', 'meer']) assert.match(html, new RegExp('data-veilig-nav="' + id + '"'));
   assert.match(html, /data-veilig-open="codewoord"/);
   assert.match(html, /data-veilig-open="rust"/);

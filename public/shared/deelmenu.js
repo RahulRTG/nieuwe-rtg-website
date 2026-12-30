@@ -225,6 +225,9 @@
       b.type = 'button';
       b.className = 'ds-tab ds-deelmenu-knop';
       b.textContent = d.naam;
+      /* Alle deelbestemmingen zijn expliciete DS-acties. De algemene
+         ontdekker begrenst zijn suggesties; dat mag geen appdeel verbergen. */
+      if (document.documentElement.hasAttribute('data-ds')) b.setAttribute('data-ds-actie', d.naam);
       /* De wacht kan de hele balk na een app-render opnieuw opbouwen. Deze
          identiteit blijft over die vervanging gelijk en zegt tegelijk dat de
          knop een echte appstand opent; Edge en APPWERKT hoeven daardoor geen

@@ -1,0 +1,28 @@
+[Unit]
+Description=RTG independent EAP recovery witness
+After=network.target
+
+[Service]
+Type=simple
+User=rtg-witness
+Group=rtg-witness
+WorkingDirectory=/opt/rtg-witness
+Environment=NODE_ENV=production
+Environment=RTG_EAP_WITNESS_CONFIG=/etc/rtg-witness/config.json
+ExecStart=/usr/bin/node /opt/rtg-witness/scripts/eap-witness.js
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=15
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/rtg-witness
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

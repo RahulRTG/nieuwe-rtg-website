@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl" data-rtg-thema="bordeaux">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -11,83 +11,17 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Nieuws">
 <link href="/fonts/fonts.css" rel="stylesheet">
-  <link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  :root{ --bg:var(--rtg-bg); --card:var(--rtg-card); --card2:var(--rtg-card2); --line:var(--rtg-line);
-    --txt:var(--rtg-txt); --muted:var(--rtg-muted); --soft:var(--rtg-soft); --burgundy:#C23A5E; --gold:#A98F1C; }
-  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;padding-bottom:3rem;}
-  h1,h2{font-family:'Bodoni Moda',serif;font-weight:500;letter-spacing:-.01em;}
-  header{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 86%,transparent));backdrop-filter:blur(8px);padding:calc(env(safe-area-inset-top) + 1rem) 1.1rem .7rem;border-bottom:1px solid var(--line);}
-  header .ey{font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));}
-  header h1{font-size:1.5rem;}
-  main{padding:1.1rem;max-width:680px;margin:0 auto;}
-  /* de rubriekenrij is de eigen schakelaar van deze app; hij houdt zijn eigen
-     werking, maar draagt de stijl van het deelmenu -- een balk, geen pillen */
-  .rubrieken{display:flex;flex-wrap:wrap;gap:.15rem;margin:.6rem 0 1.1rem;padding:0 0 .1rem;
-    border-bottom:1px solid var(--line);scrollbar-width:none;}
-  .rubrieken::-webkit-scrollbar{display:none;}
-  .rub{white-space:nowrap;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;
-    padding:.55rem .8rem .6rem;font-family:'Inter',system-ui,sans-serif;font-size:.72rem;font-weight:600;
-    letter-spacing:.12em;text-transform:uppercase;color:var(--muted);cursor:pointer;}
-  .rub:hover{color:var(--txt);}
-  .rub.aan{color:var(--txt);border-bottom-color:var(--gold);}
-  .art{background:var(--card);border:1px solid var(--line);border-radius:0;padding:1rem 1.1rem;margin-bottom:.8rem;cursor:pointer;transition:border-color .15s;}
-  .art:hover{border-color:var(--gold);}
-  .art .rlbl{font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));}
-  .art h2{font-size:1.25rem;line-height:1.25;margin:.25rem 0 .3rem;}
-  .art .intro{font-size:.9rem;color:var(--muted);line-height:1.55;}
-  .art .meta{font-size:.72rem;color:var(--soft);margin-top:.45rem;}
-  .lees h2{font-size:1.5rem;margin:.3rem 0 .5rem;}
-  .lees .tekst{font-size:.98rem;line-height:1.7;color:var(--txt);white-space:pre-wrap;margin-top:.6rem;}
-  .knop{background:var(--gold);color:#000;border:none;border-radius:0;font:inherit;font-weight:600;font-size:.84rem;padding:.45rem 1rem;cursor:pointer;}
-  .knop.stil{background:transparent;color:var(--txt);border:1px solid var(--line);font-weight:400;}
-  .ai{border-top:1px solid var(--line);margin-top:1rem;padding-top:.8rem;}
-  .ai .rij{display:flex;gap:.4rem;}
-  .ai input{flex:1;background:var(--bg);border:1px solid var(--line);border-radius:0;color:var(--txt);font:inherit;font-size:.85rem;padding:.45rem .65rem;}
-  .ai .uit{font-size:.9rem;color:var(--muted);line-height:1.6;margin-top:.6rem;white-space:pre-wrap;}
-  .leeg{color:var(--soft);font-size:.9rem;text-align:center;padding:2.5rem 1rem;line-height:1.6;}
-  .melding{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);background:var(--card2);border:1px solid var(--line);border-radius:0;padding:.6rem 1rem;font-size:.85rem;opacity:0;transition:opacity .3s;z-index:30;pointer-events:none;}
-</style>
-<link href="/shared/dagkleur.css" rel="stylesheet">
 <script src="/shared/seizoen.js" defer></script>
-<link href="/shared/ios.css" rel="stylesheet">
-<link href="/shared/rtg-worlds-2026.css" rel="stylesheet">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-1knmidi:not(#_#_#_){font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
-.s-bro4np:not(#_#_#_){font-size:.75rem;color:var(--soft)}
-.s-sqqr9:not(#_#_#_){font-size:.98rem;color:var(--muted);line-height:1.6;margin-top:0.5rem;font-style:italic}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 </head>
-<body data-rtg-context-bron="nieuws" class="rtg-stijl" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
-<div class="os-switcher" role="navigation" aria-label="De vier RTG-werelden">
-  <a class="os-switcher__brand" href="/apps/app.html"><b>RTG</b><span>Vier werelden &middot; één kern</span></a>
-  <div class="os-switcher__links">
-    <a href="/apps/rtg.html" aria-current="page"><span>01</span>LivingOS</a>
-    <a href="/apps/kantoor.html"><span>02</span>WorkOS</a>
-    <a href="/apps/reizen.html"><span>03</span>TravelOS</a>
-    <a href="/apps/foundation/os-publiek.html"><span>04</span>FoundationOS</a>
-  </div>
-  <span class="os-switcher__state">Kern verbonden</span>
-</div>
-<header><div class="ey">Van RTG Redactie</div><h1>RTG Nieuws</h1></header>
+<body data-rtg-context-bron="nieuws" class="ds-scherm ds-persoonlijk ds-nieuws" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
+<header class="ds-kop"><a class="ds-kop__merk" href="/apps/home.html" aria-label="RTG Home">RTG</a></header>
+<div class="ds-nieuws__kop"><p class="ds-label">Van RTG Redactie</p><h1>Nieuws</h1></div>
 <main id="main"><div class="leeg">Laden…</div></main>
-<div class="melding" id="melding"></div>
+<div class="ds-melding" id="melding" role="status" aria-live="polite"></div>
 <!-- uitvoer.js zonder defer en voor het eigen script: dat script meldt hieronder
      zijn model aan met RTGUitvoer.bron() en die moet er dan al zijn -->
 <script src="/shared/uitvoer.js"></script>
@@ -95,11 +29,11 @@
 const $=s=>document.querySelector(s);
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let TOKEN=null; try{ TOKEN=localStorage.getItem('rtg_member_token'); }catch(e){}
-function meld(t){ const m=$('#melding'); m.textContent=t; m.style.opacity='1'; clearTimeout(m._t); m._t=setTimeout(()=>m.style.opacity='0',2600); }
+function meld(t){ const m=$('#melding'); m.textContent=t; m.classList.add('aan'); clearTimeout(m._t); m._t=setTimeout(()=>m.classList.remove('aan'),2600); }
 const api=(pad,body)=>fetch(pad,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+TOKEN},body:JSON.stringify(body||{})}).then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(d.error||'Er ging iets mis.');e.status=r.status;throw e;}return d;});
 const MND=['','jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
 const tijd=s=>{ if(!s)return ''; const d=new Date(s); return d.getDate()+' '+MND[d.getMonth()+1]+' '+d.getFullYear(); };
-let RUB='', OPEN=null, ARTIKELEN=null;
+let RUB='', OPEN=null, ARTIKELEN=null, GENERATIE=0;
 /* Meenemen: de app kent zijn eigen model (rubriek, kop, auteur, datum), dus
    geeft hij dat door in plaats van de gedeelde laag de kaarten te laten lezen.
    U neemt precies de rubriek mee die u open hebt staan. */
@@ -110,29 +44,33 @@ if(window.RTGUitvoer) RTGUitvoer.bron(function(){
     rijen: ARTIKELEN.map(a=>[dag(a.at), a.rubriek||'', a.kop||'', a.auteur||'']) };
 });
 async function laad(){
+  const generatie=++GENERATIE;
   if(!TOKEN){ $('#main').innerHTML='<div class="leeg">Log eerst in via de RTG-app; daarna leest het nieuws hier.</div>'; return; }
   if(OPEN) return lees(OPEN);
-  let d; try{ d=await api('/api/member/nieuws',{rubriek:RUB}); /* Ontbreekt een veld, dan de eigen foutmelding hieronder -- nooit een lege lijst (die zou beweren dat er niets is) en nooit een ruwe TypeError (LIEGRONDE.json). */ if(!(d && Array.isArray(d.artikelen) && Array.isArray(d.rubrieken))) throw new Error('Het antwoord was onvolledig, dus dit kon niet worden geladen.'); }catch(e){ $('#main').innerHTML='<div class="leeg">'+esc(e.message)+'</div>'; return; }
+  let d; try{ d=await api('/api/member/nieuws',{rubriek:RUB}); /* Ontbreekt een veld, dan de eigen foutmelding hieronder -- nooit een lege lijst (die zou beweren dat er niets is) en nooit een ruwe TypeError (LIEGRONDE.json). */ if(!(d && Array.isArray(d.artikelen) && Array.isArray(d.rubrieken))) throw new Error('Het antwoord was onvolledig, dus dit kon niet worden geladen.'); }catch(e){ if(generatie!==GENERATIE)return; $('#main').innerHTML='<div class="leeg">'+esc(e.message)+'</div>'; return; }
+  if(generatie!==GENERATIE)return;
   ARTIKELEN=d.artikelen||[];
-  let h='<div class="rubrieken"><button class="rub'+(RUB===''?' aan':'')+'" data-r="">alles</button>'+d.rubrieken.map(r=>'<button class="rub'+(RUB===r?' aan':'')+'" data-r="'+r+'">'+r+'</button>').join('')+'</div>';
-  h+= d.artikelen.length ? d.artikelen.map(a=>'<article class="art" data-id="'+a.id+'"><div class="rlbl">'+esc(a.rubriek)+'</div><h2>'+esc(a.kop)+'</h2><div class="intro">'+esc(a.intro||'')+'</div><div class="meta">door '+esc(a.auteur)+' · '+tijd(a.at)+'</div></article>').join('')
+  let h='<div class="rubrieken"><button class="rub'+(RUB===''?' aan':'')+'" data-r="">alles</button>'+d.rubrieken.map(r=>'<button class="rub'+(RUB===r?' aan':'')+'" data-r="'+esc(r)+'">'+esc(r)+'</button>').join('')+'</div>';
+  h+= d.artikelen.length ? d.artikelen.map(a=>'<article class="art"><div class="rlbl">'+esc(a.rubriek)+'</div><h2><button class="ds-nieuws__open" data-id="'+esc(a.id)+'">'+esc(a.kop)+'</button></h2><div class="intro">'+esc(a.intro||'')+'</div><div class="meta">door '+esc(a.auteur)+' · '+tijd(a.at)+'</div></article>').join('')
     : '<div class="leeg">Nog geen nieuws in deze rubriek.<br>De redactie is aan het schrijven.</div>';
   $('#main').innerHTML=h;
-  document.querySelectorAll('.rub').forEach(b=> b.onclick=()=>{ RUB=b.dataset.r; laad(); });
-  document.querySelectorAll('.art').forEach(a=> a.onclick=()=>{ OPEN=a.dataset.id; laad(); });
+  document.querySelectorAll('.rub').forEach(b=>{ b.setAttribute('aria-pressed',String(b.dataset.r===RUB)); b.onclick=()=>{ RUB=b.dataset.r; laad(); }; });
+  document.querySelectorAll('.ds-nieuws__open').forEach(a=> a.onclick=()=>{ OPEN=a.dataset.id; laad(); });
 }
 async function lees(id){
-  let d; try{ d=await api('/api/member/nieuws/artikel',{id}); }catch(e){ OPEN=null; meld(e.message); return laad(); }
+  const generatie=++GENERATIE;
+  let d; try{ d=await api('/api/member/nieuws/artikel',{id}); }catch(e){ if(generatie!==GENERATIE)return; OPEN=null; meld(e.message); return laad(); }
+  if(generatie!==GENERATIE)return;
   const a=d.artikel;
-  $('#main').innerHTML='<button class="knop stil" id="terug">← alle artikelen</button>'
-    +'<article class="lees h-mt80"><div class="rlbl s-1knmidi">'+esc(a.rubriek)+'</div>'
-    +'<h2>'+esc(a.kop)+'</h2><div class="s-bro4np">door '+esc(a.auteur)+' · '+tijd(a.at)+'</div>'
-    +(a.intro?'<div class="s-sqqr9">'+esc(a.intro)+'</div>':'')
+  $('#main').innerHTML='<button class="knop stil" id="terug" data-ds-actie="Alle artikelen">← alle artikelen</button>'
+    +'<article class="lees"><div class="rlbl">'+esc(a.rubriek)+'</div>'
+    +'<h2>'+esc(a.kop)+'</h2><div class="ds-nieuws__meta">door '+esc(a.auteur)+' · '+tijd(a.at)+'</div>'
+    +(a.intro?'<div class="ds-nieuws__intro">'+esc(a.intro)+'</div>':'')
     +'<div class="tekst">'+esc(a.tekst)+'</div>'
-    +'<div class="ai"><div class="rij"><input id="aiV" placeholder="Vraag Rahul iets over dit stuk, of laat het samenvatten"><button class="knop" id="aiK">Vraag</button></div><div class="uit" id="aiA"></div><small class="s-bro4np" id="aiBron"></small></div></article>';
+    +'<div class="ai"><div class="rij"><input id="aiV" aria-label="Vraag over dit artikel" placeholder="Vraag Rahul iets over dit stuk, of laat het samenvatten"><button class="knop" id="aiK" data-ds-actie="Vraag over dit artikel">Vraag</button></div><div class="uit" id="aiA" role="status" aria-live="polite"></div><small class="ds-nieuws__meta" id="aiBron"></small></div></article>';
   $('#terug').onclick=()=>{ OPEN=null; laad(); };
-  const vraag=async()=>{ $('#aiA').textContent='Rahul leest mee…'; $('#aiBron').textContent='';
-    try{ const r=await api('/api/member/nieuws/ai',{id,vraag:$('#aiV').value.trim()}); $('#aiA').textContent=r.antwoord; $('#aiBron').textContent=r.ai===false&&r.modus==='regels'?'Regelroute uit het artikel · geen model gebruikt.':r.handmatig?'Handmatige broncontrole · geen model gebruikt.':r.ai?'Modelantwoord op basis van dit artikel.':''; }catch(e){ $('#aiA').textContent=e.message; } };
+  const vraag=async()=>{ if($('#aiK').disabled)return; const knop=$('#aiK'),uit=$('#aiA'),bron=$('#aiBron'); knop.disabled=true; $('#aiA').textContent='Rahul leest mee…'; $('#aiBron').textContent='';
+    try{ const r=await api('/api/member/nieuws/ai',{id,vraag:$('#aiV').value.trim()}); if(generatie!==GENERATIE)return; uit.textContent=r.antwoord; bron.textContent=r.ai===false&&r.modus==='regels'?'Regelroute uit het artikel · geen model gebruikt.':r.handmatig?'Handmatige broncontrole · geen model gebruikt.':r.ai?'Modelantwoord op basis van dit artikel.':''; }catch(e){ if(generatie===GENERATIE)uit.textContent=e.message; }finally{knop.disabled=false;} };
   $('#aiK').onclick=vraag;
   $('#aiV').addEventListener('keydown',e=>{ if(e.key==='Enter') vraag(); });
 }

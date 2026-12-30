@@ -1,0 +1,19 @@
+/* Lokale informatiekeuzes: leesritme, selectie en toegankelijke tabellen. */
+@layer rtg.component {
+ .ds-foundation-informatie main { max-inline-size:54rem; padding:var(--ds-ruimte-6); }
+ .ds-foundation-informatie .klein { color:var(--ds-inkt-zacht); line-height:1.6; margin-block:var(--ds-ruimte-3); }
+ .ds-foundation-informatie :is(.leeftijdrij,.toon) { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-3); margin-block:var(--ds-ruimte-4); }
+ .ds-foundation-informatie [hidden] { display:none; }
+ .ds-foundation-informatie [aria-pressed="true"] { border-block-end-color:var(--ds-detail-rood); background:var(--ds-oppervlak-zacht); }
+ .ds-foundation-informatie .regel { border-inline-start:1px solid var(--ds-detail-goud); padding-inline-start:var(--ds-ruimte-4); margin-block:var(--ds-ruimte-6); line-height:1.6; }
+ .ds-foundation-informatie .regel.mag { border-inline-start-color:var(--ds-detail-groen); }
+ .ds-foundation-informatie .regel.nog { border-inline-start-color:var(--ds-detail-blauw); }
+ .ds-foundation-informatie .regel .kop { display:flex; flex-wrap:wrap; align-items:baseline; gap:var(--ds-ruimte-3); justify-content:space-between; }
+ .ds-foundation-informatie .regel .status { font-size:var(--ds-maat-klein); color:var(--ds-inkt-zacht); }
+ .ds-foundation-informatie .regel p { margin-block-start:var(--ds-ruimte-3); }
+ .ds-foundation-informatie .tabelwrap { overflow-x:auto; }
+ .ds-foundation-informatie table { inline-size:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+ .ds-foundation-informatie :is(th,td) { text-align:start; padding:var(--ds-ruimte-3); border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-foundation-informatie a { color:var(--ds-inkt); text-decoration-color:var(--ds-detail-goud); text-underline-offset:.25em; }
+ .ds-foundation-informatie a:hover { text-decoration-color:var(--ds-detail-rood); }
+}

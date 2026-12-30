@@ -38,7 +38,7 @@ window.SPart = window.SPart || {};
             aantal(x.blokken, 'blok', 'blokken') + ', ' + aantal(x.lessen, 'les', 'lessen') + (x.versie ? ', in ' + aantal(x.klassen, 'klas', 'klassen') : '') + ' &middot; begonnen door ' + esc(x.door) + '</span></span>' +
             '<button class="knop" type="button" data-open="' + esc(x.id) + '">Open</button></div>';
         }).join('') || '<p class="stil">Uw school heeft nog geen eigen leerlijn of cursus.</p>') +
-          '<div class="rij h-mt50"><button class="knop" type="button" data-nieuw>Begin een nieuwe</button></div>';
+          '<div class="rij ds-inhoud-mt50"><button class="knop" type="button" data-nieuw>Begin een nieuwe</button></div>';
         lijstPlek.querySelector('[data-nieuw]').addEventListener('click', function () { if (vrij()) bouw(null); });
         lijstPlek.querySelectorAll('[data-open]').forEach(function (b) {
           b.addEventListener('click', function () {
@@ -71,7 +71,7 @@ window.SPart = window.SPart || {};
       var ll = r.body.leerlingen;
       vak.innerHTML = r.body.leerlijnen.map(function (x) {
         var bezig = !!x.gestart;
-        return '<div class="h-mt50" data-lijn="' + esc(x.id) + '"><b>' + esc(x.naam) + '</b> <span class="stil">' + x.soort + (x.voor ? ' voor ' + esc(x.voor) : '') + ', versie ' + x.versie + (x.gesloten ? ', gesloten' : '') + '</span>' +
+        return '<div class="ds-inhoud-mt50" data-lijn="' + esc(x.id) + '"><b>' + esc(x.naam) + '</b> <span class="stil">' + x.soort + (x.voor ? ' voor ' + esc(x.voor) : '') + ', versie ' + x.versie + (x.gesloten ? ', gesloten' : '') + '</span>' +
           (x.eind ? '<p class="stil">' + esc(x.eind) + '</p>' : '') +
           x.blokken.map(function (y) {
             return '<div class="item"><span>' + esc(y.titel) + ' <span class="stil">' + aantal(y.lessen, 'les', 'lessen') + (y.weken ? ', ' + aantal(y.weken, 'week', 'weken') : '') + '</span>' +
@@ -82,7 +82,7 @@ window.SPart = window.SPart || {};
               '<div class="rij"><select class="veld vol" data-deel aria-label="Welk deel"><option value="">De hele ' + x.soort + '</option>' + x.blokken.map(function (y) { return '<option value="' + esc(y.id) + '">Alleen: ' + esc(y.titel) + '</option>'; }).join('') + '</select>' +
               '<label class="stil">Eerste dag <input class="veld" type="date" data-start></label></div>' +
               '<label class="ds-schoolkeuze"><input type="checkbox" data-volgorde checked> Een les gaat pas open als de vorige af is</label>' +
-              '<div class="rij h-mt50"><button class="knop p" type="button" data-zet>' + (bezig ? 'Zet de rest in de klas' : 'Zet in deze klas') + '</button></div>'
+              '<div class="rij ds-inhoud-mt50"><button class="knop p" type="button" data-zet>' + (bezig ? 'Zet de rest in de klas' : 'Zet in deze klas') + '</button></div>'
             : '<p class="stil">Alle lessen staan in de klas.</p>') + '</div>';
       }).join('') || '<p class="stil">' + esc(r.body.uitleg || 'Er is nog geen leerlijn vastgesteld door de directie.') + '</p>';
       vak.querySelectorAll('[data-zet]').forEach(function (b) {

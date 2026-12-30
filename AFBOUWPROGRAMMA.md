@@ -2,6 +2,58 @@
 
 ## Gezamenlijke afbouw — 30 december 2026, in uitvoering
 
+Aanvullende gezamenlijke controle: build en statische huisregels geslaagd
+(`huisregels-herstel.log`). De echte websitebeelden zijn bijgewerkt en bekeken.
+De brede browserronde had 26/28 groen; Aandacht bevatte twee gelijknamige
+navigatie-/bewaaracties, en de partnerproef verwachtte de achterhaalde zakelijke
+pas. Giftgegevens en Gift noteren zijn nu onderscheiden; de gratis-accountgrens
+blijft behouden. De herstelronde heeft 25/26 groen; alleen de drukproef van het
+leerpaspoort faalde door een nog lopende automatische scroll vóór indrukken.
+De proef wacht nu op een stabiele knoppositie en verifieert de echte drukfocus;
+naladen tussen indrukken en loslaten blijft de getoetste storing. De volledige
+leerpaspoortronde slaagt daarna voor 8/8, nul skips. Deze rondes overlappen.
+Dynamische school- en backofficehelpers gebruiken nu de bestaande DS-eigenaar.
+
+De geïnstalleerde PostgreSQL 16.16 is afzonderlijk gestart op loopback met een
+nieuwe tijdelijke cluster en eigen inlog. Alle 16 EAP-/reisketenproeven slagen,
+nul skips: echte commits, SIGKILL, gelijktijdige workers, intrekking en
+herstelquarantaine (`eap-postgres.log`). Cluster en processen zijn opgeruimd.
+Dit vervangt geen HTTP-, container-, externe getuige- of productiekwalificatie.
+BEWIJSSCHULD legt de groei van 762 naar 763 met reden vast: het bereikbare
+ledenvoorstel `/api/reisbureau/boek` mist nog een afzonderlijke gevolgmeting.
+Definitieve ontwerpcontrole: 323 gemigreerde schermen, geen schendingen.
+Build en taalbewijs slagen; de taalproducent meldt uitdrukkelijk nog geen
+volledige productiegereedheid voor 114 talen. Nieuwe kandidaatbinding en
+volledige lokale voorbereiding volgen op schone bron.
+
+Schermen `d518a77d2` is nu inhoudelijk samengevoegd (118 oorspronkelijke
+conflictbestanden, alle drie bronstages bewaard). De eerdere afgebroken proef
+hieronder blijft historische verantwoording. Nieuwere bank-, partner-, school-,
+service-, widget- en herstelwerking blijft behouden. Twee overlappende
+Schermen-implementaties voor weergave en inklappen zijn vervallen ten gunste
+van de bestaande centrale Edge; beide gebruikscontracten blijven getest.
+
+Reisactiecontract 3 verbindt optionele Reisboek-bron, live aanbod, EAP-claim en
+ontvangst onder één collectiegrendel. De extra combinatieproeven toetsen
+bronverwijzing zonder privé-inhoud, bronverlies, pasverlies en intrekking.
+`eap-combinatie-tests.log`: 30/30; `aanvullende-combinatie.log`: 60/60.
+De browserronde voor dagelijkse kamers en school heeft 18/20 groen; twee
+reisproeven vroegen de oude altijd zichtbare balk. Met de actuele lippenopening
+slaagt `browsers-reis-edge.log` voor 17/17 inclusief reisaanvraag,
+antwoordverlies/heropenen, Reisboek-invoer en beide Edge-contracten. Nul skips.
+Deze groepen overlappen en worden niet opgeteld. De mislukte rondes blijven
+bewaard. De ontwerpmeter mat 323 gemigreerde schermen zonder schendingen
+vóór de laatste Edge-consolidatie; definitieve hermeting volgt.
+
+De nieuwe herstelquarantaine staat vóór de eerste wissel van een levende
+database, ook bij hervatting na een onderbreking. Validatie van uitgepakte
+archieven blijft ervoor; proefherstel verandert de levende grens niet.
+Vier Linux-specifieke back-upketenproeven zijn op deze Mac nog rood door
+ontbrekende GNU-commandosemantiek. Docker-daemon is niet beschikbaar.
+Alle registers en de kandidaatbinding moeten opnieuw worden afgeleid;
+volledige CI, containerkwalificatie en de overige mastervereisten zijn open.
+
+
 De eigenaar vraagt zelfstandig door te bouwen tot de volledige opdracht is
 uitgevoerd; de oorspronkelijke scope en bewijsgrenzen blijven gelden. De vorige
 kandidaat `228b171d1` haalde alle twintig lokale voorbereidingsstappen;

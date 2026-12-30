@@ -41,7 +41,6 @@
     wijzigLuisteraars.forEach(function (f) { try { f(track); } catch (e) {} });
   }
 
-  // de stukken van dit lid, zoals de lijst ze binnenkrijgt
   var STUKKEN = [];
   /* Meenemen: het register van uw stukken. Het geluid gaat als WAV mee (zie
      wav.js); dit is de lijst zelf, met echte velden. */
@@ -55,13 +54,14 @@
 
   if (!TOKEN) {
     $('#lijstVlak').innerHTML = '<div class="kaart"><h2>Log eerst in</h2>' +
-      '<p class="stil h-mt50">Open de RTG-app en log in; daarna staan uw stukken hier.</p></div>';
+      '<p class="stil studio-ruimte">Open de RTG-app en log in; daarna staan uw stukken hier.</p></div>';
     return;
   }
 
   /* ---- de lijst met stukken ---- */
   function toonLijst() {
     stop();
+    document.querySelector('.studio-transport').hidden = true;
     $('#werkVlak').hidden = true;
     api('mijn').then(function (d) {
       instrumenten = d.instrumenten || instrumenten;
@@ -79,14 +79,10 @@
       v.innerHTML = '<div class="kop">Mijn stukken</div>' +
         (rijen || '<p class="stil">Nog niets gemaakt. Begin met een nieuw stuk; er staat meteen een maat in ' +
           'die klinkt, zodat u hoort wat u doet.</p>') +
-        /* De twee beginwegen staan in de vaste strook onderaan en niet midden
-           op de pagina: gemeten stond "Nieuw stuk" op y 305 van 844, boven de
-           duimlijn (GRAMMATICA.md). Ze verhuizen samen -- "Leeg beginnen" is
-           dezelfde handeling zonder de voorgezette maat, en die twee uit
-           elkaar trekken maakt de keuze onleesbaar. */
-        '<div class="rij h-mt80 rtg-duimbalk">' +
-        '<button class="knop vol" id="nieuw" type="button" data-hoofdactie>Nieuw stuk</button>' +
-        '<button class="knop" id="nieuwLeeg" type="button">Leeg beginnen</button></div>';
+        // Beide beginwegen blijven expliciete bronacties.
+        '<div class="rij studio-ruimte rtg-duimbalk">' +
+        '<button class="knop vol" id="nieuw" data-ds-actie="" data-rtg-edge-bar type="button" data-hoofdactie>Nieuw stuk</button>' +
+        '<button class="knop" id="nieuwLeeg" data-ds-actie="" data-rtg-edge-bar type="button">Leeg beginnen</button></div>';
       Array.prototype.forEach.call(v.querySelectorAll('[data-id]'), function (b) {
         b.addEventListener('click', function () { openStuk(b.dataset.id); });
       });
@@ -122,6 +118,7 @@
   // kennen.
   var luisteraars = [];
   function zet(t) {
+    document.querySelector('.studio-transport').hidden = false;
     track = t; vuil = false;
     $('#lijstVlak').hidden = true;
     $('#werkVlak').hidden = false;
@@ -165,14 +162,19 @@
       swing: track.swing, masterGain: track.masterGain, masterLaag: track.masterLaag,
       masterMidden: track.masterMidden, masterHoog: track.masterHoog,
       masterDrive: track.masterDrive }).then(function (d) {
-      if (d.error) { fout(d.error); return; }
-      track = d.track; vuil = false;
+      if (d.error) { fout(d.error); zeg(d.error); return false; }
+      if (!d.track || d.track.id !== track.id || !Array.isArray(d.track.kanalen)) throw new Error('incomplete');
+      track = d.track; vuil = false; fout('');
       raster.zet(track, instrumenten);
       // ook na het bewaren, want de server stuurt een NIEUW track-object terug:
       // wie het oude vasthoudt (de vorm, de uitgave) kijkt anders naar iets dat
       // niet meer bestaat. En "klaar" aanvinken opent pas hier de uitgave.
       meld();
       if (!stil) zeg('Bewaard.');
+      return true;
+    }).catch(function () {
+      var tekst = 'Opslaan is nog niet bevestigd. Uw wijzigingen blijven hier staan.';
+      fout(tekst); zeg(tekst); return false;
     });
   }
 

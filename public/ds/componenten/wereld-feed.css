@@ -1,0 +1,120 @@
+/* De wereldfeed, profiel en Saloon delen één leesvloer. Bronapps blijven eigenaar. */
+@layer rtg.component {
+ .ds-wereld-feed { background:var(--ds-grond);color:var(--ds-inkt);font-family:var(--ds-letter-tekst);overflow-wrap:anywhere;padding-block-end:calc(8rem + env(safe-area-inset-bottom)); }
+ .ds-wereld-feed .wereld-kop { display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.25rem clamp(1.25rem,4vw,4rem);border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-wereld-feed .wereld-kop a:first-child { font:400 1.8rem var(--ds-letter-display);text-decoration:none; }
+ .ds-wereld-feed main { max-inline-size:70rem;margin-inline:auto;padding:clamp(1.25rem,4vw,3rem); }
+ .ds-wereld-feed :where(main,.wereld-kop,.saloon-dialoog) :is(h1,h2,h3) { font-family:var(--ds-letter-display);font-weight:400;line-height:1.15; }
+ .ds-wereld-feed h1,.ds-wereld-feed .saloon-kop h2 { font-size:clamp(2.4rem,5vw,4.6rem);margin-block:.5rem 1rem; }
+ .ds-wereld-feed :where(main,.wereld-kop,.saloon-dialoog) h2 { font-size:clamp(1.7rem,3vw,2.7rem);margin-block:1rem; }
+ .ds-wereld-feed :where(main,.wereld-kop,.saloon-dialoog) h3 { font-size:clamp(1.4rem,2.5vw,2.2rem);margin-block:1rem; }
+ .ds-wereld-feed :where(main,.wereld-kop,.saloon-dialoog) p { line-height:1.65; }
+ .ds-wereld-feed :where(main,.wereld-kop,.saloon-dialoog) a { color:inherit;text-underline-offset:.25em; }
+ .ds-wereld-feed :where(main,.wereld-kop,.saloon-dialoog) :is(button,input,select,textarea) { font:inherit;color:inherit;min-inline-size:0;max-inline-size:100%; }
+ .ds-wereld-feed :where(main,.wereld-kop,.saloon-dialoog) :is(button,summary) { cursor:pointer; }
+ .ds-wereld-feed :where(main,.wereld-kop,.saloon-dialoog) button { min-block-size:2.75rem;padding:.65rem .85rem;background:transparent;border:0;border-block-end:1px solid var(--ds-lijnkleur);border-radius:0; }
+ .ds-wereld-feed :where(main,.wereld-kop,.saloon-dialoog) :is(button,a):hover { color:var(--ds-detail-groen);border-color:var(--ds-detail-goud); }
+ .ds-wereld-feed :where(main,.wereld-kop,.saloon-dialoog) button:disabled { opacity:.6;cursor:not-allowed; }
+ .ds-wereld-feed :where(main,.wereld-kop,.saloon-dialoog) :is(button,a,input,select,textarea,summary):focus-visible { outline:2px solid var(--ds-focus);outline-offset:3px; }
+ .ds-wereld-feed :where(main,.wereld-kop,.saloon-dialoog) :is(input:not([type=checkbox]),select,textarea) { background:var(--ds-oppervlak);border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-inhoud);padding:.75rem;min-block-size:2.75rem; }
+ .ds-wereld-feed :where(main,.wereld-kop,.saloon-dialoog) input[type=checkbox] { accent-color:var(--ds-accent);inline-size:1.2rem;block-size:1.2rem;min-inline-size:1.2rem;min-block-size:1.2rem;padding:0;flex-shrink:0; }
+ .ds-wereld-feed :is(.eyebrow,.passportlabel,.feedsectie) { font-size:var(--ds-maat-klein);letter-spacing:.08em;color:var(--ds-inkt-zacht); }
+ .ds-wereld-feed :is(.bron,.tijd,.pasvoet,.tel,.saloon-uitleg,#saloonStatus,#saloonOmgeving,.saloon-auteur) { font-size:var(--ds-maat-klein);color:var(--ds-inkt-zacht);line-height:1.6; }
+ .ds-wereld-feed .living-sr { position:absolute;inline-size:1px;block-size:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap; }
+ .ds-wereld-feed .social-nav { display:none; }
+ .ds-wereld-feed:is([data-wereld-view="profiel"],[data-wereld-view="ontdek"]) .living-intro { display:none; }
+ .ds-wereld-feed .living-intro { margin-block-end:2rem; }
+ .ds-wereld-feed .momenten { display:flex;flex-wrap:wrap;gap:1.5rem;margin-block:1.5rem; }
+ .ds-wereld-feed .moment { display:flex;align-items:center;gap:.75rem;min-block-size:2.75rem;text-decoration:none; }
+ .ds-wereld-feed .moment i { display:grid;place-items:center;inline-size:3rem;block-size:3rem;border-radius:var(--ds-radius-cirkel);overflow:hidden;background:var(--ds-detail-goud-vlak);font-style:normal; }
+ .ds-wereld-feed .moment img { inline-size:100%;block-size:100%;object-fit:cover; }
+ .ds-wereld-feed #feed { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem; }
+ .ds-wereld-feed #feed > :is(.feedsectie,.leeg,.meer,.living-load-error,.living-welcome) { grid-column:1/-1; }
+ .ds-wereld-feed .kaart { min-inline-size:0;border-block-end:1px solid var(--ds-lijnkleur);padding-block-end:1.25rem; }
+ .ds-wereld-feed .living-post-head,.ds-wereld-feed .r1 { display:flex;align-items:center;gap:.75rem;margin-block:1rem; }
+ .ds-wereld-feed .living-avatar { display:grid;place-items:center;flex:0 0 2.5rem;block-size:2.5rem;border-radius:var(--ds-radius-cirkel);background:var(--ds-detail-goud-vlak);font-family:var(--ds-letter-display); }
+ .ds-wereld-feed .living-author { min-inline-size:0;flex:1; }
+ .ds-wereld-feed .auteur { display:block;font-weight:600; }
+ .ds-wereld-feed .tijd { margin-inline-start:auto; }
+ .ds-wereld-feed figure { margin:0; }
+ .ds-wereld-feed :is(.living-post-media img,.living-post-media video,.saloon-leesinhoud img) { inline-size:100%;max-block-size:34rem;object-fit:cover;display:block;aspect-ratio:16/10;border-radius:var(--ds-radius-inhoud); }
+ .ds-wereld-feed figcaption { color:var(--ds-inkt-zacht);font-size:var(--ds-maat-klein);padding-block:.75rem; }
+ .ds-wereld-feed .living-post-copy p { white-space:pre-wrap; }
+ .ds-wereld-feed .objectregel,.ds-wereld-feed .acties,.ds-wereld-feed .tel { display:flex;flex-wrap:wrap;align-items:center;gap:.75rem; }
+ .ds-wereld-feed .acties button { padding-inline:0;margin-inline-end:.75rem; }
+ .ds-wereld-feed .tel { inline-size:100%; }
+ .ds-wereld-feed .offer { padding:1rem;border-inline-start:1px solid var(--ds-detail-goud); }
+ .ds-wereld-feed .offer :is(b,span) { display:block; }
+ .ds-wereld-feed .living-membership { margin-block-start:2.5rem; }
+ .ds-wereld-feed :is(.lenzen,.werelden) { display:flex;flex-wrap:wrap;gap:.75rem;margin-block:1rem; }
+ .ds-wereld-feed .lenzen > span { display:grid;align-items:center;color:var(--ds-inkt-zacht);padding:.75rem;border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-wereld-feed :is(.lenzen,.werelden) button[aria-current]:not([aria-current=false]) { border-color:var(--ds-detail-goud); }
+ .ds-wereld-feed .passport { padding-block:1rem;border-block:1px solid var(--ds-lijnkleur); }
+ .ds-wereld-feed .passportkop { display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem; }
+ .ds-wereld-feed .badges { display:flex;flex-wrap:wrap;gap:.75rem;font-size:var(--ds-maat-klein); }
+ .ds-wereld-feed .lidstatus { color:var(--ds-detail-groen); }
+ .ds-wereld-feed .lenscontext { padding:1rem;border-inline-start:1px solid var(--ds-detail-goud); }
+ .ds-wereld-feed .fout,.ds-wereld-feed .living-load-error { padding:1.25rem;border-inline-start:2px solid var(--ds-detail-rood);background:var(--ds-detail-rood-vlak);margin-block:1rem; }
+ .ds-wereld-feed .leeg { padding-block:2rem;color:var(--ds-inkt-zacht); }
+ .ds-wereld-feed .meer { inline-size:100%; }
+ .ds-wereld-feed .laag { padding-block:1.5rem;border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-wereld-feed .veld { display:grid;grid-template-columns:minmax(8rem,.7fr) minmax(0,1fr) minmax(10rem,.8fr);gap:1rem;align-items:center;border-block-start:1px solid var(--ds-lijnkleur);padding-block:1rem; }
+ .ds-wereld-feed .veld .leeg { padding:0; }
+ .ds-wereld-feed #zoekform { display:flex;gap:.75rem;margin-block-end:1.5rem; }
+ .ds-wereld-feed #zoekform input { flex:1; }
+ .ds-wereld-feed .living-example-photo { display:grid;grid-template-columns:1fr 1fr;gap:0 2rem;align-items:center; }
+ .ds-wereld-feed .living-example-photo > img { grid-row:1/3;inline-size:100%;block-size:100%;max-block-size:32rem;object-fit:cover; }
+ .ds-wereld-feed .living-example-head { display:flex;gap:1rem;align-items:center; }
+ .ds-wereld-feed .living-example-mark { color:var(--ds-detail-goud);font-family:var(--ds-letter-display); }
+ .ds-wereld-feed .living-example-head p { margin-block:.5rem; }
+ .ds-wereld-feed .living-example-head span,.ds-wereld-feed .living-example-note { font-size:var(--ds-maat-klein);color:var(--ds-inkt-zacht); }
+ .ds-wereld-feed .living-example-actions { display:flex;gap:1rem;margin-block:1rem; }
+ .ds-wereld-feed .living-example-actions button { min-inline-size:2.75rem; }
+ .ds-wereld-feed .living-example-actions svg { inline-size:1.4rem;block-size:1.4rem;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round; }
+ .ds-wereld-feed .living-example-note { border-block-start:1px solid var(--ds-lijnkleur);padding-block:1rem; }
+ .ds-wereld-feed .living-nearby { display:flex;align-items:center;gap:1.25rem;margin-block-start:2rem;padding-block:1.25rem;border-block:1px solid var(--ds-lijnkleur);text-decoration:none; }
+ .ds-wereld-feed .living-nearby > img { inline-size:25%;max-inline-size:11rem;block-size:auto;aspect-ratio:3/2;object-fit:cover; }
+ .ds-wereld-feed .living-nearby strong { display:block;font:400 1.5rem/1.2 var(--ds-letter-display);margin-block-end:.5rem; }
+ .ds-wereld-feed .living-nearby span > span { color:var(--ds-inkt-zacht); }
+ .ds-wereld-feed.rtg-saloon-experience #eliteKop { display:none; }
+ .ds-wereld-feed .saloon-kop { position:relative;padding-block-end:1rem; }
+ .ds-wereld-feed .saloon-naam { color:var(--ds-detail-goud); }
+ .ds-wereld-feed .saloon-zoek { display:flex;align-items:center;border-block-end:1px solid var(--ds-lijnkleur);margin-block:1rem; }
+ .ds-wereld-feed .saloon-zoek input { flex:1;inline-size:100%;border:0;background:transparent; }
+ .ds-wereld-feed .saloon-zoek button { flex-shrink:0;min-inline-size:2.75rem;border:0; }
+ .ds-wereld-feed .saloon-vormen { display:flex;overflow-x:auto;gap:.75rem 1.5rem;border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-wereld-feed .saloon-vormen > * { flex-shrink:0; }
+ .ds-wereld-feed .saloon-vormen a { display:inline-flex;align-items:center;min-block-size:2.75rem; }
+ .ds-wereld-feed :where(main,.wereld-kop,.saloon-dialoog) [aria-pressed=true] { border-color:var(--ds-detail-goud); }
+ .ds-wereld-feed .saloon-keuzes { padding-block:1rem; }
+ .ds-wereld-feed summary { min-block-size:2.75rem;padding-block:.75rem; }
+ .ds-wereld-feed #saloonBronnen,.ds-wereld-feed .saloon-extra { display:flex;flex-wrap:wrap;gap:1rem; }
+ .ds-wereld-feed #saloonBronnen label { display:flex;align-items:center;gap:.5rem;min-block-size:2.75rem; }
+ .ds-wereld-feed fieldset { border:0;padding:0;margin-block:1.5rem; }
+ .ds-wereld-feed .saloon-resultaat { display:flex;gap:1rem;align-items:center;justify-content:space-between; }
+ .ds-wereld-feed .saloon-velden { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-block:1rem; }
+ .ds-wereld-feed .saloon-dialoog { inline-size:calc(100% - 2rem);max-inline-size:40rem;max-block-size:85dvh;overflow:auto;padding:clamp(1.25rem,4vw,2rem);border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-systeem);background:var(--ds-oppervlak);color:var(--ds-inkt);box-shadow:var(--ds-schaduw-systeem); }
+ .ds-wereld-feed .saloon-dialoog::backdrop { background:var(--ds-glas); }
+ .ds-wereld-feed .saloon-dialoog :is(input,textarea,select) { display:block;inline-size:100%;margin-block:.5rem; }
+ .ds-wereld-feed .saloon-dialoog textarea { min-block-size:8rem;resize:vertical; }
+ .ds-wereld-feed .saloon-sluit { display:block;margin-inline-start:auto; }
+ .ds-wereld-feed .saloon-werkruimtes { border-block-start:1px solid var(--ds-lijnkleur);margin-block-start:1.5rem; }
+ .ds-wereld-feed .saloon-werkruimtes a { display:block;padding-block:.75rem; }
+ .ds-wereld-feed .saloon-herkomst { border-block-start:1px solid var(--ds-lijnkleur);margin-block-start:1rem;font-size:var(--ds-maat-klein);color:var(--ds-inkt-zacht); }
+ .ds-wereld-feed .saloon-herkomst a { display:block;min-block-size:2.75rem;padding-block:.5rem; }
+ .ds-wereld-feed .saloon-bronlint { font-size:var(--ds-maat-klein);letter-spacing:.05em;color:var(--ds-detail-goud); }
+ .ds-wereld-feed.saloon-leest main > :not(#saloonArtikel,#fout) { display:none; }
+ .ds-wereld-feed #saloonArtikel { max-inline-size:48rem;margin-inline:auto; }
+ .ds-wereld-feed .saloon-lezerkop { display:flex;justify-content:space-between;gap:1rem;margin-block-end:1.5rem; }
+ .ds-wereld-feed .saloon-leestekst { max-inline-size:40rem;margin-inline:auto; }
+ .ds-wereld-feed .saloon-artikeltekst p { white-space:pre-wrap;line-height:1.8; }
+ .ds-wereld-feed .saloon-chapo { font:400 1.5rem/1.6 var(--ds-letter-display); }
+ .ds-wereld-feed .saloon-bronlink { display:inline-flex;align-items:center;min-block-size:2.75rem; }
+ @media(max-width:700px) {
+  .ds-wereld-feed #feed { grid-template-columns:minmax(0,1fr); }
+  .ds-wereld-feed .veld,.ds-wereld-feed .saloon-velden { grid-template-columns:minmax(0,1fr); }
+  .ds-wereld-feed .living-example-photo { display:flex;flex-direction:column;align-items:stretch; }
+  .ds-wereld-feed .living-example-head { margin-block-start:1rem; }
+  .ds-wereld-feed .living-example-photo > img { block-size:auto;max-block-size:24rem;aspect-ratio:4/3; }
+ }
+}

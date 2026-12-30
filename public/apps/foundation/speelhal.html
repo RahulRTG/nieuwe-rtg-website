@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -9,96 +9,55 @@
 <link rel="manifest" href="/manifests/foundation.webmanifest">
 <link rel="apple-touch-icon" href="/icons/foundation.svg">
 <link rel="icon" href="/icons/foundation.svg" type="image/svg+xml">
-<link rel="stylesheet" href="stijl.css">
-<script src="palet.js"></script>
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  /* de speelhal voor 6 t/m 12: vrolijk, maar met echte uitdaging */
-  :root{--h-geel:#F6C445;--h-koraal:#F0715C;--h-zee:#3FB8AF;--h-lila:#9C7BD8;--h-gras:#7DC95E;--h-blauw:#5AA7E8;--h-nacht:#14283C;}
-  html,body{height:100%;}
-  body{overflow:hidden;background:var(--h-nacht);}
-  #doek{position:fixed;inset:0;display:block;touch-action:none;cursor:pointer;}
-  .bovenrij{position:fixed;top:0;left:0;right:0;z-index:6;display:flex;align-items:center;gap:.7rem;padding:.8rem 1rem;}
-  .terugknop{background:rgba(20,40,60,.85);border:2px solid var(--h-geel);color:#FFF;border-radius:0;
-    padding:.55rem 1.1rem;font:inherit;font-size:1rem;font-weight:700;cursor:pointer;}
-  .opdracht{flex:1;text-align:center;color:#FFF;font-size:1.2rem;font-weight:700;text-shadow:0 2px 8px rgba(0,0,0,.5);min-height:1.6rem;}
-  .menu{position:fixed;inset:0;z-index:10;background:linear-gradient(180deg,#1C3C58,#14283C);
-    display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:.8rem;padding:1.2rem;overflow-y:auto;}
-  .menu::before{content:'';flex:1 0 .2rem;}
-  .menu::after{content:'';flex:1 0 .2rem;}
-  .menu.weg{display:none;}
-  .menu h1{font-family:var(--serif);font-weight:500;color:#FFF;font-size:2rem;margin:0 0 .2rem;}
-  .menu .sub{color:#BFD4EA;margin-bottom:.8rem;text-align:center;}
-  .spelkaartje{width:min(26rem,92vw);border:0;border-radius:0;padding:1.1rem 1.3rem;cursor:pointer;
-    display:flex;align-items:center;gap:1rem;font:inherit;text-align:left;color:#14283C;}
-  .spelkaartje b{font-size:1.3rem;display:block;}
-  .spelkaartje span{font-size:.92rem;opacity:.85;}
-  .spelkaartje svg{width:3.2rem;height:3.2rem;flex:0 0 auto;}
-  .h1k{background:var(--h-geel);}
-  .h2k{background:var(--h-zee);color:#0E2A28;}
-  .h3k{background:var(--h-koraal);color:#3A0F08;}
-  .h4k{background:var(--h-blauw);color:#0C2440;}
-  .h5k{background:var(--h-gras);color:#12300C;}
-  /* wit haalt op deze lila maximaal 3,3 -- ook op volle sterkte. Donkere inkt
-     haalt 5,1 en de kaart houdt zijn kleur. */
-  .h6k{background:var(--h-lila);color:#221436;}
-  .h7k{background:#EF8FB2;color:#3C1024;}
-  .menu .naarhuis{background:transparent;border:2px solid #BFD4EA;color:#BFD4EA;border-radius:0;
-    padding:.55rem 1.3rem;font:inherit;font-size:.95rem;cursor:pointer;margin-top:.6rem;}
-</style>
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/ios.css" rel="stylesheet">
-<link rel="stylesheet" href="premium.css">
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
-<script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
-<script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js" defer></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-edge-2-state="compact" data-rtg-edge-2-auto="false" data-rtg-layout="standard">
+<body class="ds-scherm ds-foundation ds-foundation-afwerking ds-foundation-spelwereld ds-speelhal" data-ds-schermtype="collectie" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-skip" href="#main">Naar de inhoud</a>
+<main id="main" tabindex="-1">
 <canvas id="doek" aria-label="Het speelveld"></canvas>
 
 <div class="bovenrij" hidden id="bovenrij">
-  <button class="terugknop" id="terugMenu" type="button">← Klaar</button>
+  <button class="terugknop" id="terugMenu" data-ds-actie="Terug naar de spelkeuze" type="button">← Klaar</button>
   <div class="opdracht" id="opdracht" aria-live="polite"></div>
 </div>
 
-<div class="menu" id="menu" role="main">
+<div class="menu" id="menu">
   <h1>De Speelhal</h1>
   <div class="sub">Zeven spellen die steeds een beetje moeilijker durven. Voor wie de Speeltuin al te klein is.</div>
-  <button class="spelkaartje h1k" data-spel="sommen" type="button">
+  <button class="spelkaartje h1k" data-spel="sommen" type="button" data-ds-actie="Flitssommen">
     <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="16" cy="30" r="10" fill="#F0715C"/><circle cx="33" cy="17" r="8" fill="#3FB8AF"/><path d="M12 30h8M16 26v8" stroke="#FFF" stroke-width="2.5" stroke-linecap="round"/></svg>
     <span><b>Flitssommen</b><span>Tik de ballon met het goede antwoord</span></span>
   </button>
-  <button class="spelkaartje h2k" data-spel="echo" type="button">
+  <button class="spelkaartje h2k" data-spel="echo" type="button" data-ds-actie="Kleurenecho">
     <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="6" width="17" height="17" rx="4" fill="#F6C445"/><rect x="25" y="6" width="17" height="17" rx="4" fill="#F0715C"/><rect x="6" y="25" width="17" height="17" rx="4" fill="#7DC95E"/><rect x="25" y="25" width="17" height="17" rx="4" fill="#9C7BD8"/></svg>
     <span><b>Kleurenecho</b><span>Kijk, luister en doe de reeks na</span></span>
   </button>
-  <button class="spelkaartje h3k" data-spel="letters" type="button">
+  <button class="spelkaartje h3k" data-spel="letters" type="button" data-ds-actie="Letterjacht">
     <svg viewBox="0 0 48 48" aria-hidden="true"><text x="7" y="30" font-size="22" font-weight="700" fill="#14283C" font-family="sans-serif">A</text><text x="22" y="22" font-size="16" font-weight="700" fill="#3FB8AF" font-family="sans-serif">B</text><text x="31" y="38" font-size="19" font-weight="700" fill="#F6C445" font-family="sans-serif">C</text></svg>
     <span><b>Letterjacht</b><span>Vang de letters van het woord, op volgorde</span></span>
   </button>
-  <button class="spelkaartje h4k" data-spel="sterren" type="button">
+  <button class="spelkaartje h4k" data-spel="sterren" type="button" data-ds-actie="Sterrenvanger">
     <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6l5 11 12 1-9 8 3 12-11-7-11 7 3-12-9-8 12-1z" fill="#F6C445"/><ellipse cx="36" cy="38" rx="8" ry="4.5" fill="#C9D2E0"/></svg>
     <span><b>Sterrenvanger</b><span>Vang de sterren, laat de wolken met rust</span></span>
   </button>
-  <button class="spelkaartje h5k" data-spel="doolhof" type="button">
+  <button class="spelkaartje h5k" data-spel="doolhof" type="button" data-ds-actie="Het doolhof">
     <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 8h32v32H8zM16 8v16M24 16v16M32 8v8M16 32h16M32 24h8" stroke="#12300C" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="12" cy="12" r="3" fill="#F0715C"/><circle cx="36" cy="36" r="3" fill="#F6C445"/></svg>
     <span><b>Het doolhof</b><span>Tik de richting en vind de ster</span></span>
   </button>
-  <button class="spelkaartje h6k" data-spel="klok" type="button">
+  <button class="spelkaartje h6k" data-spel="klok" type="button" data-ds-actie="Klokkijken">
     <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="#F5F0FF"/><path d="M24 24V12M24 24l8 5" stroke="#3C1024" stroke-width="3" stroke-linecap="round"/></svg>
     <span><b>Klokkijken</b><span>Hoe laat is het? Kies het goede antwoord</span></span>
   </button>
-  <button class="spelkaartje h7k" data-spel="raket" type="button">
+  <button class="spelkaartje h7k" data-spel="raket" type="button" data-ds-actie="Raketvlucht">
     <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 30L34 10c2 8 0 16-8 24l-6 2z" fill="#5AA7E8"/><circle cx="28" cy="18" r="3" fill="#FFF"/><path d="M12 38c2-4 4-6 8-6-2 4-4 6-8 6z" fill="#F0715C"/></svg>
     <span><b>Raketvlucht</b><span>Tik om te stijgen, vang de sterren</span></span>
   </button>
-  <button class="naarhuis" id="naarhuis" type="button">Terug naar de app</button>
+  <button class="naarhuis" id="naarhuis" data-ds-actie="Terug naar Foundation" type="button">Terug naar de app</button>
 </div>
 
+</main>
 <script src="sessie.js"></script>
 <script>
 (() => {
@@ -109,9 +68,8 @@
   const LET = 'system-ui, sans-serif';
   function maat() {
     DPR = Math.min(2, window.devicePixelRatio || 1);
-    W = window.innerWidth; H = window.innerHeight;
+    W = doek.clientWidth; H = doek.clientHeight;
     doek.width = W * DPR; doek.height = H * DPR;
-    doek.style.width = W + 'px'; doek.style.height = H + 'px';
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   }
   window.addEventListener('resize', maat);
@@ -546,9 +504,9 @@
   }
   requestAnimationFrame(lus);
   function start(spel) {
-    SPEL = spel; maat();
+    SPEL = spel; document.body.classList.add('ds-spel-actief'); maat();
     $('#menu').classList.add('weg');
-    $('#bovenrij').hidden = false;
+    $('#bovenrij').hidden = false; $('#terugMenu').focus();
     if (spel === 'sommen') { SOM.goed = 0; somNieuw(); }
     if (spel === 'echo') echoNieuw(2);
     if (spel === 'letters') jachtNieuw();
@@ -558,7 +516,7 @@
     if (spel === 'raket') raketStart();
   }
   document.querySelectorAll('[data-spel]').forEach(b => b.addEventListener('click', () => start(b.dataset.spel)));
-  $('#terugMenu').addEventListener('click', () => { SPEL = null; $('#menu').classList.remove('weg'); $('#bovenrij').hidden = true; });
+  $('#terugMenu').addEventListener('click', () => { const vorige = SPEL; SPEL = null; document.body.classList.remove('ds-spel-actief'); $('#menu').classList.remove('weg'); document.querySelector('[data-spel="' + vorige + '"]').focus(); $('#bovenrij').hidden = true; });
   $('#naarhuis').addEventListener('click', () => { location.href = 'index.html'; });
   doek.addEventListener('pointerdown', ev => {
     if (SPEL === 'sommen') somTik(ev.clientX, ev.clientY);
@@ -580,6 +538,5 @@
 <script src="/shared/cookie.js" defer></script>
 <script src="/shared/metgezel.js" defer></script>
 <script src="/shared/ios.js" defer></script>
-<script src="premium.js" defer></script>
 </body>
 </html>

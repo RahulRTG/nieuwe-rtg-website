@@ -88,6 +88,7 @@
         '<div class="rij s-l5bsco">' +
           '<h2 class="s-prmggw">' + esc(s.titel) + '</h2>' +
           '<button class="knop stil" data-dicht type="button">Sluiten</button></div>' +
+        '<p data-labmelding role="status" aria-live="polite"></p>' +
         (s.vraagstuk ? '<div class="uitdaging"><div class="sec">De uitdaging</div>' +
           '<div class="vraag">' + esc(s.vraagstuk) + '</div></div>' : '') +
         route(s.stap) +
@@ -119,7 +120,10 @@
       return belofte.then(function () {
         vel.sluit();
         return herlaad();
-      }).then(function () { open(s.id); }).catch(function (e) { meld(e.message); });
+      }).then(function () { open(s.id); }).catch(function (e) {
+        var melding=el.querySelector('[data-labmelding]');
+        if(melding&&el.isConnected){melding.textContent=e.message;melding.scrollIntoView({block:'center',behavior:'instant'});}else meld(e.message);
+      });
     };
     q('[data-dicht]').addEventListener('click', vel.sluit);
     // de ethiek- en bewijsblokken bedraden zichzelf, met dezelfde doe()

@@ -37,7 +37,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { startServer, stop, letOpFouten, laadPlaywright, browserOpties, geenBrowser } = require('./helper');
+const { startServer, stop, edgeActies, letOpFouten, laadPlaywright, browserOpties, geenBrowser } = require('./helper');
 
 const pw = laadPlaywright();
 
@@ -243,11 +243,14 @@ test('RTG Commerce: een lid vult zijn mand bij twee verkopers, leest dat RTG nie
 
       // leegmaken sluit de ronde: de mand is weer leeg, ook op de server
       const geleegd = page.waitForResponse(r2 => r2.url().endsWith('/api/commerce/mand/leeg'));
-      await page.locator('#leeg').click();
+      if (await page.locator('.ds-edge__ontvouw').isVisible()) await page.locator('.ds-edge__ontvouw').click();
+      await edgeActies(page);
+      await page.locator('#dsEdgeBlad').getByRole('button', { name: 'Mand leegmaken', exact: true }).click();
       assert.equal((await geleegd).status(), 200);
       await page.waitForFunction(() => /Je mand is leeg\./.test(document.querySelector('#mand').textContent), null, { timeout: 15000 });
       const leeg = await post(base, '/api/commerce/mand', {}, lid);
       assert.equal(leeg.body.leeg, true, 'de server is het ermee eens');
+      assert.equal(await page.locator('#leeg').isDisabled(), true, 'lege mand biedt geen tweede wisactie');
 
       assert.deepEqual(fouten, [], 'geen JS-fouten op het commerce-scherm: ' + fouten.join(' | '));
     } finally {

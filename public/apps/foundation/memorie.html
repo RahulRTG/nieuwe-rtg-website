@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -9,80 +9,42 @@
 <link rel="manifest" href="/manifests/foundation.webmanifest">
 <link rel="apple-touch-icon" href="/icons/foundation.svg">
 <link rel="icon" href="/icons/foundation.svg" type="image/svg+xml">
-<link rel="stylesheet" href="stijl.css">
-<script src="palet.js"></script>
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  .wrap{max-width:38rem;margin:0 auto;padding:1.1rem 1.1rem 3rem;}
-  h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:.4rem 0 .2rem;}
-  .intro{color:var(--zacht);line-height:1.5;margin-bottom:1.1rem;}
-  .blok{padding:1.1rem 1.2rem;margin-bottom:1.1rem;}
-  .toon{display:flex;gap:.5rem;justify-content:center;margin-bottom:1rem;flex-wrap:wrap;}
-  .toon button{background:var(--paneel2);border:1px solid var(--lijn);color:var(--zacht);border-radius:0;
-    padding:.4rem .9rem;font-size:.85rem;cursor:pointer;}
-  .toon button.aan{border-color:var(--goud);color:var(--accent-tekst);}
-  .bord{display:grid;gap:.6rem;}
-  .kaartje{aspect-ratio:1;background:var(--paneel2);border:2px solid var(--lijn);border-radius:0;
-    cursor:pointer;display:flex;align-items:center;justify-content:center;padding:.5rem;color:var(--rtg-leesgoud,var(--goud));}
-  .kaartje:hover{border-color:var(--goud);}
-  .kaartje svg{width:100%;height:100%;display:block;}
-  .kaartje .rug{width:60%;height:60%;opacity:.35;color:var(--zacht);}
-  .kaartje.gevonden{border-color:var(--groen);color:var(--groen);}
-  .melding{text-align:center;min-height:1.6rem;margin-top:1rem;color:var(--accent-tekst);}
-  .onderrij{display:flex;gap:.6rem;justify-content:center;margin-top:.8rem;flex-wrap:wrap;}
-  .stand{color:var(--zacht);font-size:.85rem;text-align:center;margin-top:.6rem;}
-  .ouder{font-size:.84rem;color:var(--zacht);line-height:1.55;}
-</style>
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/ios.css" rel="stylesheet">
-<link rel="stylesheet" href="premium.css">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-12z6941:not(#_#_#_){margin:0 0 0.75rem;min-height:0}
-.s-1papx63:not(#_#_#_){font-family:var(--serif);font-weight:500;font-size:1.05rem;margin-bottom:0.25rem}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
+
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
-<div id="balk"></div>
-<div class="wrap" role="main">
-  <h1>Memorie</h1>
+<body class="ds-scherm ds-foundation ds-foundation-afwerking ds-foundation-spelen ds-foundation-memorie" data-ds-schermtype="taak" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-skip" href="#main">Naar de inhoud</a>
+<div id="balk" class="ds-foundation-balk" role="banner"></div>
+<main id="main" class="wrap ds-foundation-inhoud">
+  <h1 class="ds-titel ds-titel--scherm">Memorie</h1>
   <div class="intro">Draai twee kaartjes om. Zijn ze hetzelfde, dan blijven ze open liggen. Zoek alle paren. Er is geen klok: je speelt zo lang je wilt, alleen of samen om de beurt.</div>
 
   <div class="kaart blok">
     <div class="toon" id="maat" role="group" aria-label="Hoeveel paren">
-      <button type="button" data-p="3" class="aan">3 paren</button>
-      <button type="button" data-p="6">6 paren</button>
-      <button type="button" data-p="8">8 paren</button>
+      <button type="button" data-p="3" class="aan" aria-pressed="true">3 paren</button>
+      <button type="button" data-p="6" aria-pressed="false">6 paren</button>
+      <button type="button" data-p="8" aria-pressed="false">8 paren</button>
     </div>
     <div class="toon" id="samen" role="group" aria-label="Alleen of samen">
-      <button type="button" data-s="1" class="aan">Alleen</button>
-      <button type="button" data-s="2">Samen om de beurt</button>
+      <button type="button" data-s="1" class="aan" aria-pressed="true">Alleen</button>
+      <button type="button" data-s="2" aria-pressed="false">Samen om de beurt</button>
     </div>
-    <div class="melding s-12z6941" id="beurt"></div>
+    <div class="melding" id="beurt" role="status"></div>
     <div class="bord" id="bord"></div>
-    <div class="melding" id="melding" aria-live="polite"></div>
-    <div class="onderrij"><button class="knop grijs" id="opnieuw" type="button">Nieuw spel</button></div>
+    <div class="melding" id="melding" role="status" aria-live="polite"></div>
+    <div class="onderrij"><button class="knop grijs" id="opnieuw" data-ds-actie="Nieuw memoriespel starten" type="button">Nieuw spel</button></div>
     <div class="stand" id="stand"></div>
   </div>
 
   <div class="kaart blok">
-    <h2 class="s-1papx63">Voor de grote mee-speler</h2>
+    <h2>Voor de grote mee-speler</h2>
     <p class="ouder">Begin bij drie paren en ga pas omhoog als dat makkelijk gaat. Benoem hardop wat er op het kaartje staat ("een vis, en daar nog een vis") - zo oefent het kind woorden en geheugen tegelijk. Bij Samen om de beurt speel je met z'n tweeen op een scherm; er wordt bewust niet geteld wie de meeste paren vond, want samen het bord leeg spelen is het feest. Er wordt niets bijgehouden buiten dit ene spel; sluit je de app, dan is de stand weg.</p>
   </div>
-</div>
+</main>
 
 <script src="/shared/uitvoer.js"></script>
 <script src="sessie.js"></script>
@@ -104,15 +66,17 @@ const BEELD = [
 ];
 const RUG = '<svg viewBox="0 0 64 64" class="rug" aria-hidden="true"><circle cx="32" cy="32" r="20" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="32" cy="32" r="6" fill="currentColor"/></svg>';
 
-let paren = 3, spelers = 1, beurt = 1, kaartjes = [], open = [], bezig = false, gevonden = 0, spellen = 0;
+let terugTimer;
+let paren = 3, spelers = 1, beurt = 1, kaartjes = [], open = [], bezig = false, gevonden = 0;
 
 function nieuwSpel() {
+  clearTimeout(terugTimer);
   const set = BEELD.slice(0, paren);
   kaartjes = set.concat(set).map((b, i) => ({ sleutel: b[0], svg: b[1], id: i, op: false, uit: false }))
     .sort(() => Math.random() - 0.5);
   open = []; bezig = false; gevonden = 0; beurt = 1;
   $('#melding').textContent = '';
-  $('#bord').style.gridTemplateColumns = 'repeat(' + (paren <= 3 ? 3 : 4) + ',1fr)';
+  $('#bord').dataset.kolommen=String(paren<=3?3:4);
   toonBeurt();
   teken();
   tekenStand();
@@ -124,22 +88,23 @@ function toonBeurt() {
 }
 
 function teken() {
-  const bord = $('#bord');
+  const bord = $('#bord'), focusId=bord.contains(document.activeElement)?document.activeElement.dataset.kaartId:null;
   bord.innerHTML = '';
   kaartjes.forEach(k => {
     const b = document.createElement('button');
-    b.type = 'button';
+    b.type = 'button'; b.dataset.kaartId=String(k.id); b.setAttribute('aria-disabled',String(k.uit));
     b.className = 'kaartje' + (k.uit ? ' gevonden' : '');
     if (k.op || k.uit) {
       b.innerHTML = '<svg viewBox="0 0 64 64" aria-hidden="true">' + k.svg + '</svg>';
-      b.setAttribute('aria-label', k.sleutel);
+      b.setAttribute('aria-label',k.sleutel+(k.uit?' · gevonden':''));
     } else {
       b.innerHTML = RUG;
-      b.setAttribute('aria-label', 'dicht kaartje');
+      b.setAttribute('aria-label','Dicht kaartje '+(kaartjes.indexOf(k)+1));
     }
     b.addEventListener('click', () => draai(k));
     bord.appendChild(b);
   });
+  if(focusId!==null)bord.querySelector('[data-kaart-id="'+focusId+'"]')?.focus({preventScroll:true});
 }
 
 function draai(k) {
@@ -153,12 +118,11 @@ function draai(k) {
     a.uit = b.uit = true;
     a.op = b.op = false;
     open = [];
-    gevonden++;
+    gevonden++; tekenStand();
     $('#melding').textContent = spelers === 2 ? 'Een paar gevonden. Je mag nog een keer.' : 'Een paar gevonden.';
     teken();
     try { if (navigator.vibrate) navigator.vibrate(25); } catch (e) {}
     if (gevonden === paren) {
-      spellen++;
       $('#melding').textContent = spelers === 2 ? 'Samen alle paren gevonden. Goed gedaan, allebei.' : 'Alle paren gevonden. Wat een geheugen.';
       toonBeurt();
       tekenStand();
@@ -167,7 +131,7 @@ function draai(k) {
   }
   bezig = true;
   $('#melding').textContent = 'Die twee zijn niet hetzelfde.';
-  setTimeout(() => {
+  terugTimer=setTimeout(() => {
     a.op = b.op = false;
     open = []; bezig = false;
     if (spelers === 2) { beurt = beurt === 1 ? 2 : 1; toonBeurt(); }
@@ -176,16 +140,16 @@ function draai(k) {
   }, 1100);
 }
 
-function tekenStand() { $('#stand').textContent = spellen ? 'Je hebt vandaag ' + spellen + (spellen === 1 ? ' spel' : ' spellen') + ' uitgespeeld.' : ''; }
+function tekenStand() { $('#stand').textContent = gevonden ? gevonden+' van '+paren+' paren gevonden in dit spel.' : ''; }
 
 $('#maat').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
   paren = Number(b.dataset.p);
-  $('#maat').querySelectorAll('button').forEach(x => x.classList.toggle('aan', x === b));
+  $('#maat').querySelectorAll('button').forEach(x => {x.classList.toggle('aan',x===b);x.setAttribute('aria-pressed',String(x===b));});
   nieuwSpel();
 }));
 $('#samen').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
   spelers = Number(b.dataset.s);
-  $('#samen').querySelectorAll('button').forEach(x => x.classList.toggle('aan', x === b));
+  $('#samen').querySelectorAll('button').forEach(x => {x.classList.toggle('aan',x===b);x.setAttribute('aria-pressed',String(x===b));});
   nieuwSpel();
 }));
 $('#opnieuw').addEventListener('click', nieuwSpel);

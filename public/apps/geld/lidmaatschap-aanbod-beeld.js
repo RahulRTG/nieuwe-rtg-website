@@ -35,7 +35,7 @@
     var a = c.aanbod, p = a.prijs, v = a.verrekening, key = 'lmAuto' + n;
     var verlopen = a.geldigTot && Date.parse(a.geldigTot) < Date.now();
     var betaling = c.betaalstand || {}, link = checkoutHref(betaling.checkoutUrl);
-    var html = '<section class="kaart h-mt60" data-abo-contract="' + esc(c.id) + '"><h2>' + esc(a.pas) + '</h2>' +
+    var html = '<section class="kaart geld-afstand" data-abo-contract="' + esc(c.id) + '"><h2>' + esc(a.pas) + '</h2>' +
       rij('Overeenkomst', c.id) + rij('Stand', c.status) +
       rij('Reikwijdte van deze overeenkomst', a.scope.soort + (a.scope.code ? ' ' + a.scope.code : '')) +
       rij('Maandprijs inclusief btw', euro(p.maand.brutoCenten)) +

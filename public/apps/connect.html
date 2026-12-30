@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -9,61 +9,23 @@
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/veiligheid.css" rel="stylesheet">
-<link href="/shared/dagkleur.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
+
 <!-- De tokenlaag van ONTWERP.md. Een ontwerpsysteem dat een scherm niet
      insluit, is voor dat scherm een document en geen systeem; de ratel
      `schermenZonderVormtaal` in NORM.json telt precies dat, en mag alleen
      omlaag. Deze pagina stond erbij tot hij hem laadde. -->
-<link href="/shared/rtg-ontwerp.css" rel="stylesheet">
-<style>
-  /* Inhoudsvlakken recht (0-4px): HERITAGE.md. De afgeronde vormen wonen in de
-     systeemlagen en niet hier. */
-  .vondst{border:1px solid var(--line);border-radius:0;padding:1rem;margin:.8rem 0;}
-  .vondst h3{font-family:'Bodoni Moda',Georgia,serif;font-size:1.1rem;font-weight:600;
-    margin:0 0 .35rem;line-height:1.3;}
-  .vondst .motor{font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);}
-  .vondst .waarom{color:var(--soft);font-size:.84rem;line-height:1.55;margin:.45rem 0 0;}
-  .vondst .dekt{color:var(--soft);font-size:.8rem;line-height:1.5;margin:.45rem 0 0;font-style:italic;}
-  .vondst .rij{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.8rem;}
-  .knop.mini{padding:.4rem .7rem;font-size:.8rem;}
-  .lbl{display:block;margin:.7rem 0 .2rem;font-size:.8rem;color:var(--soft);}
-  .schuifrij{display:flex;align-items:center;gap:.7rem;}
-  .schuifrij input[type=range]{flex:1;}
-  .schuifrij span{font-size:.78rem;color:var(--soft);white-space:nowrap;}
-  .merken{display:flex;gap:.4rem;flex-wrap:wrap;margin:.6rem 0 0;}
-  .merk{border:1px solid var(--line);padding:.3rem .6rem;font-size:.8rem;background:none;
-    color:inherit;cursor:pointer;}
-  .merk[aria-pressed=true]{border-color:var(--goldlicht);}
-  .trede{display:flex;justify-content:space-between;gap:.6rem;font-size:.85rem;
-    padding:.4rem 0;border-top:1px solid var(--line);}
-  .trede em{font-style:normal;color:var(--soft);font-size:.76rem;}
-  .stilmotor{font-size:.82rem;color:var(--soft);line-height:1.5;padding:.35rem 0;
-    border-top:1px solid var(--line);}
-  .genoeg{border-top:1px solid var(--line);margin-top:1.4rem;padding-top:1rem;
-    font-size:.88rem;line-height:1.6;color:var(--soft);}
-  .bewijs{border:1px solid var(--line);border-radius:0;padding:.75rem;margin:.6rem 0;}
-  .bewijs h4{font-family:'Bodoni Moda',Georgia,serif;font-size:1rem;font-weight:600;margin:0;}
-  .bewijs .meta{font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);
-    margin:.2rem 0 .4rem;}
-  .bewijs .zegt{font-size:.84rem;line-height:1.55;margin:.2rem 0 0;}
-  .bewijs .nietzegt{font-size:.8rem;line-height:1.5;margin:.35rem 0 0;color:var(--soft);font-style:italic;}
-</style>
+
 <script src="/shared/seizoen.js" defer></script>
 <script src="/shared/plek.js" defer></script>
 <script src="/shared/veiligheid.js" defer></script>
-<link href="/shared/ios.css" rel="stylesheet">
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
+
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js" defer></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-edge-2-context="native-header" data-rtg-layout="standard">
+<body data-ds-schermtype="collectie" class="ds-scherm ds-verkenning" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-edge-2-context="native-header" data-rtg-layout="standard">
 <a class="skip" href="#inhoud">Naar de inhoud</a>
 <header class="kop">
   <a href="/apps/app.html" aria-label="Terug naar de app">&#8592;</a>
@@ -106,9 +68,9 @@
         <input id="schuif" type="range" min="0" max="100" step="5" aria-label="Hoeveel onbekends wilt u zien">
         <span>Ontdekken</span>
       </div>
-      <button class="knop mini h-mt90" id="verras">Verras me (eenmalig)</button>
+      <button class="knop mini" id="verras">Verras me (eenmalig)</button>
       <label class="lbl" for="plaats">Wat gebeurt er dichtbij? Geef uw plaats op.</label>
-      <input id="plaats" maxlength="40" placeholder="Bijvoorbeeld Haarlem">
+      <input id="plaats" data-ds-actie="Plaats invullen" maxlength="40" placeholder="Bijvoorbeeld Haarlem" aria-label="Bijvoorbeeld Haarlem">
       <p class="stil" id="plaatsNoot"></p>
       <p class="lbl">Onderwerpen waar RTG vandaag een brug vanaf kent:</p>
       <div class="merken" id="onderwerpen"></div>
@@ -116,13 +78,13 @@
       <div id="mijnOnderwerpen"><p class="stil">Nog niets.</p></div>
     </div>
 
-    <h3 class="h-mt90">Wat u hebt gedaan</h3>
+    <h3>Wat u hebt gedaan</h3>
     <div class="kaart">
       <div id="dossier"><p class="stil">Laden...</p></div>
       <p class="stil" id="dossierNoot"></p>
     </div>
 
-    <h3 class="h-mt90">Wat u kunt laten zien</h3>
+    <h3>Wat u kunt laten zien</h3>
     <div class="kaart">
       <p class="stil">Uw bewijsstukken, nieuwste eerst. Bij elk staat wat het zegt, wat het
       <em>niet</em> zegt, en hoe hard het is: u zelf gezegd, door het systeem gezien, of door iemand
@@ -160,6 +122,8 @@
   <div id="grens" class="rtgdeel-vast"></div>
 </main>
 <script>
+document.querySelectorAll('input[data-ds-actie]').forEach(el => el.addEventListener('click', () => { el.scrollIntoView({block:'center'}); el.focus(); }));
+
 (() => {
   const $ = s => document.querySelector(s);
   const esc = s => Veilig.esc(String(s == null ? '' : s));

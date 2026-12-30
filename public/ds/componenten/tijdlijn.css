@@ -1,0 +1,16 @@
+/* Tijdlijn toont herkomst en verwijst terug naar de eigenaar van een gebeurtenis. */
+@layer rtg.component {
+ .ds-tijdlijn__acties { display: flex; flex-wrap: wrap; gap: .75rem; margin-block: 1.5rem; }
+ .ds-tijdlijn .maand { margin-block-start: 1.5rem; }
+ .ds-tijdlijn .maand h3 { margin-block-end: 1rem; text-transform: capitalize; }
+ .ds-tijdlijn .rij { align-items: baseline; flex-wrap: nowrap; gap: 1rem; padding-block: 1rem; margin: 0; border-block-start: 1px solid var(--ds-lijnkleur); }
+ .ds-tijdlijn .dag { font-family: var(--ds-letter-display); font-size: 1.3rem; min-inline-size: 2rem; }
+ .ds-tijdlijn .wat { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; font-size: .95rem; line-height: 1.6; }
+ .ds-tijdlijn .wat span { display: block; font-size: .8rem; color: var(--ds-inkt-zacht); }
+ .ds-tijdlijn .bron { display: inline-flex; align-items: center; font-size: .85rem; color: var(--ds-inkt); text-decoration-color: var(--ds-detail-goud); text-underline-offset: .3em; }
+ .ds-tijdlijn .bron:hover { color: var(--ds-detail-goud); }
+ .ds-tijdlijn .herk { border-inline-start: 1px solid var(--ds-detail-groen); padding-inline-start: .5rem; margin-block-start: .4rem; }
+ .ds-tijdlijn .storing { border-inline-start: 2px solid var(--ds-detail-goud); padding: 1rem; margin-block: 1rem; background: var(--ds-oppervlak-sterk); color: var(--ds-inkt); font-size: .88rem; line-height: 1.6; }
+ .ds-tijdlijn #ververs:disabled { opacity: .6; cursor: wait; }
+ @media (max-width: 30rem) { .ds-tijdlijn .rij { flex-wrap: wrap; } .ds-tijdlijn .wat { flex-basis: calc(100% - 3rem); } .ds-tijdlijn .bron { margin-inline-start: 3rem; } }
+}

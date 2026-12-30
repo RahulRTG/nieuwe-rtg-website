@@ -1856,3 +1856,8 @@ slagen alle 23 weer. Geen skips of timeouts; bron-, toets- en zes
 loghashes zijn gecontroleerd. De zeven negatieve modelgevallen blijven groen
 onder de reparatie. De mutatie kwalificeert testgevoeligheid, geen
 onafhankelijke goedkeuring. Bewijs: `../cure-process-exit-proof/`.
+De leesgrenzen zijn daarna op maximale aantallen getoetst, zodat geen exacte
+interne aanroepvolgorde wordt voorgeschreven. De herkwalificatie op
+`0e4fa79bc` geeft 23 groen / 3 rode controles / 23 groen, zonder skips of
+timeouts. De actuele bewijsset is `../cure-process-exit-bounds-proof/`;
+de eerdere model- en mutatierondes blijven bewaard.

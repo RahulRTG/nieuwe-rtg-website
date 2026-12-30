@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-30T07:04:27.161Z",
-    "commit": "5197d2a5a",
+    "op": "2026-12-30T07:07:00.128Z",
+    "commit": "0e4fa79bc",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -18926,14 +18926,14 @@
       "staat": "gezakt",
       "module": "scripts/lib/voorbereidingsproces.js",
       "operator": "expliciete bronmutatie",
-      "gezakt": 6,
+      "gezakt": 3,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-process-exit-proof/pr-voorbereiding-hostslot.test.js.evidence.json",
-        "sha256": "c279a8ee6f56c860253b9e3dabc69f6a0436c6dcbfcf5e95ecfd79248d731b35",
-        "commit": "5197d2a5ab9a19411908bd89f5b7fd1acc0e7f91",
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-process-exit-bounds-proof/pr-voorbereiding-hostslot.test.js.evidence.json",
+        "sha256": "9bc7b77b49c8dbb40d8663a53ad3413cb62a50fd01513622c0f48f9b0b879244",
+        "commit": "0e4fa79bc2f38ad4261d7371b4c5da24a28f2be8",
         "sourceSha256": "52cf3b32ee77495d2a5f3cf36661f282ec2a7aa0694ebbe39d680d7b7e7f9786",
-        "testSha256": "630a0b7fda7f089fbdf5c17be49b7e84e23cb91f70a2470805e5578f82b2f09e"
+        "testSha256": "a764a7a67ab6b1c9baac0cb970383ccd7d4c3e41f182cbe80d9165d1eb942acc"
       }
     },
     "pr-voorbereiding.test.js": {

@@ -33,19 +33,25 @@
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) {
         if (!r.ok) { var f = new Error(d.error || 'Dat lukte niet.'); f.status = r.status; throw f; } return d; }); });
   }
-  var b2u = function (s) { return Uint8Array.from(atob(String(s).replace(/-/g, '+').replace(/_/g, '/')), function (c) { return c.charCodeAt(0); }); };
-  var u2b = function (buf) { return btoa(String.fromCharCode.apply(null, new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+  /* De vertaling tussen browser en server staat op een plek (shared/passkey.js); deze deur
+     laadt haar pas als iemand een passkey kiest. */
+  function vertaling() {
+    if (w.RTGPasskey) return Promise.resolve(w.RTGPasskey);
+    return new Promise(function (ja, nee) {
+      var s = document.createElement('script'); s.src = '/shared/passkey.js';
+      s.onload = function () { ja(w.RTGPasskey); };
+      s.onerror = function () { s.remove(); nee(new Error('De passkeystap laadde niet. Probeer het nog eens.')); };
+      document.head.appendChild(s);
+    });
+  }
   function passkey() {
     if (!(w.PublicKeyCredential && navigator.credentials && navigator.credentials.get))
       return Promise.reject(new Error('Deze browser ondersteunt hier geen passkey. Log in met e-mail en wachtwoord.'));
-    return post('/api/webauthn/opties', {}).then(function (o) {
-      var pub = o.opties; pub.challenge = b2u(pub.challenge);
-      pub.allowCredentials = (pub.allowCredentials || []).map(function (c) { return Object.assign({}, c, { id: b2u(c.id) }); });
-      return navigator.credentials.get({ publicKey: pub }).then(function (cred) {
-        return post('/api/webauthn/login', { ceremonie: o.ceremonie, antwoord: { id: cred.id, rawId: u2b(cred.rawId), type: cred.type,
-          clientExtensionResults: cred.getClientExtensionResults(),
-          response: { authenticatorData: u2b(cred.response.authenticatorData), clientDataJSON: u2b(cred.response.clientDataJSON),
-            signature: u2b(cred.response.signature), userHandle: cred.response.userHandle ? u2b(cred.response.userHandle) : null } } });
+    return vertaling().then(function (P) {
+      return post('/api/webauthn/opties', {}).then(function (o) {
+        return navigator.credentials.get({ publicKey: P.leesOpties(o.opties) }).then(function (cred) {
+          return post('/api/webauthn/login', { ceremonie: o.ceremonie, antwoord: P.schrijfAntwoord(cred) });
+        });
       });
     });
   }

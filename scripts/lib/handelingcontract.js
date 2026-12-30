@@ -14,7 +14,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const { lijstVan } = require('./schermwoorden');
+const { lijstVan, gedeeldVan } = require('./schermwoorden');
 
 const VERSIE = 1;
 const NAAM = /^[\w/-]+(?:\.[A-Za-z][\w-]*|:[a-z0-9-]+)$/;
@@ -71,7 +71,7 @@ function keur(index, wortel, eigenaren) {
   const fouten = [], gezien = new Map(), html = new Map();
   const lees = (url) => {
     const p = path.join(wortel, 'public', pad(url));
-    if (!html.has(p)) html.set(p, fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : null);
+    if (!html.has(p)) { const t = fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : null; html.set(p, t && t + gedeeldVan(p, t)); }
     return html.get(p);
   };
   for (const h of index.items) {

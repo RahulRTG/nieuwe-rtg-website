@@ -512,10 +512,8 @@ console.log('\n13) modulegrootte: productcode onder de 10 KB per bestand');
      WAARSCHUWEN hier dus, ze breken de keuring niet -- anders staat het licht
      voor iedereen op rood voor iets wat gepland is. De lijst hoort te krimpen. */
   const NOG = new Set([
-    /* Deze resterende bestanden kwamen bij de brede PR-integratie net over de lat. De naden zijn
-       benoemd, maar horen met hun gerichte toetsen in een aparte onderhoudsronde
-       te worden geknipt en niet tijdens het samenvoegen van twintig releases. */
-    'public/apps/app-main/app-main-09a.js',
+    /* public/apps/app-main/app-main-09a.js STOND HIER en is er weer af (30 december 2026): zeven
+       functies stonden ook in 09a1, dat later laadt en dus won. De oude kopie is weg. */
     /* server/kern/vergeten.js STOND HIER en is er weer af (18 oktober 2026): het
        account met zijn identiteitsmap woont in kern/vergeten/account.js en de
        positie per domein in kern/vergeten/positie.js. Van 12,2 naar 9,8 KB. */

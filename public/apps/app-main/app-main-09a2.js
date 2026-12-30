@@ -21,17 +21,8 @@
     if (!o.nodig) return {};
     if (!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.get))
       throw new Error(T('pin.pkgeen','Deze wijziging vraagt je passkey. Open dit op een toestel met je Face ID, vingerafdruk of beveiligingssleutel.'));
-    const b2u = s => Uint8Array.from(atob(String(s).replace(/-/g,'+').replace(/_/g,'/')), c => c.charCodeAt(0));
-    const u2b = buf => btoa(String.fromCharCode.apply(null,new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-    const pub = o.opties;
-    pub.challenge = b2u(pub.challenge);
-    pub.allowCredentials = (pub.allowCredentials || []).map(c => Object.assign({},c,{ id:b2u(c.id) }));
-    const cred = await navigator.credentials.get({ publicKey:pub });
-    const antwoord = { id:cred.id, rawId:u2b(cred.rawId), type:cred.type,
-      clientExtensionResults:cred.getClientExtensionResults(), response:{
-        authenticatorData:u2b(cred.response.authenticatorData), clientDataJSON:u2b(cred.response.clientDataJSON),
-        signature:u2b(cred.response.signature), userHandle:cred.response.userHandle?u2b(cred.response.userHandle):null } };
-    return { ceremonie:o.ceremonie, antwoord };
+    const cred = await navigator.credentials.get({ publicKey:RTGPasskey.leesOpties(o.opties) });
+    return { ceremonie:o.ceremonie, antwoord:RTGPasskey.schrijfAntwoord(cred) };
   }
 
   function pinLiveWissel(){

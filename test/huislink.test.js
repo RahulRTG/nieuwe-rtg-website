@@ -84,12 +84,15 @@ test('5. voor wie buiten RTG leest krijgt elke huislink het hele adres, en verde
   assert.equal(L.voluit(null, 'https://rtg.voorbeeld'), '');
 });
 
-test('6. de drie schermen laden de module en gebruiken hem', () => {
-  for (const p of ['public/apps/browser.html', 'public/apps/salon.html', 'public/apps/rtmail.html']) {
+test('6. de vier schermen laden de module en gebruiken hem', () => {
+  for (const p of ['public/apps/browser.html', 'public/apps/salon.html', 'public/apps/rtmail.html', 'public/apps/leverancier-rtmail.html']) {
     const s = bron(p);
     assert.match(s, /<script src="\/shared\/huislink\.js(\?[^"]*)?"/, p + ' laadt de module');
-    assert.match(s, /RTGHuislink\.(html|vul)\(/, p + ' gebruikt hem');
+    /* De twee postvakken gebruiken hem via de gedeelde lezer (shared/postlezer.js). */
+    if (/rtmail/.test(p)) assert.match(s, /RTGPostlezer\(\{/, p + ' leest door de gedeelde lezer');
+    else assert.match(s, /RTGHuislink\.(html|vul)\(/, p + ' gebruikt hem');
   }
+  assert.match(bron('public/shared/postlezer.js'), /RTGHuislink\.html\(/, 'de lezer gebruikt hem');
 });
 
 /* Dezelfde module zoals een scherm haar laadt: met het adres van die pagina. */

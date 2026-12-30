@@ -728,6 +728,7 @@ const METERS = [
      staat wat er nog aan vast zit; de twee worden niet opgeteld. */
   { sleutel: 'handelingZonderVasteNaam', richting: 'omlaag', wat: 'handelingen die Rahul en de Edge alleen aan hun tekst herkennen' },
   { sleutel: 'handelingOverlap', richting: 'omlaag', wat: 'etiketten die binnen een wereld op meer schermen staan (kandidaat om samen te voegen)' },
+  { sleutel: 'schermKopieparen', richting: 'omlaag', wat: 'schermparen met minstens 1000 tekens letterlijk dezelfde eigen schermcode (scripts/lib/schermkopie.js)' },
   { sleutel: 'eersteMinuutGezakt', richting: 'omlaag', wat: 'toetsen van de eerste minuut die ZAKKEN (uit EERSTEMINUUT.json)' },
   /* DE NULMETING OP DE ROUTER (PAKTE.json). `misgelopen` telt de OPERATIONELE
      vragen die de antwoordrail claimt voordat de stuurketen ze ziet -- dan
@@ -2035,6 +2036,7 @@ function meet(bronnen) {
     gevolgContractenGezakt: leesRegister('GEVOLGDEKKING.json', (j) => j.tellers.contractenGezakt),
     handelingZonderVasteNaam: leesRegister('public/shared/handelingindex.json', (j) => require('./lib/handelingcontract').schuld(j).zonderVasteNaam),
     handelingOverlap: leesRegister('public/shared/handelingindex.json', (j) => require('./lib/handelingcontract').schuld(j).overlap.length),
+    schermKopieparen: (() => { const k = require('./lib/schermkopie'); return k.kopieparen(k.schermen()).length; })(),
     eersteMinuutGezakt: leesRegister('EERSTEMINUUT.json', (j) => j.telling.gezakt),
     pakteMisgelopen: leesRegister('PAKTE.json', (j) => j.telling.misgelopen),
     menstaalTeVer: leesRegister('MENSTAALPROEF.json', (j) => j.telling.teVer),

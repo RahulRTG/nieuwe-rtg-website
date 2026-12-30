@@ -109,6 +109,7 @@ function handelingenVan(wortel, url) {
   /* LATER: de knop staat in een dialoog of een verborgen deel, dus hij is er pas als de
      mens eerst iets anders kiest ("Ik kom" bij een uitnodiging). Vindbaar, maar geen
      handeling om iemand uit zichzelf voor te stellen. */
+  schoon += gedeeldVan(pad, html);
   dicht = ontleed.elementenMetTag(schoon, ['dialog', 'div', 'section', 'aside', 'form', 'article', 'main'], 400,
     (tag) => /^<dialog/i.test(tag) || /\shidden(?=[\s=>])|role\s*=\s*"(?:alert)?dialog"|aria-hidden\s*=\s*"true"|class\s*=\s*"[^"]*\b(?:scrim|hide|verborgen)\b/i.test(tag));
   const knoppen = ontleed.elementenMetTag(schoon, ['button'], 200);
@@ -129,6 +130,16 @@ function handelingenVan(wortel, url) {
   return uit.slice(0, 40).filter((x) => !vast.some((v) => v.label === x.label)).concat(vast);
 }
 
+/* GEDEELDE SCHERMCODE HOORT BIJ HET SCHERM. Een knop die uit een gedeeld bestand komt, zou uit
+   het register vallen zodra twee schermen hun kopie samenvoegen. Het scherm zegt het zelf op de
+   regel waar het laadt: <script src="..." data-handelingen>. */
+function gedeeldVan(pad, html) {
+  return [...html.matchAll(/<script src="([\w./-]+\.js)" data-handelingen>/g)].map((m) => {
+    const js = m[1][0] === '/' ? path.join(pad.slice(0, pad.lastIndexOf(path.sep + 'apps' + path.sep)), m[1]) : path.join(path.dirname(pad), m[1]);
+    return '\n' + fs.readFileSync(js, 'utf8');
+  }).join('');
+}
+
 function lijstVan(wortel, html) {
   const lijsten = [...html.matchAll(/src="\/(apps\/werk\/handelingen[a-z-]*\.js)"/g)].map((m) => m[1]);
   if (!lijsten.length) return [];
@@ -138,4 +149,4 @@ function lijstVan(wortel, html) {
     .map((h) => ({ label: h[0], knop: window.RTGWerkHandelingId(h[1]), later: true, vast: true }));
 }
 
-module.exports = { STOP, woordenUit, vanScherm, vanSchermBreed, etikettenVan, handelingenVan, lijstVan };
+module.exports = { STOP, woordenUit, vanScherm, vanSchermBreed, etikettenVan, handelingenVan, lijstVan, gedeeldVan };

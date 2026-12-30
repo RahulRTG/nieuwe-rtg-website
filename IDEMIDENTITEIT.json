@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-30T12:47:00.225Z",
-    "commit": "2014a7c4f",
+    "op": "2026-12-30T17:16:57.922Z",
+    "commit": "aed5f210d",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/idemidentiteit.js",
@@ -624,7 +624,7 @@
     },
     {
       "bestand": "server/kern/podium/toegang.js",
-      "regel": 42,
+      "regel": 46,
       "soort": "eigen",
       "binding": "server/kern/podium/index.js",
       "uitspraak": "nietTeLezen",

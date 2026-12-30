@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-30T05:01:50.912Z",
-    "commit": "f498dea194",
+    "op": "2026-12-30T05:31:00.269Z",
+    "commit": "6337eeb962",
     "boomVuil": false,
     "boomAnders": 3,
     "instrument": "scripts/verstrengeling.js",
@@ -15,7 +15,7 @@
   "primitiefVanaf": 3,
   "knopen": 1300,
   "randen": 3419,
-  "randenBinnenKnoop": 5769,
+  "randenBinnenKnoop": 5770,
   "randenBuitenBereik": 26,
   "perSoort": {
     "GEDEELDE_PRIMITIEF": 1090,

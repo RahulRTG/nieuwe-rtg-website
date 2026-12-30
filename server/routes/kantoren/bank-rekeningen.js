@@ -72,12 +72,24 @@ module.exports = (ctx) => {
   });
 
   /* Krediet: de openstaande leningaanvragen en het besluit. Een mens beslist,
-     nooit de AI; goedkeuren stort de hoofdsom op de rekening van het lid. */
+     nooit de AI. Afwijzen kan een medewerker alleen; goedkeuren is een AANVRAAG die een
+     tweede mens bevestigt, en pas dan stort ./bank-tweedehand.js de hoofdsom. */
   app.post('/api/office/bank/krediet', officeAuth, (req, res) => veilig(res, () => bank.bankKredietOpenstaand()));
   app.post('/api/office/bank/krediet/besluit', kluisAuth, async (req, res) => {
-    const r = await bank.bankKredietBesluit({ id: String(req.body.id || ''), akkoord: req.body.akkoord === true, wie: naam(req) });
+    const id = String(req.body.id || '');
+    if (req.body.akkoord === true) return veilig(res, () => {
+      const keur = bank.bankKredietKeur(id);
+      if (keur.error) return keur;
+      const onderwerp = id + ' · € ' + (keur.krediet.bedragCenten / 100).toFixed(2);
+      if (tweedeHand.open().aanvragen.some(a => a.actie === 'bank.krediet' && a.onderwerp === onderwerp))
+        return { status: 409, error: 'Deze lening wacht al op een tweede goedkeurder.' };
+      const r = tweedeHand.vraag({ actie: 'bank.krediet', lijf: { id }, onderwerp, door: req.officeKey });
+      if (r.ok) { afdelingen.audit(naam(req), 'Goedkeuring van kredietaanvraag ' + id + ' aangevraagd; wacht op een tweede handtekening'); sync(); }
+      return r;
+    });
+    const r = await bank.bankKredietBesluit({ id, akkoord: false });
     veilig(res, () => {
-      if (r.ok) { afdelingen.audit(naam(req), 'Kredietaanvraag ' + r.krediet.id + ' ' + (r.krediet.status === 'afgewezen' ? 'afgewezen' : 'goedgekeurd (€ ' + (r.krediet.bedragCenten / 100).toFixed(2) + ')')); sync(); }
+      if (r.ok) { afdelingen.audit(naam(req), 'Kredietaanvraag ' + r.krediet.id + ' afgewezen'); sync(); }
       return r;
     });
   });

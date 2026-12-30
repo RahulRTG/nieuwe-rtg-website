@@ -1224,7 +1224,7 @@
       </div>
     </div>
 
-    <h3 class="sec">Openstaande kredietaanvragen (een mens beslist)</h3>
+    <h3 class="sec">Openstaande kredietaanvragen (goedkeuren doen twee mensen)</h3>
     <div class="kaart lijst" id="bankKrediet"><div class="leeg">Geen aanvragen.</div></div>
 
     <h3 class="sec">Salarisrun uit de klokuren</h3>
@@ -3357,8 +3357,8 @@ function bankRenderRegels(s){
     catch (e) { meld(e.message); }
   });
 }
-/* WACHT OP EEN TWEEDE HANDTEKENING. Rood-staan-ruimte geven en een incassoronde
-   draaien vragen twee verschillende mensen (kern/kantoor/tweedehandtekening.js).
+/* WACHT OP EEN TWEEDE HANDTEKENING. Rood-staan-ruimte geven, een lening goedkeuren en
+   een incassoronde draaien vragen twee verschillende mensen (kern/kantoor/tweedehandtekening.js).
    Zonder dit paneel is de aanvraag onzichtbaar: er staat dan iets klaar dat
    niemand kan afmaken, en dat leest als een knop die niet werkt.
 
@@ -3403,7 +3403,7 @@ function bankRenderKrediet(rij){
   $('#bankKrediet').querySelectorAll('[data-afwijs]').forEach(b => b.addEventListener('click', () => bankBesluit(b.dataset.afwijs, false)));
 }
 async function bankBesluit(id, akkoord){
-  try { await api('bank/krediet/besluit', { id, akkoord }); meld(akkoord ? 'Goedgekeurd en gestort.' : 'Afgewezen.'); bankVervers(); } catch (e) { meld(e.message); }
+  try { await api('bank/krediet/besluit', { id, akkoord }); meld(akkoord ? 'Aangevraagd. Een collega bevestigt bij de tweede handtekening.' : 'Afgewezen.'); bankVervers(); } catch (e) { meld(e.message); }
 }
 /* TWEE DINGEN DIE HIER VROEGER EEN KNOP WAREN.
 

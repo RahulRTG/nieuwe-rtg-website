@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T21:33:31.260Z",
-    "commit": "5b1ab81f4",
+    "op": "2026-12-30T03:56:48.511Z",
+    "commit": "62f5f5f47",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -12607,7 +12607,7 @@
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
-      "gezakt": 5,
+      "gezakt": 8,
       "scherp": "gezakt"
     },
     "leerstof.test.js": {
@@ -22933,6 +22933,20 @@
       "gezakt": 3,
       "scherp": "gezakt"
     },
+    "schooloefenbedrijf.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "schooloefenbedrijf.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
     "schoolofficieel.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -30357,20 +30371,6 @@
       "operator": "===->!==#0",
       "gezakt": 1,
       "geprobeerd": 1
-    },
-    "schooloefenbedrijf.e2e.js": {
-      "soort": "server",
-      "staat": "gezakt",
-      "operator": "liegpoort /api/",
-      "gezakt": 1,
-      "scherp": "gezakt"
-    },
-    "schooloefenbedrijf.test.js": {
-      "soort": "server",
-      "staat": "gezakt",
-      "operator": "liegpoort /api/",
-      "gezakt": 1,
-      "scherp": "gezakt"
     }
   }
 }

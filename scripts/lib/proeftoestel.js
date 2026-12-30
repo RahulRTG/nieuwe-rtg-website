@@ -43,6 +43,7 @@ const { webcrypto, randomBytes } = require('crypto');
 const { zwaarPad } = require('../../server/kern/identiteit/bezitsbewijs');
 
 const KOP = 'RTG-Bezitsbewijs';
+const WACHTWOORD = 'geheim12345';   // van elk proeflid hieronder, in een wegwerpdatabase
 const b64 = (buf) => Buffer.from(buf).toString('base64url');
 const tok = (r) => (r && r.data && r.data.token) || null;
 
@@ -94,8 +95,11 @@ async function bindToestel({ post, token, naam }) {
    vraagt, en zegt `gekeurd: false` met de reden waarom de rest ongemeten blijft. */
 async function maakProeflid({ post, naam, basis, betaaldeTestDatamap }) {
   const email = 'proeflid-toestel-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '@voorbeeld.test';
-  const reg = await post('/api/auth/register', { name: naam || 'Proeflid Toestel', email,
-    password: 'geheim12345', geboortedatum: '1988-04-04', tier: 'rtg', pasApp: 'rtg' });
+  /* Met een telefoonnummer, zoals het aanmeldscherm het vraagt: zonder geeft elke
+     bestelling, rit en afspraak terecht 428 ("hiervoor heb ik nog je telefoonnummer nodig"). */
+  const phone = '06' + String(10000000 + randomBytes(4).readUInt32BE(0) % 90000000);
+  const reg = await post('/api/auth/register', { name: naam || 'Proeflid Toestel', email, phone,
+    password: WACHTWOORD, geboortedatum: '1988-04-04', tier: 'rtg', pasApp: 'rtg' });
   const token = tok(reg);
   if (!token) return { klaar: null, reden: 'registreren lukte niet (' + (reg && reg.status) + ': ' + ((reg && reg.data && reg.data.error) || '') + ')' };
   // Alleen een expliciet aangewezen lokale wegwerpdatabase mag de betaalde
@@ -105,6 +109,7 @@ async function maakProeflid({ post, naam, basis, betaaldeTestDatamap }) {
   if (!t.klaar) return t;
   const user = reg.data.state && reg.data.state.user;
   t.klaar.codenaam = (user && user.codename) || null;
+  t.klaar.email = email;
   t.klaar.gekeurd = false;
   if (basis) {
     try {
@@ -158,4 +163,4 @@ function metToestellen(post, { toestellen, voorLid } = {}) {
   };
 }
 
-module.exports = { bindToestel, maakProeflid, metToestellen, bewijsVoor, KOP };
+module.exports = { bindToestel, maakProeflid, metToestellen, bewijsVoor, KOP, WACHTWOORD };

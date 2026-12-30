@@ -215,7 +215,7 @@ function weegZonderSleutel(d, e, staat) {
     reden: 'een woordelijk gelijke herhaling ZONDER sleutel deed het werk opnieuw -- dit is de dubbeltik' };
 }
 
-async function draaiIdemproef({ post, routes, tokenVoor, lijfVoor, rolVoor, hernieuw, naInlog, maxRoutes, staatVan, herijk, vastlegging, metenZonderSleutel, pasladder, wacht, voorzieningVoor, wereld }) {
+async function draaiIdemproef({ post, routes, tokenVoor, lijfVoor, rolVoor, hernieuw, naInlog, maxRoutes, staatVan, herijk, vastlegging, metenZonderSleutel, pasladder, ladders, wacht, voorzieningVoor, wereld }) {
   const perRoute = {};
   let gedaan = 0, hernieuwd = 0, uitOpslag = 0, verworpen = 0, pasGewisseld = 0;
   const tel = { beschermd: 0, onbeschermd: 0, ongemeten: 0 };
@@ -268,7 +268,11 @@ async function draaiIdemproef({ post, routes, tokenVoor, lijfVoor, rolVoor, hern
        alleen de eigenaar binnen en draagt zelf geen bewakersrol. */
     const gevraagdeRol = rolVoor ? rolVoor(r) : r.rol;
     let pas = gevraagdeRol;
-    if (gevraagdeRol === 'member' && Array.isArray(pasladder) && pasladder.length > 1) {
+    /* `ladders` is dezelfde ladder per rol. De zaakkant heeft er ook een nodig: wie
+       zijn eigen rooster of klok bijhoudt, doet dat "alleen met een persoonlijke
+       login", en de demozaak logt in met een pin zonder mens erachter. */
+    const ladder = (ladders && ladders[gevraagdeRol]) || (gevraagdeRol === 'member' ? pasladder : null);
+    if (Array.isArray(ladder) && ladder.length > 1) {
       /* HIER WORDT MET OPZET NIET HERIJKT, en dat is een correctie op de reparatie
          van 13 september (14 september 2026).
 
@@ -296,10 +300,10 @@ async function draaiIdemproef({ post, routes, tokenVoor, lijfVoor, rolVoor, hern
          enige dat kern/stuur/gevolg.js gebruikt -- maakt dat niets uit, en voor het
          oordeel ook niet: dA telt alleen mee als "de eerste oproep deed werk", en dat
          deed hij. */
-      const eerste = await post(r.pad, { ...lijf }, tokenVoor('member'));
+      const eerste = await post(r.pad, { ...lijf }, tokenVoor(gevraagdeRol));
       gedaan++;
       if (eerste.status === 403) {
-        for (const kandidaat of pasladder.slice(1)) {
+        for (const kandidaat of ladder.slice(1)) {
           const t = tokenVoor(kandidaat);
           if (!t) continue;
           const proef = await post(r.pad, { ...lijf }, t);
@@ -349,7 +353,18 @@ async function draaiIdemproef({ post, routes, tokenVoor, lijfVoor, rolVoor, hern
         const postHerijkend = herijk
           ? (async (...args) => { const st = await post(...args); herijk(st); return st; })
           : post;
-        const v = await maakVoorziening({ post: postHerijkend, tokenVoor, rol: pas, w: wereld || {} });
+        let v = await maakVoorziening({ post: postHerijkend, tokenVoor, rol: pas, w: wereld || {} });
+        /* EN ZIJ MAG ZEGGEN WIE ER AANKLOPT. Een chauffeur die zijn eigen uren
+           herstelt, een medewerker die op naam van zijn werkgever koopt: dat kan
+           alleen de mens zelf, en die rol staat niet in de bewaker. `als` noemt een
+           rol UIT DE SLEUTELBOS (een gewone login, scripts/lib/idemactoren.js); een
+           onbekende naam is een mislukte voorziening en geen oproep zonder sleutel.
+           Wie er werkelijk aanklopte staat als `viaPas` in het register. */
+        if (v && typeof v === 'object' && v.als) {
+          const { als, ...velden } = v;
+          v = tokenVoor(als) ? velden : { fout: 'geen sessie voor de rol ' + als };
+          if (!v.fout) pas = als;
+        }
         if (v && v.fout) voorziening = { stand: 'mislukt', reden: String(v.fout) };
         /* EEN STRIKT LIJF. Een route met een gesloten contract (kern/document-capability.js
            weigert elk onbekend veld met 400) kan niet worden gemeten met een lijf waar de

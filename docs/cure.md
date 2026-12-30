@@ -1894,3 +1894,9 @@ Schuldreductie: ontbrekende vertakte behoudskennis toegevoegd. Consolidatie:
 bestaande historiemeter en vergelijker hergebruikt. Code retirement: geen
 relevante productverwijdering veilig aantoonbaar binnen deze meetuitbreiding;
 compatibele lineaire uitvoer en historische bewijzen blijven behouden.
+
+Gerichte bronmutatie op `05cb30a67`: alle 49 historieproeven groen, twee rode
+asserties wanneer behoud ten onrechte door een FAIL-commit loopt, vervolgens
+49 groen na bronherstel. Geen skips of timeouts; bron-, test- en zes loghashes
+zijn gecontroleerd. De mutatiemotor registreert dit in `MUTATIES.json`;
+uitvoer staat in `../cure-history-retention-proof/`.

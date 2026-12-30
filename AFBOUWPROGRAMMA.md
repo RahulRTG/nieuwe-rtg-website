@@ -13648,3 +13648,15 @@ verwijdering blijven getoetst. Schuldreductie: verouderde testingangen hersteld.
 Consolidatie: bestaande DS-helper en geometriecontrole. Retirement: oude
 selectoren vervangen; geen productcode of inhoudelijke assertie verwijderd.
 Bewijs: `../bronnen/main-7abc-integratie/mail-office/manifest.json`.
+
+### Foundation en privacy: actuele bediening en beschikbare tijdvakken
+
+De vijf volledige getroffen suites slagen 43/43 zonder skips. De verwijderfixture
+vraagt een werkelijk beschikbaar boekingstijdvak op; een gesloten weekenddag
+wordt niet meer verondersteld beschikbaar te zijn. Contacten opent Mijn vrienden
+via de bestaande DS-actie. Buurtruil toetst native hidden, Babyboek zijn huidige
+inhoud, en de lespositie wordt op een CSS-pixel gemeten onder de meescrollende kop.
+Schuldreductie: vervallen selectors en kalenderafhankelijkheid. Consolidatie:
+bestaande actiehelper en echte beschikbaarheidsdeur. Retirement: alleen oude
+presentatieaannames; privacy-, toegang-, afwijzing- en bewaartoetsen blijven staan.
+Rood, diagnose en groen: `../bronnen/main-7abc-integratie/foundation-toetscontracten/manifest.json`.

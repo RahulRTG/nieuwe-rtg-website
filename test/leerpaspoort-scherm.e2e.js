@@ -349,11 +349,12 @@ test('7. van de schoolbibliotheek naar de les: lezen, bewaren en oefenen',
       await wachtOpZichtbaar(page, '#lesKaart');
       await wachtOpTekst(page, naam, { in: '#lesInhoud' });
       await schermStaat(page);
-      /* De les staat in beeld, onder de vaste bovenbalk: de sprong mag niet verloren gaan als de
+      /* De les staat in beeld; de Foundation-kop scrollt mee. Rond de subpixelpositie
+         af op een CSS-pixel, zoals de browser de ankersprong afrondt: de sprong mag niet verloren gaan als de
          schil intussen het schuivende deel wisselt, en de balk mag de kop niet bedekken. */
       await wachtTot(page, () => {
-        const les = document.getElementById('lesKaart').getBoundingClientRect().top;
-        return les >= document.querySelector('.school-boven').getBoundingClientRect().bottom && les < window.innerHeight / 2;
+        const les = Math.round(document.getElementById('lesKaart').getBoundingClientRect().top);
+        return les >= Math.max(0, document.getElementById('balk').getBoundingClientRect().bottom) && les < window.innerHeight / 2;
       }, null, { wat: 'de les in beeld onder de bovenbalk' });
       await wachtOpVloeiend(page);
       await klikEnWacht(page, '#lesOefen', '/leerling/oefen');

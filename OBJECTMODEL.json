@@ -2,15 +2,15 @@
   "uitleg": "Gemeten met scripts/objectmodel.js; de vraag en de methode staan in de kop van dat bestand en in DEVELOPERCLOUD.md par. 2. Een gedeelde NAAM is geen gedeelde BETEKENIS: dit wijst kandidaten aan, een mens beslist.",
   "vastgelegd": "2026-12-30",
   "gemeten": {
-    "bestanden": 3829,
-    "vormen": 2400,
-    "velden": 3161,
-    "modules": 1284,
-    "domeinen": 392,
+    "bestanden": 3845,
+    "vormen": 2408,
+    "velden": 3171,
+    "modules": 1291,
+    "domeinen": 393,
     "envelopDrempel": 24,
     "envelop": 35,
-    "veldenDomeineigen": 2090,
-    "veldenGedeeldVanafVier": 354,
+    "veldenDomeineigen": 2097,
+    "veldenGedeeldVanafVier": 358,
     "gelijkendeVormparen": 89
   },
   "envelop": [
@@ -328,6 +328,18 @@
       ]
     },
     {
+      "veld": "besluit",
+      "domeinen": 15,
+      "waar": [
+        "kern/aanmeldingen",
+        "kern/appstore",
+        "kern/bankingos",
+        "kern/command",
+        "kern/commerce",
+        "kern/commercie"
+      ]
+    },
+    {
       "veld": "geldigTot",
       "domeinen": 15,
       "waar": [
@@ -385,6 +397,18 @@
         "kern/eten",
         "kern/gast",
         "kern/horeca"
+      ]
+    },
+    {
+      "veld": "herkomst",
+      "domeinen": 15,
+      "waar": [
+        "bedrijf",
+        "kern/bankingos",
+        "kern/bedrijfsmaat",
+        "kern/bureau",
+        "kern/cadeaukaart",
+        "kern/carriereledger"
       ]
     },
     {
@@ -460,18 +484,6 @@
       ]
     },
     {
-      "veld": "besluit",
-      "domeinen": 14,
-      "waar": [
-        "kern/aanmeldingen",
-        "kern/appstore",
-        "kern/command",
-        "kern/commerce",
-        "kern/commercie",
-        "kern/gemeente"
-      ]
-    },
-    {
       "veld": "regels",
       "domeinen": 14,
       "waar": [
@@ -508,27 +520,15 @@
       ]
     },
     {
-      "veld": "bestemming",
-      "domeinen": 14,
-      "waar": [
-        "kern/bank",
-        "kern/betaalopdracht",
-        "kern/invoer-bevestiging",
-        "kern/invoer-onderdelen",
-        "kern/luchthaven",
-        "kern/reisaanbod"
-      ]
-    },
-    {
-      "veld": "herkomst",
+      "veld": "nummer",
       "domeinen": 14,
       "waar": [
         "bedrijf",
-        "kern/bedrijfsmaat",
-        "kern/bureau",
-        "kern/cadeaukaart",
-        "kern/carriereledger",
-        "kern/connect"
+        "kern/appstore",
+        "kern/bank",
+        "kern/bankingos",
+        "kern/facturatie",
+        "kern/kosten"
       ]
     }
   ],

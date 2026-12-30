@@ -12,8 +12,8 @@
   },
   "measured": {
     "capabilities": 229,
-    "routes": 5842,
-    "mutationContracts": 5713,
+    "routes": 5849,
+    "mutationContracts": 5719,
     "screens": 330
   },
   "classifications": [
@@ -6189,6 +6189,7 @@
       "server/kern/baby.js",
       "server/kern/balans.js",
       "server/kern/bank/advies.js",
+      "server/kern/bankregie/index.js",
       "server/kern/bedrijfsmaat/besluiten.js",
       "server/kern/bedrijfsmaat/index.js",
       "server/kern/bedrijfsmaat/maten-product.js",
@@ -6551,6 +6552,7 @@
       "server/kern/pakketten.js",
       "server/kern/pakketten/catalogus.js",
       "server/kern/pasladder.js",
+      "server/kern/pay/vrijgavepoort.js",
       "server/kern/payroll/inplanbaar.js",
       "server/kern/personalos/engine.js",
       "server/kern/personas.js",
@@ -6885,6 +6887,7 @@
       "server/routes/isolatie.js",
       "server/routes/kantoorgesprek.js",
       "server/routes/kantoorpakket-huis.js",
+      "server/routes/kantoren/bank-bevoegd.js",
       "server/routes/kantoren/bureaus.js",
       "server/routes/kantoren/geld.js",
       "server/routes/kantoren/index.js",
@@ -18528,10 +18531,10 @@
         "/api/office"
       ],
       "behaviourEvidence": {
-        "routeCount": 705,
-        "mutationRoutes": 685,
-        "declaredMutationSemantics": 418,
-        "sourceFileCount": 117,
+        "routeCount": 708,
+        "mutationRoutes": 688,
+        "declaredMutationSemantics": 421,
+        "sourceFileCount": 118,
         "kernelDependencyCount": 207,
         "screenCount": 21,
         "sourceFiles": [
@@ -18552,7 +18555,7 @@
           "server/routes/kantoren/bank-bevoegd.js",
           "server/routes/kantoren/bank-incasso-dossier.js"
         ],
-        "sourceFilesOmitted": 101,
+        "sourceFilesOmitted": 102,
         "kernelDependencies": [
           "server/kern/aanmeldingen/abonnementsaanbod-intrekken.js",
           "server/kern/aanmeldingen/abonnementsaanbod-ontvangst.js",
@@ -19172,14 +19175,15 @@
         "/api/werk-leverancier"
       ],
       "behaviourEvidence": {
-        "routeCount": 163,
-        "mutationRoutes": 163,
-        "declaredMutationSemantics": 96,
-        "sourceFileCount": 62,
-        "kernelDependencyCount": 194,
+        "routeCount": 166,
+        "mutationRoutes": 166,
+        "declaredMutationSemantics": 99,
+        "sourceFileCount": 63,
+        "kernelDependencyCount": 195,
         "screenCount": 1,
         "sourceFiles": [
           "server/bedrijf/aansluiting.js",
+          "server/bedrijf/bankingos.js",
           "server/bedrijf/bedrijfsprofiel.js",
           "server/bedrijf/beeld-consolidatie.js",
           "server/bedrijf/beeld.js",
@@ -19193,12 +19197,12 @@
           "server/bedrijf/geheugen.js",
           "server/bedrijf/geheugenlezen.js",
           "server/bedrijf/gevolg.js",
-          "server/bedrijf/gezondheid.js",
-          "server/bedrijf/handeling.js"
+          "server/bedrijf/gezondheid.js"
         ],
-        "sourceFilesOmitted": 46,
+        "sourceFilesOmitted": 47,
         "kernelDependencies": [
           "server/bedrijf/aansluiting.js",
+          "server/bedrijf/bankingos.js",
           "server/bedrijf/bedrijfsprofiel.js",
           "server/bedrijf/beeld-consolidatie.js",
           "server/bedrijf/beeld.js",
@@ -19220,10 +19224,9 @@
           "server/bedrijf/entiteitbetaling.js",
           "server/bedrijf/experience-commit.js",
           "server/bedrijf/gebeurtenis-lezen.js",
-          "server/bedrijf/gebeurtenis-veld.js",
-          "server/bedrijf/gebeurtenis-zicht.js"
+          "server/bedrijf/gebeurtenis-veld.js"
         ],
-        "kernelDependenciesOmitted": 170,
+        "kernelDependenciesOmitted": 171,
         "screens": [
           "public/apps/werk.html"
         ],
@@ -28640,15 +28643,16 @@
         "/api/scim"
       ],
       "behaviourEvidence": {
-        "routeCount": 22,
+        "routeCount": 23,
         "mutationRoutes": 11,
         "declaredMutationSemantics": 9,
-        "sourceFileCount": 4,
+        "sourceFileCount": 5,
         "kernelDependencyCount": 11,
         "screenCount": 0,
         "sourceFiles": [
           "server/routes/scim-groepen.js",
           "server/routes/scim.js",
+          "server/routes/sso-instelling.js",
           "server/routes/sso-saml.js",
           "server/routes/sso.js"
         ],

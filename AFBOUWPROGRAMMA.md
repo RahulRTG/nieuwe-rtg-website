@@ -45,6 +45,15 @@ compatibiliteitsroute of veiligheidscontrole verwijderd. De rest van het
 modelenvelopcontract, duurzame hervatting en volledige masterdekking blijven open.
 De eerdere volledige lokale kwalificatie na Living Lab moet nog worden herhaald.
 
+Gerichte bronmutatie op 02a68e5d900fb4e024cd2655b13c1cc8add3334d:
+het uitschakelen van ids.has(c.id) wordt door drie proeven gevangen;
+baseline en herstelde bron beide 16/16 groen, nul skips. MUTATIES.json verwijst
+naar het bron- en testgebonden bewijs in ../rahul-mutation-evidence-toolidentiteit.
+Normcontrole groen zonder normwijziging (toolidentiteit-norm.log). De historische
+prestatiemeting is niet vergelijkbaar met de huidige normomgeving en levert
+geen actuele performancekwalificatie. Canonieke bewijsregeneratie geeft geen
+verdere wijziging na de mutatieproef.
+
 ### Living Lab: wachten op werkelijk vernieuwde dossierinhoud — vervolg op 2a197a564
 
 Basis: 2a197a564e2af0818f6710ae8425ef21aff172de. De browserproef wachtte

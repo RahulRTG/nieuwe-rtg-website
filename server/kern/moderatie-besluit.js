@@ -4,7 +4,7 @@
    De volgorde is de beveiliging tegen een dubbele tik: eerst of de maatregel mag, dan het besluit
    over de melding (dat kan maar een keer), en pas dan de maatregel zelf. */
 'use strict';
-module.exports = ({ oordeel, maatregel, media, bezwaar, persoon, salonPosts, pulsePosts }) => {
+module.exports = ({ oordeel, thuis, maatregel, media, bezwaar, persoon, salonPosts, pulsePosts }) => {
   // over wie het gaat; bij Clips, Theater, Podium en Vonk een belofte
   function lidVan(soort, id) {
     if (media.kent(soort)) return media.lidVan(soort, id);
@@ -20,6 +20,15 @@ module.exports = ({ oordeel, maatregel, media, bezwaar, persoon, salonPosts, pul
     if (b.soort === 'maatregel' && maatregel) {
       const r = maatregel.tweede({ id: b.id, besluit: b.besluit, door, reden });
       if (r) return r;
+    }
+    if (b.soort === 'gezin' && ['bericht', 'geenbericht'].includes(b.besluit)) return thuis.taak({ id: b.id, besluit: b.besluit, door, reden });
+    if (b.soort === 'persoon' && ['gegrond', 'weghalen'].includes(b.besluit) && !b.maatregel) {
+      const m = persoon(b.id), weghalen = b.besluit === 'weghalen';
+      if (!m) return { status: 409, error: 'Deze melding staat niet meer open.' };
+      if (!thuis.isGezin(m)) return { status: 400, error: 'Kies een geldig besluit.' };
+      if (weghalen && !thuis.verhaalVan(m)) return { status: 409, error: 'Het verhaal is er niet meer. Kies "Gegrond".' };
+      const r = oordeel({ ...b, besluit: 'afgehandeld', gedaan: true });
+      return r.ok ? { ...r, besluit: b.besluit, ouder: thuis.gegrond(m, { door, reden, weghalen, betrokken: b.betrokken }) } : r;
     }
     if (!b.maatregel) return oordeel(b);
     if (!maatregel) return { status: 400, error: 'Een maatregel kan hier niet.' };

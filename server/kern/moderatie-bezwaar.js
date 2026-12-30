@@ -27,7 +27,7 @@ module.exports = ({ save, bericht, nu, kort, dossiers }) => {
       reden: d.gedeeld ? d.reden : '', // voor 30 december 2026 schreef een medewerker die alleen voor het kantoor
       bezwaar: b ? { tekst: b.tekst, at: b.at } : null,
       uitkomst: b && b.besluit ? { teruggezet: b.besluit.besluit === 'terugzetten', reden: b.besluit.reden, at: b.besluit.at } : null,
-      magBezwaar: !b && kan(x), ...(x.maatregel ? { maatregel: x.maatregel } : {}) };
+      magBezwaar: !b && kan(x), ...(x.maatregel ? { maatregel: x.maatregel } : {}), ...(x.gezin ? { gezin: x.gezin } : {}) };
   }
   const stand = (key, { soort, id } = {}) => { const x = mijn(key, soort, id); return x ? { status: 200, ok: true, besluit: beeld(x) } : weg; };
 
@@ -59,7 +59,7 @@ module.exports = ({ save, bericht, nu, kort, dossiers }) => {
     if (terug) x.d.besluit = 'terugzetten';
     save();
     bericht(x.key, { title: x.naam, link: bezwaarLink(x.scherm, soort, id), body: 'Een andere medewerker van RTG heeft opnieuw gekeken. ' +
-      (x.maatregel ? (terug ? 'U krijgt gelijk: het besluit is ingetrokken.' : 'Het besluit blijft staan. Lees waarom.')
+      (x.maatregel || x.gezin ? (terug ? 'U krijgt gelijk: het besluit is ingetrokken.' : 'Het besluit blijft staan. Lees waarom.')
         : terug ? 'U krijgt gelijk: het staat er weer.' : 'Het blijft weg. Lees waarom.') });
     return { status: 200, ok: true, soort, id: String(x.id), besluit, zichtbaar: terug, bezwaar: true };
   }

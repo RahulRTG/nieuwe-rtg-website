@@ -26,7 +26,9 @@ window.RTGModeratie = function (o) {
   const op = d => new Date(d).toLocaleDateString(document.documentElement.lang || undefined, { day: 'numeric', month: 'long' });
   const loopt = m => (m.maatregelen || []).length ? '<p class="stil">Loopt al: ' + m.maatregelen.map(x => esc(GELDT[x.soort] || x.soort) + ' tot ' + esc(op(x.tot))).join(' · ') + '</p>' : '';
   function maatregel(m, k, keuzes) {
-    if (m.gezin) return '<p class="stil">Dit is een profiel uit een gezin. Waarschuwen of schorsen kan hier niet; neem contact op met de ouder.</p>';
+    if (m.gezin) return '<p class="stil">Dit is een profiel uit een gezin. Waarschuwen of schorsen kan hier niet. Is de melding gegrond, dan krijgt de ouder bericht. Schrijf in uw reden niet wie er meldde.</p>' +
+      (m.verhaal ? '<p class="stil">Het verhaal van nu: ' + esc(m.verhaal) + '</p>' : '') +
+      '<label class="stil"><input type="checkbox" data-modbetrokken="' + k + '"> Een volwassene uit het gezin is betrokken, of er loopt een beschermzaak. Dan gaat er geen bericht uit en beslist een medewerker.</label>';
     if (!keuzes.length || m.weg) return '';
     return '<select class="veld" data-modmaat="' + k + '" aria-label="Maatregel tegen het lid"><option value="">Geen maatregel tegen het lid</option>' +
       keuzes.map(s => s.dagen ? s.dagen.map(d => '<option value="' + esc(s.id) + '|' + d + '">' + esc(s.naam) + ', ' + d + (d === 1 ? ' dag' : ' dagen') + '</option>').join('')
@@ -41,20 +43,32 @@ window.RTGModeratie = function (o) {
       '<button class="knop stil" type="button" data-mod="' + k + '" data-besluit="bevestigen">Bevestigen</button></div></div>';
   }
 
+  // geen automatisch bericht aan de ouder: een mens kiest
+  function gezinstaak(m, k, kop) {
+    return '<div class="betaal-waarschuwing">' + kop + '<p class="stil">De melding is gegrond' + (m.weggehaald ? ' en het verhaal is weggehaald' : '') + '. De ouder weet nog van niets.</p>' +
+      m.waarom.map(w => '<p class="stil">' + esc(w) + '</p>').join('') + '<p class="stil">Eerste besluit: ' + esc(m.eersteReden) + '</p>' + REDEN(k) +
+      '<div class="taakrij"><button class="knop" type="button" data-mod="' + k + '" data-besluit="geenbericht">Geen bericht</button>' +
+      '<button class="knop stil" type="button" data-mod="' + k + '" data-besluit="bericht">Ouder bericht sturen</button></div></div>';
+  }
+
   function regel(m, keuzes) {
     const k = esc(m.soort) + '|' + esc(m.id);
     const kop = '<strong>' + (m.bezwaar ? 'Bezwaar · ' : '') + esc(m.naam || NAAM[m.soort] || m.soort) + '</strong> · ' + esc(m.codenaam || 'onbekend');
+    if (m.taak) return gezinstaak(m, k, kop);
     if (m.voorstel) return voorstel(m, k, kop);
     if (m.bezwaar) {
+      const besluit = m.maatregel || m.soort === 'gezin';
       const tekst = (m.tekst ? '<p class="stil">' + esc(m.tekst) + '</p>' : '') + '<p class="stil">Eerste besluit: ' + esc(m.bezwaar.eersteReden) +
-        '</p><p class="stil">' + (m.maatregel ? 'Het lid' : 'De maker') + ' is het er niet mee eens: ' + esc(m.bezwaar.tekst) + '</p>';
+        '</p><p class="stil">' + (m.soort === 'gezin' ? 'De ouder' : m.maatregel ? 'Het lid' : 'De maker') + ' is het er niet mee eens: ' + esc(m.bezwaar.tekst) + '</p>';
       if (m.nietVoorU) return '<div class="betaal-waarschuwing">' + kop + tekst + '<p class="stil">U nam het eerste besluit. Een andere medewerker bekijkt dit bezwaar.</p></div>';
       return '<div class="betaal-waarschuwing">' + kop + tekst + REDEN(k) + '<div class="taakrij">' +
-        '<button class="knop" type="button" data-mod="' + k + '" data-besluit="terugzetten">' + (m.maatregel ? 'Intrekken' : 'Terugzetten') + '</button>' +
-        '<button class="knop stil" type="button" data-mod="' + k + '" data-besluit="weghalen">' + (m.maatregel ? 'Blijft staan' : 'Blijft weg') + '</button></div></div>';
+        '<button class="knop" type="button" data-mod="' + k + '" data-besluit="terugzetten">' + (besluit ? 'Intrekken' : 'Terugzetten') + '</button>' +
+        '<button class="knop stil" type="button" data-mod="' + k + '" data-besluit="weghalen">' + (besluit ? 'Blijft staan' : 'Blijft weg') + '</button></div></div>';
     }
     const knoppen = m.soort === 'persoon' || m.persoon
-      ? '<button class="knop" type="button" data-mod="' + k + '" data-besluit="afgehandeld">Afgehandeld</button>'
+      ? '<button class="knop" type="button" data-mod="' + k + '" data-besluit="afgehandeld">' + (m.gezin ? 'Niet gegrond' : 'Afgehandeld') + '</button>' +
+        (m.gezin ? '<button class="knop stil" type="button" data-mod="' + k + '" data-besluit="gegrond">Gegrond</button>' : '') +
+        (m.heeftVerhaal ? '<button class="knop stil" type="button" data-mod="' + k + '" data-besluit="weghalen">Gegrond, verhaal weghalen</button>' : '')
       : '<button class="knop" type="button" data-mod="' + k + '" data-besluit="terugzetten">' + (m.verborgen ? 'Terugzetten' : 'Laten staan') + '</button>' +
         (m.weg ? '' : '<button class="knop stil" type="button" data-mod="' + k + '" data-besluit="weghalen">Weghalen</button>');
     return '<div class="betaal-waarschuwing">' + kop + ' · ' + esc(String(m.melders)) + (m.melders === 1 ? ' melding' : ' meldingen') +
@@ -80,9 +94,11 @@ window.RTGModeratie = function (o) {
         const maat = el.querySelector('select[data-modmaat="' + b.dataset.mod + '"]'), [wat, dagen] = (maat ? maat.value : '').split('|');
         b.disabled = true;
         try {
-          await api('moderatie/beslis', Object.assign({ soort, id, besluit: b.dataset.besluit, reden: veld ? veld.value : '' },
+          const vink = el.querySelector('input[data-modbetrokken="' + b.dataset.mod + '"]');
+          const r = await api('moderatie/beslis', Object.assign({ soort, id, besluit: b.dataset.besluit, reden: veld ? veld.value : '', betrokken: !!(vink && vink.checked) },
             wat ? { maatregel: { soort: wat, dagen: Number(dagen) || undefined } } : {}));
-          meld('Vastgelegd op uw naam' + ((soort === 'persoon' || soort === 'vonk') && !wat ? '; de melder krijgt bericht.' : '; wie het aangaat krijgt bericht.'));
+          if (soort === 'gezin' || r.ouder) meld('Vastgelegd op uw naam' + (r.ouder === 'verteld' || b.dataset.besluit === 'bericht' ? '; de ouder krijgt bericht.' : r.ouder ? '. De ouder krijgt geen bericht; de taak staat in deze lijst.' : '. De ouder krijgt geen bericht.'));
+          else meld('Vastgelegd op uw naam' + ((soort === 'persoon' || soort === 'vonk') && !wat ? '; de melder krijgt bericht.' : '; wie het aangaat krijgt bericht.'));
           laad(el);
         } catch (e) { b.disabled = false; meld(e.message); }
       }));

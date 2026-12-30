@@ -48,7 +48,7 @@ module.exports = ({ db, save, notify, opzeggen, pasVan, audit = () => {} }) => {
     if (!S1) return { status: 400, error: 'Kies een geldige maatregel.' };
     if (besluit === 'terugzetten') return { status: 400, error: 'Blijft het staan, dan is de melding niet gegrond en past er geen maatregel bij.' };
     if (!lid || !LID.test(String(lid.key || ''))) return { status: 409, error: String((lid || {}).key || '').startsWith('rtf:')
-      ? 'Dit is een profiel uit een gezin; een maatregel kan hier niet. Haal zo nodig de inhoud weg en neem contact op met de ouder.'
+      ? 'Dit is een profiel uit een gezin; een maatregel kan hier niet. Kies "Gegrond"; dan hoort de ouder het.'
       : 'Een maatregel kan alleen bij een lid met een eigen account.' };
     if (lid.key === door) return { status: 403, error: 'Dit gaat over u zelf. Een andere medewerker beslist.' };
     const dagen = Number(wens.dagen);

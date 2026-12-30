@@ -35,7 +35,13 @@
         if (!er()) return;
         blok.textContent = '';
         var terug = b.uitkomst && b.uitkomst.teruggezet;
-        if (b.maatregel) maatregel(b, terug);
+        if (b.gezin) { // een melding over een kind; de ouder leest mee (server/kern/moderatie-gezin.js)
+          blok.appendChild(el('h3', null, terug ? 'Dit besluit is ingetrokken' : b.naam));
+          if (!terug) blok.appendChild(el('p', null, b.gezin.weggehaald ? 'Een medewerker haalde een verhaal van uw kind weg.' : 'De melding klopte. Er is niets weggehaald.'));
+          blok.appendChild(el('p', null, 'Hulp nodig? Vraag het hieronder aan een medewerker, of kijk in de Hulpwijzer.'));
+          var hulp = el('a', null, 'Hulpwijzer openen'); hulp.href = '/apps/foundation/hulpwijzer.html'; blok.appendChild(hulp);
+        }
+        else if (b.maatregel) maatregel(b, terug);
         else {
           blok.appendChild(el('h3', null, terug ? 'Dit staat er weer' : 'Dit is weggehaald'));
           blok.appendChild(el('p', null, b.naam + ': ' + b.tekst));

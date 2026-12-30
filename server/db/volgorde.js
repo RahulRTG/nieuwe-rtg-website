@@ -124,7 +124,7 @@ const RONDE = Symbol.for('rtg.ronde');     // ./herkans.js zet hem op het verzoe
 function rondeIngehaald(ctx, wijzigingen, voorStap = false) {
   if (!ctx || !ctx.req || ctx.req[RONDE] !== ctx) return false;
   const k = kwam.get(ctx.req), nu = wijzigingen || context.onbevestigdeWijzigingen(ctx);
-  const later = geraakt({ req: ctx.req, ctx }, nu), ligtVast = ctx.gezet || ctx.stappen || ctx.eerdereStappen || ctx.achter;
+  const later = geraakt({ req: ctx.req, ctx }, nu), ligtVast = ctx.stappen || ctx.eerdereStappen || ctx.achter;
   if (later.includes(ACCOUNTS) || (later.length && (!k.vorige || (voorStap && !k.naast)))) return true;
   return !!k && !!k.vorige && nu.some(w => (!ligtVast || later.includes(w.sleutel)) && ronde.verdringt(k.vorige, w));
 }

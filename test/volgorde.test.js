@@ -400,6 +400,26 @@ test('wat bewaard is om te vergelijken heeft een grens, en een lijst waar alleen
   assert.equal(bezet(), begin, 'twee keer weggooien telt een keer');
 });
 
+test('een ronde vervangt de vorige, een weg verzoek bewaart niets meer, en zonder plek komt er geen nieuwe ronde', () => {
+  const { bezet, bewaar, laatGaan, MAX_TEKENS } = vorigeronde, begin = bezet(), res = new EventEmitter();
+  const req = { headers: {}, method: 'POST' };
+  volgorde.komtAan(req, res);
+  assert.equal(volgorde.wijkt({ req, ctx: nepCtx() }, {}), false);
+  const een = bezet() - begin;
+  assert.ok(een > 0);
+  volgorde.wijkt({ req, ctx: nepCtx() }, {});
+  assert.equal(bezet() - begin, een, 'de oude ronde maakt plek voor de nieuwe');
+  const vol = bewaar([{ sleutel: 'groot', basisJson: 'x'.repeat(MAX_TEKENS - bezet()), waardeJson: null }]);
+  const ander = { headers: {}, method: 'POST' };
+  volgorde.komtAan(ander, new EventEmitter());
+  assert.equal(volgorde.wijkt({ req: ander, ctx: nepCtx() }, {}), true, 'er is geen plek om te vergelijken: dan is het nee');
+  laatGaan(vol);
+  res.emit('close');
+  assert.equal(bezet(), begin);
+  volgorde.wijkt({ req, ctx: nepCtx() }, {});
+  assert.equal(bezet(), begin, 'na het antwoord blijft er niets meer hangen');
+});
+
 test('elke collectie wordt met zichzelf vergeleken; een die er de vorige keer niet bij was, las wat er nu staat', () => {
   const oud = kwam('lid-c');
   volgorde.legdeVast({ req: kwam('lid-c') }, in_('schrift', 'kaft'));

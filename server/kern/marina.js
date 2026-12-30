@@ -41,12 +41,8 @@ module.exports = ({ db, save, crypto, schoon }) => {
       ]
     };
   }
-  const M = () => eigen.bak('marina');
-  function havenVan(code) {
-    const m = M();
-    if (!m[code]) { m[code] = demoHaven(); save(); }
-    return m[code];
-  }
+  const { zaakVan: havenVan, inrichting } = require('./inrichting').maakInrichting({
+    db, save, crypto, schoon, cap: 'marina', kaart: () => eigen.bak('marina'), voorbeeld: demoHaven });
   const cap = (lijst, max) => { if (lijst.length > max) lijst.length = max; };
 
   function overzicht(code) {
@@ -74,23 +70,26 @@ module.exports = ({ db, save, crypto, schoon }) => {
     const naam = schoon(b.naam, 60), eigenaar = schoon(b.eigenaar, 60);
     const lengte = Math.round(Number(b.lengte) * 10) / 10;
     const nachten = Math.max(1, Math.round(Number(b.nachten) || 1));
+    const vast = b.vast === true;   // een vaste ligger heeft geen vertrekdatum en betaalt niet per nacht
     if (!naam || !eigenaar) return { status: 400, error: 'De naam van de boot en de eigenaar horen erbij.' };
     if (!(lengte > 0 && lengte <= 60)) return { status: 400, error: 'Hoe lang is de boot (in meters)?' };
     const vrij = h.ligplaatsen.filter(p => !p.boot && p.lengteMax >= lengte)
       .sort((a, x) => a.lengteMax - x.lengteMax)[0];
     if (!vrij) return { status: 409, error: 'Geen vrije ligplaats voor ' + lengte + ' meter; de haven ligt vol.' };
     const tot = new Date(Date.now() + nachten * 86400000).toISOString().slice(0, 10);
-    vrij.boot = { naam, lengte, eigenaar, tot };
+    vrij.boot = { naam, lengte, eigenaar, tot: vast ? null : tot };
+    vrij.vast = vast;
     save();
+    if (vast) return { ok: true, ligplaats: vrij, prijs: null, nachten: null };
     return { ok: true, ligplaats: vrij, prijs: Math.round(nachten * vrij.dagprijs * 100) / 100, nachten };
   }
-  function vertrek(code, plaatsId) {
+  function vertrek(code, plaatsId, opzeggen) {
     const h = havenVan(code);
     const p = h.ligplaatsen.find(x => x.id === String(plaatsId || ''));
     if (!p) return { status: 404, error: 'Deze ligplaats bestaat niet.' };
     if (!p.boot) return { status: 409, error: p.id + ' ligt al leeg.' };
-    if (p.vast) return { status: 409, error: p.id + ' is een vaste ligger; die meldt zich bij de havenmeester.' };
-    p.boot = null; save();
+    if (p.vast && !opzeggen) return { status: 409, error: p.id + ' is een vaste ligger; die meldt zich bij de havenmeester.' };
+    p.boot = null; p.vast = false; save();
     return { ok: true, ligplaats: p };
   }
 
@@ -156,6 +155,6 @@ module.exports = ({ db, save, crypto, schoon }) => {
     save(); return { ok: true, aanvraag: c };
   }
 
-  return { marina: { overzicht, passantMeld, vertrek, brandstofVraag, brandstofKlaar,
+  return { marina: { inrichting, overzicht, passantMeld, vertrek, brandstofVraag, brandstofKlaar,
     serviceVraag, serviceStatus, conciergeVraag, conciergeStatus } };
 };

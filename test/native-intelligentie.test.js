@@ -9,6 +9,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { ONGEMETEN } = require('./lib/ongemetenpad'); // de proef kwam hier niet bij
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -68,7 +69,7 @@ test('3. de effectbon controleert invarianten werkelijk na de handeling', () => 
 test('4. de Plan Twin is tijdelijk, geisoleerd, eerlijk over onbekenden en wijzigt zijn invoer niet', () => {
   const plan = compileer({ doel: 'weeg twee stappen', stappen: [
     { id: 'geld', capability: '/api/bank/sepa' },
-    { id: 'agenda', capability: '/api/agenda/bewaar', afhankelijkVan: ['geld'] }
+    { id: 'agenda', capability: ONGEMETEN, afhankelijkVan: ['geld'] }
   ] }, 'member');
   const voor = JSON.stringify(plan);
   const twin = plantweeling.bouw(plan);

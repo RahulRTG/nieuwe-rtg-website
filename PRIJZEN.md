@@ -231,7 +231,8 @@ invariant `lid + RTG === bruto === zaak` (`kern/commercie/subsidie.js`), en
 bedrag terwijl er twee kortingen af waren. `test/commercie.test.js` 5–9, vijf
 mutaties, vijf raak. En sinds de commerciële ronde (`kern/commercie/ronde.js`)
 wordt die verplichting ook opgepakt: RTG boekt het bedrag naar de zaak, en een
-opbouw die onderweg is aangepast wordt afgekeurd in plaats van uitbetaald. Wat er
+opbouw die onderweg is aangepast wordt afgekeurd in plaats van uitbetaald. Legde
+RTG het voordeel bij het afrekenen al bij, dan boekt de ronde niet nog eens. Wat er
 was:*
 
 De belofte is *"RTG legt bij, dus de zaak houdt het volle bedrag"*
@@ -343,8 +344,15 @@ zijn. Een Lifestyle-lid buiten Nederland krijgt nu 21% Nederlandse btw.
 zaak erkent of betwist, het kantoor komt erbij als het vastloopt. Het bedrag ligt
 vast op het moment van melden — wie het bij het rechtzetten mag meegeven, kan een
 verschil van 3 euro voor 999 euro rechtzetten. Er wordt niets automatisch
-beoordeeld en niets automatisch overgemaakt; dat is een besluit, geen omissie.
-Wat er was:*
+beoordeeld en niets automatisch overgemaakt; dat is een besluit, geen omissie.*
+
+*Sinds 29 december 2026 is er ook een scherm voor: het lid meldt onder Ter
+plaatse vanaf zijn eigen betaalde bestelling (de betaalde prijs komt van de bon),
+de zaak reageert bij Facturen, en het kantoor beslist in de backoffice. Die keten
+is van scherm tot saldo gelopen in `test/prijsgarantie.e2e.js`, en dat legde twee
+fouten bloot: de melding droeg de sessiesleutel in plaats van de codenaam, en de
+ronde boekte uit een rekening die nergens werd gevuld. Het verschil komt nu uit de
+RTG-kas (`extern:treasury`), net als het ledenvoordeel. Wat er was:*
 
 Het plafond is echt gebouwd: de ledenprijs wordt server-side afgekapt op de
 publieke prijs, zowel bij het opslaan van de menukaart als bij het bestellen

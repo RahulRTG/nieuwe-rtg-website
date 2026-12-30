@@ -1,17 +1,17 @@
 {
   "uitleg": "Gemeten met scripts/objectmodel.js; de vraag en de methode staan in de kop van dat bestand en in DEVELOPERCLOUD.md par. 2. Een gedeelde NAAM is geen gedeelde BETEKENIS: dit wijst kandidaten aan, een mens beslist.",
-  "vastgelegd": "2026-12-29",
+  "vastgelegd": "2026-12-30",
   "gemeten": {
-    "bestanden": 3759,
-    "vormen": 2382,
-    "velden": 3151,
-    "modules": 1275,
-    "domeinen": 393,
+    "bestanden": 3830,
+    "vormen": 2400,
+    "velden": 3161,
+    "modules": 1284,
+    "domeinen": 392,
     "envelopDrempel": 24,
-    "envelop": 36,
-    "veldenDomeineigen": 2086,
-    "veldenGedeeldVanafVier": 351,
-    "gelijkendeVormparen": 97
+    "envelop": 35,
+    "veldenDomeineigen": 2090,
+    "veldenGedeeldVanafVier": 354,
+    "gelijkendeVormparen": 89
   },
   "envelop": [
     "aantal",
@@ -47,11 +47,22 @@
     "uitleg",
     "van",
     "verplicht",
-    "versie",
     "wat",
     "wie"
   ],
   "gedeeld": [
+    {
+      "veld": "versie",
+      "domeinen": 23,
+      "waar": [
+        "bedrijf",
+        "kern/appstore",
+        "kern/bedrijfsmaat",
+        "kern/command",
+        "kern/creator-groei",
+        "kern/envelop"
+      ]
+    },
     {
       "veld": "categorie",
       "domeinen": 21,
@@ -209,15 +220,15 @@
       ]
     },
     {
-      "veld": "icon",
+      "veld": "vraag",
       "domeinen": 17,
       "waar": [
-        "kern/appbieb",
-        "kern/architect",
-        "kern/assets",
-        "kern/atelier",
-        "kern/beroepenbieb",
-        "kern/boerderij"
+        "kern/aanmeldingen",
+        "kern/beraad",
+        "kern/command",
+        "kern/commerce",
+        "kern/leren",
+        "kern/livinglab"
       ]
     },
     {
@@ -269,15 +280,15 @@
       ]
     },
     {
-      "veld": "vraag",
+      "veld": "aan",
       "domeinen": 16,
       "waar": [
-        "kern/aanmeldingen",
-        "kern/beraad",
+        "kern/afdelingen",
         "kern/command",
-        "kern/commerce",
-        "kern/leren",
-        "kern/livinglab"
+        "kern/geldbeleid",
+        "kern/klok",
+        "kern/lidboard",
+        "kern/luchthaven"
       ]
     },
     {
@@ -290,6 +301,18 @@
         "kern/assets",
         "kern/boerderij",
         "kern/bureau"
+      ]
+    },
+    {
+      "veld": "icon",
+      "domeinen": 16,
+      "waar": [
+        "kern/appbieb",
+        "kern/architect",
+        "kern/assets",
+        "kern/atelier",
+        "kern/boerderij",
+        "kern/care"
       ]
     },
     {
@@ -314,18 +337,6 @@
         "kern/concern",
         "kern/festival",
         "kern/horeca"
-      ]
-    },
-    {
-      "veld": "aan",
-      "domeinen": 15,
-      "waar": [
-        "kern/afdelingen",
-        "kern/command",
-        "kern/geldbeleid",
-        "kern/klok",
-        "kern/lidboard",
-        "kern/luchthaven"
       ]
     },
     {
@@ -362,6 +373,18 @@
         "kern/command",
         "kern/commercie",
         "kern/concern"
+      ]
+    },
+    {
+      "veld": "opties",
+      "domeinen": 15,
+      "waar": [
+        "kern/autoverkoop",
+        "kern/commerce",
+        "kern/concern",
+        "kern/eten",
+        "kern/gast",
+        "kern/horeca"
       ]
     },
     {
@@ -485,18 +508,6 @@
       ]
     },
     {
-      "veld": "opties",
-      "domeinen": 14,
-      "waar": [
-        "kern/autoverkoop",
-        "kern/commerce",
-        "kern/concern",
-        "kern/eten",
-        "kern/gast",
-        "kern/horeca"
-      ]
-    },
-    {
       "veld": "bestemming",
       "domeinen": 14,
       "waar": [
@@ -518,18 +529,6 @@
         "kern/cadeaukaart",
         "kern/carriereledger",
         "kern/connect"
-      ]
-    },
-    {
-      "veld": "version",
-      "domeinen": 14,
-      "waar": [
-        "bedrijf",
-        "kern/bestanden-drop-sluiten",
-        "kern/bewijsvlak",
-        "kern/connection-communication-media",
-        "kern/connection-profile-media",
-        "kern/document-contracten"
       ]
     }
   ],

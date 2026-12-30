@@ -1,38 +1,37 @@
-/* De naamdelen van de Rijks-Bibliotheek (kern/rijksbieb.js): de twaalf
-   afdelingen met hun twintig taken, en de merk- en editienamen. Apart gehouden
-   zodat de motor klein blijft; pure data, geen logica. */
+/* De Rijks-Bibliotheek (kern/rijksbieb.js): wat een rijksambtenaar in RTG echt
+   kan doen, per afdeling, met de plek waar het staat. Een regel hoort hier pas
+   als het onderdeel bestaat; test/rijksles.test.js opent elke plek na.
+   Rij: [id, naam, uitleg, scherm, onderdeel op dat scherm]. */
+
+const LOKET = '/apps/rijksloket.html', BELASTING = '/apps/belastingkantoor.html',
+  RECHTBANK = '/apps/rechtbank.html', PDA = '/apps/overheidspda.html';
 
 const AFDELINGEN = [
-  { id: 'belastingdienst', label: 'Belastingdienst', icon: 'rekening',
-    taken: ['Aangiftecontrole', 'Aanslagbeheer', 'Btw-analyse', 'Invordering', 'Kwijtschelding', 'Bezwaardossier', 'Fraudesignalen', 'Steekproef', 'Rentetool', 'Loonheffing', 'Vooroverleg', 'Boekenonderzoek', 'Fiscale kennis', 'Brievenmaker', 'Termijnbewaking', 'Belscript', 'Wetswijzer', 'Jurisprudentie', 'Dossierscan', 'Teamrapportage'] },
-  { id: 'toeslagen', label: 'Dienst Toeslagen', icon: 'rechterhand',
-    taken: ['Toeslagcheck', 'Inkomenstoets', 'Herberekening', 'Terugvordering', 'Betaalschema', 'Bezwaardossier', 'Signaalbeheer', 'Huurtoets', 'Zorgtoets', 'Kindregeling', 'Brievenmaker', 'Belscript', 'Termijnbewaking', 'Dossierscan', 'Wetswijzer', 'Hardheidstoets', 'Herstelpad', 'Kwaliteitscheck', 'Teamrapportage', 'Ketenoverleg'] },
-  { id: 'rdw', label: 'RDW', icon: 'auto',
-    taken: ['Kentekenregister', 'Keuringsagenda', 'APK-controle', 'Rijbewijsbeheer', 'Vlootbeheer', 'Tenaamstelling', 'Schorsing', 'Importkeuring', 'Typegoedkeuring', 'Tellerstand', 'Voertuigscan', 'Handhaving', 'Brievenmaker', 'Belscript', 'Wetswijzer', 'Dossierscan', 'Termijnbewaking', 'Steekproef', 'Kwaliteitscheck', 'Teamrapportage'] },
-  { id: 'kvk', label: 'KVK & Handelsregister', icon: 'gebouw',
-    taken: ['Inschrijving', 'Uittrekselbeheer', 'Rechtsvormwissel', 'Functionarissen', 'Deponering', 'Adrescontrole', 'Fraudesignalen', 'Uitschrijving', 'Naamtoets', 'SBI-codering', 'Brievenmaker', 'Belscript', 'Wetswijzer', 'Dossierscan', 'Termijnbewaking', 'Steekproef', 'Ketenoverleg', 'Kwaliteitscheck', 'Teamrapportage', 'Registeranalyse'] },
-  { id: 'sociaal', label: 'UWV & SVB', icon: 'schild',
-    taken: ['Uitkeringstoets', 'WW-dossier', 'Bijstandsdossier', 'AOW-beheer', 'Kinderbijslag', 'Re-integratie', 'Werkcoach', 'Betaalschema', 'Terugvordering', 'Bezwaardossier', 'Signaalbeheer', 'Brievenmaker', 'Belscript', 'Wetswijzer', 'Dossierscan', 'Termijnbewaking', 'Hardheidstoets', 'Kwaliteitscheck', 'Teamrapportage', 'Ketenoverleg'] },
-  { id: 'provincie', label: 'Provincie', icon: 'oogst',
-    taken: ['Subsidieloket', 'Subsidietoets', 'Natuurbeheer', 'Wegenbeheer', 'Vergunningen', 'Omgevingstoets', 'Kaartenmaker', 'Gebiedsanalyse', 'Erfgoedbeheer', 'Faunabeheer', 'Brievenmaker', 'Belscript', 'Wetswijzer', 'Dossierscan', 'Termijnbewaking', 'Steekproef', 'Ketenoverleg', 'Kwaliteitscheck', 'Teamrapportage', 'Begrotingstool'] },
-  { id: 'waterschap', label: 'Waterschap', icon: 'balans',
-    taken: ['Peilbeheer', 'Dijkinspectie', 'Waterkwaliteit', 'Meldingenbeheer', 'Heffingenbeheer', 'Zuiveringsbeheer', 'Gemalenbeheer', 'Calamiteitenplan', 'Kaartenmaker', 'Gebiedsanalyse', 'Brievenmaker', 'Belscript', 'Wetswijzer', 'Dossierscan', 'Termijnbewaking', 'Steekproef', 'Ketenoverleg', 'Kwaliteitscheck', 'Teamrapportage', 'Neerslagmonitor'] },
-  { id: 'rechtspraak', label: 'De Rechtspraak', icon: 'juridisch',
-    taken: ['Zaaksbeheer', 'Zittingsrol', 'Uitspraakregister', 'Beroepdossier', 'Griffierechten', 'Oproepingen', 'Procesbewaking', 'Jurisprudentie', 'Anonimisering', 'Publicatie', 'Brievenmaker', 'Belscript', 'Wetswijzer', 'Dossierscan', 'Termijnbewaking', 'Steekproef', 'Ketenoverleg', 'Kwaliteitscheck', 'Teamrapportage', 'Zaalplanning'] },
-  { id: 'gemeenten', label: 'Gemeenten', icon: 'gebouw',
-    taken: ['Burgerzaken', 'Vergunningen', 'Meldingenbeheer', 'Buitendienst', 'WOZ-beheer', 'Parkeerbeheer', 'Evenementen', 'Welzijnsloket', 'Wijkbeheer', 'Raadsstukken', 'Brievenmaker', 'Belscript', 'Wetswijzer', 'Dossierscan', 'Termijnbewaking', 'Steekproef', 'Ketenoverleg', 'Kwaliteitscheck', 'Teamrapportage', 'Begrotingstool'] },
-  { id: 'bestuur', label: 'Bestuur & Berichtenbox', icon: 'berichten',
-    taken: ['Berichtenbox', 'Bekendmakingen', 'Referendumbeheer', 'Bezwaarloket', 'Regiepaneel', 'Machtigingen', 'Wetgevingsagenda', 'Consultaties', 'Archivering', 'Openbaarmaking', 'Brievenmaker', 'Belscript', 'Wetswijzer', 'Dossierscan', 'Termijnbewaking', 'Steekproef', 'Ketenoverleg', 'Kwaliteitscheck', 'Teamrapportage', 'Persberichten'] },
-  { id: 'facilitair', label: 'Rijkskantoren & Facilitair', icon: 'sleutel',
-    taken: ['Receptiebeheer', 'Bezoekersregistratie', 'Toegangspassen', 'Zaalreservering', 'Schoonmaakronde', 'Onderhoudsbeheer', 'Postkamer', 'Bodeplanning', 'Cateringbeheer', 'Veiligheidsronde', 'BHV-planner', 'Inkooporders', 'Voorraadbeheer', 'Energiemonitor', 'Werkplekboeking', 'Storingsmeldingen', 'Sleutelbeheer', 'Kwaliteitscheck', 'Teamrapportage', 'Duurzaamheidsmonitor'] },
-  { id: 'ict', label: 'Digitale Overheid & ICT', icon: 'paneel',
-    taken: ['Identiteitsbeheer', 'Toegangsbeheer', 'Loggingmonitor', 'Datakoppelingen', 'API-beheer', 'Privacytoets', 'Beveiligingsscan', 'Incidentbeheer', 'Wijzigingsbeheer', 'Releasekalender', 'Servicedesk', 'Kennisbank', 'Monitoringsbord', 'Backupbeheer', 'Continuiteitsplan', 'Leveranciersbeheer', 'Licentiebeheer', 'Kwaliteitscheck', 'Teamrapportage', 'Architectuurkaart'] }
+  { id: 'belastingdienst', label: 'Belastingdienst', icon: 'rekening', werk: [
+    ['signalen', 'Signalen', 'Zie wat aandacht vraagt voordat u een dossier opent.', BELASTING, 'sig'],
+    ['aanslagen', 'Aanslagen', 'Stuur een herinnering, spreek een regeling af of draag een aanslag voor kwijtschelding voor.', BELASTING, 'aan'],
+    ['btwbeeld', 'Btw-beeld', 'Bekijk de btw van het jaar, geteld uit het factuurregister.', BELASTING, 'btw'],
+    ['aansluiting', 'Btw-aansluiting', 'Leg per zaak de aangifte naast de facturen en zie waar ze verschillen.', BELASTING, 'aansl'],
+    ['naheffingen', 'Naheffingen', 'Maak een naheffing op; een collega stelt hem vast en u handelt het bezwaar af.', BELASTING, 'nh']] },
+  { id: 'toeslagen', label: 'Dienst Toeslagen', icon: 'rechterhand', werk: [
+    ['toeslagen', 'Toeslagaanvragen', 'Beoordeel open aanvragen en ken ze toe of wijs ze af.', LOKET, 'tos']] },
+  { id: 'sociaal', label: 'UWV & SVB', icon: 'schild', werk: [
+    ['uitkeringen', 'Uitkeringsaanvragen', 'Neem een aanvraag in behandeling en leg het besluit vast.', LOKET, 'uit']] },
+  { id: 'kvk', label: 'KVK & Handelsregister', icon: 'gebouw', werk: [
+    ['handelsregister', 'Handelsregister', 'Bekijk de inschrijvingen met rechtsvorm, SBI-code en vestiging.', LOKET, 'kvk']] },
+  { id: 'waterschap', label: 'Waterschap', icon: 'balans', werk: [
+    ['watermeldingen', 'Watermeldingen', 'Zet een melding op de juiste stand en stuur de melder een update.', LOKET, 'wm']] },
+  { id: 'rechtspraak', label: 'De Rechtspraak', icon: 'juridisch', werk: [
+    ['zittingsrol', 'Zittingsrol', 'Bekijk de zittingen van een dag en controleer de rol.', RECHTBANK, 'rol'],
+    ['zaken', 'Zaken', 'Breng een zaak aan, plan een zitting en leg de uitspraak van de rechter vast.', RECHTBANK, 'zaken'],
+    ['beroepen', 'Beroepen', 'Breng een ongegrond verklaard bezwaar als beroep aan.', RECHTBANK, 'beroep']] },
+  { id: 'bestuur', label: 'Bestuur', icon: 'berichten', werk: [
+    ['subsidies', 'Subsidieaanvragen', 'Beoordeel een project en ken het gevraagde of een ander bedrag toe.', LOKET, 'sub'],
+    ['bezwaren', 'Bezwaren', 'Verklaar een bezwaar gegrond of ongegrond.', LOKET, 'bez'],
+    ['bekendmakingen', 'Bekendmakingen', 'Plaats een bekendmaking voor inwoners.', LOKET, 'bek'],
+    ['stemming', 'Stemming', 'Bekijk de stand en open of sluit de stemming.', LOKET, 'stem']] },
+  { id: 'facilitair', label: 'Rijkskantoren & Facilitair', icon: 'sleutel', werk: [
+    ['pda', 'Werk op locatie', 'Bezoekers, rondes, incidenten, taken en zalen klaarzetten, per locatie en rol.', PDA, '']] }
 ];
 
-const MERKEN = ['Rijksatlas', 'Staten', 'Loket', 'Dossier', 'Archief', 'Zegel', 'Griffie', 'Kroon', 'Balie', 'Register',
-  'Mandaat', 'Decreet', 'Paraaf', 'Stempel', 'Kadaster', 'Kompas', 'Peiler', 'Wachter', 'Bode', 'Pijler',
-  'Vizier', 'Anker', 'Baken', 'Schakel', 'Fundament'];
-const EDITIES = ['Pro', 'Compleet', 'Premium', 'Expert', 'Kantoor', 'Veld', 'Compact', 'Analyse', 'Keten', 'Audit',
-  'Signature', 'Studio', 'Meester', 'Grand', 'Atlas', 'Nova', 'Editie X', 'Balie', 'Mobiel', 'Suite'];
-
-module.exports = { AFDELINGEN, MERKEN, EDITIES };
+module.exports = { AFDELINGEN };

@@ -32,7 +32,7 @@ module.exports = (ctx) => {
     return r;
   }));
   app.post('/api/office/weefsel/stem', officeAuth, (req, res) => veilig(res, () => {
-    const r = w.weefselStem({ besluitId: req.body.besluitId, fractie: req.body.fractie, voor: req.body.voor === true, wie: naam(req) });
+    const r = w.weefselStem({ besluitId: req.body.besluitId, fractie: req.body.fractie, zetels: req.body.zetels, voor: req.body.voor === true, wie: naam(req) });
     if (r.ok) afdelingen.audit(naam(req), 'Stem bij ' + r.besluit.ref + ': ' + req.body.fractie + ' ' + (req.body.voor === true ? 'VOOR' : 'TEGEN'));
     return r;
   }));

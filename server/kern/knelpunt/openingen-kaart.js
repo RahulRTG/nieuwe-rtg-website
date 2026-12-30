@@ -81,7 +81,7 @@ const KAART = {
   },
   opleiding: {
     stand: 'bron', ingang: '/api/rtf/beroepen',
-    wat: 'De Beroepen-Bibliotheek: 200 beroepen met een gratis leerpad per beroep.',
+    wat: 'De Beroepen-Bibliotheek: per beroep een gratis kennismakingsles uit het vak. Nog niet elk beroep heeft er een.',
     dektNiet: 'Dit is leerSTOF en geen inschrijving, en het levert geen diploma op. Een opleiding ' +
       'waar u zich op kunt aanmelden bestaat in dit huis niet; de opleidingenlijst in server/school/ ' +
       'is van de schooladministratie en niet van u.',

@@ -10,6 +10,7 @@
    belastingtool (zzpBerekening) in ./zzp. */
 
 const { FISCAAL_PEILJAAR, LANDEN, FIN_CAT, ZZP } = require('./landen');
+const { demoAan } = require('../demostand');
 const { zzpBerekening } = require('./zzp');
 // welke categorie en welk percentage bij deze zaak horen -- op EEN plek, want
 // de factuur van de klant vraagt het aan dezelfde routine; zie ./tarief.js
@@ -59,7 +60,8 @@ function maakFiscaal({ db, rondEuro, btwSplit, jaargangen }) {
     }
     const gcOpen = centen(kaarten.reduce((x, g) => x + g.saldo, 0));
     // personeelskosten uit de klokuren van deze maand
-    const uurloon = (s.settings && Number(s.settings.uurloon)) || 16;
+    // zonder opgegeven uurloon zijn er geen loonkosten te noemen: 16 is het voorbeeld van Magnaat Test
+    const uurloon = (s.settings && Number(s.settings.uurloon)) || (demoAan() ? 16 : null);
     const duurUur = e => ((e.out ? new Date(e.out) : new Date()) - new Date(e.in)) / 3600000;
     const uren = (db.data.klok[s.code] || []).filter(e => inMaand(e.in)).reduce((x, e) => x + duurUur(e), 0);
     const bruto = centen(uren * uurloon);

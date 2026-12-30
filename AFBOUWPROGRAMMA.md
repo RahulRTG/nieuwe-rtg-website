@@ -9,7 +9,57 @@
 branch `codex/rahul-universal-intelligence`. Naburige werkboom
 `codex/widgets-werkplekken` is niet gewijzigd of geïntegreerd. Meetomgeving:
 Node v24.18.0, macOS arm64. Op verzoek voortgezet in draft-PR #831;
-geen merge of productieactie.
+geen merge naar main of productieactie.
+
+### Integratie met actuele main — 30 december 2026
+
+De volledige lokale voorbereiding op 35f10bc7519842172d09cfa7342e6dae167703ba
+is geslaagd: VOORBEREID, ronde bcbf74f4-1d8e-47e9-9317-7e2190c3823e,
+achttien broncontroles en alle geselecteerde registertests. De eerder genoemde
+hostslotblokkade is voor die kandidaat opgeheven. Impact 1097 unit- en 19
+browserbestanden; CI_FULL_REQUIRED, geen releasekwalificatie. Log:
+.release/rahul-universal/voortgang-ready-herhaling.log.
+
+PR #831 had geen checks op de huidige kop en was CONFLICTING. Daarom wordt
+main 73f3a52c07e2925eea91f218c0077201563f9a19 in deze featurebranch
+geïntegreerd; geen merge naar main of productieactie. De 24 conflicten betroffen
+registers, gegenereerde documentatie en schermbewijs. De achttien gewijzigde
+mutatietoetsen uit onze branch en de 27 uit main overlappen niet; beide sets
+brongebonden bewijs blijven behouden. Canonieke generators herleiden de
+registers opnieuw uit de samengevoegde bron; normen blijven gelijk.
+
+DEKKING bevat 5847 historisch waargenomen routes. De 5846 aangeraakt-regels
+uit de main-projectie zijn samengevoegd met het bestaande echte routejournaal
+pr831-integratie-routes.log. De geïmporteerde main-projectie levert geen
+originele volledige suite of actuele bronkwalificatie: dit is expliciet een
+historische union, geen nieuwe volledige routedekkingsmeting. Snapshots en
+invoer staan onder .release/rahul-universal/dekking-*-voor-merge.json en
+main-73f3a52c-historische-waarnemingen.txt.
+
+Gerichte integratiereeks: eerst 163/164 groen. Main gebruikt een dynamisch
+ongemeten pad in de systeemwettenproef; de bestaande proefcontext liet alleen
+het oude agendapad toe. De toegestane-padenfixture gebruikt nu hetzelfde
+ongemeten pad, zodat effectonzekerheid wordt getoetst in plaats van een
+contextweigering. Daarna 164/164 groen, nul skips, inclusief payroll, crash-
+fixtures, service, conciërge, modelgrenzen, taakbeeld en persoonlijke realtime-
+isolatie. Main levert inmiddels het payrollpakket voor 2027; de eerder falende
+kalendergebonden test slaagt nu. Dit is functionele integratievalidatie, geen
+onafhankelijke fiscale beoordeling. Logs integratie-tests*.log.
+
+Het bestaande websitebeelden-script heeft één echt ledenappbeeld vernieuwd;
+twee ongewijzigde beelden zijn hergebruikt. Lokale wegwerpomgeving, gebundelde
+Playwright 1.62.1 en aanwezige Chromium 161 via expliciete runtimepaden; geen
+pakketwijziging. Eerste poging vond geen browser; tweede poging slaagde.
+Het nieuwe beeld is visueel bekeken. Log integratie-websitebeelden-runtime.log.
+
+CURE: de drie reeds verantwoorde open gevolgmetingen voor bureau/lus/zaak,
+bureau/lus/zaken en service/zaak blijven bovenop main zichtbaar: gevolg-onbekend
+68 naar 71; totale meetachterstand 759 naar 762. Historische groeiverantwoording
+behouden, geen nieuwe effectkwalificatie. De normcontrole wijst alleen vier
+registers uit de nog ongecommitte merge af. Eerst bron vastleggen, daarna
+canoniek opnieuw genereren vanaf de schone commit en volledig voorbereiden.
+De huidige integratie is dus nog niet gekwalificeerd; remote CI, performance,
+productieachtige configuratie en de resterende masterfasen blijven open.
 
 ### Persoonlijke voortgang blijft bij het eigen lid — vervolg op 169d016b6
 

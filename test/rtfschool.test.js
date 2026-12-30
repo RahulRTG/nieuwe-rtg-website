@@ -1,5 +1,4 @@
-/* De School-Bibliotheek (10.000 school-apps per leeftijdsgroep, altijd
-   gratis, met de leeftijdspoort) en Samen voor de gezinsapps (kindveilig:
+/* De School-Bibliotheek (de echte lessen van RTG, met de leeftijdspoort) en Samen voor de gezinsapps (kindveilig:
    alleen gezin en bevestigde vrienden). Draai los:
    node --test test/rtfschool.test.js */
 const test = require('node:test');
@@ -8,6 +7,8 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { startServer, stop } = require('./helper');
+const { DOELEN } = require('../server/kern/leerstof');
+const { maakSchoolBieb } = require('../server/kern/schoolbieb');
 
 let srv, base;
 function fnd(pad, body) {
@@ -37,39 +38,53 @@ test.before(async () => {
 });
 test.after(() => stop(srv && srv.child));
 
-test('1. de School-Bibliotheek telt 50.000 apps: 10.000 per leeftijdsgroep, altijd gratis', async () => {
+test('1. de School-Bibliotheek toont precies de lessen die er zijn, zonder verzonnen cijfers', async () => {
   const r = await api('/api/rtf/school', {}, A.ouder);
   assert.equal(r.status, 200);
-  assert.equal(r.body.totaal, 50000);
-  assert.equal(r.body.perGroep, 10000);
-  assert.equal(r.body.gratis, true);
-  assert.equal(r.body.groepen.length, 5, 'de ouder ziet alle vijf de niveaus, van kleuter tot universiteit');
-  const cat = await api('/api/rtf/school/catalogus', { niveau: 'tiener', pagina: 1 }, A.ouder);
-  for (const a of cat.body.items) {
-    assert.equal(a.prijsCenten, 0);
-    assert.match(a.uitleg, /Gezond leren/, 'de gezonde leerregel staat bij elke app');
+  assert.equal(r.body.totaal, Object.keys(DOELEN).length, 'elk leerdoel een keer, en niets erbij');
+  assert.equal(r.body.groepen.reduce((n, g) => n + g.aantal, 0), r.body.totaal);
+  assert.equal(r.body.oefenen, false, 'een ouder heeft geen leerpaspoort en krijgt dus geen oefenknop');
+  const gezien = new Set();
+  for (let pagina = 1, paginas = 1; pagina <= paginas; pagina++) {
+    const d = (await api('/api/rtf/school/catalogus', { per: 48, pagina }, A.ouder)).body;
+    paginas = d.paginas;
+    for (const l of d.items) {
+      assert.equal(l.uitleg, DOELEN[l.id].les, l.id + ' toont niet zijn eigen les');
+      for (const nep of ['sterren', 'winkelwaardeCenten', 'versie', 'prijsCenten']) assert.ok(!(nep in l), l.id + ' draagt een verzonnen ' + nep);
+      gezien.add(l.id);
+    }
   }
+  assert.equal(gezien.size, r.body.totaal, 'bladeren laat elke les zien');
 });
 
-test('2. de leeftijdspoort: een basisschoolkind ziet kleuter en basisschool, geen examentraining', async () => {
+test('2. de leeftijdspoort: een basisschoolkind ziet de basisschool en niets erboven', async () => {
   const o = await api('/api/rtf/school', {}, A.kind);
-  assert.deepEqual(o.body.groepen.map(g => g.id).sort(), ['kind', 'mini'], 'eigen groep en eronder');
-  const cat = await api('/api/rtf/school/catalogus', { per: 48, pagina: 7 }, A.kind);
-  for (const a of cat.body.items) assert.ok(['mini', 'kind'].includes(a.groep), a.naam + ' past bij het kind');
-  // een universiteits-app installeren wordt netjes geweigerd
-  const uni = (await api('/api/rtf/school/catalogus', { niveau: 'jong', pagina: 1 }, A.ouder)).body.items[0];
+  assert.deepEqual(o.body.groepen.map(g => g.id).sort(), ['kind', 'mini'], 'eigen niveau en eronder');
+  assert.equal(o.body.eigen, 'kind', 'het scherm opent op het eigen niveau');
+  const cat = await api('/api/rtf/school/catalogus', { per: 48, niveau: 'jong' }, A.kind);
+  assert.equal(cat.body.totaal, 0, 'een hoger niveau vragen geeft niets');
+  const uni = (await api('/api/rtf/school/catalogus', { niveau: 'jong' }, A.ouder)).body.items[0];
   assert.equal((await api('/api/rtf/school/installeer', { id: uni.id }, A.kind)).status, 403);
 });
 
-test('3. vak-filter en installeren: van tafels tot examentraining vwo', async () => {
-  const tafels = await api('/api/rtf/school/catalogus', { niveau: 'kind', vak: 'Tafels', pagina: 1 }, A.kind);
-  assert.equal(tafels.body.totaal, 500, 'elk vak telt 500 apps per niveau');
-  const r = await api('/api/rtf/school/installeer', { id: tafels.body.items[0].id }, A.kind);
-  assert.equal(r.body.aantal, 1);
-  const vwo = await api('/api/rtf/school/catalogus', { niveau: 'tiener', vak: 'Examentraining vwo' }, A.ouder);
-  assert.ok(vwo.body.totaal === 500 && /Examentraining vwo/.test(vwo.body.items[0].naam));
-  const mijn = await api('/api/rtf/school/mijn', {}, A.kind);
-  assert.equal(mijn.body.apps.length, 1);
+test('3. zoeken, bewaren en weer weghalen; de oude verzonnen nummers bestaan niet meer', async () => {
+  const d = (await api('/api/rtf/school/catalogus', { zoek: 'breuken' }, A.kind)).body;
+  assert.match(d.items[0].naam, /breuk/i, 'een treffer in de titel staat vooraan');
+  assert.ok((await api('/api/rtf/school/catalogus', { niveau: 'kind', vak: 'taal' }, A.kind)).body.items.every(l => l.vak === 'taal'));
+  const id = d.items[0].id;
+  assert.equal((await api('/api/rtf/school/installeer', { id }, A.kind)).body.aantal, 1);
+  assert.equal((await api('/api/rtf/school/installeer', { id }, A.kind)).body.aantal, 1, 'twee keer bewaren is een keer');
+  assert.deepEqual((await api('/api/rtf/school/mijn', {}, A.kind)).body.apps.map(l => l.id), [id]);
+  assert.equal((await api('/api/rtf/school/weg', { id }, A.kind)).body.aantal, 0);
+  assert.equal((await api('/api/rtf/school/weg', { id }, A.kind)).status, 404);
+  assert.equal((await api('/api/rtf/school/installeer', { id: 'sch-12' }, A.kind)).status, 404);
+
+  // wie vroeger iets verzonnens installeerde, ziet dat niet meer en kan gewoon verder
+  const db = { data: { schoolInstallaties: { oud: [12, 40001] } } };
+  const { schoolbieb } = maakSchoolBieb({ db, save() {} });
+  assert.deepEqual(schoolbieb.mijnApps('oud'), []);
+  assert.equal(schoolbieb.installeer('oud', 'kind', id).aantal, 1);
+  assert.deepEqual(schoolbieb.mijnApps('oud').map(l => l.id), [id]);
 });
 
 test('4. Samen voor de gezinsapps: het gezin doet mee, een vreemd gezin komt er niet in', async () => {

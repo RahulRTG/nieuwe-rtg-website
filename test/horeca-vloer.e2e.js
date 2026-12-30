@@ -231,6 +231,13 @@ test('het vloerscherm toont de verdeling en draagt een wijk over',
     }, redenSel, { wat: 'de teruggezette reden', ms: 10000 });
     assert.equal(await pM.inputValue(redenSel), 'ik sta zelf bij de pas',
       'een verversing tijdens het typen gooit de reden niet weg');
+    /* En wie midden in het typen zit, kan gewoon doortypen: de verversing
+       hieronder komt van de server en niet van een klik, zoals bij een collega. */
+    await pM.fill(redenSel, 'ik sta zelf');
+    await pM.evaluate((s) => { document.querySelector(s).dataset.rtgMerk = '1'; document.getElementById('vVerversNu').click(); }, redenSel);
+    await wachtTot(pM, (s) => { const el = document.querySelector(s); return !!el && !el.dataset.rtgMerk; }, redenSel, { wat: 'een hertekend veld tijdens het typen' });
+    await pM.keyboard.type(' bij de pas');
+    assert.equal(await pM.inputValue(redenSel), 'ik sta zelf bij de pas', 'de cursor blijft in het veld staan');
     await pM.click('[data-nee]');
     // een nee haalt het aanbod weg bij de gevraagde: we wachten tot het blok
     // LEEG is, want dat is de bewering -- op tekst wachten kan hier dus niet

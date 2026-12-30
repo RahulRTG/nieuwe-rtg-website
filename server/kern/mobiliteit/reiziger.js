@@ -7,12 +7,17 @@ module.exports = function maakReiziger({ ctx, schoon }) {
   /* Wat een reiziger te kiezen heeft, hier, nu. Dit antwoord bouwt de app uit
      de actuele modules op, zodat de keuzes nooit naast het register bestaan. */
   function mobAanbod(waar = {}) {
+    /* Hoeveel wagens hier echt mogen rijden. Zonder dit getal noemde het scherm
+       een soort vervoer beschikbaar zodra de module aanstond, ook zonder wagen. */
+    const wagens = ctx.opslag.lees('mobAssets').filter(a => ctx.assetInzetbaar(a, waar).inzetbaar
+      && (!waar.stad || !(a.gebieden || []).length || a.gebieden.includes(waar.stad)));
     const uit = [];
     for (const [cat, c] of Object.entries(ctx.CATEGORIEEN)) {
       const m = ctx.modAan(c.module, waar);
       if (!m.aan) continue;
       uit.push({ categorie: cat, naam: c.naam, laag: c.laag, boeking: c.boeking, module: c.module,
-        plaatsen: c.plaatsen, bagage: c.bagage, rolstoel: !!c.rolstoel });
+        plaatsen: c.plaatsen, bagage: c.bagage, rolstoel: !!c.rolstoel,
+        voertuigen: wagens.filter(a => a.categorie === cat).length });
     }
     /* Charter hoort bij elk voertuig dat op aanvraag te boeken is. Voor de
        overige ritsoorten bepaalt het centrale register de vereiste module. */

@@ -1,16 +1,17 @@
 /* RTG Payroll: het moderne loonkantoor van de RTG-kantoren. Omdat het
    platform de klok, het rooster en de contracten al kent, kan RTG de
    personeelsbetalingen van de zaken zelf draaien:
-   - de LOONRUN per zaak en periode: geklokte uren x uurloon, plus
-     vakantiegeld, min loonheffing; de werkgeverslasten komen uit de
-     fiscale landtabellen (kern/fiscaal). Elke medewerker krijgt een
-     loonstrook; de uitbetaling loopt via de RTG Pay-naad.
+   - de VOORBEELDRUN per zaak en periode, alleen in Magnaat Test: uren x een
+     vast voorbeeldloon, min 37% heffing. Een echte loonstrook komt uit
+     Payroll OS (kern/payroll/), dat met contracten en goedgekeurde regels
+     rekent. Hier ging een bedacht loon als "uitbetaald" naar de medewerker.
    - WIE WERKT WAAR: het kantoor ziet alle medewerkers over alle zaken,
      met een "past het"-signaal op de weekuren (overbelast/rustig/in balans).
    - de MATCHING (een soort Indeed): medewerkers die zichzelf "open voor
      werk" zetten, krijgen bedrijven en vacatures gesuggereerd die bij ze
      passen -- en elke vacature krijgt kandidaat-suggesties. Wie de
      schakelaar uit laat, is voor werkgevers onvindbaar (privacy eerst). */
+const { demoAan } = require('./demostand');
 module.exports = ({ db, save, crypto, accounts, LANDEN, klokVan, openVacatures, findSupplier }) => {
   const rond = n => Math.round(n * 100) / 100;
   const HEFFING = 0.37; // eenvoudige vlakke loonheffing voor de demo-lonen
@@ -30,6 +31,7 @@ module.exports = ({ db, save, crypto, accounts, LANDEN, klokVan, openVacatures, 
 
   /* De loonrun: een periode per zaak, elke medewerker een loonstrook. */
   function loonrun(code, periode, door) {
+    if (!demoAan()) return { status: 409, error: 'Deze voorbeeldrun werkt alleen in Magnaat Test. Draai de loonrun onder "Loonrun (OS)": die rekent met de contracten en de goedgekeurde regels.' };
     if (!/^\d{4}-\d{2}$/.test(String(periode || ''))) return { status: 400, error: 'Kies een periode als 2026-07.' };
     const s = findSupplier(code);
     if (!s) return { status: 404, error: 'Zaak niet gevonden.' };
@@ -51,13 +53,14 @@ module.exports = ({ db, save, crypto, accounts, LANDEN, klokVan, openVacatures, 
     const run = { id: 'pr' + crypto.randomBytes(3).toString('hex'), code, zaak: s.name, periode, land: land.naam,
       regels, totaalNetto: rond(regels.reduce((x, r) => x + r.netto, 0)),
       totaalKosten: rond(regels.reduce((x, r) => x + r.bruto + r.vakantiegeld + r.werkgeverslasten, 0)),
-      status: 'uitbetaald via RTG Pay', door: door || 'Payroll', at: new Date().toISOString() };
+      status: 'voorbeeld, niet uitbetaald', door: door || 'Payroll', at: new Date().toISOString() };
     lijst.unshift(run); if (lijst.length > 24) lijst.length = 24;
     save();
     return { ok: true, run };
   }
 
-  const runsVan = code => ((db.data.payrollRuns || {})[code] || []);
+  // oude voorbeeldruns zijn nooit iemands echte loon geweest
+  const runsVan = code => (demoAan() ? ((db.data.payrollRuns || {})[code] || []) : []);
   const strokenVan = (code, staffId) => runsVan(code)
     .map(r => ({ periode: r.periode, zaak: r.zaak, status: r.status, at: r.at, regel: r.regels.find(x => x.staffId === staffId) }))
     .filter(x => x.regel);

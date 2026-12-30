@@ -423,8 +423,11 @@ test('elke voorziening overleeft het contract waarmee de crashproef haar aanroep
     /* De klas (28 december 2026): lesmodules, inleveropdrachten en een toets,
        elk vers per route (scripts/lib/idemschoolles.js). */
     gezinscode: 'GC-1', profiel: { id: 'kind-1' }, toets: { id: 't1' },
-    module: { id: 'm1', stukken: [{ id: 'st1' }] }, opdracht: { id: 'o1' }, bijlage: { id: 'bij1' },
-    opdrachten: [{ id: 'o1', inzendingen: [{ id: 'in1' }], teLezen: [{ id: 'in2' }] }] } });
+    inrichting: { lijsten: [{ rijen: [{ id: 'i1', waarden: { naam: lijf && lijf.waarden && lijf.waarden.naam } }] }] }, vragen: [{ id: 'q1' }],
+    module: { id: 'm1', stukken: [{ id: 'st1' }] }, modules: [{ moduleId: 'm1', klasCode: 'KLAS-1', merk: 'a1' }], opdracht: { id: 'o1' }, bijlage: { id: 'bij1' },
+    oefening: { id: 'ob1', bedrijf: { stand: { fase: 'week' } } }, oefeningen: [{ id: 'ob1', bedrijven: [{ id: 'zaak1' }] }],
+    leerlijn: { id: 'l1', rev: 1, opzet: { blokken: [{ id: 'blok1' }] } },
+    opdrachten: [{ id: 'o1', inzendingen: [{ id: 'in1' }], reacties: { mijn: [{ id: 'r1' }] }, teLezen: [{ id: 'in2' }] }] } });
   const tokenVoor = () => 'token';
   /* `anderToken` hoort hier sinds de tik een voorziening is (14 september 2026): die
      haalt een verse tikcode bij het TWEEDE lid, want kern/pay/tik.js weigert je eigen
@@ -443,7 +446,7 @@ test('elke voorziening overleeft het contract waarmee de crashproef haar aanroep
     anderToken: 'token-van-het-tweede-lid', labLocId: 'LOC-1',
     gezinCode: 'GEZIN-1', gezinToken: 'token-van-het-gezin',
     site: 'S-1', siteAdres: 'proef-van-het-lid', zaakSite: 'S-2', zaakSiteAdres: 'proef-van-de-zaak',
-    schoolCode: 'SCHOOL-1', klasCode: 'KLAS-1', personeelToken: 'token-van-de-leraar' };
+    schoolCode: 'SCHOOL-1', klasCode: 'KLAS-1', personeelToken: 'token-van-de-leraar', collegaToken: 'token-van-de-collega' };
   for (const [pad, maak] of Object.entries(VOORZIENINGEN)) {
     const v = await maak({ post, tokenVoor, rol: 'member', w });
     assert.ok(v && typeof v === 'object', pad + ': een voorziening geeft altijd een object terug');

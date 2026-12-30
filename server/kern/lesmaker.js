@@ -8,7 +8,7 @@
      antwoorden geven en de eigen score zien
    - de leraar houdt de regie: hij start elke vraag zelf, kan pauzeren en
      sluit de les af; de AI maakt de stof, de leraar beslist wat er staat
-   - zonder API-sleutel een nette demo-les, met sleutel echte AI-lesstof
+   - zonder AI een echte les uit de eigen leerlijn, of eerlijk: die is er niet
    - lessen verlopen vanzelf na zes uur; niets blijft rondslingeren */
 
 const VERVAL_MS = 6 * 3600000;
@@ -30,8 +30,7 @@ module.exports = ({ db, save, crypto, schoon, anthropic, leeftijdInstr }) => {
     if (codes.length > MAX_LESSEN) for (const c of codes.slice(0, codes.length - MAX_LESSEN)) delete l[c];
   }
 
-  // de demo-les: eerlijk bruikbare stof zonder API-sleutel, uit het onderwerp zelf
-  const demoLes = require('./lesmaker-demo'); // de vaste demo-les (pure functie)
+  const lesUitLeerlijn = require('./lesmaker-leerlijn'); // zonder AI: een echte les uit de eigen leerlijn
 
   async function maakLes({ onderwerp, niveau, app } = {}) {
     opruimen();
@@ -56,12 +55,13 @@ module.exports = ({ db, save, crypto, schoon, anthropic, leeftijdInstr }) => {
               .filter(x => x.v && x.opties.length === 4) };
           if (stof.vragen.length < 3) stof = null;
         }
-      } catch (e) { /* val terug op de demo-les */ }
+      } catch (e) { /* val terug op de eigen leerlijn */ }
     }
-    if (!stof) stof = demoLes(o, groep);
+    if (!stof) stof = lesUitLeerlijn(o, groep, crypto);
+    if (stof.geen) return { status: 404, error: stof.geen };
     const c = code(6);
     L()[c] = { code: c, leraarToken: code(12), onderwerp: o, app: appNaam || null, niveau: groep,
-      titel: stof.titel, uitleg: stof.uitleg, vragen: stof.vragen, demo: !!stof.demo,
+      titel: stof.titel, uitleg: stof.uitleg, vragen: stof.vragen, doel: stof.doel || null,
       fase: 'lobby', vraagIx: -1, vraagStart: 0, volg: 0, deelnemers: {}, at: nu() };
     save();
     const les = L()[c];
@@ -80,10 +80,10 @@ module.exports = ({ db, save, crypto, schoon, anthropic, leeftijdInstr }) => {
   }
   function leraarBeeld(les) {
     return { code: les.code, titel: les.titel, uitleg: les.uitleg, onderwerp: les.onderwerp, app: les.app,
-      niveau: les.niveau, demo: les.demo, fase: les.fase, vraagIx: les.vraagIx, volg: les.volg,
+      niveau: les.niveau, eigenLes: !!les.doel, fase: les.fase, vraagIx: les.vraagIx, volg: les.volg,
       vragen: les.vragen, aantal: Object.keys(les.deelnemers).length, stand: stand(les),
       // per vraag hoeveel kinderen wat kozen (voor het klassenbord van de leraar)
-      keuzes: les.vraagIx >= 0 ? [0, 1, 2, 3].map(k => Object.values(les.deelnemers).filter(d => (d.antwoorden[les.vraagIx] || {}).keuze === k).length) : null };
+      keuzes: les.vraagIx >= 0 ? les.vragen[les.vraagIx].opties.map((_, k) => Object.values(les.deelnemers).filter(d => (d.antwoorden[les.vraagIx] || {}).keuze === k).length) : null };
   }
 
   function leraar(c, tok) {

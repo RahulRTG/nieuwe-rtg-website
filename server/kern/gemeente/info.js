@@ -19,8 +19,8 @@ module.exports = (ctx) => {
        hebben bedacht, staat er 's ochtends alleen. Zonder gemeente zegt dit
        antwoord dat er nog geen kalender is. */
     if (!g || !g.gemeente || !g.gemeente.afval || !g.gemeente.afval.patroon) {
-      return { ok: true, postcode: postcode || null, fracties: {}, gemeente: null,
-        reden: 'Er is nog geen gemeente aangesloten, dus er is geen ophaalkalender. Zodra jouw gemeente meedoet, staat hij hier.' };
+      return { ok: true, postcode: postcode || null, fracties: {}, gemeente: null, aangesloten: !!g,
+        reden: g ? 'Jouw gemeente heeft hier nog geen ophaalkalender gezet.' : 'Er is nog geen gemeente aangesloten, dus er is geen ophaalkalender. Zodra jouw gemeente meedoet, staat hij hier.' };
     }
     const pat = g.gemeente.afval.patroon;
     // de postcode schuift het patroon een paar dagen op, zodat wijken verschillen
@@ -98,6 +98,8 @@ module.exports = (ctx) => {
     const a = G.lijst('gemeenteAanslagen').find(x => x.id === String(aid || '') && x.key === key);
     if (!a) return { status: 404, error: 'Aanslag niet gevonden.' };
     if (a.betaald) return { status: 409, error: 'Deze aanslag is al betaald.' };
+    // er beweegt hier geen geld; alleen in Magnaat Test mag dit dus "betaald" heten
+    if (!demoAan()) return { status: 409, error: 'Betalen kan niet via RTG. Gebruik de gegevens op de aanslag van je gemeente.' };
     a.betaald = true; a.betaaldAt = nu();
     save();
     return { ok: true, aanslag: { id: a.id, soort: a.soort, jaar: a.jaar, bedrag: a.bedrag, betaald: true } };

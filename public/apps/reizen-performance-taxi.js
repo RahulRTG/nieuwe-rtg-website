@@ -61,8 +61,10 @@
   function laadAanbod() {
     if (!R.token) return Promise.resolve();
     return R.api('/api/mob/aanbod', { stad: S.bestemming && S.bestemming.stad }).then(function (d) {
-      var beschikbaar = new Set((d.direct || []).map(function (x) { return x.categorie; }));
+      var wagens = {}; (d.direct || []).forEach(function (x) { wagens[x.categorie] = x.voertuigen || 0; });
+      var beschikbaar = new Set(Object.keys(wagens));
       $$('.voertuig').forEach(function (b) { b.disabled = !beschikbaar.has(b.dataset.voertuig);
+        var p = b.querySelector('[data-pers]'); if (p) p.textContent = p.dataset.pers + ' personen · ' + (b.disabled ? 'hier niet beschikbaar' : wagens[b.dataset.voertuig] ? wagens[b.dataset.voertuig] + ' aangemeld' : 'nog geen wagen aangemeld');
         if (b.disabled) b.title = 'Dit voertuig is hier momenteel niet beschikbaar.'; });
       var huidig = $('.voertuig.actief');
       if (huidig && huidig.disabled) { var eerste = $$('.voertuig').find(function (b) { return !b.disabled; }); if (eerste) R.kiesVoertuig(eerste); }

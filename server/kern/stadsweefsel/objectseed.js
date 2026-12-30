@@ -14,6 +14,7 @@
 
    Alleen een LEEG register wordt ingericht; daarna raakt dit bestand niets
    meer aan. Krijgt de gedeelde ctx van kern/stadsweefsel/index.js. */
+const { demoAan } = require('../demostand');
 const { POI } = require('../navigatie');
 
 module.exports = ({ geo, save, objecten, objectMaak }) => {
@@ -27,7 +28,7 @@ module.exports = ({ geo, save, objecten, objectMaak }) => {
 
   return function zorgObjecten() {
     geo.zorgGeografie();
-    if (Object.keys(objecten()).length) return;
+    if (Object.keys(objecten()).length || !demoAan()) return;
     for (const z of geo.opNiveau('zone')) {
       const laan = geo.kinderen(z.id).find(s => /laan$/.test(s.naam));
       const straat = geo.kinderen(z.id).find(s => /straat$/.test(s.naam));

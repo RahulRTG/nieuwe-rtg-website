@@ -8,8 +8,8 @@
 const { DOELEN } = require('../kern/leerstof');
 const { eigenVeld } = require('../kern/util');
 const { oefenbaar, GEEN_TOETS } = require('../kern/leerstof-fabric');
-const { opgave } = require('../kern/leerstof-gen');
 const vw = require('../kern/toetsvoorwaarden');
+const { TE_WEINIG } = require('./toets-vragen');
 const { eisGrondslag } = require('../kern/leerstof-officieel');
 
 const SOORTEN = { __proto__: null, so: 'SO', mo: 'MO (mondeling)', proefwerk: 'Proefwerk', examen: 'Examen' };
@@ -20,14 +20,7 @@ module.exports = (sctx) => {
 
   const bewijsNaarPaspoort = require('./toets-bewijs')(sctx, SOORTEN);
   const toetsenVan = k => { if (!Array.isArray(k.toetsen)) k.toetsen = []; return k.toetsen; };
-  const maakWerk = (t) => {
-    const vragen = [];
-    for (const doel of t.doelen) for (let i = 0; i < t.perDoel; i++) {
-      const o = opgave(DOELEN[doel].gen, i);
-      vragen.push({ doel, v: o.v, a: o.a, opties: o.opties || null });
-    }
-    return { vragen, ix: 0, goed: 0, perDoel: {}, klaar: false, at: nu() };
-  };
+  const { maakWerk, voorraadUit } = require('./toets-vragen')(sctx);
   // ook werk waarvan de tijd om is, is ingeleverd: er blijft niets eeuwig "bezig"
   const uitslagVan = (w) => vw.isKlaar(w, nu()) ? { goed: w.goed, totaal: w.vragen.length, perDoel: w.perDoel, voorstel: voorstel(w.goed, w.vragen.length) } : null;
 
@@ -41,8 +34,11 @@ module.exports = (sctx) => {
     if (!doelen.every(d => oefenbaar(DOELEN[d]))) return res.status(400).json({ error: GEEN_TOETS });
     // kiest de leraar geen aantal, dan komt elke vorm van een leerdoel minstens een keer langs
     const perDoel = Math.min(5, Math.max(1, Number(req.body.perDoel) || Math.max(3, ...doelen.map(d => (DOELEN[d].vormen || []).length))));
+    const matrijs = vw.leesAantallen(req.body.aantallen, doelen); // per leerdoel een eigen aantal, als de leraar dat wil
+    const bron = voorraadUit(k, req.body.bron, { doelen, perDoel, ...matrijs });
+    if (bron.error) return res.status(400).json({ error: bron.error });
     const t = { id: rid(5), soort, naam: schoon(req.body.naam, 80) || (SOORTEN[soort] + ' ' + DOELEN[doelen[0]].naam),
-      vak: schoon(req.body.vak, 40) || DOELEN[doelen[0]].vak, doelen, perDoel,
+      vak: schoon(req.body.vak, 40) || DOELEN[doelen[0]].vak, doelen, perDoel, ...matrijs,
       weging: Math.min(10, Math.max(1, Number(req.body.weging) || (soort === 'examen' ? 3 : soort === 'proefwerk' ? 2 : 1))),
       /* De dag waarop hij wordt afgenomen. Optioneel, want een SO kan ook
          "gewoon een keer" zijn -- maar zonder dag telt hij niet mee in de week
@@ -50,11 +46,11 @@ module.exports = (sctx) => {
       datum: schoon(req.body.datum, 10) || null,
       ...vw.lees(req.body), // tijdslimiet (of geen) en het aantal pogingen
       grondslag: eisGrondslag(doelen, sctx.nakijkStand), // tegen welke officiele uitgave; verandert daarna niet meer
-      status: 'open', werk: {}, at: nu() };
+      ...bron, status: 'open', werk: {}, at: nu() };
     toetsenVan(k).unshift(t); k.toetsen = k.toetsen.slice(0, 200);
     save();
     res.json({ ok: true, toets: { id: t.id, soort: t.soort, naam: t.naam, vak: t.vak, weging: t.weging,
-      datum: t.datum, minuten: t.minuten, pogingen: t.pogingen, doelen: doelen.map(d => ({ id: d, naam: DOELEN[d].naam })), vragen: doelen.length * perDoel } });
+      datum: t.datum, minuten: t.minuten, pogingen: t.pogingen, doelen: doelen.map(d => ({ id: d, naam: DOELEN[d].naam })), vragen: vw.totaalVan(t) } });
   });
 
   router.post('/school/toets/lijst', (req, res) => {
@@ -62,7 +58,7 @@ module.exports = (sctx) => {
     res.json({ ok: true, toetsen: toetsenVan(k).map(t => ({
       id: t.id, soort: t.soort, naam: t.naam, vak: t.vak, weging: t.weging, status: t.status, at: t.at,
       minuten: t.minuten || null, pogingen: t.pogingen || 1,
-      doelen: t.doelen.map(d => ({ id: d, naam: (DOELEN[d] || {}).naam || d })),
+      doelen: t.doelen.map(d => ({ id: d, naam: (DOELEN[d] || {}).naam || d, vragen: vw.aantalVan(t, d) })),
       leerlingen: (k.leerlingen || []).map(l => {
         const w = t.werk[l.sleutel];
         return { sleutel: l.sleutel, naam: l.naam, klaar: vw.isKlaar(w, nu()), becijferd: !!(w && w.becijferd),
@@ -87,7 +83,11 @@ module.exports = (sctx) => {
     if (!t || t.soort !== 'mo') return res.status(404).json({ error: 'Geen mondelinge toets met dit id.' });
     const l = (k.leerlingen || []).find(x => x.sleutel === String(req.body.leerling || ''));
     if (!l) return res.status(404).json({ error: 'Deze leerling zit niet in jouw klas.' });
-    if (!t.werk[l.sleutel]) { t.werk[l.sleutel] = maakWerk(t); save(); }
+    if (!t.werk[l.sleutel]) {
+      const vers = maakWerk(k, t);
+      if (!vers) return res.status(409).json({ error: TE_WEINIG });
+      t.werk[l.sleutel] = vers; save();
+    }
     const w = t.werk[l.sleutel];
     res.json({ ok: true, naam: l.naam, vragen: w.vragen.map(v => ({ doel: v.doel, doelNaam: (DOELEN[v.doel] || {}).naam, v: v.v, a: v.a })) });
   });
@@ -129,7 +129,7 @@ module.exports = (sctx) => {
      ./toets-leerling.js: dezelfde toetsen, maar een andere poort (gezins-
      sessie in plaats van klasCode) en een andere belofte -- een leerling ziet
      tijdens het maken nooit goed of fout. */
-  require('./toets-leerling')(sctx, { toetsenVan, maakWerk });
+  require('./toets-leerling')(sctx, { toetsenVan, maakWerk, TE_WEINIG });
   require('./toets-aanpassing')(sctx, { toetsenVan }); // extra tijd of een extra poging voor een leerling
 
   // de leerdoelen-bibliotheek voor het maak-scherm woont in ./toetsbieb.js

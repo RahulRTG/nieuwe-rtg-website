@@ -63,6 +63,8 @@ module.exports = (kern) => {
   app.post('/api/rtf/leerling/herhalen', auth, handel((l) => leerstof.leerstofHerhalen(l.sleutel)));
   app.post('/api/rtf/leerling/dag', auth, handel((l) => leerstof.leerstofDag(l.sleutel)));
   app.post('/api/rtf/leerling/herhaal', auth, handel((l, b) => doelMag(l, b.doel) ? leerstof.leerstofHerhaalStart(l.sleutel, b) : dicht()));
+  app.post('/api/rtf/leerling/peiling', auth, handel((l, b) => leerstof.leerstofPeilStart(l.sleutel, b)));
+  app.post('/api/rtf/leerling/peiling-antwoord', auth, handel((l, b) => leerstof.leerstofPeilAntwoord(l.sleutel, b)));
   app.post('/api/rtf/leerling/examen', auth, handel((l, b) => faseMag(l, b.fase) && l.rechten.leeftijd >= 12 ? vervolg.examenStart(l.sleutel, b) : dicht()));
   app.post('/api/rtf/leerling/examen-antwoord', auth, handel((l, b) => vervolg.examenAntwoord(l.sleutel, b)));
   app.post('/api/rtf/leerling/advies', auth, handel((l) => vervolg.advies(l.sleutel)));

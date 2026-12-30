@@ -39,9 +39,13 @@ test('REQUEST UI separates asking, acknowledging and a doubly confirmed COPY ans
     await page.goto(srv.base + '/apps/bestanden.html');
     await page.locator('#dropRequestPrepare').waitFor({ state: 'visible' }); return { page, errors };
   }
+  /* Het scherm haalt na elke handeling de stand opnieuw op en neemt zolang geen klik aan
+     (aria-busy, 'Bezig...'). Een klik die daar precies in viel, deed soms niets. */
+  const vrij = page => page.locator('#dropPilot:not([aria-busy])').waitFor();
   const a = await surface(requester), b = await surface(responder);
   await a.page.locator('#dropRequestRecipient').fill(codename);
   await a.page.locator('#dropRequestKind').selectOption('COPY');
+  await vrij(a.page);
   await a.page.locator('#dropRequestPrepare').click();
   const dialog = a.page.getByRole('dialog', { name: 'Bevestigen' }); await dialog.waitFor();
   assert.match(await dialog.innerText(), /Aanleververzoek/);
@@ -54,17 +58,22 @@ test('REQUEST UI separates asking, acknowledging and a doubly confirmed COPY ans
   }
   await dialog.getByRole('button', { name: 'Annuleren', exact: true }).click();
   assert.equal((await api('/api/bestanden/drop/list', {}, responder)).items.length, 0);
+  await vrij(a.page);
   await a.page.getByRole('button', { name: 'Bekijken en bevestigen', exact: true }).click();
   await a.page.getByRole('button', { name: 'Verzoek aanbieden', exact: true }).click();
   await a.page.locator('#dropRows').getByText(/OFFERED/).waitFor();
+  await vrij(b.page);
   await b.page.locator('#dropRefresh').click();
+  await vrij(b.page);
   await b.page.getByRole('button', { name: 'Bekijken en bevestigen', exact: true }).click();
   await b.page.getByRole('button', { name: 'Verzoek aannemen zonder gegevensverstrekking', exact: true }).click();
   await b.page.locator('#dropRows').getByText(/COMPLETED/).waitFor();
   assert.equal(await b.page.getByRole('button', { name: 'Lezen', exact: true }).count(), 0);
   assert.equal((await api('/api/bestanden/mijn', {}, requester)).items.length, 0);
+  await vrij(b.page);
   await b.page.locator('#dropRows').getByRole('button', { name: 'Afzonderlijk antwoord voorbereiden', exact: true }).click();
   await b.page.locator('#dropReplyFile').selectOption(upload.id);
+  await vrij(b.page);
   await b.page.locator('#dropReplyPrepare').click();
   const responseDialog = b.page.getByRole('dialog', { name: 'Bevestigen' }); await responseDialog.waitFor();
   assert.match(await responseDialog.innerText(), /Antwoord op verzoek/);
@@ -73,7 +82,9 @@ test('REQUEST UI separates asking, acknowledging and a doubly confirmed COPY ans
   await responseDialog.getByRole('button', { name: 'Aanbieden', exact: true }).click();
   await b.page.locator('#dropRows').getByText(/OFFERED/).waitFor();
   assert.equal((await api('/api/bestanden/mijn', {}, requester)).items.length, 0);
+  await vrij(a.page);
   await a.page.locator('#dropRefresh').click();
+  await vrij(a.page);
   await a.page.getByRole('button', { name: 'Bekijken en bevestigen', exact: true }).click();
   await a.page.getByRole('button', { name: 'Accepteren', exact: true }).click();
   await a.page.getByRole('button', { name: 'Open ontvangen kopie', exact: true }).waitFor();

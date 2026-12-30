@@ -11,9 +11,9 @@
 
    - de vacatures komen uit kern/werk (dezelfde lijst die de leden-app toont),
      hier alleen op de kaart gelegd: hoeveel werk is er in welke wijk;
-   - de beroepen komen uit de Beroepen-Bibliotheek (200 beroepen, en per beroep
-     duizenden gratis leer-apps). Een tekort wordt zo meteen een LEERPAD in
-     plaats van een cijfer in een rapport;
+   - de beroepen komen uit de Beroepen-Bibliotheek (200 namen; een deel heeft
+     daar een les). Een tekort wijst zo meteen naar iets om te LEREN, en waar
+     nog geen les is, staat dat er;
    - de bedrijven zijn de bestaande partners met hun eigen locatie;
    - het aankomende werk komt uit de onderhoudsplanning en de contracten.
 
@@ -108,7 +108,7 @@ module.exports = (ctx) => {
       }
       if (!match) { zonder.push(v.func); continue; }
       const r = per[match.beroep] || (per[match.beroep] = { beroep: match.beroep, wereld: match.wereld,
-        wereldLabel: match.wereldLabel, open: 0, bedrijven: new Set(), zones: new Set() });
+        wereldLabel: match.wereldLabel, les: !!match.les, open: 0, bedrijven: new Set(), zones: new Set() });
       r.open++;
       r.bedrijven.add(v.bedrijf);
       r.zones.add(v.zoneNaam);
@@ -122,7 +122,8 @@ module.exports = (ctx) => {
       gevraagdNietGeleverd: gevraagd.slice(0, 25),
       beroepen: Object.values(per).map(r => ({ beroep: r.beroep, wereld: r.wereld, wereldLabel: r.wereldLabel,
         open: r.open, bedrijven: [...r.bedrijven], zones: [...r.zones],
-        leren: 'De Beroepen-Bibliotheek heeft een gratis leerpad voor ' + r.beroep + ' (wereld: ' + r.wereldLabel + ').' }))
+        leren: r.les ? 'De Beroepen-Bibliotheek heeft een gratis kennismakingsles over ' + r.beroep + ' (wereld: ' + r.wereldLabel + ').'
+          : 'Voor ' + r.beroep + ' staat er nog geen les in de Beroepen-Bibliotheek.' }))
         .sort((a, b) => b.open - a.open),
       zonderBeroep: [...new Set(zonder)].slice(0, 20)
     };

@@ -16,6 +16,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { ONGEMETEN } = require('./lib/ongemetenpad'); // de proef kwam hier niet bij
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -101,10 +102,10 @@ test('3. Edge taakbeeld projecteert Plan Twin droogloop en bewijszegel zonder /a
       doel: 'betaal gecontroleerd en sla agenda op',
       stappen: [
         { id: 's1', capability: '/api/bank/sepa', uitkomst: 'SEPA-betaling voorbereiden' },
-        { id: 's2', capability: '/api/agenda/bewaar', uitkomst: 'afspraak bewaren', afhankelijkVan: ['s1'] }
+        { id: 's2', capability: ONGEMETEN, uitkomst: 'afspraak bewaren', afhankelijkVan: ['s1'] }
       ]
     }
-  }, { wereld: 'member', acties, spoor: null, paden: () => ['/api/bank/sepa', '/api/agenda/bewaar'] });
+  }, { wereld: 'member', acties, spoor: null, paden: () => ['/api/bank/sepa', ONGEMETEN] });
 
   const taak = taakBeeld({ vraag: 'regel betaling en agenda', acties });
   assert.ok(taak.plan && taak.plan.vooruitblik, 'plan draagt een droogloop-vooruitblik');

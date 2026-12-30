@@ -448,7 +448,7 @@
       px(h.lade, '--gb-duur', rustig() ? '0ms' : 'var(--rtg-tijd-paneel,180ms)');
       px(h.rij, '--gb-x', (h.kant === 'rechts' ? -h.breed : h.breed) + 'px');
       px(h.lade, '--gb-lade', h.breed + 'px');
-      openLade = { rij: h.rij, kant: h.kant };
+      openLade = { rij: h.rij, kant: h.kant, top: h.rij.getBoundingClientRect().top };
       return;
     }
     sluit(h.rij);
@@ -596,8 +596,12 @@
   });
 
   /* Scrollen sluit een openstaande lade. Een lade die tien regels verderop nog
-     openstaat is geen geheugen maar een vergeten venster. */
-  addEventListener('scroll', function () { if (openLade) sluitAlles(true); }, { passive: true, capture: true });
+     openstaat is geen geheugen maar een vergeten venster. Groeit er iets boven de
+     regel, dan schuift de browser zelf bij: ook een scroll, maar de regel staat nog
+     onder je vinger. Dan blijft de lade open. */
+  addEventListener('scroll', function () {
+    if (openLade && Math.abs(openLade.rij.getBoundingClientRect().top - openLade.top) > 8) sluitAlles(true);
+  }, { passive: true, capture: true });
 /* Vervolg van gebaar-03: VASTHOUDEN, in zijn twee betekenissen. Lang drukken
    opent de acties als lijst; vasthouden op een borg-actie voert hem uit. Apart
    bestand omdat de maat het vroeg (check.js regel 13) en omdat het een eigen

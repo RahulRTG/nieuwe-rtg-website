@@ -212,6 +212,25 @@ test('een veeg zet een bestand in de prullenbak, en de weg terug haalt het eruit
           Math.round((e.getBoundingClientRect().right - lb.right) * 10) / 10 + 'px uit zijn lade');
     });
     assert.deepEqual(uit, [], 'geen enkele knop mag over de rand van zijn lade steken');
+    /* TERUG IN HET VENSTER IS GEEN REDEN OM TE HERTEKENEN. Het scherm leest dan opnieuw, en tekende
+       ook zonder nieuws de hele lijst: de open lade verdween onder je vinger. Hetzelfde gebeurde
+       als de vertaallaag klaar was (rtglang), kort na het openen; daar zakte deze proef onder
+       druk op. Een echt nieuw bestand komt er wel gewoon bij. */
+    const terug = async () => {
+      const gelezen = page.waitForResponse((r) => r.url().endsWith('/api/bestanden/mijn'));
+      await page.evaluate(() => { window.dispatchEvent(new Event('rtglang')); window.dispatchEvent(new Event('focus')); });
+      await (await gelezen).finished();
+      await page.evaluate(() => new Promise((r) => setTimeout(() => requestAnimationFrame(r), 100)));
+    };
+    await terug();
+    assert.equal(await page.locator('#lijst .gb-lade').count(), 1, 'de open lade blijft staan als er niets veranderd is');
+    /* Groeit er iets boven de regel, dan schuift de browser de pagina bij: een scroll, terwijl de regel
+       op zijn plek blijft (gemeten: 48px, kort na het openen). Dat is geen scrollen van een mens, en de
+       lade blijft open. Echt scrollen sluit hem wel. */
+    await page.evaluate(() => window.dispatchEvent(new Event('scroll')));
+    assert.equal(await page.locator('#lijst .gb-lade').count(), 1, 'de lade blijft open zolang de regel op zijn plek staat');
+    await page.evaluate(() => window.scrollBy({ top: -40, behavior: 'instant' }));
+    await page.waitForFunction(() => !document.querySelector('#lijst .gb-lade'), null, { timeout: 5000 });
     await page.keyboard.press('Escape');
     // en tot hij WEG is; anders begint de volgende veeg op een lade die nog dichtgaat
     await page.waitForFunction(() => !document.querySelector('#lijst .gb-lade'), null, { timeout: 15000 });
@@ -258,6 +277,11 @@ test('een veeg zet een bestand in de prullenbak, en de weg terug haalt het eruit
     assert.equal((await staatVan(naam3)).weg, false,
       'een geweigerde veeg mag bij de server niets veranderd hebben');
     await page.unroute('**/api/bestanden/actie');
+
+    // 5. en is er WEL iets nieuws, dan staat het er zodra je terugkomt in het venster
+    await api('upload', { naam: 'Nieuw.txt', dataUrl });
+    await terug();
+    await page.locator('#lijst .item', { hasText: 'Nieuw.txt' }).waitFor({ timeout: 8000 });
 
     assert.deepEqual(paginaFouten, [], 'geen JS-fouten tijdens het vegen');
   } finally {

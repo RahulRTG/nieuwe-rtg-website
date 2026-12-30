@@ -151,7 +151,7 @@ omlaag.
 
 ## `apps/bestanden/app.js`
 
-`public/apps/bestanden/app/` -- 2 delen, 206 regels in de delen
+`public/apps/bestanden/app/` -- 2 delen, 214 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -745,7 +745,7 @@ omlaag.
 
 ## `shared/gebaar.js`
 
-`public/shared/gebaar/` -- 8 delen, 1108 regels in de delen
+`public/shared/gebaar/` -- 8 delen, 1112 regels in de delen
 
 | deel | onderwerp |
 |---|---|

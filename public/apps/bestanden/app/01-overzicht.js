@@ -45,14 +45,14 @@
   });
 
   var readSequence = 0;
-  function laad() {
+  function laad(rustig) {
     var sequence = ++readSequence;
     return api('mijn').then(function (r) {
       if (sequence !== readSequence || token !== localStorage.getItem('rtg_member_token')) return false;
       if (r.status !== 200) { window.RTGDaily.render('bestanden', 'error', { retry: laad }); meld(r.body.error || window.RTGDailyCopy.value('failed')); return false; }
       stand = r.body;
       window.RTGRouteMemory.ready('bestanden');
-      teken(); return true;
+      teken(rustig); return true;
     });
   }
   function pad() {
@@ -103,7 +103,15 @@
       '<span class="ext ds-dag-ext" aria-hidden="true">' + esc(extVan(it.naam, it.mime)) + '</span>' +
       '<span class="wat ds-dag-wat"><b data-user-content>' + esc(it.naam) + '</b><span>' + meta.join(' · ') + '</span></span></div>';
   }
-  function teken() {
+  /* `rustig`: niemand deed iets, alleen het venster kreeg aandacht of de taal kwam klaar. Een rij
+     die dan hetzelfde blijft, blijft staan: opnieuw neerzetten veegt een open lade of een lopende
+     veeg weg onder iemands vinger. */
+  var staat = {};
+  function zet(id, html, rustig) {
+    if (rustig === true && staat[id] === html) return;
+    staat[id] = html; $(id).innerHTML = html;
+  }
+  function teken(rustig) {
     if (!stand) return;
     pad();
     var q = $('#zoek').value.trim().toLowerCase();
@@ -129,8 +137,8 @@
       el.addEventListener('click', function () { hier = el.dataset.map; teken(); });
     });
     var eigen = (stand.items || []).filter(zeef).sort(orde);
-    $('#lijst').innerHTML = eigen.map(rijtje).join('') || '<p class="stil ds-dag-stil">' +
-      (bak ? 'De prullenbak is leeg.' : window.RTGDailyCopy.text(q ? 'noResults' : 'noFiles')) + '</p>';
+    zet('#lijst', eigen.map(rijtje).join('') || '<p class="stil ds-dag-stil">' +
+      (bak ? 'De prullenbak is leeg.' : window.RTGDailyCopy.text(q ? 'noResults' : 'noFiles')) + '</p>', rustig && !bak);
     if (bak && eigen.length) {
       $('#lijst').innerHTML += '<div class="rij ds-dag-rij ds-dag-marge">' +
         '<button class="knop ds-knop" id="leegAlles" type="button">Prullenbak leegmaken</button></div>';
@@ -142,7 +150,7 @@
     }
     var gedeeld = bak ? [] : (stand.gedeeld || []).filter(function (it) { return !q || it.naam.toLowerCase().indexOf(q) >= 0; });
     $('#gedeeldKop').hidden = !gedeeld.length;
-    $('#gedeeldLijst').innerHTML = gedeeld.map(rijtje).join('');
+    zet('#gedeeldLijst', gedeeld.map(rijtje).join(''), rustig);
     var office = bak ? [] : (stand.office || []).filter(function (it) { return !q || (it.titel || '').toLowerCase().indexOf(q) >= 0; });
     var first = !bak && !hier && !q && !(stand.items || []).length && !(stand.mappen || []).length && !(stand.gedeeld || []).length && !(stand.office || []).length;
     window.RTGDaily.render('bestanden', first ? 'empty' : 'ready', { retry: laad });

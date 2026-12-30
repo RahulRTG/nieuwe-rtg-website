@@ -141,5 +141,9 @@
   });
 
   /* Scrollen sluit een openstaande lade. Een lade die tien regels verderop nog
-     openstaat is geen geheugen maar een vergeten venster. */
-  addEventListener('scroll', function () { if (openLade) sluitAlles(true); }, { passive: true, capture: true });
+     openstaat is geen geheugen maar een vergeten venster. Groeit er iets boven de
+     regel, dan schuift de browser zelf bij: ook een scroll, maar de regel staat nog
+     onder je vinger. Dan blijft de lade open. */
+  addEventListener('scroll', function () {
+    if (openLade && Math.abs(openLade.rij.getBoundingClientRect().top - openLade.top) > 8) sluitAlles(true);
+  }, { passive: true, capture: true });

@@ -10,7 +10,7 @@
    Een zaak leest hier alleen wat haar kenmerk draagt. De zaak komt altijd uit het token. */
 'use strict';
 module.exports = (kern) => {
-  const { app, auth, supplierAuth, managerOnly, logActivity, sseToSupplier } = kern;
+  const { app, auth, supplierAuth, managerOnly, logActivity, sseToSupplier, gegevensStop } = kern;
   const laag = () => kern.aankoop;
   const stuur = (res, r) => (r.error ? res.status(r.status || 400).json({ error: r.error }) : res.json(r));
   const manager = doe => async (req, res) => { if (managerOnly(req, res)) await doe(req, res, req.body || {}); };
@@ -20,6 +20,7 @@ module.exports = (kern) => {
   });
   /* De verkoper kiest of een bedrijf op rekening mag; de medewerker vraagt het. */
   app.post('/api/aankoop/toestemming', auth, (req, res) => {
+    if (gegevensStop(req, res, 'bestelling')) return;
     const r = laag().rekeningVraag(req.session.key, req.body || {});
     if (r.ok && !r.herhaald) sseToSupplier(String(req.body.zaak).toUpperCase(), 'sync', { scope: 'aankoop' });
     stuur(res, r);

@@ -1896,6 +1896,10 @@ medewerker. Alleen het koperdeel verandert; de verkoper, de grondslag en de perc
 gelijk. Is het abonnement van het bedrijf niet vastgelegd, dan beslist een mens
 (`kern/commercie/commissiematrix.js`, `koperVanVerkoop`).
 
+Stand op die datum: op rekening van een bedrijf kopen kan bij verblijven en RTG Eten, en die
+twee lopen nog niet mee in de commissieronde (`verrekening.verkopenVia` leest bestellingen,
+ritten en boekingen). De regel geldt dus zodra zo'n verkoop in die ronde komt.
+
 ### 9.4 Rendabiliteit en vrijwillige groei
 
 Voor de basisbegroting geldt §7.7: alle gratis zakelijke kosten meenemen, maar

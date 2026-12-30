@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-30T19:51:47.158Z",
-   "commit": "1eed90ac8",
+   "op": "2026-12-30T20:30:23.040Z",
+   "commit": "24e3120ed",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -4621,6 +4621,7 @@
      "server/lib/mutatiecontracten-lusbesluit-3c.js",
      "server/lib/mutatiecontracten-lusbesluit-3d.js",
      "server/lib/mutatiecontracten-lusbesluit-4.js",
+     "server/lib/mutatiecontracten-lusbesluit-5.js",
      "server/lib/mutatiecontracten-lusbesluit.js",
      "server/lib/mutatiecontracten-maandgift.js",
      "server/lib/mutatiecontracten-machinesleutels.js",
@@ -7424,7 +7425,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "2df1234dbb7eeaaf",
+  "ROUTEBRON.json": "36e435ec23a2f789",
   "IDEMPROEF.json": "bcfb9c03fd13bfab",
   "IDEMBESLUIT.json": "f748d3f332df46c2",
   "HERSTEL.json": "70789505f37c02fe",

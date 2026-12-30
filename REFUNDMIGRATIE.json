@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-30T19:52:02.959Z",
-  "commit": "50e4c00f5",
+  "op": "2026-12-30T20:30:38.290Z",
+  "commit": "aefb610db",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/refundmigratie.js",
@@ -6325,6 +6325,7 @@
     "server/lib/mutatiecontracten-lusbesluit-3c.js",
     "server/lib/mutatiecontracten-lusbesluit-3d.js",
     "server/lib/mutatiecontracten-lusbesluit-4.js",
+    "server/lib/mutatiecontracten-lusbesluit-5.js",
     "server/lib/mutatiecontracten-lusbesluit.js",
     "server/lib/mutatiecontracten-maandgift.js",
     "server/lib/mutatiecontracten-machinesleutels.js",

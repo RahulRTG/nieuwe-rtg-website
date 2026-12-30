@@ -229,6 +229,26 @@ Leg per ingang vast: bronhouder, hoofdtaak, benodigde rollen, bestaande widgetbe
 
 **Sluitcriterium:** elke oorspronkelijke en actuele ingang heeft een verklaarde plaats en een concrete resterende taak. Daarna kan de omvang per familie worden geraamd. Voor die inventaris is een betrouwbare einddatum of een voltooiingspercentage niet beschikbaar.
 
+### A1. Verbind widgets, schermen en Edge met het bestaande design system
+
+Aanvulling op verzoek van de eigenaar, 30 december 2026. Het bestaande contract in `ONTWERPSYSTEEM.md` en `public/ds/contract.json` blijft de enige ontwerpbron. Het Reisboek laadt al de centrale DS-shell en componenten; de werkruimte heeft nog eigen waarden en componentregels in `public/shared/interface/workspace-components.css`. De bestaande widgetoppervlakken, contextbrug en Travel-Edge-adapter leveren onderdelen van de verbinding. Dit is een vastgestelde gedeeltelijke aansluiting, geen volledige migratieclaim.
+
+**Afstemming met PR #821:** gelezen op 30 december 2026 op commit `0a4f57c54dbbf0860997c69096d0e85093fc6716` ([schermen-PR](https://github.com/RahulRTG/nieuwe-rtg-website/pull/821)). Deze draft is de integratiebasis voor de schermverfijning, DS-shell, weergavethema's en contextuele Edge. Het bestaande `public/ds/componenten/wereldwerkruimte-widgets.css` levert al de centrale vormgeving van compacte wereldwidgets; geen vervangende widget-stijlbron bouwen. De Edge-adapter in `public/ds/edge-context.js` projecteert het bestaande actieregister en controleert actuele bindingsgeldigheid. Widgetacties moeten deze eigenaar blijven gebruiken.
+
+De PR meldt 316 van 330 productroutes aangesloten, met 14 resterende routes. Dat is niet dezelfde noemer als de 313 widget/app-ingangen en geen herhaalde validatie in deze checkout. De gelezen wijzigingen raken de centrale DS-shell en componenten; de Reisboek-controllerbestanden van deze herstelronde hebben geen wijziging in de gelezen PR-diff. Dat bewijst geen conflictvrije integratie of gelijk gedrag na samenvoegen. Herlees vóór integratie de dan actuele #821-kandidaat, controleer gedeelde bestanden en registreer beide broncommits. Toets vervolgens één volledige reis-hoofdtaak op de gezamenlijke kandidaat: compacte widget → werkvenster → volledig scherm → Edge/Rahul, met themawisseling, smalle container, focusherstel, actuele rechten en onzekere uitkomst. Pas na die gezamenlijke proef geldt de aansluiting als gekwalificeerd. Geen automatische merge van #821 of #830.
+
+De afbouw geldt tegelijk voor compacte widgets, uitgebreide werkvensters, volledige appschermen, Edge, Rahul-bediening, meldingen, formulieren en herstelpanelen:
+
+- Vormgeving komt uit centrale tokens, wereldthema's en componenten: kleur, typografie, ruimte, afmetingen, focus, beweging en dichtheid. Resterende lokale waarden worden per eigenaar gemigreerd en vervolgens verwijderd; geen tweede widget-design-system.
+- Compact, uitgebreid en volledig scherm houden dezelfde werkstukverwijzing en actuele bronstatus. Wisselen van oppervlak behoudt selectie en volgt het expliciete bewaarbeleid voor invoer; gelijke vormgeving bewijst geen gedeelde opslag.
+- Widget, scherm, Edge en Rahul gebruiken dezelfde gedeclareerde acties en uitvoerende domeinbron, inclusief actuele rechten, bevestiging en herstel. Geen gekopieerde actiehandlers of nieuwe uitvoeringsrechten vanuit het design system.
+- Laden, leeg, gewijzigd, bevestigd, onzeker, geblokkeerd en herstel krijgen gedeelde componenten en betekenis. Alleen een geldige bronbevestiging mag een successtatus veroorzaken; visuele synchronisatie levert zelf geen bewijs.
+- Toetsenbord, focus bij openen/sluiten, schermlezer, taal/RTL, minder beweging en telefoon/tablet/desktop behoren tot hetzelfde contract. De omvattende shell blijft eigenaar van Edge: ingebedde widgets starten geen tweede Edge.
+
+**Uitvoering:** inventariseer de afwijkingen van bestaande widgetoppervlakken tegen het centrale DS-contract; sluit eerst de reis-hoofdtaak van compacte widget via werkvenster naar scherm en terug. Breid daarna per appfamilie uit en verwijder vervangen stijlen/controllers pas na functiebehoud. Gebruik bestaande eigenaars- en bewijsregisters; een algemene tokenwijziging kwalificeert niet automatisch alle 313 ingangen.
+
+**Sluitcriterium:** per gemigreerde hoofdtaak zijn dezelfde selectie, toegestane acties en bronstatus aantoonbaar op alle ondersteunde oppervlakken; visuele, toegankelijkheids-, responsieve en functionele proeven slagen. Geen dubbele Edge, verdwenen bediening of lokaal achtergebleven stijlowner. De domeinbron blijft eigenaar van opslag en bevoegdheden. Deze aansluiting loopt mee met B–G en vervangt de overige afbouw niet.
+
 ### B. Sluit werkidentiteit en herstel voor de aangesloten apps — P0/P1
 
 Rond voor de al aangesloten apps dezelfde basis af: twee afzonderlijke werkstukken, juiste actieve bron voor Edge/Rahul, actuele rechten, conflicten, onzekere uitkomst en hervatten. Controleer per app of tijdelijke invoer, langdurige concepten en opdrachten werkelijk gescheiden blijven. Native exemplaren pas vrijgeven na de eigen app-proef; twee frames bewijzen geen native opslagisolatie.

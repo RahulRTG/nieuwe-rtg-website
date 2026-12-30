@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4020 bestanden en 27414 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4022 bestanden en 27419 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 4020 |
-| losse beweringen (`test(...)`) | 27414 |
-| bestanden zonder kop (dus zonder opgeschreven bewering) | 938 |
+| toetsbestanden | 4022 |
+| losse beweringen (`test(...)`) | 27419 |
+| bestanden zonder kop (dus zonder opgeschreven bewering) | 939 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3427 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 198 |
-| alleen in de kop *genoemd*, nog niet gemeten | 35 |
-| niets van beide | 360 |
+| alleen in de kop *genoemd*, nog niet gemeten | 36 |
+| niets van beide | 361 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3443 bestanden, 26276 beweringen.
+3444 bestanden, 26280 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -2330,6 +2330,7 @@ toets omvalt.
 | `reisagenda.test.js` | 7 | gezakt op `liegpoort /api/` | De reis staat in je agenda: een vlucht, een verblijf of een reisaanvraag verschijnt vanzelf in het programma van het lid (/api/agenda/mijn, de berekende reisagenda), en een bestemming die vooraf een visum of... |
 | `reisbetaling-integriteit.test.js` | 11 | gezakt op `liegpoort /api/` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `reisbieb.test.js` | 6 | gezakt op `liegpoort /api/` | De Reis-Bibliotheek: echte, leesbare bestemmingsgidsen van eigen redactie. Geen miljoen lege titels meer; wat hier staat kun je openen en lezen. |
+| `reisboek-herstel.test.js` | 4 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `reisboek-voorzijde.test.js` | 4 | geen module gevonden | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `reisbureau-advies.test.js` | 5 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `reisbureau-briefing.test.js` | 4 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
@@ -3483,7 +3484,7 @@ toets omvalt.
 
 ## Schermtoetsen (`npm run e2e`, met een browser)
 
-577 bestanden, 1138 beweringen.
+578 bestanden, 1139 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -4027,6 +4028,7 @@ toets omvalt.
 | `widget-reisaanvraag.e2e.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `widget-reisboek-antwoordverlies.e2e.js` | 1 | genoemd | Een verloren schrijfantwoord herstelt uitsluitend via dezelfde eigen bron. Echte opslag, uitgestelde opslag en een ontbrekende bron geven geen tweede schrijfverzoek; vervolgwerk blijft staan en een lege bron is geen... |
 | `widget-reisboek-bewerkingen.e2e.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `widget-reisboek-herladen.e2e.js` | 1 | genoemd | Een verloren schrijfantwoord herstelt uitsluitend via dezelfde eigen bron. Echte opslag, uitgestelde opslag en een ontbrekende bron geven geen tweede schrijfverzoek; vervolgwerk blijft staan en een lege bron is geen... |
 | `widget-reisboek-heropenen.e2e.js` | 1 | -- | Een verloren schrijfantwoord herstelt uitsluitend via dezelfde eigen bron. Echte opslag, uitgestelde opslag en een ontbrekende bron geven geen tweede schrijfverzoek; vervolgwerk blijft staan en een lege bron is geen... |
 | `widget-reisboek-invoer.e2e.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `widget-reisconcept.e2e.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |

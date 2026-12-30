@@ -10,7 +10,7 @@
 
   function status(tekst, fout) {
     var el = $('#muziekStatus'); if (!el) return;
-    el.textContent = tekst || ''; el.style.color = fout ? '#e09a9a' : '';
+    el.textContent = tekst || ''; el.dataset.fout = String(!!fout);
   }
   async function api(pad, body) {
     var r = await fetch(pad, { method: 'POST', headers: {
@@ -72,6 +72,11 @@
       navigator.mediaSession.setActionHandler('previoustrack', vorige);
     } catch (e) {}
   }
+  function zetBron(media, src) {
+    if (!(media instanceof HTMLMediaElement)) return;
+    if (typeof src !== 'string' || !/^\/api\/muziek\/luister\/[a-f0-9]{48}$/.test(src)) throw new Error('De toegang tot dit nummer is niet bevestigd.');
+    media.src = src;
+  }
   async function speel(nummer) {
     if (!nummer || !token) return;
     if (actief && actief.id === nummer.id && audio.src) {
@@ -82,7 +87,7 @@
       var toegang = await api('/api/muziek/bestand-ticket', { id: nummer.id });
       if (G && G.stand()) G.pauze();
       actief = nummer; index = nummers.findIndex(function (n) { return n.id === nummer.id; });
-      audio.src = toegang.src; audio.load(); wachtrij(); mediaSessie(); werkSpelerBij(true);
+      zetBron(audio, toegang.src); audio.load(); wachtrij(); mediaSessie(); werkSpelerBij(true);
       await audio.play(); status('Nu speelt: ' + nummer.naam + ', ' + nummer.maker);
     } catch (e) { status(e.message || 'Dit nummer kon niet worden afgespeeld.', true); }
   }

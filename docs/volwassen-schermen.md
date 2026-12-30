@@ -4650,3 +4650,59 @@ de bron geeft geen `uitgeven`-verzoek af als die opslag wordt geweigerd.
 De definitieve repositorycontrole slaagt: 78/78. Zie
 `.review/studio-ds-check-final.log`; de controle is uitgevoerd na de laatste
 wijziging aan de publicatievoorwaarde. Dit is lokale validatie, geen releasekwalificatie.
+
+## Sound en Media op het centrale DS — 30 december 2026
+
+`/apps/muziek.html` en `/apps/media.html` laden uitsluitend de centrale DS-root
+naast de lettertypen. Drie lokale stijlblokken en de legacybladen zijn uit deze
+twee routes verwijderd. De werkruimteruntime, catalogus, bestandsspeler,
+luistertickets, editor en exportmotor behouden hun eigenaarschap. **321/330
+productroutes** zijn aangesloten; **9** resteren. De drie DS-voorbeeldbronnen
+vallen buiten deze producttelling. De ratel telt nog negen routes met lokale
+stijlblokken.
+
+Sound deelt, luistert en pauzeert via echte bronhandelingen in Edge. De nieuwe
+vormgeving omvat stations, zoeken, de makersfeed, het publicatieformulier,
+samen luisteren, wachtrij en speler. Een onvolledig publicatieantwoord wist
+het concept niet en geeft geen succesmelding. Een werkelijk opgeslagen upload
+waarvan het antwoord verloren gaat verschijnt na herladen eenmaal in de feed;
+het scherm verstuurt daarbij geen nieuwe upload. Serverweigering van een
+luisterticket start geen audio. Dit is geen volledige EAP-kwalificatie van de
+muziekpublicatie of bewijs van universele idempotentie.
+
+Media gebruikt dezelfde vormtaal voor collectie, lijsten, bibliotheek,
+makersbord en alle vijf lokale productiegereedschappen. Edge bedient nieuwe
+productie, sluiten, undo/redo en de bestaande export-/bewaaracties. De
+werkbank reageert op de beschikbare containerbreedte, ook binnen de bestaande
+desktop. Actieve tabbladen hebben een fijne accentlijn. Details en
+releasecontrole zijn native modale dialogen met focusbehoud. De ongekoppelde
+knop ‘Controle starten’ is vervangen door een expliciete melding: deze ruimte
+geeft geen publicatietoestemming. Er is geen nieuwe release-engine gebouwd.
+
+Lokale verificatie:
+
+- Zes browserketens slagen zonder skips: beide nieuwe DS-proeven, bestaand
+  publiceren/luisteren/waarderen, Media-lijsten, een laat luisterticket na Stop,
+  en echte foto- en video-export. Foto's en stille audiobestanden zijn lokale
+  fixtures; er is geen externe muziekbibliotheek opgehaald.
+- De DS-proeven meten Licht/Donker/Bordeaux op 390/820/1440 pixels, RTL,
+  200% tekst, één Edge en uitsluitend DS-bladen. De laatste container- en
+  tabverfijning heeft daarnaast opnieuw de Media-browserproef doorstaan.
+- 26 Sound-domeintests en 72 Media-domein-/contracttests slagen zonder skips.
+  De oude broncontrole die het legacyblad verplichtte is vervangen door de
+  centrale DS-aansluiting; de overige domeineisen blijven behouden.
+- Mobiele collectie, eigen werk, productie en desktopindeling zijn visueel
+  bekeken. Een echte desktopcontainer blijft in de bestaande werkruimteschil.
+
+Bewijs: `.review/sound-media-ds-browser-final.log`,
+`.review/media-ds-layout-final.log`, `.review/sound-ds-domain.log`,
+`.review/media-ds-domain-final.log` en `.review/sound-media-ds-scan-final.log`.
+De volledige repositorytestsuite, onafhankelijke EAP/Trust Anchor-beoordeling,
+staging en productieacceptatie zijn hiermee niet afgerond. Geen merge of
+deployment.
+
+De definitieve build, websitebeeldcontrole, DS-controle en alle 78
+repositorycontroles slagen. Logs: `.review/sound-media-ds-build-final.log`,
+`.review/sound-media-ds-images-final.log` en
+`.review/sound-media-ds-check-final.log`. De 912 verlopen APPWERKT-bewijzen
+blijven open; deze lokale batch maakt ze niet opnieuw geldig.

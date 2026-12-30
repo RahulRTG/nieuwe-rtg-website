@@ -9,7 +9,7 @@
   var token = null, nummers = [], gekozen = null;
   try { token = localStorage.getItem('rtg_member_token'); } catch (e) {}
 
-  function status(tekst, fout) { statusEl.textContent = tekst || ''; statusEl.style.color = fout ? '#e09a9a' : ''; }
+  function status(tekst, fout) { statusEl.textContent = tekst || ''; statusEl.dataset.fout = String(!!fout); }
   async function api(pad, body) {
     var r = await fetch(pad, { method: 'POST', headers: {
       'Content-Type': 'application/json', Authorization: 'Bearer ' + token
@@ -91,8 +91,9 @@
       }, body: gekozen });
       var j = await r.json().catch(function () { return {}; });
       if (!r.ok) throw new Error(j.error || 'Uw muziek kon niet worden gepubliceerd.');
+      if (!j.nummer || typeof j.nummer.id !== 'string' || typeof j.nummer.naam !== 'string') throw new Error('Publicatie is nog niet bevestigd. Controleer de muziekfeed voordat u opnieuw deelt.');
       nummers.unshift(j.nummer); sluitDelen(); teken(); status(j.nummer.naam + ' staat nu klaar voor andere luisteraars.');
-    } catch (e) { status(e.message, true); } finally { publiceer.disabled = false; }
+    } catch (e) { status(e instanceof TypeError ? 'Publicatie is nog niet bevestigd. Controleer de muziekfeed voordat u opnieuw deelt.' : e.message, true); } finally { publiceer.disabled = false; }
   });
 
   if (!token) {

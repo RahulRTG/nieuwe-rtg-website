@@ -2,6 +2,7 @@
   'use strict';
   var canvas=document.getElementById('proCanvas'), ctx=canvas.getContext('2d');
   var video=document.getElementById('proVideo'), muziek=document.getElementById('proMuziek');
+  function zetMediaBron(media, src){if(!(media instanceof HTMLMediaElement))return;media.src=src}
   var bron=null, laag=null, bronUrl=null, laagUrl=null, muziekUrl=null, vergelijk=false, raf=0;
   var basis={belichting:0,contrast:0,hooglichten:0,schaduwen:0,warmte:0,verzadiging:0,fade:0,
     vignet:0,korrel:0,scherpte:0,zoom:100,x:0,y:0,hoek:0,snelheid:100,tekstGrootte:52,
@@ -60,8 +61,8 @@
     if(!file||(!/^image\//.test(file.type)&&!/^video\//.test(file.type)))return Promise.reject(new Error('Kies een foto- of videobestand.'));
     if(bronUrl)URL.revokeObjectURL(bronUrl);bronUrl=URL.createObjectURL(file);cancelAnimationFrame(raf);
     return new Promise(function(resolve,reject){
-      if(/^image\//.test(file.type)){var im=new Image();im.onload=function(){bron={soort:'foto',element:im,w:im.naturalWidth,h:im.naturalHeight,duur:0,file:file};staat=Object.assign({},basis);historie=[];positie=-1;bewaar();render();meld('geladen',{bron:bron});resolve(bron)};im.onerror=function(){reject(new Error('Deze foto kon niet worden gelezen.'))};im.src=bronUrl;return}
-      video.onloadedmetadata=function(){bron={soort:'video',element:video,w:video.videoWidth,h:video.videoHeight,duur:video.duration||0,file:file};video.currentTime=0;staat=Object.assign({},basis);historie=[];positie=-1;bewaar();render();meld('geladen',{bron:bron});resolve(bron)};video.onerror=function(){reject(new Error('Deze video kon niet worden gelezen.'))};video.src=bronUrl;video.load();
+      if(/^image\//.test(file.type)){var bronFoto=new Image();bronFoto.onload=function(){bron={soort:'foto',element:this,w:this.naturalWidth,h:this.naturalHeight,duur:0,file:file};staat=Object.assign({},basis);historie=[];positie=-1;bewaar();render();meld('geladen',{bron:bron});resolve(bron)};bronFoto.onerror=function(){reject(new Error('Deze foto kon niet worden gelezen.'))};bronFoto.src=bronUrl;return}
+      video.onloadedmetadata=function(){bron={soort:'video',element:video,w:video.videoWidth,h:video.videoHeight,duur:video.duration||0,file:file};video.currentTime=0;staat=Object.assign({},basis);historie=[];positie=-1;bewaar();render();meld('geladen',{bron:bron});resolve(bron)};video.onerror=function(){reject(new Error('Deze video kon niet worden gelezen.'))};zetMediaBron(video,bronUrl);video.load();
     });
   }
   function zet(k,v,commit){staat[k]=v;if(k==='snelheid')video.playbackRate=Number(v)/100;if(k==='bronVolume'||k==='dempen')video.volume=staat.dempen?0:Number(staat.bronVolume)/100;if(k==='muziekVolume')muziek.volume=Number(v)/100;render();if(commit)bewaar();meld('staat',{staat:kopie()})}
@@ -69,8 +70,8 @@
   function zoek(t){if(!bron||bron.soort!=='video')return;video.currentTime=Math.max(0,Math.min(bron.duur,Number(t)||0));render()}
   function key(){if(!bron||bron.soort!=='video')return;var t=video.currentTime,v={};['belichting','contrast','warmte','verzadiging','zoom','x','y','hoek','tekstGrootte','tekstY'].forEach(function(k){v[k]=staat[k]});staat.keys=staat.keys.filter(function(k){return Math.abs(k.t-t)>.05});staat.keys.push({t:t,v:v});bewaar();render();meld('keys',{keys:staat.keys})}
   function cues(tekst){var uit=[];String(tekst||'').split(/\n/).forEach(function(r){var m=r.match(/^\s*(\d+):(\d+(?:\.\d+)?)\s*-\s*(\d+):(\d+(?:\.\d+)?)\s+(.+)$/);if(m)uit.push({van:Number(m[1])*60+Number(m[2]),tot:Number(m[3])*60+Number(m[4]),tekst:m[5].trim().slice(0,220)})});staat.cues=uit;bewaar();render();return uit.length}
-  function voegLaag(file){if(!file||!/^image\//.test(file.type))return Promise.reject(new Error('Kies een afbeeldingslaag.'));if(laagUrl)URL.revokeObjectURL(laagUrl);laagUrl=URL.createObjectURL(file);return new Promise(function(ok,mis){var im=new Image();im.onload=function(){laag={element:im,w:im.naturalWidth,h:im.naturalHeight};render();ok()};im.onerror=mis;im.src=laagUrl})}
-  function voegMuziek(file){if(!file||!/^audio\//.test(file.type))return Promise.reject(new Error('Kies een audiobestand.'));if(muziekUrl)URL.revokeObjectURL(muziekUrl);muziekUrl=URL.createObjectURL(file);muziek.src=muziekUrl;muziek.volume=staat.muziekVolume/100;meld('muziek',{naam:file.name})}
+  function voegLaag(file){if(!file||!/^image\//.test(file.type))return Promise.reject(new Error('Kies een afbeeldingslaag.'));if(laagUrl)URL.revokeObjectURL(laagUrl);laagUrl=URL.createObjectURL(file);return new Promise(function(ok,mis){var laagBeeld=new Image();laagBeeld.onload=function(){laag={element:this,w:this.naturalWidth,h:this.naturalHeight};render();ok()};laagBeeld.onerror=mis;laagBeeld.src=laagUrl})}
+  function voegMuziek(file){if(!file||!/^audio\//.test(file.type))return Promise.reject(new Error('Kies een audiobestand.'));if(muziekUrl)URL.revokeObjectURL(muziekUrl);muziekUrl=URL.createObjectURL(file);zetMediaBron(muziek,muziekUrl);muziek.volume=staat.muziekVolume/100;meld('muziek',{naam:file.name})}
   video.addEventListener('timeupdate',function(){var eind=Number(document.getElementById('proTot').value)||Infinity;if(video.currentTime>=eind){video.pause();muziek.pause();render();meld('speel',{aan:false})}});
   window.RTGMediaEditor={laad:laad,zet:zet,reeks:function(v){Object.assign(staat,v||{});bewaar();render();meld('staat',{staat:kopie()})},undo:undo,redo:redo,speel:speel,zoek:zoek,key:key,cues:cues,voegLaag:voegLaag,voegMuziek:voegMuziek,render:render,vergelijk:function(v){vergelijk=v;render()},staat:function(){return kopie()},bron:function(){return bron},luister:function(f){luisteraars.push(f)},onderdelen:function(){return{canvas:canvas,video:video,muziek:muziek,render:render}}};
 })();

@@ -252,7 +252,9 @@
     "office-workflow",
     "office-docs",
     "wereld-feed",
-    "studio"
+    "studio",
+    "sound",
+    "mediastudio"
   ],
   "themabaar": [
     "--ds-grond",
@@ -656,6 +658,8 @@
     "public/apps/foundation/index.html": "test/foundation-home-ds.e2e.js",
     "public/apps/office.html": "test/office-ds.e2e.js",
     "public/apps/wereld.html": "test/wereld-ds.e2e.js",
-    "public/apps/klankwerk.html": "test/studio-ds.e2e.js"
+    "public/apps/klankwerk.html": "test/studio-ds.e2e.js",
+    "public/apps/muziek.html": "test/sound-ds.e2e.js",
+    "public/apps/media.html": "test/media-ds.e2e.js"
   }
 }

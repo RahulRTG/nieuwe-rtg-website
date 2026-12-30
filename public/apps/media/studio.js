@@ -7,8 +7,8 @@
   function openStudio(){studioHerkomst=document.activeElement;main.hidden=true;studio.hidden=false;studioKnoppen().forEach(function(b){b.setAttribute('aria-expanded','true')});kies('studio');document.getElementById('studioSluit').focus()}
   function sluitStudio(){studio.hidden=true;main.hidden=false;studioKnoppen().forEach(function(b){b.setAttribute('aria-expanded','false')});kies('wereld');if(studioHerkomst&&document.contains(studioHerkomst))studioHerkomst.focus();studioHerkomst=null}
   function rechtKnoppen(){return document.querySelectorAll('[aria-controls="mediaRechten"]')}
-  function openRechten(){rechtenHerkomst=document.activeElement;rechten.hidden=false;rechtKnoppen().forEach(function(b){b.setAttribute('aria-expanded','true')});document.getElementById('releaseStand').textContent='controle geopend';kies('rechten');document.getElementById('rechtenSluit').focus()}
-  function sluitRechten(){rechten.hidden=true;rechtKnoppen().forEach(function(b){b.setAttribute('aria-expanded','false')});kies(studio.hidden?'wereld':'studio');if(rechtenHerkomst&&document.contains(rechtenHerkomst))rechtenHerkomst.focus()}
+  function openRechten(){rechtenHerkomst=document.activeElement;rechten.hidden=false;if(!rechten.open)rechten.showModal();rechtKnoppen().forEach(function(b){b.setAttribute('aria-expanded','true')});document.getElementById('releaseStand').textContent='controle geopend';kies('rechten');document.getElementById('rechtenSluit').focus()}
+  function sluitRechten(){rechten.hidden=true;if(rechten.open)rechten.close();rechtKnoppen().forEach(function(b){b.setAttribute('aria-expanded','false')});kies(studio.hidden?'wereld':'studio');if(rechtenHerkomst&&document.contains(rechtenHerkomst))rechtenHerkomst.focus()}
   document.getElementById('nieuwKnop').onclick=openStudio;
   document.getElementById('studioSluit').onclick=sluitStudio;
   document.getElementById('rechtenKnop').onclick=openRechten;

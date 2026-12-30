@@ -250,6 +250,19 @@ function evidenceState(root, head, screens) {
   };
 }
 
+// Declaraties, geen verbruiksmeting. Null blijft onbekend; foutieve invoer
+// mag nooit als ontbrekende grens verdwijnen. Review was in v2 optioneel.
+function budgetErrors(budget) {
+  if (!budget || typeof budget !== 'object' || Array.isArray(budget)) return ['task.budget'];
+  const keys = ['minutes', 'tokens', 'ciMinutes', 'reviewMinutes'];
+  const errors = keys.slice(0, 3).filter(k => !Object.hasOwn(budget, k)).map(k => 'task.budget.' + k);
+  for (const [k, v] of Object.entries(budget)) {
+    if (!keys.includes(k) || v !== null && (!Number.isFinite(v) || v < 0 ||
+        v > Number.MAX_SAFE_INTEGER || k === 'tokens' && !Number.isSafeInteger(v))) errors.push('task.budget.' + k);
+  }
+  return errors;
+}
+
 function validateEnvelope(envelope, options = {}) {
   const errors = [];
   const warnings = Cure.validateReview(envelope && envelope.cure, {
@@ -264,10 +277,7 @@ function validateEnvelope(envelope, options = {}) {
   if (!envelope || !envelope.task || !String(envelope.task.agent || '').trim()) errors.push('task.agent');
   if (!envelope || !envelope.task || !Architect.TAAKKLASSEN[envelope.task.class]) errors.push('task.class');
   if (!envelope || !envelope.task || !RISKS.has(envelope.task.risk)) errors.push('task.risk');
-  if (envelope && envelope.task && envelope.task.budget) {
-    for (const [name, value] of Object.entries(envelope.task.budget))
-      if (value !== null && (!Number.isFinite(value) || value < 0)) errors.push('task.budget.' + name);
-  }
+  errors.push(...budgetErrors(envelope?.task?.budget));
   if (!envelope || !envelope.git || !/^[0-9a-f]{40}$/.test(String(envelope.git.headCommit || ''))) errors.push('git.headCommit');
   if (!envelope || !envelope.git || !/^[0-9a-f]{40}$/.test(String(envelope.git.baseCommit || ''))) errors.push('git.baseCommit');
   if (envelope && envelope.git && envelope.git.baseCommit !== envelope.git.headCommit) errors.push('git.baseCommit-not-head');
@@ -300,6 +310,9 @@ function validateEnvelope(envelope, options = {}) {
 }
 
 function buildEnvelope(options) {
+  const budget = { minutes: options.budgetMinutes ?? null, tokens: options.budgetTokens ?? null,
+    ciMinutes: options.budgetCiMinutes ?? null, reviewMinutes: options.budgetReviewMinutes ?? null };
+  if (budgetErrors(budget).length) throw new Error('Ongeldige budgetdeclaratie.');
   const started = performance.now();
   let checkpoint = started;
   const phases = {};
@@ -379,11 +392,7 @@ function buildEnvelope(options) {
       class: options.taskClass,
       subject,
       risk: riskFor(allowed),
-      budget: {
-        minutes: Number.isFinite(options.budgetMinutes) ? options.budgetMinutes : null,
-        tokens: Number.isFinite(options.budgetTokens) ? options.budgetTokens : null,
-        ciMinutes: Number.isFinite(options.budgetCiMinutes) ? options.budgetCiMinutes : null
-      }
+      budget
     },
     git: {
       baseCommit: base,

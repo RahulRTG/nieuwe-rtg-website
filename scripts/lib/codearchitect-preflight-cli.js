@@ -3,6 +3,8 @@
 /* CLI-adapter voor de bestaande Proof Envelope: argumenten, weergave en
    exitcode. De projectie en haar oordeel blijven bij proof-envelope. */
 const P = require('./proof-envelope');
+const BUDGETS = Object.freeze({ 'budget-minutes': 'budgetMinutes', 'budget-tokens': 'budgetTokens',
+  'budget-ci-minutes': 'budgetCiMinutes', 'budget-review-minutes': 'budgetReviewMinutes' });
 
 function opties(args) {
   const uit = {};
@@ -10,13 +12,31 @@ function opties(args) {
     if (!arg.startsWith('--')) continue;
     const i = arg.indexOf('=');
     const key = arg.slice(2, i < 0 ? undefined : i);
+    if (key.startsWith('budget-') && (!Object.hasOwn(BUDGETS, key) || Object.hasOwn(uit, key)))
+      throw new Error('Onbekende of dubbele budgetoptie.');
     uit[key] = i < 0 ? true : arg.slice(i + 1);
   }
   return uit;
 }
 
 function preflight(args, { json = false, buildEnvelope = P.buildEnvelope, log = console.log } = {}) {
-  const o = opties(args);
+  let o;
+  const budget = {};
+  try {
+    o = opties(args);
+    for (const [key, name] of Object.entries(BUDGETS)) {
+      const v = o[key];
+      if (v !== undefined && (typeof v !== 'string' || !/^\d+(?:\.\d+)?$/.test(v) ||
+          !Number.isFinite(Number(v)) || Number(v) > Number.MAX_SAFE_INTEGER ||
+          Number(v) === 0 && /[1-9]/.test(v) ||
+          name === 'budgetTokens' && (!/^\d+$/.test(v) || !Number.isSafeInteger(Number(v)))))
+        throw new Error('Ongeldige budgetoptie.');
+      budget[name] = v === undefined ? null : Number(v);
+    }
+  } catch (error) {
+    log(json ? JSON.stringify({ valid: false, error: error.message }) : error.message);
+    return 2;
+  }
   const allowedFiles = String(o.allow || o.subject || '').split(',').map(x => x.trim()).filter(Boolean);
   const envelope = buildEnvelope({
     taskId: o.task,
@@ -28,9 +48,7 @@ function preflight(args, { json = false, buildEnvelope = P.buildEnvelope, log = 
     baseCommit: o.base,
     integrationRef: o['integration-ref'],
     prSnapshot: o['pr-snapshot'],
-    budgetMinutes: o['budget-minutes'] == null ? null : Number(o['budget-minutes']),
-    budgetTokens: o['budget-tokens'] == null ? null : Number(o['budget-tokens']),
-    budgetCiMinutes: o['budget-ci-minutes'] == null ? null : Number(o['budget-ci-minutes'])
+    ...budget
   });
   if (json) log(JSON.stringify(envelope, null, 1));
   else {

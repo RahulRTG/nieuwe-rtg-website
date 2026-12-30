@@ -1629,3 +1629,48 @@ De bestaande mutatiemotor kwalificeert de harde afwijzing op `38d201b78`:
 33 groen na herstel. Geen skips of timeouts. `MUTATIES.json` en
 `../cure-ast-immunity-proof/` bewaren bron-, toets- en runtimebinding. Dit is
 gevoeligheid voor deze terugval, geen onafhankelijk examen van CURE.
+
+## Budgetdeclaraties mogen niet stil verdwijnen (30 december 2026)
+
+De bestaande Proof Envelope zette een niet-eindige opgegeven budgetwaarde om
+naar `null`, dezelfde waarde als een niet-opgegeven grens. De CLI maakte van een
+lege waarde of losse vlag bovendien nul of één. Daardoor kon de opgeslagen
+opdracht een andere grens dragen dan de invoer. Dit is instrumentenschuld;
+de reparatie blijft bij de bestaande Envelope en CLI.
+
+Ongeldige API-budgetten worden nu vóór brononderzoek geweigerd. De validator
+vereist de drie bestaande budgetvelden en weigert onbekende velden, verkeerde
+typen, negatieve en niet-eindige waarden en getallen boven de veilige
+JavaScript-getalgrens. Tokens moeten gehele getallen zijn. De optionele
+`reviewMinutes` houdt menselijke beoordeling gescheiden van `minutes`, `tokens`
+en `ciMinutes`; oudere v2-envelopes met de drie oorspronkelijke velden blijven
+leesbaar. Null betekent onbekend, nul betekent een expliciete nulgrens.
+
+De bestaande CLI kent `--budget-minutes`, `--budget-tokens`,
+`--budget-ci-minutes` en `--budget-review-minutes`, elk met `=<getal>`.
+Minuten mogen decimalen zijn, tokens alleen gehele decimale getallen. Lege,
+tekstuele, dubbele en onbekende budgetopties stoppen met exit 2. Ook een
+tokenfractie die numeriek naar een geheel getal afrondt en een positieve
+minuutfractie die naar nul onderloopt worden geweigerd. Dit verandert geen
+kwaliteitsnorm en verleent geen uitvoerbevoegdheid.
+
+De eerste 32 gerichte tegenproeven geven vóór de reparatie twintig fouten en
+twaalf geldige controles. Twee aanvullende afrondingsproeven zakken vóór de
+aangescherpte tekstcontrole. Daarna slagen alle 86 Envelope-, kandidaat- en
+CLI-tests, inclusief het echte CLI-proces met exit 2; geen skips. De voorafgaande
+broninspectie is schema-geldig, maar meldt onvoldoende algemene architectuur-
+en toetscontext. De volledige beschikbare lijsten van elf andere open PR's
+tonen geen overlap op de vijf bronpaden. Dit zijn afzonderlijke momentopnamen,
+geen onafhankelijke inhoudelijke goedkeuring.
+
+**Dekking:** invoerintegriteit van budgetdeclaraties. Er is hiermee nog geen
+gezamenlijke verbruiksmeter, reviewtijdmeting, accountbreed CI-budget of
+automatische stop van alle ontwikkelactiviteiten bewezen. Die handhaving blijft
+open; een geldig budgetobject is geen bewijs dat een opdracht binnen budget bleef.
+
+De volledige CI op de voorafgaande kandidaat `a4bee06e3` faalt afzonderlijk op
+de bestaande vooruitkijkvoorwaarde in `test/office-payroll-dekking.test.js`:
+de NL-jaargang eindigt op 31 december 2026 zonder opvolger in de proefopstelling.
+De drie overige workflows slagen. Geen jaargang, geldigheidsdatum, test of norm
+is hiervoor gewijzigd; deze onderhoudsblokkade blijft zichtbaar. Een nieuwe
+jaargang vereist eigen bronkwalificatie, geen kalenderverlenging voor groene CI.

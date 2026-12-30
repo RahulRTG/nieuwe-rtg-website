@@ -57,13 +57,18 @@ test('REQUEST UI separates asking, acknowledging and a doubly confirmed COPY ans
   await a.page.getByRole('button', { name: 'Bekijken en bevestigen', exact: true }).click();
   await a.page.getByRole('button', { name: 'Verzoek aanbieden', exact: true }).click();
   await a.page.locator('#dropRows').getByText(/OFFERED/).waitFor();
-  /* Een trage lijst: een knop die er staat, moet ook werken. Verversen haalde de lijst
-     twee keer op en negeerde tussen die twee in elke klik zonder iets te zeggen. */
+  /* Een knop die er staat, moet ook werken. Verversen haalde de lijst twee keer op en negeerde
+     tussen die twee in elke klik zonder iets te zeggen. Een tweede ophaling blijft hier hangen
+     tot de bevestiging er staat; komt hij er toch, dan wordt de klik hieronder ingeslikt. */
+  let lijsten = 0, laatDoor;
+  const tweede = new Promise(klaar => { laatDoor = klaar; });
   await b.page.route('**/api/bestanden/drop/list', async route => {
-    await new Promise(klaar => setTimeout(klaar, 1500)); await route.continue(); });
+    if (++lijsten > 1) await tweede; await route.continue(); });
   await b.page.locator('#dropRefresh').click();
   await b.page.getByRole('button', { name: 'Bekijken en bevestigen', exact: true }).click();
-  await b.page.unroute('**/api/bestanden/drop/list');
+  await b.page.getByRole('button', { name: 'Verzoek aannemen zonder gegevensverstrekking', exact: true }).waitFor();
+  assert.equal(lijsten, 1, 'een keer verversen haalt de lijst een keer op');
+  laatDoor();
   await b.page.getByRole('button', { name: 'Verzoek aannemen zonder gegevensverstrekking', exact: true }).click();
   await b.page.locator('#dropRows').getByText(/COMPLETED/).waitFor();
   assert.equal(await b.page.getByRole('button', { name: 'Lezen', exact: true }).count(), 0);

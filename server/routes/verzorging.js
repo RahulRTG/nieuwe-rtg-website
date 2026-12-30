@@ -5,16 +5,15 @@
    Onderaan staat de LEDENkant van de salon: dezelfde agenda, maar dan van de
    kant van wie er een afspraak maakt, op codenaam. */
 module.exports = (kern) => {
-  const { app, db, auth, liveCodename, supplierAuth, beauty, petcare, kinderopvangZaak: opvang, verzorgingLeden,
+  const { app, auth, liveCodename, supplierAuth, beauty, petcare, kinderopvangZaak: opvang, verzorgingLeden,
     kinderopvangOuder: opvangwijzer, gegevensStop } = kern;
   const stuur = (res, r) => { const { status, ...rest } = r; res.status(status || 200).json(rest); };
-  const maak = (basis, capNaam, domein) => (pad, fn) => app.post(basis + pad, supplierAuth, (req, res) => {
-    const caps = db.capsVan(req.supplier);
-    if (!caps.includes(capNaam)) { res.status(403).json({ error: 'Deze zaak is geen ' + domein + '.' }); return; }
+  const maak = (basis, magZaak, domein) => (pad, fn) => app.post(basis + pad, supplierAuth, (req, res) => {
+    if (!magZaak(req.supplier)) { res.status(403).json({ error: 'Deze zaak is geen ' + domein + '.' }); return; }
     stuur(res, fn(req.supplier.code, req.body || {}));
   });
 
-  const b = maak('/api/supplier/beauty', 'beauty', 'beauty-salon');
+  const b = maak('/api/supplier/beauty', beauty.inrichting.magZaak, 'beauty-salon');
   b('', (code) => beauty.overzicht(code));
   b('/boek', (code, x) => beauty.boek(code, x));
   b('/status', (code, x) => beauty.afspraakStatus(code, x.id, x.status));
@@ -22,7 +21,7 @@ module.exports = (kern) => {
   b('/walkin', (code, x) => beauty.walkIn(code, x));
   b('/walkin/status', (code, x) => beauty.walkStatus(code, x.id, x.status));
 
-  const p = maak('/api/supplier/petcare', 'petcare', 'petcare-bedrijf');
+  const p = maak('/api/supplier/petcare', petcare.inrichting.magZaak, 'petcare-bedrijf');
   p('', (code) => petcare.overzicht(code));
   p('/checkin', (code, x) => petcare.checkIn(code, x));
   p('/checkuit', (code, x) => petcare.checkUit(code, x.id));
@@ -33,7 +32,7 @@ module.exports = (kern) => {
   p('/trim', (code, x) => petcare.trimBoek(code, x));
   p('/trim/klaar', (code, x) => petcare.trimKlaar(code, x.id));
 
-  const o = maak('/api/supplier/opvang', 'opvang', 'kinderopvang');
+  const o = maak('/api/supplier/opvang', opvang.magZaak, 'kinderopvang');
   o('', (code) => opvang.overzicht(code));
   o('/kind', (code, x) => opvang.kindMeld(code, x));
   o('/kind/ophaal', (code, x) => opvang.kindOphaal(code, x));

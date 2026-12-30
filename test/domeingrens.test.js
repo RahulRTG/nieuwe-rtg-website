@@ -156,6 +156,12 @@ test('opvanglezers en vakvoorstellen bewaren de rol en de juiste late bron', () 
   schema = { aanvaard: id => id, voorstel: () => 'voorstel' };
   assert.deepEqual(deuren.opvangKantoor.bord(), { dossiers: 2 });
   assert.deepEqual(deuren.kinderopvangZaak.overzicht('zaak-1'), { code: 'zaak-1' });
+  const actor = { code: 'zaak-1' };
+  kinderen.inrichting = { magZaak: wie => wie === actor };
+  assert.equal(deuren.kinderopvangZaak.magZaak(actor), true);
+  kinderen = { inrichting: { magZaak: () => false } };
+  assert.equal(deuren.kinderopvangZaak.magZaak(actor), false, 'een vervangende bron wordt herlezen');
+  assert.equal(deuren.kinderopvangZaak.inrichting, undefined, 'geen inrichtingsschrijvers of bronobject');
   assert.equal(deuren.kinderopvangZaak.dossierLijst, undefined);
   assert.equal(deuren.opvangKantoor.kindMeld, undefined);
   assert.equal(deuren.kinderopvangOuder.kindMeld, undefined);

@@ -2,6 +2,28 @@
 
 ## Gezamenlijke afbouw — 30 december 2026, in uitvoering
 
+
+Zes zaakrouters (Alpine, Marina, Gebouw, Clubs, Planners en Verzorging) ontvangen
+geen db meer. Hun bestaande inrichtingseigenaar beantwoordt uitsluitend de
+werkvormvraag via de actuele canonieke capregel. Kinderopvang deelt alleen
+deze boolean-handeling via zijn bestaande beperkte interface, geen inrichting
+of schrijfrechten. De contextmeters dalen naar 2867 naamtoekenningen en 44 brede
+opslagcontexten; 35 accountcontexten blijven. De 42 kern-/grensproeven en 51
+bestaande HTTP-domeinproeven slagen op Node 26.15.1, nul skips, inclusief alle
+betrokken zaakroutes en directe intrekking. Logs: `zaakrechten-kern.log` en
+`zaakrechten-http.log`. Dit bewijst deze verkleining, niet alle indirecte
+referenties of representatieve platformprestaties. CURE-preflight hield vier
+contextonbekenden (exit 2); dit is geen groen architectuurexamen.
+
+De volledige norm op `71db334ea` heeft na bronherstel nog precies één
+overschrijding: 462 ongemeten mutatieproeven tegenover maximaal 282. Geen norm
+is versoepeld. De 416 bewaarde mergebronkopieën zijn hashgecontroleerd buiten
+de productboom geplaatst in `../bronnen/samenvoeg-bronkopieen`; hun manifest
+bewaart de oude en nieuwe paden. Daardoor telt de scanner geen archiefbron meer
+als product. Log: `norm-na-rtgone.log`; de eerdere vervuilde metingen blijven
+als archief bewaard. Mutatiekwalificatie en volledige CI blijven open.
+
+
 RTG ONE is inhoudelijk geïntegreerd met behoud van beide Code Architect-ingangen
 (`dossier` en `verify-candidate`) en de expliciete toegangsproxy. De gezamenlijke
 bron heeft 244 contexten, 2873 naamtoekenningen, 50 brede opslagcontexten en
@@ -42,7 +64,8 @@ Lazy beelden buiten het viewport blokkeren de audit niet; kapotte zichtbare
 beelden blijven rood. De Bordeaux-alias en donkere detailcontrasten zijn
 centraal hersteld. Build en beeldherkomst zijn via hun bestaande producenten
 ververst. Op Node 26.15.1: 13/13 browserproeven, 79/79 domeinproeven en afzonderlijk
-11/11 eigenaar/widgetproeven plus 20/20 registerratelproeven; nul overslagen.
+11/11 eigenaar/widgetproeven; afzonderlijk 20/20 registerratelproeven op
+Node 24.18.0. Alle genoemde ronden zonder overslagen.
 De zes eerder falende auditroutes slagen op zowel 390 als 1440 pixels.
 Logs: `.release/gezamenlijk/vervolg/ci-herstel-*`. Dit is gerichte reparatie,
 geen volledige platformkwalificatie. Ongemeten mutatieproeven en herleiding van

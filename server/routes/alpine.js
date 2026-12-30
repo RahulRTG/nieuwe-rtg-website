@@ -1,7 +1,7 @@
 /* Domein "alpine": het wintersport- en seizoensresort voor partners met de
    alpine-cap; de kern in server/kern/alpine.js. */
 module.exports = (kern) => {
-  const { app, db, supplierAuth, alpine } = kern;
+  const { app, supplierAuth, alpine } = kern;
   const stuur = (res, r) => { const { status, ...rest } = r; res.status(status || 200).json(rest); };
   /* De paden staan voluit en niet als '/api/supplier/alpine' + pad. Zo'n
      opgebouwd pad ziet scripts/schakelbaar.js niet, en wat die census niet
@@ -9,8 +9,7 @@ module.exports = (kern) => {
      sluiten (scripts/check.js regel 45). De caps-controle blijft hier op EEN
      plek staan; alleen de registratie is uitgeschreven. */
   const doe = (fn) => (req, res) => {
-    const caps = db.capsVan(req.supplier);
-    if (!caps.includes('alpine')) { res.status(403).json({ error: 'Deze zaak is geen wintersportresort.' }); return; }
+    if (!alpine.inrichting.magZaak(req.supplier)) { res.status(403).json({ error: 'Deze zaak is geen wintersportresort.' }); return; }
     stuur(res, fn(req.supplier.code, req.body || {}));
   };
 

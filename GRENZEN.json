@@ -57,7 +57,6 @@
     "alpine": [
       "alpine",
       "app",
-      "db",
       "status",
       "supplierAuth"
     ],
@@ -329,7 +328,6 @@
     ],
     "clubs": [
       "app",
-      "db",
       "fitclub",
       "golfclub",
       "status",
@@ -592,7 +590,6 @@
     ],
     "gebouw": [
       "app",
-      "db",
       "gebouw",
       "status",
       "supplierAuth"
@@ -1157,7 +1154,6 @@
     ],
     "marina": [
       "app",
-      "db",
       "marina",
       "status",
       "supplierAuth"
@@ -2016,7 +2012,6 @@
     "planners": [
       "advies",
       "app",
-      "db",
       "polis",
       "status",
       "supplierAuth",
@@ -3091,7 +3086,6 @@
       "app",
       "auth",
       "beauty",
-      "db",
       "gegevensStop",
       "kinderopvangOuder",
       "kinderopvangZaak",

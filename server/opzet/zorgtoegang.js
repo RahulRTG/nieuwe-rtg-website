@@ -5,7 +5,10 @@
 const dienst = require('./dienstlezing');
 module.exports = bronnen => Object.freeze({
   opvangKantoor: dienst(() => bronnen.opvangKantoor, ["bord","dienstZet","dossierLijst","dossierMaak","faseZet","locatieLijst","locatieZet"]),
-  kinderopvangZaak: dienst(bronnen.opvang, ["kindMeld","kindOphaal","nannyVraag","nannyZet","overzicht","verslagMaak"]),
+  kinderopvangZaak: Object.freeze({
+    ...dienst(bronnen.opvang, ["kindMeld","kindOphaal","nannyVraag","nannyZet","overzicht","verslagMaak"]),
+    magZaak: supplier => bronnen.opvang().inrichting.magZaak(supplier)
+  }),
   kinderopvangOuder: dienst(bronnen.opvangwijzer, ["mijn","overzicht","vraag","weg"]),
   vakschemaLid: dienst(bronnen.vakschema, ["aanvaard","mijn","weiger"]),
   vakschemaVakman: dienst(bronnen.vakschema, ["mijnVoorstellen","voorstel"]),

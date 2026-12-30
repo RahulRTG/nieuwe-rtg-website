@@ -2,14 +2,13 @@
    De havenmeester stuurt vanuit de leverancier-app; de steiger, service en
    de marina-concierge werken met dezelfde endpoints vanaf de PDA. */
 module.exports = (kern) => {
-  const { app, db, supplierAuth, marina } = kern;
+  const { app, supplierAuth, marina } = kern;
   const stuur = (res, r) => { const { status, ...rest } = r; res.status(status || 200).json(rest); };
   /* De paden staan voluit: een opgebouwd pad is onzichtbaar voor de
      schakelkast en dus niet vanuit de boardroom te sturen (scripts/check.js
      regel 45). De caps-controle blijft op EEN plek. */
   const doe = (fn) => (req, res) => {
-    const caps = db.capsVan(req.supplier);
-    if (!caps.includes('marina')) { res.status(403).json({ error: 'Deze zaak is geen jachthaven.' }); return; }
+    if (!marina.inrichting.magZaak(req.supplier)) { res.status(403).json({ error: 'Deze zaak is geen jachthaven.' }); return; }
     stuur(res, fn(req.supplier.code, req.body || {}));
   };
 

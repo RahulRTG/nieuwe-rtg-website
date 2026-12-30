@@ -64,11 +64,17 @@
       const stand = n('p', p.status, 'ds-meta'); stand.dataset.opdrachtStatus = ''; vak.appendChild(stand);
       if (p.moment) vak.appendChild(n('p', 'Eigen programmamoment: dag ' + p.moment.dag + ' · ' + p.moment.tijd +
         ' lokale bestemmingstijd · ' + p.moment.duurMinuten + ' minuten · daarna ' + p.moment.bufferMinuten + ' minuten overstaptijd.', 'ds-meta'));
-      vak.appendChild(n('p', 'Verschuldigd bij levering: ' + new Intl.NumberFormat(document.documentElement.lang || 'nl', {
+      vak.appendChild(n('p', (p.annulering ? 'Verschuldigd na annulering: ' : 'Verschuldigd bij levering: ') + new Intl.NumberFormat(document.documentElement.lang || 'nl', {
         style: 'currency', currency: p.valuta || 'EUR'
       }).format(p.verschuldigdCenten / 100), 'ds-meta'));
       if (p.bewijsRef) vak.appendChild(n('p', 'Bronreferentie: ' + p.bewijsRef, 'ds-meta'));
-      const acties = reis.status === 'herstel-vereist' ? [] : p.status === 'aangevraagd'
+      const nee = p.annulering;
+      if (nee) vak.appendChild(n('p', { vervallen: 'Deze opdracht is geannuleerd voordat u hem aanvaardde.',
+        gehouden: 'Deze opdracht is geannuleerd. Het bedrag hierboven blijft staan.', aanvaard: 'Deze opdracht is geannuleerd met de lagere vergoeding.',
+        voorgesteld: 'Deze opdracht is geannuleerd. Het reisbureau vraagt u ' + new Intl.NumberFormat(document.documentElement.lang || 'nl', { style: 'currency', currency: 'EUR' })
+          .format(nee.verminderingCenten / 100) + ' minder te rekenen.' }[nee.stand], 'ds-meta'));
+      const acties = nee ? (nee.stand === 'voorgesteld' ? [['aanvaard-vermindering', 'Aanvaard lagere vergoeding'], ['houd-bedrag', 'Houd vast aan het hele bedrag']] : [])
+        : reis.status === 'herstel-vereist' ? [] : p.status === 'aangevraagd'
         ? [['accepteer', 'Accepteer eigen onderdeel'], ['weiger', 'Weiger eigen onderdeel']]
         : p.status === 'bevestigd' ? [['lever', 'Leg eigen levering vast']] : [];
       if (acties.length) {

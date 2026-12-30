@@ -4,7 +4,7 @@
 'use strict';
 
 const caps = require('../../kern/commercie/capaciteiten');
-const ladder = require('../../kern/pasladder');
+const { magZaakAanmelden, PAS_FOUT } = require('../../kern/paseis');
 const register = require('../../seed/genres');
 const controle = require('../../kern/bedrijfscontrole');
 const kvk = require('../../kern/kvkvoorcontrole');
@@ -38,29 +38,22 @@ module.exports = (kern) => {
      naam als een routebestand dat verder reikt dan zijn werk. */
   const { app, db, resolveSession } = kern;
 
-  /* DEZELFDE POORT ALS DE AANVRAAG, en om dezelfde reden. Hier stond
-     `sess.tier === 'business'`: een harde tredecontrole in de code. Dat is de
-     gelijkstelling die dit huis heeft teruggedraaid -- de Business Pass is een
-     lidmaatschapsniveau en geen vergunning om een bedrijf te hebben. Een lid met
-     een gewone RTG Pass dat partner is, moet zijn eigen aanvragen kunnen zien.
-     De vraag "mag deze trede partner zijn" hoort op één plek te worden gesteld,
-     en dat is de capability (CONTROLPLANE.md). */
+  /* Wie een zaak mag aanmelden staat in kern/paseis.js, voor alle deuren gelijk. */
   function partnerSessie(req) {
     const token = String((req.body || {}).passToken || (req.headers.authorization || '').replace(/^Bearer\s+/i, '') || '');
     const sess = token ? resolveSession(token) : null;
-    return sess && caps.mag(sess.tier, 'can_be_partner') ? sess : null;
+    return magZaakAanmelden(sess) ? sess : null;
   }
 
   /* ACHTER DEZELFDE POORT ALS DE REST VAN DEZE MODULE. Dit stond open: de
      ladder (trede "de dwaler") klopte op deze deur zonder sleutel en kreeg een
      geslaagd antwoord. Wat eruit komt is geen geheim -- bedrijfstypes met hun
      eisen -- maar het is wel de volledige kaart van wat RTG van een partner
-     vraagt, en die hoort bij iemand die partner MAG worden.
+     vraagt, en die hoort bij iemand die een zaak kan aanmelden.
      Het scherm dat hem aanroept (public/apps/partner-worden.js) stuurt de
      ledentoken al mee, dus dit breekt niets. */
   app.post('/api/partner/types', (req, res) => {
-    if (!partnerSessie(req)) return res.status(403).json({ error: 'Log in met een pas die partner mag zijn (' +
-      caps.tredenMet('can_be_partner').map(t => (ladder.trede(t) || {}).naam || t).join(' of ') + ').' });
+    if (!partnerSessie(req)) return res.status(403).json({ error: PAS_FOUT });
     const types = register.aanvraagbareGenres().map(code => {
       const def = db.data.supplierTypes[code] || register.GENRES[code];
       return { code, label: def.label, industry: def.industry,
@@ -77,9 +70,7 @@ module.exports = (kern) => {
 
   app.post('/api/partner/applications/mijn', (req, res) => {
     const sess = partnerSessie(req);
-    if (!sess) return res.status(403).json({ error: 'Log in met een pas die partner mag zijn (' +
-      caps.tredenMet('can_be_partner').map(t => (ladder.trede(t) || {}).naam || t).join(' of ') +
-      ') om uw aanvragen te zien.' });
+    if (!sess) return res.status(403).json({ error: PAS_FOUT });
     const aanvragen = (db.data.partnerApplications || []).filter(a => a.businessPass && a.businessPass.key === sess.key)
       .slice(0, 20).map(a => {
         const stand = controle.herbereken(a.toelating, klokNu());
@@ -108,7 +99,7 @@ module.exports = (kern) => {
      echt: types en 'mijn aanvragen' zijn LEZERS, de aanvraag is de handeling
      met alle officiele controles eraan. */
   require('./partneraanmelding-aanvraag')({ kern, partnerSessie, register, controle,
-    internationaal, kvk, geldigeUrl, teVeel, klokNu, klokDatum, caps, ladder });
+    internationaal, kvk, geldigeUrl, teVeel, klokNu, klokDatum, caps, PAS_FOUT });
 
 
 };

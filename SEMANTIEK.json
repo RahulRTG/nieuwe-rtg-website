@@ -1,7 +1,7 @@
 {
   "grens": "Telt alleen benoemde catalogi (een hoofdletterconstante met een gesloten verzameling ids) onder server/; een begrip dat anders wordt vastgelegd ziet hij niet. Een naam in twee domeinen met weinig gedeelde leden is een KANDIDAAT-botsing, geen bewezen misverstand: of het hetzelfde ding hoort te zijn, beslist een mens.",
-  "catalogi": 1343,
-  "verschillendeNamen": 811,
+  "catalogi": 1348,
+  "verschillendeNamen": 816,
   "namenInMeerDomeinen": 149,
   "woordenMetMeerBetekenissen": 130,
   "betekenissenTotaal": 489,
@@ -428,7 +428,6 @@
       "betekenissenVanDitWoord": 1,
       "waar": [
         "server/kern/aanmeldingen/catalogus.js",
-        "server/kern/paseis.js",
         "server/kern/pasgeschiedenis.js",
         "server/kern/passen.js"
       ],
@@ -1015,7 +1014,7 @@
           "bestanden": [
             "server/kern/commercie/vergoeding.js"
           ],
-          "leden": 5,
+          "leden": 6,
           "voorbeeld": [
             "payment_service",
             "marketplace_service",
@@ -3981,5 +3980,5 @@
       ]
     }
   ],
-  "bestanden": 5755
+  "bestanden": 5770
 }

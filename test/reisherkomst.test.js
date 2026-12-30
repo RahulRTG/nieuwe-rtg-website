@@ -231,9 +231,9 @@ test('10a. GRENDEL: zolang het tarief OPEN is, staat de berekening op NIET ACTIE
     'hier op false, dan meet deze grendel niet de koppeling maar iets anders');
 });
 
-test('11. geen enkele soort draagt een percentage over omzet', () => {
+test('11. alleen de aanvaarde verkoopcommissie draagt een percentage over omzet', () => {
   for (const [id, s] of Object.entries(vergoeding.SOORTEN)) {
-    assert.equal(s.overOmzet, false, id + ' neemt een aandeel in andermans omzet; dat is een commissie');
+    assert.equal(s.overOmzet, id === 'agreed_sales_commission', id + ' neemt een aandeel in andermans omzet; dat is een commissie');
     assert.ok(s.tegenpartij === 'partner' || s.tegenpartij === 'exploitant',
       id + ' heeft geen verklaarde tegenpartij, en dan is niet te zeggen welke belofte op hem slaat');
   }

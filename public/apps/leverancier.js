@@ -151,17 +151,18 @@
     const doel = sectorVan(sup);
     if (!doel || SECTOR === doel) return false;
 /* de sectorwissel en de tabbladen per sector */
-    location.replace(location.pathname + '?sector=' + doel + (location.hash === PR_KAMER ? PR_KAMER : ''));
+    location.replace(location.pathname + '?sector=' + doel + (KAMERS[location.hash] ? location.hash : ''));
     return true;
   }
 
-  /* HET ADRES VAN DE PR-KAMER, voor de knop bij de planning op de marketingbalie. Verder opent
+  /* DE ADRESSEN VAN TWEE KANTOORKAMERS: de PR-kamer (knop bij de planning op de marketingbalie)
+     en de boekhouding (knop op Overzicht en in de ondernemer-poort). Verder opent
      het Kantoor alleen uit de personeelskiezer, en die is er buiten Magnaat Test niet. Het blijft
      voor managers: ieder ander krijgt met dit adres de gewone app. */
-  const PR_KAMER = '#pr-kamer';
-  function prKamer(){
-    if (location.hash !== PR_KAMER || !actor().manager) return false;
-    kantoorSec = 'marketing';
+  const KAMERS = { '#pr-kamer': 'marketing', '#boekhouding': 'fin' };
+  function kantoorKamer(){
+    if (!KAMERS[location.hash] || !actor().manager) return false;
+    kantoorSec = KAMERS[location.hash];
     enterStation('kantoor');
     return true;
   }
@@ -731,7 +732,7 @@
   }
 
   function enterApp(){
-    if (prKamer()) return;
+    if (kantoorKamer()) return;
     $('#staffPick').classList.remove('open');
     $('#spPin').classList.remove('open');
     $('#gate').style.display = 'none';
@@ -763,10 +764,10 @@
       // ontbrekende) ingang stuurt meteen door naar de eigen sector-app
       if (st.supplier && naarEigenSector(st.supplier)) return;
       // vangnet voor zaken zonder eigen sector-ingang
-      if (SDEF && st.supplier && !SDEF.codes.includes(st.supplier.code)){ API.token = null; return; }
+      if (SDEF && st.supplier && !sectorVan(st.supplier) && !SDEF.codes.includes(st.supplier.code)){ API.token = null; return; }
       applyState(st);
       let stn = null; try { stn = localStorage.getItem('rtg_sup_station'); } catch(e2){}
-      if (stn && location.hash !== PR_KAMER) enterStation(stn); else enterApp();
+      if (stn && !KAMERS[location.hash]) enterStation(stn); else enterApp();
       toonBericht();   // na de sectorwissel: het bericht van de inlog hierboven
     } catch(e){
       API.token = null;
@@ -1099,7 +1100,7 @@
     clearInterval(stClockTimer);
     $('#station').classList.remove('on');
     try { localStorage.removeItem('rtg_sup_station'); } catch(e){}
-    if (location.hash === PR_KAMER) history.replaceState(null, '', location.pathname + location.search);
+    if (KAMERS[location.hash]) history.replaceState(null, '', location.pathname + location.search);
     buildTabs();
     renderAll();
   });
@@ -1354,7 +1355,7 @@
       }
       html += '<div class="st-sec">'+T('ch.vandaag','Vandaag')+'</div>'+
         '<div class="tkc"><div class="tkc-top"><span class="s-12h62uq">'+klaarVandaag.length+' '+T('ch.ritten','rit(ten) afgerond')+'</span>'+
-        '<span class="tkc-code">'+eur(omzet)+'</span></div><div class="tkc-who">'+T('ch.netto','RTG rekent 0% commissie; bij RTG Pay gaat alleen het tarief van de betaaldienst eraf.')+'</div></div>';
+        '<span class="tkc-code">'+eur(omzet)+'</span></div><div class="tkc-who">'+T('ch.netto','Wat RTG inhoudt, staat bij Boekhouding in uw verkoopafspraak. Bij RTG Pay gaat ook het tarief van de betaaldienst eraf.')+'</div></div>';
     } else if (stationMode === 'agenda'){
       // de agenda van de zelfstandige professional: aanvragen bevestigen,
       // leveren en afronden, met de verdiensten van vandaag eronder
@@ -1382,7 +1383,7 @@
         : '<div class="st-empty">'+T('ag.geenkomend','Nog niets bevestigd.')+'</div>';
       html += '<div class="st-sec">'+T('ch.vandaag','Vandaag')+'</div>'+
         '<div class="tkc"><div class="tkc-top"><span class="s-12h62uq">'+klaarB.length+' '+T('ag.klaar','afspraak/afspraken afgerond')+'</span>'+
-        '<span class="tkc-code">'+eur(omzetB)+'</span></div><div class="tkc-who">'+T('ch.netto','RTG rekent 0% commissie; bij RTG Pay gaat alleen het tarief van de betaaldienst eraf.')+'</div></div>';
+        '<span class="tkc-code">'+eur(omzetB)+'</span></div><div class="tkc-who">'+T('ch.netto','Wat RTG inhoudt, staat bij Boekhouding in uw verkoopafspraak. Bij RTG Pay gaat ook het tarief van de betaaldienst eraf.')+'</div></div>';
     } else {
       const st = stationMode;
       if (st === 'keuken'){
@@ -2244,6 +2245,103 @@
       renderStation();
     });
   }
+  /* ---- de verkoopafspraak en de commissie (server: kern/commercie/verkoopafspraak.js) ----
+
+     Dit scherm rekent niets uit: percentages, voorbeeld en bedragen per verkoop
+     komen van de server. Zelfde plek in de stroom als de btw-aangifte, dus zelfde
+     scope: de kaart hangt in deel 15 en de bedrading in deel 22. */
+  let vaData = null, vaBusy = false, vaMsg = '';
+  async function laadAfspraak(){
+    if (vaBusy) return;
+    vaBusy = true;
+    try { vaData = await API.call('/supplier/verkoopafspraak', {}); }
+    catch(e){ vaData = { error: e.message }; }
+    vaBusy = false;
+    renderStation();
+  }
+  const vaEur = c => eur((c || 0) / 100).replace(' ', '\u00a0'); // bedrag en teken blijven op een regel
+  const vaStand = s => ({ verrekend: T('va.st.in','ingehouden'), open: T('va.st.open','nog in te houden'),
+    geen: T('va.st.geen','geen commissie'), 'uit-te-zoeken': T('va.st.zoek','RTG zoekt dit uit') })[s] || s;
+  function vaRegel(r){
+    const terug = r.terugCenten > 0 ? ' · '+T('va.terug','teruggegeven')+' '+vaEur(r.terugCenten) : '';
+    const som = r.pct == null || r.commissieCenten == null ? escT(r.reden || '')
+      : T('va.over','over')+' '+vaEur(r.grondslagCenten)+' '+(r.soort === 'reis' ? T('va.eigendeel','eigen deel')+' ' : '')+T('va.zonderbtw','zonder btw')+' · '+r.pct+'% = '+vaEur(r.commissieCenten)+
+        (r.btwCenten ? ' + '+vaEur(r.btwCenten)+' btw' : '');
+    return '<div class="st-row"><span>'+(r.soort === 'reis' ? T('va.reis','Reis')+' '+escT(r.titel || r.ref)+' · '+T('va.reisv','verkocht voor')+' '+vaEur(r.verkoopCenten) : escT(r.ref))+' · '+(r.koper === 'betaald' ? T('va.lidb','betaald lid') : r.koper === 'gratis' ? T('va.lidg','gratis lid') : T('va.lido','lid onbekend'))+
+      '<span class="sub">'+som+'</span><span class="sub">'+vaStand(r.status)+terug+'</span></span><b>'+(r.inhoudingCenten == null ? '' : vaEur(r.inhoudingCenten))+'</b></div>';
+  }
+  function vaTarief(naam, rij, eigen){
+    return '<div class="st-row"><span>'+naam+(eigen ? '<span class="sub">'+T('va.dit','dit geldt voor u')+'</span>' : '')+'</span><span>'+
+      T('va.lidg','gratis lid')+' <b>'+rij.gratis+'%</b> · '+T('va.lidb','betaald lid')+' <b>'+rij.betaald+'%</b></span></div>';
+  }
+  /* De factuur van RTG: de gegevens die erop moeten staan, en de stukken tot nu toe. */
+  function vaFactuur(f){
+    const g = f.gegevens || {}, veld = (id, label, waarde, extra) => '<label class="tkc-who" for="'+id+'">'+label+'</label><input class="st-in s-7tta5" id="'+id+'" maxlength="80" value="'+escAttr(waarde || '')+'"'+(extra || '')+'>';
+    const wacht = f.wachtOp === 'btw-nummer' ? T('va.f.btw','De factuur wacht op uw btw-nummer.') : f.wachtOp ? T('va.f.wacht','De factuur wacht op uw factuurgegevens.') : '';
+    return '<h3>'+T('va.f.kop','Facturen van RTG')+'</h3><div class="tkc-who">'+T('va.f.uitleg','Na elke maand krijgt u een factuur voor de ingehouden commissie. Betalen is niet nodig: het bedrag is al verrekend.')+'</div>'+
+      (wacht ? '<div class="tkc-who" role="status"><b>'+wacht+'</b></div>' : '')+
+      f.lijst.map(x => '<div class="st-row"><span>'+escT(x.nummer)+'<span class="sub">'+(x.credit ? T('va.f.credit','creditnota') : T('va.f.factuur','factuur'))+' · '+escT(x.datum)+' · '+vaEur(Math.round(x.totaal * 100))+'</span></span>'+
+        '<button class="obtn" data-vapdf="'+escAttr(x.id)+'" data-nr="'+escAttr(x.nummer)+'" aria-label="PDF '+escAttr(x.nummer)+'">PDF</button></div>').join('')+
+      veld('vaNaam', T('va.f.naam','Officiële naam van uw onderneming'), g.naam, ' autocomplete="organization"')+
+      veld('vaAdres', T('va.f.adres','Straat en huisnummer'), g.adres, ' autocomplete="street-address"')+
+      veld('vaPlaats', T('va.f.plaats','Postcode en plaats'), g.plaats)+
+      veld('vaBtw', T('va.f.btwnr','Btw-nummer (verplicht buiten Nederland)'), g.btwNummer)+
+      '<button class="obtn'+(f.gegevens ? '' : ' primary')+'" id="vaGegevens">'+T('va.f.bewaar','Bewaar de factuurgegevens')+'</button>';
+  }
+  function afspraakKaart(){
+    if (!vaData && !vaBusy) laadAfspraak();
+    const kop = '<div class="tkc h-volbreed" id="vaKaart"><h3>'+T('va.kop','Verkoopafspraak en commissie')+'</h3>';
+    if (!vaData) return kop+'<div class="tkc-who">'+T('kt.laden','Laden...')+'</div></div>';
+    if (vaData.error) return kop+'<div class="tkc-who">'+escT(vaData.error)+'</div></div>';
+    const d = vaData, a = d.afspraak, m = d.maand;
+    let h = kop+(vaMsg ? '<div class="tkc-who" role="status">'+escT(vaMsg)+'</div>' : '');
+    if (a){
+      h += '<div class="st-row"><span>'+T('va.totaal','Commissie deze maand')+' ('+escT(m.maand)+')<span class="sub">'+vaEur(m.commissieCenten)+' + '+vaEur(m.btwCenten)+' btw'+
+        (m.openCenten ? ' · '+T('va.waarvan','waarvan nog in te houden')+' '+vaEur(m.openCenten) : '')+'</span></span><b>'+vaEur(m.totaalCenten)+'</b></div>'+
+        (m.rijen.length ? m.rijen.slice(0, 25).map(vaRegel).join('') : '<div class="tkc-who">'+T('va.leeg','Nog geen geleverde en betaalde verkoop via RTG deze maand.')+'</div>')+
+        (m.aantal > 25 ? '<div class="tkc-who">'+T('va.meer','De volledige lijst staat in Boekhouding (CSV).')+'</div>' : '')+
+        (a.btwBekend ? '' : '<div class="tkc-who">'+T('va.btwopen','RTG stelt eerst vast welke btw op de commissie hoort. Tot dan wordt er niets ingehouden.')+'</div>');
+    } else {
+      h += '<div class="tkc-who">'+T('va.nog','U heeft de nieuwe verkoopafspraak nog niet aanvaard. RTG houdt nu geen commissie in.')+'</div>';
+    }
+    h += vaTarief(T('va.zg','Gratis ondernemer'), d.matrix.gratis, d.verkoper === 'gratis')+
+      vaTarief(T('va.zb','Betaalde ondernemer'), d.matrix.betaald, d.verkoper === 'betaald')+
+      '<div class="tkc-who">'+T('va.regel','U betaalt alleen over verkopen via RTG die geleverd en betaald zijn, over het bedrag zonder btw. Fooi en bezorgkosten tellen niet mee. Uw eigen kassa valt erbuiten. Bij een terugbetaling krijgt u de commissie terug.')+'</div>'+
+      '<div class="tkc-who">'+T('va.regelreis','Verkoopt u als reisbureau een reis via RTG? Dan telt alleen uw eigen deel: de verkoopprijs min wat u aan de leveranciers van die reis betaalt. Onderdelen die u zelf levert, tellen helemaal mee.')+'</div>'+
+      '<div class="tkc-who">'+T('va.vb','Voorbeeld: een verkoop van')+' '+vaEur(d.voorbeeld.verkoopCenten)+' '+T('va.vb2','inclusief 21% btw')+'. '+
+      d.voorbeeld.regels.map(r => r.pct+'%: '+vaEur(r.commissieCenten)+(r.btwCenten ? ' + '+vaEur(r.btwCenten)+' btw' : '')).join('; ')+'.</div>';
+    if (a) h += '<div class="tkc-who">'+T('va.door','Aanvaard door')+' '+escT(a.door)+' · '+new Date(a.at).toLocaleDateString(document.documentElement.lang || undefined)+' · '+T('va.versie','versie')+' '+escT(a.versie)+'</div>'+vaFactuur(d.factuur);
+    else if (!d.verkoper) h += '<div class="tkc-who">'+T('va.geenabo','Het abonnement van uw zaak is nog niet vastgelegd. Vraag RTG dat te doen; daarna kunt u de afspraak aanvaarden.')+'</div>';
+    else h += '<label class="tkc-who" for="vaLand">'+T('va.land','Land van vestiging van uw onderneming')+'</label>'+
+      '<select class="st-in s-7tta5" id="vaLand"><option value="">'+T('va.kies','Kies een land')+'</option>'+((finData && finData.landen) || []).map(l => '<option value="'+l.code+'">'+escT(l.naam)+'</option>').join('')+'</select>'+
+      '<div class="btw-rij"><input type="checkbox" id="vaOk"><label class="tkc-who" for="vaOk">'+T('va.ok','Ik mag deze onderneming binden en ga akkoord met deze percentages voor verkopen vanaf nu.')+'</label></div>'+
+      '<button class="obtn primary" id="vaGo">'+T('va.go','Aanvaard de verkoopafspraak')+'</button>';
+    return h+'</div>';
+  }
+  function afspraakBedrading(el){
+    el.querySelectorAll('[data-vapdf]').forEach(b => b.addEventListener('click', () => dlBestand('/supplier/facturen/pdf', { id: b.dataset.vapdf }, b.dataset.nr+'.pdf')));
+    const bew = el.querySelector('#vaGegevens'), w = id => el.querySelector(id).value.trim();
+    if (bew) bew.addEventListener('click', async () => {
+      bew.disabled = true;
+      try {
+        vaData = await API.call('/supplier/verkoopafspraak/factuurgegevens', { naam: w('#vaNaam'), adres: w('#vaAdres'), plaats: w('#vaPlaats'), btwNummer: w('#vaBtw') });
+        vaMsg = T('va.f.klaar','De factuurgegevens zijn bewaard.');
+        renderStation();
+      } catch(e){ bew.disabled = false; toast(e.message); }
+    });
+    const g = el.querySelector('#vaGo'); if (!g) return;
+    g.addEventListener('click', async () => {
+      if (g.disabled) return;
+      if (!el.querySelector('#vaLand').value) return toast(T('va.kiesland','Kies eerst het land van vestiging.'));
+      if (!el.querySelector('#vaOk').checked) return toast(T('va.vink','Zet eerst het vinkje bij uw akkoord.'));
+      g.disabled = true;
+      try {
+        vaData = await API.call('/supplier/verkoopafspraak/aanvaard', { versie: vaData.versie, land: el.querySelector('#vaLand').value, akkoord: true });
+        vaMsg = T('va.klaar','De verkoopafspraak geldt vanaf nu voor nieuwe verkopen.');
+        renderStation();
+      } catch(e){ g.disabled = false; toast(e.message); }
+    });
+  }
   // het vakwerk-dashboard (dienstverlenende genres): vandaag-bord, aanvragen, KPI's en AI
   let vakData = null, vakBusy = false, vakAiMsg = '', vakAiBusy = false, vakUren = null, vakPro = null;
   async function laadVakwerk(){
@@ -2348,7 +2446,7 @@
           .map(x => '<div class="s-yabwgt">'+
             '<div class="s-1pbo3xb">'+x[0]+'</div>'+
             '<div class="s-ifv4d7">'+x[1]+'</div></div>').join('')+'</div>'+
-          '<div class="tkc-who h-mt50">'+T('bz.nulcom','RTG rekent 0% commissie; bij RTG Pay gaat alleen het tarief van de betaaldienst eraf.')+'</div>'+
+          '<div class="tkc-who h-mt50">'+T('bz.nulcom','Wat RTG inhoudt, staat bij Boekhouding in uw verkoopafspraak. Bij RTG Pay gaat ook het tarief van de betaaldienst eraf.')+'</div>'+
           '<div class="s-zuehxw">'+
           '<button class="obtn" id="boBrief">'+T('bz.brief','Dagbriefing')+'</button>'+
           '<button class="obtn ghost" id="boRapport">'+T('z3.rapport','Weekrapport')+' (print)</button>'+
@@ -2455,16 +2553,18 @@
         const f = finData;
         if (finMsg){ html += '<div class="tkc s-9ncju4">'+finMsg+'</div>'; }
         // De onderste streep bovenaan: wat blijft er deze maand over? Omzet min de
-        // af te dragen btw en de loonkosten. RTG houdt niets in (0% commissie).
+        // af te dragen btw, de loonkosten en de commissie volgens de verkoopafspraak.
         const omzetMaand = (f.btw || []).reduce((s2, r) => s2 + (r.omzet || 0), 0);
         const loonTot = (f.personeel && f.personeel.totaal) || 0;
-        const nettoOver = Math.round((omzetMaand - (f.btwTotaal || 0) - loonTot) * 100) / 100;
+        const comMaand = ((f.commissie || {}).commissieCenten || 0) / 100;
+        const nettoOver = Math.round((omzetMaand - (f.btwTotaal || 0) - loonTot - comMaand) * 100) / 100;
         html += '<div class="tkc s-9ncju4"><h3>'+T('fn.netto','Wat u overhoudt')+' ('+f.maand+')</h3>'+
-          '<div class="st-row"><span>'+T('fn.omzetmaand','Omzet deze maand')+'<span class="sub">'+T('fn.nulcom','RTG rekent 0% commissie')+'</span></span><b>'+eur(omzetMaand)+'</b></div>'+
+          '<div class="st-row"><span>'+T('fn.omzetmaand','Omzet deze maand')+'<span class="sub">'+T('fn.nulcom','voor aftrek van RTG-commissie')+'</span></span><b>'+eur(omzetMaand)+'</b></div>'+
           '<div class="st-row"><span>'+T('fn.minbtw','Af te dragen btw')+'</span><b class="s-popvjv">- '+eur(f.btwTotaal || 0)+'</b></div>'+
           '<div class="st-row"><span>'+T('fn.minloon','Loonkosten')+'</span><b class="s-popvjv">- '+eur(loonTot)+'</b></div>'+
+          (f.commissie ? '<div class="st-row"><span>'+T('fn.mincom','RTG-commissie')+'<span class="sub">'+T('fn.mincom.s','zonder btw')+'</span></span><b class="s-popvjv">- '+eur(comMaand)+'</b></div>' : '')+
           '<div class="st-row" style="border-top:1px solid var(--line);"><span><b>'+T('fn.overhoudt','Blijft over (indicatie)')+'</b></span><b class="s-hmoqdt">'+eur(nettoOver)+'</b></div>'+
-          '<div class="tkc-who">'+T('fn.netto.s','Indicatie vóór inkoop, huur en overige kosten. RTG rekent 0% commissie; bij RTG Pay gaat het tarief van de betaaldienst eraf.')+'</div>'+
+          '<div class="tkc-who">'+T('fn.netto.s','Indicatie vóór inkoop, huur en overige kosten. Bij RTG Pay gaat ook het tarief van de betaaldienst eraf.')+'</div>'+
           '<div class="s-1cjkjh8">'+
           '<button class="obtn" id="fnPdf">⤓ '+T('fn.exportpdf','Overzicht (PDF)')+'</button>'+
           '<button class="obtn" id="fnCsv">⤓ '+T('fn.exportcsv','Boekhouding (CSV)')+'</button></div></div>';
@@ -2480,6 +2580,7 @@
             '<b class="s-12itpbj">'+eur(r.btw)+'</b></div>').join('')
             : '<div class="tkc-who">'+T('fn.geenomzet','Nog geen omzet deze maand.')+'</div>')+
           '<div class="st-row" style="border-top:1px solid var(--line);"><span><b>'+T('fn.afdragen','Af te dragen btw')+'</b></span><b class="s-12itpbj">'+eur(f.btwTotaal)+'</b></div></div>';
+        html += afspraakKaart(); // zie leverancier-12a4.js
         html += btwKaart(); // de aangifte zelf; zie leverancier-12a.js
         html += '<div class="tkc"><h3>'+T('fn.personeel','Personeelskosten')+' ('+f.maand+')</h3>'+
           '<div class="st-row"><span>'+T('fn.uren','Geklokte uren')+(f.personeel.uurloon ? ' × € '+f.personeel.uurloon : ' · '+T('fn.geenuur','vul eerst een uurloon in'))+'<span class="sub">'+f.personeel.uren+' '+T('fn.uur','uur')+'</span></span><b>'+eur(f.personeel.bruto)+'</b></div>'+
@@ -2991,7 +3092,7 @@
       } else {
         const h = histData;
         html += '<div class="tkc h-volbreed"><h3>'+T('kt.historie','Historie')+' ('+h.total+')</h3>'+
-          '<div class="tkc-who">'+T('kt.omzet','Totale ritomzet')+': <b class="s-12itpbj">'+eur(h.omzet)+'</b> · '+T('kt.nulcom','RTG rekent 0% commissie.')+'</div>'+
+          '<div class="tkc-who">'+T('kt.omzet','Totale ritomzet')+': <b class="s-12itpbj">'+eur(h.omzet)+'</b> · '+T('kt.nulcom','Voor aftrek van wat RTG volgens uw verkoopafspraak inhoudt.')+'</div>'+
           '<div class="s-1w18tsl"><input class="st-in h-flex1" id="ktHz" placeholder="'+T('kt.zoekrit','Zoek op gast, referentie of chauffeur')+'" value="'+histQ.replace(/"/g,'&quot;')+'">'+
           '<button class="obtn" id="ktHzGo">'+T('kt.zoek','Zoek')+'</button></div>'+
           (h.items.length ? h.items.map(r =>
@@ -3103,7 +3204,7 @@
     if (kantoorSec === 'tarief'){
       const t2 = (state.settings && state.settings.tarief) || {};
       html += '<div class="tkc"><h3>'+T('kt.tarief','Tarief')+'</h3>'+
-        '<div class="tkc-who">'+T('kt.tarief.s','Elke aanvraag krijgt hiermee direct een vaste nettoprijs voor het lid; RTG rekent 0% commissie.')+'</div>'+
+        '<div class="tkc-who">'+T('kt.tarief.s','Elke aanvraag krijgt hiermee direct een vaste nettoprijs voor het lid.')+'</div>'+
         '<div class="st-form">'+
         '<label class="soft-xs">'+T('kt.start','Starttarief (€)')+'</label><input class="st-in" id="ktTa" type="number" step="0.1" value="'+(t2.start||0)+'">'+
         '<label class="soft-xs">'+T('kt.perkm','Per kilometer (€)')+'</label><input class="st-in" id="ktTb" type="number" step="0.1" value="'+(t2.perKm||0)+'">'+
@@ -3134,7 +3235,7 @@
           .map(x => '<div class="s-yabwgt">'+
             '<div class="s-1pbo3xb">'+x[0]+'</div>'+
             '<div class="s-ifv4d7">'+x[1]+'</div></div>').join('')+'</div>'+
-          '<div class="tkc-who h-mt50">'+T('vk.nulcom','RTG rekent 0% commissie; bij RTG Pay gaat alleen het tarief van de betaaldienst eraf.')+'</div></div>';
+          '<div class="tkc-who h-mt50">'+T('vk.nulcom','Wat RTG inhoudt, staat bij Boekhouding in uw verkoopafspraak. Bij RTG Pay gaat ook het tarief van de betaaldienst eraf.')+'</div></div>';
         // aanvragen die op bevestiging wachten
         html += '<div class="tkc h-volbreed"><h3>'+T('vk.tebev','Wacht op bevestiging')+' ('+v.teBevestigen.length+')</h3>'+
           (v.teBevestigen.length ? v.teBevestigen.map(b => rij(b, '<button class="obtn primary" data-vakbev="'+b.ref+'">'+T('vk.bevestig','Bevestig')+'</button>')).join('')
@@ -3181,7 +3282,7 @@
         '<input class="st-in h-flex1" id="svDuur" type="number" placeholder="'+T('kt.svduur','min.')+'">'+
         '<select class="st-in h-flex1" id="svSoort"><option value="dienst">'+T('kt.svdienst','Dienst')+'</option><option value="product">'+T('kt.svproduct','Product')+'</option></select></div>'+
         '<button class="bigbtn h-mt20" id="svAdd">'+T('kt.svadd','Zet in de RTG-app')+'</button></div>'+
-        '<div class="tkc-who">'+T('kt.svnote','Leden zien dit direct in de app en boeken met datum en tijd; RTG rekent 0% commissie.')+'</div></div>';
+        '<div class="tkc-who">'+T('kt.svnote','Leden zien dit direct in de app en boeken met datum en tijd.')+'</div></div>';
     }
     /* Vakwerk Pro, tweede laag: vaste afspraken, wachtlijst, beoordelingen
        en de team-capaciteit -- ook dit elders betaalde functies. */
@@ -3223,7 +3324,7 @@
         '<div class="st-form"><input class="st-in" id="kPrS" placeholder="'+T('kt.service','Dienst, bijv. Luchthaven, centrum')+'">'+
         '<input class="st-in" id="kPrP" type="number" inputmode="decimal" placeholder="€">'+
         '<button class="bigbtn h-mt20" id="kPrSend">'+T('kt.sendprice','Verstuur naar RTG')+'</button></div>'+
-        '<div class="tkc-who">'+T('kt.pricenote','RTG-leden betalen uw nettoprijs. RTG rekent 0% commissie; bij RTG Pay gaat alleen het tarief van de betaaldienst eraf.')+'</div></div>';
+        '<div class="tkc-who">'+T('kt.pricenote','RTG-leden betalen uw nettoprijs. Wat RTG inhoudt, staat bij Boekhouding in uw verkoopafspraak. Bij RTG Pay gaat ook het tarief van de betaaldienst eraf.')+'</div></div>';
       html += '<div class="tkc"><h3>'+T('sup.pricehist','Eerder doorgegeven')+'</h3>'+
         (h.length ? h.slice(0,10).map(p=>'<div class="st-row"><span>'+p.service+'<span class="sub">'+timeAgo(p.at)+'</span></span><b class="s-12itpbj">'+eur(p.price)+'</b></div>').join('')
         : '<div class="tkc-who">'+T('sup.noprices','Nog geen prijzen doorgegeven.')+'</div>')+'</div>';
@@ -3373,6 +3474,7 @@
     });
     const fnP = el.querySelector('#fnPdf'); if (fnP) fnP.addEventListener('click', () => dlBestand('/supplier/finance/export', { formaat: 'pdf' }, 'RTG-boekhouding.pdf'));
     const fnC = el.querySelector('#fnCsv'); if (fnC) fnC.addEventListener('click', () => dlBestand('/supplier/finance/export', { formaat: 'csv' }, 'RTG-boekhouding.csv'));
+    afspraakBedrading(el); // de verkoopafspraak; zie leverancier-12a4.js
     btwBedrading(el); // de knoppen van de btw-aangifte; zie leverancier-12a.js
     const gS = el.querySelector('#gcSell'); if (gS) gS.addEventListener('click', async () => {
       /* TWEE MAATREGELEN, EN ZE DOEN VERSCHILLENDE DINGEN (TAKEN.md 4.60).
@@ -7255,6 +7357,7 @@
       (todos.length ? todos.map(t =>
         '<button class="todo-row" data-goto="' + t.tab + '"><span>' +RTGGlyf.tekst(t.icon)+ '</span><b>' + t.txt + '</b><i>›</i></button>'
       ).join('') : '<div class="s-12fq584">✓ ' + T('todo.none','Alles is bij. Geen openstaande acties.') + '</div>') +
+      (actor().manager ? '<button class="todo-row" id="homeBoek"><span></span><b>' + T('home.boek','Boekhouding, commissie en facturen van RTG') + '</b><i>›</i></button>' : '') +
       '</div>';
 
     // recente reviews van gasten (1-5 sterren, geplaatst na afronding)
@@ -7275,10 +7378,11 @@
         '</div>').join('')+'</div>';
     }
     extra += '<div class="card"><div class="s-e7z6gs">'+T('sup.yourprice','Uw prijs voor RTG-leden')+'</div>'+
-      '<div class="s-de44td">'+T('sup.pricebody','U levert RTG-leden uw beste prijs; RTG brengt de gasten en rekent 0% commissie. Bij RTG Pay gaat alleen het tarief van de betaaldienst eraf.')+'</div>'+
+      '<div class="s-de44td">'+T('sup.pricebody','U levert RTG-leden uw beste prijs; RTG brengt de gasten. Wat RTG inhoudt, staat bij Boekhouding in uw verkoopafspraak. Bij RTG Pay gaat ook het tarief van de betaaldienst eraf.')+'</div>'+
       '<button class="obtn primary h-mt80" data-goto="price">'+T('sup.newprice','Nieuwe prijs doorgeven')+'</button></div>';
     if (has('menu')) extra += '<div class="card"><div class="s-e7z6gs">'+T('sup.menu','Menukaart')+'</div><div class="s-de44td">'+(state.menu||[]).length+' '+T('sup.dishesvisible','gerechten zichtbaar voor gasten.')+'</div><button class="obtn h-mt80" data-goto="menu">'+T('sup.viewmenu','Bekijk menu')+'</button></div>';
     $('#homeExtra').innerHTML = extra;
+    const boek = $('#homeBoek'); if (boek) boek.addEventListener('click', () => { kantoorSec = 'fin'; enterStation('kantoor'); });
     document.querySelectorAll('#content [data-goto]').forEach(b => b.addEventListener('click', ()=>openTab(b.dataset.goto)));
   }
 

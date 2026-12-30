@@ -29,7 +29,7 @@
 'use strict';
 const klok = require('../../lib/klok');
 
-const { heeftPas, PAS_FOUT } = require('../paseis');
+const { magZaakAanmelden, PAS_FOUT } = require('../paseis');
 
 module.exports = (ctx) => {
   const { db, save, schoon } = ctx;
@@ -65,16 +65,16 @@ module.exports = (ctx) => {
       toestemming: 'Mag RTG dit bericht ook uitlichten? Dan kan het als beeld op de site en in de campagne komen, altijd met je naam erbij. Zeg je nee, dan blijft het in De Salon.',
       standaard: false
     });
-    /* De gratis gast krijgt het vinkje niet TE ZIEN in plaats van het te zien en
+    /* Een sessie zonder account krijgt het vinkje niet TE ZIEN in plaats van het te zien en
        er een weigering op te krijgen. De vraag zelf blijft staan: je bedrijf op
        je eigen naam zetten mag iedereen met een account. */
     if (!heeftZaak) open.push({
       id: 'bedrijf',
       vraag: 'Heb je een bedrijf? Dan kan het hier zijn eigen plek krijgen.',
-      toestemming: heeftPas(sess.tier)
+      toestemming: magZaakAanmelden(sess)
         ? 'Zal ik het aanmelden voor de RTG-catalogus? Ik leg de wens vast; RTG kijkt ernaar en een mens beslist, dus het staat er niet vanzelf. Welke pas je hebt maakt niet uit: elk lid kan een bedrijf aanmelden.'
-        : 'Aanmelden voor de RTG-catalogus doe je met een pas; met het gratis account kan dat niet. Je bedrijf op je eigen naam zetten kan wel.',
-      catalogusMag: heeftPas(sess.tier),
+        : 'Aanmelden voor de RTG-catalogus doe je met een eigen account; een gratis account is genoeg.',
+      catalogusMag: magZaakAanmelden(sess),
       standaard: false
     });
     return { ok: true, klaar: open.length === 0, open };
@@ -109,9 +109,9 @@ module.exports = (ctx) => {
     if (r.error) return r;
     /* DEZELFDE EIS ALS BIJ HET FORMULIER PARTNER WORDEN, uit dezelfde lijst
        (../paseis). De wens is de eerste stap naar een partnerplek, dus wie daar
-       een pas voor nodig heeft, heeft hem hier ook nodig. De onderneming zelf
+       een account voor nodig heeft, heeft het hier ook nodig. De onderneming zelf
        blijft staan: die is van het lid en verlaat het huis niet. */
-    const wens = (invoer || {}).catalogus === true && heeftPas(sess && sess.tier);
+    const wens = (invoer || {}).catalogus === true && magZaakAanmelden(sess);
     if (wens) {
       const o = ((ondernemingenVan && ondernemingenVan(key)) || []).find(x => x.naam === naam);
       if (o) {

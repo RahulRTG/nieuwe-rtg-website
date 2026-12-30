@@ -105,7 +105,7 @@ test('7. de waarden komen uit de kern en niet uit een document', () => {
   assert.equal(op('claim.partner.commission').waarde, 'ZERO');
   assert.equal(op('claim.business_lite.price').waarde, 'VAST_15000', '150 euro, uit de ladder');
   assert.equal(op('claim.lifestyle.price').waarde, 'VANAF_1400000', 'een bodem, geen prijs (PRIJZEN.md par. 10)');
-  assert.equal(op('claim.partner.access').waarde, 'business-lite|business');
+  assert.equal(op('claim.partner.access').waarde, 'ELK_LID_MET_ACCOUNT');
   assert.match(op('claim.social.share').waarde, /^30%$/);
 
   /* De proef op de som: verander de kern en de claim verandert mee. Zou de

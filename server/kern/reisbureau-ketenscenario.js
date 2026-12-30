@@ -36,4 +36,11 @@ function verkoper(b) {
     regels: b.regels.map(r => ({ id: r.id, terugAanReizigerCenten: r.terugAanReizigerCenten,
       verminderingLeverancierCenten: r.verminderingLeverancierCenten })) };
 }
-module.exports = { controle: controleAnnuleringsscenario, publiek, verkoper };
+/* Wat de verkoper zijn leverancier nog verschuldigd is. */
+function verschuldigd(p) {
+  const n = p.annulering;
+  if (!n) return p.verschuldigdCenten;
+  return n.stand === 'vervallen' ? 0 : p.verschuldigdCenten - (n.stand === 'aanvaard' ? n.verminderingCenten : 0);
+}
+
+module.exports = { verschuldigd, controle: controleAnnuleringsscenario, publiek, verkoper };

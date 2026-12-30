@@ -14,7 +14,7 @@
     "capabilities": 229,
     "routes": 5863,
     "mutationContracts": 5734,
-    "screens": 331
+    "screens": 332
   },
   "classifications": [
     "LOOP_CAPABLE",
@@ -18662,7 +18662,7 @@
           "public/apps/concierge.html",
           "public/apps/foundation/kantoor.html",
           "public/apps/foundation/kwestiekantoor.html",
-          "public/apps/kantoor-geld.html",
+          "public/apps/kantoor-stad.html",
           "public/apps/kantoren.html",
           "public/apps/klankwerk-kantoor.html",
           "public/apps/kosten.html",
@@ -20363,7 +20363,7 @@
         "declaredMutationSemantics": 4,
         "sourceFileCount": 1,
         "kernelDependencyCount": 1,
-        "screenCount": 0,
+        "screenCount": 1,
         "sourceFiles": [
           "server/routes/loop-fabric.js"
         ],
@@ -20372,7 +20372,9 @@
           "server/kern/util.js"
         ],
         "kernelDependenciesOmitted": 0,
-        "screens": [],
+        "screens": [
+          "public/apps/werk.html"
+        ],
         "screensOmitted": 0,
         "signals": [
           "event",

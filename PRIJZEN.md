@@ -1887,6 +1887,15 @@ Van een reis van €1.000 met €900 aan leveranciers blijft €100 over: €15 
   `server/kern/reisbureau-ketencommissie.js`, `reisbureau-ketenannulering.js` en
   `reisbureau-ketenteruggave.js`.
 
+#### 9.3.7 Een medewerker koopt voor zijn bedrijf
+
+**Vastgesteld door de eigenaar op 30 december 2026.** Koopt een medewerker op rekening van
+zijn bedrijf, dan is dat bedrijf de koper in de matrix. Het abonnement van het bedrijf op het
+moment van de aankoop bepaalt het koperdeel (gratis of betaald), en niet de pas van de
+medewerker. Alleen het koperdeel verandert; de verkoper, de grondslag en de percentages blijven
+gelijk. Is het abonnement van het bedrijf niet vastgelegd, dan beslist een mens
+(`kern/commercie/commissiematrix.js`, `koperVanVerkoop`).
+
 ### 9.4 Rendabiliteit en vrijwillige groei
 
 Voor de basisbegroting geldt §7.7: alle gratis zakelijke kosten meenemen, maar

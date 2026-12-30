@@ -165,3 +165,29 @@ test('het ledenvoordeel is korting van de zaak: de commissie telt alleen wat het
   assert.equal(o.ledenvoordeel.centen, 1210);
   assert.deepEqual([o.verkoopcommissie.verkoopCenten, o.verkoopcommissie.commissieCenten], [10890, 450], '5% over 90 euro zonder btw, niet over 100');
 });
+
+/* Eigenaarsbesluit 30 december 2026: koopt een medewerker voor zijn bedrijf, dan bepaalt het
+   abonnement van dat bedrijf het koperdeel. Het kenmerk komt uit de echte regels van
+   kern/aankoop; de verkoper en de grondslag veranderen niet. */
+test('zakelijk: het abonnement van het bedrijf telt en niet de pas van de medewerker', async () => {
+  const abonnement = { BEDRIJF: 'betaald', KLEIN: 'gratis', OUDE: null }, namen = Object.keys(abonnement);
+  const regels = require('../server/kern/aankoop/regels')({ accounts: { listStaff: () => [] }, schoon: x => String(x || ''),
+    beleid: { werktBij: (k, org) => (namen.includes(org) ? { id: 1, role: 'staff', supplier_code: org } : null), beleidVan: () => ({ inkoopVanaf: 0 }) },
+    findSupplier: c => ({ code: c, name: c }), nu: () => new Date(T0).toISOString(), fout: (status, error) => ({ status, error }), besteed: () => 0,
+    opRekening: () => ({ weigering: () => null }), abonnementVan: c => abonnement[c] });
+  const kenmerk = org => { const r = regels.voorstel('user-1', { org, reden: 'Teamlunch', centen: 12100, leverancier: 'Z' }); assert.ok(r.kenmerk, JSON.stringify(r)); return r.kenmerk; };
+  const pct = (w, org, customerTier) => { const c = w.rek.beoordeelVerkoop('bestelling', w.bestel({ customerTier, zakelijk: org ? kenmerk(org) : undefined }));
+    return [c.koper, c.pct, c.grondslagCenten]; };
+  const betaald = huis(), gratis = huis({ pas: 'gratis' });
+  assert.deepEqual(pct(betaald, 'BEDRIJF', 'guest'), ['betaald', 0, 10000], 'een gratis lid koopt voor een betaald bedrijf');
+  assert.deepEqual(pct(betaald, 'KLEIN', 'lifestyle'), ['gratis', 5, 10000], 'een betaald lid koopt voor een gratis bedrijf');
+  assert.deepEqual([pct(gratis, 'BEDRIJF', 'guest')[1], pct(gratis, 'KLEIN', 'rtg')[1]], [15, 15], 'een gratis verkoper blijft 15');
+  assert.deepEqual([pct(betaald, null, 'guest')[1], pct(betaald, null, 'rtg')[1]], [5, 0], 'prive blijft de eigen pas gelden');
+  // onbekend wordt niet gegokt, ook niet met de pas van de medewerker; een mens beslist
+  const o = betaald.bestel({ customerTier: 'rtg', zakelijk: kenmerk('OUDE') });
+  await betaald.rek.verrekenCommissie();
+  assert.equal(o.verkoopcommissie.status, 'uit-te-zoeken');
+  assert.match(o.verkoopcommissie.reden, /bedrijf dat kocht/);
+  betaald.rek.beslisCommissie({ code: 'Z', ref: o.ref, besluit: 'gratis', door: 'Kantoor' });
+  assert.equal(o.verkoopcommissie.pct, 5);
+});

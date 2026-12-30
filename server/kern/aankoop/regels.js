@@ -2,7 +2,7 @@
    De regels staan uitgelegd in ./index.js; de getallen komen uit het bestaande beleid. */
 'use strict';
 
-module.exports = ({ accounts, beleid, findSupplier, schoon, nu, fout, besteed, opRekening }) => {
+module.exports = ({ accounts, beleid, findSupplier, schoon, nu, fout, besteed, opRekening, abonnementVan }) => {
   const eur = c => '€ ' + (c / 100).toFixed(2).replace('.', ',');
   const stil = s => !s || ['geschorst', 'beeindigd'].includes(s.partnerStatus);
   /* Is het beleid onleesbaar, dan gelden de voorzichtige regels: alles langs een manager. */
@@ -49,6 +49,8 @@ module.exports = ({ accounts, beleid, findSupplier, schoon, nu, fout, besteed, o
     const uitleg = akkoordNodig(p, b, centen, !!b.budgetPerMaand && al + centen > b.budgetPerMaand);
     const alleen = !uitleg && p.role === 'manager' && b.inkoopVanaf > 0 && centen >= b.inkoopVanaf;
     return { kenmerk: { org: code, orgNaam: s.name, staffId: p.id, kostenplaats: kp || null, reden: waarom, centen,
+      // bepaalt de commissie (commercie/commissiematrix.js); null = niet vastgelegd, nooit gegokt
+      koperAbonnement: abonnementVan ? abonnementVan(code) : null,
       status: uitleg ? 'wacht' : 'vrij', uitleg: uitleg || (alleen ? 'Er is geen andere manager om akkoord te geven.' : null), sinds: nu() } };
   }
 

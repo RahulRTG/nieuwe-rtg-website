@@ -22,7 +22,8 @@ require('./loop-fabric')(kern, hulp);
 /* Zakelijk kopen buiten het vervoer (kern/aankoop): hetzelfde beleid, dezelfde facturatie.
    Elk domein meldt zich hier aan; de bestelling zelf blijft van dat domein. */
 kern.aankoop = require('../kern/aankoop')({ db, accounts, beleid: kern.mobiliteitAankoop, findSupplier, schoon: kern.schoon, save,
-  notify: kern.notify, notifySupplier: kern.notifySupplier, facturatie: () => kern.facturatie });
+  notify: kern.notify, notifySupplier: kern.notifySupplier, facturatie: () => kern.facturatie,
+  abonnementVan: org => kern.zaakAbonnement.verkoopafspraak.verkoperVan(org) });
 kern.verblijfZakelijk(kern.aankoop);
 kern.etenLus.zakelijk.koppel(kern.aankoop);
 

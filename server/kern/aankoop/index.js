@@ -30,7 +30,7 @@ module.exports = (deps) => {
   const eur = c => '€ ' + (c / 100).toFixed(2).replace('.', ',');
   const bronnen = new Map();
   const bron = b => { bronnen.set(b.soort, b); };
-  const toets = regels({ accounts, beleid, findSupplier, schoon, nu, fout, besteed, opRekening: () => opRekening });
+  const toets = regels({ accounts, beleid, findSupplier, schoon, nu, fout, besteed, opRekening: () => opRekening, abonnementVan: deps.abonnementVan });
 
   /* Alle zakelijke aankopen: [bron, rij]. Zonder kenmerk komt een rij hier niet uit. */
   function* alles() { for (const b of bronnen.values()) for (const rij of b.lijst()) if (rij && rij.zakelijk) yield [b, rij]; }

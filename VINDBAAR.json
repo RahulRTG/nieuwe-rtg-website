@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T22:34:21.202Z",
-    "commit": "7cfabfce",
+    "op": "2026-12-30T05:25:49.789Z",
+    "commit": "3cdf0262",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/vindbaar.js",
@@ -11,9 +11,9 @@
   "vloer": 0.6,
   "drempel": 3,
   "bestemmingen": 101,
-  "woorden": 1294,
-  "gevonden": 819,
-  "dekking": 0.6329,
+  "woorden": 1334,
+  "gevonden": 861,
+  "dekking": 0.6454,
   "perBestemming": [
     {
       "naam": "Magnaat",
@@ -148,8 +148,8 @@
     {
       "naam": "Onderneming",
       "url": "/apps/onderneming.html",
-      "woorden": 34,
-      "gevonden": 7,
+      "woorden": 33,
+      "gevonden": 6,
       "mist": [
         "beginnen",
         "gezondheid",
@@ -263,8 +263,8 @@
     {
       "naam": "Privekantoor",
       "url": "/apps/lifestyle.html",
-      "woorden": 37,
-      "gevonden": 22,
+      "woorden": 36,
+      "gevonden": 21,
       "mist": [
         "briefing",
         "werkhulp",
@@ -306,28 +306,6 @@
       ]
     },
     {
-      "naam": "RTG Werk OS",
-      "url": "/apps/werk.html",
-      "woorden": 31,
-      "gevonden": 17,
-      "mist": [
-        "bevestiging",
-        "uitvoeren",
-        "vraagt",
-        "besluiten",
-        "menselijke",
-        "autoriteit",
-        "welkom",
-        "meesterschap",
-        "organisatie",
-        "bedrijfsstructuur",
-        "goedkeuringsregels",
-        "bron",
-        "waarmee",
-        "helpen"
-      ]
-    },
-    {
       "naam": "Horeca",
       "url": "/apps/horeca.html",
       "woorden": 47,
@@ -346,6 +324,27 @@
         "events",
         "club",
         "haccp"
+      ]
+    },
+    {
+      "naam": "RTG Werk OS",
+      "url": "/apps/werk.html",
+      "woorden": 80,
+      "gevonden": 67,
+      "mist": [
+        "bevestiging",
+        "uitvoeren",
+        "vraagt",
+        "menselijke",
+        "autoriteit",
+        "welkom",
+        "meesterschap",
+        "organisatie",
+        "bedrijfsstructuur",
+        "goedkeuringsregels",
+        "bron",
+        "waarmee",
+        "helpen"
       ]
     },
     {
@@ -509,8 +508,8 @@
     {
       "naam": "RTDocs",
       "url": "/apps/office.html",
-      "woorden": 27,
-      "gevonden": 19,
+      "woorden": 26,
+      "gevonden": 18,
       "mist": [
         "daarna",
         "gedeeld",
@@ -538,20 +537,6 @@
       ]
     },
     {
-      "naam": "Attenties",
-      "url": "/apps/attenties.html",
-      "woorden": 9,
-      "gevonden": 3,
-      "mist": [
-        "relatiesecretaris",
-        "binnenkort",
-        "wijzigen",
-        "gift",
-        "noteren",
-        "giftgeschiedenis"
-      ]
-    },
-    {
       "naam": "RTG Pay",
       "url": "/apps/pay.html",
       "woorden": 18,
@@ -568,8 +553,8 @@
     {
       "naam": "RTG One",
       "url": "/apps/rtgone.html",
-      "woorden": 34,
-      "gevonden": 28,
+      "woorden": 33,
+      "gevonden": 27,
       "mist": [
         "geladen",
         "persoonlijke",
@@ -618,6 +603,19 @@
         "vragen",
         "elke",
         "geldt"
+      ]
+    },
+    {
+      "naam": "Attenties",
+      "url": "/apps/attenties.html",
+      "woorden": 8,
+      "gevonden": 3,
+      "mist": [
+        "relatiesecretaris",
+        "binnenkort",
+        "wijzigen",
+        "gift",
+        "giftgeschiedenis"
       ]
     },
     {
@@ -699,8 +697,8 @@
     {
       "naam": "Maison",
       "url": "/apps/maison.html",
-      "woorden": 7,
-      "gevonden": 3,
+      "woorden": 6,
+      "gevonden": 2,
       "mist": [
         "huismeester",
         "personeel",
@@ -843,8 +841,8 @@
     {
       "naam": "Accountbescherming",
       "url": "/apps/mijn-isolatie.html",
-      "woorden": 4,
-      "gevonden": 2,
+      "woorden": 3,
+      "gevonden": 1,
       "mist": [
         "strenger",
         "weer"
@@ -863,8 +861,8 @@
     {
       "naam": "Decision Room",
       "url": "/apps/decision-room.html",
-      "woorden": 9,
-      "gevonden": 7,
+      "woorden": 8,
+      "gevonden": 6,
       "mist": [
         "afweging",
         "compleet"
@@ -1190,8 +1188,8 @@
     {
       "naam": "Aankomst",
       "url": "/apps/arrival.html",
-      "woorden": 10,
-      "gevonden": 10,
+      "woorden": 9,
+      "gevonden": 9,
       "mist": []
     },
     {

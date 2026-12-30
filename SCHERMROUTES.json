@@ -2,8 +2,8 @@
  "soort": "index",
  "uitleg": "Welk bestand in public/ noemt welk API-pad. Gelezen met de lexer (dus zonder commentaar) zodat ook de bundeldelen meetellen, die niet parsen. De bewering per vondst is \"dit bestand noemt dit pad\" -- niet \"roept het aan\".",
  "stempel": {
-  "op": "2026-12-29",
-  "commit": "7cfabfce",
+  "op": "2026-12-30",
+  "commit": "3cdf0262",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -355,13 +355,17 @@
     "public/apps/foundation/samendoen.js",
     "public/apps/foundation/schil-os.js",
     "public/apps/foundation/school-bijlage.js",
+    "public/apps/foundation/school-casus.js",
     "public/apps/foundation/school-dag.js",
     "public/apps/foundation/school-extra.js",
     "public/apps/foundation/school-hulplijn.js",
     "public/apps/foundation/school-lessen.js",
+    "public/apps/foundation/school-oefenbedrijf.js",
     "public/apps/foundation/school-oefenen.js",
+    "public/apps/foundation/school-oefenzaak.js",
     "public/apps/foundation/school-opdrachten.js",
     "public/apps/foundation/school-portaal.js",
+    "public/apps/foundation/school-reactie.js",
     "public/apps/foundation/school-taal.js",
     "public/apps/foundation/school-toets.js",
     "public/apps/foundation/school-verlof.js",
@@ -708,6 +712,7 @@
     "public/apps/leverancier/leverancier-55d.js",
     "public/apps/leverancier/leverancier-55d1.js",
     "public/apps/leverancier/leverancier-55e.js",
+    "public/apps/leverancier/leverancier-55z.js",
     "public/apps/leverancier/leverancier-56.js",
     "public/apps/leverancier/leverancier-56a.js",
     "public/apps/leverancier/leverancier-57.js",
@@ -750,6 +755,7 @@
     "public/apps/library/api.js",
     "public/apps/library/app/app-01.js",
     "public/apps/library/app/app-01b.js",
+    "public/apps/library/app/app-01c.js",
     "public/apps/library/app/app-02.js",
     "public/apps/life-lagen.js",
     "public/apps/life.html",
@@ -1088,6 +1094,7 @@
     "public/apps/rtgschool/leer/leer-04.js",
     "public/apps/rtgschool/nakijk-beeld.js",
     "public/apps/rtgschool/nakijken.js",
+    "public/apps/rtgschool/peiling.js",
     "public/apps/rtmail-compose.js",
     "public/apps/rtmail-instellingen.js",
     "public/apps/rtmail-voorzijde-gesprek.js",
@@ -1109,6 +1116,7 @@
     "public/apps/schermcontext.js",
     "public/apps/schoolpartner.html",
     "public/apps/schoolpartner/aandacht.js",
+    "public/apps/schoolpartner/ai-concept.js",
     "public/apps/schoolpartner/app/app-01.js",
     "public/apps/schoolpartner/app/app-02.js",
     "public/apps/schoolpartner/app/app-03.js",
@@ -1127,20 +1135,32 @@
     "public/apps/schoolpartner/excursie.js",
     "public/apps/schoolpartner/geld/geld-01.js",
     "public/apps/schoolpartner/geld/geld-02.js",
+    "public/apps/schoolpartner/gesproken.js",
     "public/apps/schoolpartner/hr/hr-01.js",
     "public/apps/schoolpartner/hr/hr-02.js",
     "public/apps/schoolpartner/hulplijn.js",
     "public/apps/schoolpartner/instap.js",
     "public/apps/schoolpartner/invoer-pakket.js",
+    "public/apps/schoolpartner/invoer-pdf.js",
     "public/apps/schoolpartner/invoer.js",
+    "public/apps/schoolpartner/leerlijn-bouw.js",
+    "public/apps/schoolpartner/leerlijn-deel.js",
+    "public/apps/schoolpartner/leerlijnen.js",
     "public/apps/schoolpartner/leerplan-officieel.js",
     "public/apps/schoolpartner/leerplan.js",
+    "public/apps/schoolpartner/lesmodule-casus.js",
     "public/apps/schoolpartner/lesmodule-herkomst.js",
+    "public/apps/schoolpartner/lesmodule-lijst.js",
+    "public/apps/schoolpartner/lesmodule-overnemen.js",
     "public/apps/schoolpartner/lesmodules.js",
     "public/apps/schoolpartner/mail.js",
+    "public/apps/schoolpartner/meelezen.js",
     "public/apps/schoolpartner/mijnhr.js",
+    "public/apps/schoolpartner/oefenbedrijf.js",
+    "public/apps/schoolpartner/oefenzaak.js",
     "public/apps/schoolpartner/omroep.js",
     "public/apps/schoolpartner/opdrachten.js",
+    "public/apps/schoolpartner/opdrachtreacties.js",
     "public/apps/schoolpartner/opdrachtrubric.js",
     "public/apps/schoolpartner/opdrachtwerk.js",
     "public/apps/schoolpartner/opvolging.js",
@@ -1155,9 +1175,14 @@
     "public/apps/schoolpartner/toegang.js",
     "public/apps/schoolpartner/toetsen.js",
     "public/apps/schoolpartner/toetskeuring.js",
+    "public/apps/schoolpartner/toetsmatrijs.js",
     "public/apps/schoolpartner/veiligheid/veiligheid-01.js",
     "public/apps/schoolpartner/veiligheid/veiligheid-02.js",
     "public/apps/schoolpartner/verlof.js",
+    "public/apps/schoolpartner/vragenbank-invoer.js",
+    "public/apps/schoolpartner/vragenbank-school.js",
+    "public/apps/schoolpartner/vragenbank.js",
+    "public/apps/schoolpartner/watals.js",
     "public/apps/service-bel-tekst.js",
     "public/apps/service-bel.html",
     "public/apps/service-bel.js",
@@ -1236,6 +1261,7 @@
     "public/apps/werk.html",
     "public/apps/werk/acties.js",
     "public/apps/werk/ai-toggle.js",
+    "public/apps/werk/antwoorden.js",
     "public/apps/werk/app.js",
     "public/apps/werk/bedrijfsprofiel.js",
     "public/apps/werk/bijstand.js",
@@ -1245,7 +1271,9 @@
     "public/apps/werk/command-herstel.js",
     "public/apps/werk/command.js",
     "public/apps/werk/contract-beheer.js",
+    "public/apps/werk/handelingen.js",
     "public/apps/werk/kern.js",
+    "public/apps/werk/kiezers.js",
     "public/apps/werk/klant-contacten.js",
     "public/apps/werk/merk.js",
     "public/apps/werk/module-context.js",
@@ -1697,6 +1725,7 @@
     "public/shared/schermrust.js",
     "public/shared/schoolbel.js",
     "public/shared/schoolbijlage-toon.js",
+    "public/shared/schoolopname.js",
     "public/shared/seizoen.js",
     "public/shared/servicebel-scherm.js",
     "public/shared/servicebel.js",
@@ -2314,8 +2343,8 @@
  "gemetenTegen": {
   "register": "ROUTEBRON.json",
   "stempel": {
-   "op": "2026-12-29T22:17:30.516Z",
-   "commit": "3443e1a6",
+   "op": "2026-12-29T22:36:04.308Z",
+   "commit": "6febb80d",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -8224,6 +8253,7 @@
      "server/kern/payroll",
      "server/kern/payroll/jaargangen",
      "server/kern/payroll/jaargangen/nl-2026.json",
+     "server/kern/payroll/jaargangen/nl-2027.json",
      "server/kern/pda",
      "server/kern/personalos",
      "server/kern/plaats",
@@ -8306,6 +8336,7 @@
      "server/middleware",
      "server/migraties",
      "server/opzet",
+     "server/opzet/data",
      "server/papieren",
      "server/pg",
      "server/pgwire",
@@ -9363,7 +9394,9 @@
      }
     ],
     "omgevingGekopieerd": true,
-    "omgeving": [],
+    "omgeving": [
+     "SANDBOX_NODE_STARTUP"
+    ],
     "onwaarneembaar": [
      "git log -1 --format=%cI",
      "node scripts/routekaart.js --json"
@@ -9374,21 +9407,46 @@
   "bekendePaden": 5790
  },
  "gemeten": {
-  "schermenMetPad": 552,
+  "schermenMetPad": 557,
   "nietGelezen": 0,
-  "exactePaden": 1997,
-  "verwijzingen": 2351,
-  "voorvoegsels": 98,
+  "exactePaden": 2010,
+  "verwijzingen": 2369,
+  "voorvoegsels": 100,
   "basisPaden": 3,
-  "doodPad": 0,
-  "doodPadVerwijzingen": 0
+  "doodPad": 4,
+  "doodPadVerwijzingen": 6
  },
  "basisPadLijst": [
   "/api/appstore",
   "/api/appstore/kantoor",
   "/api/foundation"
  ],
- "doodPad": [],
+ "doodPad": [
+  {
+   "pad": "/api/leerstof/peiling",
+   "scherm": "public/apps/foundation/leerpaspoort.html"
+  },
+  {
+   "pad": "/api/leerstof/peiling-antwoord",
+   "scherm": "public/apps/foundation/leerpaspoort.html"
+  },
+  {
+   "pad": "/api/library/education/release-school",
+   "scherm": "public/apps/library/app/app-01c.js"
+  },
+  {
+   "pad": "/api/leerstof/peiling",
+   "scherm": "public/apps/rtgschool/peiling.js"
+  },
+  {
+   "pad": "/api/leerstof/peiling-antwoord",
+   "scherm": "public/apps/rtgschool/peiling.js"
+  },
+  {
+   "pad": "/api/bedrijf/keuzes",
+   "scherm": "public/apps/werk/kiezers.js"
+  }
+ ],
  "nietGelezen": [],
  "perPad": [
   {
@@ -10317,6 +10375,22 @@
    "aantal": 2
   },
   {
+   "pad": "/api/leerstof/peiling",
+   "schermen": [
+    "public/apps/foundation/leerpaspoort.html",
+    "public/apps/rtgschool/peiling.js"
+   ],
+   "aantal": 2
+  },
+  {
+   "pad": "/api/leerstof/peiling-antwoord",
+   "schermen": [
+    "public/apps/foundation/leerpaspoort.html",
+    "public/apps/rtgschool/peiling.js"
+   ],
+   "aantal": 2
+  },
+  {
    "pad": "/api/leerstof/vakken",
    "schermen": [
     "public/apps/foundation/leerpaspoort.html",
@@ -10601,6 +10675,22 @@
    "schermen": [
     "public/apps/leverancier-aanvragen.js",
     "public/apps/partner-network.js"
+   ],
+   "aantal": 2
+  },
+  {
+   "pad": "/api/library/rights/grant",
+   "schermen": [
+    "public/apps/library/app/app-01b.js",
+    "public/apps/library/app/app-01c.js"
+   ],
+   "aantal": 2
+  },
+  {
+   "pad": "/api/library/reader/open",
+   "schermen": [
+    "public/apps/library/app/app-01c.js",
+    "public/apps/library/app/app-02.js"
    ],
    "aantal": 2
   },
@@ -11177,6 +11267,14 @@
    "schermen": [
     "public/apps/vluchten-net.js",
     "public/apps/vluchten-overzicht.js"
+   ],
+   "aantal": 2
+  },
+  {
+   "pad": "/api/bedrijf/taak/maak",
+   "schermen": [
+    "public/apps/werk/acties.js",
+    "public/apps/werk/handelingen.js"
    ],
    "aantal": 2
   },
@@ -13736,41 +13834,6 @@
    "aantal": 1
   },
   {
-   "pad": "/api/rtf/beroepen",
-   "schermen": [
-    "public/apps/foundation/beroepen.html"
-   ],
-   "aantal": 1
-  },
-  {
-   "pad": "/api/rtf/beroepen/catalogus",
-   "schermen": [
-    "public/apps/foundation/beroepen.html"
-   ],
-   "aantal": 1
-  },
-  {
-   "pad": "/api/rtf/beroepen/installeer",
-   "schermen": [
-    "public/apps/foundation/beroepen.html"
-   ],
-   "aantal": 1
-  },
-  {
-   "pad": "/api/rtf/beroepen/mijn",
-   "schermen": [
-    "public/apps/foundation/beroepen.html"
-   ],
-   "aantal": 1
-  },
-  {
-   "pad": "/api/rtf/beroepen/weg",
-   "schermen": [
-    "public/apps/foundation/beroepen.html"
-   ],
-   "aantal": 1
-  },
-  {
    "pad": "/api/rtf/bieb",
    "schermen": [
     "public/apps/foundation/bieb.html"
@@ -14712,41 +14775,6 @@
    "pad": "/api/member/democratie/kwestie/voorstellen",
    "schermen": [
     "public/apps/foundation/samendoen.js"
-   ],
-   "aantal": 1
-  },
-  {
-   "pad": "/api/rtf/school",
-   "schermen": [
-    "public/apps/foundation/schoolbieb.html"
-   ],
-   "aantal": 1
-  },
-  {
-   "pad": "/api/rtf/school/catalogus",
-   "schermen": [
-    "public/apps/foundation/schoolbieb.html"
-   ],
-   "aantal": 1
-  },
-  {
-   "pad": "/api/rtf/school/installeer",
-   "schermen": [
-    "public/apps/foundation/schoolbieb.html"
-   ],
-   "aantal": 1
-  },
-  {
-   "pad": "/api/rtf/school/mijn",
-   "schermen": [
-    "public/apps/foundation/schoolbieb.html"
-   ],
-   "aantal": 1
-  },
-  {
-   "pad": "/api/rtf/school/weg",
-   "schermen": [
-    "public/apps/foundation/schoolbieb.html"
    ],
    "aantal": 1
   },
@@ -16844,9 +16872,16 @@
    "aantal": 1
   },
   {
-   "pad": "/api/library/rights/grant",
+   "pad": "/api/library/education/release-school",
    "schermen": [
-    "public/apps/library/app/app-01b.js"
+    "public/apps/library/app/app-01c.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/library/education/withdraw",
+   "schermen": [
+    "public/apps/library/app/app-01c.js"
    ],
    "aantal": 1
   },
@@ -16873,13 +16908,6 @@
   },
   {
    "pad": "/api/library/reader/note",
-   "schermen": [
-    "public/apps/library/app/app-02.js"
-   ],
-   "aantal": 1
-  },
-  {
-   "pad": "/api/library/reader/open",
    "schermen": [
     "public/apps/library/app/app-02.js"
    ],
@@ -22843,9 +22871,121 @@
    "aantal": 1
   },
   {
-   "pad": "/api/bedrijf/taak/maak",
+   "pad": "/api/bedrijf/besluit/raakt",
    "schermen": [
-    "public/apps/werk/acties.js"
+    "public/apps/werk/handelingen.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/besluiten/zonder-koppeling",
+   "schermen": [
+    "public/apps/werk/handelingen.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/issue/stand",
+   "schermen": [
+    "public/apps/werk/handelingen.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/licentie/zet",
+   "schermen": [
+    "public/apps/werk/handelingen.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/project/mijlpaal",
+   "schermen": [
+    "public/apps/werk/handelingen.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/project/risico",
+   "schermen": [
+    "public/apps/werk/handelingen.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/project/waarom",
+   "schermen": [
+    "public/apps/werk/handelingen.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/release/terug",
+   "schermen": [
+    "public/apps/werk/handelingen.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/repo/zet",
+   "schermen": [
+    "public/apps/werk/handelingen.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/storing/evalueer",
+   "schermen": [
+    "public/apps/werk/handelingen.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/storing/koppel",
+   "schermen": [
+    "public/apps/werk/handelingen.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/storing/meld",
+   "schermen": [
+    "public/apps/werk/handelingen.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/taak/wacht-op",
+   "schermen": [
+    "public/apps/werk/handelingen.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/ticket/waardeer",
+   "schermen": [
+    "public/apps/werk/handelingen.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/uitval",
+   "schermen": [
+    "public/apps/werk/handelingen.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/vlag/weg",
+   "schermen": [
+    "public/apps/werk/handelingen.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/keuzes",
+   "schermen": [
+    "public/apps/werk/kiezers.js"
    ],
    "aantal": 1
   },
@@ -22874,6 +23014,13 @@
    "pad": "/api/tenant/bootstrap",
    "schermen": [
     "public/apps/werk/merk.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/licenties",
+   "schermen": [
+    "public/apps/werk/modules.js"
    ],
    "aantal": 1
   },
@@ -22972,6 +23119,13 @@
    "pad": "/api/bedrijf/overdracht/wijzig",
    "schermen": [
     "public/apps/werk/overdracht.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/lid/uit-dienst",
+   "schermen": [
+    "public/apps/werk/praktijk-team.js"
    ],
    "aantal": 1
   },
@@ -24844,27 +24998,9 @@
   },
   {
    "bestand": "public/apps/foundation/beroepen.html",
-   "exact": [
-    "/api/rtf/beroepen",
-    "/api/rtf/beroepen/catalogus",
-    "/api/rtf/beroepen/installeer",
-    "/api/rtf/beroepen/mijn",
-    "/api/rtf/beroepen/weg"
-   ],
-   "voorvoegsels": [],
-   "verfijndeHelpers": [
-    {
-     "naam": "api",
-     "prefix": "/api/rtf/beroepen",
-     "exactePaden": [
-      "/api/rtf/beroepen",
-      "/api/rtf/beroepen/catalogus",
-      "/api/rtf/beroepen/installeer",
-      "/api/rtf/beroepen/mijn",
-      "/api/rtf/beroepen/mijn",
-      "/api/rtf/beroepen/weg"
-     ]
-    }
+   "exact": [],
+   "voorvoegsels": [
+    "/api/rtf/beroepen"
    ]
   },
   {
@@ -25239,6 +25375,8 @@
     "/api/leerstof/herhalen",
     "/api/leerstof/les",
     "/api/leerstof/oefen",
+    "/api/leerstof/peiling",
+    "/api/leerstof/peiling-antwoord",
     "/api/leerstof/vakken",
     "/api/onderwijs/advies",
     "/api/onderwijs/bewijs",
@@ -25585,26 +25723,9 @@
   },
   {
    "bestand": "public/apps/foundation/schoolbieb.html",
-   "exact": [
-    "/api/rtf/school",
-    "/api/rtf/school/catalogus",
-    "/api/rtf/school/installeer",
-    "/api/rtf/school/mijn",
-    "/api/rtf/school/weg"
-   ],
-   "voorvoegsels": [],
-   "verfijndeHelpers": [
-    {
-     "naam": "api",
-     "prefix": "/api/rtf/school",
-     "exactePaden": [
-      "/api/rtf/school",
-      "/api/rtf/school/catalogus",
-      "/api/rtf/school/installeer",
-      "/api/rtf/school/mijn",
-      "/api/rtf/school/weg"
-     ]
-    }
+   "exact": [],
+   "voorvoegsels": [
+    "/api/rtf/school"
    ]
   },
   {
@@ -26744,6 +26865,16 @@
     "/api/library/publication/confirm",
     "/api/library/publication/consent",
     "/api/library/publication/preview",
+    "/api/library/rights/grant"
+   ],
+   "voorvoegsels": []
+  },
+  {
+   "bestand": "public/apps/library/app/app-01c.js",
+   "exact": [
+    "/api/library/education/release-school",
+    "/api/library/education/withdraw",
+    "/api/library/reader/open",
     "/api/library/rights/grant"
    ],
    "voorvoegsels": []
@@ -28580,6 +28711,14 @@
    "voorvoegsels": []
   },
   {
+   "bestand": "public/apps/rtgschool/peiling.js",
+   "exact": [
+    "/api/leerstof/peiling",
+    "/api/leerstof/peiling-antwoord"
+   ],
+   "voorvoegsels": []
+  },
+  {
    "bestand": "public/apps/rtmail-voorzijde-werk.js",
    "exact": [
     "/api/account/start",
@@ -29382,6 +29521,29 @@
    "voorvoegsels": []
   },
   {
+   "bestand": "public/apps/werk/handelingen.js",
+   "exact": [
+    "/api/bedrijf/besluit/raakt",
+    "/api/bedrijf/besluiten/zonder-koppeling",
+    "/api/bedrijf/issue/stand",
+    "/api/bedrijf/licentie/zet",
+    "/api/bedrijf/project/mijlpaal",
+    "/api/bedrijf/project/risico",
+    "/api/bedrijf/project/waarom",
+    "/api/bedrijf/release/terug",
+    "/api/bedrijf/repo/zet",
+    "/api/bedrijf/storing/evalueer",
+    "/api/bedrijf/storing/koppel",
+    "/api/bedrijf/storing/meld",
+    "/api/bedrijf/taak/maak",
+    "/api/bedrijf/taak/wacht-op",
+    "/api/bedrijf/ticket/waardeer",
+    "/api/bedrijf/uitval",
+    "/api/bedrijf/vlag/weg"
+   ],
+   "voorvoegsels": []
+  },
+  {
    "bestand": "public/apps/werk/kern.js",
    "exact": [
     "/api/bedrijf/mijn"
@@ -29390,6 +29552,13 @@
     "/api/",
     "/api/bedrijf"
    ]
+  },
+  {
+   "bestand": "public/apps/werk/kiezers.js",
+   "exact": [
+    "/api/bedrijf/keuzes"
+   ],
+   "voorvoegsels": []
   },
   {
    "bestand": "public/apps/werk/klant-contacten.js",
@@ -29410,6 +29579,7 @@
   {
    "bestand": "public/apps/werk/modules.js",
    "exact": [
+    "/api/bedrijf/licenties",
     "/api/bedrijf/taken"
    ],
    "voorvoegsels": []
@@ -29518,6 +29688,13 @@
    "voorvoegsels": [
     "/api/werk-leverancier/"
    ]
+  },
+  {
+   "bestand": "public/apps/werk/praktijk-team.js",
+   "exact": [
+    "/api/bedrijf/lid/uit-dienst"
+   ],
+   "voorvoegsels": []
   },
   {
    "bestand": "public/apps/werk/start.js",

@@ -1,8 +1,8 @@
 {
  "stempel": {
-  "op": "2026-12-30T10:49:25.255Z",
-  "commit": "e276ca6f",
-  "boomVuil": true,
+  "op": "2026-12-30T11:02:07.592Z",
+  "commit": "e385ab86",
+  "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/idemschuld.js",
   "node": "v22.24.0"

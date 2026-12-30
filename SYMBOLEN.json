@@ -3,8 +3,8 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-30",
-  "commit": "d619b8a5",
-  "seconden": 8.6,
+  "commit": "0e317b53",
+  "seconden": 8.8,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -856,6 +856,7 @@
     "public/apps/rtmail-instellingen.js",
     "public/apps/rtmail-voorzijde-gesprek.js",
     "public/apps/rtmail-voorzijde-werk.js",
+    "public/apps/rtmail-voorzijde-werkos.js",
     "public/apps/rtmail-voorzijde.js",
     "public/apps/rtmail/gebaren.js",
     "public/apps/salon/gebaren.js",
@@ -984,6 +985,7 @@
     "public/apps/wereld-welcome.js",
     "public/apps/werk/acties.js",
     "public/apps/werk/ai-toggle.js",
+    "public/apps/werk/antwoorden-samenhang.js",
     "public/apps/werk/antwoorden.js",
     "public/apps/werk/app.js",
     "public/apps/werk/bedrijfsprofiel.js",
@@ -993,12 +995,15 @@
     "public/apps/werk/command-entry.js",
     "public/apps/werk/command-herstel.js",
     "public/apps/werk/command.js",
+    "public/apps/werk/concern.js",
     "public/apps/werk/contract-beheer.js",
+    "public/apps/werk/handelingen-samenhang.js",
     "public/apps/werk/handelingen.js",
     "public/apps/werk/kern.js",
     "public/apps/werk/kiezers.js",
     "public/apps/werk/klant-contacten.js",
     "public/apps/werk/merk.js",
+    "public/apps/werk/mijnwerk.js",
     "public/apps/werk/module-context.js",
     "public/apps/werk/modules.js",
     "public/apps/werk/object-entry.js",
@@ -1010,6 +1015,7 @@
     "public/apps/werk/ondernemen-factuur.js",
     "public/apps/werk/ondernemen-financien.js",
     "public/apps/werk/ondernemen-formulieren.js",
+    "public/apps/werk/ondernemen-grootboek.js",
     "public/apps/werk/ondernemen-herinnering.js",
     "public/apps/werk/ondernemen-milieu.js",
     "public/apps/werk/ondernemen-ui.js",
@@ -1027,6 +1033,7 @@
     "public/apps/werk/praktijk-ui.js",
     "public/apps/werk/praktijk.js",
     "public/apps/werk/regels.js",
+    "public/apps/werk/samenhang.js",
     "public/apps/werk/start.js",
     "public/apps/werk/startacties.js",
     "public/apps/werk/status.js",
@@ -9016,17 +9023,17 @@
  },
  "grens": "Dit register kent GEEN symbool-naar-symboolaanroepen: een naam in aanroeppositie is geen verwijzing. De kanten hier zijn require-kanten, en die wijzen naar een bestand dat bestaat.",
  "gemeten": {
-  "bestandenGezien": 7376,
-  "gelezen": 7032,
+  "bestandenGezien": 7383,
+  "gelezen": 7039,
   "nietGelezen": 344,
   "waarvanBundeldeel": 344,
   "waarvanParsefout": 0,
-  "symbolen": 34431,
+  "symbolen": 34465,
   "bestandenMetUitvoer": 5850,
   "uitvoerMetNamen": 2651,
   "uitvoerOnvolledig": 13,
   "uitvoerZonderNamen": 3186,
-  "zonderUitvoer": 1182,
+  "zonderUitvoer": 1189,
   "requireKanten": 11331
  },
  "nietGelezen": [
@@ -17416,6 +17423,12 @@
      "naam": "werkHier",
      "soort": "pijl",
      "lijn": 60,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "ziet",
+     "soort": "pijl",
+     "lijn": 152,
      "geexporteerd": "onbekend"
     }
    ],
@@ -308210,7 +308223,76 @@
     {
      "naam": "start",
      "soort": "functie",
-     "lijn": 58,
+     "lijn": 59,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": null,
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": []
+  },
+  {
+   "bestand": "public/apps/rtmail-voorzijde-werkos.js",
+   "symbolen": [
+    {
+     "naam": "$",
+     "soort": "functie",
+     "lijn": 9,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "lees",
+     "soort": "functie",
+     "lijn": 10,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "sessie",
+     "soort": "functie",
+     "lijn": 11,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "vraag",
+     "soort": "functie",
+     "lijn": 12,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "regel",
+     "soort": "functie",
+     "lijn": 16,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "euro",
+     "soort": "functie",
+     "lijn": 17,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "knoppen",
+     "soort": "functie",
+     "lijn": 18,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "context",
+     "soort": "functie",
+     "lijn": 23,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "teken",
+     "soort": "functie",
+     "lijn": 34,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "zet",
+     "soort": "functie",
+     "lijn": 45,
      "geexporteerd": "onbekend"
     }
    ],
@@ -313477,6 +313559,27 @@
    "gebruiktDoor": []
   },
   {
+   "bestand": "public/apps/werk/antwoorden-samenhang.js",
+   "symbolen": [
+    {
+     "naam": "zin",
+     "soort": "functie",
+     "lijn": 7,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "naam",
+     "soort": "functie",
+     "lijn": 8,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": null,
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": []
+  },
+  {
    "bestand": "public/apps/werk/antwoorden.js",
    "symbolen": [
     {
@@ -313808,6 +313911,51 @@
    "gebruiktDoor": []
   },
   {
+   "bestand": "public/apps/werk/concern.js",
+   "symbolen": [
+    {
+     "naam": "$",
+     "soort": "functie",
+     "lijn": 9,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "mag",
+     "soort": "functie",
+     "lijn": 12,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "teken",
+     "soort": "functie",
+     "lijn": 18,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "uitkomst",
+     "soort": "functie",
+     "lijn": 30,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "verstuur",
+     "soort": "functie",
+     "lijn": 37,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "laad",
+     "soort": "functie",
+     "lijn": 63,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": null,
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": []
+  },
+  {
    "bestand": "public/apps/werk/contract-beheer.js",
    "symbolen": [
     {
@@ -313835,6 +313983,14 @@
      "geexporteerd": "onbekend"
     }
    ],
+   "uitvoer": null,
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": []
+  },
+  {
+   "bestand": "public/apps/werk/handelingen-samenhang.js",
+   "symbolen": [],
    "uitvoer": null,
    "requires": [],
    "extern": [],
@@ -313899,43 +314055,49 @@
     {
      "naam": "veld",
      "soort": "functie",
-     "lijn": 10,
+     "lijn": 13,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "optie",
      "soort": "functie",
-     "lijn": 14,
+     "lijn": 17,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "invoer",
      "soort": "functie",
-     "lijn": 16,
+     "lijn": 19,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "teken",
      "soort": "functie",
-     "lijn": 23,
+     "lijn": 26,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "vul",
      "soort": "functie",
-     "lijn": 32,
+     "lijn": 35,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "koppelingen",
+     "soort": "functie",
+     "lijn": 37,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "haal",
      "soort": "functie",
-     "lijn": 34,
+     "lijn": 45,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "laad",
      "soort": "functie",
-     "lijn": 37,
+     "lijn": 49,
      "geexporteerd": "onbekend"
     }
    ],
@@ -314002,6 +314164,33 @@
      "naam": "nietGebouwd",
      "soort": "functie",
      "lijn": 87,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": null,
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": []
+  },
+  {
+   "bestand": "public/apps/werk/mijnwerk.js",
+   "symbolen": [
+    {
+     "naam": "$",
+     "soort": "functie",
+     "lijn": 6,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "rij",
+     "soort": "functie",
+     "lijn": 7,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "laad",
+     "soort": "functie",
+     "lijn": 12,
      "geexporteerd": "onbekend"
     }
    ],
@@ -314413,6 +314602,69 @@
      "naam": "formUitgave",
      "soort": "functie",
      "lijn": 19,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": null,
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": []
+  },
+  {
+   "bestand": "public/apps/werk/ondernemen-grootboek.js",
+   "symbolen": [
+    {
+     "naam": "euro",
+     "soort": "pijl",
+     "lijn": 6,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "tabel",
+     "soort": "pijl",
+     "lijn": 7,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "cellen",
+     "soort": "pijl",
+     "lijn": 9,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "teken",
+     "soort": "functie",
+     "lijn": 11,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "maand",
+     "soort": "pijl",
+     "lijn": 25,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "vorm",
+     "soort": "pijl",
+     "lijn": 26,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "haal",
+     "soort": "functie",
+     "lijn": 29,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "actueel",
+     "soort": "pijl",
+     "lijn": 32,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "bind",
+     "soort": "functie",
+     "lijn": 39,
      "geexporteerd": "onbekend"
     }
    ],
@@ -315026,6 +315278,27 @@
      "naam": "uitvoeren",
      "soort": "functie",
      "lijn": 130,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": null,
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": []
+  },
+  {
+   "bestand": "public/apps/werk/samenhang.js",
+   "symbolen": [
+    {
+     "naam": "$",
+     "soort": "functie",
+     "lijn": 6,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "laad",
+     "soort": "functie",
+     "lijn": 7,
      "geexporteerd": "onbekend"
     }
    ],

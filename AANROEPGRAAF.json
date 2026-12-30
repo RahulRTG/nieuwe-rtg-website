@@ -3,7 +3,7 @@
  "uitleg": "De symbool-naar-symboolgraaf van server/: welke functie roept welke functie aan. Elke kant draagt HOE hij is afgeleid (lokaal, ingevoerd, lid). Wat niet af te leiden viel staat als onopgelost in de uitslag, met aantallen -- niet weggelaten.",
  "stempel": {
   "op": "2026-12-30",
-  "commit": "d619b8a5",
+  "commit": "0e317b53",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -6852,9 +6852,9 @@
  "gemeten": {
   "bestanden": 5776,
   "nietGelezen": 0,
-  "aanroepen": 221073,
-  "kanten": 39797,
-  "kantenLokaal": 24105,
+  "aanroepen": 221075,
+  "kanten": 39798,
+  "kantenLokaal": 24106,
   "kantenIngevoerd": 4886,
   "kantenLid": 4122,
   "kantenViaKern": 5320,
@@ -6864,24 +6864,24 @@
   "kantenViaKernZonderSymbool": 4774,
   "kernherkomstGelezen": 1137,
   "onopgelosteAanroepen": 161289,
-  "onopgelosteNamen": 16935,
+  "onopgelosteNamen": 16934,
   "onopgelostNaarSoort": {
-   "ingebouwd": 44886,
+   "ingebouwd": 44885,
    "externeModule": 1268,
    "kader": 13502,
    "contextobject": 22472,
    "uitgepaktObject": 1842,
-   "lokaleWaarde": 30280,
-   "methodeOpWaarde": 45623,
+   "lokaleWaarde": 30279,
+   "methodeOpWaarde": 45625,
    "overig": 1416
   },
   "opgelostPct": 27,
   "doelOnbekend": 0,
   "bewaakteVooruitwijzing": 0,
   "doelNietVastTeStellen": 125,
-  "symbolenMetAanroeper": 16090,
+  "symbolenMetAanroeper": 16091,
   "routesMetSymbool": 3540,
-  "routeSymboolKanten": 7682
+  "routeSymboolKanten": 7683
  },
  "routeNaarSymbool": [
   {
@@ -12004,6 +12004,15 @@
    "symbolen": [
     "server/server.js#null",
     "server/bedrijf/postbrug.js#berichtVoor",
+    "server/bedrijf/postbrug.js#werkHier"
+   ]
+  },
+  {
+   "route": "POST /api/bedrijf/post/context",
+   "bestand": "server/bedrijf/postbrug.js",
+   "symbolen": [
+    "server/bedrijf/postbrug.js#berichtVoor",
+    "server/bedrijf/postbrug.js#ziet",
     "server/bedrijf/postbrug.js#werkHier"
    ]
   },
@@ -18249,14 +18258,6 @@
   },
   {
    "route": "POST /api/bedrijf/post/herkomst",
-   "bestand": "server/bedrijf/postbrug.js",
-   "symbolen": [
-    "server/bedrijf/postbrug.js#berichtVoor",
-    "server/bedrijf/postbrug.js#werkHier"
-   ]
-  },
-  {
-   "route": "POST /api/bedrijf/post/context",
    "bestand": "server/bedrijf/postbrug.js",
    "symbolen": [
     "server/bedrijf/postbrug.js#berichtVoor",
@@ -35810,7 +35811,7 @@
  "onopgelostTop": [
   {
    "naam": "MemberExpression",
-   "aantal": 41778
+   "aantal": 41780
   },
   {
    "naam": "require",
@@ -35818,7 +35819,7 @@
   },
   {
    "naam": "String",
-   "aantal": 9939
+   "aantal": 9938
   },
   {
    "naam": "app.post",
@@ -35979,7 +35980,7 @@
     },
     {
      "naam": "String",
-     "aantal": 9939
+     "aantal": 9938
     },
     {
      "naam": "Number",
@@ -36040,7 +36041,7 @@
    "namen": [
     {
      "naam": "MemberExpression",
-     "aantal": 41753
+     "aantal": 41755
     },
     {
      "naam": "CallExpression",
@@ -46932,7 +46933,15 @@
    "naarBestand": "server/bedrijf/postbrug.js",
    "naar": "berichtVoor",
    "hoe": "lokaal",
-   "lijn": 137
+   "lijn": 141
+  },
+  {
+   "vanBestand": "server/bedrijf/postbrug.js",
+   "van": "route:POST /api/bedrijf/post/context",
+   "naarBestand": "server/bedrijf/postbrug.js",
+   "naar": "ziet",
+   "hoe": "lokaal",
+   "lijn": 153
   },
   {
    "vanBestand": "server/bedrijf/postbrug.js",
@@ -46940,7 +46949,7 @@
    "naarBestand": "server/bedrijf/postbrug.js",
    "naar": "werkHier",
    "hoe": "lokaal",
-   "lijn": 156
+   "lijn": 161
   },
   {
    "vanBestand": "server/bedrijf/praktijk-aanpassing.js",

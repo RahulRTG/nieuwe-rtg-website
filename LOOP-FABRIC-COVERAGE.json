@@ -3226,6 +3226,7 @@
       "server/lib/idemsleutels-reisherkomst.js",
       "server/lib/idemsleutels-samenvoeging.js",
       "server/lib/idemsleutels-schoollesruimte.js",
+      "server/lib/idemsleutels-terugboeken.js",
       "server/lib/idemsleutels-veilig.js",
       "server/lib/idemsleutels-verkoopcommissie.js",
       "server/lib/keten-stukken.js",

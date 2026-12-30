@@ -16,6 +16,19 @@
       }
     },
     {
+      "path": ".github/workflows/voorbereiding.yml",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "5f12ba1fd7453d95d818683af2c245ca1ab7cca0"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "345ede2da07db1272d650fa83a45c1ec06096c8a"
+      }
+    },
+    {
       "path": "AANROEPGRAAF.json",
       "before": {
         "mode": "100644",
@@ -51,7 +64,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "2a3f0cfec0e5089a49f6335c928262d2e58cb231"
+        "sha": "4659bd1f7b5331c7cb9c1aa1c066126379ce2829"
       }
     },
     {
@@ -64,7 +77,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "35027e13df8087d18fa4cd9dcab2b8b789d40f5e"
+        "sha": "57f2bf9475ac0b5961491e3c02023aef1fe8f636"
       }
     },
     {
@@ -103,7 +116,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "b89ab3caa5f3c04f7658e7c83c20096e4d66d91a"
+        "sha": "b16ac34942022cb427faffbf4e048b3fef28afc6"
       }
     },
     {
@@ -142,7 +155,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "12bdfe86c91b19fb8ff54a687c88f4090065ab9e"
+        "sha": "cdc3455f308310bb24158c232455408bfa6ea45d"
       }
     },
     {
@@ -155,7 +168,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "04cf7ae7f2b980306b9820ee44128fbb58551d47"
+        "sha": "f399824896a638caf551debe64354c54fbe6f599"
       }
     },
     {
@@ -181,7 +194,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "31587c15a68c3952c653b801e0c7a61623392eb0"
+        "sha": "89edc2e1150a6d8c4257700a29c62bde99ef78d1"
       }
     },
     {
@@ -311,6 +324,19 @@
       }
     },
     {
+      "path": "scripts/lib/ci-voorbereiding.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "ae34a4f4542cbf69ade619d0ac6519fe16713dcd"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "0ec09164344b407c5fb2cf332ff0ff46279717cd"
+      }
+    },
+    {
       "path": "scripts/lib/codearchitect-preflight-cli.js",
       "before": {
         "mode": "100644",
@@ -399,6 +425,19 @@
       }
     },
     {
+      "path": "scripts/lib/voorbereidingsrapport.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "4af9459ef54f8d2b1970e3d7b56a40ae2fe9972a"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "c53365ca0ae8607815fed8bef5ef5089df1bfa62"
+      }
+    },
+    {
       "path": "scripts/lib/werkstroom.js",
       "before": {
         "mode": "100644",
@@ -457,6 +496,19 @@
         "mode": "100644",
         "type": "blob",
         "sha": "ebf63494d45b10ca9799283a228091369d27bf2a"
+      }
+    },
+    {
+      "path": "test/ci-keten.test.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "5e3ccec94ccfce9195068d5efac12197cc444625"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "4561201123bf64a69f6f2dc69119db128380862c"
       }
     },
     {
@@ -654,6 +706,19 @@
       }
     },
     {
+      "path": "test/pr-voorbereiding.test.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "212f5b33f425d8ab21f8f405e1e5964008cfe0c5"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "e526efdd18378ca6d5a1ed4b3d12d6727df2bbdb"
+      }
+    },
+    {
       "path": "test/proof-envelope-candidate.test.js",
       "before": null,
       "after": {
@@ -692,6 +757,19 @@
         "type": "blob",
         "sha": "7f892ac3677f00260c8cefa56f385a1d23ae9800"
       }
+    },
+    {
+      "path": "test/voorbereidingsbewijs.test.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "8a5a0d3589e3e42c9f32d3bd1d52bfe65aec0479"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "2854222377d3756e93cb373a3f940e6b8fbac740"
+      }
     }
   ],
   "tasks": [
@@ -701,6 +779,7 @@
       "baseCommit": "73f3a52c07e2925eea91f218c0077201563f9a19",
       "scope": [
         ".github/workflows/ci.yml",
+        ".github/workflows/voorbereiding.yml",
         "AANROEPGRAAF.json",
         "ARCHITECTUUR.md",
         "BEWIJS.md",
@@ -724,6 +803,7 @@
         "scripts/lib/basis.js",
         "scripts/lib/bewijsschuld-plan.js",
         "scripts/lib/ci-beleidsgrens.js",
+        "scripts/lib/ci-voorbereiding.js",
         "scripts/lib/codearchitect-preflight-cli.js",
         "scripts/lib/herhaalhistorie.js",
         "scripts/lib/herhaaltransformatie.js",
@@ -732,11 +812,13 @@
         "scripts/lib/proof-envelope-candidate.js",
         "scripts/lib/proof-envelope-cure.js",
         "scripts/lib/proof-envelope.js",
+        "scripts/lib/voorbereidingsrapport.js",
         "scripts/lib/werkstroom.js",
         "scripts/mutationproof-capture.js",
         "scripts/schermfunctie.js",
         "test/ast-scan.test.js",
         "test/bewijsschuld-plan.test.js",
+        "test/ci-keten.test.js",
         "test/ci-lokaal.test.js",
         "test/codearchitect-preflight-cli.test.js",
         "test/codearchitect-preflight.test.js",
@@ -755,15 +837,21 @@
         "test/jobreplay.test.js",
         "test/ketenlokaal.test.js",
         "test/mutationproof-capture.test.js",
+        "test/pr-voorbereiding.test.js",
         "test/proof-envelope-candidate.test.js",
         "test/proof-envelope-cure.test.js",
         "test/proof-envelope-discovery.test.js",
-        "test/proof-envelope-worktrees.test.js"
+        "test/proof-envelope-worktrees.test.js",
+        "test/voorbereidingsbewijs.test.js"
       ],
       "sources": [
         {
           "path": ".github/workflows/ci.yml",
           "blob": "71eef40420dfda054dc5b2a1b6d907b394722cec"
+        },
+        {
+          "path": ".github/workflows/voorbereiding.yml",
+          "blob": "5f12ba1fd7453d95d818683af2c245ca1ab7cca0"
         },
         {
           "path": "AANROEPGRAAF.json",
@@ -854,6 +942,10 @@
           "blob": "e9d81df2b09b28d194aa68055e9eb5426ecb7a66"
         },
         {
+          "path": "scripts/lib/ci-voorbereiding.js",
+          "blob": "ae34a4f4542cbf69ade619d0ac6519fe16713dcd"
+        },
+        {
           "path": "scripts/lib/codearchitect-preflight-cli.js",
           "blob": "3715fac2d0e1d71a989199e349965cbaf04bb075"
         },
@@ -870,6 +962,10 @@
           "blob": "489d35074c7dad93f731a5562b782fe5e832fb4a"
         },
         {
+          "path": "scripts/lib/voorbereidingsrapport.js",
+          "blob": "4af9459ef54f8d2b1970e3d7b56a40ae2fe9972a"
+        },
+        {
           "path": "scripts/lib/werkstroom.js",
           "blob": "0553ce2ab60eb908dce158ad1bd8c5324928a9c3"
         },
@@ -884,6 +980,10 @@
         {
           "path": "test/ast-scan.test.js",
           "blob": "794a939d32e7e8719feed7852d62280dfdeddc63"
+        },
+        {
+          "path": "test/ci-keten.test.js",
+          "blob": "5e3ccec94ccfce9195068d5efac12197cc444625"
         },
         {
           "path": "test/ci-lokaal.test.js",
@@ -918,8 +1018,16 @@
           "blob": "11f2f99d634f4a79abcec625a0fffa67dfb8b49c"
         },
         {
+          "path": "test/pr-voorbereiding.test.js",
+          "blob": "212f5b33f425d8ab21f8f405e1e5964008cfe0c5"
+        },
+        {
           "path": "test/proof-envelope-cure.test.js",
           "blob": "114dbfc70f200a22dbb53d4a6683f63703aecdda"
+        },
+        {
+          "path": "test/voorbereidingsbewijs.test.js",
+          "blob": "8a5a0d3589e3e42c9f32d3bd1d52bfe65aec0479"
         },
         {
           "path": "CONSOLIDATIE.md",
@@ -932,20 +1040,17 @@
         {
           "path": "BEWIJSLUS.md",
           "blob": "add84be0b89e05729501c8353ffe9f2284077840"
-        },
-        {
-          "path": "scripts/lib/voorbereidingsrapport.js",
-          "blob": "4af9459ef54f8d2b1970e3d7b56a40ae2fe9972a"
         }
       ],
       "assessments": {
         "debtReduction": {
           "decision": "planned",
-          "finding": "De huidige main bevat de eerste padreparatie en taakinspectie, maar mist latere kandidaatbinding, begrensde evolutieproeven en bescherming van worktree- en ontdekkingstrajecten. Remote CI vond een nieuwe workflow-expressie buiten het expliciete jobreplaycorpus; die toets ontbrak bovendien in de lokale registerpoort. De bestaande historie bewaart overgangen maar nog geen volledig brongebonden herstelverloop per garantie; herhaalde basiswaarnemingen mogen behoud niet opblazen. Een enkele gunstige meting kon een voorstel dragen; meetstabiliteit vereist herhaling binnen hetzelfde budget. Receptvoorbereiding kon buiten het vergelijkingsbudget vallen; faseovergang mag geen nieuw budget geven. Vergelijking en historie misten groepering van gezamenlijk veranderende garanties; een tussenproef moet schijnbare samenhang kunnen weerleggen. CommonJS kan oude uitvoerdercode bewaren terwijl de hash bij iedere aanroep van een nieuw bronbeeld wordt gelezen; die identiteit is dan onjuist. Asynchrone proeven deelden veranderbare invoer met hun aanroeper, waardoor opdrachtidentiteit, budget en rapportmetadata konden verschuiven. Gedeelde foutpatronen kwalificeren nog geen gecontroleerd broncontrast; de combinatie van ingreep en context kan verborgen derde wijzigingen bevatten. De gedeelde Git-boomlezer kon gewijzigd zijn zonder dat de eigen bronhash van de uitvoerder veranderde. Een recept kon een meegegeven oorzaakproef negeren; contrastonderzoek en reparatievoorstel waren nog niet uitvoerbaar verbonden. Mutatiebewijs splitste Git-paduitvoer nog op regeleinden en kon bijzondere bronpaden verliezen. Een AST-onderzoek vond drie indexlezers met regelsplitsing; de geheimenscanner meldde aantoonbaar schoon bij een gevolgd synthetisch geheim met regeleinde in de naam. De geheimenscanner sloeg onleesbare invoer stil over en kon een onvolledige meting schoon noemen. Symbolen en aanroepgraaf liepen achter op respectievelijk 2124 en 3178 gewijzigde invoeren. De vernieuwde symbolen maakten twee afhankelijke Loop Fabric-projecties verouderd; de volledige registerpoort detecteerde dit. Historisch onderzoek kon geen mergegeschiedenis meten; opsommingsvolgorde tussen takken mag geen oorzaak- of herstelkennis worden. Remote CI vond 47 achterlopende architectuurgetallen in twee documenten; de bestaande getallentoets ontbrak in lokale registervoorbereiding. Bestaande schuldvoorraad mist een brongebonden onderzoeksvolgorde met expliciete voorwaarden en zichtbare restposten. De bestaande AST-scanner verborg uitzonderingen uit controleregels; de losse Git-padpatroonanalyse ontbrak in permanente controles. Budgetinvoer kon door coercie of normalisatie stil verdwijnen; ontbrekende en ongeldige grenzen waren niet onderscheiden. De bestaande schuldplanner controleerde geen gezamenlijk gedeclareerd middelenbeslag; tijdens kwalificatie wijzigde main naar 73f3a52c0 via PR 826.",
+          "finding": "De huidige main bevat de eerste padreparatie en taakinspectie, maar mist latere kandidaatbinding, begrensde evolutieproeven en bescherming van worktree- en ontdekkingstrajecten. Remote CI vond een nieuwe workflow-expressie buiten het expliciete jobreplaycorpus; die toets ontbrak bovendien in de lokale registerpoort. De bestaande historie bewaart overgangen maar nog geen volledig brongebonden herstelverloop per garantie; herhaalde basiswaarnemingen mogen behoud niet opblazen. Een enkele gunstige meting kon een voorstel dragen; meetstabiliteit vereist herhaling binnen hetzelfde budget. Receptvoorbereiding kon buiten het vergelijkingsbudget vallen; faseovergang mag geen nieuw budget geven. Vergelijking en historie misten groepering van gezamenlijk veranderende garanties; een tussenproef moet schijnbare samenhang kunnen weerleggen. CommonJS kan oude uitvoerdercode bewaren terwijl de hash bij iedere aanroep van een nieuw bronbeeld wordt gelezen; die identiteit is dan onjuist. Asynchrone proeven deelden veranderbare invoer met hun aanroeper, waardoor opdrachtidentiteit, budget en rapportmetadata konden verschuiven. Gedeelde foutpatronen kwalificeren nog geen gecontroleerd broncontrast; de combinatie van ingreep en context kan verborgen derde wijzigingen bevatten. De gedeelde Git-boomlezer kon gewijzigd zijn zonder dat de eigen bronhash van de uitvoerder veranderde. Een recept kon een meegegeven oorzaakproef negeren; contrastonderzoek en reparatievoorstel waren nog niet uitvoerbaar verbonden. Mutatiebewijs splitste Git-paduitvoer nog op regeleinden en kon bijzondere bronpaden verliezen. Een AST-onderzoek vond drie indexlezers met regelsplitsing; de geheimenscanner meldde aantoonbaar schoon bij een gevolgd synthetisch geheim met regeleinde in de naam. De geheimenscanner sloeg onleesbare invoer stil over en kon een onvolledige meting schoon noemen. Symbolen en aanroepgraaf liepen achter op respectievelijk 2124 en 3178 gewijzigde invoeren. De vernieuwde symbolen maakten twee afhankelijke Loop Fabric-projecties verouderd; de volledige registerpoort detecteerde dit. Historisch onderzoek kon geen mergegeschiedenis meten; opsommingsvolgorde tussen takken mag geen oorzaak- of herstelkennis worden. Remote CI vond 47 achterlopende architectuurgetallen in twee documenten; de bestaande getallentoets ontbrak in lokale registervoorbereiding. Bestaande schuldvoorraad mist een brongebonden onderzoeksvolgorde met expliciete voorwaarden en zichtbare restposten. De bestaande AST-scanner verborg uitzonderingen uit controleregels; de losse Git-padpatroonanalyse ontbrak in permanente controles. Budgetinvoer kon door coercie of normalisatie stil verdwijnen; ontbrekende en ongeldige grenzen waren niet onderscheiden. De bestaande schuldplanner controleerde geen gezamenlijk gedeclareerd middelenbeslag; tijdens kwalificatie wijzigde main naar 73f3a52c0 via PR 826. Bewijshergebruik negeerde PATH terwijl subprocessen daardoor een andere uitvoerder konden kiezen.",
           "rationale": "Herbeoordeling van het integratieverschil na de externe merges van #828, #829 en #834. Geen oorspronkelijke preflight-tijdstempel of onafhankelijke goedkeuring geclaimd.",
           "validationPlan": "Behoud alle broncontroles van main; herhaal Envelope-, voorbereiding-, historie-, vergelijking-, transformatie-, retirement- en semantische proeven. Genereer registers via hun eigenaren en laat de bronpoort falen bij ontbrekend bewijs.",
           "sources": [
             ".github/workflows/ci.yml",
+            ".github/workflows/voorbereiding.yml",
             "AANROEPGRAAF.json",
             "ARCHITECTUUR.md",
             "BEWIJS.md",
@@ -968,14 +1073,17 @@
             "scripts/invoerijking.js",
             "scripts/lib/basis.js",
             "scripts/lib/ci-beleidsgrens.js",
+            "scripts/lib/ci-voorbereiding.js",
             "scripts/lib/codearchitect-preflight-cli.js",
             "scripts/lib/pr-voorbereiding.js",
             "scripts/lib/proof-envelope-cure.js",
             "scripts/lib/proof-envelope.js",
+            "scripts/lib/voorbereidingsrapport.js",
             "scripts/lib/werkstroom.js",
             "scripts/mutationproof-capture.js",
             "scripts/schermfunctie.js",
             "test/ast-scan.test.js",
+            "test/ci-keten.test.js",
             "test/ci-lokaal.test.js",
             "test/codearchitect-preflight-cli.test.js",
             "test/codearchitect-preflight.test.js",
@@ -984,11 +1092,12 @@
             "test/jobreplay.test.js",
             "test/ketenlokaal.test.js",
             "test/mutationproof-capture.test.js",
+            "test/pr-voorbereiding.test.js",
             "test/proof-envelope-cure.test.js",
+            "test/voorbereidingsbewijs.test.js",
             "CONSOLIDATIE.md",
             "NORM.json",
-            "BEWIJSLUS.md",
-            "scripts/lib/voorbereidingsrapport.js"
+            "BEWIJSLUS.md"
           ]
         },
         "consolidation": {
@@ -998,6 +1107,7 @@
           "validationPlan": "Behoud alle broncontroles van main; herhaal Envelope-, voorbereiding-, historie-, vergelijking-, transformatie-, retirement- en semantische proeven. Genereer registers via hun eigenaren en laat de bronpoort falen bij ontbrekend bewijs.",
           "sources": [
             ".github/workflows/ci.yml",
+            ".github/workflows/voorbereiding.yml",
             "AANROEPGRAAF.json",
             "ARCHITECTUUR.md",
             "BEWIJS.md",
@@ -1020,14 +1130,17 @@
             "scripts/invoerijking.js",
             "scripts/lib/basis.js",
             "scripts/lib/ci-beleidsgrens.js",
+            "scripts/lib/ci-voorbereiding.js",
             "scripts/lib/codearchitect-preflight-cli.js",
             "scripts/lib/pr-voorbereiding.js",
             "scripts/lib/proof-envelope-cure.js",
             "scripts/lib/proof-envelope.js",
+            "scripts/lib/voorbereidingsrapport.js",
             "scripts/lib/werkstroom.js",
             "scripts/mutationproof-capture.js",
             "scripts/schermfunctie.js",
             "test/ast-scan.test.js",
+            "test/ci-keten.test.js",
             "test/ci-lokaal.test.js",
             "test/codearchitect-preflight-cli.test.js",
             "test/codearchitect-preflight.test.js",
@@ -1036,11 +1149,12 @@
             "test/jobreplay.test.js",
             "test/ketenlokaal.test.js",
             "test/mutationproof-capture.test.js",
+            "test/pr-voorbereiding.test.js",
             "test/proof-envelope-cure.test.js",
+            "test/voorbereidingsbewijs.test.js",
             "CONSOLIDATIE.md",
             "NORM.json",
-            "BEWIJSLUS.md",
-            "scripts/lib/voorbereidingsrapport.js"
+            "BEWIJSLUS.md"
           ]
         },
         "retirement": {
@@ -1050,6 +1164,7 @@
           "validationPlan": "Behoud alle broncontroles van main; herhaal Envelope-, voorbereiding-, historie-, vergelijking-, transformatie-, retirement- en semantische proeven. Genereer registers via hun eigenaren en laat de bronpoort falen bij ontbrekend bewijs.",
           "sources": [
             ".github/workflows/ci.yml",
+            ".github/workflows/voorbereiding.yml",
             "AANROEPGRAAF.json",
             "ARCHITECTUUR.md",
             "BEWIJS.md",
@@ -1072,14 +1187,17 @@
             "scripts/invoerijking.js",
             "scripts/lib/basis.js",
             "scripts/lib/ci-beleidsgrens.js",
+            "scripts/lib/ci-voorbereiding.js",
             "scripts/lib/codearchitect-preflight-cli.js",
             "scripts/lib/pr-voorbereiding.js",
             "scripts/lib/proof-envelope-cure.js",
             "scripts/lib/proof-envelope.js",
+            "scripts/lib/voorbereidingsrapport.js",
             "scripts/lib/werkstroom.js",
             "scripts/mutationproof-capture.js",
             "scripts/schermfunctie.js",
             "test/ast-scan.test.js",
+            "test/ci-keten.test.js",
             "test/ci-lokaal.test.js",
             "test/codearchitect-preflight-cli.test.js",
             "test/codearchitect-preflight.test.js",
@@ -1088,20 +1206,21 @@
             "test/jobreplay.test.js",
             "test/ketenlokaal.test.js",
             "test/mutationproof-capture.test.js",
+            "test/pr-voorbereiding.test.js",
             "test/proof-envelope-cure.test.js",
+            "test/voorbereidingsbewijs.test.js",
             "CONSOLIDATIE.md",
             "NORM.json",
-            "BEWIJSLUS.md",
-            "scripts/lib/voorbereidingsrapport.js"
+            "BEWIJSLUS.md"
           ]
         }
       },
       "results": {
         "debtReduction": {
           "outcome": "improved",
-          "summary": "Latere CURE-meetgrenzen en weigeringen sluiten aan op de actuele hoofdlijn; inspectie blijft verplicht voordat uitvoerende controles starten. Het expressiecorpus controleert nu de CURE-basisvoorrang en ontbrekende invoer; de bestaande markering neemt de replaytoets mee in voorbereiding. Historie rapporteert herstel, behouden meetcommits en terugkeer per garantie; onvolledige, instabiele of verouderde meting levert geen herstelverloop. Iedere basis en kandidaat wordt tweemaal in verse worktrees en processen gemeten; afwijking, ontbrekende herhaling of onbekend bewijs blokkeert voorstellen en herstelkennis. Het oorspronkelijke receptbudget omvat broninspectie, patch, kandidaatopbouw en opruiming; de vergelijking krijgt resterende tijd en de laatste broncontrole bewaakt het eindbesluit. Gedeelde niet-constante PASS/FAIL-patronen over alle meetcommits leveren onderzoekssignalen, zonder causale conclusie; onvolledig bewijs trekt groepen in. Vergelijking, historie en transformatie pinnen hun bronidentiteit bij module-initialisatie en weigeren gewijzigde bron voor Git-werk; een nieuw proces herlaadt expliciet. De drie bestaande uitvoerders maken voor validatie een diepe invoerkopie; uitvoering en rapport blijven aan hetzelfde opdrachtbeeld gebonden. De bestaande vergelijker controleert een optionele vier-variantenproef: niet-lege disjuncte ingreep/context, exacte gecombineerde Git-boom en vooraf vastgelegde garanties; uitkomst ondersteunt uitsluitend het gemeten contrast. De bestaande lezer pint zijn geladen identiteit; vergelijking en recept controleren die voor uitvoering en bij het eindbesluit. Historie trekt ongeldige vergelijkingen en herstelkennis in. Een optionele oorzaakproef wordt opnieuw uitgevoerd voor kandidaatopbouw en gebonden aan voor/na, hypothese, instrument, garanties, maten en de volledige reparatie-ingreep. Tegenbewijs of onvoldoende bewijs stopt het recept. De capture gebruikt nu de bestaande UTF-8-strikte NUL-padlezing, inclusief ongevolgde paden en beide kanten van hernoemingen. Het verdwenen bronbestand blijft zichtbaar en wordt door de capture geweigerd. De geheimenscanner, invoerijking en scherminventaris gebruiken gevolgdePaden met dezelfde bestaande UTF-8-strikte NUL-decoder. Letterlijke scopes en bestaande filters blijven behouden; beschadigde paduitvoer wordt geweigerd. De scanner weigert ongelezen en niet-reguliere geselecteerde bronnen met exit 2, zonder broninhoud of foutberichtinhoud af te drukken; indexverwijderingen blijven onderscheiden van ontbrekende werkboombronnen. De bestaande symbolen-, context- en aanroepregisters zijn in isolatie opnieuw gemeten en geïntegreerd; beide gemeten invoersporen zijn actueel, terwijl onherleidbare aanroepen en overige onbekende versheid zichtbaar blijven. Beide afhankelijke projecties zijn via hun bestaande producenten vernieuwd, zonder beleidswijziging. Optionele alle-ouders-afstamming meet maximaal 24 vervolgcommits met complete ouderinsluiting; overgangen volgen echte Git-ouders. Dubbele ouders en ongemeten zijouders worden geweigerd. Niet-lineaire afstamming levert geen lineair herstelverloop op. De bestaande generator vernieuwt uitsluitend getalmerktekens; dezelfde getallentoets wordt via de bestaande markering opgenomen in registerklopt. De bestaande schuldproducent biedt een alleen-lezen planmodus: bronbinding, zeven gescheiden prioriteiten, transitieve voorrang voor voorwaarden, zichtbare restvoorraad en weigering bij onbekende geselecteerde tellingen. Regelcrashes en ongeldige regeluitvoer geven een harde onvolledige-scanbevinding, zonder foutinhoud en zonder andere regels stil te leggen. De bestaande AST-scan signaleert zeven gekwalificeerde syntactische Git-padvarianten als onderzoekssignaal, geen schuldclaim. De bestaande Envelope en CLI weigeren ongeldige budgetdeclaraties, houden onbekend en nul apart en bewaren reviewtijd naast reken-, token- en CI-grenzen. Dit is invoerintegriteit, geen gezamenlijke verbruikshandhaving. Schuldplan v2 toetst alle reserveringen inclusief voorwaarden op afzonderlijke reken-, token-, review- en CI-grenzen. Overschrijding en onbekenden leveren geen volgorde; alle schuld blijft zichtbaar. V1 blijft expliciet zonder budgetbeoordeling.",
-          "remaining": "Algemene oorzaakanalyse, onafhankelijke examens, portfolio-optimalisatie en langdurige effectiviteit blijven open. Lokale instrumentproeven zijn geen volledige productkwalificatie. Werkelijke gezamenlijke verbruiksmeting en automatische stop blijven open; de nieuwe hoofdijn bevat een expliciet ongecontroleerde payrolljaargang, geen CURE-kwalificatie daarvan.",
-          "verification": "313 gecombineerde CURE-, CI-model- en voorbereidingsproeven slagen op Node 26.15.1. Daarnaast 89 ketenproeven; bronfasemutatie 25/1/25 en dispatchmutatie 118/3/118. Volledige kandidaatvoorbereiding blijft afzonderlijk gemeten. De remote corpusfout is lokaal gereproduceerd; daarna slagen 153 replay- en CI-modeltests op Node 26.15.1 (.release/cure/replay-corpus-after.tap). Nieuwe historische uitbreiding: 113 gecombineerde instrumenttests groen en gerichte mutatie 24/3/24 op Node 26.15.1. Oude aantallen hierboven zijn historische metingen; nieuwe volledige voorbereiding kwalificeert de huidige kandidaat afzonderlijk. Stabiliteitsuitbreiding: 123 gecombineerde instrumenttests groen, mutatie 48/8/48 op Node 26.15.1; zie .release/cure/stability-after.tap en de bestaande mutatieregistratie. De eerdere historie-mutatie blijft historisch: haar fixture is aangepast aan twee processen per kolom. Receptbudget: 133 gecombineerde tests groen; gerichte mutatie 26/2/26 op Node 26.15.1. Oude mutaties blijven historisch gebonden; de gedeelde budgetvalidatie wijzigt ook de vergelijkerbron. Bewijs: .release/cure/recipe-budget-final.tap en MUTATIES.json. Oorzaaksignalen: 143 gecombineerde instrumenttests groen op Node 26.15.1; gerichte mutatie 56/2/56; bytegelijke historische Git-padmodules tonen 2/8, 4/8 en 8/8 garanties en een groep die door de tussenvariant uiteenvalt in 2 en 4. Bewijs: .release/cure/causal-signals-real.json en MUTATIES.json; geen volledige historische repositorykwalificatie. Bronlifecycle: zes nieuwe tegenproeven rood op de oude code, daarna 149 gecombineerde instrumenttests groen op Node 26.15.1. Nieuwe gerichte mutaties: vergelijking 58/2/58, historie 28/2/28, transformatie 28/2/28; brongebonden in MUTATIES.json. Oudere bronmutaties blijven historisch. Invoerbinding: zes regressies rood op oude bron; 155 gecombineerde instrumenttests groen op Node 26.15.1. Gerichte mutaties: vergelijking 60/2/60, historie 30/2/30, transformatie 30/1/30. De eerste onvolledige historiedeclaratie is bewaard en afzonderlijk gecorrigeerd; zie .release/cure/input-snapshot-*.tap en MUTATIES.json. Broncontrast: 173 gecombineerde tests groen op Node 26.15.1. Bytegelijke historische RTG-padmodules ondersteunen herstel van tab/newline/quote/retirement in beide quotePath-contexten en weerleggen de strengere Unicode-hypothese. Gerichte combinatiecontrole-mutatie 78/2/78 op 13a13838d; volledige voorbereiding wordt afzonderlijk gebonden; zie .release/cure/causal-contrast-real.json en MUTATIES.json. Lezerbinding: zeven nieuwe tegenproeven rood op oude bron, daarna 195 gecombineerde instrument- en beleidsgrenstests groen op Node 26.15.1. Gerichte mutatie en volledige voorbereiding blijven afzonderlijk brongebonden; zie .release/cure/reader-binding-*.tap en MUTATIES.json. Causale receptkoppeling: twaalf tegenproeven rood op oude bron; 196 gecombineerde instrumenttests groen op Node 26.15.1. Bytegelijke historische RTG-padmodules leveren een voorstel bij de ondersteunde hypothese en geen kandidaat bij de weerlegde hypothese. Bewijs: .release/cure/causal-recipe-real.json; gerichte mutatie en volledige voorbereiding blijven afzonderlijk brongebonden. Acht nieuwe tegenproeven rood op oude capture; twaalf capturetests en 31 gecombineerde tests groen. Gerichte regelsplitsingsmutatie op b3bf8c87e: 12 groen / zeven rood / 12 groen zonder skips. Zie .release/cure/mutation-path-*.tap en MUTATIES.json. Taakpreflight meldde onvoldoende algemene context; geen volledig groene voorafinspectie geclaimd. Veertien van twintig nieuwe toetsen rood op oude bron; 96 gecombineerde pad-, scanner-, invoerspoor-, delta- en capturetoetsen groen. Gerichte herkwalificatie op 5f5db1eba: capture 12/7/12 en geheimenscanner 20/3/20, zonder skips. Begrensd AST-onderzoek: drie signalen naar nul binnen 920 scripts; geen algemene semantische dekking. Zie .release/cure/secret-path-* en index-path-*. Acht nieuwe tegenproeven rood op oude scanner; 104 gecombineerde pad- en scannertests groen. Bronmutatie op ff1a7b046: 28 groen / acht rood / 28 groen, zonder skips of timeouts. Zie .release/cure/secret-read-*. Het eerder beperkte preflight-contextoordeel blijft expliciet. Na integratie slagen 53 architectuur-, preflight- en instrumenttests zonder skips. Verse statische inventaris: 6883 gelezen bestanden, 33612 symbolen; 38891 aanroepkanten en 158404 onherleidbare aanroepen. Zie .release/cure/intelligence-assessment.json en intelligence-integrated-tests.tap; geen volledige semantische dekking. De bewaarde voorbereiding op 3d7cf916b had 19 groene poorten en 2 fouten binnen 878 registertests; zes gerichte coverage/execution-tests slagen na regeneratie. De volgende volledige kandidaatvoorbereiding moet afzonderlijk slagen. Elf nieuwe tegenproeven plus een dubbele-oudertegenproef rood voor de betreffende reparatie; 208 gecombineerde instrumenttests groen. Bytegelijke historische RTG-padmodules in een echte mergefixture: vier commits, vier ouderkanten, acht proefuitvoeringen; 2/8, 8/8, 4/8 en 8/8 garanties. Bronmutatie en finale voorbereiding worden afzonderlijk gebonden; zie .release/cure/history-parents-*. Op kandidaat 20029b66e faalt een van zes getallentoetsen; na canonieke regeneratie slagen 13 getallen- en registerselectietoetsen zonder skips. Alleen gemarkeerde getallen veranderen in de gedeelde documenten; overige tekst is bytegelijk. Zie .release/cure/document-numbers-*. De remote fout blijft bewaard. 42 plan- en bestaande schuldtests groen. De gerichte prioriteitsmutatie op 95cb8347c geeft 33 groen, twee asserties rood, 33 groen; bewijs in MUTATIES.json en ../cure-portfolio-proof/. Echte registerproef toont vier geselecteerde en veertien overige posten zonder voorraadwijziging. Zie .release/cure/portfolio-*. 35 AST- en grenstests groen, volledige scan van 6594 bestanden met nul fouten en twee bestaande waarschuwingen. Gerichte mutatie op 38d201b78: 33 groen, twee rode asserties, 33 groen; geen skips of timeouts. Zie .release/cure/immune-* en ../cure-ast-immunity-proof/. Na aanscherping van een te brede foutmatch geeft de historische bron 33 rode en twee geldige controles; 86 gecombineerde Envelope-tests slagen na herstel. API-mutatie op fa5e02f23: 29/10/29; CLI op bb6c89df3: 24/4/24, zonder skips of timeouts. Eerste CLI-declaratie bleef terecht ongekwalificeerd en is bewaard. Zie .release/cure/budget-input-qualified-tests.tap en de brongebonden mutatieregistratie. Remote CI op a4bee06e3 blijft rood door de bestaande aflopende NL-payrolljaargang; geen norm of jaargang gewijzigd. Middelenplanner: 63 gerichte tests groen; mutaties 54/7/54 en 54/4/54 zonder skips of timeouts, brongebonden aan 656aaea0b en 034e5a5f9. De voorgaande remote bronvoorbereiding op c61e76c3 faalde door de gewijzigde hoofdlijn; de nieuwe combinatie vereist eigen kwalificatie.",
+          "summary": "Latere CURE-meetgrenzen en weigeringen sluiten aan op de actuele hoofdlijn; inspectie blijft verplicht voordat uitvoerende controles starten. Het expressiecorpus controleert nu de CURE-basisvoorrang en ontbrekende invoer; de bestaande markering neemt de replaytoets mee in voorbereiding. Historie rapporteert herstel, behouden meetcommits en terugkeer per garantie; onvolledige, instabiele of verouderde meting levert geen herstelverloop. Iedere basis en kandidaat wordt tweemaal in verse worktrees en processen gemeten; afwijking, ontbrekende herhaling of onbekend bewijs blokkeert voorstellen en herstelkennis. Het oorspronkelijke receptbudget omvat broninspectie, patch, kandidaatopbouw en opruiming; de vergelijking krijgt resterende tijd en de laatste broncontrole bewaakt het eindbesluit. Gedeelde niet-constante PASS/FAIL-patronen over alle meetcommits leveren onderzoekssignalen, zonder causale conclusie; onvolledig bewijs trekt groepen in. Vergelijking, historie en transformatie pinnen hun bronidentiteit bij module-initialisatie en weigeren gewijzigde bron voor Git-werk; een nieuw proces herlaadt expliciet. De drie bestaande uitvoerders maken voor validatie een diepe invoerkopie; uitvoering en rapport blijven aan hetzelfde opdrachtbeeld gebonden. De bestaande vergelijker controleert een optionele vier-variantenproef: niet-lege disjuncte ingreep/context, exacte gecombineerde Git-boom en vooraf vastgelegde garanties; uitkomst ondersteunt uitsluitend het gemeten contrast. De bestaande lezer pint zijn geladen identiteit; vergelijking en recept controleren die voor uitvoering en bij het eindbesluit. Historie trekt ongeldige vergelijkingen en herstelkennis in. Een optionele oorzaakproef wordt opnieuw uitgevoerd voor kandidaatopbouw en gebonden aan voor/na, hypothese, instrument, garanties, maten en de volledige reparatie-ingreep. Tegenbewijs of onvoldoende bewijs stopt het recept. De capture gebruikt nu de bestaande UTF-8-strikte NUL-padlezing, inclusief ongevolgde paden en beide kanten van hernoemingen. Het verdwenen bronbestand blijft zichtbaar en wordt door de capture geweigerd. De geheimenscanner, invoerijking en scherminventaris gebruiken gevolgdePaden met dezelfde bestaande UTF-8-strikte NUL-decoder. Letterlijke scopes en bestaande filters blijven behouden; beschadigde paduitvoer wordt geweigerd. De scanner weigert ongelezen en niet-reguliere geselecteerde bronnen met exit 2, zonder broninhoud of foutberichtinhoud af te drukken; indexverwijderingen blijven onderscheiden van ontbrekende werkboombronnen. De bestaande symbolen-, context- en aanroepregisters zijn in isolatie opnieuw gemeten en geïntegreerd; beide gemeten invoersporen zijn actueel, terwijl onherleidbare aanroepen en overige onbekende versheid zichtbaar blijven. Beide afhankelijke projecties zijn via hun bestaande producenten vernieuwd, zonder beleidswijziging. Optionele alle-ouders-afstamming meet maximaal 24 vervolgcommits met complete ouderinsluiting; overgangen volgen echte Git-ouders. Dubbele ouders en ongemeten zijouders worden geweigerd. Niet-lineaire afstamming levert geen lineair herstelverloop op. De bestaande generator vernieuwt uitsluitend getalmerktekens; dezelfde getallentoets wordt via de bestaande markering opgenomen in registerklopt. De bestaande schuldproducent biedt een alleen-lezen planmodus: bronbinding, zeven gescheiden prioriteiten, transitieve voorrang voor voorwaarden, zichtbare restvoorraad en weigering bij onbekende geselecteerde tellingen. Regelcrashes en ongeldige regeluitvoer geven een harde onvolledige-scanbevinding, zonder foutinhoud en zonder andere regels stil te leggen. De bestaande AST-scan signaleert zeven gekwalificeerde syntactische Git-padvarianten als onderzoekssignaal, geen schuldclaim. De bestaande Envelope en CLI weigeren ongeldige budgetdeclaraties, houden onbekend en nul apart en bewaren reviewtijd naast reken-, token- en CI-grenzen. Dit is invoerintegriteit, geen gezamenlijke verbruikshandhaving. Schuldplan v2 toetst alle reserveringen inclusief voorwaarden op afzonderlijke reken-, token-, review- en CI-grenzen. Overschrijding en onbekenden leveren geen volgorde; alle schuld blijft zichtbaar. V1 blijft expliciet zonder budgetbeoordeling. De bestaande omgevingshash bindt ook PATH. Een gewijzigde waarde vergt een nieuwe meting en wijziging tijdens de ronde maakt de uitslag ongeldig. De gedeelde bronpoort meet en verifieert beide rechtstreeks via Node.",
+          "remaining": "Algemene oorzaakanalyse, onafhankelijke examens, portfolio-optimalisatie en langdurige effectiviteit blijven open. Lokale instrumentproeven zijn geen volledige productkwalificatie. Werkelijke gezamenlijke verbruiksmeting en automatische stop blijven open; de nieuwe hoofdijn bevat een expliciet ongecontroleerde payrolljaargang, geen CURE-kwalificatie daarvan. PATH-binding kwalificeert geen binaire inhoud op hetzelfde pad, overige omgevingsvariabelen of externe diensten; geen algemene runtime-attestatie.",
+          "verification": "313 gecombineerde CURE-, CI-model- en voorbereidingsproeven slagen op Node 26.15.1. Daarnaast 89 ketenproeven; bronfasemutatie 25/1/25 en dispatchmutatie 118/3/118. Volledige kandidaatvoorbereiding blijft afzonderlijk gemeten. De remote corpusfout is lokaal gereproduceerd; daarna slagen 153 replay- en CI-modeltests op Node 26.15.1 (.release/cure/replay-corpus-after.tap). Nieuwe historische uitbreiding: 113 gecombineerde instrumenttests groen en gerichte mutatie 24/3/24 op Node 26.15.1. Oude aantallen hierboven zijn historische metingen; nieuwe volledige voorbereiding kwalificeert de huidige kandidaat afzonderlijk. Stabiliteitsuitbreiding: 123 gecombineerde instrumenttests groen, mutatie 48/8/48 op Node 26.15.1; zie .release/cure/stability-after.tap en de bestaande mutatieregistratie. De eerdere historie-mutatie blijft historisch: haar fixture is aangepast aan twee processen per kolom. Receptbudget: 133 gecombineerde tests groen; gerichte mutatie 26/2/26 op Node 26.15.1. Oude mutaties blijven historisch gebonden; de gedeelde budgetvalidatie wijzigt ook de vergelijkerbron. Bewijs: .release/cure/recipe-budget-final.tap en MUTATIES.json. Oorzaaksignalen: 143 gecombineerde instrumenttests groen op Node 26.15.1; gerichte mutatie 56/2/56; bytegelijke historische Git-padmodules tonen 2/8, 4/8 en 8/8 garanties en een groep die door de tussenvariant uiteenvalt in 2 en 4. Bewijs: .release/cure/causal-signals-real.json en MUTATIES.json; geen volledige historische repositorykwalificatie. Bronlifecycle: zes nieuwe tegenproeven rood op de oude code, daarna 149 gecombineerde instrumenttests groen op Node 26.15.1. Nieuwe gerichte mutaties: vergelijking 58/2/58, historie 28/2/28, transformatie 28/2/28; brongebonden in MUTATIES.json. Oudere bronmutaties blijven historisch. Invoerbinding: zes regressies rood op oude bron; 155 gecombineerde instrumenttests groen op Node 26.15.1. Gerichte mutaties: vergelijking 60/2/60, historie 30/2/30, transformatie 30/1/30. De eerste onvolledige historiedeclaratie is bewaard en afzonderlijk gecorrigeerd; zie .release/cure/input-snapshot-*.tap en MUTATIES.json. Broncontrast: 173 gecombineerde tests groen op Node 26.15.1. Bytegelijke historische RTG-padmodules ondersteunen herstel van tab/newline/quote/retirement in beide quotePath-contexten en weerleggen de strengere Unicode-hypothese. Gerichte combinatiecontrole-mutatie 78/2/78 op 13a13838d; volledige voorbereiding wordt afzonderlijk gebonden; zie .release/cure/causal-contrast-real.json en MUTATIES.json. Lezerbinding: zeven nieuwe tegenproeven rood op oude bron, daarna 195 gecombineerde instrument- en beleidsgrenstests groen op Node 26.15.1. Gerichte mutatie en volledige voorbereiding blijven afzonderlijk brongebonden; zie .release/cure/reader-binding-*.tap en MUTATIES.json. Causale receptkoppeling: twaalf tegenproeven rood op oude bron; 196 gecombineerde instrumenttests groen op Node 26.15.1. Bytegelijke historische RTG-padmodules leveren een voorstel bij de ondersteunde hypothese en geen kandidaat bij de weerlegde hypothese. Bewijs: .release/cure/causal-recipe-real.json; gerichte mutatie en volledige voorbereiding blijven afzonderlijk brongebonden. Acht nieuwe tegenproeven rood op oude capture; twaalf capturetests en 31 gecombineerde tests groen. Gerichte regelsplitsingsmutatie op b3bf8c87e: 12 groen / zeven rood / 12 groen zonder skips. Zie .release/cure/mutation-path-*.tap en MUTATIES.json. Taakpreflight meldde onvoldoende algemene context; geen volledig groene voorafinspectie geclaimd. Veertien van twintig nieuwe toetsen rood op oude bron; 96 gecombineerde pad-, scanner-, invoerspoor-, delta- en capturetoetsen groen. Gerichte herkwalificatie op 5f5db1eba: capture 12/7/12 en geheimenscanner 20/3/20, zonder skips. Begrensd AST-onderzoek: drie signalen naar nul binnen 920 scripts; geen algemene semantische dekking. Zie .release/cure/secret-path-* en index-path-*. Acht nieuwe tegenproeven rood op oude scanner; 104 gecombineerde pad- en scannertests groen. Bronmutatie op ff1a7b046: 28 groen / acht rood / 28 groen, zonder skips of timeouts. Zie .release/cure/secret-read-*. Het eerder beperkte preflight-contextoordeel blijft expliciet. Na integratie slagen 53 architectuur-, preflight- en instrumenttests zonder skips. Verse statische inventaris: 6883 gelezen bestanden, 33612 symbolen; 38891 aanroepkanten en 158404 onherleidbare aanroepen. Zie .release/cure/intelligence-assessment.json en intelligence-integrated-tests.tap; geen volledige semantische dekking. De bewaarde voorbereiding op 3d7cf916b had 19 groene poorten en 2 fouten binnen 878 registertests; zes gerichte coverage/execution-tests slagen na regeneratie. De volgende volledige kandidaatvoorbereiding moet afzonderlijk slagen. Elf nieuwe tegenproeven plus een dubbele-oudertegenproef rood voor de betreffende reparatie; 208 gecombineerde instrumenttests groen. Bytegelijke historische RTG-padmodules in een echte mergefixture: vier commits, vier ouderkanten, acht proefuitvoeringen; 2/8, 8/8, 4/8 en 8/8 garanties. Bronmutatie en finale voorbereiding worden afzonderlijk gebonden; zie .release/cure/history-parents-*. Op kandidaat 20029b66e faalt een van zes getallentoetsen; na canonieke regeneratie slagen 13 getallen- en registerselectietoetsen zonder skips. Alleen gemarkeerde getallen veranderen in de gedeelde documenten; overige tekst is bytegelijk. Zie .release/cure/document-numbers-*. De remote fout blijft bewaard. 42 plan- en bestaande schuldtests groen. De gerichte prioriteitsmutatie op 95cb8347c geeft 33 groen, twee asserties rood, 33 groen; bewijs in MUTATIES.json en ../cure-portfolio-proof/. Echte registerproef toont vier geselecteerde en veertien overige posten zonder voorraadwijziging. Zie .release/cure/portfolio-*. 35 AST- en grenstests groen, volledige scan van 6594 bestanden met nul fouten en twee bestaande waarschuwingen. Gerichte mutatie op 38d201b78: 33 groen, twee rode asserties, 33 groen; geen skips of timeouts. Zie .release/cure/immune-* en ../cure-ast-immunity-proof/. Na aanscherping van een te brede foutmatch geeft de historische bron 33 rode en twee geldige controles; 86 gecombineerde Envelope-tests slagen na herstel. API-mutatie op fa5e02f23: 29/10/29; CLI op bb6c89df3: 24/4/24, zonder skips of timeouts. Eerste CLI-declaratie bleef terecht ongekwalificeerd en is bewaard. Zie .release/cure/budget-input-qualified-tests.tap en de brongebonden mutatieregistratie. Remote CI op a4bee06e3 blijft rood door de bestaande aflopende NL-payrolljaargang; geen norm of jaargang gewijzigd. Middelenplanner: 63 gerichte tests groen; mutaties 54/7/54 en 54/4/54 zonder skips of timeouts, brongebonden aan 656aaea0b en 034e5a5f9. De voorgaande remote bronvoorbereiding op c61e76c3 faalde door de gewijzigde hoofdlijn; de nieuwe combinatie vereist eigen kwalificatie. Zoekpadbinding: drie tegenproeven rood op oude bron; 51 gecombineerde tests groen. Gerichte mutatie op 99b5ee580: 29 groen, drie rood, 29 groen zonder skips of timeouts. Mislukte workflowtestopstelling bewaard en gecorrigeerd. Zie .release/cure/preparation-path-* en ../cure-preparation-path-proof/.",
           "sources": [
             {
               "path": "scripts/lib/proof-envelope.js",
@@ -1258,12 +1377,36 @@
             {
               "path": "test/bewijsschuld-plan.test.js",
               "blob": "ebf63494d45b10ca9799283a228091369d27bf2a"
+            },
+            {
+              "path": "scripts/lib/voorbereidingsrapport.js",
+              "blob": "c53365ca0ae8607815fed8bef5ef5089df1bfa62"
+            },
+            {
+              "path": "scripts/lib/ci-voorbereiding.js",
+              "blob": "0ec09164344b407c5fb2cf332ff0ff46279717cd"
+            },
+            {
+              "path": ".github/workflows/voorbereiding.yml",
+              "blob": "345ede2da07db1272d650fa83a45c1ec06096c8a"
+            },
+            {
+              "path": "test/pr-voorbereiding.test.js",
+              "blob": "e526efdd18378ca6d5a1ed4b3d12d6727df2bbdb"
+            },
+            {
+              "path": "test/voorbereidingsbewijs.test.js",
+              "blob": "2854222377d3756e93cb373a3f940e6b8fbac740"
+            },
+            {
+              "path": "test/ci-keten.test.js",
+              "blob": "4561201123bf64a69f6f2dc69119db128380862c"
             }
           ]
         },
         "consolidation": {
           "outcome": "improved",
-          "summary": "De bestaande bronfase omvat CURE-inspectie naast alle bestaande main-controles. Beide basisvariabelen delen één CI-omgevingsblok. Vergelijking, transformatie en historie hergebruiken bestaande Git- en bewijsinstrumenten. De bestaande gesloten herleidingstabel ondersteunt uitsluitend de exacte CURE-dispatchvorm; meerdere waarden moeten dezelfde gebeurtenis delen. Herstelkennis is uitvoer van het bestaande herhaalpakket, zonder eigen opslag of autoriteit. Herhaling gebruikt dezelfde proces-, worktree- en budgetcontroles; de bestaande kolomuitvoer blijft behouden naast ruwe waarnemingen. Geen tweede uitvoerder. Vergelijking, historie en transformatie delen budgetvalidatie; geen nieuwe uitvoeringslaag. Vergelijking en historie delen dezelfde patroonfunctie en bestaande meetkolommen; geen nieuwe opslag of causaal model. De 1052 gewijzigde main-bestanden zijn geïntegreerd; zes registerconflicten zijn opgelost met behoud van beide historische mutatiesets en regeneratie via de bestaande producenten. De bestaande uitvoerders, hashfunctie, rapportvelden en eindcontrole blijven de eigenaar van bronbinding; geen nieuwe loader of runtime. Invoerisolatie gebruikt de bestaande Node structuredClone in de bestaande ingangen; geen nieuwe helperlaag of register. De oorzaakproef hergebruikt de reeds ingelezen Git-bomen, drie kandidaten, gepind instrument, dubbele metingen en hetzelfde budget; geen extra motor of register. Bronbinding gebruikt de bestaande gedeelde lezer en vergelijker; geen eigen loader, transitieve runtime-attestatie of tweede bewijsregister. Oorzaakonderzoek en reparatie delen bestaande vergelijker, bronvoorwaarden en het oorspronkelijke receptbudget; geen nieuwe motor of register. Twee lokale padlezingen vervangen door basis.gewijzigdePaden; geen nieuwe lezer of AST-engine. Drie lokale indexlezingen geconsolideerd in basis; de bestaande decoder is intern gedeeld. Geen nieuwe laag, AST-engine of normversoepeling. Bronlezing blijft in de bestaande scanner; geen nieuwe laag of scanner. Actuele keuring signaleert twee expliciete Care-adapters en grote wiringkern; bron-eigen documentatie en testgebruik rechtvaardigen geen automatische samenvoeging. Mergeonderzoek hergebruikt de bestaande historie-uitvoerder, Git-afstamming, vergelijker, scopecontrole en proefbudgetten; geen extra graaf of motor. Documentprojecties hergebruiken hun bestaande generator, test en voorbereidingspoort; geen extra controlesysteem. Onderzoeksplanning leest uitsluitend het bestaande schuldregister via de bestaande producent; geen tweede administratie of reparatie-uitvoerder. De losse patroonproef wordt als signaal in bestaande AST-regels ondergebracht; geen nieuwe scanner, CI-poort of schuldregistratie. Budgetvalidatie blijft bij de bestaande projectie en adapter; geen extra meter, database of CI-poort. Budgetbeoordeling gebruikt de bestaande schuldplanner en CLI, zonder nieuwe motor, opslag of norm.",
+          "summary": "De bestaande bronfase omvat CURE-inspectie naast alle bestaande main-controles. Beide basisvariabelen delen één CI-omgevingsblok. Vergelijking, transformatie en historie hergebruiken bestaande Git- en bewijsinstrumenten. De bestaande gesloten herleidingstabel ondersteunt uitsluitend de exacte CURE-dispatchvorm; meerdere waarden moeten dezelfde gebeurtenis delen. Herstelkennis is uitvoer van het bestaande herhaalpakket, zonder eigen opslag of autoriteit. Herhaling gebruikt dezelfde proces-, worktree- en budgetcontroles; de bestaande kolomuitvoer blijft behouden naast ruwe waarnemingen. Geen tweede uitvoerder. Vergelijking, historie en transformatie delen budgetvalidatie; geen nieuwe uitvoeringslaag. Vergelijking en historie delen dezelfde patroonfunctie en bestaande meetkolommen; geen nieuwe opslag of causaal model. De 1052 gewijzigde main-bestanden zijn geïntegreerd; zes registerconflicten zijn opgelost met behoud van beide historische mutatiesets en regeneratie via de bestaande producenten. De bestaande uitvoerders, hashfunctie, rapportvelden en eindcontrole blijven de eigenaar van bronbinding; geen nieuwe loader of runtime. Invoerisolatie gebruikt de bestaande Node structuredClone in de bestaande ingangen; geen nieuwe helperlaag of register. De oorzaakproef hergebruikt de reeds ingelezen Git-bomen, drie kandidaten, gepind instrument, dubbele metingen en hetzelfde budget; geen extra motor of register. Bronbinding gebruikt de bestaande gedeelde lezer en vergelijker; geen eigen loader, transitieve runtime-attestatie of tweede bewijsregister. Oorzaakonderzoek en reparatie delen bestaande vergelijker, bronvoorwaarden en het oorspronkelijke receptbudget; geen nieuwe motor of register. Twee lokale padlezingen vervangen door basis.gewijzigdePaden; geen nieuwe lezer of AST-engine. Drie lokale indexlezingen geconsolideerd in basis; de bestaande decoder is intern gedeeld. Geen nieuwe laag, AST-engine of normversoepeling. Bronlezing blijft in de bestaande scanner; geen nieuwe laag of scanner. Actuele keuring signaleert twee expliciete Care-adapters en grote wiringkern; bron-eigen documentatie en testgebruik rechtvaardigen geen automatische samenvoeging. Mergeonderzoek hergebruikt de bestaande historie-uitvoerder, Git-afstamming, vergelijker, scopecontrole en proefbudgetten; geen extra graaf of motor. Documentprojecties hergebruiken hun bestaande generator, test en voorbereidingspoort; geen extra controlesysteem. Onderzoeksplanning leest uitsluitend het bestaande schuldregister via de bestaande producent; geen tweede administratie of reparatie-uitvoerder. De losse patroonproef wordt als signaal in bestaande AST-regels ondergebracht; geen nieuwe scanner, CI-poort of schuldregistratie. Budgetvalidatie blijft bij de bestaande projectie en adapter; geen extra meter, database of CI-poort. Budgetbeoordeling gebruikt de bestaande schuldplanner en CLI, zonder nieuwe motor, opslag of norm. Bestaande omgevingshash, kandidaatcontrole en workflowcontract hergebruikt; geen extra meter of poort.",
           "remaining": "Geen algemene semantische consolidatie of onafhankelijke bewijsautoriteit toegevoegd; bronlabels bewijzen geen volledige garantie.",
           "verification": "Voorbereidingsproeven controleren bronfasering, weigering, hergebruik en locks; semantische tegenvoorbeelden blijven behouden. De merge neemt de overige main-bronnen ongewijzigd over. Geen overlappende CURE-broncode in de main-merge; 495 gerichte integratieproeven slagen op Node 26.15.1; volledige voorbereiding wordt opnieuw op de nieuwe basis uitgevoerd. Dit is geen volledige inhoudelijke audit van alle 1052 bestanden.",
           "sources": [
@@ -1277,7 +1420,7 @@
             },
             {
               "path": "test/pr-voorbereiding.test.js",
-              "blob": "212f5b33f425d8ab21f8f405e1e5964008cfe0c5"
+              "blob": "e526efdd18378ca6d5a1ed4b3d12d6727df2bbdb"
             },
             {
               "path": "test/cure-semantiek.test.js",
@@ -1299,7 +1442,7 @@
         },
         "retirement": {
           "outcome": "improved",
-          "summary": "De overlappende factuurtestwijziging is vervangen door de bestaande main-oplossing; oude padlezingen en dubbele historische lezingen verdwijnen. Geen productcomponent is verwijderd. De stabiliteitsuitbreiding verwijdert geen productcode of historische gegevens. Dubbele historische budgetvalidatie is vervangen door de bestaande vergelijkerfunctie; geen productcode verwijderd. De patroonuitbreiding verwijdert geen productcode; verdere consolidatie vereist betekenis- en behoudsbewijs. De onjuiste per-aanroep-bronidentiteit vervalt; geen productcode verwijderd en geen ongerelateerde refactor. Gedeelde veranderbare invoer vervalt als uitvoeringsbron; geen productcode verwijderd. Geen productcode verwijderd; de proef controleert afwezige Git-objecten maar verleent geen retirementbevoegdheid. Geen relevante productretirement binnen lezerbinding; geen geforceerde refactor. Geen productcode verwijderd; vijfvoudig retirementbehoud blijft verplicht voor betrokken recepten. Alleen de dubbele regelgebaseerde padlezing verwijderd. Bronhashing, symlinkweigering en registeruitsluiting blijven behouden; geen productretirement. Dubbele Git-indexlezingen verwijderd; CLI-selectie, uitsluitingen en overige selectievoorwaarden behouden. Geen productretirement of algemene geheimendekking geclaimd. Alleen stil overslaan van leesfalen verwijderd; geen relevante productretirement bewezen in deze scope. Beide Care-adapters blijven behouden: ontbrekende productiebedrading is geen bewijs dat hun expliciete gebruikscontract en herstelpad verwijderd mogen worden. De lineaire standaard blijft behouden. Geen productcode verwijderd; geen verzonnen behoudsreeks bij vertakkingen. Geen productretirement binnen de getallencorrectie; ongerelateerde tekst en normen blijven intact. Geen veilige productretirement aangetoond binnen deze planfunctie; geen ongerelateerde verwijdering uitgevoerd. Geen productretirement binnen deze instrumentreparatie; geen bron- of historische bewijsbestanden verwijderd. Alleen foutieve normalisatie is vervangen; geen productretirement of verwijdering van schuldwaarschuwingen. Geen productcode verwijderd; compatibele v1-invoer blijft zichtbaar ongekwalificeerd voor budgetten.",
+          "summary": "De overlappende factuurtestwijziging is vervangen door de bestaande main-oplossing; oude padlezingen en dubbele historische lezingen verdwijnen. Geen productcomponent is verwijderd. De stabiliteitsuitbreiding verwijdert geen productcode of historische gegevens. Dubbele historische budgetvalidatie is vervangen door de bestaande vergelijkerfunctie; geen productcode verwijderd. De patroonuitbreiding verwijdert geen productcode; verdere consolidatie vereist betekenis- en behoudsbewijs. De onjuiste per-aanroep-bronidentiteit vervalt; geen productcode verwijderd en geen ongerelateerde refactor. Gedeelde veranderbare invoer vervalt als uitvoeringsbron; geen productcode verwijderd. Geen productcode verwijderd; de proef controleert afwezige Git-objecten maar verleent geen retirementbevoegdheid. Geen relevante productretirement binnen lezerbinding; geen geforceerde refactor. Geen productcode verwijderd; vijfvoudig retirementbehoud blijft verplicht voor betrokken recepten. Alleen de dubbele regelgebaseerde padlezing verwijderd. Bronhashing, symlinkweigering en registeruitsluiting blijven behouden; geen productretirement. Dubbele Git-indexlezingen verwijderd; CLI-selectie, uitsluitingen en overige selectievoorwaarden behouden. Geen productretirement of algemene geheimendekking geclaimd. Alleen stil overslaan van leesfalen verwijderd; geen relevante productretirement bewezen in deze scope. Beide Care-adapters blijven behouden: ontbrekende productiebedrading is geen bewijs dat hun expliciete gebruikscontract en herstelpad verwijderd mogen worden. De lineaire standaard blijft behouden. Geen productcode verwijderd; geen verzonnen behoudsreeks bij vertakkingen. Geen productretirement binnen de getallencorrectie; ongerelateerde tekst en normen blijven intact. Geen veilige productretirement aangetoond binnen deze planfunctie; geen ongerelateerde verwijdering uitgevoerd. Geen productretirement binnen deze instrumentreparatie; geen bron- of historische bewijsbestanden verwijderd. Alleen foutieve normalisatie is vervangen; geen productretirement of verwijdering van schuldwaarschuwingen. Geen productcode verwijderd; compatibele v1-invoer blijft zichtbaar ongekwalificeerd voor budgetten. Geen productretirement binnen de zoekpadreparatie; de npm-omweg vervalt alleen in de gedeelde bronpoort om dezelfde uitvoercontext te bewaren.",
           "remaining": "Algemene veilige productretirement blijft open; volledige bestandsverwijdering via recepten vereist afzonderlijke garanties op basis en kandidaat.",
           "verification": "Main-factuurtest behouden op bytes; gerichte discovery- en retirementproeven controleren behoud en weigering. Samengevoegde mutatieregistraties behouden hun historische bronbinding en zijn geen nieuwe meting.",
           "sources": [
@@ -1321,7 +1464,7 @@
             },
             {
               "path": "MUTATIES.json",
-              "blob": "12bdfe86c91b19fb8ff54a687c88f4090065ab9e"
+              "blob": "cdc3455f308310bb24158c232455408bfa6ea45d"
             }
           ]
         }

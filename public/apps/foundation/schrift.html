@@ -116,10 +116,22 @@ $('#bewaarFoto').addEventListener('click', ()=>{
   document.querySelector('.tabbar [data-tab="schrift"]').click();
 });
 
-let pages = [], huidig = 0, tekenbord = null, bewaarTimer = null;
+let pages = [], huidig = 0, tekenbord = null, bewaarTimer = null, bewaring = null, nogEens = false;
 function markDirty(){ $('#bewaard').textContent='bewaren…'; clearTimeout(bewaarTimer); bewaarTimer=setTimeout(bewaar, 900); }
 function vangHuidigeTekening(){ if(tekenbord && pages[huidig] && pages[huidig].type==='tekening') pages[huidig].strokes = tekenbord.getStrokes(); }
-async function bewaar(){ vangHuidigeTekening(); try{ await api('/api/foundation/schrift/opslaan',{ pages }); $('#bewaard').textContent='opgeslagen'; }catch(e){ $('#bewaard').textContent='niet opgeslagen'; } }
+/* Een bewaring tegelijk. Wat er tijdens het bewaren bij komt, gaat daarna in een volgende mee: twee tegelijk
+   kunnen elkaar onderweg inhalen, en dan staat de oudste er. */
+function bewaar(){
+  if(bewaring){ nogEens=true; return bewaring; }
+  bewaring=(async()=>{
+    try{ do{ nogEens=false; vangHuidigeTekening();
+      try{ await api('/api/foundation/schrift/opslaan',{ pages }); $('#bewaard').textContent=nogEens?'bewaren…':'opgeslagen'; }
+      catch(e){ $('#bewaard').textContent=nogEens?'bewaren…':'niet opgeslagen'; }
+    } while(nogEens); }
+    finally{ bewaring=null; }
+  })();
+  return bewaring;
+}
 function tekenStrip(){
   const strip=$('#pgStrip');
   strip.innerHTML = pages.map((p,i)=> '<button type="button" class="pg '+(i===huidig?'aan':'')+'" aria-label="Bladzijde '+(i+1)+'" aria-pressed="'+(i===huidig)+'" data-i="'+i+'">'+(p.type==='tekening'?'✎':p.type==='foto'?'◨':(i+1))+'</button>').join('')

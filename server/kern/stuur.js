@@ -24,6 +24,7 @@ const INTERNE_GOEDKEURING = Symbol('stuur-goedgekeurd');
    ./stuur/classificatie.js; ze worden hier nog steeds geexporteerd. */
 const agentteken = require('./agentteken');
 const { losVanVerzoek } = require('../lib/losvanverzoek');
+const { laatAchter } = require('../db/vroegestap');
 const { VERBODEN, classificeer, parseSubs } = require('./stuur/classificatie');
 const rail = require('./stuur/rail');
 const { toetsModelprojectie } = require('./office/uitgangspoort');
@@ -70,6 +71,7 @@ function maakStuur({ log, anthropic, app, crypto, isolatie }) {
       /* In de nulcontext (B6a): undici zet bij de eerste fetch een GEDEELDE
          timer, en die erfde dit verzoek en vuurde erna met zijn identiteit
          (I4, gevonden door de I11-meting). De keten gaat via de kop hierboven. */
+      laatAchter('buiten');   // wat die route deed blijft staan, ook als dit verzoek botst
       const r = await losVanVerzoek(() => fetch('http://127.0.0.1:' + poort + pad, {
         method: 'POST', headers: koppen, body: JSON.stringify(body == null ? {} : body),
         redirect: 'manual',

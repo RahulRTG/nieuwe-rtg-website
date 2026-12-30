@@ -13546,3 +13546,24 @@ onjuiste bronselectie, ongecanonicaliseerde padbinding en brede navigatiewacht
 vervangen; geen norm, toegangsgrens of opruimcontrole versoepeld. Binding:
 `../bronnen/main-0b95-integratie/unit-herstel-manifest.json`. Dit is geen nieuwe
 volledige groene unitmatrix en geen container- of productievrijgave.
+
+### Gezamenlijke integratie: nieuwe main met verzoekherstel
+
+Tijdens de herleiding kwam main `7abc0734c` beschikbaar (PR #841). Die bron
+is samengevoegd met de unitreparaties. De 32 conflicten betroffen 31 afgeleide
+artefacten en het privacykeuzeveld van Wereld. Afgeleide conflicten behouden
+voorlopig de bestaande projectie en worden opnieuw gegenereerd. Van 52 nieuwe
+upstreambestanden is alleen de browseringang aangepast aan de zichtbare DS-actie.
+
+Wereld combineert nu opeenvolgende keuzes uit main met ons bestaande herstel
+bij antwoordverlies: na bevestiging mag de laatste volgende keuze door; bij
+onzekerheid wordt de serverwaarde teruggelezen en niets automatisch opnieuw
+geschreven. Mislukt teruglezen, dan blijft de keuze onbekend en geblokkeerd.
+De echte browserproeven voor Schrift, Wereld-wachtrij en context/antwoordverlies
+slagen 3/3 zonder skips. De eerdere 2/3-ronde met de verborgen legacyknop blijft
+bewaard. Schuldreductie: concrete integratiebotsing hersteld. Consolidatie:
+bestaande profiel- en DS-eigenaren. Retirement: verborgen testingang vervangen;
+geen onzekerheids- of toegangsgrens verwijderd. Bewijs en conflictoplossingen:
+`../bronnen/main-7abc-integratie/merge-browser-manifest.json`.
+Verzoek-/geldcontracten, herleiding en volledige kandidaatkwalificatie volgen;
+de brede unitmeting op 2c0908c2f blijft uitsluitend bewijs voor die oudere bron.

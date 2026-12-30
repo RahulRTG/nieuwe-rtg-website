@@ -346,17 +346,19 @@
           if (z === v.zicht) o.selected = true;
           sel.appendChild(o);
         });
-        sel.addEventListener('change', function () {
-          if (sel.disabled) return;
-          sel.disabled = true;
+        var onderweg = null;
+        function stuurKeuze() {
+          if (onderweg !== null || sel.disabled) return;
+          var niveau = onderweg = sel.value, bevestigd = false;
           rij.setAttribute('aria-busy', 'true');
-          api('/profiel/zicht', { pad: v.pad, niveau: sel.value })
+          api('/profiel/zicht', { pad: v.pad, niveau: niveau })
             .then(function (d) {
               if (!d || d.ok !== true) throw new Error('De wijziging is niet bevestigd.');
               if (sel.isConnected) toon(null);
-              sel.disabled = false;
+              bevestigd = true;
             })
             .catch(function () {
+              sel.disabled = true;
               /* Ook een verloren antwoord kan al opgeslagen zijn. Lees de
                  werkelijke waarde terug; verstuur de mutatie nooit opnieuw. */
               if (sel.isConnected) toon(RTGLivingFeed.T('privacyChecking', 'We controleren uw privacykeuze. U hoeft deze niet opnieuw op te slaan.'));
@@ -372,8 +374,13 @@
                 sel.selectedIndex = -1;
                 if (sel.isConnected) toon(RTGLivingFeed.T('privacyUncertain', 'Uw privacykeuze kon niet worden gecontroleerd. Open uw profiel opnieuw om de actuele keuze op te halen.'));
               });
-            }).finally(function () { rij.removeAttribute('aria-busy'); });
-        });
+            }).finally(function () {
+              onderweg = null; rij.removeAttribute('aria-busy');
+              // Alleen na bevestiging mag een latere keuze volgen; onzekerheid wist de wachtrij.
+              if (bevestigd && sel.isConnected && sel.value !== niveau) stuurKeuze();
+            });
+        }
+        sel.addEventListener('change', stuurKeuze);
         rij.appendChild(sel);
         kaart.appendChild(rij);
       });
@@ -476,6 +483,10 @@
     document.querySelectorAll('.social-nav a').forEach(function (a) {
       a.setAttribute('aria-current', a.id === bij[welke] ? 'page' : 'false');
     });
+    /* Op het bureau ligt dit werkvlak in "Uw volledige overzicht", en dat is dicht tot je het opent. Wie om het
+       profiel of om Ontdek vraagt, krijgt het ook te zien: anders werd alleen de knop onderin actief. */
+    var vlak = welke === 'feed' ? null : $('#' + welke), vouw = vlak && vlak.closest('details');
+    if (vouw) { vouw.open = true; vlak.scrollIntoView({ block: 'start' }); }
   }
 
   $('#profielTab').addEventListener('click', function (e) {

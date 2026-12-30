@@ -10,6 +10,7 @@
    rader en die gegevens staat. */
 'use strict';
 const klok = require('../lib/klok');
+const { eenTel } = require('../db/terugdraaien');   // een verzoek telt een keer, ook als de server het zelf opnieuw begint
 
 const pogingen = new Map(); // bucket -> { n, until }
 
@@ -40,8 +41,8 @@ const GEEN_LIMIET = process.env.RTG_GEZIN_REM_UIT === '1';
 
 function teVaak(res, bucket) {
   if (GEEN_LIMIET) return false;
-  const f = pogingen.get(bucket);
-  if (f && f.until > klok.nu()) {
+  const dicht = eenTel(pogingen, 'dicht ' + bucket, () => { const f = pogingen.get(bucket); return !!f && f.until > klok.nu(); });
+  if (dicht) {
     res.status(429).json({ error: 'Te veel pogingen. Wacht een paar minuten en probeer het opnieuw.' });
     return true;
   }
@@ -50,10 +51,12 @@ function teVaak(res, bucket) {
 
 function misluktePoging(bucket, max = 10, minuten = 5) {
   if (GEEN_LIMIET) return;
-  const f = pogingen.get(bucket) || { n: 0, until: 0 };
-  f.n += 1;
-  if (f.n >= max) { f.until = klok.nu() + minuten * 60000; f.n = 0; }
-  pogingen.set(bucket, f);
+  eenTel(pogingen, bucket, () => {
+    const f = pogingen.get(bucket) || { n: 0, until: 0 };
+    f.n += 1;
+    if (f.n >= max) { f.until = klok.nu() + minuten * 60000; f.n = 0; }
+    pogingen.set(bucket, f);
+  });
 }
 
 function goedePoging(bucket) { pogingen.delete(bucket); }

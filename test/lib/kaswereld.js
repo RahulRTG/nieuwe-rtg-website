@@ -7,7 +7,8 @@
    `opslag` zet dezelfde wereld op een andere opslag dan dit losse geheugen
    (./winkelkassa.js: de verzoekgrens van PostgreSQL). `stuk.opladen` is wat
    opladen antwoordt (of een functie die het zegt), `stuk.tussen` draait vlak
-   voor elke boeking, en `stuk.samen` komt in de plaats van `delen`. */
+   voor elke boeking, `stuk.stap(sleutel)` voor elke stap in een collectie, en
+   `stuk.samen` komt in de plaats van `delen`. */
 'use strict';
 const crypto = require('node:crypto');
 
@@ -15,7 +16,7 @@ module.exports = function kaswereld({ cryptoIn = crypto, delen, opslag } = {}) {
   const klok = { t: Date.parse('2026-09-27T10:00:00Z') };
   const los = { paySaldi: { 'lid:A': 20000, 'lid:C': 5000 }, payBoekingen: [] };
   const db = opslag ? opslag.db : { data: los }, save = opslag ? opslag.save : () => {};
-  const stuk = { crash: false, weiger: null, weigerRek: null, crashBij: 0, n: 0, opladen: null, tussen: null };
+  const stuk = { crash: false, weiger: null, weigerRek: null, crashBij: 0, n: 0, opladen: null, tussen: null, stap: null };
   let n = 0;
   const saldi = () => db.data.paySaldi;
   const boek = ({ van, naar, centen, soort, oms, ref }) => {
@@ -28,7 +29,9 @@ module.exports = function kaswereld({ cryptoIn = crypto, delen, opslag } = {}) {
   };
   const eenmaal = opslag ? opslag.boekEenmaal : require('../../server/db/economische-boeking')({ db: { data: los, writable: true },
     store: 'json', bijeen: async f => f(), save() {} });
-  const ctx = { crypto: cryptoIn, save, nu: () => klok.t, d: () => db.data, db, ...(opslag ? { bewerkCollectie: opslag.bewerkCollectie } : {}),
+  const ctx = { crypto: cryptoIn, save, nu: () => klok.t, d: () => db.data, db, ...(opslag ? { bewerkCollectie: async (sleutel, werk, o) => {
+      if (stuk.stap) await stuk.stap((o && o.stap) || '');
+      return opslag.bewerkCollectie(sleutel, werk, o); } } : {}),
     schoon: (s, m) => String(s == null ? '' : s).slice(0, m), rekLid: c => 'lid:' + c, rekPartner: c => 'partner:' + c,
     saldoVan: r => Math.round(saldi()[r] || 0), grootboek: () => db.data.payBoekingen, boek, boekAsync: async a => boek(a),
     geldModus: 'schaduw', zorgSaldo: async () => (typeof stuk.opladen === 'function' ? await stuk.opladen() : stuk.opladen) || { ok: true, bijgeladen: 0 },

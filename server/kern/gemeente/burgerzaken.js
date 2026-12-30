@@ -4,6 +4,7 @@
    eigen afspraken volgen/annuleren. De medewerker ziet de dagplanning. Krijgt de
    gedeelde ctx van kern/gemeente/index.js. */
 const tijdzone = require('../tijdzone');
+const hoogstens = require('../../db/hoogstens');
 module.exports = (ctx) => {
   const { save, nu, vandaag, isDatum, id, ref, schoon, seed, deGemeente, sseToSupplier, BURGERZAKEN, BALIE_SLOTS } = ctx;
   const G = ctx.opslag; // ./opslag.js
@@ -22,9 +23,8 @@ module.exports = (ctx) => {
       soorten: Object.entries(BURGERZAKEN).map(([k, v]) => ({ id: k, label: v.label, opAfspraak: v.balie, duurMin: v.duurMin }))
     };
   }
-  function bezetOp(datum, tijd) {
-    return G.lijst('gemeenteAfspraken').filter(a => a.datum === datum && a.tijd === tijd && a.status === 'gepland').length;
-  }
+  const opSlot = (datum, tijd) => a => a.datum === datum && a.tijd === tijd && a.status === 'gepland';
+  const bezetOp = (datum, tijd) => G.lijst('gemeenteAfspraken').filter(opSlot(datum, tijd)).length;
   function burgerzakenSlots(soort, datum) {
     seed();
     if (!deGemeente()) return { status: 409, error: 'Er is nog geen gemeente aangesloten, dus er zijn geen baliemomenten.' };
@@ -48,7 +48,8 @@ module.exports = (ctx) => {
     const g = deGemeente();
     const cap = (g && g.gemeente && g.gemeente.balie.capaciteitPerSlot) || 2;
     if (bezetOp(data.datum, data.tijd) >= cap) return { status: 409, error: 'Dit tijdslot is vol. Kies een ander tijdstip.' };
-    if (G.lijst('gemeenteAfspraken').some(a => a.key === sess.key && a.soort === soort && a.status === 'gepland'))
+    const mijne = a => a.key === sess.key && a.soort === soort && a.status === 'gepland';
+    if (G.lijst('gemeenteAfspraken').some(mijne))
       return { status: 409, error: 'Je hebt al een afspraak voor ' + BURGERZAKEN[soort].label + ' openstaan.' };
     const a = {
       id: id(), ref: ref('A'), gemeente: g ? g.code : 'GEMEENTE', soort, soortLabel: BURGERZAKEN[soort].label,
@@ -57,6 +58,8 @@ module.exports = (ctx) => {
     };
     G.pak('gemeenteAfspraken').unshift(a);
     G.zet('gemeenteAfspraken', G.pak('gemeenteAfspraken').slice(0, 20000));
+    hoogstens('gemeenteAfspraken', opSlot(data.datum, data.tijd), cap);
+    hoogstens('gemeenteAfspraken', mijne, 1);
     save();
     if (g && sseToSupplier) sseToSupplier(g.code, 'sync', { scope: 'gemeente' });
     return { ok: true, afspraak: { ref: a.ref, soort, soortLabel: a.soortLabel, datum: a.datum, tijd: a.tijd, status: a.status } };

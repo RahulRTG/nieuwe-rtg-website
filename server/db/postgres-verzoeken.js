@@ -3,8 +3,13 @@
 'use strict';
 
 const context = require('./verzoekcontext');
+const houdVast = require('./antwoordbuffer');
+const herkans = require('./herkans');
+const volgorde = require('./volgorde');
+const uitkomst = require('./verzoekuitkomst');
 const { naAntwoord } = require('../lib/antwoord-einde');
 const { naWeigering } = require('./blijvend');
+const { antwoordGegeven } = require('./terugdraaien');
 /* Fout -> antwoord + serverlog: ./opslagfout.js (raakt geen toestand hier). */
 const { namenVan } = require('./opslagfout');
 
@@ -23,7 +28,8 @@ module.exports = function maakPostgresVerzoeken(o) {
     String(p || '').startsWith('/api/techniek') || String(p || '').startsWith('/api/cluster');
 
   function stand() {
-    return Object.assign({ writeHealthy: !actief() || gezond, reden: gezond ? null : reden, gevolgen }, resync.stand());
+    return Object.assign({ writeHealthy: !actief() || gezond, reden: gezond ? null : reden, gevolgen }, resync.stand(),
+      actief() ? { tweedeKans: herkans.stand() } : {});
   }
 
   function sluitStromen() {
@@ -90,106 +96,63 @@ module.exports = function maakPostgresVerzoeken(o) {
   const commits = require('./verzoekcommit')({ motor, slot, state,
     gezond: () => gezond, reden: () => reden, ongezond });
   require('./achtergrondverzoek').koppel({ commits, actief });
+  if (actief()) { herkans.koppel({ commits, gezond: () => gezond }); require('./buitenshuis')(); }
 
   function middleware() {
     if (!actief()) return (_req, _res, next) => next();
     return function postgresWaarheid(req, res, next) {
-      const ctx = context.nieuw(req);
-      const echtEnd = res.end.bind(res);
-      const echtWrite = typeof res.write === 'function' ? res.write.bind(res) : null;
-      const echtWriteHead = typeof res.writeHead === 'function' ? res.writeHead.bind(res) : null;
-      const echtFlush = typeof res.flushHeaders === 'function' ? res.flushHeaders.bind(res) : null;
-      const gebufferd = [];
-      let eindigt = false;
-      let hersteld = false;
-      const herstel = () => {
-        if (hersteld) return;
-        hersteld = true; res.end = echtEnd;
-        if (echtWrite) res.write = echtWrite;
-        if (echtWriteHead) res.writeHead = echtWriteHead;
-        if (echtFlush) res.flushHeaders = echtFlush;
-      };
-      const stroomMagOpen = () => (req.method === 'GET' || req.method === 'HEAD') &&
-        !ctx.opslaan && !ctx.voorCommit.length && !context.heeftDeelnemers(ctx) &&
-        !context.onbevestigdeWijzigingen(ctx).length;
-      const openStroom = (soort, args) => {
-        if (!stroomMagOpen()) return false;
-        if (!gezond && !vrij(req.path)) throw Object.assign(
-          new Error(reden || 'PostgreSQL is niet schrijfgezond.'), { code: 'PG_ONGEZOND' });
-        ctx.stroom = true; stromen.add(res); herstel();
-        if (soort === 'flush') echtFlush(); else echtWrite(...args);
-        return true;
-      };
-      if (echtWriteHead) res.writeHead = (status, arg2, arg3) => {
-        res.statusCode = status;
-        const koppen = typeof arg2 === 'string' ? arg3 : arg2;
-        if (typeof arg2 === 'string') res.statusMessage = arg2;
-        if (Array.isArray(koppen)) {
-          for (let i = 0; i + 1 < koppen.length; i += 2) res.setHeader(koppen[i], koppen[i + 1]);
-        } else if (koppen) for (const k of Object.keys(koppen)) res.setHeader(k, koppen[k]);
-        return res;
-      };
-      if (echtFlush) res.flushHeaders = () => {
-        if (openStroom('flush')) return;
-        /* flushHeaders is geen cosmetische hint: de aanroeper verklaart dat
-           vanaf dit punt een langlevend antwoord begint. Wanneer eerdere
-           middleware in hetzelfde GET-verzoek toch een opslagmutatie heeft
-           klaargezet, kan die stroom nooit veilig tot de latere end()/COMMIT
-           wachten. Stil bufferen zou de client onbeperkt laten hangen. */
-        if (req.method === 'GET' || req.method === 'HEAD') {
-          const e = new Error('Een antwoordstroom kan niet openen na een onbevestigde opslagmutatie.');
-          e.code = 'PG_STREAM_MUTATIE';
-          throw e;
-        }
-        /* Een gewone muterende response mag flushHeaders aanroepen, maar de
-           echte kop blijft tot de latere requestcommit gebufferd. */
-        ctx.koppenGevraagd = true;
-      };
-      if (echtWrite) res.write = (...a) => {
-        if (openStroom('write', a)) return true;
-        gebufferd.push(a); return true;
-      };
+      const eisGezond = () => { if (!gezond && !vrij(req.path))
+        throw Object.assign(new Error(reden || 'PostgreSQL is niet schrijfgezond.'), { code: 'PG_ONGEZOND' }); };
+      volgorde.komtAan(req, res);   // wie van dezelfde afzender later kwam, gaat voor (./volgorde.js)
+      const r = { req, res, ctx: context.nieuw(req), eindigt: false };
+      const buffer = r.buffer = houdVast(r, { eisGezond, stromen });
       /* Client weg: alleen een open stroom stopt; de rest loopt door. */
-      const ruim = () => { stromen.delete(res); if (!res.finished && ctx.stroom) context.sluit(ctx); };
+      const ruim = () => { stromen.delete(res); if (!res.finished && r.ctx.stroom) context.sluit(r.ctx); };
       res.on('close', ruim); naAntwoord(res, () => stromen.delete(res));
+      const { status } = res;   // een laat antwoord uit een vorige ronde verandert de status niet
+      if (typeof status === 'function') res.status = code => (herkans.vanEerder(r) ? res : status(code));
       res.end = (...args) => {
-        if (eindigt) return res;
-        eindigt = true;
-        Promise.resolve().then(() => context.voer(ctx, async () => {
-          const status = res.statusCode || 200;
-          if (ctx.hardeFout) throw ctx.hardeFout;
-          if (!vrij(req.path) && !gezond)
-            throw Object.assign(new Error(reden || 'PostgreSQL is niet schrijfgezond.'), { code: 'PG_ONGEZOND' });
-          /* Een redirect kan de succesvolle uitkomst van een mutatie zijn (onder
-             meer de SSO-callbacks), dus niet alleen 2xx telt. 4xx/5xx is een rollback
-             zonder na-commithaak; alleen wat BIJ die weigering hoort blijft staan. */
-          const succes = ctx.werkStaat || (status >= 200 && status < 400);
-          if (succes) {
-            /* WELKE collecties muteerden hoort in de fout te staan. */
-            const stil = context.onbevestigdeWijzigingen(ctx);
-            if (stil.length && !ctx.opslaan)
-              throw Object.assign(new Error('save() ontbreekt na een mutatie van: ' + namenVan(stil)),
-                { code: 'PG_SAVE_ONTBREEKT' });
-            await context.draaiVoorCommit(ctx);
-            const stil2 = context.onbevestigdeWijzigingen(ctx);
-            if (stil2.length && !ctx.opslaan)
-              throw Object.assign(new Error('Een voor-commithaak muteerde zonder save(): ' + namenVan(stil2)),
-                { code: 'PG_SAVE_ONTBREEKT' });
-            if (commits.teCommitten(ctx)) await commits.commit(ctx);
-            /* Het spoor van dit verzoek staat vast; een vroege commit uit een
-               na-commiteffect hoeft het niet meer mee te nemen (db/verzoekspoor.js). */
-            ctx.verzoekGecommit = true;
-            context.draaiNaCommit(ctx);
-          } else await naWeigering(ctx);
-          context.sluit(ctx);
-          herstel();
-          for (const a of gebufferd) echtWrite(...a);
-          return echtEnd(...args);
-        })).catch(e => commits.fout(req, res, echtEnd, herstel, ctx, e));
+        if (r.eindigt || herkans.vanEerder(r)) return res;
+        r.eindigt = true;
+        const ctx = r.ctx;
+        // de uitkomst valt een keer, na de laatste ronde: wie erop wacht, staat in ./verzoekuitkomst.js
+        Promise.resolve().then(() => context.voer(ctx, () => rondAf(r, args, eisGezond)))
+          .then(() => { uitkomst.meld(req, ctx.verzoekGecommit === true); volgorde.klaar(req); return herkans.gelukt(r); },
+            e => herkans.mislukt(r, e, () => { uitkomst.meld(req, false); volgorde.klaar(req); return commits.fout(req, res, buffer.end, buffer.herstel, ctx, e); }));
         return res;
       };
-      context.voer(ctx, next);
+      context.voer(r.ctx, next);
     };
+  }
+
+  async function rondAf(r, args, eisGezond) {
+    const { ctx } = r, status = r.res.statusCode || 200;
+    antwoordGegeven(ctx);
+    if (ctx.hardeFout) throw ctx.hardeFout;
+    eisGezond(); herkans.keur(r, status);
+    /* Een redirect kan de succesvolle uitkomst van een mutatie zijn (onder
+       meer de SSO-callbacks), dus niet alleen 2xx telt. 4xx/5xx is een rollback
+       zonder na-commithaak; alleen wat BIJ die weigering hoort blijft staan. */
+    const succes = ctx.werkStaat || (status >= 200 && status < 400);
+    if (succes) {
+      /* WELKE collecties muteerden hoort in de fout te staan. */
+      const stil = context.onbevestigdeWijzigingen(ctx);
+      if (stil.length && !ctx.opslaan)
+        throw Object.assign(new Error('save() ontbreekt na een mutatie van: ' + namenVan(stil)),
+          { code: 'PG_SAVE_ONTBREEKT' });
+      await context.draaiVoorCommit(ctx);
+      const stil2 = context.onbevestigdeWijzigingen(ctx);
+      if (stil2.length && !ctx.opslaan)
+        throw Object.assign(new Error('Een voor-commithaak muteerde zonder save(): ' + namenVan(stil2)),
+          { code: 'PG_SAVE_ONTBREEKT' });
+      if (commits.teCommitten(ctx)) await commits.commit(ctx);
+      /* Het spoor van dit verzoek staat vast; een vroege commit uit een
+         na-commiteffect hoeft het niet meer mee te nemen (db/verzoekspoor.js). */
+      ctx.verzoekGecommit = true;
+      context.draaiNaCommit(ctx);
+    } else await naWeigering(ctx);
+    context.sluit(ctx);
+    return r.buffer.verstuur(args);
   }
 
   function stop() {

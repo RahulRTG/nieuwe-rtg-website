@@ -60,6 +60,8 @@ const boekRegel = (methode, pad, wie) => {
   return boek.deelbaar().noteer({ type: 'kritiek.toegestaan', uitkomst: 'toegestaan', actor: actorVan(wie, pad),
     context: { methode, pad: pad.split('?')[0].replace(/[^A-Za-z0-9_\/.-]/g, '_').slice(0, 255) } });
 };
+/* Het boek heeft zijn eigen vastlegging. Krijgt het verzoek een tweede kans (../db/herkans.js), dan staat de regel er al. */
+const GEBOEKT = new WeakSet();
 const kritiek = (pad) => KRITIEK.find(p => String(pad || '').startsWith(p.pad)) || null;
 
 /* Eén keelgat per deur: de drie auth-poorten roepen `poort()` aan op het punt
@@ -83,7 +85,10 @@ function poort(req, res, wie, volgende) {
      en de keten hieronder loopt verder in de context van het verzoek zelf. */
   Promise.resolve().then(() => effectmeter.alsHuisspoor(() => Promise.resolve(vastleggen(() => {
     handelingsspoor.noteer({ wie: String(wie || 'anoniem'), methode: req.method, pad, status: 0, stand: 'toegestaan', verzoek: req.id });
-  })).then(uit => uit ? uit : Promise.resolve(boekRegel(req.method, pad, String(wie || 'anoniem'))).then(() => null)))).catch(() => ({ status: 503 })).then(uit => {
+  })).then(uit => {
+    if (uit || GEBOEKT.has(req)) return uit;
+    return Promise.resolve(boekRegel(req.method, pad, String(wie || 'anoniem'))).then(() => { GEBOEKT.add(req); return null; });
+  }))).catch(() => ({ status: 503 })).then(uit => {
     if (uit) {
       return res.status(uit.status || 503).json({ error: 'Er is niets uitgevoerd: de handeling kon niet aantoonbaar worden vastgelegd. Probeer het zo opnieuw.',
         spoor: 'niet-vastgelegd' });

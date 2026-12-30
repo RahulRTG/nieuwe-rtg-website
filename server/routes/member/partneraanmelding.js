@@ -10,18 +10,19 @@ const controle = require('../../kern/bedrijfscontrole');
 const kvk = require('../../kern/kvkvoorcontrole');
 const internationaal = require('../../kern/internationalehandel');
 const { nu: klokNu, datum: klokDatum } = require('../../lib/klok');
+const { eenTel } = require('../../db/terugdraaien');   // een verzoek telt een keer, ook als de server het zelf opnieuw begint
 
 const VENSTER_MS = 60 * 60 * 1000;
 const MAX_PER_VENSTER = 4;
 const vensters = new Map();
 
-function teVeel(sleutel) {
+const teVeel = sleutel => eenTel(vensters, sleutel, () => {
   const tijd = klokNu();
   const oud = vensters.get(sleutel);
   const v = !oud || oud.tot <= tijd ? { n: 0, tot: tijd + VENSTER_MS } : oud;
   v.n += 1; vensters.set(sleutel, v);
   return v.n > MAX_PER_VENSTER;
-}
+});
 
 function geldigeUrl(waarde) {
   if (!waarde) return null;

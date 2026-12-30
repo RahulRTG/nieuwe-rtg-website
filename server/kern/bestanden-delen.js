@@ -142,7 +142,7 @@ function maakBestandenDelen(basis) {
   async function leegPrullenbak(key) {
     const b = bord(key);
     const weggooien = b.items.filter(x => x.weg);
-    for (const it of weggooien) wisItem(it);
+    wisItem(...weggooien);
     b.items = b.items.filter(x => !x.weg);
     return (await vastleggen()) || { geleegd: weggooien.length };
   }

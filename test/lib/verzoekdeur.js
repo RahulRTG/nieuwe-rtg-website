@@ -50,7 +50,11 @@ async function opzet(t, basis, routes) {
     return { status: r.status, body: await r.json().catch(() => null) };
   };
   const zet = doe => o.verzoek(() => { doe(state.db.data); save(); });
-  return { motor, post, zet, data: () => state.getRuweData(), bewaard: o.bewaard, storingen: o.storingen };
+  return { motor, post, zet, adres: basisUrl, stap: o.stap, data: () => state.getRuweData(), bewaard: o.bewaard, storingen: o.storingen };
 }
 
-module.exports = { opzet, save, state, context };
+/* Een handler of een database die er even over doet, zodat twee verzoeken elkaar echt kruisen. Dit is nabootsing: een toets
+   wacht hier zelf nooit op, die wacht op de antwoorden. */
+const duurt = ms => new Promise(r => setTimeout(r, ms));
+
+module.exports = { opzet, save, state, context, duurt };

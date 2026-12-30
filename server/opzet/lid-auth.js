@@ -141,7 +141,7 @@ module.exports = ({ DEMO, PERSONAS, resolveSession, lidBoardUit, lidPadFunctie,
      (kern/kosten/haak.js). Het verzoek telt mee, anders leest een gebruiker die
      nooit met de AI praat als kosteloos. */
   const drager = kostenhaak.drager('lid', sess.key);
-  kostenhaak.meld('verzoek', 1, { drager, pas: sess.tier });
+  kostenhaak.verzoek({ drager, pas: sess.tier });
   require('./kritiekspoor').poort(req, res, sess.key, () => kostenhaak.binnen(drager, next, sess.tier, 'sessie'));
   }
 }

@@ -24,6 +24,8 @@
       de bank van de gast; dat kan alleen een betaaldienst. Wat hier staat is
       wat er is AFGESPROKEN, met `geblokkeerdBijBank: false` erbij -- doen alsof
       er geld vaststaat, is precies het soort belofte dat later niet waar is. */
+const { eenOpen } = require('../../../kern/horeca/tegelijk');
+
 module.exports = (kern) => {
   const { app, save, schoon, supplierAuth, logActivity, horeca } = kern;
   const { H, nu, id, heleCenten, uitEuro } = horeca;
@@ -51,6 +53,7 @@ module.exports = (kern) => {
       status: 'open', regels: [], betalingen: [], nachten: [], borg: null,
       at: nu(), door: req.actor.name };
     F(req.supplier.code)[f.id] = f;
+    eenOpen(req.supplier.code, 'folios', x => x.kamer === kamer);
     save();
     logActivity(req.supplier.code, req.actor, 'opende de gastrekening van kamer ' + kamer);
     res.json({ ok: true, folio: publiek(f) });

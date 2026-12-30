@@ -24,6 +24,7 @@ const crypto = require('crypto');
 const maakHulp = require('./aanmeldgesprek-hulp');
 const aanmeldStap = require('./aanmeldgesprek-aanmeld');
 const maakInlog = require('./aanmeldgesprek-inlog');
+const { houdRij } = require('../db/terugdraaien');
 
 const MAX_GESPREKKEN = 500;
 const MAX_BEURTEN = 60;
@@ -55,6 +56,7 @@ function maakAanmeldgesprek({ db, schoon, leeftijdVan, swStart, swZeg }) {
 
   // `noteer(deel, lid)` hoort bij de sleutelwoorden: de route schrijft er het inlogspoor mee
   async function intakeZeg(id, ruwTekst, noteer) {
+    houdRij(gesprekken, id);
     const g = gesprekken.get(id);
     if (!g) return { status: 404, error: 'Dit gesprek ken ik niet (meer). Begin gerust opnieuw.' };
     if (++g.beurten > MAX_BEURTEN) { gesprekken.delete(id); return { status: 429, error: 'Dit gesprek werd wel erg lang; begin even opnieuw.' }; }

@@ -57,6 +57,7 @@ function maakFactuurVoorLid(facturatie) {
 }
 
 // Dit is een bestaande Pay-afhandeling, geen tweede ontvangstregister.
+const GEEN_FACTUUR = { factuurVereist: false, factuurOpen: false, factuur: null };
 function maakBoekingFactuur(facturatie, ctx) {
   const kopie = x => JSON.parse(JSON.stringify(x));
   const conflict = () => ({ status: 409, code: 'FACTUURBEWIJS_CONFLICT',
@@ -99,7 +100,7 @@ function maakBoekingFactuur(facturatie, ctx) {
           huidig.betaalClaim?.poging !== regel.na?.betaalClaim?.poging) return conflict();
       if (o.kosteloos || huidig.price === 0) {
         if (!kosteloos.geldig(plan, session, codenaam, huidig, ontvangst, true)) return conflict();
-        return { ok: true, factuurVereist: false, factuurOpen: false, factuur: null };
+        return { ok: true, ...GEEN_FACTUUR };
       }
       if (!motor || f?.ref !== b.ref || f.verkoper?.code !== b.supplierCode ||
           f.koper?.key !== session.key || f.koper?.codenaam !== codenaam || f.betaald !== true || f.methode !== 'rtg' ||
@@ -142,8 +143,8 @@ function maakBoekingFactuur(facturatie, ctx) {
       catch (e) { log.uitzondering(e, { bron: 'boeking-factuurherstel', ref: b.ref }); return open; }
     };
     if (naRequestCommit) {
-      // De duurzame opdracht zit al in de Pay-ontvangst. Deze bestaande haak
-      // is slechts een poging ná geldcommit, geen aparte duurzame wachtrij.
+      if (b.price === 0) return GEEN_FACTUUR;   // zojuist gekeurd in pasPlanToe
+      // De opdracht zit al in de Pay-ontvangst; dit is een poging, geen duurzame wachtrij.
       const verzoek = require('../../db/verzoekcontext');
       verzoek.haakNaCommit(() => verzoek.zonder(doe));
       return open;

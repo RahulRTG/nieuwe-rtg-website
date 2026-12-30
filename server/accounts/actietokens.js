@@ -63,6 +63,8 @@ const kluis = require('./kluis');
 const { veiligGelijk } = require('../kern/util');
 const { voorGrens, uitgezet } = require('./sessiegrens');
 const { doelGeldig } = require('./tokenvorm');
+const { vingerVanToken } = require('../kern/intreksignaal');
+const { vanVorigeRonde } = require('./eigenbewijs');
 
 /* DE OUDE VORM: EEN TOKEN ZONDER UITGIFTEMOMENT.
 
@@ -121,8 +123,9 @@ function maakActieTokens({ getUserById, strikt, isIngetrokken }) {
       const [id, p, exp, , uitgegeven] = body.split('.');
       if (p !== purpose || !Number.isFinite(Number(exp)) || Number(exp) < Date.now()) return null;
       /* trekInActie is anders een gebaar: het token staat dan wel op de lijst,
-         maar niemand kijkt ernaar (aanvalsronde 2, punt 14). */
-      if (isIngetrokken(token)) return null;
+         maar niemand kijkt ernaar (aanvalsronde 2, punt 14). Alleen het verzoek
+         dat het zelf introk mag het na een botsing nog tonen (./eigenbewijs.js). */
+      if (isIngetrokken(token) && !vanVorigeRonde(vingerVanToken(token))) return null;
       if (uitgegeven === undefined && !OUDE_VORM_ALS_MOMENT_NUL.has(purpose)) return null;
       const u = getUserById(Number(id));
       if (voorGrens(u, uitgegeven)) return null;

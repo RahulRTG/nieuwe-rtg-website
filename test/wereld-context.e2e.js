@@ -77,16 +77,20 @@ test('Wereld retains current context and reconciles privacy without repeating a 
     await tab('profielTab');
     const select = page.getByLabel('Wie mag Over mij zien?', { exact: true });
     await select.waitFor();
-    let writes = 0;
+    let writes = 0, releasePrivacy;
+    const privacyHeld = new Promise(resolve => { releasePrivacy = resolve; });
     await page.route('**/api/wereld/profiel/zicht', async route => {
       writes++; const response = await route.fetch(); assert.equal(response.status(), 200);
+      await privacyHeld;
       await route.abort('failed'); // Mutation committed, but browser never received its response.
     });
     await select.selectOption('alleenik');
+    await select.selectOption('iedereen');
+    releasePrivacy();
     await page.waitForFunction(() => document.querySelector('#fout').textContent.includes('opnieuw opgehaald'));
     assert.equal(await select.inputValue(), 'alleenik');
     assert.equal(await select.isEnabled(), true);
-    assert.equal(writes, 1, 'reconciliation reads; it never resends the write');
+    assert.equal(writes, 1, 'reconciliation reads; it neither resends nor sends the queued choice');
     const actual = await post('/api/wereld/profiel', {}, member.token);
     assert.equal(actual.lagen.flatMap(l => l.velden).find(v => v.pad === 'persoonlijk.over').zicht, 'alleenik');
 
@@ -95,7 +99,7 @@ test('Wereld retains current context and reconciles privacy without repeating a 
       writes++; return route.fulfill({ status: 503, json: { error: 'Tijdelijk onbereikbaar' } });
     });
     await select.selectOption('iedereen');
-    await page.waitForFunction(() => !document.querySelector('#profiel select[aria-label="Wie mag Over mij zien?"]').disabled);
+    await page.waitForFunction(() => !document.querySelector('#profiel select[aria-label="Wie mag Over mij zien?"]').closest('[aria-busy]'));
     assert.equal(await select.inputValue(), 'alleenik', 'failed change displays the server value, not desired visibility');
     await page.route('**/api/wereld/profiel', route => route.fulfill({ status: 503, json: { error: 'Niet bereikbaar' } }));
     await select.selectOption('iedereen');

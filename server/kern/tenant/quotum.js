@@ -13,6 +13,7 @@
 'use strict';
 const { nu: klokNu } = require('../../lib/klok');
 const { losVanVerzoek } = require('../../lib/losvanverzoek');
+const { bijNieuweRonde } = require('../../db/terugdraaien');
 const UUR = 3600000, SPOEL_MS = 5000;
 const nuUur = () => Math.floor(klokNu() / UUR);
 
@@ -84,7 +85,10 @@ module.exports = ({ pot, lees, grenzenVan, haal, save }) => {
     // Zonder eigen commit hoort de telling bij het verzoek, en dan moet elke wijziging gemeld zijn.
     if (!t || !eigenCommit) return telTenant(t, save, require('../../db/verzoekcontext').huidige()?.open === true);
     const c = lees(t), g = grenzenVan(c), n = verbruikt(t), over = n >= g.apiPerUur;
-    telErbij(t.org, nuUur(), over ? 'geweigerd' : 'n', 1);
+    const uur = nuUur(), veld = over ? 'geweigerd' : 'n';
+    telErbij(t.org, uur, veld, 1);
+    // begint de server dit verzoek zelf opnieuw (db/herkans.js), dan telt het toch maar een keer
+    bijNieuweRonde(() => { const e = erbij.get(t.org); if (e && e.uur === uur) e[veld]--; });
     return over ? vol(c, g, n) : { ok: true, gebruikt: n + 1, grens: g.apiPerUur };
   }
 

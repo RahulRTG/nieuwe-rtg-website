@@ -593,6 +593,8 @@ module.exports = [
     reden: 'papieren/huidig.js r.15 leest STANDAARD: welke termijn standaard geldt staat bij de veger die hem uitvoert' },
   { van: 'motor:pg', naar: 'motor:pgwire', soort: 'EIGEN_DATA',
     reden: 'pg/index.js r.28: pgwire is het draadprotocol onder de eigen PostgreSQL-client; een onderwerp, twee lagen' },
+  { van: 'motor:pg', naar: 'domein:antivirus', soort: 'DOMEINRELATIE',
+    reden: 'pg/verzoekscanner.js voegt de tellers van de virusscanner samen als twee verzoeken tegelijk een foto bewaren, en leest LAATSTE uit kern/antivirus/melden.js: hoeveel treffers er blijven staan beslist de scanner en niet de opslag. Een eigen getal hier zou na de eerste wijziging uiteenlopen' },
   { van: 'motor:pgaccounts', naar: 'motor:pgwire', soort: 'DOMEINRELATIE',
     reden: 'pgaccounts.js r.49: de identiteitskluis gebruikt hetzelfde draadprotocol' },
   { van: 'motor:seed', naar: 'domein:muziek-stijlen', soort: 'DOMEINRELATIE',

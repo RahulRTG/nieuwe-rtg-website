@@ -4,12 +4,13 @@
    gebruikt). Krijgt de gedeelde context een keer bij het opstarten vanuit
    kern/modebezorg.js. */
 const { idVanKey } = require('../../lib/lidsleutel');
+const { alsNietVast } = require('../../db/terugdraaien');
 
 module.exports = (ctx) => {
   const { db, save, crypto, findSupplier, accounts, notify, notifySupplier, sseToCustomer, sseToSupplier, sseToOffice, haversine, etaMinutes, leesUploadDataUrl,
     KETEN, KLAAR, id, nu, bezorgcode, houderVan, schoon, getal, lijst, apartLijst } = ctx;
   const { isRetail, instel, instelKijk, setup, magLeveren } = require('./instellingen')(ctx);
-  const { betaal, teller, OPEN } = ctx.betaling;
+  const { betaal, legVast, teller, OPEN } = ctx.betaling;
 
   function accountVerified(key) {
     const id = idVanKey(key);
@@ -25,7 +26,7 @@ module.exports = (ctx) => {
     if (legacyKlaar) return;
     let n = 0;
     for (const b of lijst()) if (b && Object.prototype.hasOwnProperty.call(b, 'bezorgcode')) { delete b.bezorgcode; n++; }
-    if (n) save();
+    if (n) { save(); alsNietVast(() => { legacyKlaar = false; }); }
     legacyKlaar = true;
   }
   async function aanvraag(key, codenaam, supplierCode, itemsIn, opts) {
@@ -84,7 +85,7 @@ module.exports = (ctx) => {
     lijst().unshift(b);
     db.data.modeBezorg = lijst().slice(0, 20000);
     save();
-    return afronden(b);
+    return afronden(await legVast(b.ref));
   }
   /* EERST BETALEN, DAN PAS EEN BEZORGING (besluit eigenaar, 29 december 2026). Tot
      RTG Pay heeft geboekt, ziet de winkel niets en gaat er geen koerier op pad. */

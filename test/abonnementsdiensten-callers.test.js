@@ -7,7 +7,8 @@ function kassa(f) {
   f.db.data.posSales = { ZAAK: [] };
   const kern = { db: f.db, crypto, app: { post: (pad, ...fn) => routes.set(pad, fn.at(-1)) },
     supplierAuth: noop, zaakAbonnement: f.zaakAbonnement, POS_METHODS: ['contant', 'tafel'],
-    logActivity: noop, sseToSupplier: noop, save: noop, pickupCode: () => 'BON', keuken: { boekVerkoopAf: noop } };
+    logActivity: noop, sseToSupplier: noop, save: noop, pickupCode: () => 'BON', keuken: { boekVerkoopAf: noop },
+    pay: { kasZonderBon: () => [] } };
   const herhaling = require('../server/kern/kassa/herhaling')({ db: f.db, save: noop });
   require('./fixture-routeinterfaces')(kern);
   require('../server/routes/supplier/kassa/verkoop')(kern, herhaling);

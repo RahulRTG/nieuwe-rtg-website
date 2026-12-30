@@ -3,7 +3,8 @@
    boekingen en personal-trainingverzoeken. Opslag in db.data.fitclub[code]. */
 
 const { MAX_LIJST, TIJD, DATUM, maakHulp } = require('../genrehulp');
-const LIDSOORTEN = { maand: 89, jaar: 890, dag: 25 };
+const hoogstens = require('../../db/hoogstens');
+const LIDSOORTEN = { __proto__: null, maand: 89, jaar: 890, dag: 25 };
 
 module.exports = ({ db, save, crypto, schoon }) => {
   const { nu, vandaag, id, pas, cap, zaakbak } = maakHulp({ db, save, crypto, schoon });
@@ -90,12 +91,14 @@ module.exports = ({ db, save, crypto, schoon }) => {
     if (!naam) return { status: 400, error: 'Op welke naam staat de baan?' };
     if (!DATUM.test(datum)) return { status: 400, error: 'Kies een datum.' };
     if (!TIJD.test(van) || !TIJD.test(tot) || tot <= van) return { status: 400, error: 'Kies een geldig tijdvak (van voor tot).' };
-    const botst = c.baanboekingen.find(x => x.baanId === baan.id && x.datum === datum && van < x.tot && tot > x.van);
+    const danBezet = x => x.baanId === baan.id && x.datum === datum && van < x.tot && tot > x.van, botst = c.baanboekingen.find(danBezet);
     if (botst) return { status: 409, error: baan.naam + ' is dan al geboekt (' + botst.van + ' tot ' + botst.tot + ').' };
     const uren = (Number(tot.slice(0, 2)) * 60 + Number(tot.slice(3)) - Number(van.slice(0, 2)) * 60 - Number(van.slice(3))) / 60;
     const boeking = { id: id('b'), baanId: baan.id, baan: baan.naam, naam, datum, van, tot,
       prijs: Math.round(uren * c.baanUurprijs * 100) / 100 };
-    c.baanboekingen.unshift(boeking); cap(c.baanboekingen, MAX_LIJST); save();
+    c.baanboekingen.unshift(boeking); cap(c.baanboekingen, MAX_LIJST);
+    hoogstens('fitclub', (x, zaak) => (zaak === code ? x.baanboekingen.filter(danBezet).length : 0), 1);
+    save();
     return { ok: true, boeking };
   }
   function ptVraag(code, b) {

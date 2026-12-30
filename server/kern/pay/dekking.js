@@ -16,18 +16,27 @@
    kent de sleutel) en komt hij `herhaald` terug: er wordt nooit opgeladen.
 
    Geeft { z, b }: z zoals zorgSaldo (met `error` als bijladen mislukte), b de
-   boeking. De aanroeper houdt zijn eigen volgorde: eerst z.error, dan b.error. */
+   boeking. De aanroeper houdt zijn eigen volgorde: eerst z.error, dan b.error.
+
+   `bundelCenten`: hoort deze betaling bij meer betalingen in hetzelfde verzoek,
+   dan wordt het totaal vooraf gedekt (./autoladen.js, dekVooraf). */
 'use strict';
 
-module.exports = ({ boekAsync, zorgSaldo, reserveerSleutel }) =>
-  async function betaalMetDekking({ codenaam, centen, idem, boeking, alleenSaldo }) {
+const niets = async () => 0;
+
+module.exports = ({ boekAsync, zorgSaldo, dekVooraf = zorgSaldo, alBijgeladen = niets, reserveerSleutel }) =>
+  async function betaalMetDekking({ codenaam, centen, bundelCenten, idem, boeking, alleenSaldo }) {
+    if (bundelCenten > centen) {
+      const vooraf = await dekVooraf({ codenaam, centen: bundelCenten, idem });
+      if (vooraf.error) return { z: vooraf, b: null };
+    }
     const sleutel = boeking.economischeSleutel || reserveerSleutel();
     const metSleutel = sleutel ? Object.assign({}, boeking, { economischeSleutel: sleutel }) : boeking;
     const eerst = await boekAsync(metSleutel);
     // Dit is geen saldotekort. De boeking heeft bestaand motorbewijs al gelezen;
     // zonder dat bewijs mag deze nieuwe dienst geen enkele oplading starten.
     if (eerst?.code === 'ABONNEMENT_NIEUWE_DIENST') return { z: eerst, b: eerst };
-    if (!eerst || eerst.status !== 402) return { z: { ok: true, bijgeladen: 0 }, b: eerst };
+    if (!eerst || eerst.status !== 402) return { z: { ok: true, bijgeladen: eerst && eerst.ok ? await alBijgeladen({ codenaam, idem }) : 0 }, b: eerst };
     // Wie alleen uit zijn saldo geeft (de maandgift), wordt nooit bijgeladen.
     if (alleenSaldo) return { z: { ok: true, bijgeladen: 0 }, b: eerst };
     const z = await zorgSaldo({ codenaam, centen, idem });

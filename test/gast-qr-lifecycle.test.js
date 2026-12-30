@@ -17,7 +17,7 @@ const maakKern = (begin = {}) => {
     return db.data.horeca[code];
   };
   const horeca = { H, Hlees: (code) => db.data.horeca[code] || leeg(), nu: () => new Date(klok).toISOString(),
-    id: n => crypto.randomBytes(n).toString('hex') };
+    id: n => crypto.randomBytes(n).toString('hex'), eenOpen() {} };
   const save = () => { saves += 1; };
   const plekcode = require('../server/kern/gast/plekcode')({ db, crypto, horeca, save });
   const sessie = require('../server/kern/gast/sessie')({ db, crypto, horeca, save,

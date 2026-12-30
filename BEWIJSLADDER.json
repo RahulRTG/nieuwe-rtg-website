@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-30T05:07:56.816Z",
-    "commit": "d3828203f",
+    "op": "2026-12-30T05:42:30.649Z",
+    "commit": "6934eb3f9",
     "boomVuil": false,
-    "boomAnders": 1,
+    "boomAnders": 0,
     "instrument": "scripts/bewijsladder.js",
     "node": "v26.15.1",
     "profiel": {
@@ -571,7 +571,7 @@
             {
               "rij": "voorbereiding.yml:62",
               "stap": "Alle vooraf controleerbare bronregels",
-              "opdracht": "npm run pr:ready:voorbereiding -- --bron --doel=\"$VOORBEREIDING_DOEL\"",
+              "opdracht": "node scripts/pr-ready.js --voorbereiding --bron --doel=\"$VOORBEREIDING_DOEL\"",
               "soortReden": "checkout",
               "waarom": "de job checkt \"${{ inputs.candidate }}\" uit en niet de commit van de run; hier staat deze werkboom"
             },

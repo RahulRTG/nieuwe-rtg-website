@@ -4794,7 +4794,6 @@
       "server/kern/persoonseis.js",
       "server/kern/platformregister/bediening-recht.js",
       "server/kern/platformregister/bediening.js",
-      "server/kern/podium/index.js",
       "server/kern/podium/kanaal.js",
       "server/kern/podium/kanaalbeoordeling.js",
       "server/kern/podium/zones.js",
@@ -5316,7 +5315,6 @@
       "server/routes/rtmail.js",
       "server/routes/service-kantoor.js",
       "server/routes/social/gezinnen/pin.js",
-      "server/routes/social/leden.js",
       "server/routes/sso.js",
       "server/routes/stad.js",
       "server/routes/staff/collega.js",
@@ -9576,7 +9574,7 @@
         "routeCount": 488,
         "mutationRoutes": 487,
         "declaredMutationSemantics": 210,
-        "sourceFileCount": 45,
+        "sourceFileCount": 46,
         "kernelDependencyCount": 382,
         "screenCount": 29,
         "sourceFiles": [
@@ -9597,7 +9595,7 @@
           "server/routes/member/bureau.js",
           "server/routes/member/lifestyle.js"
         ],
-        "sourceFilesOmitted": 29,
+        "sourceFilesOmitted": 30,
         "kernelDependencies": [
           "server/bedrijf/legacy-token-migratie.js",
           "server/bedrijf/productie-identiteit.js",
@@ -9917,18 +9915,14 @@
         "mutationRoutes": 13,
         "declaredMutationSemantics": 5,
         "sourceFileCount": 2,
-        "kernelDependencyCount": 3,
+        "kernelDependencyCount": 0,
         "screenCount": 2,
         "sourceFiles": [
-          "server/routes/social/leden.js",
-          "server/routes/social/pin.js"
+          "server/routes/social/pin.js",
+          "server/routes/social/verbinden.js"
         ],
         "sourceFilesOmitted": 0,
-        "kernelDependencies": [
-          "server/kern/eigencollectie.js",
-          "server/kern/taalkeuring.js",
-          "server/kern/veilig.js"
-        ],
+        "kernelDependencies": [],
         "kernelDependenciesOmitted": 0,
         "screens": [
           "public/apps/app.html",
@@ -9937,11 +9931,7 @@
         "screensOmitted": 0,
         "signals": [
           "decision",
-          "feedback",
-          "transaction",
-          "failure",
           "version",
-          "event",
           "ai"
         ]
       },
@@ -9960,9 +9950,7 @@
         "decisions": [
           "SOURCE_EVENT_CANDIDATE"
         ],
-        "claimsContests": [
-          "SOURCE_EVENT_CANDIDATE"
-        ],
+        "claimsContests": [],
         "changes": [
           "SOURCE_OWNED_CHANGE_REQUIRED"
         ],
@@ -11370,7 +11358,7 @@
         "routeCount": 276,
         "mutationRoutes": 275,
         "declaredMutationSemantics": 121,
-        "sourceFileCount": 27,
+        "sourceFileCount": 28,
         "kernelDependencyCount": 124,
         "screenCount": 29,
         "sourceFiles": [
@@ -11387,11 +11375,11 @@
           "server/routes/member/genootschap-gezin.js",
           "server/routes/member/gezin-achttien.js",
           "server/routes/member/gezin.js",
+          "server/routes/member/werk/rtf-intrek.js",
           "server/routes/member/werk/rtf.js",
-          "server/routes/member/werk/talent.js",
-          "server/routes/rtfbieb.js"
+          "server/routes/member/werk/talent.js"
         ],
-        "sourceFilesOmitted": 11,
+        "sourceFilesOmitted": 12,
         "kernelDependencies": [
           "server/kern/agentteken.js",
           "server/kern/ai/contextpakket.js",
@@ -13466,7 +13454,7 @@
       "behaviourEvidence": {
         "routeCount": 72,
         "mutationRoutes": 72,
-        "declaredMutationSemantics": 22,
+        "declaredMutationSemantics": 23,
         "sourceFileCount": 5,
         "kernelDependencyCount": 6,
         "screenCount": 9,
@@ -14176,7 +14164,7 @@
       "behaviourEvidence": {
         "routeCount": 103,
         "mutationRoutes": 102,
-        "declaredMutationSemantics": 47,
+        "declaredMutationSemantics": 48,
         "sourceFileCount": 15,
         "kernelDependencyCount": 11,
         "screenCount": 3,
@@ -17668,8 +17656,8 @@
       "behaviourEvidence": {
         "routeCount": 1133,
         "mutationRoutes": 1132,
-        "declaredMutationSemantics": 442,
-        "sourceFileCount": 221,
+        "declaredMutationSemantics": 445,
+        "sourceFileCount": 225,
         "kernelDependencyCount": 287,
         "screenCount": 41,
         "sourceFiles": [
@@ -17690,7 +17678,7 @@
           "server/routes/home.js",
           "server/routes/inrichting.js"
         ],
-        "sourceFilesOmitted": 205,
+        "sourceFilesOmitted": 209,
         "kernelDependencies": [
           "server/kern/aanmeldingen/abonnementsaanbod-intrekken.js",
           "server/kern/aanmeldingen/abonnementsaanbod-ontvangst.js",
@@ -19267,10 +19255,11 @@
         "routeCount": 5,
         "mutationRoutes": 5,
         "declaredMutationSemantics": 2,
-        "sourceFileCount": 1,
+        "sourceFileCount": 2,
         "kernelDependencyCount": 2,
         "screenCount": 0,
         "sourceFiles": [
+          "server/routes/member/werk/rtf-intrek.js",
           "server/routes/member/werk/rtf.js"
         ],
         "sourceFilesOmitted": 0,
@@ -28426,7 +28415,7 @@
         "kernelDependencyCount": 0,
         "screenCount": 0,
         "sourceFiles": [
-          "server/routes/pay-zaak.js"
+          "server/routes/pay-zaak-uitbetaal.js"
         ],
         "sourceFilesOmitted": 0,
         "kernelDependencies": [],
@@ -28434,7 +28423,6 @@
         "screens": [],
         "screensOmitted": 0,
         "signals": [
-          "booking",
           "transaction",
           "ai"
         ]
@@ -29394,7 +29382,7 @@
       "behaviourEvidence": {
         "routeCount": 20,
         "mutationRoutes": 20,
-        "declaredMutationSemantics": 9,
+        "declaredMutationSemantics": 11,
         "sourceFileCount": 4,
         "kernelDependencyCount": 3,
         "screenCount": 1,
@@ -31189,7 +31177,7 @@
       "behaviourEvidence": {
         "routeCount": 2,
         "mutationRoutes": 2,
-        "declaredMutationSemantics": 0,
+        "declaredMutationSemantics": 2,
         "sourceFileCount": 1,
         "kernelDependencyCount": 0,
         "screenCount": 0,
@@ -31648,7 +31636,7 @@
       "behaviourEvidence": {
         "routeCount": 13,
         "mutationRoutes": 13,
-        "declaredMutationSemantics": 9,
+        "declaredMutationSemantics": 10,
         "sourceFileCount": 4,
         "kernelDependencyCount": 2,
         "screenCount": 2,

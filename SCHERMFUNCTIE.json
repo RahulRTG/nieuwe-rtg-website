@@ -3,7 +3,7 @@
   "uitleg": "Feiten per scherm (paden, domeinen, rol, wereld, inkomende links, alias) en de paren schermen die dezelfde API-paden raken. Het oordeel over die paren staat in SCHERMEIGENAAR.json; dit register stelt niets vast behalve wat er gemeten is.",
   "stempel": {
     "op": "2026-12-30",
-    "commit": "bcf10bad2"
+    "commit": "1ae013bfc"
   },
   "bronnen": {
     "schermroutes": {
@@ -12817,7 +12817,7 @@
         "/api/member"
       ],
       "zonderServer": false,
-      "inkomend": 14,
+      "inkomend": 15,
       "inIndex": 8,
       "inkomendVan": [
         "public/apps/app-main/app-main-24.js",
@@ -12829,9 +12829,9 @@
         "public/shared/social-suite.js",
         "server/kern/appcatalogus-rijen/deel1.js",
         "server/kern/appgids-data/deel1.js",
+        "server/kern/moderatie-berichten.js",
         "server/kern/moderatie.js",
-        "server/kern/socialewereld.js",
-        "server/kern/wereld/koppel.js"
+        "server/kern/socialewereld.js"
       ]
     },
     {
@@ -13945,7 +13945,7 @@
         "/api/salon"
       ],
       "zonderServer": false,
-      "inkomend": 13,
+      "inkomend": 14,
       "inIndex": 3,
       "inkomendVan": [
         "public/apps/saloon/acties.js",
@@ -13956,10 +13956,10 @@
         "public/shared/social-suite.js",
         "server/kern/appcatalogus-rijen/deel1.js",
         "server/kern/appgids-data/contact-en-netwerk.js",
+        "server/kern/moderatie-berichten.js",
         "server/kern/moderatie.js",
         "server/kern/wereld/koppel.js",
-        "server/kern/wereld/profiel.js",
-        "server/kern/werkplek-kantoren-bovenbouw.js"
+        "server/kern/wereld/profiel.js"
       ]
     },
     {

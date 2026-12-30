@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-30T08:10:51.886Z",
-    "commit": "bcf10bad2",
+    "op": "2026-12-30T09:24:46.443Z",
+    "commit": "1ae013bfc",
     "boomVuil": false,
-    "boomAnders": 2,
+    "boomAnders": 1,
     "instrument": "scripts/positiestroom.js",
     "node": "v22.24.0"
   },
@@ -16,10 +16,10 @@
     "wat": "Elk citaat moet letterlijk in zijn bestand staan. Staat er een niet, dan is een stroom verhuisd of verdwenen, en telt deze meter iets wat hij niet meer ziet."
   },
   "gemeten": {
-    "kandidaten": 54,
+    "kandidaten": 53,
     "onverklaard": 0,
     "stromen": 35,
-    "nietGedetecteerd": 9,
+    "nietGedetecteerd": 10,
     "tegenspraak": 0,
     "zonderTermijn": 1,
     "nietVergeten": 0,
@@ -504,7 +504,7 @@
         "bestand": "server/kern/vonk/vak.js"
       },
       "vergeten": true,
-      "gedetecteerd": true,
+      "gedetecteerd": false,
       "klasse": "noodzakelijk",
       "status": "besloten",
       "besluit": {

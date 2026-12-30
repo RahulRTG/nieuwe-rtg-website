@@ -1,20 +1,20 @@
 {
   "stempel": {
-    "op": "2026-12-30T07:56:32.597Z",
-    "commit": "ba20433ed",
+    "op": "2026-12-30T13:00:15.096Z",
+    "commit": "7618a50bc",
     "boomVuil": false,
-    "boomAnders": 11,
+    "boomAnders": 0,
     "instrument": "scripts/gastsplitsing.js",
-    "node": "v22.24.0"
+    "node": "v24.18.0"
   },
   "graad": "vermoed",
   "grens": "Lexicaal ingedeeld. Dit zegt NIET of een gratis account er werkelijk langs komt (dat meet npm run doelgroepbereik, met een echte gratis-accountsessie), en NIET of een deur voor een gratis account open hoort te staan -- dat is een productvraag (SAMENLEVING.md, de verklaring van de bodem). `leden` is geen fout: het woord is dubbelzinnig omdat een Community-lid ook lid heet. Een toets die het onderscheid via een andere poort maakt dan account of idGeverifieerd, telt hier als weigering.",
   "uitleg": "Per plek in server/ die op de gast toetst: maakt de code het onderscheid tussen bezoeker en gratis account, en wat zegt de weigering dat er nodig is. account-belofte = de tekst zegt dat een account of profiel volstaat, terwijl de code ook het gratis account weigert.",
   "gemeten": {
-    "bestanden": 132,
-    "plekken": 142,
+    "bestanden": 133,
+    "plekken": 143,
     "perSoort": {
-      "vertakt": 28,
+      "vertakt": 29,
       "onderscheidt": 35,
       "pas-eis": 12,
       "leden": 66,
@@ -161,6 +161,11 @@
     },
     {
       "plek": "server/kern/servicekosten.js:34",
+      "soort": "vertakt",
+      "zegt": null
+    },
+    {
+      "plek": "server/kern/stuur/eap/runtime.js:14",
       "soort": "vertakt",
       "zegt": null
     },
@@ -565,22 +570,22 @@
       "zegt": "Alleen voor leden."
     },
     {
-      "plek": "server/routes/member/winkel.js:63",
+      "plek": "server/routes/member/winkel.js:64",
       "soort": "leden",
       "zegt": "Alleen voor leden."
     },
     {
-      "plek": "server/routes/member/winkel.js:117",
+      "plek": "server/routes/member/winkel.js:118",
       "soort": "leden",
       "zegt": "Alleen voor leden."
     },
     {
-      "plek": "server/routes/member/winkel.js:124",
+      "plek": "server/routes/member/winkel.js:125",
       "soort": "leden",
       "zegt": "Alleen voor leden."
     },
     {
-      "plek": "server/routes/member/winkel.js:141",
+      "plek": "server/routes/member/winkel.js:142",
       "soort": "onderscheidt",
       "zegt": null
     },

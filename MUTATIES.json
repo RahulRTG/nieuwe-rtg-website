@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-30T05:26:38.641Z",
-    "commit": "fcf1c5a9",
+    "op": "2026-12-30T05:27:11.220Z",
+    "commit": "9d5f4e1a",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -29188,6 +29188,14 @@
       "module": "server/bedrijf/handeling.js",
       "operator": "===->!==#0",
       "gezakt": 4,
+      "geprobeerd": 1
+    },
+    "werkhandelingen.e2e.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/apps/werk/kiezers.js",
+      "operator": "browser-export-weg#0",
+      "gezakt": 1,
       "geprobeerd": 1
     },
     "werkherkomst.test.js": {

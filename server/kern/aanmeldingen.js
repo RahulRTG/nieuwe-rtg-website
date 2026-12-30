@@ -102,12 +102,14 @@ module.exports = ({ db, save, crypto, schoon, geldPasprijzen, accounts, meldLid,
   // ontbrekende lijst aanmaken is in PostgreSQL al een onbevestigde mutatie.
   // A/B blijven de schrijftoegangen voor aanvraag en betaalschema.
   const lidAbonnementLezer = require('./aanmeldingen/lidabonnement')({
-    A: () => eigen.kijk('aanmeldingen'), B: () => eigen.kijk('lidmaatschapBetalingen'), contracten, PASSEN, eur });
+    A: () => eigen.kijk('aanmeldingen'), B: () => eigen.kijk('lidmaatschapBetalingen'), contracten, PASSEN, eur,
+    wordtGast: () => naarGast.vanzelfOpEinde() });
   const lidAbonnementOpzeg = require('./aanmeldingen/lidabonnement-opzeg')({
     contracten, zegOpLidmaatschap, lezer: lidAbonnementLezer });
   // naar gast: ./aanmeldingen/naargast.js (besluit C5)
   const { naarGast } = require('./aanmeldingen/naargast')({ db, save, A, B, contracten, accounts,
-    zegOpZelf: lidAbonnementOpzeg.zegOpZelf, meldLid: (k, n) => (typeof meldLid === 'function' ? meldLid(k, n) : null), nu });
+    zegOpZelf: lidAbonnementOpzeg.zegOpZelf, meldLid: (k, n) => (typeof meldLid === 'function' ? meldLid(k, n) : null), nu,
+    PASSEN, datum: lidAbonnementLezer.datum });
   const lidAbonnement = {
     mijn: lidAbonnementLezer.mijn,
     opzegVoorbeeld: lidAbonnementOpzeg.opzegVoorbeeld,

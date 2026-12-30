@@ -40,7 +40,7 @@
    vorm). */
 'use strict';
 
-module.exports = ({ A, B, contracten, PASSEN, eur, zegOpLidmaatschap }) => {
+module.exports = ({ A, B, contracten, PASSEN, eur, zegOpLidmaatschap, wordtGast = () => false }) => {
 
   /* Eigen aanvraag: expliciet contract indien gekozen, anders eerst het lopende
      persoonlijke contract. Een zakelijke afspraak vervangt de persoon niet. */
@@ -78,7 +78,7 @@ module.exports = ({ A, B, contracten, PASSEN, eur, zegOpLidmaatschap }) => {
   }
 
   const termijnen = (aanmeldingId, contractId) => { const r = B().find(x => x.aanmeldingId === String(aanmeldingId) && x.contractId === contractId); return (r && r.termijnen) || []; };
-  const { beeld, datum } = require('./lidabonnement-beeld')({ contracten, PASSEN, eur, komende, termijnen });
+  const { beeld, datum } = require('./lidabonnement-beeld')({ contracten, PASSEN, eur, komende, termijnen, wordtGast });
 
   /* WAT HET LID LEEST. In de stem van zijn eigen pas (CLAUDE.md: "je" bij de
      RTG Pass, "u" bij Lifestyle en Business).
@@ -118,5 +118,5 @@ module.exports = ({ A, B, contracten, PASSEN, eur, zegOpLidmaatschap }) => {
     return c && (!c.aanbod || c.aanbod.scope.soort === 'persoon') ? c : null;
   }
 
-  return { aanmeldingVan, contractVan, komende, beeld, datum, mijn, stand };
+  return { aanmeldingVan, contractVan, komende, beeld, datum, mijn, stand, wordtGast };
 };

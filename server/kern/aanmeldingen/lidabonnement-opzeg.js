@@ -79,6 +79,8 @@ module.exports = ({ contracten, zegOpLidmaatschap, lezer }) => {
       nogTeBetalen: blijft.length,
       nogTeBetalenBedrag: blijft.reduce((s, t) => s + (t.brutoCenten ?? t.centen ?? 0), 0) / 100,
       vervallenTermijnen: weg.length,
+      // op de einddatum vanzelf gast (./naargast-ronde.js); alleen beloofd als die regel aan staat
+      wordtGast: typeof lezer.wordtGast === 'function' && lezer.wordtGast(),
       /* WAT ER BLIJFT. Dit staat er even groot bij als wat er weggaat, en niet
          uit vriendelijkheid: rechten na een opzegging hangen per onderdeel en
          nooit per account (AFSPRAAK.md grens 6). Facturen en bewijsstukken zijn

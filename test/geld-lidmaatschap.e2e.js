@@ -159,6 +159,7 @@ test('RTG Geld, stand Lidmaatschap: zien, lezen wat opzeggen doet, opzeggen, en 
     await page.click('#lmVoorbeeld');
     await page.waitForSelector('#lmGevolgTekst', { timeout: 10000 });
     const gevolg = await page.locator('#lmGevolgTekst').innerText();
+    assert.match(gevolg, /vanzelf een gratis gastpas/, 'wat er op de einddatum gebeurt staat er voor de bevestiging');
     assert.match(gevolg, /facturen en bewijsstukken blijven/i,
       'wat er blijft (de zin van de server) staat erbij, niet alleen wat er weggaat: ' + gevolg.slice(0, 200));
     const tussen = await api(base, '/api/mijn/abonnement', {}, lid.token);

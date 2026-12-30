@@ -82,6 +82,8 @@
         rij('Termijnen die nog vallen', esc(v.nogTeBetalen) +
           (v.nogTeBetalen ? ' (samen ' + esc(bedrag(v.nogTeBetalenBedrag)) + ')' : '')) +
         rij('Termijnen die vervallen', esc(v.vervallenTermijnen)) +
+        (v.wordtGast ? '<p>' + z('Op die dag wordt je pas vanzelf een gratis gastpas. Je krijgt vooraf bericht, en op de dag zelf.',
+          'Op die dag wordt uw pas vanzelf een gratis gastpas. U krijgt vooraf bericht, en op de dag zelf.') + '</p>' : '') +
         '<h2>Wat blijft</h2><ul>' + blijft + '</ul>' +
         '<p class="stil">Een opzegging is niet terug te draaien. Wie later terugkomt, sluit een nieuw lidmaatschap af.</p>' +
         '<div class="h-mt60"><button class="knop hoofd" id="lmBevestig" type="button">Opzeggen per ' +

@@ -8,10 +8,11 @@
       ronde hieronder voert het op de einddatum uit). Die tweede is ZIJN opdracht,
       geen besluit van RTG, en hangt dus niet aan een schakelaar.
    2. HET KANTOOR, met de hand, op naam en met een reden.
-   3. AUTOMATISCH, met drie regels die elk een schakelaar zijn en standaard UIT
-      staan -- alleen de eigenaar zet ze aan:
-        afgelopen   een opgezegd contract bereikt zijn einddatum;
-        wacht       hetzelfde, maar pas N dagen later, met een bericht vooraf;
+   3. AUTOMATISCH, met drie regels die elk een schakelaar van de eigenaar zijn:
+        afgelopen   een opgezegd contract bereikt zijn einddatum. Staat sinds 30
+                    december 2026 standaard AAN: "vanzelf naar gratis", met een
+                    bericht vooraf en een op de dag zelf (./naargast-bericht.js);
+        wacht       hetzelfde, maar pas N dagen later, met een bericht vooraf (standaard uit);
         onbetaald   vervallen legacy-regel; blijft effectief UIT (AFSPRAAK 17).
       Staan `afgelopen` en `wacht` allebei aan, dan wint `wacht`: bij twijfel de
       zachtste. Een lid zonder vastgelegd contract gaat NOOIT automatisch -- "ik
@@ -29,13 +30,13 @@
 
 const NAAM = 'pasNaarGast';
 const REGELS = Object.freeze({ __proto__: null,
-  afgelopen: { standaard: { aan: false } },
+  afgelopen: { standaard: { aan: true } },
   wacht: { standaard: { aan: false, dagen: 30 } },
   onbetaald: { standaard: { aan: false, termijnen: 2 } }
 });
 const ONBETAALD_REDEN = 'Geen automatische pasverlaging wegens geplande termijnen. Eerst betaalbewijs, herinnering en aangekondigd herstel; alleen nieuwe betaalde diensten mogen daarna worden beperkt.';
 
-module.exports = ({ db, save, A, B, contracten, accounts, zegOpZelf, meldLid, nu }) => {
+module.exports = ({ db, save, A, B, contracten, accounts, zegOpZelf, meldLid, nu, PASSEN, datum = d => String(d).slice(0, 10) }) => {
   const eigen = require('../eigencollectie')({ db, domein: 'kern/aanmeldingen/naargast', bezit: { [NAAM]: 'kaart' } });
   const klok = () => Date.parse(typeof nu === 'function' ? nu() : new Date().toISOString());
   const kaart = () => { const k = eigen.bak(NAAM); if (!k.gepland) k.gepland = {}; if (!k.regels) k.regels = {}; return k; };
@@ -132,12 +133,15 @@ module.exports = ({ db, save, A, B, contracten, accounts, zegOpZelf, meldLid, nu
   }
 
   const ronde = require('./naargast-ronde')({ A, B, contracten, eigen, kaart, save, klok,
-    regels: naarGastRegels, naarGast, meldLid });
+    regels: naarGastRegels, naarGast, bericht: require('./naargast-bericht')({ meldLid, PASSEN, datum }),
+    isGast: id => (accounts.getUserById(Number(id)) || {}).tier === 'guest' });
+  /* Of een opgezegde pas op de einddatum vanzelf gast wordt: het scherm belooft dit alleen als het zo is. */
+  const vanzelfOpEinde = () => { const r = naarGastRegels(); return r.afgelopen.aan && !r.wacht.aan; };
 
   /* Elk uur: de geplande overgangen van leden, en de regels alleen als ze aan staan.
      NAARGAST_RONDE_MS=0 zet de klok uit (voor toetsen die zelf de ronde draaien). */
   const ms = Number(process.env.NAARGAST_RONDE_MS == null ? 3600000 : process.env.NAARGAST_RONDE_MS);
   if (ms > 0) setInterval(() => require('../../lib/klokbeurt').klokbeurt('naargast', ronde), ms).unref();
 
-  return { naarGast: { lidNu, lidEinde, kantoor, regels: naarGastRegels, regelZet, ronde, REGELS: Object.keys(REGELS) } };
+  return { naarGast: { vanzelfOpEinde, lidNu, lidEinde, kantoor, regels: naarGastRegels, regelZet, ronde, REGELS: Object.keys(REGELS) } };
 };

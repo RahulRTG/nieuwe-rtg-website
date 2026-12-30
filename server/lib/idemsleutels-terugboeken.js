@@ -22,6 +22,9 @@ const SLEUTELS = {
   'POST /api/supplier/care/termijn': { nietIdempotent: true, waarom: stand },
   'POST /api/onderneming/personeelsbudget': { nietIdempotent: true, waarom: stand },
   'POST /api/office/voogdij/open': { leest: true },
-  'POST /api/bedrijf/keuzes': { leest: true }
+  'POST /api/bedrijf/keuzes': { leest: true },
+  // Een gemeld bericht of een gemelde persoon beoordelen (kern/moderatie.js)
+  'POST /api/office/moderatie/beslis': { nietIdempotent: true,
+    waarom: 'een tweede besluit stuit op de toestand (409 bij een bericht, 404 bij een persoon); pas een nieuwe melding opent de zaak weer' }
 };
 module.exports = { SLEUTELS };

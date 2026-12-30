@@ -48,6 +48,12 @@ Retirement: geen capability of veiligheidscontrole verwijderd. De grote
 planuitvoer wordt nog bewust onderbroken; een compacte volledige planprojectie
 is aanvullend functioneel werk. Volledige CI en de masteropdracht blijven open.
 
+Gerichte bronmutatie op e8d52214a gevangen: terugzetten van het contextanker
+naar de oude module laat de ankercontracttoets falen. Baseline en herstel
+groen, bewijs in MUTATIES.json en ../rahul-mutation-evidence-ci-ankers.
+Normcontrole groen zonder normwijziging (ci-herstel-norm.log); historische
+prestatiecijfers niet vergelijkbaar. Volledige voorbereiding volgt op deze kandidaat.
+
 ### Grote capabilitykaarten in pagina's lezen — vervolg op fa8421b76
 
 De eerdere gerichte zoekvraag hielp bij herkenbare intenties, maar een grote

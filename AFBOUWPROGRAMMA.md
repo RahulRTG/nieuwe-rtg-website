@@ -13411,3 +13411,37 @@ slaaptijd of timeoutverruiming. Alle 15 toetsen slagen, zonder skips.
 Bewijs: `../bronnen/main-0b95-integratie/ingebedde-ds-manifest.json`.
 Dit herstelt verouderde legacy-aannames in de proef; volledige CI, afgeleide
 registratie en kandidaatkwalificatie blijven afzonderlijk open.
+
+### Gezamenlijke integratie: documentgelijkheid opnieuw gemeten
+
+Op `0ec2105e0` slaagt het volledige bestand `document-equivalence.e2e.js`: vier
+interfaces (UI, Edge, API en Rahul), ieder dezelfde acht scenario's en opgeslagen
+SQLite-toestand. De eerdere remote Edge-timeout is lokaal niet gereproduceerd;
+er is daarom niets aan dit productcontract veranderd. Dit is geen bewijs dat
+de volledige CI of alle belastingsomstandigheden slagen. Log en binding:
+`../bronnen/main-0b95-integratie/document-equivalence-manifest.json`.
+
+### Gezamenlijke integratie: hoofdhandelingen voor beide handen
+
+Basis `0ec2105e0`: 33 eerder gemelde routes opnieuw op 390x844 gemeten, voor
+beide handen en met veilige toestelranden. De bestaande expliciete mobiele
+knopmodifier geeft de betrokken hoofdhandeling haar eigen rij. De Geld-vraagrij
+kan daarvoor nu omslaan; RTG iD behoudt de expliciete mobiele flexbasis. Clips,
+Galerij en De Zaal plaatsen hun maakactie na de collectie; de gesloten Theater-
+deur gebruikt het bestaande Status-scherm. IDs, listeners, rechten en de
+voorwaardelijke Continue Key blijven bij hun huidige eigenaar.
+
+De uitgebreide bestaande toegankelijkheidsproef slaagt 86/86 zonder skips,
+inclusief 66 handmetingen en werkelijke aanraakbaarheid na scrollen. Daarnaast
+slagen 39/39: echte eerste bezoeken/album/upload/herstel, Clips, Scanner met
+mapuitval, posttoestemming en teruglezen, DS-geometrie en het volledige DS-
+contract. De eerste nieuwe proef is gestopt wegens een te smalle testselector;
+de tweede ontdekte nog layoutproblemen en een onjuist gemeten aliasovergang.
+Beide ronden blijven bewaard naast de geslaagde hermeting.
+
+Schuldreductie: de gemeten hoofdacties vallen niet meer buiten handbereik;
+volledige platform-A11Y blijft open. Consolidatie: hergebruik van één bestaande
+knopmodifier en Status-presentatie; geen nieuwe stijllaag of uitvoeringsowner.
+Retirement: de onjuiste oude Clips-toelichting is vervangen; geen capability,
+knop of toegangseis geschrapt. Bewijs en bronhashes:
+`../bronnen/main-0b95-integratie/hoofdactie-manifest.json`.

@@ -102,7 +102,7 @@
     const rij = maak('div', 'kanalen');
     for (const k of kanalen) {
       const aan = s.kanalen.includes(k.id);
-      const b = maak('button', 'kanaal');
+      const b = maak('button', 'kanaal ds-knop--mobiel-breed');
       b.type = 'button';
       b.disabled = bezig;
       b.setAttribute('data-ds-actie', k.naam + ' voor ' + s.naam + (aan ? ' uitzetten' : ' aanzetten'));
@@ -133,7 +133,7 @@
        het moment dat hij wel nodig is. */
     const af = $('#afmeld'); af.textContent = '';
     const aantalAan = (stand.soorten || []).filter(s => s.aan).length;
-    const knop = maak('button', 'knop rood');
+    const knop = maak('button', 'knop rood ds-knop--mobiel-breed');
     knop.type = 'button';
     knop.id = 'allePostUit';
     knop.setAttribute('data-hoofdactie', '');

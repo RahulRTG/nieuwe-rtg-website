@@ -44,7 +44,7 @@
       '<label class="stil lbl" for="mtFover">Over je werk</label>' +
       '<textarea id="mtFover" rows="3" maxlength="600" placeholder="Wat doe je, en waar ben je goed in?">' + esc(p.over) + '</textarea>' +
       '<label class="stil lbl" for="mtFplaats">Plaats</label><input id="mtFplaats" maxlength="60" value="' + esc(p.plaats) + '">' +
-      '<div class="mt-knoppen"><button class="knop hoofd" id="mtBkaart" type="button">Bewaren</button>' +
+      '<div class="mt-knoppen"><button class="knop hoofd ds-knop--mobiel-breed" id="mtBkaart" type="button">Bewaren</button>' +
       '<button class="knop" id="mtBopen" type="button" aria-pressed="' + (p.open ? 'true' : 'false') + '">' +
       (p.open ? 'Je staat open voor werk' : 'Zet "open voor werk" aan') + '</button></div></div>' +
       '<div class="kaart"><h2>Je werk</h2>' +
@@ -90,7 +90,7 @@
       '<label class="stil lbl" for="mtNzaak">Zaak-code</label><input id="mtNzaak" maxlength="24" placeholder="Bijvoorbeeld KIKUNOI">' +
       '<label class="stil lbl" for="mtNwaarvoor">Waarvoor (voor jezelf)</label>' +
       '<input id="mtNwaarvoor" maxlength="120" placeholder="Sollicitatie sommelier">' +
-      '<div class="mt-knoppen"><button class="knop hoofd" id="mtBvrij" type="button">Naam vrijgeven</button></div></div>' +
+      '<div class="mt-knoppen"><button class="knop hoofd ds-knop--mobiel-breed" id="mtBvrij" type="button">Naam vrijgeven</button></div></div>' +
       '<div class="kaart"><h2>Wie mag je naam zien</h2>' +
       (t.length ? t.map(function (x) {
         return '<div class="rij"><div class="mt-tx"><b>' + esc(x.zaak) + '</b>' +

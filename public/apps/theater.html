@@ -34,8 +34,8 @@
 </header>
 <main id="inhoud" tabindex="-1">
   <section id="vPoort" class="weg">
-    <div class="kaart"><p class="stil" id="poortReden">Het Theater hoort bij uw lidmaatschap; log eerst in via de app.</p>
-      <div class="rij"><a class="knop vol hoofd" href="/apps/app.html" data-hoofdactie>Naar de app</a></div>
+    <div class="kaart ds-status"><p class="stil" id="poortReden">Het Theater hoort bij uw lidmaatschap; log eerst in via de app.</p>
+      <div class="rij"><a class="knop vol hoofd ds-knop--mobiel-breed" href="/apps/app.html" data-hoofdactie>Naar de app</a></div>
     </div>
   </section>
 
@@ -372,7 +372,7 @@
         '<button type="button" class="knop ds-mediazaal-voorbereiden" data-ds-actie="Kanaal voorbereiden" data-burgerrecht-doel="kNaam">Kanaal voorbereiden</button><label for="kNaam">Naam van het kanaal</label><input id="kNaam" maxlength="40">' +
         '<label for="kGenre">Genre</label><select id="kGenre"></select>' +
         '<label for="kBio">Waar gaat het over?</label><input id="kBio" maxlength="300">' +
-        '<div class="rij"><button class="knop vol hoofd" id="kStart" type="button" data-hoofdactie>Kanaal aanmelden</button></div>';
+        '<div class="rij"><button class="knop vol hoofd ds-knop--mobiel-breed" id="kStart" type="button" data-hoofdactie>Kanaal aanmelden</button></div>';
       for (const g of (zaal.genres || [])) { const o = document.createElement('option'); o.value = g; o.textContent = g; kaart.querySelector('#kGenre').appendChild(o); }
       kaart.querySelector('#kStart').addEventListener('click', async () => {
         const r = await api('/api/theater/kanaal/aanmeld', { naam: $('#kNaam').value, genre: $('#kGenre').value, bio: $('#kBio').value });

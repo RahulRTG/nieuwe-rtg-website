@@ -11,12 +11,20 @@ test.before(async () => {
   browser = await pw.chromium.launch(browserOpties(pw));
 });
 test.after(async () => { if (browser) await browser.close(); if (srv) await stop(srv.child); });
-async function open(route, aangemeld=false) {
+async function open(route, aangemeld=false, mobiel) {
   const page = await browser.newPage({ viewport:{ width:390, height:844 }, reducedMotion:'reduce', serviceWorkers:'block' });
   await page.addInitScript(() => { localStorage.setItem('rtg_lang','nl'); localStorage.setItem('rtg_cookieinfo_v1','1'); });
   page.setDefaultTimeout(10000);
   if(aangemeld)await page.addInitScript(t=>localStorage.setItem('rtg_member_token',t),token);
-  await page.goto(srv.base+route); await page.evaluate(() => document.fonts.ready);
+  if (mobiel) {
+    await page.context().addCookies([{name:'rtg_hand',value:mobiel.hand,url:srv.base}]);
+    await page.addInitScript(z=>localStorage.setItem('rtf_sessie',JSON.stringify(z)),mobiel.rtf);
+    const cdp=await page.context().newCDPSession(page);
+    await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:59,bottom:34,left:0,right:0}});
+  }
+  await page.goto(srv.base+route);
+  if(route==='/apps/geld-command.html')await page.waitForURL(srv.base+'/apps/geld.html');
+  await page.evaluate(() => document.fonts.ready);
   return page;
 }
 async function leesbaar(page, selector) {
@@ -103,3 +111,28 @@ for (const route of ['/apps/bestellen.html','/apps/veilig.html#vitaal'])
       assert.equal(await a.evaluate(e=>document.getElementById(e.hash.slice(1))===document.activeElement),true);
     }finally{await p.close();}
   });
+
+/* De bestaande meter kiest de aangewezen hoofdactie; daarna bewijst de echte
+   browser dat haar midden bereikbaar is. Beide handen en een veilige toestelrand. */
+test('hoofdacties blijven bereikbaar voor beide handen',async t=>{
+  const r=await fetch(srv.base+'/api/foundation/gezin/maak',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({gezinsnaam:'Duimproef',naam:'Papa',pin:'1234',bevoegdGezin:true,privacyAkkoord:true})});
+  assert.equal(r.status,200);const gezin=await r.json();assert.ok(gezin.token);
+  const rtf={code:gezin.code,token:gezin.token,profiel:{naam:'Papa',beheerder:true}};
+  const meter=require('../scripts/mobielkeuring');
+  const routes=["/apps/clips.html","/apps/foundation/club.html","/apps/foundation/dromen.html","/apps/foundation/klas.html","/apps/foundation/mijnbanden.html","/apps/foundation/os-portaal.html","/apps/gedachten.html","/apps/lesmaker.html","/apps/metier.html","/apps/mijn-post.html","/apps/rtgid.html","/apps/codewoord.html","/apps/foundation/ochtend.html","/apps/foundation/overhoren.html","/apps/galerij.html","/apps/geld-command.html","/apps/gemeentepda.html","/apps/labpas.html","/apps/thuisrust.html","/apps/wallet.html","/apps/zaal.html","/apps/foundation/klusjes.html","/apps/foundation/os-donateur.html","/apps/foundation/os-vrijwilliger.html","/apps/rtgschool.html","/apps/sitemaker.html","/apps/theater.html","/apps/foundation/kwesties.html","/apps/foundation/os-deelnemer.html","/apps/foundation/projecten.html","/apps/foundation/verjaardagen.html","/apps/geld.html","/apps/scanner.html"];
+  for(const route of routes)for(const hand of ['rechts','links'])await t.test(route+' '+hand,async()=>{
+    const p=await open(route,true,{hand,rtf});
+    try {
+      await p.waitForFunction(()=>document.body.dataset.dsReady==='true'&&
+        [...document.querySelectorAll('[data-hoofdactie],[data-rtg-edge-primary],button.hoofd,a.hoofd,[role=button].hoofd')].some(e=>e.getClientRects().length&&!e.closest('[hidden]')));
+      const m=await p.evaluate(meter.mobielInPagina,{hand,maat:meter.MAAT,onder:meter.ONDER,smal:meter.SMAL,kwart:meter.ANKERKWART});
+      assert.ok(m.hoofd,route+': een echte hoofdactie');
+      assert.deepEqual(m.gebreken,[],JSON.stringify({route,hand,hoofd:m.hoofd}));
+      assert.ok(m.inhoud<=m.venster+2,route+': geen horizontale overloop');
+      const knop=p.locator('[data-hoofdactie],[data-rtg-edge-primary],button.hoofd,a.hoofd,[role=button].hoofd').and(p.locator(m.hoofd.merk)).first();
+      await knop.scrollIntoViewIfNeeded();
+      assert.equal(await knop.evaluate(e=>{const b=e.getBoundingClientRect();return e.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));}),true,route+': aanraakbaar zonder bedekkende laag');
+    }finally{await p.close();}
+  });
+});

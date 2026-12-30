@@ -45,6 +45,6 @@
   [dir="rtl"] .ds-knop__pijl { transform: scaleX(-1); }
   /* Een volle hoofdactie is op een telefoon voor beide handen bereikbaar. */
   @media (max-width: 600px) {
-    .ds-knop--mobiel-breed { inline-size: 100%; }
+    .ds-knop--mobiel-breed { inline-size: 100%; flex: 1 0 100%; }
   }
 }

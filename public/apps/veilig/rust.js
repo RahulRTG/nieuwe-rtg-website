@@ -42,7 +42,7 @@
       '</div>' +
       '<label class="stil lbl" for="notitie">Wilt u er iets bij zetten? (alleen voor uzelf)</label>' +
       '<input id="notitie" maxlength="120" placeholder="Bijv. eten met de kinderen">' +
-      '<button class="knop hoofd groot ds-veiligruimte" id="aan">Zet aan</button>';
+      '<button class="knop hoofd groot ds-veiligruimte ds-knop--mobiel-breed" id="aan">Zet aan</button>';
 
     $('#rust').querySelectorAll('[data-id]').forEach(function (b) {
       b.addEventListener('click', function () {

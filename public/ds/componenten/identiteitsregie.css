@@ -111,4 +111,7 @@
 .ds-idregie .knop.vol,.ds-toegangsregie .knop.vol { background:var(--ds-accent);color:var(--ds-accent-inkt);border-color:var(--ds-accent); }
 .ds-toegangsregie .weergave button { border:0;border-block-end:1px solid var(--ds-lijnkleur); }
 .ds-toegangsregie .weergave button[aria-pressed="true"] { border-block-end-color:var(--ds-detail-goud); }
+@media (max-width:600px) {
+  .ds-idregie .rij > .ds-knop--mobiel-breed { flex:1 0 100%; }
+}
 }

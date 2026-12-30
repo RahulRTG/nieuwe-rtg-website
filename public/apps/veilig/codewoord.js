@@ -26,7 +26,7 @@
         'huishouden dat u zonder nadenken typt en dat niemand vreemd vindt.</p>' +
         '<p class="stil ds-veiligruimte">Hoofdletters, accenten en leestekens maken niet uit. ' +
         'Uw zin mag midden in een gewoon bericht staan.</p>' +
-        '<button class="knop hoofd groot ds-veiligruimte" id="zet" data-hoofdactie data-contextactie>Instellen</button>';
+        '<button class="knop hoofd groot ds-veiligruimte ds-knop--mobiel-breed" id="zet" data-hoofdactie data-contextactie>Instellen</button>';
       $('#zet').addEventListener('click', async function () {
         var zin = $('#zin').value.trim();
         try {

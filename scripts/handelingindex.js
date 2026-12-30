@@ -113,4 +113,7 @@ if (process.argv.includes('--rapport')) {
   const s = contract.schuld(JSON.parse(nieuw));
   console.log(s.zonderVasteNaam + ' van ' + s.totaal + ' handelingen hangen nog aan hun tekst; ' + s.overlap.length + ' mogelijke overlappingen:');
   s.overlap.forEach((o) => console.log('- ' + o.handeling + ': ' + o.schermen.join(', ')));
+  const k = require('./lib/schermkopie'), paren = k.kopieparen(k.schermen());
+  console.log(paren.length + ' schermparen met gekopieerde eigen code:');
+  paren.forEach((p) => console.log('- ' + p.paar + ': ' + p.tekens + ' tekens'));
 }

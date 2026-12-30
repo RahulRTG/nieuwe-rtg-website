@@ -56,19 +56,24 @@
     <div class="sec">Toegang voor de stadspartner</div>
     <p class="noot s-1s5fts2">Per stad kan een partner een zetel krijgen: een foundation, club of instelling. Met uw raadcode zit u aan tafel in het gezamenlijke foundation-kantoor en beslist u samen met RTG-personeel over de lab-uitslagen van het onderzoek.</p>
     <div class="rij"><input class="veld" id="code" placeholder="RAAD-XXXXXX" autocomplete="off"><button class="knop hoofd" id="open" data-hoofdactie>Naar de raadstafel</button></div>
+    <div id="accountDeur"></div>
     <div class="fout" id="fout" hidden></div>
   </div>
   <div id="raad" hidden></div>
 </main>
 <!-- uitvoer.js zonder defer en voor het eigen script: dat roept RTGUitvoer.bron aan -->
 <script src="/shared/uitvoer.js"></script>
+<script src="/shared/accountdeur.js"></script>
+<script src="raadstafel.js" data-handelingen></script>
 <script>
 const $ = s => document.querySelector(s);
 const esc = t => String(t==null?'':t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let CODE = null; try { CODE = localStorage.getItem('rtf_raadcode'); } catch (e) {}
-const api = (pad, body) => fetch('/api/rtf/partner/' + pad, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify(Object.assign({ code: CODE }, body || {})) })
-  .then(async r => { const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || 'Er ging iets mis.'); return d; });
+/* Een account en de raadcode (eigenaarsbesluit 19 oktober 2026), zoals bij het clubportaal. */
+const metAccount = () => RTGAccountDeur.eis($('#accountDeur'), { waarom: 'De raadstafel opent u met een RTG-account; een gratis account is genoeg. Uw raadcode koppelt dat account aan uw stad.' });
+const api = (pad, body) => metAccount().then(() => fetch('/api/rtf/partner/' + pad, { method: 'POST', headers: RTGAccountDeur.kop({ 'Content-Type': 'application/json' }),
+  body: JSON.stringify(Object.assign({ code: CODE }, body || {})) }))
+  .then(async r => { const d = await r.json().catch(() => ({})); if (r.status === 401) RTGAccountDeur.vergeet(); if (!r.ok) throw new Error(d.error || 'Er ging iets mis.'); return d; });
 let RAAD = null;
 /* Meenemen (shared/uitvoer.js): het besluitenregister van deze raadstafel,
    met dezelfde velden als de kaartjes -- titel, voorstel, wie het indiende,
@@ -93,15 +98,7 @@ async function laad(){
     (u.bevindingen || []).map(bv => '<div class="kpi">· ' + esc(bv.titel || bv.tekst || '') + (bv.titel && bv.tekst ? ' -- ' + esc(bv.tekst) : '') + '</div>').join('') +
     '<div class="h-mt30"><button class="knop stil" data-voorstel="' + esc(u.id) + '">Voorstel doen</button></div></div>').join('')
     || '<div class="leeg">Er liggen nog geen uitslagen op de raadstafel.</div>';
-  const besluiten = (d.besluiten || []).map(b => {
-    const stemmen = b.stemmen.map(s => (s.voor ? '✓ ' : '✕ ') + esc(s.wie) + ' (' + s.kant + ')').join(' · ') || 'nog geen stemmen';
-    const knoppen = b.status === 'open'
-      ? '<div class="rij h-mt30"><button class="knop stil" data-stem="' + esc(b.id) + '" data-voor="1">Voor</button><button class="knop stil" data-stem="' + esc(b.id) + '" data-voor="0">Tegen</button><button class="knop stil" data-sluit="' + esc(b.id) + '">Sluit besluit</button></div>'
-      : '';
-    return '<div class="item"><b>' + esc(b.titel) + '</b> -- ' + esc(b.voorstel) +
-      '<div class="kpi">door ' + esc(b.door) + ' · status: <b>' + esc(b.status) + '</b>' + (b.uitslag ? ' (' + esc(b.uitslag) + ')' : '') + '</div>' +
-      '<div class="kpi">' + stemmen + '</div>' + knoppen + '</div>';
-  }).join('') || '<div class="leeg">Nog geen besluiten.</div>';
+  const besluiten = RTGRaadstafel.besluiten(d.besluiten, esc, { rij: 'item' });
   $('#raad').hidden = false;
   $('#raad').innerHTML =
     '<div class="kaart"><div class="sec">Aan tafel</div><b>' + esc(d.partner.naam) + '</b> · ' + esc(d.partner.soort) + ' · stadspartner van ' + esc(d.partner.stad) +
@@ -110,16 +107,7 @@ async function laad(){
     '<div class="kaart"><div class="sec">Besluiten</div>' + besluiten + '</div>' +
     // rtgdeel-vast: uitloggen hoort bij geen enkel deel en blijft altijd staan
     '<div class="kaart rij rtgdeel-vast"><button class="knop stil" id="weg">Uitloggen</button><span class="noot">De raadcode blijft alleen op dit toestel bewaard.</span></div>';
-  document.querySelectorAll('[data-voorstel]').forEach(b => b.addEventListener('click', async () => {
-    const v = prompt('Wat stelt u namens ' + d.partner.stad + ' voor met deze uitslag?'); if (!v) return;
-    try { await api('besluit-start', { projectId: b.dataset.voorstel, voorstel: v }); laad(); } catch (e) { alert(e.message); }
-  }));
-  document.querySelectorAll('[data-stem]').forEach(b => b.addEventListener('click', async () => {
-    try { await api('stem', { besluitId: b.dataset.stem, voor: b.dataset.voor === '1' }); laad(); } catch (e) { alert(e.message); }
-  }));
-  document.querySelectorAll('[data-sluit]').forEach(b => b.addEventListener('click', async () => {
-    try { await api('besluit-sluit', { besluitId: b.dataset.sluit }); laad(); } catch (e) { alert(e.message); }
-  }));
+  RTGRaadstafel.bind({ api: api, vraag: 'Wat stelt u namens ' + d.partner.stad + ' voor met deze uitslag?', opnieuw: laad });
   document.querySelectorAll('#weg').forEach(b => b.addEventListener('click', () => {
     try { localStorage.removeItem('rtf_raadcode'); } catch (e) {}
     location.reload();

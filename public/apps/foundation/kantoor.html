@@ -142,6 +142,7 @@
 <!-- uitvoer.js zonder defer en voor het eigen script: dat roept RTGUitvoer.bron aan -->
 <script src="/shared/uitvoer.js"></script>
 <script src="/shared/deur.js"></script>
+<script src="raadstafel.js" data-handelingen></script>
 <script>
 const $ = s => document.querySelector(s);
 const esc = t => String(t==null?'':t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -236,13 +237,7 @@ async function raadLaad(){
   let d; try { d = await api('stadsraad'); } catch (e) { $('#raadIn').innerHTML = '<div class="leeg">' + esc(e.message) + '</div>'; return; }
   const partners = (d.partners || []).map(p => '<div class="taak' + (p.actief ? '' : ' af') + '"><span><b>' + esc(p.stad) + '</b> -- ' + esc(p.naam) + ' (' + esc(p.soort) + ')' + (p.actief ? ' · raadcode <b>' + esc(p.code) + '</b>' : ' · gestopt') + '</span>' + (p.actief ? '<button class="knop stil s-1l8fum3" data-stop="' + esc(p.id) + '">Stop</button>' : '') + '</div>').join('') || '<div class="leeg">Nog geen stadspartners. Elke stad krijgt er precies een.</div>';
   const uitslagen = (d.uitslagen || []).map(u => '<div class="taak"><span><b>' + esc(u.titel) + '</b> · ' + esc(u.fase) + ' · ' + u.bevindingen.length + ' bevinding(en)</span><button class="knop stil s-1l8fum3" data-voorstel="' + esc(u.id) + '">Voorstel</button></div>').join('') || '<div class="leeg">Nog geen uitslagen op de raadstafel (rtf- en samen-onderzoek met bevindingen).</div>';
-  const besluiten = (d.besluiten || []).map(b => {
-    const stemmen = b.stemmen.map(s => (s.voor ? '✓ ' : '✕ ') + esc(s.wie) + ' (' + s.kant + ')').join(' · ') || 'nog geen stemmen';
-    const knoppen = b.status === 'open'
-      ? '<div class="rij h-mt30"><button class="knop stil s-1igs0oj" data-stem="' + esc(b.id) + '" data-voor="1">Voor</button><button class="knop stil s-1igs0oj" data-stem="' + esc(b.id) + '" data-voor="0">Tegen</button><button class="knop stil s-1igs0oj" data-sluit="' + esc(b.id) + '">Sluit besluit</button></div>'
-      : '';
-    return '<div class="s-1ns85dd"><b>' + esc(b.titel) + '</b> -- ' + esc(b.voorstel) + '<div class="kpi">door ' + esc(b.door) + ' · status: <b>' + esc(b.status) + '</b>' + (b.uitslag ? ' (' + esc(b.uitslag) + ')' : '') + '</div><div class="kpi">' + stemmen + '</div>' + knoppen + '</div>';
-  }).join('') || '<div class="leeg">Nog geen besluiten.</div>';
+  const besluiten = RTGRaadstafel.besluiten(d.besluiten, esc, { rij: 's-1ns85dd', knop: 's-1igs0oj' });
   $('#raadIn').innerHTML =
     '<div class="sec h-mt40">Stadspartners (een per stad)</div>' + partners +
     '<div class="rij s-1pdzuuw"><input class="veld" id="pStad" placeholder="Stad"><input class="veld" id="pNaam" placeholder="Naam van de foundation of club"><select class="veld s-12babhf" id="pSoort"><option value="foundation">foundation</option><option value="club">club</option><option value="instelling">instelling</option></select><button class="knop" id="pMaak">Partner toevoegen</button></div>' +
@@ -253,16 +248,7 @@ async function raadLaad(){
     catch (e) { alert(e.message); }
   });
   document.querySelectorAll('[data-stop]').forEach(b => b.addEventListener('click', async () => { try { await api('stadsraad/partner-stop', { id: b.dataset.stop }); } catch (e) { alert(e.message); } raadLaad(); }));
-  document.querySelectorAll('[data-voorstel]').forEach(b => b.addEventListener('click', async () => {
-    const v = prompt('Wat stelt het kantoor voor met deze uitslag?'); if (!v) return;
-    try { await api('stadsraad/besluit-start', { projectId: b.dataset.voorstel, voorstel: v }); raadLaad(); } catch (e) { alert(e.message); }
-  }));
-  document.querySelectorAll('[data-stem]').forEach(b => b.addEventListener('click', async () => {
-    try { await api('stadsraad/stem', { besluitId: b.dataset.stem, naam: 'Kantoor', voor: b.dataset.voor === '1' }); raadLaad(); } catch (e) { alert(e.message); }
-  }));
-  document.querySelectorAll('[data-sluit]').forEach(b => b.addEventListener('click', async () => {
-    try { await api('stadsraad/besluit-sluit', { besluitId: b.dataset.sluit }); raadLaad(); } catch (e) { alert(e.message); }
-  }));
+  RTGRaadstafel.bind({ api: (pad, body) => api('stadsraad/' + pad, body), vraag: 'Wat stelt het kantoor voor met deze uitslag?', opnieuw: raadLaad });
 }
 $('#terug').addEventListener('click', () => { $('#kamer').hidden = true; $('#grid').hidden = false; laad(); });
 $('#tMaak').addEventListener('click', async () => {

@@ -1366,7 +1366,7 @@ drukt nooit op de knop.
 | Oude koppelingen blijven werken | `verzoen()`: een naam die verdwijnt krijgt een verwijzing, of een mens zegt dat hij vervallen is; `versie` staat in het register |
 | Dezelfde beveiliging voor elke ingang | geen enkele ingang voert uit; een test houdt een ingang tegen die niet langs `handeling` gaat. `voor` (kantoor, zaak) bepaalt alleen wat we tonen |
 | Overlap zichtbaar | `--rapport` noemt elk etiket dat binnen een wereld op meer schermen staat; samenvoegen beslist een mens |
-| CURE | de meters `handelingZonderVasteNaam` en `handelingOverlap` in `NORM.json` mogen alleen dalen |
+| CURE | de meters `handelingZonderVasteNaam` `handelingOverlap` en `schermKopieparen` (dezelfde eigen code in twee schermen) in `NORM.json` mogen alleen dalen |
 
 `later` merkt een knop die pas bestaat na een keuze ("Ik kom" bij een uitnodiging). Die
 is vindbaar, maar een widget stelt hem niet voor.

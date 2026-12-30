@@ -319,6 +319,9 @@ test('7. van de schoolbibliotheek naar de les: lezen, bewaren en oefenen',
       await page.click('#sbGrid a[href^="leerpaspoort.html?doel="] >> nth=0');
       await wachtOpZichtbaar(page, '#lesKaart');
       await wachtOpTekst(page, naam, { in: '#lesInhoud' });
+      /* De les staat er eerder dan het wereldkader, en dat verhuist de pagina nog
+         een keer. Klikte de toets daar middenin, dan miste hij de knop. */
+      await page.waitForSelector('body[data-rtg-desktop-state="ready"]');
       await wachtOpVloeiend(page);
       await klikEnWacht(page, '#lesOefen', '/leerling/oefen');
       await wachtOpZichtbaar(page, '#oefenKaart');

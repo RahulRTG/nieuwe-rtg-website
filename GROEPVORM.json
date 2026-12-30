@@ -1,16 +1,18 @@
 {
   "stempel": {
-    "op": "2026-12-29T22:48:22.394Z",
-    "commit": "93828b8dd",
+    "op": "2026-12-30T00:00:34.307Z",
+    "commit": "d40851ca6",
     "boomVuil": false,
-    "boomAnders": 8,
+    "boomAnders": 20,
     "instrument": "scripts/groepvorm.js",
     "node": "v24.24.0",
     "invoer": {
       "meting": "invoerspoor",
       "versie": 1,
       "boomVuil": false,
-      "ongecommitteInvoer": [],
+      "ongecommitteInvoer": [
+        "OBJECTMODEL.json"
+      ],
       "bestanden": [
         "OBJECTMODEL.json",
         "scripts/ast/lexer.js",
@@ -428,6 +430,7 @@
         "server/kern/bank/entiteit.js",
         "server/kern/bank/grootboek.js",
         "server/kern/bank/hart.js",
+        "server/kern/bank/hoofdboek.js",
         "server/kern/bank/huis.js",
         "server/kern/bank/incasso.js",
         "server/kern/bank/index.js",
@@ -445,11 +448,15 @@
         "server/kern/bank/walletbrug.js",
         "server/kern/bank/zakelijk.js",
         "server/kern/bankingos/afrekening.js",
+        "server/kern/bankingos/bankbestand-vorm.js",
+        "server/kern/bankingos/bankbestand.js",
         "server/kern/bankingos/besluiten.js",
+        "server/kern/bankingos/camt053.js",
         "server/kern/bankingos/invoer.js",
         "server/kern/bankingos/lijstafstemming.js",
         "server/kern/bankingos/maandafstemming.js",
         "server/kern/bankingos/metingen.js",
+        "server/kern/bankingos/mt940.js",
         "server/kern/bankingos/rekenen.js",
         "server/kern/bankingos/uitvoer.js",
         "server/kern/bankingos/voorwaarden.js",
@@ -755,6 +762,7 @@
         "server/kern/comm/bericht.js",
         "server/kern/comm/bronnen.js",
         "server/kern/comm/collega.js",
+        "server/kern/comm/context.js",
         "server/kern/comm/deelnemer.js",
         "server/kern/comm/dm.js",
         "server/kern/comm/gast-lijn.js",
@@ -1235,6 +1243,7 @@
         "server/kern/fiscaal/landen.js",
         "server/kern/fiscaal/maandomzet.js",
         "server/kern/fiscaal/meegeleverd/index.js",
+        "server/kern/fiscaal/omzetposten.js",
         "server/kern/fiscaal/preflight.js",
         "server/kern/fiscaal/rapporten.js",
         "server/kern/fiscaal/regel-btw.js",
@@ -1591,7 +1600,7 @@
         "server/kern/kantoorwereld.js",
         "server/kern/kantoorwissen.js",
         "server/kern/kappen.js",
-        "server/kern/kasbonnen.js",
+        "server/kern/kassa/bonlade.js",
         "server/kern/kassa/bonregels.js",
         "server/kern/kassa/herhaling.js",
         "server/kern/ketenchat.js",
@@ -2419,6 +2428,7 @@
         "server/kern/onboarding/vergeten.js",
         "server/kern/ondernemerpoort.js",
         "server/kern/onderneming/aanvraag.js",
+        "server/kern/onderneming/antwoord.js",
         "server/kern/onderneming/beeld.js",
         "server/kern/onderneming/belasting.js",
         "server/kern/onderneming/bestuur-handelingen.js",
@@ -2455,6 +2465,7 @@
         "server/kern/onderneming/oprichting.js",
         "server/kern/onderneming/oprichtingsvoorwaarden.js",
         "server/kern/onderneming/ouderdom.js",
+        "server/kern/onderneming/personeelsbudget.js",
         "server/kern/onderneming/pijplijn-opvolging.js",
         "server/kern/onderneming/pijplijn.js",
         "server/kern/onderneming/plan.js",
@@ -3366,6 +3377,7 @@
         "server/kern/stuur/luspakket.js",
         "server/kern/stuur/lusregels.js",
         "server/kern/stuur/lusstap-herkomst.js",
+        "server/kern/stuur/lusstap-kaart.js",
         "server/kern/stuur/lusstap-plan.js",
         "server/kern/stuur/lusstap.js",
         "server/kern/stuur/mandaat.js",
@@ -3701,6 +3713,7 @@
         "server/kern/wereld/feed.js",
         "server/kern/wereld/inzicht.js",
         "server/kern/wereld/koppel.js",
+        "server/kern/wereld/levenscontext.js",
         "server/kern/wereld/lijsten.js",
         "server/kern/wereld/netwerk.js",
         "server/kern/wereld/opslag.js",
@@ -5039,7 +5052,7 @@
       }
     ],
     "vormen": 202,
-    "velden": 373,
+    "velden": 374,
     "perModel": {
       "genootschap": {
         "velden": 28,
@@ -5052,7 +5065,7 @@
         ]
       },
       "gesprekken": {
-        "velden": 34,
+        "velden": 35,
         "modules": [
           "server/kern/comm/bericht.js",
           "server/kern/comm/bronnen.js",
@@ -5212,7 +5225,7 @@
     },
     "inAlleModellen": [],
     "inMinstensHelft": [],
-    "inEenModelPct": 89.5,
+    "inEenModelPct": 89.6,
     "breedGedeeld": [
       {
         "veld": "af",

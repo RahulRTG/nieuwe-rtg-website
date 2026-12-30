@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4130 bestanden en 28263 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4144 bestanden en 28355 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 4130 |
-| losse beweringen (`test(...)`) | 28263 |
-| bestanden zonder kop (dus zonder opgeschreven bewering) | 942 |
-| **gezakt** op een mutatie (bewezen gevoelig) | 3767 |
+| toetsbestanden | 4144 |
+| losse beweringen (`test(...)`) | 28355 |
+| bestanden zonder kop (dus zonder opgeschreven bewering) | 946 |
+| **gezakt** op een mutatie (bewezen gevoelig) | 3774 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 231 |
-| alleen in de kop *genoemd*, nog niet gemeten | 5 |
-| niets van beide | 127 |
+| alleen in de kop *genoemd*, nog niet gemeten | 8 |
+| niets van beide | 131 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3529 bestanden, 27086 beweringen.
+3539 bestanden, 27172 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -298,6 +298,7 @@ toets omvalt.
 | `bankdeuren.test.js` | 7 | gezakt op `liegpoort /api/` | ACHTER WELKE DEUR STAAT RTG BANK? De keuring telde 649 endpoints zonder toets. |
 | `bankduurzaam.test.js` | 2 | gezakt op `liegpoort /api/` | DE BANK BEVESTIGT GEEN REKENING DIE DE OPSLAG NIET HEEFT. WAAROM DEZE TOETS BESTAAT. |
 | `bankhart.test.js` | 8 | gezakt op `liegpoort /api/` | Het financiele hart: de Regelwacht (belastingen en regels automatisch bij, streng gevalideerd, in place op de gedeelde landtabel), het verenigde hart-afschrift (RTG Bank + RTG Pay + de derde-partij-kaartnaad met een... |
+| `bankingos-bestand.test.js` | 11 | gezakt op `voorwaarde-omkeren#0` | BankingOS leest het bestand van de bank zelf (server/kern/bankingos/bankbestand.js). |
 | `bankingos-http.test.js` | 8 | gezakt op `liegpoort /api/` | BankingOS over HTTP: de hele keten van twee lijsten tot factuur en creditnota, met een tweede instelling ernaast die er niets van mag zien (BANKINGOS.md). Alles synthetisch. |
 | `bankingos.test.js` | 14 | gezakt op `voorwaarde-omkeren#0` | BankingOS, het rekenwerk en de regels (BANKINGOS.md). De drie rekenvoorbeelden uit de opdracht van de eigenaar staan er letterlijk in, met 15% als voorbeeldpercentage. |
 | `banknood-idem.test.js` | 4 | gezakt op `!==->===#0` | DEZELFDE MISLUKTE CLEARING TWEE KEER MELDEN MAG DE BANK NIET IN NOOD ZETTEN. `bankClearingMislukt()` is een teller, en bij NOOD_DREMPEL trekt hij automatisch de noodstop: de clearing valt dan terug op de kaart-rails. |
@@ -622,9 +623,11 @@ toets omvalt.
 | `comm-deelnemer.test.js` | 10 | gezakt op `===->!==#0` | Wat een deelnemer met een gesprek doet nadat het bericht er staat (server/kern/comm/deelnemer.js). DIT WAS EEN GAT, en het viel pas op toen de kern werd opgeknipt. |
 | `comm-dm.test.js` | 10 | gezakt op `===->!==#0` | De verhuizing van de priveberichten naar de communicatiekern (server/kern/comm/dm.js). WAAROM DIT EEN EIGEN TOETS HEEFT. |
 | `comm-gast.test.js` | 12 | gezakt op `===->!==#0` | De verhuizing van het gastcontact naar de communicatiekern (server/kern/comm/gast.js). DE DERDE VOORRAAD, en de eerste waarin een LID en een ZAAK in hetzelfde gesprek zitten. |
-| `comm-groep-zicht.test.js` | 2 | gezakt op `liegpoort /api/` | BLOKKEREN IN EEN GROEP, EN LEZEN IN JE EIGEN TAAL (communicatie-app). Besluit van de eigenaar, 22 december 2026: - in een groep VERBERGT een blokkade en weigert ze niet: wie jij blokkeert lees je niet meer (en hij... |
+| `comm-groep-zicht.test.js` | 6 | gezakt op `liegpoort /api/` | BLOKKEREN IN EEN GROEP, EN LEZEN IN JE EIGEN TAAL (communicatie-app). Besluit van de eigenaar, 22 december 2026: - in een groep VERBERGT een blokkade en weigert ze niet: wie jij blokkeert lees je niet meer (en hij... |
 | `comm-herhaalsleutel.test.js` | 3 | gezakt op `expliciete bronmutatie` | EEN BERICHT MET EEN HERHAALSLEUTEL STAAT ER EEN KEER (19 oktober 2026). De voltooiproef van Berichten (scripts/lib/voltooi/berichten.js) zag een dubbele tik en een nieuwe poging na een afgebroken verbinding TWEE... |
 | `comm-ledenpoort.test.js` | 3 | gezakt op `liegpoort /api/` | DE LEDENPOORT VAN DE COMMUNICATIE-APP (server/kern/comm/ledenpoort.js). De vriendenchat en het bellen weigeren een geblokkeerde en houden de 9+-tekstpoort aan. |
+| `comm-leesgrens.test.js` | 3 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `comm-levenscontext.test.js` | 7 | genoemd | Levenscontext begrenst de bestaande Comm-bron zonder rechten te verlenen. Bewaakt historie, idempotentie, selectie en bedrijfsactoren. |
 | `comm-stand-routes.test.js` | 2 | gezakt op `liegpoort /api/` | HET COMMUNICATIEPLATFORM: ZOEKEN EN HET CONCEPT -- /api/comm/zoek en /api/comm/concept. De andere comm-deuren lopen via de schermsuite (comm.e2e.js); deze twee riep geen Node-toets aan. |
 | `comm-vergeten.test.js` | 9 | gezakt op `===->!==#0` | Het wisrecht op de gesprekken van de communicatiekern (server/kern/vergeten/gesprekken.js). WAAROM DEZE TOETS ER IS, en waarom hij er niet was. |
 | `comm-werk.test.js` | 8 | gezakt op `===->!==#0` | De verhuizing van de sollicitatiechat naar de communicatiekern (server/kern/comm/werk.js). DE VIERDE EN LAATSTE GROTE VOORRAAD. |
@@ -850,6 +853,7 @@ toets omvalt.
 | `effectbon.test.js` | 14 | gezakt op `true->false#0` | DE EFFECTBON EN DE NAMETING -- de observatie die altijd bestaat, en de vier uitkomsten. WAAROM DEZE SUITE BESTAAT. |
 | `effectdekking.test.js` | 6 | gezakt op `&&->||#0` | HET EFFECTMODEL EN ZIJN DERDE BRON -- de collecties die de proef zag bewegen. WAAR DIT VANDAAN KOMT. |
 | `effectmeter.test.js` | 15 | gezakt op `false->true#0` | DE EFFECTMETER: heeft dit verzoek werkelijk iets aangeraakt? De staatmeter (server/staatlog.js) kijkt naar de collecties in de database en ziet daarom een mail niet, een sms niet en een schrijfactie buiten die... |
+| `eigen-instelling.test.js` | 7 | gezakt op `voorwaarde-omkeren#0` | EEN INSTALLATIE VAN ÉÉN INSTELLING, op een echte server met een echte provider op een intern adres (server/config/eigen-instelling.js). Draai los: node --test test/eigen-instelling.test.js |
 | `eigen-website.test.js` | 8 | gezakt op `liegpoort /api/` | DE EIGEN WEBSITE VAN EEN LID -- 5 endpoints van de Website-maker. Deze vijf wees de waargenomen dekkingsmeting aan als nooit aangeroepen: site/haal, site/publiceer, site/offline, site/fotos en site/foto-weg. |
 | `eigenaar-aanmaken.test.js` | 10 | gezakt op `liegpoort /api/` | scripts/eigenaar-aanmaken.js: maakt het script het eigenaarsaccount, en gaat de kantoordeur daar werkelijk van open? DE TWEEDE HELFT IS HET PUNT. |
 | `eigenaar-postgres-bewijs.test.js` | 2 | gezakt op `===->!==#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
@@ -1229,6 +1233,7 @@ toets omvalt.
 | `hervatten.test.js` | 5 | gezakt op `voorwaarde-omkeren#0` | Hervatten na lange tijd: wie weg was, begint niet opnieuw en loopt niet vast. - vooraan staat de voorkennis van het eerstvolgende doel, niet een berg; - het nieuwe doel wacht tot die is opgehaald, en komt daarna... |
 | `historisch-account-fixture.test.js` | 8 | gezakt op `optie-uit#0` | Echte tijdelijke SQLite-opslag, accountkluis en verse workers. Dit toetst uitsluitend de historische testfixture: normale verse seed vóór accounts, behoud van bestaande bron en weigering zonder reparatie. |
 | `homekit.test.js` | 7 | gezakt op `liegpoort /api/` | De RTG Home Kit: alle elektronica op een plek, scenes met AI-hulp, en de vaste veiligheidsregel dat sloten nooit via een scene of de AI gaan. |
+| `hoofdboek.test.js` | 10 | gezakt op `voorwaarde-omkeren#0` | HET HOOFDBOEK over RTG Pay en RTG Rekening (server/kern/bank/hoofdboek.js). |
 | `hoofdzekering-weerbaar.test.js` | 3 | gezakt op `false->true#0` | DE HOOFDZEKERING -- in onderhoud komt alleen de eigenaar erbij, ook via een stroomticket. server/middleware/remmen.js (hoofdzekering) zet bij een gesprongen onder- houdszekering elke API op 503, behalve... |
 | `horeca-bar.test.js` | 8 | gezakt op `liegpoort /api/` | RTG Horeca: DE BAR -- welke drankgolf moet nu gemaakt worden? Een bar is geen keuken met andere gerechten. |
 | `horeca-bezorg-club.test.js` | 11 | gezakt op `liegpoort /api/` | RTG Horeca OS, deel 3: de eigen bezorgdienst en de club. Wat hier bewezen wordt: - een adres buiten de zone krijgt een REDEN, geen kale weigering; - de capaciteitsrem telt in keukenminuten en noemt het eerstvolgende... |
@@ -1414,7 +1419,7 @@ toets omvalt.
 | `kantoren-uitbreiding.test.js` | 5 | gezakt op `liegpoort /api/` | De kantoren-uitbreiding: vijf nieuwe kamers (Support team, Ingenieurs, Consumenten- en Partner-abonnementen, Kantine), de kantine-kaart van vandaag, en de identiteitskluis-inzage: kamers met naamInzage (en de... |
 | `kantoren.test.js` | 13 | gezakt op `liegpoort /api/` | De RTG-kantoren en de boardroom: zesentwintig afdelingskamers met echte cijfers, taken per kamer, en de boardroom die alles ziet, elke platformfunctie kan schakelen (globaal en per doelgroep, en het werkt echt: het... |
 | `kappen.test.js` | 8 | gezakt op `===->!==#0` | AFKAPPEN IS HUISHOUDEN, EN HUISHOUDEN HOORT NIET IN EEN VERZOEK. WAAROM DIT BESTAAT. |
-| `kasbonnen.test.js` | 2 | gezakt op `===->!==#0` | Een open kamerlast blijft op de kaslijst (server/kern/kasbonnen.js). |
+| `kasbonnen.test.js` | 2 | gezakt op `===->!==#0` | Een open kamerlast blijft op de kaslijst (server/kern/kassa/bonlade.js). |
 | `kascode-bon.test.js` | 17 | gezakt op `voorwaarde-omkeren#0` | EEN BETALING DIE WEET BIJ WELKE BON ZIJ HOORT (server/kern/pay/kas-bezit.js, kas-claim.js, kasinnen.js), op de wereld van test/lib/kaswereld.js. De kassa zegt erbij voor welke bon een code betaalt; daarna heeft "is... |
 | `kascode-credential.pg.test.js` | 1 | gezakt op `voorwaarde-omkeren#0` | Echte PostgreSQL-proef voor de kas- en tikcode (CODECREDENTIALS.json, deuren pay.kascode_en_vooraf en pay.tikcode, control `atomic_claim`). Twee app- instances delen alleen de database: de codes leven in de... |
 | `kascode-credential.test.js` | 8 | gezakt op `===->!==#0` | KAS- EN TIKCODE ALS CREDENTIAL (CODECREDENTIALS.json, deuren pay.kascode_en_vooraf en pay.tikcode). Per control van de kascode een toets op de wereld van test/lib/kaswereld.js; tik en vooraf staan in... |
@@ -1998,6 +2003,7 @@ toets omvalt.
 | `ondernemerpoort-presentatie.test.js` | 2 | gezakt op `===->!==#2` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `ondernemerpoort.test.js` | 6 | gezakt op `true->false#0` | Ondernemer-poort (kern/ondernemerpoort.js): een nieuwe zaak loopt eerst de basis door (Salon-pagina + rondleiding kassa en werk-apps) voordat hij online mag. Bestaande zaken zijn grandfathered (online tenzij... |
 | `ondernemerslus.test.js` | 8 | gezakt op `===->!==#0` | DE ONDERNEMERSLUS -- de ratel onder ONDERNEMERSLUS.json. Het register beantwoordt de dragende vraag van ONDERNEMEN.md: draagt de ondernemerslus EEN onderwerp, of is hij een reis langs losse deuren. |
+| `onderneming-antwoord.test.js` | 5 | gezakt op `voorwaarde-omkeren#0` | Rahul over de onderneming en het personeelsbudget: alleen gemeten cijfers, alleen op een vraag, en alleen voor wie de onderneming heeft. |
 | `onderneming-belasting.test.js` | 16 | gezakt op `===->!==#0` | Ronde: de belastingreservering. Vier beweringen, en ze gaan alle vier over het verschil tussen een HARD getal en een INDICATIE: 1. |
 | `onderneming-bestuur.test.js` | 28 | gezakt op `===->!==#0` | Ronde: het bestuur -- wie beslist, wie bezit, en wie er als UBO uit volgt. Vijf beweringen: 1. |
 | `onderneming-capaciteit.test.js` | 15 | gezakt op `===->!==#0` | Ronde: de capaciteit -- kan er nog iets bij. Vier beweringen: 1. |
@@ -2018,7 +2024,7 @@ toets omvalt.
 | `onderneming-regie.test.js` | 14 | gezakt op `===->!==#0` | Ronde: de ondernemersregie -- twee knoppen van de boardroom. Vier beweringen: 1. |
 | `onderneming-relaties.test.js` | 12 | gezakt op `===->!==#0` | Ronde: het klantenboek en de relaties -- het CRM van het Ondernemers-OS. Vier beweringen: 1. |
 | `onderneming-routes.test.js` | 3 | gezakt op `liegpoort /api/` | Ronde: de DEUREN van het Ondernemers-OS. Waarom dit naast alle andere onderneming-toetsen staat: die roepen de kern rechtstreeks aan. |
-| `onderneming-stand-nu.test.js` | 7 | gezakt op `voorwaarde-omkeren#0` | De stand van de zaak NU: omzet naast dezelfde dagen van vorige maand, en de ploeg van vandaag. Beide mogen alleen iets beweren waar een bron voor is. |
+| `onderneming-stand-nu.test.js` | 11 | gezakt op `voorwaarde-omkeren#0` | De stand van de zaak NU: omzet naast dezelfde dagen van vorige maand, en de ploeg van vandaag. Beide mogen alleen iets beweren waar een bron voor is. |
 | `onderneming-toegang.test.js` | 19 | gezakt op `===->!==#0` | Ronde: de toegang -- wie kan wat, over de twee werelden die er al zijn. Vijf beweringen: 1. |
 | `onderneming-verkenning.test.js` | 21 | gezakt op `===->!==#0` | Ronde: de pre-oprichtingsfase -- intake, kansverkenning, simulatie, stress test en het ondernemingsplan. De zwaartepunten liggen op de twee plekken waar dit soort software liegt: 1. |
 | `onderneming-voorraad.test.js` | 13 | gezakt op `===->!==#0` | Ronde: de voorraad -- wat er ligt, en wat wij niet kunnen zien. Vijf beweringen: 1. |
@@ -2936,6 +2942,7 @@ toets omvalt.
 | `stuur-concierge.test.js` | 8 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `stuur-documentclassificatie.test.js` | 2 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `stuur-gevolg.test.js` | 14 | gezakt op `!==->===#0` | DE GEVOLGVOORSPELLING (server/kern/stuur/gevolg.js, EXECUTIE.md blok 4). Een gebruiker vraagt voor het bevestigen niet "welke routes roep je aan" maar "wat verandert er dan". |
+| `stuur-kaartpagina.test.js` | 6 | gezakt op `expliciete bronmutatie` | Paginering van actuele capabilities: geen eigen register of bevoegdheid. |
 | `stuur-kaartzoeken.test.js` | 4 | gezakt op `expliciete bronmutatie` | Gericht ontdekken via de bestaande resolver en actuele kaart. Echte HTTP bewijst de verbinding met de stuurlus; model en domeinantwoord zijn fixtures. |
 | `stuur-kantoor.test.js` | 6 | gezakt op `liegpoort /api/` | HET KANTOOR AAN HET STUUR, UITSLUITEND OP TONEN (besluit C2 van de eigenaar, 25 september 2026). Het besluit: `office` wordt een AI-rol, alleen op de bestaande trede `lezen`. |
 | `stuur-knelpunt.test.js` | 6 | gezakt op `voorwaarde-omkeren#0` | RAHUL EN DE KNELPUNTMOTOR -- een doel uitspreken, en wat dat NIET opent. Besluit van de eigenaar (11 oktober 2026): Rahul is de ingang waarmee een lid zegt wat hij wil bereiken, en /api/knelpunt maakt de wegen zichtbaar. |
@@ -2951,6 +2958,7 @@ toets omvalt.
 | `stuur.test.js` | 12 | gezakt op `expliciete bronmutatie` | Het AI-stuur: Rahul voert acties uit op elk toegestaan API-pad via een interne aanroep met de eigen inlog van de gebruiker. Dezelfde rechten en dezelfde schakelkast als de app-knoppen; infrastructuur is verboden... |
 | `stuurlus-antwoordgrens.test.js` | 6 | gezakt op `expliciete bronmutatie` | Nieuwe toolantwoorden gaan volledig naar het model of stoppen de taak. Echte HTTP toetst geen vervolgaanroep; bronuitkomsten en menselijke voorstellen blijven intact. |
 | `stuurlus-grenzen.test.js` | 9 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `stuurlus-modelgrens.test.js` | 12 | gezakt op `expliciete bronmutatie` | Afgebroken modeluitvoer mag geen tool of voltooiingsclaim worden. Echte stuurlus en HTTP; providerantwoorden, sessie en domeinantwoord zijn fixtures. |
 | `stuurlus-voltooiing.test.js` | 7 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `stuurplafond.test.js` | 9 | gezakt op `===->!==#0` | HET UITVOERINGSPLAFOND (server/kern/stuur/plafond.js). Dit bestand bewaakt de regel waarop de hele omlegging van de vraagbalk rust: geen enkele bestaande vraag mag door een routewissel automatisch een side effect... |
 | `stuurrail.test.js` | 14 | gezakt op `===->!==#0` | DE INTERPRETATIERAIL -- is hij werkelijk vervangbaar, en grendelt hij dicht? Dit bestand bewaakt één belofte: de RTG-keten (resolver -> plan -> gevolg -> plafond -> capability) moet te beproeven zijn ZONDER extern... |
@@ -3462,6 +3470,7 @@ toets omvalt.
 | `wetrelatie.test.js` | 5 | gezakt op `return-weg#0` | DE SPLITSING VAN `handhaver` -- en de reden dat twee kolommen niet genoeg zijn. LAT.md regel 14 zegt dat een bewijsveld een bewijsrelatie draagt. |
 | `wetten.test.js` | 14 | gezakt op `===->!==#0` | De ijking van het wettenregister: wie de wetten meet, wordt hier zelf gemeten. WAAROM DIT BESTAAT. |
 | `widget-aandacht-werkstuk.test.js` | 9 | gezakt op `browser-export-weg#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `widget-afbouw.test.js` | 6 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `widget-agenda-bronsignaal.test.js` | 4 | gezakt op `===->!==#0` | Agenda bevestigt per domeinroute; een leesactie of handmatige planning is geen mutatie. |
 | `widget-agenda-context.test.js` | 4 | gezakt op `liegpoort /api/` | Een widgetverwijzing is geen bron en geeft geen recht: Agenda beslist. |
 | `widget-agenda-revisie.test.js` | 3 | gezakt op `liegpoort /api/` | De Agenda-bron beslist bij bewaren of de gelezen revisie nog actueel is. |
@@ -3476,6 +3485,7 @@ toets omvalt.
 | `widget-people-actualiseren.test.js` | 4 | gezakt op `browser-export-weg#0` | Een bevestigde bronwijziging gaat niet verloren achter een lopende inboxlezing. |
 | `widget-reisaanvraag.test.js` | 3 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `widget-reisconcept.test.js` | 4 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `widget-table-werkstuk.test.js` | 8 | genoemd | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `widget-training-werkstuk.test.js` | 8 | gezakt op `browser-export-weg#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `winkel-voorzijde.test.js` | 3 | geen module gevonden | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `winkelvloer-betaalcode.test.js` | 42 | gezakt op `voorwaarde-omkeren#0` | AFREKENEN OP DE WINKELVLOER MET EEN BETAALCODE: EERST DE BON, DAN HET GELD (server/kern/retail/afrekenen.js). Een betaalcode wordt geind met een eigen vastlegging, halverwege het verzoek, en het verzoek zelf kan... |
@@ -3510,7 +3520,7 @@ toets omvalt.
 | `world-desktop-ds.test.js` | 12 | gezakt op `+->-#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `world-desktop-opslag.test.js` | 5 | gezakt op `voorwaarde-omkeren#0` | Echte People-actie; alleen de sessiegrens en het transport zijn bestuurbaar. |
 | `world-widget-catalog.test.js` | 2 | gezakt op `===->!==#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `world-widget-family.test.js` | 13 | gezakt op `browser-export-weg#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `world-widget-family.test.js` | 16 | gezakt op `browser-export-weg#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `worldnetwork-behoud.test.js` | 3 | gezakt op `optie-uit#0` | Echte maker en offertebron op geheugenopslag. Geen database-/HTTP-bewijs. |
 | `worldnetwork-http.test.js` | 1 | gezakt op `liegpoort /api/` | De keten via de echte bestaande routes en een tijdelijke lokale server. Dit kwalificeert geen PostgreSQL-cluster, productiebelasting of betaling. |
 | `worldnetwork-links.test.js` | 2 | gezakt op `route-doel-weg#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
@@ -3569,7 +3579,7 @@ toets omvalt.
 
 ## Schermtoetsen (`npm run e2e`, met een browser)
 
-601 bestanden, 1177 beweringen.
+605 bestanden, 1183 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3642,7 +3652,7 @@ toets omvalt.
 | `clips-studio.e2e.js` | 1 | gezakt op `liegpoort /api/` | Scherm-test voor de Clips-studio: knippen, geluid en ondertitels, en het toegangsfilter in de kop. test/clips.test.js bewijst de server-kant; deze bewijst dat de studio op het scherm werkt en dat de feed de standen... |
 | `collegachat-presentatie.e2e.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `comm-zaak.e2e.js` | 3 | gezakt op `liegpoort /api/` | De zakelijke deur van het communicatieplatform (routes/supplier/comm.js). comm-actor.test.js toetst het MODEL: de sleutels, de naamruimtes, de poort. |
-| `comm.e2e.js` | 6 | gezakt op `liegpoort /api/` | Het communicatieplatform (server/kern/comm + apps/comm.html). WAT HIER BEWAAKT WORDT, en waarom juist dit. |
+| `comm.e2e.js` | 7 | gezakt op `liegpoort /api/` | Het communicatieplatform (server/kern/comm + apps/comm.html). WAT HIER BEWAAKT WORDT, en waarom juist dit. |
 | `command-schilderlaag.e2e.js` | 1 | gezakt op `liegpoort /api/` | De werkvloer moet echt geschilderd zijn, niet uitsluitend hit-testbaar. Deze proef decodeert de echte Chromium-screenshot in een los beeldbuffer; hij vervangt geen product-DOM, CSS, beeld of HTTP-antwoord. |
 | `command-surfaces.e2e.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `command.e2e.js` | 1 | gezakt op `liegpoort /api/` | Schermtoets voor RTG Command: de app komt beveiligd op met een kantoortoken, tekent het Command Center, laat de operator een plan maken en opent een objectdossier -- alles zonder onopgevangen JS-fouten. WAAROM DIT... |
@@ -3689,6 +3699,7 @@ toets omvalt.
 | `edgeblikveld.e2e.js` | 1 | gezakt op `===->!==#0` | HET EDGE BLIKVELD IN EEN ECHTE BROWSER, OP EEN ECHTE SERVER. test/edgeblikveld.test.js houdt de vorm vast met een nagemaakt venster. |
 | `edgeobject.e2e.js` | 1 | gezakt op `liegpoort /api/` | DE EERSTE OBJECTEN IN HET BLIKVELD: een document in Office, een bestand in Bestanden (EDGE.md, ronde 2, stap 21). Beide schermen publiceerden al een context zodra er iets open is; nu draagt die context ook het OBJECT... |
 | `eigen-bedekking.e2e.js` | 1 | gezakt op `liegpoort /api/` | WAT HET SCHERM ZELF OVER ZIJN KNOPPEN LEGT -- in een echte browser. APPWERKT vond op 27 september 2026 twee knoppen die een eigen laag van het scherm volledig bedekte, op een vers geladen pagina: - navigatie.html:... |
+| `eigen-instelling.e2e.js` | 1 | gezakt op `browser-export-weg#0` | Werk OS op de installatie van een SYNTHETISCHE instelling, in een echte browser: één knop, de provider van de bank, en binnen. Draai los: node --test test/eigen-instelling.e2e.js |
 | `eigenaarpasskey.e2e.js` | 1 | al rood | DE EIGENAAR MET EEN PASSKEY, IN EEN ECHTE BROWSER (AUTHORITY.md fase 2 en 7). Alle toetsen van de zware poort draaiden tot 23 september 2026 zonder dat de eigenaar een passkey had -- dan gaat een zware handeling op... |
 | `eigensessieschermen.e2e.js` | 3 | gezakt op `liegpoort /api/` | DE SCHERMEN MET EEN EIGEN SESSIESOORT, EN DE DOORVERWIJSSTUBS. Twaalf van de vijftien schermen die na TAKEN 4.9 nog geen eigen toets hadden. |
 | `entiteitbetaling-scherm.e2e.js` | 2 | gezakt op `liegpoort /api/` | WAT EEN MENS ZIET ALS DE EIGENAAR VAN DE ENTITEIT WEG IS, in een echte browser (public/apps/concern-werkruimtes.js, public/apps/werk/uitgaven.js). De grens zelf staat in test/entiteitbetaling-vertrek.test.js en... |
@@ -4125,6 +4136,7 @@ toets omvalt.
 | `widget-bestand-bronsignaal.e2e.js` | 1 | gezakt op `liegpoort /api/` | Documentwidgets volgen bevestigde kluiswijzigingen terwijl een ander document open blijft. |
 | `widget-bestand-hervatten.e2e.js` | 1 | gezakt op `liegpoort /api/` | Documentwidgets openen de echte kluisbron; geen tweede editor of opslag. |
 | `widget-edge-binding.e2e.js` | 1 | gezakt op `===->!==#0` | Real Edge register, Blikveld, runtime and Rahul projection; probe module. |
+| `widget-foodcourt-hervatten.e2e.js` | 1 | -- | Restaurantkeuze uit de widget gebruikt de bestaande Food Court-bron. |
 | `widget-gesprek-hervatten.e2e.js` | 1 | gezakt op `liegpoort /api/` | De widget hervat de bestaande communicatiebron; verzenden blijft bij het gesprek. |
 | `widget-handelingen.e2e.js` | 1 | gezakt op `liegpoort /api/` | DE WIDGETS DOEN MEE (EDGE.md par. 16): een vastgezette widget toont de handelingen van zijn app uit hetzelfde register, brengt u bij de knop en geeft de vraag door aan Rahul. |
 | `widget-native-close.e2e.js` | 1 | gezakt op `browser-export-weg#0` | Native lifecycleproef met de echte runtime; geen domeinappkwalificatie. |
@@ -4137,9 +4149,11 @@ toets omvalt.
 | `widget-regie-gesprek.e2e.js` | 1 | gezakt op `liegpoort /api/` | De gekozen zaak houdt gesprek, bevestiging en vervolgtekst bij dezelfde ledenbron. |
 | `widget-regie-hulpzaak.e2e.js` | 1 | gezakt op `liegpoort /api/` | Regie draagt de gekozen bronzaak over aan bestaande hulp, nooit een toevallige eerste zaak. |
 | `widget-reisaanvraag.e2e.js` | 1 | gezakt op `liegpoort /api/` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `widget-reisboek-invoer.e2e.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `widget-reisconcept.e2e.js` | 1 | gezakt op `liegpoort /api/` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `widget-reiswijzer.e2e.js` | 1 | gezakt op `liegpoort /api/` | Een laat bronantwoord mag het inmiddels gekozen aanbod niet overschrijven. |
 | `widget-taak-revisie.e2e.js` | 1 | gezakt op `liegpoort /api/` | Een oude widget of bordkaart mag na herschikking nooit de andere taak raken. |
+| `widget-table-hervatten.e2e.js` | 1 | genoemd | Eigen Table-bron, twee frames en bevestigde mutaties; geen externe reservering. |
 | `widget-training-hervatten.e2e.js` | 1 | gezakt op `liegpoort /api/` | Een eigen training wordt hervat bij de bestaande bron, zonder advies of tweede meting. |
 | `widget-workpieces.e2e.js` | 1 | gezakt op `liegpoort /api/` | Twee echte Notities-vensters bewaren afzonderlijke invoer en bronrecords. Desktop, mobiel en oude Edge-callbacks gebruiken dezelfde actieve instantie. |
 | `widgets-nodig.e2e.js` | 3 | gezakt op `liegpoort /api/` | DE WIDGETS DIE U NODIG HEEFT KOMEN VANZELF (EDGE.md par. 16.6). |
@@ -4163,7 +4177,7 @@ toets omvalt.
 | `world-desktop-identity.e2e.js` | 1 | gezakt op `liegpoort /api/` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `world-desktop-opslag.e2e.js` | 1 | gezakt op `liegpoort /api/` | Echte A→B→A-mutaties en een verloren antwoord na servercommit. |
 | `world-desktop-state.e2e.js` | 2 | gezakt op `liegpoort /api/` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `world-desktop.e2e.js` | 15 | gezakt op `liegpoort /api/` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `world-desktop.e2e.js` | 16 | gezakt op `liegpoort /api/` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `world-function-controls.e2e.js` | 5 | gezakt op `liegpoort /api/` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `world-homes.e2e.js` | 5 | gezakt op `liegpoort /api/` | Approved homes must retain real data, language state and the shared Edge. AI is off: built-in copy must still work and photos must never invent trips. |
 | `world-palette.e2e.js` | 1 | gezakt op `===->!==#0` | Wereldkleuren op het werkelijk geschilderde scherm: een body-token alleen mist oude vlakken binnen een iframe en de kleur van zijn buitenste schil. Sinds de www-pariteit (#534) is de grond in elke wereld dezelfde... |

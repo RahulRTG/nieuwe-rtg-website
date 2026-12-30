@@ -1,11 +1,11 @@
 {
   "uitleg": "Gemeten met scripts/mutatiesemantiek.js; de vraag en de methode staan in de kop van dat bestand en in CREATE.md par. 10. Dit script plakt geen etiketten: het legt VERKLAARD naast GEMETEN en meldt de tegenspraak.",
-  "vastgelegd": "2026-12-29",
+  "vastgelegd": "2026-12-30",
   "gemeten": {
     "routesMetRol": 4764,
-    "routesGevonden": 5181,
+    "routesGevonden": 5183,
     "verklaard": 77,
-    "onverklaard": 5104,
+    "onverklaard": 5106,
     "beproefd": 1888,
     "onbereikbaarVoorDeProef": 3796,
     "verklaardEnBeproefd": 16,

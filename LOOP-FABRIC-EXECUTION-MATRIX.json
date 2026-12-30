@@ -87,7 +87,7 @@
       "technicalPrerequisites": [],
       "blastRadius": {
         "sourceOwners": 15,
-        "kernelModules": 391,
+        "kernelModules": 394,
         "mutationContracts": 78,
         "routes": 81,
         "screens": 23,
@@ -141,7 +141,7 @@
       ],
       "blastRadius": {
         "sourceOwners": 5,
-        "kernelModules": 250,
+        "kernelModules": 254,
         "mutationContracts": 326,
         "routes": 326,
         "screens": 8,
@@ -204,8 +204,8 @@
       "blastRadius": {
         "sourceOwners": 13,
         "kernelModules": 241,
-        "mutationContracts": 1115,
-        "routes": 1136,
+        "mutationContracts": 1116,
+        "routes": 1137,
         "screens": 31,
         "dataSchema": "versioned source targets en duurzame events waar zij ontbreken",
         "newSharedPrimitive": "geen",
@@ -795,9 +795,9 @@
       ],
       "blastRadius": {
         "sourceOwners": 86,
-        "kernelModules": 567,
+        "kernelModules": 570,
         "mutationContracts": 2164,
-        "routes": 2186,
+        "routes": 2187,
         "screens": 107,
         "dataSchema": "geen learning-opslag vóór menselijke/juridische beslissing",
         "newSharedPrimitive": "geen",

@@ -2,14 +2,14 @@
   "uitleg": "Gemeten met scripts/commerce.js; de vraag en de methode staan in de kop van dat bestand en in COMMERCE.md par. 1. De meting is met opzet royaal: zij maakt Koopbaar rijker dan hij is, zodat een negatieve uitslag zwaar weegt. Een gedeelde NAAM is geen gedeelde BETEKENIS.",
   "vastgelegd": "2026-12-29",
   "gemeten": {
-    "bestanden": 3867,
-    "domeinenTotaal": 922,
-    "koopbareVormen": 715,
+    "bestanden": 3878,
+    "domeinenTotaal": 921,
+    "koopbareVormen": 716,
     "koopbareDomeinen": 147,
     "envelopDrempel": 9,
     "envelop": 41,
-    "veldenDomeineigen": 870,
-    "veldenNietEnvelop": 1184,
+    "veldenDomeineigen": 872,
+    "veldenNietEnvelop": 1186,
     "gelijkendeVormparen": 20,
     "werkwoordenVolledig": 4,
     "werkwoordenOveral": 0,
@@ -17,12 +17,12 @@
     "wagenVormen": 39,
     "wagenVormenUniek": 36,
     "wagenDomeinen": 22,
-    "optellingen": 151,
-    "optelDomeinen": 70,
-    "optelCenten": 77,
+    "optellingen": 152,
+    "optelDomeinen": 71,
+    "optelCenten": 79,
     "optelEuro": 5,
     "optelGemengd": 0,
-    "optelOnbekend": 69
+    "optelOnbekend": 68
   },
   "envelop": [
     "aantal",
@@ -3172,16 +3172,6 @@
   ],
   "optelling": [
     {
-      "domein": "kern/onderneming",
-      "plekken": 9,
-      "waar": [
-        "server/kern/onderneming/crediteuren.js",
-        "server/kern/onderneming/debiteuren.js",
-        "server/kern/onderneming/kas.js",
-        "server/kern/onderneming/klussen.js"
-      ]
-    },
-    {
       "domein": "kern/mobiliteit",
       "plekken": 8,
       "waar": [
@@ -3189,6 +3179,16 @@
         "server/kern/mobiliteit/heelreis.js",
         "server/kern/mobiliteit/reis.js",
         "server/kern/mobiliteit/reisbeleid-toets.js"
+      ]
+    },
+    {
+      "domein": "kern/onderneming",
+      "plekken": 8,
+      "waar": [
+        "server/kern/onderneming/crediteuren.js",
+        "server/kern/onderneming/debiteuren.js",
+        "server/kern/onderneming/kas.js",
+        "server/kern/onderneming/klussen.js"
       ]
     },
     {
@@ -3337,6 +3337,14 @@
       ]
     },
     {
+      "domein": "kern/bankingos",
+      "plekken": 2,
+      "waar": [
+        "server/kern/bankingos/bankbestand.js",
+        "server/kern/bankingos/camt053.js"
+      ]
+    },
+    {
       "domein": "kern/command",
       "plekken": 2,
       "waar": [
@@ -3390,14 +3398,6 @@
       "waar": [
         "server/kern/livinglab/impact.js",
         "server/kern/livinglab/ledger.js"
-      ]
-    },
-    {
-      "domein": "kern/mall",
-      "plekken": 2,
-      "waar": [
-        "server/kern/mall/bestellingen.js",
-        "server/kern/mall/catalogus.js"
       ]
     }
   ]

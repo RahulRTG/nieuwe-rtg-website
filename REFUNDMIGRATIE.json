@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-29T22:48:27.204Z",
-  "commit": "93828b8dd",
+  "op": "2026-12-30T00:00:37.923Z",
+  "commit": "d40851ca6",
   "boomVuil": false,
-  "boomAnders": 10,
+  "boomAnders": 22,
   "instrument": "scripts/refundmigratie.js",
   "node": "v24.24.0"
  },
@@ -36,9 +36,9 @@
    "scherm": 0
   },
   "boekingen": {
-   "verklaard": 22,
+   "verklaard": 21,
    "onbekend": 0,
-   "om": 2,
+   "om": 1,
    "geenWerk": 11,
    "wacht": 9,
    "scherm": 1
@@ -189,14 +189,14 @@
    "gedaan": "beide nul bij een terugstorting; een teruggestorte bon is niet betaald en ook niet openstaand"
   },
   {
-   "bestand": "server/kern/fiscaal/maandomzet.js",
+   "bestand": "server/kern/fiscaal/omzetposten.js",
    "treffers": 2,
    "laag": "server",
    "leesbreedte": "venster",
    "collectie": "orders",
    "soort": "telt",
    "stand": "om",
-   "wat": "de omzet van de maand, en sinds deze ronde de tegenboeking ernaast",
+   "wat": "welke bestelling en boeking omzet dragen, met de tegenboeking ernaast; de maandboekhouding en de onderneming lezen hier",
    "gedaan": "telt twee gebeurtenissen per bon: de verkoop op paidAt, de terugstorting negatief op refundedAt"
   },
   {
@@ -356,17 +356,6 @@
    "stand": "geen-werk",
    "wat": "het stadium van een klus (\"klaar\" zodra boeking of factuur betaald is)",
    "gedaan": "leest `paid` pas als de status `afgerond` is; annuleren weigert een afgeronde boeking en zet een teruggestorte op `geweigerd`, dus die komt hier nooit"
-  },
-  {
-   "bestand": "server/kern/onderneming/omzetmaand.js",
-   "treffers": 1,
-   "laag": "server",
-   "leesbreedte": "venster",
-   "collectie": "boekingen",
-   "soort": "telt",
-   "stand": "om",
-   "wat": "de maandomzet van een onderneming en dezelfde dagen van vorige maand, uit haar boekingen",
-   "gedaan": "een optelling voor cijfer en gezondheid, die `refunded` uitsluit voordat zij optelt"
   },
   {
    "bestand": "server/kern/pay/zaakbetaling.js",
@@ -790,13 +779,13 @@
  "onbekend": [],
  "verdwenen": [],
  "telling": {
-  "bestanden": 74,
-  "verklaard": 65,
+  "bestanden": 73,
+  "verklaard": 64,
   "onbekend": 0,
   "verdwenen": 0,
-  "server": 57,
+  "server": 56,
   "scherm": 8,
-  "scherp": 61,
+  "scherp": 60,
   "ruim": 4
  }
 }

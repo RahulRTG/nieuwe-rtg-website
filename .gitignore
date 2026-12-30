@@ -126,6 +126,8 @@ dump.rdb
 # van in de repo te belanden.
 zzijk*
 **/zzijk*
+# Twee schermen met gedeelde code, voor de ijking van de kopiemeter.
+public/apps/ijk-kopie-*.html
 
 # Generated browser coverage and screenshots for the desktop standard.
 artifacts/desktop-standard/
@@ -139,6 +141,3 @@ artifacts/reisprogramma/
 artifacts/living-world/
 /rtg-motor
 /rtg-sentinel
-# De twee wegwerpschermen waarmee test/meterijk.test.js de meter schermKopieparen ijkt.
-public/apps/ijk-kopie-een.html
-public/apps/ijk-kopie-twee.html

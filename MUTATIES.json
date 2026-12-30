@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-30T07:40:12.820Z",
-    "commit": "7f901e61",
+    "op": "2026-12-30T07:53:54.437Z",
+    "commit": "efa22497",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -3476,9 +3476,12 @@
       "scherp": "gezakt"
     },
     "blokkeerdialoog.e2e.js": {
-      "soort": "server",
-      "staat": "overleefd",
-      "operator": "liegpoort /api/"
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/shared/blokkeerdialoog.js",
+      "operator": "browser-export-weg#0",
+      "gezakt": 2,
+      "geprobeerd": 1
     },
     "boarding-pass-credential.test.js": {
       "soort": "puur",
@@ -18923,7 +18926,11 @@
     },
     "postlezer.test.js": {
       "soort": "puur",
-      "staat": "geen module gevonden"
+      "staat": "gezakt",
+      "module": "public/shared/postlezer.js",
+      "operator": "browser-export-weg#0",
+      "gezakt": 4,
+      "geprobeerd": 1
     },
     "pqc-meting.test.js": {
       "soort": "puur",

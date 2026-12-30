@@ -178,8 +178,10 @@ test('all registered apps remain reachable through one mobile Edge, including re
     await page.locator('.rtg-edge-find input').fill('Food Court');
     await page.locator('.rtg-edge-global-original a[href="/apps/foodcourt.html"]').click();
     await page.waitForURL('**/apps/foodcourt.html');
-    await page.locator('.rtg-adaptive-bar').waitFor();
-    assert.equal(await page.locator('.rtg-adaptive-bar').count(),1);
+    /* Food Court staat op het Design System: precies één Edge, en dat is de ds-Edge. */
+    await page.locator('html[data-ds] .ds-edge').waitFor();
+    assert.equal(await page.locator('.ds-edge').count(),1);
+    assert.equal(await page.locator('.rtg-adaptive-bar').count(),0,'geen tweede, oude Edge naast de ds-Edge');
   } finally { await ctx.close(); }
 });
 

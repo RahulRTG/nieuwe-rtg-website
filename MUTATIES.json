@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-30T04:34:49.917Z",
-    "commit": "c02e0fa3",
+    "op": "2026-12-30T04:34:50.608Z",
+    "commit": "8cecf974",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -18049,8 +18049,8 @@
       "soort": "puur",
       "staat": "gezakt",
       "module": "server/kern/payroll/regelpakket.js",
-      "operator": "===->!==#0",
-      "gezakt": 2,
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 8,
       "geprobeerd": 1
     },
     "payroll-register-verzuim.test.js": {

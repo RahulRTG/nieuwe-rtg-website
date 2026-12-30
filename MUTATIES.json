@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-30T10:21:33.699Z",
-    "commit": "023a187189",
+    "op": "2026-12-30T12:13:37.565Z",
+    "commit": "2329ee85d6",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -12276,6 +12276,14 @@
       "operator": "!==->===#0",
       "gezakt": 1,
       "geprobeerd": 2
+    },
+    "kv-delen.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/db/kv-delen.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 2,
+      "geprobeerd": 1
     },
     "kwalificatie-overdracht.test.js": {
       "soort": "gericht",

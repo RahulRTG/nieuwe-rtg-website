@@ -9,11 +9,7 @@ module.exports = (kern, hulp) => {
   const { app, auth, concern, accounts, findSupplier } = kern;
   const { mijn, stuur, nietGevonden } = hulp;
 
-  const teamVan = (code) => {
-    const zaak = findSupplier(code), naam = (zaak && zaak.name) || code;
-    return accounts.staffVanZaakOoit(code).map(st => ({ id: st.id, naam: st.name, zaak: naam,
-      memberId: st.member_id, actief: !!st.active }));
-  };
+  const teamVan = require('../../kern/concern/gelijkloop').teamVan({ accounts, findSupplier });
   const standVan = (e, req) => concern.concernGelijkloop(e, teamVan, req.session.key);
 
   app.post('/api/concern/toegang', auth, (req, res) => {

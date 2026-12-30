@@ -19,6 +19,7 @@ module.exports = (kern) => {
     ['verloop-inkoop', () => kern.groothandel.ghLeverlus.loopAf()],
     ['verloop-aankoop', () => kern.aankoop.loopAf()],
     ['verloop-eten', () => kern.etenLus.loopAllesNa()],
+    ['verloop-toegang', () => kern.concernToegangRonde()],
     ['verloop-handel', () => kern.handelsketen.keurherinnering()]
   ];
   return () => Promise.all(BEURTEN.map(([naam, doe]) => klokbeurt(naam, doe)));

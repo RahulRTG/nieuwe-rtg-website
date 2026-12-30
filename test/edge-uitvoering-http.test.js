@@ -36,7 +36,10 @@ test('voorbereidingsmodus voert ook een leesactie niet stil uit',async()=>{
 test('exact akkoord, andere actor geweigerd, ontvangst gelezen, replay geweigerd',async()=>{
   const p=await voorstel();assert.equal(p.status,428);
   const body={goedkeuringId:p.body.goedkeuring.id,akkoord:true,body:{personen:19}};
-  assert.equal((await post('/api/member/doe/bevestig',body,ander)).status,403);
+  const vreemd=await post('/api/member/doe/bevestig',body,ander);
+  const onbekend=await post('/api/member/doe/bevestig',{...body,goedkeuringId:'onbekend'},ander);
+  assert.equal(vreemd.status,404);
+  assert.deepEqual(vreemd,onbekend,'andermans voorstel is niet te onderscheiden van een onbekend voorstel');
   assert.equal((await post('/api/member/doe/bevestig',{...body,akkoord:false})).status,400);
   assert.equal((await post('/api/reisbureau/mijn')).body.aanvragen.length,0);
   const done=await post('/api/member/doe/bevestig',body);assert.equal(done.body.ok,true);

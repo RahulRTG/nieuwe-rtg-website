@@ -143,10 +143,10 @@ for (const engine of engines) {
         if (route === 'werk') {
           await h.edgeActies(page);
           await page.click('[data-wk="projecten"]');
-          const close = await page.locator('[data-rtg-adaptive-close]').boundingBox();
-          assert.ok(close,'the visible Edge close control has geometry');
-          await page.mouse.click(close.x + close.width / 2,close.y + close.height / 2);
-          await page.waitForSelector('.rtg-adaptive-edge[data-rtg-adaptive-state="dock"]');
+          await page.keyboard.press('Escape');
+          await page.locator('#dsEdgeBlad').waitFor({state:'hidden'});
+          assert.equal(await page.locator('.ds-edge__mond:visible,.ds-edge__balk:visible').count(),1,
+            'the current Edge remains reachable after closing its action sheet');
           await painted(page,'[data-doe="0"]');
           // .wd-home is display:contents on mobile; measure the real Work content stage.
           const fits = await page.locator('[data-doe="0"]').evaluate(el => {

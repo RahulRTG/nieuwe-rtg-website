@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-30T08:04:18.564Z",
-    "commit": "f912d3cc1",
+    "op": "2026-12-30T11:05:45.338Z",
+    "commit": "28455d68e",
     "boomVuil": false,
-    "boomAnders": 0,
+    "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
     "node": "v24.24.0"
   },
@@ -8218,6 +8218,13 @@
       "reden": "CSS-contract; alle :focus-visible-selectors hernoemen laat de toets zakken"
     },
     "fonds.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "foodcourt-ds.e2e.js": {
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
@@ -26987,6 +26994,13 @@
       "operator": "&&->||#0",
       "gezakt": 19,
       "geprobeerd": 1
+    },
+    "training-ds.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 2,
+      "scherp": "gezakt"
     },
     "training.test.js": {
       "soort": "server",

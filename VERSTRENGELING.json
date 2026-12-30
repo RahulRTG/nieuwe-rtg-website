@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-30T16:54:31.501Z",
-    "commit": "b42642f1a9",
+    "op": "2026-12-30T17:46:03.528Z",
+    "commit": "6df191c26a",
     "boomVuil": false,
     "boomAnders": 9,
     "instrument": "scripts/verstrengeling.js",
@@ -13,13 +13,13 @@
   "randenGemeten": "require",
   "randenNietGemeten": "bus/envelop, cron, AI-gereedschap, webhook -- die staan niet in de require-graaf en zijn hier onzichtbaar",
   "primitiefVanaf": 3,
-  "knopen": 1329,
-  "randen": 3576,
+  "knopen": 1330,
+  "randen": 3577,
   "randenBinnenKnoop": 5978,
   "randenBuitenBereik": 26,
   "perSoort": {
     "GEDEELDE_PRIMITIEF": 1172,
-    "EIGEN_DATA": 654,
+    "EIGEN_DATA": 655,
     "DOMEINRELATIE": 135,
     "LAAGRAND": 860,
     "BELEID": 57,
@@ -29,7 +29,7 @@
   },
   "onbekend": 0,
   "onbekendPct": 0,
-  "domeinranden": 1642,
+  "domeinranden": 1643,
   "domeinrandenOnbekend": 0,
   "randenOmhoog": 75,
   "omhoogLijst": [
@@ -1503,7 +1503,7 @@
       "onbekend": 0
     }
   ],
-  "domeinknopen": 932,
+  "domeinknopen": 933,
   "volledigUitneembaar": 50,
   "uitneembaarUitleg": "geraakt = knopen die dit transitief via require bereiken; die falen bij het LADEN als het er niet is. De kern-tas staat hier niet in -- zie ACTIVERING.json perDomein.",
   "uitneembaar": [
@@ -3137,7 +3137,7 @@
         "domein:architect",
         "domein:arrivalpas"
       ],
-      "pct": 51
+      "pct": 52
     },
     {
       "id": "domein:mail-publiek",
@@ -3171,7 +3171,7 @@
         "domein:assets",
         "domein:atelier"
       ],
-      "pct": 51
+      "pct": 52
     },
     {
       "id": "motor:functies",
@@ -3205,7 +3205,7 @@
         "domein:assets",
         "domein:atelier"
       ],
-      "pct": 51
+      "pct": 52
     },
     {
       "id": "domein:appcatalogus-rijen",
@@ -3239,7 +3239,7 @@
         "domein:architect",
         "domein:arrivalpas"
       ],
-      "pct": 51
+      "pct": 52
     },
     {
       "id": "domein:wereldroutes",
@@ -3273,7 +3273,7 @@
         "domein:arrivalpas",
         "domein:assets"
       ],
-      "pct": 51
+      "pct": 52
     },
     {
       "id": "domein:appgids-data",
@@ -3307,7 +3307,7 @@
         "domein:arrivalpas",
         "domein:assets"
       ],
-      "pct": 51
+      "pct": 52
     },
     {
       "id": "domein:ondertitels",
@@ -3341,7 +3341,7 @@
         "domein:assets",
         "domein:atelier"
       ],
-      "pct": 51
+      "pct": 52
     },
     {
       "id": "domein:bestuursroutes",
@@ -3375,7 +3375,7 @@
         "domein:assets",
         "domein:atelier"
       ],
-      "pct": 51
+      "pct": 52
     },
     {
       "id": "domein:koppelvlak-kaart-eduapi",
@@ -3409,7 +3409,7 @@
         "domein:assets",
         "domein:atelier"
       ],
-      "pct": 51
+      "pct": 52
     },
     {
       "id": "domein:leerplan",
@@ -3443,7 +3443,7 @@
         "domein:assets",
         "domein:atelier"
       ],
-      "pct": 51
+      "pct": 52
     },
     {
       "id": "domein:magnaat-economenlab-rapport",
@@ -3477,7 +3477,7 @@
         "domein:assets",
         "domein:atelier"
       ],
-      "pct": 51
+      "pct": 52
     },
     {
       "id": "domein:postdatum-kalender",
@@ -3511,7 +3511,7 @@
         "domein:assets",
         "domein:atelier"
       ],
-      "pct": 51
+      "pct": 52
     },
     {
       "id": "domein:reisgezelschap-opgave-invoer",
@@ -3545,7 +3545,7 @@
         "domein:assets",
         "domein:atelier"
       ],
-      "pct": 51
+      "pct": 52
     },
     {
       "id": "domein:reiswereld-bronnen-partner",
@@ -3579,7 +3579,7 @@
         "domein:assets",
         "domein:atelier"
       ],
-      "pct": 51
+      "pct": 52
     },
     {
       "id": "domein:reiswereld-bronnen-rtg",
@@ -3613,7 +3613,7 @@
         "domein:assets",
         "domein:atelier"
       ],
-      "pct": 51
+      "pct": 52
     },
     {
       "id": "domein:rtfappcatalogus-leren",
@@ -3647,7 +3647,7 @@
         "domein:assets",
         "domein:atelier"
       ],
-      "pct": 51
+      "pct": 52
     },
     {
       "id": "domein:rtmail-leidingdatum",
@@ -3681,7 +3681,7 @@
         "domein:assets",
         "domein:atelier"
       ],
-      "pct": 51
+      "pct": 52
     },
     {
       "id": "domein:taalbeleid",
@@ -3715,7 +3715,7 @@
         "domein:assets",
         "domein:atelier"
       ],
-      "pct": 51
+      "pct": 52
     },
     {
       "id": "domein:vakbewijs-verhuis",
@@ -3749,7 +3749,7 @@
         "domein:assets",
         "domein:atelier"
       ],
-      "pct": 51
+      "pct": 52
     },
     {
       "id": "domein:vakbewijs-nummer",
@@ -3783,7 +3783,7 @@
         "domein:assets",
         "domein:atelier"
       ],
-      "pct": 51
+      "pct": 52
     },
     {
       "id": "domein:vakbewijs-beeld",
@@ -3817,7 +3817,7 @@
         "domein:assets",
         "domein:atelier"
       ],
-      "pct": 51
+      "pct": 52
     },
     {
       "id": "domein:vakbewijs-aftekenen",
@@ -3851,7 +3851,7 @@
         "domein:assets",
         "domein:atelier"
       ],
-      "pct": 51
+      "pct": 52
     },
     {
       "id": "domein:vakbewijs-lezing",
@@ -3885,7 +3885,7 @@
         "domein:assets",
         "domein:atelier"
       ],
-      "pct": 51
+      "pct": 52
     },
     {
       "id": "domein:werkplek-kantoren-bovenbouw",
@@ -3919,7 +3919,7 @@
         "domein:assets",
         "domein:atelier"
       ],
-      "pct": 51
+      "pct": 52
     },
     {
       "id": "domein:werkplek-kantoren-onderbouw",
@@ -3953,7 +3953,7 @@
         "domein:assets",
         "domein:atelier"
       ],
-      "pct": 51
+      "pct": 52
     },
     {
       "id": "domein:salonpromo",
@@ -3987,7 +3987,7 @@
         "domein:assets",
         "domein:atelier"
       ],
-      "pct": 51
+      "pct": 52
     },
     {
       "id": "domein:lidweg",
@@ -6435,7 +6435,7 @@
         "domein:assets",
         "domein:atelier"
       ],
-      "pct": 51
+      "pct": 52
     },
     {
       "id": "motor:bewaarjournaal",
@@ -6469,7 +6469,7 @@
         "domein:assets",
         "domein:atelier"
       ],
-      "pct": 51
+      "pct": 52
     },
     {
       "id": "motor:bewaarbeleid-eigenregie",
@@ -6503,7 +6503,7 @@
         "domein:assets",
         "domein:atelier"
       ],
-      "pct": 51
+      "pct": 52
     },
     {
       "id": "domein:pdf-bouw",
@@ -6537,7 +6537,7 @@
         "domein:assets",
         "domein:atelier"
       ],
-      "pct": 51
+      "pct": 52
     },
     {
       "id": "domein:pdf-notitie",
@@ -6571,7 +6571,7 @@
         "domein:assets",
         "domein:atelier"
       ],
-      "pct": 51
+      "pct": 52
     },
     {
       "id": "domein:pdf-redactie",
@@ -6605,7 +6605,7 @@
         "domein:assets",
         "domein:atelier"
       ],
-      "pct": 51
+      "pct": 52
     },
     {
       "id": "ingang:kosten-beeld",
@@ -6639,7 +6639,7 @@
         "domein:assets",
         "domein:atelier"
       ],
-      "pct": 51
+      "pct": 52
     },
     {
       "id": "domein:onvervreemdbaar",
@@ -6673,7 +6673,7 @@
         "domein:assets",
         "domein:atelier"
       ],
-      "pct": 51
+      "pct": 52
     },
     {
       "id": "ingang:pay-zaak-treasury",
@@ -6707,7 +6707,7 @@
         "domein:assets",
         "domein:atelier"
       ],
-      "pct": 51
+      "pct": 52
     },
     {
       "id": "motor:iban",
@@ -43173,6 +43173,16 @@
       "pct": 100
     },
     {
+      "id": "domein:settlement-oplading",
+      "direct": 1,
+      "geraakt": 2,
+      "geraakteDomeinen": 1,
+      "welke": [
+        "domein:settlement"
+      ],
+      "pct": 100
+    },
+    {
       "id": "domein:spraaktekst-opname",
       "direct": 1,
       "geraakt": 2,
@@ -61952,6 +61962,16 @@
     {
       "van": "domein:settlement",
       "naar": "domein:settlement-afdracht",
+      "soort": "EIGEN_DATA",
+      "grond": "zelfde familie settlement-*: een bestandsgrens (keuringsregel 13), geen domeingrens",
+      "gewicht": 1,
+      "omhoog": false,
+      "lek": false,
+      "wederkerig": false
+    },
+    {
+      "van": "domein:settlement",
+      "naar": "domein:settlement-oplading",
       "soort": "EIGEN_DATA",
       "grond": "zelfde familie settlement-*: een bestandsgrens (keuringsregel 13), geen domeingrens",
       "gewicht": 1,

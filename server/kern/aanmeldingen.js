@@ -118,6 +118,13 @@ module.exports = ({ db, save, crypto, schoon, geldPasprijzen, accounts, meldLid,
     stand: lidAbonnementLezer.stand
   };
 
-  return { aanmeldingen: Object.assign({ aanvraag, lijst, een, beslis, betalingen, verlengLidmaatschap, zegOpLidmaatschap, contracten,
-    termijnVoldaan, magAutomatischToekennen, PASSEN, lidAbonnement, naarGast, automatisch }, klaarzetten, bedoeling) };
+  // het kantoor doet iets, de aanvrager hoort het: ./aanmeldingen/bericht.js
+  const bericht = require('./aanmeldingen/bericht')({ vind, PASSEN, meldLid: (k, n) => (typeof meldLid === 'function' ? meldLid(k, n) : null) });
+  klaarzetten.bewijsTekenId = bericht.met(klaarzetten.bewijsTekenId, bericht.gezien);
+  klaarzetten.bewijsWeigerId = bericht.met(klaarzetten.bewijsWeigerId, bericht.geweigerd);
+  const mijnAanmeldingen = require('./aanmeldingen/mijn')({ A: () => eigen.kijk('aanmeldingen'), PASSEN, bewijsStand: bedrijfMod.bewijsStand });
+
+  return { aanmeldingen: Object.assign({ aanvraag, lijst, een, betalingen, zegOpLidmaatschap, contracten, mijnAanmeldingen,
+    beslis: bericht.met(beslis, bericht.besluit), verlengLidmaatschap: bericht.met(verlengLidmaatschap, bericht.verlengd),
+    termijnVoldaan: bericht.met(termijnVoldaan, bericht.zaakKlaar), magAutomatischToekennen, PASSEN, lidAbonnement, naarGast, automatisch }, klaarzetten, bedoeling) };
 };

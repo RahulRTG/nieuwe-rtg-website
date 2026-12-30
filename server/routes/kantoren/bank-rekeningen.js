@@ -110,7 +110,7 @@ module.exports = (ctx) => {
     const run = kern.payrollOS.run.haal(runId);
     if (!run) { veilig(res, () => ({ status: 404, error: 'Die loonrun bestaat niet.' })); return; }
 
-    const reks = bank.bankSalarisRekeningen({ zaak: run.code });
+    const reks = bank.bankSalarisRekeningen({ zaak: run.code, staffIds: run.stroken.map(s => s.staffId) });
     if (reks.error) { veilig(res, () => reks); return; }
     /* Het betaalbestand controleert zelf of de run definitief is en of het
        totaal klopt met de run en met het loonjournaal. Die controles hier

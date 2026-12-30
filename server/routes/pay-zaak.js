@@ -19,7 +19,7 @@
    bestedingsbeperking van een werkgever een suggestie geworden die de
    ontvanger zelf invult. */
 module.exports = (kern, { stuur }) => {
-  const { app, supplierAuth, managerOnly, pay, sseToOffice } = kern;
+  const { app, supplierAuth, managerOnly, pay, sseToOffice, notifySupplier } = kern;
 
   /* WAT EEN ZAAK TE HOREN KRIJGT BIJ EEN WEIGERING, en waarom dat minder is dan
      wat er gebeurde.
@@ -148,7 +148,13 @@ module.exports = (kern, { stuur }) => {
      eerder. */
   app.post('/api/supplier/pay/rekening', supplierAuth, (req, res) => {
     if (!managerOnly(req, res)) return;
-    stuur(res, pay.zaakRekeningZet(req.supplier.code, req.body || {}));
+    const voor = (req.supplier.uitbetaal || {}).iban || null;
+    const r = pay.zaakRekeningZet(req.supplier.code, req.body || {});
+    // de wachttijd helpt alleen als iemand hoort dat de rekening is gewijzigd: alle managers
+    if (r.ok && notifySupplier && voor && voor !== r.rekening.iban) notifySupplier(req.supplier.code, { icon: 'betalen',
+      title: 'Uitbetaalrekening gewijzigd', body: req.actor.name + ' wijzigde de rekening van de zaak; die eindigt nu op ' + r.rekening.iban.slice(-4) +
+        '. Klopt dit niet? Zet binnen 24 uur de juiste rekening terug.', alleenVoor: { staffId: null } });
+    stuur(res, r);
   });
   app.post('/api/supplier/pay/rekening/stand', supplierAuth, (req, res) => {
     if (!managerOnly(req, res)) return;

@@ -35,8 +35,9 @@ function keerN(basis, soort, n) {
   return new Date(Date.UTC(nj, nm, Math.min(dg, laatste))).toISOString().slice(0, 10);
 }
 
-function maakAgendaPro({ db, save, bijeen, inBundel, crypto, schoon, keyVanCodenaam, codenaamVan, sseToCustomer, boekingenVanKlant, reserveringenVanKlant, opslagKlaar }) {
+function maakAgendaPro({ db, save, bijeen, inBundel, crypto, schoon, keyVanCodenaam, codenaamVan, sseToCustomer, notify, boekingenVanKlant, reserveringenVanKlant, opslagKlaar }) {
   const vastleggen = require('../lib/duurzaam')({ bijeen, save: save.bind(null, ['agendas']), inBundel, bron: 'agenda-pro' });
+  const meldAgenda = require('./agenda-melding')({ notify, sseToCustomer });
   const nu = () => new Date().toISOString();
   const scho = schoon || ((v, n) => String(v == null ? '' : v).trim().slice(0, n || 200));
   const { agendaWortel: store, agendaItems, agendaLees } = require('./agenda-opslag')({ db });
@@ -76,7 +77,7 @@ function maakAgendaPro({ db, save, bijeen, inBundel, crypto, schoon, keyVanCoden
   }
 
   const bewaarAfspraak = require('./agenda-bewaren')({ vastleggen, ruw, crypto, nu, scho,
-    isDatum, isTijd, HERHAAL, lidVan, sseToCustomer });
+    isDatum, isTijd, HERHAAL, lidVan, sseToCustomer, notify });
 
   /* ---- uitnodigen op codenaam; ja of nee zeggen ---- */
   async function nodigUit(ownerKey, id, codenaam) {
@@ -98,41 +99,45 @@ function maakAgendaPro({ db, save, bijeen, inBundel, crypto, schoon, keyVanCoden
       vanKey: ownerKey, bronId: i.id, status: 'uitgenodigd', at: nu() });
     const mis = await vastleggen();   // legt het bovenstaande duurzaam vast
     if (mis) return mis;
-    try { sseToCustomer(doel, 'agenda', { kind: 'uitnodiging', titel: i.titel, datum: i.datum, van: naam(ownerKey) }); } catch (e) {}
+    await meldAgenda([[doel, { kind: 'uitnodiging', titel: i.titel, datum: i.datum, tijd: i.tijd, van: naam(ownerKey) }]]);
     return { ok: true, deelnemers: publiek(i).deelnemers };
   }
   async function antwoordUitnodiging(ownerKey, id, ja) {
     const k = ruw(ownerKey).find(x => x.id === id && x.vanKey);
     if (!k) return { error: 'Uitnodiging niet gevonden.' };
+    if (k.status === (ja ? 'ja' : 'nee')) return { ok: true, status: k.status };
     k.status = ja ? 'ja' : 'nee';
     const bron = ruw(k.vanKey).find(x => x.id === k.bronId);
     if (bron) { const d = (bron.deelnemers || []).find(x => x.key === ownerKey); if (d) d.status = k.status; }
     const mis = await vastleggen();   // legt het bovenstaande duurzaam vast
     if (mis) return mis;
     const lk = lidVan(k.vanKey);
-    if (lk) { try { sseToCustomer(lk, 'agenda', { kind: 'antwoord', titel: k.titel, codenaam: naam(ownerKey), ja: !!ja }); } catch (e) {} }
+    if (lk) await meldAgenda([[lk, { kind: 'antwoord', titel: k.titel, datum: k.datum, tijd: k.tijd, codenaam: naam(ownerKey), ja: !!ja }]]);
     return { ok: true, status: k.status };
   }
 
   /* ---- verwijderen, met de kopieën mee (vervangt de basislaag) ---- */
   async function verwijder(ownerKey, itemId) {
     const s = store();
-    const i = ruw(ownerKey).find(x => x.id === itemId);
+    const i = ruw(ownerKey).find(x => x.id === itemId), seintjes = [];
     if (i && !i.vanKey && (i.deelnemers || []).length) {
       for (const d of i.deelnemers) {
+        const had = ruw(d.key).some(x => x.bronId === i.id && x.vanKey === ownerKey);
         s[d.key] = ruw(d.key).filter(x => !(x.bronId === i.id && x.vanKey === ownerKey));
         const lk = lidVan(d.key);
-        if (lk) { try { sseToCustomer(lk, 'agenda', { kind: 'vervallen', titel: i.titel, datum: i.datum }); } catch (e) {} }
+        if (lk && had) seintjes.push([lk, { kind: 'vervallen', titel: i.titel, datum: i.datum, tijd: i.tijd }]);
       }
     }
     if (i && i.vanKey) {
       // een genodigde die weggooit zegt daarmee nee; de organisator ziet dat
       const bron = ruw(i.vanKey).find(x => x.id === i.bronId);
-      if (bron) { const d = (bron.deelnemers || []).find(x => x.key === ownerKey); if (d) d.status = 'nee'; }
+      if (bron) { const d = (bron.deelnemers || []).find(x => x.key === ownerKey); if (d && d.status !== 'nee') { d.status = 'nee'; const lk = lidVan(i.vanKey); if (lk) seintjes.push([lk, { kind: 'antwoord', titel: i.titel, datum: i.datum, tijd: i.tijd, codenaam: naam(ownerKey), ja: false }]); } }
     }
     s[ownerKey] = ruw(ownerKey).filter(x => x.id !== itemId);
     const mis = await vastleggen();   // legt het bovenstaande duurzaam vast
-    return mis || { ok: true };
+    if (mis) return mis;
+    await meldAgenda(seintjes);
+    return { ok: true };
   }
 
   const helpers = { keerN, publiek, ruw, naam, lidVan, isDatum, scho, sseToCustomer, save, boekingenVanKlant, reserveringenVanKlant, opslagKlaar };

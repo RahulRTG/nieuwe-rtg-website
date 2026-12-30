@@ -149,6 +149,7 @@
       "findSupplier",
       "loopFabric",
       "mobiliteitBedrijf",
+      "notify",
       "ondernemingCrediteuren",
       "ondernemingDebiteuren",
       "ondernemingGrootboekBeeld",
@@ -256,14 +257,23 @@
       "auth",
       "beheertZaak",
       "concern",
+      "doosSleutels",
       "entiteitRekening",
       "entiteitRekeningOpen",
       "entiteitRekeningStand",
+      "findSupplier",
+      "keyVanCodenaam",
+      "logActivity",
+      "meldEinde",
       "mijn",
       "mijnVestiging",
       "nietGevonden",
+      "notify",
       "ondernemingVind",
-      "stuur"
+      "personeelVan",
+      "personeelsUitnodiging",
+      "stuur",
+      "werkmail"
     ],
     "connect": [
       "connect"
@@ -1432,6 +1442,7 @@
     "papieren-deur": [],
     "pay": [
       "factuurSaldo",
+      "notifySupplier",
       "onboarding",
       "pay"
     ],
@@ -1459,6 +1470,7 @@
       "dienstverbandToets",
       "findSupplier",
       "naamAuth",
+      "notifySupplier",
       "payrollOS"
     ],
     "payroll-os-dekking": [
@@ -1475,6 +1487,7 @@
       "dienstverbandToets",
       "findSupplier",
       "naamAuth",
+      "notifySupplier",
       "payrollOS"
     ],
     "payroll-os-uitgang": [
@@ -1924,6 +1937,7 @@
       "codebewijsZaak",
       "commerce",
       "communicatieZaak",
+      "concernDienstLoopt",
       "controleerSom",
       "creator",
       "dagen",
@@ -2372,6 +2386,7 @@
     ],
     "vrijheid": [
       "boardroomAuth",
+      "notifySupplier",
       "vrijheid"
     ],
     "wbw": [

@@ -3,7 +3,7 @@
    Een onbekende of nog niet actieve stand mag nooit een actieve pas beloven. */
 'use strict';
 const tijdzone = require('../tijdzone');
-module.exports = ({ contracten, PASSEN, eur, komende }) => {
+module.exports = ({ contracten, PASSEN, eur, komende, termijnen = () => [] }) => {
   function beeld(a, c) {
     const def = PASSEN[c.pas] || {};
     const u = def.stem === 'u';
@@ -31,6 +31,12 @@ module.exports = ({ contracten, PASSEN, eur, komende }) => {
       volgendeTermijn: k.length ? { vervalt: k[0].vervalt,
         bedrag: k[0].centen == null ? null : eur(k[0].brutoCenten ?? k[0].centen) } : null,
       termijnenTeGaan: k.length,
+      /* Per termijn of hij is afgetekend. Een open termijn waarvan de dag voorbij is, heet
+         open en niet "te laat": of er geld binnen is, weet de ledenbalie. Een automatisch
+         abonnement heeft zijn eigen betaalbeeld en staat hier niet. */
+      termijnen: c.automatischAbonnement ? [] : termijnen(a.id, c.id).map(t => ({ maand: t.maand, vervalt: t.vervalt,
+        bedrag: t.centen == null ? null : eur(t.centen), voldaanOp: t.voldaan ? t.voldaan.at : null,
+        stand: ['voldaan', 'vervallen'].includes(t.status) ? t.status : Date.parse(t.vervalt) <= Date.now() ? 'open' : 'komt' })),
       /* WAT HET LID HIERNA KAN. Een gesloten lijstje, zodat een scherm geen knop
          hoeft te raden -- en zodat een knop die er niet mag zijn, er ook niet
          staat. Verlengen staat er met opzet nooit bij (zie de kop). */

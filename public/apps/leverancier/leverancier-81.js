@@ -19,7 +19,7 @@
     ).join('') : '<div class="s-1orklno">'+T('ap.none','Geen open sollicitaties. Kandidaten solliciteren via het startscherm van deze app, RTG-leden via de leden-app met hun cv.')+'</div>';
     html += decided.map(x => {
       const kanChat = x.status === 'uitgenodigd' || x.status === 'aangenomen';
-      const stLabel = x.status === 'uitgenodigd' ? T('ap.st.invited','uitgenodigd') : x.status === 'aangenomen' ? T('ap.st.hired','aangenomen') : T('ap.st.rejected','afgewezen');
+      const stLabel = x.status === 'uitgenodigd' ? T('ap.st.invited','uitgenodigd') : x.status === 'aangenomen' ? T('ap.st.hired','aangenomen') : x.status === 'ingetrokken' ? T('ap.st.terug','trok zich terug') : x.status === 'gesloten' ? T('ap.st.dicht','vacature weggehaald') : T('ap.st.rejected','afgewezen');
       return '<div class="tk-row done h-wrap"><div class="tk-t"><b>'+x.name+' · '+x.func+'</b><span>'+stLabel+'</span></div>'+
         (kanChat && a.manager ? '<button class="obtn primary" data-apchat="'+x.id+'" data-apname="'+encodeURIComponent(x.name)+'">'+T('ap.chat','Chat')+'</button>' : '')+'</div>';
     }).join('');
@@ -94,11 +94,13 @@
         await refresh(); openTab('team');
       } catch(e){ toast(e.message); }
     });
+    const vacGemeld = r => { if (r.gemeld) toast(r.gemeld + ' ' + T('vac.gemeld','sollicitant(en) kregen bericht.')); };
     document.querySelectorAll('[data-vactoggle]').forEach(b => b.addEventListener('click', async () => {
-      try { await API.call('/supplier/vacature/verwijder', { id: b.dataset.vactoggle, action: b.dataset.vacnow }); await refresh(); openTab('team'); } catch(e){ toast(e.message); }
+      try { await API.call('/supplier/vacature/verwijder', { id: b.dataset.vactoggle, action: b.dataset.vacnow }).then(vacGemeld); await refresh(); openTab('team'); } catch(e){ toast(e.message); }
     }));
     document.querySelectorAll('[data-vacdel]').forEach(b => b.addEventListener('click', async () => {
-      try { await API.call('/supplier/vacature/verwijder', { id: b.dataset.vacdel }); await refresh(); openTab('team'); } catch(e){ toast(e.message); }
+      if (!confirm(T('vac.delvraag','Deze vacature weghalen? Wie nog niet is uitgenodigd, krijgt bericht dat de sollicitatie is afgerond.'))) return;
+      try { await API.call('/supplier/vacature/verwijder', { id: b.dataset.vacdel }).then(vacGemeld); await refresh(); openTab('team'); } catch(e){ toast(e.message); }
     }));
     document.querySelectorAll('[data-talentyes]').forEach(b => b.addEventListener('click', async () => {
       try { await API.call('/supplier/talent/match', { id:b.dataset.talentyes, action:'interesse' }); toast('Wederzijdse interesse. De kandidaat beslist nu of de Deal Room opengaat.'); await refresh(); openTab('team'); } catch(e){ toast(e.message); }

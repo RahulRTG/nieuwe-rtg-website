@@ -579,9 +579,9 @@ const { codenaamVan, zijnVrienden } = sociaal;
 // laat-gebonden: de leden-kern (De Salon) mag nu de vriendschap tussen kijker en
 // auteur nakijken, zodat je een bericht van een vriend altijd ziet
 lidDeps.zijnVrienden = zijnVrienden;
-// Basisagenda en kalender delen dezelfde domeinlezers en sociale codenamen.
+// Basisagenda en kalender delen dezelfde lezers en codenamen.
 const agenda = require('./kern/agenda-samenstelling')({
-  db, save, bijeen, inBundel, crypto, anthropic, schoon, keyVanCodenaam, codenaamVan, sseToCustomer, boekingenVanKlant, opslagKlaar,
+  db, save, bijeen, inBundel, crypto, anthropic, schoon, keyVanCodenaam, codenaamVan, sseToCustomer, notify, boekingenVanKlant, opslagKlaar,
   reserveringenVanKlant: key => mijnReserveringen(key, Infinity) });
 /* Notities & Taken (kern/notities.js): het bord met notities en lijstjes.
    Krijgt de agenda mee, want een notitie met datum en tijd wordt een

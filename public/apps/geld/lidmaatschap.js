@@ -96,7 +96,7 @@
     try {
       var r = await w.Geld.api('/api/mijn/abonnement');
       ABO = r.abonnement || null;
-      vak.innerHTML = ABO ? beeldHtml(ABO) : geenHtml(r.reden);
+      vak.innerHTML = ABO ? beeldHtml(ABO) + w.RTGGeldAanmelding.termijnen(ABO) : geenHtml(r.reden);
     } catch (e) {
       vak.innerHTML = RTGLeeg.html(RTGLeeg.vanFout(e, { ey: 'Lidmaatschap', titel: 'Het lidmaatschap kon niet laden.' }));
     }
@@ -160,15 +160,17 @@
       '<div id="lmWrap">' +
         '<div id="lmUitslag"></div>' +
         '<div id="lmHoofd"><p class="stil">Laden...</p></div>' +
+        '<div id="lmAanmelding"></div>' +
         '<div id="lmAutomatisch"></div>' +
-        '<h2>Wat hier niet kan</h2>' +
-        '<div class="kaart"><p class="stil">Verlengen staat hier niet: de afgesproken prijs verandert alleen bij een ' +
-          'verlenging die het kantoor van RTG vastlegt, en niet met een knop in deze app.</p></div>' +
+        '<h2>Verlengen</h2>' +
+        '<div class="kaart"><p class="stil">Het kantoor van RTG verlengt een lidmaatschap, niet een knop in deze app: alleen dan kan de ' +
+          'afgesproken prijs veranderen. Na een verlenging komt er bericht, met de nieuwe einddatum.</p></div>' +
       '</div>',
     start: function () {
       ABO = null;
       $('#lmWrap').addEventListener('click', klik);
       laad();
+      w.RTGGeldAanmelding.start($('#lmAanmelding'));
       if (w.RTGGeldAbonnement) stopAanbod = w.RTGGeldAbonnement.start($('#lmAutomatisch'));
     },
     stop: function () { if (stopAanbod) stopAanbod(); stopAanbod = null; }

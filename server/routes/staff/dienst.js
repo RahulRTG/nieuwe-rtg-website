@@ -29,8 +29,11 @@ const dienstOpslag = require('../../kern/dienst-opslag')({ db }); // het verlof 
 
 app.post('/api/staff/mine', supplierAuth, (req, res) => {
   if (!req.actor.staffId) return res.status(403).json({ error: 'Alleen met een persoonlijke login.' });
+  const diensten = dienstOpslag.klok(req.supplier.code).filter(e => e && e.staffId === req.actor.staffId);
+  const herstel = diensten.filter(e => !e.out || (e.keur && e.keur.stand !== 'goed')).slice(0, 5)
+    .map(e => ({ id: e.id, in: e.in, out: e.out || null, stand: e.keur ? e.keur.stand : 'open', reden: (e.keur && e.keur.reden) || null }));
   res.json({
-    klok: klokVan(req.supplier.code, req.actor.staffId),
+    klok: klokVan(req.supplier.code, req.actor.staffId), herstel,
     verlof: dienstOpslag.verlof(req.supplier.code).filter(v => v.staffId === req.actor.staffId).slice(0, 10),
     pauze: werkbeleidPauzeStand(req.supplier.code, req.actor.staffId),
     trust: trustVan(req.supplier.code, req.actor.staffId)

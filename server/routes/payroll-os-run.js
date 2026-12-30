@@ -18,8 +18,9 @@
 'use strict';
 
 module.exports = (kern) => {
-  const { app, officeAuth, naamAuth, payrollOS, findSupplier, accounts, schoon } = kern;
+  const { app, officeAuth, naamAuth, payrollOS, findSupplier, schoon } = kern;
   if (!payrollOS) return;
+  const invoer = require('./payroll-os-invoer')(kern);
   // dezelfde regel als in ./payroll-os.js: wie de handeling deed, voor het spoor
   const wie = (req) => (req.actor && req.actor.name) || 'onbekend';
   /* DE HANDTEKENING KOMT UIT DE SESSIE, OP NAAM (AUTHORITY.md fase 5). Met de
@@ -55,47 +56,14 @@ module.exports = (kern) => {
     const periode = String(b.periode || '');
     if (!/^\d{4}-\d{2}$/.test(periode)) return res.status(400).json({ error: 'Kies een periode als 2026-07.' });
 
-    const personeel = accounts.listStaff(s.code).map(m => ({ id: m.id, naam: m.name }));
-    /* WIE UIT DIENST IS, HEEFT NOG RECHT OP ZIJN LAATSTE STROOK. listStaff geeft
-       alleen wie nu actief is; iemand die halverwege de maand wegging en van de
-       lijst is gehaald, viel zo uit de run van zijn laatste maand. Daarom ook
-       iedereen met een contract bij deze zaak; samenstellen kijkt per periode
-       of er dagen in dienst waren en slaat de rest over. */
-    const bekend = new Set(personeel.map(p => String(p.id)));
-    for (const sid of payrollOS.contracten.staffIdsVan(s.code)) {
-      if (bekend.has(String(sid))) continue;
-      const m = typeof accounts.getStaffByIdAny === 'function' ? accounts.getStaffByIdAny(Number(sid)) : null;
-      if (m && String(m.supplier_code || s.code).toUpperCase() !== String(s.code).toUpperCase()) continue;
-      personeel.push({ id: m ? m.id : Number(sid), naam: (m && m.name) || ('Oud-medewerker ' + sid), uitDienst: true });
-    }
-    const opzet = payrollOS.samenstellen.stel({ code: s.code, periode, personeel,
-      toeslagen: b.toeslagen, leeftijdsgroep: b.leeftijdsgroep });
+    const opzet = invoer.opzetVoor(s.code, periode, b);
 
     const r = payrollOS.run.open({ code: s.code, zaak: s.name, periode,
       land: (s.settings && s.settings.land) || 'NL', regels: opzet.regels, door: wie(req) });
     if (r.error) return res.status(r.status || 400).json(r);
 
-    /* Meteen nalopen: een run zonder bevindingenlijst nodigt uit om hem over te
-       slaan. De contracten gaan mee, zodat "loon zonder contract" echt gemeten
-       wordt en niet als vals alarm afgaat (zie kern/payroll/controles.js). */
-    /* HET DIENSTVERBAND (ARBEID.md par. 7a, besluit 1): wie een strook krijgt
-       zonder lopend dienstverband bij de entiteit van deze zaak, komt als
-       bevinding in de run. Alleen wie werkelijk een strook krijgt, en het
-       concern beslist -- de naam wordt pas hier opgehaald, binnen een try, zodat
-       een ontbrekende of weigerende grens de run nooit breekt. */
-    try {
-      const toets = kern.dienstverbandToets({ zaak: s.code, periode,
-        personeel: opzet.regels.map(r => { const st = accounts.getStaffById(r.staffId);
-          return { id: r.staffId, naam: r.naam, memberId: st && st.member_id != null ? st.member_id : null }; }) });
-      for (const b of (toets.bevindingen || [])) opzet.bevindingen.push(b);
-    } catch (e) {
-      opzet.bevindingen.push({ soort: 'dienstverband_niet_getoetst', ernst: 'laag', eigenaar: 'administrateur',
-        uitleg: 'Het dienstverband kon voor deze run niet worden getoetst.' });
-    }
-    const vorige = payrollOS.run.lijst(s.code).find(x => x.periode !== periode && x.stand === 'definitief');
-    const bev = payrollOS.controles.loop(payrollOS.run.haal(r.run.id), {
-      urenBevindingen: opzet.bevindingen, contracten: opzet.contracten,
-      vorigeRun: vorige ? payrollOS.run.haal(vorige.id) : null });
+    const bev = invoer.loopNa(r.run.id, opzet);
+    invoer.vraagManager(s.code, r.run);
     res.json(Object.assign(r, { bevindingen: bev.bevindingen, hoogOpen: bev.hoogOpen }));
   });
 
@@ -122,7 +90,9 @@ module.exports = (kern) => {
     const runId = String((req.body || {}).runId || '');
     const mag = payrollOS.controles.magDefinitief(runId);
     if (mag.error) return res.status(mag.status).json(mag);
-    antwoord(res, payrollOS.run.maakDefinitief(runId, tekenaar(req)));
+    const r = payrollOS.run.maakDefinitief(runId, tekenaar(req));
+    if (r.ok && !r.ongewijzigd) invoer.meldKlaar(payrollOS.run.haal(runId));
+    antwoord(res, r);
   });
 
   app.post('/api/office/payroll/run/verklaar', officeAuth, (req, res) => {
@@ -131,10 +101,27 @@ module.exports = (kern) => {
       b.staffId != null ? Number(b.staffId) : null, schoon(b.verklaring, 400), wie(req)));
   });
 
+  /* Corrigeren. Zonder `regels` stelt de server de run opnieuw samen uit de klok,
+     de contracten en het verlof zoals die er NU staan; dat is wat het scherm doet,
+     want uren die een client meestuurt zijn geen bron. Wie in de oude run stond
+     staat er altijd in, ook met nul: anders verdwijnt een terugvordering. */
   app.post('/api/office/payroll/run/corrigeer', officeAuth, (req, res) => {
+    const b = req.body || {}, oud = payrollOS.run.haal(String(b.runId || ''));
+    const zelf = !Array.isArray(b.regels) && oud && oud.stand === 'definitief';
+    const opzet = zelf ? invoer.opzetCorrectie(oud) : null;
+    const r = payrollOS.run.corrigeer({ runId: String(b.runId || ''), regels: zelf ? opzet.regels : b.regels,
+      door: wie(req), reden: schoon(b.reden, 300) });
+    if (r.ok) {
+      if (zelf) invoer.loopNa(r.run.id, opzet);
+      invoer.vraagManager(oud.code, r.run);
+    }
+    antwoord(res, r);
+  });
+
+  /* Een concept dat niet klopt laten vervallen, zodat de maand opnieuw kan. */
+  app.post('/api/office/payroll/run/vervallen', officeAuth, (req, res) => {
     const b = req.body || {};
-    antwoord(res, payrollOS.run.corrigeer({ runId: String(b.runId || ''), regels: b.regels,
-      door: wie(req), reden: schoon(b.reden, 300) }));
+    antwoord(res, payrollOS.run.laatVervallen({ runId: String(b.runId || ''), door: wie(req), rol: 'administrateur', reden: schoon(b.reden, 300) }));
   });
 
   /* De DRIE UITGANGEN uit een definitieve run -- de boeking, het betaalbestand

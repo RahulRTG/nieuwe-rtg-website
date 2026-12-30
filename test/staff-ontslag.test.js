@@ -169,16 +169,25 @@ test('4. staff/remove trekt de uitnodiging van precies die plek in', () => {
 /* Twee routes halen iemand uit het team: staff/remove en het intrekken van een
    geclaimde uitnodiging. De tweede liet een half geclaimde tweede code van
    hetzelfde lid staan (herkeuring 2 van ronde 7, live gezien). Beide moeten
-   dus eerst trekInVoorStaff aanroepen en pas daarna de plek uitzetten. */
+   dus eerst trekInVoorStaff aanroepen en pas daarna de plek uitzetten.
+   Sinds 30 december 2026 staat het weghalen in ./werving/uit-team.js, omdat de
+   eigenaar in RTG Concern dezelfde stap kan zetten: de volgorde wordt daar gemeten,
+   en staff/remove moet daar langs en mag de plek niet zelf uitzetten. */
 for (const pad of ['/api/supplier/staff/remove', '/api/supplier/staff/invite/intrek']) {
   test('5. ' + pad + ' trekt in voordat de plek uit gaat', () => {
-    const bron = fs.readFileSync(path.join(__dirname, '../server/routes/supplier/werving/personeel.js'), 'utf8');
+    const lees = f => fs.readFileSync(path.join(__dirname, '../server/routes/supplier/werving/' + f), 'utf8');
+    const bron = lees('personeel.js'), team = lees('uit-team.js');
     const begin = bron.indexOf("'" + pad + "'");
-    const route = bron.slice(begin, bron.indexOf('app.post(', begin + 10));
+    let route = bron.slice(begin, bron.indexOf('app.post(', begin + 10));
+    if (pad.endsWith('/remove')) {
+      assert.match(route, /await uitTeam\(/, 'staff/remove gaat langs uitTeam');
+      assert.doesNotMatch(route, /deactivateStaff\(/, 'en zet de plek niet zelf uit');
+      route = team.slice(team.indexOf('async function uitTeam('));
+    }
     const trek = route.indexOf('trekAllesIn('), uit = route.indexOf('deactivateStaff(');
     assert.ok(trek > 0, pad + ' roept trekAllesIn aan');
     // trekAllesIn zelf trekt de uitnodigingen (N36, N52) en de doossleutels (N53) in
-    const hulp = bron.slice(bron.indexOf('async function trekAllesIn('), bron.indexOf('const telling'));
+    const hulp = team.slice(team.indexOf('async function trekAllesIn('), team.indexOf('async function uitTeam('));
     assert.match(hulp, /trekInVoorStaff\(/, 'de uitnodigingen');
     assert.match(hulp, /trekInVanPlek\(/, 'de doossleutels');
     assert.ok(uit > trek, 'eerst intrekken, dan pas de plek uitzetten: lukt het intrekken niet, dan verandert er niets');

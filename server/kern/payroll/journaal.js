@@ -44,7 +44,19 @@ function maakJournaal({ opslag, save, nu, crypto }) {
   /* ---------- de boeking ---------- */
   /* Kosten aan de debetkant (per grootboekrekening uit het componentenregister),
      schulden aan de creditkant. De som moet nul zijn. */
-  function boeking(run) {
+  /* EEN CORRECTIE BOEKT HET VERSCHIL. De strook van een correctierun is de hele
+     nieuwe strook, en de oude run is al geboekt: de volle strook nog eens boeken
+     telt het loon dubbel. De oude strook gaat er dus af. `volledig` geeft de hele
+     strook, voor de correctieaangifte: die vervangt de oude in haar geheel. */
+  const strokenOmTeBoeken = (run, volledig) => {
+    const nieuw = run.stroken.map(s => ({ st: s.strook, maal: 1 }));
+    if (!run.correctieVan || volledig) return nieuw;
+    const oud = opslag.bak('payrollRunsV2').find(r => r.id === run.correctieVan);
+    const mee = new Set(run.stroken.map(s => s.staffId));
+    return nieuw.concat(((oud && oud.stroken) || []).filter(s => mee.has(s.staffId)).map(s => ({ st: s.strook, maal: -1 })));
+  };
+
+  function boeking(run, opties) {
     if (!run) return { status: 404, error: 'Deze loonrun kennen we niet.' };
     if (run.stand !== 'definitief')
       return { status: 409, error: 'Een loonjournaal komt alleen uit een definitieve loonrun.' };
@@ -53,25 +65,24 @@ function maakJournaal({ opslag, save, nu, crypto }) {
     let netto = 0, heffing = 0, inhoudingen = 0, lasten = 0;
     const zonderRekening = [];
 
-    for (const s of run.stroken) {
-      const st = s.strook;
+    for (const { st, maal } of strokenOmTeBoeken(run, opties && opties.volledig)) {
       for (const r of st.regels) {
         if (r.soort === 'bruto') {
           if (!r.grootboek) { zonderRekening.push(r.component); continue; }
-          debet[r.grootboek] = (debet[r.grootboek] || 0) + r.centen;
+          debet[r.grootboek] = (debet[r.grootboek] || 0) + maal * r.centen;
         } else if (r.soort === 'inhouding') {
-          inhoudingen += r.centen;
+          inhoudingen += maal * r.centen;
         } else if (r.soort === 'netto') {
           /* Een nettocomponent verhoogt of verlaagt wat er wordt uitbetaald
              zonder door de belasting te gaan; hij hoort dus wel in de kosten
              thuis, op zijn eigen rekening. */
           if (!r.grootboek) { zonderRekening.push(r.component); continue; }
-          debet[r.grootboek] = (debet[r.grootboek] || 0) + r.centen;
+          debet[r.grootboek] = (debet[r.grootboek] || 0) + maal * r.centen;
         }
       }
-      netto += st.nettoCenten;
-      heffing += st.loonheffingCenten;
-      lasten += st.werkgeverslastenCenten;
+      netto += maal * st.nettoCenten;
+      heffing += maal * st.loonheffingCenten;
+      lasten += maal * st.werkgeverslastenCenten;
     }
     if (zonderRekening.length)
       return { status: 422, error: 'Deze looncomponenten hebben geen grootboekrekening; dan is niet te zeggen waar het bedrag heen gaat.',

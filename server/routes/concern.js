@@ -156,9 +156,10 @@ module.exports = (kern) => {
      (bedrijf/zaakketen.js), als hulp doorgegeven, zoals personeelVan. */
   const beheertZaak = (req, code) => KETEN.beheertZaak(accounts, code, req.session.key);
   require('./concern/vestiging')(kern, { mijn, mijnVestiging, stuur, nietGevonden, beheertZaak });
-  require('./concern/mensen')(kern, { mijn, mijnVestiging, stuur, nietGevonden, personeelVan });
+  const { meldEinde } = require('./concern/gelijkloop')(kern, { mijn, stuur, nietGevonden });
+  require('./concern/mensen')(kern, { mijn, mijnVestiging, stuur, nietGevonden, personeelVan, meldEinde });
   require('./concern/rechten')(kern, { mijn, stuur, nietGevonden });
-  require('./concern/verandering')(kern, { mijn, stuur, nietGevonden });
+  require('./concern/verandering')(kern, { mijn, stuur, nietGevonden, meldEinde });
   require('./concern/duiding')(kern, { mijn, stuur, nietGevonden });
   require('./concern/rekening')(kern, { mijn, stuur, nietGevonden });
   require('./concern/werkruimte')(kern, { mijn, stuur, nietGevonden });

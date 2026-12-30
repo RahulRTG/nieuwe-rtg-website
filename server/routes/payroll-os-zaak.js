@@ -53,6 +53,16 @@ module.exports = (kern) => {
     antwoord(res, payrollOS.run.keurGoed(r.id, 'manager', req.actor.name, req.actor.staffId));
   });
 
+  /* Klopt de run niet, dan stuurt de manager hem terug met een reden. Hij vervalt
+     en het kantoor stelt de maand opnieuw samen; er is dus altijd een uitweg
+     anders dan toch maar tekenen. */
+  app.post('/api/supplier/payroll/terug', supplierAuth, (req, res) => {
+    if (!managerOnly(req, res)) return;
+    const b = req.body || {}, r = payrollOS.run.haal(String(b.runId || ''));
+    if (!r || r.code !== req.supplier.code) return res.status(404).json({ error: 'Deze loonrun kennen we niet.' });
+    antwoord(res, payrollOS.run.laatVervallen({ runId: r.id, door: req.actor.name, rol: 'manager', reden: schoon(b.reden, 300) }));
+  });
+
   /* ---------- contracten ----------
      ZONDER DEZE ROUTES DRAAIT ER NOOIT EEN LOONSTROOK. Dat was geen theorie:
      /api/office/payroll/run/open slaat iedereen over die geen contract heeft

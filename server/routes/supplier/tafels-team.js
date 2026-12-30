@@ -108,6 +108,8 @@ app.post('/api/supplier/leave/decide', supplierAuth, (req, res) => {
     const m = payrollOS.verzuim.meld(req.supplier.code, v.staffId, { soort: 'vakantie', van: v.van, tot: v.tot }, req.actor.name);
     if (m && m.error) console.error('[verzuim] goedgekeurd verlof niet vastgelegd:', m.error, m.bezwaren || '');
   }
+  notifySupplier.medewerkers(req.supplier.code, [[v.staffId, { icon: 'agenda', title: v.status === 'goedgekeurd' ? 'Verlof goedgekeurd' : 'Verlof afgewezen',
+    body: v.van + ' t/m ' + v.tot + (v.status === 'goedgekeurd' ? '. U bent dan vrij.' : '. Overleg met ' + req.actor.name + ' over andere dagen.') }]], () => {});
   save();
   // besluit B1: de manager en wie het betreft (op zijn staffId), geen collega
   logActivity(req.supplier.code, { name: req.actor.name, staffId: v.staffId }, (v.status === 'goedgekeurd' ? 'keurde verlof goed van ' : 'wees verlof af van ') + v.name, 'afwezig');

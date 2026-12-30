@@ -130,7 +130,9 @@ app.post('/api/supplier/notifications', supplierAuth, (req, res) => {
 
 app.post('/api/supplier/notifications/read', supplierAuth, (req, res) => {
   // de gelezen-vlag van een beperkte melding is per lezer (kern/leverancier/personeelzicht.js)
-  (db.data.supplierNotifications[req.supplier.code] || []).forEach(n => personeelzicht.meldingGelezen(n, req.actor));
+  // met `ids` alleen die (de PDA tikt een bericht aan jezelf weg); zonder `ids` de hele bel
+  const ids = Array.isArray(req.body.ids) ? new Set(req.body.ids.slice(0, 40).map(String)) : null;
+  (db.data.supplierNotifications[req.supplier.code] || []).filter(n => !ids || ids.has(String(n.id))).forEach(n => personeelzicht.meldingGelezen(n, req.actor));
   save();
   res.json({ ok: true });
 });

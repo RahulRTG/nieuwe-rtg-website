@@ -57,6 +57,8 @@ module.exports = ({ save, kap, nu }) => {
     if (!b) return { nodig: true, stand: 'ontbreekt', vraag: eisVan(a.bedrijf.type),
       uitleg: 'Uw aanvraag staat op de stapel. Uw zaak wordt klaargezet zodra een medewerker uw ' +
         eisVan(a.bedrijf.type) + ' heeft gezien.' };
+    if (b.afgewezen) return { nodig: true, stand: 'afgewezen', bewijs: b, vraag: eisVan(a.bedrijf.type),
+      uitleg: 'Dit stuk is niet goed: ' + b.afgewezen.reden + ' Dien het opnieuw in.' };
     if (b.afgetekend && verlopen(b)) return { nodig: true, stand: 'verlopen', bewijs: b,
       uitleg: 'Het stuk dat wij van u zagen liep af op ' + b.geldigTot + '. Dien het vernieuwde stuk in; ' +
         'een medewerker kijkt er opnieuw naar.' };
@@ -120,6 +122,7 @@ module.exports = ({ save, kap, nu }) => {
     if (!a.bedrijf || !a.bedrijf.bewijsNodig) return { status: 409, error: 'Voor dit genre is geen bewijs nodig.' };
     if (!a.bewijs) return { status: 409, error: 'Er is nog geen stuk ingediend.' };
     if (a.bewijs.afgetekend) return { status: 409, error: 'Dit stuk is al afgetekend.' };
+    if (a.bewijs.afgewezen) return { status: 409, error: 'Dit stuk is afgewezen; wacht op een nieuw stuk.' };
     const naam = kap(door, 60);
     if (!naam) return { status: 400, error: 'Wie tekent af? Een aftekening zonder naam is geen aftekening.' };
     a.bewijs.afgetekend = { door: naam, at: nu() };
@@ -127,6 +130,20 @@ module.exports = ({ save, kap, nu }) => {
     save();
     return { ok: true, bewijs: a.bewijs,
       grens: 'Vastgelegd is dat ' + naam + ' het stuk heeft gezien. RTG is geen inspectie en toetst de inhoud niet.' };
+  }
+
+  /* Niet goed: onleesbaar, het verkeerde stuk, een nummer dat niet klopt. Met een reden
+     die de aanvrager leest, en daarna mag hij opnieuw indienen. */
+  function bewijsWeiger(a, waarom, door) {
+    if (!a.bewijs) return { status: 409, error: 'Er is nog geen stuk ingediend.' };
+    if (a.bewijs.afgetekend || a.bewijs.afgewezen) return { status: 409, error: 'Over dit stuk is al beslist.' };
+    const naam = kap(door, 60), reden = kap(waarom, 200);
+    if (!naam) return { status: 400, error: 'Wie wijst dit af? Log in op naam.' };
+    if (reden.length < 4) return { status: 400, error: 'Zeg wat er niet goed is; de aanvrager leest dit.' };
+    a.bewijs.afgewezen = { door: naam, at: nu(), reden: /[.!?]$/.test(reden) ? reden : reden + '.' };
+    a.bijgewerkt = nu();
+    save();
+    return { ok: true, reden: a.bewijs.afgewezen.reden };
   }
 
   /* DE POORT. Wordt door de provisioning gevraagd voordat er een zaak ontstaat.
@@ -141,7 +158,7 @@ module.exports = ({ save, kap, nu }) => {
     return !!(a.bewijs && a.bewijs.afgetekend && !verlopen(a.bewijs));
   }
 
-  return { BEWIJS_EISEN: EISEN, bewijsStand, bewijsIndien, bewijsTeken, bewijsKlaar,
+  return { BEWIJS_EISEN: EISEN, bewijsStand, bewijsIndien, bewijsTeken, bewijsWeiger, bewijsKlaar,
     bewijsHerkeuring, bewijsEisVan: eisVan };
 };
 

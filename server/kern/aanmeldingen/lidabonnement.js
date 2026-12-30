@@ -77,7 +77,8 @@ module.exports = ({ A, B, contracten, PASSEN, eur, zegOpLidmaatschap }) => {
     return require('./lidabonnement-termijnen')({ rij, contract: gekozen, contracten, op: Date.now(), eindigtOp });
   }
 
-  const { beeld, datum } = require('./lidabonnement-beeld')({ contracten, PASSEN, eur, komende });
+  const termijnen = (aanmeldingId, contractId) => { const r = B().find(x => x.aanmeldingId === String(aanmeldingId) && x.contractId === contractId); return (r && r.termijnen) || []; };
+  const { beeld, datum } = require('./lidabonnement-beeld')({ contracten, PASSEN, eur, komende, termijnen });
 
   /* WAT HET LID LEEST. In de stem van zijn eigen pas (CLAUDE.md: "je" bij de
      RTG Pass, "u" bij Lifestyle en Business).

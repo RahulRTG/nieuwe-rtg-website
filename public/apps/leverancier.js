@@ -2889,6 +2889,8 @@
       // hr-plus (los script leverancier-hr.js): inwerktrajecten,
       // groeigesprekken, certificaten & bevoegdheden en dienstjaren;
       // display:contents laat de kaarten in het kantoorraster meelopen
+      // de uren die een mens moet nakijken en de loonrun die op een handtekening wacht
+      html += '<div id="hrLoonWortel" class="s-q28qmq"></div>';
       html += '<div id="hrPlusWortel" class="s-q28qmq"></div>';
     }
 /* de menukaart per station (keuken of bar) */
@@ -3555,6 +3557,7 @@
     if (window.RTGZaakKantoor) RTGZaakKantoor.bind(el, { boData: boData, vwData: vwData, T: T, S: S, toast: toast, esc: esc, eur: eur, lang: lang });
     // hr-plus (los script): de volle HR-kamer op de eigen API
     if (window.RTGZaakHR) RTGZaakHR.bind(el, { api: (p, b) => API.call(p, b), T: T, esc: esc, toast: toast, staff: (state && state.staff) || [] });
+    if (window.RTGZaakLoon) RTGZaakLoon.bind(el, { api: (p, b) => API.call(p, b), T: T, esc: esc, toast: toast });
     // pr-plus (los script): planner, nieuwsbrief, bereik + Persdossier
     if (window.RTGZaakPR) RTGZaakPR.bind(el, { api: (p, b) => API.call(p, b), T: T, esc: esc, toast: toast, S: S, lang: lang, mktData: mktData, fotos: (state && state.photos) || [] });
     if (window.RTGZaakPuls) RTGZaakPuls.bind(el, { api: (p, b) => API.call(p, b), T: T, esc: esc, toast: toast, S: S });
@@ -3625,7 +3628,12 @@
       try { await API.call('/supplier/apply/decide', { id: b.dataset.kno, action: 'afwijzen' }); await refresh(); } catch(e){ toast(e.message); }
     }));
     el.querySelectorAll('[data-kdel]').forEach(b => b.addEventListener('click', async () => {
-      try { await API.call('/supplier/staff/remove', { staffId: b.dataset.kdel }); await refresh(); } catch(e){ toast(e.message); }
+      if (!confirm(T('kt.ontslagvraag','Deze persoon kan dan niet meer bij uw zaak. Loonstroken blijven leesbaar. Doorgaan?'))) return;
+      try {
+        const r = await API.call('/supplier/staff/remove', { staffId: b.dataset.kdel });
+        toast(r.dienstverband ? T('kt.dienstloopt','Toegang gesloten. Het dienstverband loopt nog: de werkgever beëindigt het in RTG Concern.') : T('kt.ontslagok','Toegang gesloten.'));
+        await refresh();
+      } catch(e){ toast(e.message); }
     }));
     // binds van het THUIS-KANTOOR (sectie 'thuis' in het Kantoor)
     el.querySelectorAll('[data-thok]').forEach(b => b.addEventListener('click', async () => {
@@ -4439,7 +4447,7 @@
 
   // ---- contracten: opstellen en ondertekenen ----
   let contracten = null;
-  const CON_ST = { 'wacht': 'wacht op handtekening(en)', 'getekend': 'volledig getekend', 'geweigerd': 'geweigerd' };
+  const CON_ST = { 'wacht': 'wacht op handtekening(en)', 'getekend': 'volledig getekend', 'geweigerd': 'geweigerd', 'ingetrokken': 'ingetrokken', 'verlopen': 'verlopen' };
   async function laadContracten(){
     if (!API.live) return;
     try { contracten = (await API.call('/supplier/contracten')).contracten; } catch(e){ contracten = []; }
@@ -4486,13 +4494,16 @@
       (contracten.length ? contracten.map(c => {
         const ontv = c.partij.kind === 'lid' ? c.partij.codename : c.partij.naam;
         const zaakGetekend = !!c.tekenZaak, partijGetekend = !!c.tekenPartij;
-        const magZaakTekenen = canEdit && !zaakGetekend && c.status !== 'geweigerd';
-        const magIkTekenen = !partijGetekend && c.partij.kind === 'staff' && c.status !== 'geweigerd' && !canEdit;
+        const magZaakTekenen = canEdit && !zaakGetekend && c.status === 'wacht';
+        const magIkTekenen = !partijGetekend && c.partij.kind === 'staff' && c.status === 'wacht' && !canEdit;
         return '<div class="mitem"><div class="r1"><span class="nm">'+esc(c.titel)+'</span><span class="pr s-pao10c">'+T('ct.st.'+c.status, CON_ST[c.status]||c.status)+'</span></div>'+
           '<div class="ds">'+T('ct.soort.'+c.soort, c.soort)+' \u00B7 '+esc(ontv)+' \u00B7 '+(zaakGetekend?'\u2705':'\u25CB')+' '+T('ct.zaak','zaak')+' / '+(partijGetekend?'\u2705':'\u25CB')+' '+T('ct.partij','ontvanger')+'</div>'+
           (c.velden && c.velden.length ? '<div class="ds">'+c.velden.map(v=>esc(v.label)+': '+esc(v.waarde)).join(' \u00B7 ')+'</div>' : '')+
           '<details class="h-mt30"><summary class="s-1e3zego">'+T('ct.tekst','Voorwaarden')+'</summary><div class="s-17ktn50">'+esc(c.tekst)+'</div></details>'+
           ((magZaakTekenen||magIkTekenen)?'<div class="h-mt50"><button class="obtn primary" data-cteken="'+c.ref+'">'+T('ct.teken','Onderteken')+'</button></div>':'')+
+          (canEdit && c.status === 'wacht' && !partijGetekend ? '<div class="h-mt50"><button class="obtn" data-ctintrek="'+c.ref+'">'+T('ct.intrek','Intrekken')+'</button></div>' : '')+
+          (c.status === 'wacht' && c.verloopt ? '<div class="ds">'+T('ct.tot','Verloopt op')+' '+new Date(c.verloopt).toLocaleDateString(document.documentElement.lang || undefined)+'</div>' : '')+
+          (c.gesloten && c.gesloten.reden ? '<div class="ds">'+T('ct.reden','Reden')+': '+esc(c.gesloten.reden)+'</div>' : '')+
           '</div>';
       }).join('') : '<div class="empty">'+T('ct.geen','Nog geen contracten.')+'</div>')+'</div>';
     if (canEdit){
@@ -4511,10 +4522,14 @@
       if (!naam) return;
       try { await API.call('/supplier/contract/teken', { ref: k.dataset.cteken, naam, akkoord: true }); toast(T('ct.tekenok','Ondertekend.')); await laadContracten(); openTab('contract'); } catch(e){ toast(e.message); }
     }));
+    document.querySelectorAll('[data-ctintrek]').forEach(k => k.addEventListener('click', async () => {
+      if (!confirm(T('ct.intrekvraag','Dit contract intrekken? De ontvanger krijgt bericht en kan niet meer tekenen.'))) return;
+      try { await API.call('/supplier/contract/intrek', { ref: k.dataset.ctintrek }); toast(T('ct.intrekok','Ingetrokken.')); await laadContracten(); openTab('contract'); } catch(e){ toast(e.message); }
+    }));
     const ontvSel = document.getElementById('ctOntv');
     if (ontvSel){
       const staffSel = document.getElementById('ctStaff');
-      if (staffSel) staffSel.innerHTML = (Array.isArray(state.team) ? state.team : []).map(m => '<option value="'+m.id+'">'+esc(m.name)+' ('+esc(m.func||m.role||'')+')</option>').join('');
+      if (staffSel) staffSel.innerHTML = (Array.isArray(state.staff) ? state.staff : []).map(m => '<option value="'+m.id+'">'+esc(m.name)+' ('+esc(m.func||m.role||'')+')</option>').join('');
       ontvSel.addEventListener('change', () => {
         document.getElementById('ctLidVeld').style.display = ontvSel.value === 'lid' ? '' : 'none';
         document.getElementById('ctStaffVeld').style.display = ontvSel.value === 'staff' ? '' : 'none';
@@ -9793,7 +9808,9 @@
 
     // sollicitaties: overal hetzelfde kanaal, de manager beslist
     const apps = (state.applications || []).filter(x => x.status === 'nieuw');
-    const decided = (state.applications || []).filter(x => x.status !== 'nieuw').slice(0, 4);
+    // wie is uitgenodigd wacht nog op een besluit en blijft dus altijd staan
+    let dichtNog = 4;
+    const decided = (state.applications || []).filter(x => x.status !== 'nieuw' && (x.status === 'uitgenodigd' || dichtNog-- > 0));
     html += '<div class="card"><div class="tt-h">'+T('ap.h','Sollicitaties')+(apps.length?' <i class="gc-unread">'+apps.length+'</i>':'')+'</div>';
 /* het cv van een sollicitant die via RTG kwam */
     const apCv = x => {
@@ -9816,7 +9833,7 @@
     ).join('') : '<div class="s-1orklno">'+T('ap.none','Geen open sollicitaties. Kandidaten solliciteren via het startscherm van deze app, RTG-leden via de leden-app met hun cv.')+'</div>';
     html += decided.map(x => {
       const kanChat = x.status === 'uitgenodigd' || x.status === 'aangenomen';
-      const stLabel = x.status === 'uitgenodigd' ? T('ap.st.invited','uitgenodigd') : x.status === 'aangenomen' ? T('ap.st.hired','aangenomen') : T('ap.st.rejected','afgewezen');
+      const stLabel = x.status === 'uitgenodigd' ? T('ap.st.invited','uitgenodigd') : x.status === 'aangenomen' ? T('ap.st.hired','aangenomen') : x.status === 'ingetrokken' ? T('ap.st.terug','trok zich terug') : x.status === 'gesloten' ? T('ap.st.dicht','vacature weggehaald') : T('ap.st.rejected','afgewezen');
       return '<div class="tk-row done h-wrap"><div class="tk-t"><b>'+x.name+' · '+x.func+'</b><span>'+stLabel+'</span></div>'+
         (kanChat && a.manager ? '<button class="obtn primary" data-apchat="'+x.id+'" data-apname="'+encodeURIComponent(x.name)+'">'+T('ap.chat','Chat')+'</button>' : '')+'</div>';
     }).join('');
@@ -9891,11 +9908,13 @@
         await refresh(); openTab('team');
       } catch(e){ toast(e.message); }
     });
+    const vacGemeld = r => { if (r.gemeld) toast(r.gemeld + ' ' + T('vac.gemeld','sollicitant(en) kregen bericht.')); };
     document.querySelectorAll('[data-vactoggle]').forEach(b => b.addEventListener('click', async () => {
-      try { await API.call('/supplier/vacature/verwijder', { id: b.dataset.vactoggle, action: b.dataset.vacnow }); await refresh(); openTab('team'); } catch(e){ toast(e.message); }
+      try { await API.call('/supplier/vacature/verwijder', { id: b.dataset.vactoggle, action: b.dataset.vacnow }).then(vacGemeld); await refresh(); openTab('team'); } catch(e){ toast(e.message); }
     }));
     document.querySelectorAll('[data-vacdel]').forEach(b => b.addEventListener('click', async () => {
-      try { await API.call('/supplier/vacature/verwijder', { id: b.dataset.vacdel }); await refresh(); openTab('team'); } catch(e){ toast(e.message); }
+      if (!confirm(T('vac.delvraag','Deze vacature weghalen? Wie nog niet is uitgenodigd, krijgt bericht dat de sollicitatie is afgerond.'))) return;
+      try { await API.call('/supplier/vacature/verwijder', { id: b.dataset.vacdel }).then(vacGemeld); await refresh(); openTab('team'); } catch(e){ toast(e.message); }
     }));
     document.querySelectorAll('[data-talentyes]').forEach(b => b.addEventListener('click', async () => {
       try { await API.call('/supplier/talent/match', { id:b.dataset.talentyes, action:'interesse' }); toast('Wederzijdse interesse. De kandidaat beslist nu of de Deal Room opengaat.'); await refresh(); openTab('team'); } catch(e){ toast(e.message); }

@@ -3,7 +3,7 @@
     "op": "2026-12-30T08:04:18.564Z",
     "commit": "f912d3cc1",
     "boomVuil": false,
-    "boomAnders": 1,
+    "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
     "node": "v24.24.0"
   },
@@ -25833,12 +25833,19 @@
       }
     },
     "stuurlus-voltooiing.test.js": {
-      "soort": "puur",
+      "soort": "gericht",
       "staat": "gezakt",
-      "module": "server/kern/stuur/lus.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 1,
-      "geprobeerd": 1
+      "module": "server/kern/stuur/lus-zwaar.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 3,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-29/github-nieuwe-rtg-website-2/rahul-mutation-evidence-deelpoort/stuurlus-voltooiing.test.js.evidence.json",
+        "sha256": "505fed01daf411393f45b23675a7c33c9ed4378ca7f537070010c55de816c225",
+        "commit": "6e1e3dd86d9f5799be482fd8e4f502169fcccbaa",
+        "sourceSha256": "ef24621ec8a5c83ac3dc72c9cb774f56ec6a6e638fa710a42104d3af21d759bf",
+        "testSha256": "1069bdef0224d7f29d41fb3b9a6af0b4b5ce6c184181783a3273e3c64fe441d3"
+      }
     },
     "stuurplafond.test.js": {
       "soort": "puur",

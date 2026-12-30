@@ -109,6 +109,93 @@ branch `codex/rahul-universal-intelligence`. Naburige werkboom
 Node v24.18.0, macOS arm64. Op verzoek voortgezet in draft-PR #831;
 geen merge naar main of productieactie.
 
+### Integratie na PR #838 — actuele main 6a8b2f54a
+
+Kandidaat d9fcb971281f8ea03b3891739247f0d46e26a0e8 is volledig lokaal
+VOORBEREID, ronde 205f72ec-daaf-4129-ab4e-a478a5b73585: achttien
+broncontroles en alle geselecteerde registertests groen. Impact 1086 unit- en
+19 browserbestanden; CI_FULL_REQUIRED. Na push bleek PR #831 CONFLICTING:
+main was verder gegaan naar 6a8b2f54a met onder meer de verkoopcommissie- en
+onderwijswijzigingen. Daarom wordt die hoofdlijn in de werkbranch geïntegreerd,
+zonder merge naar main of productieactie.
+
+23 conflicten in afgeleide projecties, tellingen, meetregisters en beeldherkomst;
+geen tekstconflict in de Rahul-bron. Bestaande canonieke scripts herbouwen de
+projecties uit de gecombineerde bron. MUTATIES behoudt alle twintig gewijzigde
+toetsregels van deze branch en twaalf uit main; geen overlappende wijzigingen
+van dezelfde regel. Groei-historie van bewijsschuld blijft behouden. Achterstand
+762, inclusief de eerder gedocumenteerde drie open gevolgmetingen; geen nieuwe
+aflossingsclaim. De snapshots van beide ouders staan onder
+.release/rahul-universal/commissie-{basis,branch,main}-*.json.
+
+De nieuwe DEKKING-projectie bevat 5855 historisch waargenomen routes, afgeleid
+uit de 5854 aangeraakt-regels van main plus het bestaande PR-routejournaal.
+Export: main-6a8b2f54a-historische-waarnemingen.txt onder dezelfde logmap.
+Dit is expliciet een geïmporteerde waarnemingsunie, geen nieuwe volledige
+suite, actueel uitvoeringsbewijs of releasekwalificatie.
+
+333/333 integratietests groen, nul skips: de 21 gewijzigde unit-/HTTP-toetsbestanden
+uit main plus tien gerichte Rahul-toetsbestanden; selectie, log en echt
+routejournaal staan in commissie-testselectie.json, commissie-tests.log en
+commissie-integratie-routes.log. Node v24.18.0, macOS arm64, concurrency 2.
+De 116 eerder genoemde tests zitten hierin en worden niet opgeteld.
+Twee echte appbeelden opnieuw vastgelegd met het bestaande websitebeelden-script,
+één ongewijzigd beeld hergebruikt; het gewijzigde partnerbeeld is visueel
+gecontroleerd. Geen browser-/dependencywijziging. De volledige browser-suite,
+remote CI, actuele performance en productieachtige kwalificatie blijven open.
+Mergecommit 4701fd041 behoudt beide ouders. Daarna zijn de schone projecties
+opnieuw gegenereerd. De eerste normcontrole wees één inventaris uit de vuile
+mergetoestand af; canonieke hergeneratie van MUTATIEINVENTARIS herstelde die
+herkomst. Herhaalde normcontrole groen zonder normwijziging, nul registers
+uit vuile bron (commissie-norm-herstel.log). De volgende bewijscommit bevat
+alleen dit verslag en projecties; volledige voorbereiding en remote CI op die
+gecombineerde kandidaat blijven vereist.
+
+### Vervolgdeeltaken stoppen bij open werk — vervolg op 5df77af22
+
+De eerdere slotblokkade is opgeheven. Kandidaat
+5df77af22ed0932d06c041cb5e8cbff9fd4bdd57 is volledig lokaal VOORBEREID,
+ronde b64ddcc4-a007-47b6-9177-c1ae8d957ae3: achttien broncontroles en alle
+geselecteerde registertests groen. Impact 1086 unit- en 19 browserbestanden;
+CI_FULL_REQUIRED. Log compactplan-ready-vervolg.log. CodeQL is remote groen;
+de overige CI is bij deze doorsnede nog niet volledig afgerond. Geen merge.
+
+De zware stuurlus ging na een onvoltooide deeltaak of wachtend voorstel door
+naar een volgende deeltaak zolang nog budget over was. De planner levert
+alleen namen, geen contract dat onafhankelijkheid van dat vervolg aantoont.
+De bestaande orkestratie stopt nu na een ontbrekend/onvoltooid eindantwoord
+of open route-uitkomst. Uitkomsten worden per afzonderlijke aanroep via de
+bestaande taakbeeld/bon-projectie beoordeeld: een latere 200 op hetzelfde pad
+wist een eerdere weigering, fout of bevestigingsvraag niet. Een normale
+leesuitkomst blijft vervolgwerk toelaten. Niet gestarte deeltaken en hun reden
+blijven zichtbaar, ook wanneer de vaste eindtekst een modelclaim vervangt.
+Er volgt geen synthese van deze onvoltooide keten.
+
+Nulmeting 8/11 groen: drie nieuwe regressies falen. Na herstel 116/116 gerichte
+en aansluitende tests groen, nul skips (inclusief de 51 gerichte tests, niet
+optellen). Logs deelpoort-{voor,na,volledig}.log onder .release/rahul-universal.
+De lokale HTTP-proef gebruikt de echte voorstel- en bevestigingspoort: nul
+vervolgaanroepen, voorstelinhoud intact, vervolgens precies één aanroep na
+expliciete menselijke bevestiging en afwijzing van een herhaalde bevestiging.
+Provider, sessie en domeinantwoord zijn fixtures. Geen live-modelkwaliteit,
+productieauthenticatie of onafhankelijke domeinpostconditie bewezen.
+
+CURE: het impliciete vervolgpad ondanks open werk is verwijderd. Consolidatie:
+hergebruik van de bestaande uitkomstsemantiek, geen tweede statusregister,
+taakopslag of orkestrator. Dit is stoppen tussen deeltaken, geen duurzame
+pauze/hervatting, algemene annulering of afhankelijkheidsbewaking tussen alle
+tools binnen één deeltaak. Een routeantwoord blijft onderscheiden van bewezen
+domeinuitvoering. Die bredere masteronderdelen blijven open.
+
+Gerichte bronmutatie op 6e1e3dd86d9f5799be482fd8e4f502169fcccbaa gevangen:
+weglaten van de stop laat de drie nieuwe regressies falen. Begin en herstel
+11/11 groen, nul skips; bronbinding in MUTATIES.json en
+../rahul-mutation-evidence-deelpoort. Alleen de betreffende toetsregel is
+inhoudelijk vernieuwd. Canonieke projecties bijgewerkt en normcontrole groen
+zonder normwijziging (deelpoort-norm.log). De volgende bewijscommit verandert
+alleen projecties en verslag en krijgt een nieuwe volledige voorbereiding.
+Remote CI en onafhankelijke releasekwalificatie blijven vereist.
+
 ### Compact plantransport met behoud van betekenis — vervolg op 862a74de8
 
 Basis 862a74de8aa7dda5b61112429b57a334aceaf92f is lokaal VOORBEREID,

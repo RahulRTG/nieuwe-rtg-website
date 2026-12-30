@@ -37,8 +37,9 @@
 
 const { LUS_REGELS } = require('./lusregels');
 const { modelAntwoord } = require('./luspakket');
+const { uitkomsten, eindtekst } = require('./taakbeeld');
 
-async function zwaar({ anthropic, parseSubs, loop, opStap, systeem, vraag, metContext, totaal, acties }) {
+async function zwaar({ anthropic, parseSubs, loop, opStap, systeem, vraag, metContext, totaal, acties = [] }) {
   let subs = [];
   try {
     const plan = modelAntwoord(await anthropic.messages.create({
@@ -62,19 +63,26 @@ async function zwaar({ anthropic, parseSubs, loop, opStap, systeem, vraag, metCo
     const seed = [{ role: 'user', content:
       'Hoofddoel van de gebruiker: ' + metContext(vraag) + '\nVoer NU alleen deze deeltaak volledig uit: ' + label +
       '\nStop zodra deze deeltaak klaar is en meld kort het resultaat.' }];
+    const vanaf = acties.length;
     const r = await loop(seed, Math.min(perSub, totaal - tel), tel, totaal, label, label);
     tel = r.tel;
     const tekst = String(r.tekst || '').trim();
     const heeftEindantwoord = r.klaar === true && tekst.length > 0;
-    if (!heeftEindantwoord) onvolledig = true;
+    // De planner levert namen, geen bewezen onafhankelijke DAG. Een open
+    // uitkomst kan daarom geen basis zijn voor een volgende deeltaak.
+    // Per aanroep wegen: een latere 200 op hetzelfde pad wist niets uit.
+    const openUitkomst = acties.slice(vanaf).some(a => [...uitkomsten([a]).values()]
+      .some(u => !['GELEZEN', 'UITGEVOERD'].includes(u.uitkomst)));
+    if (!heeftEindantwoord || openUitkomst) onvolledig = true;
     deel.push('- ' + label + ': ' + (heeftEindantwoord ? tekst
       : r.klaar === true ? 'Geen eindantwoord ontvangen; afronding is niet bevestigd.'
         : 'Niet afgerond: het stappenbudget is bereikt.'));
+    if (onvolledig) break;
   }
-  for (let i = deel.length; i < subs.length; i++) {
-    onvolledig = true;
-    deel.push('- ' + subs[i] + ': Niet gestart: het stappenbudget is bereikt.');
-  }
+  const nietGestart = subs.slice(deel.length).map(s => '- ' + s + ': Niet gestart: ' +
+    (onvolledig ? 'de voorgaande deeltaak is niet afgerond.' : 'het stappenbudget is bereikt.'));
+  if (nietGestart.length) onvolledig = true;
+  deel.push(...nietGestart);
 
   /* Ontbrekende of onafgemaakte deeluitkomsten blijven letterlijk zichtbaar;
      een synthese mag die niet alsnog als voltooid voorstellen. Het actiebewijs
@@ -94,7 +102,10 @@ async function zwaar({ anthropic, parseSubs, loop, opStap, systeem, vraag, metCo
   } catch (e) {}
   // `klaar` sluit de voortgangsstroom, niet het doel van de gebruiker.
   try { opStap({ stap: tel, totaal, bericht: onvolledig ? 'Niet alles afgerond' : 'Ronde beëindigd', klaar: true }); } catch (e) {}
-  return { tekst: require('./taakbeeld').eindtekst(eind, acties), acties, zwaar: true, stappen: tel, deeltaken: subs };
+  const tekst = eindtekst(eind, acties);
+  // De vaste melding over open acties mag de niet gestarte taken niet wissen.
+  return { tekst: tekst + (tekst !== eind && nietGestart.length ? '\n' + nietGestart.join('\n') : ''),
+    acties, zwaar: true, stappen: tel, deeltaken: subs };
 }
 
 module.exports = { zwaar };

@@ -28,7 +28,7 @@ const { zaakbeeld } = require('../reservering/zaakbeeld'); // voor de zaak; de g
 
 module.exports = (ctx) => {
   // de lijst komt van ./tafels.js: deze module raakt de opslag niet zelf aan
-  const { reserveringen, save, notify, notifySupplier, sseToCustomer, sseToSupplier, nu, naBesluit } = ctx;
+  const { reserveringen, save, notify, notifySupplier, sseToCustomer, sseToSupplier, nu, naBesluit, geldTerug = () => {} } = ctx;
   const vind = (code, rid) => reserveringen().find(x => x.id === rid && x.supplierCode === code);
   const verlopen = r => r.status === 'tegenvoorstel' && !(Date.parse(r.tegenvoorstel && r.tegenvoorstel.geldigTot) > Date.now());
 
@@ -64,6 +64,7 @@ module.exports = (ctx) => {
     if (!akkoord) {
       r.status = 'geannuleerd';
       r.tegenvoorstel.antwoord = 'nee';
+      geldTerug(r, 'U nam de andere tijd niet aan');
     } else if (verlopen(r)) {
       return { status: 409, error: 'Dit tegenvoorstel is verlopen; de tafel wordt niet meer vastgehouden.' };
     } else {

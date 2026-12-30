@@ -17,8 +17,13 @@ const { opRekening } = require('./ritgeld');
 const tijdzone = require('../tijdzone');
 const MAX_REGELS = 60;   // zoveel regels draagt een factuur (kern/facturatie/motor.js)
 
-const maandVanRit = o => tijdzone.datumVan(o.voltooidAt || o.gemaakt).slice(0, 7);
-const teFactureren = o => opRekening(o) && o.organisatie && !o.factuur && o.status === 'voltooid' && o.prijs > 0;
+/* Een rit die niet doorging kan ook op de factuur: te laat geannuleerd of niet gekomen, voor
+   het bedrag dat bij het boeken is afgesproken (./ritkosten.js). */
+const kostenOp = o => !!(o.ritKosten && o.ritKosten.stand === 'rekening');
+const bedragVan = o => (kostenOp(o) ? o.ritKosten.centen : o.prijs);
+const maandVanRit = o => tijdzone.datumVan(o.voltooidAt || (kostenOp(o) && o.ritKosten.at) || o.gemaakt).slice(0, 7);
+const teFactureren = o => opRekening(o) && o.organisatie && !o.factuur && ((o.status === 'voltooid' && o.prijs > 0) || kostenOp(o));
+const kopje = o => (kostenOp(o) ? (o.ritKosten.soort === 'noshow' ? 'Niet gekomen: ' : 'Te laat geannuleerd: ') : '');
 
 module.exports = (ctx) => {
   const { opslag, schoon, findSupplier, logActivity } = ctx;
@@ -30,7 +35,7 @@ module.exports = (ctx) => {
       if (o.vervoerder !== vervoerder || !teFactureren(o)) continue;
       const maand = maandVanRit(o), k = o.organisatie + '|' + maand, zaak = findSupplier(o.organisatie);
       const rij = per.get(k) || { organisatie: o.organisatie, naam: (zaak && zaak.name) || o.organisatie, maand, aantal: 0, centen: 0 };
-      rij.aantal++; rij.centen += o.prijs; per.set(k, rij);
+      rij.aantal++; rij.centen += bedragVan(o); per.set(k, rij);
     }
     return { ok: true, open: [...per.values()].sort((a, b) => a.maand.localeCompare(b.maand) || a.naam.localeCompare(b.naam)) };
   }
@@ -51,8 +56,8 @@ module.exports = (ctx) => {
         koper: { supplierCode: org, naam: koper.name }, classificatie: 'zakelijk', methode: 'factuur', betaald: false,
         ref: 'ritten-' + maand,
         // de kostenplaats staat op de regel; wie er reisde ziet het bedrijf in zijn overzicht
-        regels: ritten.map(o => ({ omschrijving: (o.ref + ' ' + ctx.ritRoute(o) + (o.kostenplaats ? ' (' + o.kostenplaats + ')' : '')).slice(0, 120),
-          aantal: 1, stuk: o.prijs / 100 })) });
+        regels: ritten.map(o => ({ omschrijving: (kopje(o) + o.ref + ' ' + ctx.ritRoute(o) + (o.kostenplaats ? ' (' + o.kostenplaats + ')' : '')).slice(0, 120),
+          aantal: 1, stuk: bedragVan(o) / 100 })) });
       if (r.uit.error) return r.uit;
       for (const o of ritten) o.factuur = { id: r.uit.factuur.id, nummer: r.uit.factuur.nummer };
       aantal = ritten.length;

@@ -40,12 +40,12 @@ Object.assign(kern, require('../kern/ov').maakOv({
 Object.assign(kern, require('./mobiliteitsdiensten')({
   db, save, crypto, schoon, codenaamVan: kern.codenaamVan, haversine, etaMinutes,
   notify, findSupplier, logActivity, sseToOffice, sseToCustomer,
-  // dezelfde betaalkern en OV-prijsformule als het uitchecken; geen tweede grootboek
+  // dezelfde betaalkern en OV-prijsformule als het uitchecken
   pay: kern.pay, ovPrijsVan: kern.ovPrijsVan,
   lucht: () => kern.lucht, facturatieVan: () => kern.facturatie, notifySupplier: hulp.notifySupplier,
   // voor de dienstverbandcontrole bij zakelijke ritten; de kaartcode claimt atomair
   accounts, bewerkCollectie: hulp.bewerkCollectie, afwezigOp, zaakAbonnement: kern.zaakAbonnement,
-  ritAnnuleren: (sess, ref) => kern.ervaringLid.annuleerItem(sess, 'ride', ref)
+  ritAnnuleren: (s, ref, meer) => kern.ervaringLid.annuleerItem(s, meer?.wat || 'ride', ref, meer)
 }));
 
 /* RTG Navigatie (kern/navigatie.js): het huiseigen navigatiesysteem. Een eigen

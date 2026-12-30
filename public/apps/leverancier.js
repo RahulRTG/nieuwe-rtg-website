@@ -7633,17 +7633,19 @@
     if (r.status === 'aangekomen') knoppen.push('<button class="obtn js-resweg">'+T('res.weg','Vertrokken')+'</button>');
     return '<div class="s-18ylv35" data-res="'+r.id+'">'+
       '<span><b>'+r.tijd+'</b> · <b class="cn">'+esc(r.customerCodename)+'</b> · '+r.personen+'p'+
-        (r.tafel?' ·  '+esc(r.tafel):'')+(r.notitie?' ·  '+esc(r.notitie):'')+(vandaag?'':' · '+r.datum)+resUitzonderTekst(r)+
+        (r.tafel?' ·  '+esc(r.tafel):'')+(r.notitie?' ·  '+esc(r.notitie):'')+(vandaag&&r.datum===planDag?'':' · '+r.datum)+(r.aanbetaling?' · '+esc(r.aanbetaling.uitleg):'')+resUitzonderTekst(r)+
         (r.zorg?'<span class="s-12agxa1">'+esc(zorgTekst(r.zorg))+'</span>':'')+'</span>'+
       (knoppen.length ? '<span class="s-mif44q">'+knoppen.join('')+'</span>'
         : '<span class="pill '+(RES_PILL[r.status]||'klaar')+' s-11qsifn">'+resStatusTekst(r.status)+'</span>')+'</div>';
   }
+  let planDag = null; // de dag van de planning; een open tafel van gisteren krijgt zijn datum erbij
   async function renderReserveringen(){
     const wrap = $('#resWrap');
     if (!wrap) return;
     const later = (state.reserveringen || []).filter(r => r.datum > new Date().toISOString().slice(0,10) && ['aangevraagd','tegenvoorstel','bevestigd'].includes(r.status));
     let plan = null;
     try { plan = await API.call('/supplier/tafelplan', {}); } catch(e){ plan = { reserveringen: [], tafels: [], verwachtePersonen: 0, openAanvragen: 0, zonderTafel: 0 }; }
+    planDag = plan.datum || null;
     if (!plan.reserveringen.length && !later.length && !plan.tafels.length){ wrap.innerHTML = ''; return; }
     const chips = plan.tafels.length
       ? '<div class="pos-chips h-mt50">'+plan.tafels.map(t => t.status==='vrij'
@@ -7683,7 +7685,7 @@
             body.idem = RTGIdem('trek');
           }
           const d = await API.call('/supplier/pos/checkout', body);
-          let boodschap = T('res.rekklaar','Rekening afgerekend:')+' '+el.dataset.tafelrek+', '+eur(d.sale.total)+' ('+methodLabel(d.sale.method)+')';
+          let boodschap = T('res.rekklaar','Rekening afgerekend:')+' '+el.dataset.tafelrek+', '+eur(d.sale.total)+' ('+methodLabel(d.sale.method)+')'+(d.voorafCenten?'. '+T('res.vooraf','Vooraf betaald:')+' '+eur(d.voorafCenten/100)+', '+T('res.nogte','nu te betalen:')+' '+eur(d.restCenten/100):'');
           if (d.gesplitst) boodschap += ' · '+T('res.gesplitst','gesplitst met')+' '+d.gesplitst.vrienden+' ('+eur(d.gesplitst.perPersoon/100)+' p.p.)';
           if (d.splitsFout) boodschap += ' · '+d.splitsFout;
           toast(boodschap);
@@ -7761,6 +7763,7 @@
         eta +
         '<div class="acts">'+
           (nxt?'<button class="obtn primary js-rnext">'+T(RIDE_NEXT_LABEL[nxt], RIDE_NEXT_NL[nxt])+'</button>':'')+
+          (r.status==='aangekomen'?'<button class="obtn warn js-rweg">'+T('sup.ride.noshow','Gast kwam niet')+'</button>':'')+
           (r.status==='aangevraagd'?'<button class="obtn warn js-rreject">'+T('sup.reject','Weiger')+'</button>':'')+
         '</div>'+
       '</div>';
@@ -7769,6 +7772,7 @@
       const ref = el.dataset.rref;
       const r = (state.rides||[]).find(x=>x.ref===ref);
       const nb = el.querySelector('.js-rnext'); if (nb) nb.addEventListener('click', ()=>setRideStatus(ref, NEXT_RIDE[r.status]));
+      const rw = el.querySelector('.js-rweg'); if (rw) rw.addEventListener('click', ()=>setRideStatus(ref,'niet-gekomen'));
       const rj = el.querySelector('.js-rreject'); if (rj) rj.addEventListener('click', ()=>setRideStatus(ref,'geweigerd'));
     });
   }
@@ -9058,7 +9062,7 @@
           : T('bh.luchtuit','Uit: de zaak staat niet op een luchthaven'), !!st.luchtzijde) +
       (st.luchtzijde ? '<div class="tt-add"><input id="bhLuchtPct" type="number" min="0" max="100" inputmode="numeric" value="'+(st.luchtToeslagPct==null?15:st.luchtToeslagPct)+'" class="s-186qv2w"><button id="bhLuchtPctZet">'+T('bh.pctzet','Toeslag % opslaan')+'</button></div>' : '')+
       '<div class="note-soft">'+T('bh.note','Dicht = leden kunnen direct niet meer bestellen of reserveren; de kaart blijft zichtbaar. Alles wordt gelogd.')+'</div></div>'+
-      kaartVoordeel() + kaartConnection() +
+      kaartVooraf(st) + kaartVoordeel() + kaartConnection() +
       kaartGeschikt() +
       '<div class="card" id="bedrijfsprofiel"><h3>'+T('dna.titel','Uw bedrijfsinrichting')+'</h3><p>'+T('dna.intro','Vergelijk een uitbreiding zonder uw huidige inrichting te veranderen.')+'</p><button type="button" class="obtn" data-dna-open>'+T('dna.open','Bekijk activiteiten')+'</button><div data-dna-inhoud></div></div>'+
       '<div class="card"><div class="tt-h">'+T('bh.more','Verder beheren')+'</div>'+
@@ -9077,6 +9081,7 @@
       try { await API.call('/supplier/settings', { [b.dataset.set]: b.dataset.val === 'true' }); toast(T('bh.saved','Opgeslagen, leden zien het direct.')); await refresh(); openTab('beheer'); } catch(e){ toast(e.message); }
     }));
     koppelGeschikt(el, async () => { await refresh(); openTab('beheer'); });
+    koppelVooraf(el, async () => { await refresh(); openTab('beheer'); });
     koppelVoordeel(el, async () => { await refresh(); openTab('beheer'); });
     koppelConnection(el, async () => { await refresh(); openTab('beheer'); });
     koppelBedrijfsprofiel(el);
@@ -9855,6 +9860,7 @@
      op de server: het ticket draagt een HMAC-zegel, en bij het afrekenen wordt dat
      zegel vers gecontroleerd -- een gewijzigde of gemanipuleerde rekening ketst af.
      De AI (Rahul) doet ditzelfde via /api/supplier/tafelticket. */
+  let ttVooraf = 0; // wat er vooraf voor deze tafel is betaald, in centen
   let ttHuidig = null; // het laatst opgehaalde ticket (met zegel + at)
   function ttRender(container){
     const t = ttHuidig;
@@ -9864,6 +9870,7 @@
       gasten.map(([naam, som]) => '<div class="tt-gast"><span>' + naam + '</span><span class="n">' + eur(som) + '</span></div>').join('') +
       (t.bonnen || []).map(b => '<div class="tt-bon">• ' + b.ref + ' · ' + b.codename + ' · ' + eur(b.total) + '</div>').join('') +
       '<div class="tt-tot"><span>' + T('tt.totaal','Totaal') + '</span><span>' + eur(t.subtotaal) + '</span></div>' +
+      (ttVooraf ? '<div class="tt-gast"><span>' + T('tt.vooraf','Vooraf betaald') + '</span><span class="n">− ' + eur(ttVooraf/100) + '</span></div><div class="tt-tot"><span>' + T('tt.nog','Nu te betalen') + '</span><span>' + eur(t.subtotaal - ttVooraf/100) + '</span></div>' : '') +
       '<div class="tt-zegel">' + T('tt.zegel','Gezegeld ticket') + ': ' + String(t.zegel || '').slice(0, 24) + '…</div>' +
       '<button class="tt-btn" id="ttAfreken">' + T('tt.afrekenen','Reken dit ticket in een keer af (contant)') + '</button>';
     const ab = document.getElementById('ttAfreken');
@@ -9872,7 +9879,7 @@
   async function ttOphalen(table){
     try {
       const d = await API.call('/supplier/tafelticket', { table });
-      ttHuidig = d.ticket;
+      ttHuidig = d.ticket; ttVooraf = d.voorafCenten || 0;
       const box = document.getElementById('ttBody');
       if (box) ttRender(box);
     } catch(e){ ttHuidig = null; const box = document.getElementById('ttBody'); if (box) box.innerHTML = '<div class="tt-bon s-1gbkfgg">' + e.message + '</div>'; }
@@ -9882,7 +9889,7 @@
     if (!confirm(T('tt.bevestig','Alle bonnen aan ') + (ttHuidig.table || '') + T('tt.bevestig2',' in een keer afrekenen (contant)?'))) return;
     try {
       const d = await API.call('/supplier/tafelticket/afrekenen', { table: ttHuidig.table, zegel: ttHuidig.zegel, at: ttHuidig.at, method: 'contant' });
-      toast('' + T('tt.klaar','Tafelticket afgerekend: ') + eur(d.subtotaal) + ' (' + d.aantalBonnen + ' ' + T('tt.bonnen','bon(nen)') + ')');
+      toast('' + T('tt.klaar','Tafelticket afgerekend: ') + eur(d.restCenten == null ? d.subtotaal : d.restCenten/100) + ' (' + d.aantalBonnen + ' ' + T('tt.bonnen','bon(nen)') + ')');
       const ov = document.getElementById('ttOverlay'); if (ov) ov.remove();
     } catch(e){
       // beveiliging: gewijzigde of gemanipuleerde rekening -> vers ophalen
@@ -10712,6 +10719,7 @@
       if (!r.doorgezet && !actor().manager) uit.push('<button class="obtn js-resdoor">'+T('res.doorzetten','Vraag manager')+'</button>');
     }
     if (r.status === 'bevestigd') uit.push('<button class="obtn warn js-resaf">'+T('res.annuleer','Annuleren')+'</button>');
+    if (r.aanbetaling && r.aanbetaling.stand === 'behouden' && actor().manager) uit.push('<button class="obtn js-resgeld">'+T('res.geldterug','Geef bedrag terug')+'</button>');
     if (r.status === 'no-show' && vandaag) uit.push('<button class="obtn js-restoch">'+T('res.toch','Toch gekomen')+'</button>');
     return uit;
   }
@@ -10730,6 +10738,10 @@
     op('.js-resaf', () => {
       const reden = (window.prompt(T('res.afp','Waarom gaat deze tafel niet door? De gast leest dit.')) || '').trim();
       if (reden) doe('/supplier/reservering/annuleer', { id, reden }, T('res.afok','Tafel geannuleerd; de gast heeft bericht.'));
+    });
+    op('.js-resgeld', () => {
+      const reden = (window.prompt(T('res.geldp','Waarom geeft u het vooraf betaalde bedrag terug? De gast leest dit.')) || '').trim();
+      if (reden) doe('/supplier/reservering/aanbetaling/terug', { id, reden }, T('res.geldok','Het bedrag gaat terug; de gast krijgt bericht.'));
     });
     op('.js-restoch', () => doe('/supplier/reservering/komst', { id, actie:'aangekomen' }, T('res.ertoast','Welkom; de tafel staat op bezet.')));
   }
@@ -10801,6 +10813,26 @@
         klaar();
       } catch(e){ toast(e.message); }
     });
+  }
+  /* VOORAF BETALEN VOOR EEN TAFEL (server/kern/reservering/aanbetaling.js). Het bedrag
+     geldt per persoon en staat aan zodra het is ingevuld, tot de zaak het uitzet. */
+  function kaartVooraf(st){
+    if (!has('reservations')) return '';
+    const nu = (st.aanbetalingCenten || 0) / 100, aan = !st.aanbetalingUit;
+    return '<div class="card"><div class="tt-h">' + T('va.kop','Vooraf betalen voor een tafel') + '</div>' +
+      '<div class="note-soft">' + T('va.uitleg','De gast betaalt dit bedrag per persoon met RTG Pay bij het aanvragen, en het staat op uw RTG Pay-saldo. Komt de gast, dan gaat het van de rekening af. Annuleert de gast op tijd, of gaat het van uw kant niet door, dan gaat alles terug. Komt de gast niet, dan houdt u het. Meld wel wie er kwam: hoort RTG na een dag niets, dan gaat het terug.') + '</div>' +
+      '<div class="tt-add"><input id="vaBedrag" type="number" min="0" max="250" step="0.5" inputmode="decimal" value="' + (nu || '') + '" placeholder="0" aria-label="' + T('va.veld','Bedrag per persoon in euro') + '"><button id="vaZet">' + T('va.zet','Bedrag opslaan') + '</button></div>' +
+      '<div class="note-soft" id="vaStand" aria-live="polite">' + (!nu ? T('va.leeg','U heeft geen bedrag ingevuld. Gasten betalen dus niets vooraf.')
+        : aan ? T('va.aan','Aan: een gast betaalt vooraf') + ' ' + eur(nu) + ' ' + T('va.pp','per persoon.') : T('va.uit','Uit: gasten betalen niets vooraf.')) + '</div>' +
+      (nu ? '<div class="tt-add"><button id="vaSchakel" data-aan="' + !aan + '">' + (aan ? T('va.zetuit','Zet vooraf betalen uit') : T('va.zetaan','Zet vooraf betalen aan')) + '</button></div>' : '') + '</div>';
+  }
+  function koppelVooraf(el, klaar){
+    const zet = async (aanbetaling) => {
+      try { await API.call('/supplier/settings', { aanbetaling }); toast(T('va.klaar','Opgeslagen. Dit geldt voor nieuwe aanvragen.')); klaar(); } catch(e){ toast(e.message); }
+    };
+    const b = el.querySelector('#vaZet'); if (!b) return;
+    b.addEventListener('click', () => zet({ perPersoon: el.querySelector('#vaBedrag').value || 0 }));
+    const s = el.querySelector('#vaSchakel'); if (s) s.addEventListener('click', () => zet({ aan: s.dataset.aan === 'true' }));
   }
   /* Alleen een voorstel: dezelfde werkvormenbron, geen lokale bedrijfsopslag.
      Oude antwoorden mogen een vervangen scherm of sessie niet vullen. */

@@ -44,7 +44,7 @@ module.exports = (ctx) => {
       const betaler = o.betaler && o.betaler.soort === 'reiziger' && o.betaler.key === key;
       if (!reiziger && !betaler) continue;
       wisRitpunten(o, nu());
-      if (reiziger) { o.reiziger = null; o.reizigerCodenaam = WEG; o.notitie = null; delete o.heelReis; delete o.appRit; delete o.ritPoging; if (o.ritBetaling) delete o.ritBetaling.codenaam; }
+      if (reiziger) { o.reiziger = null; o.reizigerCodenaam = WEG; o.notitie = null; delete o.heelReis; delete o.appRit; delete o.ritPoging; if (o.ritBetaling) delete o.ritBetaling.codenaam; if (o.ritKosten) { delete o.ritKosten.codenaam; delete o.ritKosten.poging; if (o.ritKosten.stand === 'open') o.ritKosten.stand = 'vervallen'; } }
       if (betaler) o.betaler = { soort: 'reiziger', key: null };
       o.reizigerVergeten = nu();
       ritten++;

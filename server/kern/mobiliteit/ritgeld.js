@@ -43,7 +43,7 @@ module.exports = (ctx) => {
     if (opRekening(o)) return { status: 409, error: 'Deze rit staat op rekening van een bedrijf en komt op de maandfactuur.' };
     if (o.uitApp) return { status: 409, error: 'Deze rit rekent het lid af bij zijn ritten in de app.' };
     if (o.status === 'no-show') return { stand: { bedrag: 0, weg: 'no-show' },
-      bericht: 'De rit is gesloten. RTG heeft niets afgeschreven.' };
+      bericht: o.ritKosten ? 'De rit is gesloten.' : 'De rit is gesloten. RTG heeft niets afgeschreven.' };
     /* Viel het antwoord van een betaling weg, dan weet het grootboek of zij er is.
        Zo wordt een betaalde rit nooit "buiten RTG om betaald". */
     const p = o.ritPoging;

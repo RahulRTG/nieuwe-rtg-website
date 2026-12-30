@@ -149,9 +149,9 @@ test('de ronde sluit een verlopen aanvraag een keer af, met bericht en uitweg', 
   const ctx = { nu: () => new Date().toISOString(), opslag: { lees: () => rijen, bak: () => [] }, save() {}, schoon: t => t,
     notify: (k, x) => lidPost.push([k, x]), notifySupplier: (k, x) => zaakPost.push([k, x]), sseToOffice() {}, sseToCustomer() {},
     opdrachtMet: ref => rijen.find(o => o.ref === ref), opdrachtBeeld: o => o, wachtOpAkkoord: () => false, spoorErbij() {} };
-  for (const deel of ['berichten', 'verloop', 'ritgeld', 'voortgang']) Object.assign(ctx, require('../server/kern/mobiliteit/' + deel)(ctx));
+  for (const deel of ['berichten', 'verloop', 'ritgeld', 'ritkosten', 'voortgang']) Object.assign(ctx, require('../server/kern/mobiliteit/' + deel)(ctx));
   assert.equal(ctx.ritVerloopNodig(), true);
-  assert.deepEqual(ctx.ritVerloopRonde(), { verlopen: 1 });
+  assert.deepEqual(ctx.ritVerloopRonde(), { verlopen: 1, kosten: 0 });   // de ronde telt sinds 30 december 2026 ook openstaande ritkosten
   assert.deepEqual([rit.status, rit.verlopen.reden, vers.status], ['geannuleerd', 'geen-chauffeur', 'aangeboden']);
   assert.match(lidPost[0][1].body, /geen chauffeur.*betaalt niets.*opnieuw aanvragen/);
   assert.equal(zaakPost[0][1].title, 'Rit vervallen');

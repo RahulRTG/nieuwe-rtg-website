@@ -12,6 +12,7 @@
 
    Krijgt de gedeelde ctx van kern/podium/index.js. */
 const { geldigTot } = require('./evenement');
+const { van, voorKoop } = require('./zelfannuleren');
 module.exports = (ctx) => {
   const { save, notify, kanaalMet, metIdem, codenaamVan, pay, zones, poort } = ctx;
 
@@ -20,7 +21,7 @@ module.exports = (ctx) => {
      binnenlaat, en verder niets: geen abonnement dat doorloopt, geen incasso.
      Het loopt langs precies dezelfde RTG Pay-route als een cadeau, met dezelfde
      idempotentie -- een dubbeltik koopt geen tweede kaartje. */
-  async function kaartje(key, kid, idem) {
+  async function kaartje(key, kid, idem, gezien) {
     const k = kanaalMet(kid); if (!k || k.status !== 'goedgekeurd') return { status: 404, error: 'Kanaal niet gevonden.' };
     if (k.key === key) return { status: 400, error: 'Dit is uw eigen kanaal.' };
     if (!poort.geldMag(k, 'kaartje')) return { status: 409, error: 'In deze zone worden geen kaartjes verkocht.' };
@@ -31,6 +32,9 @@ module.exports = (ctx) => {
     const ev = ctx.evenement.lopend(k);
     if (ev && ev.uitgezonden && !k.live) return { status: 409, error: 'Dit evenement is al uitgezonden.' };
     if (!ev && k.evenement) return { status: 409, error: 'Er staat nu geen evenement gepland.' };
+    /* De koper zag voor het kopen of hij zelf mag annuleren. Is dat intussen anders, dan
+       ziet hij het eerst opnieuw. */
+    if (ev && gezien !== undefined && (gezien == null ? null : Number(gezien)) !== van(ev)) return { status: 409, error: 'De maker heeft net gewijzigd of u zelf kunt annuleren. ' + voorKoop(ev) };
     const centen = Math.round(Number(k.kaartCenten) || 0);
     if (!(centen > 0)) return { status: 409, error: 'Voor dit evenement staat nog geen kaartprijs.' };
     /* De volgorde is gedrag: EERST de idempotentie, DAARNA de vraag of u al een

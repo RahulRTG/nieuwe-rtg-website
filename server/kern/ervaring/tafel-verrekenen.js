@@ -1,0 +1,47 @@
+/* Ervaring-deel "tafel-verrekenen": WAT AAN EEN TAFEL VOORAF IS BETAALD, GAAT VAN DE
+   REKENING AF. Drie kassa's rekenen een tafel af (pos/checkout, het tafelticket en
+   de rekening van de vloer); alle drie halen het bedrag hier, zodat het nooit twee
+   keer telt. Is de rekening lager, dan gaat de rest terug naar de gast.
+
+   HET GELD BEWEEGT HIER NIET: het staat al bij de zaak (./tafel-aanbetaling.js). Op
+   de bon komt daarom een eigen regel die zegt hoe dit deel is betaald, zodat de
+   omzet klopt en de lade niet te veel verwacht. */
+'use strict';
+const { euro, stand } = require('../reservering/aanbetaling');
+
+module.exports = ({ reserveringen, save, vindTafel, zetTerug, werkTerugAf, meldGeld, nu }) => {
+  const tegoedRijen = (code, tafel) => reserveringen().filter(r => r.supplierCode === code && r.status === 'aangekomen' && r.tafel && r.tafel === tafel && stand(r.aanbetaling) === 'betaald' && !r.aanbetaling.verrekend);
+  const tegoed = (code, tafel) => tegoedRijen(code, tafel).reduce((n, r) => n + r.aanbetaling.centen, 0);
+  /* Eerst vastpakken, dan de rest innen, dan boeken: twee kassa's rekenen hetzelfde bedrag zo nooit twee keer af. */
+  function pakTegoed(code, tafel, maxCenten) {
+    const ids = []; let over = Math.max(0, Math.round(maxCenten));
+    for (const r of tegoedRijen(code, tafel)) {
+      const c = Math.min(over, r.aanbetaling.centen);
+      if (c <= 0) break;
+      r.aanbetaling.verrekend = { centen: c, bezig: true }; ids.push(r.id); over -= c;
+    }
+    if (ids.length) save();
+    const rijen = () => ids.map(vindTafel).filter(r => r && r.aanbetaling.verrekend && r.aanbetaling.verrekend.bezig);
+    return { centen: Math.round(maxCenten) - over,
+      los() { for (const r of rijen()) delete r.aanbetaling.verrekend; if (ids.length) save(); },
+      boek() {
+        for (const r of rijen()) {
+          const c = r.aanbetaling.verrekend.centen, rest = r.aanbetaling.centen - c;
+          if (rest > 0) zetTerug(r, 'Uw rekening was lager dan wat u vooraf betaalde', rest);
+          r.aanbetaling.verrekend = { centen: c, at: nu() };
+          meldGeld(r, euro(c) + ' die u vooraf betaalde is van uw rekening afgegaan.');
+        }
+        if (ids.length) save();
+        return werkTerugAf(ids.map(vindTafel).filter(Boolean));
+      } };
+  }
+
+  /* Een kassabon in twee delen: wat vooraf kwam, en de rest. Samen is het de hele rekening. */
+  function bonDelen(sale, centen, id, bon) {
+    if (!(centen > 0)) return [sale];
+    const rest = Math.round((sale.total * 100 - centen)) / 100;
+    const vooraf = { ...sale, id, bon, desc: 'Aanbetaling tafel ' + (sale.room || ''), items: null, total: centen / 100, method: 'rtgpay', betaler: null, betaaldienstKosten: null, vooraf: true };
+    return rest > 0 ? [vooraf, { ...sale, total: rest }] : [vooraf];
+  }
+  return { tegoed, pakTegoed, bonDelen };
+};

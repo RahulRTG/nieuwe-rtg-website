@@ -158,3 +158,19 @@ test('ongedaan gebruikt de uitgevoerde context en weigert een andere sessie', as
     assert.equal(await undo, !logout); assert.deepEqual(undone, logout ? [] : ['original']);
   }
 });
+
+
+test('framebrug bewaart exemplaaridentiteit en weigert een wachtende actie na wissel', async () => {
+  const b = bridge(); let calls = 0;
+  b.child.declare({ gewicht: 'licht', doe: () => ++calls });
+  b.child.set('same-object', { instanceId: 'widget-a' }); b.flush();
+  assert.equal(b.parent.A.context().instanceId, 'widget-a');
+  const binding = b.parent.A.binding('deel'), pending = b.parent.G.voerId('deel');
+  b.child.set('same-object', { instanceId: 'widget-b' });
+  await b.settle();
+  assert.equal(b.parent.A.context().instanceId, 'widget-b');
+  assert.equal(binding.geldig(), false);
+  assert.equal(await pending, false); assert.equal(calls, 0);
+  const fresh = b.parent.G.voerId('deel'); await b.settle();
+  assert.equal(await fresh, true); assert.equal(calls, 1);
+});

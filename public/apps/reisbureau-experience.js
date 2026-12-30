@@ -9,7 +9,7 @@
     function state() { return controller ? controller.state() : { busy:false, uncertain:false, received:false }; }
     function say(text) { q('rStatus').textContent = text; }
     function fields() { return {date:q('rDatum').value,participants:Number(q('rAantal').textContent)}; }
-    function input() { return Object.assign(fields(), { note:q('rNotitie').value }); }
+    function input() { return Object.assign(fields(), { note:q('rNotitie').value, reisboekId: options.voorbereiding && options.voorbereiding.id() }); }
     function sameSession() {
       try { if (w.localStorage.getItem('rtg_member_token') === options.token) return true; } catch(e) {}
       if (store) try { store.clear(); } catch(e) {}
@@ -20,6 +20,8 @@
     function lock() {
       var s = state(), dicht = s.busy || s.uncertain || s.received;
       ['rDatum','rMin','rPlus','rNotitie','travelRemember','travelForget'].forEach(function (id) { q(id).disabled = dicht; });
+      q('travelRemember').disabled = dicht || !ready;
+      q('travelForget').disabled = dicht || !ready;
       q('rBoek').disabled = dicht;
       q('rReview').disabled = dicht;
       q('rCheck').disabled = s.busy;
@@ -62,6 +64,7 @@
       var description = a.status === 'aangevraagd' ? 'Aangevraagd, nog niet bevestigd.' : 'Actuele status: ' + a.status + '.';
       say((matched ? 'Uw aanvraag is teruggevonden. ' : 'Uw aanvraag is ontvangen. ') + description + ' Referentie: ' + a.ref);
       if (a.besluit && a.besluit.bericht) q('rStatus').textContent += ' ' + a.besluit.bericht;
+      if (w.RTGAdaptief) w.RTGAdaptief.context({ bron: 'reisbureau', titel: 'Mijn aanvraag', object: { soort: 'reisaanvraag', id: a.ref, label: a.titel || a.ref } });
       q('rTrips').hidden = false; finishIntent(); options.refresh(); lock();
     }
     async function check() {
@@ -117,16 +120,16 @@
       active = null; q('travelRemember').checked = false; q('rNotitie').value = ''; apply({}); changed();
     });
     q('travelRemember').disabled = true;
-    w.RTGIntent.forSession(w,options.token,'travel').then(function (value) {
+    var restored = w.RTGIntent.forSession(w,options.token,'travel',options.voorbereiding && options.voorbereiding.scope()).then(function (value) {
       store = value;
       if (store && sameSession()) {
         active = store.list().filter(function (r) { return r.status==='ACTIVE'; }).pop();
-        if (active && !touched) { apply(active.fields); q('travelRemember').checked = true; q('travelContext').textContent = 'Uw reiswens is hervat. U kunt datum en reizigers aanpassen.'; }
+        if (active && !touched) { apply(active.fields); touched = true; q('travelRemember').checked = true; q('travelContext').textContent = 'Uw reiswens is hervat. U kunt datum en reizigers aanpassen.'; }
       }
     }).catch(function () { q('travelContext').textContent = 'Bewaren is hier niet beschikbaar. U kunt wel een reis aanvragen.'; })
       .finally(function () { ready = true; lock(); });
     w.addEventListener('storage',function (e) { if (e.key==='rtg_member_token') sameSession(); });
-    return {open:function (value, voorwaarden) {
+    return {ready:restored,open:function (value, voorwaarden) {
       var geopend = controller.open(value);
       if (!geopend.ok) {
         if (geopend.reason === 'uncertain') say('Controleer eerst de uitkomst van uw vorige aanvraag.');
@@ -138,7 +141,8 @@
       }
       trip = value;
       if (voorwaarden && Number.isInteger(voorwaarden.personen) && voorwaarden.personen >= 1 &&
-          voorwaarden.personen <= 20 && !state().received) {
+          voorwaarden.personen <= 20 && !state().received && !state().uncertain &&
+          (!voorwaarden.bronVoorbereiding || !touched)) {
         q('rAantal').textContent = voorwaarden.personen; touched = true;
       }
       q('rDatum').min = new Date().toISOString().slice(0,10); total(); lock();

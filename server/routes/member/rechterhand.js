@@ -15,18 +15,18 @@ module.exports = (kern) => {
      boardroom niet uit te zetten en niet per stad te sluiten (scripts/check.js
      regel 45). De pas-eis en het vangnet blijven op EEN plek; alleen de
      registratie is uitgeschreven. */
-  const doe = (werk) => (req, res) => {
+  const doe = (werk) => async (req, res) => {
     if (!eis(req, res)) return;
-    try { stuur(res, werk(req.session.key, req.body || {})); }
+    try { stuur(res, await werk(req.session.key, req.body || {})); }
     catch (e) { res.status(500).json({ error: 'Er ging iets mis. Probeer het opnieuw.' }); }
   };
 
   // Reisboek
   app.post('/api/member/rechterhand/reisboek', auth, doe((k) => dossier.reizen(k)));
-  app.post('/api/member/rechterhand/reis/zet', auth, doe((k, b) => dossier.reisZet(k, b)));
-  app.post('/api/member/rechterhand/reis/weg', auth, doe((k, b) => dossier.reisWeg(k, String(b.id || ''))));
-  app.post('/api/member/rechterhand/reis/item', auth, doe((k, b) => dossier.reisItem(k, b)));
-  app.post('/api/member/rechterhand/reis/item/weg', auth, doe((k, b) => dossier.reisItemWeg(k, b)));
+  app.post('/api/member/rechterhand/reis/zet', auth, doe((k, b) => b.concept ? dossier.reisConceptBewaar(k, b) : dossier.reisboekSchrijf('reisZet', k, b)));
+  app.post('/api/member/rechterhand/reis/weg', auth, doe((k, b) => dossier.reisboekSchrijf('reisWeg', k, b)));
+  app.post('/api/member/rechterhand/reis/item', auth, doe((k, b) => dossier.reisboekSchrijf('reisItem', k, b)));
+  app.post('/api/member/rechterhand/reis/item/weg', auth, doe((k, b) => dossier.reisboekSchrijf('reisItemWeg', k, b)));
   // Cellier
   app.post('/api/member/rechterhand/cellier', auth, doe((k) => dossier.cellier(k)));
   app.post('/api/member/rechterhand/cellier/zet', auth, doe((k, b) => dossier.celZet(k, b)));

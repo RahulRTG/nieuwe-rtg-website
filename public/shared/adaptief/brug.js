@@ -50,7 +50,7 @@
         return c ? plat(c) : null;
       }).filter(Boolean);
       zend(w.parent, { soort: 'context', versie: gepubliceerd, caps: caps,
-        ctx: { bron: ctx.bron, titel: ctx.titel, acties: ctx.acties,
+        ctx: { bron: ctx.bron, instanceId: ctx.instanceId, titel: ctx.titel, acties: ctx.acties,
           selectie: ctx.selectie, staat: platteStaat(ctx.staat), rail: ctx.rail || [],
           object: ctx.object || null, activiteit: ctx.activiteit || '' } });
     }

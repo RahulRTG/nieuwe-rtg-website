@@ -124,8 +124,9 @@
       if (gidsFocus && gidsFocus.isConnected) gidsFocus.focus({ preventScroll: true });
       gidsFocus = null;
     }
-    function openGids() {
-      if (sheet && sheet.isConnected) return;
+    function openGids(opties) {
+      var zaak = opties && typeof opties.zaak === 'string' ? opties.zaak : '';
+      if (sheet && sheet.isConnected) { if (!zaak) return; sluit(); }
       gidsFocus = document.activeElement;
       sheet = document.createElement(ds ? 'dialog' : 'section');
       sheet.className = 'bss-sheet' + (ds ? ' ds-basis__gids ds-dialoog' : '');
@@ -157,7 +158,7 @@
           sheet.appendChild(tip);
         })
         .catch(function () { if (actueel()) sheet.querySelector('.bss-wat').textContent = 'De uitleg is er zo weer; sluit dit venster en probeer opnieuw.'; });
-      hulplaag();
+      hulplaag(zaak);
     }
 
     /* De hulplaag (4b) staat in ./basis-02b.js: dit bestand ging er met 15,6 KB

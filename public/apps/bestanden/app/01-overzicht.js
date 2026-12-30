@@ -1,28 +1,3 @@
-/* Documents presentation and transport; lifecycle meaning belongs to the server. */
-(function () {
-  'use strict';
-  var $ = function (s) { return document.querySelector(s); };
-  var esc = function (t) {
-    return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-    });
-  };
-  var token = null;
-  try { token = localStorage.getItem('rtg_member_token'); } catch (e) {}
-  var api = function (pad, body) {
-    if ((pad === 'weg' || pad === 'herstel') && stand) {
-      var file = (stand.items || []).find(function (it) { return it.id === (body || {}).id; });
-      if (file) return window.RTGDocumentCapability(api, pad === 'weg' ? 'documents.trash' : 'documents.restore', file);
-    }
-    if (pad === 'wijzig' && stand) {
-      var editing = (stand.items || []).find(function (it) { return it.id === (body || {}).id; });
-      if (editing) body = Object.assign({}, body, { expectedVersion: editing.documentVersion });
-    }
-    return window.RTGOperation.requestJson(window.fetch.bind(window), '/api/bestanden/' + pad, { method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-      body: JSON.stringify(body || {})
-    });
-  };
   var meldT; var meld = function (t) {
     var m = $('#melding'); m.textContent = t; m.classList.add('zie');
     clearTimeout(meldT); meldT = setTimeout(function () { m.classList.remove('zie'); }, 3200);

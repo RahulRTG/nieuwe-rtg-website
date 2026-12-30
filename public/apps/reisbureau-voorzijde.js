@@ -8,6 +8,7 @@ const $ = s => document.querySelector(s);
 const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let TOKEN = null; try { TOKEN = localStorage.getItem('rtg_member_token'); } catch (e) {}
 const api = window.RTGReisbureauApi(TOKEN);
+const voorbereiding = window.RTGReisVoorbereiding(api);
 const taal = () => document.documentElement.lang || 'nl';
 const euro = n => new Intl.NumberFormat(taal(), { style: 'currency', currency: 'EUR', maximumFractionDigits: 2 }).format(Number(n) || 0);
 /* Sfeerbeeld uit eigen huis, geen beeld van de bestemming zelf: er bestaat
@@ -45,6 +46,8 @@ function kaart(r, i) {
     '<span class="ds-kaart__sub">Vanaf ' + euro(r.prijs) + ' per persoon</span></span></button>';
 }
 async function laad() {
+  await travelFlow.ready;
+  if (!await voorbereiding.laad()) { $('#lijst').textContent = ''; return; }
   let d;
   try { d = await api('/api/reisbureau'); } catch (e) { $('#lijst').innerHTML = '<div class="ds-status ds-status--binnen"><p class="ds-status__tekst">' + esc(e.message) + '</p></div>'; return; }
   ALLE = d.reizen || [];
@@ -62,14 +65,21 @@ async function laad() {
     /* Een wens die nergens heen kan, verdwijnt niet stil. */
     meld('Er is nu geen samengestelde reis om uw wens tegen te leggen. Uw wens is niet verstuurd.');
   }
-  if (mee.get('reis')) openReis(mee.get('reis'));
+  if (mee.get('reis')) {
+    if (ALLE.some(r => r.id === mee.get('reis'))) openReis(mee.get('reis'));
+    else { const p = document.createElement('p'); p.className = 'ds-meta'; p.setAttribute('role', 'status');
+      p.textContent = 'De eerder gekozen reis staat niet meer in het aanbod. Uw voorbereiding blijft bewaard; kies zelf een andere reis.'; $('#lijst').prepend(p); }
+  }
   $('#lijst').querySelectorAll('[data-id]').forEach(b => b.addEventListener('click', () => openReis(b.dataset.id)));
   AANVRAGEN.laadMijn();
 }
 function openReis(id, voorwaarden) {
   const next = ALLE.find(r => r.id === id); if (!next) return;
-  if (travelFlow.open(next, voorwaarden)) {
+  if (travelFlow.open(next, voorwaarden || { personen: voorbereiding.personen(), bronVoorbereiding: true })) {
+    voorbereiding.vergelijk(next);
     HUIDIG = next;
+    const adres = new URL(location.href); adres.searchParams.set('reis', next.id);
+    history.replaceState(null, '', adres.pathname + adres.search + adres.hash);
     $('#bladBeeld').setAttribute('src', BEELD[Math.max(0, ALLE.indexOf(next)) % BEELD.length]);
     $('#bladNaam').textContent = HUIDIG.titel;
     $('#bladMeta').textContent = HUIDIG.bestemming;
@@ -84,18 +94,21 @@ function openReis(id, voorwaarden) {
 /* De Reiswijzer: wie ergens naartoe gaat, krijgt ALLE regels van dat land:
    visum, paspoort, verkeer, alarmnummer, water, fooi, alcohol en let-op.
    Automatisch bijgehouden door de Regelwacht. */
+let regelsVersie = 0;
 async function laadRegels(bestemming) {
+  const versie = ++regelsVersie;
   const el = $('#bladRegels');
   el.textContent = 'Laden…';
   try {
     const w = await api('/api/reis/wijzer', { bestemming });
+    if (versie !== regelsVersie) return;
     const rij = (k, v) => '<li class="ds-detail__gegeven"><span><span class="ds-veld__label">' + k + '</span><span class="ds-veld__waarde">' + v + '</span></span></li>';
     el.innerHTML = '<p class="ds-meta"><b>' + esc(w.naam) + '</b> · ' + esc(w.regio) + '</p><ul class="ds-detail__gegevens">' +
       rij('Visum', esc(w.visum.tekst)) + rij('Paspoort', esc(w.paspoort)) + rij('Verkeer', 'Er wordt ' + esc(w.rijden) + ' gereden') +
       rij('Alarmnummer', esc(w.alarm)) + rij('Kraanwater', esc(w.waterTekst)) + rij('Fooi', esc(w.fooi)) +
       rij('Alcohol', 'Vanaf ' + esc(w.alcoholLeeftijd) + ' jaar') + rij('Btw', esc(w.btwStandaard) + '% standaardtarief') +
       (w.letOp ? rij('Let op', '<b>' + esc(w.letOp) + '</b>') : '') + '</ul><p class="ds-meta">' + esc(w.basis) + '</p>';
-  } catch (e) { el.textContent = e.message; }
+  } catch (e) { if (versie === regelsVersie) el.textContent = e.message; }
 }
 
 if (!TOKEN) { $('#lijst').innerHTML = welkom(true); }
@@ -104,7 +117,7 @@ else {
     $('#reisKeten').hidden = false;
     window.RTGReisbureauKeten.mount($('#reisKeten'), api);
   }
-  travelFlow = window.RTGTravelExperience({ token: TOKEN, api, refresh: AANVRAGEN.laadMijn });
+  travelFlow = window.RTGTravelExperience({ token: TOKEN, api, voorbereiding, refresh: AANVRAGEN.laadMijn });
   $('#main').addEventListener('click', e => {
     const voorkeur = e.target.closest('[data-first-preference]');
     if (voorkeur) {

@@ -3532,6 +3532,11 @@ console.log('\n46) de SLO-tabel in SLO.md is een afdruk van SLO.json');
 console.log('\n47) saveDuurzaam() staat alleen waar duurzaamheid vóór bevestiging moet');
 {
   const TOEGESTAAN = new Map([
+    ['server/kern/reisbureau-aanvraag.js', 'aanbod en eigen voorbereiding opnieuw controleren en de aanvraag met bronverwijzing duurzaam onder dezelfde collectiegrendel ontvangen'],
+    ['server/kern/rechterhand/reisconcept.js', 'een expliciet bewaard reisconcept en zijn ontvangst moeten samen vaststaan voor de bevestiging; dezelfde collectiepoort bewaakt herhaling en herstel'],
+    ['server/kern/rechterhand/reisboek-schrijf.js', 'vervolgwerk en verwijderen in hetzelfde Reisboek bevestigen eveneens pas na de bestaande duurzame collectiecommit'],
+    ['test/widget-reisaanvraag.test.js', 'toetst de echte duurzame aanvraagcommit op schrijfverlies en SIGKILL zonder tweede ontvangst'],
+    ['test/widget-reisconcept.test.js', 'toetst de echte collectiecommit op JSON met verloren writes en SIGKILL voor voorbereiding, vervolgwerk en verwijderen'],
     ['test/collectie-afwijzing.test.js', 'toetst gecontroleerde JSON-terugrol en weigering van hergebruikte opslaguitkomsten; schrijvers moeten bij afwijzing ongebruikt blijven, geen productaanroeper'],
     ['test/lib/ovkaart-opslag.js', 'gecontroleerde JSON-collectiefixture voor OV-kaartbetaalbewijs en herhaalbinding; meldt pas duurzaam na de afgesproken schrijver, fysieke opslag wordt afzonderlijk beproefd'],
     ['test/ovkaart-koopherstel.test.js', 'toetst oorspronkelijke koopvoorwaarden en herstel via de echte collectiepoort met een gecontroleerde JSON-schrijver; geen productaanroeper of bewijs van fysieke database-duurzaamheid'],

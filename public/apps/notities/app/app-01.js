@@ -12,12 +12,23 @@
   };
   var token = null;
   try { token = localStorage.getItem('rtg_member_token'); } catch (e) {}
+  function zelfde() { try { return localStorage.getItem('rtg_member_token') === token; } catch (e) { return false; } }
   var api = function (pad, body) {
+    if (!zelfde()) return Promise.resolve({ status: 401, body: { error: window.RTGDailyCopy.value('sessionChanged') } });
     return fetch('/api/notities/' + pad, { method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
       body: JSON.stringify(body || {})
     }).then(function (r) {
-      return r.json().catch(function () { return {}; }).then(function (b) { return { status: r.status, body: b }; });
+      return r.json().catch(function () { return {}; }).then(function (b) {
+        if (!zelfde()) return { status: 401, body: { error: window.RTGDailyCopy.value('sessionChanged') } };
+        // De framebrug vervoert alleen invalidatie. Widgets lezen zelf opnieuw
+        // bij de bron; de open editor en zijn vervolgwerk blijven ongemoeid.
+        if (r.status === 200 && b && b.ok === true && !b.error && ['bewaar', 'vink', 'deel', 'weg'].indexOf(pad) !== -1) {
+          var bronnen = pad === 'bewaar' || pad === 'weg' ? ['notities', 'agenda'] : ['notities'];
+          bronnen.forEach(function (id) { document.dispatchEvent(new CustomEvent('rtg-widget-changed', { detail: { id: id } })); });
+        }
+        return { status: r.status, body: b };
+      });
     }).catch(function () { return { status: 0, body: { error: window.RTGDailyCopy.value('failed') } }; });
   };
   var meldT; var meld = function (t) {
@@ -29,12 +40,28 @@
   };
 
   var stand = null, open = null, archief = false;
+  var hervatId = new URLSearchParams(location.search).get('notitie');
+  function bron(n, behoud) {
+    var u = new URL(location.href);
+    if (n && n.id) u.searchParams.set('notitie', n.id); else if (!behoud) u.searchParams.delete('notitie');
+    history.replaceState(null, '', u.pathname + u.search + u.hash);
+    if (window.RTGNotitiesContext) window.RTGNotitiesContext.zet(n);
+  }
+  function hervat(id) {
+    if (!/^nt[a-f0-9]{8}$/.test(id || '') || $('#ntScrim').open || saving) return;
+    hervatId = id; return laad();
+  }
 
   function laad() {
     return api('mijn').then(function (r) {
       if (r.status !== 200) { window.RTGDaily.render('notities', 'error', { retry: laad }); return meld(r.body.error || window.RTGDailyCopy.value('failed')); }
       stand = r.body;
       teken();
+      if (hervatId && !$('#ntScrim').open) {
+        var id = hervatId; hervatId = null;
+        if (/^nt[a-f0-9]{8}$/.test(id) && alle().some(function (n) { return n.id === id; })) toon(id);
+        else { bron(null); meld(window.RTGDailyCopy.value('noteUnavailable')); }
+      }
     });
   }
 
@@ -64,7 +91,7 @@
     var lijf = n.soort === 'lijst'
       ? (n.items || []).slice(0, 6).map(function (x, i) {
           return '<span class="taak' + (x.af ? ' af' : '') + ' ds-dag-taak">' +
-            '<input type="checkbox" data-vink="' + n.id + ':' + i + '"' + (x.af ? ' checked' : '') +
+            '<input type="checkbox" data-vink="' + n.id + ':' + i + ':' + (n.revisie || 0) + '"' + (x.af ? ' checked' : '') +
             ' aria-label="' + esc(x.t) + '"> <span data-user-content>' + esc(x.t) + '</span></span>';
         }).join('') + ((n.items || []).length > 6 ? '<span class="meta ds-dag-meta">nog ' + (n.items.length - 6) + ' punten</span>' : '')
       : '<p data-user-content>' + esc(n.tekst || '') + '</p>';
@@ -103,7 +130,11 @@
       el.addEventListener('click', function (e) {
         e.stopPropagation();
         var p = el.dataset.vink.split(':');
-        api('vink', { id: p[0], index: +p[1], af: el.checked }).then(function (r) { if (r.status !== 200 || r.body.error) { el.checked = !el.checked; return meld(r.body.error || window.RTGDailyCopy.value('failed')); } laad(); });
+        var desired = el.checked; el.checked = !desired; el.disabled = true;
+        api('vink', { id: p[0], index: +p[1], revisie: +p[2], af: desired }).then(function (r) {
+          if (r.status !== 200 || r.body.error || r.body.ok !== true) return meld(r.body.error || window.RTGDailyCopy.value('failed'));
+          el.checked = desired; laad();
+        }).finally(function () { el.disabled = false; });
       });
     });
   }

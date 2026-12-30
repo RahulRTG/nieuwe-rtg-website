@@ -6445,6 +6445,7 @@
       "server/kern/lescasus.js",
       "server/kern/lesconcept.js",
       "server/kern/lesmaker.js",
+      "server/kern/levensdossier/velden.js",
       "server/kern/leverancier.js",
       "server/kern/leverancier/zaak.js",
       "server/kern/library/agreements.js",

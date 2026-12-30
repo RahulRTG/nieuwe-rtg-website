@@ -1,5 +1,47 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+## Gezamenlijke afbouw — 30 december 2026, in uitvoering
+
+De eigenaar bundelt Schermen (#821), Widgets (#830), Agents (#831) en Cure
+(#827) in één opdracht. Volledige bronopdrachten en de hoofdopdracht staan in
+de bovenliggende werkmap. Deze sectie is de bestaande afbouwregistratie voor
+het vervolg; de volledige scopes blijven behouden.
+
+Basis main `6a8b2f54a`. Geïsoleerde integratietak
+`codex/rtg-gezamenlijke-afbouw`; bronbranches en hun werkmappen blijven intact.
+Rahul op `4eadbabc6` en CURE op `f1238cb0b` zijn samengebracht. Zeven conflicten
+betroffen afgeleide projecties en MUTATIES: achttien CURE-toetsregels zijn
+zonder inhoudelijk overlappende regelwijzigingen aan de Rahul-stand toegevoegd;
+beide ouderregisters en basis zijn bewaard onder `.release/gezamenlijk`.
+315 gerichte combinatieproeven geslaagd, nul skips, Node v24.18.0 op macOS
+arm64 (`cure-agents-tests.log`). Geen volledige CI- of releasekwalificatie.
+
+Widgets op `e485da60f` wordt toegevoegd. De bronconflicten betreffen bouwstempels;
+alle niet-conflicterende widgetwijzigingen blijven aanwezig. Registerconflicten
+worden via de canonieke generatoren herleid. De combinatieproef vond 152/154
+groen: een achterlopende widgetinventaris en een permissietoets die op een
+module-submap crashte. De toets leest nu recursief alle JS-modulebestanden.
+Een tijdelijk onbekende permissie in de bestaande submap travel wordt correct
+afgewezen; na verwijderen van die injectie 4/4 groen. De gehele gerichte ronde
+is daarna 154/154 groen, nul skips (`widgets-tests-herstel.log`). De historische
+widgetnulmeting blijft behouden. Drie echte websitebeelden opnieuw gegenereerd;
+build geslaagd. Plaatsvorm weigert terecht vastleggen op de nog ongecommitteerde
+integratiekandidaat; opnieuw meten op schone bron, niet met een override.
+
+CURE-beoordelingen: schuldreductie herstelt de gebroken permissie-inventarisatie;
+consolidatie gebruikt de bestaande toets en bronregistergeneratoren; retirement
+verwijdert alleen de vlakke directory-aanname. Geen productrechten, normen,
+timeouts of bewijsgrenzen versoepeld. De tegenproef en mislukte eerste ronde
+blijven bewaard. Geen nieuw algemeen scannerframework.
+
+Open: volledige Schermen/EAP-integratie, actuele registers en kandidaatgebonden
+voorbereiding/CI; daarna alle open bouwvereisten uit de vier bronopdrachten.
+De vergelijking Schermen/Widgets toont 92 conflictbestanden, inclusief een
+inhoudelijke overlap tussen duurzame widgetaanvragen en EAP-ontvangst. Die
+mag niet met een volledige keuze voor één ouder worden opgelost. Onafhankelijke
+CURE-examenbeheerder, externe vertrouwensvoorzieningen en langetermijnbewijs
+zijn nog geen bevestigde oplevering. Geen merge naar main of uitrol.
+
 
 ## Rahul Universal Intelligence — in uitvoering, 29 december 2026
 

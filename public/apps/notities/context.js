@@ -12,7 +12,12 @@
    ids zonder declaratie zou een knop beloven die er niet is. */
 (function (w, d) {
   'use strict';
-  function zeg() { if (w.RTGAdaptief) w.RTGAdaptief.context({ bron: 'notities', titel: d.title }); }
+  var object = null, titel = d.title;
+  function zeg() { if (w.RTGAdaptief) w.RTGAdaptief.context({ bron: 'notities', titel: d.title, object: object }); }
+  w.RTGNotitiesContext = { zet: function (n) {
+    object = n && /^nt[a-f0-9]{8}$/.test(n.id || '') ? { soort: 'notitie', id: n.id } : null;
+    d.title = object ? n.titel || titel : titel; zeg();
+  } };
   d.addEventListener('DOMContentLoaded', function () {
     zeg();
     var t = d.querySelector('head > title');

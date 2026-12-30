@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl" data-rtg-thema="bordeaux">
+<html data-ds="1" lang="nl" data-rtg-thema="bordeaux">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -7,129 +7,30 @@
 <title>RTG Food Court</title>
 <link rel="icon" href="/icons/partners.svg">
 <link href="/fonts/fonts.css" rel="stylesheet">
-  <link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/apps/rtg-onthul.css" rel="stylesheet">
-<script src="/apps/rtg-onthul.js" defer></script>
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  :root{
-    --bg:var(--rtg-bg); --card:var(--rtg-card); --card2:var(--rtg-card2); --line:var(--rtg-line);
-    --txt:var(--rtg-txt); --muted:var(--rtg-muted); --soft:var(--rtg-soft);
-    --burgundy:#C23A5E; --gold:#A98F1C; --green:#4C9A75;
-  }
-  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:3rem;}
-  h1,h2,h3{font-family:'Bodoni Moda',serif;font-weight:500;letter-spacing:-.01em;}
-  a{color:inherit;}
-  header{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 86%,transparent));backdrop-filter:blur(8px);padding:1rem 1.1rem .7rem;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:.8rem;}
-  header .ey{font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));}
-  header h1{font-size:1.4rem;margin-top:.05rem;}
-  .terug{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:0;padding:.4rem .7rem;font:inherit;font-size:.8rem;cursor:pointer;}
-  main{padding:1.1rem;max-width:900px;margin:0 auto;}
-  /* De Food Court houdt zijn eigen keukenkiezer, maar draagt hem in de stijl
-     van het deelmenu: een rustige balk met kleine kapitalen en een gouden
-     streep onder de gekozen keuken, geen losse pillen. Zo is het huis er een,
-     ook waar de app zijn schakelaar zelf regelt. De selector moet dieper dan
-     `.chip`: de kit tekent .chips/.chip als een rij pillen, mede via
-     `body.rtg-stijl .chips > button`, en die is specifieker. */
-  body.rtg-stijl .chips{display:flex;flex-wrap:wrap;gap:.15rem;margin:.6rem 0 1.1rem;
-    padding:0 0 .1rem;border-bottom:1px solid var(--line);}
-  body.rtg-stijl .chips > .chip{white-space:nowrap;background:none;border:0;
-    border-bottom:2px solid transparent;margin-bottom:-1px;border-radius:0;cursor:pointer;
-    padding:.55rem .8rem .6rem;font-family:'Inter',system-ui,sans-serif;font-size:.72rem;
-    font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);}
-  body.rtg-stijl .chips > .chip:hover{color:var(--txt);border-bottom-color:transparent;}
-  body.rtg-stijl .chips > .chip.aan{color:var(--txt);background:none;border-bottom-color:var(--gold);}
-  .lijst{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.9rem;margin-top:.6rem;}
-  .resto{background:var(--card);border:1px solid var(--line);border-radius:0;padding:1rem;cursor:pointer;transition:border-color .2s,transform .2s;display:flex;flex-direction:column;gap:.3rem;text-align:left;}
-  .resto:hover{border-color:var(--gold);transform:translateY(-2px);}
-  .resto h3{font-size:1.08rem;}
-  .resto .meta{font-size:.74rem;color:var(--soft);letter-spacing:.04em;text-transform:uppercase;}
-  .resto .tag{font-size:.84rem;color:var(--muted);line-height:1.5;}
-  .deal{display:inline-block;margin-top:.2rem;font-size:.72rem;color:#000;background:var(--gold);border-radius:0;padding:.15rem .5rem;width:max-content;}
-  .dicht{font-size:.72rem;color:var(--burgundy);}
-  .leeg{color:var(--muted);font-size:.9rem;padding:2rem 0;text-align:center;}
-  .blad{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;display:none;}
-  .blad.open{display:block;}
-  body[data-rtg-shell="mobile"] #blad{top:calc(var(--edge-top,44px) + env(safe-area-inset-top,0px));bottom:var(--rtg-adaptive-inset,96px);}
-  .blad-kop{position:sticky;top:0;background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 90%,transparent));backdrop-filter:blur(8px);padding:1rem 1.1rem .7rem;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:.8rem;}
-  .paneel{max-width:560px;margin:0 auto;padding:1.1rem;}
-  .veld{background:var(--bg);border:1px solid var(--line);border-radius:0;color:var(--txt);font:inherit;font-size:.9rem;padding:.55rem .7rem;}
-  .rij{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;}
-  .lbl{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);margin-bottom:.25rem;}
-  .step{display:flex;align-items:center;gap:.5rem;}
-  .step button{width:2.2rem;height:2.2rem;border-radius:0;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:1.1rem;cursor:pointer;}
-  .sec{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);margin:1.1rem 0 .5rem;}
-  .dienst{font-size:.7rem;color:var(--rtg-leesgoud,var(--gold));letter-spacing:.12em;text-transform:uppercase;margin:.6rem 0 .3rem;}
-  .slots{display:flex;gap:.45rem;flex-wrap:wrap;}
-  .slot{border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:0;padding:.5rem .7rem;font:inherit;font-size:.86rem;cursor:pointer;font-variant-numeric:tabular-nums;}
-  .slot:hover:not(:disabled){border-color:var(--gold);}
-  .slot:disabled{opacity:.35;cursor:not-allowed;text-decoration:line-through;}
-  .melding{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);background:#000;border:1px solid var(--gold);color:var(--txt);padding:.55rem .9rem;border-radius:0;font-size:.82rem;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90%;z-index:30;}
-  .dinner-context{margin:1rem 0;padding:1rem;border:1px solid var(--line);line-height:1.6;}
-  .dinner-context button{margin:.5rem;}
-  #blad .paneel{padding-bottom:calc(140px + env(safe-area-inset-bottom,0px));}
-  #rReview,#rStatus{margin:1rem 0;line-height:1.6;}
-  [hidden]{display:none!important;}
-  .inlog{max-width:420px;margin:4rem auto;text-align:center;padding:0 1.2rem;}
-  .inlog a{color:var(--rtg-leesgoud,var(--gold));border-bottom:1px solid var(--gold);}
-</style>
-<link href="/shared/dagkleur.css" rel="stylesheet">
-<script src="/shared/adresvoorstel.js"></script>
+  <script src="/shared/adresvoorstel.js"></script>
 <script src="/shared/poortgesprek.js"></script>
 <script src="/shared/seizoen.js" defer></script>
-<link href="/shared/ios.css" rel="stylesheet">
-<link href="/shared/rtg-worlds-2026.css" rel="stylesheet">
-<link href="/shared/rtg-eten-uitgaan-2026.css" rel="stylesheet">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-14jo6ez:not(#_#_#_){font-family:'Bodoni Moda',serif}
-.s-16gpxl2:not(#_#_#_){color:var(--muted);margin-top:0.5rem;line-height:1.6}
-.s-16j2h7l:not(#_#_#_){min-width:2.5rem;text-align:center;font-size:1.05rem}
-.s-1ik90f3:not(#_#_#_){font-family:'Bodoni Moda',serif;font-size:1.3rem}
-.s-1prfxw6:not(#_#_#_){margin-top:0.75rem;gap:1rem;align-items:flex-end}
-.s-z2auej:not(#_#_#_){font-size:.62rem;letter-spacing:.22em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold))}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 </head>
-<body data-rtg-context-bron="foodcourt" class="rtg-stijl rtg-night-flow rtg-night-discover" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
-<div class="os-switcher" role="navigation" aria-label="De vier RTG-werelden">
-  <a class="os-switcher__brand" href="/apps/app.html"><b>RTG</b><span>Vier werelden &middot; één kern</span></a>
-  <div class="os-switcher__links">
-    <a href="/apps/rtg.html" aria-current="page"><span>01</span>LivingOS</a>
-    <a href="/apps/kantoor.html"><span>02</span>WorkOS</a>
-    <a href="/apps/reizen.html"><span>03</span>TravelOS</a>
-    <a href="/apps/foundation/os-publiek.html"><span>04</span>FoundationOS</a>
-  </div>
-  <span class="os-switcher__state">Kern verbonden</span>
-</div>
-<header>
-  <a class="night-brand" href="/apps/rtg.html"><span>RTG</span><b>LivingOS</b><small>Eten · uitgaan · samen</small></a>
+<body data-rtg-context-bron="foodcourt" data-ds-schermtype="collectie" class="ds-scherm ds-uiteten rtg-night-flow rtg-night-discover" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
+<header class="ds-kop uitetenkop">
+  <a class="night-brand" href="/apps/rtg.html"><span>RTG</span><b>LivingOS</b></a>
   <a class="terug" href="/apps/app.html">← App</a>
 </header>
 <main id="main">
   <section class="night-hero" aria-labelledby="nightKop">
-    <div class="night-hero-copy">
+    <header class="night-hero-copy" data-rtg-menu-host>
       <p class="night-ey">Vanavond</p>
       <h1 id="nightKop">Van zin hebben naar iets dat bij u past.</h1>
       <p>Tafels, avonden en plekken dichtbij. U ziet de echte vrije tijden en de aanbieder bevestigt zelf.</p>
       <div class="night-actions"><a class="night-primary" href="#avondZoek">Vind een tafel</a><a class="night-secondary" href="/apps/uitgaan.html#ontdekken">Bekijk uitgaan</a></div>
-    </div>
+    </header>
   </section>
   <nav class="night-switch" aria-label="Kies wat u wilt ontdekken"><a href="/apps/foodcourt.html" aria-current="page">Restaurants</a><a href="/apps/uitgaan.html#ontdekken">Bars en avonden</a></nav>
-  <input class="night-search" id="avondZoek" type="search" maxlength="80" placeholder="Zoek op restaurant, keuken of plaats" aria-label="Restaurants zoeken">
+  <input class="night-search" id="avondZoek" data-ds-actie="Zoek een restaurant" type="search" maxlength="80" placeholder="Zoek op restaurant, keuken of plaats" aria-label="Restaurants zoeken">
   <section aria-label="Uw avond" class="dinner-context">
     <label><input id="intentRemember" type="checkbox"> Bewaar mijn keuzes voor deze avond</label>
     <button type="button" class="terug" id="intentForget">Nieuwe avond</button>
@@ -137,19 +38,20 @@
   </section>
   <h2 class="night-title">Voor u gevonden</h2>
   <div class="chips" id="keukens"></div>
+  <p id="zaakStatus" role="status"></p>
   <div class="lijst" id="lijst"></div>
 </main>
 
 <section class="blad" id="blad" role="dialog" aria-modal="true" aria-label="Reserveren">
   <div class="blad-kop">
     <button class="terug" id="bladTerug" aria-label="Sluit reservering">← Food Court</button>
-    <div><div class="ey s-z2auej" id="bladMeta"></div><h1 id="bladNaam" class="s-1ik90f3"></h1></div>
+    <div><div class="ey dinner-ey" id="bladMeta"></div><h1 id="bladNaam" class="dinner-display"></h1></div>
   </div>
   <div class="paneel">
     <div id="bladDeal"></div>
-    <div class="rij s-1prfxw6">
+    <div class="rij dinner-invoer">
       <div><label class="lbl" for="rDatum">Datum</label><input class="veld" id="rDatum" type="date"></div>
-      <div><div class="lbl">Gezelschap</div><div class="step"><button type="button" id="rMin" aria-label="Een persoon minder">−</button><span id="rAantal" class="s-16j2h7l">2</span><button type="button" id="rPlus" aria-label="Een persoon meer">+</button></div></div>
+      <div><div class="lbl">Gezelschap</div><div class="step"><button type="button" id="rMin" aria-label="Een persoon minder">−</button><span id="rAantal" class="dinner-aantal">2</span><button type="button" id="rPlus" aria-label="Een persoon meer">+</button></div></div>
     </div>
     <div class="sec">Vrije tijden</div>
     <div id="rSlots"><div class="leeg">Kies een datum.</div></div>
@@ -184,9 +86,9 @@ const api = (pad, body, herkans) => fetch(pad, {
   if (!r.ok) { const e = new Error(d.error || 'Er ging iets mis.'); e.status = r.status; throw e; } return d; });
 
 if (!TOKEN) {
-  $('#main').innerHTML = '<div class="inlog"><h2 class="s-14jo6ez">Log eerst in</h2>'+
-    '<p class="s-16gpxl2">De Food Court is er voor leden. Open de app en log in met je RTG-account.</p>'+
-    '<p class="h-mt100"><a href="/apps/app.html">Naar de app →</a></p></div>';
+  $('#main').innerHTML = '<div class="inlog"><h2 class="dinner-display">Log eerst in</h2>'+
+    '<p class="dinner-uitleg">De Food Court is er voor leden. Open de app en log in met je RTG-account.</p>'+
+    '<p class="dinner-uitleg"><a href="/apps/app.html">Naar de app →</a></p></div>';
 }
 
 let ALLE = [], keuken = '', zoek = '';
@@ -203,14 +105,22 @@ if (window.RTGUitvoer) RTGUitvoer.bron(() => ({
 }));
 async function laad(){
   let d;
-  try { d = await api('/api/foodcourt'); } catch(e){ $('#lijst').innerHTML = '<div class="leeg">'+esc(e.message)+'</div><button class="terug" id="zoekOpnieuw">Opnieuw laden</button>'; $('#zoekOpnieuw').addEventListener('click',laad); return; }
-  ALLE = d.restaurants || [];
+  try {
+    d = await api('/api/foodcourt');
+    if (!d || d.ok === false || !Array.isArray(d.restaurants) || !Array.isArray(d.keukens) ||
+        !d.restaurants.every(r => r && typeof r.code === 'string' && typeof r.naam === 'string')) throw new Error('De restaurantlijst kon niet volledig worden gelezen. Probeer opnieuw.');
+  } catch(e){ $('#lijst').innerHTML = '<div class="leeg">'+esc(e.message)+'</div><button class="terug" id="zoekOpnieuw">Opnieuw laden</button>'; $('#zoekOpnieuw').addEventListener('click',laad); return; }
+  ALLE = d.restaurants;
   $('#keukens').innerHTML = '<button class="chip'+(keuken===''?' aan':'')+'" data-k="">Alle keukens</button>' +
     (d.keukens||[]).map(k => '<button class="chip'+(keuken===k?' aan':'')+'" data-k="'+esc(k)+'">'+esc(k)+'</button>').join('');
   $('#keukens').querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => { keuken = b.dataset.k; RTGDinnerIntent.changed(); tekenRestaurants(); }));
   tekenRestaurants();
-  const doel = CAMPAGNE && CAMPAGNE.open && $('#lijst').querySelector('.resto[data-code="' + CSS.escape(CAMPAGNE.zaak) + '"]');
-  if (doel) { CAMPAGNE.open = false; openResto(doel.dataset); }
+  if (CAMPAGNE && CAMPAGNE.open) {
+    const doel = ALLE.find(r => r.code === CAMPAGNE.zaak);
+    CAMPAGNE.open = false;
+    if (doel) openResto(doel);
+    else $('#zaakStatus').textContent = 'Het gekozen restaurant is niet beschikbaar in de actuele restaurantlijst. U kunt zelf een ander restaurant kiezen.';
+  }
 }
 function tekenRestaurants(){
   const q = zoek.toLowerCase();
@@ -238,6 +148,7 @@ function contextZet(v){
   tekenRestaurants(); if (HUIDIG && $('#blad').classList.contains('open')) laadTijden();
 }
 function openResto(ds){
+  $('#zaakStatus').textContent = '';
   HUIDIG = ds.code; DATUM = DATUM && DATUM >= datumVandaag() ? DATUM : datumVandaag();
   $('#bladNaam').textContent = ds.naam; $('#bladMeta').textContent = ds.keuken;
   $('#bladDeal').innerHTML = ds.deal ? '<span class="deal">'+esc(ds.deal)+'</span>' : '';
@@ -314,7 +225,15 @@ async function reserveer(){
 $('#rSubmit').addEventListener('click',reserveer);
 $('#rCheck').addEventListener('click',controleer);
 $('#rRetry').addEventListener('click',laadTijden);
-$('#bladTerug').addEventListener('click',() => { if (!bezig) { $('#blad').classList.remove('open'); const b = $('#lijst').querySelector('[data-code="'+HUIDIG+'"]'); if(b) b.focus(); } });
+$('#bladTerug').addEventListener('click',() => {
+  if (bezig) return;
+  $('#blad').classList.remove('open');
+  requestAnimationFrame(() => {
+    if ($('#blad').classList.contains('open')) return;
+    const b = $('#lijst').querySelector('[data-code="'+CSS.escape(HUIDIG)+'"]');
+    (b || $('#avondZoek')).focus();
+  });
+});
 $('#rDatum').addEventListener('change',() => { DATUM = $('#rDatum').value; RTGDinnerIntent.changed(); laadTijden(); });
 $('#rMin').addEventListener('click',() => { AANTAL = Math.max(1,AANTAL-1); $('#rAantal').textContent = AANTAL; RTGDinnerIntent.changed(); laadTijden(); });
 $('#rPlus').addEventListener('click',() => { AANTAL = Math.min(20,AANTAL+1); $('#rAantal').textContent = AANTAL; RTGDinnerIntent.changed(); laadTijden(); });

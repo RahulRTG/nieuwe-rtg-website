@@ -137,3 +137,30 @@ test('een sessiewissel tijdens de broncontrole blokkeert de mutatie', async () =
   assert.equal(controller.state().phase, 'review');
   assert.ok(gebeurtenissen.some(x => x[0] === 'session-changed'));
 });
+
+test('broncontrole onderscheidt twee voorbereidingen met dezelfde aanvraagvelden', () => {
+  const a = travel.requestFor(REIS, { ...INVOER, reisboekId: '0123abcd' });
+  const basis = { ref: 'a', tripId: a.tripId, personen: a.personen, vertrek: a.vertrek, notitie: a.notitie };
+  assert.equal(travel.matches([{ ...basis, voorbereiding: { soort: 'reisboek', id: 'abcd0123' } }], [], a).length, 0);
+  assert.equal(travel.matches([{ ...basis, voorbereiding: { soort: 'reisboek', id: '0123abcd' } }], [], a).length, 1);
+  assert.equal(travel.matches([basis], [], a).length, 0);
+});
+
+test('late ontvangst en herstelantwoord worden na sessiewissel niet getoond', async () => {
+  for (const herstel of [false, true]) {
+    let geldig = true, reads = 0;
+    const { controller } = gereed(async (route, body) => {
+      if (route.endsWith('/boek')) {
+        if (herstel) throw new TypeError('antwoord verloren');
+        geldig = false; return { aanvraag: { ref: 'privé', ...body } };
+      }
+      if (++reads > 1) geldig = false;
+      return { aanvragen: [] };
+    }, () => geldig);
+    const r = await controller.submit(INVOER);
+    const uit = herstel ? await controller.check() : r;
+    assert.equal(uit.type, 'ignored');
+    assert.equal(uit.application, undefined);
+    assert.notEqual(controller.state().phase, 'received');
+  }
+});

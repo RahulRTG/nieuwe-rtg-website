@@ -71,7 +71,7 @@ module.exports = (ctx) => {
         aanbieder: o.supplierName, aanbiederCode: o.supplierCode,
         status: o.status, betaald: o.paid,
         bedrag: o.total != null ? o.total : som(o.items),
-        at: o.at, pagina: '/apps/portaal.html'
+        at: o.at, pagina: '/apps/app.html#tab=terplaatse'
       }));
   }
 
@@ -85,7 +85,7 @@ module.exports = (ctx) => {
         status: b.status, betaald: b.paid,
         bedrag: typeof b.price === 'number' ? b.price : (b.price && b.price.totaal),
         wanneer: b.wanneer || (b.datum ? b.datum + (b.tijd ? ' ' + b.tijd : '') : null),
-        at: b.at, pagina: '/apps/portaal.html'
+        at: b.at, pagina: '/apps/app.html#tab=terplaatse'
       }));
   }
 

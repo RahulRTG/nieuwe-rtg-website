@@ -51,14 +51,17 @@ module.exports = function maakMelderPost({ meldLid, notifySupplier, keyVanCodena
      vertaald en niet op twaalf plekken. */
   function bezorgMelder(melder, bericht) {
     const b = bericht || {};
-    const note = { icon: 'service', title: String(b.titel || 'RTG Service').slice(0, 120),
+    const note = { icon: 'berichten', title: String(b.titel || 'RTG Service').slice(0, 120),
       body: String(b.tekst || '').slice(0, 300), zaak: b.zaak || null };
+    // het gesprek zelf, en niet het beginscherm (public/shared/basis/basis-02c.js leest dit adres)
+    if (b.zaak) note.link = '/apps/app.html#hulp=' + b.zaak;
     const m = String(melder == null ? '' : melder).trim();
     if (!m) return waarschuw({ bezorgd: false, reden: 'geen-melder' }, m);
 
     const z = ZAAK.exec(m);
     if (z) {
       if (!z[1]) return waarschuw({ bezorgd: false, reden: 'zaak-zonder-code' }, m);
+      if (b.zaak) note.link = '/apps/leverancier-service.html#zaak=' + b.zaak;
       if (typeof notifySupplier !== 'function') return waarschuw({ bezorgd: false, reden: 'weg-niet-ingericht' }, m);
       notifySupplier(z[1], note);
       return { bezorgd: true, weg: 'zaak' };

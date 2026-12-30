@@ -2661,11 +2661,7 @@ var RTG_BOUW = '2d29e27b';
     if (ccTel){ ccTel.hidden = n <= 0; ccTel.textContent = n > 0 ? (n > 9 ? '9+' : n) : ''; }
     const list = $('#notifList');
     list.innerHTML = R.notifications.length
-      ? R.notifications.map(x =>
-          '<div class="notif-item' + (x.read ? '' : ' unread') + '">' +
-            '<div class="ic">' + (window.RTGGlyf && RTGGlyf.heeft(x.icon) ? RTGGlyf.svgHTML(x.icon, { klasse: 'gl-inline' }) : (x.icon || '•')) + '</div>' +
-            '<div class="tx"><b>' + x.title + '</b><span>' + x.body + '</span><time>' + timeAgo(x.at) + '</time></div>' +
-          '</div>').join('')
+      ? R.notifications.map(notifRij).join('')
       : '<div class="notif-empty">'+T('app.nonotif','Nog geen meldingen. Zodra iemand op uw post reageert of u een bericht stuurt, ziet u het hier.')+'</div>';
     const pb = $('#notifPush');
     const st = R.pushState();
@@ -2889,6 +2885,28 @@ var RTG_BOUW = '2d29e27b';
     if (window.requestIdleCallback) requestIdleCallback(volgende, { timeout: 400 });
     else setTimeout(volgende, 50);
   }
+
+  /* Een regel in de meldingenlijst. Weet de server waar hij over gaat
+     (server/lib/meldingsdoel.js), dan is de regel een link daarheen. */
+  function notifRij(x){
+    const pad = RTGRealtime.pad(x.link);
+    return '<' + (pad ? 'a href="' + pad + '"' : 'div') + ' class="notif-item' + (x.read ? '' : ' unread') + '">' +
+      '<div class="ic">' + (window.RTGGlyf && RTGGlyf.heeft(x.icon) ? RTGGlyf.svgHTML(x.icon, { klasse: 'gl-inline' }) : (x.icon || '•')) + '</div>' +
+      '<div class="tx"><b>' + x.title + '</b><span>' + x.body + '</span><time>' + timeAgo(x.at) + '</time></div>' +
+      (pad ? '</a>' : '</div>');
+  }
+  $('#notifList').addEventListener('click', e => {
+    const a = e.target.closest('a.notif-item');
+    if (a && !e.ctrlKey && !e.metaKey && RTGRealtime.open(a.getAttribute('href'))){ e.preventDefault(); openNotif(false); }
+  });
+  /* Staat de app al open, dan komt een melding hier binnen als een ander anker. */
+  window.addEventListener('hashchange', () => {
+    const t = (/^#tab=([a-z]+)$/.exec(location.hash) || [])[1];
+    const knop = t && user && document.querySelector('.tabbar button[data-tab="' + t + '"]');
+    if (!knop || knop.style.display === 'none') return;
+    openTab(t, true);
+    try { history.replaceState(null, '', location.pathname + location.search); } catch(e){}
+  });
 
 // Rendert de hoofdapp en vangt ontbrekende onderdelen gecontroleerd op.
   function renderAll(){
@@ -4334,9 +4352,14 @@ var RTG_BOUW = '2d29e27b';
   });
   const pmBedrag = n => new Intl.NumberFormat(document.documentElement.lang || undefined, { style:'currency', currency:'EUR' }).format(n);
   /* Op elke betaalde bon; hetzelfde product twee keer melden weigert de server. */
+  /* Een klacht dient een lid in bij Mijn Mall; daar staat ook wat er met de vorige gebeurde. */
+  function klachtKnop(b){
+    const soort = b.kind === 'ticket' ? 'ticket' : b.service ? 'boeking' : 'order';
+    return '<a class="mo-code" href="/apps/mijnmall.html?klachtover=' + soort + ':' + encodeURIComponent(b.ref) + '#bestellingen">' + T('kl.knop','Klacht') + '</a>';
+  }
   function prijsKnop(b){
     return b.paid && !b.refunded && b.status !== 'geannuleerd'
-      ? '<button class="mo-code js-pgmeld" data-pgref="' + escT(b.ref) + '">' + T('pg.knop','Goedkoper gezien?') + '</button>' : '';
+      ? '<button class="mo-code js-pgmeld" data-pgref="' + escT(b.ref) + '">' + T('pg.knop','Goedkoper gezien?') + '</button>' + klachtKnop(b) : klachtKnop(b);
   }
   function koppelPrijsKnoppen(wrap, bonnen){
     wrap.querySelectorAll('.js-pgmeld').forEach(k => k.addEventListener('click', () =>

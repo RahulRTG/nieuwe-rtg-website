@@ -52,7 +52,10 @@ function tijd(s) {
 }
 
 let KEUZES = null;
-let OPEN_ZAAK = null;
+/* Een melding over een hulpvraag wijst naar `#zaak=<nummer>` (server/kern/service/melderpost.js). */
+const uitAdres = () => (/^#zaak=([A-Za-z0-9-]{4,40})$/.exec(location.hash) || [])[1] || null;
+let OPEN_ZAAK = uitAdres();
+window.addEventListener('hashchange', () => { const id = uitAdres(); if (id && TOKEN) poging(() => toonZaak(id)); });
 
 async function laad() {
   const [bev, mijn, stand, keuzes] = await Promise.all([

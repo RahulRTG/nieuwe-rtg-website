@@ -86,7 +86,7 @@ module.exports = ({ reisVan, entourageVan }) => {
       (st.aanU ? open : afwachten).push({
         wat: t.titel,
         waarom: t.factuur ? ('Deze staat open op factuur ' + t.factuur + '.') : (t.label + '.'),
-        waar: st.aanU ? '/apps/betalen.html' : null
+        waar: st.aanU ? '/apps/app.html#tab=betalen' : null
       });
     }
 
@@ -95,7 +95,7 @@ module.exports = ({ reisVan, entourageVan }) => {
     const ent = (entourageVan && entourageVan(sess)) || null;
     const papieren = ((ent && ent.attenties) || []).map(a => ({
       wat: (a.verlopen ? 'Verlopen: ' : 'Verloopt binnenkort: ') + a.soort + ' van ' + a.naam,
-      waarom: 'Geldig tot ' + a.tot + '.', waar: '/apps/rechterhand.html', verlopen: !!a.verlopen
+      waarom: 'Geldig tot ' + a.tot + '.', waar: '/apps/entourage.html', verlopen: !!a.verlopen
     }));
     for (const p of papieren) open.push(p);
 

@@ -105,21 +105,7 @@
         blok.appendChild(z);
       });
 
-      var lopend = ((mijn && mijn.zaken) || []).filter(function (z) {
-        return z.stand !== 'opgelost' && z.stand !== 'gesloten';
-      });
-      if (blok._zaak) {
-        lopend = lopend.filter(function (z) { return z.id === blok._zaak; });
-        if (!lopend.length) blok.appendChild(el('p', null, 'Deze zaak is niet meer beschikbaar in uw lopende zaken.'));
-      }
-      lopend.slice(0, 3).forEach(function (z) {
-        var r = el('div', 'bss-zaak');
-        r.appendChild(el('i', null, z.id + ' / ' + z.standNaam));
-        r.appendChild(el('p', null, z.titel));
-        blok.appendChild(r);
-      });
-
-      if (blok._zaak && lopend.length) zaakGesprek(blok, blok._zaak);
+      var lopend = zaakRijen(blok, (mijn && mijn.zaken) || []); // ./basis-02c.js
       var rij = el('div', 'bss-rij');
       rij.appendChild(knop(null, lopend.length ? 'Nog iets melden' : 'Iets melden', function () { meldForm(blok); }));
       /* "IK WIL EEN MENS", en dit is de knop die er niet was. Een lid kon wel

@@ -44,6 +44,7 @@
 const { datum: klokDatum } = require('../../lib/klok');
 const { isDatum, diep, opVolgorde, maakTijdlijn } = require('./jaargangen-tijdlijn');
 const { uitTabel } = require('./tarief');
+const { alsNietVast } = require('../../db/terugdraaien');
 
 function maakJaargangen({ db, save, LANDEN, tabel, peiljaar, nu, bak: bakNaam, genest }) {
   const tijd = nu || (() => klokDatum().toISOString());
@@ -68,13 +69,16 @@ function maakJaargangen({ db, save, LANDEN, tabel, peiljaar, nu, bak: bakNaam, g
     if (!Array.isArray(b[l])) b[l] = [];
     return b[l];
   };
+  // Lezen legt niets aan: de klok hieronder kijkt ook, en een klok hoort niet te schrijven.
+  const landen = () => Object.keys(db.data[SLEUTEL] || {});
+  const kijk = (land) => { const l = String(land || '').toUpperCase(); return landen().includes(l) && Array.isArray(db.data[SLEUTEL][l]) ? db.data[SLEUTEL][l] : []; };
 
   /* ---------- terugrekenen ---------- */
   /* DE REGELS VAN EEN LAND OP EEN DATUM. Zonder datum: vandaag. */
   function regelsOp(land, datum) {
     const l = String(land || '').toUpperCase();
     if (!BASIS[l]) return null;
-    return bouwOp(BASIS[l], lijstVan(l), isDatum(datum) ? String(datum).slice(0, 10) : vandaag());
+    return bouwOp(BASIS[l], kijk(l), isDatum(datum) ? String(datum).slice(0, 10) : vandaag());
   }
 
   /* EEN TARIEF OP EEN DATUM -- de vraag die het vaakst gesteld wordt. De keuze
@@ -86,7 +90,7 @@ function maakJaargangen({ db, save, LANDEN, tabel, peiljaar, nu, bak: bakNaam, g
     return r ? uitTabel(r.tarieven, cat) : null;
   }
 
-  const { projecteer } = require('./jaargangen-projectie')({ TABEL, BASIS, bak, lijstVan, vandaag, voegSamen });
+  const { projecteer, volg } = require('./jaargangen-projectie')({ TABEL, BASIS, landen, kijk, vandaag, voegSamen });
 
   /* ---------- opnemen ---------- */
   /* Een gevalideerde wijzigingenset vastleggen. De VALIDATIE staat niet hier
@@ -128,12 +132,13 @@ function maakJaargangen({ db, save, LANDEN, tabel, peiljaar, nu, bak: bakNaam, g
     };
     lijstVan(l).push(j);
     save();
+    alsNietVast(() => projecteer());   // komt deze regel er niet, dan gaat hij ook weer van de gedeelde tabel
     return { ok: true, jaargang: j };
   }
 
   /* Aanmerken door een mens. */
   function merkAan(land, id, door) {
-    const j = lijstVan(land).find(x => x.id === id);
+    const j = kijk(land).find(x => x.id === id);
     if (!j) return { status: 404, error: 'Deze wijziging kennen we niet.' };
     if (j.stand === 'goedgekeurd') return { ok: true, ongewijzigd: true, id };
     if (!door) return { status: 400, error: 'Noteer wie deze wijziging goedkeurt.' };
@@ -147,7 +152,7 @@ function maakJaargangen({ db, save, LANDEN, tabel, peiljaar, nu, bak: bakNaam, g
      ('uurloonMin') of een genest veld ('tarieven.eten'). */
   function geschiedenis(land, veld) {
     const pad = String(veld || '').split('.');
-    return opVolgorde(lijstVan(land)).reverse().filter(j => {
+    return opVolgorde(kijk(land)).reverse().filter(j => {
       if (!veld) return true;
       const w = j.wijzigingen[pad[0]];
       if (w === undefined) return false;
@@ -156,14 +161,14 @@ function maakJaargangen({ db, save, LANDEN, tabel, peiljaar, nu, bak: bakNaam, g
   }
 
   const stand = () => {
-    const alle = Object.values(bak()).flat();
+    const alle = landen().flatMap(kijk);
     const d = vandaag();
-    return { peiljaar, landen: Object.keys(bak()).length, wijzigingen: alle.length,
+    return { peiljaar, landen: landen().length, wijzigingen: alle.length,
       ongecontroleerd: alle.filter(j => j.stand !== 'goedgekeurd').length,
       wachtend: alle.filter(j => j.geldigVanaf > d).map(j => ({ id: j.id, land: j.land, geldigVanaf: j.geldigVanaf })) };
   };
 
-  return { jaargangen: { neemOp, merkAan, regelsOp, tariefOp, projecteer, geschiedenis, stand,
+  return { jaargangen: { neemOp, merkAan, regelsOp, tariefOp, projecteer, volg, geschiedenis, stand,
     basisVan: (l) => (BASIS[String(l || '').toUpperCase()] ? diep(BASIS[String(l).toUpperCase()]) : null) } };
 }
 

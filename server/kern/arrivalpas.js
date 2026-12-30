@@ -7,7 +7,8 @@
    rotatie; hij vervalt op aankomst + 12 uur (een voorbije aankomst krijgt er
    geen) en een aanvraag mag hooguit HORIZON_DAGEN vooruit;
    max_gebruik telt PULSEN (lezen is geremd); intrekken,
-   roteren en gebruiken lopen in een collectietransactie; een reservering die
+   roteren en gebruiken lopen in een collectietransactie, op PostgreSQL samen
+   met wat het verzoek verder doet (../db/metverzoek.js); een reservering die
    niet doorgaat sluit de pass; zoeken is constant-time.
 
    De `requestToken` van de browser is alleen de idempotentiesleutel (hash op
@@ -39,10 +40,10 @@ module.exports = ({ db, bewerkCollectie, crypto, nu = () => klok.datum().toISOSt
   const ander = (rij, lid) => lid !== undefined && !(rij && rij.lid_hash && bearer.zelfdeHash(rij.lid_hash, lidHash(lid)));
   const vreemd = { status: 404, error: 'Deze Arrival Pass is niet geldig.' };
   const aanvraagHash = raw => crypto.createHash('sha256').update('rtg-arrival-aanvraag-v1|' + String(raw)).digest('hex');
-  const transactie = werk => bewerkCollectie('arrivalToegang', bron => {
+  const transactie = (werk, opties = { metVerzoek: true }) => bewerkCollectie('arrivalToegang', bron => {
     if (!bron || typeof bron !== 'object' || Array.isArray(bron)) throw new Error('arrivalToegang hoort een kaart te zijn');
     return werk(bron);
-  });
+  }, opties);
 
   const aankomst = (datum, tijd) => new Date(datum + 'T' + tijd + ':00').getTime();
   const binnenHorizon = (datum, tijd) => {
@@ -109,7 +110,7 @@ module.exports = ({ db, bewerkCollectie, crypto, nu = () => klok.datum().toISOSt
         aanvraag_tot: iso(ms() + HERSTEL_MS), herstel: 0, tot: iso(tot), toegang: null, historie: [],
         prep_at: null, at: nu(), bijgewerkt_at: nu() };
       return { status: 200, nieuw: true, id, reserveringId, tot: rij.tot, code: nieuwePas(rij) };
-    });
+    }, { metVerzoek: { plek: r => r.aanvraag_hash } });
   }
 
   // heeft deze aanvraagcode al een rij? alleen voor de capaciteitsvraag; aanvraag() beslist
@@ -128,6 +129,7 @@ module.exports = ({ db, bewerkCollectie, crypto, nu = () => klok.datum().toISOSt
     return fout ? Object.assign({ rij }, fout) : { status: 200, rij };
   }
 
+  // ligt meteen vast: hierna volgt een weigering, en die zou het weer wegnemen
   function sluitDicht(id, reden) {
     return transactie(bron => {
       const r = bron[id];
@@ -136,7 +138,7 @@ module.exports = ({ db, bewerkCollectie, crypto, nu = () => klok.datum().toISOSt
         r.bijgewerkt_at = nu();
       }
       return { ok: true };
-    });
+    }, {});
   }
 
   /* Een puls: gebruik en de eenmalige voorbereidingsclaim in EEN transactie,

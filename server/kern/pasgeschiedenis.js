@@ -34,9 +34,11 @@ let actief = null;
    platte lijst. Niet uit smaak: in de PostgreSQL-stand met meer instanties
    commit elk verzoek zijn gewijzigde collecties optimistisch, en twintig
    gelijktijdige registraties die elk dezelfde lijst verlengen botsen dan
-   (409, en 5xx onder spitsdruk -- gezien in pgtoetsen). Daarom schrijft deze
-   module via bewerkCollectie: een eigen transactie per collectie met een rijslot,
-   en die kent alleen een kaart als verse vorm. */
+   (409, en 5xx onder spitsdruk -- gezien in pgtoetsen). In een kaart raakt elke
+   registratie haar eigen sleutel, en gaan ze naast elkaar door.
+
+   DE OVERGANG STAAT ER ALS DE PAS ER STAAT, en anders niet: in een verzoek gaat
+   hij mee in diezelfde vastlegging (`schrijf.mee`, ./eigentransactie.js). */
 module.exports = ({ db, save, bewerkCollectie, accounts }) => {
   const eigen = require('./eigencollectie')({ db, domein: 'kern/pasgeschiedenis', bezit: { [NAAM]: 'kaart' } });
   const schrijf = require('./eigentransactie')({ naam: NAAM, eigen, save, bewerkCollectie });
@@ -48,7 +50,7 @@ module.exports = ({ db, save, bewerkCollectie, accounts }) => {
     const cn = String(codenaam);
     const rij = { van: van || null, naar, op: op || new Date().toISOString(),
       bron: bron === 'aanmaak' ? 'aanmaak' : 'besluit' };
-    schrijf(kaart => { (Array.isArray(kaart[cn]) ? kaart[cn] : (kaart[cn] = [])).push(rij); });
+    schrijf.mee(kaart => { (Array.isArray(kaart[cn]) ? kaart[cn] : (kaart[cn] = [])).push(rij); });
     return true;
   }
 

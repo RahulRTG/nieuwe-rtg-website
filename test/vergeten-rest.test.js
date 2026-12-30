@@ -17,7 +17,7 @@ const { startServer, stop, stopNet, wachtOpWaarde, maakBetaaldRtgTestaccount } =
 function opzet(weg = {}) {
   const db = { data: {} }, gedaan = [], fouten = [];
   const wegen = {};
-  for (const soort of ['scans', 'media', 'kluis', 'gids']) {
+  for (const soort of ['scans', 'account', 'media', 'kluis', 'gids', 'transacties']) {
     wegen[soort] = async (wat) => { if (weg[soort]) await weg[soort](wat); gedaan.push(soort + ' ' + wat); };
   }
   const inSlot = async (werk) => { const w = { vergeetRest: db.data.vergeetRest || [] }; werk(w); db.data.vergeetRest = w.vergeetRest; };
@@ -30,22 +30,31 @@ const STUKKEN = () => new Set([{ soort: 'scans', wat: 7 }, 'foto.jpg', { soort: 
 test('1. alles weg: de opdracht stond er vóór het werk en is daarna ook weg', async () => {
   const o = opzet();
   const opdracht = o.rest.leg(STUKKEN());
-  assert.deepEqual(o.db.data.vergeetRest.map((r) => r.stukken), [[{ soort: 'scans', wat: 7 }, { soort: 'media', wat: 'foto.jpg' },
-    { soort: 'kluis', wat: 'brief.bin' }, { soort: 'gids', wat: 'user-7' }]], 'hij gaat mee in het vastleggen');
+  assert.deepEqual(o.db.data.vergeetRest.map((r) => r.stukken), [[{ soort: 'scans', wat: 7 }, { soort: 'gids', wat: 'user-7' }, { soort: 'media', wat: 'foto.jpg' },
+    { soort: 'kluis', wat: 'brief.bin' }]], 'hij gaat mee in het vastleggen');
   assert.deepEqual(o.gedaan, [], 'en er is nog niets weg');
   await o.rest.maakAf(opdracht);
-  assert.deepEqual(o.gedaan, ['scans 7', 'media foto.jpg', 'kluis brief.bin', 'gids user-7']);
+  assert.deepEqual(o.gedaan, ['scans 7', 'gids user-7', 'media foto.jpg', 'kluis brief.bin']);
   assert.deepEqual(o.db.data.vergeetRest, []);
   assert.equal(o.rest.leg(new Set()), null, 'is er niets te wissen, dan komt er ook geen opdracht');
   assert.deepEqual(o.db.data.vergeetRest, []);
   await o.rest.maakAf(null);
 });
 
+test('wie hij is gaat eerst: zijn account wacht niet op het grootboek, hoe laat het er ook bij kwam', async () => {
+  let door; const traag = new Promise((r) => { door = r; }), o = opzet({ transacties: () => traag });
+  const werk = o.rest.maakAf(o.rest.leg(new Set([{ soort: 'transacties', wat: 'user-7' }, 'foto.jpg', { soort: 'account', wat: 7 }, { soort: 'scans', wat: 7 }])));
+  await wachtOpWaarde(() => o.gedaan.length === 2, { ms: 2000, stap: 5, wat: 'het account en de scans' });
+  assert.deepEqual(o.gedaan, ['scans 7', 'account 7'], 'het grootboek hangt nog, en hij is al weg');
+  door(); await werk;
+  assert.deepEqual(o.gedaan, ['scans 7', 'account 7', 'transacties user-7', 'media foto.jpg']);
+});
+
 test('2. wil één stuk niet weg, dan gaat de rest wel en blijft de opdracht staan tot het lukt', async () => {
   let dicht = true;
   const o = opzet({ media: () => { if (dicht) throw Object.assign(new Error('opslag van wilma onbereikbaar'), { code: 'ECONNREFUSED' }); } });
   await o.stil(() => o.rest.maakAf(o.rest.leg(STUKKEN())));
-  assert.deepEqual(o.gedaan, ['scans 7', 'kluis brief.bin', 'gids user-7']);
+  assert.deepEqual(o.gedaan, ['scans 7', 'gids user-7', 'kluis brief.bin']);
   assert.equal(o.db.data.vergeetRest.length, 1, 'de opdracht staat er nog');
   assert.equal(o.fouten.length, 1);
   assert.match(o.fouten[0], /nog niet helemaal af en wordt opnieuw geprobeerd: ECONNREFUSED/);

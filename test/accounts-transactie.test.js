@@ -40,6 +40,7 @@ const verzoekcontext = require('../server/db/verzoekcontext');
 const web = require('../server/web');
 const state = require('../server/db/state');
 const maakGrens = require('../server/db/postgres-verzoeken');
+const { wachtOpWaarde } = require('./helper');
 
 test.after(() => { try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {} });
 
@@ -251,6 +252,30 @@ test('6. een tweede schrijver wacht nooit: 503 terwijl de eerste nog open staat,
     assert.equal(resetVan(b.id), null);
     assert.equal(S.db.prepare('PRAGMA busy_timeout').get().timeout, 5000, 'S.db wacht weer gewoon');
   } finally { laatGaan(); await s.stop(); }
+}));
+
+test('met een tweede kans wacht die schrijver tot de eerste klaar is, en komt hij daarna gewoon aan de beurt', alsProductie(async () => {
+  process.env.NODE_ENV = 'test';
+  const a = await lidMet('wacht-een@proef.test'), b = await lidMet('wacht-twee@proef.test');
+  process.env.NODE_ENV = 'production';
+  mirror.commitAccountWijzigingen = async (_c, lijst) => ({ geschreven: lijst.length });
+  let laatLos; const open = new Promise(r => { laatLos = r; });
+  let rondes = 0;
+  const s = await server(app => {
+    app.use(require('../server/db/herkans').terugpunt);
+    app.post('/api/eerst', async (_q, res) => { S.zin('UPDATE users SET reset_hash = ? WHERE id = ?').run('eerst', a.id); await open; res.json({ ok: true }); });
+    app.post('/api/dan', (_q, res) => { rondes++; S.zin('UPDATE users SET reset_hash = ? WHERE id = ?').run('dan', b.id); res.json({ ok: true }); });
+  }, nepPool());
+  try {
+    const een = fetch(s.basis + '/api/eerst', { method: 'POST' });
+    await wachtOpWaarde(() => transactie.bezet(), { wat: 'de eerste schrijver heeft het slot' });
+    const twee = fetch(s.basis + '/api/dan', { method: 'POST' });
+    await wachtOpWaarde(() => rondes === 1, { wat: 'de tweede schrijver is geweigerd' });
+    laatLos();
+    assert.deepEqual([(await een).status, (await twee).status], [200, 200]);
+    assert.equal(rondes, 2, 'een keer geweigerd, een keer gelukt: hij wacht op de ander en klopt niet steeds opnieuw aan');
+    assert.deepEqual([resetVan(a.id), resetVan(b.id), transactie.bezet()], ['eerst', 'dan', false]);
+  } finally { laatLos(); await s.stop(); }
 }));
 
 test('7. buiten een verzoek: een eigen transactie voor accounts, en nooit een collectie', alsProductie(async () => {

@@ -19,7 +19,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { startServer, stop, letOpFouten, laadPlaywright, browserOpties, geenBrowser,
-  wachtTot, wachtOpTekst } = require('./helper');
+  wachtTot, wachtOpTekst, wachtOpSchil } = require('./helper');
 // de les vraagt een account (eigenaarsbesluit 19 oktober 2026): de juf maakt hem met een gratis account
 require('./lesaccount').zetLesAccount();
 const Scanner = require('../public/shared/scanner');
@@ -109,13 +109,14 @@ test('een leerling komt via de deellink van het bord in de les, en het geheim bl
       await bord.evaluate((l) => window.RTGSchoolSession.zet('rtf_docent', { code: l.lesId, token: l.token }), les);
       await bord.goto(base + '/apps/foundation/bord.html?code=' + les.lesId, { waitUntil: 'domcontentloaded' });
       await bord.waitForFunction(() => !document.documentElement.classList.contains('rtf-toegang-dicht'));
+      /* De knoppen verspringen nog zolang de schil laadt. Een tik in dat moment landt ernaast en doet niets:
+         op een vertraagde browser kwamen 5 van de 16 tikken aan, en 6 van de 6 als de schil eerst staat. */
+      await wachtOpSchil(bord);
       assert.equal(await bord.locator('#btnDeel').isHidden(), true, 'zonder lescode is er niets te delen');
       const roteer = bord.waitForResponse((r) => r.url().endsWith('/api/foundation/les/code/roteer'));
       // De statische knop heet nog Kopieer. Pas de geladen schoolsessie
       // verklaart de echte actie Nieuwe lescode en sluit haar handler aan.
-      /* De klik krijgt minder tijd dan het antwoord. Op 29 december 2026 zakte dit
-         in de CI op het antwoord, en bleef onbekend of er wel geklikt was; blijft
-         nu de klik hangen, dan zegt de uitval waarop. */
+      // De klik krijgt minder tijd dan het antwoord: blijft hij hangen, dan zegt de uitval waarop.
       await bord.getByRole('button', { name: 'Nieuwe lescode', exact: true }).click({ timeout: 20000 });
       assert.equal((await roteer).status(), 200, 'de lescode is vernieuwd');
       await wachtTot(bord, () => /^LES\.[A-F0-9]{32}$/.test(document.querySelector('#lesCode').textContent), null, { wat: 'de lescode op het bord' });
@@ -146,6 +147,7 @@ test('een leerling komt via de deellink van het bord in de les, en het geheim bl
       assert.equal(await p.evaluate(() => window.__RTG_LESCODE), undefined, 'de code staat niet meer los op window');
 
       /* 3. MEEDOEN IS EEN DRUK OP DE KNOP. */
+      await wachtOpSchil(p);
       await p.fill('#lNaam', 'Milan');
       const join = p.waitForResponse((r) => r.url().endsWith('/api/foundation/les/join'));
       await p.locator('#lJoin').click();

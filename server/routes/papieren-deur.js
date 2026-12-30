@@ -21,6 +21,7 @@
    Rahul verzint hier nooit iets -- zie de kop van server/papieren/vragen.js.
    De server neemt alleen aan wat een mens intypt. */
 const papieren = require('../papieren');
+const { eenTel } = require('../db/terugdraaien');
 const { log } = require('../log');
 
 /* prefix : het pad zonder /papieren, bv. '/api/office'
@@ -54,7 +55,8 @@ module.exports = function papierenDeur({ app, prefix, poort, wie, isBaas }) {
      blijven, niet weg te vallen. */
   app.post(prefix + '/papieren/antwoord', ...wachters, alleenBaas, (req, res) => {
     const b = req.body || {};
-    const r = papieren.antwoord(b.id, b.waarde, { parkeer: !!b.parkeer, door: naam(req) });
+    // Het staat in een eigen bestand (../papieren/opslag.js): begint de server dit verzoek opnieuw, dan blijft het een antwoord.
+    const r = eenTel(papieren, 'antwoord', () => papieren.antwoord(b.id, b.waarde, { parkeer: !!b.parkeer, door: naam(req) }));
     if (r.fout) return res.status(400).json({ error: r.fout });
     // WAT er geantwoord is blijft uit het logboek: dit zijn juist de gegevens
     // die we nergens dubbel willen hebben. Alleen dat er iets is vastgelegd.

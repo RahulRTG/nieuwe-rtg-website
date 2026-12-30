@@ -24,6 +24,7 @@
 const crypto = require('crypto');
 const { standaardZekeringen } = require('./techniek');
 const { aanHetEind } = require('./db/blijvend');
+const { zetVolgend } = require('./db/terugdraaien');
 
 const ERNST = { info: 0, waarschuwing: 1, kritiek: 2 };
 const MAX = 200;                 // audit-staart: hoeveel regels we bewaren
@@ -114,11 +115,12 @@ module.exports = (ctx) => {
   const { noodrem } = require('./beveiliging-noodrem')({
     lijst, zekeringen, autoStaat, save, meld, isoleer: (b, r) => isoleerBron && isoleerBron(b, r) });
 
-  // Bij een kritieke gebeurtenis de eigenaar waarschuwen, met een rem per soort.
+  /* Bij een kritieke gebeurtenis de eigenaar waarschuwen, met een rem per soort. De rem telt pas als het alarm
+     ook is vastgelegd: anders houdt een melding die nooit wegging de volgende tegen. */
   function escaleer(sleutel, tekst) {
     const nu = Date.now();
     if ((nu - (laatstGemeld.get(sleutel) || 0)) < ESCALATIE_MS) return;
-    laatstGemeld.set(sleutel, nu);
+    zetVolgend(laatstGemeld, sleutel, nu);
     if (typeof notifyOwner === 'function') {
       try { notifyOwner({ title: 'Beveiligingsalarm', body: tekst }); } catch (e) {}
     }

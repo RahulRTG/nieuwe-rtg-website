@@ -11,10 +11,11 @@
    DE FACTUUR KOMT BIJ DE OVERHANDIGING en niet bij het betalen: tot dan kan het stuk
    terug, en een teruggebracht stuk is geen verkoop. */
 'use strict';
+const { blijvend, nuVast } = require('../../db/blijvend');
 const { maakFactuurVoorLid, regelsVanItems } = require('../lidacties/factuur');
 const OPEN = 'wacht-op-betaling';
 
-module.exports = ({ save, nu, lijst, zetLijst, apartLijst, payVan, facturatieVan }) => {
+module.exports = ({ save, nu, bewerkCollectie, lijst, zetLijst, apartLijst, payVan, facturatieVan }) => {
   const cent = n => Math.round((Number(n) || 0) * 100);
   const euro = n => '\u20AC\u00A0' + (cent(n) / 100).toFixed(2).replace('.', ',');
   const pay = () => { try { return (payVan && payVan()) || null; } catch (e) { return null; } };
@@ -28,12 +29,20 @@ module.exports = ({ save, nu, lijst, zetLijst, apartLijst, payVan, facturatieVan
     }
   };
 
-  // een poging waarvoor vaststaat dat er niets is afgeschreven, laat de stukken weer los
-  function laatVallen(b) {
-    for (const r of apartLijst()) if (r && r.bezorgRef === b.ref) delete r.bezorgRef;
-    zetLijst(lijst().filter(x => x !== b));
-    save();
+  /* De bezorging en haar nummer liggen vast VOOR er geld beweegt. Botst het verzoek daarna, dan vindt de volgende poging
+     haar terug en gaat onder dezelfde sleutel verder. Anders is er betaald voor niets, en daarna nog een keer. */
+  async function legVast(ref) {
+    await nuVast(bewerkCollectie, { modeBezorg: 'lijst', retailApart: 'lijst' }, null, 'mode-wacht:' + ref);
+    return lijst().find(x => x.ref === ref);
   }
+
+  /* Een poging waarvoor vaststaat dat er niets is afgeschreven, laat de stukken weer los. De bezorging lag al vast
+     (./winkel.js), dus dit blijft ook staan als het antwoord een weigering is. */
+  const laatVallen = ({ ref }) => blijvend(() => {
+    for (const r of apartLijst()) if (r && r.bezorgRef === ref) delete r.bezorgRef;
+    zetLijst(lijst().filter(x => x.ref !== ref));
+    save();
+  });
 
   async function betaal(b) {
     const p = pay();
@@ -88,5 +97,5 @@ module.exports = ({ save, nu, lijst, zetLijst, apartLijst, payVan, facturatieVan
       codenaam: b.betaling.codenaam, ref: b.ref, methode: 'rtg', regels });
   }
 
-  return { OPEN, teller, betaal, geldTerug, boekFactuur, euro };
+  return { OPEN, teller, legVast, betaal, geldTerug, boekFactuur, euro };
 };

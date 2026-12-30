@@ -10,6 +10,7 @@
    erbij, zodat een koppelend systeem het niet zelf kan verzinnen. */
 const { kanSleutel, NAAM_KAN_NIET } = require('../kern/util');
 module.exports = (sctx) => {
+  const eenKeer = require('./volgnummer');
   const { router, save, rid, nu, schoon, eigenVeld, poort, leerlingLijst,
     facturen: FAC, naarCenten, openBedrag: open, NOOIT } = sctx;
 
@@ -37,7 +38,7 @@ module.exports = (sctx) => {
         const f = { id: rid(6), nummer: 'F' + String(FAC(g.sch).length + 1).padStart(5, '0'), leerlingId: l.id, naam: l.naam,
           soort: 'kantine', omschrijving: 'Kantine, niet gedekt door het saldo', centen: af - echt, betaald: 0, terugbetaald: 0,
           at: nu(), door: g.p.naam, herinneringen: [], status: 'open' };
-        FAC(g.sch).unshift(f);
+        FAC(g.sch).unshift(f); eenKeer(g.sch, 'facturen', 'nummer', f.nummer);
         rij.mutaties[0].factuur = f.nummer;
       }
     }

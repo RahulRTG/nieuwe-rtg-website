@@ -74,8 +74,28 @@ function bijStam(ctx, sleutel, stam) {
 function verschil(vak) {
   const na = nu(vak);
   if (vak.basisBestaat === vak.bestaat && vak.basisJson === na) return null;
-  return { sleutel: vak.sleutel, basisBestaat: vak.basisBestaat, basisJson: vak.basisJson,
+  return { sleutel: vak.sleutel, basisBestaat: vak.basisBestaat, basisJson: vak.basisJson, ...(vak.strikt ? { strikt: vak.strikt } : {}),
     ...(vak.kende === undefined ? {} : { kende: vak.kende }), waardeBestaat: vak.bestaat, waardeJson: na };
+}
+
+/* Een vak op de stand van NU, voor een stap die met het verzoek meegaat (./metverzoek.js). Schreef het verzoek nog niets
+   in een oudere kopie, dan mag die los. Wie er een rij uit vasthoudt, schrijft daar gewoon in verder. */
+function versVak(ctx, sleutel) {
+  const al = ctx.vakken.get(sleutel), bestaat = Object.hasOwn(ctx.bron, sleutel);
+  if (al && (verschil(al) || (al.bestaat === bestaat && al.origineel === ctx.bron[sleutel]))) return al;
+  if (al) hou(ctx, al);
+  const vak = maakVak(sleutel, bestaat, bestaat ? ctx.bron[sleutel] : undefined);
+  ctx.vakken.set(sleutel, vak);
+  return vak;
+}
+
+/* Wat er hoogstens mag staan (./hoogstens.js) gaat mee. Niet meer als het verzoek al iets vastlegde: dan kan er geld weg zijn.
+   `eigenStap`: in deze collectie legde het zelf al iets vast. Wat daar nieuw staat kan dus van hemzelf zijn, ook een stand
+   (../pg/verzoektelling.js); een botsing met zichzelf lost geen tweede kans op. */
+function begrens(ctx, w) {
+  if ((ctx.eerder && ctx.eerder.has(w.sleutel)) || (ctx.gezet && ctx.gezet.has(w.sleutel))) w.eigenStap = true;
+  const grenzen = ctx.hoogstens && !ctx.achter && !ctx.stappen && !ctx.eerdereStappen && ctx.hoogstens.get(w.sleutel);
+  return grenzen ? Object.assign(w, { hoogstens: grenzen }) : w;
 }
 
 function verzamel(ctx) {
@@ -88,7 +108,7 @@ function verzamel(ctx) {
   for (const w of echt) keer.set(w.sleutel, (keer.get(w.sleutel) || 0) + 1);
   // Twee wijzigingen op EEN collectie: hetzelfde getal evenveel veranderd is dan twee keer, en niet een keer.
   for (const w of echt) if (keer.get(w.sleutel) > 1) w.dubbel = true;
-  return echt.sort((a, b) => a.sleutel.localeCompare(b.sleutel));
+  return echt.map((w) => begrens(ctx, w)).sort((a, b) => a.sleutel.localeCompare(b.sleutel));
 }
 function wijzigingen(ctx) { return ctx && ctx.opslaan ? verzamel(ctx) : []; }
 // Zonder save() telt een leeg klaargelegde bak niet mee (./legebak.js).
@@ -104,7 +124,7 @@ function eigenWerk(ctx, sleutels) {
     const vak = ctx.vakken.get(k), w = vak && verschil(vak);
     if (!w) continue;
     if (ctx.wissing) w.wissing = ctx.wissing;
-    eigen.set(k, w);
+    eigen.set(k, begrens(ctx, w));
   }
   return eigen;
 }
@@ -117,6 +137,7 @@ const eigenWerkElders = (ctx, sleutels) => verzamel(ctx).filter((w) => !sleutels
    commit iets bij (een stap die niet werd afgewacht), dan blijft het vak staan met alleen dat. */
 function laatLos(ctx, sleutels, spoor) {
   const { eigen, eigenMee: mee, bewerkt } = spoor || {};
+  ctx.gezet = new Set([...(ctx.gezet || []), ...sleutels]);
   for (const k of sleutels) {
     const vak = ctx.vakken.get(k), w = eigen && eigen.get(k);
     if (!vak || (w && !mee)) continue;
@@ -131,4 +152,4 @@ function laatLos(ctx, sleutels, spoor) {
     waarde: b.waarde, bestaat: true, heen: new WeakMap(), terug: new WeakMap() });
 }
 
-module.exports = { maakVak, bijStam, wijzigingen, onbevestigdeWijzigingen, eigenWerk, eigenWerkElders, laatLos };
+module.exports = { maakVak, bijStam, versVak, wijzigingen, onbevestigdeWijzigingen, eigenWerk, eigenWerkElders, laatLos };

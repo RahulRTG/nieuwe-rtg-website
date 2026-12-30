@@ -4,8 +4,9 @@
    27 december 2026 haalden twee verzoeken tegelijk hetzelfde concept uit de lade (dat mag
    samen) en zetten ze elk een bericht met een eigen nummer in de post: de klant kreeg het
    twee keer. Bewezen wordt:
-   - drukken er twee tegelijk op Versturen, dan gaat het een keer weg en hoort de ander dat
-     het intussen gewijzigd is;
+   - drukken er twee tegelijk op Versturen, dan gaat het een keer weg. De server doet het
+     verzoek van de ander zelf nog eens op de verse stand (../server/db/herkans.js), en die
+     hoort dus meteen wat er dan waar is: dit concept is er niet meer;
    - is een gepland concept aan de beurt en openen er twee tegelijk de lijst, dan gaat het een
      keer weg en krijgen ze allebei gewoon hun lijst.
 
@@ -72,8 +73,8 @@ test('twee servers, een concept: het gaat een keer weg, met de hand en gepland',
     const druk = (wie) => () => wie('/concept/verstuur', { id });
     const uit = await samen(druk(hier), druk(daar));
     assert.equal(await bezorgd('Met de hand'), 1, 'de klant krijgt het een keer: ' + JSON.stringify(uit));
-    assert.deepEqual(uit.map((r) => r.status), [200, 409], JSON.stringify(uit));
-    assert.match(uit[1].body.error, /intussen gewijzigd/);
+    assert.deepEqual(uit.map((r) => r.status), [200, 400], JSON.stringify(uit));
+    assert.equal(uit[1].body.error, 'Dit concept bestaat niet in dit postvak.', 'de ander hoort wat er nu waar is, geen "laad opnieuw"');
     await wachtOpWaarde(async () => !(await ziet(daar, id)()), { ms: 20000, wat: 'dat het concept ook bij de ander weg is' });
     assert.deepEqual(await druk(daar)(), { status: 400, body: { error: 'Dit concept bestaat niet in dit postvak.' } }, 'nog eens drukken stuurt niets');
 

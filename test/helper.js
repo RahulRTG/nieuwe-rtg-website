@@ -47,19 +47,10 @@ const { isBrowserruis } = require('../scripts/lib/browserruis');
    bestaan voor scripts/a11y.js, dat buiten test/ draait. */
 const laadScherm = (opties) => laadPlaywright(opties);
 
-// Een vrije poort van het besturingssysteem: bind op 0, lees de toegewezen
-// poort, laat hem meteen weer los en geef hem door aan de kindserver.
-function vrijePoort() {
-  return new Promise((resolve, reject) => {
-    const s = net.createServer();
-    s.unref();
-    s.on('error', reject);
-    s.listen(0, '127.0.0.1', () => {
-      const p = s.address().port;
-      s.close(() => resolve(p));
-    });
-  });
-}
+/* Een vrije poort voor de kindserver, BUITEN het efemere bereik (vrijePoortReeks hieronder). Tussen loslaten
+   en pakken zit de hele opstart van dat kind. Deelde het besturingssysteem hem uit (bind op 0), dan kon hij
+   in die tijd aan een uitgaande verbinding van een andere toets worden gegeven, of aan een andere server. */
+async function vrijePoort() { return (await vrijePoortReeks(1))[0]; }
 
 /* EEN REEKS AANEENGESLOTEN VRIJE POORTEN, BUITEN HET EFEMERE BEREIK.
 

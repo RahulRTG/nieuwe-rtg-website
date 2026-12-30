@@ -89,7 +89,7 @@ test('een regel die in de database is bijgesteld, wordt nagerekend en weigert', 
   for (const doe of [
     (v) => { v.commandJournaal[2].actor = 'x'; },
     (v) => { v.commandJournaal.push({ ...v.commandJournaal[4], id: 'nep' }); v.commandJournaalTotaal++; },
-    (v) => { Object.assign(v, kopie(erbij)); v.commandJournaal[2].actor = 'x'; }]) {
+    (v) => { Object.assign(v, kopie(erbij)); v.commandJournaal[2].actor = 'user-9'; }]) {
     const nep = kopie(vak); doe(nep); s.lees(db);   // steeds vanaf de bekende stand
     assert.throws(() => s.schrijf(JSON.stringify(nep), kernen, vak), (e) => e.code === 'PG_AUDIT_KETEN_GEBROKEN');
   }

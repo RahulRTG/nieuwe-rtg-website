@@ -1,5 +1,70 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+## RTG ONE: architectuurdossier en expliciete routerhandelingen — 30 december 2026
+
+Eigenaarsopdracht: bouw de volledige RTG ONE-schets met alle vijftien hervormingen
+en de verdieping voor gegevensgezag, beschikbaarheid, uitvoering, herstel en
+bewijs. De bindende scope en eindcriteria staan bij de bestaande architectuur
+in `MODULAIR.md`; niets uit de opdracht vervalt door deze eerste migratie.
+Basis: `d9e6f5fad582528487fcd3cd3886b9fb62059756`, branch `codex/rtg-one`.
+
+Code Architect heeft een alleen-lezend dossier over bestaande context, impact,
+mutatiecontracten, schermrelaties en verklaard schermeigenaarschap. Graad,
+versheid, tegenspraken en onbekenden blijven afzonderlijk. De bronprojectie
+verleent geen uitvoeringsrechten, toetsreductie of vrijgave.
+
+Klok, Vertaler en Boeken ontvangen bij de bestaande routebedrading uitsluitend
+hun benoemde functies. De algemene interface en interne extra functies gaan
+niet meer mee. Late binding, eigenaarbinding, fouten, beloften, auth en de
+bewakernaam/arity voor de bestaande routermetingen blijven behouden. De
+routecontractprojectie kopieert gewone resultaten en sluit service/getter/buffer-
+uitgangen en de app-chain af. Zij is geen sandbox en bewijst geen volledig
+gegevensgezag of startupgereedheid. Bedrijfslogica en opslag blijven
+bij de bestaande domeinbronnen; alle overige routers blijven open migratiewerk.
+
+De eerste voorcontrole meldt CONFLICT en onvoldoende impactcontext. Dat blijft
+zichtbaar: #827 raakt de CLI, #841 MODULAIR, en meerdere PR's raken deze
+afbouwregistratie en DOCUMENTENKAART. De CLI-toevoeging `verify-candidate` van
+#827 moet bij integratie behouden blijven naast `dossier`. De runtimebestanden
+van deze stap overlappen niet met de opgehaalde open-PR-bestandslijsten. De
+snapshot is tijdgebonden; vóór integratie opnieuw vergelijken. Geen bron-PR
+overnemen of sluiten en geen gevolgtrekking dat een ontbrekend routejournaal
+volledige impactdekking oplevert.
+
+CURE afzonderlijk: **schuldreductie** begrenst de ontvangen handelingen bij
+drie routers; **consolidatie** gebruikt bestaande domeindoorkijken, bronnen en
+Code Architect zonder nieuw register; **retirement** verwijdert uitsluitend
+de brede contextdoorgifte op deze drie plekken, geen gegevens, herstelroute of
+productfunctionaliteit. Betekenisbrede consolidatie en algemene codeverwijdering
+zijn nog niet bewezen. De platformbrede nulmeting, verdere runtime-/datagrenzen,
+geijkte aanvullende ratels en alle app-/ketenkwalificaties blijven open.
+
+De vijf aanvullende acceptatiecriteria van de eigenaar staan met hun grenzen
+in MODULAIR. De gepaarde referentieproef dekt negen routes, foutgevallen,
+save-effecten, twee gebruikers en wijziging van teruggegeven opslagobjecten.
+De lokale routermeting (Node 26.15.1, 60 x 100 aanroepen) geeft p50 voor/na
+0,02375/0,04708 ms en p95 van de batchgemiddelden 0,02568/0,05304 ms.
+Dit is meetbare overhead, dus **geen prestatieregressie is niet bewezen**.
+CURE krijgt de herhaalbare proeven; platformbrede migratie blijft geblokkeerd
+op ontbrekende garanties, volledige impact en kandidaatkwalificatie.
+
+Gerichte validatie op de werkboom: **93 tests geslaagd, 0 gefaald, 0
+overgeslagen**, Node 26.15.1, tien testbestanden. De twee geïsoleerde sabotages
+(brede kern teruggeven; resultaatkopie weglaten) veroorzaken elk twee verwachte
+assertiefouten. De eerdere introspectiesabotage ving verlies van de auth-naam.
+Ook zeven bestaande Chromium-proeven slagen zonder skips: Boeken lezen en
+heropenen, Design System op 390/820/1440 en RTL, en Klok met wekker/timer/SSE.
+De 79 broncontroles van `scripts/check.js` slagen; de melding van verlopen
+APPWERKT-bewijzen blijft staan. Browserbewijs: `browser.log`.
+Logs staan lokaal onder `.release/rtg-one/`: `regression-final.log`,
+`reference.log`, `mutation-copy.log`, `mutation-broad.log` en `guard-red.log`.
+Documentenkaart, referentietoetsen en de afgeleide documentafdrukken breiden de
+oorspronkelijke lokale preflightscope uit; de eerste voorcontrole geldt niet
+als toestemming of groen bewijs voor die uitbreiding. De scope wordt opnieuw
+in de bestaande voorcontrole opgenomen. De volledige kandidaatvoorbereiding
+moet na de commit draaien; ontbrekende garanties blijven open. Lokale proeven zijn geen remote CI, onafhankelijke review of
+releasekwalificatie. Er is geen merge- of productie-uitrol uitgevoerd.
+
 
 ## Oude architectuurafspraken inhoudelijk afgebouwd — 11 december 2026
 

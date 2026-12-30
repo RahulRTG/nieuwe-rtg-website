@@ -26,6 +26,7 @@
    letterlijk overgenomen, in dezelfde volgorde, met hun eigen uitleg erbij.
    ========================================================================== */
 'use strict';
+const routecontract = require('./routecontract');
 
 module.exports = function hangDwarseRoutersOp(grens) {
   /* RTG Isolatiemodus voor het LID zelf (kern/isolatie/): zichzelf, deze sessie
@@ -53,10 +54,13 @@ module.exports = function hangDwarseRoutersOp(grens) {
   require('../routes/bestanden')(grens('bestanden'));
   require('../routes/meet')(grens('meet'));
   require('../routes/galerij')(grens('galerij'));
-  require('../routes/klok')(grens('klok'));
-  require('../routes/vertaal')(grens('vertaal'));
+  require('../routes/klok')(routecontract(grens('klok'), 'klok',
+    ['app.post', 'auth', 'klok.klokLijst', 'klok.klokWekker', 'klok.klokTimer'], ['app.post', 'auth']));
+  require('../routes/vertaal')(routecontract(grens('vertaal'), 'vertaal',
+    ['app.post', 'auth', 'i18n.translate'], ['app.post', 'auth']));
   require('../routes/memo')(grens('memo'));
-  require('../routes/boeken')(grens('boeken'));
+  require('../routes/boeken')(routecontract(grens('boeken'), 'boeken',
+    ['app.post', 'auth', 'boeken.boekenBieb', 'boeken.boekenBoek', 'boeken.boekenVoortgang', 'boeken.boekenLees'], ['app.post', 'auth']));
   require('../routes/library')(grens('library'));
   require('../routes/loop-fabric')(grens('loop-fabric'));
   require('../routes/onderwijs')(grens('onderwijs'));

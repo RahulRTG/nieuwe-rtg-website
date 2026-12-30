@@ -11242,7 +11242,7 @@
         "declaredMutationSemantics": 117,
         "sourceFileCount": 26,
         "kernelDependencyCount": 124,
-        "screenCount": 29,
+        "screenCount": 27,
         "sourceFiles": [
           "server/routes/baby.js",
           "server/routes/connect.js",
@@ -11292,7 +11292,6 @@
         "screens": [
           "public/apps/app.html",
           "public/apps/connect.html",
-          "public/apps/foundation/arena.html",
           "public/apps/foundation/babyboek.html",
           "public/apps/foundation/beroepen.html",
           "public/apps/foundation/bieb.html",
@@ -11301,9 +11300,10 @@
           "public/apps/foundation/geld-later.html",
           "public/apps/foundation/geloofbieb.html",
           "public/apps/foundation/gevoel.html",
-          "public/apps/foundation/index.html"
+          "public/apps/foundation/index.html",
+          "public/apps/foundation/leerpaspoort.html"
         ],
-        "screensOmitted": 17,
+        "screensOmitted": 15,
         "signals": [
           "decision",
           "feedback",
@@ -12785,7 +12785,7 @@
         "declaredMutationSemantics": 30,
         "sourceFileCount": 2,
         "kernelDependencyCount": 4,
-        "screenCount": 6,
+        "screenCount": 4,
         "sourceFiles": [
           "server/routes/spellen.js",
           "server/routes/spellen/projectie.js"
@@ -12799,8 +12799,6 @@
         ],
         "kernelDependenciesOmitted": 0,
         "screens": [
-          "public/apps/foundation/arena.html",
-          "public/apps/foundation/societeit.html",
           "public/apps/magnaat.html",
           "public/apps/residentie.html",
           "public/apps/spelen.html",
@@ -19224,7 +19222,7 @@
         "declaredMutationSemantics": 97,
         "sourceFileCount": 63,
         "kernelDependencyCount": 195,
-        "screenCount": 1,
+        "screenCount": 2,
         "sourceFiles": [
           "server/bedrijf/aansluiting.js",
           "server/bedrijf/bedrijfsprofiel.js",
@@ -19272,6 +19270,7 @@
         ],
         "kernelDependenciesOmitted": 171,
         "screens": [
+          "public/apps/rtmail.html",
           "public/apps/werk.html"
         ],
         "screensOmitted": 0,
@@ -20208,7 +20207,7 @@
         "declaredMutationSemantics": 2,
         "sourceFileCount": 1,
         "kernelDependencyCount": 15,
-        "screenCount": 3,
+        "screenCount": 1,
         "sourceFiles": [
           "server/routes/stuur.js"
         ],
@@ -20232,9 +20231,7 @@
         ],
         "kernelDependenciesOmitted": 0,
         "screens": [
-          "public/apps/gemeenteloket.html",
-          "public/apps/gemeentepda.html",
-          "public/apps/rijksloket.html"
+          "public/apps/gemeentepda.html"
         ],
         "screensOmitted": 0,
         "signals": [

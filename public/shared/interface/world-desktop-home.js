@@ -6,7 +6,7 @@
     var home = w.RTGDesktopSurface.prepare(), world = d.body.dataset.rtgWorld, U = w.RTGDesktopUI;
     if (!home) throw new Error('desktop-content-missing');
     // De runtime houdt ook native canvassen; DS draagt hun presentatie.
-    // Wereldbeginschermen volgen hun eigen migratie.
+    // Beginschermen migreren apart.
     if (d.documentElement.hasAttribute('data-ds') && !d.body.dataset.worldHome) {
       d.body.classList.add('ds-wereldwerkruimte');
     }
@@ -19,7 +19,7 @@
       home.before(root); home.classList.add('wd-home');
       if (d.body.classList.contains('ds-wereldwerkruimte')) {
         // Eén leesvolgorde: de hoofdtaak vóór ondersteuning. Alleen bij de
-        // eerste constructie; schermkeuze en formaat verhuizen geen live frames.
+        // eerste opbouw; later verhuizen er geen live frames.
         w.RTGDesktopSurface.move(root, home); root.appendChild(surface);
         root.appendChild(people); root.appendChild(favorites); root.appendChild(library); root.appendChild(announcement);
       } else {
@@ -62,7 +62,7 @@
       var greeting = U.el('header', 'wd-greeting'), welcome = U.el('h1'), calendar = U.el('time'), name = '';
       greeting.appendChild(welcome); greeting.appendChild(calendar); greeting.appendChild(U.copy(U.el('p'), world === 'foundation' ? 'free' : 'tagline'));
       loadingHeader.replaceWith(greeting);
-      /* Geen eigen rij: werkstukken bij de kop. */
+      /* Werkstukken bij de kop. */
       if (!d.body.classList.contains('ds-wereldwerkruimte')) greeting.append(root.querySelector('.wd-workpieces'));
       library.removeAttribute('aria-busy');
       function greet() {
@@ -108,7 +108,7 @@
         if (activeLabel && activeLabel.textContent !== activeTitle) activeLabel.textContent = activeTitle;
       }
       edge();
-      // Home hangt aan window en niet aan het model van de Edge: dat begint bij elke start leeg.
+      // Home hangt aan window: het Edge-model begint bij elke start leeg.
       w.addEventListener('rtg-edge-home', function (e) {
         root.dataset.mobilePanel = 'home';
         root.querySelectorAll('.wp-tabs button').forEach(function (b, i) { b.setAttribute('aria-expanded', String(i === 0)); });

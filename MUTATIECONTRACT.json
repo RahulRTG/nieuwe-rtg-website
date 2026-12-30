@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-30T05:32:08.467Z",
-  "commit": "4d44e512",
+  "op": "2026-12-30T05:44:32.440Z",
+  "commit": "4bf50dd5",
   "boomVuil": false,
-  "boomAnders": 6,
+  "boomAnders": 3,
   "instrument": "scripts/mutatiecontract.js",
   "node": "v22.24.0"
  },
@@ -11,15 +11,14 @@
  "grens": "Een stand wordt nooit afgeleid uit bewijs. Het bewijs draagt hooguit een VOORSTEL; de stand komt uit een verklaring van een mens. Zonder die regel staat dit register binnen een uur op 100% en weet niemand meer wat dat betekent.",
  "gemeten": {
   "totaal": 5726,
-  "geclassificeerd": 5725,
+  "geclassificeerd": 5726,
   "perStand": {
    "BLOCKED_BY_TEST_FIXTURE": 3129,
-   "NOT_APPLICABLE": 1421,
+   "NOT_APPLICABLE": 1422,
    "PROTECTED": 895,
-   "INTENTIONALLY_NON_IDEMPOTENT": 280,
-   "LEGACY_PENDING_CLASSIFICATION": 1
+   "INTENTIONALLY_NON_IDEMPOTENT": 280
   },
-  "vastgesteldDoorMens": 2669,
+  "vastgesteldDoorMens": 2670,
   "afgeleidDoorScript": 3056,
   "toegangWaargenomen": {
    "AUTHENTICATED": 4705,
@@ -7582,19 +7581,21 @@
   {
    "mutatieId": "bedrijf.keuzes",
    "route": "POST /api/bedrijf/keuzes",
-   "semantiek": null,
+   "semantiek": {
+    "klasse": "idempotent"
+   },
    "duplicaatregel": null,
    "toegang": {
     "waargenomen": "OBJECT_SCOPED",
     "uitHandler": "object: werkruimte",
-    "bedoeld": null,
+    "bedoeld": "OBJECT_SCOPED",
     "bewakers": []
    },
    "bewijs": null,
-   "stand": "LEGACY_PENDING_CLASSIFICATION",
-   "herkomst": null,
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
-   "voorstelGrond": "niet gemeten"
+   "voorstelGrond": null
   },
   {
    "mutatieId": "bedrijf.klant",

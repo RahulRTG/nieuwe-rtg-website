@@ -58,6 +58,14 @@ geen dekkings- of kwalificatiestatus wijzigt. Daarna 17/17 gerichte Experience-t
 groen, nul skips (livinglab-experience-test.log). Nieuwe volledige voorbereiding
 vereist; impactplan 1097 unit- en 19 browserbestanden, CI_FULL_REQUIRED.
 
+Herhaling op `6c502fdc74b0743d2725bb0d861b135e50b8c21f` kon niet starten:
+het gedeelde voorbereidingsslot behoort aan een actieve andere werkboom
+(PID 87906, ronde 278b3380-2682-49b8-b57c-b03310febd10, rapport BEZIG).
+Proces en rapport gecontroleerd; geen slot omzeild of ander werk gestopt.
+Log livinglab-studie-ready-herstel.log. Deze kandidaat is nog niet volledig
+lokaal VOORBEREID. Eerstvolgende kwalificatiestap: volledige voorbereiding
+herhalen zodra het bestaande hostslot vrij is, daarna actuele remote CI beoordelen.
+
 ### Remote regressies na capabilitypaginering — vervolg op 4a249a273
 
 CI-run 52633925606 op 4a249a273 faalde in drie unitscherven en schermschijf 1.

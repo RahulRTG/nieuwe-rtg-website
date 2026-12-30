@@ -92,7 +92,7 @@ async function vraag(lid, q, context) {
   const voor = model.verzoeken.length;
   const r = await api('/api/fluister', context ? { q, plafond: 'tonen', context } : { q, plafond: 'tonen' }, lid.token);
   const nieuw = model.verzoeken.slice(voor);
-  return { status: r.status, body: r.body, stuur: nieuw.some((v) => Array.isArray(v.tools) && v.tools.length > 0),
+  return { status: r.status, body: r.body, modelBeurten: nieuw.length, stuur: nieuw.some((v) => Array.isArray(v.tools) && v.tools.length > 0),
     gesprek: nieuw.some((v) => !v.tools || !v.tools.length) };
 }
 
@@ -126,7 +126,9 @@ test('1. een aangewezen eigen aanvraag gaat eerst naar de stuurlus, en de Edge k
   const v = await vraag(A, 'Kun je deze aanvraag voor me in orde maken?', ctx(A.ref));
   assert.equal(v.status, 200);
   assert.ok(v.stuur, 'de stuurlus kwam aan de beurt');
-  assert.equal(v.body.antwoord, 'Ik heb het gewogen; er is nog niets gedaan.');
+  assert.match(v.body.antwoord, /opdracht is onderbroken.*bronantwoord is te groot/);
+  assert.equal(v.modelBeurten, 1, 'Een te groot plan gaat niet gedeeltelijk naar een tweede modelbeurt.');
+  assert.equal(v.gesprek, false, 'Onderbreking start geen alternatieve gespreksrail.');
   const t = v.body.taak;
   assert.ok(t && t.plan, 'er is een taakbeeld met een plan');
   assert.equal(t.begrepen.relatie, 'over');

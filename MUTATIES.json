@@ -15202,12 +15202,19 @@
       "geprobeerd": 1
     },
     "mensmutatie.test.js": {
-      "soort": "puur",
+      "soort": "gericht",
       "staat": "gezakt",
       "module": "scripts/mensmutatie.js",
-      "operator": "!==->===#1",
-      "gezakt": 6,
-      "geprobeerd": 10
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-29/github-nieuwe-rtg-website-2/rahul-mutation-evidence-ci-ankers/mensmutatie.test.js.evidence.json",
+        "sha256": "0cccebcd30b75e9c5440a5e6b3a40f27e2fbbf14d89d17ba04fc639f70cb5251",
+        "commit": "e8d52214a942a4a016ccf77a9820f1b5ff851b9e",
+        "sourceSha256": "98e167fdd4cd1894dca3d6320681a80b7586b8b7c5a25d3d9465c276a093d85d",
+        "testSha256": "b147d89307d48bb77c09a98f06a83806da727e902270dfae8f08c589098baba8"
+      }
     },
     "menstaal.test.js": {
       "soort": "puur",

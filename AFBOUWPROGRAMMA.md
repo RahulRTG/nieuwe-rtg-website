@@ -109,6 +109,109 @@ branch `codex/rahul-universal-intelligence`. Naburige werkboom
 Node v24.18.0, macOS arm64. Op verzoek voortgezet in draft-PR #831;
 geen merge of productieactie.
 
+### Living Lab: wachten op werkelijk vernieuwde dossierinhoud — vervolg op 2a197a564
+
+Basis: 2a197a564e2af0818f6710ae8425ef21aff172de. De browserproef wachtte
+na een handeling op een HTTP-antwoord en schermrust. Fetch kan al bij headers
+klaar zijn terwijl de JSON-body nog niet is verwerkt; een tijdelijk leeg of oud
+blad is dan geen gereed dossier. De lokale actiehelper wacht nu op een blad dat
+niet vóór de actie bestond. De eenmalige labpas blijft volgens de domeineigenaar
+in hetzelfde blad: daarvoor wordt gewijzigde inhoud afgewacht. Geweigerde
+handelingen blijven op het bestaande blad. Geen productcode, bevoegdheid,
+herhaalbeleid of timeout aangepast.
+
+De bewijscontrole leest nu de conclusie zonder select-, input- en knopelementen
+en controleert zowel het toegenomen aantal dragers als de gekoppelde soort.
+Een interviewoptie in de keuzelijst kan daardoor niet langer als gekoppeld
+interviewbewijs tellen.
+
+Gerichte tegenproef: de echte `/api/lab2/studie`-body wordt na ontvangst
+tegengehouden tot de toets hem vrijgeeft. Het oude blad is dan verwijderd en
+het scherm stil, maar de actie moet nog wachten. Met de oorspronkelijke helper
+faalt precies die assertie (1/2 groen); met het herstel slagen beide volledige
+browserproeven (2/2, nul skips). De bestaande 400/403/404/409-weigeringsscenario's
+blijven uitgevoerd. Logs: .release/rahul-universal/livinglab-studie-voor.log en
+livinglab-studie-na.log. Node v24.18.0, macOS arm64, Playwright 1.62.1 en lokaal
+Chromium 161; geen kwalificatie van de CI-browserversie of productie.
+
+Onderzoeksrondes blijven in livinglab-race-*.log bewaard. De eerste injectie op
+app/lijst hield ook een achtergrondpaneel tegen en was geen geldig bewijs voor
+de dossierhertekening. Een tussentijdse helper miste de inline-labpasuitzondering.
+Twee gelijktijdige rustmetingen deelden bovendien meetstaat; de negatieve proef
+heeft daarom eigen meetstaat. Alleen de genoemde studie-voor/na-vergelijking
+telt als het uiteindelijke gerichte herstelbewijs. Dit sluit een reproduceerbare
+wachtrace; nieuwe remote CI blijft nodig voor de eerder waargenomen schermfout.
+
+CURE: twee blinde vlekken in dezelfde bestaande schermtoets gerepareerd
+(te vroege gereedmelding en keuzelijst als schijnbewijs). Consolidatie: dezelfde
+actiehelper en domeinschermen blijven eigenaar, geen nieuwe testinfrastructuur.
+Retirement: de zwakke bewijsasserties vervangen, geen capability verwijderd.
+De kalendergebonden loonregelopvolging en de overige masteropdracht blijven open.
+
+Voorbereiding op 9d99bce81: alle 18 broncontroles groen, registerbatch
+843/844 met uitsluitend een achterlopende Experience-bronhash na de testwijziging.
+Ronde 96de69a7-cb38-45bd-b904-c89fc41381ba; log livinglab-studie-ready.log.
+De bestaande generator vernieuwt uitsluitend sourceHash in EXPERIENCEWERKT.json;
+geen dekkings- of kwalificatiestatus wijzigt. Daarna 17/17 gerichte Experience-tests
+groen, nul skips (livinglab-experience-test.log). Nieuwe volledige voorbereiding
+vereist; impactplan 1097 unit- en 19 browserbestanden, CI_FULL_REQUIRED.
+
+Herhaling op `6c502fdc74b0743d2725bb0d861b135e50b8c21f` kon niet starten:
+het gedeelde voorbereidingsslot behoort aan een actieve andere werkboom
+(PID 87906, ronde 278b3380-2682-49b8-b57c-b03310febd10, rapport BEZIG).
+Proces en rapport gecontroleerd; geen slot omzeild of ander werk gestopt.
+Log livinglab-studie-ready-herstel.log. Deze kandidaat is nog niet volledig
+lokaal VOORBEREID. Eerstvolgende kwalificatiestap: volledige voorbereiding
+herhalen zodra het bestaande hostslot vrij is, daarna actuele remote CI beoordelen.
+
+### Remote regressies na capabilitypaginering — vervolg op 4a249a273
+
+CI-run 52633925606 op 4a249a273 faalde in drie unitscherven en schermschijf 1.
+De drie bronvoorbereidingen, lokale kwalificatie, CodeQL, adversarial toets,
+PostgreSQL/wettenbewijs, desktop en mobiel waren groen. Dit is geen geslaagde
+volledige CI. Ruwe foutlog: .release/rahul-universal/ci-4a249-failed.log.
+
+Vijf lokaal gereproduceerde fouten hersteld zonder productrechten of normen
+te wijzigen: de context-, resolver- en planmutaties grijpen de huidige eigenaren
+en bronaanroepen weer aan; de crashfixture levert het vereiste bevestigde eigen
+servicedossier; de documentproef verwacht dezelfde 404 en antwoordinhoud voor
+een vreemd en een onbekend voorstel; de planproef verwacht expliciete onderbreking
+bij te grote uitvoer, precies één modelbeurt en geen gespreksfallback, met behoud
+van alle bestaande plan-, taakbeeld- en niet-uitvoeringasserties; getallen in
+CODE.md zijn via de bestaande generator gelijkgetrokken met het routeregister.
+
+Nulmeting: 58/63 groen, vijf fouten. Na herstel 63/63 groen, nul skips, met echte
+lokale servers voor de document- en taakbeeldproeven. De crashvorm blijft een
+synthetische contractfixture, geen crash-/herstartbewijs. Mutatieankers passen
+weer; dat op zichzelf is geen nieuwe uitvoering van de gehele semantische
+mutatiemotor. Logs ci-herstel-voor.log en ci-herstel-na.log.
+
+Twee remote bevindingen blijven afzonderlijk open: de kalendergebonden
+payroll-proef vereist een geverifieerde opvolger van de NL-jaargang die tot
+2026-12-31 geldt; geen fictieve jaargang of andere datum ingebouwd. De Living
+Lab-browserproef vond in CI tijdelijk geen interviewoptie. De ongewijzigde
+browserreeks slaagt lokaal 2/2, nul skips, met Playwright 1.62.1 en lokaal
+Chromium 161; dit is geen reproductie of herstelbewijs voor de CI-browserversie.
+Log ci-livinglab-voor.log. Geen timeout verhoogd, test overgeslagen of poort
+versoepeld. De oorzaak van de remote schermfout blijft te onderzoeken.
+
+CURE: achterlopende controleankers en testcontracten hersteld. Consolidatie:
+bestaande mutatiemotor, domeinfixtures en getallengenerator hergebruikt.
+Retirement: geen capability of veiligheidscontrole verwijderd. De grote
+planuitvoer wordt nog bewust onderbroken; een compacte volledige planprojectie
+is aanvullend functioneel werk. Volledige CI en de masteropdracht blijven open.
+
+Gerichte bronmutatie op e8d52214a gevangen: terugzetten van het contextanker
+naar de oude module laat de ankercontracttoets falen. Baseline en herstel
+groen, bewijs in MUTATIES.json en ../rahul-mutation-evidence-ci-ankers.
+Normcontrole groen zonder normwijziging (ci-herstel-norm.log); historische
+prestatiecijfers niet vergelijkbaar. Volledige voorbereiding op
+`e7d91902a999708e1485681ada177df5167496e0`: VOORBEREID, alle 18 broncontroles
+en geselecteerde registertests groen. Ronde 0865841b-03d8-4c7e-882a-372b77f9552f,
+log ci-herstel-ready.log. Impactplan 1097 unit- en 18 browserbestanden; volledige
+CI blijft vereist. De twee genoemde remote bevindingen blijven open. De volgende
+commit registreert uitsluitend deze uitslag.
+
 ### Grote capabilitykaarten in pagina's lezen — vervolg op fa8421b76
 
 De eerdere gerichte zoekvraag hielp bij herkenbare intenties, maar een grote

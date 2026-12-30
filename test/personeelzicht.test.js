@@ -71,7 +71,9 @@ test('A1. de keukenlijn: wie er staat ziet iedereen, op naam; het aan- en afmeld
 test('B1. een ziekmelding: de manager DAT en sinds wanneer, de zieke zichzelf, een collega alleen "afwezig"', async () => {
   const z = await api('/api/staff/leave/request', { soort: 'ziek' }, zora.tok);
   assert.equal(z.status, 200, JSON.stringify(z.body));
-  const vb = await api('/api/staff/leave/request', { soort: 'verlof', van: '2027-01-04', tot: '2027-01-08' }, zora.tok);
+  // ver vooruit gerekend: valt het verlof op vandaag, dan staat de datum er terecht om een andere reden
+  const straks = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10), van = straks(40);
+  const vb = await api('/api/staff/leave/request', { soort: 'verlof', van, tot: straks(44) }, zora.tok);
   assert.equal(vb.status, 200);
 
   const m = await state(tokM);
@@ -81,7 +83,7 @@ test('B1. een ziekmelding: de manager DAT en sinds wanneer, de zieke zichzelf, e
   assert.ok(m.activity.some(r => r.text === 'meldde zich ziek' && r.soort === 'afwezig'));
 
   const zs = await state(zora.tok);
-  assert.ok(zs.verlof.some(v => v.soort === 'ziek') && zs.verlof.some(v => v.van === '2027-01-04'), 'Zora ziet haar eigen meldingen');
+  assert.ok(zs.verlof.some(v => v.soort === 'ziek') && zs.verlof.some(v => v.van === van), 'Zora ziet haar eigen meldingen');
   assert.ok(zs.notifications.some(n => n.title === 'Ziekmelding'), 'en haar eigen melding');
 
   const a = await state(abel.tok);
@@ -90,7 +92,7 @@ test('B1. een ziekmelding: de manager DAT en sinds wanneer, de zieke zichzelf, e
   assert.ok(!a.notifications.some(n => /Ziekmelding|Verlofaanvraag/.test(n.title)), 'geen ziek- of verlofmelding voor een collega');
   assert.ok(!a.activity.some(r => /meldde zich ziek|vroeg verlof aan/.test(r.text)), 'geen logregel voor een collega');
   const t = JSON.stringify(a);
-  assert.ok(!t.includes('2027-01-04') && !t.includes(mz.at), 'geen datum of tijdstip van Zora');
+  assert.ok(!t.includes(van) && !t.includes(mz.at), 'geen datum of tijdstip van Zora');
 
   // de verzuimplanning: de manager wat Zora nog kan, een collega alleen DAT ze afwezig is
   const dag = tijdzone.datumIn();

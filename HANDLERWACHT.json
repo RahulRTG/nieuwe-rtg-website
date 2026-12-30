@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-29T22:09:00.627Z",
-  "commit": "01871b0e73",
+  "op": "2026-12-30T03:49:19.388Z",
+  "commit": "efa6966404",
   "boomVuil": false,
   "boomAnders": 5,
   "instrument": "scripts/handlerwacht.js",
@@ -5916,6 +5916,7 @@
     "server/kern/payroll",
     "server/kern/payroll/jaargangen",
     "server/kern/payroll/jaargangen/nl-2026.json",
+    "server/kern/payroll/jaargangen/nl-2027.json",
     "server/kern/pda",
     "server/kern/personalos",
     "server/kern/plaats",

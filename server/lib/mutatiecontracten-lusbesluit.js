@@ -7,4 +7,5 @@ module.exports = { CONTRACTEN: Object.assign({},
   require('./mutatiecontracten-lusbesluit-1').CONTRACTEN,
   require('./mutatiecontracten-lusbesluit-2a').CONTRACTEN,
   require('./mutatiecontracten-lusbesluit-3').CONTRACTEN,
-  require('./mutatiecontracten-lusbesluit-4').CONTRACTEN) };
+  require('./mutatiecontracten-lusbesluit-4').CONTRACTEN,
+  require('./mutatiecontracten-lusbesluit-5').CONTRACTEN) };

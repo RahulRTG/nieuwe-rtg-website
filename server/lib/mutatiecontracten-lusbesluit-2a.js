@@ -45,7 +45,7 @@ const CONTRACTEN = {
     'kern/sleutelwoorden.js leest of er woorden staan en geeft de stand, niet de woorden. Zetten en wissen zijn eigen routes.',
     'auth; de handler eist een echt account'),
   'POST /api/staff/doe/kaart': leest('staff.doe.kaart',
-    'stuurPaden (kern/stuur/paden.js) loopt de geregistreerde routes langs en versmalt die lijst naar beleid en isolatiestand. Er wordt niets uitgevoerd of klaargezet.',
+    'de padenkaart (kern/stuur/paden.js) loopt de geregistreerde routes langs en versmalt die lijst naar beleid en isolatiestand. Er wordt niets uitgevoerd of klaargezet.',
     PERSOONLIJK),
   'POST /api/staff/flits/rond': leest('staff.flits.rond',
     'rond() in kern/flits.js zoekt de staande meldingen bij een plek en geeft ze terug. De meegestuurde plek wordt niet bewaard; melden en bevestigen zijn eigen routes.'),

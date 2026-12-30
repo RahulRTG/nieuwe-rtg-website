@@ -52,6 +52,26 @@ for (const [pad, code, veld, lijf, anders] of ROUTES) {
   });
 }
 
+test('dezelfde nieuwe afspraak twee keer bewaren geeft er een', async () => {
+  const u = Date.now().toString().slice(-8);
+  const lid = (await post('/api/auth/register', { name: 'Dubbel Tik', email: 'dt' + u + '@x.nl', phone: '068' + u.slice(1),
+    password: 'geheim123', geboortedatum: '1986-05-05', tier: 'rtg', pasApp: 'rtg' })).body.token;
+  const lijf = { titel: 'Tandarts', datum: '2027-02-03', tijd: '10:00' };
+  const [a, b] = await Promise.all([post('/api/agenda/bewaar', lijf, lid), post('/api/agenda/bewaar', lijf, lid)]);
+  assert.equal(a.status, 200, JSON.stringify(a.body));
+  assert.equal(b.body.id, a.body.id, 'de tweede tik maakte een tweede afspraak');
+  assert.notEqual((await post('/api/agenda/bewaar', { ...lijf, tijd: '11:00' }, lid)).body.id, a.body.id);
+});
+
+test('dezelfde opdracht aan de boerderijassistent voert een keer uit', async () => {
+  const tok = await inlog('CANFERRER');
+  const dieren = async () => { const r = (await post('/api/supplier/boerderij/overzicht', {}, tok)).body; return JSON.stringify(r).match(/"aantal":4321\b/g) || []; };
+  const vraag = { vraag: 'voeg 4321 schapen toe' };
+  const [a] = await Promise.all([post('/api/supplier/boerderij/ai', vraag, tok), post('/api/supplier/boerderij/ai', vraag, tok)]);
+  assert.equal(a.status, 200, JSON.stringify(a.body));
+  assert.equal((await dieren()).length, 1);
+});
+
 test('een voertuig bijwerken voert altijd uit, ook als het hetzelfde lijkt', async () => {
   const tok = await inlog('MKKX');
   const { asset } = (await post('/api/supplier/mob/voertuig', { categorie: 'taxi', naam: 'Wissel' }, tok)).body;

@@ -1,5 +1,5 @@
 /* ============================================================================
-   DERTIEN "MAAK"-ROUTES WAAR EEN DUBBELTIK ER TWEE GAF.
+   VIJFTIEN "MAAK"-ROUTES WAAR EEN DUBBELTIK ER TWEE GAF.
 
    Gevonden op 30 december 2026, toen de herhaalproef hier voor het eerst bij het
    werk kwam: zonder sleutel maakte de tweede oproep een tweede incident, post,
@@ -12,6 +12,8 @@
 'use strict';
 
 const SLEUTELS = {
+  'POST /api/agenda/bewaar': { velden: ['titel', 'datum', 'tijd', 'eind', 'plek', 'herhaal'], nietMet: 'id' },
+  'POST /api/supplier/boerderij/ai': { zelfdeVerzoek: true },
   'POST /api/kmar/incident': { velden: ['zone', 'soort', 'tekst'] },
   'POST /api/supplier/hulp/melding/maak': { velden: ['tekst', 'plek', 'prio'] },
   'POST /api/supplier/beveiliging/pda/incident': { velden: ['postId', 'post', 'soort', 'ernst', 'tekst'] },

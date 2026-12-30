@@ -11,6 +11,43 @@ branch `codex/rahul-universal-intelligence`. Naburige werkboom
 Node v24.18.0, macOS arm64. Op verzoek voortgezet in draft-PR #831;
 geen merge of productieactie.
 
+### Persoonlijke voortgang blijft bij het eigen lid — vervolg op 169d016b6
+
+Basis: 169d016b6c65cf588fbda3f69dbffed0408d452e. Volledige lokale
+voorbereiding op deze basis geslaagd: achttien broncontroles en registertests,
+ronde 7db7e960-ce1e-40dd-a47b-3247c85cf657, VOORBEREID. Daarmee is de eerdere
+hostslotblokkade voor deze kandidaat opgeheven. Impact 1097 unit- en 19
+browserbestanden; CI_FULL_REQUIRED, geen releasebewijs. Log
+.release/rahul-universal/modelenvelop-ready-herhaling.log.
+
+Onderzoek naar taakstop vond eerst een concrete privacyfout: de Rahul-
+voortgangsafzender publiceerde aan de hele pasgroep. De SSE-laag selecteert op
+doel/match; actor en classificatie in de envelop zijn geen ontvangersfilter.
+Voortgang kan de persoonlijke opdracht of een deeltaak bevatten. De echte
+lokale afzender/bus/SSE-proef toont aflevering aan een ander lid met dezelfde pas.
+
+De bestaande afzender in routes/member/persoonlijk-rahul-stuur.js gebruikt nu
+de persoonlijke key-adressering, gebonden aan de sessiesleutel bij aanvang.
+Geen ontvanger uit body of modeltekst; een ontbrekende of ongeldige sleutel
+publiceert niets. Twee geldige toestellen van hetzelfde lid blijven bereikbaar.
+De bestaande realtime-poort hercontroleert sessie-intrekking vóór aflevering.
+Geen nieuwe bus, eventsoort, opslag, replay-ID of autorisatieprojectie.
+
+Nulmeting: twee nieuwe regressies rood, 19/21 groen. Na herstel 55/55 toetsen
+groen, nul skips, inclusief drie nieuwe proeven. Toetsen gebruiken de echte
+afzender, lokale bus en SSE-afleverlaag met synthetische sessies en schrijvers;
+geen volledige HTTP-login, browser- of multi-proces-Rediskwalificatie. De
+intrekkingsproef gebruikt de bestaande realtimepoort en sessieoplosser.
+Logs voortgang-voor.log en voortgang-na.log onder .release/rahul-universal;
+Node v24.18.0, macOS arm64.
+
+CURE: bewezen te brede adressering van persoonlijke voortgang gesloten.
+Consolidatie: persoonlijke key-routing en bestaande intrekkingspoort hergebruikt.
+Retirement: pasgroepbroadcast van deze persoonlijke eventsoort vervangen;
+geen andere broadcasts, handmatige paden of capability verwijderd.
+Volledige taakannulering blijft open: een verbinding sluiten is geen bewezen
+intrekking van een opdracht. Geen nieuwe annulering of duurzame taak geclaimd.
+
 ### Modelenvelop vóór plannerfallback en uitvoering — vervolg op 51caee10e
 
 Basis: 51caee10e1b6c4d18ad8325ee5a6a6276c95a666. De gedeelde

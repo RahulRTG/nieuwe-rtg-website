@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-30T05:39:55.056Z",
-    "commit": "03ccea522",
+    "op": "2026-12-30T07:38:21.992Z",
+    "commit": "c249a989f",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -6595,6 +6595,14 @@
       "gezakt": 2,
       "geprobeerd": 1
     },
+    "ds-edge-context.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/shared/adaptief.js",
+      "operator": "===->!==#0",
+      "gezakt": 3,
+      "geprobeerd": 3
+    },
     "ds-edge-continuiteit.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -6631,6 +6639,19 @@
       "soort": "puur",
       "staat": "al rood",
       "gezakteZonderMutatie": 2
+    },
+    "ds-weergave.e2e.js": {
+      "soort": "server",
+      "staat": "overleefd",
+      "operator": "liegpoort /api/"
+    },
+    "ds-weergave.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/ds/shell.js",
+      "operator": "browser-export-weg#0",
+      "gezakt": 4,
+      "geprobeerd": 1
     },
     "dubbeleklasse-takken.test.js": {
       "soort": "puur",
@@ -20340,6 +20361,14 @@
       "gezakt": 2,
       "geprobeerd": 1
     },
+    "reisboek-herstel.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/apps/reisboek-herstel.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 4,
+      "geprobeerd": 2
+    },
     "reisboek-voorzijde.test.js": {
       "soort": "puur",
       "staat": "geen module gevonden"
@@ -26049,6 +26078,13 @@
       "gezakt": 1,
       "scherp": "gezakt"
     },
+    "table-ds.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 3,
+      "scherp": "gezakt"
+    },
     "tafeldek.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -29620,6 +29656,14 @@
       "gezakt": 4,
       "geprobeerd": 1
     },
+    "werkhandelingen.e2e.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/apps/werk/kiezers.js",
+      "operator": "browser-export-weg#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
     "werkherkomst.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -29646,6 +29690,14 @@
     "werkinlog-context.test.js": {
       "soort": "puur",
       "staat": "geen module gevonden"
+    },
+    "werkkeuzes.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/bedrijf/keuzes.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 3,
+      "geprobeerd": 1
     },
     "werkmail.test.js": {
       "soort": "server",
@@ -29875,6 +29927,13 @@
       "operator": "===->!==#0",
       "gezakt": 1,
       "geprobeerd": 3
+    },
+    "werksamenhang.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 3,
+      "scherp": "gezakt"
     },
     "werkscherm.e2e.js": {
       "soort": "server",
@@ -30354,6 +30413,20 @@
       "scherp": "gezakt"
     },
     "widget-reisboek-bewerkingen.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "widget-reisboek-herladen.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "widget-reisboek-heropenen.e2e.js": {
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
@@ -31277,29 +31350,6 @@
       "operator": "===->!==#0",
       "gezakt": 1,
       "geprobeerd": 1
-    },
-    "werkhandelingen.e2e.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "public/apps/werk/kiezers.js",
-      "operator": "browser-export-weg#0",
-      "gezakt": 1,
-      "geprobeerd": 1
-    },
-    "werkkeuzes.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "server/bedrijf/keuzes.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 3,
-      "geprobeerd": 1
-    },
-    "werksamenhang.e2e.js": {
-      "soort": "server",
-      "staat": "gezakt",
-      "operator": "liegpoort /api/",
-      "gezakt": 3,
-      "scherp": "gezakt"
     }
   }
 }

@@ -211,3 +211,49 @@ test('de plantool zonder verifieerbaar werkveld valt dicht', async () => {
     assert.equal(acties[0].status, 409);
   }
 });
+
+
+test('compact modelplan behoudt alle planvelden, voorwaarden en onzekerheden zonder bronwijziging', () => {
+  const planStap = require('../server/kern/stuur/lusstap-plan');
+  const { toolTekst } = require('../server/kern/stuur/luspakket');
+  const paden = ['/api/agenda/mijn', '/api/pay/saldo'];
+  const acties = [];
+  const plan = planStap({ input: { doel: 'Bereid voor', stappen: paden.map((capability, i) =>
+    ({ id: 's' + i, capability, afhankelijkVan: i ? ['s0'] : [] })) } },
+    { wereld: 'member', paden: () => paden, acties });
+  const origineel = JSON.stringify(plan);
+  assert.ok(origineel.length > 6000, 'De volledige bron overschrijdt werkelijk de transportgrens.');
+  const compact = planStap.modelWeergave(plan);
+  assert.ok(toolTekst(compact).length <= 6000, 'Het compacte plan moet volledig in het toolantwoord passen.');
+  const terug = JSON.parse(JSON.stringify(compact));
+  delete terug.modelweergave;
+  for (const s of terug.tweeling.scenarios) {
+    if (Object.hasOwn(s, 'gevolgVan')) {
+      const { id, capability, ...gevolg } = terug.gevolg.stappen[s.gevolgVan];
+      s.gevolg = gevolg; delete s.gevolgVan;
+    }
+    for (const k of ['precondities', 'invarianten']) {
+      const v = s.waarborg[k];
+      if (!Array.isArray(v)) s.waarborg[k] = v.rijen.map(r => ({ ...v.gedeeld, ...r }));
+    }
+  }
+  assert.deepStrictEqual(terug, plan, 'Compactie mag geen voorwaarde, onzekerheid of afhankelijkheid verliezen.');
+  assert.equal(JSON.stringify(plan), origineel);
+  assert.strictEqual(acties[0].plan, plan);
+  assert.equal(plan.stappen[1].bevestigingNodig, true, 'Saldo is een factuurbetaling, geen leesactie.');
+
+  // Afwijkende gegevens mogen nooit worden vervangen door een bijna gelijke bron.
+  const afwijkend = structuredClone(plan);
+  afwijkend.tweeling.scenarios[1].gevolg.reden = 'Afwijkende meting blijft onbekend';
+  afwijkend.tweeling.scenarios[1].waarborg.precondities[0].getoetst = true;
+  const anders = planStap.modelWeergave(afwijkend).tweeling.scenarios[1];
+  assert.equal(anders.gevolg.reden, 'Afwijkende meting blijft onbekend');
+  assert.equal(anders.gevolgVan, undefined);
+  assert.equal(anders.waarborg.precondities.rijen[0].getoetst, true);
+  assert.equal(anders.waarborg.precondities.rijen[1].getoetst, false);
+
+  const teGroot = { ...plan, doel: 'x'.repeat(7000) };
+  assert.throws(() => toolTekst(planStap.modelWeergave(teGroot)), { code: 'TOOLANTWOORD_TE_GROOT' });
+  const klein = { uitvoerbaar: false, bezwaren: [{ reden: 'Geen werkveld' }] };
+  assert.strictEqual(planStap.modelWeergave(klein), klein);
+});

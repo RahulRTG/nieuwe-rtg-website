@@ -3,6 +3,7 @@
    een batch: maximaal 4 bij een lichte taak, 24 over maximaal 3 deeltaken.
    Zonder model blijft de handmatige werking beschikbaar. Na een onderbreking
    blijven eerdere uitkomsten zichtbaar; ze geven geen toestemming tot herhaling. */
+const { modelWeergave } = require('./lusstap-plan');
 const { TOOLS } = require('./gereedschap');
 const besmetting = require('./besmetting');
 const maakLusstap = require('./lusstap');
@@ -104,7 +105,7 @@ module.exports = ({ anthropic, app, log, stuurRoep, stuurPaden, classificeer, pa
           verbruikt = tel;
           const uit = await stap.voerUit(req, t,
             { wereld: opties.wereld, kaartVraag, paden, acties, ctxWoorden: ctxEigen });
-          const content = toolTekst(uit);
+          const content = toolTekst(t.name === 'plan' ? modelWeergave(uit) : uit);
           gezien.push(uitStuur(t, uit));
           uitkomsten.push({ type: 'tool_result', tool_use_id: t.id, content });
         }

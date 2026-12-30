@@ -109,6 +109,80 @@ branch `codex/rahul-universal-intelligence`. Naburige werkboom
 Node v24.18.0, macOS arm64. Op verzoek voortgezet in draft-PR #831;
 geen merge naar main of productieactie.
 
+### Compact plantransport met behoud van betekenis — vervolg op 862a74de8
+
+Basis 862a74de8aa7dda5b61112429b57a334aceaf92f is lokaal VOORBEREID,
+ronde 90cc85bb-6fc6-4859-bfe8-7aca4c206077: achttien broncontroles en
+alle geselecteerde registertests groen. De remote bewijs-preflight en drie
+broncontroles zijn inmiddels groen; overige CI loopt of wacht nog.
+
+De bestaande plantool levert voortaan alleen voor te grote modelantwoorden een
+compacte transportprojectie. Gelijke reden/getoetst-velden gelden expliciet voor
+iedere rij; een exact gelijk scenario-gevolg verwijst naar de oorspronkelijke
+gevolgstap. Afwijkende waarden worden niet samengevoegd. Het volledige plan
+blijft ongewijzigd in acties, staving en de bestaande menselijke taakweergave.
+De 6000-tekenlimiet blijft gelden, ook wanneer de compacte vorm niet past.
+Geen nieuwe capability, register, opslag, autorisatie of uitvoeringsroute.
+
+Correctie op de eerdere onderzoeksnotitie: /api/pay/saldo is POST voor een
+factuurbetaling, geen leesactie (server/routes/pay.js, factuurSaldo). Het
+contract en de bevestiging waren terecht; de omschrijving was verkeerd.
+Het concrete plan agenda/mijn + pay/saldo met doel 'Bereid voor' meet 7171
+tekens volledig en 5728 compact. Dit is uitsluitend een payloadmeting, geen
+provider-, latency-, kosten- of productiekwalificatie.
+
+Regressieproef met de oude lusaanroep: 43/44 groen, de nieuwe integratieproef
+faalt doordat geen volgende modelbeurt wordt bereikt. Met compact transport
+100/100 gerichte en aansluitende tests groen, nul skips. De verliesloze
+reconstructie controleert alle voorwaarden, onbekenden, afhankelijkheden en
+bronvelden; afwijkende metingen/waarborgwaarden blijven afzonderlijk.
+De echte lus bereikt de volgende modelbeurt met nul domeinaanroepen en behoudt
+de betaalbevestiging. Provider en sessie zijn fixtures; geen oordeel over de
+begripskwaliteit van een live model. Logs: compactplan-{voor,na,volledig}.log
+onder .release/rahul-universal, Node v24.18.0, macOS arm64.
+
+CURE: onnodige onderbreking door herhaalde contracttekst weggenomen zonder
+waarden te verwijderen. Consolidatie blijft in de bestaande plantool; alleen
+het modeltransport deelt tekst, de domeinbronnen blijven eigenaar. Geen
+component retirement of generieke compressie-infrastructuur. Zeer grote
+plannen blijven expliciet onderbroken; live-modelevaluatie en volledige
+kwalificatie blijven open. Twee gerichte bronmutaties op
+401e0defc416385fdb2addb4eff24200733f928a zijn gevangen: weglaten van de
+compacte lusaanroep en beschadigen van gedeelde waarden. Baseline en herstelde
+bron 26/26 respectievelijk 18/18 groen, nul skips; bronbinding in MUTATIES.json
+en ../rahul-mutation-evidence-compactplan. Alleen die twee toetsregels zijn
+inhoudelijk vernieuwd; eerdere uitslagen blijven via hun broncommits vindbaar.
+Canonieke projecties bijgewerkt en normcontrole groen zonder normwijziging
+(compactplan-norm.log). De bewijscommit verandert alleen projecties en verslag.
+Volledige voorbereiding van die kandidaat en remote CI blijven vereist;
+de masteropdracht is niet voltooid.
+
+De eerste voorbereiding op ae27d7f5d is bewust ONDERBROKEN, ronde
+84dc5ec6-fc50-463f-a5d8-cf0aa6c2d86e, nadat een bestaande HTTP-acceptatie
+nog het oude transportprobleem bleek te verwachten. Geen geslaagde kwalificatie
+voor die kandidaat. De fixture met drie stappen meet 6071 volledig en 5600
+compact en kan nu het correcte modelantwoord over het gewogen plan ontvangen.
+Alle bestaande controles op blokkades, taakbeeld, geen uitvoering en geen
+alternatieve gespreksrail blijven staan; alleen de oude onderbrekingsverwachting
+is vervangen. Met de gewone antwoordgrenstests eerst 11/12, daarna 12/12 groen,
+nul skips (compactplan-http-{voor,na}.log). Dit gebruikt de echte lokale
+app-, sessie- en HTTP-keten met een synthetische modelserver; geen live-provider.
+Deze twaalf tests overlappen niet met de eerder genoemde honderd.
+Gerichte HTTP-bronmutatie op 7adf3a1e720feabe9ab7785abbe0374508b9424d
+gevangen: zonder compact transport faalt de acceptatie. Begin en herstel
+7/7 groen, nul skips; ../rahul-mutation-evidence-compactplan-http en
+MUTATIES.json. Canonieke projecties opnieuw bijgewerkt; ook de herhaalde
+normcontrole is groen zonder normwijziging (compactplan-http-norm.log).
+Volledige voorbereiding van bewijscommit 74b4d8388799a3e4a367bd46f2c8be189a850ef6
+kon niet starten: het gedeelde hostslot was eigendom van een actieve andere
+werkboom. Na een begrensde wachttijd van zes minuten bleef het bezet; geen
+slot verwijderd, lease overgenomen of proces van de andere werkboom gestopt.
+Log compactplan-ready-herhaling.log. Deze kandidaat is dus NIET volledig
+VOORBEREID. De concept-PR wordt met dit expliciete open punt bijgewerkt.
+Eerstvolgende stap: volledige voorbereiding op de uiteindelijke PR-kop zodra
+het slot vrij is, daarna remote CI en resterende masterdoorsneden. Geen merge
+naar main, deployment of productie-readinessclaim.
+
 ### Tegenstrijdige modelstatus stopt de opdracht — vervolg op f847da6e8
 
 Basis f847da6e814f02c1663ee924f41c2b38eb32ba69 is volledig lokaal
@@ -144,8 +218,8 @@ het impliciete succespad bij deze combinatie vervalt; geen andere component,
 handmatige bediening, opslag of provider verwijderd. Volledige taakannulering,
 duurzame opdrachten en onafhankelijke uitvoeringsverificatie blijven open.
 
-Onderzoek naar compacte plannen bevestigt een afzonderlijke lacune: twee
-leesstappen (/api/agenda/mijn en /api/pay/saldo, doel 'Bereid voor') leveren
+Onderzoek naar compacte plannen bevestigt een afzonderlijke lacune: een leesstap
+en een factuurbetaling (/api/agenda/mijn en /api/pay/saldo, doel 'Bereid voor') leveren
 7171 JSON-tekens via de echte plantool op deze baseline, boven de bestaande
 6000-tekenlimiet. Gevolg en Plan Twin bevatten deels dubbele maar ook unieke
 voorwaarden en onzekerheden. Geen velden stil verwijderd of limiet verhoogd;

@@ -82,3 +82,41 @@ module.exports = function planStap(t, { wereld, acties, spoor, paden }) {
   acties.push({ pad: 'plan', status: uit.uitvoerbaar ? 200 : 409, gevraagd: true, plan: uit });
   return uit;
 };
+
+/* Alleen het modeltransport deelt herhaalde contracttekst. Het volledige plan
+   blijft bij de actie en bij staving. Geen afkappen, nieuwe waarheid of gezag:
+   gedeeld geldt voor ELKE rij; gevolgVan verwijst naar de bestaande stap.
+   Afwijkende waarden blijven letterlijk staan. Ook deze vorm moet binnen de
+   gewone toolantwoordlimiet passen. */
+module.exports.modelWeergave = function modelWeergave(plan) {
+  if (JSON.stringify(plan).length <= 6000 || !plan.tweeling) return plan;
+  function groepeer(rijen) {
+    if (!Array.isArray(rijen) || rijen.length < 2) return rijen;
+    const gedeeld = {};
+    for (const sleutel of ['getoetst', 'reden']) {
+      if (Object.hasOwn(rijen[0], sleutel) && rijen.every(r => r[sleutel] === rijen[0][sleutel]))
+        gedeeld[sleutel] = rijen[0][sleutel];
+    }
+    if (!Object.keys(gedeeld).length) return rijen;
+    return { gedeeld, rijen: rijen.map(r => Object.fromEntries(
+      Object.entries(r).filter(([sleutel]) => !Object.hasOwn(gedeeld, sleutel)))) };
+  }
+  return { ...plan,
+    modelweergave: 'gedeeld geldt voor elke rij; gevolgVan verwijst naar gevolg.stappen[index vanaf 0], zonder id en capability.',
+    tweeling: { ...plan.tweeling, scenarios: plan.tweeling.scenarios.map(s => {
+      const uit = { ...s, waarborg: { ...s.waarborg,
+        precondities: groepeer(s.waarborg.precondities), invarianten: groepeer(s.waarborg.invarianten) } };
+      const i = plan.gevolg.stappen.findIndex(g => g.id === s.id && g.capability === s.capability);
+      if (i >= 0) {
+        const { id, capability, ...gevolg } = plan.gevolg.stappen[i];
+        // Vergelijk per sleutel; de projecties kunnen een andere veldvolgorde hebben.
+        if (Object.keys(gevolg).length === Object.keys(s.gevolg).length &&
+            Object.keys(gevolg).every(k => JSON.stringify(gevolg[k]) === JSON.stringify(s.gevolg[k]))) {
+          delete uit.gevolg;
+          uit.gevolgVan = i;
+        }
+      }
+      return uit;
+    }) }
+  };
+};

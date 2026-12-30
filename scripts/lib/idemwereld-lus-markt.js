@@ -75,7 +75,6 @@ module.exports = (versSleutel) => {
     '/api/podium/evenement/af': maak(async c => { await avond(c, true); return { als: 'proefklant' }; }),
     '/api/supplier/care/termijn': maak(async () => ({ als: ZORG, uren: 36 })),
     '/api/supplier/care/terugbetaal': maak(async c => ({ als: ZORG, ref: await afspraak(c, true) })),
-    '/api/supplier/care/afronden': maak(async c => ({ als: ZORG, ref: await afspraak(c, true) })),
     '/api/care/annuleer': maak(async c => ({ als: 'proefklant', ref: await afspraak(c, true) })),
     '/api/care/betaal': maak(async c => ({ als: 'proefklant', ref: await afspraak(c, false) }))
   };

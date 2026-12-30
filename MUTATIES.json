@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-30T19:23:17.333Z",
-    "commit": "d2b760bf6",
+    "op": "2026-12-30T19:36:21.328Z",
+    "commit": "817fa137f",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -32521,6 +32521,13 @@
       "gezakt": 1,
       "geprobeerd": 1
     },
+    "widget-aandacht-hervatten.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
     "widget-aandacht-werkstuk.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -32537,6 +32544,20 @@
       "gezakt": 6,
       "geprobeerd": 1
     },
+    "widget-agenda-antwoorden.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "widget-agenda-bronsignaal.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
     "widget-agenda-bronsignaal.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -32552,7 +32573,28 @@
       "gezakt": 1,
       "scherp": "gezakt"
     },
+    "widget-agenda-hervatten.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
     "widget-agenda-revisie.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "widget-bestand-antwoorden.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "widget-bestand-bronsignaal.e2e.js": {
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
@@ -32566,6 +32608,13 @@
       "operator": "===->!==#0",
       "gezakt": 4,
       "geprobeerd": 4
+    },
+    "widget-bestand-hervatten.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
     },
     "widget-comm-bronsignaal.test.js": {
       "soort": "gericht",
@@ -32597,6 +32646,21 @@
         "testSha256": "8c1c606c9c08f1c58e38cd5c69ea1f7fbe8f440dec9bfd2c83e7045650c488b7"
       }
     },
+    "widget-edge-binding.e2e.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/shared/edge/blikveld.js",
+      "operator": "===->!==#0",
+      "gezakt": 1,
+      "geprobeerd": 2
+    },
+    "widget-foodcourt-hervatten.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
     "widget-gesprek-context.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -32604,6 +32668,20 @@
       "operator": "browser-export-weg#0",
       "gezakt": 2,
       "geprobeerd": 1
+    },
+    "widget-gesprek-hervatten.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "widget-handelingen.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
     },
     "widget-live-refresh.test.js": {
       "soort": "puur",
@@ -32613,6 +32691,29 @@
       "gezakt": 2,
       "geprobeerd": 1
     },
+    "widget-native-close.e2e.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/shared/interface/workspace-runtime.js",
+      "operator": "browser-export-weg#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
+    "widget-native-create.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "widget-native-instances.e2e.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/shared/interface/workspace-runtime.js",
+      "operator": "browser-export-weg#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
     "widget-native-instances.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -32620,6 +32721,13 @@
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 1,
       "geprobeerd": 1
+    },
+    "widget-notitie-bronsignaal.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
     },
     "widget-notitie-bronsignaal.test.js": {
       "soort": "gericht",
@@ -32635,6 +32743,20 @@
         "sourceSha256": "6b2c557f7ff7d4a78d9cff426e34433141325492cba5199562d1e814fa887386",
         "testSha256": "86d4c93df231f48c1f6e662a9738e98932cef93e71f69c2b9b332ab8677e2ff8"
       }
+    },
+    "widget-notitie-hervatten.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "widget-notitie-invoer.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
     },
     "widget-orchestration.test.js": {
       "soort": "puur",
@@ -32652,6 +32774,32 @@
       "gezakt": 4,
       "geprobeerd": 1
     },
+    "widget-regie-bureau.e2e.js": {
+      "soort": "server",
+      "staat": "al rood",
+      "gezakteZonderMutatie": 1
+    },
+    "widget-regie-gesprek.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "widget-regie-hulpzaak.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "widget-reisaanvraag.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
     "widget-reisaanvraag.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -32659,6 +32807,48 @@
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 2,
       "geprobeerd": 1
+    },
+    "widget-reisboek-antwoordverlies.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "widget-reisboek-bewerkingen.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "widget-reisboek-herladen.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "widget-reisboek-heropenen.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "widget-reisboek-invoer.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "widget-reisconcept.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
     },
     "widget-reisconcept.test.js": {
       "soort": "puur",
@@ -32668,6 +32858,27 @@
       "gezakt": 4,
       "geprobeerd": 1
     },
+    "widget-reiswijzer.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "widget-taak-revisie.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "widget-table-hervatten.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
     "widget-table-werkstuk.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -32675,6 +32886,13 @@
       "operator": "browser-export-weg#0",
       "gezakt": 8,
       "geprobeerd": 1
+    },
+    "widget-training-hervatten.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
     },
     "widget-training-werkstuk.test.js": {
       "soort": "puur",

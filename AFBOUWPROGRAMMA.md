@@ -13311,3 +13311,16 @@ en blijft open. De motor heeft alle tijdelijke bronwijzigingen hersteld;
 alleen MUTATIES.json veranderde. De normvoorraad daalt hierdoor met 29,
 maar valt nog niet binnen de grens. Log en afzonderlijke uitslagen staan in
 `../bronnen/main-0b95-integratie/mutatie-eerste-manifest.json`.
+
+### Gezamenlijke integratie: widgetfoutdetectie en gevonden contextverlies
+
+Op bron `817fa137f` zijn 31 bestaande widget-browserbestanden gemeten.
+Dertig detecteren de aangebrachte afwijking; alle 27 serverproeven met een
+groene nulmeting detecteren ook afwijkende domeinantwoorden terwijl de
+toegangsdeuren open blijven. Eén nulmeting is al rood: Privékantoor laadt
+na de DS-migratie de bestaande niet-visuele zaakcontextregistratie en
+framebrug niet meer. De bureauwidget kan daardoor de gekozen zaak niet
+aan de buitenste Edge doorgeven. Die fout blijft open en wordt niet als
+foutgevoeligheid geteld. De bron is hersteld; alleen MUTATIES.json veranderde.
+Alle afzonderlijke uitslagen en logs staan in
+`../bronnen/main-0b95-integratie/widget-mutatie-manifest.json`.

@@ -13,13 +13,14 @@ const BANK_BEVESTIG = Object.freeze({
     classificatie: 'intern',
     streefstand: 'de aangevraagde geldhandeling is uitgevoerd door een ANDERE mens dan wie hem ' +
       'aanvroeg, en de openstaande aanvraag bestaat niet meer',
-    /* DE WERKWOORDEN GELDEN VOOR ALLE VIER gedelegeerde handelingen -- anders is de
+    /* DE WERKWOORDEN GELDEN VOOR ALLE ZES gedelegeerde handelingen -- anders is de
        lijst onwaar zodra een andere wordt bevestigd. Nagelezen (11 oktober 2026): de
        incassoronde en de reisteruggave boeken via boekAsync, de afstemming zet een
-       betaalopdracht op uitgevoerd of boekt hem terug, en bank.rood zet een limiet. Geen
+       betaalopdracht op uitgevoerd of boekt hem terug, bank.rood zet een limiet, en
+       bank.krediet stort de hoofdsom via boekAsync (30 december 2026). Geen
        ervan bericht iemand of laadt code van buiten; het `seintje` van kern/pay na een
        teruggave is een SSE-signaal aan de eigen app van het lid en geen bericht. Een
-       VIJFDE handeling laat de uitkomsttoets zakken. */
+       ZEVENDE handeling laat de uitkomsttoets zakken. */
     veroorzaakt: ['GELD_BEWEGEN', 'SCHRIJVEN_ANDERMANS'],
     nooit: ['EXTERN_BEREIKEN', 'DERDENCODE_UITVOEREN', 'ONVERTROUWDE_BYTES'],
     voorwaarden: [
@@ -35,8 +36,8 @@ const BANK_BEVESTIG = Object.freeze({
           'want de tweede mens kan geen script zijn' },
       { soort: 'afgeleid', graad: 'vermoed',
         wat: 'de aangevraagde geldhandeling wordt uitgevoerd, met het lijf dat bij de AANVRAAG is bevroren',
-        uitkomsten: ['bank.afstemming', 'bank.incasso', 'bank.rood', 'connect.afrekening', 'reisbureau.teruggave'],
-        reden: 'uitvoerders.get(a.actie) -- een gesloten set van vijf geregistreerde handelingen ' +
+        uitkomsten: ['bank.afstemming', 'bank.incasso', 'bank.krediet', 'bank.rood', 'connect.afrekening', 'reisbureau.teruggave'],
+        reden: 'uitvoerders.get(a.actie) -- een gesloten set van zes geregistreerde handelingen ' +
           '(routes/kantoren/bank-tweedehand.js, bank-afstemming.js, connect.js en reisteruggave.js). Wat elk ' +
           'daarvan veroorzaakt, staat in HUN contract en niet in dit; deze route bezit dat gevolg niet' },
       { soort: 'afgeleid', graad: 'vermoed',

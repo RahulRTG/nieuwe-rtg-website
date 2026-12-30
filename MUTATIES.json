@@ -2235,6 +2235,14 @@
         "testSha256": "4eb9d3317e60fbe61689d5fd9bd1667ad26aaa51c453efa1d17c32ceb810be05"
       }
     },
+    "bank-kredietrente.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/bank/krediet.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 5,
+      "geprobeerd": 1
+    },
     "bank-lezen.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -12572,6 +12580,13 @@
       "staat": "gezakt",
       "operator": "liegpoort /api/",
       "gezakt": 4,
+      "scherp": "gezakt"
+    },
+    "krediet-workers.pg.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
       "scherp": "gezakt"
     },
     "krimpronde.test.js": {

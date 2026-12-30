@@ -21,7 +21,7 @@ const HANDHAVING = {
     'kern/rtfos/casus-keten.js; test/klantwaarde.test.js en test/reisbureau-thuis.test.js.',
   C4: 'kern/bankpositie.js (handmatig, bron verplicht, graad vermoed, bonnen op nul met reden); test/bankpositie.test.js. ' +
     'De eigen bon zelf en een bankkoppeling zijn nog niet gebouwd.',
-  C5: 'kern/aanmeldingen/naargast.js (lid nu of aan het eind, kantoor met reden, drie regels standaard uit); ' +
+  C5: 'kern/aanmeldingen/naargast.js (lid nu of aan het eind, kantoor met reden, na opzegging vanzelf op de einddatum); ' +
     'test/naargast.test.js.',
   C6: 'kern/aanmeldkanaal.js (een telling per maand, nooit per lid); test/aanmeldkanaal.test.js. ' +
     'De vraag staat na de registratie op het welkomstscherm (routes/auth/account.js, een keer per account).',

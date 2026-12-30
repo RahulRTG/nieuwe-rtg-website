@@ -21,8 +21,9 @@ require('./loop-fabric')(kern, hulp);
 
 /* Zakelijk kopen buiten het vervoer (kern/aankoop): hetzelfde beleid, dezelfde facturatie.
    Elk domein meldt zich hier aan; de bestelling zelf blijft van dat domein. */
-kern.aankoop = require('../kern/aankoop')({ accounts, beleid: kern.mobiliteitAankoop, findSupplier, schoon: kern.schoon, save,
-  notify: kern.notify, notifySupplier: kern.notifySupplier, facturatie: () => kern.facturatie });
+kern.aankoop = require('../kern/aankoop')({ db, accounts, beleid: kern.mobiliteitAankoop, findSupplier, schoon: kern.schoon, save,
+  notify: kern.notify, notifySupplier: kern.notifySupplier, facturatie: () => kern.facturatie,
+  abonnementVan: org => kern.zaakAbonnement.verkoopafspraak.verkoperVan(org) });
 kern.verblijfZakelijk(kern.aankoop);
 kern.etenLus.zakelijk.koppel(kern.aankoop);
 
@@ -65,6 +66,7 @@ Object.assign(kern, require('../kern/eenaccount').maakEenAccount({
   // B10: de passkey aan de kantoordeur; een getter, want de zware poort komt later
   zwaarVan: () => kern.zwaarbewijs
 }));
+kern.meldKantoor = require('../kern/kantoor/kantoorbericht')({ kantoorHouders: kern.kantoorHouders, accounts, notify: kern.notify });
 /* Het kantoorgesprek (kern/kantoorgesprek.js): de backoffice binnenkomen door
    met Rahul te praten in plaats van een codeveld in te vullen. Zelfde slot als
    de kantoordeur zelf (bucket 'office:<ip>'), zodat de vriendelijkere weg geen

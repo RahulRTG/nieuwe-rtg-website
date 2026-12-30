@@ -5,6 +5,8 @@ const stand = (waarom) => ({ nietIdempotent: true, waarom });
 const SLEUTELS = {
   'POST /api/aankoop/werkgevers': { leest: true },
   'POST /api/aankoop/mijn': { leest: true },
+  'POST /api/aankoop/toestemming': stand('een vraag die al openstaat of al ja is, antwoordt herhaald en meldt niets'),
+  'POST /api/supplier/aankoop/rekening': stand('hetzelfde besluit nog eens antwoordt herhaald en meldt niets'),
   'POST /api/supplier/aankoop/overzicht': { leest: true },
   'POST /api/supplier/aankoop/verkocht': { leest: true },
   'POST /api/supplier/aankoop/beleid': stand('zet de regels op een waarde; dezelfde waarde nog eens verandert niets'),

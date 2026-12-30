@@ -21,7 +21,7 @@
 
 const { PASSEN, REIS } = require('./aanmeldingen/catalogus');
 
-module.exports = ({ db, save, crypto, schoon, geldPasprijzen, accounts, meldLid, bewerkCollectie,
+module.exports = ({ db, save, crypto, schoon, geldPasprijzen, accounts, meldLid, meldKantoor, bewerkCollectie,
   betaal, betaalWaarheid, abonnementenBeschikbaar = false,
   abonnementenBedieningBeschikbaar = abonnementenBeschikbaar, abonnementReturnUrl }) => {
   const nu = () => new Date(require('../lib/klok').nu()).toISOString();
@@ -37,7 +37,7 @@ module.exports = ({ db, save, crypto, schoon, geldPasprijzen, accounts, meldLid,
   /* Het betaalschema (de 12 maandtermijnen met de 30%-foundation-split en het
      kantooroverzicht) draait als submodule op dezelfde context; zie
      aanmeldingen/betaalschema.js. */
-  const { startBetalingen, betalingen, verlengLidmaatschap, zegOpLidmaatschap, contracten } = require('./aanmeldingen/betaalschema')({ B, geldPasprijzen, rid, nu, eur, PASSEN, db, save, bewerkCollectie });
+  const { startBetalingen, betalingen, verlengLidmaatschap, zegOpLidmaatschap, trekOpzeggingIn, contracten } = require('./aanmeldingen/betaalschema')({ B, geldPasprijzen, rid, nu, eur, PASSEN, db, save, bewerkCollectie });
   /* De ondernemersintake en de automatische bedrijfsprovisioning na de
      eerste voldane termijn; zie aanmeldingen/bedrijf.js. */
   const bedrijfMod = require('./aanmeldingen/bedrijf')({ db, save, kap, nu, accounts, bewerkCollectie });
@@ -102,16 +102,24 @@ module.exports = ({ db, save, crypto, schoon, geldPasprijzen, accounts, meldLid,
   // ontbrekende lijst aanmaken is in PostgreSQL al een onbevestigde mutatie.
   // A/B blijven de schrijftoegangen voor aanvraag en betaalschema.
   const lidAbonnementLezer = require('./aanmeldingen/lidabonnement')({
-    A: () => eigen.kijk('aanmeldingen'), B: () => eigen.kijk('lidmaatschapBetalingen'), contracten, PASSEN, eur });
+    A: () => eigen.kijk('aanmeldingen'), B: () => eigen.kijk('lidmaatschapBetalingen'), contracten, PASSEN, eur,
+    wordtGast: () => naarGast.vanzelfOpEinde() });
+  const isGast = id => (accounts.getUserById(Number(id)) || {}).tier === 'guest';
   const lidAbonnementOpzeg = require('./aanmeldingen/lidabonnement-opzeg')({
-    contracten, zegOpLidmaatschap, lezer: lidAbonnementLezer });
+    contracten, zegOpLidmaatschap, lezer: lidAbonnementLezer, isGast, intrekVoorbeeld: (id, c) => intrek.intrekVoorbeeld(id, c) });
+  const aanLid = (k, n) => (typeof meldLid === 'function' ? meldLid(k, n) : null);
   // naar gast: ./aanmeldingen/naargast.js (besluit C5)
   const { naarGast } = require('./aanmeldingen/naargast')({ db, save, A, B, contracten, accounts,
-    zegOpZelf: lidAbonnementOpzeg.zegOpZelf, meldLid: (k, n) => (typeof meldLid === 'function' ? meldLid(k, n) : null), nu });
+    zegOpZelf: lidAbonnementOpzeg.zegOpZelf, meldLid: aanLid, nu,
+    PASSEN, datum: lidAbonnementLezer.datum });
+  // de opzegging intrekken tot de einddatum: ./aanmeldingen/lidabonnement-intrek.js
+  const intrek = require('./aanmeldingen/lidabonnement-intrek')({ contracten, lezer: lidAbonnementLezer, trekOpzeggingIn, nu, PASSEN,
+    A: () => eigen.kijk('aanmeldingen'), B: () => eigen.kijk('lidmaatschapBetalingen'), accounts, isGast, naarGast, meldLid: aanLid,
+    meldKantoor: n => (typeof meldKantoor === 'function' ? meldKantoor(n) : null) });
   const lidAbonnement = {
     mijn: lidAbonnementLezer.mijn,
     opzegVoorbeeld: lidAbonnementOpzeg.opzegVoorbeeld,
-    zegOpZelf: lidAbonnementOpzeg.zegOpZelf,
+    zegOpZelf: lidAbonnementOpzeg.zegOpZelf, trekInZelf: intrek.trekInZelf,
     /* De kale contractstand, voor de poortwachter. Zie de kop van
        ./aanmeldingen/lidabonnement.js bij `stand`: hij geeft het contract zelf
        en leidt niets af, want wat "lopend" betekent hoort op een plek te staan. */
@@ -119,7 +127,7 @@ module.exports = ({ db, save, crypto, schoon, geldPasprijzen, accounts, meldLid,
   };
 
   // het kantoor doet iets, de aanvrager hoort het: ./aanmeldingen/bericht.js
-  const bericht = require('./aanmeldingen/bericht')({ vind, PASSEN, meldLid: (k, n) => (typeof meldLid === 'function' ? meldLid(k, n) : null) });
+  const bericht = require('./aanmeldingen/bericht')({ vind, PASSEN, meldLid: aanLid });
   klaarzetten.bewijsTekenId = bericht.met(klaarzetten.bewijsTekenId, bericht.gezien);
   klaarzetten.bewijsWeigerId = bericht.met(klaarzetten.bewijsWeigerId, bericht.geweigerd);
   const mijnAanmeldingen = require('./aanmeldingen/mijn')({ A: () => eigen.kijk('aanmeldingen'), PASSEN, bewijsStand: bedrijfMod.bewijsStand });

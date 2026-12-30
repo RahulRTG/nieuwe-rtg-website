@@ -92,6 +92,11 @@ module.exports = (kern) => {
     const id = ikBen(req);
     return id == null ? { status: 404, error: GEEN_ACCOUNT.reden } : aanmeldingen.lidAbonnement.zegOpZelf(id, req.body);
   }));
+  /* Zich bedenken kan tot de einddatum: dezelfde afspraak loopt dan door. */
+  app.post('/api/mijn/abonnement/opzegging/intrekken', auth, (req, res) => veilig(res, () => {
+    const id = ikBen(req);
+    return id == null ? { status: 404, error: GEEN_ACCOUNT.reden } : aanmeldingen.lidAbonnement.trekInZelf(id, req.body);
+  }));
 
   app.post('/api/aanmelding/beslis', officeAuth, (req, res) => veilig(res, () =>
     aanmeldingen.beslis(String((req.body || {}).id || ''), String((req.body || {}).besluit || ''), wie(req), (req.body || {}).notitie,

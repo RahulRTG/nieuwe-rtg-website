@@ -27,8 +27,11 @@ test('standaard staan alle diensttarieven op 0 zonder de opslag bij lezen te mut
   assert.equal(ov.partnerCommissiePct, 0);
   assert.equal(ov.tarieven.length, Object.keys(t.DEFINITIES).length);
   for (const r of ov.tarieven) {
-    assert.equal(r.standaard, 0);
-    assert.equal(r.actief, 0);
+    /* Een uitzondering: € 5 voor het tekenen van een loonrun stelde de eigenaar zelf vast
+       (30 december 2026). Elk ander tarief begint op nul. */
+    const start = r.sleutel === 'payroll.handtekening_centen' ? 500 : 0;
+    assert.equal(r.standaard, start);
+    assert.equal(r.actief, start);
     assert.equal(r.gepland, null);
   }
   assert.equal(db.data.dienstTarieven, undefined, 'read-only overzicht mag geen collectie aanmaken');

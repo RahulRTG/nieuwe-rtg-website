@@ -104,12 +104,15 @@
       kPicked = kPicked === Number(img.dataset.kpick) ? null : Number(img.dataset.kpick);
       el.querySelectorAll('[data-kpick]').forEach(x => x.classList.toggle('sel', Number(x.dataset.kpick) === kPicked));
     }));
+    RTGSalonProducten.zet(el.querySelector('#kSpProd'), API.call.bind(API), esc, toast);
     const kSp = el.querySelector('#kSpPost'); if (kSp) kSp.addEventListener('click', async () => {
       const text = el.querySelector('#kSpText').value.trim();
       if (!text){ toast(T('sup.salonempty','Schrijf eerst een tekst.')); return; }
-      try { await API.call('/supplier/salon/post', { text, photoIndex: kPicked });
+      kSp.disabled = true;
+      try { await API.call('/supplier/salon/post', { text, photoIndex: kPicked, producten: RTGSalonProducten.gekozen() });
+        RTGSalonProducten.wis();
         kantoorMsg = '\u2705 '+T('sup.salondone','Gepubliceerd op De Salon.');
-        await refresh(); } catch(e){ toast(e.message); }
+        await refresh(); } catch(e){ toast(e.message); kSp.disabled = false; }
     });
     laadTijdKaart(el);
   }

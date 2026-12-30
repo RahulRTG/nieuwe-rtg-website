@@ -102,6 +102,7 @@ function maakContracten({ db, save, nu }) {
     if (!c) return { error: 'geen contract' };
     if (!Number.isFinite(c.afgesprokenCenten))
       return { error: 'Een contract zonder afgesproken bedrag kan niet actief worden.' };
+    if (c.status === STATUS.OPZEGGEND) return { error: 'Een opzegging gaat alleen terug als wie opzegde haar intrekt.' };
     return zet(c, STATUS.ACTIEF);
   }
 
@@ -158,6 +159,14 @@ function maakContracten({ db, save, nu }) {
     return zet(c, STATUS.OPZEGGEND, { eindigtOp: opzegEinde(c, opDatum) });
   }
 
+  /* De opzegging herroepen, zolang de einddatum niet is bereikt. Dezelfde afspraak loopt
+     door: bedrag, termijn en prijsslot blijven zoals ze waren. */
+  function herroepOpzegging(c) {
+    if (!c || c.status !== STATUS.OPZEGGEND) return { error: 'Deze afspraak is niet opgezegd.' };
+    if (!(Date.parse(c.eindigtOp) > new Date(tijd()).getTime())) return { error: 'De einddatum is voorbij.' };
+    return zet(c, STATUS.ACTIEF, { eindigtOp: null });
+  }
+
   function beeindig(c) { return c ? zet(c, STATUS.GEEINDIGD, { eindigtOp: c.eindigtOp || new Date(tijd()).toISOString() }) : { error: 'geen contract' }; }
 
   const { verplichtingOp, termijnenTussen, eindeVerbintenis, verlooptBinnen } =
@@ -180,7 +189,7 @@ function maakContracten({ db, save, nu }) {
   }
 
   return { STATUS, VERLENGING, LOPEND, open, vind, bied, accepteer, activeer, verlengbaar,
-    verleng, zegOp, opzegEinde, beeindig, verplichtingOp, termijnenTussen, eindeVerbintenis,
+    verleng, zegOp, herroepOpzegging, opzegEinde, beeindig, verplichtingOp, termijnenTussen, eindeVerbintenis,
     verlooptBinnen, publiek, lijst, rij };
 }
 

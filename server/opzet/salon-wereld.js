@@ -26,7 +26,8 @@ kern.wereldFeed.saloon = require('../kern/wereld/saloon')({ kern, sociaal: kern.
 });
 // De Salon bewaart zijn eigen posts en publicatierechten.
 kern.salon = require('../kern/salon')({ db, save, media, liveCodename, codenaamVan: kern.codenaamVan,
-  crypto, broadcastSync, spraaktekst: kern.spraaktekst, magLezen: salonZicht.magLezen });
+  crypto, broadcastSync, spraaktekst: kern.spraaktekst, magLezen: salonZicht.magLezen,
+  productenVan: code => kern.mall.zaakProducten(code) });
 kern.salonProfiel = require('../kern/salon/profiel')({ db, save, codenaamVan: kern.codenaamVan,
   keyVanCodenaam: kern.keyVanCodenaam, liveCodename, salon: kern.salon });
 kern.salonReacties = require('../kern/salon/reacties')({ db, save, liveCodename, codenaamVan: kern.codenaamVan,

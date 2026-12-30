@@ -47,6 +47,14 @@ module.exports = async function aankoopOpzet({ env = {}, naam = 'aankoop' } = {}
   };
   o.lidPost = async token => ((await post('notifications', {}, token)).body.notifications || []).map(n => n.body);
   o.zaakPost = async token => ((await post('supplier/notifications', {}, token)).body.notifications || []).map(n => n.title + ': ' + n.body);
+  /* De verkoper laat dit bedrijf op rekening kopen (besluit van 30 december 2026): eerst de
+     vraag van de medewerker, dan het ja van de verkoper. */
+  o.opRekening = async (lid, org, zaak, verkoper) => {
+    const v = await post('aankoop/toestemming', { org, zaak }, lid.token);
+    assert.equal(v.status, 200, JSON.stringify(v.body));
+    const j = await post('supplier/aankoop/rekening', { org, ja: true }, verkoper);
+    assert.equal(j.body.stand, 'ja', JSON.stringify(j.body));
+  };
   o.overzicht = async token => { const r = await post('supplier/aankoop/overzicht', {}, token); assert.equal(r.status, 200, JSON.stringify(r.body)); return r.body; };
   return o;
 };

@@ -14,6 +14,8 @@
      3. het bevestigt een keer, en het scherm toont OPZEGGEND met de einddatum;
      4. na herladen staat er nog steeds OPZEGGEND (persistent), en er is geen
         opzegknop meer;
+     4b. het lid bedenkt zich: het leest wat er doorloopt, laat de opzegging eerst staan en
+        trekt hem dan in; daarna staat er weer ACTIEF, ook na herladen;
      5. een lid zonder afspraak ziet de reden van de server en GEEN opzegknop.
 
    Draait alleen waar een browser beschikbaar is; anders overgeslagen.
@@ -159,6 +161,7 @@ test('RTG Geld, stand Lidmaatschap: zien, lezen wat opzeggen doet, opzeggen, en 
     await page.click('#lmVoorbeeld');
     await page.waitForSelector('#lmGevolgTekst', { timeout: 10000 });
     const gevolg = await page.locator('#lmGevolgTekst').innerText();
+    assert.match(gevolg, /vanzelf een gratis gastpas/, 'wat er op de einddatum gebeurt staat er voor de bevestiging');
     assert.match(gevolg, /facturen en bewijsstukken blijven/i,
       'wat er blijft (de zin van de server) staat erbij, niet alleen wat er weggaat: ' + gevolg.slice(0, 200));
     const tussen = await api(base, '/api/mijn/abonnement', {}, lid.token);
@@ -179,6 +182,26 @@ test('RTG Geld, stand Lidmaatschap: zien, lezen wat opzeggen doet, opzeggen, en 
     await wachtTot(page, () => !!document.getElementById('lmStand'), null, { wat: 'het lidmaatschap na herladen' });
     assert.equal(await stand(page), 'OPZEGGEND', 'na herladen nog steeds opgezegd');
     assert.equal(await page.locator('#lmVoorbeeld').count(), 0, 'geen opzegknop meer op een opgezegd lidmaatschap');
+
+    // 4b. zich bedenken, op een telefoon van 390 px
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.click('#lmBedenk');
+    await page.waitForSelector('#lmIntrekTekst');
+    assert.match(await page.locator('#lmIntrekTekst').innerText(), /Dezelfde afspraak loopt door/);
+    if (process.env.FOTO_MAP) await page.locator('#lmIntrek').screenshot({ path: path.join(process.env.FOTO_MAP, 'pas-intrekken.png') });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true, 'geen zijwaarts schuiven');
+    await page.click('#lmIntrekNee');
+    assert.equal(await page.locator('#lmIntrekTekst').count(), 0);
+    assert.equal((await api(base, '/api/mijn/abonnement', {}, lid.token)).body.abonnement.stand, 'OPZEGGEND', 'lezen trekt niets in');
+    await page.click('#lmBedenk');
+    await page.click('#lmIntrekJa');
+    await wachtTot(page, () => /ingetrokken/.test((document.getElementById('lmUitslag') || {}).innerText || ''), null, { wat: 'de uitslag van het intrekken' });
+    assert.equal(await stand(page), 'ACTIEF');
+    assert.equal(await page.locator('#lmIntrek').count(), 0, 'er is niets meer in te trekken');
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await wachtTot(page, () => !!document.getElementById('lmStand'), null, { wat: 'het lidmaatschap na herladen' });
+    assert.equal(await stand(page), 'ACTIEF', 'na herladen loopt het door');
+    assert.equal((await api(base, '/api/mijn/abonnement', {}, lid.token)).body.abonnement.stand, 'ACTIEF');
 
     const echt = fouten.filter((f) => !/favicon/i.test(f));
     assert.deepEqual(echt, [], 'geen consolefouten');

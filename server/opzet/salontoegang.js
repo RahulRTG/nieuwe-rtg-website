@@ -5,11 +5,11 @@
 const dienst = require('./dienstlezing');
 module.exports = bronnen => Object.freeze({
   salonLid: Object.freeze({ salon: Object.freeze({
-    ...dienst(bronnen.salon, ['feed', 'magLezen', 'ondertitel', 'onderwerpen', 'plaats', 'upload', 'verwijder']),
+    ...dienst(bronnen.salon, ['feed', 'magLezen', 'ondertitel', 'onderwerpen', 'plaats', 'toonProducten', 'upload', 'verwijder']),
     ai: dienst(() => bronnen.salon().ai, ['bijschrift', 'reactiesSamen', 'waarOverGaatHet'])
   }) }),
   salonZaak: Object.freeze({
-    salon: dienst(bronnen.salon, ['kap', 'kapLijst', 'publiek', 'ruim']),
+    salon: dienst(bronnen.salon, ['kap', 'kapLijst', 'kiesProducten', 'productKeuze', 'publiek', 'ruim']),
     salonItemsVan: bronnen.salonItemsVan, salonProfielCompleet: bronnen.salonProfielCompleet,
     planning: bronnen.planning, legGeplandVast: bronnen.legGeplandVast
   }),

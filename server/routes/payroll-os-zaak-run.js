@@ -4,6 +4,7 @@
 'use strict';
 module.exports = (kern, antwoord) => {
   const { app, supplierAuth, managerOnly, payrollOS, schoon } = kern;
+  const { dienstBtw } = require('./payroll-os-invoer')(kern);
 
   /* ---------- de werkgever ---------- */
   /* Alleen de eigen zaak, en dat komt uit het token. Een code in het lijf zou
@@ -21,7 +22,8 @@ module.exports = (kern, antwoord) => {
     const r = payrollOS.run.haal(String((req.body || {}).runId || ''));
     if (!r || r.code !== req.supplier.code) return res.status(404).json({ error: 'Deze loonrun kennen we niet.' });
     res.json({ ok: true, run: payrollOS.run.lijst(req.supplier.code).find(x => x.id === r.id),
-      bevindingen: payrollOS.controles.van(r.id) });
+      bevindingen: payrollOS.controles.van(r.id),
+      tekenen: payrollOS.vervanger.tekenstand(r, req.actor, dienstBtw(req.supplier)) });
   });
 
   app.post('/api/supplier/payroll/keur', supplierAuth, (req, res) => {

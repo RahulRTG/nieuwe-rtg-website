@@ -456,7 +456,8 @@
 <script>
 const $ = s => document.querySelector(s);
 const esc = t => String(t==null?'':t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const euro = n => (n==null) ? '' : new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(n);
+/* Centen staan erbij als ze er zijn: 7,50 stond hier als 8, en dat is niet wat u betaalt. */
+const euro = n => (n==null) ? '' : new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR',minimumFractionDigits:Number(n)%1?2:0,maximumFractionDigits:2}).format(n);
 /* Centen, en met de centen erbij. euro() rondt af op hele euro's -- prima voor
    een hotelkamer, fout voor een bon waarop btw en afdracht moeten optellen tot
    precies het bedrag dat je betaalt. */
@@ -509,7 +510,7 @@ try { V.lijst = new URLSearchParams(location.search).get('lijst') || ''; } catch
 /* Een campagnelink van een zaak (server/kern/marketing/campagnes.js): ?zaak=CODE&campagne=X.
    De code reist alleen mee met een boeking bij DIE zaak; de zaak ziet een totaal per campagne. */
 let CAMPAGNE = null;
-try { const q = new URLSearchParams(location.search); if (q.get('zaak')) CAMPAGNE = { zaak: q.get('zaak'), code: String(q.get('campagne') || '').slice(0, 20), open: true }; } catch (e) {}
+try { const q = new URLSearchParams(location.search); if (q.get('zaak')) CAMPAGNE = { zaak: q.get('zaak'), code: String(q.get('campagne') || '').slice(0, 20), product: q.get('product') || '', open: true }; } catch (e) {}
 const campagneVoor = (code) => (CAMPAGNE && CAMPAGNE.zaak === code && CAMPAGNE.code ? CAMPAGNE.code : undefined);
 const WIE = { zaak: 'Professioneel', particulier: 'Particulier', rtg: 'RTG' };
 
@@ -1403,6 +1404,19 @@ async function laad(){
   tekenThuis(d.thuis || null);
   tekenDiensten(d.diensten || []);
   tekenGids(d.gids || []);
+  if (CAMPAGNE && CAMPAGNE.open && CAMPAGNE.product){
+    const b = d.etages.flatMap(e => e.boutieks).find(x => x.code === CAMPAGNE.zaak);
+    CAMPAGNE.open = false;
+    if (b) openBoutiek(b.code, b.naam, b.stad, b.kind).then(wijsProduct); else meld('Dit product is er nu niet.');
+  }
+}
+/* Een product uit De Salon: breng de lezer bij de bestaande bestelknop. */
+function wijsProduct(){
+  if (!CAMPAGNE || !CAMPAGNE.product) return;
+  const knop = [...$('#bladArt').querySelectorAll('button[data-id]')].find(b => b.dataset.id === CAMPAGNE.product);
+  CAMPAGNE.product = '';
+  if (!knop){ meld('Dit product is er nu niet.'); return; }
+  knop.scrollIntoView({ block:'center' }); knop.focus();
 }
 
 /* ---------- De verdieping RTG Thuis: de commerciële tak ----------
@@ -1451,7 +1465,7 @@ function tekenDiensten(genres){
         '</button>').join('')+'</div>';
     }).join('')+'</div>';
   w.querySelectorAll('.dpz').forEach(b => b.addEventListener('click', () => openDienstZaak(b.dataset.code)));
-  if (CAMPAGNE && CAMPAGNE.open && DZAKEN[CAMPAGNE.zaak]) { CAMPAGNE.open = false; openDienstZaak(CAMPAGNE.zaak); }
+  if (CAMPAGNE && CAMPAGNE.open && DZAKEN[CAMPAGNE.zaak]) { CAMPAGNE.open = false; openDienstZaak(CAMPAGNE.zaak); wijsProduct(); }
   tekenOffertes();
 }
 

@@ -31,13 +31,14 @@ module.exports = ({ afspraken, zaakMet, btwTarief }) => {
   return function beoordeelVerkoop(soort, v) {
     const regime = afspraken.opMoment(v.supplierCode, v.at);
     if (!regime) return null;
-    const koper = v.koperOnbekend ? (v.koperBesluit || null) : (matrix.koperVan(v.customerTier) || v.koperBesluit || null);
+    const koper = v.koperOnbekend ? (v.koperBesluit || null) : (matrix.koperVanVerkoop(v) || v.koperBesluit || null);
     const regels = verkoopregels(soort, v), pct = matrix.pctVoor(regime.verkoper, koper);
     const som = regels.reduce((s, r) => s + (naarCenten(r.euro) || 0), 0);
     const basis = { versie: regime.versie, verkoper: regime.verkoper, koper, pct,
       ...(soort === 'reis' ? { verkoopCenten: naarCenten(v.price) || 0, eigenDeelCenten: som } : { verkoopCenten: som }) };
     if (pct == null) return { ...basis, status: 'uit-te-zoeken',
-      reden: koper ? 'Het abonnement van de zaak was op dat moment niet vastgelegd.' : 'De pas van de koper was op dat moment niet te bevestigen.' };
+      reden: koper ? 'Het abonnement van de zaak was op dat moment niet vastgelegd.'
+        : v.zakelijk ? 'Het abonnement van het bedrijf dat kocht, was op dat moment niet vastgelegd.' : 'De pas van de koper was op dat moment niet te bevestigen.' };
     if (!regels.length || regels.some(r => !Number.isFinite(r.tarief)))
       return { ...basis, status: 'uit-te-zoeken', reden: soort === 'reis'
         ? 'Bij een onderdeel van deze reis staat niet of het binnen of buiten de EU is.' : 'Het btw-tarief van deze verkoop is niet bekend.' };

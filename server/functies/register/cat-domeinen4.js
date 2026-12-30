@@ -23,7 +23,7 @@ module.exports = [
   { id: 'bk-verblijf', categorie: 'Diensten (leden)', naam: 'Verblijf en reserveringen', standaard: true, doelgroepen: LEDEN,
     uitleg: 'Verblijf, de deur van een kamer, reserveren en het annuleren daarvan.', paden: ['/api/verblijf', '/api/reserveer', '/api/reservering', '/api/reserveringen', '/api/annuleer'] },
   { id: 'bk-zakelijk', categorie: 'Diensten (leden)', naam: 'Kopen op rekening van je bedrijf', standaard: true, doelgroepen: LEDEN,
-    uitleg: 'Een medewerker boekt of bestelt namens zijn bedrijf en ziet zijn eigen aanvragen. Uit: alles gaat weer op eigen rekening.', paden: ['/api/aankoop'] },
+    uitleg: 'Een medewerker boekt of bestelt namens zijn bedrijf en ziet zijn eigen aanvragen. De verkoper kiest per bedrijf of dat mag. Uit: alles gaat weer op eigen rekening.', paden: ['/api/aankoop'] },
   { id: 'bk-reiswijzer', categorie: 'Diensten (leden)', naam: 'Reiswijzer en landeninfo', standaard: true, doelgroepen: LEDEN_GAST,
     uitleg: 'De wijzer met landen, regels en wat je moet weten voor je gaat.', paden: ['/api/reis'] },
   { id: 'bk-ritten', categorie: 'Diensten (leden)', naam: 'Ritten en transfers', standaard: true, doelgroepen: LEDEN,

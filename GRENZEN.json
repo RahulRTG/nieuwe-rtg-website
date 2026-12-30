@@ -657,6 +657,7 @@
       "naam",
       "naamAuth",
       "notify",
+      "notifySupplier",
       "pay",
       "payrollOS",
       "rampbeeld",
@@ -1477,10 +1478,13 @@
     "payroll-os": [
       "codenaamVan",
       "dienstverbandToets",
+      "facturatie",
       "findSupplier",
+      "meldKantoor",
       "naamAuth",
       "notifySupplier",
-      "payrollOS"
+      "payrollOS",
+      "zaakAbonnement"
     ],
     "payroll-os-dekking": [
       "payrollOS"

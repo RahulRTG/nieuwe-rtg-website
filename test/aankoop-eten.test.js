@@ -22,6 +22,7 @@ test.before(async () => {
   baas = await o.manager('MKKX'); zaak = await o.manager('KIKUNOI');
   goed(await post('supplier/horeca/bezorg/zone', { open: true, zones: [{ id: 'z1', naam: 'Centrum', postcodes: ['1011'], kosten: 3.5, minimum: 1, gratisVanaf: 4000, minuten: 30 }] }, zaak));
   werker = await o.inDienst(await o.lid('Nora Vermeer'), 'MKKX', 'Ibiza Executive Cars', baas);
+  await o.opRekening(werker, 'MKKX', 'KIKUNOI', zaak);
   const kaart = (await post('gast/bezorg/kaart', { zaak: 'KIKUNOI' }, werker.token)).body.kaart;
   item = kaart.filter(k => !k.alcohol && !k.uitverkocht && k.centen > 0).sort((a, b) => a.centen - b.centen)[0];
 });
@@ -129,6 +130,7 @@ test('ophalen onder het bedrag: geen akkoord nodig, factuur bij het meegeven', a
 test('download en verwijder: het lid krijgt zijn aankopen mee, en daarna staat hij niet meer bij het bedrijf', async () => {
   const weg = await o.inDienst(await o.lid('Vera Vertrek'), 'MKKX', 'Ibiza Executive Cars', baas);
   const zak = { org: 'MKKX', reden: 'Afscheidslunch Vera' }, id = goed(await bestel(weg, { zakelijk: zak })).rekening.rekeningId;
+  await o.opRekening(weg, 'MKKX', 'HOSHI', await o.manager('HOSHI'));
   const kamer = goed(await post('verblijf', { supplierCode: 'HOSHI', roomId: 'r2', aankomst: '2027-09-01', vertrek: '2027-09-02', personen: 1, zakelijk: zak }, weg.token)).verblijf.id;
   const mee = goed(await post('privacy/export', {}, weg.token)).zakelijkeAankopen;
   assert.deepEqual(mee.map(a => a.id).sort(), [id, kamer].sort());

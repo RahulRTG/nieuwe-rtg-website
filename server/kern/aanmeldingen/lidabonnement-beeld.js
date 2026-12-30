@@ -3,7 +3,7 @@
    Een onbekende of nog niet actieve stand mag nooit een actieve pas beloven. */
 'use strict';
 const tijdzone = require('../tijdzone');
-module.exports = ({ contracten, PASSEN, eur, komende, termijnen = () => [] }) => {
+module.exports = ({ contracten, PASSEN, eur, komende, termijnen = () => [], wordtGast = () => false, nu = require('../../lib/klok').nu }) => {
   function beeld(a, c) {
     const def = PASSEN[c.pas] || {};
     const u = def.stem === 'u';
@@ -40,7 +40,8 @@ module.exports = ({ contracten, PASSEN, eur, komende, termijnen = () => [] }) =>
       /* WAT HET LID HIERNA KAN. Een gesloten lijstje, zodat een scherm geen knop
          hoeft te raden -- en zodat een knop die er niet mag zijn, er ook niet
          staat. Verlengen staat er met opzet nooit bij (zie de kop). */
-      kan: { opzeggen: contracten.LOPEND.has(c.status) && c.status !== contracten.STATUS.OPZEGGEND }
+      kan: { opzeggen: contracten.LOPEND.has(c.status) && c.status !== contracten.STATUS.OPZEGGEND,
+        intrekken: c.status === contracten.STATUS.OPZEGGEND && Date.parse(c.eindigtOp) > nu() }
     };
   }
 
@@ -58,7 +59,8 @@ module.exports = ({ contracten, PASSEN, eur, komende, termijnen = () => [] }) =>
     const S = contracten.STATUS;
     if (c.status === S.OPZEGGEND) {
       const einde = datum(c.eindigtOp);
-      return einde ? (u ? 'Opgezegd. Uw lidmaatschap loopt tot ' : 'Opgezegd. Je lidmaatschap loopt tot ') + einde + '.'
+      return einde ? (u ? 'Opgezegd. Uw lidmaatschap loopt tot ' : 'Opgezegd. Je lidmaatschap loopt tot ') + einde + '.' +
+        (wordtGast() ? (u ? ' Daarna wordt uw pas vanzelf een gratis gastpas.' : ' Daarna wordt je pas vanzelf een gratis gastpas.') : '')
         : 'Opgezegd. De einddatum is nog niet bekend; vraag de ledenbalie om bevestiging.';
     }
     if (c.status === S.GEEINDIGD) return u ? 'Beeindigd.' : 'Beeindigd.';

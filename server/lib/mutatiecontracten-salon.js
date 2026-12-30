@@ -29,6 +29,13 @@ const CONTRACTEN = {
     'trekt de oude code in en heronthult een rotatieretry niet'),
   'POST /api/salon/deal/claim/intrek': contract('salon.deal.claim.intrekken',
     'trekt de bearer server-side in en houdt herhaling zonder tweede effect veilig'),
+  'POST /api/supplier/salon/producten': {
+    mutatieId: 'supplier.salon.producten', herkomst: 'mens',
+    semantiek: { klasse: 'idempotent' }, toegang: { klasse: 'AUTHENTICATED', let: 'alleen de manager; de zaak komt uit het token.' }, stand: 'NOT_APPLICABLE',
+    nagekeken: 'productKeuze() in kern/salon/producten.js leest de catalogus van de zaak; geen save()',
+    bewijs: { gemeten: 'test/salon-producten.test.js leest de keuzelijst; een lid krijgt 401', op: '2026-12-30' },
+    afgetekend: { door: 'agent, handler geschreven en nagelezen; niet door een mens nagelezen', op: '2026-12-30' }
+  },
   'POST /api/supplier/salon/deal/redeem': contract('supplier.salon.deal.verzilveren',
     'bindt partner, actor, codehash en sleutel en consumeert precies eenmaal')
 };

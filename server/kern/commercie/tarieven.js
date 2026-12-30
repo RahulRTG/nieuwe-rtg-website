@@ -8,7 +8,7 @@
 
    Wat hier WEL staat, zijn de benoemde dienstvergoedingen en toekomstig
    aanpasbare bedragen uit het ecosysteem. Elke waarde staat standaard op 0
-   (EUR 0 / 0% / 0 promille), zodat vandaag niets onbedoeld in rekening wordt
+   (op een na, die de eigenaar vaststelde), zodat vandaag niets onbedoeld in rekening wordt
    gebracht, terwijl de eigenaar elk bedrag in de toekomst op een centrale plek
    kan aanpassen -- altijd met:
    - vaste bovengrens en typecontrole (integer voor centen/promille, eindig >= 0);
@@ -81,6 +81,15 @@ const DEFINITIES = Object.freeze({
     max: 50000000,
     defaultWaarde: 0,
     omschrijving: 'Maandelijks richtbedrag in eurocenten voor een RTG-exploitant (niet voor partners).'
+  }),
+  /* De enige met een eigen startbedrag: € 5 is door de eigenaar vastgesteld (30 december 2026). */
+  'payroll.handtekening_centen': Object.freeze({
+    label: 'Loonrun tekenen namens een zaak',
+    eenheid: 'centen',
+    soort: 'payroll_service',
+    max: 10000,
+    defaultWaarde: 500,
+    omschrijving: 'Per loonrun die een medewerker van RTG tekent omdat de enige manager er zelf in staat, zonder btw.'
   })
 });
 

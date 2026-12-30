@@ -60,7 +60,8 @@ module.exports = (kern) => {
 
   /* De manager is aan zet, en hoort dat. Alleen managers: loon is niet van het team. */
   const vraagManager = (code, run) => notifySupplier(code, { icon: 'cijfers', title: run.correctieVan ? 'Loon: correctie nakijken' : 'Loonrun nakijken',
-    body: 'De loonrun van ' + run.periode + ' wacht op uw goedkeuring. U vindt hem bij Personeel.', alleenVoor: { staffId: null } });
+    body: 'De loonrun van ' + run.periode + (payrollOS.vervanger.vrijeManager(payrollOS.run.haal(run.id)) ? ' wacht op uw goedkeuring.'
+      : ' wacht op een handtekening. U staat er zelf in, dus iemand anders moet tekenen.') + ' U vindt hem bij Personeel.', alleenVoor: { staffId: null } });
 
   /* Definitief: de manager weet dat het rond is, en ieder zijn eigen strook. */
   function meldKlaar(run) {
@@ -69,5 +70,13 @@ module.exports = (kern) => {
       body: (run.correctieVan ? 'Er is een correctie op uw loonstrook van ' : 'Uw loonstrook van ') + run.periode + (run.correctieVan ? '.' : ' is definitief.') }]));
   }
 
-  return { opzetVoor, opzetCorrectie, loopNa, vraagManager, meldKlaar };
+  /* De btw op een dienst van RTG aan deze zaak. Heeft een mens die vastgelegd, dan die; een
+     Nederlandse zaak 21 procent. Voor elk ander land is het nog onbekend: null. */
+  function dienstBtw(zaak) {
+    const a = kern.zaakAbonnement && kern.zaakAbonnement.verkoopafspraak.afspraakVan(zaak.code);
+    if (a) return a.btwProfiel;
+    return String((zaak.settings && zaak.settings.land) || 'NL').toUpperCase() === 'NL' ? 'nl-21' : null;
+  }
+
+  return { dienstBtw, opzetVoor, opzetCorrectie, loopNa, vraagManager, meldKlaar };
 };

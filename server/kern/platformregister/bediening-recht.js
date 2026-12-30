@@ -32,6 +32,10 @@
 'use strict';
 
 module.exports = [
+  ['/api/bezwaar', 'Bezwaar maken', 'Bezwaar tegen een besluit over eigen inhoud, en de stand daarvan.',
+    'een besluit zonder weg terug mag RTG een mens niet geven; daarom staat hier geen schakelaar op'],
+  ['/api/mijn/aanmelding', 'Eigen aanmelding', 'De stand van een aanvraag die iemand zelf deed.',
+    'wie wacht op een besluit moet dat altijd kunnen nazien'],
   ['/api/privacy', 'Privacyrechten', 'Inzage, export en verwijdering: de rechten van de betrokkene.',
     'een wettelijk recht is geen functie met een schakelaar'],
   ['/api/toestemming', 'Toestemming', 'Waar een lid ja of nee zegt tegen een verwerking.',

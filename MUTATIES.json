@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-30T09:53:08.980Z",
-    "commit": "c430ab2d1",
+    "op": "2026-12-30T10:09:44.130Z",
+    "commit": "b32f7c185",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -63,7 +63,8 @@
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
-      "gezakt": 4
+      "gezakt": 4,
+      "scherp": "gezakt"
     },
     "aanmeldbesluit.test.js": {
       "soort": "server",
@@ -1893,7 +1894,8 @@
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
-      "gezakt": 5
+      "gezakt": 5,
+      "scherp": "gezakt"
     },
     "ast-grens.test.js": {
       "soort": "puur",
@@ -3402,10 +3404,9 @@
     "bezorg-mislukt.e2e.js": {
       "soort": "server",
       "staat": "gezakt",
+      "operator": "liegpoort /api/",
       "gezakt": 4,
-      "lekt": true,
-      "reden": "de asserties deden hun werk, maar het proces sloot niet af: deze toets LEKT een handle. Uitslag gemeten met --test-force-exit; het lek is een eigen gebrek en hoort gerepareerd.",
-      "operator": "liegpoort /api/"
+      "scherp": "gezakt"
     },
     "bezorg-mislukt.test.js": {
       "soort": "puur",
@@ -7279,10 +7280,9 @@
     "eten-lus.e2e.js": {
       "soort": "server",
       "staat": "gezakt",
+      "operator": "liegpoort /api/",
       "gezakt": 3,
-      "lekt": true,
-      "reden": "de asserties deden hun werk, maar het proces sloot niet af: deze toets LEKT een handle. Uitslag gemeten met --test-force-exit; het lek is een eigen gebrek en hoort gerepareerd.",
-      "operator": "liegpoort /api/"
+      "scherp": "gezakt"
     },
     "eten-lus.test.js": {
       "soort": "puur",
@@ -9792,7 +9792,8 @@
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
-      "gezakt": 1
+      "gezakt": 1,
+      "scherp": "gezakt"
     },
     "groepen-lus.test.js": {
       "soort": "server",
@@ -11692,7 +11693,8 @@
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
-      "gezakt": 1
+      "gezakt": 1,
+      "scherp": "gezakt"
     },
     "kansen-lus.test.js": {
       "soort": "server",
@@ -13824,7 +13826,8 @@
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
-      "gezakt": 1
+      "gezakt": 1,
+      "scherp": "gezakt"
     },
     "loonrun-lus.test.js": {
       "soort": "server",
@@ -14072,7 +14075,8 @@
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
-      "gezakt": 1
+      "gezakt": 1,
+      "scherp": "gezakt"
     },
     "lus-achttien.test.js": {
       "soort": "server",
@@ -14085,7 +14089,8 @@
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
-      "gezakt": 1
+      "gezakt": 1,
+      "scherp": "gezakt"
     },
     "lus-foundationmeldingen.test.js": {
       "soort": "server",
@@ -14098,7 +14103,8 @@
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
-      "gezakt": 1
+      "gezakt": 1,
+      "scherp": "gezakt"
     },
     "lus-giftplan.test.js": {
       "soort": "puur",
@@ -14112,7 +14118,8 @@
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
-      "gezakt": 1
+      "gezakt": 1,
+      "scherp": "gezakt"
     },
     "lus-hulp.test.js": {
       "soort": "server",
@@ -14125,7 +14132,8 @@
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
-      "gezakt": 1
+      "gezakt": 1,
+      "scherp": "gezakt"
     },
     "lus-klacht.test.js": {
       "soort": "server",
@@ -14138,7 +14146,8 @@
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
-      "gezakt": 1
+      "gezakt": 1,
+      "scherp": "gezakt"
     },
     "lus-moderatie.test.js": {
       "soort": "server",
@@ -14151,7 +14160,8 @@
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
-      "gezakt": 1
+      "gezakt": 1,
+      "scherp": "gezakt"
     },
     "lus-opvang.test.js": {
       "soort": "server",
@@ -14172,7 +14182,8 @@
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
-      "gezakt": 1
+      "gezakt": 1,
+      "scherp": "gezakt"
     },
     "lus-vrijwilliger.test.js": {
       "soort": "server",
@@ -14808,7 +14819,8 @@
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
-      "gezakt": 7
+      "gezakt": 7,
+      "scherp": "gezakt"
     },
     "malwarescan-dicht.test.js": {
       "soort": "puur",
@@ -15511,7 +15523,8 @@
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
-      "gezakt": 1
+      "gezakt": 1,
+      "scherp": "gezakt"
     },
     "meldingen-isolatie.test.js": {
       "soort": "server",
@@ -19200,7 +19213,8 @@
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
-      "gezakt": 1
+      "gezakt": 1,
+      "scherp": "gezakt"
     },
     "podium-lus.test.js": {
       "soort": "server",
@@ -20545,7 +20559,8 @@
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
-      "gezakt": 3
+      "gezakt": 3,
+      "scherp": "gezakt"
     },
     "reis-overstap.test.js": {
       "soort": "server",
@@ -21508,7 +21523,8 @@
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
-      "gezakt": 1
+      "gezakt": 1,
+      "scherp": "gezakt"
     },
     "ritlus.test.js": {
       "soort": "server",
@@ -22926,7 +22942,8 @@
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
-      "gezakt": 1
+      "gezakt": 1,
+      "scherp": "gezakt"
     },
     "salon-reactie-lus.test.js": {
       "soort": "server",
@@ -24431,7 +24448,8 @@
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
-      "gezakt": 1
+      "gezakt": 1,
+      "scherp": "gezakt"
     },
     "slotannulering.test.js": {
       "soort": "server",
@@ -26415,10 +26433,9 @@
     "tafel-lus.e2e.js": {
       "soort": "server",
       "staat": "gezakt",
+      "operator": "liegpoort /api/",
       "gezakt": 1,
-      "lekt": true,
-      "reden": "de asserties deden hun werk, maar het proces sloot niet af: deze toets LEKT een handle. Uitslag gemeten met --test-force-exit; het lek is een eigen gebrek en hoort gerepareerd.",
-      "operator": "liegpoort /api/"
+      "scherp": "gezakt"
     },
     "tafel-lus.test.js": {
       "soort": "server",
@@ -27609,7 +27626,8 @@
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
-      "gezakt": 2
+      "gezakt": 2,
+      "scherp": "gezakt"
     },
     "uitbetaalgrendel.test.js": {
       "soort": "puur",
@@ -28909,7 +28927,8 @@
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
-      "gezakt": 1
+      "gezakt": 1,
+      "scherp": "gezakt"
     },
     "vrachtlus.test.js": {
       "soort": "puur",
@@ -29781,7 +29800,8 @@
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
-      "gezakt": 2
+      "gezakt": 2,
+      "scherp": "gezakt"
     },
     "werk-melding.test.js": {
       "soort": "puur",

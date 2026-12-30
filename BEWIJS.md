@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4264 bestanden en 28811 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4286 bestanden en 29113 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,10 +12,10 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 4264 |
-| losse beweringen (`test(...)`) | 28811 |
+| toetsbestanden | 4286 |
+| losse beweringen (`test(...)`) | 29113 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 953 |
-| **gezakt** op een mutatie (bewezen gevoelig) | 3901 |
+| **gezakt** op een mutatie (bewezen gevoelig) | 3923 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 231 |
 | alleen in de kop *genoemd*, nog niet gemeten | 5 |
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3606 bestanden, 27534 beweringen.
+3626 bestanden, 27833 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -1248,7 +1248,7 @@ toets omvalt.
 | `homekit.test.js` | 7 | gezakt op `liegpoort /api/` | De RTG Home Kit: alle elektronica op een plek, scenes met AI-hulp, en de vaste veiligheidsregel dat sloten nooit via een scene of de AI gaan. |
 | `hoofdboek.test.js` | 10 | gezakt op `voorwaarde-omkeren#0` | HET HOOFDBOEK over RTG Pay en RTG Rekening (server/kern/bank/hoofdboek.js). |
 | `hoofdzekering-weerbaar.test.js` | 3 | gezakt op `false->true#0` | DE HOOFDZEKERING -- in onderhoud komt alleen de eigenaar erbij, ook via een stroomticket. server/middleware/remmen.js (hoofdzekering) zet bij een gesprongen onder- houdszekering elke API op 503, behalve... |
-| `hoogstens.test.js` | 20 | gezakt op `voorwaarde-omkeren#0` | DE LAATSTE PLEK GAAT NAAR EEN KLANT, ook als twee klanten hem op hetzelfde moment nemen (server/db/hoogstens.js). Een tafel, een baan, een afspraak: het domein telt wat er bezet is en zet er een bij. |
+| `hoogstens.test.js` | 22 | gezakt op `voorwaarde-omkeren#0` | DE LAATSTE PLEK GAAT NAAR EEN KLANT, ook als twee klanten hem op hetzelfde moment nemen (server/db/hoogstens.js). Een tafel, een baan, een afspraak: het domein telt wat er bezet is en zet er een bij. |
 | `horeca-bar.test.js` | 8 | gezakt op `liegpoort /api/` | RTG Horeca: DE BAR -- welke drankgolf moet nu gemaakt worden? Een bar is geen keuken met andere gerechten. |
 | `horeca-bezorg-club.test.js` | 11 | gezakt op `liegpoort /api/` | RTG Horeca OS, deel 3: de eigen bezorgdienst en de club. Wat hier bewezen wordt: - een adres buiten de zone krijgt een REDEN, geen kale weigering; - de capaciteitsrem telt in keukenminuten en noemt het eerstvolgende... |
 | `horeca-cadans.test.js` | 7 | gezakt op `liegpoort /api/` | RTG Horeca: de cadans -- terugrekenen vanaf het serveermoment. Wat hier bewezen wordt, en waarom juist dat: 1. |
@@ -3062,7 +3062,7 @@ toets omvalt.
 | `taalschil.test.js` | 9 | gezakt op `!==->===#0` | DE TAALSCHIL: werkt een taal werkelijk zonder netwerk? Het gat dat deze laag dicht is GEMETEN en niet vermoed. |
 | `taalschrift.test.js` | 6 | gezakt op `&&->||#0` | Het schriftregister: in welk schrift hoort een taal geschreven te zijn? De toewijzingen in server/taalschrift.js zijn een BEWERING. |
 | `tafel-lus.test.js` | 8 | gezakt op `liegpoort /api/` | DE TAFEL VAN AANVRAAG TOT EINDE, over echte routes: de zaak zegt af, biedt een andere tijd, antwoordt niet, of ziet niemand komen; en vol is vol, ook als de tijden elkaar alleen maar overlappen. |
-| `tafel-vooraf.test.js` | 7 | gezakt op `liegpoort /api/` | VOORAF BETALEN VOOR EEN TAFEL, over echte routes: de zaak stelt een bedrag in, de gast ziet en betaalt het, en daarna alle wegen: van de rekening af, terug, of voor de zaak, met klacht. En wie niet betaalt, houdt... |
+| `tafel-vooraf.test.js` | 8 | gezakt op `liegpoort /api/` | VOORAF BETALEN VOOR EEN TAFEL, over echte routes: de zaak stelt een bedrag in, de gast ziet en betaalt het, en daarna alle wegen: van de rekening af, terug, of voor de zaak, met klacht. En wie niet betaalt, houdt... |
 | `tafeldek.test.js` | 4 | gezakt op `liegpoort /api/` | De gedekte tafel (kern/tafeldek.js): wijst de zaak een tafel toe aan een bevestigde reservering, dan staat het gedeelde zorgprofiel van de gast als stoel 1 op de tafellijst (kern/tafelwensen.js) -- codenaam,... |
 | `tafelproef.test.js` | 9 | geen module gevonden | DE TAFELPROEF (scripts/tafelproef.js) -- de eerste gouden keten. MAATSTAF.md par. |
 | `tafelticket.test.js` | 3 | gezakt op `liegpoort /api/` | Tafelticket: de bonnen van dezelfde tafel op EEN gezegeld ticket, en in EEN keer afrekenen aan de kassa. Getoetst: het samenvoegen (uitsplitsing per gast + totaal + zegel), en de ingebouwde beveiliging: een... |
@@ -3196,7 +3196,7 @@ toets omvalt.
 | `turn-maak-config-takken.test.js` | 5 | gezakt op `voorwaarde-omkeren#0` | De coturn-generator (scripts/turn/maak-config.js), alle weigeringen en standaardwaarden: een IP als realm, een privé-adres achter NAT, een geheim met regeleinde, een relatief certificaatpad, de quota en poorten die... |
 | `turn-projectie-takken.test.js` | 13 | gezakt op `voorwaarde-omkeren#0` | DE TURN-PROJECTIE TAK VOOR TAK (server/config/turn.js). Wat dit bestand vasthoudt: hoe een TURN- en STUN-adres wordt ontleed (vorm, poort, host, transport, en wat publieke productie extra weigert), hoe een lijst... |
 | `turn-takken.test.js` | 15 | gezakt op `voorwaarde-omkeren#0` | DE TURN-KEURING TAK VOOR TAK (server/config/turn-adres.js en server/config/turn-credential.js). Wat dit bestand vasthoudt: welke hosts als openbaar gelden voor een relais (en welke privé, gereserveerd of een... |
-| `tweede-kans-betalen.test.js` | 23 | gezakt op `voorwaarde-omkeren#0` | EEN BETALING WAARVAN HET VERZOEK DAARNA BOTST (server/db/herkans.js en server/db/vroegestap.js). Wat de bank zei en wat er is geboekt, legt een betaling halverwege het verzoek al vast. |
+| `tweede-kans-betalen.test.js` | 24 | gezakt op `voorwaarde-omkeren#0` | EEN BETALING WAARVAN HET VERZOEK DAARNA BOTST (server/db/herkans.js en server/db/vroegestap.js). Wat de bank zei en wat er is geboekt, legt een betaling halverwege het verzoek al vast. |
 | `tweede-kans.pg.test.js` | 1 | gezakt op `liegpoort /api/` | TEGELIJK, EN TOCH KLOPT HET: de tweede kans (server/db/herkans.js) op een echte PostgreSQL, met twee servers die een database delen. Elke server heeft zijn eigen geheugen, dus wat de een net vastlegde weet de ander... |
 | `tweede-kans.test.js` | 16 | gezakt op `voorwaarde-omkeren#0` | DE TWEEDE KANS (server/db/herkans.js). Twee verzoeken op hetzelfde moment: het ene staat vast, het andere botst. |
 | `tweede-rem.test.js` | 8 | gezakt op `liegpoort /api/` | DE POGINGENREM OP DE TWEEDE INLOGSTAP -- regressie voor RTG-V1-RELEASE C3. DE FOUT: /api/auth/tweede controleerde de TOTP-code zonder enige rem. |
@@ -3666,7 +3666,7 @@ toets omvalt.
 
 ## Schermtoetsen (`npm run e2e`, met een browser)
 
-658 bestanden, 1277 beweringen.
+660 bestanden, 1280 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|

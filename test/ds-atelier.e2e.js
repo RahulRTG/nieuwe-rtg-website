@@ -54,7 +54,11 @@ test('negen schermen, drie weergaven en drie containerbreedtes zonder overloop',
 test('filter, reiswensen, datumcontrole, agenda en bericht blijven lokale voorbeelden', { skip }, async () => {
   const page = await browser.newPage({ serviceWorkers: 'block' });
   const writes = [];
-  page.on('request', r => { if (!['GET', 'HEAD'].includes(r.method())) writes.push(r.url()); });
+  const taalOpvragen = [];
+  page.on('request', r => {
+    if (new URL(r.url()).pathname === '/api/talen' && r.method() === 'POST' && r.postData() === '{}') taalOpvragen.push(r.url());
+    else if (!['GET', 'HEAD'].includes(r.method())) writes.push(r.url());
+  });
   await page.goto(srv.base + '/ds/atelier.html#selectie');
   await page.locator('[data-filter="Verblijf"]').click();
   assert.equal(await page.locator('[data-categorie]:not([hidden])').count(), 2);
@@ -78,7 +82,19 @@ test('filter, reiswensen, datumcontrole, agenda en bericht blijven lokale voorbe
   await page.locator('#berichtformulier button').click();
   assert.equal(await page.locator('#gespreksstroom img').count(), 0);
   assert.match(await page.locator('#gespreksstroom').textContent(), /Lokaal voorbeeld · Niet verstuurd/);
+  await page.waitForFunction(()=>window.RTGi18n && window.RTGAutoVertaling);
+  assert.equal(taalOpvragen.length, 1, 'alleen de bestaande taalconfiguratie is opgevraagd');
   assert.deepEqual(writes, []);
+  const teksten=[];
+  await page.route('**/api/vertaal/ui',async route=>{
+    const body=route.request().postDataJSON();teksten.push(...body.teksten);
+    await route.fulfill({json:{naar:body.naar,teksten:body.teksten,voltooid:body.teksten.map(()=>false),volledig:false}});
+  });
+  const vertaling=page.waitForResponse(r=>r.url().endsWith('/api/vertaal/ui'));
+  await page.evaluate(()=>RTGAutoVertaling.apply('yi'));await vertaling;
+  assert.ok(teksten.length>0, 'de bestaande laag leest werkelijk interface');
+  for(const eigen of ['Rustige kamer aan de tuin','<img src=x onerror=alert(1)>'])
+    assert.ok(!teksten.some(t=>t.includes(eigen)), 'lokale inhoud ging naar UI-vertaling: '+eigen);
   await page.close();
 });
 

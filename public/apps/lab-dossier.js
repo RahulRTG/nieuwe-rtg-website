@@ -5,6 +5,8 @@
 (function () {
   'use strict';
   var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); };
+  // Projectwaarden zijn documentinhoud, nooit invoer voor automatische UI-vertaling.
+  var eigenTekst = function (t) { return '<span data-user-content>' + esc(t) + '</span>'; };
   var dag = function (iso) { return String(iso || '').slice(0, 10); };
 
   // de fase-keten als strook: gepasseerde stappen goud, de huidige uitgelicht
@@ -12,7 +14,7 @@
     var ix = fasen.indexOf(huidig);
     return '<div class="keten">' + fasen.map(function (f, i) {
       var kl = i < ix ? 'was' : (i === ix ? 'nu' : 'nog');
-      return '<span class="stap ' + kl + '">' + esc(f) + '</span>';
+      return '<span class="stap ' + kl + '">' + eigenTekst(f) + '</span>';
     }).join('<span class="pijl">&rarr;</span>') + '</div>';
   }
 
@@ -23,23 +25,23 @@
     var v = p.veiligheid || {};
     var toetsKlasse = v.status === 'akkoord' ? 'ok' : 'wacht';
     var inhoud =
-      '<div class="balk"><span>Onderzoeksdossier &middot; ' + esc(p.titel) + '</span><button id="pbtn" type="button">Print / PDF</button></div>' +
+      '<div class="balk"><span>Onderzoeksdossier &middot; ' + eigenTekst(p.titel) + '</span><button id="pbtn" type="button">Print / PDF</button></div>' +
       '<div class="wrap"><div class="cover"><div class="ey">RTG + RTFoundation &middot; Onderzoekslab</div>' +
-      '<h1>' + esc(p.titel) + '</h1>' +
-      '<div class="sub">' + esc(p.veldNaam || p.veld) + ' &middot; voor ' + esc(p.voorWie) +
-      (p.doel ? ' &middot; ' + esc(p.doel) : '') + '</div>' +
+      '<h1>' + eigenTekst(p.titel) + '</h1>' +
+      '<div class="sub">' + eigenTekst(p.veldNaam || p.veld) + ' &middot; voor ' + eigenTekst(p.voorWie) +
+      (p.doel ? ' &middot; ' + eigenTekst(p.doel) : '') + '</div>' +
       keten(fasen, p.fase) + '</div>' +
       '<section><h2>Veiligheids- en ethiektoets</h2><div class="toets ' + toetsKlasse + '">' +
-      '<span class="st">' + esc(v.status || 'open') + (v.door ? ' &middot; getekend door ' + esc(v.door) : ' &middot; wacht op een mens') + '</span>' +
-      (v.notitie ? '<p>' + esc(v.notitie) + '</p>' : '') +
+      '<span class="st">' + eigenTekst(v.status || 'open') + (v.door ? ' &middot; getekend door ' + eigenTekst(v.door) : ' &middot; wacht op een mens') + '</span>' +
+      (v.notitie ? '<p>' + eigenTekst(v.notitie) + '</p>' : '') +
       '<p>Voor proef en uitrol tekent altijd een mens; de AI adviseert alleen.</p></div></section>' +
       '<section><h2>Logboek (' + (p.logboek || []).length + ')</h2>' +
       ((p.logboek || []).map(function (l) {
-        return '<div class="log"><span class="d">' + esc(dag(l.at)) + '</span><span>' + esc(l.tekst) + '</span></div>';
+        return '<div class="log"><span class="d">' + eigenTekst(dag(l.at)) + '</span><span>' + eigenTekst(l.tekst) + '</span></div>';
       }).join('') || '<p class="leeg">Nog geen logboek-regels.</p>') + '</section>' +
       '<section><h2>Bevindingen (' + eigen.length + ')</h2>' +
       (eigen.map(function (b) {
-        return '<div class="bev"><b>' + esc(b.titel) + '</b>' + (b.tekst ? '<span>' + esc(b.tekst) + '</span>' : '') + '</div>';
+        return '<div class="bev"><b>' + eigenTekst(b.titel) + '</b>' + (b.tekst ? '<span>' + eigenTekst(b.tekst) + '</span>' : '') + '</div>';
       }).join('') || '<p class="leeg">Nog geen bevindingen; de kennisbank wacht op de eerste.</p>') + '</section>' +
       '</div><script>document.getElementById("pbtn").addEventListener("click",function(){window.print();});<\/script>';
     var venster = window.open('', '_blank');
@@ -50,7 +52,7 @@
       return antwoord.text();
     }).then(function (sjabloon) {
       if (venster.closed) return;
-      var html = sjabloon.replace('<!-- BASIS -->', '<base href="' + esc(location.origin) + '/">').replace('<!-- DOSSIER -->', function () { return inhoud; });
+      var html = sjabloon.replace('<!-- BASIS -->', '<base href="' + esc(location.origin) + '/">').replace('<!-- TAAL -->', '<script defer src="/shared/i18n.js"><\/script>').replace('<!-- DOSSIER -->', function () { return inhoud; });
       var blob = new Blob([html], { type: 'text/html' });
       var url = URL.createObjectURL(blob);
       venster.location.replace(url);

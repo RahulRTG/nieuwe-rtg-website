@@ -29,7 +29,7 @@ test('Ontdekken DS: Edge focust plaats zonder schrijven, voorkeur blijft na herl
 }));
 test('Onderzoekslab DS: voorbereiding, project, herladen en afdrukbaar dossier',{skip:geenBrowser(pw),timeout:120000},()=>omgeving(async({browser,post,base})=>{
  const token=await kantoorAlsPersoon(base),p=await browser.newPage({viewport:{width:390,height:900},serviceWorkers:'block',reducedMotion:'reduce'}),errors=[];letOpFouten(p,errors);
- await p.addInitScript(t=>{localStorage.setItem('rtg_office_token',t);localStorage.setItem('rtg_cookieinfo_v1','1');},token);
+ await p.addInitScript(t=>{localStorage.setItem('rtg_office_token',t);localStorage.setItem('rtg_lang','nl');localStorage.setItem('rtg_cookieinfo_v1','1');},token);
  await p.goto(base+'/apps/lab.html');await p.waitForFunction(()=>document.querySelectorAll('#pVeld option').length===9);
  let writes=0;p.on('request',r=>{if(r.url().endsWith('/api/lab/project/maak'))writes++;});
  await openActie(p,'Onderzoeksproject voorbereiden');assert.equal(await p.locator('#pTitel').evaluate(e=>e===document.activeElement),true);assert.equal(writes,0);
@@ -46,6 +46,23 @@ test('Onderzoekslab DS: voorbereiding, project, herladen en afdrukbaar dossier',
  await audit(template,row,[]);assert.ok(row.failures.includes('invalid-dossier-export-template'));await template.close();
  assert.equal((await p.request.get(base+'/ds/sjablonen/lab-dossier.html')).status(),200);const popup=p.waitForEvent('popup');await p.locator('[data-p]').filter({hasText:'Water in de tuin'}).locator('[data-dossier]').click();const dossier=await popup;letOpFouten(dossier,errors);
  await dossier.waitForURL('blob:**');await dossier.waitForLoadState();assert.match(await dossier.locator('h1').innerText(),/Water in de tuin/);assert.equal(await dossier.locator('style').count(),0);
+ await dossier.waitForFunction(()=>window.RTGi18n && window.RTGAutoVertaling && RTGi18n.lang==='nl');
+ assert.equal(await dossier.locator('script[src="/shared/i18n.js"]').count(),1);
+ for(const tekst of ['Water in de tuin','Regenwater meten']) {
+  const waarden=await dossier.locator('[data-user-content]').allTextContents();assert.ok(waarden.includes(tekst),'projectinhoud blijft buiten UI-vertaling: '+tekst);
+ }
+ // Gecontroleerde vertaalrand: meet werkelijk uitgaande teksten, zonder model of externe dienst.
+ const vertaalteksten=[];
+ await dossier.route('**/api/vertaal/ui',async route=>{
+  const body=route.request().postDataJSON();vertaalteksten.push(...body.teksten);
+  await route.fulfill({json:{naar:body.naar,teksten:body.teksten,voltooid:body.teksten.map(()=>false),volledig:false}});
+ });
+ const vertaald=dossier.waitForResponse(r=>r.url().endsWith('/api/vertaal/ui'));
+ await dossier.evaluate(()=>RTGAutoVertaling.apply('yi'));await vertaald;
+ assert.ok(vertaalteksten.length>0,'de automatische laag heeft echte interface gelezen');
+ for(const tekst of ['Water in de tuin','Regenwater meten'])assert.ok(!vertaalteksten.some(t=>t.includes(tekst)),'projectinhoud ging naar UI-vertaling');
+ assert.match(await dossier.locator('h1').innerText(),/Water in de tuin/);
+ await dossier.evaluate(()=>RTGAutoVertaling.apply('nl'));
  await dossier.setViewportSize({width:390,height:900});await geenOverloop(dossier);await beeld(dossier,'onderzoekslab-dossier');await dossier.emulateMedia({media:'print'});assert.equal(await dossier.locator('.balk').isVisible(),false);await dossier.close();
  const data=await post('/api/lab/overzicht',{},token);assert.equal(data.projecten.filter(x=>x.titel==='Water in de tuin').length,1);assert.deepEqual(errors,[]);
 }));

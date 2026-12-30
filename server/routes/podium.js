@@ -78,7 +78,7 @@ module.exports = (kern) => {
      zone, en dat verschil hoort te blijven bestaan. */
   app.post('/api/podium/kaartje', auth, async (req, res) => {
     if (geenGast(req, res)) return;
-    stuur(res, await podiumToegang.kaartje(req.session.key, String(req.body.id || ''), req.body.idem));
+    stuur(res, await podiumToegang.kaartje(req.session.key, String(req.body.id || ''), req.body.idem, req.body.terugUur));
   });
   /* De kraam van de verkoopwereld: de maker legt productkaarten klaar, een
      kijker rekent tijdens de uitzending af. Zelfde RTG Pay-route als een cadeau

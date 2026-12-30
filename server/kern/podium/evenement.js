@@ -9,6 +9,7 @@
    Krijgt de gedeelde ctx van kern/podium/index.js. */
 'use strict';
 
+const zelf = require('./zelfannuleren');
 const UUR = 3600 * 1000;
 const NA_BEGIN = 36 * UUR;      // zo lang is een kaartje na de begintijd nog geldig
 const VROEG = 12 * UUR;         // eerder dan dit voor de begintijd telt een uitzending niet als het evenement
@@ -18,7 +19,7 @@ const loopt = (ev) => !!ev && ev.stand === 'gepland' && Date.now() < tijd(ev.sta
 const geldigTot = (k) => new Date((loopt(k.evenement) ? tijd(k.evenement.start) : Date.now()) + NA_BEGIN).toISOString();
 /* wat een kijker van het evenement ziet */
 const beeld = (k) => (loopt(k.evenement) ? { id: k.evenement.id, titel: k.evenement.titel, start: k.evenement.start,
-  geweest: !!k.evenement.uitgezonden && !k.live } : null);
+  terugUur: zelf.van(k.evenement), annuleren: zelf.voorKoop(k.evenement), geweest: !!k.evenement.uitgezonden && !k.live } : null);
 
 module.exports = (ctx) => {
   const { save, schoon, id, nu, kanaalVan, stuurRond, notify, poort } = ctx;
@@ -30,7 +31,7 @@ module.exports = (ctx) => {
   /* wat de maker ziet: het evenement, hoeveel kaartjes, en wat hij nog terug moet geven */
   function makerBeeld(k) {
     const ev = beeld(k), rest = schuldig(k);
-    return { evenement: ev && { ...ev, verkocht: (k.kaartVerkoop || []).filter(v => v.evenementId === ev.id && open(v)).length },
+    return { evenement: ev && { ...ev, verkocht: (k.kaartVerkoop || []).filter(v => v.evenementId === ev.id && open(v) && !v.wegAt).length },
       teruggave: { aantal: rest.length, centen: rest.reduce((n, v) => n + v.centen, 0) } };
   }
 
@@ -39,6 +40,14 @@ module.exports = (ctx) => {
     const k = kanaalVan(key); if (!k) return { status: 404, error: 'U heeft nog geen kanaal.' };
     if (!poort.geldMag(k, 'kaartje')) return { status: 409, error: 'In deze zone worden geen kaartjes verkocht.' };
     if (k.status !== 'goedgekeurd') return { status: 403, error: 'Uw kanaal wacht nog op goedkeuring door RTG-kantoor.' };
+    const terug = zelf.keurUur(data.terugUur); if (terug.error) return terug;
+    /* Alleen de regel voor zelf annuleren: dat mag ook als er al kaartjes zijn verkocht.
+       Wie al kocht houdt minstens wat hij kocht (./zelfannuleren.js). */
+    if (data.alleenAnnuleren === true) {
+      if (!loopt(k.evenement)) return { status: 409, error: 'Er is geen evenement om te wijzigen.' };
+      k.evenement.terugUur = terug.uur; save();
+      return { status: 200, ok: true, kanaal: ctx.eigenBeeld(k) };
+    }
     const start = tijd(data.start), centen = Math.round(Number(data.kaartCenten));
     if (!Number.isFinite(start) || start < Date.now() || start > Date.now() + 366 * 24 * UUR)
       return { status: 400, error: 'Kies een datum en tijd in het komende jaar.' };
@@ -47,7 +56,7 @@ module.exports = (ctx) => {
     const klaar = !loopt(k.evenement) || (k.evenement.uitgezonden && !k.live); // het vorige is geweest
     if (!klaar && verkopen(k).some(v => v.evenementId === k.evenement.id && open(v)))
       return { status: 409, error: 'Er zijn al kaartjes verkocht. Gaat het niet door, annuleer dan dit evenement; de kopers krijgen hun geld terug.' };
-    k.evenement = { id: klaar ? id() : k.evenement.id, titel, start: new Date(start).toISOString(), stand: 'gepland' };
+    k.evenement = { id: klaar ? id() : k.evenement.id, titel, start: new Date(start).toISOString(), stand: 'gepland', terugUur: terug.uur };
     k.kaartCenten = centen;
     save();
     return { status: 200, ok: true, kanaal: ctx.eigenBeeld(k) };
@@ -58,7 +67,7 @@ module.exports = (ctx) => {
   async function verkocht(k, key, centen, ev, tot) {
     const weg = ev && (k.evenement !== ev || ev.stand !== 'gepland');
     const v = { id: id(), koper: key, centen, evenementId: ev ? ev.id : null, titel: ev ? ev.titel : k.naam, start: ev ? ev.start : null,
-      tot, at: nu(), stand: 'betaald', ...(weg ? { afgelast: true } : {}), ...(k.live && (!ev || ev.uitgezonden) ? { uitgezonden: true } : {}) };
+      tot, terugUur: zelf.van(ev), at: nu(), stand: 'betaald', ...(weg ? { afgelast: true } : {}), ...(k.live && (!ev || ev.uitgezonden) ? { uitgezonden: true } : {}) };
     k.kaartVerkoop = verkopen(k).filter(x => open(x) || tijd(x.at) > Date.now() - 366 * 24 * UUR).concat([v]);
     save();
     if (weg) await geefTerug(k, v);
@@ -93,7 +102,7 @@ module.exports = (ctx) => {
     k.evenement.uitgezonden = true;
     for (const v of verkopen(k)) if (v.evenementId === k.evenement.id) v.uitgezonden = true;
   }
-  const heeftKaartje = (k, key, ev) => (ev ? (k.kaartVerkoop || []).some(v => v.koper === key && v.evenementId === ev.id && open(v)) : poort.kaartjeGeldig(k, key));
+  const heeftKaartje = (k, key, ev) => (ev ? (k.kaartVerkoop || []).some(v => v.koper === key && v.evenementId === ev.id && open(v) && !v.wegAt) : poort.kaartjeGeldig(k, key));
 
   Object.assign(ctx, { evenement: { makerBeeld, verkocht, begonnen, heeftKaartje, mijnKaartjes, lopend: k => (loopt(k.evenement) ? k.evenement : null) } });
   return { podiumEvenement: Object.freeze({ zet: plan, afgelasten, kaartjeTerug: terugvragen,

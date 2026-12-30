@@ -288,6 +288,16 @@ samen. Wat wél mag: de volwassen rail van `kern/festival/verkoop.js` als
 referentie nemen, zodat niet elke rail opnieuw zijn eigen race-condition
 uitvindt.
 
+### 5.3a De maker beslist of een koper zelf mag annuleren
+
+Besluit van de eigenaar, 30 december 2026. Bij een evenement in RTG Podium stelt de
+maker in of een koper zijn kaartje zelf mag teruggeven, en tot hoeveel uur vooraf.
+Zegt hij niets, dan is het nee. De koper leest dat voor hij koopt. Kan het, dan krijgt
+hij alles terug, is de plek vrij en hoort de maker het. De regel van het moment van
+kopen blijft gelden; maakt de maker het ruimer, dan geldt dat ook voor wie al kocht.
+Wie met zijn kaartje binnen was, geeft het niet meer terug. RTG Theater verkoopt geen
+kaartjes; daar valt dus niets te annuleren. Zie `kern/podium/zelfannuleren.js`.
+
 ### 5.4 Een broadcast is een toestemming, geen bereik
 
 Geen bulk-DM. Een maker bereikt alleen wie per soort expliciet ja heeft gezegd,

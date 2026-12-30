@@ -64,6 +64,27 @@ ratels en toleranties zijn niet versoepeld. De 27 gerichte registertoetsen slage
 zonder overslagen (`.release/rtg-one/breed-register-herstel.log`). De opvolgende
 kandidaat moet de volledige lokale voorbereiding opnieuw doorlopen.
 
+Vervolgopdracht: volledige integratie. Kandidaat b49ffb1e4 passeerde alle 19
+lokale voorbereidingsstappen. Remote CI 52760174241 stopte vervolgens op
+`toetsenNietGemeten`: 284 tegenover de ongewijzigde norm 282. De twee nieuwe
+testbestanden ontbraken in het bestaande mutatieregister. De bestaande motor
+heeft beide nu daadwerkelijk beproefd: routecontract zakt op een omgekeerde
+voorwaarde in zijn bron, codearchitect-dossier op een gewijzigde conjunctie in
+de bestaande Code Architect. De oorspronkelijke bron is hersteld; alle 14
+gedragstoetsen slagen zonder skips en de volledige `scripts/norm.js` slaagt.
+Logs: `.release/rtg-one/integratie-{mutatie,tests,norm}.log`. MUTATIES en BEWIJS
+zijn via hun bestaande producenten bijgewerkt; geen norm of uitzondering is
+veranderd. Deze foutproeven bewijzen gevoeligheid, geen volledige isolatie.
+
+De gezamenlijke Schermen/Widgets/Agents/CURE-tak bevat deze architectuurbranch
+nog niet. Haar bestaande productinterface RTG One is een ander onderwerp.
+Bij de aansluiting moeten de nieuwe `stuur.edgeEap`-toekenning en CURE
+`verify-candidate` behouden blijven naast de expliciete domeingrens en
+`dossier`. De gewijzigde registers moeten uit de gezamenlijke bron worden
+afgeleid; geldige rechten mogen niet verdwijnen om een ratel groen te maken.
+Samenvoeging, volledige CI, prestaties en de vijf domeingaranties blijven open
+tot bewijs op die gezamenlijke kandidaat beschikbaar is.
+
 ## RTG ONE: architectuurdossier en expliciete routerhandelingen — 30 december 2026
 
 Eigenaarsopdracht: bouw de volledige RTG ONE-schets met alle vijftien hervormingen

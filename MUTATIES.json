@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-12-30T05:12:57.815Z",
-    "commit": "9d1c3887",
+    "op": "2026-12-30T13:52:35.202Z",
+    "commit": "b49ffb1e4",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
-    "node": "v22.24.0"
+    "node": "v26.15.1"
   },
   "uitleg": "Per toetsbestand: kan hij zakken? Pure toetsen krijgen een bronmutatie in de module die ze laden; servertoetsen krijgen de liegpoort (RTG_LIEG). scherp = de deuren bleven open, dus hij zakte op de INHOUD en niet op de inlog.",
   "grens": "een toets die zakt is bewezen GEVOELIG, niet bewezen GOED -- hij kan op de verkeerde reden zakken. Een toets die groen blijft is niet bewezen waardeloos: de operatoren zijn mechanisch en er zijn fouten die ze niet maken.",
@@ -4546,6 +4546,14 @@
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 6,
       "geprobeerd": 1
+    },
+    "codearchitect-dossier.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "scripts/lib/codearchitect.js",
+      "operator": "&&->||#0",
+      "gezakt": 1,
+      "geprobeerd": 5
     },
     "codearchitect-preflight-cli.test.js": {
       "soort": "puur",
@@ -21043,6 +21051,14 @@
       "operator": "!==->===#0",
       "gezakt": 3,
       "geprobeerd": 2
+    },
+    "routecontract.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/opzet/routecontract.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 9,
+      "geprobeerd": 1
     },
     "routedekking-ds.e2e.js": {
       "soort": "puur",

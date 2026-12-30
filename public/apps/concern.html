@@ -125,7 +125,7 @@ function controleerAccount(){
   ACCOUNT_GELDIG=false;
   ++LAADRONDE; ENTS=[]; HUIDIG=null; BEELD=null; RD=null;
   $('#titel').textContent='Mijn concern'; $('#kiezer').replaceChildren();
-  $('#hoofd').innerHTML='<div class="vak"><p>Uw account is gewijzigd. Open Concern opnieuw vanuit uw huidige account.</p><a class="knop" href="/apps/app.html">Naar uw account</a></div>';
+  $('#hoofd').innerHTML='<div class="vak"><p>Uw account is gewijzigd. Open Concern opnieuw vanuit uw huidige account.</p><a class="knop" id="naarAccount" href="/apps/app.html">Naar uw account</a></div>';
   return false;
 }
 window.addEventListener('storage',e=>{if(e.key===null||e.key==='rtg_member_token') controleerAccount();});
@@ -455,7 +455,7 @@ function knopen(){
 (async()=>{
   if(!TOKEN){ $('#hoofd').innerHTML='<div class="vak"><div class="groet">Log eerst in</div>'+
     '<p class="subtxt">RTG Concern hoort bij uw RTG-account.</p>'+
-    '<p class="r10"><a class="knop" href="/apps/app.html">Naar inloggen</a></p></div>'; return; }
+    '<p class="r10"><a class="knop" id="naarInloggen" href="/apps/app.html">Naar inloggen</a></p></div>'; return; }
   try{ await herlaad(); }
   catch(e){ $('#hoofd').innerHTML='<div class="vak"><p class="subtxt">'+esc(e.message)+'</p></div>'; }
 })();

@@ -217,7 +217,7 @@ function teken() {
 function stopKnop(knop, vak, doe) {
   knop.addEventListener('click', () => {
     knop.disabled = true;
-    vak.innerHTML = '<div class="rij"><button class="knop" data-ja>Ja, stoppen</button><button class="knop stil" data-nee>Nee</button></div>';
+    vak.innerHTML = '<div class="rij"><button class="knop" data-ja>Ja, stoppen</button><button class="knop stil" data-nee>Nee, toch niet</button></div>';
     vak.querySelector('[data-nee]').addEventListener('click', () => { vak.innerHTML = ''; knop.disabled = false; });
     vak.querySelector('[data-ja]').addEventListener('click', e => { e.target.disabled = true;
       doe().catch(f => { vak.innerHTML = '<div class="melder fout">' + esc(f.message) + '</div>'; knop.disabled = false; }); });

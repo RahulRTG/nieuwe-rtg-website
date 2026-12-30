@@ -476,6 +476,12 @@ test('rondebudget bewaart externe annulering en maakt onbegrensde uitvoering nie
   const zonder = await ingang.voorbereiden(g.root, { stappen: g.stappen, hostslot: g.hostslot });
   assert.equal(zonder.stand, 'VOORBEREID');
   assert.equal(Object.hasOwn(zonder, 'budget'), false);
+  const onderbroken = await ingang.voorbereiden(g.root, { stappen: g.stappen, hostslot: g.hostslot,
+    totaalMs: 60000, signaal: controller.signal });
+  assert.equal(onderbroken.stand, 'ONDERBROKEN', 'Annulering mag geen groen cachebewijs opleveren');
+  assert.equal(onderbroken.budget.hergebruikt, true);
+  assert.equal(onderbroken.budget.rapportStand, 'VOORBEREID');
+  assert.equal(onderbroken.rapportHash, zonder.rapportHash);
 });
 
 test('rondebudget verbergt geen uitvoerfout en stopt ook dan de timer', async () => {

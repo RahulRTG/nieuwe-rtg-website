@@ -75,11 +75,12 @@ async function voorbereiden(root, opties = {}) {
   finally { clearTimeout(timer); }
   const verbruiktMs = performance.now() - start;
   const budget = { formaat: 'rtg-voorbereiding-tijdbudget-v1', totaalMs, verbruiktMs,
-    uitgeput: verbruiktMs >= totaalMs, rapportHash: uit?.rapportHash || null,
+    uitgeput: controller.signal.aborted || verbruiktMs >= totaalMs, rapportHash: uit?.rapportHash || null,
     rapportStand: uit?.stand || null, hergebruikt: uit?.hergebruikt ?? null };
   if (opties.meldBudget) opties.meldBudget(budget);
   if (fout) throw fout;
-  return { ...uit, budget, stand: budget.uitgeput && uit.stand !== 'ONGELDIG' ? 'BUDGET_UITGEPUT' : uit.stand };
+  return { ...uit, budget, stand: uit.stand === 'ONGELDIG' ? uit.stand
+    : budget.uitgeput ? 'BUDGET_UITGEPUT' : signaal.aborted ? 'ONDERBROKEN' : uit.stand };
 }
 
 async function main(onderSlot = false) {

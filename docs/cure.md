@@ -1807,3 +1807,17 @@ de volgende controle, en na herstel slagen alle 35 weer. Geen skips of
 timeouts. Bewijs: `.release/cure/preparation-total-*` en
 `../cure-preparation-total-proof/`. Deze ontvangst is geen onafhankelijke
 beoordeling van CURE en geen bewijs van alle verbruiksvormen.
+
+Tijdens de volledige voorbereiding op `b41ad3709` faalde de bestaande
+Slotsuite-annuleringstest: de procesidentiteitscontrole weigerde veilig een
+signaal en hield de fixturelease vast. Het totaalbudget was niet uitgeput.
+De oorspronkelijke ronde `11ce3a39-8e9e-4554-aa0f-789ea10934e4` blijft bewaard.
+Dezelfde test slaagt afzonderlijk; de oorzaak van dit incidentele verschil is
+nog niet bevestigd. Geen identiteitscontrole, norm of timeout is versoepeld.
+
+Een aanvullende tegenproef toonde wél reproduceerbaar dat een vooraf
+geannuleerde budgetaanroep groen cachebewijs kon teruggeven. De ingang
+behoudt nu de annulering ook na bewijshergebruik, zonder het oorspronkelijke
+geldige rapport te herschrijven. Alle 57 gecombineerde tests slagen met deze
+extra controle; bewijs: `preparation-total-cache-before.tap` en
+`preparation-total-cache-qualified.tap` onder `.release/cure/`.

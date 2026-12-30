@@ -3,7 +3,7 @@
  "uitleg": "Welk bestand in public/ noemt welk API-pad. Gelezen met de lexer (dus zonder commentaar) zodat ook de bundeldelen meetellen, die niet parsen. De bewering per vondst is \"dit bestand noemt dit pad\" -- niet \"roept het aan\".",
  "stempel": {
   "op": "2026-12-30",
-  "commit": "baed2ee9d",
+  "commit": "82d96f60e",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -1008,6 +1008,7 @@
     "public/apps/redactiekantoor.html",
     "public/apps/reisboek-aanvragen.js",
     "public/apps/reisboek-beheer.js",
+    "public/apps/reisboek-bewerkingen.js",
     "public/apps/reisboek-context.js",
     "public/apps/reisboek-documenten.js",
     "public/apps/reisboek-momenten.js",
@@ -2407,8 +2408,8 @@
  "gemetenTegen": {
   "register": "ROUTEBRON.json",
   "stempel": {
-   "op": "2026-12-30T03:27:51.726Z",
-   "commit": "5fd08e6f4",
+   "op": "2026-12-30T05:27:11.716Z",
+   "commit": "f28e8c377",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -11200,7 +11201,7 @@
   {
    "pad": "/api/member/rechterhand/reis/zet",
    "schermen": [
-    "public/apps/reisboek-beheer.js",
+    "public/apps/reisboek-bewerkingen.js",
     "public/shared/rahul-tab/reisbewaren.js"
    ],
    "aantal": 2
@@ -20203,21 +20204,21 @@
   {
    "pad": "/api/member/rechterhand/reis/item",
    "schermen": [
-    "public/apps/reisboek-beheer.js"
+    "public/apps/reisboek-bewerkingen.js"
    ],
    "aantal": 1
   },
   {
    "pad": "/api/member/rechterhand/reis/item/weg",
    "schermen": [
-    "public/apps/reisboek-beheer.js"
+    "public/apps/reisboek-bewerkingen.js"
    ],
    "aantal": 1
   },
   {
    "pad": "/api/member/rechterhand/reis/weg",
    "schermen": [
-    "public/apps/reisboek-beheer.js"
+    "public/apps/reisboek-bewerkingen.js"
    ],
    "aantal": 1
   },
@@ -28141,7 +28142,7 @@
    "voorvoegsels": []
   },
   {
-   "bestand": "public/apps/reisboek-beheer.js",
+   "bestand": "public/apps/reisboek-bewerkingen.js",
    "exact": [
     "/api/member/rechterhand/reis/item",
     "/api/member/rechterhand/reis/item/weg",

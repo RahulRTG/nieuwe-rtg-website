@@ -11,7 +11,7 @@ const lees=p=>fs.readFileSync(path.join(root,p),'utf8');
 const html=lees('public/apps/reisboek.html');
 const app=lees('public/apps/reisboek.js');
 const momenten=lees('public/apps/reisboek-momenten.js');
-const beheer=lees('public/apps/reisboek-beheer.js');
+const beheer=lees('public/apps/reisboek-beheer.js')+lees('public/apps/reisboek-bewerkingen.js');
 
 test('het Reisboek heeft de drie goedgekeurde, herkenbare TravelOS-momenten',()=>{
   for(const naam of ['vandaag','documenten','wijzigingen'])assert.match(html,new RegExp('data-rb-tabknop="'+naam+'"'));

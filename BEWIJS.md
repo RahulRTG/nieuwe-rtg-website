@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4146 bestanden en 28365 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4148 bestanden en 28369 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,10 +12,10 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 4146 |
-| losse beweringen (`test(...)`) | 28365 |
-| bestanden zonder kop (dus zonder opgeschreven bewering) | 946 |
-| **gezakt** op een mutatie (bewezen gevoelig) | 3783 |
+| toetsbestanden | 4148 |
+| losse beweringen (`test(...)`) | 28369 |
+| bestanden zonder kop (dus zonder opgeschreven bewering) | 947 |
+| **gezakt** op een mutatie (bewezen gevoelig) | 3785 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 231 |
 | alleen in de kop *genoemd*, nog niet gemeten | 5 |
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3540 bestanden, 27181 beweringen.
+3540 bestanden, 27182 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -1820,7 +1820,7 @@ toets omvalt.
 | `menselijkeuitvoering.test.js` | 11 | gezakt op `===->!==#0` | DE MENSELIJKE UITVOERING ALS PROJECTIE (scripts/menselijkeuitvoering.js). MENSELIJKE_UITVOERING.json is afgeleid bewijs en geen documentatie. |
 | `menselijkverkeer.test.js` | 5 | gezakt op `liegpoort /api/` | HET MENSELIJKE VERKEER -- wat mensen hier met elkaar doen. WAAROM DIT ER NAAST test/menselijkebanen.test.js STAAT Die toets bewijst dat 157 mensen bij hun werk kunnen. |
 | `mensgrond.test.js` | 10 | gezakt op `===->!==#0` | DE MENSGRONDEN (scripts/lib/mensgrond.js) en hun meter (scripts/mensgrond.js). De lijst beweert iets dat in twee richtingen kan breken, en elke richting is een andere schade: - een grond die STIL wegvalt, laat de... |
-| `mensmutatie.test.js` | 6 | gezakt op `!==->===#1` | DE TIEN MUTATIES DRIJVEN NIET AF VAN DE BRON (scripts/mensmutatie.js). WAAROM DIT BESTAAT. |
+| `mensmutatie.test.js` | 6 | gezakt op `expliciete bronmutatie` | DE TIEN MUTATIES DRIJVEN NIET AF VAN DE BRON (scripts/mensmutatie.js). WAAROM DIT BESTAAT. |
 | `menstaal.test.js` | 13 | gezakt op `&&->||#0` | HET MENSENTAAL-CONTRACT -- klopt het corpus, en dekt de rail het? server/kern/stuur/menstaal.json zegt per menselijke zin wat er MAG gebeuren. |
 | `menukaart-factuur.test.js` | 1 | gezakt op `true->false#0` | Een menukaart mag de facturen van een zaak niet stilleggen. Een gerecht zonder foto kreeg `foto: undefined` (en zo ook prepMin, uitverkocht en kennis). |
 | `merge3.property.test.js` | 5 | gezakt op `===->!==#0` | Eigenschap-gedreven (property-based) tests voor merge3, de 3-weg-samenvoeging die het hart is van de multi-writer-opslag. In plaats van een handvol vaste gevallen genereren we duizenden willekeurige situaties en... |
@@ -3485,7 +3485,7 @@ toets omvalt.
 | `widget-orchestration.test.js` | 4 | gezakt op `browser-export-weg#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `widget-people-actualiseren.test.js` | 4 | gezakt op `browser-export-weg#0` | Een bevestigde bronwijziging gaat niet verloren achter een lopende inboxlezing. |
 | `widget-reisaanvraag.test.js` | 3 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `widget-reisconcept.test.js` | 4 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `widget-reisconcept.test.js` | 5 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `widget-table-werkstuk.test.js` | 8 | gezakt op `browser-export-weg#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `widget-training-werkstuk.test.js` | 8 | gezakt op `browser-export-weg#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `winkel-voorzijde.test.js` | 3 | geen module gevonden | **geen kop** -- deze toets zegt nergens wat hij bewijst |
@@ -3580,7 +3580,7 @@ toets omvalt.
 
 ## Schermtoetsen (`npm run e2e`, met een browser)
 
-606 bestanden, 1184 beweringen.
+608 bestanden, 1187 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3804,7 +3804,7 @@ toets omvalt.
 | `leerhuis-scherm.e2e.js` | 1 | gezakt op `liegpoort /api/` | MIJN LEERHUIS IN EEN ECHTE BROWSER (ACADEMY.md, fase B-UI). test/leerhuis-routes.test.js bewijst de deur, niet het scherm. |
 | `leerhuis-trainer.e2e.js` | 1 | gezakt op `liegpoort /api/` | LEERHUIS: DE TRAINER AAN HET WERK, IN EEN ECHTE BROWSER (ACADEMY.md, fase B-UI). test/leerhuis-grenzen.test.js toets 23 bewijst dat de trainercockpit de vaardigheden van het leerpad noemt en alleen OF er een... |
 | `leerhuis-werk.e2e.js` | 1 | gezakt op `liegpoort /api/` | LEERHUIS: AAN HET WERK, IN EEN ECHTE BROWSER (ACADEMY.md, fase B-UI). test/leerhuis-routes.test.js toets 11 bewijst dat het werk over de deur komt; deze toets bewijst dat het scherm er iets mee DOET, met de weigering... |
-| `leerpaspoort-scherm.e2e.js` | 7 | gezakt op `liegpoort /api/` | HET LEERPASPOORT IN EEN ECHTE BROWSER: de leerlijn van een leerlingprofiel. test/rtfleerlingtoegang.test.js bewijst dat /api/rtf/leerling/* de ladder op leeftijd snijdt. |
+| `leerpaspoort-scherm.e2e.js` | 8 | gezakt op `liegpoort /api/` | HET LEERPASPOORT IN EEN ECHTE BROWSER: de leerlijn van een leerlingprofiel. test/rtfleerlingtoegang.test.js bewijst dat /api/rtf/leerling/* de ladder op leeftijd snijdt. |
 | `leesbaar-ledenapp.e2e.js` | 1 | gezakt op `liegpoort /api/` | LEESBARE TEKST IN DE LEDENAPP, op elk tabblad. De kaart "Ergens heen?" had een vaste donkere achtergrond terwijl de tekst met het lichte thema meekleurde: titel en knoppen stonden er wel, maar niemand kon ze zien. |
 | `lesdeellink.e2e.js` | 1 | gezakt op `liegpoort /api/` | DE DEELLINK VAN DE LESCODE IN EEN ECHTE BROWSER (besluit B20, RELEASEKANDIDAAT.md). test/lesdeel.test.js legt de stukken los vast; hier de WEG, van bord tot schrift: 1. |
 | `lesstroom.e2e.js` | 1 | gezakt op `liegpoort /api/` | DE LESSLEUTEL VERLAAT DE URL, IN EEN ECHTE BROWSER (besluit B25, RELEASEKANDIDAAT.md). test/foundation-lesstroom.test.js beproeft de server; hier de WEG, met de schermen zelf: 1. |
@@ -4151,6 +4151,8 @@ toets omvalt.
 | `widget-regie-gesprek.e2e.js` | 1 | gezakt op `liegpoort /api/` | De gekozen zaak houdt gesprek, bevestiging en vervolgtekst bij dezelfde ledenbron. |
 | `widget-regie-hulpzaak.e2e.js` | 1 | gezakt op `liegpoort /api/` | Regie draagt de gekozen bronzaak over aan bestaande hulp, nooit een toevallige eerste zaak. |
 | `widget-reisaanvraag.e2e.js` | 1 | gezakt op `liegpoort /api/` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `widget-reisboek-antwoordverlies.e2e.js` | 1 | gezakt op `liegpoort /api/` | Een verloren schrijfantwoord herstelt uitsluitend via dezelfde eigen bron. Echte opslag, uitgestelde opslag en een ontbrekende bron geven geen tweede schrijfverzoek; vervolgwerk blijft staan en een lege bron is geen... |
+| `widget-reisboek-bewerkingen.e2e.js` | 1 | gezakt op `liegpoort /api/` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `widget-reisboek-invoer.e2e.js` | 1 | gezakt op `liegpoort /api/` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `widget-reisconcept.e2e.js` | 1 | gezakt op `liegpoort /api/` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `widget-reiswijzer.e2e.js` | 1 | gezakt op `liegpoort /api/` | Een laat bronantwoord mag het inmiddels gekozen aanbod niet overschrijven. |

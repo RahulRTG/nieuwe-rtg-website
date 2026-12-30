@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-30T00:10:21.129Z",
-    "commit": "32b4dca32",
+    "op": "2026-12-30T05:39:55.056Z",
+    "commit": "03ccea522",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -2239,6 +2239,36 @@
       "staat": "gezakt",
       "operator": "liegpoort /api/",
       "gezakt": 8,
+      "scherp": "gezakt"
+    },
+    "bankingos-bestand.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/bankingos/bankbestand.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
+    "bankingos-http.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 8,
+      "scherp": "gezakt"
+    },
+    "bankingos.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/bankingos/rekenen.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 10,
+      "geprobeerd": 1
+    },
+    "bankingosscherm.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
       "scherp": "gezakt"
     },
     "bankkamer.e2e.js": {
@@ -4872,6 +4902,22 @@
       "gezakt": 3,
       "scherp": "gezakt"
     },
+    "comm-leesgrens.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/comm/index.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
+    "comm-levenscontext.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/comm/index.js",
+      "operator": "true->false#0",
+      "gezakt": 1,
+      "geprobeerd": 2
+    },
     "comm-stand-routes.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -5120,6 +5166,14 @@
       "module": "server/kern/identiteit/commercieel.js",
       "operator": "!==->===#0",
       "gezakt": 2,
+      "geprobeerd": 1
+    },
+    "commissiefactuur.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/commercie/commissiefactuur.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 8,
       "geprobeerd": 1
     },
     "communication-call-intent.test.js": {
@@ -6717,6 +6771,13 @@
       "gezakt": 6,
       "geprobeerd": 1
     },
+    "ecosysteem-verbinding.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 3,
+      "scherp": "gezakt"
+    },
     "edge-action-binding.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -6917,6 +6978,22 @@
       "operator": "liegpoort /api/",
       "gezakt": 1,
       "scherp": "overleefd"
+    },
+    "eigen-instelling.e2e.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/apps/werk/instelling.js",
+      "operator": "browser-export-weg#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
+    "eigen-instelling.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/config/eigen-instelling.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
     },
     "eigen-website.test.js": {
       "soort": "server",
@@ -8930,6 +9007,20 @@
       "gezakt": 9,
       "geprobeerd": 1
     },
+    "geldmodel.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 5,
+      "scherp": "gezakt"
+    },
+    "geldmodelscherm.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
     "geldpot-idem.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -9600,6 +9691,20 @@
       "operator": "liegpoort /api/",
       "gezakt": 1
     },
+    "gratis-ondernemer.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 2,
+      "scherp": "gezakt"
+    },
+    "gratis-ondernemer.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 6,
+      "scherp": "gezakt"
+    },
     "grens-sweep.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -9730,6 +9835,14 @@
       "module": "server/opzet/handeling.js",
       "operator": "true->false#0",
       "gezakt": 1,
+      "geprobeerd": 1
+    },
+    "handelingcontract.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "scripts/lib/handelingcontract.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 2,
       "geprobeerd": 1
     },
     "handelingselectie.test.js": {
@@ -10145,6 +10258,14 @@
       "operator": "liegpoort /api/",
       "gezakt": 5,
       "scherp": "gezakt"
+    },
+    "hoofdboek.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/bank/hoofdboek.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 4,
+      "geprobeerd": 1
     },
     "hoofdzekering-weerbaar.test.js": {
       "soort": "puur",
@@ -11485,6 +11606,13 @@
       "gezakt": 1,
       "scherp": "gezakt"
     },
+    "kantoor-geld.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 7,
+      "scherp": "gezakt"
+    },
     "kantoor-koppel-passkey.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -11657,6 +11785,13 @@
       "staat": "gezakt",
       "operator": "liegpoort /api/",
       "gezakt": 10,
+      "scherp": "gezakt"
+    },
+    "kantoorrahul.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
       "scherp": "gezakt"
     },
     "kantoorregisters.e2e.js": {
@@ -12710,7 +12845,7 @@
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
-      "gezakt": 5,
+      "gezakt": 8,
       "scherp": "gezakt"
     },
     "leerstof.test.js": {
@@ -15202,12 +15337,19 @@
       "geprobeerd": 1
     },
     "mensmutatie.test.js": {
-      "soort": "puur",
+      "soort": "gericht",
       "staat": "gezakt",
       "module": "scripts/mensmutatie.js",
-      "operator": "!==->===#1",
-      "gezakt": 6,
-      "geprobeerd": 10
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-29/github-nieuwe-rtg-website-2/rahul-mutation-evidence-ci-ankers/mensmutatie.test.js.evidence.json",
+        "sha256": "0cccebcd30b75e9c5440a5e6b3a40f27e2fbbf14d89d17ba04fc639f70cb5251",
+        "commit": "e8d52214a942a4a016ccf77a9820f1b5ff851b9e",
+        "sourceSha256": "98e167fdd4cd1894dca3d6320681a80b7586b8b7c5a25d3d9465c276a093d85d",
+        "testSha256": "b147d89307d48bb77c09a98f06a83806da727e902270dfae8f08c589098baba8"
+      }
     },
     "menstaal.test.js": {
       "soort": "puur",
@@ -15511,6 +15653,14 @@
       "operator": "liegpoort /api/",
       "gezakt": 5,
       "scherp": "gezakt"
+    },
+    "modebezorg-betaling.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/modebezorg.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 4,
+      "geprobeerd": 1
     },
     "modebezorg.test.js": {
       "soort": "server",
@@ -16914,6 +17064,14 @@
       "gezakt": 1,
       "geprobeerd": 2
     },
+    "onderneming-antwoord.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/onderneming/antwoord.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 2,
+      "geprobeerd": 1
+    },
     "onderneming-belasting.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -17080,6 +17238,14 @@
       "reden": "de asserties deden hun werk, maar het proces sloot niet af: deze toets LEKT een handle. Uitslag gemeten met --test-force-exit; het lek is een eigen gebrek en hoort gerepareerd.",
       "operator": "liegpoort /api/",
       "scherp": "gezakt"
+    },
+    "onderneming-stand-nu.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/onderneming/omzetmaand.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 6,
+      "geprobeerd": 1
     },
     "onderneming-toegang.test.js": {
       "soort": "puur",
@@ -19601,12 +19767,35 @@
       "gezakt": 2,
       "geprobeerd": 3
     },
+    "rahul-brengen.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "rahul-brengen.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/shared/rahul-tab/brengen.js",
+      "operator": "route-doel-weg#0",
+      "gezakt": 1,
+      "geprobeerd": 3
+    },
     "rahul-capability-manifest.test.js": {
       "soort": "puur",
       "staat": "gezakt",
       "module": "public/shared/interface/workspace-assistant-manifest.js",
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 2,
+      "geprobeerd": 1
+    },
+    "rahul-een-ingang.e2e.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/shared/rahul-tab/approval.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
       "geprobeerd": 1
     },
     "rahul-eerlijk.test.js": {
@@ -20109,6 +20298,20 @@
       "gezakt": 7,
       "scherp": "gezakt"
     },
+    "reisannulering.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 2,
+      "scherp": "gezakt"
+    },
+    "reisannulering.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
     "reisbalie.e2e.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -20309,6 +20512,20 @@
       "staat": "gezakt",
       "operator": "liegpoort /api/",
       "gezakt": 6,
+      "scherp": "gezakt"
+    },
+    "reiscommissie.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 2,
+      "scherp": "gezakt"
+    },
+    "reiscommissie.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
       "scherp": "gezakt"
     },
     "reisgezelschap-instemming.e2e.js": {
@@ -23036,6 +23253,20 @@
       "staat": "gezakt",
       "operator": "liegpoort /api/",
       "gezakt": 3,
+      "scherp": "gezakt"
+    },
+    "schooloefenbedrijf.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "schooloefenbedrijf.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
       "scherp": "gezakt"
     },
     "schoolofficieel.test.js": {
@@ -29869,6 +30100,14 @@
       "gezakt": 9,
       "geprobeerd": 1
     },
+    "widget-afbouw.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "scripts/widget-afbouw.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 5,
+      "geprobeerd": 1
+    },
     "widget-agenda-antwoorden.e2e.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -29962,6 +30201,13 @@
       "gezakt": 1,
       "geprobeerd": 2
     },
+    "widget-foodcourt-hervatten.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
     "widget-gesprek-context.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -29971,6 +30217,13 @@
       "geprobeerd": 1
     },
     "widget-gesprek-hervatten.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "widget-handelingen.e2e.js": {
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
@@ -30094,6 +30347,27 @@
       "gezakt": 2,
       "geprobeerd": 1
     },
+    "widget-reisboek-antwoordverlies.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "widget-reisboek-bewerkingen.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "widget-reisboek-invoer.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
     "widget-reisconcept.e2e.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -30123,6 +30397,21 @@
       "gezakt": 1,
       "scherp": "gezakt"
     },
+    "widget-table-hervatten.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "widget-table-werkstuk.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/apps/table-werkstuk.js",
+      "operator": "browser-export-weg#0",
+      "gezakt": 8,
+      "geprobeerd": 1
+    },
     "widget-training-hervatten.e2e.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -30143,6 +30432,13 @@
       "staat": "gezakt",
       "operator": "liegpoort /api/",
       "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "widgets-nodig.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 3,
       "scherp": "gezakt"
     },
     "winkel-scherm.e2e.js": {
@@ -30982,281 +31278,6 @@
       "operator": "===->!==#0",
       "gezakt": 1,
       "geprobeerd": 1
-    },
-    "commissiefactuur.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "server/kern/commercie/commissiefactuur.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 8,
-      "geprobeerd": 1
-    },
-    "gratis-ondernemer.e2e.js": {
-      "soort": "server",
-      "staat": "gezakt",
-      "operator": "liegpoort /api/",
-      "gezakt": 2,
-      "scherp": "gezakt"
-    },
-    "gratis-ondernemer.test.js": {
-      "soort": "server",
-      "staat": "gezakt",
-      "operator": "liegpoort /api/",
-      "gezakt": 6,
-      "scherp": "gezakt"
-    },
-    "modebezorg-betaling.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "server/kern/modebezorg.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 4,
-      "geprobeerd": 1
-    },
-    "bankingos-http.test.js": {
-      "soort": "server",
-      "staat": "gezakt",
-      "operator": "liegpoort /api/",
-      "gezakt": 8,
-      "scherp": "gezakt"
-    },
-    "bankingos.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "server/kern/bankingos/rekenen.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 10,
-      "geprobeerd": 1
-    },
-    "bankingosscherm.e2e.js": {
-      "soort": "server",
-      "staat": "gezakt",
-      "operator": "liegpoort /api/",
-      "gezakt": 1,
-      "scherp": "gezakt"
-    },
-    "geldmodel.test.js": {
-      "soort": "server",
-      "staat": "gezakt",
-      "operator": "liegpoort /api/",
-      "gezakt": 5,
-      "scherp": "gezakt"
-    },
-    "geldmodelscherm.e2e.js": {
-      "soort": "server",
-      "staat": "gezakt",
-      "operator": "liegpoort /api/",
-      "gezakt": 1,
-      "scherp": "gezakt"
-    },
-    "reiscommissie.e2e.js": {
-      "soort": "server",
-      "staat": "gezakt",
-      "operator": "liegpoort /api/",
-      "gezakt": 2,
-      "scherp": "gezakt"
-    },
-    "reiscommissie.test.js": {
-      "soort": "server",
-      "staat": "gezakt",
-      "operator": "liegpoort /api/",
-      "gezakt": 1,
-      "scherp": "gezakt"
-    },
-    "ecosysteem-verbinding.e2e.js": {
-      "soort": "server",
-      "staat": "gezakt",
-      "operator": "liegpoort /api/",
-      "gezakt": 3,
-      "scherp": "gezakt"
-    },
-    "handelingcontract.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "scripts/lib/handelingcontract.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 2,
-      "geprobeerd": 1
-    },
-    "kantoor-geld.e2e.js": {
-      "soort": "server",
-      "staat": "gezakt",
-      "operator": "liegpoort /api/",
-      "gezakt": 7,
-      "scherp": "gezakt"
-    },
-    "kantoorrahul.test.js": {
-      "soort": "server",
-      "staat": "gezakt",
-      "operator": "liegpoort /api/",
-      "gezakt": 1,
-      "scherp": "gezakt"
-    },
-    "onderneming-stand-nu.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "server/kern/onderneming/omzetmaand.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 6,
-      "geprobeerd": 1
-    },
-    "rahul-brengen.e2e.js": {
-      "soort": "server",
-      "staat": "gezakt",
-      "operator": "liegpoort /api/",
-      "gezakt": 1,
-      "scherp": "gezakt"
-    },
-    "rahul-brengen.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "public/shared/rahul-tab/brengen.js",
-      "operator": "route-doel-weg#0",
-      "gezakt": 1,
-      "geprobeerd": 3
-    },
-    "rahul-een-ingang.e2e.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "public/shared/rahul-tab/approval.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 1,
-      "geprobeerd": 1
-    },
-    "widget-handelingen.e2e.js": {
-      "soort": "server",
-      "staat": "gezakt",
-      "operator": "liegpoort /api/",
-      "gezakt": 1,
-      "scherp": "gezakt"
-    },
-    "widgets-nodig.e2e.js": {
-      "soort": "server",
-      "staat": "gezakt",
-      "operator": "liegpoort /api/",
-      "gezakt": 3,
-      "scherp": "gezakt"
-    },
-    "reisannulering.e2e.js": {
-      "soort": "server",
-      "staat": "gezakt",
-      "operator": "liegpoort /api/",
-      "gezakt": 2,
-      "scherp": "gezakt"
-    },
-    "reisannulering.test.js": {
-      "soort": "server",
-      "staat": "gezakt",
-      "operator": "liegpoort /api/",
-      "gezakt": 1,
-      "scherp": "gezakt"
-    },
-    "bankingos-bestand.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "server/kern/bankingos/bankbestand.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 1,
-      "geprobeerd": 1
-    },
-    "eigen-instelling.e2e.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "public/apps/werk/instelling.js",
-      "operator": "browser-export-weg#0",
-      "gezakt": 1,
-      "geprobeerd": 1
-    },
-    "eigen-instelling.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "server/config/eigen-instelling.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 1,
-      "geprobeerd": 1
-    },
-    "hoofdboek.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "server/kern/bank/hoofdboek.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 4,
-      "geprobeerd": 1
-    },
-    "onderneming-antwoord.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "server/kern/onderneming/antwoord.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 2,
-      "geprobeerd": 1
-    },
-    "comm-leesgrens.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "server/kern/comm/index.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 1,
-      "geprobeerd": 1
-    },
-    "comm-levenscontext.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "server/kern/comm/index.js",
-      "operator": "true->false#0",
-      "gezakt": 1,
-      "geprobeerd": 2
-    },
-    "widget-afbouw.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "scripts/widget-afbouw.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 5,
-      "geprobeerd": 1
-    },
-    "widget-table-werkstuk.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "public/apps/table-werkstuk.js",
-      "operator": "browser-export-weg#0",
-      "gezakt": 8,
-      "geprobeerd": 1
-    },
-    "widget-foodcourt-hervatten.e2e.js": {
-      "soort": "server",
-      "staat": "gezakt",
-      "operator": "liegpoort /api/",
-      "gezakt": 1,
-      "scherp": "gezakt"
-    },
-    "widget-reisboek-invoer.e2e.js": {
-      "soort": "server",
-      "staat": "gezakt",
-      "operator": "liegpoort /api/",
-      "gezakt": 1,
-      "scherp": "gezakt"
-    },
-    "widget-table-hervatten.e2e.js": {
-      "soort": "server",
-      "staat": "gezakt",
-      "operator": "liegpoort /api/",
-      "gezakt": 1,
-      "scherp": "gezakt"
-    },
-    "schooloefenbedrijf.e2e.js": {
-      "soort": "server",
-      "staat": "gezakt",
-      "operator": "liegpoort /api/",
-      "gezakt": 1,
-      "scherp": "gezakt"
-    },
-    "schooloefenbedrijf.test.js": {
-      "soort": "server",
-      "staat": "gezakt",
-      "operator": "liegpoort /api/",
-      "gezakt": 1,
-      "scherp": "gezakt"
     }
   }
 }

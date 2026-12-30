@@ -3,12 +3,12 @@
   "uitleg": "Feiten per scherm (paden, domeinen, rol, wereld, inkomende links, alias) en de paren schermen die dezelfde API-paden raken. Het oordeel over die paren staat in SCHERMEIGENAAR.json; dit register stelt niets vast behalve wat er gemeten is.",
   "stempel": {
     "op": "2026-12-30",
-    "commit": "baed2ee9d"
+    "commit": "82d96f60e"
   },
   "bronnen": {
     "schermroutes": {
       "op": "2026-12-30",
-      "commit": "baed2ee9d",
+      "commit": "82d96f60e",
       "invoer": {
         "meting": "invoerspoor",
         "versie": 1,
@@ -1013,6 +1013,7 @@
           "public/apps/redactiekantoor.html",
           "public/apps/reisboek-aanvragen.js",
           "public/apps/reisboek-beheer.js",
+          "public/apps/reisboek-bewerkingen.js",
           "public/apps/reisboek-context.js",
           "public/apps/reisboek-documenten.js",
           "public/apps/reisboek-momenten.js",

@@ -70,13 +70,34 @@ test('reis en ontvangst overleven SIGKILL; een verloren write bevestigt niets', 
   r = run(actie + '(async()=>{const r=await bewaar("a",{concept:{id:"' + ID + '",versie:2}});assert.equal(r.herhaald,true);assert.equal(r.reis.id,"reis-een");assert.equal(d.db.data.lifestyle.a.reizen.length,1);process.exit(0)})()');
   assert.equal(r.status, 0, r.stderr);
   const schrijf = "const schrijf=require('./server/kern/rechterhand/reisboek-schrijf')({rid:()=> 'item-een',nu:()=>" + JSON.stringify(OP) + ",schoon:(v,n)=>String(v||'').slice(0,n),isDatum:()=>false},d.bewerkCollectie);";
-  const item = 'await schrijf("reisItem","a",{reisId:"reis-een",lijst:"programma",tekst:"Wandeling"})';
+  const nieuw = 'await schrijf("reisZet","b",{naam:"Eigen reis",aanmaakVerzoek:"rb-abcdef0123456789abcdef0123456789"})';
+  r = run(schrijf + '(async()=>{const r=' + nieuw + ';assert.equal(r.status,200);process.kill(process.pid,"SIGKILL")})()');
+  assert.equal(r.signal, 'SIGKILL', r.stderr);
+  r = run('(async()=>{assert.equal(d.db.data.lifestyle.b.reizen.length,1);assert.equal(d.db.data.lifestyle.b.reizen[0].aanmaakVerzoek,"rb-abcdef0123456789abcdef0123456789");process.exit(0)})()');
+  assert.equal(r.status, 0, r.stderr);
+  const item = 'await schrijf("reisItem","a",{reisId:"reis-een",lijst:"programma",tekst:"Wandeling",aanmaakVerzoek:"rb-0123456789abcdef0123456789abcdef"})';
   r = run(schrijf + '(async()=>{const r=' + item + ';assert.equal(r.status,503);assert.equal(d.db.data.lifestyle.a.reizen[0].programma.length,0);process.exit(0)})()', 'schrijf-verloren');
   assert.equal(r.status, 0, r.stderr);
   r = run(schrijf + '(async()=>{const r=' + item + ';assert.equal(r.status,200);process.kill(process.pid,"SIGKILL")})()');
   assert.equal(r.signal, 'SIGKILL', r.stderr);
-  r = run(schrijf + '(async()=>{assert.equal(d.db.data.lifestyle.a.reizen[0].programma[0].tekst,"Wandeling");const r=await schrijf("reisWeg","a",{id:"reis-een"});assert.equal(r.status,200);process.kill(process.pid,"SIGKILL")})()');
+  r = run(schrijf + '(async()=>{assert.equal(d.db.data.lifestyle.a.reizen[0].programma[0].tekst,"Wandeling");assert.equal(d.db.data.lifestyle.a.reizen[0].programma[0].aanmaakVerzoek,"rb-0123456789abcdef0123456789abcdef");const r=await schrijf("reisWeg","a",{id:"reis-een"});assert.equal(r.status,200);process.kill(process.pid,"SIGKILL")})()');
   assert.equal(r.signal, 'SIGKILL', r.stderr);
   r = run(actie + '(async()=>{const r=await bewaar("a",{concept:{id:"' + ID + '",versie:2}});assert.equal(r.status,410);assert.equal(d.db.data.lifestyle.a.reizen.length,0);process.exit(0)})()');
   assert.equal(r.status, 0, r.stderr);
+});
+
+
+test('Reisboek-verzoekverwijzingen zijn begrensd en blijven bij het eigen bronrecord',()=>{
+  const leden={};let serial=0;
+  const boek=require('../server/kern/rechterhand/reisboek')({save:()=>{},rid:()=>String(++serial),nu:()=>OP,schoon:(v,n)=>String(v||'').slice(0,n),isDatum:()=>false,L:k=>leden[k]||(leden[k]={reizen:[]})});
+  for(const aanmaakVerzoek of [null,12,'rb-kort','x'.repeat(1000),{}])assert.equal(boek.reisZet('a',{naam:'Fout',aanmaakVerzoek}).status,400);
+  assert.deepEqual(leden,{});
+  const v='rb-0123456789abcdef0123456789abcdef';
+  const a=boek.reisZet('a',{naam:'Eigen',aanmaakVerzoek:v}).reis,b=boek.reisZet('b',{naam:'Ander',aanmaakVerzoek:v}).reis;
+  assert.notEqual(a.id,b.id);assert.equal(boek.reizen('a').reizen.length,1);assert.equal(boek.reizen('a').reizen[0].id,a.id);
+  assert.equal(boek.reisItem('a',{reisId:b.id,lijst:'programma',tekst:'Niet van mij',aanmaakVerzoek:v}).status,404);
+  assert.equal(boek.reisItem('a',{reisId:a.id,lijst:'programma',tekst:'Fout',aanmaakVerzoek:'ongeldig'}).status,400);assert.equal(a.programma.length,0);
+  assert.equal(boek.reisItem('a',{reisId:a.id,lijst:'programma',tekst:'Eigen item',aanmaakVerzoek:v}).item.aanmaakVerzoek,v);
+  boek.reisZet('a',{id:a.id,naam:'Gewijzigd',aanmaakVerzoek:'rb-abcdef0123456789abcdef0123456789'});assert.equal(a.aanmaakVerzoek,v);
+  const oud=boek.reisZet('a',{naam:'Zonder verwijzing'}).reis;assert.equal(Object.hasOwn(oud,'aanmaakVerzoek'),false);
 });

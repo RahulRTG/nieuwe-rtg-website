@@ -398,7 +398,7 @@ test('elke voorziening overleeft het contract waarmee de crashproef haar aanroep
   const naamVan = t => 'CN-' + t;
   let teller = 0;
   const eigenPost = (pad, lijf, t) => {
-    if (pad === '/api/service/open') return { ok: true, zaak: { id: 'sz' + ++teller } };
+    if (pad === '/api/service/open') return { ok: true, zaak: { id: 'service-' + ++teller } };
     if (pad === '/api/suppliers') return { suppliers: [{ code: 'ZAAK-1' }] };
     if (pad === '/api/locatie/mijn') return { actief: [] };
     if (pad === '/api/locatie/deel') return { ok: true, deel: { id: 'l' + ++teller, supplierCode: lijf.supplierCode, status: 'actief' } };

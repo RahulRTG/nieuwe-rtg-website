@@ -37,7 +37,7 @@
   function perform(fn) {
     if (busy || !valid()) return;
     busy = true; root.setAttribute('aria-busy', 'true'); status.textContent = 'Bezig…';
-    Promise.resolve().then(fn).then(function () { if (valid()) return load(); }).catch(function (e) {
+    Promise.resolve().then(fn).then(function () { if (valid() && fn !== load) return load(); }).catch(function (e) {
       if (valid()) status.textContent = e.message + ' Gebruik Ververs status of probeer dezelfde handeling opnieuw.';
     }).finally(function () { busy = false; root.removeAttribute('aria-busy'); });
   }

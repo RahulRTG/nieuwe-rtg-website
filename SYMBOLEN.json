@@ -3,8 +3,8 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-30",
-  "commit": "d03e95102",
-  "seconden": 9.5,
+  "commit": "8656610f2",
+  "seconden": 23.3,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -781,6 +781,7 @@
     "public/apps/redactie/publicatie.js",
     "public/apps/reisboek-aanvragen.js",
     "public/apps/reisboek-beheer.js",
+    "public/apps/reisboek-bewerkingen.js",
     "public/apps/reisboek-context.js",
     "public/apps/reisboek-documenten.js",
     "public/apps/reisboek-momenten.js",
@@ -9162,17 +9163,17 @@
  },
  "grens": "Dit register kent GEEN symbool-naar-symboolaanroepen: een naam in aanroeppositie is geen verwijzing. De kanten hier zijn require-kanten, en die wijzen naar een bestand dat bestaat.",
  "gemeten": {
-  "bestandenGezien": 7489,
-  "gelezen": 7125,
+  "bestandenGezien": 7490,
+  "gelezen": 7126,
   "nietGelezen": 364,
   "waarvanBundeldeel": 364,
   "waarvanParsefout": 0,
-  "symbolen": 34916,
+  "symbolen": 34929,
   "bestandenMetUitvoer": 5919,
   "uitvoerMetNamen": 2683,
   "uitvoerOnvolledig": 13,
   "uitvoerZonderNamen": 3223,
-  "zonderUitvoer": 1206,
+  "zonderUitvoer": 1207,
   "requireKanten": 11524
  },
  "nietGelezen": [
@@ -10324,7 +10325,7 @@
   {
    "bestand": "public/apps/rtgschool/leer/leer-04.js",
    "reden": "bundeldeel: begint middenin een programma en is pas samengevoegd te lezen (scripts/bundel.js)",
-   "melding": "parsefout regel 74: onverwacht token bij \"}\""
+   "melding": "parsefout regel 97: onverwacht token bij \"}\""
   },
   {
    "bestand": "public/apps/schoolpartner/app/app-01.js",
@@ -161452,39 +161453,45 @@
      "geexporteerd": "onbekend"
     },
     {
-     "naam": "reisVan",
-     "soort": "functie",
+     "naam": "verzoek",
+     "soort": "pijl",
      "lijn": 10,
      "geexporteerd": "onbekend"
     },
     {
-     "naam": "reisZet",
+     "naam": "reisVan",
      "soort": "functie",
      "lijn": 12,
      "geexporteerd": "onbekend"
     },
     {
+     "naam": "reisZet",
+     "soort": "functie",
+     "lijn": 14,
+     "geexporteerd": "onbekend"
+    },
+    {
      "naam": "reisWeg",
      "soort": "functie",
-     "lijn": 24,
+     "lijn": 28,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "reisItem",
      "soort": "functie",
-     "lijn": 26,
+     "lijn": 30,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "reisItemWeg",
      "soort": "functie",
-     "lijn": 41,
+     "lijn": 47,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "reizen",
      "soort": "functie",
-     "lijn": 48,
+     "lijn": 54,
      "geexporteerd": "onbekend"
     }
    ],
@@ -307335,6 +307342,93 @@
      "geexporteerd": "onbekend"
     },
     {
+     "naam": "veld",
+     "soort": "pijl",
+     "lijn": 10,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "groep",
+     "soort": "pijl",
+     "lijn": 11,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "opslaan",
+     "soort": "pijl",
+     "lijn": 12,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "lijst",
+     "soort": "functie",
+     "lijn": 13,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "blok",
+     "soort": "functie",
+     "lijn": 14,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "nieuw",
+     "soort": "functie",
+     "lijn": 15,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "voorbereiding",
+     "soort": "functie",
+     "lijn": 20,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "bestaand",
+     "soort": "functie",
+     "lijn": 25,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "open",
+     "soort": "functie",
+     "lijn": 38,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "bind",
+     "soort": "functie",
+     "lijn": 39,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": null,
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": []
+  },
+  {
+   "bestand": "public/apps/reisboek-bewerkingen.js",
+   "symbolen": [
+    {
+     "naam": "maak",
+     "soort": "functie",
+     "lijn": 5,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "formulieren",
+     "soort": "pijl",
+     "lijn": 7,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "sleutel",
+     "soort": "pijl",
+     "lijn": 8,
+     "geexporteerd": "onbekend"
+    },
+    {
      "naam": "invoer",
      "soort": "functie",
      "lijn": 9,
@@ -307347,69 +307441,51 @@
      "geexporteerd": "onbekend"
     },
     {
-     "naam": "veld",
-     "soort": "pijl",
+     "naam": "voer",
+     "soort": "functie",
      "lijn": 11,
-     "geexporteerd": "onbekend"
-    },
-    {
-     "naam": "groep",
-     "soort": "pijl",
-     "lijn": 12,
-     "geexporteerd": "onbekend"
-    },
-    {
-     "naam": "opslaan",
-     "soort": "pijl",
-     "lijn": 13,
-     "geexporteerd": "onbekend"
-    },
-    {
-     "naam": "lijst",
-     "soort": "functie",
-     "lijn": 14,
-     "geexporteerd": "onbekend"
-    },
-    {
-     "naam": "blok",
-     "soort": "functie",
-     "lijn": 15,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "nieuw",
      "soort": "functie",
-     "lijn": 16,
+     "lijn": 27,
      "geexporteerd": "onbekend"
     },
     {
-     "naam": "voorbereiding",
+     "naam": "item",
      "soort": "functie",
-     "lijn": 21,
+     "lijn": 28,
      "geexporteerd": "onbekend"
     },
     {
-     "naam": "bestaand",
+     "naam": "reisWeg",
      "soort": "functie",
-     "lijn": 26,
+     "lijn": 29,
      "geexporteerd": "onbekend"
     },
     {
-     "naam": "open",
+     "naam": "itemWeg",
      "soort": "functie",
-     "lijn": 49,
+     "lijn": 30,
      "geexporteerd": "onbekend"
     },
     {
-     "naam": "bind",
+     "naam": "controleer",
      "soort": "functie",
-     "lijn": 50,
+     "lijn": 31,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "leesfout",
+     "soort": "functie",
+     "lijn": 48,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "ververs",
      "soort": "functie",
-     "lijn": 51,
+     "lijn": 56,
      "geexporteerd": "onbekend"
     }
    ],
@@ -311845,49 +311921,61 @@
     {
      "naam": "vraagToon",
      "soort": "functie",
-     "lijn": 194,
+     "lijn": 196,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "toonDag",
      "soort": "functie",
-     "lijn": 217,
+     "lijn": 219,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "toonHerhalingen",
      "soort": "functie",
-     "lijn": 250,
+     "lijn": 252,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "herhaalStart",
      "soort": "functie",
-     "lijn": 271,
+     "lijn": 273,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "oefenStart",
      "soort": "functie",
-     "lijn": 282,
+     "lijn": 284,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "oefenAntwoord",
      "soort": "functie",
-     "lijn": 293,
+     "lijn": 295,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "laadPaspoort",
      "soort": "functie",
-     "lijn": 322,
+     "lijn": 324,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "schilKlaar",
+     "soort": "functie",
+     "lijn": 349,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "staat",
+     "soort": "functie",
+     "lijn": 351,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "start",
      "soort": "functie",
-     "lijn": 346,
+     "lijn": 362,
      "geexporteerd": "onbekend"
     }
    ],
@@ -312058,25 +312146,25 @@
     {
      "naam": "vraag",
      "soort": "functie",
-     "lijn": 42,
+     "lijn": 47,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "klaar",
      "soort": "functie",
-     "lijn": 54,
+     "lijn": 59,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "start",
      "soort": "functie",
-     "lijn": 64,
+     "lijn": 69,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "antwoord",
      "soort": "functie",
-     "lijn": 67,
+     "lijn": 72,
      "geexporteerd": "onbekend"
     }
    ],

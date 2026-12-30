@@ -5,7 +5,7 @@
    staat tussendoor niet of een antwoord goed was, en er komt geen cijfer uit. */
 (function () {
   'use strict';
-  var kaart = null, stand = null;
+  var kaart = null, stand = null, getoond = null;
   var vakNaam = function (v) { return v.charAt(0).toUpperCase() + v.slice(1); };
 
   function maak() {
@@ -34,6 +34,11 @@
     kaart = kaart || maak();
     if (!kaart) return;
     kaart.hidden = !vakken.length && !document.getElementById('peilInhoud').firstChild;
+    /* Dezelfde vakken: laat de knoppen staan. Het dagplan ververst vaker, en een knop die
+       onder een tik wordt vervangen slikt die tik in. */
+    var lijst = JSON.stringify(vakken);
+    if (lijst === getoond) return;
+    getoond = lijst;
     document.getElementById('peilKeuze').innerHTML = vakken.map(function (v) {
       return '<button class="knop stil" type="button" data-peil="' + esc(v) + '">' + esc(vakNaam(v)) + '</button>';
     }).join('');

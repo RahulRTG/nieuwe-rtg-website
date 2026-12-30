@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-30T03:35:24.344Z",
-    "commit": "ece6871f6",
+    "op": "2026-12-30T05:43:04.797Z",
+    "commit": "1c52ecf96",
     "boomVuil": false,
-    "boomAnders": 3,
+    "boomAnders": 2,
     "instrument": "scripts/neigingvorm.js",
     "node": "v24.24.0",
     "invoer": {
@@ -12,7 +12,6 @@
       "boomVuil": false,
       "ongecommitteInvoer": [
         "HANDLERWACHT.json",
-        "MUTATIECONTRACT.json",
         "ROUTEBRON.json"
       ],
       "bestanden": [
@@ -1596,6 +1595,7 @@
         "public/apps/redactiekantoor.html",
         "public/apps/reisboek-aanvragen.js",
         "public/apps/reisboek-beheer.js",
+        "public/apps/reisboek-bewerkingen.js",
         "public/apps/reisboek-context.js",
         "public/apps/reisboek-documenten.js",
         "public/apps/reisboek-momenten.js",
@@ -11547,6 +11547,7 @@
         "test/lib/tls-doos.js",
         "test/lib/tls-kind.js",
         "test/lib/tls-overkant.js",
+        "test/lib/vaste-dag.js",
         "test/lib/vaste-poort.js",
         "test/lib/verzoekcommit-stil.js",
         "test/lib/verzoekdeur.js",
@@ -13856,6 +13857,8 @@
         "test/widget-regie-hulpzaak.e2e.js",
         "test/widget-reisaanvraag.e2e.js",
         "test/widget-reisaanvraag.test.js",
+        "test/widget-reisboek-antwoordverlies.e2e.js",
+        "test/widget-reisboek-bewerkingen.e2e.js",
         "test/widget-reisboek-invoer.e2e.js",
         "test/widget-reisconcept.e2e.js",
         "test/widget-reisconcept.test.js",
@@ -15934,7 +15937,7 @@
     "naam": [
       {
         "naam": "context",
-        "plekken": 2894,
+        "plekken": 2896,
         "domeinen": 451,
         "alsVeld": 348,
         "vrij": false,
@@ -16099,7 +16102,7 @@
       },
       {
         "naam": "adaptief",
-        "plekken": 337,
+        "plekken": 338,
         "domeinen": 61,
         "alsVeld": 1,
         "vrij": false,

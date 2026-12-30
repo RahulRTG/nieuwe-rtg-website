@@ -1,15 +1,15 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2026-12-30T08:29:14.389Z",
-    "commit": "d9fcb971281f8ea03b3891739247f0d46e26a0e8",
+    "op": "2026-12-30T13:44:53.273Z",
+    "commit": "151b556ec65c4dea55c140efb0ca1644f98089ec",
     "broncommit": null,
-    "routesToen": 5855
+    "routesToen": 5862
   },
   "herkomst": {
     "soort": "geimporteerde-waarnemingsunie",
     "broncommitStatus": "onbekend",
-    "aantalBestanden": 2,
+    "aantalBestanden": 3,
     "bestanden": [
       {
         "pad": "main-6a8b2f54a-historische-waarnemingen.txt",
@@ -20,6 +20,11 @@
         "pad": "pr831-integratie-routes.log",
         "bytes": 3232,
         "sha256": "e631e8dcf3b605f36968ffb75b2277c8cbbf92ae07514a6272b40bbb866c2e65"
+      },
+      {
+        "pad": "eap-node26-herstel-routes.log",
+        "bytes": 9189,
+        "sha256": "fafb3d146e2829f18b1820d18ae6ce39223233e45cd36d5269cb51880d210ad9"
       }
     ],
     "suiteStatus": null
@@ -2008,7 +2013,14 @@
     "POST /api/member/dm/send",
     "POST /api/member/doe",
     "POST /api/member/doe/bevestig",
+    "POST /api/member/doe/eap/confirm",
+    "POST /api/member/doe/eap/list",
+    "POST /api/member/doe/eap/prepare",
+    "POST /api/member/doe/eap/reconcile",
+    "POST /api/member/doe/eap/revoke",
+    "POST /api/member/doe/eap/status",
     "POST /api/member/doe/kaart",
+    "POST /api/member/doe/plan",
     "POST /api/member/dossier",
     "POST /api/member/find",
     "POST /api/member/huis/dossier",

@@ -2,6 +2,15 @@
 
 ## Gezamenlijke afbouw — 30 december 2026, in uitvoering
 
+De volledige bestaande EAP-suite op Node 26.15.1 slaagt nu voor 125/125, nul
+skips (`eap-node26-herstel.log`, bron `151b556ec`). De eerste ronde had 124/125:
+de Trust Anchor-browserproef probeerde de ingeklapte actiebalk rechtstreeks te
+bedienen. Hij opent nu de lippen via de bestaande helper; alle intrekkings-,
+onzekerheids- en heruitvoeringsasserties blijven behouden. De echte nieuwe
+routewaarnemingen zijn met de historisch geverifieerde invoer verenigd via de
+canonieke producent: 5862/5862 aanroepdekking, kwalificatie NIET_VASTGESTELD.
+Deze unie is uitdrukkelijk geen actuele volledige geslaagde CI-suite.
+
 Kandidaat `faa930f752` haalde op Node 26.15.1 alle negentien broncontroles.
 De registerstap faalde: 878/885 geslaagd, nul skips. DOORBELASTING, EDGEKAART,
 GROEPVORM, HANDELINGSKLASSE en sprongindex waren verouderd; daarnaast misten

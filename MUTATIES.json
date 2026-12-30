@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-30T07:28:49.441Z",
-    "commit": "401e0defc",
+    "op": "2026-12-30T07:34:45.293Z",
+    "commit": "7adf3a1e7",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -25603,11 +25603,19 @@
       "geprobeerd": 1
     },
     "taakbeeld-model.test.js": {
-      "soort": "server",
+      "soort": "gericht",
       "staat": "gezakt",
-      "operator": "liegpoort /api/",
-      "gezakt": 6,
-      "scherp": "gezakt"
+      "module": "server/kern/stuur/lus.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-29/github-nieuwe-rtg-website-2/rahul-mutation-evidence-compactplan-http/taakbeeld-model.test.js.evidence.json",
+        "sha256": "29f46059b19fed58338cc04c63e84dbd986c7b80d31aa8a2f3205a08f4403f22",
+        "commit": "7adf3a1e720feabe9ab7785abbe0374508b9424d",
+        "sourceSha256": "4be1262752498aa96db1de4338e7975db7e5cae7cfd0e05732c087010db5b737",
+        "testSha256": "1db087e07757b4d0460793410cc47d42fa259bd2e63e3181dd95a48ffa422d2e"
+      }
     },
     "taakbeeld.e2e.js": {
       "soort": "server",

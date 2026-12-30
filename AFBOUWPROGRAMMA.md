@@ -70,6 +70,12 @@ is vervangen. Met de gewone antwoordgrenstests eerst 11/12, daarna 12/12 groen,
 nul skips (compactplan-http-{voor,na}.log). Dit gebruikt de echte lokale
 app-, sessie- en HTTP-keten met een synthetische modelserver; geen live-provider.
 Deze twaalf tests overlappen niet met de eerder genoemde honderd.
+Gerichte HTTP-bronmutatie op 7adf3a1e720feabe9ab7785abbe0374508b9424d
+gevangen: zonder compact transport faalt de acceptatie. Begin en herstel
+7/7 groen, nul skips; ../rahul-mutation-evidence-compactplan-http en
+MUTATIES.json. Canonieke projecties opnieuw bijgewerkt; ook de herhaalde
+normcontrole is groen zonder normwijziging (compactplan-http-norm.log).
+De volgende bewijscommit wordt opnieuw volledig voorbereid.
 
 ### Tegenstrijdige modelstatus stopt de opdracht — vervolg op f847da6e8
 

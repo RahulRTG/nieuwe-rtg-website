@@ -18,7 +18,7 @@ async function controleer(page, row, errors) {
     .every(i => i.complete), null, { timeout:12000 });
   const inline = [require('../../server/middleware/csp').STIJLSTEMPEL,
     ...['0','1'].map(RTG_AI_UIT => require('../../server/middleware/ai-browser-beleid')
-      .script('', {RTG_AI_UIT}).replace(/^<script[^>]*>|<\/script>$/g,''))];
+      .scriptInhoud({RTG_AI_UIT}))];
   row.state = await page.evaluate(({variant, inline}) => {
     const shown = e => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
     const hit = selector => {

@@ -12,15 +12,19 @@ module.exports = (ctx) => {
     bewijsHospitalityBesluit } = ctx;
 
   const { observe, metricTimer, finish } = require('./trust-meting')(trustPlane);
-  const besluit = require('./reservering-besluit')({ ...ctx, observe, metricTimer, finish,
+  const vindVonkMatch = reservationId => {
+    const matches = db.data.vonk && Array.isArray(db.data.vonk.matches) ? db.data.vonk.matches : [];
+    return matches.find(m => m.reserveringId === reservationId);
+  };
+  const besluit = require('./reservering-besluit')({ ...ctx, observe, metricTimer, finish, vindVonkMatch,
     vindReservering: (supplierCode, rid) => (db.data.reserveringen || [])
-      .find(x => x.id === rid && x.supplierCode === supplierCode),
-    vindVonkMatch: reservationId => {
-      const matches = db.data.vonk && Array.isArray(db.data.vonk.matches) ? db.data.vonk.matches : [];
-      return matches.find(m => m.reserveringId === reservationId);
-    } });
+      .find(x => x.id === rid && x.supplierCode === supplierCode) });
+  // hoe een tafel ophoudt zonder de gast: de zaak annuleert, of niemand antwoordt
+  const einde = require('./tafel-einde')({ ...ctx, reserveringen: () => db.data.reserveringen || [] },
+    { naBesluit: r => naBesluit(r), vonkMatch: vindVonkMatch });
 
   function beslisReservering(supplier, rid, action, authority) {
+    einde.loopTafelsNa((db.data.reserveringen || []).filter(r => r.id === rid)); // te laat is te laat
     const uit = besluit(supplier, rid, action, authority);
     if (!uit || !uit.ok) return uit;
     naBesluit(uit.reservering);   // een vervangende tafel: ./tafel-vervang
@@ -33,6 +37,7 @@ module.exports = (ctx) => {
     let veranderd = false;
     for (const r of lijst) if (beleid.rijp(r, nu())) veranderd = true;
     if (veranderd) save();
+    einde.loopTafelsNa(lijst);
   }
 
   function reserveerTafel(sess, codename, body) {
@@ -83,6 +88,7 @@ module.exports = (ctx) => {
       datum, tijd, personen, notitie: String(body.notitie || '').slice(0, 140),
       status: 'aangevraagd', at: nu(), ...(idem ? { idem } : {})
     };
+    r.antwoordTot = capaciteit.antwoordTot(r, s);   // daarna is de aanvraag verlopen: ./tafel-einde.js
     // het gedeelde reserverings-beleid: 24u bedenktijd (of last-minute/per-direct),
     // en een eventuele aanbetaling die de zaak vraagt.
     const aanbetalingCenten = (s.settings && s.settings.aanbetalingCenten) || 0;
@@ -132,6 +138,7 @@ module.exports = (ctx) => {
   const { tafelplanning, reserveringTafel, reserveringKomst, walkIn } = require('./tafelplanning')(ctx, { rijpMaak });
 
   const { tafelHerstel, naBesluit } = require('./tafel-vervang')(ctx, { reserveer: reserveerTafel, annuleer: annuleerReservering });
+  tafelHerstel.einde = einde;   // opzet/kernlaag2b.js en kernlaag5.js lezen hem hier
 
   return { tafelHerstel, reserveerTafel, mijnReserveringen, annuleerReservering, beslisReservering,
     tafelplanning, reserveringTafel, reserveringKomst, walkIn };

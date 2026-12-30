@@ -44,7 +44,7 @@ async function vraagTafel(mid) {
   catch(e){} // of er een tafel is, weten we niet; dat blijkt bij de volgende tik
   const res=r&&r.ok&&r.reservering&&r.reservering.id?r.reservering:null;
   /* Een duidelijk nee is geen onbekende uitkomst: het geld gaat terug en het paar kiest opnieuw. */
-  if((r&&r.error&&!(r.status>=500))||(res&&['geweigerd','geannuleerd'].includes(res.status)))return sluit(mid,geenTafel(tafel));
+  if((r&&r.error&&!(r.status>=500))||(res&&['geweigerd','geannuleerd','verlopen'].includes(res.status)))return sluit(mid,geenTafel(tafel));
   const m=vind(d(),mid),aangevraagd=!!res&&res.status==='aangevraagd';
   if(!m)return {status:404,error:'Deze match bestaat niet.'};
   delete m.reservationInFlight;m.status=aangevraagd?'reservering-aangevraagd':'reservering-onbekend';

@@ -7,8 +7,9 @@ const { werkStaat } = require('../../db/blijvend');
 
 module.exports = function betaalBuiten(ctx) {
   const { zaakVan, handleVan, horeca, orderlaag, naad } = ctx;
+  const kern = ctx.kern;
   const { app, auth, betaal, betaalWaarheid, geldgraaf, appUrl, save,
-    sseToSupplier, gegevensStop } = ctx.kern;
+    sseToSupplier, gegevensStop } = kern;
 
   const geldschildVan = require('./geldschild-checkout')(geldgraaf);
 
@@ -45,18 +46,26 @@ module.exports = function betaalBuiten(ctx) {
     if (!rek) throw new Error('De horecarekening van deze betaling is niet gevonden.');
     if (!(rek.betalingen || []).some(x => x.waarheidId === waarheid.id)) {
       const open = horeca.openstaand(rek);
-      if (open !== waarheid.centen) throw new Error('Het openstaande rekeningbedrag wijkt af van de bevestigde betaling.');
+      const gestopt = !!rek.stopt || !['open', 'betaald'].includes(rek.status);
+      if (!gestopt && open !== waarheid.centen) throw new Error('Het openstaande rekeningbedrag wijkt af van de bevestigde betaling.');
       rek.betalingen.push({ id: 'bw:' + waarheid.id, waarheidId: waarheid.id,
         providerId: waarheid.providerId, wijze: waarheid.provider === 'mollie' ? 'Mollie' :
           waarheid.provider === 'stripe' ? 'Stripe' : waarheid.provider === 'adyen' ? 'Adyen' : 'Magnaat Test',
         centen: waarheid.centen, at: horeca.nu() });
+      // de bestelling stopte terwijl de bank nog bezig was: dit geld gaat terug (kern/eten/stoppen.js)
+      if (gestopt) kern.etenLus.laatGeld(rek, rek.betalingen[rek.betalingen.length - 1]);
     }
-    if (horeca.openstaand(rek) <= 0) rek.status = 'betaald';
+    if (rek.stopt || !['open', 'betaald'].includes(rek.status)) { delete rek.betaalSlot; save(); return; }
+    if (horeca.openstaand(rek) <= 0) {
+      rek.status = 'betaald'; rek.geslotenAt = rek.geslotenAt || horeca.nu();
+      kern.etenLus.voorraad.boekRekeningAf(rek, kern.findSupplier(c.zaakcode), 'RTG Eten ' + rek.id);
+    }
     rek.betaalStatus = 'bevestigd';
     delete rek.betaalSlot;
     maakVrij(rek);
     orderlaag.audit(rek, { actor: waarheid.actor, bron: 'betaalwaarheid',
       wat: 'online-betaling', van: 'wacht', naar: 'bevestigd', reden: waarheid.provider });
+    kern.etenLus.nieuweBestelling(c.zaakcode, rek);
     save();
     try { sseToSupplier(c.zaakcode, 'sync', { scope: 'horeca' }); } catch (e) {}
   });

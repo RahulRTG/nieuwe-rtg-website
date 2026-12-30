@@ -73,7 +73,8 @@ if (kern.webplatform && kern.webplatform.koppelWinkel) {
     sseToCustomer, sseToSupplier, nu: () => new Date().toISOString(),
     reserveringen: () => db.data.reserveringen || [], naBesluit: r => kern.ervaringLid.tafelHerstel.naBesluit(r) });
   kern.reserveringUitzondering = { tegenvoorstel: uitz.tegenvoorstel, antwoord: uitz.tegenvoorstelAntwoord,
-    doorzetten: uitz.doorzetten, magBeslissen: uitz.magBeslissen };
+    doorzetten: uitz.doorzetten, magBeslissen: uitz.magBeslissen,
+    annuleer: (...a) => kern.ervaringLid.tafelHerstel.einde.zaakAnnuleert(...a) }; // kern/ervaring/tafel-einde.js
 }
 // de werkdag (ochtendkaart) leest de verzuimlaag, die er nu is
 require('./kernlaag2c')(kern, hulp);

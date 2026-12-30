@@ -32,6 +32,7 @@
    hotelrekening (`folios`), een eventofferte (`events`) en een
    afleverbewijs (`bezorg.ritten`). Een aankomst (`arrivals`) staat in ./aankomstvergeten.js. */
 'use strict';
+const buitenTekstWeg = require('./vergeten-buiten');
 const heelnaam = require('../../lib/heelnaam');
 const navraag = require('./navraag');
 const { WEG, OP_VERZOEK } = heelnaam;
@@ -97,8 +98,7 @@ function uitRekening(r, wie, alle) {
     Object.assign(r.bezorg, { adres: komtNog ? OP_VERZOEK : null, postcode: null, lat: null, lng: null, opmerking: null });
   }
   if (r.afhaal) r.afhaal.opmerking = null;
-  // wat de zaak hem schreef toen zij een gerecht afwees; aan tafel staat er niet bij wiens gerecht
-  if (r.bezorg || r.afhaal) for (const x of rijen(r.afgewezen)) x.reden = null;
+  buitenTekstWeg(r);
   return regels;
 }
 

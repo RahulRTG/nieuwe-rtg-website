@@ -37,7 +37,7 @@ function maakLive({ db, bus, nextSseId, PERSONAS, sseToSupplier, sseToOffice, fi
     if (L && L.destCode) set.add(L.destCode);
     if (L) for (const c of (L.connected || [])) set.add(c);
     for (const o of vanKlant(key))
-      if (!['terugbetaald', 'geserveerd', 'geweigerd', 'bezorgd', 'opgehaald'].includes(o.status)) set.add(o.supplierCode);
+      if (!['terugbetaald', 'geserveerd', 'geweigerd', 'retour', 'bezorgd', 'opgehaald'].includes(o.status)) set.add(o.supplierCode);
     for (const r of db.data.rides)
       if ((r.customerKey || r.customerTier) === key && !['gearriveerd', 'afgerond', 'geweigerd'].includes(r.status)) set.add(r.supplierCode);
     return [...set];
@@ -60,7 +60,7 @@ function maakLive({ db, bus, nextSseId, PERSONAS, sseToSupplier, sseToOffice, fi
       const s = findSupplier(code); if (!s) return null;
       const t = Object.assign({}, db.data.supplierTypes[s.type] || {}, { caps: db.capsVan(s) });
       const dist = me && s.loc ? haversine(me, s.loc) : null;
-      const order = vanKlant(key).find(o => o.supplierCode === code && !['terugbetaald', 'geserveerd', 'geweigerd', 'bezorgd', 'opgehaald'].includes(o.status));
+      const order = vanKlant(key).find(o => o.supplierCode === code && !['terugbetaald', 'geserveerd', 'geweigerd', 'retour', 'bezorgd', 'opgehaald'].includes(o.status));
       const ride = db.data.rides.find(r => (r.customerKey || r.customerTier) === key && r.supplierCode === code && r.status !== 'gearriveerd' && r.status !== 'geweigerd');
       return {
         code: s.code, name: s.name, type: s.type, typeLabel: t.label, icon: t.icon,
@@ -102,7 +102,7 @@ function maakLive({ db, bus, nextSseId, PERSONAS, sseToSupplier, sseToOffice, fi
       if (!connectedSupplierCodes(key).includes(code)) continue;
       const me = Number.isFinite(L.lat) ? { lat: L.lat, lng: L.lng } : null;
       const dist = me && s && s.loc ? haversine(me, s.loc) : null;
-      const order = vanKlant(key).find(o => o.supplierCode === code && !['terugbetaald', 'geserveerd', 'geweigerd', 'bezorgd', 'opgehaald'].includes(o.status));
+      const order = vanKlant(key).find(o => o.supplierCode === code && !['terugbetaald', 'geserveerd', 'geweigerd', 'retour', 'bezorgd', 'opgehaald'].includes(o.status));
       const ride = db.data.rides.find(r => (r.customerKey || r.customerTier) === key && r.supplierCode === code && r.status !== 'gearriveerd' && r.status !== 'geweigerd');
       out.push({
         codename: L.codename, distance: dist, etaMin: etaMinutes(dist, L.mode),

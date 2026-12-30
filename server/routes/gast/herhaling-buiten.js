@@ -16,7 +16,7 @@
 'use strict';
 const { eigenVeld } = require('../../kern/util');
 
-module.exports = ({ horeca, orderlaag, naad, betaalBuiten, save }) => {
+module.exports = ({ kern, horeca, orderlaag, naad, betaalBuiten, save }) => {
   /* Bij betaling op locatie mag de keuken meteen aan de slag. Bij online betalen blijft de bon achter de harde
      grendel tot de provider definitief heeft bevestigd -- processing of authorized is nadrukkelijk niet genoeg. */
   function zetBetaalwijze(rek, wijze) {
@@ -33,12 +33,17 @@ module.exports = ({ horeca, orderlaag, naad, betaalBuiten, save }) => {
       res.status(409).json({ error: 'Deze herhaalsleutel hoort bij een andere bestelling. Er is niets geplaatst.', code: 'sleutel-ander' });
       return true;
     }
+    if (rek.stopt || rek.status === 'geannuleerd') {
+      res.status(409).json({ error: 'Deze bestelling is geannuleerd. Begin een nieuwe bestelling; er is niets geplaatst.', code: 'geannuleerd' });
+      return true;
+    }
     /* Online gaat het scherm hierna door naar de betaling, en die pakt de lopende op. Kiest de gast intussen voor
        betalen bij de zaak, dan hoort hij eerst dat er nog een betaling openstaat. */
     const loopt = online ? null : betaalBuiten.bewaakRekening(rek);
     if (loopt) { res.status(loopt.status).json(loopt); return true; }
     if (!online && rek.status === 'open' && rek.betaalVoorkeur === 'online') {
       zetBetaalwijze(rek, b.betalingWijze);
+      kern.etenLus.nieuweBestelling(s.code, rek);
       orderlaag.audit(rek, { actor: handle, bron: 'gast', wat: 'betaalwijze', van: 'online', naar: rek.betaalVoorkeur });
       save();
     }

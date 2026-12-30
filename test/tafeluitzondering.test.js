@@ -97,10 +97,11 @@ test('een verlopen tegenvoorstel wordt niet aangenomen en telt niet meer mee in 
     const u = require('../server/kern/ervaring/tafeluitzondering')({ reserveringen: () => db.data.reserveringen, save: stil, notify: stil, notifySupplier: stil,
       sseToCustomer: stil, sseToSupplier: stil, nu: () => new Date(Date.now()).toISOString() });
     const cap = require('../server/kern/reservering/capaciteit');
-    db.data.reserveringen.push({ id: 'r1', supplierCode: 'Z', customerKey: 'k', datum: '2026-10-02', tijd: '20:00', personen: 2, status: 'aangevraagd' });
+    db.data.reserveringen.push({ id: 'r1', supplierCode: 'Z', customerKey: 'k', datum: '2026-10-02', tijd: '19:00', personen: 2, status: 'aangevraagd' });
     assert.equal(u.tegenvoorstel(zaak, { manager: false }, 'r1', { tijd: '21:00', geldigMin: 5 }).ok, true);
     assert.equal(cap.past(zaak, db.data.reserveringen, '2026-10-02', '21:00', 2), false, 'vastgehouden: 21:00 is vol');
-    assert.equal(cap.past(zaak, db.data.reserveringen, '2026-10-02', '20:00', 2), true, 'en de gevraagde tijd is weer vrij');
+    // 19:00 en niet 20:00: een tafel is sinds test/tafel-lus.test.js twee uur bezet, dus 20:00 raakt het voorstel van 21:00
+    assert.equal(cap.past(zaak, db.data.reserveringen, '2026-10-02', '19:00', 2), true, 'en de gevraagde tijd is weer vrij');
     t += 6 * 60000;
     assert.equal(cap.past(zaak, db.data.reserveringen, '2026-10-02', '21:00', 2), true, 'verlopen: de plek is weer vrij, zonder opruimtaak');
     const r = u.tegenvoorstelAntwoord('k', 'r1', true);

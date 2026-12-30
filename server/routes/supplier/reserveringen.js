@@ -31,6 +31,14 @@ app.post('/api/supplier/reservering/tegenvoorstel', supplierAuth, (req, res) => 
   logActivity(req.supplier.code, req.actor, 'bood ' + r.reservering.customerCodename + ' ' + r.reservering.tijd + ' aan in plaats van ' + r.reservering.gevraagdeTijd);
   res.json(r);
 });
+/* De zaak moet een bevestigde tafel toch afzeggen (kern/ervaring/tafel-einde.js).
+   De gast leest de reden; wie het deed staat alleen in het activiteitenlog. */
+app.post('/api/supplier/reservering/annuleer', supplierAuth, (req, res) => {
+  const r = U.annuleer(req.supplier, String(req.body.id || ''), req.body.reden);
+  if (r.error) return res.status(r.status).json({ error: r.error });
+  if (!r.herhaald) logActivity(req.supplier.code, req.actor, 'annuleerde de tafel van ' + r.reservering.customerCodename + ' (' + r.reservering.datum + ' ' + r.reservering.tijd + ')');
+  res.json(r);
+});
 app.post('/api/supplier/reservering/doorzetten', supplierAuth, (req, res) => {
   const r = U.doorzetten(req.supplier, req.actor, String(req.body.id || ''), req.body || {});
   if (r.error) return res.status(r.status).json({ error: r.error });

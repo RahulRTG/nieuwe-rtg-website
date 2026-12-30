@@ -4,6 +4,8 @@
    tafel; de tafelstatussen lopen automatisch mee. Draait op dezelfde context als
    kern/ervaring/tafels.js, plus de gedeelde rijpMaak-sweep. */
 const { zaakbeeld } = require('../reservering/zaakbeeld');
+const { tegenvoorstelVerlopen } = require('../reservering/capaciteit');
+const tijdzone = require('../tijdzone');
 module.exports = (ctx, { rijpMaak }) => {
   const { db, save, notify, sseToCustomer, sseToSupplier, id, nu, vandaag, tafeldekVan, trustPlane } = ctx;
 
@@ -13,10 +15,10 @@ module.exports = (ctx, { rijpMaak }) => {
 
   function tafelplanning(supplier, datumIn) {
     const datum = /^\d{4}-\d{2}-\d{2}$/.test(String(datumIn || '')) ? String(datumIn) : vandaag();
+    rijpMaak((db.data.reserveringen || []).filter(r => r.supplierCode === supplier.code)); // rijpe bedenktijd definitief, wat verliep eruit
     const dag = (db.data.reserveringen || [])
-      .filter(r => r.supplierCode === supplier.code && r.datum === datum && r.status !== 'geannuleerd' && r.status !== 'geweigerd')
+      .filter(r => r.supplierCode === supplier.code && r.datum === datum && !['geannuleerd', 'geweigerd', 'verlopen'].includes(r.status) && !tegenvoorstelVerlopen(r))
       .sort((a, b) => (a.tijd || '').localeCompare(b.tijd || ''));
-    rijpMaak(dag); // rijpe bedenktijd meteen definitief tonen
     const verwacht = dag.filter(r => ['bevestigd', 'aangekomen'].includes(r.status));
     // de open rekening per tafel: alles wat de kassa "op de tafel" zette
     const lasten = (db.data.posSales[supplier.code] || []).filter(s => s.method === 'tafel' && !s.settled && s.room);
@@ -68,7 +70,8 @@ module.exports = (ctx, { rijpMaak }) => {
     const fulfillmentTimer = metricTimer({ capability: 'hospitality.fulfill',
       boundary: 'supplier:' + supplier.code });
     if (actie === 'aangekomen') {
-      if (!['bevestigd', 'aangevraagd'].includes(r.status)) {
+      // een no-show die toch nog binnenkomt, is er gewoon
+      if (!['bevestigd', 'aangevraagd', 'no-show'].includes(r.status)) {
         finish(fulfillmentTimer, { outcome: 'DENIED', domainOutcome: 'INVALID_STATE', errorClass: 'STATE_CONFLICT' });
         return { status: 409, error: 'Deze reservering is al ' + r.status + '.' };
       }
@@ -107,6 +110,12 @@ module.exports = (ctx, { rijpMaak }) => {
         : actie === 'aangekomen' ? 'hospitality.fulfillment.started' : 'hospitality.fulfillment.no-show',
       value: { status: r.status }, evidence: { status: r.status, supplierRef: supplier.code },
       policy: { id: 'hospitality-policy', version: 1, decision: 'SHADOW' } });
+    // zonder dit hoort de gast het pas als hij opnieuw belt; er wordt niets in rekening gebracht
+    if (r.status === 'no-show' && r.customerKey) {
+      notify(r.customerKey, { icon: 'table', title: supplier.name, body: 'De zaak heeft genoteerd dat u op ' + r.datum + ' om ' + r.tijd +
+        ' niet bent gekomen. Klopt dat niet? Neem contact op met de zaak.', scope: 'orders' });
+      sseToCustomer(r.customerKey, 'sync', { scope: 'reserveringen' });
+    }
     sseToSupplier(supplier.code, 'sync', { scope: 'reserveringen' });
     return { ok: true, reservering: zaakbeeld(r) };
   }
@@ -120,7 +129,7 @@ module.exports = (ctx, { rijpMaak }) => {
     const r = {
       id: id(), supplierCode: supplier.code, supplierName: supplier.name,
       customerKey: null, customerCodename: 'Walk-in', tier: null,
-      datum: vandaag(), tijd: new Date().toISOString().slice(11, 16), personen,
+      datum: vandaag(), tijd: tijdzone.hhmmIn(undefined, tijdzone.zaakZoneOfHuis(supplier)), personen,
       notitie: actorName ? 'ontvangen door ' + actorName : '',
       status: 'aangekomen', tafel: t.name, walkIn: true, at: nu()
     };

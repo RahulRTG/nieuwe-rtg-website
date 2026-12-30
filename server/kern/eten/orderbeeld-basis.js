@@ -8,12 +8,14 @@ const tijd = v => v ? String(v).slice(11, 16) : null;
 const laatste = (lijst, veld) => lijst.map(x => x && x[veld]).filter(Boolean).sort().pop() || null;
 
 function totalen(rek) {
-  const bruto = (rek.regels || []).reduce((n, r) => n + bedrag(r.centen) * Math.max(1, Number(r.aantal) || 1), 0);
+  // dezelfde som als kern/horeca.js: een gecorrigeerde regel telt nul, en wat terugging is niet meer betaald
+  const bruto = (rek.regels || []).reduce((n, r) => r.gecorrigeerd ? n : n + bedrag(r.centen) * Math.max(1, Number(r.aantal) || 1), 0);
   let korting = 0;
   for (const k of (rek.kortingen || [])) korting += k.procent ? Math.round(bruto * Number(k.procent) / 100) : bedrag(k.centen);
   korting = Math.min(bruto, korting);
   const fooi = bedrag(rek.fooiCenten);
-  const betaald = (rek.betalingen || []).reduce((n, b) => n + bedrag(b.centen), 0);
+  const betaald = (rek.betalingen || []).reduce((n, b) => n + bedrag(b.centen), 0)
+    - (rek.terugbetalingen || []).reduce((n, x) => n + (x.stand === 'uitgevoerd' ? bedrag(x.centen) : 0), 0);
   return { bruto, korting, fooi, totaal:bruto - korting + fooi, betaald,
     openstaand:bruto - korting + fooi - betaald, valuta:'EUR' };
 }
@@ -29,13 +31,15 @@ function productieVan(regels) {
 }
 
 function acceptatieVan(rek, regels) {
-  if (rek.status === 'oninbaar' || rek.status === 'geannuleerd') return 'geweigerd';
+  if (rek.status === 'oninbaar' || rek.status === 'geannuleerd' || rek.stopt) return 'geweigerd';
   if (regels.some(r => r.bevestiging === 'wacht')) return 'controle';
   if (rek.geaccepteerdAt || regels.some(r => ['gestart','bereid','klaar','uitgegeven'].includes(r.stand))) return 'geaccepteerd';
   return 'ontvangen';
 }
 
 function betalingVan(rek, t) {
+  const terug = (rek.terugbetalingen || []).length > 0;
+  if (rek.status === 'geannuleerd' || rek.stopt) return !(rek.betalingen || []).length ? 'vervallen' : terug && t.betaald <= 0 ? 'terugbetaald' : 'terugbetaling-loopt';
   if (rek.status === 'terugbetaald' || rek.betaalStatus === 'terugbetaald') return 'terugbetaald';
   if (t.openstaand <= 0 || rek.betaalStatus === 'bevestigd') return 'betaald';
   if (rek.betaalSlot || ['wacht','processing','in-behandeling'].includes(rek.betaalStatus)) return 'in-behandeling';
@@ -64,7 +68,7 @@ function incidentVan(rek, regels) {
 function hoofdfase(assen) {
   if (assen.acceptatie === 'geweigerd') return 'geannuleerd';
   if (assen.fulfillment === 'geleverd' || assen.fulfillment === 'opgehaald') return 'geleverd';
-  if (assen.fulfillment === 'onderweg') return 'onderweg';
+  if (['onderweg','niet-thuis','retour'].includes(assen.fulfillment)) return assen.fulfillment;
   if (['overgedragen','klaar-voor-overdracht'].includes(assen.fulfillment)) return 'klaar';
   if (assen.productie === 'klaar' || assen.productie === 'bijna-klaar') return 'bijna-klaar';
   if (assen.productie === 'in-bereiding') return 'keuken';
@@ -80,6 +84,8 @@ const FASE_TEKST = {
   klaar:['Klaar','De bestelling wacht op een zorgvuldige overdracht.'],
   onderweg:['Onderweg','De bezorger is met de bestelling onderweg.'],
   geleverd:['Geleverd','De bestelling is afgerond. Eet smakelijk.'],
+  'niet-thuis':['Niet afgeleverd','Er deed niemand open. De zaak beslist of de bestelling opnieuw komt.'],
+  retour:['Terug bij de zaak','De bestelling wordt niet meer bezorgd.'],
   geannuleerd:['Niet doorgegaan','Deze bestelling is gestopt. Bekijk het logboek voor de reden.']
 };
 
@@ -110,5 +116,22 @@ function resterendeMinuten(h, regels, menu) {
   return Math.max(0, Math.ceil(totaal / Math.max(1, Number((h.instel || {}).kokken) || 3)));
 }
 
-module.exports = { OPEN_KANALEN, REGEL_STAND, totalen, productieVan, acceptatieVan,
+/* Wat van een teruggaverecht nog niet terugging en ook niet onderweg is. */
+const openTerug = (rek, c) => Math.max(0, c.teruggave.centen - (rek.terugbetalingen || []).reduce((n, t) =>
+  t.correctieId === c.id && ['uitgevoerd','bij-provider','controle'].includes(t.stand) ? n + bedrag(t.centen) : n, 0));
+
+/* De klacht en de correcties zoals gast en zaak ze allebei zien. Wie van de zaak
+   iets deed staat er niet bij: dat is niets voor de gast (HORECA.md). */
+function herstelVan(rek) {
+  const i = rek.incident;
+  return { klacht:i ? { tekst:i.tekst || null, at:i.at, opgelostAt:i.opgelostAt || null,
+    uitkomst:i.uitkomst || null, antwoord:i.antwoord || null } : null,
+  correcties:(rek.correcties || []).filter(c => !c.heleBestelling).map(c => ({ id:c.id, regelId:c.regelId, naam:c.naam, reden:c.reden, centen:c.centen,
+    terugCenten:c.teruggave ? c.teruggave.centen : 0, openCenten:c.teruggave ? openTerug(rek, c) : 0,
+    uitgevoerd:!!(c.teruggave && c.teruggave.uitgevoerd) })),
+  betalingen:(rek.betalingen || []).map(x => ({ id:x.id, wijze:x.wijze, centen:x.centen,
+    over:x.centen - (rek.terugbetalingen || []).reduce((n, t) => t.betalingId === x.id && ['uitgevoerd','bij-provider','controle'].includes(t.stand) ? n + bedrag(t.centen) : n, 0) })) };
+}
+
+module.exports = { openTerug, herstelVan, OPEN_KANALEN, REGEL_STAND, totalen, productieVan, acceptatieVan,
   betalingVan, fulfillmentVan, incidentVan, hoofdfase, FASE_TEKST, tijdlijnVan, resterendeMinuten };

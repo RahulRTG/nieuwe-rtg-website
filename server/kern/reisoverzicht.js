@@ -26,7 +26,7 @@ const WEG = ['geannuleerd', 'no-show', 'verlopen', 'terugbetaald'];
 const reisnummerVan = orderId => 'RTG-R-' + String(orderId).split('_').pop().slice(0, 10).toUpperCase();
 /* Een status van een zaak naar wat het lid moet weten. */
 const signaal = s => (s === 'geweigerd' ? 'let-op' : ['aangevraagd', 'tegenvoorstel', 'wacht-op-betaling'].includes(s) ? 'wacht' : 'vast');
-const NAAM = { aangevraagd: 'wacht op de zaak', tegenvoorstel: 'de zaak stelt deze tijd voor', 'wacht-op-betaling': 'wacht op uw betaling', geweigerd: 'de zaak kan niet' };
+const NAAM = { aangevraagd: 'wacht op de zaak', tegenvoorstel: 'de zaak stelt deze tijd voor', 'wacht-op-betaling': 'wacht op uw betaling', geweigerd: 'de zaak kan niet', verlopen: 'de zaak heeft niet geantwoord' };
 
 const { tegenvoorstelVerlopen } = require('./reservering/capaciteit');
 const { bijReis, overstapRijen, vluchtRijen } = require('./reisoverzicht-vlucht');

@@ -63,7 +63,8 @@ test('zonder geauthenticeerde request of met alleen een aanvraag ontstaat geen p
 function tafelKern({ save, bewijs, meld }) {
   const reservering = { id: 'R-1', supplierCode: 'ZAAK', supplierName: 'Zaak', customerKey: 'rtg',
     customerCodename: 'A & B', datum: '2026-10-02', tijd: '20:00', personen: 2,
-    status: 'aangevraagd', at };
+    // vaste datum, echte klok: de antwoordtermijn (test/tafel-lus.test.js) mag deze toets niet inhalen
+    status: 'aangevraagd', at, antwoordTot: '2999-01-01T00:00:00.000Z' };
   const match = { id: 'M-1', a: 'A', b: 'B', status: 'reservering-aangevraagd', reserveringId: 'R-1',
     reservationTrust: { reservationRef: 'vonk:M-1:reservation', commitmentEvidenceId: 'ev-commit' },
     reservationEvidence: { state: 'PENDING', finality: 'SOURCE_ATTESTED',

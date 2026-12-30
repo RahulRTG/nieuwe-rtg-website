@@ -128,6 +128,7 @@
       <div class="night-actions"><a class="night-primary" href="#avondZoek">Vind een tafel</a><a class="night-secondary" href="/apps/uitgaan.html#ontdekken">Bekijk uitgaan</a></div>
     </div>
   </section>
+  <section id="mijnTafels" aria-label="Uw tafels" hidden></section>
   <nav class="night-switch" aria-label="Kies wat u wilt ontdekken"><a href="/apps/foodcourt.html" aria-current="page">Restaurants</a><a href="/apps/uitgaan.html#ontdekken">Bars en avonden</a></nav>
   <input class="night-search" id="avondZoek" type="search" maxlength="80" placeholder="Zoek op restaurant, keuken of plaats" aria-label="Restaurants zoeken">
   <section aria-label="Uw avond" class="dinner-context">
@@ -284,7 +285,37 @@ function slotVast(aan){
   ['rDatum','rMin','rPlus','rSubmit','bladTerug'].forEach(id => $('#'+id).disabled = aan);
   $('#rSlots').querySelectorAll('button').forEach(b => { if (aan) b.disabled = true; });
 }
+/* Uw tafels: afzeggen, en ja of nee op een andere tijd die de zaak voorstelt. */
+const uur = iso => new Date(iso).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+function tafelTekst(r){
+  const t = r.tegenvoorstel, open = t && Date.parse(t.geldigTot) > Date.now();
+  if (r.status === 'tegenvoorstel') return open ? 'Om '+r.gevraagdeTijd+' lukt het niet. De zaak kan u om '+r.tijd+' ontvangen en houdt die tafel vast tot '+uur(t.geldigTot)+'.' : 'Het voorstel van de zaak is verlopen.';
+  if (r.status === 'geannuleerd' && r.geannuleerdDoor === 'zaak') return 'De zaak heeft deze tafel geannuleerd: '+r.annuleerReden+'.';
+  return ({aangevraagd:'De zaak heeft nog niet geantwoord.',bevestigd:'Bevestigd door de zaak.',aangekomen:'U bent er.',geweigerd:'De zaak kan u dan niet plaatsen.',
+    verlopen:'De zaak heeft niet op tijd geantwoord. De aanvraag is vervallen.','no-show':'De zaak heeft genoteerd dat u niet kwam. Klopt dat niet? Neem contact op met de zaak.'})[r.status] || '';
+}
+async function laadTafels(){
+  const vak = $('#mijnTafels'); let lijst;
+  try { lijst = (await api('/api/reserveringen/mijn')).reserveringen || []; } catch(e){ return; }
+  lijst = lijst.filter(r => r.datum >= datumVandaag() && tafelTekst(r)).sort((a,b) => (a.datum+a.tijd).localeCompare(b.datum+b.tijd));
+  vak.hidden = !lijst.length;
+  vak.innerHTML = '<h2 class="night-title">Uw tafels</h2><div class="night-timeline">'+lijst.map(r => {
+    const knop = (doe,tekst) => '<button class="terug" type="button" data-tafel="'+doe+'" data-id="'+esc(r.id)+'">'+tekst+'</button> ';
+    const voorstel = r.status === 'tegenvoorstel' && Date.parse(r.tegenvoorstel.geldigTot) > Date.now();
+    return '<div class="night-moment"><span class="night-time">'+esc(r.tijd)+'</span><span class="night-copy"><b>'+esc(r.supplierName)+'</b><small>'+esc(r.datum)+' · '+esc(r.personen)+' personen</small><small>'+esc(tafelTekst(r))+'</small></span>'+
+      '<span class="night-state">'+(voorstel ? knop('ja','Ja, om '+esc(r.tijd))+knop('nee','Nee, dank u') : ['aangevraagd','bevestigd'].includes(r.status) ? knop('annuleer','Annuleren') : '')+'</span></div>';
+  }).join('')+'</div>';
+  vak.querySelectorAll('[data-tafel]').forEach(b => b.addEventListener('click', async () => {
+    const r = lijst.find(x => x.id === b.dataset.id), doe = b.dataset.tafel;
+    if (doe === 'annuleer' && !confirm('Uw tafel bij '+r.supplierName+' annuleren?'+(r.perDirect && !r.lastMinute ? ' Dit kost € 1,00.' : ' Dat is kosteloos.'))) return;
+    b.disabled = true;
+    try { await (doe === 'annuleer' ? api('/api/reservering/annuleer',{id:r.id}) : api('/api/reservering/tegenvoorstel',{id:r.id,akkoord:doe === 'ja'})); }
+    catch(e){ $('#zaakStatus').textContent = e.message; }
+    laadTafels();
+  }));
+}
 function ontvangen(r){
+  laadTafels();
   $('#rReview').hidden = true; $('#rCheck').hidden = true; $('#rRetry').hidden = true;
   $('#rStatus').textContent = r.status === 'bevestigd' ? 'Uw tafel is bevestigd door het restaurant.' :
     r.status === 'aangevraagd' ? 'Aanvraag ontvangen. Het restaurant heeft nog niet bevestigd.' : 'De actuele status is: '+r.status+'.';
@@ -336,7 +367,7 @@ $('#bladTerug').addEventListener('click',() => {
 $('#rDatum').addEventListener('change',() => { DATUM = $('#rDatum').value; RTGDinnerIntent.changed(); laadTijden(); });
 $('#rMin').addEventListener('click',() => { AANTAL = Math.max(1,AANTAL-1); $('#rAantal').textContent = AANTAL; RTGDinnerIntent.changed(); laadTijden(); });
 $('#rPlus').addEventListener('click',() => { AANTAL = Math.min(20,AANTAL+1); $('#rAantal').textContent = AANTAL; RTGDinnerIntent.changed(); laadTijden(); });
-if (TOKEN) RTGDinnerIntent.init(TOKEN,contextLees,contextZet).then(laad);
+if (TOKEN) { RTGDinnerIntent.init(TOKEN,contextLees,contextZet).then(laad); laadTafels(); }
 </script>
 <script src="/shared/metgezel.js" defer></script>
 <script src="/shared/basis.js" defer></script>

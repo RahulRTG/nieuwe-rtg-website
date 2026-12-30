@@ -7521,7 +7521,7 @@
 
   const RES_PILL = { aangevraagd:'nieuw', bevestigd:'bereiding', aangekomen:'klaar' };
   function resStatusTekst(st){
-    return st==='aangevraagd'?T('res.st.nieuw','nieuw'):st==='bevestigd'?T('res.bevestigd','bevestigd'):st==='aangekomen'?T('res.st.er','aan tafel'):st==='no-show'?'no-show':st==='afgerond'?T('res.st.weg','vertrokken'):st;
+    return st==='aangevraagd'?T('res.st.nieuw','nieuw'):st==='bevestigd'?T('res.bevestigd','bevestigd'):st==='aangekomen'?T('res.st.er','aan tafel'):st==='no-show'?'no-show':st==='afgerond'?T('res.st.weg','vertrokken'):st==='tegenvoorstel'?T('res.st.voorstel','wacht op de gast'):st;
   }
   function resRij(r, vandaag){
     const knoppen = [];
@@ -7530,10 +7530,11 @@
       knoppen.push('<button class="obtn js-restafel">'+(r.tafel?esc(r.tafel):T('res.tafel','Tafel'))+'</button>');
       if (vandaag) knoppen.push('<button class="obtn primary js-reser">'+T('res.er','Gast is er')+'</button>','<button class="obtn warn js-resno">'+T('res.noshow','No-show')+'</button>');
     }
+    knoppen.push(...resUitzonderKnoppen(r, vandaag)); // andere tijd, doorzetten, annuleren: leverancier-84a0c.js
     if (r.status === 'aangekomen') knoppen.push('<button class="obtn js-resweg">'+T('res.weg','Vertrokken')+'</button>');
     return '<div class="s-18ylv35" data-res="'+r.id+'">'+
       '<span><b>'+r.tijd+'</b> · <b class="cn">'+esc(r.customerCodename)+'</b> · '+r.personen+'p'+
-        (r.tafel?' ·  '+esc(r.tafel):'')+(r.notitie?' ·  '+esc(r.notitie):'')+(vandaag?'':' · '+r.datum)+
+        (r.tafel?' ·  '+esc(r.tafel):'')+(r.notitie?' ·  '+esc(r.notitie):'')+(vandaag?'':' · '+r.datum)+resUitzonderTekst(r)+
         (r.zorg?'<span class="s-12agxa1">'+esc(zorgTekst(r.zorg))+'</span>':'')+'</span>'+
       (knoppen.length ? '<span class="s-mif44q">'+knoppen.join('')+'</span>'
         : '<span class="pill '+(RES_PILL[r.status]||'klaar')+' s-11qsifn">'+resStatusTekst(r.status)+'</span>')+'</div>';
@@ -7541,7 +7542,7 @@
   async function renderReserveringen(){
     const wrap = $('#resWrap');
     if (!wrap) return;
-    const later = (state.reserveringen || []).filter(r => r.datum > new Date().toISOString().slice(0,10) && ['aangevraagd','bevestigd'].includes(r.status));
+    const later = (state.reserveringen || []).filter(r => r.datum > new Date().toISOString().slice(0,10) && ['aangevraagd','tegenvoorstel','bevestigd'].includes(r.status));
     let plan = null;
     try { plan = await API.call('/supplier/tafelplan', {}); } catch(e){ plan = { reserveringen: [], tafels: [], verwachtePersonen: 0, openAanvragen: 0, zonderTafel: 0 }; }
     if (!plan.reserveringen.length && !later.length && !plan.tafels.length){ wrap.innerHTML = ''; return; }
@@ -7618,6 +7619,7 @@
         const keuze = window.prompt(T('res.tafelp','Welke tafel?')+' ('+namen.join(', ')+')');
         if (keuze) doe('/supplier/reservering/tafel', { id, tafel: keuze.trim() }, ''+T('res.tafeltoast','Tafel toegewezen; de gast krijgt bericht.'));
       });
+      bindResUitzonder(el, id, doe);
       const er = el.querySelector('.js-reser'); if (er) er.addEventListener('click', () => doe('/supplier/reservering/komst', { id, actie:'aangekomen' }, T('res.ertoast','Welkom; de tafel staat op bezet.')));
       const no = el.querySelector('.js-resno'); if (no) no.addEventListener('click', () => doe('/supplier/reservering/komst', { id, actie:'no-show' }, T('res.noshowtoast','Gemeld als no-show; de tafel is weer vrij.')));
       const weg = el.querySelector('.js-resweg'); if (weg) weg.addEventListener('click', () => doe('/supplier/reservering/komst', { id, actie:'vertrokken' }, T('res.wegtoast','Afgerond; de tafel is weer vrij.')));
@@ -8484,7 +8486,7 @@
   }
 
   // ---- de ophaal/bezorgdienst van de zaak ----
-  const BZ_ST = { 'nieuw':'nieuw', 'in bereiding':'in bereiding', 'klaar':'klaar', 'onderweg':'onderweg' };
+  const BZ_ST = { 'nieuw':'nieuw', 'in bereiding':'in bereiding', 'klaar':'klaar', 'onderweg':'onderweg', 'niet thuis':'niemand thuis' };
   function renderBezorg(){
     const el = $('#bezorgWrap'); if (!el) return;
     const b = state && state.bezorg;
@@ -8515,7 +8517,7 @@
         else if (o.status === 'onderweg') knop = '<button class="obtn primary" data-bzlev="'+o.ref+'" data-st="bezorgd">'+T('bz.bezorgd','Bezorgd')+'</button>';
         return '<div class="mitem"><div class="r1"><span class="nm">'+(o.levering==='bezorgen'?'\uD83D\uDEF5':'\uD83E\uDDFA')+' '+esc(o.customerCodename)+' \u00B7 '+T('bz.st.'+o.status, BZ_ST[o.status]||o.status)+wie+eta+'</span><span class="pr">'+eur(o.total)+'</span></div>'+
           '<div class="ds">'+o.items.map(i=>i.qty+'x '+esc(i.name)).join(', ')+(o.levering==='bezorgen'&&o.adres?' \u00B7 \uD83D\uDCCD '+esc(o.adres):' \u00B7 '+T('bz.code','code')+' <b>'+o.pickup+'</b>')+'</div>'+
-          (knop?'<div class="h-mt50">'+knop+'</div>':'')+'</div>';
+          (knop?'<div class="h-mt50">'+knop+'</div>':'')+bzMisluktHtml(o)+'</div>';
       }).join('') : '<div class="empty">'+T('bz.geen','Nog geen lopende leveringen. Betaalde bestellingen verschijnen hier live.')+'</div>')+'</div>';
     // assortiment
     const prods = b.producten || [];
@@ -8535,6 +8537,7 @@
         '<button class="obtn primary" id="bzAdd">'+T('bz.f.voeg','Toevoegen')+'</button></div>' : '')+'</div>';
     el.innerHTML = html;
     // acties
+    bindBzMislukt();
     document.querySelectorAll('[data-bzaan]').forEach(k => k.addEventListener('click', async () => {
       try { await API.call('/supplier/bezorg/instellingen', { aan: k.dataset.bzaan === '1' }); await refresh(); openTab('bezorg'); } catch(e){ toast(e.message); }
     }));
@@ -10333,7 +10336,7 @@
         : etenRol==='management' ? 'Prijs, betaling, SLA en audit zijn één orderbeeld.' : 'Gerechten, modifiers, timing en station.';
     return '<article class="eten-order'+(vertraagd?' vertraagd':'')+'"><div class="eten-orderkop"><div><h4>'+esc(o.klant && o.klant.codenaam || 'Gast')+'</h4><p>'+esc(o.rekeningId || o.ref || o.id)+' · '+esc(o.kanaal)+'</p></div><span class="eten-fase">'+esc(o.status.label)+'</span></div>'+producten+
       (o.allergieControle || allergenen.length ? '<div class="eten-alert"><b>Allergiecontrole</b>'+(allergenen.length?' · '+esc(allergenen.join(', ')):' · persoonlijke controle vereist')+'</div>' : '')+
-      '<div class="eten-meta"><span>ETA '+(o.eta?esc(o.eta.minuten)+' min':'niet bekend')+'</span>'+(o.code?'<span>Code '+esc(o.code)+'</span>':'')+'<span>'+esc(o.statussen.betaling)+'</span></div><p class="eten-perfect"><b>Perfect Arrival</b> · '+esc(o.perfectArrival && o.perfectArrival.advies || roltekst)+'</p><div class="eten-actie"><strong>'+etenBedrag(o.prijs && o.prijs.totaal)+'</strong>'+(o.volgende?'<button class="obtn primary" data-eten-status="'+esc(o.volgende)+'" data-eten-rekening="'+esc(o.rekeningId)+'">'+esc(etenLabel(o.volgende))+'</button>':'<span class="soft-xs">'+esc(roltekst)+'</span>')+'</div></article>';
+      '<div class="eten-meta"><span>ETA '+(o.eta?esc(o.eta.minuten)+' min':'niet bekend')+'</span>'+(o.code?'<span>Code '+esc(o.code)+'</span>':'')+'<span>'+esc(o.statussen.betaling)+'</span></div><p class="eten-perfect"><b>Perfect Arrival</b> · '+esc(o.perfectArrival && o.perfectArrival.advies || roltekst)+'</p><div class="eten-actie"><strong>'+etenBedrag(o.prijs && o.prijs.totaal)+'</strong>'+(o.volgende?'<button class="obtn primary" data-eten-status="'+esc(o.volgende)+'" data-eten-rekening="'+esc(o.rekeningId)+'">'+esc(etenLabel(o.volgende))+'</button>':'<span class="soft-xs">'+esc(roltekst)+'</span>')+'</div>'+etenLusHtml(o)+'</article>';
   }
   /* Opbouw en bediening van het werkblad; de kaart zelf staat in 84a. */
   function renderEtenWerkblad(){
@@ -10358,6 +10361,7 @@
    want de delen van een bundel worden achter elkaar geplakt
    (scripts/bundel.js). */
   function bindEtenWerkblad(el){
+    bindEtenLus(el);
     el.querySelectorAll('[data-eten-rol]').forEach(b => b.addEventListener('click', () => { etenRol=b.dataset.etenRol; try{localStorage.setItem('rtg_eten_rol',etenRol);}catch(e){} laadEtenWerkblad(true); }));
     el.querySelectorAll('[data-eten-filter]').forEach(b => b.addEventListener('click', () => { const f=b.dataset.etenFilter; etenFilters=etenFilters.includes(f)?etenFilters.filter(x=>x!==f):etenFilters.concat(f); laadEtenWerkblad(true); }));
     const zoek = () => { etenZoek=$('#etenZoek').value.trim(); laadEtenWerkblad(true); };
@@ -10473,6 +10477,156 @@
       catch(e){ toast(e.message); }
     });
   }
+  /* RTG ETEN: DE WEG TERUG op de orderkaart. De heenweg (aannemen tot geleverd)
+     staat in ./leverancier-84.js; hier staat wat er kan als een bestelling niet
+     gewoon doorloopt. Welke knop er mag staan, zegt de server mee in de order;
+     hij beslist bij de tik opnieuw. */
+  function etenLusHtml(o){
+    if (o.bron !== 'horecarekening') return '';
+    const id = esc(o.rekeningId), a = o.acties || {}, uit = [];
+    const knop = (doe, tekst, soort) => '<button class="obtn'+(soort?' '+soort:'')+'" data-eten-lus="'+doe+'" data-eten-rekening="'+id+'">'+esc(tekst)+'</button>';
+    if (o.gestopt){
+      const g = o.gestopt;
+      uit.push('<p class="eten-perfect"><b>'+esc(T('eten.gestopt','Niet doorgegaan'))+'</b> · '+esc(g.reden || '')+(g.terugCenten?' · '+etenBedrag(g.terugCenten)+' '+esc(T('eten.terug','terugbetaald')):'')+'</p>');
+      if (g.geldNogBezig) uit.push('<div class="eten-alert">'+esc(T('eten.geldnog','Het geld is nog niet terug bij de gast.'))+'</div>'+knop('weiger', T('eten.afmaken','Teruggave afmaken'), 'primary'));
+      return uit.join('');
+    }
+    if (o.wachtOpZaak) uit.push('<div class="eten-alert">'+esc(T('eten.wacht','De gast heeft betaald en wacht op uw antwoord.'))+'</div>');
+    if (a.weigeren) uit.push(knop('weiger', T('eten.weiger','Weigeren'), 'warn'));
+    if (o.fase === 'onderweg') uit.push(knop('nietthuis', T('bz.nietthuis','Niemand thuis')));
+    if (o.fase === 'niet-thuis') uit.push('<div class="eten-alert">'+esc(T('bz.niemand','Er deed niemand open. Wat doet u met de bestelling?'))+'</div>'+
+      knop('opnieuw', T('bz.opnieuw','Opnieuw bezorgen'), 'primary')+knop('geldterugthuis', o.prijs.betaald > 0 ? T('bz.geldterug','Terug naar de zaak, geld terug') : T('bz.terugzaak','Terug naar de zaak'))+
+      (o.prijs.betaald > 0 ? knop('geengeld', T('bz.geengeld','Terug naar de zaak, geen geld terug'), 'warn') : ''));
+    const h = o.herstel || {}, k = h.klacht;
+    if (k && !k.opgelostAt){
+      uit.push('<div class="eten-alert"><b>'+esc(T('eten.klacht','Klacht'))+'</b> · '+esc(k.tekst || '')+'</div>');
+      (o.producten || []).filter(p => !p.gecorrigeerd).forEach(p =>
+        uit.push('<button class="obtn" data-eten-lus="correctie" data-eten-rekening="'+id+'" data-eten-regel="'+esc(p.id)+'">'+esc(p.naam)+' '+esc(T('eten.eraf','van de rekening'))+'</button>'));
+    }
+    (h.correcties || []).filter(c => c.openCenten > 0).forEach(c =>
+      uit.push('<button class="obtn primary" data-eten-lus="geldterug" data-eten-rekening="'+id+'" data-eten-regel="'+esc(c.id)+'">'+etenBedrag(c.openCenten)+' '+esc(T('eten.geldterug','teruggeven voor'))+' '+esc(c.naam)+'</button>'));
+    if (k && !k.opgelostAt) uit.push(knop('klacht', T('eten.antwoord','Klacht beantwoorden'), 'primary'));
+    if (k && k.opgelostAt) uit.push('<p class="eten-perfect"><b>'+esc(T('eten.klachtdicht','Klacht beantwoord'))+'</b> · '+esc(k.antwoord || '')+'</p>');
+    return uit.length ? '<div class="eten-filters">'+uit.join('')+'</div>' : '';
+  }
+
+  function bindEtenLus(el){
+    const orders = () => (etenWerk && etenWerk.orders) || [];
+    const doe = async (b, pad, body, klaar) => {
+      b.disabled = true;
+      try { await API.call(pad, body); toast(klaar); }
+      catch(e){ toast(e.message); b.disabled = false; }
+      await laadEtenWerkblad(true);
+    };
+    const taken = {
+      weiger(b, o){
+        const reden = o.gestopt ? o.gestopt.reden : (window.prompt(T('eten.waarom','Waarom gaat deze bestelling niet door? De gast leest dit.')) || '').trim();
+        if (reden) return doe(b, '/supplier/eten/weiger', { rekeningId:o.rekeningId, reden }, T('eten.geweigerd','De bestelling is gestopt en de gast heeft bericht.'));
+      },
+      nietthuis: (b, o) => doe(b, '/supplier/eten/niet-thuis', { rekeningId:o.rekeningId }, T('eten.nietthuisok','Genoteerd; de gast heeft bericht.')),
+      opnieuw: (b, o) => doe(b, '/supplier/eten/niet-thuis/besluit', { rekeningId:o.rekeningId, besluit:'opnieuw' }, T('eten.opnieuwok','De bestelling kan opnieuw onderweg.')),
+      geldterugthuis: (b, o) => doe(b, '/supplier/eten/niet-thuis/besluit', { rekeningId:o.rekeningId, besluit:'geld-terug' }, T('eten.retourok','De bestelling is gestopt en de gast heeft bericht.')),
+      geengeld(b, o){
+        const reden = (window.prompt(T('bz.waaromgeen','Waarom krijgt de gast geen geld terug? De gast leest dit.')) || '').trim();
+        if (reden) return doe(b, '/supplier/eten/niet-thuis/besluit', { rekeningId:o.rekeningId, besluit:'geen-geld', reden }, T('eten.retourok','De bestelling is gestopt en de gast heeft bericht.'));
+      },
+      correctie(b, o){
+        const reden = (window.prompt(T('eten.watmis','Wat ging er mis met dit gerecht? De gast leest dit.')) || '').trim();
+        if (reden) return doe(b, '/supplier/horeca/rekening/regel/corrigeer', { rekeningId:o.rekeningId, regelId:b.dataset.etenRegel,
+          grond:'verkeerd-bereid', reden }, T('eten.isaf','Het gerecht staat niet meer op de rekening.'));
+      },
+      async geldterug(b, o){
+        // het geld gaat terug langs de betaling waarlangs het binnenkwam; bij twee betalingen eerst langs de eerste
+        const c = o.herstel.correcties.find(x => x.id === b.dataset.etenRegel), betaling = o.herstel.betalingen.find(x => x.over > 0);
+        if (!c || !betaling) return;
+        const centen = Math.min(c.openCenten, betaling.over);
+        if (!window.confirm(etenBedrag(centen)+' '+T('eten.zeker','teruggeven aan de gast?'))) return;
+        await doe(b, '/supplier/horeca/teruggave', { rekeningId:o.rekeningId, correctieId:c.id, betalingId:betaling.id, centen,
+          reden:'Klacht: '+c.reden, idem:'klacht:'+c.id+':'+betaling.id+':'+c.openCenten }, T('eten.isterug','Het geld gaat terug naar de gast.'));
+      },
+      klacht(b, o){
+        const tekst = (window.prompt(T('eten.watzeg','Wat wilt u de gast antwoorden?')) || '').trim(); if (!tekst) return;
+        const terug = o.herstel.correcties.length > 0;
+        return doe(b, '/supplier/eten/klacht', { rekeningId:o.rekeningId, antwoord:tekst, uitkomst: terug ? 'teruggave'
+          : window.confirm(T('eten.opnieuw','Heeft u het gerecht opnieuw gemaakt? Kies Annuleren als u alleen uitleg geeft.')) ? 'vervangen' : 'uitleg' },
+        T('eten.klachtok','De gast heeft uw antwoord.'));
+      }
+    };
+    el.querySelectorAll('[data-eten-lus]').forEach(b => b.addEventListener('click', () => {
+      const o = orders().find(x => x.rekeningId === b.dataset.etenRekening), taak = taken[b.dataset.etenLus];
+      if (o && taak) taak(b, o);
+    }));
+  }
+
+  /* NIEMAND THUIS, en een rit teruggeven: de knoppen op het bezorgblad van de
+     zaak (./leverancier-68.js tekent de levering, dit de weg terug). */
+  function bzMisluktHtml(o){
+    if (o.levering !== 'bezorgen') return '';
+    const knop = (doe, tekst, soort) => '<button class="obtn'+(soort?' '+soort:'')+'" data-bzmis="'+doe+'" data-ref="'+esc(o.ref)+'">'+esc(tekst)+'</button>';
+    if (o.status === 'niet thuis') return '<div class="ds">'+esc(T('bz.niemand','Er deed niemand open. Wat doet u met de bestelling?'))+'</div><div class="s-d7civ9">'+
+      knop('opnieuw', T('bz.opnieuw','Opnieuw bezorgen'), 'primary')+
+      (actor().manager ? knop('geldterug', T('bz.geldterug','Terug naar de zaak, geld terug')) + knop('geengeld', T('bz.geengeld','Terug naar de zaak, geen geld terug'), 'warn') : '')+'</div>';
+    if (o.status === 'onderweg') return '<div class="h-mt50">'+knop('nietthuis', T('bz.nietthuis','Niemand thuis'))+'</div>';
+    return o.bezorger ? '<div class="h-mt50">'+knop('teruggeef', T('bz.teruggeef','Rit teruggeven'))+'</div>' : '';
+  }
+  function bindBzMislukt(){
+    document.querySelectorAll('[data-bzmis]').forEach(k => k.addEventListener('click', async () => {
+      const ref = k.dataset.ref, wat = k.dataset.bzmis;
+      let pad = '/supplier/bezorg/niet-thuis/besluit', body = { ref, besluit:'opnieuw' };
+      if (wat === 'nietthuis'){ pad = '/supplier/bezorg/niet-thuis'; body = { ref }; }
+      if (wat === 'teruggeef'){ pad = '/supplier/bezorg/teruggeef'; body = { ref }; }
+      if (wat === 'geldterug'){
+        if (!window.confirm(T('bz.zekergeld','De gast krijgt het hele bedrag terug. Doorgaan?'))) return;
+        pad = '/supplier/refund'; body = { ref };
+      }
+      if (wat === 'geengeld'){
+        const reden = (window.prompt(T('bz.waaromgeen','Waarom krijgt de gast geen geld terug? De gast leest dit.')) || '').trim();
+        if (!reden) return;
+        body = { ref, besluit:'retour', reden };
+      }
+      k.disabled = true;
+      try { await API.call(pad, body); toast(T('bz.misok','Bijgewerkt; de gast heeft bericht als dat nodig is.')); } catch(e){ toast(e.message); }
+      await refresh(); openTab('bezorg');
+    }));
+  }
+
+  /* TUSSEN JA EN NEE BIJ EEN TAFEL: een andere tijd voorstellen, doorzetten naar
+     een manager, en een bevestigde tafel toch afzeggen. De rij zelf staat in
+     ./leverancier-59.js, de regels op de server (kern/ervaring/tafel-einde.js). */
+  function resUitzonderTekst(r){
+    if (r.status === 'tegenvoorstel') return ' · '+esc(T('res.voorstel','voorgesteld in plaats van')+' '+r.gevraagdeTijd+', '+T('res.tot','geldig tot')+' '+new Date(r.tegenvoorstel.geldigTot).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}));
+    if (r.status === 'aangevraagd' && r.doorgezet) return ' · '+esc(T('res.doorgezet','manager beslist:')+' '+r.doorgezet.reden);
+    return '';
+  }
+  function resUitzonderKnoppen(r, vandaag){
+    const uit = [];
+    if (r.status === 'aangevraagd'){
+      uit.push('<button class="obtn js-restijd">'+T('res.anderetijd','Andere tijd')+'</button>');
+      if (!r.doorgezet && !actor().manager) uit.push('<button class="obtn js-resdoor">'+T('res.doorzetten','Vraag manager')+'</button>');
+    }
+    if (r.status === 'bevestigd') uit.push('<button class="obtn warn js-resaf">'+T('res.annuleer','Annuleren')+'</button>');
+    if (r.status === 'no-show' && vandaag) uit.push('<button class="obtn js-restoch">'+T('res.toch','Toch gekomen')+'</button>');
+    return uit;
+  }
+  function bindResUitzonder(el, id, doe){
+    const op = (klasse, fn) => { const b = el.querySelector(klasse); if (b) b.addEventListener('click', fn); };
+    op('.js-restijd', () => {
+      const tijd = (window.prompt(T('res.tijdp','Welke tijd kunt u wel bieden? (bijv. 21:15)')) || '').trim();
+      if (!tijd) return;
+      const geldigMin = Number(window.prompt(T('res.minp','Hoeveel minuten houdt u die tafel vast?'), '60')) || 60;
+      doe('/supplier/reservering/tegenvoorstel', { id, tijd, geldigMin }, T('res.tijdok','Voorstel verstuurd; de gast zegt ja of nee.'));
+    });
+    op('.js-resdoor', () => {
+      const reden = (window.prompt(T('res.doorp','Waarom moet een manager beslissen?')) || '').trim();
+      if (reden) doe('/supplier/reservering/doorzetten', { id, reden }, T('res.doorok','De manager heeft bericht.'));
+    });
+    op('.js-resaf', () => {
+      const reden = (window.prompt(T('res.afp','Waarom gaat deze tafel niet door? De gast leest dit.')) || '').trim();
+      if (reden) doe('/supplier/reservering/annuleer', { id, reden }, T('res.afok','Tafel geannuleerd; de gast heeft bericht.'));
+    });
+    op('.js-restoch', () => doe('/supplier/reservering/komst', { id, actie:'aangekomen' }, T('res.ertoast','Welkom; de tafel staat op bezet.')));
+  }
+
   /* ---------- ledenprijsgarantie: een lid zag uw prijs elders lager ----------
      Op Home en niet onder Bestellingen: ook een zaak zonder kaart kan er een
      krijgen. Leeg blijft het blok weg. Beslissen is voor de manager. */

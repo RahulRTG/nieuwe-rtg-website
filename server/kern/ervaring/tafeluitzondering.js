@@ -35,7 +35,7 @@ module.exports = (ctx) => {
   function tegenvoorstel(supplier, actor, rid, b) {
     const r = vind(supplier.code, rid);
     if (!r) return { status: 404, error: 'Reservering niet gevonden.' };
-    if (r.status !== 'aangevraagd') return { status: 409, error: 'Deze reservering is al ' + r.status + '.' };
+    if (r.status !== 'aangevraagd' || capaciteit.aanvraagVerlopen(r)) return { status: 409, error: 'Deze reservering is al ' + (r.status === 'aangevraagd' ? 'verlopen' : r.status) + '.' };
     if (r.doorgezet && !(actor && actor.manager)) return { status: 403, error: 'Deze aanvraag is doorgezet; een manager beslist.' };
     const tijd = String(b.tijd || '');
     if (!/^\d{2}:\d{2}$/.test(tijd) || tijd === r.tijd) return { status: 400, error: 'Welke andere tijd kunt u bieden?' };

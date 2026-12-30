@@ -3,7 +3,7 @@ const { coord } = require('../../kern/util');
 const { overgang } = require('../../kern/horeca/bezorgovergang');
 const { datumIn, datumVan } = require('../../kern/tijdzone');
 const { productKenmerken } = require('../../kern/lidacties/bestelveiligheid');
-const KLAAR = ['geweigerd', 'terugbetaald', 'bezorgd', 'opgehaald'];
+const KLAAR = ['geweigerd', 'terugbetaald', 'retour', 'bezorgd', 'opgehaald'];
 module.exports = (kern) => {
   const { app, crypto, db, logActivity, magBezorgen, haversine, etaMinutes, managerOnly, notify, save, schoon, sseToCustomer, sseToOffice, sseToSupplier, supplierAuth } = kern;
   const { orderMetRef, ordersVanZaak } = kern.transactiesZaak;
@@ -70,6 +70,7 @@ app.post('/api/supplier/bezorg/product', supplierAuth, (req, res) => {
 /* Alles wat er nu loopt: voor de zaak-tab en de bezorger-PDA. */
 app.post('/api/supplier/bezorg/overzicht', supplierAuth, (req, res) => {
   const s = req.supplier;
+  kern.bezorgHerinner(s.code); // ./bezorg-mislukt.js
   const lopend = ordersVanZaak(s.code).filter(o => o.levering &&
     !KLAAR.includes(o.status) && o.status !== 'wacht-op-betaling').slice(0, 60);
   const vandaag = datumIn();

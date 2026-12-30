@@ -20,7 +20,10 @@ module.exports = (kern) => {
      de rekening verandert landt gewoon. Zie kern/horeca.js bij Hlees. */
   const leesdoos = code => horeca.Hlees(code);
 
-  app.post('/api/supplier/eten/werkblad', supplierAuth, (req, res) => {
+  require('./eten-lus')(kern, { horeca, beeld });
+
+  app.post('/api/supplier/eten/werkblad', supplierAuth, async (req, res) => {
+    await kern.etenLus.loopNa(req.supplier.code, Object.values(leesdoos(req.supplier.code).rekeningen || {}));
     res.json(partnerwerk.werkbladVan(req.supplier, req.body || {}, req.actor));
   });
 
@@ -79,11 +82,12 @@ module.exports = (kern) => {
     rek.audit = rek.audit.slice(-400);
   }
 
-  app.post('/api/supplier/eten/status', supplierAuth, (req, res) => {
+  app.post('/api/supplier/eten/status', supplierAuth, async (req, res) => {
     const rek = rekeningVan(req, res); if (!rek) return;
     const naar = String((req.body || {}).status || '');
     const toegestaan = ['geaccepteerd','in-bereiding','klaar','overgedragen','onderweg','geleverd'];
     if (!toegestaan.includes(naar)) return res.status(400).json({ error:'Onbekende RTG Eten-status.' });
+    if (rek.stopt || !['open','betaald'].includes(rek.status)) return res.status(409).json({ error:'Deze bestelling gaat niet meer door.' });
     const regels = (rek.regels || []).filter(r => !r.bezorgkosten);
     const voor = beeld.projecteerRekening({ zaakcode:req.supplier.code, zaak:req.supplier,
       rekening:rek, horecaDoos:doos(req.supplier.code) });
@@ -141,7 +145,10 @@ module.exports = (kern) => {
          de gast. Het adres als tekst blijft bij de bestelling. */
       if (rek.bezorg) { rek.bezorg.stand = 'geleverd'; rek.bezorg.lat = null; rek.bezorg.lng = null; }
     }
-    audit(rek, req, 'status', null, naar); save();
+    delete rek.wachtOpZaak;
+    audit(rek, req, 'status', null, naar);
+    await kern.etenLus.standGewijzigd(req.supplier.code, rek, naar); // de gast hoort elke stap een keer
+    save();
     logActivity(req.supplier.code, req.actor, 'zette RTG Eten-order ' + rek.id + ' op ' + naar);
     if (sseToSupplier) sseToSupplier(req.supplier.code, 'sync', { scope:'eten' });
     const o = beeld.projecteerRekening({ zaakcode:req.supplier.code, zaak:req.supplier,

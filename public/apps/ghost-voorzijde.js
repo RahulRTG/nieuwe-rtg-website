@@ -17,6 +17,7 @@
   let GHOST = null;
   if (window.RTGUitvoer) RTGUitvoer.bron(() => {
     if (!GHOST) return null;
+    if (GHOST.feiten) return { naam: 'evenementen', kolommen: ['tijd', 'knooppunt', 'evenement'], rijen: GHOST.momenten.map(m => [m.tijd, m.knooppunt, m.bronnen.join(', ')]) };
     if ((GHOST.waarschuwingen || []).length) {
       return { naam: 'waarschuwingen',
         kolommen: ['tijd', 'knooppunt', 'kans in procenten', 'advies', 'zonder ingrijpen', 'met advies', 'winst'],
@@ -76,6 +77,8 @@
   /* Ontbrekende voorspellingen zijn onbekend, nooit "rustig rijden". Alleen
      de velden die dit scherm gebruikt worden gecontroleerd; de server rekent. */
   function volledig(d) {
+    if (d && d.feiten) return typeof d.stad === 'string' && typeof d.toelichting === 'string' && Number.isFinite(d.gepland) &&
+      Array.isArray(d.momenten) && d.momenten.every(m => m && typeof m.tijd === 'string' && typeof m.knooppunt === 'string' && Array.isArray(m.bronnen));
     return d && Number.isFinite(d.horizonUren) && typeof d.stad === 'string' &&
       Number.isFinite(d.drempel) && typeof d.toelichting === 'string' &&
       Array.isArray(d.knooppunten) && d.knooppunten.every(p => typeof p === 'string') &&
@@ -88,6 +91,7 @@
   }
 
   function toon(d) {
+    if (d.feiten) return toonFeiten(d);
     $('#uitleg').textContent = 'De Ghost Driver rijdt de komende ' + d.horizonUren + ' uur alvast door ' + d.stad +
       ' en meldt uren van tevoren waar het vast dreigt te lopen.';
     const kn = d.knooppunten.slice(0, 8);
@@ -107,6 +111,26 @@
       lijst.appendChild(maak('p', 'ds-meta', 'De komende ' + d.horizonUren + ' uur ziet de spookrit nergens een opstopping aankomen. Rustig rijden.'));
     }
     for (const w of d.waarschuwingen) lijst.appendChild(waarschuwing(w));
+    GHOST = d;
+    $('#vStatus').hidden = true;
+    $('#vGhost').hidden = false;
+  }
+
+  /* Zonder verkeersdienst geen kansen, maar wat het huis zeker weet. */
+  function toonFeiten(d) {
+    $('#uitleg').textContent = 'Dit weten we over de komende ' + d.horizonUren + ' uur in ' + d.stad + '.';
+    $('#bouwstenen').textContent = d.toelichting;
+    leeg($('#uren'));
+    $('#urenSub').textContent = d.gepland === 1 ? 'U hebt 1 geplande rit.' : 'U hebt ' + d.gepland + ' geplande ritten.';
+    const lijst = $('#lijst'); leeg(lijst);
+    if (!d.momenten.length) lijst.appendChild(maak('p', 'ds-meta', 'Er loopt geen evenement met verkochte kaarten uit in deze uren.'));
+    for (const m of d.momenten) {
+      const k = maak('article', 'ds-kaart'), b = maak('div', 'ds-kaart__inhoud');
+      b.appendChild(maak('p', 'ds-label', 'rond ' + m.tijd));
+      b.appendChild(maak('h3', 'ds-kaart__titel', 'Gasten vertrekken bij ' + m.knooppunt));
+      for (const o of m.bronnen) b.appendChild(maak('p', 'ds-meta', o));
+      k.appendChild(b); lijst.appendChild(k);
+    }
     GHOST = d;
     $('#vStatus').hidden = true;
     $('#vGhost').hidden = false;

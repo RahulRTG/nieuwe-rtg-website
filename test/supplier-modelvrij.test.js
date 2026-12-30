@@ -44,7 +44,7 @@ test('dagelijkse MEP blijft een afvinkbare regelplanning zonder provider', async
     anthropic: { messages: { create: async () => { calls++; throw Error('verboden'); } } }
   }));
   const req = { body: {}, actor: { name: 'Kok' }, supplier: {
-    code: 'ZAAK', dailyMeps: {}, menu: [{ id: 'soep', name: 'Soep', station: 'warm' }]
+    code: 'ZAAK', dailyMeps: {}, tables: [{ id: 't1', seats: 24 }], menu: [{ id: 'soep', name: 'Soep', station: 'warm' }]
   } };
   let result; const res = { json: x => { result = x; } };
   await routes.get('/api/supplier/mep/daily')(req, res);

@@ -135,6 +135,20 @@ for (const lateFocus of [false, true]) test('het lid past het Rome-concept op he
     assert.match(await kaart.locator('.afgeleid').textContent(), /Groepsbudget: maximaal € 5\.600/);
     const voorModel = model.verzoeken.length;
 
+    /* Wie in de kaart staat, houdt de cursor. Bij het openen van het gesprek zet
+       de app hem na 120 ms in het vraagveld; viel dat samen met het eerste
+       aanraken van de kaart, dan ging het getypte naar Rahul en bleef de kaart
+       op versie 1. Dat was de zak van 21 december. Hier nagespeeld: opnieuw
+       openen, meteen in de kaart gaan staan, en wachten tot na dat moment. */
+    assert.equal(await page.evaluate(async () => {
+      const veld = document.querySelector('.rtg-conceptwerk input[name="reizigers"]');
+      document.querySelector('.rtg-command-close').click();
+      document.querySelector('.rtg-rahul-tab').click();
+      for (let i = 0; i < 100 && document.activeElement !== veld; i++) { veld.focus(); await new Promise((r) => setTimeout(r, 5)); }
+      await new Promise((r) => setTimeout(r, 400));
+      return document.activeElement === veld;
+    }), true, 'de cursor blijft in de kaart');
+
     // het lid past het concept op het scherm aan, zonder iets tegen Rahul te zeggen
     await kaart.locator('input[name="reizigers"]').fill('8');
     if (lateFocus) assert.ok(await page.evaluate(() => window.__focusProef > 0), 'de late openingsfocus is werkelijk uitgevoerd');
@@ -142,10 +156,7 @@ for (const lateFocus of [false, true]) test('het lid past het Rome-concept op he
        browserhandeling als uit het veld tabben, maar laat de uitkomst niet
        afhangen van welk volgend element onder CI op dat moment focus krijgt. */
     await kaart.locator('input[name="reizigers"]').blur();
-    /* Deze stap zakte op 21 december 2026 een keer in de CI (versie bleef 1)
-       en liet zich hier niet naspelen: 12 van 12 runs onder belasting kwamen
-       met een enkele POST op versie 2. Zakt hij weer, dan zegt de melding wat
-       de kaart op dat moment was, zodat de oorzaak uit de CI zelf te lezen is. */
+    // zakt dit, dan zegt de melding wat de kaart op dat moment was
     await page.waitForFunction(() => document.querySelector('.rtg-conceptwerk').getAttribute('data-versie') === '2', null, { timeout: 10000 })
       .catch(async (e) => {
         const stand = await page.evaluate(() => [...document.querySelectorAll('.rtg-conceptwerk')].map((k) => ({

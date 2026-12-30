@@ -20,7 +20,7 @@
           .map(x => '<div class="s-yabwgt">'+
             '<div class="s-1pbo3xb">'+x[0]+'</div>'+
             '<div class="s-ifv4d7">'+x[1]+'</div></div>').join('')+'</div>'+
-          '<div class="tkc-who h-mt50">'+T('bz.nulcom','RTG rekent 0% commissie: deze omzet is volledig van u.')+'</div>'+
+          '<div class="tkc-who h-mt50">'+T('bz.nulcom','RTG rekent 0% commissie; bij RTG Pay gaat alleen het tarief van de betaaldienst eraf.')+'</div>'+
           '<div class="s-zuehxw">'+
           '<button class="obtn" id="boBrief">'+T('bz.brief','Dagbriefing')+'</button>'+
           '<button class="obtn ghost" id="boRapport">'+T('z3.rapport','Weekrapport')+' (print)</button>'+

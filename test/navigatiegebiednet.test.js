@@ -17,6 +17,7 @@
    Draai los: node --test test/navigatiegebiednet.test.js */
 'use strict';
 
+process.env.RTG_MAGNAAT_TEST = '1';   // deze toets rekent op de voorbeeldwereld
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

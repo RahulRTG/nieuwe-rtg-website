@@ -23,6 +23,7 @@
      pda.js         de Overheids-PDA voor al het personeel van alle
                     rijkskantoren (receptie, security, schoonmaak, bode) */
 const { demoAan } = require('../demostand');
+const { INSTANTIES } = require('../loketaansluiting');
 const tijdzone = require('../tijdzone');
 
 const { IB, TOESLAGEN, UITKERINGEN, RECHTSVORMEN, RIJBEWIJS_CATS, SUBSIDIES, WATERHEFFINGEN, WATERMELD, WATER_STATUS } = require('./demo-beleid');
@@ -85,6 +86,8 @@ function maakOverheid({ db, save, crypto, anthropic, findSupplier, notify, notif
   }
   // pijler 1: Berichtenbox (lezen + gelezen markeren)
   function berichten(key) {
+    // RTG stuurt geen post namens de overheid; dan staat hier alleen de weg ernaartoe
+    if (!demoAan()) return { ok: true, aangesloten: false, berichten: [], ongelezen: 0, instanties: INSTANTIES };
     seed();
     return { ok: true, berichten: (db.data.rijkBerichten || []).filter(b => b.key === key).slice(0, 80)
       .map(b => ({ id: b.id, van: b.van, titel: b.titel, tekst: b.tekst, soort: b.soort, gelezen: !!b.gelezen, at: b.at })),

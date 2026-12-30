@@ -2170,19 +2170,11 @@
       "geprobeerd": 4
     },
     "bank.test.js": {
-      "soort": "gericht",
+      "soort": "server",
       "staat": "gezakt",
-      "module": "server/kern/bank/rondes.js",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/private/tmp/rtg-round-order-final-proof/bank.test.js.evidence.json",
-        "sha256": "b46a44392c831b9e293f4011d6d568afde4d4b2b19cffcec39a391498985daa3",
-        "commit": "638e5a995db3335b938585e227961795ebb1e273",
-        "sourceSha256": "e49a83f2d5115aed069f4a6aa42f83a74069084bc60c0ef4071ebaeb7c5ea74e",
-        "testSha256": "2571ee0dae424bb91b659486d9752ce67daeb1c1f933d625e52e90abd8bb86f7"
-      }
+      "operator": "liegpoort /api/",
+      "gezakt": 26,
+      "scherp": "gezakt"
     },
     "bankbeveiliging.test.js": {
       "soort": "server",
@@ -2755,11 +2747,18 @@
       "gezakt": 10,
       "scherp": "gezakt"
     },
+    "beroepenbieb.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
     "beroepenbieb.test.js": {
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
-      "gezakt": 3,
+      "gezakt": 4,
       "scherp": "gezakt"
     },
     "beschermd.test.js": {
@@ -5718,7 +5717,7 @@
       "soort": "puur",
       "staat": "gezakt",
       "module": "scripts/crashproef.js",
-      "operator": "===->!==#0",
+      "operator": "voorwaarde-omkeren#0",
       "gezakt": 3,
       "geprobeerd": 1
     },
@@ -10103,6 +10102,14 @@
       "gezakt": 2,
       "scherp": "overleefd"
     },
+    "hervatten.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/onderwijs.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 5,
+      "geprobeerd": 1
+    },
     "historisch-account-fixture.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -11025,6 +11032,21 @@
       "operator": "liegpoort /api/",
       "gezakt": 6,
       "scherp": "overleefd"
+    },
+    "inrichting.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "inrichting.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/inrichting.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 5,
+      "geprobeerd": 1
     },
     "instant-reality-routes.test.js": {
       "soort": "server",
@@ -12661,6 +12683,13 @@
       "staat": "gezakt",
       "operator": "liegpoort /api/",
       "gezakt": 3,
+      "scherp": "gezakt"
+    },
+    "leesbaar-ledenapp.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
       "scherp": "gezakt"
     },
     "leespad-schrijft-niet.test.js": {
@@ -16077,6 +16106,14 @@
       "gezakt": 6,
       "geprobeerd": 1
     },
+    "niets-bedacht.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/zorgpolis.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
     "nieuwe-endpoints.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -18078,8 +18115,8 @@
       "soort": "puur",
       "staat": "gezakt",
       "module": "server/kern/payroll/regelpakket.js",
-      "operator": "===->!==#0",
-      "gezakt": 1,
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 10,
       "geprobeerd": 1
     },
     "payroll-dossier.test.js": {
@@ -18117,8 +18154,8 @@
       "soort": "puur",
       "staat": "gezakt",
       "module": "server/kern/payroll/regelpakket.js",
-      "operator": "===->!==#0",
-      "gezakt": 2,
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 8,
       "geprobeerd": 1
     },
     "payroll-register-verzuim.test.js": {
@@ -22758,6 +22795,13 @@
       "gezakt": 1,
       "geprobeerd": 1
     },
+    "schoolaiconcept.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 4,
+      "scherp": "gezakt"
+    },
     "schoolbeeld.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -22785,6 +22829,20 @@
       "staat": "gezakt",
       "operator": "liegpoort /api/",
       "gezakt": 15,
+      "scherp": "gezakt"
+    },
+    "schoolcasus.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "schoolcasus.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
       "scherp": "gezakt"
     },
     "schooldirectie.test.js": {
@@ -22815,6 +22873,13 @@
       "gezakt": 9,
       "scherp": "gezakt"
     },
+    "schoolgesproken.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
     "schoolhulplijn.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -22829,11 +22894,26 @@
       "gezakt": 1,
       "scherp": "gezakt"
     },
+    "schoolinvoerpdf.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/office/zip.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
     "schoolkoppel.test.js": {
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
       "gezakt": 9,
+      "scherp": "gezakt"
+    },
+    "schoolleerlijn.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 5,
       "scherp": "gezakt"
     },
     "schoolleerplan.test.js": {
@@ -22850,6 +22930,20 @@
       "gezakt": 17,
       "scherp": "gezakt"
     },
+    "schoollestekst.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "schoolmeelezen.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 3,
+      "scherp": "gezakt"
+    },
     "schoolniveau.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -22857,11 +22951,32 @@
       "gezakt": 3,
       "scherp": "gezakt"
     },
+    "schooloefenbedrijf.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "schooloefenbedrijf.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
     "schoolofficieel.test.js": {
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
       "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "schoolopname.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 4,
       "scherp": "gezakt"
     },
     "schoolpeiling.test.js": {
@@ -22876,6 +22991,13 @@
       "staat": "gezakt",
       "operator": "liegpoort /api/",
       "gezakt": 6,
+      "scherp": "gezakt"
+    },
+    "schoolreactie.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 4,
       "scherp": "gezakt"
     },
     "schoolrest.test.js": {
@@ -22912,6 +23034,27 @@
       "staat": "gezakt",
       "operator": "liegpoort /api/",
       "gezakt": 3,
+      "scherp": "gezakt"
+    },
+    "schoolvragenbank.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 2,
+      "scherp": "gezakt"
+    },
+    "schoolwatals.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "schoolwatals.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
       "scherp": "gezakt"
     },
     "schorspoort-spelling.test.js": {
@@ -24762,6 +24905,13 @@
       "staat": "gezakt",
       "operator": "liegpoort /api/",
       "gezakt": 6,
+      "scherp": "gezakt"
+    },
+    "startcheck.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
       "scherp": "gezakt"
     },
     "startpagina.test.js": {

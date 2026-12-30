@@ -31,7 +31,8 @@ test('Ter plaatse houdt prijsvarianten stabiel en bedient live-acties voor Stop'
     'de ticketprijs mag dezelfde koophandeling geen tweede identiteit geven');
   assert.match(live, /id="liveTaxi" data-hoofdactie/,
     'de eenmalige taxi-opener moet voor een afsluitende live-actie worden geraakt');
-  for (const id of ['liveHier', 'liveSim', 'liveShare']) {
+  assert.doesNotMatch(live, /simulateRide|liveSim/, 'een nagespeelde rit stuurt partners een positie die niet bestaat');
+  for (const id of ['liveHier', 'liveShare']) {
     assert.match(live, new RegExp('id="' + id + '" data-contextactie'), id + ' blijft in de actieve live-route');
   }
 });

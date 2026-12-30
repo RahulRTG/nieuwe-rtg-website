@@ -55,9 +55,8 @@ const ANDERE_ZAAK = 'SAROCA';      // een zaak in Spanje, om te scheiden
 const MANAGER = 99;                // Evi van Dalen, gebouwmanager bij MERIDIAAN
 const PERIODE = '2026-03';
 /* Besluit van de eigenaar (30 december 2026): deze toets draait op een vaste dag. Hij
-   gaat over de meegeleverde jaargang 2026 en zakte vanaf 30 december op elke tak, omdat
-   er nog geen jaargang 2027 ligt. Die cijfers verzinnen we niet; dat 2027 ontbreekt,
-   meldt het kantoor zelf (/api/office/payroll/verval), en dat bewijst deze toets hier. */
+   gaat over de meegeleverde jaargangen en zakte rond de jaarwisseling op elke tak. Dat een
+   jaargang afloopt zonder opvolger, meldt het kantoor zelf (/api/office/payroll/verval). */
 const VANDAAG = '2026-06-15';
 
 let srv, base, gedeeld, eigenaar;
@@ -299,10 +298,14 @@ test('een pakket aanmerken verandert het wereldbeeld van de dekking', async () =
 });
 
 test('een jaargang die afloopt zonder opvolger wordt vooruit gemeld, en niet eerder', async () => {
+  /* De laatste jaargang telt, niet die van vandaag: rond de jaarwisseling ligt de
+     opvolger er al en is het einde van de lopende dus geen gat. */
   const dag = (s) => new Date(s + 'T00:00:00Z').getTime();
-  const dagenTot = Math.round((dag(spoor.geldigTot) - dag(VANDAAG)) / 86400000);
+  const laatste = (await api('/api/office/payroll/regels', { land: 'NL' }, gedeeld)).body.pakketten
+    .reduce((a, b) => (b.geldigTot > a.geldigTot ? b : a));
+  const dagenTot = Math.round((dag(laatste.geldigTot) - dag(VANDAAG)) / 86400000);
   assert.ok(dagenTot >= 2,
-    'deze toets gaat over vooruitkijken; de NL-jaargang loopt tot ' + spoor.geldigTot +
+    'deze toets gaat over vooruitkijken; de laatste NL-jaargang loopt tot ' + laatste.geldigTot +
     ' en dat is al (bijna) voorbij -- er hoort een nieuwe jaargang te liggen');
 
   const dichtbij = await api('/api/office/payroll/verval', { dagen: 1 }, gedeeld);
@@ -313,8 +316,8 @@ test('een jaargang die afloopt zonder opvolger wordt vooruit gemeld, en niet eer
   const ver = await api('/api/office/payroll/verval', { dagen: dagenTot + 5 }, gedeeld);
   const nl = (ver.body.verloopt || []).find(v => v.land === 'NL');
   assert.ok(nl, 'over de horizon heen hoort de januarifout gemeld te worden: ' + uitleg(ver));
-  assert.equal(nl.geldigTot, spoor.geldigTot);
-  assert.equal(nl.versie, spoor.versie);
+  assert.equal(nl.geldigTot, laatste.geldigTot);
+  assert.equal(nl.versie, laatste.versie);
   assert.ok(nl.personeel > 0, 'met hoeveel mensen het raakt');
   assert.match(nl.uitleg, /geen loonrun meer/, 'en wat het betekent, in gewone taal');
 });
@@ -485,6 +488,13 @@ test('een contract wordt op de persoon vastgelegd en komt terug in de personeels
 /* ------------------------------------------------------------- de loonrun */
 
 test('een loonrun hoort bij een zaak, en een bevinding wordt verklaard en niet weggeklikt', async () => {
+  /* De run gaat over PERIODE en vraagt dus het pakket van toen; dat is na de
+     jaarwisseling een ander dan het pakket van vandaag dat hierboven is aangemerkt. */
+  const toen = (await api('/api/office/payroll/regels', { land: 'NL' }, gedeeld)).body.pakketten
+    .find(p => p.geldigVan <= PERIODE + '-15' && p.geldigTot >= PERIODE + '-15');
+  assert.equal((await api('/api/office/payroll/regels/keur', { land: 'NL', versie: toen.versie, ondanks: true,
+    reden: 'dekkingstoets: het pakket van de gedraaide periode' }, gedeeld)).status, 200);
+
   const leeg = await api('/api/office/payroll/run/lijst', { code: ZAAK }, gedeeld);
   assert.equal(leeg.status, 200, uitleg(leeg));
   assert.deepEqual(leeg.body.runs, [], 'er is nog geen loonrun gedraaid');

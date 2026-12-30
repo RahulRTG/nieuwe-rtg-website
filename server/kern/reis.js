@@ -114,7 +114,7 @@ module.exports = ({ LANDEN }) => {
       waterTekst: r.water ? 'Kraanwater is drinkbaar.' : 'Drink flessenwater; kraanwater is niet vanzelfsprekend veilig.',
       fooi: r.fooi, letOp: r.letOp || null,
       alcoholLeeftijd: l.alcoholLeeftijd, btwStandaard: l.tarieven && l.tarieven.standaard,
-      basis: 'Indicatie voor een Nederlands paspoort; de Regelwacht houdt deze regels automatisch bij. Controleer voor vertrek het actuele reisadvies.' };
+      basis: 'Indicatie voor een Nederlands paspoort; uit een vaste tabel die niet vanzelf wordt bijgewerkt. Controleer voor vertrek het actuele reisadvies.' };
   }
 
   function reisLanden() {

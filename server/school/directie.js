@@ -46,6 +46,7 @@ module.exports = (sctx) => {
         actief: personeel.filter(p => p.status === 'actief').length,
         wacht: personeel.filter(p => p.status === 'wacht').length },
       klassen, signalen: signalen(sch, klassen),
+      meelezenVerplicht: !!sch.meelezenVerplicht,
       bijlagen: { dagen: termijnVan(sch), standaard: TERMIJN.naOordeel, nietIngeleverd: TERMIJN.nietIngeleverd,
         keuzes: KEUZES.map(d => ({ dagen: d, naam: inWoorden(d) })) },
       // de laatste schoolbrede mededelingen (alleen die van de directie zelf)
@@ -54,6 +55,8 @@ module.exports = (sctx) => {
         .filter((m, i, a) => a.findIndex(x => x.groepId === m.groepId) === i)
         .sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 5) });
   });
+
+  require('./watals')(sctx); // een verandering doorrekenen; er wordt niets bewaard
 
   /* Een schoolbrede mededeling: een keer schrijven, elke klas ziet hem,
      met de afzender er eerlijk bij. */

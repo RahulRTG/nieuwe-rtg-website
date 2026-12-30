@@ -477,6 +477,9 @@
     ],
     "ik-workspace-continuity": [],
     "ik-workspace-rechten": [],
+    "inrichting": [
+      "managerOnly"
+    ],
     "instant-reality": [
       "instantGet",
       "instantMutate"
@@ -972,6 +975,7 @@
       "idGeverifieerd",
       "jarigVan",
       "kantoorIntrekking",
+      "keyVanCodenaam",
       "keylessToegang",
       "kijk",
       "koopTicketVoor",
@@ -991,6 +995,7 @@
       "lifestyleOverzicht",
       "lifestyleVoorkeuren",
       "lifestyleVoorkeurenZet",
+      "liveCodename",
       "liveStateFor",
       "locDeel",
       "locMijn",
@@ -1000,6 +1005,7 @@
       "magBezorgen",
       "mail",
       "mall",
+      "managerOnly",
       "media",
       "memberSays",
       "memberTemplate",

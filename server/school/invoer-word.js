@@ -16,6 +16,24 @@ function koppen(delen) {
   return (id) => uit.get(id) || Number((/^(?:Heading|Kop)([1-9])$/i.exec(id || '') || [])[1]) || 0;
 }
 
+/* Regels { kop, t } worden stukken { titel, tekst }. Ook voor ./invoer-pdf.js. */
+function knipOpKoppen(regels) {
+  /* Knip op het hoogste niveau dat meer dan een keer voorkomt: een enkele kop
+     bovenaan is de titel van het geheel en geen hoofdstuk. */
+  const tel = {};
+  for (const r of regels) if (r.kop) (tel[r.kop] = tel[r.kop] || new Set()).add(r.t);
+  const aanwezig = Object.keys(tel).map(Number).sort((a, b) => a - b);
+  const op = aanwezig.find(n => tel[n].size > 1) || aanwezig[0] || 0;
+  const uit = [];
+  for (const r of regels) {
+    if (r.kop && r.kop <= op) { uit.push({ titel: r.t.replace(/^• /, ''), tekst: '' }); continue; }
+    if (!uit.length) uit.push({ titel: '', tekst: '' });
+    uit[uit.length - 1].tekst += (r.kop ? '\n' : '') + r.t + '\n';
+  }
+  // een kop zonder tekst eronder mag niet stil verdwijnen
+  return uit.map(x => ({ titel: x.titel, tekst: netjes(x.tekst) || x.titel })).filter(x => x.tekst);
+}
+
 function leesWord(delen, mist) {
   const lijf = eerste(boom(alsTekst(delen['word/document.xml'])), 'document', 'body');
   if (!lijf) throw fout('Dit Word-bestand heeft geen leesbare tekst.');
@@ -52,21 +70,7 @@ function leesWord(delen, mist) {
     }
   })(lijf);
   if (delen['word/footnotes.xml']) for (const f of kinderen(eerste(boom(alsTekst(delen['word/footnotes.xml'])), 'footnotes'), 'footnote')) if (tekstVan(f).trim()) mist.bij('Voetnoten');
-
-  /* Knip op het hoogste niveau dat meer dan een keer voorkomt: een enkele kop
-     bovenaan is de titel van het geheel en geen hoofdstuk. */
-  const tel = {};
-  for (const r of regels) if (r.kop) tel[r.kop] = (tel[r.kop] || 0) + 1;
-  const aanwezig = Object.keys(tel).map(Number).sort((a, b) => a - b);
-  const op = aanwezig.find(n => tel[n] > 1) || aanwezig[0] || 0;
-  const uit = [];
-  for (const r of regels) {
-    if (r.kop && r.kop <= op) { uit.push({ titel: r.t.replace(/^• /, ''), tekst: '' }); continue; }
-    if (!uit.length) uit.push({ titel: '', tekst: '' });
-    uit[uit.length - 1].tekst += (r.kop ? '\n' : '') + r.t + '\n';
-  }
-  // een kop zonder tekst eronder mag niet stil verdwijnen
-  return uit.map(x => ({ titel: x.titel, tekst: netjes(x.tekst) || x.titel })).filter(x => x.tekst);
+  return knipOpKoppen(regels);
 }
 
-module.exports = { leesWord };
+module.exports = { leesWord, knipOpKoppen };

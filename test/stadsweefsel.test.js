@@ -27,6 +27,7 @@
    10. alle weefselroutes zitten achter de kantoordeur.
 
    Draai los: node --test test/stadsweefsel.test.js */
+process.env.RTG_MAGNAAT_TEST = '1';   // deze toets rekent op de voorbeeldwereld
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');

@@ -1,5 +1,6 @@
 /* De Overheid (kern/overheid.js): de landelijke laag naast de gemeente. Zes
    pijlers voor inwoners, ondernemers en rijksambtenaren. Draai: npm test */
+process.env.RTG_MAGNAAT_TEST = '1';   // deze toets rekent op de voorbeeldwereld
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
@@ -537,4 +538,14 @@ test('13. berichten afvinken, een voertuig schorsen en de eigen subsidies: allee
     'met het besluit van de ambtenaar erbij');
   const vanAnder = await api(base, '/api/overheid/subsidies/mijn', {}, ander);
   assert.equal(vanAnder.body.subsidies.length, 0, 'de buurvrouw ziet niets van het lid');
+});
+
+test('RDW: de verhuurder geeft zelf een APK-datum op, en het lid ziet dat het zijn opgave is', async () => {
+  const roster = (await api(base, '/api/supplier/roster', { code: 'ISLAREN' })).body.staff;
+  const zaak = (await api(base, '/api/supplier/login', { code: 'ISLAREN', staffId: roster.find(m => m.role === 'manager').id, pin: '1234' })).body.token;
+  const maak = (name, apkTot) => api(base, '/api/supplier/auto', { name, plate: 'APK-' + name.length, dagprijs: 30, apkTot }, zaak);
+  assert.equal((await maak('Keurauto', '2020-01-31')).body.autos.at(-1).apkTot, '2020-01-31');
+  assert.equal((await maak('Zonder datum', 'volgend jaar')).body.autos.at(-1).apkTot, null, 'geen datum is geen datum');
+  const autos = (await api(base, '/api/verhuur/aanbod', {}, lid)).body.partners.flatMap(p => p.autos);
+  assert.deepEqual(autos.find(a => a.name === 'Keurauto').apk, { bekend: true, apkTot: '2020-01-31', geldig: false, opgave: true });
 });

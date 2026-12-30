@@ -1,7 +1,7 @@
 /* RTG School: de lesroute -- lesmateriaal in een volgorde.
 
    Een module is een kort hoofdstuk met stukken erin: uitleg, een link, een
-   leerdoel uit de leerlijn, een opdracht of een toets. Deze regels zeggen
+   leerdoel uit de leerlijn, een opdracht, een toets of een praktijkcasus. Deze regels zeggen
    wanneer een module voor een leerling OPEN is en wanneer een stuk AF is.
 
    WAT AL ERGENS BLIJKT, WORDT NIET NOG EENS GEVRAAGD. Een opdracht is af als
@@ -10,7 +10,7 @@
 const { inzendingVan } = require('./opdracht');
 const { isKlaar } = require('./toetsvoorwaarden');
 
-const SOORTEN = ['uitleg', 'link', 'doel', 'opdracht', 'toets'];
+const SOORTEN = ['uitleg', 'link', 'doel', 'opdracht', 'toets', 'tekst', 'casus'];
 const ZELF_AF = ['uitleg', 'link', 'doel'];
 const MAX_STUKKEN = 20;
 
@@ -38,6 +38,7 @@ function gebruikDicht(stuk, dag) {
 function stukAf(k, m, stuk, sleutel, nuIso) {
   // wat niemand meer mag openen, houdt de volgende les niet tegen
   if (gebruikDicht(stuk, String(nuIso || '').slice(0, 10))) return true;
+  if (stuk.soort === 'tekst') return true; // uit LibraryOS: wij houden niet bij wie las
   if (stuk.soort === 'opdracht') {
     const o = (k.opdrachten || []).find(x => x.id === stuk.ref);
     const w = o && inzendingVan(o, sleutel);

@@ -8,7 +8,7 @@
    - de Reiswijzer van het land automatisch bij elke boeking;
    - privacy by design: host en gast kennen elkaar als codenaam.
    Nooit de belofte dat een betaling al verwerkt is: de prijsopbouw is
-   transparant, de uitbetaling staat als "gepland" richting de RTG Rekening.
+   transparant, en host en gast rekenen zelf af.
    Orkestrator: de stores en gedeelde helpers; het aanbod (host) in
    ./aanbod, zoeken/boeken in ./boeken, reviews/wenslijst/berichten/bord
    in ./extra. */

@@ -139,7 +139,7 @@ test('het commerciele bord telt omzet, btw en wat er netto overblijft (zonder co
   assert.equal(bord.body.nettoUitbetaling, 960,
     'netto = de omzet exclusief btw, onverminderd: RTG houdt er niets van in');
   assert.match(bord.body.uitleg, /0% servicekosten/);
-  assert.match(bord.body.uitleg, /nog niets overgemaakt/);
+  assert.match(bord.body.uitleg, /Spreek de betaling zelf af/);
   assert.ok(!/^zaak:/.test(bord.body.zaak), 'de zaakvlag wordt nooit als naam getoond');
   assert.equal(bord.body.zaak, 'Sal de Mar');
 });

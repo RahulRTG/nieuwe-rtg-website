@@ -5,7 +5,7 @@
    bovenop de luxe jetset-laag: concierge, chauffeur, jet-transfer en de
    executive lounge. De manager ziet alles in de leverancier-app; receptie,
    security, facilitair en de concierge werken vanaf de PDA.
-   Opslag per gebouw in db.data.gebouw[code]; nette demo-toren als start. */
+   Opslag per gebouw in db.data.gebouw[code]; een echte toren begint leeg. */
 
 const ZAAL_VOORZ = ['scherm', 'video', 'whiteboard', 'catering'];
 const MELDING_SOORTEN = ['schoonmaak', 'onderhoud', 'catering'];
@@ -23,12 +23,8 @@ module.exports = ({ db, save, crypto, schoon }) => {
 
   const bouwDemoToren = require('./gebouw-demo'); // de voorbeeldtoren (data)
   const demoToren = () => bouwDemoToren(nu, vandaag);
-  const G = () => eigen.bak('gebouw');
-  function torenVan(code) {
-    const g = G();
-    if (!g[code]) { g[code] = demoToren(); save(); }
-    return g[code];
-  }
+  const { zaakVan: torenVan, inrichting } = require('./inrichting').maakInrichting({
+    db, save, crypto, schoon, cap: 'gebouw', kaart: () => eigen.bak('gebouw'), voorbeeld: demoToren });
   const cap = (lijst, max) => { if (lijst.length > max) lijst.length = max; };
 
   const overzicht = require('./gebouw-overzicht')({
@@ -104,6 +100,7 @@ module.exports = ({ db, save, crypto, schoon }) => {
     const tekst = schoon(b.tekst, 160);
     const verdieping = Math.round(Number(b.verdieping));
     if (!tekst) return { status: 400, error: 'Omschrijf de melding kort.' };
+    if (!t.vloeren) return { status: 409, error: 'Vul eerst het aantal verdiepingen in bij Inrichting.' };
     if (!(verdieping >= 1 && verdieping <= t.vloeren)) return { status: 400, error: 'Kies een verdieping (1 tot ' + t.vloeren + ').' };
     const m = { id: id('m'), soort, verdieping, tekst, status: 'open', gemaakt: nu() };
     t.meldingen.unshift(m); cap(t.meldingen, MAX_LIJST); save();
@@ -159,6 +156,6 @@ module.exports = ({ db, save, crypto, schoon }) => {
     save(); return { ok: true, aanvraag: j };
   }
 
-  return { gebouw: { overzicht, zaalBoek, zaalWeg, bezoekerMeld, bezoekerStatus, badgeMaak, badgeZet,
+  return { gebouw: { inrichting, overzicht, zaalBoek, zaalWeg, bezoekerMeld, bezoekerStatus, badgeMaak, badgeZet,
     meldingMaak, meldingStatus, valetVraag, valetStatus, jetsetVraag, jetsetStatus } };
 };

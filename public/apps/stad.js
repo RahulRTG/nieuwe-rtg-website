@@ -47,6 +47,8 @@ const ICOON = {
 };
 const icoon = (k, klasse) => '<svg class="' + klasse + '" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4">' + ICOON[k] + '</svg>';
 function render(){
+  // zonder aangesloten stad meet er niets en leest niemand een melding: dan bieden we die ook niet aan
+  if (!B.zones.length) { $('#app').innerHTML = leeg('Er is nog geen stad aangesloten op RTG. Is er iets kapot of vol, meld het dan bij uw gemeente.'); return; }
   $('#app').innerHTML =
     '<section class="ds-kaart"><div class="ds-kaart__inhoud"><h2 class="ds-kaart__titel">' + esc(B.scenario.label) + '</h2>' +
       '<p class="ds-meta">' + esc(B.scenario.uitleg) + '</p>' +
@@ -56,9 +58,9 @@ function render(){
     '<div class="ds-veldgroep">' + B.domeinen.map(d =>
       '<div class="ds-kaart" data-stand="' + esc(d.stand) + '"><div class="ds-kaart__inhoud"><p class="ds-label">' + esc(d.label) + '</p>' +
       '<p class="ds-kaart__titel">' +
-        (d.waarde == null ? 'stil' : esc(String(d.waarde)) + ' <span class="ds-meta">' + esc(d.eenheid) + '</span>') + '</p>' +
-      '<p class="ds-meta">' + esc(d.stand) +
-        (d.ovOnderweg != null ? ' ·  ' + d.ovOnderweg + ' OV onderweg' : '') + '</p></div></div>').join('') + '</div>' +
+        (d.waarde == null ? 'Geen meting' : esc(String(d.waarde)) + ' <span class="ds-meta">' + esc(d.eenheid) + '</span>') + '</p>' +
+      '<p class="ds-meta">' + (d.waarde == null ? '' : esc(d.stand)) +
+        (d.ovOnderweg ? ' ·  ' + d.ovOnderweg + ' OV onderweg' : '') + '</p></div></div>').join('') + '</div>' +
     '<p class="ds-label">Iets kapot of vol gezien? Meld het</p>' +
     '<div class="ds-velden">' +
       '<label class="ds-veld">' + icoon('plek', 'ds-veld__icoon') + '<span><span class="ds-veld__label">Waar</span><select class="ds-veld__invoer" id="mZone">' + B.zones.map(z => '<option>' + esc(z) + '</option>').join('') + '</select></span><span></span></label>' +

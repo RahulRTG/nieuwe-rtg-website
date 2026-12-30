@@ -1,8 +1,19 @@
 /* Werk van een leerling en lestekst: precies zoals getypt, met regeleinden. */
 @layer rtg.component {
+  /* De gedeelde stijl zet de zijruimte van een inhoudsvlak op nul, omdat de schil
+     eromheen die hoort te geven. In de schoolschil gebeurt dat niet, en dan plakt
+     de tekst tegen de rand van de telefoon. Een doorzichtige rand geeft hem terug. */
+  .ds-schoolkader { border-inline: var(--v4-frame, 1rem) solid transparent; }
   .ds-schooltekst { margin-block: .5rem; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
   /* Beeld in een kaart krijgt ronde hoeken (Heritage). De rand houdt die van het
      werk zelf af, zodat er geen letter in een hoek verdwijnt. */
   .ds-schoolfoto { box-sizing: border-box; display: block; max-inline-size: 100%; block-size: auto; margin-block: .5rem; padding: .5rem; }
+  .ds-schoolopname { box-sizing: border-box; display: block; inline-size: 100%; max-inline-size: 40rem; margin-block: .5rem; }
   .ds-schoolschrijf { box-sizing: border-box; inline-size: 100%; }
+  .ds-schoolkeuze { display: flex; align-items: center; gap: .75rem; min-block-size: 44px; }
+  .ds-schoolkeuze > input { flex: none; margin: 0; }
+  /* Een formulierveld met zijn label erboven, zo breed als de kaart. Een lange
+     keuze in een lijst mag de pagina op een telefoon niet breder duwen. */
+  .ds-schoolveld { display: block; inline-size: 100%; margin-block-start: .75rem; }
+  .ds-schoolveld > .veld { box-sizing: border-box; display: block; inline-size: 100%; min-inline-size: 0; margin-block-start: .25rem; }
 }

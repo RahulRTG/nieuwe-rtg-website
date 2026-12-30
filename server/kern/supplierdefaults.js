@@ -3,6 +3,16 @@
    garantie op de menukaart en het verplichte Salon-profiel. Draait bij het
    opstarten (migratie van bestaande zaken) en voor elke nieuw goedgekeurde
    partner. Afgesplitst uit server.js; db en ledenPrijs komen via de context. */
+const { demoAan } = require('./demostand');
+/* Voorbeeldvloot voor Magnaat Test. Een echte vervoerder begint zonder vloot en
+   zonder tarief; staat het voorbeeld er nog precies zo, dan gaat het weg. */
+const vlootVan = jet => jet
+  ? [{ id: 'v1', name: 'Cessna Citation XLS', plate: 'PH-RTG', seats: 8, active: true },
+     { id: 'v2', name: 'Embraer Phenom 300', plate: 'PH-RTE', seats: 9, active: true }]
+  : [{ id: 'v1', name: 'Mercedes S-klasse', plate: 'RT-01-GX', seats: 3, active: true },
+     { id: 'v2', name: 'Mercedes V-klasse', plate: 'RT-02-GX', seats: 6, active: true }];
+const tariefVan = jet => jet ? { start: 0, perKm: 9, minimum: 7500 } : { start: 15, perKm: 2.4, minimum: 25 };
+const gelijk = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 module.exports = ({ db, ledenPrijs }) => {
 function ensureSupplierDefaults(s) {
   if (!Array.isArray(s.menu)) s.menu = [];
@@ -22,7 +32,7 @@ function ensureSupplierDefaults(s) {
   if ((s.type === 'hotel' || s.type === 'apartment') && !Array.isArray(s.rooms)) s.rooms = [];
   if (s.type === 'apartment' && !Array.isArray(s.doors)) s.doors = [];
   if ((s.type === 'hotel' || s.type === 'apartment') && !Array.isArray(s.minibar))
-    s.minibar = [
+    s.minibar = !demoAan() ? [] : [
       { id: 'mb1', name: 'Mineraalwater', price: 5 },
       { id: 'mb2', name: 'Frisdrank', price: 6 },
       { id: 'mb3', name: 'Mini-drank', price: 12 },
@@ -40,7 +50,7 @@ function ensureSupplierDefaults(s) {
   if (!s.settings.land) s.settings.land = /ibiza|spanje|spain|españa/i.test(s.city || '') ? 'ES' : 'NL';
   const caps = ((db.data.supplierTypes || {})[s.type] || {}).caps || [];
   if (caps.includes('menu') && !Array.isArray(s.tables))
-    s.tables = [1, 2, 3, 4, 5, 6].map(n => ({ id: 't' + n, name: 'Tafel ' + n, seats: n % 3 === 0 ? 6 : n % 2 === 0 ? 4 : 2, status: 'vrij' }));
+    s.tables = !demoAan() ? [] : [1, 2, 3, 4, 5, 6].map(n => ({ id: 't' + n, name: 'Tafel ' + n, seats: n % 3 === 0 ? 6 : n % 2 === 0 ? 4 : 2, status: 'vrij' }));
   // horecazaken kunnen events organiseren (het Kantoor maakt ze, leden melden zich aan)
   if (['restaurant', 'bar', 'club'].includes(s.type) && !Array.isArray(s.events)) s.events = [];
   if (['restaurant', 'bar', 'club'].includes(s.type) && !s.dailyMeps) s.dailyMeps = {}; // dagelijkse mise en place (a la carte)
@@ -92,19 +102,20 @@ function ensureSupplierDefaults(s) {
      bestaan omdat opgeslagen zaken het dragen, maar niemand rekent er meer mee:
      commissieVoor() geeft nul, wat hier ook staat. */
   if (typeof s.rate !== 'number') s.rate = 0;
-  // vervoerders: een vloot en een tarief, zodat elke rit direct een vaste
+  // vervoerders: met een vloot en een tarief krijgt elke rit direct een vaste
   // nettoprijs krijgt en het kantoor voertuigen aan chauffeurs kan koppelen
   const caps2 = db.capsVan(s);
   if (caps2.includes('rides')) {
-    if (!Array.isArray(s.fleet)) s.fleet = s.type === 'jet'
-      ? [{ id: 'v1', name: 'Cessna Citation XLS', plate: 'PH-RTG', seats: 8, active: true },
-         { id: 'v2', name: 'Embraer Phenom 300', plate: 'PH-RTE', seats: 9, active: true }]
-      : [{ id: 'v1', name: 'Mercedes S-klasse', plate: 'RT-01-GX', seats: 3, active: true },
-         { id: 'v2', name: 'Mercedes V-klasse', plate: 'RT-02-GX', seats: 6, active: true }];
+    const jet = s.type === 'jet';
     s.settings = s.settings || {};
-    if (!s.settings.tarief) s.settings.tarief = s.type === 'jet'
-      ? { start: 0, perKm: 9, minimum: 7500 }
-      : { start: 15, perKm: 2.4, minimum: 25 };
+    if (demoAan()) {
+      if (!Array.isArray(s.fleet)) s.fleet = vlootVan(jet);
+      if (!s.settings.tarief) s.settings.tarief = tariefVan(jet);
+    } else {
+      const voorbeeld = gelijk(s.fleet, vlootVan(jet));
+      if (voorbeeld || !Array.isArray(s.fleet)) s.fleet = [];
+      if (voorbeeld && gelijk(s.settings.tarief, tariefVan(jet))) delete s.settings.tarief;
+    }
   }
   // verplicht onderdeel van elk RTG-partnerschap: een bedrijfsaccount op De
   // Salon, met volgers en marketinggereedschap (folders, aanbiedingen, polls)

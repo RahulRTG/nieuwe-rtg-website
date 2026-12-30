@@ -88,7 +88,7 @@
   <div><div class="ey">RTG-kantoren · loonkantoor</div><h1>RTG Payroll</h1></div>
   <nav>
     <button data-tab="overzicht" class="aan">Wie werkt waar</button>
-    <button data-tab="loonrun">Loonrun</button>
+    <button data-tab="loonrun" id="tabVoorbeeld" hidden>Voorbeeldrun</button>
     <button data-tab="match">Matching</button>
     <button data-tab="os">Loonrun (OS)</button>
     <button data-tab="wereld">Wereldwijd</button>
@@ -105,13 +105,13 @@
   </section>
   <section id="tabLoonrun" hidden>
     <div class="kaart">
-      <div class="sec">De loonrun: geklokte uren x uurloon, per zaak en periode</div>
+      <div class="sec">Voorbeeldrun: geklokte uren x een vast voorbeeldloon</div>
       <div class="rij">
         <select class="i-7uiyo veld" id="lrZaak"></select>
         <input class="i-jwsivx veld" id="lrPeriode" placeholder="2026-07">
-        <button class="knop" id="lrDraai">Draai de loonrun</button>
+        <button class="knop" id="lrDraai">Draai de voorbeeldrun</button>
       </div>
-      <div class="noot h-mt45">Uurloon per land (nooit onder het minimum), plus vakantiegeld, min loonheffing; de werkgeverslasten uit de fiscale landtabellen staan ernaast. Elke medewerker krijgt zijn loonstrook in de personeels-app; de uitbetaling loopt via RTG Pay.</div>
+      <div class="noot h-mt45">Dit is een voorbeeld met een vast loon en een vaste heffing. Er wordt niets uitbetaald. Een echte loonrun draait u onder Loonrun (OS).</div>
       <div class="h-mt60" id="lrUit"></div>
     </div>
   </section>
@@ -279,6 +279,7 @@ if (window.RTGUitvoer) RTGUitvoer.bron(() => {
 
 async function laadOverzicht(){
   const d = await api('overzicht');
+  $('#tabVoorbeeld').hidden = !d.voorbeeldrun;
   STAND = d;
   $('#top').innerHTML =
     '<div class="stat"><b>' + d.mensen.length + '</b><i>medewerkers</i></div>' +

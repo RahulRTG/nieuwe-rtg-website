@@ -15,7 +15,8 @@ const EXPECTED_LIBRARY_ROUTES = [
   '/api/library/publication/consent', '/api/library/publication/revoke-consent',
   '/api/library/publication/confirm', '/api/library/studio/workspace', '/api/library/feedback/create',
   '/api/library/feedback/list', '/api/library/feedback/decide', '/api/library/feedback/resolve',
-  '/api/library/education/release', '/api/library/education/withdraw', '/api/library/education/get',
+  '/api/library/education/release', '/api/library/education/release-school',
+  '/api/library/education/withdraw', '/api/library/education/get',
   '/api/library/reader/open', '/api/library/reader/state', '/api/library/reader/proof',
   '/api/library/reader/search', '/api/library/reader/progress', '/api/library/reader/bookmark',
   '/api/library/reader/bookmark/remove', '/api/library/reader/highlight', '/api/library/reader/highlight/remove',
@@ -85,6 +86,11 @@ test('echte server: achttien stappen, uitgeschakelde optionele diensten en alle 
     academyContext:'internal',citation:'Geschiedenis van IJmuiden, Edition 2.',attribution:'Library A en Library B'});
   const educationGet=await request('education/get',{workId:s.workId,releaseId:education.result.id},d.A);
   assert.equal(educationGet.body.educationRelease.currentVersion,1);
+  const school={editionId:s.e2,nodeIds:[s.nodeId],schoolCode:'HTTP01',citation:'Editie 2.',attribution:'Library A en Library B'};
+  assert.equal((await request('education/release-school',await d.input('education.release-school',school),d.A)).body.code,'EDUCATION_RIGHTS_MISSING');
+  for(const holder of [d.A,d.B])await d.command(holder,'rights.grant',grant(s.workId,holder,d.A,{
+    scope:{type:'edition-nodes',id:s.e2,nodeIds:[s.nodeId]},actions:['education'],purpose:'education.school:HTTP01',conditions:{attributionRequired:true}}));
+  await d.command(d.A,'education.release-school',school);
   await d.command(d.A,'education.withdraw',{releaseId:education.result.id,reason:'HTTP withdrawal proof.'});
   assert.equal((await request('education/get',{workId:s.workId,releaseId:education.result.id},d.A)).body.educationRelease.currentVersion,2);
   assert.equal((await request('work/get', { workId: s.workId }, actors[2])).status, 404);

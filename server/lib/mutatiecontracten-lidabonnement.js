@@ -132,6 +132,21 @@ const CONTRACTEN = {
       op: GEMETEN_OP
     },
     afgetekend: AFGETEKEND
+  },
+
+  /* De opzegging intrekken, tot de einddatum (30 december 2026). */
+  'POST /api/mijn/abonnement/opzegging/intrekken': {
+    mutatieId: 'lidabonnement.opzegging.intrekken',
+    herkomst: 'mens',
+    semantiek: { klasse: 'idempotent' },
+    toegang: lid,
+    stand: 'PROTECTED',
+    bewijs: {
+      gemeten: 'test/opzegging-intrekken.test.js tegen een echte server: 1e 200 -> ACTIEF met hetzelfde bedrag en ' +
+        'dezelfde termijnen, 2e 200 {alIngetrokken:true} zonder tweede bericht, een ander lid 409, na de einddatum 409',
+      op: '2026-12-30'
+    },
+    afgetekend: { door: 'Claude Code, route en toets beproefd; niet door een mens nagelezen', op: '2026-12-30' }
   }
 };
 

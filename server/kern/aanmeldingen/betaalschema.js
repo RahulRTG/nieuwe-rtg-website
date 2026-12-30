@@ -133,9 +133,9 @@ module.exports = (ctx) => {
       prijsNu: leeg ? null : require('../pasladder').euro(Math.round(euro * 100)), einde: contracten.eindeVerbintenis(c) };
   }
 
-  const zegOpLidmaatschap = require('./betaalschema-opzeg')({ db, save, nu, bewerkCollectie });
+  const { zegOpLidmaatschap, trekOpzeggingIn } = require('./betaalschema-opzeg')({ db, save, nu, bewerkCollectie });
 
   const { betalingen } = require('./betaalschema-overzicht')({ B, contracten, PASSEN, eur, nu });
 
-  return { startBetalingen, betalingen, verlengLidmaatschap, zegOpLidmaatschap, contracten };
+  return { startBetalingen, betalingen, verlengLidmaatschap, zegOpLidmaatschap, trekOpzeggingIn, contracten };
 };

@@ -27,9 +27,9 @@
       een consumentenabonnement verlengt stilzwijgend, en dat doet de
       commerciele ronde (../commercie/ronde.js). Niet verlengen is hier dus
       hetzelfde als niets doen, en dat mag hij al.
-   2. EEN OPZEGGING TERUGDRAAIEN. OPZEGGEND kan alleen nog GEEINDIGD worden.
-      Een nieuwe afspraak is geen heropening. Reeds gestarte facturen en
-      providerbewijzen blijven behouden door betaalschema-opzeg.js.
+   2. EEN GEEINDIGDE AFSPRAAK HEROPENEN. Tot de einddatum trekt het lid zijn opzegging
+      zelf in (./lidabonnement-intrek.js); daarna is het een nieuwe afspraak. Reeds
+      gestarte facturen en providerbewijzen blijven behouden door betaalschema-opzeg.js.
 
    Dit bestand SELECTEERT het eigen contract; ./lidabonnement-beeld.js toont
    zijn status en afspraken zonder toegang te verlenen. Het opzeggen

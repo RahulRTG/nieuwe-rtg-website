@@ -110,6 +110,15 @@ module.exports = ({ db, save, A, B, contracten, accounts, zegOpZelf, meldLid, nu
     });
   }
 
+  /* Het lid trok zijn opzegging in: de planning vervalt, en een volgende opzegging krijgt
+     weer een eigen bericht vooraf. */
+  function opzeggingVervalt(accountId, contractId) {
+    const k = kaart(), g = k.gepland[String(accountId)];
+    if (g && (!g.contractId || g.contractId === contractId)) delete k.gepland[String(accountId)];
+    if (k.vooraf) delete k.vooraf[contractId];
+    save();
+  }
+
   /* 2. Het kantoor, op naam en met een reden. */
   function kantoor(accountId, door, reden) {
     const tekst = String(reden || '').replace(/[<>]/g, '').trim().slice(0, 300);
@@ -143,5 +152,5 @@ module.exports = ({ db, save, A, B, contracten, accounts, zegOpZelf, meldLid, nu
   const ms = Number(process.env.NAARGAST_RONDE_MS == null ? 3600000 : process.env.NAARGAST_RONDE_MS);
   if (ms > 0) setInterval(() => require('../../lib/klokbeurt').klokbeurt('naargast', ronde), ms).unref();
 
-  return { naarGast: { vanzelfOpEinde, lidNu, lidEinde, kantoor, regels: naarGastRegels, regelZet, ronde, REGELS: Object.keys(REGELS) } };
+  return { naarGast: { vanzelfOpEinde, opzeggingVervalt, lidNu, lidEinde, kantoor, regels: naarGastRegels, regelZet, ronde, REGELS: Object.keys(REGELS) } };
 };

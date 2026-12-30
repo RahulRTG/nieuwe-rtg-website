@@ -84,6 +84,8 @@ module.exports = [
     'een lid moet de gevolgen kennen voordat hij zijn overeenkomst opzegt', { exact: true }],
   ['/api/mijn/abonnement/opzeggen', 'Eigen opzegging', 'De eigen overeenkomst opzeggen.',
     'wie zich mag verbinden mag zich losmaken', { exact: true }],
+  ['/api/mijn/abonnement/opzegging/intrekken', 'Eigen opzegging intrekken', 'Tot de einddatum toch lid blijven.',
+    'wie zich bedenkt voor de einddatum houdt zijn eigen afspraak', { exact: true }],
   ['/api/mijn/abonnement/automatisch/betalen', 'Eigen abonnementsbetaling', 'De eigen getekende verplichting betalen.',
     'gesloten instroom mag een bestaande betaalverplichting niet onbetaalbaar maken', { exact: true }],
   ['/api/mijn/abonnement/automatisch/herstel', 'Eigen betaalherstel', 'De bestaande betaling controleren en herstellen.',

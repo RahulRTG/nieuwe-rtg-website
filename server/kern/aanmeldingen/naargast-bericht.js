@@ -15,9 +15,11 @@ module.exports = ({ meldLid, PASSEN = {}, datum }) => {
   return {
     vooraf: (id, c, gastOp) => meld(id, c, 'Lidmaatschap loopt af', (u, naam) => (u ? 'U heeft uw ' : 'Je hebt je ') + naam +
       ' opgezegd. Op ' + dag(gastOp) + (u ? ' wordt uw pas vanzelf een gratis gastpas. Uw' : ' wordt je pas vanzelf een gratis gastpas. Je') +
-      ' account en facturen blijven.' + (u ? ' Wilt u lid blijven, sluit dan' : ' Wil je lid blijven, sluit dan') + ' een nieuwe afspraak bij Lidmaatschap.'),
+      ' account en facturen blijven.' + (u ? ' Wilt u lid blijven, trek dan' : ' Wil je lid blijven, trek dan') + ' de opzegging voor die dag in bij Lidmaatschap.'),
     wachttijd: (id, c, dagen) => meld(id, c, 'Lidmaatschap is afgelopen', u =>
       'Over ' + dagen + (u ? ' dagen wordt u gast. Was dit een vergissing, neem dan contact op.' : ' dagen word je gast. Was dit een vergissing, neem dan contact op.')),
+    ingetrokken: (id, c) => meld(id, c, 'Opzegging ingetrokken', (u, naam) => (u ? 'Uw ' : 'Je ') + naam +
+      ' loopt door zoals afgesproken, met hetzelfde bedrag en dezelfde termijnen.'),
     gast: (id, c) => meld(id, c, 'De pas is nu een gastpas', (u, naam) => (u ? 'Uw ' : 'Je ') + naam + ' is vandaag geëindigd. ' +
       (u ? 'U heeft nu een gratis gastpas. Log opnieuw in; uw' : 'Je hebt nu een gratis gastpas. Log opnieuw in; je') + ' account en facturen blijven.')
   };

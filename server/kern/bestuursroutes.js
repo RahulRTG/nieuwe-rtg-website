@@ -33,13 +33,14 @@ const REDENEN = [
   ['/api/mijn/sessies', 'een gekaapte sessie zelf kunnen sluiten is een noodrem en geen product'],
   ['/api/mijn/herstelkanaal', 'idem: het kanaal waarmee u zichzelf terugkrijgt hoort niet uitschakelbaar te zijn'],
   ['/api/mijn/toestel', 'de toestelbinding is dezelfde eigen beveiliging als /api/toestel/meting hierboven'],
-  /* Zeven exacte rechten, geen vrijstelling voor toekomstige onderpaden.
+  /* Acht exacte rechten, geen vrijstelling voor toekomstige onderpaden.
      Aanbod en tekenen zijn instroom onder tg-aanmeld. Dezelfde begrenzing
      staat in platformregister/bediening-recht.js; zie AFSPRAAK.md par. 14.2. */
   ['/api/mijn/abonnement', 'een schakelaar op zien en opzeggen houdt een lid in een contract dat hij niet meer wil; ' +
     'dat is geen dienst die je uitzet maar de andere kant van een afspraak', { exact: true }],
   ['/api/mijn/abonnement/opzegvoorbeeld', 'een lid moet de gevolgen van zijn eigen opzegging kunnen lezen', { exact: true }],
   ['/api/mijn/abonnement/opzeggen', 'wie zich mag verbinden mag zich losmaken', { exact: true }],
+  ['/api/mijn/abonnement/opzegging/intrekken', 'wie zich bedenkt voor de einddatum houdt zijn eigen afspraak', { exact: true }],
   ['/api/mijn/abonnement/automatisch/betalen', 'de eigen getekende verplichting betalen mag niet afhangen van nieuwe instroom', { exact: true }],
   ['/api/mijn/abonnement/automatisch/herstel', 'een bestaande betaling controleren en herstellen blijft bereikbaar', { exact: true }],
   ['/api/mijn/abonnement/automatisch/intrekken', 'een eigen voorstel veilig intrekken voorkomt vastzitten bij gesloten instroom', { exact: true }],

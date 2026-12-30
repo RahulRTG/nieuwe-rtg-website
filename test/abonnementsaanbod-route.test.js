@@ -180,12 +180,14 @@ test('vlag uit: achtergrondronde factureert geen slechts getekend voorstel', asy
   assert.equal(opname(f), voor, 'zonder expliciete betaalstart geen factuur, incasso of activering');
 });
 
-test('beide registers benoemen exact zeven contractrechten; instroom en toekomstige routes erven geen uitzondering', () => {
+test('beide registers benoemen exact acht contractrechten; instroom en toekomstige routes erven geen uitzondering', () => {
   const { redenVoor } = require('../server/kern/bestuursroutes');
   const { verdeelRoutes } = require('../server/kern/platformregister/samenstellen');
   const functies = require('../server/functies').FUNCTIES;
   const rechten = ['/api/mijn/abonnement', '/api/mijn/abonnement/opzegvoorbeeld',
-    '/api/mijn/abonnement/opzeggen', ...['betalen', 'herstel', 'intrekken', 'stand'].map(p => PADEN[p])];
+    '/api/mijn/abonnement/opzeggen',
+    '/api/mijn/abonnement/opzegging/intrekken',   // 30 december 2026: zich bedenken tot de einddatum
+    ...['betalen', 'herstel', 'intrekken', 'stand'].map(p => PADEN[p])];
   const onbekend = ['/api/mijn/abonnement/nieuw', '/api/mijn/abonnement/automatisch/nieuw', PADEN.herstel + '/nieuw'];
   const rijen = [...rechten, ...onbekend, PADEN.aanbod, PADEN.teken, '/api/privacy/export']
     .map(pad => ({ methode: 'POST', pad }));

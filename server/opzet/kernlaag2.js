@@ -121,7 +121,7 @@ Object.assign(kern, require('../kern/labfonds')({ db, save, crypto, anthropic, l
    takenlijst; wie binnenkomt kiest eerst een huis. */
 Object.assign(kern, require('../kern/werkplek')({ db, save, bewerkCollectie: hulp.bewerkCollectie, crypto }));
 /* Aanmeldingen (kern/aanmeldingen.js): de aanmelding per pas is geheel
-   geautomatiseerd (berichten, onboarding, rondleiding, RTF, veiligheid, privacy);
+   geautomatiseerd (berichten, onboarding, rondleiding, RTF, privacy);
    alleen het accepteren of afwijzen blijft mensenwerk. De AI kent nooit zelf
    Lifestyle/Business toe. */
 Object.assign(kern, require('../kern/aanmeldingen')({ db, save, crypto, schoon, accounts, bewerkCollectie: hulp.bewerkCollectie,
@@ -131,9 +131,9 @@ Object.assign(kern, require('../kern/aanmeldingen')({ db, save, crypto, schoon, 
   abonnementenBedieningBeschikbaar: ['sqlite', 'postgres'].includes(require('../db').STORE),
   abonnementReturnUrl: /^https:\/\//.test(process.env.APP_URL || '')
     ? new URL('/apps/geld.html?abonnement=herstel#lidmaatschap', process.env.APP_URL).toString() : null,
-  // laat gebonden: geld-regie en meldingen (naar gast, C5) staan er pas later
+  // laat gebonden: deze staan er pas later
   geldPasprijzen: () => (kern.geldPasprijzen ? kern.geldPasprijzen() : null),
-  meldLid: (...a) => kern.meldLid && kern.meldLid(...a) }));
+  meldLid: (...a) => kern.meldLid && kern.meldLid(...a), meldKantoor: n => kern.meldKantoor && kern.meldKantoor(n) }));
 /* De pestgrens stopt de verdachte beurt. Een trefwoord geeft geen langdurige
    schorsing; daarvoor en voor betwisting blijft een menselijke beoordeling nodig. */
 Object.assign(kern, require('../kern/pestgrens')({ db, save }));

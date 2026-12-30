@@ -175,9 +175,9 @@ erbij. Nog niet gebouwd, behalve waar het staat.
   termijnen), elk een schakelaar. **Besluit van de eigenaar, 30 december 2026:** een
   opgezegde pas wordt op de einddatum vanzelf gast. `afgelopen` staat dus standaard
   aan; het lid krijgt 14 dagen vooraf bericht en een bericht op de dag zelf, en wie
-  het pas na de einddatum hoort, krijgt nog zeven dagen. Een opzegging intrekken kan
-  niet (de standentabel laat na opzeggen alleen het einde toe): blijven is een nieuwe
-  afspraak, en zo'n lopende afspraak houdt de overgang tegen. Wat Claude daaronder
+  het pas na de einddatum hoort, krijgt nog zeven dagen. Tot de
+  einddatum trekt het lid zijn opzegging zelf in (`AFSPRAAK.md` par. 14.1); daarna is
+  blijven een nieuwe afspraak, en zo'n lopende afspraak houdt de overgang tegen. Wat Claude daaronder
   legt en nog door de eigenaar moet worden bevestigd: een lid zonder vastgelegd
   contract (`GEEN_CONTRACT`) gaat nooit automatisch, bij `afgelopen` en `wacht`
   samen wint de zachtste, en facturen en bewijsstukken blijven na de overgang

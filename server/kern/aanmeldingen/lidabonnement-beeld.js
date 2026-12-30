@@ -3,7 +3,7 @@
    Een onbekende of nog niet actieve stand mag nooit een actieve pas beloven. */
 'use strict';
 const tijdzone = require('../tijdzone');
-module.exports = ({ contracten, PASSEN, eur, komende, termijnen = () => [], wordtGast = () => false }) => {
+module.exports = ({ contracten, PASSEN, eur, komende, termijnen = () => [], wordtGast = () => false, nu = require('../../lib/klok').nu }) => {
   function beeld(a, c) {
     const def = PASSEN[c.pas] || {};
     const u = def.stem === 'u';
@@ -40,7 +40,8 @@ module.exports = ({ contracten, PASSEN, eur, komende, termijnen = () => [], word
       /* WAT HET LID HIERNA KAN. Een gesloten lijstje, zodat een scherm geen knop
          hoeft te raden -- en zodat een knop die er niet mag zijn, er ook niet
          staat. Verlengen staat er met opzet nooit bij (zie de kop). */
-      kan: { opzeggen: contracten.LOPEND.has(c.status) && c.status !== contracten.STATUS.OPZEGGEND }
+      kan: { opzeggen: contracten.LOPEND.has(c.status) && c.status !== contracten.STATUS.OPZEGGEND,
+        intrekken: c.status === contracten.STATUS.OPZEGGEND && Date.parse(c.eindigtOp) > nu() }
     };
   }
 

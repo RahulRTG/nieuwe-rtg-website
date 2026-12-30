@@ -42,7 +42,15 @@ test('de lijst krimpt mee: wat is aangesloten of verwijderd gaat eraf', () => {
   const los = new Set(uitslag.zonder);
   assert.deepEqual(LIJST.open.filter((r) => !los.has(r)), [], 'schrap deze regels uit `open`');
   assert.equal(new Set(LIJST.open).size, LIJST.open.length, 'geen dubbele regels');
-  assert.ok(LIJST.open.length <= PLAFOND, 'de achterstand is gegroeid: ' + LIJST.open.length + ' > ' + PLAFOND);
+  /* `gelijkluidend`: de meter ziet het woord ergens staan, maar geen scherm roept de
+     route aan. Dat blijft achterstand en telt dus mee voor het plafond. */
+  const stuk = LIJST.open.length + LIJST.gelijkluidend.length;
+  assert.ok(stuk <= PLAFOND, 'de achterstand is gegroeid: ' + stuk + ' > ' + PLAFOND);
+  for (const g of LIJST.gelijkluidend) {
+    assert.ok(g.reden, g.route + ' heeft geen reden');
+    assert.ok(uitslag.bron.has(g.route), g.route + ' bestaat niet meer; schrap de regel');
+    assert.ok(!los.has(g.route), g.route + ' ziet de meter weer als los; zet hem terug bij `open`');
+  }
   for (const e of LIJST.extern) {
     assert.ok(e.reden, e.begin + ' heeft geen reden');
     assert.ok(uitslag.zonder.some((r) => r.split(' ')[1].startsWith(e.begin)), e.begin + ' dekt niets meer');

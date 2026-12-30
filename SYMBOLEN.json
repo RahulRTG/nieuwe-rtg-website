@@ -3,8 +3,8 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-30",
-  "commit": "cd2165dfa",
-  "seconden": 11,
+  "commit": "fe62f7847",
+  "seconden": 9.9,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -9142,7 +9142,7 @@
   "nietGelezen": 364,
   "waarvanBundeldeel": 364,
   "waarvanParsefout": 0,
-  "symbolen": 34848,
+  "symbolen": 34847,
   "bestandenMetUitvoer": 5898,
   "uitvoerMetNamen": 2664,
   "uitvoerOnvolledig": 13,
@@ -10679,7 +10679,7 @@
   {
    "bestand": "public/shared/interface/world-widget-surfaces/01.js",
    "reden": "bundeldeel: begint middenin een programma en is pas samengevoegd te lezen (scripts/bundel.js)",
-   "melding": "parsefout regel 98: onverwacht token bij \"}\""
+   "melding": "parsefout regel 90: onverwacht token bij \"}\""
   },
   {
    "bestand": "public/shared/ios/ios-01.js",
@@ -331052,21 +331052,15 @@
      "geexporteerd": "onbekend"
     },
     {
-     "naam": "money",
+     "naam": "documents",
      "soort": "functie",
      "lijn": 93,
      "geexporteerd": "onbekend"
     },
     {
-     "naam": "documents",
-     "soort": "functie",
-     "lijn": 102,
-     "geexporteerd": "onbekend"
-    },
-    {
      "naam": "render",
      "soort": "functie",
-     "lijn": 110,
+     "lijn": 101,
      "geexporteerd": "onbekend"
     }
    ],

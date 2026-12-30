@@ -185,7 +185,7 @@ test('schrijft een ander in dezelfde lijst, dan landt de wissing er gewoon naast
       if (waar === 'het verblijf') {
         const rijen = await bak('thuisBoekingen');
         assert.equal(rijen.find((b) => b.ref === eerste.boeking.ref).status, 'geannuleerd', 'haar verblijf gaat niet door');
-        assert.deepEqual(rijen.filter((b) => b.gast === karel.codenaam).map((b) => [b.ref, b.status]), [[uit[0].body.boeking.ref, 'bevestigd']], 'en dat van Karel wel');
+        assert.deepEqual(rijen.filter((b) => b.gast === karel.codenaam).map((b) => [b.ref, b.status]), [[uit[0].body.boeking.ref, 'wacht-op-betaling']], 'en dat van Karel wel, dat nog betaald moet worden');
       } else assert.deepEqual((await gasten()).map((g) => g.key), [karel.sleutel], 'alleen Karel staat op de lijst');
     }
 

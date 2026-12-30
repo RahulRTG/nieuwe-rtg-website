@@ -31,6 +31,14 @@ HTTP401; Sociëteit behoudt de toegankelijke verwijderactie en zichtbare foutmel
 Koopje/Werk, beide overheidsloketten, websitebewaring/export en WerkOS-context
 slagen in de overige domeinproeven. Dit vervangt geen brede kwalificatie.
 
+Build, handelingenindex en de drie appbeelden zijn op bron `5eaab811a` opnieuw
+aangemaakt (vastgelegd als `67156de73`). De eerste bronkaarten en catalogi zijn
+herleid in `4d175d65b`. De transportinventaris had nog twee oude rechtstreekse
+EAP-clients geregistreerd; deze consumenten staan nu bij de bestaande centrale
+client. De inventarisgenerator en alle **30** bestaande inventaris- en
+clientfunctionaliteitsproeven slagen. Geen protocol- of algoritmewijziging en
+geen nieuwe productiekwalificatie. Overige registerherleiding loopt nog.
+
 **Open:** overige geraakte domeinproeven, volledige controle en remote CI.
 47 conflicterende registers/beeldartefacten dragen voorlopig de oude lokale
 momentopname; `.release/gezamenlijk/vervolg/main-0b95-projecties-open.json`

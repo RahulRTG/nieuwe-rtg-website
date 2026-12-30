@@ -117,17 +117,17 @@
   },
   "eindpunten": {
     "betekenis": "hier spreekt een protocol zelf de sleutel af; welk algoritme dat wordt, staat meestal niet in de bron",
-    "bestanden": 55,
+    "bestanden": 52,
     "regels": {
       "TLS (rol niet opgelost)": 2,
       "TLS door certbot": 5,
       "TLS door cloudflared": 9,
       "TLS door coturn": 3,
       "TLS of SSH door git": 2,
-      "TLS-client": 29,
+      "TLS-client": 27,
       "TLS-server": 6,
       "Web Push": 2,
-      "WebAuthn": 9,
+      "WebAuthn": 6,
       "WebRTC": 17
     }
   },
@@ -163,7 +163,6 @@
         "database-en-redis",
         "database-md5",
         "eap-herstel-ondertekening",
-        "eap-interne-clients",
         "eigen-client",
         "eigenaar-claim",
         "interne-ca",
@@ -498,26 +497,8 @@
       }
     },
     {
-      "id": "eap-interne-clients",
-      "doel": "TLS-clients voor de Rust-plancontrole en de afzonderlijke EAP-herstelgetuige.",
-      "dreiging": [
-        "HNDL",
-        "VERVALSING"
-      ],
-      "fase": "gepland",
-      "actie": "Bestaande certificaatverificatie behouden; gedeelde TLS-beleidsintegratie en werkelijke transportkwalificatie staan nog open. Geen claim dat een geconfigureerde URL onafhankelijk of hybride is.",
-      "bestanden": {
-        "server/kern/stuur/edge-planmotor.js": {
-          "TLS-client": 1
-        },
-        "server/lib/eap-witness-client.js": {
-          "TLS-client": 1
-        }
-      }
-    },
-    {
       "id": "eigen-client",
-      "doel": "De ene client achter bijna alles wat RTG zelf opbelt. Met `intern`: zaakdoos naar cloud, ankers naar hun bewaarplek, de motor en de sonde; die lijn is hybride of er is geen lijn. Met `extern`: identiteitsproviders, KVK, regelbronnen, spraakmodel en gereedschap; daar beslist de ander mee en meldt het log een klassieke lijn.",
+      "doel": "De ene client achter bijna alles wat RTG zelf opbelt. Met `intern`: zaakdoos naar cloud, ankers naar hun bewaarplek, de motor, de sonde, de Rust-plancontrole en de EAP-herstelgetuige; die lijn is hybride of er is geen lijn. Met `extern`: identiteitsproviders, KVK, regelbronnen, spraakmodel en gereedschap; daar beslist de ander mee en meldt het log een klassieke lijn.",
       "dreiging": [
         "HNDL",
         "VERVALSING"
@@ -757,12 +738,6 @@
         "public/apps/app-main.js": {
           "WebAuthn": 2
         },
-        "public/apps/passkeys.html": {
-          "WebAuthn": 2
-        },
-        "public/apps/rtgid.html": {
-          "WebAuthn": 2
-        },
         "public/shared/accountdeur.js": {
           "WebAuthn": 1
         },
@@ -770,6 +745,9 @@
           "WebAuthn": 1
         },
         "public/shared/passkey.js": {
+          "WebAuthn": 1
+        },
+        "public/shared/passkeymaak.js": {
           "WebAuthn": 1
         },
         "server/webauthn/cbor.js": {

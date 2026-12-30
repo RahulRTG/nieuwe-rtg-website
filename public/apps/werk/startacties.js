@@ -46,4 +46,12 @@
     return true;
   }
   window.RTGWerkStartActies = { vind: vind, open: open };
+  /* Rahul en de Edge vragen een knop die pas bestaat als zijn module openstaat
+     (shared/rahul-tab/brengen/02-aankomst.js). Ook dit is alleen openen. */
+  window.RTGSchermDoel = function (naam) {
+    var acties = window.RTGWerkActies.HANDELINGEN, id = String(naam || '').split('.')[1];
+    return Object.keys(acties).some(function (m) {
+      return acties[m].some(function (h) { return window.RTGWerkHandelingId(h[1]) === id && open(padVan(h[1])); });
+    });
+  };
 })();

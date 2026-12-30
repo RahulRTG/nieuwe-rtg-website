@@ -14,6 +14,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const { lijstVan } = require('./schermwoorden');
 
 const VERSIE = 1;
 const NAAM = /^[\w/-]+(?:\.[A-Za-z][\w-]*|:[a-z0-9-]+)$/;
@@ -85,7 +86,7 @@ function keur(index, wortel, eigenaren) {
       const id = h.id.slice(punt + 1), n = bron.split(new RegExp('\\sid\\s*=\\s*["\']' + id + '["\']')).length - 1;
       /* Vaker dan een keer mag: dezelfde knop in twee weergaven die nooit samen staan.
          Hetzelfde id met een ander etiket is een dubbele handeling, en die valt hierboven. */
-      if (!n) fouten.push(h.id + ': de knop staat niet op het scherm');
+      if (!n && !lijstVan(wortel, bron).some((v) => v.knop === id)) fouten.push(h.id + ': de knop staat niet op het scherm');
     }
     if (eigenaren && !eigenaren.has('public' + pad(h.url))) fouten.push(h.id + ': het scherm heeft geen eigenaar in SCHERMEIGENAAR.json');
   }

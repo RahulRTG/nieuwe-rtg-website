@@ -16907,19 +16907,11 @@
       }
     },
     "ondernemen-financien.e2e.js": {
-      "soort": "gericht",
+      "soort": "server",
       "staat": "gezakt",
-      "module": "server/kern/facturatie/betaalregeling-beeld.js",
-      "operator": "expliciete bronmutatie",
+      "operator": "liegpoort /api/",
       "gezakt": 2,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/private/tmp/rtg-betaalregeling-mutatiebewijs/ondernemen-financien.e2e.js.evidence.json",
-        "sha256": "8fc5c38de30ad99b75571262d893964dde6f035fdfe75b8ccf55aa23036b5a0d",
-        "commit": "65287f9f41a0e463a58eab400a5f58363ccc13d0",
-        "sourceSha256": "56df8c9a91574b69f1441b6694f59f02303085111fad5ba0ce0267459a0d4369",
-        "testSha256": "32c9f61223cd14af1d22356bd253b90706076869d4daf20d3004326d14953ab9"
-      }
+      "scherp": "gezakt"
     },
     "ondernemen-financien.test.js": {
       "soort": "puur",
@@ -22470,7 +22462,7 @@
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
-      "gezakt": 11,
+      "gezakt": 13,
       "scherp": "gezakt"
     },
     "rtmail-zaak.test.js": {
@@ -31285,6 +31277,29 @@
       "operator": "===->!==#0",
       "gezakt": 1,
       "geprobeerd": 1
+    },
+    "werkhandelingen.e2e.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/apps/werk/kiezers.js",
+      "operator": "browser-export-weg#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
+    "werkkeuzes.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/bedrijf/keuzes.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 3,
+      "geprobeerd": 1
+    },
+    "werksamenhang.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 3,
+      "scherp": "gezakt"
     }
   }
 }

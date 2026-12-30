@@ -28,7 +28,7 @@
       const r = await K.api('/api/bedrijf/ondernemen/financien', {});
       if (!geldig() || !r.isActueel()) return;
       if (!r.body.ok) throw new Error(r.body.error || 'De financiële bron is niet beschikbaar.');
-      $('mLijst').innerHTML = teken(r.body); $('mExtra').innerHTML = posten(r.body.debiteuren, 'Debiteuren') + posten(r.body.crediteuren, 'Crediteuren');
+      $('mLijst').innerHTML = teken(r.body) + window.RTGWerkGrootboek.vorm(); window.RTGWerkGrootboek.bind($('mLijst'), geldig); $('mExtra').innerHTML = posten(r.body.debiteuren, 'Debiteuren') + posten(r.body.crediteuren, 'Crediteuren');
     } catch (err) { if (geldig()) $('mLijst').textContent = err.message; }
   }
   $('mLijst').addEventListener('submit', async ev => {

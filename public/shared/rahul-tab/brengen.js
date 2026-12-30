@@ -164,7 +164,7 @@
     function probeer() {
       if (staat && staat.isConnected && zichtbaar(staat)) return;
       var el = vind(d, doel);
-      if (!el && (doel.doel || doel.id) && open < 3) { var dicht = knopVan(d, doel); if (dicht) { open++; ontsluit(w, dicht); el = vind(d, doel); } }
+      if (!el && (doel.doel || doel.id) && open < 3) { var dicht = knopVan(d, doel); if (dicht) { open++; ontsluit(w, dicht); el = vind(d, doel); } else if (w.RTGSchermDoel && w.RTGSchermDoel(doel.id)) { open++; el = vind(d, doel); } }
       if (!el) return;
       staat = el;
       if (el.tabIndex < 0) el.tabIndex = -1;

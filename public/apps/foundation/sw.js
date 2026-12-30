@@ -78,7 +78,7 @@ const SHELL = [
   '/apps/foundation/os-bestuur.html',
   '/apps/foundation/os-veld.html', '/apps/foundation/os-donateur.html',
   '/apps/foundation/tekenen.js', '/apps/foundation/realtime.js', '/apps/foundation/stijl.css', '/apps/foundation/premium.css', '/apps/foundation/premium.js', '/apps/foundation/palet.js',
-  '/apps/rtgschool/leer.js', '/apps/rtgschool/peiling.js', '/apps/rtgschool/examen.js', '/apps/rtgschool/bijles.js',
+  '/apps/rtgschool/leer.js', '/apps/rtgschool/examen.js', '/apps/rtgschool/bijles.js',
   '/shared/id.js', '/shared/basis.js', '/shared/rtg-world-identity.js', '/shared/rtg-adaptive-edge-visual.js', '/shared/rtg-adaptive-edge-cinema.js', '/shared/rtg-foundation-thuis-2026.css', '/shared/rtg-foundation-leren-2026.css', '/shared/rtg-foundation-samen-thuis-2026.css', '/shared/rtg-foundation-geld-later-2026.css', '/shared/rtg-foundation-gezondheid-welzijn-2026.css', '/shared/rtg-foundation-veilig-vertrouwd-2026.css',
   '/shared/rtg-foundation-hulp-2026.css', '/shared/rtg-foundation-meedoen-ontdekken-2026.css',
   '/shared/rtg-world-home.css', '/shared/rtg-world-home-copy.js', '/shared/rtg-world-home.js',
@@ -112,10 +112,8 @@ const SHELL = [
   '/fonts/aFTQ7PxzY382XsXX63LUYJSKSKjWXFBP.woff2',
   '/fonts/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7W0Q5nw.woff2',
   '/shared/rtg-school-shell.css', '/shared/rtg-school-session.js', '/ds/tokens.css', '/ds/componenten/accountdeur.css', '/ds/componenten/samen.css', '/shared/seizoen.js', '/shared/dagkleur.css', '/shared/verbinding.js', '/apps/geo.js', '/apps/translate.js', '/apps/util.js',
-  '/manifests/foundation.webmanifest', '/icons/foundation.svg',
-  '/shared/sw-response-cache.js'
+  '/manifests/foundation.webmanifest', '/icons/foundation.svg'
 ];
-importScripts('/shared/sw-response-cache.js');
 
 self.addEventListener('install', e => {
   // addAll is atomic: failure keeps the old one.
@@ -133,9 +131,17 @@ self.addEventListener('message', e => { if (e.data?.type === 'rtg-neem-over') e.
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.pathname.startsWith('/api/') || url.pathname.startsWith('/media/')) return; // API, SSE en /media altijd live
-  e.respondWith(fetch(e.request)
-    .then(res => url.origin === location.origin ? self.RTGCacheResponse(CACHE, e.request, res) : res)
-    // alleen een navigatie krijgt de beginpagina
-    .catch(async () => await caches.match(e.request) ||
-      (e.request.mode === 'navigate' ? caches.match('/apps/foundation/') : Response.error())));
+  e.respondWith(
+    fetch(e.request).then(res => {
+      if (res && res.ok && url.origin === location.origin) {
+        const kopie = res.clone(); caches.open(CACHE).then(c => c.put(e.request, kopie));
+      }
+      return res;
+    }).catch(() => caches.match(e.request).then(r => {
+      if (r) return r;
+      // alleen een navigatie krijgt de beginpagina
+      if (e.request.mode === 'navigate') return caches.match('/apps/foundation/');
+      return Response.error();
+    }))
+  );
 });

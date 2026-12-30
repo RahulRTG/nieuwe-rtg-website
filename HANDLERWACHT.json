@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-30T06:44:02.317Z",
-  "commit": "45432c8901",
+  "op": "2026-12-30T07:45:23.162Z",
+  "commit": "4b8ec729d8",
   "boomVuil": false,
-  "boomAnders": 8,
+  "boomAnders": 9,
   "instrument": "scripts/handlerwacht.js",
   "node": "v26.15.1",
   "invoer": {
@@ -290,6 +290,7 @@
     "server/config/turn-credential.js",
     "server/config/turn.js",
     "server/config/werkos-vrijgave.js",
+    "server/db/aanhang.js",
     "server/db/achtergrondverzoek.js",
     "server/db/afsluiten.js",
     "server/db/antwoordbuffer.js",
@@ -4821,6 +4822,7 @@
     "server/pg/inlezen.js",
     "server/pg/schrijflanen.js",
     "server/pg/spoorketen.js",
+    "server/pg/spoorstand.js",
     "server/pg/sync.js",
     "server/pg/verzoekbasis.js",
     "server/pg/verzoekbewijs.js",
@@ -4850,6 +4852,7 @@
     "server/pgwire/client-auth.js",
     "server/pgwire/client.js",
     "server/pgwire/index.js",
+    "server/pgwire/ontvangst.js",
     "server/pgwire/pool.js",
     "server/pgwire/protocol.js",
     "server/pgwire/scram.js",

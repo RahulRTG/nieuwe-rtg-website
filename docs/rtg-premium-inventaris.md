@@ -1,6 +1,6 @@
 # RTG - volledige broninventaris voor premium migratie
 
-Gemeten: 2026-12-30T06:44:30.062Z. Branch: `snelheid-lokaal`. Commit: `45432c890153221b5acafec3a091a3f365f37015`, inclusief lokale wijzigingen.
+Gemeten: 2026-12-30T07:46:08.926Z. Branch: `spoor-lokaal`. Commit: `4b8ec729d88c887cb38bb3d1ef3efeebe95783f5`, inclusief lokale wijzigingen.
 
 Dit is een reproduceerbare inventaris van de lokale checkout, niet van de live productieomgeving. Geen nieuwe waarheid naast SCHERMEIGENAAR, APPWERKT of het DS-contract. De JSON-bijlage bevat iedere bestandsvingerafdruk, schermrij, laadgraaf, catalogusregel, eigenaarsbesluit en geregistreerde serverroute.
 
@@ -17,7 +17,7 @@ Publieke fysieke schermbronnen: 332, uit `scripts/lib/schermbronnen.js`. Daarnaa
 
 | Doorsnede | Aantal |
 |---|---|
-| bestanden | 14154 |
+| bestanden | 14159 |
 | html | 366 |
 | publiekeHtml | 332 |
 | appsHtml | 317 |
@@ -38,7 +38,7 @@ Publieke fysieke schermbronnen: 332, uit `scripts/lib/schermbronnen.js`. Daarnaa
 | Map | Bestanden | Bytes |
 |---|---|---|
 | .claude | 3 | 1820 |
-| (root) | 428 | 113047862 |
+| (root) | 428 | 112224376 |
 | .evidence | 1 | 1176851 |
 | .githooks | 1 | 966 |
 | .github | 19 | 222405 |
@@ -58,9 +58,9 @@ Publieke fysieke schermbronnen: 332, uit `scripts/lib/schermbronnen.js`. Daarnaa
 | public | 2456 | 59324948 |
 | screenshots | 3 | 114378 |
 | scripts | 943 | 13167092 |
-| server | 5798 | 32355979 |
+| server | 5801 | 32367327 |
 | storeapps | 16 | 57175 |
-| test | 4260 | 43232254 |
+| test | 4262 | 43249112 |
 
 ## Wat de migratie moet oplossen
 
@@ -637,4 +637,4 @@ Voor uitvoering: eerst open eigenaarschap en consolidatiegevallen beoordelen; da
 
 `node scripts/premium-inventaris.js --schrijf`
 
-De generator leest de huidige checkout en start uitsluitend de bestaande geïsoleerde routekaart. Uitvoer: dit rapport en `rtg-premium-inventaris.json`. SHA-256 van het bronmanifest: `a6bee716612806886b8088fa5a0823d48b4536173cd6bc56e0a90e156e0891c6`. Genegeerde build-, runtime- en geheime bestanden zijn geen broninventaris; de inventaris meldt daarover geen volledigheid.
+De generator leest de huidige checkout en start uitsluitend de bestaande geïsoleerde routekaart. Uitvoer: dit rapport en `rtg-premium-inventaris.json`. SHA-256 van het bronmanifest: `00029ce30d11bb2a4e7176ddb1d119030b2d0055894df99af44a6f3f49e88e9e`. Genegeerde build-, runtime- en geheime bestanden zijn geen broninventaris; de inventaris meldt daarover geen volledigheid.

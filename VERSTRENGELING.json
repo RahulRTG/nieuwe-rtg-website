@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-30T06:43:49.328Z",
-    "commit": "45432c8901",
+    "op": "2026-12-30T07:45:08.851Z",
+    "commit": "4b8ec729d8",
     "boomVuil": false,
-    "boomAnders": 6,
+    "boomAnders": 7,
     "instrument": "scripts/verstrengeling.js",
     "node": "v26.15.1"
   },
@@ -15,7 +15,7 @@
   "primitiefVanaf": 3,
   "knopen": 1316,
   "randen": 3488,
-  "randenBinnenKnoop": 5877,
+  "randenBinnenKnoop": 5884,
   "randenBuitenBereik": 26,
   "perSoort": {
     "GEDEELDE_PRIMITIEF": 1132,
@@ -44493,21 +44493,21 @@
     },
     {
       "van": "motor:db",
-      "naar": "opzet:opzet",
+      "naar": "motor:lib",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "opzet:opzet wordt door 28 knopen gebruikt (drempel 3)",
-      "gewicht": 5,
-      "omhoog": true,
+      "grond": "motor:lib wordt door 324 knopen gebruikt (drempel 3)",
+      "gewicht": 23,
+      "omhoog": false,
       "lek": false,
       "wederkerig": true
     },
     {
       "van": "motor:db",
-      "naar": "motor:lib",
+      "naar": "opzet:opzet",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "motor:lib wordt door 324 knopen gebruikt (drempel 3)",
-      "gewicht": 22,
-      "omhoog": false,
+      "grond": "opzet:opzet wordt door 28 knopen gebruikt (drempel 3)",
+      "gewicht": 5,
+      "omhoog": true,
       "lek": false,
       "wederkerig": true
     },
@@ -64826,7 +64826,7 @@
       "naar": "motor:db",
       "soort": "GEDEELDE_PRIMITIEF",
       "grond": "motor:db wordt door 130 knopen gebruikt (drempel 3)",
-      "gewicht": 15,
+      "gewicht": 16,
       "omhoog": false,
       "lek": false,
       "wederkerig": true
@@ -71656,7 +71656,7 @@
       "naar": "motor:lib",
       "soort": "GEDEELDE_PRIMITIEF",
       "grond": "motor:lib wordt door 324 knopen gebruikt (drempel 3)",
-      "gewicht": 10,
+      "gewicht": 11,
       "omhoog": false,
       "lek": false,
       "wederkerig": false

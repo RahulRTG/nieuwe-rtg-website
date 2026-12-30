@@ -5,7 +5,7 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
-const { startServer, stopHard, laadPlaywright, browserOpties, geenBrowser, letOpFouten } = require('./helper');
+const { startServer, stopHard, laadPlaywright, browserOpties, geenBrowser, letOpFouten, wachtOpSchil } = require('./helper');
 const { haalSessies } = require('../scripts/lib/proefsessies');
 const pw = laadPlaywright(), skip = geenBrowser(pw);
 let srv, browser, data, sessies;
@@ -63,7 +63,9 @@ async function open(rol, pad, doe) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: 'block', reducedMotion: 'reduce', locale: 'nl-NL' });
   await ctx.addInitScript(([k, v]) => { localStorage.setItem(k, v); localStorage.setItem('rtg_lang', 'nl'); localStorage.setItem('rtg_cookieinfo_v1', '1'); }, [sessies[rol].sleutel, sessies[rol].waarde]);
   const page = await ctx.newPage(), fouten = []; letOpFouten(page, fouten); page.setDefaultTimeout(15000);
-  try { await page.goto(srv.base + pad, { waitUntil: 'domcontentloaded', timeout: 45000 }); await doe(page); assert.deepEqual(fouten, []); } finally { await ctx.close(); }
+  try { await page.goto(srv.base + pad, { waitUntil: 'domcontentloaded', timeout: 45000 });
+    /* De schil verhuist de inhoud bij het opbouwen; typen dwars daardoorheen verliest de selectie. */
+    await wachtOpSchil(page); await doe(page); assert.deepEqual(fouten, []); } finally { await ctx.close(); }
 }
 
 test('website-maker: zelfde doek, met de eigen blokken en kleuren van een ledensite', { skip }, () => open('lid', '/apps/sitemaker.html', async page => {

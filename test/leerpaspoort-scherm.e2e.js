@@ -283,7 +283,12 @@ test('6. de startcheck: van "weet ik nog niet" naar een begin in het dagplan',
       await page.selectOption('#ladderKies', 'havo');
       await page.click('#inschrijfKnop');
       await wachtOpZichtbaar(page, '#peilKaart [data-peil="rekenen"]');
-      await page.click('#peilKaart [data-peil="rekenen"]');
+      /* Een verversing van het dagplan midden in de tik mag de tik niet inslikken. */
+      await wachtOpVloeiend(page);
+      await page.hover('#peilKaart [data-peil="rekenen"]');
+      await page.mouse.down();
+      await page.evaluate(() => window.RTGSchool.toonDag());
+      await page.mouse.up();
       await wachtOpZichtbaar(page, '#peilVraag');
       assert.match(await page.textContent('#peilStand'), /stap 1 van hooguit 8/);
       for (let i = 0; i < 16 && await page.locator('#peilVraag').count(); i++) {
@@ -319,16 +324,14 @@ test('7. van de schoolbibliotheek naar de les: lezen, bewaren en oefenen',
       await page.click('#sbGrid a[href^="leerpaspoort.html?doel="] >> nth=0');
       await wachtOpZichtbaar(page, '#lesKaart');
       await wachtOpTekst(page, naam, { in: '#lesInhoud' });
+      /* De les staat in beeld, onder de vaste bovenbalk: de sprong mag niet verloren gaan als de
+         schil intussen het schuivende deel wisselt, en de balk mag de kop niet bedekken. */
+      await wachtTot(page, () => {
+        const les = document.getElementById('lesKaart').getBoundingClientRect().top;
+        return les >= document.querySelector('.school-boven').getBoundingClientRect().bottom && les < window.innerHeight / 2;
+      }, null, { wat: 'de les in beeld onder de bovenbalk' });
       await wachtOpVloeiend(page);
-      /* Deze tik ging in de CI drie keer verloren en is lokaal niet na te maken. Zakt
-         hij weer, dan zegt de fout waar de tik landde. */
-      await page.evaluate(() => { window.tikken = []; for (const soort of ['pointerdown', 'pointerup', 'click'])
-        addEventListener(soort, e => window.tikken.push(soort + ' op ' + e.target.tagName + '#' + e.target.id + '.' + e.target.className + ' ' + Math.round(e.clientX) + ',' + Math.round(e.clientY)), true); });
-      try { await klikEnWacht(page, '#lesOefen', '/leerling/oefen'); } catch (e) {
-        const stand = await page.evaluate(() => { const v = document.getElementById('lesOefen'); const r = v && v.getBoundingClientRect();
-          return { tikken: window.tikken, knop: r && [r.left, r.top, r.width, r.height].map(Math.round), melding: (document.getElementById('melding') || {}).textContent }; });
-        throw new Error('DE TIK: ' + JSON.stringify(stand) + '. ' + e.message);
-      }
+      await klikEnWacht(page, '#lesOefen', '/leerling/oefen');
       await wachtOpZichtbaar(page, '#oefenKaart');
       assert.deepEqual(fouten, [], 'geen JS-fouten: ' + fouten.join(' | '));
     } finally { await ctx.close(); }

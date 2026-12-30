@@ -3,8 +3,8 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-30",
-  "commit": "d311a012",
-  "seconden": 9.1,
+  "commit": "9cb63683a",
+  "seconden": 10.2,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -387,8 +387,11 @@
     "public/apps/isolatie.js",
     "public/apps/kantoor-geld/context.js",
     "public/apps/kantoor-geld/factuur.js",
-    "public/apps/kantoor-geld/kern.js",
     "public/apps/kantoor-geld/overig.js",
+    "public/apps/kantoor-stad/context.js",
+    "public/apps/kantoor-stad/handelingen-bestuur.js",
+    "public/apps/kantoor-stad/handelingen.js",
+    "public/apps/kantoor-stad/scherm.js",
     "public/apps/kantoren-atelier3d.js",
     "public/apps/kantoren-collectieboek.js",
     "public/apps/kantoren-commissie.js",
@@ -990,6 +993,7 @@
     "public/apps/wereld-welcome.js",
     "public/apps/werk/acties.js",
     "public/apps/werk/ai-toggle.js",
+    "public/apps/werk/antwoorden-leren.js",
     "public/apps/werk/antwoorden-samenhang.js",
     "public/apps/werk/antwoorden.js",
     "public/apps/werk/app.js",
@@ -1002,11 +1006,13 @@
     "public/apps/werk/command.js",
     "public/apps/werk/concern.js",
     "public/apps/werk/contract-beheer.js",
+    "public/apps/werk/handelingen-leren.js",
     "public/apps/werk/handelingen-samenhang.js",
     "public/apps/werk/handelingen.js",
     "public/apps/werk/kern.js",
     "public/apps/werk/kiezers.js",
     "public/apps/werk/klant-contacten.js",
+    "public/apps/werk/leren.js",
     "public/apps/werk/merk.js",
     "public/apps/werk/mijnwerk.js",
     "public/apps/werk/module-context.js",
@@ -1317,6 +1323,9 @@
     "public/shared/kaartpakket.js",
     "public/shared/kantoordeur.js",
     "public/shared/kantoorgesprek.js",
+    "public/shared/kantoorscherm/antwoord.js",
+    "public/shared/kantoorscherm/kern.js",
+    "public/shared/kantoorscherm/lijst.js",
     "public/shared/keukenlicht.js",
     "public/shared/klok.js",
     "public/shared/klok/klok-01.js",
@@ -2842,6 +2851,7 @@
     "server/kern/commercie/contract/abonnement.js",
     "server/kern/commercie/contract/verplichting.js",
     "server/kern/commercie/contract/vorm.js",
+    "server/kern/commercie/creditstuk.js",
     "server/kern/commercie/fee.js",
     "server/kern/commercie/fee/vorm.js",
     "server/kern/commercie/geldomkeer.js",
@@ -2875,6 +2885,7 @@
     "server/kern/commercie/veiligheidskern.js",
     "server/kern/commercie/vergoeding.js",
     "server/kern/commercie/verkoopafspraak.js",
+    "server/kern/commercie/verkoopcredit.js",
     "server/kern/commercie/verrekening.js",
     "server/kern/commercie/voornemen.js",
     "server/kern/commercie/voornemen/keuring.js",
@@ -6680,6 +6691,7 @@
     "server/routes/kantoren/terugkoop.js",
     "server/routes/kantoren/uitnodiging.js",
     "server/routes/kantoren/vrijgave.js",
+    "server/routes/kantoren/weefsel-vierogen.js",
     "server/routes/kantoren/weefsel.js",
     "server/routes/kantoren/weefsel2.js",
     "server/routes/kantoren/weefsel3.js",
@@ -7684,6 +7696,9 @@
      "pad": "public/apps/kantoor-geld"
     },
     {
+     "pad": "public/apps/kantoor-stad"
+    },
+    {
      "pad": "public/apps/kassa"
     },
     {
@@ -7964,6 +7979,9 @@
     },
     {
      "pad": "public/shared/ios"
+    },
+    {
+     "pad": "public/shared/kantoorscherm"
     },
     {
      "pad": "public/shared/klok"
@@ -9057,18 +9075,18 @@
  },
  "grens": "Dit register kent GEEN symbool-naar-symboolaanroepen: een naam in aanroeppositie is geen verwijzing. De kanten hier zijn require-kanten, en die wijzen naar een bestand dat bestaat.",
  "gemeten": {
-  "bestandenGezien": 7417,
-  "gelezen": 7073,
+  "bestandenGezien": 7429,
+  "gelezen": 7085,
   "nietGelezen": 344,
   "waarvanBundeldeel": 344,
   "waarvanParsefout": 0,
-  "symbolen": 34688,
-  "bestandenMetUitvoer": 5870,
-  "uitvoerMetNamen": 2663,
+  "symbolen": 34752,
+  "bestandenMetUitvoer": 5873,
+  "uitvoerMetNamen": 2665,
   "uitvoerOnvolledig": 13,
-  "uitvoerZonderNamen": 3194,
-  "zonderUitvoer": 1203,
-  "requireKanten": 11397
+  "uitvoerZonderNamen": 3195,
+  "zonderUitvoer": 1212,
+  "requireKanten": 11405
  },
  "nietGelezen": [
   {
@@ -68535,6 +68553,47 @@
    ]
   },
   {
+   "bestand": "server/kern/commercie/creditstuk.js",
+   "symbolen": [
+    {
+     "naam": "vanVerkoop",
+     "soort": "pijl",
+     "lijn": 17,
+     "geexporteerd": true
+    },
+    {
+     "naam": "boekCredit",
+     "soort": "functie",
+     "lijn": 21,
+     "geexporteerd": true
+    },
+    {
+     "naam": "werkAf",
+     "soort": "functie",
+     "lijn": 47,
+     "geexporteerd": true
+    }
+   ],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "boekCredit",
+     "vanVerkoop",
+     "werkAf"
+    ]
+   },
+   "requires": [
+    "server/kern/facturatie/afwikkeling.js",
+    "server/kern/facturatie/creditnota.js",
+    "server/kern/tijdzone.js"
+   ],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/commercie/prijscredit.js",
+    "server/kern/commercie/verkoopcredit.js"
+   ]
+  },
+  {
    "bestand": "server/kern/commercie/fee/vorm.js",
    "symbolen": [],
    "uitvoer": {
@@ -69071,27 +69130,15 @@
    "bestand": "server/kern/commercie/prijscredit.js",
    "symbolen": [
     {
-     "naam": "hoortBij",
-     "soort": "pijl",
-     "lijn": 21,
-     "geexporteerd": false
-    },
-    {
      "naam": "maakPrijscredit",
      "soort": "functie",
-     "lijn": 24,
+     "lijn": 7,
      "geexporteerd": true
     },
     {
      "naam": "boek",
-     "soort": "functie",
-     "lijn": 25,
-     "geexporteerd": false
-    },
-    {
-     "naam": "crediteer",
-     "soort": "functie",
-     "lijn": 53,
+     "soort": "pijl",
+     "lijn": 8,
      "geexporteerd": false
     }
    ],
@@ -69102,9 +69149,7 @@
     ]
    },
    "requires": [
-    "server/kern/facturatie/afwikkeling.js",
-    "server/kern/facturatie/creditnota.js",
-    "server/kern/tijdzone.js"
+    "server/kern/commercie/creditstuk.js"
    ],
    "extern": [],
    "gebruiktDoor": [
@@ -70326,48 +70371,103 @@
    ]
   },
   {
+   "bestand": "server/kern/commercie/verkoopcredit.js",
+   "symbolen": [
+    {
+     "naam": "maakVerkoopcredit",
+     "soort": "functie",
+     "lijn": 16,
+     "geexporteerd": true
+    },
+    {
+     "naam": "teruggestort",
+     "soort": "pijl",
+     "lijn": 17,
+     "geexporteerd": false
+    },
+    {
+     "naam": "boek",
+     "soort": "pijl",
+     "lijn": 18,
+     "geexporteerd": false
+    },
+    {
+     "naam": "crediteer",
+     "soort": "pijl",
+     "lijn": 23,
+     "geexporteerd": false
+    },
+    {
+     "naam": "zonderCreditnota",
+     "soort": "functie",
+     "lijn": 28,
+     "geexporteerd": false
+    }
+   ],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "maakVerkoopcredit"
+    ]
+   },
+   "requires": [
+    "server/kern/commercie/creditstuk.js",
+    "server/kern/facturatie/creditnota.js"
+   ],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/commercie/verrekening.js"
+   ]
+  },
+  {
    "bestand": "server/kern/commercie/verrekening.js",
    "symbolen": [
     {
      "naam": "maakVerrekening",
      "soort": "functie",
-     "lijn": 49,
+     "lijn": 50,
      "geexporteerd": true
     },
     {
      "naam": "orders",
      "soort": "functie",
-     "lijn": 53,
+     "lijn": 54,
      "geexporteerd": false
     },
     {
      "naam": "verkopenVia",
      "soort": "pijl",
-     "lijn": 55,
+     "lijn": 56,
      "geexporteerd": false
     },
     {
      "naam": "sluitLedenvoordeel",
      "soort": "functie",
-     "lijn": 66,
+     "lijn": 67,
+     "geexporteerd": false
+    },
+    {
+     "naam": "facturen",
+     "soort": "pijl",
+     "lijn": 84,
      "geexporteerd": false
     },
     {
      "naam": "verkoopVan",
      "soort": "pijl",
-     "lijn": 83,
+     "lijn": 87,
      "geexporteerd": false
     },
     {
      "naam": "maakSociaalBetaalbaar",
      "soort": "functie",
-     "lijn": 97,
+     "lijn": 101,
      "geexporteerd": false
     },
     {
      "naam": "openstaand",
      "soort": "functie",
-     "lijn": 112,
+     "lijn": 116,
      "geexporteerd": false
     }
    ],
@@ -70381,6 +70481,7 @@
    "requires": [
     "server/kern/commercie/prijscredit.js",
     "server/kern/commercie/prijsverrekening.js",
+    "server/kern/commercie/verkoopcredit.js",
     "server/lib/klok.js"
    ],
    "extern": [],
@@ -81596,7 +81697,7 @@
    "extern": [],
    "gebruiktDoor": [
     "server/kern/commercie/commissiefactuur.js",
-    "server/kern/commercie/prijscredit.js",
+    "server/kern/commercie/creditstuk.js",
     "server/kern/facturatie.js",
     "server/kern/facturatie/betaalregeling-beeld.js",
     "server/kern/facturatie/betaalregeling.js",
@@ -81802,7 +81903,8 @@
    "extern": [],
    "gebruiktDoor": [
     "server/kern/commercie/commissiefactuur.js",
-    "server/kern/commercie/prijscredit.js",
+    "server/kern/commercie/creditstuk.js",
+    "server/kern/commercie/verkoopcredit.js",
     "server/kern/facturatie.js"
    ]
   },
@@ -85669,19 +85771,25 @@
     {
      "naam": "verschilposten",
      "soort": "functie",
-     "lijn": 35,
+     "lijn": 38,
+     "geexporteerd": false
+    },
+    {
+     "naam": "terug",
+     "soort": "pijl",
+     "lijn": 45,
      "geexporteerd": false
     },
     {
      "naam": "omzetposten",
      "soort": "functie",
-     "lijn": 42,
+     "lijn": 47,
      "geexporteerd": true
     },
     {
      "naam": "regel",
      "soort": "pijl",
-     "lijn": 45,
+     "lijn": 50,
      "geexporteerd": false
     }
    ],
@@ -103247,31 +103355,31 @@
     {
      "naam": "meer",
      "soort": "pijl",
-     "lijn": 37,
+     "lijn": 39,
      "geexporteerd": false
     },
     {
      "naam": "kaal",
      "soort": "pijl",
-     "lijn": 48,
+     "lijn": 50,
      "geexporteerd": false
     },
     {
      "naam": "kamerPlek",
      "soort": "functie",
-     "lijn": 51,
+     "lijn": 53,
      "geexporteerd": false
     },
     {
      "naam": "aandachtTekst",
      "soort": "functie",
-     "lijn": 62,
+     "lijn": 64,
      "geexporteerd": true
     },
     {
      "naam": "antwoord",
      "soort": "functie",
-     "lijn": 75,
+     "lijn": 77,
      "geexporteerd": true
     }
    ],
@@ -152564,15 +152672,21 @@
      "geexporteerd": true
     },
     {
+     "naam": "terugVelden",
+     "soort": "pijl",
+     "lijn": 27,
+     "geexporteerd": true
+    },
+    {
      "naam": "bonTerug",
      "soort": "functie",
-     "lijn": 25,
+     "lijn": 29,
      "geexporteerd": true
     },
     {
      "naam": "terugTekst",
      "soort": "pijl",
-     "lijn": 42,
+     "lijn": 46,
      "geexporteerd": true
     }
    ],
@@ -152582,7 +152696,8 @@
      "bonTerug",
      "nogTerugCenten",
      "nogTerugEuro",
-     "terugTekst"
+     "terugTekst",
+     "terugVelden"
     ]
    },
    "requires": [
@@ -189097,15 +189212,21 @@
      "geexporteerd": "onbekend"
     },
     {
-     "naam": "opdracht",
+     "naam": "keur",
      "soort": "functie",
      "lijn": 96,
      "geexporteerd": "onbekend"
     },
     {
+     "naam": "opdracht",
+     "soort": "functie",
+     "lijn": 111,
+     "geexporteerd": "onbekend"
+    },
+    {
      "naam": "intrekken",
      "soort": "functie",
-     "lijn": 124,
+     "lijn": 130,
      "geexporteerd": "onbekend"
     }
    ],
@@ -189875,6 +189996,12 @@
      "naam": "gun",
      "soort": "functie",
      "lijn": 115,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "vraagtVierOgen",
+     "soort": "pijl",
+     "lijn": 146,
      "geexporteerd": "onbekend"
     }
    ],
@@ -197099,7 +197226,7 @@
     "server/kern/carriereledger/regels.js",
     "server/kern/commercie/commissiefactuur.js",
     "server/kern/commercie/commissieoverzicht.js",
-    "server/kern/commercie/prijscredit.js",
+    "server/kern/commercie/creditstuk.js",
     "server/kern/context.js",
     "server/kern/eenaccount/startspoor.js",
     "server/kern/facturatie/afwikkeling.js",
@@ -231813,6 +231940,9 @@
     "server/routes/kantoren/terugkoop.js",
     "server/routes/kantoren/uitnodiging.js",
     "server/routes/kantoren/vrijgave.js",
+    "server/routes/kantoren/weefsel.js",
+    "server/routes/kantoren/weefsel2.js",
+    "server/routes/kantoren/weefsel3.js",
     "server/routes/labfonds-gezinsdeur.js",
     "server/routes/magnaatwereld.js",
     "server/routes/member/onderweg.js",
@@ -243974,12 +244104,18 @@
    ]
   },
   {
-   "bestand": "server/routes/kantoren/weefsel.js",
+   "bestand": "server/routes/kantoren/weefsel-vierogen.js",
    "symbolen": [
     {
-     "naam": "naam",
+     "naam": "gun",
      "soort": "pijl",
-     "lijn": 17,
+     "lijn": 15,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "energie",
+     "soort": "pijl",
+     "lijn": 21,
      "geexporteerd": "onbekend"
     }
    ],
@@ -243988,6 +244124,28 @@
     "namen": null
    },
    "requires": [],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/routes/kantoren/weefsel2.js"
+   ]
+  },
+  {
+   "bestand": "server/routes/kantoren/weefsel.js",
+   "symbolen": [
+    {
+     "naam": "naam",
+     "soort": "pijl",
+     "lijn": 18,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": {
+    "vorm": "functie",
+    "namen": null
+   },
+   "requires": [
+    "server/opzet/envelop.js"
+   ],
    "extern": [],
    "gebruiktDoor": [
     "server/routes/kantoren/index.js"
@@ -243999,7 +244157,7 @@
     {
      "naam": "naam",
      "soort": "pijl",
-     "lijn": 20,
+     "lijn": 21,
      "geexporteerd": "onbekend"
     }
    ],
@@ -244007,7 +244165,10 @@
     "vorm": "functie",
     "namen": null
    },
-   "requires": [],
+   "requires": [
+    "server/opzet/envelop.js",
+    "server/routes/kantoren/weefsel-vierogen.js"
+   ],
    "extern": [],
    "gebruiktDoor": [
     "server/routes/kantoren/index.js"
@@ -244019,7 +244180,7 @@
     {
      "naam": "naam",
      "soort": "pijl",
-     "lijn": 13,
+     "lijn": 14,
      "geexporteerd": "onbekend"
     }
    ],
@@ -244027,7 +244188,9 @@
     "vorm": "functie",
     "namen": null
    },
-   "requires": [],
+   "requires": [
+    "server/opzet/envelop.js"
+   ],
    "extern": [],
    "gebruiktDoor": [
     "server/routes/kantoren/index.js"
@@ -287909,54 +288072,12 @@
    "gebruiktDoor": []
   },
   {
-   "bestand": "public/apps/kantoor-geld/kern.js",
+   "bestand": "public/apps/kantoor-geld/overig.js",
    "symbolen": [
     {
-     "naam": "euro",
-     "soort": "functie",
-     "lijn": 10,
-     "geexporteerd": "onbekend"
-    },
-    {
-     "naam": "$",
-     "soort": "functie",
-     "lijn": 11,
-     "geexporteerd": "onbekend"
-    },
-    {
-     "naam": "kaal",
-     "soort": "functie",
-     "lijn": 13,
-     "geexporteerd": "onbekend"
-    },
-    {
-     "naam": "goed",
-     "soort": "functie",
-     "lijn": 20,
-     "geexporteerd": "onbekend"
-    },
-    {
-     "naam": "api",
-     "soort": "functie",
-     "lijn": 25,
-     "geexporteerd": "onbekend"
-    },
-    {
-     "naam": "metVinger",
-     "soort": "functie",
-     "lijn": 27,
-     "geexporteerd": "onbekend"
-    },
-    {
-     "naam": "poort",
+     "naam": "toonStand",
      "soort": "functie",
      "lijn": 33,
-     "geexporteerd": "onbekend"
-    },
-    {
-     "naam": "formulier",
-     "soort": "functie",
-     "lijn": 38,
      "geexporteerd": "onbekend"
     }
    ],
@@ -287966,12 +288087,91 @@
    "gebruiktDoor": []
   },
   {
-   "bestand": "public/apps/kantoor-geld/overig.js",
+   "bestand": "public/apps/kantoor-stad/context.js",
    "symbolen": [
     {
-     "naam": "toonStand",
+     "naam": "zeg",
      "soort": "functie",
-     "lijn": 32,
+     "lijn": 5,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": null,
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": []
+  },
+  {
+   "bestand": "public/apps/kantoor-stad/handelingen-bestuur.js",
+   "symbolen": [],
+   "uitvoer": null,
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": []
+  },
+  {
+   "bestand": "public/apps/kantoor-stad/handelingen.js",
+   "symbolen": [],
+   "uitvoer": null,
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": []
+  },
+  {
+   "bestand": "public/apps/kantoor-stad/scherm.js",
+   "symbolen": [
+    {
+     "naam": "stad",
+     "soort": "functie",
+     "lijn": 6,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "rijen",
+     "soort": "functie",
+     "lijn": 7,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "uit",
+     "soort": "functie",
+     "lijn": 8,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "gebied",
+     "soort": "functie",
+     "lijn": 9,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "orgaan",
+     "soort": "functie",
+     "lijn": 16,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "besluit",
+     "soort": "functie",
+     "lijn": 21,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "beeld",
+     "soort": "functie",
+     "lijn": 51,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "regel",
+     "soort": "functie",
+     "lijn": 53,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "tekenlijst",
+     "soort": "functie",
+     "lijn": 62,
      "geexporteerd": "onbekend"
     }
    ],
@@ -314861,19 +315061,19 @@
     {
      "naam": "lees",
      "soort": "functie",
-     "lijn": 30,
+     "lijn": 31,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "toon",
      "soort": "functie",
-     "lijn": 49,
+     "lijn": 50,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "bevestigContract",
      "soort": "functie",
-     "lijn": 81,
+     "lijn": 82,
      "geexporteerd": "onbekend"
     }
    ],
@@ -314889,6 +315089,45 @@
      "naam": "toon",
      "soort": "functie",
      "lijn": 12,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": null,
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": []
+  },
+  {
+   "bestand": "public/apps/werk/antwoorden-leren.js",
+   "symbolen": [
+    {
+     "naam": "$",
+     "soort": "functie",
+     "lijn": 7,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "zin",
+     "soort": "functie",
+     "lijn": 8,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "oordeel",
+     "soort": "functie",
+     "lijn": 45,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "voorstel",
+     "soort": "functie",
+     "lijn": 51,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "waarde",
+     "soort": "functie",
+     "lijn": 53,
      "geexporteerd": "onbekend"
     }
    ],
@@ -315328,6 +315567,14 @@
    "gebruiktDoor": []
   },
   {
+   "bestand": "public/apps/werk/handelingen-leren.js",
+   "symbolen": [],
+   "uitvoer": null,
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": []
+  },
+  {
    "bestand": "public/apps/werk/handelingen-samenhang.js",
    "symbolen": [],
    "uitvoer": null,
@@ -315418,25 +315665,25 @@
     {
      "naam": "vul",
      "soort": "functie",
-     "lijn": 35,
+     "lijn": 39,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "koppelingen",
      "soort": "functie",
-     "lijn": 37,
+     "lijn": 41,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "haal",
      "soort": "functie",
-     "lijn": 45,
+     "lijn": 49,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "laad",
      "soort": "functie",
-     "lijn": 49,
+     "lijn": 54,
      "geexporteerd": "onbekend"
     }
    ],
@@ -315458,6 +315705,111 @@
      "naam": "laad",
      "soort": "functie",
      "lijn": 9,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": null,
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": []
+  },
+  {
+   "bestand": "public/apps/werk/leren.js",
+   "symbolen": [
+    {
+     "naam": "$",
+     "soort": "functie",
+     "lijn": 13,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "code",
+     "soort": "functie",
+     "lijn": 14,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "dag",
+     "soort": "functie",
+     "lijn": 15,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "fout",
+     "soort": "functie",
+     "lijn": 16,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "stop",
+     "soort": "functie",
+     "lijn": 17,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "lessen",
+     "soort": "functie",
+     "lijn": 19,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "metNamen",
+     "soort": "functie",
+     "lijn": 24,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "bewijs",
+     "soort": "functie",
+     "lijn": 36,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "artikelen",
+     "soort": "functie",
+     "lijn": 37,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "refVan",
+     "soort": "functie",
+     "lijn": 38,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "artikelRef",
+     "soort": "functie",
+     "lijn": 39,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "keuzes",
+     "soort": "functie",
+     "lijn": 48,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "besluiten",
+     "soort": "functie",
+     "lijn": 61,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "wijzig",
+     "soort": "functie",
+     "lijn": 71,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "doe",
+     "soort": "functie",
+     "lijn": 105,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "laad",
+     "soort": "functie",
+     "lijn": 114,
      "geexporteerd": "onbekend"
     }
    ],
@@ -329789,6 +330141,201 @@
      "naam": "vraagPin",
      "soort": "functie",
      "lijn": 157,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": null,
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": []
+  },
+  {
+   "bestand": "public/shared/kantoorscherm/antwoord.js",
+   "symbolen": [
+    {
+     "naam": "esc",
+     "soort": "functie",
+     "lijn": 24,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "getal",
+     "soort": "functie",
+     "lijn": 25,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "etiket",
+     "soort": "functie",
+     "lijn": 26,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "los",
+     "soort": "functie",
+     "lijn": 31,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "leeg",
+     "soort": "functie",
+     "lijn": 32,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "waarde",
+     "soort": "functie",
+     "lijn": 33,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "titelVan",
+     "soort": "functie",
+     "lijn": 40,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "zin",
+     "soort": "functie",
+     "lijn": 42,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "rij",
+     "soort": "functie",
+     "lijn": 51,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "lijst",
+     "soort": "functie",
+     "lijn": 52,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "toon",
+     "soort": "functie",
+     "lijn": 59,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": null,
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": []
+  },
+  {
+   "bestand": "public/shared/kantoorscherm/kern.js",
+   "symbolen": [
+    {
+     "naam": "euro",
+     "soort": "functie",
+     "lijn": 12,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "$",
+     "soort": "functie",
+     "lijn": 13,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "kaal",
+     "soort": "functie",
+     "lijn": 15,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "goed",
+     "soort": "functie",
+     "lijn": 22,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "api",
+     "soort": "functie",
+     "lijn": 27,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "metVinger",
+     "soort": "functie",
+     "lijn": 29,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "poort",
+     "soort": "functie",
+     "lijn": 35,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "formulier",
+     "soort": "functie",
+     "lijn": 40,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": null,
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": []
+  },
+  {
+   "bestand": "public/shared/kantoorscherm/lijst.js",
+   "symbolen": [
+    {
+     "naam": "esc",
+     "soort": "functie",
+     "lijn": 9,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "opties",
+     "soort": "functie",
+     "lijn": 10,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "mag",
+     "soort": "functie",
+     "lijn": 11,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "vinkjes",
+     "soort": "functie",
+     "lijn": 13,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "keuzes",
+     "soort": "functie",
+     "lijn": 18,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "veld",
+     "soort": "functie",
+     "lijn": 23,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "maak",
+     "soort": "functie",
+     "lijn": 36,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "laad",
+     "soort": "functie",
+     "lijn": 46,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "lees",
+     "soort": "functie",
+     "lijn": 66,
      "geexporteerd": "onbekend"
     }
    ],

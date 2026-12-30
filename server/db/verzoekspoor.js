@@ -78,11 +78,11 @@ function voorVroegeCommit(collecties, ruw, mee = []) {
   const verwacht = new Map(), erbij = new Map();
   for (const sleutel of sporen) {
     // zonder vak veranderde het verzoek hier niets; alleen het handelingsspoor krijgt dan nog een regel
-    if (geraakt.includes(sleutel) || (sleutel !== 'handelingLog' && !ctx.vakken.has(sleutel))) continue;
-    if (sleutel === 'handelingLog' && (ctx.bron || context.dataVoor(ruw)) && aanhang.kan(ctx, sleutel)) {
-      const regel = regelVoor && ctx.req ? regelVoor(ctx.req, geraakt) : null;
-      const kernen = [...((ctx.aanhang && ctx.aanhang.get(sleutel)) || []), ...(regel ? [regel] : [])];
-      if (kernen.length) { erbij.set(sleutel, kernen); wijzigingen.push(aanhang.wijziging(sleutel, kernen)); }
+    if (geraakt.includes(sleutel) || (sleutel !== 'handelingLog' && !ctx.vakken.has(sleutel) && !aanhang.heeft(ctx, sleutel))) continue;
+    if ((sleutel === 'handelingLog' && (ctx.bron || context.dataVoor(ruw)) && aanhang.kan(ctx, sleutel)) || aanhang.heeft(ctx, sleutel)) {
+      const regel = sleutel === 'handelingLog' && regelVoor && ctx.req ? regelVoor(ctx.req, geraakt) : null;
+      const kernen = [...aanhang.wachtend(ctx, sleutel), ...(regel ? [regel] : [])];
+      if (kernen.length) { erbij.set(sleutel, kernen); wijzigingen.push(aanhang.wijziging(ctx, sleutel, kernen)); }
       continue;
     }
     const s = vak.vakStand(ctx, sleutel, ruw);

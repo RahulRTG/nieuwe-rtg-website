@@ -92,7 +92,7 @@ function maak() {
   const bij = (tekst) => (bekend = volg(bekend, tekst));
   return {
     /* Onder het rijslot: `tekst` is wat er nu staat, of null. Geeft wat er komt te staan. */
-    schrijf(tekst, kernen, max) {
+    schrijf(tekst, kernen, basis, max) {
       const na = hangAan(bij(tekst), kernen, max);
       // `waarde` gaat het gedeelde geheugen in en kan daar ter plekke veranderen; de stand houdt haar eigen lijst.
       return { bestaat: true, waarde: na.rijen.slice(), dbJson: na.tekst, vast: () => { bekend = na; } };
@@ -106,11 +106,11 @@ function maak() {
   };
 }
 
-/* Schrijven en inlezen delen een stand; ze delen ook de laatst bekende teksten. */
+/* Per logboek een stand (het API-spoor: ./spoorstand-api.js). Schrijven en inlezen delen haar, net als de laatst bekende teksten. */
 const per = new WeakMap();
 function van(ctx) {
   const k = ctx.laatsteJson;
-  if (!per.has(k)) per.set(k, maak());
+  if (!per.has(k)) per.set(k, { __proto__: null, handelingLog: maak(), apiSpoor: require('./spoorstand-api').maak() });
   return per.get(k);
 }
 

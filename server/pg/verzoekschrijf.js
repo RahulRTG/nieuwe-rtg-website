@@ -52,7 +52,7 @@ module.exports = (ctx, voegSamen) => {
       if (rij && rij.weg && Number(rij.ver) > Number(toegepast.get(w.sleutel) || 0) && w.basisBestaat)
         throw fout('PG_REQUEST_GRAFSTEEN', 'Een nieuwere verwijdering moet eerst worden ingelezen.');
       // regels erbij (../db/aanhang.js): de keten staat in de database, dus hier krijgen ze hun schakel
-      const samen = w.aanhang ? spoorstand.schrijf(rij && !rij.weg ? uitStore(rij.val) : null, w.aanhang) : voegSamen(w, rij);
+      const samen = w.aanhang ? spoorstand[w.sleutel].schrijf(rij && !rij.weg ? uitStore(rij.val) : null, w.aanhang, w.basis) : voegSamen(w, rij);
       const zelfde = samen.bestaat === (!!rij && !rij.weg) &&
         (!samen.bestaat || samen.dbJson === uitStore(rij.val));
       let versie = rij ? Number(rij.ver) : null;

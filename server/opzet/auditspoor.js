@@ -52,6 +52,7 @@ const burger = require('../lib/burgerpad');
 const crypto = require('crypto');
 const { maakJournaal } = require('../kern/command/journaal');
 const verzoekcontext = require('../db/verzoekcontext');
+const aanhang = require('../db/aanhang');
 const antwoordspoor = require('../lib/antwoordspoor');
 
 const SCHRIJFT = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
@@ -72,7 +73,8 @@ function maakAuditspoor(deps) {
   const vak = () => eigen.bak('apiSpoor');
   const auditOpslag = save.audit?.open('apiSpoor');
   const bewaarSpoor = () => save.sleutels ? save.sleutels(['apiSpoor']) : save(['apiSpoor']);
-  const journaal = maakJournaal({ db, save: bewaarSpoor, crypto, vak, auditOpslag });
+  const journaal = maakJournaal({ db, save: bewaarSpoor, crypto, vak, auditOpslag,
+    erbij: { kan: () => aanhang.kan(verzoekcontext.huidige(), 'apiSpoor'), zet: (kern) => aanhang.zet(verzoekcontext.huidige(), 'apiSpoor', kern) } });
 
   /* De actor, in volgorde van zekerheid. req.session en req.supplier zijn door
      de auth van de route zelf gezet -- dat is het hardste wat er is. Pas als

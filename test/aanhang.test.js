@@ -132,3 +132,57 @@ test('wat een andere server erbij schreef wordt ingelezen zonder de bekende rege
   assert.equal((await w.post('/api/doe', { nr: 2 })).status, 200);
   assert.deepEqual(w.log().slice(0, 3).map((r) => r.verzoek || r.wie), ['v-2', 'andere server', 'v-1']); heel(w.log());
 });
+
+/* --- het API-spoor (opzet/auditspoor.js) gaat dezelfde weg --- */
+const { maakAuditspoor } = require('../server/opzet/auditspoor');
+const { commandHeel } = require('../server/lib/zegelketen');
+
+async function apiWereld(t, handler) {
+  const gezien = { vakken: [] };
+  const w = await opzet(t, { handelingLog: eerste(), dingen: { a: 1 }, apiSpoor: { commandJournaal: [], commandJournaalTotaal: 0 } }, (app, stap, o) => {
+    const spoor = maakAuditspoor({ db: state.db, save, sessionFor: () => null });
+    app.use((req, res, door) => { req.id = 'v-' + req.body.nr; req.session = { key: req.body.wie || 'user-1' }; door(); });
+    app.use((req, res, door) => { const ctx = context.huidige(); context.haakNaCommit(() => gezien.vakken.push(ctx.vakken.has('apiSpoor'))); door(); });
+    app.use(spoor.middleware());
+    app.post('/api/doe', (req, res) => handler(req, res, { spoor, stap, o }));
+  });
+  return Object.assign(w, { gezien, log: () => w.bewaard('apiSpoor') });
+}
+
+test('API-spoor: tien handelingen tegelijk geven elk een regel, een hele keten en een teller die klopt, zonder kopie', async (t) => {
+  const w = await apiWereld(t, (req, res) => { state.db.data.dingen['k' + req.body.nr] = 1; save(); res.json({ ok: true }); });
+  w.motor.traag = 5;
+  const uit = await Promise.all(Array.from({ length: 10 }, (_, i) => w.post('/api/doe', { nr: i + 1 })));
+  assert.deepEqual(uit.map((r) => r.status), Array(10).fill(200));
+  const l = w.log();
+  assert.equal(l.commandJournaalTotaal, 10); assert.equal(commandHeel(l.commandJournaal), true);
+  assert.deepEqual(l.commandJournaal.map((r) => r.verzoek).sort(), Array.from({ length: 10 }, (_, i) => 'v-' + (i + 1)).sort());
+  assert.deepEqual(w.gezien.vakken, Array(10).fill(false));
+  assert.equal(JSON.stringify(w.data().apiSpoor), JSON.stringify(l));
+});
+
+test('API-spoor: een wissing in het verzoek zelf gaat de gewone weg: de naam verdwijnt en de keten blijft heel', async (t) => {
+  const w = await apiWereld(t, (req, res, { spoor }) => {
+    if (!req.body.wis) spoor.journaal.noteer({ actor: 'user-weg', actie: 'vooraf', verzoek: req.id });
+    else { spoor.journaal.wisActor('user-weg', 'proef'); assert.equal(spoor.journaal.controleer().heel, true); }
+    res.json({ ok: true });
+  });
+  assert.equal((await w.post('/api/doe', { nr: 1 })).status, 200);
+  assert.equal(JSON.stringify(w.log()).includes('user-weg'), true);
+  assert.equal((await w.post('/api/doe', { nr: 2, wis: true })).status, 200);
+  const l = w.log();
+  assert.equal(JSON.stringify(l).includes('user-weg'), false); assert.equal(commandHeel(l.commandJournaal), true);
+  assert.equal(l.commandJournaalTotaal, l.commandJournaal.length);
+});
+
+test('twee vroege vastleggingen tegelijk in een verzoek nemen dezelfde wachtende regel maar een keer mee', async (t) => {
+  const w = await apiWereld(t, async (req, res, { spoor, stap }) => {
+    spoor.journaal.noteer({ actor: 'user-1', actie: 'vooraf', verzoek: req.id });
+    await Promise.all([1, 2, 3].map((n) => stap('dingen', (d) => { d['s' + n] = 1; })));
+    res.json({ ok: true });
+  });
+  assert.equal((await w.post('/api/doe', { nr: 1 })).status, 200);
+  assert.deepEqual(w.log().commandJournaal.map((r) => r.actie), ['vooraf', 'POST /api/doe']);
+  assert.deepEqual([1, 2, 3].map((n) => w.bewaard('dingen')['s' + n]), [1, 1, 1]);
+  assert.deepEqual(w.gezien.vakken, [false], 'en ook dan geen kopie van het logboek');
+});

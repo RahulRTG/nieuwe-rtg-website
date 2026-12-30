@@ -30,7 +30,7 @@ const MAX = 5000;
 
    Geen tweede journaal: dezelfde module, één keer per eigenaar (LAT.md regel 4). */
 let releaseidentiteit = null; // lui geladen en onthouden: zie opzet/handeling.js
-function maakCommandJournaal({ db, save, crypto, vak, opslag, auditOpslag }) {
+function maakCommandJournaal({ db, save, crypto, vak, opslag, auditOpslag, erbij }) {
   /* sha256 bij het maken gebonden (het onthouden oordeel van controleer()
      rust erop), in een keer: een hashobject erft van prototypen van Node, die
      ongemoeid() niet ziet. crypto.randomUUID vult bij het eerste gebruik een
@@ -80,7 +80,9 @@ function maakCommandJournaal({ db, save, crypto, vak, opslag, auditOpslag }) {
   }
 
   function noteer(regel, vast) {
-    const rij = auditOpslag && !werkVak ? null : lijst();
+    /* `erbij`: alleen deze regel gaat mee, de opslag geeft haar haar plek in de keten (db/aanhang.js). */
+    const los = !werkVak && !auditOpslag && !!erbij && erbij.kan();
+    const rij = los || (auditOpslag && !werkVak) ? null : lijst();
     const vorige = rij?.length ? rij[rij.length - 1] : null;
     const kern = {
       id: vast?.id || crypto.randomUUID(),
@@ -109,6 +111,7 @@ function maakCommandJournaal({ db, save, crypto, vak, opslag, auditOpslag }) {
     if (auditOpslag && !werkVak) return auditOpslag.append(top => {
       const waarde = { ...kern, vorig: top?.zegel || null }; return { ...waarde, zegel: hash(waarde) };
     });
+    if (los && erbij.zet(kern)) { if (save) save(); return kern; }
     const geschreven = { ...kern, zegel: hash(kern) };
     /* Eerst de teller (zet), dan de regel zonder push: een index-setter krijgt
        hem niet, ook niet door mutatietracker of verzoekwikkel. */
@@ -124,17 +127,15 @@ function maakCommandJournaal({ db, save, crypto, vak, opslag, auditOpslag }) {
   /* EEN ACTOR ONLEESBAAR MAKEN, EN DE HERSCHRIJVING IN DE KETEN ZETTEN.
 
      Hier botsen twee dingen die allebei waar zijn. Een auditspoor hoort niet
-     herschreven te worden -- dat is de hele reden dat elke regel de hash van de
-     vorige draagt. En een mens die zijn recht op vergetelheid uitoefent, hoort
+     herschreven te worden: daarom draagt elke regel de hash van de vorige. En een mens die zijn recht op vergetelheid uitoefent, hoort
      niet als sleutel in een spoor achter te blijven; test/vergeten.test.js veegt
      daarom door de HELE database en rekent af wat er nog van hem in staat.
 
      De uitweg is niet kiezen maar OPSCHRIJVEN. De actor wordt vervangen door
      "gewist", de keten wordt opnieuw gezegeld, en er komt een regel bij die
      zegt dát er is herschreven, hoeveel regels het betrof, en wat de KOP was
-     vóór de wissing. Wie een eerder geexporteerd zegel naast dit spoor legt,
-     ziet het verschil dus staan, met de reden erbij -- in plaats van een keten
-     die stilletjes klopt over een verleden dat is aangepast.
+     vóór de wissing. Wie een eerder zegel naast dit spoor legt, ziet het verschil
+     dus staan, met de reden erbij.
 
      Wat blijft: WAT er is gebeurd en WANNEER. Wat weggaat: WIE, en dat is
      precies wat er gevraagd werd. */

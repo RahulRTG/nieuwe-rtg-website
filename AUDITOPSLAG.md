@@ -30,13 +30,13 @@ Bewaakt door `test/auditspoor-atomair.pg.test.js` (echte server + echte PostgreS
 
 ## Een regel erbij kost niet meer het hele spoor (30 december 2026)
 
-Elk geslaagd schrijfverzoek zette zijn regel in een eigen kopie van het hele `handelingLog`, en de samenvoeging ontleedde, rekende en schreef alles opnieuw. Gemeten met `POST /api/pay/overzicht` op een lokale PostgreSQL met 20.000 regels: 680 ms per handeling; nu rond de 100 ms. Een leeg spoor kost 10 ms, dus het groeit nog steeds mee: de rij in de database wordt nog in haar geheel gelezen en geschreven.
+Elk geslaagd schrijfverzoek zette een regel in het `handelingLog` en een in het `apiSpoor`, elk in een eigen kopie van het hele logboek, en de samenvoeging ontleedde, rekende en schreef alles opnieuw. Gemeten met `POST /api/pay/overzicht` op een lokale PostgreSQL: na 2.000 echte handelingen 80 ms per verzoek, nu 32 ms; met 20.000 regels in alleen het `handelingLog` 680 ms, nu rond de 100 ms. Met lege logboeken is het 10 ms, dus het groeit nog steeds mee: de rij in de database wordt nog in haar geheel gelezen en geschreven.
 
 - `server/db/aanhang.js`: het verzoek houdt alleen zijn nieuwe regels vast. Leest of beschrijft het in hetzelfde verzoek het spoor zelf, dan gaan die regels eerst in de gewone werkkopie en loopt alles zoals het liep.
-- `server/pg/spoorstand.js`: onder het rijslot krijgen die regels hun schakel. De bekende tekst wordt letterlijk vergeleken en alleen wat nieuw is wordt ontleed en nagerekend; past het niet, dan gaat alles opnieuw. Een gebroken keten weigert nog steeds met `PG_AUDIT_KETEN_GEBROKEN`.
-- De uitkomst is teken voor teken dezelfde tekst als voorheen, met dezelfde ring en in dezelfde transactie als de mutatie. Bewaakt door `test/spoorstand.test.js` en `test/aanhang.test.js`.
+- `server/pg/spoorstand.js` (`handelingLog`) en `server/pg/spoorstand-api.js` (`apiSpoor`): onder het rijslot krijgen die regels hun schakel. De bekende tekst wordt letterlijk vergeleken en alleen wat nieuw is wordt ontleed en nagerekend; past het niet, dan gaat alles opnieuw. Een gebroken keten weigert nog steeds met `PG_AUDIT_KETEN_GEBROKEN`.
+- De uitkomst is teken voor teken dezelfde tekst als voorheen, met dezelfde ring en in dezelfde transactie als de mutatie. Bewaakt door `test/spoorstand.test.js`, `test/spoorstand-api.test.js` en `test/aanhang.test.js`.
 
-Het `apiSpoor` (hoogstens 5.000 regels, met een AVG-wissing) gaat nog de oude weg.
+Een AVG-wissing in het `apiSpoor` gaat de gewone weg, met de strenge narekening. Wie zich liet wissen terwijl een verzoek van hem nog liep, komt met de regel van dat verzoek niet terug: die landt als "gewist".
 
 ## Een gebroken keten is een alarm, geen stille 409 (P1-2, P1-4)
 

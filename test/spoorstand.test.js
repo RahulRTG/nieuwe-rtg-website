@@ -44,7 +44,7 @@ test('dezelfde tekst als het oude pad, over willekeurige reeksen, met een ring e
       const server = r() < 0.5 ? a : b;
       const kernen = Array.from({ length: 1 + Math.floor(r() * 3) }, () => regel(r, i++));
       const verwacht = oudPad(db, kernen, max);
-      const uit = server.schrijf(db, kernen, max);
+      const uit = server.schrijf(db, kernen, null, max);
       assert.equal(uit.dbJson, verwacht, 'zaad ' + zaad + ', stap ' + stap);
       assert.deepEqual(uit.waarde, JSON.parse(verwacht));
       if (r() < 0.85) { uit.vast(); db = uit.dbJson; }   // de rest draait terug: de database houdt wat er stond
@@ -57,10 +57,10 @@ test('dezelfde tekst als het oude pad, over willekeurige reeksen, met een ring e
 test('de stand volgt een andere server zonder alles opnieuw te ontleden, en valt terug als de tekst niet past', () => {
   const a = spoorstand.maak(), b = spoorstand.maak(), r = gok(7);
   let db = null;
-  for (let i = 0; i < 40; i++) { const uit = a.schrijf(db, [regel(r, i)], 25); uit.vast(); db = uit.dbJson; }
+  for (let i = 0; i < 40; i++) { const uit = a.schrijf(db, [regel(r, i)], null, 25); uit.vast(); db = uit.dbJson; }
   b.lees(db);
   const eerst = b.stand();
-  for (let i = 40; i < 50; i++) { const uit = a.schrijf(db, [regel(r, i)], 25); uit.vast(); db = uit.dbJson; }
+  for (let i = 40; i < 50; i++) { const uit = a.schrijf(db, [regel(r, i)], null, 25); uit.vast(); db = uit.dbJson; }
   b.lees(db);
   const daarna = b.stand();
   assert.equal(daarna.snel, true);
@@ -72,21 +72,21 @@ test('de stand volgt een andere server zonder alles opnieuw te ontleden, en valt
   // een tekst die nergens op past (een regel midden in het spoor veranderd) gaat het lange pad, en dat ziet de breuk
   const vals = JSON.parse(db);
   vals[12].wie = 'iemand-anders';
-  assert.throws(() => b.schrijf(JSON.stringify(vals), [regel(r, 99)], 25), (e) => e.code === 'PG_AUDIT_KETEN_GEBROKEN');
+  assert.throws(() => b.schrijf(JSON.stringify(vals), [regel(r, 99)], null, 25), (e) => e.code === 'PG_AUDIT_KETEN_GEBROKEN');
   // en daarna werkt de echte tekst weer gewoon
-  const goed = b.schrijf(db, [regel(r, 100)], 25);
+  const goed = b.schrijf(db, [regel(r, 100)], null, 25);
   assert.equal(goed.dbJson, oudPad(db, [JSON.parse(goed.dbJson)[0]].map(({ hash, vorige, nr, ...kern }) => kern), 25));
 });
 
 test('een regel die iemand aan de KOP in de database vervalst, wordt bij het volgen nagerekend', () => {
   const a = spoorstand.maak(), b = spoorstand.maak(), r = gok(11);
   let db = null;
-  for (let i = 0; i < 6; i++) { const uit = a.schrijf(db, [regel(r, i)], 50); uit.vast(); db = uit.dbJson; }
+  for (let i = 0; i < 6; i++) { const uit = a.schrijf(db, [regel(r, i)], null, 50); uit.vast(); db = uit.dbJson; }
   b.lees(db);
   const rijen = JSON.parse(db);
   // een nieuwe regel erbij waarvan de inhoud niet bij zijn hash past
   const nep = { ...keten.hangAan(rijen, regel(r, 7)), wie: 'vervalst' };
-  assert.throws(() => b.schrijf(JSON.stringify([nep, ...rijen]), [regel(r, 8)], 50), (e) => e.code === 'PG_AUDIT_KETEN_GEBROKEN');
+  assert.throws(() => b.schrijf(JSON.stringify([nep, ...rijen]), [regel(r, 8)], null, 50), (e) => e.code === 'PG_AUDIT_KETEN_GEBROKEN');
 });
 
 test('een tekst die niet van JSON.stringify komt, en regels van voor de keten: het lange pad, dezelfde uitkomst', () => {
@@ -94,17 +94,17 @@ test('een tekst die niet van JSON.stringify komt, en regels van voor de keten: h
   const oud = [{ at: '2026-01-01T00:00:00.000Z', wie: 'user-1', methode: 'POST', pad: '/api/oud', status: 200, afdruk: '' }];
   for (const tekst of [JSON.stringify(oud), '[ ]', JSON.stringify(oud, null, 1)]) {
     const s = spoorstand.maak(), kernen = [regel(r, 1), regel(r, 2)];
-    const uit = s.schrijf(tekst, kernen, 10);
+    const uit = s.schrijf(tekst, kernen, null, 10);
     assert.equal(uit.dbJson, oudPad(tekst, kernen, 10));
   }
-  assert.throws(() => spoorstand.maak().schrijf('{"geen":"lijst"}', [regel(r, 3)], 10), (e) => e.code === 'PG_REQUEST_CONFLICT');
+  assert.throws(() => spoorstand.maak().schrijf('{"geen":"lijst"}', [regel(r, 3)], null, 10), (e) => e.code === 'PG_REQUEST_CONFLICT');
 });
 
 test('niets erbij is niets veranderd, en een lege database begint gewoon', () => {
   const s = spoorstand.maak(), r = gok(5);
-  const eerste = s.schrijf(null, [regel(r, 0)], 10);
+  const eerste = s.schrijf(null, [regel(r, 0)], null, 10);
   eerste.vast();
   assert.equal(JSON.parse(eerste.dbJson).length, 1);
   assert.equal(JSON.parse(eerste.dbJson)[0].nr, 1);
-  assert.equal(s.schrijf(eerste.dbJson, [], 10).dbJson, eerste.dbJson);
+  assert.equal(s.schrijf(eerste.dbJson, [], null, 10).dbJson, eerste.dbJson);
 });

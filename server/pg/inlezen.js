@@ -54,10 +54,10 @@ module.exports = (ctx) => {
       const baseJson = laatsteJson.get(r.key);
       const hunJson = uitStore(vr.rows[0].val);
       const lokaal = dataNu[r.key];
-      const spoor = r.key === 'handelingLog';   // alleen de nieuwe regels ontleden (./spoorstand.js)
+      const spoor = spoorstand[r.key];   // alleen de nieuwe regels ontleden (./spoorstand.js)
       const eigen = baseJson !== undefined && lokaal !== undefined &&
-        !(spoor && spoorstand.is(ruw(lokaal), baseJson)) && JSON.stringify(lokaal) !== baseJson;
-      let stand = spoor ? spoorstand.lees(hunJson) : JSON.parse(hunJson);
+        !(spoor && spoor.is(ruw(lokaal), baseJson)) && JSON.stringify(lokaal) !== baseJson;
+      let stand = spoor ? spoor.lees(hunJson) : JSON.parse(hunJson);
       if (eigen) {
         const basis = JSON.parse(baseJson), bijzonder = voegBijzonderSamen(r.key, basis, lokaal, stand);
         // een boeking is een geheel (../db/merge.js); anders wint wat de ander vastlegde (./verzoekbasis.js)

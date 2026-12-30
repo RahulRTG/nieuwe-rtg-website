@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-30T11:53:07.150Z",
-    "commit": "41453f213",
+    "op": "2026-12-30T17:17:22.386Z",
+    "commit": "a622f51d6",
     "boomVuil": false,
-    "boomAnders": 1,
+    "boomAnders": 0,
     "instrument": "scripts/doorbelasting.js",
     "node": "v22.24.0"
   },
@@ -21,18 +21,18 @@
   ],
   "regel": "onbekend is een uitkomst en nooit een aanname: een bedrag zonder aantoonbare herkomst wordt niet naar rtgEigen of derdePartij geduwd, want beide fouten zijn onzichtbaar en komen allebei iemand goed uit",
   "vorm": {
-    "vormenTotaal": 2465,
-    "geldvormen": 339,
-    "volgbaar": 106,
+    "vormenTotaal": 2478,
+    "geldvormen": 340,
+    "volgbaar": 108,
     "perHerkomstveld": {
-      "leverancier": 16,
-      "bron": 74,
+      "leverancier": 17,
+      "bron": 75,
       "herkomst": 8,
       "provider": 2,
-      "aanbieder": 25,
+      "aanbieder": 26,
       "economischeHerkomst": 4
     },
-    "nietVolgbaar": 233,
+    "nietVolgbaar": 232,
     "volgbareModules": [
       "server/bedrijf/praktijk-werk.js",
       "server/bedrijf/praktijk-werk.js",
@@ -105,12 +105,14 @@
       "server/kern/mall/bestellingen.js",
       "server/kern/mall/bestellingen.js",
       "server/kern/mall/bestellingen.js",
+      "server/kern/mall/bestellingen.js",
       "server/kern/mall/bestelregel.js",
       "server/kern/mall/demozaken.js",
       "server/kern/mall/kaart.js",
-      "server/kern/mall/winkelorders.js",
-      "server/kern/mall/winkelorders.js",
-      "server/kern/mall/winkelorders.js",
+      "server/kern/mall/winkelbeeld.js",
+      "server/kern/mall/winkelbeeld.js",
+      "server/kern/mall/winkelbeeld.js",
+      "server/kern/mall/zaakproducten.js",
       "server/kern/mobiliteit/heelreis-beeld.js",
       "server/kern/mobiliteit/heelreis-beeld.js",
       "server/kern/mobiliteit/heelreis-plan.js",
@@ -243,11 +245,11 @@
         "volgbaar": 0
       },
       "server/kern/eten": {
-        "geldvormen": 10,
+        "geldvormen": 8,
         "volgbaar": 2
       },
       "server/kern/facturatie": {
-        "geldvormen": 5,
+        "geldvormen": 6,
         "volgbaar": 1
       },
       "server/kern/factuurcorrectie": {
@@ -363,8 +365,8 @@
         "volgbaar": 0
       },
       "server/kern/mall": {
-        "geldvormen": 30,
-        "volgbaar": 26
+        "geldvormen": 32,
+        "volgbaar": 28
       },
       "server/kern/marketing": {
         "geldvormen": 1,

@@ -1242,7 +1242,9 @@
       "status"
     ],
     "mobiliteit": [
+      "appbrug",
       "bestemmingsaanbod",
+      "ervaringLid",
       "mobiliteitKantoor",
       "mobiliteitLid",
       "mobiliteitReis",

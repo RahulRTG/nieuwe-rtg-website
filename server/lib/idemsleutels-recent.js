@@ -28,6 +28,7 @@ const SLEUTELS = Object.assign({},
   require('./idemsleutels-samenvoeging').SLEUTELS,
   require('./idemsleutels-werkgeld').SLEUTELS,
   require('./idemsleutels-terugweg').SLEUTELS,
+  require('./idemsleutels-vervoerlus').SLEUTELS,
   /* De Living Mall is een POST-projectie zonder mutatie. */
   require('./idemsleutels-mall-living').SLEUTELS,
   /* De apps van de Lifestyle Pass: gevonden door de voltooiproef van Reisboek. */

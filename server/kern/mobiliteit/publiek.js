@@ -30,6 +30,7 @@ module.exports = ({ ctx, reiziger }) => {
     dispatchTelefoonboeking: ctx.dispatchTelefoonboeking,
     dispatchVoorstel: ctx.dispatchVoorstel,
     dispatchWijsToe: ctx.dispatchWijsToe,
+    dispatchZegAf: ctx.dispatchZegAf,
     favLijst: ctx.favLijst,
     favZet: ctx.favZet,
     heelBijwerken: ctx.heelBijwerken,
@@ -80,11 +81,17 @@ module.exports = ({ ctx, reiziger }) => {
     reisBoek: ctx.reisBoek,
     reisMijn: ctx.reisMijn,
     reisPlan: ctx.reisPlan,
+    ritBetaal: ctx.ritBetaal,
+    ritGeldTerug: ctx.ritGeldTerug,
+    ritVerloopNodig: ctx.ritVerloopNodig,
+    ritVerloopRonde: ctx.ritVerloopRonde,
     storingLijst: ctx.storingLijst,
     storingMeld: ctx.storingMeld,
     storingTeruggave: ctx.storingTeruggave,
     zakelijkBesluit: ctx.zakelijkBesluit,
     zakelijkOverzicht: ctx.zakelijkOverzicht,
-    zakelijkWacht: ctx.zakelijkWacht
+    zakelijkWacht: ctx.zakelijkWacht,
+    zakenritFactuur: ctx.zakenritFactuur,
+    zakenritOpen: ctx.zakenritOpen
   });
 };

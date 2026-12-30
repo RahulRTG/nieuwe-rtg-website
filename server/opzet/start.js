@@ -78,6 +78,8 @@ module.exports = function start(deps) {
     require('../lib/klokbeurt').klokbeurt('onderhoud', onderhoud, { klaar: ronde => {
       if (ronde.vooruitblik && ronde.vooruitblik.ok === false) log.warn('kostenvooruitblik niet vastgelegd: ' + ronde.vooruitblik.fout);
     } });
+    // een ritaanvraag waar geen chauffeur op kwam (../kern/mobiliteit/verloop.js)
+    if (kern.mobiliteitKlok) require('../lib/klokbeurt').klokbeurt('ritverloop', kern.mobiliteitKlok.ritVerloopRonde, { als: kern.mobiliteitKlok.ritVerloopNodig });
     /* Bevestigd geld waarvan de domeinafhandeling tijdens een opslag- of
        processtoring strandde, blijft niet op een nieuwe providerretry wachten. */
     if (kern.betaalWaarheid && typeof kern.betaalWaarheid.ronde === 'function')

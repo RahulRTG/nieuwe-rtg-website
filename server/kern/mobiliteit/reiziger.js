@@ -35,7 +35,7 @@ module.exports = function maakReiziger({ ctx, schoon }) {
   function mobMijn(session) {
     const toegang = mobToegang.mobEigenToegang(session); if (toegang.error) return toegang;
     const eigen = ctx.opdrachtenVan(session.key);
-    const lopend = eigen.find(o => !['afgerekend', 'geannuleerd', 'voltooid'].includes(o.status)) || null;
+    const lopend = eigen.find(o => !['afgerekend', 'geannuleerd', 'voltooid', 'no-show'].includes(o.status) && !ctx.ritVerlopen(o)) || null;
     return { ok: true,
       lopend: lopend ? Object.assign(ctx.opdrachtBeeld(lopend, true),
         { positie: lopend.positie || null, mag: ctx.opdrachtVolgende(lopend) }) : null,
@@ -57,6 +57,11 @@ module.exports = function maakReiziger({ ctx, schoon }) {
     const o = ctx.opdrachtMet(schoon(body.ref, 30));
     if (!o) return { status: 404, error: 'Opdracht niet gevonden.' };
     if (o.reiziger !== session.key) return { status: 403, error: 'Dit is uw rit niet.' };
+    // onderweg stapt niemand meer uit zijn rekening; daarvoor is de knop "er klopt iets niet"
+    if (['ingestapt', 'rijdt', 'voltooid', 'betaalprobleem', 'no-show'].includes(o.status))
+      return { status: 409, error: 'Deze rit is al begonnen of klaar en kan niet meer geannuleerd worden.' };
+    // een rit uit de ledenapp: daar hangt de betaling aan, dus daar begint de annulering (de route)
+    if (o.uitApp && o.appRit) return { status: 409, code: 'APP_RIT', appRit: o.appRit, error: 'Annuleer deze rit bij uw ritten in de app.' };
     return ctx.opdrachtAnnuleer(o.ref, 'lid', body.reden);
   }
 

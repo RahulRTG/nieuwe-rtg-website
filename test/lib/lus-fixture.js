@@ -19,6 +19,11 @@ module.exports = async function lusFixture(naam, env) {
     assert.equal(r.status, 200, pad + ': ' + JSON.stringify(r.body).slice(0, 250));
     return r.body;
   };
+  // de manager van een zaak uit de seed
+  const manager = async code => {
+    const m = (await ok('/api/supplier/roster', { code })).staff.find(x => x.role === 'manager');
+    return (await ok('/api/supplier/login', { code, staffId: m.id, pin: '1234' })).token;
+  };
   let n = 0;
   async function lid(naamLid) {
     const u = String(Date.now() + 7919 * ++n).slice(-8);
@@ -35,6 +40,6 @@ module.exports = async function lusFixture(naam, env) {
     const twee = (await ok('/api/account/start', { rol: 'kantoor' }, mens.token)).token;
     const id = (await ok('/api/office/balie/zoek', { codenaam: mens.codenaam }, een)).treffers[0].id;
     await ok('/api/office/balie/zetel', { key: 'user-' + id }, een);
-    return { srv, base: srv.base, map, post, ok, lid, een, twee, klaar };
+    return { srv, base: srv.base, map, post, ok, lid, manager, een, twee, klaar };
   } catch (e) { await klaar(); throw e; }
 };

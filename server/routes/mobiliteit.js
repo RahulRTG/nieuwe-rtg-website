@@ -22,7 +22,7 @@
    boven wie een rit vraagt, onder wie hem uitvoert. */
 module.exports = (kern) => {
   const { app, auth, supplierAuth, accounts, schoon, gegevensStop } = kern;
-  const { mobAanbod, mobMijn, mobVraag, mobAnnuleer, mobToegang, plekLijst, favZet, favLijst, pendelReserveer, pendelVoorMedewerker, beleidLees, besteedDezeMaand } = kern.mobiliteitLid;
+  const { mobAanbod, mobMijn, mobVraag, mobToegang, plekLijst, favZet, favLijst, pendelReserveer, pendelVoorMedewerker, beleidLees, besteedDezeMaand } = kern.mobiliteitLid;
   const { opdrachtMet, opdrachtBeeld, opdrachtNaar, opdrachtPositie } = kern.mobiliteitRit;
   const { dispatchBeeld } = kern.mobiliteitZaak;
 
@@ -62,10 +62,6 @@ module.exports = (kern) => {
   app.post('/api/mob/mijn', auth, (req, res) => {
     if (eigenStop(req, res)) return;
     stuur(res, mobMijn(req.session));
-  });
-  app.post('/api/mob/annuleer', auth, (req, res) => {
-    if (eigenStop(req, res)) return;
-    stuur(res, mobAnnuleer(req.session, req.body || {}));
   });
   app.post('/api/mob/favoriet', auth, (req, res) => {
     if (geenGast(req, res)) return;
@@ -148,6 +144,8 @@ module.exports = (kern) => {
   };
   app.post('/api/staff/mob/status', supplierAuth, (req, res) => {
     const o = ritVanZaak(req, res); if (!o) return;
+    // afzeggen heeft een reden en bericht nodig: /api/supplier/mob/zegaf
+    if (o.uitApp && req.body.status === 'geannuleerd') return stuur(res, { status: 409, error: 'Weiger deze rit bij Ritten in uw zaak-app.' });
     stuur(res, opdrachtNaar(o.ref, schoon(req.body.status, 30), 'chauffeur', { reden: req.body.reden }));
   });
   app.post('/api/staff/mob/positie', supplierAuth, (req, res) => {
@@ -172,4 +170,5 @@ module.exports = (kern) => {
      overeenkomst met de vervoerder, en de Nederlandse taxiwet. */
   require('./mobiliteit/vervoerbewijs')(kern, { stuur });
   require('./mobiliteit/heelreis')(kern, { stuur });
+  require('./mobiliteit/ritgeld')(kern, { stuur, eigenStop }); // annuleren, betalen, terug en de zakenfactuur
 };

@@ -1,0 +1,15 @@
+/* RITTEN, TICKETS EN VRACHT: de schrijfroutes die een halve lus rond maken.
+   Geen ervan bewaart een antwoord: de stand op de rij, of de vaste sleutel van de
+   boeking in RTG Pay, bepaalt wat een tweede keer doet. */
+'use strict';
+const stand = (waarom) => ({ nietIdempotent: true, waarom });
+
+const SLEUTELS = {
+  'POST /api/mob/annuleer': stand('een geannuleerde rit geeft 409; het geld van een app-rit gaat met een vaste sleutel terug'),
+  'POST /api/mob/betaal': stand('de rit draagt haar betaling en RTG Pay een vaste sleutel per rit; een tweede keer geeft de bestaande betaling'),
+  'POST /api/supplier/mob/zegaf': stand('een rit die al is afgezegd geeft hetzelfde antwoord en geen tweede bericht'),
+  'POST /api/supplier/mob/terugbetaal': stand('de rit draagt haar terugbetaling en RTG Pay een vaste sleutel per rit; een tweede keer boekt niets'),
+  'POST /api/supplier/mob/rekening': { leest: true },
+  'POST /api/supplier/mob/rekening/factuur': stand('elke rit draagt haar factuur; een tweede keer vindt geen open ritten en geeft 409')
+};
+module.exports = { SLEUTELS };

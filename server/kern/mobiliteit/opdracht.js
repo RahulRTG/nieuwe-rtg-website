@@ -135,7 +135,7 @@ module.exports = (ctx) => {
       organisatie: actor.org || null,
       medewerkerNaam: zk.medewerker || null, goedkeuring: zk.goedkeuring || null,
       kostenplaats: schoon(body.kostenplaats, 40) || null,
-      geboektDoor: actor.soort || 'lid',
+      geboektDoor: actor.soort || 'lid', ...(actor.appRit ? { uitApp: true, appRit: actor.appRit } : {}),
       vervoerder: waar.vervoerder, voertuig: null, chauffeur: null,
       km, minuten, tarief, prijs,
       annulering: { gratisTotMin: 5, kostenDeel: 0.5 },
@@ -147,10 +147,14 @@ module.exports = (ctx) => {
     };
     opslag.bak('mobOpdrachten').unshift(o);
     save();
+    // een app-rit meldt zichzelf al, en een telefoonboeking typt de vervoerder zelf
+    if (!actor.appRit && ['lid', 'planner'].includes(o.geboektDoor)) {
+      if (o.goedkeuring && o.goedkeuring.status === 'wacht') ctx.akkoordGevraagd(o); else ctx.nieuweRitGemeld(o);
+    }
     return { ok: true, opdracht: opdrachtBeeld(o) };
   }
 
-  const { opdrachtBeeld } = require("./opdrachtbeeld")({ ontvangstBeeld });
+  const { opdrachtBeeld } = require("./opdrachtbeeld")({ ontvangstBeeld, verlopen: o => ctx.ritVerlopen(o) });
 
   const opdrachtenVan = key => { ensureOpdrachten(); return opslag.bak('mobOpdrachten').filter(o => o.reiziger === key); };
   const opdrachtenVanVervoerder = code => { ensureOpdrachten(); return opslag.bak('mobOpdrachten').filter(o => o.vervoerder === code); };

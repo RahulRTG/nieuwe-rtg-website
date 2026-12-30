@@ -72,6 +72,16 @@ const LEEST = (route, mutatieId, toegang, wat) => ({
 });
 
 const CONTRACTEN = Object.assign({},
+  {
+    'POST /api/member/bureau/lus/zaken': {
+      mutatieId: 'bureau.lus.zaken', semantiek: { klasse: 'idempotent' },
+      toegang: { klasse: 'AUTHENTICATED', uitleg: 'Lifestyle/Business; uitsluitend cases van de sessiesleutel' },
+      stand: 'NOT_APPLICABLE', herkomst: 'mens',
+      afgetekend: { door: 'Codex op grond van de masteropdracht en handlerinspectie; niet onafhankelijk door een mens nagelezen', op: '2026-12-29' },
+      bewijs: { gemeten: 'test/stuur-concierge.test.js en test/conciergelus-kern.test.js: beperkte eigen projectie, paginering, ongewijzigde zaak en bronlijst', op: '2026-12-29' },
+      nagekeken: 'lusZaken leest caseLijst via levens.leesVeld en projecteert id/titel/status. Geen save, initialisatie, bericht of externe aanroep.'
+    }
+  },
   BESCHERMD('POST /api/member/bureau/lus/intake', 'bureau.lus.intake', { klasse: 'AUTHENTICATED' },
     'Dezelfde `sleutel` geeft dezelfde case terug (herhaald: true); zonder sleutel van 16 tekens weigert de route.'),
   LEEST('POST /api/member/bureau/lus/zaak', 'bureau.lus.lid', lid('id'),

@@ -20,6 +20,7 @@ const sso = require('./index');
 const scimGroepen = require('../scim/groepen');
 const eigenaar = require('../eigenaar');
 const { log } = require('../log');
+const instelling = require('../config/eigen-instelling');
 
 const OVERDRACHT = 'sso-overdracht';
 const OVERDRACHT_MS = 60000;
@@ -149,6 +150,8 @@ function brug(kern, k, user, claims) {
    (N31; de weigering zelf staat in ./index.js). */
 async function binnen(kern, koppeling, claims, req, res, terug, soort) {
   const { accounts, logInlog } = kern;
+  const eigen = instelling.org();
+  if (eigen && koppeling.org !== eigen) throw new Error('Deze koppeling hoort niet bij de instelling van deze installatie.');
   const { user, nieuw, gekoppeld } = await sso.aanmelden(accounts, koppeling, claims);
 
   /* Eerst de rollen vaststellen, PAS DAN zeggen dat de inlog gelukt is en een
@@ -163,6 +166,7 @@ async function binnen(kern, koppeling, claims, req, res, terug, soort) {
   if (typeof logInlog === 'function') logInlog('sso', true, koppeling.org, req);
 
   const bewijs = accounts.issueActionToken(user.id, OVERDRACHT, OVERDRACHT_MS);
+  if (eigen) { res.redirect(302, '/apps/werk.html?sso=' + encodeURIComponent(bewijs)); return user; }
   const pas = user.tier === 'lifestyle' || user.tier === 'business' ? user.tier : 'rtg';
   res.redirect(302, '/apps/app.html?pas=' + pas + '&sso=' + encodeURIComponent(bewijs) +
     '&terug=' + encodeURIComponent(terug || '/'));

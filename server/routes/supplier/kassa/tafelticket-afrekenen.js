@@ -7,7 +7,6 @@ module.exports = (kern, factuur, opslag) => {
   const { app, crypto, logActivity, notify, pickupCode, save, sseToCustomer,
     sseToOffice, sseToSupplier, supplierAuth, tafelticket } = kern;
   const factuurVoorLid = factuur.factuurVoorLid, regelsVanItems = factuur.regelsVanItems;
-  const { kort } = require('../../../kern/kassa/bonlijst');
   const nu = () => require('../../../lib/klok').datum().toISOString();
 
   app.post('/api/supplier/tafelticket', supplierAuth, (req, res) => {
@@ -43,9 +42,7 @@ module.exports = (kern, factuur, opslag) => {
       desc: 'Tafelticket ' + chk.table + ' (' + chk.bonnen.length + ' bon(nen), ' + codenames.length + ' gast(en))',
       room: chk.table, items: null, total: chk.subtotaal, method, omzetElders: 'bestellingen', at: nu()
     };
-    const list = opslag.posSalesVan(req.supplier.code);
-    list.unshift(sale);
-    opslag.bewaarPosSales(req.supplier.code, kort(list));
+    opslag.bewaarPosSales(req.supplier.code, require('../../../kern/kassa/bonlade').bonErbij(opslag.posSalesVan(req.supplier.code), sale));
     const tf = (req.supplier.tables || []).find(t => t.name === chk.table);
     if (tf) tf.status = 'vrij';
     save();

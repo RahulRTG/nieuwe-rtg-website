@@ -10,6 +10,11 @@ module.exports = ({ DEMO, PERSONAS, resolveSession, lidBoardUit, lidPadFunctie,
   return function auth(req, res, next) {
   const header = req.get('authorization') || '';
   const token = header.startsWith('Bearer ') ? header.slice(7) : null;
+  /* AFMELDEN MAG ELKE SESSIE, ook een werksessie (kassa, leverancier, kantoor): de
+     drager trekt precies die ene in (besluit eigenaar, 29 december 2026). Bewust in een
+     eigen kop: als Authorization blijft een werksleutel op elk ledenadres geweigerd. */
+  const af = req.path === '/api/logout' && !token ? req.get('rtg-meld-af') : null;
+  if (af && resolveSession(af)) { req.meldAf = af; return next(); }
   const sess = resolveSession(token);
   if (!sess) return res.status(401).json({ error: 'Niet ingelogd.' });
   // Alleen leden-sessies horen hier: een echt account, of een demo-pas met een

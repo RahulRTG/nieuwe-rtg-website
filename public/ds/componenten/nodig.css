@@ -1,0 +1,24 @@
+/* Nu van pas: de levende widgets die bij uw vraag horen (world-widget-nodig.js).
+   Een systeemlaag, dus herkenbaar rond. Breed: rechts in beeld. Telefoon: veegbare
+   kaarten, en buiten het gesprek een greep die uit de Edge omhoog komt. */
+@layer rtg.component {
+  .ds-nodig { box-sizing: border-box; border: var(--ds-ruimte-3) solid transparent; border-inline-width: var(--ds-ruimte-4); background: var(--ds-oppervlak-sterk); color: var(--ds-inkt); border-radius: var(--ds-radius-systeem); font: 400 var(--ds-maat-klein)/1.5 var(--ds-letter-tekst); }
+  /* De binnenruimte is een doorzichtige rand: oude schermen zetten elke padding op nul. */
+  .ds-nodig[hidden] { display: none; }
+  .ds-nodig__kop { display: flex; align-items: center; gap: var(--ds-ruimte-3); }
+  .ds-nodig .ds-nodig__kop > .ds-knop { flex: none; inline-size: 6rem; }
+  .ds-nodig .ds-nodig__kop > .ds-nodig__greep { flex: 1; min-inline-size: 0; min-block-size: var(--ds-doel); padding: 0; border: 0; background: transparent; color: inherit; font: inherit; font-weight: 600; text-align: start; overflow-wrap: anywhere; touch-action: none; cursor: pointer; }
+  .ds-nodig__greep:focus-visible, .ds-nodig__rij:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 3px; }
+  .ds-nodig__rij { display: flex; gap: var(--ds-ruimte-4); overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior: contain; }
+  .ds-nodig[data-open="false"] .ds-nodig__rij { display: none; }
+  .ds-nodig .ds-nodig__kaart { flex: 0 0 88%; scroll-snap-align: start; border: 0; }
+  .ds-nodig .ds-nodig__kaart:only-child { flex-basis: 100%; }
+  .ds-nodig__naam { margin: 0; font: 400 var(--ds-maat-kop)/1.2 var(--ds-letter-display); color: var(--ds-inkt); }
+  .ds-nodig[data-plek="rahul"] { margin-block: var(--ds-ruimte-4); }
+  .ds-nodig[data-plek="scherm"] { position: fixed; z-index: 45; inset-inline: var(--ds-ruimte-4); inset-block-end: calc(var(--ds-edge-hoogte) + var(--ds-ruimte-6)); max-block-size: 60vh; overflow-y: auto; box-shadow: var(--ds-schaduw-systeem); }
+  @media (min-width: 1000px) {
+    .ds-nodig__rij { display: block; }
+    .ds-nodig[data-plek="rahul"] { position: sticky; z-index: 2; inset-block-start: 5rem; max-block-size: calc(100vh - 8rem); overflow-y: auto; }
+    .ds-nodig[data-plek="scherm"] { inset-inline: auto var(--ds-ruimte-4); inset-block: 6rem auto; inline-size: 20rem; max-block-size: calc(100vh - 13rem); }
+  }
+}

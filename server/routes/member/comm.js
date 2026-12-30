@@ -18,6 +18,7 @@
 
    Gemount vanuit routes/member.js. */
 const { veiligeFout } = require('../../kern/util');
+const levenscontext = require('../../kern/comm/context');
 
 module.exports = (kern) => {
   const { app, auth, geenGast, commBronnen, commAi } = kern;
@@ -26,6 +27,7 @@ module.exports = (kern) => {
   if (!comm) return;
   const fout = (res, e) => res.status(400).json({ error: veiligeFout(e) });
   const mij = (req) => req.session.key;
+  const contextVoor = (req) => comm.controleerContext(mij(req), req.body.id, req.body.levenscontext);
   /* Een poort voor elke schrijfroute hieronder: wie geblokkeerd is schrijft
      niet door, en de 9+-tekstpoort geldt hier net als in de vriendenchat
      (kern/comm/ledenpoort.js). */
@@ -46,16 +48,19 @@ module.exports = (kern) => {
     if (geenGast(req, res)) return;
     try {
       comm.levensteken(mij(req));
-      const eigen = comm.inbox(mij(req), { lade: req.body.lade, archief: !!req.body.archief, zicht: poort.zicht(mij(req)) });
+      const eigen = comm.inbox(mij(req), { lade: req.body.lade, archief: !!req.body.archief,
+        levenscontext: req.body.levenscontext, zicht: poort.zicht(mij(req)) });
       let extern = [];
       if (!req.body.archief && commBronnen) {
         extern = commBronnen.alles(mij(req), req.session.account);
+        extern = extern.filter(g => levenscontext.past(g, req.body.levenscontext));
         if (req.body.lade) extern = extern.filter((g) => g.lade === req.body.lade);
       }
       const alles = eigen.gesprekken.concat(extern)
         .sort((a, b) => (b.vast ? 1 : 0) - (a.vast ? 1 : 0) ||
           String(b.at || '').localeCompare(String(a.at || '')));
       res.json({ ok: true, gesprekken: alles, laden: eigen.laden,
+        levenscontext: eigen.levenscontext, contexten: eigen.contexten,
         ongelezen: alles.reduce((n, g) => n + (g.ongelezen || 0), 0) });
     } catch (e) { fout(res, e); }
   });
@@ -76,12 +81,14 @@ module.exports = (kern) => {
       comm.levensteken(mij(req));
       const id = String(req.body.id || '');
       if (id.startsWith('bron:')) {
+        const rij = commBronnen && (commBronnen.alles(mij(req), req.session.account) || []).find((g) => g.id === id);
+        levenscontext.eisSelectie(rij, req.body.levenscontext);
         const uit = commBronnen && commBronnen.open(mij(req), id, req.body.lang);
         if (!uit) throw new Error('Dit gesprek lees je in zijn eigen app.');
-        const rij = (commBronnen.alles(mij(req), req.session.account) || []).find((g) => g.id === id) || {};
         return res.json({ ok: true, gesprek: Object.assign({}, rij, uit, { id, extern: true, typt: [] }) });
       }
-      const g = comm.gesprek(mij(req), id, { aantal: req.body.aantal, zicht: poort.zicht(mij(req)) });
+      const g = comm.gesprek(mij(req), id, { aantal: req.body.aantal,
+        levenscontext: req.body.levenscontext, zicht: poort.zicht(mij(req)) });
       res.json({ ok: true, gesprek: await inTaal(mij(req), g) });
     } catch (e) { fout(res, e); }
   });
@@ -115,10 +122,15 @@ module.exports = (kern) => {
           throw new Error('Je bent nog niet verbonden met deze codenaam.');
         }
       }
+      const context = req.body.levenscontext;
+      // Dating houdt haar eigen instemmingspoort; deze ingang maakt alleen
+      // persoonlijke gesprekken. Werk vereist de afgeleide bedrijfsactor.
+      if (context === 'dating') throw new Error('Open dating vanuit de afgeschermde ontmoetingscontext.');
+      levenscontext.voorDeelnemers(context, [mij(req)].concat(anderen));
       const g = anderen.length === 1
-        ? comm.tussen(mij(req), anderen[0])
+        ? comm.tussen(mij(req), anderen[0], { levenscontext: context })
         : comm.gesprekMaak({ soort: 'group', deelnemers: [mij(req)].concat(anderen),
-          titel: req.body.titel, door: mij(req) });
+          titel: req.body.titel, door: mij(req), levenscontext: context });
       res.json({ ok: true, gesprek: comm.gesprek(mij(req), g.id, { zicht: poort.zicht(mij(req)) }) });
     } catch (e) { fout(res, e); }
   });
@@ -144,6 +156,7 @@ module.exports = (kern) => {
       if (id.startsWith('bron:')) {
         throw new Error('Dit kanaal heeft zijn eigen verstuurweg; open het gesprek opnieuw.');
       }
+      contextVoor(req);
       poort.schrijf(mij(req), id, req.body.tekst);
       comm.levensteken(mij(req));
       comm.bericht({ gesprekId: id, van: mij(req), tekst: req.body.tekst,
@@ -155,5 +168,5 @@ module.exports = (kern) => {
   /* De standkant (wijzigen, wissen, reacties, lezen, vlaggen, concept, typen,
      de por, zoeken en @Rahul) staat in ./comm-stand.js -- hier aangeroepen op
      de plek waar die routes stonden. */
-  require('./comm-stand')({ app, auth, geenGast, comm, commAi, fout, mij, poort });
+  require('./comm-stand')({ app, auth, geenGast, comm, commAi, fout, mij, poort, contextVoor });
 };

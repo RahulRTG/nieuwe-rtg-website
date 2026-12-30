@@ -19,6 +19,7 @@
 'use strict';
 
 const wie = require('./wie');
+const levenscontext = require('./context');
 
 /* `binnen` is de binnenkant van maakComm(): de opslagfuncties en de kleine
    hulpjes. Bewust doorgegeven en niet geimporteerd -- die functies sluiten om
@@ -26,7 +27,7 @@ const wie = require('./wie');
    geval) moet zijn eigen leeskant krijgen. */
 function maakTonen(binnen) {
   const { G, B, standVan, magErin, eis, noem, isAanwezig, wieTypt,
-    LADEN, MAX_GESPREKKEN } = binnen;
+    LADEN, MAX_GESPREKKEN, magBerichtZien } = binnen;
 
   const naam = (key) => noem(key) || 'Onbekend';
   const ladeVan = (soort) => (LADEN.find((l) => l.soorten.includes(soort)) || LADEN[0]).id;
@@ -81,13 +82,13 @@ function maakTonen(binnen) {
   /* `zicht` (optioneel) zegt van wie deze lezer berichten ziet. Alleen in een
      groep: daar verbergt een blokkade de ander voor jou, zonder dat de groep
      er iets van merkt (kern/comm/ledenpoort.js). */
-  const zichtbaar = (g, zicht) => {
+  const zichtbaar = (g, mij, zicht) => {
     const lijst = B()[g.id] || [];
-    return zicht && g.soort === 'group' ? lijst.filter((m) => zicht(m.van)) : lijst;
+    return lijst.filter((m) => magBerichtZien(g, mij, m.van, zicht));
   };
 
   function toonGesprek(g, mij, zicht) {
-    const lijst = zichtbaar(g, zicht);
+    const lijst = zichtbaar(g, mij, zicht);
     const st = standVan(mij, g.id);
     const laatste = [...lijst].reverse().find((m) => !m.weg) || lijst[lijst.length - 1] || null;
     const gelezen = st.gelezen || '';
@@ -95,21 +96,23 @@ function maakTonen(binnen) {
     const anderen = g.deelnemers.filter((d) => d !== mij);
     return {
       id: g.id, soort: g.soort, lade: ladeVan(g.soort),
+      levenscontext: levenscontext.vanGesprek(g),
       titel: g.titel || (anderen.length === 1 ? naam(anderen[0]) : anderen.map(naam).join(', ')) || 'Gesprek',
       deelnemers: anderen.map(naam), aantal: g.deelnemers.length,
       laatste: laatste ? (laatste.weg ? 'Bericht ingetrokken' : (laatste.tekst || '(bijlage)')).slice(0, 140) : null,
       laatsteVanMij: laatste ? laatste.van === mij : false,
-      at: g.laatst, ongelezen,
+      at: g.soort === 'group' ? (laatste ? laatste.at : g.op) : g.laatst, ongelezen,
       vast: !!st.vast, stil: !!st.stil, weg: !!st.weg, concept: st.concept || null,
       typt: wieTypt(g.id, mij),
-      online: zichtbaarOnline(g, lijst, mij, anderen),
+      online: zichtbaarOnline(g, lijst, mij, anderen.filter(d => magBerichtZien(g, mij, d, zicht))),
       bron: (g.meta && g.meta.bron) || null, link: (g.meta && g.meta.link) || null
     };
   }
 
   function inbox(mij, opties) {
     const o = opties || {};
-    let mijne = G().filter((g) => magErin(g, mij));
+    const context = levenscontext.selectie(o.levenscontext);
+    let mijne = G().filter((g) => magErin(g, mij) && levenscontext.past(g, context));
     if (o.lade) {
       const lade = LADEN.find((l) => l.id === o.lade);
       if (lade) mijne = mijne.filter((g) => lade.soorten.includes(g.soort));
@@ -118,13 +121,15 @@ function maakTonen(binnen) {
       .filter((g) => o.archief ? g.weg : !g.weg)
       .sort((a, b) => (b.vast ? 1 : 0) - (a.vast ? 1 : 0) ||
         String(b.at || '').localeCompare(String(a.at || '')));
-    return { gesprekken: uit.slice(0, MAX_GESPREKKEN), laden: LADEN };
+    return { gesprekken: uit.slice(0, MAX_GESPREKKEN), laden: LADEN,
+      levenscontext: context, contexten: levenscontext.CONTEXTEN };
   }
 
   function gesprek(mij, gesprekId, opties) {
     const g = eis(gesprekId, mij);
     const o = opties || {};
-    const lijst = zichtbaar(g, o.zicht);
+    levenscontext.eisSelectie(g, o.levenscontext);
+    const lijst = zichtbaar(g, mij, o.zicht);
     const vanaf = Math.max(0, lijst.length - (Number(o.aantal) || 120));
     return Object.assign(toonGesprek(g, mij, o.zicht), {
       berichten: lijst.slice(vanaf).map((m) => toonBericht(m, mij)),
@@ -136,13 +141,15 @@ function maakTonen(binnen) {
   /* Zoeken over ALLES wat van jou is, in een keer. Dit is wat een berichtenapp
      onderscheidt van een archiefkast: niet weten in welke module iets stond en
      het toch vinden. */
-  function zoek(mij, vraag) {
+  function zoek(mij, vraag, opties) {
+    const context = levenscontext.selectie(opties && opties.levenscontext);
     const naald = String(vraag || '').trim().toLowerCase().slice(0, 80);
     if (naald.length < 2) return { treffers: [], vraag: naald };
     const uit = [];
     for (const g of G()) {
       if (!magErin(g, mij)) continue;
-      for (const m of (B()[g.id] || [])) {
+      if (!levenscontext.past(g, context)) continue;
+      for (const m of zichtbaar(g, mij, opties && opties.zicht)) {
         if (m.weg || !m.tekst) continue;
         if (!m.tekst.toLowerCase().includes(naald)) continue;
         uit.push({ gesprekId: g.id, berichtId: m.id, soort: g.soort, lade: ladeVan(g.soort),
@@ -157,9 +164,10 @@ function maakTonen(binnen) {
   /* De draad als leesbare regels, voor de AI-laag (./ai). Alleen codenamen,
      alleen dit gesprek, alleen wat er nu staat. Dit is het ENIGE wat een model
      van een gesprek te zien krijgt. */
-  function draad(mij, gesprekId, hoeveel) {
+  function draad(mij, gesprekId, hoeveel, opties) {
     const g = eis(gesprekId, mij);
-    const lijst = (B()[g.id] || []).filter((m) => !m.weg && m.tekst);
+    levenscontext.eisSelectie(g, opties && opties.levenscontext);
+    const lijst = zichtbaar(g, mij, opties && opties.zicht).filter((m) => !m.weg && m.tekst);
     return {
       titel: toonGesprek(g, mij).titel,
       regels: lijst.slice(-(hoeveel || 60)).map((m) => (m.van === mij ? 'Ik' : naam(m.van)) + ': ' + m.tekst)

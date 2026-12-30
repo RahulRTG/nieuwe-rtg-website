@@ -54,9 +54,9 @@ function openBeloften() {
     id: 'claim.settlement.rounds',
     onderwerp: 'Vastgelegde verplichtingen worden opgepakt',
     waarde: 'RONDE_ELKE_5_MIN',
-    tekst: 'een vastgelegde verplichting blijft niet liggen: een terugkerende ronde boekt het ' +
-      'ledenvoordeel aan de zaak, zet een rechtgezet prijsverschil bij het lid terug, herkanst ' +
-      'mislukte betaaldienstboekingen en zet aflopende contracten op verlengbaar',
+    tekst: 'een vastgelegde verplichting blijft niet liggen: een terugkerende ronde zet een ' +
+      'rechtgezet prijsverschil van de zaak bij het lid terug, herkanst mislukte ' +
+      'betaaldienstboekingen en zet aflopende contracten op verlengbaar',
     bron: 'kern/commercie/ronde.js + kern/commercie/verrekening.js',
     dekking: DEKKING.AFGEDWONGEN,
     toets: 'test/ronde.test.js + test/commercie-ronde.e2e.js'

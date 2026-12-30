@@ -487,14 +487,14 @@
     const verkoper = c.rol === 'verkoper';
     if (!d) {
       // nog geen deal: prijs afspreken
-      return '<div class="paneel s-1fqte8o"><b>Veilig samen betalen</b>' +
-        '<div class="zacht s-u9auyg">Spreek een prijs af. Betalen kan pas als jullie samen zijn (locaties bij elkaar). Dan komt de factuur en betaal je via je account met Apple Pay.</div>' +
+      return '<div class="paneel s-1fqte8o"><b>Veilig overhandigen</b>' +
+        '<div class="zacht s-u9auyg">Spreek een prijs af en spreek af op een veilige plek. Betaal pas als jullie samen zijn en je het gezien hebt. Je rekent onderling af; RTG houdt geen geld vast en kan het niet terughalen.</div>' +
         '<div class="rijveld"><input class="veld" id="dBedrag" type="number" inputmode="numeric" placeholder="€ prijs"><button type="button" class="knop" id="dAfspreek">Spreek prijs af</button></div></div>';
     }
     let h = '<div class="paneel s-1p27b3t"><b>Deal: € ' + d.bedrag + '</b>';
     if (d.betaald) {
       return '<div class="paneel s-1a4wr79"><b>Betaald: € ' + d.bedrag + '</b>' +
-        '<div class="zacht s-1smiubo">Via ' + (d.methode === 'apple-pay' ? 'Apple Pay' : d.methode) + '. Factuur ' + esc(d.factuur ? d.factuur.nummer : '') + '.</div></div>';
+        '<div class="zacht s-1smiubo">' + (d.methode === 'onderling' ? 'Onderling afgerekend' : 'Via ' + (d.methode === 'apple-pay' ? 'Apple Pay' : esc(d.methode || ''))) + '. Factuur ' + esc(d.factuur ? d.factuur.nummer : '') + '.</div></div>';
     }
     // status voor het samenkomen
     h += '<div class="s-jl9j7m">' +
@@ -503,19 +503,19 @@
     if (!d.samen) {
       h += '<div class="zacht s-1eilbb2">Zijn jullie samen bij de overhandiging? Deel je locatie. Zodra beide locaties dichtbij zijn, komt de factuur vrij.' +
         (d.ikGedeeld && d.anderGedeeld && d.afstand != null ? ' (nu ~' + d.afstand + ' m uit elkaar)' : '') + '</div>' +
-        '<button type="button" class="knop s-186m9vs" id="dHier">Ik ben hier (deel locatie)</button>';
-      if (verkoper) h += '<div class="zacht s-18e8s1e">De koper betaalt zodra jullie samen zijn.</div>';
+        '<button type="button" class="knop s-186m9vs" id="dHier">Ik ben hier, akkoord met € ' + d.bedrag + '</button>';
+      if (verkoper) h += '<div class="zacht s-18e8s1e">De koper betaalt je zodra jullie samen zijn.</div>';
     } else {
-      // samen: factuur + betalen
+      // samen: factuur, onderling afrekenen, en de verkoper bevestigt
       h += '<div class="paneel s-rmwfyz">' +
         '<div class="s-mn09nt">Factuur</div>' +
         '<div class="s-113xzjr"><span>' + esc(d.factuur ? d.factuur.nummer : '') + '</span><b>€ ' + d.bedrag + '</b></div>' +
         '<div class="zacht s-9g83p7">' + esc(c.adTitel || '') + '</div></div>';
-      if (d.magBetalen) {
-        h += '<button type="button" class="knop s-x1ua0f" id="dPay"> Apple Pay · € ' + d.bedrag + '</button>' +
-          '<div class="zacht s-1kgluco">Je betaalt rechtstreeks via je account aan de verkoper.</div>';
+      if (d.magBevestigen) {
+        h += '<div class="zacht s-oi067g">Laat de koper je rechtstreeks betalen. Bevestig pas als je het geld echt hebt.</div>' +
+          '<button type="button" class="knop s-x1ua0f" id="dPay">Geld ontvangen · € ' + d.bedrag + '</button>';
       } else {
-        h += '<div class="zacht s-oi067g">Jullie zijn samen. De koper kan nu via Apple Pay betalen.</div>';
+        h += '<div class="zacht s-oi067g">Jullie zijn samen. Betaal de verkoper rechtstreeks € ' + d.bedrag + '. De verkoper bevestigt daarna de ontvangst. RTG houdt geen geld vast en kan het niet terughalen.</div>';
       }
     }
     return h + '</div>';
@@ -553,19 +553,17 @@
       });
       const hier = $('#dHier'); if (hier) hier.addEventListener('click', () => {
         hier.textContent = 'Locatie ophalen...';
-        if (!navigator.geolocation) { $('#cTip').textContent = 'Je toestel deelt geen locatie.'; hier.textContent = 'Ik ben hier (deel locatie)'; return; }
+        if (!navigator.geolocation) { $('#cTip').textContent = 'Je toestel deelt geen locatie.'; hier.textContent = 'Ik ben hier, akkoord met € ' + (c.deal ? c.deal.bedrag : ''); return; }
         navigator.geolocation.getCurrentPosition(pos => {
-          rapi('/deal/hier', { chatId, lat: pos.coords.latitude, lng: pos.coords.longitude })
+          rapi('/deal/hier', { chatId, lat: pos.coords.latitude, lng: pos.coords.longitude, bedrag: c.deal ? c.deal.bedrag : 0 })
             .then(r => { if (!r.samen && r.afstand != null) $('#cTip').textContent = 'Nog ~' + r.afstand + ' m uit elkaar; kom dichterbij.'; render(r.chat); })
             .catch(e => { $('#cTip').textContent = e.message; render(c); });
-        }, () => { $('#cTip').textContent = 'Kon je locatie niet ophalen. Sta locatie toe.'; hier.textContent = 'Ik ben hier (deel locatie)'; }, { enableHighAccuracy: true, timeout: 8000 });
+        }, () => { $('#cTip').textContent = 'Kon je locatie niet ophalen. Sta locatie toe.'; hier.textContent = 'Ik ben hier, akkoord met € ' + (c.deal ? c.deal.bedrag : ''); }, { enableHighAccuracy: true, timeout: 8000 });
       });
       const pay = $('#dPay'); if (pay) pay.addEventListener('click', () => {
         pay.textContent = 'Bezig...';
-        rapi('/deal/betaal', { chatId, methode: 'apple-pay' }).then(r => {
-          if (r.inBehandeling) { $('#cTip').textContent = 'Betaling gestart; bevestig in Apple Pay.'; }
-          render(r.chat);
-        }).catch(e => { $('#cTip').textContent = e.message; pay.textContent = ' Apple Pay · € ' + (c.deal ? c.deal.bedrag : ''); });
+        rapi('/deal/betaal', { chatId }).then(r => render(r.chat))
+          .catch(e => { $('#cTip').textContent = e.message; pay.textContent = 'Geld ontvangen · € ' + (c.deal ? c.deal.bedrag : ''); });
       });
     }
     render(chat || { adTitel: '', metNaam: '', berichten: [] });

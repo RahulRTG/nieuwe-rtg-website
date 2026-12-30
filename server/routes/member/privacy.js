@@ -17,7 +17,8 @@ module.exports = (kern, aanvraagPrivacy) => {
   const { uitvoerVan } = maakGegevensuitvoer({ db, stateFor, myApplications, handelingsspoor, commGast, ordersVanKlant,
     lidBoard, lidBoardLog, lidBoardLogKeten, gezinVan: (accountId) => kern.rtf.eigenGezin(accountId),
     zaakpost: require('../../kern/marketing/aanmelding')({ db, save }), codenaamVan: liveCodename,
-    zaaknaamVan: (code) => { const z = findSupplier(code); return z ? z.name : null; } });
+    zaaknaamVan: (code) => { const z = findSupplier(code); return z ? z.name : null; },
+    prijsmeldingen: require('../../kern/commercie/prijsmelding').maakPrijsmeldingen({ db, save }) });
   /* De gegevenskaart wordt later op de kern gezet (opzet/aanbouw4.js); daarom
      bij het verzoek gelezen en niet bij het monteren. */
   /* De stand van het herstel komt van dezelfde voorwaarden als waar

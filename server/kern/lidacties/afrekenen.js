@@ -2,7 +2,6 @@
    bevestiging onder de collectiepoort. Een crash is te
    herstellen zonder opnieuw innen. */
 'use strict';
-const subsidie = require('../commercie/subsidie');
 const kosteloos = require('./kosteloze-boeking');
 const maakPunten = require('../ervaring/leden/punten');
 const vluchten = new WeakMap();
@@ -42,24 +41,23 @@ module.exports = ctx => {
     const factuurOpdracht = soort === 'boeking' ? ctx.boekingFactuur.opdracht(a) : null;
     if (factuurOpdracht?.error) return factuurOpdracht;
     const at = new Date().toISOString();
-    let korting = 0, voordeel = 0;
+    let korting = 0;
     const regels = onderwerpen.map((o, i) => {
       const totaal = Number(soort === 'rit' ? o.quote : soort === 'boeking' ? o.price : o.total) || 0;
       const k = historisch ? 0 : ctx.pasTegoedToe(session.key, totaal);
-      const v = historisch ? 0 : ctx.ledenvoordeelVoor(ctx.findSupplier(o.supplierCode), totaal - k);
-      korting += k; voordeel += v;
-      const na = { paid: true, paidAt: at, puntenKorting: k, regieKorting: v };
+      korting += k;
+      // Het ledenvoordeel zit al in de prijs (../ledenvoordeel.js); RTG legt niets meer bij.
+      const na = { paid: true, paidAt: at, puntenKorting: k, regieKorting: 0 };
       if (soort !== 'rit') na.betaaldMet = 'app';
       if (o.status === 'wacht-op-betaling') na.status = ['rit', 'boeking'].includes(soort) ? 'aangevraagd' : 'nieuw';
-      if (v && soort !== 'rit') na.voordeelOpbouw = subsidie.opbouwVan(totaal - k, v);
       if (soort === 'boeking') na.betaalClaim = { ...o.betaalClaim, fase: 'betaald' };
       if (soort === 'rekening') na.rekeningVoldaan = true;
       if (i === 0 && fooi) na.fooi = soort === 'rekening' ? (o.fooi || 0) + fooi : fooi;
-      return { ref: o.ref, bron: bron(o, soort), na, sparen: totaal - k - v,
+      return { ref: o.ref, bron: bron(o, soort), na, sparen: totaal - k,
         reden: o.supplierName, gewicht: cent(totaal + (i === 0 ? fooi : 0)) };
     });
     return { versie: 1, klant: session.key, codenaam: a.codenaam, soort, collectie: a.collectie,
-      supplierCode: a.supplierCode, idem: a.idem, at, fooi, korting, voordeel, regels,
+      supplierCode: a.supplierCode, idem: a.idem, at, fooi, korting, voordeel: 0, regels,
       ...(factuurOpdracht ? { factuurOpdracht } : {}) };
   }
   function pasPlanToe(waarden, a, ontvangen, plan) {

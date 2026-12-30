@@ -46,6 +46,7 @@
   .ds-wereldwerkruimte .wd-search { display: block; inline-size: 13rem; }
   .ds-wereldwerkruimte .wd-filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-ruimte-2); }
   .ds-wereldwerkruimte .wd-filters button[aria-pressed="true"] { border-color: var(--ds-accent); color: var(--ds-accent); }
+  .ds-wereldwerkruimte .wd-workpieces { min-inline-size: 0; max-inline-size: 100%; }
   .ds-wereldwerkruimte .wd-catalog { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: var(--ds-ruimte-4); }
   .ds-wereldwerkruimte .wd-library[data-view="list"] .wd-catalog { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .ds-wereldwerkruimte .wd-app-photo { position: relative; overflow: hidden; aspect-ratio: 1.6; border-radius: var(--ds-radius-beeld); }
@@ -56,6 +57,10 @@
   .ds-wereldwerkruimte .wd-focus { min-inline-size: 0; overflow: hidden; border: 1px solid var(--ds-lijnkleur); border-radius: var(--ds-radius-systeem); background: var(--ds-oppervlak); }
   .ds-wereldwerkruimte .wd-focus-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-ruimte-3); padding: var(--ds-ruimte-4); border-block-end: 1px solid var(--ds-lijnkleur); }
   .ds-wereldwerkruimte .wd-focus-head h2 { margin: 0; margin-inline-end: auto; font: 500 var(--ds-maat-kop)/1.2 var(--ds-letter-display); }
+  .ds-wereldwerkruimte .wd-focus-tools { position: relative; }
+  .ds-wereldwerkruimte .wd-focus-tools summary { min-block-size: var(--ds-doel); padding: var(--ds-ruimte-3); cursor: pointer; }
+  .ds-wereldwerkruimte .wd-focus-menu { position: absolute; inset-inline-end: 0; z-index: 4; inline-size: 15rem; padding: var(--ds-ruimte-2); background: var(--ds-oppervlak); border: 1px solid var(--ds-lijnkleur); }
+  .ds-wereldwerkruimte .wd-focus-menu button { inline-size: 100%; margin-block: var(--ds-ruimte-1); }
   .ds-wereldwerkruimte .wd-app-frame { display: block; inline-size: 100%; block-size: max(28rem,calc(100dvh - 14rem)); border: 0; background: var(--ds-grond); }
   .ds-wereldwerkruimte :is(.wd-frame-notice,.wd-direct,.wd-frame-retry) { margin: var(--ds-ruimte-4); }
   .ds-wereldwerkruimte .wd-direct { display: inline-block; color: var(--ds-accent); }
@@ -68,7 +73,10 @@
     .ds-wereldwerkruimte .wd-people { grid-column: 1; grid-row: 1 / 5; padding-inline-end: var(--ds-ruimte-4); border-inline-end: 1px solid var(--ds-lijnkleur); }
     .ds-wereldwerkruimte .wd-favorites { grid-column: 3; grid-row: 1 / 3; padding-inline-start: var(--ds-ruimte-4); border-inline-start: 1px solid var(--ds-lijnkleur); }
     .ds-wereldwerkruimte .wd-greeting { grid-column: 2; grid-row: 1; }
+    .ds-wereldwerkruimte .wd-workpieces { grid-column: 2 / -1; grid-row: 2; }
     .ds-wereldwerkruimte :is(.wd-home,.wd-focus,.wd-access) { grid-column: 2; grid-row: 2; }
+    .ds-wereldwerkruimte .wd-has-workpieces :is(.wd-home,.wd-focus) { grid-row: 3; }
+    .ds-wereldwerkruimte .wd-has-workpieces .wd-favorites { grid-row: 1 / 4; }
     .ds-wereldwerkruimte :is(.wd-library,.wd-announcement) { grid-column: 2 / -1; border-block-start: 1px solid var(--ds-lijnkleur); padding-block-start: var(--ds-ruimte-4); }
   }
   @media (max-width: 999px) {
@@ -83,5 +91,17 @@
     .ds-wereldwerkruimte .wd-focus { position: fixed; inset-block: var(--ds-ruimte-3) calc(var(--ds-edge-hoogte) + var(--ds-ruimte-6)); inset-inline: var(--ds-ruimte-2); z-index: 2; display: flex; flex-direction: column; }
     .ds-wereldwerkruimte .wd-app-frame { flex: 1; min-block-size: 0; block-size: 100%; }
     .ds-wereldwerkruimte .wd-focus-head h2 { font-size: var(--ds-maat-tekst); }
+    .ds-wereldwerkruimte .wd-workpieces {
+      flex-wrap: nowrap; overflow-x: auto; padding: var(--ds-ruimte-2);
+      background: var(--ds-oppervlak); border: 1px solid var(--ds-lijnkleur);
+    }
+    .ds-wereldwerkruimte .wd-expanded .wd-workpieces {
+      position: fixed; inset-inline: var(--ds-ruimte-2); z-index: 3;
+      inset-block-start: calc(var(--ds-ruimte-2) + env(safe-area-inset-top,0px));
+    }
+    .ds-wereldwerkruimte .wd-workpieces button { flex: 0 0 auto; max-inline-size: 80vw; overflow-wrap: anywhere; }
+    .ds-wereldwerkruimte .wd-has-workpieces .wd-focus {
+      inset-block-start: calc(var(--ds-doel) + var(--ds-ruimte-8) + env(safe-area-inset-top,0px));
+    }
   }
 }

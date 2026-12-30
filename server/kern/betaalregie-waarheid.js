@@ -33,6 +33,17 @@ module.exports = function betalingCijfers(data) {
       if (op.status === 'CONTROLE_NODIG') terugbetalingControle += 1;
     }
   }
+  /* Terugboekingen door de bank die NIET als betaling op controle hierboven
+     staan: de betaling was onbekend, of al helemaal terugbetaald (dan is het
+     bedrag twee keer weg). Zie betaalwaarheid/terugboeking.js. */
+  for (const t of (data.betaalTerugboekingen || [])) {
+    if (t.stand !== 'open' || !(t.zonderBetaling || t.dubbel)) continue;
+    regels.push({ ernst: 'kritiek', code: t.dubbel ? 'TERUGBOEKING-DUBBEL' : 'TERUGBOEKING-ZONDER-BETALING',
+      betalingId: t.betalingId || null, sinds: t.ontvangenAt,
+      tekst: 'Terugboeking door de bank: ' + euro(t.centen) + ' via ' + t.aanbieder + ' (geschil ' + t.geschilId + '); ' +
+        (t.dubbel ? 'deze betaling was al volledig terugbetaald, het bedrag is twee keer weg.'
+          : 'de bijbehorende betaling is niet gevonden; zoek haar op bij de provider.') });
+  }
   const recent = alle.slice().sort((a, b) =>
     String(b.bijgewerktAt || '').localeCompare(String(a.bijgewerktAt || ''))).slice(0, 12)
     .map(b => ({ id: b.id, provider: b.provider || null, status: b.status,

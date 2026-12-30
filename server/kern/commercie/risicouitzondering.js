@@ -5,7 +5,8 @@
    ./besluit.js gaat een geldhandeling alleen door als zij terug te draaien is (de tabel
    in ./geldomkeer.js). Een tweede handtekening maakt dat niet waar.
 
-   Eigenaarsbesluit 2C (11 oktober 2026) opent deze procedure voor PRECIES EEN handeling:
+   Eigenaarsbesluit 2C (11 oktober 2026) opende deze procedure voor PRECIES EEN handeling
+   (de terugkoop van een Asset-ticket kwam er op 29 december 2026 bij, zie TOELATING):
    de incassoronde (`GELD_INNEN`, klasse geld-reeks). Daar mag een ronde boven de grens
    door met een expliciete RISICOGOEDKEURING. Voor alle andere handelingen -- ook de
    teruggave van een reis -- blijft zij dicht. Daarom is dit een LIJST en geen knop: een
@@ -29,13 +30,18 @@ const SOORT = 'onomkeerbaar, uitzondering met risicogoedkeuring';
 const TOELATING = Object.freeze({
   GELD_INNEN: Object.freeze({ klasse: 'geld-reeks', bron: 'eigenaarsbesluit 2C, 11 oktober 2026',
     wat: 'een incassoronde boven de omkeerbaarheidsgrens, per ronde met een risicogoedkeuring' }),
+  /* De eigenaar vroeg op 29 december 2026 om terugboeken door RTG zelf, juist ook boven de
+     5.000 euro. Een ticket is altijd ten minste 1.000 euro; zonder deze regel stond de
+     terugkoop voor bijna elk ticket dicht. Dezelfde drie mensen als bij de incassoronde. */
+  GELD_TERUGKOPEN: Object.freeze({ klasse: 'geld-eenmalig', bron: 'besluit eigenaar, 29 december 2026',
+    wat: 'de terugkoop van een Asset-ticket boven de omkeerbaarheidsgrens, per verzoek met een risicogoedkeuring' }),
 });
 
 /* DE WEG staat erbij, en hij is met opzet smal: afwijzen met de reden. Hier stond eerst
    ook "splits haar" en "handel het buiten het systeem af" -- dat is opknippen onder een
    controlegrens en geld buiten het spoor, precies wat deze grens moet voorkomen. */
 const DICHT = 'De uitzonderingsprocedure voor onomkeerbare transacties staat voor deze handeling dicht ' +
-  '(eigenaarsbesluit 2B-aangepast en 2C, 11 oktober 2026: alleen de incassoronde is toegelaten). De weg nu: ' +
+  '(eigenaarsbesluit 2B-aangepast en 2C, 11 oktober 2026: alleen de incassoronde, en sinds 29 december 2026 de terugkoop van een Asset-ticket). De weg nu: ' +
   'wijs de handeling af met die reden. Of zo\'n handeling toch door mag, is een besluit van de eigenaar.';
 
 function stand(handeling) {

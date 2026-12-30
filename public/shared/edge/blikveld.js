@@ -65,9 +65,13 @@
     return veld(null, 'geen', 'geen', t, 'deze route staat niet in de wereldkaart (shared/rtg-world-identity.js)');
   }
 
+  /* Stelt het blikveld samen: context, object, voortzetting en acties met hun herkomst. */
   function contextVan(bij, c, t) {
-    if (c && c.bron) return veld({ bron: c.bron, titel: c.titel || '', selectie: !!c.selectie },
-      bij, 'ui', contextSleutel === c.sleutel ? contextGezien : null);
+    if (c && c.bron) {
+      var value = { bron: c.bron, titel: c.titel || '', selectie: !!c.selectie };
+      if (c.instanceId) value.instanceId = c.instanceId;
+      return veld(value, bij, 'ui', contextSleutel === c.sleutel ? contextGezien : null);
+    }
     var e = w.RTGEdge && w.RTGEdge.active;
     if (e && e.ctx && e.ctx.title) return veld({ bron: '', titel: String(e.ctx.title), scope: e.ctx.scope || '' }, 'edge-casco', 'ui', t);
     return veld(d.title ? { bron: '', titel: d.title } : null, 'document', 'ui', t, 'geen titel');

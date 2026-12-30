@@ -48,10 +48,15 @@
   var memTok = null, supTok = null;
   try { memTok = localStorage.getItem('rtg_member_token'); } catch (e) {}
   try { supTok = localStorage.getItem('rtg_sup_token'); } catch (e) {}
-  if (!memTok && !supTok) return;
+  /* Op een kantoorscherm (body data-rahul-wereld="kantoor") is de kantoorsessie de
+     vrager; daar komt Rahul ook zonder ledensessie (shared/rahul-tab/session.js). */
+  var kantoorTok = null;
+  try { if (document.body && document.body.getAttribute('data-rahul-wereld') === 'kantoor') kantoorTok = localStorage.getItem('rtg_office_token'); } catch (e) {}
+  if (!memTok && !supTok && !kantoorTok) return;
   if (!window.__rahulTabStandaard) {
     laadScript('/shared/rahul-tab.js?v=command7', null, true);
   }
+  if (!memTok && !supTok) return;
 
   /* De muisvrije laag erbij (shared/handenvrij.js): de stuurbalk waar je in typt
      of tegen praat, met navigatie zonder tik. Hij hangt hier omdat de metgezel

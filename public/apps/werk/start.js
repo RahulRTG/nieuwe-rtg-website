@@ -135,5 +135,6 @@
     var ronde = laadronde, sessie = K.sessieVersie();
     function actueel() { return ronde === laadronde && sessie === K.sessieVersie(); }
     start(actueel); beeld(actueel);
+    [window.RTGWerkMijn, window.RTGWerkConcern].forEach(function (x) { if (x) x.laad(actueel); });
   } };
 })();

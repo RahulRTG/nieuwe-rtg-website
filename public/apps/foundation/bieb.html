@@ -89,104 +89,21 @@
 <script src="sessie.js"></script>
 <!-- uitvoer.js zonder defer en voor het eigen script: dat roept RTGUitvoer.bron aan -->
 <script src="/shared/uitvoer.js"></script>
+<script src="biebkast.js" data-handelingen></script>
 <script>
-(function foundationPage() {
-const $ = s => document.querySelector(s);
-const esc = t => String(t==null?'':t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-if (!window.Sessie || !Sessie.eisProfiel()) return;
-Sessie.balk($('#balk'), { terug: 'index.html' });
-const sess = Sessie.huidig();
-// de bibliothecaris: kindveilig advies uit de echte catalogi
-document.getElementById('bibGo').addEventListener('click', async () => {
-  const knop = document.getElementById('bibGo'), uit = document.getElementById('bibUit');
-  knop.disabled = true; uit.textContent = 'De bibliothecaris zoekt…';
-  try {
-    const d = await api('/ai', { vraag: document.getElementById('bibVraag').value });
-    const herkomst = d.ai === false && d.modus === 'catalogusregels'
-      ? '<p class="intro s-1p72wcu">Vaste catalogusselectie op zoekwoorden; geen modelantwoord.</p>' : '';
-    uit.innerHTML = herkomst + esc(d.antwoord) + (d.aanraders && d.aanraders.length
-      ? '<ul class="s-16mvxxl">'+d.aanraders.map(a => '<li><b>'+esc(a.naam)+'</b> <span style="opacity:.7;">· '+esc(a.bieb)+'</span></li>').join('')+'</ul>' : '');
-  } catch(e){ uit.textContent = e.message; }
-  knop.disabled = false;
-});
-const api = (pad, body) => fetch('/api/rtf/bieb' + pad, {
-  method: 'POST', headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify(Object.assign({ code: sess.code, token: sess.token }, body || {}))
-}).then(async r => { const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || 'Er ging iets mis.'); return d; });
-
-const ST = { categorie: '', zoek: '', pagina: 1, mijn: false };
-let TOON = [];
-/* Meenemen (shared/uitvoer.js): de lijst die nu op het scherm staat -- de
-   pagina uit de bibliotheek, of "Mijn apps". Dezelfde velden als op de tegel,
-   plus het adres, zodat de lijst buiten de app nog ergens heen wijst. */
-if (window.RTGUitvoer) RTGUitvoer.bron(function(){
-  if (!TOON.length) return null;
-  return {
-    naam: ST.mijn ? 'mijn-apps' : 'app-bibliotheek',
-    kolommen: ['naam','categorie','voor wie','uitleg','adres'],
-    rijen: TOON.map(a => [a.naam, a.categorieLabel || '', a.doelgroepLabel || '',
-      a.uitleg || '', a.url || ''])
-  };
-});
-
-async function start(){
-  try {
-    const d = await api('');
-    $('#biebIntro').textContent = d.totaal.toLocaleString('nl-NL') + ' echte apps om te leren, spelen en ontdekken; elke tegel opent een werkende app. Allemaal gratis, een cadeau van de RTFoundation. Geen aankopen, geen reclame. Je ziet alleen wat bij jouw leeftijd past.';
-    $('#bCat').innerHTML = '<option value="">Alle categorieën</option>' +
-      d.categorieen.map(c => '<option value="'+c.id+'">'+esc(c.label)+' ('+c.aantal+')</option>').join('');
-  } catch (e) { $('#bGrid').innerHTML = '<div class="leeg">'+esc(e.message)+'</div>'; return; }
-  teken();
-}
-function kaart(a, vanMij){
-  // een echte app: de tegel opent de bestaande pagina
-  const open = a.url ? '<a class="knop stil s-14ck55u" href="'+esc(a.url)+'">Openen</a>' : '';
-  return '<div class="kaart app">'+
-    '<span class="cat">'+esc(a.categorieLabel)+'</span>'+
-    '<b>'+esc(a.naam)+'</b>'+
-    (a.uitleg ? '<small class="s-15vclsu">'+esc(a.uitleg)+'</small>' : '')+
-    '<small>voor '+esc(a.doelgroepLabel)+'</small>'+
-    '<div class="rij"><span class="gratis">Gratis</span>'+ open +
-    (vanMij ? '<button class="knop stil bweg" data-id="'+esc(a.id)+'">Opruimen</button>'
-            : '<button class="knop bin" data-id="'+esc(a.id)+'">Installeer</button>')+
-    '</div></div>';
-}
-async function teken(){
-  const grid = $('#bGrid'), blader = $('#bBlader');
-  $('#bMijn').classList.toggle('aan', ST.mijn);
-  try {
-    const mijn = (await api('/mijn')).apps;
-    const mijnIds = mijn.map(a => a.id);
-    if (ST.mijn) {
-      TOON = mijn;
-      grid.innerHTML = mijn.length ? mijn.map(a => kaart(a, true)).join('') : '<div class="leeg">Nog geen apps. Blader door de bibliotheek en druk op Installeer.</div>';
-      blader.innerHTML = '';
-    } else {
-      const d = await api('/catalogus', { categorie: ST.categorie, zoek: ST.zoek, pagina: ST.pagina });
-      TOON = d.items;
-      grid.innerHTML = d.items.length ? d.items.map(a => kaart(a, mijnIds.includes(a.id))).join('') : '<div class="leeg">Niets gevonden.</div>';
-      blader.innerHTML = d.paginas > 1
-        ? '<button class="knop stil" id="bVorig"'+(d.pagina<=1?' disabled':'')+'>←</button>'+
-          '<span>pagina '+d.pagina.toLocaleString('nl-NL')+' van '+d.paginas.toLocaleString('nl-NL')+' · '+d.totaal.toLocaleString('nl-NL')+' apps</span>'+
-          '<button class="knop stil" id="bVolgend"'+(d.pagina>=d.paginas?' disabled':'')+'>→</button>' : '';
-      const v = $('#bVorig'), n = $('#bVolgend');
-      if (v) v.addEventListener('click', () => { ST.pagina--; teken(); });
-      if (n) n.addEventListener('click', () => { ST.pagina++; teken(); });
-    }
-    grid.querySelectorAll('.bin').forEach(b => b.addEventListener('click', async () => {
-      b.disabled = true;
-      try { await api('/installeer', { id: b.dataset.id }); teken(); } catch (e) { b.disabled = false; alert(e.message); }
-    }));
-    grid.querySelectorAll('.bweg').forEach(b => b.addEventListener('click', async () => {
-      try { await api('/weg', { id: b.dataset.id }); teken(); } catch (e) { alert(e.message); }
-    }));
-  } catch (e) { grid.innerHTML = '<div class="leeg">'+esc(e.message)+'</div>'; }
-}
-$('#bCat').addEventListener('change', () => { ST.categorie = $('#bCat').value; ST.pagina = 1; ST.mijn = false; teken(); });
-let zt; $('#bZoek').addEventListener('input', () => { clearTimeout(zt); zt = setTimeout(() => { ST.zoek = $('#bZoek').value; ST.pagina = 1; ST.mijn = false; teken(); }, 300); });
-$('#bMijn').addEventListener('click', () => { ST.mijn = !ST.mijn; ST.pagina = 1; teken(); });
-start();
-}());
+  /* De kast zelf staat in biebkast.js; hier alleen wat van de apps is. */
+  RTGBiebkast({
+    route: '/api/rtf/bieb', lijst: 'apps', filters: { bCat: 'categorie' }, eenheid: 'apps',
+    intro: n => n + ' echte apps om te leren, spelen en ontdekken; elke tegel opent een werkende app. Allemaal gratis, een cadeau van de RTFoundation. Geen aankopen, geen reclame. Je ziet alleen wat bij jouw leeftijd past.',
+    keuzes: (d, vul) => vul('bCat', 'Alle categorieën', d.categorieen.map(c => [c.id, c.label + ' (' + c.aantal + ')'])),
+    neem: id => '<button class="knop bin" data-id="' + id + '">Installeer</button>', leeg: 'Nog geen apps. Blader door de bibliotheek en druk op Installeer.',
+    // een echte app: de tegel opent de bestaande pagina
+    tegel: (a, esc) => ({ boven: esc(a.categorieLabel),
+      knoppen: '<span class="gratis">Gratis</span>' + (a.url ? '<a class="knop stil s-14ck55u" href="' + esc(a.url) + '">Openen</a>' : '') }),
+    uitvoer: (rijen, mijn) => ({ naam: mijn ? 'mijn-apps' : 'app-bibliotheek',
+      kolommen: ['naam', 'categorie', 'voor wie', 'uitleg', 'adres'],
+      rijen: rijen.map(a => [a.naam, a.categorieLabel || '', a.doelgroepLabel || '', a.uitleg || '', a.url || '']) })
+  });
 </script>
 <script src="samen.js" defer></script>
 <script src="/shared/basis.js" defer></script>

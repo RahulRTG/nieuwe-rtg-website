@@ -3,7 +3,7 @@
    Dit is de terugval als er geen AI-sleutel is, en houdt de controlekamer ook
    zonder externe AI bruikbaar. Herkent intentie (aan/uit), doelgroep(en) en
    welke functie(s) of categorie het betreft, plus de geld-regie (pasprijs,
-   korting, commissie). Verbatim afgesplitst uit voorstel.js; valideerVoorstel
+   commissie). Verbatim afgesplitst uit voorstel.js; valideerVoorstel
    komt binnen via de orkestrator (index.js) om een kringverwijzing te vermijden. */
 const { CATEGORIEEN, DOELGROEPEN, DOELGROEP_OP_ID, LEDEN, FUNCTIES } = require('../register');
 const { functieAanVoor } = require('../toegang');
@@ -45,12 +45,8 @@ module.exports = (valideerVoorstel) => {
         return { voorstel: valideerVoorstel([{ soort: 'pasprijs', pas, euro }]),
           uitleg: 'Voorstel: de ' + (pas === 'rtg' ? 'RTG Pass' : 'Lifestyle Pass') + ' naar € ' + euro + ' per maand (ex btw). Controleer en pas toe.' };
     }
-    if (/korting|ledenvoordeel|voordeel/.test(q) && /%|procent/.test(q + ruw.toLowerCase())) {
-      const genre = genreInVraag(), pct = getal();
-      if (genre && pct != null)
-        return { voorstel: valideerVoorstel([{ soort: 'korting', genre, pct }]),
-          uitleg: 'Voorstel: ' + pct + '% ledenvoordeel op ' + genre + ' (RTG legt bij; de zaak houdt het volle bedrag). Controleer en pas toe.' };
-    }
+    if (/korting|ledenvoordeel|voordeel/.test(q) && /%|procent/.test(q + ruw.toLowerCase()))
+      return { voorstel: [], uitleg: 'Ledenvoordeel kiest elke zaak zelf, in haar eigen app onder Beheer. RTG stelt het niet in.' };
     if (/commissie|vergoeding/.test(q) && /%|procent/.test(q + ruw.toLowerCase())) {
       const genre = genreInVraag(), pct = getal();
       const codeM = ruw.match(/\b([A-Z][A-Z0-9]{2,11})\b/);

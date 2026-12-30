@@ -4,7 +4,7 @@
    wijnkelder met drinkvenster), Table (prive-diners en events) en Maison
    (huishouden en staf). Elke deelmodule krijgt dezelfde gedeelde helpers en een
    L(key) die het dossier opzet. Gedeelde context vanuit server.js. */
-module.exports = ({ db, save, crypto, liveCodename, anthropic, DATA_DIR }) => {
+module.exports = ({ db, save, crypto, liveCodename, anthropic, DATA_DIR, bewerkCollectie }) => {
   const fs = require('fs');
   const path = require('path');
   const nu = () => new Date().toISOString();
@@ -82,5 +82,8 @@ module.exports = ({ db, save, crypto, liveCodename, anthropic, DATA_DIR }) => {
   /* Rahul als adviseur binnen elke app (in de u-vorm) staat apart, in ./ai.js;
      die krijgt de opgebouwde api en de helpers mee. */
   api.rechterhandAI = require('./ai')({ api, anthropic, schoon });
+  api.reisConceptBewaar = require('./reisconcept')({ bewerkCollectie, rid, nu });
+  api.reisboekContext = require('./reisboek-context')(levens);
+  api.reisboekSchrijf = require('./reisboek-schrijf')(ctx, bewerkCollectie);
   return api;
 };

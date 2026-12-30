@@ -14709,6 +14709,59 @@
         }
       ]
     },
+    "/apps/kantoor-geld.html": {
+      "identity": "WorkOS · Geldherstel. Een herkenbaar RTG-scherm voor werk en professionele uitvoering, met Heritage als centrale visuele basis en status die niet uitsluitend van kleur, beeld of beweging afhangt.",
+      "purpose": "Als RTG-medewerker geld rechtzetten: een betaalde factuur terugbetalen, een reis terugboeken, servicekosten innen en een mislukte bankbetaling melden.",
+      "composition": "Geldherstel gebruikt vijf losse taken onder elkaar, elk met een hoofdactie en een eigen uitslag. Heritage en de centrale RTG-componenten beheren typografie, ruimte, status en bediening; werk en professionele uitvoering bepaalt de inhoudelijke hiërarchie. Laden, leegte, fout, onzekerheid en herstel blijven afzonderlijk leesbaar zonder lokale parallelle stijllaag.",
+      "motion": "Geldherstel gebruikt de bestaande centrale motion- en overgangscontracten. Openen, terugkeren, fout en herstel behouden focus en context; reduced motion houdt dezelfde informatie en bediening zonder decoratieve beweging. Navigatie of herladen mag geen mutatie herhalen en geen invoer stilzwijgend verliezen.",
+      "interactionDensity": "balanced",
+      "interactions": [
+        {
+          "id": "screen-001",
+          "label": "Terug naar Kantoren"
+        },
+        {
+          "id": "screen-002",
+          "label": "RTG"
+        },
+        {
+          "id": "screen-003",
+          "label": "Inloggen met uw RTG-account"
+        },
+        {
+          "id": "screen-004",
+          "label": "Zoek betaalde facturen"
+        },
+        {
+          "id": "screen-005",
+          "label": "Terugbetalen met passkey"
+        },
+        {
+          "id": "screen-006",
+          "label": "kamer Reisbureau"
+        },
+        {
+          "id": "screen-007",
+          "label": "Zet de teruggave klaar"
+        },
+        {
+          "id": "screen-008",
+          "label": "Innen met passkey"
+        },
+        {
+          "id": "screen-009",
+          "label": "Meld de mislukte betaling"
+        },
+        {
+          "id": "screen-010",
+          "label": "Zet terugstorten open met passkey"
+        }
+      ],
+      "humanTasks": [
+        "Voer zonder Rahul de hoofdtaak van Geldherstel uit: zoek een lid op codenaam, betaal een factuur terug met een passkey en lees de uitslag. Controleer beginstand, bewuste handeling, serverbevestiging en herstel na een fout of onderbreking.",
+        "Gebruik Geldherstel op mobiel en desktop met toetsenbord, schermlezer, 200% tekst en reduced motion. Beoordeel vindbaarheid, rust, begrijpelijkheid, touchdoelen, focusherstel en het onderscheid tussen wachten, leegte, succes en fout."
+      ]
+    },
     "/apps/kantoor.html": {
       "identity": "WorkOS · Goedendag.. Een herkenbaar RTG-scherm voor werk en professionele uitvoering, met Heritage als centrale visuele basis en status die niet uitsluitend van kleur, beeld of beweging afhangt.",
       "purpose": "De eigen werkdag overzien: wat aandacht vraagt, projecten, team en agenda van vandaag.",

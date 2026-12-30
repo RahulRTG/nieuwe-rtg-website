@@ -51,7 +51,7 @@ const STANDEN = Object.freeze(['gevraagd', 'aanvaard', 'bevestigd', 'afgewezen']
 const MEERDERJARIG = 18;
 
 module.exports = (h) => {
-  const { dossier, dossierKijk, dossiersRuw, vastleggen, nu, naam, scho, keyVanCodenaam, volw, lidstand, spoor } = h;
+  const { dossier, dossierKijk, dossiersRuw, vastleggen, nu, naam, scho, keyVanCodenaam, volw, lidstand, spoor, bericht } = h;
 
   /* De stand van een jongere, in de vorm die deze laag nodig heeft. Alle drie
      de velden komen uit EEN lezing (kern/betrouwbaarheid.js), zodat er geen
@@ -86,7 +86,7 @@ module.exports = (h) => {
     const v = (d && d.voogd) || null;
     return {
       minderjarig: st.minderjarig, leeftijdGezien: st.gezien, leeftijdBron: st.bron,
-      voogd: v ? { wie: v.wie, stand: v.stand, at: v.at, bevestigdDoor: v.bevestigdDoor || null } : null,
+      voogd: v ? { wie: v.wie, stand: v.stand, at: v.at, bevestigdDoor: v.bevestigdDoor ? 'RTG' : null, reden: v.reden || null } : null,
       nodig: st.minderjarig && !voogdVan(key)
     };
   }
@@ -137,6 +137,6 @@ module.exports = (h) => {
      staat wat er GEBEURT (vragen, aanvaarden, bevestigen, meetekenen). Dezelfde
      knip als ./acties.js tegenover ./handelen.js. */
   const daden = require('./jeugd-acties')({ dossier, dossierKijk, vastleggen, nu, naam, scho,
-    keyVanCodenaam, volw, spoor, jeugdstand, voogdVan, jeugdbeeld, zoekAlsVoogd });
+    keyVanCodenaam, volw, spoor, bericht, jeugdstand, voogdVan, jeugdbeeld, zoekAlsVoogd });
   return Object.assign({ jeugdstand, voogdVan, jeugdbeeld, magNamens, zoekAlsVoogd, STANDEN }, daden);
 };

@@ -57,7 +57,7 @@ module.exports = (ctx) => {
 
   function vastleggingenVan(key) {
     return { ok: true, vastleggingen: bak().filter(v => v.key === key && (v.status === 'actief' || v.stopOnbevestigd === true))
-      .map(v => ({ id: v.id, aanbiederNaam: v.aanbiederNaam, sinds: v.at, ...(v.stopOnbevestigd ? { stopOnbevestigd: true } : {}) })) };
+      .map(v => ({ id: v.id, aanbiederId: v.aanbiederId, aanbiederNaam: v.aanbiederNaam, sinds: v.at, ...(v.stopOnbevestigd ? { stopOnbevestigd: true } : {}) })) };
   }
 
   /* de behandelaar legt vast, via een afspraak bij zijn eigen aanbieder */

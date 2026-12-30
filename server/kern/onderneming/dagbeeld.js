@@ -23,7 +23,6 @@
 'use strict';
 
 const meter = require('./meter');
-const tijdzone = require('../tijdzone');
 
 /* Onder twee meetbare bronnen geen gezondheidscijfer. Zelfde drempel als de
    kansverkenning, en om dezelfde reden. */
@@ -43,27 +42,23 @@ const GROET = {
   groep: 'Een groep. U stuurt niet meer op één bedrijf maar op het geheel.'
 };
 
-module.exports = ({ boekingenVanZaak, ordersVanZaak, intakeOntbreekt }) => {
-
-  const maandStart = () => { const h = tijdzone.huis(); return tijdzone.middernacht(h.jaar + '-' + String(h.maand).padStart(2, '0') + '-01').toISOString(); };
+module.exports = ({ boekingenVanZaak, ordersVanZaak, intakeOntbreekt, omzetVan }) => {
 
   /* ---- de cijfers ----
      Alleen wat er echt is. `gemeten:false` betekent "hier valt niets te meten",
      en het scherm laat die rij weg in plaats van er een nul neer te zetten. */
-  function cijfers({ feiten, zaak, zaakVervallen }) {
+  function cijfers({ feiten, zaak, zaakVervallen }, omzet) {
     const uit = [];
     if (!zaak) {
       return [{ id: 'nog-geen-zaak', label: 'Omzet', gemeten: false,
         reden: zaakVervallen ? zaakVervallen.uitleg : 'Er is nog geen zaak gekoppeld, dus er valt nog niets te meten.' }];
     }
-    const vanaf = maandStart();
     const boekingen = (boekingenVanZaak(zaak.code) || []);
     const orders = (ordersVanZaak(zaak.code) || []);
-    const dezeMaand = boekingen.filter(b => b && b.paid && String(b.at || '') >= vanaf);
-    const omzet = dezeMaand.reduce((s, b) => s + (Number(b.price) || 0), 0);
 
-    uit.push({ id: 'omzet', label: 'Omzet deze maand', gemeten: true,
-      waarde: Math.round(omzet), eenheid: 'euro' });
+    uit.push({ id: 'omzet', label: 'Omzet deze maand', gemeten: true, waarde: omzet.waarde, eenheid: 'euro',
+      vorige: omzet.vorige, let: omzet.let || null,
+      grondslag: 'Betaalde bestellingen, kassabonnen, ritten en boekingen, elke verkoop een keer.' });
     uit.push({ id: 'klanten', label: 'Klanten', gemeten: true, waarde: feiten.klanten, eenheid: 'totaal' });
 
     const wacht = boekingen.filter(b => b && b.status === 'aangevraagd').length;
@@ -72,7 +67,7 @@ module.exports = ({ boekingenVanZaak, ordersVanZaak, intakeOntbreekt }) => {
     if (feiten.personeel > 0) {
       uit.push({ id: 'personeel', label: 'Mensen in dienst', gemeten: true, waarde: feiten.personeel, eenheid: 'personen' });
     }
-    uit.push({ id: 'bonnen', label: 'Bonnen', gemeten: true, waarde: orders.length, eenheid: 'totaal' });
+    uit.push({ id: 'bonnen', label: 'Bestellingen', gemeten: true, waarde: orders.length, eenheid: 'totaal' });
     return uit;
   }
 
@@ -93,7 +88,7 @@ module.exports = ({ boekingenVanZaak, ordersVanZaak, intakeOntbreekt }) => {
       uitleg: vast ? 'U heeft een doorgerekend plan vastgelegd.' : 'Er ligt nog geen doorgerekend plan.' };
   }
 
-  function gezondheid(o, { feiten, zaak, zaakVervallen }) {
+  function gezondheid(o, { feiten, zaak, zaakVervallen }, maand) {
     if (!zaak) {
       const geen = (id, label) => ({ id, label, gemeten: false,
         reden: zaakVervallen ? zaakVervallen.kort : 'Er is nog geen zaak gekoppeld.' });
@@ -102,14 +97,12 @@ module.exports = ({ boekingenVanZaak, ordersVanZaak, intakeOntbreekt }) => {
     }
 
     const boekingen = (boekingenVanZaak(zaak.code) || []);
-    const vanaf = maandStart();
-    const omzet = boekingen.filter(b => b && b.paid && String(b.at || '') >= vanaf)
-      .reduce((s, b) => s + (Number(b.price) || 0), 0);
+    const omzet = maand.waarde;
     const wacht = boekingen.filter(b => b && b.status === 'aangevraagd').length;
 
     const bronnen = [
       omzet > 0
-        ? { id: 'omzet', label: 'Omzet', gemeten: true, waarde: Math.round(omzet), eenheid: 'euro deze maand',
+        ? { id: 'omzet', label: 'Omzet', gemeten: true, waarde: omzet, eenheid: 'euro deze maand',
             punten: omzet >= 5000 ? MAX_PUNTEN : omzet >= 1000 ? 17 : 9, max: MAX_PUNTEN,
             uitleg: 'Er komt geld binnen deze maand.' }
         : { id: 'omzet', label: 'Omzet', gemeten: false, reden: 'Deze maand is er nog geen betaalde omzet.' },
@@ -138,7 +131,9 @@ module.exports = ({ boekingenVanZaak, ordersVanZaak, intakeOntbreekt }) => {
   /* Het hele beeld. Krijgt de verkenning mee in plaats van hem zelf te draaien:
      de route heeft hem toch al, en twee keer rekenen zou twee antwoorden kunnen
      geven op dezelfde vraag. */
-  function dagbeeld(o, beeld, verk, project, eersteklant, mall, rel, deb, cred, con, bel, kas, cap, wrv, pij, bst, vrd, klu, tgn) {
+  function dagbeeld(o, beeld, verk, project, eersteklant, mall, rel, deb, cred, con, bel, kas, cap, wrv, pij, bst, vrd, klu, tgn, plg, bdg, nu) {
+    /* Een keer geteld; het cijfer en de gezondheid lezen allebei dit antwoord. */
+    const omzet = beeld.zaak ? omzetVan(beeld.zaak, nu) : null;
     return {
       ok: true,
       naam: beeld.naam,
@@ -146,8 +141,8 @@ module.exports = ({ boekingenVanZaak, ordersVanZaak, intakeOntbreekt }) => {
       groet: GROET[beeld.fase] || null,
       volgende: beeld.volgende,
       ladder: beeld.ladder,
-      cijfers: cijfers(beeld),
-      gezondheid: gezondheid(o, beeld),
+      cijfers: cijfers(beeld, omzet),
+      gezondheid: gezondheid(o, beeld, omzet),
       acties: acties(o, beeld, verk, project, eersteklant, mall, rel, deb, cred, con, bel, kas, cap, wrv, pij, vrd, klu, tgn),
       oprichting: project || null,
       eersteklant: eersteklant || null,
@@ -163,6 +158,8 @@ module.exports = ({ boekingenVanZaak, ordersVanZaak, intakeOntbreekt }) => {
       pijplijn: pij || null,
       bestuur: bst || null,
       voorraad: vrd || null,
+      ploeg: plg || null,
+      personeelsbudget: bdg || null,
       klussen: klu || null,
       toegang: tgn || null,
       rechtsvorm: beeld.rechtsvorm,

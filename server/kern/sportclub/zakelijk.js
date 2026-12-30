@@ -24,6 +24,11 @@ module.exports = (ctx) => {
     return { ok: true, kamp: k };
   }
   function kampen(code) { seed(); return { ok: true, keten: KAMP_KETEN, kampen: club(code).kampen.slice(0, 30) }; }
+  // wat er bij de reisdesk wacht, over alle clubs heen
+  function kampenOpen() {
+    return clubs().flatMap(s => club(s.code).kampen.filter(k => k.status === 'aangevraagd')
+      .map(k => ({ id: k.id, club: s.code, clubNaam: s.name || s.code, team: k.team, bestemming: k.bestemming, periode: k.periode, personen: k.personen, at: k.at })));
+  }
   function kampBeslis(actor, code, kid, akkoord, data) {
     data = data || {};
     const k = club(code).kampen.find(x => x.id === String(kid || ''));
@@ -125,6 +130,6 @@ module.exports = (ctx) => {
       momenten: eerste ? club(eerste.code).momenten.slice(0, 10).map(m => ({ ...m, club: eerste.name })) : [] };
   }
 
-  return { kampVraag, kampen, kampBeslis, sponsors, sponsorMaak, sponsorInteresse, sponsorBeslis,
+  return { kampVraag, kampen, kampenOpen, kampBeslis, sponsors, sponsorMaak, sponsorInteresse, sponsorBeslis,
     momentMaak, momenten, financien, cockpit, sportAI, bord };
 };

@@ -25,6 +25,7 @@ function valideer(env) {
      stil met nee en zette zo een echte server in de ontwikkelstand. Zie
      ./config/omgeving.js. */
   require('./config/omgeving').keurOmgeving(env, hardeFouten);
+  require('./config/eigen-instelling').keur(env, hardeFouten);
 
   // PORT moet een geldig poortnummer zijn als hij is gezet.
   if (env.PORT && !(Number(env.PORT) > 0 && Number(env.PORT) < 65536))

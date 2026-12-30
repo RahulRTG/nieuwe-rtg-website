@@ -2,6 +2,7 @@
    lezen dezelfde verse boekingen en zaken onder de bestaande collectiepoort.
    Een onzekere geldafloop verloopt niet op een klok. */
 'use strict';
+const { prijsVoorLid } = require('../ledenvoordeel');
 const kopie = x => JSON.parse(JSON.stringify(x));
 const fout = (error, status = 409) => ({ status, error });
 const gesloten = b => b.betaalClaim && ['betaling', 'terugbetaling'].includes(b.betaalClaim.fase);
@@ -75,7 +76,7 @@ module.exports = ctx => {
       if (!s || !d) return fout('Deze zaak of dienst bestaat niet meer.', 404);
       if (s.settings?.ordersOpen === false) return fout('Deze zaak neemt geen boekingen aan.');
       if (opties.aanbod && opties.aanbod(s, d) !== true) return fout('Het aanbod is veranderd. Vraag opnieuw aan.');
-      if (d.price !== boeking.price || (d.duurMin || null) !== boeking.service.duurMin)
+      if (prijsVoorLid(s, d.price) !== boeking.price || (d.duurMin || null) !== boeking.service.duurMin)
         return fout('Het aanbod is veranderd. Vraag opnieuw aan.');
       if (ctx.isVak(s)) {
         const vrij = agenda.controleerAanvraag(s.code, d.id, ruweTijd.date, ruweTijd.time);

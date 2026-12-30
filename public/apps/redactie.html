@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <!-- id.js zonder defer en vooraan: RTGId levert id's die al tijdens het parsen nodig zijn -->
 <script src="/shared/id.js"></script>
+<script src="/shared/bouwdoek-blok.js" data-handelingen></script>
+<script src="/shared/bouwdoek.js" data-handelingen></script>
+<script src="/shared/bouwdoek-paneel.js" data-handelingen></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RTG Redactie · Journalistiek</title>
 <link rel="icon" href="/icon.svg">
@@ -80,33 +83,9 @@
   .doekwrap{display:flex;justify-content:center;}
   .doek{border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.4);transition:max-width .28s ease;}
   .doek.mobielkader{border-radius:0;border:2px solid var(--line);}
-  .bewerk .wb-blok{outline:1px dashed transparent;transition:outline-color .15s;}
-  .bewerk .wb-blok:hover{outline-color:color-mix(in srgb,var(--gold) 55%,transparent);}
-  .bew{outline:none;border-radius:0;cursor:text;}
-  .bewerk .bew:hover{box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 30%,transparent);}
-  .bewerk .b-beeld img,.bewerk .b-gal img{cursor:pointer;}
-  .bwbalk{position:absolute;top:6px;right:6px;display:none;gap:.25rem;z-index:3;background:rgba(12,12,11,.86);border:1px solid var(--line);border-radius:0;padding:.2rem;}
-  .bewerk .wb-blok:hover>.bwbalk{display:flex;}
-  .bwbalk button{width:26px;height:26px;border-radius:0;border:1px solid var(--line);background:var(--card2);color:var(--txt);cursor:pointer;font-size:.85rem;line-height:1;display:grid;place-items:center;}
-  .bwbalk button:hover{border-color:var(--gold);}
-  .bwbalk button.aan{border-color:var(--gold);color:var(--rtg-leesgoud,var(--gold));}
-  .bwbalk button svg{display:block;}
-  .bwbalk .weg:hover{background:var(--burgundy);border-color:var(--burgundy);color:#fff;}
-  .wb-blok.sleep{opacity:.5;}
-  .bewerk .wb-blok.dim{opacity:.4;}
-  .vlabel{position:absolute;top:6px;left:6px;z-index:3;background:rgba(12,12,11,.86);border:1px solid var(--gold);color:var(--rtg-leesgoud,var(--gold));font-size:.6rem;letter-spacing:.06em;text-transform:uppercase;padding:.16rem .45rem;border-radius:0;}
-  .vlabel.var{border-color:var(--rtg-leesgroen,var(--green));color:var(--rtg-leesgroen,var(--green));}
-  .leegdoek{padding:4rem 1.4rem;text-align:center;color:var(--dmut);}
   .sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;place-items:center;z-index:40;padding:1.2rem;}
   .sheet.open{display:grid;}
   .sheet .box{background:var(--card);border:1px solid var(--line);border-radius:0;padding:1.1rem;max-width:560px;width:100%;max-height:84vh;overflow:auto;}
-  .blokkies{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.5rem;}
-  .blokkies button{background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:0;padding:.7rem .5rem;font:inherit;font-size:.82rem;cursor:pointer;text-align:left;}
-  .blokkies button:hover{border-color:var(--gold);}
-  .blokkies .k{display:block;font-size:.66rem;color:var(--soft);margin-top:.2rem;}
-  .beeldgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:.5rem;}
-  .beeldgrid button{padding:0;border:2px solid var(--line);border-radius:0;overflow:hidden;cursor:pointer;background:none;}
-  .beeldgrid img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;}
   .melding{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);background:#000;border:1px solid var(--gold);color:var(--txt);padding:.55rem .9rem;border-radius:0;font-size:.82rem;opacity:0;transition:opacity .25s;pointer-events:none;z-index:60;}
   .inlog{max-width:460px;margin:5rem auto;text-align:center;padding:0 1.2rem;}
   /* een link die in zijn eentje een alinea vult is geen link IN een zin: WCAG
@@ -192,9 +171,6 @@ const api=(pad,body)=>fetch('/api/supplier/redactie/'+pad,{method:'POST',headers
 function meld(t){const m=$('#melding');m.textContent=t;m.style.opacity='1';clearTimeout(m._t);m._t=setTimeout(()=>m.style.opacity='0',2600);}
 
 let STAAT={huisstijl:{naam:'Redactie',accent:'#7F1634',thema:'donker',payoff:''},rubrieken:[],tellers:{},recent:[],site:{blokken:[]}};
-const BEELDEN=['bamboe','hero','huis-omslag','jet','kaiseki','kyoto-suite','onsen','palacio','riad'].map(n=>'/campagne/'+n+'.jpg');
-const ACCENTEN=['#7F1634','#9E1C40','#C23A5E','#857007','#A98F1C','#0C0C0B','#2E5D48'];
-
 /* ---------- newsroom ---------- */
 async function laad(){ try{ STAAT=await api('staat'); const kop=$('#krantNaam'); if(kop)kop.textContent=STAAT.huisstijl.naam||'Redactie'; vulRubrieken(); toon(HUIDIG); }catch(e){ meld(e.message); } }
 function vulRubrieken(){ const s=$('#snRubriek'); if(s){ s.innerHTML=(STAAT.rubrieken||[]).map(r=>'<option>'+esc(r)+'</option>').join(''); } }
@@ -252,7 +228,7 @@ async function laadArtikelen(status){
 }
 function editArtikel(id){
   LIJST=null;
-  return window.RTGRedactieArtikel({ api, esc, meld, $, rubrieken:STAAT.rubrieken||[], kiesBeeld, toon, laad }, id);
+  return window.RTGRedactieArtikel({ api, esc, meld, $, rubrieken:STAAT.rubrieken||[], kiesBeeld:d=>DOEK.kiesBeeld(d.zet), toon, laad }, id);
 }
 function cijfersTab(){
   const T=STAAT.tellers||{}; const top=(STAAT.recent||[]).filter(a=>a.status==='live').sort((a,b)=>(b.gelezen||0)-(a.gelezen||0)).slice(0,8);
@@ -270,63 +246,16 @@ $('#snAssist')&&$('#snAssist').addEventListener('click',async()=>{ try{ const r=
 $('#snPubliceer')&&$('#snPubliceer').addEventListener('click',async()=>{ const titel=$('#snTitel').value.trim(); if(!titel){meld('Geef een kop.');return;} try{ await api('snel',{titel,rubriek:$('#snRubriek').value,inhoud:$('#snTekst').value}); $('#snelSheet').classList.remove('open'); meld('Gepubliceerd.'); await laad(); }catch(e){meld(e.message);} });
 
 /* ---------- huisstijl + homepage-bouwer ---------- */
-let DESIGN={blokken:[],volgorde:null}, BEWERK=true, beeldDoel=null, APPARAAT='desktop';
-const APPARATEN=[{k:'telefoon',n:'telefoon',w:390},{k:'tablet',n:'tablet',w:768},{k:'desktop',n:'desktop',w:1080}];
-const OOG='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
-const OOG_UIT='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.9 10.9 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.1 3.9M6.1 6.1A17 17 0 0 0 2 12s3.5 7 10 7a10.9 10.9 0 0 0 3.9-.7"/></svg>';
-const BLOKTYPES=[{t:'hero',n:'Hero',k:'kop van de krant'},{t:'kop',n:'Kop',k:'sectiekop'},{t:'tekst',n:'Tekst',k:'alinea'},{t:'knop',n:'Knop',k:'oproep'},{t:'beeld',n:'Beeld',k:'foto'},{t:'kolommen',n:'Twee kolommen',k:'naast elkaar'},{t:'galerij',n:'Galerij',k:'meer beelden'},{t:'citaat',n:'Citaat',k:'uitspraak'},{t:'ruimte',n:'Ruimte',k:'witruimte'},{t:'voettekst',n:'Voettekst',k:'onderaan'}];
-function nieuwBlok(t){const id=RTGId('b');
-  if(t==='hero')return{id,type:t,kop:STAAT.huisstijl.naam||'Onze krant',sub:STAAT.huisstijl.payoff||'Nieuws van vandaag',knop:'Lees verder'};
-  if(t==='kop')return{id,type:t,tekst:'Een sectiekop'};
-  if(t==='tekst')return{id,type:t,tekst:'Schrijf hier iets over de krant.'};
-  if(t==='knop')return{id,type:t,tekst:'Abonneer',href:''};
-  if(t==='beeld')return{id,type:t,src:BEELDEN[1],bijschrift:''};
-  if(t==='kolommen')return{id,type:t,lk:'Redactie',lt:'Wie we zijn.',rk:'Contact',rt:'Hoe je ons bereikt.'};
-  if(t==='galerij')return{id,type:t,beelden:[BEELDEN[0],BEELDEN[3],BEELDEN[6]]};
-  if(t==='citaat')return{id,type:t,tekst:'Onafhankelijk, dichtbij.',bron:'De redactie'};
-  if(t==='ruimte')return{id,type:t,hoogte:40};
-  if(t==='voettekst')return{id,type:t,tekst:'© '+(STAAT.huisstijl.naam||'Onze krant')};
-  return{id,type:'tekst',tekst:''};}
-function toon2(b){ if(APPARAAT==='desktop')return b; const ov=b.varianten&&b.varianten[APPARAAT]; return ov?Object.assign({},b,ov):b; }
-function ordening(){ const vs=DESIGN.volgorde&&DESIGN.volgorde[APPARAAT];
-  if(APPARAAT!=='desktop'&&Array.isArray(vs)&&vs.length){ const m={};DESIGN.blokken.forEach(b=>m[b.id]=b);const u=[];vs.forEach(id=>{if(m[id]){u.push(m[id]);delete m[id];}});DESIGN.blokken.forEach(b=>{if(m[b.id])u.push(b);});return u; }
-  return DESIGN.blokken.slice(); }
-function zetVeld(b,f,val){ if(APPARAAT==='desktop'){b[f]=val;return;} b.varianten=b.varianten||{};const ov=b.varianten[APPARAAT]=b.varianten[APPARAAT]||{}; if(String(val)===String(b[f]==null?'':b[f]))delete ov[f];else ov[f]=val; if(!Object.keys(ov).length)delete b.varianten[APPARAAT]; if(b.varianten&&!Object.keys(b.varianten).length)delete b.varianten; }
-function heeftVariant(b){ return APPARAAT!=='desktop'&&b.varianten&&b.varianten[APPARAAT]&&Object.keys(b.varianten[APPARAAT]).length; }
-function toggleZicht(b){ const s=new Set(b.verberg||[]); if(s.has(APPARAAT))s.delete(APPARAAT);else s.add(APPARAAT); b.verberg=[...s]; teken(); }
-function resetVersie(b){ if(b.varianten){delete b.varianten[APPARAAT];if(!Object.keys(b.varianten).length)delete b.varianten;} teken(); }
-function veld(w,zetter,meer){ const el=document.createElement(meer?'div':'span'); el.textContent=w||''; if(BEWERK){el.contentEditable='true';el.className='bew';el.spellcheck=false;el.addEventListener('blur',()=>zetter(el.textContent));el.addEventListener('keydown',e=>{if(!meer&&e.key==='Enter'){e.preventDefault();el.blur();}});} return el; }
-function balk(b,p){ const bar=document.createElement('div');bar.className='bwbalk';
-  const mk=(txt,cls,fn,ti,html)=>{const x=document.createElement('button');x.type='button';if(html)x.innerHTML=txt;else x.textContent=txt;if(cls)x.className=cls;x.title=ti||'';x.addEventListener('click',ev=>{ev.stopPropagation();fn();});return x;};
-  bar.appendChild(mk('↑','',()=>verplaats(p,-1),'Omhoog')); bar.appendChild(mk('↓','',()=>verplaats(p,1),'Omlaag')); bar.appendChild(mk('⧉','',()=>dupliceer(b),'Dupliceren'));
-  const verb=(b.verberg||[]).includes(APPARAAT); bar.appendChild(mk(verb?OOG_UIT:OOG,verb?'aan':'',()=>toggleZicht(b),(verb?'Weer tonen op ':'Verbergen op ')+APPARAAT,true));
-  if(heeftVariant(b))bar.appendChild(mk('↺','',()=>resetVersie(b),'Gelijk aan basis'));
-  bar.appendChild(mk('×','weg',()=>verwijder(b),'Verwijderen')); return bar; }
-function blokEl(b,p){ const s=document.createElement('section');s.className='wb-blok';const T=toon2(b);const t=b.type;
-  if(BEWERK){s.draggable=true;s.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',p);s.classList.add('sleep');});s.addEventListener('dragend',()=>s.classList.remove('sleep'));s.addEventListener('dragover',e=>e.preventDefault());s.addEventListener('drop',e=>{e.preventDefault();const v=+e.dataTransfer.getData('text/plain');if(!isNaN(v))herorden(v,p);});}
-  if(t==='hero'){s.classList.add('b-hero');const h=document.createElement('h1');h.appendChild(veld(T.kop,v=>zetVeld(b,'kop',v)));s.appendChild(h);const pp=document.createElement('div');pp.className='sub';pp.appendChild(veld(T.sub,v=>zetVeld(b,'sub',v),true));s.appendChild(pp);const a=document.createElement('span');a.className='b-knop';a.appendChild(veld(T.knop,v=>zetVeld(b,'knop',v)));s.appendChild(a);}
-  else if(t==='kop'){s.classList.add('b-kop');const h=document.createElement('h2');h.appendChild(veld(T.tekst,v=>zetVeld(b,'tekst',v)));s.appendChild(h);}
-  else if(t==='tekst'){s.classList.add('b-tekst');s.appendChild(veld(T.tekst,v=>zetVeld(b,'tekst',v),true));}
-  else if(t==='knop'){s.classList.add('b-knoprij');const a=document.createElement('span');a.className='b-knop';a.appendChild(veld(T.tekst,v=>zetVeld(b,'tekst',v)));s.appendChild(a);}
-  else if(t==='beeld'){s.classList.add('b-beeld');const img=document.createElement('img');img.src=b.src;img.alt=T.bijschrift||'';if(BEWERK)img.addEventListener('click',()=>kiesBeeld({zet:src=>{b.src=src;teken();}}));s.appendChild(img);const bj=document.createElement('div');bj.className='bij';bj.appendChild(veld(T.bijschrift,v=>zetVeld(b,'bijschrift',v)));s.appendChild(bj);}
-  else if(t==='kolommen'){s.classList.add('b-kol');[['lk','lt'],['rk','rt']].forEach(pr=>{const c=document.createElement('div');const h=document.createElement('h3');h.appendChild(veld(T[pr[0]],v=>zetVeld(b,pr[0],v)));const q=document.createElement('div');q.className='kt';q.appendChild(veld(T[pr[1]],v=>zetVeld(b,pr[1],v),true));c.appendChild(h);c.appendChild(q);s.appendChild(c);});}
-  else if(t==='galerij'){s.classList.add('b-gal');(b.beelden||[]).forEach((src,gi)=>{const img=document.createElement('img');img.src=src;img.alt='';if(BEWERK)img.addEventListener('click',()=>kiesBeeld({zet:ns=>{b.beelden[gi]=ns;teken();}}));s.appendChild(img);});}
-  else if(t==='citaat'){s.classList.add('b-citaat');const q=document.createElement('div');q.className='q';q.appendChild(veld(T.tekst,v=>zetVeld(b,'tekst',v),true));const br=document.createElement('div');br.className='bron';br.appendChild(veld(T.bron,v=>zetVeld(b,'bron',v)));s.appendChild(q);s.appendChild(br);}
-  else if(t==='ruimte'){s.style.height=(b.hoogte||40)+'px';}
-  else if(t==='voettekst'){s.classList.add('b-voet');s.appendChild(veld(T.tekst,v=>zetVeld(b,'tekst',v)));}
-  (b.verberg||[]).forEach(d=>s.classList.add('v-weg-'+d));
-  if(BEWERK&&(b.verberg||[]).includes(APPARAAT)){s.classList.add('dim');const lb=document.createElement('div');lb.className='vlabel';lb.textContent='Verborgen op '+APPARAAT;s.appendChild(lb);}
-  else if(BEWERK&&heeftVariant(b)){const lb=document.createElement('div');lb.className='vlabel var';lb.textContent='Eigen tekst op '+APPARAAT;s.appendChild(lb);}
-  if(BEWERK)s.appendChild(balk(b,p)); return s; }
-function teken(){ const doek=$('#doek'); if(!doek)return; doek.dataset.thema=STAAT.huisstijl.thema; doek.style.setProperty('--acc',STAAT.huisstijl.accent);
-  const dev=APPARATEN.find(d=>d.k===APPARAAT)||APPARATEN[2]; doek.style.maxWidth=dev.w+'px';
-  doek.className='doek'+(BEWERK?' bewerk':'')+(APPARAAT!=='desktop'?' mobielkader':''); doek.textContent='';
-  const l=ordening(); if(!l.length){const e=document.createElement('div');e.className='leegdoek';e.textContent='Nog leeg. Klik op "+ Blok".';doek.appendChild(e);return;} l.forEach((b,p)=>doek.appendChild(blokEl(b,p))); }
-function verplaats(p,d){const l=ordening();const j=p+d;if(j<0||j>=l.length)return;if(APPARAAT==='desktop'){const a=DESIGN.blokken;const ia=a.indexOf(l[p]),ib=a.indexOf(l[j]);[a[ia],a[ib]]=[a[ib],a[ia]];}else{const ids=l.map(b=>b.id);[ids[p],ids[j]]=[ids[j],ids[p]];DESIGN.volgorde=DESIGN.volgorde||{};DESIGN.volgorde[APPARAAT]=ids;}teken();}
-function herorden(vp,np){const ids=ordening().map(b=>b.id);const [x]=ids.splice(vp,1);ids.splice(np,0,x);if(APPARAAT==='desktop'){const m={};DESIGN.blokken.forEach(b=>m[b.id]=b);DESIGN.blokken=ids.map(id=>m[id]);}else{DESIGN.volgorde=DESIGN.volgorde||{};DESIGN.volgorde[APPARAAT]=ids;}teken();}
-function dupliceer(b){const k=JSON.parse(JSON.stringify(b));k.id=RTGId('b');const i=DESIGN.blokken.indexOf(b);DESIGN.blokken.splice(i+1,0,k);if(DESIGN.volgorde)Object.keys(DESIGN.volgorde).forEach(kk=>{const arr=DESIGN.volgorde[kk];const ix=arr.indexOf(b.id);if(ix>=0)arr.splice(ix+1,0,k.id);else arr.push(k.id);});teken();}
-function verwijder(b){DESIGN.blokken=DESIGN.blokken.filter(x=>x!==b);if(DESIGN.volgorde)Object.keys(DESIGN.volgorde).forEach(k=>{DESIGN.volgorde[k]=DESIGN.volgorde[k].filter(x=>x!==b.id);});teken();}
-function kiesBeeld(doel){beeldDoel=doel;$('#beeldSheet').classList.add('open');}
+/* Het doek en de blokken zijn gedeeld (shared/bouwdoek*.js); thema en accent komen uit de huisstijl. */
+let DESIGN={blokken:[],volgorde:null};
+const WOORDEN=()=>{ const H=STAAT.huisstijl; return {
+  hero:{kop:H.naam||'Onze krant',sub:H.payoff||'Nieuws van vandaag',knop:'Lees verder'},
+  tekst:{tekst:'Schrijf hier iets over de krant.'}, knop:{tekst:'Abonneer'},
+  kolommen:{lk:'Redactie',lt:'Wie we zijn.',rk:'Contact',rt:'Hoe je ons bereikt.'},
+  citaat:{tekst:'Onafhankelijk, dichtbij.',bron:'De redactie'}, ruimte:{hoogte:40},
+  voettekst:{tekst:'© '+(H.naam||'Onze krant')} }; };
+const DOEK=RTGBouwdoek.maak({ontwerp:()=>DESIGN,stijl:()=>STAAT.huisstijl,woorden:WOORDEN,bewerkKnop:'#b_voorbeeld'});
+const teken=DOEK.render;
 function huisstijlTab(){
   LIJST=null;   // de bouwer toont geen artikelenlijst
   DESIGN=STAAT.site&&STAAT.site.blokken?JSON.parse(JSON.stringify(STAAT.site)):{blokken:[],volgorde:null}; DESIGN.volgorde=DESIGN.volgorde||null;
@@ -340,24 +269,20 @@ function huisstijlTab(){
     '<div class="apparaten" id="apparaten"><button data-a="telefoon">Telefoon</button><button data-a="tablet">Tablet</button><button data-a="desktop" class="aan">Desktop</button></div>'+
     '<button class="knop" id="b_blok">+ Blok</button><button class="knop" id="b_voorbeeld">Voorbeeld</button><button class="knop groen" id="b_bewaar">Site bewaren</button></div>'+
     '<div class="doekwrap"><div class="doek" id="doek" data-thema="donker"></div></div></div>';
-  const sw=$('#h_swatches'); ACCENTEN.forEach(c=>{const b=document.createElement('button');b.className='swatch'+(c===H.accent?' actief':'');b.style.background=c;b.title=c;b.addEventListener('click',()=>{H.accent=c;document.querySelectorAll('#h_swatches .swatch').forEach(x=>x.classList.toggle('actief',x.style.background===b.style.background));teken();});sw.appendChild(b);});
+  const sw=$('#h_swatches'); RTGBouwblok.ACCENTEN.forEach(c=>{const b=document.createElement('button');b.className='swatch'+(c===H.accent?' actief':'');b.style.background=c;b.title=c;b.addEventListener('click',()=>{H.accent=c;document.querySelectorAll('#h_swatches .swatch').forEach(x=>x.classList.toggle('actief',x.style.background===b.style.background));teken();});sw.appendChild(b);});
   $('#h_thema').addEventListener('click',()=>{H.thema=H.thema==='donker'?'licht':'donker';$('#h_thema').textContent='Thema: '+(H.thema==='licht'?'Licht':'Donker');teken();});
   $('#h_bewaar').addEventListener('click',async()=>{ try{ await api('huisstijl',{naam:$('#h_naam').value,payoff:$('#h_payoff').value,accent:H.accent,thema:H.thema}); STAAT.huisstijl.naam=$('#h_naam').value; const kop=$('#krantNaam'); if(kop)kop.textContent=$('#h_naam').value; meld('Huisstijl bewaard.'); }catch(e){meld(e.message);} });
   $('#b_blok').addEventListener('click',()=>$('#blokSheet').classList.add('open'));
-  $('#b_voorbeeld').addEventListener('click',()=>{BEWERK=!BEWERK;$('#b_voorbeeld').textContent=BEWERK?'Voorbeeld':'Bewerken';teken();});
+  $('#b_voorbeeld').addEventListener('click',()=>DOEK.zetBewerk(!DOEK.st.bewerk));
   $('#b_bewaar').addEventListener('click',async()=>{ try{ await api('site/bewaar',{design:DESIGN}); STAAT.site=JSON.parse(JSON.stringify(DESIGN)); meld('Site bewaard.'); }catch(e){meld(e.message);} });
-  document.querySelectorAll('#apparaten button').forEach(b=>b.addEventListener('click',()=>{APPARAAT=b.dataset.a;document.querySelectorAll('#apparaten button').forEach(x=>x.classList.toggle('aan',x.dataset.a===APPARAAT));teken();}));
-  BEWERK=true; APPARAAT='desktop'; teken();
+  document.querySelectorAll('#apparaten button').forEach(b=>b.addEventListener('click',()=>DOEK.zetApparaat(b.dataset.a)));
+  DOEK.st.bewerk=true; DOEK.zetApparaat('desktop');
 }
-function bouwBlokkies(){const g=$('#blokkies');g.innerHTML='';BLOKTYPES.forEach(bt=>{const b=document.createElement('button');b.type='button';b.innerHTML=esc(bt.n)+'<span class="k">'+esc(bt.k)+'</span>';b.addEventListener('click',()=>{const nb=nieuwBlok(bt.t);DESIGN.blokken.push(nb);if(DESIGN.volgorde)Object.keys(DESIGN.volgorde).forEach(k=>DESIGN.volgorde[k].push(nb.id));$('#blokSheet').classList.remove('open');teken();});g.appendChild(b);});}
-function bouwBeeldgrid(){const g=$('#beeldgrid');g.innerHTML='';BEELDEN.forEach(src=>{const b=document.createElement('button');b.type='button';const im=document.createElement('img');im.src=src;im.alt='';b.appendChild(im);b.addEventListener('click',()=>{if(beeldDoel&&beeldDoel.zet)beeldDoel.zet(src);$('#beeldSheet').classList.remove('open');});g.appendChild(b);});}
-
 /* ---------- bediening ---------- */
 if(!TOKEN){ $('#hoofd').innerHTML='<div class="inlog"><h2 class="s-14jo6ez">Log in op de zaak-app</h2><p class="s-16gpxl2">De redactie hoort bij je nieuwsbedrijf. Log in op de leverancier-app; kom dan hierheen terug.</p><p class="h-mt100"><a href="/apps/leverancier.html">Naar de zaak-app →</a></p></div>'; document.querySelector('nav.tabs').style.display='none'; $('#snelKnop').style.display='none'; }
 else {
   document.querySelectorAll('#tabs button').forEach(b=>b.addEventListener('click',()=>toon(b.dataset.t)));
-  document.querySelectorAll('.sheet').forEach(sh=>sh.addEventListener('click',e=>{if(e.target===sh)sh.classList.remove('open');}));
-  bouwBlokkies(); bouwBeeldgrid(); laad();
+  RTGBouwdoek.paneel(DOEK,{ontwerp:()=>DESIGN}); laad();
 }
 </script>
 <script src="/shared/basis.js" defer></script>

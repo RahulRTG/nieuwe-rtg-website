@@ -134,9 +134,12 @@ module.exports = function maakBetaalWaarheid({ d, save, crypto, betaal, nu, log,
   const openstaand = () => Object.assign(veeg.openstaand(), terugveeg.openstaand());
   // een betaling op controle afronden: alleen een mens op naam (./controle.js)
   const controle = require('./controle')({ doos, save, nuIso, gebeurtenis, STATUS });
+  // de bank haalt geld terug: chargeback of geschil (./terugboeking.js)
+  const terugboeking = require('./terugboeking')({ d, doos, save, nuIso, gebeurtenis, naar, STATUS, log });
 
   return { STATUS, maak, bereidVoor: veeg.bereidVoor, begin, herstel, publiek, van, opSleutel, vanActor, lopendVoor, providerMelding,
     terugbetalen: terug.terugbetalen, terugLoopt: gesprek.bezig, terugVrij: (id, op) => terug.vrij(van(id), op), providerTerugbetaling: terug.providerTerugbetaling,
     registreerAfhandeling, registreerStartcontrole, ronde, openstaand, definitiefBetaald,
-    terugAfhandelen: terugveeg.terugAfhandelen, controleAfronden: controle.controleAfronden };
+    terugAfhandelen: terugveeg.terugAfhandelen, controleAfronden: controle.controleAfronden,
+    providerTerugboeking: terugboeking.providerTerugboeking, terugboekingen: terugboeking.terugboekingen };
 };

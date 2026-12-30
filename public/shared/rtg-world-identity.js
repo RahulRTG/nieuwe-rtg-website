@@ -42,7 +42,7 @@
       project-room rtgone rtgschool rtmail sitemaker vertegenwoordiging werk \
       appcel appstore-kantoor appstore-uitgever architect-pda belastingkantoor bewijsmap boardroom \
       concern doos handel hardware-pda horeca-bar horeca-beheer horeca-bezorg horeca-club horeca-events \
-      horeca-expeditie horeca-haccp horeca-hotel horeca-pda horeca-vloer horeca kassa \
+      horeca-expeditie horeca-haccp horeca-hotel horeca-pda horeca-vloer horeca kantoor-geld kassa \
       klankwerk-kantoor kosten leerhuis leerhuis-werk leverancier-aanvragen leverancier-commerce leverancier-marketing leverancier-rtmail \
       leverancier-service leverancier loonstrook loopbaan loopbaanbewijs magnaat-kantoor magnaat-partnerstudio meldkamer merken \
       pakketten partner-network partner-worden payroll platformregister redactie-pda redactie \

@@ -17,8 +17,9 @@
    AANBIEDER, en een andere zaak ziet hem niet. Een no-show-score die door het
    hele huis loopt is een strafblad met een vriendelijke naam.
 
-   En wat het lid krijgt is geen berisping maar een aanbod: wilt u uw
-   herinnering eerder? Dat is het enige dat een gemiste ochtend echt oplost. */
+   En wat het lid krijgt is geen berisping maar een weg terug: zelf een nieuwe
+   tijd kiezen. Er stond een aanbod om de herinnering eerder te zetten, maar die
+   instelling bestaat bij zorgafspraken niet. */
 
 module.exports = (ctx) => {
   const { save, crypto, nu, vandaag, lijsten, aanbiederVan, notify } = ctx;
@@ -55,14 +56,14 @@ module.exports = (ctx) => {
 
   const wachtlijstVan = key => ({ ok: true,
     lijsten: bak().filter(w => w.key === key && w.status === 'actief')
-      .map(w => ({ id: w.id, aanbiederNaam: w.aanbiederNaam, sinds: w.at })) });
+      .map(w => ({ id: w.id, aanbiederId: w.aanbiederId, aanbiederNaam: w.aanbiederNaam, sinds: w.at })) });
 
   /* Er is een slot vrijgekomen. Iedereen op de lijst krijgt een seintje met wat
      er vrij is; wie het eerst boekt, heeft het. Geen voorrang, geen
      wachtnummer: dat zou een belofte zijn die de agenda niet kan waarmaken. */
   function slotVrij(aanbiederId, datum, tijd, wat) {
     const a = aanbiederVan(aanbiederId);
-    if (!a) return 0;
+    if (!a || datum < vandaag()) return 0;
     const rijen = bak().filter(w => w.aanbiederId === aanbiederId && w.status === 'actief');
     for (const w of rijen) {
       notify(w.key, { icon: 'zorg', title: 'Er is iets vrijgekomen bij ' + a.naam,
@@ -89,10 +90,9 @@ module.exports = (ctx) => {
     bk.nietVerschenenOp = nu();
     save();
 
-    /* Geen berisping maar een aanbod. Dit is het enige dat een gemiste ochtend
-       echt oplost, en het is aan het lid of hij het wil. */
+    /* Geen berisping maar een weg terug, en alleen iets beloven wat bestaat. */
     notify(bk.key, { icon: 'zorg', title: 'U was er niet bij ' + bk.aanbiederNaam,
-      body: 'Dat gebeurt. Wilt u uw herinnering voortaan eerder? Dat zet u zelf om bij uw afspraken.',
+      body: 'Dat gebeurt. Wilt u alsnog komen, dan kiest u bij Zorg zelf een nieuwe dag en tijd.',
       scope: 'care' });
     return { ok: true, ref: bk.ref, genoteerd: true,
       uitleg: 'Genoteerd bij uw eigen agenda. Andere zaken zien dit niet.' };

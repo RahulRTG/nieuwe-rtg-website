@@ -46,7 +46,7 @@ const ONTBREEKT = [
 ];
 
 module.exports = function maakGegevensuitvoer({ db, stateFor, myApplications, handelingsspoor, commGast, ordersVanKlant,
-  lidBoard, lidBoardLog, lidBoardLogKeten, gezinVan, zaakpost, codenaamVan, zaaknaamVan }) {
+  lidBoard, lidBoardLog, lidBoardLogKeten, gezinVan, zaakpost, codenaamVan, zaaknaamVan, prijsmeldingen }) {
   const eigenAantekeningen = require('./eigenuitvoer')({ opslag: () => db.data });
 
   /* Van welke zaken wil dit lid post, sinds wanneer, en welke zette hij weer uit
@@ -83,6 +83,7 @@ module.exports = function maakGegevensuitvoer({ db, stateFor, myApplications, ha
       notifications: db.data.notifications[key] || [],
       postVanZaken: postVanZaken(sessie),
       eigenAantekeningen: eigenAantekeningen(key),
+      prijsmeldingen: prijsmeldingen ? prijsmeldingen.lijst({ key }) : [],
       // het gezin aan dit account (foundation/gezinseigenaar.js): profielen en codenamen
       foundationGezin: eigenGezin && eigenGezin.gezin ? eigenGezin : null,
       /* Uw boardroom hoort in dit dossier. Die knoppen bepalen of uw locatie

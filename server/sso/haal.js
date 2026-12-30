@@ -14,6 +14,11 @@
      netwerk uitlezen en het antwoord teruggeven. De koppelingen worden alleen
      door de eigenaar gezet, dus dit is een tweede slot -- maar het tweede slot
      is juist het slot dat helpt als het eerste een keer openstaat.
+   - OOK EEN NAAM DIE NAAR BINNEN WIJST. Een adres in de URL keuren is niet genoeg:
+     `idp.voorbeeld.nl` kan in DNS op 10.0.0.5 staan. Het opgezochte adres wordt
+     daarom gekeurd op het moment van verbinden, zodat er niets tussen past.
+     Een instelling met een provider op haar eigen netwerk noemt die host in
+     RTG_SSO_INTERN_HOSTS. Het metadata-adres van een cloud blijft altijd dicht.
    - EEN GROOTTELIMIET. Zonder limiet is een provider die eindeloos blijft
      sturen genoeg om het geheugen vol te laten lopen.
    - EEN TIJDSLIMIET. Een provider die de verbinding openhoudt zonder te
@@ -29,8 +34,11 @@
    ========================================================================== */
 'use strict';
 const https = require('https');
+const dns = require('dns');
 const { URL } = require('url');
 const beleid = require('../lib/tls-beleid');
+const { internHosts } = require('../config/eigen-instelling');
+const { onveiligIpLiteral, metadataDoel } = require('../kern/ssrf');
 
 const MAX_BYTES = 512 * 1024;
 const TIJDSLIMIET_MS = 8000;
@@ -44,9 +52,21 @@ function keurUrl(adres) {
   try { u = new URL(String(adres)); } catch (e) { throw new Error('Geen geldig adres: ' + adres); }
   if (u.protocol !== 'https:') throw new Error('Een identiteitsprovider moet over https bereikbaar zijn (' + u.protocol + ' geweigerd).');
   const host = u.hostname.replace(/^\[|\]$/g, '');
-  if (host === 'localhost' || INTERN.test(host))
+  if (metadataDoel(host) || (!internHosts().includes(host.toLowerCase()) && (host === 'localhost' || INTERN.test(host) || onveiligIpLiteral(host))))
     throw new Error('Dit adres wijst naar het interne netwerk; een identiteitsprovider hoort op het open internet te staan.');
   return u;
+}
+
+/* Zoekt op en geeft alleen een adres door dat mag; ALLE antwoorden moeten kloppen. */
+function zoekOp(naam, opties, klaar) {
+  dns.lookup(naam, { ...opties, all: true }, (fout, adressen) => {
+    if (fout) return klaar(fout);
+    const mag = internHosts().includes(String(naam).toLowerCase());
+    if (!adressen.length || adressen.some(a => metadataDoel(a.address) || (!mag && onveiligIpLiteral(a.address))))
+      return klaar(new Error('deze naam wijst naar het interne netwerk'));
+    if (opties && opties.all) return klaar(null, adressen);
+    klaar(null, adressen[0].address, adressen[0].family);
+  });
 }
 
 /* De echte ophaler. Apart gehouden zodat tests er een eigen functie voor in de
@@ -54,7 +74,7 @@ function keurUrl(adres) {
 function haalJson(adres) {
   const u = keurUrl(adres);
   return new Promise((klaar, mis) => {
-    const verzoek = https.get(u, { ...beleid.extern(), timeout: TIJDSLIMIET_MS, headers: { accept: 'application/json' } }, (res) => {
+    const verzoek = https.get(u, { ...beleid.extern(), lookup: zoekOp, timeout: TIJDSLIMIET_MS, headers: { accept: 'application/json' } }, (res) => {
       beleid.meldKlassiek(u.hostname, res.socket);
       /* Een omleiding volgen we bewust niet (zie de kop). */
       if (res.statusCode >= 300 && res.statusCode < 400) {
@@ -96,7 +116,7 @@ function postForm(adres, velden, opties) {
   };
   if (o.basic) headers.authorization = 'Basic ' + Buffer.from(o.basic).toString('base64');
   return new Promise((klaar, mis) => {
-    const verzoek = https.request(u, { ...beleid.extern(), method: 'POST', timeout: TIJDSLIMIET_MS, headers }, (res) => {
+    const verzoek = https.request(u, { ...beleid.extern(), lookup: zoekOp, method: 'POST', timeout: TIJDSLIMIET_MS, headers }, (res) => {
       beleid.meldKlassiek(u.hostname, res.socket);
       let lengte = 0; const stukken = [];
       res.on('data', (d) => {
@@ -125,4 +145,4 @@ function postForm(adres, velden, opties) {
   });
 }
 
-module.exports = { haalJson, postForm, keurUrl, MAX_BYTES, TIJDSLIMIET_MS };
+module.exports = { haalJson, postForm, keurUrl, zoekOp, MAX_BYTES, TIJDSLIMIET_MS };

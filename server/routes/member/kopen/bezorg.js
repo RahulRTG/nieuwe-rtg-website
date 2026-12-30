@@ -5,6 +5,8 @@
 const { coord } = require('../../../kern/util');
 const { servicekostenVoor } = require('../../../kern/servicekosten');
 const bezorgvolg = require('../../../kern/bezorgvolg');
+const voordeel = require('../../../kern/ledenvoordeel');
+const veiligheid = require('../../../kern/lidacties/bestelveiligheid');
 module.exports = (kern) => {
   const { PERSONAS, app, auth, crypto, db, findPartner, findSupplier, magBezorgen, pickupCode, save, schoon, salonZichtbaar, zorgMee, gegevensStop } = kern;
   const { orderMetRef, ordersVoegToe } = kern.transactiesLid;
@@ -27,7 +29,8 @@ app.post('/api/bezorg/partners', auth, (req, res) => {
     .filter(s => magBezorgen(s) && s.bezorg && s.bezorg.aan && s.bezorg.producten.length && salonZichtbaar(s))
     .map(s => ({ code: s.code, name: s.name, type: s.type, city: s.city, loc: s.loc || null,
       ophalen: s.bezorg.ophalen !== false, bezorgen: s.bezorg.bezorgen !== false,
-      producten: s.bezorg.producten.slice(0, 60) }));
+      ledenvoordeelPct: voordeel.pctVan(s),
+      producten: voordeel.aanbodVoorLid(s, s.bezorg.producten.slice(0, 60)) }));
   res.json({ partners });
 });
 
@@ -39,6 +42,13 @@ app.post('/api/bezorg/bestel', auth, (req, res) => {
   if (!s) return res.status(404).json({ error: 'Partner niet gevonden.' });
   if (!magBezorgen(s) || !s.bezorg || !s.bezorg.aan || !s.bezorg.producten.length)
     return res.status(409).json({ error: s.name + ' heeft op dit moment geen ophaal/bezorgdienst.' });
+  /* DEZELFDE DRIE GRENZEN ALS DE GEWONE BESTELLING (kern/lidacties/bestellen.js).
+     Deze route had ze geen van drieen: een zaak die zijn bestellingen had
+     dichtgezet kreeg ze langs deze weg toch, een lid zonder geverifieerde
+     leeftijd bestelde er alcohol aan huis, en het allergieprofiel werd niet
+     geraadpleegd. */
+  if (s.settings && s.settings.ordersOpen === false)
+    return res.status(409).json({ error: s.name + ' neemt op dit moment geen bestellingen aan.' });
   const levering = req.body.levering === 'bezorgen' ? 'bezorgen' : 'ophalen';
   if (levering === 'bezorgen' && s.bezorg.bezorgen === false)
     return res.status(409).json({ error: s.name + ' bezorgt niet; ophalen kan wel.' });
@@ -46,13 +56,24 @@ app.post('/api/bezorg/bestel', auth, (req, res) => {
     return res.status(409).json({ error: s.name + ' doet alleen bezorgen.' });
   const wanted = Array.isArray(req.body.items) ? req.body.items : [];
   const items = [];
-  let total = 0;
+  let total = 0, lijst = 0;
   for (const w of wanted) {
     const p = s.bezorg.producten.find(x => x.id === w.id);
     const qty = Math.min(20, Math.max(1, parseInt(w.qty, 10) || 1));
-    if (p) { items.push({ id: p.id, name: p.name, qty, price: p.price }); total += p.price * qty; }
+    if (p) { const stuk = voordeel.prijsVoorLid(s, p.price);
+      items.push({ id: p.id, name: p.name, qty, price: stuk }); total += stuk * qty; lijst += p.price * qty; }
   }
   if (!items.length) return res.status(400).json({ error: 'Kies eerst iets uit het assortiment.' });
+  const merk = voordeel.merk(s, lijst, total);
+  if (merk.ledenvoordeel) total = Math.round(total * 100) / 100;
+  const product = it => s.bezorg.producten.find(x => x.id === it.id);
+  const leeftijd = veiligheid.alcoholWeigering({ session: req.session, zaak: s,
+    metAlcohol: items.some(it => veiligheid.bezorgAlcohol(product(it))),
+    idGeverifieerd: kern.idGeverifieerd, leeftijdVan: kern.leeftijdVan, geborenVan: kern.geborenVan });
+  if (leeftijd.weigering) return res.status(leeftijd.weigering.status).json({ error: leeftijd.weigering.error });
+  const botsing = veiligheid.allergieWeigering({ zorg: kern.zorgVoor(req.session.key), items, akkoord: req.body.allergieAkkoord,
+    allergenenVan: it => (product(it) || {}).allergens });
+  if (botsing) return res.status(botsing.status).json({ error: botsing.error, allergieBotsing: botsing.allergieBotsing });
   let adres = null, geo = null;
   if (levering === 'bezorgen') {
     adres = schoon(req.body.adres, 120);
@@ -72,10 +93,12 @@ app.post('/api/bezorg/bestel', auth, (req, res) => {
     supplierCode: s.code, supplierName: s.name, type: s.type,
     customerTier: req.session.tier, customerKey: req.session.key, customerCodename: codename,
     ...(req.session.contractOnbekend ? { koperOnbekend: true } : {}),
-    items, total,
+    items, total, ...merk,
     ...(servicekosten ? { servicekosten } : {}),   // een lid krijgt geen veld, geen nul
     levering, adres, geo,
     allergyNote: schoon(req.body.note, 200),
+    ...(req.body.allergieAkkoord ? { allergieAkkoord: true } : {}),
+    ...(leeftijd.lft != null && items.some(it => veiligheid.bezorgAlcohol(product(it))) ? { leeftijdOk: true } : {}),
     zorg: zorgMee(req.session.key, { zaak: s.code, reden: 'zorgprofiel meegegeven bij een bestelling' }),
     betaalMoment: 'vooraf',
     status: 'wacht-op-betaling', paid: false, at: new Date().toISOString()

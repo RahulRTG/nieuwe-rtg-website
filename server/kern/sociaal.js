@@ -53,13 +53,18 @@ const verbActief = toelating.actief;
 const isGeblokkeerd = (a, b) => toelating.geblokkeerd(S.lijst('blocks'), a, b);
 function blokkeer(mij, doel) {
   if (!mij || !doel || mij === doel) return { status: 400, error: 'Ongeldig.' };
-  if (!S.lijst('blocks').some(x => x.door === mij && x.doel === doel)) S.lijst('blocks').push({ door: mij, doel, at: new Date().toISOString() });
+  if (!S.lijst('blocks').some(x => x.door === mij && x.doel === doel)) S.lijst('blocks').push({ door: mij, doel, at: new Date().toISOString(), kende: verbActief(connectieTussen(mij, doel)) });
   // bestaande vriendschap of openstaand verzoek meteen weg
   S.zet('connections', S.lijst('connections').filter(c => !((c.a === mij && c.b === doel) || (c.a === doel && c.b === mij))));
   sociaalSave();
   return { status: 200, ok: true };
 }
 function deblokkeer(mij, doel) { S.zet('blocks', S.lijst('blocks').filter(x => !(x.door === mij && x.doel === doel))); sociaalSave(); return { status: 200, ok: true }; }
+/* Wie IK blokkeerde; nooit wie mij blokkeerde, want dat hoort niemand te kunnen
+   aflezen. De codenaam alleen als wij verbonden waren: een handle is te raden,
+   en anders gaf een blokkade op een geraden handle de naam erbij. */
+const mijnBlokkades = mij => S.lijst('blocks').filter(x => x.door === mij)
+  .map(x => ({ key: x.doel, codename: x.kende ? codenaamVan(x.doel) : null, at: x.at }));
 function meldMisbruik(mij, doel, reden) {
   if (!doel) return { status: 400, error: 'Wie wil je melden?' };
   S.lijst('reports').push({ door: mij, doel, codenaamDoel: codenaamVan(doel), reden: String(reden || '').replace(/[<>]/g, '').slice(0, 300), at: new Date().toISOString() });
@@ -118,7 +123,7 @@ const { pinVan, pinKaart, pinVernieuw, pinUit, handleVanPin, pinHuidig, pinNorma
 const { pinZoek, pinVerbind, pinNaarHandle, pinKijk, pinDeurReset, MIS_PER_MINUUT } = deelPinDeur;
 const { liveMaak, liveKijk, liveVerbind, liveTrekIn, liveSluit, liveOpen } = deelPinLive;
 
-  return { dmSleutel, connectieTussen, isRtf, codeExists, codenaamVan, soortVan, isKindHandle, isBeschermdHandle, verbActief, isGeblokkeerd, blokkeer, deblokkeer, meldMisbruik, sociaalRate, kindContacten, kindVerwijder, statusVan, socialZoek, socialVerbind, ouderVerbind, socialAntwoord, socialIntrek, socialConnecties, socialDm, socialDmSend, zijnVrienden, socialTeKeuren, socialGoedkeur, geldigeFoto, opschonenSnaps, snapSturen, snapsVoor, snapOpenen, verhaalPlaatsen, verhalenVoor, verhaalBekijken, dagOpdracht,
+  return { dmSleutel, connectieTussen, isRtf, codeExists, codenaamVan, soortVan, isKindHandle, isBeschermdHandle, verbActief, isGeblokkeerd, blokkeer, deblokkeer, mijnBlokkades, meldMisbruik, sociaalRate, kindContacten, kindVerwijder, statusVan, socialZoek, socialVerbind, ouderVerbind, socialAntwoord, socialIntrek, socialConnecties, socialDm, socialDmSend, zijnVrienden, socialTeKeuren, socialGoedkeur, geldigeFoto, opschonenSnaps, snapSturen, snapsVoor, snapOpenen, verhaalPlaatsen, verhalenVoor, verhaalBekijken, dagOpdracht,
     pinVan, pinKaart, pinVernieuw, pinUit, handleVanPin, pinHuidig, pinNormaliseer, pinToonbaar,
     pinZoek, pinVerbind, pinNaarHandle, pinKijk, pinDeurReset, MIS_PER_MINUUT,
     liveMaak, liveKijk, liveVerbind, liveTrekIn, liveSluit, liveOpen };

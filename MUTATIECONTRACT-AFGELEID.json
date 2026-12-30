@@ -23936,22 +23936,6 @@
    },
    "watErMoetKomen": "de proef kwam hier niet bij: \"Een RTG PIN heeft acht of tien tekens, bijvoorbeeld 7K2M9-XPQH3.\". Bouw die toestand in scripts/lib/idemwereld.js voordat deze route iets over zijn duplicaatgedrag kan zeggen."
   },
-  "POST /api/member/prijsgarantie/meld": {
-   "mutatieId": "member.prijsgarantie.meld",
-   "herkomst": "afgeleid",
-   "semantiek": {
-    "klasse": "onbekend"
-   },
-   "toegang": {
-    "klasse": "AUTHENTICATED"
-   },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "afgetekend": {
-    "door": "scripts/mutatiecontract.js --afleiden, op grond van de gemeten hindernis; geen mens heeft deze route gelezen",
-    "op": "2026-12-27"
-   },
-   "watErMoetKomen": "de proef kwam hier niet bij: \"Bij welke zaak was dit?\". Bouw die toestand in scripts/lib/idemwereld.js voordat deze route iets over zijn duplicaatgedrag kan zeggen."
-  },
   "POST /api/member/pulse/bewaar": {
    "mutatieId": "member.pulse.bewaar",
    "herkomst": "afgeleid",
@@ -27617,22 +27601,6 @@
    },
    "watErMoetKomen": "de proef kwam hier niet bij: \"Concept niet gevonden.\". Bouw die toestand in scripts/lib/idemwereld.js voordat deze route iets over zijn duplicaatgedrag kan zeggen."
   },
-  "POST /api/office/asset/terugkoop": {
-   "mutatieId": "office.asset.terugkoop",
-   "herkomst": "afgeleid",
-   "semantiek": {
-    "klasse": "onbekend"
-   },
-   "toegang": {
-    "klasse": "AUTHENTICATED"
-   },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "afgetekend": {
-    "door": "scripts/mutatiecontract.js --afleiden, op grond van de gemeten hindernis; geen mens heeft deze route gelezen",
-    "op": "2026-12-27"
-   },
-   "watErMoetKomen": "de proef kwam hier niet bij: \"Terugkoopverzoek niet gevonden (of al uitbetaald).\". Bouw die toestand in scripts/lib/idemwereld.js voordat deze route iets over zijn duplicaatgedrag kan zeggen."
-  },
   "POST /api/office/asset/waarde": {
    "mutatieId": "office.asset.waarde",
    "herkomst": "afgeleid",
@@ -30016,38 +29984,6 @@
     "op": "2026-12-27"
    },
    "watErMoetKomen": "de proef kwam hier niet bij: \"Kanaal niet gevonden.\". Bouw die toestand in scripts/lib/idemwereld.js voordat deze route iets over zijn duplicaatgedrag kan zeggen."
-  },
-  "POST /api/office/prijsgarantie/afwijzen": {
-   "mutatieId": "office.prijsgarantie.afwijzen",
-   "herkomst": "afgeleid",
-   "semantiek": {
-    "klasse": "onbekend"
-   },
-   "toegang": {
-    "klasse": "AUTHENTICATED"
-   },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "afgetekend": {
-    "door": "scripts/mutatiecontract.js --afleiden, op grond van de gemeten hindernis; geen mens heeft deze route gelezen",
-    "op": "2026-12-27"
-   },
-   "watErMoetKomen": "de proef kwam hier niet bij: \"Deze melding bestaat niet.\". Bouw die toestand in scripts/lib/idemwereld.js voordat deze route iets over zijn duplicaatgedrag kan zeggen."
-  },
-  "POST /api/office/prijsgarantie/rechtzetten": {
-   "mutatieId": "office.prijsgarantie.rechtzetten",
-   "herkomst": "afgeleid",
-   "semantiek": {
-    "klasse": "onbekend"
-   },
-   "toegang": {
-    "klasse": "AUTHENTICATED"
-   },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "afgetekend": {
-    "door": "scripts/mutatiecontract.js --afleiden, op grond van de gemeten hindernis; geen mens heeft deze route gelezen",
-    "op": "2026-12-27"
-   },
-   "watErMoetKomen": "de proef kwam hier niet bij: \"Deze melding bestaat niet.\". Bouw die toestand in scripts/lib/idemwereld.js voordat deze route iets over zijn duplicaatgedrag kan zeggen."
   },
   "POST /api/office/rampbeeld/schaal": {
    "mutatieId": "office.rampbeeld.schaal",
@@ -49619,38 +49555,6 @@
     "op": "2026-12-27"
    },
    "watErMoetKomen": "de proef kwam hier niet bij: \"Vul een dienst en geldige prijs in.\". Bouw die toestand in scripts/lib/idemwereld.js voordat deze route iets over zijn duplicaatgedrag kan zeggen."
-  },
-  "POST /api/supplier/prijsgarantie/betwist": {
-   "mutatieId": "supplier.prijsgarantie.betwist",
-   "herkomst": "afgeleid",
-   "semantiek": {
-    "klasse": "onbekend"
-   },
-   "toegang": {
-    "klasse": "AUTHENTICATED"
-   },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "afgetekend": {
-    "door": "scripts/mutatiecontract.js --afleiden, op grond van de gemeten hindernis; geen mens heeft deze route gelezen",
-    "op": "2026-12-27"
-   },
-   "watErMoetKomen": "de proef kwam hier niet bij: \"Deze melding hoort niet bij uw zaak.\". Bouw die toestand in scripts/lib/idemwereld.js voordat deze route iets over zijn duplicaatgedrag kan zeggen."
-  },
-  "POST /api/supplier/prijsgarantie/erken": {
-   "mutatieId": "supplier.prijsgarantie.erken",
-   "herkomst": "afgeleid",
-   "semantiek": {
-    "klasse": "onbekend"
-   },
-   "toegang": {
-    "klasse": "AUTHENTICATED"
-   },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "afgetekend": {
-    "door": "scripts/mutatiecontract.js --afleiden, op grond van de gemeten hindernis; geen mens heeft deze route gelezen",
-    "op": "2026-12-27"
-   },
-   "watErMoetKomen": "de proef kwam hier niet bij: \"Deze melding hoort niet bij uw zaak.\". Bouw die toestand in scripts/lib/idemwereld.js voordat deze route iets over zijn duplicaatgedrag kan zeggen."
   },
   "POST /api/supplier/puls/plan/klaar": {
    "mutatieId": "supplier.puls.plan.klaar",

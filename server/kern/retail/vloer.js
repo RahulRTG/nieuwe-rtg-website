@@ -58,7 +58,7 @@ module.exports = (ctx) => {
          `bon` erbij: ketst de betaling af, dan was dit geen aankoop (./annulering.js). */
       for (const r of berekend.regels) rec.historie.push({ sku: r.vsku, naam: r.naam, bedrag: r.totaal, at: nu(), bon: sale.id });
       rec.historie = rec.historie.slice(-200);
-      for (const it of items) { const ap = (db.data.retailApart || []).find(x => x.key === body.klantKey && x.vsku === it.vsku && x.status === 'apart'); if (ap) Object.assign(ap, { status: 'opgehaald', bon: sale.id }); }
+      for (const it of items) { const ap = (db.data.retailApart || []).find(x => x.key === body.klantKey && x.vsku === it.vsku && x.status === 'apart' && !x.bezorgRef); if (ap) Object.assign(ap, { status: 'opgehaald', bon: sale.id }); }
     }
     save();
     sseToSupplier(s.code, 'sync', { scope: 'retail' });

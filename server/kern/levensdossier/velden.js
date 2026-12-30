@@ -83,6 +83,7 @@ const VELDEN = {
 
   /* ---- kern/rechterhand: de persoonlijke staf ------------------------------- */
   reizen:         { eigenaar: 'rechterhand', soort: 'lijst', wat: 'reisdossiers en draaiboeken' },
+  reisConceptOntvangsten: { eigenaar: 'rechterhand', soort: 'kaart', wat: 'overdracht van een Rahul-concept; bewaart alleen bron-id, versie en reis-id, ook na reisverwijdering' },
   cellier:        { eigenaar: 'rechterhand', soort: 'lijst', wat: 'de wijnkelder' },
   tables:         { eigenaar: 'rechterhand', soort: 'lijst', wat: 'vaste tafels en restaurantvoorkeuren' },
   entourage:      { eigenaar: 'rechterhand', soort: 'lijst', wat: 'wie er om het lid heen staat' },

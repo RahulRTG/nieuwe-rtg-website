@@ -20,7 +20,7 @@
         '<button class="go s-mvq09e" data-vid="'+escT(c.key)+'" data-cn="'+escT(nm)+'">'+RTGGlyf.svgHTML('videobellen')+'</button></div>'); }
       ).join('') + '<button class="go s-1nggdyi" data-goto="salon">+ Iemand toevoegen</button>';
     }
-    el.innerHTML = html;
+    el.innerHTML = html + blokRegels(); bindBlok(el);
     el.querySelectorAll('[data-dm]').forEach(b => b.addEventListener('click', () => openDm(b.dataset.dm, b.dataset.cn)));
     el.querySelectorAll('[data-snap]').forEach(b => b.addEventListener('click', () => snapKies(b.dataset.snap)));
     el.querySelectorAll('[data-bel]').forEach(b => b.addEventListener('click', () => snelBel(b.dataset.bel, b.dataset.cn, false)));

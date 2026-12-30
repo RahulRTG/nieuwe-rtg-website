@@ -45,6 +45,10 @@ module.exports = function maakGoedkeuring({ crypto, ttlMs, log }) {
   function maak(req, pad, body, wereld) {
     const eigenaar = identiteit(req);
     if (!eigenaar) return { status: 401, error: 'Geen geldige sessie voor menselijke goedkeuring.' };
+    let vast;
+    try { vast = kopie(body); }
+    catch (e) { return { status: 400, error: 'De voorgestelde actie bevat geen geldige JSON-body.' }; }
+    // Een afgewezen invoer mag geen geldig, nog open voorstel verdringen.
     ruim();
     // de oudste eerst, op tijd en niet op volgorde in de kaart: een teruggezette rij komt daar achteraan
     const bestaand = [...open.entries()].filter(([, v]) => v.eigenaar === eigenaar).sort((a, b) => a[1].gemaakt - b[1].gemaakt);
@@ -52,9 +56,6 @@ module.exports = function maakGoedkeuring({ crypto, ttlMs, log }) {
       const [oud] = bestaand.shift();
       houdRij(open, oud); open.delete(oud);
     }
-    let vast;
-    try { vast = kopie(body); }
-    catch (e) { return { status: 400, error: 'De voorgestelde actie bevat geen geldige JSON-body.' }; }
     const id = crypto.randomBytes(32).toString('base64url');
     const nu = klokNu();
     const rij = { id, eigenaar, wereld, pad, body: vast.body, gemaakt: nu, verloopt: nu + ttl };
@@ -63,7 +64,8 @@ module.exports = function maakGoedkeuring({ crypto, ttlMs, log }) {
     return {
       id,
       pad,
-      body: vast.body,
+      // De weergave deelt geen veranderbare gegevens met de vastgelegde actie.
+      body: JSON.parse(vast.tekst),
       verlooptAt: new Date(rij.verloopt).toISOString(),
       samenvatting: (pad + ' ' + vast.tekst).slice(0, 800)
     };
@@ -73,10 +75,11 @@ module.exports = function maakGoedkeuring({ crypto, ttlMs, log }) {
     ruim();
     const sleutel = String(id || '');
     const rij = open.get(sleutel);
-    if (!rij) return { status: 404, error: 'Dit voorstel bestaat niet meer of is verlopen.' };
     const eigenaar = identiteit(req);
-    if (!eigenaar || eigenaar !== rij.eigenaar || wereld !== rij.wereld)
-      return { status: 403, error: 'Dit voorstel hoort niet bij deze sessie en rol.' };
+    // Onbekend, verlopen en buiten de eigen context geven hetzelfde antwoord:
+    // een geweigerde bevestiging onthult niet dat andermans voorstel bestaat.
+    if (!rij || !eigenaar || eigenaar !== rij.eigenaar || wereld !== rij.wereld)
+      return { status: 404, error: 'Dit voorstel is niet beschikbaar voor deze sessie en rol, of is verlopen.' };
     // Eerst verbruiken, daarna pas uitvoeren: ook een mislukte downstream-call
     // kan niet met hetzelfde akkoord opnieuw worden afgevuurd.
     open.delete(sleutel);
@@ -129,7 +132,8 @@ module.exports = function maakGoedkeuring({ crypto, ttlMs, log }) {
     ruim();
     const eigenaar = identiteit(req);
     if (!eigenaar) return [];
-    return [...open.values()].filter((v) => v.eigenaar === eigenaar && v.wereld === wereld);
+    return [...open.values()].filter((v) => v.eigenaar === eigenaar && v.wereld === wereld)
+      .map((v) => ({ ...v, body: kopie(v.body).body }));
   }
 
   function trekEnige(req, wereld) {

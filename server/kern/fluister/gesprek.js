@@ -10,7 +10,7 @@ module.exports = (ctx) => {
   const { db, save, schoon, anthropic, notify, reserveerTafel, annuleerReservering,
     assetGebruik, zorgVoor, pay, acties, nu, wieBen, lijsten, van, kijk,
     fluisterOnthoud, fluisterVergeet, teSnel, fluisterSeintjes, standVan, topFocus, eur, datumInZin,
-    rahulExtra, voerReisUit, voerKledingUit, voerUit, sparHouding, sparParkeer } = ctx;
+    rahulExtra, voerReisUit, voerKledingUit, voerUit, sparHouding, sparParkeer, zaakAntwoord } = ctx;
   // sparren: waaraan Rahul herkent dat je wil meedenken over een idee
   const SPAR = /\b(spar(ren)?|brainstorm|denk (even )?met me mee|wat vind je van (mijn |het )?idee|help me (na)?denken)\b/i;
   const intent = require('./intent')(ctx);
@@ -63,6 +63,11 @@ module.exports = (ctx) => {
         return Object.assign(klaar(handmatig.antwoord), handmatig);
       }
     }
+    /* Hoe staat mijn onderneming ervoor: uit de boeken, nooit uit een model. Alleen voor
+       het lid zelf (kern/onderneming/antwoord.js). */
+    const zaak = sess && !sparModus && zaakAntwoord ? zaakAntwoord(key, q) : null;
+    // bedrijfscijfers blijven buiten het geheugen, het model en de chat
+    if (zaak) return { ok: true, antwoord: zaak, pakte: true, geleerd: true };
     /* De reislaag (kern/fluister/reis.js): een hele reis op een vraag,
        kleding en voorspellen voor leden, en de servicedag voor zaak en
        personeel (zonder sessie). "ja"/"nee" matcht hier bewust niet, dus

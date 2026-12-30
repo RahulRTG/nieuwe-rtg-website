@@ -6,7 +6,7 @@
    momenten met twee eigen grendels, en alleen het tweede raakt geld.
 
    Wat hier gebeurt: de grendels (al betaald, geannuleerd, verlopen), de fooi,
-   het puntentegoed, het ledenvoordeel, de punten, de FACTUUR (zie ./factuur.js)
+   het puntentegoed, de punten, de FACTUUR (zie ./factuur.js)
    en pas daarna het bericht aan de zaak -- betaald is definitief.
 
    Krijgt dezelfde gedeelde context als ./bestellen.js. */

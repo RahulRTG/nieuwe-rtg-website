@@ -16,6 +16,7 @@ const salonviraal = require('../salonviraal');
 const vorm = require('./vorm');
 
 module.exports = ({ db, findSupplier, zijnVrienden }) => {
+  const blokkade = require('../sociaal/blokkade')({ db });
   function salonRelaties(sess) {
     const key = sess && sess.key;
     const volgtLid = ((((db.data || {}).salon || {}).volgtLid || {})[key]) || [];
@@ -36,6 +37,8 @@ module.exports = ({ db, findSupplier, zijnVrienden }) => {
     if (!post) return false;
     const key = sess && sess.key;
     if (key && post.authorKey === key) return true;
+    // een blokkade gaat voor alles: vrienden, volgers en "iedereen" (kern/sociaal/blokkade.js)
+    if (blokkade.tussen(key, post.authorKey)) return false;
 
     const r = salonRelaties(sess || {});
     const publiek = vorm.publiek(post.publiek);

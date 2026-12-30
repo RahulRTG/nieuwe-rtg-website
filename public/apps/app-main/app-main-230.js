@@ -1,51 +1,66 @@
-  /* ---------- de ledenprijsgarantie: het lid meldt vanaf zijn eigen bon ----------
-     De voorwaarden beloven "meld het via de app". De betaalde prijs komt van de
-     bestelling; het lid vult alleen in wat hij bij de zaak zelf zag. Zaak en
-     RTG oordelen, er wordt niets vanzelf toegekend.
-     Server: routes/member/prijsgarantie.js. */
-  const prijsKnop = o => o.paid && !o.refunded && user && user.tier !== 'guest' && o.items.some(i => i.id && i.price > 0)
-    ? '<button class="mo-code js-oprijs">' + T('pg.knop','Lagere prijs gezien') + '</button>' : '';
-  function prijsUI(el, o){
-    const acts = el.querySelector('.acts'), id = 'pg-' + o.ref;
-    // na het ledenvoordeel op de bon; de server rekent hetzelfde (vanDeBon)
-    const som = o.items.reduce((n, i) => n + i.price * i.qty, 0), betaald = i => i.price * Math.max(0, 1 - (o.regieKorting || 0) / som);
-    acts.innerHTML = '<form class="s-186m9vs">' +
-      '<div class="s-oqfvs0">' + T('pg.uitleg','Was dit bij de zaak zelf goedkoper? Dan zetten wij het verschil recht zodra de zaak of RTG u gelijk geeft.') + '</div>' +
-      '<div class="h-mt50"><label class="sub2" for="' + id + '-r">' + T('pg.wat','Waar gaat het om?') + '</label>' +
-      '<select class="st-in s-186m9vs" id="' + id + '-r">' + o.items.filter(i => i.id && i.price > 0).map(i => '<option value="' + escT(i.id) + '">' + escT(i.name) + '</option>').join('') + '</select>' +
-      '<div class="sub2" id="' + id + '-u" aria-live="polite"></div></div>' +
-      '<div class="h-mt50"><label class="sub2" for="' + id + '-p">' + T('pg.prijs','De prijs die u zag (per stuk, in euro)') + '</label>' +
-      '<input class="st-in s-186m9vs" id="' + id + '-p" inputmode="decimal" autocomplete="off" required></div>' +
-      '<div class="h-mt50"><label class="sub2" for="' + id + '-b">' + T('pg.waar','Waar en wanneer zag u die prijs?') + '</label>' +
-      '<input class="st-in s-186m9vs" id="' + id + '-b" maxlength="500" required></div>' +
-      '<div class="acts h-mt50"><button class="mo-pay" type="submit">' + T('pg.stuur','Stuur melding') + '</button>' +
-      '<button class="mo-code js-pgdicht" type="button">' + T('pg.dicht','Sluit') + '</button></div></form>';
-    const f = acts.querySelector('form'), v = s => document.getElementById(id + s);
-    const toonBetaald = () => { const i = o.items.find(x => x.id === v('-r').value);
-      v('-u').textContent = T('pg.betaald','U betaalde') + ' ' + eur(betaald(i)) + (i.qty > 1 ? ' ' + T('pg.perstuk','per stuk') : ''); };
-    v('-r').addEventListener('change', toonBetaald); toonBetaald(); v('-r').focus();
-    acts.querySelector('.js-pgdicht').addEventListener('click', () => renderTerPlaatse());
-    f.addEventListener('submit', async e => {
+  /* ---------- ledenprijsgarantie: melden dat de zaak het zelf goedkoper aanbiedt ----------
+     De voorwaarden beloven deze knop. Wat u betaalde leest de server van de bon;
+     hier vult u alleen in wat u bij de zaak zelf zag. */
+  let prijsMeldingen = [];
+  const PM_STAND = () => ({
+    GEMELD: T('pg.st.gemeld','De zaak kijkt ernaar'),
+    BETWIST: T('pg.st.betwist','De zaak is het er niet mee eens; RTG beoordeelt het'),
+    ERKEND: T('pg.st.erkend','U krijgt gelijk; het verschil wordt rechtgezet'),
+    GOEDGEKEURD: T('pg.st.goed','Goedgekeurd; het bedrag staat op uw saldo zodra de zaak het heeft betaald'),
+    VERVALLEN: T('pg.st.vervallen','Vervallen: uw bestelling is teruggestort'),
+    RECHTGEZET: T('pg.st.recht','Rechtgezet op uw RTG Pay-saldo'),
+    AFGEWEZEN: T('pg.st.af','Afgewezen')
+  });
+  const pmBedrag = n => new Intl.NumberFormat(document.documentElement.lang || undefined, { style:'currency', currency:'EUR' }).format(n);
+  /* Op elke betaalde bon; hetzelfde product twee keer melden weigert de server. */
+  function prijsKnop(b){
+    return b.paid && !b.refunded && b.status !== 'geannuleerd'
+      ? '<button class="mo-code js-pgmeld" data-pgref="' + escT(b.ref) + '">' + T('pg.knop','Goedkoper gezien?') + '</button>' : '';
+  }
+  function koppelPrijsKnoppen(wrap, bonnen){
+    wrap.querySelectorAll('.js-pgmeld').forEach(k => k.addEventListener('click', () =>
+      prijsForm(k.closest('.myorder'), bonnen.find(b => b.ref === k.dataset.pgref))));
+  }
+  function prijsForm(el, b){
+    const items = b.items || [];
+    const acts = el.querySelector('.acts');
+    acts.innerHTML = '<form class="grow-min js-pgform">' +
+      '<p class="sub2">' + T('pg.uitleg','Zag u bij de zaak zelf een lagere prijs voor hetzelfde? Meld het, dan kijkt de zaak ernaar.') + '</p>' +
+      (items.length > 1 ? '<div class="bz-veld"><label for="pgWat">' + T('pg.wat','Welk product') + '</label><div class="live-dest-row"><select id="pgWat" name="itemId">' +
+        items.map(i => '<option value="' + escT(i.id) + '">' + escT(i.name) + ' · ' + pmBedrag(i.price) + '</option>').join('') + '</select></div></div>' : '') +
+      '<div class="bz-veld"><label for="pgPrijs">' + T('pg.prijs','Prijs die u zag, per stuk (€)') + '</label><input id="pgPrijs" name="gezien" inputmode="decimal" autocomplete="off" required></div>' +
+      '<div class="bz-veld"><label for="pgWaar">' + T('pg.waar','Waar en wanneer zag u die prijs?') + '</label><input id="pgWaar" name="bewijs" maxlength="300" autocomplete="off" required></div>' +
+      '<div class="acts"><button class="mo-pay" type="submit">' + T('pg.stuur','Meld deze prijs') + '</button>' +
+      '<button class="mo-code js-pgniet" type="button">' + T('pg.niet','Niet nu') + '</button></div></form>';
+    const f = acts.querySelector('.js-pgform');
+    acts.querySelector('.js-pgniet').addEventListener('click', () => renderTerPlaatse());
+    f.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const knop = f.querySelector('[type=submit]'); knop.disabled = true;
+      const stuur = f.querySelector('[type=submit]');
+      stuur.disabled = true;
       try {
-        const d = await API.call('/api/member/prijsgarantie/meld', { ref: o.ref, regel: v('-r').value, gezien: v('-p').value.trim().replace(',', '.'), bewijs: v('-b').value });
-        toast(d.al ? T('pg.al','Hierover loopt al een melding.') : T('pg.klaar','Uw melding staat bij de zaak.'));
+        await API.call('/member/prijsgarantie/meld', { ref: b.ref,
+          itemId: f.itemId ? f.itemId.value : (items[0] && items[0].id),
+          gezien: Number(f.gezien.value.trim().replace(',', '.')), bewijs: f.bewijs.value.trim() });
+        toast(T('pg.dank','Gemeld. U hoort het zodra de zaak heeft gereageerd.'));
         renderTerPlaatse();
-      } catch(x){ knop.disabled = false; toast(x.message); }
+      } catch(err){ stuur.disabled = false; toast(err.message); }
     });
+    f.gezien.focus();
   }
-  async function laadPrijsmeldingen(){
-    const el = $('#prijsMeldingen'); if (!el || !API.live || !user) return;
-    let rij = [];
-    try { rij = (await API.call('/api/member/prijsgarantie', {})).meldingen || []; }
-    catch(e){ if (user.tier !== 'guest') el.innerHTML = '<div class="sub2">' + T('pg.fout','Uw prijsmeldingen zijn nu niet te laden.') + '</div>'; return; }
-    const stand = m => ({ GEMELD: T('pg.s.gemeld','wacht op de zaak'), ERKEND: T('pg.s.erkend','u krijgt gelijk, RTG zet het recht'),
-      BETWIST: T('pg.s.betwist','de zaak is het er niet mee eens, RTG beslist'), AFGEWEZEN: T('pg.s.af','afgewezen'),
-      RECHTGEZET: m.uitbetaald ? T('pg.s.betaald','staat op uw RTG-tegoed') : T('pg.s.recht','goedgekeurd, wordt overgemaakt') }[m.status] || m.status);
-    el.innerHTML = !rij.length ? '' : '<div class="sec-label">' + T('pg.mijn','Mijn prijsmeldingen') + '</div>' + rij.slice(0, 10).map(m =>
-      '<div class="myorder" data-pgid="' + escT(m.id) + '"><div class="r1"><div><div class="nm">' + escT(m.zaak) + '</div>' +
-      '<div class="sub2">' + escT(m.omschrijving) + ' \u00B7 ' + timeAgo(m.at) + '</div></div><div class="amt">' + eur(m.verschil) + '</div></div>' +
-      '<div class="sub2">' + stand(m) + (m.reden && ['BETWIST','AFGEWEZEN'].includes(m.status) ? ': ' + escT(m.reden) : '') + '</div></div>').join('');
+  async function renderPrijsMeldingen(){
+    const wrap = $('#prijsMeldingen'); if (!wrap) return;
+    try { prijsMeldingen = (await API.call('/member/prijsgarantie')).meldingen || []; } catch(e){ prijsMeldingen = []; }
+    /* Is alles op een bon al gemeld, dan is de knop een dode knop. */
+    document.querySelectorAll('#myOrders .js-pgmeld, #afsprakenList .js-pgmeld').forEach(k => {
+      const o = myOrders.find(x => x.ref === k.dataset.pgref);
+      if (prijsMeldingen.filter(m => m.ref === k.dataset.pgref).length >= ((o && o.items || [1]).length)) k.remove();
+    });
+    const stand = PM_STAND();
+    wrap.innerHTML = prijsMeldingen.length ? '<div class="sec-label">' + T('pg.mijn','Mijn prijsmeldingen') + '</div>' +
+      prijsMeldingen.map(m => '<div class="myorder" data-pm="' + escT(m.id) + '"><div class="r1"><div><div class="nm">' + escT(m.zaak) + '</div>' +
+        '<div class="sub2">' + escT(m.omschrijving) + (m.aantal > 1 ? ' · ' + m.aantal + '×' : '') + ' · ' + timeAgo(m.at) + '</div></div>' +
+        '<div class="amt">' + pmBedrag(m.verschil) + '</div></div>' +
+        '<div class="sub2">' + (stand[m.status === 'RECHTGEZET' && !m.verrekend ? 'GOEDGEKEURD' : m.status] || escT(m.status)) +
+        (m.reden ? ': ' + escT(m.reden) : '') + '</div></div>').join('') : '';
   }
-

@@ -62,7 +62,7 @@
   let HANDELINGEN = [];
   fetch('/shared/handelingindex.json', { credentials: 'same-origin' })
     .then(r => (r.ok ? r.json() : { items: [] }))
-    .then(j => { HANDELINGEN = (j && j.items) || []; })
+    .then(j => { HANDELINGEN = ((j && j.items) || []).filter(h => !h.voor); })
     .catch(() => { HANDELINGEN = []; });
 
   function zoekSectie(tekst) {
@@ -142,7 +142,8 @@
           const ic = document.createElement('span'); ic.textContent = '>';
           zoekRij(ic, h.label, 'in ' + h.app, () => {
             sluitScrims();
-            if (window.RTGCommand && RTGCommand.actief()) RTGCommand.open(h.url, h.app);
+            if (window.RTGRahulBrengen) RTGRahulBrengen.handeling(window, h);
+            else if (window.RTGCommand && RTGCommand.actief()) RTGCommand.open(h.url, h.app);
             else location.href = h.url;
           });
         }

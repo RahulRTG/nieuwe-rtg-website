@@ -71,7 +71,7 @@ const SCHERMEN = [
   { pad: '/apps/cercle.html', weg: SUITE },
   { pad: '/apps/meet.html', weg: SUITE },
   { pad: '/apps/entourage.html', weg: SUITE },
-  { pad: '/apps/attenties.html', weg: SUITE },
+  // Aandacht gebruikt DS: echte iframe- en schermtegenproef in widget-aandacht-hervatten.e2e.js en aandacht-ds.e2e.js.
   { pad: '/apps/sociaal-prive.html', weg: SUITE },
   { pad: '/apps/rendezvous.html', weg: SUITE, blijft: ['#tabs.dating-tabs'] },
   /* luchthaven, ovcontrol, ovdienst en ovroutes stonden hier met

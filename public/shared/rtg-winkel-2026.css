@@ -54,7 +54,7 @@ body.rtg-shop-flow{
 .shop-nav a:nth-child(1)::before{content:'⌂'}.shop-nav a:nth-child(2)::before{content:'♡'}.shop-nav a:nth-child(4)::before{content:'□'}.shop-nav a:nth-child(5)::before{content:'☰'}
 .shop-nav a[aria-current="page"]{color:var(--shop-gold)}
 .shop-nav .shop-bag{align-self:center;justify-self:center;width:56px;height:56px;min-height:56px;border:1px solid #a63150;border-radius:50%;background:linear-gradient(145deg,#9a2545,#58101f);color:#fff;font-size:1.35rem}.shop-nav .shop-bag::before{content:'+';color:#fff;font-size:1.7rem;line-height:1}.shop-nav .shop-bag span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.rtg-shop-flow .rahulfab{bottom:6.3rem}
+
 @keyframes shop-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(max-width:620px){.rtg-shop-flow>header{padding-left:1rem;padding-right:1rem}.shop-brand>small{letter-spacing:.12em}.shop-hero{min-height:465px}.shop-hero h1,.shop-intro h1{font-size:clamp(2.35rem,11vw,3.3rem)}.rtg-shop-flow .vind{padding:.8rem}.rtg-shop-flow .vind .zoekrij .knop{flex:1 1 100%;width:100%}.shop-nav{left:10px;right:10px}.shop-nav a{font-size:.6rem}.shop-panel .regel{display:grid;grid-template-columns:1fr}.shop-panel .regel .op{margin-left:0}.shop-order{grid-template-columns:1fr auto;gap:.35rem .75rem}.shop-order-kind{grid-column:1/-1}.shop-order-state{grid-column:1;text-align:left}.shop-order-open{grid-column:2;grid-row:2/4}}
 @media(prefers-reduced-motion:reduce){.shop-panel{animation:none}}

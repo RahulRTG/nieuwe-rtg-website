@@ -16,11 +16,11 @@
     performance: { peekBudgetKb: 22, panelBudgetKb: 75 }
   }, function (ctx) {
     var root, state = 'panel', active = false, loading = false, loaded = false;
-    var items = [], selectedId = '', error = null;
+    var items = [], selectedId = '', error = null, missingSources = [];
     var binding = { phase: 'idle' };
     var stop = typeof AbortController === 'function' ? new AbortController() : null;
     function selected() {
-      return items.find(function (x) { return x.id === selectedId; }) || items[0] || null;
+      return items.find(function (x) { return x.id === selectedId; }) || (!selectedId && items[0]) || null;
     }
     function payload() {
       var item = selected(); return { id: item && item.source && item.source.id || '', kind: item && item.kind || '' };
@@ -36,7 +36,8 @@
       var source = view && view.source || {}, pair = source.domain + '/' + source.type;
       return !!(view && view.schemaVersion === 1 && view.readOnly === true && view.ownsSourceData === false &&
         view.id === source.domain + ':' + source.type + ':' + source.id && source.id && source.version &&
-        (pair === 'bureau/concierge-case' || pair === 'service/service-case') && view.phase);
+        ((pair === 'bureau/concierge-case' && (view.kind === 'bureau' || view.kind === 'concierge')) ||
+         (pair === 'service/service-case' && view.kind === 'service')) && view.phase);
     }
     function order(list) {
       return list.filter(valid).sort(function (a, b) {
@@ -48,33 +49,44 @@
     function draw() {
       if (!root) return;
       w.RTGCoordinationView(root, { items: items, selectedId: selectedId, state: state,
-        loading: loading, error: error, binding: binding });
+        loading: loading, error: error, binding: binding, missingSources: missingSources.slice() });
       edge.sync(active, state);
     }
     function serviceViews() {
       return ctx.request('/api/service/mijn', {}, { signal: stop && stop.signal }).then(function (j) {
-        var open = (j.zaken || []).filter(function (x) { return x.stand !== 'opgelost' && x.stand !== 'gesloten'; }).slice(0, 6);
+        if (!j || j.error || j.ok === false || !Array.isArray(j.zaken)) throw new Error('invalid-coordination-source');
+        var open = j.zaken.filter(function (x) { return x.stand !== 'opgelost' && x.stand !== 'gesloten'; }).slice(0, 6);
+        var partial = false;
         return Promise.all(open.map(function (x) {
           return ctx.request('/api/service/zaak', { id: x.id }, { signal: stop && stop.signal })
-            .then(function (dossier) { return dossier && dossier.zaak && dossier.zaak.regiebeeld || null; })
-            .catch(function () { return null; });
-        }));
-      }).catch(function () { return []; });
+            .then(function (dossier) { var view = dossier && dossier.zaak && dossier.zaak.regiebeeld;
+              if (!dossier || dossier.error || dossier.ok === false || !valid(view) ||
+                  view.source.domain !== 'service' || view.source.id !== x.id) { partial = true; return null; }
+              return view; })
+            .catch(function () { partial = true; return null; });
+        })).then(function (views) { return { items: views, missing: partial ? ['Service'] : [] }; });
+      }).catch(function () { return { items: [], missing: ['Service'] }; });
     }
     function bureauViews() {
       return ctx.request('/api/member/bureau/zaken', {}, { signal: stop && stop.signal })
-        .then(function (j) { return Array.isArray(j.regiebeelden) ? j.regiebeelden : []; })
-        .catch(function () { return []; });
+        .then(function (j) {
+          if (!j || j.error || j.ok === false || !Array.isArray(j.regiebeelden)) throw new Error('invalid-coordination-source');
+          var views = j.regiebeelden.filter(function (view) { return valid(view) && view.source.domain === 'bureau'; });
+          return { items: views, missing: views.length === j.regiebeelden.length ? [] : ['Privékantoor'] };
+        }).catch(function () { return { items: [], missing: ['Privékantoor'] }; });
     }
     function load(force) {
       if (loading || (loaded && !force)) return Promise.resolve(items);
       loading = true; error = null; binding = { phase: 'idle' }; draw(); ctx.setStatus('laden', 'busy');
       return Promise.all([serviceViews(), bureauViews()]).then(function (lists) {
         if (!root) return [];
-        items = order(lists[0].concat(lists[1])); loaded = true;
-        if (!items.some(function (x) { return x.id === selectedId; }) && items.length)
+        items = order(lists[0].items.concat(lists[1].items));
+        missingSources = lists[0].missing.concat(lists[1].missing); loaded = true;
+        if (missingSources.length === 2 && !items.length) error = new Error('coordination-unavailable');
+        if (!selectedId && items.length)
           selectedId = items[0].id;
-        ctx.setStatus(items.length ? items.length + ' actief' : 'Alles rustig', items.length ? 'ok' : 'quiet');
+        ctx.setStatus(missingSources.length ? (error ? 'Niet beschikbaar' : 'Onvolledig overzicht') :
+          items.length ? items.length + ' actief' : 'Alles rustig', missingSources.length ? 'warning' : items.length ? 'ok' : 'quiet');
         ctx.events.publish('coordination.loaded', { count: items.length,
           attention: items.filter(function (x) { return x.attention && (x.attention.decisionRequired || x.attention.recovery); }).length });
         return items;
@@ -84,10 +96,10 @@
       }).finally(function () { loading = false; draw(); });
     }
     function openSource(p) {
-      var item = items.find(function (x) { return x.source && x.source.id === p.id; }) || selected();
-      if (!item) return false;
-      if (item.kind === 'bureau' || item.kind === 'concierge') return ctx.open('/apps/lifestyle.html#zaken', 'Uw zaken');
-      if (w.RTGGids && typeof w.RTGGids.open === 'function') { w.RTGGids.open(); return true; }
+      var item = items.find(function (x) { return x.source && x.source.id === p.id && x.kind === p.kind; });
+      if (!item || item !== selected()) return false;
+      if (item.kind === 'bureau' || item.kind === 'concierge') return ctx.open('/apps/lifestyle.html?zaak=' + encodeURIComponent(item.source.id) + '#zaken', item.title || 'Uw zaak');
+      if (w.RTGGids && typeof w.RTGGids.open === 'function') { w.RTGGids.open({ zaak: item.source.id }); return true; }
       return ctx.open('/apps/app.html', 'RTG');
     }
     return {

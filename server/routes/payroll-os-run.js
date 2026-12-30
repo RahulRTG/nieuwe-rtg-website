@@ -56,6 +56,18 @@ module.exports = (kern) => {
     if (!/^\d{4}-\d{2}$/.test(periode)) return res.status(400).json({ error: 'Kies een periode als 2026-07.' });
 
     const personeel = accounts.listStaff(s.code).map(m => ({ id: m.id, naam: m.name }));
+    /* WIE UIT DIENST IS, HEEFT NOG RECHT OP ZIJN LAATSTE STROOK. listStaff geeft
+       alleen wie nu actief is; iemand die halverwege de maand wegging en van de
+       lijst is gehaald, viel zo uit de run van zijn laatste maand. Daarom ook
+       iedereen met een contract bij deze zaak; samenstellen kijkt per periode
+       of er dagen in dienst waren en slaat de rest over. */
+    const bekend = new Set(personeel.map(p => String(p.id)));
+    for (const sid of payrollOS.contracten.staffIdsVan(s.code)) {
+      if (bekend.has(String(sid))) continue;
+      const m = typeof accounts.getStaffByIdAny === 'function' ? accounts.getStaffByIdAny(Number(sid)) : null;
+      if (m && String(m.supplier_code || s.code).toUpperCase() !== String(s.code).toUpperCase()) continue;
+      personeel.push({ id: m ? m.id : Number(sid), naam: (m && m.name) || ('Oud-medewerker ' + sid), uitDienst: true });
+    }
     const opzet = payrollOS.samenstellen.stel({ code: s.code, periode, personeel,
       toeslagen: b.toeslagen, leeftijdsgroep: b.leeftijdsgroep });
 

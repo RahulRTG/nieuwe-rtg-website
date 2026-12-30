@@ -91,7 +91,7 @@ const CONTRACTEN = {
     mutatieId: 'reisbureau.terugboeking.kantoor',
     herkomst: 'mens',
     semantiek: { klasse: 'idempotent' },
-    toegang: { klasse: 'AUTHENTICATED' },
+    toegang: { klasse: 'AUTHENTICATED', deur: 'kluisAuth' },
     stand: 'PROTECTED',
     bewijs: {
       gemeten: 'zonder reden: geweigerd, geen spiegelrij en geen teruggaveRECHT. ' +

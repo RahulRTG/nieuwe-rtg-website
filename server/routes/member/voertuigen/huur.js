@@ -4,6 +4,7 @@
 const { coord } = require('../../../kern/util');
 const { apkVan } = require('../../../kern/huurapk');
 const { huurHerhaling } = require('../../../kern/huurherhaal');
+const voordeel = require('../../../kern/ledenvoordeel');
 module.exports = (vctx) => {
   const { app, auth, crypto, db, overheid, express, findSupplier, geborenVan, leeftijdVan, liveCodename, notifySupplier, save, schoon, sseToOffice, sseToSupplier, salonZichtbaar, zorgMee, media, openLijn, gegevensStop } = vctx;
   const { boekingMetRef, boekingenVanZaak, boekingenVoegToe } = vctx.transactiesLid;
@@ -27,7 +28,7 @@ app.post('/api/verhuur/aanbod', auth, (req, res) => {
   const partners = db.data.suppliers
     .filter(s => (s.type === 'verhuur' || s.type === 'tweewielers') && (s.autos || []).some(a => a.actief !== false) && salonZichtbaar(s))
     .map(s => ({ code: s.code, name: s.name, city: s.city, loc: s.loc || null,
-      autos: (s.autos || []).filter(a => a.actief !== false).slice(0, 40).map(a => ({ ...a, apk: apkVan(a, db.data.rijkVoertuigen) })) }));
+      autos: voordeel.aanbodVoorLid(s, (s.autos || []).filter(a => a.actief !== false).slice(0, 40), 'dagprijs').map(a => ({ ...a, apk: apkVan(a, db.data.rijkVoertuigen) })) }));
   res.json({ partners });
 });
 
@@ -47,9 +48,7 @@ app.post('/api/huur/boek', auth, (req, res) => {
   const dagen = Math.round((new Date(tot) - new Date(van)) / 86400000);
   if (dagen > 30) return res.status(400).json({ error: 'Huren kan tot 30 dagen aaneen.' });
   // minimumleeftijd van de auto: uit het paspoort geverifieerd, geen zelfrapportage
-  // fail-closed: een onbekende leeftijd haalt de minimumleeftijd niet. Stond
-  // hier `lftH != null &&`, waardoor juist een sessie zonder geverifieerde
-  // geboortedatum overal langs mocht -- zie ook charter.js en ritten.js.
+  // fail-closed: een onbekende leeftijd haalt de minimumleeftijd niet (zie ritten.js)
   const lftH = leeftijdVan(geborenVan(req.session));
   if (auto.minLeeftijd && !(lftH >= auto.minLeeftijd))
     return res.status(403).json({ error: auto.name + ' verhuren we vanaf ' + auto.minLeeftijd + ' jaar; uw leeftijd wordt via uw paspoort geverifieerd.' });
@@ -69,7 +68,7 @@ app.post('/api/huur/boek', auth, (req, res) => {
     van, tot, dagen,
     zorg: zorgMee(req.session.key, { zaak: s.code, reden: 'zorgprofiel meegegeven bij autohuur' }),
     service: { id: auto.id, name: auto.name + ', ' + dagen + ' dag(en)', soort: 'huur' },
-    price: (auto.dagprijs || 0) * dagen,
+    ...voordeel.regel(s, [auto.dagprijs], dagen),
     wanneer: van,
     betaalMoment: 'vooraf', status: 'wacht-op-betaling', paid: false,
     sos: [], at: new Date().toISOString()

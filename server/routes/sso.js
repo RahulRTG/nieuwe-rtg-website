@@ -66,6 +66,8 @@ module.exports = (kern) => {
     res.json({ sso: true, org: k.org, naam: k.naam, start: '/api/sso/start?org=' + encodeURIComponent(k.org) });
   });
 
+  require('./sso-instelling')({ app, rem, koppelingen });
+
   /* ---------- 2. de heenreis ---------- */
   app.get('/api/sso/start', rem({ windowMs: 60000, limit: 30 }), async (req, res) => {
     const k = koppelingen.vind(req.query.org);
@@ -148,7 +150,7 @@ module.exports = (kern) => {
     // meteen intrekken: een bewijs is voor een keer, niet voor zestig seconden
     await accounts.trekInActie(bewijs, OVERDRACHT);
     if (accounts.wachtIntrekkingen) await accounts.wachtIntrekkingen();
-    const token = accounts.issueToken(user.id);
+    const token = accounts.issueToken(user.id, undefined, undefined, 'instelling');
     const sess = { tier: user.tier, key: 'user-' + user.id, account: user };
     /* MIJN RTG blok 1, en hier ligt de eerlijkheid het gevoeligst: wij hebben
        de OORSPRONKELIJKE inlog niet gezien. Wat wij controleerden is een

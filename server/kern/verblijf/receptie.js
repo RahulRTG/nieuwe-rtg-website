@@ -63,9 +63,7 @@ module.exports = (ctx) => {
       at: nu()
     };
     ctx.naIncheck(v);
-    const kas = db.data.posSales[supplier.code] = (db.data.posSales[supplier.code] || []);
-    kas.unshift(sale);
-    db.data.posSales[supplier.code] = require('../kassa/bonlijst').kort(kas);
+    db.data.posSales[supplier.code] = require('../kassa/bonlade').bonErbij(db.data.posSales[supplier.code], sale);
     save();
     notify(v.customerKey, { icon: 'sleutel', title: supplier.name, body: 'Welkom. Uw kamer is ' + v.roomName + (v.deurId ? '; uw telefoon is de sleutel' : '') + '. Alles wat u bestelt kan op de kamer.', scope: 'orders' });
     sseToCustomer(v.customerKey, 'sync', { scope: 'verblijf' });

@@ -12,11 +12,12 @@ const { bewerkCollectie, STORE, orderMetRef, ordersVoegToe, ordersVanKlant, boek
 
 const tijdzone = require('./tijdzone');
 
+const voordeel = require('./ledenvoordeel');
 module.exports = ({ db, save, crypto, schoon, PERSONAS, findSupplier, ledenPrijs, optieAan,
   leeftijdVan, geborenVan, idGeverifieerd, alcoholGrensVan, pickupCode, entreeCode, ticketsVoorSlot,
   fooiUit, pasTegoedToe, herstelTegoed, verdienPunten, liveCodename, haversine, pushLive,
   notifySupplier, sseToSupplier, sseToOffice, zorgVoor, zorgMee, zorgContact, keuken,
-  ledenvoordeelVoor, facturatie, pay, vakwerk }) => {
+  facturatie, pay, vakwerk }) => {
 
   const lidSleutels = ['orders', 'boekingen', 'rides', 'punten'];
   const lidSave = (sleutels = lidSleutels) => typeof save.bestaande === 'function'
@@ -66,7 +67,7 @@ function koopTicketVoor(session, body) {
     service: { id: act.id, name: act.name, soort: 'ticket' },
     activiteitId: act.id, datum, tijd, personen,
     zorg: zorgMee(session.key, { zaak: s.code, reden: 'zorgprofiel meegegeven bij een boeking' }),
-    price: (act.prijs || 0) * personen,
+    ...voordeel.regel(s, [act.prijs], personen),
     wanneer: datum + ' ' + tijd,
     betaalMoment: 'vooraf', status: 'wacht-op-betaling', paid: false, at: new Date().toISOString()
   };
@@ -84,7 +85,7 @@ function koopTicketVoor(session, body) {
     leeftijdVan, geborenVan, idGeverifieerd, alcoholGrensVan, pickupCode, entreeCode, ticketsVoorSlot,
     fooiUit, pasTegoedToe, herstelTegoed, verdienPunten, liveCodename, haversine, pushLive, pay, vakwerk,
     notifySupplier, sseToSupplier, sseToOffice, zorgVoor, zorgMee, zorgContact, keuken,
-    orderMetRef, ordersVoegToe, ordersVanKlant, boekingMetRef, boekingenVoegToe, openLijnVoor, ledenvoordeelVoor };
+    orderMetRef, ordersVoegToe, ordersVanKlant, boekingMetRef, boekingenVoegToe, openLijnVoor };
   ctx.boekingFactuur = require('./lidacties/factuur').maakBoekingFactuur(facturatie, ctx);
   const { betaalBoekingVoor } = require('./lidacties/boekingen')(ctx);
   const { plaatsOrderVoor, betaalOrderVoor } = require('./lidacties/bestellen')(ctx);

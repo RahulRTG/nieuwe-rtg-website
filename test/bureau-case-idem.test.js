@@ -46,7 +46,7 @@ test('API-poort weigert pas zonder recht vóór cache; actor komt uitsluitend ui
 });
 test('client behoudt UUID bij onzeker antwoord en gebruikt nieuwe na bevestiging',async()=>{
  const fs=require('node:fs'),vm=require('node:vm');
- const s=fs.readFileSync(require('node:path').join(__dirname,'../public/apps/lifestyle.html'),'utf8');
+ const s=fs.readFileSync(require('node:path').join(__dirname,'../public/apps/lifestyle-zaken.js'),'utf8');
  const begin=s.indexOf("  $('#zK').onclick = async () =>",s.indexOf('async function vZaken'));
  const einde=s.indexOf("  const nieuw=document.createElement",begin);
  const opslag=new Map(),knop={},velden={'#zK':knop,'#zT':{value:'Transfer'},'#zW':{value:''},'#zS':{value:'regulier'},'#zD':{value:'vervoer'},'#zB':{value:'0'}};

@@ -37,6 +37,8 @@
       var veilig = typeof rij.url === 'string' &&
         /^\/apps\/(?!\.{1,2}(?:\/|[?#]|$))(?!.*\/\.{1,2}(?:\/|[?#]|$))[A-Za-z0-9_.\/-]+(?:[?#][^\s]*)?$/.test(rij.url) ? rij.url : null;
       if (!veilig) return;
+      /* Een handeling elders: tot bij de knop zelf (rahul-tab/brengen.js). */
+      if (rij.elders && w.RTGRahulBrengen) { w.RTGRahulBrengen.handeling(w, rij.elders); return; }
       if (w.RTGCommand && w.RTGCommand.actief && w.RTGCommand.actief()) w.RTGCommand.open(veilig, rij.naam);
       else location.href = '/apps/' + veilig.slice('/apps/'.length);
       return;

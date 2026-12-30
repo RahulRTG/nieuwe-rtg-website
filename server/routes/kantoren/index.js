@@ -8,7 +8,7 @@
 module.exports = (kern) => {
   const { app, officeAuth, afdelingen, sseToOffice, db, save, geldOverzicht, geldPasprijzen, geldInstellingen } = kern;
   const MIS = 'Er ging iets mis. Probeer het opnieuw.';
-  const stuur = (res, r) => r.error ? res.status(r.status).json({ error: r.error }) : res.json(r);
+  const stuur = (res, r) => r.error ? res.status(r.status).json({ error: r.error, code: r.code, tegoed: r.tegoed }) : res.json(r);
   const veilig = async (res, werk) => { try { stuur(res, await werk()); } catch (e) { console.error('[kantoren]', e); res.status(500).json({ error: MIS }); } };
 
   app.post('/api/office/kamers', officeAuth, (req, res) => veilig(res, () => afdelingen.kamers()));
@@ -110,7 +110,8 @@ module.exports = (kern) => {
   const ctx = { app, officeAuth, kluisAuth: kern.kluisAuth, boardroomAuth: kern.boardroomAuth, boardroomLijst: kern.boardroomLijst, keyVanCodenaam: kern.keyVanCodenaam, veilig, stuur, afdelingen, sseToOffice, db, save, kern, zwaar, boardroomUser, tweedeHand, geldOverzicht, geldPasprijzen, geldInstellingen };
   require('./bureaus')(ctx);
   require('./regie')(ctx);
-  require('./salon')(ctx);
+  const { posts: salonPosts } = require('./salon')(ctx);
+  require('./moderatie')(ctx, { salonPosts });
   require('./bank')(ctx);
   require('./stad')(ctx);
   require('./weefsel')(ctx);
@@ -121,7 +122,8 @@ module.exports = (kern) => {
   require('./zelfzorg')(ctx);
   require('./magnaat-leren')(ctx);
   require('./reizen')(ctx);       // de reisbalie: het aanbod en de aanvragen
-  require('./reisteruggave')(ctx);
+  require('./reisteruggave')(ctx); require('./assets')(ctx); require('./factuurcorrectie')(ctx);
+  require('./rahul')(ctx);        // Rahul op het kantoor: alleen tonen (besluit C2)
   require('./vrijgave')(ctx);     // de schakelkast van de vrijgavepoort (kern/vrijgave)
   require('./connect')(ctx);      // partnerafrekeningen over Stripe Connect (betaal/connect)
 };

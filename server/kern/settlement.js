@@ -21,7 +21,8 @@ module.exports = { maakSettlement };
 
 function maakSettlement({ db, save, accounts, fonds, log, dpRegistreerMunt, dpRegistreerBevestigd, payOplaadAfronden, payIbanBevestigd, naAbonnementsbetaling }) {
   const settleAbonnement = require('./aanmeldingen/abonnementssettlement')({ accounts, db, fonds, naAbonnementsbetaling });
-  return async function settleFactuur(ctx, betaling) {
+  const afdracht = require('./settlement-afdracht')({ db, save, fonds, log });
+  async function settleFactuur(ctx, betaling) {
   if (!ctx) return { status: 400, error: 'Settlementcontext ontbreekt.' };
   // Een rechtstreekse betaling aan een partner: pas na een geverifieerde
   // providerbevestiging en alleen voor exact het aangevraagde bedrag.
@@ -156,10 +157,14 @@ function maakSettlement({ db, save, accounts, fonds, log, dpRegistreerMunt, dpRe
   // reisonderdelen mee in dezelfde save (deed alleen de route, nooit de webhook)
   for (const item of (md.trip && md.trip.items) || []) if (item.invoiceId === inv.id) { item.status = 'paid'; item.label = 'Bevestigd'; }
   if (fonds.isAbonnement(inv.desc)) {
-    try { await fonds.boekAfdracht({ invoiceId: inv.id, wie: ctx.wie, bijdrage: inv.bijdrage, betaalId: betaling.id, omschrijving: inv.desc }); }
-    catch (e) { /* de afdracht mag de settlement nooit blokkeren */ }
+    // mislukt de afdracht, dan blijft hij als open post staan (./settlement-afdracht.js)
+    await afdracht.boek({ invoiceId: inv.id, wie: ctx.wie, bijdrage: inv.bijdrage, betaalId: betaling.id, omschrijving: inv.desc });
   }
   await bewaar();
   return { ok: true };
 }
+
+  settleFactuur.haalAfdrachtenIn = afdracht.haalAfdrachtenIn;
+  settleFactuur.afdrachtenOpen = afdracht.afdrachtenOpen;
+  return settleFactuur;
 }

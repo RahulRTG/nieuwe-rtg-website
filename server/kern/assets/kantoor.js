@@ -1,13 +1,13 @@
-/* Shared-assets (deelmodule): hertaxatie, het kantooroverzicht, terugkoop uitbetalen en de service-fees.
+/* Shared-assets (deelmodule): hertaxatie, het kantooroverzicht, en de service-fees.
    Krijgt de gedeelde context een keer bij het opstarten vanuit kern/assets.js. */
 const tijdzone = require('../tijdzone');
 module.exports = (ctx) => {
-  const { db, save, vastleggen, crypto, schoon, notify, pay,
-    TICKETS_PER_OBJECT, UREN_PER_TICKET, JAREN_GELDIG, BETALENDE_PASSEN, BEDENKTIJD_DAGEN,
-    TERUGKOOP_VENSTER_DAGEN, SERVICE_FEE_PCT, OVERDRACHT_FEE_PCT, ONDERHOUD_DAGEN, PIEK_MAANDEN,
-    ACCESS_FACTOR, ASSET_FACTOR, netjes,
-    nu, vandaag, lijsten, objectVan, ticketWaarde, prijsAccessVan, prijsAssetVan, serviceFeeVan,
-    actieveVan, bezetVan, magKopen, kasAdd, binnenBedenktijd } = ctx;
+  const { vastleggen, db, save, schoon, notify, pay, ONDERHOUD_DAGEN, nu, lijsten, objectVan, ticketWaarde,
+    prijsAccessVan, prijsAssetVan, serviceFeeVan, actieveVan, bezetVan, kasAdd } = ctx;
+  // uitbetalen of afwijzen staat in ./terugkoop.js; de opslag blijft hier
+  const { regel, ...terugkoop } = require('./terugkoop')(ctx, {
+    verzoekVan: id => { lijsten(); return db.data.assetTerugkoop.find(x => x.id === String(id || '')); },
+    ticketVan: id => { lijsten(); return db.data.assetTickets.find(x => x.id === id); } });
   function assetHertaxeer(assetIdIn, waardeIn, wie) {
     lijsten();
     const a = objectVan(assetIdIn);
@@ -42,26 +42,13 @@ module.exports = (ctx) => {
           verkocht: bezet.length, access: bezet.filter(t => t.smaak === 'access').length, asset: bezet.filter(t => t.smaak === 'asset').length,
           kas: Math.round((db.data.assetKas[a.id] || 0) / 100),
           wachtenden: db.data.assetWachtlijst.filter(w => w.assetId === a.id).length,
-          terugkoopOpen: db.data.assetTerugkoop.filter(v => v.assetId === a.id && v.status === 'aangevraagd').map(v => ({ id: v.id, codenaam: v.codenaam, waarde: v.waarde, uiterlijk: v.uiterlijk })),
+          terugkoopOpen: db.data.assetTerugkoop.filter(v => v.assetId === a.id && v.status === 'aangevraagd').map(regel),
+          taxatie: a.taxatie ? { door: a.taxatie.door, at: a.taxatie.at, vorige: a.taxatie.vorige } : null,
           // wat er dit jaar nog te verhuren valt: 365 minus geboekt minus onderhoud
           restdagen: Math.max(0, 365 - geboekt - ONDERHOUD_DAGEN)
         };
       })
     };
-  }
-  // een terugkoop uitbetalen: de Tik gaat eruit, het ticket valt terug in de pool
-  async function assetTerugkoopUit(verzoekIdIn, wie) {
-    lijsten();
-    const v = db.data.assetTerugkoop.find(x => x.id === String(verzoekIdIn || '') && x.status === 'aangevraagd');
-    if (!v) return { status: 404, error: 'Terugkoopverzoek niet gevonden (of al uitbetaald).' };
-    const t = db.data.assetTickets.find(x => x.id === v.ticketId);
-    v.status = 'uitbetaald'; v.uitbetaaldAt = nu(); v.door = schoon(wie, 40) || 'RTG-kantoor';
-    if (t) { t.status = 'uitgestapt'; t.uitstap = { waarde: v.waarde, at: nu(), soort: 'terugkoop' }; }
-    kasAdd(v.assetId, -v.waarde * 100);
-    save();
-    try { await pay.huisUit({ aanCodenaam: v.codenaam, centen: v.waarde * 100, oms: 'Terugkoop ' + v.assetNaam + ' (RTG Asset)', idem: 'terugkoop-' + v.id }); } catch (e) {}
-    notify(v.key, { icon: 'betalen', title: 'Terugkoop uitbetaald: ' + v.assetNaam, body: 'De Tik van € ' + v.waarde + ' staat in uw tegoed. Het ticket is terug in de pool.', scope: 'assets' });
-    return { ok: true, waarde: v.waarde, verzoek: v };
   }
   // de jaarlijkse servicefee innen: per actief ticket een keer per jaar, naar de poolkas
   async function assetFeesInnen(wie) {
@@ -141,5 +128,5 @@ module.exports = (ctx) => {
       ...(vastleggen ? {} : { vastgelegd: false, waarom: 'deze opstelling heeft geen duurzame bundel' }) };
   }
 
-  return { assetHertaxeer, assetKantoor, assetTerugkoopUit, assetFeesInnen };
+  return { assetHertaxeer, assetKantoor, ...terugkoop, assetFeesInnen };
 };

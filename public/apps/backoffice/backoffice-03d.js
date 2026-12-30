@@ -1,25 +1,31 @@
-  /* DE LEDENPRIJSGARANTIE. Het lid meldt, de zaak reageert, en hier beslist een
-     mens. Rechtzetten kan pas na gelijk; het bedrag ligt vast op de melding en de
-     commerciele ronde maakt het over. Server: routes/member/prijsgarantie.js. */
-  async function renderPrijsmeldingen(){
-    const el = $('#pgList'); if (!el) return;
-    let rij; try { rij = (await call('/office/prijsgarantie', { open: true })).meldingen || []; }
+  /* LEDENPRIJSGARANTIE: hier ligt een melding als de zaak haar betwist, als de zaak
+     niet antwoordt, en als zij erkend is en het verschil nog recht moet. Het bedrag
+     staat vast sinds het melden; het kantoor kan het niet wijzigen. */
+  const PG_STAND = { GEMELD:'wacht op de zaak', BETWIST:'betwist', ERKEND:'erkend, nog recht te zetten', RECHTGEZET:'goedgekeurd, nog niet betaald door de zaak', AFGEWEZEN:'afgewezen' };
+  async function laadPrijsgarantie(){
+    const el = $('#prijsgarantie'); if (!el) return;
+    let d;
+    try { d = await call('/office/prijsgarantie', { open: true }); }
     catch(e){ el.innerHTML = '<div class="empty">'+escHtml(e.message)+'</div>'; return; }
-    const eu = n => '\u20AC\u00A0'+Number(n).toLocaleString(document.documentElement.lang || undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    const stand = { GEMELD: T('bo.pg.gemeld','wacht op de zaak'), ERKEND: T('bo.pg.erkend','gelijk gegeven'), BETWIST: T('bo.pg.betwist','niet eens') };
-    el.innerHTML = rij.length ? rij.map(m => '<div class="row" data-pg="'+escHtml(m.id)+'"><div class="r1"><div><div class="nm">'+escHtml(m.zaak)+' <span class="pill '+(m.status === 'ERKEND' ? 'klaar' : 'bereiding')+'">'+(stand[m.status] || '')+'</span></div>'+
-      '<div class="sub">'+escHtml(m.codenaam || '')+' \u00B7 '+escHtml(m.omschrijving)+' \u00B7 '+timeAgo(m.at)+'</div>'+
-      '<div class="sub">'+T('bo.pg.betaald','betaald')+' '+eu(m.betaald)+' \u00B7 '+T('bo.pg.gezien','gezien')+' '+eu(m.gezien)+' \u00B7 '+T('bo.pg.verschil','verschil')+' '+eu(m.verschil)+'</div>'+
-      (m.bewijs ? '<div class="sub">'+T('bo.pg.lid','Het lid')+': '+escHtml(m.bewijs)+'</div>' : '')+
-      (m.reden ? '<div class="sub">'+T('bo.pg.zaak','De zaak')+': '+escHtml(m.reden)+'</div>' : '')+'</div></div>'+
-      '<div class="s-mif44q h-mt50">'+(m.status === 'ERKEND' ? '<button class="vbtn ok" data-pgdoe="rechtzetten">'+T('bo.pg.recht','Zet recht')+'</button>'
-        : '<button class="vbtn ok" data-pgdoe="erken">'+T('bo.pg.ja','Lid heeft gelijk')+'</button>')+'<button class="vbtn" data-pgdoe="afwijzen">'+T('bo.pg.nee','Afwijzen')+'</button></div></div>').join('')
-      : '<div class="empty">'+T('bo.pg.leeg','Geen openstaande prijsmeldingen.')+'</div>';
-    el.querySelectorAll('[data-pgdoe]').forEach(b => b.addEventListener('click', async () => {
-      const doe = b.dataset.pgdoe, body = { id: b.closest('[data-pg]').dataset.pg };
-      if (doe === 'afwijzen'){ body.reden = prompt(T('bo.pg.reden','Waarom wijst u dit af? Het lid leest deze reden.')); if (!body.reden) return; }
+    const geld = n => new Intl.NumberFormat(document.documentElement.lang || undefined, { style:'currency', currency:'EUR' }).format(n);
+    const tel = $('#pgTel'); if (tel) tel.textContent = d.meldingen.length || '';   // ook te zien als het paneel dicht is
+    el.innerHTML = d.meldingen.length ? d.meldingen.map(m =>
+      '<div class="vrow" data-pm="'+escHtml(m.id)+'"><div class="vi"><div class="nm">'+escHtml(m.zaak)+' <span class="bij">· '+escHtml(m.codenaam||'-')+'</span></div>'+
+      '<div class="uitleg">'+escHtml(m.omschrijving)+(m.aantal>1?' · '+m.aantal+'×':'')+' · betaald '+geld(m.betaald)+', gezien '+geld(m.gezien)+' · '+timeAgo(m.at)+
+        '<br><b>'+escHtml(T('bo.pg.'+m.status, PG_STAND[m.status]||m.status))+(m.boekfout?': '+escHtml(m.boekfout):'')+'</b>'+
+        (m.bewijs?'<br>Lid: '+escHtml(m.bewijs):'')+(m.reden?'<br>Zaak: '+escHtml(m.reden):'')+'</div></div>'+
+      (m.status==='ERKEND'
+        ? '<button class="vbtn ok" data-pg="rechtzetten">'+T('bo.pg.recht','Zet recht')+' '+geld(m.verschil)+'</button>'
+        : m.status==='RECHTGEZET' ? '' : '<button class="vbtn ok" data-pg="erken">'+T('bo.pg.erken','Lid krijgt gelijk')+'</button><button class="vbtn no" data-pg="afwijzen">'+T('bo.pg.af','Wijs af')+'</button>')+
+      '</div>').join('') : '<div class="empty">'+T('bo.pg.leeg','Geen open prijsmeldingen.')+'</div>';
+    el.querySelectorAll('[data-pg]').forEach(b => b.addEventListener('click', async () => {
+      const body = { id: b.closest('.vrow').dataset.pm };
+      if (b.dataset.pg === 'afwijzen'){
+        body.reden = prompt(T('bo.pg.waarom','Waarom wijst u deze melding af? Het lid leest uw reden.'));
+        if (!body.reden || !body.reden.trim()) return;
+      }
       b.disabled = true;
-      try { await call('/office/prijsgarantie/'+doe, body); } catch(e){ alert(e.message); }
-      renderPrijsmeldingen();
+      try { await call('/office/prijsgarantie/' + b.dataset.pg, body); } catch(e){ alert(e.message); }
+      laadPrijsgarantie();
     }));
   }

@@ -135,6 +135,7 @@
 <script src="/shared/connection-communication-view.js"></script>
 <script src="/shared/connection-communication.js"></script>
 <script src="/shared/vonk-2-core.js"></script>
+<script src="/shared/blokkeerdialoog.js" data-handelingen></script>
 <script>
 (() => {
   'use strict';
@@ -143,7 +144,7 @@
   let token = null; try { token = localStorage.getItem('rtg_member_token'); } catch (e) {}
   const Experience=window.RTGVonkExperience;
   const eersteRoute=Experience.leesHash(location.hash);
-  let tab = eersteRoute.tab, selectie = null, matches = [], geo = null, safetyTarget = null, payTarget = null, connectionEdge = null;
+  let tab = eersteRoute.tab, selectie = null, matches = [], geo = null, payTarget = null, connectionEdge = null;
   let communicationClients=[];
   const pendingActions=new Set();
   /* Uit de ONTMOETEN.md-ronde: de assentabel (kern/vonk/wensen.js), de dagdelen
@@ -230,11 +231,11 @@
     const titel=kyc?'Verifieer eerst uw identiteit':leeftijd?'Vonk is alleen voor 18+':'Open Vonk via uw ledenaccount';
     $('#inhoud').innerHTML='<section class="dating-gate"><div class="dating-seal">V</div><span class="dating-eyebrow">Toegang bewaakt</span><h2>'+titel+'</h2><p>'+esc(fout.message)+'</p><p>Vonk toont leden uitsluitend op codenaam.</p><div class="dating-actions"><a class="dating-button primary" href="/apps/app.html" data-rtg-safe-exit>'+(kyc?'Start identiteitscontrole':'Terug naar de leden-app')+'</a></div></section>';
   }
-  function openSafety(naam){safetyTarget=naam;$('#safetyReason').value='';$('#safetyTitle').textContent=naam+' blokkeren?';$('#safetyDialog').showModal();}
-  async function safety(report){if(!safetyTarget)return;const reden=$('#safetyReason').value.trim();if(report&&!reden){meld('Vul kort een reden in voor RTG.');return;}const knop=report?$('#blockReport'):$('#blockOnly');return eenmaal('safety:'+safetyTarget,knop,async()=>{try{await api('/api/vonk/blokkeer',{codenaam:safetyTarget,meld:report?reden:''});$('#safetyDialog').close();meld(report?'Geblokkeerd en veilig gemeld bij RTG.':'Geblokkeerd. Jullie zien elkaar niet meer.');await laad();}catch(e){meld(e.message);}});}
+  const blokkeerdeur=RTGBlokkeerdialoog({blokkeer:(codenaam,reden)=>api('/api/vonk/blokkeer',{codenaam,meld:reden}),meld:t=>meld(t),klaar:()=>laad()});
+  const openSafety=naam=>blokkeerdeur(naam,naam);
   function openPay(id){payTarget=matches.find(x=>x.id===id);if(!payTarget||!payTarget.tafel)return;$('#payTitle').textContent='Bevestig '+payTarget.tafel.supplierName;$('#payCopy').textContent=payTarget.tafel.datum+' om '+payTarget.tafel.tijd+' · '+payTarget.tafel.plek+'. De reservering ontstaat pas nadat jullie allebei persoonlijk hebben bevestigd.';$('#payTotal').textContent='€ '+payTarget.tafel.prijsPP;$('#payConfirm').textContent='€ '+payTarget.tafel.prijsPP+' persoonlijk bevestigen';$('#payDialog').showModal();}
   async function betalen(knop){if(!payTarget)return;return eenmaal('betaling:'+payTarget.id,knop||$('#payConfirm'),async()=>{try{const r=await api('/api/vonk/betaal',{id:payTarget.id,stateRevision:connectionEdge&&connectionEdge.revision(payTarget.id)||undefined});$('#payDialog').close();meld(r.status2==='reservering-aangevraagd'?'Beide bedragen zijn vastgelegd. De zaak beslist nu over de tafel.':r.status2==='reservering-onbekend'?'De betalingen staan vast; RTG controleert of de aanvraag is ontvangen.':'Uw aandeel is bevestigd. De tafel blijft in afwachting van de ander.');await laad();}catch(e){meld(e.message);if(e.code||e.status===409){$('#payDialog').close();await laad();}}});}
-  $('#blockOnly').onclick=e=>{e.preventDefault();safety(false);}; $('#blockReport').onclick=e=>{e.preventDefault();safety(true);}; $('#payConfirm').onclick=e=>{e.preventDefault();betalen();};
+  $('#payConfirm').onclick=e=>{e.preventDefault();betalen();};
 
   /* Meenemen (shared/uitvoer.js): uw matches met de tafel die erbij hoort --
      wie, sinds wanneer, waar en wanneer, en hoe het ervoor staat. Alleen

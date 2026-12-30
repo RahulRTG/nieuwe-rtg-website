@@ -1,0 +1,17 @@
+/* Eigen schema en logboek. Het domein bepaalt wat afgetekend is. */
+@layer rtg.component {
+ .ds-training { background:var(--ds-grond);color:var(--ds-inkt);padding-block-end:calc(var(--ds-edge-hoogte) + 4rem);overflow-wrap:anywhere; }
+ .ds-training .grens { border-inline-start:1px solid var(--ds-metaal);padding-inline-start:var(--ds-ruimte-4);margin-block:var(--ds-ruimte-6);line-height:1.7; }
+ .ds-training .grens ul { list-style:none;padding:0; }
+ .ds-training .grens li { margin-block:var(--ds-ruimte-3); }
+ .ds-training .tr { padding-block:var(--ds-ruimte-4);border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-training :is(.m,.dag) { color:var(--ds-inkt-zacht);font-size:var(--ds-maat-klein);line-height:1.7; }
+ .ds-training .wat { white-space:pre-wrap;line-height:1.7;margin-block:var(--ds-ruimte-3); }
+ .ds-training .log { display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:var(--ds-ruimte-3);padding-block:var(--ds-ruimte-4);border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-training .rij input { max-inline-size:100%; }
+ .ds-training #lWat { flex:1 1 12rem; }
+ .ds-training #voorstellen article { display:block;padding-block:var(--ds-ruimte-4);border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-training #tMaak { margin-block-start:var(--ds-ruimte-4);background:var(--ds-oppervlak-zacht);color:var(--ds-inkt);border-color:var(--ds-lijnkleur);border-block-end-color:var(--ds-metaal); }
+ .ds-training .vmelding { position:fixed;inset-inline:var(--ds-ruimte-4);inset-block-end:calc(var(--ds-edge-hoogte) + 2rem);max-inline-size:36rem;margin-inline:auto;padding:var(--ds-ruimte-4);background:var(--ds-grond);color:var(--ds-inkt);border:1px solid var(--ds-lijnkleur);opacity:0;pointer-events:none;z-index:60; }
+ .ds-training .vmelding.aan { opacity:1; }
+}

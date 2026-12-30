@@ -13,31 +13,42 @@
     if (!open) return;
     open = JSON.parse(JSON.stringify(open));
     vul();
+    bron(open);
     openEditor();
   }
   function nieuw(soort) {
     if ($('#ntScrim').open || saving) return;
     open = { soort: soort, titel: '', tekst: '', items: [], vanMij: true };
     vul();
+    bron(open);
     openEditor();
   }
   function vul() {
+    $('#ntCode').value = ''; $('#ntNieuwTaak').value = '';
     $('#ntTitel').value = open.titel || '';
     $('#ntTekstWrap').hidden = open.soort !== 'notitie';
     $('#ntLijstWrap').hidden = open.soort !== 'lijst';
     $('#ntTekst').value = open.tekst || '';
     $('#ntDatum').value = open.herinnerOp || '';
     $('#ntTijd').value = open.herinnerTijd || '';
-    window.RTGDailyFields.set($('#ntVast'), open.vast ? 'unpin' : 'pin');
-    window.RTGDailyFields.set($('#ntArchief'), open.archief ? 'restoreNote' : 'archiveAction');
+    toestand();
     // vastpinnen, archief en delen zijn van de eigenaar; samen bewerken niet
     ['ntVast', 'ntArchief'].forEach(function (id) { $('#' + id).style.display = open.vanMij ? '' : 'none'; });
-    $('#ntDeelWrap').style.display = open.vanMij && open.id ? '' : 'none';
     $('#ntWeg').textContent = open.vanMij ? 'Verwijder' : 'Haal mij eraf';
-    $('#ntWeg').style.display = open.id ? '' : 'none';
     $('#ntGedeeld').textContent = (open.gedeeldMet || []).length
       ? 'Samen met: ' + open.gedeeldMet.join(', ') : '';
     tekenTaken();
+  }
+  function toestand() {
+    $('#ntDeelWrap').style.display = open.vanMij && open.id ? '' : 'none';
+    $('#ntWeg').style.display = open.id ? '' : 'none';
+    window.RTGDailyFields.set($('#ntVast'), open.vast ? 'unpin' : 'pin');
+    window.RTGDailyFields.set($('#ntArchief'), open.archief ? 'restoreNote' : 'archiveAction');
+  }
+  function invoer() {
+    return JSON.stringify(['ntTitel', 'ntTekst', 'ntDatum', 'ntTijd', 'ntNieuwTaak', 'ntCode'].map(function (id) {
+      return $('#' + id).value;
+    }).concat([open.items]));
   }
   function tekenTaken() {
     $('#ntTaken').innerHTML = (open.items || []).map(function (x, i) {
@@ -63,27 +74,39 @@
     tekenTaken();
   });
   var saving = false;
-  function bewaar(extra) {
+  function bewaar(extra, bericht) {
     if (saving || !open) return Promise.resolve(null);
     saving = true;
-    var b = Object.assign({ id: open.id, soort: open.soort, titel: $('#ntTitel').value,
+    var doel = open, ingestuurd = invoer();
+    var b = Object.assign({ id: open.id, revisie: open.id ? open.revisie : undefined, soort: open.soort, titel: $('#ntTitel').value,
       tekst: $('#ntTekst').value, items: open.items,
       herinnerOp: $('#ntDatum').value || null, herinnerTijd: $('#ntTijd').value || null }, extra || {});
     return api('bewaar', b).then(function (r) {
-      if (r.status !== 200 || r.body.error || !r.body.id) { meld(r.body.error || window.RTGDailyCopy.value('failed')); return null; }
+      if (r.status !== 200 || r.body.error || !r.body.id) {
+        if (open === doel) meld(r.body.error || window.RTGDailyCopy.value('failed'));
+        return null;
+      }
+      if (open === doel) {
+        var vervolg = invoer() !== ingestuurd || $('#ntNieuwTaak').value.trim() || $('#ntCode').value.trim();
+        open.id = r.body.id; open.revisie = r.body.revisie;
+        Object.assign(open, extra || {}); toestand(); bron(open);
+        if (vervolg) meld('Bewaard. Uw nieuwe wijzigingen staan nog open.');
+        else { meld(bericht || 'Bewaard.'); dicht(); }
+      }
+      laad();
       return r.body.id;
     }).finally(function () { saving = false; });
   }
   $('#ntBewaar').addEventListener('click', function () {
-    var doel = open; bewaar().then(function (id) { if (id) { if (open === doel) { meld('Bewaard.'); dicht(); } laad(); } });
+    bewaar();
   });
   $('#ntVast').addEventListener('click', function () {
     if (!open) return;
-    var doel = open; bewaar({ vast: !open.vast }).then(function (id) { if (id) { if (open === doel) dicht(); laad(); } });
+    bewaar({ vast: !open.vast });
   });
   $('#ntArchief').addEventListener('click', function () {
     if (!open) return;
-    var doel = open; bewaar({ archief: !open.archief }).then(function (id) { if (id) { if (open === doel) { meld(doel.archief ? 'Terug op het bord.' : 'Gearchiveerd; niets is weg.'); dicht(); } laad(); } });
+    bewaar({ archief: !open.archief }, open.archief ? 'Terug op het bord.' : 'Gearchiveerd; niets is weg.');
   });
   $('#ntWeg').addEventListener('click', function () {
     if (!open) return;
@@ -100,19 +123,19 @@
   });
   $('#ntDeel').addEventListener('click', function () {
     if (!open) return;
-    var code = $('#ntCode').value.trim();
+    var ontvanger = $('#ntCode').value, code = ontvanger.trim();
     if (!code || !open.id) return;
     var doel = open; api('deel', { id: open.id, codenaam: code }).then(function (r) {
       if (open !== doel) return;
       if (r.status !== 200 || r.body.error) return meld(r.body.error || window.RTGDailyCopy.value('failed'));
-      $('#ntCode').value = '';
+      if ($('#ntCode').value === ontvanger) $('#ntCode').value = '';
       open.gedeeldMet = r.body.gedeeldMet || [];
       $('#ntGedeeld').textContent = 'Samen met: ' + open.gedeeldMet.join(', ');
       meld('Gedeeld; jullie werken nu samen in deze notitie.');
     });
   });
   function dicht() {
-    var laag = $('#ntScrim'); laag.classList.remove('open'); if (laag.open) laag.close(); open = null;
+    var laag = $('#ntScrim'); laag.classList.remove('open'); if (laag.open) laag.close(); open = null; bron(null, true);
     if (terugFocus && terugFocus.isConnected) terugFocus.focus({ preventScroll: true });
     terugFocus = null;
   }
@@ -126,7 +149,7 @@
      en de veeg heeft allebei nodig. Apart bestand, zelfde reden als bij de kluis
      en de post: de bediening van een scherm hoort niet door het scherm zelf
      heen te lopen. */
-  window.RTGNotities = { api: api, laad: laad, meld: meld,
+  window.RTGNotities = { api: api, laad: laad, meld: meld, hervat: hervat,
     archief: function () { return archief; },
     notitie: function (id) {
       return (stand && (stand.eigen || []).filter(function (n) { return n.id === id; })[0]) || null;

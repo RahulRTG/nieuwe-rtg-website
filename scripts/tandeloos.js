@@ -158,6 +158,8 @@ const BEOORDEELD = new Map([
     'een onbeschreven leveranciersopdracht mag niet gegokt worden; de volgende toets in hetzelfde bestand laat /api/supplier/ai zonder AI wel een concrete ticket/add-stap met status 428 en een servergoedkeuring teruggeven. Leeg bij vrije invoer is hier de grens, niet het resultaat van een kapotte lezer'],
   ['ai-vrij-werkt.test.js::bijlesGesprek.body.beurten',
     'de harde AI-vrije werkkaart mag geen coachbeurten maken. bijles.test.js vult dezelfde maakBijles-motor over lid- en schoolroutes met een loopback-stub (exact twee beurten), bewaakt bestaande inhoud bij uitval en scheidt een gevuld kindgesprek van de ouder; de pure proef bewaakt ook hard AI-uit op een gevuld geheugen'],
+  ['kantoorrahul.test.js::opdracht.body.goedkeuringen',
+    'op kantoor leest en brengt Rahul alleen (besluit C2): leeg IS de grens, en stuur-kantoor.test.js eist dat de voorstellijst van het kantoor leeg blijft. De regels eronder tonen dat het antwoord wel gevuld is: de plek en de zin dat de mens het zelf doet'],
   ['office-formaten.test.js::inn.body.trouw',
     'een rondreis XLSX -> XLSX hoort niets te verliezen -- leeg is precies wat er getoetst wordt; dezelfde trouwlijst (kern/office/formaten.js) staat gevuld in toets 3 van hetzelfde bestand (een link als tekst bij DOCX, deepEqual op het item) en bij elke CSV-export'],
   ['vrijgave-routes.test.js::l.body.afrekeningen',

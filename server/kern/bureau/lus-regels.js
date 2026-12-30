@@ -89,6 +89,10 @@ function magBereiken(c, ontvanger) {
 /* ---- 4. wat de gast hoort ---------------------------------------------- */
 
 function gastBericht(c) {
+  // De opdrachtstatus gaat vóór oude onderdeelbevestigingen. Intrekken van
+  // de case bewijst niet dat een externe reservering ook is geannuleerd.
+  if (c.status === 'ingetrokken') return { alles: false,
+    tekst: 'U heeft deze opdracht ingetrokken. Eerdere bevestigingen zijn hiermee niet automatisch geannuleerd.' };
   const o = actief(c);
   if (!o.length) return { alles: false, tekst: 'Wij zijn ermee bezig. U hoeft niets te doen.' };
   const staat = o.filter(x => x.stand === 'bevestigd' || x.stand === 'geleverd');

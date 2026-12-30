@@ -46,7 +46,7 @@ async function kind(rol, datum) {
     liveCodename, bewerkCollectie: opslag.bewerkCollectie });
   const betaal = require('../server/kern/lidacties/boekingen')({
     db, pay, vakwerk: vak, bewerkCollectie: opslag.bewerkCollectie, store: 'sqlite', findSupplier,
-    liveCodename, boekingFactuur, pasTegoedToe: () => 0, ledenvoordeelVoor: () => 0,
+    liveCodename, boekingFactuur, pasTegoedToe: () => 0,
     herstelTegoed() {}, boekingMetRef: opslag.boekingMetRef
   }).betaalBoekingVoor;
   if (rol === 'herstart') {

@@ -21,6 +21,11 @@ function api(base, pad, body, token) {
 let srv, base, winkel, vreemdeZaak, lid, ander, lidProfiel, anderProfiel;
 const ADRES = 'Carrer de la Mar 10, Ibiza';
 
+/* Een bezorging bestaat uit apart gelegde stukken (test/lib/modeapart.js). */
+let legApartFn;
+const legApart = (naam, prijs) => (legApartFn || (legApartFn = require('./lib/modeapart')({
+  post: (pad, body, token) => api(base, pad, body, token), winkelToken: winkel, lidToken: lid })))(naam, prijs);
+
 test.before(async () => {
   const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-contact-'));
   srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP, DEMO_SUPPLIER: 'MAISON' } });
@@ -76,8 +81,8 @@ test('0. gratis geschiedenis zonder aankoop maakt geen lijn of verzendrecht', as
 });
 
 test('1. een contactmoment (bezorgaanvraag) opent automatisch een open lijn met welkomstbericht', async () => {
-  const r = await api(base, '/api/mode/bezorg/aanvraag', { supplierCode: 'MAISON', adres: ADRES,
-    items: [{ naam: 'Linnen jurk', maat: 'M', prijs: 80, aantal: 1 }] }, lid);
+  const r = await require('./lib/modebetaal')((pad, body, token) => api(base, pad, body, token), { supplierCode: 'MAISON', adres: ADRES,
+    items: [{ apartId: (await legApart('Linnen jurk', 80)).apartId }] }, lid);
   assert.equal(r.status, 200);
   const hist = await api(base, '/api/partner/chat/history', { supplierCode: 'MAISON' }, lid);
   assert.equal(hist.status, 200);
@@ -120,8 +125,8 @@ test('5. idempotent: een tweede contactmoment maakt geen tweede welkomstbericht'
   const voor = await api(base, '/api/partner/chat/history', { supplierCode: 'MAISON' }, lid);
   const aantalSysteem = voor.body.messages.filter(m => m.from === 'systeem').length;
   assert.equal(aantalSysteem, 1);
-  const tweede = await api(base, '/api/mode/bezorg/aanvraag', { supplierCode: 'MAISON', adres: ADRES,
-    items: [{ naam: 'Zijden sjaal', prijs: 40, aantal: 1 }] }, lid);
+  const tweede = await require('./lib/modebetaal')((pad, body, token) => api(base, pad, body, token), { supplierCode: 'MAISON', adres: ADRES,
+    items: [{ apartId: (await legApart('Zijden sjaal', 40)).apartId }] }, lid);
   assert.equal(tweede.status, 200);
   const na = await api(base, '/api/partner/chat/history', { supplierCode: 'MAISON' }, lid);
   assert.equal(na.body.messages.filter(m => m.from === 'systeem').length, aantalSysteem, 'maar een welkomstbericht');

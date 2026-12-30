@@ -17,6 +17,7 @@
 'use strict';
 
 const { vingerafdruk } = require('./vingerafdruk');
+const { deelbeeld } = require('../bank/hoofdboek');
 
 module.exports = ({ saldi, grootboek, keyVanCodenaam, sseToCustomer, schaduw }) => {
   // de sluitcontrole: som van alle saldi is nul, en niemand staat rood
@@ -76,5 +77,8 @@ module.exports = ({ saldi, grootboek, keyVanCodenaam, sseToCustomer, schaduw }) 
     return { centen, rekeningen };
   }
 
-  return { sluitcontrole, boekingenVan, seintje, schaduwStand, ledentegoed };
+  // voor het hoofdboek (../bank/hoofdboek.js); 50000 is de weergavecap van ./boeking.js
+  const voorHoofdboek = () => deelbeeld('pay', saldi(), grootboek(), 50000);
+
+  return { voorHoofdboek, sluitcontrole, boekingenVan, seintje, schaduwStand, ledentegoed };
 };

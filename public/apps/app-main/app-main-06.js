@@ -36,6 +36,21 @@
     el.querySelector('#gaSpelen').addEventListener('click', () => { location.href = '/apps/spelen.html?pas=' + encodeURIComponent(vastePas || 'rtg'); });
   }
 
+  // wie je blokkeerde, met de weg terug: opheffen maakt je niet opnieuw verbonden
+  function blokRegels(){
+    const b = social.blokkades || []; if (!b.length) return '';
+    return '<details class="s-x8hihn"><summary class="meta">'+T('blok.kop','Geblokkeerd')+' · '+b.length+'</summary>'+
+      b.map(x => ({ key: x.key, codename: x.codename || T('blok.onbekend','Onbekend contact')+' · '+String(x.at||'').slice(0,10) })).map(x => '<div class="ms-room"><b class="grow-min">'+escT(x.codename)+'</b>'+
+        '<button class="go s-5dbscx" data-deblok="'+escT(x.key)+'" aria-label="'+T('blok.op','Blokkade opheffen')+': '+escT(x.codename)+'">'+T('blok.op','Blokkade opheffen')+'</button></div>').join('')+'</details>';
+  }
+  function bindBlok(el){
+    el.querySelectorAll('[data-deblok]').forEach(b => b.addEventListener('click', async () => {
+      b.disabled = true;
+      try { await API.call('/member/unblock', { key: b.dataset.deblok }); toast(T('blok.weg','Blokkade opgeheven. Jullie zijn niet vanzelf weer verbonden.')); loadSocial(); }
+      catch(e){ b.disabled = false; toast(e.message); }
+    }));
+  }
+
   // Contacten-kaart op Home: na het toevoegen bericht of (video)bel je elkaar met één tik
   function snelBel(key, naam, video){ dmWith = key; dmNaam = naam; beginGesprek(video); }
   function renderContacts(){

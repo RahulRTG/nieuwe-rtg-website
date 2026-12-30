@@ -23,8 +23,8 @@ module.exports = (ctx) => {
     if (!Number.isFinite(cent) || cent < MIN_CENTEN) return { status: 400, error: 'Kies een bedrag van minstens € ' + (MIN_CENTEN / 100).toFixed(2) + '.' };
     if (cent > MAX_CENTEN) return { status: 400, error: 'Dit bedrag is te hoog voor een directe betaling.' };
     // Een gewone platformbetaling mag nooit doorgaan voor iets dat "rechtstreeks" heet.
-    if (betaal.AANBIEDER === 'stripe' && !betaal.CONNECT_SANDBOX)
-      return { status: 503, error: 'Rechtstreeks betalen staat veilig uit totdat Stripe Connect met gecontroleerde partneraccounts is geactiveerd.' };
+    if (['stripe', 'mollie', 'adyen'].includes(betaal.AANBIEDER) && !betaal.CONNECT_SANDBOX)
+      return { status: 503, error: 'Rechtstreeks betalen staat veilig uit totdat uitbetalen naar gecontroleerde partneraccounts (Stripe Connect) is geactiveerd.' };
     if (betaal.CONNECT_SANDBOX && !s.stripeAccount)
       return { status: 409, error: 'Deze partner heeft nog geen Connected Account in de lokale sandbox.' };
     // idempotentie tegen dubbeltik: zelfde lid + zelfde idem = zelfde betaling

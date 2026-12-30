@@ -64,6 +64,22 @@ test('een dienst aan een afwezig teamlid: wel ingepland, met waarschuwing, en zi
 
     const alsMw = await api('festival/diensten', { festival: fid, editie: eid, dag }, mw.tok);
     assert.equal(alsMw.body.team, undefined, 'een medewerker krijgt de teamlijst niet mee');
+
+    /* EN ZIEKTE HEEFT EEN EINDE (29 december 2026). De melding kwam binnen zonder
+       einddatum en niets kon er een op zetten: het rooster en de loonrun hielden
+       iemand voor altijd afwezig. */
+    assert.equal((await api('staff/leave/request', { soort: 'ziek' }, mw.tok)).status, 409, 'een tweede melding naast een lopende kan niet');
+    const beter = await api('staff/leave/beter', {}, mw.tok);
+    assert.equal(beter.status, 200, JSON.stringify(beter.body));
+    assert.equal(beter.body.entry.tot, vandaag, 'vandaag gemeld en vandaag beter: de laatste ziektedag is vandaag');
+    assert.equal(beter.body.entry.status, 'hersteld');
+    assert.equal((await api('staff/leave/beter', {}, mw.tok)).status, 404, 'er loopt daarna niets meer');
+    const morgen = new Date(Date.parse(vandaag + 'T00:00:00Z') + 86400000).toISOString().slice(0, 10);
+    const dag2 = (await api('festival/dag', { festival: fid, editie: eid, datum: morgen, open: '00:00', sluit: '23:59' }, baas.tok)).body.dag.id;
+    const na = await api('festival/dienst', { festival: fid, editie: eid, dag: dag2, plek, van: '10:00', tot: '14:00', staffId: mw.wie.id }, baas.tok);
+    assert.equal(na.status, 200, JSON.stringify(na.body));
+    // ZAKT OP: zonder verzuim.sluit() blijft hij ook morgen afwezig
+    assert.equal(na.body.afwezigWaarschuwing, undefined, 'na beter melden is hij morgen gewoon in te plannen');
   } finally {
     stop(srv.child);
     try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) { /* opruimen mag falen */ }

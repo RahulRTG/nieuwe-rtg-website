@@ -68,6 +68,7 @@ module.exports = (ctx) => {
      stilletjes de oude weg nemen -- geld dat beweegt zonder besluit, zonder
      bewijs en zonder spoor. Hij weigert met de weg erbij (opnieuw aanvragen). */
   tweedeHand.registreer('bank.incasso', {
+    mag: (lijf, wie) => require('./risicotekenaar')(kern.voornemens && lijf && lijf.voornemen ? kern.voornemens.vind(String(lijf.voornemen)) : null, wie.bevestigdDoor),
     wat: 'een incassoronde draaien (vaste betalingen innen)', geld: true,
     voerUit: async (lijf, wie) => {
       const ketenlaag = kern.geldketen;

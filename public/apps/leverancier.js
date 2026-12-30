@@ -824,6 +824,7 @@
     $('#station').classList.remove('on');
     // Verbergen alleen houdt oude dossiers en pending reishosts verbonden.
     $('#stBody').replaceChildren();
+    RTGApp.meldAf([API.token]); // ook op de server uit, alleen dit toestel
     API.token = null; state = null; S = null; notifs = [];
     try { localStorage.removeItem('rtg_sup_token'); localStorage.removeItem('rtg_sup_station'); } catch(e){}
     $('#app').classList.remove('active');
@@ -4870,50 +4871,10 @@
     const opP = $('#swOpPlaats'); if (opP) opP.addEventListener('click', async () => { const titel = $('#swOpTitel').value.trim(); if (!titel) return; try { await API.call('/supplier/samenwerking/oproep', { titel, omschrijving: $('#swOpOms').value, soort: $('#swOpSoort').value, budget: Number($('#swOpBudget').value)||0 }); toast(T('sw.oproepok','Oproep geplaatst; creators zien het.')); laadSamenwerking(); } catch(e){ toast(e.message); } });
   }
 
-  /* ---------- de ledenprijsgarantie: wat leden bij ons lager zagen ----------
-     De zaak geeft gelijk of zegt waarom niet; RTG betaalt het verschil en
-     beslist als zaak en lid het niet eens zijn. Alleen de leiding reageert.
-     Server: routes/member/prijsgarantie.js. */
-  let prijsSup = null;
-  async function laadPrijsSup(){
-    if (!API.live) return;
-    try { prijsSup = await API.call('/supplier/prijsgarantie', {}); }
-    catch(e){ prijsSup = { meldingen: [], fout: true }; }
-    tekenPrijsSup();
-  }
-  function tekenPrijsSup(){
-    const el = $('#prijsMeldSup'); if (!el || el.contains(document.activeElement) && el.querySelector('form:not([hidden])')) return;   // wie een reden typt, houdt zijn tekst
-    if (prijsSup.fout){ el.innerHTML = '<div class="card sub">'+T('pgs.fout','De prijsmeldingen van leden zijn nu niet te laden.')+'</div>'; return; }
-    const rij = prijsSup.meldingen; if (!rij.length){ el.innerHTML = ''; return; }
-    const mag = actor().manager;
-    const stand = { ERKEND: T('pgs.erkend','u gaf gelijk, RTG zet het recht'), BETWIST: T('pgs.betwist','u bent het er niet mee eens, RTG beslist'),
-      AFGEWEZEN: T('pgs.af','afgewezen door RTG'), RECHTGEZET: T('pgs.recht','rechtgezet door RTG') };
-    el.innerHTML = '<div class="card"><div class="tt-h">'+T('pgs.titel','Ledenprijsgarantie')+'</div>'+
-      '<p class="sub h-mt30">'+T('pgs.uitleg','Een lid betaalt via RTG nooit meer dan bij u aan de balie. Deze leden zagen bij u een lagere prijs. Het verschil betaalt RTG.')+'</p>'+
-      rij.slice(0, 30).map(m => '<div class="mitem" data-pgs="'+esc(m.id)+'"><div class="h-flex1"><b>'+esc(m.omschrijving)+'</b>'+
-        '<div class="ds">'+esc(m.codenaam || '')+' \u00B7 '+T('pgs.betaald','betaalde')+' '+eur(m.betaald)+' \u00B7 '+T('pgs.zag','zag')+' '+eur(m.gezien)+'</div>'+
-        (m.bewijs ? '<div class="ds">'+esc(m.bewijs)+'</div>' : '')+
-        (m.status !== 'GEMELD' ? '<div class="ds">'+(stand[m.status] || '')+(m.reden && m.status !== 'ERKEND' && m.status !== 'RECHTGEZET' ? ': '+esc(m.reden) : '')+'</div>'
-          : !mag ? '<div class="ds">'+T('pgs.leiding','De leiding reageert hierop.')+'</div>'
-          : '<div class="row-gap h-mt50"><button class="obtn primary" data-pgsja>'+T('pgs.ja','Klopt, geef gelijk')+'</button><button class="obtn" data-pgsnee>'+T('pgs.nee','Klopt niet')+'</button></div>'+
-            '<form hidden><label class="sub" for="pgs-'+esc(m.id)+'">'+T('pgs.waarom','Waarom klopt dit niet? Het lid leest dit.')+'</label><input class="st-in" id="pgs-'+esc(m.id)+'" maxlength="300" required>'+
-            '<button class="obtn primary h-mt50">'+T('pgs.stuur','Verstuur')+'</button></form>')+'</div></div>').join('')+'</div>';
-    const doe = async (pad, body, tekst) => {
-      try { await API.call('/supplier/prijsgarantie/'+pad, body); toast(tekst); el.replaceChildren(); await laadPrijsSup(); } catch(e){ toast(e.message); }
-    };
-    el.querySelectorAll('[data-pgs]').forEach(r => {
-      const id = r.dataset.pgs, ja = r.querySelector('[data-pgsja]'), f = r.querySelector('form'); if (!ja) return;
-      ja.addEventListener('click', () => doe('erken', { id }, T('pgs.klaarja','Dank u. RTG zet het verschil recht.')));
-      r.querySelector('[data-pgsnee]').addEventListener('click', () => { f.hidden = false; f.querySelector('input').focus(); });
-      f.addEventListener('submit', e => { e.preventDefault(); doe('betwist', { id, reden: f.querySelector('input').value }, T('pgs.klaarnee','Verstuurd. RTG kijkt ernaar.')); });
-    });
-  }
-
   // ---- facturen: automatisch bij elke verkoop, plus de AI-factuurtool ----
   let fact = null, factAiAntwoord = '';   // het laatste AI-antwoord blijft staan over herbouw heen
   async function laadFacturen(){
     if (!API.live) return;
-    laadPrijsSup();
     try { fact = await API.call('/supplier/facturen/mijn', {}); } catch(e){ fact = { verkocht:[], gekocht:[], stats:{} }; }
     renderFacturen();
   }
@@ -5614,7 +5575,7 @@
       try { await API.call('/supplier/mode/bezorg/setup', { aan: $('#mbAan').checked, kosten:$('#mbKosten').value, gratisVanaf:$('#mbGratis').value, waardegrensId:$('#mbId').value }); toast(T('mb.opgeslagen','Bezorgdienst bijgewerkt.')); renderModeBezorg(); } catch(e){ toast(e.message); }
     });
     el.querySelectorAll('[data-mbneem]').forEach(b => b.addEventListener('click', async () => { try { await API.call('/supplier/mode/bezorg/neem', { ref:b.dataset.mbneem }); renderModeBezorg(); } catch(e){ toast(e.message); } }));
-    el.querySelectorAll('[data-mbretour]').forEach(b => b.addEventListener('click', async () => { const r = prompt(T('mb.retourreden','Reden van retour?'),'Past niet'); if (r===null) return; try { await API.call('/supplier/mode/bezorg/retour', { ref:b.dataset.mbretour, reden:r }); renderModeBezorg(); } catch(e){ toast(e.message); } }));
+    el.querySelectorAll('[data-mbretour]').forEach(b => b.addEventListener('click', async () => { const r = prompt(T('mb.retourreden','Reden van retour?'),'Past niet'); if (r===null) return; try { const t = await API.call('/supplier/mode/bezorg/retour', { ref:b.dataset.mbretour, reden:r }); if (t.terugCenten) toast(T('mb.terug','Terugbetaald aan het lid:')+' '+eur(t.terugCenten/100)); renderModeBezorg(); } catch(e){ toast(e.message); } }));
     el.querySelectorAll('[data-mbaf]').forEach(b => b.addEventListener('click', async () => {
       const code = prompt(T('mb.vraagcode','Bezorgcode van de klant (uit de app):')); if (!code) return;
       try { await API.call('/supplier/mode/bezorg/overhandig', { ref:b.dataset.mbaf, bezorgcode:code.trim(), idOk:true }); toast(''+T('mb.afgeleverd','Veilig afgeleverd.')); renderModeBezorg(); } catch(e){ toast(e.message); }
@@ -5624,7 +5585,7 @@
     const done = ['afgeleverd','retour','geannuleerd'].includes(b.status);
     return '<div class="' + (b.status==='onderweg' ? 's-18tbc4' : 's-1aizwhk') + '">'+
       '<div class="s-1x93s7l"><b class="s-1q6kbkp">'+esc(b.codenaam)+' · '+eur(b.waarde)+(b.kosten?' + '+eur(b.kosten):'')+'</b>'+
-      '<span class="sub">'+esc(b.status)+(b.idVereist?' · ':'')+'</span></div>'+
+      '<span class="sub">'+esc(b.status)+(b.betaald?' · '+T('mb.betaald','betaald'):'')+'</span></div>'+
       '<div class="sub">'+b.items.map(i=>i.aantal+'× '+esc(i.naam)+(i.maat?' ('+esc(i.maat)+')':'')).join(', ')+' · '+esc(b.adres)+'</div>'+
       (b.koerier?'<div class="sub">'+T('mb.koerier','koerier')+': '+esc(b.koerier)+'</div>':'')+
       (!done ? '<div class="s-1e47xc3">'+
@@ -7382,6 +7343,7 @@
       '<button class="obtn primary h-mt80" data-goto="price">'+T('sup.newprice','Nieuwe prijs doorgeven')+'</button></div>';
     if (has('menu')) extra += '<div class="card"><div class="s-e7z6gs">'+T('sup.menu','Menukaart')+'</div><div class="s-de44td">'+(state.menu||[]).length+' '+T('sup.dishesvisible','gerechten zichtbaar voor gasten.')+'</div><button class="obtn h-mt80" data-goto="menu">'+T('sup.viewmenu','Bekijk menu')+'</button></div>';
     $('#homeExtra').innerHTML = extra;
+    laadPrijsMeldingen();
     const boek = $('#homeBoek'); if (boek) boek.addEventListener('click', () => { kantoorSec = 'fin'; enterStation('kantoor'); });
     document.querySelectorAll('#content [data-goto]').forEach(b => b.addEventListener('click', ()=>openTab(b.dataset.goto)));
   }
@@ -8440,12 +8402,15 @@
       (prods.length ? prods.map(p =>
         '<div class="mitem"><div class="r1"><span class="nm">'+esc(p.name)+'</span><span class="row-mid-gap"><span class="pr">'+eur(p.price)+'</span>'+
         (canEdit?'<button class="rr-del" data-bzdel="'+p.id+'">\u2715</button>':'')+'</span></div>'+
-        (p.desc?'<div class="ds">'+esc(p.desc)+'</div>':'')+'</div>'
+        (p.desc?'<div class="ds">'+esc(p.desc)+'</div>':'')+
+        ((p.alcohol||(p.allergens&&p.allergens.length))?'<div class="ds">'+esc([p.alcohol?T('bz.alcohol','bevat alcohol'):'',(p.allergens||[]).join(', ')].filter(Boolean).join(' \u00B7 '))+'</div>':'')+'</div>'
       ).join('') : '<div class="empty">'+T('bz.leeg','Nog geen producten. Voeg ze hieronder toe; dan kan de dienst open.')+'</div>')+
       (canEdit ? '<div class="h-mt100">'+
         '<div class="field"><label>'+T('bz.f.naam','Product')+'</label><input id="bzName" placeholder="'+T('bz.f.naamph','Bijv. paella om mee te nemen')+'"></div>'+
         '<div class="row-gap"><div class="field h-flex2"><label>'+T('bz.f.desc','Omschrijving')+'</label><input id="bzDesc" placeholder="'+T('bz.f.descph','Kort en duidelijk')+'"></div>'+
         '<div class="field h-flex1"><label>'+T('bz.f.prijs','Prijs (\u20AC)')+'</label><input id="bzPrice" type="number" inputmode="decimal" placeholder="24"></div></div>'+
+        '<div class="field"><label>'+T('bz.f.allerg','Allergenen (met komma\u2019s)')+'</label><input id="bzAllergenen" placeholder="'+T('bz.f.allergph','Bijv. gluten, noten, melk')+'"></div>'+
+        '<label class="field s-hakdr6"><input type="checkbox" id="bzAlcohol" class="s-mcabm6"> '+T('bz.f.alcohol','Bevat alcohol (alleen voor leden met een geverifieerde leeftijd)')+'</label>'+
         '<button class="obtn primary" id="bzAdd">'+T('bz.f.voeg','Toevoegen')+'</button></div>' : '')+'</div>';
     el.innerHTML = html;
     // acties
@@ -8467,7 +8432,8 @@
     const voeg = document.getElementById('bzAdd');
     if (voeg) voeg.addEventListener('click', async () => {
       try {
-        await API.call('/supplier/bezorg/product', { name: $('#bzName').value, desc: $('#bzDesc').value, price: Number($('#bzPrice').value) });
+        await API.call('/supplier/bezorg/product', { name: $('#bzName').value, desc: $('#bzDesc').value, price: Number($('#bzPrice').value),
+          alcohol: $('#bzAlcohol').checked, allergens: $('#bzAllergenen').value });
         toast(T('bz.f.ok','Het product staat in het assortiment.'));
         await refresh(); openTab('bezorg');
       } catch(e){ toast(e.message); }
@@ -8862,7 +8828,7 @@
           : T('bh.luchtuit','Uit: de zaak staat niet op een luchthaven'), !!st.luchtzijde) +
       (st.luchtzijde ? '<div class="tt-add"><input id="bhLuchtPct" type="number" min="0" max="100" inputmode="numeric" value="'+(st.luchtToeslagPct==null?15:st.luchtToeslagPct)+'" class="s-186qv2w"><button id="bhLuchtPctZet">'+T('bh.pctzet','Toeslag % opslaan')+'</button></div>' : '')+
       '<div class="note-soft">'+T('bh.note','Dicht = leden kunnen direct niet meer bestellen of reserveren; de kaart blijft zichtbaar. Alles wordt gelogd.')+'</div></div>'+
-      kaartConnection() +
+      kaartVoordeel() + kaartConnection() +
       kaartGeschikt() +
       '<div class="card" id="bedrijfsprofiel"><h3>'+T('dna.titel','Uw bedrijfsinrichting')+'</h3><p>'+T('dna.intro','Vergelijk een uitbreiding zonder uw huidige inrichting te veranderen.')+'</p><button type="button" class="obtn" data-dna-open>'+T('dna.open','Bekijk activiteiten')+'</button><div data-dna-inhoud></div></div>'+
       '<div class="card"><div class="tt-h">'+T('bh.more','Verder beheren')+'</div>'+
@@ -8881,6 +8847,7 @@
       try { await API.call('/supplier/settings', { [b.dataset.set]: b.dataset.val === 'true' }); toast(T('bh.saved','Opgeslagen, leden zien het direct.')); await refresh(); openTab('beheer'); } catch(e){ toast(e.message); }
     }));
     koppelGeschikt(el, async () => { await refresh(); openTab('beheer'); });
+    koppelVoordeel(el, async () => { await refresh(); openTab('beheer'); });
     koppelConnection(el, async () => { await refresh(); openTab('beheer'); });
     koppelBedrijfsprofiel(el);
     const lp = $('#bhLuchtPctZet'); if (lp) lp.addEventListener('click', async () => {
@@ -10366,6 +10333,74 @@
         .filter(c => c.checked).map(c => c.dataset.geschikt);
       try { await API.call('/supplier/settings', { geschikt }); toast(T('bh.saved','Opgeslagen, leden zien het direct.')); if (klaar) klaar(); }
       catch(e){ toast(e.message); }
+    });
+  }
+  /* ---------- ledenprijsgarantie: een lid zag uw prijs elders lager ----------
+     Op Home en niet onder Bestellingen: ook een zaak zonder kaart kan er een
+     krijgen. Leeg blijft het blok weg. Beslissen is voor de manager. */
+  const pgBedrag = n => new Intl.NumberFormat(document.documentElement.lang || undefined, { style:'currency', currency:'EUR' }).format(n);
+  async function laadPrijsMeldingen(){
+    const wrap = $('#prijsMeldingen'); if (!wrap) return;
+    let lijst = [];
+    try { lijst = (await API.call('/supplier/prijsgarantie', {})).meldingen || []; } catch(e){ Util.vervang(wrap, []); return; }
+    const E = Util.el, mag = !!actor().manager;
+    const stand = { ERKEND: T('pg.z.erkend','Erkend; RTG kijkt het na en daarna betaalt u het verschil'), BETWIST: T('pg.z.betwist','Betwist; RTG beoordeelt het'),
+      RECHTGEZET: T('pg.z.recht','Betaald van uw RTG Pay-saldo'),
+      VERVALLEN: T('pg.z.vervallen','Vervallen: de bestelling is teruggestort'), AFGEWEZEN: T('pg.z.af','Afgewezen door RTG') };
+    const doe = async (pad, body, klaar) => {
+      try { await API.call('/supplier/prijsgarantie/' + pad, body); toast(klaar); await refresh(); } catch(e){ toast(e.message); }
+    };
+    const kaart = m => {
+      const stuk = pgBedrag(m.gezien / m.aantal);
+      return E('div', { class: 'order', dataset: { pm: m.id } },
+        E('div', { class: 'top' },
+          E('div', {},
+            E('div', { class: 'who' }, m.omschrijving + ' · ', E('span', { class: 'cn' }, m.codenaam || '')),
+            E('div', { class: 'ref' }, (m.ref ? m.ref + ' · ' : '') + timeAgo(m.at))),
+          E('div', { class: 'amt' }, pgBedrag(m.verschil))),
+        E('p', { class: 'softline' }, T('pg.z.zag','Betaalde') + ' ' + pgBedrag(m.betaald / m.aantal) + ', ' + T('pg.z.bijU','zag bij u') + ' ' + stuk + ' ' +
+          T('pg.z.perstuk','per stuk') + (m.bewijs ? '. ' + m.bewijs : '.')),
+        m.status !== 'GEMELD' ? E('p', { class: 'softline' }, (m.status === 'RECHTGEZET' && !m.verrekend ? T('pg.z.goed','Goedgekeurd; gaat van uw RTG Pay-saldo zodra dat toereikend is') : stand[m.status]) + (m.reden ? ': ' + m.reden : ''))
+          : mag ? E('div', { class: 'acts' },
+            E('button', { class: 'obtn primary js-pgja', onclick: () => doe('erken', { id: m.id }, T('pg.z.ok','Erkend. Uw prijs is aangepast waar die op de kaart staat.')) },
+              T('pg.z.klopt','Klopt, zet mijn prijs op') + ' ' + stuk + ' ' + T('pg.z.enbetaal','en betaal') + ' ' + pgBedrag(m.verschil)),
+            E('button', { class: 'obtn warn js-pgnee', onclick: () => {
+              const reden = window.prompt(T('pg.z.waarom','Waarom klopt dit niet? Het lid en RTG lezen uw antwoord.'));
+              if (reden && reden.trim()) doe('betwist', { id: m.id, reden: reden.trim() }, T('pg.z.door','Doorgegeven aan RTG.'));
+            } }, T('pg.z.nee','Klopt niet')))
+          : E('p', { class: 'softline' }, T('pg.z.manager','Een manager van uw zaak antwoordt hierop.')));
+    };
+    const open = lijst.filter(m => m.status === 'GEMELD'), rest = lijst.filter(m => m.status !== 'GEMELD').slice(0, 5);
+    Util.vervang(wrap, lijst.length ? [E('div', { class: 'card' },
+      E('div', { class: 'tt-h' }, T('pg.z.kop','Ledenprijsgarantie')),
+      E('p', { class: 'softline' }, T('pg.z.uitleg','Een lid zag uw eigen prijs lager dan in de app. Het gaat alleen om uw eigen prijzen. Klopt het, dan betaalt u het verschil van uw RTG Pay-saldo.')),
+      open.concat(rest).map(kaart))] : []);
+  }
+/* HET LEDENVOORDEEL van deze zaak (server/kern/ledenvoordeel.js). De manager
+   kiest zelf; zonder keuze is er geen voordeel. Het bedrag gaat van de eigen
+   prijs af en RTG vult niets aan: dat staat er dus bij VOOR er wordt opgeslagen. */
+  const lvPct = () => Number((state.settings || {}).ledenvoordeelPct) || 0;
+  const lvUitleg = pct => pct > 0
+    ? pct + '%: ' + T('lv.reken','een prijs van € 20,00 wordt voor een lid') + ' ' + eur(Math.round(2000 * (100 - pct) / 100) / 100) + '. ' + T('lv.zelf','Het verschil betaalt u zelf; RTG vult het niet aan.')
+    : T('lv.uit','U geeft nu geen ledenvoordeel. Leden betalen uw gewone prijs.');
+  function kaartVoordeel(){
+    const oud = $('#lvPct'), nu = lvPct();
+    // Een live verversing wist niet wat u net typt.
+    const veld = oud && Number(oud.dataset.nu) === nu ? oud.value : nu;
+    return '<div class="card"><div class="tt-h">' + T('lv.kop','Ledenvoordeel') + '</div>' +
+      '<div class="note-soft">' + T('lv.uitleg','Geef leden korting op uw kaart, bezorging, diensten, tickets, verhuur en ritten in de app. U kiest zelf of u meedoet en hoeveel; 0 zet het uit. Leden zien meteen de lagere prijs. Kamers, events, artikelen en uw eigen kassa vallen erbuiten, en lopende bestellingen veranderen niet.') + '</div>' +
+      '<div class="tt-add"><input id="lvPct" type="number" min="0" max="50" step="0.5" inputmode="decimal" data-nu="' + nu + '" value="' + esc(String(veld)) + '" aria-label="' + T('lv.veld','Ledenvoordeel in procenten') + '"><button id="lvZet">' + T('lv.zet','Voordeel opslaan') + '</button></div>' +
+      '<div class="note-soft" id="lvUitleg" aria-live="polite">' + lvUitleg(Number(veld) || 0) + '</div></div>';
+  }
+  function koppelVoordeel(el, klaar){
+    const veld = el.querySelector('#lvPct');
+    veld.addEventListener('input', () => { el.querySelector('#lvUitleg').textContent = lvUitleg(Number(veld.value) || 0); });
+    el.querySelector('#lvZet').addEventListener('click', async () => {
+      try {
+        await API.call('/supplier/settings', { ledenvoordeelPct: veld.value });
+        toast(T('lv.klaar','Ledenvoordeel opgeslagen. Leden zien het direct.'));
+        klaar();
+      } catch(e){ toast(e.message); }
     });
   }
   /* Alleen een voorstel: dezelfde werkvormenbron, geen lokale bedrijfsopslag.

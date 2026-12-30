@@ -40,7 +40,7 @@ test('Table hervat twee gelegenheden met eigen invoer, bronherstel en begrensde 
   await page.unroute('**/api/member/rechterhand/table/gast');await one.locator('#bronHerstel button').click();await one.locator('#gAdd:not([disabled])').waitFor();assert.equal(await one.locator('#gN').inputValue(),'Volgende gast');
   await one.locator('#main').screenshot({path:'/tmp/rtg-widget-table.png'});
   const general=await ctx.newPage();h.letOpFouten(general,errors);await general.goto(srv.base+'/apps/table.html');
-  await general.locator('#nN').fill('Derde diner');await general.locator('#nDoe').click();await general.locator('.ev').filter({hasText:'Derde diner'}).click();await general.locator('#gN').waitFor();
+  await general.locator('#nN').fill('Derde diner');await general.locator('#nDoe').click();await general.getByRole('navigation',{name:'Delen van deze app'}).getByRole('button',{name:'Gelegenheden',exact:true}).click();await general.locator('.ev').filter({hasText:'Derde diner'}).click();await general.locator('#gN').waitFor();
   assert.equal((await api(route+'table',{},token)).events.length,3);
   await api(route+'table/weg',{id:first.id},token);
   const missing=await ctx.newPage();h.letOpFouten(missing,errors);await missing.goto(srv.base+'/apps/table.html?gelegenheid='+first.id);

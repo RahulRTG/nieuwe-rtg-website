@@ -4328,3 +4328,37 @@ voltooid. Er is niet gedeployd.
 Afsluitende repositorycontrole: **78/78 geslaagd**. DS-controle: geen
 schendingen, 313 gemigreerde schermen. De bestaande 912 verlopen APPWERKT-
 bewijzen blijven gemeld en zijn niet door deze schermproeven gekwalificeerd.
+
+## Instellingen en de zes voorkeurvensters — 30 december 2026
+
+`/apps/ik.html` gebruikt de volledige DS-root met centrale kleuren, letters,
+subtiele wereldaccenten en één Edge. De lokale donkere stijl, dikke
+scheidingen en overlappende legacy-presentatie zijn verwijderd. Profiel,
+Rahul-voorkeuren, weergave, bediening, vrijwillige context en makerswerk
+blijven bij hun bestaande gegevenshouders. Edge opent de bestaande
+instellingsvensters en de privacydeur; openen bewaart niets.
+
+De vensters gebruiken een native modale dialoog met focusbegrenzing,
+Escape en focusherstel. Meldingen staan binnen de dialoog en blijven daardoor
+zichtbaar boven de afgeschermde pagina. Een onbereikbaar profiel blokkeert
+Bewaren, zodat lege, nog niet geladen velden geen bestaande voorkeuren
+overschrijven. Opslagfouten tonen geen succes; de serverstand blijft leidend.
+
+Gerichte lokale validatie: **115/115 tests geslaagd, zonder skips**, inclusief
+bestaande makerswerk- en toegankelijkheidsketens, DS-contract en laadgraaf.
+De nieuwe browserketen bewaart en leest echte profielgegevens terug, controleert
+zoeken, Edge zonder mutatie, focus, opslagfout en bronherstel. Overzicht en
+alle zes vensters zijn gecontroleerd op 390/820/1440 pixels in licht, donker
+en bordeaux; daarnaast RTL op het overzicht en 200% tekst in het profiel.
+Mobiele schermafbeeldingen zijn visueel bekeken. Logs en beelden staan onder
+`.review/settings-*`.
+
+Stand: **314/330 productroutes aangesloten; 16 resteren**. De inventaris
+bevat daarnaast drie DS-voorbeeldbronnen. Dit sluit de resterende migraties,
+EAP/Trust Anchor-kwalificatie of onafhankelijke productietoetsing niet af.
+
+Na de laatste vormcorrectie zijn alle drie betrokken browserketens opnieuw
+geslaagd (**3/3**). Build en websitebeeldgeneratie slagen. De afsluitende
+repositorycontrole slaagt **78/78**; de DS-controle meldt geen schendingen.
+De bestaande 912 verlopen APPWERKT-bewijzen blijven gemeld. Het afsluitlog
+staat in `.review/settings-check-final.log`; er is niet gedeployd.

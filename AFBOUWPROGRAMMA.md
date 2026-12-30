@@ -50,6 +50,14 @@ actiehelper en domeinschermen blijven eigenaar, geen nieuwe testinfrastructuur.
 Retirement: de zwakke bewijsasserties vervangen, geen capability verwijderd.
 De kalendergebonden loonregelopvolging en de overige masteropdracht blijven open.
 
+Voorbereiding op 9d99bce81: alle 18 broncontroles groen, registerbatch
+843/844 met uitsluitend een achterlopende Experience-bronhash na de testwijziging.
+Ronde 96de69a7-cb38-45bd-b904-c89fc41381ba; log livinglab-studie-ready.log.
+De bestaande generator vernieuwt uitsluitend sourceHash in EXPERIENCEWERKT.json;
+geen dekkings- of kwalificatiestatus wijzigt. Daarna 17/17 gerichte Experience-tests
+groen, nul skips (livinglab-experience-test.log). Nieuwe volledige voorbereiding
+vereist; impactplan 1097 unit- en 19 browserbestanden, CI_FULL_REQUIRED.
+
 ### Remote regressies na capabilitypaginering — vervolg op 4a249a273
 
 CI-run 52633925606 op 4a249a273 faalde in drie unitscherven en schermschijf 1.

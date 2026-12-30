@@ -21,7 +21,7 @@ module.exports = [
   { id: 'bk-reizen', categorie: 'Diensten (leden)', naam: 'Reizen boeken', standaard: true, doelgroepen: LEDEN_GAST,
     uitleg: 'Het boeken zelf: aanbod, slots, betalen en de eigen boekingen, inclusief het partnerkanaal voor niet-leden.', paden: ['/api/book', '/api/booking', '/api/bookings', '/api/hotels', '/api/partnertrips'] },
   { id: 'bk-verblijf', categorie: 'Diensten (leden)', naam: 'Verblijf en reserveringen', standaard: true, doelgroepen: LEDEN,
-    uitleg: 'Verblijf, de deur van een kamer, reserveren en het annuleren daarvan.', paden: ['/api/verblijf', '/api/reserveer', '/api/reservering', '/api/reserveringen', '/api/annuleer'] },
+    uitleg: 'Verblijf, de deur van een kamer, reserveren (met een betaling vooraf als de zaak een bedrag per persoon instelt) en het annuleren daarvan.', paden: ['/api/verblijf', '/api/reserveer', '/api/reservering', '/api/reserveringen', '/api/annuleer'] },
   { id: 'bk-zakelijk', categorie: 'Diensten (leden)', naam: 'Kopen op rekening van je bedrijf', standaard: true, doelgroepen: LEDEN,
     uitleg: 'Een medewerker boekt of bestelt namens zijn bedrijf en ziet zijn eigen aanvragen. De verkoper kiest per bedrijf of dat mag. Uit: alles gaat weer op eigen rekening.', paden: ['/api/aankoop'] },
   { id: 'bk-reiswijzer', categorie: 'Diensten (leden)', naam: 'Reiswijzer en landeninfo', standaard: true, doelgroepen: LEDEN_GAST,

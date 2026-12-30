@@ -42,6 +42,8 @@ module.exports = function hangHulplaagOp(kern, hulp) {
     /* Een klacht van een lid gaat over iets van HEM: gezocht in dezelfde lijsten die
        hij zelf ziet (Mijn Mall en zijn ritten), dus nooit in die van een ander. */
     meld: (key, note) => (kern.meldLid ? kern.meldLid(key, note) : null),
+    // het geld van een verblijf bij RTG Thuis wacht op het besluit over een klacht
+    verblijfgeld: { taken: () => kern.thuis.thuisGeldTaken(), stand: ref => kern.thuis.thuisGeldStand(ref), besluit: (ref, terug, sleutel) => kern.thuis.thuisGeldBesluit(ref, terug, sleutel) },
     eigenHandeling: (sessie, soort, code) => {
       if (soort === 'rit') {
         const o = ((kern.mobiliteitLid && kern.mobiliteitLid.mobMijn(sessie).ritten) || []).find(x => x.ref === code);
@@ -49,9 +51,26 @@ module.exports = function hangHulplaagOp(kern, hulp) {
       }
       const mijn = kern.mall && kern.mall.mallBestellingen;
       const r = mijn && mijn.mijn(sessie.key, kern.liveCodename && kern.liveCodename(sessie)).bestellingen.find(x => x.id === code && x.soort === soort);
-      return r ? { soort, code, titel: (r.titel + ' bij ' + r.aanbieder).slice(0, 120) } : null;
+      if (r) return { soort, code, titel: (r.titel + ' bij ' + r.aanbieder).slice(0, 120) };
+      // een verblijf in het huis dat dit lid verhuurt: dezelfde weg, zonder greep op het geld
+      const h = soort === 'verblijf' && kern.thuis.thuisHostVerblijf(kern.liveCodename && kern.liveCodename(sessie), code);
+      return h ? { soort, code, titel: h.titel, kant: 'host' } : null;
     }
   }));
+
+  /* Wat een medewerker na een gegronde melding met een lid kan doen (kern/moderatie-maatregel.js).
+     Beëindigen loopt over de opzegweg die er al was, met bevestiging en al; een pas zonder
+     afspraak gaat langs de bestaande weg van het kantoor naar gast. */
+  const accountId = key => Number(String(key).replace(/^user-/, ''));
+  kern.gedragsmaatregel = require('../kern/moderatie-maatregel')({ db, save, notify: (k, m) => kern.notify(k, m),
+    pasVan: key => (accounts.getUserById(accountId(key)) || {}).tier || 'guest',
+    audit: (wie, wat) => kern.afdelingen && kern.afdelingen.audit(wie, wat),
+    opzeggen: async (key, { door, reden }) => {
+      const id = accountId(key), { lidAbonnement, naarGast } = kern.aanmeldingen, u = accounts.getUserById(id);
+      if (!u || u.tier === 'guest') return { ok: true }; // het lid zei zelf al op
+      const v = lidAbonnement.opzegVoorbeeld(id);
+      return v.status === 404 ? naarGast.kantoor(id, door, reden) : v.error ? v : naarGast.lidEinde(id, v);
+    } });
 
   /* RTG Service (kern/service/): de gedeelde envelop over de vier hulplijnen
      die dit huis al had -- de AI van de RTG Pass, de menselijke concierge, de

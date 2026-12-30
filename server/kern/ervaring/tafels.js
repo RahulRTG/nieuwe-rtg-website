@@ -5,6 +5,7 @@ const { createHash } = require('crypto');
 const beleid = require('../reservering/beleid');
 const huisklok = require('../../lib/klok').nu; // het beleid rekent in milliseconden, `nu` is hier een tekst
 const capaciteit = require('../reservering/capaciteit');
+const { betaalVerlopen } = require('../reservering/aanbetaling');
 const { zaakbeeld } = require('../reservering/zaakbeeld');
 
 module.exports = (ctx) => {
@@ -22,12 +23,22 @@ module.exports = (ctx) => {
       .find(x => x.id === rid && x.supplierCode === supplierCode) });
   // hoe een tafel ophoudt zonder de gast: de zaak annuleert, of niemand antwoordt
   const einde = require('./tafel-einde')({ ...ctx, reserveringen: () => db.data.reserveringen || [] },
-    { naBesluit: r => naBesluit(r), vonkMatch: vindVonkMatch });
+    { naBesluit: r => naBesluit(r), vonkMatch: vindVonkMatch, geldTerug: (r, reden) => geld.zetTerug(r, reden) });
+  // wat de gast vooraf betaalt: ./tafel-aanbetaling.js. De zaak hoort pas van de tafel als hij betaald is.
+  const geld = require('./tafel-aanbetaling')({ ...ctx, zaakVan: findSupplier, reserveringen: () => db.data.reserveringen || [] },
+    { antwoordTot: capaciteit.antwoordTot, naBetaling: r => meldZaak(r) });
+  function loopTafelsNa(lijst) {
+    const n = geld.loopGeldNa(lijst) + einde.loopTafelsNa(lijst);
+    geld.werkTerugAf(lijst).catch(() => {});   // lukt het nu niet, dan de volgende ronde
+    return n;
+  }
+  const meldZaak = require('./tafel-bericht')(ctx);
 
   function beslisReservering(supplier, rid, action, authority) {
-    einde.loopTafelsNa((db.data.reserveringen || []).filter(r => r.id === rid)); // te laat is te laat
+    loopTafelsNa((db.data.reserveringen || []).filter(r => r.id === rid)); // te laat is te laat
     const uit = besluit(supplier, rid, action, authority);
     if (!uit || !uit.ok) return uit;
+    if (uit.reservering.status === 'geweigerd' && geld.zetTerug(uit.reservering, 'De zaak kon u niet plaatsen')) save();
     naBesluit(uit.reservering);   // een vervangende tafel: ./tafel-vervang
     return { ...uit, reservering: zaakbeeld(uit.reservering) };   // het antwoord gaat naar de zaak
   }
@@ -38,10 +49,10 @@ module.exports = (ctx) => {
     let veranderd = false;
     for (const r of lijst) if (beleid.rijp(r, huisklok())) veranderd = true;
     if (veranderd) save();
-    einde.loopTafelsNa(lijst);
+    loopTafelsNa(lijst);
   }
 
-  function reserveerTafel(sess, codename, body) {
+  function reserveerTafel(sess, codename, body, { alBetaald = false } = {}) {
     const s = findSupplier(body.supplierCode);
     if (!s) return { status: 404, error: 'Partner niet gevonden.' };
     /* Dezelfde vraag nog eens is geen tweede tafel: wie geen antwoord kreeg, mag op dezelfde sleutel opnieuw vragen en
@@ -60,7 +71,7 @@ module.exports = (ctx) => {
     const personen = Math.min(20, Math.max(1, parseInt(body.personen, 10) || 2));
     // dubbele aanvraag voor hetzelfde moment tegenhouden
     if ((db.data.reserveringen || []).some(r => r.customerKey === sess.key && r.supplierCode === s.code &&
-      r.datum === datum && r.tijd === tijd && ['aangevraagd', 'bevestigd'].includes(r.status)))
+      r.datum === datum && r.tijd === tijd && ['aangevraagd', 'bevestigd', 'wacht-op-betaling'].includes(r.status) && !betaalVerlopen(r)))
       return { status: 409, error: 'U heeft hier al een reservering voor dit moment.' };
     // Beschikbaarheid opnieuw beoordelen bij uitvoering, niet alleen bij tonen.
     const capacityTimer = metricTimer({ capability: 'hospitality.availability.check',
@@ -82,6 +93,11 @@ module.exports = (ctx) => {
       policy: { id: 'hospitality-policy', version: 1, decision: 'SHADOW' } });
     if (!beschikbaar)
       return {status:409,error:'Dit tijdstip is inmiddels vol. Kies een andere tijd.'};
+    // het gedeelde reserverings-beleid: 24u bedenktijd (of last-minute/per-direct)
+    const begin = beleid.beginToestand({ datum, tijd, perDirect: !!body.perDirect, nu: huisklok() });
+    // vraagt de zaak iets vooraf, dan moet de gast dat bedrag hebben gezien (Vonk nam het zelf al)
+    const vooraf = alBetaald ? { centen: 0 } : geld.vraagVooraf(s, personen, begin, body.aanbetalingCenten);
+    if (vooraf.error) return vooraf;
     const bookingTimer = metricTimer({ capability: 'reservation.request', boundary: 'supplier:' + s.code });
     const r = {
       id: id(), supplierCode: s.code, supplierName: s.name,
@@ -90,10 +106,8 @@ module.exports = (ctx) => {
       status: 'aangevraagd', at: nu(), ...(idem ? { idem } : {})
     };
     r.antwoordTot = capaciteit.antwoordTot(r, s);   // daarna is de aanvraag verlopen: ./tafel-einde.js
-    // het gedeelde reserverings-beleid: 24u bedenktijd (of last-minute/per-direct),
-    // en een eventuele aanbetaling die de zaak vraagt.
-    const aanbetalingCenten = (s.settings && s.settings.aanbetalingCenten) || 0;
-    Object.assign(r, beleid.beginToestand({ datum, tijd, perDirect: !!body.perDirect, aanbetalingCenten, nu: huisklok() }));
+    Object.assign(r, begin, { aanbetalingCenten: vooraf.centen, aanbetaald: !vooraf.centen });
+    if (vooraf.centen) geld.openstellen(r, vooraf.centen);
     db.data.reserveringen.unshift(r);
     db.data.reserveringen = db.data.reserveringen.slice(0, 20000);
     try { save(); }
@@ -109,26 +123,25 @@ module.exports = (ctx) => {
       predicate: 'reservation.requested', value: { status: r.status },
       evidence: { status: r.status, supplierRef: s.code, date: datum, time: tijd, people: personen },
       policy: { id: 'hospitality-policy', version: 1, decision: 'SHADOW' } });
-    notifySupplier(s.code, { icon: 'table', title: 'Nieuwe reservering', body: codename + ': ' + datum + ' ' + tijd + ', ' + personen + 'p' + (r.notitie ? ' · ' + r.notitie : '') + (r.perDirect ? ' · per direct' : r.lastMinute ? ' · last-minute' : ' · in bedenktijd') });
-    sseToSupplier(s.code, 'sync', { scope: 'reserveringen' });
-    sseToOffice('sync', { scope: 'orders' });
+    if (!vooraf.centen) meldZaak(r);
     return { ok: true, reservering: r };
   }
   function mijnReserveringen(key, limiet = 25) {
     const mijn = (db.data.reserveringen || []).filter(r => r.customerKey === key);
     rijpMaak(mijn);
-    return mijn.slice(0, limiet);
+    return mijn.slice(0, limiet).map(geld.voorGast);
   }
-  const annuleerReservering = require('./tafel-afzegging')({ save, notifySupplier, sseToSupplier,
+  const annuleerReservering = require('./tafel-afzegging')({ save, notifySupplier, sseToSupplier, naAfzegging: r => geld.naAfzegging(r),
     vindEigen: (key, rid) => (db.data.reserveringen || []).find(x => x.id === rid && x.customerKey === key) });
   /* ---- 1b. de tafelplanning: van losse aanvragen naar een gedekte avond ----
      De toewijzing, de komst-meldingen en de walk-in draaien als submodule op
      dezelfde context (plus de gedeelde rijpMaak-sweep); zie
      ervaring/tafelplanning.js. */
-  const { tafelplanning, reserveringTafel, reserveringKomst, walkIn } = require('./tafelplanning')(ctx, { rijpMaak });
+  const { tafelplanning, reserveringTafel, reserveringKomst, walkIn } = require('./tafelplanning')(ctx, { rijpMaak, geld });
 
   const { tafelHerstel, naBesluit } = require('./tafel-vervang')(ctx, { reserveer: reserveerTafel, annuleer: annuleerReservering });
-  tafelHerstel.einde = einde;   // opzet/kernlaag2b.js en kernlaag5.js lezen hem hier
+  tafelHerstel.geld = geld;
+  tafelHerstel.einde = { ...einde, loopTafelsNa };   // opzet/kernlaag2b.js en kernlaag5.js lezen hem hier
 
   return { tafelHerstel, reserveerTafel, mijnReserveringen, annuleerReservering, beslisReservering,
     tafelplanning, reserveringTafel, reserveringKomst, walkIn };

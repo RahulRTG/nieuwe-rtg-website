@@ -38,7 +38,7 @@ async function inloggen() {
 }
 async function oogst(sleutel, tot = ['aanvaard', 'klaar', 'afrond']) {
   const p = await product();
-  const id = (await goed('/api/mall/land-bestel', { code: 'CANFERRER', productId: p.id, aantal: 2, sleutel }, lid)).bestelling.id;
+  const id = (await goed('/api/mall/land-bestel', { code: 'CANFERRER', productId: p.id, aantal: 2, sleutel, totaal: Math.round(p.prijs * 200) / 100 }, lid)).bestelling.id;
   for (const actie of tot) await goed('/api/supplier/boerderij/bestelling', { id, actie }, boer);
   return { id, p };
 }
@@ -130,7 +130,8 @@ test('afwijzen kost een reden, en daarna mag het lid het opnieuw vragen', async 
 
 test('het eigen merk: het kantoor neemt de retour in behandeling', async () => {
   const slug = (await goed('/api/commerce/aanbod', {}, lid)).koopbaren.find(k => k.bron === 'eigen-merk' && k.werkwoorden.includes('bevestig')).id.slice(6);
-  const r0 = await goed('/api/mall/bestel', { product: slug, slug, aantal: 1, sleutel: 'e1' }, lid);
+  const keus = { product: slug, slug, aantal: 1, sleutel: 'e1' }, { totaal } = (await api('/api/mall/bestel', keus, lid)).body;
+  const r0 = await goed('/api/mall/bestel', { ...keus, totaal }, lid);
   for (const actie of ['aanvaard', 'klaar', 'afrond']) await goed('/api/office/mall/bestelling', { id: r0.bestelling.id, actie }, office);
   const k = (await kiesbaar()).find(x => x.orderRef === r0.bestelling.id);
   const rid = (await vraag(k)).body.retour.id, zet = b => goed('/api/office/mall/retour', { id: rid, ...b }, office);

@@ -30,6 +30,8 @@ module.exports = function mallDraden(kern, hulp) {
     // de opgeslagen meldingen aan koper en verkoper, en het sein aan het kantoor
     notify: hulp.notify, notifySupplier: hulp.notifySupplier,
     seinKantoor: () => { if (hulp.sseToOffice) hulp.sseToOffice('sync', { scope: 'mall' }); },
+    // vooraf betalen en de factuur: RTG Pay en de facturatie ontstaan later
+    payVan: () => kern.pay, facturatieVan: () => kern.facturatie,
     // de landbepaling van de Reiswijzer: van welke bestemming ligt in welk land
     haalLandVind: () => (typeof kern.landVind === 'function' ? kern.landVind : null),
     // de verdieping RTG Thuis (kern/thuis), met haar eigen commerciele aanbod

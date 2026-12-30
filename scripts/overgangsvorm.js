@@ -683,10 +683,11 @@ function proefNetwerk(status, indicatoren) {
 }
 
 function proefVog(vogGeldig) {
-  const v = { id: 'v1', stad: 's1', naam: 'Proefvrijwilliger', status: 'actief', gedragscode: true, projecten: [],
+  const v = { id: 'v1', stad: 's1', naam: 'Proefvrijwilliger', status: 'actief', gedragscode: true, volwassenBevestigd: { door: 'lid:1' }, projecten: [],
     vogGeldigTot: vogGeldig ? '2099-01-01' : null };
   const staat = { projecten: [{ id: 'p1', stad: 's1', naam: 'Huiswerkklas', soort: 'huiswerk', vrijwilligers: [] }] };
   const ctx = stubCtx({ S: () => staat, magInStad: () => true });
+  ctx.leeftijd = require('../server/kern/rtfos/vrijwilligerleeftijd.js')(ctx);
   const inzet = require('../server/kern/rtfos/vrijwilligers-inzet.js')(ctx, {
     vind: () => v, vogGeldig: (x) => !!x.vogGeldigTot, beeld: (x) => ({ id: x.id }),
     VOG_VERPLICHT: require('../server/kern/rtfos/vrijwilligers.js').VOG_VERPLICHT });

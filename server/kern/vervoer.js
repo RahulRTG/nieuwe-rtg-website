@@ -18,6 +18,7 @@ const RIT_MELDING = {
 function maakVervoer({ db, etaMinutes, haversine, save, broadcastSync, sseToCustomer, sseToOffice, notify, logActivity }) {
   function ritVerder(req, res, r, status) {
     r.status = status;
+    if (['geaccepteerd', 'aangekomen'].includes(status) && !r[status + 'At']) r[status + 'At'] = new Date().toISOString();
     const gastLoc = (() => { const L = db.data.live[r.customerKey || r.customerTier]; return L && Number.isFinite(L.lat) ? { lat: L.lat, lng: L.lng } : null; })();
     if (status === 'onderweg') r.pickupEtaMin = etaMinutes(haversine(req.supplier.loc, gastLoc), 'driving') || 6;
     if (status === 'aan-boord') { r.boardedAt = new Date().toISOString(); r.dropEtaMin = r.km ? etaMinutes(r.km * 1000, r.type === 'jet' ? 'flying' : 'driving') : 12; }

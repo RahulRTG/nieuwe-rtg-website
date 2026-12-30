@@ -149,7 +149,7 @@ module.exports = (ctx) => {
         .map(([k, v]) => Object.assign({ medewerker: k }, tel(v)))
         .sort((a, b) => b.centen - a.centen),
       ritten: gereden.slice(0, 200).map(o => ({ ref: o.ref, gemaakt: o.gemaakt,
-        van: o.van.label, naar: o.naar.label, km: o.km, prijs: o.prijs,
+        van: o.van.label, naar: o.naar.label, km: o.km, prijs: o.prijs, kosten: o.ritKosten ? o.ritKosten.centen : 0,
         kostenplaats: o.kostenplaats || null, status: o.status, opRekening: opRekening(o), factuur: ctx.ritFactuurStand(o),
         medewerker: o.medewerkerNaam || o.reizigerCodenaam })),
       co2Uitleg: 'De uitstoot is een schatting op basis van indicatieve gemiddelden per reizigerskilometer, ' +

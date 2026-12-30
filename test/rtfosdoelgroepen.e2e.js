@@ -63,7 +63,7 @@ async function decor(base) {
   await api('project/status', { id: project.id, status: 'actief' });
 
   const jaar = new Date(Date.now() + 300 * 86400000).toISOString().slice(0, 10);
-  const v = (await api('vrijwilliger/maak', { stad: stad.id, naam: 'Saskia V.',
+  const v = (await api('vrijwilliger/maak', { volwassen: true, stad: stad.id, naam: 'Saskia V.',
     contact: 'saskia@example.org, 0644433322' })).vrijwilliger;
   await api('vrijwilliger/zet', { id: v.id, status: 'actief', gedragscode: true, vogGeldigTot: jaar });
   await api('vrijwilliger/koppel', { id: v.id, projectId: project.id });

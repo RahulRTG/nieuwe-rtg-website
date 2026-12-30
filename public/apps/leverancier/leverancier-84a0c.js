@@ -13,6 +13,7 @@
       if (!r.doorgezet && !actor().manager) uit.push('<button class="obtn js-resdoor">'+T('res.doorzetten','Vraag manager')+'</button>');
     }
     if (r.status === 'bevestigd') uit.push('<button class="obtn warn js-resaf">'+T('res.annuleer','Annuleren')+'</button>');
+    if (r.aanbetaling && r.aanbetaling.stand === 'behouden' && actor().manager) uit.push('<button class="obtn js-resgeld">'+T('res.geldterug','Geef bedrag terug')+'</button>');
     if (r.status === 'no-show' && vandaag) uit.push('<button class="obtn js-restoch">'+T('res.toch','Toch gekomen')+'</button>');
     return uit;
   }
@@ -31,6 +32,10 @@
     op('.js-resaf', () => {
       const reden = (window.prompt(T('res.afp','Waarom gaat deze tafel niet door? De gast leest dit.')) || '').trim();
       if (reden) doe('/supplier/reservering/annuleer', { id, reden }, T('res.afok','Tafel geannuleerd; de gast heeft bericht.'));
+    });
+    op('.js-resgeld', () => {
+      const reden = (window.prompt(T('res.geldp','Waarom geeft u het vooraf betaalde bedrag terug? De gast leest dit.')) || '').trim();
+      if (reden) doe('/supplier/reservering/aanbetaling/terug', { id, reden }, T('res.geldok','Het bedrag gaat terug; de gast krijgt bericht.'));
     });
     op('.js-restoch', () => doe('/supplier/reservering/komst', { id, actie:'aangekomen' }, T('res.ertoast','Welkom; de tafel staat op bezet.')));
   }

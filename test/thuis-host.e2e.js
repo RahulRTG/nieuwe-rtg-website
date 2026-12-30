@@ -2,11 +2,11 @@
    (public/apps/thuis.html, kern/thuis/vergeten.js).
 
    Een lopend verblijf blijft staan als de gast zijn account laat verwijderen: hij slaapt er, en
-   de verhuurder heeft er geld van tegoed. Maar de gast kan zelf niet meer uitchecken, en de
+   de verhuurder krijgt er geld voor. Maar de gast kan zelf niet meer uitchecken, en de
    verhuurder had er geen knop voor. Dan komt het verblijf nooit af, en de uitbetaling ook niet.
 
    Vastgelegd in een echte browser: de verhuurder ziet het lopende verblijf zonder de naam van
-   de gast, checkt hem uit, en RTG belooft geen uitbetaling. Bij een verblijf dat nog moet
+   de gast, checkt hem uit, en het geld blijft vaststaan tot de dag na vertrek. Bij een verblijf dat nog moet
    beginnen staat geen knop.
    Draai: node --test test/thuis-host.e2e.js */
 'use strict';
@@ -43,12 +43,16 @@ test.after(async () => {
   finally { if (srv && srv.child.exitCode === null) await stopNet(srv.child); fs.rmSync(TMP, { recursive: true, force: true }); }
 });
 
-test('de verhuurder checkt een verwijderde gast uit, en RTG belooft geen uitbetaling', { skip }, async () => {
+test('de verhuurder checkt een verwijderde gast uit, en het geld staat nog vast', { skip }, async () => {
   const host = await lid('Bram'), gast = await lid('Anna'), later = await lid('Carla'), vandaag = datumIn();
   const { huis } = await post('/api/thuis/huis', { huis: { titel: 'Tuinhuis', plaats: 'Haarlem', type: 'appartement', prijs: 90, maxGasten: 2, instant: true } }, host.token);
   const nu = (await post('/api/thuis/boek', { id: huis.id, van: vandaag, tot: morgen(vandaag, 2), gasten: 1 }, gast.token)).boeking;
+  // sinds 30 december 2026 betaalt de gast vooraf via RTG Pay; het geld staat dan vast tot de dag na vertrek
+  await post('/api/thuis/betaal', { ref: nu.ref, totaal: nu.prijsopbouw.totaal }, gast.token);
   const straks = (await post('/api/thuis/boek', { id: huis.id, van: morgen(vandaag, 20), tot: morgen(vandaag, 22), gasten: 1 }, later.token)).boeking;
-  await post('/api/privacy/delete', {}, gast.token);
+  await post('/api/thuis/betaal', { ref: straks.ref, totaal: straks.prijsopbouw.totaal }, later.token);
+  // er staat nog geld vast: het lid hoort dat eerst, en bevestigt dan (test/thuis-geldrest.test.js)
+  await post('/api/privacy/delete', { geldGezien: true }, gast.token);
 
   const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, serviceWorkers: 'block', reducedMotion: 'reduce' });
   await ctx.addInitScript((t) => { localStorage.setItem('rtg_member_token', t); localStorage.setItem('rtg_lang', 'nl'); localStorage.setItem('rtg_cookieinfo_v1', '1'); }, host.token);
@@ -72,7 +76,11 @@ test('de verhuurder checkt een verwijderde gast uit, en RTG belooft geen uitbeta
   assert.ok(maat && maat.x >= 0 && maat.x + maat.width <= 390, 'de knop past op een telefoon');
 
   await knop.click();
-  await rij(nu).waitFor({ state: 'detached' });
+  // hij verdwijnt niet meer: onder "Net afgerond" blijft staan wanneer het geld komt
+  await knop.waitFor({ state: 'detached' });
+  await bord.getByText('Net afgerond', { exact: true }).waitFor();
+  assert.match(await rij(nu).innerText(), /staat vast bij RTG/);
+  assert.equal((await bord.innerText()).includes(gast.codenaam), false);
   await rij(straks).waitFor();
   assert.deepEqual(fouten, []);
   await ctx.close();
@@ -80,6 +88,6 @@ test('de verhuurder checkt een verwijderde gast uit, en RTG belooft geen uitbeta
   await stopNet(srv.child);
   const bewaard = JSON.parse(fs.readFileSync(path.join(TMP, 'db.json'), 'utf8')).thuisBoekingen.find((b) => b.ref === nu.ref);
   assert.equal(bewaard.status, 'uitgecheckt');
-  assert.equal(bewaard.uitbetaling.status, 'zelf-afspreken');
-  assert.equal(bewaard.uitbetaling.bedrag, nu.prijsopbouw.totaal);
+  assert.equal(bewaard.uitbetaling, undefined, 'er hoeft niets meer te worden afgesproken');
+  assert.equal(bewaard.geld.centen, nu.prijsopbouw.totaal * 100); assert.equal(bewaard.geld.vrij, undefined, 'nog niet bij de verhuurder');
 });

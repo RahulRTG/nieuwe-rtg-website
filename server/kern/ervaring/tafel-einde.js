@@ -9,7 +9,8 @@
    uit zodra iemand de lijst leest of op het halfuur van de fluisterronde
    (opzet/kernlaag5.js), en precies een keer.
 
-   GELD: de zaak die annuleert, brengt nooit iets in rekening. Hangt er een
+   GELD: de zaak die annuleert of niet antwoordt, houdt nooit iets: wat de gast vooraf
+   betaalde gaat terug (./tafel-aanbetaling.js). Hangt er een
    betaalde Vonk-tafel aan, dan zet dit de match op "geen tafel" en krijgen beiden
    hun geld terug langs de bestaande weg (../vonk/payment.js). */
 'use strict';
@@ -17,7 +18,7 @@ const klok = require('../../lib/klok');
 const { aanvraagVerlopen, tegenvoorstelVerlopen } = require('../reservering/capaciteit');
 const { zaakbeeld } = require('../reservering/zaakbeeld');
 
-module.exports = (ctx, { naBesluit, vonkMatch }) => {
+module.exports = (ctx, { naBesluit, vonkMatch, geldTerug = () => {} }) => {
   const { reserveringen, save, notify, notifySupplier, sseToCustomer, sseToSupplier, vandaag } = ctx;
   const nu = () => klok.datum().toISOString();
   const moment = r => r.datum + ' om ' + r.tijd;
@@ -43,13 +44,15 @@ module.exports = (ctx, { naBesluit, vonkMatch }) => {
     for (const r of om) {
       if (r.status === 'aangevraagd') {
         Object.assign(r, { status: 'verlopen', verlopenAt: nu() });
+        geldTerug(r, 'De zaak antwoordde niet op tijd');
         geenVonkTafel(r);
-        meldGast(r, (r.supplierName || 'De zaak') + ' heeft niet op tijd geantwoord op uw aanvraag voor ' + moment(r) + '. De aanvraag is vervallen; u bent niets verschuldigd.');
+        meldGast(r, (r.supplierName || 'De zaak') + ' heeft niet op tijd geantwoord op uw aanvraag voor ' + moment(r) + '. De aanvraag is vervallen; u bent niets verschuldigd.' + (r.aanbetaling ? ' Wat u vooraf betaalde gaat terug.' : ''));
         notifySupplier(r.supplierCode, { icon: 'table', title: 'Aanvraag verlopen', over: { soort: 'reservering', id: r.id },
           body: moment(r) + ', ' + r.personen + 'p: er kwam geen antwoord. De plaatsen zijn weer vrij.' });
         naBesluit(r);
       } else {
         r.tegenvoorstel.gemeld = nu();
+        geldTerug(r, 'U nam de andere tijd niet aan');
         meldGast(r, 'Het voorstel voor ' + moment(r) + ' is verlopen; de tafel wordt niet meer vastgehouden. Vraag gerust een nieuwe tijd aan.');
       }
       sseToSupplier(r.supplierCode, 'sync', { scope: 'reserveringen' });
@@ -66,6 +69,7 @@ module.exports = (ctx, { naBesluit, vonkMatch }) => {
     const reden = String(redenIn || '').replace(/[<>]/g, '').trim().slice(0, 160);
     if (!reden) return { status: 400, error: 'Waarom gaat de tafel niet door? Dat leest de gast.' };
     Object.assign(r, { status: 'geannuleerd', geannuleerdDoor: 'zaak', annuleerReden: reden, geannuleerdAt: nu() });
+    geldTerug(r, 'De zaak annuleerde uw tafel');
     const t = r.tafel && r.datum === vandaag() && (supplier.tables || []).find(x => x.name === r.tafel);
     if (t && t.status === 'gereserveerd' && !reserveringen().some(x => x !== r && x.supplierCode === r.supplierCode && x.datum === r.datum &&
       x.tafel === r.tafel && x.status === 'bevestigd')) t.status = 'vrij';

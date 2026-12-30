@@ -43,9 +43,9 @@ const REGELS = {
     for (const o of lijst(tak('winkelBestellingen'))) {
       // nieuwe rijen dragen zijn sleutel en codenaam, rijen van voor december 2026 zijn naam en e-mail
       if (!o || !((key && o.customerKey === key) || (email && klein(o.email) === email))) continue;
-      if (['nieuw', 'aanvaard', 'klaar'].includes(o.status)) lopend.push({ code: o.leverancier || null, wat: 'bestelling ' + (o.productNaam || o.id) });
+      if (['wacht-op-betaling', 'nieuw', 'aanvaard', 'klaar'].includes(o.status)) lopend.push({ code: o.leverancier || null, wat: 'bestelling ' + (o.productNaam || o.id) });
       if ('contactName' in o) { o.contactName = OP_VERZOEK; o.email = ''; }
-      if ('customerKey' in o) { o.customerKey = null; o.codenaam = WEG; delete o.sleutel; }
+      if ('customerKey' in o) { o.customerKey = null; o.codenaam = WEG; delete o.sleutel; if (o.betaling) o.betaling.codenaam = null; }
       if ('note' in o) o.note = '';
       n++;
     }
@@ -128,7 +128,10 @@ const REGELS = {
       if (!k || !((accountId != null && k.lidId === accountId) || (codenaam && k.codenaam === codenaam))) continue;
       k.lidId = null; k.codenaam = null; k.tekst = OP_VERZOEK;
       if (k.bezwaar) k.bezwaar.tekst = OP_VERZOEK;
-      if (k.over) k.over = { soort: k.over.soort, code: WEG, titel: WEG }; // de boeking is van hem
+      /* De boeking is van hem. Bij een open klacht over een verblijf blijft het nummer: daar
+         wacht geld op een besluit (../thuis/geldvrij.js), en in de boeking staat hij niet meer. */
+      const wacht = k.over && k.over.soort === 'verblijf' && k.over.kant !== 'host' && !['opgelost', 'gesloten'].includes(k.status);
+      if (k.over) k.over = { soort: k.over.soort, code: wacht ? k.over.code : WEG, titel: wacht ? 'een verblijf' : WEG, ...(k.over.kant ? { kant: k.over.kant } : {}) };
       for (const b of [k.besluit, k.bezwaar && k.bezwaar.eerste]) if (b && b.uitleg) b.uitleg = heelnaam(codenaam).zonder(b.uitleg, WEG);
       n++;
     }

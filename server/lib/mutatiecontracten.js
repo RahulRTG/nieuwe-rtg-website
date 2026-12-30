@@ -4,7 +4,7 @@
 'use strict';
 
 const CONTRACTEN = Object.assign({},
-  /* Eerste domeinen; Object.assign bewaart de bestaande overschrijfvolgorde. */
+  /* Object.assign bewaart de bestaande overschrijfvolgorde. */
   require('./mutatiecontracten-eerste').CONTRACTEN,
   require('./mutatiecontracten-continuity').CONTRACTEN,
   /* RTG Vrijheid en RTG zelf als werkgever (VRIJHEID.md). */
@@ -165,6 +165,7 @@ const CONTRACTEN = Object.assign({},
   require('./mutatiecontracten-buiten').CONTRACTEN,
   require('./mutatiecontracten-werkgeld').CONTRACTEN,
   require('./mutatiecontracten-vervoerlus').CONTRACTEN,
+  require('./mutatiecontracten-vooraf').CONTRACTEN,
   require('./mutatiecontracten-sociaallus').CONTRACTEN,
   require('./mutatiecontracten-aankoop').CONTRACTEN,
   require('./mutatiecontracten-tarieven').CONTRACTEN,

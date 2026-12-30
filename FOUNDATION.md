@@ -492,3 +492,60 @@ vertrouwt, meet het verkeerde.
 
 *Geschreven 19 augustus 2026. De stand in par. 1 is gemeten op de draaiende app
 en niet geschat; wie dit over drie maanden leest, meet opnieuw.*
+
+## 10. Achttien worden, en vrijwilliger zijn onder de achttien (besluiten 30 december 2026)
+
+### 10.1 De ouder werkt niet mee
+
+Een jongere van 18 zonder link en zonder open sessie vraagt het kantoor, in Mijn gezin
+(`foundation/gezinachttien-hulp.js`). Voorwaarden: een eigen account op A3, met een geboortedatum
+die de keurder van het document overnam (`geborenBron: 'paspoort'`), en die datum is gelijk aan
+die van het profiel. De jongere noemt zijn voornaam in het gezin en de gezinscode, zijn codenaam
+of die van zijn ouder.
+
+- De Ledenbalie geeft vrij, op naam en met een reden. Eerst staat de regel in het inzagejournaal,
+  dan pas de vrijgave: geen spoor, geen vrijgave.
+- De medewerker ziet de codenaam van de jongere en of de gegevens kloppen. Geen namen, geen
+  gezinscode, niets uit het gezin. Hoort hij zelf bij dat gezin, dan beslist een ander.
+- De vrijgave hangt aan dat ene account, dertig dagen, en opent niets uit zichzelf: de jongere
+  loopt daarna de gewone overgang. Jongere en ouder krijgen bericht.
+- Wat dit niet oplost: wist de ouder het gezin voordat de jongere klaar is, dan is het profiel weg.
+
+### 10.2 Het leerdossier gaat mee of weg
+
+Bij `/api/rtf/eigen-ingang/kies` is `leerdossier` een van de keuzes, met dezelfde vorm als het
+dagboek: aangevinkt gaat mee, uitgevinkt is gewist. Niets kiezen is meenemen. De grens met wat de
+school bewaart staat in `SCHOOL.md` par. 11, regel 10.
+
+### 10.3 Schoolkosten: de ouder betaalt door tot iemand het stopt
+
+`school/betaler.js`. Op de 18e verjaardag krijgen ouder en jongere bericht, als de jongere op een
+school in RTG School zit. In School, bij Schoolkosten, stopt de ouder met betalen of neemt de
+jongere het zelf over. Nieuwe facturen gaan dan naar de jongere; wat er al lag blijft bij de ouder,
+en zijn machtigingen voor deze leerling stoppen mee. Alleen de ouder kan het terugdraaien. De
+administratie ziet per factuur en in de debiteurenlijst wie betaalt. Onder 18 bestaat de keuze niet.
+
+### 10.4 Vrijwilliger van 16 of 17: een ouder zegt ja, en alleen licht werk
+
+De grens staat op een plek: `kern/rtfos/vrijwilligerleeftijd.js`. Onder 16 kan het niet.
+
+**De ouder.** De jongere meldt zich aan met het eigen account en noemt zijn voornaam in het gezin en
+de gezinscode (of de codenaam van de ouder). RTG zoekt een kind-profiel met precies die
+geboortedatum; een eigen vinkje telt niet. De vraag gaat naar het account van de ouder die het gezin
+beheert, en ja zeggen vraagt een gecontroleerd paspoort. Tot dan ziet het kantoor de aanmelding
+niet. Zonder antwoord sluit hij na dertig dagen.
+
+**Het werk.** De organisatie markeert een project of activiteit als geschikt vanaf 16 en bevestigt
+dat het geen kwetsbare mensen, geld of nacht raakt. Dat kan alleen bij de soorten die in dat bestand
+staan; jongeren, huiswerk, sport, ouderen, eenzaamheid, schuldhulp, noodfonds, fondsenwerving en
+elke nieuwe soort zijn 18+. Een activiteit heeft een tijd tussen 07:00 en 22:00 nodig (huisregel, geen
+wettekst). Vervalt de markering, dan gaat de jongere eraf, met bericht. Uitlenen kan vanaf 18.
+
+**Zonder account** kent RTG geen leeftijd. Schrijft het kantoor iemand met de hand in, dan bevestigt
+een medewerker op naam "18 of ouder" (besluit 30 december 2026). Zonder bevestiging kan er geen nieuwe
+inzet bij; wat al liep blijft staan. Vrijwilligers telt wie nog bevestigd moet worden. Kent het account
+een leeftijd, dan wint die. Op een project zetten kan bij Projecten, met dezelfde grenzen.
+
+**Intrekken** kan de ouder altijd, in Mijn gezin. De jongere gaat meteen van al zijn werk af; hij en
+de coordinator krijgen bericht. Hetzelfde gebeurt als het gezin niet meer bestaat. Vanaf 18 beslist
+de jongere zelf.

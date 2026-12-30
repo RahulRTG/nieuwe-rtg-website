@@ -16,7 +16,7 @@ const SOORTEN = ['reis', 'betaling', 'app', 'partner', 'anders'];
 const STATUSSEN = ['open', 'in behandeling', 'opgelost', 'gesloten'];
 const MENSELIJK = ['lifestyle', 'business']; // deze twee gaan nooit buiten een mens om
 
-module.exports = ({ db, save, inzagelog, hulp, serviceEnvelop, meld, eigenHandeling }) => {
+module.exports = ({ db, save, inzagelog, hulp, serviceEnvelop, meld, eigenHandeling, verblijfgeld }) => {
   const { nu, rid, kort, inhoud, wie, redenOf, lidOf, pasVan, PASSEN, REDEN_MIN, geenReden, geenLid } = hulp;
 
   const eigen = require('./eigencollectie')({ db, domein: 'kern/ledenbalie-zaken', bezit: { balieKlachten: 'lijst', balieAboVoorstellen: 'lijst' } });
@@ -83,7 +83,7 @@ module.exports = ({ db, save, inzagelog, hulp, serviceEnvelop, meld, eigenHandel
     return k;
   }
 
-  const lid = require('./ledenbalie-klacht')({ Klees, save, meld, eigenHandeling, hulp, leg: legKlacht });
+  const lid = require('./ledenbalie-klacht')({ Klees, save, meld, eigenHandeling, verblijfgeld, hulp, leg: legKlacht });
 
   /* De stand verandert, de klacht blijft staan -- met wie hem verzette en
      wanneer. Zonder dat spoor is "opgelost" een bewering zonder afzender. */
@@ -140,5 +140,6 @@ module.exports = ({ db, save, inzagelog, hulp, serviceEnvelop, meld, eigenHandel
 
   const { balieKlachtRij, lidKlachtOpen, lidKlachtBezwaar, lidKlachten } = lid;
   return { balieKlachtOpen, balieKlachtStatus, balieAboVoorstel, klachtenVan, voorstellenVan,
+    klachtLoopt: lid.klachtLoopt, balieKlachtGeld: (id, o) => lid.klachtGeld(id, o, balieKlachtStatus),
     balieKlachtRij, lidKlachtOpen, lidKlachtBezwaar, lidKlachten };
 };

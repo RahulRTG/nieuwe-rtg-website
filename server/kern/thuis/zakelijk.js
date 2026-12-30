@@ -16,8 +16,9 @@
      afgetrokken -- met een eigen terugval van 10% en over het tarief van het
      eerste huis van de host. Dat was in strijd met de partnervoorwaarden.
 
-   Wat we nooit doen: beweren dat er al betaald is. De prijsopbouw is
-   transparant, RTG rekent niet af en een factuur "volgt".
+   Wat we nooit doen: beweren dat er al betaald is. De gast betaalt vooraf via
+   RTG Pay en de zaak krijgt het geld 1 dag na vertrek (./geldvrij.js), met een
+   factuur voor de gast. Zonder RTG Pay spreken zij het zelf af.
    Krijgt de gedeelde ctx van kern/thuis/index.js. */
 const vergoeding = require('../commercie/vergoeding');
 const { eigenVeld } = require('../util');
@@ -145,7 +146,7 @@ module.exports = (ctx) => {
       commissiePct: pct, commissie, nettoUitbetaling: Math.round((excl - commissie) * 100) / 100,
       opFactuur: klaar.filter(b => b.opFactuur).length,
       huizen: comm.map(profiel),
-      uitleg: 'Het lid betaalt ' + (ctx.servicePct ? ctx.servicePct() : 0) + '% servicekosten en RTG rekent over deze verblijven geen commissie; u draagt alleen de logies-btw af. RTG rekent verblijven nog niet af. Spreek de betaling zelf af met uw gast.'
+      uitleg: 'Het lid betaalt ' + (ctx.servicePct ? ctx.servicePct() : 0) + '% servicekosten en RTG rekent over deze verblijven geen commissie; u draagt alleen de logies-btw af. ' + (ctx.geld.open() ? 'Het geld komt 1 dag na vertrek op uw zaaksaldo.' : 'Betalen via RTG kan nog niet. Spreek de betaling zelf af met uw gast.')
     };
   }
 

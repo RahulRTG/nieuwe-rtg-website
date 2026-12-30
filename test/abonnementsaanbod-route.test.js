@@ -186,10 +186,11 @@ test('beide registers benoemen exact acht contractrechten; instroom en toekomsti
   const functies = require('../server/functies').FUNCTIES;
   const rechten = ['/api/mijn/abonnement', '/api/mijn/abonnement/opzegvoorbeeld',
     '/api/mijn/abonnement/opzeggen',
-    '/api/mijn/abonnement/opzegging/intrekken',   // 30 december 2026: zich bedenken tot de einddatum
     ...['betalen', 'herstel', 'intrekken', 'stand'].map(p => PADEN[p])];
+  // zich bedenken na een opzegging is weer lid worden, en dus instroom
+  const BLIJVEN = '/api/mijn/abonnement/opzegging/intrekken';
   const onbekend = ['/api/mijn/abonnement/nieuw', '/api/mijn/abonnement/automatisch/nieuw', PADEN.herstel + '/nieuw'];
-  const rijen = [...rechten, ...onbekend, PADEN.aanbod, PADEN.teken, '/api/privacy/export']
+  const rijen = [...rechten, ...onbekend, PADEN.aanbod, PADEN.teken, BLIJVEN, '/api/privacy/export']
     .map(pad => ({ methode: 'POST', pad }));
   const r = verdeelRoutes(rijen, functies);
   for (const pad of rechten) {
@@ -198,7 +199,7 @@ test('beide registers benoemen exact acht contractrechten; instroom en toekomsti
   }
   for (const pad of [...onbekend, PADEN.aanbod, PADEN.teken]) assert.equal(redenVoor(pad), null, pad);
   assert.deepEqual(r.onbenoemd, onbekend.map(p => 'POST ' + p));
-  assert.deepEqual(r.perDing.get('functie:tg-aanmeld').map(r => r.pad), [PADEN.aanbod, PADEN.teken]);
+  assert.deepEqual(r.perDing.get('functie:tg-aanmeld').map(r => r.pad), [PADEN.aanbod, PADEN.teken, BLIJVEN]);
   assert.ok(redenVoor('/api/privacy/export'), 'andere bestaande prefixverklaringen blijven werken');
   assert.deepEqual(r.perDing.get('bediening:/api/privacy').map(r => r.pad), ['/api/privacy/export']);
   const meting = require('../scripts/schakelbaar').meet();

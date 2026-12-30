@@ -4,7 +4,8 @@
    De kern woont in kern/thuis/. */
 module.exports = (kern) => {
   const { app, auth, liveCodename, thuisLid: thuis, gegevensStop } = kern;
-  const geef = (res, r) => r.error ? res.status(r.status || 400).json({ error: r.error }) : res.json(r);
+  // bij een bedrag dat de gast nog moet bevestigen gaan het bedrag en de code mee
+  const geef = (res, r) => r.error ? res.status(r.status || 400).json({ error: r.error, code: r.code, totaal: r.totaal, terug: r.terug }) : res.json(r);
   // een stap die de ander bericht stuurt is een belofte (kern/thuis/seinen.js)
   const stuur = (res, r) => (r && typeof r.then === 'function' ? r.then(x => geef(res, x)) : geef(res, r));
   const gast = (req, res) => { if (req.session.tier === 'guest') { res.status(403).json({ error: 'RTG Thuis boeken en hosten is voor leden.' }); return true; } return false; };
@@ -18,7 +19,8 @@ module.exports = (kern) => {
 
   // gast (lid): boeken, annuleren, check-in/uit, mijn reizen, wenslijst
   app.post('/api/thuis/boek', auth, async (req, res) => { if (gast(req, res)) return; if (gegevensStop(req, res, 'reservering')) return; await stuur(res, thuis.thuisBoek(cn(req), req.body || {})); });
-  app.post('/api/thuis/annuleer', auth, async (req, res) => { if (gast(req, res)) return; await stuur(res, thuis.thuisAnnuleer(cn(req), req.body.ref)); });
+  app.post('/api/thuis/betaal', auth, async (req, res) => { if (gast(req, res)) return; await stuur(res, thuis.thuisBetaal(cn(req), { ref: req.body.ref, totaal: req.body.totaal })); });
+  app.post('/api/thuis/annuleer', auth, async (req, res) => { if (gast(req, res)) return; await stuur(res, thuis.thuisAnnuleer(cn(req), req.body.ref, req.body.terug)); });
   app.post('/api/thuis/checkin', auth, async (req, res) => { if (gast(req, res)) return; await stuur(res, thuis.thuisCheckin(cn(req), req.body.ref)); });
   app.post('/api/thuis/checkuit', auth, async (req, res) => { if (gast(req, res)) return; await stuur(res, thuis.thuisCheckuit(cn(req), req.body.ref)); });
   app.post('/api/thuis/mijn', auth, (req, res) => { if (gast(req, res)) return; res.json(thuis.thuisMijnReizen(cn(req))); });

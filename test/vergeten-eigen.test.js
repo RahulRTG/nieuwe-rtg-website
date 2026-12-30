@@ -101,6 +101,7 @@ zet('metier',
     onderschrijving: { [B]: { koken: [W, C] }, stuk: null }, naamvrij: { [W]: {} }, inzagelog: { [W]: [], [B]: [] } },
   { profiel: { [B]: {} }, aanbeveling: { [B]: [null, { vanKey: C }] }, onderschrijving: { [B]: { koken: [C] }, stuk: null }, naamvrij: {}, inzagelog: { [B]: [] } });
 zet('connections', [null, { a: W, b: B, status: 'verbonden' }, { a: B, b: W, status: 'verzoek' }, { a: B, b: C }], [null, { a: B, b: C }]);
+zet('gedragsmaatregelen', [{ id: 'mt_1', key: W, soort: 'schorsing' }, { id: 'mt_2', key: B, soort: 'schorsing' }], [{ id: 'mt_2', key: B, soort: 'schorsing' }]);
 zet('blocks', [null, { door: B, doel: W }, { door: W, doel: C }, { door: B, doel: C }], [null, { door: B, doel: C }]);
 /* De bel van een ander: haar naam stond in de tekst, en bij een alarm ook waar zij toen was. */
 const VERVALLEN = { icon: 'meldingen', title: 'Melding vervallen', body: 'De inhoud is niet meer beschikbaar.' };
@@ -552,6 +553,7 @@ const MET_REDEN = {
   'het domein wist het, onder een andere naam (ledengids, sessieregister, ontmoetVergeetLid)': ['memberDir', 'sessiecontext', 'ontmoetVoorstellen'],
   'de sleutel is hier van een film, een medewerker of het kantoor': ['drmSleutels', 'balieZetels', 'boardroomToegang', 'kantoorHuis', 'kantoorKoppelwegen',
     'kantoorUitnodigingen', 'theaterKijkplicht', 'werkbeleid', 'werkplekMensen', 'werkplekTaken', 'werkplekToegang'],
+  'van twee zaken samen (kern/aankoop/oprekening.js): geen lidsleutel; op een open vraag staat een personeelsplek, hoogstens veertien dagen': ['opRekening'],
   'hoort bij wat een zaak van hem heeft (vergeten/zaakboeken.js)': ['retailApart', 'stylingVoorstellen', 'vakRitmes'],
   'een boeking bij een zaak houdt haar klantsleutel; dat punt staat open in vergeten/positie.js': ['reisAanvragen'],
   'geld, belasting en overheid: administratie, en hoe lang die blijft is hier niet vastgelegd': ['assetGebruik', 'assetTerugkoop', 'assetTickets', 'betaalVerzoeken', 'directBetalingen', 'directOntvangsten', 'labFonds', 'reisGeldrijen', 'reisTeruggaven',

@@ -40,7 +40,7 @@
   function toon(dlg, bewijs, naarInlog, openSessie, fout) {
     if (!lid()) { naarInlog(); $('#aSub').appendChild(el('span', '', ' Open daarna deze link opnieuw.')); return; }
     try { if (!dlg.open) dlg.showModal(); } catch (e) {}
-    ['#aMaak', '#aMee', '#aProfielen', '#aKind', '#aDoe', '#aIngang'].forEach(function (s) { $(s).hidden = true; });
+    ['#aMaak', '#aMee', '#aProfielen', '#aVrijw', '#aKind', '#aDoe', '#aIngang', '#aHulp'].forEach(function (s) { $(s).hidden = true; });
     $('#aTitel').textContent = 'Uw eigen ingang'; $('#aSub').textContent = ''; fout('');
     vraag('bekijk', bewijs).then(function (d) {
       $('#aSub').textContent = 'U bent 18, ' + d.naam + '. Dit profiel is van u. Kies wat u wilt houden.';
@@ -51,7 +51,8 @@
         l.appendChild(v); l.appendChild(document.createTextNode(' ' + s.naam)); rij.appendChild(l); lijst.appendChild(rij);
       });
       if (!lijst.firstChild) lijst.appendChild(el('p', 'mini', 'Er staat nog niets waar u over hoeft te kiezen.'));
-      $('#aIUitleg').textContent = 'Wat u uitvinkt, wordt gewist en komt niet terug. Uw schoolgegevens en leerdossier blijven staan. ' +
+      $('#aIUitleg').textContent = 'Wat u uitvinkt, wordt gewist en komt niet terug. ' +
+        ((d.scholen || []).length ? 'Wat ' + d.scholen.join(' en ') + ' over u bewaart, blijft bij de school: inschrijving, cijfers, rapporten, aanwezigheid en ingeleverd werk. Vraag de school hoe lang. ' : '') +
         'Uw ouders openen dit profiel niet meer. U blijft op het gezinsbord staan. Overal waar dit profiel nog open staat, wordt u uitgelogd.';
       $('#aIngang').hidden = false;
       $('#aIDoe').onclick = function () {
@@ -67,6 +68,27 @@
     });
   }
 
+  /* De ouder werkt niet mee: een medewerker van RTG kijkt (server: gezinachttien-hulp.js). */
+  function hulp(h, dlg, naarInlog, openSessie, fout) {
+    $('#aHulp').hidden = false; $('#aHulp').open = !!h;
+    var open = h && (h.stand === 'gevraagd' || h.stand === 'vrij');
+    ['#aHNaam', '#aHKenmerk'].forEach(function (s) { $(s).hidden = !!open; });
+    var knop = $('#aHDoe'); knop.hidden = !!(h && h.stand === 'gevraagd'); knop.disabled = false;
+    knop.textContent = h && h.stand === 'vrij' ? 'Mijn eigen ingang openen' : 'Vraag RTG om hulp';
+    $('#aHUitleg').textContent = !h ? 'Uw paspoort moet zijn gecontroleerd in RTG iD. Een medewerker geeft uw profiel vrij en ziet niets uit uw gezin. Uw ouder krijgt daarna bericht.'
+      : h.stand === 'gevraagd' ? 'Uw vraag staat bij RTG. U krijgt bericht zodra een medewerker heeft beslist.'
+        : h.stand === 'vrij' ? 'RTG gaf uw profiel vrij. U kiest zelf wat u houdt. Dit kan tot ' + new Date(h.tot).toLocaleDateString(document.documentElement.lang || undefined, { day: 'numeric', month: 'long' }) + '.'
+          : h.stand === 'geweigerd' ? 'RTG gaf uw profiel niet vrij: ' + h.reden + ' U kunt het opnieuw vragen.' : 'De vrijgave is verlopen. U kunt het opnieuw vragen.';
+    knop.onclick = function () {
+      fout('');
+      if (h && h.stand === 'vrij') return toon(dlg, { vrijgave: true }, naarInlog, openSessie, fout);
+      knop.disabled = true;
+      vraag('hulp', { naam: $('#aHNaam').value, kenmerk: $('#aHKenmerk').value })
+        .then(function (d) { hulp(d.hulp, dlg, naarInlog, openSessie, fout); })
+        .catch(function (e) { knop.disabled = false; fout(e.message); });
+    };
+  }
+
   function start(dlg, naarInlog, laad, openSessie, fout) {
     var eigen = $('#rtfIngang');
     if (eigen) eigen.addEventListener('click', function () {
@@ -79,5 +101,5 @@
     toon(dlg, { uitnodiging: m[1] }, naarInlog, openSessie, fout);
     return true;
   }
-  window.RTGEigenIngang = { voorOuder: voorOuder, start: start };
+  window.RTGEigenIngang = { voorOuder: voorOuder, start: start, hulp: hulp };
 })();

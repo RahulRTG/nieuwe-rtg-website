@@ -98,16 +98,24 @@ async function tekenBestellingen() {
           (r.wanneer ? ' &middot; ' + esc(r.wanneer) : '') + (r.reden ? ' &middot; ' + esc(r.reden) : '') + '</small></span>' +
         '<span class="shop-order-state" data-state="' + esc(r.stand) + '"><b>' + esc(r.statusLabel || r.status) + '</b><small>' +
           (r.bedrag != null ? esc(euro(r.bedrag)) : 'Bedrag bij aanbieder') +
-          (r.betaald === true ? ' &middot; betaald' : r.bron === 'mall' && r.stand === 'loopt' ? ' &middot; afrekenen bij de verkoper' : '') + '</small></span><span class="shop-order-open">&#8594;</span>' +
+          (r.betaald === true ? ' &middot; betaald' : r.geldzin && !r.kanBetalen ? ' &middot; ' + esc(r.geldzin.replace(/\.$/, '').toLowerCase().replace('rtg pay', 'RTG Pay')) : '') + '</small></span><span class="shop-order-open">&#8594;</span>' +
       '</a>' +
-      (r.kanAnnuleren ? '<div class="rij" id="best-' + esc(r.id) + '"><span class="groei meta">Zolang uw bestelling niet klaarstaat, kunt u haar annuleren.</span>' +
+      (r.kanBetalen ? '<div class="rij"><span class="groei meta">' + esc(r.geldzin) + '</span>' +
+        '<button class="knop" type="button" data-betaal="' + esc(r.id) + '" data-totaal="' + esc(r.bedrag) + '" aria-label="Betaal ' + esc(r.titel) + '">Betaal ' + esc(euro(r.bedrag)) + '</button></div>' : '') +
+      (r.kanAnnuleren ? '<div class="rij" id="best-' + esc(r.id) + '"><span class="groei meta">Zolang uw bestelling niet klaarstaat, kunt u haar annuleren' + (r.betaald ? '. U krijgt dan alles terug.' : '.') + '</span>' +
         '<button class="knop stil" type="button" data-annuleer="' + esc(r.id) + '" aria-label="Annuleer ' + esc(r.titel) + '">Annuleren</button></div>' : '')).join('') + '</div>' +
     '<p class="shop-order-note">' + esc(d.opmerking) + '</p>';
   tekenKlachten(d.bestellingen);
+  $('#bestellingen').querySelectorAll('[data-betaal]').forEach((k) => k.addEventListener('click', async () => {
+    k.disabled = true;
+    try { await api('/api/mall/bestelling/betaal', { id: k.dataset.betaal, totaal: Number(k.dataset.totaal) }); meld('Betaald. De verkoper ziet uw bestelling.'); }
+    catch (e) { meld(e.message); }
+    tekenBestellingen();
+  }));
   $('#bestellingen').querySelectorAll('[data-annuleer]').forEach((k) => k.addEventListener('click', async () => {
     if (!confirm('Deze bestelling annuleren?')) return;
     k.disabled = true;
-    try { await api('/api/mall/bestelling/annuleer', { id: k.dataset.annuleer }); meld('Uw bestelling is geannuleerd. De verkoper weet het.'); tekenBestellingen(); }
+    try { const a = await api('/api/mall/bestelling/annuleer', { id: k.dataset.annuleer }); meld('Uw bestelling is geannuleerd.' + (a.terugCenten ? ' ' + euro(a.terugCenten / 100) + ' staat weer op uw RTG Pay.' : '')); tekenBestellingen(); }
     catch (e) { meld(e.message); k.disabled = false; tekenBestellingen(); }
   }));
 }

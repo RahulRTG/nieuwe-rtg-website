@@ -123,9 +123,9 @@ module.exports = (kern) => {
     const s = req.supplier; if (!isBoer(s, res)) return;
     res.json(mall.winkelOrders.voorVerkoper(s.code));
   });
-  app.post('/api/supplier/boerderij/bestelling', supplierAuth, (req, res) => {
+  app.post('/api/supplier/boerderij/bestelling', supplierAuth, async (req, res) => {
     const s = req.supplier; if (!isBoer(s, res)) return;
-    const b = req.body || {}, r = mall.winkelOrders.verkoperStap(s.code, b.id, b.actie, b.reden);
+    const b = req.body || {}, r = await mall.winkelOrders.verkoperStap(s.code, b.id, b.actie, b.reden);
     if (r.error) return res.status(r.status || 400).json({ error: r.error });
     if (!r.herhaald) { logActivity(s.code, req.actor, 'werkte een Mall-bestelling bij'); sync(s); }
     res.json({ ...r, ...mall.winkelOrders.voorVerkoper(s.code) });

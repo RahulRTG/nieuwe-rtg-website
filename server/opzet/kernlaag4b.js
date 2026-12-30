@@ -64,7 +64,9 @@ require('../kern/tijdzone').zetLandVind(kern.landVind);
    commerciele tak (kern/thuis/zakelijk) draait op dezelfde landtabel als de
    rest van het huis: daar komt de logies-btw vandaan. */
 Object.assign(kern, require('../kern/thuis')({ db, save, crypto, schoon, reiswijzer: kern.reiswijzer, landVind: kern.landVind, findSupplier, LANDEN, dienstTarieven: require('../kern/commercie/tarieven').maakDienstTarieven({ db, save }),
-  seinen: { notify: hulp.notify, notifySupplier: hulp.notifySupplier, keyVan: c => hulp.keyVanCodenaam(c) } }));
+  seinen: { notify: hulp.notify, notifySupplier: hulp.notifySupplier, keyVan: c => hulp.keyVanCodenaam(c) },
+  // vooraf betalen, en het geld pas na vertrek naar de verhuurder (kern/thuis/geld.js)
+  payVan: () => kern.pay, facturatieVan: () => kern.facturatie, klachtVan: ref => kern.klachtLoopt('verblijf', ref) }));
 /* De werkvloer-laag: de koppellaag (kern/koppel.js) zet een handeling van
    het ene scherm op het andere -- betalen op afstand met een RTG-code,
    aftekenen voor verzending, tekenen voor ontvangst. De tafellijst

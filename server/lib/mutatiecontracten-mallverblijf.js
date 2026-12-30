@@ -36,4 +36,5 @@ const CONTRACTEN = {
   'POST /api/supplier/handel/erkennen': stap('handel.keuring.erkennen', 'supplierAuth', 'id', INKOOP),
   'POST /api/supplier/handel/betwisten': stap('handel.keuring.betwisten', 'supplierAuth', 'id', INKOOP)
 };
-module.exports = { CONTRACTEN };
+// het vooraf betalen van deze twee lussen staat in een eigen bestand
+module.exports = { CONTRACTEN: { ...CONTRACTEN, ...require('./mutatiecontracten-voorafgeld').CONTRACTEN } };

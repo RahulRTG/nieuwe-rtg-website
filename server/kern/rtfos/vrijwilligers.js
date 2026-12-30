@@ -38,6 +38,8 @@ module.exports = (ctx) => {
     rijbewijs: !!v.rijbewijs, voertuig: !!v.voertuig, gedragscode: !!v.gedragscode,
     vogGeldigTot: v.vogGeldigTot || null, vogGeldig: vogGeldig(v),
     trainingen: v.trainingen || [], urenTotaal: uren(v), projecten: v.projecten || [],
+    jongere: ctx.leeftijd.isJongere(v), // 16 of 17: alleen werk dat vanaf 16 mag
+    leeftijdOnbevestigd: ctx.leeftijd.onbevestigd(v), volwassenBevestigd: v.volwassenBevestigd ? v.volwassenBevestigd.at : null,
     heeftPersoonscode: !!v.persoonscode_id,
     /* De uren die de vrijwilliger ZELF heeft doorgegeven en die nog op een
        bevestiging wachten (vrijwilligerportaal.js). Ze staan hier omdat de
@@ -57,7 +59,7 @@ module.exports = (ctx) => {
     const taal = schoon(f.taal, 40).toLowerCase();
     const vaardig = schoon(f.vaardigheid, 60).toLowerCase();
     const dagdeel = schoon(f.dagdeel, 10);
-    let rijen = S().vrijwilligers.filter(v => v.stad === g.stad.id);
+    let rijen = S().vrijwilligers.filter(v => v.stad === g.stad.id && !ctx.leeftijd.wachtOpOuder(v)); // eerst de ouder
     if (f.status) rijen = rijen.filter(v => v.status === String(f.status));
     if (taal) rijen = rijen.filter(v => (v.talen || []).some(t => t.toLowerCase().includes(taal)));
     if (vaardig) rijen = rijen.filter(v => (v.vaardigheden || []).some(t => t.toLowerCase().includes(vaardig)));
@@ -66,7 +68,7 @@ module.exports = (ctx) => {
     if (f.voertuig === true) rijen = rijen.filter(v => v.voertuig);
     if (f.vog === true) rijen = rijen.filter(vogGeldig);
     return { ok: true, statussen: STATUS, dagdelen: DAGDELEN, vogVerplicht: VOG_VERPLICHT,
-      aantal: rijen.length, vrijwilligers: rijen.slice(0, 500).map(beeld) };
+      aantal: rijen.length, teBevestigen: rijen.filter(v => v.status !== 'gestopt' && ctx.leeftijd.onbevestigd(v)).length, vrijwilligers: rijen.slice(0, 500).map(beeld) };
   }
 
   function maak(req, b) {
@@ -83,8 +85,9 @@ module.exports = (ctx) => {
       status: 'aangemeld', beschikbaar: [], talen: [], vaardigheden: [], rijbewijs: false,
       voertuig: false, gedragscode: false, vogGeldigTot: null, trainingen: [], uren: [],
       projecten: [], evaluaties: [], at: nu() };
+    if (b.volwassen === true) ctx.leeftijd.bevestig(v, true, w.key);
     S().vrijwilligers.push(v);
-    audit(w.key, 'vrijwilliger.maak', naam, 'stad ' + g.stad.naam);
+    audit(w.key, 'vrijwilliger.maak', naam, 'stad ' + g.stad.naam + (v.volwassenBevestigd ? ', 18 of ouder bevestigd' : ''));
     save();
     return { ok: true, vrijwilliger: beeld(v) };
   }
@@ -96,12 +99,17 @@ module.exports = (ctx) => {
     const g = poort(w, v.stad, 'vrijwilliger.beheren', 'volunteer_management');
     if (!g.ok) return g;
     b = b || {};
+    const nee = ctx.leeftijd.bevestig(v, b.volwassen, w.key);
+    if (nee) return nee;
+    if (b.volwassen !== undefined) audit(w.key, 'vrijwilliger.leeftijd', v.naam, b.volwassen === true ? '18 of ouder bevestigd' : 'bevestiging ingetrokken');
     if (b.naam !== undefined) v.naam = schoon(b.naam, 80) || v.naam;
     if (b.contact !== undefined) v.contact = schoon(b.contact, 120);
     if (b.status !== undefined) {
       if (!STATUS.includes(String(b.status))) return { status: 400, error: 'Kies een status (' + STATUS.join(', ') + ').' };
       if (v.status !== b.status && wachtOpBesluit(v))
         return { status: 409, error: 'Deze vrijwilliger meldde zich zelf aan. Kies aannemen, kennismaken of afwijzen; dan krijgt hij bericht.' };
+      if (b.status !== 'gestopt' && ctx.leeftijd.isJongere(v) && !ctx.leeftijd.metToestemming(v))
+        return { status: 403, error: v.naam + ' is jonger dan 18 en heeft geen toestemming van een ouder.' };
       if (v.status !== b.status && v.account && v.account !== w.key) ctx.meld(v.account, { icon: 'foundation', title: 'Uw vrijwilligerswerk bij RTF ' + g.stad.naam,
         body: 'De afdeling zette uw status op "' + b.status + '".', link: '/apps/foundation/os-vrijwilliger.html' });
       v.status = String(b.status);

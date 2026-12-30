@@ -46,7 +46,7 @@ const ONTBREEKT = [
 ];
 
 module.exports = function maakGegevensuitvoer({ db, stateFor, myApplications, handelingsspoor, commGast, ordersVanKlant,
-  lidBoard, lidBoardLog, lidBoardLogKeten, gezinVan, foundationVan, zaakpost, codenaamVan, zaaknaamVan, prijsmeldingen, mallBestellingenVan, zakelijkeAankopenVan, klachtBeeld }) {
+  lidBoard, lidBoardLog, lidBoardLogKeten, gezinVan, foundationVan, zaakpost, codenaamVan, zaaknaamVan, prijsmeldingen, mallBestellingenVan, zakelijkeAankopenVan, klachtBeeld, maatregelenVan }) {
   const eigenAantekeningen = require('./eigenuitvoer')({ opslag: () => db.data, klachtBeeld });
 
   /* Van welke zaken wil dit lid post, sinds wanneer, en welke zette hij weer uit
@@ -84,6 +84,8 @@ module.exports = function maakGegevensuitvoer({ db, stateFor, myApplications, ha
       guestChats: chats,
       likedPosts: likes,
       notifications: db.data.notifications[key] || [],
+      // wat RTG na een melding over u besloot, met uw bezwaar (kern/moderatie-maatregel.js)
+      maatregelen: maatregelenVan ? maatregelenVan(key) : [],
       postVanZaken: postVanZaken(sessie),
       eigenAantekeningen: eigenAantekeningen(key),
       prijsmeldingen: prijsmeldingen ? prijsmeldingen.lijst({ key }) : [],

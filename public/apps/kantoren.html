@@ -1337,6 +1337,10 @@
     <p class="stil">De oudste eerst. Uw uitleg gaat naar het lid. Een bezwaar bekijkt een andere medewerker dan wie het eerste besluit nam.</p>
     <div id="balKlachtRij"></div>
 
+    <h3 class="sec">Eigen ingang bij 18 jaar</h3>
+    <p class="stil">Een jongere van 18 vraagt het eigen profiel, en de ouder werkt niet mee. U ziet niets uit het gezin.</p>
+    <div id="balIngang"></div>
+
     <div id="balWerk">
       <h3 class="sec">Zoeken op codenaam of steuncode</h3>
       <div class="kaart s-1fw8npy">
@@ -1430,6 +1434,7 @@
 <script src="/apps/kantoren-moderatie.js"></script>
 <script src="/apps/kantoren-kanalen.js"></script>
 <script src="/apps/kantoren-klachten.js"></script>
+<script src="/apps/kantoren-ingang.js"></script>
 <script src="/apps/kantoren-commissie.js"></script>
 <script src="/apps/kantoren-hoofdboek.js"></script>
 <script src="/apps/kantoren-bankingos.js"></script>
@@ -3747,6 +3752,7 @@ async function openBalie(){
   try { await balieApi('zoek', {}); } catch (e) {}
   RTGModeratie({ api, meld, esc }).laad($('#balModeratie'));
   RTGKanalen({ api, meld, esc }).laad($('#balKanalen'));
+  RTGIngangrij({ balieApi, meld, esc }).laad($('#balIngang'));
   RTGKlachtenrij({ api, balieApi, meld, esc }).laad($('#balKlachtRij'));
 }
 $('#balTerug').addEventListener('click', () => laadKamers());

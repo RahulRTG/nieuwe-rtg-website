@@ -125,7 +125,7 @@ test('1. "al mijn gegevens": haar gezondheid en haar eigen aantekeningen zitten 
 test('2. Wilma laat haar gegevens verwijderen; daarna start de server opnieuw', async () => {
   const meet = (lid) => api('/api/toestel/meting', { onderwerp: 'slaap', waarde: 7 }, null, { 'x-rtg-toestel': lid.sporen.laden.toestel });
   assert.equal((await meet(wilma)).status, 200, 'haar horloge schrijft tot dan toe zelf');
-  await lukt('/api/privacy/delete', {}, wilma.token);
+  await lukt('/api/privacy/delete', { geldGezien: true }, wilma.token); // zij las eerst wat er van haar verblijven vaststaat
   assert.ok([401, 403].includes((await api('/api/state', {}, wilma.token)).status), 'haar sessie is voorbij');
   await stopNet(child);
   ({ child, base: BASE } = await startServer({ env: ENV }));

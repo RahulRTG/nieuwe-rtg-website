@@ -7313,6 +7313,8 @@ var RTG_BOUW = '07c5119d';
         // betaling achteraf: de zaak liet de rit direct rijden; afrekenen kan nu
         if (!p.ride.paid && p.ride.quote && p.ride.status !== 'wacht-op-betaling')
           line2 += '<br><button class="js-rpay live-rpay" data-rref="' + p.ride.ref + '" data-rq="' + p.ride.quote + '">' + T('live.betaalrit','Betaal de rit') + ' · ' + eur(p.ride.quote) + '</button>';
+        if (p.ride.magWeg)
+          line2 += '<br><button class="js-rweg live-rpay" data-rref="' + p.ride.ref + '">' + T('live.annuleerrit','Rit annuleren') + '</button>';
       }
       else if (p.order) line2 += ' · ' + p.order.items + ' ' + T('app.items','item(s)') + ', ' + tStatus(p.order.status);
       return '<div class="live-partner"><span class="pic">' +RTGGlyf.tekst(p.icon)+ '</span><div class="pt"><b>' + p.name + '</b><span>' + line2 + '</span></div>' + eta + '</div>';
@@ -7363,6 +7365,15 @@ var RTG_BOUW = '07c5119d';
         await API.call('/ride/pay', { ref: b.dataset.rref });
       }, { message: () => T('live.ritbetaald','Rit betaald en definitief:') + ' ' + bedrag, after: () => renderLive() });
     }));
+    document.querySelectorAll('.js-rweg').forEach(b => b.addEventListener('click', async () => {
+      if (!window.confirm(T('live.ritwegvraag','Wilt u deze rit annuleren?'))) return;
+      b.disabled = true;
+      try {
+        const d = await window.RTGRitVooraf.annuleer((pad, x) => API.call(pad, x), '/annuleer', { soort: 'ride', ref: b.dataset.rref });
+        toast(T('live.ritweg','Uw rit is geannuleerd.') + (d.kosten ? ' ' + T('live.ritwegkost','Kosten:') + ' ' + eur(d.kosten / 100) + '.' : '') + (d.terugbetaald ? ' ' + T('live.ritwegterug','Terug op uw RTG-saldo:') + ' ' + eur(d.terugbetaald) + '.' : ''));
+        await renderLive();
+      } catch (e){ b.disabled = false; toast(e.message); }
+    }));
     $('#liveShare').addEventListener('click', shareMyLocation);
     const tx = $('#liveTaxi'); if (tx) tx.addEventListener('click', requestTaxi);
     const pre = $('#livePre'); if (pre) pre.addEventListener('click', () => { if (dest) openMenu(dest.code); });
@@ -7391,7 +7402,7 @@ var RTG_BOUW = '07c5119d';
     const code = $('#ride-sheet').dataset.code;
     const wanneer = $('#ridePlan').value === 'later' ? ($('#rideTijd').value ? T('live.om','om') + ' ' + $('#rideTijd').value : 'Zo snel mogelijk') : 'Zo snel mogelijk';
     try {
-      const d = await API.call('/ride/request', {
+      const d = await window.RTGRitVooraf.vraag((pad, b) => API.call(pad, b), '/ride/request', {
         supplierCode: code,
         toCode: (liveData && liveData.destCode) || undefined,
         passengers: Number($('#ridePax').value) || 1,
@@ -7562,8 +7573,8 @@ var RTG_BOUW = '07c5119d';
     const rsvGo = $('#rsvGo');
     if (rsvGo) rsvGo.addEventListener('click', async () => {
       try {
-        const d = await API.call('/reserveer', { supplierCode: s.code, datum: $('#rsvDatum').value, tijd: $('#rsvTijd').value, personen: Number($('#rsvPers').value) });
-        toast('' + T('erv.reserveerok','Reservering aangevraagd voor') + ' ' + d.reservering.datum + ' ' + d.reservering.tijd + '. ' + T('erv.zaakbevestigt','De zaak bevestigt hem zo.'));
+        const r = await RTGTafelVooraf.vraag((p, b) => API.call(p.slice(4), b), { supplierCode: s.code, datum: $('#rsvDatum').value, tijd: $('#rsvTijd').value, personen: Number($('#rsvPers').value) });
+        toast('' + T('erv.reserveerok','Reservering aangevraagd voor') + ' ' + r.datum + ' ' + r.tijd + '. ' + T('erv.zaakbevestigt','De zaak bevestigt hem zo.'));
       } catch(e){ toast(e.message); }
     });
     // keyless: de deur van je kamer of de entree, met je telefoon als sleutel
@@ -9770,6 +9781,17 @@ var RTG_BOUW = '07c5119d';
       (s.termijn ? ', ' + met(T('fact.termijn','eerstvolgende termijn {bedrag} uiterlijk'), s.termijn) + ' ' + tot : tot ? ', ' + T('fact.uiterlijk','te betalen uiterlijk') + ' ' + tot : '') +
       (s.voldaanGemeld ? ' · ' + T('fact.gemeld.u','door u als voldaan gemeld op {dag}, de verkoper boekt hem nog af').replace('{dag}', esc(s.voldaanGemeld)) : '');
   }
+
+  /* Alles wissen (de knop staat in deel 60). Staat er nog geld van een verblijf vast, dan
+     zegt de server dat eerst; pas na een tweede ja gaat het door. */
+  async function wisGegevens(){
+    try { await API.call('/privacy/delete'); return true; }
+    catch(e){
+      if ((e.data || {}).code !== 'GELD_VAST') throw e;
+      if (!confirm(e.message + '\n\n' + T('app.priv.geldvast','Toch nu alles wissen?'))) return false;
+      await API.call('/privacy/delete', { geldGezien: true }); return true;
+    }
+  }
   /* De Vooruit-kaart: uw termijnen, voor elke pas. Afgesplitst van 53.js toen
      dat over de 10 kB ging; de snede loopt langs een echte grens -- 53 gaat over
      de AGENDA (wat u zelf plant), dit over wat er VANZELF op u afkomt.
@@ -10830,7 +10852,7 @@ var RTG_BOUW = '07c5119d';
     if (!API.live){ toast(T('app.priv.needlogin','Log eerst in.')); return; }
     if (!confirm(T('app.priv.confirm','Weet u het zeker? Dit wist uw cv, chats, likes en locatie definitief en logt u overal uit.'))) return;
     try {
-      await API.call('/privacy/delete');
+      if (!await wisGegevens()) return;
       try { localStorage.removeItem('rtg_member_token'); } catch(e2){}
       location.reload();
     } catch(e){ toast(e.message); }

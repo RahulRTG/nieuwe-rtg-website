@@ -182,6 +182,47 @@ komt. Daarna volgden vier besluiten die de rest van dat beeld afmaken.
    beschikbare deel gaat mee, en de vrijgavepoort (B3) bepaalt nog altijd of
    het open staat. Bewijs: `test/tegoedterug-gratisaccount.test.js`.
 
+## 7d. Verblijven bij RTG Thuis -- besluit van 30 december 2026
+
+De eigenaar besliste: via RTG, de klant betaalt, en de verhuurder krijgt het 1 dag na
+vertrek als alles goed ging. Zo loopt het (`server/kern/thuis/geld.js` en `geldvrij.js`):
+
+- **Wanneer de gast betaalt.** Zodra de verhuurder ja zegt; bij een huis dat je direct boekt
+  meteen. De gast ziet het bedrag en de voorwaarden en bevestigt precies dat bedrag. Tot dan
+  staan de dagen voor hem vast: 2 dagen na het ja, 2 uur bij direct boeken. Daarna vervalt het.
+- **Tot de vrijgave staat het vast** op een eigen rekening per verblijf. Beide kanten zien het
+  bedrag en de datum.
+- **Annuleren.** De gast ziet eerst wat hij terugkrijgt volgens de voorwaarden van het huis;
+  de rest is voor de verhuurder. Annuleert de verhuurder, dan krijgt de gast alles terug.
+- **Klacht.** Een open klacht houdt het geld tegen. Een medewerker van de Ledenbalie kiest
+  hoeveel er teruggaat, met uitleg. Sluit hij de klacht zonder bedrag, dan krijgt de verhuurder alles.
+- **Niemand doet iets.** Dan geeft de uurronde het geld de dag na vertrek vrij. Lukt dat
+  niet, bijvoorbeeld door een volle wallet, dan blijft het staan en probeert de volgende ronde het opnieuw.
+- **Geen borg.** RTG int die niet; dat blijft tussen gast en verhuurder.
+- **Klacht van de verhuurder.** Die loopt langs dezelfde weg, maar houdt het geld niet vast en
+  trekt niets af bij de gast: er is geen borg.
+- **Iemand wist zijn account.** Hij hoort eerst wat er nog vaststaat en bevestigt dan opnieuw. Is
+  de verhuurder weg, dan krijgt de gast van een komend verblijf alles terug. Is de gast weg, dan
+  gelden de voorwaarden en krijgt de verhuurder zijn deel. Een open klacht van een vertrokken gast
+  blijft het geld vasthouden tot een medewerker beslist. Het deel van wie weg is blijft staan en
+  is een taak in de klachtenrij van de Ledenbalie, met bedrag en nummer en zonder naam. Wat
+  ermee gebeurt als niemand zich meldt, is nog een besluit van de eigenaar.
+- **Boven € 5.000 per verblijf** past het niet in een RTG Pay-betaling. Dan spreken gast en
+  verhuurder het zelf af, en dat staat vooraf op het scherm.
+
+**In productie mag dit pas open via de betaalpartner met uitgestelde uitbetaling.** RTG bewaart
+geen geld van derden. De tussenrekening is nu een regel in het grootboek van RTG Pay; bij het
+openzetten hoort daar het uitgestelde uitbetalen van de partner onder (`server/betaal/connect/`,
+`server/kern/betaalopdracht/`). Dat dwingt de code af met een eigen poort naast die van RTG Pay:
+`geld.verblijf_vasthouden` in het vrijgaveregister. Die gaat pas open met een gezonde
+Connect-koppeling, een open partnerafrekening en het vastgelegde besluit `verblijf.uitgesteld`
+(de afspraak met de betaalpartner). Lokaal en in de toetsen staat hij open.
+
+**Is de poort dicht**, of is hij niet te lezen, dan staat vooraf op het scherm dat betalen via RTG
+nog niet kan en dat gast en verhuurder de betaling zelf afspreken. Een boeking vervalt dan niet
+om niet-betalen: wat nog op betaling wachtte gaat door, en beide kanten krijgen bericht. Geld dat
+al vaststond wordt altijd afgewikkeld, ook met de poort dicht.
+
 ## 8. De elf gezichtspunten
 
 | Stand | Rol in het systeem |

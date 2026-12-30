@@ -35,6 +35,8 @@ const boekKamer = async (van, tot, k = 0) => (await goed('/api/verblijf', { supp
 const verblijf = async id => (await goed('/api/verblijf/mijn', {}, gast)).verblijven.find(v => v.id === id);
 const huis = async (titel, instant) => (await goed('/api/thuis/huis', { huis: { titel, plaats: 'Haarlem', type: 'appartement', prijs: 90, maxGasten: 2, instant } }, host)).huis.id;
 const boekHuis = (id, van, tot, t = gast) => api('/api/thuis/boek', { id, van: dag(van), tot: dag(tot), gasten: 1 }, t);
+// sinds 30 december 2026 betaalt de gast vooraf via RTG Pay; pas daarna is het verblijf bevestigd
+const betaal = (b, t = gast) => goed('/api/thuis/betaal', { ref: b.ref, totaal: b.prijsopbouw.totaal }, t);
 test.before(async () => { srv = await startServer({ env }); await inloggen(); });
 test.after(async () => { if (srv) await stop(srv.child); fs.rmSync(TMP, { recursive: true, force: true }); });
 
@@ -71,7 +73,9 @@ test('Thuis: beide kanten horen elke stap, en de verhuurder kan afzeggen', async
   assert.equal(tel(await post(host), /vraagt je huis aan/), 1);
   assert.equal((await boekHuis(id, 41, 42, derde)).status, 409, 'de dagen zijn bezet');
   await goed('/api/thuis/beslis', { ref: b.ref, akkoord: true }, host);
-  assert.equal(tel(await post(gast), /Je verblijf gaat door/), 1);
+  assert.equal(tel(await post(gast), /De verhuurder zegt ja.*Betaal voor/), 1);
+  await betaal(b); await betaal(b);
+  assert.equal(tel(await post(gast), /is betaald en gaat door/), 1); assert.equal(tel(await post(host), /heeft betaald/), 1);
   await goed('/api/thuis/bericht', { ref: b.ref, tekst: 'Geheim kloppen op de achterdeur' }, gast);
   const hp = await post(host); assert.equal(tel(hp, /Nieuw bericht/), 1); assert.equal(tel(hp, /achterdeur/), 0, 'de tekst zelf reist niet mee');
   assert.equal(tel(hp.concat(await post(gast)), /Echte |example\.test/), 0);
@@ -79,15 +83,15 @@ test('Thuis: beide kanten horen elke stap, en de verhuurder kan afzeggen', async
   assert.equal((await api('/api/thuis/host/annuleer', { ref: b.ref }, host)).status, 400);
   await goed('/api/thuis/host/annuleer', { ref: b.ref, reden: 'De ketel is stuk' }, host);
   assert.equal((await goed('/api/thuis/host/annuleer', { ref: b.ref, reden: 'De ketel is stuk' }, host)).herhaald, true);
-  assert.equal(tel(await post(gast), /De ketel is stuk/), 1);
+  assert.equal(tel(await post(gast), /De ketel is stuk.*alles terug/), 1);
   assert.equal((await boekHuis(id, 41, 42, derde)).status, 200, 'de dagen zijn weer vrij');
 });
 
 test('Thuis: annuleert de gast, dan hoort de verhuurder dat; niets belooft een betaling', async () => {
   const id = await huis('Zolder', true), b = (await boekHuis(id, 60, 62)).body.boeking;
-  assert.doesNotMatch(b.betaling, /factuur volgt|uitbetal/i);
+  assert.doesNotMatch(b.betaling, /factuur volgt|uitbetal/i); await betaal(b);
   assert.equal((await api('/api/thuis/host/rondaf', { ref: b.ref }, host)).status, 409, 'nog niet voorbij');
-  await goed('/api/thuis/annuleer', { ref: b.ref }, gast);
+  await goed('/api/thuis/annuleer', { ref: b.ref, terug: b.prijsopbouw.totaal }, gast);
   assert.equal(tel(await post(host), /heeft geannuleerd/), 1);
 });
 
@@ -105,7 +109,7 @@ test('Thuis via de zaak: de manager zegt af en rondt af, een medewerker of een a
   assert.equal((await af(kort)).body.herhaald, true);
   assert.equal(tel(await post(gast), /De verwarming is stuk/), 1, 'de gast leest de reden, een keer');
   assert.equal((await boekHuis(zaakHuis, 40, 42, derde)).status, 200, 'de dagen zijn weer vrij');
-  zaakRef = (await boekHuis(zaakHuis, 2, 4)).body.boeking.ref;
+  const kortbij = (await boekHuis(zaakHuis, 2, 4)).body.boeking; await betaal(kortbij); zaakRef = kortbij.ref;
   const rond = t => api('/api/supplier/thuis/rondaf', { ref: zaakRef }, t);
   assert.equal((await rond(hotel)).status, 409, 'nog niet voorbij');
   assert.equal((await rond(mens)).status, 403); assert.equal((await rond(vreemd)).status, 404);
@@ -113,7 +117,7 @@ test('Thuis via de zaak: de manager zegt af en rondt af, een medewerker of een a
 
 test('niemand antwoordt: na een week vervalt de aanvraag, een keer gemeld, en is alles weer vrij', async () => {
   const id = await huis('Boothuis', false), open = (await boekHuis(id, 80, 82)).body.boeking;
-  const kort = (await boekHuis(await huis('Schuur', true), 2, 4)).body.boeking;
+  const kort = (await boekHuis(await huis('Schuur', true), 2, 4)).body.boeking; await betaal(kort);
   const v = await boekKamer(80, 82, 1);
   await stop(srv.child); srv = await startServer({ env: { ...env, RTG_KLOK: '+8d' } }); await inloggen();
   for (let i = 0; i < 40 && (await verblijf(v.id)).status === 'aangevraagd'; i++) await new Promise(r => setTimeout(r, 500));

@@ -62,7 +62,7 @@ test.before(async () => {
   await rtf('stad/status', { id: STAD, status: 'actief' });
   await rtf('stad/module', { id: STAD, vlag: 'volunteer_management', aan: true });
   const jaar = new Date(Date.now() + 365 * 86400000).toISOString().slice(0, 10);
-  VRIJW = (await rtf('vrijwilliger/maak', { stad: STAD, naam: 'Jamal K.' })).body.vrijwilliger.id;
+  VRIJW = (await rtf('vrijwilliger/maak', { volwassen: true, stad: STAD, naam: 'Jamal K.' })).body.vrijwilliger.id;
   await rtf('vrijwilliger/zet', { id: VRIJW, status: 'actief', gedragscode: true, vogGeldigTot: jaar });
   VCODE = (await rtf('vrijwilliger/code', { id: VRIJW })).body.code;
   assert.ok(VCODE, 'geen vrijwilligerscode');

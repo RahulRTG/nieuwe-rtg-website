@@ -100,7 +100,7 @@ kern.meldAan = meldAan;
 kern.meldLid = meldLid;
 // de aankondiging van de gezinsbewaartermijn landt op de sleutel van de ouder (foundation/gezinbewaren.js)
 if (rtf.gezinBewaren) rtf.gezinBewaren.setMelder(meldLid);
-if (rtf.achttien) rtf.achttien.setMelder(meldLid); // en de berichten bij 13, 16 en 18 (foundation/gezinachttien.js)
+if (rtf.achttien) { rtf.achttien.setMelder(meldLid); rtf.achttien.setLeer(() => kern); } // 13, 16 en 18, en het leerdossier (foundation/gezinachttien.js)
 
 /* Rahul kijkt mee (kern/kijken.js): een foto van iets, en hij zegt wat het is.
    De foto wordt nergens bewaard; zie de kop van die module. */

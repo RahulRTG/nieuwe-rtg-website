@@ -40,7 +40,7 @@ async function vraagTafel(mid) {
   const commitmentId=null;let r=null;
   try{r=await reserveerTafel({key:reservationBy,tier:'rtg'},codenaamVan(a)+' & '+codenaamVan(b),{
     supplierCode:tafel.supplierCode,datum:tafel.datum,tijd:tafel.tijd,personen:2,
-    notitie:'Vonk-date (aanbetaling voldaan)',idempotencyKey:reservationRef});}
+    notitie:'Vonk-date (aanbetaling voldaan)',idempotencyKey:reservationRef},{alBetaald:true});}
   catch(e){} // of er een tafel is, weten we niet; dat blijkt bij de volgende tik
   const res=r&&r.ok&&r.reservering&&r.reservering.id?r.reservering:null;
   /* Een duidelijk nee is geen onbekende uitkomst: het geld gaat terug en het paar kiest opnieuw. */

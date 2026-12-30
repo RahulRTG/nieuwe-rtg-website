@@ -30,6 +30,7 @@ const { demoAan } = require('./demostand');
 const { maakInrichting } = require('./inrichting');
 const etenCapaciteit = require('./eten/capaciteit');
 const tafelCapaciteit = require('./reservering/capaciteit');
+const { bijSlot } = require('./reservering/aanbetaling');
 const naarMinuten = (t) => Number(String(t).slice(0, 2)) * 60 + Number(String(t).slice(3, 5));
 
 function maakFoodcourt({ db, save, crypto }) {
@@ -136,7 +137,8 @@ function maakFoodcourt({ db, save, crypto }) {
     const open = !(s.settings && s.settings.reservationsOpen === false);
     const bouw = (lijst, dienst) => lijst
       .filter(t => datum > hier.datum || naarMinuten(t) > hier.minuten)
-      .map(t => ({ tijd: t, dienst, vol: !open || !tafelCapaciteit.past(s, db.data.reserveringen, datum, t, personen) }));
+      // wat de zaak vooraf vraagt staat erbij voor het lid kiest (kern/reservering/aanbetaling.js)
+      .map(t => ({ tijd: t, dienst, vol: !open || !tafelCapaciteit.past(s, db.data.reserveringen, datum, t, personen), vooraf: bijSlot(s, personen, datum, t) }));
     return {
       ok: true, restaurant: { code: s.code, naam: s.name, keuken: (s.foodcourt || {}).keuken || 'Restaurant', deal: (s.foodcourt || {}).deal || null },
       datum, personen, open,

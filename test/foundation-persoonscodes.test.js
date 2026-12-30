@@ -394,7 +394,7 @@ test.before(async () => {
   for (const vlag of ['volunteer_management', 'individual_cases', 'donations']) {
     await rtf('stad/module', { id: STAD, vlag, aan: true });
   }
-  VRIJW = (await rtf('vrijwilliger/maak', { stad: STAD, naam: 'Vera Vrijwilliger' })).body.vrijwilliger.id;
+  VRIJW = (await rtf('vrijwilliger/maak', { volwassen: true, stad: STAD, naam: 'Vera Vrijwilliger' })).body.vrijwilliger.id;
   await rtf('vrijwilliger/zet', { id: VRIJW, status: 'actief', gedragscode: true });
   CASUS = (await rtf('casus/maak', { stad: STAD, soort: 'digitale_hulp', vraag: 'hulp bij formulieren',
     contact: 'persoonlijk' })).body.casus.id;

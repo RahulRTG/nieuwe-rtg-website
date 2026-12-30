@@ -141,7 +141,11 @@ function maakLeerstof({ db, save, onderwijs }) {
     return uit;
   }
 
-  return { leerstofVakken: vakken, leerstofLes: les, leerstofOefenStart: oefenStart, leerstofOefenAntwoord: oefenAntwoord,
+  // foundation/gezinachttien-leer.js: een open oefening van een jongere die zijn leerdossier wist
+  const oefeningTel = key => (sessieVan(key) ? 1 : 0);
+  const wisOefening = key => { delete sessies()['lid:' + key]; save(); };
+
+  return { oefeningTel, wisOefening, leerstofVakken: vakken, leerstofLes: les, leerstofOefenStart: oefenStart, leerstofOefenAntwoord: oefenAntwoord,
     leerstofHerhalen: herhaalLijst, leerstofHerhaalStart: herhaalStart, leerstofDag: dagplan,
     leerstofPad, leerstofPeilStart: peiling.leerstofPeilStart, leerstofPeilAntwoord: peiling.leerstofPeilAntwoord,
     DOELEN };

@@ -64,8 +64,25 @@ test('de hele kaartjeslus en de kanaalkeuring gaan via de schermen', { skip: h.g
     await m.page.getByRole('button', { name: 'Annuleer dit evenement' }).waitFor();
 
     const k = await alsLid(koper, '/apps/podium.html?zone=evenement');
+    // de maker staat zelf annuleren niet toe; de koper leest dat voor hij koopt
+    await k.page.locator('[data-annuleren]').getByText(/Zelf annuleren kan niet/).waitFor();
     await k.page.getByRole('button', { name: /Koop een kaartje/ }).click();
     await k.page.getByRole('heading', { name: 'Mijn kaartjes' }).waitFor();
+    assert.equal(await k.page.locator('[data-weg]').count(), 0);
+    // de maker maakt het ruimer: ook deze koper annuleert nu zelf, en koopt daarna opnieuw
+    await m.page.reload({ waitUntil: 'domcontentloaded' });
+    await m.page.locator('#evTerug').fill('24');
+    await m.page.getByRole('button', { name: 'Bewaar deze regel' }).click();
+    await m.page.getByText(/tot 24 uur voor het begin/).waitFor();
+    await k.page.reload({ waitUntil: 'domcontentloaded' });
+    await k.page.locator('[data-weg]').click();
+    assert.equal((await f.ok('/api/pay/overzicht', {}, koper.token)).saldo, 4250, 'een tik annuleert nog niet');
+    await k.page.locator('[data-weg]').click();
+    await k.page.locator('#kaartjesBlok').getByText('Geld terug op uw saldo').waitFor();
+    assert.equal((await f.ok('/api/pay/overzicht', {}, koper.token)).saldo, 5000);
+    await k.page.locator('[data-annuleren]').getByText(/kan tot 24 uur voor het begin/).waitFor();
+    await k.page.getByRole('button', { name: /Koop een kaartje/ }).click();
+    await k.page.locator('[data-weg]').waitFor();
     assert.equal((await f.ok('/api/pay/overzicht', {}, koper.token)).saldo, 4250);
 
     await m.page.reload({ waitUntil: 'domcontentloaded' });
@@ -75,7 +92,7 @@ test('de hele kaartjeslus en de kanaalkeuring gaan via de schermen', { skip: h.g
     await m.page.getByRole('button', { name: 'Ja, annuleer en geef het geld terug' }).click();
     await m.page.getByText('1 koper heeft het geld terug.').waitFor();
     await k.page.reload({ waitUntil: 'domcontentloaded' });
-    await k.page.locator('#kaartjesBlok').getByText('Geld terug op uw saldo').waitFor();
+    await k.page.locator('#kaartjesBlok').getByText('Geld terug op uw saldo').first().waitFor();
     assert.equal((await f.ok('/api/pay/overzicht', {}, koper.token)).saldo, 5000);
     await k.klaar(); await m.klaar();
 

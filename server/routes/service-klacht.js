@@ -16,5 +16,8 @@ module.exports = {
   },
   kantoor(app, { officeAuth, balieAuth }, veilig, klacht) {
     app.post('/api/office/service/klachten', officeAuth, balieAuth, (req, res) => veilig(res, () => klacht.balieKlachtRij(req.balieKey)));
+    // een besluit met geld: hoeveel de gast terugkrijgt van een verblijf dat via RTG is betaald
+    app.post('/api/office/service/klacht/geld', officeAuth, balieAuth, (req, res) => veilig(res, () => klacht.balieKlachtGeld(kort(lijf(req).klachtId, 40),
+      { door: req.balieKey, uitleg: kort(lijf(req).uitleg, 500), terug: lijf(req).terug })));
   }
 };

@@ -58,7 +58,7 @@ module.exports = (ctx) => {
   const beeld = p => ({ id: p.id, stad: p.stad, stadNaam: (stadVan(p.stad) || {}).naam || null,
     partnerId: p.partnerId, naam: p.naam, soort: p.soort, doelgroep: p.doelgroep, doel: p.doel,
     van: p.van, tot: p.tot, budget: euro(p.budgetCenten), financiering: p.financiering,
-    leider: p.leiderNaam, status: p.status, besluit: p.besluit || null,
+    leider: p.leiderNaam, status: p.status, vanaf16: !!p.vanaf16, kanVanaf16: ctx.leeftijd.kanVanaf16(p), besluit: p.besluit || null,
     activiteiten: (p.activiteiten || []).slice(0, 50), indicatoren: p.indicatoren || [],
     risicos: p.risicos || [], vrijwilligers: (p.vrijwilligers || []).length,
     deelnemersUniek: Number(p.deelnemersUniek) || 0, bewijs: (p.bewijs || []).slice(0, 30),
@@ -114,6 +114,8 @@ module.exports = (ctx) => {
     if (p.status === 'afgerond' || p.status === 'gestopt') {
       return { status: 400, error: 'Een afgerond of gestopt project wijzigt niet meer.' };
     }
+    const nee = ctx.leeftijd.markeer(p, b, w.key);
+    if (nee) return nee;
     for (const veld of ['naam', 'doelgroep', 'financiering']) if (b[veld] !== undefined) p[veld] = schoon(b[veld], 120);
     if (b.doel !== undefined) p.doel = schoon(b.doel, 400);
     if (b.leider !== undefined) p.leiderNaam = schoon(b.leider, 60);

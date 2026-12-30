@@ -38,8 +38,9 @@ const CONTRACTEN = {
       let: 'naamAuth: een mens op naam. De naam in het besluit komt uit de sessie en nooit uit het lichaam.' },
     stand: 'PROTECTED',
     bewijs: { gemeten: 'test/moderatie.test.js op de kern: zonder naam 403, zonder reden 400, een tweede besluit op ' +
-      'een bericht 409 en op een persoon 404; pas een nieuwe melding opent de zaak opnieuw.', op: OP },
-    afgetekend: AF
+      'een bericht 409 en op een persoon 404; pas een nieuwe melding opent de zaak opnieuw. test/lus-maatregel.test.js: met een ' +
+      'maatregel erbij geeft een dubbele tik een maatregel en een 409; een voorstel vraagt een tweede medewerker.', op: '2026-12-30' },
+    afgetekend: { ...AF, op: '2026-12-30' }
   },
   'POST /api/bezwaar/stand': {
     mutatieId: 'moderatie.bezwaar.stand', herkomst: 'mens',

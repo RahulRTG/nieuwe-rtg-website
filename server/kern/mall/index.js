@@ -59,7 +59,7 @@ const GENRE_PAGINA = {
   taxi: '/apps/ov.html', verhuur: '/apps/mall.html', tweewielers: '/apps/mall.html'
 };
 
-function maakMall({ db, save, bijeen, bewerkCollectie, inBundel, crypto, isRetail, anthropic, haalThuis, haalLandVind, haalVakwerk, haalFoodcourt, haalZaakFunctie, haalZaakKaart, haalGroothandel, haalLopend, notify, notifySupplier, seinKantoor }) {
+function maakMall({ db, save, bijeen, bewerkCollectie, inBundel, crypto, isRetail, anthropic, haalThuis, haalLandVind, haalVakwerk, haalFoodcourt, haalZaakFunctie, haalZaakKaart, haalGroothandel, haalLopend, notify, notifySupplier, seinKantoor, payVan, facturatieVan }) {
   const nu = () => new Date().toISOString();
   const va = (sku, kleuren, maten, v) => {
     const out = [];
@@ -75,7 +75,7 @@ function maakMall({ db, save, bijeen, bewerkCollectie, inBundel, crypto, isRetai
 
   // de gedeelde ctx voor de deelbestanden
   const ctx = {
-    db, save, bijeen, bewerkCollectie, inBundel, crypto, isRetail, anthropic, haalThuis, haalLandVind, haalVakwerk, haalFoodcourt, haalZaakFunctie, haalZaakKaart, haalGroothandel, haalLopend, notify, notifySupplier, seinKantoor,
+    db, save, bijeen, bewerkCollectie, inBundel, crypto, isRetail, anthropic, haalThuis, haalLandVind, haalVakwerk, haalFoodcourt, haalZaakFunctie, haalZaakKaart, haalGroothandel, haalLopend, notify, notifySupplier, seinKantoor, payVan, facturatieVan,
     nu, va, isBoer, farmTeKoop, verborgen, winkelCatalogus,
     ETAGES, ETAGE_IDS, GIDS_GENRES, GENRE_PAGINA
   };

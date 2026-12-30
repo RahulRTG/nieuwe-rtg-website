@@ -114,7 +114,11 @@ function maakOnderwijs({ db, save, schoon }) {
      het bij het leerdoel in het paspoort hoort en niet in een lijst ernaast. */
   const { herhalingen, noteerOphaling, staatOpen } = maakGeheugen({ paspoort: paspoortKijk, save, nu });
 
-  return { ladder, mijn, inschrijf, jaarOver, startpuntZet, doelBehaald, bewijsVan, beheersingVan,
+  // de jongere kiest bij zijn eigen ingang (foundation/gezinachttien-leer.js)
+  const paspoortTel = key => { const p = paspoortKijk(key); return Object.keys(p.doelen || {}).length + p.historie.length + (p.fase ? 1 : 0); };
+  const wisPaspoort = key => { delete borden()['lid:' + key]; save(); };
+
+  return { paspoortTel, wisPaspoort, ladder, mijn, inschrijf, jaarOver, startpuntZet, doelBehaald, bewijsVan, beheersingVan,
     herhalingen, noteerOphaling, staatOpen, magNaar, FASEN, BEWIJSSOORTEN };
 }
 

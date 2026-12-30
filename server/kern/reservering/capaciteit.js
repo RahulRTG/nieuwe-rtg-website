@@ -7,11 +7,12 @@
    niet bij elkaar op.
 
    WAT GEEN PLEK HOUDT: een nee, een annulering, een no-show, wie al weg is, een
-   verlopen tegenvoorstel en een aanvraag waar de zaak te lang niet op antwoordde.
-   Die laatste twee worden berekend, zonder opruimtaak. */
+   verlopen tegenvoorstel, een aanvraag waar de zaak te lang niet op antwoordde en een
+   tafel die niet op tijd vooraf is betaald. Die laatste drie worden berekend, zonder opruimtaak. */
 'use strict';
 const klok = require('../../lib/klok');
 const tijdzone = require('../tijdzone');
+const { betaalVerlopen } = require('./aanbetaling');
 
 const TAFELDUUR_MIN = 120;
 const UUR = 3600000;
@@ -42,7 +43,7 @@ function aanvraagVerlopen(r) {
 
 function bezet(reserveringen, code, datum, tijd) {
   const van = minuten(tijd), raakt = (reserveringen || []).filter(r => r.supplierCode === code && r.datum === datum &&
-    Math.abs(minuten(r.tijd) - van) < TAFELDUUR_MIN && !VRIJ.includes(r.status) && !tegenvoorstelVerlopen(r) && !aanvraagVerlopen(r))
+    Math.abs(minuten(r.tijd) - van) < TAFELDUUR_MIN && !VRIJ.includes(r.status) && !tegenvoorstelVerlopen(r) && !aanvraagVerlopen(r) && !betaalVerlopen(r))
     .map(r => ({ van: minuten(r.tijd), personen: Number(r.personen) || 0 }));
   const om = m => raakt.filter(r => r.van <= m && m < r.van + TAFELDUUR_MIN).reduce((n, r) => n + r.personen, 0);
   return Math.max(om(van), ...raakt.filter(r => r.van > van).map(r => om(r.van)));

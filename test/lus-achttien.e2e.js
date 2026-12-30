@@ -21,6 +21,7 @@ test('de overgang gaat via de knoppen', { skip: h.geenBrowser(pw) }, async () =>
     const g = await gezinAanAccount(srv.base, { kind: { naam: 'Noor', geboortedatum: jarig(18) } });
     await post('/api/rtf/welzijn/toestemming', { code: g.code, token: g.kind.token, aan: true });
     await post('/api/rtf/welzijn/stemming', { code: g.code, token: g.kind.token, gevoel: 'blij' });
+    await post('/api/rtf/leerling/inschrijf', { code: g.code, token: g.kind.token, fase: 'havo' });
     await h.stopNet(srv.child);
     srv = await h.startServer({ env: { ...ENV, RTG_KLOK: '+5d' } });
     const r = await post('/api/auth/register', { name: 'Jong Lid', email: 'jong18@voorbeeld.nl', password: 'geheim12345', geboortedatum: jarig(18), tier: 'guest' });
@@ -47,15 +48,17 @@ test('de overgang gaat via de knoppen', { skip: h.geenBrowser(pw) }, async () =>
     await j.page.getByText('U bent 18, Noor.').waitFor();
     assert.ok(!j.page.url().includes('ingang='), 'het geheim is uit het adres');
     await j.page.getByLabel('Mijn gevoelsdagboek en steunverslag').uncheck();
+    await j.page.getByLabel('Mijn leerdossier', { exact: false }).uncheck();
+    if (process.env.RTG_BEELD) await j.page.screenshot({ path: process.env.RTG_BEELD + '/leerdossier.png' });
     await past(j.page);
-    const herladen = j.page.waitForEvent('load');
     await j.page.locator('#aIDoe').click();
-    await herladen;
-    await j.page.waitForFunction(() => window.Sessie && window.Sessie.huidig());
-    const s = await j.page.evaluate(() => { const x = window.Sessie.huidig(); return { code: x.code, token: x.token, naam: x.profiel.naam }; });
+    // het scherm herlaadt na de keuze; een vraag die daar middenin valt, stellen we opnieuw
+    const s = await h.wachtOpWaarde(() => j.page.evaluate(() => { const x = window.Sessie && window.Sessie.huidig();
+      return x && { code: x.code, token: x.token, naam: x.profiel.naam }; }).catch(() => null), { ms: 20000, wat: 'de eigen sessie' });
     assert.equal(s.naam, 'Noor');
     const dag = await post('/api/rtf/welzijn/dagboek', { code: s.code, token: s.token });
     assert.equal(dag.stemmingen.length, 0, 'wat uitgevinkt is, is gewist');
+    assert.equal((await post('/api/rtf/leerling/paspoort', { code: s.code, token: s.token })).fase, null, 'ook het leerdossier');
     assert.deepEqual(j.fouten, []);
     await o.page.reload(); await o.page.evaluate(() => { location.hash = '#mijn-gezin'; }); await o.page.reload();
     await o.page.getByText('Noor heeft een eigen ingang.').waitFor();

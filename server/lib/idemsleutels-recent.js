@@ -32,6 +32,7 @@ const SLEUTELS = Object.assign({},
   require('./idemsleutels-terugweg').SLEUTELS,
   require('./idemsleutels-eten-lus').SLEUTELS,
   require('./idemsleutels-vervoerlus').SLEUTELS,
+  require('./idemsleutels-vooraf').SLEUTELS,
   /* De Living Mall is een POST-projectie zonder mutatie. */
   require('./idemsleutels-mall-living').SLEUTELS,
   /* De apps van de Lifestyle Pass: gevonden door de voltooiproef van Reisboek. */
@@ -52,6 +53,7 @@ const SLEUTELS = Object.assign({},
   require('./idemsleutels-marketing').SLEUTELS,
   /* Mall, zakelijk inkopen en verblijf: de lussen van december 2026. */
   require('./idemsleutels-mallverblijf').SLEUTELS,
+  require('./idemsleutels-voorafgeld').SLEUTELS,
   /* De lussen van de RTFoundation: 18 worden, vrijwilliger, opvang, gift, meldingen. */
   require('./idemsleutels-foundationlus').SLEUTELS);
 

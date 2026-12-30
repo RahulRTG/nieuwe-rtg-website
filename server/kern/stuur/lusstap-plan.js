@@ -14,7 +14,7 @@ const { compileer } = require('./plan');
 const { voorspelMet } = require('./gevolgcontract/voorspelling');
 const { bouw: bouwPlanTwin } = require('./plantweeling');
 
-module.exports = function planStap(t, { wereld, acties, spoor }) {
+module.exports = function planStap(t, { wereld, acties, spoor, paden }) {
   /* HET PLAN EN DE VOORSPELLING REIZEN SAMEN TERUG MAAR ZIJN TWEE DINGEN:
      ./plan.js weegt de bevoegdheid, ./gevolg.js zegt uit een eerdere meting wat
      de stappen aanraakten. Het plan bezit de voorspelling niet (EXECUTIE.md
@@ -27,7 +27,9 @@ module.exports = function planStap(t, { wereld, acties, spoor }) {
      gebeurt en wat er bij een mislukking achterblijft. De samenstelling hoort
      hier en niet in een van de twee: gevolgcontract laadt gevolg, dus
      omgekeerd zou een kring zijn. */
-  const gewogen = compileer(t.input || {}, wereld);
+  // Dezelfde actuele opdrachtgrens als kaart en doe; nooit uit modelinvoer.
+  const toegestaan = typeof paden === 'function' ? paden() : [];
+  const gewogen = compileer(t.input || {}, wereld, { toegestanePaden: toegestaan });
   /* DE COMPILER DIE NEE ZEGT, HEEFT GEDRAAID. Hier stond `uitvoerbaar ?
      PASS : NOT_RUN`, en dat is in strijd met de betekenis die ./spoor.js
      zelf aan NOT_RUN geeft: "hij was aan de beurt en deed terecht niets".
@@ -79,4 +81,42 @@ module.exports = function planStap(t, { wereld, acties, spoor }) {
      als gedaan. */
   acties.push({ pad: 'plan', status: uit.uitvoerbaar ? 200 : 409, gevraagd: true, plan: uit });
   return uit;
+};
+
+/* Alleen het modeltransport deelt herhaalde contracttekst. Het volledige plan
+   blijft bij de actie en bij staving. Geen afkappen, nieuwe waarheid of gezag:
+   gedeeld geldt voor ELKE rij; gevolgVan verwijst naar de bestaande stap.
+   Afwijkende waarden blijven letterlijk staan. Ook deze vorm moet binnen de
+   gewone toolantwoordlimiet passen. */
+module.exports.modelWeergave = function modelWeergave(plan) {
+  if (JSON.stringify(plan).length <= 6000 || !plan.tweeling) return plan;
+  function groepeer(rijen) {
+    if (!Array.isArray(rijen) || rijen.length < 2) return rijen;
+    const gedeeld = {};
+    for (const sleutel of ['getoetst', 'reden']) {
+      if (Object.hasOwn(rijen[0], sleutel) && rijen.every(r => r[sleutel] === rijen[0][sleutel]))
+        gedeeld[sleutel] = rijen[0][sleutel];
+    }
+    if (!Object.keys(gedeeld).length) return rijen;
+    return { gedeeld, rijen: rijen.map(r => Object.fromEntries(
+      Object.entries(r).filter(([sleutel]) => !Object.hasOwn(gedeeld, sleutel)))) };
+  }
+  return { ...plan,
+    modelweergave: 'gedeeld geldt voor elke rij; gevolgVan verwijst naar gevolg.stappen[index vanaf 0], zonder id en capability.',
+    tweeling: { ...plan.tweeling, scenarios: plan.tweeling.scenarios.map(s => {
+      const uit = { ...s, waarborg: { ...s.waarborg,
+        precondities: groepeer(s.waarborg.precondities), invarianten: groepeer(s.waarborg.invarianten) } };
+      const i = plan.gevolg.stappen.findIndex(g => g.id === s.id && g.capability === s.capability);
+      if (i >= 0) {
+        const { id, capability, ...gevolg } = plan.gevolg.stappen[i];
+        // Vergelijk per sleutel; de projecties kunnen een andere veldvolgorde hebben.
+        if (Object.keys(gevolg).length === Object.keys(s.gevolg).length &&
+            Object.keys(gevolg).every(k => JSON.stringify(gevolg[k]) === JSON.stringify(s.gevolg[k]))) {
+          delete uit.gevolg;
+          uit.gevolgVan = i;
+        }
+      }
+      return uit;
+    }) }
+  };
 };

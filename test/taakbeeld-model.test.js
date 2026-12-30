@@ -92,7 +92,7 @@ async function vraag(lid, q, context) {
   const voor = model.verzoeken.length;
   const r = await api('/api/fluister', context ? { q, plafond: 'tonen', context } : { q, plafond: 'tonen' }, lid.token);
   const nieuw = model.verzoeken.slice(voor);
-  return { status: r.status, body: r.body, stuur: nieuw.some((v) => Array.isArray(v.tools) && v.tools.length > 0),
+  return { status: r.status, body: r.body, modelBeurten: nieuw.length, stuur: nieuw.some((v) => Array.isArray(v.tools) && v.tools.length > 0),
     gesprek: nieuw.some((v) => !v.tools || !v.tools.length) };
 }
 
@@ -127,12 +127,15 @@ test('1. een aangewezen eigen aanvraag gaat eerst naar de stuurlus, en de Edge k
   assert.equal(v.status, 200);
   assert.ok(v.stuur, 'de stuurlus kwam aan de beurt');
   assert.equal(v.body.antwoord, 'Ik heb het gewogen; er is nog niets gedaan.');
+  assert.equal(v.modelBeurten, 2, 'Het compacte plan bereikt volledig de tweede modelbeurt.');
+  assert.equal(v.gesprek, false, 'De plantool blijft op de stuurlus, zonder alternatieve gespreksrail.');
   const t = v.body.taak;
   assert.ok(t && t.plan, 'er is een taakbeeld met een plan');
   assert.equal(t.begrepen.relatie, 'over');
   assert.match(t.begrepen.onderwerp, /^uw reisaanvraag \u2018/, 'Rahul begreep over welk object het gaat, in mensentaal');
   assert.match(t.diagnose.scherm, /opgezocht door RTG: reisaanvraag/, 'de technische regel blijft beschikbaar als diagnose');
   assert.deepEqual(t.plan.stappen.map((s) => s.staat), ['BESCHIKBAAR', 'GEBLOKKEERD', 'GEBLOKKEERD']);
+  assert.equal(t.plan.uitvoerbaar, false, 'Het gewogen plan respecteert het werkveld van de echte stuurlus.');
   assert.match(t.plan.stappen[1].waarom, /alleen tonen/, 'het plafond van de vraagbalk blokkeert het klaarzetten');
   assert.match(t.plan.stappen[1].voorMens, /voorbereiden, maar niet zelf indienen/);
   assert.match(t.plan.stappen[2].waarom, /allowlist/, 'een verzonnen capability is geblokkeerd met de reden');

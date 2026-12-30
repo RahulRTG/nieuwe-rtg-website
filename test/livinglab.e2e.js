@@ -273,12 +273,23 @@ test('Living Lab: een mens loopt de hele cyclus af in de app zelf',
        liet de volgende handeling in een blad grijpen dat nog de oude stand
        toonde -- zo bleef er van drie tekenbevoegden een over, en bleef de
        ethiekpoort blokkeren terwijl alle vijf de waarborgen waren gezet. */
-    const bladActie = async (sel) => {
-      await Promise.all([
-        page.waitForResponse((r) => r.url().includes('/api/lab2/') && r.request().method() !== 'GET'),
-        blad().locator(sel.replace('.ios-blad ', '')).click()
-      ]);
-      await wachtOpRust(page);
+    const bladActie = async (sel, blijftOpen = false) => {
+      const vorige = await page.locator('.ios-blad').elementHandles();
+      const oud = vorige.at(-1);
+      const tekst = blijftOpen ? await oud.innerText() : null;
+      try {
+        const [antwoord] = await Promise.all([
+          page.waitForResponse((r) => r.url().includes('/api/lab2/') && r.request().method() !== 'GET'),
+          blad().locator(sel.replace('.ios-blad ', '')).click()
+        ]);
+        // Een geweigerde actie laat het bestaande blad staan. Een geslaagde
+        // actie moet eerst het NIEUWE blad tonen; fetch eindigt al bij headers.
+        if (antwoord.ok()) await wachtTot(page, ([oudBlad, bestaande, inline, voor]) => {
+          const huidig = Array.from(document.querySelectorAll('.ios-blad')).at(-1);
+          return !!huidig && (inline ? huidig === oudBlad && huidig.innerText !== voor : !bestaande.includes(huidig));
+        }, [oud, vorige, blijftOpen, tekst], { wat: 'het vernieuwde dossier na de bladactie' });
+        await wachtOpRust(page);
+      } finally { for (const vel of vorige) await vel.dispose(); }
     };
     /* VULLEN EN DAN PAS KLIKKEN, MET DE VELDEN NAGEKEKEN. Het blad tekent
        zichzelf na elk antwoord opnieuw, en een hertekening WIST wat er net is
@@ -396,7 +407,8 @@ test('Living Lab: een mens loopt de hele cyclus af in de app zelf',
 
     // 4. deelnemers: het plan vraagt er dertig, en de labpas komt in beeld
     assert.ok(await blad().locator('[data-mbij]').count(), 'het deelnemersblok staat er');
-    for (let i = 0; i < 30; i++) await bladActie('.ios-blad [data-mbij]');
+    // De eenmalige labpas verandert in hetzelfde blad; deze actie heropent niet.
+    for (let i = 0; i < 30; i++) await bladActie('.ios-blad [data-mbij]', true);
     await wachtTot(page, () => /^LABPAS-/.test(String((document.querySelector('.ios-blad [data-mnieuw] h2') || {}).textContent || '')),
       null, { wat: 'de labpas van de laatste deelnemer' });
     assert.match(await blad().locator('[data-mnieuw] h2').innerText(), /^LABPAS-/,
@@ -434,6 +446,27 @@ test('Living Lab: een mens loopt de hele cyclus af in de app zelf',
       null, { wat: 'het bewijsblok onder de conclusie' });
     assert.ok(await blad().locator('[data-bkoppel]').count(), 'het bewijsblok staat er');
 
+    /* Houd één echte herlezing tegen NADAT fetch de headers heeft geleverd.
+       Netwerkrust bewijst dan nog niet dat het nieuwe dossier getekend is.
+       De proef geeft de body zelf vrij; geen trage-server-slaap of timeout. */
+    await page.evaluate(() => {
+      const fetchVoorProef = window.fetch;
+      window.fetch = async (...args) => {
+        const antwoord = await fetchVoorProef(...args);
+        if (window.__labHoudHerlezing && String(args[0]).endsWith('/api/lab2/studie')) {
+          window.__labHoudHerlezing = false;
+          const json = antwoord.json.bind(antwoord);
+          antwoord.json = async () => {
+            const inhoud = await json();
+            await new Promise(resolve => { window.__labGeefHerlezingVrij = resolve; });
+            return inhoud;
+          };
+        }
+        return antwoord;
+      };
+    });
+
+    let dragers = 0;
     for (const soort of ['dataset', 'observatie', 'interview']) {
       const waarden = await blad().locator('[data-bsoort]').first().locator('option')
         .evaluateAll(os => os.map(o => o.value));
@@ -441,10 +474,41 @@ test('Living Lab: een mens loopt de hele cyclus af in de app zelf',
       assert.ok(val, 'de drager ' + soort + ' staat in de keuzelijst (gevonden: ' + waarden.join(', ') + ')');
       const velden = [['[data-bsoort]', val]];
       if (val === 'interview:') velden.push(['[data-bvrij]', 'Acht gesprekken met bewoners in mei']);
-      await vulEnKlik(velden, '.ios-blad [data-bkoppel]');
-      await wachtOpTekst(page, new RegExp(soort), { in: '.ios-blad [data-crij]' });
-      assert.match(await blad().locator('[data-crij]').first().innerText(), new RegExp(soort),
-        'de drager ' + soort + ' hangt onder de conclusie');
+      if (soort === 'dataset') {
+        await page.evaluate(() => { window.__labHoudHerlezing = true; });
+        const oudBlad = await blad().elementHandle();
+        let klaar = false;
+        const actie = vulEnKlik(velden, '.ios-blad [data-bkoppel]').then(() => { klaar = true; });
+        try {
+          await wachtTot(page, () => !!window.__labGeefHerlezingVrij, null,
+            { wat: 'de vastgehouden dossierherlezing' });
+          await wachtTot(page, vel => !vel.isConnected, oudBlad,
+            { wat: 'het verwijderen van het oude dossier terwijl de herlezing wacht' });
+          // Eigen meetstaat: twee gelijktijdige wachtOpRust-aanroepen delen
+          // hun documentmerk en zouden elkaar in deze negatieve proef verstoren.
+          await wachtTot(page, () => {
+            const tekst = document.body.innerText;
+            const stand = window.__labRust || { tekst: null, gelijk: 0 };
+            stand.gelijk = !window.__rtgBezig && stand.tekst === tekst ? stand.gelijk + 1 : 0;
+            stand.tekst = tekst;
+            window.__labRust = stand;
+            return stand.gelijk >= 3;
+          }, null, { polling: 100, wat: 'een stil scherm met een nog geblokkeerde dossierbody' });
+          assert.equal(klaar, false, 'een nog niet hertekend dossier is geen afgeronde bladactie');
+        } finally {
+          await page.evaluate(() => { if (window.__labGeefHerlezingVrij) window.__labGeefHerlezingVrij(); });
+          await oudBlad.dispose();
+          await actie;
+        }
+      } else await vulEnKlik(velden, '.ios-blad [data-bkoppel]');
+      const bewijsTekst = await blad().locator('[data-crij]').first().evaluate(rij => {
+        const kopie = rij.cloneNode(true);
+        kopie.querySelectorAll('select, input, button').forEach(el => el.remove());
+        return kopie.textContent;
+      });
+      assert.ok(bewijsTekst.includes(++dragers + ' drager(s)'), 'het aantal gekoppelde dragers neemt toe');
+      assert.match(bewijsTekst, new RegExp(soort),
+        'de drager ' + soort + ' hangt onder de conclusie, buiten de keuzelijst');
     }
 
     /* De graad. Bij een MENSELIJK onderwerp vraagt zelfs een indicatie een

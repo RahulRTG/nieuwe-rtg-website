@@ -26,6 +26,7 @@ const agentteken = require('./agentteken');
 const { losVanVerzoek } = require('../lib/losvanverzoek');
 const { VERBODEN, classificeer, parseSubs } = require('./stuur/classificatie');
 const rail = require('./stuur/rail');
+const { toetsModelprojectie } = require('./office/uitgangspoort');
 
 function maakStuur({ log, anthropic, app, crypto, isolatie }) {
   const goedkeuring = require('./stuur/goedkeuring')({ crypto, log });
@@ -70,16 +71,41 @@ function maakStuur({ log, anthropic, app, crypto, isolatie }) {
          (I4, gevonden door de I11-meting). De keten gaat via de kop hierboven. */
       const r = await losVanVerzoek(() => fetch('http://127.0.0.1:' + poort + pad, {
         method: 'POST', headers: koppen, body: JSON.stringify(body == null ? {} : body),
+        redirect: 'manual',
         signal: AbortSignal.timeout(TIMEOUT_MS)
       }));
-      const antwoord = await r.json().catch(() => ({}));
+      // Akkoord en bevoegdheid gelden voor het getoetste pad, nooit voor een
+      // Location uit het antwoord. Ook de eerste ontvanger kan al hebben
+      // geschreven: geen automatische vervolgactie of zekerheid over herstel.
+      if (r.status >= 300 && r.status < 400) {
+        if (r.body) await r.body.cancel();
+        return { status: 502, onzeker: true,
+          error: 'De route gaf een omleiding; die is niet gevolgd. De uitkomst is onbekend; controleer de bron voordat u opnieuw probeert.' };
+      }
+      let antwoord;
+      try { antwoord = await r.json(); }
+      catch (e) {
+        return { status: 502, onzeker: true,
+          error: 'Geen leesbare bevestiging ontvangen. De handeling kan al zijn verwerkt; controleer de bron voordat u opnieuw probeert.' };
+      }
+      if (!antwoord || typeof antwoord !== 'object' || Array.isArray(antwoord))
+        return { status: 502, onzeker: true,
+          error: 'Geen geldig routeantwoord ontvangen. De uitkomst is onbekend; controleer de bron voordat u opnieuw probeert.' };
+      // Handmatig mogen lezen is geen toestemming om documenttekst naar een
+      // model te sturen. De domeineigen uitgangspoort beslist vóór teruggave.
+      if (r.ok && /^\/api\/(?:supplier\/|office\/|rtf\/|werkplek\/)?kantoorpakket\/(?:open|uitslag)$/.test(pad)) {
+        const oordeel = toetsModelprojectie(antwoord);
+        if (!oordeel.mag) return { status: 403, geweigerd: oordeel.code, error: oordeel.reden };
+      }
       // wat de route zelf over de handelaar zegt; null als niemand het vastlegde
       const agent = r.headers.get('x-rtg-handelaar') || null;
       const keten = r.headers.get('x-rtg-oorzaak') || null;   // wat het frame daar als oorzaak nam
       try { log && log.info && log.info('stuur', { pad, s: r.status, agent }); } catch (e) {}
       return { status: r.status, antwoord, agent, oorzaak: keten };
     } catch (e) {
-      return { status: 502, error: 'De actie kwam niet aan: ' + (e && e.name === 'TimeoutError' ? 'tijd verstreken.' : 'interne fout.') };
+      return { status: 502, onzeker: true,
+        error: 'Geen bevestiging ontvangen: ' + (e && e.name === 'TimeoutError' ? 'tijd verstreken. ' : 'verbinding onderbroken. ') +
+          'De handeling kan al zijn verwerkt; controleer de bron voordat u opnieuw probeert.' };
     }
   }
 

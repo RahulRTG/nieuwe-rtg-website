@@ -134,3 +134,19 @@ test('12. de uitslag zegt altijd waar hij vandaan komt', () => {
   assert.ok(r.reden.length > 10);
   assert.equal(r.aantalVoor, LEDENPADEN.length);
 });
+
+test('conciërge en rechterhand vinden de bestaande rolgebonden leesprojectie', () => {
+  const gevallen = [
+    ['member', 'Hoe staat mijn zaak bij de conciërge?', '/api/member/bureau/lus/zaak'],
+    ['member', 'Mijn zaak bij de rechterhand', '/api/member/bureau/lus/zaak'],
+    ['supplier', 'Mijn opdrachten van de conciërge', '/api/supplier/concierge/opdrachten']
+  ];
+  for (const [rol, vraag, pad] of gevallen) {
+    const toegestaan = toegestanePaden(ECHTE_ROUTES, rol);
+    const r = resolveer(vraag, toegestaan);
+    assert.equal(r.versmald, true, vraag);
+    assert.ok(r.paden.includes(pad), vraag);
+    assert.ok(r.paden.length < toegestaan.length);
+    assert.ok(r.paden.every(p => toegestaan.includes(p)));
+  }
+});

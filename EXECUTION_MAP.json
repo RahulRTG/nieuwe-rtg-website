@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-30T03:57:00.866Z",
-   "commit": "64a762e3e",
+   "op": "2026-12-30T08:32:35.452Z",
+   "commit": "4701fd041",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -3695,6 +3695,7 @@
      "server/kern/stuur/luspakket.js",
      "server/kern/stuur/lusregels.js",
      "server/kern/stuur/lusstap-herkomst.js",
+     "server/kern/stuur/lusstap-kaart.js",
      "server/kern/stuur/lusstap-plan.js",
      "server/kern/stuur/lusstap.js",
      "server/kern/stuur/mandaat.js",
@@ -7123,26 +7124,26 @@
      }
     ],
     "omgevingGekopieerd": true,
-    "omgeving": [
-     "SANDBOX_NODE_STARTUP"
-    ],
+    "omgeving": [],
     "onwaarneembaar": [
      "node scripts/routekaart.js --json"
     ],
-    "nodeHoofdversie": 22
+    "nodeHoofdversie": 24
    }
   },
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "00db9046403fd944",
+  "ROUTEBRON.json": "04fbeeeabe12c844",
   "IDEMPROEF.json": "efc157569f27aec1",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "9fc436fd198d7b81",
   "VERTROUWEN.json": "a029397fcef72f91",
   "server/kern/stuur/beleid.js": "8dc821a9959c82e0",
+  "server/kern/stuur/beleid-lijsten.js": "8963c24b6f6d0c80",
+  "server/kern/stuur/beleid-lezen.js": "a79dc5db9e90374a",
   "scripts/gezagsnoemer.js": "6f03917150dcd838",
-  "scripts/executionmap.js": "638c386485e5a539"
+  "scripts/executionmap.js": "f0901ff1b367c904"
  },
  "velden": {
   "bronregistratie": {
@@ -7217,10 +7218,10 @@
   }
  },
  "telling": {
-  "capabilities": 5743,
-  "bereikbaarPerRol": 181,
+  "capabilities": 5744,
+  "bereikbaarPerRol": 191,
   "conflicten": 0,
-  "zonderHerhaalproef": 59,
+  "zonderHerhaalproef": 60,
   "zonderBronregistratie": 0,
   "historischNietAangeboden": 0,
   "metBesluit": 171,
@@ -7529,7 +7530,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -7546,7 +7548,8 @@
    "bereik": {
     "member": "lezen",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -7565,7 +7568,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -7582,7 +7586,8 @@
    "bereik": {
     "member": "lezen",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -7599,7 +7604,8 @@
    "bereik": {
     "member": "lezen",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -7616,7 +7622,8 @@
    "bereik": {
     "member": "lezen",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -7636,7 +7643,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -7653,7 +7661,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -7675,7 +7684,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -7692,7 +7702,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -9037,7 +9048,8 @@
    "bereik": {
     "member": "lezen",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -9056,7 +9068,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -9078,7 +9091,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -9097,7 +9111,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -9114,7 +9129,8 @@
    "bereik": {
     "member": "lezen",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -9131,7 +9147,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -9148,7 +9165,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -9438,7 +9456,8 @@
    "bereik": {
     "member": "lezen",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -9455,7 +9474,8 @@
    "bereik": {
     "member": "lezen",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -9485,7 +9505,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -9502,7 +9523,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -9520,7 +9542,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -9537,7 +9560,8 @@
    "bereik": {
     "member": "lezen",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -9554,7 +9578,8 @@
    "bereik": {
     "member": "lezen",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -9571,7 +9596,8 @@
    "bereik": {
     "member": "lezen",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -9588,7 +9614,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -9605,7 +9632,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -9623,7 +9651,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -9641,7 +9670,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -9658,7 +9688,8 @@
    "bereik": {
     "member": "lezen",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -9676,7 +9707,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -9693,7 +9725,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -9710,7 +9743,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -9729,7 +9763,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -9749,7 +9784,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -9766,7 +9802,8 @@
    "bereik": {
     "member": "lezen",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -9783,7 +9820,8 @@
    "bereik": {
     "member": "lezen",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -9801,7 +9839,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -9818,7 +9857,8 @@
    "bereik": {
     "member": "lezen",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -9836,7 +9876,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -9853,7 +9894,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -9871,7 +9913,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -9888,7 +9931,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -9905,7 +9949,8 @@
    "bereik": {
     "member": "lezen",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -9924,7 +9969,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -9944,7 +9990,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -9962,7 +10009,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -9979,7 +10027,8 @@
    "bereik": {
     "member": "lezen",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -9996,7 +10045,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -12257,7 +12307,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -12443,7 +12494,8 @@
    "bereik": {
     "member": "lezen",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -12812,7 +12864,8 @@
    "bereik": {
     "member": "lezen",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -12830,7 +12883,8 @@
    "bereik": {
     "member": "klein",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -13120,7 +13174,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -13137,7 +13192,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -13167,7 +13223,8 @@
    "bereik": {
     "member": "lezen",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -14951,7 +15008,12 @@
    "bewijs": "verzwakt",
    "bewijsReden": "het bewijs draagt minder dan het lijkt: 4 schakel(s) nooit gemeten (STATE, SIDE_EFFECT, FAILURE, ROLLBACK)",
    "herhalingBesluit": "berekening",
-   "bereik": "verboden"
+   "bereik": {
+    "member": "verboden",
+    "supplier": "verboden",
+    "staff": "verboden",
+    "office": "lezen"
+   }
   },
   {
    "pad": "/api/command/recht/geef",
@@ -17381,7 +17443,12 @@
    "herhaling": "beschermd",
    "bewijs": "verzwakt",
    "bewijsReden": "het bewijs draagt minder dan het lijkt: 5 schakel(s) nooit gemeten (OUTPUT, STATE, SIDE_EFFECT, FAILURE, ROLLBACK)",
-   "bereik": "verboden"
+   "bereik": {
+    "member": "lezen",
+    "supplier": "verboden",
+    "staff": "verboden",
+    "office": "verboden"
+   }
   },
   {
    "pad": "/api/experience/intent/execute",
@@ -24828,7 +24895,8 @@
    "bereik": {
     "member": "verboden",
     "supplier": "voorstel",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -24910,7 +24978,8 @@
    "bereik": {
     "member": "verboden",
     "supplier": "voorstel",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -26386,7 +26455,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -26403,7 +26473,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -26433,7 +26504,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -26465,7 +26537,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -26482,7 +26555,8 @@
    "bereik": {
     "member": "lezen",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -26499,7 +26573,8 @@
    "bereik": {
     "member": "lezen",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -26542,7 +26617,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -26559,7 +26635,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -26576,7 +26653,8 @@
    "bereik": {
     "member": "lezen",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -26593,7 +26671,8 @@
    "bereik": {
     "member": "lezen",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -26610,7 +26689,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -26629,7 +26709,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -26841,7 +26922,8 @@
    "bereik": {
     "member": "lezen",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -28536,7 +28618,8 @@
    "bereik": {
     "member": "klein",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -28566,7 +28649,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -28583,7 +28667,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -28626,7 +28711,8 @@
    "bereik": {
     "member": "lezen",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -28682,7 +28768,8 @@
    "bereik": {
     "member": "klein",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -28738,7 +28825,8 @@
    "bereik": {
     "member": "lezen",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -29761,7 +29849,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -29778,7 +29867,8 @@
    "bereik": {
     "member": "lezen",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -29795,7 +29885,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -31115,7 +31206,8 @@
    "bereik": {
     "member": "lezen",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -31132,7 +31224,8 @@
    "bereik": {
     "member": "klein",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -31149,7 +31242,8 @@
    "bereik": {
     "member": "klein",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -31166,7 +31260,8 @@
    "bereik": {
     "member": "lezen",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -31263,7 +31358,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -31283,7 +31379,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -31300,7 +31397,8 @@
    "bereik": {
     "member": "lezen",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -31317,7 +31415,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -31336,7 +31435,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -31355,7 +31455,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -32078,7 +32179,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/bureau-lus.js",
-    "regel": 15,
+    "regel": 16,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -32104,7 +32205,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/bureau-lus.js",
-    "regel": 13,
+    "regel": 14,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -32117,7 +32218,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/bureau-lus.js",
-    "regel": 14,
+    "regel": 15,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -32130,13 +32231,36 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/bureau-lus.js",
+    "regel": 13,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
+   "bereik": {
+    "member": "lezen",
+    "supplier": "verboden",
+    "staff": "verboden",
+    "office": "verboden"
+   }
+  },
+  {
+   "pad": "/api/member/bureau/lus/zaken",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/routes/member/bureau-lus.js",
     "regel": 12,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
    "bewijs": "ONBEPAALD",
    "bewijsReden": "deze route staat niet in het vervalregister",
-   "bereik": "verboden"
+   "bereik": {
+    "member": "lezen",
+    "supplier": "verboden",
+    "staff": "verboden",
+    "office": "verboden"
+   }
   },
   {
    "pad": "/api/member/bureau/nu",
@@ -32901,7 +33025,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/stuur.js",
-    "regel": 109,
+    "regel": 113,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -32914,7 +33038,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/stuur.js",
-    "regel": 110,
+    "regel": 114,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -32927,7 +33051,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/stuur.js",
-    "regel": 118,
+    "regel": 122,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -37540,7 +37664,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/stuur.js",
-    "regel": 107,
+    "regel": 111,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -37549,7 +37673,8 @@
    "bereik": {
     "member": "klein",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -40955,7 +41080,12 @@
    "bewijs": "verzwakt",
    "bewijsReden": "het bewijs draagt minder dan het lijkt: 6 schakel(s) nooit gemeten (OUTPUT, STATE, SIDE_EFFECT, AUDIT, FAILURE, ROLLBACK)",
    "herhalingBesluit": "berekening",
-   "bereik": "verboden"
+   "bereik": {
+    "member": "verboden",
+    "supplier": "verboden",
+    "staff": "verboden",
+    "office": "lezen"
+   }
   },
   {
    "pad": "/api/office/beleidsmotor",
@@ -41980,7 +42110,7 @@
    "rol": "kantoor-op-naam",
    "bronregistratie": {
     "bestand": "server/routes/stuur.js",
-    "regel": 152,
+    "regel": 156,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -41993,7 +42123,7 @@
    "rol": "kantoor-op-naam",
    "bronregistratie": {
     "bestand": "server/routes/stuur.js",
-    "regel": 153,
+    "regel": 157,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -42158,7 +42288,12 @@
    "herhaling": "beschermd",
    "bewijs": "verzwakt",
    "bewijsReden": "het bewijs draagt minder dan het lijkt: 6 schakel(s) nooit gemeten (OUTPUT, STATE, SIDE_EFFECT, AUDIT, FAILURE, ROLLBACK)",
-   "bereik": "verboden"
+   "bereik": {
+    "member": "verboden",
+    "supplier": "verboden",
+    "staff": "verboden",
+    "office": "lezen"
+   }
   },
   {
    "pad": "/api/office/export.csv",
@@ -43338,7 +43473,12 @@
    "herhaling": "beschermd",
    "bewijs": "verzwakt",
    "bewijsReden": "het bewijs draagt minder dan het lijkt: 6 schakel(s) nooit gemeten (OUTPUT, STATE, SIDE_EFFECT, AUDIT, FAILURE, ROLLBACK)",
-   "bereik": "verboden"
+   "bereik": {
+    "member": "verboden",
+    "supplier": "verboden",
+    "staff": "verboden",
+    "office": "lezen"
+   }
   },
   {
    "pad": "/api/office/kosten/periode/heropen",
@@ -49495,7 +49635,8 @@
    "bereik": {
     "member": "lezen",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -49525,7 +49666,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -49542,7 +49684,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -49559,7 +49702,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -49576,7 +49720,8 @@
    "bereik": {
     "member": "lezen",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -49593,7 +49738,8 @@
    "bereik": {
     "member": "lezen",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -50417,7 +50563,8 @@
    "bereik": {
     "member": "verboden",
     "supplier": "voorstel",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -50929,7 +51076,8 @@
    "bereik": {
     "member": "verboden",
     "supplier": "voorstel",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -50998,7 +51146,8 @@
    "bereik": {
     "member": "verboden",
     "supplier": "voorstel",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -51106,7 +51255,8 @@
    "bereik": {
     "member": "verboden",
     "supplier": "voorstel",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -51162,7 +51312,8 @@
    "bereik": {
     "member": "verboden",
     "supplier": "voorstel",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -51232,7 +51383,8 @@
    "bereik": {
     "member": "verboden",
     "supplier": "voorstel",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -51538,7 +51690,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -51568,7 +51721,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -51585,7 +51739,8 @@
    "bereik": {
     "member": "lezen",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -51628,7 +51783,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -51645,7 +51801,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -51755,7 +51912,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -51801,7 +51959,8 @@
    "bereik": {
     "member": "lezen",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -51821,7 +51980,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -51838,7 +51998,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -51855,7 +52016,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -53151,7 +53313,8 @@
    "bereik": {
     "member": "lezen",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -53235,7 +53398,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -61477,7 +61641,12 @@
    "herhaling": "beschermd",
    "bewijs": "verzwakt",
    "bewijsReden": "het bewijs draagt minder dan het lijkt: 5 schakel(s) nooit gemeten (OUTPUT, STATE, SIDE_EFFECT, FAILURE, ROLLBACK)",
-   "bereik": "verboden"
+   "bereik": {
+    "member": "lezen",
+    "supplier": "verboden",
+    "staff": "verboden",
+    "office": "verboden"
+   }
   },
   {
    "pad": "/api/service/open",
@@ -61529,7 +61698,12 @@
    "herhaling": "ongemeten",
    "bewijs": "verzwakt",
    "bewijsReden": "het bewijs draagt minder dan het lijkt: 6 schakel(s) nooit gemeten (OUTPUT, STATE, SIDE_EFFECT, AUDIT, IDEMPOTENCY, FAILURE)",
-   "bereik": "verboden"
+   "bereik": {
+    "member": "lezen",
+    "supplier": "verboden",
+    "staff": "verboden",
+    "office": "verboden"
+   }
   },
   {
    "pad": "/api/site/ai",
@@ -61561,7 +61735,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -61578,7 +61753,8 @@
    "bereik": {
     "member": "lezen",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -61595,7 +61771,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -61612,7 +61789,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -61629,7 +61807,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -61646,7 +61825,8 @@
    "bereik": {
     "member": "lezen",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -61663,7 +61843,8 @@
    "bereik": {
     "member": "lezen",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -61680,7 +61861,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -61699,7 +61881,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -61716,7 +61899,8 @@
    "bereik": {
     "member": "lezen",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -61738,7 +61922,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -61769,7 +61954,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -61788,7 +61974,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -61805,7 +61992,8 @@
    "bereik": {
     "member": "lezen",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -61822,7 +62010,8 @@
    "bereik": {
     "member": "lezen",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -61839,7 +62028,8 @@
    "bereik": {
     "member": "lezen",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -61856,7 +62046,8 @@
    "bereik": {
     "member": "lezen",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -61875,7 +62066,8 @@
    "bereik": {
     "member": "voorstel",
     "supplier": "verboden",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -62689,7 +62881,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/stuur.js",
-    "regel": 113,
+    "regel": 117,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -62702,7 +62894,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/stuur.js",
-    "regel": 114,
+    "regel": 118,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -62715,7 +62907,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/stuur.js",
-    "regel": 136,
+    "regel": 140,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -62789,7 +62981,8 @@
    "bereik": {
     "member": "verboden",
     "supplier": "verboden",
-    "staff": "lezen"
+    "staff": "lezen",
+    "office": "verboden"
    }
   },
   {
@@ -62925,7 +63118,8 @@
    "bereik": {
     "member": "verboden",
     "supplier": "verboden",
-    "staff": "voorstel"
+    "staff": "voorstel",
+    "office": "verboden"
    }
   },
   {
@@ -62944,7 +63138,8 @@
    "bereik": {
     "member": "verboden",
     "supplier": "verboden",
-    "staff": "voorstel"
+    "staff": "voorstel",
+    "office": "verboden"
    }
   },
   {
@@ -62961,7 +63156,8 @@
    "bereik": {
     "member": "verboden",
     "supplier": "verboden",
-    "staff": "voorstel"
+    "staff": "voorstel",
+    "office": "verboden"
    }
   },
   {
@@ -62978,7 +63174,8 @@
    "bereik": {
     "member": "verboden",
     "supplier": "verboden",
-    "staff": "voorstel"
+    "staff": "voorstel",
+    "office": "verboden"
    }
   },
   {
@@ -62995,7 +63192,8 @@
    "bereik": {
     "member": "verboden",
     "supplier": "verboden",
-    "staff": "voorstel"
+    "staff": "voorstel",
+    "office": "verboden"
    }
   },
   {
@@ -63012,7 +63210,8 @@
    "bereik": {
     "member": "verboden",
     "supplier": "verboden",
-    "staff": "lezen"
+    "staff": "lezen",
+    "office": "verboden"
    }
   },
   {
@@ -63172,7 +63371,8 @@
    "bereik": {
     "member": "verboden",
     "supplier": "verboden",
-    "staff": "voorstel"
+    "staff": "voorstel",
+    "office": "verboden"
    }
   },
   {
@@ -63189,7 +63389,8 @@
    "bereik": {
     "member": "verboden",
     "supplier": "verboden",
-    "staff": "lezen"
+    "staff": "lezen",
+    "office": "verboden"
    }
   },
   {
@@ -63206,7 +63407,8 @@
    "bereik": {
     "member": "verboden",
     "supplier": "verboden",
-    "staff": "voorstel"
+    "staff": "voorstel",
+    "office": "verboden"
    }
   },
   {
@@ -63223,7 +63425,8 @@
    "bereik": {
     "member": "verboden",
     "supplier": "verboden",
-    "staff": "lezen"
+    "staff": "lezen",
+    "office": "verboden"
    }
   },
   {
@@ -63240,7 +63443,8 @@
    "bereik": {
     "member": "verboden",
     "supplier": "verboden",
-    "staff": "voorstel"
+    "staff": "voorstel",
+    "office": "verboden"
    }
   },
   {
@@ -63257,7 +63461,8 @@
    "bereik": {
     "member": "verboden",
     "supplier": "verboden",
-    "staff": "voorstel"
+    "staff": "voorstel",
+    "office": "verboden"
    }
   },
   {
@@ -63669,7 +63874,8 @@
    "bereik": {
     "member": "verboden",
     "supplier": "lezen",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -63689,7 +63895,8 @@
    "bereik": {
     "member": "verboden",
     "supplier": "voorstel",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -63708,7 +63915,8 @@
    "bereik": {
     "member": "verboden",
     "supplier": "voorstel",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -63725,7 +63933,8 @@
    "bereik": {
     "member": "verboden",
     "supplier": "voorstel",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -65576,7 +65785,12 @@
    "herhaling": "beschermd",
    "bewijs": "ONBEPAALD",
    "bewijsReden": "deze route staat niet in het vervalregister",
-   "bereik": "verboden"
+   "bereik": {
+    "member": "verboden",
+    "supplier": "lezen",
+    "staff": "verboden",
+    "office": "verboden"
+   }
   },
   {
    "pad": "/api/supplier/contract/maak",
@@ -65999,7 +66213,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/stuur.js",
-    "regel": 111,
+    "regel": 115,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -66012,7 +66226,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/stuur.js",
-    "regel": 112,
+    "regel": 116,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -66025,7 +66239,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/stuur.js",
-    "regel": 133,
+    "regel": 137,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -66060,7 +66274,8 @@
    "bereik": {
     "member": "verboden",
     "supplier": "voorstel",
-    "staff": "voorstel"
+    "staff": "voorstel",
+    "office": "verboden"
    }
   },
   {
@@ -72597,7 +72812,8 @@
    "bereik": {
     "member": "verboden",
     "supplier": "voorstel",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -72614,7 +72830,8 @@
    "bereik": {
     "member": "verboden",
     "supplier": "lezen",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -72763,7 +72980,8 @@
    "bereik": {
     "member": "verboden",
     "supplier": "voorstel",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -74153,7 +74371,8 @@
    "bereik": {
     "member": "verboden",
     "supplier": "voorstel",
-    "staff": "voorstel"
+    "staff": "voorstel",
+    "office": "verboden"
    }
   },
   {
@@ -74392,7 +74611,8 @@
    "bereik": {
     "member": "verboden",
     "supplier": "voorstel",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -74618,7 +74838,8 @@
    "bereik": {
     "member": "verboden",
     "supplier": "lezen",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -74635,7 +74856,8 @@
    "bereik": {
     "member": "verboden",
     "supplier": "voorstel",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -74678,7 +74900,8 @@
    "bereik": {
     "member": "verboden",
     "supplier": "voorstel",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -74721,7 +74944,8 @@
    "bereik": {
     "member": "verboden",
     "supplier": "lezen",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -74846,7 +75070,8 @@
    "bereik": {
     "member": "verboden",
     "supplier": "voorstel",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -74902,7 +75127,8 @@
    "bereik": {
     "member": "verboden",
     "supplier": "lezen",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -75442,7 +75668,8 @@
    "bereik": {
     "member": "verboden",
     "supplier": "voorstel",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -75459,7 +75686,8 @@
    "bereik": {
     "member": "verboden",
     "supplier": "lezen",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -75476,7 +75704,8 @@
    "bereik": {
     "member": "verboden",
     "supplier": "voorstel",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -75493,7 +75722,8 @@
    "bereik": {
     "member": "verboden",
     "supplier": "voorstel",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -75510,7 +75740,8 @@
    "bereik": {
     "member": "verboden",
     "supplier": "lezen",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -75527,7 +75758,8 @@
    "bereik": {
     "member": "verboden",
     "supplier": "voorstel",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -75546,7 +75778,8 @@
    "bereik": {
     "member": "verboden",
     "supplier": "voorstel",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -75563,7 +75796,8 @@
    "bereik": {
     "member": "verboden",
     "supplier": "lezen",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -75585,7 +75819,8 @@
    "bereik": {
     "member": "verboden",
     "supplier": "voorstel",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -75602,7 +75837,8 @@
    "bereik": {
     "member": "verboden",
     "supplier": "voorstel",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -75621,7 +75857,8 @@
    "bereik": {
     "member": "verboden",
     "supplier": "voorstel",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -75638,7 +75875,8 @@
    "bereik": {
     "member": "verboden",
     "supplier": "lezen",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -75668,7 +75906,8 @@
    "bereik": {
     "member": "verboden",
     "supplier": "voorstel",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -75685,7 +75924,8 @@
    "bereik": {
     "member": "verboden",
     "supplier": "lezen",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -75807,7 +76047,8 @@
    "bereik": {
     "member": "verboden",
     "supplier": "lezen",
-    "staff": "verboden"
+    "staff": "verboden",
+    "office": "verboden"
    }
   },
   {
@@ -76149,7 +76390,8 @@
    "bereik": {
     "member": "verboden",
     "supplier": "voorstel",
-    "staff": "voorstel"
+    "staff": "voorstel",
+    "office": "verboden"
    }
   },
   {

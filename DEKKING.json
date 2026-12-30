@@ -1,20 +1,25 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2026-12-29T23:56:53.892Z",
-    "commit": "867775bbd47bb0c1db53ed65552c8928c1a32a6b",
+    "op": "2026-12-30T08:29:14.389Z",
+    "commit": "d9fcb971281f8ea03b3891739247f0d46e26a0e8",
     "broncommit": null,
-    "routesToen": 5854
+    "routesToen": 5855
   },
   "herkomst": {
     "soort": "geimporteerde-waarnemingsunie",
     "broncommitStatus": "onbekend",
-    "aantalBestanden": 1,
+    "aantalBestanden": 2,
     "bestanden": [
       {
-        "pad": "dekm.txt",
-        "bytes": 199216,
-        "sha256": "adf5a73a572cd4dd74540355677f0b4cdd3c7a1b9c869c614c782a7a37e9a5f7"
+        "pad": "main-6a8b2f54a-historische-waarnemingen.txt",
+        "bytes": 190263,
+        "sha256": "675b94d9e02cf084dfd8ea4ae1f521882100d28faefa26dc821c0513e53a483c"
+      },
+      {
+        "pad": "pr831-integratie-routes.log",
+        "bytes": 3232,
+        "sha256": "e631e8dcf3b605f36968ffb75b2277c8cbbf92ae07514a6272b40bbb866c2e65"
       }
     ],
     "suiteStatus": null
@@ -1942,6 +1947,7 @@
     "POST /api/member/bureau/lus/toelichting",
     "POST /api/member/bureau/lus/verrassing",
     "POST /api/member/bureau/lus/zaak",
+    "POST /api/member/bureau/lus/zaken",
     "POST /api/member/bureau/nu",
     "POST /api/member/bureau/overzicht",
     "POST /api/member/bureau/raakvlak",

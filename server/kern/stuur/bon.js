@@ -32,6 +32,7 @@
    (CLAUDE.md, privacy by design) en een actiebewijs is geen uitzondering. */
 'use strict';
 const { staatVan } = require('../../lib/vervalstaat');
+const { NIVEAUS } = require('./beleid');
 
 /* De twee dingen die deze bon per handeling niet kan weten, met de reden
    erbij. Als vaste tekst, want een bon die per geval een andere verklaring
@@ -46,9 +47,18 @@ const NIET_GEMETEN = Object.freeze([
 /* Puur: alles komt binnen, niets wordt opgehaald behalve de vervalstaat (die
    uit de gedeelde lezer komt en dus dezelfde waarheid is als de bewijspoort en
    de schorspoort). Los toetsbaar, zoals elke regel in dit huis. */
-function maakBon({ pad, wereld, niveau, voorstelId, status, op, staat }) {
+function routeUitkomst(uit = {}) {
+  const status = typeof uit.status === 'number' ? uit.status : 0;
+  const fout = !!(uit.error || (uit.antwoord && (uit.antwoord.error || uit.antwoord.ok === false)));
+  // HTTP 202 bevestigt ontvangst voor verwerking, niet het resultaat ervan.
+  const inBehandeling = status === 202 && !fout;
+  return { status, gelukt: status >= 200 && status < 300 && !inBehandeling && !fout && !uit.onzeker && !uit.bevestigNodig,
+    inBehandeling, onzeker: !!uit.onzeker, geverifieerd: false,
+    grens: 'Dit beschrijft het routeantwoord; de domeinpostconditie en essentiële invarianten zijn hier niet onafhankelijk gecontroleerd.' };
+}
+
+function maakBon({ pad, wereld, niveau, voorstelId, status, antwoord, error, onzeker, op, staat }) {
   const s = staat !== undefined ? staat : staatVan('POST', String(pad || ''));
-  const code = Number(status) || 0;
   return {
     wat: 'POST ' + String(pad || ''),
     wereld: String(wereld || ''),
@@ -69,9 +79,26 @@ function maakBon({ pad, wereld, niveau, voorstelId, status, op, staat }) {
       ? { vervalstaat: s.staat, reden: s.reden || '' }
       : { vervalstaat: 'onbekend',
           reden: 'deze route staat niet in VERTROUWEN.json; er is geen gemeten vervalstaat om te tonen' },
-    uitkomst: { status: code, gelukt: code >= 200 && code < 300 },
+    uitkomst: routeUitkomst({ status, antwoord, error, onzeker }),
     nietGemeten: NIET_GEMETEN.slice()
   };
 }
 
-module.exports = { maakBon, NIET_GEMETEN };
+/* Wat stuurRoep teruggaf, per pad. Een pad kan vaker voorkomen; de laatste telt,
+   want die zag de mens als laatste. */
+function uitkomsten(acties) {
+  const per = new Map();
+  for (const a of acties || []) {
+    if (!a || !a.pad || a.pad === 'plan') continue;
+    const st = typeof a.status === 'number' ? a.status : null;
+    const resultaat = routeUitkomst({ status: st, error: a.mislukt, onzeker: a.onzeker });
+    const uitkomst = a.goedkeuring ? 'WACHT' : a.onzeker || resultaat.inBehandeling ? 'ONBEVESTIGD' : !resultaat.gelukt ? 'GEWEIGERD'
+      : a.niveau === NIVEAUS.lezen ? 'GELEZEN'
+      : [NIVEAUS.klein, NIVEAUS.voorstel].includes(a.niveau) ? 'UITGEVOERD'
+      : 'ONBEVESTIGD';
+    per.set(a.pad, { pad: a.pad, status: st, uitkomst });
+  }
+  return per;
+}
+
+module.exports = { maakBon, routeUitkomst, uitkomsten, NIET_GEMETEN };

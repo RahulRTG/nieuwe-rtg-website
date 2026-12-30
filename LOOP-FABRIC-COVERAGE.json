@@ -12,8 +12,8 @@
   },
   "measured": {
     "capabilities": 229,
-    "routes": 5850,
-    "mutationContracts": 5721,
+    "routes": 5851,
+    "mutationContracts": 5722,
     "screens": 330
   },
   "classifications": [
@@ -2938,7 +2938,8 @@
       "server/kern/stuur/herkomstpoort.js",
       "server/kern/stuur/herkomstschakelaar.js",
       "server/kern/stuur/isolatiefilter.js",
-      "server/kern/stuur/lus.js",
+      "server/kern/stuur/luscontext.js",
+      "server/kern/stuur/luspakket.js",
       "server/kern/stuur/lusstap.js",
       "server/kern/stuur/menscontext-opzoek.js",
       "server/kern/stuur/menscontext-ref.js",
@@ -2948,7 +2949,6 @@
       "server/kern/stuur/spoor.js",
       "server/kern/stuur/staving.js",
       "server/kern/stuur/taakbeeld-vooruitblik.js",
-      "server/kern/stuur/taakbeeld.js",
       "server/kern/stuur/toets.js",
       "server/kern/stuur/waarborgcontract.js",
       "server/kern/supplierdefaults.js",
@@ -5871,6 +5871,7 @@
       "server/kern/spellen/projectie.js",
       "server/kern/spellen/uitslagen.js",
       "server/kern/sse.js",
+      "server/kern/stuur.js",
       "server/kern/stuur/beleid-lijsten.js",
       "server/kern/stuur/gevolgcontract.js",
       "server/kern/stuur/gevolgcontract/keuring.js",
@@ -7923,6 +7924,7 @@
       "server/kern/office/delen.js",
       "server/kern/office/docs.js",
       "server/kern/office/formaten.js",
+      "server/kern/office/formulier.js",
       "server/kern/office/gezinsdeling.js",
       "server/kern/office/rechten.js",
       "server/kern/office/schrijfhulp.js",
@@ -8805,6 +8807,7 @@
       "server/routes/member/onderweg.js",
       "server/routes/member/partneraanmelding-aanvraag.js",
       "server/routes/member/partneraanmelding.js",
+      "server/routes/member/persoonlijk-rahul-stuur.js",
       "server/routes/member/persoonlijk-rahul.js",
       "server/routes/member/persoonlijk.js",
       "server/routes/member/privacy.js",
@@ -9433,9 +9436,9 @@
         "/api/member"
       ],
       "behaviourEvidence": {
-        "routeCount": 485,
-        "mutationRoutes": 484,
-        "declaredMutationSemantics": 206,
+        "routeCount": 486,
+        "mutationRoutes": 485,
+        "declaredMutationSemantics": 207,
         "sourceFileCount": 45,
         "kernelDependencyCount": 370,
         "screenCount": 28,
@@ -10771,9 +10774,9 @@
         "/api/office/bureau"
       ],
       "behaviourEvidence": {
-        "routeCount": 84,
-        "mutationRoutes": 84,
-        "declaredMutationSemantics": 35,
+        "routeCount": 85,
+        "mutationRoutes": 85,
+        "declaredMutationSemantics": 36,
         "sourceFileCount": 3,
         "kernelDependencyCount": 0,
         "screenCount": 3,

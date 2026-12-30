@@ -19,6 +19,9 @@
    daarmee precies op de plek waar hij telt het minst volledig. */
 'use strict';
 
+const menscontext = require('./menscontext');
+const { inhoudswoorden } = require('./resolver-woorden');
+
 const { dragersVanVerzoek } = require('../isolatie/sessiedragers');
 
 module.exports = function maakLusContext({ isolatie }) {
@@ -31,3 +34,30 @@ module.exports = function maakLusContext({ isolatie }) {
     catch (e) { return null; }
   };
 };
+
+/* Gespreksinhoud wordt apart gesaneerd en levert nooit sessiegezag. */
+function gesprekscontext(vraag, opties, spoor) {
+  /* DE MENSELIJKE CONTEXT, gesaneerd voor hij ergens aankomt (./menscontext.js).
+     Hij levert WOORDEN voor de resolver en EEN REGEL voor het gesprek -- nooit
+     een pad, een rol of een bevoegdheid. De stand is die van ./spoor.js zelf:
+     geen context is OVERGESLAGEN, context zonder bruikbare rest is NOT_RUN. En
+     PASS zegt alleen dat er iets gesaneerd is; of de resolver hem GEBRUIKT
+     heeft staat op INTENT_RESOLVED (./lusstap.js). */
+  /* De opzoeking komt van de ROUTE, die de sessie kent (./menscontext-opzoek.js);
+     zonder haar blijft elke verwijzing ONOPGELOST, zoals voorheen. */
+  const ctx = menscontext.saneer(opties && opties.context, opties && opties.opzoeking);
+  const verw = ctx.verwijzingenUitslag || [];
+  spoor && spoor.mark('CONTEXT_SANITIZED', ctx.stand, { woorden: ctx.woorden.length,
+    gewist: ctx.gewist.length, verwijzingen: verw.length,
+    canoniek: verw.filter((v) => v.stand === 'CANONIEK').length });
+  const ctxRegel = menscontext.handtekening(ctx);
+  /* WAT DE CONTEXT TOEVOEGT BOVENOP DE VRAAG, en niet meer dan dat. Een woord
+     dat de mens zelf al typte, bewijst niets over de context -- alleen het
+     verschil maakt `contextGebruikt` in ./lusstap.js een echte bewering. */
+  const gezegd = new Set(inhoudswoorden(vraag));
+  const ctxEigen = ctx.woorden.filter((w) => !gezegd.has(w));
+  const metContext = (t) => (ctxRegel ? t + '\n\nActieve context: ' + ctxRegel : t);
+  return { ctxRegel, ctxEigen, metContext };
+}
+
+module.exports.gesprekscontext = gesprekscontext;

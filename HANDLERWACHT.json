@@ -1,11 +1,11 @@
 {
  "stempel": {
-  "op": "2026-12-30T19:36:34.666Z",
-  "commit": "8a96e3c08e",
+  "op": "2026-12-30T21:12:22.571Z",
+  "commit": "e15ff2be9",
   "boomVuil": false,
-  "boomAnders": 8,
+  "boomAnders": 1,
   "instrument": "scripts/handlerwacht.js",
-  "node": "v26.15.1",
+  "node": "v24.24.0",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -6174,6 +6174,7 @@
     "server/middleware",
     "server/migraties",
     "server/opzet",
+    "server/opzet/data",
     "server/papieren",
     "server/pg",
     "server/pgwire",
@@ -6267,7 +6268,76 @@
      "pad": "server/data"
     },
     {
-     "pad": "server/data/outbox"
+     "pad": "server/data/backups"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798658373783-2026-12-30"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798658373783-2026-12-30/journaal"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798658742845-2026-12-30"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798658742845-2026-12-30/journaal"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798659575750-2026-12-30"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798659575750-2026-12-30/journaal"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798660313864-2026-12-30"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798660313864-2026-12-30/journaal"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798661094767-2026-12-30"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798661094767-2026-12-30/journaal"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798664608460-2026-12-30"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798664608460-2026-12-30/journaal"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798664993772-2026-12-30"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798664993772-2026-12-30/journaal"
+    },
+    {
+     "pad": "server/data/backups/2026-12-28"
+    },
+    {
+     "pad": "server/data/backups/2026-12-28/journaal"
+    },
+    {
+     "pad": "server/data/backups/2026-12-29"
+    },
+    {
+     "pad": "server/data/backups/2026-12-29/journaal"
+    },
+    {
+     "pad": "server/data/backups/2026-12-30"
+    },
+    {
+     "pad": "server/data/backups/2026-12-30/journaal"
+    },
+    {
+     "pad": "server/data/journaal"
+    },
+    {
+     "pad": "server/data/quarantaine"
+    },
+    {
+     "pad": "server/data/vertaalkast"
     },
     {
      "pad": "server/db"
@@ -7041,6 +7111,12 @@
      "pad": "server/opzet"
     },
     {
+     "pad": "server/opzet/data"
+    },
+    {
+     "pad": "server/opzet/data/theater"
+    },
+    {
      "pad": "server/papieren"
     },
     {
@@ -7244,7 +7320,7 @@
    "onwaarneembaar": [
     "node scripts/routekaart.js --json"
    ],
-   "nodeHoofdversie": 26
+   "nodeHoofdversie": 24
   }
  },
  "uitleg": "Per schrijfroute ZONDER bewakerslaag: roept de handler een bekende gezagsfunctie aan, en gebeurt dat voor het eerste antwoord? Dit is geen oordeel over de controle zelf -- alleen of er een staat. Zie de kop van scripts/handlerwacht.js voor de drie uitkomsten en waarom nietGelezen apart telt.",

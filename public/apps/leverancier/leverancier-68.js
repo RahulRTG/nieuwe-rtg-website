@@ -14,7 +14,7 @@
   }
 
   // ---- de ophaal/bezorgdienst van de zaak ----
-  const BZ_ST = { 'nieuw':'nieuw', 'in bereiding':'in bereiding', 'klaar':'klaar', 'onderweg':'onderweg' };
+  const BZ_ST = { 'nieuw':'nieuw', 'in bereiding':'in bereiding', 'klaar':'klaar', 'onderweg':'onderweg', 'niet thuis':'niemand thuis' };
   function renderBezorg(){
     const el = $('#bezorgWrap'); if (!el) return;
     const b = state && state.bezorg;
@@ -45,7 +45,7 @@
         else if (o.status === 'onderweg') knop = '<button class="obtn primary" data-bzlev="'+o.ref+'" data-st="bezorgd">'+T('bz.bezorgd','Bezorgd')+'</button>';
         return '<div class="mitem"><div class="r1"><span class="nm">'+(o.levering==='bezorgen'?'\uD83D\uDEF5':'\uD83E\uDDFA')+' '+esc(o.customerCodename)+' \u00B7 '+T('bz.st.'+o.status, BZ_ST[o.status]||o.status)+wie+eta+'</span><span class="pr">'+eur(o.total)+'</span></div>'+
           '<div class="ds">'+o.items.map(i=>i.qty+'x '+esc(i.name)).join(', ')+(o.levering==='bezorgen'&&o.adres?' \u00B7 \uD83D\uDCCD '+esc(o.adres):' \u00B7 '+T('bz.code','code')+' <b>'+o.pickup+'</b>')+'</div>'+
-          (knop?'<div class="h-mt50">'+knop+'</div>':'')+'</div>';
+          (knop?'<div class="h-mt50">'+knop+'</div>':'')+bzMisluktHtml(o)+'</div>';
       }).join('') : '<div class="empty">'+T('bz.geen','Nog geen lopende leveringen. Betaalde bestellingen verschijnen hier live.')+'</div>')+'</div>';
     // assortiment
     const prods = b.producten || [];
@@ -65,6 +65,7 @@
         '<button class="obtn primary" id="bzAdd">'+T('bz.f.voeg','Toevoegen')+'</button></div>' : '')+'</div>';
     el.innerHTML = html;
     // acties
+    bindBzMislukt();
     document.querySelectorAll('[data-bzaan]').forEach(k => k.addEventListener('click', async () => {
       try { await API.call('/supplier/bezorg/instellingen', { aan: k.dataset.bzaan === '1' }); await refresh(); openTab('bezorg'); } catch(e){ toast(e.message); }
     }));

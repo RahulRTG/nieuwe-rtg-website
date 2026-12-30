@@ -14,6 +14,10 @@
     }
     if (o.wachtOpZaak) uit.push('<div class="eten-alert">'+esc(T('eten.wacht','De gast heeft betaald en wacht op uw antwoord.'))+'</div>');
     if (a.weigeren) uit.push(knop('weiger', T('eten.weiger','Weigeren'), 'warn'));
+    if (o.fase === 'onderweg') uit.push(knop('nietthuis', T('bz.nietthuis','Niemand thuis')));
+    if (o.fase === 'niet-thuis') uit.push('<div class="eten-alert">'+esc(T('bz.niemand','Er deed niemand open. Wat doet u met de bestelling?'))+'</div>'+
+      knop('opnieuw', T('bz.opnieuw','Opnieuw bezorgen'), 'primary')+knop('geldterugthuis', o.prijs.betaald > 0 ? T('bz.geldterug','Terug naar de zaak, geld terug') : T('bz.terugzaak','Terug naar de zaak'))+
+      (o.prijs.betaald > 0 ? knop('geengeld', T('bz.geengeld','Terug naar de zaak, geen geld terug'), 'warn') : ''));
     const h = o.herstel || {}, k = h.klacht;
     if (k && !k.opgelostAt){
       uit.push('<div class="eten-alert"><b>'+esc(T('eten.klacht','Klacht'))+'</b> · '+esc(k.tekst || '')+'</div>');
@@ -39,6 +43,13 @@
       weiger(b, o){
         const reden = o.gestopt ? o.gestopt.reden : (window.prompt(T('eten.waarom','Waarom gaat deze bestelling niet door? De gast leest dit.')) || '').trim();
         if (reden) return doe(b, '/supplier/eten/weiger', { rekeningId:o.rekeningId, reden }, T('eten.geweigerd','De bestelling is gestopt en de gast heeft bericht.'));
+      },
+      nietthuis: (b, o) => doe(b, '/supplier/eten/niet-thuis', { rekeningId:o.rekeningId }, T('eten.nietthuisok','Genoteerd; de gast heeft bericht.')),
+      opnieuw: (b, o) => doe(b, '/supplier/eten/niet-thuis/besluit', { rekeningId:o.rekeningId, besluit:'opnieuw' }, T('eten.opnieuwok','De bestelling kan opnieuw onderweg.')),
+      geldterugthuis: (b, o) => doe(b, '/supplier/eten/niet-thuis/besluit', { rekeningId:o.rekeningId, besluit:'geld-terug' }, T('eten.retourok','De bestelling is gestopt en de gast heeft bericht.')),
+      geengeld(b, o){
+        const reden = (window.prompt(T('bz.waaromgeen','Waarom krijgt de gast geen geld terug? De gast leest dit.')) || '').trim();
+        if (reden) return doe(b, '/supplier/eten/niet-thuis/besluit', { rekeningId:o.rekeningId, besluit:'geen-geld', reden }, T('eten.retourok','De bestelling is gestopt en de gast heeft bericht.'));
       },
       correctie(b, o){
         const reden = (window.prompt(T('eten.watmis','Wat ging er mis met dit gerecht? De gast leest dit.')) || '').trim();

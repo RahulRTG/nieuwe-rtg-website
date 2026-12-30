@@ -1131,6 +1131,9 @@
     if (g) uit.push((g.door === 'gast' ? 'Je hebt deze bestelling geannuleerd.' : g.reden + '.') +
       (g.terugCenten ? ' ' + euro(g.terugCenten) + ' is terugbetaald.' : g.geldNogBezig || order.betaling.status === 'terugbetaling-loopt' ? ' Je geld is nog onderweg terug.' : ''));
     else if (order && order.wachtOpZaak) uit.push('De zaak heeft nog niet geantwoord. Je kunt de bestelling annuleren; dan krijg je je geld terug.');
+    var n = order && order.nietThuis && order.nietThuis[order.nietThuis.length - 1];
+    if (n && n.besluit === 'geen-geld') uit.push('Je bestelling is terug bij de zaak. Je krijgt geen geld terug: ' + n.reden + '.');
+    if (n && n.besluit === 'opnieuw' && order.fase === 'klaar') uit.push('Er deed niemand open. Je bestelling wordt opnieuw bezorgd.');
     var h = order && order.herstel || {}, k = h.klacht;
     (h.correcties || []).forEach(function (c) {
       uit.push(c.naam + ' staat niet meer op je rekening: ' + c.reden + '.' + (c.terugCenten ? ' ' + euro(c.terugCenten) +

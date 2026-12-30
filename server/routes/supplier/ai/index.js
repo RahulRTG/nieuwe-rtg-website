@@ -121,7 +121,7 @@ app.post('/api/supplier/ai', supplierAuth, async (req, res) => {
     return A(todo.length ? 'Nog te tellen: ' + todo.join(', ') + '.' : 'Alle minibars zijn vandaag geteld.');
   }
   if (/(bestelling|orders?|bon(nen)?\b)/.test(ql)) {
-    const open = ordersVanZaak(s.code).filter(o => !['geserveerd', 'geweigerd', 'terugbetaald', 'bezorgd', 'opgehaald'].includes(o.status));
+    const open = ordersVanZaak(s.code).filter(o => !['geserveerd', 'geweigerd', 'terugbetaald', 'retour', 'bezorgd', 'opgehaald'].includes(o.status));
     return A(open.length
       ? open.length + ' open bestelling(en): ' + open.map(o => o.customerCodename + ' € ' + o.total + ' (' + o.status + ', bon ' + o.pickup + ')').join('; ') + '.'
       : 'Er zijn geen open bestellingen.');

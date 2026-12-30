@@ -125,6 +125,11 @@ module.exports = (kern) => {
         await meldGast(zaakcode, rek, 'Nog geen antwoord', 'De zaak heeft je bestelling nog niet aangenomen. Je kunt haar annuleren; dan krijg je je geld terug.');
       }
     }
+    const n = (rek.nietThuis || [])[(rek.nietThuis || []).length - 1];
+    if (n && !n.besluit && !n.herinnerdAt && nu > (Date.parse(n.at) || nu) + KLACHT_HERINNER_UREN * UUR) {
+      n.herinnerdAt = horeca.nu(); save();
+      meldZaak(zaakcode, 'RTG Eten: bezorging wacht op uw besluit', 'Er was niemand thuis. Opnieuw bezorgen of terug naar de zaak?');
+    }
     const i = rek.incident;
     if (i && !i.opgelostAt && !i.herinnerdAt && nu > (Date.parse(i.at) || nu) + KLACHT_HERINNER_UREN * UUR) {
       i.herinnerdAt = horeca.nu(); save();

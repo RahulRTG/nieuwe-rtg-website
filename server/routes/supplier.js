@@ -51,7 +51,10 @@ app.post('/api/supplier/team/message', supplierAuth, (req, res) => {
 const personeelzicht = require('../kern/leverancier/personeelzicht');
 require('./supplier/stroom')(kern, (code, kijker) => personeelzicht.meldingenVoor(db.data.supplierNotifications[code], kijker).filter(n => !n.read));
 
-app.post('/api/supplier/state', supplierAuth, (req, res) => res.json({ state: supplierState(req.supplier, req.actor) }));
+app.post('/api/supplier/state', supplierAuth, (req, res) => {
+  if (kern.bezorgHerinner) kern.bezorgHerinner(req.supplier.code); // een mislukte bezorging die op een besluit wacht
+  res.json({ state: supplierState(req.supplier, req.actor) });
+});
 
 /* "Zo staat u in de Mall": de andere kant van de Supplier OS-koppeling. De
    zaak ziet welk aanbod van haar in de Mall staat, welke stand de Mall daarbij
@@ -157,6 +160,7 @@ app.post('/api/supplier/notifications/read', supplierAuth, (req, res) => {
   require('./supplier/pda')(kern);
   require('./supplier/bezorg')(kern);
   require('./supplier/bezorg-keten')(kern);
+  require('./supplier/bezorg-mislukt')(kern); // niemand thuis, en een rit teruggeven
   require('./supplier/tickets')(kern);
   require('./supplier/verhuur')(kern);
   require('./supplier/charter')(kern);

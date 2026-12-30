@@ -3901,12 +3901,12 @@ var RTG_BOUW = '2d29e27b';
   async function laadBzMijn(){
     const el = $('#bzMijn'); if (!el || !API.live) return;
     let mijn = [];
-    try { mijn = ((await API.call('/api/orders/mine')).orders || []).filter(o => o.levering && !['bezorgd','opgehaald','geweigerd','terugbetaald','wacht-op-betaling'].includes(o.status)); } catch(e){}
+    try { mijn = ((await API.call('/api/orders/mine')).orders || []).filter(o => o.levering && !['bezorgd','opgehaald','geweigerd','terugbetaald','retour','wacht-op-betaling'].includes(o.status)); } catch(e){}
     if (!mijn.length){ el.innerHTML = ''; return; }
     el.innerHTML = mijn.map(o => {
       const st = { 'nieuw': T('bz.m.nieuw','ontvangen door de zaak'), 'in bereiding': T('bz.m.bereid','wordt bereid'),
         'klaar': o.levering === 'ophalen' ? T('bz.m.haal','klaar om op te halen') : T('bz.m.wachtb','klaar, wacht op de bezorger'),
-        'onderweg': T('bz.m.weg','onderweg naar u') }[o.status] || o.status;
+        'onderweg': T('bz.m.weg','onderweg naar u'), 'niet thuis': T('bz.m.nietthuis','er deed niemand open; de zaak laat u weten of hij opnieuw komt') }[o.status] || o.status;
       return '<div class="card s-1ms83wl" data-bzvolg="'+o.ref+'">'+
         '<div style="font-size:0.62rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--burgundy);display:flex;align-items:center;gap:0.4rem;"><span class="livedot"></span>'+esc(o.supplierName)+' \u00B7 '+(o.levering==='ophalen'?T('bz.m.ophalen','ophalen'):T('bz.m.bezorgen','bezorging'))+'</div>'+
         '<div class="s-sjmz8t"><b>'+st+'</b><span id="bzEta-'+o.ref+'">'+(o.status==='onderweg'&&o.etaMin?' \u00B7 \u23F1 '+o.etaMin+' min':'')+'</span></div>'+

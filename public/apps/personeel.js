@@ -2032,7 +2032,7 @@
     const alle = (state.bezorg && state.bezorg.lopend) || [];
     const mijn = alle.filter(o => o.levering === 'bezorgen' && o.bezorger && o.bezorger.staffId === me.staffId && !['bezorgd','opgehaald'].includes(o.status));
     const vrij = alle.filter(o => o.levering === 'bezorgen' && !o.bezorger);
-    const inpakLijst = alle.filter(o => o.levering === 'bezorgen' && !o.inpak && !['onderweg','bezorgd','opgehaald'].includes(o.status));
+    const inpakLijst = alle.filter(o => o.levering === 'bezorgen' && !o.inpak && !['onderweg','niet thuis','bezorgd','opgehaald'].includes(o.status));
     const mijnKlaar = mijn.filter(o => o.status === 'klaar');
     const tePakken = mijnKlaar.filter(o => o.inpak && !o.pakcheck).map(o => o.ref);
     const teVertrekken = mijnKlaar.filter(o => o.inpak && o.pakcheck).map(o => o.ref);
@@ -2064,7 +2064,9 @@
         : '<div style="margin-top:0.5rem;font-size:0.8rem;color:var(--soft);">'+T('pd.bz.geeninpak','Niets om in te pakken; nieuwe bestellingen verschijnen hier.')+'</div>')+'</div>'+
       '<div class="card"><div class="k">'+T('pd.bz.mijn','Mijn rit')+' ('+mijn.length+')</div>'+
       (mijn.length ? mijn.map(o => rij(o,
-          o.status==='onderweg' ? '<button class="abtn" data-pdbz="'+o.ref+'" data-st="bezorgd">'+T('pd.bz.bezorgd','Bezorgd')+'</button>' : ''
+          o.status==='onderweg' ? '<button class="abtn" data-pdbz="'+o.ref+'" data-st="bezorgd">'+T('pd.bz.bezorgd','Bezorgd')+'</button><button class="abtn" data-pdmis="niet-thuis" data-ref="'+o.ref+'">'+T('pd.bz.nietthuis','Niemand thuis')+'</button>'
+            : o.status==='niet thuis' ? '<button class="abtn" data-pdmis="niet-thuis/besluit" data-ref="'+o.ref+'">'+T('pd.bz.opnieuw','Opnieuw bezorgen')+'</button>'
+            : '<button class="abtn" data-pdmis="teruggeef" data-ref="'+o.ref+'">'+T('pd.bz.teruggeef','Rit teruggeven')+'</button>'
         )).join('') +
         '<div style="display:flex;gap:0.35rem;flex-wrap:wrap;margin-top:0.5rem;">'+
         VOERTUIGEN.map(v => '<button class="abtn" data-vt="'+v[0]+'"'+(voertuig()===v[0]?' style="border-color:var(--gold);color:var(--gold);"':'')+'>'+T('pd.bz.vt.'+v[0], v[1])+'</button>').join('')+'</div>'+
@@ -2129,6 +2131,12 @@
       if (!refs.length) { toast(T('pd.bz.kies','Vink eerst een of meer leveringen aan.')); return; }
       try { const r = await API.call('/supplier/bezorg/neem', { refs }); toast(r.genomen.length + ' ' + T('pd.bz.opnaam','rit(ten) op uw naam.')); await refresh(); openTab('bezorgen'); } catch(e){ toast(e.message); }
     });
+    // niemand thuis, opnieuw proberen, of een rit teruggeven die u toch niet rijdt
+    document.querySelectorAll('[data-pdmis]').forEach(b => b.addEventListener('click', async () => {
+      b.disabled = true;
+      try { await API.call('/supplier/bezorg/' + b.dataset.pdmis, { ref: b.dataset.ref, besluit: 'opnieuw' }); toast(T('pd.bz.misok','Bijgewerkt.')); } catch(e){ toast(e.message); }
+      await refresh(); openTab('bezorgen');
+    }));
     document.querySelectorAll('[data-pdbz]').forEach(b => b.addEventListener('click', async () => {
       try {
         await API.call('/supplier/bezorg/status', { ref: b.dataset.pdbz, status: b.dataset.st });

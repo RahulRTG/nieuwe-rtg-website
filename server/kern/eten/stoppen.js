@@ -71,7 +71,7 @@ module.exports = ({ horeca, save, werkStaat, voorraad, bezorglaag, korting, zaak
     if (!['open', 'betaald'].includes(rek.status)) return nee('Deze bestelling is al afgesloten.', 'afgesloten');
     if (rek.stopt) return null; // een begonnen stop mag altijd worden afgemaakt
     const f = (rek.fulfillment && rek.fulfillment.status) || null;
-    if (door !== 'niet-thuis' && ['overgedragen', 'onderweg', 'geleverd', 'opgehaald', 'niet-thuis'].includes(f))
+    if (door !== 'niet-thuis' && ['overgedragen', 'onderweg', 'geleverd', 'opgehaald', 'niet-thuis', 'retour'].includes(f))
       return nee('Deze bestelling is al uit handen gegeven. Gaat er iets mis, meld of behandel het dan als klacht.', 'al-weg');
     if (door === 'gast' && keukenBegon(rek))
       return nee('De keuken is al begonnen. Annuleren kan niet meer; bel de zaak als er iets niet klopt.', 'keuken-begonnen');

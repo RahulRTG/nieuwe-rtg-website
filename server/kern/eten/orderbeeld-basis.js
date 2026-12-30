@@ -68,7 +68,7 @@ function incidentVan(rek, regels) {
 function hoofdfase(assen) {
   if (assen.acceptatie === 'geweigerd') return 'geannuleerd';
   if (assen.fulfillment === 'geleverd' || assen.fulfillment === 'opgehaald') return 'geleverd';
-  if (assen.fulfillment === 'onderweg') return 'onderweg';
+  if (['onderweg','niet-thuis','retour'].includes(assen.fulfillment)) return assen.fulfillment;
   if (['overgedragen','klaar-voor-overdracht'].includes(assen.fulfillment)) return 'klaar';
   if (assen.productie === 'klaar' || assen.productie === 'bijna-klaar') return 'bijna-klaar';
   if (assen.productie === 'in-bereiding') return 'keuken';
@@ -84,6 +84,8 @@ const FASE_TEKST = {
   klaar:['Klaar','De bestelling wacht op een zorgvuldige overdracht.'],
   onderweg:['Onderweg','De bezorger is met de bestelling onderweg.'],
   geleverd:['Geleverd','De bestelling is afgerond. Eet smakelijk.'],
+  'niet-thuis':['Niet afgeleverd','Er deed niemand open. De zaak beslist of de bestelling opnieuw komt.'],
+  retour:['Terug bij de zaak','De bestelling wordt niet meer bezorgd.'],
   geannuleerd:['Niet doorgegaan','Deze bestelling is gestopt. Bekijk het logboek voor de reden.']
 };
 

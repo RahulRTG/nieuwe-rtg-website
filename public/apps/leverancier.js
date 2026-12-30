@@ -8354,7 +8354,7 @@
   }
 
   // ---- de ophaal/bezorgdienst van de zaak ----
-  const BZ_ST = { 'nieuw':'nieuw', 'in bereiding':'in bereiding', 'klaar':'klaar', 'onderweg':'onderweg' };
+  const BZ_ST = { 'nieuw':'nieuw', 'in bereiding':'in bereiding', 'klaar':'klaar', 'onderweg':'onderweg', 'niet thuis':'niemand thuis' };
   function renderBezorg(){
     const el = $('#bezorgWrap'); if (!el) return;
     const b = state && state.bezorg;
@@ -8385,7 +8385,7 @@
         else if (o.status === 'onderweg') knop = '<button class="obtn primary" data-bzlev="'+o.ref+'" data-st="bezorgd">'+T('bz.bezorgd','Bezorgd')+'</button>';
         return '<div class="mitem"><div class="r1"><span class="nm">'+(o.levering==='bezorgen'?'\uD83D\uDEF5':'\uD83E\uDDFA')+' '+esc(o.customerCodename)+' \u00B7 '+T('bz.st.'+o.status, BZ_ST[o.status]||o.status)+wie+eta+'</span><span class="pr">'+eur(o.total)+'</span></div>'+
           '<div class="ds">'+o.items.map(i=>i.qty+'x '+esc(i.name)).join(', ')+(o.levering==='bezorgen'&&o.adres?' \u00B7 \uD83D\uDCCD '+esc(o.adres):' \u00B7 '+T('bz.code','code')+' <b>'+o.pickup+'</b>')+'</div>'+
-          (knop?'<div class="h-mt50">'+knop+'</div>':'')+'</div>';
+          (knop?'<div class="h-mt50">'+knop+'</div>':'')+bzMisluktHtml(o)+'</div>';
       }).join('') : '<div class="empty">'+T('bz.geen','Nog geen lopende leveringen. Betaalde bestellingen verschijnen hier live.')+'</div>')+'</div>';
     // assortiment
     const prods = b.producten || [];
@@ -8405,6 +8405,7 @@
         '<button class="obtn primary" id="bzAdd">'+T('bz.f.voeg','Toevoegen')+'</button></div>' : '')+'</div>';
     el.innerHTML = html;
     // acties
+    bindBzMislukt();
     document.querySelectorAll('[data-bzaan]').forEach(k => k.addEventListener('click', async () => {
       try { await API.call('/supplier/bezorg/instellingen', { aan: k.dataset.bzaan === '1' }); await refresh(); openTab('bezorg'); } catch(e){ toast(e.message); }
     }));
@@ -10343,6 +10344,10 @@
     }
     if (o.wachtOpZaak) uit.push('<div class="eten-alert">'+esc(T('eten.wacht','De gast heeft betaald en wacht op uw antwoord.'))+'</div>');
     if (a.weigeren) uit.push(knop('weiger', T('eten.weiger','Weigeren'), 'warn'));
+    if (o.fase === 'onderweg') uit.push(knop('nietthuis', T('bz.nietthuis','Niemand thuis')));
+    if (o.fase === 'niet-thuis') uit.push('<div class="eten-alert">'+esc(T('bz.niemand','Er deed niemand open. Wat doet u met de bestelling?'))+'</div>'+
+      knop('opnieuw', T('bz.opnieuw','Opnieuw bezorgen'), 'primary')+knop('geldterugthuis', o.prijs.betaald > 0 ? T('bz.geldterug','Terug naar de zaak, geld terug') : T('bz.terugzaak','Terug naar de zaak'))+
+      (o.prijs.betaald > 0 ? knop('geengeld', T('bz.geengeld','Terug naar de zaak, geen geld terug'), 'warn') : ''));
     const h = o.herstel || {}, k = h.klacht;
     if (k && !k.opgelostAt){
       uit.push('<div class="eten-alert"><b>'+esc(T('eten.klacht','Klacht'))+'</b> · '+esc(k.tekst || '')+'</div>');
@@ -10369,6 +10374,13 @@
         const reden = o.gestopt ? o.gestopt.reden : (window.prompt(T('eten.waarom','Waarom gaat deze bestelling niet door? De gast leest dit.')) || '').trim();
         if (reden) return doe(b, '/supplier/eten/weiger', { rekeningId:o.rekeningId, reden }, T('eten.geweigerd','De bestelling is gestopt en de gast heeft bericht.'));
       },
+      nietthuis: (b, o) => doe(b, '/supplier/eten/niet-thuis', { rekeningId:o.rekeningId }, T('eten.nietthuisok','Genoteerd; de gast heeft bericht.')),
+      opnieuw: (b, o) => doe(b, '/supplier/eten/niet-thuis/besluit', { rekeningId:o.rekeningId, besluit:'opnieuw' }, T('eten.opnieuwok','De bestelling kan opnieuw onderweg.')),
+      geldterugthuis: (b, o) => doe(b, '/supplier/eten/niet-thuis/besluit', { rekeningId:o.rekeningId, besluit:'geld-terug' }, T('eten.retourok','De bestelling is gestopt en de gast heeft bericht.')),
+      geengeld(b, o){
+        const reden = (window.prompt(T('bz.waaromgeen','Waarom krijgt de gast geen geld terug? De gast leest dit.')) || '').trim();
+        if (reden) return doe(b, '/supplier/eten/niet-thuis/besluit', { rekeningId:o.rekeningId, besluit:'geen-geld', reden }, T('eten.retourok','De bestelling is gestopt en de gast heeft bericht.'));
+      },
       correctie(b, o){
         const reden = (window.prompt(T('eten.watmis','Wat ging er mis met dit gerecht? De gast leest dit.')) || '').trim();
         if (reden) return doe(b, '/supplier/horeca/rekening/regel/corrigeer', { rekeningId:o.rekeningId, regelId:b.dataset.etenRegel,
@@ -10394,6 +10406,38 @@
     el.querySelectorAll('[data-eten-lus]').forEach(b => b.addEventListener('click', () => {
       const o = orders().find(x => x.rekeningId === b.dataset.etenRekening), taak = taken[b.dataset.etenLus];
       if (o && taak) taak(b, o);
+    }));
+  }
+
+  /* NIEMAND THUIS, en een rit teruggeven: de knoppen op het bezorgblad van de
+     zaak (./leverancier-68.js tekent de levering, dit de weg terug). */
+  function bzMisluktHtml(o){
+    if (o.levering !== 'bezorgen') return '';
+    const knop = (doe, tekst, soort) => '<button class="obtn'+(soort?' '+soort:'')+'" data-bzmis="'+doe+'" data-ref="'+esc(o.ref)+'">'+esc(tekst)+'</button>';
+    if (o.status === 'niet thuis') return '<div class="ds">'+esc(T('bz.niemand','Er deed niemand open. Wat doet u met de bestelling?'))+'</div><div class="s-d7civ9">'+
+      knop('opnieuw', T('bz.opnieuw','Opnieuw bezorgen'), 'primary')+
+      (actor().manager ? knop('geldterug', T('bz.geldterug','Terug naar de zaak, geld terug')) + knop('geengeld', T('bz.geengeld','Terug naar de zaak, geen geld terug'), 'warn') : '')+'</div>';
+    if (o.status === 'onderweg') return '<div class="h-mt50">'+knop('nietthuis', T('bz.nietthuis','Niemand thuis'))+'</div>';
+    return o.bezorger ? '<div class="h-mt50">'+knop('teruggeef', T('bz.teruggeef','Rit teruggeven'))+'</div>' : '';
+  }
+  function bindBzMislukt(){
+    document.querySelectorAll('[data-bzmis]').forEach(k => k.addEventListener('click', async () => {
+      const ref = k.dataset.ref, wat = k.dataset.bzmis;
+      let pad = '/supplier/bezorg/niet-thuis/besluit', body = { ref, besluit:'opnieuw' };
+      if (wat === 'nietthuis'){ pad = '/supplier/bezorg/niet-thuis'; body = { ref }; }
+      if (wat === 'teruggeef'){ pad = '/supplier/bezorg/teruggeef'; body = { ref }; }
+      if (wat === 'geldterug'){
+        if (!window.confirm(T('bz.zekergeld','De gast krijgt het hele bedrag terug. Doorgaan?'))) return;
+        pad = '/supplier/refund'; body = { ref };
+      }
+      if (wat === 'geengeld'){
+        const reden = (window.prompt(T('bz.waaromgeen','Waarom krijgt de gast geen geld terug? De gast leest dit.')) || '').trim();
+        if (!reden) return;
+        body = { ref, besluit:'retour', reden };
+      }
+      k.disabled = true;
+      try { await API.call(pad, body); toast(T('bz.misok','Bijgewerkt; de gast heeft bericht als dat nodig is.')); } catch(e){ toast(e.message); }
+      await refresh(); openTab('bezorg');
     }));
   }
 

@@ -17,7 +17,7 @@ module.exports = (ctx) => {
     const kijker = actor || { name: 'Beheer', role: 'manager', manager: true };
     const t = Object.assign({}, db.data.supplierTypes[s.type] || {}, { caps: db.capsVan(s) });
     const vandaag = tijdzone.datumIn();
-    const ORDER_KLAAR = { 'geserveerd': 1, 'geweigerd': 1, 'terugbetaald': 1, 'bezorgd': 1, 'opgehaald': 1 };
+    const ORDER_KLAAR = { 'geserveerd': 1, 'geweigerd': 1, 'terugbetaald': 1, 'retour': 1, 'bezorgd': 1, 'opgehaald': 1 };
     const alleOrders = ordersVanZaak(s.code).filter(o => o.status !== 'wacht-op-betaling');
     const zichtOrders = alleOrders.filter(o => !ORDER_KLAAR[o.status] || String(o.at).slice(0, 10) === vandaag).slice(0, 80);
     const RIDE_KLAAR = { 'afgerond': 1, 'gearriveerd': 1, 'geweigerd': 1 };

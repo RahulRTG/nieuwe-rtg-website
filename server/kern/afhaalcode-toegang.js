@@ -12,7 +12,7 @@ const SCOPE = Object.freeze(['kassa.order.uitgeven']);
 const GELDIG_MS = 6 * 3600000;
 const BETAAL_VENSTER_MS = 2 * 60000;
 const BEWAAR_MS = 30 * 86400000;
-const DICHT = ['geserveerd', 'opgehaald', 'bezorgd', 'geweigerd', 'terugbetaald', 'geannuleerd'];
+const DICHT = ['geserveerd', 'opgehaald', 'bezorgd', 'geweigerd', 'terugbetaald', 'geannuleerd', 'retour'];
 
 module.exports = ({ crypto, nu = () => klok.datum().toISOString() }) => {
   const bearer = require('./bearercode')({ crypto, namespace: 'pay.order_pickup_code', nu });

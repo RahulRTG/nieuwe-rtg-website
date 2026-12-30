@@ -20,11 +20,12 @@ module.exports = (kern, { horeca, beeld }) => {
     zaakcode: req.supplier.code, zaak: req.supplier, rekening: rek, horecaDoos: horeca.Hlees(req.supplier.code) })) }, meer);
   const sein = req => { if (sseToSupplier) { sseToSupplier(req.supplier.code, 'sync', { scope: 'eten' }); sseToSupplier(req.supplier.code, 'sync', { scope: 'horeca' }); } };
 
-  async function stopDoorZaak(req, res, rek, door, reden) {
+  async function stopDoorZaak(req, res, rek, door, reden, gelukt) {
     if ((rek.betalingen || []).length && !managerOnly(req, res)) return;
     const uit = await etenLus.stop(req.supplier.code, rek, { door, wie: req.actor.name, reden });
     sein(req);
     if (!uit.ok) return res.status(uit.status || 409).json(uit);
+    if (gelukt) { gelukt(); kern.save(); }
     if (uit.nieuw) logActivity(req.supplier.code, req.actor, 'stopte RTG Eten-order ' + rek.id + ': ' + reden);
     res.json(antwoord(req, rek, { herhaald: !!uit.herhaald, terug: uit.terug }));
   }
@@ -34,6 +35,45 @@ module.exports = (kern, { horeca, beeld }) => {
     const reden = schoon((req.body || {}).reden, 160);
     if (!reden && !rek.stopt) return res.status(400).json({ error: 'Waarom gaat deze bestelling niet door? Dat leest de gast.' });
     await stopDoorZaak(req, res, rek, 'zaak', reden || rek.stopt.reden);
+  });
+
+  /* ---------- niemand thuis ----------
+     Dezelfde twee uitgangen als bij de bezorgdienst (kern/horeca/nietthuis.js):
+     opnieuw, of terug naar de zaak met een besluit over het geld. */
+  app.post('/api/supplier/eten/niet-thuis', supplierAuth, async (req, res) => {
+    const rek = eigenOrder(req, res); if (!rek) return;
+    const f = rek.fulfillment || {};
+    if (f.status === 'niet-thuis') return res.json(antwoord(req, rek, { herhaald: true }));
+    if (f.status !== 'onderweg') return res.status(409).json({ error: 'Niemand thuis kan pas als de bestelling onderweg is.' });
+    f.status = 'niet-thuis'; if (rek.bezorg) rek.bezorg.stand = 'niet-thuis';
+    (rek.nietThuis = rek.nietThuis || []).push({ at: horeca.nu(), door: req.actor.name, notitie: schoon((req.body || {}).notitie, 160) || null });
+    kern.save(); logActivity(req.supplier.code, req.actor, 'trof niemand thuis voor RTG Eten-order ' + rek.id);
+    etenLus.meldZaak(req.supplier.code, 'RTG Eten: niemand thuis', 'Kies opnieuw bezorgen of terug naar de zaak.');
+    await etenLus.meldGast(req.supplier.code, rek, 'Niemand thuis', 'De bezorger was er, maar er deed niemand open. De zaak laat je weten of je bestelling opnieuw komt.');
+    kern.save(); sein(req); res.json(antwoord(req, rek));
+  });
+
+  app.post('/api/supplier/eten/niet-thuis/besluit', supplierAuth, async (req, res) => {
+    const rek = eigenOrder(req, res); if (!rek) return;
+    const b = req.body || {}, besluit = String(b.besluit || ''), reden = schoon(b.reden, 160);
+    const laatste = (rek.nietThuis || [])[(rek.nietThuis || []).length - 1];
+    if (!laatste) return res.status(409).json({ error: 'Bij deze bestelling is niets te beslissen.' });
+    if (laatste.besluit && !rek.stopt) return res.json(antwoord(req, rek, { herhaald: true }));
+    const betaald = (rek.betalingen || []).length > 0;
+    if (!['opnieuw', 'geld-terug', 'geen-geld'].includes(besluit)) return res.status(400).json({ error: 'Kies: opnieuw bezorgen, geld terug of geen geld terug.' });
+    if (besluit !== 'opnieuw' && betaald && !managerOnly(req, res)) return;
+    if (besluit === 'geen-geld' && !reden) return res.status(400).json({ error: 'Waarom krijgt de gast zijn geld niet terug? Dat leest de gast.' });
+    const leg = () => Object.assign(laatste, { besluit, reden: reden || null, beslistAt: horeca.nu(), beslistDoor: req.actor.name });
+    if (besluit === 'geld-terug' || !betaald && besluit === 'geen-geld') {
+      return stopDoorZaak(req, res, rek, 'niet-thuis', reden || 'Er was niemand thuis', leg);
+    }
+    leg();
+    if (besluit === 'opnieuw') { rek.fulfillment.status = 'overgedragen'; rek.bezorg.stand = 'overgedragen'; rek.gemeldeStand = null; }
+    else { rek.fulfillment.status = 'retour'; rek.bezorg.stand = 'retour'; rek.bezorg.lat = null; rek.bezorg.lng = null; }
+    kern.save(); logActivity(req.supplier.code, req.actor, 'besloot over RTG Eten-order ' + rek.id + ': ' + besluit);
+    await etenLus.meldGast(req.supplier.code, rek, besluit === 'opnieuw' ? 'We komen opnieuw' : 'Terug bij de zaak', besluit === 'opnieuw'
+      ? 'Je bestelling wordt opnieuw bezorgd.' : 'Je bestelling wordt niet meer bezorgd. Je krijgt geen geld terug: ' + reden);
+    kern.save(); sein(req); res.json(antwoord(req, rek));
   });
 
   /* ---------- een klacht afhandelen ----------

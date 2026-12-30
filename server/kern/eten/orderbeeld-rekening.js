@@ -14,7 +14,7 @@ module.exports = function projecteerRekening({ zaakcode, zaak, rekening, horecaD
   const minutenKeuken = b.resterendeMinuten(horecaDoos || {}, regels, zaak && zaak.menu);
   const extra = capaciteit.bereken(horecaDoos || {}).extraMinuten;
   const rit = rek.kanaal === 'bezorging' ? Number(rek.bezorg && rek.bezorg.zone && rek.bezorg.zone.minuten) || 0 : 0;
-  const etaMinuten = ['geleverd','opgehaald'].includes(assen.fulfillment) ? 0
+  const etaMinuten = ['geleverd','opgehaald','niet-thuis','retour'].includes(assen.fulfillment) ? 0
     : assen.fulfillment === 'onderweg' && rek.fulfillment && Number.isFinite(Number(rek.fulfillment.etaMinuten))
       ? Number(rek.fulfillment.etaMinuten) : minutenKeuken + extra + rit;
   const klant = (rek.deelnemers || [])[0];
@@ -38,13 +38,14 @@ module.exports = function projecteerRekening({ zaakcode, zaak, rekening, horecaD
     fulfillment:{ status:assen.fulfillment, bezorg:rek.bezorg || null, afhaal:rek.afhaal || null,
       bezorger:rek.fulfillment && rek.fulfillment.bezorger || null },
     statussen:assen, fase, status:{ sleutel:fase, label:tekst[0], uitleg:tekst[1],
-      voortgang:{ ontvangen:12, bevestigd:25, keuken:48, 'bijna-klaar':66, klaar:78, onderweg:90, geleverd:100, geannuleerd:100 }[fase] || 12 },
+      voortgang:{ ontvangen:12, bevestigd:25, keuken:48, 'bijna-klaar':66, klaar:78, onderweg:90, 'niet-thuis':90, retour:100, geleverd:100, geannuleerd:100 }[fase] || 12 },
     eta:{ minuten:etaMinuten, verwachtAt:verwachtAt(nuMs, etaMinuten),
       keukenMinuten:minutenKeuken, ritMinuten:rit,
       uitleg:etaMinuten ? minutenKeuken + ' min keuken' + (rit ? ' + ' + rit + ' min rit' : '') + (extra ? ' + ' + extra + ' min capaciteitsmarge' : '') : 'Afgerond' },
     gestopt:rek.geannuleerd || rek.stopt ? { door:(rek.geannuleerd || rek.stopt).door, reden:(rek.geannuleerd || rek.stopt).reden,
       at:(rek.geannuleerd || rek.stopt).at, geldNogBezig:!!rek.stopt,
       terugCenten:(rek.terugbetalingen || []).reduce((n, x) => n + (x.stand === 'uitgevoerd' ? x.centen : 0), 0) } : null,
+    nietThuis:(rek.nietThuis || []).map(n => ({ at:n.at, besluit:n.besluit || null, reden:n.reden || null })),
     wachtOpZaak:!!rek.wachtOpZaak, herstel:b.herstelVan(rek),
     tijdlijn:b.tijdlijnVan(rek, assen, fase), allergieControle:regels.some(r => r.bevestiging === 'wacht'),
     wijzigingen:(rek.audit || []).slice(-60),

@@ -4,7 +4,7 @@ module.exports = ({ bronnenVoor, ordersVanKlant }) => {
   // de actuele stand van dit lid, kort: dat maakt de antwoorden persoonlijk
   function standVan(key) {
     const delen = [];
-    const orders = ordersVanKlant(key).filter(o => !['geserveerd', 'geweigerd', 'terugbetaald', 'bezorgd', 'opgehaald'].includes(o.status));
+    const orders = ordersVanKlant(key).filter(o => !['geserveerd', 'geweigerd', 'terugbetaald', 'retour', 'bezorgd', 'opgehaald'].includes(o.status));
     if (orders.length) delen.push(orders.length + ' lopende bestelling(en)');
     const bron = bronnenVoor(key);
     const res = bron.res.filter(r => ['aangevraagd', 'bevestigd'].includes(r.status));

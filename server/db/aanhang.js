@@ -23,6 +23,7 @@ function kan(ctx, sleutel) {
 
 /* Geeft false als het gewone pad nodig is. */
 function zet(ctx, sleutel, kern) {
+  if (ctx && ctx.open && !ctx.bron) void require('./state').db.data;   // de eerste blik kiest de stand waarop het verzoek werkt
   if (!kan(ctx, sleutel)) return false;
   if (!ctx.aanhang) ctx.aanhang = new Map();
   if (!ctx.aanhang.has(sleutel)) ctx.aanhang.set(sleutel, []);

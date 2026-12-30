@@ -101,7 +101,7 @@ function maakHandelingsspoor({ db, save, nu, max, sleutel }) {
   function noteer(opdracht) {
     const regel = regelVan(opdracht);
     if (opslag) return opslag.append(vorige => keten.schakel(regel, vorige?.hash || null, (Number(vorige?.nr) || 0) + 1), r => Boolean(r?.hash));
-    if (db.data && grens === aanhang.GRENS.handelingLog && aanhang.zet(verzoekcontext.huidige(), 'handelingLog', regel)) return regel;
+    if (grens === aanhang.GRENS.handelingLog && aanhang.zet(verzoekcontext.huidige(), 'handelingLog', regel)) return regel;
     return keten.noteerIn(rij(), regel, grens);
   }
   const bewaar = () => { if (!opslag) { if (save.sleutels) save.sleutels(['handelingLog']); else save(['handelingLog']); } };

@@ -10447,7 +10447,7 @@
      een manager, en een bevestigde tafel toch afzeggen. De rij zelf staat in
      ./leverancier-59.js, de regels op de server (kern/ervaring/tafel-einde.js). */
   function resUitzonderTekst(r){
-    if (r.status === 'tegenvoorstel') return ' · '+esc(T('res.voorstel','voorgesteld in plaats van')+' '+r.gevraagdeTijd+', '+T('res.tot','geldig tot')+' '+new Date(r.tegenvoorstel.geldigTot).toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'}));
+    if (r.status === 'tegenvoorstel') return ' · '+esc(T('res.voorstel','voorgesteld in plaats van')+' '+r.gevraagdeTijd+', '+T('res.tot','geldig tot')+' '+new Date(r.tegenvoorstel.geldigTot).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}));
     if (r.status === 'aangevraagd' && r.doorgezet) return ' · '+esc(T('res.doorgezet','manager beslist:')+' '+r.doorgezet.reden);
     return '';
   }

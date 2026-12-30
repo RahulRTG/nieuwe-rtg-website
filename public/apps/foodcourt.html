@@ -286,7 +286,7 @@ function slotVast(aan){
   $('#rSlots').querySelectorAll('button').forEach(b => { if (aan) b.disabled = true; });
 }
 /* Uw tafels: afzeggen, en ja of nee op een andere tijd die de zaak voorstelt. */
-const uur = iso => new Date(iso).toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
+const uur = iso => new Date(iso).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
 function tafelTekst(r){
   const t = r.tegenvoorstel, open = t && Date.parse(t.geldigTot) > Date.now();
   if (r.status === 'tegenvoorstel') return open ? 'Om '+r.gevraagdeTijd+' lukt het niet. De zaak kan u om '+r.tijd+' ontvangen en houdt die tafel vast tot '+uur(t.geldigTot)+'.' : 'Het voorstel van de zaak is verlopen.';

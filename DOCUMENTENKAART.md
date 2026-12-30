@@ -4,6 +4,11 @@ Deze samenvattingen stonden tot 6 oktober 2026 in `CLAUDE.md` en zijn woordelijk
 
 ## Gericht en overdraagbaar werken
 
+**RTG ONE staat in `MODULAIR.md`.** Lees de architectuurafspraak vóór een
+wijziging aan domeingrenzen, gedeelde capabilities of opstartbedrading. Gebruik
+Code Architect voor onderzoek en de bestaande CURE-, NORM- en CI-poorten voor
+bewijs; de eerste migratie is geen voltooiing van de platformbrede opdracht.
+
 Deze werkregels kwamen met #752 in `AGENTS.md` en staan sinds 16 december 2026 hier, op besluit van de eigenaar: bij de start pasten ze niet onder de ratel van `test/agentinstructies.test.js`. Ze gelden onverkort voor elke agent.
 
 - Noteer bij inhoudelijk werk in de bestaande taak of PR het resultaat, de basiscommit, het geraakte domein en wanneer het af is. Gebruik de bestaande afbouwregistratie; maak geen tweede voltooiingslijst. Controleer de actuele checkout en wijzigingen voordat je verdergaat op een overdracht.

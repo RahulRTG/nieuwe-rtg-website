@@ -3260,6 +3260,21 @@
       "gezakt": 1,
       "geprobeerd": 62
     },
+    "bewijsschuld-plan.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "scripts/lib/bewijsschuld-plan.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 4,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-portfolio-budget-unknown-proof/bewijsschuld-plan.test.js.evidence.json",
+        "sha256": "f2b1204cb4e2f85e7632ff759d3c266d5fb14362f94c84e2bc542d02ab8ee4ef",
+        "commit": "034e5a5f91b1db797460bd2bd46d1c8d658093b9",
+        "sourceSha256": "6323a584a9aab654434817f17572cb769d6621479aa90630f5fd483f2afd26c9",
+        "testSha256": "ee25c5e55c1432a2c3a8ac7840e64ca4796972f48932b28664d150a41cf79c36"
+      }
+    },
     "bewijsschuld.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -4562,6 +4577,14 @@
       "gezakt": 6,
       "geprobeerd": 1
     },
+    "codearchitect-dossier.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "scripts/lib/codearchitect.js",
+      "operator": "&&->||#0",
+      "gezakt": 1,
+      "geprobeerd": 5
+    },
     "codearchitect-preflight-cli.test.js": {
       "soort": "gericht",
       "staat": "gezakt",
@@ -5846,6 +5869,21 @@
       "operator": "optie-uit#0",
       "gezakt": 1,
       "geprobeerd": 1
+    },
+    "cure-semantiek.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "scripts/lib/herhaalvergelijking.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-semantics-proof/cure-semantiek.test.js.evidence.json",
+        "sha256": "f866b902f062b893276fcba01cd65df91bd9e6e3864e533a6645baf5ac2d0137",
+        "commit": "6caba6dfd9e47a87620509c92c8c6bb602425037",
+        "sourceSha256": "96d3c28bb0263014548630f77533c34249418d4347c7a0a7a80d9d37d2f2d9db",
+        "testSha256": "1b244834763071de17ac4f1dd7e9984e37d64a951f3bd8e69e5769f3886a6753"
+      }
     },
     "dagcoach.test.js": {
       "soort": "server",
@@ -8673,6 +8711,21 @@
       "gezakt": 3,
       "scherp": "gezakt"
     },
+    "geheimen-paden.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "scripts/geheimen.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 8,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-secret-read-proof/geheimen-paden.test.js.evidence.json",
+        "sha256": "19ed8f97be5bb61211df2f91d7015e68d3edf487f26b7f976675b70ab4b6faa5",
+        "commit": "ff1a7b046e412f4fa06a556c4877447ad37610e4",
+        "sourceSha256": "1aab438ffbe22400facac523b5c6666ac2b09c7fbecaf9408ca1c9f0cc4b1968",
+        "testSha256": "adac8bf56aa2c823449c505c3e9a609361de0441732c63f654c53fbe6d4c69a4"
+      }
+    },
     "geheimkanarie.test.js": {
       "soort": "puur",
       "staat": "geen bronmutatie mogelijk",
@@ -9951,6 +10004,21 @@
       "gezakt": 2,
       "geprobeerd": 1
     },
+    "herhaalhistorie.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "scripts/lib/herhaalhistorie.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-history-retention-proof/herhaalhistorie.test.js.evidence.json",
+        "sha256": "8b7e087c3b9ffc127d48ecf59d8adc1353b3bcc67a7b3a5dbb5d446f7f3c969a",
+        "commit": "05cb30a67d2adeb6cf6d26404dba25e4bb02f281",
+        "sourceSha256": "9a510cf3e0d3156a3259c9206280fd9da9fe5dde5d6674212f705067fb3b779a",
+        "testSha256": "f3635c57dbf56baf904693cc7b1506a1b8829a74488695fdb5533935051f4d0e"
+      }
+    },
     "herhaalpakket.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -9958,6 +10026,51 @@
       "operator": "===->!==#0",
       "gezakt": 1,
       "geprobeerd": 1
+    },
+    "herhaalretirement.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "scripts/lib/herhaaltransformatie.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 5,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-retirement-proof/herhaalretirement.test.js.evidence.json",
+        "sha256": "61d887439cbda39eef2c9dfa651fdb893c5c4bbd9c225d2b0e7db27c27ddeb46",
+        "commit": "edfed76a1038e73f0d4ddc9c50e7cb8205f567b5",
+        "sourceSha256": "2740550b66c0ce6fc158c5841cfd15ecba6fdbe273c5958bc60e53651827041f",
+        "testSha256": "a72d8c0712d05ce8356ce406cfc73f4b21889e17be822db29d88e40949c26c71"
+      }
+    },
+    "herhaaltransformatie.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "scripts/lib/herhaaltransformatie.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 3,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-causal-recipe-proof/herhaaltransformatie.test.js.evidence.json",
+        "sha256": "b8d6755197fc13127ff526e9161dadbb6a533507fb551f95f1cac623415dc5e9",
+        "commit": "f3bd8f2e331dcaaaeb84a17d839223aa13fceefd",
+        "sourceSha256": "453d697bf954ddfd0df37b9fbb1299449e0e5cbc223fdd35deaa70a663950aeb",
+        "testSha256": "2d3564bd0c1dd9aea47d5e764a15dbf2c8a8aa53411d059d08edce14cbff87e1"
+      }
+    },
+    "herhaalvergelijking.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "scripts/lib/ci-beleidsgrens.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 4,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-reader-binding-proof/herhaalvergelijking.test.js.evidence.json",
+        "sha256": "87a87f06efc93679bb110da471fec49f2ea3e5aa8d4866e4a1cae23be85ed3c7",
+        "commit": "7cb7f461bfbdeac58a51575c22fd66ffef3f7b9b",
+        "sourceSha256": "b5bef36ad71603df717539384ef58a337ac2ebadc4f7978e33e3b795b36a01a7",
+        "testSha256": "0ae3b9d41cdb1f674957330ed766787f13e7a8d493762daa7a2f60d17ee19a98"
+      }
     },
     "heritage-context.e2e.js": {
       "soort": "server",
@@ -19324,6 +19437,21 @@
       "gezakt": 5,
       "geprobeerd": 1
     },
+    "proof-envelope-candidate.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "scripts/lib/pr-voorbereiding.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-integration-source-proof/proof-envelope-candidate.test.js.evidence.json",
+        "sha256": "15e5ab7ef8fd6cdb2e811f070ea116cdcf26d270cdb59cde840d56d9c4272eac",
+        "commit": "2c4e41bd38554f5a9c8cda320563c3e61c198395",
+        "sourceSha256": "b42b0e318c5c58d8a2f41c056bfe860423895ab9cc07389c330fb8f1aa8333d3",
+        "testSha256": "00a9f5c7ac08de8b29e9758636757a311e0e91f362eaf9363fe67febfc22f934"
+      }
+    },
     "proof-envelope-cure.test.js": {
       "soort": "gericht",
       "staat": "gezakt",
@@ -19337,6 +19465,36 @@
         "commit": "176879cede3ace624055edcd5e06a7c8a27ec534",
         "sourceSha256": "cf639dd5eea9b8b729dcbb02e076934fb450f34d2ab4cfee44b30e1852356390",
         "testSha256": "6cd36243327919f4608ed3525f7464dfbb7fd21a8d468617be7e7c66e58572cc"
+      }
+    },
+    "proof-envelope-discovery.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "scripts/lib/proof-envelope.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 4,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-discovery-proof/proof-envelope-discovery.test.js.evidence.json",
+        "sha256": "fd2df92a472336b378b46de02f10491b3c543bfef884c9b93688a25cd074da38",
+        "commit": "928a07997463fcb5477c63ccb9efa1b21fbfb6ae",
+        "sourceSha256": "fdb5f0100c342ffc5db22830798bc46152c31d921d2757ebe9f5d85e3d29ef67",
+        "testSha256": "30d9259786cb9183c3801e77eb466fcddd1cb1e744f21ca2db6b700ef547567d"
+      }
+    },
+    "proof-envelope-worktrees.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "scripts/lib/proof-envelope.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 4,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-worktrees-proof/proof-envelope-worktrees.test.js.evidence.json",
+        "sha256": "d064d22a87662d48083205039e7a79946d8c43d67bf183a1b3d297c6687f88a3",
+        "commit": "23180602079281009bcdd2c0149098e9cc6f5f94",
+        "sourceSha256": "648bc0156517db76ca3e3901a3ff72d0ff3ccba3bfcdc37804d8e74901481cfe",
+        "testSha256": "e5f4f5304f81feb9f90c0903ca3b8b40e04ed20d8691ae9653844cf207ed3560"
       }
     },
     "provider-sandbox.test.js": {
@@ -21115,6 +21273,14 @@
       "operator": "!==->===#0",
       "gezakt": 3,
       "geprobeerd": 2
+    },
+    "routecontract.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/opzet/routecontract.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 9,
+      "geprobeerd": 1
     },
     "routedekking-ds.e2e.js": {
       "soort": "puur",
@@ -30652,156 +30818,6 @@
       "operator": "===->!==#0",
       "gezakt": 1,
       "geprobeerd": 1
-    },
-    "herhaalhistorie.test.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "scripts/lib/herhaalhistorie.js",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 2,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-history-retention-proof/herhaalhistorie.test.js.evidence.json",
-        "sha256": "8b7e087c3b9ffc127d48ecf59d8adc1353b3bcc67a7b3a5dbb5d446f7f3c969a",
-        "commit": "05cb30a67d2adeb6cf6d26404dba25e4bb02f281",
-        "sourceSha256": "9a510cf3e0d3156a3259c9206280fd9da9fe5dde5d6674212f705067fb3b779a",
-        "testSha256": "f3635c57dbf56baf904693cc7b1506a1b8829a74488695fdb5533935051f4d0e"
-      }
-    },
-    "bewijsschuld-plan.test.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "scripts/lib/bewijsschuld-plan.js",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 4,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-portfolio-budget-unknown-proof/bewijsschuld-plan.test.js.evidence.json",
-        "sha256": "f2b1204cb4e2f85e7632ff759d3c266d5fb14362f94c84e2bc542d02ab8ee4ef",
-        "commit": "034e5a5f91b1db797460bd2bd46d1c8d658093b9",
-        "sourceSha256": "6323a584a9aab654434817f17572cb769d6621479aa90630f5fd483f2afd26c9",
-        "testSha256": "ee25c5e55c1432a2c3a8ac7840e64ca4796972f48932b28664d150a41cf79c36"
-      }
-    },
-    "proof-envelope-worktrees.test.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "scripts/lib/proof-envelope.js",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 4,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-worktrees-proof/proof-envelope-worktrees.test.js.evidence.json",
-        "sha256": "d064d22a87662d48083205039e7a79946d8c43d67bf183a1b3d297c6687f88a3",
-        "commit": "23180602079281009bcdd2c0149098e9cc6f5f94",
-        "sourceSha256": "648bc0156517db76ca3e3901a3ff72d0ff3ccba3bfcdc37804d8e74901481cfe",
-        "testSha256": "e5f4f5304f81feb9f90c0903ca3b8b40e04ed20d8691ae9653844cf207ed3560"
-      }
-    },
-    "proof-envelope-discovery.test.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "scripts/lib/proof-envelope.js",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 4,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-discovery-proof/proof-envelope-discovery.test.js.evidence.json",
-        "sha256": "fd2df92a472336b378b46de02f10491b3c543bfef884c9b93688a25cd074da38",
-        "commit": "928a07997463fcb5477c63ccb9efa1b21fbfb6ae",
-        "sourceSha256": "fdb5f0100c342ffc5db22830798bc46152c31d921d2757ebe9f5d85e3d29ef67",
-        "testSha256": "30d9259786cb9183c3801e77eb466fcddd1cb1e744f21ca2db6b700ef547567d"
-      }
-    },
-    "herhaalretirement.test.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "scripts/lib/herhaaltransformatie.js",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 5,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-retirement-proof/herhaalretirement.test.js.evidence.json",
-        "sha256": "61d887439cbda39eef2c9dfa651fdb893c5c4bbd9c225d2b0e7db27c27ddeb46",
-        "commit": "edfed76a1038e73f0d4ddc9c50e7cb8205f567b5",
-        "sourceSha256": "2740550b66c0ce6fc158c5841cfd15ecba6fdbe273c5958bc60e53651827041f",
-        "testSha256": "a72d8c0712d05ce8356ce406cfc73f4b21889e17be822db29d88e40949c26c71"
-      }
-    },
-    "geheimen-paden.test.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "scripts/geheimen.js",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 8,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-secret-read-proof/geheimen-paden.test.js.evidence.json",
-        "sha256": "19ed8f97be5bb61211df2f91d7015e68d3edf487f26b7f976675b70ab4b6faa5",
-        "commit": "ff1a7b046e412f4fa06a556c4877447ad37610e4",
-        "sourceSha256": "1aab438ffbe22400facac523b5c6666ac2b09c7fbecaf9408ca1c9f0cc4b1968",
-        "testSha256": "adac8bf56aa2c823449c505c3e9a609361de0441732c63f654c53fbe6d4c69a4"
-      }
-    },
-    "herhaalvergelijking.test.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "scripts/lib/ci-beleidsgrens.js",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 4,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-reader-binding-proof/herhaalvergelijking.test.js.evidence.json",
-        "sha256": "87a87f06efc93679bb110da471fec49f2ea3e5aa8d4866e4a1cae23be85ed3c7",
-        "commit": "7cb7f461bfbdeac58a51575c22fd66ffef3f7b9b",
-        "sourceSha256": "b5bef36ad71603df717539384ef58a337ac2ebadc4f7978e33e3b795b36a01a7",
-        "testSha256": "0ae3b9d41cdb1f674957330ed766787f13e7a8d493762daa7a2f60d17ee19a98"
-      }
-    },
-    "proof-envelope-candidate.test.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "scripts/lib/pr-voorbereiding.js",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-integration-source-proof/proof-envelope-candidate.test.js.evidence.json",
-        "sha256": "15e5ab7ef8fd6cdb2e811f070ea116cdcf26d270cdb59cde840d56d9c4272eac",
-        "commit": "2c4e41bd38554f5a9c8cda320563c3e61c198395",
-        "sourceSha256": "b42b0e318c5c58d8a2f41c056bfe860423895ab9cc07389c330fb8f1aa8333d3",
-        "testSha256": "00a9f5c7ac08de8b29e9758636757a311e0e91f362eaf9363fe67febfc22f934"
-      }
-    },
-    "cure-semantiek.test.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "scripts/lib/herhaalvergelijking.js",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-semantics-proof/cure-semantiek.test.js.evidence.json",
-        "sha256": "f866b902f062b893276fcba01cd65df91bd9e6e3864e533a6645baf5ac2d0137",
-        "commit": "6caba6dfd9e47a87620509c92c8c6bb602425037",
-        "sourceSha256": "96d3c28bb0263014548630f77533c34249418d4347c7a0a7a80d9d37d2f2d9db",
-        "testSha256": "1b244834763071de17ac4f1dd7e9984e37d64a951f3bd8e69e5769f3886a6753"
-      }
-    },
-    "herhaaltransformatie.test.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "scripts/lib/herhaaltransformatie.js",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 3,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-causal-recipe-proof/herhaaltransformatie.test.js.evidence.json",
-        "sha256": "b8d6755197fc13127ff526e9161dadbb6a533507fb551f95f1cac623415dc5e9",
-        "commit": "f3bd8f2e331dcaaaeb84a17d839223aa13fceefd",
-        "sourceSha256": "453d697bf954ddfd0df37b9fbb1299449e0e5cbc223fdd35deaa70a663950aeb",
-        "testSha256": "2d3564bd0c1dd9aea47d5e764a15dbf2c8a8aa53411d059d08edce14cbff87e1"
-      }
     }
   }
 }

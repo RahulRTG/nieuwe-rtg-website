@@ -2,6 +2,22 @@
 
 ## Gezamenlijke afbouw — 30 december 2026, in uitvoering
 
+RTG ONE is inhoudelijk geïntegreerd met behoud van beide Code Architect-ingangen
+(`dossier` en `verify-candidate`) en de expliciete toegangsproxy. De gezamenlijke
+bron heeft 244 contexten, 2873 naamtoekenningen, 50 brede opslagcontexten en
+35 accountcontexten. In stuur vervangen één bevestigingsinterface en beperkte
+Edge-handelingen de oude losse bevestig/intrek/EAP-kernnamen; app/auth blijven
+expliciet. Geen nieuw globaal recht en geen nieuwe Edge-context.
+Na samenvoeging slagen 82/82 grens-, referentie- en hostslotproeven en opnieuw
+125/125 volledige bestaande EAP-proeven onder Node 26.15.1, nul skips.
+Logs: `rtgone-integratie-grenzen.log` en `rtgone-integratie-eap.log`.
+De twee inkomende mutatierecords zijn historische, brongebonden uitslagen;
+beide ouderregisters zijn bewaard. Canonieke projecties worden hierna opnieuw
+afgeleid. De nieuwe NORM-tanden uit #847 blijven ongewijzigd: 2874/50/35.
+Platformbrede verdere afbouw, mutatieachterstand, volledige CI en de vijf
+platformgaranties blijven open; de referentiemethode wordt niet blind verspreid.
+
+
 CI op bron `7c99e3fef` / tree `c960d61ec220c1a20217e1dc5d14c4f39acbc8d2`
 haalde alle twintig voorbereidingsstappen, CodeQL en de lokale kwalificatieroute,
 maar faalde op acht NORM-tanden en de desktopaudit. De volledige CI-suite werd
@@ -1944,6 +1960,197 @@ Spraakondertiteling en providerroutering zijn bouwstenen, geen bewijs dat al dez
 vermogens aangesloten zijn. Geen live externe boekingen, berichten of
 providerwijzigingen om een demonstratie groen te maken.
 
+
+## RTG ONE: codebrede domeingrens — 30 december 2026
+
+Vervolgopdracht van de eigenaar: "Maar doe het nu de gehele code breed".
+De 35 impliciete infrastructurele/doorgeefnamen zijn voor alle 244 geregistreerde
+routecontexten vervangen door expliciete toekenningen in hetzelfde `GRENZEN.json`.
+Effectief bereik: 10.485 naar 2.874 naamtoekenningen; 7.612 verdwenen en één
+bestaande publicatie (`techniek.isolatie`) expliciet toegevoegd. De bestaande
+statische scanner leverde 825 infrastructuurtoekenningen; de echte opstart vond
+43 aanvullende bestaande afhankelijkheden. De bredere HTTP-proef vond daarnaast
+SSO-db-toegang bij de logincontrole op Werk OS-lidmaatschappen; die is expliciet
+behouden. Geen tweede register of nieuwe engine.
+
+De gezamenlijke proxy verhindert automatische rechtentoename door schrijven en
+ontsnapping via wortelreflectie, prototype of symbolen; een onbekende context
+stopt bij opbouw. Late binding blijft. De algemene grens verspreidt de duurdere
+resultaatkopie van de drie referenties niet. Een toegewezen service kan nog breed
+zijn: 50 contexten hebben algemene opslagtoegang en 35 accountstoegang.
+Die resterende bereiken krijgen eigen NORM-ratels, naast totale toekenningen.
+Geen bestaande norm is versoepeld. De volledige vijftien hervormingen blijven open
+voor zover niet afzonderlijk uitgevoerd en gekwalificeerd; dit is geen releaseclaim.
+
+CURE: debtReduction is het kleinere expliciete bereik; consolidation is één
+bestaande runtimegrens en één contractregister; retirement is verwijdering van
+de globale INTERFACE/DOORGEEF-lijsten en zelftoegekende schrijfrechten.
+Elke dimensie blijft afzonderlijk beoordeeld. De eerste HTTP-/grensronde telt
+47 geslaagde toetsen, nul overgeslagen (`.release/rtg-one/breed-http-2.log`).
+De eerdere kandidaat e3f7f8d31 was lokaal VOORBEREID, maar dat bewijs geldt niet
+voor deze uitbreiding. Bredere regressie, nieuwe tegenproeven en voorbereiding
+moeten op de uitgebreide kandidaat opnieuw worden uitgevoerd.
+
+Validatie van de verbreding: de eerste selectie van 304 bestanden gaf 2.350
+geslaagde toetsen, 13 fouten en 2 overslagen. Twee fouten kwamen door de toen nog
+ontbrekende SSO-db-toekenning; vijf door ontbrekende PG/Redis en zes door ontbrekend
+Rust-buildbewijs. De SSO-toekenning is hersteld, de Rust-motor is met `--locked`
+gebouwd en aan ongewijzigde bron plus binary gebonden, en tijdelijke eigen
+PG/Redis-instances zijn gestart met de vereiste SCRAM-login. Daarna slagen:
+
+- 138 gerichte herproeven voor SSO, domeingrens, NORM-basis en echte Rust-motor
+  (`.release/rtg-one/breed-herstelproef.log`), zonder overslagen.
+- Alle zeven geselecteerde PG-bestanden: 15 toetsen zonder overslagen tegen echte
+  infrastructuur (`.release/rtg-one/breed-pg-scram.log`).
+- 44 aansluitende grens-, contextspoor- en referentieproeven, inclusief blokkade
+  van inventarisatiemeldstand in productie (`.release/rtg-one/breed-grens-final.log`).
+- Acht echte Chromium-proeven (`.release/rtg-one/breed-browser.log`), zonder overslagen.
+- De drie nieuwe meterijkingen herkennen hun eigen fout; opnieuw impliciete db-
+  en accountstoegang toevoegen laat de grensproef aantoonbaar zakken
+  (`breed-meterijk.log`, `breed-mutatie.log`).
+
+Deze aantallen overlappen en worden niet opgeteld tot een platformscore. De
+lokale voorbereiding wordt opnieuw aan de uiteindelijke commit gebonden; alleen
+haar actuele rapport en volledige CI mogen over die kandidaat oordelen. De
+brede vijf garanties en alle 114 apps zijn hiermee niet volledig gekwalificeerd.
+Nieuwe grens-/NORM-registerwijzigingen overlappen met onder meer PR #840, #839,
+#836, #835 en #821. Samenvoegen moet hun expliciete rechten behouden én opnieuw
+kwalificeren; nooit de oude globale interface terugzetten om een conflict te lossen.
+
+Kandidaat 35afbb3be passeerde alle 18 bronpoorten. De registerronde vond vier
+bevindingen in drie afleidingen: CAPABILITEIT en SEMANTIEK telden de twee verwijderde
+globale lijsten nog mee; STILLEZING had oud bronbereik en een verschoven catch-adres.
+De bestaande producenten hebben uitsluitend die afleidingen opnieuw berekend;
+ratels en toleranties zijn niet versoepeld. De 27 gerichte registertoetsen slagen
+zonder overslagen (`.release/rtg-one/breed-register-herstel.log`). De opvolgende
+kandidaat moet de volledige lokale voorbereiding opnieuw doorlopen.
+
+Vervolgopdracht: volledige integratie. Kandidaat b49ffb1e4 passeerde alle 19
+lokale voorbereidingsstappen. Remote CI 52760174241 stopte vervolgens op
+`toetsenNietGemeten`: 284 tegenover de ongewijzigde norm 282. De twee nieuwe
+testbestanden ontbraken in het bestaande mutatieregister. De bestaande motor
+heeft beide nu daadwerkelijk beproefd: routecontract zakt op een omgekeerde
+voorwaarde in zijn bron, codearchitect-dossier op een gewijzigde conjunctie in
+de bestaande Code Architect. De oorspronkelijke bron is hersteld; alle 14
+gedragstoetsen slagen zonder skips en de volledige `scripts/norm.js` slaagt.
+Logs: `.release/rtg-one/integratie-{mutatie,tests,norm}.log`. MUTATIES en BEWIJS
+zijn via hun bestaande producenten bijgewerkt; geen norm of uitzondering is
+veranderd. Deze foutproeven bewijzen gevoeligheid, geen volledige isolatie.
+
+De gezamenlijke Schermen/Widgets/Agents/CURE-tak bevat deze architectuurbranch
+nog niet. Haar bestaande productinterface RTG One is een ander onderwerp.
+Bij de aansluiting moeten de nieuwe `stuur.edgeEap`-toekenning en CURE
+`verify-candidate` behouden blijven naast de expliciete domeingrens en
+`dossier`. De gewijzigde registers moeten uit de gezamenlijke bron worden
+afgeleid; geldige rechten mogen niet verdwijnen om een ratel groen te maken.
+Samenvoeging, volledige CI, prestaties en de vijf domeingaranties blijven open
+tot bewijs op die gezamenlijke kandidaat beschikbaar is.
+
+De voorbereiding op ca8ddcff5 passeerde alle 18 broncontroles en 842 van 843
+registertoetsen. De Slotsuite-onderbrekingsproef vond een race in de bestaande
+procesbewaking: een groepsleider kan tussen de proceslijst en zijn starttijdlezing
+verdwijnen. Een losse herproef slaagde, maar een deterministische tegenproef
+reproduceerde de fout op ongewijzigde procescode. De gezamenlijke hoofdopdracht
+had hiervoor al een strengere reparatie in commit 5197d2a5ab9a19411908bd89f5b7fd1acc0e7f91.
+Die bestaande bron en tegenproeven zijn ongewijzigd overgenomen; de afzonderlijk
+gemaakte variant is vervangen. `voorbereidingsproces` herleest bij ontbrekende
+starttijd de groep; uitsluitend bevestigde afwezigheid van ALLE levende leden
+mag die onzekerheid opheffen. Een overlevend kind, afwijkende starttijd,
+ontbrekende geregistreerde identiteit, onleesbare lijst en nog aanwezige
+onleesbare leider blijven blokkeren zonder signaal en met behoud van registratie.
+Alle 29 proces-/hostslottoetsen en de oorspronkelijke Slotsuite-onderbrekingsproef
+slagen op deze overgenomen bron (`integratie-procesrace-canoniek.log` en
+`integratie-onderbreking-canoniek.log`). De eigen tussenronde op 885fc14b6 is
+bewust onderbroken vóór vervanging; zij geldt niet als geslaagd. De rode ronde
+blijft bewaard; volledige voorbereiding en CI moeten de geconsolideerde reparatie
+opnieuw beoordelen. CURE: schuldreductie is deze gereproduceerde race;
+consolidatie gebruikt de bestaande reparatie van de hoofdopdracht; retirement
+vervangt uitsluitend de dubbele reparatie, geen functionaliteit of bewijseis.
+
+De volledige voorbereiding op 46fb21e22 bevestigde alle 18 broncontroles en
+842 van 843 registertoetsen, inclusief de herstelde Slotsuite-onderbreking.
+De enige resterende afwijking was de bronhash in EXPERIENCEWERKT na de wijziging
+aan de procescode. Het bestaande Experience-script leidt die opnieuw af;
+status, dekking en appkwalificatie worden daardoor niet opgewaardeerd. De
+opvolgende kandidaat vereist opnieuw volledige voorbereiding en CI.
+
+## RTG ONE: architectuurdossier en expliciete routerhandelingen — 30 december 2026
+
+Eigenaarsopdracht: bouw de volledige RTG ONE-schets met alle vijftien hervormingen
+en de verdieping voor gegevensgezag, beschikbaarheid, uitvoering, herstel en
+bewijs. De bindende scope en eindcriteria staan bij de bestaande architectuur
+in `MODULAIR.md`; niets uit de opdracht vervalt door deze eerste migratie.
+Basis: `d9e6f5fad582528487fcd3cd3886b9fb62059756`, branch `codex/rtg-one`.
+
+Code Architect heeft een alleen-lezend dossier over bestaande context, impact,
+mutatiecontracten, schermrelaties en verklaard schermeigenaarschap. Graad,
+versheid, tegenspraken en onbekenden blijven afzonderlijk. De bronprojectie
+verleent geen uitvoeringsrechten, toetsreductie of vrijgave.
+
+Klok, Vertaler en Boeken ontvangen bij de bestaande routebedrading uitsluitend
+hun benoemde functies. De algemene interface en interne extra functies gaan
+niet meer mee. Late binding, eigenaarbinding, fouten, beloften, auth en de
+bewakernaam/arity voor de bestaande routermetingen blijven behouden. De
+routecontractprojectie kopieert gewone resultaten en sluit service/getter/buffer-
+uitgangen en de app-chain af. Zij is geen sandbox en bewijst geen volledig
+gegevensgezag of startupgereedheid. Bedrijfslogica en opslag blijven
+bij de bestaande domeinbronnen; handeling- en resultaatcontracten voor overige
+routers blijven open migratiewerk. De latere codebrede wortelgrens staat hierboven.
+
+De eerste voorcontrole meldt CONFLICT en onvoldoende impactcontext. Dat blijft
+zichtbaar: #827 raakt de CLI, #841 MODULAIR, en meerdere PR's raken deze
+afbouwregistratie en DOCUMENTENKAART. De CLI-toevoeging `verify-candidate` van
+#827 moet bij integratie behouden blijven naast `dossier`. De runtimebestanden
+van deze stap overlappen niet met de opgehaalde open-PR-bestandslijsten. De
+snapshot is tijdgebonden; vóór integratie opnieuw vergelijken. Geen bron-PR
+overnemen of sluiten en geen gevolgtrekking dat een ontbrekend routejournaal
+volledige impactdekking oplevert.
+
+CURE afzonderlijk: **schuldreductie** begrenst de ontvangen handelingen bij
+drie routers; **consolidatie** gebruikt bestaande domeindoorkijken, bronnen en
+Code Architect zonder nieuw register; **retirement** verwijdert uitsluitend
+de brede contextdoorgifte op deze drie plekken, geen gegevens, herstelroute of
+productfunctionaliteit. Betekenisbrede consolidatie en algemene codeverwijdering
+zijn nog niet bewezen. De platformbrede nulmeting, verdere runtime-/datagrenzen,
+geijkte aanvullende ratels en alle app-/ketenkwalificaties blijven open.
+
+De vijf aanvullende acceptatiecriteria van de eigenaar staan met hun grenzen
+in MODULAIR. De gepaarde referentieproef dekt negen routes, foutgevallen,
+save-effecten, twee gebruikers en wijziging van teruggegeven opslagobjecten.
+De lokale routermeting (Node 26.15.1, 60 x 100 aanroepen) geeft p50 voor/na
+0,02375/0,04708 ms en p95 van de batchgemiddelden 0,02568/0,05304 ms.
+Dit is meetbare overhead, dus **geen prestatieregressie is niet bewezen**.
+CURE krijgt de herhaalbare proeven; platformbrede migratie blijft geblokkeerd
+op ontbrekende garanties, volledige impact en kandidaatkwalificatie.
+
+Gerichte validatie op de werkboom: **93 tests geslaagd, 0 gefaald, 0
+overgeslagen**, Node 26.15.1, tien testbestanden. De twee geïsoleerde sabotages
+(brede kern teruggeven; resultaatkopie weglaten) veroorzaken elk twee verwachte
+assertiefouten. De eerdere introspectiesabotage ving verlies van de auth-naam.
+Ook acht bestaande Chromium-proeven slagen zonder skips: Boeken lezen en
+heropenen, Design System op 390/820/1440 en RTL, Klok met wekker/timer/SSE en Vertaler met invoer, reiszinnen en lokaal bewaren.
+De 79 broncontroles van `scripts/check.js` slagen; de melding van verlopen
+APPWERKT-bewijzen blijft staan. Browserbewijs: `browser.log` en `vertaler-browser.log`.
+Logs staan lokaal onder `.release/rtg-one/`: `regression-final.log`,
+`reference.log`, `mutation-copy.log`, `mutation-broad.log` en `guard-red.log`.
+Documentenkaart, referentietoetsen en de afgeleide documentafdrukken breiden de
+oorspronkelijke lokale preflightscope uit; de eerste voorcontrole geldt niet
+als toestemming of groen bewijs voor die uitbreiding. De scope wordt opnieuw
+in de bestaande voorcontrole opgenomen. De eerste kandidaatvoorbereiding op `b5c939fa9` ving een zichzelf overslaande
+prestatieproef. Die proef draait nu standaard; er is geen norm verruimd. De
+voorbereiding is vóór verdere bronwijziging gecontroleerd onderbroken; dit
+onderbroken resultaat telt niet als kwalificatie. De nieuwe kandidaat moet
+de volledige voorbereiding opnieuw doorlopen; ontbrekende garanties blijven open.
+De herhaling op `4ec8f8c15` haalde alle achttien bronstappen. De registerronde
+vond drie concrete afwijkingen: CAPABILITEIT telde de nieuwe module nog niet,
+EXPERIENCEWERKT droeg de oude bronhash, en de losse Node-binary miste een eigen
+npm. De bestaande producenten hebben alleen twee moduleaantallen en de
+bronhash bijgewerkt; Experience blijft NOT_TESTED met nul bewezen onderdelen.
+De lokale runtime is vervangen door de officiële Node 26.15.1-distributie
+met npm 11.21.3, gecontroleerd tegen de gepubliceerde checksum. De volgende
+voorbereiding moet deze correcties op de nieuwe kandidaat bevestigen.
+Concept-PR: https://github.com/RahulRTG/nieuwe-rtg-website/pull/847. Lokale proeven zijn geen remote CI, onafhankelijke review of
+releasekwalificatie. Er is geen merge- of productie-uitrol uitgevoerd.
 
 
 ## Oude architectuurafspraken inhoudelijk afgebouwd — 11 december 2026

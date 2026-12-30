@@ -54,8 +54,8 @@ test('3. de grens weigert precies hetzelfde, met of zonder de meting', () => {
   for (const stand of ['', '1']) {
     const { grens } = versLaden({ RTG_CONTEXTPROEF: stand, RTG_GRENS_MELD: '' });
     const kern = { app: 'ja', vanEenAnder: 'nee' };
-    const doorkijk = grens.maakDoorkijk(kern, 'proef', []);
-    assert.strictEqual(doorkijk.app, 'ja', 'de interface hoort door te laten (vlag=' + (stand || 'uit') + ')');
+    const doorkijk = grens.maakDoorkijk(kern, 'proef', ['app']);
+    assert.strictEqual(doorkijk.app, 'ja', 'de expliciete toekenning hoort door te laten (vlag=' + (stand || 'uit') + ')');
     assert.throws(() => doorkijk.vanEenAnder, /domeingrens/,
       'een naam buiten de lijst hoort te gooien, ook met de meting aan (vlag=' + (stand || 'uit') + ')');
     assert.strictEqual(doorkijk.bestaatNiet, undefined, 'wat niet in de kern zit blijft undefined');

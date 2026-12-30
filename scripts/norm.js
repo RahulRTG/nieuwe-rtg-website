@@ -361,6 +361,10 @@ const METERS = [
      terugneemt, en dat is precies wat "een domein kan als eigen proces draaien"
      waar moet maken. `kernBreedsteBestand` pakt de andere kant: een routebestand
      dat honderdnegenendertig namen nodig heeft, weet niet wat het is. */
+  // RTG ONE: drie onafhankelijke ratels op expliciet toegekende bevoegdheden.
+  { sleutel: 'grensToekenningen', richting: 'omlaag', wat: 'expliciete kern-toekenningen over alle routecontexten' },
+  { sleutel: 'grensOpslagContexten', richting: 'omlaag', wat: 'routecontexten met algemene db- of save-toegang' },
+  { sleutel: 'grensIdentiteitContexten', richting: 'omlaag', wat: 'routecontexten met algemene accountstoegang' },
   { sleutel: 'kernBreedte', richting: 'omlaag', wat: 'kern-eigenschappen die routes aanraken' },
   { sleutel: 'kernGedeeld', richting: 'omlaag', wat: 'kern-eigenschappen die MEER dan een domein aanraakt (de echte koppeling)' },
   { sleutel: 'kernBreedsteBestand', richting: 'omlaag', wat: 'namen die het breedste enkele routebestand uit kern haalt' },
@@ -1912,6 +1916,9 @@ function meet(bronnen) {
     keuringStuk: k.stuk, keuringScheef: k.scheef,
     keuringTeGroot: (k.cijfers.uitschieters || {}).teGroot || 0,
     ...telPerGroep(k),
+    grensToekenningen: grenzen.grensToekenningen,
+    grensOpslagContexten: grenzen.grensOpslagContexten,
+    grensIdentiteitContexten: grenzen.grensIdentiteitContexten,
     kernBreedte: grenzen.kernBreedte, kernGedeeld: grenzen.kernGedeeld,
     kernBreedsteBestand: grenzen.kernBreedsteBestand,
     kernOngebruikt: grenzen.kernOngebruikt,

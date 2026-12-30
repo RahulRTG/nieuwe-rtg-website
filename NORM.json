@@ -178,7 +178,10 @@
     "schilDubbeleVerzoeken": 1,
     "gemeenschapOpenBekend": 0,
     "bewijsKetenEigen": 10,
-    "bewijsDeelsLokaalRijen": 53
+    "bewijsDeelsLokaalRijen": 53,
+    "grensToekenningen": 2874,
+    "grensOpslagContexten": 50,
+    "grensIdentiteitContexten": 35
   },
   "notities": [
     {

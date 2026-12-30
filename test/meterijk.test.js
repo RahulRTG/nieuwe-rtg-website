@@ -601,6 +601,36 @@ const IJKINGEN = {
      teller krijgt een stukje code te lezen dat ik zelf schrijf, dus ik weet het
      antwoord vooraf. Een meter die alleen zijn eigen routemap kan lezen, is niet
      te ijken -- dan meet je of hij draait en niet of hij ziet. */
+  grensToekenningen: {
+    proef: () => {
+      const { meetToekenningen } = require('../scripts/grenzen');
+      const voor = meetToekenningen({ app: ['auth'] });
+      const na = meetToekenningen({ app: ['auth', 'extraDienst'] });
+      assert.equal(na.grensOpslagContexten, 0);
+      assert.equal(na.grensIdentiteitContexten, 0);
+      return na.grensToekenningen - voor.grensToekenningen;
+    }
+  },
+  grensOpslagContexten: {
+    proef: () => {
+      const { meetToekenningen } = require('../scripts/grenzen');
+      const voor = meetToekenningen({ app: ['auth'] });
+      const na = meetToekenningen({ app: ['db', 'save'] });
+      assert.equal(na.grensIdentiteitContexten, 0);
+      assert.equal(na.grensOpslagContexten, 1, 'db en save bij dezelfde context tellen eenmaal');
+      return na.grensOpslagContexten - voor.grensOpslagContexten;
+    }
+  },
+  grensIdentiteitContexten: {
+    proef: () => {
+      const { meetToekenningen } = require('../scripts/grenzen');
+      const voor = meetToekenningen({ app: ['auth'] });
+      const na = meetToekenningen({ app: ['accounts'] });
+      assert.equal(na.grensOpslagContexten, 0);
+      assert.equal(na.grensToekenningen, voor.grensToekenningen, 'gelijke breedte maskeert geen identiteitsrecht');
+      return na.grensIdentiteitContexten - voor.grensIdentiteitContexten;
+    }
+  },
   kernBreedte: {
     proef: () => {
       const grenzen = require('../scripts/grenzen');
@@ -2715,6 +2745,11 @@ function prestatieIjking(sleutel) {
     return 1;   // alle drie de foute invoeren zijn gezien
   } finally { try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {} }
 }
+
+test('RTG ONE bevoegdheidsmeters herkennen extra bereik onafhankelijk', () => {
+  for (const naam of ['grensToekenningen', 'grensOpslagContexten', 'grensIdentiteitContexten'])
+    assert.ok(IJKINGEN[naam].proef() > 0, naam + ' moet de toegevoegde bevoegdheid zien');
+});
 
 test('elke geijkte meter slaat echt uit op een bekend-foute invoer', () => {
   const voor = meet();

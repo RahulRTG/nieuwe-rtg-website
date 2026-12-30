@@ -1,0 +1,78 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const h=require('./helper'),pw=h.laadPlaywright();
+test('Reisboek bindt aanmaken en verwijderen aan bevestiging, herlezing en dezelfde openbeurt',{skip:h.geenBrowser(pw)},async()=>{
+ const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'rtg-reisboek-bewerkingen-'));let srv,browser;
+ try{
+  srv=await h.startServer({env:{RTG_DATA_DIR:tmp,SMTP_URL:'',RTG_AI_UIT:'1',RTG_EXTERNE_AI_UIT:'1'}});
+  async function api(route,body,token){const r=await fetch(srv.base+'/api/'+route,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+(token||'')},body:JSON.stringify(body||{})});assert.equal(r.status,200,await r.clone().text());return r.json();}
+  const u=await api('auth/register',{name:'Reisboek bewerkingen',email:'reisboekbewerkingen@voorbeeld.test',phone:'0612345678',password:'geheim12345',geboortedatum:'1980-01-01'}),token=u.token;
+  await h.elevateTier(srv.base,token,'lifestyle');const base='member/rechterhand/';
+  const a=(await api(base+'reis/zet',{naam:'Rome'},token)).reis;
+  browser=await h.startBrowser(pw);const ctx=await browser.newContext({viewport:{width:1440,height:1000},serviceWorkers:'block'});
+  await ctx.addInitScript(t=>{localStorage.setItem('rtg_member_token',t);localStorage.setItem('rtg_lang','nl');localStorage.setItem('rtg_cookieinfo_v1','1');},token);
+  const page=await ctx.newPage(),errors=h.letOpFouten(page,[]);page.on('dialog',d=>d.accept());
+  await page.goto(srv.base+'/apps/reisboek.html?reis='+a.id);await page.locator('[data-terug-beheer]').click();
+  let release,arrive;let held=new Promise(r=>release=r),arrived=new Promise(r=>arrive=r);
+  await page.route('**/api/member/rechterhand/reis/zet',async r=>{const response=await r.fetch();arrive();await held;await r.fulfill({response});});
+  const newForm=page.locator('#nieuweReis'),program=page.locator('form[data-lijst="programma"]');
+  await newForm.locator('[name="naam"]').fill('Milaan');await newForm.locator('[type="submit"]').click();await arrived;
+  await page.locator('[data-beheer-reis="'+a.id+'"]').click();await program.locator('[name="tekst"]').fill('Rome blijft open');
+  const done=page.waitForResponse('**/api/member/rechterhand/reis/zet');release();await done;
+  // Een volgende browsertaak laat de asynchrone antwoordverwerking afronden.
+  await page.waitForTimeout(100);
+  assert.equal(await program.locator('[name="tekst"]').inputValue(),'Rome blijft open');
+  assert.equal(await page.evaluate(()=>RTGAdaptief.context().object.id),a.id);
+  await page.unroute('**/api/member/rechterhand/reis/zet');
+  await page.locator('[data-terug-beheer]').click();
+  await newForm.locator('[name="naam"]').fill('Parijs');
+  let writes=0;page.on('request',r=>{if(/\/reis\/(zet|weg|item\/weg)$/.test(new URL(r.url()).pathname))writes++});
+  await page.route('**/api/member/rechterhand/reisboek',r=>r.fulfill({json:{reizen:[a],attenties:[]}}));
+  await newForm.locator('[type="submit"]').click();const retry=page.getByRole('button',{name:'Opnieuw ophalen',exact:true});await retry.waitFor();
+  assert.equal(await newForm.locator('[name="naam"]').inputValue(),'Parijs');
+  assert.equal(await newForm.locator('[type="submit"]').isDisabled(),true);
+  await newForm.locator('[name="naam"]').fill('Volgende reis');await newForm.locator('[name="bestemming"]').fill('Oslo');
+  await page.unroute('**/api/member/rechterhand/reisboek');await retry.click();
+  await page.locator('[data-beheer-reis]').filter({hasText:'Parijs'}).waitFor();
+  assert.equal(await newForm.locator('[name="naam"]').inputValue(),'Volgende reis');assert.equal(await newForm.locator('[name="bestemming"]').inputValue(),'Oslo');assert.equal(writes,1);
+  await page.locator('[data-beheer-reis]').filter({hasText:'Parijs'}).click();
+  await program.locator('[name="tekst"]').fill('Niet kwijtraken');
+  await page.route('**/api/member/rechterhand/reis/weg',r=>r.fulfill({json:{ok:false}}));
+  await page.locator('[data-reis-weg]').click();await page.locator('#melding').filter({hasText:'bevestiging'}).waitFor();
+  assert.equal(await program.locator('[name="tekst"]').inputValue(),'Niet kwijtraken');
+  await page.unroute('**/api/member/rechterhand/reis/weg');
+  const voorWeg=await api(base+'reisboek',{},token);
+  await page.route('**/api/member/rechterhand/reisboek',r=>r.fulfill({json:voorWeg}));
+  await page.locator('[data-reis-weg]').click();await retry.waitFor();
+  assert.equal(await page.locator('[data-reis-weg]').isDisabled(),true);
+  if(process.env.RTG_DS_BEELDEN){fs.mkdirSync(process.env.RTG_DS_BEELDEN,{recursive:true});await page.screenshot({path:path.join(process.env.RTG_DS_BEELDEN,'reisboek-verwijderen-herstel.png')});}
+  await page.unroute('**/api/member/rechterhand/reisboek');await retry.click();await newForm.waitFor();
+  assert.equal(await page.locator('[data-beheer-reis]').filter({hasText:'Parijs'}).count(),0);assert.equal(writes,3);
+  const book=await api(base+'reisboek',{},token);assert.deepEqual(book.reizen.map(r=>r.naam).sort(),['Milaan','Rome']);
+  await page.locator('[data-beheer-reis="'+a.id+'"]').click();
+  await program.locator('[name="tekst"]').fill('Te verwijderen');await program.locator('[type="submit"]').click();await program.getByText('Te verwijderen',{exact:true}).waitFor();
+  await program.locator('[name="tekst"]').fill('Nieuw programma');
+  await page.locator('form[data-lijst="verblijven"] [name="naam"]').fill('Nog uitzoeken');
+  await page.route('**/api/member/rechterhand/reis/item/weg',r=>r.fulfill({json:{ok:false}}));
+  await program.locator('[data-item-weg]').click();await page.locator('#melding').filter({hasText:'bevestiging'}).waitFor();
+  assert.equal(await program.getByText('Te verwijderen',{exact:true}).count(),1);
+  await page.unroute('**/api/member/rechterhand/reis/item/weg');
+  const voorItemWeg=await api(base+'reisboek',{},token);
+  await page.route('**/api/member/rechterhand/reisboek',r=>r.fulfill({json:voorItemWeg}));
+  await program.locator('[data-item-weg]').click();await retry.waitFor();
+  await page.unroute('**/api/member/rechterhand/reisboek');await retry.click();
+  await program.getByText('Te verwijderen',{exact:true}).waitFor({state:'hidden'});
+  assert.equal(await program.locator('[name="tekst"]').inputValue(),'Nieuw programma');
+  assert.equal(await page.locator('form[data-lijst="verblijven"] [name="naam"]').inputValue(),'Nog uitzoeken');assert.equal(writes,5);
+  held=new Promise(r=>release=r);arrived=new Promise(r=>arrive=r);
+  await page.route('**/api/member/rechterhand/reis/weg',async r=>{const response=await r.fetch();arrive();await held;await r.fulfill({response});});
+  await page.locator('[data-reis-weg]').click();await arrived;
+  await page.locator('[data-terug-beheer]').click();await page.locator('[data-beheer-reis]').filter({hasText:'Milaan'}).click();
+  await program.locator('[name="tekst"]').fill('Milaan blijft open');
+  const deletion=page.waitForResponse('**/api/member/rechterhand/reis/weg');release();await deletion;await page.waitForTimeout(100);
+  assert.equal(await program.locator('[name="tekst"]').inputValue(),'Milaan blijft open');
+  const milaan=book.reizen.find(r=>r.naam==='Milaan');assert.equal(await page.evaluate(()=>RTGAdaptief.context().object.id),milaan.id);
+  assert.deepEqual((await api(base+'reisboek',{},token)).reizen.map(r=>r.naam),['Milaan']);
+  assert.deepEqual(errors,[]);await ctx.close();
+ }finally{if(browser)await browser.close();if(srv)await h.stop(srv.child);fs.rmSync(tmp,{recursive:true,force:true});}
+});

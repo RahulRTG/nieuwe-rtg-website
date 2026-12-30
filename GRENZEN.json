@@ -3333,7 +3333,6 @@
     "zorgwallet": [
       "app",
       "auth",
-      "db",
       "onboarding",
       "status",
       "supplierAuth",

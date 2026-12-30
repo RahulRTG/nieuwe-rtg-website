@@ -25,20 +25,22 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { maakDoorkijk } = require('../server/opzet/domeingrens');
 
-test('drie zaakrouters hebben alleen hun actuele werkvormvraag, geen opslagrecht', async t => {
-  const gevallen = [['vracht', 'vracht', 403, 8], ['journalistiek', 'redactie', 409, 13], ['reispolis', 'polis', 403, 3]];
+test('zaakrouters hebben alleen hun actuele werkvormvraag, geen opslagrecht', async t => {
+  const gevallen = [['vracht', 'vracht', 403, 8], ['journalistiek', 'redactie', 409, 13], ['reispolis', 'polis', 403, 3], ['zorgwallet', 'polis', 403, 6]];
   for (const [naam, cap, verboden, aantal] of gevallen) await t.test(naam, async () => {
     const routes = [], aanroepen = [], supplier = { code: 'EIGEN', caps: [] };
     const db = { data: {}, capsVan: s => s.caps };
     const hulp = { db, kern: {}, save() {}, crypto: require('node:crypto'),
       schoon: (v, n) => String(v ?? '').trim().slice(0, n),
       bewerkCollectie: (n, werk) => werk(db.data[n] || (db.data[n] = {})) };
-    const bron = naam === 'reispolis' ? require('../server/kern/reispolis').maakReispolis(hulp).reispolis
+    const dienst = naam === 'zorgwallet' ? 'zorgpolis' : naam;
+    const bron = naam === 'zorgwallet' ? require('../server/kern/zorgpolis').maakZorgpolis(hulp).zorgpolis
+      : naam === 'reispolis' ? require('../server/kern/reispolis').maakReispolis(hulp).reispolis
       : naam === 'vracht' ? require('../server/kern/vracht')(hulp).vracht : require('../server/kern/journalistiek')(hulp);
     const supplierAuth = () => {}, auth = () => {};
     const kern = { db, save: hulp.save, auth, supplierAuth,
       app: { post: (pad, ...stappen) => routes.push({ pad, stappen }) },
-      [naam]: new Proxy(bron, { get(doel, sleutel) {
+      [dienst]: new Proxy(bron, { get(doel, sleutel) {
         if (sleutel === 'magZaak') return doel.magZaak;
         assert.equal(typeof doel[sleutel], 'function', 'de router gebruikt een bestaande domeinfunctie');
         return (...args) => { aanroepen.push({ sleutel, args }); return { ok: true }; };

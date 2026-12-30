@@ -15,11 +15,11 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | toetsbestanden | 4148 |
 | losse beweringen (`test(...)`) | 28369 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 947 |
-| **gezakt** op een mutatie (bewezen gevoelig) | 3783 |
+| **gezakt** op een mutatie (bewezen gevoelig) | 3785 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 231 |
-| alleen in de kop *genoemd*, nog niet gemeten | 6 |
-| niets van beide | 128 |
+| alleen in de kop *genoemd*, nog niet gemeten | 5 |
+| niets van beide | 127 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -4151,8 +4151,8 @@ toets omvalt.
 | `widget-regie-gesprek.e2e.js` | 1 | gezakt op `liegpoort /api/` | De gekozen zaak houdt gesprek, bevestiging en vervolgtekst bij dezelfde ledenbron. |
 | `widget-regie-hulpzaak.e2e.js` | 1 | gezakt op `liegpoort /api/` | Regie draagt de gekozen bronzaak over aan bestaande hulp, nooit een toevallige eerste zaak. |
 | `widget-reisaanvraag.e2e.js` | 1 | gezakt op `liegpoort /api/` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `widget-reisboek-antwoordverlies.e2e.js` | 1 | genoemd | Een verloren schrijfantwoord herstelt uitsluitend via dezelfde eigen bron. Echte opslag, uitgestelde opslag en een ontbrekende bron geven geen tweede schrijfverzoek; vervolgwerk blijft staan en een lege bron is geen... |
-| `widget-reisboek-bewerkingen.e2e.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `widget-reisboek-antwoordverlies.e2e.js` | 1 | gezakt op `liegpoort /api/` | Een verloren schrijfantwoord herstelt uitsluitend via dezelfde eigen bron. Echte opslag, uitgestelde opslag en een ontbrekende bron geven geen tweede schrijfverzoek; vervolgwerk blijft staan en een lege bron is geen... |
+| `widget-reisboek-bewerkingen.e2e.js` | 1 | gezakt op `liegpoort /api/` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `widget-reisboek-invoer.e2e.js` | 1 | gezakt op `liegpoort /api/` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `widget-reisconcept.e2e.js` | 1 | gezakt op `liegpoort /api/` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `widget-reiswijzer.e2e.js` | 1 | gezakt op `liegpoort /api/` | Een laat bronantwoord mag het inmiddels gekozen aanbod niet overschrijven. |

@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-30T05:27:11.716Z",
-   "commit": "f28e8c377",
+   "op": "2026-12-30T05:42:39.995Z",
+   "commit": "1c52ecf96",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -7216,7 +7216,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "8fa34769a3d3cab4",
+  "ROUTEBRON.json": "19d521946fa688dc",
   "IDEMPROEF.json": "efc157569f27aec1",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "9fc436fd198d7b81",

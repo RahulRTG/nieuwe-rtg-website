@@ -100,7 +100,7 @@
       e.preventDefault(); ga(e.shiftKey ? 1 : -1); return;
     }
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
-      e.preventDefault(); B.bewaar().then(function () { B.zeg('Bewaard.'); }); return;
+      e.preventDefault(); B.bewaar().then(function (ok) { if (ok) B.zeg('Bewaard.'); }); return;
     }
     if (!invoer && e.code === 'Space') {
       e.preventDefault();

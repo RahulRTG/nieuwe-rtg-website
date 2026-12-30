@@ -251,7 +251,8 @@
     "office-editor",
     "office-workflow",
     "office-docs",
-    "wereld-feed"
+    "wereld-feed",
+    "studio"
   ],
   "themabaar": [
     "--ds-grond",
@@ -654,6 +655,7 @@
     "public/apps/lifestyle.html": "test/private-office-ds.e2e.js",
     "public/apps/foundation/index.html": "test/foundation-home-ds.e2e.js",
     "public/apps/office.html": "test/office-ds.e2e.js",
-    "public/apps/wereld.html": "test/wereld-ds.e2e.js"
+    "public/apps/wereld.html": "test/wereld-ds.e2e.js",
+    "public/apps/klankwerk.html": "test/studio-ds.e2e.js"
   }
 }

@@ -4606,3 +4606,47 @@ Bewijs: `.review/wereld-ds-all-browsers.log`, `.review/wereld-ds-domain.log`,
 Er zijn nu 318 van 330 HTML-productroutes aangesloten; 12 resteren.
 De 912 verlopen APPWERKT-bewijzen blijven open. Geen volledige platform-,
 EAP- of Trust Anchor-kwalificatie, merge of deployment in deze batch.
+
+## Studio Pro op het centrale DS — 30 december 2026
+
+`/apps/klankwerk.html` gebruikt de DS-root en component `studio` voor de
+stukkenlijst, arrangementen, notenrol, vorm, mastering, samenwerking, uitgave
+en export. Twee lokale stijlblokken en de legacy Studio Pro-, uniforme-, UI-,
+iOS- en Heritage-bladen zijn uit de route verwijderd. De werkruimteruntime,
+editor, bronrechten en bestaande instrumenten blijven behouden. De vormproef
+maakt een leeg eigen stuk; hij vraagt geen muziekvoorstel en speelt niets af.
+De bestaande instrumentproef blijft daarnaast de werkelijke editor en export
+controleren.
+
+De bestaande deelmenu-owner levert alle onderdelen aan één DS-Edge.
+Beginacties zijn beschikbaar op de lijst; transport, bewaren en undo/redo
+volgen het geopende stuk en de echte disabled-status. De kop bevat geen tweede
+bedieningsbalk. Voorbereiden, navigeren en het openen van exportopties voeren
+geen opslag, uitnodiging of publicatie uit.
+
+Ook de opslagmelding is gecorrigeerd: de sneltoets toont alleen `Bewaard`
+wanneer de bron een compleet resultaat voor hetzelfde stuk teruggeeft.
+Bij een verloren of onvolledig antwoord blijven de lokale wijzigingen
+beschikbaar en verschijnt `Opslaan is nog niet bevestigd`. De fout staat
+buiten de wisselende deelpanelen en blijft dus zichtbaar. Er volgt geen
+automatische herhaling. De browserproef laat de server echt opslaan, breekt
+alleen het antwoord af en leest na herladen de opgeslagen mastering terug.
+
+Twee browserketens en 26 gerichte domeintests slagen, zonder skips. De DS-proef
+meet de lijst en vier werkpanelen in drie thema's op 390/820/1440 pixels,
+RTL en vergrote tekst. Gasttoegang, één Edge, bewaren, herladen en de verloren
+bevestiging zijn meegenomen. Mobiele bediening en desktopmastering zijn
+visueel gecontroleerd. Build en websitebeeldcontrole slagen.
+Bewijs: `.review/studio-ds-browser-final.log`, `.review/studio-ds-domain.log`,
+`.review/studio-ds-build.log`. Het contract telt 319/330 productroutes;
+11 blijven over. EAP/Trust Anchor en platformkwalificatie zijn hiermee niet
+afgerond. De 912 verlopen APPWERKT-bewijzen blijven open.
+
+Een geweigerde opslag is eveneens getoetst: na een nieuwe expliciete
+bewaaractie en een geldig bronantwoord verdwijnt de oude foutmelding.
+De publicatieketen gaat evenmin verder na een onbevestigde voorafgaande opslag:
+de bron geeft geen `uitgeven`-verzoek af als die opslag wordt geweigerd.
+
+De definitieve repositorycontrole slaagt: 78/78. Zie
+`.review/studio-ds-check-final.log`; de controle is uitgevoerd na de laatste
+wijziging aan de publicatievoorwaarde. Dit is lokale validatie, geen releasekwalificatie.

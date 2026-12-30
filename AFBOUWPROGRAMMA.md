@@ -13271,3 +13271,16 @@ staan in `../bronnen/main-0b95-integratie/unit-herstel-manifest.json`. Dit is ge
 herstel, geen volledige nieuwe kandidaatkwalificatie. De normcontrole vond nog
 342 ongemeten toetsen (grens 282), 744 handelingen zonder vaste naam (636) en
 vier schermkopieparen (twee); die grenzen worden niet verhoogd.
+
+### Gezamenlijke integratie: gedeelde tekenbediening en spelconfetti
+
+Basis `f212bce5f`: bord en schrift gebruiken nu dezelfde toegankelijke
+selectiestatus uit hun bestaande TekenBord-eigenaar. Speelhal en Speeltuin
+delen hun bestaande lokale confettifysica in `foundation/speelfeest.js`;
+de spelregels, kleuren, scoregrenzen en opslaggedrag veranderen niet.
+De dubbele inline implementaties zijn verwijderd. De kopiemeter daalt van
+vier naar twee paren, binnen de bestaande norm. Zowel vóór als na de extractie
+slagen 43 toetsen zonder skips: alle zeven spelwereld-browserproeven, de
+leswerklus met docent en leerling, het kopiecontract en de gehele DS-controle.
+Bronhashes en logs: `../bronnen/main-0b95-integratie/schermkopie-manifest.json`.
+De twee andere normafwijkingen en volledige kandidaatkwalificatie staan nog open.

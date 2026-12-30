@@ -75,8 +75,7 @@
 <script>
 (function foundationPage() {
 const $ = s => document.querySelector(s);
-function selectiestatus(){document.querySelectorAll('[data-tool],[data-kleur],.tabbar button').forEach(b=>b.setAttribute('aria-pressed',String(b.classList.contains('aan'))));}
-selectiestatus();document.addEventListener('click',()=>queueMicrotask(selectiestatus));
+TekenBord.bindBediening();
 const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const q = new URLSearchParams(location.search);
 let CODE=(q.get('code')||'').toUpperCase(), TOKEN='', NAAM='';

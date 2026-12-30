@@ -97,8 +97,7 @@
 <script>
 (function foundationPage() {
 const $ = s => document.querySelector(s);
-function selectiestatus(){document.querySelectorAll('[data-tool],[data-kleur],.tabbar button').forEach(b=>b.setAttribute('aria-pressed',String(b.classList.contains('aan'))));}
-selectiestatus();document.addEventListener('click',()=>queueMicrotask(selectiestatus));
+TekenBord.bindBediening();
 const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // sluit-knoppen zonder inline handler (strenge CSP)
 document.querySelectorAll('[data-sluit]').forEach(b => b.addEventListener('click', () => { const d = document.getElementById(b.dataset.sluit); if (d && d.close) d.close(); }));

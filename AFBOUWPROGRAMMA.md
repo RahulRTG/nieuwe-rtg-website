@@ -13338,3 +13338,15 @@ gevonden contextverlies; de eerdere statische consumentenlijstreparatie
 was op zichzelf geen bewijs dat deze keten bleef werken. De lijst bevat
 Lifestyle nu terecht weer. Bewijs en bronhashes staan in
 `../bronnen/main-0b95-integratie/bureaucontext-manifest.json`.
+
+### Gezamenlijke integratie: beide rode nulmetingen hersteld
+
+Op bron `e968dc5c8` slaagt de bestaande Rust-releasebuild met locked/offline
+afhankelijkheden. De actuele motorbron en echte binary zijn aan de build
+gebonden; alle zes motorbronproeven slagen zonder skips. De herhaalde
+mutatiemeting ontdekt een gewijzigde paarboekingsleesroute. De gerepareerde
+bureauwidget detecteert eveneens de afwijking, ook in de scherpe ronde met
+open toegangsdeuren. Beide eerdere rode nulmetingen zijn hiermee vervangen
+door echte metingen; geen norm of timeout is aangepast. Alle tijdelijke
+bronwijzigingen zijn hersteld. Buildbinding, logs en uitslagen:
+`../bronnen/main-0b95-integratie/mutatie-herstel-manifest.json`.

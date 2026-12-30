@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-30T19:36:21.328Z",
-    "commit": "817fa137f",
+    "op": "2026-12-30T19:39:01.139Z",
+    "commit": "e968dc5c8",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -19882,8 +19882,11 @@
     },
     "pay-motorbron.test.js": {
       "soort": "puur",
-      "staat": "al rood",
-      "gezakteZonderMutatie": 6
+      "staat": "gezakt",
+      "module": "server/kern/pay/motorklant.js",
+      "operator": "route-doel-weg#2",
+      "gezakt": 4,
+      "geprobeerd": 3
     },
     "pay-zaakterug-herhaling.test.js": {
       "soort": "puur",
@@ -32776,8 +32779,10 @@
     },
     "widget-regie-bureau.e2e.js": {
       "soort": "server",
-      "staat": "al rood",
-      "gezakteZonderMutatie": 1
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
     },
     "widget-regie-gesprek.e2e.js": {
       "soort": "server",

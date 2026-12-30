@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-30T11:53:00.949Z",
-  "commit": "d061d9201",
+  "op": "2026-12-30T13:55:48.161Z",
+  "commit": "0ec6012d9",
   "boomVuil": false,
   "boomAnders": 1,
   "instrument": "scripts/handlerwacht.js",
@@ -6242,22 +6242,34 @@
      "pad": "server/data/backups"
     },
     {
-     "pad": "server/data/backups/.weg-1798625164939-2026-12-30"
+     "pad": "server/data/backups/.weg-1798632106453-2026-12-30"
     },
     {
-     "pad": "server/data/backups/.weg-1798625164939-2026-12-30/journaal"
+     "pad": "server/data/backups/.weg-1798632106453-2026-12-30/journaal"
     },
     {
-     "pad": "server/data/backups/.weg-1798626706598-2026-12-30"
+     "pad": "server/data/backups/.weg-1798635083502-2026-12-30"
     },
     {
-     "pad": "server/data/backups/.weg-1798626706598-2026-12-30/journaal"
+     "pad": "server/data/backups/.weg-1798635083502-2026-12-30/journaal"
     },
     {
-     "pad": "server/data/backups/.weg-1798629406435-2026-12-30"
+     "pad": "server/data/backups/.weg-1798636616345-2026-12-30"
     },
     {
-     "pad": "server/data/backups/.weg-1798629406435-2026-12-30/journaal"
+     "pad": "server/data/backups/.weg-1798636616345-2026-12-30/journaal"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798637063453-2026-12-30"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798637063453-2026-12-30/journaal"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798637659351-2026-12-30"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798637659351-2026-12-30/journaal"
     },
     {
      "pad": "server/data/backups/2026-12-28"

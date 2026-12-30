@@ -1,5 +1,6 @@
 'use strict';
 const crypto=require('node:crypto');
+const {intern}=require('./haal');
 const {sign,verify,digest}=require('./eap-recovery-signature');
 module.exports=(config,role='application')=>{
   const url=new URL(config.url);
@@ -10,7 +11,7 @@ module.exports=(config,role='application')=>{
     const at=Date.now(),payload={protocol:1,tenant:config.tenant,role,command,body,
       requestId:crypto.randomUUID(),issuedAt:at,expiresAt:at+30000};
     const envelope=sign(payload,config.privateKey);
-    const response=await fetch(url,{method:'POST',redirect:'error',headers:{'Content-Type':'application/json'},
+    const response=await intern(url,{method:'POST',redirect:'error',headers:{'Content-Type':'application/json'},
       body:JSON.stringify(envelope),signal:AbortSignal.timeout(5000)});
     if(!response.ok)reject('Het onafhankelijke uitvoeringsregister weigert deze stap.');
     let bytes=0;const chunks=[];

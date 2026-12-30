@@ -3,7 +3,7 @@
    preparation; there is no silent fallback to a different execution path. */
 'use strict';
 module.exports = function maakPlanmotor(options = {}) {
-  const env = options.env || process.env, fetcher = options.fetch || globalThis.fetch;
+  const env = options.env || process.env, fetcher = options.fetch || require('../../lib/haal').eigenNet;
   const url = String(env.RTG_MOTOR_REKEN_URL || env.RTG_MOTOR_GELD_URL || env.RTG_MOTOR_SHADOW || '').replace(/\/$/, '');
   const enabled = !!url && env.RTG_RUST_ALLES_UIT !== '1' && env.RTG_EDGE_RUST !== 'uit';
   if (enabled) {

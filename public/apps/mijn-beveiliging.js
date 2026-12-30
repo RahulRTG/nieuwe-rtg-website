@@ -1,18 +1,8 @@
-/* HOE U BINNENKOMT EN TERUGKOMT -- de tweede factor, het herstelnummer en het
-   e-mailadres, op het scherm "Waar ben ik aanwezig" (apps/mijn-sessies.html).
-
-   De motor stond er al (server/routes/member/tweefactor.js en
-   herstelkanaal.js) en de inlog vroeg al om de code, maar geen enkel scherm kon
-   hem AANZETTEN, en de bevestigingslink voor een nieuw e-mailadres kwam nergens
-   uit. Dit bestand tekent alleen; de server beslist alles.
-
-   HET GEHEIM BLIJFT OP DEZE PAGINA. De QR komt uit onze eigen codec
-   (/shared/qr.js), niet van een dienst: een beeld-URL zou het geheim aan een
-   vreemde geven. Het staat ook nooit in localStorage of in een adres.
-
-   GEEN HUIDIGE GEGEVENS IN BEELD. Dit scherm draagt geen e-mailadres en geen
-   nummer (test/mijn-sessies-scherm.e2e.js), dus er staat alleen dat u ze kunt
-   wijzigen, niet wat ze nu zijn. */
+/* Tweede factor en herstelkanalen van mijn-sessies.html. Deze laag tekent;
+   server/routes/member/{tweefactor,herstelkanaal}.js beslist.
+   Het geheim blijft op deze pagina: QR via onze eigen /shared/qr.js, nooit
+   via een externe beeld-URL, localStorage of adres. Bestaande e-mailadressen
+   en nummers blijven verborgen (test/mijn-sessies-scherm.e2e.js). */
 (function (w, d) {
   'use strict';
   var M = w.RTGMijn, vak = d.getElementById('beveiliging');

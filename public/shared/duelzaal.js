@@ -1,12 +1,8 @@
-/* DE DUELZAAL -- de Arena en de Sociëteit, één keer.
-
-   Beide zalen (apps/foundation) spelen op dezelfde
-   spelmotor (/api/rtf/spel/*): dezelfde deur, dezelfde uitnodigingen, dezelfde keuze van
-   tegenstanders, hetzelfde wachten en volgen. Een zaal houdt zelf alleen haar sfeer, haar
-   duels en haar woorden. Er wordt hier niets bewaard en er is geen ranglijst.
-
-   RTGDuelzaal(z) geeft null zonder gezinssessie; de deur staat er dan al. Verder: z.schermen,
-   z.duels { soort: { naam, scherm, toon(), begin?() } } en z.uitslag() { kop, sub, rij(i), na?(el) }. */
+/* Arena en Sociëteit delen deur, uitnodigingen, tegenstanders en volgen via
+   /api/rtf/spel/*. Elke zaal houdt haar sfeer, duels en woorden; geen opslag
+   of ranglijst hier. RTGDuelzaal(z) geeft null zonder gezinssessie.
+   z: schermen, duels {soort:{naam,scherm,toon(),begin?()}},
+   uitslag() {kop,sub,rij(i),na?(el)}. */
 (function () {
   'use strict';
   const WACHT = 'We wachten tot iedereen de uitdaging heeft aangenomen...';

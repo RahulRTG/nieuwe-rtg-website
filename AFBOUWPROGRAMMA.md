@@ -13485,3 +13485,18 @@ volledige kandidaatgebonden routejournalen. Schuldreductie: actuele bronkaarten
 en toetsindex. Consolidatie: uitsluitend bestaande producenten. Retirement:
 geen meetgrens of historische bewijsuitslag verwijderd. Bouw- en registerlogs:
 `../bronnen/main-0b95-integratie/herleiding-bovenrand-manifest.json`.
+
+### Gezamenlijke integratie: bronbevindingen uit remote voorbereiding
+
+De remote voorbereiding van `0ec2105e0` stopte bij CURE en zes huisregels.
+Op basis `8f69b9859` zijn de twee te lange inleidingen ingekort: de uitvoerbare
+bron van Mijn Beveiliging en Duelzaal is byte-identiek gebleven (9788/10090
+bytes totaal). De twee verweesde Bank-hulpklassen zijn vervangen door
+betekenisvolle klassen in de bestaande Geld-component, met dezelfde .7/.5rem
+afstanden. Geen extra legacy-stijlblad. De bankproeven (schakelaar uit/aan en
+werkelijke boeking), alle Geld-standen/voorbereiden/bewaren/teruglezen en het
+DS-contract slagen 37/37, zonder skips. Schuldreductie: twee omvangbevindingen
+en de ontbrekende stijleigenaar hersteld. Consolidatie: Bank blijft bij Geld-DS.
+Retirement: twee verweesde hulpklassen en dubbele historische toelichting.
+Binding: `../bronnen/main-0b95-integratie/huisregels-bron-manifest.json`.
+Taalbewijs, CURE-binding en volledige voorbereiding blijven afzonderlijk open.

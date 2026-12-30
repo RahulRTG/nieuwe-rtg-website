@@ -121,16 +121,7 @@ function maakBankregie({ db, save, bijeen, tegoed = () => ({ centen: 0, rekening
   /* De spaarrente, de rood-staan-ruimte en de tarieven: ./instellingen. Wat de
      bank REKENT, naast wat de bank IS. */
   const inst = require('./instellingen')(ctx);
-  const vergunning = verg.vergunning;
-  const partnerRails = verg.partnerRails;
-
-  // de leden-bank live zetten (zichtbaar in de app). Geen clearing-opschaling,
-  // dus geen vier-ogen; wel altijd in het auditlog vanuit de route.
-  function ledenZet({ aan, wie }) {
-    if (aan === true && model.geldmodel() !== 'partner')
-      return { status: 409, error: 'De RTG Rekening past alleen bij geldmodel A (een partner bewaart het geld).' };
-    d().ledenAan = aan === true; save(); return { ok: true, ledenAan: d().ledenAan, wie: wie || 'boardroom' };
-  }
+  const { vergunning, partnerRails } = verg;
 
   function overzicht() {
     const b = kijk();
@@ -161,7 +152,7 @@ function maakBankregie({ db, save, bijeen, tegoed = () => ({ centen: 0, rekening
     bankNoodHerstel: ({ wie, audit } = {}) => besluit(() => nood.noodHerstel({ wie }), audit), bankClearingMislukt: nood.clearingMislukt, bankClearingGelukt: nood.clearingGelukt,
     // leden-bank live
     bankLedenAan: ledenAan,
-    bankLedenZet: ({ aan, wie, audit } = {}) => besluit(() => ledenZet({ aan, wie }), audit),
+    bankLedenZet: ({ aan, wie, audit } = {}) => besluit(() => model.ledenZet({ aan, wie }), audit),
     bankPlafonds: plafonds,
     bankInstellingenZet: ({ audit, ...invoer } = {}) => besluit(() => inst.instellingenZet(invoer), audit),
     bankregieOverzicht: overzicht

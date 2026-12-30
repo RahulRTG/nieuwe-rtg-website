@@ -4,6 +4,52 @@
 
 
 
+### CI-herstel op de gezamenlijke bron — 30 december, vervolg
+
+De laatst gepushte kandidaat blijft `1c0dbf39c` in concept-PR #848.
+De volledige remote ronde daarop is **niet geslaagd**: alle vier unitdelen en
+vijf schermdelen zijn rood, evenals containerherstel, de toegankelijkheids-
+samenvoeging, Desktop/Mobiel en CodeQL. De lokale kwalificatieworkflow slaagde.
+De bewaarde logs bevatten 66 unieke unitfouten en 177 unieke schermfouten;
+dit zijn bevindingen op die oude kandidaat, geen nieuwe telling na herstel.
+Archief: `../bronnen/remote-1c0-unit-scherm-fouten-volledig.tar.gz` met manifest;
+de eerdere overige CI-logs staan in `../bronnen/remote-1c0dbf39c-fouten`.
+
+De laatste volledige lokale voorbereiding vóór deze vervolgwijzigingen was
+`6964e7e26`: alle twintig stappen VOORBEREID, normcontrole, route-instroom en
+idempotente build geslaagd. Archief: `../bronnen/kwalificatie-6964e7e26.tar.gz`.
+Ook dat kwalificeert de nieuwe onderstaande bron niet. De bronbinding en alle
+canonieke projecties moeten na de samenhangende herstelronde opnieuw worden
+afgeleid; vervolgens zijn volledige lokale én remote kwalificatie vereist.
+
+| Bron / bewijsarchief onder `../bronnen/` | Herstel en werkelijk gemeten deelresultaat |
+|---|---|
+| `remote-presentatie-602319f0b`, `mobiele-contracten-4ce1582e2` | Canonieke AI-scriptinhoud vervangt HTML-tagfilter; persoonlijke hoofdbeelden gebruiken hun bestaande eigenaar en uitsnede. Gerichte presentatieproeven groen; mobiele contracten Chromium 7/7 en WebKit 13/13. |
+| `herstelquarantaine-14188d64f` | Containerverwachting volgt de bestaande herstelquarantaine; twaalf functionele herstelproeven slagen. Geen nieuwe lokale containerkwalificatie geclaimd. |
+| `toegankelijkheid-69b18c2f5` | Springlinkcascade, Foundation-linkcontrast, canvasbediening en Ateliersprong hersteld. Acht beginproeven rood, acht na herstel groen; 24 bestaande regressieproeven groen. |
+| `ci-contracten-bc595e81e` | Zes dubbele DS-imports verwijderd met behoud van winnende volgorde; twee echte PG-proeven in verplichte lijst; actuele VM- en expliciete duurzaamheidsfixtures. 77/78 aanvankelijk groen, resterende modulebudgetproef daarna 1/1; geen budget verhoogd. |
+| `agenda-host-c2d60fb8c` | Echte mislukte SQLite-COMMIT bij agenda schrijft geen RAM- of schijfrij en geeft 503; retry en herhaling blijven eenmaal. Actuele hostfixtures aangesloten. 40/40 groen, inclusief rode beginproef. |
+| `edge-transport-af44b5c74` | Bestaande Edge-clients gebruiken het centrale transportbeleid. Drie echte TLS-handshakegevallen plus bestaande regressies: 33/33. Uitsluitend defensieve functionaliteit en interoperabiliteit. |
+| `toestandswachten-f1a24c2eb` | Vijf vaste browserwachttijden vervangen door werkelijke bewerkings- of schermtoestand. Zes klokcontroles en zes browserscenario's groen. |
+| `presentatiecontracten-2255330c9` | Zes oudere presentatiesuites toetsen de actuele DS-root, native dialogen en daadwerkelijke eigenaar; alle fysieke cookiehosts blijven getoetst. 24/24 groen. |
+| `ci-schermmotor-99b716849` | De volledige schermjob bouwt nu dezelfde locked Rust-release als de incrementele job. Zes workflowcontroles en één echte reisaanvraagbrowserproef groen. |
+| `werkos-browser-8ee540653` | Bestaande werktransacties via zichtbare DS-bediening; rechten, weigering, regelherstel en A-B-A-sessiewissel behouden. Vier volledige browserscenario's groen. |
+| `aanraakdoelen-8a0dbeb43` | Elf zelfstandige navigatielinks op negen schermen hebben het bestaande 48px-aanraakdoel. Negen nieuwe beginproeven rood; 17 toegankelijkheidsproeven en 32 ontwerpcontroles groen. |
+| `uitvoeringsprivacy-9a40f198c` | Andermans goedkeuringsvoorstel geeft exact hetzelfde antwoord als een onbekend voorstel. Vijf legacy- en acht EAP-HTTP-proeven groen. |
+| `eap-idembesluit-5298e05b8`, toelichting ingekort op `d78c9fde3` | Zes EAP-routes blijven bij hun eigen duurzame herhaalbesluit, buiten de generieke antwoordcache. Zes idempotentieschuldcontroles en acht HTTP-proeven groen; schuld terug binnen bestaande grens, module 10212 bytes. |
+| `schermregistratie-0dcdca777` | Bestaand reisatelier en lab-afdruksjabloon expliciet in het bestaande eigenaarsregister. Elf volledige controles tegen verse scherminventaris groen. |
+| `vroege-overgang-a01addf09` | Bestaande generator herstelt uitsluitend de vroege overgangsobserver op 212 schermen. Vier eerste-paint-, zes controller- en drie echte navigatieproeven groen; generator daarna idempotent. |
+
+Deze reeksen overlappen en worden niet opgeteld tot platformdekking. Geen norm,
+minimumdekking of onafhankelijkheidsvereiste is verlaagd. CURE-preflights met
+contextonbekenden zijn geen geslaagde onafhankelijke beoordeling. Alle vijf
+bronwerklijnen, vijftien hervormingen, vijf garanties en tien permanente
+mechanismen behouden hun volledige scope. De resterende scherm-/unitfouten,
+hoofdacties binnen duimbereik, export- en taalcontracten, zeven centrale hosts,
+volledige widget-/domeinmatrix, indirecte bevoegdheidsgrenzen en onafhankelijke
+releasekwalificatie blijven OPEN. Er is niets naar main samengevoegd of naar
+productie uitgerold.
+
 ### Permanente mechanismen: gezamenlijke uitvoering en bewijs
 
 De tien definitieve aanvullingen van de eigenaar staan in MODULAIR. De volledige

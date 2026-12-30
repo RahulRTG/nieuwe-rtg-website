@@ -425,6 +425,7 @@ test('elke voorziening overleeft het contract waarmee de crashproef haar aanroep
     gezinscode: 'GC-1', profiel: { id: 'kind-1' }, toets: { id: 't1' },
     inrichting: { lijsten: [{ rijen: [{ id: 'i1', waarden: { naam: lijf && lijf.waarden && lijf.waarden.naam } }] }] }, vragen: [{ id: 'q1' }],
     module: { id: 'm1', stukken: [{ id: 'st1' }] }, modules: [{ moduleId: 'm1', klasCode: 'KLAS-1', merk: 'a1' }], opdracht: { id: 'o1' }, bijlage: { id: 'bij1' },
+    oefening: { id: 'ob1', bedrijf: { stand: { fase: 'week' } } }, oefeningen: [{ id: 'ob1', bedrijven: [{ id: 'zaak1' }] }],
     leerlijn: { id: 'l1', rev: 1, opzet: { blokken: [{ id: 'blok1' }] } },
     opdrachten: [{ id: 'o1', inzendingen: [{ id: 'in1' }], reacties: { mijn: [{ id: 'r1' }] }, teLezen: [{ id: 'in2' }] }] } });
   const tokenVoor = () => 'token';

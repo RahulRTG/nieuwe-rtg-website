@@ -56,6 +56,19 @@ const SLEUTELS = {
   'POST /api/foundation/school/directie/bijlagetermijn': { nietIdempotent: true, waarom: 'zet een stand, en telt elke keer opnieuw hoeveel bijlagen er dan verdwijnen' },
   'POST /api/foundation/school/opdracht/bijlage/toon': { leest: true },
   'POST /api/foundation/school/opdracht/bijlage/lees': { leest: true },
+  /* Het oefenbedrijf (29 december 2026). De week en de lening herkennen een
+     tweede tik zelf; een bewaard antwoord zou een oude kas laten zien. */
+  'POST /api/foundation/school/oefenbedrijf/lijst': { leest: true },
+  'POST /api/foundation/school/oefenbedrijf/bedrijf': { leest: true },
+  'POST /api/foundation/school/oefenbedrijf/mijn': { leest: true },
+  'POST /api/foundation/school/oefenbedrijf/maak': { zelfdeVerzoek: true },
+  'POST /api/foundation/school/oefenbedrijf/stel': { nietIdempotent: true, waarom: 'zet een stand: openen, sluiten en weer openen hoort elke keer door te gaan' },
+  'POST /api/foundation/school/oefenbedrijf/leen': { nietIdempotent: true, waarom: 'alleen een bedrijf dat stilstaat kan lenen; na de eerste keer staat het niet meer stil en volgt 409' },
+  'POST /api/foundation/school/oefenbedrijf/weg': { nietIdempotent: true, waarom: 'wat weg is, blijft weg; de poort hoort elke keer te kijken' },
+  'POST /api/foundation/school/oefenbedrijf/begin': { nietIdempotent: true, waarom: 'een leerling heeft een bedrijf per oefening; de tweede keer krijgt hij hetzelfde bedrijf terug' },
+  'POST /api/foundation/school/oefenbedrijf/week': { nietIdempotent: true, waarom: 'het weeknummer houdt een dubbele tik tegen; dezelfde keuzes geven de gespeelde week terug' },
+  'POST /api/foundation/school/oefenbedrijf/reken': { nietIdempotent: true, waarom: 'opnieuw rekenen na een fout moet kunnen; een week die klopt, blijft kloppen' },
+  'POST /api/foundation/school/oefenbedrijf/terugblik': { nietIdempotent: true, waarom: 'schrijft de tekst die er staat; dezelfde tekst twee keer is dezelfde stand' },
   'POST /api/foundation/school/watals': { leest: true }
 };
 

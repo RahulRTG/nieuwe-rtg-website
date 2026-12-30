@@ -6,8 +6,8 @@
    namen, sterren, versies en winkelprijzen uit een formule. "Installeren" gaf
    niets. Besluit van de eigenaar: alleen wat er echt is.
 
-   1. ELK BEROEP HEEFT EEN LES (./lessen-*.js). Van de 200 beroepen in ./data.js
-      staan hier alleen die met een les. De andere beloven we niet.
+   1. ELK BEROEP HEEFT EEN LES (./lessen-*.js). Alle 200 beroepen uit ./data.js
+      hebben er een. Komt er een naam bij zonder les, dan staat die hier niet.
    2. GEEN VERZONNEN CIJFERS. Geen sterren, prijzen of niveaus.
    3. LEERSTOF, GEEN OPLEIDING. Er komt geen diploma uit, en dat staat erbij.
 
@@ -16,15 +16,23 @@
 'use strict';
 const { TECHNIEK_BEROEPEN, ZAKEN_BEROEPEN } = require('./data');
 
-const LESSEN = Object.assign({}, require('./lessen-bouw'), require('./lessen-installatie'), require('./lessen-metaal'), require('./lessen-groen'),
-  require('./lessen-ondernemen'), require('./lessen-geld-mensen'), require('./lessen-handel-advies'));
+/* Een sector kan over meer bestanden lopen; hier komen de rijen bij elkaar. */
+const LESSEN = {};
+for (const lessen of [require('./lessen-bouw'), require('./lessen-afbouw'), require('./lessen-hout-energie'), require('./lessen-installatie'),
+  require('./lessen-techniek'), require('./lessen-metaal'), require('./lessen-voertuigen'), require('./lessen-infra'), require('./lessen-groen'),
+  require('./lessen-dieren'), require('./lessen-land'), require('./lessen-ondernemen'), require('./lessen-leiden'), require('./lessen-media'),
+  require('./lessen-online'), require('./lessen-geld-mensen'), require('./lessen-geldzaken'), require('./lessen-grens'), require('./lessen-handel-advies'),
+  require('./lessen-gasten'), require('./lessen-zaak'), require('./lessen-raad')])
+  for (const [sector, rijen] of Object.entries(lessen)) LESSEN[sector] = (LESSEN[sector] || []).concat(rijen);
 const WERELDEN = { __proto__: null,
   techniek: { label: 'Technisch en agrarisch', icon: 'gear', namen: TECHNIEK_BEROEPEN },
   zaken: { label: 'Bedrijfsleven', icon: 'werk', namen: ZAKEN_BEROEPEN }
 };
 const MAX_BEWAARD = 200;
 
-const slak = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+/* Zonder accenten: wie "cooperatie" typt, bedoelt "coöperatie". */
+const plat = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const slak = (t) => plat(t).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const BEROEPEN = Object.entries(LESSEN).flatMap(([sector, rijen]) => rijen.map(([naam, uitleg, les, vraag, antwoord, probeer, doelen]) => {
   const wereld = Object.keys(WERELDEN).find(w => WERELDEN[w].namen.includes(naam));
   if (!wereld || !doelen) throw new Error('beroepenbieb: ' + naam + ' staat niet in de beroepenlijst of is niet compleet');
@@ -59,10 +67,10 @@ function maakBeroepenBieb({ db, save }) {
   function catalogus(wereld, { sector, zoek, pagina, per } = {}) {
     if (!WERELDEN[wereld]) return { status: 404, error: 'Kies een wereld: techniek of zaken.' };
     const n = Math.max(1, Math.min(48, Math.floor(Number(per)) || 24));
-    const woorden = String(zoek || '').toLowerCase().trim().slice(0, 60).split(/\s+/).filter(Boolean);
+    const woorden = plat(String(zoek || '')).trim().slice(0, 60).split(/\s+/).filter(Boolean);
     const raak = BEROEPEN.filter(b => b.wereld === wereld && (!sector || b.sector === sector) &&
-      woorden.every(w => (b.naam + ' ' + b.sector + ' ' + b.uitleg).toLowerCase().includes(w)));
-    const kop = (b) => woorden.every(w => b.naam.toLowerCase().includes(w)) ? 0 : 1;
+      woorden.every(w => plat(b.naam + ' ' + b.sector + ' ' + b.uitleg).includes(w)));
+    const kop = (b) => woorden.every(w => plat(b.naam).includes(w)) ? 0 : 1;
     if (woorden.length) raak.sort((a, b) => kop(a) - kop(b));
     const paginas = Math.max(1, Math.ceil(raak.length / n)), p = Math.max(1, Math.min(paginas, Math.floor(Number(pagina)) || 1));
     // niets gevonden: zeg waarop je wel kunt zoeken, met beroepen uit deze wereld

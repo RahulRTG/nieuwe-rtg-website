@@ -177,6 +177,7 @@
     });
     window.SPart.toetslijst();
     if (window.SPart.opdrachten) window.SPart.opdrachten();
+    if (window.SPart.oefenbedrijf) window.SPart.oefenbedrijf();
     if (window.SPart.lesmodules) window.SPart.lesmodules();
     if (window.SPart.meelezen) window.SPart.meelezen();
     if (window.SPart.leerlijnMaak) window.SPart.leerlijnMaak();

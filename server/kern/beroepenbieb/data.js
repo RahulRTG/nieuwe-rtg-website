@@ -34,7 +34,7 @@ const ZAKEN_BEROEPEN = [
   // geld & administratie
   'Boekhouder', 'Administrateur', 'Controller', 'Belastingadviseur', 'Salarisadministrateur', 'Debiteurenbeheerder', 'Kredietbeoordelaar', 'Verzekeringsadviseur', 'Hypotheekadviseur', 'Kassamedewerker',
   // mensen & organisatie
-  'HR-adviseur', 'Recruiter', 'Opleidingscoordinator', 'Arbeidsbemiddelaar', 'Vertrouwenspersoon (werk)', 'Planner', 'Roostermaker', 'Kwaliteitsmanager', 'Arbo-adviseur', 'Bedrijfsjurist',
+  'HR-adviseur', 'Recruiter', 'Opleidingscoördinator', 'Arbeidsbemiddelaar', 'Vertrouwenspersoon (werk)', 'Planner', 'Roostermaker', 'Kwaliteitsmanager', 'Arbo-adviseur', 'Bedrijfsjurist',
   // logistiek & handel
   'Inkoper', 'Logistiek planner', 'Magazijnbeheerder', 'Expediteur', 'Importeur', 'Exporteur', 'Groothandelaar', 'Voorraadbeheerder', 'Transportplanner', 'Douanedeclarant',
   // horeca & toerisme als bedrijf
@@ -46,7 +46,7 @@ const ZAKEN_BEROEPEN = [
   // digitaal ondernemen
   'E-commercemanager', 'SEO-specialist', 'Advertentiespecialist', 'Socialmediamanager', 'Platformbeheerder', 'App-ondernemer', 'SaaS-ondernemer', 'Affiliatemarketeer', 'Dropshipper', 'Marktplaatsverkoper',
   // groei & samenleving
-  'Franchisegever', 'Investeerder', 'Bedrijfsovernameadviseur', 'Subsidieadviseur', 'Duurzaamheidsadviseur', 'Innovatiemanager', 'Exportmanager', 'Familiebedrijfsopvolger', 'Cooperatiebestuurder', 'Sociaal ondernemer'
+  'Franchisegever', 'Investeerder', 'Bedrijfsovernameadviseur', 'Subsidieadviseur', 'Duurzaamheidsadviseur', 'Innovatiemanager', 'Exportmanager', 'Familiebedrijfsopvolger', 'Coöperatiebestuurder', 'Sociaal ondernemer'
 ];
 
 module.exports = { TECHNIEK_BEROEPEN, ZAKEN_BEROEPEN };

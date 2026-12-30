@@ -23,9 +23,13 @@ test('een les over een vak lezen, bewaren en doorklikken naar school', { skip: g
     await p.waitForSelector('#bbGrid .app', { timeout: 20000 });
     assert.doesNotMatch(await p.innerText('.wrap'), /miljoen|Installeer|€/, 'geen verzonnen aanbod');
     await p.selectOption('#bbWereld', 'zaken');
+    await p.fill('#bbZoek', 'boekhouder');
     await p.locator('#bbGrid .app b', { hasText: 'Boekhouder' }).waitFor();
     await p.selectOption('#bbWereld', 'techniek');
     await p.fill('#bbZoek', 'timmerman');
+    await p.waitForFunction(() => document.querySelectorAll('#bbGrid .app').length === 2);
+    assert.deepEqual(await p.locator('#bbGrid .app b').allInnerTexts().then(n => n.filter(x => /timmerman/i.test(x))), ['Timmerman', 'Restauratietimmerman']);
+    await p.fill('#bbZoek', 'timmerman kozijnen');
     await p.waitForFunction(() => document.querySelectorAll('#bbGrid .app').length === 1);
     await p.click('.app summary');
     assert.equal(await p.locator('.app details details p').isVisible(), false, 'het antwoord staat er niet meteen');

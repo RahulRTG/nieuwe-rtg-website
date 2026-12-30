@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4243 bestanden en 28749 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4244 bestanden en 28750 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 4243 |
-| losse beweringen (`test(...)`) | 28749 |
+| toetsbestanden | 4244 |
+| losse beweringen (`test(...)`) | 28750 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 975 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3704 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 228 |
 | alleen in de kop *genoemd*, nog niet gemeten | 36 |
-| niets van beide | 275 |
+| niets van beide | 276 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -3579,7 +3579,7 @@ toets omvalt.
 
 ## Schermtoetsen (`npm run e2e`, met een browser)
 
-704 bestanden, 1400 beweringen.
+705 bestanden, 1401 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3879,6 +3879,7 @@ toets omvalt.
 | `lokale-appvoltooiing.e2e.js` | 4 | -- | Lokale browserproeven gebruiken dezelfde taakimplementaties als VOLTOOIPROEF. Geen registergroen, echte camera of wijziging van productiegegevens. |
 | `loket-ds.e2e.js` | 1 | -- | Beide medewerkersloketten: centrale vorm, echte sessie en expliciete bronhandeling. |
 | `loon-kring-ds.e2e.js` | 3 | -- | Loonkantoor en Genootschap: DS-presentatie houdt voorbereiding los van bronbesluiten. |
+| `loonstrook-portaal.e2e.js` | 1 | -- | Dezelfde echte loonrun doorloopt het eigen scherm, Edge en storing/herstel. |
 | `loopbaan.e2e.js` | 1 | gezakt op `liegpoort /api/` | DE TWEE LOOPBAANSCHERMEN IN EEN ECHTE BROWSER. test/carriereledger.test.js bewijst het besluit en test/carriereledger.e2e.test.js dat een verzoek over HTTP bij dat besluit aankomt. |
 | `luchthaven-ds.e2e.js` | 8 | gezakt op `browser-export-weg#0` | RTG Airport op het RTG Design System: het bewijs uit TRAVELOS-MIGRATIE.md par. 3, in een echte browser tegen een echte server (stroom E, de werklaag uit par. |
 | `maandgift-scherm.e2e.js` | 1 | -- | DE MAANDGIFT IN EEN ECHTE BROWSER: eerst de boardroom, dan de gever. WAT DEZE TOETS VASTLEGT: 1. |

@@ -4,6 +4,10 @@
    alleen een melding onderdrukken is onvoldoende. LEGACY betekent: bekend,
    fout en nog niet opgelost. Noem zo'n relatie geen DOMEINRELATIE. */
 module.exports = [
+  { van: 'ingang:stuur', naar: 'ingang:edge-plan', soort: 'ORKESTRATIE',
+    reden: 'De bestaande stuurrouter monteert de begrensde planroute met dezelfde geverifieerde ledenidentiteit en isolatiecontext. Edge-plan controleert capabilities via de bestaande stuurkaart en Rust-motor; plannen voert geen domeinmutatie uit.' },
+  { van: 'ingang:stuur', naar: 'ingang:edge-eap', soort: 'ORKESTRATIE',
+    reden: 'De stuurrouter monteert EAP voorbereiden, akkoord, status, intrekken en reconciliatie binnen dezelfde ledenauthenticatie. De EAP-eigenaar bindt identiteit, invoer en toestemming; de stuurrouter krijgt geen zelfstandig effect- of herstelgezag.' },
   { van: 'domein:rechterhand', naar: 'domein:fluister', soort: 'DOMEINRELATIE',
     reden: 'Reisboek bewaart een expliciet gekozen Rahul-reisconcept via de pure voorBewaren-lezer van fluister/reis/reisconcept.js. Die toetst eigenaar, termijn, versie en toegestane velden op de meegegeven collectie onder dezelfde opslaggrendel; Reisboek bezit reis en ontvangst. Geen tweede conceptvalidator of boekingsbevoegdheid.' },
   { van: 'domein:reisbureau-aanvraag', naar: 'domein:rechterhand', soort: 'DOMEINRELATIE',

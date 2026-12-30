@@ -3,15 +3,15 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-30",
-  "commit": "cdef985c0",
-  "seconden": 6.6,
+  "commit": "ae93dbd7c",
+  "seconden": 5.4,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
    "boomVuil": true,
    "ongecommitteInvoer": [
-    "public/shared/edge/reis-presentatie.js",
-    "public/shared/edge/reis-uitvoering.js"
+    "public/apps/webstudio-export.js",
+    "server/server.js"
    ],
    "bestanden": [
     "public/apps/access/meaning.js",

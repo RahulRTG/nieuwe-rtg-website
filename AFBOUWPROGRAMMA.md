@@ -2,6 +2,18 @@
 
 ## Gezamenlijke afbouw — 30 december 2026, in uitvoering
 
+De volledige lokale voorbereiding op `ae93dbd7c` eindigde met 18/19 bronstappen
+groen; alleen de deltapoort faalde, de registerstap is daardoor niet uitgevoerd.
+De acht meldingen betroffen drie onschone registerstempels, inline exportstijl,
+twee nog niet verklaarde bestaande stuur-routerverbindingen, groei van de server
+en browseroverslag in een API-test. Geen norm is versoepeld. De export gebruikt
+zijn bestaande stylesheet; Agenda en Notities delen hun afhankelijkheidsobject.
+De loonstrook behoudt de volledige API-keten en browsercontroles via één fixture,
+met een afzonderlijke browserproef en overeenkomstige DS-contractverwijzing.
+Gerichte herstelronde: 20/20 geslaagd, nul skips (`deltaherstel-tests.log`).
+De registers worden opnieuw op schone bron afgeleid; de vorige voorbereiding
+is geen kwalificatie van deze herstelde kandidaat.
+
 Reis-hervatten is aanvullend gebonden aan de gekozen Reisboek-bron en de
 actuele contextgeneratie. Een oud antwoord kan het nieuwe werkstuk niet
 overschrijven; een ontbrekende of misvormde lijst telt niet als nul uitvoeringen.

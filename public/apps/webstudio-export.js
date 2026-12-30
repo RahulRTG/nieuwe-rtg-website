@@ -16,8 +16,8 @@ window.RTGWebstudioExport=async function({design,runtime,kleurStijl,esc,meld,kno
   const data=JSON.stringify({titel:DESIGN.titel,thema:DESIGN.thema,accent:DESIGN.accent,kleuren:DESIGN.kleuren||null,blokken:DESIGN.blokken,volgorde:DESIGN.volgorde||null}).replace(/</g,'\\u003c');
   const paginaBg=(DESIGN.kleuren&&DESIGN.kleuren.bg)||(DESIGN.thema==='licht'?'#F5F1EA':'#0C0C0B');
   const html='<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(DESIGN.titel||'RTG sjabloon')+'</title>'+
-    '<style>body{margin:0;background:'+paginaBg+';}'+css+'</style>    </head>'+
-    '<body><div class="doek ds-webblok" data-thema="'+DESIGN.thema+'" data-ver="" style="'+kleurStijl(DESIGN)+'max-width:1080px;margin:0 auto;"></div>'+
+    '<style>body{margin:0;background:'+paginaBg+';}.doek{'+kleurStijl(DESIGN)+'max-width:1080px;margin:0 auto;}'+css+'</style>    </head>'+
+    '<body><div class="doek ds-webblok" data-thema="'+DESIGN.thema+'" data-ver=""></div>'+
     '<script>window.__RTG__='+data+';<\/script><script>'+EXPORT_RUNTIME+'<\/script></body></html>';
   const blob=new Blob([html],{type:'text/html'}); const a=document.createElement('a');
   a.href=URL.createObjectURL(blob); a.download=(DESIGN.titel||'rtg-sjabloon').replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.html';

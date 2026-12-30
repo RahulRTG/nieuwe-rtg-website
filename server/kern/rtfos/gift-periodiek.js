@@ -85,6 +85,7 @@ module.exports = (ctx, { standVan }) => {
       uit.push('Dit is nog een voorstel. Een periodieke gift bestaat pas als de stichting de overeenkomst heeft vastgelegd; tot die tijd is elke betaling een gewone gift.');
     }
     if (p.stand === 'gestopt') {
+      if (p.gestoptDoor === 'stichting') uit.push('De stichting heeft dit voorstel niet vastgelegd: ' + p.gestoptOm);
       uit.push('Dit plan is gestopt. Wat er al betaald is, blijft staan; er wordt niets meer verwacht.');
     }
     if (p.stand === 'vastgelegd') {
@@ -96,7 +97,7 @@ module.exports = (ctx, { standVan }) => {
   }
 
   /* ---------- de gever ---------- */
-  function voorstel(codenaam, b) {
+  function voorstel(codenaam, b, key) {
     b = b || {};
     const ik = schoon(codenaam, 40);
     if (!ik) return { status: 401, error: 'Hiervoor is een eigen RTG-account nodig.' };
@@ -119,7 +120,7 @@ module.exports = (ctx, { standVan }) => {
     if (P().filter(x => x.codenaam === ik && x.stand !== 'gestopt').length >= 5) {
       return { status: 429, error: 'Je hebt er al vijf lopen. Stop er eerst een.' };
     }
-    const p = { id: rid(), codenaam: ik, stand: 'voorgesteld', jaren,
+    const p = { id: rid(), codenaam: ik, key: key || null, stand: 'voorgesteld', jaren,
       centenPerJaar: centen, betaald: [], kenmerk: null, tot: null, idem, at: nu() };
     P().push(p);
     audit(ik, 'giftplan.voorstel', p.id, euro(centen) + ' euro per jaar, ' + jaren + ' jaar');
@@ -173,29 +174,9 @@ module.exports = (ctx, { standVan }) => {
     return p;
   }
 
-  /* ---------- de stichting ---------- */
-  function lijst() {
-    return { ok: true, plannen: P().slice(0, 500).map(p => Object.assign(beeld(p), { gever: p.codenaam })) };
-  }
+  /* ---------- de stichting: ./gift-periodiek-kantoor.js ---------- */
+  const { lijst, vastleggen, afwijzen, ronde, vergeet, uitvoer } = require('./gift-periodiek-kantoor')(ctx, { lijstVan: P, beeld, jaarVan });
 
-  function vastleggen(b, wie) {
-    b = b || {};
-    const p = P().find(x => x.id === String(b.id || ''));
-    if (!p) return { status: 404, error: 'Dit plan bestaat niet.' };
-    if (p.stand === 'gestopt') return { status: 409, error: 'Dit plan is gestopt.' };
-    const kenmerk = schoon(b.kenmerk, 60);
-    if (!kenmerk) return { status: 400, error: 'Wat is het kenmerk van de overeenkomst? Zonder vindbaar stuk is er niets vastgelegd.' };
-    const tot = schoon(b.tot, 10);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(tot)) return { status: 400, error: 'Tot wanneer loopt de overeenkomst?' };
-    p.stand = 'vastgelegd';
-    p.kenmerk = kenmerk;
-    p.tot = tot;
-    p.door = schoon(wie, 60) || 'kantoor';
-    audit(p.door, 'giftplan.vastgelegd', p.id, kenmerk + ' tot ' + tot);
-    save();
-    return { ok: true, plan: beeld(p) };
-  }
-
-  return { voorstel, mijn, stop, termijnAf, lijst, vastleggen, beeld, STANDEN };
+  return { voorstel, mijn, stop, termijnAf, lijst, vastleggen, afwijzen, ronde, vergeet, uitvoer, beeld, STANDEN };
 };
 module.exports.STANDEN = STANDEN;

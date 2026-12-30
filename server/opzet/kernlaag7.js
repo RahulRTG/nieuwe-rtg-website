@@ -164,6 +164,7 @@ Object.assign(kern, require('../kern/rtfos')({ db, save, bewerkCollectie, crypto
   pay: kern.pay, lopendePas: maandgift.lopendePas(kern), volgendePas: maandgift.volgendePas(kern) }));
 kern.pasAfgewikkeld = maandgift.maakPasAfgewikkeld(kern, { accounts, log: console });
 kern.maandgiftVergeet = (codenaam, key) => kern.rtfos.vergeet(key, codenaam);
+if (kern.rtf) kern.rtf.uitvoerVan = (key, codenaam) => kern.rtfos.uitvoer(key, codenaam);
 
 kern.foundationregistratie = require('../kern/foundationregistratie-register')({ db, save, crypto, schoon });
 

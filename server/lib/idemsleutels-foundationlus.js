@@ -15,6 +15,9 @@ const SLEUTELS = {
   'POST /api/rtfos/portaal/vrijwilliger/stop': stand('een gestopt dossier blijft gestopt en meldt niets meer'),
   'POST /api/rtfos/vrijwilliger/besluit': stand('na een besluit geeft een tweede 409'),
   'POST /api/rtfos/vrijwilliger/uren-weiger': stand('een afgehandelde melding bestaat niet meer: 404'),
+  // de meerjarige gift (kern/rtfos/gift-periodiek-kantoor.js)
+  'POST /api/rtfos/gift/plan/vastleggen': stand('hetzelfde kenmerk en dezelfde datum geven dezelfde stand terug en melden niets meer'),
+  'POST /api/rtfos/gift/plan/afwijzen': stand('een geweigerd voorstel geeft dezelfde stand terug en meldt niets meer'),
   // opvang (kern/rtfos/opvang-lus.js)
   'POST /api/rtfos/opvang/intrek': stand('een ingetrokken aanvraag geeft dezelfde stand terug en meldt niets meer'),
   'POST /api/rtfos/opvang/afronden': stand('een afgeronde opvang geeft dezelfde stand terug'),

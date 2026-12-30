@@ -123,6 +123,8 @@ module.exports = (kern) => {
     (req, res) => veilig(res, () => rtfos.gift.plan.lijst()));
   app.post('/api/rtfos/gift/plan/vastleggen', officeAuth,
     (req, res) => veilig(res, () => rtfos.gift.plan.vastleggen(req.body, kern.boardroomWie && kern.boardroomWie(req))));
+  app.post('/api/rtfos/gift/plan/afwijzen', officeAuth,
+    (req, res) => veilig(res, () => rtfos.gift.plan.afwijzen(req.body, kern.boardroomWie && kern.boardroomWie(req))));
   app.post('/api/rtfos/gift/stand/zet', kern.boardroomAuth || officeAuth,
     (req, res) => veilig(res, () => rtfos.gift.standZet(req.body, kern.boardroomWie && kern.boardroomWie(req))));
   require('./incasso')({ app, rtfos, veilig, boardroomAuth: kern.boardroomAuth || officeAuth,

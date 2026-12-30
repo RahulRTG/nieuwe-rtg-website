@@ -40,6 +40,7 @@ const TOETSEN = Object.freeze([
   'test/foundation-lescredential.pg.test.js',
   'test/payout-terugboeking.pg.test.js',
   'test/directpay-workers.pg.test.js',
+  'test/krediet-workers.pg.test.js',
   'test/office-bank-open-workers.pg.test.js',
   'test/onboarding-workers.pg.test.js',
   'test/bureau-case-workers.pg.test.js',

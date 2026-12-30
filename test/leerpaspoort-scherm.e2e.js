@@ -65,7 +65,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { startServer, stop, letOpFouten, laadPlaywright, browserOpties, geenBrowser,
-  wachtTot, wachtOpTekst, wachtOpZichtbaar, wachtOpVloeiend, klikEnWacht } = require('./helper');
+  wachtTot, wachtOpTekst, wachtOpZichtbaar, wachtOpVloeiend, wachtOpNetstilte, klikEnWacht } = require('./helper');
 
 const pw = laadPlaywright();
 const OVERSLAAN = geenBrowser(pw);
@@ -371,3 +371,38 @@ test('8. laat werk boven de les schuift de knop Oefenen niet onder je vinger weg
       assert.deepEqual(fouten, [], 'geen JS-fouten: ' + fouten.join(' | '));
     } finally { await ctx.close(); }
   });
+
+/* EEN TIK GELDT VOOR WAT JE INDRUKTE. Het wereldkader komt pas als zijn scripts
+   binnen zijn en verhuist dan de hele pagina. Hier valt dat precies tussen
+   indrukken en loslaten; wegslepen blijft annuleren. */
+for (const [nr, wat, slepen] of [[9, 'de schil verhuist de pagina onder je vinger en de tik op Oefenen komt toch aan', 0],
+  [10, 'wie zijn vinger van Oefenen wegsleept, annuleert ook als de pagina verhuist', 60]]) {
+  test(nr + '. ' + wat, { skip: OVERSLAAN }, async () => {
+    const { ctx, page, fouten } = await openAls(MILAN);
+    try {
+      let laat; const wacht = new Promise(r => { laat = r; });
+      await page.route('**/shared/interface/world-desktop-surface.js*', async r => { await wacht; await r.continue(); });
+      await page.goto(base + '/apps/foundation/leerpaspoort.html?doel=rekenen.g7.breuken-rekenen', { waitUntil: 'commit' });
+      await wachtOpZichtbaar(page, '#lesOefen');
+      await wachtOpVloeiend(page);
+      await page.locator('#lesOefen').evaluate(b => b.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      let oefen = 0;
+      page.on('request', q => { if (q.url().includes('/leerling/oefen')) oefen++; });
+      const vak = await page.locator('#lesOefen').boundingBox();
+      const x = vak.x + vak.width / 2, y = vak.y + vak.height / 2;
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      laat();
+      await page.waitForSelector('body[data-rtg-desktop-state="ready"]');
+      await wachtOpVloeiend(page);
+      const na = await page.locator('#lesOefen').boundingBox();
+      assert.ok(Math.abs(na.y - vak.y) > vak.height, 'de proef klopt: de knop ligt niet meer onder de vinger');
+      if (slepen) await page.mouse.move(x, y + slepen);
+      await page.mouse.up();
+      if (slepen) await wachtOpNetstilte(page);
+      else await wachtOpZichtbaar(page, '#oefenKaart');
+      assert.equal(oefen, slepen ? 0 : 1, 'de knop krijgt zijn tik ' + (slepen ? 'niet' : 'precies een keer'));
+      assert.deepEqual(fouten, [], 'geen JS-fouten: ' + fouten.join(' | '));
+    } finally { await ctx.close(); }
+  });
+}

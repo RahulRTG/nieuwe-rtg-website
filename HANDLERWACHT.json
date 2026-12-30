@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-30T03:49:19.388Z",
-  "commit": "efa6966404",
+  "op": "2026-12-30T04:07:19.731Z",
+  "commit": "f8548a1d8c",
   "boomVuil": false,
-  "boomAnders": 5,
+  "boomAnders": 8,
   "instrument": "scripts/handlerwacht.js",
   "node": "v26.15.1",
   "invoer": {
@@ -336,6 +336,7 @@
     "server/db/hoogstens.js",
     "server/db/index.js",
     "server/db/keuze.js",
+    "server/db/kv-delen.js",
     "server/db/ledengids-zoek.js",
     "server/db/ledengids.js",
     "server/db/legebak.js",
@@ -357,6 +358,7 @@
     "server/db/samenhang.js",
     "server/db/snapshot.js",
     "server/db/sqlite-barriere.js",
+    "server/db/sqlite-blokken.js",
     "server/db/sqlite-bron.js",
     "server/db/sqlite-checkpoint.js",
     "server/db/sqlite-duurzaam.js",
@@ -4765,6 +4767,7 @@
     "server/papieren/index.js",
     "server/papieren/opslag.js",
     "server/papieren/vragen.js",
+    "server/pg/blokken.js",
     "server/pg/collectietransactie.js",
     "server/pg/collectiewerk.js",
     "server/pg/economische-boeking.js",
@@ -6090,9 +6093,6 @@
     },
     {
      "pad": "server/data"
-    },
-    {
-     "pad": "server/data/outbox"
     },
     {
      "pad": "server/db"

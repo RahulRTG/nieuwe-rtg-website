@@ -89,7 +89,8 @@ test('website-studio: zelfde doek op een kantoorsessie, en de export draagt het 
   const s = await roep('/api/office/atelierweb/haal', { id: lijst.lijst.find(x => x.titel === 'Proefsjabloon').id }, sessies.kantoor.waarde);
   klopt(s.design.blokken);
   const [bestand] = await Promise.all([page.waitForEvent('download'), page.locator('#exportKnop').click()]);
-  const html = fs.readFileSync(await bestand.path(), 'utf8');
+  const pad = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-export-')), 'proefsjabloon.html'); await bestand.saveAs(pad);   // path() kan niet met de gedeelde browser van de CI
+  const html = fs.readFileSync(pad, 'utf8');
   assert.match(html, /Overal dezelfde tekst/); assert.match(html, /style="--acc:#7F1634;/);
 }));
 

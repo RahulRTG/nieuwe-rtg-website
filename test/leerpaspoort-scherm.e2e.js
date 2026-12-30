@@ -320,7 +320,15 @@ test('7. van de schoolbibliotheek naar de les: lezen, bewaren en oefenen',
       await wachtOpZichtbaar(page, '#lesKaart');
       await wachtOpTekst(page, naam, { in: '#lesInhoud' });
       await wachtOpVloeiend(page);
-      await klikEnWacht(page, '#lesOefen', '/leerling/oefen');
+      /* Deze tik ging in de CI drie keer verloren en is lokaal niet na te maken. Zakt
+         hij weer, dan zegt de fout waar de tik landde. */
+      await page.evaluate(() => { window.tikken = []; for (const soort of ['pointerdown', 'pointerup', 'click'])
+        addEventListener(soort, e => window.tikken.push(soort + ' op ' + e.target.tagName + '#' + e.target.id + '.' + e.target.className + ' ' + Math.round(e.clientX) + ',' + Math.round(e.clientY)), true); });
+      try { await klikEnWacht(page, '#lesOefen', '/leerling/oefen'); } catch (e) {
+        const stand = await page.evaluate(() => { const v = document.getElementById('lesOefen'); const r = v && v.getBoundingClientRect();
+          return { tikken: window.tikken, knop: r && [r.left, r.top, r.width, r.height].map(Math.round), melding: (document.getElementById('melding') || {}).textContent }; });
+        throw new Error('DE TIK: ' + JSON.stringify(stand) + '. ' + e.message);
+      }
       await wachtOpZichtbaar(page, '#oefenKaart');
       assert.deepEqual(fouten, [], 'geen JS-fouten: ' + fouten.join(' | '));
     } finally { await ctx.close(); }

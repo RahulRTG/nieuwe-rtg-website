@@ -18609,7 +18609,7 @@
         "declaredMutationSemantics": 433,
         "sourceFileCount": 122,
         "kernelDependencyCount": 219,
-        "screenCount": 22,
+        "screenCount": 23,
         "sourceFiles": [
           "server/routes/atelierweb.js",
           "server/routes/bankhart.js",
@@ -18662,15 +18662,15 @@
           "public/apps/concierge.html",
           "public/apps/foundation/kantoor.html",
           "public/apps/foundation/kwestiekantoor.html",
+          "public/apps/kantoor-geld.html",
           "public/apps/kantoor-stad.html",
           "public/apps/kantoren.html",
           "public/apps/klankwerk-kantoor.html",
           "public/apps/kosten.html",
           "public/apps/magnaat-kantoor.html",
-          "public/apps/merken.html",
-          "public/apps/office.html"
+          "public/apps/merken.html"
         ],
-        "screensOmitted": 10,
+        "screensOmitted": 11,
         "signals": [
           "decision",
           "feedback",

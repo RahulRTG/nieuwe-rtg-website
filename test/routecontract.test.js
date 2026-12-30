@@ -241,8 +241,7 @@ test('referentierouters behouden alle negen HTTP-uitkomsten en opslaggedrag bij 
   assert.equal(nieuw.bron.boeken.boekenVoortgang('A').voortgang.haas.plek, 0.42);
 });
 
-test('optionele gepaarde routermeting rapporteert overhead zonder een nieuwe prestatienorm te verzinnen',
-  { skip: !process.env.RTG_ROUTE_PERF }, async t => {
+test('gepaarde routermeting rapporteert overhead zonder een nieuwe prestatienorm te verzinnen', async t => {
     const oud = referentie(false), nieuw = referentie(true);
     for (const r of [oud, nieuw]) {
       for (let i = 0; i < 20; i++) await r.roep('/api/klok/wekker', { tijd: '07:00' });

@@ -155,7 +155,7 @@ De bestaande NORM-, CURE- en CI-poorten blijven beslissen. Een andere
 gegevensvorm vraagt een eigen onderbouwd contract; voeg geen generieke bypass toe.
 
 Reproduceer de routermeting met
-`RTG_ROUTE_PERF=1 node --test test/routecontract.test.js`. De meting is een
+`node --test test/routecontract.test.js`. De meting is een
 warme, afwisselende vergelijking van 60 batches van 100 aanroepen, met 20
 wekkers en 200 leesposities; percentielen betreffen batchgemiddelden, geen
 request-p99. De vier gemeten lees/vertaalpaden omvatten geen netwerk of browser.

@@ -52,17 +52,20 @@ Gerichte validatie op de werkboom: **93 tests geslaagd, 0 gefaald, 0
 overgeslagen**, Node 26.15.1, tien testbestanden. De twee geïsoleerde sabotages
 (brede kern teruggeven; resultaatkopie weglaten) veroorzaken elk twee verwachte
 assertiefouten. De eerdere introspectiesabotage ving verlies van de auth-naam.
-Ook zeven bestaande Chromium-proeven slagen zonder skips: Boeken lezen en
-heropenen, Design System op 390/820/1440 en RTL, en Klok met wekker/timer/SSE.
+Ook acht bestaande Chromium-proeven slagen zonder skips: Boeken lezen en
+heropenen, Design System op 390/820/1440 en RTL, Klok met wekker/timer/SSE en Vertaler met invoer, reiszinnen en lokaal bewaren.
 De 79 broncontroles van `scripts/check.js` slagen; de melding van verlopen
-APPWERKT-bewijzen blijft staan. Browserbewijs: `browser.log`.
+APPWERKT-bewijzen blijft staan. Browserbewijs: `browser.log` en `vertaler-browser.log`.
 Logs staan lokaal onder `.release/rtg-one/`: `regression-final.log`,
 `reference.log`, `mutation-copy.log`, `mutation-broad.log` en `guard-red.log`.
 Documentenkaart, referentietoetsen en de afgeleide documentafdrukken breiden de
 oorspronkelijke lokale preflightscope uit; de eerste voorcontrole geldt niet
 als toestemming of groen bewijs voor die uitbreiding. De scope wordt opnieuw
-in de bestaande voorcontrole opgenomen. De volledige kandidaatvoorbereiding
-moet na de commit draaien; ontbrekende garanties blijven open. Lokale proeven zijn geen remote CI, onafhankelijke review of
+in de bestaande voorcontrole opgenomen. De eerste kandidaatvoorbereiding op `b5c939fa9` ving een zichzelf overslaande
+prestatieproef. Die proef draait nu standaard; er is geen norm verruimd. De
+voorbereiding is vóór verdere bronwijziging gecontroleerd onderbroken; dit
+onderbroken resultaat telt niet als kwalificatie. De nieuwe kandidaat moet
+de volledige voorbereiding opnieuw doorlopen; ontbrekende garanties blijven open. Lokale proeven zijn geen remote CI, onafhankelijke review of
 releasekwalificatie. Er is geen merge- of productie-uitrol uitgevoerd.
 
 

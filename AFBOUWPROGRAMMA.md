@@ -21,7 +21,7 @@ De actuele app-/scherminventaris blijft de noemer, niet het historische getal 11
 | 5. Nieuwe-app-proef | Bestaande inventaris, eigenaar, impact en kwalificatie | Bestaande tijdelijke Git-fixtures toetsen bewijsbinding. De samengestelde fictieve app met alle acht gevraagde ingangen/effecten ontbreekt nog. | Scherm, widget, API, domein, synthetische gevoelige stroom, taak, Rahul-capability en neptransactie ontdekken en overtredingen afkeuren. Geen productieresten. OPEN. |
 | 6. Reizen over domeinen | Domeineigenaren, Authority, EAP, Experience | Reisaanvraag/EAP/agenda/herstel hebben gerichte ketenproeven; volledige oorspronkelijke domein- en scenariomatrix is niet gekwalificeerd. | Onderbreking, intrekking, dubbelen, gelijktijdigheid en uitval toetsen met echte canonieke handelingen en gecontroleerde externe fixtures. Volledige kandidaatkwalificatie OPEN. |
 | 7. Asymmetrische overerving | `server/opzet/domeingrens.js`, `GRENZEN.json`, bronautorisatie | 244 expliciete contexten, geen globale interface. Zes opslagrechten verwijderd; 44 brede opslag- en 35 accountcontexten blijven. Indirecte ingangen en achtergrondwerk niet platformbreed bewezen. | Negatieve reflectie-/schrijfproeven en 42/42 zaak-/grensproeven plus 51/51 HTTP-proeven op de gezamenlijke bron. Geen automatisch recht door registratie. Verdere afbouw OPEN. |
-| 8. Herkwalificatie | `scripts/lib/stempel.js`, `scripts/lib/bewijsraakvlak.js`, `scripts/lib/experience/evidence.js` | Aantoonbaar gat gerepareerd: GRENZEN is nu gedeelde runtimebron in de bestaande bronclassificatie. Omgevingsconfiguratie en alle overige externe/persistente beleidsbronnen blijven te onderzoeken. | Oude bewaker: 3/4 nieuwe proeven faalden, positieve equivalentiecontrole slaagde. Na reparatie 14/14 kandidaatbindingsproeven groen, nul skips: gewijzigd, toegevoegd, verwijderd en ongecommit beleid worden geweigerd; identieke bron en documentatie blijven geldig. Brede regressiecontrole en onafhankelijke kwalificatie nog OPEN. |
+| 8. Herkwalificatie | `scripts/lib/stempel.js`, `scripts/lib/bewijsraakvlak.js`, `scripts/lib/experience/evidence.js` | Aantoonbaar gat gerepareerd: GRENZEN is nu gedeelde runtimebron in de bestaande bronclassificatie. Omgevingsconfiguratie en alle overige externe/persistente beleidsbronnen blijven te onderzoeken. | Oude bewaker: 3/4 nieuwe proeven faalden, positieve equivalentiecontrole slaagde. Na reparatie 14/14 kandidaatbindingsproeven groen, nul skips: gewijzigd, toegevoegd, verwijderd en ongecommit beleid worden geweigerd; identieke bron en documentatie blijven geldig. Brede regressiecontrole 120/120 groen op 61b5163bb; onafhankelijke kwalificatie nog OPEN. |
 | 9. Vervangbaarheid | Domeincontracten, `server/db/index.js`, `server/kern/ai.js`, EAP-protocol | Bestaande infrastructuur- en providergrenzen blijven eigenaar. Geen nieuwe adapter of live wissel. Compleet compatibiliteits-/migratiebewijs voor alle technische vervangingen ontbreekt. | Gecontroleerde implementatiewissel bewaart semantiek, migratie, foutuitkomsten en herstel. Gevestigde cryptografische interoperabiliteit uitsluitend defensief. OPEN. |
 | 10. Bewakers verbeteren | CURE/NORM/Code Architect; bestaande CI/review en bewaarde referentiegevallen | Concrete blinde vlek in bewijsbinding gevonden en gerepareerd. Geen onafhankelijke menselijke goedkeuring verplicht op main; aanpassing van de controle is dus nog niet onafhankelijk gekwalificeerd. | Positieve en negatieve oude/nieuwe referentiegevallen, brongebonden volledige CI en onafhankelijk oordeel. GitHub-bron: `main-bescherming-mechanismen.json`; reviewervereiste 0, code-owner- en last-push-goedkeuring niet verplicht. OPEN. |
 
@@ -72,6 +72,18 @@ platformkwalificatie. Eerdere mislukte herstelronden blijven bewaard. Preflights
 melden contextonbekenden (exit 2), geen architectuurgoedkeuring. Nieuwe gerichte
 mutatieproeven op deze herstelde bron volgen; de historische rode records blijven
 vooralsnog eerlijk rood.
+
+
+De bredere regressiecontrole van stempels, raakvlakken en Experience-poorten
+slaagt 120/120 op `61b5163bb`, Node 26.15.1, nul skips (`binding-regressie.log`).
+Aanvullende nulproeven vonden incomplete VM-fixtures na de extracties. Vier
+werkfixtures laden nu de echte navigatie-owner; de notitieproef laadt de echte
+bron-/URL-koppeling en de bureauproef leest de geëxtraheerde eigenaar. Alle
+race-, sessie-, opslag- en herstelasserties blijven behouden. De Social-proef
+toetst nu zowel uitsluiting van legacy CSS op DS als de bestaande legacyfallback.
+Camera heeft zijn ontbrekende render-blocking overgangsobserver terug. Deze
+acht gerichte bestanden slagen 129/129 zonder skips (`bronfixtures.log`);
+Camera-browsercontrole moet nog volgen. Geen algemene vrijgaveclaim.
 
 
 Zes zaakrouters (Alpine, Marina, Gebouw, Clubs, Planners en Verzorging) ontvangen

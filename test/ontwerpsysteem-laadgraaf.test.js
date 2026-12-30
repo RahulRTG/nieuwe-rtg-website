@@ -551,7 +551,10 @@ test('echte basis verliest alleen bewezen worker- en documentnavigatiemeldingen'
 test('Social heeft een statisch herleidbare stijlfallback en begrensde interne routes',()=>{
  const intelligence=os.scriptLaadAnalyse(lees('public/shared/social-intelligence.js'),{ds:true});
  assert.deepEqual(intelligence.onzeker,[]);
- assert.ok(intelligence.verwijzingen.some(v=>v.href==='/shared/social-intelligence.css'&&v.soort==='dom'));
+ assert.ok(!intelligence.verwijzingen.some(v=>v.href==='/shared/social-intelligence.css'),'DS sluit de legacy stijlfallback uit');
+ assert.ok(intelligence.uitgesloten.includes('/shared/social-intelligence.css'));
+ const legacy=os.scriptLaadAnalyse(lees('public/shared/social-intelligence.js'),{ds:false});
+ assert.ok(legacy.verwijzingen.some(v=>v.href==='/shared/social-intelligence.css'&&v.soort==='dom'));
  const suite=os.scriptLaadAnalyse(lees('public/shared/social-suite.js'),{ds:true});
  assert.ok(!suite.onzeker.some(s=>s.includes('Berekende src/href')),suite.onzeker.join('\n'));
 });

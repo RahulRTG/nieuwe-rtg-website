@@ -37,10 +37,15 @@ test('notitie gebruikt dezelfde editor met native open/Escape/focus en behoud bi
  const opener=node('bron'),d={activeElement:opener};let calls=0;
  const init=source.slice(0,source.indexOf('  function vul()'));
  const close=source.slice(source.indexOf('  function dicht()'),source.indexOf("  $('#nieuwNotitie')"));
- const c={$:id=>node(id.replace(/^#/,'')),document:d,stand:{eigen:[{id:'a',titel:'Bestaat'}]},saving:false,vul(){calls++;},JSON};vm.createContext(c);vm.runInContext(init+'\n'+close,c);
+ const state=read('public/apps/notities/app/app-01.js'),bron=state.slice(state.indexOf('  function bron('),state.indexOf('  function hervat('));
+ const location={href:'https://rtg.test/apps/notities.html'},contexten=[];
+ const c={$:id=>node(id.replace(/^#/,'')),document:d,stand:{eigen:[{id:'a',titel:'Bestaat'}]},saving:false,vul(){calls++;},JSON,URL,location,
+  history:{replaceState(a,b,pad){location.href=new URL(pad,location.href).href;}},window:{RTGNotitiesContext:{zet:n=>contexten.push(n)}}};
+ vm.createContext(c);vm.runInContext(bron+'\n'+init+'\n'+close,c);
  vm.runInContext("nieuw('notitie')",c);assert.equal(node('ntScrim').open,true);assert.equal(focused,node('ntTitel'));vm.runInContext("open.titel='Eigen concept';nieuw('lijst')",c);assert.equal(c.open.titel,'Eigen concept');assert.equal(calls,1);
  let prevented=false;events['ntScrim:cancel']({preventDefault(){prevented=true;}});assert.ok(prevented);assert.equal(node('ntScrim').open,false);assert.equal(focused,opener);
  vm.runInContext("toon('a')",c);opener.isConnected=false;focused=null;vm.runInContext('dicht()',c);assert.equal(focused,null);
+ assert.equal(new URL(location.href).searchParams.get('notitie'),'a');assert.equal(contexten.at(-1),null);
  assert.match(source,/class="t ds-invoer/);assert.match(read('public/apps/notities.html'),/<dialog[^>]+id="ntScrim"/);
 });
 test('echte meld-owner publiceert binnen native editor en behoudt globale terugval',()=>{

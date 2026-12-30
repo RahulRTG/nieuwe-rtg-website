@@ -718,15 +718,61 @@ test('leerinterfaces begrenzen handelingen en volgen pas later beschikbare bibli
   assert.equal(toegang.leerLesmaker.appbieb.bron, undefined);
 });
 
+test('Atelier-Salonbeeld blijft begrensd, los van opslag en volgt actuele toestemming', () => {
+  const post = { photo: '/media/eigen.jpg', author: 'Gouden Panter', featured: true,
+    promoMag: true, tekst: 'privaat', key: 'geheime-sleutel' };
+  const db = { data: { posts: [post,
+    { photo: '/media/geweigerd.jpg', featured: true, promoMag: false },
+    { photo: '/media/niet-uitgelicht.jpg', promoMag: true },
+    { photo: 'https://extern.invalid/foto.jpg', featured: true, promoMag: true }] } };
+  const bron = require('../server/kern/atelierweb')({ db, save() { throw Error('alleen lezen'); }, crypto: require('node:crypto') });
+  const fotos = bron.salonFotos();
+  assert.deepEqual(fotos.find(f => f.src === post.photo), { src: post.photo, naam: post.author });
+  assert.ok(fotos.every(f => Object.keys(f).sort().join(',') === 'naam,src'));
+  assert.equal(fotos.some(f => /geweigerd|niet-uitgelicht|extern/.test(f.src)), false);
+  fotos[0].naam = 'overschrijven';
+  assert.equal(post.author, 'Gouden Panter', 'projectie bevat geen bronrijen');
+  post.promoMag = false;
+  assert.equal(bron.salonFotos().some(f => f.src === post.photo), false, 'intrekking werkt direct');
+  db.data = { posts: Array.from({ length: 130 }, (_, i) => ({ photo: '/media/partner-' + i + '.jpg', partner: true, author: 'Zaak' })) };
+  assert.equal(bron.salonFotos().length, 60, 'vaste begrenzing van de bestaande eigenaar');
+  db.data = {};
+  assert.ok(bron.salonFotos().every(f => f.src.startsWith('/campagne/')), 'vervangen of ontbrekende bron lekt geen oude posts');
+});
+
+test('Atelierrouter ontvangt Salonbeeld zonder algemene opslagbevoegdheid', () => {
+  const routes = [], db = { data: {} };
+  const atelierweb = require('../server/kern/atelierweb')({ db, save() {}, crypto: require('node:crypto') });
+  const kern = { db, save() {}, app: { post: (pad, ...handlers) => routes.push({ pad, handlers }) },
+    officeAuth() {}, webAtelier: { atelierweb } };
+  const context = require('../server/opzet/domeingrens').maakVoor(kern)('atelierweb');
+  for (const naam of ['db', 'save']) {
+    assert.equal(naam in context, false);
+    assert.equal(Reflect.ownKeys(context).includes(naam), false);
+    assert.throws(() => context[naam], /domeingrens/);
+    assert.throws(() => { context[naam] = {}; }, /domeingrens/);
+  }
+  require('../server/routes/atelierweb')(context);
+  assert.ok(routes.every(r => r.handlers[0] === kern.officeAuth));
+  const route = routes.find(r => r.pad === '/api/office/atelierweb/salon');
+  let antwoord;
+  route.handlers[1]({ body: { max: 10000, promoMag: true } }, { json: x => { antwoord = x; } });
+  assert.deepEqual(antwoord, { fotos: atelierweb.salonFotos() });
+  assert.deepEqual(db.data, {}, 'alleen lezen');
+});
+
 test('webinterfaces scheiden etalagebeheer, publicatie en bezoek', () => {
   const maak = require('../server/opzet/webtoegang');
-  const plan = {"webAtelier": {"atelierweb": ["bewaar", "fotoBewaar", "fotoWeg", "fotos", "haal", "lijst", "verwijder", "zetEtalage"]}, "webBezoeker": {"webmaker": ["adresVanZaak", "eigenaarVanAdres", "gids", "idVanAdres", "open", "telFormulier", "zaakVanAdres", "zoek"], "webplatform": ["losSite", "zaakInfo", "zoekZaken"]}, "webOntwerper": {"webmaker": ["bewaar", "fotoBewaar", "fotoHerhaling", "fotoWeg", "fotos", "haal", "herstel", "mijn", "offline", "plan", "publiceer", "slug", "spoorVan", "versies", "verwijder", "wacht", "zetLive"], "webplatform": ["genereerPersoon"], "webmakerAi": ["schrijf"], "atelierweb": ["etalage", "etalageHaal"]}, "webBeheer": {"webmaker": ["cijfers", "domein", "webOverzicht"]}, "webZaak": {"webmaker": ["bewaar", "haal", "herstel", "mijn", "offline", "plan", "publiceer", "slug", "spoorVan", "versies", "wacht", "zetLive"], "webplatform": ["genereer"], "webmakerAi": ["schrijf"]}};
+  const plan = {"webAtelier": {"atelierweb": ["bewaar", "fotoBewaar", "fotoWeg", "fotos", "haal", "lijst", "salonFotos", "verwijder", "zetEtalage"]}, "webBezoeker": {"webmaker": ["adresVanZaak", "eigenaarVanAdres", "gids", "idVanAdres", "open", "telFormulier", "zaakVanAdres", "zoek"], "webplatform": ["losSite", "zaakInfo", "zoekZaken"]}, "webOntwerper": {"webmaker": ["bewaar", "fotoBewaar", "fotoHerhaling", "fotoWeg", "fotos", "haal", "herstel", "mijn", "offline", "plan", "publiceer", "slug", "spoorVan", "versies", "verwijder", "wacht", "zetLive"], "webplatform": ["genereerPersoon"], "webmakerAi": ["schrijf"], "atelierweb": ["etalage", "etalageHaal"]}, "webBeheer": {"webmaker": ["cijfers", "domein", "webOverzicht"]}, "webZaak": {"webmaker": ["bewaar", "haal", "herstel", "mijn", "offline", "plan", "publiceer", "slug", "spoorVan", "versies", "wacht", "zetLive"], "webplatform": ["genereer"], "webmakerAi": ["schrijf"]}};
   const bronnen = {};
   for (const diensten of Object.values(plan)) for (const [naam, methoden] of Object.entries(diensten)) {
     bronnen[naam] ||= {};
     for (const methode of methoden) bronnen[naam][methode] = function (...args) { return { bron: this, args }; };
   }
   const toegang = maak(bronnen);
+  for (const [venster, diensten] of Object.entries(plan)) for (const [naam, methoden] of Object.entries(diensten))
+    assert.deepEqual(Object.keys(toegang[venster][naam]).sort(), [...methoden].sort());
+  assert.equal(toegang.webOntwerper.atelierweb.salonFotos, undefined);
   assert.equal(toegang.webOntwerper.atelierweb.zetEtalage, undefined);
   assert.equal(toegang.webBeheer.webmaker.publiceer, undefined);
   assert.equal(toegang.webBezoeker.webmaker.bewaar, undefined);

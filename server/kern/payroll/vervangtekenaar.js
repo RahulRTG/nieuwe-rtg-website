@@ -100,7 +100,8 @@ function maakVervangtekenaar({ opslag, save, bewerkCollectie, crypto, run, accou
 
   /* De run achter een code, of een weigering die niet verklapt of de code ooit bestond. */
   function loonrunMetCode(code, lid, bron) {
-    const rijen = (bron || opslag.bak('payrollRunsV2')).filter(r => r.vervanger && r.vervanger.toegang);
+    // op een verse database bestaat de lijst nog niet: dan past geen enkele code
+    const lijst = bron || opslag.bak('payrollRunsV2'), rijen = (Array.isArray(lijst) ? lijst : []).filter(r => r.vervanger && r.vervanger.toegang);
     const r = codes.vind(rijen, code, x => x.vervanger.toegang.code_hash);
     if (!r || codes.reden(r.vervanger.toegang, { doel: DOEL, scope: SCOPE }) || !wachtOpZaak(r))
       return fout(404, 'Deze code werkt niet (meer). Vraag de zaak om een nieuwe.');

@@ -5,7 +5,7 @@
 module.exports = (ctx) => {
   const { redenVan, doel } = ctx;
   const DOEL = doel;
-  const DICHT = Object.freeze(['geweigerd', 'geannuleerd', 'no-show', 'afgerond']);
+  const DICHT = Object.freeze(['geweigerd', 'geannuleerd', 'verlopen', 'no-show', 'afgerond']);
   // een reservering die niet meer doorgaat maakt de pass nutteloos
   function oordeel(rij, reserveringVan, { puls } = {}) {
     if (!rij) return { status: 401, error: 'Deze Arrival Pass is niet geldig.' };

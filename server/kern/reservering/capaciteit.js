@@ -1,16 +1,53 @@
-/* Dezelfde capaciteit bij tonen en uitvoeren; de reserveringsbron blijft leidend. */
+/* Dezelfde capaciteit bij tonen en uitvoeren; de reserveringsbron blijft leidend.
+
+   EEN TAFEL IS TWEE UUR BEZET. Hier telde alleen exact dezelfde tijd mee: wie om
+   19:00 volzat, was om 19:30 weer leeg. Nu telt elke reservering vanaf haar tijd
+   twee uur mee, en is een moment vol als het DRUKSTE punt van uw eigen twee uur
+   vol is. Twee gezelschappen die elkaar niet raken (18:00 en 20:30) tellen dus
+   niet bij elkaar op.
+
+   WAT GEEN PLEK HOUDT: een nee, een annulering, een no-show, wie al weg is, een
+   verlopen tegenvoorstel en een aanvraag waar de zaak te lang niet op antwoordde.
+   Die laatste twee worden berekend, zonder opruimtaak. */
 'use strict';
-function plaatsen(zaak) { return (zaak.tables || []).reduce((n,t)=>n+(Number(t.seats)||0),0); }
-/* Een tegenvoorstel houdt zijn plek vast zolang het geldt, en daarna niet meer:
-   berekend, zonder opruimtaak (kern/ervaring/tafeluitzondering.js). */
+const klok = require('../../lib/klok');
+const tijdzone = require('../tijdzone');
+
+const TAFELDUUR_MIN = 120;
+const UUR = 3600000;
+const ANTWOORD_MS = 48 * UUR;   // zo lang heeft de zaak om op een aanvraag te antwoorden
+const VOORAF_MS = UUR;          // en nooit later dan een uur voor de tafel zelf
+const MINSTENS_MS = UUR / 2;    // een aanvraag voor straks houdt een half uur om gezien te worden
+const VRIJ = ['geannuleerd', 'geweigerd', 'verlopen', 'no-show', 'afgerond'];
+
+const minuten = t => { const [u, m] = String(t || '').split(':').map(Number); return u * 60 + m; };
+function plaatsen(zaak) { return (zaak.tables || []).reduce((n, t) => n + (Number(t.seats) || 0), 0); }
+
 function tegenvoorstelVerlopen(r) {
-  return r.status==='tegenvoorstel'&&!(Date.parse(r.tegenvoorstel&&r.tegenvoorstel.geldigTot)>Date.now());
+  return r.status === 'tegenvoorstel' && !(Date.parse(r.tegenvoorstel && r.tegenvoorstel.geldigTot) > klok.nu());
 }
+/* Tot wanneer kan de zaak nog antwoorden? In de tijdzone van de zaak; zonder zaak
+   die van het huis. Leeg als de reservering geen leesbaar moment heeft. */
+function antwoordTot(r, zaak) {
+  const op = Date.parse(r.at), m = minuten(r.tijd);
+  if (!Number.isFinite(op) || !/^\d{4}-\d{2}-\d{2}$/.test(String(r.datum)) || !Number.isFinite(m)) return null;
+  const start = +tijdzone.moment(r.datum, m, zaak ? tijdzone.zaakZoneOfHuis(zaak) : undefined);
+  return new Date(Math.min(op + ANTWOORD_MS, start, Math.max(start - VOORAF_MS, op + MINSTENS_MS))).toISOString();
+}
+function aanvraagVerlopen(r) {
+  if (r.status !== 'aangevraagd') return false;
+  const tot = Date.parse(r.antwoordTot || antwoordTot(r));
+  return Number.isFinite(tot) && tot <= klok.nu();
+}
+
 function bezet(reserveringen, code, datum, tijd) {
-  return (reserveringen || []).filter(r=>r.supplierCode===code&&r.datum===datum&&r.tijd===tijd&&
-    !['geannuleerd','geweigerd'].includes(r.status)&&!tegenvoorstelVerlopen(r)).reduce((n,r)=>n+(Number(r.personen)||0),0);
+  const van = minuten(tijd), raakt = (reserveringen || []).filter(r => r.supplierCode === code && r.datum === datum &&
+    Math.abs(minuten(r.tijd) - van) < TAFELDUUR_MIN && !VRIJ.includes(r.status) && !tegenvoorstelVerlopen(r) && !aanvraagVerlopen(r))
+    .map(r => ({ van: minuten(r.tijd), personen: Number(r.personen) || 0 }));
+  const om = m => raakt.filter(r => r.van <= m && m < r.van + TAFELDUUR_MIN).reduce((n, r) => n + r.personen, 0);
+  return Math.max(om(van), ...raakt.filter(r => r.van > van).map(r => om(r.van)));
 }
 function past(zaak, reserveringen, datum, tijd, personen) {
-  return bezet(reserveringen,zaak.code,datum,tijd)+personen<=plaatsen(zaak);
+  return bezet(reserveringen, zaak.code, datum, tijd) + personen <= plaatsen(zaak);
 }
-module.exports={plaatsen,bezet,past,tegenvoorstelVerlopen};
+module.exports = { plaatsen, bezet, past, tegenvoorstelVerlopen, aanvraagVerlopen, antwoordTot, TAFELDUUR_MIN };

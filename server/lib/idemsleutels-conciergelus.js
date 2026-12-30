@@ -46,6 +46,7 @@ const SLEUTELS = {
   'POST /api/office/bureau/lus/kapot': ZELFDE,
   'POST /api/supplier/reservering/tegenvoorstel': ZELFDE,
   'POST /api/supplier/reservering/doorzetten': ZELFDE,
+  'POST /api/supplier/reservering/annuleer': ZELFDE,
   'POST /api/reservering/tegenvoorstel': ZELFDE
 };
 module.exports = { SLEUTELS };

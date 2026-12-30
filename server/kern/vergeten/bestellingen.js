@@ -75,6 +75,7 @@ module.exports = (kern) => {
         // op twee namen staat er geen notitie van dit lid maar die van de date
         const zorg = !!r.zorg, stond = kaal(r, samen ? [] : ['notitie']);
         // waarom een medewerker zijn aanvraag doorzette (kern/ervaring/tafeluitzondering.js)
+        if (r.annuleerReden) r.annuleerReden = OP_VERZOEK; // waarom de zaak afzegde (kern/ervaring/tafel-einde.js)
         if (r.doorgezet) r.doorgezet = { ...r.doorgezet, reden: OP_VERZOEK };
         // bij een aankomst schrijft de motor de zone in de notitie; de wensen zelf meldt horeca hieronder
         meld(r, r.arrivalId ? zorg : stond, 'de tafel van ' + r.datum + ' om ' + r.tijd);

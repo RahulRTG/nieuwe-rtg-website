@@ -7391,7 +7391,7 @@
 
   const RES_PILL = { aangevraagd:'nieuw', bevestigd:'bereiding', aangekomen:'klaar' };
   function resStatusTekst(st){
-    return st==='aangevraagd'?T('res.st.nieuw','nieuw'):st==='bevestigd'?T('res.bevestigd','bevestigd'):st==='aangekomen'?T('res.st.er','aan tafel'):st==='no-show'?'no-show':st==='afgerond'?T('res.st.weg','vertrokken'):st;
+    return st==='aangevraagd'?T('res.st.nieuw','nieuw'):st==='bevestigd'?T('res.bevestigd','bevestigd'):st==='aangekomen'?T('res.st.er','aan tafel'):st==='no-show'?'no-show':st==='afgerond'?T('res.st.weg','vertrokken'):st==='tegenvoorstel'?T('res.st.voorstel','wacht op de gast'):st;
   }
   function resRij(r, vandaag){
     const knoppen = [];
@@ -7400,10 +7400,11 @@
       knoppen.push('<button class="obtn js-restafel">'+(r.tafel?esc(r.tafel):T('res.tafel','Tafel'))+'</button>');
       if (vandaag) knoppen.push('<button class="obtn primary js-reser">'+T('res.er','Gast is er')+'</button>','<button class="obtn warn js-resno">'+T('res.noshow','No-show')+'</button>');
     }
+    knoppen.push(...resUitzonderKnoppen(r, vandaag)); // andere tijd, doorzetten, annuleren: leverancier-84a0c.js
     if (r.status === 'aangekomen') knoppen.push('<button class="obtn js-resweg">'+T('res.weg','Vertrokken')+'</button>');
     return '<div class="s-18ylv35" data-res="'+r.id+'">'+
       '<span><b>'+r.tijd+'</b> · <b class="cn">'+esc(r.customerCodename)+'</b> · '+r.personen+'p'+
-        (r.tafel?' ·  '+esc(r.tafel):'')+(r.notitie?' ·  '+esc(r.notitie):'')+(vandaag?'':' · '+r.datum)+
+        (r.tafel?' ·  '+esc(r.tafel):'')+(r.notitie?' ·  '+esc(r.notitie):'')+(vandaag?'':' · '+r.datum)+resUitzonderTekst(r)+
         (r.zorg?'<span class="s-12agxa1">'+esc(zorgTekst(r.zorg))+'</span>':'')+'</span>'+
       (knoppen.length ? '<span class="s-mif44q">'+knoppen.join('')+'</span>'
         : '<span class="pill '+(RES_PILL[r.status]||'klaar')+' s-11qsifn">'+resStatusTekst(r.status)+'</span>')+'</div>';
@@ -7411,7 +7412,7 @@
   async function renderReserveringen(){
     const wrap = $('#resWrap');
     if (!wrap) return;
-    const later = (state.reserveringen || []).filter(r => r.datum > new Date().toISOString().slice(0,10) && ['aangevraagd','bevestigd'].includes(r.status));
+    const later = (state.reserveringen || []).filter(r => r.datum > new Date().toISOString().slice(0,10) && ['aangevraagd','tegenvoorstel','bevestigd'].includes(r.status));
     let plan = null;
     try { plan = await API.call('/supplier/tafelplan', {}); } catch(e){ plan = { reserveringen: [], tafels: [], verwachtePersonen: 0, openAanvragen: 0, zonderTafel: 0 }; }
     if (!plan.reserveringen.length && !later.length && !plan.tafels.length){ wrap.innerHTML = ''; return; }
@@ -7488,6 +7489,7 @@
         const keuze = window.prompt(T('res.tafelp','Welke tafel?')+' ('+namen.join(', ')+')');
         if (keuze) doe('/supplier/reservering/tafel', { id, tafel: keuze.trim() }, ''+T('res.tafeltoast','Tafel toegewezen; de gast krijgt bericht.'));
       });
+      bindResUitzonder(el, id, doe);
       const er = el.querySelector('.js-reser'); if (er) er.addEventListener('click', () => doe('/supplier/reservering/komst', { id, actie:'aangekomen' }, T('res.ertoast','Welkom; de tafel staat op bezet.')));
       const no = el.querySelector('.js-resno'); if (no) no.addEventListener('click', () => doe('/supplier/reservering/komst', { id, actie:'no-show' }, T('res.noshowtoast','Gemeld als no-show; de tafel is weer vrij.')));
       const weg = el.querySelector('.js-resweg'); if (weg) weg.addEventListener('click', () => doe('/supplier/reservering/komst', { id, actie:'vertrokken' }, T('res.wegtoast','Afgerond; de tafel is weer vrij.')));
@@ -10439,6 +10441,43 @@
       try { await API.call(pad, body); toast(T('bz.misok','Bijgewerkt; de gast heeft bericht als dat nodig is.')); } catch(e){ toast(e.message); }
       await refresh(); openTab('bezorg');
     }));
+  }
+
+  /* TUSSEN JA EN NEE BIJ EEN TAFEL: een andere tijd voorstellen, doorzetten naar
+     een manager, en een bevestigde tafel toch afzeggen. De rij zelf staat in
+     ./leverancier-59.js, de regels op de server (kern/ervaring/tafel-einde.js). */
+  function resUitzonderTekst(r){
+    if (r.status === 'tegenvoorstel') return ' · '+esc(T('res.voorstel','voorgesteld in plaats van')+' '+r.gevraagdeTijd+', '+T('res.tot','geldig tot')+' '+new Date(r.tegenvoorstel.geldigTot).toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'}));
+    if (r.status === 'aangevraagd' && r.doorgezet) return ' · '+esc(T('res.doorgezet','manager beslist:')+' '+r.doorgezet.reden);
+    return '';
+  }
+  function resUitzonderKnoppen(r, vandaag){
+    const uit = [];
+    if (r.status === 'aangevraagd'){
+      uit.push('<button class="obtn js-restijd">'+T('res.anderetijd','Andere tijd')+'</button>');
+      if (!r.doorgezet && !actor().manager) uit.push('<button class="obtn js-resdoor">'+T('res.doorzetten','Vraag manager')+'</button>');
+    }
+    if (r.status === 'bevestigd') uit.push('<button class="obtn warn js-resaf">'+T('res.annuleer','Annuleren')+'</button>');
+    if (r.status === 'no-show' && vandaag) uit.push('<button class="obtn js-restoch">'+T('res.toch','Toch gekomen')+'</button>');
+    return uit;
+  }
+  function bindResUitzonder(el, id, doe){
+    const op = (klasse, fn) => { const b = el.querySelector(klasse); if (b) b.addEventListener('click', fn); };
+    op('.js-restijd', () => {
+      const tijd = (window.prompt(T('res.tijdp','Welke tijd kunt u wel bieden? (bijv. 21:15)')) || '').trim();
+      if (!tijd) return;
+      const geldigMin = Number(window.prompt(T('res.minp','Hoeveel minuten houdt u die tafel vast?'), '60')) || 60;
+      doe('/supplier/reservering/tegenvoorstel', { id, tijd, geldigMin }, T('res.tijdok','Voorstel verstuurd; de gast zegt ja of nee.'));
+    });
+    op('.js-resdoor', () => {
+      const reden = (window.prompt(T('res.doorp','Waarom moet een manager beslissen?')) || '').trim();
+      if (reden) doe('/supplier/reservering/doorzetten', { id, reden }, T('res.doorok','De manager heeft bericht.'));
+    });
+    op('.js-resaf', () => {
+      const reden = (window.prompt(T('res.afp','Waarom gaat deze tafel niet door? De gast leest dit.')) || '').trim();
+      if (reden) doe('/supplier/reservering/annuleer', { id, reden }, T('res.afok','Tafel geannuleerd; de gast heeft bericht.'));
+    });
+    op('.js-restoch', () => doe('/supplier/reservering/komst', { id, actie:'aangekomen' }, T('res.ertoast','Welkom; de tafel staat op bezet.')));
   }
 
   /* ---------- ledenprijsgarantie: een lid zag uw prijs elders lager ----------

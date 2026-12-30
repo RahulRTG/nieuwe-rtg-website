@@ -14,7 +14,9 @@ const VELDEN = Object.freeze([
   'id', 'supplierCode', 'customerCodename', 'datum', 'tijd', 'personen', 'notitie', 'zorg',
   'status', 'tafel', 'walkIn', 'at', 'beslotenAt',
   // het gesprek over een andere tijd, en de aanvraag die op een manager wacht
-  'gevraagdeTijd', 'tegenvoorstel', 'doorgezet',
+  'gevraagdeTijd', 'tegenvoorstel', 'doorgezet', 'antwoordTot',
+  // de zaak annuleerde zelf, met deze reden
+  'geannuleerdDoor', 'annuleerReden',
   // de spelregels uit ./beleid.js
   'perDirect', 'lastMinute', 'bedenktijdTot', 'definitief', 'aanbetalingCenten', 'aanbetaald', 'annuleerBoeteCenten'
 ]);

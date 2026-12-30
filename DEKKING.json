@@ -1,15 +1,15 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2026-12-30T05:41:54.245Z",
-    "commit": "27646aec87bd8e00dc15530c2b0fa9cd6c3fdcd9",
+    "op": "2026-12-30T07:41:21.890Z",
+    "commit": "8dedea2f8bc5522809b9da3f7b3657b2780dde05",
     "broncommit": null,
-    "routesToen": 5877
+    "routesToen": 5878
   },
   "herkomst": {
     "soort": "geimporteerde-waarnemingsunie",
     "broncommitStatus": "onbekend",
-    "aantalBestanden": 13,
+    "aantalBestanden": 14,
     "bestanden": [
       {
         "pad": "route0",
@@ -75,6 +75,11 @@
         "pad": "route12",
         "bytes": 43676,
         "sha256": "bfec5b4a51037284a63fe5081e921b3d0f6a104add0ef8705a202c7c402908ee"
+      },
+      {
+        "pad": "route13",
+        "bytes": 31725,
+        "sha256": "2b1e12170f05d87769d6571071a5c640bec759ab88658b705392f6b87bc75f05"
       }
     ],
     "suiteStatus": null
@@ -331,6 +336,7 @@
     "POST /api/bedrijf/kennis/zoek",
     "POST /api/bedrijf/keur",
     "POST /api/bedrijf/keuring",
+    "POST /api/bedrijf/keuzes",
     "POST /api/bedrijf/klant",
     "POST /api/bedrijf/klant/contacten/beeld",
     "POST /api/bedrijf/klant/contacten/zet",

@@ -15,11 +15,11 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | toetsbestanden | 4165 |
 | losse beweringen (`test(...)`) | 28439 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 949 |
-| **gezakt** op een mutatie (bewezen gevoelig) | 3795 |
+| **gezakt** op een mutatie (bewezen gevoelig) | 3802 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 231 |
 | alleen in de kop *genoemd*, nog niet gemeten | 5 |
-| niets van beide | 134 |
+| niets van beide | 127 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -2240,7 +2240,7 @@ toets omvalt.
 | `postgres-requestcommit.test.js` | 25 | gezakt op `false->true#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `postgres-tlsbeleid.test.js` | 5 | gezakt op `===->!==#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `postgres-transport.test.js` | 8 | gezakt op `!==->===#0` | PostgreSQL-transport: de productiepoort en de echte pgwire-handshake moeten dezelfde grens trekken. Extern betekent verify-full + expliciete CA; plaintext bestaat alleen op loopback en de vaste Compose-servicenamen. |
-| `postlezer.test.js` | 5 | -- | De link-grendel van RTMail (public/shared/postlezer.js), één keer voor lid en zaak: een adres uit een niet-geverifieerd bericht is nooit te openen, en geen van beide schermen heeft nog een eigen kopie. Draai los:... |
+| `postlezer.test.js` | 5 | gezakt op `browser-export-weg#0` | De link-grendel van RTMail (public/shared/postlezer.js), één keer voor lid en zaak: een adres uit een niet-geverifieerd bericht is nooit te openen, en geen van beide schermen heeft nog een eigen kopie. Draai los:... |
 | `pqc-meting.test.js` | 1 | gezakt op `voorwaarde-omkeren#0` | DE METING VAN WAT POST-KWANTUM KOST (scripts/pqc-meting.js). Een meting die stil twee keer dezelfde kant meet, geeft een net getal en de verkeerde conclusie. |
 | `pr-voorbereiding-hostslot.test.js` | 15 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `pr-voorbereiding.test.js` | 26 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
@@ -2655,7 +2655,7 @@ toets omvalt.
 | `scherfmeter.test.js` | 5 | gezakt op `===->!==#0` | DE SCHERFMETER: vier getallen die elk iets ANDERS moeten zeggen. scripts/scherfmeter.js bestaat omdat twee oorzaken steeds door elkaar liepen: een verdeler die onrustig is, en een prijs voor ongemeten bestanden die... |
 | `schermbronnen.test.js` | 2 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `schermeigenaar.test.js` | 11 | gezakt op `>=->>#0` | EEN EIGENAAR PER FUNCTIE -- SCHERMEIGENAAR.json tegen een verse meting. De consolidatieronde van 23 september 2026 begon met een vraag die een bestandsvergelijking niet kon beantwoorden: doen twee schermen hetzelfde... |
-| `schermkopie.test.js` | 3 | -- | Gekopieerde schermcode komt niet terug (scripts/lib/schermkopie.js), en een knop in gedeelde schermcode blijft in het actieregister staan. |
+| `schermkopie.test.js` | 3 | gezakt op `optie-uit#0` | Gekopieerde schermcode komt niet terug (scripts/lib/schermkopie.js), en een knop in gedeelde schermcode blijft in het actieregister staan. |
 | `schermleugen.test.js` | 17 | gezakt op `&&->||#0` | DE DETECTOREN ACHTER DE LIEGENDE-BACKEND-SCHERMTOETS (scripts/lib/schermleugen.js). WAAROM DIT BESTAND BESTAAT, en het is geen formaliteit. |
 | `schermmutatie.test.js` | 8 | gezakt op `+->-#0` | DE SCHERMMUTATIEMOTOR ZELF -- want een meter die je niet kunt narekenen is een belofte. WAAROM DIT BESTAAT. |
 | `schermronde.test.js` | 5 | gezakt op `===->!==#0` | EEN MISLUKTE RONDE MAG ZICH NIET VOORDOEN ALS EEN GEMETEN RONDE. HET GEVAL, EN HET IS ECHT GEBEURD (18 augustus 2026). |
@@ -3591,7 +3591,7 @@ toets omvalt.
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
 | `a11y-hermeet.e2e.js` | 1 | geen bronmutatie mogelijk | DE TWEEDE METING VAN DE A11Y-POORT (scripts/a11y-hermeet.js). Een poort die af en toe zomaar rood wordt, leert mensen om hem te negeren -- en dan is hij erger dan geen poort. |
-| `aandacht-ds.e2e.js` | 3 | -- | Aandacht: de DS-presentatie uit #821 met de bestaande widget-broncontroller. |
+| `aandacht-ds.e2e.js` | 3 | gezakt op `liegpoort /api/` | Aandacht: de DS-presentatie uit #821 met de bestaande widget-broncontroller. |
 | `aanwezigheid-routes.e2e.js` | 1 | gezakt op `liegpoort /api/` | DE ZES ROUTES VAN DE PUBLIEKE LAAG, tegen een echte server. test/aanwezigheid.test.js beproeft de MODULES; deze toets beproeft de weg ernaartoe. |
 | `access-language.e2e.js` | 1 | gezakt op `liegpoort /api/` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `adaptief.e2e.js` | 3 | gezakt op `liegpoort /api/` | DE ADAPTIEVE LAAG IN EEN ECHTE BROWSER. De regels staan in ADAPTIEF.md, de statische kant in test/adaptief.test.js. |
@@ -3633,12 +3633,12 @@ toets omvalt.
 | `bewijsmapscherm.e2e.js` | 1 | gezakt op `liegpoort /api/` | SCHERMTOETS VOOR /apps/bewijsmap.html -- wat een lid met RTG kan aantonen. WAAROM DIT EEN BROWSER NODIG HEEFT. |
 | `bijstandscherm.e2e.js` | 1 | gezakt op `liegpoort /api/` | SCHERMTOETS VOOR RTG BIJSTAND, DE KLANTKANT -- de kaart in het Werk OS waarmee een organisatie ons binnenlaat en er weer uitzet. WAAROM DIT EEN SCHERMTOETS NODIG HEEFT. |
 | `blokkade-terug.e2e.js` | 1 | gezakt op `liegpoort /api/` | BLOKKEREN IS TERUG TE DRAAIEN, in de ledenapp en bij RTG Vrienden. De routes (/api/member/unblock, /api/rtf/social/unblock) bestonden, maar geen scherm noemde ze: wie zich vergiste, was iemand kwijt. |
-| `blokkeerdialoog.e2e.js` | 1 | -- | Blokkeren en melden werkt in Vonk en Rendez-vous via één dialoog (public/shared/blokkeerdialoog.js), hier op de echte opmaak van beide schermen. |
+| `blokkeerdialoog.e2e.js` | 1 | gezakt op `browser-export-weg#0` | Blokkeren en melden werkt in Vonk en Rendez-vous via één dialoog (public/shared/blokkeerdialoog.js), hier op de echte opmaak van beide schermen. |
 | `boardroombesluiten.e2e.js` | 1 | gezakt op `liegpoort /api/` | Schermtoets op de tab Besluiten in de boardroom (public/apps/boardroom-besluiten.js): het beslisgeheugen (C13) en de cadeaubon (C14), alleen met knoppen op het scherm. Vijf beweringen, en alle vijf kunnen ze zakken: 1. |
 | `boeken-ds.e2e.js` | 3 | gezakt op `voorwaarde-omkeren#0` | RTG Boeken op het RTG Design System: het bewijs van stroom G uit TRAVELOS-MIGRATIE.md par. 3, in een echte browser tegen een echte server. |
 | `boeken.e2e.js` | 1 | gezakt op `liegpoort /api/` | Scherm-test voor RTG Boeken: de plank (huisbibliotheek + een .txt uit de kluis), lezen in de eigen lezer, en de leesplek die na scrollen bewaard is en bij heropenen terugkomt. Draait alleen waar een browser is. |
 | `borden-ds.e2e.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `bouwdoek.e2e.js` | 3 | -- | Eén bouwdoek voor drie schermen (public/shared/bouwdoek*.js): de website-maker van een lid, de website-studio van het kantoor en de homepage van de redactie. De drie kopieën die er stonden liepen stil uiteen; hier... |
+| `bouwdoek.e2e.js` | 3 | gezakt op `liegpoort /api/` | Eén bouwdoek voor drie schermen (public/shared/bouwdoek*.js): de website-maker van een lid, de website-studio van het kantoor en de homepage van de redactie. De drie kopieën die er stonden liepen stil uiteen; hier... |
 | `browser-ai-vrij-spraak.e2e.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `browser-ds.e2e.js` | 2 | -- | Browserchrome op echte lokale routes, gepubliceerde zaaksite en ledenlogin. De blokinhoud en formulierstand krijgen hun gerichte proef in webblok-ds. |
 | `browserpoort.e2e.js` | 1 | gezakt op `return-weg#14` | DE BROWSERPOORT -- de enige schermtoets die ZICHZELF niet mag overslaan. Elke andere e2e in deze map begint met dezelfde regel: { skip: geenBrowser(pw) } Dat is met opzet: wie de suite draait zonder Playwright hoort... |
@@ -3729,7 +3729,7 @@ toets omvalt.
 | `foundation-dossier-schermen.e2e.js` | 1 | -- | Elk werkelijk gedeeld coachscherm, met een serveruitgegeven leeftijdspas. |
 | `foundation-dossier.e2e.js` | 2 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `foundation-entry-lifecycle.e2e.js` | 2 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `foundation-gedeeld.e2e.js` | 6 | -- | TWEE SCHERMEN, ÉÉN MOTOR -- de foundationschermen die hun code zijn gaan delen. Arena en Sociëteit spelen op shared/duelzaal.js, de twee bibliotheken op foundation/biebkast.js en de twee kanten van de raadstafel op... |
+| `foundation-gedeeld.e2e.js` | 6 | gezakt op `liegpoort /api/` | TWEE SCHERMEN, ÉÉN MOTOR -- de foundationschermen die hun code zijn gaan delen. Arena en Sociëteit spelen op shared/duelzaal.js, de twee bibliotheken op foundation/biebkast.js en de twee kanten van de raadstafel op... |
 | `foundation-sw-cache.e2e.js` | 1 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `foundationmailscherm.e2e.js` | 2 | gezakt op `liegpoort /api/` | DE TWEE FOUNDATIONSCHERMEN DIE GEEN ENKELE TOETS AFLEGDE. De toegankelijkheidskeuring telt per scherm of een toets hem WERKELIJK aflegt -- niet of een veegtoets hem aantikt of een cache hem ophaalt. |
 | `galerij.e2e.js` | 1 | gezakt op `liegpoort /api/` | Scherm-test voor RTG Galerij: de tijdlijn met beelden uit twee bronnen (De Salon en RTG Bestanden), de kijker met favoriet, en een album bouwen. Draait alleen waar een browser beschikbaar is. |
@@ -3914,7 +3914,7 @@ toets omvalt.
 | `partijvoorstel-scherm.e2e.js` | 1 | gezakt op `liegpoort /api/` | DE POLITICAL CONNECTOR IN EEN ECHTE BROWSER: het partijenregister op /apps/foundation/kwestiekantoor.html, en de voorstellen bij een kwestie op /apps/foundation/kwesties.html. test/democratie-partij.test.js bewijst... |
 | `partner-ds.e2e.js` | 2 | gezakt op `liegpoort /api/` | Echte lokale supplierlogin en echt overzicht. Alleen de extra vraag is een expliciete UI-fixture; submit-faults worden lokaal onderschept, nooit verzonden. |
 | `pass-startup.e2e.js` | 3 | gezakt op `liegpoort /api/` | Real installation and interrupted startup, rather than a mocked PWA flag alone. API responses must never become part of the offline interface. |
-| `passkeydeuren.e2e.js` | 1 | -- | EEN VINGER, VIER DEUREN. De vertaling tussen browser en server staat op een plek (shared/passkey.js). |
+| `passkeydeuren.e2e.js` | 1 | gezakt op `liegpoort /api/` | EEN VINGER, VIER DEUREN. De vertaling tussen browser en server staat op een plek (shared/passkey.js). |
 | `passkeys-weg.e2e.js` | 1 | gezakt op `liegpoort /api/` | EEN PASSKEY WEGHALEN VANAF HET SCHERM, IN EEN ECHTE BROWSER. Gevonden door de voltooiproef (scripts/lib/voltooi/passkeys.js): weghalen is een zware handeling (server/routes/auth/webauthn.js), dus wie een passkey... |
 | `payrollkeur.e2e.js` | 1 | gezakt op `liegpoort /api/` | Scherm-toets op het AANMERKEN van een regelpakket (payroll.html, tab "Loonrun (OS)"). WAAROM DIT BESTAND ER IS, en het is een onaangename reden. |
 | `paytegoed.e2e.js` | 2 | gezakt op `liegpoort /api/` | Schermtoets voor het tegoed op RTG Pay (public/apps/pay.html). Waarom dit náást test/paytegoed.test.js staat, dat de routes al afloopt: een scherm dat 200 geeft en netjes rendert kan nog steeds dood zijn. |

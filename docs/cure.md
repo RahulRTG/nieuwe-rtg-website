@@ -1850,8 +1850,9 @@ geen interleavingtrace en is daarom niet achteraf causaal bewezen. Bewijs:
 `.release/cure/process-exit-*`. Brede procesattestatie en het volledige
 CURE-programma blijven afzonderlijke kwalificaties.
 De bronmutatie op `5197d2a5a` verwijdert alleen de verse afwezigheidscontrole:
-23 tests slagen vooraf, één tegenproef faalt op de verdwenen groep en na
-herstel slagen alle 23 weer. Geen skips of timeouts; bron-, toets- en zes
+23 tests slagen vooraf; onder de mutatie falen zes controles, waaronder de
+verdwenen-groepproef en vijf controles op de vereiste herlezing. Na herstel
+slagen alle 23 weer. Geen skips of timeouts; bron-, toets- en zes
 loghashes zijn gecontroleerd. De zeven negatieve modelgevallen blijven groen
 onder de reparatie. De mutatie kwalificeert testgevoeligheid, geen
 onafhankelijke goedkeuring. Bewijs: `../cure-process-exit-proof/`.

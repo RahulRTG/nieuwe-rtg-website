@@ -8,8 +8,8 @@
    Twee dingen die hier anders zijn dan in het eerste deel.
 
    1. HET GUNNEN VAN WERK EN HET GEVEN VAN EEN ENERGIE-OPDRACHT ZIJN BESLUITEN.
-      Ze dragen een naam, en bij zware gevallen twee namen (vier ogen), en ze
-      staan allebei in het auditlog met wat er is besloten en waarom.
+      Ze dragen de naam van wie is ingelogd, en in zware gevallen bevestigt een
+      tweede mens (./weefsel-vierogen.js). Allebei staan ze in het auditlog.
    2. HET ALGORITMEREGISTER IS OPENBAAR. Dat is geen vergissing: een register
       dat alleen achter een kantoorinlog te lezen is, geeft een inwoner precies
       niets. Hij staat daarom in routes/stad.js bij de bewonerskant, en niet
@@ -17,20 +17,16 @@
 module.exports = (ctx) => {
   const { app, officeAuth, veilig, afdelingen, kern } = ctx;
   const w = kern.weefsel;
-  const naam = req => (req.body && req.body.naam ? String(req.body.naam) : 'boardroom');
+  /* Wie het deed komt uit de sessie en nooit uit het verzoek (als in ./stad.js). */
+  const naam = req => require('../../opzet/envelop').wie(req) || 'kantoor (gedeelde code)';
 
   // ---- onderhoud: kijken, plannen, en met naam gunnen ----
   app.post('/api/office/weefsel/onderhoud', officeAuth, (req, res) => veilig(res, () => w.weefselOnderhoud({
     gebied: req.body.gebied, soort: req.body.soort, minScore: req.body.minScore })));
   app.post('/api/office/weefsel/onderhoud/plan', officeAuth, (req, res) => veilig(res, () => w.weefselOnderhoudPlan({
     gebied: req.body.gebied, soort: req.body.soort, max: req.body.max })));
-  app.post('/api/office/weefsel/onderhoud/gun', officeAuth, (req, res) => veilig(res, () => {
-    const r = w.weefselOnderhoudGun({ objectIds: req.body.objectIds, wie: naam(req), tweede: req.body.tweede, notitie: req.body.notitie });
-    if (r.ok) afdelingen.audit(naam(req), 'Onderhoudsronde gegund: ' + r.gemaakt + ' werkorder(s)' +
-      (r.tweede ? ' (vier ogen met ' + r.tweede + ')' : '') +
-      (r.overgeslagen.length ? '; ' + r.overgeslagen.length + ' overgeslagen' : ''));
-    return r;
-  }));
+  // gunnen en een energiemaatregel geven: soms met een tweede mens, zie ./weefsel-vierogen.js
+  require('./weefsel-vierogen')(ctx, naam);
 
   // ---- contracten en prestatie ----
   app.post('/api/office/weefsel/contracten', officeAuth, (req, res) => veilig(res, () => w.weefselContracten()));
@@ -84,13 +80,6 @@ module.exports = (ctx) => {
   // ---- energie: adviseren en vastleggen, nooit schakelen ----
   app.post('/api/office/weefsel/energie', officeAuth, (req, res) => veilig(res, () => w.weefselEnergie()));
   app.post('/api/office/weefsel/energie/advies', officeAuth, (req, res) => veilig(res, () => w.weefselEnergieAdvies()));
-  app.post('/api/office/weefsel/energie/opdracht', officeAuth, (req, res) => veilig(res, () => {
-    const r = w.weefselEnergieOpdracht({ gebied: req.body.gebied, maatregel: req.body.maatregel,
-      wie: naam(req), tweede: req.body.tweede, redenTekst: req.body.reden });
-    if (r.ok) afdelingen.audit(naam(req), 'Energiemaatregel "' + r.opdracht.maatregel + '" in ' + r.opdracht.gebiedNaam +
-      (r.opdracht.tweede ? ' (vier ogen met ' + r.opdracht.tweede + ')' : '') + '; vervalt vanzelf');
-    return r;
-  }));
   app.post('/api/office/weefsel/energie/intrek', officeAuth, (req, res) => veilig(res, () => {
     const r = w.weefselEnergieIntrek({ id: req.body.id, wie: naam(req) });
     if (r.ok) afdelingen.audit(naam(req), 'Energiemaatregel ' + r.opdracht.id + ' ingetrokken; terugvalstand: ' + r.terugvalstand);

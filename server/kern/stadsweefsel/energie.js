@@ -93,23 +93,29 @@ module.exports = (ctx) => {
      dat kritiek is, dan gaat hij niet door -- ook niet met een handtekening,
      want dan hoort het via de eigen procedure van die installatie te lopen en
      niet via een stadsknop. */
-  function opdracht({ gebied, maatregel, wie, tweede, redenTekst }) {
+  function keur({ gebied, maatregel }) {
     const m = MAATREGELEN[String(maatregel || '')];
     if (!m) return { status: 400, error: 'Kies een maatregel: ' + Object.keys(MAATREGELEN).join(', ') + '.' };
     const g = geo.gebied(gebied);
     if (!g) return { status: 404, error: 'Onbekend gebied.' };
-    const naam = schoon(wie, 60);
-    if (!naam) return { status: 400, error: 'Wie geeft deze opdracht?' };
-    const tweedeNaam = schoon(tweede, 60);
-    if (m.winstKw >= 100 && (!tweedeNaam || tweedeNaam === naam))
-      return { status: 400, error: 'Een zware maatregel vraagt vier ogen: twee verschillende namen.' };
     const kritiek = obj.zoek({ gebied: g.id }).filter(o => o.risico === 'kritiek' && m.soorten.includes(o.soort));
     if (kritiek.length)
       return { status: 403, error: 'Deze maatregel raakt ' + kritiek.length + ' veiligheidskritiek object(en) (' +
         kritiek.map(o => o.naam).join(', ') + '). Dat loopt via de eigen procedure van die installatie, niet via dit bord.' };
     const bestaat = levend().find(o => o.gebied === g.id && o.maatregel === maatregel);
     if (bestaat) return { status: 400, error: 'Die maatregel loopt hier al tot ' + new Date(bestaat.tot).toISOString().slice(11, 16) + '.' };
+    return { ok: true, m, g, vierOgen: m.winstKw >= 100 };
+  }
 
+  /* `tweede` komt van een bevestigde tweede handtekening (routes/kantoren/weefsel-vierogen.js). */
+  function opdracht({ gebied, maatregel, wie, tweede, redenTekst }) {
+    const k = keur({ gebied, maatregel });
+    if (k.error) return k;
+    const { m, g } = k, naam = schoon(wie, 60);
+    if (!naam) return { status: 400, error: 'Wie geeft deze opdracht?' };
+    const tweedeNaam = schoon(tweede, 60);
+    if (k.vierOgen && (!tweedeNaam || tweedeNaam === naam))
+      return { status: 400, error: 'Een zware maatregel vraagt vier ogen: een tweede persoon bevestigt.' };
     const o = { id: 'EO-' + crypto.randomBytes(3).toString('hex').toUpperCase(),
       gebied: g.id, maatregel: String(maatregel), effect: m.effect, winstKw: m.winstKw,
       terugvalstand: m.terug, reden: schoon(redenTekst, 200) || null,
@@ -135,6 +141,7 @@ module.exports = (ctx) => {
     api: {
       weefselEnergie: beeld,
       weefselEnergieAdvies: energieAdvies,
+      weefselEnergieKeur: keur,
       weefselEnergieOpdracht: opdracht,
       weefselEnergieIntrek: intrekken
     }

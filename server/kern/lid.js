@@ -142,17 +142,7 @@ function maakLid(deps) {
   }
 
   // De sollicitaties van dit lid, over alle partners heen, nieuwste eerst.
-  function myApplications(key) {
-    const out = [];
-    for (const [code, list] of Object.entries(db.data.applications || {})) {
-      const s = findSupplier(code);
-      for (const a of list) if (a.key === key) {
-        const chat = (db.data.applyChats || {})[a.id];
-        out.push({ company: s ? s.name : code, func: a.func, status: a.status, at: a.at, chatId: chat ? a.id : null });
-      }
-    }
-    return out.sort((x, y) => new Date(y.at) - new Date(x.at)).slice(0, 10);
-  }
+  const myApplications = require('./sollicitatiestand').maakEigenLijst({ db, findSupplier });
 
   // memberTemplate gaat mee naar buiten: server.js heeft dezelfde lege
   // startinhoud nodig vóór deze fabriek draait (hoisted), en twee bestanden die

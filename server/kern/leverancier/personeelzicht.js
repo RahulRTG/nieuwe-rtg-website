@@ -17,6 +17,7 @@
    bak heeft een eigen grens (bewaarMeldingen), zodat een beschermde melding
    geen zichtbare van de lijst drukt -- dezelfde reden als bij het logboek. */
 'use strict';
+const { houdOpen } = require('../sollicitatiestand');
 const { magKlokZien, isEigen, aanwezigVoor } = require('./logboekzicht');
 const { meldingBeperking } = require('./beschermdesoorten');
 
@@ -126,7 +127,7 @@ function staatDelen(data, s, actor, vandaag, werkgeverSollicitatie) {
     lijn: lijnVoor(s.lijn, actor),
     verlof: verlofVoor(per('verlof'), actor, vandaag),
     notifications: meldingenVoor(per('supplierNotifications'), actor),
-    applications: magKlokZien(actor) ? (per('applications') || []).slice(0, 30).map(werkgeverSollicitatie) : []
+    applications: magKlokZien(actor) ? houdOpen(per('applications') || [], 30).map(werkgeverSollicitatie) : []
   };
 }
 

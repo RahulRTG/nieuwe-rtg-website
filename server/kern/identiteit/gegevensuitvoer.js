@@ -73,7 +73,7 @@ module.exports = function maakGegevensuitvoer({ db, stateFor, myApplications, ha
       nietInDezeUitvoer: ONTBREEKT,
       profile: state.user,
       cv: db.data.cvs[key] || null,
-      applications: myApplications(key),
+      applications: myApplications(key, true),
       invoices: state.invoices || [],
       trip: state.trip || null,
       live: db.data.live[key] || null,

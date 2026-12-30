@@ -53,11 +53,11 @@ function rijWeg(w) {
 }
 
 /* Zet deze wijziging een keuze van de vorige ronde over iets nieuwers heen? Een collectie die er toen niet bij was,
-   las wat er nu staat. */
-function verdringt(v, w) {
+   las wat er nu staat. `lijst`: het verzoek bracht zelf een lijst mee (./overschrijft.js). */
+function verdringt(v, w, lijst = true) {
   const was = v.per.get(w.sleutel);
-  if (was === null) return !alleenErbij(w) && rijWeg(w);
-  return !!was && was.basisJson !== w.basisJson && !alleenErbij(w) && overschrijft(was, w);
+  if (was === null) return lijst && !alleenErbij(w) && rijWeg(w);
+  return !!was && was.basisJson !== w.basisJson && !alleenErbij(w) && overschrijft(was, w, lijst);
 }
 
 module.exports = { bewaar, laatGaan, verdringt, alleenErbij, bezet: () => vol, MAX_TEKENS };

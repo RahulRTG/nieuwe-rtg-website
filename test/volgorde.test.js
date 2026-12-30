@@ -531,3 +531,29 @@ test('het geheugen is begrensd: bij te veel afzenders gaat wie het langst niets 
   assert.deepEqual([ingehaald(trouwOud, kaft), ingehaald(oud, schrift)], [true, false], 'lid-9 legde het langst niets vast');
   assert.equal(volgorde.MAX, 50000);
 });
+
+/* Splitsen, samenvoegen, alles wissen: het verzoek noemt alleen WAT het doet, en haalt weg wat er nu staat. */
+test('een rij die een ander erbij zette, is alleen verdrongen als het verzoek zelf een lijst meebracht', () => {
+  const { overschrijft, metLijst } = require('../server/db/overschrijft');
+  const a = { id: 'a' }, b = { id: 'b' };
+  for (const [las, schreef, leest, schrijft] of [[[a], [], [a, b], []], [{ a }, {}, { a, b }, {}], [['x'], [], ['x', 'y'], []]]) {
+    assert.equal(overschrijft(las, schreef, leest, schrijft, false), false);
+    assert.equal(overschrijft(las, schreef, leest, schrijft, true), true);
+  }
+  // een ander veld telt ook zonder lijst, en een rij die de ander weghaalde komt niet stil terug
+  assert.equal(overschrijft([{ id: 'a', p: 1 }], [{ id: 'a', p: 2 }], [{ id: 'a', p: 3 }], [{ id: 'a', p: 2 }], false), true);
+  assert.equal(overschrijft(['x', 'z'], ['z', 'x'], ['z'], ['z', 'x'], false), true);
+  assert.deepEqual([{ id: 1, n: 'x' }, {}, { l: [] }, { k: {} }, { t: ' [1]' }, { t: '{"a":1}' }, undefined, null, []].map(metLijst),
+    [false, false, true, true, true, true, true, true, true]);
+});
+test('de regel kijkt in het lijf van het verzoek zelf', () => {
+  const rij = [{ id: 'a' }], twee = [{ id: 'a' }, { id: 'b' }];
+  for (const [body, verwacht] of [[{ id: 'a' }, false], [{ rijen: [] }, true], [undefined, true]]) {
+    const req = kwam('lid-lijst'); req.body = body;
+    const ctx = { opslaan: true, req, vakken: new Map([['bak', (() => { const v = maakVak('bak', true, rij); v.waarde.length = 0; return v; })()]]) };
+    assert.equal(volgorde.wijkt({ req, ctx }, {}), false);
+    const ronde = { req }; req[Symbol.for('rtg.ronde')] = ronde;
+    assert.equal(volgorde.rondeIngehaald(ronde, [{ sleutel: 'bak', basisBestaat: true, basisJson: JSON.stringify(twee), waardeBestaat: true, waardeJson: '[]' }]), verwacht);
+    volgorde.klaar(req);
+  }
+});

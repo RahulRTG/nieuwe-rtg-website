@@ -180,7 +180,10 @@ test('een kamer heeft er ook maar een, en een andere kamer gaat gewoon door', as
 test('een feest: getekend is getekend voor wat er staat, en er wordt niet meer aanbetaald dan het kost', async t => {
   const akkoord = ['event/akkoord', { eventId: 'E', door: 'De klant' }], posten = ['event/posten', { eventId: 'E', posten: [{ aantal: 1, centen: 20000 }] }];
   let w = await restaurant(t, { events: { E: feest() } }), uit = await w.samen(akkoord, posten), e = w.doos().events.E;
-  assert.deepEqual([uit.map(r => r.status), uit[1].body.opnieuwAkkoordNodig, e.status, e.versie, e.akkoord], [[200, 200], true, 'offerte', 2, null]);
+  // tekent de klant op hetzelfde moment, dan verdwijnt zijn handtekening niet stil: wie de posten wijzigt ziet haar eerst
+  assert.deepEqual([uit.map(r => r.status), e.status, e.versie, e.akkoord.totaalCenten], [[200, 409], 'bevestigd', 1, 10000]);
+  uit = await w.samen(posten); e = w.doos().events.E;
+  assert.deepEqual([uit[0].status, uit[0].body.opnieuwAkkoordNodig, e.status, e.versie, e.akkoord], [200, true, 'offerte', 2, null]);
   w = await restaurant(t, { events: { E: feest() } }); uit = await w.samen(posten, akkoord); e = w.doos().events.E;
   assert.deepEqual([uit.map(r => r.status), e.status, e.versie, e.akkoord.versie, e.akkoord.totaalCenten], [[200, 200], 'bevestigd', 2, 2, 20000]);
   const bij = c => ['event/aanbetaling', { eventId: 'E', centen: c }];

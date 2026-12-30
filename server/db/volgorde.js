@@ -35,6 +35,7 @@
 const crypto = require('crypto');
 const context = require('./verzoekcontext');
 const ronde = require('./vorigeronde');
+const { metLijst } = require('./overschrijft');
 
 /* Zo lang kan een ouder verzoek van dezelfde afzender nog onderweg zijn: ruim boven de vijf seconden van
    ./herkans.js en boven wat een verzoek mag duren. */
@@ -108,7 +109,7 @@ const ingehaald = (r, wijzigingen) => geraakt(r, wijzigingen).length > 0;
 
 const ligtVast = ctx => !!(ctx.stappen || ctx.eerdereStappen || ctx.achter);
 
-const verdringt = (k, ctx, nu) => !!k && !!k.vorige && !ctx.wissing && nu.some(w => ronde.verdringt(k.vorige, w));
+const verdringt = (k, ctx, nu) => !!k && !!k.vorige && !ctx.wissing && nu.some(w => ronde.verdringt(k.vorige, w, metLijst(ctx.req && ctx.req.body)));
 
 /* Een ronde botste met fout `e`: is een nieuwe zinloos? Zo niet, dan blijft staan waarmee de volgende te vergelijken is.
    Zonder plek om dat te bewaren komt er geen nieuwe ronde, behalve voor wie iets heeft af te maken. */

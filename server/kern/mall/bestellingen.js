@@ -1,7 +1,7 @@
 /* RTG Mall, deelbestand "bestellingen": ALLES WAT U LOPEN HEEFT, OP EEN PLEK.
 
    Dezelfde truc als ./aanbod.js, maar dan de andere kant op: waar de aanbodlaag
-   uit tien domeinen EEN zoeklijst maakt, maakt dit uit vijf domeinen EEN
+   uit tien domeinen EEN zoeklijst maakt, maakt dit uit zes domeinen EEN
    overzicht van wat er loopt. Een tafel bij de een, een klus bij de ander, een
    reis bij het reisbureau en een verblijf bij RTG Thuis stonden tot nu toe in
    vier schermen.
@@ -33,7 +33,7 @@ const { stand } = require('../ervaring/afgerond');
 
 const SOORT_LABEL = {
   order: 'Bestelling', boeking: 'Afspraak', ticket: 'Ticket',
-  reservering: 'Tafel', reis: 'Reis', verblijf: 'Verblijf'
+  reservering: 'Tafel', reis: 'Reis', verblijf: 'Verblijf', vracht: 'Zending'
 };
 
 module.exports = (ctx) => {
@@ -129,9 +129,19 @@ module.exports = (ctx) => {
     }));
   }
 
+  /* Een zending die dit lid met zijn volgcode koppelde (kern/vracht-ontvanger.js). Er
+     staat geen bedrag: wat het vervoer kost, is tussen de afzender en de vervoerder. */
+  function bronVracht(key) {
+    const naam = code => ((db.data.suppliers || []).find(s => s.code === code) || {}).name || code;
+    return Object.entries(db.data.vracht || {}).flatMap(([code, lijst]) => (Array.isArray(lijst) ? lijst : [])
+      .filter(z => z && z.ontvanger && z.ontvanger.key === key).map(z => regel({
+        id: z.ref, bron: 'vracht', soort: 'vracht', titel: z.inhoud, aanbieder: naam(code), aanbiederCode: code,
+        status: z.status, wanneer: 'verwacht ' + z.eta, at: z.ontvanger.at, pagina: '/apps/mijnmall.html#vracht' })));
+  }
+
   const BRONNEN = [
     ['horeca-winkel', bronOrders], ['diensten', bronBoekingen],
-    ['foodcourt', bronReserveringen], ['reisbureau', bronReizen], ['thuis', bronThuis]
+    ['foodcourt', bronReserveringen], ['reisbureau', bronReizen], ['thuis', bronThuis], ['vracht', bronVracht]
   ];
 
   /* Alles van dit lid. Een bron die omvalt neemt de rest niet mee, maar
@@ -157,7 +167,7 @@ module.exports = (ctx) => {
       stuk,
       /* Deze twee zinnen zijn geen sier: zonder de eerste gaat iemand hier een
          betaalknop zoeken, en zonder de tweede denkt hij dat RTG partij is bij
-         alle vijf. */
+         alle zes. */
       opmerking: 'Elke regel wordt beheerd door de partij die hem levert; annuleren, betalen en wijzigen gebeurt daar.',
       geenGezamenlijkeAfrekening: true
     };

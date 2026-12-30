@@ -45,7 +45,9 @@ module.exports = (kern) => {
     const care = eis(kern.careVergeet, 'careVergeet');
     const tafellijst = eis(kern.tafelwensen?.gastVergeet, 'tafelwensen.gastVergeet');
     const aankomsten = eis(require('../horeca')(kern).vergeetAankomsten, 'horeca.vergeetAankomsten');
+    const zendingen = eis(kern.vrachtOntvangerVergeet, 'vrachtOntvangerVergeet');
     if (!key) return [];
+    zendingen(key);
 
     const tak = doorgang(kern.db), vragen = [];
     const meld = (rij, stond, wat, terugval) => {

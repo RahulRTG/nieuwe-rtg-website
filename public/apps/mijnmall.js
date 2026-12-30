@@ -129,6 +129,7 @@ function start() {
   tekenLijsten();
   tekenAanvragen();
   // en het derde deel (bewaard, wijzigingen, bestellingen, collecties)
+  window.RTGVracht.start(true);
   if (window.RTGMijnMall) window.RTGMijnMall.teken();
 }
 
@@ -179,7 +180,9 @@ window.addEventListener('DOMContentLoaded', () => {
   if (!TOKEN) {
     $('#main').innerHTML = '<div class="inlog"><h2>Log eerst in</h2>' +
       '<p class="oms ruimer">Mijn Mall is er voor leden. Open de app en log in met je RTG-account.</p>' +
-      '<p class="ruimst"><a href="/apps/app.html">Naar de app &rarr;</a></p></div>';
+      '<p class="ruimst"><a href="/apps/app.html">Naar de app &rarr;</a></p></div>' +
+      '<div class="deel" id="vracht">Zending volgen</div><div id="zendingen"></div>';
+    window.RTGVracht.start(false);
     return;
   }
   start();

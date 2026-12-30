@@ -150,8 +150,8 @@ test('8. er is GEEN gezamenlijke afrekening, en dat staat in het antwoord', asyn
   assert.equal(r.status, 200);
   assert.equal(r.body.geenGezamenlijkeAfrekening, true);
   assert.ok(/partij die hem levert/i.test(r.body.opmerking), r.body.opmerking);
-  assert.ok(Array.isArray(r.body.bronnen) && r.body.bronnen.length === 5,
-    'het antwoord noemt uit welke vijf bronnen het put: ' + JSON.stringify(r.body.bronnen));
+  assert.ok(Array.isArray(r.body.bronnen) && r.body.bronnen.length === 6,
+    'het antwoord noemt uit welke zes bronnen het put: ' + JSON.stringify(r.body.bronnen));
 });
 
 test('9. de route levert het overzicht van de ingelogde gebruiker, ook als die niets heeft', async () => {

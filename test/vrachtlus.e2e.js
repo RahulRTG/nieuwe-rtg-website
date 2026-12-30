@@ -1,0 +1,63 @@
+/* De ontvanger en de vervoerder op een telefoon van 390 breed: volgen op code zonder
+   account, koppelen, schade melden, antwoorden, en de klachtknop. */
+'use strict';
+const test = require('node:test'), assert = require('node:assert/strict');
+const h = require('./helper'), pw = h.laadPlaywright();
+const lusFixture = require('./lib/lus-fixture');
+
+test('zending volgen, schade melden, antwoord geven en lezen', { skip: h.geenBrowser(pw) }, async () => {
+  const f = await lusFixture('vracht-e2e');
+  let browser, n = 0;
+  try {
+    const lid = await f.lid('Ontvanger Scherm'), zaak = await f.manager('TERRAMAR'), idem = () => 'vracht-e2e-sleutel-' + (++n);
+    const z = (await f.ok('/api/supplier/vracht/maak', { idem: idem(), klant: 'Atelier', inhoud: 'Zijden stoffen', gewichtKg: 12, colli: 2,
+      van: { plaats: 'Madrid', land: 'Spanje' }, naar: { plaats: 'Ibiza', land: 'Spanje' }, etappes: [{ modaliteit: 'weg', van: 'Madrid', naar: 'Ibiza' }] }, zaak)).zending;
+    browser = await h.startBrowser(pw);
+    const scherm = async opslag => {
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+      await ctx.addInitScript(o => { for (const [k, v] of Object.entries(o)) localStorage.setItem(k, v); }, { rtg_lang: 'nl', rtg_cookieinfo_v1: '1', ...opslag });
+      const page = await ctx.newPage(); return { page, fouten: h.letOpFouten(page, []) };
+    };
+    const past = async p => assert.ok(await p.evaluate(() => document.documentElement.scrollWidth) <= 391, 'past op 390');
+    const MIJN = f.base + '/apps/mijnmall.html#vracht';
+
+    const gast = await scherm({});
+    await gast.page.goto(MIJN);
+    await gast.page.locator('#vrachtCode').fill(z.volgcode);
+    await gast.page.getByRole('button', { name: 'Volgen' }).click();
+    await gast.page.locator('[data-zending]').getByText('Vrachtwagen: Madrid naar Ibiza').waitFor();
+    assert.equal(await gast.page.getByRole('button', { name: 'Schade melden' }).count(), 0);
+    await past(gast.page);
+
+    const ik = await scherm({ rtg_member_token: lid.token });
+    await ik.page.goto(MIJN);
+    await ik.page.locator('#vrachtCode').fill(z.volgcode);
+    await ik.page.getByRole('button', { name: 'Volgen' }).click();
+    const kaart = ik.page.locator('[data-zending="' + z.ref + '"]');
+    await kaart.getByRole('button', { name: 'Zending weigeren' }).waitFor();
+    for (const wat of ['etappe', 'afleveren']) await f.ok('/api/supplier/vracht/' + wat, { id: z.id, idem: idem() }, zaak);
+    await ik.page.reload();
+    await kaart.getByRole('button', { name: 'Schade melden' }).click();
+    await kaart.locator('textarea').fill('Een rol is nat geworden');
+    await kaart.locator('form [type=submit]').click();
+    await kaart.getByText('De vervoerder heeft nog niet geantwoord.').waitFor();
+    await past(ik.page);
+
+    const baas = await scherm({ rtg_sup_token: zaak });
+    await baas.page.goto(f.base + '/apps/leverancier.html#tab=vracht', { waitUntil: 'domcontentloaded' });
+    const vorm = baas.page.locator('[data-vrant="' + z.id + '"]');
+    await vorm.locator('textarea').fill('Wij halen de rol op.');
+    await vorm.getByRole('button', { name: 'Antwoord versturen' }).click();
+    await vorm.waitFor({ state: 'detached' });
+    await past(baas.page);
+
+    await ik.page.reload();
+    await kaart.getByText('Wij halen de rol op.').waitFor();
+    await kaart.getByRole('link', { name: 'Klacht indienen bij RTG' }).click();
+    const klacht = ik.page.locator('[data-klachtvorm]');
+    await klacht.locator('textarea').fill('Dit lost de schade niet op.');
+    await klacht.getByRole('button', { name: 'Klacht versturen' }).click();
+    await ik.page.locator('[data-klacht]').getByText('Zijden stoffen bij TerraMar Cargo').waitFor();
+    assert.deepEqual([gast.fouten, ik.fouten, baas.fouten], [[], [], []]);
+  } finally { if (browser) await browser.close(); await f.klaar(); }
+});

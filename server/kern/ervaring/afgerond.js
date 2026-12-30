@@ -18,6 +18,7 @@ const AFGEROND = {
   boeking: ['afgerond'],
   reservering: ['geweest'],
   verblijf: ['uitgecheckt'],
+  vracht: ['afgeleverd', 'retour'],
   reis: ['geboekt', 'afgerond']
 };
 

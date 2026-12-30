@@ -441,9 +441,8 @@ test('salarisrun uit de klokuren: het voorstel matcht op de lid-koppeling en de 
      bankbatch. De regels moeten aangemerkt zijn (iemand zegt "deze tarieven
      kloppen"), anders mag er geen definitieve run op. */
   const pak = await oapi('payroll/regels', { land: 'NL' }, 'RTG');
-  // het pakket van vandaag: de loonrun hieronder draait over deze maand
-  const vandaag = new Date().toISOString().slice(0, 10);
-  const versie = ((pak.body.pakketten || []).find(p => p.geldigVan <= vandaag && p.geldigTot >= vandaag) || {}).versie;
+  // het pakket van de vaste dag: de loonrun hieronder draait over die maand
+  const versie = ((pak.body.pakketten || []).find(p => p.geldigVan <= VANDAAG && p.geldigTot >= VANDAAG) || {}).versie;
   assert.ok(versie, 'er is een meegeleverde jaargang: ' + JSON.stringify(pak.body).slice(0, 160));
   /* AANMERKEN IS EEN UITSPRAAK EN GEEN VINKJE. De meegeleverde jaargang meldt
      zelf dat de cijfers niet tegen het Handboek zijn gelegd; hem zomaar

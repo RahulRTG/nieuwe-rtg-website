@@ -55,9 +55,8 @@ const ANDERE_ZAAK = 'SAROCA';      // een zaak in Spanje, om te scheiden
 const MANAGER = 99;                // Evi van Dalen, gebouwmanager bij MERIDIAAN
 const PERIODE = '2026-03';
 /* Besluit van de eigenaar (30 december 2026): deze toets draait op een vaste dag. Hij
-   gaat over de meegeleverde jaargang 2026 en zakte vanaf 30 december op elke tak, omdat
-   er nog geen jaargang 2027 ligt. Die cijfers verzinnen we niet; dat 2027 ontbreekt,
-   meldt het kantoor zelf (/api/office/payroll/verval), en dat bewijst deze toets hier. */
+   gaat over de meegeleverde jaargangen en zakte rond de jaarwisseling op elke tak. Dat een
+   jaargang afloopt zonder opvolger, meldt het kantoor zelf (/api/office/payroll/verval). */
 const VANDAAG = '2026-06-15';
 
 let srv, base, gedeeld, eigenaar;

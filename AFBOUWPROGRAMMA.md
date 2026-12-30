@@ -43,6 +43,15 @@ Retirement: geen capability of handmatig pad verwijderd; normale nevenblokken
 blijven compatibel. Volledige schema-audit, duurzame taken, werelddekking en
 releasekwalificatie blijven open.
 
+Gerichte bronmutatie op 2c3bab2572a72c20a048ec7c5c722d398fb96226 gevangen:
+zonder tekstveldcontrole falen vier proeven. Baseline en herstelde bron beide
+21/21 groen, nul skips; brongebonden bewijs in MUTATIES.json en
+../rahul-mutation-evidence-modelenvelop. Normcontrole groen zonder normwijziging
+(modelenvelop-norm.log). De historische performancegegevens zijn niet
+vergelijkbaar met de normomgeving; geen actuele latency- of kostenclaim.
+Canonieke generators vernieuwen uitsluitend testtellingen en de Experience-
+bronhash; geen capability of bewijsstatus is hiermee operationeel verklaard.
+
 ### Eenduidige toolidentiteit vóór uitvoering — vervolg op bcaf05214
 
 Basis: bcaf052149b673859ec07e6619ba52d01809a8cc. De stuurlus koppelt een

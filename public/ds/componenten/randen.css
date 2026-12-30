@@ -38,7 +38,7 @@
     position: fixed;
     inset-inline-start: max(var(--ds-ruimte-2), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
     inset-block-start: env(safe-area-inset-top, 0px);
-    transform: translateY(-200%);
+    transform: translateY(calc(-100% - env(safe-area-inset-top, 0px)));
     z-index: 9996;
     min-block-size: var(--ds-doel);
     min-inline-size: var(--ds-doel);

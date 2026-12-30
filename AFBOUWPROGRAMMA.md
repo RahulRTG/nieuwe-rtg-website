@@ -13455,3 +13455,23 @@ terecht de nog niet vastgelegde bouwbestanden; daarom worden deze eerst
 gecommit. Geen vuile-boom-uitzondering gebruikt. Logbinding:
 `../bronnen/main-0b95-integratie/herleiding-1c35-eerste-manifest.json`.
 Volledige registers, routedekking en kwalificatie blijven open.
+
+### Gezamenlijke integratie: verborgen randbediening bij veilige bovenrand
+
+Basis `11adb6a6e`: de bestaande instellingenknop bleef bij een veilige bovenrand
+van 59 pixels nog elf pixels zichtbaar. De gedeelde randencomponent trekt nu
+ook die bovenrand af. Focus en Enter openen dezelfde bestaande instellingen.
+De echte browser controleert bovenranden 0/59/120 bij tekstgrootte 100/200%.
+De regressie faalde vooraf op de gemeten elf pixels en slaagt na de reparatie.
+
+De bredere ronde ontdekte daarnaast een verouderde handenvrij-contractverwachting:
+inactieve bediening mag de eigen onderruimte van het scherm niet meer nulmaken.
+Dit contract volgt nu de eerder gerepareerde actieve reservering. De hermeting
+slaagt 140/140 zonder skips; de eerdere ronde met 139/140 blijft bewaard.
+Schuldreductie: gemeten zichtbare strook verholpen. Consolidatie: dezelfde
+component blijft eigenaar voor DS en legacy. Retirement: onjuiste translatie
+en oude nulruimteverwachting vervangen, geen ingang of functie geschrapt.
+De eerste uitbreiding van de preflight gebruikte een onjuist subject; de
+herhaling met het bestaande bronpad is geldig, met bekende contextwaarschuwingen.
+Log- en bronbinding: `../bronnen/main-0b95-integratie/randen-bovenrand-manifest.json`.
+Volledige kwalificatie en de remote CURE-/huisregelblokkades blijven open.

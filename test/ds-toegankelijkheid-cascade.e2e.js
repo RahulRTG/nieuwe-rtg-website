@@ -120,7 +120,7 @@ test('hoofdacties blijven bereikbaar voor beide handen',async t=>{
   assert.equal(r.status,200);const gezin=await r.json();assert.ok(gezin.token);
   const rtf={code:gezin.code,token:gezin.token,profiel:{naam:'Papa',beheerder:true}};
   const meter=require('../scripts/mobielkeuring');
-  const routes=["/apps/clips.html","/apps/foundation/club.html","/apps/foundation/dromen.html","/apps/foundation/klas.html","/apps/foundation/mijnbanden.html","/apps/foundation/os-portaal.html","/apps/gedachten.html","/apps/lesmaker.html","/apps/metier.html","/apps/mijn-post.html","/apps/rtgid.html","/apps/codewoord.html","/apps/foundation/ochtend.html","/apps/foundation/overhoren.html","/apps/galerij.html","/apps/geld-command.html","/apps/gemeentepda.html","/apps/labpas.html","/apps/thuisrust.html","/apps/wallet.html","/apps/zaal.html","/apps/foundation/klusjes.html","/apps/foundation/os-donateur.html","/apps/foundation/os-vrijwilliger.html","/apps/rtgschool.html","/apps/sitemaker.html","/apps/theater.html","/apps/foundation/kwesties.html","/apps/foundation/os-deelnemer.html","/apps/foundation/projecten.html","/apps/foundation/verjaardagen.html","/apps/geld.html","/apps/scanner.html"];
+  const routes=["clips","foundation/club","foundation/dromen","foundation/klas","foundation/mijnbanden","foundation/os-portaal","gedachten","lesmaker","metier","mijn-post","rtgid","codewoord","foundation/ochtend","foundation/overhoren","galerij","geld-command","gemeentepda","labpas","thuisrust","wallet","zaal","foundation/klusjes","foundation/os-donateur","foundation/os-vrijwilliger","rtgschool","sitemaker","theater","foundation/kwesties","foundation/os-deelnemer","foundation/projecten","foundation/verjaardagen","geld","scanner"].map(n=>'/apps/'+n+'.html');
   for(const route of routes)for(const hand of ['rechts','links'])await t.test(route+' '+hand,async()=>{
     const p=await open(route,true,{hand,rtf});
     try {
@@ -135,4 +135,21 @@ test('hoofdacties blijven bereikbaar voor beide handen',async t=>{
       assert.equal(await knop.evaluate(e=>{const b=e.getBoundingClientRect();return e.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));}),true,route+': aanraakbaar zonder bedekkende laag');
     }finally{await p.close();}
   });
+});
+
+test('Randbediening: verborgen zonder focus bij iedere veilige bovenrand',async()=>{
+  const p=await open('/apps/galerij.html',true);
+  try {
+    const c=await p.context().newCDPSession(p),k=p.locator('.ds-randen-toets');
+    await k.waitFor({state:'attached'});
+    for(const top of [0,59,120])for(const zoom of [100,200]){
+      await c.send('Emulation.setSafeAreaInsetsOverride',{insets:{top,bottom:34,left:0,right:0}});
+      await p.evaluate(z=>document.documentElement.style.fontSize=z+'%',zoom);
+      await k.evaluate(e=>e.blur());
+      const uit=await k.boundingBox();assert.ok(uit.y+uit.height<=0,JSON.stringify({top,zoom,uit}));
+      await k.focus();const aan=await k.boundingBox();
+      assert.ok(aan.y>=top&&aan.y+aan.height<=844&&aan.width>=44&&aan.height>=44);
+    }
+    await k.press('Enter');await p.getByRole('dialog',{name:'Instellingen',exact:true}).waitFor();
+  }finally{await p.close();}
 });

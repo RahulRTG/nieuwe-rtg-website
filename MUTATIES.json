@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-12-30T08:17:02.404Z",
-    "commit": "6e1e3dd86",
+    "op": "2026-12-30T14:50:12.089Z",
+    "commit": "560b103de",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
-    "node": "v24.18.0"
+    "node": "v26.15.1"
   },
   "uitleg": "Per toetsbestand: kan hij zakken? Pure toetsen krijgen een bronmutatie in de module die ze laden; servertoetsen krijgen de liegpoort (RTG_LIEG). scherp = de deuren bleven open, dus hij zakte op de INHOUD en niet op de inlog.",
   "grens": "een toets die zakt is bewezen GEVOELIG, niet bewezen GOED -- hij kan op de verkeerde reden zakken. Een toets die groen blijft is niet bewezen waardeloos: de operatoren zijn mechanisch en er zijn fouten die ze niet maken.",
@@ -11159,12 +11159,19 @@
       "scherp": "gezakt"
     },
     "inrichting.test.js": {
-      "soort": "puur",
+      "soort": "gericht",
       "staat": "gezakt",
       "module": "server/kern/inrichting.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 5,
-      "geprobeerd": 1
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-pilot-560b103de/inrichting.test.js.evidence.json",
+        "sha256": "63c9a40471e93a57272d7f3987a9248bb01412bb119af038ae33e7d2aa57b51e",
+        "commit": "560b103dea26fc8be019802ad863dd56caacf9e5",
+        "sourceSha256": "fb208557577bbbeb59dda07d173f29c525dd04b87041a4987eda6d60a11c25a9",
+        "testSha256": "139c330e50893fd4481a811ed780f98eef7f96fd102900eb4857a66987b3e84b"
+      }
     },
     "instant-reality-routes.test.js": {
       "soort": "server",
@@ -13399,6 +13406,21 @@
       "operator": "===->!==#0",
       "gezakt": 3,
       "geprobeerd": 1
+    },
+    "living-home-ds.e2e.js": {
+      "soort": "gericht",
+      "staat": "overleefd",
+      "module": "public/ds/thema/weergave.css",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 0,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-pilot-560b103de/living-home-ds.e2e.js.evidence.json",
+        "sha256": "c6dd53f64ab2ffae351181d2e1cca01291debf51224e19fcc84e38c10a4a2e08",
+        "commit": "560b103dea26fc8be019802ad863dd56caacf9e5",
+        "sourceSha256": "9cfbafdc6436110461b22436068772ac246606320d46fbc74e8048d082b0a461",
+        "testSha256": "478c717b3fae69ee9245b7a19f36abe319e663fb5ea6963da685d119034a3e4f"
+      }
     },
     "living-world-commons-release.test.js": {
       "soort": "puur",

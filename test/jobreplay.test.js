@@ -14,6 +14,7 @@
        zonder niet-vastgelegd werk, en laat geen werkboom, tak of bestand achter.
    ========================================================================== */
 
+// @rtg-registercontrole: het expliciete expressiecorpus moet bij de workflows blijven passen.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -113,7 +114,8 @@ test('HERLEIDING en NOOIT zijn gescheiden, en vul() vult alleen HERLEIDING in', 
     geheim: ['secrets.RTG_TOKEN', 'github.token', 'GitHub.Token', "github['token']", "inputs.x || secrets.Y"],
     ketenwaarde: ['vars.STAGING_URL', 'inputs.ci_run', 'inputs.previous_release', 'inputs.previous_tag', 'github.run_id', 'github.run_attempt',
       'github.run_number', 'inputs.candidate || github.sha', 'steps.a.outputs.x', 'steps.a.conclusion', 'matrix.deel', 'env.X',
-      'github.event_name', 'github.event.pull_request.base.sha', 'github.repository', 'Github.sha', 'inputs.scope'],
+      'github.event_name', 'github.event.pull_request.base.sha', 'github.event.before',
+      "github.event.pull_request.base.sha || github.event.before || ''", 'github.repository', 'Github.sha', 'inputs.scope'],
     runnerwaarde: ['runner.os', 'runner.temp'],
     artefact: ['needs.preflight.outputs.split', 'needs.a.result']
   };
@@ -189,6 +191,7 @@ test('het corpus: de evaluator op elke expressie in de echte werkstromen', () =>
   }
   assert.deepEqual(samengesteld, [
     'ci.yml: github.event.pull_request.number || github.ref',
+    "ci.yml: github.event.pull_request.base.sha || github.event.before || ''",
     "live-monitor.yml: steps.meet.outputs.tls_status || 'onbekend'",
     "live-monitor.yml: steps.meet.outputs.sonde_status || 'onbekend'",
     "ronde.yml: inputs.scope || 'full'",
@@ -200,6 +203,14 @@ test('het corpus: de evaluator op elke expressie in de echte werkstromen', () =>
   const profiel = JR.ontleed("inputs.profile && format('{0}/artifacts/performance-debt/profiles', github.workspace) || ''");
   const sha = 'a'.repeat(40), x = 'b'.repeat(40);
   const met = w => p => { assert.ok(Object.prototype.hasOwnProperty.call(w, p), p); return w[p]; };
+  /* De grammatica kan de CURE-basis berekenen wanneer beide bronwaarden
+     bekend zijn. Dat geeft de jobreplay geen recht ontbrekende waarden in te
+     vullen: HERLEIDING/NOOIT hierboven blijven die context weigeren. */
+  const cure = JR.ontleed("github.event.pull_request.base.sha || github.event.before || ''");
+  for (const [pr, voor, verwacht] of [[sha, x, sha], [sha, '', sha], ['', x, x], ['', '', '']]) {
+    assert.equal(JR.reken(cure, met({ 'github.event.pull_request.base.sha': pr, 'github.event.before': voor })), verwacht);
+  }
+  assert.throws(() => JR.reken(cure, met({ 'github.event.pull_request.base.sha': '' })), /github.event.before/);
   const basis = { 'github.sha': sha, 'github.workspace': '/home/runner/work/r/r' };
   assert.equal(JR.reken(kandidaat, met(Object.assign({ 'inputs.candidate': '' }, basis))), sha);
   assert.equal(JR.reken(kandidaat, met(Object.assign({ 'inputs.candidate': x }, basis))), x);

@@ -3,10 +3,10 @@
  "uitleg": "Lezers van bewijs- en gezagsstate die een ONLEESBAAR bestand als een AFWEZIG bestand behandelen. Bewijs kent drie toestanden (bestaat+geldig, bestaat+ongeldig, bestaat niet) en een catch die op null valt, maakt van de tweede de derde -- en leeg betekent in dit huis bijna overal \"geen beperking\". De spiegel van STILSPOOR.json: die meet schrijvers wier falen wordt opgegeten, deze meet lezers die het onderscheid verliezen. Nooit optellen.",
  "grens": "Lexicaal, dus een ONDERGRENS: de werkelijke schuld is minstens dit. server/ en scripts/ worden nooit opgeteld -- daar staat een handeling tegenover een meting. `smeltSamen` mag alleen dalen, `bewijslezingen` alleen stijgen: een schuld die daalt doordat de meter blind wordt, is de gevaarlijkste vorm van vooruitgang.",
  "stempel": {
-  "op": "2026-12-30T08:32:40.848Z",
-  "commit": "4701fd041",
-  "boomVuil": false,
-  "boomAnders": 3,
+  "op": "2026-12-30T11:52:13.742Z",
+  "commit": "ec6caf6fe",
+  "boomVuil": true,
+  "boomAnders": 10,
   "instrument": "scripts/stillezing.js",
   "node": "v24.18.0"
  },
@@ -22,9 +22,9 @@
   },
   "scripts": {
    "bewijslezingen": 193,
-   "metVanger": 113,
+   "metVanger": 114,
    "smeltSamen": 1,
-   "zegtHet": 20,
+   "zegtHet": 21,
    "onderscheidt": 8,
    "gooit": 61,
    "anders": 23
@@ -185,7 +185,15 @@
    },
    {
     "bestand": "scripts/bewijsschuld.js",
-    "regel": 549,
+    "regel": 528,
+    "leest": [
+     "BEWIJSSCHULD.json"
+    ],
+    "soort": "zegtHet"
+   },
+   {
+    "bestand": "scripts/bewijsschuld.js",
+    "regel": 567,
     "leest": [
      "BEWIJSSCHULD.json"
     ],

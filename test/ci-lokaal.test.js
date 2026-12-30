@@ -1563,9 +1563,39 @@ function basisGat(env, opties) {
   ].join('\n')).find(g => g.job === 'keur');
 }
 
-test('de herleidingstabel is gesloten: een regel, en zijn waarde is leeg en nooit een sha', () => {
+const CURE_BASIS_SHA = "${{ github.event.pull_request.base.sha || github.event.before || '' }}";
+test('CURE-basis wordt uitsluitend als lege dispatchwaarde herleid', () => {
+  const gat = basisGat({ RTG_BASIS: BASIS_SHA, RTG_CURE_BASIS: CURE_BASIS_SHA }, { on: ['  pull_request:', '  push:', '  workflow_dispatch:'] });
+  assert.equal(W.oordeel(gat).lokaal, true, 'De exacte CURE-dispatchvorm moet lokaal uitvoerbaar blijven');
+  assert.deepEqual(gat.herleiding.find(h => h.naam === 'RTG_CURE_BASIS'), {
+    naam: 'RTG_CURE_BASIS', atoom: CURE_BASIS_SHA, waarde: '', vorm: 'workflow_dispatch',
+    eist: ['gitref:origin/main', 'schone-checkout']
+  });
+  assert.deepEqual(W.stapOmgeving(gat), { RTG_BASIS: '', RTG_CURE_BASIS: '' });
+  assert.ok(gat.herleiding.every(h => h.vorm === 'workflow_dispatch'), 'Alle waarden moeten bij dezelfde gebeurtenis horen');
+});
+test('CURE-basis verzint geen lege PR- of push-basis en omzeilt geen voorwaarden', () => {
+  for (const opties of [{on:['  push:']}, {on:['  pull_request:']},
+    {on:['  workflow_call:']}, {on:['  schedule:', "    - cron: '0 3 * * *'"]},
+    {on:['  workflow_dispatch:'],stapIf:'always()'},
+    {on:['  workflow_dispatch:'],opdracht:'export RTG_CURE_BASIS=HEAD~1\n          node scripts/check.js'}]) {
+    const gat = basisGat({RTG_CURE_BASIS:CURE_BASIS_SHA},opties);
+    assert.equal(W.oordeel(gat).lokaal,false, 'Een echte of onbekende CURE-basis mag nooit tot leeg worden herleid');
+    assert.deepEqual(gat.herleiding,[]);
+  }
+  for (const env of [{ ANDERE_BASIS:CURE_BASIS_SHA },
+    { RTG_CURE_BASIS:CURE_BASIS_SHA.replace("''",'github.sha') },
+    { RTG_CURE_BASIS:CURE_BASIS_SHA,BASH_ENV:'opstart.sh' }]) {
+    const gat=basisGat(env,{on:['  workflow_dispatch:']});
+    assert.equal(W.oordeel(gat).lokaal,false, 'Een echte of onbekende CURE-basis mag nooit tot leeg worden herleid');
+    assert.deepEqual(gat.herleiding,[]);
+  }
+});
+
+test('de herleidingstabel is gesloten: bekende lege waarden en nooit een sha', () => {
   assert.deepEqual(W.HERLEIDING.map(h => [h.atoom, h.waarde, [...h.vormen], [...h.eist]]),
-    [[BASIS_SHA, '', ['push', 'workflow_dispatch'], ['gitref:origin/main', 'schone-checkout']]]);
+    [[BASIS_SHA, '', ['push', 'workflow_dispatch'], ['gitref:origin/main', 'schone-checkout']],
+      [CURE_BASIS_SHA, '', ['workflow_dispatch'], ['gitref:origin/main', 'schone-checkout']]]);
   assert.ok(Object.isFrozen(W.HERLEIDING) && W.HERLEIDING.every(h => Object.isFrozen(h)));
   assert.throws(() => W.HERLEIDING.push({ atoom: '${{ github.sha }}', waarde: 'HEAD' }), TypeError);
 });
@@ -2546,7 +2576,8 @@ test('een herleide rij in de echte keten: zelfde argv, zelfde sleutels, alleen h
     const atomen = new Set(rij.gat.herleiding.map(h => h.naam));
     for (const [k, v] of Object.entries(yaml)) {
       if (atomen.has(k)) {
-        assert.equal(v, BASIS_SHA, plek + ' ' + k);
+        assert.equal(v, k === 'RTG_CURE_BASIS' ? CURE_BASIS_SHA : BASIS_SHA, plek + ' ' + k);
+        if (k === 'RTG_CURE_BASIS') assert.ok(rij.gat.herleiding.every(h => h.vorm === 'workflow_dispatch'), plek + ': uitsluitend dispatch');
         assert.equal(rij.omgeving[k], '', plek + ' ' + k + ' is leeg, niet berekend');
       } else assert.equal(rij.omgeving[k], v, plek + ' ' + k);
     }

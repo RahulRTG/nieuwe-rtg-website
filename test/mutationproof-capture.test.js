@@ -3,6 +3,62 @@ const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const M = require('../scripts/mutationproof-model'), runner = require('../scripts/mutationproof');
 const { temp, fixture } = require('./mutationproof-fixture');
+
+function padFixture(t) {
+  const root = temp(t), cp = require('node:child_process');
+  const git = (...args) => cp.execFileSync('git', args, { cwd: root, stdio: 'pipe' });
+  const schrijf = (p, inhoud = 'voor\n') => fs.writeFileSync(path.join(root, p), inhoud);
+  git('init', '--quiet'); git('config', 'user.name', 'Fixture'); git('config', 'user.email', 'fixture@invalid');
+  schrijf('MUTATIES.json', '{}\n');
+  const commit = () => { git('add', '--all'); git('commit', '--quiet', '-m', 'padfixture'); };
+  return { root, git, schrijf, commit };
+}
+const bijzonderePaden = ['regel\nbreuk.js', 'tab\tnaam.js', 'quote"naam.js',
+  '漢字.js', ' voor.js', 'na.js ', '[pad]*.js', 'gewoon.js'];
+for (const quotePath of ['true', 'false']) {
+  for (const status of ['werkboom', 'index', 'ongevolgd']) test(`mutatiebron bewaart exacte paden: ${status}, quotePath=${quotePath}`, t => {
+    const f = padFixture(t), C = require('../scripts/mutationproof-capture');
+    f.git('config', 'core.quotePath', quotePath);
+    if (status !== 'ongevolgd') for (const p of bijzonderePaden) f.schrijf(p);
+    f.commit();
+    for (const p of bijzonderePaden) f.schrijf(p, 'na\n');
+    f.schrijf('MUTATIES.json', '{"toetsen":{}}\n');
+    if (status === 'index') f.git('add', '--all');
+    assert.deepEqual(C.changes(f.root), bijzonderePaden.slice().sort().map(p => ({ path: p, sha256: M.hash('na\n') })),
+      'Mutatiebewijs moet de exacte Git-padidentiteit behouden');
+  });
+}
+test('mutatiebron houdt beide kanten van hernoeming en verwijdering zichtbaar', t => {
+  const f = padFixture(t), C = require('../scripts/mutationproof-capture');
+  f.schrijf('oud\n.js'); f.schrijf('weg\t.js'); f.commit();
+  fs.renameSync(path.join(f.root, 'oud\n.js'), path.join(f.root, 'nieuw\t.js'));
+  fs.rmSync(path.join(f.root, 'weg\t.js')); f.git('add', '--all');
+  assert.deepEqual(C.changes(f.root), [
+    { path: 'nieuw\t.js', sha256: M.hash('voor\n') }, { path: 'oud\n.js', sha256: null }, { path: 'weg\t.js', sha256: null }
+  ], 'Een verdwenen mutatiebron mag niet uit het bewijs verdwijnen');
+});
+test('mutatiebron blijft leeg bij ongewijzigde code en uitsluitend een registerwijziging', t => {
+  const f = padFixture(t), C = require('../scripts/mutationproof-capture');
+  f.schrijf('ongewijzigd.js'); f.commit();
+  assert.deepEqual(C.changes(f.root), []);
+  f.schrijf('MUTATIES.json', '{"toetsen":{}}\n');
+  assert.deepEqual(C.changes(f.root), []);
+});
+test('mutatiebron weigert een symlink en een ontbrekende Git-bron', t => {
+  const f = padFixture(t), C = require('../scripts/mutationproof-capture');
+  f.schrijf('doel.js'); f.commit(); fs.symlinkSync('doel.js', path.join(f.root, 'alias.js'));
+  assert.throws(() => C.changes(f.root), /Symlink/);
+  assert.throws(() => C.changes(temp(t)));
+});
+test('mutatiebron weigert onvertaalbare Git-padbytes', t => {
+  const cp = require('node:child_process'), C = require('../scripts/mutationproof-capture');
+  const f = padFixture(t); f.commit();
+  const nativeExec = cp.execFileSync;
+  try {
+    cp.execFileSync = () => Buffer.from([0xff]);
+    assert.throws(() => C.changes(f.root), /encoded data|UTF-8/i);
+  } finally { cp.execFileSync = nativeExec; }
+});
 test('restoration retains raw motor output but reinstates exact candidate register bytes', t => {
   const C = require('../scripts/mutationproof-capture'), dir = temp(t);
   const source = path.join(dir, 'source'), clone = path.join(dir, 'clone'), out = path.join(dir, 'out');
@@ -42,9 +98,19 @@ test('capture keeps raw calls and allocates a different disposable PG database f
     if (cmd === 'git' && args[0] === 'diff' && fs.readFileSync(path.join(dir, 'subject.js'), 'utf8') !== original) stdout = 'subject.js';
     if (cmd === 'git' && args[0] === 'show') stdout = Buffer.from(original);
     return { status: 0, stdout, stderr: '' };
+  }, execFileSync(cmd, args) {
+    assert.equal(cmd, 'git');
+    assert.ok(args.includes('-z'), 'De gedeelde lezer moet nulgescheiden paden opvragen');
+    if (args.includes('diff')) return Buffer.from(fs.readFileSync(path.join(dir, 'subject.js'), 'utf8') !== original ? 'M\0subject.js\0' : '');
+    assert.ok(args.includes('ls-files'));
+    return Buffer.alloc(0);
   } };
+  const basisContext = { module: { exports: {} }, process, TextDecoder,
+    require(id) { return id === 'child_process' ? child : require(id); } };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../scripts/lib/basis.js'), 'utf8'), basisContext);
   const context = { module: { exports: {} }, process: { env: {}, argv: [] },
-    require(id) { if (id === 'node:child_process') return child; if (id === './mutationproof-model') return M; return require(id); } };
+    require(id) { if (id === 'node:child_process') return child; if (id === './mutationproof-model') return M;
+      if (id === './lib/basis') return basisContext.module.exports; return require(id); } };
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../scripts/mutationproof-capture.js'), 'utf8'), context);
   const config = { root: dir, output: out, name: 'fixture.test.js', pg: true, commit, testSha256: M.hash(fs.readFileSync(fixtureFile)) };
   let undo = context.module.exports.install(config);

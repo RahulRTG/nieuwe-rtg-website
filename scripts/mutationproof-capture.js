@@ -3,6 +3,7 @@
 // preload is not inherited by test children; it changes no test or assertion.
 const fs = require('node:fs'), path = require('node:path'), cp = require('node:child_process');
 const M = require('./mutationproof-model');
+const { gewijzigdePaden } = require('./lib/basis');
 const native = cp.spawnSync;
 function command(cmd, args, options = {}) {
   const r = native(cmd, args, { encoding: 'utf8', timeout: 30000, ...options });
@@ -10,9 +11,10 @@ function command(cmd, args, options = {}) {
   return String(r.stdout || '').trim();
 }
 function changes(root) {
-  const tracked = command('git', ['diff', '--name-only', 'HEAD', '--'], { cwd: root }).split('\n');
-  const extra = command('git', ['ls-files', '--others', '--exclude-standard'], { cwd: root }).split('\n');
-  return [...new Set([...tracked, ...extra])].filter(p => p && p !== 'MUTATIES.json').sort().map(p => ({
+  // Dezelfde NUL-veilige lezer als de deltapoort. Geen rename-vouwing: ook de
+  // verdwenen bron moet zichtbaar blijven en door de capture worden geweigerd.
+  const paden = gewijzigdePaden(root, 'HEAD', 'werkboom', { ongevolgd: true, hernoemingen: false });
+  return [...new Set(paden.map(p => p.pad))].filter(p => p !== 'MUTATIES.json').sort().map(p => ({
     path: p, sha256: fs.existsSync(path.join(root, p)) ? M.hash(fs.readFileSync(M.file(root, p))) : null }));
 }
 function restoreRegister(root, source, output, expectedHash) {

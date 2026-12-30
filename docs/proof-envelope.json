@@ -1,0 +1,1549 @@
+{
+  "format": "rtg-proof-envelope-candidate-v1",
+  "baseCommit": "73f3a52c07e2925eea91f218c0077201563f9a19",
+  "changes": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "71eef40420dfda054dc5b2a1b6d907b394722cec"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "c5d277ce939dbdfc9799a8ac900c047bb063498c"
+      }
+    },
+    {
+      "path": ".github/workflows/voorbereiding.yml",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "5f12ba1fd7453d95d818683af2c245ca1ab7cca0"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "345ede2da07db1272d650fa83a45c1ec06096c8a"
+      }
+    },
+    {
+      "path": "AANROEPGRAAF.json",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "f1ef5727ae4d013a36533eda9fc87dc701234b47"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "0af376da29f7940873d9d5b080e49347aa6e1dc6"
+      }
+    },
+    {
+      "path": "ARCHITECTUUR.md",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "2092192caf121109fbb5f37e854927c3923642a2"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "c8cd4d9f007c3b06093afca94ce5a6518e3b67f5"
+      }
+    },
+    {
+      "path": "BEWIJS.md",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "987b9e6c7716ad9badd83a060e8a587515d56a49"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "c070599945872eeb144f69afca9c902d884528f9"
+      }
+    },
+    {
+      "path": "BEWIJSLADDER.json",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "392e315f30a024cd2d1fce8199d148187281da19"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "095f60cb23616ece0229c7f58cefdf44ebe0f16b"
+      }
+    },
+    {
+      "path": "CODE.md",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "de55cefe7cf1c823016d6e0c6bd2842420629c84"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "1f1ac0251fffecbc0c772ac67f1653dd3c4fd37d"
+      }
+    },
+    {
+      "path": "DOCUMENTENKAART.md",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "88fa1cee14b8d72c34360a99a785a584a910e9ef"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "112b131569f5f8e6e2ca53a278e4a70e33ca5600"
+      }
+    },
+    {
+      "path": "EXPERIENCEWERKT.json",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "2d8da90be2727249e6561e361f760d712b953b06"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "55512844f0a1a9c950d8ace2507b899df03ab6d3"
+      }
+    },
+    {
+      "path": "FUNCTIES.md",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "a7c1174f1e2de749dfe58ec87efc1b7dd8a01796"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "b0b11db1638aa688ae7d36077f6c5873195feab3"
+      }
+    },
+    {
+      "path": "KERNHERKOMST.json",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "a0468187f5b3c5f2350bd7901e88d2a154cd4e60"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "aa887c373c319f2bce9c58f6fcb406781d903f91"
+      }
+    },
+    {
+      "path": "MUTATIES.json",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "5fcfdf086f9a161e1b307d18b71e68881fbe4d9e"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "0c3425dd3143b6bbe5feec344bff393b5b593328"
+      }
+    },
+    {
+      "path": "STILLEZING.json",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "1a431f8e66598ed4bf41ffe72a1cca57d11f87fc"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "9aad6de826a471403807cec5ac902a7eebcaa363"
+      }
+    },
+    {
+      "path": "SYMBOLEN.json",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "424b0e964b91f57b9654dc201332f951256bae1c"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "4e3a413074f632614a7b3e87558af3859d44c0a1"
+      }
+    },
+    {
+      "path": "docs/cure.md",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "01e8bfffa1eb0efdc434c62f6ae711e638dd3977"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "a389bf7c4df6e8fb2f4662c6a66f5bffc0f64882"
+      }
+    },
+    {
+      "path": "scripts/ast-scan.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "a8f77ed7292156e80ab8b645eebf652000001504"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "608033018741161f85e57cad890da0cf79ae4a28"
+      }
+    },
+    {
+      "path": "scripts/ast/regels.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "6d1dc6e5f4cbd8925d9d154995e961bf80a34724"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "3a72e06d19fb8b6e2feb2ca071b06a23c72e7928"
+      }
+    },
+    {
+      "path": "scripts/bewijsschuld.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "be653f85e259e2206cf5b122b1622378ddcdb489"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "29eb4a451b0e3488e6fedcd0246899faab91d7a8"
+      }
+    },
+    {
+      "path": "scripts/codearchitect.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "c4ee10e987c091e4af71c8828b3a7061727ef548"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "4697748a050f2a511bb034ff9c23f1abde9d0966"
+      }
+    },
+    {
+      "path": "scripts/geheimen.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "3b372bdf9e14a0056105aaca44915987a0b3e38e"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "f196d115e29863b1ac220cc835f7bfe22839de08"
+      }
+    },
+    {
+      "path": "scripts/herhaalpakket.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "3153afc17c7b740abafc187d22c5ccd91996a62b"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "536fbe67accc74c583fac5214609247fbfd5fcf8"
+      }
+    },
+    {
+      "path": "scripts/invoerijking.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "b3e1e9140ced265b1e7d494c9169393168f85f25"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "575d28311956ec1399672c8659f7515e44aacfb2"
+      }
+    },
+    {
+      "path": "scripts/lib/basis.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "e19f4e337c135bf42b7c38f9449ad07af0a941c1"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "a3f6a77392df9d3361739e30c234655cee7ef5de"
+      }
+    },
+    {
+      "path": "scripts/lib/bewijsschuld-plan.js",
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "b6bb22d8cf12f8924aaed971885061aa1f657655"
+      }
+    },
+    {
+      "path": "scripts/lib/ci-beleidsgrens.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "e9d81df2b09b28d194aa68055e9eb5426ecb7a66"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "561e893d840db834a08424e69ce22dd0d7c41473"
+      }
+    },
+    {
+      "path": "scripts/lib/ci-voorbereiding.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "ae34a4f4542cbf69ade619d0ac6519fe16713dcd"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "0ec09164344b407c5fb2cf332ff0ff46279717cd"
+      }
+    },
+    {
+      "path": "scripts/lib/codearchitect-preflight-cli.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "3715fac2d0e1d71a989199e349965cbaf04bb075"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "b9cb55a42579fc88e917f7a52821d9e3b75b5d3f"
+      }
+    },
+    {
+      "path": "scripts/lib/herhaalhistorie.js",
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "84f95a0ecead90f9d51febd21784ddef22934319"
+      }
+    },
+    {
+      "path": "scripts/lib/herhaaltransformatie.js",
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "13d2a3edf9aae70fc828e252a6133cfbf192078b"
+      }
+    },
+    {
+      "path": "scripts/lib/herhaalvergelijking.js",
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "28197882c08f8833ac27624ae2950c119ef9c008"
+      }
+    },
+    {
+      "path": "scripts/lib/pr-voorbereiding.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "2f53e0cd690df8601f769abcd0af4b12153c3c09"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "140a27a130e3a004a115372b14b386df6f27a27c"
+      }
+    },
+    {
+      "path": "scripts/lib/proof-envelope-candidate.js",
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "5f8c800d0ae5851b3f7b9065b077e67a0a51da74"
+      }
+    },
+    {
+      "path": "scripts/lib/proof-envelope-cure.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "727448698f5da78d68597ad5f5d3aca430b563d8"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "b578b8f589196fe7b2101ad3471138b89ee0fb78"
+      }
+    },
+    {
+      "path": "scripts/lib/proof-envelope.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "489d35074c7dad93f731a5562b782fe5e832fb4a"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "d5cbf8b922f873c1399ec1fd600c41eafb73fc47"
+      }
+    },
+    {
+      "path": "scripts/lib/voorbereidingsproces.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "2ca89583c071ef8ffd36cadcc74d53d0101a8a5c"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "d6bbf8654493135ce328d41ba1a5b88c00bd85a4"
+      }
+    },
+    {
+      "path": "scripts/lib/voorbereidingsrapport.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "4af9459ef54f8d2b1970e3d7b56a40ae2fe9972a"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "c53365ca0ae8607815fed8bef5ef5089df1bfa62"
+      }
+    },
+    {
+      "path": "scripts/lib/werkstroom.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "0553ce2ab60eb908dce158ad1bd8c5324928a9c3"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "ebf7c4b2f3acfef003bd5cc159f43472dc1f1a91"
+      }
+    },
+    {
+      "path": "scripts/mutationproof-capture.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "3928d228035fe08624f5d7bd0dec8ce8c09ca2d0"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "5cbf282fcc44cf77abd4272c45645a12c778f4ce"
+      }
+    },
+    {
+      "path": "scripts/pr-ready.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "9feb60aa6aebd58014e50054b92b4df8c1273966"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "3f4b60d1a33008131b63530e039677cbbb3d043b"
+      }
+    },
+    {
+      "path": "scripts/schermfunctie.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "571366cca4d8a2747c02fbf646caa6418f4ec113"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "4f03ef3b54ff219eefdceffaeec81a73b70f5252"
+      }
+    },
+    {
+      "path": "test/ast-scan.test.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "794a939d32e7e8719feed7852d62280dfdeddc63"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "662f0d20c0038b608544fbe14e96c3957ec7bed0"
+      }
+    },
+    {
+      "path": "test/bewijsschuld-plan.test.js",
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "ebf63494d45b10ca9799283a228091369d27bf2a"
+      }
+    },
+    {
+      "path": "test/ci-keten.test.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "5e3ccec94ccfce9195068d5efac12197cc444625"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "4561201123bf64a69f6f2dc69119db128380862c"
+      }
+    },
+    {
+      "path": "test/ci-lokaal.test.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "40e609c37e51469ca4b13c99cfe32a8bc63aae2d"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "59f976a62bae7aeffeddbbcfdb8b60ddf8be47ba"
+      }
+    },
+    {
+      "path": "test/codearchitect-preflight-cli.test.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "af7457a40fda60fed52ff18d24306a783fba9c80"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "1f846824af8a2256b476215fb59c6941d4da1cac"
+      }
+    },
+    {
+      "path": "test/codearchitect-preflight.test.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "ee638a3e9972a5e42180c11670bf975f9a926e3b"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "167da67f8cb8f67f267c84491d739d3e769bda03"
+      }
+    },
+    {
+      "path": "test/cure-semantiek.test.js",
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "160c7ed1be602cc938913a51e47b0d1cedf7bece"
+      }
+    },
+    {
+      "path": "test/fixtures/cure-git-historie.json",
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "5bd1e648e1dbd55173240e35939cea359b355577"
+      }
+    },
+    {
+      "path": "test/fixtures/cure-git-paden-recept.json",
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "ca17abe4c2f94b50b3d9d026830ef669036bcb38"
+      }
+    },
+    {
+      "path": "test/fixtures/cure-git-paden.cjs",
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "33a199b2e9caa648d57ee33b06748ba7b825bbb8"
+      }
+    },
+    {
+      "path": "test/fixtures/cure-persoonseis.cjs",
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "92a19d12dbe53969d04debb585664672ebb15e5f"
+      }
+    },
+    {
+      "path": "test/geheimen-paden.test.js",
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "25eb3a82972b1232269e4e099239799fe0e2f9fa"
+      }
+    },
+    {
+      "path": "test/getallen.test.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "1c09a2221a30ead3c603600d9148afad81ac8729"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "e7b154b8790b68eb87ab571f0260684c3075957e"
+      }
+    },
+    {
+      "path": "test/herhaalhistorie.test.js",
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "606c2fb88702da2720e00a99f174ded7e4a3d984"
+      }
+    },
+    {
+      "path": "test/herhaalpakket.test.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "b543247e31bd8b3fee6d2e414a89c47eefea3763"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "d4719e2f2b67e6c21f1672fd298da7992280089b"
+      }
+    },
+    {
+      "path": "test/herhaalretirement.test.js",
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "9f7a705e087a7d4b525c20f5696d87c9b3f15f30"
+      }
+    },
+    {
+      "path": "test/herhaaltransformatie.test.js",
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "39c20c14ce44266f79f4dd73d42b3236e40be3e1"
+      }
+    },
+    {
+      "path": "test/herhaalvergelijking.test.js",
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "cdf8a68086e15b3b0a372ba26578b0b0279fa4cd"
+      }
+    },
+    {
+      "path": "test/jobreplay.test.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "0e685ef5fc91cd195214f8a647ebb6a6af023caf"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "dbedd7eaa02b3be1b80e7ed1694a080899ab3ebc"
+      }
+    },
+    {
+      "path": "test/ketenlokaal.test.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "0f8649289137dc4095330ae620870475fde15042"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "1e68b698513acf5228478f5e9be749626de94352"
+      }
+    },
+    {
+      "path": "test/mutationproof-capture.test.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "11f2f99d634f4a79abcec625a0fffa67dfb8b49c"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "1352842929a69abd41311828e274047011357160"
+      }
+    },
+    {
+      "path": "test/pr-voorbereiding-hostslot.test.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "31cd519a3b0a18e730810ea48111c08bb61ea9b6"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "6f13f9d898b88c467217462f1268c4fd94c92ac8"
+      }
+    },
+    {
+      "path": "test/pr-voorbereiding.test.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "212f5b33f425d8ab21f8f405e1e5964008cfe0c5"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "71674d5a75db967fe0971a95933c7de768ee5b58"
+      }
+    },
+    {
+      "path": "test/proof-envelope-candidate.test.js",
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "f2f6a5a308abb00963347ae44dc85cb561d28e57"
+      }
+    },
+    {
+      "path": "test/proof-envelope-cure.test.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "114dbfc70f200a22dbb53d4a6683f63703aecdda"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "aaa57e9a5dbf1479cc389e8266328b8c3e7bfe86"
+      }
+    },
+    {
+      "path": "test/proof-envelope-discovery.test.js",
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "3f48bc5f5c54b5fd921012bc7f67c021f3e7626d"
+      }
+    },
+    {
+      "path": "test/proof-envelope-worktrees.test.js",
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "7f892ac3677f00260c8cefa56f385a1d23ae9800"
+      }
+    },
+    {
+      "path": "test/voorbereidingsbewijs.test.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "8a5a0d3589e3e42c9f32d3bd1d52bfe65aec0479"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "2854222377d3756e93cb373a3f940e6b8fbac740"
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "version": 1,
+      "taskId": "cure-current-main-integration",
+      "baseCommit": "73f3a52c07e2925eea91f218c0077201563f9a19",
+      "scope": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/voorbereiding.yml",
+        "AANROEPGRAAF.json",
+        "ARCHITECTUUR.md",
+        "BEWIJS.md",
+        "BEWIJSLADDER.json",
+        "CODE.md",
+        "DOCUMENTENKAART.md",
+        "EXPERIENCEWERKT.json",
+        "FUNCTIES.md",
+        "KERNHERKOMST.json",
+        "MUTATIES.json",
+        "STILLEZING.json",
+        "SYMBOLEN.json",
+        "docs/cure.md",
+        "scripts/ast-scan.js",
+        "scripts/ast/regels.js",
+        "scripts/bewijsschuld.js",
+        "scripts/codearchitect.js",
+        "scripts/geheimen.js",
+        "scripts/herhaalpakket.js",
+        "scripts/invoerijking.js",
+        "scripts/lib/basis.js",
+        "scripts/lib/bewijsschuld-plan.js",
+        "scripts/lib/ci-beleidsgrens.js",
+        "scripts/lib/ci-voorbereiding.js",
+        "scripts/lib/codearchitect-preflight-cli.js",
+        "scripts/lib/herhaalhistorie.js",
+        "scripts/lib/herhaaltransformatie.js",
+        "scripts/lib/herhaalvergelijking.js",
+        "scripts/lib/pr-voorbereiding.js",
+        "scripts/lib/proof-envelope-candidate.js",
+        "scripts/lib/proof-envelope-cure.js",
+        "scripts/lib/proof-envelope.js",
+        "scripts/lib/voorbereidingsproces.js",
+        "scripts/lib/voorbereidingsrapport.js",
+        "scripts/lib/werkstroom.js",
+        "scripts/mutationproof-capture.js",
+        "scripts/pr-ready.js",
+        "scripts/schermfunctie.js",
+        "test/ast-scan.test.js",
+        "test/bewijsschuld-plan.test.js",
+        "test/ci-keten.test.js",
+        "test/ci-lokaal.test.js",
+        "test/codearchitect-preflight-cli.test.js",
+        "test/codearchitect-preflight.test.js",
+        "test/cure-semantiek.test.js",
+        "test/fixtures/cure-git-historie.json",
+        "test/fixtures/cure-git-paden-recept.json",
+        "test/fixtures/cure-git-paden.cjs",
+        "test/fixtures/cure-persoonseis.cjs",
+        "test/geheimen-paden.test.js",
+        "test/getallen.test.js",
+        "test/herhaalhistorie.test.js",
+        "test/herhaalpakket.test.js",
+        "test/herhaalretirement.test.js",
+        "test/herhaaltransformatie.test.js",
+        "test/herhaalvergelijking.test.js",
+        "test/jobreplay.test.js",
+        "test/ketenlokaal.test.js",
+        "test/mutationproof-capture.test.js",
+        "test/pr-voorbereiding-hostslot.test.js",
+        "test/pr-voorbereiding.test.js",
+        "test/proof-envelope-candidate.test.js",
+        "test/proof-envelope-cure.test.js",
+        "test/proof-envelope-discovery.test.js",
+        "test/proof-envelope-worktrees.test.js",
+        "test/voorbereidingsbewijs.test.js"
+      ],
+      "sources": [
+        {
+          "path": ".github/workflows/ci.yml",
+          "blob": "71eef40420dfda054dc5b2a1b6d907b394722cec"
+        },
+        {
+          "path": ".github/workflows/voorbereiding.yml",
+          "blob": "5f12ba1fd7453d95d818683af2c245ca1ab7cca0"
+        },
+        {
+          "path": "AANROEPGRAAF.json",
+          "blob": "f1ef5727ae4d013a36533eda9fc87dc701234b47"
+        },
+        {
+          "path": "ARCHITECTUUR.md",
+          "blob": "2092192caf121109fbb5f37e854927c3923642a2"
+        },
+        {
+          "path": "BEWIJS.md",
+          "blob": "987b9e6c7716ad9badd83a060e8a587515d56a49"
+        },
+        {
+          "path": "BEWIJSLADDER.json",
+          "blob": "392e315f30a024cd2d1fce8199d148187281da19"
+        },
+        {
+          "path": "CODE.md",
+          "blob": "de55cefe7cf1c823016d6e0c6bd2842420629c84"
+        },
+        {
+          "path": "DOCUMENTENKAART.md",
+          "blob": "88fa1cee14b8d72c34360a99a785a584a910e9ef"
+        },
+        {
+          "path": "EXPERIENCEWERKT.json",
+          "blob": "2d8da90be2727249e6561e361f760d712b953b06"
+        },
+        {
+          "path": "FUNCTIES.md",
+          "blob": "a7c1174f1e2de749dfe58ec87efc1b7dd8a01796"
+        },
+        {
+          "path": "KERNHERKOMST.json",
+          "blob": "a0468187f5b3c5f2350bd7901e88d2a154cd4e60"
+        },
+        {
+          "path": "MUTATIES.json",
+          "blob": "5fcfdf086f9a161e1b307d18b71e68881fbe4d9e"
+        },
+        {
+          "path": "STILLEZING.json",
+          "blob": "1a431f8e66598ed4bf41ffe72a1cca57d11f87fc"
+        },
+        {
+          "path": "SYMBOLEN.json",
+          "blob": "424b0e964b91f57b9654dc201332f951256bae1c"
+        },
+        {
+          "path": "docs/cure.md",
+          "blob": "01e8bfffa1eb0efdc434c62f6ae711e638dd3977"
+        },
+        {
+          "path": "scripts/ast-scan.js",
+          "blob": "a8f77ed7292156e80ab8b645eebf652000001504"
+        },
+        {
+          "path": "scripts/ast/regels.js",
+          "blob": "6d1dc6e5f4cbd8925d9d154995e961bf80a34724"
+        },
+        {
+          "path": "scripts/bewijsschuld.js",
+          "blob": "be653f85e259e2206cf5b122b1622378ddcdb489"
+        },
+        {
+          "path": "scripts/codearchitect.js",
+          "blob": "c4ee10e987c091e4af71c8828b3a7061727ef548"
+        },
+        {
+          "path": "scripts/geheimen.js",
+          "blob": "3b372bdf9e14a0056105aaca44915987a0b3e38e"
+        },
+        {
+          "path": "scripts/herhaalpakket.js",
+          "blob": "3153afc17c7b740abafc187d22c5ccd91996a62b"
+        },
+        {
+          "path": "scripts/invoerijking.js",
+          "blob": "b3e1e9140ced265b1e7d494c9169393168f85f25"
+        },
+        {
+          "path": "scripts/lib/basis.js",
+          "blob": "e19f4e337c135bf42b7c38f9449ad07af0a941c1"
+        },
+        {
+          "path": "scripts/lib/ci-beleidsgrens.js",
+          "blob": "e9d81df2b09b28d194aa68055e9eb5426ecb7a66"
+        },
+        {
+          "path": "scripts/lib/ci-voorbereiding.js",
+          "blob": "ae34a4f4542cbf69ade619d0ac6519fe16713dcd"
+        },
+        {
+          "path": "scripts/lib/codearchitect-preflight-cli.js",
+          "blob": "3715fac2d0e1d71a989199e349965cbaf04bb075"
+        },
+        {
+          "path": "scripts/lib/pr-voorbereiding.js",
+          "blob": "2f53e0cd690df8601f769abcd0af4b12153c3c09"
+        },
+        {
+          "path": "scripts/lib/proof-envelope-cure.js",
+          "blob": "727448698f5da78d68597ad5f5d3aca430b563d8"
+        },
+        {
+          "path": "scripts/lib/proof-envelope.js",
+          "blob": "489d35074c7dad93f731a5562b782fe5e832fb4a"
+        },
+        {
+          "path": "scripts/lib/voorbereidingsproces.js",
+          "blob": "2ca89583c071ef8ffd36cadcc74d53d0101a8a5c"
+        },
+        {
+          "path": "scripts/lib/voorbereidingsrapport.js",
+          "blob": "4af9459ef54f8d2b1970e3d7b56a40ae2fe9972a"
+        },
+        {
+          "path": "scripts/lib/werkstroom.js",
+          "blob": "0553ce2ab60eb908dce158ad1bd8c5324928a9c3"
+        },
+        {
+          "path": "scripts/mutationproof-capture.js",
+          "blob": "3928d228035fe08624f5d7bd0dec8ce8c09ca2d0"
+        },
+        {
+          "path": "scripts/pr-ready.js",
+          "blob": "9feb60aa6aebd58014e50054b92b4df8c1273966"
+        },
+        {
+          "path": "scripts/schermfunctie.js",
+          "blob": "571366cca4d8a2747c02fbf646caa6418f4ec113"
+        },
+        {
+          "path": "test/ast-scan.test.js",
+          "blob": "794a939d32e7e8719feed7852d62280dfdeddc63"
+        },
+        {
+          "path": "test/ci-keten.test.js",
+          "blob": "5e3ccec94ccfce9195068d5efac12197cc444625"
+        },
+        {
+          "path": "test/ci-lokaal.test.js",
+          "blob": "40e609c37e51469ca4b13c99cfe32a8bc63aae2d"
+        },
+        {
+          "path": "test/codearchitect-preflight-cli.test.js",
+          "blob": "af7457a40fda60fed52ff18d24306a783fba9c80"
+        },
+        {
+          "path": "test/codearchitect-preflight.test.js",
+          "blob": "ee638a3e9972a5e42180c11670bf975f9a926e3b"
+        },
+        {
+          "path": "test/getallen.test.js",
+          "blob": "1c09a2221a30ead3c603600d9148afad81ac8729"
+        },
+        {
+          "path": "test/herhaalpakket.test.js",
+          "blob": "b543247e31bd8b3fee6d2e414a89c47eefea3763"
+        },
+        {
+          "path": "test/jobreplay.test.js",
+          "blob": "0e685ef5fc91cd195214f8a647ebb6a6af023caf"
+        },
+        {
+          "path": "test/ketenlokaal.test.js",
+          "blob": "0f8649289137dc4095330ae620870475fde15042"
+        },
+        {
+          "path": "test/mutationproof-capture.test.js",
+          "blob": "11f2f99d634f4a79abcec625a0fffa67dfb8b49c"
+        },
+        {
+          "path": "test/pr-voorbereiding-hostslot.test.js",
+          "blob": "31cd519a3b0a18e730810ea48111c08bb61ea9b6"
+        },
+        {
+          "path": "test/pr-voorbereiding.test.js",
+          "blob": "212f5b33f425d8ab21f8f405e1e5964008cfe0c5"
+        },
+        {
+          "path": "test/proof-envelope-cure.test.js",
+          "blob": "114dbfc70f200a22dbb53d4a6683f63703aecdda"
+        },
+        {
+          "path": "test/voorbereidingsbewijs.test.js",
+          "blob": "8a5a0d3589e3e42c9f32d3bd1d52bfe65aec0479"
+        },
+        {
+          "path": "CONSOLIDATIE.md",
+          "blob": "cc002b9ebbd64b0e4cdecb992ec44d44a3022082"
+        },
+        {
+          "path": "NORM.json",
+          "blob": "38eb1a48d9f58a69c47f89870e4fed3b915b4062"
+        },
+        {
+          "path": "BEWIJSLUS.md",
+          "blob": "add84be0b89e05729501c8353ffe9f2284077840"
+        }
+      ],
+      "assessments": {
+        "debtReduction": {
+          "decision": "planned",
+          "finding": "De huidige main bevat de eerste padreparatie en taakinspectie, maar mist latere kandidaatbinding, begrensde evolutieproeven en bescherming van worktree- en ontdekkingstrajecten. Remote CI vond een nieuwe workflow-expressie buiten het expliciete jobreplaycorpus; die toets ontbrak bovendien in de lokale registerpoort. De bestaande historie bewaart overgangen maar nog geen volledig brongebonden herstelverloop per garantie; herhaalde basiswaarnemingen mogen behoud niet opblazen. Een enkele gunstige meting kon een voorstel dragen; meetstabiliteit vereist herhaling binnen hetzelfde budget. Receptvoorbereiding kon buiten het vergelijkingsbudget vallen; faseovergang mag geen nieuw budget geven. Vergelijking en historie misten groepering van gezamenlijk veranderende garanties; een tussenproef moet schijnbare samenhang kunnen weerleggen. CommonJS kan oude uitvoerdercode bewaren terwijl de hash bij iedere aanroep van een nieuw bronbeeld wordt gelezen; die identiteit is dan onjuist. Asynchrone proeven deelden veranderbare invoer met hun aanroeper, waardoor opdrachtidentiteit, budget en rapportmetadata konden verschuiven. Gedeelde foutpatronen kwalificeren nog geen gecontroleerd broncontrast; de combinatie van ingreep en context kan verborgen derde wijzigingen bevatten. De gedeelde Git-boomlezer kon gewijzigd zijn zonder dat de eigen bronhash van de uitvoerder veranderde. Een recept kon een meegegeven oorzaakproef negeren; contrastonderzoek en reparatievoorstel waren nog niet uitvoerbaar verbonden. Mutatiebewijs splitste Git-paduitvoer nog op regeleinden en kon bijzondere bronpaden verliezen. Een AST-onderzoek vond drie indexlezers met regelsplitsing; de geheimenscanner meldde aantoonbaar schoon bij een gevolgd synthetisch geheim met regeleinde in de naam. De geheimenscanner sloeg onleesbare invoer stil over en kon een onvolledige meting schoon noemen. Symbolen en aanroepgraaf liepen achter op respectievelijk 2124 en 3178 gewijzigde invoeren. De vernieuwde symbolen maakten twee afhankelijke Loop Fabric-projecties verouderd; de volledige registerpoort detecteerde dit. Historisch onderzoek kon geen mergegeschiedenis meten; opsommingsvolgorde tussen takken mag geen oorzaak- of herstelkennis worden. Remote CI vond 47 achterlopende architectuurgetallen in twee documenten; de bestaande getallentoets ontbrak in lokale registervoorbereiding. Bestaande schuldvoorraad mist een brongebonden onderzoeksvolgorde met expliciete voorwaarden en zichtbare restposten. De bestaande AST-scanner verborg uitzonderingen uit controleregels; de losse Git-padpatroonanalyse ontbrak in permanente controles. Budgetinvoer kon door coercie of normalisatie stil verdwijnen; ontbrekende en ongeldige grenzen waren niet onderscheiden. De bestaande schuldplanner controleerde geen gezamenlijk gedeclareerd middelenbeslag; tijdens kwalificatie wijzigde main naar 73f3a52c0 via PR 826. Bewijshergebruik negeerde PATH terwijl subprocessen daardoor een andere uitvoerder konden kiezen. De voorbereidingsingang had alleen tijdsgrenzen per controle; een aangevraagd totaalbudget kon de hele ronde niet stoppen. Een procesleider kan verdwijnen tussen de groepslijst en de aparte identiteitslezing, waardoor ook een inmiddels volledig verdwenen groep onzeker blijft. De bestaande alle-ouders-historie rapporteerde overgangen, maar nog geen afzonderlijk behoud en terugkeer langs vertakkingen.",
+          "rationale": "Herbeoordeling van het integratieverschil na de externe merges van #828, #829 en #834. Geen oorspronkelijke preflight-tijdstempel of onafhankelijke goedkeuring geclaimd.",
+          "validationPlan": "Behoud alle broncontroles van main; herhaal Envelope-, voorbereiding-, historie-, vergelijking-, transformatie-, retirement- en semantische proeven. Genereer registers via hun eigenaren en laat de bronpoort falen bij ontbrekend bewijs.",
+          "sources": [
+            ".github/workflows/ci.yml",
+            ".github/workflows/voorbereiding.yml",
+            "AANROEPGRAAF.json",
+            "ARCHITECTUUR.md",
+            "BEWIJS.md",
+            "BEWIJSLADDER.json",
+            "CODE.md",
+            "DOCUMENTENKAART.md",
+            "EXPERIENCEWERKT.json",
+            "FUNCTIES.md",
+            "KERNHERKOMST.json",
+            "MUTATIES.json",
+            "STILLEZING.json",
+            "SYMBOLEN.json",
+            "docs/cure.md",
+            "scripts/ast-scan.js",
+            "scripts/ast/regels.js",
+            "scripts/bewijsschuld.js",
+            "scripts/codearchitect.js",
+            "scripts/geheimen.js",
+            "scripts/herhaalpakket.js",
+            "scripts/invoerijking.js",
+            "scripts/lib/basis.js",
+            "scripts/lib/ci-beleidsgrens.js",
+            "scripts/lib/ci-voorbereiding.js",
+            "scripts/lib/codearchitect-preflight-cli.js",
+            "scripts/lib/pr-voorbereiding.js",
+            "scripts/lib/proof-envelope-cure.js",
+            "scripts/lib/proof-envelope.js",
+            "scripts/lib/voorbereidingsproces.js",
+            "scripts/lib/voorbereidingsrapport.js",
+            "scripts/lib/werkstroom.js",
+            "scripts/mutationproof-capture.js",
+            "scripts/pr-ready.js",
+            "scripts/schermfunctie.js",
+            "test/ast-scan.test.js",
+            "test/ci-keten.test.js",
+            "test/ci-lokaal.test.js",
+            "test/codearchitect-preflight-cli.test.js",
+            "test/codearchitect-preflight.test.js",
+            "test/getallen.test.js",
+            "test/herhaalpakket.test.js",
+            "test/jobreplay.test.js",
+            "test/ketenlokaal.test.js",
+            "test/mutationproof-capture.test.js",
+            "test/pr-voorbereiding-hostslot.test.js",
+            "test/pr-voorbereiding.test.js",
+            "test/proof-envelope-cure.test.js",
+            "test/voorbereidingsbewijs.test.js",
+            "CONSOLIDATIE.md",
+            "NORM.json",
+            "BEWIJSLUS.md"
+          ]
+        },
+        "consolidation": {
+          "decision": "planned",
+          "finding": "De vernieuwde bronvoorbereiding en de CURE-kandidaatcontrole moeten één vaste voorpoort blijven; dubbele CI-omgevingsblokken en parallelle ketens zijn onjuist. De lokale keten miste de exacte lege CURE-dispatchvorm; PR- en push-commits mogen niet worden vervangen door lege waarden. Herstelverloop kan uit dezelfde gemeten kolommen worden afgeleid, zonder tweede kennisregister of motor. Main veranderde tijdens kwalificatie door PR #834; de oude basisronde is ongeldig en de nieuwe integratie vereist volledige hercontrole.",
+          "rationale": "Herbeoordeling van het integratieverschil na de externe merges van #828, #829 en #834. Geen oorspronkelijke preflight-tijdstempel of onafhankelijke goedkeuring geclaimd.",
+          "validationPlan": "Behoud alle broncontroles van main; herhaal Envelope-, voorbereiding-, historie-, vergelijking-, transformatie-, retirement- en semantische proeven. Genereer registers via hun eigenaren en laat de bronpoort falen bij ontbrekend bewijs.",
+          "sources": [
+            ".github/workflows/ci.yml",
+            ".github/workflows/voorbereiding.yml",
+            "AANROEPGRAAF.json",
+            "ARCHITECTUUR.md",
+            "BEWIJS.md",
+            "BEWIJSLADDER.json",
+            "CODE.md",
+            "DOCUMENTENKAART.md",
+            "EXPERIENCEWERKT.json",
+            "FUNCTIES.md",
+            "KERNHERKOMST.json",
+            "MUTATIES.json",
+            "STILLEZING.json",
+            "SYMBOLEN.json",
+            "docs/cure.md",
+            "scripts/ast-scan.js",
+            "scripts/ast/regels.js",
+            "scripts/bewijsschuld.js",
+            "scripts/codearchitect.js",
+            "scripts/geheimen.js",
+            "scripts/herhaalpakket.js",
+            "scripts/invoerijking.js",
+            "scripts/lib/basis.js",
+            "scripts/lib/ci-beleidsgrens.js",
+            "scripts/lib/ci-voorbereiding.js",
+            "scripts/lib/codearchitect-preflight-cli.js",
+            "scripts/lib/pr-voorbereiding.js",
+            "scripts/lib/proof-envelope-cure.js",
+            "scripts/lib/proof-envelope.js",
+            "scripts/lib/voorbereidingsproces.js",
+            "scripts/lib/voorbereidingsrapport.js",
+            "scripts/lib/werkstroom.js",
+            "scripts/mutationproof-capture.js",
+            "scripts/pr-ready.js",
+            "scripts/schermfunctie.js",
+            "test/ast-scan.test.js",
+            "test/ci-keten.test.js",
+            "test/ci-lokaal.test.js",
+            "test/codearchitect-preflight-cli.test.js",
+            "test/codearchitect-preflight.test.js",
+            "test/getallen.test.js",
+            "test/herhaalpakket.test.js",
+            "test/jobreplay.test.js",
+            "test/ketenlokaal.test.js",
+            "test/mutationproof-capture.test.js",
+            "test/pr-voorbereiding-hostslot.test.js",
+            "test/pr-voorbereiding.test.js",
+            "test/proof-envelope-cure.test.js",
+            "test/voorbereidingsbewijs.test.js",
+            "CONSOLIDATIE.md",
+            "NORM.json",
+            "BEWIJSLUS.md"
+          ]
+        },
+        "retirement": {
+          "decision": "planned",
+          "finding": "De hoofdlijn heeft de factuurdatumtoets zelf gerepareerd; de overlappende oude testwijziging vervalt. Regelgebaseerde padlezing en herhaalde historische commitlezing verdwijnen alleen binnen de bewezen scope.",
+          "rationale": "Herbeoordeling van het integratieverschil na de externe merges van #828, #829 en #834. Geen oorspronkelijke preflight-tijdstempel of onafhankelijke goedkeuring geclaimd.",
+          "validationPlan": "Behoud alle broncontroles van main; herhaal Envelope-, voorbereiding-, historie-, vergelijking-, transformatie-, retirement- en semantische proeven. Genereer registers via hun eigenaren en laat de bronpoort falen bij ontbrekend bewijs.",
+          "sources": [
+            ".github/workflows/ci.yml",
+            ".github/workflows/voorbereiding.yml",
+            "AANROEPGRAAF.json",
+            "ARCHITECTUUR.md",
+            "BEWIJS.md",
+            "BEWIJSLADDER.json",
+            "CODE.md",
+            "DOCUMENTENKAART.md",
+            "EXPERIENCEWERKT.json",
+            "FUNCTIES.md",
+            "KERNHERKOMST.json",
+            "MUTATIES.json",
+            "STILLEZING.json",
+            "SYMBOLEN.json",
+            "docs/cure.md",
+            "scripts/ast-scan.js",
+            "scripts/ast/regels.js",
+            "scripts/bewijsschuld.js",
+            "scripts/codearchitect.js",
+            "scripts/geheimen.js",
+            "scripts/herhaalpakket.js",
+            "scripts/invoerijking.js",
+            "scripts/lib/basis.js",
+            "scripts/lib/ci-beleidsgrens.js",
+            "scripts/lib/ci-voorbereiding.js",
+            "scripts/lib/codearchitect-preflight-cli.js",
+            "scripts/lib/pr-voorbereiding.js",
+            "scripts/lib/proof-envelope-cure.js",
+            "scripts/lib/proof-envelope.js",
+            "scripts/lib/voorbereidingsproces.js",
+            "scripts/lib/voorbereidingsrapport.js",
+            "scripts/lib/werkstroom.js",
+            "scripts/mutationproof-capture.js",
+            "scripts/pr-ready.js",
+            "scripts/schermfunctie.js",
+            "test/ast-scan.test.js",
+            "test/ci-keten.test.js",
+            "test/ci-lokaal.test.js",
+            "test/codearchitect-preflight-cli.test.js",
+            "test/codearchitect-preflight.test.js",
+            "test/getallen.test.js",
+            "test/herhaalpakket.test.js",
+            "test/jobreplay.test.js",
+            "test/ketenlokaal.test.js",
+            "test/mutationproof-capture.test.js",
+            "test/pr-voorbereiding-hostslot.test.js",
+            "test/pr-voorbereiding.test.js",
+            "test/proof-envelope-cure.test.js",
+            "test/voorbereidingsbewijs.test.js",
+            "CONSOLIDATIE.md",
+            "NORM.json",
+            "BEWIJSLUS.md"
+          ]
+        }
+      },
+      "results": {
+        "debtReduction": {
+          "outcome": "improved",
+          "summary": "Latere CURE-meetgrenzen en weigeringen sluiten aan op de actuele hoofdlijn; inspectie blijft verplicht voordat uitvoerende controles starten. Het expressiecorpus controleert nu de CURE-basisvoorrang en ontbrekende invoer; de bestaande markering neemt de replaytoets mee in voorbereiding. Historie rapporteert herstel, behouden meetcommits en terugkeer per garantie; onvolledige, instabiele of verouderde meting levert geen herstelverloop. Iedere basis en kandidaat wordt tweemaal in verse worktrees en processen gemeten; afwijking, ontbrekende herhaling of onbekend bewijs blokkeert voorstellen en herstelkennis. Het oorspronkelijke receptbudget omvat broninspectie, patch, kandidaatopbouw en opruiming; de vergelijking krijgt resterende tijd en de laatste broncontrole bewaakt het eindbesluit. Gedeelde niet-constante PASS/FAIL-patronen over alle meetcommits leveren onderzoekssignalen, zonder causale conclusie; onvolledig bewijs trekt groepen in. Vergelijking, historie en transformatie pinnen hun bronidentiteit bij module-initialisatie en weigeren gewijzigde bron voor Git-werk; een nieuw proces herlaadt expliciet. De drie bestaande uitvoerders maken voor validatie een diepe invoerkopie; uitvoering en rapport blijven aan hetzelfde opdrachtbeeld gebonden. De bestaande vergelijker controleert een optionele vier-variantenproef: niet-lege disjuncte ingreep/context, exacte gecombineerde Git-boom en vooraf vastgelegde garanties; uitkomst ondersteunt uitsluitend het gemeten contrast. De bestaande lezer pint zijn geladen identiteit; vergelijking en recept controleren die voor uitvoering en bij het eindbesluit. Historie trekt ongeldige vergelijkingen en herstelkennis in. Een optionele oorzaakproef wordt opnieuw uitgevoerd voor kandidaatopbouw en gebonden aan voor/na, hypothese, instrument, garanties, maten en de volledige reparatie-ingreep. Tegenbewijs of onvoldoende bewijs stopt het recept. De capture gebruikt nu de bestaande UTF-8-strikte NUL-padlezing, inclusief ongevolgde paden en beide kanten van hernoemingen. Het verdwenen bronbestand blijft zichtbaar en wordt door de capture geweigerd. De geheimenscanner, invoerijking en scherminventaris gebruiken gevolgdePaden met dezelfde bestaande UTF-8-strikte NUL-decoder. Letterlijke scopes en bestaande filters blijven behouden; beschadigde paduitvoer wordt geweigerd. De scanner weigert ongelezen en niet-reguliere geselecteerde bronnen met exit 2, zonder broninhoud of foutberichtinhoud af te drukken; indexverwijderingen blijven onderscheiden van ontbrekende werkboombronnen. De bestaande symbolen-, context- en aanroepregisters zijn in isolatie opnieuw gemeten en geïntegreerd; beide gemeten invoersporen zijn actueel, terwijl onherleidbare aanroepen en overige onbekende versheid zichtbaar blijven. Beide afhankelijke projecties zijn via hun bestaande producenten vernieuwd, zonder beleidswijziging. Optionele alle-ouders-afstamming meet maximaal 24 vervolgcommits met complete ouderinsluiting; overgangen volgen echte Git-ouders. Dubbele ouders en ongemeten zijouders worden geweigerd. Niet-lineaire afstamming levert geen lineair herstelverloop op. De bestaande generator vernieuwt uitsluitend getalmerktekens; dezelfde getallentoets wordt via de bestaande markering opgenomen in registerklopt. De bestaande schuldproducent biedt een alleen-lezen planmodus: bronbinding, zeven gescheiden prioriteiten, transitieve voorrang voor voorwaarden, zichtbare restvoorraad en weigering bij onbekende geselecteerde tellingen. Regelcrashes en ongeldige regeluitvoer geven een harde onvolledige-scanbevinding, zonder foutinhoud en zonder andere regels stil te leggen. De bestaande AST-scan signaleert zeven gekwalificeerde syntactische Git-padvarianten als onderzoekssignaal, geen schuldclaim. De bestaande Envelope en CLI weigeren ongeldige budgetdeclaraties, houden onbekend en nul apart en bewaren reviewtijd naast reken-, token- en CI-grenzen. Dit is invoerintegriteit, geen gezamenlijke verbruikshandhaving. Schuldplan v2 toetst alle reserveringen inclusief voorwaarden op afzonderlijke reken-, token-, review- en CI-grenzen. Overschrijding en onbekenden leveren geen volgorde; alle schuld blijft zichtbaar. V1 blijft expliciet zonder budgetbeoordeling. De bestaande omgevingshash bindt ook PATH. Een gewijzigde waarde vergt een nieuwe meting en wijziging tijdens de ronde maakt de uitslag ongeldig. De gedeelde bronpoort meet en verifieert beide rechtstreeks via Node. De bestaande CLI accepteert een strikt expliciet totaalbudget in milliseconden, combineert dat met externe annulering en de bestaande procesopruiming, en rapporteert monotone doorlooptijd met rapportbinding en zichtbaar bewijshergebruik. De bestaande procesgroepeigenaar accepteert bij een ontbrekende actuele identiteit maximaal een verse afwezigheidsmeting. Alleen nul levende groepsleden maakt opruiming mogelijk; andere identiteit, levende kinderen en onbekende of defecte meting blijven gesloten zonder signaal. De historiemeter rapporteert per garantie echte FAIL-naar-PASS-oorsprongen, bereikbare PASS-ouderkanten en eerste terugkeerkanten. Een fout beëindigt dat pad; een groene zijtak of merge wist de fout niet uit. Onvolledig bewijs levert geen herstelpaden.",
+          "remaining": "Algemene oorzaakanalyse, onafhankelijke examens, portfolio-optimalisatie en langdurige effectiviteit blijven open. Lokale instrumentproeven zijn geen volledige productkwalificatie. Werkelijke gezamenlijke verbruiksmeting en automatische stop blijven open; de nieuwe hoofdijn bevat een expliciet ongecontroleerde payrolljaargang, geen CURE-kwalificatie daarvan. PATH-binding kwalificeert geen binaire inhoud op hetzelfde pad, overige omgevingsvariabelen of externe diensten; geen algemene runtime-attestatie. Het optionele CLI-budget meet de huidige voorbereidingsaanroep, geen CPU-, token- of reviewverbruik. Koppeling aan alle taak-Envelopes en gedeeld verbruik over processen blijven open; cleanup kan na de tijdsgrens eindigen. Het incidentele Slotsuite-opruimprobleem blijft afzonderlijk geregistreerd; een nieuwe volledige ronde is een hermeting, geen oorzaakbewijs voor dit incident. Herstelpaden zijn begrensde historische waarnemingen, geen kalenderduur, oorzaak of zelfstandig gekwalificeerde effectiviteitslessen.",
+          "verification": "313 gecombineerde CURE-, CI-model- en voorbereidingsproeven slagen op Node 26.15.1. Daarnaast 89 ketenproeven; bronfasemutatie 25/1/25 en dispatchmutatie 118/3/118. Volledige kandidaatvoorbereiding blijft afzonderlijk gemeten. De remote corpusfout is lokaal gereproduceerd; daarna slagen 153 replay- en CI-modeltests op Node 26.15.1 (.release/cure/replay-corpus-after.tap). Nieuwe historische uitbreiding: 113 gecombineerde instrumenttests groen en gerichte mutatie 24/3/24 op Node 26.15.1. Oude aantallen hierboven zijn historische metingen; nieuwe volledige voorbereiding kwalificeert de huidige kandidaat afzonderlijk. Stabiliteitsuitbreiding: 123 gecombineerde instrumenttests groen, mutatie 48/8/48 op Node 26.15.1; zie .release/cure/stability-after.tap en de bestaande mutatieregistratie. De eerdere historie-mutatie blijft historisch: haar fixture is aangepast aan twee processen per kolom. Receptbudget: 133 gecombineerde tests groen; gerichte mutatie 26/2/26 op Node 26.15.1. Oude mutaties blijven historisch gebonden; de gedeelde budgetvalidatie wijzigt ook de vergelijkerbron. Bewijs: .release/cure/recipe-budget-final.tap en MUTATIES.json. Oorzaaksignalen: 143 gecombineerde instrumenttests groen op Node 26.15.1; gerichte mutatie 56/2/56; bytegelijke historische Git-padmodules tonen 2/8, 4/8 en 8/8 garanties en een groep die door de tussenvariant uiteenvalt in 2 en 4. Bewijs: .release/cure/causal-signals-real.json en MUTATIES.json; geen volledige historische repositorykwalificatie. Bronlifecycle: zes nieuwe tegenproeven rood op de oude code, daarna 149 gecombineerde instrumenttests groen op Node 26.15.1. Nieuwe gerichte mutaties: vergelijking 58/2/58, historie 28/2/28, transformatie 28/2/28; brongebonden in MUTATIES.json. Oudere bronmutaties blijven historisch. Invoerbinding: zes regressies rood op oude bron; 155 gecombineerde instrumenttests groen op Node 26.15.1. Gerichte mutaties: vergelijking 60/2/60, historie 30/2/30, transformatie 30/1/30. De eerste onvolledige historiedeclaratie is bewaard en afzonderlijk gecorrigeerd; zie .release/cure/input-snapshot-*.tap en MUTATIES.json. Broncontrast: 173 gecombineerde tests groen op Node 26.15.1. Bytegelijke historische RTG-padmodules ondersteunen herstel van tab/newline/quote/retirement in beide quotePath-contexten en weerleggen de strengere Unicode-hypothese. Gerichte combinatiecontrole-mutatie 78/2/78 op 13a13838d; volledige voorbereiding wordt afzonderlijk gebonden; zie .release/cure/causal-contrast-real.json en MUTATIES.json. Lezerbinding: zeven nieuwe tegenproeven rood op oude bron, daarna 195 gecombineerde instrument- en beleidsgrenstests groen op Node 26.15.1. Gerichte mutatie en volledige voorbereiding blijven afzonderlijk brongebonden; zie .release/cure/reader-binding-*.tap en MUTATIES.json. Causale receptkoppeling: twaalf tegenproeven rood op oude bron; 196 gecombineerde instrumenttests groen op Node 26.15.1. Bytegelijke historische RTG-padmodules leveren een voorstel bij de ondersteunde hypothese en geen kandidaat bij de weerlegde hypothese. Bewijs: .release/cure/causal-recipe-real.json; gerichte mutatie en volledige voorbereiding blijven afzonderlijk brongebonden. Acht nieuwe tegenproeven rood op oude capture; twaalf capturetests en 31 gecombineerde tests groen. Gerichte regelsplitsingsmutatie op b3bf8c87e: 12 groen / zeven rood / 12 groen zonder skips. Zie .release/cure/mutation-path-*.tap en MUTATIES.json. Taakpreflight meldde onvoldoende algemene context; geen volledig groene voorafinspectie geclaimd. Veertien van twintig nieuwe toetsen rood op oude bron; 96 gecombineerde pad-, scanner-, invoerspoor-, delta- en capturetoetsen groen. Gerichte herkwalificatie op 5f5db1eba: capture 12/7/12 en geheimenscanner 20/3/20, zonder skips. Begrensd AST-onderzoek: drie signalen naar nul binnen 920 scripts; geen algemene semantische dekking. Zie .release/cure/secret-path-* en index-path-*. Acht nieuwe tegenproeven rood op oude scanner; 104 gecombineerde pad- en scannertests groen. Bronmutatie op ff1a7b046: 28 groen / acht rood / 28 groen, zonder skips of timeouts. Zie .release/cure/secret-read-*. Het eerder beperkte preflight-contextoordeel blijft expliciet. Na integratie slagen 53 architectuur-, preflight- en instrumenttests zonder skips. Verse statische inventaris: 6883 gelezen bestanden, 33612 symbolen; 38891 aanroepkanten en 158404 onherleidbare aanroepen. Zie .release/cure/intelligence-assessment.json en intelligence-integrated-tests.tap; geen volledige semantische dekking. De bewaarde voorbereiding op 3d7cf916b had 19 groene poorten en 2 fouten binnen 878 registertests; zes gerichte coverage/execution-tests slagen na regeneratie. De volgende volledige kandidaatvoorbereiding moet afzonderlijk slagen. Elf nieuwe tegenproeven plus een dubbele-oudertegenproef rood voor de betreffende reparatie; 208 gecombineerde instrumenttests groen. Bytegelijke historische RTG-padmodules in een echte mergefixture: vier commits, vier ouderkanten, acht proefuitvoeringen; 2/8, 8/8, 4/8 en 8/8 garanties. Bronmutatie en finale voorbereiding worden afzonderlijk gebonden; zie .release/cure/history-parents-*. Op kandidaat 20029b66e faalt een van zes getallentoetsen; na canonieke regeneratie slagen 13 getallen- en registerselectietoetsen zonder skips. Alleen gemarkeerde getallen veranderen in de gedeelde documenten; overige tekst is bytegelijk. Zie .release/cure/document-numbers-*. De remote fout blijft bewaard. 42 plan- en bestaande schuldtests groen. De gerichte prioriteitsmutatie op 95cb8347c geeft 33 groen, twee asserties rood, 33 groen; bewijs in MUTATIES.json en ../cure-portfolio-proof/. Echte registerproef toont vier geselecteerde en veertien overige posten zonder voorraadwijziging. Zie .release/cure/portfolio-*. 35 AST- en grenstests groen, volledige scan van 6594 bestanden met nul fouten en twee bestaande waarschuwingen. Gerichte mutatie op 38d201b78: 33 groen, twee rode asserties, 33 groen; geen skips of timeouts. Zie .release/cure/immune-* en ../cure-ast-immunity-proof/. Na aanscherping van een te brede foutmatch geeft de historische bron 33 rode en twee geldige controles; 86 gecombineerde Envelope-tests slagen na herstel. API-mutatie op fa5e02f23: 29/10/29; CLI op bb6c89df3: 24/4/24, zonder skips of timeouts. Eerste CLI-declaratie bleef terecht ongekwalificeerd en is bewaard. Zie .release/cure/budget-input-qualified-tests.tap en de brongebonden mutatieregistratie. Remote CI op a4bee06e3 blijft rood door de bestaande aflopende NL-payrolljaargang; geen norm of jaargang gewijzigd. Middelenplanner: 63 gerichte tests groen; mutaties 54/7/54 en 54/4/54 zonder skips of timeouts, brongebonden aan 656aaea0b en 034e5a5f9. De voorgaande remote bronvoorbereiding op c61e76c3 faalde door de gewijzigde hoofdlijn; de nieuwe combinatie vereist eigen kwalificatie. Zoekpadbinding: drie tegenproeven rood op oude bron; 51 gecombineerde tests groen. Gerichte mutatie op 99b5ee580: 29 groen, drie rood, 29 groen zonder skips of timeouts. Mislukte workflowtestopstelling bewaard en gecorrigeerd. Zie .release/cure/preparation-path-* en ../cure-preparation-path-proof/. Totaalbudget: vier nieuwe gedragsgevallen falen op de eerdere ingang; 57 gecombineerde tests slagen. Gerichte stopsignaalmutatie op 91752400e: 35 groen, een rode tegenproef, 35 groen; geen skips of timeouts. Zie .release/cure/preparation-total-* en ../cure-preparation-total-proof/. Aanvullende cachetegenproef reproduceert onterecht groen na annulering; na herstel slagen 57 gecombineerde tests. Stopsignaalmutatie op 3c5338c46: 35/1/35 zonder skips of timeouts, bron- en loghashes gecontroleerd. De volledige eerdere ronde 11ce3a39-8e9e-4554-aa0f-789ea10934e4 faalde op een Slotsuite-procesidentiteitsweigering; de afzonderlijke test slaagt, oorzaak nog niet bevestigd. Geen guard of timeout versoepeld. Zie preparation-total-cache-* en preparation-total-investigation.json. Procesafloop: 58 gecombineerde tests en de afzonderlijke echte Slotsuite-annuleringstest slagen. Gerichte mutatie op 5197d2a5a: 23/6/23 zonder skips of timeouts; zeven negatieve modelgevallen bewaken de begrenzing. De oude incidentronde had geen interleavingtrace en is niet achteraf causaal bewezen. Zie .release/cure/process-exit-* en ../cure-process-exit-proof/. De leesgrenzen zijn daarna als maxima getoetst: herkwalificatie op 0e4fa79bc geeft 23/3/23 zonder skips of timeouts; actuele bron- en loghashes gecontroleerd. Zie process-exit-bounds-* en ../cure-process-exit-bounds-proof/. Vertakt herstel: zes nieuwe gevallen rood op oude bron; 131 gecombineerde historie- en vergelijkingstests groen. Gerichte mutatie op 05cb30a67: 49/2/49 zonder skips of timeouts, bron- en zes loghashes gecontroleerd. De samenvoegproef bewaakt een gedeelde ouderkant na twee goede takken. Zie .release/cure/history-retention-* en ../cure-history-retention-proof/.",
+          "sources": [
+            {
+              "path": "scripts/lib/proof-envelope.js",
+              "blob": "d5cbf8b922f873c1399ec1fd600c41eafb73fc47"
+            },
+            {
+              "path": "scripts/lib/proof-envelope-candidate.js",
+              "blob": "5f8c800d0ae5851b3f7b9065b077e67a0a51da74"
+            },
+            {
+              "path": "scripts/lib/pr-voorbereiding.js",
+              "blob": "140a27a130e3a004a115372b14b386df6f27a27c"
+            },
+            {
+              "path": "test/proof-envelope-candidate.test.js",
+              "blob": "f2f6a5a308abb00963347ae44dc85cb561d28e57"
+            },
+            {
+              "path": "test/proof-envelope-discovery.test.js",
+              "blob": "3f48bc5f5c54b5fd921012bc7f67c021f3e7626d"
+            },
+            {
+              "path": "test/jobreplay.test.js",
+              "blob": "dbedd7eaa02b3be1b80e7ed1694a080899ab3ebc"
+            },
+            {
+              "path": "scripts/lib/herhaalhistorie.js",
+              "blob": "84f95a0ecead90f9d51febd21784ddef22934319"
+            },
+            {
+              "path": "test/herhaalhistorie.test.js",
+              "blob": "606c2fb88702da2720e00a99f174ded7e4a3d984"
+            },
+            {
+              "path": "scripts/lib/herhaalvergelijking.js",
+              "blob": "28197882c08f8833ac27624ae2950c119ef9c008"
+            },
+            {
+              "path": "test/herhaalvergelijking.test.js",
+              "blob": "cdf8a68086e15b3b0a372ba26578b0b0279fa4cd"
+            },
+            {
+              "path": "scripts/lib/herhaaltransformatie.js",
+              "blob": "13d2a3edf9aae70fc828e252a6133cfbf192078b"
+            },
+            {
+              "path": "test/herhaaltransformatie.test.js",
+              "blob": "39c20c14ce44266f79f4dd73d42b3236e40be3e1"
+            },
+            {
+              "path": "scripts/lib/ci-beleidsgrens.js",
+              "blob": "561e893d840db834a08424e69ce22dd0d7c41473"
+            },
+            {
+              "path": "scripts/mutationproof-capture.js",
+              "blob": "5cbf282fcc44cf77abd4272c45645a12c778f4ce"
+            },
+            {
+              "path": "test/mutationproof-capture.test.js",
+              "blob": "1352842929a69abd41311828e274047011357160"
+            },
+            {
+              "path": "scripts/lib/basis.js",
+              "blob": "a3f6a77392df9d3361739e30c234655cee7ef5de"
+            },
+            {
+              "path": "scripts/geheimen.js",
+              "blob": "f196d115e29863b1ac220cc835f7bfe22839de08"
+            },
+            {
+              "path": "scripts/invoerijking.js",
+              "blob": "575d28311956ec1399672c8659f7515e44aacfb2"
+            },
+            {
+              "path": "scripts/schermfunctie.js",
+              "blob": "4f03ef3b54ff219eefdceffaeec81a73b70f5252"
+            },
+            {
+              "path": "test/geheimen-paden.test.js",
+              "blob": "25eb3a82972b1232269e4e099239799fe0e2f9fa"
+            },
+            {
+              "path": "SYMBOLEN.json",
+              "blob": "4e3a413074f632614a7b3e87558af3859d44c0a1"
+            },
+            {
+              "path": "KERNHERKOMST.json",
+              "blob": "aa887c373c319f2bce9c58f6fcb406781d903f91"
+            },
+            {
+              "path": "AANROEPGRAAF.json",
+              "blob": "0af376da29f7940873d9d5b080e49347aa6e1dc6"
+            },
+            {
+              "path": "LOOP-FABRIC-COVERAGE.json",
+              "blob": "6a5ed9b20e84eec9aa5a17b9b09af2cb14335d4b"
+            },
+            {
+              "path": "LOOP-FABRIC-EXECUTION-MATRIX.json",
+              "blob": "a09536e33cd1de2a4846ab4048785c278f5d18bb"
+            },
+            {
+              "path": "CODE.md",
+              "blob": "1f1ac0251fffecbc0c772ac67f1653dd3c4fd37d"
+            },
+            {
+              "path": "DOCUMENTENKAART.md",
+              "blob": "112b131569f5f8e6e2ca53a278e4a70e33ca5600"
+            },
+            {
+              "path": "test/getallen.test.js",
+              "blob": "e7b154b8790b68eb87ab571f0260684c3075957e"
+            },
+            {
+              "path": "scripts/bewijsschuld.js",
+              "blob": "29eb4a451b0e3488e6fedcd0246899faab91d7a8"
+            },
+            {
+              "path": "scripts/lib/bewijsschuld-plan.js",
+              "blob": "b6bb22d8cf12f8924aaed971885061aa1f657655"
+            },
+            {
+              "path": "test/bewijsschuld-plan.test.js",
+              "blob": "ebf63494d45b10ca9799283a228091369d27bf2a"
+            },
+            {
+              "path": "scripts/ast-scan.js",
+              "blob": "608033018741161f85e57cad890da0cf79ae4a28"
+            },
+            {
+              "path": "scripts/ast/regels.js",
+              "blob": "3a72e06d19fb8b6e2feb2ca071b06a23c72e7928"
+            },
+            {
+              "path": "test/ast-scan.test.js",
+              "blob": "662f0d20c0038b608544fbe14e96c3957ec7bed0"
+            },
+            {
+              "path": "scripts/lib/codearchitect-preflight-cli.js",
+              "blob": "b9cb55a42579fc88e917f7a52821d9e3b75b5d3f"
+            },
+            {
+              "path": "test/codearchitect-preflight.test.js",
+              "blob": "167da67f8cb8f67f267c84491d739d3e769bda03"
+            },
+            {
+              "path": "test/codearchitect-preflight-cli.test.js",
+              "blob": "1f846824af8a2256b476215fb59c6941d4da1cac"
+            },
+            {
+              "path": "scripts/lib/bewijsschuld-plan.js",
+              "blob": "b6bb22d8cf12f8924aaed971885061aa1f657655"
+            },
+            {
+              "path": "test/bewijsschuld-plan.test.js",
+              "blob": "ebf63494d45b10ca9799283a228091369d27bf2a"
+            },
+            {
+              "path": "scripts/lib/voorbereidingsrapport.js",
+              "blob": "c53365ca0ae8607815fed8bef5ef5089df1bfa62"
+            },
+            {
+              "path": "scripts/lib/ci-voorbereiding.js",
+              "blob": "0ec09164344b407c5fb2cf332ff0ff46279717cd"
+            },
+            {
+              "path": ".github/workflows/voorbereiding.yml",
+              "blob": "345ede2da07db1272d650fa83a45c1ec06096c8a"
+            },
+            {
+              "path": "test/pr-voorbereiding.test.js",
+              "blob": "71674d5a75db967fe0971a95933c7de768ee5b58"
+            },
+            {
+              "path": "test/voorbereidingsbewijs.test.js",
+              "blob": "2854222377d3756e93cb373a3f940e6b8fbac740"
+            },
+            {
+              "path": "test/ci-keten.test.js",
+              "blob": "4561201123bf64a69f6f2dc69119db128380862c"
+            },
+            {
+              "path": "scripts/pr-ready.js",
+              "blob": "3f4b60d1a33008131b63530e039677cbbb3d043b"
+            },
+            {
+              "path": "scripts/lib/voorbereidingsproces.js",
+              "blob": "d6bbf8654493135ce328d41ba1a5b88c00bd85a4"
+            },
+            {
+              "path": "test/pr-voorbereiding-hostslot.test.js",
+              "blob": "6f13f9d898b88c467217462f1268c4fd94c92ac8"
+            }
+          ]
+        },
+        "consolidation": {
+          "outcome": "improved",
+          "summary": "De bestaande bronfase omvat CURE-inspectie naast alle bestaande main-controles. Beide basisvariabelen delen één CI-omgevingsblok. Vergelijking, transformatie en historie hergebruiken bestaande Git- en bewijsinstrumenten. De bestaande gesloten herleidingstabel ondersteunt uitsluitend de exacte CURE-dispatchvorm; meerdere waarden moeten dezelfde gebeurtenis delen. Herstelkennis is uitvoer van het bestaande herhaalpakket, zonder eigen opslag of autoriteit. Herhaling gebruikt dezelfde proces-, worktree- en budgetcontroles; de bestaande kolomuitvoer blijft behouden naast ruwe waarnemingen. Geen tweede uitvoerder. Vergelijking, historie en transformatie delen budgetvalidatie; geen nieuwe uitvoeringslaag. Vergelijking en historie delen dezelfde patroonfunctie en bestaande meetkolommen; geen nieuwe opslag of causaal model. De 1052 gewijzigde main-bestanden zijn geïntegreerd; zes registerconflicten zijn opgelost met behoud van beide historische mutatiesets en regeneratie via de bestaande producenten. De bestaande uitvoerders, hashfunctie, rapportvelden en eindcontrole blijven de eigenaar van bronbinding; geen nieuwe loader of runtime. Invoerisolatie gebruikt de bestaande Node structuredClone in de bestaande ingangen; geen nieuwe helperlaag of register. De oorzaakproef hergebruikt de reeds ingelezen Git-bomen, drie kandidaten, gepind instrument, dubbele metingen en hetzelfde budget; geen extra motor of register. Bronbinding gebruikt de bestaande gedeelde lezer en vergelijker; geen eigen loader, transitieve runtime-attestatie of tweede bewijsregister. Oorzaakonderzoek en reparatie delen bestaande vergelijker, bronvoorwaarden en het oorspronkelijke receptbudget; geen nieuwe motor of register. Twee lokale padlezingen vervangen door basis.gewijzigdePaden; geen nieuwe lezer of AST-engine. Drie lokale indexlezingen geconsolideerd in basis; de bestaande decoder is intern gedeeld. Geen nieuwe laag, AST-engine of normversoepeling. Bronlezing blijft in de bestaande scanner; geen nieuwe laag of scanner. Actuele keuring signaleert twee expliciete Care-adapters en grote wiringkern; bron-eigen documentatie en testgebruik rechtvaardigen geen automatische samenvoeging. Mergeonderzoek hergebruikt de bestaande historie-uitvoerder, Git-afstamming, vergelijker, scopecontrole en proefbudgetten; geen extra graaf of motor. Documentprojecties hergebruiken hun bestaande generator, test en voorbereidingspoort; geen extra controlesysteem. Onderzoeksplanning leest uitsluitend het bestaande schuldregister via de bestaande producent; geen tweede administratie of reparatie-uitvoerder. De losse patroonproef wordt als signaal in bestaande AST-regels ondergebracht; geen nieuwe scanner, CI-poort of schuldregistratie. Budgetvalidatie blijft bij de bestaande projectie en adapter; geen extra meter, database of CI-poort. Budgetbeoordeling gebruikt de bestaande schuldplanner en CLI, zonder nieuwe motor, opslag of norm. Bestaande omgevingshash, kandidaatcontrole en workflowcontract hergebruikt; geen extra meter of poort. Bestaande AbortController, signaaldoorgifte, procesgroepen, rapporthash en loguitvoer hergebruikt; geen extra runtime, database of verbruiksregister. Bestaande groepslezing en procesopruiming hergebruikt; geen extra procesmanager of autoriteit. Vertakt behoud gebruikt dezelfde gemeten kolommen en bestaande Git-ouderrelaties; geen extra graaf, database of subprocessen.",
+          "remaining": "Geen algemene semantische consolidatie of onafhankelijke bewijsautoriteit toegevoegd; bronlabels bewijzen geen volledige garantie.",
+          "verification": "Voorbereidingsproeven controleren bronfasering, weigering, hergebruik en locks; semantische tegenvoorbeelden blijven behouden. De merge neemt de overige main-bronnen ongewijzigd over. Geen overlappende CURE-broncode in de main-merge; 495 gerichte integratieproeven slagen op Node 26.15.1; volledige voorbereiding wordt opnieuw op de nieuwe basis uitgevoerd. Dit is geen volledige inhoudelijke audit van alle 1052 bestanden.",
+          "sources": [
+            {
+              "path": "scripts/lib/pr-voorbereiding.js",
+              "blob": "140a27a130e3a004a115372b14b386df6f27a27c"
+            },
+            {
+              "path": ".github/workflows/ci.yml",
+              "blob": "c5d277ce939dbdfc9799a8ac900c047bb063498c"
+            },
+            {
+              "path": "test/pr-voorbereiding.test.js",
+              "blob": "71674d5a75db967fe0971a95933c7de768ee5b58"
+            },
+            {
+              "path": "test/cure-semantiek.test.js",
+              "blob": "160c7ed1be602cc938913a51e47b0d1cedf7bece"
+            },
+            {
+              "path": "scripts/lib/werkstroom.js",
+              "blob": "ebf7c4b2f3acfef003bd5cc159f43472dc1f1a91"
+            },
+            {
+              "path": "test/ci-lokaal.test.js",
+              "blob": "59f976a62bae7aeffeddbbcfdb8b60ddf8be47ba"
+            },
+            {
+              "path": "test/ketenlokaal.test.js",
+              "blob": "1e68b698513acf5228478f5e9be749626de94352"
+            }
+          ]
+        },
+        "retirement": {
+          "outcome": "improved",
+          "summary": "De overlappende factuurtestwijziging is vervangen door de bestaande main-oplossing; oude padlezingen en dubbele historische lezingen verdwijnen. Geen productcomponent is verwijderd. De stabiliteitsuitbreiding verwijdert geen productcode of historische gegevens. Dubbele historische budgetvalidatie is vervangen door de bestaande vergelijkerfunctie; geen productcode verwijderd. De patroonuitbreiding verwijdert geen productcode; verdere consolidatie vereist betekenis- en behoudsbewijs. De onjuiste per-aanroep-bronidentiteit vervalt; geen productcode verwijderd en geen ongerelateerde refactor. Gedeelde veranderbare invoer vervalt als uitvoeringsbron; geen productcode verwijderd. Geen productcode verwijderd; de proef controleert afwezige Git-objecten maar verleent geen retirementbevoegdheid. Geen relevante productretirement binnen lezerbinding; geen geforceerde refactor. Geen productcode verwijderd; vijfvoudig retirementbehoud blijft verplicht voor betrokken recepten. Alleen de dubbele regelgebaseerde padlezing verwijderd. Bronhashing, symlinkweigering en registeruitsluiting blijven behouden; geen productretirement. Dubbele Git-indexlezingen verwijderd; CLI-selectie, uitsluitingen en overige selectievoorwaarden behouden. Geen productretirement of algemene geheimendekking geclaimd. Alleen stil overslaan van leesfalen verwijderd; geen relevante productretirement bewezen in deze scope. Beide Care-adapters blijven behouden: ontbrekende productiebedrading is geen bewijs dat hun expliciete gebruikscontract en herstelpad verwijderd mogen worden. De lineaire standaard blijft behouden. Geen productcode verwijderd; geen verzonnen behoudsreeks bij vertakkingen. Geen productretirement binnen de getallencorrectie; ongerelateerde tekst en normen blijven intact. Geen veilige productretirement aangetoond binnen deze planfunctie; geen ongerelateerde verwijdering uitgevoerd. Geen productretirement binnen deze instrumentreparatie; geen bron- of historische bewijsbestanden verwijderd. Alleen foutieve normalisatie is vervangen; geen productretirement of verwijdering van schuldwaarschuwingen. Geen productcode verwijderd; compatibele v1-invoer blijft zichtbaar ongekwalificeerd voor budgetten. Geen productretirement binnen de zoekpadreparatie; de npm-omweg vervalt alleen in de gedeelde bronpoort om dezelfde uitvoercontext te bewaren. Geen veilige productretirement binnen de totaalbudgetuitbreiding; geen geforceerde refactor of normwijziging. Geen veilige productretirement binnen deze procesmeting; alleen een onterechte onzekerheidsuitkomst is vervangen. Geen veilige productretirement binnen de historie-uitbreiding; lineaire uitvoer en historische bewijzen blijven behouden.",
+          "remaining": "Algemene veilige productretirement blijft open; volledige bestandsverwijdering via recepten vereist afzonderlijke garanties op basis en kandidaat.",
+          "verification": "Main-factuurtest behouden op bytes; gerichte discovery- en retirementproeven controleren behoud en weigering. Samengevoegde mutatieregistraties behouden hun historische bronbinding en zijn geen nieuwe meting.",
+          "sources": [
+            {
+              "path": "test/lidfactuur.test.js",
+              "blob": "1a5557b36f8ef20c44b087f895304b8fa355530f"
+            },
+            {
+              "path": "scripts/lib/proof-envelope.js",
+              "blob": "d5cbf8b922f873c1399ec1fd600c41eafb73fc47"
+            },
+            {
+              "path": "test/proof-envelope-discovery.test.js",
+              "blob": "3f48bc5f5c54b5fd921012bc7f67c021f3e7626d"
+            },
+            {
+              "path": "test/herhaalretirement.test.js",
+              "blob": "9f7a705e087a7d4b525c20f5696d87c9b3f15f30"
+            },
+            {
+              "path": "MUTATIES.json",
+              "blob": "0c3425dd3143b6bbe5feec344bff393b5b593328"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

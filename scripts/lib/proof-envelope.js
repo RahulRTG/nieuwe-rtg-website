@@ -12,6 +12,7 @@ const cp = require('node:child_process');
 const { performance } = require('node:perf_hooks');
 const Architect = require('./codearchitect');
 const Cure = require('./proof-envelope-cure');
+const { gewijzigdePaden } = require('./basis');
 
 const FORMAT = 'rtg-proof-envelope-v2';
 const CONTRACT_VERSION = 2;
@@ -23,15 +24,26 @@ const FULL_GATES = [
 ];
 
 function git(root, args, fallback = null) {
-  try {
-    return cp.execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26 }).trim();
-  } catch (_) { return fallback; }
+  const uit = gitRaw(root, args);
+  return uit === null ? fallback : uit.trim();
 }
 
-function gitRaw(root, args, fallback = null) {
+function gitRaw(root, args, fallback = null, geenTreffer = false) {
   try {
-    return cp.execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26 });
-  } catch (_) { return fallback; }
+    return new TextDecoder('utf-8', { fatal: true }).decode(cp.execFileSync('git',
+      ['--no-replace-objects', ...args], { cwd: root, maxBuffer: 1 << 26, timeout: 30000,
+        env: Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_'))),
+        stdio: ['ignore', 'pipe', 'pipe'] }));
+  } catch (e) {
+    if (geenTreffer && e.status === 1 && !e.stdout?.length && !e.stderr?.length) return '';
+    return fallback;
+  }
+}
+
+function gitPaden(root, args, geenTreffer = false) {
+  const uit = gitRaw(root, args, null, geenTreffer);
+  if (uit === null || (uit && !uit.endsWith('\0'))) throw new Error('Git-padzoekopdracht is mislukt of onvolledig.');
+  return uit.split('\0').filter(Boolean);
 }
 
 function json(root, file) {
@@ -50,23 +62,17 @@ function unique(values) {
   return [...new Set((values || []).filter(Boolean))].sort();
 }
 
-function parsePorcelain(text) {
-  return String(text || '').split('\n').filter(Boolean).map(line => line.length > 3 ? line.slice(3) : line).map(line => {
-    const arrow = line.indexOf(' -> ');
-    return arrow >= 0 ? line.slice(arrow + 4) : line;
-  });
-}
-
-function parseWorktrees(text) {
+function parseWorktrees(text, nul = false) {
   const records = [];
   let current = null;
-  for (const line of String(text || '').split('\n')) {
+  for (const line of String(text || '').split(nul ? '\0' : '\n')) {
     if (line.startsWith('worktree ')) {
       if (current) records.push(current);
       current = { path: line.slice(9), prunable: false };
     } else if (current && line.startsWith('HEAD ')) current.head = line.slice(5);
     else if (current && line.startsWith('branch ')) current.branch = line.slice(7).replace(/^refs\/heads\//, '');
     else if (current && line === 'detached') current.detached = true;
+    else if (current && line === 'bare') current.bare = true;
     else if (current && line.startsWith('prunable')) current.prunable = true;
   }
   if (current) records.push(current);
@@ -81,10 +87,12 @@ function literalVariants(file) {
 function grepTracked(root, area, needles) {
   const usable = unique(needles).filter(needle => needle.length > 2).slice(0, 240);
   if (!usable.length) return [];
-  const args = ['grep', '-Il', '-F'];
+  if (usable.some(needle => needle.includes('\n')))
+    throw new Error('Meerregelig zoekpatroon vereist afzonderlijke referentieanalyse.');
+  const args = ['--literal-pathspecs', 'grep', '-Il', '-z', '-F'];
   for (const needle of usable) args.push('-e', needle);
   args.push('--', area);
-  return String(git(root, args, '') || '').split('\n').filter(Boolean);
+  return gitPaden(root, args, true);
 }
 
 /* Browserimports staan niet altijd in de CommonJS-graaf. Deze begrensde
@@ -139,13 +147,17 @@ function testsFor(root, files, seeds) {
   const referenced = grepTracked(root, 'test', variants);
   const cochanged = new Set();
   const broadHistoryCommits = [];
+  const gelezen = new Set();
   for (const source of (seeds || files).slice(0, 25)) {
-    const commits = git(root, ['log', '--no-merges', '--format=%H', '-n', '8', '--', source], '');
-    for (const commit of String(commits || '').split('\n').filter(Boolean)) {
-      const names = git(root, ['show', '--pretty=format:', '--name-only', commit], '');
-      const changed = String(names || '').split('\n').filter(Boolean);
+    const commits = gitRaw(root, ['--literal-pathspecs', 'log', '--no-merges', '--format=%H', '-n', '8', '--', source]);
+    if (commits === null) throw new Error('Git-testhistorie is onleesbaar.');
+    for (const commit of commits.split('\n').filter(Boolean)) {
+      if (!/^[a-f0-9]{40}$/.test(commit)) throw new Error('Ongeldige Git-testhistorie.');
+      if (gelezen.has(commit)) continue;
+      gelezen.add(commit);
+      const changed = gitPaden(root, ['show', '--format=', '--name-only', '--no-renames', '-z', commit]);
       if (changed.length > 100) { broadHistoryCommits.push(commit); continue; }
-      for (const name of changed) if (/^test\/.*\.(?:js|cjs|mjs)$/.test(name)) cochanged.add(name);
+      for (const name of changed) if (/^test\/[\s\S]*\.(?:js|cjs|mjs)$/.test(name)) cochanged.add(name);
     }
   }
   return {
@@ -155,22 +167,24 @@ function testsFor(root, files, seeds) {
   };
 }
 
-function worktreeConflicts(root, allowed, base, currentBranch) {
+function worktreeConflicts(root, allowed, base) {
   const current = fs.realpathSync(root);
-  const trees = parseWorktrees(git(root, ['worktree', 'list', '--porcelain'], ''));
+  const lijst = gitRaw(root, ['worktree', 'list', '--porcelain', '-z']);
+  if (!lijst || !lijst.endsWith('\0\0')) throw new Error('Git-worktreeinventaris is onleesbaar.');
+  const trees = parseWorktrees(lijst, true);
   const checked = [];
   const conflicts = [];
+  const paden = rows => unique(rows.flatMap(r => [r.oudPad, r.pad]));
   for (const tree of trees) {
-    if (tree.prunable || !tree.path || !fs.existsSync(tree.path)) continue;
-    let real;
-    try { real = fs.realpathSync(tree.path); } catch (_) { continue; }
+    if (tree.prunable || tree.bare) continue;
+    if (!tree.path || !tree.head || !fs.existsSync(tree.path)) throw new Error('Geregistreerde worktree is onleesbaar.');
+    const real = fs.realpathSync(tree.path);
     if (real === current) continue;
-    const changed = parsePorcelain(gitRaw(tree.path, ['status', '--porcelain=v1'], ''));
-    let committed = [];
-    if (tree.branch && tree.branch !== currentBranch && !/^(?:main|master)$/.test(tree.branch) && tree.head && base) {
-      const mergeBase = git(root, ['merge-base', base, tree.head], null);
-      if (mergeBase) committed = String(git(root, ['diff', '--name-only', mergeBase + '..' + tree.head], '') || '').split('\n').filter(Boolean);
-    }
+    const changed = paden(gewijzigdePaden(tree.path, tree.head, 'werkboom', { ongevolgd: true }));
+    if (!base) throw new Error('Geen Git-basis voor worktreevergelijking.');
+    const mergeBase = git(root, ['merge-base', base, tree.head]);
+    if (!mergeBase) throw new Error('Geen gemeenschappelijke Git-basis voor worktreevergelijking.');
+    const committed = paden(gewijzigdePaden(root, mergeBase, tree.head));
     checked.push({ path: tree.path, branch: tree.branch || null, head: tree.head || null,
       changedFiles: changed, committedFilesSinceCommonBase: committed });
     const overlap = unique(changed.concat(committed).filter(file => allowed.includes(file)));
@@ -236,6 +250,19 @@ function evidenceState(root, head, screens) {
   };
 }
 
+// Declaraties, geen verbruiksmeting. Null blijft onbekend; foutieve invoer
+// mag nooit als ontbrekende grens verdwijnen. Review was in v2 optioneel.
+function budgetErrors(budget) {
+  if (!budget || typeof budget !== 'object' || Array.isArray(budget)) return ['task.budget'];
+  const keys = ['minutes', 'tokens', 'ciMinutes', 'reviewMinutes'];
+  const errors = keys.slice(0, 3).filter(k => !Object.hasOwn(budget, k)).map(k => 'task.budget.' + k);
+  for (const [k, v] of Object.entries(budget)) {
+    if (!keys.includes(k) || v !== null && (!Number.isFinite(v) || v < 0 ||
+        v > Number.MAX_SAFE_INTEGER || k === 'tokens' && !Number.isSafeInteger(v))) errors.push('task.budget.' + k);
+  }
+  return errors;
+}
+
 function validateEnvelope(envelope, options = {}) {
   const errors = [];
   const warnings = Cure.validateReview(envelope && envelope.cure, {
@@ -250,10 +277,7 @@ function validateEnvelope(envelope, options = {}) {
   if (!envelope || !envelope.task || !String(envelope.task.agent || '').trim()) errors.push('task.agent');
   if (!envelope || !envelope.task || !Architect.TAAKKLASSEN[envelope.task.class]) errors.push('task.class');
   if (!envelope || !envelope.task || !RISKS.has(envelope.task.risk)) errors.push('task.risk');
-  if (envelope && envelope.task && envelope.task.budget) {
-    for (const [name, value] of Object.entries(envelope.task.budget))
-      if (value !== null && (!Number.isFinite(value) || value < 0)) errors.push('task.budget.' + name);
-  }
+  errors.push(...budgetErrors(envelope?.task?.budget));
   if (!envelope || !envelope.git || !/^[0-9a-f]{40}$/.test(String(envelope.git.headCommit || ''))) errors.push('git.headCommit');
   if (!envelope || !envelope.git || !/^[0-9a-f]{40}$/.test(String(envelope.git.baseCommit || ''))) errors.push('git.baseCommit');
   if (envelope && envelope.git && envelope.git.baseCommit !== envelope.git.headCommit) errors.push('git.baseCommit-not-head');
@@ -286,6 +310,9 @@ function validateEnvelope(envelope, options = {}) {
 }
 
 function buildEnvelope(options) {
+  const budget = { minutes: options.budgetMinutes ?? null, tokens: options.budgetTokens ?? null,
+    ciMinutes: options.budgetCiMinutes ?? null, reviewMinutes: options.budgetReviewMinutes ?? null };
+  if (budgetErrors(budget).length) throw new Error('Ongeldige budgetdeclaratie.');
   const started = performance.now();
   let checkpoint = started;
   const phases = {};
@@ -315,7 +342,7 @@ function buildEnvelope(options) {
   mark('runtimeAndOwnership');
   const testMap = testsFor(root, runtime.files, allowed);
   mark('testDiscovery');
-  const worktrees = worktreeConflicts(root, allowed, base, branch);
+  const worktrees = worktreeConflicts(root, allowed, base);
   mark('worktreeConflicts');
   const prs = pullRequestConflicts(root, options.prSnapshotData || options.prSnapshot, allowed, options.now || Date.now());
   mark('pullRequestConflicts');
@@ -332,7 +359,8 @@ function buildEnvelope(options) {
     testMap.directlyReferenced.length + testMap.regressionHistory.length > 0;
   const contextStatus = testSupplement ? 'voldoende'
     : context.voldoendheid && context.voldoendheid.uitslag || 'onvoldoende';
-  const clean = parsePorcelain(gitRaw(root, ['status', '--porcelain=v1'], '')).length === 0;
+  const statusText = gitRaw(root, ['status', '--porcelain=v1', '-z']);
+  const clean = statusText !== null && statusText.length === 0;
   const ownershipRequired = allowed.some(file => /^public\//.test(file));
   const integrationInsufficient = integration.status === 'UNKNOWN' || (Number.isFinite(integration.behind) && integration.behind > 0);
   const cure = options.cureReview || (options.cureReviewFile ? Cure.readReview(root, options.cureReviewFile) : null);
@@ -364,11 +392,7 @@ function buildEnvelope(options) {
       class: options.taskClass,
       subject,
       risk: riskFor(allowed),
-      budget: {
-        minutes: Number.isFinite(options.budgetMinutes) ? options.budgetMinutes : null,
-        tokens: Number.isFinite(options.budgetTokens) ? options.budgetTokens : null,
-        ciMinutes: Number.isFinite(options.budgetCiMinutes) ? options.budgetCiMinutes : null
-      }
+      budget
     },
     git: {
       baseCommit: base,
@@ -442,5 +466,5 @@ function buildEnvelope(options) {
 
 module.exports = {
   FORMAT, CONTRACT_VERSION, FULL_GATES, buildEnvelope, validateEnvelope,
-  parseWorktrees, runtimeReferences, ownersFor, testsFor, pullRequestConflicts, riskFor
+  parseWorktrees, worktreeConflicts, runtimeReferences, ownersFor, testsFor, pullRequestConflicts, riskFor
 };

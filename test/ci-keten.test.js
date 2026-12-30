@@ -250,7 +250,8 @@ test('aparte kostbare ingangen vereisen dezelfde bronpoort en kandidaat', () => 
   const bron = fs.readFileSync(path.join(__dirname, '../.github/workflows/voorbereiding.yml'), 'utf8');
   assert.deepEqual(controleer(bron, 'voorbereiding.yml'), []);
   for (const [van, naar] of [
-    ['run: npm run pr:ready:voorbereiding -- --bron', 'if: false\n        run: npm run pr:ready:voorbereiding -- --bron'],
+    ['run: node scripts/pr-ready.js --voorbereiding --bron', 'if: false\n        run: node scripts/pr-ready.js --voorbereiding --bron'],
+    ['node scripts/pr-ready.js --voorbereiding --bron', 'npm run pr:ready:voorbereiding -- --bron'],
     ['run: npm audit --audit-level=high', 'continue-on-error: true\n        run: npm audit --audit-level=high'],
     ['ref: ${{ inputs.candidate }}', 'ref: main']
   ]) assert.ok(controleer(bron.replace(van, naar), 'voorbereiding.yml').length, van);

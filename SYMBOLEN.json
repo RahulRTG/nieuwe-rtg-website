@@ -3,13 +3,16 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-30",
-  "commit": "64a762e3e",
-  "seconden": 7.1,
+  "commit": "ec6caf6fe",
+  "seconden": 5.8,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
-   "boomVuil": false,
-   "ongecommitteInvoer": [],
+   "boomVuil": true,
+   "ongecommitteInvoer": [
+    "scripts/lib/basis.js",
+    "scripts/lib/basis.js"
+   ],
    "bestanden": [
     "public/apps/access/meaning.js",
     "public/apps/agenda/app.js",
@@ -5275,6 +5278,7 @@
     "server/kern/stuur/luspakket.js",
     "server/kern/stuur/lusregels.js",
     "server/kern/stuur/lusstap-herkomst.js",
+    "server/kern/stuur/lusstap-kaart.js",
     "server/kern/stuur/lusstap-plan.js",
     "server/kern/stuur/lusstap.js",
     "server/kern/stuur/mandaat.js",
@@ -8978,27 +8982,25 @@
     }
    ],
    "omgevingGekopieerd": false,
-   "omgeving": [
-    "SANDBOX_NODE_STARTUP"
-   ],
+   "omgeving": [],
    "onwaarneembaar": [],
-   "nodeHoofdversie": 22
+   "nodeHoofdversie": 24
   }
  },
  "grens": "Dit register kent GEEN symbool-naar-symboolaanroepen: een naam in aanroeppositie is geen verwijzing. De kanten hier zijn require-kanten, en die wijzen naar een bestand dat bestaat.",
  "gemeten": {
-  "bestandenGezien": 7351,
-  "gelezen": 7010,
+  "bestandenGezien": 7352,
+  "gelezen": 7011,
   "nietGelezen": 341,
   "waarvanBundeldeel": 341,
   "waarvanParsefout": 0,
-  "symbolen": 34282,
-  "bestandenMetUitvoer": 5841,
-  "uitvoerMetNamen": 2649,
+  "symbolen": 34291,
+  "bestandenMetUitvoer": 5842,
+  "uitvoerMetNamen": 2651,
   "uitvoerOnvolledig": 13,
-  "uitvoerZonderNamen": 3179,
+  "uitvoerZonderNamen": 3178,
   "zonderUitvoer": 1169,
-  "requireKanten": 11299
+  "requireKanten": 11310
  },
  "nietGelezen": [
   {
@@ -32572,13 +32574,13 @@
     {
      "naam": "Gemini",
      "soort": "klasse",
-     "lijn": 69,
+     "lijn": 70,
      "geexporteerd": true
     },
     {
      "naam": "constructor",
      "soort": "methode",
-     "lijn": 70,
+     "lijn": 71,
      "geexporteerd": false
     }
    ],
@@ -57443,37 +57445,37 @@
     {
      "naam": "namen",
      "soort": "pijl",
-     "lijn": 99,
+     "lijn": 103,
      "geexporteerd": false
     },
     {
      "naam": "tijdlijn",
      "soort": "functie",
-     "lijn": 110,
+     "lijn": 114,
      "geexporteerd": true
     },
     {
      "naam": "gevolgen",
      "soort": "functie",
-     "lijn": 128,
+     "lijn": 132,
      "geexporteerd": true
     },
     {
      "naam": "actief",
      "soort": "pijl",
-     "lijn": 141,
+     "lijn": 145,
      "geexporteerd": true
     },
     {
      "naam": "afsluitbaar",
      "soort": "functie",
-     "lijn": 146,
+     "lijn": 150,
      "geexporteerd": true
     },
     {
      "naam": "afsluitUitkomst",
      "soort": "functie",
-     "lijn": 157,
+     "lijn": 161,
      "geexporteerd": true
     }
    ],
@@ -57596,9 +57598,15 @@
      "geexporteerd": "onbekend"
     },
     {
+     "naam": "lusZaken",
+     "soort": "functie",
+     "lijn": 74,
+     "geexporteerd": "onbekend"
+    },
+    {
      "naam": "lusLid",
      "soort": "functie",
-     "lijn": 72,
+     "lijn": 85,
      "geexporteerd": "onbekend"
     }
    ],
@@ -143051,55 +143059,55 @@
     {
      "naam": "isAnoniem",
      "soort": "pijl",
-     "lijn": 23,
+     "lijn": 24,
      "geexporteerd": false
     },
     {
      "naam": "bak",
      "soort": "pijl",
-     "lijn": 28,
+     "lijn": 29,
      "geexporteerd": false
     },
     {
      "naam": "pak",
      "soort": "functie",
-     "lijn": 29,
+     "lijn": 30,
      "geexporteerd": false
     },
     {
      "naam": "vul",
      "soort": "functie",
-     "lijn": 37,
+     "lijn": 38,
      "geexporteerd": false
     },
     {
      "naam": "uitslag",
      "soort": "functie",
-     "lijn": 91,
+     "lijn": 92,
      "geexporteerd": false
     },
     {
      "naam": "zonderNaam",
      "soort": "pijl",
-     "lijn": 98,
+     "lijn": 99,
      "geexporteerd": false
     },
     {
      "naam": "zonderStand",
      "soort": "functie",
-     "lijn": 132,
+     "lijn": 134,
      "geexporteerd": false
     },
     {
      "naam": "nodig",
      "soort": "uitvoerfunctie",
-     "lijn": 141,
+     "lijn": 143,
      "geexporteerd": true
     },
     {
      "naam": "zetOm",
      "soort": "uitvoerfunctie",
-     "lijn": 142,
+     "lijn": 144,
      "geexporteerd": true
     }
    ],
@@ -143111,7 +143119,8 @@
     ]
    },
    "requires": [
-    "server/kern/office/basis.js"
+    "server/kern/office/basis.js",
+    "server/kern/office/uitgangspoort.js"
    ],
    "extern": [],
    "gebruiktDoor": [
@@ -143490,6 +143499,12 @@
      "soort": "functie",
      "lijn": 62,
      "geexporteerd": true
+    },
+    {
+     "naam": "toetsModelprojectie",
+     "soort": "functie",
+     "lijn": 78,
+     "geexporteerd": true
     }
    ],
    "uitvoer": {
@@ -143499,7 +143514,8 @@
      "LABELS",
      "UITGANGEN",
      "classificatieVan",
-     "poort"
+     "poort",
+     "toetsModelprojectie"
     ]
    },
    "requires": [],
@@ -143509,11 +143525,13 @@
     "server/kern/office/delen.js",
     "server/kern/office/docs.js",
     "server/kern/office/formaten.js",
+    "server/kern/office/formulier.js",
     "server/kern/office/gezinsdeling.js",
     "server/kern/office/rechten.js",
     "server/kern/office/samen.js",
     "server/kern/office/schrijfhulp.js",
-    "server/kern/office/voorlezen.js"
+    "server/kern/office/voorlezen.js",
+    "server/kern/stuur.js"
    ]
   },
   {
@@ -189909,6 +189927,7 @@
    "gebruiktDoor": [
     "server/kern/handelingsklasse.js",
     "server/kern/stuur/bevestiging.js",
+    "server/kern/stuur/bon.js",
     "server/kern/stuur/frictieschaduw.js",
     "server/kern/stuur/isolatiefilter.js",
     "server/kern/stuur/lus.js",
@@ -189982,9 +190001,21 @@
    "bestand": "server/kern/stuur/bon.js",
    "symbolen": [
     {
+     "naam": "routeUitkomst",
+     "soort": "functie",
+     "lijn": 50,
+     "geexporteerd": true
+    },
+    {
      "naam": "maakBon",
      "soort": "functie",
-     "lijn": 49,
+     "lijn": 60,
+     "geexporteerd": true
+    },
+    {
+     "naam": "uitkomsten",
+     "soort": "functie",
+     "lijn": 89,
      "geexporteerd": true
     }
    ],
@@ -189992,15 +190023,23 @@
     "vorm": "object",
     "namen": [
      "NIET_GEMETEN",
-     "maakBon"
+     "maakBon",
+     "routeUitkomst",
+     "uitkomsten"
     ]
    },
    "requires": [
+    "server/kern/stuur/beleid.js",
     "server/lib/vervalstaat.js"
    ],
    "extern": [],
    "gebruiktDoor": [
-    "server/kern/stuur/bevestiging.js"
+    "server/kern/stuur/bevestiging.js",
+    "server/kern/stuur/lusstap.js",
+    "server/kern/stuur/staving.js",
+    "server/kern/stuur/taakbeeld.js",
+    "server/routes/stuur.js",
+    "server/routes/supplier/ai/stuur.js"
    ]
   },
   {
@@ -190616,31 +190655,31 @@
     {
      "naam": "neem",
      "soort": "functie",
-     "lijn": 70,
+     "lijn": 72,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "aantal",
      "soort": "functie",
-     "lijn": 85,
+     "lijn": 88,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "samenvatten",
      "soort": "functie",
-     "lijn": 113,
+     "lijn": 116,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "mijne",
      "soort": "functie",
-     "lijn": 126,
+     "lijn": 129,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "trekEnige",
      "soort": "functie",
-     "lijn": 133,
+     "lijn": 137,
      "geexporteerd": "onbekend"
     }
    ],
@@ -190798,7 +190837,7 @@
     {
      "naam": "zwaar",
      "soort": "functie",
-     "lijn": 40,
+     "lijn": 42,
      "geexporteerd": true
     }
    ],
@@ -190809,6 +190848,7 @@
     ]
    },
    "requires": [
+    "server/kern/stuur/luspakket.js",
     "server/kern/stuur/lusregels.js",
     "server/kern/stuur/taakbeeld.js"
    ],
@@ -190823,31 +190863,25 @@
     {
      "naam": "stuurLus",
      "soort": "functie",
-     "lijn": 36,
+     "lijn": 34,
      "geexporteerd": false
     },
     {
      "naam": "isoContext",
      "soort": "pijl",
-     "lijn": 40,
-     "geexporteerd": false
-    },
-    {
-     "naam": "metContext",
-     "soort": "pijl",
-     "lijn": 67,
+     "lijn": 38,
      "geexporteerd": false
     },
     {
      "naam": "paden",
      "soort": "pijl",
-     "lijn": 69,
+     "lijn": 48,
      "geexporteerd": false
     },
     {
      "naam": "loop",
      "soort": "functie",
-     "lijn": 97,
+     "lijn": 77,
      "geexporteerd": false
     }
    ],
@@ -190867,9 +190901,8 @@
     "server/kern/stuur/luscontext.js",
     "server/kern/stuur/luspakket.js",
     "server/kern/stuur/lusregels.js",
+    "server/kern/stuur/lusstap-plan.js",
     "server/kern/stuur/lusstap.js",
-    "server/kern/stuur/menscontext.js",
-    "server/kern/stuur/resolver-woorden.js",
     "server/kern/stuur/spoor.js",
     "server/kern/stuur/staving.js",
     "server/kern/stuur/taakbeeld.js"
@@ -190881,13 +190914,30 @@
   },
   {
    "bestand": "server/kern/stuur/luscontext.js",
-   "symbolen": [],
+   "symbolen": [
+    {
+     "naam": "gesprekscontext",
+     "soort": "functie",
+     "lijn": 39,
+     "geexporteerd": true
+    },
+    {
+     "naam": "metContext",
+     "soort": "pijl",
+     "lijn": 59,
+     "geexporteerd": false
+    }
+   ],
    "uitvoer": {
-    "vorm": "functie",
-    "namen": null
+    "vorm": "object",
+    "namen": [
+     "gesprekscontext"
+    ]
    },
    "requires": [
-    "server/kern/isolatie/sessiedragers.js"
+    "server/kern/isolatie/sessiedragers.js",
+    "server/kern/stuur/menscontext.js",
+    "server/kern/stuur/resolver-woorden.js"
    ],
    "extern": [],
    "gebruiktDoor": [
@@ -190898,15 +190948,27 @@
    "bestand": "server/kern/stuur/luspakket.js",
    "symbolen": [
     {
+     "naam": "toolTekst",
+     "soort": "functie",
+     "lijn": 27,
+     "geexporteerd": true
+    },
+    {
+     "naam": "modelAntwoord",
+     "soort": "functie",
+     "lijn": 36,
+     "geexporteerd": true
+    },
+    {
      "naam": "inkort",
      "soort": "functie",
-     "lijn": 24,
+     "lijn": 62,
      "geexporteerd": true
     },
     {
      "naam": "lusPakket",
      "soort": "functie",
-     "lijn": 33,
+     "lijn": 71,
      "geexporteerd": true
     }
    ],
@@ -190914,7 +190976,9 @@
     "vorm": "object",
     "namen": [
      "inkort",
-     "lusPakket"
+     "lusPakket",
+     "modelAntwoord",
+     "toolTekst"
     ]
    },
    "requires": [
@@ -190923,6 +190987,7 @@
    "extern": [],
    "gebruiktDoor": [
     "server/kern/registerblik/lus.js",
+    "server/kern/stuur/lus-zwaar.js",
     "server/kern/stuur/lus.js"
    ]
   },
@@ -190970,11 +191035,43 @@
    ]
   },
   {
-   "bestand": "server/kern/stuur/lusstap-plan.js",
+   "bestand": "server/kern/stuur/lusstap-kaart.js",
    "symbolen": [],
    "uitvoer": {
     "vorm": "functie",
     "namen": null
+   },
+   "requires": [
+    "server/kern/stuur/resolver.js"
+   ],
+   "extern": [
+    "node:crypto"
+   ],
+   "gebruiktDoor": [
+    "server/kern/stuur/lusstap.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/stuur/lusstap-plan.js",
+   "symbolen": [
+    {
+     "naam": "modelWeergave",
+     "soort": "uitvoerfunctie",
+     "lijn": 91,
+     "geexporteerd": true
+    },
+    {
+     "naam": "groepeer",
+     "soort": "functie",
+     "lijn": 93,
+     "geexporteerd": false
+    }
+   ],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "modelWeergave"
+    ]
    },
    "requires": [
     "server/kern/stuur/gevolgcontract/voorspelling.js",
@@ -190983,6 +191080,7 @@
    ],
    "extern": [],
    "gebruiktDoor": [
+    "server/kern/stuur/lus.js",
     "server/kern/stuur/lusstap.js"
    ]
   },
@@ -190992,7 +191090,7 @@
     {
      "naam": "voerUit",
      "soort": "functie",
-     "lijn": 38,
+     "lijn": 39,
      "geexporteerd": "onbekend"
     }
    ],
@@ -191003,10 +191101,11 @@
    "requires": [
     "server/kern/rahul/twijfel.js",
     "server/kern/stuur/beleid.js",
+    "server/kern/stuur/bon.js",
     "server/kern/stuur/lusstap-herkomst.js",
+    "server/kern/stuur/lusstap-kaart.js",
     "server/kern/stuur/lusstap-plan.js",
-    "server/kern/stuur/resolver-woorden.js",
-    "server/kern/stuur/resolver.js"
+    "server/kern/stuur/resolver-woorden.js"
    ],
    "extern": [],
    "gebruiktDoor": [
@@ -191454,7 +191553,7 @@
    ],
    "extern": [],
    "gebruiktDoor": [
-    "server/kern/stuur/lus.js",
+    "server/kern/stuur/luscontext.js",
     "server/kern/stuur/menscontext-opzoek.js"
    ]
   },
@@ -191554,13 +191653,13 @@
     {
      "naam": "compileer",
      "soort": "functie",
-     "lijn": 80,
+     "lijn": 90,
      "geexporteerd": true
     },
     {
      "naam": "afwijzing",
      "soort": "functie",
-     "lijn": 133,
+     "lijn": 150,
      "geexporteerd": false
     }
    ],
@@ -191893,19 +191992,19 @@
     {
      "naam": "bruggenVan",
      "soort": "functie",
-     "lijn": 54,
+     "lijn": 58,
      "geexporteerd": true
     },
     {
      "naam": "inhoudswoorden",
      "soort": "functie",
-     "lijn": 86,
+     "lijn": 90,
      "geexporteerd": true
     },
     {
      "naam": "woordenUit",
      "soort": "functie",
-     "lijn": 93,
+     "lijn": 97,
      "geexporteerd": true
     }
    ],
@@ -191923,7 +192022,7 @@
    "requires": [],
    "extern": [],
    "gebruiktDoor": [
-    "server/kern/stuur/lus.js",
+    "server/kern/stuur/luscontext.js",
     "server/kern/stuur/lusstap.js",
     "server/kern/stuur/menscontext-relatie.js",
     "server/kern/stuur/resolver.js"
@@ -191984,7 +192083,7 @@
    ],
    "extern": [],
    "gebruiktDoor": [
-    "server/kern/stuur/lusstap.js"
+    "server/kern/stuur/lusstap-kaart.js"
    ]
   },
   {
@@ -192081,55 +192180,55 @@
     {
      "naam": "laagste",
      "soort": "pijl",
-     "lijn": 32,
+     "lijn": 33,
      "geexporteerd": false
     },
     {
      "naam": "getal",
      "soort": "functie",
-     "lijn": 35,
+     "lijn": 36,
      "geexporteerd": true
     },
     {
      "naam": "inhoudVan",
      "soort": "functie",
-     "lijn": 43,
+     "lijn": 44,
      "geexporteerd": false
     },
     {
      "naam": "zinnen",
      "soort": "functie",
-     "lijn": 62,
+     "lijn": 63,
      "geexporteerd": false
     },
     {
      "naam": "ankersVan",
      "soort": "functie",
-     "lijn": 69,
+     "lijn": 70,
      "geexporteerd": true
     },
     {
      "naam": "gevonden",
      "soort": "functie",
-     "lijn": 82,
+     "lijn": 83,
      "geexporteerd": false
     },
     {
      "naam": "staaf",
      "soort": "functie",
-     "lijn": 91,
+     "lijn": 92,
      "geexporteerd": true
     },
     {
      "naam": "registerVan",
      "soort": "functie",
-     "lijn": 127,
+     "lijn": 128,
      "geexporteerd": false
     },
     {
      "naam": "uitStuur",
      "soort": "functie",
-     "lijn": 139,
+     "lijn": 140,
      "geexporteerd": true
     },
     {
@@ -192150,6 +192249,7 @@
     ]
    },
    "requires": [
+    "server/kern/stuur/bon.js",
     "server/kern/stuur/gevolgcontract/woorden.js"
    ],
    "extern": [],
@@ -192239,31 +192339,31 @@
     {
      "naam": "tekst",
      "soort": "functie",
-     "lijn": 49,
+     "lijn": 51,
      "geexporteerd": false
-    },
-    {
-     "naam": "uitkomsten",
-     "soort": "functie",
-     "lijn": 55,
-     "geexporteerd": true
     },
     {
      "naam": "planBeeld",
      "soort": "functie",
-     "lijn": 74,
+     "lijn": 61,
+     "geexporteerd": false
+    },
+    {
+     "naam": "aanroepUitkomsten",
+     "soort": "functie",
+     "lijn": 95,
      "geexporteerd": false
     },
     {
      "naam": "taakBeeld",
      "soort": "functie",
-     "lijn": 109,
+     "lijn": 100,
      "geexporteerd": true
     },
     {
      "naam": "eindtekst",
      "soort": "functie",
-     "lijn": 141,
+     "lijn": 130,
      "geexporteerd": true
     }
    ],
@@ -192279,6 +192379,7 @@
    },
    "requires": [
     "server/kern/stuur/beleid.js",
+    "server/kern/stuur/bon.js",
     "server/kern/stuur/taakbeeld-vooruitblik.js"
    ],
    "extern": [],
@@ -192387,25 +192488,25 @@
     {
      "naam": "maakStuur",
      "soort": "functie",
-     "lijn": 30,
+     "lijn": 31,
      "geexporteerd": true
     },
     {
      "naam": "stuurUit",
      "soort": "functie",
-     "lijn": 36,
+     "lijn": 37,
      "geexporteerd": false
     },
     {
      "naam": "stuurRoep",
      "soort": "functie",
-     "lijn": 48,
+     "lijn": 49,
      "geexporteerd": false
     },
     {
      "naam": "stuurIntrek",
      "soort": "pijl",
-     "lijn": 123,
+     "lijn": 149,
      "geexporteerd": false
     }
    ],
@@ -192420,6 +192521,7 @@
    },
    "requires": [
     "server/kern/agentteken.js",
+    "server/kern/office/uitgangspoort.js",
     "server/kern/stuur/bevestiging.js",
     "server/kern/stuur/classificatie.js",
     "server/kern/stuur/goedkeuring.js",
@@ -219930,7 +220032,7 @@
     {
      "naam": "beschermdTafel",
      "soort": "pijl",
-     "lijn": 128,
+     "lijn": 138,
      "geexporteerd": false
     }
    ],
@@ -229232,19 +229334,19 @@
     {
      "naam": "usageVan",
      "soort": "functie",
-     "lijn": 102,
+     "lijn": 103,
      "geexporteerd": false
     },
     {
      "naam": "OpenAI",
      "soort": "klasse",
-     "lijn": 110,
+     "lijn": 111,
      "geexporteerd": true
     },
     {
      "naam": "constructor",
      "soort": "methode",
-     "lijn": 111,
+     "lijn": 112,
      "geexporteerd": false
     }
    ],
@@ -250341,43 +250443,43 @@
     {
      "naam": "isoContext",
      "soort": "pijl",
-     "lijn": 26,
+     "lijn": 27,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "metUitleg",
      "soort": "pijl",
-     "lijn": 40,
+     "lijn": 41,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "antwoord",
      "soort": "pijl",
-     "lijn": 46,
+     "lijn": 47,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "alleenPersoneel",
      "soort": "pijl",
-     "lijn": 52,
+     "lijn": 56,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "doeHandler",
      "soort": "pijl",
-     "lijn": 59,
+     "lijn": 63,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "bevestigHandler",
      "soort": "pijl",
-     "lijn": 65,
+     "lijn": 69,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "intrekHandler",
      "soort": "pijl",
-     "lijn": 89,
+     "lijn": 93,
      "geexporteerd": "onbekend"
     }
    ],
@@ -250386,7 +250488,8 @@
     "namen": null
    },
    "requires": [
-    "server/kern/isolatie/sessiedragers.js"
+    "server/kern/isolatie/sessiedragers.js",
+    "server/kern/stuur/bon.js"
    ],
    "extern": [],
    "gebruiktDoor": [
@@ -250530,7 +250633,9 @@
     "vorm": "functie",
     "namen": null
    },
-   "requires": [],
+   "requires": [
+    "server/kern/stuur/bon.js"
+   ],
    "extern": [],
    "gebruiktDoor": [
     "server/routes/supplier/ai/index.js"
@@ -320866,25 +320971,25 @@
     {
      "naam": "regel",
      "soort": "functie",
-     "lijn": 40,
+     "lijn": 39,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "stapTekst",
      "soort": "functie",
-     "lijn": 49,
+     "lijn": 48,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "conceptRegels",
      "soort": "functie",
-     "lijn": 65,
+     "lijn": 64,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "regels",
      "soort": "functie",
-     "lijn": 82,
+     "lijn": 81,
      "geexporteerd": "onbekend"
     },
     {

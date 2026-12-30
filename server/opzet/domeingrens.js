@@ -1,63 +1,13 @@
-/* ============================================================================
-   DE DOMEINGRENS -- een doorkijk op de kern die alleen doorlaat wat een domein
-   heeft opgeschreven.
-
-   HET PROBLEEM. server.js bouwt een object `kern` met ruim negenhonderd
-   eigenschappen en geeft dat aan elke router. Elk domein kan dus bij alles van
-   elk ander domein. Het commentaar in opzet/routes.js belooft dat een domein
-   later als eigen proces kan draaien; die belofte is niet na te komen zolang
-   niemand kan zeggen wat een domein eigenlijk nodig heeft.
-
-   De meting (scripts/grenzen.js) liet zien dat het oplosbaar is: van de 947
-   aangeraakte namen wordt 85% door PRECIES EEN domein gebruikt. Vijfentwintig
-   door vijf of meer -- app, auth, db, save, crypto. Dat lijstje is een echte
-   interface. De zak is gedeeld, de inhoud niet.
-
-   WAAROM EEN PROXY EN GEEN KOPIE, en dit is de kern van het ontwerp.
-
-   Een gefilterde KOPIE lijkt eenvoudiger en is fout. server/routes/supplier/
-   genrepuls.js zegt het zelf: "de motoren hangen pas NA deze routes aan de kern,
-   dus we pakken ze op aanroepmoment via hun kern-sleutel". De zak wordt hier dus
-   gebruikt als LATE BINDING: een router mag een naam noemen die er bij het
-   ophangen nog niet is. Een kopie op mountmoment bevriest dat en levert
-   undefined -- en dan neemt genrepuls stil de "geen motor"-tak. Precies de
-   stille breuk waar dit huis voor bestaat.
-
-   Een Proxy leest elke keer opnieuw uit de echte kern. Late binding blijft dus
-   werken, en de grens geldt toch.
-
-   EN HIJ GOOIT, HIJ ZWIJGT NIET. Een naam buiten de lijst geeft geen undefined
-   maar een fout met het domein en de naam erin. Undefined is de gevaarlijkste
-   uitkomst: `motor && motor.doeIets()` slaat er stil overheen en de route
-   antwoordt vriendelijk het verkeerde. Een fout valt op, en in een toets zakt
-   hij.
-
-   WAT ER NIET TE ZIEN IS VOOR EEN SCANNER. Vier plekken lezen een naam die ze
-   zelf uitrekenen (genrepuls, genreplan, genreblik, werkplek-bureaus). Die staan
-   niet in de gemeten lijst en zullen de eerste keer door deze grens worden
-   tegengehouden -- door een toets, met een fout die de naam noemt. Dat is de
-   bedoeling: de lijst wordt compleet doordat hij ergens knelt, niet doordat
-   iemand hem goed heeft geraden.
-   ========================================================================== */
+/* De domeingrens leest uitsluitend expliciete namen uit GRENZEN.json.
+   Een virtuele, prototypevrije drager houdt reflectie binnen dezelfde grens.
+   De echte kern blijft laat gebonden: een later gemonteerde dienst wordt bij
+   de volgende aanroep zichtbaar. Geen kopie van diensten of resultaten hier.
+   Dit begrenst bedrading; toegestane services en hun gegevens zijn nog steeds
+   vertrouwde code en vereisen eigen actor-, tenant- en resultaatcontracten. */
 'use strict';
 
-/* De namen die ELK domein mag, ongeacht wat er in zijn eigen lijst staat: de
-   echte interface uit de meting, plus wat elke router nodig heeft om te kunnen
-   bestaan. Los benoemd zodat je in GRENZEN.json alleen het domeineigene ziet. */
-const INTERFACE = [
-  'app', 'express', 'db', 'save', 'crypto', 'schoon',
-  'auth', 'supplierAuth', 'officeAuth', 'staffAuth', 'techAuth',
-  'accounts', 'keyVanCodenaam', 'codenaamVan', 'liveCodename',
-  'logActivity', 'geenGast', 'tooManyTries', 'managerOnly', 'boardroomWie',
-  'gegevensStop', 'talen', 'rtf', 'rtmail', 'anthropic',
-  'sseToOffice', 'sseToSupplier', 'sseToCustomer', 'sseSend', 'sseClients'
-];
-
-/* Namen die geen domeingrens kennen omdat ze OVER domeinen gaan: de router
-   hangt ze zelf op of geeft ze door. Zonder deze lijst zou opzet/routes.js zijn
-   eigen bedrading niet meer kunnen doen. */
-const DOORGEEF = ['kern', 'fs', 'path', 'DATA_DIR', 'UPLOAD_DIR'];
-
+/* RTG ONE: geen impliciete interface of doorgeefrechten. Ook infrastructuur
+   staat per domein in GRENZEN.json. De runtime berekent nooit rechten uit broncode. */
 /* Een fout die zegt WAT er miste en WAAR, want daar gaat de hele grens over.
    De tekst noemt ook waar je het oplost: in GRENZEN.json en niet door de grens
    te verwijderen. */
@@ -89,19 +39,27 @@ function grensFout(domein, naam) {
 /* De doorkijk. Lezen van een toegestane naam gaat rechtstreeks naar de ECHTE
    kern (dus late binding blijft), lezen van iets anders gooit.
 
-   Schrijven mag: routers hangen zelf dingen op (kern.zaakBoard = ...) en dat is
-   hoe de lagen elkaar voeden. Een schrijfactie landt op de echte kern en wordt
-   daarmee automatisch toegestaan -- wie iets neerzet, mag het ook lezen. */
+   Schrijven mag alleen op expliciet toegekende namen. Routers hangen nog steeds
+   hun eigen bijdragen op, maar kunnen niet meer via een schrijfactie hun eigen
+   rechten uitbreiden of onbenoemde kernnamen overschrijven. */
 /* Wat de meldstand heeft gezien, over alle domeinen samen. Buiten maakDoorkijk
    zodat een dumper er in een keer bij kan. */
 const gemeld = new Set();
 const spoor = require('./contextspoor');
 
 function maakDoorkijk(kern, domein, toegestaan) {
-  const mag = new Set([].concat(INTERFACE, DOORGEEF, toegestaan || []));
-  return new Proxy(kern, {
-    get(doel, naam) {
-      if (typeof naam !== 'string') return doel[naam];
+  if (process.env.NODE_ENV === 'production' && process.env.RTG_GRENS_MELD === '1')
+    throw new Error('domeingrens: meldstand is verboden in productie');
+  if (!Array.isArray(toegestaan) || toegestaan.some(n => typeof n !== 'string' ||
+    !n || ['__proto__', 'prototype', 'constructor'].includes(n)))
+    throw new TypeError('domeingrens: ongeldige expliciete rechten voor ' + domein);
+  const mag = new Set(toegestaan);
+  // Een lege drager voorkomt dat reflectie het prototype of niet-configureerbare
+  // eigenschappen van de echte kern buiten de grens zichtbaar maakt.
+  return new Proxy(Object.create(null), {
+    get(_drager, naam) {
+      const doel = kern;
+      if (typeof naam !== 'string') return undefined;
       /* HET CONTEXTSPOOR (./contextspoor.js) hangt hier en nergens anders: dit
          is het enige punt waar elke toegang tot het contextobject langskomt.
          Uit tenzij RTG_CONTEXTPROEF=1, dus in de gewone stand kost het een
@@ -109,12 +67,12 @@ function maakDoorkijk(kern, domein, toegestaan) {
          de zes aanroepen in dit huis niet te herleiden, juist omdat modules via
          deze zak reizen in plaats van via require. */
       if (spoor.AAN) spoor.noteer(domein, naam);
-      if (mag.has(naam)) return doel[naam];
+      if (mag.has(naam)) return Object.hasOwn(doel, naam) ? doel[naam] : undefined;
       /* Wat er niet in de kern ZIT kan ook geen grensovertreding zijn: dan is
          het een gewone typefout of een optionele naam, en die hoort zijn eigen
          undefined te krijgen zoals altijd. De grens gaat over reiken naar iets
          van een ander, niet over iets wat niet bestaat. */
-      if (!(naam in doel)) return undefined;
+      if (!Object.hasOwn(doel, naam)) return undefined;
       /* DE MELDSTAND, en die bestaat om de LIJST te kunnen maken. Met
          RTG_GRENS_MELD=1 gooit de grens niet maar schrijft hij het overtreden
          paar weg en laat hij door. Zo vind je in EEN opstart alle gaten in
@@ -124,19 +82,22 @@ function maakDoorkijk(kern, domein, toegestaan) {
          Dezelfde vorm als server/opzet/liegpoort.js: uit tenzij iemand hem
          aanzet, in de gewone keten en niet in een tweede opstartpad -- een pad
          dat je niet draait is een pad dat niet werkt. Hij hoort NOOIT in
-         productie aan te staan, en daarom staat er ook een waarschuwing in de
-         log zodra hij iets doorlaat. */
-      if (process.env.RTG_GRENS_MELD === '1') {
+         productie aan te staan; die combinatie wordt bij opbouw geweigerd en
+         kan ook na opbouw geen extra toegang verlenen. */
+      if (process.env.RTG_GRENS_MELD === '1' && process.env.NODE_ENV !== 'production') {
         gemeld.add(domein + ' ' + naam);
         return doel[naam];
       }
       throw grensFout(domein, naam);
     },
-    set(doel, naam, waarde) {
-      doel[naam] = waarde;
-      if (typeof naam === 'string') mag.add(naam);
-      return true;
+    set(_drager, naam, waarde) {
+      if (typeof naam !== 'string' || !mag.has(naam)) throw grensFout(domein, String(naam));
+      return Reflect.set(kern, naam, waarde, kern);
     },
+    defineProperty() { return false; },
+    deleteProperty() { return false; },
+    setPrototypeOf() { return false; },
+    preventExtensions() { return false; },
     /* DE DOORKIJK MOET ZICH OOK VOORDOEN als een object dat alleen het
        toegestane bevat, en die eis komt uit een echte breuk bij het opstarten.
 
@@ -150,16 +111,19 @@ function maakDoorkijk(kern, domein, toegestaan) {
        dit domein mag, en dan is de kopie ook meteen correct begrensd in plaats
        van een gat in de grens. Enumereren is dus geen overtreding; RIJKEN naar
        een naam is dat wel. */
-    has(doel, naam) { return typeof naam === 'string' ? (mag.has(naam) && naam in doel) : naam in doel; },
-    ownKeys(doel) { return Reflect.ownKeys(doel).filter(n => typeof n !== 'string' || mag.has(n)); },
-    getOwnPropertyDescriptor(doel, naam) {
-      if (typeof naam === 'string' && !mag.has(naam)) return undefined;
-      return Reflect.getOwnPropertyDescriptor(doel, naam);
+    has(_drager, naam) { return mag.has(naam) && Object.hasOwn(kern, naam); },
+    ownKeys() { return Reflect.ownKeys(kern).filter(n => typeof n === 'string' && mag.has(n)); },
+    getOwnPropertyDescriptor(_drager, naam) {
+      if (!mag.has(naam) || !Object.hasOwn(kern, naam)) return undefined;
+      const descriptor = Reflect.getOwnPropertyDescriptor(kern, naam);
+      // Geef geen getter/setter uit de bron weg; reflectie levert dezelfde waarde
+      // als lezen, zonder de bronbeschrijving of het bronobject te exporteren.
+      return { value: kern[naam], writable: true, enumerable: descriptor.enumerable, configurable: true };
     }
   });
 }
 
-module.exports = { maakDoorkijk, INTERFACE, DOORGEEF, grensFout,
+module.exports = { maakDoorkijk, grensFout,
   /* Voor scripts/grensmeld.js: wat de meldstand heeft opgevangen. */
   gemeld: () => [...gemeld].sort() };
 
@@ -183,8 +147,9 @@ module.exports.maakVoor = function maakVoor(kern, lezer) {
   if (!lijst || !Object.keys(lijst).length) {
     throw new Error('domeingrens: GRENZEN.json bevat geen enkel domein; dan houdt de grens niets tegen.');
   }
-  /* Een domein dat niet in de lijst staat krijgt een LEGE eigen lijst en dus
-     alleen de interface. Niet stilzwijgend alles: een nieuw routebestand hoort
-     te knellen tot iemand opschrijft wat het nodig heeft. */
-  return (domein) => maakDoorkijk(kern, domein, lijst[domein] || []);
+  /* Een onbekend domein stopt bij opbouw; geen impliciete rechten of stille lege grens. */
+  return (domein) => {
+    if (!Object.hasOwn(lijst, domein)) throw new Error('domeingrens: onbekend domein ' + domein + ' in GRENZEN.json');
+    return maakDoorkijk(kern, domein, lijst[domein]);
+  };
 };

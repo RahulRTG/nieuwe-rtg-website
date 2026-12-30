@@ -23,7 +23,7 @@
    ========================================================================== */
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { maakDoorkijk, INTERFACE } = require('../server/opzet/domeingrens');
+const { maakDoorkijk } = require('../server/opzet/domeingrens');
 
 test('reizigers en kantoor hebben ieder een beperkt reisdossiervenster', () => {
   const bron = { invoer: { SOORTEN: ['vlucht'], lees: key => key, leesVoor: tekst => tekst },
@@ -338,8 +338,8 @@ test('veiligheid geeft leden geen kringbeheer, bewaarklok of meldingsfilter', ()
 
 test('een naam uit de eigen lijst komt door', () => {
   const kern = { app: 'APP', eigenDing: 42, vanEenAnder: 'nee' };
-  const k = maakDoorkijk(kern, 'member', ['eigenDing']);
-  assert.equal(k.app, 'APP', 'de gedeelde interface mag altijd');
+  const k = maakDoorkijk(kern, 'member', ['app', 'eigenDing']);
+  assert.equal(k.app, 'APP', 'infrastructuur vereist ook een expliciete toekenning');
   assert.equal(k.eigenDing, 42, 'en wat het domein zelf heeft opgeschreven');
 });
 
@@ -373,12 +373,10 @@ test('LATE BINDING: een naam die er bij het ophangen nog niet was, komt later we
   assert.equal(k.golfclub.overzicht(), 'ok');
 });
 
-test('wie iets NEERZET mag het ook lezen', () => {
-  /* Routers voeden elkaar via de kern (kern.zaakBoard = ...). Zou een
-     schrijfactie de naam niet toestaan, dan kon een domein zijn eigen werk niet
-     meer terugvinden. */
+test('wie expliciet een naam krijgt mag daarop zijn bijdrage ophangen', () => {
+  // Publicatie is vooraf benoemd; schrijven verleent geen nieuwe rechten.
   const kern = { app: 1 };
-  const k = maakDoorkijk(kern, 'supplier', []);
+  const k = maakDoorkijk(kern, 'supplier', ['zaakBoard']);
   k.zaakBoard = () => 'bord';
   assert.equal(k.zaakBoard(), 'bord', 'eigen werk blijft leesbaar');
   assert.equal(kern.zaakBoard(), 'bord', 'en het landt op de ECHTE kern, niet in de doorkijk');
@@ -396,20 +394,65 @@ test('een naam die het domein uitrekent, werkt zolang hij op de lijst staat', ()
   assert.throws(() => zonder['fit' + 'club'], /domeingrens/, 'niet op de lijst: tegengehouden, niet stil');
 });
 
-test('de interface is niet stilletjes leeggeraakt', () => {
-  /* Een lege INTERFACE zou elke doorkijk laten gooien op `app` en dan is deze
-     module onbruikbaar; een te volle maakt de grens betekenisloos. Beide kanten. */
-  assert.ok(INTERFACE.includes('app') && INTERFACE.includes('db') && INTERFACE.includes('auth'),
-    'de dragende namen staan erin');
-  assert.ok(INTERFACE.length < 60,
-    'de interface blijft KLEIN -- hij is er om de grens te laten bestaan, niet om hem op te heffen');
+test('alle geregistreerde contexten krijgen uitsluitend hun expliciete rechten', () => {
+  const grenzen = require('../GRENZEN.json').domeinen;
+  const namen = [...new Set(Object.values(grenzen).flat())];
+  const kern = Object.fromEntries(namen.map(n => [n, { naam: n }]));
+  kern.onbekendeDienst = {};
+  for (const [domein, rechten] of Object.entries(grenzen)) {
+    const venster = maakDoorkijk(kern, domein, rechten);
+    assert.deepEqual(Object.keys(venster).sort(), [...rechten].sort(), domein);
+    for (const naam of ['db', 'save', 'accounts', 'app', 'fs', 'kern', 'onbekendeDienst']) {
+      if (rechten.includes(naam)) assert.equal(venster[naam], kern[naam]);
+      else {
+        if (Object.hasOwn(kern, naam)) assert.throws(() => venster[naam], /domeingrens/);
+        assert.equal(naam in venster, false);
+        assert.equal(Object.getOwnPropertyDescriptor(venster, naam), undefined);
+        assert.throws(() => { venster[naam] = {}; }, /domeingrens/);
+      }
+    }
+  }
+});
+
+test('reflectie, symbolen en schrijven openen geen weg naar een andere eigenaar', () => {
+  const geheim = Symbol('geheim');
+  const kern = Object.create({ geerfd: 'privaat' });
+  Object.defineProperty(kern, 'vastGeheim', { value: 'privaat' });
+  kern[geheim] = 'privaat';
+  kern.eigen = 1;
+  const venster = maakDoorkijk(kern, 'test', ['eigen', 'later']);
+  assert.equal(Object.getPrototypeOf(venster), null);
+  assert.equal(venster.geerfd, undefined);
+  assert.equal(venster[geheim], undefined);
+  assert.deepEqual(Reflect.ownKeys(venster), ['eigen']);
+  assert.deepEqual({ ...venster }, { eigen: 1 });
+  assert.throws(() => venster.vastGeheim, /domeingrens/);
+  assert.equal(Reflect.defineProperty(venster, 'eigen', { value: 99 }), false);
+  assert.equal(Reflect.deleteProperty(venster, 'eigen'), false);
+  assert.equal(Reflect.setPrototypeOf(venster, { gelekt: kern }), false);
+  assert.equal(Reflect.preventExtensions(venster), false);
+  assert.throws(() => { venster.nieuw = 2; }, /domeingrens/);
+  assert.throws(() => { venster[geheim] = 2; }, /domeingrens/);
+  assert.equal(kern.eigen, 1);
+  venster.later = 3;
+  assert.equal(kern.later, 3);
+  assert.equal(venster.later, 3);
+});
+
+test('ontbrekende of ongeldige domeincontracten stoppen bij opbouw', () => {
+  const { maakVoor } = require('../server/opzet/domeingrens');
+  const voor = maakVoor({}, () => JSON.stringify({ domeinen: { leeg: [] } }));
+  assert.deepEqual(Object.keys(voor('leeg')), []);
+  assert.throws(() => voor('nieuw'), /onbekend domein/);
+  for (const rechten of [null, {}, ['constructor'], ['__proto__'], [42]])
+    assert.throws(() => maakDoorkijk({}, 'stuk', rechten), /ongeldige expliciete rechten/);
 });
 
 test('destructureren werkt zoals een router het doet', () => {
   /* Elke router begint met `const { app, db, ... } = kern`. Dat leest via de
      Proxy, dus als has/ownKeys niet kloppen breekt alles bij het opstarten. */
   const kern = { app: 1, db: 2, eigen: 3, vreemd: 4 };
-  const k = maakDoorkijk(kern, 'member', ['eigen']);
+  const k = maakDoorkijk(kern, 'member', ['app', 'db', 'eigen']);
   const { app, db, eigen } = k;
   assert.deepEqual([app, db, eigen], [1, 2, 3]);
   assert.throws(() => { const { vreemd } = k; void vreemd; }, /domeingrens/);
@@ -630,4 +673,36 @@ test('werelduitleg kan beleid en relaties lezen zonder beslissingen te bevestige
   assert.equal(Object.isFrozen(toegang.socialeUitleg.socialecommand), true);
   beleid = { regels: () => [] };
   assert.deepEqual(toegang.geldUitleg.geldbeleid.regels('lid-1'), []);
+});
+
+
+test('bevoegdheidsratels tellen breedte, opslag en identiteit onafhankelijk', () => {
+  const { meetToekenningen } = require('../scripts/grenzen');
+  const meting = meetToekenningen({ klok: ['app', 'auth', 'klok'], beheer: ['db', 'save', 'accounts'] });
+  assert.equal(meting.grensToekenningen, 6);
+  assert.equal(meting.grensOpslagContexten, 1);
+  assert.equal(meting.grensIdentiteitContexten, 1);
+  const breder = meetToekenningen({ klok: ['db', 'accounts'], beheer: ['db', 'save', 'accounts'] });
+  assert.ok(breder.grensToekenningen < meting.grensToekenningen);
+  assert.ok(breder.grensOpslagContexten > meting.grensOpslagContexten);
+  assert.ok(breder.grensIdentiteitContexten > meting.grensIdentiteitContexten);
+  for (const stuk of [null, {}, [], { fout: 'db' }, { fout: ['db', 'db'] }])
+    assert.throws(() => meetToekenningen(stuk), /GRENZEN/);
+});
+
+
+test('de inventarisatiemeldstand verleent in productie nooit extra toegang', () => {
+  const oud = { NODE_ENV: process.env.NODE_ENV, RTG_GRENS_MELD: process.env.RTG_GRENS_MELD };
+  try {
+    process.env.NODE_ENV = 'test'; process.env.RTG_GRENS_MELD = '1';
+    const venster = maakDoorkijk({ privaat: 1 }, 'inventarisatie', []);
+    assert.equal(venster.privaat, 1, 'lokale inventarisatie kan een bestaande afhankelijkheid melden');
+    process.env.NODE_ENV = 'production';
+    assert.throws(() => venster.privaat, /domeingrens/, 'ook een later gewijzigde omgeving verleent geen toegang');
+    assert.throws(() => maakDoorkijk({}, 'productie', []), /meldstand is verboden/);
+  } finally {
+    for (const [k, v] of Object.entries(oud)) {
+      if (v === undefined) delete process.env[k]; else process.env[k] = v;
+    }
+  }
 });

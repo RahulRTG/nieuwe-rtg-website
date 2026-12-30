@@ -150,7 +150,9 @@ migratie: inspecteer eigenaar en alle ingangen/uitgangen, behoud autorisatie,
 vergelijk antwoorden én effecten, saboteer de nieuwe grens in een geïsoleerde
 proef en meet prestaties met dezelfde invoer. Beoordeel schuldreductie,
 consolidatie en retirement afzonderlijk in de bestaande Proof Envelope.
-Geen automatische migratie van andere apps zolang een garantie openstaat.
+Geen automatische verspreiding van de resultaatkopie naar andere apps zolang een garantie openstaat.
+De latere eigenaarsopdracht om codebreed te werken wordt uitgevoerd op de
+bestaande gezamenlijke domeingrens, met afzonderlijk bewijs voor die verandering.
 De bestaande NORM-, CURE- en CI-poorten blijven beslissen. Een andere
 gegevensvorm vraagt een eigen onderbouwd contract; voeg geen generieke bypass toe.
 
@@ -159,6 +161,43 @@ Reproduceer de routermeting met
 warme, afwisselende vergelijking van 60 batches van 100 aanroepen, met 20
 wekkers en 200 leesposities; percentielen betreffen batchgemiddelden, geen
 request-p99. De vier gemeten lees/vertaalpaden omvatten geen netwerk of browser.
+
+### Codebrede aanscherping van de bestaande domeingrens
+
+De aanvullende eigenaarsopdracht luidt: doe het nu de gehele code breed. Daarom
+is de begrenzing niet meer beperkt tot drie apps. Alle 244 geregistreerde
+routecontexten gebruiken uitsluitend hun expliciete namen uit `GRENZEN.json`.
+Er zijn geen automatisch toegestane infrastructuur- of doorgeefnamen meer.
+De bestaande generator inventariseert ook deze namen; de runtime leest alleen
+het gereviewde register en kent zichzelf nooit rechten toe vanuit actuele code.
+
+De 10.485 eerdere naamtoekenningen zijn teruggebracht tot 2.874. Er verdwenen
+7.612 impliciete toekenningen; de bestaande publicatie van `techniek.isolatie`
+is als één aanvullende expliciete naam vastgelegd. 43 bestaande afhankelijkheden
+zijn bij echte opstart gevonden die de statische scan niet kon herleiden.
+De HTTP-regressie vond bovendien de vertraagde SSO-lezing van Werk OS-lidmaatschappen
+in `server/sso/binnenkomst.js`; ook die bestaande db-toegang is expliciet vastgelegd.
+Dit zijn geregistreerde routecontexten, niet 244 bewezen zakelijke domeinen.
+
+Schrijven kan geen rechten meer toevoegen. Onbekende contexten stoppen bij
+opbouw. De inventarisatiemeldstand is in productie verboden.
+Prototype, symbolen, property-descriptors en objectmutaties kunnen de
+wortelgrens niet omzeilen. Toegestane namen blijven laat gebonden. De algemene
+domeingrens kopieert geen diensten of resultaten; de strengere resultaatproef
+blijft bij Klok, Vertaler en Boeken totdat andere contracten zijn onderzocht.
+
+NORM bewaakt drie onafhankelijke ratels via de bestaande grensmeter:
+`grensToekenningen` (2.874), `grensOpslagContexten` (50) en
+`grensIdentiteitContexten` (35). Tegenproeven wonen in de bestaande meterijking.
+Een kleiner totaal mag extra opslag- of identiteitsbereik niet compenseren.
+`node scripts/grenzen.js --json` toont de volledige lijst per context, zodat
+Code Architect, ontwikkelaars en CURE dezelfde canonieke grenzen onderzoeken.
+
+Dit sluit de topniveau-bedrading, niet alle gegevensuitgangen: 50 contexten
+bezitten nog algemene opslagtoegang en 35 accountstoegang. Directe imports,
+subcontexten, gedeelde objecten en zakelijke actor-/tenantrechten blijven werk
+voor de volledige opdracht. Browser-, provider-, PostgreSQL-, prestatie- en
+volledige CI-kwalificatie mogen niet uit een groene lokale grensproef worden afgeleid.
 
 ### Gefaseerde uitvoering en eindcriteria
 

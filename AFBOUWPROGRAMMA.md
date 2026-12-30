@@ -1,5 +1,61 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+## RTG ONE: codebrede domeingrens — 30 december 2026
+
+Vervolgopdracht van de eigenaar: "Maar doe het nu de gehele code breed".
+De 35 impliciete infrastructurele/doorgeefnamen zijn voor alle 244 geregistreerde
+routecontexten vervangen door expliciete toekenningen in hetzelfde `GRENZEN.json`.
+Effectief bereik: 10.485 naar 2.874 naamtoekenningen; 7.612 verdwenen en één
+bestaande publicatie (`techniek.isolatie`) expliciet toegevoegd. De bestaande
+statische scanner leverde 825 infrastructuurtoekenningen; de echte opstart vond
+43 aanvullende bestaande afhankelijkheden. De bredere HTTP-proef vond daarnaast
+SSO-db-toegang bij de logincontrole op Werk OS-lidmaatschappen; die is expliciet
+behouden. Geen tweede register of nieuwe engine.
+
+De gezamenlijke proxy verhindert automatische rechtentoename door schrijven en
+ontsnapping via wortelreflectie, prototype of symbolen; een onbekende context
+stopt bij opbouw. Late binding blijft. De algemene grens verspreidt de duurdere
+resultaatkopie van de drie referenties niet. Een toegewezen service kan nog breed
+zijn: 50 contexten hebben algemene opslagtoegang en 35 accountstoegang.
+Die resterende bereiken krijgen eigen NORM-ratels, naast totale toekenningen.
+Geen bestaande norm is versoepeld. De volledige vijftien hervormingen blijven open
+voor zover niet afzonderlijk uitgevoerd en gekwalificeerd; dit is geen releaseclaim.
+
+CURE: debtReduction is het kleinere expliciete bereik; consolidation is één
+bestaande runtimegrens en één contractregister; retirement is verwijdering van
+de globale INTERFACE/DOORGEEF-lijsten en zelftoegekende schrijfrechten.
+Elke dimensie blijft afzonderlijk beoordeeld. De eerste HTTP-/grensronde telt
+47 geslaagde toetsen, nul overgeslagen (`.release/rtg-one/breed-http-2.log`).
+De eerdere kandidaat e3f7f8d31 was lokaal VOORBEREID, maar dat bewijs geldt niet
+voor deze uitbreiding. Bredere regressie, nieuwe tegenproeven en voorbereiding
+moeten op de uitgebreide kandidaat opnieuw worden uitgevoerd.
+
+Validatie van de verbreding: de eerste selectie van 304 bestanden gaf 2.350
+geslaagde toetsen, 13 fouten en 2 overslagen. Twee fouten kwamen door de toen nog
+ontbrekende SSO-db-toekenning; vijf door ontbrekende PG/Redis en zes door ontbrekend
+Rust-buildbewijs. De SSO-toekenning is hersteld, de Rust-motor is met `--locked`
+gebouwd en aan ongewijzigde bron plus binary gebonden, en tijdelijke eigen
+PG/Redis-instances zijn gestart met de vereiste SCRAM-login. Daarna slagen:
+
+- 138 gerichte herproeven voor SSO, domeingrens, NORM-basis en echte Rust-motor
+  (`.release/rtg-one/breed-herstelproef.log`), zonder overslagen.
+- Alle zeven geselecteerde PG-bestanden: 15 toetsen zonder overslagen tegen echte
+  infrastructuur (`.release/rtg-one/breed-pg-scram.log`).
+- 44 aansluitende grens-, contextspoor- en referentieproeven, inclusief blokkade
+  van inventarisatiemeldstand in productie (`.release/rtg-one/breed-grens-final.log`).
+- Acht echte Chromium-proeven (`.release/rtg-one/breed-browser.log`), zonder overslagen.
+- De drie nieuwe meterijkingen herkennen hun eigen fout; opnieuw impliciete db-
+  en accountstoegang toevoegen laat de grensproef aantoonbaar zakken
+  (`breed-meterijk.log`, `breed-mutatie.log`).
+
+Deze aantallen overlappen en worden niet opgeteld tot een platformscore. De
+lokale voorbereiding wordt opnieuw aan de uiteindelijke commit gebonden; alleen
+haar actuele rapport en volledige CI mogen over die kandidaat oordelen. De
+brede vijf garanties en alle 114 apps zijn hiermee niet volledig gekwalificeerd.
+Nieuwe grens-/NORM-registerwijzigingen overlappen met onder meer PR #840, #839,
+#836, #835 en #821. Samenvoegen moet hun expliciete rechten behouden én opnieuw
+kwalificeren; nooit de oude globale interface terugzetten om een conflict te lossen.
+
 ## RTG ONE: architectuurdossier en expliciete routerhandelingen — 30 december 2026
 
 Eigenaarsopdracht: bouw de volledige RTG ONE-schets met alle vijftien hervormingen
@@ -20,7 +76,8 @@ bewakernaam/arity voor de bestaande routermetingen blijven behouden. De
 routecontractprojectie kopieert gewone resultaten en sluit service/getter/buffer-
 uitgangen en de app-chain af. Zij is geen sandbox en bewijst geen volledig
 gegevensgezag of startupgereedheid. Bedrijfslogica en opslag blijven
-bij de bestaande domeinbronnen; alle overige routers blijven open migratiewerk.
+bij de bestaande domeinbronnen; handeling- en resultaatcontracten voor overige
+routers blijven open migratiewerk. De latere codebrede wortelgrens staat hierboven.
 
 De eerste voorcontrole meldt CONFLICT en onvoldoende impactcontext. Dat blijft
 zichtbaar: #827 raakt de CLI, #841 MODULAIR, en meerdere PR's raken deze

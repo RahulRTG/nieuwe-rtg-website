@@ -2,9 +2,8 @@
 /* ============================================================================
    DE GRENSLIJST -- schrijft GRENZEN.json uit de meting.
 
-   Per domein: welke kern-namen raakt het aan, minus de gedeelde interface die
-   elk domein toch al mag (server/opzet/domeingrens.js). Wat overblijft is wat
-   dit domein OPSCHRIJFT als zijn eigen.
+   Per domein: alle kern-namen die het aanraakt, inclusief infrastructuur.
+   De runtime kent uitsluitend de expliciete rechten in GRENZEN.json.
 
    DIT IS EEN VERTREKPUNT EN GEEN WAARHEID, en dat verschil is de hele reden dat
    dit script bestaat in plaats van dat de grens de lijst zelf berekent. Een
@@ -30,7 +29,6 @@ const WORTEL = path.join(__dirname, '..');
 const DOEL = path.join(WORTEL, 'GRENZEN.json');
 const ROUTES = path.join(WORTEL, 'server', 'routes');
 const { bereikVan } = require('./grenzen');
-const { INTERFACE, DOORGEEF } = require('../server/opzet/domeingrens');
 
 /* De acht domeinen uit opzet/routes.js, plus elk los routebestand als eigen
    domein -- want dat is precies wat het is: een eigen ding dat de kern aanraakt.
@@ -51,13 +49,12 @@ function bouw() {
     }
   })(ROUTES);
 
-  const gedeeld = new Set([].concat(INTERFACE, DOORGEEF));
   const per = new Map();
   for (const f of bestanden) {
     const d = domeinVan(f);
     if (!per.has(d)) per.set(d, new Set());
     for (const n of bereikVan(fs.readFileSync(f, 'utf8'))) {
-      if (!gedeeld.has(n)) per.get(d).add(n);
+      per.get(d).add(n);
     }
   }
   const uit = {};
@@ -90,7 +87,7 @@ if (require.main === module) {
   const geordend = {};
   for (const d of Object.keys(samen).sort()) geordend[d] = samen[d];
   fs.writeFileSync(DOEL, JSON.stringify({
-    uitleg: 'Per domein de kern-namen die het mag aanraken, BOVEN de gedeelde interface in server/opzet/domeingrens.js. Gegenereerd met npm run grenslijst en met de hand aan te vullen; die aanvullingen blijven staan.',
+    uitleg: 'Per domein de kern-namen die het mag aanraken, INCLUSIEF infrastructuur; er zijn geen impliciete globale rechten. Gegenereerd met npm run grenslijst en met de hand aan te vullen; die aanvullingen blijven staan.',
     grens: 'Een vertrekpunt en geen waarheid: dat een naam hier staat zegt alleen dat het domein hem vandaag aanraakt of dat iemand hem met de hand toevoegde, niet dat het hem nodig heeft. Namen die een bestand zelf uitrekent (genrepuls, genreplan, genreblik, werkplek-bureaus) ziet de scanner niet; die komen er pas op als de grens knelt.',
     domeinen: geordend
   }, null, 2) + '\n');

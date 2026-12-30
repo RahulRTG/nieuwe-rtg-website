@@ -46,8 +46,8 @@ module.exports = function hangRoutesOp(kern) {
      routes/supplier/genrepuls.js). Een kopie bevriest dat.
 
      De belofte hieronder -- "met RTG_DOMAINS draait dit proces alleen die
-     domeinen" -- is hier voor het eerst meer dan een belofte: een domein KAN nu
-     niet meer bij het werk van een ander. */
+     domeinen" -- is hier voor het eerst meer dan een belofte: een domein kan alleen bij expliciet toegekende kernnamen. De rechten
+     binnen gedeelde services en resultaten vereisen eigen contracten. */
   require('./routetoegang')(kern);
   const grens = require('./domeingrens').maakVoor(kern);
   /* Welke domeinen dit proces bedient. Standaard alle (een proces, gedeeld
@@ -75,7 +75,7 @@ module.exports = function hangRoutesOp(kern) {
   /* Fouten uit de browser: bewust zonder auth, want een fout die het inloggen
      sloopt komt nooit binnen achter een poort die inloggen vereist. Hij gaat
      wel door de domeingrens: hij raakt alleen app, express en tooManyTries, en
-     die staan alle drie in de gedeelde interface. */
+     die staan alle drie expliciet in GRENZEN.json bij fout. */
   // RTG Concern (CONCERN.md): naast de domeinen om dezelfde reden als SSO --
   // het raakt member, supplier en staff, en hoort in elk daarvan half thuis.
   require('../routes/concern')(grens('concern'));

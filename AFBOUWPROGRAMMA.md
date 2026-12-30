@@ -11,6 +11,43 @@ branch `codex/rahul-universal-intelligence`. Naburige werkboom
 Node v24.18.0, macOS arm64. Op verzoek voortgezet in draft-PR #831;
 geen merge naar main of productieactie.
 
+### Vervolgdeeltaken stoppen bij open werk — vervolg op 5df77af22
+
+De eerdere slotblokkade is opgeheven. Kandidaat
+5df77af22ed0932d06c041cb5e8cbff9fd4bdd57 is volledig lokaal VOORBEREID,
+ronde b64ddcc4-a007-47b6-9177-c1ae8d957ae3: achttien broncontroles en alle
+geselecteerde registertests groen. Impact 1086 unit- en 19 browserbestanden;
+CI_FULL_REQUIRED. Log compactplan-ready-vervolg.log. CodeQL is remote groen;
+de overige CI is bij deze doorsnede nog niet volledig afgerond. Geen merge.
+
+De zware stuurlus ging na een onvoltooide deeltaak of wachtend voorstel door
+naar een volgende deeltaak zolang nog budget over was. De planner levert
+alleen namen, geen contract dat onafhankelijkheid van dat vervolg aantoont.
+De bestaande orkestratie stopt nu na een ontbrekend/onvoltooid eindantwoord
+of open route-uitkomst. Uitkomsten worden per afzonderlijke aanroep via de
+bestaande taakbeeld/bon-projectie beoordeeld: een latere 200 op hetzelfde pad
+wist een eerdere weigering, fout of bevestigingsvraag niet. Een normale
+leesuitkomst blijft vervolgwerk toelaten. Niet gestarte deeltaken en hun reden
+blijven zichtbaar, ook wanneer de vaste eindtekst een modelclaim vervangt.
+Er volgt geen synthese van deze onvoltooide keten.
+
+Nulmeting 8/11 groen: drie nieuwe regressies falen. Na herstel 116/116 gerichte
+en aansluitende tests groen, nul skips (inclusief de 51 gerichte tests, niet
+optellen). Logs deelpoort-{voor,na,volledig}.log onder .release/rahul-universal.
+De lokale HTTP-proef gebruikt de echte voorstel- en bevestigingspoort: nul
+vervolgaanroepen, voorstelinhoud intact, vervolgens precies één aanroep na
+expliciete menselijke bevestiging en afwijzing van een herhaalde bevestiging.
+Provider, sessie en domeinantwoord zijn fixtures. Geen live-modelkwaliteit,
+productieauthenticatie of onafhankelijke domeinpostconditie bewezen.
+
+CURE: het impliciete vervolgpad ondanks open werk is verwijderd. Consolidatie:
+hergebruik van de bestaande uitkomstsemantiek, geen tweede statusregister,
+taakopslag of orkestrator. Dit is stoppen tussen deeltaken, geen duurzame
+pauze/hervatting, algemene annulering of afhankelijkheidsbewaking tussen alle
+tools binnen één deeltaak. Een routeantwoord blijft onderscheiden van bewezen
+domeinuitvoering. Die bredere masteronderdelen blijven open. Gerichte mutatie,
+canonieke projecties, normen en volledige voorbereiding volgen op de broncommit.
+
 ### Compact plantransport met behoud van betekenis — vervolg op 862a74de8
 
 Basis 862a74de8aa7dda5b61112429b57a334aceaf92f is lokaal VOORBEREID,

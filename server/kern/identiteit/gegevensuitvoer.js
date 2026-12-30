@@ -46,8 +46,8 @@ const ONTBREEKT = [
 ];
 
 module.exports = function maakGegevensuitvoer({ db, stateFor, myApplications, handelingsspoor, commGast, ordersVanKlant,
-  lidBoard, lidBoardLog, lidBoardLogKeten, gezinVan, foundationVan, zaakpost, codenaamVan, zaaknaamVan, prijsmeldingen, mallBestellingenVan, zakelijkeAankopenVan }) {
-  const eigenAantekeningen = require('./eigenuitvoer')({ opslag: () => db.data });
+  lidBoard, lidBoardLog, lidBoardLogKeten, gezinVan, foundationVan, zaakpost, codenaamVan, zaaknaamVan, prijsmeldingen, mallBestellingenVan, zakelijkeAankopenVan, klachtBeeld }) {
+  const eigenAantekeningen = require('./eigenuitvoer')({ opslag: () => db.data, klachtBeeld });
 
   /* Van welke zaken wil dit lid post, sinds wanneer, en welke zette hij weer uit
      (kern/marketing/aanmelding.js). Op zijn codenaam, want daar hangt de toestemming aan. */

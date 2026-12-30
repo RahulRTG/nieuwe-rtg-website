@@ -78,7 +78,7 @@ function gastEruit(rek, { handle, naam }, { opNaam = false, anderen = [] } = {})
    dus ook daaraan is te zien dat zij van hem was. */
 const opZijnNaam = (r, naam) => naam.noemt(r.gastId) || naam.noemt(r.naam);
 
-function uitRekening(r, wie, alle) {
+function uitRekening(r, wie, alle, vergeetAankoop) {
   const { handle, naam } = wie, opNaam = opZijnNaam(r, naam);
   const erbij = new Set(rijen(r.samengevoegdUit).map((x) => x.id));
   const anderen = alle.filter((x) => erbij.has(x.id)).flatMap((x) => rijen(x.deelnemers).map((d) => d.handle)).filter((h) => !naam.noemt(h));
@@ -98,7 +98,7 @@ function uitRekening(r, wie, alle) {
     Object.assign(r.bezorg, { adres: komtNog ? OP_VERZOEK : null, postcode: null, lat: null, lng: null, opmerking: null });
   }
   if (r.afhaal) r.afhaal.opmerking = null;
-  buitenTekstWeg(r);
+  buitenTekstWeg(r, vergeetAankoop);
   return regels;
 }
 
@@ -152,8 +152,8 @@ function uitGasten(gasten, naam) {
   return weg;
 }
 
-// `lopend`: een lijst van de aanroeper, waar bij komt wat de zaak nog moet navragen
-module.exports = (eigen) => function vergeetGast(codenaam, lopend = []) {
+// `lopend`: een lijst van de aanroeper, waar bij komt wat de zaak nog moet navragen; `vergeetAankoop`: ./vergeten-buiten.js
+module.exports = (eigen) => function vergeetGast(codenaam, lopend = [], vergeetAankoop) {
   const uit = { rekeningen: 0, gasten: 0, vragen: 0 };
   const wie = { handle: codenaam, naam: heelnaam(codenaam) }, { naam } = wie;
   for (const [code, doos] of codenaam ? Object.entries(eigen.kijk('horeca')) : []) {
@@ -165,7 +165,7 @@ module.exports = (eigen) => function vergeetGast(codenaam, lopend = []) {
     }
     for (const r of alle) {
       uitHerhaling(r.gastherhaling, wie);
-      const vraag = navraag(code, r, loopt(r)), zijn = uitRekening(r, wie, alle);
+      const vraag = navraag(code, r, loopt(r)), zijn = uitRekening(r, wie, alle, vergeetAankoop);
       if (zijn) lopend.push(...vraag());
       if (zijn) { uit.rekeningen++; for (const id of zijn) regels.add(id); }
     }

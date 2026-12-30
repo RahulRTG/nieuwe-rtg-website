@@ -89,7 +89,7 @@ module.exports = (kern, privacy = {}) => {
     wisWeefsel: ({ codenaam }) =>
       eis(kern.weefsel && kern.weefsel.weefselVergeetMelder, 'weefsel.weefselVergeetMelder')(codenaam),
     // de horecakern hangt niet aan de tas maar wordt per route gemaakt (kern/horeca.js)
-    wisHoreca: ({ codenaam, lopend }) => eis(require('../horeca')(kern).vergeetGast, 'horeca.vergeetGast')(codenaam, lopend),
+    wisHoreca: ({ codenaam, lopend }) => eis(require('../horeca')(kern).vergeetGast, 'horeca.vergeetGast')(codenaam, lopend, require('../aankoop/vergeet')),
     /* De bestellingen lopen door de transactielaag (server/db/tx); dat is hun
        deur. Een bestelling is de administratie van de zaak en blijft, met het
        adres als tekst; het punt gaat weg, zoals bij afronden (NAVIGATIE.md N20). */

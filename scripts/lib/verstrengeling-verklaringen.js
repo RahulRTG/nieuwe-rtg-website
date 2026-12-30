@@ -4,6 +4,14 @@
    alleen een melding onderdrukken is onvoldoende. LEGACY betekent: bekend,
    fout en nog niet opgelost. Noem zo'n relatie geen DOMEINRELATIE. */
 module.exports = [
+  { van: 'domein:podium', naar: 'domein:kanaalbesluit', soort: 'GEDEELDE_PRIMITIEF',
+    reden: 'Podium en Theater keuren een aangemeld kanaal met dezelfde pure regel (kanaalbesluit.js): een besluit, een reden die de maker leest, en opnieuw aanmelden na een weigering. De regel krijgt het kanaal aangereikt en kent geen opslag; kanaal, zone en bericht blijven bij Podium.' },
+  { van: 'domein:theater', naar: 'domein:kanaalbesluit', soort: 'GEDEELDE_PRIMITIEF',
+    reden: 'Theater gebruikt voor zijn kanalen dezelfde pure besluitregel als Podium (kanaalbesluit.js), zodat weigeren met reden en opnieuw aanmelden op twee plekken hetzelfde betekenen. De regel kent geen opslag en geen gezag; wie mag beslissen blijft bij de route van het kantoor.' },
+  { van: 'domein:handelsketen', naar: 'domein:commerce', soort: 'GEDEELDE_PRIMITIEF',
+    reden: 'De keuring van een groothandelslevering crediteert afgekeurde goederen met dezelfde functie als een retour (commerce/retourcredit.js), een creditnota per kenmerk. Die functie krijgt facturatie en klok aangereikt en bewaart zelf niets; een tweede versie zou dezelfde factuur twee keer kunnen crediteren.' },
+  { van: 'domein:vergeten', naar: 'domein:aankoop', soort: 'BELEID',
+    reden: 'bij een verwijdering geeft kern/vergeten/positie.js de wisregel van een zakelijke aankoop (aankoop/vergeet.js) mee aan de horecarekening; wie het was en waarvoor gaat weg, wat het bedrijf kocht blijft zijn administratie' },
   { van: 'domein:rechterhand', naar: 'domein:fluister', soort: 'DOMEINRELATIE',
     reden: 'Reisboek bewaart een expliciet gekozen Rahul-reisconcept via de pure voorBewaren-lezer van fluister/reis/reisconcept.js. Die toetst eigenaar, termijn, versie en toegestane velden op de meegegeven collectie onder dezelfde opslaggrendel; Reisboek bezit reis en ontvangst. Geen tweede conceptvalidator of boekingsbevoegdheid.' },
   { van: 'domein:reisbureau-aanvraag', naar: 'domein:rechterhand', soort: 'DOMEINRELATIE',

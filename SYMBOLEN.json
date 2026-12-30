@@ -3,8 +3,8 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-30",
-  "commit": "5969bfa37",
-  "seconden": 6,
+  "commit": "c916a4943",
+  "seconden": 5.6,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -9297,7 +9297,7 @@
   "nietGelezen": 364,
   "waarvanBundeldeel": 364,
   "waarvanParsefout": 0,
-  "symbolen": 35478,
+  "symbolen": 35480,
   "bestandenMetUitvoer": 5973,
   "uitvoerMetNamen": 2709,
   "uitvoerOnvolledig": 13,
@@ -331368,63 +331368,75 @@
      "geexporteerd": "onbekend"
     },
     {
+     "naam": "vorm",
+     "soort": "functie",
+     "lijn": 12,
+     "geexporteerd": "onbekend"
+    },
+    {
      "naam": "lokaleDatum",
      "soort": "functie",
-     "lijn": 11,
+     "lijn": 18,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "geld",
      "soort": "functie",
-     "lijn": 15,
+     "lijn": 22,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "statusNaam",
      "soort": "functie",
-     "lijn": 20,
+     "lijn": 27,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "actieNaam",
      "soort": "functie",
-     "lijn": 25,
+     "lijn": 32,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "moment",
      "soort": "functie",
-     "lijn": 30,
+     "lijn": 37,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "planner",
      "soort": "functie",
-     "lijn": 35,
+     "lijn": 42,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "reset",
      "soort": "functie",
-     "lijn": 58,
+     "lijn": 65,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "proofs",
      "soort": "functie",
-     "lijn": 83,
+     "lijn": 90,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "actionProofs",
      "soort": "functie",
-     "lijn": 109,
+     "lijn": 116,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "render",
      "soort": "functie",
-     "lijn": 133,
+     "lijn": 140,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "ingang",
+     "soort": "functie",
+     "lijn": 145,
      "geexporteerd": "onbekend"
     }
    ],
@@ -331516,13 +331528,13 @@
     {
      "naam": "api",
      "soort": "functie",
-     "lijn": 11,
+     "lijn": 10,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "element",
      "soort": "functie",
-     "lijn": 23,
+     "lijn": 22,
      "geexporteerd": "onbekend"
     },
     {
@@ -331558,43 +331570,43 @@
     {
      "naam": "vernieuwAandacht",
      "soort": "functie",
-     "lijn": 100,
+     "lijn": 99,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "aandachtGewijzigd",
      "soort": "functie",
-     "lijn": 110,
+     "lijn": 109,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "bevestig",
      "soort": "functie",
-     "lijn": 113,
+     "lijn": 112,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "bewaarResume",
      "soort": "functie",
-     "lijn": 141,
+     "lijn": 140,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "laad",
      "soort": "functie",
-     "lijn": 146,
+     "lijn": 145,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "start",
      "soort": "functie",
-     "lijn": 153,
+     "lijn": 152,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "ankerWereld",
      "soort": "functie",
-     "lijn": 159,
+     "lijn": 157,
      "geexporteerd": "onbekend"
     }
    ],
@@ -331615,31 +331627,31 @@
     {
      "naam": "render",
      "soort": "functie",
-     "lijn": 9,
+     "lijn": 10,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "field",
      "soort": "functie",
-     "lijn": 17,
+     "lijn": 18,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "clear",
      "soort": "functie",
-     "lijn": 39,
+     "lijn": 40,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "selected",
      "soort": "functie",
-     "lijn": 44,
+     "lijn": 45,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "show",
      "soort": "functie",
-     "lijn": 45,
+     "lijn": 46,
      "geexporteerd": "onbekend"
     }
    ],

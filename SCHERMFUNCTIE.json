@@ -3,7 +3,7 @@
   "uitleg": "Feiten per scherm (paden, domeinen, rol, wereld, inkomende links, alias) en de paren schermen die dezelfde API-paden raken. Het oordeel over die paren staat in SCHERMEIGENAAR.json; dit register stelt niets vast behalve wat er gemeten is.",
   "stempel": {
     "op": "2026-12-30",
-    "commit": "cd93fcc04"
+    "commit": "c916a4943"
   },
   "bronnen": {
     "schermroutes": {
@@ -9890,12 +9890,13 @@
         "/api/lab"
       ],
       "zonderServer": false,
-      "inkomend": 5,
+      "inkomend": 6,
       "inIndex": 4,
       "inkomendVan": [
         "public/apps/foundation/kantoor.html",
         "public/apps/kantoren.html",
         "public/apps/livinglab.html",
+        "public/ds/sjablonen/lab-dossier.html",
         "public/shared/rtg-heritage-registry.js",
         "server/kern/appgids-data/deel5.js"
       ]
@@ -16308,7 +16309,7 @@
       "bestand": "public/ds/sjablonen/lab-dossier.html",
       "url": "/ds/sjablonen/lab-dossier.html",
       "titel": "Onderzoeksdossier",
-      "h1": "",
+      "h1": "Onderzoeksdossier",
       "soort": "scherm",
       "aliasNaar": null,
       "wereld": [],

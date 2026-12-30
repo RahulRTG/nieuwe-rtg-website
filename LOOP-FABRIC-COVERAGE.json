@@ -19221,7 +19221,7 @@
       "behaviourEvidence": {
         "routeCount": 164,
         "mutationRoutes": 164,
-        "declaredMutationSemantics": 96,
+        "declaredMutationSemantics": 97,
         "sourceFileCount": 63,
         "kernelDependencyCount": 195,
         "screenCount": 1,

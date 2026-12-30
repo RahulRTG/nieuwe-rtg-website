@@ -25,7 +25,7 @@ const { onthoud } = require('./verzoekbasis');
 module.exports = (ctx, voegSamen) => {
   const { uitStore, toegepast, laatsteJson,
     laatsteGrootte, laatsteLengte, laatsteCheck, wacht = () => false } = ctx;
-  const blokken = require('./blokken').van(ctx);
+  const blokken = require('./blokken').van(ctx), spoorstand = require('./spoorstand').van(ctx);
   const lengte = v => Array.isArray(v) ? v.length :
     (v && typeof v === 'object' ? Object.keys(v).length : 0);
   const fout = (code, tekst) => Object.assign(new Error(tekst), { code });
@@ -51,7 +51,8 @@ module.exports = (ctx, voegSamen) => {
       const rij = await blokken.open(client, w.sleutel, q.rows[0] || null);
       if (rij && rij.weg && Number(rij.ver) > Number(toegepast.get(w.sleutel) || 0) && w.basisBestaat)
         throw fout('PG_REQUEST_GRAFSTEEN', 'Een nieuwere verwijdering moet eerst worden ingelezen.');
-      const samen = voegSamen(w, rij);
+      // regels erbij (../db/aanhang.js): de keten staat in de database, dus hier krijgen ze hun schakel
+      const samen = w.aanhang ? spoorstand.schrijf(rij && !rij.weg ? uitStore(rij.val) : null, w.aanhang) : voegSamen(w, rij);
       const zelfde = samen.bestaat === (!!rij && !rij.weg) &&
         (!samen.bestaat || samen.dbJson === uitStore(rij.val));
       let versie = rij ? Number(rij.ver) : null;
@@ -95,6 +96,7 @@ module.exports = (ctx, voegSamen) => {
   function publiceer(dataNu, publicaties) {
     const open = wacht();
     for (const p of publicaties) {
+      if (p.vast) p.vast();
       if (p.versie != null && Number(toegepast.get(p.sleutel) || 0) > p.versie) continue;
       let nu = p.waarde;
       if (open) try { nu = erop(p, dataNu[p.sleutel]); } catch (e) {

@@ -99,8 +99,19 @@ function maak() {
     },
     /* Wat een ander vastlegde: de rijen bij die tekst, zonder alles opnieuw te ontleden. */
     lees(tekst) { return bij(tekst).rijen.slice(); },
+    /* Is deze lijst nog precies wat hier bij `tekst` is gepubliceerd? Rij voor rij hetzelfde object. */
+    is: (lijst, tekst) => !!bekend && bekend.tekst === tekst && Array.isArray(lijst) &&
+      lijst.length === bekend.rijen.length && lijst.every((rij, i) => rij === bekend.rijen[i]),
     stand: () => bekend
   };
 }
 
-module.exports = { maak, laad, volg, hangAan, MAX };
+/* Schrijven en inlezen delen een stand; ze delen ook de laatst bekende teksten. */
+const per = new WeakMap();
+function van(ctx) {
+  const k = ctx.laatsteJson;
+  if (!per.has(k)) per.set(k, maak());
+  return per.get(k);
+}
+
+module.exports = { maak, van, laad, volg, hangAan, MAX };

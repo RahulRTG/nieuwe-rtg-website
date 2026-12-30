@@ -30,6 +30,7 @@
 
 const { zonderLegeBakken } = require('./legebak');
 const { kendeNaast } = require('../pg/verzoekbasis');
+const aanhang = require('./aanhang');
 
 const nu = (vak) => (vak.bestaat ? JSON.stringify(vak.waarde) : null);
 
@@ -108,7 +109,7 @@ function verzamel(ctx) {
   for (const w of echt) keer.set(w.sleutel, (keer.get(w.sleutel) || 0) + 1);
   // Twee wijzigingen op EEN collectie: hetzelfde getal evenveel veranderd is dan twee keer, en niet een keer.
   for (const w of echt) if (keer.get(w.sleutel) > 1) w.dubbel = true;
-  return echt.map((w) => begrens(ctx, w)).sort((a, b) => a.sleutel.localeCompare(b.sleutel));
+  return echt.map((w) => begrens(ctx, w)).concat(aanhang.wijzigingen(ctx)).sort((a, b) => a.sleutel.localeCompare(b.sleutel));
 }
 function wijzigingen(ctx) { return ctx && ctx.opslaan ? verzamel(ctx) : []; }
 // Zonder save() telt een leeg klaargelegde bak niet mee (./legebak.js).

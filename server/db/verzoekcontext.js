@@ -7,6 +7,7 @@ const { AsyncLocalStorage } = require('async_hooks');
    uitziet staat in ./verzoekwikkel.js. De twee haken gaan als functie mee: geen
    kring. */
 const wijziging = require('./verzoekwijziging');
+const aanhang = require('./aanhang');
 const { losWaarde, objectProxy, stamVan } = require('./verzoekwikkel')({ vakVoor, bijStam: wijziging.bijStam, eisMutatieOpen });
 const deelnemers = require('./deelnemers');
 const lezingen = require('./verzoeklezingen');
@@ -49,7 +50,7 @@ function vakVoor(ctx, sleutel) {
   const bestaat = heeft(ctx.bron, sleutel);
   const vak = wijziging.maakVak(sleutel, bestaat, bestaat ? ctx.bron[sleutel] : undefined);
   ctx.vakken.set(sleutel, vak);
-  return vak;
+  return aanhang.giet(ctx, vak);
 }
 
 function wortelVoor(ctx, bron) {
@@ -58,7 +59,7 @@ function wortelVoor(ctx, bron) {
   const handler = { __proto__: null, // erft geen val
     get(_t, p) {
       if (typeof p !== 'string') return Reflect.get(bron, p);
-      const vak = ctx.vakken.get(p);
+      const vak = aanhang.heeft(ctx, p) ? vakVoor(ctx, p) : ctx.vakken.get(p);
       if (vak) {
         if (!vak.bestaat) return undefined;
         if (vak.waarde && typeof vak.waarde === 'object') {

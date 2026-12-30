@@ -51,6 +51,7 @@ const context = require('./verzoekcontext');
 const vak = require('./verzoekvak');
 const { eigenWerk, eigenWerkElders } = require('./verzoekwijziging');
 const keten = require('../lib/keten');
+const aanhang = require('./aanhang');
 const volgorde = require('./volgorde');
 
 /* De auditcollecties van de werkkopie. Een collectie hoort hier als een
@@ -74,10 +75,16 @@ function voorVroegeCommit(collecties, ruw, mee = []) {
   if (!ctx || !ctx.open || ctx.verzoekGecommit) return null;
   const geraakt = [].concat(collecties || []).map(String), sporen = [...SPOREN, ...mee];
   const wijzigingen = [];
-  const verwacht = new Map();
+  const verwacht = new Map(), erbij = new Map();
   for (const sleutel of sporen) {
     // zonder vak veranderde het verzoek hier niets; alleen het handelingsspoor krijgt dan nog een regel
     if (geraakt.includes(sleutel) || (sleutel !== 'handelingLog' && !ctx.vakken.has(sleutel))) continue;
+    if (sleutel === 'handelingLog' && aanhang.kan(ctx, sleutel)) {
+      const regel = regelVoor && ctx.req ? regelVoor(ctx.req, geraakt) : null;
+      const kernen = [...((ctx.aanhang && ctx.aanhang.get(sleutel)) || []), ...(regel ? [regel] : [])];
+      if (kernen.length) { erbij.set(sleutel, kernen); wijzigingen.push(aanhang.wijziging(sleutel, kernen)); }
+      continue;
+    }
     const s = vak.vakStand(ctx, sleutel, ruw);
     let waardeJson = s.waardeJson, bestaat = s.bestaat, gewijzigd = s.gewijzigd;
     if (sleutel === 'handelingLog' && regelVoor && ctx.req) {
@@ -94,7 +101,7 @@ function voorVroegeCommit(collecties, ruw, mee = []) {
       ...(s.kende === undefined ? {} : { kende: s.kende }), waardeBestaat: bestaat, waardeJson });
   }
   // `eigen`: wat het verzoek al in de geraakte collecties zelf had gezet (./verzoekwijziging.js)
-  return { wijzigingen, verwacht, geschreven: false, ctx, eigen: eigenWerk(ctx, geraakt), eigenMee: false,
+  return { wijzigingen, verwacht, erbij, geschreven: false, ctx, eigen: eigenWerk(ctx, geraakt), eigenMee: false,
     elders: () => eigenWerkElders(ctx, [...geraakt, ...sporen]) };
 }
 
@@ -111,6 +118,7 @@ function voorVroegeCommit(collecties, ruw, mee = []) {
 function naVroegeCommit(spoor) {
   if (spoor) volgorde.legdeVast(spoor.ctx);   // wat nu vastligt, telt voor wie van dezelfde afzender eerder kwam
   if (!spoor || !spoor.geschreven) return;
+  for (const [sleutel, kernen] of spoor.erbij || []) aanhang.klaar(spoor.ctx, sleutel, kernen);
   for (const [sleutel, json] of spoor.verwacht) vak.laatVakLos(spoor.ctx, sleutel, json);
 }
 

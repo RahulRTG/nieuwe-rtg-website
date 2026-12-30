@@ -12,7 +12,7 @@ const { ruw } = require('../db/mutatietracker');
 
 module.exports = (ctx) => {
   const { pool, merge3, uitStore, toegepast, laatsteJson, wacht = () => false } = ctx;
-  const blokken = require('./blokken').van(ctx);
+  const blokken = require('./blokken').van(ctx), spoorstand = require('./spoorstand').van(ctx);
 
   /* Haal collecties op die een ander proces sinds onze laagst-toegepaste versie
      schreef en werk db.data bij (met merge als wij lokaal iets openstaan hebben).
@@ -54,8 +54,11 @@ module.exports = (ctx) => {
       const baseJson = laatsteJson.get(r.key);
       const hunJson = uitStore(vr.rows[0].val);
       const lokaal = dataNu[r.key];
-      let stand = JSON.parse(hunJson);
-      if (baseJson !== undefined && lokaal !== undefined && JSON.stringify(lokaal) !== baseJson) {
+      const spoor = r.key === 'handelingLog';   // alleen de nieuwe regels ontleden (./spoorstand.js)
+      const eigen = baseJson !== undefined && lokaal !== undefined &&
+        !(spoor && spoorstand.is(ruw(lokaal), baseJson)) && JSON.stringify(lokaal) !== baseJson;
+      let stand = spoor ? spoorstand.lees(hunJson) : JSON.parse(hunJson);
+      if (eigen) {
         const basis = JSON.parse(baseJson), bijzonder = voegBijzonderSamen(r.key, basis, lokaal, stand);
         // een boeking is een geheel (../db/merge.js); anders wint wat de ander vastlegde (./verzoekbasis.js)
         stand = bijzonder !== null ? bijzonder : r.key === 'boekingen'

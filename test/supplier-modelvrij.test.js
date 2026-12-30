@@ -67,6 +67,7 @@ test('boekhoudregels werken met verboden provider en houden managementgrens', as
   require('../server/routes/supplier/financien')({
     app: { post: (url, ...handlers) => routes.set(url, handlers.at(-1)) }, supplierAuth() {},
     LANDEN: { nl: { naam: 'Nederland' } }, financeVoor: () => ({ land: 'nl' }),
+    zaakAbonnement: { verkoopafspraak: { afspraakVan: () => null } },   // geen afspraak, dus geen commissieregel
     cannedBoekhouder: () => 'Eigen cijfers', boekhoudkennis: {
       genreProfiel: () => ({ label: 'Zaak' }),
       adviezen: () => ({ genre: 'Zaak', adviezen: [], omzet: 10, btw: 0, loon: 0, netto: 10 })

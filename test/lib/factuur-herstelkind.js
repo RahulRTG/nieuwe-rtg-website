@@ -54,7 +54,9 @@ async function kind(actie, invoer) {
   const { DatabaseSync } = require('node:sqlite');
   const lezer = new DatabaseSync(path.join(process.env.RTG_DATA_DIR, 'store.db'));
   const kluis = require('../../server/kluis');
-  const lees = k => { const r = lezer.prepare('SELECT val FROM kv WHERE key=? AND deleted=0').get(k); return r ? JSON.parse(kluis.ontsleutel(r.val)) : null; };
+  // een eigen lezer die ook lijsten in blokken kent (server/db/sqlite-blokken.js)
+  const opslag = require('../../server/db/sqlite-blokken')({ kv: lezer, versleutel: kluis.versleutel, ontsleutel: kluis.ontsleutel });
+  const lees = k => { const r = opslag.lees.get(k); return r && !r.deleted ? JSON.parse(r.val.json || kluis.ontsleutel(r.val)) : null; };
   let meldingen = 0, payAanroepen = 0;
   const stand = () => ({ facturen: lees('facturen'), teller: lees('factuurTeller'), receipt: lees('payIdem')?.[ONTVANGST] || null,
     boekingen: lees('boekingen'), geld: lees('payBoekingen'), saldi: lees('paySaldi'), punten: lees('punten') });

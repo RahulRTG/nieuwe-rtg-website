@@ -18,6 +18,7 @@ const deelnemerProtocol = require('../db/deelnemers');
 
 module.exports = (ctx) => {
   const { pool, uitStore, toegepast, laatsteJson } = ctx;
+  const blokken = require('./blokken').van(ctx);
   const fout = (code, tekst) => Object.assign(new Error(tekst), { code });
 
   // `nuJson`: een vroege commit heeft de stand al bij elkaar (./eigenwerk.js); anders is het de rij zelf.
@@ -88,7 +89,7 @@ module.exports = (ctx) => {
     let gecommit = false, commitVerstuurd = false;
     try {
       await client.query('BEGIN');
-      await require('./verzoeklezingen')(client, lezingen, lijst, schrijver, uitStore, toegepast);
+      await require('./verzoeklezingen')(client, lezingen, lijst, schrijver, uitStore, toegepast, blokken);
       publicaties = await schrijver.schrijfIn(client, lijst);
       await deelnemerProtocol.pasToe(mee, client);
       commitVerstuurd = true;

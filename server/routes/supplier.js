@@ -13,6 +13,7 @@ require('./supplier/toegang')(kern);
    niet in zitten, en een grens die je pas voelt als je ertegenaan loopt is geen
    product maar een verrassing. */
 require('./supplier/abonnement')(kern);
+require('./supplier/verkoopafspraak')(kern);
 require('./supplier/moedertaal')(kern);
 /* De zakelijke kant van het communicatieplatform: dezelfde kern als de
    ledenapp, met de sleutel die uit de sessie volgt. Zie ./supplier/comm.js. */

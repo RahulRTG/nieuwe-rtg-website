@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-30T07:09:48.705Z",
-    "commit": "0909800e18",
+    "op": "2026-12-30T08:46:29.227Z",
+    "commit": "54d2e180ec",
     "boomVuil": false,
-    "boomAnders": 10,
+    "boomAnders": 7,
     "instrument": "scripts/doorbelasting.js",
     "node": "v26.15.1"
   },
@@ -21,7 +21,7 @@
   ],
   "regel": "onbekend is een uitkomst en nooit een aanname: een bedrag zonder aantoonbare herkomst wordt niet naar rtgEigen of derdePartij geduwd, want beide fouten zijn onzichtbaar en komen allebei iemand goed uit",
   "vorm": {
-    "vormenTotaal": 2400,
+    "vormenTotaal": 2401,
     "geldvormen": 321,
     "volgbaar": 92,
     "perHerkomstveld": {
@@ -110,9 +110,9 @@
       "server/kern/reisbureau-betalingsrijen.js",
       "server/kern/reisbureau-betalingsrijen.js",
       "server/kern/reisbureau-keten.js",
-      "server/kern/reisbureau-keten.js",
       "server/kern/reisbureau-ketencontract.js",
       "server/kern/reisbureau-ketencontract.js",
+      "server/kern/reisbureau-ketenopdracht.js",
       "server/kern/reisbureau-teruggave.js",
       "server/kern/reisbureau-teruggave.js",
       "server/kern/reisoverzicht-vlucht.js",
@@ -405,8 +405,8 @@
         "volgbaar": 2
       },
       "server/kern/reisbureau-keten.js": {
-        "geldvormen": 2,
-        "volgbaar": 2
+        "geldvormen": 1,
+        "volgbaar": 1
       },
       "server/kern/reisbureau-ketenafrekening.js": {
         "geldvormen": 1,
@@ -415,6 +415,10 @@
       "server/kern/reisbureau-ketencontract.js": {
         "geldvormen": 2,
         "volgbaar": 2
+      },
+      "server/kern/reisbureau-ketenopdracht.js": {
+        "geldvormen": 1,
+        "volgbaar": 1
       },
       "server/kern/reisbureau-teruggave.js": {
         "geldvormen": 2,

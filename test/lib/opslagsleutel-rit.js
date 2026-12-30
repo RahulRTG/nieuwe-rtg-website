@@ -13,6 +13,7 @@ const crypto = require('node:crypto');
 
 process.env.TX_RAM_ORDERS = '2'; // zo ligt de rest van de orders alleen in het grootboek
 process.env.TX_KOP = '1';
+process.env.RTG_OPSLAG_BLOKKEN = '1';
 const MAP = process.env.RTG_DATA_DIR, UPLOADS = path.join(MAP, 'uploads');
 const kluis = require('../../server/kluis');
 const d = require('../../server/db');
@@ -71,6 +72,8 @@ async function vul() {
     inhoud: K.encode(lid, 'historie', { doel: steun.contract.DOEL, revisie: r, import: null, bewijzen: [],
       regels: [{ id: 'steun-regel-nummer-1', dag: '2026-01-02', woord: 'zwaar', bron: 'nieuw' }] }) };
   db.data.foundation = { ...db.data.foundation, gezinnen: { PROEF: { ...lid.g, profielen: { p1: lid.p } } } };
+  // groot genoeg om in blokken te gaan (server/db/kv-delen.js)
+  db.data.payIdem = Object.fromEntries(Array.from({ length: 6000 }, (_, i) => ['idem-' + i, { ref: 'betaling-' + i, tekst: 'x'.repeat(40) }]));
   db.data.orders = []; db.data.paySaldi = { extern: -100, lid: 100 }; db.data.payBoekingen = [];
   await bewaar();
 
@@ -122,6 +125,8 @@ async function vul() {
 async function lees() {
   const D = db.data, uit = { kv: {}, casus: [], bestand: {} };
   for (const k of Object.keys(D)) if (/^proef|^pay/.test(k)) uit.kv[k] = D[k];
+  // te groot voor de uitvoer; de afdruk bewijst hetzelfde
+  uit.kv.payIdem = require('crypto').createHash('sha256').update(JSON.stringify(D.payIdem || null)).digest('hex');
   uit.casus = D.rtfos.casussen.map(c => c.contact && kluis.ontsleutel(c.contact));
   const g = D.foundation.gezinnen.PROEF, p = g.profielen.p1;
   uit.steun = [steun(kluis).consent({ g, p }), steun(kluis).inhoud({ g, p })];

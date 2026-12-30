@@ -28,7 +28,11 @@ test('Factuurteller PG: fysieke reeks, ontvangstbinding en rollback', { skip, ti
     return { pg, db, poort, f, herstel };
   }
   const a = nieuw(), b = nieuw();
-  async function lees(k) { const r = (await a.pg.pool.query('SELECT val,weg FROM kv WHERE key=$1', [k])).rows[0]; return r && !r.weg ? JSON.parse(kluis.ontsleutel(r.val)) : null; }
+  const blokken = require('../server/pg/blokken')({ pool: a.pg.pool, versleutel: kluis.versleutel, ontsleutel: kluis.ontsleutel });
+  async function lees(k) {
+    const r = await blokken.openLos(k, (await a.pg.pool.query('SELECT val,weg FROM kv WHERE key=$1', [k])).rows[0]);
+    return r && !r.weg ? JSON.parse(r.val.json || kluis.ontsleutel(r.val)) : null;
+  }
   const vormen = { suppliers: 'lijst', facturen: 'lijst', factuurTeller: 'teller', boekingen: 'lijst', payIdem: 'kaart', payIdemAfdruk: 'kaart' };
   let boeking;
   async function seedBetaald() {

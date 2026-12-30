@@ -20,7 +20,7 @@ function auditMotor() {
   sqliteInit();
   if (!auditMotorWaarde) {
     auditMotorWaarde = require('./audit-sqlite')({ db, kv: kvdb,
-      decode: uitStore, encode: naarStore, bump: () => statements().bump.run() });
+      decode: uitStore, encode: j => naarStore(j), bump: () => statements().bump.run() });
     if (auditContext) auditMotorWaarde.context(auditContext);
     // Bestaande domeinpoorten overleven een geslaagde herlaad. Iedere aanroep
     // gaat echter naar de huidige verbinding, nooit naar een afgewezen oude.
@@ -41,8 +41,10 @@ const toegepast = new Map();   // collectie -> versienummer dat dit proces al to
 const laatsteJson = new Map(); // collectie -> laatst weggeschreven JSON (om ongewijzigde over te slaan)
 
 // Alleen op schijf is de JSON versleuteld; laatsteJson blijft leesbaar.
-const uitStore = v => kluis.ontsleutel(v);       // ruwe kolomwaarde -> leesbare JSON
-const naarStore = j => kluis.versleutel(j);      // leesbare JSON -> op te slaan waarde
+// Het versleutelen en de blokken zelf zitten in de statements (./sqlite-blokken.js).
+const blokken = require('./sqlite-blokken');
+const uitStore = v => v instanceof blokken.Tekst ? v.json : kluis.ontsleutel(v);
+const naarStore = (j, k) => blokken.LIJSTEN.has(k) ? new blokken.Tekst(j) : kluis.versleutel(j);
 
 let bronFout = null;
 function sluitBron() {
@@ -69,7 +71,7 @@ function leesBinnen() {
     if (![0, 1].includes(r.deleted) || !Number.isSafeInteger(r.ver) || r.ver < 0)
       throw new Error('Ongeldige KV-versie of wismetadata.');
     if (r.deleted) continue;
-    const j = uitStore(r.val); data[r.key] = JSON.parse(j); json.set(r.key, j);
+    const j = statements().inhoud(r.key, r.val); data[r.key] = JSON.parse(j); json.set(r.key, j);
   }
   return { rows, audit, data, json };
 }
@@ -115,14 +117,12 @@ let stmt = null;
 function statements() {
   if (stmt) return stmt;
   stmt = {
+    ...blokken({ kv: kvdb, versleutel: kluis.versleutel, ontsleutel: kluis.ontsleutel }),
     barriere: kvdb.prepare(barriere.SQL),
     bump: kvdb.prepare("UPDATE meta SET v = v + 1 WHERE k = 'ver'"),
     huidig: kvdb.prepare("SELECT v FROM meta WHERE k = 'ver'"),
     versie: kvdb.prepare('SELECT ver, deleted FROM kv WHERE key = ?'),
-    lees: kvdb.prepare('SELECT val, ver, deleted FROM kv WHERE key = ?'),
-    versies: kvdb.prepare('SELECT key, ver FROM kv'),
-    up: kvdb.prepare('INSERT INTO kv(key,val,ver,deleted) VALUES(?,?,?,0) ON CONFLICT(key) DO UPDATE SET val=excluded.val, ver=excluded.ver, deleted=0'),
-    weg: kvdb.prepare('INSERT INTO kv(key,val,ver,deleted) VALUES(?,NULL,?,1) ON CONFLICT(key) DO UPDATE SET val=NULL, ver=excluded.ver, deleted=1')
+    versies: kvdb.prepare('SELECT key, ver FROM kv')
   };
   return stmt;
 }

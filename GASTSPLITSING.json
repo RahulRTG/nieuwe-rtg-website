@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-30T07:09:44.794Z",
-    "commit": "0909800e18",
+    "op": "2026-12-30T08:46:25.536Z",
+    "commit": "54d2e180ec",
     "boomVuil": false,
-    "boomAnders": 8,
+    "boomAnders": 5,
     "instrument": "scripts/gastsplitsing.js",
     "node": "v26.15.1"
   },
@@ -12,9 +12,9 @@
   "uitleg": "Per plek in server/ die op de gast toetst: maakt de code het onderscheid tussen bezoeker en gratis account, en wat zegt de weigering dat er nodig is. account-belofte = de tekst zegt dat een account of profiel volstaat, terwijl de code ook het gratis account weigert.",
   "gemeten": {
     "bestanden": 132,
-    "plekken": 141,
+    "plekken": 142,
     "perSoort": {
-      "vertakt": 27,
+      "vertakt": 28,
       "onderscheidt": 35,
       "pas-eis": 12,
       "leden": 66,
@@ -53,6 +53,11 @@
       "plek": "server/kern/care/zaak.js:111",
       "soort": "pas-eis",
       "zegt": "Boeken kan alleen met een lidmaatschap."
+    },
+    {
+      "plek": "server/kern/commercie/commissiematrix.js:42",
+      "soort": "vertakt",
+      "zegt": null
     },
     {
       "plek": "server/kern/drm.js:45",
@@ -330,12 +335,12 @@
       "zegt": null
     },
     {
-      "plek": "server/routes/member/betalen.js:103",
+      "plek": "server/routes/member/betalen.js:101",
       "soort": "onderscheidt",
       "zegt": null
     },
     {
-      "plek": "server/routes/member/betalen.js:114",
+      "plek": "server/routes/member/betalen.js:112",
       "soort": "onderscheidt",
       "zegt": null
     },
@@ -345,7 +350,7 @@
       "zegt": "Alleen voor leden."
     },
     {
-      "plek": "server/routes/member/boeken.js:99",
+      "plek": "server/routes/member/boeken.js:100",
       "soort": "onderscheidt",
       "zegt": null
     },

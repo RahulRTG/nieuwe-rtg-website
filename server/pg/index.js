@@ -62,7 +62,8 @@ function maakPg({ merge3, kluis, log, url, onFout, wacht }) {
   const laatsteLengte = new Map();  // collectie -> aantal items bij de laatste volledige check
   const laatsteCheck = new Map();    // collectie -> tijdstip van de laatste volledige check
   const vlag = { uitgesteld: false }; // gedeeld met de flush: staat er nog een grote collectie uitgesteld?
-  const uitStore = (v) => kluis.ontsleutel(v);
+  const blokken = require('./blokken')({ pool, versleutel: kluis.versleutel, ontsleutel: kluis.ontsleutel });
+  const uitStore = blokken.uit;
   const naarStore = (j) => kluis.versleutel(j);
 
   async function schema() {
@@ -81,6 +82,7 @@ function maakPg({ merge3, kluis, log, url, onFout, wacht }) {
        `weg = true`; elke node die opstart past dat verwijderen dan alsnog toe,
        ook maanden later en ook als hij die wis nooit heeft gezien. */
     await pool.query('ALTER TABLE kv ADD COLUMN IF NOT EXISTS weg BOOLEAN NOT NULL DEFAULT false');
+    await blokken.tabel();
     await pool.query(`CREATE TABLE IF NOT EXISTS economische_boekingen(
       sleutel TEXT PRIMARY KEY, afdruk TEXT NOT NULL, antwoord TEXT NOT NULL,
       aangemaakt TIMESTAMPTZ NOT NULL DEFAULT now())`);
@@ -95,7 +97,9 @@ function maakPg({ merge3, kluis, log, url, onFout, wacht }) {
     const { rows } = await pool.query('SELECT key, val, ver, weg FROM kv');
     if (!rows.length) return null;
     const data = {}, grafstenen = [], versies = new Map(), jsons = new Map();
-    for (const r of rows) {
+    for (const rij of rows) {
+      const r = await blokken.openLos(rij.key, rij);
+      if (!r) continue;
       versies.set(r.key, Number(r.ver));
       if (r.weg) { grafstenen.push(r.key); continue; }
       const j = uitStore(r.val);
@@ -116,9 +120,7 @@ function maakPg({ merge3, kluis, log, url, onFout, wacht }) {
      `DELETE FROM kv` met de hand doet dit niet -- daarom schrijft RUNBOOK.md die
      weg af en wijst hij `npm run kvwis` aan. */
   async function wisCollectie(sleutel) {
-    const { rows } = await pool.query(
-      `UPDATE kv SET val = '', weg = true, ver = nextval('kv_ver_seq'), bijgewerkt = now()
-       WHERE key = $1 AND weg = false RETURNING ver`, [sleutel]);
+    const rows = await blokken.grafsteen(sleutel);
     if (!rows.length) return false;
     /* Wij hebben deze grafsteen per definitie TOEGEPAST -- wij zetten hem. Zonder
        dit zou onze eigen volgende flush hem als "verse grafsteen van een ander"
@@ -131,7 +133,7 @@ function maakPg({ merge3, kluis, log, url, onFout, wacht }) {
   }
 
   // de write-behind flush en het inlezen van andermans wijzigingen (zie ./sync)
-  const ctx = { pool, merge3, uitStore, naarStore, vlag, wacht,
+  const ctx = { pool, merge3, uitStore, naarStore, blokken, vlag, wacht,
     toegepast, laatsteJson, laatsteGrootte, laatsteLengte, laatsteCheck };
   const { flush, VOORRANG } = require('./sync')(ctx);        // schrijfkant
   const { haalNieuwer } = require('./inlezen')(ctx);          // leeskant

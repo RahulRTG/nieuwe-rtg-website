@@ -4754,7 +4754,11 @@ annuleringsvraag en een antwoord van de eigen verkoper. De reiziger gebruikt
 `POST /api/reisbureau/keten/nazorg`; kantoor en partner gebruiken respectievelijk
 `POST /api/office/reisbureau/keten/nazorg/antwoord` en
 `POST /api/supplier/reisbureau/keten/nazorg/antwoord`. Die handelingen veranderen
-geen oorspronkelijke offerte, levering of betaling. Een getypte bronreferentie
+geen oorspronkelijke offerte, levering of betaling. Aanvaardt de reiziger een
+annuleringsvoorstel (`POST /api/reisbureau/keten/nazorg/akkoord`), dan vervallen de
+onderdelen en gaat het geld terug (`reisbureau-ketenannulering.js` en
+`-ketenteruggave.js`); het bureau kan een open terugbetaling opnieuw proberen met
+`POST /api/supplier/reisbureau/keten/teruggave`. Een getypte bronreferentie
 is een verklaring, geen geverifieerde contractgoedkeuring of uitvoeringsbewijs.
 `reisbureau-ketencontract.js` maakt uitsluitend positieve projecties: de
 reiziger krijgt geen inkoopverdeling, de aanbieder geen klantkey, marge of
@@ -4991,7 +4995,7 @@ datamap, de database of een back-up zonder envelop in handen krijgt, leest nog d
 | `sso_*`, `saml_*` en `scim_*` in `rtg.db` | de provider van een klant met zijn publieke certificaat, groepsnamen, en welk accountnummer wanneer binnenkwam | de koppeling zoekt hierop. Het clientgeheim is verzegeld; het subject en de SCIM-sleutel staan er alleen als hash |
 | `ingetrokken_tokens`, `intrekking_outbox` en `schema_versie` in `rtg.db` | hashes en accountnummers van ingetrokken sessies; welke migraties zijn gedraaid | of een sessie is ingetrokken wordt bij elk verzoek opgezocht |
 | `tx_ledger` in `grootboek.db` en PostgreSQL | van elk ticket de soort, de referentie, het accountnummer, de zaak, de status, het bedrag en het tijdstip | filters en tellingen lopen in de database; het ticket zelf is verzegeld |
-| `kv`, `meta`, `audit_*` en `economische_boekingen` in `store.db` en PostgreSQL, `ontvangsten` en `rem` in `storingen.db` | namen van collecties, volgnummers, versies, tijdstippen en vingerafdrukken | daarop vindt de opslag een waarde terug; de waarde zelf is verzegeld |
+| `kv`, `kv_blok`, `meta`, `audit_*` en `economische_boekingen` in `store.db` en PostgreSQL, `ontvangsten` en `rem` in `storingen.db` | namen van collecties, volgnummers, versies, tijdstippen en vingerafdrukken | daarop vindt de opslag een waarde terug; de waarde zelf is verzegeld |
 | `member_dir`, `suppliers_big` en `auditboek*`, alleen in PostgreSQL | accountnummer met codenaam en pas; naam, soort en stad van een zaak; welke handeling, wanneer en door welk accountnummer | zoeken op codenaam loopt in de database, en de keten van het auditboek moet ook buiten de app na te rekenen zijn |
 | `papieren.json` | het papierwerk van RTG, met de bellijst voor een datalek | `npm run papierwerk`, de Docker-controle en de go-livekandidaat lezen het zonder server, en tijdens een datalek is de database misschien niet te vertrouwen. Rechten 0600 |
 | `theater/` | de video's die een maker door RTG laat bewaren | de speler leest er stukken uit. Ze gaan niet mee in de dagback-up |

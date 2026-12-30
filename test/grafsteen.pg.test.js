@@ -253,4 +253,63 @@ if (!URL) {
       await a.sluit();
     }
   });
+
+  /* EEN GROTE GELDLIJST IN BLOKKEN (server/pg/blokken.js): twee nodes schrijven
+     door elkaar en lezen elkaar bij, ook midden in elkaars commits. */
+  test('blokken: twee nodes houden een grote lijst heel, en wissen laat geen blok achter', async t => {
+    const oud = process.env.RTG_OPSLAG_BLOKKEN;
+    process.env.RTG_OPSLAG_BLOKKEN = '1';
+    const a = nieuw(), b = nieuw(), lezer = nieuw();
+    t.after(async () => {
+      if (oud === undefined) delete process.env.RTG_OPSLAG_BLOKKEN; else process.env.RTG_OPSLAG_BLOKKEN = oud;
+      for (const x of [a, b, lezer]) await x.sluit().catch(() => {});
+    });
+    await verseTabel(a);
+    const blokken = async () => (await a.pool.query("SELECT count(*)::int AS n FROM kv_blok WHERE key='payIdem'")).rows[0].n;
+    const begin = Object.fromEntries(Array.from({ length: 6000 }, (_, i) => ['s' + i, { ref: 'r' + i, naam: 'Café 😀 ' + 'x'.repeat(i % 60) }]));
+    const dataA = { payIdem: begin }, dataL = {};
+    await a.flushVoorrang(dataA);
+    assert.ok(await blokken() > 4, 'de lijst ligt in blokken');
+    const dataB = await b.laadAlles();
+    assert.deepEqual(dataB.payIdem, begin);
+    Object.assign(dataL, await lezer.laadAlles());
+
+    let klaar = false, gelezen = 0;
+    const lezen = (async () => { while (!klaar) { await lezer.haalNieuwer(dataL, null); gelezen++; } })();
+    const boek = (pg, data, wie) => (async () => {
+      for (let i = 0; i < 25; i++) await pg.bewerkCollectie('payIdem', data, s => { s[wie + i] = { ref: wie + i }; });
+    })();
+    await Promise.all([boek(a, dataA, 'a'), boek(b, dataB, 'b')]);
+    klaar = true; await lezen; await lezer.haalNieuwer(dataL, null);
+    const vers = (await nieuwGelezen()).payIdem;
+    assert.equal(Object.keys(vers).length, 6050, 'geen boeking van een van beide is verloren');
+    assert.deepEqual(dataL.payIdem, vers, 'de meelezer heeft dezelfde lijst');
+    assert.ok(gelezen > 2);
+
+    // Teruggerold: niets van de schrijf blijft over, ook niet als basis voor de volgende.
+    const aantal = await blokken(), los = require('../server/pg/blokken')({ pool: a.pool, versleutel: kluis.versleutel, ontsleutel: kluis.ontsleutel });
+    const client = await a.pool.connect();
+    await assert.rejects(() => los.leg(client, 'payIdem', '{}'), /zonder eerst te lezen/);
+    await client.query('BEGIN');
+    const rij = (await client.query("SELECT val, ver, weg FROM kv WHERE key='payIdem' FOR UPDATE")).rows[0];
+    const tekst = (await los.open(client, 'payIdem', rij)).val.json;
+    await los.leg(client, 'payIdem', tekst.slice(0, -1) + ',"weg":1}');
+    await client.query('ROLLBACK'); client.release();
+    assert.equal(await blokken(), aantal);
+    await a.bewerkCollectie('payIdem', dataA, s => { s.na = 1; });
+    assert.equal(Object.keys((await nieuwGelezen()).payIdem).length, 6051);
+
+    // Uitgezet: de volgende schrijf legt weer een geheel neer. Wissen laat niets achter.
+    process.env.RTG_OPSLAG_BLOKKEN = '0';
+    await a.bewerkCollectie('payIdem', dataA, s => { s.uit = 1; });
+    assert.equal(await blokken(), 0);
+    assert.equal(Object.keys((await nieuwGelezen()).payIdem).length, 6052);
+    process.env.RTG_OPSLAG_BLOKKEN = '1';
+    await a.bewerkCollectie('payIdem', dataA, s => { s.aan = 1; });
+    assert.ok(await blokken() > 4);
+    assert.equal(await a.wisCollectie('payIdem'), true);
+    assert.equal(await blokken(), 0, 'geen gewiste gegevens in de blokken');
+
+    async function nieuwGelezen() { const n = nieuw(); try { return await n.laadAlles(); } finally { await n.sluit(); } }
+  });
 }

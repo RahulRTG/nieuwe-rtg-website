@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-30T07:11:21.697Z",
-  "commit": "0909800e18",
+  "op": "2026-12-30T08:48:00.912Z",
+  "commit": "54d2e180ec",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -333,6 +333,7 @@
     "server/db/hoogstens.js",
     "server/db/index.js",
     "server/db/keuze.js",
+    "server/db/kv-delen.js",
     "server/db/ledengids-zoek.js",
     "server/db/ledengids.js",
     "server/db/legebak.js",
@@ -354,6 +355,7 @@
     "server/db/samenhang.js",
     "server/db/snapshot.js",
     "server/db/sqlite-barriere.js",
+    "server/db/sqlite-blokken.js",
     "server/db/sqlite-bron.js",
     "server/db/sqlite-checkpoint.js",
     "server/db/sqlite-duurzaam.js",
@@ -918,7 +920,6 @@
     "server/kern/betaalwaarheid/beeld.js",
     "server/kern/betaalwaarheid/beurt.js",
     "server/kern/betaalwaarheid/bewijs.js",
-    "server/kern/betaalwaarheid/bewijsruimte.js",
     "server/kern/betaalwaarheid/bron.js",
     "server/kern/betaalwaarheid/controle.js",
     "server/kern/betaalwaarheid/gesprek.js",
@@ -1223,6 +1224,11 @@
     "server/kern/commercie/claims.js",
     "server/kern/commercie/claims/open.js",
     "server/kern/commercie/claims/poort.js",
+    "server/kern/commercie/commissiebeoordeling.js",
+    "server/kern/commercie/commissiefactuur.js",
+    "server/kern/commercie/commissiematrix.js",
+    "server/kern/commercie/commissieoverzicht.js",
+    "server/kern/commercie/commissierekening.js",
     "server/kern/commercie/contract.js",
     "server/kern/commercie/contract/abonnement.js",
     "server/kern/commercie/contract/verplichting.js",
@@ -1239,6 +1245,7 @@
     "server/kern/commercie/overgang.js",
     "server/kern/commercie/prijsmelding.js",
     "server/kern/commercie/rechten.js",
+    "server/kern/commercie/reisverkopen.js",
     "server/kern/commercie/risicouitzondering.js",
     "server/kern/commercie/ronde.js",
     "server/kern/commercie/routepoort.js",
@@ -1255,6 +1262,7 @@
     "server/kern/commercie/tegoed/rij.js",
     "server/kern/commercie/veiligheidskern.js",
     "server/kern/commercie/vergoeding.js",
+    "server/kern/commercie/verkoopafspraak.js",
     "server/kern/commercie/verrekening.js",
     "server/kern/commercie/voornemen.js",
     "server/kern/commercie/voornemen/keuring.js",
@@ -1507,6 +1515,7 @@
     "server/kern/facturatie/twijfel.js",
     "server/kern/facturatie/zonderbtw.js",
     "server/kern/factuur.js",
+    "server/kern/factuur/commissiekop.js",
     "server/kern/factuur/pdf.js",
     "server/kern/factuurcorrectie-gronden.js",
     "server/kern/factuurcorrectie.js",
@@ -2905,6 +2914,7 @@
     "server/kern/pay/bewijs.js",
     "server/kern/pay/boeking-bekend.js",
     "server/kern/pay/boeking.js",
+    "server/kern/pay/bonterug.js",
     "server/kern/pay/budget.js",
     "server/kern/pay/dekking.js",
     "server/kern/pay/dienstboeking.js",
@@ -3108,14 +3118,18 @@
     "server/kern/reisbureau-inning.js",
     "server/kern/reisbureau-keten.js",
     "server/kern/reisbureau-ketenafrekening.js",
+    "server/kern/reisbureau-ketenannulering.js",
     "server/kern/reisbureau-ketenbetaling.js",
     "server/kern/reisbureau-ketenbronnen.js",
+    "server/kern/reisbureau-ketencommissie.js",
     "server/kern/reisbureau-ketencontract.js",
     "server/kern/reisbureau-ketenexport.js",
     "server/kern/reisbureau-ketenleren.js",
     "server/kern/reisbureau-ketennazorg.js",
+    "server/kern/reisbureau-ketenopdracht.js",
     "server/kern/reisbureau-ketenopslag.js",
     "server/kern/reisbureau-ketenscenario.js",
+    "server/kern/reisbureau-ketenteruggave.js",
     "server/kern/reisbureau-nazorg.js",
     "server/kern/reisbureau-nazorgbeeld.js",
     "server/kern/reisbureau-nazorgtransactie.js",
@@ -4285,6 +4299,7 @@
     "server/lib/idemsleutels-tweedelid.js",
     "server/lib/idemsleutels-veilig.js",
     "server/lib/idemsleutels-verbond.js",
+    "server/lib/idemsleutels-verkoopcommissie.js",
     "server/lib/idemsleutels-vracht.js",
     "server/lib/idemsleutels-vrijgave.js",
     "server/lib/idemsleutels-weerbaarheid.js",
@@ -4486,6 +4501,7 @@
     "server/lib/mutatiecontracten-uitvoer.js",
     "server/lib/mutatiecontracten-vakschema.js",
     "server/lib/mutatiecontracten-verbond.js",
+    "server/lib/mutatiecontracten-verkoopcommissie.js",
     "server/lib/mutatiecontracten-verseronde-b.js",
     "server/lib/mutatiecontracten-verseronde.js",
     "server/lib/mutatiecontracten-vertegenwoordiging.js",
@@ -4685,6 +4701,7 @@
     "server/opzet/kanalentoegang-post.js",
     "server/opzet/kanalentoegang.js",
     "server/opzet/kantoordeur.js",
+    "server/opzet/kern-commissie.js",
     "server/opzet/kern-geldbeleid.js",
     "server/opzet/kern-geldketen.js",
     "server/opzet/kern-geldnaden.js",
@@ -4808,6 +4825,7 @@
     "server/papieren/index.js",
     "server/papieren/opslag.js",
     "server/papieren/vragen.js",
+    "server/pg/blokken.js",
     "server/pg/collectietransactie.js",
     "server/pg/collectiewerk.js",
     "server/pg/economische-boeking.js",
@@ -5022,6 +5040,7 @@
     "server/routes/kantoren/geld.js",
     "server/routes/kantoren/geld/capgezondheid.js",
     "server/routes/kantoren/geld/commercie.js",
+    "server/routes/kantoren/geld/commissie.js",
     "server/routes/kantoren/geld/terugval.js",
     "server/routes/kantoren/index.js",
     "server/routes/kantoren/integraties-proef.js",
@@ -5483,6 +5502,7 @@
     "server/routes/supplier/verhuur.js",
     "server/routes/supplier/verhuur/rit.js",
     "server/routes/supplier/verhuur/vloot.js",
+    "server/routes/supplier/verkoopafspraak.js",
     "server/routes/supplier/verkoopweg.js",
     "server/routes/supplier/vervoer.js",
     "server/routes/supplier/vooruit.js",
@@ -7153,9 +7173,9 @@
  },
  "grens": "Een verschil is pas een TEGENSPRAAK als beide betrokken bestanden stilstaan sinds het stempel van het andere register. Verschilt de leeftijd, dan vergelijk je twee momenten -- dat wordt hier apart geteld en nooit als tegenspraak gepresenteerd.",
  "gemeten": {
-  "routerRoutes": 5846,
+  "routerRoutes": 5854,
   "routerRoutesZonderBestand": 4,
-  "routerRoutesMetBestand": 5842,
+  "routerRoutesMetBestand": 5850,
   "bronRoutesMetBestand": 5360,
   "beideKennen": 5025,
   "gelijk": 5025,
@@ -7163,9 +7183,9 @@
   "waarvanVerouderd": 0,
   "waarvanTegenspraak": 0,
   "waarvanNietVastTeStellen": 0,
-  "alleenRouter": 817,
+  "alleenRouter": 825,
   "alleenBron": 335,
-  "toetsbaarPct": 86
+  "toetsbaarPct": 85.9
  },
  "verschillen": [],
  "alleenRouterVoorbeeld": [
@@ -9929,6 +9949,9 @@
   "POST /api/office/commercie/ronde",
   "POST /api/office/commercie/zaakabonnement/zet",
   "POST /api/office/commercie/zaakabonnementen",
+  "POST /api/office/commissie",
+  "POST /api/office/commissie/besluit",
+  "POST /api/office/commissie/btw",
   "POST /api/office/concierge",
   "POST /api/office/concierge/voortgang",
   "POST /api/office/connect/afrekening",
@@ -10793,6 +10816,7 @@
   "POST /api/reisbureau/keten/akkoord",
   "POST /api/reisbureau/keten/betaal",
   "POST /api/reisbureau/keten/nazorg",
+  "POST /api/reisbureau/keten/nazorg/akkoord",
   "POST /api/reisbureau/keten/programma/feedback",
   "POST /api/reisbureau/keten/start",
   "POST /api/reisbureau/mijn",
@@ -12353,6 +12377,7 @@
   "POST /api/supplier/reisbureau/keten/nazorg/antwoord",
   "POST /api/supplier/reisbureau/keten/offerte",
   "POST /api/supplier/reisbureau/keten/programma/evaluatie",
+  "POST /api/supplier/reisbureau/keten/teruggave",
   "POST /api/supplier/reisbureau/opdracht/besluit",
   "POST /api/supplier/reisbureau/opdrachten",
   "POST /api/supplier/reispolis",
@@ -12583,6 +12608,9 @@
   "POST /api/supplier/verkoop/auto/weg",
   "POST /api/supplier/verkoop/deal",
   "POST /api/supplier/verkoop/overzicht",
+  "POST /api/supplier/verkoopafspraak",
+  "POST /api/supplier/verkoopafspraak/aanvaard",
+  "POST /api/supplier/verkoopafspraak/factuurgegevens",
   "POST /api/supplier/verkoopweg/lijst",
   "POST /api/supplier/verkoopweg/publiceer",
   "POST /api/supplier/verkoopweg/wis",
@@ -15518,7 +15546,7 @@
   {
    "route": "POST /api/bezorg/volg",
    "bestand": "server/routes/member/kopen/bezorg.js",
-   "regel": 89,
+   "regel": 90,
    "samengesteld": false
   },
   {
@@ -15668,7 +15696,7 @@
   {
    "route": "POST /api/booking/pay",
    "bestand": "server/routes/member/boeken.js",
-   "regel": 69,
+   "regel": 70,
    "samengesteld": false
   },
   {
@@ -15680,13 +15708,13 @@
   {
    "route": "POST /api/booking/slots",
    "bestand": "server/routes/member/boeken.js",
-   "regel": 76,
+   "regel": 77,
    "samengesteld": false
   },
   {
    "route": "POST /api/bookings/mine",
    "bestand": "server/routes/member/boeken.js",
-   "regel": 84,
+   "regel": 85,
    "samengesteld": false
   },
   {
@@ -15878,25 +15906,25 @@
   {
    "route": "POST /api/charter/foto",
    "bestand": "server/routes/member/voertuigen/charter.js",
-   "regel": 102,
+   "regel": 103,
    "samengesteld": false
   },
   {
    "route": "POST /api/charter/locatie",
    "bestand": "server/routes/member/voertuigen/charter.js",
-   "regel": 137,
+   "regel": 138,
    "samengesteld": false
   },
   {
    "route": "POST /api/charter/mijn",
    "bestand": "server/routes/member/voertuigen/charter.js",
-   "regel": 79,
+   "regel": 80,
    "samengesteld": false
   },
   {
    "route": "POST /api/charter/sos",
    "bestand": "server/routes/member/voertuigen/charter.js",
-   "regel": 121,
+   "regel": 122,
    "samengesteld": false
   },
   {
@@ -17708,7 +17736,7 @@
   {
    "route": "POST /api/facturen/overzicht",
    "bestand": "server/routes/member/betalen.js",
-   "regel": 113,
+   "regel": 111,
    "samengesteld": false
   },
   {
@@ -17720,7 +17748,7 @@
   {
    "route": "POST /api/factuur",
    "bestand": "server/routes/member/betalen.js",
-   "regel": 102,
+   "regel": 100,
    "samengesteld": false
   },
   {
@@ -21704,25 +21732,25 @@
   {
    "route": "POST /api/huur/foto",
    "bestand": "server/routes/member/voertuigen/huur.js",
-   "regel": 107,
+   "regel": 108,
    "samengesteld": false
   },
   {
    "route": "POST /api/huur/locatie",
    "bestand": "server/routes/member/voertuigen/huur.js",
-   "regel": 145,
+   "regel": 146,
    "samengesteld": false
   },
   {
    "route": "POST /api/huur/mijn",
    "bestand": "server/routes/member/voertuigen/huur.js",
-   "regel": 83,
+   "regel": 84,
    "samengesteld": false
   },
   {
    "route": "POST /api/huur/sos",
    "bestand": "server/routes/member/voertuigen/huur.js",
-   "regel": 128,
+   "regel": 129,
    "samengesteld": false
   },
   {
@@ -28064,13 +28092,13 @@
   {
    "route": "POST /api/office/aidata",
    "bestand": "server/routes/kantoren/geld.js",
-   "regel": 110,
+   "regel": 111,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/aidata/export",
    "bestand": "server/routes/kantoren/geld.js",
-   "regel": 111,
+   "regel": 112,
    "samengesteld": false
   },
   {
@@ -28974,6 +29002,24 @@
    "samengesteld": false
   },
   {
+   "route": "POST /api/office/commissie",
+   "bestand": "server/routes/kantoren/geld/commissie.js",
+   "regel": 12,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/office/commissie/besluit",
+   "bestand": "server/routes/kantoren/geld/commissie.js",
+   "regel": 25,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/office/commissie/btw",
+   "bestand": "server/routes/kantoren/geld/commissie.js",
+   "regel": 19,
+   "samengesteld": false
+  },
+  {
    "route": "POST /api/office/concierge",
    "bestand": "server/routes/office/concierge.js",
    "regel": 22,
@@ -29222,37 +29268,37 @@
   {
    "route": "POST /api/office/geld",
    "bestand": "server/routes/kantoren/geld.js",
-   "regel": 74,
+   "regel": 75,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/geld/ai-inkoop",
    "bestand": "server/routes/kantoren/geld.js",
-   "regel": 94,
+   "regel": 95,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/geld/betaaldienst",
    "bestand": "server/routes/kantoren/geld.js",
-   "regel": 87,
+   "regel": 88,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/geld/commissie",
    "bestand": "server/routes/kantoren/geld.js",
-   "regel": 85,
+   "regel": 86,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/geld/korting",
    "bestand": "server/routes/kantoren/geld.js",
-   "regel": 101,
+   "regel": 102,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/geld/pasprijs",
    "bestand": "server/routes/kantoren/geld.js",
-   "regel": 75,
+   "regel": 76,
    "samengesteld": false
   },
   {
@@ -30194,7 +30240,7 @@
   {
    "route": "POST /api/office/partner/decide",
    "bestand": "server/routes/office/partners.js",
-   "regel": 12,
+   "regel": 13,
    "samengesteld": false
   },
   {
@@ -30224,7 +30270,7 @@
   {
    "route": "POST /api/office/partner/status",
    "bestand": "server/routes/office/partners.js",
-   "regel": 112,
+   "regel": 108,
    "samengesteld": false
   },
   {
@@ -32702,7 +32748,7 @@
   {
    "route": "POST /api/order",
    "bestand": "server/routes/member/boeken.js",
-   "regel": 113,
+   "regel": 114,
    "samengesteld": false
   },
   {
@@ -32720,13 +32766,13 @@
   {
    "route": "POST /api/order/pay",
    "bestand": "server/routes/member/boeken.js",
-   "regel": 125,
+   "regel": 126,
    "samengesteld": false
   },
   {
    "route": "POST /api/orders/mine",
    "bestand": "server/routes/member/boeken.js",
-   "regel": 143,
+   "regel": 144,
    "samengesteld": false
   },
   {
@@ -33422,13 +33468,13 @@
   {
    "route": "POST /api/partner/applications/mijn",
    "bestand": "server/routes/member/partneraanmelding.js",
-   "regel": 78,
+   "regel": 71,
    "samengesteld": false
   },
   {
    "route": "POST /api/partner/apply",
    "bestand": "server/routes/member/partneraanmelding-aanvraag.js",
-   "regel": 20,
+   "regel": 19,
    "samengesteld": false
   },
   {
@@ -33446,7 +33492,7 @@
   {
    "route": "POST /api/partner/types",
    "bestand": "server/routes/member/partneraanmelding.js",
-   "regel": 61,
+   "regel": 55,
    "samengesteld": false
   },
   {
@@ -34224,9 +34270,15 @@
    "samengesteld": false
   },
   {
-   "route": "POST /api/reisbureau/keten/programma/feedback",
+   "route": "POST /api/reisbureau/keten/nazorg/akkoord",
    "bestand": "server/routes/member/reisketen.js",
    "regel": 28,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/reisbureau/keten/programma/feedback",
+   "bestand": "server/routes/member/reisketen.js",
+   "regel": 30,
    "samengesteld": false
   },
   {
@@ -34256,13 +34308,13 @@
   {
    "route": "POST /api/rekening",
    "bestand": "server/routes/member/boeken.js",
-   "regel": 132,
+   "regel": 133,
    "samengesteld": false
   },
   {
    "route": "POST /api/rekening/betaal",
    "bestand": "server/routes/member/boeken.js",
-   "regel": 137,
+   "regel": 138,
    "samengesteld": false
   },
   {
@@ -39074,19 +39126,19 @@
   {
    "route": "POST /api/supplier/accountant",
    "bestand": "server/routes/supplier/financien.js",
-   "regel": 53,
+   "regel": 66,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/accountant/adviezen",
    "bestand": "server/routes/supplier/financien.js",
-   "regel": 82,
+   "regel": 95,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/accountant/vragen",
    "bestand": "server/routes/supplier/financien.js",
-   "regel": 103,
+   "regel": 116,
    "samengesteld": false
   },
   {
@@ -40412,13 +40464,13 @@
   {
    "route": "POST /api/supplier/finance",
    "bestand": "server/routes/supplier/financien.js",
-   "regel": 7,
+   "regel": 12,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/finance/export",
    "bestand": "server/routes/supplier/financien.js",
-   "regel": 14,
+   "regel": 22,
    "samengesteld": false
   },
   {
@@ -42326,49 +42378,49 @@
   {
    "route": "POST /api/supplier/mall",
    "bestand": "server/routes/supplier.js",
-   "regel": 60,
+   "regel": 61,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/mall/aanvraag/behandel",
    "bestand": "server/routes/supplier.js",
-   "regel": 81,
+   "regel": 82,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/mall/aanvraag/reageer",
    "bestand": "server/routes/supplier.js",
-   "regel": 86,
+   "regel": 87,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/mall/aanvragen",
    "bestand": "server/routes/supplier.js",
-   "regel": 78,
+   "regel": 79,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/mall/collectie/weg",
    "bestand": "server/routes/supplier.js",
-   "regel": 103,
+   "regel": 104,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/mall/collectie/zet",
    "bestand": "server/routes/supplier.js",
-   "regel": 98,
+   "regel": 99,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/mall/collecties",
    "bestand": "server/routes/supplier.js",
-   "regel": 95,
+   "regel": 96,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/mall/sync",
    "bestand": "server/routes/supplier.js",
-   "regel": 71,
+   "regel": 72,
    "samengesteld": false
   },
   {
@@ -43028,13 +43080,13 @@
   {
    "route": "POST /api/supplier/notifications",
    "bestand": "server/routes/supplier.js",
-   "regel": 126,
+   "regel": 127,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/notifications/read",
    "bestand": "server/routes/supplier.js",
-   "regel": 130,
+   "regel": 131,
    "samengesteld": false
   },
   {
@@ -43112,7 +43164,7 @@
   {
    "route": "POST /api/supplier/order/sectie",
    "bestand": "server/routes/supplier/orders/afhandeling.js",
-   "regel": 18,
+   "regel": 29,
    "samengesteld": false
   },
   {
@@ -43124,13 +43176,13 @@
   {
    "route": "POST /api/supplier/order/station",
    "bestand": "server/routes/supplier/orders/afhandeling.js",
-   "regel": 52,
+   "regel": 63,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/order/status",
    "bestand": "server/routes/supplier/orders/afhandeling.js",
-   "regel": 78,
+   "regel": 89,
    "samengesteld": false
   },
   {
@@ -43688,7 +43740,7 @@
   {
    "route": "POST /api/supplier/refund",
    "bestand": "server/routes/supplier/orders/afhandeling.js",
-   "regel": 107,
+   "regel": 123,
    "samengesteld": false
   },
   {
@@ -43728,15 +43780,21 @@
    "samengesteld": false
   },
   {
+   "route": "POST /api/supplier/reisbureau/keten/teruggave",
+   "bestand": "server/routes/supplier/reisketen.js",
+   "regel": 30,
+   "samengesteld": false
+  },
+  {
    "route": "POST /api/supplier/reisbureau/opdracht/besluit",
    "bestand": "server/routes/supplier/reisketen.js",
-   "regel": 33,
+   "regel": 35,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/reisbureau/opdrachten",
    "bestand": "server/routes/supplier/reisketen.js",
-   "regel": 30,
+   "regel": 32,
    "samengesteld": false
   },
   {
@@ -44420,7 +44478,7 @@
   {
    "route": "POST /api/supplier/schedule",
    "bestand": "server/routes/supplier.js",
-   "regel": 34,
+   "regel": 35,
    "samengesteld": false
   },
   {
@@ -44660,7 +44718,7 @@
   {
    "route": "POST /api/supplier/state",
    "bestand": "server/routes/supplier.js",
-   "regel": 53,
+   "regel": 54,
    "samengesteld": false
   },
   {
@@ -44744,7 +44802,7 @@
   {
    "route": "POST /api/supplier/team/message",
    "bestand": "server/routes/supplier.js",
-   "regel": 36,
+   "regel": 37,
    "samengesteld": false
   },
   {
@@ -44876,7 +44934,7 @@
   {
    "route": "POST /api/supplier/tijdzone",
    "bestand": "server/routes/supplier.js",
-   "regel": 112,
+   "regel": 113,
    "samengesteld": false
   },
   {
@@ -45111,6 +45169,24 @@
    "route": "POST /api/supplier/verkoop/overzicht",
    "bestand": "server/routes/supplier/autoverkoop.js",
    "regel": 10,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/supplier/verkoopafspraak",
+   "bestand": "server/routes/supplier/verkoopafspraak.js",
+   "regel": 24,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/supplier/verkoopafspraak/aanvaard",
+   "bestand": "server/routes/supplier/verkoopafspraak.js",
+   "regel": 30,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/supplier/verkoopafspraak/factuurgegevens",
+   "bestand": "server/routes/supplier/verkoopafspraak.js",
+   "regel": 40,
    "samengesteld": false
   },
   {
@@ -45518,7 +45594,7 @@
   {
    "route": "POST /api/suppliers",
    "bestand": "server/routes/member/boeken.js",
-   "regel": 95,
+   "regel": 96,
    "samengesteld": false
   },
   {
@@ -47306,7 +47382,7 @@
   {
    "route": "POST /api/werk-gast/betaling/status",
    "bestand": "server/bedrijf/praktijk-betalen-routes.js",
-   "regel": 30,
+   "regel": 28,
    "samengesteld": false
   },
   {

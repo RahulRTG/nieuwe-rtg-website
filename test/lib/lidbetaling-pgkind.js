@@ -23,8 +23,16 @@ let provider = 0, srv, pool;
   await dbm.startPostgres();
   pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 1 });
   const kluis = require('../../server/kluis');
-  const lees = async () => Object.fromEntries((await pool.query('SELECT key,val FROM kv WHERE NOT weg')).rows
-    .map(r => [r.key, JSON.parse(kluis.ontsleutel(r.val))]));
+  // `max: 1`: eerst alle rijen, daarna per rij de blokken
+  const blokken = require('../../server/pg/blokken')({ pool, versleutel: kluis.versleutel, ontsleutel: kluis.ontsleutel });
+  const lees = async () => {
+    const uit = {};
+    for (const rij of (await pool.query('SELECT key,val,weg FROM kv WHERE NOT weg')).rows) {
+      const r = await blokken.openLos(rij.key, rij);
+      uit[rij.key] = JSON.parse(r.val.json || kluis.ontsleutel(r.val));
+    }
+    return uit;
+  };
   const betaal = { AANBIEDER: 'simulatie', async maakBetaling() { provider++; throw new Error('Geen nieuwe providerbetaling nodig.'); } };
   const { pay } = require('../../server/kern/pay')({ db, save: dbm.save, bijeen: dbm.bijeen,
     economischeBoekingEenmaal: dbm.economischeBoekingEenmaal, payBoekingenVoegToe: dbm.payBoekingenVoegToe,

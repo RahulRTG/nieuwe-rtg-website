@@ -29,6 +29,7 @@ function projecteerReisexport(a, actor, rol) {
   const levering = p => ({ ...neem(p, ['id', 'wat', 'productRef', 'org', 'supplierCode', 'verschuldigdCenten', 'status']),
     ...(p.catalogus ? { catalogus: neem(p.catalogus, ['id', 'hash']) } : {}),
     ...(p.moment ? { moment: moment(p.moment) } : {}),
+    ...(p.annulering ? { annulering: neem(p.annulering, ['stand', 'verminderingCenten', 'at']) } : {}),
     bron: productbron(p), valuta: 'EUR', ...bewijs(p), bewijzen: (p.bewijzen || []).map(bewijs) });
   if (rol === 'aanbieder') return {
     ref: a.ref, versie: k.versie, status: a.status, verkoper: { naam: k.verkoper.naam },
@@ -45,7 +46,9 @@ function projecteerReisexport(a, actor, rol) {
       ...(Object.hasOwn(p, 'bron') ? { bron: productbron(p) } : {}) }))
   } : null;
   const nazorg = v => ({ ...neem(v, ['id', 'soort', 'status', 'offerteHash', 'offerteVersie', 'toelichting', 'at',
-    'uitvoering', 'financieleUitvoering']), onderdelen: v.onderdelen.slice(), actor: persoon(v.actorRef),
+    'uitvoering', 'financieleUitvoering']),
+    ...(v.akkoord ? { akkoord: { at: v.akkoord.at, actor: persoon(v.akkoord.actorRef) } } : {}),
+    ...(v.teruggave ? { teruggave: neem(v.teruggave, ['status', 'centen', 'at', 'boekingRef']) } : {}), onderdelen: v.onderdelen.slice(), actor: persoon(v.actorRef),
     antwoord: v.antwoord ? { ...neem(v.antwoord, ['soort', 'toelichting', 'bronRef', 'at', 'bewijsSoort']),
       ...(v.antwoord.berekening ? { berekening: require('./reisbureau-ketenscenario').verkoper(v.antwoord.berekening) } : {}),
       actor: persoon(v.antwoord.actorRef), juridischGoedgekeurd: false } : null });
@@ -89,7 +92,7 @@ module.exports = ({ bewerkCollectie, toegang, uitgangVan, nu = () => datum().toI
             'Nazorgvragen en onbevestigde verklaringen van de eigen verkoper']
             : ['Eigen toegewezen opdrachten', 'Eigen bron- en bedragreferenties', 'Eigen acceptatie-, weigerings- en leveringsgeschiedenis'],
           nietGedekt: ['Andere zaken, ook binnen dezelfde tenant', 'Andere persoons- of werkruimtedossiers',
-            'Live provideradministratie en bankbewijzen', 'Uitgevoerde contractwijzigingen, refunds en settlement',
+            'Live provideradministratie en bankbewijzen', 'Uitgevoerde contractwijzigingen, settlement en teruggaven die het RTG-kantoor uitvoert',
             'Volledige tenantuitgang en exitbevoegdheid tijdens bewaring'],
           actoren: 'Actorverwijzingen gelden alleen binnen één reis; de accountkoppeling blijft in de bevoegde bron.',
           bewijs: 'Opgeslagen verklaringen en referenties, geen onafhankelijke leveranciers- of bankvalidatie. Een nazorgbronref is een ongeverifieerde verkopersverklaring, geen contractgoedkeuring. Een checksum bewijst samenhang, geen authenticiteit.',

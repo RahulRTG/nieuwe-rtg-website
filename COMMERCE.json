@@ -2,24 +2,24 @@
   "uitleg": "Gemeten met scripts/commerce.js; de vraag en de methode staan in de kop van dat bestand en in COMMERCE.md par. 1. De meting is met opzet royaal: zij maakt Koopbaar rijker dan hij is, zodat een negatieve uitslag zwaar weegt. Een gedeelde NAAM is geen gedeelde BETEKENIS.",
   "vastgelegd": "2026-12-30",
   "gemeten": {
-    "bestanden": 3838,
-    "domeinenTotaal": 911,
-    "koopbareVormen": 699,
-    "koopbareDomeinen": 145,
+    "bestanden": 3850,
+    "domeinenTotaal": 915,
+    "koopbareVormen": 706,
+    "koopbareDomeinen": 147,
     "envelopDrempel": 9,
     "envelop": 41,
     "veldenDomeineigen": 859,
-    "veldenNietEnvelop": 1175,
+    "veldenNietEnvelop": 1178,
     "gelijkendeVormparen": 20,
     "werkwoordenVolledig": 4,
     "werkwoordenOveral": 0,
-    "werkwoordCombinaties": 46,
-    "wagenVormen": 38,
-    "wagenVormenUniek": 35,
+    "werkwoordCombinaties": 47,
+    "wagenVormen": 39,
+    "wagenVormenUniek": 36,
     "wagenDomeinen": 22,
-    "optellingen": 147,
-    "optelDomeinen": 68,
-    "optelCenten": 74,
+    "optellingen": 149,
+    "optelDomeinen": 69,
+    "optelCenten": 76,
     "optelEuro": 5,
     "optelGemengd": 0,
     "optelOnbekend": 68
@@ -68,14 +68,14 @@
     "zaak"
   ],
   "perWerkwoord": {
-    "toon": 101,
-    "prijs": 51,
-    "beschikbaarheid": 61,
+    "toon": 102,
+    "prijs": 52,
+    "beschikbaarheid": 62,
     "reserveer": 42,
-    "bevestig": 71,
-    "lever": 28,
+    "bevestig": 72,
+    "lever": 29,
     "annuleer": 41,
-    "retour": 11
+    "retour": 12
   },
   "overalAanwezig": [],
   "matrix": [
@@ -195,6 +195,29 @@
         "bevestig": "bevestig",
         "lever": "uitgifteFout",
         "annuleer": "vervaltVan"
+      },
+      "telt": 7
+    },
+    {
+      "domein": "kern/commercie",
+      "heeft": {
+        "toon": true,
+        "prijs": true,
+        "beschikbaarheid": true,
+        "reserveer": true,
+        "bevestig": true,
+        "lever": false,
+        "annuleer": true,
+        "retour": true
+      },
+      "bewijs": {
+        "toon": "beeld",
+        "prijs": "bereken",
+        "beschikbaarheid": "commissieOpen",
+        "reserveer": "claims",
+        "bevestig": "accepteer",
+        "annuleer": "verval",
+        "retour": "crediteer"
       },
       "telt": 7
     },
@@ -376,28 +399,6 @@
         "reserveer": "careVastleg",
         "bevestig": "bevestigd",
         "annuleer": "careAnnuleer"
-      },
-      "telt": 6
-    },
-    {
-      "domein": "kern/commercie",
-      "heeft": {
-        "toon": true,
-        "prijs": true,
-        "beschikbaarheid": true,
-        "reserveer": true,
-        "bevestig": true,
-        "lever": false,
-        "annuleer": true,
-        "retour": false
-      },
-      "bewijs": {
-        "toon": "beeld",
-        "prijs": "bereken",
-        "beschikbaarheid": "geefVrij",
-        "reserveer": "claims",
-        "bevestig": "accepteer",
-        "annuleer": "verval"
       },
       "telt": 6
     },
@@ -1426,6 +1427,25 @@
       "telt": 3
     },
     {
+      "domein": "kern/reisbureau-ketenteruggave",
+      "heeft": {
+        "toon": true,
+        "prijs": false,
+        "beschikbaarheid": true,
+        "reserveer": false,
+        "bevestig": true,
+        "lever": false,
+        "annuleer": false,
+        "retour": false
+      },
+      "bewijs": {
+        "toon": "inBeeld",
+        "beschikbaarheid": "nalopen",
+        "bevestig": "accepteer"
+      },
+      "telt": 3
+    },
+    {
       "domein": "kern/reispolis-stand",
       "heeft": {
         "toon": true,
@@ -2152,6 +2172,40 @@
       "telt": 1
     },
     {
+      "domein": "kern/reisbureau-ketenafrekening",
+      "heeft": {
+        "toon": false,
+        "prijs": true,
+        "beschikbaarheid": false,
+        "reserveer": false,
+        "bevestig": false,
+        "lever": false,
+        "annuleer": false,
+        "retour": false
+      },
+      "bewijs": {
+        "prijs": "som"
+      },
+      "telt": 1
+    },
+    {
+      "domein": "kern/reisbureau-ketenannulering",
+      "heeft": {
+        "toon": false,
+        "prijs": false,
+        "beschikbaarheid": false,
+        "reserveer": false,
+        "bevestig": false,
+        "lever": true,
+        "annuleer": false,
+        "retour": false
+      },
+      "bewijs": {
+        "lever": "leverancierBesluit"
+      },
+      "telt": 1
+    },
+    {
       "domein": "kern/reisbureau-ketenbetaling",
       "heeft": {
         "toon": false,
@@ -2631,21 +2685,6 @@
     },
     {
       "domein": "kern/reisbureau-geldrijen",
-      "heeft": {
-        "toon": false,
-        "prijs": false,
-        "beschikbaarheid": false,
-        "reserveer": false,
-        "bevestig": false,
-        "lever": false,
-        "annuleer": false,
-        "retour": false
-      },
-      "bewijs": {},
-      "telt": 0
-    },
-    {
-      "domein": "kern/reisbureau-ketenafrekening",
       "heeft": {
         "toon": false,
         "prijs": false,
@@ -3188,6 +3227,16 @@
       ]
     },
     {
+      "domein": "kern/commercie",
+      "plekken": 5,
+      "waar": [
+        "server/kern/commercie/allocatie/regels.js",
+        "server/kern/commercie/fee.js",
+        "server/kern/commercie/reisverkopen.js",
+        "server/kern/commercie/verrekening.js"
+      ]
+    },
+    {
       "domein": "kern/pay",
       "plekken": 5,
       "waar": [
@@ -3205,16 +3254,6 @@
         "server/kern/rtfos/geld.js",
         "server/kern/rtfos/gift-incasso.js",
         "server/kern/rtfos/inkoop-sluiten.js"
-      ]
-    },
-    {
-      "domein": "kern/commercie",
-      "plekken": 4,
-      "waar": [
-        "server/kern/commercie/allocatie/regels.js",
-        "server/kern/commercie/fee.js",
-        "server/kern/commercie/verrekening.js",
-        "server/kern/commercie/voornemen/plan.js"
       ]
     },
     {

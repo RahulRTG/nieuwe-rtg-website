@@ -23,8 +23,9 @@ const { KANAAL } = require('./schrijflanen');
 const { onthoud } = require('./verzoekbasis');
 
 module.exports = (ctx, voegSamen) => {
-  const { uitStore, naarStore, toegepast, laatsteJson,
+  const { uitStore, toegepast, laatsteJson,
     laatsteGrootte, laatsteLengte, laatsteCheck, wacht = () => false } = ctx;
+  const blokken = require('./blokken').van(ctx);
   const lengte = v => Array.isArray(v) ? v.length :
     (v && typeof v === 'object' ? Object.keys(v).length : 0);
   const fout = (code, tekst) => Object.assign(new Error(tekst), { code });
@@ -47,7 +48,7 @@ module.exports = (ctx, voegSamen) => {
       await client.query('SELECT pg_advisory_xact_lock(hashtext($1)::bigint)', [w.sleutel]);
     for (const w of lijst) {
       const q = await client.query('SELECT val, ver, weg FROM kv WHERE key=$1 FOR UPDATE', [w.sleutel]);
-      const rij = q.rows[0] || null;
+      const rij = await blokken.open(client, w.sleutel, q.rows[0] || null);
       if (rij && rij.weg && Number(rij.ver) > Number(toegepast.get(w.sleutel) || 0) && w.basisBestaat)
         throw fout('PG_REQUEST_GRAFSTEEN', 'Een nieuwere verwijdering moet eerst worden ingelezen.');
       const samen = voegSamen(w, rij);
@@ -58,11 +59,9 @@ module.exports = (ctx, voegSamen) => {
         const nv = await client.query("SELECT nextval('kv_ver_seq') AS v");
         versie = Number(nv.rows[0].v);
         if (samen.bestaat) {
-          await client.query(
-            `INSERT INTO kv(key,val,ver,bijgewerkt,weg) VALUES($1,$2,$3,now(),false)
-             ON CONFLICT(key) DO UPDATE SET val=EXCLUDED.val,ver=EXCLUDED.ver,bijgewerkt=now(),weg=false`,
-            [w.sleutel, naarStore(samen.dbJson), versie]);
+          await blokken.zet(client, w.sleutel, samen.dbJson, versie);
         } else {
+          await blokken.wis(client, w.sleutel);
           await client.query(
             `INSERT INTO kv(key,val,ver,bijgewerkt,weg) VALUES($1,'',$2,now(),true)
              ON CONFLICT(key) DO UPDATE SET val='',ver=EXCLUDED.ver,bijgewerkt=now(),weg=true`,

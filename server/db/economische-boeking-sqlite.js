@@ -130,7 +130,7 @@ module.exports = ({ db, verbinding, statements, merge3, uitStore, naarStore,
           const waarde = concept[k], json = tekstVan(waarde);
           s.bump.run();
           const ver = Number(s.huidig.get().v);
-          s.up.run(k, naarStore(json), ver);
+          s.up.run(k, naarStore(json, k), ver);
           standen.push({ k, waarde, json, ver });
         }
         es.zet.run(sleutel, afdruk, naarStore(JSON.stringify(antwoord)));

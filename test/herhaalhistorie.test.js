@@ -171,6 +171,7 @@ for (const state of ['UNKNOWN', 'crash']) test('geen overgang over ongemeten tus
   assert.equal(r.stand, 'ONVOLDOENDE_BEWIJS');
   assert.deepEqual(r.overgangen, []);
   assert.deepEqual(r.herstelverloop, [], 'Onvolledig bewijs levert geen herstelkennis');
+  assert.deepEqual(r.herstelpaden, [], 'Onvolledige historie trekt ook behoudspaden in');
   assert.deepEqual(r.oorzaakSignalen, [], 'Onvolledige historie levert geen oorzaakcluster');
   assert.equal(r.causaleConclusie, false);
 });
@@ -181,6 +182,7 @@ test('instabiele basis over batches verhindert historische conclusie', async t =
   assert.equal(r.reden, 'basis of vergelijker niet stabiel');
   assert.deepEqual(r.overgangen, []);
   assert.deepEqual(r.herstelverloop, [], 'Onvolledig bewijs levert geen herstelkennis');
+  assert.deepEqual(r.herstelpaden, [], 'Onvolledige historie trekt ook behoudspaden in');
   assert.deepEqual(r.oorzaakSignalen, [], 'Onvolledige historie levert geen oorzaakcluster');
 });
 
@@ -221,6 +223,7 @@ test('uitgeput budget levert geen gedeeltelijke historische conclusie', async t 
   assert.equal(r.reden, 'totaalbudget uitgeput');
   assert.deepEqual(r.overgangen, []);
   assert.deepEqual(r.herstelverloop, [], 'Onvolledig bewijs levert geen herstelkennis');
+  assert.deepEqual(r.herstelpaden, [], 'Onvolledige historie trekt ook behoudspaden in');
   assert.deepEqual(r.oorzaakSignalen, [], 'Onvolledige historie levert geen oorzaakcluster');
   assert.deepEqual(r.metingen, []);
 });
@@ -247,6 +250,7 @@ test('gewijzigde historische beoordelaar mag geen volledig verslag afgeven', asy
   assert.equal(r.reden, 'historie-instrument gewijzigd');
   assert.deepEqual(r.overgangen, []);
   assert.deepEqual(r.herstelverloop, [], 'Onvolledig bewijs levert geen herstelkennis');
+  assert.deepEqual(r.herstelpaden, [], 'Onvolledige historie trekt ook behoudspaden in');
   assert.deepEqual(r.oorzaakSignalen, [], 'Onvolledige historie levert geen oorzaakcluster');
 });
 
@@ -296,6 +300,7 @@ test('latere onbekende meting trekt eerder herstelverloop van deze reeks in', as
   assert.equal(r.stand, 'ONVOLDOENDE_BEWIJS');
   assert.equal(r.metingen.length, 2);
   assert.deepEqual(r.herstelverloop, [], 'Onvolledig bewijs levert geen herstelkennis');
+  assert.deepEqual(r.herstelpaden, [], 'Onvolledige historie trekt ook behoudspaden in');
   assert.deepEqual(r.oorzaakSignalen, [], 'Onvolledige historie levert geen oorzaakcluster');
 });
 
@@ -377,6 +382,75 @@ test('gewijzigde Git-boomlezer levert geen historische herstelkennis', async t =
   assert.deepEqual(r.overgangen, []);
   assert.deepEqual(r.herstelverloop, []);
   assert.deepEqual(r.oorzaakSignalen, []);
+  assert.deepEqual(r.herstelpaden, [], 'Gewijzigde meetbron trekt ook behoudspaden in');
   assert.equal(r.metingen[0].bronLezer.geldig, false);
   assert.equal(f.git('worktree', 'list', '--porcelain').match(/^worktree /gm).length, 1);
+});
+
+test('herstelpaden volgen iedere echte ouderkant zonder zijtakken te salderen', async t => {
+  const f = diamant(t), r = await H.onderzoek(f);
+  assert.deepEqual(r.herstelpaden, [
+    { garantie: 'contract', herstellingen: [
+      { hersteldVan: f.basis, hersteldOp: f.links,
+        behoudKanten: [{ voor: f.links, na: f.einde }], terugkeerKanten: [] },
+      { hersteldVan: f.rechts, hersteldOp: f.einde, behoudKanten: [], terugkeerKanten: [] }
+    ] },
+    { garantie: 'isolation', herstellingen: [] }
+  ], 'Mergeherstel moet echte ouderkanten en afzonderlijke garanties bewaren');
+  assert.deepEqual(r.herstelverloop, [], 'Geen fictieve lineaire reeks bij een merge');
+});
+
+test('een terugkeer op een zijtak blijft zichtbaar naast behoud via een andere tak', async t => {
+  const f = fixture(t, ['FAIL', 'PASS']), herstel = f.einde;
+  f.git('checkout', '-b', 'terugkeer', herstel);
+  const fout = f.commit({ state: 'FAIL', index: 2, layers: 2, cost: 2 });
+  f.git('checkout', '-b', 'behoud', herstel);
+  const goed = f.commit({ state: 'PASS', index: 3, layers: 2, cost: 2 });
+  f.einde = f.plan.einde = f.git('commit-tree', f.git('rev-parse', goed + '^{tree}'),
+    '-p', fout, '-p', goed, '-m', 'herstel via merge');
+  f.git('reset', '--hard', f.einde); f.plan.afstamming = 'alle-ouders';
+  const r = await H.onderzoek(f), hs = r.herstelpaden[0].herstellingen;
+  assert.equal(r.stand, 'GEMETEN');
+  assert.deepEqual(hs, [
+    { hersteldVan: f.basis, hersteldOp: herstel,
+      behoudKanten: [{ voor: herstel, na: goed }, { voor: goed, na: f.einde }],
+      terugkeerKanten: [{ voor: herstel, na: fout }] },
+    { hersteldVan: fout, hersteldOp: f.einde, behoudKanten: [], terugkeerKanten: [] }
+  ], 'Een groene merge mag de terugkeer op een zijtak niet verbergen');
+  assert.equal(r.causaleConclusie, false);
+  assert.equal(r.onafhankelijkeGoedkeuring, false);
+});
+
+test('herstelpad steekt geen foutperiode over naar een later nieuw herstel', async t => {
+  const f = fixture(t, ['FAIL', 'PASS', 'FAIL', 'PASS', 'PASS']), r = await H.onderzoek(f), c = f.commits;
+  assert.deepEqual(r.herstelpaden[0].herstellingen, [
+    { hersteldVan: c[0], hersteldOp: c[1], behoudKanten: [], terugkeerKanten: [{ voor: c[1], na: c[2] }] },
+    { hersteldVan: c[2], hersteldOp: c[3], behoudKanten: [{ voor: c[3], na: c[4] }], terugkeerKanten: [] }
+  ], 'Een teruggekeerde fout beëindigt dat behoudspad');
+  assert.equal(r.herstelverloop[0].terugkeerAantal, 1);
+});
+
+for (const state of ['UNKNOWN', 'crash']) test('ongemeten zijtak publiceert geen herstelpaden: ' + state, async t => {
+  const r = await H.onderzoek(diamant(t, state));
+  assert.equal(r.stand, 'ONVOLDOENDE_BEWIJS');
+  assert.deepEqual(r.herstelpaden, [], 'Onvolledige historie mag geen herstelpaden opleveren');
+});
+
+test('samenvloeiende behoudspaden tellen een gedeelde ouderkant niet dubbel', async t => {
+  const f = fixture(t, ['FAIL', 'PASS']), herstel = f.einde;
+  f.git('checkout', '-b', 'links', herstel);
+  const links = f.commit({ state: 'PASS', index: 2, layers: 2, cost: 2 });
+  f.git('checkout', '-b', 'rechts', herstel);
+  const rechts = f.commit({ state: 'PASS', index: 3, layers: 2, cost: 2 });
+  const merge = f.git('commit-tree', f.git('rev-parse', rechts + '^{tree}'),
+    '-p', links, '-p', rechts, '-m', 'beide behoudspaden');
+  f.git('reset', '--hard', merge); f.plan.afstamming = 'alle-ouders';
+  f.einde = f.plan.einde = f.commit({ state: 'PASS', index: 4, layers: 2, cost: 2 });
+  const r = await H.onderzoek(f), hs = r.herstelpaden[0].herstellingen;
+  assert.equal(hs.length, 1, 'Een gedeeld herstel blijft een oorsprong na splitsen en samenvoegen');
+  assert.equal(hs[0].behoudKanten.length, 5, 'Gedeelde ouderkant telt eenmaal per herstel');
+  const kanten = hs[0].behoudKanten.map(k => k.voor + ':' + k.na).sort();
+  assert.deepEqual(kanten, [[herstel, links], [herstel, rechts], [links, merge], [rechts, merge],
+    [merge, f.einde]].map(k => k.join(':')).sort());
+  assert.deepEqual(hs[0].terugkeerKanten, []);
 });

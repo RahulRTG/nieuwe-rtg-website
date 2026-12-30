@@ -96,6 +96,28 @@ function herstelverloop(kolommen) {
   });
 }
 
+// Volg uitsluitend PASS-paden vanaf iedere echte FAIL→PASS-ouderkant.
+// Een merge kan behoud én nieuw herstel tonen; die oorsprongen salderen niet.
+function herstelpaden(kolommen, ouders) {
+  const perCommit = new Map(kolommen.map(k => [k.commit, k.uitslag.garanties]));
+  const kanten = ouders.flatMap(rij => rij.ouders.map(voor => ({ voor, na: rij.commit })));
+  return Object.keys(kolommen[0].uitslag.garanties).map(garantie => {
+    const stand = commit => perCommit.get(commit)[garantie];
+    const herstellingen = kanten.filter(k => stand(k.voor) === 'FAIL' && stand(k.na) === 'PASS').map(k => {
+      const bereikbaar = new Set([k.na]), behoudKanten = [], terugkeerKanten = [];
+      for (const kant of kanten) {
+        if (!bereikbaar.has(kant.voor)) continue;
+        if (stand(kant.na) === 'PASS') {
+          bereikbaar.add(kant.na);
+          behoudKanten.push(kant);
+        } else terugkeerKanten.push(kant);
+      }
+      return { hersteldVan: k.voor, hersteldOp: k.na, behoudKanten, terugkeerKanten };
+    });
+    return { garantie, herstellingen };
+  });
+}
+
 async function onderzoek({ root, plan, basis, einde, instrument }) {
   const start = performance.now();
   // De aanroeper mag zijn plan wijzigen zonder deze uitvoering te veranderen.
@@ -134,6 +156,7 @@ async function onderzoek({ root, plan, basis, einde, instrument }) {
     stand: volledig ? 'GEMETEN' : 'ONVOLDOENDE_BEWIJS', reden,
     overgangen: volledig ? overgangen(kolommen, ouders) : [],
     oorzaakSignalen: volledig ? oorzaakSignalen(kolommen) : [],
+    herstelpaden: volledig ? herstelpaden(kolommen, ouders) : [],
     herstelverloop: volledig && lineair ? herstelverloop(kolommen) : [],
     herstelverloopGrens: lineair ? null : 'Niet berekend: niet-lineaire afstamming is geen enkele behoudsreeks.',
     causaleConclusie: false, onafhankelijkeGoedkeuring: false,

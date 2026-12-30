@@ -45,7 +45,7 @@ niet is gekwalificeerd. Historische documentclaims zijn geen nieuwe metingen.
 | 4 | Debt Compiler | Eigen AST-parser, regressietests, patches | Deels: exacte Git-transformaties met bronvoorwaarden, herbeproeving en optioneel opnieuw uitgevoerd, brongebonden oorzaakonderzoek; AST-generalisatie en onafhankelijke regelkwalificatie ontbreken |
 | 5 | Software Immune System | BEWIJSLUS, regressie-, sabotage- en mutatietests | Deels: bekende gevallen; algemene deterministische immuniteitsstap ontbreekt |
 | 6 | Architectural Entropy Control | `keuring.js`, `verstrengeling.js`, `deltapoort.js`, NORM | Deels: meetbare aspecten; geen volledige meting van onnodige complexiteit |
-| 7 | Architectural Time Machine | Git, Proof Envelope-regressiehistorie, herhaalmatrix | Deels: begrensde lineaire of expliciete alle-ouders-historie met opnieuw gemeten garantie- en maatovergangen; algemeen causaal besluitonderzoek blijft open |
+| 7 | Architectural Time Machine | Git, Proof Envelope-regressiehistorie, herhaalmatrix | Deels: begrensde lineaire of expliciete alle-ouders-historie met opnieuw gemeten garantie- en maatovergangen en herstelpaden per ouderkant; algemeen causaal besluitonderzoek blijft open |
 | 8 | Proof-Carrying Remediation | `proof-envelope.js`, `evidence-dag.js`, `bewijsboek.js`, releasebewijs | Deels: bronbinding en bewijserfenis; geen algemeen complete achtvoudige reparatiekwalificatie |
 | 9 | Intelligent Architecture Evolution | Impactgraaf, keuring, normhistorie | Deels: signalen; longitudinaal gekwalificeerde voorstellen ontbreken |
 | 10 | Debt Portfolio Optimizer | ZERO-prioriteiten, NORM, BEWIJSSCHULD en producent | Deels: brongebonden voorstelplanning over bestaande posten, prioriteiten en verklaarde afhankelijkheden; causale bevestiging en opbrengstonderzoek ontbreken |
@@ -53,8 +53,8 @@ niet is gekwalificeerd. Historische documentclaims zijn geen nieuwe metingen.
 | 12 | Recursive Self-Improvement | Meterijking, meetkeuring, CI-contract, brongebonden rapporten | Deels: instrumentproeven, harde AST-afwijzing bij defecte controleregels en weigering van gewijzigde geladen meetbronnen; geen bewezen langetermijneffectiviteit van CURE |
 | 13 | Autonomous Architectural Consolidation | Keuring-dubbelingen, aanroepgraaf, domeingrenzen | Deels: gelijknamigheid is een signaal, geen semantische gelijkheid of consolidatierecht |
 | 14 | Continuous Code Retirement | Keuring-ongebruikte modules, dynamische laaduitzonderingen, Git-diff | Deels: signalen plus verplichte vijfvoudige behoudsproef bij bestandsverwijdering via reparatierecepten; inhoudelijke dekking en algemene veilige verwijdering blijven open |
-| 15 | Evolutionary Learning | Git, bron-eigen lessen in ZERO/BEWIJSLUS, regressietests | Deels: exacte recepten en brongebonden herstelverloop per garantie zijn modelonafhankelijk herbruikbaar; algemene effectiviteitslessen en onafhankelijke regelkwalificatie ontbreken |
-| 16 | Longitudinal Verification | `invoerspoor.js`, `versheid.js`, Evidence DAG | Deels: bronverval en uitvoerbare herkwalificatie tegenover een eerder goede commit; langdurige effectiviteitsmetingen blijven open |
+| 15 | Evolutionary Learning | Git, bron-eigen lessen in ZERO/BEWIJSLUS, regressietests | Deels: exacte recepten en brongebonden herstelverloop en vertakte herstelpaden per garantie zijn modelonafhankelijk herbruikbaar; algemene effectiviteitslessen en onafhankelijke regelkwalificatie ontbreken |
+| 16 | Longitudinal Verification | `invoerspoor.js`, `versheid.js`, Evidence DAG | Deels: bronverval en uitvoerbare herkwalificatie tegenover een eerder goede commit, met afzonderlijk behoud en terugkeer langs mergeouders; langdurige effectiviteitsmetingen blijven open |
 | 17 | Semantic Integrity | Domeingrenzen, mutatiecontracten, WETTEN, eigenaarschap | Deels: persoonsproef weigert twee kortere maar semantisch onjuiste samenvoegingen; geen algemene semantische gelijkwaardigheid |
 | 18 | Development Efficiency Optimizer | Envelope-budgetvelden, plan/testbatches, toetsduur, CI-tijdgrenzen | Deels: planning, monotoon gemeten recept- en proefverbruik en een optioneel totaalbudget voor lokale voorbereiding; geen complete gezamenlijke reken-, review- en CI-budgethandhaving |
 | 19 | Behavioral Evolution Control | `semdiff.js`, `risico.js`, impactbereik, functionele contracten | Deels: classificatie is geen volledig onderscheid tussen bedoeld en onbedoeld gedrag |
@@ -1861,3 +1861,36 @@ interne aanroepvolgorde wordt voorgeschreven. De herkwalificatie op
 `0e4fa79bc` geeft 23 groen / 3 rode controles / 23 groen, zonder skips of
 timeouts. De actuele bewijsset is `../cure-process-exit-bounds-proof/`;
 de eerdere model- en mutatierondes blijven bewaard.
+
+
+## Herstelbehoud langs vertakkingen — 30 december 2026
+
+De bestaande historiemeter levert bij een volledig gemeten afstamming ook
+`herstelpaden` per garantie. Iedere echte FAIL-naar-PASS-ouderkant begint een
+herstelling met `hersteldVan` en `hersteldOp`. `behoudKanten` volgt uitsluitend
+bereikbare PASS-ouderkanten; `terugkeerKanten` bewaart de eerste FAIL-kanten op
+ieder pad en zet dat pad niet voort. Een later herstel begint opnieuw.
+Een groene zijtak of merge wist een rode zijtak dus niet uit. De bestaande
+lineaire `herstelverloop`-uitvoer blijft bij vertakkingen leeg met zijn grens.
+
+Een merge kan langs een goede ouder behoud tonen en langs een foute ouder
+nieuw herstel. Beide oorsprongen blijven afzonderlijk zichtbaar. Binnen één
+herstelling telt een gedeelde ouderkant na samenvoeging eenmaal; kanten uit
+verschillende herstellingen mogen niet tot een algemene succesmaat worden
+opgeteld. De berekening gebruikt uitsluitend de al gemeten kolommen en echte
+Git-ouderrelaties, zonder tweede graaf, opslag of extra subprocessen. Onvolledige,
+onbekende, instabiele of verouderde metingen leveren geen herstelpaden op.
+
+Zes nieuwe gevallen faalden op de oude bron. Na implementatie slagen alle 131
+gecombineerde historie- en vergelijkingstests zonder skips. De samenvoegproef
+is aangescherpt tot één gedeelde herstelling met twee goede zijtakken en een
+gezamenlijke vervolgcommit. Fixtures gebruiken echte lokale Git-commits en
+synthetische meettoestanden. Zij bewijzen het rapportagegedrag, geen oorzaak,
+onafhankelijke goedkeuring, kalenderduur of langdurige producteffectiviteit.
+Zie `.release/cure/history-retention-before.tap` en
+`.release/cure/history-retention-tests.tap`.
+
+Schuldreductie: ontbrekende vertakte behoudskennis toegevoegd. Consolidatie:
+bestaande historiemeter en vergelijker hergebruikt. Code retirement: geen
+relevante productverwijdering veilig aantoonbaar binnen deze meetuitbreiding;
+compatibele lineaire uitvoer en historische bewijzen blijven behouden.

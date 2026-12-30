@@ -15,11 +15,11 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | toetsbestanden | 4264 |
 | losse beweringen (`test(...)`) | 28809 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 953 |
-| **gezakt** op een mutatie (bewezen gevoelig) | 3900 |
+| **gezakt** op een mutatie (bewezen gevoelig) | 3901 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 231 |
 | alleen in de kop *genoemd*, nog niet gemeten | 5 |
-| niets van beide | 128 |
+| niets van beide | 127 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -1681,7 +1681,7 @@ toets omvalt.
 | `luisteradres-takken.test.js` | 14 | gezakt op `voorwaarde-omkeren#0` | WAAR LUISTERT DE SERVER, EN WELKE STAND IS DIT? -- tak voor tak. |
 | `lus-achttien-hulp.test.js` | 5 | gezakt op `liegpoort /api/` | 18 GEWORDEN EN DE OUDER WERKT NIET MEE (besluit eigenaar, 30 december 2026), langs de echte routes: server/foundation/gezinachttien-hulp.js. De klok staat vijf dagen verder, zoals in test/lus-achttien.test.js, zodat... |
 | `lus-achttien.test.js` | 5 | gezakt op `liegpoort /api/` | EEN KIND WORDT 18 (server/foundation/gezinachttien.js), op een ECHTE server met accountplicht. Het gezin ontstaat terwijl de kinderen nog 12, 15 en 17 zijn. |
-| `lus-dubbel-maken.test.js` | 2 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `lus-dubbel-maken.test.js` | 2 | gezakt op `liegpoort /api/` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `lus-foundationmeldingen.test.js` | 5 | gezakt op `liegpoort /api/` | Hulpvraag, winkel, buurtruil en marktplaats: wie het aangaat hoort het, er is een weg terug, en een gemeld aanbod komt bij een mens. Via de echte routes, elke stap twee keer. |
 | `lus-giftplan.test.js` | 4 | gezakt op `voorwaarde-omkeren#0` | De meerjarige gift: voorstellen, vastleggen, weigeren, stoppen, verlopen en wissen, via de echte routes en met de berichten erbij. |
 | `lus-hulp.test.js` | 1 | gezakt op `liegpoort /api/` | DE HULPLUS LOOPT ROND, langs de echte routes: vragen, antwoord krijgen, zelf antwoorden, opgelost horen, het er niet mee eens zijn en weer bij een mens uitkomen. Voor een lid en voor een zaak. |

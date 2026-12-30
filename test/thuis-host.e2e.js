@@ -68,7 +68,10 @@ for (const [wat, slepen, vinger] of [['met de muis komt de tik aan', 0], ['met d
       await kaderKomt; // vanaf hier luistert rtg-world-desktop.js, en ligt de verhuizing stil
       const cdp = await ctx.newCDPSession(page);
       const raak = (type, ...touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
-      await page.evaluate(() => window.addEventListener('pointerdown', (e) => { window.__op = e.target.id; }, true));
+      await page.evaluate(() => {
+        window.addEventListener('pointerdown', (e) => { window.__op = e.target.id; window.__los = 0; }, true);
+        for (const soort of ['pointerup', 'pointercancel']) window.addEventListener(soort, () => { window.__los = performance.now(); }, true);
+      });
       let vak, x, y, raakt = false;
       /* Een laat stijlblad kan de knop nog verplaatsen tussen meten en indrukken. Dan drukte de proef op
          iets anders; die druk vervalt en hij mikt opnieuw. */
@@ -95,8 +98,12 @@ for (const [wat, slepen, vinger] of [['met de muis komt de tik aan', 0], ['met d
       assert.ok(y < na.y || y > na.y + na.height, 'de proef klopt: de knop ligt niet meer onder de vinger (' + vak.y + ' naar ' + na.y + ')');
       if (slepen) await (vinger ? raak('touchMove', { x, y: y + slepen }) : page.mouse.move(x, y + slepen));
       await (vinger ? raak('touchEnd') : page.mouse.up());
-      if (slepen) { await page.waitForTimeout(700); assert.equal(await page.locator('#secHost').isVisible(), false, 'wegslepen opent het tabblad niet'); }
-      else await page.locator('#secHost').waitFor({ timeout: 8000 });
+      if (slepen) {
+        /* Een verdwaalde klik komt hooguit 600 ms na het loslaten nog aan (rtg-world-desktop.js). Pas als de
+           pagina zelf voorbij die grens is, staat vast dat er geen klik meer volgt. */
+        await page.waitForFunction(() => window.__los && performance.now() - window.__los > 650, null, { timeout: 8000 });
+        assert.equal(await page.locator('#secHost').isVisible(), false, 'wegslepen opent het tabblad niet');
+      } else await page.locator('#secHost').waitFor({ timeout: 8000 });
       assert.deepEqual(fouten, [], 'geen JS-fouten: ' + fouten.join(' | '));
     } finally { await ctx.close(); }
   });

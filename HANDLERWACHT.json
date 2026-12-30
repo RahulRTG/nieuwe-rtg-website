@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-30T09:44:39.769Z",
-  "commit": "d25ec336fa",
+  "op": "2026-12-30T10:22:26.003Z",
+  "commit": "c01d47c2aa",
   "boomVuil": false,
   "boomAnders": 9,
   "instrument": "scripts/handlerwacht.js",
@@ -4839,6 +4839,7 @@
     "server/pg/inlezen.js",
     "server/pg/schrijflanen.js",
     "server/pg/spoorketen.js",
+    "server/pg/spoorstand-api.js",
     "server/pg/spoorstand.js",
     "server/pg/sync.js",
     "server/pg/verzoekbasis.js",

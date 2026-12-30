@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4067 bestanden en 28226 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4068 bestanden en 28234 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,10 +12,10 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 4067 |
-| losse beweringen (`test(...)`) | 28226 |
+| toetsbestanden | 4068 |
+| losse beweringen (`test(...)`) | 28234 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 928 |
-| **gezakt** op een mutatie (bewezen gevoelig) | 3707 |
+| **gezakt** op een mutatie (bewezen gevoelig) | 3708 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 228 |
 | alleen in de kop *genoemd*, nog niet gemeten | 5 |
@@ -33,14 +33,14 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3504 bestanden, 27099 beweringen.
+3505 bestanden, 27107 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
 | `a11ykeuring.test.js` | 15 | gezakt op `true->false` | Eigen a11y-keuring (scripts/a11ykeuring.js), die axe-core verving. De keuring zelf draait in de browser (scripts/a11y.js); hier toetsen we de PURE kern in Node -- kleur/luminantie/contrast-wiskunde en de... |
 | `a11yoordeel.test.js` | 17 | gezakt op `===->!==#0` | HET A11Y-OORDEEL OVER OPGEDEELDE METINGEN. De a11y-scan is opgedeeld over vier runners, en dat mocht alleen omdat zijn oordeel is losgemaakt van zijn meting (scripts/lib/a11yoordeel.js). |
 | `aanbouw-collectie.test.js` | 2 | gezakt op `!==->===#0` | opzet/aanbouw.js en aanbouw2.js haalden bewerkCollectie uit `kern`, en die draagt hem niet. Vijf modules (samen, samenrtf, rtgai, rtgid, vracht) kregen daardoor undefined en namen stil hun niet-atomaire terugval --... |
-| `aanhang.test.js` | 9 | gezakt op `voorwaarde-omkeren#0` | EEN REGEL IN HET HANDELINGSSPOOR KOST GEEN KOPIE VAN HET HELE SPOOR MEER (server/db/aanhang.js, server/pg/spoorstand.js). Wat er staat moet hetzelfde blijven als voorheen: elke geslaagde handeling precies een regel,... |
+| `aanhang.test.js` | 12 | gezakt op `voorwaarde-omkeren#0` | EEN REGEL IN HET HANDELINGSSPOOR KOST GEEN KOPIE VAN HET HELE SPOOR MEER (server/db/aanhang.js, server/pg/spoorstand.js). Wat er staat moet hetzelfde blijven als voorheen: elke geslaagde handeling precies een regel,... |
 | `aankomst-chauffeur-voorzijde.test.js` | 4 | geen bronmutatie mogelijk | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `aanmeldbesluit.test.js` | 5 | gezakt op `liegpoort /api/` | WIE HEEFT DEZE PAS TOEGEKEND? Het accepteren of afwijzen van een aanmelding is de ENE menselijke handeling in een verder volledig geautomatiseerde stroom. |
 | `aanmeldgesprek-nummer.test.js` | 3 | gezakt op `liegpoort /api/` | HET NUMMER VAN HET GESPREK AAN DE POORT IS EEN SLEUTEL. Er is daar nog geen account, dus geen token en geen cookie die een beurt aan een gesprek bindt: wie het nummer noemt, praat verder. |
@@ -2826,6 +2826,7 @@ toets omvalt.
 | `spelveiling.test.js` | 15 | gezakt op `===->!==#0` | MAGNAAT FASE B: VEILINGEN -- het eerste waar twee spelers om HETZELFDE vechten. Contracten waren het eerste stuk van fase B en ze deden hun werk, maar de meting was hard: ze kantelen geen duel. |
 | `spelverzekering.test.js` | 17 | gezakt op `===->!==#0` | MAGNAAT: VERZEKERINGEN -- risico als keuze in plaats van een vinkje. ACHT BEWERINGEN, en ze zijn alle acht stil terug te draaien: 1. |
 | `split-presentatie.test.js` | 2 | gezakt op `getal+1#11` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `spoorstand-api.test.js` | 5 | gezakt op `voorwaarde-omkeren#0` | HET API-SPOOR STAPSGEWIJS (server/pg/spoorstand-api.js) geeft teken voor teken wat de gewone samenvoeging (server/pg/verzoekspoor-api.js) geeft: over willekeurige reeksen, met de ring, met een andere server ertussen... |
 | `spoorstand.test.js` | 5 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `spoorvorm.test.js` | 11 | gezakt op `===->!==#0` | DE CONVERGENTIEMATRIX -- meet hij wat hij zegt te meten? Deze meter beoordeelt code op vier eigenschappen, en op de echte boom haalt precies één mechanisme ze alle vier. |
 | `sport-stand-onvolledig.test.js` | 3 | gezakt op `voorwaarde-omkeren#4` | DE STAND VAN SPORT MET EEN ONVOLLEDIG ANTWOORD (public/apps/sport.html). api() maakt van een lijf dat geen JSON is een leeg object: een 502 met HTML, een verbroken verbinding, of -- in WebKit -- een verzoek dat... |

@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-30T09:44:24.118Z",
-    "commit": "d25ec336fa",
+    "op": "2026-12-30T10:22:12.206Z",
+    "commit": "c01d47c2aa",
     "boomVuil": false,
     "boomAnders": 7,
     "instrument": "scripts/verstrengeling.js",
@@ -15,7 +15,7 @@
   "primitiefVanaf": 3,
   "knopen": 1320,
   "randen": 3519,
-  "randenBinnenKnoop": 5896,
+  "randenBinnenKnoop": 5899,
   "randenBuitenBereik": 26,
   "perSoort": {
     "GEDEELDE_PRIMITIEF": 1143,
@@ -44650,7 +44650,7 @@
       "naar": "motor:lib",
       "soort": "GEDEELDE_PRIMITIEF",
       "grond": "motor:lib wordt door 324 knopen gebruikt (drempel 3)",
-      "gewicht": 23,
+      "gewicht": 24,
       "omhoog": false,
       "lek": false,
       "wederkerig": true
@@ -66090,7 +66090,7 @@
       "naar": "motor:db",
       "soort": "ORKESTRATIE",
       "grond": "bron is server/opzet: een ophanglijst, geen module (scripts/check.js noemt kernlaag*.js zo)",
-      "gewicht": 45,
+      "gewicht": 46,
       "omhoog": false,
       "lek": false,
       "wederkerig": true
@@ -72070,7 +72070,7 @@
       "naar": "motor:lib",
       "soort": "GEDEELDE_PRIMITIEF",
       "grond": "motor:lib wordt door 324 knopen gebruikt (drempel 3)",
-      "gewicht": 11,
+      "gewicht": 12,
       "omhoog": false,
       "lek": false,
       "wederkerig": false

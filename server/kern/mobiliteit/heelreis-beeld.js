@@ -19,7 +19,7 @@
 const { merk } = require('./heelreis-plan');
 const { wissel, RIT, VERZETBAAR, VOORBIJ } = require('./heelreis-besluit');
 
-const { voorwaarden } = require('./ritafspraak');
+const { ritvoorwaarden } = require('./ritafspraak');
 module.exports = (ctx) => {
   const { opdrachtMet, kaartMet, kaartStand, klok, lucht, opslag, heelOordeel, heelMensen } = ctx;
 
@@ -34,7 +34,7 @@ module.exports = (ctx) => {
     uit.bron = bron('vervoersopdracht', d.ref, o); uit.code = (o && o.vervoerder) || null;
     uit.wie = uit.code || 'De chauffeur die de rit aanneemt';
     uit.betaling = 'U betaalt na de rit.';
-    uit.terug = voorwaarden(a, true);
+    uit.terug = ritvoorwaarden(a, true);
     return o;
   }
   function kaartje(uit, d) {

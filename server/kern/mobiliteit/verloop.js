@@ -12,7 +12,7 @@
 
    WIE NIET. Een rit uit de ledenapp volgt zijn eigen lijst (./appbrug.js): die
    verdwijnt alleen van het bord als hij na een half uur nog niet is betaald, want
-   dan weigert ook de betaling (kern/lidacties/ritten.js). Een telefoonboeking en een pendel zijn van de vervoerder of de planner zelf.
+   dan weigert ook de betaling (kern/lidacties/ritbetalen.js). Een telefoonboeking en een pendel zijn van de vervoerder of de planner zelf.
 
    Vanaf het moment zelf is hij niet meer toe te wijzen (ritVerlopen wordt overal
    uitgerekend); de vaste stand en het bericht komen met de onderhoudsronde. */

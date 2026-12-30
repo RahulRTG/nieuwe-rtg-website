@@ -71,7 +71,7 @@ module.exports = (deps) => {
     const toelichting = schoon(body.toelichting, 200) || null;
     if (ja) {
       if (!b.key(rij) || !beleid.werktBij(b.key(rij), org)) return fout(409, 'Deze medewerker werkt hier niet meer. Wijs de aankoop af.');
-      const nee = opRekening.weigering(b.verkoper(rij), org);
+      const nee = opRekening.rekeningWeigering(b.verkoper(rij), org);
       if (nee) return fout(409, findSupplier(b.verkoper(rij)).name + ' verkoopt niet meer op rekening aan uw bedrijf. Wijs de aankoop af.');
       const r = await b.vrijgeven(rij);
       if (r && r.error) return fout(r.status || 409, r.error);
@@ -136,5 +136,5 @@ module.exports = (deps) => {
   return Object.freeze({ bron, voorstel: toets.voorstel, werkgevers: toets.werkgevers, grens: toets.grens, gemaakt, gestopt: aankoopGestopt, besluit, trekIn, loopAf, lidVan,
     // hetzelfde beleid als bij ritten en inkoop, voor een zaak zonder reisscherm
     beleid: org => beleid.beleidLees(org).beleid, beleidZet: (org, velden, door) => beleid.beleidZet(org, velden, door),
-    vergeet: require('./vergeet'), rekeningVraag: opRekening.vraagAan, rekeningBesluit: opRekening.beslisRekening, rekeningBedrijven: opRekening.bedrijven, ...beeld, ...geld });
+    vergeet: require('./vergeet'), rekeningVraag: opRekening.vraagAan, rekeningBesluit: opRekening.beslisRekening, rekeningBedrijven: opRekening.rekeningBedrijven, ...beeld, ...geld });
 };

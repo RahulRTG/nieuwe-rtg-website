@@ -34,7 +34,7 @@ const CONTRACTEN = {
     'managerOnly; de zaak komt uit het token en een run van een ander is 404. Alleen als er geen vrije manager is.',
     'test/loon-vervanger.test.js: RTG twee keer vragen geeft een vraag; een nieuwe code maakt de vorige ongeldig.'),
   'POST /api/member/loonrun/open': lees('member.loonrun.open.lezen', 'Een eigen account en een geldige code van precies deze run; wie er zelf in staat krijgt 403.',
-    'metCode() en leesbeeld() in payroll/vervangtekenaar.js zoeken en kopieren; geen save().',
+    'loonrunMetCode() en leesbeeld() in payroll/vervangtekenaar.js zoeken en kopieren; geen save().',
     'test/loon-vervanger.test.js: herhaald gelezen, en een verkeerde code is 404.'),
   'POST /api/member/loonrun/teken': eens('member.loonrun.teken',
     'Een eigen account en een geldige code; nooit iemand die zelf in de run staat.',

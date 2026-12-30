@@ -169,7 +169,7 @@ test('betaalt niemand: een herinnering na een week, en na dertig dagen houdt RTG
   const nu = Date.parse('2027-02-10T12:00:00Z'), o = { ref: 'R1', reiziger: 'k', vervoerder: 'Z', status: 'no-show', ritKosten: { soort: 'noshow', centen: 800, stand: 'open', at: new Date(nu - 8 * 864e5).toISOString() } };
   const post = [];
   const ctx = { opslag: { lees: () => [o] }, nu: () => new Date(nu).toISOString(), save() {}, reizigerHoort: (x, s, t) => post.push('lid ' + t), vervoerderHoort: (z, k, t) => post.push(z + ' ' + t), ritRoute: () => 'A naar B', schoon: String, findSupplier() {}, opdrachtMet: () => o, logActivity() {} };
-  const { ritKostenRonde } = require('../server/kern/mobiliteit/ritkosten-einde')(ctx, { ontving: () => false, zetBetaald() {}, klok: () => nu });
+  const { ritKostenRonde } = require('../server/kern/mobiliteit/ritkosten-einde')(ctx, { ontving: () => false, legRitBetaald() {}, klok: () => nu });
   assert.equal(ritKostenRonde(), 1); assert.equal(ritKostenRonde(), 0, 'een herinnering');
   o.ritKosten.at = new Date(nu - 31 * 864e5).toISOString();
   ritKostenRonde(); ritKostenRonde();

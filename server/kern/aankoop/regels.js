@@ -38,7 +38,7 @@ module.exports = ({ accounts, beleid, findSupplier, schoon, nu, fout, besteed, o
     if (!p || !s) return fout(403, 'U werkt niet bij dit bedrijf. U kunt dit prive boeken.');
     if (stil(s)) return fout(409, s.name + ' kan op dit moment niets op rekening kopen.');
     if (code === leverancier) return fout(409, 'Een bedrijf kan niet bij zichzelf kopen.');
-    const nee = leverancier && opRekening().weigering(leverancier, code);   // de verkoper kiest (./oprekening.js)
+    const nee = leverancier && opRekening().rekeningWeigering(leverancier, code);   // de verkoper kiest (./oprekening.js)
     if (nee) return nee;
     if (!(Number.isSafeInteger(centen) && centen > 0)) return fout(409, 'Hiervan is geen prijs bekend; dan kan het niet op rekening van het bedrijf.');
     const b = beleidVan(code), kp = schoon(kostenplaats, 40), waarom = schoon(reden, 120);

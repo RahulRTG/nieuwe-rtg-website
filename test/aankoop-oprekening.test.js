@@ -83,10 +83,10 @@ test('een bedrijf dat al op rekening kocht houdt zijn ja, en een verlopen vraag 
   const laag = require('../server/kern/aankoop/oprekening')({ fout: (status, error) => ({ status, error }), nu: () => new Date().toISOString(),
     beleid: {}, lidVan: z => 'user-' + z.staffId, *alles() { yield [{ verkoper: r => r.bij }, { bij: 'HOTEL', zakelijk: { org: 'OUD', sinds: '2026-11-01T00:00:00.000Z' } }]; },
     deps: { db, save() {}, schoon: x => x, findSupplier: c => namen[c], notify: (k, m) => post.push(k + ': ' + m.body), notifySupplier: (c, m) => post.push(c + ': ' + m.body) } });
-  assert.equal(laag.weigering('HOTEL', 'OUD'), null, 'de bestaande relatie blijft aan');
-  assert.equal(laag.weigering('HOTEL', 'NIEUW').status, 409);
+  assert.equal(laag.rekeningWeigering('HOTEL', 'OUD'), null, 'de bestaande relatie blijft aan');
+  assert.equal(laag.rekeningWeigering('HOTEL', 'NIEUW').status, 409);
   assert.equal(laag.beslisRekening('HOTEL', { name: 'Baas' }, { org: 'OUD', ja: false }).stand, 'ingetrokken');
-  assert.equal(laag.weigering('HOTEL', 'OUD').status, 409, 'en de verkoper kan ook die intrekken');
+  assert.equal(laag.rekeningWeigering('HOTEL', 'OUD').status, 409, 'en de verkoper kan ook die intrekken');
   post.length = 0;
   assert.deepEqual([laag.sluitVragen(), laag.sluitVragen()], [1, 0], 'een keer');
   assert.deepEqual(post.map(x => x.split(':')[0]), ['user-7', 'TRAAG']);

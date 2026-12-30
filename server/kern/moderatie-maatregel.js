@@ -103,10 +103,14 @@ module.exports = ({ db, save, notify, opzeggen, pasVan, audit = () => {} }) => {
   // wat voorbij is, en wat twee medewerkers al besloten: ./moderatie-maatregel-ronde.js
   const ronde = require('./moderatie-maatregel-ronde')({ S, rijen, save, zeg, audit, opzeggen, bezwaarLoopt, nu, iso });
 
-  // voor de gegevensuitvoer: zijn eigen maatregelen, zonder wie besliste
-  const vanLid = key => rijen().filter(m => m.key === key).map(m => ({ soort: m.soort, reden: m.reden, at: m.at, tot: m.tot || null,
-    besluit: m.besluit, bezwaar: m.bezwaar ? { tekst: m.bezwaar.tekst, at: m.bezwaar.at, uitkomst: (m.bezwaar.besluit || {}).besluit || null } : null }));
-
-  return { plan, open, tweede, dossiers, ronde, actief, vanLid, keuzes: Object.entries(SOORTEN).map(([id, s]) => ({ id, naam: s.naam, dagen: s.dagen })) };
+  return { plan, open, tweede, dossiers, ronde, actief, vanLid: eigenMaatregelen({ db }), keuzes: Object.entries(SOORTEN).map(([id, s]) => ({ id, naam: s.naam, dagen: s.dagen })) };
 };
-Object.assign(module.exports, { SOORTEN, WACHT_DAGEN });
+
+/* Voor de gegevensuitvoer: zijn eigen maatregelen, zonder wie besliste. Alleen lezen, dus
+   los van de laag hierboven die besluiten vastlegt. */
+function eigenMaatregelen({ db }) {
+  const S = require('./sociaal/opslag')({ db });
+  return key => (S.aanwezig(['gedragsmaatregelen']).length ? S.lijst('gedragsmaatregelen') : []).filter(m => m.key === key).map(m => ({ soort: m.soort, reden: m.reden, at: m.at, tot: m.tot || null,
+    besluit: m.besluit, bezwaar: m.bezwaar ? { tekst: m.bezwaar.tekst, at: m.bezwaar.at, uitkomst: (m.bezwaar.besluit || {}).besluit || null } : null }));
+}
+Object.assign(module.exports, { SOORTEN, WACHT_DAGEN, eigenMaatregelen });

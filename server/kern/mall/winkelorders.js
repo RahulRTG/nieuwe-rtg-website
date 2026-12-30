@@ -136,6 +136,8 @@ module.exports = (ctx) => {
   const { verloopBestellingen, REACTIE_DAGEN } = require('./winkelverloop')(deel);
   const vanKoper = key => rijen().filter(o => o.customerKey === key).map(koperBeeld);
   ctx.winkelorders = { plaats, vanKoper };
-  return { winkelOrders: { koperAnnuleert, koperBetaalt, verkoperStap, retourBetaald, viaRtgPay, voorVerkoper, verloop: verloopBestellingen,
+  // betaalde bestellingen bij een verkoper als verkoop, voor de commissierekening
+  const verkopenVan = code => require('./verkoopvorm').mallverkopen(rijen(), code);
+  return { winkelOrders: { verkopenVan, koperAnnuleert, koperBetaalt, verkoperStap, retourBetaald, viaRtgPay, voorVerkoper, verloop: verloopBestellingen,
     vanKoper, REACTIE_DAGEN } };
 };

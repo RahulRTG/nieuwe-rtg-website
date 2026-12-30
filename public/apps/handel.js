@@ -3,10 +3,8 @@
    Eén pagina voor BEIDE kanten, en dat is het punt: wie maandag linnen inkoopt,
    is donderdag de leverancier van een cateraar.
 
-   Welke knoppen een zaak ziet, verzint dit bestand niet. De server stuurt per
-   handel een `mag`-lijst mee; hier worden alleen die knoppen getekend. Zou het
-   scherm de levensloop naspelen, dan weten twee plekken hem en lopen ze uiteen
-   (LAT-regel 4). */
+   Welke knoppen een zaak ziet, bepaalt de server: hij stuurt per handel een
+   `mag`-lijst mee en hier worden alleen die knoppen getekend (LAT-regel 4). */
 (function () {
   'use strict';
   var TOKEN = null;

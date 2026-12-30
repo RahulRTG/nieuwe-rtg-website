@@ -968,7 +968,6 @@
       "forgetSession",
       "gastDeur",
       "geborenVan",
-      "gedragsmaatregel",
       "gegevensNodig",
       "gegevensStart",
       "gegevensZeg",
@@ -1533,7 +1532,6 @@
       "weddings"
     ],
     "podium": [
-      "podiumChatStuur",
       "podiumEvenement",
       "podiumGedeeld",
       "podiumKanaalMaak",
@@ -1542,15 +1540,14 @@
       "podiumKijk",
       "podiumKoop",
       "podiumLiveZet",
-      "podiumMeld",
       "podiumMijn",
       "podiumOfficeBeslis",
       "podiumOfficeLijst",
       "podiumSignaal",
-      "podiumSteun",
       "podiumToegang",
       "podiumWaarZet",
-      "podiumWeg"
+      "podiumWeg",
+      "podiumZaal"
     ],
     "presentatie-beelden": [],
     "presentatie-gezinsbeelden": [],

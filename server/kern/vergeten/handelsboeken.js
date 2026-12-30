@@ -7,7 +7,7 @@
      groothandelOrders    zijn sleutel en codenaam als klant van een groothandel
      verkoopDeals         zijn proefrit, zijn bod, zijn inruilauto en zijn adres bij een autobedrijf
      contracten           het contract dat een zaak met hem sloot of hem voorlegde
-     zorgpolis            zijn sleutel en codenaam als verzekerde, en zijn declaraties
+     zorgpolis            zijn sleutel, codenaam en declaraties als verzekerde
      synergieKopen        welk pakket hij kocht, op codenaam
      codekoppelingen      welke toegangscode van een stichting aan zijn sleutel hing
      balieKlachten        zijn klacht bij de ledenbalie, met zijn accountnummer
@@ -17,7 +17,7 @@
    zaak blijft (wat er is verkocht, voor hoeveel, wat er is besloten), de PERSOON gaat eruit en
    zijn eigen woorden ook. Niets wordt geannuleerd of terugbetaald: wie vergeten wil worden heeft
    niets opgezegd. Wat nog LOOPT kan de zaak daarna niet meer aan hem leveren; zij krijgt daar een
-   bericht over, zonder te horen wie het was, in plaats van het zelf te ontdekken.
+   bericht over, zonder te horen wie het was.
 
    EEN KOPPELING IS GEEN ADMINISTRATIE en gaat helemaal weg: een toegangscode die aan niemand
    meer hangt, bewijst niets.

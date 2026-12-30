@@ -174,7 +174,7 @@ test('zakelijk: het abonnement van het bedrijf telt en niet de pas van de medewe
   const regels = require('../server/kern/aankoop/regels')({ accounts: { listStaff: () => [] }, schoon: x => String(x || ''),
     beleid: { werktBij: (k, org) => (namen.includes(org) ? { id: 1, role: 'staff', supplier_code: org } : null), beleidVan: () => ({ inkoopVanaf: 0 }) },
     findSupplier: c => ({ code: c, name: c }), nu: () => new Date(T0).toISOString(), fout: (status, error) => ({ status, error }), besteed: () => 0,
-    opRekening: () => ({ weigering: () => null }), abonnementVan: c => abonnement[c] });
+    opRekening: () => ({ rekeningWeigering: () => null }), abonnementVan: c => abonnement[c] });
   const kenmerk = org => { const r = regels.voorstel('user-1', { org, reden: 'Teamlunch', centen: 12100, leverancier: 'Z' }); assert.ok(r.kenmerk, JSON.stringify(r)); return r.kenmerk; };
   const pct = (w, org, customerTier) => { const c = w.rek.beoordeelVerkoop('bestelling', w.bestel({ customerTier, zakelijk: org ? kenmerk(org) : undefined }));
     return [c.koper, c.pct, c.grondslagCenten]; };

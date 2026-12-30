@@ -15,6 +15,7 @@
       geweigerd; wie wisselgeld bedoelt, geeft fooi of krijgt geld terug uit de
       lade. Een bon die op -3,40 uitkomt, klopt nooit meer met de kas. */
 const { dicht } = require('../../../kern/eten/zakelijk');
+const { opDeKamer } = require('../../../kern/horeca/kamerbetaling');
 module.exports = (kern) => {
   const { app, save, schoon, supplierAuth, logActivity, sseToSupplier, horeca } = kern;
   const { nu, id, heleCenten, uitEuro, openstaand } = horeca;
@@ -98,16 +99,8 @@ module.exports = (kern) => {
       valuta: schoon(req.body.valuta, 3) || 'EUR', koers: req.body.koers ? Number(req.body.koers) : null,
       bonId: bonUit ? bonUit.bon : null, bonRef: bonUit ? bonUit.ref : null, kamer: wijze === 'kamer' ? (r.kamer || schoon(req.body.kamer, 20)) : null };
     if (wijze === 'kamer' && !betaling.kamer) return res.status(400).json({ error: 'Op welke kamer moet dit geboekt worden?' });
-    /* Op de kamer boeken kan alleen als daar een open gastrekening staat. Zo
-       verdwijnt een rekening nooit in een kamer die leegstaat -- dat merkt
-       niemand tot de dagafsluiting. De folio-laag wordt na deze module gemount,
-       dus de verwijzing loopt via de kern (late binding). */
     if (wijze === 'kamer') {
-      if (!kern.horecaFolioBoek) return res.status(409).json({ error: 'De hotellaag staat niet aan; op de kamer boeken kan hier niet.' });
-      const opFolio = kern.horecaFolioBoek(req.supplier.code, betaling.kamer, {
-        soort: r.kanaal === 'roomservice' ? 'roomservice' : 'restaurant',
-        omschrijving: (r.tafel || r.kanaal) + ' · rekening ' + r.id, centen: bedrag,
-        door: req.actor.name, bron: r.id });
+      const opFolio = opDeKamer(kern.horecaFolioBoek, r, { zaak: req.supplier.code, kamer: betaling.kamer, centen: bedrag, door: req.actor.name });
       if (opFolio.error) return res.status(opFolio.status || 400).json({ error: opFolio.error });
       betaling.folioRegel = opFolio.regel.id;
     }

@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4060 bestanden en 27943 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4060 bestanden en 27944 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -13,7 +13,7 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | | Aantal |
 |---|---|
 | toetsbestanden | 4060 |
-| losse beweringen (`test(...)`) | 27943 |
+| losse beweringen (`test(...)`) | 27944 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 927 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3700 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3488 bestanden, 26796 beweringen.
+3488 bestanden, 26797 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3391,7 +3391,7 @@ toets omvalt.
 | `werkindienst-rolvenster.test.js` | 1 | gezakt op `>=->>#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `werkindienst.test.js` | 5 | gezakt op `liegpoort /api/` | HET INDIENSTPROCES: de stap die het systeem ziet, wordt gemeten. Vijf beweringen, en de eerste is de reden dat deze module bestaat naast zijn spiegel (het uitdienstproces): 1. |
 | `werkinlog-context.test.js` | 3 | geen module gevonden | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `werkkeuzes.test.js` | 3 | gezakt op `voorwaarde-omkeren#0` | RTG Werk OS: de KEUZELIJST achter de formulieren (server/bedrijf/keuzes.js), tegen een echte server. Vier beweringen: 1. |
+| `werkkeuzes.test.js` | 4 | gezakt op `voorwaarde-omkeren#0` | RTG Werk OS: de KEUZELIJST achter de formulieren (server/bedrijf/keuzes.js), tegen een echte server. Vijf beweringen: 1. |
 | `werkmail.test.js` | 6 | gezakt op `liegpoort /api/` | Werkmail: het zakelijke adresboek per zaak boven op RTMAIL. Standaard- adressen voor eigenaar en management, rahul@<bedrijf>.rtg dat zelf terugschrijft, werkgeversbeheer (aanmaken en afpakken), de buitenpost (extern... |
 | `werkmodule-context.test.js` | 3 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `werkobject-entry.test.js` | 3 | geen module gevonden | **geen kop** -- deze toets zegt nergens wat hij bewijst |

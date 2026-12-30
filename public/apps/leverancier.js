@@ -4927,12 +4927,55 @@
     const opP = $('#swOpPlaats'); if (opP) opP.addEventListener('click', async () => { const titel = $('#swOpTitel').value.trim(); if (!titel) return; try { await API.call('/supplier/samenwerking/oproep', { titel, omschrijving: $('#swOpOms').value, soort: $('#swOpSoort').value, budget: Number($('#swOpBudget').value)||0 }); toast(T('sw.oproepok','Oproep geplaatst; creators zien het.')); laadSamenwerking(); } catch(e){ toast(e.message); } });
   }
 
+  // ---- facturen aan bedrijven: een kamer of bestelling op rekening van een ander bedrijf (kern/aankoop) ----
+  /* De factuur zelf staat gewoon tussen de andere. Hier staat wat er nog bij hoort: het
+     bedrijf zegt dat hij niet klopt, een creditnota, en het geld dat binnenkwam of terugging. */
+  let factBedrijf = null;
+  async function laadFactBedrijf(){
+    if (!actor().manager) return;
+    try { factBedrijf = (await API.call('/supplier/aankoop/verkocht', {})).verkocht; } catch(e){ factBedrijf = []; }
+    const el = $('#factBedrijf'); if (el){ el.innerHTML = factBedrijfHtml(); factBedrijfWire(el); }
+  }
+  function factBedrijfHtml(){
+    if (!factBedrijf || !factBedrijf.length) return '';
+    return '<div class="card"><div class="tt-h">'+T('fact.bedrijf','Op rekening van bedrijven')+'</div>'+factBedrijf.map((r, i) => {
+      const f = r.factuur, s = f.stand || {}, b = f.bezwaar, knop = (doe, tekst) => ' <button class="obtn" data-fbdoe="'+doe+'" data-fbnr="'+i+'">'+tekst+'</button>';
+      return '<div class="mitem"><div class="r1"><span class="nm">'+esc(f.nummer)+' · '+esc(r.bedrijf)+'</span><span class="pr">'+eur(r.centen/100)+'</span></div>'+
+        '<div class="ds">'+esc(r.titel)+' · '+esc(r.wanneer)+factStand(f, 'uit')+f.creditnotas.map(n => ' · '+T('fact.bedrijf.cn','creditnota')+' '+esc(n.nummer)+' '+eur(n.centen/100)).join('')+'</div>'+
+        (b ? '<div class="ds">'+(b.status === 'open' ? '<b>'+T('fact.bedrijf.vraag','Volgens het bedrijf klopt deze factuur niet:')+'</b> '+esc(b.reden||'') : T('fact.bedrijf.antw','Uw antwoord:')+' '+esc(b.antwoord||''))+'</div>' : '')+
+        '<div class="h-mt35">'+(r.restCenten > 0 ? knop('credit', T('fact.bedrijf.credit','Crediteer')) : '')+
+          (b && b.status === 'open' ? knop('antwoord', T('fact.bedrijf.klopt','De factuur klopt')) : '')+
+          (s.wat === 'open' ? knop('ontvangst', T('fact.bedrijf.binnen','Geld ontvangen')) : '')+
+          (s.wat === 'terug' ? knop('terugbetaling', T('fact.bedrijf.terug','Terugbetaald')) : '')+'</div></div>';
+    }).join('')+'</div>';
+  }
+  function factBedrijfWire(el){
+    const vraag = zin => (window.prompt(zin) || '').trim();
+    el.querySelectorAll('[data-fbdoe]').forEach(k => k.addEventListener('click', async () => {
+      const r = factBedrijf[Number(k.dataset.fbnr)], doe = k.dataset.fbdoe, zelf = { soort: r.soort, id: r.id };
+      let pad = 'afboeken', body = { ...zelf, wat: doe };
+      if (doe === 'antwoord'){
+        const antwoord = vraag(T('fact.bedrijf.waarom','Waarom klopt de factuur wel? Het bedrijf leest dit.')); if (!antwoord) return;
+        pad = 'antwoord'; body = { ...zelf, antwoord };
+      }
+      if (doe === 'credit'){
+        const euro = vraag(T('fact.bedrijf.hoeveel','Hoeveel euro crediteert u? Er kan nog')+' '+eur(r.restCenten/100)+'.'), centen = Math.round(Number(euro.replace(',', '.'))*100);
+        if (!(centen > 0)) return;
+        const reden = vraag(T('fact.bedrijf.reden','Waarom? Dit staat op de creditnota.')); if (!reden) return;
+        pad = 'credit'; body = { ...zelf, centen, rest: r.restCenten, reden };
+      }
+      k.disabled = true;
+      try { await API.call('/supplier/aankoop/'+pad, body); toast(T('fact.bedrijf.ok','Vastgelegd. Het bedrijf heeft bericht.')); await laadFacturen(); }
+      catch(e){ k.disabled = false; toast(e.message); }
+    }));
+  }
+
   // ---- facturen: automatisch bij elke verkoop, plus de AI-factuurtool ----
   let fact = null, factAiAntwoord = '';   // het laatste AI-antwoord blijft staan over herbouw heen
   async function laadFacturen(){
     if (!API.live) return;
     try { fact = await API.call('/supplier/facturen/mijn', {}); } catch(e){ fact = { verkocht:[], gekocht:[], stats:{} }; }
-    renderFacturen();
+    renderFacturen(); laadFactBedrijf();
   }
   /* De stand komt van de server (server/kern/facturatie/stand.js): lid, zaak en pdf zeggen
      hetzelfde. Is er direct afgerekend (pin, vooraf, via de notaris), dan staat die betaalwijze
@@ -5012,8 +5055,10 @@
         '<div id="factAiOut" class="h-mt50"></div>'+
         '<div class="s-1stuony"><input id="factAiIn" placeholder="'+T('fact.ai.ph','Vraag of opdracht...')+'" class="s-15cxk9r"><button class="obtn primary" id="factAiGo">'+T('fact.ai.go','Vraag')+'</button></div></div>';
     }
+    html += '<div id="factBedrijf">'+factBedrijfHtml()+'</div>';
     html += '<div class="card"><div class="tt-h">'+T('fact.uit','Verstuurde facturen')+' ('+(st.verkocht||0)+')</div>'+
       ((fact.verkocht||[]).length ? factLijst(fact.verkocht, 'uit', st.verkocht) : '<div class="ds h-mt50">'+T('fact.geenuit','Nog geen facturen. Bij elke kassaverkoop komt hier automatisch een factuur.')+'</div>')+'</div>';
+    if (canEdit) html += '<div class="card"><div class="tt-h">'+T('fact.zakelijk','Kopen op rekening van uw zaak')+'</div><p class="sub h-mt30">'+T('fact.zakelijk.sub','Akkoord geven, zien wat uw medewerkers bestelden en welke factuur erbij hoort.')+'</p><a class="obtn" href="/apps/zakelijk.html">'+T('fact.zakelijk.open','Open Zakelijk')+'</a></div>';
     if ((fact.gekocht||[]).length) html += '<div class="card"><div class="tt-h">'+T('fact.in','Ontvangen facturen')+' ('+st.gekocht+')</div>'+
       factLijst(fact.gekocht, 'in', st.gekocht)+'</div>';
     el.innerHTML = html;
@@ -5021,7 +5066,7 @@
     // door de sync-SSE van de nieuwe factuur) het niet wegveegt
     const outHerstel = $('#factAiOut'); if (outHerstel && factAiAntwoord) outHerstel.innerHTML = factAiAntwoord;
     el.querySelectorAll('[data-factpdf]').forEach(b => b.addEventListener('click', () => dlBestand('/supplier/facturen/pdf', { id: b.dataset.factpdf }, (b.dataset.nr||'factuur')+'.pdf')));
-    factBetaalWire(el); factMeerWire(el);
+    factBetaalWire(el); factMeerWire(el); factBedrijfWire(el);
     const weer = stondOp && el.querySelector(stondOp); if (weer) weer.focus({ preventScroll: true });
     const aiGo = $('#factAiGo'); if (aiGo){
       const doe = async () => { const opdracht = $('#factAiIn').value.trim(); if (!opdracht) return; factAiAntwoord = '<div class="ds">…</div>'; const out = $('#factAiOut'); out.innerHTML = factAiAntwoord;
@@ -8611,6 +8656,7 @@
     const rij = (v, knoppen, sub) => '<div class="s-18ylv35" data-vb="'+v.id+'">'+
       '<span><b class="cn">'+esc(v.codenaam)+'</b> · '+esc(v.roomName)+' · '+(sub||v.aankomst+' tot '+v.vertrek+' · '+v.personen+'p · '+eur(v.totaal))+
       (v.notitie?' ·  '+esc(v.notitie):'')+
+      (v.zakelijk?' · '+T('rc.zakelijk','zakelijk: de logies gaan op factuur naar')+' '+esc(v.zakelijk.bedrijf)+(v.zakelijk.factuur?' ('+esc(v.zakelijk.factuur)+')':''):'')+
       (v.zorg?'<span class="s-12agxa1">'+esc(zorgTekst(v.zorg))+'</span>':'')+'</span>'+
       (knoppen?'<span class="s-1wrzvzr">'+knoppen+'</span>':'')+
     '</div>';
@@ -10520,6 +10566,7 @@
     if (o.bron !== 'horecarekening') return '';
     const id = esc(o.rekeningId), a = o.acties || {}, uit = [];
     const knop = (doe, tekst, soort) => '<button class="obtn'+(soort?' '+soort:'')+'" data-eten-lus="'+doe+'" data-eten-rekening="'+id+'">'+esc(tekst)+'</button>';
+    if (o.zakelijk) uit.push('<p class="eten-perfect"><b>'+esc(T('eten.zakelijk','Op factuur naar'))+' '+esc(o.zakelijk.bedrijf)+'</b> · '+esc(o.zakelijk.factuur || T('eten.zakelijk.nog','de factuur gaat vanzelf bij het afronden; niets afrekenen'))+'</p>');
     if (o.gestopt){
       const g = o.gestopt;
       uit.push('<p class="eten-perfect"><b>'+esc(T('eten.gestopt','Niet doorgegaan'))+'</b> · '+esc(g.reden || '')+(g.terugCenten?' · '+etenBedrag(g.terugCenten)+' '+esc(T('eten.terug','terugbetaald')):'')+'</p>');
@@ -10535,7 +10582,8 @@
     const h = o.herstel || {}, k = h.klacht;
     if (k && !k.opgelostAt){
       uit.push('<div class="eten-alert"><b>'+esc(T('eten.klacht','Klacht'))+'</b> · '+esc(k.tekst || '')+'</div>');
-      (o.producten || []).filter(p => !p.gecorrigeerd).forEach(p =>
+      if (o.zakelijk && o.zakelijk.factuur) uit.push('<p class="eten-perfect">'+esc(T('eten.zakelijk.credit','Geld terug gaat hier met een creditnota, bij Facturen.'))+'</p>');
+      else (o.producten || []).filter(p => !p.gecorrigeerd).forEach(p =>
         uit.push('<button class="obtn" data-eten-lus="correctie" data-eten-rekening="'+id+'" data-eten-regel="'+esc(p.id)+'">'+esc(p.naam)+' '+esc(T('eten.eraf','van de rekening'))+'</button>'));
     }
     (h.correcties || []).filter(c => c.openCenten > 0).forEach(c =>
@@ -10581,7 +10629,7 @@
       },
       klacht(b, o){
         const tekst = (window.prompt(T('eten.watzeg','Wat wilt u de gast antwoorden?')) || '').trim(); if (!tekst) return;
-        const terug = o.herstel.correcties.length > 0;
+        const terug = o.herstel.correcties.length > 0 || !!(o.zakelijk && o.zakelijk.creditnota);
         return doe(b, '/supplier/eten/klacht', { rekeningId:o.rekeningId, antwoord:tekst, uitkomst: terug ? 'teruggave'
           : window.confirm(T('eten.opnieuw','Heeft u het gerecht opnieuw gemaakt? Kies Annuleren als u alleen uitleg geeft.')) ? 'vervangen' : 'uitleg' },
         T('eten.klachtok','De gast heeft uw antwoord.'));

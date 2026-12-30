@@ -27,8 +27,9 @@ module.exports = (ctx) => {
       const banen = employmentVanPersoon(sleutel, true).filter(x => x.entiteit === e.id && x.telt);
       const open = banen.filter(x => x.stand !== 'beëindigd');
       if (p.actief && banen.length && !open.length) {
-        nogToegang.push({ code: p.code, staffId: p.id, naam: p.naam, zaak: p.zaak,
-          einde: banen.map(x => x.tot).sort().pop(), zelf: sleutel === zelf });
+        const laatste = banen.slice().sort((a, b) => String(a.tot).localeCompare(String(b.tot))).pop();
+        nogToegang.push({ employment: laatste.id, code: p.code, staffId: p.id, naam: p.naam, zaak: p.zaak,
+          einde: laatste.tot, zelf: sleutel === zelf });
       }
       if (p.actief || gezien.has(sleutel) || plekken.some(q => q.actief && q.memberId === p.memberId)) continue;
       gezien.add(sleutel);
@@ -43,5 +44,31 @@ module.exports = (ctx) => {
     return e && employmentVanPersoon(persoon, true).some(x => x.entiteit === e.id && x.telt && !x.tot)
       ? { eigenaar: e.eigenaar } : null;
   }
-  return { concernGelijkloop, concernDienstLoopt };
+  /* DE EINDDATUM IS VOORBIJ EN DE DEUR STAAT NOG OPEN. Eindigt een dienstverband pas later,
+     dan zei op die dag niemand iets. De uurronde (opzet/verloopronde.js) kijkt daarom na, en
+     de eigenaar leest het een keer per dienstverband, zonder naam: die staat op het scherm.
+     Er gaat niets vanzelf dicht. */
+  function concernToegangRonde(teamVan, meld) {
+    let n = 0;
+    for (const e of ctx.entiteitAlle()) {
+      const zaken = new Map();
+      for (const p of concernGelijkloop(e, teamVan, e.eigenaar).nogToegang) {
+        const baan = ctx.employmentVind(p.employment);
+        if (!baan || p.zelf || (baan.toegangGemeld === p.einde && !zaken.has(baan))) continue;
+        baan.toegangGemeld = p.einde; // een nieuwe einddatum is een nieuw bericht
+        zaken.set(baan, (zaken.get(baan) || []).concat(p.zaak));
+      }
+      if (!zaken.size) continue;
+      ctx.save(); // eerst vastleggen: een dubbele ronde meldt het geen tweede keer
+      for (const [, waar] of zaken) { n++; meld(e.eigenaar, { icon: '\u{1F4BC}', title: 'Uit dienst, maar nog toegang', body: 'Een dienstverband is afgelopen, maar die persoon kan nog inloggen bij ' +
+        [...new Set(waar)].join(' en ') + '. Er sluit niets vanzelf. Kijk in RTG Concern bij Uit dienst.' }); }
+    }
+    return n;
+  }
+  return { concernGelijkloop, concernDienstLoopt, concernToegangRonde };
+};
+// de plekken van een zaak, ook die van wie er weg is
+module.exports.teamVan = ({ accounts, findSupplier }) => (code) => {
+  const zaak = findSupplier(code), naam = (zaak && zaak.name) || code;
+  return accounts.staffVanZaakOoit(code).map(st => ({ id: st.id, naam: st.name, zaak: naam, memberId: st.member_id, actief: !!st.active }));
 };

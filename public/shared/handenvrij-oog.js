@@ -23,6 +23,7 @@
   if (root.__handenvrijOog) return; root.__handenvrijOog = true;
   var kamer = root.__handenvrijKamer;
   if (!kamer || !kamer.vak) return;
+  if (!kamer.lid) return;                     // op een zaakscherm vraagt de zaak, niet het lid
   var memTok = null;
   try { memTok = localStorage.getItem('rtg_member_token'); } catch (e) {}
   if (!memTok) return;                        // alleen voor leden

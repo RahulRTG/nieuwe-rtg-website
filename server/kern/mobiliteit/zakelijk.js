@@ -69,7 +69,16 @@ module.exports = (ctx) => {
   /* Het besluit. `akkoord: true` laat de rit los richting de dispatch; `false`
      annuleert hem, want een geweigerde zakelijke rit die blijft staan is een
      rit die iemand alsnog gaat rijden. */
-  function zakelijkBesluit(org, actor, body = {}) {
+  /* NIEMAND KEURT ZIJN EIGEN RIT GOED, net als bij een aankoop (../aankoop/index.js). Is er
+     geen andere manager, dan mag het wel en staat dat bij het besluit. Afwijzen mag altijd. */
+  function eigenRit(o, code, mens = {}) {
+    const p = o.reiziger ? werktBij(o.reiziger, code) : null;
+    if (!((p && mens.staffId != null && Number(p.id) === Number(mens.staffId)) || (mens.lidKey && mens.lidKey === o.reiziger))) return null;
+    const ploeg = ctx.accounts.listStaff(code) || [];
+    return ploeg.some(s => s.role === 'manager' && s.id !== (p && p.id)) ? 'ander' : 'alleen';
+  }
+
+  function zakelijkBesluit(org, actor, body = {}, mens) {
     const code = schoon(org, 20).toUpperCase();
     const o = opdrachtMet(schoon(body.ref, 30));
     if (!o) return { status: 404, error: 'Opdracht niet gevonden.' };
@@ -77,11 +86,12 @@ module.exports = (ctx) => {
     if (!o.goedkeuring || o.goedkeuring.status !== 'wacht' || o.status === 'geannuleerd')
       return { status: 409, error: 'Deze rit wacht niet (meer) op een besluit.' };
 
-    const akkoord = !!body.akkoord;
+    const akkoord = !!body.akkoord, eigen = akkoord ? eigenRit(o, code, mens) : null;
+    if (eigen === 'ander') return { status: 403, error: 'U kunt uw eigen rit niet goedkeuren. Vraag een andere manager.' };
     o.goedkeuring = Object.assign({}, o.goedkeuring, {
       status: akkoord ? 'akkoord' : 'geweigerd',
       door: schoon(actor, 60) || 'leidinggevende', at: nu(),
-      toelichting: schoon(body.toelichting, 200) || null });
+      toelichting: schoon(body.toelichting, 200) || (eigen ? 'Er is geen andere manager om akkoord te geven.' : null) });
     save();
 
     if (!akkoord) {

@@ -21,6 +21,13 @@
   var memTok = null, supTok = null;
   try { memTok = localStorage.getItem('rtg_member_token'); } catch (e) {}
   try { supTok = localStorage.getItem('rtg_sup_token'); } catch (e) {}
+  /* Op een zaakscherm is de zaak de vrager, ook als hetzelfde toestel een lid ingelogd houdt
+     (dezelfde regel als shared/rahul-tab/session.js). */
+  var wereld = document.body && document.body.getAttribute('data-rahul-wereld');
+  if (wereld === 'zaak' || wereld === 'werkvloer') {
+    memTok = null;
+    if (wereld === 'werkvloer' || !supTok) try { supTok = localStorage.getItem('rtg_pda_token') || supTok; } catch (e) {}
+  }
   if (!memTok && !supTok) return;
   var pad = memTok ? '/api/fluister' : '/api/supplier/ai';
   var tok = memTok || supTok;

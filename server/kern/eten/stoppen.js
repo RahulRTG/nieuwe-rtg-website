@@ -68,12 +68,12 @@ module.exports = ({ horeca, save, werkStaat, voorraad, bezorglaag, korting, zaak
 
   function magStoppen(rek, door) {
     if (!OPEN_KANALEN.includes(rek.kanaal)) return nee('Dit is geen bestelling van RTG Eten.', 'kanaal');
-    if (!['open', 'betaald'].includes(rek.status)) return nee('Deze bestelling is al afgesloten.', 'afgesloten');
+    if (!['open', 'betaald', 'wacht-akkoord'].includes(rek.status)) return nee('Deze bestelling is al afgesloten.', 'afgesloten');
     if (rek.stopt) return null; // een begonnen stop mag altijd worden afgemaakt
     const f = (rek.fulfillment && rek.fulfillment.status) || null;
     if (door !== 'niet-thuis' && ['overgedragen', 'onderweg', 'geleverd', 'opgehaald', 'niet-thuis', 'retour'].includes(f))
       return nee('Deze bestelling is al uit handen gegeven. Gaat er iets mis, meld of behandel het dan als klacht.', 'al-weg');
-    if (door === 'gast' && keukenBegon(rek))
+    if (['gast', 'bedrijf'].includes(door) && keukenBegon(rek))
       return nee('De keuken is al begonnen. Annuleren kan niet meer; bel de zaak als er iets niet klopt.', 'keuken-begonnen');
     if (door === 'gast' && rijen(rek.betalingen).some(overHand))
       return nee('Je hebt bij de zaak zelf betaald. Vraag de zaak om te annuleren; zij geeft het geld terug.', 'bij-zaak-betaald');

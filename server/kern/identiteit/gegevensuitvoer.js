@@ -46,7 +46,7 @@ const ONTBREEKT = [
 ];
 
 module.exports = function maakGegevensuitvoer({ db, stateFor, myApplications, handelingsspoor, commGast, ordersVanKlant,
-  lidBoard, lidBoardLog, lidBoardLogKeten, gezinVan, zaakpost, codenaamVan, zaaknaamVan, prijsmeldingen, mallBestellingenVan }) {
+  lidBoard, lidBoardLog, lidBoardLogKeten, gezinVan, zaakpost, codenaamVan, zaaknaamVan, prijsmeldingen, mallBestellingenVan, zakelijkeAankopenVan }) {
   const eigenAantekeningen = require('./eigenuitvoer')({ opslag: () => db.data });
 
   /* Van welke zaken wil dit lid post, sinds wanneer, en welke zette hij weer uit
@@ -79,6 +79,8 @@ module.exports = function maakGegevensuitvoer({ db, stateFor, myApplications, ha
       live: db.data.live[key] || null,
       orders: ordersVanKlant(key),
       mallBestellingen: mallBestellingenVan ? mallBestellingenVan(key) : [],
+      // wat u op rekening van een bedrijf kocht (kern/aankoop); de factuur zelf is van dat bedrijf
+      zakelijkeAankopen: zakelijkeAankopenVan ? zakelijkeAankopenVan(key) : [],
       guestChats: chats,
       likedPosts: likes,
       notifications: db.data.notifications[key] || [],

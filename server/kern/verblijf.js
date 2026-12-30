@@ -39,7 +39,11 @@ module.exports = ({ db, save, crypto, schoon, findSupplier, notify, notifySuppli
      context, een keer opgebouwd bij het opstarten. */
   const ctx = { db, save, crypto, schoon, findSupplier, notify, notifySupplier, sseToSupplier, sseToCustomer,
     id, nu, vandaag, isDatum, lijst, bak, nachtenTussen, ACTIEF, overlapt };
+  /* Een kamer op rekening van een bedrijf (./verblijf/zakelijk.js). */
+  const zakelijk = require('./verblijf/zakelijk')(ctx);
+  ctx.zakelijk = zakelijk;
   const { boek, mijnVerblijven, annuleer } = require('./verblijf/gast')(ctx);
+  ctx.annuleer = annuleer;
   /* Verschuift de reis, dan zoekt RTG zelf een andere kamer (./verblijf/vervang). */
   const { verblijfHerstel, verblijfVrij, naBesluit, naIncheck } = require('./verblijf/vervang')(ctx, { boek, annuleer });
   Object.assign(ctx, { naBesluit, naIncheck });
@@ -53,10 +57,10 @@ module.exports = ({ db, save, crypto, schoon, findSupplier, notify, notifySuppli
   function verblijfVergeet(key) {
     return (key ? lijst().filter(x => x.customerKey === key) : []).map(v => {
       const stond = !!(v.zorg || v.notitie);
-      v.customerKey = null; v.codenaam = '(verwijderd)'; v.notitie = ''; delete v.zorg;
+      v.customerKey = null; v.codenaam = '(verwijderd)'; v.notitie = ''; delete v.zorg; zakelijk.vergeet(v);
       return { supplierCode: v.supplierCode, ref: v.ref, aankomst: v.aankomst, vertrek: v.vertrek, status: v.status, stond };
     });
   }
 
-  return { verblijfVergeet, verblijfHerstel, verblijfVrij, verblijfBoek: (sess, codenaam, body) => boek(sess, codenaam, body), mijnVerblijven, verblijfAnnuleer: annuleer, verblijfBeslis: beslis, verblijfCheckin: checkIn, verblijfCheckout: checkOut, verblijfNoShow: metNoShow, verblijfVerloop: verloopVerblijven, receptie, kamerplanning, gastDeur };
+  return { verblijfVergeet, verblijfHerstel, verblijfVrij, verblijfBoek: (sess, codenaam, body) => boek(sess, codenaam, body), mijnVerblijven, verblijfAnnuleer: annuleer, verblijfBeslis: beslis, verblijfCheckin: checkIn, verblijfCheckout: (s, vid) => zakelijk.uitchecken(s, vid, checkOut), verblijfZakelijk: zakelijk.koppel, verblijfNoShow: metNoShow, verblijfVerloop: verloopVerblijven, receptie, kamerplanning, gastDeur };
 };

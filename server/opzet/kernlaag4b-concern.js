@@ -56,4 +56,7 @@ module.exports = function bindConcern(kern, hulp) {
   kern.dienstverbandBronVoorAanname = concern.dienstverbandBronVoorAanname;
   // De zaak vraagt een ding: loopt het dienstverband nog door? (werving/personeel.js)
   kern.concernDienstLoopt = concern.concernDienstLoopt;
+  // De uurronde: dienstverband voorbij, toegang nog open (./verloopronde.js)
+  const teamVan = require('../kern/concern/gelijkloop').teamVan({ accounts, findSupplier });
+  kern.concernToegangRonde = () => concern.concernToegangRonde(teamVan, kern.notify);
 };

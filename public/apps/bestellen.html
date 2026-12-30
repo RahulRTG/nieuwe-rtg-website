@@ -10,6 +10,7 @@
 <link href="/shared/rtg-ui.css" rel="stylesheet">
 <link href="/shared/ios.css" rel="stylesheet">
 <script src="/shared/id.js"></script>
+<script src="/shared/zakelijk-keuze.js"></script>
 <!-- De client-kant van de gegevenspoort. Zonder deze module blijft het bij de
      melding "dat vraag ik even" en wordt er vervolgens niets gevraagd; met hem
      stelt Rahul de vraag en gaat de oorspronkelijke bestelling daarna gewoon
@@ -315,7 +316,7 @@
     <header class="checkoutkop"><div><span class="ey">Serverbevestigde checkout</span><h2 id="checkoutTitel">Klopt alles?</h2></div><button class="sluit" id="bCheckoutSluit" aria-label="Checkout sluiten">×</button></header>
     <div class="checkoutgrid">
       <div class="checkoutdeel"><span class="serverzegel"><i></i> Prijzen en beschikbaarheid opnieuw gecontroleerd</span><h2 class="mt10" id="checkoutZaak">Jouw bestelling</h2><div class="checkoutregels" id="checkoutRegels"></div><div class="checkoutbestemming"><div class="checkoutinfo"><b id="checkoutKanaal">Bezorging</b><span id="checkoutBestemming"></span></div><div class="checkoutinfo"><b>Gewenst moment</b><span id="checkoutTijd"></span></div></div></div>
-      <div class="checkoutdeel"><h2>Overzicht</h2><div class="mt8"><div class="kostenrij"><span>Gerechten</span><span id="checkoutSubtotaal">€ 0,00</span></div><div class="kostenrij"><span>Bezorging</span><span id="checkoutBezorging">€ 0,00</span></div><div class="kostenrij"><span>Korting</span><span id="checkoutKorting">€ 0,00</span></div><div class="kostenrij"><span>Fooi</span><span id="checkoutFooi">€ 0,00</span></div><div class="kostenrij totaal"><strong>Totaal</strong><strong id="checkoutTotaal">€ 0,00</strong></div></div><div class="checkoutvelden"><label class="vol">Bezorg- of afhaalinstructie<input id="checkoutOpmerking" maxlength="160" placeholder="Bijvoorbeeld: bel niet aan"></label><label>Fooi, in euro<input id="checkoutFooiIn" type="number" min="0" max="500" step="0.5" placeholder="0"></label><label>Kortingscode<input id="checkoutCode" maxlength="30" placeholder="Optioneel"></label><button class="herbereken vol" id="bHerbereken">Opnieuw veilig berekenen</button></div><div id="checkoutWaarschuwingen" class="checkoutfout" hidden></div><div class="geldschild" id="geldschild"><span class="geldicoon" id="geldIcoon">✓</span><div><b id="geldTitel">Geldschild controleert mee</b><p id="geldUitleg">Alleen advies; jij beslist altijd zelf.</p><div class="geldcijfers" id="geldCijfers"></div></div></div><div class="betaalkeuze"><span>Kies hoe je betaalt</span><div class="betaalopties" id="betaalOpties"></div></div><div class="betaalbewijs" id="betaalBewijs" hidden aria-live="polite"><b id="betaalBewijsTitel">Veilig klaargezet</b><p id="betaalBewijsTekst">RTG wacht op een definitieve terugmelding.</p><code id="betaalBewijsCode"></code></div><div class="checkoutfout" id="checkoutFout" hidden></div><button class="prim checkoutactie" id="bBevestig">Veilig bevestigen</button><p class="vertrouwregel">Versleuteld · één betaalwaarheid · nooit vrijgeven op ‘processing’</p></div>
+      <div class="checkoutdeel"><h2>Overzicht</h2><div class="mt8"><div class="kostenrij"><span>Gerechten</span><span id="checkoutSubtotaal">€ 0,00</span></div><div class="kostenrij"><span>Bezorging</span><span id="checkoutBezorging">€ 0,00</span></div><div class="kostenrij"><span>Korting</span><span id="checkoutKorting">€ 0,00</span></div><div class="kostenrij"><span>Fooi</span><span id="checkoutFooi">€ 0,00</span></div><div class="kostenrij totaal"><strong>Totaal</strong><strong id="checkoutTotaal">€ 0,00</strong></div></div><div class="checkoutvelden"><label class="vol">Bezorg- of afhaalinstructie<input id="checkoutOpmerking" maxlength="160" placeholder="Bijvoorbeeld: bel niet aan"></label><label>Fooi, in euro<input id="checkoutFooiIn" type="number" min="0" max="500" step="0.5" placeholder="0"></label><label>Kortingscode<input id="checkoutCode" maxlength="30" placeholder="Optioneel"></label><button class="herbereken vol" id="bHerbereken">Opnieuw veilig berekenen</button></div><div id="checkoutWaarschuwingen" class="checkoutfout" hidden></div><div class="geldschild" id="geldschild"><span class="geldicoon" id="geldIcoon">✓</span><div><b id="geldTitel">Geldschild controleert mee</b><p id="geldUitleg">Alleen advies; jij beslist altijd zelf.</p><div class="geldcijfers" id="geldCijfers"></div></div></div><div class="betaalkeuze"><span>Kies hoe je betaalt</span><div class="betaalopties" id="betaalOpties"></div><div class="checkoutvelden" id="checkoutZakelijk"></div></div><div class="betaalbewijs" id="betaalBewijs" hidden aria-live="polite"><b id="betaalBewijsTitel">Veilig klaargezet</b><p id="betaalBewijsTekst">RTG wacht op een definitieve terugmelding.</p><code id="betaalBewijsCode"></code></div><div class="checkoutfout" id="checkoutFout" hidden></div><button class="prim checkoutactie" id="bBevestig">Veilig bevestigen</button><p class="vertrouwregel">Versleuteld · één betaalwaarheid · nooit vrijgeven op ‘processing’</p></div>
     </div>
   </section>
 </div>
@@ -900,11 +901,17 @@
     return lijst.filter(function (x) { return x.id === BETAALKEUZE; })[0] || lijst[0] || { id: 'ontvangst', provider: null };
   }
 
+  /* Op rekening van een bedrijf: geen fooi, en het geldschild gaat over eigen geld. */
+  var ZAK = window.RTGZakelijkeKeuze({ waar: $('#checkoutZakelijk'), api: api, veranderd: function () {}, knoppen: false, klas: { veld: 'vol', invoer: '', tekst: 'ds vol' } });
   function zetBetaalknop() {
     if (!CHECKOUT) return;
     var k = gekozenBetaalwijze();
-    var voor = k.provider ? 'Bestellen & veilig betalen' : 'Bestelling bevestigen';
-    $('#bBevestig').textContent = CHECKOUT.bevestigbaar ? voor + ' · ' + euro(CHECKOUT.totaalCenten) : 'Nog niet te bevestigen';
+    ZAK.kies(k.org || null);
+    var fooi = k.org ? 0 : CHECKOUT.fooiCenten || 0, totaal = CHECKOUT.totaalCenten - (CHECKOUT.fooiCenten || 0) + fooi;
+    $('#checkoutFooi').textContent = euro(fooi); $('#checkoutTotaal').textContent = euro(totaal);
+    $('#geldschild').style.display = k.org ? 'none' : '';
+    var voor = k.org ? 'Bestellen op rekening van ' + ZAK.naam() : k.provider ? 'Bestellen & veilig betalen' : 'Bestelling bevestigen';
+    $('#bBevestig').textContent = CHECKOUT.bevestigbaar ? voor + ' · ' + euro(totaal) : 'Nog niet te bevestigen';
   }
 
   function tekenGeldschild(g) {
@@ -933,7 +940,10 @@
 
   function tekenCheckout(j) {
     CHECKOUT = j;
-    BETAALKEUZE = j.betaling && j.betaling.standaard || 'ontvangst';
+    var bedrijven = ZAK.lijst().map(function (w) { return { id: 'zakelijk-' + w.org, org: w.org, label: 'Op rekening van ' + w.naam }; });
+    if (j.betaling) j.betaling.keuzes = (j.betaling.keuzes || []).filter(function (k) { return !k.org; }).concat(bedrijven);
+    // een bedrijf blijft alleen staan zolang dit blad open is
+    BETAALKEUZE = ZAK.naam() ? 'zakelijk-' + ZAK.waarde().org : j.betaling && j.betaling.standaard || 'ontvangst';
     $('#checkoutZaak').textContent = j.zaak.naam;
     $('#checkoutRegels').innerHTML = (j.regels || []).map(function (r) {
       return '<div class="checkoutregel"><div><b>' + esc(r.aantal + ' × ' + r.naam) + '</b>' +
@@ -959,7 +969,7 @@
     $('#betaalOpties').innerHTML = keuzes.map(function (k) {
       return '<label class="betaaloptie"><input type="radio" name="betaalwijze" value="' + esc(k.id) + '"' +
         (k.id === BETAALKEUZE ? ' checked' : '') + '><span><b>' + esc(k.label) + '</b></span>' +
-        '<em class="' + (k.demo ? 'demo' : '') + '">' + (k.demo ? 'MAGNAAT TEST · geen echt geld' : k.provider ? 'Providerbevestiging' : 'Aan de zaak') + '</em></label>';
+        '<em class="' + (k.demo ? 'demo' : '') + '">' + (k.demo ? 'MAGNAAT TEST · geen echt geld' : k.provider ? 'Providerbevestiging' : k.org ? 'Factuur naar je bedrijf' : 'Aan de zaak') + '</em></label>';
     }).join('');
     tekenGeldschild(j.geldschild);
     $('#betaalBewijs').hidden = true;
@@ -979,7 +989,8 @@
     if (Object.keys(MAND).length > 1) return meld('Bij bezorgen en afhalen bestel je bij één zaak. Kies de foodcourt-modus voor meer loketten.');
     $('#bBestel').disabled = true;
     $('#bBestel').textContent = 'Veilig controleren…';
-    api('/api/gast/bezorg/checkout', checkoutInvoer()).then(function (j) {
+    var eerst = $('#checkoutLaag').hidden ? ZAK.open(regels[0].zaak) : Promise.resolve();
+    eerst.then(function () { return api('/api/gast/bezorg/checkout', checkoutInvoer()); }).then(function (j) {
       $('#bBestel').disabled = false;
       $('#bBestel').textContent = 'Controleer bestelling';
       if (j._fout) return meld(j._fout);
@@ -1010,6 +1021,7 @@
       pad = m === 'bezorging' ? '/api/gast/bezorg/bestel' : '/api/gast/afhaal/bestel';
       body = checkoutInvoer(); body.idem = CHECKOUT_IDEM;
       body.betalingWijze = gekozenBetaalwijze().provider ? 'online' : 'ontvangst';
+      body.zakelijk = ZAK.waarde();
       delete body.kanaal;
     }
 
@@ -1022,7 +1034,7 @@
       }
       if (!j || !j.mandje && !j.afhaal && !j.rekening) return meld('Er kwam geen bevestiging terug. Probeer het opnieuw.');
       if (m !== 'foodcourt' && gekozenBetaalwijze().provider) return startOnlineBetaling(j, gekozenBetaalwijze());
-      rondBestellingAf(j);
+      rondBestellingAf(j, body.zakelijk && 'Verstuurd op rekening van ' + ZAK.naam() + '. Bij Lopend zie je of er nog akkoord nodig is.');
     }).catch(function (e) {
       /* Ook een afgebroken gegevensgesprek komt hier terug; de stabiele sleutel
          blijft staan, zodat opnieuw proberen nooit dubbel bestelt. */
@@ -1128,6 +1140,7 @@
   /* Wat er naast de gewone gang van zaken met deze bestelling gebeurde. */
   function lusTekst(order) {
     var uit = [], g = order && order.gestopt;
+    if (order && order.zakelijk) uit.push('Op rekening van ' + order.zakelijk.bedrijf + (order.zakelijk.factuur ? ', factuur ' + order.zakelijk.factuur : '') + '. Je hoeft zelf niets te betalen.');
     if (g) uit.push((g.door === 'gast' ? 'Je hebt deze bestelling geannuleerd.' : g.reden + '.') +
       (g.terugCenten ? ' ' + euro(g.terugCenten) + ' is terugbetaald.' : g.geldNogBezig || order.betaling.status === 'terugbetaling-loopt' ? ' Je geld is nog onderweg terug.' : ''));
     else if (order && order.wachtOpZaak) uit.push('De zaak heeft nog niet geantwoord. Je kunt de bestelling annuleren; dan krijg je je geld terug.');
@@ -1200,7 +1213,7 @@
         var status = order && order.status || { label:service.stap, uitleg:service.volgende };
         var tijdstappen = order && order.tijdlijn || [];
         var acties = order && order.acties || {};
-        h += '<article class="livekaart"><header class="livekop"><div><h3>' + esc(b.zaakNaam || b.zaakcode) + '</h3><p>' + esc(kanaalnaam) + ' · ' + euro(order ? order.prijs.totaal : b.totalen.teBetalen) + (b.bezorg && b.bezorg.tijd ? ' · ' + esc(b.bezorg.tijd) : '') + '</p></div><span class="statuspil">' + esc(status.label) + '</span></header><div class="livebody"><div class="livestap"><div><h4>' + esc(status.label) + '</h4><p>' + esc(status.uitleg) + '</p>' + (order && order.eta ? '<span class="eta">' + (order.eta.minuten ? 'Verwacht over circa ' + esc(order.eta.minuten) + ' min · ' + esc(order.eta.uitleg) : 'Afgerond') + '</span>' : '') + '</div>' + (b.afhaal && b.afhaal.code ? '<span class="code">' + esc(b.afhaal.code) + '</span>' : '') + '</div>' + (ges.besteld ? '<progress class="voortgang" value="' + gesDeel + '" max="100">' + ges.uitgegeven + ' van ' + ges.besteld + '</progress>' : '') + (tijdstappen.length ? '<div class="staplabels zeven">' + tijdstappen.map(function (t) { return '<span>' + esc(t.label) + '</span>'; }).join('') + '</div>' : '<div class="staplabels"><span>Ontvangen</span><span>Keuken</span><span>Klaar</span><span>' + laatste + '</span></div>') + '<div class="ordertags">' + regels.slice(0, 6).map(function (r) { return '<span>' + esc(r.aantal + ' × ' + r.naam) + '</span>'; }).join('') + '</div>' + (tijdlijn.length ? '<div class="tijdlijn">' + tijdlijn.map(function (t) { return '<div class="tijdlijnrij"><span>' + esc(t.om || 'onbekend') + '</span><i></i><span><b>' + esc(t.wat) + '</b><br>' + esc(t.wie) + '</span></div>'; }).join('') + '</div>' : '') + '<div class="betaalstand"><span>Betaling</span><strong>' + (order && order.gestopt ? ({ terugbetaald:'Terugbetaald', 'terugbetaling-loopt':'Teruggave loopt' }[order.betaling.status] || 'Vervallen') : b.openstaand > 0 ? euro(b.openstaand) + ' openstaand' : 'Voldaan') + '</strong></div>' + (order ? lusTekst(order) + '<div class="liveacties" data-order="' + esc(order.id) + '">' + (acties.annuleren ? '<button data-live="annuleer">Annuleren</button>' : '') + (acties.opnieuw ? '<button data-live="opnieuw">Opnieuw bestellen</button>' : '') + (acties.probleem ? '<button data-live="probleem">Meld een probleem</button>' : '') + (acties.beoordelen ? '<button data-live="beoordeel">Beoordelen</button>' : '') + (acties.factuur ? '<button data-live="bon">Bon downloaden</button>' : '') + '</div>' : '') + '</div></article>';
+        h += '<article class="livekaart"><header class="livekop"><div><h3>' + esc(b.zaakNaam || b.zaakcode) + '</h3><p>' + esc(kanaalnaam) + ' · ' + euro(order ? order.prijs.totaal : b.totalen.teBetalen) + (b.bezorg && b.bezorg.tijd ? ' · ' + esc(b.bezorg.tijd) : '') + '</p></div><span class="statuspil">' + esc(status.label) + '</span></header><div class="livebody"><div class="livestap"><div><h4>' + esc(status.label) + '</h4><p>' + esc(status.uitleg) + '</p>' + (order && order.eta ? '<span class="eta">' + (order.eta.minuten ? 'Verwacht over circa ' + esc(order.eta.minuten) + ' min · ' + esc(order.eta.uitleg) : 'Afgerond') + '</span>' : '') + '</div>' + (b.afhaal && b.afhaal.code ? '<span class="code">' + esc(b.afhaal.code) + '</span>' : '') + '</div>' + (ges.besteld ? '<progress class="voortgang" value="' + gesDeel + '" max="100">' + ges.uitgegeven + ' van ' + ges.besteld + '</progress>' : '') + (tijdstappen.length ? '<div class="staplabels zeven">' + tijdstappen.map(function (t) { return '<span>' + esc(t.label) + '</span>'; }).join('') + '</div>' : '<div class="staplabels"><span>Ontvangen</span><span>Keuken</span><span>Klaar</span><span>' + laatste + '</span></div>') + '<div class="ordertags">' + regels.slice(0, 6).map(function (r) { return '<span>' + esc(r.aantal + ' × ' + r.naam) + '</span>'; }).join('') + '</div>' + (tijdlijn.length ? '<div class="tijdlijn">' + tijdlijn.map(function (t) { return '<div class="tijdlijnrij"><span>' + esc(t.om || 'onbekend') + '</span><i></i><span><b>' + esc(t.wat) + '</b><br>' + esc(t.wie) + '</span></div>'; }).join('') + '</div>' : '') + '<div class="betaalstand"><span>Betaling</span><strong>' + (order && order.gestopt ? ({ terugbetaald:'Terugbetaald', 'terugbetaling-loopt':'Teruggave loopt' }[order.betaling.status] || 'Vervallen') : order && order.zakelijk ? 'Op factuur' : b.openstaand > 0 ? euro(b.openstaand) + ' openstaand' : 'Voldaan') + '</strong></div>' + (order ? lusTekst(order) + '<div class="liveacties" data-order="' + esc(order.id) + '">' + (acties.annuleren ? '<button data-live="annuleer">Annuleren</button>' : '') + (acties.opnieuw ? '<button data-live="opnieuw">Opnieuw bestellen</button>' : '') + (acties.probleem ? '<button data-live="probleem">Meld een probleem</button>' : '') + (acties.beoordelen ? '<button data-live="beoordeel">Beoordelen</button>' : '') + (acties.factuur ? '<button data-live="bon">Bon downloaden</button>' : '') + '</div>' : '') + '</div></article>';
       });
       $('#lopendLijst').className = h ? 'lopende-grid' : '';
       $('#lopendLijst').innerHTML = h || '<p class="ds">Er loopt nu niets.</p>';

@@ -18,6 +18,7 @@ module.exports = (kern, aanvraagPrivacy) => {
     lidBoard, lidBoardLog, lidBoardLogKeten, gezinVan: (accountId) => kern.rtf.eigenGezin(accountId),
     zaakpost: require('../../kern/marketing/aanmelding')({ db, save }), codenaamVan: liveCodename,
     zaaknaamVan: (code) => { const z = findSupplier(code); return z ? z.name : null; },
+    zakelijkeAankopenVan: (key) => kern.aankoop.mijn(key, 5000).aankopen,
     mallBestellingenVan: (key) => kern.mall.winkelOrders.vanKoper(key),
     prijsmeldingen: require('../../kern/commercie/prijsmelding').maakPrijsmeldingen({ db, save }) });
   /* De gegevenskaart wordt later op de kern gezet (opzet/aanbouw4.js); daarom

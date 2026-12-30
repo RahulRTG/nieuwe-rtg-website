@@ -28,6 +28,7 @@ module.exports = (ctx, { noShow }) => {
     if (!waarom || waarom.length < 3) return { status: 400, error: 'Schrijf kort waarom; de gast leest dit.' };
     Object.assign(v, { status: 'geannuleerd', doorHuis: true, reden: waarom });
     save();
+    ctx.zakelijk.gestopt(v, 'verkoper');
     aanGast(v, supplier.name + ' heeft uw verblijf geannuleerd (' + wanneer(v) + '): ' + waarom + ' Er is niets betaald. Zoek een andere kamer bij Verblijven.');
     sseToSupplier(supplier.code, 'sync', { scope: 'receptie' });
     return { ok: true, verblijf: beeld(v) };
@@ -35,6 +36,7 @@ module.exports = (ctx, { noShow }) => {
 
   function metNoShow(supplier, vid) {
     const uit = noShow(supplier, vid);
+    if (uit.ok) ctx.zakelijk.gestopt(lijst().find(x => x.id === vid), 'noshow');
     if (uit.ok) aanGast(lijst().find(x => x.id === vid), supplier.name + ' heeft u niet gezien op ' + uit.verblijf.aankomst + ' en het verblijf afgesloten. Klopt dat niet, neem dan contact op met het hotel.');
     return uit;
   }
@@ -46,6 +48,7 @@ module.exports = (ctx, { noShow }) => {
       const s = findSupplier(v.supplierCode);
       if (v.aankomst >= vandaag(s) && Date.parse(v.at) > huisklok() - REACTIE_DAGEN * DAG) continue;
       Object.assign(v, { status: 'geweigerd', verlopen: true, reden: 'Het hotel reageerde niet op tijd.' }); n++;
+      ctx.zakelijk.gestopt(v, 'verkoper');
       aanGast(v, v.supplierName + ' reageerde niet op uw aanvraag (' + wanneer(v) + '). Die is vervallen; er is niets betaald.');
       notifySupplier(v.supplierCode, { icon: 'hotel', title: 'Verblijfsaanvraag vervallen', body: 'U reageerde niet op tijd op ' + v.codenaam + ': ' + wanneer(v) });
       if (v.customerKey) ctx.naBesluit(v);

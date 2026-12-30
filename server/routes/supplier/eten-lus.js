@@ -12,7 +12,7 @@ module.exports = (kern, { horeca, beeld }) => {
 
   function eigenOrder(req, res) {
     const r = eigenVeld(horeca.Hlees(req.supplier.code).rekeningen, (req.body || {}).rekeningId);
-    if (!r || !beeld.OPEN_KANALEN.includes(r.kanaal)) { res.status(404).json({ error: 'Deze RTG Eten-order is niet gevonden.' }); return null; }
+    if (!r || r.nietVerstuurd || !beeld.OPEN_KANALEN.includes(r.kanaal)) { res.status(404).json({ error: 'Deze RTG Eten-order is niet gevonden.' }); return null; }
     return r;
   }
   const { openTerug } = require('../../kern/eten/orderbeeld-basis');
@@ -91,8 +91,11 @@ module.exports = (kern, { horeca, beeld }) => {
     const uitkomst = String(b.uitkomst || ''), tekst = schoon(b.antwoord, 200);
     if (!Object.prototype.hasOwnProperty.call(UITKOMST, uitkomst)) return res.status(400).json({ error: 'Kies hoe het is opgelost: ' + Object.values(UITKOMST).join(', ') + '.' });
     if (!tekst) return res.status(400).json({ error: 'Schrijf de gast een antwoord.' });
+    const opFactuur = rek.zakelijk && rek.zakelijk.factuur;
+    if (uitkomst === 'teruggave' && opFactuur && !(rek.zakelijk.creditnotas || []).some(n => String(n.at) >= String(i.at)))
+      return res.status(409).json({ error: 'Deze bestelling staat op factuur ' + opFactuur.nummer + '. Maak bij Facturen eerst een creditnota; sluit dan de klacht.', code: 'geen-creditnota' });
     const sinds = (rek.correcties || []).filter(c => String(c.at) >= String(i.at));
-    if (uitkomst === 'teruggave') {
+    if (uitkomst === 'teruggave' && !opFactuur) {
       if (!sinds.length) return res.status(409).json({ error: 'Haal eerst het gerecht van de rekening waar het over gaat.', code: 'geen-correctie' });
       if (sinds.some(c => c.teruggave && openTerug(rek, c) > 0)) return res.status(409).json({ error: 'Het geld is nog niet terug. Een manager zet het eerst terug; sluit dan de klacht.', code: 'geld-niet-terug' });
     }

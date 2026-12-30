@@ -76,6 +76,25 @@ test('de route bereikt dezelfde werkpoort en behoudt gegevenscontrole en menseli
   assert.equal(f.ctx.opdrachtenOpen().length, 1);
 });
 
+test('een manager keurt zijn eigen rit niet goed zolang er een andere manager is', async () => {
+  const f = await fixture(), ploeg = [{ id: 31, role: 'manager' }, { id: 32, role: 'manager' }];
+  Object.assign(f.posities[0], { id: 31, role: 'manager' });
+  f.ctx.accounts.listStaff = () => ploeg;
+  const vraag = () => f.ctx.mobVraag(f.sessie, aanvraag()).opdracht.ref;
+  const ref = vraag(), zelf = { staffId: 31 };
+  const nee = f.ctx.zakelijkBesluit('ZAAK', 'Zelf', { ref, akkoord: true }, zelf);
+  assert.equal(nee.status, 403); assert.match(nee.error, /eigen rit/);
+  assert.equal(f.ctx.opdrachtenOpen().length, 0, 'de rit is niet vrijgegeven');
+  assert.equal(f.ctx.zakelijkBesluit('ZAAK', 'Collega', { ref, akkoord: true }, { staffId: 32 }).ok, true);
+
+  ploeg.pop();   // nu is hij de enige: het mag, en dat staat erbij
+  const tweede = f.ctx.mobVraag(f.sessie, Object.assign(aanvraag(), { naar: { lat: 52.31, lng: 4.77, naam: 'Andere plek' } }));
+  const ref2 = tweede.opdracht && tweede.opdracht.ref;
+  assert.ok(ref2, JSON.stringify(tweede));
+  assert.equal(f.ctx.zakelijkBesluit('ZAAK', 'Zelf', { ref: ref2, akkoord: true }, zelf).ok, true);
+  assert.match(f.ctx.opdrachtMet(ref2).goedkeuring.toelichting, /geen andere manager/);
+});
+
 test('privé en een losse werkgeversclaim maken een gratis medewerker niet betaald', async () => {
   const f = await fixture();
   for (const body of [aanvraag({ betaler: 'reiziger' }), aanvraag({ betaler: undefined }),

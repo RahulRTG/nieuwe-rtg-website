@@ -34,6 +34,15 @@ test('beide richtingen: het verschil is zichtbaar, elke stap is een eigen knop, 
     await f.herstart({ RTG_KLOK: '+2d' });
     v.token = (await f.api('/api/auth/login', { login: v.login, password: WACHTWOORD })).body.token;
     v.supplier = (await f.api('/api/supplier/login', { username: 'rahul', password: 'Imran' })).body.token;
+    // de uurronde draait ook bij het starten: de eigenaar hoort het een keer, zonder naam, en er sluit niets
+    const bericht = async () => (await bel(v.token)).filter(t => /Uit dienst, maar nog toegang/.test(t));
+    for (let i = 0; i < 50 && !(await bericht()).length; i++) await new Promise(r => setTimeout(r, 100));
+    assert.equal((await bericht()).length, 1); assert.doesNotMatch((await bericht())[0], /Anna/);
+    await f.herstart({ RTG_KLOK: '+3d' });
+    v.token = (await f.api('/api/auth/login', { login: v.login, password: WACHTWOORD })).body.token;
+    v.supplier = (await f.api('/api/supplier/login', { username: 'rahul', password: 'Imran' })).body.token;
+    await new Promise(r => setTimeout(r, 1500));
+    assert.equal((await bericht()).length, 1, 'een tweede ronde meldt het niet nog eens');
     const open = (await stand()).nogToegang;
     assert.deepEqual(open.map(x => [x.naam, x.code, x.zelf]), [['Anna Kras', ZAAK, false]], 'uit dienst, en de deur staat nog open');
     const dicht = () => f.api('/api/concern/toegang/intrek', { entiteit: v.entiteit, code: ZAAK, staffId: open[0].staffId }, v.token);

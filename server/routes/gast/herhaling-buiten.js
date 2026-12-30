@@ -37,6 +37,10 @@ module.exports = ({ kern, horeca, orderlaag, naad, betaalBuiten, save }) => {
       res.status(409).json({ error: 'Deze bestelling is geannuleerd. Begin een nieuwe bestelling; er is niets geplaatst.', code: 'geannuleerd' });
       return true;
     }
+    if (!!b.zakelijk !== !!rek.zakelijk) {
+      res.status(409).json({ error: 'Deze bestelling staat er al, maar op een andere rekening. Bekijk haar bij Lopend; er is niets nieuws geplaatst.', code: 'rekening-ander' });
+      return true;
+    }
     /* Online gaat het scherm hierna door naar de betaling, en die pakt de lopende op. Kiest de gast intussen voor
        betalen bij de zaak, dan hoort hij eerst dat er nog een betaling openstaat. */
     const loopt = online ? null : betaalBuiten.bewaakRekening(rek);

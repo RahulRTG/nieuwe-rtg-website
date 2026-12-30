@@ -31,9 +31,10 @@ module.exports = (kern) => {
     if (r.ok) logActivity(req.supplier.code, req.actor, 'checkte ' + r.verblijf.codenaam + ' in op ' + r.verblijf.roomName);
     stuur(res, r);
   });
-  app.post('/api/supplier/verblijf/checkout', supplierAuth, (req, res) => {
-    const r = verblijfCheckout(req.supplier, String(req.body.id || ''));
-    if (r.ok) logActivity(req.supplier.code, req.actor, 'checkte ' + r.verblijf.codenaam + ' uit van ' + r.verblijf.roomName);
+  app.post('/api/supplier/verblijf/checkout', supplierAuth, async (req, res) => {
+    // zakelijk: eerst de factuur aan het bedrijf (kern/verblijf/zakelijk.js), dan pas uitgecheckt
+    const r = await verblijfCheckout(req.supplier, String(req.body.id || ''));
+    if (r.ok) logActivity(req.supplier.code, req.actor, 'checkte ' + r.verblijf.codenaam + ' uit van ' + r.verblijf.roomName + (r.factuur ? ', factuur ' + r.factuur.nummer + ' aan het bedrijf' : ''));
     stuur(res, r);
   });
   app.post('/api/supplier/verblijf/noshow', supplierAuth, (req, res) => {

@@ -5,8 +5,10 @@
         '<div id="factAiOut" class="h-mt50"></div>'+
         '<div class="s-1stuony"><input id="factAiIn" placeholder="'+T('fact.ai.ph','Vraag of opdracht...')+'" class="s-15cxk9r"><button class="obtn primary" id="factAiGo">'+T('fact.ai.go','Vraag')+'</button></div></div>';
     }
+    html += '<div id="factBedrijf">'+factBedrijfHtml()+'</div>';
     html += '<div class="card"><div class="tt-h">'+T('fact.uit','Verstuurde facturen')+' ('+(st.verkocht||0)+')</div>'+
       ((fact.verkocht||[]).length ? factLijst(fact.verkocht, 'uit', st.verkocht) : '<div class="ds h-mt50">'+T('fact.geenuit','Nog geen facturen. Bij elke kassaverkoop komt hier automatisch een factuur.')+'</div>')+'</div>';
+    if (canEdit) html += '<div class="card"><div class="tt-h">'+T('fact.zakelijk','Kopen op rekening van uw zaak')+'</div><p class="sub h-mt30">'+T('fact.zakelijk.sub','Akkoord geven, zien wat uw medewerkers bestelden en welke factuur erbij hoort.')+'</p><a class="obtn" href="/apps/zakelijk.html">'+T('fact.zakelijk.open','Open Zakelijk')+'</a></div>';
     if ((fact.gekocht||[]).length) html += '<div class="card"><div class="tt-h">'+T('fact.in','Ontvangen facturen')+' ('+st.gekocht+')</div>'+
       factLijst(fact.gekocht, 'in', st.gekocht)+'</div>';
     el.innerHTML = html;
@@ -14,7 +16,7 @@
     // door de sync-SSE van de nieuwe factuur) het niet wegveegt
     const outHerstel = $('#factAiOut'); if (outHerstel && factAiAntwoord) outHerstel.innerHTML = factAiAntwoord;
     el.querySelectorAll('[data-factpdf]').forEach(b => b.addEventListener('click', () => dlBestand('/supplier/facturen/pdf', { id: b.dataset.factpdf }, (b.dataset.nr||'factuur')+'.pdf')));
-    factBetaalWire(el); factMeerWire(el);
+    factBetaalWire(el); factMeerWire(el); factBedrijfWire(el);
     const weer = stondOp && el.querySelector(stondOp); if (weer) weer.focus({ preventScroll: true });
     const aiGo = $('#factAiGo'); if (aiGo){
       const doe = async () => { const opdracht = $('#factAiIn').value.trim(); if (!opdracht) return; factAiAntwoord = '<div class="ds">…</div>'; const out = $('#factAiOut'); out.innerHTML = factAiAntwoord;

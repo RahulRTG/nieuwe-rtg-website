@@ -24,6 +24,8 @@
    ./geografie.js. Een volgende stad krijgt haar eigen middelpunt mee; daar
    ligt (nog) geen wegennet onder, en dat staat in de uitslag. */
 
+const { demoAan } = require('../demostand');
+
 const CEL_LAT = 0.012, CEL_LNG = 0.016;   // een zone is ruwweg 1,3 x 1,4 km
 
 // [id, naam, kolom, rij]
@@ -41,6 +43,10 @@ const BUURTEN = [
   ['werkgebied', 'Werkgebied', 'rand', ['bedrijven', 'groen']]
 ];
 const WIJKEN = [['kern', 'Kern'], ['kust', 'Kust'], ['rand', 'Rand']];
+/* In een echte stad heten de vakken naar hun ligging, tot iemand de echte
+   wijknamen invult. Een "Marina" zonder jachthaven is een verzonnen buurt. */
+const LIGGING = { __proto__: null, oudwest: 'Noordwest', centrum: 'Noord', marina: 'Noordoost', bedrijven: 'Zuidwest', groen: 'Zuid', boulevard: 'Zuidoost',
+  oudestad: 'Buurt noord', haven: 'Buurt oost', werkgebied: 'Buurt zuid', kern: 'Wijk noord', kust: 'Wijk oost', rand: 'Wijk zuid' };
 
 module.exports = ({ REF, gebieden, save, hoeken, middenVan, omhullende }) => {
   const vakVan = (kol, rij, midden) => {
@@ -59,7 +65,9 @@ module.exports = ({ REF, gebieden, save, hoeken, middenVan, omhullende }) => {
     const vv = String(voorvoegsel || '');
     const rij = gebieden();
     const nieuw = [];
+    const echt = !demoAan();
     const zet = (id, niveau, hoe, ouder, soort, punten) => {
+      if (echt && LIGGING[id]) hoe = LIGGING[id];
       const g = { id: 'G-' + vv + id, niveau, naam: hoe, ouder: ouder ? 'G-' + vv + ouder : null,
         geometrie: { soort, punten }, centrum: middenVan(punten) };
       rij.push(g);
@@ -73,6 +81,7 @@ module.exports = ({ REF, gebieden, save, hoeken, middenVan, omhullende }) => {
          noord-zuid. Ze zijn er niet om mooi te ogen -- een melding, een
          lantaarn en een werkorder hangen straks aan een SEGMENT, en dat is het
          niveau waarop een monteur denkt ("de Marinalaan", niet "zone Marina"). */
+      if (echt) return z;   // straten verzinnen we niet: die voegt de stad zelf toe
       const mLat = (vak.lat0 + vak.lat1) / 2, mLng = (vak.lng0 + vak.lng1) / 2;
       zet(id + '-laan', 'straatsegment', hoe + 'laan', id, 'lijn',
         [{ lat: mLat, lng: vak.lng0 }, { lat: mLat, lng: vak.lng1 }]);
@@ -95,7 +104,8 @@ module.exports = ({ REF, gebieden, save, hoeken, middenVan, omhullende }) => {
   }
 
   function zorgGeografie() {
-    if (gebieden().length) return;
+    // RTG Stad bestaat niet: een echte stad begint leeg en komt binnen via stadErbij
+    if (gebieden().length || !demoAan()) return;
     bouwStad({ voorvoegsel: '', naam: 'RTG Stad', midden: REF });
   }
 

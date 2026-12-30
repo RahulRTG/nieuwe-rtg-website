@@ -64,6 +64,7 @@ module.exports = (ctx) => {
   // de vloot van RTG (autoverhuur, tweewielers) in het RDW-register zetten, zodat
   // een kenteken-check op een huurauto "bekend" met een APK-datum teruggeeft
   function registreerVloot() {
+    if (!demoAan()) return 0;   // een echte APK-datum komt van de verhuurder, niet van ons
     seed();
     let n = 0;
     const bestaat = new Set((db.data.rijkVoertuigen || []).map(v => v.kenteken));

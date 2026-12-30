@@ -1,45 +1,45 @@
-/* De Beroepen-Bibliotheek van de RTFoundation: twee werelden van elk precies
-   EEN MILJOEN leer-apps, altijd gratis.
-     - techniek: 100 technische en agrarische beroepen
-     - zaken:    100 beroepen uit het bedrijfsleven
-   Per wereld: 100 beroepen x 50 app-soorten x 20 edities x 10 niveaus =
-   1.000.000. Zelfde RAM-discipline als de Reis-Bibliotheek: geen naamindex,
-   zoeken werkt op de bouwstenen (beroep en soort) en elke app rolt
-   deterministisch uit zijn nummer. Alleen installaties worden bewaard. */
+/* De Beroepen-Bibliotheek van de RTFoundation: per beroep een echte les uit het
+   vak, een vraag met uitleg, iets om zelf te proberen, en de lessen van RTG die
+   je ervoor nodig hebt. Altijd gratis.
 
-const { TECHNIEK_BEROEPEN, TECHNIEK_SOORTEN, ZAKEN_BEROEPEN, ZAKEN_SOORTEN } = require('./data');
+   Hier stonden tot 29 december 2026 twee miljoen leer-apps die niet bestonden:
+   namen, sterren, versies en winkelprijzen uit een formule. "Installeren" gaf
+   niets. Besluit van de eigenaar: alleen wat er echt is.
 
-const EDITIES = ['Start', 'Basis', 'Plus', 'Compleet', 'Praktijk', 'Compact', 'Offline', 'Audio', 'Klas', 'Duo',
-  'Pro', 'Expert', 'Master', 'Atelier', 'Werkplaats', 'Veld', 'Seizoen', 'Editie X', 'Nova', 'Goud'];
-const NIVEAUS = ['Verkenner', 'Starter', 'Leerling', 'Gevorderd', 'Gezel', 'Specialist', 'Vakman', 'Expert', 'Meester', 'Grootmeester'];
+   1. ELK BEROEP HEEFT EEN LES (./lessen-*.js). Alle 200 beroepen uit ./data.js
+      hebben er een. Komt er een naam bij zonder les, dan staat die hier niet.
+   2. GEEN VERZONNEN CIJFERS. Geen sterren, prijzen of niveaus.
+   3. LEERSTOF, GEEN OPLEIDING. Er komt geen diploma uit, en dat staat erbij.
 
+   Wat iemand vroeger installeerde, staat er nog als nummer; dat verwijst nergens
+   naar en wordt overgeslagen. */
+'use strict';
+const { TECHNIEK_BEROEPEN, ZAKEN_BEROEPEN } = require('./data');
+
+/* Een sector kan over meer bestanden lopen; hier komen de rijen bij elkaar. */
+const LESSEN = {};
+for (const lessen of [require('./lessen-bouw'), require('./lessen-afbouw'), require('./lessen-hout-energie'), require('./lessen-installatie'),
+  require('./lessen-techniek'), require('./lessen-metaal'), require('./lessen-voertuigen'), require('./lessen-infra'), require('./lessen-groen'),
+  require('./lessen-dieren'), require('./lessen-land'), require('./lessen-ondernemen'), require('./lessen-leiden'), require('./lessen-media'),
+  require('./lessen-online'), require('./lessen-geld-mensen'), require('./lessen-geldzaken'), require('./lessen-grens'), require('./lessen-handel-advies'),
+  require('./lessen-gasten'), require('./lessen-zaak'), require('./lessen-raad')])
+  for (const [sector, rijen] of Object.entries(lessen)) LESSEN[sector] = (LESSEN[sector] || []).concat(rijen);
 const WERELDEN = { __proto__: null,
-  techniek: { label: 'Technisch & agrarisch', icon: 'gear', beroepen: TECHNIEK_BEROEPEN, soorten: TECHNIEK_SOORTEN },
-  zaken: { label: 'Bedrijfsleven', icon: 'werk', beroepen: ZAKEN_BEROEPEN, soorten: ZAKEN_SOORTEN }
+  techniek: { label: 'Technisch en agrarisch', icon: 'gear', namen: TECHNIEK_BEROEPEN },
+  zaken: { label: 'Bedrijfsleven', icon: 'werk', namen: ZAKEN_BEROEPEN }
 };
-const PER_BS = EDITIES.length * NIVEAUS.length;            // 200 per beroep x soort
-const PER_BEROEP = 50 * PER_BS;                            // 10.000 per beroep
-const PER_WERELD = 100 * PER_BEROEP;                       // 1.000.000 per wereld
+const MAX_BEWAARD = 200;
 
-function appVan(wereld, i) {
-  const w = WERELDEN[wereld];
-  if (!w || !Number.isInteger(i) || i < 0 || i >= PER_WERELD) return null;
-  const b = Math.floor(i / PER_BEROEP);
-  const s = Math.floor((i % PER_BEROEP) / PER_BS);
-  const rest = i % PER_BS;
-  const editie = EDITIES[rest % EDITIES.length];
-  const niveau = NIVEAUS[Math.floor(rest / EDITIES.length)];
-  const waarde = 1499 + ((i * 7919) % 120) * 100;          // 14,99 .. 133,99: wat het in de winkel zou kosten
-  return {
-    id: wereld + '-' + i, nr: i, wereld, wereldLabel: w.label, icon: w.icon,
-    naam: w.soorten[s] + ' ' + w.beroepen[b] + ' · ' + niveau + ' ' + editie,
-    beroep: w.beroepen[b], soort: w.soorten[s], editie, niveau,
-    winkelwaardeCenten: waarde, prijsCenten: 0,
-    sterren: (41 + ((i * 31) % 9)) / 10, versie: (2 + (i % 6)) + '.' + ((i * 13) % 10), grootteMB: 25 + ((i * 97) % 400),
-    uitleg: w.soorten[s] + ' voor het beroep ' + w.beroepen[b] + ', niveau ' + niveau + '. Leer een echt vak op jouw tempo; in de winkel EUR ' +
-      (waarde / 100).toFixed(2).replace('.', ',') + ', via de RTFoundation altijd gratis. Geen aankopen, geen reclame, geen verslavende trucjes.'
-  };
-}
+/* Zonder accenten: wie "cooperatie" typt, bedoelt "coöperatie". */
+const plat = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const slak = (t) => plat(t).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const BEROEPEN = Object.entries(LESSEN).flatMap(([sector, rijen]) => rijen.map(([naam, uitleg, les, vraag, antwoord, probeer, doelen]) => {
+  const wereld = Object.keys(WERELDEN).find(w => WERELDEN[w].namen.includes(naam));
+  if (!wereld || !doelen) throw new Error('beroepenbieb: ' + naam + ' staat niet in de beroepenlijst of is niet compleet');
+  return { id: wereld + '-' + slak(naam), naam, wereld, icon: WERELDEN[wereld].icon, sector, uitleg, les, vraag, antwoord, probeer, doelen };
+}));
+const OP_ID = new Map(BEROEPEN.map(b => [b.id, b]));
+if (OP_ID.size !== BEROEPEN.length) throw new Error('beroepenbieb: een beroep staat er dubbel in');
 
 function maakBeroepenBieb({ db, save }) {
   const eigen = require('../eigencollectie')({ db, domein: 'kern/beroepenbieb', bezit: { beroepenInstallaties: 'kaart' } });
@@ -48,79 +48,56 @@ function maakBeroepenBieb({ db, save }) {
     if (!Array.isArray(b[handle])) b[handle] = [];
     return b[handle];
   };
-  /* Lezen zonder scheppen (zie kijk() in kern/eigencollectie.js): een handle
-     zonder installaties blijft afwezig. Alleen installeer() schept. */
-  const rijLees = (handle) => {
+  /* Lezen zonder scheppen (zie kijk() in kern/eigencollectie.js). Oude nummers
+     van de verzonnen apps vallen weg. */
+  const bewaard = (handle) => {
     const r = eigen.kijk('beroepenInstallaties')[handle];
-    return Array.isArray(r) ? r : [];
+    return (Array.isArray(r) ? r : []).map(id => OP_ID.get(id)).filter(Boolean);
   };
 
   function overzicht() {
-    return {
-      totaal: 2 * PER_WERELD, perWereld: PER_WERELD, perBeroep: PER_BEROEP, gratis: true,
-      werelden: Object.entries(WERELDEN).map(([id, w]) => ({ id, label: w.label, icon: w.icon, aantal: PER_WERELD, beroepen: w.beroepen, soorten: w.soorten })),
-      niveaus: NIVEAUS
-    };
+    return { totaal: BEROEPEN.length, gratis: true, werelden: Object.entries(WERELDEN).map(([id, w]) => {
+      const hier = BEROEPEN.filter(b => b.wereld === id);
+      return { id, label: w.label, icon: w.icon, aantal: hier.length, sectoren: [...new Set(hier.map(b => b.sector))] };
+    }) };
   }
 
-  /* bladeren en zoeken op de bouwstenen: kies een beroep en/of soort, of typ
-     een zoekterm (lasser, businessplan...); treffers rollen procedureel uit */
-  function catalogus(wereld, { beroep, soort, zoek, pagina, per } = {}) {
-    const w = WERELDEN[wereld];
-    if (!w) return { status: 404, error: 'Kies een wereld: techniek of zaken.' };
-    const p = Math.max(1, Math.min(42000, Number(pagina) || 1));
-    const n = Math.max(1, Math.min(48, Number(per) || 24));
-    const q = String(zoek || '').toLowerCase().trim().slice(0, 60);
-    const B_LC = w.beroepen.map(x => x.toLowerCase());
-    const S_LC = w.soorten.map(x => x.toLowerCase());
-    let B = beroep ? [w.beroepen.indexOf(String(beroep))].filter(x => x >= 0) : null;
-    let S = soort ? [w.soorten.indexOf(String(soort))].filter(x => x >= 0) : null;
-    if (q) {
-      const qb = B_LC.map((x, ix) => x.includes(q) ? ix : -1).filter(x => x >= 0);
-      const qs = S_LC.map((x, ix) => x.includes(q) ? ix : -1).filter(x => x >= 0);
-      if (qb.length && !B) B = qb;
-      else if (qs.length && !S) S = qs;
-      else if (!qb.length && !qs.length) return { items: [], totaal: 0, pagina: 1, paginas: 1, hint: 'Zoek op een beroep (bijv. lasser, ondernemer) of een app-soort (bijv. leerpad).' };
-    }
-    const Bx = B || w.beroepen.map((_, ix) => ix);
-    const Sx = S || w.soorten.map((_, ix) => ix);
-    const totaal = Bx.length * Sx.length * PER_BS;
-    const pak = (k) => {
-      const perB = Sx.length * PER_BS;
-      const b = Bx[Math.floor(k / perB)];
-      const s = Sx[Math.floor((k % perB) / PER_BS)];
-      return b * PER_BEROEP + s * PER_BS + (k % PER_BS);
-    };
-    const start = (p - 1) * n;
-    const items = [];
-    for (let k = start; k < Math.min(start + n, totaal); k++) items.push(appVan(wereld, pak(k)));
-    return { items, totaal, pagina: p, paginas: Math.max(1, Math.ceil(totaal / n)) };
+  /* Gezocht wordt in de naam, de sector en wat iemand doet, en niet in de les:
+     anders vindt "water" ook de fruitteler, en leest een toeval als advies. */
+  function catalogus(wereld, { sector, zoek, pagina, per } = {}) {
+    if (!WERELDEN[wereld]) return { status: 404, error: 'Kies een wereld: techniek of zaken.' };
+    const n = Math.max(1, Math.min(48, Math.floor(Number(per)) || 24));
+    const woorden = plat(String(zoek || '')).trim().slice(0, 60).split(/\s+/).filter(Boolean);
+    const raak = BEROEPEN.filter(b => b.wereld === wereld && (!sector || b.sector === sector) &&
+      woorden.every(w => plat(b.naam + ' ' + b.sector + ' ' + b.uitleg).includes(w)));
+    const kop = (b) => woorden.every(w => plat(b.naam).includes(w)) ? 0 : 1;
+    if (woorden.length) raak.sort((a, b) => kop(a) - kop(b));
+    const paginas = Math.max(1, Math.ceil(raak.length / n)), p = Math.max(1, Math.min(paginas, Math.floor(Number(pagina)) || 1));
+    // niets gevonden: zeg waarop je wel kunt zoeken, met beroepen uit deze wereld
+    const hint = raak.length ? undefined : 'Niets gevonden. Zoek op een beroep, zoals ' +
+      BEROEPEN.filter(b => b.wereld === wereld).slice(0, 2).map(b => b.naam.toLowerCase()).join(' of ') + '.';
+    return { items: raak.slice((p - 1) * n, p * n), totaal: raak.length, pagina: p, paginas, hint };
   }
-
-  const splits = (id) => { const m = String(id || '').match(/^(techniek|zaken)-(\d+)$/); return m ? [m[1], Number(m[2])] : [null, -1]; };
 
   function installeer(handle, id) {
-    const [wereld, nr] = splits(id);
-    const app = appVan(wereld, nr);
-    if (!app) return { status: 404, error: 'Deze app bestaat niet in de Beroepen-Bibliotheek.' };
-    const mijn = rij(handle);
-    if (mijn.includes(app.id)) return { status: 200, ok: true, app, alGeinstalleerd: true, aantal: mijn.length };
-    if (mijn.length >= 500) return { status: 400, error: 'Het maximum van 500 beroeps-apps is bereikt; ruim eerst op.' };
-    mijn.push(app.id); save();
-    return { status: 200, ok: true, app, aantal: mijn.length };
+    const beroep = OP_ID.get(String(id || ''));
+    if (!beroep) return { status: 404, error: 'Dit beroep staat niet in de Beroepen-Bibliotheek.' };
+    const mijn = bewaard(handle);
+    if (mijn.includes(beroep)) return { status: 200, ok: true, beroep, alBewaard: true, aantal: mijn.length };
+    if (mijn.length >= MAX_BEWAARD) return { status: 400, error: 'Je hebt ' + MAX_BEWAARD + ' beroepen bewaard; haal er eerst een weg.' };
+    rij(handle).push(beroep.id); save();
+    return { status: 200, ok: true, beroep, aantal: mijn.length + 1 };
   }
 
   function verwijder(handle, id) {
-    const mijn = rijLees(handle);
-    const ix = mijn.indexOf(String(id || ''));
-    if (ix < 0) return { status: 404, error: 'Deze app staat niet bij jouw beroeps-apps.' };
-    mijn.splice(ix, 1); save();
-    return { status: 200, ok: true, aantal: mijn.length };
+    if (!bewaard(handle).some(b => b.id === String(id || ''))) return { status: 404, error: 'Dit beroep staat niet bij jouw bewaarde beroepen.' };
+    const mijn = rij(handle);
+    mijn.splice(mijn.indexOf(String(id)), 1); save();
+    return { status: 200, ok: true, aantal: bewaard(handle).length };
   }
 
-  const mijnApps = (handle) => rijLees(handle).map(id => { const [w, nr] = splits(id); return appVan(w, nr); }).filter(Boolean);
-
-  return { beroepenbieb: { overzicht, catalogus, installeer, verwijder, mijnApps, appVan, PER_WERELD } };
+  return { beroepenbieb: { overzicht, catalogus, installeer, verwijder, mijnApps: bewaard } };
 }
 
-module.exports = { maakBeroepenBieb, PER_WERELD };
+const metLes = (naam) => BEROEPEN.some(b => b.naam === naam);
+module.exports = { maakBeroepenBieb, BEROEPEN, metLes };

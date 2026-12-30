@@ -1,5 +1,5 @@
 /* RTG Werkplaats geeft rechtstreeks uit: een opdracht wordt na het uitwerken
-   als echt onderdeel in de winkel gezet (App Store of Bibliotheek). De overlay
+   als PLAN in de winkel gedeeld (App Store of Bibliotheek); er is dan nog geen app. De overlay
    leeft in db.data.appbiebExtra en verschijnt bij de leden in de App-Bibliotheek;
    intrekken haalt het er weer uit. Alles omkeerbaar.
    Draai los: node --test test/werkplaats-uitgifte.test.js */
@@ -62,16 +62,17 @@ test('1. een uitgewerkte App Store-opdracht wordt live gezet en is bij leden zic
   // en het telt mee in het overzicht als eigen categorie
   const { APPS } = require('../server/kern/appbieb');
   const ov = await api(base, '/api/mall/apps', {}, lid);
-  assert.equal(ov.body.totaal, APPS.length + 1, 'de echte catalogus plus de gepubliceerde app');
+  assert.equal(ov.body.totaal, APPS.length, 'een plan telt niet als app');
   assert.ok(ov.body.categorieen.find(c => c.id === 'werkplaats'), 'de Werkplaats-plank staat in het overzicht');
 });
 
-test('2. een lid kan een Werkplaats-app installeren; intrekken haalt hem overal weg', async () => {
+test('2. een plan gaat niet op een startscherm; intrekken haalt het overal weg', async () => {
   const app = (await api(base, '/api/mall/apps/catalogus', { categorie: 'werkplaats' }, lid)).body.items[0];
+  assert.equal(app.plan, true, 'er is nog geen app, dus heet het een plan');
+  assert.match(app.plankLabel, /nog niet te gebruiken/);
   const inst = await api(base, '/api/mall/apps/installeer', { id: app.id }, lid);
-  assert.equal(inst.status, 200);
-  const mijn = await api(base, '/api/mall/apps/mijn', {}, lid);
-  assert.ok(mijn.body.apps.find(a => a.id === app.id), 'de geïnstalleerde Werkplaats-app staat bij mijn apps');
+  assert.equal(inst.status, 400, 'een plan gaat niet op een startscherm');
+  assert.match(inst.body.error, /bestaat nog niet/);
 
   // de opdracht opnieuw vinden en intrekken
   const overzicht = await api(base, '/api/office/werkplaats', {}, office);
@@ -83,8 +84,6 @@ test('2. een lid kan een Werkplaats-app installeren; intrekken haalt hem overal 
 
   const na = await api(base, '/api/mall/apps/catalogus', { categorie: 'werkplaats' }, lid);
   assert.equal(na.body.totaal, 0, 'uit de winkel gehaald');
-  const mijnNa = await api(base, '/api/mall/apps/mijn', {}, lid);
-  assert.ok(!mijnNa.body.apps.find(a => a.id === app.id), 'de ingetrokken app valt ook bij het lid weg');
 });
 
 test('3. een Bibliotheek-opdracht gaat naar de plank Bibliotheek', async () => {

@@ -71,6 +71,10 @@ module.exports = (ctx) => {
     const kritiekeBeveiliging = beveilig.openKritiek();
     if (kritiekeBeveiliging) alerts.push({ level: 'rood', kind: 'beveiliging',
       text: kritiekeBeveiliging + ' kritieke beveiligingsmelding(en). Bekijk ze op de technische pagina onder Beveiliging.' });
+    // RTG is aan zet: zaak en lid zijn het niet eens, het geld moet nog los, of de zaak zwijgt al drie dagen
+    const prijs = (db.data.prijsmeldingen || []).filter(m => m.status === 'BETWIST' || m.status === 'ERKEND' ||
+      (m.status === 'GEMELD' && minGeleden(m.at) > 3 * 1440)).length;
+    if (prijs) alerts.push({ level: 'amber', kind: 'prijsgarantie', text: prijs + ' melding(en) van de ledenprijsgarantie wachten op een besluit van RTG.' });
     const nieuweSollicitaties = applications.filter(a => a.status === 'nieuw').length;
     if (nieuweSollicitaties) alerts.push({ level: 'info', kind: 'apps', text: nieuweSollicitaties + ' open sollicitatie(s) bij partners.' });
     const volgorde = { rood: 0, amber: 1, info: 2 };

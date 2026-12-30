@@ -2,6 +2,7 @@
    verhuur nemen, het overzicht van lopende en afgeronde verhuur en de
    foto's per verhuur. Krijgt de gedeelde context een keer bij het
    opstarten vanuit routes/supplier/verhuur.js. */
+const { DATUM } = require('../../../kern/vormen');
 module.exports = (vctx) => {
   const { app, crypto, db, express, facturatie, logActivity, managerOnly, media, notify, save, schoon, sseToCustomer, sseToOffice, sseToSupplier, supplierAuth,
     isVerhuur, huurVan, fotosVan } = vctx;
@@ -41,6 +42,7 @@ app.post('/api/supplier/auto', supplierAuth, (req, res) => {
     meerKm: Math.min(5, Math.max(0, Number(req.body.meerKm) || 0)),
     borg: getal(req.body.borg, 0, 5000, 0),
     minLeeftijd: getal(req.body.minLeeftijd, 18, 30, 21),
+    apkTot: DATUM.test(req.body.apkTot || '') ? req.body.apkTot : null, // opgave van de verhuurder
     icoon: schoon(req.body.icoon, 4) || '\uD83D\uDE97'
   };
   if (req.body.id) {

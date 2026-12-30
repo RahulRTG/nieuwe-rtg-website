@@ -104,7 +104,7 @@ function maakPayrollOS({ db, save, crypto, accounts, nu, inzagelog, notify, logA
      hem tegen het Handboek Loonheffingen heeft gelegd. */
   function laadMeegeleverd() {
     const uit = [];
-    for (const naam of ['nl-2026']) {
+    for (const naam of ['nl-2026', 'nl-2027']) {
       try {
         const pakket = require('./jaargangen/' + naam + '.json');
         uit.push(regels.neemOp(pakket, { soort: 'meegeleverd', naam: naam + '.json' }));

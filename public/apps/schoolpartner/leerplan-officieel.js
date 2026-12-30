@@ -14,6 +14,26 @@ window.SPart = window.SPart || {};
     return n.stand !== 'afgekeurd' ? '' : n.redenen.map(function (r) { return '<div class="stil">Afgekeurd door een vakspecialist, ' + esc(naam) + ': ' + esc(r) + '</div>'; }).join('');
   }
 
+  /* Wat overgaan naar de nieuwste reeks vraagt van het werk dat er al ligt. */
+  var SOORT = { les: 'Les', opdracht: 'Opdracht', toets: 'Toets' };
+  function overstap(o, esc) {
+    if (!o) return '';
+    function rij(x) {
+      return '<div class="h-my35">' + SOORT[x.soort] + ' "' + esc(x.titel) + '"' + (x.klas ? ' <span class="stil">' + esc(x.klas) + '</span>' : '') +
+        (x.eisen.length ? '<div class="stil">Hoort straks bij ' + x.eisen.map(esc).join(', ') + '</div>' : '') +
+        (x.zonder.length ? '<div class="stil">Geen plek in de nieuwe kerndoelen: ' + x.zonder.map(esc).join(', ') + '</div>' : '') + '</div>';
+    }
+    function deel(kop, uitleg, rijen, doe) {
+      return '<details class="h-mt50"><summary>' + kop + ' (' + rijen.length + ')</summary><p class="stil">' + uitleg + '</p>' + (rijen.map(doe).join('') || '<p class="stil">Niets.</p>') + '</details>';
+    }
+    return '<div class="kop h-mt50">Als u overgaat naar de nieuwe kerndoelen</div>' +
+      deel('Kan mee, na nalezen', 'De nieuwe eisen zijn anders geformuleerd. Kijk per stuk of het nog past.', o.mee, rij) +
+      deel('Geen plek in de nieuwe kerndoelen', 'Dat betekent niet dat het weg moet. Het hoort alleen bij geen nieuwe eis.', o.los, rij) +
+      deel('Hier ontbreekt nog iets', 'Eisen van de nieuwe kerndoelen waar u nog werk voor nodig hebt.', o.open, function (e) {
+        return '<div class="h-my35">' + esc(e.code) + ' · ' + esc(e.kort) + '<div class="stil">' + STAND[e.stand] + '</div></div>';
+      }) + '<p class="stil">Er verandert niets aan uw lessen. Dit rust op de koppeling die RTG voorstelt.</p>';
+  }
+
   window.SPart.officieelBeeld = function (d, esc) {
     var u = d.uitgave;
     return '<p class="stil">' + esc(u.naam) + ', ' + esc(u.uitgever) + ', gepubliceerd ' + esc(u.gepubliceerd) + '. ' + esc(d.juridisch.waarom) + '</p>' +
@@ -27,6 +47,7 @@ window.SPart = window.SPart || {};
       }).join('') +
       (d.vervallen.length ? '<div class="kop h-mt50">Mag niet meer gebruikt worden (' + d.vervallen.length + ')</div>' + d.vervallen.map(function (v) {
         return '<div class="stil">' + esc(v.onderdeel) + ' in "' + esc(v.titel) + '", over ' + esc(v.doel) + '. ' + esc(v.waarom) + '</div>'; }).join('') : '') +
+      overstap(d.overstap, esc) +
       '<p class="stil h-mt50">Dit zegt nog niets over: ' + d.nietVastgesteld.map(esc).join('; ') + '.</p>';
   };
 

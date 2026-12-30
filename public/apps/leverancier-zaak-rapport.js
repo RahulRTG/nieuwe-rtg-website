@@ -40,7 +40,7 @@
       '</style></head><body>' +
       '<div class="balk"><span>' + T('z3.rapport','Weekrapport') + ' &middot; ' + naam3 + '</span><button id="pbtn" type="button">Print / PDF</button></div>' +
       '<div class="wrap"><div class="cover"><div class="ey">RTG Partner &middot; ' + T('z3.rapport','Weekrapport') + '</div><h1>' + naam3 + '</h1>' +
-      '<div class="sub">' + vandaag3 + ' &middot; ' + T('bz.nulcom','RTG rekent 0% commissie: deze omzet is volledig van u.') + '</div>' +
+      '<div class="sub">' + vandaag3 + ' &middot; ' + T('bz.nulcom','RTG rekent 0% commissie; bij RTG Pay gaat alleen het tarief van de betaaldienst eraf.') + '</div>' +
       '<div class="kpis">' + kpi3.map(x => '<div class="kpi"><b>' + x[1] + '</b><span>' + x[0] + '</span></div>').join('') + '</div></div>' +
       '<section><h2>' + T('bz.weekh','Omzet per dag') + '</h2><div class="staaf">' +
       b3.week.map(d => '<div><span>' + (d.omzet ? eur(d.omzet) : '&middot;') + '</span><i style="height:' + Math.max(2, Math.round(d.omzet / maxW * 70)) + '%"></i><span>' + esc(d.label) + '</span></div>').join('') + '</div></section>' +

@@ -658,7 +658,7 @@ test('leveranciersmelding houdt commitfailure gesloten en behoudt de bestaande b
 function aanvraagMetMelding(t, soort, oudeMelding = false) {
   const p = proef(t), signalen = [];
   const zaak = { code: 'AAA', name: 'De zaak', type: soort === 'rit' ? 'taxi' : 'restaurant',
-    settings: {}, menu: [{ id: 'eten', name: 'Lunch', price: 12, publiekePrijs: 12 }] };
+    settings: soort === 'rit' ? { tarief: { start: 4, perKm: 2.5, minimum: 10 } } : {}, menu: [{ id: 'eten', name: 'Lunch', price: 12, publiekePrijs: 12 }] };
   Object.assign(p.db.data, { suppliers: [zaak], orders: [], rides: [], live: {}, supplierNotifications: {} });
   p.save(); p.db.capsVan = () => ['rides'];
   let scans = 0, breed = 0;

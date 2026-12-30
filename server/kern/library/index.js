@@ -3,7 +3,7 @@ const M = require('./model'), P = require('./policy'), journal = require('./jour
 const { requirements, publication } = require('./publication');
 const { intact } = require('./editions');
 const studio = require('./studio'), feedback = require('./feedback');
-const education = require('./education');
+const education = require('./education'), educationSchool = require('./education-school');
 const klok = require('../../lib/klok');
 const handlers = {
   'work.create': require('./works'), 'revision.add': require('./works'),
@@ -13,6 +13,7 @@ const handlers = {
   'structure.reorder': studio.command,
   'feedback.create': feedback.command, 'feedback.decide': feedback.command, 'feedback.resolve': feedback.command,
   'education.release': education.command, 'education.withdraw': education.command,
+  'education.release-school': educationSchool.command,
   'edition.create': require('./editions'), 'edition.freeze': require('./editions'),
   'edition.withdraw': require('./editions'), 'edition.warn': require('./editions'),
   'publication.consent': publication, 'publication.revoke-consent': publication, 'publication.confirm': publication
@@ -116,5 +117,5 @@ module.exports = function makeLibrary({ db, bewerkCollectie, store, identities, 
   const deliver=journal.outbox({read,transaction});
   const loopSource=require('./loop-source')({read,deliver,identities,time,serviceProof});
   const educationResolve=education.resolver({read,time});
-  return { execute, query, reader, deliver, loopSource, education:{resolve:educationResolve} };
+  return { execute, query, reader, deliver, loopSource, education:{resolve:educationResolve, school:educationSchool.schoolResolver({read,time})} };
 };

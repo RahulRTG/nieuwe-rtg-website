@@ -8,10 +8,14 @@
    van het lid en verdwijnt daar weer bij stopzetting.
    Opslag per verzekeraar in de zorgpolis-collectie onder [code]. */
 
-const PAKKETTEN = { __proto__: null, basis: 129, plus: 159, top: 189 };
+const { demoAan } = require('./demostand');
+// bedacht, alleen in Magnaat Test; een echte verzekeraar vult zijn eigen pakketten in
+const VOORBEELD = { __proto__: null, basis: 129, plus: 159, top: 189 };
 const MAX_LIJST = 300;
 
-function maakZorgpolis({ db, save, crypto, schoon, keyVanCodenaam, walletVoeg, walletWegBron }) {
+function maakZorgpolis({ db, save, crypto, schoon, keyVanCodenaam, walletVoeg, walletWegBron, eigenPakketten }) {
+  const pakkettenVan = code => (demoAan() ? VOORBEELD
+    : Object.assign(Object.create(null), Object.fromEntries((eigenPakketten ? eigenPakketten(code) : []).map(p => [p.naam, p.premie]))));
   const nu = () => new Date().toISOString();
   const id = p => p + crypto.randomBytes(3).toString('hex');
   const cap = (l, m) => { if (l.length > m) l.length = m; };
@@ -33,7 +37,7 @@ function maakZorgpolis({ db, save, crypto, schoon, keyVanCodenaam, walletVoeg, w
 
   function overzicht(code) {
     const z = Zlees(code);
-    return { status: 200, pakketten: PAKKETTEN,
+    return { status: 200, pakketten: pakkettenVan(code),
       verzekerden: z.verzekerden.map(v => ({ id: v.id, pas: v.pas, codenaam: v.codenaam, pakket: v.pakket, sinds: v.sinds, status: v.status })).slice(0, 60),
       declaraties: z.declaraties.slice(0, 60),
       kpi: {
@@ -46,9 +50,9 @@ function maakZorgpolis({ db, save, crypto, schoon, keyVanCodenaam, walletVoeg, w
   /* ---- inschrijven: een mens schrijft in, op codenaam ---- */
   async function schrijfIn(code, b, wie) {
     const codenaam = schoon(b.codenaam, 60);
-    const pakket = PAKKETTEN[b.pakket] != null ? b.pakket : null;
+    const aanbod = pakkettenVan(code), pakket = aanbod[b.pakket] != null ? b.pakket : null;
     if (!codenaam) return { status: 400, error: 'Op welke codenaam schrijft u in?' };
-    if (!pakket) return { status: 400, error: 'Kies basis, plus of top.' };
+    if (!pakket) return { status: 400, error: Object.keys(aanbod).length ? 'Kies ' + Object.keys(aanbod).join(', ') + '.' : 'Vul eerst uw zorgpakketten in bij Inrichting.' };
     let memberKey = null;
     try { const t = keyVanCodenaam ? await keyVanCodenaam(codenaam) : null; memberKey = t && t.key; } catch (e) {}
     if (!memberKey) return { status: 404, error: 'Geen lid gevonden met die codenaam.' };
@@ -60,10 +64,10 @@ function maakZorgpolis({ db, save, crypto, schoon, keyVanCodenaam, walletVoeg, w
     const zw = Z(code);
     zw.verzekerden.unshift(v); cap(zw.verzekerden, MAX_LIJST);
     // de pas ligt direct in de wallet van het lid, geldig tot het einde van het jaar
-    try { walletVoeg(memberKey, { soort: 'pas', titel: 'Zorgpas Segur (' + pakket + ')', code: pas,
+    try { walletVoeg(memberKey, { soort: 'pas', titel: 'Zorgpas (' + pakket + ')', code: pas,
       bron: 'zorgpolis', geldigTot: nu().slice(0, 4) + '-12-31' }); } catch (e) {}
     save();
-    return { status: 200, ok: true, verzekerde: { id: v.id, pas, codenaam, pakket, sinds: v.sinds }, maandpremie: PAKKETTEN[pakket] };
+    return { status: 200, ok: true, verzekerde: { id: v.id, pas, codenaam, pakket, sinds: v.sinds }, maandpremie: aanbod[pakket] };
   }
   function stopZet(code, vId) {
     const z = Zlees(code);

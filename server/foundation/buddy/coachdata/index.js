@@ -28,7 +28,7 @@ const BESPAARTIPS = [
   'Maak een boodschappenlijst en ga niet met honger naar de winkel: je koopt zo veel minder onnodige dingen.',
   'Kook een keer per week een grote pan (soep, stamppot, rijst met groente) en vries porties in. Goedkoop en klaar op drukke dagen.',
   'Check ieder jaar op toeslagen.nl of je recht hebt op zorgtoeslag, huurtoeslag of het kindgebonden budget. Aanvragen is gratis.',
-  'Vraag bij je gemeente naar bijzondere bijstand en de energietoeslag. Veel mensen die er recht op hebben, vragen het niet aan.',
+  'Vraag bij je gemeente naar bijzondere bijstand en of er hulp is bij energiekosten. Veel mensen die er recht op hebben, vragen het niet aan.',
   'Zet de verwarming een graadje lager en doe een trui aan. Een dekentje op de bank scheelt echt op de energierekening.',
   'Huismerk in de supermarkt is vaak hetzelfde als het dure merk, maar veel goedkoper. Durf te ruilen.',
   'Kijk voor kleding, speelgoed en spullen eerst tweedehands: kringloop, Marktplaats of een weggeefgroep in de buurt.',

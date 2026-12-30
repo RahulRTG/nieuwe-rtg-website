@@ -6,6 +6,7 @@
    zat bovendien vlak onder de 10 kB-grens, en dit is het grootste stuk dat er
    niets met routeren te maken heeft. */
 'use strict';
+const { demoAan } = require('../demostand');
 
 module.exports = function maakEigenPlekken({ db, POI }) {
   return function eigenPlekken() {
@@ -26,6 +27,8 @@ module.exports = function maakEigenPlekken({ db, POI }) {
          waarneming in het niets wijzen. */
       uit.push({ naam: s.name, code: s.code, soort: 'leverancier', laag: 'leverancier', lat: loc.lat, lng: loc.lng, extra: ((db.data.supplierTypes || {})[s.type] || {}).label || s.type });
     }
+    // de tankstations, laadpalen en loketten in POI zijn bedacht: alleen in Magnaat Test
+    if (!demoAan()) return uit;
     for (const p of POI.tank) uit.push({ naam: p.naam, soort: 'tankstation', laag: 'tank', lat: p.lat, lng: p.lng });
     for (const p of POI.laad) uit.push({ naam: p.naam, soort: 'laadpaal', laag: 'laad', lat: p.lat, lng: p.lng, extra: p.kw + ' kW' });
     for (const p of POI.civic) uit.push({ naam: p.naam, soort: p.soort, laag: 'civic', lat: p.lat, lng: p.lng });

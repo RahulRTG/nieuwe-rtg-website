@@ -26,6 +26,7 @@
    Ze bonden daardoor aan de verkeerde straat en heetten "Marinastraat kolk"
    terwijl hun adres de Marinalaan was.
    Draai los: node --test test/stadskansen.test.js */
+process.env.RTG_MAGNAAT_TEST = '1';   // deze toets rekent op de voorbeeldwereld
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
@@ -79,7 +80,7 @@ test('werk: vacatures landen in de wijk waar ze staan, en een tekort wijst naar 
   const lasser = t.body.beroepen.find(b => b.beroep === 'Lasser');
   assert.ok(lasser, 'de vacaturetekst "Ervaren lasser (mig/mag)" is herkend als het beroep Lasser');
   assert.equal(lasser.wereld, 'techniek');
-  assert.match(lasser.leren, /gratis leerpad voor Lasser/, 'en er hangt meteen een leerpad aan');
+  assert.match(lasser.leren, /gratis kennismakingsles over Lasser/, 'en er hangt meteen een les aan');
   assert.ok(Array.isArray(t.body.zonderBeroep), 'wat NIET matcht staat apart, zodat het gat zichtbaar blijft');
 });
 

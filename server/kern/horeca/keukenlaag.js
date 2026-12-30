@@ -63,9 +63,10 @@ function openWerk(h, kokken) {
     }
   }
   const openMinuten = Object.values(perStation).reduce((t, x) => t + x, 0);
+  const geteld = parseInt(kokken, 10) || (h.instel || {}).kokken;
   return { kokken: capaciteit, perStation, openMinuten, regels,
     wachttijd: Math.round(openMinuten / capaciteit),
-    rekensom: openMinuten + ' bereidingsminuten open, gedeeld door ' + capaciteit + ' kok(s).' };
+    rekensom: openMinuten + ' bereidingsminuten open, gedeeld door ' + capaciteit + ' kok(s)' + (geteld ? '.' : ' (aangenomen; vul het echte aantal in).') };
 }
 
 /* De standwissel van EEN regel, met de tijdstempels die erbij horen.

@@ -121,6 +121,10 @@ const EIGEN = [
   '/api/thuis/huis',
   '/api/rtf/bericht',
   '/api/groothandel/bestel',
+  // de zakelijke inkoop: dezelfde sleutel op dezelfde order (kern/groothandel/orderlaag.js)
+  '/api/supplier/inkoop/bestel',
+  '/api/supplier/inkoop/ai-bevestig',
+  '/api/supplier/keuken/bestel-advies',
   // een chatbericht van Vonk draagt zijn eigen sleutel (kern/connection-communication.js)
   // een chatbericht van Rendezvous draagt dezelfde sleutel (kern/connection-communication.js)
   '/api/connection/rendezvous/text',

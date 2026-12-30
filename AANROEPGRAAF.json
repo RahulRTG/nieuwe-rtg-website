@@ -3,7 +3,7 @@
  "uitleg": "De symbool-naar-symboolgraaf van server/: welke functie roept welke functie aan. Elke kant draagt HOE hij is afgeleid (lokaal, ingevoerd, lid). Wat niet af te leiden viel staat als onopgelost in de uitslag, met aantallen -- niet weggelaten.",
  "stempel": {
   "op": "2026-12-30",
-  "commit": "91d6f57e",
+  "commit": "d311a012",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -6872,7 +6872,7 @@
  "gemeten": {
   "bestanden": 5796,
   "nietGelezen": 0,
-  "aanroepen": 221832,
+  "aanroepen": 221833,
   "kanten": 39965,
   "kantenLokaal": 24207,
   "kantenIngevoerd": 4930,
@@ -6883,15 +6883,15 @@
   "kantenUitFabriek": 613,
   "kantenViaKernZonderSymbool": 4779,
   "kernherkomstGelezen": 1137,
-  "onopgelosteAanroepen": 161815,
-  "onopgelosteNamen": 16985,
+  "onopgelosteAanroepen": 161816,
+  "onopgelosteNamen": 16986,
   "onopgelostNaarSoort": {
    "ingebouwd": 45013,
    "externeModule": 1268,
    "kader": 13519,
    "contextobject": 22514,
    "uitgepaktObject": 1842,
-   "lokaleWaarde": 30433,
+   "lokaleWaarde": 30434,
    "methodeOpWaarde": 45806,
    "overig": 1420
   },

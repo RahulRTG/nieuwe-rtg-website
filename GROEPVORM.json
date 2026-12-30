@@ -1,18 +1,16 @@
 {
   "stempel": {
-    "op": "2026-12-16T19:36:17.639Z",
-    "commit": "abe1e300",
+    "op": "2026-12-30T20:39:21.210Z",
+    "commit": "34bfcb1bb",
     "boomVuil": false,
-    "boomAnders": 25,
+    "boomAnders": 5,
     "instrument": "scripts/groepvorm.js",
     "node": "v24.18.0",
     "invoer": {
       "meting": "invoerspoor",
       "versie": 1,
       "boomVuil": false,
-      "ongecommitteInvoer": [
-        "OBJECTMODEL.json"
-      ],
+      "ongecommitteInvoer": [],
       "bestanden": [
         "OBJECTMODEL.json",
         "scripts/groepvorm.js",
@@ -143,6 +141,7 @@
         "server/bedrijf/werkruimte.js",
         "server/bedrijf/wieis.js",
         "server/bedrijf/zaakregie.js",
+        "server/bedrijf/zaakwerk.js",
         "server/foundation/gezin.js",
         "server/foundation/gezinbewaren.js",
         "server/foundation/gezinmeenemen.js",
@@ -841,6 +840,7 @@
         "server/kern/commercie/voorstel.js",
         "server/kern/commercie/voorstel/weging.js",
         "server/kern/commercie/zaakabonnement.js",
+        "server/kern/concern/aanname-herstel.js",
         "server/kern/concern/aanname.js",
         "server/kern/concern/bedrijfsprofiel.js",
         "server/kern/concern/bron.js",
@@ -1058,6 +1058,7 @@
         "server/kern/facturatie/herinnering.js",
         "server/kern/facturatie/loket.js",
         "server/kern/facturatie/motor.js",
+        "server/kern/facturatie/plan.js",
         "server/kern/facturatie/posten.js",
         "server/kern/factuur.js",
         "server/kern/factuur/pdf.js",
@@ -1234,6 +1235,8 @@
         "server/kern/genrehulp.js",
         "server/kern/geschikt.js",
         "server/kern/gewoonten.js",
+        "server/kern/ghost-ritme.js",
+        "server/kern/ghost-uitloop.js",
         "server/kern/ghost.js",
         "server/kern/gids.js",
         "server/kern/groothandel.js",
@@ -1915,6 +1918,33 @@
         "server/kern/marechaussee-ai.js",
         "server/kern/marechaussee.js",
         "server/kern/marina.js",
+        "server/kern/marketing/aanmelding.js",
+        "server/kern/marketing/agents.js",
+        "server/kern/marketing/analyse.js",
+        "server/kern/marketing/balie.js",
+        "server/kern/marketing/campagnes.js",
+        "server/kern/marketing/delivery.js",
+        "server/kern/marketing/dossier.js",
+        "server/kern/marketing/draaiboeken.js",
+        "server/kern/marketing/finance-ochtend.js",
+        "server/kern/marketing/finance.js",
+        "server/kern/marketing/hergebruik.js",
+        "server/kern/marketing/index.js",
+        "server/kern/marketing/journaal.js",
+        "server/kern/marketing/kliks.js",
+        "server/kern/marketing/ochtend.js",
+        "server/kern/marketing/outreach.js",
+        "server/kern/marketing/pipeline.js",
+        "server/kern/marketing/proza.js",
+        "server/kern/marketing/research.js",
+        "server/kern/marketing/schrijver.js",
+        "server/kern/marketing/start.js",
+        "server/kern/marketing/studio.js",
+        "server/kern/marketing/support.js",
+        "server/kern/marketing/teampost.js",
+        "server/kern/marketing/uitkomst.js",
+        "server/kern/marketing/vindbaar.js",
+        "server/kern/marketing/vorm.js",
         "server/kern/markt.js",
         "server/kern/markt/handel.js",
         "server/kern/markt/handel/chat.js",
@@ -2446,6 +2476,7 @@
         "server/kern/reisbieb/gidsen/midden-oosten-noord-afrika.js",
         "server/kern/reisbieb/gidsen/oceanie.js",
         "server/kern/reisbieb/index.js",
+        "server/kern/reisbureau-aanvraag.js",
         "server/kern/reisbureau-advies.js",
         "server/kern/reisbureau-bedrijfsbeeld.js",
         "server/kern/reisbureau-besluit.js",
@@ -2454,6 +2485,7 @@
         "server/kern/reisbureau-betalingsrijen.js",
         "server/kern/reisbureau-briefing.js",
         "server/kern/reisbureau-context.js",
+        "server/kern/reisbureau-eap.js",
         "server/kern/reisbureau-geldrijen.js",
         "server/kern/reisbureau-grenzen.js",
         "server/kern/reisbureau-inning.js",
@@ -2470,6 +2502,7 @@
         "server/kern/reisbureau-nazorg.js",
         "server/kern/reisbureau-nazorgbeeld.js",
         "server/kern/reisbureau-nazorgtransactie.js",
+        "server/kern/reisbureau-nevenbewijs.js",
         "server/kern/reisbureau-opslag.js",
         "server/kern/reisbureau-prijsgrond.js",
         "server/kern/reisbureau-programma.js",
@@ -2756,6 +2789,7 @@
         "server/kern/service/teams.js",
         "server/kern/service/zaak-melder.js",
         "server/kern/service/zaak.js",
+        "server/kern/service/zaaknummer.js",
         "server/kern/servicekosten.js",
         "server/kern/ses-ontvangst.js",
         "server/kern/sessies.js",
@@ -2978,6 +3012,19 @@
         "server/kern/stuur/bevestiging.js",
         "server/kern/stuur/bon.js",
         "server/kern/stuur/classificatie.js",
+        "server/kern/stuur/eap/contract.js",
+        "server/kern/stuur/eap/deadline.js",
+        "server/kern/stuur/eap/lifecycle.js",
+        "server/kern/stuur/eap/minimum-epoch.js",
+        "server/kern/stuur/eap/protocol.js",
+        "server/kern/stuur/eap/restore-activate.js",
+        "server/kern/stuur/eap/restore-guard.js",
+        "server/kern/stuur/eap/restore-review.js",
+        "server/kern/stuur/eap/rollback-quarantine.js",
+        "server/kern/stuur/eap/runtime.js",
+        "server/kern/stuur/eap/trust-anchor.js",
+        "server/kern/stuur/eap/witness.js",
+        "server/kern/stuur/edge-planmotor.js",
         "server/kern/stuur/frictieschaduw-telling.js",
         "server/kern/stuur/frictieschaduw.js",
         "server/kern/stuur/gereedschap.js",
@@ -3289,6 +3336,7 @@
         "server/kern/webmaker-spoor.js",
         "server/kern/webmaker-team.js",
         "server/kern/webmaker-versies.js",
+        "server/kern/webmaker-vindbaar.js",
         "server/kern/webmaker.js",
         "server/kern/webmerk.js",
         "server/kern/webplatform-live.js",
@@ -3667,6 +3715,7 @@
         "server/kern/magnaat-leven",
         "server/kern/magnaatwereld",
         "server/kern/mall",
+        "server/kern/marketing",
         "server/kern/markt",
         "server/kern/markt/handel",
         "server/kern/mediaos",
@@ -3738,6 +3787,7 @@
         "server/kern/stadsweefsel",
         "server/kern/studio",
         "server/kern/stuur",
+        "server/kern/stuur/eap",
         "server/kern/stuur/gevolgcontract",
         "server/kern/stuur/menstaal.json",
         "server/kern/tenant",
@@ -4221,6 +4271,9 @@
           "pad": "server/kern/mall"
         },
         {
+          "pad": "server/kern/marketing"
+        },
+        {
           "pad": "server/kern/markt"
         },
         {
@@ -4413,6 +4466,9 @@
           "pad": "server/kern/stuur"
         },
         {
+          "pad": "server/kern/stuur/eap"
+        },
+        {
           "pad": "server/kern/stuur/gevolgcontract"
         },
         {
@@ -4558,7 +4614,7 @@
       }
     ],
     "vormen": 150,
-    "velden": 267,
+    "velden": 268,
     "perModel": {
       "genootschap": {
         "velden": 9,
@@ -4641,7 +4697,7 @@
         ]
       },
       "gezin": {
-        "velden": 30,
+        "velden": 31,
         "modules": [
           "server/foundation/gezin.js",
           "server/foundation/gezinsclaim.js",

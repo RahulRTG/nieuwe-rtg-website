@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4246 bestanden en 28782 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4248 bestanden en 28793 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 4246 |
-| losse beweringen (`test(...)`) | 28782 |
-| bestanden zonder kop (dus zonder opgeschreven bewering) | 975 |
+| toetsbestanden | 4248 |
+| losse beweringen (`test(...)`) | 28793 |
+| bestanden zonder kop (dus zonder opgeschreven bewering) | 976 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3886 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 172 |
 | alleen in de kop *genoemd*, nog niet gemeten | 10 |
-| niets van beide | 178 |
+| niets van beide | 180 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3541 bestanden, 27381 beweringen.
+3542 bestanden, 27385 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -137,7 +137,7 @@ toets omvalt.
 | `afleidrest-dubbeltik.test.js` | 3 | gezakt op `optie-uit#0` | DE VIJF DUBBELTIKKEN -- en de eis dat "geen tweede effect" niet genoeg is. server/lib/idemsleutels-afleidrest.js verklaart vijf routes als `zelfdeVerzoek` omdat de idemproef ze GEMETEN onbeschermd vond: "een... |
 | `afstemmingsketen.test.js` | 4 | gezakt op `liegpoort /api/` | DE AFSTEMMING DOOR DE GELDKETEN -- over een echte server, met echt geld. Een uitbetaling met onbekende uitkomst (MONEY-012) wordt afgestemd op een afschriftregel: een kantoormens neemt hem over, een tweede mens... |
 | `agenda-herinnering-opslag.test.js` | 4 | geen bruikbare mutatie | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `agenda-notities-selectief.test.js` | 1 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `agenda-notities-selectief.test.js` | 2 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `agenda-pro.test.js` | 5 | gezakt op `liegpoort /api/` | De pro-laag van de agenda: herhalingen die goed uitrollen, uitnodigen op codenaam (nooit een echte naam in beeld), ja/nee dat bij de organisator terugkomt, ICS-export met RRULE, en de eerlijke sluitregels. Draai los:... |
 | `agenda.test.js` | 5 | gezakt op `liegpoort /api/` | Tests voor de persoonlijke AI-agenda (kern/agenda.js): leden en leveranciers hebben een eigen agenda; de AI zet gewone taal om naar datum + tijd; de telling voedt de ballon-badge. Draai: npm test |
 | `agent.test.js` | 4 | gezakt op `liegpoort /api/` | De AI-bedrijfsagent: vaste leverancier koppelen, inkoopvoorstellen met goedkeuring door de gemachtigde (pas dan een echte bestelling bij de groothandel), automatisch een voorstel na de MEP-voorspelling, en het... |
@@ -484,7 +484,7 @@ toets omvalt.
 | `bron.test.js` | 17 | gezakt op `===->!==#0` | DE COMMENTAAR-VERWIJDERAAR IS DE INVOER VAN DERTIEN KEURINGEN. scripts/lib/bron.js haalt commentaar uit broncode, en check.js leunt er op elf plekken op: zero dependencies (regel 14), de glyfnamen (22), het... |
 | `bronblind.test.js` | 11 | gezakt op `===->!==#0` | DE KRUISPROEF OP DE COMMENTAAR-VERWIJDERAAR. scripts/lib/bronblind.js kruist scripts/lib/bron.js met een tweede mening: voor JavaScript de lexer van de AST-scanner, voor een pagina de eis dat markup helemaal niet... |
 | `bronmutanten.test.js` | 10 | gezakt op `true->false#0` | WIE ER AAN DE ECHTE BRON ZIT, DRAAIT ALLEEN. WAAROM DIT BESTAAT. |
-| `browser-ai-vrij-spraak.test.js` | 7 | gezakt op `getal+1#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `browser-ai-vrij-spraak.test.js` | 8 | gezakt op `getal+1#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `browser-ai-vrij-toestel.test.js` | 4 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `browser-ds.test.js` | 2 | gezakt op `+->-#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `browser-id-contract.test.js` | 6 | gezakt op `getal+1#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
@@ -575,7 +575,7 @@ toets omvalt.
 | `ci-beleidsgrens.test.js` | 8 | gezakt op `voorwaarde-omkeren#0` | De onafhankelijke meetlat leest echte Git-objecten. Deze proeven wijzigen workflows, tests, normen en bestandsmodi in wegwerprepositories. |
 | `ci-keten.test.js` | 16 | gezakt op `+->-#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `ci-lokaal.test.js` | 119 | gezakt op `expliciete bronmutatie` | DE LOKALE KETEN -- draait hier wat de CI straks draait? Deze toetsen bewaken twee dingen die uit elkaar kunnen lopen zonder dat iemand het merkt: de AFLEIDING (leest scripts/lib/werkstroom.js de werkstromen goed... |
-| `ci-organisatie.test.js` | 5 | gezakt op `voorwaarde-omkeren#0` | De organisatiepoort moet beide echte resultaten eisen. De gegenereerde shellbeslissing draait voor elke combinatie van geslaagd, mislukt, leeg, onbekend, overgeslagen en afgebroken. |
+| `ci-organisatie.test.js` | 6 | gezakt op `voorwaarde-omkeren#0` | De organisatiepoort moet beide echte resultaten eisen. De gegenereerde shellbeslissing draait voor elke combinatie van geslaagd, mislukt, leeg, onbekend, overgeslagen en afgebroken. |
 | `cijferopmens.test.js` | 8 | gezakt op `===->!==#0` | CAR-05 OVER DE HELE CARRIEREKANT -- er komt geen cijfer op een mens. DEZE TOETS BESTAAT OMDAT DE GRENS VIER DOCUMENTEN HAD EN EEN HANDHAVER, en die ene dekte precies EEN map. |
 | `civilis-contract.test.js` | 3 | gezakt op `===->!==#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `civilis-opvang.test.js` | 6 | gezakt op `liegpoort /api/` | CIVILIS-OPVANG: de eerste maatschappelijke verticale keten. Deze proef bewijst softwaregedrag op een wegwerpserver. |
@@ -845,6 +845,7 @@ toets omvalt.
 | `edge-planmotor.test.js` | 4 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `edge-reis-uitvoering.test.js` | 10 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `edge-system.test.js` | 8 | gezakt op `return-weg#0` | Het gedeelde interactieve randenstelsel van WorkOS, TravelOS, LivingOS en RTFoundation. Deze toets bewaakt de dunne geometrie, eigen wereldpaletten, volledige functieroutes, echte bediening en de maximaal vier... |
+| `edge-transport.test.js` | 1 | -- | Beide bestaande clients over echte HTTPS. Dit toetst transportconfiguratie en berichtinteroperabiliteit met Node/OpenSSL, geen cryptografische algoritmen. |
 | `edge-trust-anchor.test.js` | 8 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `edge-uitvoering-http.test.js` | 5 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `edgeactiestaat.test.js` | 8 | gezakt op `===->!==#0` | HET ACTIECONTRACT VAN DE EDGE, over ALLE combinaties en niet over drie voorbeelden. shared/edge/actiestaat.js zet een handeling in een van vier standen (AFWEZIG, GEBLOKKEERD, BESCHIKBAAR, LOPEND). |
@@ -3581,7 +3582,7 @@ toets omvalt.
 
 ## Schermtoetsen (`npm run e2e`, met een browser)
 
-705 bestanden, 1401 beweringen.
+706 bestanden, 1408 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3701,6 +3702,7 @@ toets omvalt.
 | `ds-atelier.e2e.js` | 8 | -- | De negen schermen worden op hun eigen containerbreedte gemeten. Deze proef bewijst de reviewinteractie en geometrie, niet productiedata of volledige platformmigratie. |
 | `ds-bediening-geometrie.e2e.js` | 1 | -- | Componentproef met echte DS-bladen en RTGGlyf; geen gekopieerde product-CSS. De donkere variant is het bestaande cover-oppervlak, geen nieuw dark theme. |
 | `ds-schermen-edge.e2e.js` | 3 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `ds-toegankelijkheid-cascade.e2e.js` | 6 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `ds-weergave.e2e.js` | 1 | -- | Eén keuze voor Edge, volledige DS-schermen en ingebedde werkbladen. |
 | `edge-command-center.e2e.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `edge-communications.e2e.js` | 3 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
@@ -3868,7 +3870,7 @@ toets omvalt.
 | `library-studio-reader.e2e.js` | 1 | gezakt op `liegpoort /api/` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `liedjes-ds.e2e.js` | 2 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `liegend-scherm.e2e.js` | 1 | gezakt op `&&->||#0` | DE SCHERMEN TERWIJL DE BACKEND LIEGT. WAAROM DIT BESTAND ER IS, en het is een gat dat te meten viel. |
-| `life-ds.e2e.js` | 2 | gezakt op `expliciete bronmutatie` | Life: de context bereidt voor, eigen gegevens veranderen alleen via hun bronknop. |
+| `life-ds.e2e.js` | 3 | gezakt op `expliciete bronmutatie` | Life: de context bereidt voor, eigen gegevens veranderen alleen via hun bronknop. |
 | `life-scherm.e2e.js` | 1 | gezakt op `liegpoort /api/` | Schermtoets voor apps/life.html. De belofte van dit scherm is dat je NIET hoeft te weten welke app je moet openen: een doel dat je in Doelen zet en een afspraak die je bij de salon maakt, staan hier vanzelf. |
 | `lifecommand.e2e.js` | 1 | gezakt op `liegpoort /api/` | Schermtoets voor Life Command (LIFE.md fase 5). Deze toets bewaakt de regel waar de hele fase op staat, en hij meet hem op het GERENDERDE scherm en niet op de bron: er is geen knop die iets uitvoert zonder dat de... |
 | `lifestyleschermen.e2e.js` | 2 | gezakt op `liegpoort /api/` | DE TWAALF LIFESTYLE-SCHERMEN: LEGT EEN TOETS DE WEG ECHT AF? WAAROM JUIST DEZE TWAALF Bij het afsluiten van TAKEN 4.1 heb ik zelf de openstaande rest opgeschreven: "wat er nog steeds niet is: dezelfde weg door het... |

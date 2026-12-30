@@ -6,7 +6,7 @@
 
 ### CI-herstel op de gezamenlijke bron — 30 december, vervolg
 
-De laatst gepushte kandidaat blijft `1c0dbf39c` in concept-PR #848.
+De remote uitgangsmeting van deze herstelreeks betreft `1c0dbf39c` in concept-PR #848.
 De volledige remote ronde daarop is **niet geslaagd**: alle vier unitdelen en
 vijf schermdelen zijn rood, evenals containerherstel, de toegankelijkheids-
 samenvoeging, Desktop/Mobiel en CodeQL. De lokale kwalificatieworkflow slaagde.
@@ -54,6 +54,11 @@ Vervolgreeksen, eveneens brongebonden in `../bronnen/`:
 | `antwoordinventaris-d6dfc9967` | Bestaande generator hermeet alle 409 waarneembare profielen; vier eerder onwaarneembare blijven apart geregistreerd. Zes inhoudelijke profielverschillen gecontroleerd. Volledige premiumbroninventaris opnieuw gegenereerd: 368 HTML-bronnen, waarvan 334 publieke. Acht eerder falende suites samen 542/542 groen. |
 | `wereldbrowser-0992e9f8c` | Vier wereldhomes op zes breedtes met eigen inhoud en echte acties. Correcte bestaande lagenmeting legt 1:1-chipcontrast op donkere cover bloot; bestaand coverkleurpaar herstelt gewone, hover- en geselecteerde toestand. 59/59 wereld-, component- en ontwerpcontroles groen; aanvullende semantische chipcontrole 2/2. |
 | `edge-ruststand-a9a86a919` | Memo, Saloon en Werkstatus gebruiken de bestaande zichtbare opening vanuit de lippen. Saloon-menu op dekkend vlak, schaduw en minstens 4.5:1 tekstcontrast getoetst. Vier volledige browserscenario's groen, met echte opslag, intrekking/toegang, lezen/bewaren/teruggaan en bronuitval. |
+| `25a8a317b` — `../bronnen/rtmail-bediening-25a8a317b` | Twee volledige RTMail-ketens groen: archiveren/ongedaan maken/weigering en team oprichten/toewijzen/afhandelen. Bestaande zichtbare Edge-bediening gebruikt; echte lokale servercontrole behouden. |
+| `0c9d079e3` — `../bronnen/deelbediening-0c9d079e3` | Vier deelmenu-/toestemmingsproeven groen. Dezelfde paneelwissels en deep-links; intrekken verwijdert de zorgdeling bij de bron, terwijl de andere toestemming blijft bestaan. |
+| `189c3d922` — `../bronnen/kosten-werkmerk-189c3d922` | Echte regressie hersteld: tenantaccent ontbrak in de DS-werktafel. Bestaand accent blijft uitsluitend aan de eigen merkbalk, ook RTL; herkomst en lege tenant blijven eerlijk. Kostencontrole leest actief gebundelde DS. Rode baseline 1/3; daarna 38/38 kosten-, merk-, werktafel- en ontwerpcontractproeven groen. |
+| `6aaae9729` — `../bronnen/schileigenaren-6aaae9729` | Bestaande paneeleigenaar kopieert geen aria-hidden decorpijlen meer in knopnamen. Unieke vier backoffice-panelen en reisacties blijven echt bereikbaar. Uurwerk getest op resterende erfenishost, met positieve uitsluiting op DS. Acht volledige browser-/bronproeven groen; eerdere foutdiagnoses bewaard. |
+| `c5777aa74` — `../bronnen/verhindering-c5777aa74` | Twee volledige browserketens groen: zichtbaar verklaarde blokkeringen en vertaler. Leeg resultaat blokkeert kopiëren; echte woordenboekvertaling ontgrendelt, leegmaken blokkeert opnieuw. Bestaande verouderd-antwoord-, bronuitval- en lokale-opslagcontroles behouden. |
 
 **Gerichte eenheidshermeting op `0992e9f8c`: 737/737 groen, nul skips.**
 Dit zijn de 35 volledige testbestanden waarin de oude remote kandidaat zijn
@@ -66,7 +71,8 @@ releasevoorbereiding moeten op de volgende kandidaat opnieuw worden vastgelegd.
 
 Deze reeksen overlappen en worden niet opgeteld tot platformdekking. Geen norm,
 minimumdekking of onafhankelijkheidsvereiste is verlaagd. CURE-preflights met
-contextonbekenden zijn geen geslaagde onafhankelijke beoordeling. Alle vijf
+contextonbekenden zijn geen geslaagde onafhankelijke beoordeling. De volgende lokale voorbereiding wordt uitsluitend op een schone, opnieuw gebonden
+kandidaat uitgevoerd; het bijbehorende rapport blijft commitgebonden. Alle vijf
 bronwerklijnen, vijftien hervormingen, vijf garanties en tien permanente
 mechanismen behouden hun volledige scope. De resterende scherm-/unitfouten,
 hoofdacties binnen duimbereik, export- en taalcontracten, zeven centrale hosts,

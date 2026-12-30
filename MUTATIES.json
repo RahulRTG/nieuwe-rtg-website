@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-30T15:39:17.053Z",
-    "commit": "40f8d4c25",
+    "op": "2026-12-30T15:42:48.617Z",
+    "commit": "52b669503",
     "boomVuil": false,
-    "boomAnders": 1,
+    "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
     "node": "v26.15.1"
   },
@@ -4867,32 +4867,17 @@
       "geprobeerd": 1
     },
     "codegrens.test.js": {
-      "soort": "puur",
-      "staat": "overleefd",
-      "modules": [
-        "server/kern/stuur/gereedschap.js",
-        "server/kern/stuur/lus.js",
-        "server/kern/stuur/plan.js",
-        "server/kern/stuur/resolver.js",
-        "server/kern/stuur/beleid.js",
-        "server/kern/stuur/mandaat.js",
-        "server/kern/stuur/gevolg.js",
-        "server/kern/stuur/goedkeuring.js",
-        "server/kern/stuur/menscontext-ref.js",
-        "server/kern/registerblik/lus.js",
-        "server/kern/registerblik/gereedschap.js",
-        "server/kern/registerblik/bronnen.js"
-      ],
-      "geprobeerd": 321,
-      "posities": 1000,
-      "dekking": "beproefd",
-      "meting": {
-        "commit": "61b5163bb2baf63096cf5be01a99c3c1d44d9020",
-        "node": "v26.15.1",
-        "register": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/MUTATIES.json",
-        "registerSha256": "305445bf7604659b81e4b40201f52ff0c10222284186fac9b5ae621cdaf696d5",
-        "log": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/meting.log",
-        "logSha256": "d07cec654c5bd683627af60e054a4a8f285f3921961c866f57354bb5b01629bf",
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/stuur/gereedschap.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-grenscontracten-52b669503/codegrens.test.js.evidence.json",
+        "sha256": "26b7a52bf9d41b3d6f4bb7297fe99f349340584c65a766acb85cb1851d71df8b",
+        "commit": "52b669503976b6dc4d1b91372e0d514e1679fa96",
+        "sourceSha256": "1d35118dd88092579fe35520b0f5f36af71ffd77c9c1650628a0d19428ca9c53",
         "testSha256": "d065cae7762b690a0eb67d1d9355d77e9bbd88e50594447e1042219e44e5e641"
       }
     },
@@ -5740,21 +5725,17 @@
       "reden": "een census over de broncode (welke modules bestaan en staan ze in het register), niet over rekenend gedrag; een bronoperator kan daar niet bij. De toets ijkt zichzelf al: zijn derde bewering laat de scan een nieuwe laag vinden"
     },
     "consent-doel-termijn.test.js": {
-      "soort": "puur",
-      "staat": "overleefd",
-      "modules": [
-        "server/kern/consent-register.js"
-      ],
-      "geprobeerd": 13,
-      "posities": 1000,
-      "dekking": "beproefd",
-      "meting": {
-        "commit": "61b5163bb2baf63096cf5be01a99c3c1d44d9020",
-        "node": "v26.15.1",
-        "register": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/MUTATIES.json",
-        "registerSha256": "305445bf7604659b81e4b40201f52ff0c10222284186fac9b5ae621cdaf696d5",
-        "log": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/meting.log",
-        "logSha256": "d07cec654c5bd683627af60e054a4a8f285f3921961c866f57354bb5b01629bf",
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/consent-register.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-grenscontracten-52b669503/consent-doel-termijn.test.js.evidence.json",
+        "sha256": "2854e89980a4cd6cae58940b604e7b66e531c274501d10bd325ccd67735d45b1",
+        "commit": "52b669503976b6dc4d1b91372e0d514e1679fa96",
+        "sourceSha256": "ac0422162031aa9b4b9af53a9101e06698ac902f2d4e0f94e66b069923dc5389",
         "testSha256": "040367eabf0a9a9c4ded161e16412b1edfa2fb8f38caff14b4816a295fb74003"
       }
     },
@@ -29588,23 +29569,17 @@
       "scherp": "gezakt"
     },
     "veiligheidgrens.test.js": {
-      "soort": "puur",
-      "staat": "overleefd",
-      "modules": [
-        "server/kern/veiligheid/grens.js",
-        "public/shared/veiligheid.js",
-        "server/kern/veiligheid/index.js"
-      ],
-      "geprobeerd": 52,
-      "posities": 1000,
-      "dekking": "beproefd",
-      "meting": {
-        "commit": "61b5163bb2baf63096cf5be01a99c3c1d44d9020",
-        "node": "v26.15.1",
-        "register": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/MUTATIES.json",
-        "registerSha256": "305445bf7604659b81e4b40201f52ff0c10222284186fac9b5ae621cdaf696d5",
-        "log": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-vm-extra-61b5163bb/meting.log",
-        "logSha256": "d07cec654c5bd683627af60e054a4a8f285f3921961c866f57354bb5b01629bf",
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/shared/veiligheid.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-30/kan-je-alle-chats-samenvoegen-tot/bronnen/mutatie-grenscontracten-52b669503/veiligheidgrens.test.js.evidence.json",
+        "sha256": "aa727fc4cb73b27796b53a531e91c84a23b88e1ea691c2a452aeeedc786a184d",
+        "commit": "52b669503976b6dc4d1b91372e0d514e1679fa96",
+        "sourceSha256": "510b48bd8ae1e9d9449da7d55db1b3beb915429965d2e7f2416e5b19618f8040",
         "testSha256": "260d4012a51f39007d14d76f92e471da450b2cb4693cf9782e4e3c5d8c2449da"
       }
     },

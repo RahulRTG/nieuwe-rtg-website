@@ -129,6 +129,16 @@ Volledig bewijs: `../bronnen/mutatie-contracten-40f8d4c25`; de bestaande proeven
 en norm zijn niet versoepeld. De tijdelijk gewijzigde bronnen zijn hersteld.
 
 
+De volledige normronde op `52b669503` had nog één rode meter: drie overlevers
+uit de generieke operatorronde (0,1%, norm 0). De tests betreffen inhoudelijke
+register-/grenscontracten; gewone booleaanse operatoren raken hun foutklasse niet.
+Drie gerichte mutaties op dezelfde schone kandidaat zijn ieder ontdekt met groen
+begin en herstel: gewijzigde runtime-toolnaam, ontbrekend toestemmingsdoel en een
+afwijkende clientbelofte. Volledige gecontroleerde TAP-/bronbinding staat in
+`../bronnen/mutatie-grenscontracten-52b669503`. De algemene overleefde ronde blijft
+bewaard; de tests en norm zijn niet aangepast. Volledige hercontrole volgt.
+
+
 Zes zaakrouters (Alpine, Marina, Gebouw, Clubs, Planners en Verzorging) ontvangen
 geen db meer. Hun bestaande inrichtingseigenaar beantwoordt uitsluitend de
 werkvormvraag via de actuele canonieke capregel. Kinderopvang deelt alleen

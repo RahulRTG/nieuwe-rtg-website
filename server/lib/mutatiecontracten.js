@@ -164,6 +164,7 @@ const CONTRACTEN = Object.assign({},
   require('./mutatiecontracten-finance').CONTRACTEN,
   require('./mutatiecontracten-buiten').CONTRACTEN,
   require('./mutatiecontracten-werkgeld').CONTRACTEN,
+  require('./mutatiecontracten-aankoop').CONTRACTEN,
   require('./mutatiecontracten-tarieven').CONTRACTEN,
   require('./mutatiecontracten-prijsgarantie').CONTRACTEN,
   require('./mutatiecontracten-mallverblijf').CONTRACTEN);

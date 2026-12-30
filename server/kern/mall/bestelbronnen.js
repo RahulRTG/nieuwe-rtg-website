@@ -60,7 +60,7 @@ module.exports = (ctx, regel) => {
     status: o.status, betaald: null, bedrag: o.subtotaal, at: o.at, pagina: '/apps/app.html' }));
 
   const hotel = key => deel('verblijven')(key).map(v => regel({ id: v.ref || v.id, koopbaarIds: ['verblijf:' + v.supplierCode], bron: 'hotel', soort: 'verblijf',
-    titel: v.roomName, aanbieder: v.supplierName, aanbiederCode: v.supplierCode, status: v.status, reden: v.reden,
+    titel: v.roomName + (v.zakelijk ? ' (op rekening van ' + v.zakelijk.orgNaam + ')' : ''), aanbieder: v.supplierName, aanbiederCode: v.supplierCode, status: v.status, reden: v.reden,
     betaald: null, bedrag: v.totaal, wanneer: v.aankomst + ' t/m ' + v.vertrek, at: v.at, pagina: '/apps/hotels.html' }));
 
   const ritten = key => (ctx.db.data.rides || []).filter(r => r && (r.customerKey || r.customerTier) === key).map(r => regel({

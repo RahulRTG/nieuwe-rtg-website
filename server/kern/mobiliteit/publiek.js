@@ -14,6 +14,8 @@ module.exports = ({ ctx, reiziger }) => {
     assetMet: ctx.assetMet,
     assetZet: ctx.assetZet,
     beleidLees: ctx.beleidLees,
+    beleidVan: ctx.beleidVan,
+    werktBij: ctx.werktBij,
     beleidZet: ctx.beleidZet,
     besteedDezeMaand: ctx.besteedDezeMaand,
     cdtBeeld: ctx.cdtBeeld,

@@ -104,6 +104,7 @@
     const rij = (v, knoppen, sub) => '<div class="s-18ylv35" data-vb="'+v.id+'">'+
       '<span><b class="cn">'+esc(v.codenaam)+'</b> · '+esc(v.roomName)+' · '+(sub||v.aankomst+' tot '+v.vertrek+' · '+v.personen+'p · '+eur(v.totaal))+
       (v.notitie?' ·  '+esc(v.notitie):'')+
+      (v.zakelijk?' · '+T('rc.zakelijk','zakelijk: de logies gaan op factuur naar')+' '+esc(v.zakelijk.bedrijf)+(v.zakelijk.factuur?' ('+esc(v.zakelijk.factuur)+')':''):'')+
       (v.zorg?'<span class="s-12agxa1">'+esc(zorgTekst(v.zorg))+'</span>':'')+'</span>'+
       (knoppen?'<span class="s-1wrzvzr">'+knoppen+'</span>':'')+
     '</div>';

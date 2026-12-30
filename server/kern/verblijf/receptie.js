@@ -15,7 +15,7 @@ module.exports = (ctx) => {
     const open = ((db.data.posSales || {})[code] || []).filter(s2 => s2.method === 'kamer' && !s2.settled && s2.room === kamer);
     return open.length ? Math.round(open.reduce((n, s2) => n + (s2.total || 0), 0) * 100) / 100 : 0;
   };
-  const kaal = v => ({ id: v.id, bron: 'aanbod:' + v.supplierCode, ref: v.ref, codenaam: v.codenaam, roomName: v.roomName, aankomst: v.aankomst, vertrek: v.vertrek, nachten: v.nachten, personen: v.personen, totaal: v.totaal, notitie: v.notitie, status: v.status, openLast: openVan(v.supplierCode, v.roomName), zorg: v.zorg || null, deurId: v.deurId || null });
+  const kaal = v => ({ id: v.id, bron: 'aanbod:' + v.supplierCode, ref: v.ref, codenaam: v.codenaam, roomName: v.roomName, aankomst: v.aankomst, vertrek: v.vertrek, nachten: v.nachten, personen: v.personen, totaal: v.totaal, notitie: v.notitie, status: v.status, openLast: openVan(v.supplierCode, v.roomName), zorg: v.zorg || null, deurId: v.deurId || null, zakelijk: ctx.zakelijk.voorHuis(v) });
 
   function beslis(supplier, vid, actie) {
     const v = lijst().find(x => x.id === vid && x.supplierCode === supplier.code);
@@ -31,6 +31,7 @@ module.exports = (ctx) => {
       v.status = 'bevestigd';
     } else v.status = 'geweigerd';
     save();
+    if (v.status === 'geweigerd') ctx.zakelijk.gestopt(v, 'verkoper');
     const tekst = v.status === 'bevestigd'
       ? 'Uw verblijf bij ' + supplier.name + ' is bevestigd: ' + v.roomName + ', ' + v.aankomst + ' tot ' + v.vertrek + '.'
       : supplier.name + ' kan uw verblijf van ' + v.aankomst + ' helaas niet plaatsen.';
@@ -52,20 +53,10 @@ module.exports = (ctx) => {
     // keyless: hoort er een slimme deur bij deze kamer, dan is de app de sleutel
     const deur = (supplier.doors || []).find(d => v.roomName.toLowerCase().includes(d.name.toLowerCase()));
     if (deur) v.deurId = deur.id;
-    // de logies gaan als kamerlast op de rekening: de kassa-check-out int
-    // straks alles in een keer (logies plus minibar plus roomservice)
-    const sale = {
-      id: crypto.randomBytes(4).toString('hex'),
-      bon: 'V' + crypto.randomBytes(2).toString('hex').toUpperCase(),
-      actor: actorName || 'Receptie',
-      desc: 'Logies ' + v.roomName + ', ' + v.nachten + ' nacht(en) (' + v.ref + ')',
-      room: v.roomName, items: null, total: v.totaal, method: 'kamer', betaler: null,
-      at: nu()
-    };
     ctx.naIncheck(v);
-    db.data.posSales[supplier.code] = require('../kassa/bonlade').bonErbij(db.data.posSales[supplier.code], sale);
+    ctx.zakelijk.logies(v, actorName); // als kamerlast, of (zakelijk) straks op de factuur
     save();
-    notify(v.customerKey, { icon: 'sleutel', title: supplier.name, body: 'Welkom. Uw kamer is ' + v.roomName + (v.deurId ? '; uw telefoon is de sleutel' : '') + '. Alles wat u bestelt kan op de kamer.', scope: 'orders' });
+    notify(v.customerKey, { icon: 'sleutel', title: supplier.name, body: 'Welkom. Uw kamer is ' + v.roomName + (v.deurId ? '; uw telefoon is de sleutel' : '') + '. ' + (v.zakelijk ? 'De logies gaan naar ' + v.zakelijk.orgNaam + '; wat u verder op de kamer bestelt, betaalt u zelf.' : 'Alles wat u bestelt kan op de kamer.'), scope: 'orders' });
     sseToCustomer(v.customerKey, 'sync', { scope: 'verblijf' });
     sseToSupplier(supplier.code, 'sync', { scope: 'receptie' });
     return { ok: true, verblijf: kaal(v) };

@@ -17,6 +17,7 @@ module.exports = (kern) => {
     ['verloop-verblijf', () => kern.verblijfVerloop()],
     ['verloop-thuis', () => kern.thuis.thuisVerloop()],
     ['verloop-inkoop', () => kern.groothandel.ghLeverlus.loopAf()],
+    ['verloop-aankoop', () => kern.aankoop.loopAf()],
     ['verloop-eten', () => kern.etenLus.loopAllesNa()],
     ['verloop-handel', () => kern.handelsketen.keurherinnering()]
   ];

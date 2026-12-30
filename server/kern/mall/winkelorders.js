@@ -18,6 +18,7 @@
 'use strict';
 const huisklok = require('../../lib/klok').nu;
 const { OPEN } = require('./winkelbetaling');
+const { blijvend } = require('../../db/blijvend');
 
 const EIND = ['afgerond', 'geweigerd', 'geannuleerd', 'vervallen'];
 const LABEL = { 'wacht-op-betaling': 'Nog niet betaald', nieuw: 'Wacht op de verkoper', aanvaard: 'Aangenomen', klaar: 'Staat klaar',
@@ -48,7 +49,9 @@ module.exports = (ctx) => {
   const { koperBeeld, verkoperBeeld, antwoord } = require('./winkelbeeld')({ LABEL, STAPPEN, OPEN });
 
   const betaling = require('./winkelbetaling')({ payVan: ctx.payVan, facturatieVan: ctx.facturatieVan, op, save, vind,
-    laatVallen: o => { voorraadTerug(o); const l = eigenC.bak('winkelBestellingen'), i = l.indexOf(o); if (i >= 0) l.splice(i, 1); save(); },
+    // zij lag al vast (./winkelplaatsen.js), dus dit blijft ook staan als het antwoord een weigering is
+    laatVallen: ({ id }) => blijvend(() => { const l = eigenC.bak('winkelBestellingen'), i = l.findIndex(x => x && x.id === id);
+      if (i >= 0) { voorraadTerug(l[i]); l.splice(i, 1); save(); } }),
     betaald: o => { zet(o, 'nieuw'); save();
       aanVerkoper(o, 'Nieuwe bestelling uit de Mall', o.codenaam + ' bestelde ' + wat(o) + (o.betaling ? ' en heeft betaald' : '') + '. Neem haar aan of weiger haar.'); } });
   const { euro } = betaling;

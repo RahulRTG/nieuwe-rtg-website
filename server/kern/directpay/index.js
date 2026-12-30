@@ -20,6 +20,7 @@
 const MIN_CENTEN = 50;          // € 0,50 ondergrens
 const MAX_CENTEN = 5000000;     // € 50.000 bovengrens per transactie
 const rtgKlok = require('../../lib/klok');
+const { eenTel } = require('../../db/terugdraaien');   // een verzoek telt een keer, ook als de server het zelf opnieuw begint
 
 /* De transactie-hulpjes die deze module NODIG heeft. Ze staan hier als lijst en
    niet alleen in de handtekening, zodat ze te controleren zijn. */
@@ -88,7 +89,7 @@ function maakDirectpay(ctxIn) {
      terug), dus een nette retry wordt nooit geblokkeerd. */
   const RATE_MAX = 12, RATE_VENSTER_MS = 60000;
   const betaalTempo = new Map(); // key -> [tijdstippen]
-  function tempoOk(key) {
+  const tempoOk = key => eenTel(betaalTempo, key, () => {
     const nu2 = nuMs();
     const lijst = (betaalTempo.get(key) || []).filter(t => nu2 - t < RATE_VENSTER_MS);
     if (lijst.length >= RATE_MAX) { betaalTempo.set(key, lijst); return false; }
@@ -96,7 +97,7 @@ function maakDirectpay(ctxIn) {
     betaalTempo.set(key, lijst);
     if (betaalTempo.size > 50000) betaalTempo.clear(); // bots de kaart bij extreem veel sleutels
     return true;
-  }
+  });
 
   // de payout-teller van een leverancier: wat er rechtstreeks binnenkwam
   function ledger(code) {

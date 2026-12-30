@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-12-30T20:57:14.958Z",
-    "commit": "2338d5773",
+    "op": "2026-12-30T19:38:02.787Z",
+    "commit": "8a96e3c08e",
     "boomVuil": false,
-    "boomAnders": 0,
+    "boomAnders": 15,
     "instrument": "scripts/idemidentiteit.js",
-    "node": "v22.24.0"
+    "node": "v26.15.1"
   },
   "soort": "triage",
   "uitleg": "Waaraan ziet dit huis dat twee aanroepen hetzelfde verzoek dragen -- per plek waar idempotentie wordt gedaan, in twee families: langs metIdem en met de hand ernaast. Gelezen is elke metIdem-aanroep onder server/, plus elke opzoeking op een idem-sleutel die daar met de hand omheen gaat; lexicaal, dus zonder iets uit te voeren.",
@@ -328,7 +328,7 @@
     },
     {
       "bestand": "server/kern/pay/opladen.js",
-      "regel": 30,
+      "regel": 39,
       "soort": "kern",
       "binding": "server/lib/idem.js",
       "sleutelNamen": [
@@ -577,7 +577,7 @@
     },
     {
       "bestand": "server/kern/pay/zaakbetaling.js",
-      "regel": 41,
+      "regel": 43,
       "soort": "kern",
       "binding": "server/lib/idem.js",
       "sleutelNamen": [
@@ -624,7 +624,7 @@
     },
     {
       "bestand": "server/kern/podium/toegang.js",
-      "regel": 46,
+      "regel": 38,
       "soort": "eigen",
       "binding": "server/kern/podium/index.js",
       "uitspraak": "nietTeLezen",
@@ -671,7 +671,7 @@
     },
     {
       "bestand": "server/kern/directpay/betalen.js",
-      "regel": 31,
+      "regel": 33,
       "opzoeker": "idemZoek",
       "gevondenAls": "al",
       "vergeleken": [
@@ -683,7 +683,7 @@
     },
     {
       "bestand": "server/kern/directpay/betalen.js",
-      "regel": 82,
+      "regel": 85,
       "opzoeker": "idemZoek",
       "gevondenAls": "b",
       "vergeleken": [

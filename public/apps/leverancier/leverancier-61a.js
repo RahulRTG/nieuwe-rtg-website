@@ -60,6 +60,13 @@
     return c ? c.trim().toUpperCase() : null;
   }
 
+  /* WAT DE KASSA OVER EEN BETALING ZEGT, blijft staan tot het gelezen is. Kwam er geen antwoord, dan weet dit scherm niet of
+     er betaald is; dezelfde bon nog eens afrekenen kan altijd, want de server herkent hem. */
+  function betaalFout(body, e){
+    if (!body.payCode){ toast(e.message); return; }
+    window.alert(e.status ? e.message : T('pos.onzeker','Er kwam geen antwoord, dus het is niet zeker of er betaald is. Reken zo nog eens af; de klant betaalt niet twee keer.'));
+  }
+
   /* DE ENE WEG WAARLANGS EEN BETAALCODE VAN EEN GAST BINNENKOMT. Het
      bedoelingsscherm stond eerst alleen in de POS-verkoop; de andere drie
      kassa-ingangen (uitchecken van een kamer of tafel, en de winkelvloer) namen

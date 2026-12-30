@@ -73,23 +73,13 @@ module.exports = function start(deps) {
      in een verzoek duizenden rijen wil weghalen, botst op de begroting -- en
      die weigering houdt zichzelf in stand. Zie kern/kappen.js. */
   const kappen = require('../kern/kappen').maakKappen({ db, save, media, log });
+  const herstelrondes = require('./herstelrondes')({ kern, openBonnen, log });
   const onderhoud = () => onderhoudsronde({ loginFails, pinSlot, ruimBuffer, kappen, vooruitblik: kern.vooruitblikVastleggen });
   setInterval(() => {
     require('../lib/klokbeurt').klokbeurt('onderhoud', onderhoud, { klaar: ronde => {
       if (ronde.vooruitblik && ronde.vooruitblik.ok === false) log.warn('kostenvooruitblik niet vastgelegd: ' + ronde.vooruitblik.fout);
     } });
-    // een ritaanvraag waar geen chauffeur op kwam (../kern/mobiliteit/verloop.js)
-    if (kern.mobiliteitKlok) require('../lib/klokbeurt').klokbeurt('ritverloop', kern.mobiliteitKlok.ritVerloopRonde, { als: kern.mobiliteitKlok.ritVerloopNodig });
-    /* Bevestigd geld waarvan de domeinafhandeling tijdens een opslag- of
-       processtoring strandde, blijft niet op een nieuwe providerretry wachten. */
-    if (kern.betaalWaarheid && typeof kern.betaalWaarheid.ronde === 'function')
-      kern.betaalWaarheid.ronde().catch(e => log.uitzondering(e, { bron: 'betaalwaarheid-herstel' }));
-    // een verkoop op de winkelvloer waarvan het antwoord van de betaling wegviel (../kern/retail/openbonnen.js)
-    openBonnen({ naloop: kern.pay.kasNaloop, facturatie: kern.facturatie })
-      .catch(e => log.uitzondering(e, { bron: 'open-bonnen' }));
-    if (kern.aanmeldingen?.automatisch) kern.aanmeldingen.automatisch.ronde()
-      .then(r => { if (r.fouten?.length) log.warn('Abonnementen vragen herstel', { aantal: r.fouten.length }); })
-      .catch(e => log.uitzondering(e, { bron: 'abonnementen-herstel' }));
+    herstelrondes();
   }, RONDE_MS).unref();
 
   /* Een IdP-retry blijft gewenst, maar is niet de enige herstelmotor. Een na

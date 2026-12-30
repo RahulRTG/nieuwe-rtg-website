@@ -10,6 +10,7 @@
    verlopen tegenvoorstel, een aanvraag waar de zaak te lang niet op antwoordde en een
    tafel die niet op tijd vooraf is betaald. Die laatste drie worden berekend, zonder opruimtaak. */
 'use strict';
+const hoogstens = require('../../db/hoogstens');
 const klok = require('../../lib/klok');
 const tijdzone = require('../tijdzone');
 const { betaalVerlopen } = require('./aanbetaling');
@@ -41,9 +42,12 @@ function aanvraagVerlopen(r) {
   return Number.isFinite(tot) && tot <= klok.nu();
 }
 
+// houdt deze reservering een plek vast die een tafel om `van` raakt?
+const raaktAan = (code, datum, van) => r => r.supplierCode === code && r.datum === datum &&
+  Math.abs(minuten(r.tijd) - van) < TAFELDUUR_MIN && !VRIJ.includes(r.status) && !tegenvoorstelVerlopen(r) && !aanvraagVerlopen(r) && !betaalVerlopen(r);
+
 function bezet(reserveringen, code, datum, tijd) {
-  const van = minuten(tijd), raakt = (reserveringen || []).filter(r => r.supplierCode === code && r.datum === datum &&
-    Math.abs(minuten(r.tijd) - van) < TAFELDUUR_MIN && !VRIJ.includes(r.status) && !tegenvoorstelVerlopen(r) && !aanvraagVerlopen(r) && !betaalVerlopen(r))
+  const van = minuten(tijd), raakt = (reserveringen || []).filter(raaktAan(code, datum, van))
     .map(r => ({ van: minuten(r.tijd), personen: Number(r.personen) || 0 }));
   const om = m => raakt.filter(r => r.van <= m && m < r.van + TAFELDUUR_MIN).reduce((n, r) => n + r.personen, 0);
   return Math.max(om(van), ...raakt.filter(r => r.van > van).map(r => om(r.van)));
@@ -51,4 +55,12 @@ function bezet(reserveringen, code, datum, tijd) {
 function past(zaak, reserveringen, datum, tijd, personen) {
   return bezet(reserveringen, zaak.code, datum, tijd) + personen <= plaatsen(zaak);
 }
-module.exports = { plaatsen, bezet, past, tegenvoorstelVerlopen, aanvraagVerlopen, antwoordTot, TAFELDUUR_MIN };
+/* Wie een plek neemt, zegt dit erbij: samen met wie op hetzelfde moment boekt, nooit meer dan er stoelen zijn.
+   De opslag telt per moment na (../../db/hoogstens.js) en kent het drukste punt niet vooraf. Daarom staat hier
+   elke vijf minuten van de eigen twee uur een grens; op elk daarvan telt wie er dan zit. */
+function houdPlek(zaak, datum, tijd) {
+  const van = minuten(tijd), raakt = raaktAan(zaak.code, datum, van), stoelen = plaatsen(zaak);
+  for (let m = van; m < van + TAFELDUUR_MIN; m += 5)
+    hoogstens('reserveringen', r => (raakt(r) && minuten(r.tijd) <= m && m < minuten(r.tijd) + TAFELDUUR_MIN ? Number(r.personen) || 0 : 0), stoelen);
+}
+module.exports = { plaatsen, bezet, past, houdPlek, tegenvoorstelVerlopen, aanvraagVerlopen, antwoordTot, TAFELDUUR_MIN };

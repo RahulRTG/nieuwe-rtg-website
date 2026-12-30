@@ -51,8 +51,8 @@ test('twee dingen tegelijk: de boeking gaat door, en niets komt dubbel', { skip,
       const wagen = (await goed('/api/supplier/mob/voertuig', { categorie: 'taxi', naam: 'De enige wagen', loc: hier, papieren }, baas)).asset.id;
       const rit = async () => (await goed('/api/mob/vraag', { ritsoort: 'gepland', categorie: 'taxi', vertrek: new Date(Date.now() + 86400000).toISOString(), van: Object.assign({ label: 'Vara de Rey' }, hier), naar: { zaak: 'KIKUNOI' }, reizigers: 1, stad: 'Ibiza' }, token)).opdracht.ref;
       const a = await rit(), b = await rit(), wijs = ref => post('/api/supplier/mob/toewijzen', { ref }, baas), wie = async () => { const alle = await bak('mobOpdrachten'); return [a, b].map(ref => alle.find(o => o.ref === ref).voertuig || null); };
-      const [een, twee] = await samen("NEW.key='mobOpdrachten'", () => wijs(a), () => wijs(b)); assert.deepEqual([een.status, twee.status, twee.body.reden, await wie()], [200, 409, 'opslag-botsing', [wagen, null]]);
-      const nog = await wijs(b); assert.equal(nog.status, 409); assert.match(nog.body.error, /Geen inzetbaar voertuig/); assert.deepEqual(await wie(), [wagen, null]);
+      const [een, twee] = await samen("NEW.key='mobOpdrachten'", () => wijs(a), () => wijs(b)); assert.deepEqual([een.status, twee.status, await wie()], [200, 409, [wagen, null]]);
+      assert.match(twee.body.error, /Geen inzetbaar voertuig/, 'de tweede hoort meteen wat er is, en niet "laad opnieuw"'); // de tweede kans (server/db/herkans.js)
     });
 
     /* Een kamer en een tafel gaan langs dezelfde weg, elk in hun eigen huis. */
@@ -64,7 +64,7 @@ test('twee dingen tegelijk: de boeking gaat door, en niets komt dubbel', { skip,
       const p = (await goed('/api/member/vluchten/order/voorstel', { id, soort: 'verplaats', vluchtId: nieuw }, token)).voorstel, vervang = p.gevolgen.regels.filter(r => r.vervang && r.uitkomst === 'gaat-mee').map(r => r.vervang); assert.equal(vervang.length, 1, 'RTG vraagt een andere ' + wat + ' aan');
       const lijf = { id, soort: 'verplaats', vluchtId: nieuw, versie: p.versie, verschil: p.verschil, kenmerk: p.kenmerk, bijkomend: p.gevolgen.bijkomend, vervang, idem: wat + '-2' }, stop = new AbortController(), wijzig = () => post(pad, lijf, token);
       const [een, twee] = await samen("NEW.key='luchthaven'", () => vraag(pad, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify(lijf), signal: stop.signal }).then(r => r.status, () => 'weg'), () => { stop.abort(); return wijzig(); });
-      assert.deepEqual([een, twee.status, twee.body.reden], ['weg', 409, 'opslag-botsing'], JSON.stringify(twee.body)); const nog = await wijzig(); assert.deepEqual([nog.status, nog.body.herhaald], [200, true], JSON.stringify(nog.body));
+      assert.deepEqual([een, twee.status, twee.body.herhaald], ['weg', 200, true], JSON.stringify(twee.body)); const nog = await wijzig(); assert.deepEqual([nog.status, nog.body.herhaald], [200, true], JSON.stringify(nog.body));
       assert.deepEqual((await bak(naam)).filter(x => x.vervangt === eerder).map(x => [x.status, x.aankomst || x.datum]), [['aangevraagd', dag(d + 1)]]);
     });
 

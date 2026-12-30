@@ -1,0 +1,26 @@
+/* DE HERSTELRONDES VAN ELKE VIJF MINUTEN: werk dat vastligt maar niet af is, en waar niemand voor terugkwam.
+
+   Zij staan hier en niet in de `setInterval` van ./start.js, om dezelfde reden als ./onderhoud.js: daar kan geen toets bij.
+   De ene ronde wacht niet op de andere, en een die misgaat houdt de rest niet tegen. */
+'use strict';
+
+const { klokbeurt } = require('../lib/klokbeurt');
+
+module.exports = ({ kern, openBonnen, log }) => {
+  const kassabon = require('../kern/kassa/betaalbon')(kern);
+  const rondes = [
+    // een ritaanvraag waar geen chauffeur op kwam (../kern/mobiliteit/verloop.js); alleen een beurt als er iets te doen is
+    ['ritverloop', () => kern.mobiliteitKlok && klokbeurt('ritverloop', kern.mobiliteitKlok.ritVerloopRonde, { als: kern.mobiliteitKlok.ritVerloopNodig })],
+    // bevestigd geld waarvan de afhandeling strandde: dat wacht niet tot de betaaldienst zich nog eens meldt
+    ['betaalwaarheid-herstel', () => kern.betaalWaarheid?.ronde?.()],
+    // een verkoop op de winkelvloer waarvan het antwoord van de betaling wegviel (../kern/retail/openbonnen.js)
+    ['open-bonnen', () => openBonnen({ naloop: kern.pay.kasNaloop, facturatie: kern.facturatie })],
+    // een betaling aan de gewone kassa waarvan de bon wegviel (../kern/kassa/betaalbon.js)
+    ['kassabonnen', () => kassabon.ronde()],
+    ['abonnementen-herstel', async () => {
+      const r = await kern.aanmeldingen?.automatisch?.ronde();
+      if (r?.fouten?.length) log.warn('Abonnementen vragen herstel', { aantal: r.fouten.length });
+    }]
+  ];
+  return () => Promise.all(rondes.map(async ([bron, doe]) => { try { await doe(); } catch (e) { log.uitzondering(e, { bron }); } }));
+};

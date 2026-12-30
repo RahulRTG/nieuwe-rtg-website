@@ -2,9 +2,9 @@
    eerst als kaart aangemeld, daarna komen de bytes binnen en worden EXACT bewaard
    (geen hercompressie, alleen webm/mp4, met een grens per video en per kanaal). Een
    thuis-video blijft op het apparaat van de maker; wij kennen alleen titel en omvang
-   en geven het WebRTC-signaal door. Plus verwijderen en de stream-verwijzing voor de
-   kijk-route. Krijgt de gedeelde ctx van kern/theater/index.js. */
+   en geven het WebRTC-signaal door. */
 const { schoonCues } = require('../ondertitels');
+const { pasAlsVast } = require('../../db/terugdraaien');
 
 module.exports = (ctx) => {
   // nieuwWerk: de haak van de Media OS (laat gebonden en optioneel)
@@ -76,7 +76,8 @@ module.exports = (ctx) => {
   }
   function videoWeg(vid) {
     const v = videoMet(vid); if (!v) return;
-    try { if (v.ext) fs.unlinkSync(path.join(mediaDir, v.id + '.' + v.ext)); } catch (e) {}
+    const file = v.ext && path.join(mediaDir, v.id + '.' + v.ext);
+    if (file) pasAlsVast(() => { try { fs.unlinkSync(file); } catch (e) {} });
     T.zet('theaterVideos', T.bak('theaterVideos').filter(x => x.id !== vid));
     delete T.bak('theaterReacties')[vid];
     save();

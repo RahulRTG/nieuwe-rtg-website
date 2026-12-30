@@ -2,6 +2,7 @@
    intrekken, een leerling zijn toegang ontnemen, de les sluiten. Elke stap
    controleert de leraarssleutel opnieuw BINNEN de collectietransactie, zodat een
    intrekking die net op een andere instance landde niet overschreven wordt.
+   Op PostgreSQL ligt zij vast met wat het bord erbij opslaat (../../db/metverzoek.js).
    Hoort bij ./toegang.js (CODECREDENTIALS.json, foundation.onderwijs_les_tokens). */
 'use strict';
 const { eigenVeld } = require('../../kern/util');
@@ -19,7 +20,7 @@ module.exports = ({ bearer, transactie, dicht, kaal, nu, DOEL, SCOPE }) => {
       if (bearer.reden(les.leraar, { doel: DOEL.leraar, scope: SCOPE.leraar, negeerGebruik: true }))
         return { status: 403, error: 'Alleen de begeleider kan dit doen.' };
       return werk(les);
-    });
+    }, { metVerzoek: true });
   }
   /* ROTEREN en niet vernieuwen: de nieuwe lescode eindigt met de les, net als de
      oude, en de toetredingen tellen door tegen het plafond van de klas (dat de

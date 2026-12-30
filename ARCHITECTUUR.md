@@ -118,6 +118,7 @@ backup
 vergeetrest
 opslagstart
 onderhoud
+herstelrondes
 bewaarveger
 startcontrole
 luister

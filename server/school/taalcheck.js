@@ -17,6 +17,7 @@
 const { DOELEN } = require('../kern/leerstof');
 const { opgave } = require('../kern/leerstof-gen');
 const { mag, duiding, paren, VRAGEN } = require('../kern/taalcheck');
+const { houdRij } = require('../db/terugdraaien');
 
 const norm = s => String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ' ').trim();
 const LOPEND = new Map();
@@ -50,6 +51,7 @@ module.exports = (sctx) => {
     const sleutel = k.code + ':' + String(req.body.leerling || '');
     const s = LOPEND.get(sleutel);
     if (!s) return res.status(400).json({ error: 'Begin eerst een vergelijking.' });
+    houdRij(LOPEND, sleutel);   // begint de server dit verzoek opnieuw, dan is het nog dezelfde vraag
     const vraag = s.rij[s.ix];
     if (norm(req.body.antwoord) === norm(vraag.a)) s[s.ronde] += 1;
     s.ix += 1;

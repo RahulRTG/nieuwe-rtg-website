@@ -172,6 +172,6 @@ module.exports = ({ db, save, peiljaar, nu }) => {
         bijgewerkt: (bak[cc] || []).length > 0 })) };
   };
 
-  return { zzpwacht: { pasToe, regimeOp, bereken, status, herstel: () => jaargangen.projecteer(),
+  return { zzpwacht: { pasToe, regimeOp, bereken, status, herstel: () => jaargangen.projecteer(), volg: jaargangen.volg,
     geschiedenis: jaargangen.geschiedenis, merkAan: jaargangen.merkAan, jaargangen } };
 };

@@ -4,6 +4,7 @@
    LISTEN/NOTIFY. Regel 1: geen eigen crypto -- alleen node:crypto + node:tls. */
 'use strict';
 const net = require('net');
+const { losVanVerzoek } = require('../lib/losvanverzoek');
 const { EventEmitter } = require('events');
 const { cstr, bericht, int16, int32, leesCstrs, foutVelden, decodeer, paramTekst } = require('./protocol');
 const { openSsl } = require('./tls-verbinding');
@@ -31,7 +32,8 @@ class Client extends EventEmitter {
   }
 
   connect() {
-    return new Promise((resolve, reject) => {
+    // De lijn is van de pool en niet van het verzoek dat hem toevallig opent.
+    return losVanVerzoek(() => new Promise((resolve, reject) => {
       this.klaarVerbinden = { resolve, reject };
       const opts = { host: this.cfg.host, port: this.cfg.port };
       const na = () => this._verzendStartup();
@@ -42,7 +44,7 @@ class Client extends EventEmitter {
         this.sock.on('error', (e) => this._fout(e));
         this.sock.on('close', () => this._sluiten());
       }
-    });
+    }));
   }
   _sslVerbinden(opts, reject) {
     return openSsl(this, opts, reject);

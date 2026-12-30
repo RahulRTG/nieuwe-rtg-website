@@ -41,7 +41,7 @@ test('auditspoor in PostgreSQL: atomair met de mutatie, vervalsing wordt 503 + a
     const pool = new Pool({ connectionString: URL, max: 2 });
     const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-auditpg-'));
     const env = { DATABASE_URL: URL, PG_URL: '', RTG_STORE: 'postgres', SMTP_URL: '', RTG_AI_UIT: '1',
-      RTG_PUSH_UIT: '1', RTG_ENC_KEY: '', RTG_SECRET_KEY: 'audit-pg-proef-sleutel-'.repeat(3),
+      RTG_PUSH_UIT: '1', RTG_DEV_LINKS: '1', RTG_ENC_KEY: '', RTG_SECRET_KEY: 'audit-pg-proef-sleutel-'.repeat(3),
       RTG_VAULT_KEY: 'v'.repeat(64), RTG_DATA_DIR: map };
     const A = await startServer({ env });
     const api = async (pad, body, token) => {
@@ -79,13 +79,22 @@ test('auditspoor in PostgreSQL: atomair met de mutatie, vervalsing wordt 503 + a
         assert.match(v.afdruk, /^v2:[0-9a-f]{32}$/, 'met een afdruk onder de doelsleutel');
       });
 
-      /* De registratie hierboven commit zelf ook vroeg, met het wachtwoord in
-         het lijf. Die regel gaat buiten de middleware om (regelVoorVroegeCommit). */
-      await t.test('1a2. een registratie: de vroege regel en de eindregel dragen geen afdruk', async () => {
-        const reg = (await lees('handelingLog')).filter(r => r.pad === '/api/auth/register');
-        assert.ok(reg.some(r => r.stand === 'vastgelegd'), 'er is een vroege regel: ' + JSON.stringify(reg));
-        assert.ok(reg.some(r => r.status === 200), 'en een eindregel');
-        assert.deepEqual(reg.map(r => r.afdruk), reg.map(() => ''));
+      /* Een aanmelding legt sinds 29 december 2026 alles in een keer vast, ook de
+         pasovergang (kern/pasgeschiedenis.js): een regel. Een foute herstelcode legt
+         wel vroeg vast, want de poging telt ook na de weigering. Ook daar staat een
+         wachtwoord in het lijf, en die regel gaat buiten de middleware om
+         (regelVoorVroegeCommit). */
+      await t.test('1a2. een wachtwoord in het lijf: de eindregel en de vroege regel dragen geen afdruk', async () => {
+        const van = async pad => (await lees('handelingLog')).filter(r => r.pad === pad);
+        const aan = await van('/api/auth/register');
+        assert.deepEqual(aan.map(r => [r.status, r.stand, r.afdruk]), [[200, undefined, '']], 'een aanmelding is een regel');
+        assert.equal((await lees('pasOvergangen'))[reg.state.user.codename].length, 1, 'met haar pasovergang');
+        const { devResetUrl } = await api('/api/auth/forgot', { email: 'auditpg@example.test' });
+        const nee = await api('/api/auth/reset', { token: String(devResetUrl).split('&reset=')[1], password: 'nieuwgeheim123', code: '000000' });
+        assert.equal(nee.http, 403, JSON.stringify(nee));
+        const her = await van('/api/auth/reset');
+        assert.ok(her.some(r => r.stand === 'vastgelegd' && r.collecties === 'herstel2fa'), 'er is een vroege regel: ' + JSON.stringify(her));
+        assert.deepEqual(her.map(r => r.afdruk), her.map(() => ''));
       });
 
       await t.test('1b. faalt UITSLUITEND de auditschrijf, dan geen 2xx en geen vastgelegde kascode', async () => {

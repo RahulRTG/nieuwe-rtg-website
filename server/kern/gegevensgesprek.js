@@ -71,8 +71,7 @@ function maakGegevensgesprek({ accounts, gegevenspoort, saveMemberState, getMemb
     return 'Hiervoor moet je identiteit geverifieerd zijn. Dat doe je met je identiteitsbewijs in je profiel; daarna kan dit gewoon.';
   };
 
-  // het adreswerk staat apart: zie ./gegevensgesprek/adres.js
-  const { maakAdreshulp } = require('./gegevensgesprek/adres');
+  const { maakAdreshulp } = require('./gegevensgesprek/adres'), { houdRij } = require('../db/terugdraaien');
   const { bewaarAdres } = maakAdreshulp({ onboarding });
 
   /* Start: kijk wat er voor deze soort handeling ontbreekt en vraag het eerste. */
@@ -93,6 +92,7 @@ function maakGegevensgesprek({ accounts, gegevenspoort, saveMemberState, getMemb
   /* Een antwoord verwerken. Klopt het, dan gaat het de kluis in en volgt het
      volgende veld; is alles binnen, dan meldt hij dat de handeling door kan. */
   function gegevensZeg(sessie, id, ruw) {
+    houdRij(gesprekken, String(id || ''));
     const g = gesprekken.get(String(id || ''));
     if (!g) return { status: 404, error: 'Dit gesprek ken ik niet (meer). Begin gerust opnieuw.' };
     if (g.key !== sessie.key) return { status: 403, error: 'Dit gesprek is niet van jou.' };
@@ -148,11 +148,10 @@ function maakGegevensgesprek({ accounts, gegevenspoort, saveMemberState, getMemb
         bewaarAdres(sessie, adres, plaats);
       }
     } else if (huidig.veld === 'reisdocument') {
-      /* Dit gesprek lost het reisdocument niet op, en dat is met opzet: getypte
-         paspoortgegevens zijn precies het soort veld waar een tikfout je aan de
-         balie laat stranden. De scan leest de vier gegevens in een keer goed.
-         viaScan zegt het scherm dat het de scanner moet openen, zoals
-         viaVerificatie dat voor de identiteitscontrole doet. */
+      /* Met opzet niet hier: getypte paspoortgegevens zijn precies het soort
+         veld waar een tikfout je aan de balie laat stranden. De scan leest ze in
+         een keer goed. viaScan zegt het scherm dat het de scanner moet openen,
+         zoals viaVerificatie dat voor de identiteitscontrole doet. */
       return { status: 200, viaScan: true, veld: 'reisdocument',
         tekst: 'Dit gaat met de scanner, niet met typen: houd de onderste twee regels van je paspoort voor de camera, dan staan nummer, geldigheid, nationaliteit en geboortedatum er in een keer goed.' };
     } else {

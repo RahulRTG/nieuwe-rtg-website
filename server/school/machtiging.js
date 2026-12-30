@@ -23,6 +23,7 @@
      precies het patroon waar mensen boos over worden. */
 module.exports = (sctx) => {
   const { router, save, rid, nu, schoon, eigenVeld, poort, log, gezinSessie, leerlingLijst } = sctx;
+  const eenKeer = require('./volgnummer');
 
   const M = (sch) => { if (!sch.machtigingen) sch.machtigingen = []; return sch.machtigingen; };
   /* De REGELS staan in kern/machtiging.js en niet meer hier. Ze stonden hier
@@ -53,6 +54,7 @@ module.exports = (sctx) => {
     const m = Object.assign({ id: rid(6), kenmerk: 'M' + String(M(g.sch).length + 1).padStart(5, '0'),
       leerlingId: l.id, actief: true, at: nu(), door: g.p.naam }, k.velden);
     if (!m.getekendOp) m.getekendOp = nu().slice(0, 10);
+    eenKeer(g.sch, 'machtigingen', 'kenmerk', m.kenmerk);   // twee tegelijk telden dezelfde lijst
     const maxCenten = m.maxCenten;
     // een tweede machtiging vervangt de eerste: twee geldige naast elkaar is
     // precies hoe iemand twee keer wordt afgeschreven

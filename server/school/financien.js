@@ -18,6 +18,7 @@ const EENHEID = require('../kern/geld/eenheid');
 module.exports = (sctx) => {
   Object.assign(sctx, require('./betaler')(sctx)); // vanaf 18: krijgt de ouder of de leerling de factuur
   const { router, save, rid, nu, schoon, eigenVeld, poort, log, meld, leerlingLijst, machtigingActief, betalerVan } = sctx;
+  const eenKeer = require('./volgnummer');
 
   const FAC = (sch) => { if (!sch.facturen) sch.facturen = []; return sch.facturen; };
   const BUD = (sch) => { if (!sch.budgetten) sch.budgetten = {}; return sch.budgetten; };
@@ -53,6 +54,7 @@ module.exports = (sctx) => {
       vervalt: schoon(req.body.vervalt, 10) || null, incasso: req.body.incasso === true,
       vrijwillig: soort === 'ouderbijdrage', at: nu(), door: g.p.naam, herinneringen: [] };
     f.betaallink = '/apps/foundation/school.html#factuur=' + f.id;
+    eenKeer(g.sch, 'facturen', 'nummer', f.nummer);   // twee facturen op hetzelfde moment telden dezelfde lijst
     FAC(g.sch).unshift(f); g.sch.facturen = FAC(g.sch).slice(0, 20000);
     log(g.sch, g.p, 'factuur-gemaakt', l.id, soort + ' ' + (bedrag / 100).toFixed(2));
     save();

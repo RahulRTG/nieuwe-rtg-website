@@ -303,8 +303,9 @@ async function rekenAf(method, extra){
     kassa: INSTEL.scherm ? INSTEL.scherm.naam : undefined,
     korting: KORTING || undefined,
     desc: 'De Kassa (' + modus().naam + ')' + (badge ? ' · ' + badge : ''),
-    codenaam: badge || undefined, idem: RTGIdem('kassa')
+    codenaam: badge || undefined
   }, extra || {});
+  body.idem = RTGIdemBon('kassa', body);
   try {
     const r = await RTGKassaWachtrij.verstuur(body);
     if (r.gewacht) {
@@ -314,10 +315,16 @@ async function rekenAf(method, extra){
       $('#uitkomst').textContent = 'Geen verbinding. ' + eur(body.total) + ' staat in de wachtrij van deze kassa en gaat vanzelf weg zodra de lijn terug is.';
     } else {
       LAATSTE = r.sale;
-      $('#uitkomst').textContent = 'Afgerekend: ' + eur(r.sale.total) + ' (' + method + (r.betaler ? ', ' + r.betaler : '') + '), bon ' + r.sale.bon + (r.sale.kassa ? ' op ' + r.sale.kassa : '') + '.';
+      $('#uitkomst').textContent = 'Afgerekend: ' + eur(r.sale.total) + ' (' + method + (r.betaler ? ', ' + r.betaler : '') + '), bon ' + r.sale.bon + (r.sale.kassa ? ' op ' + r.sale.kassa : '') + '.' +
+        (r.melding ? ' ' + r.melding : '');
     }
+    RTGIdemBon.klaar('kassa');
     BON = []; KORTING = null; $('#badgeNaam').value = ''; bonToon();
-  } catch (e) { $('#uitkomst').textContent = e.message; }
+  } catch (e) {
+    /* Zonder antwoord weet dit scherm niet of er betaald is. Dezelfde bon nog eens afrekenen kan altijd: hij houdt zijn sleutel. */
+    $('#uitkomst').textContent = e.message + (method === 'rtgpay' && e.netwerk && !e.gezegd
+      ? ' Het is niet zeker of er betaald is. Reken deze bon zo nog eens af; de klant betaalt niet twee keer.' : '');
+  }
 }
 
 /* De strook boven het werkvlak: hoeveel bonnen wachten er, en hoeveel zijn er

@@ -46,8 +46,8 @@ module.exports = (ctx) => {
       bericht: o.ritKosten ? 'De rit is gesloten.' : 'De rit is gesloten. RTG heeft niets afgeschreven.' };
     /* Viel het antwoord van een betaling weg, dan weet het grootboek of zij er is.
        Zo wordt een betaalde rit nooit "buiten RTG om betaald". */
-    const p = o.ritPoging;
-    if (p && !o.ritBetaling && ctx.pay && ctx.pay.ontvangstZaak &&
+    const p = o.ritPoging || { codenaam: o.reizigerCodenaam, at: nu() };
+    if (!o.ritBetaling && ctx.pay && ctx.pay.ontvangstZaak &&
         ctx.pay.ontvangstZaak({ codenaam: p.codenaam, supplierCode: o.vervoerder, idem: 'mobrit:' + o.ref, ref: o.ref })) {
       o.ritBetaling = { centen: o.prijs, at: p.at, codenaam: p.codenaam };
       return afrekenStand(o, door, { betaling: o.ritBetaling });

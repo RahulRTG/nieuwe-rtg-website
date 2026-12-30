@@ -16,8 +16,10 @@
    sleutel: `carepakket:<ref>:zorg` en `:hotel`. Het pakket is pas betaald als
    beide gelukt zijn. Slaagt de eerste en weigert de tweede, dan staat het pakket
    eerlijk op "deels-betaald" en rondt een herhaling het af: dezelfde sleutels,
-   dus niets dubbel (test/carepakket.test.js). */
+   dus niets dubbel (test/carepakket.test.js). Een tekort wordt voor het hele
+   pakket in een keer bijgeladen, voor de eerste boeking (../pay/autoladen.js). */
 'use strict';
+const { werkStaat } = require('../../db/blijvend');
 
 const BESLUIT = 'naar verhouding van de losse prijzen; afronding bij het hotel (besluit eigenaar, 19 oktober 2026)';
 
@@ -62,9 +64,9 @@ module.exports = (ctx) => {
     }
     const v = pb.verdeling;
     const oms = 'Pakket ' + pb.ref;
-    const deel = (wie, code, centen) => ctx.betaalZaak({ codenaam: pb.codenaam, supplierCode: code, centen, soort: 'zorg',
-      oms, ref: pb.ref, idem: 'carepakket:' + pb.ref + ':' + wie });
-    const zorg = await deel('zorg', v.zorgCode, v.zorgCenten);
+    const deel = (wie, code, centen, bundelCenten) => ctx.betaalZaak({ codenaam: pb.codenaam, supplierCode: code, centen, bundelCenten,
+      soort: 'zorg', oms, ref: pb.ref, idem: 'carepakket:' + pb.ref + ':' + wie });
+    const zorg = await deel('zorg', v.zorgCode, v.zorgCenten, v.zorgCenten + v.hotelCenten);
     if (zorg.error) return zorg;
     pb.betalingen = Object.assign({}, pb.betalingen, { zorg: { boeking: zorg.boeking || null, centen: v.zorgCenten } });
     save();
@@ -74,6 +76,7 @@ module.exports = (ctx) => {
     const hotel = v.hotelCenten > 0 ? await deel('hotel', v.hotelCode, v.hotelCenten) : { ok: true, betaaldCenten: 0 };
     if (hotel.error) {
       if (!pb.paid) { pb.status = 'deels-betaald'; save(); }
+      werkStaat();   // de behandeling IS betaald, al is het antwoord een weigering
       return { status: hotel.status || 402, error: 'Het pakket is deels betaald: de behandeling is voldaan, het verblijf nog niet. ' +
         hotel.error + ' Probeer het opnieuw; er wordt niets dubbel betaald.', deels: true };
     }

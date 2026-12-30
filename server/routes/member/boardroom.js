@@ -12,6 +12,7 @@
    ER ZIT EEN REM OP HET SCHAKELEN, en de tellers ruimen zichzelf op: een Map die
    met elk account meegroeit dat ooit iets heeft omgezet, is een lek met een
    nette naam. */
+const { eenTel } = require('../../db/terugdraaien');   // een verzoek telt een keer, ook als de server het zelf opnieuw begint
 module.exports = (kern) => {
   const { app, auth, geenGast, werkgeversVan } = kern;
   const { lidBoard, lidBoardZet, lidBoardZetVeel, lidBoardHerstel, lidBoardLog } = kern.lidboard;
@@ -43,15 +44,15 @@ module.exports = (kern) => {
   const schakelTellers = new Map(); // sleutel -> { n, tot }
   const SCHAKEL_MAX = 30, SCHAKEL_VENSTER = 60000;
   function teVaak(res, sleutel) {
-    const nu = Date.now();
-    const t = schakelTellers.get(sleutel);
-    if (!t || t.tot <= nu) { schakelTellers.set(sleutel, { n: 1, tot: nu + SCHAKEL_VENSTER }); return false; }
-    if (t.n >= SCHAKEL_MAX) {
-      res.status(429).json({ error: 'Te veel wijzigingen achter elkaar. Probeer het zo opnieuw.' });
-      return true;
-    }
-    t.n += 1;
-    return false;
+    const vol = eenTel(schakelTellers, sleutel, () => {
+      const nu = Date.now(), t = schakelTellers.get(sleutel);
+      if (!t || t.tot <= nu) { schakelTellers.set(sleutel, { n: 1, tot: nu + SCHAKEL_VENSTER }); return false; }
+      if (t.n >= SCHAKEL_MAX) return true;
+      t.n += 1;
+      return false;
+    });
+    if (vol) res.status(429).json({ error: 'Te veel wijzigingen achter elkaar. Probeer het zo opnieuw.' });
+    return vol;
   }
   // de tellers van verlopen vensters opruimen, zodat de Map niet meegroeit met
   // het aantal accounts dat ooit iets heeft omgezet

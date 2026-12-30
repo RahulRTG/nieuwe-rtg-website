@@ -16,6 +16,8 @@
    - RECEPTIE: het bord van vandaag: aanvragen, aankomsten, vertrekken,
      wie er in huis is en de bezetting. */
 
+const hoogstens = require('../db/hoogstens');
+
 module.exports = ({ db, save, crypto, schoon, findSupplier, notify, notifySupplier, sseToSupplier, sseToCustomer }) => {
   const id = () => crypto.randomBytes(4).toString('hex');
   const nu = () => new Date().toISOString();
@@ -28,17 +30,17 @@ module.exports = ({ db, save, crypto, schoon, findSupplier, notify, notifySuppli
   const nachtenTussen = (a, b) => Math.round((new Date(b) - new Date(a)) / 86400000);
 
   const ACTIEF = ['aangevraagd', 'bevestigd', 'ingecheckt'];
-  function overlapt(supplierCode, roomId, aankomst, vertrek, negeerId) {
-    return lijst().find(v =>
-      v.supplierCode === supplierCode && v.roomId === roomId && v.id !== negeerId &&
-      ['bevestigd', 'ingecheckt'].includes(v.status) &&
-      v.aankomst < vertrek && aankomst < v.vertrek);
-  }
+  const inKamer = (supplierCode, roomId, aankomst, vertrek, negeerId) => v =>
+    v.supplierCode === supplierCode && v.roomId === roomId && v.id !== negeerId &&
+    ['bevestigd', 'ingecheckt'].includes(v.status) && v.aankomst < vertrek && aankomst < v.vertrek;
+  const overlapt = (...waar) => lijst().find(inKamer(...waar));
+  /* Bevestigen twee mensen aan de balie tegelijk, dan krijgt een van beide gasten de kamer (../db/hoogstens.js). */
+  const houdKamer = v => hoogstens('verblijven', inKamer(v.supplierCode, v.roomId, v.aankomst, v.vertrek, v.vervangt), 1);
 
   /* De gast- en receptielaag draaien als submodules op een gedeelde
      context, een keer opgebouwd bij het opstarten. */
   const ctx = { db, save, crypto, schoon, findSupplier, notify, notifySupplier, sseToSupplier, sseToCustomer,
-    id, nu, vandaag, isDatum, lijst, bak, nachtenTussen, ACTIEF, overlapt };
+    id, nu, vandaag, isDatum, lijst, bak, nachtenTussen, ACTIEF, overlapt, houdKamer };
   /* Een kamer op rekening van een bedrijf (./verblijf/zakelijk.js). */
   const zakelijk = require('./verblijf/zakelijk')(ctx);
   ctx.zakelijk = zakelijk;

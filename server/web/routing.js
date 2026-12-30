@@ -2,6 +2,7 @@
    paden, matcht routes en gemounte sub-routers, en voert de middleware-keten uit
    met next(err)-foutafhandeling. Zuiver op strings/arrays; geen http/fs nodig. */
 'use strict';
+const { volg } = require('../lib/verzoekwerk');
 
 function padNaar(url) { const i = url.indexOf('?'); return i === -1 ? url : url.slice(0, i); }
 
@@ -32,46 +33,9 @@ function mountMatch(prefix, pn) {
 function voer(fn, args, volgende) {
   try {
     const uit = fn(...args);
-    if (uit && typeof uit.then === 'function') uit.catch(volgende);
+    if (uit && typeof uit.then === 'function') { uit.catch(volgende); volg(args[args.length - 3], uit); }
     return uit;
   } catch (e) { return volgende(e); }
-}
-
-/* ---------- de volledige routekaart ----------
-   app._router.stack (zie web/index.js) geeft alleen de BOVENSTE laag, in de
-   express-vorm die kern/stuur.js verwacht. Dat is een half beeld: alles wat via
-   app.use('/api/foundation', router) of via een voorvoegsel-hulpje hangt staat
-   er niet in. Wie op dat halve beeld toetst, meldt kloppende paden als kapot.
-
-   Deze functie loopt de mounts wel na en geeft elk ECHT pad terug met zijn
-   methode. Ze leest alleen; er verandert niets aan het routeren zelf.
-
-   EN MET DE NAAM VAN DE FUNCTIE OP DIE LAAG (`laagNaam`). Een route is hier EEN
-   laag per middleware, zelfde pad en methode, in ophangvolgorde: de laatste is
-   de handler, alles ervoor een bewaker. Met de naam erbij is uit de ROUTER te
-   lezen wie een route beschermt (officeAuth, supplierAuth, techAuth) in plaats
-   van dat uit brontekst te raden -- en dat raden was duur: de regex van
-   scripts/lib/routes.js ziet niet wat via app.use('/api/foundation', router) of
-   een voorvoegsel-hulpje hangt, en de vier bewijsproeven (rol, idempotentie,
-   invoer, staat) misten daardoor alle vier exact dezelfde 1257 routes.
-   `laagNaam` is leeg bij een anonieme functie -- de meeste handlers, en dat
-   hoort: alleen de bewakers zijn benoemd. De wikkel in opzet/verzoekketen.js
-   geeft zijn naam door, anders was dit veld op het topniveau altijd leeg. */
-function leesLagen(lagen, voorvoegsel) {
-  const uit = [];
-  for (const l of lagen) {
-    if (l.mount) {
-      const kind = l.fn && l.fn._stack;
-      if (!Array.isArray(kind)) continue;                 // gewone middleware
-      const p = l.prefix === '/' ? '' : String(l.prefix || '');
-      for (const r of leesLagen(kind, voorvoegsel + p)) uit.push(r);
-      continue;
-    }
-    if (typeof l.pad !== 'string') continue;              // RegExp-pad: niet te noemen
-    const pad = (voorvoegsel + l.pad).replace(/\/+$/, '') || '/';
-    uit.push({ pad, methode: l.method || 'ALL', laagNaam: (l.fn && l.fn.name) || '' });
-  }
-  return uit;
 }
 
 /* ---------- meekijken welke routes er matchen ----------
@@ -85,6 +49,10 @@ function opPatroon(fn) { patroonHaak = typeof fn === 'function' ? fn : null; }
 /* De dispatch-index staat in ./routeindex.js -- waarom hij er is, en de drie
    dingen die er mis mee kunnen gaan, staan in de kop van dat bestand. */
 const { maakDispatchIndex } = require('./routeindex');
+const { leesLagen } = require('./routekaart');
+/* Welke ronde van dit verzoek loopt er. Alleen de tweede kans na een opslagbotsing
+   (../db/herkans.js) begint er een nieuwe; een next() uit een verlaten ronde doet niets meer. */
+const RONDE = Symbol.for('rtg.ronde');
 
 /* ---------- een router (ook de app is er een) ---------- */
 function maakRouter() {
@@ -101,13 +69,14 @@ function maakRouter() {
     indexWeg();
   }
 
-  function handle(req, res, klaar) {
-    const startUrl = req.url;
+  // `vanaf`: de laag waarachter het verzoek verdergaat (alleen bij een tweede ronde).
+  function handle(req, res, klaar, vanaf) {
+    const startUrl = req.url, ronde = req[RONDE];
     const buitenParams = req.params || {};
     /* De kandidatenlijst hoort bij ÉÉN url. kandUrl bewaart bij welke; zodra
        req.url verandert (voordeur.js, werving.js) wordt de lijst opnieuw
        gemaakt en teruggezet op de eerstvolgende laag ná de huidige. */
-    let kand = null, kandUrl = null, pn = '', k = 0, vorige = -1;
+    let kand = null, kandUrl = null, pn = '', k = 0, vorige = vanaf === undefined ? -1 : vanaf;
     /* HET OVERSLAAN IS EEN LUS, HET AANROEPEN BLIJFT RECURSIE.
 
        Elke laag die niet past werd overgeslagen met `return next(err)` -- een
@@ -123,6 +92,7 @@ function maakRouter() {
        elke middleware gelijk en groeit de stapel alleen nog met het aantal
        lagen dat echt matcht -- een handvol, geen paar duizend. */
     function next(err) {
+      if (req[RONDE] !== ronde) return undefined;
       for (;;) {
       if (kandUrl !== req.url) {
         kandUrl = req.url;
@@ -149,7 +119,10 @@ function maakRouter() {
            in routekaart en meting op één hoop belanden. */
         const oudVoor = req.routeVoorvoegsel || '';
         if (mm.len) req.routeVoorvoegsel = oudVoor + laag.prefix;
-        const verder = (e) => { req.url = oudUrl; req.params = buitenParams; req.routeVoorvoegsel = oudVoor; next(e); };
+        const hier = vorige, terug = () => { req.url = oudUrl; req.params = buitenParams; req.routeVoorvoegsel = oudVoor; };
+        const verder = (e) => { if (req[RONDE] === ronde) { terug(); next(e); } };
+        // Deze laag mag alles erachter nog een keer laten lopen: zie ../db/herkans.js.
+        if (laag.fn.terugpunt) verder.opnieuw = () => { terug(); handle(req, res, klaar, hier); };
         return voer(laag.fn, laag.fout ? [err, req, res, verder] : [req, res, verder], verder);
       }
 

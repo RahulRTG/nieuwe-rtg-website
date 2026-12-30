@@ -62,7 +62,7 @@ async function betaalOrderVoor(session, body) {
      kassa het venster af; dat is de voorzichtige kant, en het staat in het log. */
   /* In SQLite en JSON is de transactie synchroon, in PostgreSQL een belofte;
      Promise.resolve().then() vangt allebei, ook een synchrone worp. */
-  if (balie) await Promise.resolve().then(() => afhaalcode.betaalEinde(o, !geld.error))
+  if (balie) await Promise.resolve().then(() => afhaalcode.betaalEinde(o, !geld.error, ctx.pay.geldModus === 'motor'))
     .catch(e => require('../../log').log.uitzondering(e, { bron: 'afhaalcode-betaalweg', ref: o.ref }));
   if (geld.error) return geld;   // rekenAf gaf het tegoed al terug
   if (geld.herhaald) return { status: 409, error: 'Al betaald.' };

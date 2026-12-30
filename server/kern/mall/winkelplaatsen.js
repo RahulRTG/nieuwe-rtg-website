@@ -1,9 +1,10 @@
 /* RTG Mall, deelbestand "winkelplaatsen": een bestelling plaatsen en betalen. De
    stappen daarna staan in ./winkelorders.js, het geld in ./winkelbetaling.js. */
 'use strict';
+const { nuVast } = require('../../db/blijvend');
 const MAX_OPEN = 20;
 
-module.exports = ({ crypto, save, eigenC, rijen, vind, schoon, op, loopt, betaling, antwoord, koperBeeld, OPEN }) => {
+module.exports = ({ crypto, save, eigenC, rijen, vind, schoon, op, loopt, betaling, antwoord, koperBeeld, OPEN, bewerkCollectie }) => {
   /* Plaatsen. `rij` komt uit ./catalogus.js (prijs en product van de server);
      `sleutel` is de verzendsleutel van het scherm: een tweede tik geeft dezelfde
      bestelling terug in plaats van een tweede. */
@@ -28,7 +29,10 @@ module.exports = ({ crypto, save, eigenC, rijen, vind, schoon, op, loopt, betali
       note: schoon(data.note, 500), kanaal: 'lid', teBetalen, pas: wie.pas || null, status: OPEN, at: op(), verloop: [{ status: OPEN, at: op() }], ...(sleutel ? { sleutel } : {}) });
     eigenC.bak('winkelBestellingen').unshift(o);
     save();
-    const r = await betaling.betaal(o, { nieuw: true });
+    /* De bestelling, haar nummer en de voorraad liggen vast VOOR er geld beweegt. Botst het verzoek daarna, dan vindt de
+       volgende poging haar terug aan de verzendsleutel en betaalt onder hetzelfde nummer. */
+    await nuVast(bewerkCollectie, { winkelBestellingen: 'lijst', suppliers: 'lijst' }, null, 'mall-wacht:' + o.id);
+    const r = await betaling.betaal(vind(o.id) || o, { nieuw: true });
     return r.error ? r : { ok: true, bestelling: antwoord(vind(o.id) || o) };
   }
   // een bestelling die nog op betaling wacht (de vorige poging bleef onzeker) alsnog betalen

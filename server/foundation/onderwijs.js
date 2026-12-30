@@ -41,10 +41,13 @@ module.exports = (ctx) => {
 
   /* ---------- live (SSE) ---------- */
   const sse = new Map(); // code -> Set van { res, role, studentId }
+  // pas als het verzoek vastligt: anders ziet een leerling een opgave die er niet komt (../mail-na-commit.js)
+  const schrijfNaar = require('../mail-na-commit')((set, payload, filter) => {
+    for (const c of set) if (!filter || filter(c)) { try { c.res.write(payload); } catch (e) {} }
+  });
   function stuur(code, event, data, filter) {
     const set = sse.get(code); if (!set) return;
-    const payload = 'event: ' + event + '\ndata: ' + JSON.stringify(data) + '\n\n';
-    for (const c of set) if (!filter || filter(c)) { try { c.res.write(payload); } catch (e) {} }
+    schrijfNaar(set, 'event: ' + event + '\ndata: ' + JSON.stringify(data) + '\n\n', filter);
   }
   function online(code) {
     const set = sse.get(code); const leerlingen = new Set(); let docent = false;

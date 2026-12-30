@@ -58,7 +58,7 @@ const HUIS = 'De RTFoundation';
 const FREQ = ['jaarlijks'];
 
 module.exports = (ctx, { planVan, standVan }) => {
-  const { nu, rid, schoon, S, audit, euro, save } = ctx;
+  const { nu, rid, schoon, S, audit, euro, save, eenKeer } = ctx;
 
   const M = () => {
     const s = S();
@@ -114,6 +114,7 @@ module.exports = (ctx, { planVan, standVan }) => {
     }
 
     const kenmerk = 'RTF-' + String(plan.id).slice(0, 6).toUpperCase() + '-' + String(M().length + 1).padStart(4, '0');
+    eenKeer((deel, k) => (k === 'giftmachtigingen' ? deel : null), 'kenmerk', kenmerk);   // twee tegelijk telden dezelfde lijst
     /* GRENDEL 1 en regel 4 van ../machtiging.js: per PLAN, en een tweede
        vervangt de eerste van datzelfde plan. */
     const vervangen = regels.vervang(M(), o => o.planId === plan.id, kenmerk, nu());

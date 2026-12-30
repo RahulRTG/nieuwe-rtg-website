@@ -82,7 +82,7 @@ module.exports = (ctx, { antwoordTot, naBetaling }) => {
     for (const r of (lijst || reserveringen()).filter(x => x.aanbetaling)) {
       const a = r.aanbetaling;
       if (betaalVerlopen(r)) {
-        const p = a.poging, bewijs = p && pay() && pay().ontvangstZaak && pay().ontvangstZaak({ codenaam: p.codenaam, supplierCode: r.supplierCode, idem: 'tafelaanbetaling:' + r.id, ref: r.id });
+        const p = a.poging || { codenaam: r.customerCodename, at: nu() }, bewijs = pay() && pay().ontvangstZaak && pay().ontvangstZaak({ codenaam: p.codenaam, supplierCode: r.supplierCode, idem: 'tafelaanbetaling:' + r.id, ref: r.id });
         if (bewijs && bewijs.ok) zetBetaald(r, p.codenaam, p.at);   // het antwoord viel weg, het geld niet
         else { Object.assign(r, { status: 'verlopen', verlopenAt: nu() }); meldGeld(r, 'De betaling voor uw tafel op ' + moment(r) + ' kwam niet op tijd. De tafel is vrijgegeven; er is niets afgeschreven.'); }
         n++; continue;

@@ -7,13 +7,12 @@
    daar bestaat de bestelling al, hier ontstaat de bon op dat moment. Dit
    bestand kwam op 10,4 kB en daarmee over keuringsregel 13. */
 module.exports = (kern, herhaling) => {
-  const { POS_METHODS, app, crypto, db, facturatie, logActivity, pickupCode, save, sseToSupplier, supplierAuth } = kern;
+  const { POS_METHODS, app, facturatie, pickupCode, supplierAuth } = kern;
   const { cadeaukaart } = kern.codebewijsZaak;
+  const kassabon = require('../../../kern/kassa/betaalbon')(kern);
   // dezelfde factuurroutine als de app-kant; zie kern/lidacties/factuur.js
   const { maakFactuurVoorLid } = require('../../../kern/lidacties/factuur');
   const factuurVoorLid = maakFactuurVoorLid(facturatie);
-  const { bonregels } = require('../../../kern/kassa/bonregels');
-  const { bonErbij } = require('../../../kern/kassa/bonlade');
 /* BON EN BETALING STAAN BINNEN eenmalig(), niet alleen de betaling. De
    sleutel lag hier al jaren (kassa.html stuurt `idem` mee) maar ging alleen
    naar RTG Pay, en dan nog alleen bij method 'rtgpay'. Contant en pin kenden
@@ -24,7 +23,7 @@ module.exports = (kern, herhaling) => {
    bevestiging. Zie kern/kassa/herhaling.js: dezelfde sleutel, nooit hetzelfde bedrag. */
 app.post('/api/supplier/pos/sale', supplierAuth, async (req, res) => {
  let factuurOpdracht = null;
- const antwoord = await herhaling.eenmaligVast('sale', req.supplier.code, req.body, async () => {
+ const antwoord = await kassabon.metBon(req.supplier, {}, () => herhaling.eenmaligVast('sale', req.supplier.code, req.body, async () => {
   if (kern.zaakAbonnement?.magDienst?.(req.supplier.code, { nieuweBetaaldeDienst: true }) === false)
     return require('../../../kern/aanmeldingen/abonnementsdiensten').fout();
   let total = Number(req.body.total);
@@ -48,30 +47,14 @@ app.post('/api/supplier/pos/sale', supplierAuth, async (req, res) => {
     total = Math.round(total * f * 100) / 100;
     if (items) items = items.map(i => ({ ...i, prijsNormaal: i.price, price: Math.round(i.price * f * 100) / 100 }));
   }
-  // RTG Pay: de gast toont de betaalcode uit de app; die wordt eerst geind
-  // in het grootboek. Lukt dat niet, dan is er ook geen bon.
-  let betaler = null, betaaldienstKosten = 0;
-  if (method === 'rtgpay') {
-    /* TWEE DRAGERS, EEN INNING: de code van zes tekens (voorgelezen of getypt) of
-       de ondertekende RTG-code die sinds RTG Link in de QR staat. Welke het is,
-       hoeft deze kassa niet te weten -- kern/pay/kasinnen.js kent ze allebei en
-       int ze allebei langs kern/pay/kassa.js. */
-    const p = await kern.kasInnen({
-      supplierCode: req.supplier.code, supplierNaam: req.supplier.name,
-      code: req.body.payCode, centen: Math.round(total * 100), idem: req.body.idem
-    });
-    if (p.error) return { status: p.status || 400, error: p.error };
-    betaler = p.van;
-    // de kosten van de betaaldienst, per transactie DIRECT verrekend met de zaak
-    betaaldienstKosten = p.kosten || 0;
-  }
   /* CADEAUKAART: eerst het saldo eraf, dan pas een bon -- dezelfde volgorde als
      bij RTG Pay hierboven, en om dezelfde reden. Lukt de afboeking niet (kaart
      van een andere zaak, te weinig saldo), dan is er ook geen verkoop, want een
      bon zonder betaling is een gat in de kas. De bon draagt de omzet met zijn
      eigen regels; de verzilvering wordt gemerkt met `viaBon` zodat de
      maandboekhouding hem niet nog een keer telt (TAKEN.md 4.27). */
-  let bonId = crypto.randomBytes(4).toString('hex');
+  const pay = method === 'rtgpay';
+  let bonId = kassabon.nummer('sale', req.supplier.code, pay ? herhaling.sleutelVan(req.body) : null);
   let kaartId = null, kaartRest = null;
   if (method === 'cadeaukaart') {
     /* De claim is atomair (kern/cadeaukaart.js) en onthoudt de sleutel van de
@@ -82,7 +65,7 @@ app.post('/api/supplier/pos/sale', supplierAuth, async (req, res) => {
       bedrag: total, actor: req.actor.name, viaBon: bonId, idem: req.body.idem });
     if (!k.ok) return { status: k.status, error: k.error };
     if (k.herhaald && k.verzilvering && k.verzilvering.viaBon) bonId = k.verzilvering.viaBon;
-    const al = (db.data.posSales[req.supplier.code] || []).find(b => b && b.id === bonId);
+    const al = kassabon.metNummer(req.supplier.code, bonId);
     if (al) return { ok: true, sale: al, betaler: null };
     kaartId = k.kaart.id;
     kaartRest = k.kaart.saldo;
@@ -100,8 +83,8 @@ app.post('/api/supplier/pos/sale', supplierAuth, async (req, res) => {
     room: req.body.room ? String(req.body.room).slice(0, 60) : null,
     /* de kaart bij haar id en nooit bij haar code: een bon wordt getoond, gedeeld
        en bewaard, en een code erop is de code op schijf */
-    items, total, method, betaler, luchtzijde, kaartId, gcRest: kaartRest,
-    betaaldienstKosten: betaaldienstKosten || null,
+    items, total, method, betaler: null, luchtzijde, kaartId, gcRest: kaartRest,
+    betaaldienstKosten: null,
     /* EEN BON UIT DE OFFLINE-WACHTRIJ DRAAGT ZIJN EIGEN MOMENT, maar bepaalt er
        niets mee. `at` blijft de tijd van AANKOMST, want dat is de tijd die de
        server zelf heeft gezien; `offlineVanaf` is wat de kassa erover zegt.
@@ -111,21 +94,19 @@ app.post('/api/supplier/pos/sale', supplierAuth, async (req, res) => {
     offlineVanaf: req.body.offlineVanaf ? String(req.body.offlineVanaf).slice(0, 30) : null,
     at: require('../../../lib/klok').datum().toISOString()
   };
-  db.data.posSales[req.supplier.code] = bonErbij(db.data.posSales[req.supplier.code], sale);
-  save();
-  // het keukenbrein boekt de ingredienten van de bon af via de recepten
-  try { kern.keuken.boekVerkoopAf(req.supplier, items || [], 'kassa (' + req.actor.name + ')'); } catch (e) {}
-  logActivity(req.supplier.code, req.actor, 'rekende € ' + total + ' af (' + method + (sale.room ? ', ' + sale.room : '') + ')');
-  sseToSupplier(req.supplier.code, 'sync', { scope: 'pos' });
-  // automatische factuur voor beide partijen; de koper wordt gekoppeld als er een
-  // RTG-codenaam bij de betaling zat, anders krijgt alleen de zaak de bon.
+  // RTG Pay: de gast toont de betaalcode uit de app; die wordt eerst geind
+  // in het grootboek. Lukt dat niet, dan is er ook geen bon.
+  if (pay) {
+    const p = await kassabon.innen(req.supplier, { sale }, { code: req.body.payCode, idem: req.body.idem,
+      bonStaat: tekst => { req.bijOpslagfout = tekst; } });
+    if (p) return p;
+  }
+  kassabon.zet(req.supplier, sale, null, req.actor);
   // Alleen een nieuwe verkoop levert een opdracht op. Nummering begint pas
   // buiten deze bundel, nadat bon, geld en idem samen zijn bevestigd.
-  factuurOpdracht = { supplierCode: req.supplier.code, supplierNaam: req.supplier.name,
-    codenaam: req.body.codenaam || betaler, koper: { naam: req.body.codenaam || betaler || sale.room || 'Kasklant' },
-    regels: bonregels(items, total, sale.desc), methode: method, ref: sale.id };
-  return { ok: true, sale, betaler };
- });
+  factuurOpdracht = kassabon.factuurVan(req.supplier, sale, req.body.codenaam || sale.betaler);
+  return { ok: true, sale, betaler: sale.betaler };
+ }));
  if (antwoord && antwoord.error) return res.status(antwoord.status || 400).json({ error: antwoord.error });
  if (!antwoord?.ok) return res.json(antwoord);
  // Een replay bewijst de bon, niet haar latere factuur. Zonder bestaande

@@ -15,6 +15,7 @@
 'use strict';
 
 const vierogen = require('./vierogen');
+const { pasAlsVast } = require('../../db/terugdraaien');
 
 module.exports = function maakBesluit({ S, save, nu, boek, norm, uitgever, opslag, app, versie, publiekV, toegankelijk}) {
   /* -------------------------------------------------------------- het aftekenen */
@@ -79,7 +80,8 @@ module.exports = function maakBesluit({ S, save, nu, boek, norm, uitgever, opsla
     // Die historische bundel blijft bewijs, ook als de nieuwe inzending afvalt.
     const historisch = Object.values(S().versies).some(oud => oud.id !== v.id &&
       oud.sleutel === v.sleutel && oud.hash === v.hash && ['ingetrokken', 'gepubliceerd', 'wacht-op-mens'].includes(oud.status));
-    if (keuze === 'geweigerd' && !historisch) opslag.weg(v.sleutel, v.hash);
+    const { sleutel: vanApp, hash } = v;
+    if (keuze === 'geweigerd' && !historisch) pasAlsVast(() => opslag.weg(vanApp, hash));
     boek('versie-' + keuze, v.sleutel, wie, { versie: v.manifest.versie, hash: v.hash, reden: v.besluit.reden, intern: { doorKey } });
     save();
     return { status: 200, ok: true, versie: publiekV(v) };

@@ -15,12 +15,15 @@
      speelt een retourhouder zijn gebruikte rit vrij door opnieuw te tonen.
    - constant-time zoeken over elke hash, ook historische; een treffer bij een
      andere vervoerder telt niet (404, de scope is de vervoerder).
-   - claim() telt de rit in DEZELFDE collectietransactie (PostgreSQL: advisory
-     lock + FOR UPDATE): twee conducteurs die tegelijk scannen tellen een
-     enkeltje een keer. `validaties` op het kaartje is daarna de projectie.
+   - claim() telt de rit in DEZELFDE collectietransactie: twee conducteurs die
+     tegelijk scannen tellen een enkeltje een keer. `validaties` op het kaartje
+     is daarna de projectie; op PostgreSQL liggen die twee samen vast
+     (../../db/metverzoek.js).
    - ruimLegacy() haalt oude kale codes van kaartjes en reizen en honoreert ze
      niet. Het kaartje houdt zijn waarde: de reiziger tikt Toon. */
 'use strict';
+
+const { alsNietVast } = require('../../db/terugdraaien');
 
 const DOEL = 'ov-vervoerbewijs';
 const SCOPE = Object.freeze(['vervoerder.kaart.controle']);
@@ -36,7 +39,7 @@ module.exports = (ctx) => {
   const transactie = werk => bewerkCollectie('mobKaartToegang', bron => {
     if (!bron || typeof bron !== 'object' || Array.isArray(bron)) throw new Error('mobKaartToegang hoort een kaart te zijn');
     return werk(bron);
-  });
+  }, { metVerzoek: true });
 
   let legacyKlaar = false;
   function ruimLegacy() {
@@ -49,7 +52,7 @@ module.exports = (ctx) => {
         if (e && e.kaartje && perCode.has(e.kaartje)) { e.kaartje = perCode.get(e.kaartje); n++; }
     for (const k of kaartjes)
       if (k && Object.prototype.hasOwnProperty.call(k, 'code')) { delete k.code; k.codeLegacy = true; n++; }
-    if (n) save();
+    if (n) { save(); alsNietVast(() => { legacyKlaar = false; }); }
     legacyKlaar = true;
     return n;
   }

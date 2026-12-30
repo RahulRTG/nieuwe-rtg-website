@@ -584,11 +584,17 @@
           if (z === v.zicht) o.selected = true;
           sel.appendChild(o);
         });
-        sel.addEventListener('change', function () {
-          api('/profiel/zicht', { pad: v.pad, niveau: sel.value })
-            .then(function () { toon(null); })
-            .catch(function (e) { toon(e.message); });
-        });
+        /* Een keuze tegelijk per veld. Wie snel twee keer kiest, stuurt de tweede pas als de eerste klaar is:
+           twee tegelijk kunnen elkaar onderweg inhalen, en dan staat de oudste er. */
+        var onderweg = null;
+        function stuurKeuze() {
+          if (onderweg !== null) return;
+          var niveau = onderweg = sel.value;
+          api('/profiel/zicht', { pad: v.pad, niveau: niveau })
+            .then(function () { toon(null); }, function (e) { toon(e.message); })
+            .then(function () { onderweg = null; if (sel.value !== niveau) stuurKeuze(); });
+        }
+        sel.addEventListener('change', stuurKeuze);
         rij.appendChild(sel);
         kaart.appendChild(rij);
       });
@@ -666,6 +672,10 @@
     document.querySelectorAll('.social-nav a').forEach(function (a) {
       a.setAttribute('aria-current', a.id === bij[welke] ? 'page' : 'false');
     });
+    /* Op het bureau ligt dit werkvlak in "Uw volledige overzicht", en dat is dicht tot je het opent. Wie om het
+       profiel of om Ontdek vraagt, krijgt het ook te zien: anders werd alleen de knop onderin actief. */
+    var vlak = welke === 'feed' ? null : $('#' + welke), vouw = vlak && vlak.closest('details');
+    if (vouw) { vouw.open = true; vlak.scrollIntoView({ block: 'start' }); }
   }
 
   $('#profielTab').addEventListener('click', function (e) {

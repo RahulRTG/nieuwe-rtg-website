@@ -65,7 +65,8 @@ module.exports = (kern) => {
     for (const inv of targets) {
       let w, uit;
       try {
-        w = betaalWaarheid.maak({ actor: wie, idem: 'inv:' + inv.id, soort: 'factuur', bronRef: String(inv.id),
+        // `opnieuw`: weigerde de bank een keer, dan mag het lid deze factuur met dezelfde knop nog eens proberen te betalen
+        w = betaalWaarheid.maak({ actor: wie, idem: 'inv:' + inv.id, opnieuw: true, soort: 'factuur', bronRef: String(inv.id),
           centen: Math.max(1, Math.round((inv.bijdrage || 0) * 100)), valuta: 'eur',
           context: { invoiceId: inv.id, wie, own, accountId: own ? req.session.account.id : null } });
         uit = await betaalWaarheid.begin(w.id, { omschrijving: 'RTG factuur ' + inv.id });

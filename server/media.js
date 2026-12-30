@@ -35,6 +35,7 @@ const MIME = mediaBestand.MIME;
 const EXT_VAN_MIME = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 const URL_PREFIX = '/media/';
 const { maakDiskBackend } = require('./media/disk');
+const { pasAlsVast, bijNieuweRonde } = require('./db/terugdraaien');
 
 /* De S3-laag (SigV4-ondertekening, configuratie en backend) staat als
    deelmodule apart; sigV4 en afgeleideSleutel worden hieronder ongewijzigd
@@ -66,11 +67,18 @@ function maakMedia({ dir, env }) {
 
   const soortVanBuffer = mediaBestand.soortVanBuffer;
 
+  /* Een nieuw bestand onder een eigen willekeurige naam. Begint de server het verzoek opnieuw, dan schrijft die
+     ronde haar eigen bestand; dat van de vorige hoort dan bij niemand. */
+  async function zetNieuw(naam, buf) {
+    await put(naam, kluis.versleutelBestand(buf, naam));
+    bijNieuweRonde(() => haalWeg(naam));
+  }
+
   async function bewaarBuffer(buf, opgegevenMime, maxBytes, voorvoegsel) {
     const soort = soortVanBuffer(buf, opgegevenMime);
     if (!soort || (maxBytes && buf.length > maxBytes)) return null;
     const naam = (voorvoegsel || '') + crypto.randomBytes(16).toString('hex') + '.' + soort.ext;
-    await put(naam, kluis.versleutelBestand(buf, naam));
+    await zetNieuw(naam, buf);
     return { naam, mime: soort.mime, kind: soort.kind, bytes: buf.length };
   }
 
@@ -86,7 +94,7 @@ function maakMedia({ dir, env }) {
        gebruiken soortVanBuffer() om de bytes zelf te herkennen. Anders zou een
        strengere uploadpoort oude huur-, schade- en profielfoto's stil breken. */
     const naam = crypto.randomBytes(16).toString('hex') + '.' + EXT_VAN_MIME[m[1]];
-    await put(naam, kluis.versleutelBestand(buf, naam));
+    await zetNieuw(naam, buf);
     return naam;
   }
   async function bewaarPubliek(dataUrl, maxBytes) { const n = await bewaar(dataUrl, maxBytes); return n ? url(n) : null; }
@@ -122,11 +130,17 @@ function maakMedia({ dir, env }) {
     return 'data:' + (MIME[ext] || 'application/octet-stream') + ';base64,' + buf.toString('base64');
   }
   // Best-effort opruimen (backend + cache); niet gewacht, cleanup mag falen.
-  function verwijder(ref) {
-    if (!ref) return;
-    const naam = naamVan(ref);
+  function haalWeg(naam) {
     Promise.resolve(backend.del(naam)).catch(() => {});
     if (cache) Promise.resolve(cache.del(naam)).catch(() => {});
+  }
+  /* PAS ALS HET VASTSTAAT. De rij die naar dit bestand wijst gaat met het verzoek mee, en dat kan nog botsen of
+     geweigerd worden: dan stond de rij er nog en was de foto weg. `nu` is voor een bestand waar geen bewaarde rij
+     naar wijst: een verlopen upload, of een upload waarvan het bewaren net mislukte. */
+  function verwijder(ref, { nu = false } = {}) {
+    if (!ref) return;
+    const naam = naamVan(ref);
+    if (nu) haalWeg(naam); else pasAlsVast(() => haalWeg(naam));
   }
   /* Opruimen dat MOET lukken (kern/vergeten/rest.js): wacht erop en gooit als het object er nog is. */
   async function wis(ref) {

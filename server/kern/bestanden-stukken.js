@@ -4,6 +4,7 @@
    wordt het geheel een keer gecontroleerd en via de gewone upload-weg
    (met quotum en al) weggeschreven. */
 
+const { houdRij } = require('../db/terugdraaien');
 const MAX_STUK = 6 * 1024 * 1024;   // per stuk (base64-tekens), past ruim in de 8MB-body
 const MAX_WACHT_MS = 10 * 60 * 1000; // een upload die 10 minuten stilvalt, ruimen we op
 
@@ -24,6 +25,7 @@ function maakStukken(basis, upload, versieNieuw) {
     const uploadId = 'up' + crypto.randomBytes(8).toString('hex');
     mime = String(mime || '');
     if (!/^[\w.+-]+\/[\w.+-]+$/.test(mime)) mime = 'application/octet-stream';
+    houdRij(lopend, uploadId);
     lopend.set(uploadId, { key, naam: String(naam || ''), map: map || null,
       bid: id ? String(id) : null, mime, stukken: [], op: Date.now() });
     return { uploadId, maxStuk: MAX_STUK };
@@ -36,6 +38,7 @@ function maakStukken(basis, upload, versieNieuw) {
     if (!stuk || stuk.length > MAX_STUK || /[^A-Za-z0-9+/=]/.test(stuk)) {
       return { status: 400, error: 'Dat stuk is niet leesbaar.' };
     }
+    houdRij(lopend, String(uploadId));
     u.stukken.push(stuk); u.op = Date.now();
     // een simpele rem: meer dan 40 MB aan tekens wordt nooit een geldig bestand
     if (u.stukken.reduce((n, s) => n + s.length, 0) > 40 * 1024 * 1024) {
@@ -48,6 +51,7 @@ function maakStukken(basis, upload, versieNieuw) {
   async function klaar(key, uploadId) {
     const u = lopend.get(String(uploadId || ''));
     if (!u || u.key !== key) return { status: 404, error: 'Die upload loopt niet (meer); begin opnieuw.' };
+    houdRij(lopend, String(uploadId));
     lopend.delete(String(uploadId));
     const dataUrl = 'data:' + u.mime + ';base64,' + u.stukken.join('');
 

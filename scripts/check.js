@@ -2281,6 +2281,8 @@ console.log('\n29) de Authorization-kop wordt gelezen om een token te halen, nie
       'poort, en alleen een 2xx gaat de kast in -- een verzonnen kop levert dus nooit een bewaard antwoord op.'],
     ["server/lib/dubbeltik.js|const kop = req.get('authorization') || '';",
       'de dubbeltik VERSLEUTELT de kop tot een hash en kijkt er nooit in. Hij beslist niets over toegang -- de hash bepaalt alleen in welke la het bewaarde antwoord komt, zodat twee bellers met dezelfde idem-sleutel nooit elkaars antwoord krijgen. Een verzonnen kop levert dus hooguit een eigen lege la op; of het verzoek mag, beslist de echte auth verderop in de keten.'],
+    ["server/db/volgorde.js|const kop = (req.headers && req.headers.authorization) || '', koek = (req.headers && req.headers.cookie) || '';",
+      'de kop wordt hier tot SLEUTELMATERIAAL gehasht: twee verzoeken met dezelfde legitimatie tellen als een afzender, en alleen dan geldt dat het laatst gekomen verzoek wint. Er wordt niets verleend. Een verzonnen kop levert een eigen vak op waar niets in staat, en of het verzoek mag beslist de echte auth verderop. Deze laag kan alleen een nieuwe ronde WEIGEREN, nooit iets doorlaten.'],
     ["server/middleware/idempotentie.js|const wie = (req.get('authorization') || '') + '|' + String(req.ip || '');",
       'de kop is hier alleen ONDOORZICHTIG sleutelmateriaal: hij gaat een sha256 in zodat twee afzenders ' +
       'met dezelfde idempotentiesleutel nooit elkaars antwoord krijgen. Er wordt niets uit gelezen en niets ' +

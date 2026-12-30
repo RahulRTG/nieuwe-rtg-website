@@ -63,7 +63,10 @@ function zzpBerekening(land, winstIn, opties) {
     if (sa) out.posten.push({ label: 'Startersaftrek', bedrag: -sa });
     out.posten.push({ label: 'MKB-winstvrijstelling (12,7%)', bedrag: -mkb });
     let vorige = 0, ib = 0;
-    for (const [grens, tarief] of Z.schijven) {
+    /* De bovenste schijf heeft geen grens: in code Infinity, en `null` zodra de tabel is opgeslagen (JSON kent geen
+       oneindig). Zonder deze regel telde die schijf na een herstart voor nul mee. */
+    for (const [einde, tarief] of Z.schijven) {
+      const grens = einde === null ? Infinity : einde;
       const deel = Math.max(0, Math.min(belastbaar, grens) - vorige);
       ib += deel * tarief;
       vorige = grens;

@@ -164,7 +164,10 @@ module.exports = ({ db, save, bewerkCollectie, crypto, boardroomWie, magBoardroo
     opslag: () => S().codelevenscycli, staat: S, nu, rid, crypto, save, bewerkCollectie
   });
 
-  return { nu, rid, schoon, code, naarCenten, euro, S, audit, wie, wieIn,
+  // Een volgnummer van de Foundation komt een keer voor, ook als twee het tegelijk nemen (../../db/hoogstens.js).
+  const eenKeer = (rijen, veld, nummer) => require('../../db/hoogstens').eenKeer('rtfos', rijen, veld, nummer);
+
+  return { nu, rid, schoon, code, naarCenten, euro, S, audit, wie, wieIn, eenKeer,
     rolIn, magRecht, bereik, stadVan, stadVanIn, poort, poortIn, limietVan,
     vogGeldig, codelevenscyclus, VLAGGEN, ROLLEN, RECHTEN, LIMIET };
 };

@@ -5,6 +5,7 @@
    betaling ook na een herstart opnieuw aanbieden. */
 'use strict';
 
+const { stapVan } = require('./staten');
 const WACHT_MS = Object.freeze([60 * 1000, 5 * 60 * 1000, 30 * 60 * 1000, 2 * 60 * 60 * 1000]);
 
 module.exports = function maakAfhandeling(ctx) {
@@ -26,7 +27,7 @@ module.exports = function maakAfhandeling(ctx) {
     gebeurtenis(r, 'AFHANDELING_MISLUKT', { fout: bericht, poging: pogingen });
     save();
     // de provider krijgt een fout terug, en de poging telt: ook waar een weigering niets bewaart (./start.js)
-    if (vast) await Promise.resolve(vast()).catch(() => {});
+    if (vast) await Promise.resolve(vast(null, stapVan(r))).catch(() => {});
     const e = new Error('De bevestigde betaling kon nog niet veilig worden afgehandeld.');
     e.code = 'BETAAL_AFHANDELING_MISLUKT';
     e.cause = oorzaak;

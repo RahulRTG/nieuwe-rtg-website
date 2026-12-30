@@ -5,43 +5,66 @@
 
    HET GELD BEWEEGT HIER NIET: het staat al bij de zaak (./tafel-aanbetaling.js). Op
    de bon komt daarom een eigen regel die zegt hoe dit deel is betaald, zodat de
-   omzet klopt en de lade niet te veel verwacht. */
+   omzet klopt en de lade niet te veel verwacht.
+
+   DE GEWONE KASSA INT DE REST VOORDAT DE BON ER STAAT (../kassa/betaalbon.js). Wat vooraf
+   kwam ligt dan al vast onder het nummer van die bon: een herhaling pakt hetzelfde bedrag en
+   vraagt dus dezelfde rest, en maakt de ronde de bon later alsnog, dan verrekent zij het ook.
+   Kwam er nooit een bon, dan laat het bedrag na een half uur vanzelf los. */
 'use strict';
 const { euro, stand } = require('../reservering/aanbetaling');
+const { blijvend } = require('../../db/blijvend');
+const { bonErbij } = require('../kassa/bonlade');
+const klok = require('../../lib/klok');
+const LOS_NA_MS = 30 * 60000;
 
 module.exports = ({ reserveringen, save, vindTafel, zetTerug, werkTerugAf, meldGeld, nu }) => {
-  const tegoedRijen = (code, tafel) => reserveringen().filter(r => r.supplierCode === code && r.status === 'aangekomen' && r.tafel && r.tafel === tafel && stand(r.aanbetaling) === 'betaald' && !r.aanbetaling.verrekend);
+  const vrij = (v, bon) => !v || (v.bezig && ((bon && v.bon === bon) || klok.nu() - Date.parse(v.sinds) > LOS_NA_MS));
+  const tegoedRijen = (code, tafel, bon) => reserveringen().filter(r => r.supplierCode === code && r.status === 'aangekomen' && r.tafel && r.tafel === tafel && stand(r.aanbetaling) === 'betaald' && vrij(r.aanbetaling.verrekend, bon));
   const tegoed = (code, tafel) => tegoedRijen(code, tafel).reduce((n, r) => n + r.aanbetaling.centen, 0);
   /* Eerst vastpakken, dan de rest innen, dan boeken: twee kassa's rekenen hetzelfde bedrag zo nooit twee keer af. */
-  function pakTegoed(code, tafel, maxCenten) {
+  function pakTegoed(code, tafel, maxCenten, bon) {
     const ids = []; let over = Math.max(0, Math.round(maxCenten));
-    for (const r of tegoedRijen(code, tafel)) {
+    for (const r of tegoedRijen(code, tafel, bon)) {
       const c = Math.min(over, r.aanbetaling.centen);
       if (c <= 0) break;
-      r.aanbetaling.verrekend = { centen: c, bezig: true }; ids.push(r.id); over -= c;
+      r.aanbetaling.verrekend = { centen: c, bezig: true, sinds: nu(), ...(bon ? { bon } : {}) }; ids.push(r.id); over -= c;
     }
     if (ids.length) save();
     const rijen = () => ids.map(vindTafel).filter(r => r && r.aanbetaling.verrekend && r.aanbetaling.verrekend.bezig);
-    return { centen: Math.round(maxCenten) - over,
-      los() { for (const r of rijen()) delete r.aanbetaling.verrekend; if (ids.length) save(); },
-      boek() {
-        for (const r of rijen()) {
-          const c = r.aanbetaling.verrekend.centen, rest = r.aanbetaling.centen - c;
-          if (rest > 0) zetTerug(r, 'Uw rekening was lager dan wat u vooraf betaalde', rest);
-          r.aanbetaling.verrekend = { centen: c, at: nu() };
-          meldGeld(r, euro(c) + ' die u vooraf betaalde is van uw rekening afgegaan.');
-        }
-        if (ids.length) save();
-        return werkTerugAf(ids.map(vindTafel).filter(Boolean));
-      } };
+    return { centen: Math.round(maxCenten) - over, los: () => laatLos(rijen), boek: () => boekAf(rijen()) };
+  }
+  // ook als het verzoek hierna met een weigering eindigt: het bedrag lag al vast
+  const laatLos = rijen => blijvend(() => { const l = rijen(); for (const r of l) delete r.aanbetaling.verrekend; if (l.length) save(); });
+  function boekAf(rijen) {
+    for (const r of rijen) {
+      const c = r.aanbetaling.verrekend.centen, rest = r.aanbetaling.centen - c;
+      if (rest > 0) zetTerug(r, 'Uw rekening was lager dan wat u vooraf betaalde', rest);
+      r.aanbetaling.verrekend = { centen: c, at: nu() };
+      meldGeld(r, euro(c) + ' die u vooraf betaalde is van uw rekening afgegaan.');
+    }
+    if (rijen.length) save();
+    return werkTerugAf(rijen);
   }
 
+  /* De bon van de gewone kassa staat er: het deel vooraf krijgt zijn eigen bon en gaat van de reservering af. Was de
+     rekening intussen al voldaan, dan bleef het vooraf betaalde over en komt het weer vrij. */
+  async function bijBon(posSales, sale, dubbel) {
+    if (!sale.voorafDeel && !sale.vooraf) return;
+    const rijen = () => reserveringen().filter(r => r.aanbetaling && r.aanbetaling.verrekend && r.aanbetaling.verrekend.bezig && r.aanbetaling.verrekend.bon === sale.id);
+    if (dubbel) return void laatLos(rijen);
+    const d = sale.voorafDeel;
+    if (d && !posSales.lijst().some(b => b.id === d.id)) { posSales.zet(bonErbij(posSales.lijst(), voorafBon(sale, d.centen, d.id, d.bon))); save(); }
+    await boekAf(rijen());
+  }
+
+  const voorafBon = ({ voorafDeel, ...sale }, centen, id, bon) => ({ ...sale, id, bon, desc: 'Aanbetaling tafel ' + (sale.room || ''), items: null, total: centen / 100, method: 'rtgpay', betaler: null, betaaldienstKosten: null, vooraf: true });
   /* Een kassabon in twee delen: wat vooraf kwam, en de rest. Samen is het de hele rekening. */
   function bonDelen(sale, centen, id, bon) {
     if (!(centen > 0)) return [sale];
     const rest = Math.round((sale.total * 100 - centen)) / 100;
-    const vooraf = { ...sale, id, bon, desc: 'Aanbetaling tafel ' + (sale.room || ''), items: null, total: centen / 100, method: 'rtgpay', betaler: null, betaaldienstKosten: null, vooraf: true };
+    const vooraf = voorafBon(sale, centen, id, bon);
     return rest > 0 ? [vooraf, { ...sale, total: rest }] : [vooraf];
   }
-  return { tegoed, pakTegoed, bonDelen };
+  return { tegoed, pakTegoed, bonDelen, bijBon };
 };

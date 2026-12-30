@@ -197,13 +197,11 @@ test('schrijft een ander in dezelfde lijst, dan landt de wissing er gewoon naast
       await wachtOpWaarde(async () => (await daar.api('/api/thuis/detail', { id: leeg }, karel.token)).status === 200, { ms: 15000, wat: 'dat de andere server het huis kent' });
       const boekt = () => daar.api('/api/thuis/boek', { id: leeg, van: datum(50), tot: datum(52), gasten: 1 }, karel.token), wist = () => hier.api('/api/privacy/delete', {}, rosa.token);
       const [voor, na] = eerst === 'de boeking' ? [boekt, wist] : [wist, boekt];
+      // de tweede botst, en begint dan vanzelf opnieuw op de stand van de eerste (server/db/herkans.js)
       const uit = await opVolgorde(pool, [voor, na]);
-      assert.deepEqual(uit.map((r) => r.status), [200, 409], eerst + ' eerst: ' + JSON.stringify(uit.map((r) => r.body)).slice(0, 300));
-      // botst haar wissing, dan is er echt niets van gebeurd: ook haar passen en het spoor zeggen dat zij er nog is
+      assert.deepEqual(uit.map((r) => r.status), [200, eerst === 'de boeking' ? 200 : 404], eerst + ' eerst: ' + JSON.stringify(uit.map((r) => r.body)).slice(0, 300));
       const nogVanHaar = [rosa.codenaam in (await bak('pasOvergangen')), rosa.codenaam in (await bak('laatstActief')), (await spoor()).some((r) => r.actor === rosa.sleutel)];
-      assert.deepEqual(nogVanHaar, Array(3).fill(eerst === 'de boeking'), eerst + ' eerst: haar passen, haar bezoekdag, het spoor');
-      const opnieuw = await wachtOpWaarde(async () => { const r = await na(); return r.status !== 409 && r; }, { ms: 15000, wat: 'dat opnieuw proberen verder komt' });
-      assert.equal(opnieuw.status, eerst === 'de boeking' ? 200 : 404);
+      assert.deepEqual(nogVanHaar, [false, false, false], eerst + ' eerst: haar passen, haar bezoekdag, het spoor');
       assert.equal((await bak('thuisHuizen'))[leeg], undefined, 'het huis is weg');
       assert.deepEqual((await bak('thuisBoekingen')).filter((b) => b.huisId === leeg).map((b) => [b.status, b.terugPct, b.host]),
         eerst === 'de boeking' ? [['geannuleerd', 100, '(verwijderd)']] : [], eerst + ' eerst: niemand houdt een verblijf in een huis dat er niet is');
@@ -211,15 +209,17 @@ test('schrijft een ander in dezelfde lijst, dan landt de wissing er gewoon naast
   }));
 
 test('lukt het vastleggen niet, dan is er niets weg; vraagt hij het opnieuw, dan gaat alles weg', { timeout: 240000 }, () => opzet(1,
-  proefstand, async ({ servers: [srv], pool, gebruikers, gids }) => {
+  proefstand, async ({ servers: [srv], pool, gebruikers, gids, bak, spoor }) => {
     const lid = await srv.nieuwLid('wilma');
     maakBetaaldRtgTestaccount(srv.map, lid.email);
-    await srv.lukt('/api/state', {}, lid.token); // zet hem in de ledengids
+    const { codename } = (await srv.lukt('/api/state', {}, lid.token)).state.user; // zet hem in de ledengids
     await srv.lukt('/api/salon/plaats', { tekst: 'Met beeld', media: [{ beeld: PNG, alt: 'stipje' }] }, lid.token);
     await srv.lukt('/api/bestanden/upload', { naam: 'brief.txt', dataUrl: 'data:text/plain;base64,' + Buffer.from('van Wilma').toString('base64') }, lid.token);
     await srv.lukt('/api/verify/upload', { image: PNG }, lid.token);
-    const stand = async () => ({ schijf: srv.schijf(), gids: await gids(lid), account: (await gebruikers()).includes(lid.sleutel) });
-    const voor = await wachtOpWaarde(async () => { const s = await stand(); return s.gids === 1 && s.account && s; }, { ms: 10000, wat: 'zijn account en zijn regel in de gids' });
+    // ook zijn passen, zijn bezoekdag en het spoor zeggen of hij er nog is
+    const stand = async () => ({ schijf: srv.schijf(), gids: await gids(lid), account: (await gebruikers()).includes(lid.sleutel),
+      passen: codename in (await bak('pasOvergangen')), bezocht: codename in ((await bak('laatstActief')) || {}), spoor: (await spoor()).some((r) => r.actor === lid.sleutel) });
+    const voor = await wachtOpWaarde(async () => { const s = await stand(); return s.gids === 1 && s.account && s.passen && s.bezocht && s.spoor && s; }, { ms: 10000, wat: 'zijn account, zijn regel in de gids en wat er nog meer van hem staat' });
     assert.ok(voor.schijf.every((n) => n > 0), JSON.stringify(voor));
 
     await pool.query("CREATE FUNCTION proef_weiger() RETURNS trigger AS $$ BEGIN RAISE EXCEPTION 'proef: vastleggen lukt niet'; END $$ LANGUAGE plpgsql");
@@ -231,7 +231,7 @@ test('lukt het vastleggen niet, dan is er niets weg; vraagt hij het opnieuw, dan
     await wachtOpWaarde(async () => (await lid.login()) === 200, { ms: 20000, wat: 'dat hij weer kan inloggen' });
 
     await srv.lukt('/api/privacy/delete', {}, lid.token);
-    const leeg = { schijf: [0, 0, 0], gids: 0, account: false };
+    const leeg = { schijf: [0, 0, 0], gids: 0, account: false, passen: false, bezocht: false, spoor: false };
     await wachtOpWaarde(async () => JSON.stringify(await stand()) === JSON.stringify(leeg), { ms: 10000, wat: 'dat zijn bestanden weg zijn' }).catch(() => {});
     assert.deepEqual(await stand(), leeg, 'en nu is alles weg');
     assert.equal(await lid.login(), 401);

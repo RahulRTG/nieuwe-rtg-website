@@ -11,6 +11,8 @@ module.exports = (ctx, { ontving, legRitBetaald, klok }) => {
   const rijen = () => opslag.lees('mobOpdrachten');
 
   /* De vervoerder ziet ervan af, of geeft terug wat al betaald is. */
+  // viel het verzoek na de betaling weg, dan ook de poging; het grootboek kent haar dan nog
+  const pogingVan = o => o.ritKosten.poging || { codenaam: o.reizigerCodenaam };
   async function ritKostenVervalt(vervoerder, actor, body = {}) {
     let o = opdrachtMet(schoon(body.ref, 30));
     if (!o || !o.ritKosten || o.vervoerder !== vervoerder) return { status: 404, error: 'Er staan geen kosten bij deze rit.' };
@@ -18,9 +20,10 @@ module.exports = (ctx, { ontving, legRitBetaald, klok }) => {
     if (['vervallen', 'terug'].includes(k.stand)) return { ok: true, herhaald: true, centen: k.stand === 'terug' ? k.centen : 0 };
     if (!reden) return { status: 400, error: 'Schrijf op waarom. De reiziger leest dit.' };
     if (k.stand === 'rekening' && o.factuur) return { status: 409, error: 'Deze kosten staan op factuur ' + o.factuur.nummer + '. Maak bij die factuur een creditnota.' };
-    if (k.stand === 'open' && k.poging) {
-      if (ontving(o, k.poging)) legRitBetaald(o, k.poging.codenaam);
-      else if (klok() - Date.parse(k.poging.at) < POGING_MS) return { status: 409, error: 'De reiziger betaalt op dit moment. Probeer het over twee minuten opnieuw.' };
+    if (k.stand === 'open') {
+      const p = pogingVan(o);
+      if (ontving(o, p)) legRitBetaald(o, p.codenaam);
+      else if (k.poging && klok() - Date.parse(k.poging.at) < POGING_MS) return { status: 409, error: 'De reiziger betaalt op dit moment. Probeer het over twee minuten opnieuw.' };
     }
     if (k.stand === 'betaald') {
       if (!o.reiziger || !k.codenaam) return { status: 409, error: 'Dit lid is niet meer bij RTG. Hier kan geen geld naartoe worden geboekt.' };
@@ -47,7 +50,7 @@ module.exports = (ctx, { ontving, legRitBetaald, klok }) => {
     for (const o of rijen()) {
       const wat = aanZet(o); if (!wat) continue;
       const k = o.ritKosten; n++;
-      if (k.poging && ontving(o, k.poging)) { legRitBetaald(o, k.poging.codenaam); continue; }
+      if (ontving(o, pogingVan(o))) { legRitBetaald(o, pogingVan(o).codenaam); continue; }
       if (wat === 'herinner') { k.herinnerdAt = nu(); ctx.reizigerHoort(o, 'no-show', 'Bij uw rit van ' + ctx.ritRoute(o) + ' staat nog ' + A.euro(k.centen) + ' open voor ' + WAAROM[k.soort] + '. Klopt het niet, dien dan een klacht in bij de rit.'); }
       else { k.stand = 'verlopen'; k.klaarAt = nu(); ctx.vervoerderHoort(o.vervoerder, 'Kosten niet betaald', o.ref + ': de reiziger betaalde ' + A.euro(k.centen) + ' niet binnen dertig dagen. RTG vraagt er niet meer om.'); }
       save();

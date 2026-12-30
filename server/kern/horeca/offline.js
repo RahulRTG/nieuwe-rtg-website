@@ -9,7 +9,7 @@ const kaart = v => v && typeof v === 'object' && !Array.isArray(v);
 const fout = (status, error) => ({ status, error });
 
 module.exports = ({ horeca, schoon }) => {
-  const { nu, id, heleCenten, uitEuro, totaal, Hlees, Hopener } = horeca;
+  const { nu, id, heleCenten, uitEuro, totaal, Hlees, Hopener, bonEenKeer } = horeca;
 
   function normaliseer(b) {
     if (!kaart(b) || typeof b.clientId !== 'string' || !b.clientId || schoon(b.clientId, 60) !== b.clientId) {
@@ -160,6 +160,7 @@ module.exports = ({ horeca, schoon }) => {
     if (plan.error) return plan;
     if (plan.nieuw) {
       const doos = Hopener(zaak)();
+      bonEenKeer(zaak);
       for (const { was, rek } of plan.wijzigingen.values()) {
         if (was) {
           was.regels = rek.regels; was.offlineOntvangsten = rek.offlineOntvangsten; was.at = rek.at;

@@ -7675,8 +7675,8 @@
 /* een tafel afrekenen */
     wrap.querySelectorAll('[data-tafelrek]').forEach(el => {
       const rekenAf = async (extra) => {
+        const body = Object.assign({ room: el.dataset.tafelrek }, extra);
         try {
-          const body = Object.assign({ room: el.dataset.tafelrek }, extra);
           if (body.method === 'rtgpay'){
             /* Met de kaart erbij (leverancier-61.js). Zonder bedrag: bij het
              uitchecken telt de SERVER de open posten op, dus wat deze bon
@@ -7690,8 +7690,9 @@
           if (d.gesplitst) boodschap += ' · '+T('res.gesplitst','gesplitst met')+' '+d.gesplitst.vrienden+' ('+eur(d.gesplitst.perPersoon/100)+' p.p.)';
           if (d.splitsFout) boodschap += ' · '+d.splitsFout;
           toast(boodschap);
+          if (d.melding) window.alert(d.melding);
           await refresh(); renderReserveringen();
-        } catch(e){ toast(e.message); }
+        } catch(e){ betaalFout(body, e); }
       };
       el.querySelectorAll('.js-rekpay').forEach(b => b.addEventListener('click', () => rekenAf({ method: b.dataset.method })));
       // splitsen: een gast betaalt het geheel met RTG Pay, de tafelgenoten
@@ -7942,6 +7943,13 @@
     return c ? c.trim().toUpperCase() : null;
   }
 
+  /* WAT DE KASSA OVER EEN BETALING ZEGT, blijft staan tot het gelezen is. Kwam er geen antwoord, dan weet dit scherm niet of
+     er betaald is; dezelfde bon nog eens afrekenen kan altijd, want de server herkent hem. */
+  function betaalFout(body, e){
+    if (!body.payCode){ toast(e.message); return; }
+    window.alert(e.status ? e.message : T('pos.onzeker','Er kwam geen antwoord, dus het is niet zeker of er betaald is. Reken zo nog eens af; de klant betaalt niet twee keer.'));
+  }
+
   /* DE ENE WEG WAARLANGS EEN BETAALCODE VAN EEN GAST BINNENKOMT. Het
      bedoelingsscherm stond eerst alleen in de POS-verkoop; de andere drie
      kassa-ingangen (uitchecken van een kamer of tafel, en de winkelvloer) namen
@@ -8173,8 +8181,8 @@
     });
     const codeInp = $('#posCode'); if (codeInp) codeInp.addEventListener('keydown', e => { if (e.key==='Enter') redeemCode(); });
     document.querySelectorAll('.js-checkout').forEach(b => b.addEventListener('click', async () => {
+      const body = { room: b.dataset.room, method: b.dataset.method };
       try {
-        const body = { room: b.dataset.room, method: b.dataset.method };
         if (body.method === 'rtgpay'){
           /* Met de kaart erbij (leverancier-61.js). Zonder bedrag: bij het
              uitchecken telt de SERVER de open posten op, dus wat deze bon
@@ -8185,8 +8193,9 @@
         }
         const d = await API.call('/supplier/pos/checkout', body);
         toast(T('pos.checkedout','Uitgecheckt:')+' '+b.dataset.room+', '+eur(d.sale.total)+' ('+methodLabel(d.sale.method)+')');
+        if (d.melding) window.alert(d.melding);
         await refresh(); openTab('kassa');
-      } catch(e){ toast(e.message); }
+      } catch(e){ betaalFout(body, e); }
     }));
   }
 
@@ -8230,10 +8239,9 @@
       if (!(body.total>0)){ toast(T('pos.fillamount','Vul een bedrag in.')); return; }
     }
     if (method === 'rtgpay'){
-      /* De kaart zit in payCodeMetKaart (leverancier-61.js) en stond hier: alle
-         vier de kassa-ingangen delen hem nu, in plaats van deze ene. */
+      // de kaart zit in payCodeMetKaart (leverancier-61.js)
       body.payCode = await payCodeMetKaart(body.total); if (!body.payCode) return;
-      body.idem = RTGIdem('pos');
+      body.idem = RTGIdemBon('pos', body);
     }
     /* Cadeaukaart: de bon draagt de omzet en trekt het saldo af, in EEN
        handeling. Daarom hoort de code hier en niet in het boekhoudscherm --
@@ -8244,12 +8252,13 @@
     }
     try {
       const d = await API.call('/supplier/pos/sale', body);
-      bon = {};
+      bon = {}; RTGIdemBon.klaar('pos');
       toast(T('pos.done','Afgerekend:')+' '+eur(d.sale.total)+' ('+methodLabel(d.sale.method)+'), '+T('pos.bonnr','bon')+' '+d.sale.bon+
         (d.sale.kaartId ? ' · '+T('pos.gcrest','restsaldo')+' '+eur(d.sale.gcRest) : '')+
         (d.sale.betaaldienstKosten ? ' · '+T('pos.kosten','betaaldienst')+' '+eur(d.sale.betaaldienstKosten/100)+' '+T('pos.kostendirect','direct verrekend') : ''));
+      if (d.melding) window.alert(d.melding);
       await refresh(); openTab('kassa');
-    } catch(e){ toast(e.message); }
+    } catch(e){ betaalFout(body, e); }
   }
 
   // ---- kamers (hotel/appartement): beschikbaarheid + housekeeping ----

@@ -50,6 +50,7 @@ module.exports = (ctx) => {
     r.status = 'tegenvoorstel';
     r.tegenvoorstel = { tijd, geldigTot: new Date(Date.now() + min * 60000).toISOString(), op: nu(),
       door: actor && actor.manager ? 'manager' : 'medewerker' };
+    capaciteit.houdPlek(supplier, r.datum, tijd);
     save();
     notify(r.customerKey, { icon: 'table', title: supplier.name,
       body: 'Om ' + oud + ' lukt het niet. Wij kunnen u om ' + tijd + ' ontvangen en houden die tafel ' + min + ' minuten vast.', scope: 'orders' });

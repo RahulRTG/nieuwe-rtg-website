@@ -15,10 +15,9 @@
       if (!(body.total>0)){ toast(T('pos.fillamount','Vul een bedrag in.')); return; }
     }
     if (method === 'rtgpay'){
-      /* De kaart zit in payCodeMetKaart (leverancier-61.js) en stond hier: alle
-         vier de kassa-ingangen delen hem nu, in plaats van deze ene. */
+      // de kaart zit in payCodeMetKaart (leverancier-61.js)
       body.payCode = await payCodeMetKaart(body.total); if (!body.payCode) return;
-      body.idem = RTGIdem('pos');
+      body.idem = RTGIdemBon('pos', body);
     }
     /* Cadeaukaart: de bon draagt de omzet en trekt het saldo af, in EEN
        handeling. Daarom hoort de code hier en niet in het boekhoudscherm --
@@ -29,12 +28,13 @@
     }
     try {
       const d = await API.call('/supplier/pos/sale', body);
-      bon = {};
+      bon = {}; RTGIdemBon.klaar('pos');
       toast(T('pos.done','Afgerekend:')+' '+eur(d.sale.total)+' ('+methodLabel(d.sale.method)+'), '+T('pos.bonnr','bon')+' '+d.sale.bon+
         (d.sale.kaartId ? ' · '+T('pos.gcrest','restsaldo')+' '+eur(d.sale.gcRest) : '')+
         (d.sale.betaaldienstKosten ? ' · '+T('pos.kosten','betaaldienst')+' '+eur(d.sale.betaaldienstKosten/100)+' '+T('pos.kostendirect','direct verrekend') : ''));
+      if (d.melding) window.alert(d.melding);
       await refresh(); openTab('kassa');
-    } catch(e){ toast(e.message); }
+    } catch(e){ betaalFout(body, e); }
   }
 
   // ---- kamers (hotel/appartement): beschikbaarheid + housekeeping ----

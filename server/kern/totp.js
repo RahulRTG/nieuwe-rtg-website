@@ -8,6 +8,7 @@
    base32) in de omgeving en voer dezelfde sleutel in een authenticator-app
    in. Zonder de omgeving-variabele blijft de tweede factor uit (demo). */
 const crypto = require('crypto');
+const { houdRij } = require('../db/terugdraaien');
 
 // base32 (RFC 4648) decoderen: zo delen authenticator-apps hun sleutels
 function base32Decode(s) {
@@ -77,6 +78,7 @@ function totpOk(secretBase32, invoer, tMs) {
   const tot = gebruikt.get(sleutel);
   if (tot != null && tot > nu) return false;   // deze code is al gebruikt
   veeg(nu);
+  houdRij(gebruikt, sleutel);
   gebruikt.set(sleutel, nu + VENSTER_MS);
   return true;
 }

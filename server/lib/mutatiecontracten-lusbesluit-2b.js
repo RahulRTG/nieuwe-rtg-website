@@ -83,7 +83,7 @@ const CONTRACTEN = {
     'auth; de handler eist het eigen account'),
   'POST /api/supplier/care/agenda': eenKeer('supplier.care.agenda',
     KAAL + 'Gelezen: careAgenda (kern/care/zaak.js) leest de afspraken van een dag. Toont zij een gedeeld zorgprofiel, ' +
-    'dan schrijft zorgVoor (kern/gastzorg.js) een inzageregel voor het lid, hooguit een per lid en zaak per 24 uur; een ' +
+    'dan komt er in kern/gastzorg.js een inzageregel voor het lid, hooguit een per lid en zaak per 24 uur; een ' +
     'tweede oproep binnen die tijd schrijft dus geen tweede regel. De ronde had geen afspraak met gedeeld profiel, dus ' +
     'die regel is gelezen en niet gemeten.',
     'supplierAuth; een zaak die geen zorgaanbieder is krijgt 409, en persoonlijke bevoegdheid bepaalt per afspraak wat zichtbaar is')

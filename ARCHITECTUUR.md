@@ -19,12 +19,12 @@ Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 | Wat | Aantal |
 |---|---|
 | API-endpoints | 5862 |
-| servermodules (`server/**/*.js`) | 5798 |
+| servermodules (`server/**/*.js`) | 5799 |
 | routebestanden (`server/routes/**`) | 726 |
 | kernmodules (`server/kern/**`) | 3646 |
 | schermen (`public/**/*.html`) | 332 |
 | gedeelde browsermodules (`public/shared/*.js`) | 515 |
-| toetsbestanden (`test/*.test.js`) | 3539 |
+| toetsbestanden (`test/*.test.js`) | 3541 |
 | schermtoetsen (`test/*.e2e.js`) | 705 |
 
 ## 2. De weg van een verzoek
@@ -128,7 +128,7 @@ luister
 Acht domeinen, uit `server/opzet/routes.js`. Met `RTG_DOMAINS=member,social` draait
 een proces alleen die domeinen; een gateway (`server/poort.js`) stuurt de
 padvoorvoegsels dan naar het juiste proces. **Die belofte is nog niet waargemaakt:**
-zie §5 -- er zijn nog 194 kern-namen die meer dan één domein aanraakt.
+zie §5 -- er zijn nog 193 kern-namen die meer dan één domein aanraakt.
 
 | Domein | Endpoints | Routebestanden | Zonder bewaker | Bereik in kern |
 |---|---|---|---|---|
@@ -158,9 +158,9 @@ cluster, translate), de foundation-mount, SSO, SCIM, onboarding en de losse takk
 
 | Meting | Nu |
 |---|---|
-| kern-namen die routes aanraken | 1319 |
-| daarvan door **meer dan één** domein (de echte koppeling) | 194 |
-| daarvan door precies één domein | 1125 |
+| kern-namen die routes aanraken | 1317 |
+| daarvan door **meer dan één** domein (de echte koppeling) | 193 |
+| daarvan door precies één domein | 1124 |
 | breedste enkele routebestand | 44 namen |
 | gepakt uit kern en nergens gebruikt | 0 |
 
@@ -172,7 +172,7 @@ domein. Alle vijf getallen staan in `NORM.json` aan een ratel en mogen alleen za
 domein van buiten nodig heeft, en dus wat er zou moeten overblijven:
 
 ```
-app(220) auth(138) supplierAuth(69) officeAuth(51) db(44) liveCodename(36) status(33)
+app(218) auth(136) supplierAuth(69) officeAuth(51) db(44) liveCodename(36) status(33)
 accounts(31) schoon(23) rtf(23) boardroomWie(22) managerOnly(22) codenaamVan(21)
 save(20) tooManyTries(14) geenGast(14) express(14) boardroomAuth(14) findSupplier(13)
 crypto(12) keyVanCodenaam(12) appUrl(11) pay(11) anthropic(11) noteFailedTry(10)

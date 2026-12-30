@@ -62,6 +62,8 @@ module.exports = (kern) => {
     return { s, rek };
   }
 
+  require('./eten-lus')(kern, { eigenRekening });
+
   app.post('/api/gast/eten/ontdekken', auth, (req, res) => res.json(resultaat(req, 'ontdekken')));
   app.post('/api/gast/eten/zoeken', auth, (req, res) => res.json(resultaat(req, 'zoeken')));
   app.post('/api/gast/eten/concierge', auth, (req, res) => res.json(resultaat(req, 'concierge')));

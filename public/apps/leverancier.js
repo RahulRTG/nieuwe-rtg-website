@@ -10186,7 +10186,7 @@
         : etenRol==='management' ? 'Prijs, betaling, SLA en audit zijn één orderbeeld.' : 'Gerechten, modifiers, timing en station.';
     return '<article class="eten-order'+(vertraagd?' vertraagd':'')+'"><div class="eten-orderkop"><div><h4>'+esc(o.klant && o.klant.codenaam || 'Gast')+'</h4><p>'+esc(o.rekeningId || o.ref || o.id)+' · '+esc(o.kanaal)+'</p></div><span class="eten-fase">'+esc(o.status.label)+'</span></div>'+producten+
       (o.allergieControle || allergenen.length ? '<div class="eten-alert"><b>Allergiecontrole</b>'+(allergenen.length?' · '+esc(allergenen.join(', ')):' · persoonlijke controle vereist')+'</div>' : '')+
-      '<div class="eten-meta"><span>ETA '+(o.eta?esc(o.eta.minuten)+' min':'niet bekend')+'</span>'+(o.code?'<span>Code '+esc(o.code)+'</span>':'')+'<span>'+esc(o.statussen.betaling)+'</span></div><p class="eten-perfect"><b>Perfect Arrival</b> · '+esc(o.perfectArrival && o.perfectArrival.advies || roltekst)+'</p><div class="eten-actie"><strong>'+etenBedrag(o.prijs && o.prijs.totaal)+'</strong>'+(o.volgende?'<button class="obtn primary" data-eten-status="'+esc(o.volgende)+'" data-eten-rekening="'+esc(o.rekeningId)+'">'+esc(etenLabel(o.volgende))+'</button>':'<span class="soft-xs">'+esc(roltekst)+'</span>')+'</div></article>';
+      '<div class="eten-meta"><span>ETA '+(o.eta?esc(o.eta.minuten)+' min':'niet bekend')+'</span>'+(o.code?'<span>Code '+esc(o.code)+'</span>':'')+'<span>'+esc(o.statussen.betaling)+'</span></div><p class="eten-perfect"><b>Perfect Arrival</b> · '+esc(o.perfectArrival && o.perfectArrival.advies || roltekst)+'</p><div class="eten-actie"><strong>'+etenBedrag(o.prijs && o.prijs.totaal)+'</strong>'+(o.volgende?'<button class="obtn primary" data-eten-status="'+esc(o.volgende)+'" data-eten-rekening="'+esc(o.rekeningId)+'">'+esc(etenLabel(o.volgende))+'</button>':'<span class="soft-xs">'+esc(roltekst)+'</span>')+'</div>'+etenLusHtml(o)+'</article>';
   }
   /* Opbouw en bediening van het werkblad; de kaart zelf staat in 84a. */
   function renderEtenWerkblad(){
@@ -10211,6 +10211,7 @@
    want de delen van een bundel worden achter elkaar geplakt
    (scripts/bundel.js). */
   function bindEtenWerkblad(el){
+    bindEtenLus(el);
     el.querySelectorAll('[data-eten-rol]').forEach(b => b.addEventListener('click', () => { etenRol=b.dataset.etenRol; try{localStorage.setItem('rtg_eten_rol',etenRol);}catch(e){} laadEtenWerkblad(true); }));
     el.querySelectorAll('[data-eten-filter]').forEach(b => b.addEventListener('click', () => { const f=b.dataset.etenFilter; etenFilters=etenFilters.includes(f)?etenFilters.filter(x=>x!==f):etenFilters.concat(f); laadEtenWerkblad(true); }));
     const zoek = () => { etenZoek=$('#etenZoek').value.trim(); laadEtenWerkblad(true); };
@@ -10326,6 +10327,45 @@
       catch(e){ toast(e.message); }
     });
   }
+  /* RTG ETEN: DE WEG TERUG op de orderkaart. De heenweg (aannemen tot geleverd)
+     staat in ./leverancier-84.js; hier staat wat er kan als een bestelling niet
+     gewoon doorloopt. Welke knop er mag staan, zegt de server mee in de order;
+     hij beslist bij de tik opnieuw. */
+  function etenLusHtml(o){
+    if (o.bron !== 'horecarekening') return '';
+    const id = esc(o.rekeningId), a = o.acties || {}, uit = [];
+    const knop = (doe, tekst, soort) => '<button class="obtn'+(soort?' '+soort:'')+'" data-eten-lus="'+doe+'" data-eten-rekening="'+id+'">'+esc(tekst)+'</button>';
+    if (o.gestopt){
+      const g = o.gestopt;
+      uit.push('<p class="eten-perfect"><b>'+esc(T('eten.gestopt','Niet doorgegaan'))+'</b> · '+esc(g.reden || '')+(g.terugCenten?' · '+etenBedrag(g.terugCenten)+' '+esc(T('eten.terug','terugbetaald')):'')+'</p>');
+      if (g.geldNogBezig) uit.push('<div class="eten-alert">'+esc(T('eten.geldnog','Het geld is nog niet terug bij de gast.'))+'</div>'+knop('weiger', T('eten.afmaken','Teruggave afmaken'), 'primary'));
+      return uit.join('');
+    }
+    if (o.wachtOpZaak) uit.push('<div class="eten-alert">'+esc(T('eten.wacht','De gast heeft betaald en wacht op uw antwoord.'))+'</div>');
+    if (a.weigeren) uit.push(knop('weiger', T('eten.weiger','Weigeren'), 'warn'));
+    return uit.length ? '<div class="eten-filters">'+uit.join('')+'</div>' : '';
+  }
+
+  function bindEtenLus(el){
+    const orders = () => (etenWerk && etenWerk.orders) || [];
+    const doe = async (b, pad, body, klaar) => {
+      b.disabled = true;
+      try { await API.call(pad, body); toast(klaar); }
+      catch(e){ toast(e.message); b.disabled = false; }
+      await laadEtenWerkblad(true);
+    };
+    const taken = {
+      weiger(b, o){
+        const reden = o.gestopt ? o.gestopt.reden : (window.prompt(T('eten.waarom','Waarom gaat deze bestelling niet door? De gast leest dit.')) || '').trim();
+        if (reden) return doe(b, '/supplier/eten/weiger', { rekeningId:o.rekeningId, reden }, T('eten.geweigerd','De bestelling is gestopt en de gast heeft bericht.'));
+      }
+    };
+    el.querySelectorAll('[data-eten-lus]').forEach(b => b.addEventListener('click', () => {
+      const o = orders().find(x => x.rekeningId === b.dataset.etenRekening), taak = taken[b.dataset.etenLus];
+      if (o && taak) taak(b, o);
+    }));
+  }
+
   /* ---------- ledenprijsgarantie: een lid zag uw prijs elders lager ----------
      Op Home en niet onder Bestellingen: ook een zaak zonder kaart kan er een
      krijgen. Leeg blijft het blok weg. Beslissen is voor de manager. */

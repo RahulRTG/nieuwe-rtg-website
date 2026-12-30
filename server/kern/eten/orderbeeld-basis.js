@@ -8,12 +8,14 @@ const tijd = v => v ? String(v).slice(11, 16) : null;
 const laatste = (lijst, veld) => lijst.map(x => x && x[veld]).filter(Boolean).sort().pop() || null;
 
 function totalen(rek) {
-  const bruto = (rek.regels || []).reduce((n, r) => n + bedrag(r.centen) * Math.max(1, Number(r.aantal) || 1), 0);
+  // dezelfde som als kern/horeca.js: een gecorrigeerde regel telt nul, en wat terugging is niet meer betaald
+  const bruto = (rek.regels || []).reduce((n, r) => r.gecorrigeerd ? n : n + bedrag(r.centen) * Math.max(1, Number(r.aantal) || 1), 0);
   let korting = 0;
   for (const k of (rek.kortingen || [])) korting += k.procent ? Math.round(bruto * Number(k.procent) / 100) : bedrag(k.centen);
   korting = Math.min(bruto, korting);
   const fooi = bedrag(rek.fooiCenten);
-  const betaald = (rek.betalingen || []).reduce((n, b) => n + bedrag(b.centen), 0);
+  const betaald = (rek.betalingen || []).reduce((n, b) => n + bedrag(b.centen), 0)
+    - (rek.terugbetalingen || []).reduce((n, x) => n + (x.stand === 'uitgevoerd' ? bedrag(x.centen) : 0), 0);
   return { bruto, korting, fooi, totaal:bruto - korting + fooi, betaald,
     openstaand:bruto - korting + fooi - betaald, valuta:'EUR' };
 }
@@ -29,13 +31,15 @@ function productieVan(regels) {
 }
 
 function acceptatieVan(rek, regels) {
-  if (rek.status === 'oninbaar' || rek.status === 'geannuleerd') return 'geweigerd';
+  if (rek.status === 'oninbaar' || rek.status === 'geannuleerd' || rek.stopt) return 'geweigerd';
   if (regels.some(r => r.bevestiging === 'wacht')) return 'controle';
   if (rek.geaccepteerdAt || regels.some(r => ['gestart','bereid','klaar','uitgegeven'].includes(r.stand))) return 'geaccepteerd';
   return 'ontvangen';
 }
 
 function betalingVan(rek, t) {
+  const terug = (rek.terugbetalingen || []).length > 0;
+  if (rek.status === 'geannuleerd' || rek.stopt) return !(rek.betalingen || []).length ? 'vervallen' : terug && t.betaald <= 0 ? 'terugbetaald' : 'terugbetaling-loopt';
   if (rek.status === 'terugbetaald' || rek.betaalStatus === 'terugbetaald') return 'terugbetaald';
   if (t.openstaand <= 0 || rek.betaalStatus === 'bevestigd') return 'betaald';
   if (rek.betaalSlot || ['wacht','processing','in-behandeling'].includes(rek.betaalStatus)) return 'in-behandeling';

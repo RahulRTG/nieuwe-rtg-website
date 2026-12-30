@@ -7,6 +7,7 @@
    want de delen van een bundel worden achter elkaar geplakt
    (scripts/bundel.js). */
   function bindEtenWerkblad(el){
+    bindEtenLus(el);
     el.querySelectorAll('[data-eten-rol]').forEach(b => b.addEventListener('click', () => { etenRol=b.dataset.etenRol; try{localStorage.setItem('rtg_eten_rol',etenRol);}catch(e){} laadEtenWerkblad(true); }));
     el.querySelectorAll('[data-eten-filter]').forEach(b => b.addEventListener('click', () => { const f=b.dataset.etenFilter; etenFilters=etenFilters.includes(f)?etenFilters.filter(x=>x!==f):etenFilters.concat(f); laadEtenWerkblad(true); }));
     const zoek = () => { etenZoek=$('#etenZoek').value.trim(); laadEtenWerkblad(true); };

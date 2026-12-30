@@ -19,10 +19,9 @@ module.exports = (kern) => {
   /* De codenaam van het lid. Nooit de echte naam en nooit de sleutel: de
      identiteitskluis blijft gescheiden, ook als de bezorger voor de deur staat
      -- die krijgt een adres, geen personalia. */
-  /* De handle van een lid op een rekening komt uit kern/gast/naad.js. Hij
-     stond hier en in foodcourt.js woordelijk hetzelfde, en die twee moeten
-     dezelfde handle opleveren: anders vinden je bezorgbestellingen en je
-     foodcourt-mandje elkaar niet meer, zonder enige foutmelding. */
+  /* De handle van een lid op een rekening komt uit kern/gast/naad.js, dezelfde
+     als in foodcourt.js: anders vinden je bezorgbestellingen en je mandje
+     elkaar niet meer, zonder enige foutmelding. */
   const handleVan = naad.handleVanReq;
 
   const zaakVan = (req, res) => {
@@ -45,7 +44,7 @@ module.exports = (kern) => {
 
   // de promotiecode: rem op raden en de atomaire claim (./korting-buiten.js)
   const { lidVan, geremd, telMislukt, claimVoor, zetKorting } = require('./korting-buiten')({ kern, korting });
-  const { herhaling, zetBetaalwijze } = require('./herhaling-buiten')({ horeca, orderlaag, naad, betaalBuiten, save: kern.save });
+  const { herhaling, zetBetaalwijze } = require('./herhaling-buiten')({ kern, horeca, orderlaag, naad, betaalBuiten, save: kern.save });
 
   /* ---------- kan het hier bezorgd worden ----------
      Bewust ook te stellen VOORDAT er iets in het mandje zit: wie eerst een
@@ -62,9 +61,8 @@ module.exports = (kern) => {
       datum: sloten.datum, sloten: sloten.sloten.filter(x => !x.vol) }));
   });
 
-  /* Eén controlepoort voor bezorgen én afhalen. De naam blijft onder bezorg
-     omdat dit scherm en deze ledensessie daar al hun API-ruimte hebben; het
-     veld `kanaal` maakt het antwoord ondubbelzinnig. */
+  /* Eén controlepoort voor bezorgen én afhalen; het veld `kanaal` maakt het
+     antwoord ondubbelzinnig. */
   app.post('/api/gast/bezorg/checkout', auth, (req, res) => {
     if (kern.gegevensStop(req, res, 'bestelling')) return;
     const s = zaakVan(req, res); if (!s) return;
@@ -127,7 +125,7 @@ module.exports = (kern) => {
     let slot = null;
     if (b.tijd) {
       const minuten = Math.max(5, Math.min(120, (rek.regels || []).length * 5));
-      slot = bezorglaag.reserveerSlot(s.code, { datum: b.datum, tijd: b.tijd, minuten });
+      slot = kern.etenLus.neemSlot(s.code, rek, { datum: b.datum, tijd: b.tijd, minuten });
       if (slot.error) {
         orderlaag.herhaling.zetHalf(s.code, b.idem, true); // met een andere tijd maakt dezelfde knop haar af
         werkStaat();
@@ -158,6 +156,8 @@ module.exports = (kern) => {
     orderlaag.herhaling.zetHalf(s.code, b.idem, false);
     orderlaag.audit(rek, { actor: handle, bron: 'gast', apparaat: schoon(b.apparaat, 40) || null,
       wat: kanaal, naar: (b.tijd || 'zonder tijd') });
+    // online betaald meldt zich pas na de betaling (./betalen-buiten.js)
+    if (rek.betaalVoorkeur !== 'online') kern.etenLus.nieuweBestelling(s.code, rek);
     kern.save();
 
     res.json({ ok: true, kanaal, toegevoegd: uit.toegevoegd, bevestiging: uit.bevestiging || null,

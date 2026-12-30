@@ -42,12 +42,26 @@ module.exports = function projecteerRekening({ zaakcode, zaak, rekening, horecaD
     eta:{ minuten:etaMinuten, verwachtAt:verwachtAt(nuMs, etaMinuten),
       keukenMinuten:minutenKeuken, ritMinuten:rit,
       uitleg:etaMinuten ? minutenKeuken + ' min keuken' + (rit ? ' + ' + rit + ' min rit' : '') + (extra ? ' + ' + extra + ' min capaciteitsmarge' : '') : 'Afgerond' },
+    gestopt:rek.geannuleerd || rek.stopt ? { door:(rek.geannuleerd || rek.stopt).door, reden:(rek.geannuleerd || rek.stopt).reden,
+      at:(rek.geannuleerd || rek.stopt).at, geldNogBezig:!!rek.stopt,
+      terugCenten:(rek.terugbetalingen || []).reduce((n, x) => n + (x.stand === 'uitgevoerd' ? x.centen : 0), 0) } : null,
+    wachtOpZaak:!!rek.wachtOpZaak,
     tijdlijn:b.tijdlijnVan(rek, assen, fase), allergieControle:regels.some(r => r.bevestiging === 'wacht'),
     wijzigingen:(rek.audit || []).slice(-60),
-    acties:{ opnieuw:true, probleem:fase !== 'geannuleerd', beoordelen:fase === 'geleverd', factuur:t.betaald > 0 },
+    acties:{ opnieuw:true, annuleren:magAnnuleren(rek, assen), weigeren:magWeigeren(rek), probleem:fase !== 'geannuleerd', beoordelen:fase === 'geleverd', factuur:t.betaald > 0 },
     _rekening:rek
   };
 };
+
+/* Dezelfde grens als kern/eten/stoppen.js; die beslist, dit zet de knop neer. */
+function magAnnuleren(rek, assen) {
+  return ['open','betaald'].includes(rek.status) && assen.productie === 'wacht' && !(rek.fulfillment && rek.fulfillment.status) &&
+    !(rek.betalingen || []).some(x => !x.waarheidId && !(x.bonId && x.bonRef));
+}
+
+function magWeigeren(rek) {
+  return ['open','betaald'].includes(rek.status) && !(rek.fulfillment && rek.fulfillment.status);
+}
 
 function verwachtAt(nuMs, minuten) {
   const datum = klok.datum();

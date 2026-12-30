@@ -3,8 +3,15 @@
 module.exports = ({ kern, zaakVan, handleVan, horeca, orderlaag, buitenshuis, findSupplier, stuur }) => {
   const { app, auth } = kern;
   const etenBeeld = require('../../kern/eten/orderbeeld');
-  app.post('/api/gast/bezorg/mijn', auth, (req, res) => {
+  app.post('/api/gast/bezorg/mijn', auth, async (req, res) => {
     const handle = handleVan(req);
+    // wat zonder antwoord bleef of nog bij de bank ligt, eerst nalopen (kern/eten/lus.js)
+    const perZaak = new Map();
+    for (const b of buitenshuis.mijne(kern.db, handle)) {
+      const r = horeca.H(b.zaakcode).rekeningen[b.rekeningId];
+      if (r) perZaak.set(b.zaakcode, (perZaak.get(b.zaakcode) || []).concat(r));
+    }
+    for (const [code, rekeningen] of perZaak) await kern.etenLus.loopNa(code, rekeningen);
     const bestellingen = buitenshuis.mijne(kern.db, handle).map(b => {
       const rek = horeca.H(b.zaakcode).rekeningen[b.rekeningId];
       const deelnemer = rek && (rek.deelnemers || []).find(d => d.handle === handle);

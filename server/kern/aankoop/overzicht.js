@@ -37,10 +37,10 @@ module.exports = ({ deps, nu, bronnen, alles, telt, wie }) => {
   }
 
   /* De medewerker: alleen zijn eigen aankopen. De factuur is van zijn bedrijf. */
-  function mijn(key) {
+  function mijn(key, max = 50) {
     const uit = [], geen = new Map();
     for (const [b, rij] of alles()) if (key && b.key(rij) === key) { const r = basis(b, rij, geen); delete r.factuur; uit.push({ ...r, bedrijf: rij.zakelijk.orgNaam }); }
-    return { ok: true, aankopen: uit.sort(nieuwste).slice(0, 50) };
+    return { ok: true, aankopen: uit.sort(nieuwste).slice(0, max) };
   }
 
   /* De verkoper: wat hij aan bedrijven factureerde. Zonder kostenplaats en zonder reden: die

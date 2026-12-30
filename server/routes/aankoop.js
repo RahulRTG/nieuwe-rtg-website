@@ -32,19 +32,19 @@ module.exports = (kern) => {
     if (r.ok) logActivity(req.supplier.code, req.actor, 'wijzigde de regels voor zakelijke aankopen');
     stuur(res, r.ok ? { ok: true } : r);
   }));
-  const zaakHandeling = (pad, doe, log) => app.post('/api/supplier/aankoop/' + pad, supplierAuth, manager(async (req, res, b) => {
+  const zaakHandeling = (doe, log) => manager(async (req, res, b) => {
     const r = await doe(req.supplier.code, req.actor, b);
     if (r.ok && !r.herhaald) { logActivity(req.supplier.code, req.actor, log(b)); sseToSupplier(req.supplier.code, 'sync', { scope: 'aankoop' }); }
     stuur(res, r);
-  }));
-  zaakHandeling('besluit', (z, a, b) => laag().besluit(z, a, b), b => (b.akkoord === true ? 'keurde een zakelijke aankoop goed' : 'wees een zakelijke aankoop af'));
-  zaakHandeling('intrekken', (z, a, b) => laag().trekIn(z, a, b), () => 'trok een zakelijke aankoop in');
-  zaakHandeling('bezwaar', (z, a, b) => laag().bezwaar(z, b), () => 'meldde dat een factuur niet klopt');
-  zaakHandeling('voldaan', (z, a, b) => laag().voldaan(z, b), () => 'meldde een factuur als voldaan');
+  });
+  app.post('/api/supplier/aankoop/besluit', supplierAuth, zaakHandeling((z, a, b) => laag().besluit(z, a, b), b => (b.akkoord === true ? 'keurde een zakelijke aankoop goed' : 'wees een zakelijke aankoop af')));
+  app.post('/api/supplier/aankoop/intrekken', supplierAuth, zaakHandeling((z, a, b) => laag().trekIn(z, a, b), () => 'trok een zakelijke aankoop in'));
+  app.post('/api/supplier/aankoop/bezwaar', supplierAuth, zaakHandeling((z, a, b) => laag().bezwaar(z, b), () => 'meldde dat een factuur niet klopt'));
+  app.post('/api/supplier/aankoop/voldaan', supplierAuth, zaakHandeling((z, a, b) => laag().voldaan(z, b), () => 'meldde een factuur als voldaan'));
 
   // de verkoper
   app.post('/api/supplier/aankoop/verkocht', supplierAuth, manager((req, res) => res.json(laag().verkocht(req.supplier.code))));
-  zaakHandeling('credit', (z, a, b) => laag().crediteer(z, a, b), () => 'crediteerde een factuur aan een bedrijf');
-  zaakHandeling('antwoord', (z, a, b) => laag().antwoord(z, b), () => 'beantwoordde een vraag over een factuur');
-  zaakHandeling('afboeken', (z, a, b) => laag().boekAf(z, a, b), b => (b.wat === 'terugbetaling' ? 'boekte een terugbetaling aan een bedrijf' : 'boekte een factuur van een bedrijf af'));
+  app.post('/api/supplier/aankoop/credit', supplierAuth, zaakHandeling((z, a, b) => laag().crediteer(z, a, b), () => 'crediteerde een factuur aan een bedrijf'));
+  app.post('/api/supplier/aankoop/antwoord', supplierAuth, zaakHandeling((z, a, b) => laag().antwoord(z, b), () => 'beantwoordde een vraag over een factuur'));
+  app.post('/api/supplier/aankoop/afboeken', supplierAuth, zaakHandeling((z, a, b) => laag().boekAf(z, a, b), b => (b.wat === 'terugbetaling' ? 'boekte een terugbetaling aan een bedrijf' : 'boekte een factuur van een bedrijf af')));
 };

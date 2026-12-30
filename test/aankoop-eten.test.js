@@ -126,6 +126,18 @@ test('ophalen onder het bedrag: geen akkoord nodig, factuur bij het meegeven', a
   goed(await post('supplier/aankoop/beleid', { kostenplaatsen: [], kostenplaatsVerplicht: false }, baas));
 });
 
+test('download en verwijder: het lid krijgt zijn aankopen mee, en daarna staat hij niet meer bij het bedrijf', async () => {
+  const weg = await o.inDienst(await o.lid('Vera Vertrek'), 'MKKX', 'Ibiza Executive Cars', baas);
+  const zak = { org: 'MKKX', reden: 'Afscheidslunch Vera' }, id = goed(await bestel(weg, { zakelijk: zak })).rekening.rekeningId;
+  const kamer = goed(await post('verblijf', { supplierCode: 'HOSHI', roomId: 'r2', aankomst: '2027-09-01', vertrek: '2027-09-02', personen: 1, zakelijk: zak }, weg.token)).verblijf.id;
+  const mee = goed(await post('privacy/export', {}, weg.token)).zakelijkeAankopen;
+  assert.deepEqual(mee.map(a => a.id).sort(), [id, kamer].sort());
+  goed(await post('privacy/delete', {}, weg.token));
+  const beeld = await o.overzicht(baas), alles = JSON.stringify(beeld);
+  assert.doesNotMatch(alles, /Afscheidslunch/);
+  for (const x of [id, kamer]) assert.notEqual((beeld.wacht.concat(beeld.besteld).find(r => r.id === x) || {}).door, 'Vera Vertrek');
+});
+
 test('niemand beslist: na een paar uur vervalt de aanvraag, een keer gemeld', async () => {
   goed(await post('supplier/aankoop/beleid', { akkoordVanaf: 1 }, baas));
   const id = await geplaatst();

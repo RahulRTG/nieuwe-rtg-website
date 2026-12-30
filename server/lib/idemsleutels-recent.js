@@ -43,6 +43,8 @@ const SLEUTELS = Object.assign({},
   /* Achttien leesvragen uit #813 en #826; zie de kop daar. */
   require('./idemsleutels-leesronde').SLEUTELS,
   /* Het marketingteam van een zaak (MARKETING.md). */
-  require('./idemsleutels-marketing').SLEUTELS);
+  require('./idemsleutels-marketing').SLEUTELS,
+  /* Mall, zakelijk inkopen en verblijf: de lussen van december 2026. */
+  require('./idemsleutels-mallverblijf').SLEUTELS);
 
 module.exports = { SLEUTELS };

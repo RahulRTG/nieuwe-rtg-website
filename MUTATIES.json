@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-30T07:38:21.992Z",
-    "commit": "c249a989f",
+    "op": "2026-12-30T07:47:23.777Z",
+    "commit": "82c25da16",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -6641,9 +6641,12 @@
       "gezakteZonderMutatie": 2
     },
     "ds-weergave.e2e.js": {
-      "soort": "server",
-      "staat": "overleefd",
-      "operator": "liegpoort /api/"
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/ds/shell.js",
+      "operator": "browser-export-weg#0",
+      "gezakt": 1,
+      "geprobeerd": 1
     },
     "ds-weergave.test.js": {
       "soort": "puur",

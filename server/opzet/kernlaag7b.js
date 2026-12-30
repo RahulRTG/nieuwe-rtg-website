@@ -26,6 +26,13 @@ const gekozenDomeinen = require('./routes')(kern);
    genoeg. */
 zetRtgai(kern.rtgai || null);
 
+// De inkoopgrens van een zaak staat in haar bestaande beleid. In elk domein gekoppeld,
+// niet alleen bij office: de bestelling zelf loopt bij de zaak.
+kern.groothandel.ghLeverlus.koppelBeleid({
+  lees: code => { const b = kern.mobiliteitLid.beleidLees(code).beleid; return b && b.inkoopVanaf; },
+  zet: (code, velden, door) => kern.mobiliteitZaak.beleidZet(code, velden, door)
+});
+
 /* Archiveren gebeurt bij het opstarten en daarna elk uur. In vloot-modus doet
    alleen het office-domein dit, zodat niet twee processen tegelijk aan de
    orders-collectie trekken. */
@@ -33,8 +40,6 @@ if (gekozenDomeinen.includes('office')) {
   try { archief.archiveerNu(); } catch (e) { console.warn('[archief] ronde mislukt:', e.message); }
   /* Hetzelfde uur sluit wat bleef liggen omdat niemand reageerde (./verloopronde.js). */
   const verloop = require('./verloopronde')(kern);
-  // de inkoopgrens van een zaak staat in haar bestaande beleid; de groothandel leest er alleen het bedrag
-  kern.groothandel.ghLeverlus.koppelBeleid(code => { const b = kern.mobiliteitLid.beleidLees(code).beleid; return b && b.inkoopVanaf; });
   verloop();
   const archiefTimer = setInterval(() => { require('../lib/klokbeurt').klokbeurt('archief', archief.archiveerNu); verloop(); }, 3600000);
   if (archiefTimer.unref) archiefTimer.unref();

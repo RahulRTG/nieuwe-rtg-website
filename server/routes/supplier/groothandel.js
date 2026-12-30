@@ -77,6 +77,13 @@ module.exports = (kern) => {
     if (!managerOnly(req, res) || !eisGroothandel(req, res)) return;
     geef(res, ghLeverlus.reageer(req.supplier.code, String(req.body.ref || ''), req.body, req.actor));
   });
+  /* De grens zelf. Hij staat in het ene beleid van de zaak, maar de ingang is hier: een
+     zaak waar RTG Vervoer uitstaat, moet zijn inkoop gewoon kunnen begrenzen. */
+  app.post('/api/supplier/inkoop/grens', supplierAuth, (req, res) => {
+    if (!managerOnly(req, res)) return;
+    const r = ghLeverlus.drempelZet(req.supplier.code, Number(req.body.centen), req.actor.name);
+    geef(res, r.error ? r : { ok: true, akkoordVanaf: ghLeverlus.drempelVan(req.supplier.code) });
+  });
   // akkoord op de bestelling van een medewerker: alleen de manager
   app.post('/api/supplier/inkoop/akkoord', supplierAuth, (req, res) => {
     if (!managerOnly(req, res)) return;

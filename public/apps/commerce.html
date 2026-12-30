@@ -513,7 +513,7 @@ async function tekenRetourVorm(el, koopbaarId, klaar){
       ' Kocht je het zonder RTG, ga dan met je bon naar de verkoper.</p>'; return;
   }
   el.innerHTML = '<div class="acties"><select data-veld="bestelling" aria-label="Welke bestelling">' + lijst.map((b, i) => '<option value="'+i+'">'+
-      esc(b.aantal+'× '+b.titel+', '+b.aanbieder+', '+new Date(b.at).toLocaleDateString('nl-NL')+', '+euroC(b.centen))+'</option>').join('') + '</select>' +
+      esc(b.aantal+'× '+b.titel+', '+b.aanbieder+', '+new Date(b.at).toLocaleDateString(document.documentElement.lang||undefined)+', '+euroC(b.centen))+'</option>').join('') + '</select>' +
     '<select data-veld="grond" aria-label="Waarom">' + GRONDEN.map(g => '<option value="'+g[0]+'">'+esc(g[1])+'</option>').join('') + '</select>' +
     '<button class="knop" data-veld="doe">Aanvragen</button></div>' +
     '<input placeholder="Toelichting (mag leeg)" data-veld="tel" class="breed">';

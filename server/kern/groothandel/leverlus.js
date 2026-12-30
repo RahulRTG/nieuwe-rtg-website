@@ -45,7 +45,9 @@ module.exports = (ctx) => {
   }
 
   /* ---- akkoord ---- */
-  const drempelVan = code => { try { return Math.max(0, Number(beleid && beleid(code)) || 0); } catch (e) { return 0; } };
+  // is het beleid onleesbaar, dan vraagt elke bestelling akkoord: liever een tik te veel dan stil door
+  const drempelVan = code => { try { return Math.max(0, Number(beleid && beleid.lees(code)) || 0); } catch (e) { return 1; } };
+  const drempelZet = (code, centen, door) => (beleid ? beleid.zet(code, { inkoopVanaf: centen }, door) : { status: 409, error: 'Het beleid is nu niet beschikbaar.' });
   function akkoordNodig(koper, subtotaal, aanvrager) {
     if (koper.soort === 'lid' || !aanvrager || aanvrager.manager) return null;
     const drempel = drempelVan(koper.id);
@@ -129,5 +131,5 @@ module.exports = (ctx) => {
     return n;
   }
 
-  return { akkoordNodig, meldWacht, meldNieuw, besluit, keur, reageer, loopAf, telBij, drempelVan, koppelBeleid: f => { beleid = f; } };
+  return { akkoordNodig, meldWacht, meldNieuw, besluit, keur, reageer, loopAf, telBij, drempelVan, drempelZet, koppelBeleid: f => { beleid = f; } };
 };

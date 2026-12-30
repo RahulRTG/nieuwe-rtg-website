@@ -46,9 +46,13 @@ module.exports = (kern) => {
   });
 
   /* ---------------- de leverancier ---------------- */
-  for (const stap of ['erkennen', 'betwisten']) app.post('/api/supplier/handel/' + stap, supplierAuth, async (req, res) => {
+  app.post('/api/supplier/handel/erkennen', supplierAuth, async (req, res) => {
     if (!managerOnly(req, res)) return;   // dit gaat over het bedrag
-    uit(res, await handelsketen[stap](req.supplier, req.body.id, req.body || {}));
+    uit(res, await handelsketen.erkennen(req.supplier, req.body.id));
+  });
+  app.post('/api/supplier/handel/betwisten', supplierAuth, (req, res) => {
+    if (!managerOnly(req, res)) return;
+    uit(res, handelsketen.betwisten(req.supplier, req.body.id, req.body || {}));
   });
   app.post('/api/supplier/handel/offreren', supplierAuth, (req, res) => {
     if (!managerOnly(req, res)) return;   // een prijs afgeven bindt de zaak

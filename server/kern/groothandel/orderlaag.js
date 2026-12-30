@@ -116,7 +116,6 @@ module.exports = (ctx) => {
   function annuleer(koper, ref) {
     const o = orders().find(x => x.ref === ref && x.klant.soort === klantSoortVan(koper) && x.klant.id === koper.id);
     if (!o) return { status: 404, error: 'Bestelling niet gevonden.' };
-    if (o.status === 'geannuleerd') return { status: 200, ok: true, herhaald: true };
     const lag = o.status === 'aangevraagd'; // anders wacht hij nog op akkoord en weet de groothandel van niets
     if (!lag && o.status !== 'wacht-akkoord') return { status: 409, error: 'Alleen een nog niet bevestigde bestelling kan geannuleerd worden.' };
     o.status = 'geannuleerd'; o.stappen.push({ status: 'geannuleerd', at: nu() });

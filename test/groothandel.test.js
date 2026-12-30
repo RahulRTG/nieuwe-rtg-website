@@ -216,6 +216,6 @@ test('orderlijsten scheiden kopers en leveranciers zonder een schrijfpoort', () 
   assert.deepEqual(leverancier.afgerond.map(o => o.ref), ['zelfde-id-ander-type', 'geannuleerd']);
   assert.equal(leverancier.omzet, 30, 'alleen geleverd telt als omzet');
   assert.equal(leverancier.open[0].klant.id, '1');
-  assert.deepEqual(beeld.inkomend('onbekend'), { open: [], afgerond: [], omzet: 0 });
+  assert.deepEqual(beeld.inkomend('onbekend'), { open: [], keuringen: [], afgerond: [], omzet: 0 } /* keuringen: afgekeurde leveringen waar de verkoper op moet antwoorden */);
   assert.equal(JSON.stringify(orders), voor, 'lezen verandert geen order');
 });

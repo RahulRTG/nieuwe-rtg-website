@@ -10,10 +10,13 @@ const levensloop = require('./aanvraag-acties');
 const huisklok = require('../../lib/klok').nu;
 const VOORAF_DAGEN = 3, MAX_ZAKEN = 50, DAG = 86400000;
 
+const MAANDEN = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
+const dagVan = at => { const [, m, d] = new Date(at).toLocaleDateString('sv', { timeZone: 'Europe/Amsterdam' }).split('-').map(Number); return d + ' ' + MAANDEN[m - 1]; };
+
 module.exports = (ctx, api) => {
   /* De eigen woorden van het lid gaan NIET mee in een melding: een vraag kan over zijn
      gezondheid of gezin gaan, en een melding staat op een balie en een slotscherm. */
-  const kort = a => 'de aanvraag van ' + new Date(a.bij || a.at).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', timeZone: 'Europe/Amsterdam' }) + ((a.plek && a.plek.stad) ? ' (' + a.plek.stad + ')' : '');
+  const kort = a => 'de aanvraag van ' + dagVan(a.bij || a.at) + ((a.plek && a.plek.stad) ? ' (' + a.plek.stad + ')' : '');
   const passend = a => api.passend(a).filter(s => !(ctx.verborgen && ctx.verborgen(s)));
 
   async function stuur(leden, dezeZaken) {

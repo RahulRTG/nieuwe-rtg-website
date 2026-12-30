@@ -35,13 +35,13 @@ test.after(async () => { if (srv) await stop(srv.child); fs.rmSync(TMP, { recurs
 test('dubbele tik is een bestelling; annuleren geeft de voorraad terug en de groothandel hoort het', async () => {
   const [a, b] = await Promise.all([bestel(3, 'tik-1'), bestel(3, 'tik-1')]);
   assert.equal(a.ref, b.ref); assert.equal(await voorraad(), 197);
-  await goed('inkoop/annuleer', { ref: a.ref }, kok); await goed('inkoop/annuleer', { ref: a.ref }, kok);
+  await goed('inkoop/annuleer', { ref: a.ref }, kok); assert.equal((await api('inkoop/annuleer', { ref: a.ref }, kok)).status, 409);
   assert.equal(await voorraad(), 200); assert.equal(tel(await seinen(gh), /Bestelling geannuleerd/), 1);
 });
 
 test('boven de grens wacht een bestelling van een medewerker op de manager, en de groothandel weet nog niets', async () => {
-  assert.equal((await api('mob/beleid', { zet: true, inkoopVanaf: 5000 }, kok)).status, 403, 'een medewerker zet zijn eigen grens niet');
-  await goed('mob/beleid', { zet: true, inkoopVanaf: 5000 }, baas);
+  assert.equal((await api('inkoop/grens', { centen: 5000 }, kok)).status, 403, 'een medewerker zet zijn eigen grens niet');
+  await goed('inkoop/grens', { centen: 5000 }, baas); assert.equal((await api('inkoop/grens', { centen: -1 }, baas)).status, 400);
   const o = await bestel(6, 'groot-1');
   assert.equal(o.status, 'wacht-akkoord'); assert.equal(await voorraad(), 200);
   const ink = (await goed('groothandel/overzicht', {}, gh)).inkomend;

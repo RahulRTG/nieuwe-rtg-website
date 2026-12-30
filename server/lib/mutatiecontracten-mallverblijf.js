@@ -29,6 +29,7 @@ const CONTRACTEN = {
   'POST /api/supplier/thuis/annuleer': stap('thuis.zaak.annuleren', 'supplierAuth', 'ref', SLAAP),
   'POST /api/supplier/thuis/rondaf': stap('thuis.zaak.afronden', 'supplierAuth', 'ref', SLAAP),
   'POST /api/supplier/inkoop/keur': stap('inkoop.levering.keuren', 'supplierAuth', 'ref', INKOOP),
+  'POST /api/supplier/inkoop/grens': stap('inkoop.grens.zetten', 'supplierAuth', 'centen', INKOOP),
   'POST /api/supplier/inkoop/akkoord': stap('inkoop.bestelling.akkoord', 'supplierAuth', 'ref', INKOOP),
   'POST /api/supplier/groothandel/keuring': stap('groothandel.keuring.antwoord', 'supplierAuth', 'ref', INKOOP),
   'POST /api/supplier/handel/afkeuren': stap('handel.levering.keuren', 'supplierAuth', 'id', INKOOP),

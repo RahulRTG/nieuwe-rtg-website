@@ -5645,7 +5645,7 @@
       }));
     });
     const g = el.querySelector('#inkGrensZet'); if (g) g.addEventListener('click', async () => {
-      try { await API.call('/supplier/mob/beleid', { zet: true, inkoopVanaf: Math.round((Number(el.querySelector('#inkGrens').value)||0)*100) }); toast(T('ink.grensok','Opgeslagen.')); renderInkoop(); } catch(e){ toast(e.message); }
+      try { await API.call('/supplier/inkoop/grens', { centen: Math.round((Number(el.querySelector('#inkGrens').value)||0)*100) }); toast(T('ink.grensok','Opgeslagen.')); renderInkoop(); } catch(e){ toast(e.message); }
     });
   }
   // de kant van de groothandel: erkennen of niet

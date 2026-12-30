@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-30T05:27:45.158Z",
-    "commit": "7902b0a4",
+    "op": "2026-12-30T05:43:24.941Z",
+    "commit": "74b60340",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -29230,7 +29230,7 @@
       "staat": "gezakt",
       "module": "server/bedrijf/keuzes.js",
       "operator": "voorwaarde-omkeren#0",
-      "gezakt": 2,
+      "gezakt": 3,
       "geprobeerd": 1
     },
     "werkmail.test.js": {

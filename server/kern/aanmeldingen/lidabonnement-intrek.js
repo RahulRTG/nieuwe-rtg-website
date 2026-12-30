@@ -5,8 +5,8 @@
    nieuws aangeboden en niets opnieuw geprijsd. Is dat niet zo, dan kan intrekken niet en
    staat hier waarom; de ledenbalie helpt dan verder.
 
-   GEEN NIEUWE TOEGANG. De pas is tot de einddatum gewoon van het lid. Is hij al gast, dan
-   geeft intrekken hem geen pas terug: dat is toegang, en daarover beslist een mens.
+   GEEN NIEUWE TOEGANG. De pas is tot de einddatum gewoon van het lid. Werd hij na het
+   opzeggen gast, dan geeft intrekken hem geen pas terug: dat is toegang, en daarover beslist een mens.
 
    Het werk zelf doet ./betaalschema-opzeg.js, in dezelfde transactie als het opzeggen. */
 'use strict';
@@ -22,16 +22,16 @@ function intrekbezwaar({ c, rij, accountId, contracten, aanmeldingen, motor, isG
     return 'De afgesproken periode is voorbij. Voor een nieuwe periode hoort een nieuwe afspraak.';
   if (!rij || !Array.isArray(rij.bijOpzegging)) return 'Deze opzegging is van voor 30 december 2026. De ledenbalie kan hem terugzetten.';
   if (!persoonlijk(c)) return null;
-  if (isGast(accountId)) return 'De pas is al een gastpas. Daarvoor hoort een nieuwe aanvraag.';
+  // Was de pas bij het opzeggen al gast, dan verandert intrekken daar niets aan.
+  if (isGast(accountId) && !rij.gastBijOpzegging) return 'De pas is intussen een gastpas. Daarvoor is een nieuwe aanvraag nodig.';
   const mijn = new Set(aanmeldingen.filter(a => Number(a.accountId) === Number(accountId)).map(a => a.id));
   if (contracten.some(x => x.id !== c.id && persoonlijk(x) && mijn.has(x.aanmeldingId) && motor.LOPEND.has(x.status)))
     return 'Er loopt al een nieuwe afspraak. Die blijft gelden.';
   return null;
 }
 
-module.exports = ({ contracten, lezer, trekOpzeggingIn, accounts, naarGast, meldLid, meldKantoor, PASSEN, B, A, nu }) => {
+module.exports = ({ contracten, lezer, trekOpzeggingIn, accounts, isGast, naarGast, meldLid, meldKantoor, PASSEN, B, A, nu }) => {
   const { referentie } = require('./lidabonnement-opzeg');
-  const isGast = id => (accounts.getUserById(Number(id)) || {}).tier === 'guest';
   const { aanmeldingVan, contractVan, beeld, datum } = lezer;
   const klok = () => new Date(nu()).getTime();
   const eigen = (accountId, contractId) => {

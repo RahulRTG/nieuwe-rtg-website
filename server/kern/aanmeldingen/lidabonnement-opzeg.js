@@ -35,7 +35,7 @@ function referentie(c, einddatumTekst) {
       ...velden.map(k => c[k] ?? null), c.aanbod?.hash ?? null])).digest('hex') };
 }
 
-module.exports = ({ contracten, zegOpLidmaatschap, lezer, intrekVoorbeeld = () => ({ kan: false }) }) => {
+module.exports = ({ contracten, zegOpLidmaatschap, lezer, isGast = () => false, intrekVoorbeeld = () => ({ kan: false }) }) => {
   const { aanmeldingVan, contractVan, komende, beeld, datum } = lezer;
 
   /* WAT OPZEGGEN GAAT DOEN, ZONDER DAT HET GEBEURT.
@@ -112,7 +112,7 @@ module.exports = ({ contracten, zegOpLidmaatschap, lezer, intrekVoorbeeld = () =
     if (c.status === contracten.STATUS.OPZEGGEND)
       return { ok: true, alOpgezegd: true, eindigtOp: c.eindigtOp,
         eindigtOpTekst: datum(c.eindigtOp), abonnement: beeld(a, c) };
-    const r = zegOpLidmaatschap(a.id, { contractId: c.id, accountId: Number(accountId), controle: (actueel, motor) => {
+    const r = zegOpLidmaatschap(a.id, { contractId: c.id, accountId: Number(accountId), isGast: isGast(accountId), controle: (actueel, motor) => {
       const ref = referentie(actueel, datum(actueel.status === motor.STATUS.OPZEGGEND ? actueel.eindigtOp : motor.opzegEinde(actueel)));
       return b.contractId !== ref.contractId || b.opzegVersie !== ref.opzegVersie
         ? 'De afspraak is gewijzigd. Bekijk opnieuw wat opzeggen doet.' : null;

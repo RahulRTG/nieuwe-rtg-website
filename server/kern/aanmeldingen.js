@@ -104,8 +104,9 @@ module.exports = ({ db, save, crypto, schoon, geldPasprijzen, accounts, meldLid,
   const lidAbonnementLezer = require('./aanmeldingen/lidabonnement')({
     A: () => eigen.kijk('aanmeldingen'), B: () => eigen.kijk('lidmaatschapBetalingen'), contracten, PASSEN, eur,
     wordtGast: () => naarGast.vanzelfOpEinde() });
+  const isGast = id => (accounts.getUserById(Number(id)) || {}).tier === 'guest';
   const lidAbonnementOpzeg = require('./aanmeldingen/lidabonnement-opzeg')({
-    contracten, zegOpLidmaatschap, lezer: lidAbonnementLezer, intrekVoorbeeld: (id, c) => intrek.intrekVoorbeeld(id, c) });
+    contracten, zegOpLidmaatschap, lezer: lidAbonnementLezer, isGast, intrekVoorbeeld: (id, c) => intrek.intrekVoorbeeld(id, c) });
   const aanLid = (k, n) => (typeof meldLid === 'function' ? meldLid(k, n) : null);
   // naar gast: ./aanmeldingen/naargast.js (besluit C5)
   const { naarGast } = require('./aanmeldingen/naargast')({ db, save, A, B, contracten, accounts,
@@ -113,7 +114,7 @@ module.exports = ({ db, save, crypto, schoon, geldPasprijzen, accounts, meldLid,
     PASSEN, datum: lidAbonnementLezer.datum });
   // de opzegging intrekken tot de einddatum: ./aanmeldingen/lidabonnement-intrek.js
   const intrek = require('./aanmeldingen/lidabonnement-intrek')({ contracten, lezer: lidAbonnementLezer, trekOpzeggingIn, nu, PASSEN,
-    A: () => eigen.kijk('aanmeldingen'), B: () => eigen.kijk('lidmaatschapBetalingen'), accounts, naarGast, meldLid: aanLid,
+    A: () => eigen.kijk('aanmeldingen'), B: () => eigen.kijk('lidmaatschapBetalingen'), accounts, isGast, naarGast, meldLid: aanLid,
     meldKantoor: n => (typeof meldKantoor === 'function' ? meldKantoor(n) : null) });
   const lidAbonnement = {
     mijn: lidAbonnementLezer.mijn,

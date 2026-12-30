@@ -34,6 +34,7 @@ module.exports = ({ db, save, nu, bewerkCollectie }) => {
     c.opzeggingIngetrokken = { versie: b.versie, at: new Date(nu ? nu() : Date.now()).toISOString() };
     rij.termijnen = rij.termijnen.concat(rij.bijOpzegging).sort((x, y) => Date.parse(x.vervalt) - Date.parse(y.vervalt));
     delete rij.bijOpzegging;
+    delete rij.gastBijOpzegging;
     return { ok: true };
   }
   function pasToe(waarden, aanmeldingId, b, motor) {
@@ -57,6 +58,7 @@ module.exports = ({ db, save, nu, bewerkCollectie }) => {
     const houdt = t => !Number.isFinite(Date.parse(t.vervalt)) ||
       Date.parse(t.vervalt) < Date.parse(c.eindigtOp) || gestart(t);
     rij.bijOpzegging = rij.termijnen.filter(t => !houdt(t));   // bewaard voor wie zich bedenkt
+    rij.gastBijOpzegging = b.isGast === true;
     rij.termijnen = rij.termijnen.filter(houdt);
     return { ok: true, alOpgezegd: false, contract: motor.publiek(c), eindigtOp: c.eindigtOp,
       vervallen: voor - rij.termijnen.length };

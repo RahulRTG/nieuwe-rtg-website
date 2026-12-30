@@ -75,9 +75,24 @@ test('is de pas al een gastpas, dan geeft intrekken hem niet terug', async () =>
   await goed('/api/mijn/pas/gast', { wanneer: 'nu', ...(await voorbeeld(l.token)) }, l.token);
   const gast = (await login(2, 'guest')).token, v = await voorbeeld(gast);
   assert.deepEqual([v.alOpgezegd, v.intrekken.kan], [true, false]);
-  assert.match(v.intrekken.reden, /al een gastpas/);
+  assert.match(v.intrekken.reden, /intussen een gastpas/);
   assert.equal((await intrek(v, gast)).status, 409);
   assert.equal((await login(2, 'guest')).state.user.tier, 'guest');
+});
+
+test('was de pas bij het opzeggen al gast, dan loopt alleen de afspraak door', async () => {
+  const kantoor = await kantoorAlsPersoon(srv.base);
+  const reg = await goed('/api/auth/register', { name: 'Nog Gast', email: 'noggast@example.test', phone: '0612345678',
+    password: 'geheim123', geboortedatum: '1990-01-01', tier: 'rtg', pasApp: 'rtg' });
+  const a = await goed('/api/aanmelding/aanvraag', { idem: randomUUID(), pas: 'rtg', naam: 'Nog Gast', contact: 'noggast@example.test' }, reg.token);
+  await goed('/api/aanmelding/beslis', { id: a.ontvangst.aanvraagId, besluit: 'geaccepteerd' }, kantoor);
+  const pas = async () => (await goed('/api/auth/login', { login: 'noggast@example.test', password: 'geheim123', pasApp: 'guest' })).state.user.tier;
+  assert.equal(await pas(), 'guest', 'het uitgangspunt: goedgekeurd, maar de pas is nog niet omgezet');
+  const v = await zegOp(reg.token);
+  assert.equal((await voorbeeld(reg.token)).intrekken.kan, true);
+  assert.equal((await intrek(v, reg.token)).status, 200);
+  assert.equal((await abo(reg.token)).stand, 'ACTIEF');
+  assert.equal(await pas(), 'guest', 'intrekken geeft geen pas');
 });
 
 test('termijnen die bij het opzeggen verdwenen, komen onveranderd terug; daarna volgt er geen gastpas', async () => {

@@ -59,6 +59,18 @@ Canonieke projecties bijgewerkt en normcontrole groen zonder normwijziging
 Volledige voorbereiding van die kandidaat en remote CI blijven vereist;
 de masteropdracht is niet voltooid.
 
+De eerste voorbereiding op ae27d7f5d is bewust ONDERBROKEN, ronde
+84dc5ec6-fc50-463f-a5d8-cf0aa6c2d86e, nadat een bestaande HTTP-acceptatie
+nog het oude transportprobleem bleek te verwachten. Geen geslaagde kwalificatie
+voor die kandidaat. De fixture met drie stappen meet 6071 volledig en 5600
+compact en kan nu het correcte modelantwoord over het gewogen plan ontvangen.
+Alle bestaande controles op blokkades, taakbeeld, geen uitvoering en geen
+alternatieve gespreksrail blijven staan; alleen de oude onderbrekingsverwachting
+is vervangen. Met de gewone antwoordgrenstests eerst 11/12, daarna 12/12 groen,
+nul skips (compactplan-http-{voor,na}.log). Dit gebruikt de echte lokale
+app-, sessie- en HTTP-keten met een synthetische modelserver; geen live-provider.
+Deze twaalf tests overlappen niet met de eerder genoemde honderd.
+
 ### Tegenstrijdige modelstatus stopt de opdracht — vervolg op f847da6e8
 
 Basis f847da6e814f02c1663ee924f41c2b38eb32ba69 is volledig lokaal

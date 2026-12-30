@@ -126,9 +126,9 @@ test('1. een aangewezen eigen aanvraag gaat eerst naar de stuurlus, en de Edge k
   const v = await vraag(A, 'Kun je deze aanvraag voor me in orde maken?', ctx(A.ref));
   assert.equal(v.status, 200);
   assert.ok(v.stuur, 'de stuurlus kwam aan de beurt');
-  assert.match(v.body.antwoord, /opdracht is onderbroken.*bronantwoord is te groot/);
-  assert.equal(v.modelBeurten, 1, 'Een te groot plan gaat niet gedeeltelijk naar een tweede modelbeurt.');
-  assert.equal(v.gesprek, false, 'Onderbreking start geen alternatieve gespreksrail.');
+  assert.equal(v.body.antwoord, 'Ik heb het gewogen; er is nog niets gedaan.');
+  assert.equal(v.modelBeurten, 2, 'Het compacte plan bereikt volledig de tweede modelbeurt.');
+  assert.equal(v.gesprek, false, 'De plantool blijft op de stuurlus, zonder alternatieve gespreksrail.');
   const t = v.body.taak;
   assert.ok(t && t.plan, 'er is een taakbeeld met een plan');
   assert.equal(t.begrepen.relatie, 'over');

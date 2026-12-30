@@ -213,7 +213,10 @@ test('met de pas tonen alle ' + APPS.length + ' schermen de eigen gegevens, niet
       if (a.tab && ds) {
         const naam = new RegExp('^' + a.tab.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?:\\s|$)', 'i');
         const tab = page.locator('#main').getByRole('tab', { name: naam }).first();
+        /* Een scherm dat in delen is geknipt, heeft daarvoor een eigen menu. */
+        const deel = page.getByRole('navigation', { name: 'Delen van deze app' }).getByRole('button', { name: naam }).first();
         if (await tab.count()) { await tab.click(); await wachtOpRust(page); }
+        else if (await deel.count()) { await deel.click(); await wachtOpRust(page); }
       } else if (a.tab) {
         await edgeActies(page);
         /* Zoek expliciet naar een knop. De Hangar-voorpagina gebruikt "VLOOT"

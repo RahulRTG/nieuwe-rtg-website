@@ -27,7 +27,7 @@ async function fixture() {
     modAan: () => ({ aan: true }), plekBepaal: p => ({ ...p }), haversine: () => 2000,
     etaMinutes: () => 10, codenaamVan: key => 'Codenaam-' + key,
     favLijst: () => { throw Error('Gratis nazorg opent geen persoonlijke favorieten.'); } };
-  for (const deel of ['berichten', 'verloop', 'ritgeld', 'opdracht', 'voortgang', 'reisbeleid', 'reisbeleid-toets', 'zakelijk', 'ontvangst'])
+  for (const deel of ['berichten', 'verloop', 'ritgeld', 'opdracht', 'voortgang', 'reisbeleid', 'reisbeleid-toets', 'zakelijk', 'ontvangst', 'ritkosten'])
     Object.assign(ctx, require('../server/kern/mobiliteit/' + deel)(ctx));
   Object.assign(ctx, require('../server/kern/mobiliteit/reiziger')({ ctx, schoon }));
   ctx.beleidZet('ZAAK', { goedkeuringVanaf: 500 }, 'Eigen manager');

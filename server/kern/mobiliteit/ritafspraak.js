@@ -15,16 +15,17 @@
    vervoerder zelf afzegt, als hij te laat is, en bij een zorgrit of schoolrit. Over een
    zorgrit zegt het beleid niets over kosten, en bij twijfel rekenen wij niets. */
 'use strict';
+const { naarCenten } = require('../geld/eenheid');
 const tijdzone = require('../tijdzone');
 const MIN = 60000, BEDENK_MIN = 5, WACHT_MIN = 5, KOMST_MIN = 30, MAX_CENTEN = 25000, MAX_TERMIJN = 48 * 60;
 const euro = c => '\u20AC\u00A0' + (c / 100).toFixed(2).replace('.', ',');
 const duur = m => (m % 60 === 0 && m >= 60 ? (m / 60) + ' uur' : m + ' minuten');
 const klok = ms => tijdzone.hhmmIn(new Date(ms));
-const centenUit = v => { const c = Math.round(Number(String(v == null || v === '' ? 0 : v).replace(',', '.')) * 100); return Number.isSafeInteger(c) && c >= 0 && c <= MAX_CENTEN ? c : null; };
+const leesRitbedrag = v => { const c = naarCenten(v == null || v === '' ? 0 : String(v).replace(',', '.')); return c != null && c >= 0 && c <= MAX_CENTEN ? c : null; };
 
 /* De instelling van de vervoerder. Nul en nul is: er zijn geen kosten. */
 function keurRitKosten(body = {}) {
-  const annuleerCenten = centenUit(body.annuleren), noshowCenten = centenUit(body.noshow), termijnMin = Math.round(Number(body.termijnMin) || 0);
+  const annuleerCenten = leesRitbedrag(body.annuleren), noshowCenten = leesRitbedrag(body.noshow), termijnMin = Math.round(Number(body.termijnMin) || 0);
   if (annuleerCenten == null || noshowCenten == null) return { status: 400, error: 'Vul bedragen in van \u20AC 0 tot ' + euro(MAX_CENTEN) + '.' };
   if (termijnMin < 0 || termijnMin > MAX_TERMIJN) return { status: 400, error: 'Kies een termijn van 0 minuten tot 48 uur.' };
   return { annuleerCenten, noshowCenten, termijnMin };

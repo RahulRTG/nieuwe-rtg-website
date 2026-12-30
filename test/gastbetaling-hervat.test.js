@@ -38,6 +38,8 @@ async function eettent(t) {
     require('../server/routes/gast/betalen-buiten')({ horeca: kassa, orderlaag: { audit() {} }, naad: { isVan: (r, wie) => r.van === wie },
       zaakVan: () => ({ code: 'ZAAK', name: 'Eettent' }), handleVan: q => q.body.wie || 'gast-1',
       kern: { app, auth: (_q, _r, door) => door(), betaal, betaalWaarheid: bw, geldgraaf: null, appUrl: () => 'https://rtg.voorbeeld', save,
+        // de lus erna (melden, voorraad) heeft haar eigen toets: test/eten-lus.test.js
+        findSupplier: () => null, etenLus: { voorraad: { boekRekeningAf() {} }, nieuweBestelling() {}, laatGeld() {} },
         sseToSupplier() {}, gegevensStop: () => { bank.binnen++; return false; } } });
   });
   const betaal = (idem, extra) => d.post('/api/gast/bezorg/betaling/start', { rekeningId: rek.id, idem, aanbieder: 'mollie', ...extra });

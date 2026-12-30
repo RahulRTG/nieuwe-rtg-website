@@ -94,7 +94,7 @@ test('Work OS probeert het gewone RTG-account voordat een aparte werkruimtesleut
   const fs = require('node:fs');
   const path = require('node:path');
   const bron = fs.readFileSync(path.join(__dirname, '..', 'public/apps/werk/app.js'), 'utf8');
-  const poort = bron.indexOf('.then(K.viaLid)');
+  const poort = bron.indexOf('K.viaLid()');
   const alleenExtern = bron.indexOf("$('inlogGa').addEventListener");
   assert.ok(poort > alleenExtern, 'de accountbrug ontbreekt uit de Werk OS-start');
   assert.match(bron, /if \(!gelukt\) return/,

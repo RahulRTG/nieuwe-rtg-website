@@ -25,7 +25,7 @@ module.exports = function vergeetRest(kern) {
   const slot = (soorten, werk) => bewerkCollectie(soorten, werk, STORE === 'geheugen' ? undefined : { duurzaam: true });
   const wachtend = () => require('./vergeetlos')(kern, slot);
 
-  return require('../kern/vergeten/rest')({ db,
+  const rest = require('../kern/vergeten/rest')({ db,
     inSlot: (werk) => slot({ vergeetRest: 'lijst' }, werk),
     weg: {
       scans(id) {
@@ -43,4 +43,6 @@ module.exports = function vergeetRest(kern) {
       loskoppelen: (key, sinds) => wachtend().los(key, sinds),
       post: (codenaam) => wachtend().post(codenaam)
     } });
+  bestanden.koppelRest(rest);   // een bestand uit de kluis gaat langs dezelfde weg
+  return rest;
 };

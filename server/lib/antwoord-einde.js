@@ -42,4 +42,7 @@ function naAntwoord(res, taak, { vooraan = false } = {}) {
   return true;
 }
 
-module.exports = { naAntwoord };
+/* De rij zelf, voor wie een antwoord terugzet naar een eerder moment (../db/verzoekfoto.js). */
+const rijVan = (res) => (res && res[RIJ]) || null;
+
+module.exports = { naAntwoord, rijVan };

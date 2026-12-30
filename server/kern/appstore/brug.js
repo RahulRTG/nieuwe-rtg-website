@@ -27,6 +27,7 @@
 
 const fout = require('../platformfout');
 const { eigenVeld, kanSleutel } = require('../util');
+const { eenTel } = require('../../db/terugdraaien');   // een verzoek telt een keer, ook als de server het zelf opnieuw begint
 
 const GRENS = {
   opslagSleutels: 32,
@@ -56,14 +57,14 @@ function maakBrug(kern, { perVerzoek = false } = {}) {
      aanroep wordt weggeschreven, maakt van een rem een schrijfstorm. Hij gaat bij
      een herstart verloren, en dat is hier goed -- een herstart is geen aanval. */
   const remmen = new Map();
-  function rem(sleutel, max, venster) {
+  const rem = (sleutel, max, venster) => eenTel(remmen, sleutel, () => {
     const t = Date.parse(nu());
     const r = remmen.get(sleutel);
     if (!r || t - r.begin > venster) { remmen.set(sleutel, { begin: t, n: 1 }); return false; }
     r.n += 1;
     if (remmen.size > 20000) remmen.clear();
     return r.n > max;
-  }
+  });
 
   const bak = (pot, a, b) => {
     const p = S()[pot];

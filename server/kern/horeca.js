@@ -119,6 +119,7 @@ module.exports = (kern) => {
   const teruggegeven = (rek) => (rek.terugbetalingen || [])
     .filter(t => t.stand === 'uitgevoerd').reduce((n, t) => n + heleCenten(t.centen), 0);
   const openstaand = (rek) => { const t = totaal(rek); return t.teBetalen - t.betaald; };
+  const { eenOpen, bonEenKeer } = require('./horeca/tegelijk')({ openstaand });
 
   /* De somcontrole die splitsen en samenvoegen eerlijk houdt. Hij vergelijkt
      de NETTO waarde (regels min kortingen) van de delen met die van het
@@ -145,7 +146,7 @@ module.exports = (kern) => {
   const vergeetGast = require('./horeca/vergeten')(eigen), vergeetAankomsten = require('./horeca/aankomstvergeten')(eigen);
 
   return { KANALEN, REGELSTANDEN, H, Hlees, Hopener, nu, id, centen: heleCenten, heleCenten, uitEuro, regelSom, kortingCenten, teruggegeven, waarde,
-    totaal, openstaand, controleerSom, happyKorting, vergeetGast, vergeetAankomsten,
+    totaal, openstaand, eenOpen, bonEenKeer, controleerSom, happyKorting, vergeetGast, vergeetAankomsten,
     get bonlaag() { return kern.horecaBonlaag || null; },
     // De smalle terugbetaalweg van de horecateruggave (opzet/kernlaag5f.js), op dezelfde manier.
     get terugbetaling() { return kern.horecaTerugbetaling || null; } };

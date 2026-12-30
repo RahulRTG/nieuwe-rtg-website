@@ -53,4 +53,10 @@ function bonomzet(bon) {
   return verdeel(items, totaalC).map((r) => ({ item: r.item, bedrag: r.aantal * r.stuk / 100 }));
 }
 
-module.exports = { bonregels, bonomzet };
+/* De factuur van een kassabon, voor beide partijen. De koper wordt gekoppeld als er een codenaam bij de betaling zat,
+   anders krijgt alleen de zaak de bon. */
+const factuurVan = (zaak, sale, codenaam = sale.betaler) => ({ supplierCode: zaak.code, supplierNaam: zaak.name, codenaam,
+  koper: { naam: codenaam || sale.room || 'Kasklant' }, regels: bonregels(sale.items, sale.total, sale.desc),
+  methode: sale.method, ref: sale.id });
+
+module.exports = { bonregels, bonomzet, factuurVan };

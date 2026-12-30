@@ -1,8 +1,8 @@
 /* een tafel afrekenen */
     wrap.querySelectorAll('[data-tafelrek]').forEach(el => {
       const rekenAf = async (extra) => {
+        const body = Object.assign({ room: el.dataset.tafelrek }, extra);
         try {
-          const body = Object.assign({ room: el.dataset.tafelrek }, extra);
           if (body.method === 'rtgpay'){
             /* Met de kaart erbij (leverancier-61.js). Zonder bedrag: bij het
              uitchecken telt de SERVER de open posten op, dus wat deze bon
@@ -16,8 +16,9 @@
           if (d.gesplitst) boodschap += ' · '+T('res.gesplitst','gesplitst met')+' '+d.gesplitst.vrienden+' ('+eur(d.gesplitst.perPersoon/100)+' p.p.)';
           if (d.splitsFout) boodschap += ' · '+d.splitsFout;
           toast(boodschap);
+          if (d.melding) window.alert(d.melding);
           await refresh(); renderReserveringen();
-        } catch(e){ toast(e.message); }
+        } catch(e){ betaalFout(body, e); }
       };
       el.querySelectorAll('.js-rekpay').forEach(b => b.addEventListener('click', () => rekenAf({ method: b.dataset.method })));
       // splitsen: een gast betaalt het geheel met RTG Pay, de tafelgenoten

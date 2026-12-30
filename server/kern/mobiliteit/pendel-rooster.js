@@ -15,6 +15,7 @@
    geen blokkade aan: dat is het gesprek van de werkgever, niet ons
    strafsysteem. */
 
+const hoogstens = require('../../db/hoogstens');
 const VERTREKKEN_MAX = 120;         // per dag; een bus die vaker rijdt is een metro
 
 module.exports = (ctx) => {
@@ -61,7 +62,7 @@ module.exports = (ctx) => {
     if (!slot) return { status: 404, error: 'Op dat tijdstip vertrekt er geen pendel.' };
 
     p.reserveringen = p.reserveringen || [];
-    const al = p.reserveringen.find(r => r.vertrek === vertrek && r.key === session.key);
+    const mijne = r => r.vertrek === vertrek && r.key === session.key, al = p.reserveringen.find(mijne);
     if (body.weg) {
       if (!al) return { status: 404, error: 'U had geen zitplaats op dit vertrek.' };
       p.reserveringen = p.reserveringen.filter(r => r !== al);
@@ -76,6 +77,9 @@ module.exports = (ctx) => {
     const wachtlijst = slot.bezet >= p.capaciteit;
     const r = { id: id('rs'), key: session.key, codenaam: codenaamVan(session.key), vertrek, wachtlijst, at: nu() };
     p.reserveringen.push(r);
+    const samen = telt => rij => (rij.id === p.id ? (rij.reserveringen || []).filter(telt).length : 0);
+    hoogstens('mobPendels', samen(mijne), 1);
+    hoogstens('mobPendels', samen(x => x.vertrek === vertrek && !x.wachtlijst), p.capaciteit);
     save();
     return { ok: true, reservering: r, wachtlijst,
       uitleg: wachtlijst ? 'De bus is vol; u staat op de wachtlijst en schuift door zodra iemand afzegt.' : 'Uw zitplaats staat vast.' };

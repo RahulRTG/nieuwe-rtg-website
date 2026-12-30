@@ -154,7 +154,8 @@
           return res.json().catch(function () { return {}; }).then(function (d) {
             if (res.ok) return d;
             if (res.status >= 502 && res.status <= 504) {
-              var g = new Error('De server is even niet bereikbaar.'); g.netwerk = true; throw g;
+              // zegt de toepassing zelf iets, dan is dat de reden; een tussenlaag stuurt geen `error`
+              var g = new Error(d.error || 'De server is even niet bereikbaar.'); g.netwerk = true; g.gezegd = !!d.error; throw g;
             }
             throw new Error(d.error || 'Er ging iets mis.');
           });

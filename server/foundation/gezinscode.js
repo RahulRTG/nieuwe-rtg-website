@@ -54,17 +54,18 @@ function maak({ db, crypto, bewerkCollectie, G, productie = process.env.NODE_ENV
     bezit: { [COLLECTIE]: 'kaart' } }));
   const kijk = () => bezit().kijk(COLLECTIE);
 
-  /* Elke schrijfhandeling is een collectietransactie op de EIGEN collectie (in
-     PostgreSQL advisory lock plus FOR UPDATE). Niet op `foundation`: een
-     transactie vervangt haar collectie door een kopie, en een gezinsroute die
-     intussen op een await stond (een pincode hashen) zou dan in een verweesd
+  /* Elke schrijfhandeling is een collectietransactie op de EIGEN collectie, die
+     op PostgreSQL meegaat met het verzoek (../db/metverzoek.js): een code telt
+     pas als het gezin of de sessie er ook staat. Niet op `foundation`: een
+     transactie vervangt haar collectie elders door een kopie, en een gezinsroute
+     die intussen op een await stond (een pincode hashen) zou dan in een verweesd
      object schrijven. Zonder transactie weigert productie liever dan te raden. */
   function transactie(werk) {
     if (typeof bewerkCollectie === 'function')
       return Promise.resolve(bewerkCollectie(COLLECTIE, kaart => {
         if (!kaart || typeof kaart !== 'object' || Array.isArray(kaart)) throw new Error(COLLECTIE + ' hoort een kaart te zijn');
         return werk(kaart);
-      }));
+      }, { metVerzoek: true }));
     if (productie) return Promise.reject(new Error('gezinscode: geen collectietransactie in productie'));
     return Promise.resolve(werk(bezit().bak(COLLECTIE)));
   }

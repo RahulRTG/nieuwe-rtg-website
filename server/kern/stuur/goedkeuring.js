@@ -11,6 +11,7 @@ const MAX_OPEN = 1000;
 const MAX_PER_IDENTITEIT = 8;
 const STANDAARD_TTL_MS = 5 * 60 * 1000;
 const { nu: klokNu } = require('../../lib/klok');
+const { houdRij } = require('../../db/terugdraaien');   // begint de server een verzoek zelf opnieuw, dan staan de voorstellen weer als ervoor
 
 module.exports = function maakGoedkeuring({ crypto, ttlMs, log }) {
   if (!crypto || typeof crypto.randomBytes !== 'function') throw new Error('crypto is verplicht voor stuurgoedkeuring');
@@ -49,15 +50,16 @@ module.exports = function maakGoedkeuring({ crypto, ttlMs, log }) {
     catch (e) { return { status: 400, error: 'De voorgestelde actie bevat geen geldige JSON-body.' }; }
     // Een afgewezen invoer mag geen geldig, nog open voorstel verdringen.
     ruim();
-    const bestaand = [...open.entries()].filter(([, v]) => v.eigenaar === eigenaar);
+    // de oudste eerst, op tijd en niet op volgorde in de kaart: een teruggezette rij komt daar achteraan
+    const bestaand = [...open.entries()].filter(([, v]) => v.eigenaar === eigenaar).sort((a, b) => a[1].gemaakt - b[1].gemaakt);
     while (bestaand.length >= MAX_PER_IDENTITEIT) {
       const [oud] = bestaand.shift();
-      open.delete(oud);
+      houdRij(open, oud); open.delete(oud);
     }
     const id = crypto.randomBytes(32).toString('base64url');
     const nu = klokNu();
     const rij = { id, eigenaar, wereld, pad, body: vast.body, gemaakt: nu, verloopt: nu + ttl };
-    open.set(id, rij);
+    houdRij(open, id); open.set(id, rij);
     try { if (log && log.info) log.info('stuur-voorstel', { pad, wereld, voorstel: id.slice(0, 10) }); } catch (e) {}
     return {
       id,
@@ -149,7 +151,7 @@ module.exports = function maakGoedkeuring({ crypto, ttlMs, log }) {
       return { status: 409, aantal: rijen.length, voorstellen: rijen.map(samenvatten),
         error: 'Er staan er ' + rijen.length + ' open. Zeg welke ik moet laten vervallen.' };
     const rij = rijen[0];
-    open.delete(rij.id);
+    houdRij(open, rij.id); open.delete(rij.id);
     try { if (log && log.info) log.info('stuur-ingetrokken', { pad: rij.pad, wereld: rij.wereld, voorstel: rij.id.slice(0, 10) }); } catch (e) {}
     return { status: 200, aantal: 1, ingetrokken: samenvatten(rij) };
   }

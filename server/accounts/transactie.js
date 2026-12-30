@@ -101,12 +101,13 @@ async function leesVers(lees) {
 function wachtVrij() {
   return actief ? new Promise(r => wachters.push(r)) : Promise.resolve();
 }
+/* `vrij` zegt wanneer het weer kan: daar wacht een tweede kans op (../db/herkans.js). */
+const bezetFout = tekst => Object.assign(fout('PG_ACCOUNTS_BEZET', tekst + '; probeer opnieuw.'), { vrij: wachtVrij });
 /* Een schrijver op S.db binnen een ANDER verzoek: faal nu, hard en
    herhaalbaar. hardeFout houdt ook een oude catch-en-2xx dicht. */
 function eisVrij(onderdeel) {
   if (!bezetDoorAnder()) return;
-  const e = fout('PG_ACCOUNTS_BEZET', 'Een accountmutatie wordt nog duurzaam bevestigd (' +
-    String(onderdeel || 'accounts').slice(0, 60) + '); probeer opnieuw.');
+  const e = bezetFout('Een accountmutatie wordt nog duurzaam bevestigd (' + String(onderdeel || 'accounts').slice(0, 60) + ')');
   const ctx = verzoekcontext.huidige();
   if (ctx) ctx.hardeFout = e;
   throw e;
@@ -117,8 +118,7 @@ function begin() {
   if (!ctx || !ctx.open) throw fout('PG_ACCOUNTS_GEEN_REQUEST',
     'Een productie-accountmutatie moet binnen de PostgreSQL-requestgrens vallen.');
   if (actief && actief.ctx === ctx) return actief;
-  if (actief) throw fout('PG_ACCOUNTS_BEZET',
-    'Een andere accountmutatie wordt nog duurzaam bevestigd; probeer opnieuw.');
+  if (actief) throw bezetFout('Een andere accountmutatie wordt nog duurzaam bevestigd');
   const mirror = require('./mirror');
   if (!mirror.authoriteitKlaar()) throw fout('PG_ACCOUNTS_NIET_KLAAR',
     'De gedeelde PostgreSQL-accountwaarheid is nog niet gereed.');

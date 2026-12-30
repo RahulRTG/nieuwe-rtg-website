@@ -26,7 +26,7 @@ module.exports = ({ save, schoon, crypto, horeca, naad }) => {
      los: het is dezelfde vraag bij bezorgen, afhalen en de foodcourt, en een
      van de vier die anders gaat kijken is een lek dat niets meldt. */
   const { isVan } = naad;
-  const { H, nu, id } = horeca;
+  const { H, nu, id, eenOpen } = horeca;
 
   /* De lopende bestelling van dit lid bij deze zaak op dit kanaal, of een
      nieuwe. `handle` is de codenaam -- nooit de echte naam en nooit de
@@ -34,8 +34,8 @@ module.exports = ({ save, schoon, crypto, horeca, naad }) => {
   function lopende(zaakcode, kanaal, handle, { open = true } = {}) {
     if (!KANALEN_BUITEN.includes(kanaal)) return { status: 400, error: 'Dit kanaal bestaat hier niet.', code: 'kanaal' };
     const h = H(zaakcode);
-    const bestaand = Object.values(h.rekeningen).find(r =>
-      r.status === 'open' && r.kanaal === kanaal && isVan(r, handle));
+    const zijn = r => r.kanaal === kanaal && isVan(r, handle);
+    const bestaand = Object.values(h.rekeningen).find(r => r.status === 'open' && zijn(r));
     if (bestaand) return { rekening: bestaand, deelnemer: (bestaand.deelnemers || [])[0] || null, nieuw: false };
     if (!open) return { rekening: null, deelnemer: null, nieuw: false };
 
@@ -46,6 +46,7 @@ module.exports = ({ save, schoon, crypto, horeca, naad }) => {
       gastherhaling: require('../horeca/gastherhaling').nieuw(),
       geopendAt: nu(), door: handle, at: nu(), viaGast: true };
     h.rekeningen[r.id] = r;
+    eenOpen(zaakcode, 'rekeningen', zijn);
     save();
     return { rekening: r, deelnemer, nieuw: true };
   }

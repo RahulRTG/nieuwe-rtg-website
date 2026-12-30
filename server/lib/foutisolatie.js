@@ -36,6 +36,8 @@
    ========================================================================== */
 'use strict';
 
+const { volg } = require('./verzoekwerk');
+
 /* De wikkel om EEN functie. Geeft de functie ongemoeid terug als het er geen is
    (een pad of een optie tussen de argumenten). */
 function omhul(f) {
@@ -43,7 +45,7 @@ function omhul(f) {
   const wikkel = (req, res, next) => {
     try {
       const r = f(req, res, next);
-      if (r && typeof r.catch === 'function') r.catch(next);
+      if (r && typeof r.catch === 'function') { r.catch(next); volg(req, r); }
     } catch (e) { next(e); }
   };
   /* De naam overnemen. In een try, want `name` is op een enkele exotische

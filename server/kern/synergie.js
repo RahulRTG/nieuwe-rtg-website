@@ -7,6 +7,7 @@
    som van de aandelen MOET de pakketprijs zijn (fail-fast, geen stille
    afrondingen). maakSynergie(state) volgt het vaste kern-patroon. */
 const { maakSleutel } = require('../db/economische-identiteit');
+const { eenTel } = require('../db/terugdraaien');
 
 function maakSynergie({ db, save, crypto, schoon, findSupplier, notifySupplier, pay }) {
   const eigen = require('./eigencollectie')({ db, domein: 'kern/synergie', bezit: { synergie: 'lijst', synergieKopen: 'lijst' } });
@@ -104,18 +105,25 @@ function maakSynergie({ db, save, crypto, schoon, findSupplier, notifySupplier, 
     const sleutel = scho(idem, 60);
     if (sleutel && lees().synergieKopen.some(k => k.idem === sleutel && k.codenaam === codenaam))
       return { ok: true, deal: { id: d.id, naam: d.naam }, alBetaald: true };
-    const rek = 'lid:' + codenaam;
-    if (pay.saldoVan(rek) < d.prijsCenten) return { status: 402, error: 'Onvoldoende saldo voor dit pakket.' };
     /* Elk aandeel draagt een economische sleutel: met een idem van de client
-       herkent het grootboek een herhaling na een crash (de JS-lijst hierboven
-       is dan nog niet bewaard), zonder idem is dit een eigen aankoop. */
-    const koop = sleutel || id();
-    const aandelen = d.aandelen.filter(a => a.centen > 0);
-    for (let i = 0; i < aandelen.length; i++) {
-      const a = aandelen[i];
-      const b = await pay.boekAsync({ van: rek, naar: 'partner:' + a.code, centen: a.centen,
-        soort: 'pakket', oms: 'Pakket ' + d.naam, ref: d.id,
-        economischeSleutel: maakSleutel('pay-handeling', ['synergie', codenaam, koop, d.id, i]) });
+       herkent het grootboek een herhaling na een crash of een botsing (de
+       JS-lijst hierboven is dan nog niet bewaard), zonder idem is dit een eigen
+       aankoop, en ook die houdt haar nummer als de server zelf opnieuw begint.
+       De ref noemt de AANKOOP en niet alleen de deal: koopt iemand hetzelfde
+       pakket nog eens, dan lijkt die regel anders op de eerste, en weigert de
+       opslag haar als een boeking die haar sleutel kwijt is. */
+    const rek = 'lid:' + codenaam, koop = sleutel || eenTel(pakketKoop, codenaam, id);
+    const ref = d.id + '/' + crypto.createHash('sha256').update(codenaam + '\u001f' + koop).digest('hex').slice(0, 12);
+    const regels = d.aandelen.filter(a => a.centen > 0).map((a, i) => ({ van: rek, naar: 'partner:' + a.code, centen: a.centen,
+      soort: 'pakket', oms: 'Pakket ' + d.naam, ref,
+      economischeSleutel: maakSleutel('pay-handeling', ['synergie', codenaam, koop, d.id, i]) }));
+    /* TE WEINIG SALDO KAN OOK DEZE AANKOOP ZELF ZIJN. Haar aandelen zijn dan al geboekt en alleen de administratie
+       ontbreekt nog. Zonder deze vraag was het geld weg en hoorde het lid "onvoldoende saldo". */
+    let nog = d.prijsCenten;
+    if (pay.saldoVan(rek) < nog) for (const r of regels) if ((await pay.boekBekend(r)).ok) nog -= r.centen;
+    if (pay.saldoVan(rek) < nog) return { status: 402, error: 'Onvoldoende saldo voor dit pakket.' };
+    for (const r of regels) {
+      const b = await pay.boekAsync(r);
       if (b.error) return b;
     }
     store().synergieKopen.unshift({ idem: koop, codenaam, dealId: d.id, at: nu() });

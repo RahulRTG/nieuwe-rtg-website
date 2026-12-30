@@ -25,7 +25,10 @@ const betaalWaarheid = require('../kern/betaalwaarheid')({
   } : undefined,
   // Vast voordat de bank wordt gebeld, en zodra zij antwoordt (../kern/betaalwaarheid/start.js).
   // `keur` mag daarbij nog nee zeggen, op de stand die op dat moment vaststaat (../kern/betaalwaarheid/bron.js).
-  vast: keur => require('../db/blijvend').nuVast(bewerkCollectie, { betaalWaarheid: 'kaart', betaalWaarheidMeldingen: 'kaart' }, keur)
+  // `stap` noemt de betaling waar het om gaat, als dezelfde stap nog eens mag (../db/vroegestap.js).
+  // Het bewijs van de betaling gaat in dezelfde vastlegging mee: nooit het een zonder het ander.
+  vast: (keur, stap) => require('../db/blijvend').nuVast(bewerkCollectie,
+    { betaalWaarheid: 'kaart', betaalWaarheidMeldingen: 'kaart' }, keur, stap, ['trustEvidence'])
 });
 const betaalRegie = require('../kern/betaalregie')({
   d: () => db.data, save, betaal, env, nu,

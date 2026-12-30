@@ -1,8 +1,8 @@
 {
   "kind": "Schermafbeeldingen uit de echte RTG-app in een lokale wegwerpomgeving",
   "browser": {
-    "versie": "159.0.8154.112",
-    "infrastructuur": "de gepinde Playwright-build"
+    "versie": "158.0.8127.88",
+    "infrastructuur": "/opt/pw-browsers/chromium"
   },
   "viewport": {
     "width": 390,
@@ -14,24 +14,24 @@
       "route": "/apps/werk.html",
       "file": "organisatie.png",
       "weergave": "Bestaande ingelogde werkplek met proefgegevens",
-      "sourceHash": "cc76791b179d9efd118f58fb8f2d56017e8f1338a83f17831d74c4e90cfd45f4",
-      "imageHash": "89b2ce0b481e60a4edfa71096680ec20f670b571efe955c81549a2a4ab244e2a"
+      "sourceHash": "6a38c66cb23f6e18c30297d5b8a7b9b2e9c2055d9b2a65d4541fab1c41e23900",
+      "imageHash": "77f92d8e6803285e7f03f4e3c7610e3a57f78f163f35333f364bbc29c6a4a3ec"
     },
     {
       "id": "partner",
       "route": "/apps/leverancier.html",
       "file": "partner.png",
       "weergave": "Bestaande ingelogde werkplek met proefgegevens",
-      "sourceHash": "03bb5dcc4cad672912d963577eea612a4090ea14b9c0929fbb437f98410826a5",
-      "imageHash": "558289e7711f5a58b3a1bfc698643980369aa27484546711c63d993f65e982cf"
+      "sourceHash": "a7b74b32c89ed7fce1d35fed6822a2be9d7ec0757cac89b7a963d03f3c210d69",
+      "imageHash": "0028154f1d19aefa1fdc0aa919fdf1521e23a61583f51bb89cd65fdfb932bd5d"
     },
     {
       "id": "gebruiker",
       "route": "/apps/app.html",
       "file": "gebruiker.png",
       "weergave": "Standaard Home, zonder extra bediening",
-      "sourceHash": "e4f09914538156439469ad7b24db083d837f13ddd432a5026a02b7b8d5f1b795",
-      "imageHash": "bec1130612239777ecfd0a3fff9b7c9a2a9debf9feb107ade7a55679472dd5f4"
+      "sourceHash": "056aa5aeede76df1eee6e7e7466005722b8da9b747ab14ea8d999274a32412ba",
+      "imageHash": "d85810ee0a1c2f880406b6fdc74df6d6b79999927ad3d81fab6caaec2ba91497"
     }
   ]
 }

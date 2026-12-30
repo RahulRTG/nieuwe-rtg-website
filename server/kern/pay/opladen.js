@@ -9,8 +9,16 @@ function maakOpladen(basis) {
     motorklant, geldModus, keyVanCodenaam, plafondFout, betaalWaarheid, reserveerSleutel,
     OPLAAD_MIN, MAX_CENTEN, AUTOLAAD_STAP } = basis;
   const { randomUUID } = require('crypto');
+  const { eenTel } = require('../../db/terugdraaien');
   const stand = require('./oplaadstand');
   const { maakSleutel } = require('../../db/economische-identiteit');
+
+  const actorVan = codenaam => 'pay:' + codenaam, sleutelVan = (codenaam, idem) => 'pay-oplaad:' + codenaam + ':' + idem;
+  /* De oplading die onder deze sleutel al bij de bank ligt, of null: een herhaling na een botsing of een crash. */
+  function gestart(codenaam, idem) {
+    const r = idem && betaalWaarheid && betaalWaarheid.opSleutel ? betaalWaarheid.opSleutel(actorVan(codenaam), sleutelVan(codenaam, idem)) : null;
+    return r && r.providerId ? r : null;
+  }
 
   /* ---------- opladen (Apple Pay / kaart via de betaal-naad) ---------- */
   async function laadOp({ codenaam, centen, idem, oms, userId, interneStap }) {
@@ -23,19 +31,24 @@ function maakOpladen(basis) {
        kaart af, en dan een 409 omdat het er niet meer bij past -- afgeschreven
        zonder bijgeschreven, precies de fout die de kop van oplaadAfronden
        hieronder beschrijft voor de webhook. Een grens die je pas na de kassa
-       ontdekt, is geen grens maar een schadepost. */
-    const vol = plafondFout(rekLid(codenaam), c);
+       ontdekt, is geen grens maar een schadepost. Ligt DEZE oplading al bij de
+       bank, dan is die vraag beantwoord, en kan haar geld al in het saldo zitten. */
+    const vol = !gestart(codenaam, idem) && plafondFout(rekLid(codenaam), c);
     if (vol) return vol;
     // `interneStap`: stap binnen een andere handeling (zie zorgSaldo), nooit van buiten.
     return metIdem(idem ? 'oplaad:' + codenaam + ':' + idem : null, 'oplaad|' + codenaam + '|' + c, async () => {
       /* VIA DE BETAALWAARHEID (MONEY-012); waarom, staat in ./oplaadwaarheid.js.
          Zonder `idem` krijgt de poging een eigen sleutel: een tweede tik is dan
-         een tweede betaling, maar een verloren antwoord raakt niet meer zoek. */
+         een tweede betaling, maar een verloren antwoord raakt niet meer zoek.
+         Begint de server het verzoek zelf opnieuw, dan is dat dezelfde poging.
+         `opnieuw`: een bestelling houdt haar sleutel. Weigerde de bank haar
+         bijlading een keer, dan mag het lid het met dezelfde knop nog eens
+         proberen; zonder dit kreeg hij die eerste weigering voor altijd terug. */
       if (!betaalWaarheid) return { status: 503, error: 'De betaalwaarheid is niet aangesloten; er is niets afgeschreven.' };
       let w;
       try {
-        w = betaalWaarheid.maak({ actor: 'pay:' + codenaam, soort: 'pay-oplaad', bronRef: codenaam,
-          idem: 'pay-oplaad:' + codenaam + ':' + (idem ? String(idem) : 'los:' + randomUUID()),
+        w = betaalWaarheid.maak({ actor: actorVan(codenaam), soort: 'pay-oplaad', bronRef: codenaam, opnieuw: true,
+          idem: sleutelVan(codenaam, idem ? String(idem) : eenTel(gestart, codenaam, () => 'los:' + randomUUID())),
           centen: c, valuta: 'eur', context: { codenaam, userId: userId || null, oms: oms || 'Opladen' } });
       } catch (e) { return { status: 409, error: e.message }; }
       /* een lopende oplading is niet onbekend, en geweigerd is AF: ./oplaadstand.js */
@@ -81,8 +94,8 @@ function maakOpladen(basis) {
 
        Pas gemeld NA de boeking: een mislukte oplading heeft ons geen
        transactiekosten gekost, en een teller die vooraf staat, telt precies de
-       gevallen mee die niet gebeurd zijn. */
-    if (typeof meetTransactie === 'function') {
+       gevallen mee die niet gebeurd zijn. Een herhaling boekte niets en telt niet. */
+    if (typeof meetTransactie === 'function' && !b.herhaald) {
       try { await meetTransactie({ codenaam, centen: c, ref }); } catch (e) {}
     }
     return { ok: true, saldo: saldoVan(rekLid(codenaam)), geladen: c };
@@ -107,14 +120,14 @@ function maakOpladen(basis) {
   /* De herstart-reconcile in motorstand: ./reconcile.js. */
   const reconcileVanMotor = require('./reconcile')({ geldModus, motorklant, d, save });
 
-  const { zorgSaldo, koppelBank } = require("./autoladen")({ saldoVan, rekLid, plafondFout, OPLAAD_MIN, AUTOLAAD_STAP, laadOp });
+  const { zorgSaldo, dekVooraf, alBijgeladen, koppelBank } = require("./autoladen")({ saldoVan, rekLid, plafondFout, OPLAAD_MIN, MAX_CENTEN, AUTOLAAD_STAP, laadOp, gestart, geldModus });
 
   async function bestaatLid(codenaam) {
     try { return !!(await keyVanCodenaam(codenaam)); } catch (e) { return false; }
   }
 
   // eerst boeken, bij een tekort bijladen en met dezelfde sleutel opnieuw: ./dekking.js
-  const betaalMetDekking = require('./dekking')({ boekAsync, zorgSaldo, reserveerSleutel });
+  const betaalMetDekking = require('./dekking')({ boekAsync, zorgSaldo, dekVooraf, alBijgeladen, reserveerSleutel });
   return { laadOp, oplaadAfronden, koppelBank, koppelKosten, reconcileVanMotor, zorgSaldo, betaalMetDekking, bestaatLid };
 }
 

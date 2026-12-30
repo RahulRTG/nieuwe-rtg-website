@@ -25,7 +25,7 @@ const MEESTE_MAANDEN = 12;
 const HUIS = 'De RTFoundation';
 
 module.exports = (ctx, { standVan, betalen }) => {
-  const { nu, rid, schoon, S, audit, euro, save, naarCenten, stadVan } = ctx;
+  const { nu, rid, schoon, S, audit, euro, save, naarCenten, stadVan, eenKeer } = ctx;
   const NIET = regels.nietGeind(HUIS);
 
   const A = () => {
@@ -111,6 +111,8 @@ module.exports = (ctx, { standVan, betalen }) => {
       machtiging = Object.assign({ id: rid(), kenmerk: 'RTF-M-' + String(A().length + 1).padStart(5, '0'),
         actief: true }, k.velden);
       if (!machtiging.getekendOp) machtiging.getekendOp = nu().slice(0, 10);
+      // twee gevers die tegelijk tekenen, telden dezelfde lijst: een kenmerk hoort bij een machtiging
+      eenKeer((deel, k) => (k === 'maandgiften' ? (deel || []).map(x => x && x.machtiging) : null), 'kenmerk', machtiging.kenmerk);
     }
 
     /* GRENDEL 1. */

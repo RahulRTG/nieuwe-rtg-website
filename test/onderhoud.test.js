@@ -124,3 +124,28 @@ test('de ronde legt de kostenvooruitblik vast, en een fout daarin gaat niet stil
   assert.equal(fout.vooruitblik.ok, false);
   assert.match(fout.vooruitblik.fout, /kapot/);
 });
+
+/* De herstelrondes hangen aan dezelfde klok (server/opzet/herstelrondes.js). Elk van de vier maakt iets af waar al voor
+   betaald is; valt er een uit de lijst, dan merkt niemand dat aan de andere drie. */
+test('de vier herstelrondes draaien allemaal, ook als er een omvalt, en die zegt welke het was', async () => {
+  const gedaan = [], gemeld = [], gewaarschuwd = [];
+  const kern = { db: { data: {} }, crypto: require('node:crypto'), findSupplier() {}, facturatie: {},
+    betaalWaarheid: { ronde: async () => { gedaan.push('betaald geld'); } },
+    pay: { kasNaloop: 'naloop', kasZonderBon: vraag => { gedaan.push('kassa ' + vraag.ouder / MIN); return []; } },
+    aanmeldingen: { automatisch: { ronde: async () => { gedaan.push('abonnementen'); return { fouten: ['x'] }; } } } };
+  const herstel = require('../server/opzet/herstelrondes')({ kern, log: { uitzondering: (e, bij) => gemeld.push([bij.bron, e.message]), warn: (...a) => gewaarschuwd.push(a) },
+    openBonnen: async ({ naloop }) => { gedaan.push('winkelvloer ' + naloop); throw new Error('kapot'); } });
+  await herstel();
+  assert.deepEqual(gedaan.sort(), ['abonnementen', 'betaald geld', 'kassa 10', 'winkelvloer naloop']);
+  assert.deepEqual(gemeld, [['open-bonnen', 'kapot']]);
+  assert.deepEqual(gewaarschuwd, [['Abonnementen vragen herstel', { aantal: 1 }]]);
+});
+
+test('een installatie zonder betaalwaarheid of aanmeldingen houdt de andere rondes', async () => {
+  const gemeld = [];
+  let kassa = 0;
+  const herstel = require('../server/opzet/herstelrondes')({ kern: { db: { data: {} }, pay: { kasZonderBon: () => { kassa++; return []; } } },
+    log: { uitzondering: (e, bij) => gemeld.push([bij.bron, e.message]), warn() {} }, openBonnen: async () => {} });
+  await herstel();
+  assert.deepEqual([kassa, gemeld], [1, []]);
+});

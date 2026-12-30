@@ -13,14 +13,17 @@
    fout of rollback lekt er niets half naar db.data of een volgende save().
 
    `stap.eigen`: wat de bewerker ZELF gooide of verkeerd achterliet, na een bevestigde ROLLBACK
-   (geen storing, zie ../db/postgres-poorten.js). `opties.nuVast`: het eigen werk van het verzoek
-   gaat ook vast als de bewerker niets deed (../db/blijvend.js). */
+   (geen storing, zie ../db/postgres-poorten.js). `stap.vast`: hier is iets veranderd. `opties.nuVast`:
+   eigen werk gaat ook vast als de bewerker niets deed (../db/blijvend.js). `opties.stap`: de sleutel
+   waaraan een nieuwe ronde van het verzoek deze stap herkent (../db/vroegestap.js). */
 'use strict';
 const { KANAAL } = require('./schrijflanen');
 const contractVan = require('../db/collectie-contract');
 const { poging } = require('../db/collectie-afwijzing');
 const publiceerCollectie = require('../db/collectie-publicatie');
+const { commitFout } = require('../db/terugdraaien');
 const deelnemerProtocol = require('../db/deelnemers');
+const { zetVast } = require('../db/vroegestap');
 const eigenWerk = require('./eigenwerk');
 
 module.exports = (ctx, schrijver) => {
@@ -106,6 +109,7 @@ module.exports = (ctx, schrijver) => {
       // Zelfde lockvolgorde en protocol als de requestcommit: eerst collecties,
       // dan accounts. Een geweigerde accountwrite rolt ook de claim terug.
       await deelnemerProtocol.pasToe(deelnemers, client);
+      if (deelnemers.length || standen.some(s => s.jsonNa !== s.jsonVoor || s.grafsteen)) zetVast(stap, eigen.meer && !(opties && opties.nuVast));
       commitVerstuurd = true;
       await client.query('COMMIT');
       if (spoor && spoorPublicaties.length) spoor.geschreven = true;
@@ -114,12 +118,12 @@ module.exports = (ctx, schrijver) => {
       let terug = false;
       try { await client.query('ROLLBACK'); terug = true; } catch (x) {}
       if (terug && !commitVerstuurd) { beurt.terug(e); if (e === eigenFout) stap.eigen = e; }
+      commitFout(e, commitVerstuurd);
       deelnemerProtocol.annuleer(deelnemers, commitVerstuurd);
       if (contract.vergelijk) Object.assign(e, { collectieCommit: commitVerstuurd ? 'onbekend' : 'afgewezen', herlezen: commitVerstuurd, voorBewerker: !bewerkt && terug });
       throw e;
     } finally { client.release(); }
-    // Pas NA COMMIT publiceren, met de live-voorbasis: gewone routes kunnen tijdens
-    // de I/O lokaal iets wijzigen. De cache houdt de gecommitte JSON.
+    // Pas NA COMMIT publiceren, met de live-voorbasis: tijdens de I/O kan er lokaal iets wijzigen.
     try {
       if (spoorPublicaties.length) schrijver.publiceer(dataNu, spoorPublicaties);
       publiceerCollectie.reeks({ dataNu, standen, contract, toegepast, laatsteJson,

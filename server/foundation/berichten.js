@@ -10,10 +10,13 @@ module.exports = (ctx) => {
     sessieVan } = ctx;
 
   const gezinSse = new Map(); // code -> Set van { res, profielId }
+  // pas als het verzoek vastligt: anders komt een bericht dubbel, of een dat er niet is (../mail-na-commit.js)
+  const schrijfNaar = require('../mail-na-commit')((set, payload, filter) => {
+    for (const c of set) if (!filter || filter(c)) { try { c.res.write(payload); } catch (e) {} }
+  });
   function gezinStuur(code, event, data, filter) {
     const set = gezinSse.get(code); if (!set) return;
-    const payload = 'event: ' + event + '\ndata: ' + JSON.stringify(data) + '\n\n';
-    for (const c of set) if (!filter || filter(c)) { try { c.res.write(payload); } catch (e) {} }
+    schrijfNaar(set, 'event: ' + event + '\ndata: ' + JSON.stringify(data) + '\n\n', filter);
   }
   function pairKey(a, b) { return [String(a), String(b)].sort().join(':'); }
   function meldNaarGast(profiel, g, van, tekst, soort) {

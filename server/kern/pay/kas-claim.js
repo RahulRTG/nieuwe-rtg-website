@@ -27,7 +27,7 @@ const { LEASE_MS, NIET } = maakBezit;
 
 module.exports = ({ bak, crypto, nu, stelSamen, zorgSaldo, rekPartner, betaalDelen, eersteGeboekt, weigering, waarde, schoon, vrijgavePoort }) => {
   const { afdruk } = bak;
-  const { claimen, opClaim, alKlaar, geefVrij, kijk, vanBon } = maakBezit({ bak, crypto, nu, schoon, vrijgavePoort });
+  const { claimen, opClaim, alKlaar, geefVrij, kijk, vanBon, zonderBon, verwerkt } = maakBezit({ bak, crypto, nu, schoon, vrijgavePoort });
 
   async function bijladen(r, centen) {
     const z = await zorgSaldo({ codenaam: r.codenaam, centen, idem: 'kas-claim:' + r.claim.id });
@@ -48,26 +48,27 @@ module.exports = ({ bak, crypto, nu, stelSamen, zorgSaldo, rekPartner, betaalDel
       const z = eigen ? await bijladen(r, eigen.centen) : { bijgeladen: 0 };
       if (z.fout) return z.fout;
       const delen = s.delen.map(x => ({ rek: x.rek, centen: x.centen, klasse: x.klasse || null }));
-      const vast = await opClaim(r, x => { if (!x.claim.delen) { x.claim.delen = delen; x.claim.bijgeladen = z.bijgeladen || 0; }
+      const vast = await opClaim(r, 'delen', x => { if (!x.claim.delen) { x.claim.delen = delen; x.claim.bijgeladen = z.bijgeladen || 0; }
         return { delen: x.claim.delen, bijgeladen: x.claim.bijgeladen }; });
       if (!vast) return (await alKlaar(r)) || NIET;
       c.delen = vast.delen; c.bijgeladen = vast.bijgeladen;
     }
     const b = await betaalDelen({ ...boeking(c), genre: c.genre, oms: c.oms || 'Kassa', terug: c.terug,
-      markeer: (tot, fout) => opClaim(r, x => { x.claim.terug = { tot, fout }; return true; }) });
+      markeer: (tot, fout) => opClaim(r, 'terug', x => { x.claim.terug = { tot, fout }; return true; }) });
     if (b.weetNiet) return { status: 503, code: 'KASCLAIM_HERVATBAAR',
       error: 'De betaling is niet bevestigd. De code blijft vastgehouden; probeer het met dezelfde sleutel opnieuw.' };
     if (b.geweigerd) { await geefVrij(r); return b.geweigerd; }
     return { ok: true, centen: c.centen, van: r.codenaam, delen: b.delen, bijgeladen: c.bijgeladen || 0 };
   }
 
+  /* De reservering ligt pas vast met de rest van het verzoek, en de claim al eerder. Ging het verzoek daarna verloren, dan
+     staat er dus een uitkomst zonder reservering: wie opnieuw langskomt, krijgt haar hier alsnog. */
   async function vooraf(r, urenGeldig) {
-    const c = r.claim;
-    const z = await bijladen(r, c.centen);
-    if (z.fout) return z.fout;
-    const resId = 'RS' + afdruk('kas-vooraf|' + c.id).slice(0, 10).toUpperCase();
-    let res = waarde.reservering(resId);
+    const c = r.claim, resId = 'RS' + afdruk('kas-vooraf|' + c.id).slice(0, 10).toUpperCase();
+    let res = waarde.reservering(resId), z = {};
     if (!res) {
+      z = await bijladen(r, c.centen);
+      if (z.fout) return z.fout;
       const uren = Math.min(24, Math.max(1, Math.round(Number(urenGeldig) || 4)));
       const n = waarde.reserveer({ rek: 'lid:' + r.codenaam, centen: c.centen,
         doel: c.oms || 'Vooraf vastgezet', ref: c.supplierCode, msGeldig: uren * 3600000 }, { id: resId });
@@ -80,19 +81,25 @@ module.exports = ({ bak, crypto, nu, stelSamen, zorgSaldo, rekPartner, betaalDel
   /* `stappen.voor(r, u)` draait voor het afronden en mag bij een hervatting
      opnieuw draaien (de kostenboeking heeft een eigen sleutel); `stappen.na`
      draait alleen bij wie de claim afrondt: de vergoedingenrij, het oormerk en
-     het seintje gebeuren zo hoogstens een keer. */
+     het seintje gebeuren zo hoogstens een keer. Een nieuwe ronde van hetzelfde
+     verzoek (`eigen`) is diezelfde, en ./kassa.js weet of het al vastligt. */
   async function neem(args, stappen = {}) {
     const s1 = await claimen(args);
     if (s1.fout) return s1.fout;
-    if (s1.klaar) return Object.assign({}, s1.klaar, { herhaald: true });
-    return maakAf(s1, args, stappen);
+    if (!s1.klaar) return maakAf(s1, args, stappen);
+    // laadde de vorige ronde bij, dan ging het afvinken van die oplading met haar verloren (./autoladen.js, alBijgeladen)
+    if (s1.eigen && s1.r.claim.bijgeladen) await bijladen(s1.r, 0);
+    const weer = s1.r.claim.soort === 'vooraf' ? await vooraf(s1.r, args.urenGeldig) : {};
+    if (weer.error) return weer;
+    return Object.assign({}, s1.klaar, weer, s1.eigen ? await naKlaar(s1.r, s1.klaar, stappen) : { herhaald: true });
   }
+  const naKlaar = async (r, u, { voor, na }) => (na ? na(r, u, voor ? await voor(r, u) : {}) : {});
   async function maakAf({ r, vreemd }, args, stappen) {
     const u = r.claim.soort === 'vooraf' ? await vooraf(r, args.urenGeldig) : await kas(r);
     if (!u.ok) return u;
     const voor = stappen.voor ? await stappen.voor(r, u) : {};
     const uitkomst = Object.assign({}, u, voor.uitkomst || {});
-    const af = await opClaim(r, x => { x.stand = r.claim.soort === 'vooraf' ? 'vooraf' : 'betaald';
+    const af = await opClaim(r, 'klaar', x => { x.stand = r.claim.soort === 'vooraf' ? 'vooraf' : 'betaald';
       x.uitkomst = uitkomst; return true; });
     if (!af) return (!vreemd && await alKlaar(r)) || NIET;
     const na = stappen.na ? await stappen.na(r, uitkomst, voor) : {};
@@ -115,7 +122,7 @@ module.exports = ({ bak, crypto, nu, stelSamen, zorgSaldo, rekPartner, betaalDel
     return u.ok ? u : u.code === 'KASCLAIM_HERVATBAAR' ? { bezig: true } : {};
   }
 
-  return { neem, naloop, kijk, vanBon, LEASE_MS };
+  return { neem, naloop, kijk, vanBon, zonderBon, verwerkt, LEASE_MS };
 };
 
 module.exports.LEASE_MS = LEASE_MS;

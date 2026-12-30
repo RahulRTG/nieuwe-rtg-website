@@ -1,6 +1,8 @@
 /* Care (deelmodule): de ledenkant: de veilige intake-deling (vervalt
    vanzelf), het aanbod, boeken, betalen en mijn behandelingen.
    Krijgt de gedeelde context een keer bij het opstarten vanuit kern/care.js. */
+const hoogstens = require('../../db/hoogstens');
+
 module.exports = (ctx) => {
   const { save, crypto, schoon, notify, zorgVoor, zorgMee,
     nu, vandaag, INTAKE_DAGEN, lijsten, aanbiederVan, behandelingVan, intakeActief } = ctx;
@@ -50,9 +52,9 @@ module.exports = (ctx) => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(datum) || datum < vandaag()) return { status: 400, error: 'Kies een dag vanaf vandaag.' };
     if (!(b.tijden || []).includes(tijd)) return { status: 400, error: 'Kies een tijdslot van deze behandeling.' };
     // de behandelaar kan maar een gezelschap per slot hebben
-    const bezet = C.bak('careBoekingen').find(x => x.aanbiederId === a.id && x.behandelaarId === b.behandelaarId &&
-      x.datum === datum && x.tijd === tijd && !['geannuleerd'].includes(x.status) && !verlopenOnbetaald(x));
-    if (bezet) return { status: 409, error: 'Dat tijdslot is al bezet. Kies een ander moment.' };
+    const ditSlot = x => x.aanbiederId === a.id && x.behandelaarId === b.behandelaarId &&
+      x.datum === datum && x.tijd === tijd && x.status !== 'geannuleerd' && !verlopenOnbetaald(x);
+    if (C.bak('careBoekingen').some(ditSlot)) return { status: 409, error: 'Dat tijdslot is al bezet. Kies een ander moment.' };
     const zorg = zorgMee(sess.key, { zaak: 'care:' + a.id, reden: 'zorgprofiel gedeeld bij een zorgboeking' });
     const boeking = {
       id: crypto.randomBytes(4).toString('hex'),
@@ -75,6 +77,7 @@ module.exports = (ctx) => {
     }
     C.bak('careBoekingen').unshift(boeking);
     C.zetBak('careBoekingen', C.bak('careBoekingen').slice(0, 200000));
+    hoogstens('careBoekingen', ditSlot, 1);
     save();
     // Een eenmalige eigen projectie; de boekingsopslag bevat geen medische inhoud.
     return { ok: true, boeking: Object.assign({}, boeking, { intake: tekst || null, zorg }) };

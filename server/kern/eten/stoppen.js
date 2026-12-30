@@ -21,18 +21,15 @@
    een knop op zijn telefoon dat niet teruggeven; dan moet hij bij de zaak zijn. */
 'use strict';
 
-const { OPEN_KANALEN } = require('./orderbeeld-basis');
 const LOPEND = new Set(['bij-provider', 'controle', 'uitgevoerd']);
 const rijen = l => (Array.isArray(l) ? l : []);
-const gerechten = rek => rijen(rek.regels).filter(r => !r.bezorgkosten);
-const keukenBegon = rek => gerechten(rek).some(r => r.stand && r.stand !== 'besteld');
-const overHand = b => !b.waarheidId && !(b.bonId && b.bonRef);
+const { keukenBegon, nee, maakMagStoppen } = require('./magstoppen');
 
 module.exports = ({ horeca, save, werkStaat, voorraad, bezorglaag, korting, zaakVan }) => {
   const teruggave = require('../horeca/teruggave')({
     betaalWaarheid: horeca.terugbetaling, bonlaag: horeca.bonlaag, nu: horeca.nu });
+  const magStoppen = maakMagStoppen(teruggave.ELDERS);
   const bezig = new Set();
-  const nee = (error, code, meer) => Object.assign({ status: 409, error, code }, meer);
   const som = l => l.reduce((n, x) => n + x.centen, 0);
 
   /* Een recht dat nog open staat, en de betalingen waarlangs het terug kan. */
@@ -64,22 +61,6 @@ module.exports = ({ horeca, save, werkStaat, voorraad, bezorglaag, korting, zaak
       if (!uit.ok) return uit;
     }
     return rechten(rek).length ? { status: 502, error: 'De teruggave is nog niet rond.' } : null;
-  }
-
-  function magStoppen(rek, door) {
-    if (!OPEN_KANALEN.includes(rek.kanaal)) return nee('Dit is geen bestelling van RTG Eten.', 'kanaal');
-    if (!['open', 'betaald', 'wacht-akkoord'].includes(rek.status)) return nee('Deze bestelling is al afgesloten.', 'afgesloten');
-    if (rek.stopt) return null; // een begonnen stop mag altijd worden afgemaakt
-    const f = (rek.fulfillment && rek.fulfillment.status) || null;
-    if (door !== 'niet-thuis' && ['overgedragen', 'onderweg', 'geleverd', 'opgehaald', 'niet-thuis', 'retour'].includes(f))
-      return nee('Deze bestelling is al uit handen gegeven. Gaat er iets mis, meld of behandel het dan als klacht.', 'al-weg');
-    if (['gast', 'bedrijf'].includes(door) && keukenBegon(rek))
-      return nee('De keuken is al begonnen. Annuleren kan niet meer; bel de zaak als er iets niet klopt.', 'keuken-begonnen');
-    if (door === 'gast' && rijen(rek.betalingen).some(overHand))
-      return nee('Je hebt bij de zaak zelf betaald. Vraag de zaak om te annuleren; zij geeft het geld terug.', 'bij-zaak-betaald');
-    const elders = rijen(rek.betalingen).find(b => overHand(b) && teruggave.ELDERS[b.wijze]);
-    if (elders) return nee('Deze betaling gaat niet hier terug.', 'elders', { hoe: teruggave.ELDERS[elders.wijze] });
-    return null;
   }
 
   async function geefVrij(zaakcode, rek) {

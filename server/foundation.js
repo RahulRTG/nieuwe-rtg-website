@@ -30,11 +30,8 @@ const { G, GROEPEN, GROEP_INFO, geboorteInfo, groepVan, magSolliciteren, groepLe
    draaien als submodule op een gedeelde context: de gezins-helpers plus de basis. */
 const gctx = Object.assign({ router, F, save, nu, rid, schoon, crypto, eigenVeld, encS, decS, teVaak,
   misluktePoging, goedePoging, ipVan, tokenUit, bewerkCollectie: ctx.bewerkCollectie }, hulp);
-// een kind wordt 18: ./foundation/gezinachttien.js, vóór de gezinsroutes die het bewaakt
-const achttien = ctx.achttien = require('./foundation/gezinachttien')(gctx, { volwassenAccount: plicht.volwassenAccount,
-  aanGezinslid: b => aanGezinslid(b), wisGezin: (g, o) => ctx.wisGezin(g, o) });
-ctx.houdZelfstandig = achttien.houd;
-achttien.bewaak(router);
+// een kind wordt 18; vóór de gezinsroutes die het bewaakt
+const achttien = require('./foundation/gezinachttien-start')({ gctx, ctx, plicht, aanGezinslid: b => aanGezinslid(b) });
 plicht.bewaak(router); // vóór de gezinsroutes: ./foundation/accountplicht.js
 require('./foundation/gezin')(gctx);
 require('./foundation/gezinstoegang')(gctx);

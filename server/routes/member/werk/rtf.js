@@ -2,7 +2,7 @@
    en solliciteren voor RTF-gezinsleden (op code + token, met rate-limit en
    dedup). Krijgt de gedeelde context een keer bij het opstarten vanuit
    routes/member/werk.js. */
-const { sollicitatieErbij, sollicitatieTerug } = require('../../../kern/sollicitatiestand');
+const { sollicitatieErbij } = require('../../../kern/sollicitatiestand');
 const { datum: klokDatum } = require('../../../lib/klok');
 module.exports = (wctx) => {
   const { app, auth, db, save, crypto, talen,
@@ -125,22 +125,6 @@ module.exports = (wctx) => {
     res.json({ ok: true });
   });
 
-  /* Terugtrekken: alleen het profiel dat zelf solliciteerde. De werkgever leest niets
-     over de herkomst (zie hierboven). */
-  app.post('/api/rtf/solliciteer/intrek', (req, res) => {
-    const b = req.body || {}, sess = rtf.verifieerProfiel(b.code, b.token);
-    if (!sess) return res.status(403).json({ error: 'Log opnieuw in bij je gezin.' });
-    for (const [code, lijst] of Object.entries(werving.alleSollicitaties())) {
-      const a = lijst.find(x => x.id === String(b.id || '') && x.rtf && x.rtf.code === String(b.code).toUpperCase() && x.rtf.profielId === sess.p.id);
-      if (!a) continue;
-      const r = sollicitatieTerug(a, klokDatum().toISOString());
-      if (r.error) return res.status(r.status).json({ error: r.error });
-      save();
-      notifySupplier(code, { icon: 'werk', title: 'Sollicitatie ingetrokken', body: 'Een kandidaat voor ' + a.func + ' heeft zich teruggetrokken.', beperkt: 'werving' });
-      sseToSupplier(code, 'sync', { scope: 'team' }, { staffId: null });
-      return res.json({ ok: true });
-    }
-    res.status(404).json({ error: 'Deze sollicitatie staat niet op je naam.' });
-  });
+  require('./rtf-intrek')(wctx, werving);
 
 };

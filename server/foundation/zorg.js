@@ -5,10 +5,8 @@
    gaan op de context voor het gastoverzicht (foundation/gasten.js).
    Gemount vanuit foundation.js op de gedeelde context. */
 const { coord } = require('../kern/util');
-const { haakNaCommit } = require('../db/verzoekcontext');
-const { klokbeurt } = require('../lib/klokbeurt');
 module.exports = (ctx) => {
-  const { router, G, save, nu, schoon, encS, decS, sessieVan, gezinVan, profielVan, checkPin } = ctx;
+  const { router, save, nu, schoon, encS, decS, sessieVan, gezinVan, profielVan, checkPin } = ctx;
   // art. 9: apart, bij eerste gebruik (ook voor gasten/gezondheid.js)
   const toestemming = ctx.gezondheidToestemming = require('./gezondheidstoestemming')(ctx);
 
@@ -91,32 +89,8 @@ router.post('/gezin/oppasinfo', (req, res) => {
 /* AVG: het recht om vergeten te worden. Zijn er twee volwassenen (ouder of
    beheerder), dan is verwijderen een verzoek dat de tweede volwassene moet
    goedkeuren. Is er maar een volwassene, dan wist die het meteen. */
-/* Wissen is het hele gezin, ook wat buiten het gezinsrecord woont: de
-   gezinsagenda staat sinds 23 september 2026 op de agendamotor (sleutel
-   gezin:<code>), en een gewist gezin mag daar geen punten achterlaten. De
-   helper komt laat op de context (foundation/gasten/gezinsagenda.js wordt na
-   deze module gemount), dus hij wordt bij het wissen opgehaald en niet bij het
-   laden -- en ontbreekt hij, dan gaat het wissen niet door. */
-function wisGezin(g, { alles } = {}) {
-  if (typeof ctx.wisGezinsagenda !== 'function') throw new Error('gezinsagenda-wisser ontbreekt');
-  ctx.wisGezinsagenda(g.code);
-  // wat van een 18-jarige met een eigen account is, blijft (./gezinachttien.js)
-  const blijft = !alles && ctx.houdZelfstandig ? ctx.houdZelfstandig(g) : null;
-  if (blijft) G()[g.code] = blijft; else delete G()[g.code];
-  save();
-  /* foto's bij schoolwerk gaan mee zodra het wissen vaststaat, in een eigen beurt: de opslag van beelden laat op
-     zich wachten, en dan is dit verzoek al klaar. Lukt het niet, dan bij de volgende ronde van de bewaarveger. */
-  const beelden = ctx.bijlageBrug && ctx.bijlageBrug.veeg, ruim = () => klokbeurt('schoolbijlagen', beelden);
-  if (beelden && !haakNaCommit(ruim)) ruim();
-  /* De gezinscode gaat mee (B18). Lukt dat nu niet, dan opent hij toch niets:
-     zonder gezin, of bij een nieuw gezin op hetzelfde adres, weigert hij. */
-  if (ctx.gezinscode) ctx.gezinscode.vergeet(g.code).catch(() => null);
-}
-ctx.wisGezin = wisGezin; // ook voor foundation.js vergeetAccount: een verwijderd ouderaccount
-/* De bewaartermijn (./gezinbewaren.js). Is de gezinscode-laag er niet, dan telt
-   een gezin als MET code: bij twijfel geen kandidaat om te wissen. */
-ctx.gezinBewaren = require('./gezinbewaren')({ G, save, nu, wisGezin, heeftGezinscode: (code) => {
-  try { return !ctx.gezinscode || ctx.gezinscode.publiek(code).stand !== 'geen'; } catch (e) { return true; } } });
+// het hele gezin wissen en de bewaartermijn: ./gezinwissen.js
+const wisGezin = require('./gezinwissen')(ctx);
 function volwassenen(g) { return Object.values(g.profielen || {}).filter(p => ['beheerder', 'ouder'].includes(p.rol)); }
 async function adultCheck(g, req, res) {
   const p = profielVan(g, req.body && req.body.token);

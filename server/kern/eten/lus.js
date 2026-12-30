@@ -26,15 +26,6 @@ const KLACHT_HERINNER_UREN = 24; // daarna hoort de zaak nog een keer dat er een
 const UUR = 3600000;
 const euro = c => '€ ' + (c / 100).toFixed(2).replace('.', ',');
 
-const STAND = {
-  geaccepteerd: ['Bestelling aangenomen', 'De zaak heeft je bestelling aangenomen.'],
-  'in-bereiding': ['In de keuken', 'De keuken is met je bestelling begonnen.'],
-  klaar: ['Bestelling klaar', 'Je bestelling is klaar.'],
-  onderweg: ['Onderweg', 'Je bestelling is onderweg naar je toe.'],
-  geleverd: ['Bezorgd', 'Je bestelling is bezorgd. Eet smakelijk.'],
-  opgehaald: ['Opgehaald', 'Je bestelling is opgehaald. Eet smakelijk.']
-};
-
 module.exports = (kern) => {
   const { save, findSupplier } = kern;
   const horeca = require('../horeca')(kern);
@@ -43,19 +34,7 @@ module.exports = (kern) => {
   const stoppen = require('./stoppen')({ horeca, save, voorraad, bezorglaag, korting: kern.etenKorting,
     zaakVan: findSupplier, werkStaat: require('../../db/blijvend').werkStaat });
 
-  /* Een melding mag de handeling nooit laten mislukken: de stand staat er al. */
-  async function meldGast(zaakcode, rek, title, body) {
-    try {
-      const lid = await kern.keyVanCodenaam(rek.gastId);
-      if (!lid || !lid.key) return false;
-      const s = findSupplier(zaakcode);
-      kern.notify(lid.key, { icon: 'horeca', title: (s ? s.name : 'RTG Eten') + ': ' + title, body, scope: 'eten' });
-      return true;
-    } catch (e) { return false; }
-  }
-  function meldZaak(zaakcode, title, body) {
-    try { kern.notifySupplier(zaakcode, { icon: 'horeca', title, body, scope: 'eten' }); return true; } catch (e) { return false; }
-  }
+  const { meldGast, meldZaak, standGewijzigd } = require('./lusmelding')(kern);
   const zakelijk = require('./zakelijk')({ horeca, save, findSupplier, stoppen, voorraad, meldZaak, meldBestelling: (c, r) => nieuweBestelling(c, r), tijdVan: (c, r) => afgesproken(c, r) });
   const watVoor = rek => (rek.kanaal === 'bezorging' ? 'Bezorging' : 'Afhalen') + ((rek.bezorg || rek.afhaal || {}).tijd
     ? ' om ' + (rek.bezorg || rek.afhaal).tijd : '') + ' · ' + euro(horeca.totaal(rek).bruto);
@@ -68,13 +47,6 @@ module.exports = (kern) => {
     rek.gemeldeRegels = n;
     const controle = rek.regels.some(r => r.bevestiging === 'wacht') ? ' Er wacht een controle op u.' : '';
     return meldZaak(zaakcode, titel, watVoor(rek) + '.' + (rek.zakelijk ? ' Op factuur naar ' + rek.zakelijk.orgNaam + '.' : '') + controle);
-  }
-  function standGewijzigd(zaakcode, rek, naar) {
-    const sleutel = naar === 'overgedragen' ? (rek.kanaal === 'afhaal' ? 'opgehaald' : null) : naar;
-    const t = STAND[sleutel];
-    if (!t || rek.gemeldeStand === sleutel) return Promise.resolve(false);
-    rek.gemeldeStand = sleutel;
-    return meldGast(zaakcode, rek, t[0], sleutel === 'klaar' && rek.kanaal === 'afhaal' ? 'Je bestelling is klaar om op te halen.' : t[1]);
   }
 
   // het keukenslot hoort bij de bestelling: een aanvulling of andere tijd geeft eerst het oude terug

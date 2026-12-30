@@ -36,15 +36,6 @@ module.exports = function moderatie({ db, save, notify, keyVanCodenaam, salonPos
   const idVan = m => m.id || 'mm_' + crypto.createHash('sha256')
     .update([m.at, m.doel, m.reden].join('|')).digest('hex').slice(0, 20);
   const kort = t => String(t || '').slice(0, 280);
-  /* Welke meldingen staan open: die van NA het laatste besluit. Niet op tijd
-     vergeleken (twee meldingen in dezelfde milliseconde als het besluit vielen
-     dan weg), maar op wat de beoordelaar toen voor zich had: bij De Salon het
-     aantal in de lijst, bij Pulse de melders op sleutel. */
-  const salonOpen = p => (Array.isArray(p.meldingen) ? p.meldingen : []).slice((p.moderatie && p.moderatie.gezien) || 0);
-  const pulseOpen = p => Object.entries(p.melders || {})
-    .filter(([k, m]) => !p.moderatie || !(p.moderatie.gezienKeys || []).includes(k) || String(m.at || '') > String(p.moderatie.at || ''))
-    .map(([, m]) => m);
-
   const bericht = (sleutel, note) => {
     if (!notify || !sleutel) return;
     try { notify(sleutel, Object.assign({ icon: 'schild', scope: 'salon' }, note)); }
@@ -54,12 +45,7 @@ module.exports = function moderatie({ db, save, notify, keyVanCodenaam, salonPos
   const naarMelders = (sleutels, waar, wat, link) => { for (const k of new Set(sleutels)) if (/^user-\d+$/.test(String(k)))
     bericht(k, { title: 'Je melding is bekeken', body: 'Een medewerker van RTG heeft je melding ' + waar + ' bekeken. ' + wat, link }); };
   const media = require('./moderatie-media')({ db, save, bericht, keyVanCodenaam, nu, kort });
-  /* Wat er van een schrijver is weggehaald: De Salon en Pulse bewaren het bericht zelf. */
-  const eigenDossiers = () => [].concat(
-    salonPosts().filter(p => p.moderatie).map(p => ({ soort: 'salon', naam: 'De Salon', id: p.id, key: p.authorKey || p.key, codenaam: p.author,
-      tekst: p.text, d: p.moderatie, scherm: '/apps/salon.html', terug: () => { p.weg = false; return true; }, definitief() {} })),
-    pulsePosts().filter(p => p.moderatie).map(p => ({ soort: 'pulse', naam: 'Pulse', id: p.id, key: p.key, codenaam: p.codenaam,
-      tekst: p.tekst, d: p.moderatie, scherm: '/apps/pulse.html', terug: () => { p.weg = false; p.verborgen = false; return true; }, definitief() {} })));
+  const { salonOpen, pulseOpen, eigenDossiers } = require('./moderatie-berichten')({ salonPosts, pulsePosts });
   const bezwaar = maakBezwaar({ save, bericht, nu, kort, dossiers: () => eigenDossiers().concat(media.dossiers()) });
 
   function wachtrij(kijker) {

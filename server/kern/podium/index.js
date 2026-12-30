@@ -21,9 +21,7 @@
 
 const { beeld } = require('./evenement');
 const { magOpnieuw } = require('../kanaalbesluit');
-const accountOpSleutel = require('../../lib/account-op-sleutel');
 
-const MIN_LEEFTIJD = 18;
 const CADEAUS = [
   { id: 'roos',     naam: 'Roos',     icoon: '\u{1F339}', centen: 500 },
   { id: 'toost',    naam: 'Toost',    icoon: '\u{1F942}', centen: 1500 },
@@ -46,23 +44,7 @@ function maakPodium({ db, save, crypto, accounts, leeftijdVan, codenaamVan, keyV
     bezit: { podiumKanalen: 'lijst', podiumChat: 'kaart', podiumMeldingen: 'lijst' } });
   const lijsten = () => { for (const n of Object.keys(P.bezit)) P.bak(n); };
 
-  /* ---- de poort ----
-     `lat` is de harde controle die dit huis al had, nu als losse maat: is dit
-     een echt account, en (waar de zone dat vraagt) is het geverifieerd en oud
-     genoeg. Welke zone WELKE eis stelt staat in ./zones.js -- daar hoort dat
-     besluit, niet hier. */
-  const accountVanKey = key => accountOpSleutel(accounts, key);
-  function lat(key, minLeeftijd, opties) {
-    const u = accountVanKey(key);
-    if (!u) return { ok: false, reden: 'Alleen voor RTG-leden met een eigen account.' };
-    if (opties && opties.alleenAccount) return { ok: true };
-    if (u.verified !== 'verified') return { ok: false, reden: 'Activeer eerst uw RTG-geverifieerde paspoort.' };
-    let md = {}; try { md = accounts.getMemberState(u.id) || {}; } catch (e) {}
-    const lft = md.geboren ? leeftijdVan(md.geboren) : null;
-    const eis = minLeeftijd || MIN_LEEFTIJD;
-    if (lft == null || lft < eis) return { ok: false, reden: 'Deze zone is vanaf ' + eis + ' jaar.' };
-    return { ok: true };
-  }
+  const { lat } = require('./leeftijdslat')({ accounts, leeftijdVan });
   const zones = require('./zones');
   /* Bij welke organisaties hoort dit lid, en waar heeft hij de leiding? Die
      vraag staat in kern/werkplekken.js, want het Theater stelt hem inmiddels

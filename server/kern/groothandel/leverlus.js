@@ -14,7 +14,7 @@
    afkeuring is een afspraak over het bedrag en geen terugbetaling.
 
    EN HET EINDE. Een bestelling waar niemand op antwoordt vervalt, en de voorraad is terug. */
-const DAG = 86400000, REACTIE_DAGEN = 14, KEUR_DAGEN = 14, HERINNER_DAGEN = 7;
+const DAG = 86400000, KEUR_DAGEN = 14;
 
 module.exports = (ctx) => {
   const { save, schoon, nu, findSupplier, defaults, klantSoortVan, orders, notifySupplier, sseToSupplier, sseToOffice, bijGeleverd } = ctx;
@@ -110,26 +110,9 @@ module.exports = (ctx) => {
     return { ok: true, keuring: k };
   }
 
-  /* ---- het einde als niemand reageert ---- */
-  function loopAf() {
-    const oud = (at, dagen) => huisklok() - Date.parse(at) > dagen * DAG;
-    let n = 0;
-    for (const o of orders()) {
-      const k = o.keuring;
-      if (k && k.status === 'gemeld' && !k.herinnerd && oud(k.at, HERINNER_DAGEN)) {
-        k.herinnerd = nu(); n++;
-        seinVerkoper(o, 'Afkeuring wacht op uw reactie', o.klant.naam + ' keurde een levering af (€ ' + k.bedrag + ').');
-        seinKoper(o, 'De groothandel reageerde nog niet op uw afkeuring. Wij hebben ze herinnerd; bel ze gerust zelf.');
-      }
-      if (!['aangevraagd', 'wacht-akkoord'].includes(o.status) || !oud(o.stappen[o.stappen.length - 1].at, REACTIE_DAGEN)) continue;
-      const lag = o.status === 'aangevraagd';
-      o.status = 'vervallen'; o.stappen.push({ status: 'vervallen', at: nu() }); n++;
-      if (lag) { telBij(o, o.regels, 1); seinVerkoper(o, 'Bestelling vervallen', 'U reageerde niet op de bestelling van ' + o.klant.naam + ' (€ ' + o.subtotaal + '). De voorraad is weer vrij.'); }
-      ctx.notifKlant(o, lag ? 'De groothandel reageerde niet; uw bestelling is vervallen.' : 'Niemand gaf akkoord; de bestelling is vervallen.');
-    }
-    if (n) save();
-    return n;
-  }
+  // het einde als niemand reageert: ./leververloop.js
+  const loopAf = require('./leververloop')({ orders, nu, save, seinVerkoper, seinKoper, telBij,
+    notifKlant: (o, tekst) => ctx.notifKlant(o, tekst) });
 
   return { akkoordNodig, meldWacht, meldNieuw, besluit, keur, reageer, loopAf, telBij, drempelVan, drempelZet, koppelBeleid: f => { beleid = f; } };
 };

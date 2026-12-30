@@ -31,7 +31,7 @@ module.exports = ({ opslag, klachtBeeld }) => function eigenAantekeningen(key) {
     overhoorlijsten: lijst(Object.values(lijsten || {})).filter((l) => l.van === key).map(({ van, ...l }) => l),
     bijles: lijst(les && les.beurten), leerdossier: lijst(dossier && dossier[key]),
     interesses: mijnHorizon ? mijnHorizon.onderwerpen || null : null,
-    klachten: lijst(takken.balieKlachten).filter((k) => k.lidId != null && 'user-' + k.lidId === key).map(klachtBeeld),
+    klachten: lijst(takken.balieKlachten).filter((k) => k.lidId != null && 'user-' + k.lidId === key).map((k) => klachtBeeld(k)),
     zendingen: lijst(Object.values(takken.vracht || {})).flat().filter((z) => z && z.ontvanger && z.ontvanger.key === key)
       .map((z) => ({ zending: z.ref, inhoud: z.inhoud, van: z.van, naar: z.naar, status: z.status, gekoppeld: z.ontvanger.at, weigering: z.weigering || null, schade: z.schade || [] })),
     agenda: bord('agendas').map(({ vanKey, bronId, deelnemers, ...i }) =>

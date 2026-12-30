@@ -119,19 +119,8 @@ module.exports = (ctx) => {
     rijpMaak(mijn);
     return mijn.slice(0, limiet);
   }
-  function annuleerReservering(key, rid) {
-    const r = (db.data.reserveringen || []).find(x => x.id === rid && x.customerKey === key);
-    if (!r) return { status: 404, error: 'Reservering niet gevonden.' };
-    if (!['aangevraagd', 'tegenvoorstel', 'bevestigd'].includes(r.status)) return { status: 409, error: 'Deze reservering is al ' + r.status + '.' };
-    // per-direct oversloeg de bedenktijd: annuleren kost de kleine straf (de rest gratis)
-    const boeteCenten = r.status === 'tegenvoorstel' ? 0 : beleid.annuleerBoeteCenten(r);   // een andere tijd niet aannemen is gratis
-    r.status = 'geannuleerd';
-    if (boeteCenten) r.annuleerBoeteCenten = boeteCenten;
-    save();
-    notifySupplier(r.supplierCode, { icon: 'table', title: 'Reservering geannuleerd', body: r.customerCodename + ': ' + r.datum + ' ' + r.tijd + ', ' + r.personen + 'p' });
-    sseToSupplier(r.supplierCode, 'sync', { scope: 'reserveringen' });
-    return { ok: true, reservering: r, boeteCenten };
-  }
+  const annuleerReservering = require('./tafel-afzegging')({ save, notifySupplier, sseToSupplier,
+    vindEigen: (key, rid) => (db.data.reserveringen || []).find(x => x.id === rid && x.customerKey === key) });
   /* ---- 1b. de tafelplanning: van losse aanvragen naar een gedekte avond ----
      De toewijzing, de komst-meldingen en de walk-in draaien als submodule op
      dezelfde context (plus de gedeelde rijpMaak-sweep); zie

@@ -36,6 +36,10 @@ async function bewerk(page, blok) {
   const citaat = op(voor);
   assert.deepEqual(await citaat.locator('.bwbalk button').evaluateAll(l => l.map(b => b.getAttribute('aria-label'))), KNOPPEN, 'elke blokknop heeft een naam');
 
+  const doelen = await citaat.locator('.bwbalk button').evaluateAll(es => es.map(e => {
+    const r = e.getBoundingClientRect(); return { naam: e.getAttribute('aria-label'), breed: r.width, hoog: r.height };
+  }));
+  assert.ok(doelen.every(r => r.breed >= 48 && r.hoog >= 48), 'Alle blokacties behouden het DS-doel van 48px: ' + JSON.stringify(doelen));
   await page.locator('#blokkies button').first().waitFor({ state: 'hidden' });
   const tekst = citaat.locator('.q .bew');
   await tekst.fill('Overal dezelfde tekst'); await tekst.blur();

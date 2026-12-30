@@ -39,6 +39,11 @@ client. De inventarisgenerator en alle **30** bestaande inventaris- en
 clientfunctionaliteitsproeven slagen. Geen protocol- of algoritmewijziging en
 geen nieuwe productiekwalificatie. Overige registerherleiding loopt nog.
 
+De aanvullende browsermeting van alle blokactieknoppen bevestigt in de drie
+editors het bestaande DS-doel van 48 × 48 pixels (**3/3**). De vermoede verkleining
+door gecombineerde CSS trad niet op; geen CSS gewijzigd. De bestaande
+browserproef bewaakt nu de werkelijk gemeten bedieningsvlakken.
+
 **Open:** overige geraakte domeinproeven, volledige controle en remote CI.
 47 conflicterende registers/beeldartefacten dragen voorlopig de oude lokale
 momentopname; `.release/gezamenlijk/vervolg/main-0b95-projecties-open.json`

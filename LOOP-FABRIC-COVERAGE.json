@@ -9585,7 +9585,7 @@
       "behaviourEvidence": {
         "routeCount": 490,
         "mutationRoutes": 489,
-        "declaredMutationSemantics": 212,
+        "declaredMutationSemantics": 214,
         "sourceFileCount": 47,
         "kernelDependencyCount": 382,
         "screenCount": 29,
@@ -11170,7 +11170,7 @@
       "behaviourEvidence": {
         "routeCount": 10,
         "mutationRoutes": 10,
-        "declaredMutationSemantics": 1,
+        "declaredMutationSemantics": 3,
         "sourceFileCount": 1,
         "kernelDependencyCount": 1,
         "screenCount": 0,
@@ -11374,7 +11374,7 @@
       "behaviourEvidence": {
         "routeCount": 277,
         "mutationRoutes": 276,
-        "declaredMutationSemantics": 122,
+        "declaredMutationSemantics": 125,
         "sourceFileCount": 28,
         "kernelDependencyCount": 124,
         "screenCount": 27,
@@ -11780,7 +11780,7 @@
       "behaviourEvidence": {
         "routeCount": 8,
         "mutationRoutes": 8,
-        "declaredMutationSemantics": 4,
+        "declaredMutationSemantics": 5,
         "sourceFileCount": 3,
         "kernelDependencyCount": 14,
         "screenCount": 1,
@@ -12713,7 +12713,7 @@
       "behaviourEvidence": {
         "routeCount": 19,
         "mutationRoutes": 19,
-        "declaredMutationSemantics": 8,
+        "declaredMutationSemantics": 13,
         "sourceFileCount": 2,
         "kernelDependencyCount": 0,
         "screenCount": 1,
@@ -13050,7 +13050,7 @@
       "behaviourEvidence": {
         "routeCount": 21,
         "mutationRoutes": 21,
-        "declaredMutationSemantics": 6,
+        "declaredMutationSemantics": 7,
         "sourceFileCount": 1,
         "kernelDependencyCount": 0,
         "screenCount": 1,
@@ -13263,7 +13263,7 @@
       "behaviourEvidence": {
         "routeCount": 6,
         "mutationRoutes": 6,
-        "declaredMutationSemantics": 2,
+        "declaredMutationSemantics": 3,
         "sourceFileCount": 1,
         "kernelDependencyCount": 0,
         "screenCount": 1,
@@ -13469,7 +13469,7 @@
       "behaviourEvidence": {
         "routeCount": 75,
         "mutationRoutes": 75,
-        "declaredMutationSemantics": 26,
+        "declaredMutationSemantics": 42,
         "sourceFileCount": 5,
         "kernelDependencyCount": 6,
         "screenCount": 9,
@@ -14315,7 +14315,7 @@
       "behaviourEvidence": {
         "routeCount": 15,
         "mutationRoutes": 14,
-        "declaredMutationSemantics": 5,
+        "declaredMutationSemantics": 8,
         "sourceFileCount": 1,
         "kernelDependencyCount": 6,
         "screenCount": 1,
@@ -14729,7 +14729,7 @@
       "behaviourEvidence": {
         "routeCount": 8,
         "mutationRoutes": 8,
-        "declaredMutationSemantics": 1,
+        "declaredMutationSemantics": 5,
         "sourceFileCount": 1,
         "kernelDependencyCount": 0,
         "screenCount": 1,
@@ -14826,7 +14826,7 @@
       "behaviourEvidence": {
         "routeCount": 2,
         "mutationRoutes": 2,
-        "declaredMutationSemantics": 1,
+        "declaredMutationSemantics": 2,
         "sourceFileCount": 1,
         "kernelDependencyCount": 0,
         "screenCount": 1,
@@ -14920,7 +14920,7 @@
       "behaviourEvidence": {
         "routeCount": 36,
         "mutationRoutes": 36,
-        "declaredMutationSemantics": 6,
+        "declaredMutationSemantics": 18,
         "sourceFileCount": 14,
         "kernelDependencyCount": 25,
         "screenCount": 2,
@@ -15199,7 +15199,7 @@
       "behaviourEvidence": {
         "routeCount": 6,
         "mutationRoutes": 6,
-        "declaredMutationSemantics": 3,
+        "declaredMutationSemantics": 4,
         "sourceFileCount": 2,
         "kernelDependencyCount": 5,
         "screenCount": 1,
@@ -17671,7 +17671,7 @@
       "behaviourEvidence": {
         "routeCount": 1139,
         "mutationRoutes": 1138,
-        "declaredMutationSemantics": 451,
+        "declaredMutationSemantics": 546,
         "sourceFileCount": 226,
         "kernelDependencyCount": 287,
         "screenCount": 41,
@@ -19653,7 +19653,7 @@
       "behaviourEvidence": {
         "routeCount": 7,
         "mutationRoutes": 7,
-        "declaredMutationSemantics": 2,
+        "declaredMutationSemantics": 3,
         "sourceFileCount": 1,
         "kernelDependencyCount": 10,
         "screenCount": 3,
@@ -20072,7 +20072,7 @@
       "behaviourEvidence": {
         "routeCount": 59,
         "mutationRoutes": 59,
-        "declaredMutationSemantics": 17,
+        "declaredMutationSemantics": 31,
         "sourceFileCount": 21,
         "kernelDependencyCount": 45,
         "screenCount": 4,
@@ -20358,7 +20358,7 @@
       "behaviourEvidence": {
         "routeCount": 9,
         "mutationRoutes": 9,
-        "declaredMutationSemantics": 2,
+        "declaredMutationSemantics": 3,
         "sourceFileCount": 1,
         "kernelDependencyCount": 20,
         "screenCount": 1,
@@ -20949,7 +20949,7 @@
       "behaviourEvidence": {
         "routeCount": 14,
         "mutationRoutes": 14,
-        "declaredMutationSemantics": 1,
+        "declaredMutationSemantics": 4,
         "sourceFileCount": 2,
         "kernelDependencyCount": 84,
         "screenCount": 1,
@@ -21082,7 +21082,7 @@
       "behaviourEvidence": {
         "routeCount": 2,
         "mutationRoutes": 2,
-        "declaredMutationSemantics": 0,
+        "declaredMutationSemantics": 1,
         "sourceFileCount": 1,
         "kernelDependencyCount": 0,
         "screenCount": 1,
@@ -21632,7 +21632,7 @@
       "behaviourEvidence": {
         "routeCount": 25,
         "mutationRoutes": 25,
-        "declaredMutationSemantics": 10,
+        "declaredMutationSemantics": 19,
         "sourceFileCount": 1,
         "kernelDependencyCount": 0,
         "screenCount": 1,
@@ -22073,7 +22073,7 @@
       "behaviourEvidence": {
         "routeCount": 17,
         "mutationRoutes": 17,
-        "declaredMutationSemantics": 6,
+        "declaredMutationSemantics": 8,
         "sourceFileCount": 1,
         "kernelDependencyCount": 1,
         "screenCount": 3,
@@ -22925,7 +22925,7 @@
       "behaviourEvidence": {
         "routeCount": 22,
         "mutationRoutes": 22,
-        "declaredMutationSemantics": 0,
+        "declaredMutationSemantics": 16,
         "sourceFileCount": 1,
         "kernelDependencyCount": 0,
         "screenCount": 1,
@@ -24033,7 +24033,7 @@
       "behaviourEvidence": {
         "routeCount": 8,
         "mutationRoutes": 4,
-        "declaredMutationSemantics": 0,
+        "declaredMutationSemantics": 3,
         "sourceFileCount": 3,
         "kernelDependencyCount": 31,
         "screenCount": 2,
@@ -24392,7 +24392,7 @@
       "behaviourEvidence": {
         "routeCount": 233,
         "mutationRoutes": 233,
-        "declaredMutationSemantics": 88,
+        "declaredMutationSemantics": 89,
         "sourceFileCount": 13,
         "kernelDependencyCount": 1,
         "screenCount": 14,
@@ -24710,7 +24710,7 @@
       "behaviourEvidence": {
         "routeCount": 101,
         "mutationRoutes": 101,
-        "declaredMutationSemantics": 17,
+        "declaredMutationSemantics": 25,
         "sourceFileCount": 5,
         "kernelDependencyCount": 25,
         "screenCount": 3,
@@ -25247,7 +25247,7 @@
       "behaviourEvidence": {
         "routeCount": 48,
         "mutationRoutes": 48,
-        "declaredMutationSemantics": 27,
+        "declaredMutationSemantics": 29,
         "sourceFileCount": 2,
         "kernelDependencyCount": 1,
         "screenCount": 4,
@@ -26302,7 +26302,7 @@
       "behaviourEvidence": {
         "routeCount": 14,
         "mutationRoutes": 14,
-        "declaredMutationSemantics": 9,
+        "declaredMutationSemantics": 10,
         "sourceFileCount": 1,
         "kernelDependencyCount": 0,
         "screenCount": 3,
@@ -26473,7 +26473,7 @@
       "behaviourEvidence": {
         "routeCount": 8,
         "mutationRoutes": 8,
-        "declaredMutationSemantics": 0,
+        "declaredMutationSemantics": 4,
         "sourceFileCount": 1,
         "kernelDependencyCount": 0,
         "screenCount": 1,
@@ -28170,7 +28170,7 @@
       "behaviourEvidence": {
         "routeCount": 4,
         "mutationRoutes": 4,
-        "declaredMutationSemantics": 2,
+        "declaredMutationSemantics": 3,
         "sourceFileCount": 1,
         "kernelDependencyCount": 0,
         "screenCount": 0,
@@ -28604,7 +28604,7 @@
       "behaviourEvidence": {
         "routeCount": 14,
         "mutationRoutes": 14,
-        "declaredMutationSemantics": 6,
+        "declaredMutationSemantics": 7,
         "sourceFileCount": 6,
         "kernelDependencyCount": 34,
         "screenCount": 4,
@@ -28733,7 +28733,7 @@
       "behaviourEvidence": {
         "routeCount": 6,
         "mutationRoutes": 6,
-        "declaredMutationSemantics": 1,
+        "declaredMutationSemantics": 3,
         "sourceFileCount": 2,
         "kernelDependencyCount": 6,
         "screenCount": 3,
@@ -28963,7 +28963,7 @@
       "behaviourEvidence": {
         "routeCount": 8,
         "mutationRoutes": 8,
-        "declaredMutationSemantics": 0,
+        "declaredMutationSemantics": 3,
         "sourceFileCount": 2,
         "kernelDependencyCount": 0,
         "screenCount": 0,
@@ -29161,7 +29161,7 @@
       "behaviourEvidence": {
         "routeCount": 5,
         "mutationRoutes": 5,
-        "declaredMutationSemantics": 0,
+        "declaredMutationSemantics": 1,
         "sourceFileCount": 1,
         "kernelDependencyCount": 16,
         "screenCount": 2,
@@ -29579,7 +29579,7 @@
       "behaviourEvidence": {
         "routeCount": 23,
         "mutationRoutes": 23,
-        "declaredMutationSemantics": 13,
+        "declaredMutationSemantics": 22,
         "sourceFileCount": 5,
         "kernelDependencyCount": 385,
         "screenCount": 4,
@@ -31073,7 +31073,7 @@
       "behaviourEvidence": {
         "routeCount": 10,
         "mutationRoutes": 10,
-        "declaredMutationSemantics": 4,
+        "declaredMutationSemantics": 5,
         "sourceFileCount": 1,
         "kernelDependencyCount": 6,
         "screenCount": 4,
@@ -34599,7 +34599,7 @@
       "behaviourEvidence": {
         "routeCount": 26,
         "mutationRoutes": 26,
-        "declaredMutationSemantics": 4,
+        "declaredMutationSemantics": 17,
         "sourceFileCount": 6,
         "kernelDependencyCount": 3,
         "screenCount": 1,
@@ -34722,7 +34722,7 @@
       "behaviourEvidence": {
         "routeCount": 25,
         "mutationRoutes": 25,
-        "declaredMutationSemantics": 1,
+        "declaredMutationSemantics": 6,
         "sourceFileCount": 6,
         "kernelDependencyCount": 3,
         "screenCount": 1,
@@ -34838,7 +34838,7 @@
       "behaviourEvidence": {
         "routeCount": 12,
         "mutationRoutes": 12,
-        "declaredMutationSemantics": 6,
+        "declaredMutationSemantics": 8,
         "sourceFileCount": 3,
         "kernelDependencyCount": 3,
         "screenCount": 1,

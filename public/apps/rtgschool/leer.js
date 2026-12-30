@@ -402,9 +402,16 @@
     /* Vanuit de schoolbibliotheek kom je binnen op een les; de server bepaalt of
        die bij je leeftijd hoort. */
     var gevraagd = new URLSearchParams(location.search).get('doel');
-    /* Pas als de schil gebouwd is: die wisselt wat er schuift (body wordt venster), en een
-       sprong van daarvoor is dan verloren. De les staat dan buiten beeld. */
-    if (gevraagd) schilKlaar().then(function () { toonLes(gevraagd, true); });
+    if (gevraagd) {
+      /* Je kwam voor deze les, dus staat hij boven wat er vandaag klaarstaat. Dat
+         werk komt later binnen; stond het erboven, dan schoof de knop Oefenen
+         onder je vinger weg en ging je tik verloren. */
+      var vandaag = document.getElementById('dagLijst').closest('.kaart');
+      ['lesKaart', 'oefenKaart'].forEach(function (id) { vandaag.parentNode.insertBefore(document.getElementById(id), vandaag); });
+      /* En pas als de schil gebouwd is: die wisselt wat er schuift (body wordt venster), en een
+         sprong van daarvoor is dan verloren. De les staat dan buiten beeld. */
+      schilKlaar().then(function () { toonLes(gevraagd, true); });
+    }
     if (window.RTGSchoolMeer) RTGSchoolMeer.start();
   }
 

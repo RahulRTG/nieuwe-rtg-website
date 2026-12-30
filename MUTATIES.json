@@ -12710,7 +12710,7 @@
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
-      "gezakt": 5,
+      "gezakt": 8,
       "scherp": "gezakt"
     },
     "leerstof.test.js": {

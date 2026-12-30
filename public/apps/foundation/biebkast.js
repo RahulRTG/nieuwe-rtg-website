@@ -34,7 +34,7 @@
         const d = await api('/ai', { vraag: $('#bibVraag').value });
         uit.innerHTML = (d.ai === false && d.modus === 'catalogusregels'
           ? '<p class="intro s-1p72wcu">Vaste catalogusselectie op zoekwoorden; geen modelantwoord.</p>' : '') + esc(d.antwoord)
-          + (d.aanraders && d.aanraders.length ? '<ul class="s-16mvxxl">' + d.aanraders.map(a => '<li><b>' + esc(a.naam) + '</b> <span style="opacity:.7;">· ' + esc(a.bieb) + '</span></li>').join('') + '</ul>' : '');
+          + (d.aanraders && d.aanraders.length ? '<ul class="s-16mvxxl">' + d.aanraders.map(a => '<li><b>' + esc(a.naam) + '</b> <small>· ' + esc(a.bieb) + '</small></li>').join('') + '</ul>' : '');
       } catch (e) { uit.textContent = e.message; }
       knop.disabled = false;
     });

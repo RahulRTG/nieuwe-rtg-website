@@ -35,13 +35,17 @@
   }
   /* De vertaling tussen browser en server staat op een plek (shared/passkey.js); deze deur
      laadt haar pas als iemand een passkey kiest. */
+  function laadDeurScript(src, klaar) {
+    var s = document.createElement('script'); s.src = src; s.async = true;
+    s.onload = s.onerror = klaar;
+    document.head.appendChild(s);
+  }
   function vertaling() {
     if (w.RTGPasskey) return Promise.resolve(w.RTGPasskey);
     return new Promise(function (ja, nee) {
-      var s = document.createElement('script'); s.src = '/shared/passkey.js';
-      s.onload = function () { ja(w.RTGPasskey); };
-      s.onerror = function () { s.remove(); nee(new Error('De passkeystap laadde niet. Probeer het nog eens.')); };
-      document.head.appendChild(s);
+      laadDeurScript('/shared/passkey.js', function () {
+        if (w.RTGPasskey) ja(w.RTGPasskey); else nee(new Error('De passkeystap laadde niet. Probeer het nog eens.'));
+      });
     });
   }
   function passkey() {

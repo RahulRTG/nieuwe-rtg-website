@@ -3,12 +3,14 @@
  "uitleg": "Welk bestand in public/ noemt welk API-pad. Gelezen met de lexer (dus zonder commentaar) zodat ook de bundeldelen meetellen, die niet parsen. De bewering per vondst is \"dit bestand noemt dit pad\" -- niet \"roept het aan\".",
  "stempel": {
   "op": "2026-12-30",
-  "commit": "3cdf0262",
+  "commit": "201a0dab",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
    "boomVuil": false,
-   "ongecommitteInvoer": [],
+   "ongecommitteInvoer": [
+    "ROUTEBRON.json"
+   ],
    "bestanden": [
     "ROUTEBRON.json",
     "public/apps/access/meaning.js",
@@ -1099,6 +1101,7 @@
     "public/apps/rtmail-instellingen.js",
     "public/apps/rtmail-voorzijde-gesprek.js",
     "public/apps/rtmail-voorzijde-werk.js",
+    "public/apps/rtmail-voorzijde-werkos.js",
     "public/apps/rtmail-voorzijde.js",
     "public/apps/rtmail.html",
     "public/apps/rtmail/gebaren.js",
@@ -1261,6 +1264,7 @@
     "public/apps/werk.html",
     "public/apps/werk/acties.js",
     "public/apps/werk/ai-toggle.js",
+    "public/apps/werk/antwoorden-samenhang.js",
     "public/apps/werk/antwoorden.js",
     "public/apps/werk/app.js",
     "public/apps/werk/bedrijfsprofiel.js",
@@ -1270,12 +1274,15 @@
     "public/apps/werk/command-entry.js",
     "public/apps/werk/command-herstel.js",
     "public/apps/werk/command.js",
+    "public/apps/werk/concern.js",
     "public/apps/werk/contract-beheer.js",
+    "public/apps/werk/handelingen-samenhang.js",
     "public/apps/werk/handelingen.js",
     "public/apps/werk/kern.js",
     "public/apps/werk/kiezers.js",
     "public/apps/werk/klant-contacten.js",
     "public/apps/werk/merk.js",
+    "public/apps/werk/mijnwerk.js",
     "public/apps/werk/module-context.js",
     "public/apps/werk/modules.js",
     "public/apps/werk/object-entry.js",
@@ -1287,6 +1294,7 @@
     "public/apps/werk/ondernemen-factuur.js",
     "public/apps/werk/ondernemen-financien.js",
     "public/apps/werk/ondernemen-formulieren.js",
+    "public/apps/werk/ondernemen-grootboek.js",
     "public/apps/werk/ondernemen-herinnering.js",
     "public/apps/werk/ondernemen-milieu.js",
     "public/apps/werk/ondernemen-ui.js",
@@ -1304,6 +1312,7 @@
     "public/apps/werk/praktijk-ui.js",
     "public/apps/werk/praktijk.js",
     "public/apps/werk/regels.js",
+    "public/apps/werk/samenhang.js",
     "public/apps/werk/start.js",
     "public/apps/werk/startacties.js",
     "public/apps/werk/status.js",
@@ -2334,7 +2343,9 @@
     }
    ],
    "omgevingGekopieerd": false,
-   "omgeving": [],
+   "omgeving": [
+    "SANDBOX_NODE_STARTUP"
+   ],
    "onwaarneembaar": [],
    "nodeHoofdversie": 22
   }
@@ -2343,8 +2354,8 @@
  "gemetenTegen": {
   "register": "ROUTEBRON.json",
   "stempel": {
-   "op": "2026-12-29T22:36:04.308Z",
-   "commit": "6febb80d",
+   "op": "2026-12-30T07:00:58.005Z",
+   "commit": "201a0dab",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -2466,6 +2477,7 @@
      "server/bedrijf/inzicht.js",
      "server/bedrijf/it.js",
      "server/bedrijf/kennis.js",
+     "server/bedrijf/keuzes.js",
      "server/bedrijf/klant-contacten.js",
      "server/bedrijf/klant-pijplijn.js",
      "server/bedrijf/klant.js",
@@ -3048,6 +3060,7 @@
      "server/kern/assets/overname.js",
      "server/kern/assets/terugkoop.js",
      "server/kern/assets/vergeten.js",
+     "server/kern/assets/voorbeelden.js",
      "server/kern/assets/winkel.js",
      "server/kern/atelier/aiwerk.js",
      "server/kern/atelier/bank.js",
@@ -3173,6 +3186,28 @@
      "server/kern/berichten/vergeten.js",
      "server/kern/beroepenbieb/data.js",
      "server/kern/beroepenbieb/index.js",
+     "server/kern/beroepenbieb/lessen-afbouw.js",
+     "server/kern/beroepenbieb/lessen-bouw.js",
+     "server/kern/beroepenbieb/lessen-dieren.js",
+     "server/kern/beroepenbieb/lessen-gasten.js",
+     "server/kern/beroepenbieb/lessen-geld-mensen.js",
+     "server/kern/beroepenbieb/lessen-geldzaken.js",
+     "server/kern/beroepenbieb/lessen-grens.js",
+     "server/kern/beroepenbieb/lessen-groen.js",
+     "server/kern/beroepenbieb/lessen-handel-advies.js",
+     "server/kern/beroepenbieb/lessen-hout-energie.js",
+     "server/kern/beroepenbieb/lessen-infra.js",
+     "server/kern/beroepenbieb/lessen-installatie.js",
+     "server/kern/beroepenbieb/lessen-land.js",
+     "server/kern/beroepenbieb/lessen-leiden.js",
+     "server/kern/beroepenbieb/lessen-media.js",
+     "server/kern/beroepenbieb/lessen-metaal.js",
+     "server/kern/beroepenbieb/lessen-ondernemen.js",
+     "server/kern/beroepenbieb/lessen-online.js",
+     "server/kern/beroepenbieb/lessen-raad.js",
+     "server/kern/beroepenbieb/lessen-techniek.js",
+     "server/kern/beroepenbieb/lessen-voertuigen.js",
+     "server/kern/beroepenbieb/lessen-zaak.js",
      "server/kern/beschermstand-lijst.js",
      "server/kern/beschermstand.js",
      "server/kern/beschermzaak/deurstand.js",
@@ -4000,6 +4035,7 @@
      "server/kern/genrehulp.js",
      "server/kern/geschikt.js",
      "server/kern/gewoonten.js",
+     "server/kern/ghost-feiten.js",
      "server/kern/ghost-ritme.js",
      "server/kern/ghost-uitloop.js",
      "server/kern/ghost.js",
@@ -4096,6 +4132,7 @@
      "server/kern/hulpdienst/index.js",
      "server/kern/hulpdienst/meldkamer.js",
      "server/kern/hulpdienst/zorg.js",
+     "server/kern/huurapk.js",
      "server/kern/huurherhaal.js",
      "server/kern/ideeen-uitwerking.js",
      "server/kern/ideeen.js",
@@ -4156,6 +4193,8 @@
      "server/kern/initdata/isolatiesleutels.js",
      "server/kern/initdata/na-laden.js",
      "server/kern/initdata/voorbeelden.js",
+     "server/kern/inrichting-schema.js",
+     "server/kern/inrichting.js",
      "server/kern/instant-reality.js",
      "server/kern/instelling.js",
      "server/kern/integriteitswacht.js",
@@ -4347,6 +4386,7 @@
      "server/kern/leerhuis/zicht-eigen.js",
      "server/kern/leerhuis/zicht.js",
      "server/kern/leerplan-officieel.js",
+     "server/kern/leerplan-overstap.js",
      "server/kern/leerplan.js",
      "server/kern/leerstof-bibliotheek.js",
      "server/kern/leerstof-dag.js",
@@ -4403,9 +4443,12 @@
      "server/kern/leerstof-gen.js",
      "server/kern/leerstof-gen/toeval.js",
      "server/kern/leerstof-herhalen.js",
+     "server/kern/leerstof-hervat.js",
      "server/kern/leerstof-lijn.js",
      "server/kern/leerstof-nakijk.js",
      "server/kern/leerstof-officieel.js",
+     "server/kern/leerstof-peiling.js",
+     "server/kern/leerstof-startpunt.js",
      "server/kern/leerstof-taalvorm.js",
      "server/kern/leerstof-vervolg.js",
      "server/kern/leerstof-vinger.js",
@@ -4419,7 +4462,9 @@
      "server/kern/leren/projecten.js",
      "server/kern/leren/schrijven.js",
      "server/kern/leren/vergeten.js",
-     "server/kern/lesmaker-demo.js",
+     "server/kern/lescasus.js",
+     "server/kern/lesconcept.js",
+     "server/kern/lesmaker-leerlijn.js",
      "server/kern/lesmaker.js",
      "server/kern/lesroute.js",
      "server/kern/levensband/banden.js",
@@ -4465,6 +4510,7 @@
      "server/kern/leverancier/zaak.js",
      "server/kern/library/agreements.js",
      "server/kern/library/editions.js",
+     "server/kern/library/education-school.js",
      "server/kern/library/education.js",
      "server/kern/library/feedback.js",
      "server/kern/library/index.js",
@@ -4576,6 +4622,7 @@
      "server/kern/livinglab/waarnemen.js",
      "server/kern/livinglab/werkplaats.js",
      "server/kern/logies.js",
+     "server/kern/loketaansluiting.js",
      "server/kern/loop-fabric/constitution.js",
      "server/kern/loop-fabric/coverage-policy.js",
      "server/kern/loop-fabric/decision-context.js",
@@ -5012,6 +5059,9 @@
      "server/kern/objectlaag/persoon.js",
      "server/kern/objectlaag/samen.js",
      "server/kern/ochtendkaart.js",
+     "server/kern/oefenbedrijf-beeld.js",
+     "server/kern/oefenbedrijf-soorten.js",
+     "server/kern/oefenbedrijf.js",
      "server/kern/office.js",
      "server/kern/office/basis.js",
      "server/kern/office/delen.js",
@@ -6214,6 +6264,7 @@
      "server/kern/voorspel/index.js",
      "server/kern/voorspel/plaatsweging.js",
      "server/kern/voorspel/rekenen.js",
+     "server/kern/vormen.js",
      "server/kern/vracht-handelingen.js",
      "server/kern/vracht-toegang.js",
      "server/kern/vracht-toegang/legacy.js",
@@ -6512,6 +6563,7 @@
      "server/lib/idemsleutels-geld.js",
      "server/lib/idemsleutels-gemeenschap.js",
      "server/lib/idemsleutels-horecateruggave.js",
+     "server/lib/idemsleutels-inrichting.js",
      "server/lib/idemsleutels-isolatie.js",
      "server/lib/idemsleutels-kaarten.js",
      "server/lib/idemsleutels-kaleronde-b.js",
@@ -6572,6 +6624,7 @@
      "server/lib/idemsleutels-rtgid.js",
      "server/lib/idemsleutels-salon.js",
      "server/lib/idemsleutels-samenvoeging.js",
+     "server/lib/idemsleutels-schoollesruimte.js",
      "server/lib/idemsleutels-stage.js",
      "server/lib/idemsleutels-terugboeken.js",
      "server/lib/idemsleutels-toestemming.js",
@@ -6674,6 +6727,7 @@
      "server/lib/mutatiecontracten-horecateruggave.js",
      "server/lib/mutatiecontracten-ijs.js",
      "server/lib/mutatiecontracten-inhaal.js",
+     "server/lib/mutatiecontracten-inrichting.js",
      "server/lib/mutatiecontracten-integratie.js",
      "server/lib/mutatiecontracten-isolatie-lid.js",
      "server/lib/mutatiecontracten-isolatie.js",
@@ -6713,6 +6767,7 @@
      "server/lib/mutatiecontracten-neiging.js",
      "server/lib/mutatiecontracten-network.js",
      "server/lib/mutatiecontracten-objectronde.js",
+     "server/lib/mutatiecontracten-oefenbedrijf.js",
      "server/lib/mutatiecontracten-officeformaten.js",
      "server/lib/mutatiecontracten-onderwijs.js",
      "server/lib/mutatiecontracten-ontmoeting-sos.js",
@@ -7280,6 +7335,7 @@
      "server/routes/ik-workspace-continuity.js",
      "server/routes/ik-workspace-rechten.js",
      "server/routes/ik.js",
+     "server/routes/inrichting.js",
      "server/routes/instant-reality.js",
      "server/routes/inzagekaart.js",
      "server/routes/isolatie-ceremonie.js",
@@ -7876,6 +7932,7 @@
      "server/school.js",
      "server/school/aandacht.js",
      "server/school/aanwezigheid.js",
+     "server/school/ai-concept.js",
      "server/school/analyse-signalen.js",
      "server/school/analyse.js",
      "server/school/beheer.js",
@@ -7883,6 +7940,7 @@
      "server/school/bellen.js",
      "server/school/bewijs.js",
      "server/school/bijdrage.js",
+     "server/school/bijlage-opname.js",
      "server/school/bijlage-regels.js",
      "server/school/bijlage-termijn.js",
      "server/school/bijles.js",
@@ -7902,28 +7960,48 @@
      "server/school/inschrijving.js",
      "server/school/instap.js",
      "server/school/invoer-lezer.js",
+     "server/school/invoer-pdf.js",
+     "server/school/invoer-powerpoint.js",
      "server/school/invoer-word.js",
      "server/school/invoer-xml.js",
      "server/school/invoer.js",
      "server/school/klas.js",
      "server/school/koppelbeleid.js",
      "server/school/koppelingen.js",
+     "server/school/leerlijn-beeld.js",
+     "server/school/leerlijn-klas.js",
+     "server/school/leerlijn-regels.js",
+     "server/school/leerlijn.js",
      "server/school/leerplan.js",
      "server/school/les.js",
+     "server/school/lesmateriaal-casus.js",
      "server/school/lesmateriaal-herkomst.js",
+     "server/school/lesmateriaal-kopie.js",
      "server/school/lesmateriaal-leerling.js",
+     "server/school/lesmateriaal-meelezen.js",
      "server/school/lesmateriaal.js",
+     "server/school/lestekst.js",
      "server/school/machtiging.js",
+     "server/school/oefenbedrijf-leerling.js",
+     "server/school/oefenbedrijf.js",
      "server/school/omroep.js",
+     "server/school/opdracht-bijlage-toon.js",
      "server/school/opdracht-bijlage.js",
+     "server/school/opdracht-gesproken.js",
      "server/school/opdracht-leerling.js",
      "server/school/opdracht-oordeel.js",
+     "server/school/opdracht-reactie.js",
      "server/school/opdracht.js",
      "server/school/opvolging.js",
      "server/school/organisatie.js",
      "server/school/ouderportaal-mijn.js",
      "server/school/ouderportaal.js",
      "server/school/overdracht.js",
+     "server/school/pdf-filters.js",
+     "server/school/pdf-letters.js",
+     "server/school/pdf-objecten.js",
+     "server/school/pdf-opmaak.js",
+     "server/school/pdf-pagina.js",
      "server/school/peiling-antwoord.js",
      "server/school/peiling-telling.js",
      "server/school/peiling.js",
@@ -7942,6 +8020,7 @@
      "server/school/toets-aanpassing.js",
      "server/school/toets-bewijs.js",
      "server/school/toets-leerling.js",
+     "server/school/toets-vragen.js",
      "server/school/toets.js",
      "server/school/toetsbieb.js",
      "server/school/toetskeuring.js",
@@ -7949,7 +8028,16 @@
      "server/school/veiligheid.js",
      "server/school/verbonden.js",
      "server/school/verlof.js",
+     "server/school/vraag-bank.js",
+     "server/school/vraag-boom.js",
+     "server/school/vraag-deel.js",
+     "server/school/vraag-lezer.js",
+     "server/school/vraag-qti.js",
+     "server/school/vraag-regels.js",
+     "server/school/vragenbank.js",
      "server/school/waarneming.js",
+     "server/school/watals-regels.js",
+     "server/school/watals.js",
      "server/school/webhook.js",
      "server/school/zorg.js",
      "server/scim/filter.js",
@@ -9404,49 +9492,24 @@
     "nodeHoofdversie": 22
    }
   },
-  "bekendePaden": 5790
+  "bekendePaden": 5837
  },
  "gemeten": {
-  "schermenMetPad": 557,
+  "schermenMetPad": 563,
   "nietGelezen": 0,
-  "exactePaden": 2010,
-  "verwijzingen": 2369,
+  "exactePaden": 2027,
+  "verwijzingen": 2386,
   "voorvoegsels": 100,
   "basisPaden": 3,
-  "doodPad": 4,
-  "doodPadVerwijzingen": 6
+  "doodPad": 0,
+  "doodPadVerwijzingen": 0
  },
  "basisPadLijst": [
   "/api/appstore",
   "/api/appstore/kantoor",
   "/api/foundation"
  ],
- "doodPad": [
-  {
-   "pad": "/api/leerstof/peiling",
-   "scherm": "public/apps/foundation/leerpaspoort.html"
-  },
-  {
-   "pad": "/api/leerstof/peiling-antwoord",
-   "scherm": "public/apps/foundation/leerpaspoort.html"
-  },
-  {
-   "pad": "/api/library/education/release-school",
-   "scherm": "public/apps/library/app/app-01c.js"
-  },
-  {
-   "pad": "/api/leerstof/peiling",
-   "scherm": "public/apps/rtgschool/peiling.js"
-  },
-  {
-   "pad": "/api/leerstof/peiling-antwoord",
-   "scherm": "public/apps/rtgschool/peiling.js"
-  },
-  {
-   "pad": "/api/bedrijf/keuzes",
-   "scherm": "public/apps/werk/kiezers.js"
-  }
- ],
+ "doodPad": [],
  "nietGelezen": [],
  "perPad": [
   {
@@ -21086,6 +21149,41 @@
    "aantal": 1
   },
   {
+   "pad": "/api/bedrijf/koppeling",
+   "schermen": [
+    "public/apps/rtmail-voorzijde-werkos.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/lid/koppel",
+   "schermen": [
+    "public/apps/rtmail-voorzijde-werkos.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/post/context",
+   "schermen": [
+    "public/apps/rtmail-voorzijde-werkos.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/post/herkomst",
+   "schermen": [
+    "public/apps/rtmail-voorzijde-werkos.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/post/omzetten",
+   "schermen": [
+    "public/apps/rtmail-voorzijde-werkos.js"
+   ],
+   "aantal": 1
+  },
+  {
    "pad": "/api/salon/ai/bijschrift",
    "schermen": [
     "public/apps/salon.html"
@@ -22871,6 +22969,62 @@
    "aantal": 1
   },
   {
+   "pad": "/api/bedrijf/geconsolideerd",
+   "schermen": [
+    "public/apps/werk/concern.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/werkruimte",
+   "schermen": [
+    "public/apps/werk/concern.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/werkruimte/maak",
+   "schermen": [
+    "public/apps/werk/concern.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/besluit/raakt-terug",
+   "schermen": [
+    "public/apps/werk/handelingen-samenhang.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/herkomst/open",
+   "schermen": [
+    "public/apps/werk/handelingen-samenhang.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/herkomst/zet",
+   "schermen": [
+    "public/apps/werk/handelingen-samenhang.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/toen/object",
+   "schermen": [
+    "public/apps/werk/handelingen-samenhang.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/wandel",
+   "schermen": [
+    "public/apps/werk/handelingen-samenhang.js"
+   ],
+   "aantal": 1
+  },
+  {
    "pad": "/api/bedrijf/besluit/raakt",
    "schermen": [
     "public/apps/werk/handelingen.js"
@@ -22983,6 +23137,13 @@
    "aantal": 1
   },
   {
+   "pad": "/api/bedrijf/besluit/geheugen",
+   "schermen": [
+    "public/apps/werk/kiezers.js"
+   ],
+   "aantal": 1
+  },
+  {
    "pad": "/api/bedrijf/keuzes",
    "schermen": [
     "public/apps/werk/kiezers.js"
@@ -23014,6 +23175,13 @@
    "pad": "/api/tenant/bootstrap",
    "schermen": [
     "public/apps/werk/merk.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/mijnwerk",
+   "schermen": [
+    "public/apps/werk/mijnwerk.js"
    ],
    "aantal": 1
   },
@@ -23056,6 +23224,13 @@
    "pad": "/api/bedrijf/ondernemen/kassaldo",
    "schermen": [
     "public/apps/werk/ondernemen-financien.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/ondernemen/grootboek/beeld",
+   "schermen": [
+    "public/apps/werk/ondernemen-grootboek.js"
    ],
    "aantal": 1
   },
@@ -23126,6 +23301,13 @@
    "pad": "/api/bedrijf/lid/uit-dienst",
    "schermen": [
     "public/apps/werk/praktijk-team.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/samenhang",
+   "schermen": [
+    "public/apps/werk/samenhang.js"
    ],
    "aantal": 1
   },
@@ -28727,6 +28909,17 @@
    "voorvoegsels": []
   },
   {
+   "bestand": "public/apps/rtmail-voorzijde-werkos.js",
+   "exact": [
+    "/api/bedrijf/koppeling",
+    "/api/bedrijf/lid/koppel",
+    "/api/bedrijf/post/context",
+    "/api/bedrijf/post/herkomst",
+    "/api/bedrijf/post/omzetten"
+   ],
+   "voorvoegsels": []
+  },
+  {
    "bestand": "public/apps/rtmail.html",
    "exact": [],
    "voorvoegsels": [
@@ -29521,6 +29714,26 @@
    "voorvoegsels": []
   },
   {
+   "bestand": "public/apps/werk/concern.js",
+   "exact": [
+    "/api/bedrijf/geconsolideerd",
+    "/api/bedrijf/werkruimte",
+    "/api/bedrijf/werkruimte/maak"
+   ],
+   "voorvoegsels": []
+  },
+  {
+   "bestand": "public/apps/werk/handelingen-samenhang.js",
+   "exact": [
+    "/api/bedrijf/besluit/raakt-terug",
+    "/api/bedrijf/herkomst/open",
+    "/api/bedrijf/herkomst/zet",
+    "/api/bedrijf/toen/object",
+    "/api/bedrijf/wandel"
+   ],
+   "voorvoegsels": []
+  },
+  {
    "bestand": "public/apps/werk/handelingen.js",
    "exact": [
     "/api/bedrijf/besluit/raakt",
@@ -29556,6 +29769,7 @@
   {
    "bestand": "public/apps/werk/kiezers.js",
    "exact": [
+    "/api/bedrijf/besluit/geheugen",
     "/api/bedrijf/keuzes"
    ],
    "voorvoegsels": []
@@ -29573,6 +29787,13 @@
    "bestand": "public/apps/werk/merk.js",
    "exact": [
     "/api/tenant/bootstrap"
+   ],
+   "voorvoegsels": []
+  },
+  {
+   "bestand": "public/apps/werk/mijnwerk.js",
+   "exact": [
+    "/api/bedrijf/mijnwerk"
    ],
    "voorvoegsels": []
   },
@@ -29641,6 +29862,13 @@
    "voorvoegsels": []
   },
   {
+   "bestand": "public/apps/werk/ondernemen-grootboek.js",
+   "exact": [
+    "/api/bedrijf/ondernemen/grootboek/beeld"
+   ],
+   "voorvoegsels": []
+  },
+  {
    "bestand": "public/apps/werk/ondernemen-herinnering.js",
    "exact": [
     "/api/bedrijf/ondernemen/factuur/herinnering/verstuur",
@@ -29693,6 +29921,13 @@
    "bestand": "public/apps/werk/praktijk-team.js",
    "exact": [
     "/api/bedrijf/lid/uit-dienst"
+   ],
+   "voorvoegsels": []
+  },
+  {
+   "bestand": "public/apps/werk/samenhang.js",
+   "exact": [
+    "/api/bedrijf/samenhang"
    ],
    "voorvoegsels": []
   },

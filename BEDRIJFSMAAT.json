@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-30T19:53:53.366Z",
-    "commit": "c878006d7",
+    "op": "2026-12-30T20:32:17.493Z",
+    "commit": "a6f291509",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/bedrijfsmaat.js",

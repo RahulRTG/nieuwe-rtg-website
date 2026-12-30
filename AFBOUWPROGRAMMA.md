@@ -186,6 +186,14 @@ De volledige normcontrole op `2129bb248` slaagde; diens voorbereiding vond
 alleen een verouderde handlerprojectie, die nu opnieuw wordt afgeleid.
 
 
+De volledige normcontrole slaagt ook op `ac45fb5d8`, inclusief de walletfix.
+Een aanvullende bronhashcontrole vond vervolgens de afgeleide widgetinventaris
+achter op Experience. De voorbereiding is gecontroleerd onderbroken; dit is
+geen geslaagde kwalificatie. De canonieke widgetgenerator vernieuwt uitsluitend
+de invoerbinding: historische inventaris, actuele rijen en tellingen zijn
+identiek gebleven. Daarna volgt één nieuwe schone voorbereidingsronde.
+
+
 De registercontrole op `2e5a6c49a` vond een verschoven hardgecodeerd WebKit-
 regelnummer en een verouderde Experience-bronhash. De test bindt nu exact aan
 workflow, job en testdoel; de ontbrekende-voorzieningseisen blijven ongewijzigd.

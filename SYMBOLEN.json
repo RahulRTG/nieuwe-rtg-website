@@ -3,13 +3,16 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-30",
-  "commit": "67156de73",
-  "seconden": 9.1,
+  "commit": "1c35cf554",
+  "seconden": 5.9,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
-   "boomVuil": false,
-   "ongecommitteInvoer": [],
+   "boomVuil": true,
+   "ongecommitteInvoer": [
+    "public/apps/foundation/sw.js",
+    "public/sw.js"
+   ],
    "bestanden": [
     "public/apps/access/meaning.js",
     "public/apps/agenda/app.js",
@@ -292,6 +295,7 @@
     "public/apps/foundation/sessie/sessie-01.js",
     "public/apps/foundation/sessie/sessie-02.js",
     "public/apps/foundation/sessie/sessie-03.js",
+    "public/apps/foundation/speelfeest.js",
     "public/apps/foundation/sw.js",
     "public/apps/foundation/tekenen.js",
     "public/apps/foundation/veilig-vertrouwd-weergave.js",
@@ -9262,17 +9266,17 @@
  },
  "grens": "Dit register kent GEEN symbool-naar-symboolaanroepen: een naam in aanroeppositie is geen verwijzing. De kanten hier zijn require-kanten, en die wijzen naar een bestand dat bestaat.",
  "gemeten": {
-  "bestandenGezien": 7565,
-  "gelezen": 7201,
+  "bestandenGezien": 7566,
+  "gelezen": 7202,
   "nietGelezen": 364,
   "waarvanBundeldeel": 364,
   "waarvanParsefout": 0,
-  "symbolen": 35241,
+  "symbolen": 35245,
   "bestandenMetUitvoer": 5944,
   "uitvoerMetNamen": 2689,
   "uitvoerOnvolledig": 13,
   "uitvoerZonderNamen": 3242,
-  "zonderUitvoer": 1257,
+  "zonderUitvoer": 1258,
   "requireKanten": 11572
  },
  "nietGelezen": [
@@ -221945,7 +221949,7 @@
     {
      "naam": "sleutelVoor",
      "soort": "functie",
-     "lijn": 82,
+     "lijn": 79,
      "geexporteerd": true
     }
    ],
@@ -285995,6 +285999,27 @@
    "gebruiktDoor": []
   },
   {
+   "bestand": "public/apps/foundation/speelfeest.js",
+   "symbolen": [
+    {
+     "naam": "feest",
+     "soort": "functie",
+     "lijn": 6,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "tekenFeest",
+     "soort": "functie",
+     "lijn": 10,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": null,
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": []
+  },
+  {
    "bestand": "public/apps/foundation/sw.js",
    "symbolen": [],
    "uitvoer": null,
@@ -286012,105 +286037,117 @@
      "geexporteerd": "onbekend"
     },
     {
+     "naam": "bindBediening",
+     "soort": "methode",
+     "lijn": 9,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "selectiestatus",
+     "soort": "pijl",
+     "lijn": 10,
+     "geexporteerd": "onbekend"
+    },
+    {
      "naam": "constructor",
      "soort": "methode",
-     "lijn": 8,
+     "lijn": 16,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "_bind",
      "soort": "methode",
-     "lijn": 24,
+     "lijn": 32,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "pos",
      "soort": "pijl",
-     "lijn": 27,
+     "lijn": 35,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "eind",
      "soort": "pijl",
-     "lijn": 47,
+     "lijn": 55,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "resize",
      "soort": "methode",
-     "lijn": 59,
+     "lijn": 67,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "_scale",
      "soort": "methode",
-     "lijn": 68,
+     "lijn": 76,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "_stroolStyle",
      "soort": "methode",
-     "lijn": 70,
+     "lijn": 78,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "_tekenStreek",
      "soort": "methode",
-     "lijn": 76,
+     "lijn": 84,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "_tekenSegment",
      "soort": "methode",
-     "lijn": 84,
+     "lijn": 92,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "redraw",
      "soort": "methode",
-     "lijn": 95,
+     "lijn": 103,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "addStroke",
      "soort": "methode",
-     "lijn": 103,
+     "lijn": 111,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "setStrokes",
      "soort": "methode",
-     "lijn": 104,
+     "lijn": 112,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "getStrokes",
      "soort": "methode",
-     "lijn": 105,
+     "lijn": 113,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "clear",
      "soort": "methode",
-     "lijn": 106,
+     "lijn": 114,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "undo",
      "soort": "methode",
-     "lijn": 107,
+     "lijn": 115,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "leeg",
      "soort": "methode",
-     "lijn": 108,
+     "lijn": 116,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "fotoDataURL",
      "soort": "methode",
-     "lijn": 112,
+     "lijn": 120,
      "geexporteerd": "onbekend"
     }
    ],
@@ -303161,37 +303198,37 @@
     {
      "naam": "vraag",
      "soort": "functie",
-     "lijn": 122,
+     "lijn": 123,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "tweedeKaart",
      "soort": "functie",
-     "lijn": 133,
+     "lijn": 134,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "wijzig",
      "soort": "functie",
-     "lijn": 155,
+     "lijn": 156,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "open",
      "soort": "functie",
-     "lijn": 159,
+     "lijn": 160,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "teken",
      "soort": "functie",
-     "lijn": 172,
+     "lijn": 173,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "mailwissel",
      "soort": "functie",
-     "lijn": 193,
+     "lijn": 194,
      "geexporteerd": "onbekend"
     }
    ],

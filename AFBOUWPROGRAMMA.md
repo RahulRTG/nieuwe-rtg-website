@@ -13445,3 +13445,13 @@ knopmodifier en Status-presentatie; geen nieuwe stijllaag of uitvoeringsowner.
 Retirement: de onjuiste oude Clips-toelichting is vervangen; geen capability,
 knop of toegangseis geschrapt. Bewijs en bronhashes:
 `../bronnen/main-0b95-integratie/hoofdactie-manifest.json`.
+
+### Gezamenlijke integratie: bouwbytes na mobiele hoofdhandelingen
+
+Op `1c35cf554` zijn de bestaande build, handelingenindex (1669) en drie
+brongebonden appbeelden opnieuw gemaakt; websitewaarheid sluit daarop aan.
+De eerste bronkaarten zijn herleid. De vervolgmeter gastsplitsing weigerde
+terecht de nog niet vastgelegde bouwbestanden; daarom worden deze eerst
+gecommit. Geen vuile-boom-uitzondering gebruikt. Logbinding:
+`../bronnen/main-0b95-integratie/herleiding-1c35-eerste-manifest.json`.
+Volledige registers, routedekking en kwalificatie blijven open.

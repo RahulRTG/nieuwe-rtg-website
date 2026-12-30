@@ -159,6 +159,20 @@ Eerdere rode ronden zijn bewaard. CI-contractcontrole slaagt; CURE-preflight
 blijft contextonbekenden melden, geen onafhankelijke goedkeuring.
 
 
+De volledige normcontrole slaagt op `f95ababa5`: geen ratel overschreden, 25
+meters ruimer dan hun grens. Dit bewijst de normvoorraad, geen gedrags- of
+productievrijgave. De daaropvolgende lokale voorbereiding vond vier verouderde
+projecties (bewijsindex, bundelindex, taalbewijs en organisatiebeeldherkomst).
+De bestaande generatoren hebben ze vernieuwd. De taalproef draait daadwerkelijk
+27/27 zonder skips; de drie taalrapporten blijven expliciet géén volledige
+productierijpheid voor 114 talen claimen. Eén organisatiebeeld is opnieuw
+opgenomen en twee ongewijzigde beelden zijn brongebonden hergebruikt; de
+beeldbytes veranderen niet. De Foundation-serviceworkercache is door de
+bestaande build bijgewerkt. Uitvoer: `laatste-{bewijs,deelindex,language-proof,
+websitebeelden,websitewaarheid}.log`. De nieuwe kandidaat krijgt opnieuw de
+volledige lokale voorbereiding, route-instroomcontrole en idempotente build.
+
+
 Zes zaakrouters (Alpine, Marina, Gebouw, Clubs, Planners en Verzorging) ontvangen
 geen db meer. Hun bestaande inrichtingseigenaar beantwoordt uitsluitend de
 werkvormvraag via de actuele canonieke capregel. Kinderopvang deelt alleen

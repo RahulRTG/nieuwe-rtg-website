@@ -9,7 +9,7 @@ uiteenlopen; deze index zegt waar je moet zijn. Een deel zonder onderwerp staat
 er als een liggend streepje; de meter `delenZonderOnderwerp` in `NORM.json` telt ze en mag alleen
 omlaag.
 
-**85 bundels, 574 delen, 12 zonder onderwerp.**
+**85 bundels, 574 delen, 0 zonder onderwerp.**
 
 ## `apps/agenda/app.js`
 
@@ -161,22 +161,22 @@ omlaag.
 
 ## `apps/bestanden/app.js`
 
-`public/apps/bestanden/app/` -- 3 delen, 218 regels in de delen, waarvan 1 zonder onderwerp
+`public/apps/bestanden/app/` -- 3 delen, 219 regels in de delen
 
 | deel | onderwerp |
 |---|---|
 | `00-transport.js` | Documents presentation and transport; lifecycle meaning belongs to the server |
-| `01-overzicht.js` | -- |
+| `01-overzicht.js` | Bestanden laden en het overzicht met paden, groottes en meldingen tekenen |
 | `02-upload-bediening.js` | uploaden: kiezen of slepen; groot gaat in stukken |
 
 ## `apps/bestanden/paneel.js`
 
-`public/apps/bestanden/paneel/` -- 3 delen, 251 regels in de delen, waarvan 1 zonder onderwerp
+`public/apps/bestanden/paneel/` -- 3 delen, 252 regels in de delen
 
 | deel | onderwerp |
 |---|---|
 | `01-voorvertoning.js` | RTG Bestanden, het paneel: een bestand openen met voorvertoning (beeld en tekst meteen zichtbaar), hernoemen en verpl... |
-| `02-bediening.js` | -- |
+| `02-bediening.js` | Bestandsmetadata versiegebonden bewaren, verwijderen en delen vanuit het paneel |
 | `03-uitvoer.js` | Meenemen: de kluis geeft zijn EIGEN model mee (naam, map, grootte, soort, datum, versies) in plaats van de gedeelde l... |
 
 ## `apps/boardroom.js`
@@ -452,7 +452,7 @@ omlaag.
 
 ## `apps/office/app.js`
 
-`public/apps/office/app/` -- 10 delen, 1174 regels in de delen, waarvan 1 zonder onderwerp
+`public/apps/office/app/` -- 10 delen, 1175 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -464,7 +464,7 @@ omlaag.
 | `app-02a2.js` | menselijke documentwerkstroom |
 | `app-02b.js` | delen |
 | `app-02c.js` | live samenwerking en documentbeleid |
-| `app-02d.js` | -- |
+| `app-02d.js` | Modelvrije briefhulp en regelgewijs voorlezen met de bestaande rechten en opslag |
 | `app-03.js` | Rahul leest mee |
 
 ## `apps/office/blad.js`
@@ -776,21 +776,21 @@ omlaag.
 
 ## `shared/edge/blikveld.js`
 
-`public/shared/edge/blikveld/` -- 2 delen, 185 regels in de delen, waarvan 1 zonder onderwerp
+`public/shared/edge/blikveld/` -- 2 delen, 186 regels in de delen
 
 | deel | onderwerp |
 |---|---|
 | `00.js` | HET EDGE BLIKVELD -- wat de Edge op dit moment van de werkelijkheid ziet |
-| `01.js` | -- |
+| `01.js` | Brongebonden blikvelditems, hoofdacties en voortzettingen voor Edge en Rahul lezen |
 
 ## `shared/edge/rahulzicht.js`
 
-`public/shared/edge/rahulzicht/` -- 2 delen, 196 regels in de delen, waarvan 1 zonder onderwerp
+`public/shared/edge/rahulzicht/` -- 2 delen, 197 regels in de delen
 
 | deel | onderwerp |
 |---|---|
 | `00.js` | Positieve, vluchtige Rahul-projectie van Edge en Workspace |
-| `01.js` | -- |
+| `01.js` | Begrensde contextvelden met hun herkomst projecteren naar het Rahul-zicht |
 
 ## `shared/gebaar.js`
 
@@ -872,40 +872,40 @@ omlaag.
 
 ## `shared/interface/modules/travel.js`
 
-`public/shared/interface/modules/travel/` -- 2 delen, 142 regels in de delen, waarvan 1 zonder onderwerp
+`public/shared/interface/modules/travel/` -- 2 delen, 143 regels in de delen
 
 | deel | onderwerp |
 |---|---|
 | `00.js` | TravelOS Living Module boven de bestaande Reisbureau-API |
-| `01.js` | -- |
+| `01.js` | Reisaanvragen uitvoeren, de uitkomst tonen en de widgetvoortzetting bijwerken |
 
 ## `shared/interface/workspace-composer.js`
 
-`public/shared/interface/workspace-composer/` -- 2 delen, 161 regels in de delen, waarvan 1 zonder onderwerp
+`public/shared/interface/workspace-composer/` -- 2 delen, 162 regels in de delen
 
 | deel | onderwerp |
 |---|---|
 | `00.js` | Persoonlijke compositie van Adaptive Workspace |
-| `01.js` | -- |
+| `01.js` | Werkplekken samenstellen: aanmaken, verplaatsen, sluiten en sjablonen toepassen |
 
 ## `shared/interface/workspace-continuity.js`
 
-`public/shared/interface/workspace-continuity/` -- 2 delen, 197 regels in de delen, waarvan 1 zonder onderwerp
+`public/shared/interface/workspace-continuity/` -- 2 delen, 198 regels in de delen
 
 | deel | onderwerp |
 |---|---|
 | `00.js` | RTG WORKSPACE CONTINUITY |
-| `01.js` | -- |
+| `01.js` | Werkplekcheckpoints bewaren en herstellen met revisie- en generatiebewaking |
 
 ## `shared/interface/workspace-runtime.js`
 
-`public/shared/interface/workspace-runtime/` -- 3 delen, 232 regels in de delen, waarvan 2 zonder onderwerp
+`public/shared/interface/workspace-runtime/` -- 3 delen, 234 regels in de delen
 
 | deel | onderwerp |
 |---|---|
-| `00.js` | -- |
+| `00.js` | Widgetruntime initialiseren en definities koppelen aan hun vaste identiteit |
 | `00a-instances.js` | Alleen identiteit en appsoort reizen in de bestaande compositie mee |
-| `01.js` | -- |
+| `01.js` | Widgetinstanties openen, toestand toepassen, acties doorgeven en opruimen |
 
 ## `shared/interface/world-desktop-frame.js`
 
@@ -918,12 +918,12 @@ omlaag.
 
 ## `shared/interface/world-widget-surfaces.js`
 
-`public/shared/interface/world-widget-surfaces/` -- 2 delen, 165 regels in de delen, waarvan 2 zonder onderwerp
+`public/shared/interface/world-widget-surfaces/` -- 2 delen, 167 regels in de delen
 
 | deel | onderwerp |
 |---|---|
-| `00.js` | -- |
-| `01.js` | -- |
+| `00.js` | Gedeelde widgetbediening en de compacte agenda-, hervat- en notitieoppervlakken |
+| `01.js` | Reis-, personen-, geld- en documentoppervlakken van de wereldwidgets tekenen |
 
 ## `shared/ios.js`
 

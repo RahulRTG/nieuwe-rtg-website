@@ -5,6 +5,10 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const { startServer, stop, laadPlaywright, browserOpties, geenBrowser, letOpFouten } = require('./helper');
 const pw = laadPlaywright(), skip = geenBrowser(pw);
+// Dezelfde transparantie- en lagenrekening als de bestaande toegankelijkheidskeuring.
+const CONTRASTBRON='(()=>{'+require('../scripts/a11ykeuring').BRON+`
+window.__dsTekstContrast=el=>{const fg=kleur(getComputedStyle(el).color),bg=gronden(el);return fg&&bg&&bg.length?opGrond(fg,bg).verhouding:null;};
+})()`;
 let srv, browser;
 test.before(async () => {
   if (skip) return;
@@ -49,6 +53,7 @@ for (const donker of [false, true]) test('DS bediening: ' + (donker ? 'donkere c
     // worden ongewijzigd door de echte RTG-server geleverd.
     await page.route('**/__ds-bediening-proef', r => r.fulfill({ contentType: 'text/html', body: html }));
     await page.goto(srv.base + '/__ds-bediening-proef', { waitUntil: 'domcontentloaded' });
+    await page.evaluate(CONTRASTBRON);
     await page.waitForFunction(() => !!window.RTGGlyf && getComputedStyle(document.querySelector('.ds-knop')).display === 'inline-flex');
     await page.evaluate(async donker => {
       document.body.classList.toggle('ds-scherm--cover', donker);
@@ -66,7 +71,7 @@ for (const donker of [false, true]) test('DS bediening: ' + (donker ? 'donkere c
         venster: document.documentElement.clientWidth, inhoud: document.documentElement.scrollWidth,
         controls: [...document.querySelectorAll('main button,main a')].map(el => {
           const c = getComputedStyle(el), r = el.getBoundingClientRect(), svg = el.querySelector('svg'), g = svg?.getBoundingClientRect();
-          return { id: el.id, rect: r.toJSON(), tekst: c.color, grond: c.backgroundColor,
+          return { id: el.id, rect: r.toJSON(), tekst: c.color, grond: c.backgroundColor, tekstcontrast:window.__dsTekstContrast(el),
             rand: c.borderColor, randstijl: c.borderStyle, randmaat: c.borderWidth,
             letter: c.fontFamily, maat: parseFloat(c.fontSize), zicht: el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }),
             inhoud: el.scrollWidth, breedte: el.clientWidth, glyf: g?.toJSON(), verborgen: svg?.getAttribute('aria-hidden'),
@@ -81,7 +86,7 @@ for (const donker of [false, true]) test('DS bediening: ' + (donker ? 'donkere c
         const detail = label + ' ' + JSON.stringify(c);
         assert.ok(c.zicht && c.rect.width >= 44 && c.rect.height >= 44, 'zichtbaar 44px-doel ' + detail);
         assert.ok(c.rect.left >= 0 && c.rect.right <= width + 1 && c.inhoud <= c.breedte + 1, 'tekst past binnen bediening ' + detail);
-        assert.ok(contrast(c.tekst, c.grond) >= 4.5, 'normaal tekstcontrast minstens 4.5:1 ' + detail);
+        assert.ok(c.tekstcontrast !== null && c.tekstcontrast >= 4.5, 'normaal tekstcontrast minstens 4.5:1 ' + detail);
         assert.equal(c.verborgen, 'true', 'decoratief glyf blijft buiten toegankelijke naam ' + detail);
         assert.ok(c.tab < 0 && c.glyf && c.glyf.width >= c.maat * .9 && c.glyf.width <= c.maat * 1.5 &&
           c.glyf.height >= c.maat * .9 && c.glyf.height <= c.maat * 1.5, 'glyf blijft tekstgebonden, ook bij zoom ' + detail);
@@ -98,6 +103,16 @@ for (const donker of [false, true]) test('DS bediening: ' + (donker ? 'donkere c
         const knop = meting.controls[i], link = meting.controls[i + 1];
         for (const veld of ['tekst', 'grond', 'rand', 'randstijl', 'randmaat', 'letter', 'maat'])
           assert.equal(knop[veld], link[veld], 'knop en navigatielink delen presentatie: ' + veld + ' ' + label);
+      }
+      for(const id of ['chip-knop','chip-link']) {
+        const chip=page.locator('#'+id);
+        await chip.hover();
+        assert.ok(await chip.evaluate(el=>window.__dsTekstContrast(el)>=4.5),label+' '+id+' hovercontrast');
+        await page.mouse.move(0,0);
+        const attr=id==='chip-link'?'aria-current':'aria-pressed';
+        await chip.evaluate((el,attr)=>el.setAttribute(attr,attr==='aria-current'?'page':'true'),attr);
+        assert.ok(await chip.evaluate(el=>window.__dsTekstContrast(el)>=4.5),label+' '+id+' selectiecontrast');
+        await chip.evaluate((el,attr)=>el.removeAttribute(attr),attr);
       }
       await page.evaluate(() => document.body.focus());
       for (const [, , id] of controls) {
@@ -131,14 +146,14 @@ for (const donker of [false, true]) test('DS bediening: ' + (donker ? 'donkere c
             const el = document.activeElement, c = getComputedStyle(el), dialog = document.getElementById('proef-dialoog');
             return { id: el.id, modal: dialog.matches(':modal'), inDialoog: dialog.contains(el),
               focus: el.matches(':focus-visible'), kleur: c.outlineColor, stijl: c.outlineStyle,
-              maat: parseFloat(c.outlineWidth), schaduw: c.boxShadow, tekst: c.color, knopgrond: c.backgroundColor,
+              maat: parseFloat(c.outlineWidth), schaduw: c.boxShadow, tekst: c.color, knopgrond: c.backgroundColor, tekstcontrast:window.__dsTekstContrast(el),
               grond: getComputedStyle(dialog).backgroundColor, rect: el.getBoundingClientRect().toJSON() };
           });
           const detail = label + ' ' + JSON.stringify(d);
           assert.equal(d.id, id, 'toetsenbord blijft in de native dialoog ' + detail);
           assert.ok(d.modal && d.inDialoog && d.focus && d.maat >= 2 && !['none', 'hidden'].includes(d.stijl), 'dialoogfocus blijft zichtbaar ' + detail);
           assert.ok(luminantie(d.grond) > .8 && contrast(d.kleur, d.grond) >= 3, 'focus op lichte dialoog behoudt minstens 3:1 ' + detail);
-          assert.ok(contrast(d.tekst, d.knopgrond) >= 4.5 && d.rect.width >= 44 && d.rect.height >= 44, 'dialoogbediening leesbaar en raakbaar ' + detail);
+          assert.ok(d.tekstcontrast !== null && d.tekstcontrast >= 4.5 && d.rect.width >= 44 && d.rect.height >= 44, 'dialoogbediening leesbaar en raakbaar ' + detail);
           assert.equal(d.schaduw, 'none', 'coveronderring lekt niet naar de lichte dialoog ' + detail);
         }
         await page.keyboard.press('Escape');

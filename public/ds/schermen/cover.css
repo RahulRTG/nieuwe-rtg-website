@@ -24,6 +24,9 @@
   .ds-cover__ondertitel { margin: var(--ds-ruimte-2) 0 0; font-family: var(--ds-letter-display); font-size: 1.0625rem; opacity: .9; }
   .ds-cover__onder { align-self: end; display: grid; justify-items: start; gap: var(--ds-ruimte-6); text-align: start; }
   .ds-cover__zin { margin: 0; max-inline-size: 16ch; font-family: var(--ds-letter-display); font-weight: 400; font-size: clamp(2.75rem, 2rem + 3.2cqi, 5rem); text-wrap: balance; line-height: 1.12; }
+  /* Filtertekst houdt een dekkend contrastpaar, ook boven lichte fotografie. */
+  .ds-cover .ds-chip { background: var(--ds-cover-grond); color: var(--ds-cover-inkt); }
+  .ds-cover .ds-chip:is(:hover, [aria-pressed="true"], [aria-selected="true"], [aria-current="page"], [aria-current="step"]) { color: var(--ds-cover-metaal); border-color: var(--ds-cover-metaal); }
   .ds-cover .ds-label { color: var(--ds-cover-inkt); }
   .ds-cover__streep { display: block; inline-size: 48px; block-size: 1px; background: var(--ds-cover-metaal); }
   .ds-cover__nav { display: flex; justify-content: space-between; gap: var(--ds-ruimte-4); inline-size: 100%; font-family: var(--ds-letter-display); font-size: .9375rem; }

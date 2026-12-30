@@ -110,6 +110,7 @@ test('AI-vrije antwoordkaart behoudt het eigen bericht tot expliciet versturen',
         await page.locator('#bladWaas.open').waitFor();
         assert.match(await page.locator('#blad').textContent(), /Handmatige antwoordkaart/);
         await page.keyboard.press('Escape');
+        await page.locator('#bladWaas.open').waitFor({ state: 'hidden' });
         assert.equal(await page.locator('#veld').inputValue(), tekst);
         const voor = await post(base, '/api/comm/gesprek', { id }, B.token);
         assert.equal(voor.gesprek.berichten.length, 0, 'kaart verstuurt niets');

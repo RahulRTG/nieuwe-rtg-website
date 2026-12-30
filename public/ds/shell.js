@@ -66,7 +66,9 @@
   }
 
   /* RTGDs.hulp is voor de twee Edge-scripts hieronder, niet voor schermen. */
-  w.RTGDs = { versie: 1, token: token, hulp: { ICONEN: ICONEN, lippen: lippen, svg: svg, el: el } };
+  w.RTGDs = { versie: 1, token: token, sessie: function () {
+    try { return JSON.stringify(['rtg_member_token', 'rtg_sup_token', 'rtg_office_token', 'rtg_pda_token', 'rtf_sessie'].map(function (k) { return w.localStorage.getItem(k); })); } catch (e) { return ''; }
+  }, hulp: { ICONEN: ICONEN, lippen: lippen, svg: svg, el: el } };
 
   /* De zoekknop in de kop opent de sprong (shared/sprong.js, door de server
      op elke pagina gezet): twee tikken naar elke functie (TIKKEN.md). */
@@ -91,9 +93,23 @@
   laadScript('/shared/edge/actiestaat.js');
   laadScript('/shared/edge/blikveld-hoofdactie.js');
   laadScript('/shared/edge/blikveld.js');
+  laadScript('/ds/edge-activiteit.js');
+  laadScript('/ds/edge-widgets.js');
+  laadScript('/ds/edge-kaders.js');
+  laadScript('/ds/edge-widgetvlak.js');
+  laadScript('/ds/edge-voorkeur.js');
+  laadScript('/ds/edge-wereldnav.js');
+  laadScript('/ds/edge-levensloop.js');
+  laadScript('/ds/edge-appvlak.js');
+  laadScript('/ds/edge-mobiel.js');
+  laadScript('/ds/edge-werkblad.js');
+  laadScript('/ds/edge-werelden.js');
+  laadScript('/ds/edge-communicatie.js');
+  laadScript('/ds/edge-werkruimte.js');
   laadScript('/ds/edge-presentatie.js');
   laadScript('/ds/weergave.js');
   laadScript('/ds/edge.js');
   laadScript('/ds/edge-context.js');
+  laadScript('/ds/edge-vraag.js');
   laadScript('/ds/edge-modi.js');
 }(window, document));

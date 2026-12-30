@@ -1,53 +1,53 @@
-/* Eén inklapgedrag voor alle DS-hosts; geen kopie van acties of domeinstaat. */
+/* Eén gesloten ingang en één werkruimte; bestaande domeinmodi blijven bereikbaar. */
 (function (w, d) {
   'use strict';
   var R = w.RTGDs;
   if (!R) return;
   R.edgePresentatie = function (edge, balk, blad) {
     var knop = R.hulp.el('button', 'ds-edge__ontvouw', {
-      type: 'button', 'aria-label': 'Open Edge', 'aria-expanded': 'true', 'aria-controls': 'dsEdgeBalk'
+      type: 'button', 'aria-label': 'Open Edge', 'aria-expanded': 'false', 'aria-controls': 'dsEdgeWerkruimte'
     });
-    knop.innerHTML = R.hulp.lippen();
-    knop.hidden = true;
-    balk.id = 'dsEdgeBalk';
-    edge.appendChild(knop);
-    var dicht = false, laatste = 0, posities = new WeakMap();
-    function open(viaKnop) {
-      if (!dicht) return;
-      dicht = false;
-      edge.removeAttribute('data-ds-ingeklapt');
-      balk.inert = false;
-      balk.removeAttribute('aria-hidden');
-      knop.hidden = true;
-      knop.setAttribute('aria-expanded', 'true');
-      laatste = Date.now();
-      var midden = balk.querySelector('[data-ds-edge="rahul"]') || balk.querySelector('button,a,input');
-      // Een automatisch geopend blad of invoerveld heeft zijn focus al.
-      // Alleen een bewuste tik op de lippen verplaatst die naar de balk.
-      if (viaKnop && midden) midden.focus({ preventScroll: true });
+    knop.innerHTML = R.hulp.lippen(); balk.id = 'dsEdgeBalk'; edge.appendChild(knop);
+    var werk = R.edgeWerkruimte(edge, sluit), open = false, achtergrond = [];
+    function isoleer(ja) {
+      achtergrond.forEach(function (x) { x.node.inert = x.inert; }); achtergrond = [];
+      if (ja) Array.prototype.forEach.call(d.body.children, function (node) {
+        if (node === edge || node.contains(edge) || /^(SCRIPT|STYLE|LINK|DIALOG)$/.test(node.tagName) || node.classList.contains('ds-melding')) return;
+        achtergrond.push({ node: node, inert: node.inert }); node.inert = true;
+      });
     }
-    knop.addEventListener('click', function () { open(true); });
-    function scroll(ev) {
-      var bron = ev.target === d ? d.scrollingElement : ev.target;
-      if (!bron || edge.contains(bron)) return;
-      var y = bron.scrollTop || 0, vorig = posities.get(bron) || 0;
-      posities.set(bron, y);
-      // Geen automatische wisseling tijdens typen, toetsenbordbediening,
-      // een gesprek, objecthandeling of een open actieblad.
-      if (dicht || Date.now() - laatste < 900 || y < 64 || Math.abs(y - vorig) < 12 ||
-          !blad.hidden || balk.dataset.dsModus !== 'navigatie' || (edge.contains(d.activeElement) && d.activeElement.matches(':focus-visible,input,textarea'))) return;
-      dicht = true;
-      edge.setAttribute('data-ds-ingeklapt', 'true');
-      balk.inert = true;
-      balk.setAttribute('aria-hidden', 'true');
-      knop.hidden = false;
-      knop.setAttribute('aria-expanded', 'false');
+    new MutationObserver(function () { if (open && edge.dataset.dsEdgeStand === 'werkruimte') isoleer(true); }).observe(d.body, { childList: true });
+    function sluit() {
+      isoleer(false); open = false; werk.sluit(); edge.dataset.dsEdgeStand = 'gesloten'; edge.setAttribute('data-ds-ingeklapt', 'true'); edge.removeAttribute('data-ds-werkruimte');
+      knop.hidden = false; knop.setAttribute('aria-expanded', 'false'); balk.inert = true;
+      if (edge.contains(d.activeElement)) knop.focus({ preventScroll: true });
     }
-    d.addEventListener('scroll', scroll, { capture: true, passive: true });
-    // Een domein kan tijdens het scrollen een bericht- of objectmodus openen.
-    // Die nieuwe bediening mag niet achter de ingeklapte navigatie verdwijnen.
+    function toon(stand) {
+      stand = ['balk', 'paneel', 'werkruimte'].indexOf(stand) >= 0 ? stand : 'balk';
+      edge.dataset.dsEdgeStand = stand; isoleer(stand === 'werkruimte');
+      open = true; edge.removeAttribute('data-ds-ingeklapt'); edge.setAttribute('data-ds-werkruimte', 'true');
+      knop.hidden = true; knop.setAttribute('aria-expanded', 'true'); balk.inert = false; werk.open(stand);
+      werk.root.querySelector('button').focus({ preventScroll: true });
+    }
+    knop.addEventListener('click', function () { toon('balk'); });
+    edge.addEventListener('click', function (ev) {
+      if (!ev.target.closest('[data-ds-edge="rahul"]') || balk.dataset.dsModus !== 'navigatie') return;
+      ev.preventDefault(); ev.stopImmediatePropagation(); toon();
+    }, true);
+    d.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Escape' || !open || !blad.hidden || ev.defaultPrevented || d.querySelector('dialog[open]') || Array.prototype.some.call(d.querySelectorAll('[aria-modal="true"]'), function (node) { return node.getClientRects().length && w.getComputedStyle(node).visibility !== 'hidden'; })) return;
+      ev.preventDefault(); ev.stopImmediatePropagation(); sluit();
+    }, true);
     new MutationObserver(function () {
-      if (dicht && (balk.dataset.dsModus !== 'navigatie' || !blad.hidden)) open(false);
+      if (balk.dataset.dsModus && balk.dataset.dsModus !== 'navigatie' || !blad.hidden) {
+        edge.removeAttribute('data-ds-ingeklapt'); balk.inert = false;
+        if (!knop.hidden) knop.hidden = true;
+      } else if (!open && !edge.hasAttribute('data-ds-ingeklapt')) sluit();
     }).observe(edge, { subtree: true, attributes: true, attributeFilter: ['data-ds-modus', 'hidden'] });
+    var token = R.sessie();
+    function sessie() { if (token !== R.sessie()) { token = R.sessie(); werk.wis(); sluit(); } }
+    w.addEventListener('storage', sessie); w.addEventListener('focus', sessie);
+    R.edgePresentatie.open = toon; R.edgePresentatie.sluit = sluit;
+    sluit();
   };
 }(window, document));

@@ -58,7 +58,15 @@
     return uit;
   }
   function systeemActies() {
-    var acties = [];
+    var acties = [
+      { label: 'Home', href: '/apps/app.html', icoon: I.home },
+      { label: 'Werelden', href: '/apps/wereld.html', icoon: I.werelden },
+      { label: 'Acties op dit scherm', doe: function () {
+        var a = schermActies(), inhoud = a.length ? D.lijst(a) : el('p', 'ds-edge__bladtekst');
+        if (!a.length) inhoud.textContent = 'Op dit scherm zijn geen handelingen.';
+        D.openBlad('Acties', d.querySelector('.ds-edgewerk__kop button[aria-label="Menu"]'), inhoud);
+      } }
+    ];
     if (R.weergave) acties.push({ label: 'Weergave', doe: R.weergave.open });
     if (w.RTGSprong && typeof w.RTGSprong.open === 'function') {
       acties.push({ label: 'Alle functies', doe: function () { w.RTGSprong.open(); } });
@@ -71,6 +79,8 @@
     );
     return voegAppmenuActiesToe(acties, 'systeemfuncties');
   }
+
+  E.openMenu = function (bron) { D.openBlad('Menu', bron, D.lijst(systeemActies())); };
 
   E.registreer('navigatie', function () {
     var balk = D.balk();
@@ -96,44 +106,7 @@
     }));
   });
 
-  /* Een scherm met Rahul Command behoudt zijn bestaande eigenaar, context,
-     historie en goedkeuringsweg. De Edge opent die bediening via haar
-     publieke hook; hij kiest daar geen eigen actor of tweede transport.
-     Schermen zonder die bediening houden hun bestaande ledenvraagweg. */
-  function vraagRahul(q, bron) {
-    if (w.RTGMetgezel && typeof w.RTGMetgezel.rahul === 'function') {
-      function nietGeopend() {
-        var melding = el('p', 'ds-edge__bladtekst', { 'role': 'status' });
-        melding.textContent = 'Rahul kon niet worden geopend. Uw vraag blijft in de balk; probeer het opnieuw.';
-        D.openBlad('Rahul', bron, melding);
-      }
-      try { Promise.resolve(w.RTGMetgezel.rahul(q)).then(function (overgenomen) {
-        if (overgenomen === false) nietGeopend();
-      }, nietGeopend); }
-      catch (e) { nietGeopend(); }
-      return;
-    }
-    var t = R.token();
-    var uit = el('p', 'ds-edge__bladtekst', { 'aria-live': 'polite' });
-    if (!t) {
-      uit.textContent = 'Log in om Rahul te spreken.';
-      var f = d.createDocumentFragment();
-      f.appendChild(uit);
-      f.appendChild(D.lijst([{ label: 'Inloggen', href: '/apps/app.html' }]));
-      return D.openBlad('Rahul', bron, f);
-    }
-    uit.textContent = 'Rahul denkt mee...';
-    D.openBlad('Rahul', bron, uit);
-    fetch('/api/fluister', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t },
-      /* Wat het scherm aanwijst (EDGE.md par. 14.4): alleen als het scherm het
-         blikveld laadt, en dan alleen soort en id; de server zoekt zelf op. */
-      body: JSON.stringify(w.RTGEdgeBlikveld ? { q: q, context: w.RTGEdgeBlikveld.voorRahul() } : { q: q })
-    }).then(function (r) { return r.json().catch(function () { return {}; }); })
-      .then(function (data) { uit.textContent = (data && (data.antwoord || data.reply || data.error)) || 'Ik kwam er niet uit.'; })
-      .catch(function () { uit.textContent = 'Even geen verbinding; probeer het zo weer.'; });
-  }
+
   function veldMetStuur(balk, label, max, bij) {
     var veld = el('input', 'ds-edge__veld', { type: 'text', maxlength: String(max), autocomplete: 'off', 'aria-label': label, placeholder: label });
     var stuur = el('button', 'ds-edge__knop', { type: 'button', 'aria-label': 'Verstuur' });
@@ -159,7 +132,7 @@
     var mond = el('span', 'ds-edge__knop ds-edge__knop--rahul', { 'aria-hidden': 'true' });
     mond.innerHTML = h.lippen();
     balk.appendChild(mond);
-    var veld = veldMetStuur(balk, 'Vraag Rahul', 300, function (q, stuur) { vraagRahul(q, stuur); });
+    var veld = veldMetStuur(balk, 'Vraag Rahul', 300, function (q, stuur) { E.vraag(q, stuur); });
     if (opties && opties.vraag) veld.value = opties.vraag;
     setTimeout(function () { veld.focus(); }, 0);
   });

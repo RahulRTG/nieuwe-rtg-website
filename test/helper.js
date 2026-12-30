@@ -1779,7 +1779,10 @@ async function edgeActies(page) {
     for (let poging = 0; poging < 3 && !await blad.isVisible(); poging++) {
       if (await page.locator('.ds-edge__ontvouw').isVisible()) await page.locator('.ds-edge__ontvouw').click();
       try {
-        await page.locator('.ds-edge__balk [data-ds-edge="acties"]').click({ timeout: 2000 });
+        if (await page.locator('.ds-edgewerk').isVisible()) {
+          await page.locator('.ds-edgewerk__kop').getByRole('button', { name: 'Menu', exact: true }).click();
+          await blad.getByRole('button', { name: 'Acties op dit scherm', exact: true }).click();
+        } else await page.locator('.ds-edge__balk [data-ds-edge="acties"]').click({ timeout: 2000 });
       } catch (fout) {
         if (poging === 2 || !await page.locator('.ds-edge__ontvouw').isVisible()) throw fout;
       }

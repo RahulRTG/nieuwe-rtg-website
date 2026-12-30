@@ -6,14 +6,11 @@
       return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
     });
   }
-  /* DE CONTEXT VOOR RAHUL. Met een Edge Blikveld komt hij daaruit (EDGE.md
-     par. 14.4): schermtitel, wereld, leesmoment en een verwijzing naar het
-     aangewezen object, die de server zelf opzoekt. Rahulzicht voegt hooguit de
-     id, modus en door de Edge bevestigde actieve Workspace-module toe. De tekst van een gekozen
-     optie wordt dan NIET meer uit de DOM geschraapt: dat kon alles zijn, ook
-     een naam. Zonder blikveld blijft alles zoals het was. `app` blijft de
-     documenttitel, want de tab toont die en de suggesties lezen hem. */
+  /* Rahul krijgt de positieve Blikveld-projectie: veilige objectverwijzingen,
+     geen geschaapte opties. In Edge beslist de gebruiker welke appnamen en
+     toelichting meegaan; de server blijft eigenaar van toegang en uitvoering. */
   function context() {
+    if (document.querySelector('.ds-rahul--edge') && window.RTGDs && window.RTGDs.edgeGekozenContext) return window.RTGDs.edgeGekozenContext();
     /* Rahulzicht is de positieve projectie. Hij leest het Blikveld plus, als
        die bestaat, de bestaande Workspace Runtime. De oudere Blikveld-helper
        blijft alleen een terugval voor schermen die Rahulzicht niet laden. */
@@ -143,6 +140,7 @@
   /* Een laat antwoord mag geen voorstel voor een inmiddels andere selectie
      worden. De bestaande workspace bezit de contextidentiteit; geen tweede vergelijking. */
   function actueel(c, voeg) {
+    if (c && typeof c.edgeSelectieVersie === 'number' && window.RTGDs) return window.RTGDs.edgeContextActueel(c, voeg);
     var twin = window.RTGLiveTwin;
     if (twin && twin.pastBij && twin.pastBij(c)) return true;
     if (twin && twin.clear) twin.clear();

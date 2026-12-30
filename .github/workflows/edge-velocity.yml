@@ -1,0 +1,38 @@
+name: Edge VELOCITY contract
+on:
+  pull_request:
+    paths:
+      - 'public/**'
+      - 'server/**'
+      - 'test/**'
+      - 'scripts/**'
+      - 'package*.json'
+      - '.github/workflows/edge-velocity.yml'
+      - 'VELOCITY-EDGE.md'
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: edge-velocity-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version-file: '.nvmrc'
+          cache: npm
+      - run: npm ci
+      - run: node scripts/browserinstall.js --meting=browsermeting/edge-velocity.json
+      - name: Lifecycle, statusbehoud, sessiewissel en vier presentaties
+        env:
+          CI: 'true'
+          RTG_EIS_INFRA: browser
+        run: node --test test/edge-velocity.test.js test/edge-vier-standen.e2e.js test/edge-mobiel.e2e.js test/edge-werkblad.e2e.js test/edge-communicatie.e2e.js test/edge-werkruimte.e2e.js test/workspace-voorkeur.test.js test/ds-shell-laden.test.js test/communication-controls.e2e.js test/communication-call-owner.test.js test/comm.e2e.js

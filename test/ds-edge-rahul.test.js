@@ -4,7 +4,7 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
-const bron = fs.readFileSync(path.join(__dirname, '..', 'public/ds/edge-modi.js'), 'utf8');
+const bron = ['edge-vraag.js', 'edge-modi.js'].map(p => fs.readFileSync(path.join(__dirname, '..', 'public/ds', p), 'utf8')).join('\n');
 const afgehandeld = () => new Promise(resolve => setImmediate(resolve));
 
 function maak({ token = 'test-lid', hook } = {}) {
@@ -130,7 +130,7 @@ function echteRahul({ soort = 'supplier', crypto = require('node:crypto').webcry
     return { value: '', innerHTML: '', hidden: false, textContent: '', dataset: {},
       classList: { add: k => klassen.add(k), remove: k => klassen.delete(k),
         toggle(k, aan) { if (aan) klassen.add(k); else klassen.delete(k); } },
-      appendChild() {}, insertAdjacentHTML() {}, setAttribute() {}, focus() {}, remove() { this.removed = true; },
+      closest() { return null; }, appendChild() {}, insertAdjacentHTML() {}, setAttribute() {}, focus() {}, remove() { this.removed = true; },
       querySelector(k) { if (!kinderen.has(k)) kinderen.set(k, node()); return kinderen.get(k); },
       querySelectorAll: () => []
     };

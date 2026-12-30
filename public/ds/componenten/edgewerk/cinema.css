@@ -1,0 +1,30 @@
+/* Fotografie is wereldsfeer, nooit bewijs van een eigen reis of reservering. */
+@layer rtg.component {
+  .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewerk {
+    background: var(--ds-edge-fotosluier), var(--ds-edge-foto) center / cover;
+    color: var(--ds-edge-werkinkt);
+  }
+  .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewerk__kop { border-color: var(--ds-edge-lijn); }
+  .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewerk__standen { color: var(--ds-edge-werkinkt); background: var(--ds-edge-glasdiep); border-color: var(--ds-edge-lijn); }
+  .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewereld__zij { color: var(--ds-edge-werkinkt); border-color: var(--ds-edge-lijn); }
+  .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewereld__zij [aria-current="page"] { background: var(--ds-edge-glaslicht); color: var(--ds-edge-papierinkt); }
+  .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewereld__zoek { border-color: var(--ds-edge-lijn); }
+  .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewereld__tools { color: var(--ds-edge-werkinkt); }
+  .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewereld__tools select { background: var(--ds-edge-glasdiep); color: var(--ds-edge-werkinkt); border-color: var(--ds-edge-lijn); }
+  .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewerk__widgets { background: var(--ds-edge-glaswarm); color: var(--ds-edge-werkinkt); padding: var(--ds-ruimte-4); border: 1px solid var(--ds-edge-lijn); border-radius: var(--ds-radius-systeem); backdrop-filter: blur(18px); }
+  .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewerk__widget { background: var(--ds-edge-glaslicht); border: 1px solid var(--ds-edge-omlijsting); border-radius: var(--ds-radius-widget); }
+  .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewerk__widget[data-widget="agenda"] { background: var(--ds-edge-merk); color: var(--ds-edge-werkinkt); --ds-inkt: var(--ds-edge-werkinkt); --ds-inkt-zacht: var(--ds-edge-werkinkt); --ds-accent: var(--ds-edge-werkinkt); --ds-metaal: var(--ds-edge-werkinkt); --ds-edge-lijnlicht: var(--ds-edge-lijn); }
+  .ds-edgewerk__widget[data-widget="reisboek"]::before { content: ''; display: block; block-size: clamp(7rem, 14vh, 12rem); margin-block-end: var(--ds-ruimte-3); border-radius: var(--ds-radius-beeld); background: url('/images/world-homes/travel.webp') center 43% / cover; }
+  .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewerk__gesprek { background: var(--ds-edge-glaswarm); border: 1px solid var(--ds-edge-lijn); backdrop-filter: blur(18px); }
+  .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewereld__paneel { border-radius: var(--ds-radius-widget); }
+  .ds-edge[data-ds-edge-stand="paneel"] .ds-edgewerk { background: var(--ds-edge-glaswarm); backdrop-filter: blur(24px); }
+  @media (max-width: 63.99rem) {
+    .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewerk__mobiel { background: var(--ds-edge-glasdiep); color: var(--ds-edge-werkinkt); }
+  }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    .ds-edge[data-ds-edge-stand="werkruimte"] :is(.ds-edgewerk__widgets,.ds-edgewerk__gesprek),
+    .ds-edge[data-ds-edge-stand="paneel"] .ds-edgewerk { background: var(--ds-edge-atmosfeer); backdrop-filter: none; }
+    .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewerk__widget { background: var(--ds-edge-papierlicht); }
+    .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewerk__widget[data-widget="agenda"] { background: var(--ds-edge-merk); }
+  }
+}

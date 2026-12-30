@@ -536,11 +536,35 @@
           'Voeg iemand toe op codenaam in Vrienden; daarna kun je hier een gesprek beginnen.</p>');
         return;
       }
-      blad('<h2>Nieuw gesprek</h2><p class="uit">Met wie?</p>' + cs.map(function (c) {
+      blad('<h2>Nieuw gesprek</h2><p class="uit">Met wie?</p><button class="sluit" id="groepNieuw" type="button">Nieuw groepsgesprek</button>' + cs.map(function (c) {
         return '<button class="contact" data-key="' + esc(c.key) + '">' +
           '<span class="rond s-1ntrtu0">' + esc(initialen(c.codename)) + '</span>' +
           esc(c.codename) + '</button>';
       }).join(''));
+      $('#groepNieuw').addEventListener('click', function () {
+        blad('<h2>Nieuw groepsgesprek</h2><label for="groepTitel">Groepsnaam</label><input class="ds-invoer" id="groepTitel" maxlength="120" placeholder="Geef uw groep een naam">' +
+          '<p class="uit">Kies minstens twee van uw contacten.</p>' + cs.map(function (c) {
+            return '<button type="button" class="contact" data-groep-key="' + esc(c.key) + '" aria-pressed="false">' + esc(c.codename) + '</button>';
+          }).join('') + '<p id="groepStatus" role="status"></p><button class="sluit" id="groepBegin" type="button" disabled>Groepsgesprek beginnen</button>');
+        var selectie = new Set(), begin = $('#groepBegin'), bezig = false;
+        $('#blad').querySelectorAll('[data-groep-key]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            if (bezig) return;
+            var key = b.getAttribute('data-groep-key');
+            if (selectie.has(key)) selectie.delete(key); else selectie.add(key);
+            b.setAttribute('aria-pressed', String(selectie.has(key)));
+            begin.disabled = selectie.size < 2; $('#groepStatus').textContent = selectie.size + ' contacten geselecteerd';
+          });
+        });
+        begin.addEventListener('click', function () {
+          if (bezig || selectie.size < 2) return;
+          bezig = true; begin.disabled = true;
+          var status = $('#groepStatus'); status.textContent = 'Gesprek wordt aangemaakt…';
+          api('/api/comm/begin', { met: Array.from(selectie), titel: $('#groepTitel').value.trim() }).then(function (d2) {
+            sluitBlad(); return laadInbox().then(function () { open(d2.gesprek); });
+          }).catch(function (e) { status.textContent = e.message; bezig = false; begin.disabled = selectie.size < 2; });
+        });
+      });
       $('#blad').querySelectorAll('[data-key]').forEach(function (b) {
         b.addEventListener('click', function () {
           api('/api/comm/begin', { met: b.getAttribute('data-key') }).then(function (d2) {

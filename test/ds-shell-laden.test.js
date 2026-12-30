@@ -15,8 +15,9 @@ for(const embed of ['nee','frame','query'])test('shell laadt bestaande Edgevolgo
   ['script','/shared/edge/actiestaat.js',false],
   ['script','/shared/edge/blikveld-hoofdactie.js',false],
   ['script','/shared/edge/blikveld.js',false],
+  ['script','/ds/edge-activiteit.js',false],['script','/ds/edge-widgets.js',false],['script','/ds/edge-kaders.js',false],['script','/ds/edge-widgetvlak.js',false],['script','/ds/edge-voorkeur.js',false],['script','/ds/edge-wereldnav.js',false],['script','/ds/edge-levensloop.js',false],['script','/ds/edge-appvlak.js',false],['script','/ds/edge-mobiel.js',false],['script','/ds/edge-werkblad.js',false],['script','/ds/edge-werelden.js',false],['script','/ds/edge-communicatie.js',false],['script','/ds/edge-werkruimte.js',false],
   ['script','/ds/edge-presentatie.js',false],['script','/ds/weergave.js',false],
-  ['script','/ds/edge.js',false],['script','/ds/edge-context.js',false],['script','/ds/edge-modi.js',false]]);
+  ['script','/ds/edge.js',false],['script','/ds/edge-context.js',false],['script','/ds/edge-vraag.js',false],['script','/ds/edge-modi.js',false]]);
  assert.equal(events.length,1);assert.equal(api.token(),'bestaand-token');
  let open=0,prevent=0;window.RTGSprong={open(){open++;}};events[0][1]({target:{closest:()=>true},preventDefault(){prevent++;}});assert.equal(open,1);assert.equal(prevent,1);
 });
@@ -29,8 +30,9 @@ test('shell vaste laadpaden zijn in bestaande scanner werkelijk DOMloads',()=>{
   {href:'/shared/edge/actiestaat.js',soort:'dom'},
   {href:'/shared/edge/blikveld-hoofdactie.js',soort:'dom'},
   {href:'/shared/edge/blikveld.js',soort:'dom'},
+  {href:'/ds/edge-activiteit.js',soort:'dom'},{href:'/ds/edge-widgets.js',soort:'dom'},{href:'/ds/edge-kaders.js',soort:'dom'},{href:'/ds/edge-widgetvlak.js',soort:'dom'},{href:'/ds/edge-voorkeur.js',soort:'dom'},{href:'/ds/edge-wereldnav.js',soort:'dom'},{href:'/ds/edge-levensloop.js',soort:'dom'},{href:'/ds/edge-appvlak.js',soort:'dom'},{href:'/ds/edge-mobiel.js',soort:'dom'},{href:'/ds/edge-werkblad.js',soort:'dom'},{href:'/ds/edge-werelden.js',soort:'dom'},{href:'/ds/edge-communicatie.js',soort:'dom'},{href:'/ds/edge-werkruimte.js',soort:'dom'},
   {href:'/ds/edge-presentatie.js',soort:'dom'},{href:'/ds/weergave.js',soort:'dom'},
-  {href:'/ds/edge.js',soort:'dom'},{href:'/ds/edge-context.js',soort:'dom'},{href:'/ds/edge-modi.js',soort:'dom'}]);
+  {href:'/ds/edge.js',soort:'dom'},{href:'/ds/edge-context.js',soort:'dom'},{href:'/ds/edge-vraag.js',soort:'dom'},{href:'/ds/edge-modi.js',soort:'dom'}]);
  assert.equal(a.injecties+a.mogelijkeInjecties,0);
 });
 

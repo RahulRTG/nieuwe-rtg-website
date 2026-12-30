@@ -21,3 +21,25 @@
  .ds-communicatie .rtg-leeg-actie { justify-self: start; color: var(--ds-inkt); border-block-end: 1px solid var(--ds-detail-rood); padding-block: var(--ds-ruimte-3); }
  @media (max-width: 899px) { .ds-communicatie .zoekrij { flex-wrap: wrap; } }
 }
+
+/* In Edge draagt de buitenste schil navigatie en titel; de inbox krijgt ruimte. */
+@layer rtg.component {
+ .ds-ingebed .ds-communicatie .ds-communicatie__werelden,
+ .ds-ingebed .ds-communicatie .lijst-kicker,
+ .ds-ingebed .ds-communicatie .lijst-intro { display: none; }
+ .ds-ingebed .ds-communicatie .comm,
+ .ds-ingebed .ds-communicatie .draad { block-size: 100dvh; }
+ .ds-ingebed .ds-communicatie .lijst-kop { padding: var(--ds-ruimte-4); }
+ .ds-ingebed .ds-communicatie .lijst-kop h1 { font-size: 1.6rem; margin-block: 0 var(--ds-ruimte-3); }
+ .ds-ingebed .ds-communicatie .zoekrij { margin: 0; }
+ .ds-ingebed .ds-communicatie .zoekrij input { border-radius: var(--ds-radius-widget); }
+ .ds-ingebed .ds-communicatie .draad-kop { padding: var(--ds-ruimte-2); gap: var(--ds-ruimte-1); }
+ .ds-ingebed .ds-communicatie .kopknop { border: 0; border-radius: var(--ds-radius-cirkel); }
+ .ds-ingebed .ds-communicatie .bub { border-radius: var(--ds-radius-widget); }
+ .ds-ingebed .ds-communicatie .invoerrij textarea { border-radius: var(--ds-radius-widget); }
+}
+
+@layer rtg.component {
+ .ds-communicatie .contact[aria-pressed="true"] { background: var(--ds-detail-rood-vlak); box-shadow: inset 3px 0 var(--ds-detail-rood); }
+ .ds-communicatie .contact[aria-pressed="true"]::after { content: '✓'; margin-inline-start: auto; }
+}

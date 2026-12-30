@@ -76,7 +76,7 @@ test('DS Edge neemt expliciete acties van het actieve wereldwerkblad over', () =
 test('DS Edge-menu ontsluit de capability-gebonden systeemfuncties van Appmenu', () => {
   const o = omgeving(), regels = o.bladen.menu.vul().regels;
   assert.deepEqual(Array.from(regels, x => x.label), [
-    'Berichten', 'RTG Media', 'Uw account', 'Privacy en veiligheid', 'Instellingen'
+    'Home', 'Werelden', 'Acties op dit scherm', 'Berichten', 'RTG Media', 'Uw account', 'Privacy en veiligheid', 'Instellingen'
   ]);
   regels.at(-1).doe();
   assert.deepEqual(o.uitgevoerd, ['instellingen']);

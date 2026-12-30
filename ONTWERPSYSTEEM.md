@@ -304,3 +304,47 @@ binnen haar bestaande omvanggrens zonder merkregels te laten vervallen.
 - De centrale DS-componenten `ds-brand-lockup` en `ds-brand-mark` bewaken de presentatie. Gebruik deze twee canonieke logo-assets; dit besluit geeft geen toestemming voor willekeurige andere varianten. De gekozen geschilderde uitvoering `public/images/brand/rtg-ink-artwork.webp` mag daarnaast eenmaal als vrijstaand redactioneel kunstmoment op de homepage staan: volledig in beeld, niet als watermerk, achtergrondpatroon of knop. Herkomst en productieprompt staan bij het asset in `ink-provenance.json`. Het volledige oorspronkelijke naamlogo blijft ongewijzigd.
 - **Terugkerende schildertaal**, aanvullend eigenaarsbesluit 12 november 2026: “Ik wil dat geverfde look, vaker terug komen, maak het lekker chique kleurrijk.” De homepage gebruikt daarnaast `rtg-painted-horizon.webp` bij de opening en afsluiting, en `rtg-painted-colourfield.webp` als zelfstandige kleurspread. Dit zijn redactionele penseelbeelden in de bestaande bordeaux-, goud-, blauw- en groenfamilies, geen nieuwe logo's. Het citaat en het RTG-kunstbeeld hebben afzonderlijke bronvermelding. Tekst, knoppen, prijzen en formulieren blijven op egale leesbare vlakken; navigatie en volledige lockup blijven ongewijzigd. Productieprompts, afmetingen, optimalisatie en hashes staan in hetzelfde `ink-provenance.json`.
 - **Hele www (12 november 2026):** A — Inkt en de LivingOS-kleuren gelden voor alle dertien publieke bronnen in `public/ds/contract.json`: homepage, passen, werelden, techniek, Explore en 404. Alleen `fonts.css` + `ds/rtg-ds.css`, met `html[data-ds]`; geen legacy CSS. Domeinidentiteit en controllers blijven behouden. De bewijsverwijzing is geen geslaagde proef.
+
+
+## 9. Edge als persoonlijke werkruimte — eigenaarsbesluit 30 december 2026
+
+De goedgekeurde [ontwerpbeelden en interactieafspraken](docs/ontwerp/edge-definitief/ONTWERPBESLUIT.md)
+zijn leidend voor Edge op mobiel en desktop. De geschilderde lippen vormen de
+standaard ingeklapte ingang en verdwijnen wanneer de werkruimte opent.
+Widgets en gesprekken delen de systeemlaag. Volledig open toont desktop één gezamenlijk werkblad, met echte widgets centraal, de wereldkeuze links en Rahul rechts. Eén wereld of bewust twee werkvlakken kunnen het werkblad vervangen; vier gelijke vlakken zijn vervallen. In de volledige
+mobiele werkruimte staat één wereldvlak centraal; vaste knoppen geven direct toegang
+tot Werelden, Widgets en Rahul/contacten. De wereldwisselaar wisselt tussen de vier
+werelden. Apps kunnen ter plekke openen; een afzonderlijk tabblad is optioneel.
+
+`componenten/edgewerk.css` en zijn widgetdeel vormen één centraal component.
+De afgeronde widgets binnen deze systeemlaag gebruiken `--ds-radius-widget`
+(24px); dit verruimt niet de vormregels voor gewone inhoudskaarten buiten
+Edge. Gerookte transparantie, ivoor, bordeaux, Bodoni Moda en Inter komen uit
+de bestaande tokenlaag. Bij verminderde transparantie wordt de laag ondoorzichtig.
+Meldingen blijven bij de Edge onderaan en openen de werkruimte niet vanzelf.
+
+Edge presenteert bestaande widgetowners, de Action Broker en de bestaande
+Rahul-/contactbediening. Geen kopie van rechten, domeinmutaties of
+contactgeschiedenis. De widgetkeuze en behouden concepten leven voorlopig
+in deze pagina; dit is geen opslag- of synchronisatiecontract tussen toestellen.
+De feitelijke implementatiestand en resterende controles staan in
+[volwassen-schermen](docs/volwassen-schermen.md).
+
+### Edge: communicatie naast het werkblad
+
+De rechterkant heeft Rahul en Berichten als vaste ingangen. Meer opent besloten
+Groepen (`genootschap`), Social (`salon`), Kranten (`krant`), Videogesprek (`meet`)
+en Betalen (`pay`). Dit zijn bestaande RTG-eigenaren, geen externe WhatsApp- of
+socialmedia-integraties. Iedere deur laadt pas op verzoek en houdt het geopende
+document bij wisselen vast. Een accountwisseling verwijdert de documenten.
+Foundation behoudt zijn eigen vrienden-eigenaar en krijgt geen ledenroutes in deze
+keuzelijst. Rahul-context en besluiten zijn alleen zichtbaar bij Rahul; de hub
+leest geen gespreksinhoud en start zelf geen AI-, bericht-, bel- of betaalactie.
+
+Berichten maakt via Nieuw gesprek ook groepsgesprekken met minstens twee eigen contacten; de bestaande server controleert iedere verbinding. Berichten houdt zijn bestaande één-op-één belbediening; Meet beheert kamers en
+groepsvideo. Als de bestaande telefonie-eigenaar een overdracht naar de hoofdapp
+nodig heeft, blijft dat gedrag gelden. Betalen opent RTG Pay zonder een ontvanger
+uit het huidige gesprek af te leiden. Achtergrondprocessen van deze legacy
+schermen zijn nog niet automatisch gepauzeerd; bewaren van het document is geen
+VELOCITY-kwalificatie. Ook volledige externe bel- en betaalafhandeling is hiermee
+niet opnieuw gekwalificeerd.

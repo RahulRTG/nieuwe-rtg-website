@@ -19,6 +19,13 @@ async function open(pad, sleutels) {
   await page.goto(o.base + pad, { waitUntil: 'domcontentloaded' });
   return { ctx, page, dicht: async () => { assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'niets steekt buiten beeld'); assert.deepEqual(fouten, []); await ctx.close(); } };
 }
+async function kiesGerecht(p) {
+  await p.waitForFunction(() => !document.querySelector('#zaken .skelet') && !!document.querySelector('#zaken .zaakknop[data-zaak="KIKUNOI"]'));
+  await p.locator('#zaken .zaakknop[data-zaak="KIKUNOI"]').click();
+  await p.locator('#kaartLijst [data-plus]').first().click();
+  await p.locator('#postcode').fill('1011AB'); await p.locator('#adres').fill('Damstraat 1');
+  await p.locator('#bBestel').click();
+}
 const zegOpVraag = (page, ...antwoorden) => page.on('dialog', d => d.accept(antwoorden.length ? antwoorden.shift() : ''));
 
 test.before(async () => {
@@ -76,6 +83,36 @@ test('hotel: kiezen, akkoord, factuur, vraag en creditnota, met de knoppen op he
   await v.waitForFunction(() => /creditnota RTG-/.test(document.querySelector('#factBedrijf').textContent));
   await verkoper.dicht();
   assert.equal((await o.overzicht(baas)).besteld[0].factuur.creditnotas[0].centen, 10000);
+});
+
+test('Eten: het bedrijf kiezen bij het betalen, akkoord, en geen kassaknop bij de zaak', { skip }, async () => {
+  const eten = await o.manager('KIKUNOI');
+  await post('supplier/horeca/bezorg/zone', { open: true, zones: [{ id: 'z1', naam: 'Centrum', postcodes: ['1011'], kosten: 3.5, minimum: 1, gratisVanaf: 4000, minuten: 30 }] }, eten);
+  const lid = await open('/apps/bestellen.html?zaak=KIKUNOI', { rtg_member_token: werker.token }), p = lid.page;
+  await kiesGerecht(p);
+  await p.locator('#checkoutLaag').waitFor();
+  assert.equal(await p.locator('#checkoutZakelijk input').count(), 0, 'prive tot het lid iets anders kiest');
+  await p.locator('.betaaloptie', { hasText: 'Op rekening van Ibiza Executive Cars' }).click();
+  assert.match(await p.locator('#bBevestig').innerText(), /Bestellen op rekening van Ibiza Executive Cars/);
+  await p.locator('#zakReden').fill('Teamlunch');
+  await p.locator('#bBevestig').click();
+  const kaart = p.locator('#lopendLijst .livekaart').first();
+  await kaart.waitFor();
+  assert.match(await kaart.innerText(), /Wacht op akkoord/); assert.match(await kaart.innerText(), /Op rekening van Ibiza Executive Cars/);
+  await lid.dicht();
+
+  const zaak = await open('/apps/zakelijk.html', { rtg_pda_token: baas });
+  await zaak.page.locator('#tabs [data-tab="aankopen"]').click();
+  const rij = zaak.page.locator('#kWacht .ds-lijst__rij', { hasText: 'Teamlunch' });
+  await rij.getByRole('button', { name: 'Akkoord' }).click();
+  await zaak.page.waitForFunction(() => /wacht geen aankoop/.test(document.querySelector('#kWacht').textContent));
+  await zaak.dicht();
+
+  const keuken = await open('/apps/leverancier.html', { rtg_sup_token: eten, rtg_eten_rol: 'management' }), k = keuken.page;
+  await k.waitForFunction(() => !!document.querySelector('[data-tab="orders"]'));
+  await k.evaluate(() => document.querySelector('[data-tab="orders"]').click());
+  await k.locator('#etenWerkblad .eten-order', { hasText: 'Op factuur naar Ibiza Executive Cars' }).waitFor();
+  await keuken.dicht();
 });
 
 test('de medewerker ziet op Zakelijk alleen zijn eigen aankopen', { skip }, async () => {

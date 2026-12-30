@@ -3,6 +3,7 @@
 const b = require('./orderbeeld-basis');
 const capaciteit = require('./capaciteit');
 const klok = require('../../lib/klok');
+const zakelijk = require('./zakelijk');
 
 module.exports = function projecteerRekening({ zaakcode, zaak, rekening, horecaDoos, nuMs = klok.nu() }) {
   const rek = rekening, regels = rek.regels || [], t = b.totalen(rek);
@@ -46,17 +47,17 @@ module.exports = function projecteerRekening({ zaakcode, zaak, rekening, horecaD
       at:(rek.geannuleerd || rek.stopt).at, geldNogBezig:!!rek.stopt,
       terugCenten:(rek.terugbetalingen || []).reduce((n, x) => n + (x.stand === 'uitgevoerd' ? x.centen : 0), 0) } : null,
     nietThuis:(rek.nietThuis || []).map(n => ({ at:n.at, besluit:n.besluit || null, reden:n.reden || null })),
-    wachtOpZaak:!!rek.wachtOpZaak, herstel:b.herstelVan(rek),
+    wachtOpZaak:!!rek.wachtOpZaak, zakelijk:zakelijk.beeld(rek), herstel:b.herstelVan(rek),
     tijdlijn:b.tijdlijnVan(rek, assen, fase), allergieControle:regels.some(r => r.bevestiging === 'wacht'),
     wijzigingen:(rek.audit || []).slice(-60),
-    acties:{ opnieuw:true, annuleren:magAnnuleren(rek, assen), weigeren:magWeigeren(rek), probleem:fase !== 'geannuleerd', beoordelen:fase === 'geleverd', factuur:t.betaald > 0 },
+    acties:{ opnieuw:true, annuleren:magAnnuleren(rek, assen), weigeren:magWeigeren(rek), probleem:!['geannuleerd','wacht-akkoord'].includes(fase), beoordelen:fase === 'geleverd', factuur:t.betaald > 0 },
     _rekening:rek
   };
 };
 
 /* Dezelfde grens als kern/eten/stoppen.js; die beslist, dit zet de knop neer. */
 function magAnnuleren(rek, assen) {
-  return ['open','betaald'].includes(rek.status) && assen.productie === 'wacht' && !(rek.fulfillment && rek.fulfillment.status) &&
+  return ['open','betaald','wacht-akkoord'].includes(rek.status) && assen.productie === 'wacht' && !(rek.fulfillment && rek.fulfillment.status) &&
     !(rek.betalingen || []).some(x => !x.waarheidId && !(x.bonId && x.bonRef));
 }
 

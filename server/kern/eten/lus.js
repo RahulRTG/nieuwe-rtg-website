@@ -56,6 +56,7 @@ module.exports = (kern) => {
   function meldZaak(zaakcode, title, body) {
     try { kern.notifySupplier(zaakcode, { icon: 'horeca', title, body, scope: 'eten' }); return true; } catch (e) { return false; }
   }
+  const zakelijk = require('./zakelijk')({ horeca, save, findSupplier, stoppen, voorraad, meldZaak, meldBestelling: (c, r) => nieuweBestelling(c, r), tijdVan: (c, r) => afgesproken(c, r) });
   const watVoor = rek => (rek.kanaal === 'bezorging' ? 'Bezorging' : 'Afhalen') + ((rek.bezorg || rek.afhaal || {}).tijd
     ? ' om ' + (rek.bezorg || rek.afhaal).tijd : '') + ' · ' + euro(horeca.totaal(rek).bruto);
 
@@ -66,7 +67,7 @@ module.exports = (kern) => {
     const titel = rek.gemeldeRegels ? 'RTG Eten: bestelling aangevuld' : 'RTG Eten: nieuwe bestelling';
     rek.gemeldeRegels = n;
     const controle = rek.regels.some(r => r.bevestiging === 'wacht') ? ' Er wacht een controle op u.' : '';
-    return meldZaak(zaakcode, titel, watVoor(rek) + '.' + controle);
+    return meldZaak(zaakcode, titel, watVoor(rek) + '.' + (rek.zakelijk ? ' Op factuur naar ' + rek.zakelijk.orgNaam + '.' : '') + controle);
   }
   function standGewijzigd(zaakcode, rek, naar) {
     const sleutel = naar === 'overgedragen' ? (rek.kanaal === 'afhaal' ? 'opgehaald' : null) : naar;
@@ -91,6 +92,8 @@ module.exports = (kern) => {
   async function stop(zaakcode, rek, vraag) {
     const uit = await stoppen.stopBestelling(zaakcode, rek, vraag);
     if (!uit.nieuw) return uit;
+    zakelijk.gestopt(rek, vraag.door === 'gast' ? 'gast' : 'verkoper');
+    if (rek.nietVerstuurd) return uit; // de zaak wist van niets
     const reden = String(vraag.reden || '').replace(/\.$/, '');
     if (vraag.door === 'gast') meldZaak(zaakcode, 'RTG Eten: bestelling geannuleerd', 'De gast heeft geannuleerd. ' + watVoorKort(rek) + ' hoeft niet meer gemaakt te worden.');
     else await meldGast(zaakcode, rek, vraag.door === 'verlopen' ? 'Bestelling vervallen' : 'Bestelling gaat niet door', reden + '.' + geldZin(uit.terug));
@@ -100,15 +103,17 @@ module.exports = (kern) => {
 
   const onbeantwoord = rek => ['open', 'betaald'].includes(rek.status) && !rek.stopt && !rek.geaccepteerdAt &&
     !stoppen.keukenBegon(rek) && (rek.regels || []).some(r => !r.bezorgkosten) && !(rek.fulfillment && rek.fulfillment.status);
-  function verlooptOp(zaakcode, rek) {
-    let t = Math.max(0, ...(rek.regels || []).map(r => Date.parse(r.at) || 0), Date.parse(rek.geopendAt) || 0);
+  const besteldOp = rek => Math.max(0, ...(rek.regels || []).map(r => Date.parse(r.at) || 0), Date.parse(rek.geopendAt) || 0);
+  // het afgesproken moment in de tijd van de zaak, of 0
+  function afgesproken(zaakcode, rek) {
     const p = rek.bezorg || rek.afhaal || {}, m = /^(\d{2}):(\d{2})$/.exec(p.tijd || '');
-    if (m) {
-      const zone = tijdzone.zaakZoneOfHuis(findSupplier(zaakcode));
-      const dag = p.datum || (rek.slot && rek.slot.datum) || tijdzone.datumIn(new Date(t), zone);
-      t = Math.max(t, tijdzone.moment(dag, Number(m[1]) * 60 + Number(m[2]), zone).getTime() || 0);
-    }
-    return t + TERMIJN_UREN * UUR;
+    if (!m) return 0;
+    const zone = tijdzone.zaakZoneOfHuis(findSupplier(zaakcode));
+    const dag = p.datum || (rek.slot && rek.slot.datum) || tijdzone.datumIn(new Date(besteldOp(rek)), zone);
+    return tijdzone.moment(dag, Number(m[1]) * 60 + Number(m[2]), zone).getTime() || 0;
+  }
+  function verlooptOp(zaakcode, rek) {
+    return Math.max(besteldOp(rek), afgesproken(zaakcode, rek)) + TERMIJN_UREN * UUR;
   }
 
   async function loopEenNa(zaakcode, rek) {
@@ -150,6 +155,6 @@ module.exports = (kern) => {
   }
 
   return Object.freeze({ meldGast, meldZaak, nieuweBestelling, standGewijzigd, neemSlot, stop, loopNa, loopAllesNa,
-    voorraad, magStoppen: stoppen.magStoppen, laatGeld: stoppen.laatGeld, keukenBegon: stoppen.keukenBegon,
+    zakelijk, voorraad, magStoppen: stoppen.magStoppen, laatGeld: stoppen.laatGeld, keukenBegon: stoppen.keukenBegon,
     terugVan: stoppen.terugVan, TERMIJN_UREN });
 };

@@ -32,6 +32,7 @@ function productieVan(regels) {
 
 function acceptatieVan(rek, regels) {
   if (rek.status === 'oninbaar' || rek.status === 'geannuleerd' || rek.stopt) return 'geweigerd';
+  if (rek.status === 'wacht-akkoord') return 'wacht-akkoord';
   if (regels.some(r => r.bevestiging === 'wacht')) return 'controle';
   if (rek.geaccepteerdAt || regels.some(r => ['gestart','bereid','klaar','uitgegeven'].includes(r.stand))) return 'geaccepteerd';
   return 'ontvangen';
@@ -67,6 +68,7 @@ function incidentVan(rek, regels) {
 
 function hoofdfase(assen) {
   if (assen.acceptatie === 'geweigerd') return 'geannuleerd';
+  if (assen.acceptatie === 'wacht-akkoord') return 'wacht-akkoord';
   if (assen.fulfillment === 'geleverd' || assen.fulfillment === 'opgehaald') return 'geleverd';
   if (['onderweg','niet-thuis','retour'].includes(assen.fulfillment)) return assen.fulfillment;
   if (['overgedragen','klaar-voor-overdracht'].includes(assen.fulfillment)) return 'klaar';
@@ -77,6 +79,7 @@ function hoofdfase(assen) {
 }
 
 const FASE_TEKST = {
+  'wacht-akkoord':['Wacht op akkoord','Je bedrijf beslist eerst. De zaak weet nog van niets.'],
   ontvangen:['Ontvangen','De bestelling staat veilig bij de zaak.'],
   bevestigd:['Bevestigd','De zaak heeft de bestelling aangenomen.'],
   keuken:['In de keuken','De gerechten worden bereid en op elkaar afgestemd.'],

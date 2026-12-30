@@ -24,6 +24,7 @@ require('./loop-fabric')(kern, hulp);
 kern.aankoop = require('../kern/aankoop')({ accounts, beleid: kern.mobiliteitAankoop, findSupplier, schoon: kern.schoon, save,
   notify: kern.notify, notifySupplier: kern.notifySupplier, facturatie: () => kern.facturatie });
 kern.verblijfZakelijk(kern.aankoop);
+kern.etenLus.zakelijk.koppel(kern.aankoop);
 
 /* De rem voor elke deur die binnen een sessie het wachtwoord vraagt. Eén
    instantie, bij de accounts: `member` mag de pogingenteller zelf niet lezen

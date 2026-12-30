@@ -70,7 +70,7 @@ module.exports = ({ deps, fout, nu, eur, vind, vanZaak, aanZaak }) => {
     const na = vind(body.soort, body.id);
     if (na) {
       const z = na[1].zakelijk;
-      z.creditnotas = [...(z.creditnotas || []), { ...uit.creditnota, centen: uit.centen, reden }];
+      z.creditnotas = [...(z.creditnotas || []), { ...uit.creditnota, centen: uit.centen, reden, at: nu() }];
       if (z.bezwaar && z.bezwaar.status === 'open') Object.assign(z.bezwaar, { status: 'gecrediteerd', antwoord: reden, besluitAt: nu() });
       if (b.gecrediteerd) b.gecrediteerd(na[1], uit.centen, reden);
       save();

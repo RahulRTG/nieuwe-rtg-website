@@ -10531,6 +10531,7 @@
     if (o.bron !== 'horecarekening') return '';
     const id = esc(o.rekeningId), a = o.acties || {}, uit = [];
     const knop = (doe, tekst, soort) => '<button class="obtn'+(soort?' '+soort:'')+'" data-eten-lus="'+doe+'" data-eten-rekening="'+id+'">'+esc(tekst)+'</button>';
+    if (o.zakelijk) uit.push('<p class="eten-perfect"><b>'+esc(T('eten.zakelijk','Op factuur naar'))+' '+esc(o.zakelijk.bedrijf)+'</b> · '+esc(o.zakelijk.factuur || T('eten.zakelijk.nog','de factuur gaat vanzelf bij het afronden; niets afrekenen'))+'</p>');
     if (o.gestopt){
       const g = o.gestopt;
       uit.push('<p class="eten-perfect"><b>'+esc(T('eten.gestopt','Niet doorgegaan'))+'</b> · '+esc(g.reden || '')+(g.terugCenten?' · '+etenBedrag(g.terugCenten)+' '+esc(T('eten.terug','terugbetaald')):'')+'</p>');
@@ -10546,7 +10547,8 @@
     const h = o.herstel || {}, k = h.klacht;
     if (k && !k.opgelostAt){
       uit.push('<div class="eten-alert"><b>'+esc(T('eten.klacht','Klacht'))+'</b> · '+esc(k.tekst || '')+'</div>');
-      (o.producten || []).filter(p => !p.gecorrigeerd).forEach(p =>
+      if (o.zakelijk && o.zakelijk.factuur) uit.push('<p class="eten-perfect">'+esc(T('eten.zakelijk.credit','Geld terug gaat hier met een creditnota, bij Facturen.'))+'</p>');
+      else (o.producten || []).filter(p => !p.gecorrigeerd).forEach(p =>
         uit.push('<button class="obtn" data-eten-lus="correctie" data-eten-rekening="'+id+'" data-eten-regel="'+esc(p.id)+'">'+esc(p.naam)+' '+esc(T('eten.eraf','van de rekening'))+'</button>'));
     }
     (h.correcties || []).filter(c => c.openCenten > 0).forEach(c =>
@@ -10592,7 +10594,7 @@
       },
       klacht(b, o){
         const tekst = (window.prompt(T('eten.watzeg','Wat wilt u de gast antwoorden?')) || '').trim(); if (!tekst) return;
-        const terug = o.herstel.correcties.length > 0;
+        const terug = o.herstel.correcties.length > 0 || !!(o.zakelijk && o.zakelijk.creditnota);
         return doe(b, '/supplier/eten/klacht', { rekeningId:o.rekeningId, antwoord:tekst, uitkomst: terug ? 'teruggave'
           : window.confirm(T('eten.opnieuw','Heeft u het gerecht opnieuw gemaakt? Kies Annuleren als u alleen uitleg geeft.')) ? 'vervangen' : 'uitleg' },
         T('eten.klachtok','De gast heeft uw antwoord.'));

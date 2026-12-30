@@ -112,6 +112,7 @@ module.exports = ({ horeca, schoon }) => {
         if (!Object.hasOwn(h.rekeningen, v.rekeningId)) return fout(404, 'Deze rekening kennen we niet in deze zaak.');
         r = wijzigingen.get(v.rekeningId)?.rek || h.rekeningen[v.rekeningId];
         if (r.status !== 'open') return fout(409, 'Deze rekening staat niet meer open.');
+        if (r.zakelijk) return fout(409, 'Deze bestelling gaat op factuur naar een bedrijf.');
         if (!Array.isArray(r.regels) || !Array.isArray(r.betalingen) || !Array.isArray(r.kortingen)) {
           return fout(409, 'Deze rekening is onvolledig; controleer haar vóór synchronisatie.');
         }

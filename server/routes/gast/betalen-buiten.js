@@ -98,6 +98,7 @@ module.exports = function betaalBuiten(ctx) {
     const handle = handleVan(req);
     const rek = rekeningVan(s.code, b.rekeningId, handle);
     if (!rek) return res.status(404).json({ error: 'Deze bestelling is niet van jou.', code: 'rekening-onbekend' });
+    if (rek.zakelijk) return res.status(409).json({ error: 'Deze bestelling gaat op rekening van ' + rek.zakelijk.orgNaam + '. Je hoeft niets te betalen.', code: 'zakelijk' });
     if (rek.status !== 'open') return res.status(409).json({ error: 'Deze bestelling is al afgerekend.', code: 'al-betaald' });
     if ((rek.regels || []).some(x => x.bevestiging === 'wacht'))
       return res.status(409).json({ error: 'Een medewerker controleert eerst je allergie of bestellimiet. Daarna kan online betalen veilig starten.', code: 'persoonlijke-controle' });

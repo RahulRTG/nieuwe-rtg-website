@@ -14,6 +14,7 @@
    3. TE VEEL BETALEN BESTAAT NIET. Betalen boven het openstaande bedrag wordt
       geweigerd; wie wisselgeld bedoelt, geeft fooi of krijgt geld terug uit de
       lade. Een bon die op -3,40 uitkomt, klopt nooit meer met de kas. */
+const { dicht } = require('../../../kern/eten/zakelijk');
 module.exports = (kern) => {
   const { app, save, schoon, supplierAuth, logActivity, sseToSupplier, horeca } = kern;
   const { nu, id, heleCenten, uitEuro, openstaand } = horeca;
@@ -52,6 +53,7 @@ module.exports = (kern) => {
   app.post('/api/supplier/horeca/betaal', supplierAuth, async (req, res) => {
     const r = rekVan(req, res); if (!r) return;
     if (r.status !== 'open') return res.status(409).json({ error: 'Deze rekening is al ' + r.status + '.' });
+    if (dicht(r)) return res.status(409).json({ error: dicht(r) });
     const wijze = String(req.body.wijze || 'pin');
     if (!WIJZEN.includes(wijze)) return res.status(400).json({ error: 'Onbekende betaalwijze. Kies uit: ' + WIJZEN.join(', ') + '.' });
     const open = openstaand(r);
@@ -118,6 +120,7 @@ module.exports = (kern) => {
   app.post('/api/supplier/horeca/oninbaar', supplierAuth, (req, res) => {
     const r = rekVan(req, res); if (!r) return;
     if (r.status !== 'open') return res.status(409).json({ error: 'Deze rekening is al ' + r.status + '.' });
+    if (dicht(r)) return res.status(409).json({ error: dicht(r) });
     const reden = schoon(req.body.reden, 160);
     if (!reden) return res.status(400).json({ error: 'Noteer waarom deze rekening oninbaar is (weggelopen, klacht, vergissing).' });
     r.status = 'oninbaar'; r.oninbaar = { centen: openstaand(r), reden, at: nu(), door: req.actor.name };

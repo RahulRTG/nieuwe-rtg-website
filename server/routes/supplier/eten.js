@@ -73,7 +73,7 @@ module.exports = (kern) => {
 
   function rekeningVan(req, res) {
     const r = eigenVeld(leesdoos(req.supplier.code).rekeningen, (req.body || {}).rekeningId);
-    if (!r || !beeld.OPEN_KANALEN.includes(r.kanaal)) { res.status(404).json({ error:'Deze RTG Eten-order is niet gevonden.' }); return null; }
+    if (!r || r.nietVerstuurd || !beeld.OPEN_KANALEN.includes(r.kanaal)) { res.status(404).json({ error:'Deze RTG Eten-order is niet gevonden.' }); return null; }
     return r;
   }
   function audit(rek, req, wat, van, naar) {
@@ -125,6 +125,11 @@ module.exports = (kern) => {
     if (naar === 'geleverd') {
       if (rek.kanaal === 'afhaal') return res.status(409).json({ error:'Een afhaalbestelling rond je af met overdragen.' });
       if (rek.kanaal === 'bezorging' && uitgifte.status !== 'onderweg') return res.status(409).json({ error:'De bestelling moet eerst onderweg zijn.' });
+    }
+    /* Op rekening van een bedrijf: eerst de factuur, dan pas de stand (kern/eten/zakelijk.js). */
+    if (naar === 'geleverd' || (naar === 'overgedragen' && rek.kanaal === 'afhaal')) {
+      const f = await kern.etenLus.zakelijk.rondAf(rek);
+      if (f.error) return res.status(f.status).json({ error:f.error });
     }
     rek.fulfillment = rek.fulfillment || {};
     if (naar === 'overgedragen') {

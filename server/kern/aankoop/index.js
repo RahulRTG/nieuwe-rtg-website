@@ -49,6 +49,8 @@ module.exports = (deps) => {
   // alleen de managers: wie waarvoor een aankoop vroeg, is niets voor de hele ploeg
   const aanZaak = (z, body) => { if (findSupplier(z.org)) notifySupplier(z.org, { icon: 'rekening', title: 'Zakelijke aankoop', body, alleenVoor: { staffId: null } }); };
   const wie = z => { const s = z.staffId != null && accounts.getStaffByIdAny(Number(z.staffId)); return (s && s.supplier_code === z.org && s.name) || 'oud-medewerker'; };
+  // voor een domein dat zelf geen lidsleutel bewaart (eten)
+  const lidVan = z => { const s = z.staffId != null && accounts.getStaffByIdAny(Number(z.staffId)); return s && s.supplier_code === z.org && s.member_id != null ? 'user-' + s.member_id : null; };
   /* Het domein roept dit aan als de rij er staat. */
   function gemaakt(soort, id) {
     const g = vind(soort, id); if (!g) return;
@@ -71,15 +73,16 @@ module.exports = (deps) => {
       const r = await b.vrijgeven(rij);
       if (r && r.error) return fout(r.status || 409, r.error);
     }
-    sluit(b, rij, naar, { besluitDoor: schoon(actor.name, 60) || 'manager', toelichting });
+    await sluit(b, rij, naar, { besluitDoor: schoon(actor.name, 60) || 'manager', toelichting });
     aanLid(b, rij, ja ? 'Goedgekeurd: ' + b.titel(rij) + '. De bestelling is verstuurd.'
       : 'Niet goedgekeurd: ' + b.titel(rij) + (toelichting ? '. ' + toelichting : '') + '. U kunt dit zelf nog prive boeken.');
     return { ok: true };
   }
   function sluit(b, rij, status, extra) {
     Object.assign(rij.zakelijk, { status, at: nu() }, extra);
-    if (status !== 'akkoord') b.stoppen(rij, status);
+    const uit = status !== 'akkoord' ? b.stoppen(rij, status) : null;
     save();
+    return Promise.resolve(uit).catch(() => null); // het domein ruimt op; de aanvraag is hoe dan ook dicht
   }
   /* De zaak trekt een al goedgekeurde aankoop in, bijvoorbeeld als iemand uit dienst gaat. */
   async function trekIn(org, actor, body) {
@@ -126,8 +129,6 @@ module.exports = (deps) => {
 
   const kern = { deps, fout, nu, eur, bronnen, vind, vanZaak, alles, telt, wie, aanLid, aanZaak };
   const beeld = require('./overzicht')(kern), geld = require('./factuur')(kern);
-  /* "Verwijder mijn gegevens": het domein roept dit aan per rij, voor de lidsleutel eraf gaat. */
-  const vergeet = z => { if (z) { z.staffId = null; z.reden = null; z.toelichting = null; if (z.bezwaar) z.bezwaar.reden = null; } };
 
-  return Object.freeze({ bron, voorstel: toets.voorstel, werkgevers: toets.werkgevers, grens: toets.grens, gemaakt, gestopt, besluit, trekIn, loopAf, vergeet, ...beeld, ...geld });
+  return Object.freeze({ bron, voorstel: toets.voorstel, werkgevers: toets.werkgevers, grens: toets.grens, gemaakt, gestopt, besluit, trekIn, loopAf, lidVan, vergeet: require('./vergeet'), ...beeld, ...geld });
 };

@@ -31,11 +31,12 @@ module.exports = ({ save, schoon, crypto, horeca, naad }) => {
   /* De lopende bestelling van dit lid bij deze zaak op dit kanaal, of een
      nieuwe. `handle` is de codenaam -- nooit de echte naam en nooit de
      ledensleutel (CLAUDE.md, privacy by design). */
-  function lopende(zaakcode, kanaal, handle, { open = true } = {}) {
+  function lopende(zaakcode, kanaal, handle, { open = true, eigen = false } = {}) {
     if (!KANALEN_BUITEN.includes(kanaal)) return { status: 400, error: 'Dit kanaal bestaat hier niet.', code: 'kanaal' };
     const h = H(zaakcode);
-    const bestaand = Object.values(h.rekeningen).find(r =>
-      r.status === 'open' && r.kanaal === kanaal && isVan(r, handle));
+    // op rekening van een bedrijf staat elke bestelling apart, en nooit bij een prive bestelling (kern/eten/zakelijk.js)
+    const bestaand = !eigen && Object.values(h.rekeningen).find(r =>
+      !r.zakelijk && r.status === 'open' && r.kanaal === kanaal && isVan(r, handle));
     if (bestaand) return { rekening: bestaand, deelnemer: (bestaand.deelnemers || [])[0] || null, nieuw: false };
     if (!open) return { rekening: null, deelnemer: null, nieuw: false };
 

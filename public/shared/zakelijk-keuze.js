@@ -7,30 +7,39 @@
 
      Of er akkoord nodig is, beslist de server (kern/aankoop). */
   const maak = (tag, klas, tekst) => { const e = document.createElement(tag); if (klas) e.className = klas; if (tekst != null) e.textContent = tekst; return e; };
-  w.RTGZakelijkeKeuze = function ({ waar, api, veranderd }) {
+  /* `knoppen: false`: het scherm heeft zelf al een rij keuzes (hoe betaal je) en zet de
+     bedrijven daarin; hier staan dan alleen de vragen erbij. `klas`: de namen van de velden
+     op een scherm dat het RTG Design System nog niet draagt. */
+  w.RTGZakelijkeKeuze = function ({ waar, api, veranderd, knoppen = true, klas = { veld: 'ds-veldlabel', invoer: 'ds-invoer', tekst: 'ds-meta' } }) {
     let lijst = [], gekozen = null, vraagNr = 0, kp = null, reden = null, zin = null;
-    function veld(label, invoer) { const l = maak('label', 'ds-veldlabel', label); l.appendChild(invoer); return l; }
+    function veld(label, invoer) { const l = maak('label', klas.veld, label); l.appendChild(invoer); return l; }
     function teken() {
       waar.replaceChildren(); kp = reden = zin = null;
       if (!lijst.length) return;
+      if (knoppen) chipsErbij();
+      if (!gekozen) return;
+      vragen();
+    }
+    function chipsErbij() {
       waar.appendChild(maak('p', 'ds-label', 'Op wiens rekening?'));
       const chips = maak('div', 'ds-chips'); chips.setAttribute('role', 'group'); chips.setAttribute('aria-label', 'Op wiens rekening?');
       for (const x of [null, ...lijst]) { const b = maak('button', 'ds-chip', x ? x.naam : 'Prive'); b.type = 'button'; b.dataset.zakelijk = x ? x.org : '';
         b.setAttribute('aria-pressed', String(gekozen === x)); b.addEventListener('click', () => { gekozen = x; teken(); veranderd(); }); chips.appendChild(b); }
       waar.appendChild(chips);
-      if (!gekozen) return;
-      reden = maak('input', 'ds-invoer'); reden.maxLength = 120; reden.id = 'zakReden'; reden.placeholder = 'Bijvoorbeeld een beurs of een klantbezoek';
+    }
+    function vragen() {
+      reden = maak('input', klas.invoer); reden.maxLength = 120; reden.id = 'zakReden'; reden.placeholder = 'Bijvoorbeeld een beurs of een klantbezoek';
       waar.appendChild(veld('Waarvoor is dit?', reden));
       if (gekozen.kostenplaatsen.length) {
-        kp = maak('select', 'ds-invoer');
+        kp = maak('select', klas.invoer);
         if (!gekozen.kostenplaatsVerplicht) kp.appendChild(new Option('Geen kostenplaats', ''));
         for (const k of gekozen.kostenplaatsen) kp.appendChild(new Option(k, k));
-      } else { kp = maak('input', 'ds-invoer'); kp.maxLength = 40; }
+      } else { kp = maak('input', klas.invoer); kp.maxLength = 40; }
       kp.id = 'zakKp';
       waar.appendChild(veld(gekozen.kostenplaatsVerplicht ? 'Kostenplaats' : 'Kostenplaats (mag leeg blijven)', kp));
-      zin = maak('p', 'ds-meta', gekozen.naam + ' betaalt en ziet deze aankoop, met uw naam, het bedrag en waarvoor hij is. ' +
-        (gekozen.manager ? 'Boven het bedrag dat uw bedrijf instelde, kijkt een andere manager mee.' : gekozen.akkoordVanaf === 0 ? 'U heeft geen akkoord nodig.'
-          : gekozen.akkoordVanaf == null ? 'Een manager geeft eerst akkoord; daarna gaat de aanvraag naar de verkoper.' : 'Boven het bedrag dat uw bedrijf instelde, geeft een manager eerst akkoord.'));
+      zin = maak('p', klas.tekst, gekozen.naam + ' betaalt en ziet deze aankoop, met de naam van wie hem doet, het bedrag en waarvoor hij is. ' +
+        (gekozen.manager ? 'Boven het bedrag dat het bedrijf instelde, kijkt een andere manager mee.' : gekozen.akkoordVanaf === 0 ? 'Er is geen akkoord nodig.'
+          : gekozen.akkoordVanaf == null ? 'Een manager geeft eerst akkoord; daarna gaat de aanvraag naar de verkoper.' : 'Boven het bedrag dat het bedrijf instelde, geeft een manager eerst akkoord.'));
       waar.appendChild(zin);
     }
     return {
@@ -39,6 +48,8 @@
         const nr = ++vraagNr; lijst = []; gekozen = null; teken();
         try { const r = await api('/api/aankoop/werkgevers', { zaak }); if (nr === vraagNr) { lijst = r.werkgevers || []; teken(); } } catch (e) { /* dan alleen prive */ }
       },
+      lijst: () => lijst,
+      kies(org) { const x = lijst.find(l => l.org === org) || null; if (x !== gekozen) { gekozen = x; teken(); } },
       naam: () => (gekozen ? gekozen.naam : null),
       waarde: () => (gekozen ? { org: gekozen.org, kostenplaats: kp.value.trim(), reden: reden.value.trim() } : undefined)
     };

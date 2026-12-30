@@ -73,6 +73,12 @@ module.exports = (ctx) => {
     const richting = d.richting === 'uit' ? 'uit' : 'in';
 
     const oordeel = magHier(fid, eid, d, e);
+    /* Valt het antwoord op een bundel weg, dan biedt de poort haar opnieuw aan. Een
+       scan die er al in staat is dezelfde scan en telt niet nog eens. */
+    if (d.offline && oordeel.pas && oordeel.plek && e.scans.some(s => s.offline && s.pas === oordeel.pas.id &&
+      s.plek === oordeel.plek.id && s.richting === richting && s.datum === String(d.datum || '') &&
+      s.tijd === String(d.tijd || '') && s.poort === (d.poort ? String(d.poort).slice(0, 40) : oordeel.plek.naam)))
+      return { stand: 'bekend', zin: 'Deze scan was al verwerkt.', pas: oordeel.pas, plek: oordeel.plek };
     if (!oordeel.ok) {
       /* Naar buiten mag altijd. Een pas die om welke reden dan ook niet meer
          geldig is -- ingetrokken, dag voorbij -- moet het terrein wel kunnen
@@ -146,9 +152,10 @@ module.exports = (ctx) => {
       .map(r => ({ ...r, offline: true }))
       .sort((a, b) => String(a.datum + a.tijd).localeCompare(String(b.datum + b.tijd)));
     const dubbel = [], geweigerd = [];
-    let verwerkt = 0, i = 0;
+    let verwerkt = 0, bekend = 0, i = 0;
     const tel = (uit, r) => {
       if (uit.stand === 'groen') verwerkt++;
+      else if (uit.stand === 'bekend') bekend++;
       else if (uit.stand === 'oranje') dubbel.push({ code: r.code, poort: r.poort, tijd: r.tijd, eerder: uit.eerdere || null });
       else geweigerd.push({ code: r.code, poort: r.poort, tijd: r.tijd, reden: uit.zin });
     };
@@ -160,7 +167,7 @@ module.exports = (ctx) => {
         if (uit && typeof uit.then === 'function') return uit.then(u => { tel(u, r); return volgende(); });
         tel(uit, r);
       }
-      return { ok: true, aangeboden: rijen.length, verwerkt, dubbel, geweigerd };
+      return { ok: true, aangeboden: rijen.length, verwerkt, bekend, dubbel, geweigerd };
     };
     return volgende();
   }

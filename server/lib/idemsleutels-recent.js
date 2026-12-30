@@ -54,6 +54,8 @@ const SLEUTELS = Object.assign({},
   /* Mall, zakelijk inkopen en verblijf: de lussen van december 2026. */
   require('./idemsleutels-mallverblijf').SLEUTELS,
   require('./idemsleutels-voorafgeld').SLEUTELS,
+  /* Dertien maak-routes waar een dubbeltik er twee gaf. */
+  require('./idemsleutels-lusdubbel').SLEUTELS,
   /* De lussen van de RTFoundation: 18 worden, vrijwilliger, opvang, gift, meldingen. */
   require('./idemsleutels-foundationlus').SLEUTELS);
 

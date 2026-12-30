@@ -87,10 +87,11 @@ module.exports = (ctx) => {
   function budgetZet(id, b, wie) {
     const l = vindLab(id); if (!l) return { status: 404, error: 'Dit lab bestaat niet.' };
     b = b || {};
-    l.budget = { toegekend: getal(b.toegekend, 0, 100000000), besteed: getal(b.besteed, 0, 100000000),
+    const budget = { toegekend: getal(b.toegekend, 0, 100000000), besteed: getal(b.besteed, 0, 100000000),
       bron: schoon(b.bron, 120) };
-    if (l.budget.besteed > l.budget.toegekend)
+    if (budget.besteed > budget.toegekend)
       return { status: 400, error: 'Er staat meer besteed dan toegekend; corrigeer eerst de toekenning.' };
+    l.budget = budget;   // pas na de keuring: een geweigerd budget bleef anders staan
     audit(l.id, 'budget.zet', wie, l.id, l.budget.toegekend + '/' + l.budget.besteed);
     save();
     return { ok: true, lab: pub(l) };

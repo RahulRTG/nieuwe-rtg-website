@@ -75,6 +75,8 @@ module.exports = (kern) => {
     const uitgifte = rek.fulfillment || {};
     if (naar === 'overgedragen' && (!regels.length || !regels.every(r => ['klaar','uitgegeven'].includes(r.stand))))
       return res.status(409).json({ error:'Markeer eerst alle gerechten als klaar.' });
+    if (naar === 'overgedragen' && ['onderweg', 'geleverd'].includes(uitgifte.status))
+      return res.status(409).json({ error:'Deze bestelling is al ' + uitgifte.status + '.' });
     if (naar === 'onderweg') {
       if (rek.kanaal !== 'bezorging') return res.status(409).json({ error:'Een afhaalbestelling gaat niet onderweg.' });
       if (uitgifte.status !== 'overgedragen') return res.status(409).json({ error:'Controleer eerst verpakking en overdracht.' });

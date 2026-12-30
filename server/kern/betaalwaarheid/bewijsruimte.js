@@ -30,8 +30,8 @@ function eisRuimte(betaling) {
   if (['vol', 'dicht'].includes(stand())) throw Object.assign(new Error(ZIN), { code: CODE, nietVerstuurd: true });
 }
 
-/* Het antwoord voor de klant, of null als dit een andere fout is. */
+/* Het antwoord voor de klant, of null als dit een andere fout is. `nietGestart`: er hoeft niets op te blijven wachten. */
 const weigering = (fout, betalingId) => fout && fout.code === CODE
-  ? { status: 503, code: CODE, betalingId: betalingId || null, error: ZIN } : null;
+  ? { status: 503, code: CODE, nietGestart: true, betalingId: betalingId || null, error: ZIN } : null;
 
 module.exports = { CODE, ZIN, stand, eisRuimte, weigering };

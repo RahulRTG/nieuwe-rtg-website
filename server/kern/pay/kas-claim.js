@@ -32,9 +32,9 @@ module.exports = ({ bak, crypto, nu, stelSamen, zorgSaldo, rekPartner, betaalDel
   async function bijladen(r, centen) {
     const z = await zorgSaldo({ codenaam: r.codenaam, centen, idem: 'kas-claim:' + r.claim.id });
     if (!z.error) return z;
-    /* Staat opladen dicht (de vrijgavepoort noemt dan zijn `capability`), dan is er niets geboekt en blijft er ook niets
+    /* Staat opladen dicht (de vrijgavepoort noemt dan zijn `capability`) of is de bank niet gebeld (`nietGestart`), dan is er niets geboekt en blijft er ook niets
        hangen: anders zou dezelfde code later alsnog betalen voor een verkoop die al is teruggedraaid. */
-    if (weigering(z) || z.capability) await geefVrij(r);
+    if (weigering(z) || z.capability || z.nietGestart) await geefVrij(r);
     return { fout: z };
   }
 

@@ -10715,8 +10715,8 @@
       "staat": "gezakt",
       "module": "public/shared/huislink.js",
       "operator": "!==->===#0",
-      "gezakt": 7,
-      "geprobeerd": 1
+      "gezakt": 8,
+      "geprobeerd": 2
     },
     "huisstijl.test.js": {
       "soort": "server",
@@ -24364,19 +24364,12 @@
       "geprobeerd": 14
     },
     "spel-nieuw-sleutel.test.js": {
-      "soort": "gericht",
+      "soort": "puur",
       "staat": "gezakt",
-      "module": "public/apps/spelen.html",
-      "operator": "expliciete bronmutatie",
+      "module": "public/shared/duelzaal.js",
+      "operator": "api-actie-weg#4",
       "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/private/tmp/rtg-vier-integratiebewijs/spel-nieuw-sleutel.test.js.evidence.json",
-        "sha256": "12f9d3d61e9265c847b2004437f67a0f8a24f09f0babccfcbdb533f799a64693",
-        "commit": "f1f8da6ee0a7d059c4624436a552b8fbd2a565ff",
-        "sourceSha256": "0c77632840766bf0a71091d75b3ac8fa477e8bd07aae66e9c51b2bd56e1c3d4d",
-        "testSha256": "0ba372b37428310eea71e959b1e935c704f73afdd6609ef70b36023f51e937a0"
-      }
+      "geprobeerd": 35
     },
     "spelaandeel.test.js": {
       "soort": "puur",
@@ -28017,7 +28010,7 @@
       "staat": "gezakt",
       "module": "server/kern/commercie/commissiematrix.js",
       "operator": "voorwaarde-omkeren#0",
-      "gezakt": 11,
+      "gezakt": 12,
       "geprobeerd": 1
     },
     "verraad.test.js": {

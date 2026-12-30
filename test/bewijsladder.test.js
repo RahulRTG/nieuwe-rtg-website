@@ -1829,7 +1829,12 @@ test('een zachte laag telt alsof hij er niet is: zijn doelen, vormen, merken en 
    strengere getal 40 werd 38. Op 28 december 2026 kreeg de dekkingsjob van
    ronde.yml dezelfde omgeving als een toetsscherf (volle git-geschiedenis,
    PostgreSQL, Redis): `npm test` week daar niet langer af van wat lokaal
-   draait, en deelsLokaal, de rijen en de redenen daalden met 1, 1 en 2. */
+   draait, en deelsLokaal, de rijen en de redenen daalden met 1, 1 en 2. Op 30 december
+   2026 kwam scripts/experience-a11y-deel.js erbij, omdat de Experience-scan op
+   drie machines meet: mechanismen 85 werd 86, en deelsLokaal, de rijen en de
+   redenen stegen met 1, 1 en 2 (de ondiepe checkout en GITHUB_RUN_ID, net als
+   de andere rijen van desktop-standard.yml). Alleen in de keten bleef 30: de
+   drie delen en de proef draaien ook hier. */
 test('de telling op het referentieprofiel: welke mechanismen alleen in de keten draaien', () => {
   const m = L.meet();
   const keten = [...new Set(m.sporten.flatMap(s => s.mechanismen).filter(x => !x.lokaal).map(x => x.doel))].sort();
@@ -1885,7 +1890,7 @@ test('de telling op het referentieprofiel: welke mechanismen alleen in de keten 
   });
   const t = m.telling;
   assert.deepEqual([t.mechanismen, t.alleenKeten, t.ketenEigen, t.alleenKetenTotaal, t.vermeldingenAlleenKeten, t.vermeldingenKetenEigen, t.vermeldingenAlleenKetenTotaal, t.deelsLokaal, t.deelsLokaalRijen, t.deelsLokaalRedenen, t.herleid],
-    [85, 30, 10, 30, 31, 10, 31, 35, 52, 60, 1], 'mechanismen, alleenKeten, ketenEigen, alleenKetenTotaal, vermeldingenAlleenKeten, vermeldingenKetenEigen, vermeldingenAlleenKetenTotaal, deelsLokaal, deelsLokaalRijen, deelsLokaalRedenen, herleid');
+    [86, 30, 10, 30, 31, 10, 31, 36, 53, 62, 1], 'mechanismen, alleenKeten, ketenEigen, alleenKetenTotaal, vermeldingenAlleenKeten, vermeldingenKetenEigen, vermeldingenAlleenKetenTotaal, deelsLokaal, deelsLokaalRijen, deelsLokaalRedenen, herleid');
   assert.deepEqual([t.alleenKetenGewoneRonde, t.vermeldingenAlleenKetenGewoneRonde], [50, 51], 'het strengere getal: alleen de keten-stap van de Slotsuite');
   assert.deepEqual([t.staat, t.stap, t.staatGewoneRonde, t.stapGewoneRonde], [0, 12, 0, 12], 'een bronplan is op beide maten geen uitvoeringsbewijs');
   assert.deepEqual(m.sporten.filter(s => s.stand !== s.standGewoneRonde).map(s => [s.id, s.stand, s.standGewoneRonde]),

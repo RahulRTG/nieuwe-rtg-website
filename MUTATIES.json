@@ -1,8 +1,8 @@
 {
   "stempel": {
-    "op": "2026-12-30T09:06:41.264Z",
-    "commit": "8c9779dbd",
-    "boomVuil": true,
+    "op": "2026-12-30T09:16:46.232Z",
+    "commit": "77060ea6c",
+    "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
     "node": "v22.24.0"
@@ -42,6 +42,22 @@
       "soort": "puur",
       "staat": "geen bronmutatie mogelijk",
       "reden": "HTML-contract; data-ds-schermtype taak hernoemen laat de toets zakken"
+    },
+    "aankoop-eten.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/aankoop/factuur.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 4,
+      "geprobeerd": 1
+    },
+    "aankoop-hotel.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/aankoop/factuur.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 2,
+      "geprobeerd": 1
     },
     "aanmeldbesluit.test.js": {
       "soort": "server",
@@ -3369,6 +3385,14 @@
       "module": "server/kern/identiteit/bezitsbewijs.js",
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 16,
+      "geprobeerd": 1
+    },
+    "bezorg-mislukt.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/horeca/nietthuis.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 4,
       "geprobeerd": 1
     },
     "bezorg.test.js": {
@@ -7201,6 +7225,14 @@
       "gezakt": 1,
       "scherp": "gezakt"
     },
+    "eten-klacht.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/routes/supplier/eten-lus.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
     "eten-kortingscode-routes.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -7221,6 +7253,14 @@
       "staat": "gezakt",
       "module": "server/db/collectie-bewerken.js",
       "operator": "===->!==#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
+    "eten-lus.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/eten/stoppen.js",
+      "operator": "voorwaarde-omkeren#0",
       "gezakt": 1,
       "geprobeerd": 1
     },
@@ -13995,6 +14035,14 @@
       "operator": "liegpoort /api/",
       "gezakt": 6,
       "scherp": "gezakt"
+    },
+    "lus-giftplan.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/rtfos/gift-periodiek-kantoor.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 3,
+      "geprobeerd": 1
     },
     "lus-hulp.test.js": {
       "soort": "server",
@@ -28707,6 +28755,14 @@
       "gezakt": 5,
       "scherp": "gezakt"
     },
+    "vrachtlus.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/vracht-ontvanger.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 3,
+      "geprobeerd": 1
+    },
     "vrienden-blok.e2e.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -29564,6 +29620,16 @@
         "sourceSha256": "e713b3cae00393b18af52f922f969182985c6f7edfba6fb24912ea59932a246a",
         "testSha256": "0d4d989a0121219c611ea458628c40c40b57f572bfdea73251db42a1c54f50ed"
       }
+    },
+    "werk-melding.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "gezakt": 1,
+      "traag": true,
+      "reden": "kwam er niet uit binnen het gewone budget van 90s maar wel binnen 360s: deze toets is TRAAG, hij lekt niets",
+      "module": "server/bedrijf/taak.js",
+      "operator": "voorwaarde-omkeren#0",
+      "geprobeerd": 1
     },
     "werk-overdracht-account.test.js": {
       "soort": "puur",

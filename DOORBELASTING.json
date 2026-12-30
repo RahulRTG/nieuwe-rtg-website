@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-30T16:43:49.821Z",
-    "commit": "6feccbd40",
+    "op": "2026-12-30T16:55:58.038Z",
+    "commit": "79e9c84f2",
     "boomVuil": false,
-    "boomAnders": 18,
+    "boomAnders": 14,
     "instrument": "scripts/doorbelasting.js",
     "node": "v24.24.0"
   },

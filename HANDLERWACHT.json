@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-30T13:32:27.703Z",
-  "commit": "b897f9ad8",
+  "op": "2026-12-30T13:37:12.356Z",
+  "commit": "e0661ef30",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/handlerwacht.js",

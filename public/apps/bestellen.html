@@ -902,7 +902,7 @@
   }
 
   /* Op rekening van een bedrijf: geen fooi, en het geldschild gaat over eigen geld. */
-  var ZAK = window.RTGZakelijkeKeuze({ waar: $('#checkoutZakelijk'), api: api, veranderd: function () {}, knoppen: false, klas: { veld: 'vol', invoer: '', tekst: 'ds vol' } });
+  var ZAK = window.RTGZakelijkeKeuze({ waar: $('#checkoutZakelijk'), api: api, veranderd: function () {}, knoppen: false, klas: { veld: 'vol', invoer: '', tekst: 'ds vol', knop: 'prim' } });
   function zetBetaalknop() {
     if (!CHECKOUT) return;
     var k = gekozenBetaalwijze();

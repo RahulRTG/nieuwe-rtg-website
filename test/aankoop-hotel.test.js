@@ -19,6 +19,7 @@ test.before(async () => {
   o = await opzet({ naam: 'aankoop-hotel' }); post = o.post;
   baas = await o.manager('MKKX'); hotel = await o.manager('HOSHI');
   werker = await o.inDienst(await o.lid('Nora Vermeer'), 'MKKX', 'Ibiza Executive Cars', baas);
+  await o.opRekening(werker, 'MKKX', 'HOSHI', hotel);
   collega = await o.inDienst(await o.lid('Sam de Wit'), 'MKKX', 'Ibiza Executive Cars', baas, 'manager');
 });
 test.after(() => o.dicht());

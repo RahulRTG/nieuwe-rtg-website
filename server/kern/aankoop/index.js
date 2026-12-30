@@ -30,7 +30,7 @@ module.exports = (deps) => {
   const eur = c => '€ ' + (c / 100).toFixed(2).replace('.', ',');
   const bronnen = new Map();
   const bron = b => { bronnen.set(b.soort, b); };
-  const toets = regels({ accounts, beleid, findSupplier, schoon, nu, fout, besteed });
+  const toets = regels({ accounts, beleid, findSupplier, schoon, nu, fout, besteed, opRekening: () => opRekening });
 
   /* Alle zakelijke aankopen: [bron, rij]. Zonder kenmerk komt een rij hier niet uit. */
   function* alles() { for (const b of bronnen.values()) for (const rij of b.lijst()) if (rij && rij.zakelijk) yield [b, rij]; }
@@ -51,6 +51,7 @@ module.exports = (deps) => {
   const wie = z => { const s = z.staffId != null && accounts.getStaffByIdAny(Number(z.staffId)); return (s && s.supplier_code === z.org && s.name) || 'oud-medewerker'; };
   // voor een domein dat zelf geen lidsleutel bewaart (eten)
   const lidVan = z => { const s = z.staffId != null && accounts.getStaffByIdAny(Number(z.staffId)); return s && s.supplier_code === z.org && s.member_id != null ? 'user-' + s.member_id : null; };
+  const opRekening = require('./oprekening')({ deps, beleid, fout, nu, alles, lidVan });
   /* Het domein roept dit aan als de rij er staat. */
   function gemaakt(soort, id) {
     const g = vind(soort, id); if (!g) return;
@@ -70,6 +71,8 @@ module.exports = (deps) => {
     const toelichting = schoon(body.toelichting, 200) || null;
     if (ja) {
       if (!b.key(rij) || !beleid.werktBij(b.key(rij), org)) return fout(409, 'Deze medewerker werkt hier niet meer. Wijs de aankoop af.');
+      const nee = opRekening.weigering(b.verkoper(rij), org);
+      if (nee) return fout(409, findSupplier(b.verkoper(rij)).name + ' verkoopt niet meer op rekening aan uw bedrijf. Wijs de aankoop af.');
       const r = await b.vrijgeven(rij);
       if (r && r.error) return fout(r.status || 409, r.error);
     }
@@ -110,7 +113,7 @@ module.exports = (deps) => {
 
   /* ---- het einde als niemand reageert ---- */
   function loopAf() {
-    let n = 0;
+    let n = opRekening.sluitVragen();
     const oud = (at, dagen) => klok.nu() - Date.parse(at) > dagen * DAG;
     for (const [b, rij] of [...alles()]) {
       const z = rij.zakelijk, bez = z.bezwaar;
@@ -133,5 +136,5 @@ module.exports = (deps) => {
   return Object.freeze({ bron, voorstel: toets.voorstel, werkgevers: toets.werkgevers, grens: toets.grens, gemaakt, gestopt: aankoopGestopt, besluit, trekIn, loopAf, lidVan,
     // hetzelfde beleid als bij ritten en inkoop, voor een zaak zonder reisscherm
     beleid: org => beleid.beleidLees(org).beleid, beleidZet: (org, velden, door) => beleid.beleidZet(org, velden, door),
-    vergeet: require('./vergeet'), ...beeld, ...geld });
+    vergeet: require('./vergeet'), rekeningVraag: opRekening.vraagAan, rekeningBesluit: opRekening.beslisRekening, rekeningBedrijven: opRekening.bedrijven, ...beeld, ...geld });
 };

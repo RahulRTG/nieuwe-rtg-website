@@ -2,7 +2,7 @@
    De regels staan uitgelegd in ./index.js; de getallen komen uit het bestaande beleid. */
 'use strict';
 
-module.exports = ({ accounts, beleid, findSupplier, schoon, nu, fout, besteed }) => {
+module.exports = ({ accounts, beleid, findSupplier, schoon, nu, fout, besteed, opRekening }) => {
   const eur = c => '€ ' + (c / 100).toFixed(2).replace('.', ',');
   const stil = s => !s || ['geschorst', 'beeindigd'].includes(s.partnerStatus);
   /* Is het beleid onleesbaar, dan gelden de voorzichtige regels: alles langs een manager. */
@@ -15,7 +15,8 @@ module.exports = ({ accounts, beleid, findSupplier, schoon, nu, fout, besteed })
       const b = beleidVan(p.supplier_code);
       return { org: p.supplier_code, naam: findSupplier(p.supplier_code).name, manager: p.role === 'manager',
         kostenplaatsen: b.kostenplaatsen || [], kostenplaatsVerplicht: !!b.kostenplaatsVerplicht,
-        akkoordVanaf: b.inkoopVanaf == null ? null : b.inkoopVanaf };
+        akkoordVanaf: b.inkoopVanaf == null ? null : b.inkoopVanaf,
+        ...(leverancier ? { opRekening: opRekening().rekeningstand(leverancier, p.supplier_code), kanVragen: opRekening().kanVragen(leverancier, p.supplier_code) } : {}) };
     });
   }
 
@@ -37,6 +38,8 @@ module.exports = ({ accounts, beleid, findSupplier, schoon, nu, fout, besteed })
     if (!p || !s) return fout(403, 'U werkt niet bij dit bedrijf. U kunt dit prive boeken.');
     if (stil(s)) return fout(409, s.name + ' kan op dit moment niets op rekening kopen.');
     if (code === leverancier) return fout(409, 'Een bedrijf kan niet bij zichzelf kopen.');
+    const nee = leverancier && opRekening().weigering(leverancier, code);   // de verkoper kiest (./oprekening.js)
+    if (nee) return nee;
     if (!(Number.isSafeInteger(centen) && centen > 0)) return fout(409, 'Hiervan is geen prijs bekend; dan kan het niet op rekening van het bedrijf.');
     const b = beleidVan(code), kp = schoon(kostenplaats, 40), waarom = schoon(reden, 120);
     if (waarom.length < 3) return fout(400, 'Schrijf kort waarvoor deze aankoop is. Uw bedrijf leest dit.');

@@ -59,7 +59,7 @@ module.exports = (kern) => {
     if (!WIJZEN.includes(wijze)) return res.status(400).json({ error: 'Onbekende betaalwijze. Kies uit: ' + WIJZEN.join(', ') + '.' });
     /* Wat de gast vooraf voor deze tafel betaalde gaat er eerst af, als eigen betaalregel
        (kern/ervaring/tafel-verrekenen.js). Dekt het alles, dan is de rekening klaar. */
-    const vooraf = r.tafel && kern.reserveringUitzondering.geld.pakTegoed(req.supplier.code, r.tafel, Math.max(0, openstaand(r)));
+    const vooraf = r.tafel && kern.reserveringUitzondering?.geld.pakTegoed(req.supplier.code, r.tafel, Math.max(0, openstaand(r)));
     if (vooraf && vooraf.centen) {
       r.betalingen.push({ id: id(3), wijze: 'vooraf', centen: vooraf.centen, at: nu(), door: req.actor.name, valuta: 'EUR', koers: null, bonId: null, bonRef: null, kamer: null });
       await vooraf.boek();

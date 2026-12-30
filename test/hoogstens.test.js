@@ -176,6 +176,16 @@ test('een tafel: twee klanten die niet dezelfde tijd willen, merken niets van el
   assert.equal(herkans.stand().gegeven - voor, 0, 'en niemand hoefde opnieuw');
 });
 
+// een tafel is twee uur bezet (server/kern/reservering/capaciteit.js): ook wie een half uur later komt, wil dezelfde stoelen
+for (const [tijd, uit] of [['20:30', [200, 409]], ['22:30', [200, 409]], ['23:00', [200, 200]]]) test('een tafel: tegelijk om 21:00 en om ' + tijd, async t => {
+  const g = GEVALLEN['een tafel'], w = await wereld(t, g.basis(1), g.doe);
+  assert.deepEqual(standen(await w.samen(g.vraag('A'), { ...g.vraag('B'), tijd })), uit);
+});
+test('een tafel: raken twee gezelschappen elkaar niet, dan staan zij een derde niet samen in de weg', async t => {
+  const g = GEVALLEN['een tafel'], w = await wereld(t, g.basis(2), g.doe);
+  assert.deepEqual(standen(await w.samen({ ...g.vraag('A'), tijd: '18:00' }, { ...g.vraag('B'), tijd: '20:30' }, { ...g.vraag('C'), tijd: '19:15' })), [200, 200, 200]);
+});
+
 for (const eerst of ['de zaak', 'de klant']) test('een tafel: de zaak biedt een andere tijd aan terwijl een ander die tijd net boekt, en ' + eerst + ' is het eerst', async t => {
   const g = GEVALLEN['een tafel'], basis = g.basis(1);
   basis.reserveringen = [{ id: 'r1', supplierCode: 'KLEIN', customerKey: 'A', datum: dag(3), tijd: '20:00', personen: 2, status: 'aangevraagd' }];

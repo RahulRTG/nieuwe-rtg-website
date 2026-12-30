@@ -109,6 +109,28 @@ test('komt de gast, dan gaat het van de rekening af: aan de kassa, op het tafelt
   assert.equal((await mijn(t, b)).aanbetaling.verrekendCenten, deel);
 });
 
+test('aan de kassa met een betaalcode: de gast betaalt alleen de rest, en een herhaling betaalt niets', async () => {
+  const t = await lid(), voor = await saldo(t);
+  const tafel = (await ok('/api/supplier/tafelplan', {}, o.MGR)).tafels.find(x => x.status === 'vrij').name;
+  const id = await betaald(t, dag(0), VANDAAG[1]); await beslis(id, 'bevestig');
+  await ok('/api/supplier/reservering/tafel', { id, tafel }, o.MGR); await ok('/api/supplier/reservering/komst', { id, actie: 'aangekomen' }, o.MGR);
+  await ok('/api/supplier/pos/sale', { total: 50, desc: 'Diner', method: 'tafel', room: tafel }, o.MGR);
+  const uit = lijf => o.post('/api/supplier/pos/checkout', { room: tafel, method: 'rtgpay', idem: 'uit-' + id, ...lijf }, o.MGR);
+  // een code die niet bestaat: geweigerd, en het deel vooraf blijft van de gast
+  assert.notEqual((await uit({ payCode: 'XXXXXX', idem: 'mis-' + id })).status, 200);
+  assert.equal((await mijn(t, id)).aanbetaling.stand, 'betaald');
+  const { code } = await ok('/api/pay/kascode', { maxCenten: 50000 }, t);
+  const een = await uit({ payCode: code });
+  assert.equal(een.status, 200, JSON.stringify(een.body));
+  assert.deepEqual([een.body.voorafCenten, een.body.restCenten, een.body.sale.total], [2000, 3000, 30]);
+  const nog = await uit({ payCode: code });
+  assert.equal(nog.status, 200); assert.equal(nog.body.sale.id, een.body.sale.id);
+  assert.equal(await saldo(t), voor - 5000);
+  assert.equal((await mijn(t, id)).aanbetaling.stand, 'verrekend');
+  const pos = JSON.stringify((await ok('/api/supplier/state', {}, o.MGR)).state.pos);
+  assert.equal(pos.split('"Aanbetaling tafel ' + tafel + '"').length - 1 >= 1, true, 'het deel vooraf heeft zijn eigen bon');
+});
+
 test('het tafelticket trekt het vooraf betaalde deel af', async () => {
   const t = await lid(), tafel = (await ok('/api/supplier/tafelplan', {}, o.MGR)).tafels.find(x => x.status === 'vrij').name;
   const id = await betaald(t, dag(0), VANDAAG[1]); await beslis(id, 'bevestig');

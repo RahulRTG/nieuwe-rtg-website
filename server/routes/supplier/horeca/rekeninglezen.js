@@ -36,7 +36,7 @@ module.exports = (kern) => {
     const r = rekVan(req, res); if (!r) return;
     const beeld = publiek(r);
     // vooraf betaald voor deze tafel: gaat er bij het betalen vanzelf af (./betalen.js)
-    if (r.status === 'open' && r.tafel) beeld.voorafCenten = Math.min(kern.reserveringUitzondering.geld.tegoed(req.supplier.code, r.tafel), Math.max(0, beeld.openstaand));
+    if (r.status === 'open' && r.tafel) beeld.voorafCenten = Math.min(kern.reserveringUitzondering?.geld.tegoed(req.supplier.code, r.tafel) || 0, Math.max(0, beeld.openstaand));
     res.json({ ok: true, rekening: beeld });
   });
 

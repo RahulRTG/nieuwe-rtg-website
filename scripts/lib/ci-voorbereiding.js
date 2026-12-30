@@ -101,7 +101,7 @@ function controleer(tekst, bestand) {
       s => s.run === 'test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"',
       s => s.run === laden,
       s => s.run === 'npm ci',
-      s => s.run === 'npm run pr:ready:voorbereiding -- --bron --doel="$VOORBEREIDING_DOEL"',
+      s => s.run === 'node scripts/pr-ready.js --voorbereiding --bron --doel="$VOORBEREIDING_DOEL"',
       s => s.run === 'node "$RUNNER_TEMP/rtg-bronpoort/scripts/voorbereidingsbewijs.js" --controle "$GITHUB_WORKSPACE" "$VOORBEREIDING_DOEL"' && s.id === 'bewijs',
       s => s.run === 'npm audit --audit-level=high',
       s => s.uses?.startsWith('actions/dependency-review-action@'),
@@ -120,7 +120,7 @@ function controleer(tekst, bestand) {
     if (!job || job.if || vrijwillig(job) || job.services) fout('bronvoorbereiding is niet onvoorwaardelijk');
     for (const opdracht of ["[[ \"$CANDIDATE_SHA\" =~ ^[0-9a-f]{40}$ ]]",
       'test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"', 'npm ci',
-      'npm run pr:ready:voorbereiding -- --bron --doel="$VOORBEREIDING_DOEL"', 'npm audit --audit-level=high'])
+      'node scripts/pr-ready.js --voorbereiding --bron --doel="$VOORBEREIDING_DOEL"', 'npm audit --audit-level=high'])
       if (!verplichteStap(job, s => s.run?.trim() === opdracht)) fout('verplichte bronstap ontbreekt of is omzeilbaar: ' + opdracht);
     if (job?.env?.CANDIDATE_SHA !== '${{ inputs.candidate }}' ||
       !verplichteStap(job, s => s.uses?.startsWith('actions/checkout@') &&

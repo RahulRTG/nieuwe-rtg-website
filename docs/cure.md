@@ -1735,3 +1735,25 @@ geïntegreerd; conflicterende afgeleide tellingen zijn via hun bestaande
 producenten vernieuwd. De nieuwe hoofdlijn bevat payrollonderhoud, waaronder
 een expliciet ongecontroleerde jaargang. Dat is geen door CURE gekwalificeerde
 loonbron. Historische CI-uitkomsten blijven bij hun oorspronkelijke kandidaat.
+
+## Bewijshergebruik en gewijzigd zoekpad — 30 december 2026
+
+De voorbereiding bond `NODE_`, `RTG_` en `CI` aan haar omgevingshash, maar
+niet `PATH`. Een synthetische subprocessproef toont dat een gewijzigde
+opdrachtkeuze daardoor oud groen bewijs kon hergebruiken. Ook bleef een
+herstelde opdracht ten onrechte dezelfde mislukte kandidaat. Het bestaande
+omgevingshashveld bindt nu tevens het volledige zoekpad; padwaarden worden
+niet gepubliceerd. Een wijziging tijdens de ronde maakt die ronde ongeldig.
+
+De gedeelde GitHub-bronpoort roept dezelfde `pr-ready.js` rechtstreeks met
+Node aan, zodat meten en controleren dezelfde context houden; `npm run`
+voegde voorheen eigen zoekpaden toe. De bestaande workflowcontrole bewaakt
+deze ingang en alle verplichte stappen. Er is geen nieuwe poort of runtime.
+Oude rapporten met de eerdere omgevingsbinding zijn niet herbruikbaar.
+
+Dekking: een echt subprocess, groen-naar-rood en rood-naar-groen, wijziging
+tijdens een ronde en controle vanuit een apart proces. Drie tegenproeven
+falen op de oude bron. Dit bindt de zoekpadwaarde, niet alle binaire bestanden
+op dat pad, overige omgevingsvariabelen of externe diensten. Onafhankelijke
+kwalificatie en algemene runtime-attestatie blijven open; geen productcode
+is binnen deze reparatie verwijderd.

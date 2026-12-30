@@ -161,6 +161,37 @@ test('een andere controleset en runtime-omgeving mogen geen oud groen gebruiken'
   assert.throws(() => motor.controleer(rapport, motor.kandidaat(f.root), [...f.stappen, { fase: 'bron', id: 'extra', script: 'extra.js', args: [] }], f.map), /andere kandidaat/);
 });
 
+for (const eerste of [0, 1]) test('PATH-wijziging hermeet de echte onderliggende opdracht: eerste exit ' + eerste, async t => {
+  const f = omgeving(t, { een: 'require("node:child_process").execFileSync("cure-proef", {stdio:"inherit"});' });
+  const oud = process.env.PATH;
+  t.after(() => { if (oud === undefined) delete process.env.PATH; else process.env.PATH = oud; });
+  fs.mkdirSync(path.join(f.root, '.release'), { recursive: true });
+  const paden = [0, 1].map(code => {
+    const map = path.join(f.root, '.release', 'bin-' + code); fs.mkdirSync(map);
+    fs.writeFileSync(path.join(map, 'cure-proef'), '#!/bin/sh\nexit ' + code + '\n', { mode: 0o700 });
+    return map + path.delimiter + oud;
+  });
+  process.env.PATH = paden[eerste];
+  const a = await draai(f, { stappen: f.stappen });
+  assert.equal(a.stand, eerste === 0 ? 'VOORBEREID' : 'GEZAKT');
+  process.env.PATH = paden[1 - eerste];
+  const b = await draai(f, { stappen: f.stappen });
+  assert.equal(b.hergebruikt, false, 'Gewijzigd PATH moet opnieuw meten');
+  assert.equal(b.stand, eerste === 0 ? 'GEZAKT' : 'VOORBEREID');
+  assert.notEqual(a.kandidaat.omgeving, b.kandidaat.omgeving);
+  assert.equal(JSON.stringify(b.kandidaat).includes(paden[1 - eerste]), false, 'Padwaarden blijven buiten het rapport');
+});
+
+test('PATH-wijziging tijdens voorbereiding trekt de uitslag in en stopt de volgende controle', async t => {
+  const f = omgeving(t, { een: '', twee: 'throw new Error("mag niet starten")' });
+  const oud = process.env.PATH;
+  t.after(() => { if (oud === undefined) delete process.env.PATH; else process.env.PATH = oud; });
+  const uit = await draai(f, { stappen: f.stappen, meld: () => { process.env.PATH = f.root + path.delimiter + oud; } });
+  assert.equal(uit.stand, 'ONGELDIG');
+  assert.equal(uit.stappen.length, 1);
+  assert.match(uit.fout, /veranderde/);
+});
+
 test('tijdoverschrijding en een niet-startbare controle blokkeren, zonder de volgende fout te verbergen', async t => {
   const f = omgeving(t, { hang: 'setInterval(() => {}, 1000);', tweede: 'process.exitCode = 3;' });
   const uit = await draai(f, { stappen: f.stappen, timeoutMs: 200 });

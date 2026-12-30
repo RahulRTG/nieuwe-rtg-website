@@ -66,9 +66,11 @@ function sluit(s, { datum, activiteitId, tijd, reden }, boekingenOpDag) {
 function open(s, { datum, activiteitId, tijd }) {
   if (!isDatum(datum)) return { status: 400, error: 'Geef een dag op (jjjj-mm-dd).' };
   const actId = String(activiteitId || '') || null;
+  // zoals bij sluiten: een tijd zonder activiteit is geen tijdslot maar de hele dag
+  const slot = actId && tijd ? String(tijd) : '';
   const rij = lijst(s);
   const voor = rij.length;
-  s.activiteitenDicht = rij.filter(r => !(r.datum === datum && (r.activiteitId || null) === actId && (r.tijd || '') === String(tijd || '')));
+  s.activiteitenDicht = rij.filter(r => !(r.datum === datum && (r.activiteitId || null) === actId && (r.tijd || '') === slot));
   if (s.activiteitenDicht.length === voor) return { status: 404, error: 'Deze dag stond niet dicht.' };
   return { ok: true, dicht: s.activiteitenDicht };
 }

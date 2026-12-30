@@ -15,11 +15,16 @@ const dag = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10
 const zaak = (pad, body, token) => o.post('/api/supplier/reservering/' + pad, body, token || o.MGR);
 const mijn = async (lid, id) => (await o.post('/api/reserveringen/mijn', {}, lid)).body.reserveringen.find(r => r.id === id);
 const hoort = async (lid, re) => (await o.gastPost(lid)).filter(n => re.test(n.body)).length;
+const annuleer = (body, token) => o.post('/api/supplier/reservering/annuleer', body, token || o.MGR);
 async function vraag(lid, datum, tijd, personen) {
   const r = await o.post('/api/reserveer', { supplierCode: 'KIKUNOI', datum, tijd, personen: personen || 2 }, lid);
   assert.equal(r.status, 200, JSON.stringify(r.body).slice(0, 200));
   return r.body.reservering.id;
 }
+const andereZaak = async () => {
+  const wie = (await o.post('/api/supplier/roster', { code: 'HOSHI' })).body.staff.find(x => x.role === 'manager');
+  return (await o.post('/api/supplier/login', { code: 'HOSHI', staffId: wie.id, pin: '1234' })).body.token;
+};
 const lid = async () => { const t = await o.lid(); await require('./helper').keurLidGoed(o.base, t, (await o.post('/api/state', {}, t)).body.state.user.codename); return t; };
 
 test('capaciteit: twee uur bezet, het drukste punt telt, en wie weg is niet', () => {
@@ -43,11 +48,12 @@ test('de termijn: 48 uur, nooit later dan een uur vooraf, en minstens een half u
 
 test('de zaak annuleert een bevestigde tafel met een reden; de gast hoort het een keer', async () => {
   const l = await lid(), d = dag(6), id = await vraag(l, d, '19:00');
-  assert.equal((await zaak('annuleer', { id, reden: 'x' })).status, 409, 'een aanvraag weiger je, die annuleer je niet');
+  assert.equal((await annuleer({ id, reden: 'x' })).status, 409, 'een aanvraag weiger je, die annuleer je niet');
   await zaak('beslis', { id, action: 'bevestig' });
-  assert.equal((await zaak('annuleer', { id })).status, 400, 'niet zonder reden');
-  assert.equal((await zaak('annuleer', { id, reden: 'De keuken ligt stil' }, o.MENS)).status, 200);
-  await zaak('annuleer', { id, reden: 'De keuken ligt stil' }, o.MENS); await zaak('annuleer', { id, reden: 'Iets anders' });
+  assert.equal((await annuleer({ id })).status, 400, 'niet zonder reden');
+  assert.equal((await annuleer({ id, reden: 'De keuken ligt stil' }, await andereZaak())).status, 404, 'een andere zaak zegt hem niet af');
+  assert.equal((await annuleer({ id, reden: 'De keuken ligt stil' }, o.MENS)).status, 200);
+  await annuleer({ id, reden: 'De keuken ligt stil' }, o.MENS); await annuleer({ id, reden: 'Iets anders' });
   const r = await mijn(l, id);
   assert.deepEqual([r.status, r.geannuleerdDoor, r.annuleerReden, r.annuleerBoeteCenten], ['geannuleerd', 'zaak', 'De keuken ligt stil', undefined]);
   assert.equal(await hoort(l, /gaat niet door: De keuken ligt stil/), 1);

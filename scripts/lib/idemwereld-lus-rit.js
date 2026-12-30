@@ -58,6 +58,9 @@ module.exports = (versSleutel) => {
       const open = ((await c.doe(TAXI, '/api/supplier/mob/rekening')).open || []).find(x => x.organisatie === 'KIKUNOI');
       return { organisatie: 'KIKUNOI', maand: moet(open && open.maand, 'een open maand van KIKUNOI') };
     }),
+    /* De kosten op nul: met een bedrag vraagt elke volgende rit eerst om een akkoord, en
+       dan zou deze meting de ritten na haar veranderen. */
+    '/api/supplier/mob/ritkosten': maak(async () => ({ als: TAXI, zet: true, annuleren: '0', noshow: '0', termijnMin: 60 })),
     '/api/staff/mob/status': maak(async c => { const o = await rit(c, 'proefklant'); await wijsToe(c, o.ref); return { ref: o.ref, status: 'onderweg' }; }),
     '/api/staff/mob/positie': maak(async c => { const o = await rit(c, 'proefklant'); await rijd(c, o.ref, 'onderweg'); return { ref: o.ref, lat: 38.907, lng: 1.431 }; }),
     '/api/supplier/mob/voertuig': maak(async () => ({ strikt: true, categorie: 'taxi', naam: 'Proefwagen ' + versSleutel('w').slice(-5), papieren: PAPIEREN }))

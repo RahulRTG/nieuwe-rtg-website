@@ -1293,6 +1293,7 @@ const VOORZIENINGEN = {
   ...require('./idemwereld-lus-zaak')(versSleutel),
   ...require('./idemwereld-lus-rtf')(versSleutel),
   ...require('./idemwereld-lus-thuis')(versSleutel),
+  ...require('./idemwereld-lus-kantoor')(versSleutel),
   ...require('./idemschoolles').schoolles,
   /* EEN VERS SJABLOON, want verwijderen vraagt er sinds 18 oktober 2026 een dat
      bestaat: een onbekend id gaf tot dan `ok: true`, en dat las de herstelproef

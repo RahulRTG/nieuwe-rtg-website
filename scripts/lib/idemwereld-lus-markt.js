@@ -13,19 +13,33 @@ module.exports = (versSleutel) => {
     const p = ((await doe('proefklant', '/api/mall/land', { code: 'CANFERRER' })).producten || []).find(x => x.naam === naam);
     return moet(p && p.id, 'het product op het land');
   });
+  /* Een Mall-bestelling is vooraf betaald, en het lid bevestigt het bedrag dat de server
+     noemt: eerst vragen (409 met het totaal), dan precies dat bedrag. */
+  async function vraagOm(c, pad, lijf) {
+    await eens(c.w, 'mallsaldo', () => c.doe('proefklant', '/api/pay/oplaad', { centen: 90000 }));
+    const prijs = await c.post(pad, lijf, c.tokenVoor('proefklant'));
+    return { ...lijf, totaal: moet(prijs && prijs.data && prijs.data.totaal, 'het totaal van ' + pad) };
+  }
+  const landvraag = async c => vraagOm(c, '/api/mall/land-bestel', { code: 'CANFERRER', productId: await product(c), aantal: 1, sleutel: versSleutel('mall') });
   async function bestelling(c, acties) {
-    const d = await c.doe('proefklant', '/api/mall/land-bestel', { code: 'CANFERRER', productId: await product(c), aantal: 1, sleutel: versSleutel('mall') });
+    const d = await c.doe('proefklant', '/api/mall/land-bestel', await landvraag(c));
     const id = moet(d.bestelling && d.bestelling.id, 'de Mall-bestelling');
     for (const actie of acties || []) await c.doe(BOER, '/api/supplier/boerderij/bestelling', { id, actie });
     return id;
   }
   /* Het eigen merk: daar is RTG zelf de verkoper en zet het kantoor de stappen. */
-  async function eigenMerk(c, acties) {
+  async function merkvraag(c) {
     const slug = await eens(c.w, 'eigenmerk', async () => {
       const p = (await c.doe('proefklant', '/api/mall/eigen')).producten || [];
       return moet(p[0] && p[0].slug, 'een product van het eigen merk');
     });
-    const d = await c.doe('proefklant', '/api/mall/bestel', { slug, aantal: 1, sleutel: versSleutel('merk') });
+    // van een eigen product loopt er een bestelling tegelijk: eerst de vorige afmaken
+    for (const b of (await c.doe('proefklant', '/api/mall/bestellingen')).bestellingen || [])
+      for (const actie of ['aanvaard', 'klaar', 'afrond']) if ((b.koopbaarIds || []).some(k => String(k).endsWith(slug))) await c.post('/api/office/mall/bestelling', { id: b.id, actie, idem: versSleutel('rond') }, c.tokenVoor('office'));
+    return vraagOm(c, '/api/mall/bestel', { slug, aantal: 1, sleutel: versSleutel('merk') });
+  }
+  async function eigenMerk(c, acties) {
+    const d = await c.doe('proefklant', '/api/mall/bestel', await merkvraag(c));
     const id = moet(d.bestelling && d.bestelling.id, 'de bestelling bij het eigen merk');
     for (const actie of acties || []) await c.doe('office', '/api/office/mall/bestelling', { id, actie });
     return id;
@@ -67,6 +81,8 @@ module.exports = (versSleutel) => {
   }
 
   return {
+    '/api/mall/land-bestel': maak(async c => ({ strikt: true, als: 'proefklant', ...(await landvraag(c)) })),
+    '/api/mall/bestel': maak(async c => ({ strikt: true, als: 'proefklant', ...(await merkvraag(c)) })),
     '/api/mall/bestelling/annuleer': maak(async c => ({ als: 'proefklant', id: await bestelling(c) })),
     '/api/supplier/boerderij/bestelling': maak(async c => ({ als: BOER, id: await bestelling(c), actie: 'aanvaard' })),
     '/api/office/mall/bestelling': maak(async c => ({ als: 'office', id: await eigenMerk(c), actie: 'aanvaard' })),

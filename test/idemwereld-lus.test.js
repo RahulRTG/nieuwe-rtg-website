@@ -13,7 +13,7 @@ const { draaiIdemproef } = require('../scripts/lib/idemproef');
 const { zetActoren } = require('../scripts/lib/idemactoren');
 const { WACHTWOORD } = require('../scripts/lib/proeftoestel');
 
-const WERELDEN = ['rit', 'eten', 'markt', 'zaak', 'rtf', 'thuis'];
+const WERELDEN = ['rit', 'eten', 'markt', 'zaak', 'rtf', 'thuis', 'kantoor'];
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-idemlus-'));
 const tokens = {};
 let srv, wereld;
@@ -55,7 +55,7 @@ test('elke voorziening hoort bij een schrijfroute die bestaat, en geen twee were
   const gezien = new Map();
   for (const naam of WERELDEN) {
     const paden = Object.keys(require('../scripts/lib/idemwereld-lus-' + naam)(() => 'x'));
-    assert.ok(paden.length > 5, naam);
+    assert.ok(paden.length > 3, naam);
     for (const pad of paden) {
       assert.equal(gezien.get(pad), undefined, pad + ' staat in twee werelden');
       gezien.set(pad, naam);

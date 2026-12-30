@@ -57,6 +57,14 @@ niet vergelijkbaar; geen actuele performancekwalificatie. Canonieke generators
 vernieuwen testtellingen, bronhash en een kandidaatverwijzing in de bestaande
 coverageprojectie; geen nieuwe operationele capability of bewijsstatus.
 
+Volledige voorbereiding op 2ecea47c648573cc7914a87150c10304d47a2d47 kon
+niet starten: het gedeelde slot hoort bij de actieve checkout
+2026-12-29/github-nieuwe-rtg-website/repo, PID 88517, gestart
+2026-12-30T05:40:19.871Z. Eigenaar en proces gecontroleerd; niet omzeild.
+Log voortgang-ready.log. Impact 1097 unit- en 19 browserbestanden; volledige
+CI blijft vereist. De nieuwe voortgangsreparatie is nog niet volledig lokaal
+VOORBEREID. De volgende commit registreert uitsluitend deze blokkade.
+
 ### Modelenvelop vóór plannerfallback en uitvoering — vervolg op 51caee10e
 
 Basis: 51caee10e1b6c4d18ad8325ee5a6a6276c95a666. De gedeelde

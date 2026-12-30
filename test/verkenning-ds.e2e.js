@@ -42,12 +42,15 @@ test('Onderzoekslab DS: voorbereiding, project, herladen en afdrukbaar dossier',
  const template=await browser.newPage();await template.goto(base+'/ds/sjablonen/lab-dossier.html');
  const audit=require('../scripts/lib/desktop-ds'), row={route:'/ds/sjablonen/lab-dossier.html',http:200};
  await audit(template,row,[]);assert.deepEqual(row.failures,[]);
+ assert.equal(await template.evaluate(()=>!!window.RTGi18n),false,'de ruwe mal voert geen taalcode uit');
+ assert.equal(await template.locator('#dossiertaal').evaluate(e=>e instanceof HTMLTemplateElement && [...e.content.querySelectorAll('script[src]')].filter(s=>new URL(s.getAttribute('src'),location.href).pathname==='/shared/i18n.js').length===1),true);
+
  await template.evaluate(()=>{for(const n of document.body.childNodes)if(n.nodeType===Node.COMMENT_NODE)n.data='ontbreekt';});
  await audit(template,row,[]);assert.ok(row.failures.includes('invalid-dossier-export-template'));await template.close();
  assert.equal((await p.request.get(base+'/ds/sjablonen/lab-dossier.html')).status(),200);const popup=p.waitForEvent('popup');await p.locator('[data-p]').filter({hasText:'Water in de tuin'}).locator('[data-dossier]').click();const dossier=await popup;letOpFouten(dossier,errors);
  await dossier.waitForURL('blob:**');await dossier.waitForLoadState();assert.match(await dossier.locator('h1').innerText(),/Water in de tuin/);assert.equal(await dossier.locator('style').count(),0);
  await dossier.waitForFunction(()=>window.RTGi18n && window.RTGAutoVertaling && RTGi18n.lang==='nl');
- assert.equal(await dossier.locator('script[src="/shared/i18n.js"]').count(),1);
+ assert.equal(await dossier.locator('script[src]').evaluateAll(xs=>xs.filter(s=>new URL(s.src).pathname==='/shared/i18n.js').length),1);
  for(const tekst of ['Water in de tuin','Regenwater meten']) {
   const waarden=await dossier.locator('[data-user-content]').allTextContents();assert.ok(waarden.includes(tekst),'projectinhoud blijft buiten UI-vertaling: '+tekst);
  }

@@ -105,10 +105,9 @@ test('IEDERE blijvende pagina bereikt de universele i18n-laag', () => {
     const route = '/' + path.relative(path.join(ROOT, 'public'), p).split(path.sep).join('/');
     if (require('../scripts/lib/desktop-ds-varianten').soort(route) === 'exportsjabloon') {
       assert.match(html, /<body[^>]*>\s*<!-- DOSSIER -->\s*<\/body>/);
-      assert.equal((html.match(/<!-- TAAL -->/g) || []).length, 1);
-      assert.doesNotMatch(html, /<script\b/);
-      const producent = fs.readFileSync(path.join(ROOT, 'public/apps/lab-dossier.js'), 'utf8');
-      assert.ok(producent.includes(".replace('<!-- TAAL -->', '<script defer src=\"/shared/i18n.js\">"));
+      const inert = '<template id="dossiertaal"><script defer src="/shared/i18n.js"></script></template>';
+      assert.equal(html.split(inert).length, 2, 'de taalrail staat eenmaal in het native exporttemplate');
+      assert.doesNotMatch(html.replace(inert, ''), /<script\b/);
       continue; // De bestaande browserproef opent en toetst het werkelijk gevulde dossier.
     }
     if (!omleiding && !/shared\/basis\.js|shared\/i18n\.js/.test(html))

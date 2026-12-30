@@ -52,7 +52,7 @@
       return antwoord.text();
     }).then(function (sjabloon) {
       if (venster.closed) return;
-      var html = sjabloon.replace('<!-- BASIS -->', '<base href="' + esc(location.origin) + '/">').replace('<!-- TAAL -->', '<script defer src="/shared/i18n.js"><\/script>').replace('<!-- DOSSIER -->', function () { return inhoud; });
+      var html = sjabloon.replace('<!-- BASIS -->', '<base href="' + esc(location.origin) + '/">').replace(/<template id="dossiertaal">([\s\S]*?)<\/template>/, '$1').replace('<!-- DOSSIER -->', function () { return inhoud; });
       var blob = new Blob([html], { type: 'text/html' });
       var url = URL.createObjectURL(blob);
       venster.location.replace(url);

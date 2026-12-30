@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-30T06:40:14.184Z",
-    "commit": "a039a4ee",
+    "op": "2026-12-30T07:42:37.792Z",
+    "commit": "7599e855",
     "boomVuil": false,
     "boomAnders": 2,
     "instrument": "scripts/edgekaart.js",
@@ -4239,6 +4239,11 @@
         "pad": "public/apps/util.js",
         "soort": "luistert",
         "uitdrukking": "k.slice(2).toLowerCase()"
+      },
+      {
+        "pad": "public/shared/bouwdoek-paneel.js",
+        "soort": "luistert",
+        "uitdrukking": "wat"
       },
       {
         "pad": "public/shared/gezinsstroom.js",

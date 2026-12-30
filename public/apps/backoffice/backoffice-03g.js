@@ -5,7 +5,7 @@
     const knoppen = r.stand === 'gevraagd' ? K('aanvaard', T('bo.ml.rneem','Neem terug'))+K('afgewezen', T('bo.ml.rnee','Wijs af'), 1)
       : r.stand === 'onderweg' ? K('beoordeeld:ongebruikt', T('bo.ml.rheel','Ontvangen, ongebruikt'))+K('beoordeeld:beschadigd', T('bo.ml.rstuk','Ontvangen, beschadigd'))
       : r.stand === 'beoordeeld' ? K('afgehandeld::geld-terug', T('bo.ml.rgeld','Geld terug'))+K('afgehandeld::vervanging', T('bo.ml.rnieuw','Stuur een nieuw exemplaar'))+K('afgehandeld::niets', T('bo.ml.rniets','Geen tegemoetkoming'), 1)
-      : r.stand === 'afgehandeld' && b.geldTerug && !b.uitgevoerd ? K('terugbetaald', T('bo.ml.rbetaald','Terugbetaald')) : '';
+      : r.stand === 'afgehandeld' && b.geldTerug && !b.uitgevoerd ? K('terugbetaald', T('bo.ml.rbetaal','Betaal terug')) : '';
     return '<div class="vrow" data-mallretour="'+escHtml(r.id)+'"><div class="vi"><div class="nm">'+(r.aantal||1)+'× '+escHtml(r.titel)+' <span class="bij">· '+escHtml(r.standLabel)+'</span></div><div class="uitleg">'+
       escHtml(r.grondLabel)+(r.toelichting?' · '+escHtml(r.toelichting):'')+(b.geldTerug?' · € '+(b.centen/100).toFixed(2)+(b.uitgevoerd?' '+T('bo.ml.rterug','terugbetaald'):''):'')+'</div></div>'+knoppen+'</div>';
   }
@@ -16,7 +16,7 @@
     catch(e){ el.innerHTML = '<div class="empty">'+escHtml(e.message)+'</div>'; return; }
     const KNOP = { aanvaard:T('bo.ml.aan','Neem aan'), klaar:T('bo.ml.klaar','Staat klaar'), afrond:T('bo.ml.af','Afgerond'), weiger:T('bo.ml.weiger','Weiger') };
     el.innerHTML = (d.open.length ? d.open.map(b =>
-      '<div class="vrow" data-mallorder="'+escHtml(b.id)+'"><div class="vi"><div class="nm">'+b.aantal+'× '+escHtml(b.product)+' <span class="bij">· '+escHtml(b.statusLabel)+'</span></div><div class="uitleg">'+escHtml(b.codenaam)+' · '+timeAgo(b.at)+(b.note?' · '+escHtml(b.note):'')+'</div></div>'+
+      '<div class="vrow" data-mallorder="'+escHtml(b.id)+'"><div class="vi"><div class="nm">'+b.aantal+'× '+escHtml(b.product)+' <span class="bij">· '+escHtml(b.statusLabel)+'</span></div><div class="uitleg">'+escHtml(b.codenaam)+(b.totaalCenten?' · € '+(b.totaalCenten/100).toFixed(2)+' '+(b.betaald?T('bo.ml.betaald','betaald'):T('bo.ml.nietbet','niet betaald')):'')+' · '+timeAgo(b.at)+(b.note?' · '+escHtml(b.note):'')+'</div></div>'+
       b.acties.map(a => '<button class="vbtn '+(a==='weiger'?'no':'ok')+'" data-ml="'+a+'">'+KNOP[a]+'</button>').join('')+'</div>').join('')
       : '<div class="empty">'+T('bo.ml.leeg','Geen open bestellingen van het eigen merk.')+'</div>')+
       '<p class="uitleg">'+T('bo.ml.vragen','Vragen zonder reactie')+'</p>'+

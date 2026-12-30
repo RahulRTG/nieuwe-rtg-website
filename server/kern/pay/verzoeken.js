@@ -28,8 +28,8 @@ module.exports = (ctx) => {
   }
   /* De huisrekening van RTG staat in ./huis.js -- een eigen onderwerp (geld dat
      het stelsel verlaat of van buiten komt), en dit bestand liep over de 10 kB. */
-  const { huisIn, huisUit } = require('./huis')({ schoon, metIdem, betaalMetDekking, boekAsync, rekLid, seintje,
-    bestaatLid, MIN_CENTEN, MAX_CENTEN });
+  const { huisIn, huisUit, ontvangstHuis } = require('./huis')({ schoon, metIdem, betaalMetDekking, boekAsync, rekLid, seintje,
+    bestaatLid, d, MIN_CENTEN, MAX_CENTEN });
 
   /* Een Klompje (goudklompje, het RTG-eigen betaalverzoek): vraag een bedrag aan een of meer vrienden. Met splitsMetMij
      deelt het totaal door de hele groep inclusief jezelf (jouw deel heb je
@@ -130,5 +130,5 @@ module.exports = (ctx) => {
     grootboek, rekLid, KASCODE_MS, stuur });
 
 
-  return { stuur, huisIn, huisUit, verzoekMaak, verzoekenVoor, verzoekBetaal, verzoekIntrek, tikCode, tikIntrek, tikBetaal, tikFeed, overzicht };
+  return { stuur, huisIn, huisUit, ontvangstHuis, verzoekMaak, verzoekenVoor, verzoekBetaal, verzoekIntrek, tikCode, tikIntrek, tikBetaal, tikFeed, overzicht };
 };

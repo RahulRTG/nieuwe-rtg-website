@@ -471,7 +471,7 @@ const api = (pad, body, herkans) => fetch(pad, {
   // 428 = de gegevenspoort: Rahul vraagt wat er mist en daarna gaat dit gewoon door
   const p = herkans ? null : (window.RTGGegevensPoort && window.RTGGegevensPoort.vang(d, r.status, () => api(pad, body, true), api));
   if (p) return p;
-  if (!r.ok) throw new Error(d.error || 'Er ging iets mis.'); return d; });
+  if (!r.ok) throw Object.assign(new Error(d.error || 'Er ging iets mis.'), { data: d }); return d; });
 
 /* De stand van de App Store staat HIER en niet bij zijn eigen blok verderop.
 
@@ -1710,6 +1710,31 @@ function tekenFarm(prod){
     '</div>').join('') : '<div class="leeg">Deze boerderij heeft nu niets te koop.</div>';
   $('#bladArt').querySelectorAll('.koopf').forEach(b => b.addEventListener('click', () => koopFarm(HUIDIG, b.dataset.id, b.dataset.naam)));
 }
+/* Vooraf betalen: de eerste tik vraagt de server wat het kost, de tweede betaalt precies
+   dat bedrag. Verandert het aantal, dan begint het opnieuw. */
+function betaalStap(wrap, { knop, aantal, uitleg, doe, klaar }){
+  const k = wrap.querySelector(knop), a = wrap.querySelector(aantal), u = wrap.querySelector(uitleg), begin = u.textContent;
+  let totaal = null;
+  const terug = () => { totaal = null; k.textContent = 'Bekijk het totaal'; u.textContent = begin; };
+  a.addEventListener('input', terug);
+  k.addEventListener('click', async () => {
+    k.disabled = true;
+    try { await doe(a.value, totaal); klaar(); }
+    catch(e){
+      const d = e.data || {};
+      if (d.code === 'BEVESTIG_BEDRAG'){
+        totaal = d.totaal; k.textContent = 'Betaal ' + bedrag(d.totaal) + ' met RTG Pay';
+        u.textContent = 'Totaal ' + bedrag(d.totaal) + (d.btw ? ', waarvan ' + bedrag(d.btw) + ' btw' : '') + '. ' +
+          (d.perMaand ? 'Het maandbedrag van ' + bedrag(d.perMaand) + ' zit hier niet in en wordt niet vanzelf afgeschreven. ' : '') +
+          'U krijgt alles terug als de verkoper weigert of als u annuleert voordat het klaarstaat.';
+        setTimeout(() => { k.disabled = false; }, 600); // een dubbele tik op 'Bekijk' mag niet meteen betalen
+        return;
+      }
+      meld(e.message); k.disabled = false;
+    }
+  });
+}
+const bedrag = n => '\u20AC\u00A0' + Number(n).toFixed(2).replace('.', ',');
 function koopFarm(code, productId, naam){
   const wrap = document.createElement('div');
   wrap.className = 'blad open'; wrap.style.zIndex = '40';
@@ -1719,18 +1744,15 @@ function koopFarm(code, productId, naam){
     '<div class="art s-hlytrm"><div class="kaart">'+
       '<label class="opties" for="kfAantal">Aantal</label><input class="veld h-mb50" id="kfAantal" type="number" min="1" max="100" value="1">'+
       '<textarea class="veld s-1059wtf" id="kfNote" rows="2" maxlength="500" aria-label="Opmerking voor de boer" placeholder="Opmerking voor de boer (optioneel)"></textarea>'+
-      '<button class="knop s-186m9vs" id="kfBevestig">Bestelling plaatsen</button>'+
-      '<p class="opties h-mt50">De boer ziet uw codenaam, niet uw naam. U volgt de bestelling in Mijn Mall en rekent af bij de boer.</p>'+
+      '<button class="knop s-186m9vs" id="kfBevestig">Bekijk het totaal</button>'+
+      '<p class="opties h-mt50" id="kfUitleg" role="status">U betaalt vooraf via RTG Pay. De boer ziet uw codenaam, niet uw naam.</p>'+
     '</div></div>';
   document.body.appendChild(wrap);
   wrap.querySelector('#kfTerug').addEventListener('click', () => wrap.remove());
   const sleutel = RTGIdem('mall-land');
-  wrap.querySelector('#kfBevestig').addEventListener('click', async (e) => {
-    const knop = e.currentTarget, aantal = wrap.querySelector('#kfAantal').value, note = wrap.querySelector('#kfNote').value.trim();
-    knop.disabled = true;
-    try { await api('/api/mall/land-bestel', { code, productId, aantal, note, sleutel }); wrap.remove(); meld('Bestelling geplaatst. U volgt haar in Mijn Mall.'); openBoutiek(code, naam, '', 'farm'); }
-    catch(e){ meld(e.message); knop.disabled = false; }
-  });
+  betaalStap(wrap, { knop: '#kfBevestig', aantal: '#kfAantal', uitleg: '#kfUitleg',
+    doe: (aantal, totaal) => api('/api/mall/land-bestel', { code, productId, aantal, totaal, note: wrap.querySelector('#kfNote').value.trim(), sleutel: sleutel + '-' + aantal }),
+    klaar: () => { wrap.remove(); meld('Betaald en besteld. U volgt de bestelling in Mijn Mall.'); openBoutiek(code, naam, '', 'farm'); } });
 }
 function tekenEigen(prod){
   $('#bladArt').innerHTML = prod.length ? prod.map(p =>
@@ -1753,18 +1775,15 @@ function koopEigen(slug, naam){
     '<div class="art s-hlytrm"><div class="kaart">'+
       '<label class="opties" for="koopAantal">Aantal</label><input class="veld h-mb50" id="koopAantal" type="number" min="1" max="50" value="1">'+
       '<textarea class="veld s-1059wtf" id="koopNote" rows="2" maxlength="500" aria-label="Opmerking" placeholder="Opmerking (optioneel)"></textarea>'+
-      '<button class="knop s-186m9vs" id="koopBevestig">Bestelling plaatsen</button>'+
-      '<p class="opties h-mt50">U volgt de bestelling in Mijn Mall. Er wordt nu niets afgeschreven; u rekent af bij de levering. Prijs in euro, ex btw.</p>'+
+      '<button class="knop s-186m9vs" id="koopBevestig">Bekijk het totaal</button>'+
+      '<p class="opties h-mt50" id="koopUitleg" role="status">U betaalt vooraf via RTG Pay. De prijs in de winkel is zonder btw; het totaal is met btw.</p>'+
     '</div></div>';
   document.body.appendChild(wrap);
   wrap.querySelector('#koopTerug').addEventListener('click', () => wrap.remove());
   const sleutel = RTGIdem('mall-eigen');
-  wrap.querySelector('#koopBevestig').addEventListener('click', async (e) => {
-    const knop = e.currentTarget, aantal = wrap.querySelector('#koopAantal').value, note = wrap.querySelector('#koopNote').value.trim();
-    knop.disabled = true;
-    try { await api('/api/mall/bestel', { slug, aantal, note, sleutel }); wrap.remove(); meld('Bestelling geplaatst. U volgt haar in Mijn Mall.'); }
-    catch(e){ meld(e.message); knop.disabled = false; }
-  });
+  betaalStap(wrap, { knop: '#koopBevestig', aantal: '#koopAantal', uitleg: '#koopUitleg',
+    doe: (aantal, totaal) => api('/api/mall/bestel', { slug, aantal, totaal, note: wrap.querySelector('#koopNote').value.trim(), sleutel: sleutel + '-' + aantal }),
+    klaar: () => { wrap.remove(); meld('Betaald en besteld. U volgt de bestelling in Mijn Mall.'); } });
 }
 function tekenArt(arts){
   $('#bladArt').innerHTML = arts.length ? arts.map(a => {

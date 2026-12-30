@@ -61,9 +61,14 @@ test('boerderij: het lid bestelt zonder naam of e-mail, de boer neemt aan, het l
   await m.page.locator('.koopf').first().click();
   assert.equal(await m.page.locator('#kfNaam, #kfMail').count(), 0);
   await m.page.fill('#kfAantal', '2'); await m.page.dblclick('#kfBevestig');
+  // vooraf betalen (besluit 30 december 2026): eerst het totaal van de server, dan pas betalen
+  await m.page.locator('#kfBevestig', { hasText: 'met RTG Pay' }).waitFor();
+  assert.equal((await mijn()).length, 0, 'bekijken is nog niet bestellen');
+  assert.match(await m.page.locator('#kfUitleg').textContent(), /Totaal €/);
+  await m.page.locator('#kfBevestig:enabled').dblclick();
   await m.page.locator('#kfBevestig').waitFor({ state: 'detached' });
   await m.klaar();
-  const [b, ...rest] = await mijn(); assert.equal(rest.length, 0, 'een dubbele tik is een bestelling');
+  const [b, ...rest] = await mijn(); assert.equal(b.betaald, true); assert.equal(rest.length, 0, 'een dubbele tik is een bestelling');
 
   const z = await zaakscherm(boer, 'boerderij', '[data-mallorder]');
   await z.page.locator('[data-mallorder="' + b.id + '"] [data-mallstap="aanvaard"]').click();
@@ -79,12 +84,33 @@ test('boerderij: het lid bestelt zonder naam of e-mail, de boer neemt aan, het l
   assert.equal((await mijn())[0].status, 'geannuleerd');
 });
 
+test('Mijn Mall: een bestelling waarvan de betaling onzeker bleef, alsnog betalen', { skip }, async () => {
+  /* Zo'n rij ontstaat alleen als RTG Pay wegvalt; de lijst is hier dus nagespeeld. Wat de
+     server ermee doet staat in test/mall-winkelbetaling.test.js. */
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, serviceWorkers: 'block' });
+  await ctx.addInitScript(t => { localStorage.setItem('rtg_member_token', t); localStorage.setItem('rtg_cookieinfo_v1', '1'); }, lid);
+  const page = await ctx.newPage(); let open = true, gestuurd = null;
+  await page.route('**/api/mall/bestellingen', r => r.fulfill({ json: { ok: true, aantal: 1, loopt: 1, klaar: 0, afgezegd: 0, stuk: [], opmerking: '', bestellingen: [{ id: 'X1', delen: [], soort: 'winkel', soortLabel: 'Bestelling', bron: 'mall', titel: '2× Olie', aanbieder: 'Boer',
+    status: open ? 'wacht-op-betaling' : 'nieuw', statusLabel: open ? 'Nog niet betaald' : 'Wacht op de verkoper', stand: 'loopt', betaald: !open, bedrag: 24, kanBetalen: open, kanAnnuleren: true, pagina: '#',
+    geldzin: open ? 'Nog niet betaald. Zonder betaling vervalt de bestelling na een uur.' : 'Betaald via RTG Pay.' }] } }));
+  await page.route('**/api/mall/bestelling/betaal', r => { gestuurd = r.request().postDataJSON(); open = false; return r.fulfill({ json: { ok: true } }); });
+  await page.goto(srv.base + '/apps/mijnmall.html', { waitUntil: 'domcontentloaded' });
+  await page.locator('#bestellingen').getByText('vervalt de bestelling na een uur').waitFor();
+  await page.locator('[data-betaal="X1"]').click();
+  await page.locator('[data-betaal]').waitFor({ state: 'detached' });
+  assert.deepEqual(gestuurd, { id: 'X1', totaal: 24 });
+  await page.locator('#bestellingen').getByText('· betaald', { exact: false }).waitFor();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth) <= 391);
+  await ctx.close();
+});
+
 test('eigen merk: het lid bestelt, het kantoor weigert met reden, het lid leest die', { skip }, async () => {
   const m = await open('rtg_member_token', lid, '/apps/mall.html');
   await m.page.getByRole('button', { name: 'Open de volledige Mall' }).click();
   await m.page.locator('.boutiek[data-kind="eigen"]').first().click();
   await m.page.locator('.koop[data-slug="rtg-pda"]').click();
-  await m.page.click('#koopBevestig'); await m.page.locator('#koopBevestig').waitFor({ state: 'detached' });
+  await m.page.click('#koopBevestig'); await m.page.locator('#koopUitleg').getByText(/btw/).waitFor();
+  await m.page.locator('#koopBevestig:enabled', { hasText: 'met RTG Pay' }).click(); await m.page.locator('#koopBevestig').waitFor({ state: 'detached' });
   await m.klaar();
   const b = (await mijn()).find(x => x.status === 'nieuw');
   const o = await open('rtg_office_token', office, '/apps/backoffice.html', 1280, 'Even niet leverbaar');
@@ -102,7 +128,7 @@ test('eigen merk: het lid bestelt, het kantoor weigert met reden, het lid leest 
 test('mand en retour: besteld staat onder besteld; het lid kiest wat terug gaat en de boer handelt het af', { skip }, async () => {
   const p = (await post('/api/mall/land', { code: 'CANFERRER' }, lid)).producten[0];
   await post('/api/commerce/mand/zet', { koopbaarId: 'oogst:CANFERRER:' + p.id, aantal: 1 }, lid);
-  const id = (await post('/api/mall/land-bestel', { code: 'CANFERRER', productId: p.id, aantal: 1, sleutel: 'ret-1' }, lid)).bestelling.id;
+  const id = (await post('/api/mall/land-bestel', { code: 'CANFERRER', productId: p.id, aantal: 1, sleutel: 'ret-1', totaal: p.prijs }, lid)).bestelling.id;
   for (const actie of ['aanvaard', 'klaar', 'afrond']) await post('/api/supplier/boerderij/bestelling', { id, actie }, boer);
   const l = await open('rtg_member_token', lid, '/apps/commerce.html');
   const blok = l.page.locator('#mand [data-besteld]');

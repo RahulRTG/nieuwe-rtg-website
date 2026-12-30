@@ -5,7 +5,7 @@
    komt. Krijgt zijn gereedschap van ./verzoeken.js, dat het van kern/pay/index.js
    krijgt -- dezelfde vorm als ./tik.js. */
 'use strict';
-module.exports = ({ schoon, metIdem, betaalMetDekking, boekAsync, rekLid, seintje, bestaatLid, MIN_CENTEN, MAX_CENTEN }) => {
+module.exports = ({ schoon, metIdem, betaalMetDekking, boekAsync, rekLid, seintje, bestaatLid, d, MIN_CENTEN, MAX_CENTEN }) => {
   /* ---------- de huisrekening van RTG ----------
      RTG Assets rekent af met "RTG Treasury": servicefees en overnames komen
      binnen, terugkopen en herroepingen gaan eruit. Dat liep via stuur() met de
@@ -51,5 +51,11 @@ module.exports = ({ schoon, metIdem, betaalMetDekking, boekAsync, rekLid, seintj
       return { ok: true, centen: c, boeking: b.boeking.id };
     }, typeof afwikkeling === 'string' && afwikkeling.trim() ? { afwikkeling: afwikkeling.trim() } : undefined);
   }
-  return { huisIn, huisUit };
+  /* Is er met deze sleutel afgeschreven? Leest de bewaarde ontvangst en boekt niets. De
+     sleutel staat in de gewone ring, dus dit is een antwoord voor kort na de betaling. */
+  function ontvangstHuis({ codenaam, idem }) {
+    const r = (d().payIdem || {})['huisin:' + schoon(codenaam, 40) + ':' + idem];
+    return r && r.ok === true ? { ...r, herhaald: true } : null;
+  }
+  return { huisIn, huisUit, ontvangstHuis };
 };

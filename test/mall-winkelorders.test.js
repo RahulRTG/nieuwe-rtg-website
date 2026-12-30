@@ -37,7 +37,7 @@ test.before(async () => { srv = await startServer({ env }); await inloggen(); as
 test.after(async () => { if (srv) await stop(srv.child); fs.rmSync(TMP, { recursive: true, force: true }); });
 
 test('boerderij: plaatsen, aannemen, klaarzetten en afronden; de koper ziet en hoort elke stap', async () => {
-  const p = await product(), body = { code: 'CANFERRER', productId: p.id, aantal: 2, note: 'Graag vrijdag', sleutel: 'tik-1', naam: 'Echte koper', email: 'koper@example.test' };
+  const p = await product(), body = { code: 'CANFERRER', productId: p.id, aantal: 2, totaal: 24, note: 'Graag vrijdag', sleutel: 'tik-1', naam: 'Echte koper', email: 'koper@example.test' };
   const [a, b] = await Promise.all([api('/api/mall/land-bestel', body, lid), api('/api/mall/land-bestel', body, lid)]);
   assert.equal(a.status, 200, a.body.error); assert.equal(b.status, 200);
   assert.equal(a.body.bestelling.id, b.body.bestelling.id, 'een dubbele tik is dezelfde bestelling');
@@ -55,7 +55,7 @@ test('boerderij: plaatsen, aannemen, klaarzetten en afronden; de koper ziet en h
     assert.equal((await stap(actie)).status, 200);
     assert.equal((await stap(actie)).status, 200, 'dezelfde stap nog eens is geen fout en geen tweede stap');
     const r = (await mijn(lid)).find(x => x.id === id);
-    assert.equal(r.status, status); assert.equal(r.betaald, null, 'RTG weet niet of er bij de boer is afgerekend');
+    assert.equal(r.status, status); assert.equal(r.betaald, true, 'vooraf betaald via RTG Pay (besluit 30 december 2026)');
   }
   assert.equal((await mijn(lid)).find(x => x.id === id).stand, 'klaar');
   assert.equal((await mijn(lid)).find(x => x.id === id).bedrag, 24, 'twee flessen van twaalf euro');
@@ -65,7 +65,7 @@ test('boerderij: plaatsen, aannemen, klaarzetten en afronden; de koper ziet en h
 });
 
 test('de terugweg: annuleren en weigeren geven de voorraad een keer terug', async () => {
-  const p = await product(), plaats = sleutel => api('/api/mall/land-bestel', { code: 'CANFERRER', productId: p.id, aantal: 1, sleutel }, lid);
+  const p = await product(), plaats = sleutel => api('/api/mall/land-bestel', { code: 'CANFERRER', productId: p.id, aantal: 1, totaal: 12, sleutel }, lid);
   const id = (await plaats('t2')).body.bestelling.id;
   assert.equal((await api('/api/mall/bestelling/annuleer', { id }, ander)).status, 404, 'niet van een ander');
   await api('/api/supplier/boerderij/bestelling', { id, actie: 'aanvaard' }, boer);
@@ -78,7 +78,7 @@ test('de terugweg: annuleren en weigeren geven de voorraad een keer terug', asyn
   assert.equal((await api('/api/supplier/boerderij/bestelling', { id: id2, actie: 'weiger', reden: 'De oogst viel tegen' }, boer)).status, 200);
   assert.equal((await product()).voorraad, p.voorraad);
   assert.equal((await mijn(lid)).find(x => x.id === id2).reden, 'De oogst viel tegen');
-  assert.ok((await meldingen(lid)).some(t => /gaat niet door: De oogst viel tegen/.test(t)));
+  assert.ok((await meldingen(lid)).some(t => /gaat niet door: De oogst viel tegen\. .*12,00 staat weer op uw RTG Pay/.test(t)));
   const id3 = (await plaats('t4')).body.bestelling.id;
   await api('/api/supplier/boerderij/bestelling', { id: id3, actie: 'aanvaard' }, boer);
   await api('/api/supplier/boerderij/bestelling', { id: id3, actie: 'klaar' }, boer);
@@ -86,7 +86,8 @@ test('de terugweg: annuleren en weigeren geven de voorraad een keer terug', asyn
 });
 
 test('eigen merk: het kantoor handelt af, de boer ziet het niet', async () => {
-  const id = (await api('/api/mall/bestel', { slug: 'rtg-pda', aantal: 1, sleutel: 'e1' }, lid)).body.bestelling.id;
+  const pda = { slug: 'rtg-pda', aantal: 1, sleutel: 'e1' }, totaal = (await api('/api/mall/bestel', pda, lid)).body.totaal;
+  const id = (await api('/api/mall/bestel', { ...pda, totaal }, lid)).body.bestelling.id;
   assert.equal((await api('/api/office/mall/bestellingen', {}, lid)).status, 401);
   const k = await api('/api/office/mall/bestellingen', {}, office);
   assert.equal(k.status, 200, k.body.error);
@@ -99,7 +100,7 @@ test('eigen merk: het kantoor handelt af, de boer ziet het niet', async () => {
 
 test('gegevensuitvoer en account wissen nemen de bestelling mee', async () => {
   const p = await product();
-  const id = (await api('/api/mall/land-bestel', { code: 'CANFERRER', productId: p.id, aantal: 1, note: 'Bij de buren afgeven', sleutel: 'w1' }, ander)).body.bestelling.id;
+  const id = (await api('/api/mall/land-bestel', { code: 'CANFERRER', productId: p.id, aantal: 1, totaal: 12, note: 'Bij de buren afgeven', sleutel: 'w1' }, ander)).body.bestelling.id;
   assert.ok((await api('/api/privacy/export', {}, ander)).body.mallBestellingen.some(o => o.id === id));
   const weg = await api('/api/privacy/delete', { password: 'geheim12345', wachtwoord: 'geheim12345', bevestig: 'VERWIJDER', confirm: true }, ander);
   assert.equal(weg.status, 200, JSON.stringify(weg.body));
@@ -109,7 +110,7 @@ test('gegevensuitvoer en account wissen nemen de bestelling mee', async () => {
 
 test('niemand reageert: na twee weken vervalt de bestelling, komt de voorraad vrij en hoort de koper het', async () => {
   const p = await product();
-  const id = (await api('/api/mall/land-bestel', { code: 'CANFERRER', productId: p.id, aantal: 1, sleutel: 'v1' }, lid)).body.bestelling.id;
+  const id = (await api('/api/mall/land-bestel', { code: 'CANFERRER', productId: p.id, aantal: 1, totaal: 12, sleutel: 'v1' }, lid)).body.bestelling.id;
   await stop(srv.child);
   srv = await startServer({ env: { ...env, RTG_KLOK: '+15d' } }); await inloggen();
   const r = (await mijn(lid)).find(x => x.id === id);

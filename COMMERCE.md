@@ -488,6 +488,21 @@ autonome betaling die grens 2 verbiedt.
   (`kern/markt/handel/dealbetaal.js`). RTG houdt geen geld van een ander vast en biedt
   geen koperbescherming; de verkoper bevestigt dat hij het geld heeft.
 
+### Besloten op 30 december 2026
+
+- **Een Mall-bestelling bij een boer of bij het eigen merk wordt vooraf betaald via RTG
+  Pay** (`kern/mall/winkelbetaling.js`). De server rekent het totaal, het lid bevestigt
+  precies dat bedrag, en pas daarna ziet de verkoper de bestelling. Het geld van een boer
+  staat meteen op zijn eigen zaaksaldo; bij het eigen merk is RTG de verkoper en gaat het
+  naar de huisrekening. RTG houdt dus geen geld van een ander vast.
+- Onbetaald vervalt na een uur en de voorraad komt vrij. Weigeren, annuleren en
+  verlopen geven eerst alles terug en veranderen daarna pas de stand.
+- De factuur komt bij het afronden, een retour geeft het geld terug met een creditnota.
+  De commissie (15, 5 of 0 procent) volgt de verkoopafspraak van de boer en telt pas na
+  het afronden (`kern/mall/verkoopvorm.js`).
+- Het **maandbedrag** van een product van het eigen merk zit niet in deze betaling en
+  wordt niet vanzelf afgeschreven. Hoe dat wordt geind, is nog een besluit.
+
 ### Vraagt een besluit van de eigenaar
 
 - ~~Het woord `Kanaal`~~ — **genomen** (par. 3): hernoemd, `KANALEN` is uit de

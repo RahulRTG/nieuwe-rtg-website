@@ -15,7 +15,9 @@ module.exports = (kern, { db, save, zaakAbonnement, verkopen, findSupplier }) =>
   /* Een reis van een ander reisbureau is ook een verkoop via RTG. */
   const { reisverkopenVia } = require('../kern/commercie/reisverkopen')({ afspraken: verkoopafspraak,
     aanvragen: require('../kern/reisbureau-opslag')({ db }).ketenrijen });
-  const alleVerkopen = code => [...verkopen(code), ...reisverkopenVia(code)];
+  /* En een bestelling bij een boer in de Mall (../kern/mall/winkelbetaling.js). */
+  const { mallverkopen } = require('../kern/mall/verkoopvorm');
+  const alleVerkopen = code => [...verkopen(code), ...reisverkopenVia(code), ...mallverkopen(db.data.winkelBestellingen, code)];
   /* Dezelfde categorieen als de maandboekhouding van de zaak (../kern/fiscaal/maandomzet.js):
      anders rekent de commissie met een andere omzet zonder btw dan de aangifte. */
   const btwTarief = (zaak, soort, regel, op) => {

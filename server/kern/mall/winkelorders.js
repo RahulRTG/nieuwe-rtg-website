@@ -4,21 +4,23 @@
    altijd op "nieuw" staan: de verkoper hoorde niets en de koper kon er niets mee.
    Hier staat de lus, op dezelfde lijst (winkelBestellingen):
 
-     nieuw -> aanvaard -> klaar -> afgerond
+     wacht-op-betaling -> nieuw -> aanvaard -> klaar -> afgerond
      en eruit: geannuleerd (de koper, zolang het niet klaarstaat), geweigerd (de
      verkoper, met reden) en vervallen (niemand reageerde).
 
    GEEN NAAM EN GEEN E-MAIL. De bestelling draagt de lidsleutel en de codenaam.
    De koper hoort elke stap als opgeslagen melding, dus niemand hoeft te bellen.
 
-   GEEN BETALING. Een boer en het eigen merk hebben op deze weg geen RTG Pay-deur;
-   er wordt afgerekend bij de verkoper en dat staat er zo bij. `betaald` is
-   daarom onbekend en nooit "nee". */
+   VOORAF BETAALD VIA RTG PAY (./winkelbetaling.js). De verkoper ziet een bestelling
+   pas als zij betaald is. Een stap die geld teruggeeft doet eerst het geld en dan
+   de stand. Bestellingen van voor 30 december 2026 dragen geen betaling: die werden
+   bij de verkoper afgerekend, en dan is `betaald` onbekend en nooit "nee". */
 'use strict';
 const huisklok = require('../../lib/klok').nu;
+const { OPEN } = require('./winkelbetaling');
 
 const EIND = ['afgerond', 'geweigerd', 'geannuleerd', 'vervallen'];
-const LABEL = { nieuw: 'Wacht op de verkoper', aanvaard: 'Aangenomen', klaar: 'Staat klaar',
+const LABEL = { 'wacht-op-betaling': 'Nog niet betaald', nieuw: 'Wacht op de verkoper', aanvaard: 'Aangenomen', klaar: 'Staat klaar',
   afgerond: 'Afgerond', geweigerd: 'Niet geleverd', geannuleerd: 'Geannuleerd', vervallen: 'Vervallen' };
 const STAPPEN = { __proto__: null,
   aanvaard: { van: ['nieuw'], naar: 'aanvaard' },
@@ -27,9 +29,6 @@ const STAPPEN = { __proto__: null,
   // ook na het aannemen: mislukte oogst, of een bestelling die niemand ophaalt
   weiger: { van: ['nieuw', 'aanvaard', 'klaar'], naar: 'geweigerd', reden: true }
 };
-const MAX_OPEN = 20;
-const REACTIE_DAGEN = 14;
-const DAG = 86400000;
 
 module.exports = (ctx) => {
   const { db, save, crypto } = ctx;
@@ -37,6 +36,7 @@ module.exports = (ctx) => {
   const rijen = () => eigenC.kijk('winkelBestellingen').filter(Boolean);
   const schoon = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').trim().slice(0, n);
   const op = () => new Date(huisklok()).toISOString();
+  const vind = id => rijen().find(x => x.id === String(id || ''));
   const loopt = o => !EIND.includes(o.status);
   const wat = o => o.aantal + '× ' + o.productNaam;
 
@@ -45,103 +45,97 @@ module.exports = (ctx) => {
   const aanVerkoper = (o, title, body) => { if (o.leverancier && ctx.notifySupplier) ctx.notifySupplier(o.leverancier, { icon: 'store', title, body });
     if (!o.leverancier && ctx.seinKantoor) ctx.seinKantoor(); };
 
-  function koperBeeld(o) {
-    return { id: o.id, koopbaarId: o.leverancier ? 'oogst:' + o.leverancier + ':' + o.product : 'eigen:' + o.product, bron: o.leverancier ? 'boerderij' : 'eigen-merk', product: o.productNaam, aantal: o.aantal, prijs: o.prijs,
-      verkoper: o.leverancierNaam || 'RTG Maison', leverancier: o.leverancier || null, status: o.status, statusLabel: LABEL[o.status] || o.status,
-      reden: o.reden || null, note: o.note || '', at: o.at, verloop: (o.verloop || []).map(v => ({ status: v.status, at: v.at })),
-      kanAnnuleren: ['nieuw', 'aanvaard'].includes(o.status), afrekenen: 'Afrekenen doet u bij de verkoper.' };
-  }
-  // wat de verkoper ziet: de codenaam, nooit de lidsleutel
-  function verkoperBeeld(o) {
-    return { id: o.id, product: o.productNaam, aantal: o.aantal, prijs: o.prijs, leverancier: o.leverancier || null, codenaam: o.codenaam || 'Lid', note: o.note || '',
-      status: o.status, statusLabel: LABEL[o.status] || o.status, reden: o.reden || null, at: o.at,
-      acties: Object.keys(STAPPEN).filter(a => STAPPEN[a].van.includes(o.status)) };
-  }
+  const { koperBeeld, verkoperBeeld, antwoord } = require('./winkelbeeld')({ LABEL, STAPPEN, OPEN });
 
-  /* Plaatsen. `rij` komt uit ./catalogus.js (prijs en product van de server);
-     `sleutel` is de verzendsleutel van het scherm: een tweede tik geeft dezelfde
-     bestelling terug in plaats van een tweede. */
-  function plaats(wie, rij, data, voorraadAf) {
-    if (!wie || !wie.key) return { status: 401, error: 'Log in om te bestellen.' };
-    const sleutel = schoon(data.sleutel, 100), van = rijen().filter(o => o.customerKey === wie.key);
-    const eerder = sleutel && van.find(o => o.sleutel === sleutel);
-    if (eerder) return eerder.product === rij.product && eerder.aantal === rij.aantal && (eerder.leverancier || null) === (rij.leverancier || null)
-      ? { ok: true, herhaald: true, bestelling: antwoord(eerder) }
-      : { status: 409, error: 'Deze verzendsleutel hoort bij een andere bestelling.' };
-    if (!rij.leverancier && van.some(o => !o.leverancier && o.status === 'nieuw' && o.product === rij.product))
-      return { status: 409, error: 'Deze bestelling staat al open. U ziet haar in Mijn Mall.' };
-    if (van.filter(loopt).length >= MAX_OPEN) return { status: 409, error: 'U heeft al ' + MAX_OPEN + ' bestellingen lopen. Rond er eerst een af.' };
-    const nee = voorraadAf ? voorraadAf() : null; if (nee) return nee;
-    const o = Object.assign({ id: crypto.randomBytes(8).toString('hex') }, rij, { customerKey: wie.key, codenaam: wie.codenaam || 'Lid',
-      note: schoon(data.note, 500), kanaal: 'lid', status: 'nieuw', at: op(), verloop: [{ status: 'nieuw', at: op() }], ...(sleutel ? { sleutel } : {}) });
-    eigenC.bak('winkelBestellingen').unshift(o);
-    save();
-    aanVerkoper(o, 'Nieuwe bestelling uit de Mall', o.codenaam + ' bestelde ' + wat(o) + '. Neem haar aan of weiger haar.');
-    return { ok: true, bestelling: antwoord(o) };
+  const betaling = require('./winkelbetaling')({ payVan: ctx.payVan, facturatieVan: ctx.facturatieVan, op, save, vind,
+    laatVallen: o => { voorraadTerug(o); const l = eigenC.bak('winkelBestellingen'), i = l.indexOf(o); if (i >= 0) l.splice(i, 1); save(); },
+    betaald: o => { zet(o, 'nieuw'); save();
+      aanVerkoper(o, 'Nieuwe bestelling uit de Mall', o.codenaam + ' bestelde ' + wat(o) + (o.betaling ? ' en heeft betaald' : '') + '. Neem haar aan of weiger haar.'); } });
+  const { euro } = betaling;
+  /* Loopt er voor deze bestelling al een stap die geld beweegt, dan wacht een andere
+     stap daarop; dezelfde stap nog eens is een dubbele tik en komt op hetzelfde uit. */
+  const bezig = new Map();
+  async function metGeldTerug(o, actie) {
+    if (bezig.has(o.id) && bezig.get(o.id) !== actie) return { status: 409, error: 'Deze bestelling wordt net verwerkt. Probeer het zo nog eens.' };
+    bezig.set(o.id, actie);
+    try { return await betaling.geldTerug(o); } finally { bezig.delete(o.id); }
   }
-  const antwoord = o => ({ id: o.id, product: o.productNaam, aantal: o.aantal, prijs: o.prijs, leverancier: o.leverancier || null, status: o.status });
+  const terugZin = r => (r.centen ? ' ' + euro(r.centen) + ' staat weer op uw RTG Pay.' : '');
 
+  function voorraadTerug(o) {
+    const p = o.leverancier ? ((ctx.boerVan(o.leverancier) || {}).boerderij || {}).producten : null, x = (p || []).find(y => y.id === o.product);
+    if (x) x.voorraad = (x.voorraad || 0) + o.aantal;
+  }
   function zet(o, status, reden) {
     o.status = status; if (reden) o.reden = reden;
     o.verloop = (o.verloop || []).concat({ status, at: op() });
     /* Wat niet geleverd wordt, ligt weer in de schappen. Een keer: na een
        eindstatus komt niemand hier nog langs. */
-    if (o.leverancier && ['geweigerd', 'geannuleerd', 'vervallen'].includes(status)) {
-      const p = ((ctx.boerVan(o.leverancier) || {}).boerderij || {}).producten, x = (p || []).find(y => y.id === o.product);
-      if (x) x.voorraad = (x.voorraad || 0) + o.aantal;
-    }
+    if (['geweigerd', 'geannuleerd', 'vervallen'].includes(status)) voorraadTerug(o);
   }
 
-  function koperAnnuleert(key, id) {
-    const o = rijen().find(x => x.id === String(id || '') && x.customerKey === key);
-    if (!o) return { status: 404, error: 'Deze bestelling is er niet.' };
+  async function koperAnnuleert(key, id) {
+    let o = vind(id);
+    if (!o || o.customerKey !== key) return { status: 404, error: 'Deze bestelling is er niet.' };
+    const nee = () => (['nieuw', 'aanvaard', OPEN].includes(o.status) ? null
+      : { status: 409, error: o.status === 'klaar' ? 'Uw bestelling staat al klaar; annuleren kan niet meer.' : 'Deze bestelling loopt niet meer.' });
     if (o.status === 'geannuleerd') return { ok: true, herhaald: true, bestelling: koperBeeld(o) };
-    if (!['nieuw', 'aanvaard'].includes(o.status))
-      return { status: 409, error: o.status === 'klaar' ? 'Uw bestelling staat al klaar; annuleren kan niet meer.' : 'Deze bestelling loopt niet meer.' };
+    if (nee()) return nee();
+    const terug = await metGeldTerug(o, 'annuleer');
+    if (terug.error) return terug;
+    o = vind(id);
+    if (o.status === 'geannuleerd') return { ok: true, herhaald: true, bestelling: koperBeeld(o) };
+    const gezien = o.status !== OPEN;
     zet(o, 'geannuleerd'); save();
-    aanVerkoper(o, 'Bestelling geannuleerd', o.codenaam + ' annuleerde ' + wat(o) + '.' + (o.leverancier ? ' De voorraad is weer vrij.' : ''));
-    return { ok: true, bestelling: koperBeeld(o) };
+    if (gezien) aanVerkoper(o, 'Bestelling geannuleerd', o.codenaam + ' annuleerde ' + wat(o) + '.' + (terug.centen ? ' Het geld is terugbetaald.' : '') + (o.leverancier ? ' De voorraad is weer vrij.' : ''));
+    return { ok: true, terugCenten: terug.centen, bestelling: koperBeeld(o) };
   }
 
   /* `code` is de zaak van de leverancierssessie, of null voor het kantoor (eigen merk). */
-  function verkoperStap(code, id, actie, reden) {
-    const o = rijen().find(x => x.id === String(id || '') && (x.leverancier || null) === (code || null));
-    if (!o) return { status: 404, error: 'Deze bestelling is er niet.' };
+  async function verkoperStap(code, id, actie, reden) {
+    let o = vind(id);
+    // een onbetaalde bestelling bestaat voor de verkoper nog niet
+    if (!o || (o.leverancier || null) !== (code || null) || o.status === OPEN) return { status: 404, error: 'Deze bestelling is er niet.' };
     const s = STAPPEN[String(actie || '')];
     if (!s) return { status: 400, error: 'Deze stap bestaat niet.' };
     if (o.status === s.naar) return { ok: true, herhaald: true, bestelling: verkoperBeeld(o) };
     if (!s.van.includes(o.status)) return { status: 409, error: 'Deze bestelling staat op "' + (LABEL[o.status] || o.status) + '".' };
     const waarom = schoon(reden, 200);
     if (s.reden && waarom.length < 3) return { status: 400, error: 'Schrijf kort waarom; de koper leest dit.' };
+    let terug = { centen: 0 };
+    if (s.reden) {
+      terug = await metGeldTerug(o, 'weiger');
+      if (terug.error) return terug;
+      o = vind(id);
+      if (o.status === s.naar) return { ok: true, herhaald: true, bestelling: verkoperBeeld(o) };
+    } else if (bezig.has(o.id)) return { status: 409, error: 'De koper annuleert deze bestelling net.' };
     zet(o, s.naar, waarom || null); save();
+    const factuur = s.naar === 'afgerond' ? await betaling.boekFactuur(o) : null;
     aanKoper(o, { aanvaard: 'Uw bestelling ' + wat(o) + ' is aangenomen. U hoort het als zij klaarstaat.',
-      klaar: 'Uw bestelling ' + wat(o) + ' staat klaar. Afrekenen doet u bij de verkoper.',
+      klaar: 'Uw bestelling ' + wat(o) + ' staat klaar.' + (o.betaling ? '' : ' Afrekenen doet u bij de verkoper.'),
       afgerond: 'Uw bestelling ' + wat(o) + ' is afgerond.',
-      geweigerd: 'Uw bestelling ' + wat(o) + ' gaat niet door: ' + waarom }[s.naar]);
-    return { ok: true, bestelling: verkoperBeeld(o) };
+      geweigerd: 'Uw bestelling ' + wat(o) + ' gaat niet door: ' + waarom + (/[.!?]$/.test(waarom) ? '' : '.') + terugZin(terug) }[s.naar]);
+    return { ok: true, bestelling: verkoperBeeld(o), ...(terug.zelfRegelen && o.betaling ? { let: 'Dit account bestaat niet meer. Er is niets teruggeboekt; regel de terugbetaling zelf.' } : {}),
+      ...(factuur ? { factuurOpen: factuur.factuurOpen } : {}) };
   }
 
   function voorVerkoper(code) {
-    const alle = rijen().filter(o => (o.leverancier || null) === (code || null));
+    const alle = rijen().filter(o => (o.leverancier || null) === (code || null) && o.status !== OPEN);
     return { ok: true, open: alle.filter(loopt).map(verkoperBeeld), klaar: alle.filter(o => !loopt(o)).slice(0, 20).map(verkoperBeeld) };
   }
 
-  /* Niemand reageerde binnen twee weken: de bestelling vervalt, de voorraad komt
-     vrij en beide kanten horen het. Loopt mee in de uurronde van het huis. */
-  function verloopBestellingen(tijd) {
-    let n = 0;
-    for (const o of rijen()) {
-      if (o.status !== 'nieuw' || !o.customerKey || !(Date.parse(o.at) < (tijd || huisklok()) - REACTIE_DAGEN * DAG)) continue;
-      zet(o, 'vervallen', 'De verkoper reageerde niet op tijd.'); n++;
-      aanKoper(o, 'De verkoper reageerde niet op uw bestelling ' + wat(o) + '. Zij is vervallen; er is niets betaald.');
-      aanVerkoper(o, 'Bestelling vervallen', 'U reageerde niet binnen ' + REACTIE_DAGEN + ' dagen op ' + wat(o) + ' van ' + o.codenaam + '.');
-    }
-    if (n) save();
-    return n;
+  // het geld van een retour is terug (../commerce/retourlus.js); een keer per bestelling
+  function retourBetaald(ref, centen) {
+    const o = vind(ref); if (!o || !o.betaling || o.retour) return false;
+    o.retour = { centen, op: op() }; save(); return true;
   }
+  const viaRtgPay = ref => !!(vind(ref) || {}).betaling;
 
+  const deel = { ...ctx, eigenC, rijen, vind, schoon, op, loopt, wat, zet, save, betaling, metGeldTerug, terugZin, aanKoper, aanVerkoper, antwoord, koperBeeld, OPEN };
+  const { plaats, koperBetaalt } = require('./winkelplaatsen')(deel);
+  const { verloopBestellingen, REACTIE_DAGEN } = require('./winkelverloop')(deel);
   const vanKoper = key => rijen().filter(o => o.customerKey === key).map(koperBeeld);
   ctx.winkelorders = { plaats, vanKoper };
-  return { winkelOrders: { koperAnnuleert, verkoperStap, voorVerkoper, verloop: verloopBestellingen,
+  return { winkelOrders: { koperAnnuleert, koperBetaalt, verkoperStap, retourBetaald, viaRtgPay, voorVerkoper, verloop: verloopBestellingen,
     vanKoper, REACTIE_DAGEN } };
 };

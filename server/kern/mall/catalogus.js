@@ -82,22 +82,23 @@ module.exports = (ctx) => {
       valuta: 'EUR'
     };
   }
-  /* Bestellen: hier de prijs en het product van de server, in ./winkelorders.js
+  /* Bestellen (vooraf betaald): hier de prijs en het product van de server, in ./winkelorders.js
      de bestelling zelf en alles wat er daarna mee gebeurt. */
-  function memberBestelFarm(wie, data) {
+  async function memberBestelFarm(wie, data) {
     data = data || {};
     const s = ctx.boerVan(data.code);
     if (!s) return { status: 404, error: 'Boerderij niet gevonden.' };
     const p = (s.boerderij.producten || []).find(x => x.id === String(data.productId || ''));
     if (!p || !((p.prijs || 0) > 0)) return { status: 400, error: 'Kies een geldig product.' };
     const aantal = Math.min(100, Math.max(1, Math.round(Number(data.aantal) || 1)));
-    const r = ctx.winkelorders.plaats(wie, { product: p.id, productNaam: p.naam, aantal,
+    const r = await ctx.winkelorders.plaats(wie, { product: p.id, productNaam: p.naam, aantal,
       prijs: { stuk: Math.max(0, Number(p.prijs) || 0), totaal: Math.round((p.prijs || 0) * aantal * 100) / 100, valuta: 'EUR' },
-      leverancier: s.code, leverancierNaam: s.name }, data, () => {
+      leverancier: s.code, leverancierNaam: s.name }, data, (alleenKijken) => {
       if ((p.voorraad || 0) < aantal) return { status: 409, error: 'Niet genoeg voorraad. Nog ' + (p.voorraad || 0) + ' beschikbaar.' };
-      p.voorraad -= aantal; return null;
+      if (!alleenKijken) p.voorraad -= aantal;
+      return null;
     });
-    if (r.ok) r.bestelling.restVoorraad = p.voorraad;
+    if (r.ok) r.bestelling.restVoorraad = (((ctx.boerVan(s.code) || s).boerderij.producten || []).find(x => x.id === p.id) || p).voorraad;
     return r;
   }
 

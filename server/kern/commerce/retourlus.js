@@ -12,7 +12,7 @@
    Meldingen dragen het artikel, nooit de eigen woorden van het lid. */
 const DAG = 86400000, HERINNER_DAGEN = 14;
 
-module.exports = ({ retour, bestellingenVan, klok, save, notify, notifySupplier, seinKantoor, voorraadBij, facturatie }) => {
+module.exports = ({ retour, bestellingenVan, klok, save, notify, notifySupplier, seinKantoor, voorraadBij, facturatie, naGeld }) => {
   const crediteer = require('./retourcredit')({ facturatie, klok });
   const euro = c => '€ ' + (c / 100).toFixed(2).replace('.', ',');
   const lid = (r, body) => { if (r && r.sleutel && notify) notify(r.sleutel, { icon: 'store', title: r.verkoperNaam || 'RTG Maison', body, scope: 'orders' }); };
@@ -76,6 +76,8 @@ module.exports = ({ retour, bestellingenVan, klok, save, notify, notifySupplier,
     const uit = o.buitenom ? retour.buitenom(o) : await retour.voerUit(o);
     if (uit.error) return uit;
     const r = retour.rauw(o.id), b = r.besluit;
+    // de bestelling onthoudt haar retour (commissie en boekhouding); een tweede keer doet niets
+    if (!o.buitenom && naGeld) naGeld(r.orderRef, b.centen);
     if (!uit.alGedaan) lid(r, o.buitenom ? 'De verkoper meldt dat u ' + euro(b.centen) + ' voor ' + r.titel + ' terug heeft, buiten RTG Pay om. Klopt dat niet, neem dan contact op met de verkoper.'
       : euro(b.centen) + ' voor ' + r.titel + ' staat weer op uw RTG Pay.');
     if (!b.creditnota) {

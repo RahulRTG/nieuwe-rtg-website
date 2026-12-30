@@ -20,7 +20,7 @@ module.exports = (ctx, regel, { winkels, bonnen, ritten: alleRitten }) => {
   const stukMaal = (prijs, aantal) => regelCenten(naarCenten(prijs) || 0, aantal || 1);
 
   // een boerderijprijs draagt zijn totaal, het eigen merk een prijs per stuk of per maand
-  const winkelbedrag = o => { const p = o.prijs || {}; return p.totaal != null ? p.totaal : (Number(p.eenmalig || p.perMaand) || 0) * o.aantal; };
+  const winkelbedrag = o => { const p = o.prijs || {}; if (o.totaalCenten) return o.totaalCenten / 100; return p.totaal != null ? p.totaal : (Number(p.eenmalig || p.perMaand) || 0) * o.aantal; };
 
   /* Gekocht aan de kassa van een boutiek, met zijn lidmaatschap erbij: per bon een
      bestelling. Zonder deze kon hij in RTG niets terugsturen wat hij daar kocht. */
@@ -44,7 +44,7 @@ module.exports = (ctx, regel, { winkels, bonnen, ritten: alleRitten }) => {
   const winkel = key => ctx.winkelorders.vanKoper(key).map(o => regel({ id: o.id, delen: [{ koopbaarId: o.koopbaarId, titel: o.product, aantal: o.aantal, centen: Math.round(winkelbedrag(o) * 100) }], bron: 'mall',
     aanbiederCode: o.leverancier, soort: 'winkel',
     titel: o.aantal + '× ' + o.product, aanbieder: o.verkoper, status: o.status, statusLabel: o.statusLabel, reden: o.reden,
-    kanAnnuleren: o.kanAnnuleren, betaald: null, bedrag: winkelbedrag(o), at: o.at, pagina: '/apps/mijnmall.html#bestellingen' }));
+    kanAnnuleren: o.kanAnnuleren, kanBetalen: o.kanBetalen, geldzin: o.afrekenen, betaald: o.betaald, bedrag: winkelbedrag(o), at: o.at, pagina: '/apps/mijnmall.html#bestellingen' }));
 
   const boutiek = key => deel('bezorging')(key).map(b => regel({ id: b.ref, bron: 'boutiek', soort: 'bezorging',
     aanbiederCode: b.supplierCode, delen: (b.items || []).filter(i => i.artikelId).map(i => ({ koopbaarId: 'artikel:' + b.supplierCode + ':' + i.artikelId,

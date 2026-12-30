@@ -43,9 +43,9 @@ const REGELS = {
     for (const o of lijst(tak('winkelBestellingen'))) {
       // nieuwe rijen dragen zijn sleutel en codenaam, rijen van voor december 2026 zijn naam en e-mail
       if (!o || !((key && o.customerKey === key) || (email && klein(o.email) === email))) continue;
-      if (['nieuw', 'aanvaard', 'klaar'].includes(o.status)) lopend.push({ code: o.leverancier || null, wat: 'bestelling ' + (o.productNaam || o.id) });
+      if (['wacht-op-betaling', 'nieuw', 'aanvaard', 'klaar'].includes(o.status)) lopend.push({ code: o.leverancier || null, wat: 'bestelling ' + (o.productNaam || o.id) });
       if ('contactName' in o) { o.contactName = OP_VERZOEK; o.email = ''; }
-      if ('customerKey' in o) { o.customerKey = null; o.codenaam = WEG; delete o.sleutel; }
+      if ('customerKey' in o) { o.customerKey = null; o.codenaam = WEG; delete o.sleutel; if (o.betaling) o.betaling.codenaam = null; }
       if ('note' in o) o.note = '';
       n++;
     }

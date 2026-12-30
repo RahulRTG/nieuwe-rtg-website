@@ -2928,6 +2928,7 @@
       "server/kern/stuur/herkomstschakelaar.js",
       "server/kern/stuur/isolatiefilter.js",
       "server/kern/stuur/luscontext.js",
+      "server/kern/stuur/luspakket.js",
       "server/kern/stuur/lusstap.js",
       "server/kern/stuur/menscontext-opzoek.js",
       "server/kern/stuur/menscontext-ref.js",

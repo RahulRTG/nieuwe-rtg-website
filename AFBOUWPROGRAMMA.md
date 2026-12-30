@@ -54,6 +54,15 @@ voorwaarden en onzekerheden. Geen velden stil verwijderd of limiet verhoogd;
 een expliciet compact antwoordcontract met behoud van die grenzen blijft open.
 Dit is een payloadmeting, geen latency- of kostenkwalificatie.
 
+Gerichte bronmutatie op 2a60735982e181454458575ac9f7c03adc3ffbec gevangen:
+weglaten van de samenhangcontrole laat de vier nieuwe regressies falen.
+Baseline en herstelde bron beide 25/25 groen, nul skips; bronbinding in
+MUTATIES.json en ../rahul-mutation-evidence-modelconsistentie. Geen andere
+mutatietoetsregel inhoudelijk gewijzigd of verwijderd. Canonieke projecties
+bijgewerkt; normcontrole groen zonder normwijziging (modelconsistentie-norm.log).
+De hierop volgende bewijscommit verandert alleen die projecties en dit verslag.
+Volledige voorbereiding van deze nieuwe kandidaat en remote CI blijven vereist.
+
 ### Integratie met actuele main — 30 december 2026
 
 De volledige lokale voorbereiding op 35f10bc7519842172d09cfa7342e6dae167703ba

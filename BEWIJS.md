@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4079 bestanden en 28042 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4082 bestanden en 28062 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,10 +12,10 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 4079 |
-| losse beweringen (`test(...)`) | 28042 |
+| toetsbestanden | 4082 |
+| losse beweringen (`test(...)`) | 28062 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 927 |
-| **gezakt** op een mutatie (bewezen gevoelig) | 3718 |
+| **gezakt** op een mutatie (bewezen gevoelig) | 3721 |
 | **overleefd**: geen mutatie kreeg hem rood | 1 (waarvan 1 met minder dan 8 pogingen) |
 | niet te meten (al rood, geen module gevonden, ...) | 228 |
 | alleen in de kop *genoemd*, nog niet gemeten | 5 |
@@ -37,7 +37,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3497 bestanden, 26874 beweringen.
+3498 bestanden, 26881 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3198,6 +3198,7 @@ toets omvalt.
 | `verkoop-opgave.test.js` | 4 | gezakt op `voorwaarde-omkeren#0` | WAT EEN VERKOPER VAN EEN REIS OPGEEFT (kern/luchthaven/verkoop-opgave.js), los van de vlucht waar het op komt te staan. Wat hier bewezen wordt: - een plek telt alleen als hij helemaal is ingevuld, tot en met de polen... |
 | `verkoopafspraak.test.js` | 7 | gezakt op `liegpoort /api/` | De verkoopafspraak over de echte server: aanvaarden, inhouden na levering en teruggeven na een terugbetaling. De rekenregels zelf staan in test/verkoopcommissie.test.js. |
 | `verkoopcommissie.test.js` | 22 | gezakt op `voorwaarde-omkeren#0` | De verkoopcommissie: 15, 5 of 0 procent (PRIJZEN.md par. 9.3.5). |
+| `verkoopcredit.test.js` | 7 | gezakt op `===->!==#0` | DE BTW NA EEN ANNULERING OF TERUGSTORTING: de factuur krijgt een creditnota. De omzet daalde al, maar de aangifte telt facturen. |
 | `verraad.test.js` | 26 | gezakt op `true->false#0` | DE VERRAADSMOTOR (server/lib/verraad.js) -- de wereld laten liegen. WAT HIER OP HET SPEL STAAT. |
 | `verraadfase.test.js` | 5 | gezakt op `false->true#0` | DE OPSTARTPOORT VAN DE VERRAADSMOTOR. server/lib/verraadfase.js houdt de sabotage tegen zolang de server nog niet luistert. |
 | `verraadtelling.test.js` | 13 | gezakt op `===->!==#0` | DE ZES GETALLEN VAN DE VERRAADRONDE (scripts/lib/verraadtelling.js). WAAROM DEZE APART GETOETST WORDEN. |
@@ -3541,7 +3542,7 @@ toets omvalt.
 
 ## Schermtoetsen (`npm run e2e`, met een browser)
 
-582 bestanden, 1168 beweringen.
+584 bestanden, 1181 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3739,7 +3740,8 @@ toets omvalt.
 | `juridisch-ds.e2e.js` | 4 | gezakt op `liegpoort /api/` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `juridischeschermen.e2e.js` | 1 | geen bronmutatie mogelijk | DE VIER JURIDISCHE PAGINA'S: STAAT ERIN WAT ERIN MOET? WAAROM DIT EEN TOETS VERDIENT Dit zijn de saaiste schermen van het huis en tegelijk de enige waar een ontbrekende alinea een boete oplevert. |
 | `kaart-ds.e2e.js` | 1 | -- | Echte geo:-klik op een volledige DS-host en een bestaande host. Dit bewijst presentatie, focus en toegankelijkheid; parseGeo heeft zijn eigen unittests. |
-| `kantoor-geld.e2e.js` | 7 | gezakt op `liegpoort /api/` | GELDHERSTEL OP HET SCHERM: Design System, Edge en Rahul in een echte browser. Een medewerker met alleen een kantoorsessie betaalt een factuur terug met een echte (virtuele) passkey; boven de grens wacht een tweede mens. |
+| `kantoor-geld.e2e.js` | 8 | gezakt op `liegpoort /api/` | GELDHERSTEL OP HET SCHERM: Design System, Edge en Rahul in een echte browser. Een medewerker met alleen een kantoorsessie betaalt een factuur terug met een echte (virtuele) passkey; boven de grens wacht een tweede mens. |
+| `kantoor-stad.e2e.js` | 7 | gezakt op `liegpoort /api/` | STAD BEHEREN IN EEN ECHTE BROWSER: elke handeling uit de lijst wordt hier gebruikt. Het scherm is een lijst (public/apps/kantoor-stad/handelingen.js). |
 | `kantoor-wacht.e2e.js` | 1 | gezakt op `liegpoort /api/` | WIE OP HET KANTOOR WACHT, KRIJGT ANTWOORD: de voogdij van een jongere en het trainingskamp van een sportclub, helemaal door de schermen heen. De routes bestonden al, maar niemand zag dat er iets van hem gevraagd werd. |
 | `kantoor.e2e.js` | 1 | gezakt op `liegpoort /api/` | Scherm-test voor RTG Kantoor, de samenhanglaag over de kantoorwereld. Wat hier bewezen wordt is de belofte van laag 2 uit PLATFORM.md, en niet of de agenda werkt -- dat toetst test/agenda.e2e.js. |
 | `kantoordeur-passkey.e2e.js` | 1 | gezakt op `liegpoort /api/` | EEN KANTOORDEUR IN PRODUCTIE: DE PASSKEY, OP DRIE SCHERMEN EEN WEG. De eigenaar logde in productie in met zijn eigen account en kwam niet in het kantoor. |
@@ -4078,6 +4080,7 @@ toets omvalt.
 | `werkcontract-tekenen.e2e.js` | 1 | gezakt op `liegpoort /api/` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `werkdocument-ds.e2e.js` | 1 | gezakt op `liegpoort /api/` | Echte Room-routes/controllers en via de API opgebouwde lokale dossiers. Bewijst presentatie en navigatie; geen financiële/rolkwalificatie of besluiten. |
 | `werkhandelingen.e2e.js` | 1 | gezakt op `browser-export-weg#0` | RTG Werk OS in een echte browser: kiezen op naam in plaats van een id overtypen, een vraag die op het scherm antwoordt, iemand uit dienst zetten, en Rahul die u naar een formulier brengt dat pas bestaat als zijn... |
+| `werkleren.e2e.js` | 5 | gezakt op `liegpoort /api/` | RTG Werk OS in een echte browser: de leerlus van begin tot eind. Een storing wordt een les, de les een voorstel, het besluit een nieuwe versie van het artikel, en wie dat artikel later opent ziet waarom het zo is. |
 | `werkmerk.e2e.js` | 1 | gezakt op `&&->||#1` | HET MERK VAN DE KLANT IN EEN ECHTE BROWSER -- en waar het ophoudt. Dit is de white-label-vraag op het scherm waar hij toe doet: de medewerker van een klant ziet zijn eigen organisatie boven zijn werkruimte staan. |
 | `werkos-schil.e2e.js` | 2 | gezakt op `return-weg#0` | De vaste WerkOS-schil moet op elke breedte dezelfde drie bedieningslagen houden. Deze componenttoets gebruikt het echte gedeelde script, maar een klein tabmodel: zo bewaken we navigatie en maatvoering zonder inlogdata. |
 | `werkplek-tweede.e2e.js` | 4 | gezakt op `liegpoort /api/` | DE TWEEDE STAP VAN DE WERKPLEKINLOG IN EEN ECHTE BROWSER (N19). test/werkplek-tweede.test.js bewijst de server: met de tweede factor aan geeft /api/supplier/mijn/login op het wachtwoord alleen een bewijs. |

@@ -7,6 +7,7 @@
    handeling en melding in dezelfde vastlegging. Een melding draagt plaats, data en
    codenaam, nooit wat iemand schreef; de reden van een afzegging is voor de ander
    bedoeld en gaat wel mee. */
+const { datumIn, hhmmIn } = require('../tijdzone');
 module.exports = (ctx, api, { notify, notifySupplier, keyVan }) => {
   const { boekingen, huizen } = ctx;
   const vind = ref => boekingen().find(x => x.ref === String(ref || ''));
@@ -34,7 +35,7 @@ module.exports = (ctx, api, { notify, notifySupplier, keyVan }) => {
     if (uit && !uit.error && !uit.herhaald) vertel(k, vind(nr), uit, codenaam);
     return uit;
   };
-  const termijn = b => new Date(b.betaalVoor).toLocaleString('nl-NL', { timeZone: 'Europe/Amsterdam', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+  const termijn = b => datumIn(new Date(b.betaalVoor)) + ' om ' + hhmmIn(new Date(b.betaalVoor)) + ' uur';
   const isGast = (b, codenaam) => b.gast === codenaam;
 
   const bedrag = n => ctx.geld.euro(Math.round(n * 100));

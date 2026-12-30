@@ -227,8 +227,8 @@ const api = (pad, body, herkans) => fetch(pad, {
   if (p) return p;
   if (!r.ok) throw Object.assign(new Error(d.error || 'Er ging iets mis.'), { data: d }); return d; });
 const bedrag = n => '\u20AC\u00A0' + (Number(n) || 0).toFixed(2).replace('.', ',');
-const opDag = d => new Date(d + 'T12:00:00').toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' });
-const opTijd = d => new Date(d).toLocaleString('nl-NL', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+const opDag = d => new Date(d + 'T12:00:00').toLocaleDateString(document.documentElement.lang || undefined, { day: 'numeric', month: 'long' });
+const opTijd = d => new Date(d).toLocaleString(document.documentElement.lang || undefined, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 /* Wat er met het geld van een verblijf is, voor de gast en voor de host. De bedragen
    komen van de server (server/kern/thuis/geld.js). */
 function geldZin(b, host){

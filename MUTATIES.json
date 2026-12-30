@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T22:07:41.091Z",
-    "commit": "bd99caa333",
+    "op": "2026-12-30T04:43:45.399Z",
+    "commit": "6050d47bab",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -27719,7 +27719,7 @@
       "staat": "gezakt",
       "module": "server/db/overschrijft.js",
       "operator": "false->true#0",
-      "gezakt": 2,
+      "gezakt": 6,
       "geprobeerd": 1
     },
     "volscherm-ds.e2e.js": {

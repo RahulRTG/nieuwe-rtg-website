@@ -13,7 +13,7 @@ const meld = (l, body = {}) => f.post('/api/rtfos/vrijwilliger-mijn/aanmelden', 
 const beslis = (akkoord, wie = ouder, welk = id) => f.post('/api/rtfos/vrijwilliger-ouder/beslis', { id: welk, akkoord }, wie.token);
 const rijen = async () => (await f.o('vrijwilligers', { stad: f.stad }, f.coord.kantoor)).vrijwilligers;
 const kantoor = (pad, body) => f.post('/api/rtfos/' + pad, body, f.coord.kantoor);
-const wachtOp = async (l, titel) => { let r = []; for (let i = 0; i < 40 && !r.length; i++) { r = await f.berichten(l, titel); if (!r.length) await new Promise(k => setTimeout(k, 250)); } return r; };
+const wachtOp = (l, titel) => h.wachtOpWaarde(async () => { const r = await f.berichten(l, titel); return r.length && r; }, { ms: 10000, wat: 'het bericht: ' + titel });
 
 test.before(async () => {
   f = await rtflus('jong', { rol: 'projectleider', vlaggen: ['volunteer_management', 'food_distribution', 'youth_programs', 'events'],

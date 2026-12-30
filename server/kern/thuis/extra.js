@@ -104,7 +104,7 @@ module.exports = (ctx) => {
       inkomstenTotaal: inkomsten, bezettingPct: Math.min(100, Math.round(bezetteNachten / capaciteit * 100)),
       superhost: superhost(codenaam),
       uitbetaling: String(codenaam).startsWith('zaak:')
-        ? 'RTG rekent verblijven nog niet af. Spreek de betaling zelf af met uw gast. RTG rekent 0% commissie over de omzet; het lid betaalt momenteel ' + (ctx.servicePct ? ctx.servicePct() : 0) + '% servicekosten.'
+        ? 'RTG rekent verblijven nog niet af. Spreek de betaling zelf af met uw gast. RTG rekent over deze verblijven geen commissie; het lid betaalt momenteel ' + (ctx.servicePct ? ctx.servicePct() : 0) + '% servicekosten.'
         : 'RTG rekent verblijven nog niet af. Spreek de betaling zelf af met je gast. RTG houdt 0% in.' };
   }
 

@@ -109,8 +109,8 @@ function vrijstellingVoor(cap) {
   const zakelijk = Object.keys(caps.PROFIEL).filter(t => caps.mag(t, 'can_be_partner'));
   const missen = zakelijk.filter(t => !caps.mag(t, cap));
   if (missen.length) return null;
-  return 'elke zakelijke trede (' + zakelijk.join(', ') + ') bevat dit onderdeel, ' +
-    'dus deze regel kan geen enkele zaak iets afnemen';
+  return 'elke betaalde zakelijke trede (' + zakelijk.join(', ') + ') bevat dit onderdeel, en de ' +
+    'gratis basis heeft het nooit gehad, dus deze regel kan geen enkele zaak iets afnemen';
 }
 
 /* De regels die deze tabel voortbrengt, met per stuk of hij vrijgesteld is. Een

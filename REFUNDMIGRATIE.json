@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-30T02:05:09.229Z",
-  "commit": "b3d2a9826",
+  "op": "2026-12-30T03:57:24.736Z",
+  "commit": "64a762e3e",
   "boomVuil": false,
-  "boomAnders": 14,
+  "boomAnders": 11,
   "instrument": "scripts/refundmigratie.js",
   "node": "v22.24.0"
  },
@@ -12,9 +12,9 @@
  "grens": "De toewijzing van een bestand aan een collectie is lexicaal en dus een BOVENgrens: een bestand dat twee collecties noemt, staat bij allebei. Elke rij draagt daarom zijn `leesbreedte` -- `venster` is toegewezen uit vijftien regels rond de treffer en is scherp, `bestand` uit het hele bestand en is ruim. Het zegt ook niets over of een verklaring KLOPT -- alleen dat de plek nog bestaat. En het ziet geen lezer die de betaalstand via een hulpfunctie leest zonder `.paid` te noemen; dat is een ONDERgrens die naast de bovengrens staat en er niet tegen wegvalt.",
  "perCollectie": {
   "orders": {
-   "verklaard": 37,
+   "verklaard": 38,
    "onbekend": 0,
-   "om": 18,
+   "om": 19,
    "geenWerk": 19,
    "wacht": 0,
    "scherm": 7
@@ -121,6 +121,17 @@
    "stand": "om",
    "wat": "de bezorgstatus die de klant op zijn scherm volgt",
    "gedaan": "liet een teruggestorte bon doorvallen naar \"in de keuken\" -- `paid` blijft immers staan; een terugstorting is nu een eigen eindtoestand met een eigen zin"
+  },
+  {
+   "bestand": "server/kern/commercie/commissierekening.js",
+   "treffers": 1,
+   "laag": "server",
+   "leesbreedte": "bestand",
+   "collectie": "orders",
+   "soort": "telt",
+   "stand": "om",
+   "wat": "of er commissie op een verkoop staat, en hoeveel daarvan terug moet",
+   "gedaan": "vraagt levering en betaling, en rekent bij `refunded` het deel van de commissie terug dat bij het teruggestorte bedrag hoort"
   },
   {
    "bestand": "server/kern/ervaring/leden/annuleren.js",
@@ -584,7 +595,7 @@
   },
   {
    "bestand": "server/routes/supplier/orders/afhandeling.js",
-   "treffers": 3,
+   "treffers": 2,
    "laag": "server",
    "leesbreedte": "venster",
    "collectie": "orders",
@@ -757,13 +768,13 @@
  "onbekend": [],
  "verdwenen": [],
  "telling": {
-  "bestanden": 70,
-  "verklaard": 62,
+  "bestanden": 71,
+  "verklaard": 63,
   "onbekend": 0,
   "verdwenen": 0,
-  "server": 54,
+  "server": 55,
   "scherm": 8,
   "scherp": 59,
-  "ruim": 3
+  "ruim": 4
  }
 }

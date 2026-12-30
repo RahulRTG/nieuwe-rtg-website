@@ -45,16 +45,24 @@ module.exports = ({ salonProfielCompleet }) => {
     return true;
   }
 
-  // De poortstappen: elk met een eigen id, of hij klaar is, en een uitleg.
+  /* De poortstappen: elk met een eigen id, of hij klaar is, en een uitleg.
+     Twee hangen aan het abonnement, dat later in de opstart ontstaat; server/opzet/
+     kern-commissie.js hangt de lezer daarvan als `poortStappen.abonnement` op.
+     Zonder kassa in het abonnement geen rondleiding door de kassa. En een zaak met
+     `afspraakVereist` (toegelaten na het commissiebesluit) verkoopt pas via RTG als
+     zij de verkoopafspraak heeft aanvaard; een zaak van daarvoor wordt niets gevraagd. */
   function poortStappen(s) {
+    const abo = poortStappen.abonnement ? poortStappen.abonnement(s) : { kassa: true, afspraak: false };
     return [
       { id: 'salon', naam: 'Salon-pagina gevuld', klaar: salonProfielCompleet(s),
         tekst: 'Een bio en een foto, zodat leden je herkennen.' },
       { id: 'kassa', naam: 'Rondleiding kassa', klaar: rondleidingKlaar(s, 'kassa'),
         tekst: 'Je bent een keer door het kassasysteem gelopen.' },
       { id: 'werk', naam: 'Rondleiding werk-apps', klaar: rondleidingKlaar(s, 'werk'),
-        tekst: 'Je bent een keer door de werk-apps gelopen.' }
-    ];
+        tekst: 'Je bent een keer door de werk-apps gelopen.' },
+      { id: 'afspraak', naam: 'Verkoopafspraak aanvaard', klaar: abo.afspraak,
+        tekst: 'Je kent de commissie op verkopen via RTG en gaat ermee akkoord. Dat doet een manager in de boekhouding.' }
+    ].filter(x => (x.id !== 'kassa' || abo.kassa) && (x.id !== 'afspraak' || s.afspraakVereist));
   }
   function poortKlaar(s) { return poortStappen(s).every(x => x.klaar); }
 
@@ -67,13 +75,13 @@ module.exports = ({ salonProfielCompleet }) => {
 
   // Volledig beeld voor de app: de stappen, de rondleidingen en de online-staat.
   function poortBeeld(s) {
-    const stappen = poortStappen(s);
+    const stappen = poortStappen(s), nodig = id => stappen.some(x => x.id === id);
     return {
       online: zaakOnline(s),
       onlineGezet: s.online !== false,          // de knop-stand (los van compleetheid)
       klaar: stappen.every(x => x.klaar),        // mag de zaak online?
       stappen,
-      rondleidingen: RONDLEIDINGEN.map(r => ({ id: r.id, naam: r.naam, stappen: r.stappen,
+      rondleidingen: RONDLEIDINGEN.filter(r => r.id !== 'kassa' || nodig('kassa')).map(r => ({ id: r.id, naam: r.naam, stappen: r.stappen,
         klaar: rondleidingKlaar(s, r.id),
         verplicht: VERPLICHTE_RONDLEIDINGEN.includes(r.id) }))
     };

@@ -225,7 +225,7 @@ test('nazorg is een expliciete documentaire projectie, nooit een gevalideerde co
   assert.equal(v.internDossier, undefined); assert.equal(v.antwoord.betaalOpdracht, undefined);
   assert.match(a.dekking.bewijs, /nazorgbronref is een ongeverifieerde verkopersverklaring, geen contractgoedkeuring/);
   assert.ok(a.dekking.volledig.some(s => s.includes('Nazorgvragen')));
-  assert.ok(a.dekking.nietGedekt.includes('Uitgevoerde contractwijzigingen, refunds en settlement'));
+  assert.ok(a.dekking.nietGedekt.includes('Uitgevoerde contractwijzigingen, settlement en teruggaven die het RTG-kantoor uitvoert'));
   v.onderdelen.push('NIET-OPSLAG');
   assert.deepEqual(h.db.data.reisAanvragen[0].keten.nazorg[0].onderdelen, ['hotel']);
 });

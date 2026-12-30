@@ -4754,7 +4754,11 @@ annuleringsvraag en een antwoord van de eigen verkoper. De reiziger gebruikt
 `POST /api/reisbureau/keten/nazorg`; kantoor en partner gebruiken respectievelijk
 `POST /api/office/reisbureau/keten/nazorg/antwoord` en
 `POST /api/supplier/reisbureau/keten/nazorg/antwoord`. Die handelingen veranderen
-geen oorspronkelijke offerte, levering of betaling. Een getypte bronreferentie
+geen oorspronkelijke offerte, levering of betaling. Aanvaardt de reiziger een
+annuleringsvoorstel (`POST /api/reisbureau/keten/nazorg/akkoord`), dan vervallen de
+onderdelen en gaat het geld terug (`reisbureau-ketenannulering.js` en
+`-ketenteruggave.js`); het bureau kan een open terugbetaling opnieuw proberen met
+`POST /api/supplier/reisbureau/keten/teruggave`. Een getypte bronreferentie
 is een verklaring, geen geverifieerde contractgoedkeuring of uitvoeringsbewijs.
 `reisbureau-ketencontract.js` maakt uitsluitend positieve projecties: de
 reiziger krijgt geen inkoopverdeling, de aanbieder geen klantkey, marge of

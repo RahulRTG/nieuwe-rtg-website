@@ -73,6 +73,8 @@ module.exports = (kern) => {
       } catch (e) {
         // wat hiervoor betaald is, is betaald: alleen half domeinwerk (een mislukte afwikkeling) gaat terug
         if (!e || e.code !== 'BETAAL_AFHANDELING_MISLUKT') werkStaat();
+        const geenPlek = require('../../kern/betaalwaarheid/bewijsruimte').weigering(e, w && w.id);
+        if (geenPlek) return res.status(geenPlek.status).json(geenPlek);
         return res.status(502).json({ betalingId: w ? w.id : null,
           error: w ? 'De betaling gaf geen uitsluitsel. Betaal niet opnieuw: RTG zoekt het na met dezelfde sleutel.'
             : 'Betaling kon niet worden gestart.' });

@@ -57,7 +57,7 @@ function tuig(begin) {
       if (e.factType === 'payment.ledger.posted') per[e.subjectRef.id] = (per[e.subjectRef.id] || 0) + 1;
     return { per, heel: require('../server/kern/bewijsvlak/ledger-verifier').verifieerLedger(vast.ledger || []).ok, regels: (vast.ledger || []).length };
   };
-  return { o, bw, bank, gebeld, start, nog, metBewijs, bewijs, alle: vastgelegd, rij: () => vastgelegd()[0],
+  return { db: () => db.data, save, o, bw, bank, gebeld, start, nog, metBewijs, bewijs, alle: vastgelegd, rij: () => vastgelegd()[0],
     soorten: () => vastgelegd()[0].gebeurtenissen.map(g => g.soort) };
 }
 
@@ -252,6 +252,41 @@ test('weigert het bewijsvlak, dan staat de uitkomst van de bank er toch, en hoor
   assert.deepEqual([w.rij().status, w.rij().providerId], ['BEVESTIGD', 'pi_1']);
   assert.deepEqual([w.bewijs().per, w.bewijs().heel], [{}, true]);
   assert.equal(w.gebeld.length, 1);
+});
+
+/* Bijna geen plek meer voor bewijs (server/kern/betaalwaarheid/bewijsruimte.js): 10.000 past er in dit vak. */
+const bewijsVan = n => ({ trustEvidence: { v3: { conflicts: Object.fromEntries(Array.from({ length: n }, (_, i) => ['c' + i, { nr: i }])) } } });
+
+test('is er geen plek meer voor het bewijs, dan wordt de bank niet gebeld en leest de klant dat er niets is afgeschreven', async t => {
+  const w = tuig(bewijsVan(9800)); w.metBewijs(t);
+  const fout = await w.start({ geweigerd: true }).then(() => null, e => e);
+  assert.equal(fout.code, 'BETAALBEWIJS_GEEN_RUIMTE'); assert.equal(fout.nietVerstuurd, true);
+  assert.deepEqual(w.gebeld, []);
+  const { weigering } = require('../server/kern/betaalwaarheid/bewijsruimte');
+  assert.deepEqual([weigering(fout, 'BW-1').status, weigering(fout, 'BW-1').betalingId], [503, 'BW-1']);
+  assert.match(weigering(fout).error, /niets afgeschreven/);
+  assert.equal(weigering(new Error('iets anders')), null);
+});
+
+test('een betaling die al aan de bank is aangeboden mag nog af, ook als er voor een nieuwe geen plek is', async t => {
+  const w = tuig(bewijsVan(9799)); w.metBewijs(t); w.bank.fout = { code: 'ECONNRESET' };
+  await assert.rejects(w.start(), /geen antwoord van de bank/);
+  await w.o.verzoek(() => { w.db().trustEvidence.v3.conflicts.erbij = { nr: -1 }; w.save(); });
+  assert.equal(require('../server/kern/betaalwaarheid/bewijsruimte').stand(), 'vol');
+  w.bank.fout = null;
+  await w.start();
+  assert.equal(w.rij().status, 'BEVESTIGD');
+  await assert.rejects(w.o.verzoek(() => w.nog('rek-2', [])), { code: 'BETAALBEWIJS_GEEN_RUIMTE' });
+  assert.equal(w.gebeld.filter(g => g.wat === 'betaling').length, 2, 'twee keer voor de eerste, nooit voor de tweede');
+});
+
+test('de stand waarschuwt ruim op tijd, en neemt het bewijsvlak na een storing niets meer aan dan begint er niets', () => {
+  const { stand } = require('../server/kern/betaalwaarheid/bewijsruimte');
+  const vlak = (used, evidence, schrijfbaar = true) => ({ ledger: { capacity: () => ({ records: { used, limit: 1000 } }) },
+    v3: { schrijfbaar: () => schrijfbaar, store: { capacity: () => ({ evidence: { used: evidence, limit: 500 } }) } } });
+  assert.deepEqual([[0, 0], [799, 399], [800, 0], [979, 0], [980, 0], [0, 490], [1000, 0]].map(x => stand(vlak(...x))),
+    ['ruim', 'ruim', 'bijna-vol', 'bijna-vol', 'vol', 'vol', 'vol']);
+  assert.equal(stand(vlak(0, 0, false)), 'dicht');
 });
 
 test('geeft de bank geen antwoord, dan liggen de poging en het bewijs daarvan samen vast', async t => {

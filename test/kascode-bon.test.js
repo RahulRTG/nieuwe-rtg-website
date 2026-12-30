@@ -151,6 +151,11 @@ test('staat opladen dicht, dan gaat de code terug: later betaalt zij niet alsnog
   o.w.stuk.opladen = { status: 503, error: 'Nu even niet.', capability: 'geld.opwaarderen' };
   assert.equal((await o.int()).status, 503);
   assert.deepEqual([rij(o.w).stand, await o.vanBon()], ['open', {}]);
+  // de bank is niet gebeld omdat er geen plek is voor het bewijs (kern/betaalwaarheid/bewijsruimte.js): ook dan hangt er niets
+  const { CODE, weigering } = require('../server/kern/betaalwaarheid/bewijsruimte');
+  o.w.stuk.opladen = weigering({ code: CODE }, 'BW-1');
+  assert.equal((await o.int()).status, 503);
+  assert.deepEqual([rij(o.w).stand, await o.vanBon()], ['open', {}]);
   // een storing zonder die reden zegt niets over het geld: dan blijft de betaling staan
   o.w.stuk.opladen = { status: 503, error: 'De bank antwoordt niet.' };
   assert.equal((await o.int()).status, 503);

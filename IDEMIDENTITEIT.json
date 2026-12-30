@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-30T07:46:50.513Z",
-    "commit": "4b8ec729d8",
+    "op": "2026-12-30T09:16:51.644Z",
+    "commit": "127d311460",
     "boomVuil": false,
-    "boomAnders": 16,
+    "boomAnders": 19,
     "instrument": "scripts/idemidentiteit.js",
     "node": "v26.15.1"
   },
@@ -664,7 +664,7 @@
     },
     {
       "bestand": "server/kern/directpay/betalen.js",
-      "regel": 85,
+      "regel": 87,
       "opzoeker": "idemZoek",
       "gevondenAls": "b",
       "vergeleken": [

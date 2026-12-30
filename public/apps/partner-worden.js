@@ -94,7 +94,7 @@
 
   form.addEventListener('submit', async event => {
     event.preventDefault();
-    if (!token) { toon('Open eerst de Business Pass en log in. Kom daarna terug naar dit formulier.', 'bad'); return; }
+    if (!token) { toon('Log eerst in met uw RTG-account, of maak gratis een account. Kom daarna terug naar dit formulier.', 'bad'); return; }
     if (!form.reportValidity()) return;
     knop.disabled = true;
     const data = Object.fromEntries(new FormData(form).entries());
@@ -103,7 +103,7 @@
     bewijsVelden.querySelectorAll('[data-bewijs]').forEach(i => { data.bewijzen[i.dataset.bewijs] = i.value.trim(); });
     try {
       const antwoord = await post('/partner/apply', data);
-      toon('Aanvraag ontvangen. ' + antwoord.toelating.controles + ' controles bewaken nu de toelating; zonder compleet dossier ontstaat geen bedrijfscode.', 'good');
+      toon('Aanvraag ontvangen. ' + antwoord.toelating.controles + ' controles bewaken nu de toelating; zonder compleet dossier ontstaat geen bedrijfscode.' + (antwoord.abonnement === 'gratis' ? ' Uw zaak begint gratis; de commissie leest en aanvaardt u voordat u online gaat.' : ''), 'good');
       form.reset(); land.value = 'NL'; stelLandIn(); laadStatus();
     } catch (err) { toon(err.message, 'bad'); }
     finally { knop.disabled = false; }

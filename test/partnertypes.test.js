@@ -2,11 +2,10 @@
    van wat RTG per bedrijfstype en land vraagt) en /api/partner/applications/mijn
    (de eigen aanvragen met hun toelatingsstand).
 
-   Wat hier op het spel staat is de POORT. Sinds de ladderronde staat de
-   typekaart achter can_be_partner: wat eruit komt is de volledige eisenkaart
-   van dit huis, en die hoort bij wie partner MAG worden -- niet bij wie het
-   adres raadt. De ladder handhaaft dat op norm nul (49c375c0); deze toets zegt
-   het per ingang, met de inhoud erbij zodra de deur wel opengaat.
+   Wat hier op het spel staat is de POORT. Elk lid met een eigen account mag een
+   zaak aanmelden (PRIJZEN.md par. 9.3, kern/paseis.js) en ziet dus de eisenkaart.
+   Wie niet is ingelogd, ziet haar niet: na goedkeuring wordt het account de eerste
+   manager van de zaak, dus er moet een mens achter de vraag staan.
 
    Draai los: node --test test/partnertypes.test.js */
 const test = require('node:test');
@@ -31,12 +30,20 @@ async function lid(tier) {
   return r.body.token;
 }
 
-test('de typekaart is niet voor wie het adres raadt: anoniem en RTG Pass krijgen 403', async () => {
+test('de typekaart vraagt een eigen account: anoniem en een vals token krijgen haar niet', async () => {
   const anoniem = await post('/api/partner/types');
   assert.equal(anoniem.status, 403, 'zonder token blijft de kaart dicht');
-  assert.match(anoniem.body.error, /partner/i, 'en de reden noemt de partnereis');
-  const rtg = await post('/api/partner/types', {}, await lid('rtg'));
-  assert.equal(rtg.status, 403, 'een RTG Pass mag geen partner zijn, dus ook geen kaart');
+  assert.match(anoniem.body.error, /eigen RTG-account/, 'en de reden zegt wat er nodig is');
+  assert.equal(anoniem.body.types, undefined, 'er lekt niets van de kaart mee');
+  const vals = await post('/api/partner/types', {}, 'verzonnen-token');
+  assert.ok([401, 403].includes(vals.status), 'een verzonnen token opent niets');
+  assert.equal(vals.body.types, undefined);
+});
+
+test('een gratis RTG-account is genoeg voor de kaart', async () => {
+  const d = await post('/api/partner/types', {}, await lid('rtg'));
+  assert.equal(d.status, 200);
+  assert.ok((d.body.types || []).length >= 5, 'dezelfde kaart als bij een zakelijke pas');
 });
 
 test('met een Business Pass komt de volle kaart: types, landen en handelseisen', async () => {

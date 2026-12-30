@@ -3,13 +3,16 @@
  "uitleg": "Welk bestand in public/ noemt welk API-pad. Gelezen met de lexer (dus zonder commentaar) zodat ook de bundeldelen meetellen, die niet parsen. De bewering per vondst is \"dit bestand noemt dit pad\" -- niet \"roept het aan\".",
  "stempel": {
   "op": "2026-12-30",
-  "commit": "a5d7af54f",
+  "commit": "e6e524767",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
-   "boomVuil": false,
+   "boomVuil": true,
    "ongecommitteInvoer": [
-    "ROUTEBRON.json"
+    "public/apps/kantoor-geld/factuur.js",
+    "public/apps/kantoor-geld/overig.js",
+    "public/apps/kantoor-stad/handelingen-bestuur.js",
+    "public/apps/kantoor-stad/handelingen.js"
    ],
    "bestanden": [
     "ROUTEBRON.json",
@@ -2373,7 +2376,9 @@
     }
    ],
    "omgevingGekopieerd": false,
-   "omgeving": [],
+   "omgeving": [
+    "SANDBOX_NODE_STARTUP"
+   ],
    "onwaarneembaar": [],
    "nodeHoofdversie": 22
   }
@@ -9543,10 +9548,10 @@
   "bekendePaden": 5845
  },
  "gemeten": {
-  "schermenMetPad": 567,
+  "schermenMetPad": 569,
   "nietGelezen": 0,
-  "exactePaden": 2008,
-  "verwijzingen": 2366,
+  "exactePaden": 2014,
+  "verwijzingen": 2372,
   "voorvoegsels": 105,
   "basisPaden": 3,
   "doodPad": 0,
@@ -16152,6 +16157,48 @@
    "pad": "/api/betaaldiensttarief",
    "schermen": [
     "public/apps/juridisch/partnervoorwaarden.html"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/office/pay/factuurcorrectie/gronden",
+   "schermen": [
+    "public/apps/kantoor-geld/factuur.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/office/pay/factuurcorrectie/zoek",
+   "schermen": [
+    "public/apps/kantoor-geld/factuur.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/office/bank/bevoegdheid",
+   "schermen": [
+    "public/apps/kantoor-geld/overig.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/office/bank/mislukking",
+   "schermen": [
+    "public/apps/kantoor-geld/overig.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/office/commercie/openstaand",
+   "schermen": [
+    "public/apps/kantoor-geld/overig.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/office/reisbureau/terugboeking",
+   "schermen": [
+    "public/apps/kantoor-geld/overig.js"
    ],
    "aantal": 1
   },
@@ -26471,6 +26518,24 @@
    "bestand": "public/apps/juridisch/voorwaarden.html",
    "exact": [
     "/api/pasprijzen"
+   ],
+   "voorvoegsels": []
+  },
+  {
+   "bestand": "public/apps/kantoor-geld/factuur.js",
+   "exact": [
+    "/api/office/pay/factuurcorrectie/gronden",
+    "/api/office/pay/factuurcorrectie/zoek"
+   ],
+   "voorvoegsels": []
+  },
+  {
+   "bestand": "public/apps/kantoor-geld/overig.js",
+   "exact": [
+    "/api/office/bank/bevoegdheid",
+    "/api/office/bank/mislukking",
+    "/api/office/commercie/openstaand",
+    "/api/office/reisbureau/terugboeking"
    ],
    "voorvoegsels": []
   },

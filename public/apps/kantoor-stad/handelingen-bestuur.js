@@ -21,7 +21,7 @@
     ['Wie mag dit bedrag besluiten', 'mandaat', [['bedrag', 'Bedrag in euro', 'getal'], ['kritiek', 'Het raakt iets veiligheidskritieks', 'vink']], 'toon'],
     ['Besluiten bekijken', 'besluiten', [['status', 'Stand (optioneel)', 'keuze:ingediend=Ingediend,aangenomen=Aangenomen,verworpen=Verworpen']], 'toon'],
     ['Besluit openen', 'besluit', [['id', 'Besluit', 'kies:besluit']], 'toon'],
-    ['Voorstel indienen', 'voorstel', [['orgaan', 'Bij welk orgaan', 'kies:beslisorgaan'], ['titel', 'Waar gaat het over', 'tekst'], ['toelichting', 'Toelichting (optioneel)', 'lang'], ['bedrag', 'Bedrag in euro (optioneel)', 'getal'], ['projectId', 'Project (optioneel)', 'kies:project'], ['gebied', 'Gebied (optioneel)', 'kies:gebied']]],
+    ['Voorstel aan een orgaan voorleggen', 'voorstel', [['orgaan', 'Bij welk orgaan', 'kies:beslisorgaan'], ['titel', 'Waar gaat het over', 'tekst'], ['toelichting', 'Toelichting (optioneel)', 'lang'], ['bedrag', 'Bedrag in euro (optioneel)', 'getal'], ['projectId', 'Project (optioneel)', 'kies:project'], ['gebied', 'Gebied (optioneel)', 'kies:gebied']]],
     ['Advies vastleggen', 'advies', [['besluitId', 'Voorstel', 'kies:voorstel'], ['orgaan', 'Van wie', 'kies:adviesorgaan'], ['standpunt', 'Standpunt', 'keuze:voor=Voor,tegen=Tegen,aandacht=Vraagt aandacht'], ['toelichting', 'Toelichting (optioneel)', 'lang']]],
     ['Stem vastleggen', 'stem', [['besluitId', 'Voorstel', 'kies:voorstel'], ['fractie', 'Fractie of collegelid', 'tekst'], ['zetels', 'Zetels, bij een nieuwe fractie (optioneel)', 'getal'], ['voor', 'Stemt voor', 'keuze:ja=Voor,nee=Tegen']]],
     ['Uitslag vaststellen', 'besluit/sluit', [['besluitId', 'Voorstel', 'kies:voorstel']]],

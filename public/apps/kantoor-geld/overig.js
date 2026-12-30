@@ -6,7 +6,7 @@
   var K = w.RTGKantoorScherm, $ = K.$, stand = '';
 
   K.formulier('reisForm', 'reisUit', function (v, f) {
-    return K.api('reisbureau/terugboeking', { ref: v.ref, reden: v.reden }).then(function (r) {
+    return K.api('/api/office/reisbureau/terugboeking', { ref: v.ref, reden: v.reden }).then(function (r) {
       f.reset();
       return 'Teruggave ' + r.recht + ' van ' + K.euro(r.centen) + ' staat klaar. Voer hem uit in de kamer Reisbureau.';
     });
@@ -22,7 +22,7 @@
   });
 
   K.formulier('misForm', 'misUit', function (v, f) {
-    return K.api('bank/mislukking', { sleutel: v.sleutel, reden: v.reden }).then(function (r) {
+    return K.api('/api/office/bank/mislukking', { sleutel: v.sleutel, reden: v.reden }).then(function (r) {
       f.reset();
       return (r.herhaald ? 'Deze betaling was al gemeld en telt niet nog eens. ' : 'Gemeld. ') +
         (r.nood ? 'RTG Rekening staat in de noodstand; betalingen lopen via de kaart. Herstellen doet u in de kamer RTG Rekening.'
@@ -44,12 +44,12 @@
     });
   });
   d.addEventListener('kantoorscherm:open', function () {
-    K.api('bank/bevoegdheid', {}).then(function (r) {
+    K.api('/api/office/bank/bevoegdheid', {}).then(function (r) {
       var s = r.terugstorting && r.terugstorting.stand || r.terugstorting;
       if (s !== 'open' && s !== 'gesloten') throw new Error('De stand is nu niet te lezen.');
       toonStand(s); $('stortForm').hidden = false;
     }).catch(function (fout) { $('stortStand').textContent = fout.message; });
-    K.api('commercie/openstaand', {}).then(function (r) {
+    K.api('/api/office/commercie/openstaand', {}).then(function (r) {
       var c = r.zonderCreditnota;
       if (!c || typeof c.aantal !== 'number') throw new Error('De telling is nu niet te lezen.');
       $('creditStand').textContent = !c.aantal ? 'Er zijn geen oude terugbetalingen zonder creditnota.'

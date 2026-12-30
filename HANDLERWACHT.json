@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-30T17:14:41.650Z",
-  "commit": "3481e6a88",
+  "op": "2026-12-30T18:50:18.398Z",
+  "commit": "0f35b1350",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/handlerwacht.js",
@@ -361,7 +361,7 @@
   },
   {
    "sleutel": "POST /api/aanmelding/bewijs",
-   "bestand": "server/routes/aanmeldingen.js:123",
+   "bestand": "server/routes/aanmeldingen.js:121",
    "staat": "openbaar",
    "reden": "hoort bij de aanvraag zelf; de aanvrager heeft nog geen sessie, en aftekenen zit wel achter het kantoor"
   },

@@ -1,11 +1,47 @@
 {
   "stempel": {
-    "op": "2026-12-29T19:24:55.500Z",
-    "commit": "6f8007c21",
+    "op": "2026-12-30T03:26:18.802Z",
+    "commit": "7e9c0ae97",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mensmutatie.js",
-    "node": "v24.24.0"
+    "node": "v24.24.0",
+    "invoer": {
+      "meting": "invoerspoor",
+      "versie": 1,
+      "boomVuil": false,
+      "ongecommitteInvoer": [],
+      "bestanden": [
+        "scripts/lib/basis.js",
+        "scripts/lib/stempel.js",
+        "scripts/mensmutatie.js"
+      ],
+      "bestaat": [],
+      "mappen": [],
+      "omgevingGekopieerd": false,
+      "omgeving": [],
+      "onwaarneembaar": [
+        "git checkout -- server/kern/stuur/beleid-lijsten.js",
+        "git checkout -- server/kern/stuur/classificatie.js",
+        "git checkout -- server/kern/stuur/goedkeuring.js",
+        "git checkout -- server/kern/stuur/lus.js",
+        "git checkout -- server/kern/stuur/luscontext.js",
+        "git checkout -- server/kern/stuur/lusstap-kaart.js",
+        "git checkout -- server/kern/stuur/lusstap-plan.js",
+        "git checkout -- server/kern/stuur/menstaal.json",
+        "git checkout -- server/kern/stuur/plafond.js",
+        "git checkout -- server/kern/stuur/rail-corpus-context.js",
+        "git checkout -- server/kern/stuur/rail-corpus.js",
+        "node --test test/menscontext.test.js",
+        "node --test test/menstaal.test.js",
+        "node --test test/stuur-aanval.test.js",
+        "node --test test/stuurplafond.test.js",
+        "node --test test/stuurrail.test.js",
+        "node --test test/stuurspoor.test.js",
+        "node scripts/menstaalproef.js --controle --stil"
+      ],
+      "nodeHoofdversie": 24
+    }
   },
   "wat": "de tien mutaties uit de opdracht, een voor een aangebracht in de ECHTE bron van de menselijke uitvoeringsketen; per mutatie welke wacht afging en met welke melding",
   "meet": "server/kern/stuur/ tegen 7 wachten",
@@ -72,6 +108,7 @@
       "weg": "de echte resolver draait niet en INTENT_RESOLVED wordt niet gemerkt",
       "hoortTeZakken": "het spoor is incompleet",
       "bestanden": [
+        "server/kern/stuur/lusstap-kaart.js",
         "server/kern/stuur/lusstap.js"
       ],
       "staat": "GEZAKT",

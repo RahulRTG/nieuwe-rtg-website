@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4027 bestanden en 27436 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4029 bestanden en 27440 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 4027 |
-| losse beweringen (`test(...)`) | 27436 |
+| toetsbestanden | 4029 |
+| losse beweringen (`test(...)`) | 27440 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 940 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3427 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 198 |
-| alleen in de kop *genoemd*, nog niet gemeten | 36 |
-| niets van beide | 366 |
+| alleen in de kop *genoemd*, nog niet gemeten | 37 |
+| niets van beide | 367 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -3486,7 +3486,7 @@ toets omvalt.
 
 ## Schermtoetsen (`npm run e2e`, met een browser)
 
-581 bestanden, 1146 beweringen.
+583 bestanden, 1150 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3612,6 +3612,7 @@ toets omvalt.
 | `first-steps.e2e.js` | 1 | gezakt op `liegpoort /api/` | The approved first-visit designs against a real, empty RTG server. Photos and category buttons must never masquerade as account data or bookable stock. |
 | `flits-ds.e2e.js` | 4 | gezakt op `api-actie-weg#0` | RTG Flits op het RTG Design System: het bewijs van batch 4 uit TRAVELOS-MIGRATIE.md par. 3, in een echte browser tegen een echte server. |
 | `focus-ds.e2e.js` | 1 | -- | De echte FocusUI-owner op een DS- en bestaande host. De proef bewaakt dat sluiten nooit inhoud of domein-hidden wijzigt, dat een oude display:grid- regel de toestand niet doorbreekt en dat vergrote tekst bedienbaar... |
+| `foodcourt-ds.e2e.js` | 1 | -- | Food Court: DS-presentatie met bestaande reserveringsbron en toestemming. |
 | `foundation-coach-ds.e2e.js` | 2 | gezakt op `liegpoort /api/` | Echte Foundation-routes, serveruitgegeven gezinssessie van gekeurd ouderlid. Geen positieve API-stubs. |
 | `foundation-coach-kind-ds.e2e.js` | 6 | gezakt op `liegpoort /api/` | Echte accountgebonden gezinssessies en HTTP-readbacks. Geen positieve stubs. |
 | `foundation-dossier-schermen.e2e.js` | 1 | -- | Elk werkelijk gedeeld coachscherm, met een serveruitgegeven leeftijdspas. |
@@ -3956,6 +3957,7 @@ toets omvalt.
 | `toestel-kluisindex.e2e.js` | 1 | gezakt op `===->!==#0` | De zoekindex van de Toestelkluis in een ECHTE browser (TOESTEL.md par. 14). |
 | `toestel.e2e.js` | 1 | gezakt op `===->!==#0` | De toestelrekenlaag in een ECHTE browser tegen een ECHTE server (TOESTEL.md par. 3 en 9). |
 | `toestemming-scherm.e2e.js` | 1 | gezakt op `liegpoort /api/` | Schermtoets voor de lijst per soort. Die stond op apps/toestemming.html en is sinds de consolidatie (SCHERMEIGENAAR.json) een weergave van Wie heeft toegang tot mij; de toets opent daarom het OUDE adres en bewijst zo... |
+| `training-ds.e2e.js` | 3 | genoemd | Training: de DS-presentatie uit #821 met de bestaande widget-broncontroller. |
 | `trainingsschema-scherm.e2e.js` | 1 | gezakt op `liegpoort /api/` | Schermtoets voor apps/training.html (motor: kern/trainingsschema.js). Twee dingen worden hier op het scherm zelf nagekeken. |
 | `travel-cinematic.e2e.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `travel-conversation.e2e.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |

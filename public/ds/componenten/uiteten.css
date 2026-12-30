@@ -1,0 +1,58 @@
+/* Restaurants en avonden delen hun leesraam; de aanbieder bevestigt. */
+@layer rtg.component {
+ .ds-uiteten { color-scheme:light; }
+ .ds-uiteten:where([data-ds-weergave="donker"] *,[data-ds-weergave="rtg"] *) { color-scheme:dark; }
+ .ds-uiteten { background:var(--ds-grond);color:var(--ds-inkt);overflow-wrap:anywhere; }
+ .ds-uiteten .uitetenkop { display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--ds-ruimte-4);padding:var(--ds-ruimte-6);border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-uiteten .night-brand { display:flex;gap:var(--ds-ruimte-4);align-items:baseline;color:inherit;text-decoration:none; }
+ .ds-uiteten .night-brand span { font-family:var(--ds-letter-display);font-size:var(--ds-maat-kop); }
+ .ds-uiteten .night-brand b { font-size:var(--ds-maat-klein);font-weight:400;color:var(--ds-inkt-zacht); }
+ .ds-uiteten main { max-inline-size:64rem;margin-inline:auto;padding:var(--ds-ruimte-6);padding-block-end:calc(var(--ds-edge-hoogte) + 5rem); }
+ .ds-uiteten :is(h1,h2,h3,.dinner-display) { font-family:var(--ds-letter-display);font-weight:400;line-height:1.2; }
+ .ds-uiteten :is(.night-hero,.night-intro) h1 { font-size:clamp(2rem,4vw,3rem);max-inline-size:20ch;margin-block:var(--ds-ruimte-4); }
+ .ds-uiteten :is(.night-hero,.night-intro) { padding-block:var(--ds-ruimte-6); }
+ .ds-uiteten :is(.night-hero,.night-intro) p { max-inline-size:56ch;line-height:1.75; }
+ .ds-uiteten :is(.night-ey,.meta,.tag,.aantal,.lbl,.ey,.dienst,.sec,.wanneer,.vrij,.dinner-uitleg,.night-copy small,.night-assurance small) { color:var(--ds-inkt-zacht);font-size:var(--ds-maat-klein);line-height:1.75; }
+ .ds-uiteten :is(.uitetenkop,main,.blad,.rahulsheet) :is(button,a.terug,.night-primary,.night-secondary),.ds-uiteten .rahulfab { min-block-size:44px;max-inline-size:100%;padding:var(--ds-ruimte-3) var(--ds-ruimte-4);border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-inhoud);font:inherit;background:var(--ds-grond);color:var(--ds-inkt);text-decoration:none;cursor:pointer; }
+ .ds-uiteten :is(main,.blad,.rahulsheet) button:hover { border-color:var(--ds-metaal); }
+ .ds-uiteten :is(main,.blad,.rahulsheet) button:disabled { opacity:.5;cursor:default; }
+ .ds-uiteten :focus-visible { outline:2px solid var(--ds-focus);outline-offset:3px; }
+ .ds-uiteten :is(.night-actions,.night-switch,.chips,.slots,.rij,.step,.ev-rij,.rahulrij,.rahulkop,.night-nav) { display:flex;flex-wrap:wrap;gap:var(--ds-ruimte-3);align-items:center; }
+ .ds-uiteten :is(.night-switch,.chips,.night-nav) { padding-block:var(--ds-ruimte-4);border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-uiteten :is(.night-switch,.night-nav) a { display:inline-block;min-block-size:44px;padding:var(--ds-ruimte-3);color:inherit;text-decoration:none;border-block-end:1px solid transparent; }
+ .ds-uiteten :is(.night-switch,.night-nav) a:is(:hover,[aria-current="page"]) { border-block-end-color:var(--ds-metaal); }
+ .ds-uiteten .chips button { border:0;border-block-end:1px solid transparent; }
+ .ds-uiteten .chips .aan { border-block-end-color:var(--ds-accent);background:var(--ds-oppervlak-zacht); }
+ .ds-uiteten :is(input:not([type="checkbox"]),select) { min-inline-size:0;max-inline-size:100%;min-block-size:44px;padding:var(--ds-ruimte-3);font:inherit;background:var(--ds-grond);color:var(--ds-inkt);border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-inhoud); }
+ .ds-uiteten label:has(input[type="checkbox"]) { display:flex;align-items:center;gap:var(--ds-ruimte-3);min-block-size:44px;cursor:pointer; }
+ .ds-uiteten input[type="checkbox"] { appearance:none;display:grid;place-items:center;inline-size:var(--ds-doel);block-size:var(--ds-doel);padding:0;margin:0;flex:none;background:transparent;cursor:pointer; }
+ .ds-uiteten input[type="checkbox"]::before { content:"";inline-size:1.1rem;block-size:1.1rem;border:1px solid var(--ds-inkt-zacht);display:grid;place-items:center;font-size:var(--ds-maat-klein);line-height:1; }
+ .ds-uiteten input[type="checkbox"]:checked::before { content:"✓";background:var(--ds-accent);color:var(--ds-cover-inkt);border-color:var(--ds-accent); }
+ .ds-uiteten .night-search { inline-size:100%;margin-block:var(--ds-ruimte-4); }
+ .ds-uiteten .lijst { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:var(--ds-ruimte-6);margin-block:var(--ds-ruimte-6); }
+ .ds-uiteten .lijst .resto { display:flex;flex-direction:column;align-items:start;gap:var(--ds-ruimte-2);text-align:start;border:0;border-block-end:1px solid var(--ds-lijnkleur);padding-inline:0;padding-block:var(--ds-ruimte-6); }
+ .ds-uiteten .resto h3 { font-size:1.6rem;margin-block:var(--ds-ruimte-2); }
+ .ds-uiteten :is(.deal,.dicht,.vol) { font-size:var(--ds-maat-klein);border-inline-start:2px solid var(--ds-metaal);padding-inline-start:var(--ds-ruimte-3); }
+ .ds-uiteten :is(.dinner-context,.night-moment,.night-assurance,.ev) { padding-block:var(--ds-ruimte-6);border-block-end:1px solid var(--ds-lijnkleur);line-height:1.7; }
+ .ds-uiteten .night-moment { display:flex;flex-wrap:wrap;gap:var(--ds-ruimte-4); }
+ .ds-uiteten .night-copy { flex:1 1 14rem; }
+ .ds-uiteten :is(.night-copy small,.night-route,.night-assurance small) { display:block; }
+ .ds-uiteten .night-route { color:inherit;min-block-size:44px;padding-block:var(--ds-ruimte-3); }
+ .ds-uiteten :is(.night-state,.night-time,.dinner-aantal) { font-variant-numeric:tabular-nums; }
+ .ds-uiteten .dinner-aantal { min-inline-size:2rem;text-align:center; }
+ .ds-uiteten .blad { display:none;position:fixed;inset:0;z-index:80;background:var(--ds-grond);overflow:auto; }
+ .ds-uiteten .blad.open { display:block; }
+ .ds-uiteten .blad-kop { display:flex;flex-wrap:wrap;align-items:center;gap:var(--ds-ruimte-4);padding:var(--ds-ruimte-6);border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-uiteten .blad-kop h1 { font-size:var(--ds-maat-kop);margin-block:var(--ds-ruimte-2); }
+ .ds-uiteten .paneel { max-inline-size:42rem;margin-inline:auto;padding:var(--ds-ruimte-6);padding-block-end:calc(var(--ds-edge-hoogte) + 5rem); }
+ .ds-uiteten :is(.sec,.dienst,.ev-rij,#rReview,#rStatus) { margin-block:var(--ds-ruimte-4); }
+ .ds-uiteten .step button { min-inline-size:44px; }
+ .ds-uiteten :is(.leeg,.inlog) { color:var(--ds-inkt-zacht);padding-block:var(--ds-ruimte-6);line-height:1.75; }
+ .ds-uiteten .melding { position:fixed;inset-inline:var(--ds-ruimte-4);inset-block-end:calc(var(--ds-edge-hoogte) + 2rem);max-inline-size:36rem;margin-inline:auto;padding:var(--ds-ruimte-4);background:var(--ds-grond);color:var(--ds-inkt);border:1px solid var(--ds-lijnkleur);opacity:0;pointer-events:none;z-index:90; }
+ .ds-uiteten .rahulfab { margin:var(--ds-ruimte-6);margin-block-end:calc(var(--ds-edge-hoogte) + 3rem); }
+ .ds-uiteten .rahulsheet { position:fixed;inset-inline:var(--ds-ruimte-4);inset-block-end:calc(var(--ds-edge-hoogte) + var(--ds-ruimte-6));max-inline-size:38rem;max-block-size:65dvh;overflow:auto;margin-inline:auto;padding:var(--ds-ruimte-6);background:var(--ds-grond);border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-systeem);z-index:85; }
+ .ds-uiteten .rahulrij input { flex:1 1 12rem; }
+ .ds-uiteten .rahuluit { white-space:pre-wrap;line-height:1.7;margin-block:var(--ds-ruimte-4); }
+ .ds-uiteten .night-nav { margin-inline:var(--ds-ruimte-6);margin-block-end:calc(var(--ds-edge-hoogte) + 2rem); }
+ .ds-ingebed .ds-uiteten .uitetenkop { display:none; }
+}

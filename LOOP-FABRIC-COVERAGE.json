@@ -5062,6 +5062,7 @@
       "server/lib/idemsleutels-rtflabfonds.js",
       "server/lib/idemsleutels-schoollesruimte.js",
       "server/lib/idemsleutels-stage.js",
+      "server/lib/idemsleutels-terugboeken.js",
       "server/lib/idemsleutels-veilig.js",
       "server/lib/idemsleutels-verkoopcommissie.js",
       "server/lib/idemsleutels-vrijgave.js",

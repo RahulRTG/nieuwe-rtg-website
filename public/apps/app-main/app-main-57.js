@@ -81,9 +81,21 @@
           '<button class="pa js-share" title="' + T('sal.deel','Delen met een connectie') + '">↗</button>' +
         '</div>' +
         '<div class="comments">' +
-          '<div class="clist">' + p.comments.map(c => '<div class="comment"><b>' + escT(c.who) + '</b>, ' + msgHTML(c.text, c.lang) + '</div>').join('') + '</div>' +
+          '<div class="clist">' + p.comments.map(c => '<div class="comment"><b>' + escT(c.who) + '</b>, ' + msgHTML(c.text, c.lang) + (c.mijn && c.id ? ' <button class="pa js-cweg" data-id="' + c.id + '">' + T('app.salon.cweg','Weghalen') + '</button>' : '') + '</div>').join('') + '</div>' +
           '<div class="cform"><input placeholder="' + T('app.salon.write','Schrijf een reactie…') + '"><button>' + T('app.salon.post','Plaats') + '</button></div>' +
         '</div>' +
       '</article>';
     }).join('');
     hydrateMsgs($('#feed'));
+/* de knoppen onder een Salon-bericht (vervolg in app-main-58.js) */
+    document.querySelectorAll('.post').forEach(el => {
+      const post = posts.find(p => p.id === Number(el.dataset.post));
+      el.querySelector('.js-like').addEventListener('click', ev => {
+        // zonder pas kun je berichten van leden wel zien, maar niet liken
+        if (user && user.tier === 'guest' && !post.partner){ toast(T('sal.guestlike','Zonder pas bekijk je de Salon; liken en reageren bij leden is voor leden.')); return; }
+        post.liked = !post.liked;
+        post.likes += post.liked ? 1 : -1;
+        ev.currentTarget.classList.toggle('liked', post.liked);
+        el.querySelector('.lc').textContent = post.likes;
+        if (API.live) API.call('/api/like', {postId: post.id, liked: post.liked}).catch(() => {});
+      });

@@ -14,7 +14,7 @@
    3. VERBERGEN is prive en persoonlijk: jij ziet het niet meer, voor de rest
       verandert er niets. Dat is iets anders dan melden, en het hoort ook een
       andere knop te zijn. */
-module.exports = ({ db, save, liveCodename, codenaamVan, keyVanCodenaam, zijnVrienden, salon, notify }) => {
+module.exports = ({ db, save, liveCodename, codenaamVan, keyVanCodenaam, zijnVrienden, salon, notify, meldZaak }) => {
   const { keur } = require('../veilig');
   const blokkade = require('../sociaal/blokkade')({ db });
   const TEKST_MAX = 300;
@@ -45,22 +45,15 @@ module.exports = ({ db, save, liveCodename, codenaamVan, keyVanCodenaam, zijnVri
     return id;
   }
 
-  function magReageren(sess, p) {
-    const stand = p.reactiesVan || 'iedereen';
-    if (p.authorKey === sess.key) return true;      // op je eigen post altijd
-    if (stand === 'niemand') return false;
-    if (stand === 'vrienden') {
-      if (!p.authorKey || !zijnVrienden) return false;
-      return !!zijnVrienden(sess.key, p.authorKey);
-    }
-    return true;
-  }
+  const magReageren = require('./reactiebeleid')(zijnVrienden);
 
-  async function reageer(sess, postId, tekst, opId) {
+  /* `ook` komt van de ledenapp (/api/comment): haar taal, haar herhaalmerk en haar
+     ruimere lengte. De regels en de berichten zijn voor beide wegen dezelfde. */
+  async function reageer(sess, postId, tekst, opId, ook = {}) {
     const p = salon.postMet(postId);
     if (!salon.magLezen(sess, p)) return { error: 'Deze post is niet beschikbaar.', status: 404 };
     if (!magReageren(sess, p)) return { error: 'De maker heeft reacties beperkt.' };
-    const t = String(tekst || '').trim().slice(0, TEKST_MAX);
+    const t = String(tekst || '').trim().slice(0, ook.max || TEKST_MAX);
     if (!t) return { error: 'Schrijf eerst iets.' };
     const k = keur(t);
     if (!k.ok) return { error: k.reden };
@@ -74,15 +67,22 @@ module.exports = ({ db, save, liveCodename, codenaamVan, keyVanCodenaam, zijnVri
       // willekeurig getal bij de tijd hier niet genoeg was.
       id: reactieId(p),
       who: liveCodename(sess) || 'Een lid', key: sess.key, tier: sess.tier,
-      text: t, lang: 'nl', at: nu(), op: op ? op.id : null, noemt: await genoemd(t)
+      text: t, lang: ook.lang || 'nl', at: nu(), op: op ? op.id : null, noemt: await genoemd(t)
     };
+    // na het opzoeken: een dubbele tik die er intussen langs kwam, plaatst niet nog eens
+    if (ook.merk) {
+      const al = p.comments.find(c => c.idem === ook.merk);
+      if (al) return { ok: true, herhaald: true, reactie: publiekeReactie(al, sess) };
+      reactie.idem = ook.merk;
+    }
     p.comments.push(reactie);
     if (p.comments.length > 500) p.comments = p.comments.slice(-500);
     save();
     // wie genoemd is krijgt een seintje, en de maker als iemand op zijn post reageert
     try {
-      for (const key of reactie.noemt) if (key !== sess.key && notify) notify(key, { title: 'De Salon', body: 'Je bent genoemd in De Salon.' });
+      for (const key of reactie.noemt) if (key !== sess.key && notify && !blokkade.tussen(sess.key, key)) notify(key, { title: 'De Salon', body: 'Je bent genoemd in De Salon.' });
       if (notify && p.authorKey && p.authorKey !== sess.key) notify(p.authorKey, { title: 'De Salon', body: 'Nieuwe reactie op je Salon-post.' });
+      if (meldZaak && p.partnerCode) meldZaak(p.partnerCode, { icon: 'berichten', title: 'Nieuwe reactie', body: 'Een lid reageerde op uw Salon-post.', link: '/apps/leverancier.html#tab=marketing' });
     } catch (e) {}
     return { ok: true, reactie: publiekeReactie(reactie, sess) };
   }

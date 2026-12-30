@@ -20,6 +20,7 @@ function maakLid(deps) {
   const zijnVriendenVan = (a, b) => { try { return typeof deps.zijnVrienden === 'function' ? !!deps.zijnVrienden(a, b) : false; } catch (e) { return false; } };
   let _leespoort = null;
   const salonLeespoort = () => _leespoort || (_leespoort = require('./salon/zichtbaarheid')({ db, findSupplier, zijnVrienden: zijnVriendenVan }));
+  const blokkade = require('./sociaal/blokkade')({ db }), magReageren = require('./salon/reactiebeleid')(zijnVriendenVan);
   const { hasContact, addContact, canEngage, engageError, registerContact } =
     require('./lid/contact')({ db, PERSONAS });
   const { facturenVoor, reisVoor, eersteBijdrageFactuur } = require('./lid/facturen')({ i18n, deps });
@@ -84,8 +85,9 @@ function maakLid(deps) {
         text: p.text, lang: p.lang || 'nl', reward: p.reward, featured: !!p.featured,
         likes: p.baseLikes + Object.keys(p.likedBy).length,
         liked: !!p.likedBy[sess.key],
-        comments: p.comments.map(c => ({ who: c.who, tier: c.tier, text: c.text, lang: c.lang || 'nl' })),
-        canEngage: canEngage(sess, p),
+        // wie je blokkeerde of jou blokkeerde lees je hier ook niet (kern/sociaal/blokkade.js)
+        comments: p.comments.filter(c => !blokkade.tussen(sess.key, c.key)).map(c => ({ id: c.id || null, mijn: !!(c.key && c.key === sess.key), who: c.who, tier: c.tier, text: c.text, lang: c.lang || 'nl' })),
+        canEngage: canEngage(sess, p) && magReageren(sess, p), beperkt: !magReageren(sess, p),
         // bedrijfslaag: volgen, exclusieve aanbiedingen en polls
         partnerCode: p.partnerCode || null,
         volgIk: sup && sup.salon ? sup.salon.volgers.includes(sess.key) : false,

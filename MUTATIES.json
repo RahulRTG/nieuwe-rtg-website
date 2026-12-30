@@ -18168,9 +18168,9 @@
       "soort": "puur",
       "staat": "gezakt",
       "module": "server/kern/payroll/loonheffing.js",
-      "operator": "+->-#0",
-      "gezakt": 1,
-      "geprobeerd": 4
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 10,
+      "geprobeerd": 1
     },
     "payroll-motor.test.js": {
       "soort": "puur",

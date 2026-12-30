@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-30T07:59:51.382Z",
-    "commit": "bb2f5329b",
+    "op": "2026-12-30T07:56:44.335Z",
+    "commit": "ba20433ed",
     "boomVuil": false,
-    "boomAnders": 0,
+    "boomAnders": 13,
     "instrument": "scripts/doorbelasting.js",
     "node": "v22.24.0"
   },
@@ -21,25 +21,23 @@
   ],
   "regel": "onbekend is een uitkomst en nooit een aanname: een bedrag zonder aantoonbare herkomst wordt niet naar rtgEigen of derdePartij geduwd, want beide fouten zijn onzichtbaar en komen allebei iemand goed uit",
   "vorm": {
-    "vormenTotaal": 2409,
-    "geldvormen": 324,
-    "volgbaar": 94,
+    "vormenTotaal": 2401,
+    "geldvormen": 321,
+    "volgbaar": 92,
     "perHerkomstveld": {
-      "bron": 66,
-      "herkomst": 8,
+      "bron": 65,
       "provider": 2,
+      "herkomst": 7,
       "aanbieder": 19,
       "leverancier": 11,
       "economischeHerkomst": 4
     },
-    "nietVolgbaar": 230,
+    "nietVolgbaar": 229,
     "volgbareModules": [
       "server/bedrijf/praktijk-werk.js",
       "server/bedrijf/praktijk-werk.js",
       "server/kern/appbieb.js",
       "server/kern/bank/afstembron.js",
-      "server/kern/bankingos/afrekening.js",
-      "server/kern/bankingos/invoer.js",
       "server/kern/bestemmingsaanbod.js",
       "server/kern/bestemmingsaanbod.js",
       "server/kern/bestemmingsaanbod.js",
@@ -157,10 +155,6 @@
       "server/kern/bank": {
         "geldvormen": 9,
         "volgbaar": 1
-      },
-      "server/kern/bankingos": {
-        "geldvormen": 3,
-        "volgbaar": 2
       },
       "server/kern/bestemmingsaanbod.js": {
         "geldvormen": 4,

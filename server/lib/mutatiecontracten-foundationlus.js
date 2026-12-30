@@ -14,6 +14,7 @@ const lees = (id, deur, wat, gemeten) => ({
 const ACHTTIEN = 'test/lus-achttien.test.js: de overgang via de echte routes, dubbele keuze, verkeerde mens, ouder en jongvolwassene vertrekken';
 const HULP = 'test/lus-achttien-hulp.test.js: vragen, weigeren, vrijgeven, journaal en overgang via de echte routes, elke stap twee keer';
 const VRIJWILLIGER = 'test/lus-vrijwilliger.test.js: aanmelden, besluit, uren, stoppen, verloop en wissen via de echte routes, elke stap twee keer';
+const JONG = 'test/lus-vrijwilliger-jong.test.js: vragen, toestemming, licht werk, intrekken en vervallen via de echte routes, elke stap twee keer';
 const OPVANG = 'test/lus-opvang.test.js: aanvragen, weigeren, toezeggen, terugnemen, afronden en verloop via de echte routes, elke stap twee keer';
 const GIFTPLAN = 'test/lus-giftplan.test.js: vastleggen, weigeren, stoppen en verloop via de echte routes, elk twee keer';
 const WINKEL = 'test/lus-foundationmeldingen.test.js: kopen, klaarleggen, annuleren en terugbetalen via de echte routes, elk twee keer, met het saldo erbij';
@@ -31,6 +32,8 @@ const CONTRACTEN = {
   'POST /api/office/balie/ingang/beslis': stap('office.balie.ingang.beslis', 'balieAuth', 'id', HULP),
   'POST /api/rtf/eigen-ingang/kies': stap('foundation.ingang.kiezen', 'auth', 'uitnodiging', ACHTTIEN),
   'POST /api/rtfos/vrijwilliger-mijn': lees('foundation.vrijwilliger.mijn', 'auth', 'aanmelding.mijn leest de eigen dossiers; geen save()', VRIJWILLIGER),
+  'POST /api/rtfos/vrijwilliger-ouder': lees('foundation.vrijwilliger.ouder', 'auth', 'ouder.overzicht leest de kinderen van dit account; geen save()', JONG),
+  'POST /api/rtfos/vrijwilliger-ouder/beslis': stap('foundation.vrijwilliger.ouder.beslis', 'auth', 'id', JONG),
   'POST /api/rtfos/vrijwilliger-mijn/aanmelden': stap('foundation.vrijwilliger.aanmelden', 'auth', 'stad', VRIJWILLIGER),
   'POST /api/rtfos/vrijwilliger-mijn/zet': stap('foundation.vrijwilliger.bijwerken', 'auth', 'id', VRIJWILLIGER),
   'POST /api/rtfos/vrijwilliger-mijn/uren': stap('foundation.vrijwilliger.uren', 'auth', 'id', VRIJWILLIGER),

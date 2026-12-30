@@ -149,5 +149,5 @@ module.exports = (gctx, { volwassenAccount, aanGezinslid, wisGezin }) => {
     save();
     return true;
   }
-  return { ronde, uitnodig, bekijk, kies, lidVan, bewaak, houd, vergeet, setMelder, setLeer: leer.setLeer, hulp, vertel };
+  return { ronde, uitnodig, bekijk, kies, lidVan, bewaak, houd, vergeet, setMelder, setLeer: leer.setLeer, hulp, vertel, jongere: require('./gezinjongere')(gctx) };
 };

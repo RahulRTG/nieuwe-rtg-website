@@ -40,7 +40,7 @@
   function toon(dlg, bewijs, naarInlog, openSessie, fout) {
     if (!lid()) { naarInlog(); $('#aSub').appendChild(el('span', '', ' Open daarna deze link opnieuw.')); return; }
     try { if (!dlg.open) dlg.showModal(); } catch (e) {}
-    ['#aMaak', '#aMee', '#aProfielen', '#aKind', '#aDoe', '#aIngang', '#aHulp'].forEach(function (s) { $(s).hidden = true; });
+    ['#aMaak', '#aMee', '#aProfielen', '#aVrijw', '#aKind', '#aDoe', '#aIngang', '#aHulp'].forEach(function (s) { $(s).hidden = true; });
     $('#aTitel').textContent = 'Uw eigen ingang'; $('#aSub').textContent = ''; fout('');
     vraag('bekijk', bewijs).then(function (d) {
       $('#aSub').textContent = 'U bent 18, ' + d.naam + '. Dit profiel is van u. Kies wat u wilt houden.';

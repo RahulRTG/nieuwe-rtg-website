@@ -5,7 +5,7 @@ const klok = require('../../lib/klok');
 const DAG = 86400000, HERINNER = 14, SLUIT = 60, WEG = 90;
 const KEUZES = ['aannemen', 'kennismaking', 'afwijzen'];
 
-module.exports = (ctx, { inBehandeling, bericht, coordinatoren, stadNaam }) => {
+module.exports = (ctx, { inBehandeling, bericht, coordinatoren, stadNaam, ouderRonde }) => {
   const nu = () => new Date(klok.nu()).toISOString();
   const { schoon, S, audit, wie, poort, save, vogGeldig } = ctx;
 
@@ -15,6 +15,7 @@ module.exports = (ctx, { inBehandeling, bericht, coordinatoren, stadNaam }) => {
     const w = wie(req), g = poort(w, v.stad, 'vrijwilliger.beheren', 'volunteer_management');
     if (!g.ok) return g;
     b = b || {};
+    if (ctx.leeftijd.wachtOpOuder(v)) return { status: 409, error: 'Deze aanmelding wacht nog op toestemming van een ouder.' };
     const keuze = String(b.besluit || ''), uitleg = schoon(b.uitleg, 400);
     if (!KEUZES.includes(keuze)) return { status: 400, error: 'Kies: ' + KEUZES.join(', ') + '.' };
     if (!inBehandeling(v)) return { status: 409, error: 'Over deze aanmelding is al beslist, of hij is ingetrokken.' };
@@ -38,8 +39,8 @@ module.exports = (ctx, { inBehandeling, bericht, coordinatoren, stadNaam }) => {
   /* De ronde (server/opzet/verloopronde.js). */
   function verloop() {
     const s = S(), oud = at => (Date.parse(nu()) - Date.parse(at)) / DAG;
-    let gedaan = 0;
-    for (const v of s.vrijwilligers.filter(inBehandeling)) {
+    let gedaan = ouderRonde();
+    for (const v of s.vrijwilligers.filter(v => inBehandeling(v) && !ctx.leeftijd.wachtOpOuder(v))) {
       const dagen = oud(v.besluit ? v.besluit.at : v.at);
       if (dagen >= SLUIT) {
         v.status = 'gestopt'; v.besluit = { uitslag: 'verlopen', uitleg: '', door: 'ronde', at: nu() }; gedaan++;

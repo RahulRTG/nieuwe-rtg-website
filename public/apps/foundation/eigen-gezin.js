@@ -32,7 +32,7 @@
   function naarInlog() {
     var dlg = $('#dlgAccount');
     try { if (!dlg.open) dlg.showModal(); } catch (e) {}
-    ['#aMaak', '#aMee', '#aProfielen', '#aKind', '#aDoe', '#aHulp'].forEach(function (s) { $(s).hidden = true; });
+    ['#aMaak', '#aMee', '#aProfielen', '#aVrijw', '#aKind', '#aDoe', '#aHulp'].forEach(function (s) { $(s).hidden = true; });
     $('#aTitel').textContent = 'Eerst inloggen';
     $('#aSub').textContent = '';
     var t = document.createElement('span');
@@ -66,6 +66,7 @@
       b.addEventListener('click', function () { openSessie(p.id === d.beheerder ? null : p.id); });
       lijst.appendChild(b);
     });
+    if (window.RTGEigenVrijwilliger) window.RTGEigenVrijwilliger.toon($('#aVrijw'), lidToken(), fout);
     $('#aKind').hidden = false;
     var magKind = d.paspoortGecontroleerd === true;
     $('#aKindUitleg').textContent = magKind
@@ -75,7 +76,7 @@
   }
 
   function toonMaak(d) {
-    $('#aProfielen').hidden = true; $('#aKind').hidden = true;
+    $('#aProfielen').hidden = true; $('#aKind').hidden = true; $('#aVrijw').hidden = true;
     $('#aTitel').textContent = 'Mijn gezin';
     if (!d.achttienPlus) {
       $('#aMaak').hidden = true; $('#aMee').hidden = true; $('#aDoe').hidden = true;

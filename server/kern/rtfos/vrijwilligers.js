@@ -38,6 +38,7 @@ module.exports = (ctx) => {
     rijbewijs: !!v.rijbewijs, voertuig: !!v.voertuig, gedragscode: !!v.gedragscode,
     vogGeldigTot: v.vogGeldigTot || null, vogGeldig: vogGeldig(v),
     trainingen: v.trainingen || [], urenTotaal: uren(v), projecten: v.projecten || [],
+    jongere: ctx.leeftijd.isJongere(v), // 16 of 17: alleen werk dat vanaf 16 mag
     heeftPersoonscode: !!v.persoonscode_id,
     /* De uren die de vrijwilliger ZELF heeft doorgegeven en die nog op een
        bevestiging wachten (vrijwilligerportaal.js). Ze staan hier omdat de
@@ -57,7 +58,7 @@ module.exports = (ctx) => {
     const taal = schoon(f.taal, 40).toLowerCase();
     const vaardig = schoon(f.vaardigheid, 60).toLowerCase();
     const dagdeel = schoon(f.dagdeel, 10);
-    let rijen = S().vrijwilligers.filter(v => v.stad === g.stad.id);
+    let rijen = S().vrijwilligers.filter(v => v.stad === g.stad.id && !ctx.leeftijd.wachtOpOuder(v)); // eerst de ouder
     if (f.status) rijen = rijen.filter(v => v.status === String(f.status));
     if (taal) rijen = rijen.filter(v => (v.talen || []).some(t => t.toLowerCase().includes(taal)));
     if (vaardig) rijen = rijen.filter(v => (v.vaardigheden || []).some(t => t.toLowerCase().includes(vaardig)));
@@ -102,6 +103,8 @@ module.exports = (ctx) => {
       if (!STATUS.includes(String(b.status))) return { status: 400, error: 'Kies een status (' + STATUS.join(', ') + ').' };
       if (v.status !== b.status && wachtOpBesluit(v))
         return { status: 409, error: 'Deze vrijwilliger meldde zich zelf aan. Kies aannemen, kennismaken of afwijzen; dan krijgt hij bericht.' };
+      if (b.status !== 'gestopt' && ctx.leeftijd.isJongere(v) && !ctx.leeftijd.metToestemming(v))
+        return { status: 403, error: v.naam + ' is jonger dan 18 en heeft geen toestemming van een ouder.' };
       if (v.status !== b.status && v.account && v.account !== w.key) ctx.meld(v.account, { icon: 'foundation', title: 'Uw vrijwilligerswerk bij RTF ' + g.stad.naam,
         body: 'De afdeling zette uw status op "' + b.status + '".', link: '/apps/foundation/os-vrijwilliger.html' });
       v.status = String(b.status);

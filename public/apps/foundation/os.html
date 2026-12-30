@@ -323,6 +323,7 @@ async function tabProjecten() {
   }, tekenTab));
   $('#tabIn').querySelectorAll('[data-status]').forEach(b => b.addEventListener('click', () =>
     doe('project/status', { id: b.dataset.id, status: b.dataset.status }, tekenTab)));
+  vanaf16Knoppen('project/zet');
   $('#tabIn').querySelectorAll('[data-ind]').forEach(b => b.addEventListener('click', () => {
     const w = document.getElementById('ind-' + b.dataset.ind);
     doe('project/indicator', { id: b.dataset.ind, naam: w.querySelector('.iNaam').value,
@@ -331,6 +332,21 @@ async function tabProjecten() {
   }));
 }
 
+/* Geschikt vanaf 16 (kern/rtfos/vrijwilligerleeftijd.js): markeren vraagt een tweede tik op de zin
+   die zegt wat het werk niet is. */
+function vanaf16Rij(d) {
+  if (d.vanaf16) return '<div class="rij breed"><span class="pil goed">geschikt vanaf 16</span><button class="knop stil" data-niet16="' + esc(d.id) + '">Alleen 18+</button></div>';
+  return d.kanVanaf16 ? '<div class="rij breed" data-v16="' + esc(d.id) + '"><button class="knop stil" data-wel16="' + esc(d.id) + '">Geschikt vanaf 16</button></div>' : '';
+}
+function vanaf16Knoppen(pad) {
+  $('#tabIn').querySelectorAll('[data-niet16]').forEach(b => b.addEventListener('click', () => doe(pad, { id: b.dataset.niet16, vanaf16: false }, tekenTab)));
+  $('#tabIn').querySelectorAll('[data-wel16]').forEach(b => b.addEventListener('click', () => {
+    b.parentNode.innerHTML = '<span class="uitleg">Geen kwetsbare mensen, geen geld en niet in de nacht?</span><button class="knop" data-ja16>Ja, dit is licht werk</button><button class="knop stil" data-nee16>Nee</button>';
+    const vak = $('#tabIn').querySelector('[data-v16="' + b.dataset.wel16 + '"]');
+    vak.querySelector('[data-nee16]').addEventListener('click', tekenTab);
+    vak.querySelector('[data-ja16]').addEventListener('click', () => doe(pad, { id: b.dataset.wel16, vanaf16: true, lichtBevestigd: true }, tekenTab));
+  }));
+}
 function projectRij(p) {
   const volgende = { idee: 'aanvraag', aanvraag: 'beoordeling', beoordeling: 'goedgekeurd', goedgekeurd: 'actief', actief: 'afgerond' }[p.status];
   const ind = (p.indicatoren || []).map(i =>
@@ -340,7 +356,7 @@ function projectRij(p) {
     '<span class="pil">' + esc(p.status) + '</span><span class="pil">' + eur(p.budget) + '</span>' +
     (volgende ? '<button class="knop stil" data-status="' + esc(volgende) + '" data-id="' + esc(p.id) + '">→ ' + esc(volgende) + '</button>' : '') +
     '<div class="sub">' + esc(p.doelgroep || 'geen doelgroep ingevuld') + ' &middot; ' + p.vrijwilligers + ' vrijwilligers &middot; ' + p.deelnemersUniek + ' geholpen' +
-    (p.besluit ? ' &middot; goedgekeurd door ' + esc(p.besluit.rol) : '') + '</div>' + ind +
+    (p.besluit ? ' &middot; goedgekeurd door ' + esc(p.besluit.rol) : '') + '</div>' + ind + vanaf16Rij(p) +
     '<div class="rij breed" id="ind-' + esc(p.id) + '">' +
       '<input class="veld iNaam" placeholder="Indicator" maxlength="120" aria-label="Indicator">' +
       '<input class="veld iDoel" type="number" min="0" placeholder="doel" aria-label="Doel">' +
@@ -393,7 +409,7 @@ async function tabVrijwilligers() {
     '<div class="rij"><input class="veld" id="vNaam" placeholder="Naam" maxlength="80" aria-label="Naam">' +
     '<input class="veld" id="vContact" placeholder="Contact" maxlength="120" aria-label="Contact">' +
     '<button class="knop" id="vMaak">Toevoegen</button></div>' +
-    '<div class="uitleg">Voor werk met jongeren, huiswerk, sport en ouderen is een geldige VOG verplicht; zonder die datum weigert het systeem de koppeling aan zo&#39;n project.</div></div>' +
+    '<div class="uitleg">Voor werk met jongeren, huiswerk, sport en ouderen is een geldige VOG verplicht; zonder die datum weigert het systeem de koppeling aan zo&#39;n project. Wie 16 of 17 is, meldt zich zelf aan met een ouder en doet alleen werk dat u als geschikt vanaf 16 markeert.</div></div>' +
   '<div class="kaart"><div class="sec">' + r.aantal + ' vrijwilligers</div>' +
     (r.vrijwilligers.length ? r.vrijwilligers.map(vrijwilligerRij).join('') : '<div class="leeg">Nog geen vrijwilligers.</div>') + '</div>');
 
@@ -420,9 +436,10 @@ async function tabVrijwilligers() {
 
 /* Iemand meldde zich zelf aan (os-vrijwilliger.html). Drie knoppen en een veld: wat u
    schrijft, leest de aanmelder. Het losse statusveld kan hier niet omheen. */
+const jongPil = v => v.jongere ? '<span class="pil let">16 of 17: alleen licht werk</span>' : '';
 function aanmeldRij(v) {
   return '<div class="lijnrij" id="v-' + esc(v.id) + '"><span class="naam"><b>' + esc(v.naam) + '</b></span>' +
-    '<span class="pil let">' + (v.aanmelding.uitgenodigd ? 'uitgenodigd' : 'nieuwe aanmelding') + '</span>' +
+    '<span class="pil let">' + (v.aanmelding.uitgenodigd ? 'uitgenodigd' : 'nieuwe aanmelding') + '</span>' + jongPil(v) +
     '<div class="sub">' + esc(v.aanmelding.waarom) + '</div>' +
     '<div class="rij breed"><input class="veld vUitleg" maxlength="400" placeholder="Bericht aan de aanmelder" aria-label="Bericht aan de aanmelder">' +
     '<button class="knop" data-vbesluit="aannemen">Aannemen</button>' +
@@ -435,7 +452,7 @@ function vrijwilligerRij(v) {
     .map(s => '<option value="' + s + '"' + (v.status === s ? ' selected' : '') + '>' + s + '</option>').join('');
   return '<div class="lijnrij" id="v-' + esc(v.id) + '"><span class="naam"><b>' + esc(v.naam) + '</b></span>' +
     '<span class="pil ' + (v.vogGeldig ? 'goed' : 'let') + '">VOG ' + (v.vogGeldig ? 'geldig' : 'ontbreekt') + '</span>' +
-    '<span class="pil">' + v.urenTotaal + ' uur</span>' +
+    '<span class="pil">' + v.urenTotaal + ' uur</span>' + jongPil(v) +
     '<div class="rij breed"><select class="veld vStatus" aria-label="Status">' + opties + '</select>' +
     '<input class="veld vVog" type="date" value="' + esc(v.vogGeldigTot || '') + '" aria-label="VOG geldig tot">' +
     '<label class="uitleg"><input type="checkbox" class="vCode"' + (v.gedragscode ? ' checked' : '') + '> gedragscode getekend</label>' +
@@ -773,7 +790,7 @@ function batchRij(b, projOpties) {
 async function tabActiviteiten() {
   const [r, vr] = await Promise.all([api('activiteiten', { stad: STAD.id }), api('vrijwilligers', { stad: STAD.id })]);
   const vrijOpties = vr.vrijwilligers.map(v => '<option value="' + esc(v.id) + '">' + esc(v.naam) +
-    (v.vogGeldig ? ' (VOG geldig)' : ' (geen geldige VOG)') + '</option>').join('');
+    (v.jongere ? ' (16 of 17)' : '') + (v.vogGeldig ? ' (VOG geldig)' : ' (geen geldige VOG)') + '</option>').join('');
   raam('<div class="kaart"><div class="sec">Activiteit plannen</div>' +
       '<div class="rij"><input class="veld" id="acNaam" placeholder="Naam" maxlength="120" aria-label="Naam">' +
       '<select class="veld" id="acSoort" aria-label="Soort">' + r.soorten.map(x => '<option>' + esc(x) + '</option>').join('') + '</select>' +
@@ -795,6 +812,7 @@ async function tabActiviteiten() {
     const gekozen = Array.from(w.querySelector('.aBegeleiders').selectedOptions).map(o => o.value);
     doe('activiteit/begeleiders', { id: b.dataset.begeleiders, ids: gekozen }, tekenTab);
   }));
+  vanaf16Knoppen('activiteit/zet');
   $('#tabIn').querySelectorAll('[data-plan]').forEach(b => b.addEventListener('click', () => {
     const w = document.getElementById('a-' + b.dataset.plan);
     doe('activiteit/zet', { id: b.dataset.plan, veiligheidsplan: w.querySelector('.aPlan').value }, tekenTab);
@@ -835,7 +853,7 @@ function activiteitRij(a, vrijOpties) {
     (a.status === 'gepland' ? '<button class="knop stil" data-acopen="' + esc(a.id) + '">Openzetten</button>' : '') +
     '<div class="sub">' + esc(a.wanneer || 'datum volgt') + ' ' + esc(a.tijd || '') + ' &middot; ' + esc(a.locatie || 'locatie volgt') +
       ' &middot; ' + a.begeleiders + ' begeleiders &middot; ' + a.aanwezig + ' aanwezig' +
-      (a.veiligheidsplan ? ' &middot; veiligheidsplan aanwezig' : ' &middot; geen veiligheidsplan') + '</div>' +
+      (a.veiligheidsplan ? ' &middot; veiligheidsplan aanwezig' : ' &middot; geen veiligheidsplan') + '</div>' + vanaf16Rij(a) +
     '<div class="rij breed"><select class="veld aBegeleiders" multiple size="2" aria-label="Begeleiders">' + vrijOpties + '</select>' +
       '<button class="knop stil" data-begeleiders="' + esc(a.id) + '">Begeleiders</button>' +
       '<input class="veld aPlan" placeholder="Veiligheidsplan: wie doet wat als er iets gebeurt" maxlength="600" aria-label="Veiligheidsplan">' +

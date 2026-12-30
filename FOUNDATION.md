@@ -524,3 +524,23 @@ school in RTG School zit. In School, bij Schoolkosten, stopt de ouder met betale
 jongere het zelf over. Nieuwe facturen gaan dan naar de jongere; wat er al lag blijft bij de ouder,
 en zijn machtigingen voor deze leerling stoppen mee. Alleen de ouder kan het terugdraaien. De
 administratie ziet per factuur en in de debiteurenlijst wie betaalt. Onder 18 bestaat de keuze niet.
+
+### 10.4 Vrijwilliger van 16 of 17: een ouder zegt ja, en alleen licht werk
+
+De grens staat op een plek: `kern/rtfos/vrijwilligerleeftijd.js`. Onder 16 kan het niet.
+
+**De ouder.** De jongere meldt zich aan met het eigen account en noemt zijn voornaam in het gezin en
+de gezinscode (of de codenaam van de ouder). RTG zoekt een kind-profiel met precies die
+geboortedatum; een eigen vinkje telt niet. De vraag gaat naar het account van de ouder die het gezin
+beheert, en ja zeggen vraagt een gecontroleerd paspoort. Tot dan ziet het kantoor de aanmelding
+niet. Zonder antwoord sluit hij na dertig dagen.
+
+**Het werk.** De organisatie markeert een project of activiteit als geschikt vanaf 16 en bevestigt
+dat het geen kwetsbare mensen, geld of nacht raakt. Dat kan alleen bij de soorten die in dat bestand
+staan; jongeren, huiswerk, sport, ouderen, eenzaamheid, schuldhulp, noodfonds, fondsenwerving en
+elke nieuwe soort zijn 18+. Een activiteit heeft een tijd tussen 07:00 en 22:00 nodig (huisregel, geen
+wettekst). Vervalt de markering, dan gaat de jongere eraf, met bericht. Uitlenen kan vanaf 18.
+
+**Intrekken** kan de ouder altijd, in Mijn gezin. De jongere gaat meteen van al zijn werk af; hij en
+de coordinator krijgen bericht. Hetzelfde gebeurt als het gezin niet meer bestaat. Vanaf 18 beslist
+de jongere zelf.

@@ -2,22 +2,30 @@
    AI-boekhouder). Draait op de gedeelde kern. */
 module.exports = (kern) => {
   const { LANDEN, anthropic, app, cannedBoekhouder, financeVoor, factuur, boekhoudkennis, supplierAuth } = kern;
+  /* De commissie van de maand hoort bij de cijfers: ze gaat van het resultaat af.
+     Zonder aanvaarde verkoopafspraak is er geen regel en staat er ook geen nul. */
+  const euroVan = c => (c == null ? '' : c / 100);
+  const cijfers = zaak => ({ ...financeVoor(zaak),
+    commissie: kern.zaakAbonnement.verkoopafspraak.afspraakVan(zaak.code) ? kern.zaakAbonnement.verkoopcommissie.commissieMaand(zaak.code) : null });
   const { isAiVrij } = require('../../lib/ai-vrij');
 
 app.post('/api/supplier/finance', supplierAuth, (req, res) => {
   if (!req.actor.manager) return res.status(403).json({ error: 'Alleen voor management.' });
-  res.json(financeVoor(req.supplier));
+  {
+    const f = cijfers(req.supplier); // de regels per verkoop horen bij /api/supplier/verkoopafspraak
+    res.json({ ...f, commissie: f.commissie && { ...f.commissie, rijen: undefined } });
+  }
 });
 
 /* Boekhouding exporteren: als PDF-overzicht of als CSV voor de eigen boekhouder.
    Zelf gebouwd, geen externe pakketten. */
 app.post('/api/supplier/finance/export', supplierAuth, (req, res) => {
   if (!req.actor.manager) return res.status(403).json({ error: 'Alleen voor management.' });
-  const f = financeVoor(req.supplier);
+  const f = cijfers(req.supplier), com = f.commissie;
   const naam = req.supplier.name || 'Zaak';
   const omzetMaand = (f.btw || []).reduce((s, r) => s + (r.omzet || 0), 0);
   const loon = (f.personeel && f.personeel.totaal) || 0;
-  const nettoOver = Math.round((omzetMaand - (f.btwTotaal || 0) - loon) * 100) / 100;
+  const nettoOver = Math.round((omzetMaand - (f.btwTotaal || 0) - loon - (com ? com.commissieCenten / 100 : 0)) * 100) / 100;
   if (req.body.formaat === 'csv') {
     const rijen = [['RTG boekhoudoverzicht', naam, f.maand]];
     rijen.push([]);
@@ -27,6 +35,11 @@ app.post('/api/supplier/finance/export', supplierAuth, (req, res) => {
     rijen.push([]);
     rijen.push(['Personeel', 'uren', f.personeel.uren, 'totaal', f.personeel.totaal]);
     rijen.push(['Cadeaukaarten', 'verkocht', f.giftcards.verkocht, 'openstaand', f.giftcards.open]);
+    if (com) {
+      rijen.push([], ['RTG-commissie per verkoop', 'verkocht', 'zonder btw', 'percentage', 'commissie', 'btw', 'teruggegeven', 'stand']);
+      for (const r of com.rijen) rijen.push([r.soort === 'reis' ? 'Reis (eigen deel) ' + r.ref : r.ref, ...[r.verkoopCenten, r.grondslagCenten].map(euroVan), r.pct ?? '', ...[r.commissieCenten, r.btwCenten, r.terugCenten].map(euroVan), r.status]);
+      rijen.push(['RTG-commissie deze maand', '', '', '', euroVan(com.commissieCenten), euroVan(com.btwCenten)]);
+    }
     rijen.push([]);
     rijen.push(['Omzet deze maand', omzetMaand]);
     rijen.push(['Blijft over (indicatie)', nettoOver]);
@@ -36,7 +49,7 @@ app.post('/api/supplier/finance/export', supplierAuth, (req, res) => {
   }
   const rijen = [];
   rijen.push({ label: 'Omzet deze maand', waarde: factuur.euroTekst(omzetMaand) });
-  rijen.push({ label: 'RTG-commissie', waarde: factuur.euroTekst(0) });
+  rijen.push({ label: 'RTG-commissie (zonder btw)', waarde: com ? factuur.euroTekst(com.commissieCenten / 100) : 'Geen verkoopafspraak' });
   for (const r of (f.btw || [])) rijen.push({ label: 'Btw ' + r.label + ' (' + r.tarief + '%)', waarde: factuur.euroTekst(r.btw) });
   rijen.push({ label: 'Af te dragen btw', waarde: factuur.euroTekst(f.btwTotaal || 0), bold: true, streep: true });
   rijen.push({ label: 'Loonkosten (' + f.personeel.uren + ' uur)', waarde: factuur.euroTekst(loon) });
@@ -54,7 +67,7 @@ app.post('/api/supplier/accountant', supplierAuth, async (req, res) => {
   if (!req.actor.manager) return res.status(403).json({ error: 'Alleen voor management.' });
   const vraag = String(req.body.question || '').trim().slice(0, 400);
   if (!vraag) return res.status(400).json({ error: 'Stel een vraag.' });
-  const fin = financeVoor(req.supplier);
+  const fin = cijfers(req.supplier);
   const L = LANDEN[fin.land];
   const profiel = boekhoudkennis.genreProfiel(req.supplier.type);
   let answer = null;
@@ -81,7 +94,7 @@ app.post('/api/supplier/accountant', supplierAuth, async (req, res) => {
    een sleutel voegen we een korte, persoonlijke inleiding toe. */
 app.post('/api/supplier/accountant/adviezen', supplierAuth, async (req, res) => {
   if (!req.actor.manager) return res.status(403).json({ error: 'Alleen voor management.' });
-  const fin = financeVoor(req.supplier);
+  const fin = cijfers(req.supplier);
   const out = boekhoudkennis.adviezen(req.supplier, fin);
   let intro = null;
   if (anthropic && !isAiVrij()) {

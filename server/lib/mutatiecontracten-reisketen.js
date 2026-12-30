@@ -12,6 +12,8 @@ const beschermd = (id, wat) => ({ mutatieId: id, herkomst: 'mens', semantiek: { 
   toegang: eigen, stand: 'PROTECTED', bewijs: { gemeten: 'test/reisbureau-keten.test.js: ' + wat, op: OP }, afgetekend: AF });
 const nazorg = (id, wat) => ({ ...beschermd(id, wat), bewijs: {
   gemeten: 'test/reisketen-nazorg.test.js: echte lokale HTTP/SQLite, ' + wat, op: OP } });
+const teruggave = (id, wat) => ({ ...beschermd(id, wat), bewijs: { op: '2026-12-29', gemeten: 'test/reisannulering.test.js: echte lokale HTTP/SQLite, ' + wat },
+  afgetekend: { door: 'Claude: lokale implementatiecontrole, geen menselijke of externe acceptatie', op: '2026-12-29' } });
 const evaluatie = id => ({ mutatieId: id, herkomst: 'mens', semantiek: { klasse: 'idempotent' },
   toegang: eigen, stand: 'PROTECTED', bewijs: { op: '2026-12-12',
     gemeten: 'test/reisbureau-keten.test.js en test/reisbureau-programma.e2e.js: eigenaar, levering, exacte versie, replay en inhoudsconflict; geen geld- of productieclaim' },
@@ -28,6 +30,8 @@ const CONTRACTEN = {
   'POST /api/reisbureau/keten/akkoord': beschermd('reisketen.akkoord', 'exacte versie, offertehash en termijn; geaccepteerde offerte kan niet worden overschreven'),
   'POST /api/reisbureau/keten/betaal': beschermd('reisketen.betaal', 'parallelle retries en crash vóór/na ledger houden één economische sleutel en één betaalgebeurtenis'),
   'POST /api/reisbureau/keten/nazorg': nazorg('reisketen.nazorg', 'eigen reiziger en exacte offerte; replay/herstart bewaren één vraag, afwijkende inhoud en overlap weigeren; reis en geld blijven staan'),
+  'POST /api/reisbureau/keten/nazorg/akkoord': teruggave('reisketen.annulering.akkoord', 'eigen reiziger, exact bedrag en geldig voorstel; herhaling en herstart boeken een keer'),
+  'POST /api/supplier/reisbureau/keten/teruggave': teruggave('reisketen.partner.teruggave', 'alleen het eigen bureau; een economische sleutel per annulering, dus opnieuw proberen betaalt niet dubbel'),
   'POST /api/reisbureau/keten/programma/feedback': { ...evaluatie('reisketen.programma.feedback'), bewijs: { op: '2026-12-12',
     gemeten: 'test/reisbureau-keten.test.js en test/reisbureau-programma.e2e.js: eigen reiziger, geleverd programma, exacte offerte en versie, toestemming, score en verbeterkeuze; replay en inhoudsconflict; geen publieke review of geldhandeling' } },
   'POST /api/office/reisbureau/keten': lees('reisketen.kantoor', 'RTG ziet geen reis van het onafhankelijke bureau'),

@@ -42,7 +42,8 @@ function adviezen(supplier, fin) {
   const omzet = omzetVan(fin);
   const loon = (fin.personeel && fin.personeel.totaal) || 0;
   const btw = fin.btwTotaal || 0;
-  const netto = Math.round((omzet - btw - loon) * 100) / 100;
+  const commissie = ((fin.commissie || {}).commissieCenten || 0) / 100;
+  const netto = Math.round((omzet - btw - loon - commissie) * 100) / 100;
   const lijst = [];
 
   // 1. Reserveer de btw, altijd.
@@ -58,7 +59,7 @@ function adviezen(supplier, fin) {
   // 3. Wat blijft er over.
   if (omzet > 0) {
     if (netto < 0) lijst.push({ titel: 'Deze maand loopt het krap', tekst: 'Na btw en loon blijft er ' + eur(netto) + ' over, en dan komen inkoop, huur en energie nog. Kijk kritisch naar de inkoop en de prijzen; ' + p.valkuilen });
-    else lijst.push({ titel: 'Wat u overhoudt', tekst: 'Na btw en loon resteert ' + eur(netto) + ' voor inkoop, huur en de rest. RTG rekent 0% commissie; bij RTG Pay gaat alleen het tarief van de betaaldienst eraf. Houd hiervan een deel apart als buffer voor de rustige maanden.' });
+    else lijst.push({ titel: 'Wat u overhoudt', tekst: 'Na btw' + (commissie ? ', ' + eur(commissie) + ' RTG-commissie' : '') + ' en loon resteert ' + eur(netto) + ' voor inkoop, huur en de rest. Bij RTG Pay gaat ook het tarief van de betaaldienst eraf. Houd hiervan een deel apart als buffer voor de rustige maanden.' });
   }
 
   // 4. Cadeaukaarten als verplichting.

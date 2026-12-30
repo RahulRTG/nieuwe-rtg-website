@@ -114,8 +114,8 @@ test('2. partnervergoeding: nul, en er valt niets te zetten', async () => {
 
   // wat RTG wel in rekening kan brengen, staat er benoemd bij
   assert.ok(na.body.vergoedingssoorten.length >= 4, 'de benoemde diensten staan op het bord');
-  assert.ok(na.body.vergoedingssoorten.every(v => v.overOmzet === false),
-    'en geen ervan neemt een aandeel in de omzet van de partner');
+  assert.deepEqual(na.body.vergoedingssoorten.filter(v => v.overOmzet).map(v => v.id), ['agreed_sales_commission'],
+    'alleen de commissie die de zaak zelf aanvaardt gaat over omzet (PRIJZEN.md par. 9.3)');
 });
 
 test('3. ledenvoordeel per genre: RTG legt bij; het lid ziet het, de zaak houdt het volle bedrag', async () => {

@@ -64,7 +64,7 @@ function controleer(toelating, data, door, at) {
 
 function magGoedkeuren(aanvraag, nu) {
   if (!aanvraag || !aanvraag.businessPass || !aanvraag.businessPass.key)
-    return { ok: false, error: 'De aanvraag heeft geen Business Pass-bewijs.' };
+    return { ok: false, error: 'De aanvraag heeft geen ledenbewijs.' };
   const stand = herbereken(aanvraag.toelating, nu == null ? klokNu() : nu);
   if (stand.open.length) return { ok: false, open: stand.open,
     error: 'Goedkeuren is geblokkeerd: rond eerst alle officiële en interne controles af (' + stand.open.join(', ') + ').' };

@@ -11,6 +11,42 @@ branch `codex/rahul-universal-intelligence`. Naburige werkboom
 Node v24.18.0, macOS arm64. Op verzoek voortgezet in draft-PR #831;
 geen merge naar main of productieactie.
 
+### Integratie na PR #838 — actuele main 6a8b2f54a
+
+Kandidaat d9fcb971281f8ea03b3891739247f0d46e26a0e8 is volledig lokaal
+VOORBEREID, ronde 205f72ec-daaf-4129-ab4e-a478a5b73585: achttien
+broncontroles en alle geselecteerde registertests groen. Impact 1086 unit- en
+19 browserbestanden; CI_FULL_REQUIRED. Na push bleek PR #831 CONFLICTING:
+main was verder gegaan naar 6a8b2f54a met onder meer de verkoopcommissie- en
+onderwijswijzigingen. Daarom wordt die hoofdlijn in de werkbranch geïntegreerd,
+zonder merge naar main of productieactie.
+
+23 conflicten in afgeleide projecties, tellingen, meetregisters en beeldherkomst;
+geen tekstconflict in de Rahul-bron. Bestaande canonieke scripts herbouwen de
+projecties uit de gecombineerde bron. MUTATIES behoudt alle twintig gewijzigde
+toetsregels van deze branch en twaalf uit main; geen overlappende wijzigingen
+van dezelfde regel. Groei-historie van bewijsschuld blijft behouden. Achterstand
+762, inclusief de eerder gedocumenteerde drie open gevolgmetingen; geen nieuwe
+aflossingsclaim. De snapshots van beide ouders staan onder
+.release/rahul-universal/commissie-{basis,branch,main}-*.json.
+
+De nieuwe DEKKING-projectie bevat 5855 historisch waargenomen routes, afgeleid
+uit de 5854 aangeraakt-regels van main plus het bestaande PR-routejournaal.
+Export: main-6a8b2f54a-historische-waarnemingen.txt onder dezelfde logmap.
+Dit is expliciet een geïmporteerde waarnemingsunie, geen nieuwe volledige
+suite, actueel uitvoeringsbewijs of releasekwalificatie.
+
+333/333 integratietests groen, nul skips: de 21 gewijzigde unit-/HTTP-toetsbestanden
+uit main plus tien gerichte Rahul-toetsbestanden; selectie, log en echt
+routejournaal staan in commissie-testselectie.json, commissie-tests.log en
+commissie-integratie-routes.log. Node v24.18.0, macOS arm64, concurrency 2.
+De 116 eerder genoemde tests zitten hierin en worden niet opgeteld.
+Twee echte appbeelden opnieuw vastgelegd met het bestaande websitebeelden-script,
+één ongewijzigd beeld hergebruikt; het gewijzigde partnerbeeld is visueel
+gecontroleerd. Geen browser-/dependencywijziging. De volledige browser-suite,
+remote CI, actuele performance en productieachtige kwalificatie blijven open.
+Na de mergecommit volgen schone projecties, normen en volledige voorbereiding.
+
 ### Vervolgdeeltaken stoppen bij open werk — vervolg op 5df77af22
 
 De eerdere slotblokkade is opgeheven. Kandidaat

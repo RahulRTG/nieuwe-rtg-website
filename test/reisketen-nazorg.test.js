@@ -189,7 +189,7 @@ test('deelannuleringsvoorstel na betaling en deeluitvoering verandert geen contr
   const afrekening = goed(await x.api(SP + '/afrekening', afrekenvraag, x.bureau.token), 'verse afrekening').afrekening;
   assert.equal(afrekening.betaling.status, 'bevestigd');
   assert.equal(afrekening.betaling.ontvangenCenten, na.offerte.totaalCenten);
-  assert.equal(afrekening.terugbetaaldCenten, null);
+  assert.equal(afrekening.terugbetaaldCenten, 0, 'er is niets terugbetaald');
   assert.equal(afrekening.uitbetaaldCenten, null);
   assert.equal((await x.api(SP + '/afrekening', afrekenvraag, x.anderBureau.token)).status, 404);
   assert.equal((await x.api(OP + '/afrekening', afrekenvraag, x.office)).status, 404);

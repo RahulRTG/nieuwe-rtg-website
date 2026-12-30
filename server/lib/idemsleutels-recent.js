@@ -16,6 +16,7 @@ const SLEUTELS = Object.assign({},
   require('./idemsleutels-reisteruggave').SLEUTELS,
   require('./idemsleutels-vrijgave').SLEUTELS,
   require('./idemsleutels-horecateruggave').SLEUTELS,
+  require('./idemsleutels-verkoopcommissie').SLEUTELS,
   require('./idemsleutels-leidingtermijn').SLEUTELS,
   require('./idemsleutels-reisgezelschap').SLEUTELS,
   // RTG Office in en uit: exporteer en importeer zijn met opzet een tweede handeling

@@ -21,7 +21,7 @@ function openBeloften() {
     id: 'claim.partner.entry_fee',
     onderwerp: 'Partner-entree',
     waarde: 'GEEN',
-    tekst: 'een partnerplek hoort bij een zakelijk abonnement (' +
+    tekst: 'een zaak begint gratis of met een zakelijk abonnement (' +
       caps.tredenMet('can_be_partner').map(t => (ladder.trede(t) || {}).naam || t).join(' of ') +
       '); er is geen entree, geen aparte contributie en geen doorbelasting van onderhoudskosten',
     bron: 'kern/commercie/capaciteiten.js + kern/pasladder.js',

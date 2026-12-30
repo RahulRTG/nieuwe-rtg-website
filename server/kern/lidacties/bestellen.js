@@ -109,6 +109,7 @@ function plaatsOrderVoor(session, body) {
     pickup: pickupCode(),
     supplierCode: s.code, supplierName: s.name, type: s.type,
     customerTier: session.tier, customerKey: session.key, customerCodename: codename,
+    ...(session.contractOnbekend ? { koperOnbekend: true } : {}), // zie kern/commercie/commissierekening.js
     items, total,
     // alleen als er echt iets te melden is: een lid krijgt geen veld, geen nul
     ...(servicekosten ? { servicekosten } : {}),

@@ -9,7 +9,7 @@ Er staat met opzet **geen datum** in dit bestand: een tijdstempel zou de control
 elke dag laten zakken, en dan wordt de regel binnen een week uitgezet. Wanneer de
 kaart voor het laatst is bijgewerkt, staat in de git-historie.
 
-Waarom dit bestaat: 1253 servermodules en 5847 endpoints houdt niemand in zijn hoofd.
+Waarom dit bestaat: 1253 servermodules en 5855 endpoints houdt niemand in zijn hoofd.
 Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 
 ---
@@ -18,14 +18,14 @@ Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 
 | Wat | Aantal |
 |---|---|
-| API-endpoints | 5847 |
-| servermodules (`server/**/*.js`) | 5751 |
-| routebestanden (`server/routes/**`) | 722 |
-| kernmodules (`server/kern/**`) | 3610 |
+| API-endpoints | 5855 |
+| servermodules (`server/**/*.js`) | 5769 |
+| routebestanden (`server/routes/**`) | 724 |
+| kernmodules (`server/kern/**`) | 3623 |
 | schermen (`public/**/*.html`) | 330 |
 | gedeelde browsermodules (`public/shared/*.js`) | 494 |
-| toetsbestanden (`test/*.test.js`) | 3487 |
-| schermtoetsen (`test/*.e2e.js`) | 557 |
+| toetsbestanden (`test/*.test.js`) | 3493 |
+| schermtoetsen (`test/*.e2e.js`) | 561 |
 
 ## 2. De weg van een verzoek
 
@@ -133,8 +133,8 @@ zie §5 -- er zijn nog 193 kern-namen die meer dan één domein aanraakt.
 | Domein | Endpoints | Routebestanden | Zonder bewaker | Bereik in kern |
 |---|---|---|---|---|
 | `auth` | 21 | 6 | 8 | 54 |
-| `member` | 784 | 82 | 15 | 331 |
-| `supplier` | 692 | 145 | 5 | 261 |
+| `member` | 785 | 82 | 15 | 331 |
+| `supplier` | 696 | 146 | 5 | 261 |
 | `office` | 100 | 22 | 3 | 94 |
 | `staff` | 27 | 10 | 0 | 44 |
 | `social` | 79 | 12 | 30 | 41 |
@@ -150,7 +150,7 @@ lessen en schoolborden van de RTFoundation bijvoorbeeld) en hebben dus geen
 bewakerslaag. Regel 28 van de keuring eist per route een poort **of** een plek op de
 publieke lijst met reden. Deze kolom is een wegwijzer, geen verdict.
 
-Daarnaast 4021 `/api/`-endpoints buiten deze acht: de infra (health, stream, push,
+Daarnaast 4024 `/api/`-endpoints buiten deze acht: de infra (health, stream, push,
 cluster, translate), de foundation-mount, SSO, SCIM, onboarding en de losse takken
 (school, bank, pay, bestanden, agenda). Die draaien altijd mee.
 

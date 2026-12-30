@@ -1,10 +1,13 @@
 /* Een wijziging of annulering VRAGEN is geen reis of geld veranderen.
    De huidige eigenaar antwoordt binnen dezelfde zaak. Het antwoord verleent
-   geen refundrecht, provideracceptatie of nieuw financieel mandaat. */
+   geen refundrecht, provideracceptatie of nieuw financieel mandaat. Een voorstel
+   dat de verkoper laat uitvoeren, gaat pas door met het ja van de reiziger
+   (./reisbureau-ketenteruggave.js). */
 'use strict';
 const { randomUUID } = require('node:crypto');
 const C = require('./reisbureau-ketencontract');
 const scenario = require('./reisbureau-ketenscenario');
+const { toetsVoorstel } = require('./reisbureau-ketenannulering');
 module.exports = ({ O, nu }) => {
   function vraag(actor, b) {
     return O.mutatie(actor, b, 'nazorg-vraag', (a, wie) => a.customerKey === wie.actorRef, a => {
@@ -18,6 +21,8 @@ module.exports = ({ O, nu }) => {
         return C.fout(400, 'Kies wijziging of annulering, bestaande onderdelen en een duidelijke toelichting.');
       const lijst = k.nazorg || [];
       if (lijst.length >= 50) return C.fout(409, 'Uw reisadviseur moet de bestaande nazorg eerst verder begeleiden.');
+      if (k.leveringen.some(p => p.status === 'geannuleerd' && ids.includes(p.id)))
+        return C.fout(409, 'Dit onderdeel is al geannuleerd.');
       if (lijst.some(v => v.status === 'aangevraagd' && v.onderdelen.some(id => ids.includes(id))))
         return C.fout(409, 'Voor dit onderdeel staat al een vraag open. Uw reisadviseur moet die eerst beantwoorden.');
       const v = { id: 'RN-' + randomUUID(), soort: b.soort, status: 'aangevraagd',
@@ -39,8 +44,10 @@ module.exports = ({ O, nu }) => {
         return C.fout(409, 'De nazorg en oorspronkelijke offerte sluiten niet aan. Herstel is nodig.');
       const s = scenario.controle(b.berekening, v, a.keten.offerte, b.soort);
       if (s.error) return s;
+      const uit = s.berekening && b.berekening.uitvoerenNaAkkoord === true ? toetsVoorstel(a, v, s.berekening, nu()) : {};
+      if (uit.error) return uit;
       v.antwoord = { soort: b.soort, toelichting: tekst, bronRef, actorRef: actor.actorRef,
-        ...(s.berekening ? { berekening: s.berekening } : {}),
+        ...(s.berekening ? { berekening: s.berekening } : {}), ...(uit.uitvoerbaar ? { uitvoerbaar: uit.uitvoerbaar } : {}),
         at: nu(), bewijsSoort: 'verklaring-eigen-verkoper', juridischGoedgekeurd: false };
       v.status = 'beantwoord';
       // Het oorspronkelijke reiscontract, de opdracht en het geld blijven

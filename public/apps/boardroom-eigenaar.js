@@ -83,7 +83,7 @@
       body.appendChild(el('div', { 'class': 'ez-log', text: T('ez.geenai', 'De AI-regie is beschikbaar zodra er een AI-sleutel is ingesteld.') }));
       return body;
     }
-    var veld = el('textarea', { placeholder: T('ez.aiph', 'Bijvoorbeeld: zet Clips uit voor tieners, of: geef horeca 10% commissie.') });
+    var veld = el('textarea', { placeholder: T('ez.aiph', 'Bijvoorbeeld: zet Clips uit voor tieners, of: geef horeca 10% ledenvoordeel.') });
     var knop = el('button', { 'class': 'ez-knop aan', type: 'button', text: T('ez.vraag', 'Vraag Rahul om een voorstel') });
     var uit = el('div', { 'class': 'ez-antwoord' });
     var pasToe = el('button', { 'class': 'ez-knop', type: 'button', text: T('ez.pastoe', 'Pas dit voorstel toe') });

@@ -114,7 +114,7 @@ test('RTG Thuis leest thuis.servicekosten_lid_pct live en bevat geen RTG Bank- o
   assert.match(zBord.uitleg, /rekent verblijven nog niet af/);
   assert.doesNotMatch(zBord.uitleg, /RTG Bank/);
   assert.match(zBord.uitleg, /5% servicekosten/);
-  assert.match(zBord.uitleg, /0% commissie/);
+  assert.match(zBord.uitleg, /geen commissie/);
 
   const dir = path.join(__dirname, '..', 'server', 'kern', 'thuis');
   for (const f of ['index.js', 'boeken.js', 'extra.js', 'zakelijk.js']) {

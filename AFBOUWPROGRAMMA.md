@@ -13398,3 +13398,16 @@ hermetingen slagen; daarnaast slagen alle 13 ingang- en linkcontracttoetsen.
 Bewijs: `../bronnen/main-0b95-integratie/browsergereed-manifest.json`.
 Geen timeoutverruiming, normwijziging, tweede meetmotor of verklaring dat
 de eerdere 18 toetsen op deze gewijzigde bron opnieuw als geheel zijn gedraaid.
+
+### Gezamenlijke integratie: ingebedde native DS-schermen
+
+Op basis van `f93c54fc1` meet de kaderproef de huidige native DS-eigenaar
+in alle dertien oorspronkelijke routes, met vier aanvullende query-ingangen.
+Een echt kader krijgt geen eigen native of legacy-Edge; los staat de huidige
+bediening zichtbaar en blijft de gedeelde kop waar van toepassing aanwezig.
+De lokale RTMail-mappen en Rendez-vous-tabs blijven in het kader bereikbaar.
+De proef wacht op het echte gereedsignaal en de lokale bediening, zonder vaste
+slaaptijd of timeoutverruiming. Alle 15 toetsen slagen, zonder skips.
+Bewijs: `../bronnen/main-0b95-integratie/ingebedde-ds-manifest.json`.
+Dit herstelt verouderde legacy-aannames in de proef; volledige CI, afgeleide
+registratie en kandidaatkwalificatie blijven afzonderlijk open.

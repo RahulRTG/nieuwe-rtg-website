@@ -98,3 +98,34 @@ test('eigen merk: het lid bestelt, het kantoor weigert met reden, het lid leest 
   await k.page.locator('#bestellingen').getByText('Even niet leverbaar').waitFor();
   await k.klaar();
 });
+
+test('mand en retour: besteld staat onder besteld; het lid kiest wat terug gaat en de boer handelt het af', { skip }, async () => {
+  const p = (await post('/api/mall/land', { code: 'CANFERRER' }, lid)).producten[0];
+  await post('/api/commerce/mand/zet', { koopbaarId: 'oogst:CANFERRER:' + p.id, aantal: 1 }, lid);
+  const id = (await post('/api/mall/land-bestel', { code: 'CANFERRER', productId: p.id, aantal: 1, sleutel: 'ret-1' }, lid)).bestelling.id;
+  for (const actie of ['aanvaard', 'klaar', 'afrond']) await post('/api/supplier/boerderij/bestelling', { id, actie }, boer);
+  const l = await open('rtg_member_token', lid, '/apps/commerce.html');
+  const blok = l.page.locator('#mand [data-besteld]');
+  await blok.waitFor({ timeout: 30000 });
+  assert.equal(await blok.locator('a').getAttribute('href'), '/apps/mijnmall.html#bestellingen');
+  assert.equal(await l.page.locator('#mand .ga').count(), 0, 'niets meer te bevestigen');
+  await blok.locator('[data-mandweg]').click(); await blok.waitFor({ state: 'detached' });
+  const vorm = l.page.locator('#retour-nieuw');
+  await vorm.locator('[data-veld="bestelling"]').waitFor();
+  await vorm.locator('[data-veld="grond"]').selectOption('defect');
+  await vorm.locator('[data-veld="doe"]').dblclick();
+  await l.page.locator('#retour .rij').first().waitFor();
+  assert.equal(await l.page.locator('#retour .rij').count(), 1, 'een dubbele tik is een aanvraag');
+  const z = await open('rtg_sup_token', boer, '/apps/leverancier-commerce.html');
+  await z.page.locator('[data-naar="aanvaard"]').click(); await z.page.locator('[data-naar="aanvaard"]').waitFor({ state: 'detached' });
+  await l.page.reload(); await l.page.locator('[data-verstuurd]').click(); await l.page.locator('[data-verstuurd]').waitFor({ state: 'detached' });
+  const voor = (await post('/api/mall/land', { code: 'CANFERRER' }, lid)).producten[0].voorraad;
+  await z.page.reload(); await z.page.locator('[data-naar="beoordeeld"]').click();
+  await z.page.getByText('Staat weer in uw voorraad.').waitFor();
+  assert.equal((await post('/api/mall/land', { code: 'CANFERRER' }, lid)).producten[0].voorraad, voor + 1);
+  await z.page.locator('[data-naar="afgehandeld"]').click();
+  await z.page.locator('[data-buitenom]').click(); await z.page.getByText('Terugbetaald buiten RTG Pay om').waitFor();
+  await z.klaar();
+  await l.page.reload(); await l.page.getByText('Terugbetaald door de verkoper, buiten RTG Pay om.').waitFor();
+  await l.klaar();
+});

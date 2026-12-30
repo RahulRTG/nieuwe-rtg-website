@@ -37,7 +37,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { startServer, stop, letOpFouten, laadPlaywright, browserOpties, geenBrowser } = require('./helper');
+const { startServer, stop, maakBetaaldRtgTestaccount, letOpFouten, laadPlaywright, browserOpties, geenBrowser } = require('./helper');
 
 const pw = laadPlaywright();
 
@@ -81,6 +81,18 @@ test('RTG Commerce: een lid vult zijn mand bij twee verkopers, leest dat RTG nie
         && k.aanbieder.code !== 'MAISON' && (k.werkwoorden || []).includes('bevestig')
         && !k.prijsvraag && k.prijs && k.prijs.bedrag > 0 && !k.prijs.vanaf);
       assert.ok(tweede, 'de zaaiset heeft een tweede verkoper met iets dat te kopen is');
+
+      /* Een echte aankoop bij Maison: alleen wat het lid kocht, kan terug. */
+      const chef = (await post(base, '/api/supplier/roster', { code: 'MAISON' })).body.staff.find(x => x.role === 'manager');
+      const zaak = (await post(base, '/api/supplier/login', { code: 'MAISON', staffId: chef.id, pin: '1234' })).body.token;
+      const teRetour = (aanbod.body.koopbaren || []).find(k => k.aanbieder && k.aanbieder.code === 'MAISON' && (k.werkwoorden || []).includes('retour'));
+      maakBetaaldRtgTestaccount(TMP, 'cm' + u + '@x.nl');
+      const codenaam = (await post(base, '/api/state', {}, lid)).body.state.user.codename;
+      await post(base, '/api/retail/wishlist', { supplierCode: 'MAISON', artikelId: teRetour.id.split(':')[2] }, lid);
+      const vloer = (await post(base, '/api/supplier/retail', {}, zaak)).body.retail;
+      const koop = await post(base, '/api/supplier/retail/verkoop', { klantKey: vloer.klanten.find(k => k.codenaam === codenaam).key, codenaam, method: 'contant',
+        regels: [{ vsku: vloer.artikelen.find(a => a.id === teRetour.id.split(':')[2]).varianten.find(v => v.voorraad > 0).vsku, aantal: 1 }] }, zaak);
+      assert.equal(koop.status, 200, JSON.stringify(koop.body).slice(0, 200));
 
       browser = await pw.chromium.launch(browserOpties(pw));
       // Deze proef vertraagt echte netwerkresponses via page.route. Een actieve
@@ -204,28 +216,21 @@ test('RTG Commerce: een lid vult zijn mand bij twee verkopers, leest dat RTG nie
       const vorm = rij.locator('.retourvorm');
       await vorm.locator('[data-veld="doe"]').waitFor({ state: 'visible', timeout: 10000 });
 
-      // zonder bestelkenmerk: geweigerd, met de reden op het scherm
-      let gevraagd = page.waitForResponse(r => r.url().endsWith('/api/commerce/retour/vraag'));
-      await vorm.locator('[data-veld="doe"]').click();
-      assert.equal((await gevraagd).status(), 400, 'een retour zonder bestelkenmerk wordt geweigerd');
-      await page.waitForFunction(() => /Welke bestelling\?/.test(document.querySelector('#melding').textContent),
-        null, { timeout: 10000 });
-      assert.equal(await page.locator('#retour .rij').count(), 0, 'en er staat geen aanvraag');
-
-      await vorm.locator('[data-veld="ref"]').fill('ORD-2026-0001');
+      /* HET LID KIEST ZIJN BESTELLING. Hier stond een vrij veld voor een bestelkenmerk
+         en een bedrag; beide komen nu uit de aankoop zelf (kern/commerce/retourlus.js),
+         dus zonder aankoop is er geen knop en met aankoop valt er niets te typen. */
+      assert.equal(await vorm.locator('[data-veld="ref"], [data-veld="bedrag"]').count(), 0, 'geen nummer en geen bedrag om over te tikken');
       await vorm.locator('[data-veld="grond"]').selectOption('defect');
-      await vorm.locator('[data-veld="bedrag"]').fill('12,50');
-      gevraagd = page.waitForResponse(r => r.url().endsWith('/api/commerce/retour/vraag'));
+      let gevraagd = page.waitForResponse(r => r.url().endsWith('/api/commerce/retour/vraag'));
       await vorm.locator('[data-veld="doe"]').click();
       const antwoord = await gevraagd;
       assert.equal(antwoord.status(), 200, 'de aanvraag is klaargezet');
       const retour = (await antwoord.json()).retour;
-      assert.equal(retour.centen, 1250, 'euro\'s op het scherm, centen op de server');
+      assert.equal(retour.centen, Math.round(koop.body.sale.total * 100), 'het bedrag van de bon, van de server');
       await page.waitForSelector('#retour .rij', { state: 'visible', timeout: 15000 });
       const weg = await page.locator('#retour .rij').first().textContent();
       assert.match(weg, /Kapot of werkt niet/, 'de grond staat er in woorden');
-      assert.match(weg, /bestelling ORD-2026-0001/, 'met het kenmerk van de verkoper');
-      assert.match(weg, /nog niet door de verkoper nagekeken/, 'en RTG doet niet alsof het de bestelling kent');
+      assert.ok(weg.includes('bestelling ' + koop.body.sale.id), 'met de bon van de verkoper');
       assert.equal((await page.locator('#retour .rij .stap .nu').first().textContent()).trim(), 'gevraagd',
         'de stand is gevraagd, de eerste van de weg terug');
       assert.equal(await page.locator('#retour [data-verstuurd]').count(), 0,

@@ -12,11 +12,14 @@ const lees = (id, deur, wat, gemeten) => ({
   toegang: { klasse: 'AUTHENTICATED', deur }, stand: 'NOT_APPLICABLE', nagekeken: wat, bewijs: { gemeten, op: '2026-12-30' }, afgetekend: AF });
 
 const WINKEL = 'test/mall-winkelorders.test.js: de lus via de echte routes, elke stap twee keer, voorraad precies een keer terug';
+const RETOUR = 'test/mall-retourlus.test.js: de retour via de echte routes, dubbele aanvraag en dubbel uitbetalen, voorraad en creditnota precies een keer';
 const CONTRACTEN = {
   'POST /api/mall/bestelling/annuleer': stap('mall.bestelling.annuleren', 'auth', 'id', WINKEL),
   'POST /api/supplier/boerderij/bestellingen': lees('mall.bestellingen.boer', 'supplierAuth', 'winkelorders.voorVerkoper filtert en kopieert; geen save()', WINKEL),
   'POST /api/supplier/boerderij/bestelling': stap('mall.bestelling.boerstap', 'supplierAuth', 'id', WINKEL),
   'POST /api/office/mall/bestellingen': lees('mall.bestellingen.kantoor', 'officeAuth', 'winkelorders.voorVerkoper en aanvragen.kantoorbeeld filteren en kopieren; geen save()', WINKEL),
-  'POST /api/office/mall/bestelling': stap('mall.bestelling.kantoorstap', 'officeAuth', 'id', WINKEL)
+  'POST /api/office/mall/bestelling': stap('mall.bestelling.kantoorstap', 'officeAuth', 'id', WINKEL),
+  'POST /api/commerce/retour/bestellingen': lees('commerce.retour.kiesbaar', 'auth', 'retourlus.kiesbaar leest de eigen bestellingen van het lid; geen save()', RETOUR),
+  'POST /api/office/mall/retour': stap('commerce.retour.kantoorstap', 'officeAuth', 'id', RETOUR)
 };
 module.exports = { CONTRACTEN };

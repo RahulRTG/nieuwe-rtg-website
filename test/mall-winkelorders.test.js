@@ -58,6 +58,7 @@ test('boerderij: plaatsen, aannemen, klaarzetten en afronden; de koper ziet en h
     assert.equal(r.status, status); assert.equal(r.betaald, null, 'RTG weet niet of er bij de boer is afgerekend');
   }
   assert.equal((await mijn(lid)).find(x => x.id === id).stand, 'klaar');
+  assert.equal((await mijn(lid)).find(x => x.id === id).bedrag, 24, 'twee flessen van twaalf euro');
   const post = await meldingen(lid);
   for (const woord of [/is aangenomen/, /staat klaar/, /is afgerond/]) assert.equal(post.filter(t => woord.test(t)).length, 1, String(woord) + ' precies een keer');
   assert.equal((await api('/api/mall/bestelling/annuleer', { id }, lid)).status, 409);

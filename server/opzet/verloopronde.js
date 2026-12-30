@@ -12,7 +12,8 @@ const { klokbeurt } = require('../lib/klokbeurt');
 module.exports = (kern) => {
   const BEURTEN = [
     ['verloop-mallbestelling', () => kern.mall.winkelOrders.verloop()],
-    ['verloop-mallaanvraag', () => kern.mall.mallAanvragen.verloop()]
+    ['verloop-mallaanvraag', () => kern.mall.mallAanvragen.verloop()],
+    ['verloop-retour', () => kern.commerce.retourVerloop()]
   ];
   return () => Promise.all(BEURTEN.map(([naam, doe]) => klokbeurt(naam, doe)));
 };

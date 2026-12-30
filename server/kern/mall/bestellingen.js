@@ -46,7 +46,9 @@ module.exports = (ctx) => {
   function regel(o) {
     const soort = o.soort;
     return {
-      id: tekst(o.id, 60), bron: o.bron, soort, soortLabel: SOORT_LABEL[soort] || soort,
+      id: tekst(o.id, 60), koopbaarIds: o.koopbaarIds || (o.delen || []).map(d => d.koopbaarId),
+      delen: o.delen || [],   // de artikelen, waar iets terug kan (kern/commerce/retourlus.js)
+      bron: o.bron, soort, soortLabel: SOORT_LABEL[soort] || soort,
       titel: tekst(o.titel, 140),
       aanbieder: tekst(o.aanbieder, 80) || 'RTG',
       aanbiederCode: o.aanbiederCode || null,
@@ -69,7 +71,7 @@ module.exports = (ctx) => {
   function bronOrders(key) {
     return (db.ordersVanKlant ? db.ordersVanKlant(key) : (db.data.orders || []).filter(o => o.customerKey === key))
       .map(o => regel({
-        id: o.ref, bron: 'horeca-winkel', soort: 'order',
+        id: o.ref, koopbaarIds: ['eten:' + o.supplierCode], bron: 'horeca-winkel', soort: 'order',
         titel: (o.items || []).map(i => i.naam || i.name).filter(Boolean).slice(0, 3).join(', ') || 'Bestelling',
         aanbieder: o.supplierName, aanbiederCode: o.supplierCode,
         status: o.status, betaald: o.paid,
@@ -81,7 +83,7 @@ module.exports = (ctx) => {
   function bronBoekingen(key) {
     return (db.boekingenVanKlant ? db.boekingenVanKlant(key) : (db.data.boekingen || []).filter(b => b.customerKey === key))
       .map(b => regel({
-        id: b.ref, bron: b.kind === 'ticket' ? 'tickets' : 'diensten',
+        id: b.ref, koopbaarIds: b.service && b.service.id ? ['dienst:' + b.supplierCode + ':' + b.service.id] : [], bron: b.kind === 'ticket' ? 'tickets' : 'diensten',
         soort: b.kind === 'ticket' ? 'ticket' : 'boeking',
         titel: (b.service && b.service.name) || 'Afspraak',
         aanbieder: b.supplierName, aanbiederCode: b.supplierCode,
@@ -94,7 +96,7 @@ module.exports = (ctx) => {
 
   function bronReserveringen(key) {
     return (db.data.reserveringen || []).filter(r => r.customerKey === key).map(r => regel({
-      id: r.id, bron: 'foodcourt', soort: 'reservering',
+      id: r.id, koopbaarIds: ['eten:' + r.supplierCode], bron: 'foodcourt', soort: 'reservering',
       titel: r.personen + ' personen',
       aanbieder: r.supplierName, aanbiederCode: r.supplierCode,
       status: r.status,
@@ -109,7 +111,7 @@ module.exports = (ctx) => {
     // betaald is echt betaald: een volledig uitgevoerde teruggave haalt dat weer weg
     const terugVan = new Set((db.data.reisTeruggaven || []).filter(t => t && t.uitgevoerd && t.volledig).map(t => t.ref));
     return (db.data.reisAanvragen || []).filter(a => !a.keten && a.customerKey === key).map(a => regel({
-      id: a.ref, bron: 'reisbureau', soort: 'reis',
+      id: a.ref, koopbaarIds: ['reis:' + a.tripId], bron: 'reisbureau', soort: 'reis',
       titel: a.titel, aanbieder: 'RTG Reisbureau',
       status: a.status, betaald: !!a.betaald && !terugVan.has(a.ref),
       bedrag: a.prijs ? a.prijs.totaal : null,
@@ -125,7 +127,7 @@ module.exports = (ctx) => {
     if (!codenaam) { const e = new Error('zonder codenaam zijn verblijven niet op te zoeken'); e.overslaan = true; throw e; }
     const boekingen = db.data.thuisBoekingen || [];
     return boekingen.filter(b => b.gast === codenaam).map(b => regel({
-      id: b.ref, bron: 'thuis', soort: 'verblijf',
+      id: b.ref, koopbaarIds: ['thuis:' + b.huisId], bron: 'thuis', soort: 'verblijf',
       titel: b.titel, aanbieder: b.plaats || 'RTG Thuis',
       status: b.status, betaald: null,   // Thuis houdt geen betaling bij; dat is geen "nee"
       bedrag: b.prijsopbouw ? b.prijsopbouw.totaal : null,

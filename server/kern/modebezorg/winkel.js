@@ -54,7 +54,7 @@ module.exports = (ctx) => {
       lopend[0].items.length === stukken.length && stukken.every(r => r.bezorgRef === lopend[0].ref) ? lopend[0] : null;
     if (lopend.length && !open)
       return { status: 409, error: 'Een van deze stukken zit al in een lopende bezorging.' };
-    const items = stukken.map(r => ({ apartId: r.id, vsku: r.vsku, naam: schoon(r.artikelNaam, 80) || 'Artikel',
+    const items = stukken.map(r => ({ apartId: r.id, vsku: r.vsku, artikelId: r.artikelId || null, naam: schoon(r.artikelNaam, 80) || 'Artikel',
       maat: schoon(r.maat, 12), kleur: schoon(r.kleur, 24), prijs: getal(r.price, 0, 1e6, 0), aantal: 1 }));
     const waarde = Math.round(items.reduce((n, it) => n + it.prijs * it.aantal, 0) * 100) / 100;
     const kosten = open ? open.kosten : waarde >= m.gratisVanaf ? 0 : m.kosten;
@@ -131,7 +131,7 @@ module.exports = (ctx) => {
   function klantBeeld(b) {
     const eta = (b.gps && b.loc) ? etaMinutes(haversine(b.gps, b.loc), 'driving') : null;
     return {
-      ref: b.ref, supplierName: b.supplierName, items: b.items, waarde: b.waarde, kosten: b.kosten,
+      ref: b.ref, supplierCode: b.supplierCode, supplierName: b.supplierName, items: b.items, waarde: b.waarde, kosten: b.kosten,
       status: b.status, idVereist: b.idVereist, betaald: !!b.betaling, terugbetaald: b.terugbetaald || null,
       koerier: b.koerier ? b.koerier.naam : null, gps: b.gps || null, etaMin: eta, at: b.at
     };

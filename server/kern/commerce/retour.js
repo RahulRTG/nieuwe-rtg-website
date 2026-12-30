@@ -54,10 +54,12 @@ module.exports = ({ db, save, nu, btwUit, zaakVan }) => {
   const pot = () => eigen.bak('commerceRetouren');
   const bij = (id) => pot().find(r => r.id === String(id || '')) || null;
 
+  let vervalSein = null;   // wie het hoort als een aanvraag vervalt (./retourlus.js)
   /* Vervallen op het moment dat er toch al naar de tabel wordt gekeken -- zelfde
      keuze als in ./mand.js. Een eigen veger zou een tweede plek zijn die weet
      wanneer iets oud is. */
-  function ruim() {
+  function ruim(meld) {
+    const doe = typeof meld === 'function' ? meld : vervalSein;
     const grens = klok() - VERVAL_DAGEN * 24 * 3600 * 1000;
     let n = 0;
     for (const r of pot()) {
@@ -67,6 +69,7 @@ module.exports = ({ db, save, nu, btwUit, zaakVan }) => {
       r.stappen.push({ stand: 'vervallen', door: 'termijn', at: klok(),
         reden: 'Er is ' + VERVAL_DAGEN + ' dagen niets gebeurd met deze aanvraag.' });
       r.bij = klok(); n++;
+      if (doe) doe(r);
     }
     if (n) save();
     return n;
@@ -78,7 +81,7 @@ module.exports = ({ db, save, nu, btwUit, zaakVan }) => {
      gekocht" -- dat weet deze laag niet -- maar "dit ding KAN terug": het
      werkwoord `retour` staat erop. Zonder dat werkwoord is een retourstroom een
      belofte die de verkoper nooit heeft gedaan. */
-  function vraag({ sleutel, codenaam, koopbaar, orderRef, grond, toelichting, centen }) {
+  function vraag({ sleutel, codenaam, koopbaar, orderRef, grond, toelichting, centen, bekend }) {
     const s = tekst(sleutel, 120);
     if (!s) return { status: 400, error: 'Geen retour zonder sleutel.' };
     if (!koopbaar) return { status: 404, error: 'Dit aanbod bestaat niet (meer).' };
@@ -112,7 +115,8 @@ module.exports = ({ db, save, nu, btwUit, zaakVan }) => {
       verkoperNaam: (koopbaar.aanbieder && koopbaar.aanbieder.naam) || null,
       /* Zie grens 3: wij verwijzen naar de order van het domein en kopieren hem
          niet, en wij kunnen dus niet nagaan of hij bestaat. */
-      orderRef: ref, orderGecontroleerd: false,
+      orderRef: ref, orderGecontroleerd: !!bekend,   // RTG kent de bestelling zelf (./retourlus.js)
+      ...(bekend ? { aantal: bekend.aantal || 1, vsku: bekend.vsku || null } : {}),
       grond: g.id, toelichting: tekst(toelichting, 500) || null,
       centen: bedrag,
       btw: btw ? { tariefProcent: btw.tariefProcent, btwCenten: btw.btwCenten, nettoCenten: btw.nettoCenten } : null,
@@ -140,7 +144,7 @@ module.exports = ({ db, save, nu, btwUit, zaakVan }) => {
          is. Een codenaam op een verkopersscherm is een gegeven dat daar niets
          toevoegt. */
       uitbetaalbaar: !!r.codenaam,
-      orderKenmerk: r.orderKenmerk || null,
+      orderKenmerk: r.orderKenmerk || null, aantal: r.aantal || null, voorraadGeboekt: !!r.voorraadGeboekt,
       grond: r.grond, grondLabel: (GROND.get(r.grond) || {}).label || r.grond,
       toelichting: r.toelichting,
       stand: r.stand, standLabel: (RETOURSTAND.get(r.stand) || {}).label || r.stand,
@@ -156,11 +160,13 @@ module.exports = ({ db, save, nu, btwUit, zaakVan }) => {
      hij nodig heeft: opslaan, de klok, de schoonmaak van tekst, de opzoeker en
      de publieke vorm.
      Hij kent de tabel zelf. */
-  const { zet, voerUit, koppelPay } = require('./retourstand')({ save, klok, tekst, bij, ruim, publiek });
+  const { zet, voerUit, koppelPay, buitenom } = require('./retourstand')({ save, klok, tekst, bij, ruim, publiek });
 
   const vanKoper = (sleutel) => { ruim(); return pot().filter(r => r.sleutel === String(sleutel || '')).slice(0, 200).map(publiek); };
   const vanVerkoper = (code) => { ruim(); return pot().filter(r => r.verkoper === String(code || '')).slice(0, 200).map(publiek); };
 
-  return { vraag, zet, voerUit, koppelPay, vanKoper, vanVerkoper, bij: (id) => { const r = bij(id); return r ? publiek(r) : null; },
+  /* De rij zelf, voor ./retourlus.js; nooit naar buiten. `null` geeft ze allemaal. */
+  const rijenVan = (sleutel) => eigen.kijk('commerceRetouren').filter(r => sleutel == null || r.sleutel === String(sleutel));
+  return { vraag, zet, voerUit, koppelPay, buitenom, ruim, rauw: bij, rijenVan, opVerval: (fn) => { vervalSein = fn; }, vanKoper, vanVerkoper, bij: (id) => { const r = bij(id); return r ? publiek(r) : null; },
     ruim, NIET_GEBOUWD, VERVAL_DAGEN };
 };

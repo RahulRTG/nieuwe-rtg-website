@@ -46,8 +46,8 @@ module.exports = (ctx) => {
     if (!o.leverancier && ctx.seinKantoor) ctx.seinKantoor(); };
 
   function koperBeeld(o) {
-    return { id: o.id, bron: o.leverancier ? 'boerderij' : 'eigen-merk', product: o.productNaam, aantal: o.aantal, prijs: o.prijs,
-      verkoper: o.leverancierNaam || 'RTG Maison', status: o.status, statusLabel: LABEL[o.status] || o.status,
+    return { id: o.id, koopbaarId: o.leverancier ? 'oogst:' + o.leverancier + ':' + o.product : 'eigen:' + o.product, bron: o.leverancier ? 'boerderij' : 'eigen-merk', product: o.productNaam, aantal: o.aantal, prijs: o.prijs,
+      verkoper: o.leverancierNaam || 'RTG Maison', leverancier: o.leverancier || null, status: o.status, statusLabel: LABEL[o.status] || o.status,
       reden: o.reden || null, note: o.note || '', at: o.at, verloop: (o.verloop || []).map(v => ({ status: v.status, at: v.at })),
       kanAnnuleren: ['nieuw', 'aanvaard'].includes(o.status), afrekenen: 'Afrekenen doet u bij de verkoper.' };
   }

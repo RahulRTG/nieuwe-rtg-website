@@ -54,7 +54,10 @@ Object.assign(kern, require('../kern/commerce').maakCommerce({
   tariefVan: require('../kern/fiscaal/tarief').tariefVan,
   basisCat: require('../kern/fiscaal/tarief').basisCat,
   zaakVan: findSupplier,
-  capsVan: (s) => db.capsVan(s)
+  capsVan: (s) => db.capsVan(s),
+  bestellingenVan: (key, codenaam) => kern.mall.mallBestellingen.mijn(key, codenaam),
+  seinen: { notify, notifySupplier, seinKantoor: () => hulp.sseToOffice('sync', { scope: 'mall' }),
+    facturatie: () => kern.facturatie, voorraadBij: require('../kern/commerce/retourvoorraad')({ findSupplier, kern }) }
 }));
 /* Een winkelblok van het webplatform gebruikt dezelfde levende etalage. */
 if (kern.webplatform && kern.webplatform.koppelWinkel) {

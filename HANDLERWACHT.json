@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-30T08:10:23.742Z",
-  "commit": "97832674b",
+  "op": "2026-12-30T09:24:16.700Z",
+  "commit": "9e582c85b",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/handlerwacht.js",
@@ -1629,13 +1629,13 @@
   },
   {
    "sleutel": "POST /api/foundation/gezin/locatie",
-   "bestand": "server/foundation/zorg.js:19",
+   "bestand": "server/foundation/zorg.js:17",
    "staat": "bewaakt",
    "wacht": "sessieVan"
   },
   {
    "sleutel": "POST /api/foundation/gezin/locatie/stop",
-   "bestand": "server/foundation/zorg.js:40",
+   "bestand": "server/foundation/zorg.js:38",
    "staat": "bewaakt",
    "wacht": "sessieVan"
   },
@@ -1665,7 +1665,7 @@
   },
   {
    "sleutel": "POST /api/foundation/gezin/oppasinfo",
-   "bestand": "server/foundation/zorg.js:69",
+   "bestand": "server/foundation/zorg.js:67",
    "staat": "bewaakt",
    "wacht": "sessieVan"
   },
@@ -1826,19 +1826,19 @@
   },
   {
    "sleutel": "POST /api/foundation/gezin/wissen",
-   "bestand": "server/foundation/zorg.js:127",
+   "bestand": "server/foundation/zorg.js:101",
    "staat": "bewaakt",
    "wacht": "gezinVan"
   },
   {
    "sleutel": "POST /api/foundation/gezin/wissen/bevestig",
-   "bestand": "server/foundation/zorg.js:134",
+   "bestand": "server/foundation/zorg.js:108",
    "staat": "bewaakt",
    "wacht": "gezinVan"
   },
   {
    "sleutel": "POST /api/foundation/gezin/wissen/intrekken",
-   "bestand": "server/foundation/zorg.js:142",
+   "bestand": "server/foundation/zorg.js:116",
    "staat": "bewaakt",
    "wacht": "gezinVan"
   },
@@ -4306,7 +4306,7 @@
   },
   {
    "sleutel": "POST /api/rtf/solliciteer/intrek",
-   "bestand": "server/routes/member/werk/rtf.js:130",
+   "bestand": "server/routes/member/werk/rtf-intrek.js:10",
    "staat": "bewaakt",
    "wacht": "rtf.verifieerProfiel"
   },

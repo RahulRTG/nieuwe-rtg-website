@@ -15,9 +15,8 @@
    keer verandert. Voor die stap weigert hij wel.
 
    WIE VAN DEZELFDE AFZENDER HET LAATST KWAM gaat verder. Wie twee keer achter elkaar bewaart, wil dat het laatste blijft
-   staan (nalezing van 29 december 2026). Legde een LATER aangekomen verzoek van dezelfde afzender iets vast, dan geldt
-   de regel ook na een vastgelegde stap, en voor een account als geheel: dat loopt naast de collecties en is niet per
-   veld te vergelijken.
+   staan (nalezing van 29 december 2026). Is er niets om te vergelijken, dan wijkt het oudere verzoek: bij een account,
+   dat naast de collecties loopt, en bij een stap die het nog wil vastleggen terwijl niet te zien is wat erna komt.
 
    WIE DE AFZENDER IS. Deze laag draait voor de inlogcontrole, dus er is nog geen account. Wel de legitimatie die
    het verzoek aanbiedt. Die gaat er gehasht in, zoals bij ../lib/dubbeltik.js: er staat geen token in het
@@ -40,7 +39,7 @@ const HOUD_MS = 120000, MAX = 50000;
 const ACCOUNTS = ' accounts';              // een accountwijziging loopt naast de collecties (../accounts/transactie.js)
 const LOGBOEK = new Set(['apiSpoor', 'handelingLog', 'inzageLog', 'securityLog']);   // SPOREN uit ./verzoekspoor.js
 let teller = 0;
-const kwam = new WeakMap();                // req -> { nr, wie, raakt, vorige, naast, weg }
+const kwam = new WeakMap();                // req -> { nr, wie, raakt, vorige, naast }
 const bezig = new Map();                   // wat nu loopt: nr -> req, op volgorde van aankomst
 const laatst = new Map();                  // afzender -> { waar: collectie -> hoogste nr dat er vastlegde, tot }
 
@@ -55,10 +54,11 @@ function afzender(req) {
 function komtAan(req, res) {
   if (kwam.has(req)) return;
   const nr = ++teller;
-  kwam.set(req, { nr, wie: null, raakt: null, vorige: null, naast: false, weg: false });
+  kwam.set(req, { nr, wie: null, raakt: null, vorige: null, naast: false });
   if (!res || req.method === 'GET' || req.method === 'HEAD') return;
   bezig.set(nr, req);
-  res.on('close', () => { bezig.delete(nr); const k = kwam.get(req); k.weg = true; ronde.laatGaan(k.vorige); k.vorige = null; });
+  /* Is de klant weg, dan loopt zijn ronde nog door, en die moet nog te vergelijken zijn. Antwoordt zij nooit, dan gaat het hier weg. */
+  res.on('close', () => { bezig.delete(nr); if (kwam.get(req).vorige) setTimeout(() => klaar(req), HOUD_MS).unref(); });
 }
 
 function van(req) {
@@ -66,6 +66,9 @@ function van(req) {
   if (k && k.wie === null) k.wie = afzender(req);   // staat de legitimatie in de invoer en is die nog niet gelezen: straks weer
   return k && k.wie ? k : null;   // zonder legitimatie doet het verzoek niet mee
 }
+
+/* De uitkomst van dit verzoek staat vast (./postgres-verzoeken.js). */
+function klaar(req) { const k = kwam.get(req); if (k && k.vorige) { ronde.laatGaan(k.vorige); k.vorige = null; } }
 
 const looptLater = k => { for (const [nr, req] of bezig) if (nr > k.nr) { const l = van(req); if (l && l.wie === k.wie) return true; } return false; };
 
@@ -100,20 +103,21 @@ function geraakt(r, wijzigingen) {
 }
 const ingehaald = (r, wijzigingen) => geraakt(r, wijzigingen).length > 0;
 
+const ligtVast = ctx => !!(ctx.stappen || ctx.eerdereStappen || ctx.achter);
+
 /* Een ronde botste met fout `e`: is een nieuwe zinloos? Zo niet, dan blijft staan waarmee de volgende te vergelijken is.
-   Zonder plek om dat te bewaren komt er geen nieuwe ronde. */
+   Zonder plek om dat te bewaren komt er geen nieuwe ronde, behalve voor wie iets heeft af te maken. */
 function wijkt(r, e) {
   if (e && e.ingehaald) return true;
   const k = r && kwam.get(r.req);
   if (!k) return false;
   const nu = context.onbevestigdeWijzigingen(r.ctx).filter(w => !LOGBOEK.has(w.sleutel));
-  const raakt = geraakt(r, nu);
-  if (raakt.includes(ACCOUNTS)) return true;
-  if (!nu.length || k.weg) return false;
+  const raakt = geraakt(r, nu), mag = ligtVast(r.ctx);
+  if (!mag && (raakt.includes(ACCOUNTS) || (k.vorige && nu.some(w => ronde.verdringt(k.vorige, w))))) return true;
+  if (!nu.length) return false;
   k.naast = raakt.length > 0 || (!!van(r.req) && looptLater(k));
-  ronde.laatGaan(k.vorige);
-  k.vorige = ronde.bewaar(nu);
-  return !k.vorige;
+  k.vorige = ronde.bewaar(nu, k.vorige);
+  return !k.vorige && !mag;
 }
 
 /* Voor de plekken die alleen de context hebben: loopt hier een nieuwe ronde, en zet die iets ouds over iets nieuws?
@@ -123,11 +127,11 @@ function wijkt(r, e) {
 const RONDE = Symbol.for('rtg.ronde');     // ./herkans.js zet hem op het verzoek
 function rondeIngehaald(ctx, wijzigingen, voorStap = false) {
   if (!ctx || !ctx.req || ctx.req[RONDE] !== ctx) return false;
-  const k = kwam.get(ctx.req), nu = wijzigingen || context.onbevestigdeWijzigingen(ctx);
-  const later = geraakt({ req: ctx.req, ctx }, nu), ligtVast = ctx.stappen || ctx.eerdereStappen || ctx.achter;
+  if (ligtVast(ctx)) return false;
+  const k = kwam.get(ctx.req), nu = wijzigingen || context.onbevestigdeWijzigingen(ctx), later = geraakt({ req: ctx.req, ctx }, nu);
   if (later.includes(ACCOUNTS) || (later.length && (!k.vorige || (voorStap && !k.naast)))) return true;
-  return !!k && !!k.vorige && nu.some(w => (!ligtVast || later.includes(w.sleutel)) && ronde.verdringt(k.vorige, w));
+  return !!k && !!k.vorige && nu.some(w => ronde.verdringt(k.vorige, w));
 }
 const botsing = () => Object.assign(new Error('Een later verzoek van dezelfde afzender ligt al vast.'), { code: 'PG_REQUEST_CONFLICT', ingehaald: true });
 
-module.exports = { komtAan, legdeVast, ingehaald, wijkt, rondeIngehaald, botsing, afzender, HOUD_MS, MAX, LOGBOEK };
+module.exports = { komtAan, klaar, legdeVast, ingehaald, wijkt, rondeIngehaald, botsing, afzender, HOUD_MS, MAX, LOGBOEK };

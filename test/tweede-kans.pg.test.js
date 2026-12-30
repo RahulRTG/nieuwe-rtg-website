@@ -223,6 +223,19 @@ test('tegelijk op twee servers: alles gaat door, een keer, en vol is vol', { tim
     }
   });
 
+  /* Varianten hebben geen id. Ook dan telt de voorraad elke verkoop, en is niemand "te laat". */
+  await t.test('twee kassa\'s verkopen tegelijk dezelfde maat: twee bonnen, en de voorraad zakt twee', async () => {
+    const winkel = (await bak('suppliers')).find(s => (s.artikelen || []).some(a => (a.varianten || []).some(v => v.voorraad >= 2))), kassas = [];
+    const variant = winkel.artikelen.flatMap(a => a.varianten || []).find(v => v.voorraad >= 2);
+    const chef = (await goed(0, '/api/supplier/roster', { code: winkel.code })).staff.find(x => x.role === 'manager');
+    for (const i of [0, 1]) kassas.push((await goed(i, '/api/supplier/login', { code: winkel.code, staffId: chef.id, pin: '1234' })).token);
+    const verkoop = i => () => post(i, '/api/supplier/retail/verkoop', { regels: [{ vsku: variant.vsku, aantal: 1 }], method: 'contant', idem: 'maat-' + i }, kassas[i]);
+    const uit = await samen('suppliers', verkoop(0), [verkoop(1)]);
+    assert.deepEqual(statussen(uit), [200, 200], zeg(uit));
+    const nu = (await bak('suppliers')).find(s => s.code === winkel.code).artikelen.flatMap(a => a.varianten || []).find(v => v.vsku === variant.vsku);
+    assert.equal(nu.voorraad, variant.voorraad - 2);
+  });
+
   await t.test('vier vrienden scannen tegelijk de code op hun tafel: een rekening, en elk een eigen nummer', async () => {
     const { token } = await goed(0, '/api/supplier/horeca/gast/qr', { tafel: 'Scan' }, kassa[0]);
     const scan = i => () => post(i, '/api/gast/aanschuiven', { token }, leden[i]), uit = await samen('horeca', scan(0), [scan(1), scan(2), scan(3)]);

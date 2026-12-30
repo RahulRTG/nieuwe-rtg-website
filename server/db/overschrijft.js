@@ -10,7 +10,9 @@
      tekst van zonet, over de tekst van nu. Dat is de oude keuze over de nieuwe.
 
    IN EEN LIJST gaat het om de rijen. Rijen met een `id` worden per rij vergeleken. In een lijst zonder id's mag niet
-   weg zijn wat de ander erbij zette, en niet terug zijn wat hij eraf haalde. */
+   weg zijn wat de ander erbij zette, en niet terug zijn wat hij eraf haalde. Ook daar telt alleen wat blind herhaald
+   wordt: zet het verzoek een rij neer die het de vorige keer niet schreef, dan rekende het opnieuw. Zo verkopen twee
+   kassa's tegelijk dezelfde maat, en telt de voorraad gewoon twee keer af. */
 'use strict';
 
 const { isDeepStrictEqual: gelijk } = require('node:util');
@@ -18,7 +20,9 @@ const { isDeepStrictEqual: gelijk } = require('node:util');
 const kaart = v => !!v && typeof v === 'object' && !Array.isArray(v);
 const metId = l => l.every(r => kaart(r) && (typeof r.id === 'string' || typeof r.id === 'number'));
 const opId = l => new Map((Array.isArray(l) ? l : []).filter(kaart).map(r => [r.id, r]));
-const heeft = (l, r) => (Array.isArray(l) ? l : []).some(x => gelijk(x, r));
+/* Een rij als tekst, met de velden op naam. In een Set, want alles met alles vergelijken duurt bij een lange lijst seconden. */
+const vast = v => (kaart(v) ? Object.fromEntries(Object.keys(v).sort().map(k => [k, vast(v[k])])) : Array.isArray(v) ? v.map(vast) : v);
+const alsSet = l => new Set((Array.isArray(l) ? l : []).map(r => JSON.stringify(vast(r))));
 
 /* `las`/`schreef` zijn van de vorige keer, `leest`/`schrijft` van nu. */
 function overschrijft(las, schreef, leest, schrijft) {
@@ -33,8 +37,9 @@ function overschrijft(las, schreef, leest, schrijft) {
       const [a, b, c, d] = [las, schreef, leest, schrijft].map(opId);
       return [...new Set([...c.keys(), ...d.keys()])].some(k => overschrijft(a.get(k), b.get(k), c.get(k), d.get(k)));
     }
-    return leest.some(r => !heeft(las, r) && !heeft(schrijft, r)) ||
-      (Array.isArray(las) && las.some(r => !heeft(leest, r) && heeft(schrijft, r)));
+    const [a, b, c, d] = [las, schreef, leest, schrijft].map(alsSet);
+    if ([...d].some(r => !c.has(r) && !b.has(r))) return false;   // opnieuw berekend
+    return [...c].some(r => !a.has(r) && !d.has(r)) || [...a].some(r => !c.has(r) && d.has(r));
   }
   return gelijk(schreef, schrijft);
 }

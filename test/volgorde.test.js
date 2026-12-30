@@ -17,6 +17,7 @@ const herkans = require('../server/db/herkans');
 const volgorde = require('../server/db/volgorde');
 const overschrijft = require('../server/db/overschrijft');
 const vorigeronde = require('../server/db/vorigeronde');
+const context = require('../server/db/verzoekcontext');
 const { SPOREN } = require('../server/db/verzoekspoor');
 const { maakVak } = require('../server/db/verzoekwijziging');
 const { wachtOpWaarde } = require('./helper');
@@ -43,13 +44,15 @@ function botstOp(motor, tekst) {
    vlak voor het antwoord. `vroeg` legt meteen vast (een vroege stap), `claimIn2` doet dat pas in een nieuwe ronde, en
    `weiger` eindigt in een nee. */
 function huis(haltes = {}) {
-  const liep = {};
+  const liep = {}, weg = [];
   const routes = (app, stap) => {
     app.use(herkans.terugpunt);
     app.post('/api/schrift', async (req, res) => {
-      const { plek, tekst, vak = 'schrift', vroeg, claimIn2, weiger, bon } = req.body, nr = liep[tekst] = (liep[tekst] || 0) + 1;
+      const { plek, tekst, vak = 'schrift', vroeg, claimIn2, eigenStap, weiger, bon } = req.body, nr = liep[tekst] = (liep[tekst] || 0) + 1;
       const h = haltes[tekst + ' ' + nr], wacht = async () => { h.meld(); await h.door; };
+      res.on('close', () => { if (!res.writableFinished) weg.push(tekst + ' ' + nr); });
       if (h && h.voor) await wacht();
+      if (eigenStap) (context.huidige().stappen ||= new Set()).add('proef:' + plek);   // zoals een betaling met een sleutel
       if (claimIn2 && nr > 1) await stap('claims', kaart => { kaart[plek] = tekst; });
       if (vroeg) await stap(vak, kaart => { kaart[plek] = tekst; });
       else if (bon) {   // een kassa: een bon erbij, een nummer verder, en de tekst van de knop
@@ -60,7 +63,7 @@ function huis(haltes = {}) {
       return res.json({ ok: true, ronde: nr });
     });
   };
-  return { liep, routes, basis: { schrift: {}, kaft: {}, claims: {}, la: { nummer: 0, bonnen: [], laatste: '' } } };
+  return { liep, weg, routes, basis: { schrift: {}, kaft: {}, claims: {}, la: { nummer: 0, bonnen: [], laatste: '' } } };
 }
 /* Het huis met zijn server. Zakt een toets halverwege, dan gaan alle haltes open: anders bleef er een verzoek op zijn
    halte staan en sloot de server nooit. */
@@ -173,6 +176,37 @@ test('ligt er al een stap vast, dan maakt het verzoek zijn werk af', t => {
   });
 });
 
+test('ook als hetzelfde lid intussen iets anders koos', t => {
+  const haltes = { 'een 2': halte(true) };
+  return proef(t, haltes, async (h, w) => {
+    botstOp(w.motor, 'een');
+    const een = stuur(w, 'anna', { plek: 'a', tekst: 'een', eigenStap: true });
+    await haltes['een 2'].er;
+    const twee = stuur(w, 'anna', { plek: 'a', tekst: 'twee' });
+    await twee;
+    haltes['een 2'].laatDoor();
+    assert.deepEqual([(await een).status, (await twee).status, w.bewaard('schrift').a], [200, 200, 'een']);
+  });
+});
+
+/* De telefoon valt weg terwijl de nieuwe ronde loopt. Die loopt door, en mag ook dan niets overschrijven. */
+test('een klant die wegvalt, zet geen oude keuze over die van een ander heen', t => {
+  const haltes = { 'een 2': halte(true) };
+  return proef(t, haltes, async (h, w, voor) => {
+    botstOp(w.motor, 'een');
+    const weg = new AbortController();
+    const een = fetch(w.adres + '/api/schrift', { method: 'POST', signal: weg.signal, headers: { 'Content-Type': 'application/json', authorization: 'Bearer anna' },
+      body: JSON.stringify({ plek: 'a', tekst: 'een' }) }).catch(() => null);
+    await haltes['een 2'].er;
+    assert.equal((await stuur(w, 'bram', { plek: 'a', tekst: 'twee' })).status, 200);
+    weg.abort(); await een;
+    await wachtOpWaarde(() => h.weg.includes('een 2'), { wat: 'de server die ziet dat de klant weg is' });
+    haltes['een 2'].laatDoor();
+    await wachtOpWaarde(() => sinds(voor)[1] === 1, { wat: 'de ronde die wijkt' });
+    assert.deepEqual([w.bewaard('schrift'), vorigeronde.bezet()], [{ a: 'twee' }, 0]);
+  });
+});
+
 /* Vrijwel tegelijk en zonder legitimatie, maar elk een eigen veld. */
 test('twee verzoeken zonder legitimatie met elk een eigen veld hinderen elkaar niet', t => {
   const haltes = { 'een 1': halte() };
@@ -252,6 +286,8 @@ test('alleen een oude keuze over een nieuwere telt als overschrijven', () => {
     ['een veld van een rij die er net kwam', {}, { r: { x: 'oud' } }, { r: { x: 'nieuw', y: 1 } }, { r: { x: 'oud', y: 1 } }],
     ['een hele lijst zonder wat er net bij kwam', ['a'], ['a', 'oud'], ['a', 'nieuw'], ['a', 'oud']],
     ['een lijst waarin terugkomt wat er net af ging', ['a', 'b'], ['a', 'b', 'c'], ['a'], ['a', 'b', 'c']],
+    ['een lijst die leeg gemaakt wordt terwijl er net iets bij kwam', ['a'], [], ['a', 'nieuw'], []],
+    ['een rij zonder id, terug naar de oude keuze', [{ m: 'M', p: 9 }], [{ m: 'M', p: 10 }], [{ p: 12, m: 'M' }], [{ p: 10, m: 'M' }]],
     ['een lijst met rijen zonder de rij die er net bij kwam', [{ id: 1 }], [{ id: 1 }, { id: 2 }], [{ id: 1 }, { id: 3 }], [{ id: 1 }, { id: 2 }]],
     ['een rij in een lijst, terug naar de oude keuze', [{ id: 1, s: 'open' }], [{ id: 1, s: 'bezig' }], [{ id: 1, s: 'klaar' }], [{ id: 1, s: 'bezig' }]],
     ['een lijst die er de vorige keer nog niet was', { l: null }, { l: ['oud'] }, { l: ['nieuw'] }, { l: ['oud'] }],
@@ -266,6 +302,8 @@ test('alleen een oude keuze over een nieuwere telt als overschrijven', () => {
     ['een rij erbij in een lijst met rijen', [{ id: 1 }], [{ id: 1 }, { id: 2 }], [{ id: 1 }, { id: 3 }], [{ id: 1 }, { id: 3 }, { id: 2 }]],
     ['ieder een eigen veld van dezelfde rij in een lijst', [{ id: 1, a: 1, b: 1 }], [{ id: 1, a: 2, b: 1 }], [{ id: 1, a: 1, b: 2 }], [{ id: 1, a: 2, b: 2 }]],
     ['wat hij zelf weghaalt, terwijl er iets bij kwam', ['a', 'b'], ['a'], ['a', 'b', 'c'], ['a', 'c']],
+    ['een voorraad zonder id die weer een zakt', [{ m: 'S', n: 5 }, { m: 'M', n: 10 }], [{ m: 'S', n: 5 }, { m: 'M', n: 9 }], [{ m: 'S', n: 5 }, { n: 9, m: 'M' }], [{ m: 'S', n: 5 }, { m: 'M', n: 8 }]],
+    ['een voorraad zonder id die na een verkoop weer op tien komt', [{ n: 10 }], [{ n: 11 }], [{ n: 9 }], [{ n: 10 }]],
     ['wat er al af was, blijft eraf', ['a', 'b'], ['a', 'b', 'c'], ['a'], ['a', 'c']]
   ];
   for (const [naam, ...v] of ja) assert.equal(o(...v), true, naam);
@@ -390,17 +428,26 @@ test('wat bewaard is om te vergelijken heeft een grens, en een lijst waar alleen
   assert.equal(bezet(), begin);
   assert.equal(verdringt(lijst, w([a, b], [{ id: 1, s: 'x' }, b])), false);
   const kaart = w({ a: '' }, { a: 'oud' }), maat = kaart.basisJson.length + kaart.waardeJson.length;
-  const v = bewaar([kaart], begin + maat);
+  const v = bewaar([kaart], null, begin + maat);
   assert.equal(bezet(), begin + maat);
-  assert.equal(bewaar([kaart], begin + maat), null, 'vol: dan is het nee');
+  assert.equal(bewaar([kaart], null, begin + maat), null, 'vol: dan is het nee');
   assert.equal(verdringt(v, w({ a: 'nieuw' }, { a: 'oud' })), true);
   assert.equal(verdringt(v, w({ a: '' }, { a: 'oud' })), false, 'niemand kwam ertussen');
   assert.equal(verdringt(v, w({ a: 'nieuw' }, { a: 'oud' }, 'y')), false, 'een collectie die er toen niet bij was');
-  laatGaan(v); laatGaan(v); laatGaan(null); laatGaan(lijst);
+  /* kwam er de vorige keer alleen iets bij en is er nu een rij van een ander weg, dan komt de hele lijst uit het verzoek */
+  const c = { id: 3 };
+  assert.equal(verdringt(lijst, w([a, c], [a, b])), true);
+  assert.equal(verdringt(lijst, w([a, c], [a, c, b])), false);
+  /* een collectie waar de laatste ronde niet aan toe kwam, houdt wat er toen stond; een die er wel was, krijgt de nieuwe */
+  const twee = bewaar([w({ b: 1 }, { b: 2 }, 'y')], v);
+  assert.deepEqual([verdringt(twee, w({ a: 'nieuw' }, { a: 'oud' })), verdringt(twee, w({ b: 5 }, { b: 2 }, 'y')), v.maat, bezet() - begin], [true, true, 0, maat + 14]);
+  const drie = bewaar([w({ a: 'nieuw' }, { a: 'anders' })], twee);
+  assert.equal(verdringt(drie, w({ a: 'nieuwst' }, { a: 'oud' })), false);
+  laatGaan(drie); laatGaan(drie); laatGaan(v); laatGaan(null); laatGaan(lijst);
   assert.equal(bezet(), begin, 'twee keer weggooien telt een keer');
 });
 
-test('een ronde vervangt de vorige, een weg verzoek bewaart niets meer, en zonder plek komt er geen nieuwe ronde', () => {
+test('een ronde vervangt de vorige, na de uitkomst blijft er niets staan, en zonder plek komt er geen nieuwe ronde', () => {
   const { bezet, bewaar, laatGaan, MAX_TEKENS } = vorigeronde, begin = bezet(), res = new EventEmitter();
   const req = { headers: {}, method: 'POST' };
   volgorde.komtAan(req, res);
@@ -413,11 +460,28 @@ test('een ronde vervangt de vorige, een weg verzoek bewaart niets meer, en zonde
   const ander = { headers: {}, method: 'POST' };
   volgorde.komtAan(ander, new EventEmitter());
   assert.equal(volgorde.wijkt({ req: ander, ctx: nepCtx() }, {}), true, 'er is geen plek om te vergelijken: dan is het nee');
+  assert.equal(volgorde.wijkt({ req: ander, ctx: { ...nepCtx(), stappen: new Set(['betaling']) } }, {}), false, 'behalve voor wie een betaling heeft af te maken');
   laatGaan(vol);
   res.emit('close');
+  assert.equal(bezet() - begin, een, 'de klant is weg, maar zijn ronde loopt nog');
+  volgorde.klaar(req); volgorde.klaar(req); volgorde.klaar({});
   assert.equal(bezet(), begin);
-  volgorde.wijkt({ req, ctx: nepCtx() }, {});
-  assert.equal(bezet(), begin, 'na het antwoord blijft er niets meer hangen');
+});
+
+/* Een ronde kan zelf ook weer botsen, voordat zij bij haar eigen keuring kwam. */
+test('botst een ronde die al over een nieuwere keuze heen ging, dan komt er geen volgende; na een betaling wel', () => {
+  const over = () => { const vak = maakVak('schrift', true, { a: 'nieuw' }); vak.waarde.a = 'oud'; return { opslaan: true, vakken: new Map([['schrift', vak]]) }; };
+  const metWerk = new Map([['accounts', { fase: 'open', heeftWerk: () => true }]]), betaald = { stappen: new Set(['betaling']) };
+  for (const [ctx, verwacht] of [[over(), true], [{ ...over(), ...betaald }, false]]) {
+    const req = kwam('lid-r');
+    assert.equal(volgorde.wijkt({ req, ctx: nepCtx() }, {}), false);
+    assert.equal(volgorde.wijkt({ req, ctx }, {}), verwacht);
+    volgorde.klaar(req);
+  }
+  const oud = kwam('lid-ra');
+  volgorde.legdeVast({ req: kwam('lid-ra') }, [], true);
+  assert.equal(volgorde.wijkt({ req: oud, ctx: { ...nepCtx(), deelnemers: metWerk, ...betaald } }, {}), false);
+  volgorde.klaar(oud);
 });
 
 test('elke collectie wordt met zichzelf vergeleken; een die er de vorige keer niet bij was, las wat er nu staat', () => {

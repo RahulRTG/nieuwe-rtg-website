@@ -46,8 +46,9 @@ async function fixture() {
   function route(pad, body = {}, session = sessie) {
     const res = { statusCode: 200, status(n) { this.statusCode = n; return this; },
       json(body) { this.body = body; return this; } };
-    routes.get(pad)({ session, body }, res);
-    return { status: res.statusCode, body: res.body };
+    const bezig = routes.get(pad)({ session, body }, res);
+    // annuleren kan een betaling zijn en antwoordt dus pas later (30 december 2026)
+    return { status: res.statusCode, body: res.body, klaar: Promise.resolve(bezig).then(() => ({ status: res.statusCode, body: res.body })) };
   }
   return { abo, ctx, persoon, sessie, zaak, zaken, posities, route,
     gegevens: () => gegevens, ritten: () => ctx.opslag.bak('mobOpdrachten') };
@@ -214,7 +215,7 @@ test('personeels- en contractintrekking nemen eigen lezen, volgen, ontvangst en 
   o.status = 'aangekomen'; o.goedkeuring.status = 'akkoord';
   assert.equal(f.route('/api/mob/ontvangst', { ref, wat: 'aankomst' }).status, 200);
   assert.equal(f.route('/api/mob/ontvangst/probleem', { ref, soort: 'andere-chauffeur' }).status, 200);
-  assert.equal(f.route('/api/mob/annuleer', { ref, reden: 'eigen herstel' }).status, 200);
+  assert.equal((await f.route('/api/mob/annuleer', { ref, reden: 'eigen herstel' }).klaar).status, 200);
   assert.equal(f.ctx.opdrachtMet(ref).status, 'geannuleerd');
 });
 
@@ -223,9 +224,9 @@ test('nazorg volgt het opgeslagen object; verzoekvelden kunnen een vreemde rit n
   const o = f.ctx.opdrachtMet(ref); o.reiziger = 'user-8';
   const voor = JSON.stringify(o);
   for (const pad of ['/api/mob/volg', '/api/mob/annuleer', '/api/mob/ontvangst', '/api/mob/ontvangst/probleem']) {
-    assert.equal(f.route(pad, { ref, wat: 'aankomst', soort: 'andere-chauffeur',
-      reiziger: 'user-7', accountId: 8, key: 'user-8', manager: true }).status, 403, pad);
-    assert.equal(f.route(pad, { ref: 'BESTAAT-NIET' }).status, 404, pad);
+    assert.equal((await f.route(pad, { ref, wat: 'aankomst', soort: 'andere-chauffeur',
+      reiziger: 'user-7', accountId: 8, key: 'user-8', manager: true }).klaar).status, 403, pad);
+    assert.equal((await f.route(pad, { ref: 'BESTAAT-NIET' }).klaar).status, 404, pad);
   }
   assert.deepEqual(f.route('/api/mob/mijn').body.ritten, []);
   assert.equal(JSON.stringify(o), voor);

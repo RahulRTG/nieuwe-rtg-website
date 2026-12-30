@@ -325,7 +325,7 @@
           if (!window.RTGCommContext || !RTGCommContext.sessieActueel())
             throw new Error('Uw sessie is veranderd. Open het gesprek opnieuw.');
           if (!d || typeof d !== 'object' || Array.isArray(d)) throw new Error('Het antwoord was onvolledig. Controleer het gesprek opnieuw.');
-          if (!r.ok || d.error || d.ok === false) throw new Error(d.error || 'Er ging iets mis.');
+          if (!r.ok || d.error || d.ok === false) throw Object.assign(new Error(d.error || 'Er ging iets mis.'), { status: r.status });
           if (pad === '/api/comm/stuur' && (d.ok !== true || !d.gesprek || d.gesprek.id !== body.id))
             throw new Error('Geen bevestiging ontvangen. Controleer het gesprek voordat u opnieuw verstuurt.');
           // Alleen bevestigde bronhandelingen maken de projectie ongeldig.
@@ -925,8 +925,12 @@
     if (gekozen) {
       // De bron controleert deelname; een deeplink hangt niet van de inboxlimiet af.
       return api('/api/comm/gesprek', { id: gekozen, levenscontext: null }).then(function (d) {
-        staat.context = d.gesprek.levenscontext.id;
+        if (!d.gesprek || d.gesprek.id !== gekozen) throw new Error('Dit gesprek is nu niet beschikbaar.');
+        staat.context = (d.gesprek.levenscontext || { id: 'alles' }).id;
         return open(d.gesprek);
+      }, function (e) {
+        // Een weigering van de bron; een verbroken verbinding houdt haar eigen melding.
+        throw [400, 403, 404].includes(e.status) ? new Error('Dit gesprek is niet beschikbaar in uw inbox.') : e;
       });
     }
     var met = q.get('met'), over = q.get('over'), lade = q.get('lade');

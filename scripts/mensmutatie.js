@@ -125,7 +125,7 @@ const MUTATIES = [
     weg: 'de echte resolver draait niet en INTENT_RESOLVED wordt niet gemerkt',
     hoortTeZakken: 'het spoor is incompleet',
     tekst: [
-      { bestand: LS, van: ': resolveer(zoek === undefined ? kaartVraag : zoek, toegestaan);',
+      { bestand: 'server/kern/stuur/lusstap-kaart.js', van: ': resolveer(zoek === undefined ? kaartVraag : zoek, toegestaan);',
         naar: ": { paden: toegestaan, versmald: false, reden: 'BYPASS' };" },
       { bestand: LS, van: "spoor && spoor.mark('INTENT_RESOLVED', 'PASS',",
         naar: "false && spoor.mark('INTENT_RESOLVED', 'PASS'," }] },

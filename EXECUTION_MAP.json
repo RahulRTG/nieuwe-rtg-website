@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-30T03:50:38.636Z",
-   "commit": "efa6966404",
+   "op": "2026-12-30T04:08:40.560Z",
+   "commit": "c766d3691a",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -896,6 +896,7 @@
      "server/kern/betaalwaarheid/beeld.js",
      "server/kern/betaalwaarheid/beurt.js",
      "server/kern/betaalwaarheid/bewijs.js",
+     "server/kern/betaalwaarheid/bewijsruimte.js",
      "server/kern/betaalwaarheid/bron.js",
      "server/kern/betaalwaarheid/controle.js",
      "server/kern/betaalwaarheid/gesprek.js",
@@ -7066,7 +7067,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "bfa39ee32df8fda0",
+  "ROUTEBRON.json": "3c633698bf1ef02d",
   "IDEMPROEF.json": "bce7d7dd2a2ffd9b",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "9fc436fd198d7b81",
@@ -17423,7 +17424,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/betalen.js",
-    "regel": 111,
+    "regel": 113,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -17449,7 +17450,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/betalen.js",
-    "regel": 100,
+    "regel": 102,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -80608,7 +80609,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/bedrijf/praktijk-betalen-routes.js",
-    "regel": 28,
+    "regel": 30,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

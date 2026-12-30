@@ -3,8 +3,8 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-30",
-  "commit": "91ed6716b",
-  "seconden": 9.2,
+  "commit": "64a762e3e",
+  "seconden": 7.1,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -10114,7 +10114,7 @@
   {
    "bestand": "public/apps/rtgschool/leer/leer-04.js",
    "reden": "bundeldeel: begint middenin een programma en is pas samengevoegd te lezen (scripts/bundel.js)",
-   "melding": "parsefout regel 74: onverwacht token bij \"}\""
+   "melding": "parsefout regel 81: onverwacht token bij \"}\""
   },
   {
    "bestand": "public/apps/schoolpartner/app/app-01.js",

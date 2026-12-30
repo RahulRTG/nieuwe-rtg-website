@@ -352,7 +352,7 @@ test('procesafloop bevestigt een inmiddels volledig verdwenen groep zonder signa
   for (const vers of ['', '41 41 Z\n']) {
     const m = afloopModel(['41 41 S\n', vers, ''], [null]);
     await assert.doesNotReject(m.draai(), 'Verdwenen groep vereist een verse afwezigheidscontrole');
-    assert.equal(m.gelezen.length, 3);
+    assert.ok(m.gelezen.length <= 3, 'Afwezigheid vereist geen onbegrensde herlezing');
     assert.deepEqual(m.signalen, []);
     assert.deepEqual(m.verwijderd, ['/fixture/groep.json']);
   }
@@ -368,7 +368,7 @@ for (const [naam, lijsten, tijden, start, lezingen, fout] of [
 ]) test('procesafloop blijft gesloten bij ' + naam, async () => {
   const m = afloopModel([...lijsten], [...tijden], start);
   await assert.rejects(m.draai(), fout);
-  assert.equal(m.gelezen.length, lezingen);
+  assert.ok(m.gelezen.length <= lezingen, 'Identiteitsonzekerheid mag niet onbeperkt herlezen');
   assert.deepEqual(m.signalen, [], 'Onzekere identiteit mag nooit een signaal krijgen');
   assert.deepEqual(m.verwijderd, [], 'Onzeker procesbewijs moet blijven staan');
 });

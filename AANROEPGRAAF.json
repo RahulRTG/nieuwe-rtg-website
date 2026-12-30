@@ -3,7 +3,7 @@
  "uitleg": "De symbool-naar-symboolgraaf van server/: welke functie roept welke functie aan. Elke kant draagt HOE hij is afgeleid (lokaal, ingevoerd, lid). Wat niet af te leiden viel staat als onopgelost in de uitslag, met aantallen -- niet weggelaten.",
  "stempel": {
   "op": "2026-12-30",
-  "commit": "fe62f7847",
+  "commit": "eb290ce5a",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -850,13 +850,28 @@
     "server/kern/berichten/vergeten.js",
     "server/kern/beroepenbieb/data.js",
     "server/kern/beroepenbieb/index.js",
+    "server/kern/beroepenbieb/lessen-afbouw.js",
     "server/kern/beroepenbieb/lessen-bouw.js",
+    "server/kern/beroepenbieb/lessen-dieren.js",
+    "server/kern/beroepenbieb/lessen-gasten.js",
     "server/kern/beroepenbieb/lessen-geld-mensen.js",
+    "server/kern/beroepenbieb/lessen-geldzaken.js",
+    "server/kern/beroepenbieb/lessen-grens.js",
     "server/kern/beroepenbieb/lessen-groen.js",
     "server/kern/beroepenbieb/lessen-handel-advies.js",
+    "server/kern/beroepenbieb/lessen-hout-energie.js",
+    "server/kern/beroepenbieb/lessen-infra.js",
     "server/kern/beroepenbieb/lessen-installatie.js",
+    "server/kern/beroepenbieb/lessen-land.js",
+    "server/kern/beroepenbieb/lessen-leiden.js",
+    "server/kern/beroepenbieb/lessen-media.js",
     "server/kern/beroepenbieb/lessen-metaal.js",
     "server/kern/beroepenbieb/lessen-ondernemen.js",
+    "server/kern/beroepenbieb/lessen-online.js",
+    "server/kern/beroepenbieb/lessen-raad.js",
+    "server/kern/beroepenbieb/lessen-techniek.js",
+    "server/kern/beroepenbieb/lessen-voertuigen.js",
+    "server/kern/beroepenbieb/lessen-zaak.js",
     "server/kern/beschermstand-lijst.js",
     "server/kern/beschermstand.js",
     "server/kern/beschermzaak/deurstand.js",
@@ -2725,6 +2740,9 @@
     "server/kern/objectlaag/persoon.js",
     "server/kern/objectlaag/samen.js",
     "server/kern/ochtendkaart.js",
+    "server/kern/oefenbedrijf-beeld.js",
+    "server/kern/oefenbedrijf-soorten.js",
+    "server/kern/oefenbedrijf.js",
     "server/kern/office.js",
     "server/kern/office/basis.js",
     "server/kern/office/delen.js",
@@ -4452,6 +4470,7 @@
     "server/lib/mutatiecontracten-neiging.js",
     "server/lib/mutatiecontracten-network.js",
     "server/lib/mutatiecontracten-objectronde.js",
+    "server/lib/mutatiecontracten-oefenbedrijf.js",
     "server/lib/mutatiecontracten-officeformaten.js",
     "server/lib/mutatiecontracten-onderwijs.js",
     "server/lib/mutatiecontracten-ontmoeting-sos.js",
@@ -5678,6 +5697,8 @@
     "server/school/lesmateriaal.js",
     "server/school/lestekst.js",
     "server/school/machtiging.js",
+    "server/school/oefenbedrijf-leerling.js",
+    "server/school/oefenbedrijf.js",
     "server/school/omroep.js",
     "server/school/opdracht-bijlage-toon.js",
     "server/school/opdracht-bijlage.js",
@@ -6902,38 +6923,38 @@
  },
  "grens": "Liever geen kant dan een verzonnen kant. Er wordt geen kant gelegd op naamgelijkenis alleen: een aanroep telt pas als de naam lokaal bestaat of aantoonbaar uit een require komt, EN het doelbestand dat symbool ook echt kent.",
  "gemeten": {
-  "bestanden": 5824,
+  "bestanden": 5845,
   "nietGelezen": 0,
-  "aanroepen": 223379,
-  "kanten": 40223,
-  "kantenLokaal": 24310,
-  "kantenIngevoerd": 4970,
+  "aanroepen": 223681,
+  "kanten": 40305,
+  "kantenLokaal": 24358,
+  "kantenIngevoerd": 4996,
   "kantenLid": 4217,
-  "kantenViaKern": 5328,
+  "kantenViaKern": 5336,
   "kantenModuleAlsFunctie": 363,
   "kantenLidOpInvoer": 403,
   "kantenUitFabriek": 632,
-  "kantenViaKernZonderSymbool": 4784,
+  "kantenViaKernZonderSymbool": 4792,
   "kernherkomstGelezen": 1137,
-  "onopgelosteAanroepen": 162874,
-  "onopgelosteNamen": 17087,
+  "onopgelosteAanroepen": 163064,
+  "onopgelosteNamen": 17088,
   "onopgelostNaarSoort": {
-   "ingebouwd": 45322,
+   "ingebouwd": 45384,
    "externeModule": 1275,
-   "kader": 13503,
-   "contextobject": 22660,
+   "kader": 13553,
+   "contextobject": 22673,
    "uitgepaktObject": 1875,
    "lokaleWaarde": 30680,
-   "methodeOpWaarde": 46125,
+   "methodeOpWaarde": 46190,
    "overig": 1434
   },
   "opgelostPct": 27.1,
   "doelOnbekend": 0,
   "bewaakteVooruitwijzing": 0,
   "doelNietVastTeStellen": 126,
-  "symbolenMetAanroeper": 16283,
-  "routesMetSymbool": 3545,
-  "routeSymboolKanten": 7709
+  "symbolenMetAanroeper": 16315,
+  "routesMetSymbool": 3556,
+  "routeSymboolKanten": 7750
  },
  "routeNaarSymbool": [
   {
@@ -8033,6 +8054,30 @@
    ]
   },
   {
+   "route": "POST /school/oefenbedrijf/leen",
+   "bestand": "server/school/oefenbedrijf.js",
+   "symbolen": [
+    "server/school/oefenbedrijf.js#oefeningVan",
+    "server/school/oefenbedrijf.js#bedrijfUit",
+    "server/kern/oefenbedrijf.js#leenBij",
+    "server/server.js#null",
+    "server/school/oefenbedrijf.js#kort",
+    "server/kern/oefenbedrijf-soorten.js#euro"
+   ]
+  },
+  {
+   "route": "POST /school/opdracht/maak",
+   "bestand": "server/school/opdracht.js",
+   "symbolen": [
+    "server/server.js#null",
+    "server/kern/rubric.js#leesRubric",
+    "server/kern/opdracht.js#leesGroepen",
+    "server/school/bijlage-opname.js#null",
+    "server/school/opdracht.js#lijstVan",
+    "server/kern/leerstof-officieel.js#eisGrondslag"
+   ]
+  },
+  {
    "route": "POST /school/toets/start",
    "bestand": "server/school/toets-leerling.js",
    "symbolen": [
@@ -8751,6 +8796,39 @@
    ]
   },
   {
+   "route": "POST /school/oefenbedrijf/begin",
+   "bestand": "server/school/oefenbedrijf-leerling.js",
+   "symbolen": [
+    "server/school/oefenbedrijf-leerling.js#werk",
+    "server/school/oefenbedrijf-leerling.js#beeld",
+    "server/server.js#null",
+    "server/kern/oefenbedrijf.js#nieuwBedrijf",
+    "server/kern/oefenbedrijf.js#ledenVoor"
+   ]
+  },
+  {
+   "route": "POST /school/oefenbedrijf/week",
+   "bestand": "server/school/oefenbedrijf-leerling.js",
+   "symbolen": [
+    "server/school/oefenbedrijf-leerling.js#werk",
+    "server/kern/oefenbedrijf.js#stand",
+    "server/school/oefenbedrijf-leerling.js#beeld",
+    "server/server.js#null",
+    "server/kern/oefenbedrijf.js#speelWeek"
+   ]
+  },
+  {
+   "route": "POST /school/oefenbedrijf/bedrijf",
+   "bestand": "server/school/oefenbedrijf.js",
+   "symbolen": [
+    "server/school/oefenbedrijf.js#oefeningVan",
+    "server/school/oefenbedrijf.js#bedrijfUit",
+    "server/kern/oefenbedrijf-beeld.js#regels",
+    "server/school/oefenbedrijf.js#naamVan",
+    "server/kern/oefenbedrijf-beeld.js#bedrijfBeeld"
+   ]
+  },
+  {
    "route": "POST /school/opdracht/feedback-opname",
    "bestand": "server/school/opdracht-gesproken.js",
    "symbolen": [
@@ -8759,17 +8837,6 @@
     "server/kern/uploadquarantaine.js#decodeer",
     "server/school/bijlage-opname.js#keurOpname",
     "server/school/bijlage-regels.js#gesproken"
-   ]
-  },
-  {
-   "route": "POST /school/opdracht/maak",
-   "bestand": "server/school/opdracht.js",
-   "symbolen": [
-    "server/server.js#null",
-    "server/kern/rubric.js#leesRubric",
-    "server/school/bijlage-opname.js#null",
-    "server/school/opdracht.js#lijstVan",
-    "server/kern/leerstof-officieel.js#eisGrondslag"
    ]
   },
   {
@@ -11836,6 +11903,36 @@
     "server/school/lesmateriaal.js#vol",
     "server/school/lesmateriaal-kopie.js#kopieerStukken",
     "server/server.js#null"
+   ]
+  },
+  {
+   "route": "POST /school/oefenbedrijf/reken",
+   "bestand": "server/school/oefenbedrijf-leerling.js",
+   "symbolen": [
+    "server/school/oefenbedrijf-leerling.js#werk",
+    "server/kern/oefenbedrijf-beeld.js#reken",
+    "server/server.js#null",
+    "server/school/oefenbedrijf-leerling.js#beeld"
+   ]
+  },
+  {
+   "route": "POST /school/oefenbedrijf/terugblik",
+   "bestand": "server/school/oefenbedrijf-leerling.js",
+   "symbolen": [
+    "server/school/oefenbedrijf-leerling.js#werk",
+    "server/kern/oefenbedrijf.js#stand",
+    "server/server.js#null",
+    "server/school/oefenbedrijf-leerling.js#beeld"
+   ]
+  },
+  {
+   "route": "POST /school/oefenbedrijf/maak",
+   "bestand": "server/school/oefenbedrijf.js",
+   "symbolen": [
+    "server/server.js#null",
+    "server/kern/oefenbedrijf.js#maakSpel",
+    "server/kern/opdracht.js#leesGroepen",
+    "server/school/oefenbedrijf.js#beeld"
    ]
   },
   {
@@ -17939,6 +18036,15 @@
     "server/school/machtiging.js#M",
     "server/server.js#null",
     "server/school/machtiging.js#publiek"
+   ]
+  },
+  {
+   "route": "POST /school/oefenbedrijf/stel",
+   "bestand": "server/school/oefenbedrijf.js",
+   "symbolen": [
+    "server/school/oefenbedrijf.js#oefeningVan",
+    "server/server.js#null",
+    "server/school/oefenbedrijf.js#beeld"
    ]
   },
   {
@@ -26108,6 +26214,14 @@
    "symbolen": [
     "server/school/machtiging.js#M",
     "server/school/machtiging.js#publiek"
+   ]
+  },
+  {
+   "route": "POST /school/oefenbedrijf/weg",
+   "bestand": "server/school/oefenbedrijf.js",
+   "symbolen": [
+    "server/school/oefenbedrijf.js#zoek",
+    "server/server.js#null"
    ]
   },
   {
@@ -35727,6 +35841,20 @@
    ]
   },
   {
+   "route": "POST /school/oefenbedrijf/mijn",
+   "bestand": "server/school/oefenbedrijf-leerling.js",
+   "symbolen": [
+    "server/school/oefenbedrijf-leerling.js#beeld"
+   ]
+  },
+  {
+   "route": "POST /school/oefenbedrijf/lijst",
+   "bestand": "server/school/oefenbedrijf.js",
+   "symbolen": [
+    "server/school/oefenbedrijf.js#beeld"
+   ]
+  },
+  {
    "route": "POST /school/opdracht/peer-vrijgeven",
    "bestand": "server/school/opdracht-oordeel.js",
    "symbolen": [
@@ -35919,15 +36047,15 @@
  "onopgelostTop": [
   {
    "naam": "MemberExpression",
-   "aantal": 42231
+   "aantal": 42294
   },
   {
    "naam": "require",
-   "aantal": 12331
+   "aantal": 12360
   },
   {
    "naam": "String",
-   "aantal": 10013
+   "aantal": 10015
   },
   {
    "naam": "app.post",
@@ -35935,47 +36063,47 @@
   },
   {
    "naam": "res.status",
-   "aantal": 4033
+   "aantal": 4058
   },
   {
    "naam": "CallExpression",
-   "aantal": 3800
+   "aantal": 3802
   },
   {
    "naam": "Number",
-   "aantal": 2732
+   "aantal": 2735
   },
   {
    "naam": "res.json",
-   "aantal": 2716
+   "aantal": 2730
   },
   {
    "naam": "Object.assign",
-   "aantal": 2628
+   "aantal": 2630
   },
   {
    "naam": "Array.isArray",
-   "aantal": 2550
+   "aantal": 2551
   },
   {
    "naam": "nu",
-   "aantal": 2141
+   "aantal": 2142
   },
   {
    "naam": "Math.round",
-   "aantal": 1714
+   "aantal": 1719
   },
   {
    "naam": "Math.max",
-   "aantal": 1266
+   "aantal": 1270
   },
   {
    "naam": "Object.keys",
-   "aantal": 1189
+   "aantal": 1193
   },
   {
    "naam": "Object.values",
-   "aantal": 1066
+   "aantal": 1067
   },
   {
    "naam": "Object.freeze",
@@ -35995,7 +36123,7 @@
   },
   {
    "naam": "Math.min",
-   "aantal": 806
+   "aantal": 808
   },
   {
    "naam": "JSON.stringify",
@@ -36011,7 +36139,7 @@
   },
   {
    "naam": "Object.entries",
-   "aantal": 570
+   "aantal": 572
   },
   {
    "naam": "veilig",
@@ -36031,7 +36159,7 @@
   },
   {
    "naam": "router.post",
-   "aantal": 389
+   "aantal": 400
   },
   {
    "naam": "S",
@@ -36047,7 +36175,7 @@
   },
   {
    "naam": "rid",
-   "aantal": 352
+   "aantal": 354
   },
   {
    "naam": "Object.hasOwn",
@@ -36084,39 +36212,39 @@
    "namen": [
     {
      "naam": "require",
-     "aantal": 12331
+     "aantal": 12360
     },
     {
      "naam": "String",
-     "aantal": 10013
+     "aantal": 10015
     },
     {
      "naam": "Number",
-     "aantal": 2732
+     "aantal": 2735
     },
     {
      "naam": "Object.assign",
-     "aantal": 2628
+     "aantal": 2630
     },
     {
      "naam": "Array.isArray",
-     "aantal": 2550
+     "aantal": 2551
     },
     {
      "naam": "Math.round",
-     "aantal": 1714
+     "aantal": 1719
     },
     {
      "naam": "Math.max",
-     "aantal": 1266
+     "aantal": 1270
     },
     {
      "naam": "Object.keys",
-     "aantal": 1189
+     "aantal": 1193
     },
     {
      "naam": "Object.values",
-     "aantal": 1066
+     "aantal": 1067
     },
     {
      "naam": "Object.freeze",
@@ -36132,7 +36260,7 @@
     },
     {
      "naam": "Math.min",
-     "aantal": 806
+     "aantal": 808
     },
     {
      "naam": "JSON.stringify",
@@ -36149,11 +36277,11 @@
    "namen": [
     {
      "naam": "MemberExpression",
-     "aantal": 42206
+     "aantal": 42269
     },
     {
      "naam": "CallExpression",
-     "aantal": 3800
+     "aantal": 3802
     },
     {
      "naam": "ArrowFunctionExpression",
@@ -36312,7 +36440,7 @@
    "namen": [
     {
      "naam": "nu",
-     "aantal": 1843
+     "aantal": 1844
     },
     {
      "naam": "veilig",
@@ -36332,7 +36460,7 @@
     },
     {
      "naam": "rid",
-     "aantal": 347
+     "aantal": 349
     },
     {
      "naam": "stuur",
@@ -36381,15 +36509,15 @@
     },
     {
      "naam": "res.status",
-     "aantal": 4033
+     "aantal": 4058
     },
     {
      "naam": "res.json",
-     "aantal": 2716
+     "aantal": 2730
     },
     {
      "naam": "router.post",
-     "aantal": 389
+     "aantal": 400
     },
     {
      "naam": "res.set",
@@ -82542,11 +82670,35 @@
   },
   {
    "vanBestand": "server/kern/beroepenbieb/index.js",
+   "van": "slak",
+   "naarBestand": "server/kern/beroepenbieb/index.js",
+   "naar": "plat",
+   "hoe": "lokaal",
+   "lijn": 35
+  },
+  {
+   "vanBestand": "server/kern/beroepenbieb/index.js",
    "van": "(module)",
    "naarBestand": "server/kern/beroepenbieb/index.js",
    "naar": "slak",
    "hoe": "lokaal",
-   "lijn": 31
+   "lijn": 39
+  },
+  {
+   "vanBestand": "server/kern/beroepenbieb/index.js",
+   "van": "catalogus",
+   "naarBestand": "server/kern/beroepenbieb/index.js",
+   "naar": "plat",
+   "hoe": "lokaal",
+   "lijn": 70
+  },
+  {
+   "vanBestand": "server/kern/beroepenbieb/index.js",
+   "van": "kop",
+   "naarBestand": "server/kern/beroepenbieb/index.js",
+   "naar": "plat",
+   "hoe": "lokaal",
+   "lijn": 73
   },
   {
    "vanBestand": "server/kern/beroepenbieb/index.js",
@@ -82554,35 +82706,11 @@
    "naarBestand": "server/kern/beroepenbieb/index.js",
    "naar": "kop",
    "hoe": "lokaal",
-   "lijn": 66
+   "lijn": 74
   },
   {
    "vanBestand": "server/kern/beroepenbieb/index.js",
    "van": "installeer",
-   "naarBestand": "server/kern/beroepenbieb/index.js",
-   "naar": "bewaard",
-   "hoe": "lokaal",
-   "lijn": 77
-  },
-  {
-   "vanBestand": "server/kern/beroepenbieb/index.js",
-   "van": "installeer",
-   "naarBestand": "server/kern/beroepenbieb/index.js",
-   "naar": "rij",
-   "hoe": "lokaal",
-   "lijn": 80
-  },
-  {
-   "vanBestand": "server/kern/beroepenbieb/index.js",
-   "van": "installeer",
-   "naarBestand": "server/server.js",
-   "naar": null,
-   "hoe": "viaKern",
-   "lijn": 80
-  },
-  {
-   "vanBestand": "server/kern/beroepenbieb/index.js",
-   "van": "verwijder",
    "naarBestand": "server/kern/beroepenbieb/index.js",
    "naar": "bewaard",
    "hoe": "lokaal",
@@ -82590,11 +82718,35 @@
   },
   {
    "vanBestand": "server/kern/beroepenbieb/index.js",
+   "van": "installeer",
+   "naarBestand": "server/kern/beroepenbieb/index.js",
+   "naar": "rij",
+   "hoe": "lokaal",
+   "lijn": 88
+  },
+  {
+   "vanBestand": "server/kern/beroepenbieb/index.js",
+   "van": "installeer",
+   "naarBestand": "server/server.js",
+   "naar": null,
+   "hoe": "viaKern",
+   "lijn": 88
+  },
+  {
+   "vanBestand": "server/kern/beroepenbieb/index.js",
+   "van": "verwijder",
+   "naarBestand": "server/kern/beroepenbieb/index.js",
+   "naar": "bewaard",
+   "hoe": "lokaal",
+   "lijn": 93
+  },
+  {
+   "vanBestand": "server/kern/beroepenbieb/index.js",
    "van": "verwijder",
    "naarBestand": "server/kern/beroepenbieb/index.js",
    "naar": "rij",
    "hoe": "lokaal",
-   "lijn": 86
+   "lijn": 94
   },
   {
    "vanBestand": "server/kern/beroepenbieb/index.js",
@@ -82602,7 +82754,7 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 87
+   "lijn": 95
   },
   {
    "vanBestand": "server/kern/beschermstand.js",
@@ -189805,6 +189957,214 @@
    "lijn": 133
   },
   {
+   "vanBestand": "server/kern/oefenbedrijf-beeld.js",
+   "van": "reken",
+   "naarBestand": "server/kern/oefenbedrijf-beeld.js",
+   "naar": "dicht",
+   "hoe": "lokaal",
+   "lijn": 24
+  },
+  {
+   "vanBestand": "server/kern/oefenbedrijf-beeld.js",
+   "van": "weekVooruit",
+   "naarBestand": "server/kern/oefenbedrijf.js",
+   "naar": "inkoopPrijs",
+   "hoe": "ingevoerd",
+   "lijn": 41
+  },
+  {
+   "vanBestand": "server/kern/oefenbedrijf-beeld.js",
+   "van": "weekBeeld",
+   "naarBestand": "server/kern/oefenbedrijf-beeld.js",
+   "naar": "som",
+   "hoe": "lokaal",
+   "lijn": 48
+  },
+  {
+   "vanBestand": "server/kern/oefenbedrijf-beeld.js",
+   "van": "bedrijfBeeld",
+   "naarBestand": "server/kern/oefenbedrijf.js",
+   "naar": "stand",
+   "hoe": "ingevoerd",
+   "lijn": 52
+  },
+  {
+   "vanBestand": "server/kern/oefenbedrijf-beeld.js",
+   "van": "bedrijfBeeld",
+   "naarBestand": "server/kern/oefenbedrijf-beeld.js",
+   "naar": "weekVooruit",
+   "hoe": "lokaal",
+   "lijn": 54
+  },
+  {
+   "vanBestand": "server/kern/oefenbedrijf-beeld.js",
+   "van": "bedrijfBeeld",
+   "naarBestand": "server/kern/oefenbedrijf.js",
+   "naar": "minimaal",
+   "hoe": "ingevoerd",
+   "lijn": 54
+  },
+  {
+   "vanBestand": "server/kern/oefenbedrijf.js",
+   "van": "maakSpel",
+   "naarBestand": "server/kern/oefenbedrijf.js",
+   "naar": "eigen",
+   "hoe": "lokaal",
+   "lijn": 31
+  },
+  {
+   "vanBestand": "server/kern/oefenbedrijf.js",
+   "van": "maakSpel",
+   "naarBestand": "server/kern/oefenbedrijf.js",
+   "naar": "heel",
+   "hoe": "lokaal",
+   "lijn": 33
+  },
+  {
+   "vanBestand": "server/kern/oefenbedrijf.js",
+   "van": "nieuwBedrijf",
+   "naarBestand": "server/kern/oefenbedrijf.js",
+   "naar": "getallen",
+   "hoe": "lokaal",
+   "lijn": 47
+  },
+  {
+   "vanBestand": "server/kern/oefenbedrijf.js",
+   "van": "ledenVoor",
+   "naarBestand": "server/kern/opdracht.js",
+   "naar": "groepVan",
+   "hoe": "ingevoerd",
+   "lijn": 50
+  },
+  {
+   "vanBestand": "server/kern/oefenbedrijf.js",
+   "van": "stand",
+   "naarBestand": "server/kern/oefenbedrijf.js",
+   "naar": "minimaal",
+   "hoe": "lokaal",
+   "lijn": 59
+  },
+  {
+   "vanBestand": "server/kern/oefenbedrijf.js",
+   "van": "inkoopPrijs",
+   "naarBestand": "server/kern/oefenbedrijf.js",
+   "naar": "getallen",
+   "hoe": "lokaal",
+   "lijn": 62
+  },
+  {
+   "vanBestand": "server/kern/oefenbedrijf.js",
+   "van": "inkoopPrijs",
+   "naarBestand": "server/kern/oefenbedrijf.js",
+   "naar": "nieuwsVan",
+   "hoe": "lokaal",
+   "lijn": 62
+  },
+  {
+   "vanBestand": "server/kern/oefenbedrijf.js",
+   "van": "minimaal",
+   "naarBestand": "server/kern/oefenbedrijf.js",
+   "naar": "getallen",
+   "hoe": "lokaal",
+   "lijn": 65
+  },
+  {
+   "vanBestand": "server/kern/oefenbedrijf.js",
+   "van": "minimaal",
+   "naarBestand": "server/kern/oefenbedrijf.js",
+   "naar": "nieuwsVan",
+   "hoe": "lokaal",
+   "lijn": 65
+  },
+  {
+   "vanBestand": "server/kern/oefenbedrijf.js",
+   "van": "minimaal",
+   "naarBestand": "server/kern/oefenbedrijf.js",
+   "naar": "inkoopPrijs",
+   "hoe": "lokaal",
+   "lijn": 66
+  },
+  {
+   "vanBestand": "server/kern/oefenbedrijf.js",
+   "van": "speelWeek",
+   "naarBestand": "server/kern/oefenbedrijf.js",
+   "naar": "getallen",
+   "hoe": "lokaal",
+   "lijn": 72
+  },
+  {
+   "vanBestand": "server/kern/oefenbedrijf.js",
+   "van": "speelWeek",
+   "naarBestand": "server/kern/oefenbedrijf.js",
+   "naar": "nieuwsVan",
+   "hoe": "lokaal",
+   "lijn": 72
+  },
+  {
+   "vanBestand": "server/kern/oefenbedrijf.js",
+   "van": "speelWeek",
+   "naarBestand": "server/kern/oefenbedrijf.js",
+   "naar": "eigen",
+   "hoe": "lokaal",
+   "lijn": 72
+  },
+  {
+   "vanBestand": "server/kern/oefenbedrijf.js",
+   "van": "speelWeek",
+   "naarBestand": "server/kern/oefenbedrijf.js",
+   "naar": "heel",
+   "hoe": "lokaal",
+   "lijn": 73
+  },
+  {
+   "vanBestand": "server/kern/oefenbedrijf.js",
+   "van": "speelWeek",
+   "naarBestand": "server/kern/oefenbedrijf-soorten.js",
+   "naar": "euro",
+   "hoe": "ingevoerd",
+   "lijn": 74
+  },
+  {
+   "vanBestand": "server/kern/oefenbedrijf.js",
+   "van": "speelWeek",
+   "naarBestand": "server/kern/oefenbedrijf.js",
+   "naar": "inkoopPrijs",
+   "hoe": "lokaal",
+   "lijn": 78
+  },
+  {
+   "vanBestand": "server/kern/oefenbedrijf.js",
+   "van": "leenBij",
+   "naarBestand": "server/kern/oefenbedrijf.js",
+   "naar": "stand",
+   "hoe": "lokaal",
+   "lijn": 104
+  },
+  {
+   "vanBestand": "server/kern/oefenbedrijf.js",
+   "van": "leenBij",
+   "naarBestand": "server/kern/oefenbedrijf.js",
+   "naar": "heel",
+   "hoe": "lokaal",
+   "lijn": 106
+  },
+  {
+   "vanBestand": "server/kern/oefenbedrijf.js",
+   "van": "leenBij",
+   "naarBestand": "server/kern/oefenbedrijf.js",
+   "naar": "minimaal",
+   "hoe": "lokaal",
+   "lijn": 107
+  },
+  {
+   "vanBestand": "server/kern/oefenbedrijf.js",
+   "van": "leenBij",
+   "naarBestand": "server/kern/oefenbedrijf-soorten.js",
+   "naar": "euro",
+   "hoe": "ingevoerd",
+   "lijn": 108
+  },
+  {
    "vanBestand": "server/kern/office/basis.js",
    "van": "docMet",
    "naarBestand": "server/kern/office/basis.js",
@@ -195954,7 +196314,7 @@
    "naarBestand": "server/kern/opdracht.js",
    "naar": "inzendingVan",
    "hoe": "lokaal",
-   "lijn": 23
+   "lijn": 33
   },
   {
    "vanBestand": "server/kern/opdracht.js",
@@ -195962,7 +196322,7 @@
    "naarBestand": "server/kern/opdracht.js",
    "naar": "inzendingVan",
    "hoe": "lokaal",
-   "lijn": 32
+   "lijn": 42
   },
   {
    "vanBestand": "server/kern/opdracht.js",
@@ -195970,7 +196330,7 @@
    "naarBestand": "server/kern/opdracht.js",
    "naar": "kanInleveren",
    "hoe": "lokaal",
-   "lijn": 33
+   "lijn": 43
   },
   {
    "vanBestand": "server/kern/opdracht.js",
@@ -195978,7 +196338,7 @@
    "naarBestand": "server/kern/opdracht.js",
    "naar": "opdrachtenVan",
    "hoe": "lokaal",
-   "lijn": 35
+   "lijn": 45
   },
   {
    "vanBestand": "server/kern/opdracht.js",
@@ -195986,7 +196346,7 @@
    "naarBestand": "server/kern/opdracht.js",
    "naar": "staatOpen",
    "hoe": "lokaal",
-   "lijn": 35
+   "lijn": 45
   },
   {
    "vanBestand": "server/kern/opdracht.js",
@@ -195994,7 +196354,7 @@
    "naarBestand": "server/kern/opdracht.js",
    "naar": "opdrachtenVan",
    "hoe": "lokaal",
-   "lijn": 36
+   "lijn": 46
   },
   {
    "vanBestand": "server/kern/opdracht.js",
@@ -196002,7 +196362,7 @@
    "naarBestand": "server/kern/opdracht.js",
    "naar": "inzendingen",
    "hoe": "lokaal",
-   "lijn": 36
+   "lijn": 46
   },
   {
    "vanBestand": "server/kern/opdracht.js",
@@ -196010,7 +196370,7 @@
    "naarBestand": "server/kern/opdracht.js",
    "naar": "inzendingen",
    "hoe": "lokaal",
-   "lijn": 45
+   "lijn": 55
   },
   {
    "vanBestand": "server/kern/opvang.js",
@@ -271859,6 +272219,22 @@
    "naar": "tweedeHandeling",
    "hoe": "ingevoerd",
    "lijn": 78
+  },
+  {
+   "vanBestand": "server/lib/mutatiecontracten-oefenbedrijf.js",
+   "van": "(module)",
+   "naarBestand": "server/lib/mutatiecontracten-oefenbedrijf.js",
+   "naar": "leest",
+   "hoe": "lokaal",
+   "lijn": 21
+  },
+  {
+   "vanBestand": "server/lib/mutatiecontracten-oefenbedrijf.js",
+   "van": "(module)",
+   "naarBestand": "server/lib/mutatiecontracten-oefenbedrijf.js",
+   "naar": "zet",
+   "hoe": "lokaal",
+   "lijn": 22
   },
   {
    "vanBestand": "server/lib/mutatiecontracten-officeformaten.js",
@@ -348853,6 +349229,406 @@
    "lijn": 113
   },
   {
+   "vanBestand": "server/school/oefenbedrijf-leerling.js",
+   "van": "beeld",
+   "naarBestand": "server/kern/oefenbedrijf.js",
+   "naar": "bedrijfVan",
+   "hoe": "ingevoerd",
+   "lijn": 15
+  },
+  {
+   "vanBestand": "server/school/oefenbedrijf-leerling.js",
+   "van": "beeld",
+   "naarBestand": "server/kern/oefenbedrijf-beeld.js",
+   "naar": "regels",
+   "hoe": "ingevoerd",
+   "lijn": 16
+  },
+  {
+   "vanBestand": "server/school/oefenbedrijf-leerling.js",
+   "van": "beeld",
+   "naarBestand": "server/kern/oefenbedrijf.js",
+   "naar": "ledenVoor",
+   "hoe": "ingevoerd",
+   "lijn": 17
+  },
+  {
+   "vanBestand": "server/school/oefenbedrijf-leerling.js",
+   "van": "beeld",
+   "naarBestand": "server/kern/oefenbedrijf-beeld.js",
+   "naar": "bedrijfBeeld",
+   "hoe": "ingevoerd",
+   "lijn": 18
+  },
+  {
+   "vanBestand": "server/school/oefenbedrijf-leerling.js",
+   "van": "werk",
+   "naarBestand": "server/kern/oefenbedrijf.js",
+   "naar": "bedrijfVan",
+   "hoe": "ingevoerd",
+   "lijn": 26
+  },
+  {
+   "vanBestand": "server/school/oefenbedrijf-leerling.js",
+   "van": "route:POST /school/oefenbedrijf/mijn",
+   "naarBestand": "server/school/oefenbedrijf-leerling.js",
+   "naar": "beeld",
+   "hoe": "lokaal",
+   "lijn": 33
+  },
+  {
+   "vanBestand": "server/school/oefenbedrijf-leerling.js",
+   "van": "route:POST /school/oefenbedrijf/begin",
+   "naarBestand": "server/school/oefenbedrijf-leerling.js",
+   "naar": "werk",
+   "hoe": "lokaal",
+   "lijn": 37
+  },
+  {
+   "vanBestand": "server/school/oefenbedrijf-leerling.js",
+   "van": "route:POST /school/oefenbedrijf/begin",
+   "naarBestand": "server/school/oefenbedrijf-leerling.js",
+   "naar": "beeld",
+   "hoe": "lokaal",
+   "lijn": 38
+  },
+  {
+   "vanBestand": "server/school/oefenbedrijf-leerling.js",
+   "van": "route:POST /school/oefenbedrijf/begin",
+   "naarBestand": "server/server.js",
+   "naar": null,
+   "hoe": "viaKern",
+   "lijn": 39
+  },
+  {
+   "vanBestand": "server/school/oefenbedrijf-leerling.js",
+   "van": "route:POST /school/oefenbedrijf/begin",
+   "naarBestand": "server/kern/oefenbedrijf.js",
+   "naar": "nieuwBedrijf",
+   "hoe": "ingevoerd",
+   "lijn": 41
+  },
+  {
+   "vanBestand": "server/school/oefenbedrijf-leerling.js",
+   "van": "route:POST /school/oefenbedrijf/begin",
+   "naarBestand": "server/kern/oefenbedrijf.js",
+   "naar": "ledenVoor",
+   "hoe": "ingevoerd",
+   "lijn": 41
+  },
+  {
+   "vanBestand": "server/school/oefenbedrijf-leerling.js",
+   "van": "route:POST /school/oefenbedrijf/week",
+   "naarBestand": "server/school/oefenbedrijf-leerling.js",
+   "naar": "werk",
+   "hoe": "lokaal",
+   "lijn": 47
+  },
+  {
+   "vanBestand": "server/school/oefenbedrijf-leerling.js",
+   "van": "route:POST /school/oefenbedrijf/week",
+   "naarBestand": "server/kern/oefenbedrijf.js",
+   "naar": "stand",
+   "hoe": "ingevoerd",
+   "lijn": 48
+  },
+  {
+   "vanBestand": "server/school/oefenbedrijf-leerling.js",
+   "van": "route:POST /school/oefenbedrijf/week",
+   "naarBestand": "server/school/oefenbedrijf-leerling.js",
+   "naar": "beeld",
+   "hoe": "lokaal",
+   "lijn": 50
+  },
+  {
+   "vanBestand": "server/school/oefenbedrijf-leerling.js",
+   "van": "route:POST /school/oefenbedrijf/week",
+   "naarBestand": "server/server.js",
+   "naar": null,
+   "hoe": "viaKern",
+   "lijn": 57
+  },
+  {
+   "vanBestand": "server/school/oefenbedrijf-leerling.js",
+   "van": "route:POST /school/oefenbedrijf/week",
+   "naarBestand": "server/kern/oefenbedrijf.js",
+   "naar": "speelWeek",
+   "hoe": "ingevoerd",
+   "lijn": 59
+  },
+  {
+   "vanBestand": "server/school/oefenbedrijf-leerling.js",
+   "van": "route:POST /school/oefenbedrijf/reken",
+   "naarBestand": "server/school/oefenbedrijf-leerling.js",
+   "naar": "werk",
+   "hoe": "lokaal",
+   "lijn": 66
+  },
+  {
+   "vanBestand": "server/school/oefenbedrijf-leerling.js",
+   "van": "route:POST /school/oefenbedrijf/reken",
+   "naarBestand": "server/kern/oefenbedrijf-beeld.js",
+   "naar": "reken",
+   "hoe": "ingevoerd",
+   "lijn": 67
+  },
+  {
+   "vanBestand": "server/school/oefenbedrijf-leerling.js",
+   "van": "route:POST /school/oefenbedrijf/reken",
+   "naarBestand": "server/server.js",
+   "naar": null,
+   "hoe": "viaKern",
+   "lijn": 69
+  },
+  {
+   "vanBestand": "server/school/oefenbedrijf-leerling.js",
+   "van": "route:POST /school/oefenbedrijf/reken",
+   "naarBestand": "server/school/oefenbedrijf-leerling.js",
+   "naar": "beeld",
+   "hoe": "lokaal",
+   "lijn": 70
+  },
+  {
+   "vanBestand": "server/school/oefenbedrijf-leerling.js",
+   "van": "route:POST /school/oefenbedrijf/terugblik",
+   "naarBestand": "server/school/oefenbedrijf-leerling.js",
+   "naar": "werk",
+   "hoe": "lokaal",
+   "lijn": 74
+  },
+  {
+   "vanBestand": "server/school/oefenbedrijf-leerling.js",
+   "van": "route:POST /school/oefenbedrijf/terugblik",
+   "naarBestand": "server/kern/oefenbedrijf.js",
+   "naar": "stand",
+   "hoe": "ingevoerd",
+   "lijn": 75
+  },
+  {
+   "vanBestand": "server/school/oefenbedrijf-leerling.js",
+   "van": "route:POST /school/oefenbedrijf/terugblik",
+   "naarBestand": "server/server.js",
+   "naar": null,
+   "hoe": "viaKern",
+   "lijn": 76
+  },
+  {
+   "vanBestand": "server/school/oefenbedrijf-leerling.js",
+   "van": "route:POST /school/oefenbedrijf/terugblik",
+   "naarBestand": "server/school/oefenbedrijf-leerling.js",
+   "naar": "beeld",
+   "hoe": "lokaal",
+   "lijn": 80
+  },
+  {
+   "vanBestand": "server/school/oefenbedrijf.js",
+   "van": "oefeningVan",
+   "naarBestand": "server/school/oefenbedrijf.js",
+   "naar": "zoek",
+   "hoe": "lokaal",
+   "lijn": 28
+  },
+  {
+   "vanBestand": "server/school/oefenbedrijf.js",
+   "van": "kort",
+   "naarBestand": "server/kern/oefenbedrijf-beeld.js",
+   "naar": "bedrijfBeeld",
+   "hoe": "ingevoerd",
+   "lijn": 39
+  },
+  {
+   "vanBestand": "server/school/oefenbedrijf.js",
+   "van": "kort",
+   "naarBestand": "server/school/oefenbedrijf.js",
+   "naar": "naamVan",
+   "hoe": "lokaal",
+   "lijn": 40
+  },
+  {
+   "vanBestand": "server/school/oefenbedrijf.js",
+   "van": "beeld",
+   "naarBestand": "server/kern/oefenbedrijf-beeld.js",
+   "naar": "regels",
+   "hoe": "ingevoerd",
+   "lijn": 42
+  },
+  {
+   "vanBestand": "server/school/oefenbedrijf.js",
+   "van": "beeld",
+   "naarBestand": "server/school/oefenbedrijf.js",
+   "naar": "kort",
+   "hoe": "lokaal",
+   "lijn": 44
+  },
+  {
+   "vanBestand": "server/school/oefenbedrijf.js",
+   "van": "route:POST /school/oefenbedrijf/lijst",
+   "naarBestand": "server/school/oefenbedrijf.js",
+   "naar": "beeld",
+   "hoe": "lokaal",
+   "lijn": 49
+  },
+  {
+   "vanBestand": "server/school/oefenbedrijf.js",
+   "van": "route:POST /school/oefenbedrijf/maak",
+   "naarBestand": "server/server.js",
+   "naar": null,
+   "hoe": "viaKern",
+   "lijn": 57
+  },
+  {
+   "vanBestand": "server/school/oefenbedrijf.js",
+   "van": "route:POST /school/oefenbedrijf/maak",
+   "naarBestand": "server/kern/oefenbedrijf.js",
+   "naar": "maakSpel",
+   "hoe": "ingevoerd",
+   "lijn": 59
+  },
+  {
+   "vanBestand": "server/school/oefenbedrijf.js",
+   "van": "route:POST /school/oefenbedrijf/maak",
+   "naarBestand": "server/kern/opdracht.js",
+   "naar": "leesGroepen",
+   "hoe": "ingevoerd",
+   "lijn": 61
+  },
+  {
+   "vanBestand": "server/school/oefenbedrijf.js",
+   "van": "route:POST /school/oefenbedrijf/maak",
+   "naarBestand": "server/school/oefenbedrijf.js",
+   "naar": "beeld",
+   "hoe": "lokaal",
+   "lijn": 68
+  },
+  {
+   "vanBestand": "server/school/oefenbedrijf.js",
+   "van": "route:POST /school/oefenbedrijf/bedrijf",
+   "naarBestand": "server/school/oefenbedrijf.js",
+   "naar": "oefeningVan",
+   "hoe": "lokaal",
+   "lijn": 72
+  },
+  {
+   "vanBestand": "server/school/oefenbedrijf.js",
+   "van": "route:POST /school/oefenbedrijf/bedrijf",
+   "naarBestand": "server/school/oefenbedrijf.js",
+   "naar": "bedrijfUit",
+   "hoe": "lokaal",
+   "lijn": 72
+  },
+  {
+   "vanBestand": "server/school/oefenbedrijf.js",
+   "van": "route:POST /school/oefenbedrijf/bedrijf",
+   "naarBestand": "server/kern/oefenbedrijf-beeld.js",
+   "naar": "regels",
+   "hoe": "ingevoerd",
+   "lijn": 73
+  },
+  {
+   "vanBestand": "server/school/oefenbedrijf.js",
+   "van": "route:POST /school/oefenbedrijf/bedrijf",
+   "naarBestand": "server/school/oefenbedrijf.js",
+   "naar": "naamVan",
+   "hoe": "lokaal",
+   "lijn": 73
+  },
+  {
+   "vanBestand": "server/school/oefenbedrijf.js",
+   "van": "route:POST /school/oefenbedrijf/bedrijf",
+   "naarBestand": "server/kern/oefenbedrijf-beeld.js",
+   "naar": "bedrijfBeeld",
+   "hoe": "ingevoerd",
+   "lijn": 73
+  },
+  {
+   "vanBestand": "server/school/oefenbedrijf.js",
+   "van": "route:POST /school/oefenbedrijf/stel",
+   "naarBestand": "server/school/oefenbedrijf.js",
+   "naar": "oefeningVan",
+   "hoe": "lokaal",
+   "lijn": 80
+  },
+  {
+   "vanBestand": "server/school/oefenbedrijf.js",
+   "van": "route:POST /school/oefenbedrijf/stel",
+   "naarBestand": "server/server.js",
+   "naar": null,
+   "hoe": "viaKern",
+   "lijn": 87
+  },
+  {
+   "vanBestand": "server/school/oefenbedrijf.js",
+   "van": "route:POST /school/oefenbedrijf/stel",
+   "naarBestand": "server/school/oefenbedrijf.js",
+   "naar": "beeld",
+   "hoe": "lokaal",
+   "lijn": 88
+  },
+  {
+   "vanBestand": "server/school/oefenbedrijf.js",
+   "van": "route:POST /school/oefenbedrijf/leen",
+   "naarBestand": "server/school/oefenbedrijf.js",
+   "naar": "oefeningVan",
+   "hoe": "lokaal",
+   "lijn": 92
+  },
+  {
+   "vanBestand": "server/school/oefenbedrijf.js",
+   "van": "route:POST /school/oefenbedrijf/leen",
+   "naarBestand": "server/school/oefenbedrijf.js",
+   "naar": "bedrijfUit",
+   "hoe": "lokaal",
+   "lijn": 92
+  },
+  {
+   "vanBestand": "server/school/oefenbedrijf.js",
+   "van": "route:POST /school/oefenbedrijf/leen",
+   "naarBestand": "server/kern/oefenbedrijf.js",
+   "naar": "leenBij",
+   "hoe": "ingevoerd",
+   "lijn": 93
+  },
+  {
+   "vanBestand": "server/school/oefenbedrijf.js",
+   "van": "route:POST /school/oefenbedrijf/leen",
+   "naarBestand": "server/server.js",
+   "naar": null,
+   "hoe": "viaKern",
+   "lijn": 95
+  },
+  {
+   "vanBestand": "server/school/oefenbedrijf.js",
+   "van": "route:POST /school/oefenbedrijf/leen",
+   "naarBestand": "server/school/oefenbedrijf.js",
+   "naar": "kort",
+   "hoe": "lokaal",
+   "lijn": 96
+  },
+  {
+   "vanBestand": "server/school/oefenbedrijf.js",
+   "van": "route:POST /school/oefenbedrijf/leen",
+   "naarBestand": "server/kern/oefenbedrijf-soorten.js",
+   "naar": "euro",
+   "hoe": "ingevoerd",
+   "lijn": 96
+  },
+  {
+   "vanBestand": "server/school/oefenbedrijf.js",
+   "van": "route:POST /school/oefenbedrijf/weg",
+   "naarBestand": "server/school/oefenbedrijf.js",
+   "naar": "zoek",
+   "hoe": "lokaal",
+   "lijn": 101
+  },
+  {
+   "vanBestand": "server/school/oefenbedrijf.js",
+   "van": "route:POST /school/oefenbedrijf/weg",
+   "naarBestand": "server/server.js",
+   "naar": null,
+   "hoe": "viaKern",
+   "lijn": 105
+  },
+  {
    "vanBestand": "server/school/omroep.js",
    "van": "route:POST /school/nieuwsbrief",
    "naarBestand": "server/server.js",
@@ -349735,10 +350511,18 @@
   {
    "vanBestand": "server/school/opdracht.js",
    "van": "route:POST /school/opdracht/maak",
+   "naarBestand": "server/kern/opdracht.js",
+   "naar": "leesGroepen",
+   "hoe": "ingevoerd",
+   "lijn": 77
+  },
+  {
+   "vanBestand": "server/school/opdracht.js",
+   "van": "route:POST /school/opdracht/maak",
    "naarBestand": "server/school/bijlage-opname.js",
    "naar": null,
    "hoe": "lidOpInvoer",
-   "lijn": 84
+   "lijn": 81
   },
   {
    "vanBestand": "server/school/opdracht.js",
@@ -349746,7 +350530,7 @@
    "naarBestand": "server/school/opdracht.js",
    "naar": "lijstVan",
    "hoe": "lokaal",
-   "lijn": 86
+   "lijn": 83
   },
   {
    "vanBestand": "server/school/opdracht.js",
@@ -349754,7 +350538,7 @@
    "naarBestand": "server/kern/leerstof-officieel.js",
    "naar": "eisGrondslag",
    "hoe": "ingevoerd",
-   "lijn": 92
+   "lijn": 89
   },
   {
    "vanBestand": "server/school/opdracht.js",
@@ -349762,7 +350546,7 @@
    "naarBestand": "server/kern/opdracht.js",
    "naar": "inzendingVan",
    "hoe": "ingevoerd",
-   "lijn": 101
+   "lijn": 98
   },
   {
    "vanBestand": "server/school/opdracht.js",
@@ -349770,7 +350554,7 @@
    "naarBestand": "server/kern/opdracht.js",
    "naar": "inzendingen",
    "hoe": "ingevoerd",
-   "lijn": 103
+   "lijn": 100
   },
   {
    "vanBestand": "server/school/opdracht.js",
@@ -349778,7 +350562,7 @@
    "naarBestand": "server/school/opdracht.js",
    "naar": "beeld",
    "hoe": "lokaal",
-   "lijn": 103
+   "lijn": 100
   },
   {
    "vanBestand": "server/school/opdracht.js",
@@ -349786,7 +350570,7 @@
    "naarBestand": "server/school/opdracht.js",
    "naar": "opdrachtVan",
    "hoe": "lokaal",
-   "lijn": 110
+   "lijn": 107
   },
   {
    "vanBestand": "server/school/opdracht.js",
@@ -349794,7 +350578,7 @@
    "naarBestand": "server/school/opdracht.js",
    "naar": "beeld",
    "hoe": "lokaal",
-   "lijn": 113
+   "lijn": 110
   },
   {
    "vanBestand": "server/school/opdracht.js",
@@ -349802,7 +350586,7 @@
    "naarBestand": "server/school/bijlage-regels.js",
    "naar": "toonbaar",
    "hoe": "ingevoerd",
-   "lijn": 115
+   "lijn": 112
   },
   {
    "vanBestand": "server/school/opdracht.js",
@@ -349810,7 +350594,7 @@
    "naarBestand": "server/school/bijlage-regels.js",
    "naar": "gesproken",
    "hoe": "ingevoerd",
-   "lijn": 116
+   "lijn": 113
   },
   {
    "vanBestand": "server/school/opdracht.js",
@@ -349818,7 +350602,7 @@
    "naarBestand": "server/school/opdracht.js",
    "naar": "naamVan",
    "hoe": "lokaal",
-   "lijn": 121
+   "lijn": 118
   },
   {
    "vanBestand": "server/school/opdracht.js",
@@ -349826,7 +350610,7 @@
    "naarBestand": "server/school/opdracht.js",
    "naar": "opdrachtVan",
    "hoe": "lokaal",
-   "lijn": 125
+   "lijn": 122
   },
   {
    "vanBestand": "server/school/opdracht.js",
@@ -349834,7 +350618,7 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 132
+   "lijn": 129
   },
   {
    "vanBestand": "server/school/opdracht.js",
@@ -349842,7 +350626,7 @@
    "naarBestand": "server/kern/opdracht.js",
    "naar": "deadlineVoor",
    "hoe": "ingevoerd",
-   "lijn": 133
+   "lijn": 130
   },
   {
    "vanBestand": "server/school/opdracht.js",
@@ -349850,7 +350634,7 @@
    "naarBestand": "server/school/opdracht.js",
    "naar": "opdrachtVan",
    "hoe": "lokaal",
-   "lijn": 138
+   "lijn": 135
   },
   {
    "vanBestand": "server/school/opdracht.js",
@@ -349858,7 +350642,7 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 139
+   "lijn": 136
   },
   {
    "vanBestand": "server/school/opdracht.js",
@@ -349866,7 +350650,7 @@
    "naarBestand": "server/school/opdracht.js",
    "naar": "vandaag",
    "hoe": "lokaal",
-   "lijn": 140
+   "lijn": 137
   },
   {
    "vanBestand": "server/school/opvolging.js",

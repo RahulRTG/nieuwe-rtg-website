@@ -76,6 +76,46 @@ vraagt taakproeven; bestandenaantal is daarvoor geen vervangende maat.
 Nieuwe meters worden eerst geijkt en in schaduw beoordeeld, daarna pas afgedwongen.
 Nieuw ontdekte oude schuld is afzonderlijk van nieuw geïntroduceerde schuld.
 
+### Permanente platformaansluiting: tien definitieve mechanismen
+
+Deze eigenaarsaanvulling geldt naast alle vijftien hervormingen en vijf garanties.
+Iedere bestaande en toekomstige functie erft haar toepasselijke verplichtingen.
+Ontdekking, registratie, designsysteemgebruik, vindbaarheid bij Rahul en een
+succesvolle proef verlenen nooit gegevens- of uitvoeringsrechten. Ook functies
+zonder scherm vallen hieronder. De actuele inventaris van bestaande eigenaren
+is de noemer; 114 is de oorspronkelijke opdrachtomvang, geen vaste actuele telling.
+`appInventory` en `screenInventory` in `scripts/lib/experience/subjects.js`
+houden logische apps en schermen afzonderlijk. Onbekende aansluiting verhindert
+een voltooiingsclaim en wordt niet als niet-van-toepassing weggefilterd.
+
+| Mechanisme | Bestaande verantwoordelijkheid en contract | Verplichte acceptatie |
+|---|---|---|
+| 1. Automatische platformregels | RTG ONE verbindt Experience, Intelligence, Security, Execution, Performance, Quality en Evidence; Code Architect ontdekt, bestaande CURE/NORM/CI toetsen. | Een nieuwe functie komt zonder handmatige inventarisaanpassing in scope. Toepasselijkheid heeft bron en eigenaar; ontbrekende aansluiting blokkeert kwalificatie. |
+| 2. Verbeteringen doorgeven | Bestaande impactberekening, Evidence DAG, domeincontracten en release-/herstelketen. | Gedeelde wijziging identificeert afnemers, bewaart compatibiliteit en herkwalificeert geraakt bewijs vóór begrensde uitrol. Onbekende impact vereist volledige CI; herstel houdt rekening met externe effecten. |
+| 3. Gelijkwaardige widgets | Dezelfde canonieke capabilities, Authority, EAP en domeineigenaren; Edge draagt context, het designsysteem presenteert. | App, widget en Rahul controleren dezelfde actor, bronversie en uitvoeringsstatus; contextoverdracht geeft geen extra recht en bewaart onderbreking en onzekerheid. |
+| 4. Beschermde kwaliteitsregels | CURE, NORM en bestaande beschermde CI-/reviewmechanismen. | Een wijziging kan haar eigen goedkeuring niet behalen door eisen, tests, noemers of bewijs te verzwakken. Een gewijzigde bewaker is niet haar eigen onafhankelijke goedkeurder. |
+| 5. Onbekende nieuwe app beproeven | Bestaande inventaris-, eigenaars-, impact- en kwalificatielezers in een geïsoleerde fixture. | Fictief scherm, widget, API, domein, synthetische gevoelige stroom, achtergrondtaak, Rahul-capability en gesimuleerde externe transactie worden ontdekt. Bewuste overtredingen falen; geen productieresten of echte externe handeling. |
+| 6. Volledige gebruikersreizen | Domeineigenaren, Authority, EAP, Experience en bestaande keten-/herstelproeven. | Domeinoverstijgende reizen onder onderbreking, intrekking, dubbele aanvragen, gelijktijdigheid en externe uitval blijven coherent; afzonderlijke deelproeven zijn geen volledige ketenkwalificatie. |
+| 7. Asymmetrische overerving | Verplichtingen via bestaande kwaliteitsketen; bevoegdheid uitsluitend via expliciete domein- en actorcontracten. | Negatieve proeven op directe en indirecte ingangen, widgets, agents en achtergrondtaken. Geen automatisch recht door een nieuwe registratie, overerving of geslaagde test. |
+| 8. Herkwalificatie bij verandering | Bestaande stempel-, raakvlak-, Experience- en impactmechanismen. | Bron, techniek, afhankelijkheid, contract, configuratie of bevoegdheid kan bewijs ongeldig maken. Kandidaat en omgeving zijn gebonden; verouderd en onbekend blijven zichtbaar. Ook beleidswijzigingen zonder applicatiecodewijziging worden beproefd. Alleen aantoonbaar bron-equivalent bewijs mag worden hergebruikt. |
+| 9. Gecontroleerde vervangbaarheid | Bestaande canonieke domein- en infrastructuurcontracten beschermen afnemers; adapter alleen bij aangetoonde noodzaak. | Gecontroleerde testimplementaties voor AI, opslag, betalingen, browser en uitvoering behouden compatibiliteit, migratie, foutsemantiek en herstel. Gevestigde cryptografische libraries worden veilig geïntegreerd en op interoperabiliteit getest; geen eigen cryptanalyse of nieuwe cryptografie. Geen live providerwissel of financiële handeling. |
+| 10. Bewakers vallen onder dezelfde regels | CURE, NORM, Code Architect en RTG ONE binnen bestaande beschermde CI/review. | Onderzoek schuld, duplicatie, ouderdom, complexiteit, prestaties, blinde vlekken en onterechte blokkades. Bewaar positieve en negatieve referentiegevallen en kwalificeer wijzigingen onafhankelijk. Ontbrekende onafhankelijke handhaving blijft expliciet open. |
+
+Aanwezig, aangesloten, daadwerkelijk gebruikt en bewezen zijn afzonderlijke
+standen. Een import of registratie bewijst geen uitvoering. Een uitzondering
+vereist eigenaar, onderbouwing, begrensd bereik en herbeoordeling; onbekend is
+geen uitzondering. De concrete bestaande bron, huidige implementatie, ontbrekend
+werk, acceptatieproef en kandidaatbewijs per mechanisme staan uitsluitend in
+het bestaande `AFBOUWPROGRAMMA.md`, niet in een parallel register.
+
+De verantwoordelijkheden veranderen niet: CURE verbetert en consolideert; NORM
+bewaakt afzonderlijke kwaliteitsstandaarden; VELOCITY prestaties; SecurityOS
+vertrouwen en gegevens; Authority bevoegdheid en EAP begrensde uitvoering;
+Rahul toegestane intelligentie; Edge en designsysteem interactie; Code Architect
+inzicht en herleidbaarheid. Het designsysteem biedt geen serverautorisatie.
+Een nieuwe technologie of architectuurlaag is pas aan de orde wanneer uitvoering
+aantoont dat een noodzakelijke verantwoordelijkheid nergens past.
+
 ### Beschikbaarheid en menselijke bedoeling
 
 Technisch aanwezig, zichtbaar, toegestaan, actief, beschikbaar en in herstel
@@ -91,7 +131,7 @@ begrijpt de wens, Edge toont open beslissingen, domeinen bereiden voor, de
 bronleverancier bevestigt beschikbaarheid en de betaalbron haar eigen resultaat.
 Het dossier bewaart voortgang over onderbreking. Een agenda krijgt alleen
 toegestane gegevens. Deze keten is een acceptatiedoel, geen gerealiseerde
-ketenclaim. Alle 114 apps moeten afzonderlijk en gezamenlijk kwalificeren;
+ketenclaim. Alle apps uit de actuele inventaris moeten afzonderlijk en gezamenlijk kwalificeren;
 logische apps, schermen, routes en configuraties houden hun eigen noemers.
 
 ### Werkende ingangen en eerste runtime-migratie

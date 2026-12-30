@@ -3,6 +3,46 @@
 ## Gezamenlijke afbouw — 30 december 2026, in uitvoering
 
 
+
+### Permanente mechanismen: gezamenlijke uitvoering en bewijs
+
+De tien definitieve aanvullingen van de eigenaar staan in MODULAIR. De volledige
+bronberichten en openbare uitwerking zijn bewaard in
+`../bronnen/rtg-one-permanente-mechanismen.json`; de hoofdopdracht is aangevuld.
+Deze tabel voegt werk toe en sluit geen eerdere hervorming of garantie af.
+De actuele app-/scherminventaris blijft de noemer, niet het historische getal 114.
+
+| Mechanisme | Bestaande eigenaar / bron | Huidige implementatie en ontbrekend werk | Concrete acceptatie en kandidaatbewijs |
+|---|---|---|---|
+| 1. Automatische regels | Code Architect; `scripts/lib/experience/subjects.js`, `scripts/veranderbereik.js`, CURE/NORM | Scherm- en appinventaris en conservatieve impact bestaan. Automatische toepasselijkheid over API, widget, agent en achtergrondtaak is niet volledig bewezen. | Een onbekende nieuwe functie met ontbrekende aansluiting moet worden ontdekt en afgekeurd. Bestaande impactproeven zijn referenties; volledige toekomstfixture OPEN. |
+| 2. Verbeteringen doorgeven | `scripts/lib/evidence-dag.js`, `scripts/impactbereik.js`, bestaande releaseketen | Omgekeerde bewijsafhankelijkheden en volle CI bij onbekende impact bestaan. Compatibiliteit, begrensde uitrol en herstel per techniek/afnemer blijven OPEN. | Gedeelde bronwijziging invalideert relevante afnemers; een niet-geraakte bron mag alleen met aantoonbare equivalentie bewijs behouden. Geen uitrol verricht. |
+| 3. Widgets | Domeinbron, Authority/EAP; `server/kern/reisbureau-eap.js`, `public/shared/edge/reis-uitvoering.js` | Reiswidget en reisboek delen brongebonden uitvoering; niet alle widgetfamilies en werelden zijn gekwalificeerd. | Bestaande widget/EAP- en browserscenario's omvatten herstel, actorwisseling en intrekking. Historische gezamenlijke 125/125 EAP-ronde is deelbewijs; alle widgets OPEN. |
+| 4. Kwaliteitsregels beschermen | CURE/NORM; `.github/workflows/ci.yml`, `scripts/lib/proof-envelope-cure.js` | Normen zijn niet versoepeld. GitHub dwingt vier checks en actuele branch af; verplichte onafhankelijke goedkeuring ontbreekt. | Bewuste verlaging van norm, test of bewijs mag geen eigen groen opleveren. Onafhankelijke handhaving blijft OPEN; een test uit dezelfde wijziging is geen onafhankelijk oordeel. |
+| 5. Nieuwe-app-proef | Bestaande inventaris, eigenaar, impact en kwalificatie | Bestaande tijdelijke Git-fixtures toetsen bewijsbinding. De samengestelde fictieve app met alle acht gevraagde ingangen/effecten ontbreekt nog. | Scherm, widget, API, domein, synthetische gevoelige stroom, taak, Rahul-capability en neptransactie ontdekken en overtredingen afkeuren. Geen productieresten. OPEN. |
+| 6. Reizen over domeinen | Domeineigenaren, Authority, EAP, Experience | Reisaanvraag/EAP/agenda/herstel hebben gerichte ketenproeven; volledige oorspronkelijke domein- en scenariomatrix is niet gekwalificeerd. | Onderbreking, intrekking, dubbelen, gelijktijdigheid en uitval toetsen met echte canonieke handelingen en gecontroleerde externe fixtures. Volledige kandidaatkwalificatie OPEN. |
+| 7. Asymmetrische overerving | `server/opzet/domeingrens.js`, `GRENZEN.json`, bronautorisatie | 244 expliciete contexten, geen globale interface. Zes opslagrechten verwijderd; 44 brede opslag- en 35 accountcontexten blijven. Indirecte ingangen en achtergrondwerk niet platformbreed bewezen. | Negatieve reflectie-/schrijfproeven en 42/42 zaak-/grensproeven plus 51/51 HTTP-proeven op de gezamenlijke bron. Geen automatisch recht door registratie. Verdere afbouw OPEN. |
+| 8. Herkwalificatie | `scripts/lib/stempel.js`, `scripts/lib/bewijsraakvlak.js`, `scripts/lib/experience/evidence.js` | Aantoonbaar gat gerepareerd: GRENZEN is nu gedeelde runtimebron in de bestaande bronclassificatie. Omgevingsconfiguratie en alle overige externe/persistente beleidsbronnen blijven te onderzoeken. | Oude bewaker: 3/4 nieuwe proeven faalden, positieve equivalentiecontrole slaagde. Na reparatie 14/14 kandidaatbindingsproeven groen, nul skips: gewijzigd, toegevoegd, verwijderd en ongecommit beleid worden geweigerd; identieke bron en documentatie blijven geldig. Brede regressiecontrole en onafhankelijke kwalificatie nog OPEN. |
+| 9. Vervangbaarheid | Domeincontracten, `server/db/index.js`, `server/kern/ai.js`, EAP-protocol | Bestaande infrastructuur- en providergrenzen blijven eigenaar. Geen nieuwe adapter of live wissel. Compleet compatibiliteits-/migratiebewijs voor alle technische vervangingen ontbreekt. | Gecontroleerde implementatiewissel bewaart semantiek, migratie, foutuitkomsten en herstel. Gevestigde cryptografische interoperabiliteit uitsluitend defensief. OPEN. |
+| 10. Bewakers verbeteren | CURE/NORM/Code Architect; bestaande CI/review en bewaarde referentiegevallen | Concrete blinde vlek in bewijsbinding gevonden en gerepareerd. Geen onafhankelijke menselijke goedkeuring verplicht op main; aanpassing van de controle is dus nog niet onafhankelijk gekwalificeerd. | Positieve en negatieve oude/nieuwe referentiegevallen, brongebonden volledige CI en onafhankelijk oordeel. GitHub-bron: `main-bescherming-mechanismen.json`; reviewervereiste 0, code-owner- en last-push-goedkeuring niet verplicht. OPEN. |
+
+Herkwalificatielogs: `herkwalificatie-tegenproef.log` (oude bron, 1 groen/3 rood),
+`herkwalificatie-binding.log` (nieuwe bron, 14/14) en preflight (exit 2,
+contextonbekenden). Dit versterkt een bewaker, maar vervangt onafhankelijke
+beoordeling niet. Er zijn geen branchrechten of productie-instellingen gewijzigd.
+
+De eerste mutatieronden op de gezamenlijke bron hebben 36 eerder ongemeten
+bestanden daadwerkelijk gemeten; de werkvormproef is daarnaast opnieuw gericht
+beproefd. De drie bron-signaalproeven en twaalf eerste themafiles hebben ieder
+een groene baseline, bedoelde assertiefout en groen herstel. De algemene
+linkinspectiemutatie is als onderbroken ronde bewaard; zijn resterende eigen
+kindprocessen zijn gestopt en de bron is via de bestaande herstelroute hersteld.
+De opvolgende gerichte kaartproef is geldig. Alle bronkopieën en bewijs blijven
+bewaard. Twee geïsoleerde werkbomen meten nu elk 42 overige themafiles op
+`c9bc43f94`; uitkomsten worden pas na controle van herstel en hashes geïntegreerd.
+Deze parallelle metingen schrijven niet aan de hoofdwerkboom en zijn geen
+prestatiemeting of volledige platformkwalificatie.
+
+
 Zes zaakrouters (Alpine, Marina, Gebouw, Clubs, Planners en Verzorging) ontvangen
 geen db meer. Hun bestaande inrichtingseigenaar beantwoordt uitsluitend de
 werkvormvraag via de actuele canonieke capregel. Kinderopvang deelt alleen

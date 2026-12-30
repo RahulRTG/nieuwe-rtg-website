@@ -4,7 +4,7 @@ const { zaakbeeld } = require('../reservering/zaakbeeld');
 const tijdzone = require('../tijdzone');
 const hoogstens = require('../../db/hoogstens');
 
-module.exports = ({ db, save, sseToSupplier, id, nu, vandaag, zetVooraan }, { tafelVan }) => {
+module.exports = ({ reserveringen, save, sseToSupplier, id, nu, vandaag, zetVooraan }, { tafelVan }) => {
   function walkIn(supplier, tafelNaam, personenIn, actorName) {
     const t = tafelVan(supplier, tafelNaam);
     if (!t) return { status: 404, error: 'Deze tafel bestaat niet.' };
@@ -12,7 +12,7 @@ module.exports = ({ db, save, sseToSupplier, id, nu, vandaag, zetVooraan }, { ta
     const personen = Math.min(20, Math.max(1, parseInt(personenIn, 10) || 2));
     /* De tafel is vrij: wie hier nog als aangekomen staat, is al weg (de kassa gaf de tafel vrij en liet de rij staan). */
     const zitHier = x => x.status === 'aangekomen' && x.tafel === t.name && x.supplierCode === supplier.code;
-    const alWeg = new Set((db.data.reserveringen || []).filter(zitHier).map(x => x.id));
+    const alWeg = new Set(reserveringen().filter(zitHier).map(x => x.id));
     t.status = 'bezet';
     const r = {
       id: id(), supplierCode: supplier.code, supplierName: supplier.name,

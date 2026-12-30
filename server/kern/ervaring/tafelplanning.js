@@ -135,6 +135,6 @@ module.exports = (ctx, { rijpMaak, geld }) => {
     return { ok: true, reservering: zaakbeeld(r) };
   }
 
-  const walkIn = require('./tafel-walkin')({ ...ctx, zetVooraan: r => { db.data.reserveringen.unshift(r); db.data.reserveringen = db.data.reserveringen.slice(0, 20000); } }, { tafelVan });
+  const walkIn = require('./tafel-walkin')({ ...ctx, reserveringen: () => db.data.reserveringen || [], zetVooraan: r => { db.data.reserveringen.unshift(r); db.data.reserveringen = db.data.reserveringen.slice(0, 20000); } }, { tafelVan });
   return { tafelplanning, reserveringTafel, reserveringKomst, walkIn };
 };

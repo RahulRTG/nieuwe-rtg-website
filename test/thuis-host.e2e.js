@@ -66,12 +66,21 @@ for (const [wat, slepen, vinger] of [['met de muis komt de tik aan', 0], ['met d
         requestAnimationFrame(kijk);
       }));
       await kaderKomt; // vanaf hier luistert rtg-world-desktop.js, en ligt de verhuizing stil
-      await stil();
-      const vak = await knop.boundingBox(), x = vak.x + vak.width / 2, y = vak.y + vak.height / 2;
       const cdp = await ctx.newCDPSession(page);
       const raak = (type, ...touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
-      if (vinger) await raak('touchStart', { x, y });
-      else { await page.mouse.move(x, y); await page.mouse.down(); }
+      await page.evaluate(() => window.addEventListener('pointerdown', (e) => { window.__op = e.target.id; }, true));
+      let vak, x, y, raakt = false;
+      /* Een laat stijlblad kan de knop nog verplaatsen tussen meten en indrukken. Dan drukte de proef op
+         iets anders; die druk vervalt en hij mikt opnieuw. */
+      for (let keer = 0; keer < 5 && !raakt; keer++) {
+        await stil();
+        vak = await knop.boundingBox(); x = vak.x + vak.width / 2; y = vak.y + vak.height / 2;
+        if (vinger) await raak('touchStart', { x, y });
+        else { await page.mouse.move(x, y); await page.mouse.down(); }
+        raakt = await page.evaluate(() => window.__op === 'tabHost');
+        if (!raakt) { if (vinger) await raak('touchCancel'); else { await page.mouse.move(5, 5); await page.mouse.up(); } }
+      }
+      assert.ok(raakt, 'de proef drukt op het tabblad Host');
       laat();
       await page.waitForSelector('body[data-rtg-desktop-state="ready"]');
       /* Hoever het kader de knop zelf verplaatst, hangt af van wat er al geladen was (gemeten: van 5px

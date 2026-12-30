@@ -1287,6 +1287,12 @@ const VOORZIENINGEN = {
   ...require('./idemwereld-agenda')(versSleutel),
   ...require('./idemwereld-inrichting')(versSleutel),
   ...require('./idemwereld-locatie')(versSleutel),
+  ...require('./idemwereld-lus-rit')(versSleutel),
+  ...require('./idemwereld-lus-eten')(versSleutel),
+  ...require('./idemwereld-lus-markt')(versSleutel),
+  ...require('./idemwereld-lus-zaak')(versSleutel),
+  ...require('./idemwereld-lus-rtf')(versSleutel),
+  ...require('./idemwereld-lus-thuis')(versSleutel),
   ...require('./idemschoolles').schoolles,
   /* EEN VERS SJABLOON, want verwijderen vraagt er sinds 18 oktober 2026 een dat
      bestaat: een onbekend id gaf tot dan `ok: true`, en dat las de herstelproef

@@ -28,6 +28,16 @@ Twee aanroepers, beide met `?.` en een terugval:
 
 Bewaakt door `test/auditspoor-atomair.pg.test.js` (echte server + echte PostgreSQL, een trigger die alleen de auditschrijf laat falen; en de PG-laag zelf, ook voor de economische boeking) en `test/auditatomair-sqlite.test.js` (een trigger op `audit_rij`).
 
+## Een regel erbij kost niet meer het hele spoor (30 december 2026)
+
+Elk geslaagd schrijfverzoek zette zijn regel in een eigen kopie van het hele `handelingLog`, en de samenvoeging ontleedde, rekende en schreef alles opnieuw. Gemeten met `POST /api/pay/overzicht` op een lokale PostgreSQL met 20.000 regels: 680 ms per handeling; nu rond de 100 ms. Een leeg spoor kost 10 ms, dus het groeit nog steeds mee: de rij in de database wordt nog in haar geheel gelezen en geschreven.
+
+- `server/db/aanhang.js`: het verzoek houdt alleen zijn nieuwe regels vast. Leest of beschrijft het in hetzelfde verzoek het spoor zelf, dan gaan die regels eerst in de gewone werkkopie en loopt alles zoals het liep.
+- `server/pg/spoorstand.js`: onder het rijslot krijgen die regels hun schakel. De bekende tekst wordt letterlijk vergeleken en alleen wat nieuw is wordt ontleed en nagerekend; past het niet, dan gaat alles opnieuw. Een gebroken keten weigert nog steeds met `PG_AUDIT_KETEN_GEBROKEN`.
+- De uitkomst is teken voor teken dezelfde tekst als voorheen, met dezelfde ring en in dezelfde transactie als de mutatie. Bewaakt door `test/spoorstand.test.js` en `test/aanhang.test.js`.
+
+Het `apiSpoor` (hoogstens 5.000 regels, met een AVG-wissing) gaat nog de oude weg.
+
 ## Een gebroken keten is een alarm, geen stille 409 (P1-2, P1-4)
 
 - `server/lib/keten.js`: een regel zonder hash telt alleen als erfenis ONDER de oudste geketende regel; daarboven is hij een breuk, en een geketende regel die naar een hashloze voorganger verwijst ook (P1-2: wijzigen + `hash` weghalen gaf `ok: true`).

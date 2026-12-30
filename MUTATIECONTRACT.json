@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-30T11:16:49.585Z",
-  "commit": "85297edb2",
+  "op": "2026-12-30T11:41:25.037Z",
+  "commit": "ce49fdb0e",
   "boomVuil": false,
   "boomAnders": 2,
   "instrument": "scripts/mutatiecontract.js",
@@ -14906,7 +14906,7 @@
    "semantiek": {
     "klasse": "idempotent"
    },
-   "duplicaatregel": null,
+   "duplicaatregel": "leest",
    "toegang": {
     "waargenomen": "OBJECT_SCOPED",
     "uitHandler": "object: werkruimte",
@@ -93388,7 +93388,7 @@
    "semantiek": {
     "klasse": "idempotent"
    },
-   "duplicaatregel": null,
+   "duplicaatregel": "nietIdempotent",
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": "object: schoolCode",

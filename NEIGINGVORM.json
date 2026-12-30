@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-30T11:16:51.115Z",
-    "commit": "85297edb2",
+    "op": "2026-12-30T11:41:26.905Z",
+    "commit": "ce49fdb0e",
     "boomVuil": false,
     "boomAnders": 3,
     "instrument": "scripts/neigingvorm.js",

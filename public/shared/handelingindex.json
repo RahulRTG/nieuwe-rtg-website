@@ -71,6 +71,7 @@
 {"id":"appstore-kantoor:toelaten","label":"Toelaten","app":"Appkeuring","wereld":"WorkOS","url":"/apps/appstore-kantoor.html","voor":"kantoor"},
 {"id":"appstore-kantoor:weigeren","label":"Weigeren","app":"Appkeuring","wereld":"WorkOS","url":"/apps/appstore-kantoor.html","voor":"kantoor"},
 {"id":"attenties.terug","label":"Alle relaties","app":"Attenties","wereld":"LivingOS","url":"/apps/attenties.html"},
+{"id":"attenties.gAdd","label":"Gift noteren","app":"Attenties","wereld":"LivingOS","url":"/apps/attenties.html"},
 {"id":"attenties.rBewaar","label":"Wijzigingen bewaren","app":"Attenties","wereld":"LivingOS","url":"/apps/attenties.html"},
 {"id":"backoffice.csvBtn","label":"CSV","app":"Backoffice","wereld":"WorkOS","url":"/apps/backoffice.html","voor":"kantoor"},
 {"id":"backoffice.briefBtn","label":"Dagbriefing","app":"Backoffice","wereld":"WorkOS","url":"/apps/backoffice.html","voor":"kantoor"},

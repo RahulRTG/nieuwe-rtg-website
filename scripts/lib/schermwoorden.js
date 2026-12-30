@@ -107,12 +107,13 @@ function handelingenVan(wortel, url) {
     if (b < 0) break;
     schoon = schoon.slice(0, a) + ' ' + schoon.slice(b + '<!-- /WERELDROOSTER -->'.length);
   }
-  const plek = schoon.indexOf(SCRIPTGRENS);
-  if (plek >= 0) grens = plek;
+  /* Gedeelde code die het scherm zelf noemt, telt als het scherm en staat dus voor de grens. */
+  const plek = schoon.indexOf(SCRIPTGRENS), gedeeld = gedeeldVan(pad, html);
+  schoon = plek < 0 ? schoon + gedeeld : schoon.slice(0, plek) + gedeeld + schoon.slice(plek);
+  if (plek >= 0) grens = plek + gedeeld.length;
   /* LATER: de knop staat in een dialoog of een verborgen deel, dus hij is er pas als de
      mens eerst iets anders kiest ("Ik kom" bij een uitnodiging). Vindbaar, maar geen
      handeling om iemand uit zichzelf voor te stellen. */
-  schoon += gedeeldVan(pad, html);
   dicht = ontleed.elementenMetTag(schoon, ['dialog', 'div', 'section', 'aside', 'form', 'article', 'main'], 400,
     (tag) => /^<dialog/i.test(tag) || /\shidden(?=[\s=>])|role\s*=\s*"(?:alert)?dialog"|aria-hidden\s*=\s*"true"|class\s*=\s*"[^"]*\b(?:scrim|hide|verborgen)\b/i.test(tag));
   const knoppen = ontleed.elementenMetTag(schoon, ['button'], 200);

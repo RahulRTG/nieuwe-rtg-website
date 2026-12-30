@@ -20,6 +20,12 @@ module.exports = (kern) => {
     if (r.ok) logActivity(req.supplier.code, req.actor, (actie === 'bevestig' ? 'bevestigde' : 'weigerde') + ' het verblijf van ' + r.verblijf.codenaam + ' (' + r.verblijf.roomName + ', ' + r.verblijf.aankomst + ')');
     stuur(res, r);
   });
+  // een bevestigd verblijf afzeggen; de gast leest de reden
+  app.post('/api/supplier/verblijf/annuleer', supplierAuth, (req, res) => {
+    const r = verblijfBeslis(req.supplier, String(req.body.id || ''), 'annuleer', req.body.reden);
+    if (r.ok && !r.herhaald) logActivity(req.supplier.code, req.actor, 'annuleerde het verblijf van ' + r.verblijf.codenaam + ' (' + r.verblijf.roomName + ', ' + r.verblijf.aankomst + ')');
+    stuur(res, r);
+  });
   app.post('/api/supplier/verblijf/checkin', supplierAuth, (req, res) => {
     const r = verblijfCheckin(req.supplier, String(req.body.id || ''), req.actor.name);
     if (r.ok) logActivity(req.supplier.code, req.actor, 'checkte ' + r.verblijf.codenaam + ' in op ' + r.verblijf.roomName);

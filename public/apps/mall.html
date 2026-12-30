@@ -1413,7 +1413,7 @@ function tekenThuis(t){
   const w = $('#thuisWrap');
   if (!t || !t.steden || !t.steden.length){ w.innerHTML = ''; return; }
   w.innerHTML = '<div class="etage"><div class="etage-kop"><h2>RTG Thuis</h2>'+
-    '<span class="n">'+t.aantal+' verblijf'+(t.aantal===1?'':'ven')+' van '+t.zaken+' zaak'+(t.zaken===1?'':'en')+' · zakelijk verhuurd, met btw en factuur</span></div>'+
+    '<span class="n">'+t.aantal+' verblijf'+(t.aantal===1?'':'ven')+' van '+t.zaken+' zaak'+(t.zaken===1?'':'en')+' · zakelijk verhuurd, prijs met btw</span></div>'+
     t.steden.map(s =>
       '<div class="dp-sub">'+esc(s.stad)+' <span class="n">· '+s.aantal+' verblijf'+(s.aantal===1?'':'ven')+' · vanaf '+euro(s.vanaf)+' per nacht</span></div>'+
       '<div class="boutieks">'+s.huizen.map(h =>

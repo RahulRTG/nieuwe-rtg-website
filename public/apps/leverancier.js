@@ -2659,7 +2659,9 @@
         html += '<div class="tkc h-volbreed"><h3>'+T('th.komend','Komende en lopende verblijven')+'</h3>'+
           (bord.komend.length ? bord.komend.map(function(k){
             return '<div class="st-row"><span>'+escT(k.titel)+' · '+escT(k.van)+' → '+escT(k.tot)+'<span class="sub">'+escT(k.status)+' · '+T('th.gast','gast')+' '+escT(k.gast)+'</span></span>'+
-              (k.status === 'ingecheckt' ? '<button class="obtn" data-thuit="'+escT(k.ref)+'">'+T('th.uit','Check uit')+'</button>' : '')+'</div>';
+              (k.status === 'ingecheckt' ? '<button class="obtn" data-thuit="'+escT(k.ref)+'">'+T('th.uit','Check uit')+'</button>' : '')+
+              (k.status === 'bevestigd' ? '<span>'+(k.tot <= new Date().toISOString().slice(0,10) ? '<button class="obtn" data-thrond="'+escT(k.ref)+'">'+T('th.rondaf','Afronden')+'</button> ' : '')+
+                '<button class="obtn warn" data-thweg="'+escT(k.ref)+'">'+T('th.weg','Annuleer')+'</button></span>' : '')+'</div>';
           }).join('') : '<div class="tkc-who">'+T('th.geenkomend','Nog niets geboekt.')+'</div>')+'</div>';
         /* de commerciele tak: wat een zaak anders maakt dan een prive-host --
            logies-btw uit de landtabel, langverblijf, factuur en de commissie */
@@ -2673,7 +2675,7 @@
           '<div class="st-row"><span>'+T('th.zbtw','Logies-btw af te dragen')+'</span><b>'+eur(zb.btwAfTeDragen||0)+'</b></div>'+
           '<div class="st-row"><span>'+T('th.zcomm','Partnercommissie')+' ('+(zb.commissiePct||0)+'%)</span><b>'+eur(zb.commissie||0)+'</b></div>'+
           '<div class="st-row"><span>'+T('th.znetto','Na commissie, exclusief btw')+'</span><b class="s-12itpbj">'+eur(zb.nettoUitbetaling||0)+'</b></div>'+
-          '<div class="tkc-who">'+escT(zb.uitleg || T('th.zuit','Zet een huis commercieel om er beroepsmatig mee te verhuren: logies-btw uit de landtabel, langverblijf op maandtarief en boeken op factuur.'))+'</div></div>';
+          '<div class="tkc-who">'+escT(zb.uitleg || T('th.zuit','Zet een huis commercieel om er beroepsmatig mee te verhuren: logies-btw uit de landtabel, langverblijf op maandtarief en een kostenplaats bij de boeking.'))+'</div></div>';
         html += '<div class="tkc h-volbreed"><h3>'+T('th.huizen','Ons aanbod op RTG Thuis')+'</h3>'+
           (thuisData.huizen.length ? thuisData.huizen.map(function(h){
             const zk = zVan(h.id);
@@ -3637,7 +3639,15 @@
     }));
     el.querySelectorAll('[data-thuit]').forEach(b => b.addEventListener('click', async () => {
       try { await API.call('/supplier/thuis/checkuit', { ref: b.dataset.thuit });
-        kantoorMsg = '✓ ' + T('th.uitgecheckt', 'Uitgecheckt; de uitbetaling staat gepland en jullie kunnen elkaar een review geven.');
+        kantoorMsg = '✓ ' + T('th.uitgecheckt', 'Uitgecheckt. De betaling spreekt u af met uw gast; jullie kunnen elkaar een review geven.');
+        thuisData = null; renderStation(); } catch(e){ toast(e.message); }
+    }));
+    el.querySelectorAll('[data-thrond]').forEach(b => b.addEventListener('click', async () => {
+      try { await API.call('/supplier/thuis/rondaf', { ref: b.dataset.thrond }); thuisData = null; renderStation(); } catch(e){ toast(e.message); }
+    }));
+    el.querySelectorAll('[data-thweg]').forEach(b => b.addEventListener('click', async () => {
+      const reden = (prompt(T('th.waarom', 'Waarom gaat dit verblijf niet door? Uw gast leest dit.')) || '').trim(); if (!reden) return;
+      try { await API.call('/supplier/thuis/annuleer', { ref: b.dataset.thweg, reden }); toast(T('th.wegok', 'Geannuleerd. Uw gast heeft bericht.'));
         thuisData = null; renderStation(); } catch(e){ toast(e.message); }
     }));
     el.querySelectorAll('[data-thadv]').forEach(b => b.addEventListener('click', async () => {
@@ -3658,7 +3668,7 @@
         maand = Number(inv) || 0;
       }
       try { await API.call('/supplier/thuis/zakelijk', { id: b.dataset.thzak, zakelijk: { aan, opFactuur: aan, maandprijs: maand } });
-        kantoorMsg = '✓ ' + (aan ? T('th.zaan', 'Commercieel aanbod: de logies-btw van het land staat nu op de prijs en zakelijke gasten kunnen op factuur boeken.')
+        kantoorMsg = '✓ ' + (aan ? T('th.zaan', 'Commercieel aanbod: de logies-btw van het land staat nu op de prijs en zakelijke gasten kunnen een kostenplaats meegeven. De factuur maakt u zelf.')
                                  : T('th.zuit2', 'Terug naar prive-verhuur: geen btw en geen commissie.'));
         thuisData = null; renderStation(); } catch(e){ toast(e.message); }
     }));
@@ -8462,6 +8472,7 @@
   async function laadReceptie(){
     const el = $('#receptieWrap'); if (!el) return;
     let r; try { r = await API.call('/supplier/receptie', {}); } catch(e){ el.innerHTML = ''; return; }
+    const AFZEG = '<button class="obtn warn js-vbweg">'+T('rc.annuleer','Annuleer')+'</button>';
     const leeg = !r.aanvragen.length && !r.aankomsten.length && !r.inHuis.length && !r.komend.length;
     const rij = (v, knoppen, sub) => '<div class="s-18ylv35" data-vb="'+v.id+'">'+
       '<span><b class="cn">'+esc(v.codenaam)+'</b> · '+esc(v.roomName)+' · '+(sub||v.aankomst+' tot '+v.vertrek+' · '+v.personen+'p · '+eur(v.totaal))+
@@ -8480,11 +8491,11 @@
       (r.aanvragen.length?'<div class="s-x3n22l">'+T('rc.nieuw','Aanvragen')+'</div>'+r.aanvragen.map(v => rij(v,
         '<button class="obtn primary js-vbok">'+T('res.ok','Bevestig')+'</button><button class="obtn warn js-vbnee">'+T('sup.reject','Weiger')+'</button>')).join(''):'')+
       (r.aankomsten.length?'<div class="s-ds4k2m">'+T('rc.aankomst','Aankomsten')+'</div>'+r.aankomsten.map(v => rij(v,
-        '<button class="obtn primary js-vbin">'+T('rc.checkin','Check-in')+'</button><button class="obtn warn js-vbnoshow">'+T('res.noshow','No-show')+'</button>')).join(''):'')+
+        '<button class="obtn primary js-vbin">'+T('rc.checkin','Check-in')+'</button><button class="obtn warn js-vbnoshow">'+T('res.noshow','No-show')+'</button>'+AFZEG)).join(''):'')+
       (r.inHuis.length?'<div class="s-ds4k2m">'+T('rc.inhuis','In huis')+'</div>'+r.inHuis.map(v => rij(v,
         '<button class="obtn js-vbuit">'+T('rc.checkout','Check-out')+'</button>',
         T('rc.tot','tot')+' '+v.vertrek+(v.vertrek<=r.datum?' · <b class="s-12itpbj">'+T('rc.vandaagweg','vertrekt vandaag')+'</b>':'')+(v.openLast?' · '+T('rc.open','rekening')+' <b>'+eur(v.openLast)+'</b>':''))).join(''):'')+
-      (r.komend.length?'<div class="s-x3n22l">'+T('rc.komend','Komende dagen')+'</div>'+r.komend.map(v => rij(v, '')).join(''):'')+
+      (r.komend.length?'<div class="s-x3n22l">'+T('rc.komend','Komende dagen')+'</div>'+r.komend.map(v => rij(v, AFZEG)).join(''):'')+
       (leeg?'<div class="softline h-mt50">'+T('rc.leeg','Nog geen verblijven. Zodra een gast boekt, staat het hier.')+'</div>':'')+
       '</div>';
     el.querySelectorAll('[data-vb]').forEach(elv => {
@@ -8497,6 +8508,10 @@
       const nee = elv.querySelector('.js-vbnee'); if (nee) nee.addEventListener('click', () => doe('/supplier/verblijf/beslis', { actie:'weiger' }, T('rc.neetoast','Geweigerd.')));
       const inb = elv.querySelector('.js-vbin'); if (inb) inb.addEventListener('click', () => doe('/supplier/verblijf/checkin', {}, ''+T('rc.intoast','Ingecheckt; de logies staan op de kamerrekening.')));
       const uit = elv.querySelector('.js-vbuit'); if (uit) uit.addEventListener('click', () => doe('/supplier/verblijf/checkout', {}, T('rc.uittoast','Uitgecheckt; de kamer staat klaar voor housekeeping.')));
+      const weg = elv.querySelector('.js-vbweg'); if (weg) weg.addEventListener('click', () => {
+        const reden = (prompt(T('rc.waarom','Waarom gaat dit verblijf niet door? De gast leest dit.')) || '').trim();
+        if (reden) doe('/supplier/verblijf/annuleer', { reden }, T('rc.wegtoast','Geannuleerd; de gast heeft bericht.'));
+      });
       const ns = elv.querySelector('.js-vbnoshow'); if (ns) ns.addEventListener('click', () => doe('/supplier/verblijf/noshow', {}, T('rc.noshowtoast','Gemeld als no-show; de kamer blijft vrij.')));
     });
   }

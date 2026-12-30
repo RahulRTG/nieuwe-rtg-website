@@ -13,7 +13,7 @@
    ./aanbod, zoeken/boeken in ./boeken, reviews/wenslijst/berichten/bord
    in ./extra. */
 const { eigenVeld } = require('../util');
-module.exports = ({ db, save, crypto, schoon, reiswijzer, landVind, findSupplier, LANDEN, dienstTarieven }) => {
+module.exports = ({ db, save, crypto, schoon, reiswijzer, landVind, findSupplier, LANDEN, dienstTarieven, seinen }) => {
   const nu = () => new Date().toISOString();
   const d = () => db.data;
   const huizen = (schrijf = false) => {
@@ -86,7 +86,8 @@ module.exports = ({ db, save, crypto, schoon, reiswijzer, landVind, findSupplier
   ctx.thuisPubliek = boekenM.thuisPubliek;
   ctx.thuisGastZicht = boekenM.thuisGastZicht;
   ctx.thuisHostZicht = boekenM.thuisHostZicht;
-  const api = Object.assign({}, aanbod, zakelijkM, boekenM, require('./extra')(ctx));
+  const api = Object.assign({}, aanbod, zakelijkM, boekenM, require('./extra')(ctx), require('./hostannuleer')(ctx));
   api.thuisTypes = () => ({ types: TYPES, voorzieningen: VOORZIENINGEN, annulering: ANNULERING });
-  return { thuis: api };
+  // met de seinen erbij hoort de ander elke stap (./seinen.js); dan zijn die stappen beloften
+  return { thuis: seinen ? require('./seinen')(ctx, api, seinen) : api };
 };

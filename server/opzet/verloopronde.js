@@ -13,7 +13,9 @@ module.exports = (kern) => {
   const BEURTEN = [
     ['verloop-mallbestelling', () => kern.mall.winkelOrders.verloop()],
     ['verloop-mallaanvraag', () => kern.mall.mallAanvragen.verloop()],
-    ['verloop-retour', () => kern.commerce.retourVerloop()]
+    ['verloop-retour', () => kern.commerce.retourVerloop()],
+    ['verloop-verblijf', () => kern.verblijfVerloop()],
+    ['verloop-thuis', () => kern.thuis.thuisVerloop()]
   ];
   return () => Promise.all(BEURTEN.map(([naam, doe]) => klokbeurt(naam, doe)));
 };

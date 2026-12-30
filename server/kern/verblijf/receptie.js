@@ -143,7 +143,7 @@ module.exports = (ctx) => {
       aankomsten: van.filter(v => v.status === 'bevestigd' && v.aankomst <= datum).sort((a, b) => a.aankomst.localeCompare(b.aankomst)).slice(0, 20).map(kaal),
       vertrekken: van.filter(v => v.status === 'ingecheckt' && v.vertrek <= datum).slice(0, 20).map(kaal),
       inHuis: van.filter(v => v.status === 'ingecheckt').slice(0, 30).map(kaal),
-      komend: van.filter(v => v.status === 'bevestigd' && v.aankomst > datum).sort((a, b) => a.aankomst.localeCompare(b.aankomst)).slice(0, 10).map(kaal),
+      komend: van.filter(v => v.status === 'bevestigd' && v.aankomst > datum).sort((a, b) => a.aankomst.localeCompare(b.aankomst)).slice(0, 50).map(kaal),
       bezetting: {
         totaal: kamers.length,
         bezet: kamers.filter(r => r.hk && r.hk.status === 'bezet').length,

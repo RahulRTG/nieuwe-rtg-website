@@ -99,11 +99,11 @@ module.exports = (ctx) => {
       bericht: schoon(data.bericht, 300),
       status: h.instant ? 'bevestigd' : 'aangevraagd',
       deurcode: h.keyless ? String(crypto.randomInt(100000, 1000000)) : null,
-      // zakelijk boeken: de kostenplaats reist mee, de factuur volgt van de zaak
+      // zakelijk boeken: de kostenplaats reist mee, de factuur vraagt de gast aan de zaak
       opFactuur: !!opbouw.opFactuur,
       kostenplaats: opbouw.opFactuur ? (schoon(data.kostenplaats, 40) || null) : null,
       betaling: opbouw.opFactuur
-        ? 'De factuur volgt van de zaak; er is nog niets afgeschreven.'
+        ? 'RTG schrijft niets af en maakt geen factuur. Spreek die af met de zaak.'
         : 'RTG schrijft niets af. Spreek de betaling af met de host.',
       berichten: [], at: nu(), ...(idem ? { idem } : {})
     };

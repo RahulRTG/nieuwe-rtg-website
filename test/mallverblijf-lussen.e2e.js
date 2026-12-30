@@ -129,3 +129,31 @@ test('mand en retour: besteld staat onder besteld; het lid kiest wat terug gaat 
   await l.page.reload(); await l.page.getByText('Terugbetaald door de verkoper, buiten RTG Pay om.').waitFor();
   await l.klaar();
 });
+
+const over = n => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+test('hotel: de receptie zegt een bevestigd verblijf af en de gast leest waarom', { skip }, async () => {
+  const hotel = await zaakIn('HOSHI'), kamer = (await post('/api/supplier/state', {}, hotel)).state.rooms[0];
+  const v = (await post('/api/verblijf', { supplierCode: 'HOSHI', roomId: kamer.id, aankomst: over(20), vertrek: over(22), personen: 2 }, lid)).verblijf;
+  await post('/api/supplier/verblijf/beslis', { id: v.id, actie: 'bevestig' }, hotel);
+  const z = await zaakscherm(hotel, 'rooms', '[data-vb="' + v.id + '"] .js-vbweg', 'Lekkage op de verdieping');
+  const knop = z.page.locator('[data-vb="' + v.id + '"] .js-vbweg'), maat = await knop.boundingBox();
+  assert.ok(maat && maat.x >= 0 && maat.x + maat.width <= 390, 'de knop past op een telefoon');
+  await knop.click(); await z.page.locator('[data-vb="' + v.id + '"]').waitFor({ state: 'detached' }); await z.klaar();
+  const g = await open('rtg_member_token', lid, '/apps/hotels.html');
+  await g.page.locator('[data-t="mijn"]').click(); await g.page.getByText('Lekkage op de verdieping').waitFor();
+  await g.klaar();
+});
+
+test('RTG Thuis: de verhuurder annuleert vanaf zijn bord, de gast leest de reden', { skip }, async () => {
+  const host = (await post('/api/auth/register', { name: 'Lus Host', email: 'lus-host@example.test', phone: '0612345622', password: 'geheim12345', geboortedatum: '1990-01-01', tier: 'rtg', pasApp: 'rtg' })).token;
+  maakBetaaldRtgTestaccount(dataDir, 'lus-host@example.test');
+  const { huis } = await post('/api/thuis/huis', { huis: { titel: 'Tuinhuis', plaats: 'Haarlem', type: 'appartement', prijs: 90, maxGasten: 2, instant: true } }, host);
+  const b = (await post('/api/thuis/boek', { id: huis.id, van: over(30), tot: over(32), gasten: 1 }, lid)).boeking;
+  const h = await open('rtg_member_token', host, '/apps/thuis.html', 390, 'De ketel is stuk');
+  await h.page.locator('#tabHost').click();
+  await h.page.locator('[data-hostweg="' + b.ref + '"]').click(); await h.page.locator('[data-hostweg="' + b.ref + '"]').waitFor({ state: 'detached' });
+  await h.klaar();
+  const g = await open('rtg_member_token', lid, '/apps/thuis.html');
+  await g.page.locator('#tabReizen').click(); await g.page.getByText('De ketel is stuk').waitFor();
+  await g.klaar();
+});

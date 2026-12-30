@@ -308,12 +308,12 @@ async function openHuis(id){
           '<div class="r"><span class="k">Servicekosten</span><span class="s-12itpbj">'+euro(0)+'</span></div>'+
           (p.zakelijk && p.btw ? '<div class="r"><span class="k">Logies-btw ('+p.btwPct+'%)</span><span>'+euro(p.btw)+'</span></div>' : '')+
           '<div class="r s-8jjrhu"><span><b>Totaal</b></span><b class="s-12itpbj">'+euro(p.totaal)+'</b></div>'+
-          (p.borg ? '<div class="r"><span class="k">Borg (apart, terug na verblijf)</span><span>'+euro(p.borg)+'</span></div>' : '')+
+          (p.borg ? '<div class="r"><span class="k">Borg (spreek je af met de host)</span><span>'+euro(p.borg)+'</span></div>' : '')+
           '<div class="s-pa7a64">'+esc(p.serviceTekst)+
             (p.langverblijf ? ' ' + esc(p.langverblijf.tekst) : '')+
-            (p.zakelijk ? ' ' + esc(p.btwTekst || '') + (p.opFactuur ? ' Deze zaak kan op factuur werken; geef bij het boeken een kostenplaats mee.' : '') : '')+'</div>'
+            (p.zakelijk ? ' ' + esc(p.btwTekst || '') + (p.opFactuur ? ' Een factuur vraag je aan de zaak zelf; RTG maakt die niet.' : '') : '')+'</div>'
         : '<div class="leeg">Kies eerst datums in de zoekbalk voor de volledige prijsopbouw.</div>')+
-        '<div class="s-10sogmv">'+esc(HUIDIG.annuleringTekst||'')+'</div></div>'+
+        '<div class="s-10sogmv">'+esc(HUIDIG.annuleringTekst||'')+' RTG int en betaalt niets; de betaling spreek je af met de host.</div></div>'+
       (w ? '<div class="kaart"><h3 class="s-gidsbo">Alle regels van '+esc(w.naam)+'</h3>'+
         '<div class="r"><span class="k">Visum</span><span>'+esc(w.visum.tekst)+'</span></div>'+
         '<div class="r"><span class="k">Verkeer</span><span>'+esc(w.rijden)+' rijden · alarm '+esc(w.alarm)+'</span></div>'+
@@ -324,7 +324,7 @@ async function openHuis(id){
       (HUIDIG.huisregels ? '<div class="kaart"><h3 class="s-gidsbo">Huisregels</h3><p class="s-1pq1x4a">'+esc(HUIDIG.huisregels)+'</p></div>' : '')+
       ((HUIDIG.prijsopbouw && HUIDIG.prijsopbouw.opFactuur) ?
         '<div class="kaart"><h3 class="s-gidsbo">Zakelijk boeken</h3>'+
-        '<p class="s-l7mhk8">Deze zaak verhuurt beroepsmatig en kan op factuur werken. Geef een kostenplaats mee, dan staat die op de boeking en op de factuur.</p>'+
+        '<p class="s-l7mhk8">Deze zaak verhuurt beroepsmatig. Geef een kostenplaats mee, dan ziet de zaak die bij je boeking. De factuur vraag je aan de zaak zelf.</p>'+
         '<input class="veld s-186m9vs" id="bKost" placeholder="Kostenplaats of projectcode (optioneel)" maxlength="40"></div>' : '')+
       '<button class="knop s-gwsvc9" id="bBoek">'+(HUIDIG.instant?'Boek direct':'Vraag aan bij de host')+'</button>';
     $('#blad').classList.add('open');
@@ -354,7 +354,7 @@ async function boek(){
     $('#blad').classList.remove('open');
     if (d.herhaald) { meld('Je aanvraag stond er al; er is niets dubbel geboekt.'); return; }
     meld((d.boeking.status === 'bevestigd' ? 'Geboekt! ' : 'Aangevraagd -- de host beslist. ') +
-      (d.boeking.opFactuur ? 'De factuur volgt van de zaak; er is nog niets afgeschreven. ' : '') +
+      (d.boeking.opFactuur ? 'Er is niets afgeschreven. Vraag de factuur aan de zaak. ' : '') +
       (d.reiswijzer ? 'Je hebt alle regels van ' + d.reiswijzer.naam + ' meegekregen.' : ''));
   } catch(e){ meld(e.message); }
 }
@@ -370,6 +370,7 @@ async function laadReizen(){
       '<div class="boeking"><div class="st">'+esc(b.status)+'</div><b>'+esc(b.titel)+'</b> · '+esc(b.plaats)+'<br>'+
       '<span class="s-1pv2lmv">'+esc(b.van)+' tot '+esc(b.tot)+' · '+b.gasten+' gasten · '+euro(b.prijsopbouw.totaal)+' · host '+esc(b.host)+'</span>'+
       (b.deurcode ? '<div class="s-9vyt3z">Deurcode: <span class="deur">'+esc(b.deurcode)+'</span></div>' : '')+
+      (b.reden ? '<div class="s-1pv2lmv">'+(b.doorHost?'De verhuurder annuleerde: ':'')+esc(b.reden)+'</div>' : '')+
       '<div class="rij h-mt40">'+
         (b.status==='bevestigd' ? '<button class="knop stil" data-doe="checkin" data-ref="'+esc(b.ref)+'">Check-in</button>' : '')+
         (b.status==='ingecheckt' ? '<button class="knop stil" data-doe="checkuit" data-ref="'+esc(b.ref)+'">Check-uit</button>' : '')+
@@ -407,6 +408,7 @@ async function laadWens(){
 }
 
 /* ---------- host ---------- */
+const VANDAAG = () => new Date().toISOString().slice(0, 10);
 async function laadBord(){
   try {
     const d = await api('/api/thuis/bord');
@@ -421,7 +423,13 @@ async function laadBord(){
         '<div class="rij h-mt40"><button class="knop" data-ok="'+esc(a.ref)+'">Accepteer</button><button class="knop stil" data-nee="'+esc(a.ref)+'">Wijs af</button></div></div>').join('') : '')+
       (d.komend.length ? '<div class="sec">Komende en lopende verblijven</div>'+d.komend.map(k =>
         '<div class="boeking"><div class="st">'+esc(k.status)+'</div><b>'+esc(k.titel)+'</b> · '+esc(k.van)+' tot '+esc(k.tot)+' · gast '+esc(k.gast)+
-        (k.status==='ingecheckt' ? '<div class="rij h-mt40"><button class="knop stil" data-gastuit="'+esc(k.ref)+'">Check-uit</button></div>' : '')+'</div>').join('') : '');
+        (k.status==='ingecheckt' ? '<div class="rij h-mt40"><button class="knop stil" data-gastuit="'+esc(k.ref)+'">Check-uit</button></div>' : '')+
+        (k.status==='bevestigd' ? '<div class="rij h-mt40">'+(k.tot<=VANDAAG() ? '<button class="knop stil" data-rondaf="'+esc(k.ref)+'">Afronden</button>' : '')+
+          '<button class="knop stil" data-hostweg="'+esc(k.ref)+'">Annuleer</button></div>' : '')+'</div>').join('') : '');
+    $('#hBord').querySelectorAll('[data-hostweg]').forEach(b => b.addEventListener('click', async () => {
+      const reden = (prompt('Waarom gaat dit verblijf niet door? Je gast leest dit.') || '').trim(); if (!reden) return;
+      try { await api('/api/thuis/host/annuleer', { ref: b.dataset.hostweg, reden }); meld('Geannuleerd. Je gast heeft bericht.'); laadBord(); } catch(e){ meld(e.message); } }));
+    $('#hBord').querySelectorAll('[data-rondaf]').forEach(b => b.addEventListener('click', async () => { try { await api('/api/thuis/host/rondaf', { ref: b.dataset.rondaf }); meld('Afgerond.'); laadBord(); } catch(e){ meld(e.message); } }));
     $('#hBord').querySelectorAll('[data-ok]').forEach(b => b.addEventListener('click', async () => { try { await api('/api/thuis/beslis', { ref: b.dataset.ok, akkoord: true }); meld('Geaccepteerd.'); laadBord(); } catch(e){ meld(e.message); } }));
     $('#hBord').querySelectorAll('[data-nee]').forEach(b => b.addEventListener('click', async () => { try { await api('/api/thuis/beslis', { ref: b.dataset.nee, akkoord: false }); meld('Afgewezen.'); laadBord(); } catch(e){ meld(e.message); } }));
     $('#hBord').querySelectorAll('[data-gastuit]').forEach(b => b.addEventListener('click', async () => { try { await api('/api/thuis/checkuit', { ref: b.dataset.gastuit }); meld('Uitgecheckt.'); laadBord(); } catch(e){ meld(e.message); } }));

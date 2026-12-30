@@ -138,7 +138,7 @@ module.exports = ({ opdrachtMaak, opdrachtMet, opdrachtNaar, ritAnnuleren, keten
      geen opdracht is (zie punt 1) en waar de stand niet vertaalbaar is. */
   function standDoor(ride, nieuweStand) {
     if (!ride || !ride.opdrachtRef) return { ok: false, reden: 'deze rit heeft geen opdracht' };
-    const doel = String(nieuweStand) === 'geweigerd' ? 'geannuleerd' : STAND_NAAR_OPDRACHT[String(nieuweStand || '')];
+    const doel = { geweigerd: 'geannuleerd', 'niet-gekomen': 'no-show' }[String(nieuweStand)] || STAND_NAAR_OPDRACHT[String(nieuweStand || '')];
     if (!doel) return { ok: false, reden: 'stand "' + nieuweStand + '" heeft geen tegenhanger in de opdrachtketen' };
     const o = opdrachtMet ? opdrachtMet(ride.opdrachtRef) : null;
     if (!o) return { ok: false, reden: 'de opdracht bestaat niet meer' };

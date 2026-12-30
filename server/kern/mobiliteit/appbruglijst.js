@@ -25,8 +25,7 @@ const STAND_NAAR_OPDRACHT = {
      komt. In `rides` is `rijdt` juist een oude naam vóór aan-boord
      (RIT_LEGACY), dus dit woord betekent in de twee werelden iets anders. */
   'aan-boord': 'ingestapt',
-  afgerond: 'voltooid',
-  'niet-gekomen': 'no-show'
+  afgerond: 'voltooid'
 };
 
 /* Wat er van een rit niet naar een opdracht kan. Staat hier zodat wie de brug

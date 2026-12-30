@@ -13,7 +13,7 @@
   "measured": {
     "capabilities": 229,
     "routes": 5855,
-    "mutationContracts": 5679,
+    "mutationContracts": 5726,
     "screens": 331
   },
   "classifications": [
@@ -11238,8 +11238,8 @@
       ],
       "behaviourEvidence": {
         "routeCount": 272,
-        "mutationRoutes": 269,
-        "declaredMutationSemantics": 115,
+        "mutationRoutes": 271,
+        "declaredMutationSemantics": 117,
         "sourceFileCount": 26,
         "kernelDependencyCount": 124,
         "screenCount": 29,
@@ -17522,8 +17522,8 @@
       ],
       "behaviourEvidence": {
         "routeCount": 1089,
-        "mutationRoutes": 1084,
-        "declaredMutationSemantics": 397,
+        "mutationRoutes": 1088,
+        "declaredMutationSemantics": 401,
         "sourceFileCount": 212,
         "kernelDependencyCount": 280,
         "screenCount": 41,
@@ -18836,8 +18836,8 @@
       ],
       "behaviourEvidence": {
         "routeCount": 439,
-        "mutationRoutes": 374,
-        "declaredMutationSemantics": 175,
+        "mutationRoutes": 411,
+        "declaredMutationSemantics": 212,
         "sourceFileCount": 109,
         "kernelDependencyCount": 166,
         "screenCount": 26,
@@ -18982,8 +18982,8 @@
       ],
       "behaviourEvidence": {
         "routeCount": 286,
-        "mutationRoutes": 248,
-        "declaredMutationSemantics": 124,
+        "mutationRoutes": 285,
+        "declaredMutationSemantics": 161,
         "sourceFileCount": 82,
         "kernelDependencyCount": 146,
         "screenCount": 0,
@@ -19220,7 +19220,7 @@
       ],
       "behaviourEvidence": {
         "routeCount": 164,
-        "mutationRoutes": 163,
+        "mutationRoutes": 164,
         "declaredMutationSemantics": 96,
         "sourceFileCount": 63,
         "kernelDependencyCount": 195,
@@ -22547,8 +22547,8 @@
       ],
       "behaviourEvidence": {
         "routeCount": 43,
-        "mutationRoutes": 42,
-        "declaredMutationSemantics": 42,
+        "mutationRoutes": 43,
+        "declaredMutationSemantics": 43,
         "sourceFileCount": 1,
         "kernelDependencyCount": 0,
         "screenCount": 1,
@@ -24895,8 +24895,8 @@
       ],
       "behaviourEvidence": {
         "routeCount": 15,
-        "mutationRoutes": 13,
-        "declaredMutationSemantics": 5,
+        "mutationRoutes": 15,
+        "declaredMutationSemantics": 7,
         "sourceFileCount": 2,
         "kernelDependencyCount": 0,
         "screenCount": 2,
@@ -33817,8 +33817,8 @@
       ],
       "behaviourEvidence": {
         "routeCount": 20,
-        "mutationRoutes": 18,
-        "declaredMutationSemantics": 0,
+        "mutationRoutes": 20,
+        "declaredMutationSemantics": 2,
         "sourceFileCount": 1,
         "kernelDependencyCount": 65,
         "screenCount": 3,

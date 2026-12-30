@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "startedAt": "2026-12-29T13:42:04.617Z",
-  "completedAt": "2026-12-29T13:42:39.430Z",
-  "node": "v22.24.0",
+  "startedAt": "2026-12-30T05:53:45.341Z",
+  "completedAt": "2026-12-30T05:54:23.844Z",
+  "node": "v26.15.1",
   "command": "npm run language:proof",
   "testExitCode": 0,
-  "testOutputSha256": "c9ec29cca8c75948455dee4ba00ab6c6287680419ddc52ea324c4c1bc5757872",
+  "testOutputSha256": "2ebec363ebd7de4afeb91a1426a765f09c0aa3e264c8481ca6754da3e12da131",
   "sources": {
     "public/apps/access/meaning.js": "268dc805c892ee0e351c14fd2f8d955aa292b556a20af8109bece178559c8bf4",
     "public/apps/access/portal.css": "179b7fd31a231fea52fd7fc30999b115e93cf13001f2f7621275e0abcb40b181",
@@ -45,7 +45,7 @@
   },
   "productionReady114Languages": false,
   "scope": "RTG member account portal and shared language loader; mobile Chromium, synthetic input.",
-  "browser": "159.0.8154.112",
+  "browser": "158.0.8127.88",
   "viewport": {
     "width": 390,
     "height": 844

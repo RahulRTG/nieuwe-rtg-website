@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-30T14:52:35.450Z",
-    "commit": "08f85c1ab",
+    "op": "2026-12-30T14:53:31.243Z",
+    "commit": "b4debfb4e",
     "boomVuil": false,
-    "boomAnders": 0,
+    "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
     "node": "v26.15.1"
   },
@@ -6557,6 +6557,14 @@
       "gezakt": 2,
       "geprobeerd": 1
     },
+    "ds-edge-context.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/shared/adaptief.js",
+      "operator": "===->!==#0",
+      "gezakt": 3,
+      "geprobeerd": 3
+    },
     "ds-edge-continuiteit.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -6593,6 +6601,14 @@
       "soort": "puur",
       "staat": "al rood",
       "gezakteZonderMutatie": 2
+    },
+    "ds-weergave.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/ds/shell.js",
+      "operator": "browser-export-weg#0",
+      "gezakt": 4,
+      "geprobeerd": 1
     },
     "dubbeleklasse-takken.test.js": {
       "soort": "puur",
@@ -19668,6 +19684,14 @@
       "gezakt": 6,
       "scherp": "gezakt"
     },
+    "publieke-ds-ingang.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/site/dom-targets.js",
+      "operator": "browser-export-weg#0",
+      "gezakt": 1,
+      "geprobeerd": 15
+    },
     "publieke-rand.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -20293,6 +20317,14 @@
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 2,
       "geprobeerd": 1
+    },
+    "reisboek-herstel.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/apps/reisboek-herstel.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 4,
+      "geprobeerd": 2
     },
     "reisboek-voorzijde.test.js": {
       "soort": "puur",
@@ -30031,6 +30063,140 @@
       "module": "scripts/lib/wetboek.js",
       "operator": "===->!==#0",
       "gezakt": 1,
+      "geprobeerd": 1
+    },
+    "widget-aandacht-werkstuk.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/apps/attenties-werkstuk.js",
+      "operator": "browser-export-weg#0",
+      "gezakt": 9,
+      "geprobeerd": 1
+    },
+    "widget-afbouw.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "scripts/widget-afbouw.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 6,
+      "geprobeerd": 1
+    },
+    "widget-agenda-bronsignaal.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/shared/rtg-operation.js",
+      "operator": "===->!==#0",
+      "gezakt": 4,
+      "geprobeerd": 4
+    },
+    "widget-agenda-context.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "widget-agenda-revisie.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "widget-bestand-bronsignaal.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/shared/rtg-operation.js",
+      "operator": "===->!==#0",
+      "gezakt": 4,
+      "geprobeerd": 4
+    },
+    "widget-comm-bronsignaal.test.js": {
+      "soort": "puur",
+      "staat": "geen module gevonden"
+    },
+    "widget-coordination-sources.test.js": {
+      "soort": "puur",
+      "staat": "geen module gevonden"
+    },
+    "widget-gesprek-context.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/apps/comm-context.js",
+      "operator": "browser-export-weg#0",
+      "gezakt": 2,
+      "geprobeerd": 1
+    },
+    "widget-live-refresh.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/shared/interface/world-widget-live.js",
+      "operator": "browser-export-weg#0",
+      "gezakt": 2,
+      "geprobeerd": 1
+    },
+    "widget-native-instances.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/shared/interface/workspace-assistant-manifest.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
+    "widget-notitie-bronsignaal.test.js": {
+      "soort": "puur",
+      "staat": "geen bruikbare mutatie",
+      "modules": [
+        "public/apps/notities/app/app-01.js"
+      ],
+      "posities": 1
+    },
+    "widget-orchestration.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/shared/interface/workspace-orchestrator.js",
+      "operator": "browser-export-weg#0",
+      "gezakt": 4,
+      "geprobeerd": 1
+    },
+    "widget-people-actualiseren.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/shared/interface/world-desktop-people.js",
+      "operator": "browser-export-weg#0",
+      "gezakt": 4,
+      "geprobeerd": 1
+    },
+    "widget-reisaanvraag.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/reisbureau-aanvraag.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 2,
+      "geprobeerd": 1
+    },
+    "widget-reisconcept.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/rechterhand/reisconcept.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 4,
+      "geprobeerd": 1
+    },
+    "widget-table-werkstuk.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/apps/table-werkstuk.js",
+      "operator": "browser-export-weg#0",
+      "gezakt": 8,
+      "geprobeerd": 1
+    },
+    "widget-training-werkstuk.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/apps/training-werkstuk.js",
+      "operator": "browser-export-weg#0",
+      "gezakt": 8,
       "geprobeerd": 1
     },
     "winkel-scherm.e2e.js": {

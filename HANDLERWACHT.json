@@ -1,11 +1,11 @@
 {
  "stempel": {
-  "op": "2026-12-30T07:55:58.108Z",
-  "commit": "ba20433ed",
+  "op": "2026-12-30T16:16:35.396Z",
+  "commit": "22491f518",
   "boomVuil": false,
-  "boomAnders": 0,
+  "boomAnders": 1,
   "instrument": "scripts/handlerwacht.js",
-  "node": "v22.24.0"
+  "node": "v26.15.1"
  },
  "uitleg": "Per schrijfroute ZONDER bewakerslaag: roept de handler een bekende gezagsfunctie aan, en gebeurt dat voor het eerste antwoord? Dit is geen oordeel over de controle zelf -- alleen of er een staat. Zie de kop van scripts/handlerwacht.js voor de drie uitkomsten en waarom nietGelezen apart telt.",
  "gemeten": {
@@ -4744,7 +4744,7 @@
   },
   {
    "sleutel": "POST /api/vracht/volg",
-   "bestand": "server/routes/vracht.js:49",
+   "bestand": "server/routes/vracht.js:48",
    "staat": "openbaar",
    "reden": "volgen op een meegestuurde vrachtcode, zoals elke track-and-trace"
   },

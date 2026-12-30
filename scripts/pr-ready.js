@@ -11,6 +11,7 @@
    bewijsautoriteit te verheffen. */
 const { execFileSync } = require('child_process');
 const path = require('path');
+const { performance } = require('node:perf_hooks');
 const planner = require('./plan');
 const slots = require('./lib/voorbereidingsslot');
 const voorbereiding = require('./lib/pr-voorbereiding');
@@ -45,9 +46,46 @@ async function draai(naam, script, args, bron) {
   voorbereiding.zelfde(WORTEL, bron);
 }
 
+// De CLI begrenst de hele voorbereidingsaanroep, inclusief bewijshergebruik.
+// De bestaande uitvoerder blijft eigenaar van controles, procesgroepen en logs.
+function controleerTotaalBudget(ms) {
+  if (!Number.isSafeInteger(ms) || ms < 0 || ms > 2147483647)
+    throw new Error('Ongeldig totaalbudget; gebruik gehele milliseconden van 0 tot 2147483647.');
+  return ms;
+}
+function leesTotaalBudget(args) {
+  const waarden = args.filter(a => a.startsWith('--budget-ms'));
+  if (!waarden.length) return undefined;
+  const m = waarden[0].match(/^--budget-ms=([0-9]+)$/);
+  if (waarden.length !== 1 || !m || !args.includes('--voorbereiding') || args.includes('--dry-run'))
+    throw new Error('Ongeldig totaalbudget; gebruik eenmaal --budget-ms=N met --voorbereiding.');
+  return controleerTotaalBudget(Number(m[1]));
+}
+async function voorbereiden(root, opties = {}) {
+  if (opties.totaalMs === undefined) return voorbereiding.uitvoeren(root, opties);
+  const totaalMs = controleerTotaalBudget(opties.totaalMs), start = performance.now();
+  const controller = new AbortController();
+  const signaal = opties.signaal ? AbortSignal.any([opties.signaal, controller.signal]) : controller.signal;
+  const timer = setTimeout(() => controller.abort(), totaalMs);
+  let uit, fout;
+  try {
+    if (totaalMs === 0) throw new Error('Totaalbudget uitgeput; geen voorbereiding gestart.');
+    uit = await voorbereiding.uitvoeren(root, { ...opties, signaal });
+  } catch (e) { fout = e; }
+  finally { clearTimeout(timer); }
+  const verbruiktMs = performance.now() - start;
+  const budget = { formaat: 'rtg-voorbereiding-tijdbudget-v1', totaalMs, verbruiktMs,
+    uitgeput: verbruiktMs >= totaalMs, rapportHash: uit?.rapportHash || null,
+    rapportStand: uit?.stand || null, hergebruikt: uit?.hergebruikt ?? null };
+  if (opties.meldBudget) opties.meldBudget(budget);
+  if (fout) throw fout;
+  return { ...uit, budget, stand: budget.uitgeput && uit.stand !== 'ONGELDIG' ? 'BUDGET_UITGEPUT' : uit.stand };
+}
+
 async function main(onderSlot = false) {
   const args = process.argv.slice(2);
   const droog = args.includes('--dry-run');
+  const totaalMs = leesTotaalBudget(args);
   const doelen = args.filter(a => a.startsWith('--doel='));
   const doel = doelen.length ? doelen[0].slice(7) : 'voorbereiding';
   if (doelen.length > 1 || !['voorbereiding', 'prestatiebewijs'].includes(doel) ||
@@ -70,7 +108,8 @@ async function main(onderSlot = false) {
     process.once('SIGTERM', onderbreek);
     let uit;
     try {
-      uit = await voorbereiding.uitvoeren(WORTEL, {
+      uit = await voorbereiden(WORTEL, {
+        totaalMs, meldBudget: r => console.log('[pr:ready] tijdbudget ' + JSON.stringify(r)),
         doel, stappen: doel === 'prestatiebewijs' ? voorbereiding.PRODUCENT_STAPPEN :
           args.includes('--bron') ? voorbereiding.STAPPEN.filter(s => s.fase === 'bron') : voorbereiding.STAPPEN,
         opnieuw: args.includes('--opnieuw'), signaal: controller.signal,
@@ -131,4 +170,4 @@ if (require.main === module) {
   main().catch(e => { console.error('[pr:ready] ' + e.message); process.exitCode = 1; });
 }
 
-module.exports = { geraakteSelectie, trackedWerkboomSchoon, LIMIET };
+module.exports = { geraakteSelectie, trackedWerkboomSchoon, leesTotaalBudget, voorbereiden, LIMIET };

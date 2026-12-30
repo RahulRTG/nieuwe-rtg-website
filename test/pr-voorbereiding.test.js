@@ -399,3 +399,91 @@ test('PR794 producentfixture met afgeloste prestatiegrenzen fabriceert geen norm
   assert.equal(uit.stappen.find(s => s.id === 'normverval').exitcode, 0);
   assert.deepEqual(uit.openAfhankelijkheden, []);
 });
+
+// Het rondebudget gebruikt dezelfde uitvoerder en procesopruiming als de CLI.
+const ingang = require('../scripts/pr-ready');
+test('totaalbudget stopt een volgende hangende controle en ruimt het uitvoeringsslot op', async t => {
+  const f = omgeving(t, { een: 'console.log("klaar");', twee:
+    'require("node:fs").writeFileSync(".release/begonnen", "ja"); setInterval(() => {}, 1000);',
+    drie: 'require("node:fs").writeFileSync(".release/onterecht", "fout");' });
+  let ontvangst;
+  const uit = await ingang.voorbereiden(f.root, { stappen: f.stappen, hostslot: f.hostslot,
+    totaalMs: 4000, timeoutMs: 15000, meldBudget: r => { ontvangst = r; } });
+  assert.equal(uit.stand, 'BUDGET_UITGEPUT', 'Rondebudget moet de volledige voorbereiding stoppen');
+  assert.equal(uit.stappen.length, 2, 'Rondebudget mag geen volgende controle starten');
+  assert.equal(uit.stappen[0].stand, 'GESLAAGD');
+  assert.equal(fs.existsSync(path.join(f.root, '.release/begonnen')), true);
+  assert.equal(fs.existsSync(path.join(f.root, '.release/onterecht')), false);
+  assert.equal(fs.existsSync(f.hostslot), false, 'Procesgroep en slot moeten opgeruimd zijn');
+  assert.equal(ontvangst.uitgeput, true);
+  assert.ok(ontvangst.verbruiktMs >= ontvangst.totaalMs);
+  const opgeslagen = JSON.parse(fs.readFileSync(uit.rapportPad));
+  assert.equal(opgeslagen.stand, 'ONDERBROKEN');
+  assert.equal(ontvangst.rapportHash, opgeslagen.rapportHash);
+  assert.throws(() => motor.controleer(opgeslagen, motor.kandidaat(f.root), f.stappen, f.map), /Geen voltooide/);
+});
+
+test('een ruim rondebudget meet monotone tijd en maakt bewijshergebruik expliciet', async t => {
+  const f = omgeving(t, { een: 'console.log("goed");' });
+  const opties = { stappen: f.stappen, hostslot: f.hostslot, totaalMs: 60000 };
+  const a = await ingang.voorbereiden(f.root, opties);
+  assert.equal(a.stand, 'VOORBEREID');
+  assert.equal(a.budget.uitgeput, false);
+  assert.equal(a.budget.hergebruikt, false);
+  assert.ok(a.budget.verbruiktMs > 0 && a.budget.verbruiktMs < a.budget.totaalMs);
+  const b = await ingang.voorbereiden(f.root, { ...opties, totaalMs: 50000 });
+  assert.equal(b.budget.hergebruikt, true);
+  assert.equal(b.ronde, a.ronde);
+  assert.equal(b.budget.totaalMs, 50000);
+  assert.equal(b.budget.rapportHash, a.rapportHash);
+});
+
+test('nulbudget begint geen voorbereiding en ongeldige API-budgetten worden geweigerd', async () => {
+  let ontvangst;
+  await assert.rejects(ingang.voorbereiden('/geen-bestaande-repo', { totaalMs: 0,
+    meldBudget: r => { ontvangst = r; } }), /Totaalbudget uitgeput/);
+  assert.equal(ontvangst.uitgeput, true);
+  assert.equal(ontvangst.rapportHash, null);
+  for (const totaalMs of [-1, 0.1, '100', null, NaN, Infinity, 2147483648])
+    await assert.rejects(ingang.voorbereiden('/geen-bestaande-repo', { totaalMs }), /Ongeldig totaalbudget/);
+});
+
+test('CLI-budget is expliciet, uniek en alleen voor een echte voorbereiding', () => {
+  assert.equal(ingang.leesTotaalBudget([]), undefined);
+  assert.equal(ingang.leesTotaalBudget(['--voorbereiding', '--budget-ms=0']), 0);
+  assert.equal(ingang.leesTotaalBudget(['--voorbereiding', '--budget-ms=2147483647']), 2147483647);
+  for (const arg of ['--budget-ms', '--budget-ms=', '--budget-ms=-1', '--budget-ms=1.5',
+    '--budget-ms=1e3', '--budget-ms=NaN', '--budget-ms= 5', '--budget-ms=2147483648'])
+    assert.throws(() => ingang.leesTotaalBudget(['--voorbereiding', arg]), /Ongeldig totaalbudget/);
+  for (const args of [['--budget-ms=1'], ['--voorbereiding', '--dry-run', '--budget-ms=1'],
+    ['--voorbereiding', '--budget-ms=1', '--budget-ms=2']])
+    assert.throws(() => ingang.leesTotaalBudget(args), /Ongeldig totaalbudget/);
+  assert.throws(() => execFileSync(process.execPath, [path.join(__dirname, '../scripts/pr-ready.js'),
+    '--voorbereiding', '--dirty-ok', '--budget-ms=ongeldig'], { stdio: 'pipe' }),
+  e => /Ongeldig totaalbudget/.test(String(e.stderr)));
+});
+
+test('rondebudget bewaart externe annulering en maakt onbegrensde uitvoering niet gemeten', async t => {
+  const f = omgeving(t, { een: 'throw new Error("niet starten");' }), controller = new AbortController();
+  controller.abort();
+  const uit = await ingang.voorbereiden(f.root, { stappen: f.stappen, hostslot: f.hostslot,
+    totaalMs: 60000, signaal: controller.signal });
+  assert.equal(uit.stand, 'ONDERBROKEN');
+  assert.equal(uit.stappen.length, 0);
+  assert.equal(uit.budget.uitgeput, false);
+  assert.equal(fs.existsSync(f.hostslot), false);
+  const g = omgeving(t, { een: '' });
+  const zonder = await ingang.voorbereiden(g.root, { stappen: g.stappen, hostslot: g.hostslot });
+  assert.equal(zonder.stand, 'VOORBEREID');
+  assert.equal(Object.hasOwn(zonder, 'budget'), false);
+});
+
+test('rondebudget verbergt geen uitvoerfout en stopt ook dan de timer', async () => {
+  let ontvangst;
+  await assert.rejects(ingang.voorbereiden('/geen-bestaande-repo', { totaalMs: 60000,
+    meldBudget: r => { ontvangst = r; } }));
+  assert.equal(ontvangst.uitgeput, false);
+  assert.equal(ontvangst.rapportHash, null);
+  assert.equal(ontvangst.rapportStand, null);
+  assert.equal(ontvangst.hergebruikt, null);
+});

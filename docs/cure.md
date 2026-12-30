@@ -1766,3 +1766,36 @@ nieuwe workflowtest; die proef is gecorrigeerd en de mislukte uitvoer bewaard.
 Bewijs: `.release/cure/preparation-path-*` en
 `../cure-preparation-path-proof/`. Deze lokale proeven zijn geen volledige
 CURE-kwalificatie of productiegoedkeuring.
+
+## Gemeten totaalbudget voor de voorbereiding — 30 december 2026
+
+`node scripts/pr-ready.js --voorbereiding --budget-ms=1200000` begrenst nu
+expliciet de hele voorbereidingsaanroep via de bestaande annuleringssignalen
+en procesgroepen. Dit voorbeeld is geen nieuwe huisbrede norm. De bestaande
+limieten per controle blijven gelden; nul start geen voorbereiding. Ongeldige,
+dubbele of buiten deze uitvoermodus geplaatste budgetopties worden geweigerd.
+Zonder de optie wordt geen totaalbudget of gemeten nulverbruik geclaimd.
+
+De CLI meldt een `rtg-voorbereiding-tijdbudget-v1`-ontvangst met monotone
+verbruikte doorlooptijd, de grens, uitputting, rapporthash, oorspronkelijke
+rapportstand en expliciet bewijshergebruik. Die ontvangst staat in het gewone
+uitvoerlog; er is geen nieuwe schuld- of verbruiksdatabase. Bij hergebruik meet
+ze de huidige bewijslezing, niet de historische kosten van de oude ronde.
+Een onderbroken ronde is geen geslaagde voorbereiding. Ook als synchrone
+arbeid het timersignaal vertraagt, kan een overschreden eindmeting niet groen
+worden aangeboden. Een eerder geldig rapport wordt daardoor niet herschreven.
+
+De grens stopt lopende procesgroepen en voorkomt volgende controles via de
+bestaande uitvoerder. Opruimen blijft verplicht en kan na de tijdsgrens eindigen;
+dit is geen harde realtime- of CPU-grens. De gemeten tijd omvat de aanroep tot
+na terugkeer van de uitvoerder, inclusief diens opruiming, niet de volledige
+CLI-start of wachttijd in een externe planner. Externe annulering en fouten
+blijven zichtbaar. Tokenverbruik, menselijke reviewtijd, gedeeld verbruik over
+meerdere processen en automatische koppeling met alle taak-Envelopes blijven
+open. Deze optionele CLI-grens kwalificeert die bredere vermogens niet.
+
+De gerichte proef gebruikt achtereenvolgens een geslaagde controle, een
+hangende controle en een verboden volgende controle. Bij vier seconden
+totaalbudget wordt de tweede afgebroken, de derde niet gestart en het slot
+opgeruimd. Ruim budget, bewijshergebruik, nul, ongeldige invoer, externe
+annulering en uitvoerfouten zijn afzonderlijk beproefd.

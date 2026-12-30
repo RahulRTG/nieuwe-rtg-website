@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T23:41:58.704Z",
-    "commit": "46ec10ec3",
+    "op": "2026-12-30T02:04:15.833Z",
+    "commit": "74d623ddf",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -2170,19 +2170,11 @@
       "geprobeerd": 4
     },
     "bank.test.js": {
-      "soort": "gericht",
+      "soort": "server",
       "staat": "gezakt",
-      "module": "server/kern/bank/rondes.js",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/private/tmp/rtg-round-order-final-proof/bank.test.js.evidence.json",
-        "sha256": "b46a44392c831b9e293f4011d6d568afde4d4b2b19cffcec39a391498985daa3",
-        "commit": "638e5a995db3335b938585e227961795ebb1e273",
-        "sourceSha256": "e49a83f2d5115aed069f4a6aa42f83a74069084bc60c0ef4071ebaeb7c5ea74e",
-        "testSha256": "2571ee0dae424bb91b659486d9752ce67daeb1c1f933d625e52e90abd8bb86f7"
-      }
+      "operator": "liegpoort /api/",
+      "gezakt": 26,
+      "scherp": "gezakt"
     },
     "bankbeveiliging.test.js": {
       "soort": "server",
@@ -18055,8 +18047,8 @@
       "soort": "puur",
       "staat": "gezakt",
       "module": "server/kern/payroll/regelpakket.js",
-      "operator": "===->!==#0",
-      "gezakt": 1,
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 10,
       "geprobeerd": 1
     },
     "payroll-dossier.test.js": {
@@ -18094,8 +18086,8 @@
       "soort": "puur",
       "staat": "gezakt",
       "module": "server/kern/payroll/regelpakket.js",
-      "operator": "===->!==#0",
-      "gezakt": 2,
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 8,
       "geprobeerd": 1
     },
     "payroll-register-verzuim.test.js": {

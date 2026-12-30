@@ -228,7 +228,9 @@ test('6. de vakzaak: haar offertes zonder naam en woorden, geen notitie en geen 
 });
 
 test('7. de bel: elke melding over haar is een neutrale regel, zonder haar woorden en zonder dag en tijd', async () => {
-  for (const [bel, aantal] of [['bel', 4], ['vakbel', 4]]) {
+  /* Meer dan vier: sinds 30 december 2026 hoort de zaak ook elke stap van een
+     Mall-aanvraag (kern/mall/aanvraagseinen.js), op codenaam en zonder haar woorden. */
+  for (const [bel, aantal] of [['bel', 10], ['vakbel', 4]]) {
     const vanHaar = voor[bel].filter((n) => JSON.stringify(n).includes(wilma.codenaam));
     assert.equal(vanHaar.length, aantal, bel + ': zoveel meldingen gingen over haar');
     for (const was of vanHaar) {

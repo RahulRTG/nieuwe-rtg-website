@@ -33,6 +33,8 @@ if (gekozenDomeinen.includes('office')) {
   try { archief.archiveerNu(); } catch (e) { console.warn('[archief] ronde mislukt:', e.message); }
   /* Hetzelfde uur sluit wat bleef liggen omdat niemand reageerde (./verloopronde.js). */
   const verloop = require('./verloopronde')(kern);
+  // de inkoopgrens van een zaak staat in haar bestaande beleid; de groothandel leest er alleen het bedrag
+  kern.groothandel.ghLeverlus.koppelBeleid(code => { const b = kern.mobiliteitLid.beleidLees(code).beleid; return b && b.inkoopVanaf; });
   verloop();
   const archiefTimer = setInterval(() => { require('../lib/klokbeurt').klokbeurt('archief', archief.archiveerNu); verloop(); }, 3600000);
   if (archiefTimer.unref) archiefTimer.unref();

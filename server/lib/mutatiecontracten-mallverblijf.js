@@ -14,6 +14,7 @@ const lees = (id, deur, wat, gemeten) => ({
 const WINKEL = 'test/mall-winkelorders.test.js: de lus via de echte routes, elke stap twee keer, voorraad precies een keer terug';
 const RETOUR = 'test/mall-retourlus.test.js: de retour via de echte routes, dubbele aanvraag en dubbel uitbetalen, voorraad en creditnota precies een keer';
 const SLAAP = 'test/mall-verblijflussen.test.js: hotel en Thuis via de echte routes, annuleren twee keer, meldingen precies een keer, verloop met een latere klok';
+const INKOOP = 'test/mall-inkooplus.test.js: groothandel en handelsketen via de echte routes, elke stap twee keer, voorraad en creditnota precies een keer';
 const CONTRACTEN = {
   'POST /api/mall/bestelling/annuleer': stap('mall.bestelling.annuleren', 'auth', 'id', WINKEL),
   'POST /api/supplier/boerderij/bestellingen': lees('mall.bestellingen.boer', 'supplierAuth', 'winkelorders.voorVerkoper filtert en kopieert; geen save()', WINKEL),
@@ -26,6 +27,12 @@ const CONTRACTEN = {
   'POST /api/thuis/host/annuleer': stap('thuis.host.annuleren', 'auth', 'ref', SLAAP),
   'POST /api/thuis/host/rondaf': stap('thuis.host.afronden', 'auth', 'ref', SLAAP),
   'POST /api/supplier/thuis/annuleer': stap('thuis.zaak.annuleren', 'supplierAuth', 'ref', SLAAP),
-  'POST /api/supplier/thuis/rondaf': stap('thuis.zaak.afronden', 'supplierAuth', 'ref', SLAAP)
+  'POST /api/supplier/thuis/rondaf': stap('thuis.zaak.afronden', 'supplierAuth', 'ref', SLAAP),
+  'POST /api/supplier/inkoop/keur': stap('inkoop.levering.keuren', 'supplierAuth', 'ref', INKOOP),
+  'POST /api/supplier/inkoop/akkoord': stap('inkoop.bestelling.akkoord', 'supplierAuth', 'ref', INKOOP),
+  'POST /api/supplier/groothandel/keuring': stap('groothandel.keuring.antwoord', 'supplierAuth', 'ref', INKOOP),
+  'POST /api/supplier/handel/afkeuren': stap('handel.levering.keuren', 'supplierAuth', 'id', INKOOP),
+  'POST /api/supplier/handel/erkennen': stap('handel.keuring.erkennen', 'supplierAuth', 'id', INKOOP),
+  'POST /api/supplier/handel/betwisten': stap('handel.keuring.betwisten', 'supplierAuth', 'id', INKOOP)
 };
 module.exports = { CONTRACTEN };

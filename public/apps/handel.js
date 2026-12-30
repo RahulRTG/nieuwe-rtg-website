@@ -52,7 +52,8 @@
 
   var STAND = {
     aanvraag: 'staat open', gegund: 'gegund', gepland: 'ingepland', geleverd: 'geleverd',
-    gefactureerd: 'gefactureerd', betaald: 'voldaan', ingetrokken: 'ingetrokken'
+    gefactureerd: 'gefactureerd', betaald: 'voldaan', ingetrokken: 'ingetrokken',
+    afgekeurd: 'afgekeurd, wacht op de leverancier', vervallen: 'afgekeurd en vervallen'
   };
   /* De knoppen per stap. De server zegt WELKE stappen mogen; hier staat alleen
      hoe ze heten en wat ze vragen. */
@@ -63,11 +64,15 @@
     plannen:    { tekst: 'Inplannen', vraagt: ['ophaalMoment', 'retourMoment'] },
     leveren:    { tekst: 'Geleverd melden', vraagt: ['bewijs'] },
     factureren: { tekst: 'Factureren', vraagt: ['bedrag'] },
-    betalen:    { tekst: 'Voldaan melden', vraagt: [] }
+    betalen:    { tekst: 'Voldaan melden', vraagt: [] },
+    afkeuren:   { tekst: 'Levering afkeuren', vraagt: ['watMis', 'afkeurBedrag'] },
+    erkennen:   { tekst: 'Afkeuring erkennen', vraagt: [] },
+    betwisten:  { tekst: 'Niet erkennen', vraagt: ['antwoord'] }
   };
   var LABEL = {
     prijs: 'Prijs in euro', opmerking: 'Opmerking (mag leeg)', ophaalMoment: 'Ophalen wanneer',
-    retourMoment: 'Retour wanneer', bewijs: 'Wie nam het aan', bedrag: 'Bedrag in euro'
+    retourMoment: 'Retour wanneer', bewijs: 'Wie nam het aan', bedrag: 'Bedrag in euro',
+    watMis: 'Wat is er mis', afkeurBedrag: 'Welk bedrag (leeg = alles)', antwoord: 'Waarom niet'
   };
 
   function regelTekst(r) { return esc(r.aantal + ' ' + r.eenheid + ' ' + r.wat); }
@@ -91,6 +96,11 @@
       uit += '<div class="stil">factuur ' + esc(h.factuur.nummer) + ': ' + euro(h.factuur.bedrag) +
         (h.betaaldAt ? ' -- voldaan' : '') + '</div>';
 
+    if (h.keuring)
+      uit += '<div class="stil">' + ({ gemeld: 'afgekeurd', erkend: 'afkeuring erkend', betwist: 'afkeuring niet erkend' })[h.keuring.status] + ': ' +
+        euro(h.keuring.bedrag) + ' -- ' + esc(h.keuring.reden) + (h.keuring.antwoord ? ' · antwoord: ' + esc(h.keuring.antwoord) : '') +
+        (h.keuring.creditnota && h.keuring.creditnota.nummer ? ' · creditnota ' + esc(h.keuring.creditnota.nummer) : '') + '</div>';
+
     // de offertes: de koper ziet ze allemaal, een leverancier alleen zijn eigen
     if (h.offertes && h.offertes.length) {
       uit += '<div class="h-mt40">';
@@ -112,7 +122,7 @@
       stappen.forEach(function (m) {
         KNOP[m].vraagt.forEach(function (v) {
           uit += '<input class="veld" data-in="' + esc(h.id + ':' + v) + '" ' +
-            (v === 'prijs' || v === 'bedrag' ? 'type="number" step="0.01" min="0" ' : 'maxlength="120" ') +
+            (v === 'prijs' || v === 'bedrag' || v === 'afkeurBedrag' ? 'type="number" step="0.01" min="0" ' : 'maxlength="120" ') +
             'placeholder="' + esc(LABEL[v]) + '" aria-label="' + esc(LABEL[v]) + '" style="flex:0 1 11rem;">';
         });
         uit += '<button class="knop p" type="button" data-stap="' + esc(m) + '" data-id="' + esc(h.id) + '">' +
@@ -174,9 +184,10 @@
           var inp = document.querySelector('[data-in="' + id + ':' + v + '"]');
           if (inp) body[v] = inp.value;
         });
+        b.disabled = true;
         api('/' + stap, body)
           .then(function () { meld(KNOP[stap].tekst + ': gelukt.'); laden(); })
-          .catch(function (err) { meld(err.message); });
+          .catch(function (err) { b.disabled = false; meld(err.message); });
       });
     });
   }

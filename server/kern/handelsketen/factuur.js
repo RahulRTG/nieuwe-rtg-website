@@ -20,8 +20,10 @@ module.exports = ({ facturatie, mag, magStap, meld, save, getal, nu, publiek, no
        geen detail maar een andere afspraak, dus die weigeren we hier -- anders
        is "gegund voor 240" een schatting geworden en niemand die het merkt. */
     const bedrag = getal(body.bedrag, 1000000);
-    if (Math.abs(bedrag - h.gegundAan.prijs) > 0.005)
-      return { status: 409, error: 'Het gegunde bedrag is \u20ac ' + h.gegundAan.prijs.toFixed(2) +
+    // een erkende afkeuring gaat van de afspraak af (./keuring.js)
+    const afspraak = h.gegundAan.prijs - (h.keuring && h.keuring.status === 'erkend' ? h.keuring.bedrag : 0);
+    if (Math.abs(bedrag - afspraak) > 0.005)
+      return { status: 409, error: 'Het afgesproken bedrag is \u20ac ' + afspraak.toFixed(2) +
         '. Wijkt de factuur af, dan hoort daar een nieuwe afspraak bij.' };
 
     const r = motor.boekInBundel({ soort: 'dienst', verkoperCode: s.code, verkoperNaam: s.name,

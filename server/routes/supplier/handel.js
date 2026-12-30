@@ -40,7 +40,16 @@ module.exports = (kern) => {
     uit(res, handelsketen.betalen(req.supplier, req.body.id));
   });
 
+  // een levering geheel of deels afkeuren: het personeel ziet de dozen, dus dat mag het melden
+  app.post('/api/supplier/handel/afkeuren', supplierAuth, (req, res) => {
+    uit(res, handelsketen.afkeuren(req.supplier, req.body.id, req.body || {}));
+  });
+
   /* ---------------- de leverancier ---------------- */
+  for (const stap of ['erkennen', 'betwisten']) app.post('/api/supplier/handel/' + stap, supplierAuth, async (req, res) => {
+    if (!managerOnly(req, res)) return;   // dit gaat over het bedrag
+    uit(res, await handelsketen[stap](req.supplier, req.body.id, req.body || {}));
+  });
   app.post('/api/supplier/handel/offreren', supplierAuth, (req, res) => {
     if (!managerOnly(req, res)) return;   // een prijs afgeven bindt de zaak
     uit(res, handelsketen.offreren(req.supplier, req.body.id, req.body || {}));

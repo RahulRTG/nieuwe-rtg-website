@@ -922,7 +922,7 @@ const {
 const {
   GROOTHANDEL_FUNCTIES, GROOTHANDEL_CATEGORIEEN, ghIsGroothandel, ghKijk, ghFunctieAan,
   ghFunctieLijst, ghZetFunctie, ghZetProduct, ghZetVoorraad, ghMarkt, ghPlaatsBestelling,
-  ghOrderVerder, ghAnnuleer, ghMijnBestellingen, ghInkomend, ghBijbestelVoorstel
+  ghOrderVerder, ghAnnuleer, ghMijnBestellingen, ghInkomend, ghLeverlus, ghBijbestelVoorstel
 } = maakGroothandel({
   db, save, crypto, findSupplier, notify, notifySupplier, sseToSupplier, sseToCustomer, sseToOffice, anthropic,
   // geleverd bij een zaak: het keukenbrein boekt in en zegt wat (kern.keuken
@@ -1524,15 +1524,15 @@ const kern = {
 /* DE GROOTHANDEL ALS EEN NAAM. Vier van deze zestien werden door zowel member
      als supplier aangeraakt (ghMarkt, ghPlaatsBestelling, ghAnnuleer,
      ghMijnBestellingen), en dat delen is ECHT: een lid bestelt en een zaak levert.
-     Precies daarom hoort er een naam te staan waar dat aan te zien is, in plaats
-     van vier losse namen in een zak.
+     Daarom staat er een naam waar dat aan te zien is, geen vier
+     losse namen in een zak.
      De destructurering hierboven blijft: server.js gebruikt sommige van deze
      namen zelf en geeft ghPlaatsBestelling door aan kern/agent.js. Alleen wat de
      DOMEINEN te zien krijgen, gaat onder een naam. */
   groothandel: { GROOTHANDEL_FUNCTIES, GROOTHANDEL_CATEGORIEEN, ghIsGroothandel, ghKijk,
     ghFunctieAan, ghFunctieLijst, ghZetFunctie, ghZetProduct, ghZetVoorraad, ghMarkt,
     ghPlaatsBestelling, ghOrderVerder, ghAnnuleer, ghMijnBestellingen, ghInkomend,
-    ghBijbestelVoorstel },
+    ghLeverlus, ghBijbestelVoorstel },
   agentKoppel, agentPubliek, agentVoorstel, agentBeslis, roosterVoorstel, roosterBeslis,
   // de eigen mini-boardroom per zaak (kern/zaak.js)
   ZAAK_CAPS, zaakFunctieAan, zaakFunctieLijst, zaakZet, zaakHr, zaakMarketing, zaakBoard,

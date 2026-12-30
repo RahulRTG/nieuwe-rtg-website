@@ -13,9 +13,9 @@ async function post(pad, body, auth) {
   const r = await fetch(srv.base + pad, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(auth ? { Authorization: 'Bearer ' + auth } : {}) }, body: JSON.stringify(body || {}) });
   const uit = await r.json(); assert.equal(r.status, 200, pad + ' ' + JSON.stringify(uit).slice(0, 200)); return uit;
 }
-const zaakIn = async code => {
-  const wie = (await post('/api/supplier/roster', { code })).staff.find(s => s.role === 'manager');
-  return (await post('/api/supplier/login', { code, staffId: wie.id, pin: '1234' })).token;
+const zaakIn = async (code, manager = true) => {
+  const wie = (await post('/api/supplier/roster', { code })).staff.find(s => (s.role === 'manager') === manager);
+  return (await post('/api/supplier/login', { code, staffId: wie.id, pin: manager ? '1234' : '5678' })).token;
 };
 test.before(async () => {
   if (skip) return;
@@ -156,4 +156,47 @@ test('RTG Thuis: de verhuurder annuleert vanaf zijn bord, de gast leest de reden
   const g = await open('rtg_member_token', lid, '/apps/thuis.html');
   await g.page.locator('#tabReizen').click(); await g.page.getByText('De ketel is stuk').waitFor();
   await g.klaar();
+});
+
+test('inkoop: grens zetten, medewerker bestelt, manager keurt goed, levering wordt deels afgekeurd en erkend', { skip }, async () => {
+  const gh = await zaakIn('MERCABIZA'), baas = await zaakIn('KIKUNOI'), kok = await zaakIn('KIKUNOI', false);
+  const p = (await post('/api/supplier/groothandel/product', { naam: 'Lustomaat', eenheid: 'kist', inkoopPrijs: 10, voorraad: 50 }, gh)).product;
+  const alle = async () => (await post('/api/supplier/inkoop/mijn', {}, baas)).bestellingen;
+  const b = await zaakscherm(baas, 'inkoop', '#inkGrensZet');
+  await b.page.fill('#inkGrens', '50'); await b.page.click('#inkGrensZet');
+  for (let i = 0; i < 40 && (await post('/api/supplier/inkoop/mijn', {}, baas)).akkoordVanaf !== 5000; i++) await b.page.waitForTimeout(100);
+  const k = await zaakscherm(kok, 'inkoop', '.js-inkq[data-pid="' + p.id + '"]');
+  await k.page.fill('.js-inkq[data-pid="' + p.id + '"]', '6'); await k.page.locator('.js-inkbestel[data-code="MERCABIZA"]').dblclick();
+  await k.page.getByText('wacht op akkoord van een manager').first().waitFor();
+  const [o, ...rest] = await alle(); assert.equal(rest.length, 0, 'een dubbele tik is een bestelling');
+  await b.klaar();
+  const m = await zaakscherm(baas, 'inkoop', '[data-inkorder="' + o.ref + '"] [data-ink="ja"]');
+  await m.page.locator('[data-ink="ja"]').click(); await m.page.locator('[data-ink="weg"]').waitFor();
+  for (const van of ['aangevraagd', 'bevestigd', 'onderweg']) await post('/api/supplier/groothandel/order/status', { ref: o.ref, actie: 'verder', van }, gh);
+  await k.klaar(); await m.klaar();
+  const l = await zaakscherm(kok, 'inkoop', '[data-ink="keur"]');
+  await l.page.locator('[data-ink="keur"]').click(); await l.page.fill('[data-keurregel="0"]', '2'); await l.page.fill('[data-keurreden]', 'Twee kisten rot');
+  const maat = await l.page.locator('[data-keurstuur]').boundingBox(); assert.ok(maat.x >= 0 && maat.x + maat.width <= 390);
+  await l.page.click('[data-keurstuur]'); await l.page.getByText('Twee kisten rot').waitFor();
+  const g = await zaakscherm(gh, 'groothandel', '[data-ghkeur="ja"]');
+  await g.page.locator('[data-ghkeur="ja"]').click(); await g.page.locator('[data-ghkeur="ja"]').waitFor({ state: 'detached' });
+  await g.klaar(); await l.klaar();
+  assert.equal((await alle())[0].keuring.status, 'erkend');
+  // en annuleren kan zolang de groothandel niets deed
+  await post('/api/supplier/inkoop/bestel', { groothandelCode: 'MERCABIZA', regels: [{ productId: p.id, aantal: 1 }], idem: 'e2e-a' }, kok);
+  const a = await zaakscherm(kok, 'inkoop', '[data-ink="weg"]');
+  await a.page.locator('[data-ink="weg"]').click(); await a.page.locator('[data-ink="weg"]').waitFor({ state: 'detached' }); await a.klaar();
+  assert.equal((await alle())[0].status, 'geannuleerd');
+});
+
+test('handel: de koper keurt een levering deels af, de leverancier erkent het op zijn scherm', { skip }, async () => {
+  const club = await zaakIn('VORA'), was = await zaakIn('LAVANDA');
+  const h = (await post('/api/supplier/handel/bestellen', { leverancierCode: 'LAVANDA', titel: 'Linnen', prijs: 100, regels: [{ wat: 'servetten', aantal: 100, eenheid: 'stuk' }] }, club)).handel;
+  await post('/api/supplier/handel/leveren', { id: h.id, bewijs: 'Portier' }, was);
+  const k = await open('rtg_sup_token', club, '/apps/handel.html');
+  await k.page.fill('[data-in="' + h.id + ':watMis"]', 'Vlekken'); await k.page.fill('[data-in="' + h.id + ':afkeurBedrag"]', '30');
+  await k.page.locator('[data-stap="afkeuren"][data-id="' + h.id + '"]').click(); await k.page.getByText('Vlekken').waitFor(); await k.klaar();
+  const l = await open('rtg_sup_token', was, '/apps/handel.html');
+  await l.page.locator('[data-stap="erkennen"][data-id="' + h.id + '"]').click(); await l.page.getByText('afkeuring erkend').waitFor(); await l.klaar();
+  assert.equal((await post('/api/supplier/handel/mijn', {}, was)).alsLeverancier.find(x => x.id === h.id).status, 'geleverd');
 });

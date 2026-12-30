@@ -89,13 +89,13 @@ module.exports = (ctx) => {
     bewaarZaak();
     return { ok: true, artikel: a, verschil: delta };
   }
-  function verspilling(s, artikelId, hoeveelheid, reden, wie) {
+  function verspilling(s, artikelId, hoeveelheid, reden, wie, soort) {
     const a = artikelVan(s, String(artikelId || ''));
     if (!a) return { status: 404, error: 'Voorraaditem niet gevonden.' };
     const h = rond3(hoeveelheid);
     if (!(h > 0) || h > 100000) return { status: 400, error: 'Vul de hoeveelheid in.' };
     a.aantal = rond3(a.aantal - h);
-    schrijfLog(s, { soort: 'verspilling', artikelId: a.id, artikel: a.naam, delta: -h, wie: schoon(wie, 40) || 'team', oms: schoon(reden, 80) || 'Breuk of derving' });
+    schrijfLog(s, { soort: soort || 'verspilling', artikelId: a.id, artikel: a.naam, delta: -h, wie: schoon(wie, 40) || 'team', oms: schoon(reden, 80) || 'Breuk of derving' });
     bewaakMinimum(s, a);
     bewaarZaak();
     return { ok: true, artikel: a };
@@ -137,7 +137,8 @@ module.exports = (ctx) => {
       const a = (r.keukenArtikel && artikelVan(s, String(r.keukenArtikel))) ||
         artikelen(s).find(x => x.naam.toLowerCase() === String(r.naam || '').toLowerCase());
       if (!a) { uit.nietGeboekt.push({ naam: r.naam, reden: 'staat niet op de keukenlijst' }); continue; }
-      const l = r.aantal > 0 ? levering(s, a.id, r.aantal, r.prijs, bron || 'groothandel') : { error: 'geen hoeveelheid' };
+      // een minteken is een afgekeurde regel die weer weggaat (groothandel/leverlus.js)
+      const l = r.aantal < 0 ? verspilling(s, a.id, -r.aantal, 'Afgekeurd bij levering', bron, 'retour') : r.aantal > 0 ? levering(s, a.id, r.aantal, r.prijs, bron || 'groothandel') : { error: 'geen hoeveelheid' };
       if (l.ok) { uit.geboekt++; uit.regels.push({ naam: r.naam, artikel: a.naam, aantal: r.aantal }); }
       else uit.nietGeboekt.push({ naam: r.naam, reden: l.error || 'niet in te boeken' });
     }

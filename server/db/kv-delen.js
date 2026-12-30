@@ -63,20 +63,42 @@ function knip(tekst) {
   return uit;
 }
 
+/* De blokken van `oud` die letterlijk in `json` staan, met hun plek, op volgorde en zonder overlap.
+
+   Eerst wat er vanaf het begin en vanaf het eind gelijk is: bij een regel erbij is dat alles op een blok na. Voor wat
+   overblijft wordt er een blok middenin gezocht, en gaat het aan weerszijden verder. Zoeken naar het blok dat WEL
+   veranderde kostte de hele tekst; nu alleen het stuk waar het nog kan staan. Vergelijken gaat met ===, want startsWith is op zulke stukken veel trager. */
+function gelijk(json, oud) {
+  const rijen = oud ? oud.rijen : [], begin = [0], uit = [];
+  for (const [, n] of rijen) begin.push(begin.at(-1) + n);
+  const deel = i => oud.json.slice(begin[i], begin[i + 1]);
+  const ga = (a, b, van, tot) => { // blokken a tot b, tekst van tot tot
+    while (a < b && rijen[a][1] <= tot - van && json.slice(van, van + rijen[a][1]) === deel(a)) { uit.push({ rij: rijen[a], van }); van += rijen[a++][1]; }
+    const staart = [];
+    while (a < b && rijen[b - 1][1] <= tot - van && json.slice(tot - rijen[b - 1][1], tot) === deel(b - 1)) { tot -= rijen[--b][1]; staart.push({ rij: rijen[b], van: tot }); }
+    if (a < b && van < tot) {
+      const m = (a + b) >> 1, plek = json.slice(van, tot).indexOf(deel(m));
+      if (plek < 0) { if (b - a > 1) { const mid = ga(a, m, van, tot); ga(m + 1, b, mid, tot); } }
+      else { ga(a, m, van, van + plek); uit.push({ rij: rijen[m], van: van + plek }); ga(m + 1, b, van + plek + rijen[m][1], tot); }
+    }
+    uit.push(...staart.reverse());
+    const laatst = uit.at(-1);
+    return laatst ? Math.max(van, laatst.van + laatst.rij[1]) : van;
+  };
+  ga(0, rijen.length, 0, json.length);
+  return uit;
+}
+
 /* Welke blokken van `oud` staan er letterlijk nog, in dezelfde volgorde? Een
    klein blok naast een nieuw stuk gaat daarin op, anders wordt elke toevoeging
    een eigen blok. Geeft de nieuwe stand, de nieuwe blokken en de namen die weg mogen. */
 function schrijf(json, oud) {
   const stukken = []; // { oud: rij } of { van, tot } in json
-  let p = 0, q = 0;
-  for (const rij of oud ? oud.rijen : []) {
-    const deel = oud.json.substr(q, rij[1]);
-    q += rij[1];
-    const plek = json.startsWith(deel, p) ? p : json.indexOf(deel, p);
-    if (plek < 0) continue;
-    if (plek > p) stukken.push({ van: p, tot: plek });
-    stukken.push({ rij, van: plek, tot: plek + rij[1] });
-    p = plek + rij[1];
+  let p = 0;
+  for (const { rij, van } of gelijk(json, oud)) {
+    if (van > p) stukken.push({ van: p, tot: van });
+    p = van + rij[1];
+    stukken.push({ rij, van, tot: p });
   }
   if (p < json.length) stukken.push({ van: p, tot: json.length });
   const samen = [];

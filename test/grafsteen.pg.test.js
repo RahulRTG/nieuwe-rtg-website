@@ -312,4 +312,47 @@ if (!URL) {
 
     async function nieuwGelezen() { const n = nieuw(); try { return await n.laadAlles(); } finally { await n.sluit(); } }
   });
+
+  /* DE TWEE LOGBOEKEN IN BLOKKEN: twee servers zetten er door elkaar regels bij (../server/db/aanhang.js), een derde leest mee. */
+  test('blokken: beide logboeken blijven een hele keten als twee servers er regels bij zetten', async (t) => {
+    const oud = process.env.RTG_OPSLAG_BLOKKEN;
+    process.env.RTG_OPSLAG_BLOKKEN = '1';
+    const a = nieuw(), b = nieuw(), lezer = nieuw();
+    t.after(async () => {
+      if (oud === undefined) delete process.env.RTG_OPSLAG_BLOKKEN; else process.env.RTG_OPSLAG_BLOKKEN = oud;
+      for (const x of [a, b, lezer]) await x.sluit().catch(() => {});
+    });
+    await verseTabel(a);
+    const keten = require('../server/lib/keten'), { commandHeel } = require('../server/lib/zegelketen');
+    const { maakJournaal } = require('../server/kern/command/journaal');
+    const journaal = (vak) => maakJournaal({ save: null, crypto: require('crypto'), vak: () => vak });
+    const begin = { handelingLog: [], apiSpoor: {} }, j = journaal(begin.apiSpoor);
+    for (let i = 0; i < 2500; i++) {
+      begin.handelingLog.unshift(keten.hangAan(begin.handelingLog, { wie: 'user-' + i, pad: '/api/proef' }));
+      j.noteer({ actor: 'user-' + i, actie: 'proef' });
+    }
+    await a.flush(begin, true);
+    const dataA = await a.laadAlles(), dataB = await b.laadAlles(), dataL = await lezer.laadAlles();
+    const stand = async () => new Map((await a.pool.query('SELECT key, naam FROM kv_blok')).rows.map((r) => [r.naam, r.key]));
+    const eerst = await stand();
+    assert.deepEqual([...new Set(eerst.values())].sort(), ['apiSpoor', 'handelingLog']);
+
+    const kern = (n) => { const los = {}; journaal(los).noteer({ actor: n, actie: 'erbij' });
+      const { vorig, zegel, ...k } = los.commandJournaal[0]; return k; };
+    const zet = async (pg, data, wie) => { for (let i = 0; i < 20; i++) await pg.commitVerzoek(data, [
+      { sleutel: 'apiSpoor', basisBestaat: true, waardeBestaat: true, basis: data.apiSpoor, aanhang: [kern(wie + i)] },
+      { sleutel: 'handelingLog', basisBestaat: true, waardeBestaat: true, basis: data.handelingLog, aanhang: [{ wie: wie + i, pad: '/api/erbij' }] }]); };
+    await Promise.all([zet(a, dataA, 'a'), zet(b, dataB, 'b')]);
+    await lezer.haalNieuwer(dataL, null);
+    const n = nieuw(); const vers = await n.laadAlles(); await n.sluit();
+    assert.equal(vers.handelingLog.length, 2540); assert.equal(keten.verifieer(vers.handelingLog).ok, true);
+    assert.equal(vers.apiSpoor.commandJournaalTotaal, 2540); assert.equal(commandHeel(vers.apiSpoor.commandJournaal), true);
+    assert.deepEqual({ h: dataL.handelingLog, a: dataL.apiSpoor }, { h: vers.handelingLog, a: vers.apiSpoor }, 'de meelezer heeft hetzelfde');
+    const nu = await stand(), gebleven = [...eerst.keys()].filter((x) => nu.has(x)).length;
+    assert.ok(gebleven > eerst.size / 2, 'de meeste blokken zijn niet aangeraakt: ' + gebleven + ' van ' + eerst.size);
+    // De schakelaar uit: de volgende regel legt beide weer als een geheel neer.
+    process.env.RTG_OPSLAG_BLOKKEN = '0';
+    await zet(a, dataA, 'uit');
+    assert.equal((await stand()).size, 0);
+  });
 }

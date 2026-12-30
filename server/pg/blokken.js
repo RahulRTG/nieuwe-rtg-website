@@ -6,7 +6,11 @@
    alleen dat is de basis voor `leg`. Zonder `open` weigert `leg`. */
 'use strict';
 const D = require('../db/kv-delen');
-const { Tekst, LIJSTEN, aan } = require('../db/sqlite-blokken');
+const sqlite = require('../db/sqlite-blokken');
+const { Tekst, aan } = sqlite;
+/* De twee logboeken erbij: hier zijn dat rijen in kv, op SQLite staan ze per regel in een eigen tabel
+   (../db/audit-sqlite.js). Elke geslaagde handeling zet er een regel in. */
+const LIJSTEN = new Set([...sqlite.LIJSTEN, 'handelingLog', 'apiSpoor']);
 
 const maak = ({ pool, versleutel, ontsleutel }) => {
   const standen = new Map();        // collectie -> laatst gelezen of geschreven stand

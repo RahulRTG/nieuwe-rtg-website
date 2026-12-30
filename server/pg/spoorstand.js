@@ -44,7 +44,7 @@ function volg(oud, tekst) {
   if (plek < 1 || tekst.charCodeAt(tekst.length - 1) !== 93) return laad(tekst);
   // Vanaf `plek` staat er een begin van het oude lijf, en daarna alleen nog de sluithaak.
   const lijf = tekst.length - 1 - plek;
-  if (lijf > oud.tekst.length - 2 || !tekst.startsWith(oud.tekst.substr(1, lijf), plek)) return laad(tekst);
+  if (lijf > oud.tekst.length - 2 || tekst.slice(plek, plek + lijf) !== oud.tekst.slice(1, 1 + lijf)) return laad(tekst);
   // Wat er van het oude lijf af is, zijn hele rijen aan de staart: de ring.
   let rest = oud.tekst.length - 2 - lijf, weg = 0;
   while (rest > 0 && weg < n) rest -= oud.lengtes[n - 1 - weg++] + 1;

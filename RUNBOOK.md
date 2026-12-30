@@ -199,10 +199,11 @@ welke collecties de snapshot wel heeft en Postgres niet, met naam en aantal
 items. Zie je die melding, dan staan er twee waarheden naast elkaar; draai
 alsnog `npm run kvwis` voor de collectie die weg moest.
 
-### Grote geldlijsten in blokken opslaan (`RTG_OPSLAG_BLOKKEN`)
+### Grote geldlijsten en logboeken in blokken opslaan (`RTG_OPSLAG_BLOKKEN`)
 
-Facturen en betaalontvangsten zijn lange lijsten. Standaard gaat zo'n lijst bij
-elke boeking in haar geheel naar de database. Met `RTG_OPSLAG_BLOKKEN=1` staat ze
+Facturen en betaalontvangsten zijn lange lijsten, en op PostgreSQL ook het
+`handelingLog` en het `apiSpoor`. Standaard gaat zo'n lijst bij elke boeking (en
+een logboek bij elke handeling) in haar geheel naar de database. Met `RTG_OPSLAG_BLOKKEN=1` staat ze
 in blokken van 64 kB in `kv_blok`, met de volgorde in `kv`, en gaan alleen de
 gewijzigde blokken mee. De app ziet geen verschil; `npm run kvwis` en de back-up
 nemen de blokken mee.
@@ -210,8 +211,8 @@ nemen de blokken mee.
 | Stap | Wat |
 |---|---|
 | 1. **Eerst overal deze versie** | een oudere versie herkent de blokken niet en stopt dan bij het starten, zonder iets te overschrijven |
-| 2. Aanzetten | `RTG_OPSLAG_BLOKKEN=1` op alle servers; de volgende boeking zet de lijst om |
-| 3. Uitzetten | de schakelaar weg; de volgende boeking per lijst zet haar weer als een geheel neer |
+| 2. Aanzetten | `RTG_OPSLAG_BLOKKEN=1` op alle servers; de volgende boeking of handeling zet de lijst om |
+| 3. Uitzetten | de schakelaar weg; de volgende boeking of handeling zet de lijst weer als een geheel neer |
 
 **Terug naar een oudere versie** mag pas als `SELECT count(*) FROM kv_blok` nul is.
 

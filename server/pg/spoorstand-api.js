@@ -38,7 +38,7 @@ function volg(oud, tekst) {
   let van = KOP.length;
   for (let i = 0; i < weg; i++) van += oud.lengtes[i] + 1;
   const blijft = oud.tekst.slice(van, oud.tekst.lastIndexOf(MIDDEN)), grens = KOP.length + blijft.length;
-  if (!tekst.startsWith(blijft, KOP.length) || tekst.charCodeAt(grens) !== 44) return laad(tekst);
+  if (tekst.slice(KOP.length, grens) !== blijft || tekst.charCodeAt(grens) !== 44) return laad(tekst);
   let erbij;
   try { erbij = JSON.parse('[' + tekst.slice(grens + 1, eind) + ']'); } catch (e) { return laad(tekst); }
   const teksten = erbij.map(tekstVan);

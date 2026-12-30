@@ -152,7 +152,7 @@ kern.weefsel.weefselKoppelEconomie(require('./weefseldraden')(kern, { db, openVa
    sleutel uit een echte inlog (zie kern/rtfos/basis.js). */
 Object.assign(kern, require('../kern/rtfos')({ db, save, bewerkCollectie, crypto,
   // deze twee komen uit de KERN en niet uit hulp: kantoor.js hangt ze daar op
-  boardroomWie: kern.boardroomWie, magBoardroom: kern.magBoardroom,
+  boardroomWie: kern.boardroomWie, magBoardroom: kern.magBoardroom, meldLid: (k, n) => kern.meldLid(k, n),
   // en de agenda: dat is de ENIGE koppeling die vandaag echt iets doet
   // (een RTF-activiteit als afspraak in je eigen RTG-agenda). Zonder hem
   // meldt het koppelbord hem eerlijk als kapot, en dat is hij dan ook.
@@ -163,7 +163,7 @@ Object.assign(kern, require('../kern/rtfos')({ db, save, bewerkCollectie, crypto
      module met een reden in plaats van stil te doen alsof er is betaald. */
   pay: kern.pay, lopendePas: maandgift.lopendePas(kern), volgendePas: maandgift.volgendePas(kern) }));
 kern.pasAfgewikkeld = maandgift.maakPasAfgewikkeld(kern, { accounts, log: console });
-kern.maandgiftVergeet = codenaam => kern.rtfos.gift.maand.vergeet(codenaam);
+kern.maandgiftVergeet = (codenaam, key) => kern.rtfos.vergeet(key, codenaam);
 
 kern.foundationregistratie = require('../kern/foundationregistratie-register')({ db, save, crypto, schoon });
 

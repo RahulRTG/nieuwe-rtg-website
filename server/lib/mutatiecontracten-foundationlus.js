@@ -12,6 +12,7 @@ const lees = (id, deur, wat, gemeten) => ({
   toegang: { klasse: 'AUTHENTICATED', deur }, stand: 'NOT_APPLICABLE', nagekeken: wat, bewijs: { gemeten, op: OP }, afgetekend: AF });
 
 const ACHTTIEN = 'test/lus-achttien.test.js: de overgang via de echte routes, dubbele keuze, verkeerde mens, ouder en jongvolwassene vertrekken';
+const VRIJWILLIGER = 'test/lus-vrijwilliger.test.js: aanmelden, besluit, uren, stoppen, verloop en wissen via de echte routes, elke stap twee keer';
 const CONTRACTEN = {
   'POST /api/rtf/eigen-ingang/uitnodig': {
     mutatieId: 'foundation.ingang.uitnodigen', herkomst: 'mens', semantiek: { klasse: 'nietHerhaalbaar' },
@@ -20,6 +21,14 @@ const CONTRACTEN = {
     waarom: 'Elke oproep maakt een nieuwe eenmalige link en sluit de vorige; een herhaald geheim uit een cache mag niet bestaan.',
     bewijs: { gemeten: ACHTTIEN, op: OP }, afgetekend: AF },
   'POST /api/rtf/eigen-ingang/bekijk': lees('foundation.ingang.bekijken', 'auth', 'achttien.bekijk telt alleen wat er staat; geen save()', ACHTTIEN),
-  'POST /api/rtf/eigen-ingang/kies': stap('foundation.ingang.kiezen', 'auth', 'uitnodiging', ACHTTIEN)
+  'POST /api/rtf/eigen-ingang/kies': stap('foundation.ingang.kiezen', 'auth', 'uitnodiging', ACHTTIEN),
+  'POST /api/rtfos/vrijwilliger-mijn': lees('foundation.vrijwilliger.mijn', 'auth', 'aanmelding.mijn leest de eigen dossiers; geen save()', VRIJWILLIGER),
+  'POST /api/rtfos/vrijwilliger-mijn/aanmelden': stap('foundation.vrijwilliger.aanmelden', 'auth', 'stad', VRIJWILLIGER),
+  'POST /api/rtfos/vrijwilliger-mijn/zet': stap('foundation.vrijwilliger.bijwerken', 'auth', 'id', VRIJWILLIGER),
+  'POST /api/rtfos/vrijwilliger-mijn/uren': stap('foundation.vrijwilliger.uren', 'auth', 'id', VRIJWILLIGER),
+  'POST /api/rtfos/vrijwilliger-mijn/stop': stap('foundation.vrijwilliger.stoppen', 'auth', 'id', VRIJWILLIGER),
+  'POST /api/rtfos/portaal/vrijwilliger/stop': stap('foundation.vrijwilliger.stoppen.code', 'auth', 'code', VRIJWILLIGER),
+  'POST /api/rtfos/vrijwilliger/besluit': stap('foundation.vrijwilliger.besluit', 'officeAuth', 'id', VRIJWILLIGER),
+  'POST /api/rtfos/vrijwilliger/uren-weiger': stap('foundation.vrijwilliger.uren.weigeren', 'officeAuth', 'meldingId', VRIJWILLIGER)
 };
 module.exports = { CONTRACTEN };

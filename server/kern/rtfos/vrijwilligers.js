@@ -31,6 +31,7 @@ module.exports = (ctx) => {
   const { nu, rid, schoon, S, audit, wie, poort, save, vogGeldig } = ctx;
 
   const vind = id => S().vrijwilligers.find(v => v.id === String(id || '')) || null;
+  const wachtOpBesluit = v => v.via === 'zelf' && ['aangemeld', 'kennismaking'].includes(v.status);
   const uren = v => (v.uren || []).reduce((s, u) => s + u.uren, 0);
   const beeld = v => ({ id: v.id, stad: v.stad, naam: v.naam, contact: v.contact, status: v.status,
     beschikbaar: v.beschikbaar || [], talen: v.talen || [], vaardigheden: v.vaardigheden || [],
@@ -44,7 +45,9 @@ module.exports = (ctx) => {
        is hetzelfde als geen melding. */
     gemeldeUren: (v.gemeldeUren || []).map(u => ({ id: u.id, datum: u.datum, uren: u.uren,
       km: u.km, projectId: u.projectId })),
-    evaluaties: (v.evaluaties || []).slice(0, 10), sinds: v.at });
+    evaluaties: (v.evaluaties || []).slice(0, 10), sinds: v.at,
+    // zelf aangemeld en nog niet beslist (./vrijwilligeraanmelding.js)
+    aanmelding: wachtOpBesluit(v) ? { waarom: v.waarom || '', at: v.at, uitgenodigd: v.status === 'kennismaking' } : null });
 
   function lijst(req, stadId, filter) {
     const w = wie(req);
@@ -97,6 +100,10 @@ module.exports = (ctx) => {
     if (b.contact !== undefined) v.contact = schoon(b.contact, 120);
     if (b.status !== undefined) {
       if (!STATUS.includes(String(b.status))) return { status: 400, error: 'Kies een status (' + STATUS.join(', ') + ').' };
+      if (v.status !== b.status && wachtOpBesluit(v))
+        return { status: 409, error: 'Deze vrijwilliger meldde zich zelf aan. Kies aannemen, kennismaken of afwijzen; dan krijgt hij bericht.' };
+      if (v.status !== b.status && v.account && v.account !== w.key) ctx.meld(v.account, { icon: 'foundation', title: 'Uw vrijwilligerswerk bij RTF ' + g.stad.naam,
+        body: 'De afdeling zette uw status op "' + b.status + '".', link: '/apps/foundation/os-vrijwilliger.html' });
       v.status = String(b.status);
     }
     if (Array.isArray(b.beschikbaar)) {

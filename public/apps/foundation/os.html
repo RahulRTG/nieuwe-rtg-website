@@ -406,11 +406,30 @@ async function tabVrijwilligers() {
     api(b.dataset.vcodeActie === 'roteren' ? 'vrijwilliger/code/roteren' : 'vrijwilliger/code', { id: b.dataset.vcode })
       .then(r => melding('Code ' + r.code + ' -- ' + r.melding + ' De app is /apps/foundation/os-vrijwilliger.html', true))
       .catch(e => melding(e.message, false))));
+  $('#tabIn').querySelectorAll('[data-vbesluit]').forEach(b => b.addEventListener('click', () => {
+    const w = b.closest('.lijnrij');
+    doe('vrijwilliger/besluit', { id: w.id.slice(2), besluit: b.dataset.vbesluit, uitleg: w.querySelector('.vUitleg').value }, tekenTab);
+  }));
+  $('#tabIn').querySelectorAll('[data-vweiger]').forEach(b => b.addEventListener('click', () =>
+    doe('vrijwilliger/uren-weiger', { id: b.dataset.vweiger, meldingId: b.dataset.melding,
+      reden: b.closest('.lijnrij').querySelector('.uReden').value }, tekenTab)));
   $('#tabIn').querySelectorAll('[data-vuren]').forEach(b => b.addEventListener('click', () =>
     doe('vrijwilliger/uren-bevestig', { id: b.dataset.vuren, meldingId: b.dataset.melding }, tekenTab)));
 }
 
+/* Iemand meldde zich zelf aan (os-vrijwilliger.html). Drie knoppen en een veld: wat u
+   schrijft, leest de aanmelder. Het losse statusveld kan hier niet omheen. */
+function aanmeldRij(v) {
+  return '<div class="lijnrij" id="v-' + esc(v.id) + '"><span class="naam"><b>' + esc(v.naam) + '</b></span>' +
+    '<span class="pil let">' + (v.aanmelding.uitgenodigd ? 'uitgenodigd' : 'nieuwe aanmelding') + '</span>' +
+    '<div class="sub">' + esc(v.aanmelding.waarom) + '</div>' +
+    '<div class="rij breed"><input class="veld vUitleg" maxlength="400" placeholder="Bericht aan de aanmelder" aria-label="Bericht aan de aanmelder">' +
+    '<button class="knop" data-vbesluit="aannemen">Aannemen</button>' +
+    (v.aanmelding.uitgenodigd ? '' : '<button class="knop stil" data-vbesluit="kennismaking">Kennismaken</button>') +
+    '<button class="knop stil" data-vbesluit="afwijzen">Afwijzen</button></div></div>';
+}
 function vrijwilligerRij(v) {
+  if (v.aanmelding) return aanmeldRij(v);
   const opties = ['aangemeld', 'kennismaking', 'actief', 'inactief', 'gestopt']
     .map(s => '<option value="' + s + '"' + (v.status === s ? ' selected' : '') + '>' + s + '</option>').join('');
   return '<div class="lijnrij" id="v-' + esc(v.id) + '"><span class="naam"><b>' + esc(v.naam) + '</b></span>' +
@@ -436,7 +455,9 @@ function urenMeldingen(v) {
   return '<div class="rij breed">' + m.map(u =>
     '<button class="knop stil" data-vuren="' + esc(v.id) + '" data-melding="' + esc(u.id) + '">' +
       'Bevestig ' + esc(u.uren) + ' uur op ' + esc(String(u.datum || '').slice(0, 10)) +
-      (u.km ? ' (' + esc(u.km) + ' km)' : '') + '</button>').join('') +
+      (u.km ? ' (' + esc(u.km) + ' km)' : '') + '</button>' +
+    '<button class="knop stil" data-vweiger="' + esc(v.id) + '" data-melding="' + esc(u.id) + '">Niet overnemen</button>').join('') +
+    '<input class="veld uReden" maxlength="200" placeholder="Reden bij niet overnemen" aria-label="Reden bij niet overnemen">' +
     '<span class="uitleg">' + m.length + ' door de vrijwilliger gemeld; telt pas mee na uw bevestiging.</span></div>';
 }
 

@@ -10,7 +10,9 @@ module.exports = (state) => {
   const ctx = require('./basis')({ db, save, bewerkCollectie, crypto, boardroomWie, magBoardroom });
   // De schrijflaag en de kluis gaan mee op dezelfde context: elk deel schrijft
   // via dezelfde save() en versleutelt via dezelfde sleutel.
-  Object.assign(ctx, { db, save, crypto, kluis, pay, lopendePas: state.lopendePas, volgendePas: state.volgendePas });
+  Object.assign(ctx, { db, save, crypto, kluis, pay, lopendePas: state.lopendePas, volgendePas: state.volgendePas,
+    // het opgeslagen bericht aan een account; komt het niet aan, dan staat de handeling nog wel
+    meld: (key, note) => { try { if (key && state.meldLid) state.meldLid(key, note); } catch (e) { /* zie hierboven */ } } });
 
   const steden = require('./steden')(ctx);
   const partners = require('./partners')(ctx);
@@ -110,6 +112,7 @@ module.exports = (state) => {
     netwerk, inkoop, uitwisseling, campagnes, koppeling,
     bestuur, beleid, jaarverslag, risico, herkomst, meldcode, beschermzaak, opvang,
     vrijwilligerportaal, deelnemerportaal, publiek,
+    vergeet: require('./vergeet')({ gift, aanmelding: vrijwilligerportaal.aanmelding }).vergeet,
     veld, donateur, codeRoteren: require('./coderoteer')(ctx, { partners, gemeente, ondernemers }),
     VLAGGEN: ctx.VLAGGEN, ROLLEN: ctx.ROLLEN
   } };

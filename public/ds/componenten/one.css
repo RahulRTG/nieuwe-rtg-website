@@ -1,0 +1,64 @@
+/* RTG One: werkdag, registers en voorbereiding delen de bestaande bronketen. */
+@layer rtg.component {
+ .ds-one { background:var(--ds-grond);color:var(--ds-inkt); }
+ .ds-one :where(.one-binnen,.layout,.top) { max-inline-size:80rem;margin-inline:auto; }
+ .ds-one :where(.one-binnen,.top,.layout) { padding:var(--ds-goot); }
+ .ds-one :where(.one-voorzijde,.layout) { padding-block-end:calc(var(--ds-edge-hoogte) + var(--ds-ruimte-12)); }
+ .ds-one :where([hidden],.top[aria-hidden="true"],.layout[aria-hidden="true"]) { display:none; }
+ .ds-one :where(.one-kop,.top,.house,.one-huizen,.toolbar,.meta,.dialog-actions,.one-acties,.one-focusvoet,.one-sectiekop,.flowtitle,.one-mens,.one-besluitkop) { display:flex;flex-wrap:wrap;align-items:center;gap:var(--ds-ruimte-3); }
+ .ds-one :where(.one-kop,.top) { border-block-end:1px solid var(--ds-lijnkleur);padding-block:var(--ds-ruimte-4); }
+ .ds-one :where(.one-kopruimte) { flex:1; }
+ .ds-one :where(.one-merk,.brand) { display:flex;align-items:baseline;gap:var(--ds-ruimte-3);text-decoration:none;color:var(--ds-inkt); }
+ .ds-one :where(.one-merk b,.brand b,.seal b) { font-family:var(--ds-letter-display);font-size:var(--ds-maat-kop);font-weight:400; }
+ .ds-one :where(.brand img) { inline-size:1.75rem; }
+ .ds-one :where(.one-titel,.hero h1) { font-family:var(--ds-letter-display);font-size:var(--ds-maat-display);font-weight:400;line-height:1.15;max-inline-size:24ch;margin-block:var(--ds-ruimte-3); }
+ .ds-one :where(h2) { font-family:var(--ds-letter-display);font-size:var(--ds-maat-kop);font-weight:400;line-height:1.25;margin-block:var(--ds-ruimte-3); }
+ .ds-one :where(.one-scherm,.hero,.one-werkdag-onder) { padding-block:var(--ds-ruimte-6); }
+ .ds-one :where(.one-ey,.ey,.one-label) { font-size:var(--ds-maat-meta);color:var(--ds-metaal); }
+ .ds-one :where(p,.one-inleiding,.one-leeg,.empty,.trust,small,.one-meter small,.one-getal span) { color:var(--ds-inkt-zacht);line-height:1.6;overflow-wrap:anywhere; }
+ .ds-one :where(.one-inleiding,.hero p) { max-inline-size:65ch; }
+ .ds-one :where(.one-focus,.one-paneelkaart,.card,.one-overdracht,.one-mens,.one-waarschuwing) { padding:var(--ds-ruimte-6);border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-inhoud);background:var(--ds-oppervlak);margin-block:var(--ds-ruimte-4); }
+ .ds-one :where(.grid,.flow) { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr));gap:var(--ds-ruimte-4); }
+ .ds-one :where(.one-telling,.stats,.one-meters) { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));border-block:1px solid var(--ds-lijnkleur);margin-block:var(--ds-ruimte-4); }
+ .ds-one :where(.one-getal,.stat,.one-meter) { padding:var(--ds-ruimte-4);min-inline-size:0; }
+ .ds-one :where(.one-getal b,.stat b,.one-meter b) { display:block;font-variant-numeric:tabular-nums;font-size:var(--ds-maat-kop); }
+ .ds-one :where(.one-rij,.row) { display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--ds-ruimte-4);padding-block:var(--ds-ruimte-4);border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-one :where(.one-rij b,.one-rij small,.one-mens small) { display:block; }
+ .ds-one :where(.one-rij>span,.row>div,.flowcol,.layout>main) { min-inline-size:0;overflow-wrap:anywhere; }
+ .ds-one :where(.one-leeg,.empty,.one-blok) { padding-block:var(--ds-ruimte-6); }
+ .ds-one :where(.one-afweging>div,.one-check) { display:flex;flex-wrap:wrap;gap:var(--ds-ruimte-3);margin-block:var(--ds-ruimte-3); }
+ .ds-one :where(.one-rahul,.trust) { border-inline-start:1px solid var(--ds-metaal);padding-inline-start:var(--ds-ruimte-4);margin-block:var(--ds-ruimte-6); }
+ .ds-one :where(.one-avatar,.one-zegel,.one-profiel) { display:grid;place-items:center;min-inline-size:var(--ds-doel);min-block-size:var(--ds-doel);border-radius:var(--ds-radius-cirkel);background:var(--ds-oppervlak-zacht); }
+ .ds-one :where(.one-nav,.nav) { display:flex;flex-wrap:wrap;gap:var(--ds-ruimte-2);padding-block:var(--ds-ruimte-4);border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-one :where(.one-nav) { max-inline-size:80rem;margin-inline:auto;padding-inline:0; }
+ .ds-one :where(.one-nav i,.nav i,.seal i,.one-punt) { display:none; }
+ .ds-one :where(.layout>aside) { margin-block-end:var(--ds-ruimte-6); }
+ .ds-one :where(.one-voorzijde button,.top button,.layout button,.modal button,.palette button,.btn) { min-block-size:var(--ds-doel);min-inline-size:var(--ds-doel);padding:var(--ds-ruimte-2) var(--ds-ruimte-4);border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-knop);background:transparent;color:var(--ds-inkt);font:inherit;cursor:pointer;text-decoration:none; }
+ .ds-one :where(.one-voorzijde button,.top button,.layout button,.modal button,.palette button,.btn):hover { background:var(--ds-oppervlak-zacht);border-color:var(--ds-accent); }
+ .ds-one :where(.one-voorzijde button,.top button,.layout button,.modal button,.palette button,.btn):focus-visible { outline:2px solid var(--ds-focus);outline-offset:3px; }
+ .ds-one :where([aria-current="page"],.nav .on,.house .on,[data-one-huis][aria-pressed="true"]) { border-color:var(--ds-accent);background:var(--ds-oppervlak-zacht); }
+ .ds-one :where(.one-secundair,.one-primair,.one-sectiekop button) { border-color:transparent;border-block-end-color:var(--ds-metaal);border-radius:var(--ds-radius-inhoud); }
+ .ds-one :where(.tag,.step) { display:inline-block;color:var(--ds-inkt-zacht);font-size:var(--ds-maat-meta);padding:var(--ds-ruimte-2); }
+ .ds-one :where(.tag.ok,.one-meter b.zacht) { color:var(--ds-accent); }
+ .ds-one :where(.modal) { inline-size:min(40rem,calc(100% - var(--ds-goot)*2));max-block-size:85dvh;overflow:auto;padding:var(--ds-ruimte-6);border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-systeem);background:var(--ds-oppervlak);color:var(--ds-inkt); }
+ .ds-one .modal::backdrop { background:color-mix(in srgb,var(--ds-inkt) 35%,transparent); }
+ .ds-one :where(.fields,.fields label,.palresults) { display:grid;gap:var(--ds-ruimte-3); }
+ .ds-one :where(.fields input,.fields textarea,.fields select,.palbox input) { box-sizing:border-box;inline-size:100%;min-inline-size:0;min-block-size:var(--ds-doel);padding:var(--ds-ruimte-3);border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-inhoud);background:var(--ds-grond);color:var(--ds-inkt);font:inherit; }
+ .ds-one :where(.fields textarea) { min-block-size:7rem;resize:vertical; }
+ .ds-one :where(.dialog-actions) { justify-content:flex-end;margin-block-start:var(--ds-ruimte-6); }
+ .ds-one :where(.toast) { position:fixed;inset-inline:var(--ds-goot);inset-block-end:calc(var(--ds-edge-hoogte) + var(--ds-ruimte-6));z-index:90;background:var(--ds-oppervlak-sterk);color:var(--ds-inkt);padding:var(--ds-ruimte-4);border:1px solid var(--ds-lijnkleur); }
+ .ds-one .palette { inline-size:min(40rem,calc(100% - var(--ds-goot)*2));max-block-size:85dvh;padding:var(--ds-goot);overflow:auto;background:var(--ds-oppervlak);color:var(--ds-inkt);border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-systeem); }
+ .ds-one .palette::backdrop { background:color-mix(in srgb,var(--ds-inkt) 35%,transparent); }
+ .ds-one :where(.palbox) { max-inline-size:40rem;margin:0 auto;background:var(--ds-oppervlak);padding:var(--ds-ruimte-4); }
+ .ds-one :where(progress) { inline-size:100%;accent-color:var(--ds-accent); }
+ .ds-one .one-kop { display:grid;grid-template-columns:minmax(0,1fr) auto; }
+ .ds-one .one-kopruimte { display:none; }
+ .ds-one .one-huizen { grid-column:1 / -1;grid-row:2; }
+ .ds-one .one-profiel { grid-column:2;grid-row:1;border-radius:var(--ds-radius-cirkel); }
+ .ds-one :where(.one-nav button,.nav button,.one-huizen button,.house button) { padding-inline:var(--ds-ruimte-2);border:0;border-block-end:1px solid transparent;border-radius:0;background:transparent; }
+ .ds-one :where(.one-nav [aria-current="page"],.nav .on,.one-huizen [aria-pressed="true"],.house .on) { border-block-end-color:var(--ds-metaal); }
+ .ds-one .one-focus { border:0;border-block-start:1px solid var(--ds-lijnkleur);padding-inline:0;background:transparent; }
+ .ds-one :where(h1,h2,.one-afweging,.one-meter,.one-mens) { overflow-wrap:anywhere; }
+ .ds-one .one-besluitkop>div { flex:1 1 12rem;min-inline-size:0; }
+ .ds-one :where(.one-voorzijde button,.layout button,.top button) { max-inline-size:100%;white-space:normal;overflow-wrap:anywhere; }
+}

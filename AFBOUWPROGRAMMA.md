@@ -16,7 +16,7 @@ beide ouderregisters en basis zijn bewaard onder `.release/gezamenlijk`.
 315 gerichte combinatieproeven geslaagd, nul skips, Node v24.18.0 op macOS
 arm64 (`cure-agents-tests.log`). Geen volledige CI- of releasekwalificatie.
 
-Widgets op `e485da60f` wordt toegevoegd. De bronconflicten betreffen bouwstempels;
+Widgets op `e485da60f` is toegevoegd. De bronconflicten betreffen bouwstempels;
 alle niet-conflicterende widgetwijzigingen blijven aanwezig. Registerconflicten
 worden via de canonieke generatoren herleid. De combinatieproef vond 152/154
 groen: een achterlopende widgetinventaris en een permissietoets die op een
@@ -25,8 +25,8 @@ Een tijdelijk onbekende permissie in de bestaande submap travel wordt correct
 afgewezen; na verwijderen van die injectie 4/4 groen. De gehele gerichte ronde
 is daarna 154/154 groen, nul skips (`widgets-tests-herstel.log`). De historische
 widgetnulmeting blijft behouden. Drie echte websitebeelden opnieuw gegenereerd;
-build geslaagd. Plaatsvorm weigert terecht vastleggen op de nog ongecommitteerde
-integratiekandidaat; opnieuw meten op schone bron, niet met een override.
+build geslaagd. Plaatsvorm is daarna op schone bron opnieuw gemeten en vastgelegd in
+`726051c16`; geen override gebruikt.
 
 CURE-beoordelingen: schuldreductie herstelt de gebroken permissie-inventarisatie;
 consolidatie gebruikt de bestaande toets en bronregistergeneratoren; retirement
@@ -34,13 +34,33 @@ verwijdert alleen de vlakke directory-aanname. Geen productrechten, normen,
 timeouts of bewijsgrenzen versoepeld. De tegenproef en mislukte eerste ronde
 blijven bewaard. Geen nieuw algemeen scannerframework.
 
-Open: volledige Schermen/EAP-integratie, actuele registers en kandidaatgebonden
-voorbereiding/CI; daarna alle open bouwvereisten uit de vier bronopdrachten.
-De vergelijking Schermen/Widgets toont 92 conflictbestanden, inclusief een
-inhoudelijke overlap tussen duurzame widgetaanvragen en EAP-ontvangst. Die
-mag niet met een volledige keuze voor één ouder worden opgelost. Onafhankelijke
-CURE-examenbeheerder, externe vertrouwensvoorzieningen en langetermijnbewijs
-zijn nog geen bevestigde oplevering. Geen merge naar main of uitrol.
+Schermen is niet in zijn geheel overgenomen. De werkelijke proefmerge op de
+gecombineerde kandidaat had 117 conflictbestanden en is afgebroken zonder verlies
+van de drie geïntegreerde lijnen. Oudere bank- en partnerteksten, verschillen
+in schoolfuncties en EAP versus reisboekopslag vragen inhoudelijke integratie.
+Bronbranch `d518a77d2` blijft intact; conflictinventaris onder `.release/gezamenlijk`.
+
+Eerste begrensde Schermen-stap: RTG One uit `2286ee724`, met behoud van de drie
+nieuwere terugwegen in main (frictie afsluiten, intentie herzien, automatisering
+laten vervallen). Alleen One toegevoegd aan het actuele DS-contract; gedeelde
+legacybladen niet verwijderd. 38 unit-/brongerichte tests en twee browserproeven
+groen, nul skips. Browser controleert echte opslag, reload, huisisolatie,
+voorbereiden zonder schrijven, modal/Edge, drie breedten, drie thema's en RTL.
+Mobiel en desktop visueel bekeken. Een verwijderde frictieterugweg laat de
+bestaande toets terecht zakken; bron hersteld. Ontwerpnorm vijfmaal aangescherpt,
+build groen. Voorafinspectie schema-geldig maar algemene architectuur- en
+HTTP-toetscontext onvoldoende; geen volledige dekkingsclaim.
+
+De eerste volledige voorbereiding op `726051c16` vond een overgeërfde,
+verouderde CURE-kandidaatbinding, vuile herkomst van AFGELEID/STILLEZING en een
+achterlopende BUNDELS-index. De oorspronkelijke foutlogs blijven behouden.
+Bronbinding is een inspectieverantwoording, nooit onafhankelijke goedkeuring.
+
+Open: resterende Schermen/EAP-integratie en alle open bouwvereisten uit de vier
+bronopdrachten. Volledige actuele CI, performance en productieachtige kwalificatie
+blijven vereist. Onafhankelijke CURE-examenbeheerder, externe vertrouwensvoorzieningen
+en langetermijnbewijs zijn nog geen bevestigde oplevering. Geen merge naar main
+of uitrol.
 
 
 ## Rahul Universal Intelligence — in uitvoering, 29 december 2026

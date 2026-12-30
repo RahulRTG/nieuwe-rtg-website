@@ -3,7 +3,7 @@
   "uitleg": "Feiten per scherm (paden, domeinen, rol, wereld, inkomende links, alias) en de paren schermen die dezelfde API-paden raken. Het oordeel over die paren staat in SCHERMEIGENAAR.json; dit register stelt niets vast behalve wat er gemeten is.",
   "stempel": {
     "op": "2026-12-30",
-    "commit": "56944a59c"
+    "commit": "726051c16"
   },
   "bronnen": {
     "schermroutes": {
@@ -2330,7 +2330,7 @@
     },
     {
       "script": "public/ds/shell.js",
-      "schermen": 73
+      "schermen": 74
     },
     {
       "script": "public/shared/adaptief/grammatica.js",
@@ -13546,7 +13546,9 @@
         "office"
       ],
       "schrijft": "onbekend",
-      "schil": [],
+      "schil": [
+        "public/ds/shell.js"
+      ],
       "paden": [
         "/api/rtgone/automatisering/herstel",
         "/api/rtgone/automatisering/vervalt",
@@ -13569,7 +13571,7 @@
       ],
       "zonderServer": false,
       "inkomend": 10,
-      "inIndex": 9,
+      "inIndex": 10,
       "inkomendVan": [
         "public/apps/app-main/app-main-24.js",
         "public/apps/decision-room.html",

@@ -143,7 +143,8 @@
     "uitstap",
     "geld",
     "presentatierol",
-    "uiteten"
+    "uiteten",
+    "one"
   ],
   "themabaar": [
     "--ds-grond",
@@ -324,6 +325,7 @@
     "public/apps/agenda.html": "test/daily-rooms.e2e.js",
     "public/apps/bestanden.html": "test/daily-rooms.e2e.js",
     "public/apps/pulse.html": "test/daily-rooms.e2e.js",
-    "public/apps/foodcourt.html": "test/foodcourt-ds.e2e.js"
+    "public/apps/foodcourt.html": "test/foodcourt-ds.e2e.js",
+    "public/apps/rtgone.html": "test/rtgone-ds.e2e.js"
   }
 }

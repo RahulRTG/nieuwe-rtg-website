@@ -3,8 +3,8 @@
   "grens": "Telt bytes, !important en hexkleuren per stijlbron en stijlinjecties per script. Zegt niets over hoe een scherm eruitziet en niets over stijl die een script tijdens het draaien via element.style zet.",
   "totaal": {
     "bladen": 160,
-    "schermenMetStijlblok": 217,
-    "important": 7422
+    "schermenMetStijlblok": 212,
+    "important": 7421
   },
   "uitzonderingen": [],
   "bladen": {
@@ -840,12 +840,6 @@
       "important": 0,
       "hex": 5
     },
-    "public/apps/attenties.html": {
-      "blokken": 2,
-      "bytes": 4301,
-      "important": 0,
-      "hex": 3
-    },
     "public/apps/avond.html": {
       "blokken": 1,
       "bytes": 5560,
@@ -977,12 +971,6 @@
       "bytes": 6226,
       "important": 0,
       "hex": 0
-    },
-    "public/apps/foodcourt.html": {
-      "blokken": 2,
-      "bytes": 6699,
-      "important": 1,
-      "hex": 5
     },
     "public/apps/foundation/agenda.html": {
       "blokken": 2,
@@ -1890,12 +1878,6 @@
       "important": 0,
       "hex": 6
     },
-    "public/apps/rtgone.html": {
-      "blokken": 2,
-      "bytes": 6647,
-      "important": 0,
-      "hex": 24
-    },
     "public/apps/rtgschool.html": {
       "blokken": 2,
       "bytes": 5419,
@@ -1986,12 +1968,6 @@
       "important": 0,
       "hex": 6
     },
-    "public/apps/table.html": {
-      "blokken": 2,
-      "bytes": 3904,
-      "important": 0,
-      "hex": 3
-    },
     "public/apps/techniek.html": {
       "blokken": 2,
       "bytes": 12915,
@@ -2015,12 +1991,6 @@
       "bytes": 827,
       "important": 0,
       "hex": 1
-    },
-    "public/apps/training.html": {
-      "blokken": 1,
-      "bytes": 1318,
-      "important": 0,
-      "hex": 0
     },
     "public/apps/uitgaan.html": {
       "blokken": 3,

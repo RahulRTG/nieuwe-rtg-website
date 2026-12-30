@@ -224,7 +224,7 @@ const stat = (waarde, label) => '<div class="stat"><b>' + esc(waarde) + '</b><i>
 /* ---------- een stad open ---------- */
 const TABS = [
   ['overzicht', 'Impact'], ['projecten', 'Projecten'], ['partners', 'Partners'],
-  ['vrijwilligers', 'Vrijwilligers'], ['geld', 'Geld'], ['casussen', 'Hulpvragen'],
+  ['vrijwilligers', 'Vrijwilligers'], ['geld', 'Geld'], ['casussen', 'Hulpvragen'], ['opvang', 'Opvang'],
   ['meldingen', 'Integriteit'], ['gemeente', 'Gemeente'], ['ondernemers', 'Ondernemers'],
   ['subsidies', 'Subsidies'], ['voorraad', 'Voorraad'], ['activiteiten', 'Activiteiten'],
   ['berichten', 'Communicatie'], ['netwerk', 'Netwerk'], ['bestuur', 'Bestuur']
@@ -261,6 +261,7 @@ async function tekenTab() {
     if (TAB === 'vrijwilligers') return await tabVrijwilligers();
     if (TAB === 'geld') return await tabGeld();
     if (TAB === 'casussen') return await tabCasussen();
+    if (TAB === 'opvang') return await tabOpvang(); // os-opvang.js
     if (TAB === 'meldingen') return await tabMeldingen();
     if (TAB === 'gemeente') return await tabGemeente();
     if (TAB === 'ondernemers') return await tabOndernemers();
@@ -1090,6 +1091,7 @@ if (TOKEN) {
   laad().catch(e => { $('#ik').innerHTML = '<div class="melder fout">' + esc(e.message) + '</div>'; });
 }
 </script>
+<script src="os-opvang.js"></script>
 <script src="/shared/deur.js"></script>
 <script src="/shared/deelmenu.js" defer></script>
 <script src="/shared/metgezel.js" defer></script>

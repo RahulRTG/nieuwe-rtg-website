@@ -14,6 +14,10 @@ const SLEUTELS = {
   'POST /api/rtfos/vrijwilliger-mijn/stop': stand('een gestopt dossier blijft gestopt en meldt niets meer'),
   'POST /api/rtfos/portaal/vrijwilliger/stop': stand('een gestopt dossier blijft gestopt en meldt niets meer'),
   'POST /api/rtfos/vrijwilliger/besluit': stand('na een besluit geeft een tweede 409'),
-  'POST /api/rtfos/vrijwilliger/uren-weiger': stand('een afgehandelde melding bestaat niet meer: 404')
+  'POST /api/rtfos/vrijwilliger/uren-weiger': stand('een afgehandelde melding bestaat niet meer: 404'),
+  // opvang (kern/rtfos/opvang-lus.js)
+  'POST /api/rtfos/opvang/intrek': stand('een ingetrokken aanvraag geeft dezelfde stand terug en meldt niets meer'),
+  'POST /api/rtfos/opvang/afronden': stand('een afgeronde opvang geeft dezelfde stand terug'),
+  'POST /api/rtfos/portaal/partner/opvang/terug': stand('een teruggenomen plek geeft dezelfde stand terug en meldt niets meer')
 };
 module.exports = { SLEUTELS };

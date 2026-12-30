@@ -14,6 +14,7 @@ module.exports = (state) => {
     // het opgeslagen bericht aan een account; komt het niet aan, dan staat de handeling nog wel
     meld: (key, note) => { try { if (key && state.meldLid) state.meldLid(key, note); } catch (e) { /* zie hierboven */ } } });
 
+  ctx.codekoppeling = require('../codekoppel')({ db, save });
   const steden = require('./steden')(ctx);
   const partners = require('./partners')(ctx);
   const projecten = require('./projecten')(ctx);
@@ -103,7 +104,7 @@ module.exports = (state) => {
 
   return { rtfos: {
     ik, auditlog,
-    codekoppeling: require('../codekoppel')({ db, save }),
+    codekoppeling: ctx.codekoppeling,
     boom: steden.boom, stad: steden.stad, stadMaak: steden.stadMaak, stadStatus: steden.stadStatus,
     vlagZet: steden.vlagZet, limietZet: steden.limietZet, zetelZet: steden.zetelZet,
     zetelWeg: steden.zetelWeg, kernteamZet: steden.kernteamZet,

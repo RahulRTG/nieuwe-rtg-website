@@ -82,11 +82,14 @@ module.exports = ({ db, save, nu }) => {
     return true;
   }
 
+  // wie een bericht krijgt dat bij dit dossier hoort; gaat nooit een antwoord in
+  const sleutelVan = (soort, code) => (kijk()[sleutel(soort, code)] || {}).key || null;
+
   // voor het kantoor en de toetsen: hangt deze code aan een account, en aan welke codenaam
   function koppelingVan(soort, code) {
     const rij = kijk()[sleutel(soort, code)];
     return rij ? { soort: rij.soort, codenaam: rij.codenaam, sinds: rij.sinds, laatst: rij.laatst, aantal: rij.aantal } : null;
   }
 
-  return { met, vervalt, koppelingVan, ONBEKEND };
+  return { sleutelVan, met, vervalt, koppelingVan, ONBEKEND };
 };

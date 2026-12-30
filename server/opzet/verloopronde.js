@@ -19,6 +19,7 @@ module.exports = (kern) => {
     ['verloop-inkoop', () => kern.groothandel.ghLeverlus.loopAf()],
     ['verloop-handel', () => kern.handelsketen.keurherinnering()],
     ['gezin-mijlpalen', () => kern.rtf.achttien.ronde()],
+    ['verloop-opvang', () => kern.rtfos.opvang.ronde()],
     ['verloop-vrijwilliger', () => kern.rtfos.vrijwilligerportaal.aanmelding.verloop()]
   ];
   return () => Promise.all(BEURTEN.map(([naam, doe]) => klokbeurt(naam, doe)));

@@ -3,8 +3,8 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-30",
-  "commit": "6f5800d30",
-  "seconden": 5.7,
+  "commit": "febc345e9",
+  "seconden": 5.6,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -303141,91 +303141,91 @@
     {
      "naam": "kop",
      "soort": "functie",
-     "lijn": 22,
+     "lijn": 12,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "kaart",
      "soort": "functie",
-     "lijn": 23,
+     "lijn": 13,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "regel",
      "soort": "functie",
-     "lijn": 30,
+     "lijn": 20,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "knop",
      "soort": "functie",
-     "lijn": 31,
+     "lijn": 21,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "rij",
      "soort": "functie",
-     "lijn": 37,
+     "lijn": 27,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "formulier",
      "soort": "functie",
-     "lijn": 48,
+     "lijn": 38,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "vervang",
      "soort": "functie",
-     "lijn": 77,
+     "lijn": 67,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "toonCodes",
      "soort": "functie",
-     "lijn": 84,
+     "lijn": 74,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "toonGeheim",
      "soort": "functie",
-     "lijn": 99,
+     "lijn": 89,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "vraag",
      "soort": "functie",
-     "lijn": 123,
+     "lijn": 113,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "tweedeKaart",
      "soort": "functie",
-     "lijn": 134,
+     "lijn": 124,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "wijzig",
      "soort": "functie",
-     "lijn": 156,
+     "lijn": 146,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "open",
      "soort": "functie",
-     "lijn": 160,
+     "lijn": 150,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "teken",
      "soort": "functie",
-     "lijn": 173,
+     "lijn": 163,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "mailwissel",
      "soort": "functie",
-     "lijn": 194,
+     "lijn": 184,
      "geexporteerd": "onbekend"
     }
    ],
@@ -328188,121 +328188,121 @@
     {
      "naam": "$",
      "soort": "pijl",
-     "lijn": 15,
+     "lijn": 11,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "later",
      "soort": "functie",
-     "lijn": 28,
+     "lijn": 24,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "ruimTimers",
      "soort": "functie",
-     "lijn": 32,
+     "lijn": 28,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "post",
      "soort": "functie",
-     "lijn": 34,
+     "lijn": 30,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "api",
      "soort": "pijl",
-     "lijn": 41,
+     "lijn": 37,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "maak",
      "soort": "pijl",
-     "lijn": 42,
+     "lijn": 38,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "toon",
      "soort": "functie",
-     "lijn": 44,
+     "lijn": 40,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "laadUitnodigingen",
      "soort": "functie",
-     "lijn": 62,
+     "lijn": 58,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "telStart",
      "soort": "functie",
-     "lijn": 80,
+     "lijn": 76,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "persoon",
      "soort": "functie",
-     "lijn": 81,
+     "lijn": 77,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "kies",
      "soort": "functie",
-     "lijn": 87,
+     "lijn": 83,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "wacht",
      "soort": "functie",
-     "lijn": 136,
+     "lijn": 132,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "verder",
      "soort": "functie",
-     "lijn": 143,
+     "lijn": 139,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "openPotje",
      "soort": "functie",
-     "lijn": 146,
+     "lijn": 142,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "startDuel",
      "soort": "functie",
-     "lijn": 149,
+     "lijn": 145,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "zet",
      "soort": "functie",
-     "lijn": 162,
+     "lijn": 158,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "standRijen",
      "soort": "functie",
-     "lijn": 168,
+     "lijn": 164,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "fb",
      "soort": "functie",
-     "lijn": 175,
+     "lijn": 171,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "uitslag",
      "soort": "functie",
-     "lijn": 179,
+     "lijn": 175,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "begin",
      "soort": "functie",
-     "lijn": 188,
+     "lijn": 184,
      "geexporteerd": "onbekend"
     }
    ],

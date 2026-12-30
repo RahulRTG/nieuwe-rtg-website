@@ -13500,3 +13500,16 @@ en de ontbrekende stijleigenaar hersteld. Consolidatie: Bank blijft bij Geld-DS.
 Retirement: twee verweesde hulpklassen en dubbele historische toelichting.
 Binding: `../bronnen/main-0b95-integratie/huisregels-bron-manifest.json`.
 Taalbewijs, CURE-binding en volledige voorbereiding blijven afzonderlijk open.
+
+### Gezamenlijke integratie: taalbewijs en brongebonden documentgetallen
+
+Op `483ee3cbd` slagen build en 27/27 taalproeven zonder skips. De bestaande drie
+taalrapporten blijven expliciet beperkt tot de gemeten account- en terugvalroutes;
+geen certificering van alle vertalingen. Vastgelegd in `febc345e9`. De 33
+registerstappen slagen ook op die bron; 51 verouderde documentmarkeringen zijn
+via getallen.js bijgewerkt en de controle slaagt. Schuldreductie: actuele
+bronbinding en gedocumenteerde aantallen. Consolidatie: dezelfde producenten.
+Retirement: uitsluitend verouderde projecties vervangen; geen bewijsgrens
+verlaagd. Bewijs: `../bronnen/main-0b95-integratie/bouw-taal-483ee-manifest.json`
+en `../bronnen/main-0b95-integratie/ci-projecties-manifest.json`.
+Volledige kandidaatvoorbereiding en routejournalen volgen afzonderlijk.

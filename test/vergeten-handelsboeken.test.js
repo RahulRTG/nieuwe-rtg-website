@@ -1,7 +1,7 @@
 /* NA "VERWIJDER MIJN ACCOUNT" STAAT ZIJ OOK NIET MEER IN DE BOEKEN VAN DE HANDEL EN DE HULP
    (server/kern/vergeten/handelsboeken.js).
 
-   Acht collecties die geen vergeetbestand noemde. De ergste: een bestelling van het eigen merk
+   Negen collecties die geen vergeetbestand noemde. De ergste: een bestelling van het eigen merk
    bewaart de ECHTE naam en het e-mailadres van het lid, buiten de kluis.
 
    De toets vult elke collectie met een rij van haar en een rij van een ander, wist haar, en
@@ -26,6 +26,8 @@ function vul(w, merk) {
     verkoopDeals: { ref: 'KO' + w.accountId, soort: 'koop', supplierCode: 'AUTO', key: w.key, codenaam: w.codenaam, status: 'aangevraagd', bod: 18000, prijs: 18000,
       wens: merk + ' liefst zaterdag', adres: merk + 'straat 1', inruil: { merk: 'Volvo', model: 'V60', kenteken: merk, taxatie: 4000 },
       contract: { tekst: 'Koper ' + w.codenaam + ' koopt de auto.', getekend: { at: '2026-12-02T10:00:00.000Z', naam: w.naam } } },
+    contracten: { ref: 'RTG-C-' + w.accountId, soort: 'verhuur', supplierCode: 'HUUR', titel: 'Huur boot', tekst: 'Huurder ' + w.codenaam + ' huurt de boot.', velden: [{ label: 'adres', waarde: merk }],
+      partij: { kind: 'lid', key: w.key, codename: w.codenaam }, status: 'wacht', tekenZaak: null, tekenPartij: { naam: w.naam, at: '2026-12-02T10:00:00.000Z' }, gesloten: null },
     verzekerde: { id: 'v' + w.accountId, pas: 'SEG-' + w.accountId, codenaam: w.codenaam, memberKey: w.key, pakket: 'basis', sinds: '2026-01-01', status: 'actief' },
     declaratie: { id: 'd' + w.accountId, pas: 'SEG-' + w.accountId, codenaam: w.codenaam, omschrijving: merk + ' fysiotherapie', bedrag: 60, status: 'ingediend' },
     synergieKopen: { idem: 'k' + w.accountId, codenaam: w.codenaam, dealId: 'syn1', at: '2026-12-01T10:00:00.000Z' },
@@ -43,6 +45,7 @@ function opzet() {
     winkelBestellingen: [a.winkelBestellingen, b.winkelBestellingen],
     groothandelOrders: [a.groothandelOrders, b.groothandelOrders],
     verkoopDeals: [a.verkoopDeals, b.verkoopDeals],
+    contracten: [a.contracten, { ref: 'lidmaatschap', accountId: 99 }, b.contracten],
     zorgpolis: { SEGUR: { verzekerden: [a.verzekerde, b.verzekerde], declaraties: [a.declaratie, b.declaratie] } },
     synergieKopen: [a.synergieKopen, b.synergieKopen],
     codekoppelingen: { aaa: a.codekoppeling, bbb: b.codekoppeling },
@@ -57,7 +60,7 @@ const SESSIE = { key: ZIJ.key, codename: ZIJ.codenaam, account: { id: ZIJ.accoun
 // user-41 mag niet matchen in user-410
 const staatErIn = (tekst, w, merk) => [new RegExp(w.key + '(?![0-9])'), w.codenaam, w.email, w.naam, merk].filter(x => (x instanceof RegExp ? x.test(tekst) : tekst.includes(x))).map(String);
 
-test('vooraf staat zij in alle acht de collecties (anders bewijst de bezem niets)', () => {
+test('vooraf staat zij in alle negen de collecties (anders bewijst de bezem niets)', () => {
   const { db, boeken } = opzet();
   for (const tak of boeken.HANDELSBOEKEN) {
     assert.ok(Object.hasOwn(db.data, tak), tak + ' ontbreekt in de opzet');
@@ -96,7 +99,7 @@ test('van een ander verandert er niets, ook niet als zijn sleutel met de hare be
   boeken.wisHandelsboeken(ZIJ.key, ZIJ.codenaam, SESSIE);
   const d = db.data;
   const na = JSON.stringify({ winkelBestellingen: d.winkelBestellingen[1], groothandelOrders: d.groothandelOrders[1], verkoopDeals: d.verkoopDeals[1],
-    verzekerde: d.zorgpolis.SEGUR.verzekerden[1], declaratie: d.zorgpolis.SEGUR.declaraties[1], synergieKopen: d.synergieKopen[1],
+    contracten: d.contracten[2], verzekerde: d.zorgpolis.SEGUR.verzekerden[1], declaratie: d.zorgpolis.SEGUR.declaraties[1], synergieKopen: d.synergieKopen[1],
     codekoppeling: d.codekoppelingen.bbb, balieKlachten: d.balieKlachten[1], serviceZaken: d.serviceZaken[1] });
   assert.equal(na, voor);
 });
@@ -104,7 +107,7 @@ test('van een ander verandert er niets, ook niet als zijn sleutel met de hare be
 test('wat nog loopt hoort de zaak, zonder te horen wie het was', () => {
   const { bel, boeken } = opzet();
   boeken.wisHandelsboeken(ZIJ.key, ZIJ.codenaam, SESSIE);
-  assert.deepEqual(bel.map(b => b.code).sort(), ['AUTO', 'BOER', 'GROOT']);
+  assert.deepEqual(bel.map(b => b.code).sort(), ['AUTO', 'BOER', 'GROOT', 'HUUR']);
   assert.deepEqual(staatErIn(JSON.stringify(bel), ZIJ, 'WILMAPROEF'), []);
 });
 

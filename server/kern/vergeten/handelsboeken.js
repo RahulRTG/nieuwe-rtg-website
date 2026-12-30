@@ -1,11 +1,12 @@
 /* Vergeten, deelbestand "handelsboeken": WAT ER VAN EEN LID STAAT IN DE BOEKEN VAN DE HANDEL EN
-   DE HULP. Acht plekken die geen ander deelbestand noemde, en waar de wandeling van de bezem
+   DE HULP. Negen plekken die geen ander deelbestand noemde, en waar de wandeling van de bezem
    (test/vergeten.test.js) niet langs kwam. Na "verwijder mijn account" stond er dus nog:
 
      winkelBestellingen   zijn ECHTE naam en e-mailadres bij een bestelling van het eigen merk of
                           van een boerderij: de enige plek buiten de kluis waar die leesbaar stonden
      groothandelOrders    zijn sleutel en codenaam als klant van een groothandel
      verkoopDeals         zijn proefrit, zijn bod, zijn inruilauto en zijn adres bij een autobedrijf
+     contracten           het contract dat een zaak met hem sloot of hem voorlegde
      zorgpolis            zijn sleutel en codenaam als verzekerde, en zijn declaraties
      synergieKopen        welk pakket hij kocht, op codenaam
      codekoppelingen      welke toegangscode van een stichting aan zijn sleutel hing
@@ -71,6 +72,20 @@ const REGELS = {
       // het contract noemt hem bij zijn codenaam; de getekende tekst blijft, zijn naam niet
       if (x.contract && typeof x.contract.tekst === 'string') x.contract.tekst = OP_VERZOEK;
       if (x.contract && x.contract.getekend && typeof x.contract.getekend === 'object') x.contract.getekend = { at: x.contract.getekend.at || null };
+      n++;
+    }
+    return n;
+  },
+  // alleen zaakcontracten; een lidmaatschapscontract in dezelfde lijst heeft geen partij
+  contracten(tak, { key }, lopend) {
+    let n = 0;
+    for (const c of lijst(tak('contracten'))) {
+      if (!c || !c.partij || c.partij.kind !== 'lid' || c.partij.key !== key) continue;
+      if (c.status === 'wacht') { c.status = 'ingetrokken'; lopend.push({ code: c.supplierCode, wat: 'contract ' + c.ref }); }
+      c.partij = { kind: 'lid', key: WEG, codename: WEG };
+      c.tekst = OP_VERZOEK; c.velden = [];
+      if (c.tekenPartij) c.tekenPartij = { at: c.tekenPartij.at || null };
+      if (c.gesloten && c.gesloten.reden) delete c.gesloten.reden;
       n++;
     }
     return n;

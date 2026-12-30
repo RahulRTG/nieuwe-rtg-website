@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-30T09:56:59.606Z",
-    "commit": "f3fa0a75b",
+    "op": "2026-12-30T17:17:23.601Z",
+    "commit": "ae510a4ed",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/bedrijfsmaat.js",
@@ -58,7 +58,7 @@
       "herkomst": "mens",
       "regel": "Het lid zelf, het kantoor met de hand, en automatisch met regels die per situatie te kiezen zijn. Voorstel van Claude, nog te bevestigen: elke automatische regel staat standaard dicht, een lid zonder vastgelegd contract gaat nooit automatisch, en facturen en bewijsstukken blijven.",
       "kort": "Weggaan kan, en niemand verdwijnt stil.",
-      "handhaving": "kern/aanmeldingen/naargast.js (lid nu of aan het eind, kantoor met reden, drie regels standaard uit); test/naargast.test.js.",
+      "handhaving": "kern/aanmeldingen/naargast.js (lid nu of aan het eind, kantoor met reden, na opzegging vanzelf op de einddatum); test/naargast.test.js.",
       "stand": "gebouwd"
     },
     {

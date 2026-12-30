@@ -87,7 +87,7 @@ test('de tenantstand staat onder Instellingen, met de beweringen die NIET waar z
          een geweigerde sleutel blijft de kaart staan en zakt deze wacht met de
          reden -- waar 1000 ms verderop zakte op een knop die er niet was. */
       await wachtOpZichtbaar(page, '#inhoud');
-      await page.waitForSelector('.ds-edge__balk');
+      await page.waitForSelector('.ds-edge__balk', {state:'attached'});
       await page.click('[data-wk="settings"]');
       /* De stand is er pas als de server heeft geantwoord, en dat is aan twee
          dingen tegelijk te zien. De kop staat niet meer op de vaste tekst uit de

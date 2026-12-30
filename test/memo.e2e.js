@@ -179,7 +179,7 @@ test('Memo: opnemen en stoppen bewaart in de map Memo\'s, ook als het opzoeken t
     });
 
     /* opnemen en meteen stoppen: dat is sneller dan het opzoeken van de map */
-    await page.waitForSelector('.ds-edge__balk');
+    await page.waitForSelector('.ds-edge__balk', {state:'attached'});
     await edgeActies(page);
     await page.locator('#dsEdgeBlad').getByRole('button',{name:'Neem op',exact:true}).click();
     await page.waitForFunction(() => /Stop en bewaar/.test(document.querySelector('#opneem').textContent),

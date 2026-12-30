@@ -5,6 +5,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const pw = require('playwright');
+const { edgeUit } = require('./lib/edge-uit');
 const { startServer, stopHard, browserOpties, geenBrowser, letOpFouten, edgeActies } = require('./helper');
 
 test('Saloon houdt Edge bereikbaar bij lezen, bewaren, teruggaan en bronuitval', { skip: geenBrowser(pw) }, async () => {
@@ -33,7 +34,7 @@ test('Saloon houdt Edge bereikbaar bij lezen, bewaren, teruggaan en bronuitval',
     const fouten = []; letOpFouten(page, fouten);
     await page.addInitScript(token => { localStorage.setItem('rtg_member_token', token); localStorage.setItem('rtg_lang', 'nl'); }, lid.token);
     await page.goto(srv.base + '/apps/wereld.html');
-    await page.waitForSelector('.ds-edge__balk');
+    await page.waitForSelector('.ds-edge__balk',{state:'attached'});
     if (await page.locator('#rtg-cookie button').isVisible()) await page.locator('#rtg-cookie button').click();
     const kaart = page.locator('[data-saloon-id="nieuws:BODE:' + nieuw.artikel.id + '"]');
     const lezer = page.locator('#saloonArtikel');
@@ -43,7 +44,7 @@ test('Saloon houdt Edge bereikbaar bij lezen, bewaren, teruggaan en bronuitval',
     };
     async function meet() {
       await page.waitForSelector('.ds-edge__balk',{state:'attached'});
-      if(await page.locator('.ds-edge__ontvouw').isVisible()) await page.locator('.ds-edge__ontvouw').click();
+      await edgeUit(page);
       await page.waitForFunction(()=>{
         const r=document.querySelector('.ds-edge__balk').getBoundingClientRect();
         return r.left>=0 && r.right<=innerWidth+1 && r.bottom<=innerHeight+1 && r.width>0;
@@ -88,11 +89,16 @@ test('Saloon houdt Edge bereikbaar bij lezen, bewaren, teruggaan en bronuitval',
     assert.equal(await lezer.locator('[data-lezer-bewaar]').getAttribute('aria-pressed'), 'true');
     await lezer.locator('[data-terug]').click(); await lezer.waitFor({ state: 'hidden' });
     await page.evaluate(() => scrollTo(0, 0));
-    if(await page.locator('.ds-edge__ontvouw').isVisible()) await page.locator('.ds-edge__ontvouw').click();
+    await edgeUit(page);
     await page.locator('[data-ds-edge="menu"]').click();
     await page.locator('#dsEdgeBlad:not([hidden])').waitFor();
     assert.ok(await page.locator('#dsEdgeBlad a').count() >= 4);
-    assert.notEqual(await page.locator('#dsEdgeBlad').evaluate(n=>getComputedStyle(n).backdropFilter),'none');
+    // Het gedeelde DS-menu gebruikt nu een dekkend vlak, geen transparante blurlaag.
+    const vlak=await page.locator('#dsEdgeBlad').evaluate(n=>{const s=getComputedStyle(n);return {grond:s.backgroundColor,inkt:s.color,schaduw:s.boxShadow};});
+    const {kleur,opGrond}=require('../scripts/a11ykeuring'),grond=kleur(vlak.grond),inkt=kleur(vlak.inkt);
+    assert.ok(grond&&grond[3]===1&&inkt,'het menu heeft een meetbaar, dekkend contrastvlak');
+    assert.ok(opGrond(inkt,[grond]).verhouding>=4.5,'menutekst blijft leesbaar');
+    assert.notEqual(vlak.schaduw,'none','het menu behoudt zijn gedeelde systeemschaduw');
     await foto('saloon-menu-gebouwd'); await page.keyboard.press('Escape');
     await page.locator('[data-dichtbij]').click();
     assert.equal(await page.locator('#saloonKeuzes').getAttribute('open'), '');

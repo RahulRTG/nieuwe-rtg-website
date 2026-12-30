@@ -9,11 +9,11 @@ uiteenlopen; deze index zegt waar je moet zijn. Een deel zonder onderwerp staat
 er als een liggend streepje; de meter `delenZonderOnderwerp` in `NORM.json` telt ze en mag alleen
 omlaag.
 
-**75 bundels, 539 delen, 1 zonder onderwerp.**
+**78 bundels, 546 delen, 44 zonder onderwerp.**
 
 ## `apps/app-main.js`
 
-`public/apps/app-main/` -- 110 delen, 10657 regels in de delen
+`public/apps/app-main/` -- 111 delen, 10638 regels in de delen, waarvan 39 zonder onderwerp
 
 | deel | onderwerp |
 |---|---|
@@ -88,45 +88,46 @@ omlaag.
 | `app-main-29e.js` | Edge presenteert dezelfde accountgebonden gids |
 | `app-main-30.js` | de app-regie van de boardroom: uitgezette apps verdwijnen van het springboard |
 | `app-main-31.js` | Achtergrond (wallpaper) in het bedieningspaneel |
-| `app-main-31c.js` | Onderweg: de live reis |
-| `app-main-32.js` | het live-paneel: van modus wisselen |
-| `app-main-32a.js` | RTG Shared Assets: een koop is een aanvraag (kern/assets/aanvraag.js) |
-| `app-main-33.js` | een asset herroepen binnen de bedenktijd |
-| `app-main-34.js` | mijn zorgprofiel |
-| `app-main-34b.js` | het Onderweg-paneel: kaart, partners, handelingen en de bevestigde aankomst |
-| `app-main-35.js` | betalen met Face ID vanuit een rekeningregel |
-| `app-main-36.js` | een verblijf tonen: foto's en kamers |
-| `app-main-37.js` | de deur van kamer of entree openen, en een kamer boeken |
-| `app-main-38.js` | de artikelen van een partner, met drops die nog niet los zijn |
-| `app-main-39.js` | de cv-kaart: klaar of nog niet |
-| `app-main-40.js` | een chatbericht opmaken, met vertaling voor de ander |
-| `app-main-41.js` | sparren met Rahul, en de geparkeerde gedachten |
-| `app-main-42.js` | de verzoeken van partners om een niveau: u beslist |
-| `app-main-43.js` | de betaalgeschiedenis van de gratis gebruiker |
-| `app-main-44.js` | het gezinsblok: chatten en bellen met het gezin |
-| `app-main-45.js` | pushmeldingen aanzetten en de sleutel omzetten |
-| `app-main-46.js` | de details van een verzending |
-| `app-main-47.js` | de zakelijke specificatie op een factuur |
-| `app-main-48.js` | alles in een keer betalen |
-| `app-main-49.js` | het boekland van een zakelijk lid |
-| `app-main-49b.js` | De AI-kant van de app: de opener van Rahul en zijn regelantwoorden zonder backend |
-| `app-main-50.js` | de chatbellen van het Rahul-gesprek: een bericht als element, met wie het zei |
-| `app-main-51.js` | een betaalpartner kiezen |
-| `app-main-52.js` | het zakelijke blad: feed en lijsten |
-| `app-main-52b.js` | de reactieteller onder een bericht |
-| `app-main-53.js` | de ballon op de boardroom-knop |
-| `app-main-53b.js` | De Vooruit-kaart: uw termijnen, voor elke pas |
-| `app-main-53c.js` | De post-voorstellen: datums die zichzelf aandienen |
-| `app-main-54.js` | de Toestelkluis: eigen kopieen op het eigen toestel |
-| `app-main-55.js` | het thema van de vaste pas |
-| `app-main-56.js` | het zegel: aftellen en sluiten |
-| `app-main-56b.js` | RTG Scan: de scanknop van de leden-app |
-| `app-main-56c.js` | De Salon: de etalage van een partner en de tijdlijn |
-| `app-main-56d.js` | Een Salon-code is een sleutel, geen profielveld |
-| `app-main-57.js` | de zakelijke lade voor Business en Lifestyle |
-| `app-main-58.js` | de knoppen onder een Salon-bericht |
-| `app-main-59.js` | de afspraken en hun status |
-| `app-main-60.js` | van taal wisselen: alles opnieuw ophalen |
+| `app-main-31c.js` | -- |
+| `app-main-32.js` | -- |
+| `app-main-32a.js` | -- |
+| `app-main-33.js` | -- |
+| `app-main-34.js` | -- |
+| `app-main-34b.js` | -- |
+| `app-main-35.js` | -- |
+| `app-main-36.js` | -- |
+| `app-main-37.js` | -- |
+| `app-main-38.js` | -- |
+| `app-main-39.js` | -- |
+| `app-main-40.js` | -- |
+| `app-main-41.js` | -- |
+| `app-main-42.js` | -- |
+| `app-main-43.js` | -- |
+| `app-main-44.js` | -- |
+| `app-main-45.js` | -- |
+| `app-main-46.js` | -- |
+| `app-main-47.js` | -- |
+| `app-main-48.js` | -- |
+| `app-main-49.js` | -- |
+| `app-main-49b.js` | -- |
+| `app-main-50.js` | -- |
+| `app-main-51.js` | -- |
+| `app-main-52.js` | -- |
+| `app-main-52b.js` | -- |
+| `app-main-53.js` | -- |
+| `app-main-53b.js` | -- |
+| `app-main-53c.js` | -- |
+| `app-main-54.js` | -- |
+| `app-main-55.js` | -- |
+| `app-main-56.js` | -- |
+| `app-main-56b.js` | -- |
+| `app-main-56c.js` | -- |
+| `app-main-56d.js` | -- |
+| `app-main-57.js` | -- |
+| `app-main-58.js` | -- |
+| `app-main-59.js` | -- |
+| `app-main-60.js` | -- |
+| `app-main-60b.js` | HET VAKBEWIJS: de stukken die bij je WERK horen |
 
 ## `apps/backoffice.js`
 
@@ -247,7 +248,7 @@ omlaag.
 
 ## `apps/leverancier.js`
 
-`public/apps/leverancier/` -- 118 delen, 10081 regels in de delen
+`public/apps/leverancier/` -- 118 delen, 10091 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -447,7 +448,7 @@ omlaag.
 
 ## `apps/personeel.js`
 
-`public/apps/personeel/` -- 33 delen, 3355 regels in de delen
+`public/apps/personeel/` -- 33 delen, 3365 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -705,6 +706,24 @@ omlaag.
 | `clipdeler-01.js` | DE CLIPDELER -- korte video's die het toestel van de maker nooit verlaten |
 | `clipdeler-02.js` | de ontvangende kant van een gedeelde clip |
 
+## `shared/command.js`
+
+`public/shared/command-host/` -- 2 delen, 176 regels in de delen, waarvan 1 zonder onderwerp
+
+| deel | onderwerp |
+|---|---|
+| `01-toegang-en-werelden.js` | RTG Command: WIE ER NAAR BINNEN MAG, en waar Rahuls opdrachten heen gaan |
+| `02-bediening-en-levensloop.js` | -- |
+
+## `shared/command/werktafel.js`
+
+`public/shared/command/werktafel/` -- 2 delen, 99 regels in de delen, waarvan 2 zonder onderwerp
+
+| deel | onderwerp |
+|---|---|
+| `01-opbouw-en-kaders.js` | -- |
+| `02-indeling-en-levensloop.js` | -- |
+
 ## `shared/cookie.js`
 
 `public/shared/cookie/` -- 2 delen, 137 regels in de delen
@@ -732,6 +751,15 @@ omlaag.
 |---|---|
 | `drie-01.js` | Drie: de kleine, huiseigen 3D-laag van RTG |
 | `drie-02.js` | de buffers van een mesh naar de GPU |
+
+## `shared/edge/command-center.js`
+
+`public/shared/edge/command-center/` -- 2 delen, 152 regels in de delen, waarvan 1 zonder onderwerp
+
+| deel | onderwerp |
+|---|---|
+| `01-ingangen-en-navigatie.js` | Eén ingang, bestaande eigenaren |
+| `02-presentatie-en-levensloop.js` | -- |
 
 ## `shared/gebaar.js`
 
@@ -834,7 +862,7 @@ omlaag.
 
 ## `shared/klok.js`
 
-`public/shared/klok/` -- 5 delen, 577 regels in de delen
+`public/shared/klok/` -- 5 delen, 579 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -968,7 +996,7 @@ omlaag.
 
 ## `shared/rtg-schil.js`
 
-`public/shared/rtg-schil/` -- 8 delen, 816 regels in de delen
+`public/shared/rtg-schil/` -- 8 delen, 845 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -1052,7 +1080,7 @@ omlaag.
 
 ## `shared/werkos.js`
 
-`public/shared/werkos/` -- 7 delen, 455 regels in de delen
+`public/shared/werkos/` -- 7 delen, 460 regels in de delen
 
 | deel | onderwerp |
 |---|---|

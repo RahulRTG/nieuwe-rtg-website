@@ -3,10 +3,10 @@
  .ds-webstudio .wd-page[data-rtg-canvas-surface] { block-size:auto; overflow:visible; }
  .ds-webstudio .wd-page[data-rtg-canvas-surface] > main { flex:none; overflow:visible; }
  .ds-webstudio #hoofd { inline-size:100%; min-inline-size:0; block-size:auto; }
- .ds-webstudio header { display:flex; flex-wrap:wrap; align-items:center; gap:var(--ds-ruimte-3); }
- .ds-webstudio header h1 { margin:0; font-size:1.6rem; }
- .ds-webstudio header .ey { color:var(--ds-inkt-zacht); font-size:var(--ds-maat-klein); }
- .ds-webstudio header .titelin { flex:1 1 16rem; inline-size:auto; }
+ .ds-webstudio .ds-studio-kop { display:flex; flex-wrap:wrap; align-items:center; gap:var(--ds-ruimte-3); }
+ .ds-webstudio .ds-studio-kop h1 { margin:0; font-size:1.6rem; }
+ .ds-webstudio .ds-studio-kop .ey { color:var(--ds-inkt-zacht); font-size:var(--ds-maat-klein); }
+ .ds-webstudio .ds-studio-kop .titelin { flex:1 1 16rem; inline-size:auto; }
  .ds-webstudio :is(.kleurbalk,.ds-studio-acties,.adresrij,.lint) { display:flex; flex-wrap:wrap; align-items:center; gap:var(--ds-ruimte-3); }
  .ds-webstudio .ds-studio-acties { max-inline-size:76rem; margin-inline:auto; padding:var(--ds-ruimte-4) var(--ds-ruimte-6); }
  .ds-webstudio .ds-studio-acties button { min-block-size:var(--ds-doel); padding:var(--ds-ruimte-3); font:inherit; border:1px solid var(--ds-lijnkleur); border-block-end-color:var(--ds-detail-groen); background:var(--ds-grond); color:var(--ds-inkt); border-radius:var(--ds-radius-inhoud); cursor:pointer; }
@@ -30,9 +30,9 @@
  .ds-webstudio .ds-studio-regelsterk { font-weight:600; }
  .ds-webstudio .ds-studio-regelzacht { opacity:.8; }
  .ds-webstudio .ds-studio-regelkop { font-family:var(--ds-letter-display); margin-block-end:var(--ds-ruimte-4); }
- .ds-webstudio[data-studio-toegang="nee"] header :is(input,button,.swatches,.ds-studio-instellingen),.ds-webstudio[data-studio-toegang="nee"] .ds-studio-acties { display:none; }
+ .ds-webstudio[data-studio-toegang="nee"] .ds-studio-kop :is(input,button,.swatches,.ds-studio-instellingen),.ds-webstudio[data-studio-toegang="nee"] .ds-studio-acties { display:none; }
  @media(max-width:40rem) {
-  .ds-webstudio header .titelin { flex-basis:100%; }
+  .ds-webstudio .ds-studio-kop .titelin { flex-basis:100%; }
   .ds-webstudio .ds-studio-acties { padding-inline:var(--ds-ruimte-4); }
  }
 }

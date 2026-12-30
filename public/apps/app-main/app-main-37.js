@@ -1,4 +1,3 @@
-/* de deur van kamer of entree openen, en een kamer boeken */
     const dk = $('#vbDeurKamer'); if (dk) dk.addEventListener('click', () => deur('kamer'));
     const de = $('#vbDeurEntree'); if (de) de.addEventListener('click', () => deur('entree'));
     // een kamer boeken: datums kiezen, een knop, het huis bevestigt
@@ -80,3 +79,4 @@
       (v.bericht ? '<div class="s-o2xnz3">' + esc(v.bericht) + '</div>' : '') +
       '<div class="s-12wf5w5">' + v.items.map(i => esc(i.naam)).join(' · ') + '</div><div class="s-1k33i11">' + T('rt.m.van','van') + ' ' + esc(v.van) + '</div></div>').join('');
     // de artikelen
+/* de artikelen van een partner, met drops die nog niet los zijn */

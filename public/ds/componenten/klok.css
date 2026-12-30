@@ -1,0 +1,40 @@
+/* Gedeelde klok: dezelfde tijdowner, centrale presentatie. */
+@layer rtg.component {
+.ds-scherm .rtg-klok{display:inline-flex;align-items:baseline;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.ds-scherm .rtg-klok .ku{font-family:var(--ds-letter-display);font-weight:400;letter-spacing:0.02em;}
+.ds-scherm .rtg-klok .ks{font-family:var(--ds-letter-display);font-weight:400;font-size:0.5em;opacity:0.85;margin-inline-start:0.1em;}
+.ds-scherm .rtg-klok .km{font-family:var(--ds-letter-tekst);font-weight:400;font-size:0.26em;letter-spacing:0.08em;color:var(--ds-metaal);margin-inline-start:0.22em;min-inline-size:3.6ch;text-align:start;align-self:center;}
+@media (prefers-reduced-motion: reduce){
+.ds-scherm .rtg-klok .km{display:none;}
+}
+.ds-scherm .rtg-ring{position:relative;display:inline-flex;align-items:center;justify-content:center;inline-size:var(--rtg-klok-maat);block-size:var(--rtg-klok-maat);}
+.ds-scherm .rtg-ring::before{content:"";position:absolute;inset:1.5%;border-radius:var(--ds-radius-cirkel);pointer-events:none;box-shadow:var(--ds-schaduw-inhoud);}
+.ds-scherm .rtg-ring::after{content:"";position:absolute;inset:1.5%;border-radius:var(--ds-radius-cirkel);pointer-events:none;z-index:2;background:radial-gradient(ellipse 62% 48% at 28% 20%,var(--ds-oppervlak-zacht) 0%,var(--ds-oppervlak-zacht) 42%,var(--ds-oppervlak-zacht) 68%),linear-gradient(160deg,var(--ds-oppervlak-zacht) 0%,var(--ds-oppervlak-zacht) 38%);box-shadow:var(--ds-schaduw-inhoud);animation:rtgGlas 24s ease-in-out infinite alternate;}
+@keyframes rtgGlas{
+from{transform:translate(0,0);}
+to{transform:translate(1.2%,0.8%);}
+}
+@media (prefers-reduced-motion:reduce){
+.ds-scherm .rtg-ring::after{animation:none;}
+}
+.ds-scherm .rtg-ring svg{position:absolute;inset:0;inline-size:100%;block-size:100%;overflow:visible;}
+.ds-scherm .rtg-ring .rr-rand{fill:none;stroke:var(--ds-metaal);stroke-opacity:0.5;stroke-width:0.7;}
+.ds-scherm .rtg-ring .rr-rehaut{fill:none;stroke:var(--ds-inkt);stroke-opacity:0.05;stroke-width:0.6;}
+.ds-scherm .rtg-ring .rr-flens{fill:none;stroke:var(--ds-accent);stroke-opacity:0.3;stroke-width:0.7;}
+.ds-scherm .rtg-ring .rr-golf{stroke:var(--ds-accent);stroke-opacity:0.07;stroke-width:0.4;}
+.ds-scherm .rtg-ring .rr-min{stroke:var(--ds-inkt);stroke-opacity:0.26;stroke-width:0.55;}
+.ds-scherm .rtg-ring .rr-vijf{stroke:var(--ds-metaal);stroke-opacity:0.85;stroke-width:1.0;}
+.ds-scherm .rtg-ring .rr-index{fill:var(--ds-metaal);}
+.ds-scherm .rtg-ring .rr-lume{fill:var(--ds-inkt);}
+.ds-scherm .rtg-ring .rr-naam{fill:var(--ds-metaal);font-family:var(--ds-letter-tekst);font-size:4.6px;font-weight:500;letter-spacing:0.12em;}
+.ds-scherm .rtg-ring .rr-venster{fill:var(--ds-oppervlak);}
+.ds-scherm .rtg-ring .rr-vensterlijst{fill:none;stroke:var(--ds-metaal);stroke-opacity:0.8;stroke-width:0.9;}
+.ds-scherm .rtg-ring .rr-datum{fill:var(--ds-inkt);font-family:var(--ds-letter-display);font-size:7.4px;font-variant-numeric:tabular-nums;}
+.ds-scherm .rtg-ring .rr-dagtekst{fill:var(--ds-inkt);font-family:var(--ds-letter-display);font-size:6.4px;letter-spacing:0.03em;}
+.ds-scherm .rtg-ring .rr-sec{stroke:var(--ds-metaal);stroke-width:0.5;stroke-linecap:round;}
+.ds-scherm .rtg-ring .rr-seccw{fill:var(--ds-metaal);}
+.ds-scherm .rtg-ring .rr-seclolring{fill:var(--ds-oppervlak);stroke:var(--ds-metaal);stroke-width:0.7;}
+.ds-scherm .rtg-ring .rr-plaat-a{stop-color:var(--ds-oppervlak);}
+.ds-scherm .rtg-ring .rr-plaat-b{stop-color:var(--ds-oppervlak-zacht);}
+.ds-scherm .rtg-ring .rr-plaat-c{stop-color:var(--ds-grond);}
+}

@@ -18,8 +18,7 @@ test('Magnaat houdt Naar de inhoud als eerste tabstop, ook zonder geladen deskto
         const page = await ctx.newPage();
         if (!desktop) await page.route('**/shared/interface/world-desktop-surface.js*', r => r.abort());
         await page.goto(srv.base+'/apps/magnaat.html');
-        await page.waitForSelector('.rtg-v4-header');
-        await page.addStyleTag({url:srv.base+'/shared/rtg-magnaat-2026.css'});
+        await page.locator('.ds-edge__balk').waitFor({state:'attached'});
         await page.evaluate(() => { if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); });
         await page.keyboard.press('Tab');
         assert.equal(await page.evaluate(() => document.activeElement.matches('a.rtg-spring,a.wd-skip,a.skip')),true,

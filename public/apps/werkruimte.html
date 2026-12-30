@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -8,38 +8,22 @@
 <meta name="theme-color" content="#0C0C0B">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/dagkleur.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<link href="/shared/rtg-ontwerp.css" rel="stylesheet">
-<link href="/shared/rtg-schil.css?v=edge2" rel="stylesheet">
-<link href="/shared/rtg-edge-system.css?v=edge2" rel="stylesheet">
+
 <!-- de vorm van de mediamelding hoort bij de mediapoort: zonder dit blad
      staat de uitleg er wel, maar ongestileerd -->
-<link href="/shared/media.css" rel="stylesheet">
-<style>
-  /* De werkruimte is geen pagina die scrolt maar een vlak dat het scherm vult.
-     Daarom hier geen max-width: extra pixels horen extra RTG te tonen en niet
-     bredere marges (WERKRUIMTE.md par. 8). */
-  html,body{height:100%;margin:0;overflow:hidden;}
-  a.terugmobiel{display:inline-block;margin-top:.5rem;font-size:.76rem;
-    color:var(--rtg-soft);text-decoration:none;letter-spacing:.04em;}
-  a.terugmobiel:hover,a.terugmobiel:focus-visible{color:var(--rtg-goud);}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
-<script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+
+<!-- Deze route IS de werkruimte; RTGSchil bezit de kaders, DS bezit Edge. -->
+
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 </head>
 <!-- data-ios-uit: deze pagina IS de schil. Een hamburger met een app-menu zou
      hier een tweede navigator naast de console zetten, en twee navigators is er
      een te veel. De weg terug staat daarom expliciet in de console zelf; zonder
      die link zou dit attribuut een uitweg zijn in plaats van een keuze. -->
-<body class="rtg-stijl" data-rtg-modus="pro" data-rtg-schil="standaard" data-ios-uit data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard">
+<body class="ds-scherm ds-ruimte" data-ds-schermtype="canvas" data-ds-nadruk="gereedschap" data-rtg-modus="pro" data-ios-uit data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard">
 
 <main class="rtg-werkruimte" id="ruimte">
   <!-- De console: het anker van de werkruimte, geen menu met twintig apps maar
@@ -53,12 +37,17 @@
 
     <div class="blok console-zoek">
       <div class="bloknaam">Vraag of open iets</div>
-      <input class="zoek" id="zoek" placeholder="&#8984;K  Reizen, Veilig, Ibiza..." aria-label="Zoeken of openen">
+      <button type="button" class="zoek" id="zoek">Zoeken of openen · ⌘K</button>
     </div>
 
     <div class="blok console-werelden">
       <div class="bloknaam" id="wereldLabel">Werelden</div>
       <div class="rijtje" id="werelden"></div>
+    </div>
+
+    <div class="blok console-indeling">
+      <label for="ruimteIndeling">Werkvlakken</label>
+      <select id="ruimteIndeling"><option value="2">Twee naast elkaar</option><option value="1">Eén werkvlak</option></select>
     </div>
 
     <div class="blok console-actief">
@@ -99,11 +88,8 @@
      elke surface, en dat moet gebeuren voordat er een frame wordt gemaakt. -->
 <script src="/shared/media.js"></script>
 <script src="/shared/rtg-edge-worlds.js"></script>
-<script src="/shared/rtg-edge-icons.js"></script>
-<script src="/shared/rtg-edge-library.js"></script>
-<script src="/shared/rtg-edge-system.js"></script>
 <script src="/shared/objectverwijzing.js"></script>
-<script src="/shared/rtg-schil.js?v=ef1bc436"></script>
+<script src="/shared/rtg-schil.js?v=3f4df62f"></script>
 <script>
 (() => {
   const $ = s => document.querySelector(s);
@@ -160,21 +146,11 @@
     $('#ruimteTerug').textContent = '‹ Personeelsingang';
   }
 
-  RTGEdge.start({
-    world: modus.wereld,
-    workspace: true,
-    context: { scope: modus.label, title: WERELDEN[0].naam, tool: WERELDEN[0].id, actie: modus.actie + ' ' + WERELDEN[0].naam },
-    onTool: (id) => {
-      const app = WERELDEN.find(x => x.id === id);
-      if (app) RTGSchil.open(app.id, { naam: app.naam, url: app.url, kort: app.naam });
-    },
-    onAction: () => {
-      const actief = RTGSchil.actief;
-      if (actief) actief.el.querySelector('iframe')?.focus();
-    }
+  document.body.dataset.rtgWorld = modus.wereld;
+  $('#ruimteIndeling').addEventListener('change', () => {
+    document.body.dataset.dsRuimteIndeling = $('#ruimteIndeling').value;
+    window.dispatchEvent(new Event('resize'));
   });
-  document.body.classList.add('rtg-edge-workspace');
-  RTGEdge.setLayout(innerWidth < 768 ? 1 : 2);
 
   const schil = RTGSchil.start({ vak: $('#ruimte'), console: $('#console'), apps: WERELDEN, actionPrefix: modus.actie });
 
@@ -206,7 +182,7 @@
     $('#palet').hidden = false; paletKeuze = 0;
     $('#paletIn').value = ''; $('#paletIn').focus(); paletTeken();
   }
-  function paletDicht() { $('#palet').hidden = true; }
+  function paletDicht() { $('#palet').hidden = true; $('#zoek').focus({ preventScroll: true }); }
   $('#paletIn').addEventListener('input', () => { paletKeuze = 0; paletTeken(); });
   $('#paletIn').addEventListener('keydown', (e) => {
     const t = RTGSchil.palet($('#paletIn').value);
@@ -217,12 +193,12 @@
   });
   $('#palet').addEventListener('click', (e) => { if (e.target.id === 'palet') paletDicht(); });
   // de zoekregel in de console opent hetzelfde palet: EEN ingang, twee plekken
-  $('#zoek').addEventListener('focus', paletOpen);
+  $('#zoek').addEventListener('click', paletOpen);
   document.addEventListener('keydown', (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); paletOpen(); }
   });
   // de Zoeken-knop van de schil doet wat ⌘K doet (de Edge vangt ⌘K als hij aanstaat)
-  $('#ruimte').addEventListener('rtg-palet-open', () => { if (RTGEdge.active) RTGEdge.openFunctions(); else paletOpen(); });
+  $('#ruimte').addEventListener('rtg-palet-open', paletOpen);
 
   /* Een kamer bewaren (stap 5). Bewust met een naam die u zelf geeft: "Mijn
      Directie" onthoudt u, "Werkruimte 3" niet. */
@@ -231,41 +207,6 @@
     if (n) RTGSchil.bewaarRuimte(n);
   }
   $('#bewaar').addEventListener('click', bewaarKamer);
-
-  /* De oude brede console is in de standaardrand bewust onzichtbaar. Bewaarde
-     schermindelingen blijven daarom als echte functie in de linkerrand staan:
-     niets verdwijnt alleen omdat de bediening dunner is geworden. */
-  function tekenRandRuimtes() {
-    const groepen = document.querySelector('.rtg-edge-groups');
-    if (!groepen) return;
-    let groep = groepen.querySelector('.rtg-edge-workspace-group');
-    if (!groep) {
-      groep = document.createElement('section');
-      groep.className = 'rtg-edge-group rtg-edge-workspace-group';
-      groepen.prepend(groep);
-    }
-    groep.replaceChildren();
-    const kop = document.createElement('h3');
-    kop.textContent = 'Schermindelingen';
-    groep.appendChild(kop);
-    const lijst = document.createElement('div');
-    lijst.className = 'rtg-edge-workspaces';
-    const bewaar = document.createElement('button');
-    bewaar.type = 'button'; bewaar.dataset.edgeBewaar = '';
-    bewaar.textContent = 'Huidige indeling bewaren';
-    bewaar.addEventListener('click', bewaarKamer);
-    lijst.appendChild(bewaar);
-    RTGSchil.ruimtes.forEach(naam => {
-      const knop = document.createElement('button');
-      knop.type = 'button'; knop.dataset.edgeRuimte = naam;
-      knop.textContent = naam;
-      knop.addEventListener('click', () => RTGSchil.haalRuimte(naam));
-      lijst.appendChild(knop);
-    });
-    groep.appendChild(lijst);
-  }
-  tekenRandRuimtes();
-  document.querySelector('.rtg-edge-menu')?.addEventListener('click', () => setTimeout(tekenRandRuimtes));
 
   // Een gekozen functie uit een wereldrand opent meteen actief. Zonder keuze
   // begint de werkruimte met twee surfaces, zodat de tafel direct leesbaar is.

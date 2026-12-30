@@ -1,0 +1,26 @@
+/* app aanvullend: bestaande schermowner, centrale DS-presentatie. */
+@layer rtg.component {
+.ds-ledenapp #passStartup{position:relative;z-index:250;pointer-events:auto;box-sizing:border-box;max-inline-size:640px;margin:24px auto;padding:28px;background:var(--rtg-world-card,var(--ds-oppervlak-zacht));color:var(--rtg-world-ink,var(--ds-inkt-zacht));border:1px solid var(--rtg-world-line,var(--ds-lijnkleur));font:400 16px/1.6 Inter,system-ui,sans-serif;}
+.ds-ledenapp #passStartup[hidden]{display:none;}
+.ds-ledenapp #passStartup h2{font:500 26px/1.25 Inter,system-ui,sans-serif;margin:0 0 12px;}
+.ds-ledenapp #passStartup button{min-block-size:44px;padding:10px 18px;border:1px solid currentColor;background:transparent;color:inherit;font:inherit;cursor:pointer;}
+}
+
+@layer rtg.component {
+.ds-ledenapp .zg-ov{position:fixed;inset:0;z-index:99998;background:var(--ds-oppervlak-zacht);backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center;}
+.ds-ledenapp .zg-card{background:var(--bg,var(--ds-oppervlak-zacht));color:var(--txt,var(--ds-inkt));inline-size:100%;max-inline-size:520px;border-radius:0;padding:1.3rem 1.3rem calc(1.3rem + env(safe-area-inset-bottom,0));max-block-size:92vh;overflow-y:auto;}
+.ds-ledenapp .zg-card h3{font-family:var(--ds-letter-display);font-weight:500;font-size:1.25rem;margin:.1rem 0 .2rem;}
+.ds-ledenapp .zg-sub{color:var(--soft,var(--ds-inkt-zacht));font-size:.82rem;margin-block-end:1rem;}
+.ds-ledenapp .zg-opt{display:flex;align-items:center;gap:.7rem;padding:.7rem .2rem;border-block-end:1px solid var(--line,var(--ds-lijnkleur));cursor:pointer;font-size:.95rem;}
+.ds-ledenapp .zg-opt input{inline-size:20px;block-size:20px;accent-color:var(--ds-detail-rood);}
+.ds-ledenapp .zg-btn{inline-size:100%;margin-block-start:1rem;background:var(--ds-detail-rood-vlak);color:var(--ds-inkt);border:none;border-radius:0;padding:.85rem;font-weight:600;font-family:var(--ds-letter-tekst);font-size:.95rem;cursor:pointer;}
+.ds-ledenapp .zg-btn.sec{background:none;border:1px solid var(--line,var(--ds-lijnkleur));color:var(--soft,var(--ds-inkt-zacht));}
+.ds-ledenapp .zg-qrwrap{text-align:center;}
+.ds-ledenapp .zg-qr{background:var(--ds-oppervlak-zacht);display:inline-block;padding:14px;border-radius:0;margin:.4rem 0;}
+.ds-ledenapp .zg-qr canvas{display:block;inline-size:min(64vw,260px);block-size:auto;image-rendering:pixelated;}
+.ds-ledenapp .zg-badge{display:inline-flex;align-items:center;gap:.4rem;background:var(--ds-detail-goud-vlak);color:var(--ds-detail-goud);border:1px solid var(--ds-lijnkleur);border-radius:0;padding:.3rem .8rem;font-size:.78rem;font-weight:600;margin:.2rem 0;}
+.ds-ledenapp .zg-claims{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center;margin:.6rem 0;}
+.ds-ledenapp .zg-claim{background:var(--ds-detail-rood-vlak);color:var(--ds-detail-rood);border-radius:0;padding:.25rem .7rem;font-size:.8rem;font-weight:600;}
+.ds-ledenapp .zg-tel{font-size:.8rem;color:var(--soft,var(--ds-inkt-zacht));}
+.ds-ledenapp .zg-qr {background:var(--ds-cover-inkt);}
+}

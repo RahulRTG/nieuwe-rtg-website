@@ -87,5 +87,5 @@
   var ccBoard = $('#osCcBoardroom');
   if (ccBoard) ccBoard.addEventListener('click', function () {
     sluitScrims();
-    location.href = '/apps/boardroom.html';
+    window.location.assign('/apps/boardroom.html');
   });

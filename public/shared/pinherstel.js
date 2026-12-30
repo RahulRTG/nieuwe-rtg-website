@@ -79,7 +79,7 @@ function opvangen(API, T){
       const r = await API.call('/pin/vergeten', {});
       if (r && r.devPinUrl) {
         // geen post ingesteld: meteen door naar het scherm dat de nieuwe pin zet
-        location.href = r.devPinUrl;
+        window.location.assign(r.devPinUrl);
         return;
       }
       fout.classList.add('ds-pinherstel__melding--goed');

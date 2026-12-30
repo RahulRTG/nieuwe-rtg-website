@@ -1,4 +1,3 @@
-/* de chatbellen van het Rahul-gesprek: een bericht als element, met wie het zei */
   function bubble(text, who){
     const el = document.createElement('div');
     el.className = 'bubble ' + who;
@@ -125,3 +124,4 @@
       lijst.map(s => '<button class="js-dppick" data-code="' + s.code + '" style="display:flex;align-items:center;gap:0.6rem;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:0;padding:0.6rem 0.8rem;margin-bottom:0.4rem;color:var(--txt);font-family:inherit;cursor:pointer;"><span class="s-prlthd">' + (s.icon || RTGGlyf.svgHTML('gebouw')) + '</span><span><b class="s-2ty0gz">' + escT(s.name) + '</b><span style="display:block;font-size:0.68rem;color:var(--soft);">' + escT(s.typeLabel || '') + (s.city ? ' · ' + escT(s.city) : '') + '</span></span></button>').join('') +
       '</div>';
     ov.querySelector('#dpPickX').addEventListener('click', () => ov.remove());
+/* een betaalpartner kiezen */

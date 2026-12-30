@@ -1,0 +1,29 @@
+/* kantoren opmaak: bestaande schermowner, centrale DS-presentatie. */
+@layer rtg.component {
+@media (max-width:760px){
+.ds-kantoren .betaal-providers{grid-template-columns:1fr;}
+}
+}
+
+@layer rtg.component {
+ .ds-kantoren :is(.wrap,.kaart,.taakrij,.rp-tools,.rp-grid,.rp-columns) {min-inline-size:0;max-inline-size:100%;}
+ .ds-kantoren :is(input,select,textarea,button) {min-inline-size:0;max-inline-size:100%;overflow-wrap:anywhere;}
+ .ds-kantoren :is(.taakrij,.kantoor-nav,#kTabs,.rp-tools) {flex-wrap:wrap;}
+ .ds-kantoren #reisPlanner {overflow-wrap:anywhere;}
+ .ds-kantoren .rp-grid,.ds-kantoren .rp-columns {grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));}
+}
+
+@layer rtg.component {
+.ds-kantoren .kantoor-hotelkamer {display:flex;flex-wrap:wrap;gap:var(--ds-ruimte-2);font-size:var(--ds-maat-klein);padding-block:var(--ds-ruimte-1);}
+.ds-kantoren .kantoor-hotelkamer > span {min-inline-size:0;overflow-wrap:anywhere;}
+}
+
+@layer rtg.component {
+.ds-kantoren #kTabs button[data-tab] {white-space:normal;overflow-wrap:anywhere;line-height:1.5;}
+.ds-kantoren .ds-meta {overflow-wrap:anywhere;white-space:normal;}
+}
+
+@layer rtg.scherm {
+ .ds-kantoren #hoofd {background:var(--ds-grond);color:var(--ds-inkt);min-block-size:100dvh;}
+ .ds-kantoren #kIcoon svg {inline-size:var(--ds-ruimte-8);block-size:var(--ds-ruimte-8);}
+}

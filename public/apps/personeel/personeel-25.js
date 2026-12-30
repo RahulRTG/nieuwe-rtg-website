@@ -138,3 +138,13 @@
     extra: { houder: '#pdaExtra', knop: '.pda-app' } });
   startPersoneel();
 })();
+
+function personeelFotoBron(personeelFotoBronElement,personeelFotoBronAdres) {
+ if (!(personeelFotoBronElement instanceof HTMLImageElement)) return;
+ personeelFotoBronElement.src=personeelFotoBronAdres;
+}
+
+function personeelLinkDoel(personeelLinkDoelElement,personeelLinkDoelAdres) {
+ if (!(personeelLinkDoelElement instanceof HTMLAnchorElement)) return;
+ personeelLinkDoelElement.href=personeelLinkDoelAdres;
+}

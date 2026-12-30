@@ -46,7 +46,7 @@ test('FROM ZERO: voorzijde, Vandaag, kiezen, plannen, schrappen en de dag afslui
     await page.click('[data-vn-doe]');
     await waarom(/Werk aan je eigen portfolio-site/);
     await edgeActies(page);
-    const edgeControls = page.locator('.rtg-adaptive-controls');
+    const edgeControls = page.locator('#dsEdgeBlad');
     assert.equal(await edgeControls.getByRole('button', { name: 'Werk aan je eigen portfolio-site', exact: true }).count(), 1,
       'de Edge toont de actuele hoofdactie precies eenmaal');
     assert.equal(await edgeControls.getByRole('button', { name: 'Kies wat je gaat maken', exact: true }).count(), 0,

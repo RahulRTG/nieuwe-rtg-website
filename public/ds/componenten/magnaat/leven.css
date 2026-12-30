@@ -1,0 +1,69 @@
+/* Magnaat leven: bestaande scenario-owner, centrale presentatie. */
+@layer rtg.component {
+.ds-magnaat .vn-waarom{list-style:none;padding:0;margin:0 0 1.2rem;font-size:.78rem;color:var(--ds-inkt-zacht);line-height:1.6;}
+.ds-magnaat .vn-waarom b{color:var(--ds-inkt);font-weight:600;}
+.ds-magnaat .vn-kop{display:flex;justify-content:space-between;align-items:end;gap:1rem;margin-block-end:1rem;}
+.ds-magnaat .vn-kop p{color:var(--ds-inkt-zacht);font-size:.8rem;margin:.2rem 0 0;}
+.ds-magnaat .vn-tempo{display:inline-flex;flex-wrap:wrap;max-inline-size:100%;gap:.4rem;align-items:center;font-size:.72rem;color:var(--ds-inkt-zacht);margin-block-start:.4rem;}
+.ds-magnaat .vn-tempo select{max-inline-size:100%;background:var(--ds-grond);color:var(--ds-inkt);border:1px solid var(--ds-lijnkleur);padding:.2rem .4rem;min-block-size:24px;}
+.ds-magnaat .vn-kas small{display:block;color:var(--ds-inkt-zacht);font-size:.7rem;}
+.ds-magnaat .vn-kas b{font-size:1.6rem;font-family:var(--ds-letter-display);font-weight:500;}
+.ds-magnaat .vn-kas b.vn-rood{color:var(--ds-detail-rood);}
+.ds-magnaat .vn-aandacht{list-style:none;padding:0;margin:0 0 1rem;}
+.ds-magnaat .vn-a{border-inline-start:2px solid var(--ds-lijnkleur);padding:.45rem .8rem;margin:.3rem 0;font-size:.82rem;}
+.ds-magnaat .vn-a.vn-s-nood,.ds-magnaat .vn-a.vn-s-slecht{border-inline-start-color:var(--ds-detail-rood);}
+.ds-magnaat .vn-a.vn-s-vraag{border-inline-start-color:var(--ds-inkt);}
+.ds-magnaat .vn-agenda{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.4rem;margin-block-end:1.5rem;}
+.ds-magnaat .vn-dag{border:1px solid var(--ds-lijnkleur);padding:.55rem;display:flex;flex-direction:column;gap:.3rem;font-size:.74rem;min-inline-size:0;}
+.ds-magnaat .vn-dag.vn-vandaag{border-color:var(--ds-accent);}
+.ds-magnaat .vn-dag small{color:var(--ds-inkt-zacht);font-size:.68rem;}
+.ds-magnaat .vn-item{display:flex;align-items:center;gap:.3rem;flex-wrap:wrap;background:var(--ds-oppervlak-zacht);padding:.25rem .35rem;}
+.ds-magnaat .vn-item em{font-style:normal;color:var(--ds-inkt-zacht);}
+.ds-magnaat .vn-betaal{border-inline-start:2px solid var(--ds-lijnkleur);}
+.ds-magnaat .vn-betaal.vn-open{border-inline-start-color:var(--ds-detail-rood);}
+.ds-magnaat .vn-schrap{margin-inline-start:auto;background:none;border:0;color:var(--ds-inkt-zacht);cursor:pointer;min-inline-size:24px;min-block-size:24px;}
+.ds-magnaat .vn-drie{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-block-end:.6rem;}
+.ds-magnaat .vn-drie div{border:1px solid var(--ds-lijnkleur);padding:.8rem;}
+.ds-magnaat .vn-drie small,.ds-magnaat .vn-drie span{display:block;color:var(--ds-inkt-zacht);font-size:.72rem;}
+.ds-magnaat .vn-drie b{display:block;font-family:var(--ds-letter-display);font-weight:500;font-size:1.4rem;margin:.2rem 0;}
+.ds-magnaat .vn-contact{border-block-end:1px solid var(--ds-lijnkleur);padding:.7rem 0;}
+.ds-magnaat .vn-contact small{display:block;color:var(--ds-inkt-zacht);font-size:.72rem;}
+.ds-magnaat .vn-rondes{margin:.4rem 0;padding-inline-start:1.1rem;font-size:.8rem;}
+.ds-magnaat .vn-stadbalk{border:1px solid var(--ds-lijnkleur);padding:.6rem 1rem;font-size:.8rem;line-height:1.5;}
+.ds-magnaat .vn-stadcode{font-family:var(--ds-letter-tekst);letter-spacing:.16em;}
+.ds-magnaat .vn-spelers{margin:.6rem 0;padding-inline-start:1.1rem;font-size:.82rem;line-height:1.7;}
+.ds-magnaat .vn-verhaal{border-block-start:1px solid var(--ds-lijnkleur);padding:.7rem 0;}
+.ds-magnaat .vn-verhaal small{display:block;color:var(--ds-inkt-zacht);}
+.ds-magnaat .vn-nood,.ds-magnaat .vn-fout{border:1px solid var(--ds-detail-rood);padding:.8rem 1rem;font-size:.82rem;line-height:1.5;}
+.ds-magnaat .vn-acties{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0;}
+.ds-magnaat .vn-invoer{padding:1rem;margin-block-end:1rem;}
+.ds-magnaat .vn-invoer label{display:block;font-size:.78rem;color:var(--ds-inkt-zacht);margin:.5rem 0;}
+.ds-magnaat .vn-invoer input,.ds-magnaat .vn-invoer select{display:block;margin-block-start:.3rem;padding:.55rem;background:var(--ds-grond);color:var(--ds-inkt);border:1px solid var(--ds-lijnkleur);min-inline-size:14rem;}
+.ds-magnaat .vn-knoppen,.ds-magnaat .vn-velden{display:flex;flex-wrap:wrap;gap:.6rem;align-items:end;margin-block-end:.7rem;}
+.ds-magnaat .vn-velden label{max-inline-size:100%;}
+.ds-magnaat .vn-velden select,.ds-magnaat .vn-velden input{max-inline-size:100%;}
+.ds-magnaat .vn-twee{display:grid;grid-template-columns:1.4fr 1fr;gap:1.5rem;}
+.ds-magnaat .vn-meldingen{list-style:none;padding:0;margin:0;}
+.ds-magnaat .vn-m{border-block-end:1px solid var(--ds-lijnkleur);padding:.6rem 0;font-size:.82rem;line-height:1.5;}
+.ds-magnaat .vn-m small{display:block;color:var(--ds-inkt-zacht);font-size:.68rem;}
+.ds-magnaat .vn-m{padding-inline-start:.7rem;border-inline-start:2px solid transparent;}
+.ds-magnaat .vn-m.vn-s-nood,.ds-magnaat .vn-m.vn-s-slecht{border-inline-start-color:var(--ds-detail-rood);}
+.ds-magnaat .vn-m.vn-s-goed{border-inline-start-color:var(--ds-accent);}
+.ds-magnaat .vn-m.vn-s-vraag{border-inline-start-color:var(--ds-inkt);}
+.ds-magnaat .vn-m.vn-s-rtg{border-inline-start-color:var(--ds-lijnkleur);}
+.ds-magnaat .vn-stil{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+.ds-magnaat .vn-gids,.ds-magnaat .vn-weg{border:1px solid var(--ds-lijnkleur);padding:.8rem 1rem;margin:0 0 1rem;}
+.ds-magnaat .vn-gids ol{margin:.4rem 0 0;padding-inline-start:1.2rem;font-size:.8rem;line-height:1.6;}
+.ds-magnaat .vn-gids li.klaar{color:var(--ds-inkt-zacht);text-decoration:line-through;}
+.ds-magnaat .vn-gids li.nu{color:var(--ds-inkt);font-weight:600;}
+.ds-magnaat .vn-gids li.nu small{display:block;font-weight:400;color:var(--ds-inkt-zacht);}
+.ds-magnaat .vn-weg ul{margin:.4rem 0 0;padding-inline-start:1.1rem;font-size:.8rem;}
+.ds-magnaat .vn-meer summary{cursor:pointer;color:var(--ds-inkt-zacht);font-size:.78rem;padding:.6rem 0;min-block-size:24px;}
+.ds-magnaat .vn-rtg{border-inline-start:2px solid var(--ds-accent);padding:.4rem .7rem;margin:.5rem 0;}
+.ds-magnaat .vn-rtg small{display:block;color:var(--ds-inkt-zacht);font-size:.72rem;margin-block-start:.2rem;}
+.ds-magnaat .vn-rust{color:var(--ds-inkt-zacht);font-size:.8rem;}
+.ds-magnaat .vn-blok{padding:1rem 1.2rem;margin-block-end:1.2rem;}
+.ds-magnaat .vn-blok h3{margin:.8rem 0 .4rem;}
+.ds-magnaat .vn-regel{display:flex;justify-content:space-between;gap:1rem;border-block-end:1px solid var(--ds-lijnkleur);padding:.45rem 0;font-size:.82rem;}
+.ds-magnaat .vn-regel b{font-weight:600;text-align:end;}
+}

@@ -346,3 +346,27 @@
   .ds-edgewerk[data-edge-sfeer="work"] { --ds-edge-foto: url('/images/world-homes/work.webp'); }
   .ds-edgewerk[data-edge-sfeer="foundation"] { --ds-edge-foto: url('/images/world-homes/foundation.webp'); }
 }
+
+/* Spelstukken en bordvelden dragen een vaste betekenis, los van de app-chrome. */
+@layer rtg.tokens {
+  :root {
+    --ds-schaak-ivoor: #E8DDC6;
+    --ds-schaak-noten: #6E5844;
+    --ds-spel-omtrek: #2a221a;
+    --ds-spel-wit: #FFFDF7;
+    --ds-spel-zwart: #17120C;
+    --ds-spel-inkt: #1a1710;
+    --ds-woord-driedubbel: #5a2323;
+    --ds-woord-dubbel: #4a3a20;
+    --ds-letter-driedubbel: #1f3a4a;
+    --ds-letter-dubbel: #23404a;
+    --ds-letter-hout: #C9A24B;
+    --ds-letter-nieuw: #e0bd6b;
+    --ds-speelkaart: #F6F1E4;
+    --ds-speelkaart-rood: #B4372E;
+    --ds-speelkaart-rug: #7A5C24;
+    --ds-speelkaart-rug-diep: #5E461B;
+    --ds-spel-blauw: #2B5FA8;
+    --ds-spel-goud: #B07E1E;
+  }
+}

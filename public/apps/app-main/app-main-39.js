@@ -1,4 +1,3 @@
-/* de cv-kaart: klaar of nog niet */
     el.innerHTML = '<div class="s-e7z6gs">'+T('cv.card.k','Werken via RTG')+'</div>'+
       (myCvReady
         ? '<div class="s-de44td">✓ '+T('cv.card.ready','Uw cv staat klaar. Solliciteer bij elke RTG-partner in een tik, via Ter plaatse.')+'</div>'
@@ -123,3 +122,4 @@
   let apChatId = null, apChatTimer = null;
   function apMsgHtml(m){
     const mij = m.van === 'sollicitant';
+/* een chatbericht opmaken, met vertaling voor de ander */

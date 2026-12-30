@@ -1,4 +1,3 @@
-/* de afspraken en hun status */
     for (const d of (s.dates || [])){
       const metNaam = escT(d.met);
       if (d.status === 'wacht-op-tekenen'){
@@ -138,3 +137,4 @@
     const changed = renderedLanguage !== lang(); renderedLanguage = lang();
     if (!user || !API.live || !onbEl('onbGate').hidden) return;
     const active = (document.querySelector('.tabbar button.active') || {}).dataset;
+/* van taal wisselen: alles opnieuw ophalen */

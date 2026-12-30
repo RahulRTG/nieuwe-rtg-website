@@ -1,4 +1,3 @@
-/* een chatbericht opmaken, met vertaling voor de ander */
     const inner = mij ? escT(m.tekst) : '<span class="xlate">' + escT(m.tekst) + '</span>';
     return '<div class="dm-m' + (mij ? ' mine' : '') + '">' + inner + '</div>';
   }
@@ -112,3 +111,4 @@
   document.querySelectorAll('#pcAttn [data-attn]').forEach(b => b.addEventListener('click', async () => {
     if (!pchat) return;
     try { await API.call('/aandacht', { supplierCode: pchat.code, reden: b.dataset.attn }); toast(T('app.attn.ok','Het team is gewaarschuwd en komt eraan.')); }
+/* sparren met Rahul, en de geparkeerde gedachten */

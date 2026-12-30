@@ -15,18 +15,12 @@ async function probe(browser,base,width,screenshot){
   try{
     const response=await page.goto(base+'/apps/personeel.html',{waitUntil:'domcontentloaded'});assert.equal(response.status(),200);
     await page.waitForSelector('#liUser');await page.waitForSelector('#teamAccessLanguage');
-    /* De Edge komt via een keten van ruim twintig losse scripts achter elkaar
-       (shared/rtg-adaptive-edge-loader.js), en het scherm is al bruikbaar
-       voordat die klaar is. Zonder erop te wachten is dit een wedloop: op een
-       drukke runner stond de balk er na 5 tot 9 s nog niet, telde de meting
-       hieronder 0 balken, en schoof de late Edge op 1440 de schil 224 px omlaag
-       nadat de taalknop al in beeld was gescrold (inside: false). Dus wachten
-       we VOOR de eerste handeling, zodat alles in de eindindeling gebeurt.
-       Komt hij nooit, dan zakt deze wacht -- de eis blijft dus staan. */
-    await page.waitForSelector('.rtg-adaptive-bar',{state:'attached',timeout:30000});
+    // De DS-Edge is de enige systeemdeur; toegang en taal behouden eigen controllers.
+    await page.waitForSelector('.ds-edge__balk',{state:'attached',timeout:30000});
     assert.equal(await page.locator('#gateKlok,.rp-mond').count(),0);
     assert.equal(await page.locator('#teamAccessTitle').innerText(),'Welkom bij uw team.');
-    assert.equal(await page.locator('#gate').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(57, 9, 25)');
+    assert.equal(await page.locator('html[data-ds]').count(),1);
+    await require('./ds-toets').alleenDs(page);
     await page.locator('#liUser').fill('portal-private@example.test');await page.locator('#liPass').fill('private-password-473');
     await taal(page,'en','English');
     assert.equal(await page.locator('#teamAccessTitle').innerText(),'Welcome to your team.');
@@ -34,7 +28,7 @@ async function probe(browser,base,width,screenshot){
     assert.equal(await page.locator('label[for=liPass] span').innerText(),'Password');
     assert.equal(await page.locator('#liPass').inputValue(),'private-password-473');
     assert.equal(await page.locator('#liUser').inputValue(),'portal-private@example.test');
-    const geometry=await page.evaluate(()=>{const bars=document.querySelectorAll('.rtg-adaptive-bar'),button=document.getElementById('teamAccessLanguage'),r=button.getBoundingClientRect();return{bars:bars.length,visibleBars:[...bars].filter(b=>{const q=b.getBoundingClientRect();return b.getClientRects().length>0&&q.width>0&&q.height>0;}).length,languageVisible:r.width>0&&r.height>0,inside:r.left>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1,overflow:document.documentElement.scrollWidth>innerWidth+1,chrome:[...document.querySelectorAll('.rtg-edge-chrome > :not(.rtg-adaptive-edge)')].filter(el=>{const q=el.getBoundingClientRect();return el.getClientRects().length>0&&q.width>0&&q.height>0;}).length};});
+    const geometry=await page.evaluate(()=>{const bars=document.querySelectorAll('.ds-edge'),button=document.getElementById('teamAccessLanguage'),r=button.getBoundingClientRect();return{bars:bars.length,visibleBars:[...bars].filter(b=>{const q=b.getBoundingClientRect();return b.getClientRects().length>0&&q.width>0&&q.height>0;}).length,languageVisible:r.width>0&&r.height>0,inside:r.left>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1,overflow:document.documentElement.scrollWidth>innerWidth+1,chrome:[...document.querySelectorAll('.rtg-edge-chrome > :not(.rtg-adaptive-edge)')].filter(el=>{const q=el.getBoundingClientRect();return el.getClientRects().length>0&&q.width>0&&q.height>0;}).length};});
     /* De compacte Edge mag op de toegang staan (www-stijl, #534 en #549); de productnavigatie niet. */
     assert.ok(geometry.visibleBars<=1);delete geometry.visibleBars;
     assert.deepEqual(geometry,{bars:1,languageVisible:true,inside:true,overflow:false,chrome:0});

@@ -1,4 +1,3 @@
-  /* De Vooruit-kaart: uw termijnen, voor elke pas. Afgesplitst van 53.js toen
      dat over de 10 kB ging; de snede loopt langs een echte grens -- 53 gaat over
      de AGENDA (wat u zelf plant), dit over wat er VANZELF op u afkomt.
      Deelt de IIFE-scope met 53: API, T, esc, lang komen daarvandaan. */
@@ -55,3 +54,4 @@
     h += '</div>';
     el.innerHTML = h;
   }
+  /* De post-voorstellen: datums die zichzelf aandienen.

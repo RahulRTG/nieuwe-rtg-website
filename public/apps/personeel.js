@@ -775,7 +775,7 @@
   /* DE KANTOORUITNODIGING VERZILVEREN (op naam, eenmalig). Het scherm volgt de
      server: vraagt die een passkey (productie, B24), dan de ceremonie via
      RTGZwaar; anders telt de TOTP uit het veld erboven. */
-  const laad = (g, f) => window[g] || new Promise(ok => { const t = document.createElement('script'); t.src = '/shared/'+f+'.js'; t.onload = t.onerror = ok; document.head.appendChild(t); });
+  const laad = g => Promise.resolve(window[g]);
   function kantoorUitnodigingVeld(lt){
     const kaart = $('#gateStep').querySelector('.card');
     if (!kaart || $('#kaUitn')) return;
@@ -2861,7 +2861,7 @@
           cv.width = img.width * sc; cv.height = img.height * sc; cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
           try { await API.call('/supplier/charter/foto', { ref: b.dataset.cvfoto, fase: b.dataset.fase, foto: cv.toDataURL('image/jpeg', 0.7) });
             toast(T('pd.va.fotook','De staat is vastgelegd.')); await laadVaart(); } catch(e){ toast(e.message); } };
-          img.src = r.result; };
+          personeelFotoBron(img, r.result); };
         r.readAsDataURL(file); };
       inp.click();
     }));
@@ -3353,3 +3353,13 @@
     extra: { houder: '#pdaExtra', knop: '.pda-app' } });
   startPersoneel();
 })();
+
+function personeelFotoBron(personeelFotoBronElement,personeelFotoBronAdres) {
+ if (!(personeelFotoBronElement instanceof HTMLImageElement)) return;
+ personeelFotoBronElement.src=personeelFotoBronAdres;
+}
+
+function personeelLinkDoel(personeelLinkDoelElement,personeelLinkDoelAdres) {
+ if (!(personeelLinkDoelElement instanceof HTMLAnchorElement)) return;
+ personeelLinkDoelElement.href=personeelLinkDoelAdres;
+}

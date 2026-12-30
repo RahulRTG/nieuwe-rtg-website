@@ -7,17 +7,19 @@ const root=path.join(__dirname,'..');
 const lees=p=>fs.readFileSync(path.join(root,p),'utf8');
 const html=lees('public/apps/magnaat.html');
 const js=lees('public/apps/magnaat-voorzijde.js');
-const css=lees('public/shared/rtg-magnaat-2026.css');
+const css=lees('public/ds/componenten/magnaat/voorzijde.css');
 
 test('Magnaat opent met de drie goedgekeurde oefenmomenten in WorkOS-stijl',()=>{
-  assert.match(html,/class="magnaat-voorzijde-actief"/);
+  assert.match(html,/class="[^"]*magnaat-voorzijde-actief[^"]*"/);
   for(const paneel of ['wereld','missie','resultaat'])assert.match(html,new RegExp('data-mv-paneel="'+paneel+'"'));
   assert.match(html,/Leer ondernemen door het echt te doen\./);
   assert.match(html,/Echte keuzes\. Synthetische gegevens\. Geen risico voor klanten of geld\./);
   assert.match(html,/Van bericht naar duidelijke opvolging\.|Uw keuze bracht rust op de vloer\./);
-  assert.equal((html.match(/\/shared\/rtg-magnaat-2026\.css/g)||[]).length,1);
+  assert.equal((html.match(/\/shared\/rtg-magnaat-2026\.css/g)||[]).length,0);
+  assert.match(html,/data-ds="1"/);
+  assert.match(html,/\/ds\/rtg-ds\.css/);
   assert.equal((html.match(/\/apps\/magnaat-voorzijde\.js/g)||[]).length,1);
-  for(const kleur of ['--mv-nacht:#06131d','--mv-goud:#d8ac69','--mv-wijn:#7a1830','--mv-groen:#7c9a83'])assert.ok(css.includes(kleur),kleur);
+  for(const kleur of ['var(--ds-grond)','var(--ds-inkt)','var(--ds-accent)'])assert.ok(css.includes(kleur),kleur);
   assert.match(css,/hotel-executive\.jpg/);
   assert.match(css,/position:fixed[^}]+mv-navigatie|\.mv-navigatie\{position:fixed/);
   assert.match(css,/prefers-reduced-motion:reduce/);
@@ -66,12 +68,12 @@ test('ieder Magnaat-navigatiepad en iedere dynamische werkhandeling declareert e
   assert.match(html,/<button[^>]*id="mvVolgende"[^>]*data-contextactie/);
   assert.doesNotMatch(html,/<button[^>]*id="mvVolgende"[^>]*data-hoofdactie/);
   assert.match(js,/data-mv-keuze="'\+i\+'" data-stand="magnaat-keuze" data-hoofdactie data-contextactie aria-label="Kies aanpak:/);
-  assert.match(html,/data-duty="'\+esc\(x\.functieId\)\+'" data-stand="magnaat-dossier" data-contextactie aria-label="Open dossier/);
+  assert.match(html,/data-duty="'\+esc\(x\.functieId\)\+'" data-stand="magnaat-dossier" data-contextactie data-ds-actie aria-label="Open dossier/);
   assert.match(html,/if\(actief\)\{TASK=actief;toast\('Rond eerst het actieve dossier af; uw andere dossiers blijven klaarstaan\.'/);
   assert.doesNotMatch(html,/\(klaar\|\|geblokkeerd\)\?'disabled'/);
-  assert.match(html,/data-next-duty data-contextactie data-hoofdactie/);
+  assert.match(html,/data-next-duty data-contextactie data-ds-actie data-hoofdactie/);
   assert.match(html,/id="vnHoofd"[^>]*data-stand="magnaat-leven-keuze"[^>]*data-hoofdactie[^>]*data-contextactie/);
-  assert.match(lees('public/apps/magnaat-leven.js'),/data-vn-actie="' \+ \(n \+ 1\) \+ '" data-stand="magnaat-leven-keuze" data-contextactie aria-label="' \+ esc\(a\.label\)/);
+  assert.match(lees('public/apps/magnaat-leven.js'),/data-vn-actie="' \+ \(n \+ 1\) \+ '" data-stand="magnaat-leven-keuze" data-ds-actie data-contextactie aria-label="' \+ esc\(a\.label\)/);
   for(const label of ['Bekijk nieuwe kansen','Zoek spelers','Bestuur de economie','Ontmoet bedrijven','Open lab']){
     assert.match(html,new RegExp('<button[^>]*data-contextactie[^>]*>'+label+'</button>'));
   }

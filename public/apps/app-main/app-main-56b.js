@@ -1,4 +1,3 @@
-/* RTG Scan: de scanknop van de leden-app. Stond in ./app-main-56.js naast het
    zegel, en dat waren twee onderwerpen in een bestand -- de omvangregel van de
    keuring wees dat aan zodra deze laag er inhoud bij kreeg. */
   /* ---------- RTG Scan: EEN weg voor elke code (LINK.md par. 4, stap 4) ----------
@@ -84,3 +83,4 @@
      verzinnen. De QR op de echte tafel is de deur, dus deze diepe link opent
      alleen dezelfde scanner die ook in het bedieningspaneel staat. */
   if (_scanBtn && location.hash === '#scan') setTimeout(() => _scanBtn.click(), 0);
+/* De Salon: de etalage van een partner en de tijdlijn. Stond in ./app-main-56.js,

@@ -1,4 +1,3 @@
-/* een asset herroepen binnen de bedenktijd */
     el.querySelectorAll('.js-asherroep').forEach(b => b.addEventListener('click', async () => {
       if (!window.confirm(T('as.herroepvraag','Herroepen binnen de bedenktijd? De volledige koopsom') + ' (' + eur(Number(b.dataset.p)) + ') ' + T('as.herroepvraag2','gaat terug naar de rekening waarmee u betaalde.'))) return;
       try { const r = await API.call('/api/asset/herroep', { ticketId: b.dataset.tid }); toast('↩ ' + r.let); renderAssets(); }
@@ -119,3 +118,4 @@
       zorg = (await API.call('/api/zorgprofiel')).zorg;
       delen = await API.call('/api/locatie/mijn');
     } catch(e){ el.innerHTML = ''; return; }
+/* mijn zorgprofiel */

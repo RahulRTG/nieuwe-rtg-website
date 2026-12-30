@@ -1,4 +1,3 @@
-/* sparren met Rahul, en de geparkeerde gedachten */
     catch(e){ toast(e.message); }
   }));
 
@@ -131,3 +130,4 @@
     const open = (paspoortInboxData.verzoeken || []).filter(v => v.status === 'aangevraagd');
     const lopend = (paspoortInboxData.verzoeken || []).filter(v => v.status === 'goedgekeurd');
     let html = '';
+/* de verzoeken van partners om een niveau: u beslist */

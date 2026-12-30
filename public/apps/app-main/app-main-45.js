@@ -1,4 +1,3 @@
-/* pushmeldingen aanzetten en de sleutel omzetten */
     const raw=atob(b); const arr=new Uint8Array(raw.length); for(let i=0;i<raw.length;i++)arr[i]=raw.charCodeAt(i); return arr;
   }
   async function ensurePush(interactief){
@@ -171,3 +170,4 @@
     if (det) det.innerHTML = '<div style="font-size:0.8rem;color:var(--soft);padding:0.6rem 0;">' + T('munt.laden','Adres aanmaken…') + '</div>';
     let vz;
     try { vz = await cfg.maak(munt); }
+/* de details van een verzending */

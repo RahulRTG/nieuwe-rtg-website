@@ -266,3 +266,10 @@
   }
 
 }
+
+@layer rtg.scherm {
+ /* Native schermen delen de Edge; hun bestaande dock blijft de actie-owner. */
+ .ds-werkos:where(html[data-ds] *) :is(.wos-dock,.wos-rail,.wos-top-context) {display:none;}
+ .ds-werkos:where(html[data-ds] *) #shell {margin-inline:auto;padding-inline:0;}
+ .ds-werkos:where(html[data-ds] *) .content {margin-inline:0;}
+}

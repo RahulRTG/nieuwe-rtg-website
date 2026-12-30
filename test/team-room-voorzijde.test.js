@@ -9,13 +9,16 @@ const html = lees('public/apps/personeel.html');
 const kern = lees('public/apps/personeel.js');
 const gedrag = lees('public/apps/personeel-voorzijde.js');
 const beeld = lees('public/apps/personeel-voorzijde-weergave.js') + lees('public/apps/personeel-voorzijde-team.js');
-const css = lees('public/shared/rtg-team-room-2026.css') + lees('public/shared/rtg-team-room-profiel-2026.css');
+const css = lees('public/ds/componenten/personeel/voorzijde.css') + lees('public/ds/componenten/personeel/profiel.css');
 
 test('Team Room draagt het goedgekeurde WorkOS-drieluik', () => {
   assert.match(html, /Team Room rustig werkoverzicht/);
+  assert.match(html,/data-ds="1"/);
+  assert.match(html,/\/ds\/rtg-ds\.css/);
+  assert.doesNotMatch(html,/rtg-team-room-2026\.css|rtg-team-room-profiel-2026\.css/);
   for (const paneel of ['vandaag', 'team', 'profiel']) assert.match(html, new RegExp('data-trm-paneel="' + paneel + '"'));
   for (const kop of ['Een sterke werkdag begint met rust', 'Team &amp; rooster', 'MEDEWERKER']) assert.match(html, new RegExp(kop));
-  for (const bestand of ['rtg-team-room-2026.css', 'rtg-team-room-profiel-2026.css', 'personeel-voorzijde-weergave.js', 'personeel-voorzijde-team.js', 'personeel-voorzijde.js']) {
+  for (const bestand of ['personeel-voorzijde-weergave.js', 'personeel-voorzijde-team.js', 'personeel-voorzijde.js']) {
     assert.equal((html.match(new RegExp('/(?:shared|apps)/' + bestand.replace(/[.]/g, '\\.'), 'g')) || []).length, 1, bestand);
   }
 });
@@ -37,7 +40,7 @@ test('een taak gebruikt dezelfde bestaande personeelshandeling', () => {
 });
 
 test('Team Room blijft warm, menselijk en verbonden met de volledige PDA', () => {
-  for (const kleur of ['--trm-nacht:#0d0907', '--trm-goud:#d6a96a', '--trm-wijn:#8d1738', '--trm-groen:#70b782']) assert.ok(css.includes(kleur), kleur);
+  for (const kleur of ['var(--ds-grond)', 'var(--ds-inkt)', 'var(--ds-accent)']) assert.ok(css.includes(kleur), kleur);
   assert.match(css, /team-room\.webp/);
   assert.match(css, /\.trm-nav\{position:fixed/);
   assert.match(kern, /Rustig overzicht/);

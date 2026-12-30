@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl" data-rtg-thema="bordeaux">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <script src="/shared/stroom.js"></script>
@@ -9,175 +9,20 @@
 <title>Spelen</title>
 <meta name="theme-color" content="#0C0C0B">
 <link rel="icon" href="/icons/foundation.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/apps/foundation/stijl.css">
-<link rel="stylesheet" href="/shared/uitleg.css">
+
 <script src="/apps/foundation/palet.js"></script>
 <script src="/shared/verbinding.js"></script>
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  .wrap{max-width:34rem;margin:0 auto;padding:1rem 1rem 3rem;}
-  h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:.4rem 0 .8rem;}
-  .sec{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--zacht);font-weight:700;margin:1.4rem 0 .6rem;}
-  /* minmax(0,1fr) en niet 1fr: een rastercel heeft standaard min-width:auto en kan dus niet krimpen onder zijn inhoud, waarna de rij het scherm uit loopt. */
-  .spelgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;}
-  .spelkaart{padding:1rem;text-align:center;cursor:pointer;transition:transform .12s,border-color .12s;}
-  .spelkaart:hover{transform:translateY(-2px);border-color:var(--goud);}
-  .spelkaart .ic{font-size:2rem;}
-  .spelkaart h2{font-family:var(--serif);font-weight:500;font-size:1.05rem;margin-top:.3rem;}
-  .rij{display:flex;align-items:center;gap:.6rem;padding:.6rem .8rem;background:var(--paneel2);border:1px solid var(--lijn);border-radius:0;margin-bottom:.5rem;}
-  .rij .nm{flex:1;min-width:0;font-size:.9rem;font-weight:600;}
-  .rij .nm small{display:block;font-weight:400;color:var(--zacht);font-size:.72rem;}
-  .beurtstip{width:9px;height:9px;border-radius:50%;background:var(--groen);box-shadow:0 0 8px rgba(95,165,106,.8);}
-  /* Aanwezigheid: dezelfde stip als de beurt, kleiner en zonder gloed. Geen
-     eigen visueel trucje erbij -- er is er al een voor "hier moet je kijken",
-     en die betekenis lenen we. Niets knippert: aanwezig is een feit, geen
-     aansporing. */
-  .onlinestip{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--groen);margin-right:.4rem;vertical-align:middle;}
-  .onlinelijn{color:var(--zacht);font-size:.8rem;margin:.2rem 0 0;}
-  /* De opt-out: klein en zonder nadruk, maar altijd te vinden. Een knop die
-     alleen opduikt als je hem al zoekt is geen keuze. */
-  /* .2rem boven en onder bracht hem op 21px; min-height tilt hem over de 24 (WCAG 2.5.8) */
-  .zichtbaarknop{background:none;border:none;padding:.2rem 0;min-height:24px;margin:.15rem 0 0;color:var(--zacht);
-    font-family:inherit;font-size:.75rem;text-decoration:underline;cursor:pointer;}
-  .zichtbaarknop[data-uit="1"]{color:var(--txt);}
-  .blok{padding:1rem;margin-bottom:.8rem;}
-  .keuzerij{display:flex;gap:.5rem;flex-wrap:wrap;margin:.5rem 0;}
-  .chip{background:var(--paneel2);border:2px solid var(--lijn);color:var(--txt);border-radius:0;padding:.35rem .8rem;font-size:.85rem;cursor:pointer;}
-  .chip.aan{border-color:var(--goud);color:var(--goud2);}
-  .terug{color:var(--rtg-leesgoud,var(--goud));cursor:pointer;font-size:.85rem;text-decoration:none;}
-  canvas.bord{width:100%;border-radius:0;display:block;background:var(--paneel2);touch-action:none;}
-  /* Het schaakbord is de wereld van het SPEL en niet de chrome van RTG: hier
-     mag noten en ivoor staan waar de app zelf zwart-wit blijft. Wat het niet
-     overneemt zijn de ronde hoeken -- dat blijft een huisregel, ook hier. */
-  .schaak{display:grid;grid-template-columns:repeat(8,1fr);overflow:hidden;border:1px solid #2a221a;box-shadow:0 1px 0 rgba(255,255,255,.04) inset;}
-  .schaak div{position:relative;aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:clamp(1.2rem,7vw,2.2rem);cursor:pointer;user-select:none;line-height:1;}
-  .schaak .l{background:#E8DDC6;} .schaak .d{background:#6E5844;}
-  .schaak .sel{outline:3px solid var(--goud);outline-offset:-3px;}
-  .schaak .kan{box-shadow:inset 0 0 0 100vmax rgba(95,165,106,.35);}
-  /* De laatste zet, en die is bij een partij van uren geen versiering: je komt
-     terug op een bord dat er anders uitziet en moet zien WAT er veranderd is. */
-  .schaak .vanaf{box-shadow:inset 0 0 0 100vmax rgba(201,162,75,.22);}
-  .schaak .naartoe{box-shadow:inset 0 0 0 100vmax rgba(201,162,75,.38);}
-  /* De randcoordinaten: klein, in de hoek, en met genoeg contrast op allebei
-     de veldkleuren. Zonder die letters is "zet 24" niet na te lopen. */
-  .schaak .co{position:absolute;font-size:.5rem;line-height:1;opacity:.75;font-weight:700;pointer-events:none;}
-  .schaak .co.r{left:.14em;top:.14em;} .schaak .co.k{right:.14em;bottom:.14em;}
-  .schaak .l .co{color:#6E5844;} .schaak .d .co{color:#E8DDC6;}
-  /* Witte stukken zijn een outline-glyph: op ivoor vallen ze anders weg. */
-  .schaak .wit{color:#FFFDF7;text-shadow:0 0 1px #2a221a,0 1px 1px rgba(0,0,0,.35);}
-  .schaak .zwart{color:#17120C;text-shadow:0 1px 0 rgba(255,255,255,.14);}
-  .wgrid{display:grid;grid-template-columns:repeat(15,1fr);gap:1px;background:var(--lijn);border-radius:0;overflow:hidden;}
-  .wgrid div{aspect-ratio:1;background:var(--paneel2);display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;text-transform:uppercase;cursor:pointer;}
-  .wgrid .p3W{background:#5a2323;} .wgrid .p2W{background:#4a3a20;} .wgrid .p3L{background:#1f3a4a;} .wgrid .p2L{background:#23404a;}
-  .wgrid .vast{background:#C9A24B;color:#1a1710;} .wgrid .nieuw{background:#e0bd6b;color:#1a1710;}
-  .rek{display:flex;gap:.4rem;justify-content:center;margin:.7rem 0;}
-  .rek button{width:2.4rem;height:2.6rem;border-radius:0;background:#C9A24B;color:#1a1710;font-weight:800;font-size:1.1rem;text-transform:uppercase;border:2px solid transparent;}
-  .rek button.aan{border-color:#fff;transform:translateY(-3px);}
-  .rek button.op{opacity:.35;}
-  .knoprij{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem;}
-  /* De klok: rustig en zonder seconden. Geen aftelbalk, geen rood -- een
-     partij van drie dagen hoort niet aan je te trekken. */
-  .klokrij{margin-top:.6rem;text-align:center;color:var(--zacht);font-size:.85rem;letter-spacing:.02em;}
-  .knoprij .knop{flex:1;min-width:6rem;}
-  .melding{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);background:var(--paneel);border:1px solid var(--goud);color:var(--txt);border-radius:0;padding:.5rem 1rem;font-size:.85rem;opacity:0;transition:opacity .3s;pointer-events:none;z-index:50;}
-  .winbanner{padding:1rem;text-align:center;border:1px solid var(--goud);border-radius:0;margin-bottom:.8rem;background:linear-gradient(135deg,#26200f,#1c1809);}
-  .winbanner b{color:var(--goud2);font-family:var(--serif);font-size:1.15rem;font-weight:500;}
-  .leeg{color:var(--zacht);font-size:.85rem;padding:.6rem 0;}
-  .kop2{display:flex;align-items:center;gap:.6rem;margin-bottom:.6rem;}
-  .kop2 h1{flex:1;margin:0;}
-  .scorerij{display:flex;gap:.8rem;flex-wrap:wrap;margin:.4rem 0 .7rem;font-size:.85rem;}
-  .scorerij b{color:var(--goud2);}
-  .dobbel{font-size:2.6rem;text-align:center;margin:.4rem 0;min-height:3rem;}
-  /* pesten */
-  .ptafel{display:flex;align-items:center;justify-content:center;gap:1rem;margin:.6rem 0;}
-  .pkaart{width:3.4rem;height:4.8rem;border-radius:0;background:#F6F1E4;color:#1a1710;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:1.05rem;border:2px solid rgba(0,0,0,.25);}
-  .pkaart.rood{color:#B4372E;}
-  .ecplus{color:#5FA56A;} .ecmin{color:#C23A5E;}
-  .pkaart.rug{background:repeating-linear-gradient(45deg,#7A5C24 0 6px,#5E461B 6px 12px);color:transparent;cursor:pointer;}
-  .phand{display:flex;gap:.35rem;flex-wrap:wrap;justify-content:center;margin:.6rem 0;}
-  .phand button{width:2.9rem;height:4.1rem;border-radius:0;background:#F6F1E4;color:#1a1710;font-weight:800;font-size:.95rem;border:2px solid rgba(0,0,0,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;}
-  .phand button.rood{color:#B4372E;}
-  .phand button:disabled{opacity:.45;}
-  .pinfo{text-align:center;color:var(--zacht);font-size:.82rem;min-height:1.2rem;}
-  .badge18{font-size:.62rem;background:#B4372E;color:#fff;border-radius:0;padding:.1rem .3rem;vertical-align:middle;}
-  /* rummi */
-  .rset{display:flex;gap:.2rem;flex-wrap:wrap;padding:.35rem;border:1px dashed rgba(255,255,255,.18);border-radius:0;margin:.3rem 0;cursor:pointer;}
-  .rtile{width:2.1rem;height:2.8rem;border-radius:0;background:#F6F1E4;border:2px solid rgba(0,0,0,.25);font-weight:800;font-size:1rem;display:flex;align-items:center;justify-content:center;color:#1a1710;}
-  .rtile.r{color:#B4372E;} .rtile.b{color:#2B5FA8;} .rtile.g{color:#B07E1E;} .rtile.z{color:#1a1710;}
-  .rtile.aan{outline:3px solid var(--goud);transform:translateY(-3px);}
-  button.rtile{cursor:pointer;}
-  /* party */
-  .partykaart{font-family:var(--serif);font-size:1.15rem;text-align:center;padding:1.2rem .9rem;line-height:1.5;}
-  .klok{font-size:2.2rem;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;}
-  /* sudoku */
-  .sudoku{display:grid;grid-template-columns:repeat(9,1fr);gap:0;max-width:24rem;margin:0 auto;border:2px solid var(--goud);}
-  .sudoku button{aspect-ratio:1;border:1px solid rgba(255,255,255,.14);background:transparent;color:var(--txt);font-size:1.05rem;font-weight:600;}
-  .sudoku button.vast{color:var(--zacht);background:rgba(255,255,255,.05);}
-  .sudoku button.sel{outline:2px solid var(--goud);outline-offset:-2px;}
-  .sudoku button.b3r{border-right-width:2px;border-right-color:var(--goud);}
-  .sudoku button.b3b{border-bottom-width:2px;border-bottom-color:var(--goud);}
-  /* vingerroulette */
-  .vlekzone{position:relative;height:26rem;border-radius:0;background:rgba(255,255,255,.04);border:1px dashed rgba(255,255,255,.2);touch-action:none;overflow:hidden;}
-.merkvlak{display:inline-block;background:#7F1634;color:#fff;padding:.22rem .7rem .28rem;border-radius:0;}
-  /* Rahul als spelmaatje */
-  .rahulmaatje{margin:1rem 0 .4rem;padding:.7rem .8rem;border:1px solid rgba(255,255,255,.12);border-radius:0;background:rgba(255,255,255,.03);}
-  .rmkop{display:flex;align-items:center;justify-content:space-between;gap:.6rem;font-size:.9rem;color:var(--zacht);}
-  .rmantwoord{margin:.6rem 0 .2rem;font-size:.92rem;line-height:1.5;white-space:pre-wrap;}
-  .rmvraag{display:flex;gap:.5rem;margin-top:.6rem;}
-  .rmvraag input{flex:1;min-width:0;}
-  .rmvraag #teamMaak{background:var(--goud);border-color:var(--goud);color:#1a1710;}
-  /* praten in het potje (de berichten staan in de communicatiekern) */
-  .praatlijst{max-height:11rem;overflow-y:auto;margin:.5rem 0 .2rem;display:flex;flex-direction:column;gap:.35rem;}
-  .praatrij{font-size:.92rem;line-height:1.45;}
-  .praatrij .van{color:var(--zacht);margin-right:.35rem;}
-  .praatrij.ik .van{color:var(--goud2);}
 
-  /* Uit inline style-attributen gehaald door scripts/inlinestijl-omzet.js (TAKEN.md 4.51). Bewezen gelijk met
-     scripts/inlinestijl-proef.js: elk element, elke aangeraakte eigenschap,
-     berekend in een echte browser. Letterlijk wat er stond -- geen ontwerpbesluit. */
-  .i-186m9v{width:100%}
-  .i-15bgfu{width:100%;margin-top:0.5rem}
-  .i-h7lf83{justify-content:center}
-</style>
-<link href="/ds/componenten/presentatierol.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/dagkleur.css" rel="stylesheet">
 <script src="/shared/seizoen.js" defer></script>
-<link href="/shared/ios.css" rel="stylesheet">
-<link href="/shared/rtg-worlds-2026.css" rel="stylesheet">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-13q23ax:not(#_#_#_){color:#C23A5E}
-.s-16vazqf:not(#_#_#_){text-align:center;margin:0.5rem 0 0.25rem;color:var(--zacht);font-size:.8rem}
-.s-1q4jpro:not(#_#_#_){width:100%;height:100%}
-.s-1ta0zs6:not(#_#_#_){color:var(--goud2)}
-.s-30r9rt:not(#_#_#_){color:var(--zacht)}
-.s-3vd53t:not(#_#_#_){cursor:pointer}
-.s-prlthd:not(#_#_#_){font-size:1.1rem}
-.s-prn3gf:not(#_#_#_){font-size:1.3rem}
-.s-q9vs12:not(#_#_#_){flex-wrap:wrap}
-.s-sf8r03:not(#_#_#_){max-width:16rem;margin:0.5rem auto 0}
-.s-u28ben:not(#_#_#_){cursor:default;border-style:solid}
-.s-xenyl8:not(#_#_#_){color:#5FA56A}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/melding.css" rel="stylesheet">
-<link href="/ds/componenten/verbinding.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
-<link href="/ds/componenten/schermrust.css" rel="stylesheet">
+
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
+<body class="ds-scherm ds-spelkamer" data-ds-schermtype="collectie" data-ds-nadruk="balans" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
 <div class="os-switcher" role="navigation" aria-label="De vier RTG-werelden">
   <a class="os-switcher__brand" href="/apps/app.html"><b>RTG</b><span>Vier werelden &middot; één kern</span></a>
   <div class="os-switcher__links">
@@ -186,27 +31,27 @@
     <a href="/apps/reizen.html"><span>03</span>TravelOS</a>
     <a href="/apps/foundation/os-publiek.html"><span>04</span>FoundationOS</a>
   </div>
-  <span class="os-switcher__state">Kern verbonden</span>
+  <span class="os-switcher__state">Samen spelen</span>
 </div>
 <main class="wrap" id="hoofd">
   <!-- lobby -->
   <section id="vLobby">
     <div class="kop2"><h1><span class="merkvlak">Spelen</span></h1><a class="terug" id="terugApp">← terug</a></div>
     <div class="spelgrid">
-      <div class="kaart spelkaart" data-spel="mejn"><div class="ic"></div><h2>Mens erger je niet</h2></div>
-      <div class="kaart spelkaart" data-spel="schaak"><div class="ic"></div><h2>Schaken</h2></div>
-      <div class="kaart spelkaart" data-spel="woord"><div class="ic"></div><h2>Woordduel</h2></div>
-      <div class="kaart spelkaart" data-spel="pesten"><div class="ic"></div><h2>Pesten</h2></div>
-      <div class="kaart spelkaart" data-spel="dam"><div class="ic"></div><h2>Dammen</h2></div>
-      <div class="kaart spelkaart" data-spel="rummi"><div class="ic"></div><h2>Rummi</h2></div>
-      <div class="kaart spelkaart" data-spel="magnaat"><div class="ic"></div><h2>Magnaat</h2></div>
-      <div class="kaart spelkaart" data-spel="seconden"><div class="ic"></div><h2>30 Seconden</h2></div>
-      <div class="kaart spelkaart" data-spel="waarheid"><div class="ic"></div><h2>Doen of Waarheid</h2></div>
-      <div class="kaart spelkaart" data-spel="proost" id="kProost"><div class="ic"></div><h2>Proost <span class="badge18">18+</span></h2></div>
-      <div class="kaart spelkaart" data-spel="sneek"><div class="ic"></div><h2>Sneek</h2></div>
-      <div class="kaart spelkaart" data-spel="tetris"><div class="ic"></div><h2>Tetris</h2></div>
-      <div class="kaart spelkaart" data-spel="sudoku"><div class="ic"></div><h2>Sudoku</h2></div>
-      <div class="kaart spelkaart" data-spel="vlek"><div class="ic"></div><h2>Vingerroulette</h2></div>
+      <button type="button" class="kaart spelkaart" data-spel="mejn"><div class="ic"></div><h2>Mens erger je niet</h2></button>
+      <button type="button" class="kaart spelkaart" data-spel="schaak"><div class="ic"></div><h2>Schaken</h2></button>
+      <button type="button" class="kaart spelkaart" data-spel="woord"><div class="ic"></div><h2>Woordduel</h2></button>
+      <button type="button" class="kaart spelkaart" data-spel="pesten"><div class="ic"></div><h2>Pesten</h2></button>
+      <button type="button" class="kaart spelkaart" data-spel="dam"><div class="ic"></div><h2>Dammen</h2></button>
+      <button type="button" class="kaart spelkaart" data-spel="rummi"><div class="ic"></div><h2>Rummi</h2></button>
+      <button type="button" class="kaart spelkaart" data-spel="magnaat"><div class="ic"></div><h2>Magnaat</h2></button>
+      <button type="button" class="kaart spelkaart" data-spel="seconden"><div class="ic"></div><h2>30 Seconden</h2></button>
+      <button type="button" class="kaart spelkaart" data-spel="waarheid"><div class="ic"></div><h2>Doen of Waarheid</h2></button>
+      <button type="button" class="kaart spelkaart" data-spel="proost" id="kProost"><div class="ic"></div><h2>Proost <span class="badge18">18+</span></h2></button>
+      <button type="button" class="kaart spelkaart" data-spel="sneek"><div class="ic"></div><h2>Sneek</h2></button>
+      <button type="button" class="kaart spelkaart" data-spel="tetris"><div class="ic"></div><h2>Tetris</h2></button>
+      <button type="button" class="kaart spelkaart" data-spel="sudoku"><div class="ic"></div><h2>Sudoku</h2></button>
+      <button type="button" class="kaart spelkaart" data-spel="vlek"><div class="ic"></div><h2>Vingerroulette</h2></button>
     </div>
     <div id="uitnodigingen"></div>
     <div class="onlinelijn" id="onlineLijn" hidden></div>
@@ -219,7 +64,7 @@
     <div class="sec">Jouw teams <small>(om samen mee te spelen)</small></div>
     <div id="teamUitnodigingen"></div>
     <div id="teams"><div class="leeg">Nog geen team.</div></div>
-    <div class="rmvraag"><input id="teamNaam" placeholder="Naam voor een nieuw team…" maxlength="40"><button class="knop mini" id="teamMaak" type="button">Maak team</button></div>
+    <div class="rmvraag"><input id="teamNaam" aria-label="Naam voor een nieuw team" placeholder="Naam voor een nieuw team…" maxlength="40"><button class="knop mini" id="teamMaak" type="button">Maak team</button></div>
     <div class="keuzerij" id="teamVrienden"></div>
     <div class="sec" id="standKop" hidden>Jouw partijen</div>
     <div id="stand" hidden></div>
@@ -229,7 +74,7 @@
 
   <!-- nieuw potje -->
   <section id="vNieuw" hidden>
-    <div class="kop2"><h1 id="nTitel">Nieuw potje</h1><a class="terug" data-terug>← terug</a></div>
+    <div class="kop2"><h1 id="nTitel">Nieuw potje</h1><button type="button" class="terug" data-terug>← terug</button></div>
     <div class="kaart blok" id="nGrootteBlok" hidden>
       <div class="sec h-mt0">Met hoeveel?</div>
       <div class="keuzerij" id="nGroottes"></div>
@@ -256,7 +101,7 @@
       <div class="keuzerij" id="nVrienden"><span class="leeg">Vrienden laden…</span></div>
       <!-- je team in een tik; alleen zichtbaar als je er een hebt -->
       <div class="keuzerij" id="nTeams" hidden></div>
-      <input class="veld h-mt30" id="nCodenaam" placeholder="Of nodig uit op codenaam (bijv. Gouden Ibis 1234)">
+      <input class="veld h-mt30" id="nCodenaam" aria-label="Codenaam van tegenstander" placeholder="Of nodig uit op codenaam (bijv. Gouden Ibis 1234)">
       <div class="leeg ds-presentatie-uitleg-na">Samen spelen maakt je niet automatisch vrienden; de ander accepteert zelf.</div>
       <div class="leeg ds-presentatie-uitleg-na" id="nProost" hidden>Proost is 18+: iedereen in het potje heeft een geverifieerde volwassen leeftijd nodig. Drink met mate; water doet ook gewoon mee.</div>
       <div class="leeg ds-presentatie-uitleg-na" id="nSeconden" hidden>30 Seconden speel je 2 tegen 2 (vier spelers): jij en speler 3 tegen speler 2 en 4. Omschrijven doe je via een belletje of aan tafel.</div>
@@ -269,7 +114,7 @@
 
   <!-- potje spelen -->
   <section id="vSpel" hidden>
-    <div class="kop2"><h1 id="sTitel">Potje</h1><a class="terug" data-terug>← terug</a></div>
+    <div class="kop2"><h1 id="sTitel">Potje</h1><button type="button" class="terug" data-terug>← terug</button></div>
     <div id="sWin" hidden class="winbanner"></div>
     <div class="scorerij" id="sSpelers"></div>
     <div id="sMejn" hidden>
@@ -352,7 +197,7 @@
     <div class="rahulmaatje" id="sRahul">
       <div class="rmkop"><span>Rahul kijkt mee</span><button class="knop grijs mini" id="rmHint" type="button">Geef een tip</button></div>
       <div class="rmantwoord" id="rmAntwoord" hidden></div>
-      <div class="rmvraag"><input id="rmVraag" placeholder="Vraag Rahul iets over dit potje…" maxlength="200"><button class="knop mini" id="rmVraagKnop" type="button">Vraag</button></div>
+      <div class="rmvraag"><input id="rmVraag" aria-label="Vraag Rahul over dit potje" placeholder="Vraag Rahul iets over dit potje…" maxlength="200"><button class="knop mini" id="rmVraagKnop" type="button">Vraag</button></div>
     </div>
     <!-- Praten in het potje. Geen eigen berichtenlaag: dit zijn gewone
          gesprekken uit de communicatiekern, die ook in de Berichten-app staan.
@@ -392,7 +237,7 @@
 
   <!-- tetris -->
   <section id="vTetris" hidden>
-    <div class="kop2"><h1>Tetris</h1><a class="terug" data-terug>← terug</a></div>
+    <div class="kop2"><h1>Tetris</h1><button type="button" class="terug" data-terug>← terug</button></div>
     <canvas class="bord ds-presentatie-bord-smal" id="ttBord" width="260" height="520"></canvas>
     <div class="knoprij s-sf8r03">
       <button class="knop grijs" id="ttL">◀</button><button class="knop grijs" id="ttR">⟳</button>
@@ -405,7 +250,7 @@
 
   <!-- sudoku -->
   <section id="vSudoku" hidden>
-    <div class="kop2"><h1>Sudoku</h1><a class="terug" data-terug>← terug</a></div>
+    <div class="kop2"><h1>Sudoku</h1><button type="button" class="terug" data-terug>← terug</button></div>
     <!-- De dagopgave: EEN puzzel per dag, dezelfde voor iedereen. Er staat met
          opzet geen reeks bij en geen aftelklok naar middernacht -- wie hem
          vandaag mist, mist hem, en morgen staat er een nieuwe. -->
@@ -422,7 +267,7 @@
 
   <!-- vingerroulette: samen om een telefoon heen -->
   <section id="vVlek" hidden>
-    <div class="kop2"><h1>Vingerroulette</h1><a class="terug" data-terug>← terug</a></div>
+    <div class="kop2"><h1>Vingerroulette</h1><button type="button" class="terug" data-terug>← terug</button></div>
     <div class="leeg ds-presentatie-uitleg-onder">Met z'n tweeën tot zessen om een telefoon: iedereen houdt een vinger op het vlak. Na drie tellen dooft er een vlek; die vinger verliest. Wie verliest doet de afwas, kiest het volgende spel, of wat jullie ook afspreken.</div>
     <div class="vlekzone" id="vzZone"><canvas id="vzBord" class="s-1q4jpro"></canvas></div>
     <div class="leeg ds-presentatie-gecentreerd" id="vzInfo">Leg minstens twee vingers op het vlak.</div>
@@ -430,7 +275,7 @@
 
   <!-- sneek -->
   <section id="vSneek" hidden>
-    <div class="kop2"><h1>Sneek</h1><a class="terug" data-terug>← terug</a></div>
+    <div class="kop2"><h1>Sneek</h1><button type="button" class="terug" data-terug>← terug</button></div>
     <canvas class="bord" id="snBord" width="340" height="340"></canvas>
     <div class="knoprij"><button class="i-186m9v knop" id="snStart">Start (pijltjes of vegen)</button></div>
     <div class="sec">Ranglijst onder vrienden</div>

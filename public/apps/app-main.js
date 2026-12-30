@@ -13,7 +13,7 @@
    zodat een blijvend verschil (een proxy die niets doorlaat) geen herlaadlus
    wordt maar gewoon doorgaat. Doorgaan met een mismatch is nog altijd beter
    dan een zwart scherm, en de melding in de console zegt dan wat er speelt. */
-var RTG_BOUW = 'ef1bc436';
+var RTG_BOUW = '3f4df62f';
 (function bouwWacht(){
   try {
     var m = document.querySelector('meta[name="rtg-bouw"]');
@@ -141,7 +141,7 @@ var RTG_BOUW = 'ef1bc436';
       // de Toestelkluis (OPFS), zodat het exemplaar van het lid lokaal blijft
       if (window.Toestelkluis) Toestelkluis.bewaar(filename, blob).catch(() => {});
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+      const a = document.createElement('a'); ledenLinkDoel(a, url); a.download = filename; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 2000);
     } catch(e){ toast(T('fin.dlfout','Downloaden lukte niet.')); }
   }
@@ -269,9 +269,9 @@ var RTG_BOUW = 'ef1bc436';
   let rtgDirect = rtgDirectUitAdres();
   if (vastePas){
     const ml = document.getElementById('manifestLink');
-    if (ml) ml.href = '/manifests/pas-' + vastePas + '.webmanifest';
+    if (ml) switch (vastePas) {case 'rtg': ml.href='/manifests/pas-rtg.webmanifest'; break;case 'lifestyle': ml.href='/manifests/pas-lifestyle.webmanifest'; break;case 'business': ml.href='/manifests/pas-business.webmanifest'; break;}
     const tl = document.getElementById('touchLink');
-    if (tl) tl.href = '/icons/pas-' + vastePas + '-192.png';
+    if (tl) switch (vastePas) {case 'rtg': tl.href='/icons/pas-rtg-192.png'; break;case 'lifestyle': tl.href='/icons/pas-lifestyle-192.png'; break;case 'business': tl.href='/icons/pas-business-192.png'; break;}
     document.title = { rtg:'RTG Pass', lifestyle:'RTG Lifestyle Pass', business:'RTG Business Pass' }[vastePas];
   } else {
 
@@ -423,9 +423,9 @@ var RTG_BOUW = 'ef1bc436';
     document.title = { rtg:'RTG Pass', lifestyle:'RTG Lifestyle Pass', business:'RTG Business Pass' }[doelPas];
     let ml = document.getElementById('manifestLink');
     if (!ml){ ml = document.createElement('link'); ml.id = 'manifestLink'; ml.rel = 'manifest'; document.head.appendChild(ml); }
-    ml.href = '/manifests/pas-' + doelPas + '.webmanifest';
+    switch (doelPas) {case 'rtg': ml.href='/manifests/pas-rtg.webmanifest'; break;case 'lifestyle': ml.href='/manifests/pas-lifestyle.webmanifest'; break;case 'business': ml.href='/manifests/pas-business.webmanifest'; break;}
     const tl = document.getElementById('touchLink');
-    if (tl) tl.href = '/icons/pas-' + doelPas + '-192.png';
+    if (tl) switch (doelPas) {case 'rtg': tl.href='/icons/pas-rtg-192.png'; break;case 'lifestyle': tl.href='/icons/pas-lifestyle-192.png'; break;case 'business': tl.href='/icons/pas-business-192.png'; break;}
     if (typeof pasThemaToepassen === 'function') pasThemaToepassen();
   }
 
@@ -1106,7 +1106,7 @@ var RTG_BOUW = 'ef1bc436';
       '<div class="big s-hdve00">'+T('spel.kop','Een potje tussendoor?')+'</div>'+
       '<div class="meta s-x8hihn">'+T('spel.uitleg','Schaken, Woordduel, Magnaat, 30 Seconden, Proost (18+) en Vingerroulette. Tegen vrienden of een random tegenstander; samen spelen maakt je niet automatisch vrienden.')+'</div>'+
       '<button class="go" id="gaSpelen">'+T('spel.ga','Naar de spellen')+' →</button>';
-    el.querySelector('#gaSpelen').addEventListener('click', () => { location.href = '/apps/spelen.html?pas=' + encodeURIComponent(vastePas || 'rtg'); });
+    el.querySelector('#gaSpelen').addEventListener('click', () => { window.location.assign('/apps/spelen.html?pas=' + encodeURIComponent(vastePas || 'rtg')); });
   }
 
   // Contacten-kaart op Home: na het toevoegen bericht of (video)bel je elkaar met één tik
@@ -1181,7 +1181,7 @@ var RTG_BOUW = 'ef1bc436';
   }
   function snapVerklein(file){
     return new Promise(res => { const img=new Image(), rd=new FileReader();
-      rd.onload=()=>{ img.onload=()=>{ const max=1000; let w=img.width,h=img.height; if(w>max||h>max){ const r=Math.min(max/w,max/h); w=Math.round(w*r); h=Math.round(h*r);} const cv=document.createElement('canvas'); cv.width=w; cv.height=h; cv.getContext('2d').drawImage(img,0,0,w,h); res(cv.toDataURL('image/jpeg',0.7)); }; img.onerror=()=>res(null); img.src=rd.result; };
+      rd.onload=()=>{ img.onload=()=>{ const max=1000; let w=img.width,h=img.height; if(w>max||h>max){ const r=Math.min(max/w,max/h); w=Math.round(w*r); h=Math.round(h*r);} const cv=document.createElement('canvas'); cv.width=w; cv.height=h; cv.getContext('2d').drawImage(img,0,0,w,h); res(cv.toDataURL('image/jpeg',0.7)); }; img.onerror=()=>res(null); ledenFotoBron(img, rd.result); };
       rd.onerror=()=>res(null); rd.readAsDataURL(file); });
   }
   /* ---------- verplichte onboarding als gesprek met Rahul ----------
@@ -1512,7 +1512,7 @@ var RTG_BOUW = 'ef1bc436';
         } catch(e){ res(null); }
       };
       img.onerror = function(){ res(null); };
-      img.src = dataURL;
+      ledenFotoBron(img, dataURL);
     });
   }
   // Het onboarding-gesprek bedraden: de invoerregel, de stuur-knop en de
@@ -1594,7 +1594,7 @@ var RTG_BOUW = 'ef1bc436';
       '<div id="snapOvTxt" class="s-wexjct"></div>'+
       '<div id="snapOvNote" style="color:#999;font-size:.72rem;margin-top:.7rem;"></div>';
     document.body.appendChild(ov);
-    ov.querySelector('#snapOvX').addEventListener('click', ()=>{ ov.style.display='none'; ov.querySelector('#snapOvImg').src=''; loadSocial(); });
+    ov.querySelector('#snapOvX').addEventListener('click', ()=>{ ov.style.display='none'; ledenFotoBron(ov.querySelector('#snapOvImg'), ''); loadSocial(); });
     return ov;
   }
   async function renderSnapsStories(){
@@ -1624,7 +1624,7 @@ var RTG_BOUW = 'ef1bc436';
     let d; try { d = await API.call('/api/member/snap/view', { id }); } catch(e){ toast(e.message); return; }
     const ov = snapOverlay();
     ov.querySelector('#snapOvVan').textContent = 'Snap van ' + d.van;
-    ov.querySelector('#snapOvImg').src = d.foto;
+    ledenFotoBron(ov.querySelector('#snapOvImg'), d.foto);
     ov.querySelector('#snapOvTxt').textContent = d.tekst || '';
     ov.querySelector('#snapOvNote').textContent = T('snap.weg','Deze snap verdwijnt zodra je sluit.');
     ov.style.display='flex';
@@ -1633,7 +1633,7 @@ var RTG_BOUW = 'ef1bc436';
     let d; try { d = await API.call('/member/story/view', { id }); } catch(e){ toast(e.message); return; }
     const ov = snapOverlay();
     ov.querySelector('#snapOvVan').textContent = 'Verhaal van ' + d.van;
-    ov.querySelector('#snapOvImg').src = d.foto;
+    ledenFotoBron(ov.querySelector('#snapOvImg'), d.foto);
     ov.querySelector('#snapOvTxt').textContent = d.tekst || '';
     ov.querySelector('#snapOvNote').textContent = '';
     ov.style.display='flex';
@@ -1809,7 +1809,7 @@ var RTG_BOUW = 'ef1bc436';
   function pinQrTeken(){
     const b = $('#scPinQrBeeld');
     if (!b || !mijnPin || !window.RTGQRteken || !window.RTGCode) { toast(T('pin.qrniet','De QR-code kan hier niet getekend worden.')); return false; }
-    try { b.src = RTGQRteken.dataURLRTG(RTGCode.bouwPin(mijnPin.pin), { schaal: 5 }); }
+    try { ledenFotoBron(b, RTGQRteken.dataURLRTG(RTGCode.bouwPin(mijnPin.pin), { schaal: 5 })); }
     catch(e){ toast(T('pin.qrniet','De QR-code kan hier niet getekend worden.')); return false; }
     return true;
   }
@@ -1963,7 +1963,7 @@ var RTG_BOUW = 'ef1bc436';
   function pinQrTeken(){
     const b = $('#scPinQrBeeld');
     if (!b || !mijnPin || !window.RTGQRteken || !window.RTGCode) { toast(T('pin.qrniet','De QR-code kan hier niet getekend worden.')); return false; }
-    try { b.src = RTGQRteken.dataURLRTG(RTGCode.bouwPin(mijnPin.pin), { schaal: 5 }); }
+    try { ledenFotoBron(b, RTGQRteken.dataURLRTG(RTGCode.bouwPin(mijnPin.pin), { schaal: 5 })); }
     catch(e){ toast(T('pin.qrniet','De QR-code kan hier niet getekend worden.')); return false; }
     return true;
   }
@@ -2653,7 +2653,7 @@ var RTG_BOUW = 'ef1bc436';
     b.addEventListener('click', () => openTab(b.dataset.tab, true)));
   // de codenaam in de statusbalk is de korte weg naar je pas: die ligt sinds
   // het OS-beginscherm in je wallet, niet meer op de home
-  $('#codeChip').addEventListener('click', () => { location.href = '/apps/geld.html#wallet'; });
+  $('#codeChip').addEventListener('click', () => { window.location.assign('/apps/geld.html#wallet'); });
 
   /* EEN TABBLAD HAALT ZIJN GEGEVENS OP ALS JE HEM OPENT, NIET EERDER.
 
@@ -3365,7 +3365,7 @@ var RTG_BOUW = 'ef1bc436';
       c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
       cb(c.toDataURL('image/jpeg', 0.7));
-    }; img.src = r.result; };
+    }; ledenFotoBron(img, r.result); };
     r.readAsDataURL(file);
   }
   async function laadVerhuur(){
@@ -4878,11 +4878,7 @@ var RTG_BOUW = 'ef1bc436';
   };
 
   // de kantoordeur en de passkeyvertaling, pas geladen als iemand het kantoor opent
-  const laadKantoorDeur = () => window.RTGKantoorDeur ? Promise.resolve(window.RTGKantoorDeur) : new Promise(ok => {
-    const t = document.createElement('script'); t.src = '/shared/kantoordeur.js';
-    t.onload = t.onerror = () => ok(window.RTGKantoorDeur ? RTGKantoorDeur.laadPasskey().then(() => window.RTGKantoorDeur) : null);
-    document.head.appendChild(t);
-  });
+  const laadKantoorDeur = () => window.RTGKantoorDeur ? RTGKantoorDeur.laadPasskey().then(() => window.RTGKantoorDeur) : Promise.resolve(null);
   /* vraag de algemene pin (of zet hem eerst) en geef hem door aan af(pin) */
   function metAlgPin(af) {
     if (Date.now() < pinOkTot) return af(null);
@@ -4969,7 +4965,7 @@ var RTG_BOUW = 'ef1bc436';
               const deur = await laadKantoorDeur();
               if (!deur) throw new Error(T('werk.mis', 'Openen lukte niet.'));
               const u = await deur.binnen(API.token, { pin, vraagTik: deur.tikDialoog() });
-              if (u.geenPasskey) { location.href = deur.PASSKEYS; return; }
+              if (u.geenPasskey) { window.location.assign(deur.PASSKEYS); return; }
               if (!u.token) throw new Error(u.error || T('werk.mis', 'Openen lukte niet.'));
               s = u;
             } else try { s = await werkApi('/api/account/start', body); }
@@ -4983,7 +4979,7 @@ var RTG_BOUW = 'ef1bc436';
             // Rahuls welzijnszin (late dienst, veel starts): stil tonen, nooit blokkeren
             if (s.welzijn) bannerToon('', 'Rahul', s.welzijn);
             // de werk-app opent schermvullend, op elk formaat
-            location.href = doel.url;
+            window.location.assign(doel.url);
           } catch (e) { bannerToon('', T('werk.dicht', 'Werk'), e.message || T('werk.mis', 'Openen lukte niet.')); }
         }));
         belLijst.appendChild(b);
@@ -5001,7 +4997,7 @@ var RTG_BOUW = 'ef1bc436';
       const nm = document.createElement('span'); nm.className = 'zm';
       nm.textContent = T('werk.nieuw.sub', 'Eerste keer: met uw werkruimtecode en lid-token. Koppelt u daar uw RTG-account, dan staat hij hierboven.');
       nieuw.appendChild(nm);
-      nieuw.addEventListener('click', () => { location.href = '/apps/werk.html'; });
+      nieuw.addEventListener('click', () => { window.location.assign('/apps/werk.html'); });
       belLijst.appendChild(nieuw);
     }).catch(() => {
       const leeg = document.createElement('div');
@@ -5158,7 +5154,7 @@ var RTG_BOUW = 'ef1bc436';
       // dezelfde software naast elkaar blijven staan zonder extra knoppen.
       const openen = () => {
         if (window.RTGCommand && RTGCommand.actief()) RTGCommand.open(l.url, l.naam);
-        else location.href = l.url;
+        else window.location.assign(l.url);
       };
       // prive-apps openen pas na de algemene pin (25-os-01a.js)
       if (l.prive) return metAlgPin(openen);
@@ -5192,7 +5188,7 @@ var RTG_BOUW = 'ef1bc436';
         const m = document.createElement('span'); m.className = 'zm';
         m.textContent = gr.sub + (onthouden === gr.g ? ' · vorige keer' : '');
         b.appendChild(m);
-        b.addEventListener('click', () => { location.href = '/apps/foundation/index.html?groep=' + gr.g; });
+        b.addEventListener('click', () => { window.location.assign('/apps/foundation/index.html?groep=' + gr.g); });
         belLijst.appendChild(b);
       }
       belScrim.classList.add('open');
@@ -5244,8 +5240,7 @@ var RTG_BOUW = 'ef1bc436';
       if (window.RTGMond) mount();
       else if (!aiMondBezig) {
         aiMondBezig = true;
-        var s = document.createElement('script'); s.src = '/shared/mond.js'; s.async = true;
-        s.onload = mount; document.head.appendChild(s);
+        mount();
       }
     }
     return aiMondCv;
@@ -5398,7 +5393,7 @@ var RTG_BOUW = 'ef1bc436';
        indexeert ze en zonder die index is er halverwege de verhuizing van
        alles onvindbaar. Naarmate een wereld zijn secties opslokt, loopt die
        lijst vanzelf leeg. */
-    if (map.wereld) { location.href = map.wereld; return; }
+    if (map.wereld) { window.location.assign(map.wereld); return; }
     /* INSTELLINGEN IS GEEN WERELD MAAR OOK GEEN TEGELVELD (WERELDEN.md): het is
        het zichtbare gezicht van RTG Core, en dat gezicht bestaat al -- het
        bedieningspaneel in de voet van de bank. Een map met `paneel` opent die
@@ -5580,7 +5575,7 @@ var RTG_BOUW = 'ef1bc436';
           zoekRij(ic, h.label, 'in ' + h.app, () => {
             sluitScrims();
             if (window.RTGCommand && RTGCommand.actief()) RTGCommand.open(h.url, h.app);
-            else location.href = h.url;
+            else window.location.assign(h.url);
           });
         }
       }
@@ -6028,7 +6023,7 @@ var RTG_BOUW = 'ef1bc436';
     let mr = q.match(/^(?:open\s+|start\s+|ga naar\s+)?rtf\s+(mini|kids|kind|tiener|jong|volw|volwassen)$/);
     if (mr) {
       const g = ({ kids: 'kind', volwassen: 'volw' })[mr[1]] || mr[1];
-      sluitScrims(); location.href = '/apps/foundation/index.html?groep=' + g;
+      sluitScrims(); window.location.assign('/apps/foundation/index.html?groep=' + g);
       return true;
     }
     // mappen hernoemen: "hernoem sociaal naar vrienden" of "noem de map rtg & info om naar over rtg"
@@ -6421,7 +6416,7 @@ var RTG_BOUW = 'ef1bc436';
     groep.querySelectorAll('a').forEach(a => a.remove());
     treffers.forEach((m, i) => {
       const a = document.createElement('a'), nr = document.createElement('span'), naam = document.createElement('b'), pijl = document.createElement('em');
-      a.href = urlVan(m.id) || '#'; a.dataset.gidsId = m.id; a.dataset.search = (m.world + ' ' + m.name).toLowerCase();
+      ledenLinkDoel(a, urlVan(m.id) || '#'); a.dataset.gidsId = m.id; a.dataset.search = (m.world + ' ' + m.name).toLowerCase();
       nr.textContent = String(i + 1).padStart(2, '0'); naam.textContent = m.name; pijl.textContent = '→';
       a.append(nr, naam, pijl);
       a.addEventListener('click', ev => {
@@ -6616,7 +6611,7 @@ var RTG_BOUW = 'ef1bc436';
   var ccBoard = $('#osCcBoardroom');
   if (ccBoard) ccBoard.addEventListener('click', function () {
     sluitScrims();
-    location.href = '/apps/boardroom.html';
+    window.location.assign('/apps/boardroom.html');
   });
 
   /* ---------- Achtergrond (wallpaper) in het bedieningspaneel ---------- */
@@ -6693,7 +6688,7 @@ var RTG_BOUW = 'ef1bc436';
     function openSound(speel) {
       var q = '/apps/muziek.html';
       if (nu && nu.stationId) q += '?station=' + encodeURIComponent(nu.stationId) + '&seed=' + (nu.seed || 0) + '&speel=' + (speel === false ? '0' : '1');
-      location.href = q;
+      window.location.assign(q);
     }
     function bedien(cmd) {
       var G = window.RTGGeluid, s = G && G.stand();
@@ -8039,7 +8034,7 @@ var RTG_BOUW = 'ef1bc436';
        tabblad hier, dus geen data-goto maar een gewone navigatie. */
     const naarRb = $('#homeTrip .js-naarreisbureau');
     if (naarRb) naarRb.addEventListener('click', () => {
-      location.href = '/apps/reisbureau.html' + (vastePas ? '?pas=' + encodeURIComponent(vastePas) : '');
+      window.location.assign('/apps/reisbureau.html' + (vastePas ? '?pas=' + encodeURIComponent(vastePas) : ''));
     });
     Util.vervang($('#homePay'), open.length
       ? [E('div', { class: 'label' }, T('app.outstanding', 'Openstaand')),
@@ -9647,7 +9642,7 @@ var RTG_BOUW = 'ef1bc436';
     kaart.querySelectorAll('.js-klopen').forEach(b => b.addEventListener('click', async () => {
       const f = await Toestelkluis.haal(b.dataset.k); if (!f) return;
       const url = URL.createObjectURL(f);
-      const a = document.createElement('a'); a.href = url; a.download = b.dataset.k; document.body.appendChild(a); a.click(); a.remove();
+      const a = document.createElement('a'); ledenLinkDoel(a, url); a.download = b.dataset.k; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 2000);
     }));
     kaart.querySelectorAll('.js-klwis').forEach(b => b.addEventListener('click', async () => {
@@ -9775,28 +9770,6 @@ var RTG_BOUW = 'ef1bc436';
      QR. De leverancier scant en verifieert die offline met de publieke sleutel:
      RTG staat met de handtekening garant dat het paspoort is gezien. Er gaat
      nooit een naam, geboortedatum of pasnummer mee; alleen het bewezen feit. */
-  function zegelStijlEenmalig(){
-    if (document.getElementById('rtg-zegel-stijl')) return;
-    const st = document.createElement('style'); st.id = 'rtg-zegel-stijl';
-    st.textContent = [
-      '.zg-ov{position:fixed;inset:0;z-index:99998;background:rgba(12,12,11,.72);backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center;}',
-      '.zg-card{background:var(--bg,#0C0C0B);color:var(--txt,#fff);width:100%;max-width:520px;border-radius:0;padding:1.3rem 1.3rem calc(1.3rem + env(safe-area-inset-bottom,0));max-height:92vh;overflow-y:auto;}',
-      '.zg-card h3{font-family:"Bodoni Moda",Georgia,serif;font-weight:500;font-size:1.25rem;margin:.1rem 0 .2rem;}',
-      '.zg-sub{color:var(--soft,#8A8680);font-size:.82rem;margin-bottom:1rem;}',
-      '.zg-opt{display:flex;align-items:center;gap:.7rem;padding:.7rem .2rem;border-bottom:1px solid var(--line,#26251f);cursor:pointer;font-size:.95rem;}',
-      '.zg-opt input{width:20px;height:20px;accent-color:#7F1634;}',
-      '.zg-btn{width:100%;margin-top:1rem;background:#7F1634;color:#fff;border:none;border-radius:0;padding:.85rem;font-weight:600;font-family:inherit;font-size:.95rem;cursor:pointer;}',
-      '.zg-btn.sec{background:none;border:1px solid var(--line,#3a3a38);color:var(--soft,#8A8680);}',
-      '.zg-qrwrap{text-align:center;}',
-      '.zg-qr{background:#fff;display:inline-block;padding:14px;border-radius:0;margin:.4rem 0;}',
-      '.zg-qr canvas{display:block;width:min(64vw,260px);height:auto;image-rendering:pixelated;}',
-      '.zg-badge{display:inline-flex;align-items:center;gap:.4rem;background:rgba(133,112,7,.16);color:#C9A227;border:1px solid rgba(133,112,7,.4);border-radius:0;padding:.3rem .8rem;font-size:.78rem;font-weight:600;margin:.2rem 0;}',
-      '.zg-claims{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center;margin:.6rem 0;}',
-      '.zg-claim{background:rgba(194,58,94,.14);color:#C23A5E;border-radius:0;padding:.25rem .7rem;font-size:.8rem;font-weight:600;}',
-      '.zg-tel{font-size:.8rem;color:var(--soft,#8A8680);}'
-    ].join('');
-    document.head.appendChild(st);
-  }
   const ZG_CLAIMS = [
     { id: 'leeftijd18', label: '18 jaar of ouder' },
     { id: 'leeftijd21', label: '21 jaar of ouder' },
@@ -9807,7 +9780,7 @@ var RTG_BOUW = 'ef1bc436';
   function sluitZegel(){ if (zgTimer){ clearInterval(zgTimer); zgTimer = null; } const o = document.getElementById('zgOverlay'); if (o) o.remove(); }
   function openZegel(){
     if (!window.RTGQRteken){ toast(T('zg.nietklaar','Het QR-onderdeel is nog niet geladen.')); return; }
-    zegelStijlEenmalig(); sluitZegel();
+    sluitZegel();
     const ov = document.createElement('div'); ov.className = 'zg-ov'; ov.id = 'zgOverlay';
     ov.innerHTML = '<div class="zg-card" role="dialog" aria-modal="true" aria-label="'+T('zg.titel','Toon je Zegel')+'">'+
       '<h3>'+T('zg.titel','Toon je Zegel')+'</h3>'+
@@ -10532,7 +10505,7 @@ var RTG_BOUW = 'ef1bc436';
       const data = await API.call('/privacy/export');
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
+      ledenLinkDoel(a, URL.createObjectURL(blob));
       a.download = 'rtg-mijn-gegevens.json';
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 4000);
@@ -10554,7 +10527,6 @@ var RTG_BOUW = 'ef1bc436';
   // persona. Normaal blijft de bestaande sessieherstelroute ongewijzigd.
   if (magnaatProef) login(vastePas === 'lifestyle' ? 'lifestyle' : vastePas === 'rtg' ? 'rtg' : 'business');
   else restoreSession();
-
   /* ---- HET VAKBEWIJS: de stukken die bij je WERK horen ----
 
      WAAROM DIT SCHERM ER MOEST KOMEN. server/kern/persoonseis.js houdt personeel
@@ -10654,3 +10626,13 @@ var RTG_BOUW = 'ef1bc436';
     laadVakbewijs();
   }
 })();
+
+function ledenFotoBron(ledenFotoBronElement,ledenFotoBronAdres) {
+ if (!(ledenFotoBronElement instanceof HTMLImageElement)) return;
+ ledenFotoBronElement.src=ledenFotoBronAdres;
+}
+
+function ledenLinkDoel(ledenLinkDoelElement,ledenLinkDoelAdres) {
+ if (!(ledenLinkDoelElement instanceof HTMLAnchorElement)) return;
+ ledenLinkDoelElement.href=ledenLinkDoelAdres;
+}

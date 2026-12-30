@@ -1,4 +1,3 @@
-/* de ballon op de boardroom-knop */
     const btn = document.getElementById('boBtn'); if (!btn) return;
     btn.style.position = 'relative';
     let b = btn.querySelector('.ag-ballon');
@@ -63,3 +62,4 @@
    AL dicht is. scripts/kruisscan.js ziet dit niet -- die zoekt kale verwijzingen
    naar top-level namen van een zuster, en deze namen stonden helemaal niet op
    top-level. */
+  /* De Vooruit-kaart: uw termijnen, voor elke pas. Afgesplitst van 53.js toen

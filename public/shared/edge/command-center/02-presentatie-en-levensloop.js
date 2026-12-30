@@ -1,0 +1,69 @@
+  function mount() {
+    if (root || !command()) return;
+    root = el('section', 'ds-edge-command'); root.setAttribute('aria-label', 'RTG Edge');
+    var nav = el('nav', 'ds-edge-command__nav'); nav.setAttribute('aria-label', 'Persoonlijk commandocentrum');
+    var home = button('Home', function () { command().thuis(); });
+    var find = button('Zoeken', function () { open(); }); find.setAttribute('aria-keyshortcuts', 'Control+k Meta+k');
+    var lips = button('', function () { open(); }, 'ds-edge-command__lips');
+    lips.innerHTML = w.RTGEdgeBrand.html(); lips.setAttribute('aria-label', 'Open persoonlijk commandocentrum'); lips.setAttribute('aria-haspopup', 'dialog');
+    var screen = button('Tweede scherm', function () {
+      var C = command(), s = C.getSurfaceState();
+      if (s.edge) C.setEdgeExpanded(!s.expanded);
+      else { open(); target.value = 'edge'; tell('Kies een app voor uw tweede scherm. Uw hoofdtaak blijft open.'); }
+    });
+    nav.append(home, find, lips, screen, button('Instellingen', settings));
+    if (w.RTGEdgeNavigation) w.RTGEdgeNavigation.decorate(nav);
+    root.append(nav);
+    toolbar = el('div', 'ds-edge-command__toolbar'); toolbar.hidden = true;
+    toolbar.append(el('span', 'ds-edge-command__caption', 'EDGE'), el('strong'));
+    var swap = button('Wisselen', function () { result(command().swapSurfaces()); surfaces(); }); swap.dataset.edgeSwap = '';
+    var expand = button('Vergroten', function () { var C = command(); C.setEdgeExpanded(!C.getSurfaceState().expanded); }); expand.dataset.edgeExpand = '';
+    toolbar.append(swap, expand, button('Sluiten', function () {
+      open(); tell('Sluit u het Edge-scherm? Niet-opgeslagen werk in die taak kan verloren gaan.');
+      var yes = button('Taak sluiten', function () { command().closeEdge(); close(); }); list.replaceChildren(yes); more.hidden = true;
+    })); root.prepend(toolbar);
+    dialog = el('dialog', 'ds-edge-command__dialog'); dialog.setAttribute('aria-labelledby', 'edgeCommandTitle');
+    var head = el('div', 'ds-edge-command__head'), heading = el('h2', '', 'Uw commandocentrum'); heading.id = 'edgeCommandTitle';
+    head.append(heading, button('Sluiten', close)); dialog.append(head);
+    input = el('input', 'ds-edge-command__search'); input.type = 'search'; input.placeholder = 'Zoek een app, handeling of instelling'; input.maxLength = 120; input.setAttribute('aria-label', 'Zoek alle RTG-functies');
+    input.oninput = function () { limit = 12; search(); };
+    target = el('select', 'ds-edge-command__target'); target.setAttribute('aria-label', 'Open resultaat op');
+    [['main', 'Hoofdscherm'], ['edge', 'Edge-scherm']].forEach(function (r) { var opt = el('option', '', r[1]); opt.value = r[0]; target.append(opt); });
+    var tools = el('div', 'ds-edge-command__tools');
+    tools.append(target, button('Vraag Rahul', rahul), button('Acties op dit scherm', function () { close(); if (w.RTGAdaptiveEdge) w.RTGAdaptiveEdge.openView('now'); }), button('Berichten', function () { input.value = 'berichten'; search(); }),
+      button('Deze taak in Edge', function () { if (result(command().pinCurrent())) close(); }), button('Uw ruimte', personal));
+    worlds = el('section', 'ds-edge-command__results'); worlds.setAttribute('aria-label', 'Uw vier werelden');
+    count = el('p', 'ds-edge-command__caption');
+    list = el('div', 'ds-edge-command__results'); list.setAttribute('aria-label', 'Gevonden functies');
+    more = button('Meer onderdelen', function () { limit += 24; search(); });
+    status = el('p', 'ds-edge-command__status'); status.setAttribute('role', 'status');
+    dialog.append(worlds, input, tools, status, count, list, more);
+    dialog.addEventListener('cancel', function (e) { e.preventDefault(); close(); });
+    dialog.addEventListener('keydown', function (e) {
+      var rows = Array.from(list.querySelectorAll('button'));
+      if (e.target === input && e.key === 'Enter' && rows[0]) { e.preventDefault(); rows[0].click(); }
+      if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && (e.target === input || rows.includes(e.target))) {
+        e.preventDefault(); var i = rows.indexOf(e.target) + (e.key === 'ArrowDown' ? 1 : -1); (rows[i] || input).focus();
+      }
+    });
+    d.body.append(root, dialog); retireNavigation(); surfaces();
+    w.dispatchEvent(new w.CustomEvent('rtg-edge-command-ready'));
+  }
+  function sync() {
+    if (command()) { mount(); surfaces(); return; }
+    if (!root) return;
+    close(); root.remove(); dialog.remove(); root = null;
+    d.querySelectorAll('.ds-edge-retired-host').forEach(function (n) { n.classList.remove('ds-edge-retired-host'); });
+    d.querySelectorAll('.ds-edge-retired').forEach(function (n) { n.classList.remove('ds-edge-retired'); n.classList.add('rtg-adaptive-bar'); n.hidden = false; });
+  }
+  function start() {
+    var app = d.getElementById('app'); if (!app) return;
+    new MutationObserver(sync).observe(app, { attributes: true, attributeFilter: ['class'] });
+    w.addEventListener('rtg-command-surfacechange', sync);
+    w.addEventListener('rtg-adaptive-ready', function () { if (root) { retireNavigation(); if(w.RTGEdgeNavigation)w.RTGEdgeNavigation.icons(root); } });
+    d.addEventListener('keydown', function (e) { if (command() && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); e.stopImmediatePropagation(); open(); } }, true);
+    sync();
+  }
+  publiceerCommand({ open: open });
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', start); else start();
+})(window, document);

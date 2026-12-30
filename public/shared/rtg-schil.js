@@ -68,6 +68,24 @@
   function schik() {
     var m = meet(), g = m.g;
     var n = schil.surfaces.length;
+    if (d.body.classList.contains('ds-ruimte')) {
+      var limietDs = m.b < 900 ? 1 : Number(d.body.dataset.dsRuimteIndeling || '2');
+      var zichtbareDs = schil.surfaces.slice(0, limietDs === 1 ? 1 : 2);
+      if (schil.actief && zichtbareDs.indexOf(schil.actief) < 0) zichtbareDs[zichtbareDs.length - 1] = schil.actief;
+      if (schil.vak.hasAttribute('data-sleept-object')) {
+        var doelenDs = schil.surfaces.filter(function (x) { return !!sleepAanbod[x.id]; });
+        zichtbareDs = doelenDs.concat(zichtbareDs.filter(function (x) { return doelenDs.indexOf(x) < 0; })).slice(0, limietDs === 1 ? 1 : 2);
+      }
+      schil.vak.dataset.vlakken = String(zichtbareDs.length);
+      schil.surfaces.forEach(function (s) {
+        s.el.hidden = zichtbareDs.indexOf(s) < 0;
+        s.el.toggleAttribute('data-edge-visible', !s.el.hidden);
+        s.el.dataset.dsRuimtePlaats = String(zichtbareDs.indexOf(s) + 1);
+        // Oude opgeslagen meubelmaten bepalen de nieuwe, responsieve tafel niet.
+        ['left', 'top', 'width', 'height'].forEach(function (p) { s.el.style.removeProperty(p); });
+      });
+      return;
+    }
     if (standaard()) {
       /* De Edge System-randen zijn de enige navigator. In het vlak liggen
          maximaal vier echte apps: 1, 2 of 2 x 2. Op een telefoon is het altijd
@@ -173,18 +191,13 @@
     var vlak = el('div', 'vlak', e);
     var veiligeUrl = oppervlakUrl(opties.url || '');
     if (veiligeUrl) {
-      var f = d.createElement('iframe');
-      f.setAttribute('title', opties.naam || id);
-      /* Het recht op camera en microfoon doorgeven VOOR de src wordt gezet.
-         Zonder dit vallen ze in een surface stil weg: de app vraagt netjes, de
-         browser weigert zonder melding, en de gebruiker ziet alleen dat het
-         niet werkt. De mediapoort is er precies om dat te voorkomen. */
-      if (w.RTGMedia && w.RTGMedia.kader) w.RTGMedia.kader(f);
-      /* De app draait als eigen pagina in de surface. Dat is met opzet: een app
-         houdt zijn eigen diepte en zijn eigen sessie, en de shell hoeft niets
-         van zijn binnenkant te weten (PLATFORM.md). */
-      f.src = veiligeUrl;
-      vlak.appendChild(f);
+      var ruimteKader = document.createElement('iframe');
+      ruimteKader.src = veiligeUrl;
+      ruimteKader.setAttribute('title', opties.naam || id);
+      /* Een los iframe navigeert pas bij invoegen. Camerarechten staan vóór
+         die invoeging vast; de native src-toekenning blijft herleidbaar. */
+      if (w.RTGMedia && w.RTGMedia.kader) w.RTGMedia.kader(ruimteKader);
+      vlak.appendChild(ruimteKader);
     }
 
     /* Het adres hoort BIJ de surface. Een werkruimte bewaart een meubelplan
@@ -280,6 +293,22 @@
   }
 /* verplaatsen: een surface aan zijn gouden greep verslepen */
   function sleep(s, ev) {
+    if (d.body.classList.contains('ds-ruimte')) {
+      maakActief(s);
+      d.addEventListener('pointerup', function verwissel(e) {
+        var doel = schil.surfaces.find(function (x) {
+          if (x === s || x.el.hidden) return false;
+          var r = x.el.getBoundingClientRect();
+          return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+        });
+        if (doel) {
+          var a = schil.surfaces.indexOf(s), b = schil.surfaces.indexOf(doel);
+          schil.surfaces[a] = doel; schil.surfaces[b] = s;
+          schik(); tekenConsole(); tekenTabs();
+        }
+      }, { once: true });
+      return;
+    }
     var m = meet();
     var start = s.el.getBoundingClientRect();
     var vakR = schil.vak.getBoundingClientRect();
@@ -646,7 +675,7 @@
     s.el.setAttribute('data-kan-vangen', '');
     var tab = tabVanSurface(s);
     if (tab) tab.setAttribute('data-kan-vangen', '');
-    if (standaard()) schik();
+    if (standaard() || d.body.classList.contains('ds-ruimte')) schik();
   }
 
   function tabVanSurface(s) {
@@ -706,7 +735,7 @@
     if (schil.tabs) schil.tabs.querySelectorAll('[data-kan-vangen],[data-vangt]').forEach(function (tab) {
       tab.removeAttribute('data-kan-vangen'); tab.removeAttribute('data-vangt');
     });
-    if (standaard()) schik();
+    if (standaard() || d.body.classList.contains('ds-ruimte')) schik();
     var doel = sleepDoel, object = sleepObject;
     sleepDoel = null;
     if (!doel || !object) { sleepObject = null; return; }

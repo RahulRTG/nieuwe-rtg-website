@@ -14,7 +14,7 @@
       '<div id="snapOvTxt" class="s-wexjct"></div>'+
       '<div id="snapOvNote" style="color:#999;font-size:.72rem;margin-top:.7rem;"></div>';
     document.body.appendChild(ov);
-    ov.querySelector('#snapOvX').addEventListener('click', ()=>{ ov.style.display='none'; ov.querySelector('#snapOvImg').src=''; loadSocial(); });
+    ov.querySelector('#snapOvX').addEventListener('click', ()=>{ ov.style.display='none'; ledenFotoBron(ov.querySelector('#snapOvImg'), ''); loadSocial(); });
     return ov;
   }
   async function renderSnapsStories(){

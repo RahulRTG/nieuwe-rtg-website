@@ -1,4 +1,3 @@
-/* Onderweg: de live reis */
   })();
 })();
   /* ---------- Onderweg (live reis) ---------- */
@@ -30,3 +29,4 @@
         '<button class="live-go s-1df46c7" id="liveDeel">' + T('live.deel','Deel mijn live locatie met deze zaak') + '</button>' +
         '<div class="s-nbcnb4">' + T('live.deel.s','Alleen deze zaak ziet dan waar u bent, tot de zaak het niet meer nodig heeft of u het zelf stopt.') + '</div>' +
       '</div>';
+/* het live-paneel: van modus wisselen */

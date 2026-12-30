@@ -52,19 +52,7 @@ test('Werkruimte: een object slepen is een voorstel, en pas een mens voert het u
         if (t && t.tagName === 'IFRAME') { const k = new URL(t.src, location.href).pathname; window.__rtgFrameLoads[k] = (window.__rtgFrameLoads[k] || 0) + 1; }
       }, true);
     });
-    /* Het kader pas laten komen als de surfaces al geladen zijn, zoals op een
-       drukke telefoon. Zonder dit hangt het van de klok af of de verhuizing voor
-       of na het eerste laden valt, en ziet de telling hierboven de fout maar
-       soms (met een vaste wachttijd van 2,5 s bleef de mutatie een keer groen). */
-    await page.route('**/shared/interface/world-desktop-surface.js', async (r) => {
-      for (let i = 0; i < 150; i++) {
-        const klaar = await page.evaluate(() => !!(window.__rtgFrameLoads && window.__rtgFrameLoads['/apps/agenda.html'] &&
-          window.__rtgFrameLoads['/apps/reizen.html'])).catch(() => false);
-        if (klaar) break;
-        await new Promise((k) => setTimeout(k, 100));
-      }
-      await r.continue();
-    });
+    // De werkruimte bezit haar eigen kaders; er is geen tweede desktop die ze verhuist.
     await volgVerzoeken(page);
     const fouten = [];
     letOpFouten(page, fouten);
@@ -82,10 +70,11 @@ test('Werkruimte: een object slepen is een voorstel, en pas een mens voert het u
        eerst gewoon doorheen. */
     await page.evaluate(() => RTGSchil.open('office',
       { naam: 'Documenten', url: '/apps/office.html', kort: 'Documenten' }));
-    // de surfaces moeten geladen zijn voordat ze op berichten kunnen antwoorden
-    // de surfaces moeten geladen zijn voordat ze op berichten kunnen antwoorden
+    // De echte iframe-load hoort voltooid te zijn voordat hij berichten ontvangt.
+    await page.waitForFunction(()=>['/apps/agenda.html','/apps/reizen.html'].every(p=>window.__rtgFrameLoads[p]>=1));
+    // De surfaces moeten geladen zijn voordat ze op berichten kunnen antwoorden
     await wachtOpRust(page, null, { rondes: 3 });
-    await page.waitForSelector('body[data-rtg-desktop-state="ready"]', { timeout: 15000 });
+    await page.waitForSelector('.ds-edge__balk', { state: 'attached', timeout: 15000 });
     await wachtOpRust(page, null, { rondes: 2 });
     const laden = await page.evaluate(() => window.__rtgFrameLoads);
     for (const pad of ['/apps/agenda.html', '/apps/reizen.html']) {

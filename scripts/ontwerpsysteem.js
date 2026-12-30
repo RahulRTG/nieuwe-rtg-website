@@ -892,9 +892,10 @@ function scriptLaadAnalyse(bron, { ds = false, poort = [] } = {}) {
   function getypeerdDoel(n) {
     if (n.type !== 'AssignmentExpression' || n.left.type !== 'MemberExpression' || n.left.object.type !== 'Identifier') return false;
     const id = n.left.object.name, prop = n.left.computed ? tekst(n.left.property) : n.left.property.name;
-    const type = prop === 'src' ? 'HTMLImageElement' : prop === 'href' ? 'HTMLAnchorElement' : null;
-    if (!type || !nativeBinding(type) || !nativeBinding(type + '.prototype.' + prop) || veranderd.has(id) || declaraties.has(id)) return false;
     const pad = paden.get(n) || [], fn = [...pad].reverse().find(isFunctie);
+    const guardType = naam(fn?.body?.body?.[0]?.test?.argument?.right);
+    const type = prop === 'src' && ['HTMLImageElement', 'HTMLIFrameElement'].includes(guardType) ? guardType : prop === 'href' ? 'HTMLAnchorElement' : null;
+    if (!type || !nativeBinding(type) || !nativeBinding(type + '.prototype.' + prop) || veranderd.has(id) || declaraties.has(id)) return false;
     if (!fn || !fn.params.some(p => p.type === 'Identifier' && p.name === id)) return false;
     // Een constructor die elders wordt doorgegeven of waarvan een prototype
     // wordt aangeraakt is geen bewezen native type meer.

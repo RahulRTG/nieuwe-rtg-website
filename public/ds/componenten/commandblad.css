@@ -1,0 +1,9 @@
+/* Werkbladen geven de bediening aan hun bestaande host. */
+@layer rtg.scherm {
+ .ds-command-blad .ds-scherm :is(#rahulFab,.rahulfab,.rahulsheet,.mgz-blok,.mgz-ruimte,.amn-knop,#rtg-cookie,[data-rtg-edge-bar],.ds-edge) {display:none;}
+ .ds-command-blad .ds-scherm {padding-block-end:0;}
+ .ds-command-mobiel .ds-scherm :is(.os-switcher,.tos-nav) {display:none;}
+ .ds-command-blad .ds-scherm[data-rtg-world="travel"] .hoofdtabs {display:none;}
+ .ds-command-blad:has(.ds-scherm[data-rtg-world="travel"]) {--nav:0px;}
+ .ds-command-blad:has(.travel-os) {--tos-bottom:0px;--tos-rail:0px;}
+}

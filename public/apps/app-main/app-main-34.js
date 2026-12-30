@@ -1,4 +1,3 @@
-/* mijn zorgprofiel */
     el.innerHTML =
       '<div class="live-start h-mt80">' +
         '<div class="lh">' + T('zorg.h','Mijn zorgprofiel') + '</div>' +
@@ -54,3 +53,4 @@
     return pts.map(p => ({ x: ((p.lng - minLng)/dLng)*100, y: (1 - (p.lat - minLat)/dLat)*100 }));
   }
 
+/* het Onderweg-paneel: kaart, partners, handelingen en de bevestigde aankomst */

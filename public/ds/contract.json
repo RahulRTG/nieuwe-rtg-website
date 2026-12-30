@@ -666,6 +666,13 @@
     "public/apps/muziek.html": "test/sound-ds.e2e.js",
     "public/apps/media.html": "test/media-ds.e2e.js",
     "public/apps/sociaal.html": "test/sociaal-ds.e2e.js",
-    "public/apps/salon.html": "test/salon-ds.e2e.js"
+    "public/apps/salon.html": "test/salon-ds.e2e.js",
+    "public/apps/spelen.html": "test/spelkamer-ds.e2e.js",
+    "public/apps/werkruimte.html": "test/werkruimte-ds.e2e.js",
+    "public/apps/magnaat.html": "test/magnaat-ds.e2e.js",
+    "public/apps/personeel.html": "test/pda-ui.e2e.js",
+    "public/apps/app.html": "test/laatste-hosts-ds.e2e.js",
+    "public/apps/kantoren.html": "test/laatste-hosts-ds.e2e.js",
+    "public/apps/leverancier.html": "test/laatste-hosts-ds.e2e.js"
   }
 }

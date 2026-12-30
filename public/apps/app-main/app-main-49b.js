@@ -1,4 +1,3 @@
-  /* De AI-kant van de app: de opener van Rahul en zijn regelantwoorden zonder
      backend. Afgesplitst van app-main-49.js (de zzp-rekenhulp) toen dat bestand
      de 10 KB-lat passeerde; dat was ook de natuurlijke naad, want een
      belastingrekenaar en een gesprek zijn twee onderwerpen. De staart van
@@ -83,3 +82,4 @@
         : T('ai.a.restleeg','Voor een live zoekopdracht heb ik bestemming, avond en aantal gasten nodig. Er is nog niets aangevraagd.');
     return T('ai.a.default','Ik heb hier zonder de live dienst geen bevestigd antwoord op. Er is niets verzonden of geregeld. Probeer het opnieuw zodra de verbinding is hersteld.');
   }
+/* de chatbellen van het Rahul-gesprek: een bericht als element, met wie het zei */

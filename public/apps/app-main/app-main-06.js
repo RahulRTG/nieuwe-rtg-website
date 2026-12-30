@@ -33,7 +33,7 @@
       '<div class="big s-hdve00">'+T('spel.kop','Een potje tussendoor?')+'</div>'+
       '<div class="meta s-x8hihn">'+T('spel.uitleg','Schaken, Woordduel, Magnaat, 30 Seconden, Proost (18+) en Vingerroulette. Tegen vrienden of een random tegenstander; samen spelen maakt je niet automatisch vrienden.')+'</div>'+
       '<button class="go" id="gaSpelen">'+T('spel.ga','Naar de spellen')+' →</button>';
-    el.querySelector('#gaSpelen').addEventListener('click', () => { location.href = '/apps/spelen.html?pas=' + encodeURIComponent(vastePas || 'rtg'); });
+    el.querySelector('#gaSpelen').addEventListener('click', () => { window.location.assign('/apps/spelen.html?pas=' + encodeURIComponent(vastePas || 'rtg')); });
   }
 
   // Contacten-kaart op Home: na het toevoegen bericht of (video)bel je elkaar met één tik

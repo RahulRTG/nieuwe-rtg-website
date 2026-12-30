@@ -1,0 +1,54 @@
+/* Spelregels en canvascontrollers blijven eigenaar; dit blad draagt de borden. */
+@layer rtg.component {
+.ds-spelkamer canvas.bord {inline-size:100%;border-radius:var(--ds-radius-inhoud);display:block;background:var(--ds-oppervlak-zacht);touch-action:none;}
+.ds-spelkamer .schaak {display:grid;grid-template-columns:repeat(8,1fr);overflow:hidden;border:1px solid var(--ds-spel-omtrek);box-shadow:0 1px 0 var(--ds-oppervlak-zacht) inset;}
+.ds-spelkamer .schaak div {position:relative;aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:clamp(1.2rem,7vw,2.2rem);cursor:pointer;user-select:none;line-height:1;}
+.ds-spelkamer .schaak .l {background:var(--ds-schaak-ivoor);}
+.ds-spelkamer .schaak .d {background:var(--ds-schaak-noten);}
+.ds-spelkamer .schaak .sel {outline:3px solid var(--ds-accent);outline-offset:-3px;}
+.ds-spelkamer .schaak .kan {box-shadow:inset 0 0 0 100vmax color-mix(in srgb,var(--ds-detail-groen) 35%,transparent);}
+.ds-spelkamer .schaak .vanaf {box-shadow:inset 0 0 0 100vmax color-mix(in srgb,var(--ds-accent) 22%,transparent);}
+.ds-spelkamer .schaak .naartoe {box-shadow:inset 0 0 0 100vmax color-mix(in srgb,var(--ds-accent) 38%,transparent);}
+.ds-spelkamer .schaak .co {position:absolute;font-size:.5rem;line-height:1;opacity:.75;font-weight:700;pointer-events:none;}
+.ds-spelkamer .schaak .co.r {inset-inline-start:.14em;inset-block-start:.14em;}
+.ds-spelkamer .schaak .co.k {inset-inline-end:.14em;inset-block-end:.14em;}
+.ds-spelkamer .schaak .l .co {color:var(--ds-schaak-noten);}
+.ds-spelkamer .schaak .d .co {color:var(--ds-schaak-ivoor);}
+.ds-spelkamer .schaak .wit {color:var(--ds-spel-wit);text-shadow:0 0 1px var(--ds-spel-omtrek),0 1px 1px var(--ds-spel-omtrek);}
+.ds-spelkamer .schaak .zwart {color:var(--ds-spel-zwart);text-shadow:0 1px 0 var(--ds-lijnkleur);}
+.ds-spelkamer .wgrid {display:grid;grid-template-columns:repeat(15,1fr);gap:1px;background:var(--ds-lijnkleur);border-radius:var(--ds-radius-inhoud);overflow:hidden;}
+.ds-spelkamer .wgrid div {aspect-ratio:1;background:var(--ds-oppervlak-zacht);display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;text-transform:uppercase;cursor:pointer;}
+.ds-spelkamer .wgrid .p3W {background:var(--ds-woord-driedubbel);}
+.ds-spelkamer .wgrid .p2W {background:var(--ds-woord-dubbel);}
+.ds-spelkamer .wgrid .p3L {background:var(--ds-letter-driedubbel);}
+.ds-spelkamer .wgrid .p2L {background:var(--ds-letter-dubbel);}
+.ds-spelkamer .wgrid .vast {background:var(--ds-letter-hout);color:var(--ds-spel-inkt);}
+.ds-spelkamer .wgrid .nieuw {background:var(--ds-letter-nieuw);color:var(--ds-spel-inkt);}
+.ds-spelkamer .rek {display:flex;gap:.4rem;justify-content:center;margin:.7rem 0;}
+.ds-spelkamer .rek button {inline-size:2.4rem;block-size:2.6rem;border-radius:var(--ds-radius-inhoud);background:var(--ds-letter-hout);color:var(--ds-spel-inkt);font-weight:800;font-size:1.1rem;text-transform:uppercase;border:2px solid transparent;}
+.ds-spelkamer .rek button.aan {border-color:var(--ds-accent-inkt);transform:translateY(-3px);}
+.ds-spelkamer .rek button.op {opacity:.35;}
+.ds-spelkamer .ptafel {display:flex;align-items:center;justify-content:center;gap:1rem;margin:.6rem 0;}
+.ds-spelkamer .pkaart {inline-size:3.4rem;block-size:4.8rem;border-radius:var(--ds-radius-inhoud);background:var(--ds-speelkaart);color:var(--ds-spel-inkt);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:1.05rem;border:2px solid var(--ds-lijnkleur);}
+.ds-spelkamer .pkaart.rood {color:var(--ds-speelkaart-rood);}
+.ds-spelkamer .pkaart.rug {background:repeating-linear-gradient(45deg,var(--ds-speelkaart-rug) 0 6px,var(--ds-speelkaart-rug-diep) 6px 12px);color:transparent;cursor:pointer;}
+.ds-spelkamer .phand {display:flex;gap:.35rem;flex-wrap:wrap;justify-content:center;margin:.6rem 0;}
+.ds-spelkamer .phand button {inline-size:2.9rem;block-size:4.1rem;border-radius:var(--ds-radius-inhoud);background:var(--ds-speelkaart);color:var(--ds-spel-inkt);font-weight:800;font-size:.95rem;border:2px solid var(--ds-lijnkleur);display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.ds-spelkamer .phand button.rood {color:var(--ds-speelkaart-rood);}
+.ds-spelkamer .phand button:disabled {opacity:.45;}
+.ds-spelkamer .rset {display:flex;gap:.2rem;flex-wrap:wrap;padding:.35rem;border:1px dashed var(--ds-lijnkleur);border-radius:var(--ds-radius-inhoud);margin:.3rem 0;cursor:pointer;}
+.ds-spelkamer .rtile {inline-size:2.1rem;block-size:2.8rem;border-radius:var(--ds-radius-inhoud);background:var(--ds-speelkaart);border:2px solid var(--ds-lijnkleur);font-weight:800;font-size:1rem;display:flex;align-items:center;justify-content:center;color:var(--ds-spel-inkt);}
+.ds-spelkamer .rtile.r {color:var(--ds-speelkaart-rood);}
+.ds-spelkamer .rtile.b {color:var(--ds-spel-blauw);}
+.ds-spelkamer .rtile.g {color:var(--ds-spel-goud);}
+.ds-spelkamer .rtile.z {color:var(--ds-spel-inkt);}
+.ds-spelkamer .rtile.aan {outline:3px solid var(--ds-accent);transform:translateY(-3px);}
+.ds-spelkamer button.rtile {cursor:pointer;}
+.ds-spelkamer .sudoku {display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:0;max-inline-size:24rem;margin:0 auto;border:2px solid var(--ds-accent);}
+.ds-spelkamer .sudoku button {min-inline-size:0;min-block-size:0;padding:0;aspect-ratio:1;border:1px solid var(--ds-lijnkleur);background:transparent;color:var(--ds-inkt);font-size:1.05rem;font-weight:600;}
+.ds-spelkamer .sudoku button.vast {color:var(--ds-inkt-zacht);background:var(--ds-oppervlak-zacht);}
+.ds-spelkamer .sudoku button.sel {outline:2px solid var(--ds-accent);outline-offset:-2px;}
+.ds-spelkamer .sudoku button.b3r {border-inline-end-width:2px;border-inline-end-color:var(--ds-accent);}
+.ds-spelkamer .sudoku button.b3b {border-block-end-width:2px;border-block-end-color:var(--ds-accent);}
+.ds-spelkamer .vlekzone {position:relative;block-size:26rem;border-radius:var(--ds-radius-inhoud);background:var(--ds-oppervlak-zacht);border:1px dashed var(--ds-lijnkleur);touch-action:none;overflow:hidden;}
+}

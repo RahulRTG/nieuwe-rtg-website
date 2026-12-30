@@ -1,4 +1,3 @@
-/* de artikelen van een partner, met drops die nog niet los zijn */
     const now = Date.now();
     html += (r.artikelen || []).map(a => {
       const drop = a.drop && a.drop.releaseMs > now;
@@ -136,3 +135,4 @@
   }
   function renderCvCard(){
     const el = $('#homeCv'); if (!el) return;
+/* de cv-kaart: klaar of nog niet */

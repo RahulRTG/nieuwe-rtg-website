@@ -23,6 +23,7 @@
 (() => {
   if (window.RTGKlok) return;
 
+  if (!document.documentElement.hasAttribute('data-ds')) {
   const stijl = document.createElement('style');
   stijl.id = 'rtg-klok-stijl';
   stijl.textContent =
@@ -172,6 +173,7 @@
       '--klok-datum:var(--op-royal);--klok-venster:var(--royal-diep);' +
       '--klok-goud:var(--gold-tekst);--klok-lume:var(--op-royal);}';
   document.head.appendChild(stijl);
+  }
 
   const twee = n => String(n).padStart(2, '0');
   const RUSTIG = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;

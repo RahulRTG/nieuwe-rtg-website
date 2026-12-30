@@ -25,18 +25,13 @@
     var vlak = el('div', 'vlak', e);
     var veiligeUrl = oppervlakUrl(opties.url || '');
     if (veiligeUrl) {
-      var f = d.createElement('iframe');
-      f.setAttribute('title', opties.naam || id);
-      /* Het recht op camera en microfoon doorgeven VOOR de src wordt gezet.
-         Zonder dit vallen ze in een surface stil weg: de app vraagt netjes, de
-         browser weigert zonder melding, en de gebruiker ziet alleen dat het
-         niet werkt. De mediapoort is er precies om dat te voorkomen. */
-      if (w.RTGMedia && w.RTGMedia.kader) w.RTGMedia.kader(f);
-      /* De app draait als eigen pagina in de surface. Dat is met opzet: een app
-         houdt zijn eigen diepte en zijn eigen sessie, en de shell hoeft niets
-         van zijn binnenkant te weten (PLATFORM.md). */
-      f.src = veiligeUrl;
-      vlak.appendChild(f);
+      var ruimteKader = document.createElement('iframe');
+      ruimteKader.src = veiligeUrl;
+      ruimteKader.setAttribute('title', opties.naam || id);
+      /* Een los iframe navigeert pas bij invoegen. Camerarechten staan vóór
+         die invoeging vast; de native src-toekenning blijft herleidbaar. */
+      if (w.RTGMedia && w.RTGMedia.kader) w.RTGMedia.kader(ruimteKader);
+      vlak.appendChild(ruimteKader);
     }
 
     /* Het adres hoort BIJ de surface. Een werkruimte bewaart een meubelplan

@@ -23,6 +23,7 @@
 (() => {
   if (window.RTGKlok) return;
 
+  if (!document.documentElement.hasAttribute('data-ds')) {
   const stijl = document.createElement('style');
   stijl.id = 'rtg-klok-stijl';
   stijl.textContent =

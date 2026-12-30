@@ -1,4 +1,3 @@
-/* het thema van de vaste pas */
     if (vastePas === 'rtg' || vastePas === 'lifestyle'){
       const pasNaam = vastePas === 'rtg' ? T('bo2.thema.bordeaux','Bordeaux (RTG)') : T('bo2.thema.parel','Parelmoer (Lifestyle)');
       const nu = pasThemaHuidig();
@@ -52,28 +51,6 @@
      QR. De leverancier scant en verifieert die offline met de publieke sleutel:
      RTG staat met de handtekening garant dat het paspoort is gezien. Er gaat
      nooit een naam, geboortedatum of pasnummer mee; alleen het bewezen feit. */
-  function zegelStijlEenmalig(){
-    if (document.getElementById('rtg-zegel-stijl')) return;
-    const st = document.createElement('style'); st.id = 'rtg-zegel-stijl';
-    st.textContent = [
-      '.zg-ov{position:fixed;inset:0;z-index:99998;background:rgba(12,12,11,.72);backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center;}',
-      '.zg-card{background:var(--bg,#0C0C0B);color:var(--txt,#fff);width:100%;max-width:520px;border-radius:0;padding:1.3rem 1.3rem calc(1.3rem + env(safe-area-inset-bottom,0));max-height:92vh;overflow-y:auto;}',
-      '.zg-card h3{font-family:"Bodoni Moda",Georgia,serif;font-weight:500;font-size:1.25rem;margin:.1rem 0 .2rem;}',
-      '.zg-sub{color:var(--soft,#8A8680);font-size:.82rem;margin-bottom:1rem;}',
-      '.zg-opt{display:flex;align-items:center;gap:.7rem;padding:.7rem .2rem;border-bottom:1px solid var(--line,#26251f);cursor:pointer;font-size:.95rem;}',
-      '.zg-opt input{width:20px;height:20px;accent-color:#7F1634;}',
-      '.zg-btn{width:100%;margin-top:1rem;background:#7F1634;color:#fff;border:none;border-radius:0;padding:.85rem;font-weight:600;font-family:inherit;font-size:.95rem;cursor:pointer;}',
-      '.zg-btn.sec{background:none;border:1px solid var(--line,#3a3a38);color:var(--soft,#8A8680);}',
-      '.zg-qrwrap{text-align:center;}',
-      '.zg-qr{background:#fff;display:inline-block;padding:14px;border-radius:0;margin:.4rem 0;}',
-      '.zg-qr canvas{display:block;width:min(64vw,260px);height:auto;image-rendering:pixelated;}',
-      '.zg-badge{display:inline-flex;align-items:center;gap:.4rem;background:rgba(133,112,7,.16);color:#C9A227;border:1px solid rgba(133,112,7,.4);border-radius:0;padding:.3rem .8rem;font-size:.78rem;font-weight:600;margin:.2rem 0;}',
-      '.zg-claims{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center;margin:.6rem 0;}',
-      '.zg-claim{background:rgba(194,58,94,.14);color:#C23A5E;border-radius:0;padding:.25rem .7rem;font-size:.8rem;font-weight:600;}',
-      '.zg-tel{font-size:.8rem;color:var(--soft,#8A8680);}'
-    ].join('');
-    document.head.appendChild(st);
-  }
   const ZG_CLAIMS = [
     { id: 'leeftijd18', label: '18 jaar of ouder' },
     { id: 'leeftijd21', label: '21 jaar of ouder' },
@@ -84,7 +61,7 @@
   function sluitZegel(){ if (zgTimer){ clearInterval(zgTimer); zgTimer = null; } const o = document.getElementById('zgOverlay'); if (o) o.remove(); }
   function openZegel(){
     if (!window.RTGQRteken){ toast(T('zg.nietklaar','Het QR-onderdeel is nog niet geladen.')); return; }
-    zegelStijlEenmalig(); sluitZegel();
+    sluitZegel();
     const ov = document.createElement('div'); ov.className = 'zg-ov'; ov.id = 'zgOverlay';
     ov.innerHTML = '<div class="zg-card" role="dialog" aria-modal="true" aria-label="'+T('zg.titel','Toon je Zegel')+'">'+
       '<h3>'+T('zg.titel','Toon je Zegel')+'</h3>'+
@@ -126,3 +103,4 @@
       '<div class="zg-tel" id="zgTel"></div>'+
       '<button class="zg-btn sec" id="zgSluit">'+T('zg.klaar','Klaar')+'</button></div>';
     document.getElementById('zgQr').appendChild(canvas);
+/* het zegel: aftellen en sluiten */

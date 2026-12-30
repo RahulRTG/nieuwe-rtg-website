@@ -117,6 +117,7 @@
       x.innerHTML = (r.icoon ? svg(r.icoon) : '') + '<span></span>';
       x.querySelector('span').textContent = r.label;
       x.setAttribute('aria-label', r.label);
+      if (r.current) x.setAttribute('aria-current', r.current);
       if (r.id) x.setAttribute('data-ds-action-id', r.id);
       if (r.doe) x.addEventListener('click', function () { sluitBlad(); r.doe(); });
       li.appendChild(x);

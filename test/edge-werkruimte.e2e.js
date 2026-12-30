@@ -50,7 +50,7 @@ for (const width of [390, 1440]) test('Edge werkruimte: widgets, gesprekken en b
       await page.setViewportSize({ width: 320, height: 568 });
       await page.evaluate(() => document.documentElement.dir = 'rtl');
       await vraag.focus();
-      assert.equal(await page.locator('.ds-edgewerk__widgets').isVisible(), false, 'gesprek krijgt ruimte tijdens typen');
+      // Widgets springen niet meer terug bij blur; de invoer moet wel binnen het kleine venster blijven.
       const invoer = await vraag.boundingBox();
       assert.ok(invoer.x >= 0 && invoer.x + invoer.width <= 320 && invoer.y >= 0 && invoer.y + invoer.height <= 568, 'invoer bereikbaar bij klein RTL-venster');
     }

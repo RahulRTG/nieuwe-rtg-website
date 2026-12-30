@@ -1,0 +1,91 @@
+/* Samen spelen: ruime collectie, rustige taakbediening en bestaand potjesgesprek. */
+@layer rtg.component {
+.ds-spelkamer .wrap {max-inline-size:68rem;margin:0 auto;padding:var(--ds-ruimte-6) var(--ds-goot) calc(var(--ds-edge-hoogte) + var(--ds-ruimte-12));}
+.ds-spelkamer h1 {font-family:var(--ds-letter-display);font-weight:500;font-size:1.7rem;margin:.4rem 0 .8rem;}
+.ds-spelkamer .sec {font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ds-inkt-zacht);font-weight:700;margin:1.4rem 0 .6rem;}
+.ds-spelkamer .spelgrid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.7rem;}
+.ds-spelkamer .spelkaart {padding:1rem;text-align:center;cursor:pointer;transition:transform .12s,border-color .12s;}
+.ds-spelkamer .spelkaart:hover {transform:translateY(-2px);border-color:var(--ds-accent);}
+.ds-spelkamer .spelkaart .ic {font-size:2rem;}
+.ds-spelkamer .spelkaart h2 {font-family:var(--ds-letter-display);font-weight:500;font-size:1.05rem;margin-block-start:.3rem;}
+.ds-spelkamer .rij {display:flex;align-items:center;gap:.6rem;padding:.6rem .8rem;background:var(--ds-oppervlak-zacht);border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-inhoud);margin-block-end:.5rem;}
+.ds-spelkamer .rij .nm {flex:1;min-inline-size:0;font-size:.9rem;font-weight:600;}
+.ds-spelkamer .rij .nm small {display:block;font-weight:400;color:var(--ds-inkt-zacht);font-size:.72rem;}
+.ds-spelkamer .beurtstip {inline-size:9px;block-size:9px;border-radius:var(--ds-radius-cirkel);background:var(--ds-detail-groen);box-shadow:0 0 8px var(--ds-detail-groen);}
+.ds-spelkamer .onlinestip {display:inline-block;inline-size:6px;block-size:6px;border-radius:var(--ds-radius-cirkel);background:var(--ds-detail-groen);margin-inline-end:.4rem;vertical-align:middle;}
+.ds-spelkamer .onlinelijn {color:var(--ds-inkt-zacht);font-size:.8rem;margin:.2rem 0 0;}
+.ds-spelkamer .zichtbaarknop {background:none;border:none;padding:.2rem 0;min-block-size:24px;margin:.15rem 0 0;color:var(--ds-inkt-zacht);
+    font-family:inherit;font-size:.75rem;text-decoration:underline;cursor:pointer;}
+.ds-spelkamer .zichtbaarknop[data-uit="1"] {color:var(--ds-inkt);}
+.ds-spelkamer .blok {padding:1rem;margin-block-end:.8rem;}
+.ds-spelkamer .keuzerij {display:flex;gap:.5rem;flex-wrap:wrap;margin:.5rem 0;}
+.ds-spelkamer .chip {background:var(--ds-oppervlak-zacht);border:2px solid var(--ds-lijnkleur);color:var(--ds-inkt);border-radius:var(--ds-radius-inhoud);padding:.35rem .8rem;font-size:.85rem;cursor:pointer;}
+.ds-spelkamer .chip.aan {border-color:var(--ds-accent);color:var(--ds-inkt);}
+.ds-spelkamer .terug {color:var(--ds-accent);cursor:pointer;font-size:.85rem;text-decoration:none;}
+.ds-spelkamer .knoprij {display:flex;gap:.5rem;flex-wrap:wrap;margin-block-start:.6rem;}
+.ds-spelkamer .klokrij {margin-block-start:.6rem;text-align:center;color:var(--ds-inkt-zacht);font-size:.85rem;letter-spacing:.02em;}
+.ds-spelkamer .knoprij .knop {flex:1;min-inline-size:6rem;}
+.ds-spelkamer .melding {position:fixed;inset-inline:var(--ds-goot);inset-block-end:calc(var(--ds-edge-hoogte) + var(--ds-ruimte-4));margin-inline:auto;max-inline-size:32rem;text-align:center;background:var(--ds-oppervlak);border:1px solid var(--ds-accent);color:var(--ds-inkt);border-radius:var(--ds-radius-inhoud);padding:.5rem 1rem;font-size:.85rem;opacity:0;transition:opacity .3s;pointer-events:none;z-index:50;}
+.ds-spelkamer .winbanner {padding:1rem;text-align:center;border:1px solid var(--ds-accent);border-radius:var(--ds-radius-inhoud);margin-block-end:.8rem;background:linear-gradient(135deg,var(--ds-oppervlak-zacht),var(--ds-oppervlak));}
+.ds-spelkamer .winbanner b {color:var(--ds-inkt);font-family:var(--ds-letter-display);font-size:1.15rem;font-weight:500;}
+.ds-spelkamer .leeg {color:var(--ds-inkt-zacht);font-size:.85rem;padding:.6rem 0;}
+.ds-spelkamer .kop2 {display:flex;align-items:center;gap:.6rem;margin-block-end:.6rem;}
+.ds-spelkamer .kop2 h1 {flex:1;margin:0;}
+.ds-spelkamer .scorerij {display:flex;gap:.8rem;flex-wrap:wrap;margin:.4rem 0 .7rem;font-size:.85rem;}
+.ds-spelkamer .scorerij b {color:var(--ds-inkt);}
+.ds-spelkamer .dobbel {font-size:2.6rem;text-align:center;margin:.4rem 0;min-block-size:3rem;}
+.ds-spelkamer .ecplus {color:var(--ds-detail-groen);}
+.ds-spelkamer .ecmin {color:var(--ds-status-fout);}
+.ds-spelkamer .pinfo {text-align:center;color:var(--ds-inkt-zacht);font-size:.82rem;min-block-size:1.2rem;}
+.ds-spelkamer .badge18 {font-size:.62rem;background:var(--ds-speelkaart-rood);color:var(--ds-accent-inkt);border-radius:var(--ds-radius-inhoud);padding:.1rem .3rem;vertical-align:middle;}
+.ds-spelkamer .partykaart {font-family:var(--ds-letter-display);font-size:1.15rem;text-align:center;padding:1.2rem .9rem;line-height:1.5;}
+.ds-spelkamer .klok {font-size:2.2rem;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;}
+.ds-spelkamer .merkvlak {display:inline-block;background:var(--ds-accent);color:var(--ds-accent-inkt);padding:.22rem .7rem .28rem;border-radius:var(--ds-radius-inhoud);}
+.ds-spelkamer .rahulmaatje {margin:1rem 0 .4rem;padding:.7rem .8rem;border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-inhoud);background:var(--ds-oppervlak-zacht);}
+.ds-spelkamer .rmkop {display:flex;align-items:center;justify-content:space-between;gap:.6rem;font-size:.9rem;color:var(--ds-inkt-zacht);}
+.ds-spelkamer .rmantwoord {margin:.6rem 0 .2rem;font-size:.92rem;line-height:1.5;white-space:pre-wrap;}
+.ds-spelkamer .rmvraag {display:flex;gap:.5rem;margin-block-start:.6rem;}
+.ds-spelkamer .rmvraag input {flex:1;min-inline-size:0;}
+.ds-spelkamer .rmvraag #teamMaak {background:var(--ds-accent);border-color:var(--ds-accent);color:var(--ds-spel-inkt);}
+.ds-spelkamer .praatlijst {max-block-size:11rem;overflow-y:auto;margin:.5rem 0 .2rem;display:flex;flex-direction:column;gap:.35rem;}
+.ds-spelkamer .praatrij {font-size:.92rem;line-height:1.45;}
+.ds-spelkamer .praatrij .van {color:var(--ds-inkt-zacht);margin-inline-end:.35rem;}
+.ds-spelkamer .praatrij.ik .van {color:var(--ds-inkt);}
+.ds-spelkamer .i-186m9v {inline-size:100%}
+.ds-spelkamer .i-15bgfu {inline-size:100%;margin-block-start:0.5rem}
+.ds-spelkamer .i-h7lf83 {justify-content:center}
+.ds-spelkamer .s-13q23ax {color:var(--ds-status-fout)}
+.ds-spelkamer .s-16vazqf {text-align:center;margin:0.5rem 0 0.25rem;color:var(--ds-inkt-zacht);font-size:.8rem}
+.ds-spelkamer .s-1q4jpro {inline-size:100%;block-size:100%}
+.ds-spelkamer .s-1ta0zs6 {color:var(--ds-inkt)}
+.ds-spelkamer .s-30r9rt {color:var(--ds-inkt-zacht)}
+.ds-spelkamer .s-3vd53t {cursor:pointer}
+.ds-spelkamer .s-prlthd {font-size:1.1rem}
+.ds-spelkamer .s-prn3gf {font-size:1.3rem}
+.ds-spelkamer .s-q9vs12 {flex-wrap:wrap}
+.ds-spelkamer .s-sf8r03 {max-inline-size:16rem;margin:0.5rem auto 0}
+.ds-spelkamer .s-u28ben {cursor:default;border-style:solid}
+.ds-spelkamer .s-xenyl8 {color:var(--ds-detail-groen)}
+.ds-spelkamer #vSpel { max-inline-size:34rem; margin-inline:auto; }
+.ds-spelkamer :is(.knop,.chip,.zichtbaarknop,.terug) { display:inline-flex; align-items:center; justify-content:center; min-block-size:var(--ds-doel); padding:var(--ds-ruimte-3) var(--ds-ruimte-4); border:1px solid var(--ds-lijnkleur); border-radius:var(--ds-radius-knop); background:var(--ds-oppervlak); color:var(--ds-inkt); font:inherit; cursor:pointer; }
+.ds-spelkamer .knop:not(.grijs) { background:var(--ds-accent); color:var(--ds-accent-inkt); }
+.ds-spelkamer :is(.kaart,.rahulmaatje) { background:var(--ds-oppervlak); border:1px solid var(--ds-lijnkleur); border-radius:var(--ds-radius-inhoud); }
+.ds-spelkamer .spelkaart { display:grid; align-content:center; gap:var(--ds-ruimte-3); min-block-size:9rem; color:var(--ds-inkt); font:inherit; }
+.ds-spelkamer .spelkaart h2 { font-family:var(--ds-letter-tekst); }
+.ds-spelkamer main input { min-inline-size:0; max-inline-size:100%; min-block-size:var(--ds-doel); padding:var(--ds-ruimte-3); font:inherit; color:var(--ds-inkt); background:var(--ds-oppervlak); border:1px solid var(--ds-lijnkleur); border-radius:var(--ds-radius-knop); }
+.ds-spelkamer .rmvraag { flex-wrap:wrap; }
+.ds-spelkamer .rmvraag input { flex:1 1 12rem; }
+.ds-spelkamer .kop2 { flex-wrap:wrap; }
+.ds-spelkamer .kop2 h1 { font-size:clamp(2rem,5cqi,3.8rem); }
+.ds-spelkamer .merkvlak { background:transparent; color:var(--ds-inkt); padding:0; }
+.ds-spelkamer .os-switcher { display:flex; flex-wrap:wrap; align-items:center; gap:var(--ds-ruimte-4); padding:var(--ds-ruimte-4) var(--ds-goot); border-block-end:1px solid var(--ds-lijnkleur); }
+.ds-spelkamer .os-switcher__brand { display:flex; gap:var(--ds-ruimte-3); align-items:center; }
+.ds-spelkamer .os-switcher__links { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-3); }
+.ds-spelkamer .os-switcher a { color:var(--ds-inkt); min-block-size:var(--ds-doel); display:inline-flex; align-items:center; gap:var(--ds-ruimte-2); }
+.ds-spelkamer .os-switcher__state { color:var(--ds-inkt-zacht); }
+.ds-spelkamer .h-mt0 { margin-block-start:0; }
+.ds-spelkamer .h-mt30 { margin-block-start:var(--ds-ruimte-3); }
+.ds-spelkamer button:disabled { opacity:.5; cursor:not-allowed; }
+@media (prefers-reduced-motion:reduce) { .ds-spelkamer .spelkaart { transition:none; } .ds-spelkamer .spelkaart:hover { transform:none; } }
+
+}

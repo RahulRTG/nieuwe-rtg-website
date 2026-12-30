@@ -77,6 +77,5 @@
     .ds-edgewerk__ontvanger { padding-inline: var(--ds-ruimte-3); }
     .ds-edgewerk__ontvanger select { font-size: 1.15rem; }
   }
-  @media (max-width: 63.99rem) { .ds-edgewerk:has(.ds-edgewerk__invoer textarea:focus) .ds-edgewerk__widgets { display: none; } }
   @media (prefers-reduced-transparency: reduce) { .ds-edgewerk { background: var(--ds-cover-grond); backdrop-filter: none; } }
 }

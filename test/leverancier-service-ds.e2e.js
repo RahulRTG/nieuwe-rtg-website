@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path');
 const os = require('node:os');
-const { startServer, stop, laadPlaywright, browserOpties, geenBrowser, letOpFouten, elevateTier, edgeRahul, maakBetaaldRtgTestaccount } = require('./helper');
+const { startServer, stop, laadPlaywright, browserOpties, geenBrowser, letOpFouten, elevateTier, edgeRahul, edgeActies, maakBetaaldRtgTestaccount } = require('./helper');
 const { decodeer, PAD } = require('../server/middleware/stijlbundel-rij');
 const pw = laadPlaywright(), skip = geenBrowser(pw);
 const routes = { service: '/apps/leverancier-service.html', aanvragen: '/apps/leverancier-aanvragen.html' };
@@ -19,7 +19,7 @@ async function open(route, auth = token, width = 390) {
   await ctx.addInitScript(t => { if (t) localStorage.setItem('rtg_sup_token', t); localStorage.setItem('rtg_cookieinfo_v1', '1'); }, auth);
   const page = await ctx.newPage(), fouten = letOpFouten(page, []);
   await page.goto(srv.base + route, { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.ds-edge__balk');
+  await page.locator('.ds-edge__balk').waitFor({state:'attached'});
   return { ctx, page, fouten };
 }
 async function ontwerp(page) {
@@ -63,111 +63,46 @@ test.after(async () => {
   try { if (browser) await browser.close(); }
   finally { if (srv) await stop(srv.child); if (dataDir) fs.rmSync(dataDir, { recursive: true, force: true }); }
 });
-test('Rahul behoudt de legacy-presentatie op hosts met eigen globale CSS', { skip }, async () => {
-  const legacyLid = (await post('/api/auth/register', { name: 'Legacy Browserproef', email: 'legacy-presentatie@example.test',
-    phone: '0612345678', password: 'geheim12345', geboortedatum: '1990-01-01', tier: 'rtg' })).token;
-  const office = (await post('/api/office/login', { code: 'RTG-OFFICE' })).token;
-  await elevateTier(srv.base, legacyLid, 'lifestyle', office);
-  for (const route of ['/apps/websitestudio.html', '/apps/cellier.html']) {
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, serviceWorkers: 'block', reducedMotion: 'reduce' });
+async function gesprek(page) {
+  await edgeRahul(page);
+  await page.getByLabel('Edge stand',{exact:true}).selectOption('paneel');
+  const invoer=page.locator('.ds-edgewerk__invoer textarea');
+  await invoer.fill('Toon de context en grenzen van deze werkruimte.');
+  await invoer.press('Enter');
+  await page.locator('.ds-edgewerk .ds-rahul').waitFor({state:'visible'});
+  await page.locator('.ds-edgewerk__inzicht').click();
+  for(const width of [390,820,1440]) {
+    await page.setViewportSize({width,height:900});
+    const maten=await page.locator('.ds-edgewerk .ds-rahul').evaluate(el=>({
+      breed:el.clientWidth,inhoud:el.scrollWidth,
+      context:getComputedStyle(el.querySelector('.rtg-command-context')).display,
+      stappen:[...el.querySelectorAll('.rtg-twin-flow > div')].filter(n=>getComputedStyle(n).display!=='none').length
+    }));
+    assert.ok(maten.inhoud<=maten.breed,'gespreksinhoud blijft leesbaar op '+width);
+    assert.notEqual(maten.context,'none');assert.equal(maten.stappen,5);
+    assert.ok((await invoer.boundingBox()).height>=44);
+  }
+  assert.equal(await page.locator('#rtgRahulTabBasisStijl, #rtgRahulTabTwinStijl').count(),0);
+  await invoer.fill('Mijn nog niet verzonden vraag');
+  await page.locator('.ds-edgewerk__kop button').first().click();
+  await edgeRahul(page);assert.equal(await invoer.inputValue(),'Mijn nog niet verzonden vraag');
+}
+test('studio en kelder behouden Rahul-context en concept in de centrale Edge',{skip},async()=>{
+  const account=(await post('/api/auth/register',{name:'DS Browserproef',email:'ds-presentatie@example.test',phone:'0612345678',password:'geheim12345',geboortedatum:'1990-01-01',tier:'rtg'})).token;
+  const office=(await post('/api/office/login',{code:'RTG-OFFICE'})).token;
+  await elevateTier(srv.base,account,'lifestyle',office);
+  for(const route of ['/apps/websitestudio.html','/apps/cellier.html']) {
+    const ctx=await browser.newContext({viewport:{width:390,height:900},serviceWorkers:'block',reducedMotion:'reduce'});
     try {
-      await ctx.addInitScript(t => {
-        localStorage.setItem('rtg_member_token', t);
-        localStorage.setItem('rtg_cookieinfo_v1', '1');
-      }, legacyLid);
-      const page = await ctx.newPage(), fouten = letOpFouten(page, []);
-      await page.goto(srv.base + route, { waitUntil: 'domcontentloaded' });
-      await page.waitForFunction(() => !!window.RTGRahulTabHelpers && !!window.RTGRahulSession && !!window.RTGRahulApproval);
-      async function openRahul() {
-        // Editorial V4 draagt de bewust verborgen oude tab aan Edge over.
-        // Neem die echte gebruikersroute; force-click is geen bewijs van bereikbaarheid.
-        const tab = page.locator('.rtg-rahul-tab');
-        const direct = await tab.isVisible();
-        const ingang = direct ? tab : page.locator('.rtg-adaptive-bar [data-rtg-adaptive-action="ai"]');
-        await ingang.waitFor({ state: 'visible' });
-        const r = await ingang.boundingBox();
-        const stijl = await ingang.evaluate(el => ({ klasse: el.className, hoogte: getComputedStyle(el).height,
-          minimum: getComputedStyle(el).minHeight, transform: getComputedStyle(el).transform, html: el.outerHTML }));
-        assert.ok(r.width >= 44 && r.height >= 44, route + ': de zichtbare ingang houdt zijn aanraakruimte: ' + JSON.stringify({ r, stijl }));
-        if (direct) await tab.click(); else await edgeRahul(page);
-      }
-      await openRahul();
-      await page.locator('.rtg-rahul-page').waitFor({ state: 'visible' });
-      for (const width of [390, 820, 1440]) {
-        await page.setViewportSize({ width, height: 900 });
-        const staat = await page.evaluate(() => {
-          const werk = document.querySelector('.rtg-rahul-page');
-          return { ds: document.documentElement.hasAttribute('data-ds'),
-            oud: !!document.querySelector('#rtgRahulTabBasisStijl') && !!document.querySelector('#rtgRahulTabTwinStijl'),
-            head: getComputedStyle(werk.querySelector('.rtg-command-head')).display,
-            breed: werk.clientWidth, inhoud: werk.scrollWidth,
-            formulier: [...werk.querySelector('.rtg-command-form').children].map(el => ({
-              tag: el.tagName, breed: el.getBoundingClientRect().width, breedte: getComputedStyle(el).width,
-              minimum: getComputedStyle(el).minWidth, padding: getComputedStyle(el).padding,
-              vak: getComputedStyle(el).boxSizing
-            })),
-            buiten: [...werk.querySelectorAll('*')].map(el => ({
-              tag: el.tagName, klasse: el.className, breed: el.clientWidth, inhoud: el.scrollWidth,
-              breedte: getComputedStyle(el).width, minimum: getComputedStyle(el).minWidth,
-              maximum: getComputedStyle(el).maxWidth, padding: getComputedStyle(el).padding,
-              vak: getComputedStyle(el).boxSizing
-            })).filter(x => x.inhoud > x.breed + 1).sort((a, b) => (b.inhoud - b.breed) - (a.inhoud - a.breed)).slice(0, 5) };
-        });
-        assert.equal(staat.ds, false, route + ': geen onterechte DS-promotie');
-        assert.equal(staat.oud, true, route + ': de bestaande presentatie blijft actief');
-        assert.equal(staat.head, 'grid', route + ': hostheader overschrijft de Rahul-layout niet');
-        assert.ok(staat.inhoud <= staat.breed,
-          route + ': Rahul blijft binnen zijn werkruimte op ' + width + ': ' + JSON.stringify(staat));
-      }
-      await page.locator('.rtg-command-form input').fill('Nog niet verzonden');
-      await page.locator('.rtg-command-close').click();
-      await page.locator('.rtg-rahul-page').waitFor({ state: 'hidden' });
-      await openRahul();
-      assert.equal(await page.locator('.rtg-command-form input').inputValue(), 'Nog niet verzonden');
-      assert.deepEqual(fouten, []);
-    } finally { await ctx.close(); }
+      await ctx.addInitScript(t=>{localStorage.setItem('rtg_member_token',t);localStorage.setItem('rtg_lang','nl');localStorage.setItem('rtg_cookieinfo_v1','1');},account);
+      const page=await ctx.newPage(),fouten=letOpFouten(page,[]);await page.goto(srv.base+route);
+      await gesprek(page);assert.deepEqual(fouten,[]);
+    } finally {await ctx.close();}
   }
 });
-test('gedeelde Rahul-bediening houdt inhoud en bediening bereikbaar op drie formaten', { skip }, async () => {
-  const { ctx, page, fouten } = await open(routes.service);
-  try {
-    await page.waitForFunction(() => !!window.RTGRahulTabHelpers && !!window.RTGRahulSession && !!window.RTGRahulApproval);
-    async function openRahul() {
-      await page.locator('[data-ds-edge="acties"]').click();
-      await page.locator('#dsEdgeBlad').getByRole('button', { name: 'Rahul openen', exact: true }).click();
-    }
-    await openRahul();
-    const werk = page.locator('.rtg-rahul-page');
-    await werk.waitFor({ state: 'visible' });
-    assert.equal(await page.locator('#rtgRahulTabBasisStijl, #rtgRahulTabTwinStijl').count(), 0, 'DS injecteert geen legacy-presentatie');
-    assert.equal(await page.locator('body').evaluate(el => el.classList.contains('ds-rahul-eigenaar')), true);
-    for (const width of [390, 820, 1440]) {
-      await page.setViewportSize({ width, height: 900 });
-      const maten = await werk.evaluate(el => ({
-        breed: el.clientWidth, inhoud: el.scrollWidth,
-        inkt: getComputedStyle(el).color,
-        veld: el.querySelector('input').getBoundingClientRect().height,
-        sluit: el.querySelector('.rtg-command-close').getBoundingClientRect().height,
-        context: getComputedStyle(el.querySelector('.rtg-command-context')).display,
-        stappen: [...el.querySelectorAll('.rtg-twin-flow > div')].filter(n => getComputedStyle(n).display !== 'none').length
-      }));
-      assert.ok(maten.inhoud <= maten.breed, 'geen horizontaal verlies op ' + width);
-      assert.ok(maten.veld >= 44 && maten.sluit >= 44, 'bereikbare bediening op ' + width);
-      assert.notEqual(maten.context, 'none', 'context verdwijnt niet op mobiel');
-      assert.equal(maten.stappen, 5, 'ook impact en akkoord blijven zichtbaar');
-      if (process.env.RTG_DS_BEELDEN) {
-        fs.mkdirSync(process.env.RTG_DS_BEELDEN, { recursive: true });
-        await page.screenshot({ path: path.join(process.env.RTG_DS_BEELDEN, 'rahul-' + width + '.png') });
-      }
-    }
-    await page.locator('.rtg-command-form input').fill('Mijn nog niet verzonden vraag');
-    await page.locator('.rtg-command-close').click();
-    await werk.waitFor({ state: 'hidden' });
-    await openRahul();
-    await werk.waitFor({ state: 'visible' });
-    assert.equal(await page.locator('.rtg-command-form input').inputValue(), 'Mijn nog niet verzonden vraag');
-    assert.deepEqual(fouten, []);
-  } finally { await ctx.close(); }
+test('gedeelde Rahul-bediening houdt context, besluiten en concept bereikbaar op drie formaten',{skip},async()=>{
+  const {ctx,page,fouten}=await open(routes.service);
+  try {await gesprek(page);assert.deepEqual(fouten,[]);} finally {await ctx.close();}
 });
 test('service: echte melding, antwoord en herladen op DS zonder identiteitsvelden', { skip }, async () => {
   const { ctx, page, fouten } = await open(routes.service);

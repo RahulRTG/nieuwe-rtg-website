@@ -4818,3 +4818,37 @@ De afsluitende repositorycontrole slaagt: alle 78 controles in orde. De
 DS-controle meldt geen schendingen en 323 gemigreerde schermen. Logs:
 `../design-review/edge-check-final.log` en `../design-review/edge-ds-final.log`.
 Deze statische controles veranderen de hierboven genoemde open scope niet.
+
+## Laatste zeven hosts — 30 december 2026
+
+De volledige broninventaris omvat nu **330 van 330 productieschermen** op de
+centrale DS-root. Spelen, Werkruimte, Magnaat, Personeel, de ledenapp, Kantoren
+en Leverancier zijn toegevoegd aan `public/ds/contract.json`, elk met een
+uitvoerbare browserproef. Hun oude stylesheetketens en inline stijlblokken zijn
+vervangen door componenten in `public/ds`. De ontwerpnorm is voor deze zeven
+hosts aangescherpt; er zijn geen uitzonderingen toegevoegd.
+
+De bestaande eigenaren blijven verantwoordelijk voor sessies, rechten,
+opslag, opdrachten en betalingen. De ledenapp opent met de vier fotografische
+werelden. De persoonlijke werkruimte opent vanuit Edge; de lippen blijven de
+gesloten standaardingang. Werkruimte bewaart bestaande iframe-identiteiten bij
+indelen en verslepen. De personeelswerkplek behoudt persoonlijke aanmelding,
+teamuitnodiging en werkgevercontext. De leveranciersorder en reisprogramma's
+lopen door dezelfde bestaande serverroutes.
+
+Deze omzetting controleert bron- en laaddekking voor alle 330 schermen. De
+nieuwe visuele proeven dekken de zeven hosts op desktop en telefoon; dat is
+geen nieuwe visuele beoordeling van alle 330 schermen. De proeven omvatten
+licht, donker, bordeaux, rechts-naar-linksweergave en dubbele tekstgrootte waar
+van toepassing. Aanmelden is opnieuw beproefd met alle 114 taalkeuzes,
+behoud van invoer en akkoord, en afwijzing van een verouderde overeenkomst.
+De taalrapporten blijven expliciet: geen volledige productiekwalificatie voor
+114 vertalingen.
+
+Lokale schermafbeeldingen staan in `../design-review/schermen/`. De gerichte
+ketens dekken daarnaast leveranciersorders, reisprogramma opslaan/publiceren/
+intrekken, werkruimte-overdracht en framebehoud, Magnaat-scenario's, de
+personeelsingang, Rahul-concepten en veilig weergeven van chatberichten.
+Remote CI, de volledige platformmeting, performancekwalificatie en staging
+blijven afzonderlijke releasevoorwaarden. PR #852 blijft een concept; deze
+omzetting is geen merge, deployment of productieacceptatie.

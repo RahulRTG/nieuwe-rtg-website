@@ -1,0 +1,91 @@
+/* Magnaat opmaak: bestaande scenario-owner, centrale presentatie. */
+@layer rtg.component {
+@keyframes in{
+from{opacity:0;transform:translateY(5px);}
+to{opacity:1;transform:none;}
+}
+@media (max-width:1050px){
+.ds-magnaat .app{grid-template-columns:5rem 1fr;}
+.ds-magnaat .brand>div:last-child,.ds-magnaat .nav button span:last-child,.ds-magnaat .rail-foot{display:none;}
+.ds-magnaat .brand{padding-inline-start:.18rem;}
+.ds-magnaat .nav button{padding:.6rem;justify-content:center;}
+.ds-magnaat .monitor{inline-size:76%;}
+.ds-magnaat .pda{inset-inline-end:2%;inline-size:13rem;}
+.ds-magnaat .modegrid,.ds-magnaat .worldgrid,.ds-magnaat .partnerworld,.ds-magnaat .teamrooms{grid-template-columns:repeat(2,1fr);}
+.ds-magnaat .capgrid{grid-template-columns:repeat(2,1fr);}
+.ds-magnaat .codeband{grid-template-columns:repeat(3,1fr);}
+.ds-magnaat .officepick{grid-template-columns:1fr;}
+.ds-magnaat .rolecard{border-inline-end:0;border-block-end:1px solid var(--ds-lijnkleur);}
+}
+@media (max-width:700px){
+.ds-magnaat .app{display:block;}
+.ds-magnaat .rail{position:sticky;inset-block-start:var(--edge-top,0px);block-size:auto;padding:.35rem .5rem;border-inline-end:0;border-block-end:1px solid var(--ds-lijnkleur);z-index:60;overflow-x:auto;scrollbar-width:none;}
+.ds-magnaat .brand,.ds-magnaat .rail-foot{display:none;}
+.ds-magnaat .nav{display:flex;gap:.25rem;inline-size:max-content;}
+.ds-magnaat .nav button{inline-size:auto;display:flex;gap:.4rem;padding:.5rem .7rem;font-size:.72rem;white-space:nowrap;}
+.ds-magnaat .nav button span:last-child{display:block;}
+.ds-magnaat .nav .ni{inline-size:1.5rem;block-size:1.5rem;}
+.ds-magnaat main{padding:.7rem .75rem 2rem;}
+.ds-magnaat[data-rtg-adaptive-ready="true"]>.app main{padding-block-end:calc(2rem + var(--rtg-adaptive-inset,0px));}
+.ds-magnaat .topbar{padding:.2rem;}
+.ds-magnaat .statuspill{display:none;}
+.ds-magnaat .hero{min-block-size:32rem;align-items:end;padding:1.25rem;}
+.ds-magnaat .city{inset:0 0 32% 20%;block-size:55%;}
+.ds-magnaat .stats{grid-template-columns:repeat(2,1fr);}
+.ds-magnaat .modegrid,.ds-magnaat .capgrid,.ds-magnaat .worldgrid,.ds-magnaat .partnerworld,.ds-magnaat .teamrooms,.ds-magnaat .futuregrid{grid-template-columns:1fr;}
+.ds-magnaat .office{min-block-size:54rem;}
+.ds-magnaat .monitor{inset-inline-start:3%;inset-inline-end:3%;inset-block-start:3%;inline-size:auto;block-size:45%;border-width:7px;border-block-end-width:18px;}
+.ds-magnaat .window{inset-inline-end:5%;inset-block-start:50%;inline-size:37%;block-size:15%;}
+.ds-magnaat .pda{inset-inline-end:4%;inset-block-end:3%;inline-size:12rem;block-size:24rem;}
+.ds-magnaat .office-label{inset-inline-start:4%;inset-block-end:4%;max-inline-size:43%;padding:.7rem;}
+.ds-magnaat .office-label p{display:none;}
+.ds-magnaat .stand{display:none;}
+.ds-magnaat .section-head{align-items:start;flex-direction:column;}
+.ds-magnaat .worldcard{min-block-size:auto;}
+.ds-magnaat .codeband{grid-template-columns:repeat(2,1fr);}
+.ds-magnaat .codeband div{border-block-end:1px solid var(--ds-lijnkleur);}
+.ds-magnaat .roomchip{min-inline-size:7rem;}
+.ds-magnaat .teamjoin{inline-size:100%;flex-wrap:wrap;}
+}
+@media (max-width:900px){
+.ds-magnaat .dienst{grid-template-columns:1fr;}
+.ds-magnaat .dienst-event{border-inline-end:0;border-block-end:1px solid var(--ds-lijnkleur);}
+.ds-magnaat .dossiers{grid-template-columns:1fr;}
+.ds-magnaat .dossier{border-inline-end:0;border-block-end:1px solid var(--ds-lijnkleur);}
+.ds-magnaat .dossier:last-child{border-block-end:0;}
+}
+@media (max-width:1050px){
+.ds-magnaat .ecokpis{grid-template-columns:repeat(3,1fr);}
+.ds-magnaat .ecogrid,.ds-magnaat .ecolower,.ds-magnaat .econlabgrid{grid-template-columns:1fr;}
+.ds-magnaat .ctltools{grid-template-columns:1fr 1fr;}
+.ds-magnaat .ctlsummary{grid-template-columns:repeat(3,1fr);}
+}
+@media (max-width:700px){
+.ds-magnaat .dienst{margin-block-start:.4rem;}
+.ds-magnaat .wereld-event,.ds-magnaat .ecohero{grid-template-columns:1fr;gap:.35rem;}
+.ds-magnaat .office{border-inline-start:0;border-inline-end:0;}
+.ds-magnaat .casefacts{grid-template-columns:repeat(2,1fr);}
+.ds-magnaat .ecokpis{grid-template-columns:repeat(2,1fr);}
+.ds-magnaat .strategy,.ds-magnaat .econanalysis,.ds-magnaat .statementgrid{grid-template-columns:1fr;}
+.ds-magnaat .strategy .wide,.ds-magnaat .econanalysis .full{grid-column:auto;}
+.ds-magnaat .companytable{font-size:.58rem;}
+.ds-magnaat .companytable th:nth-child(4),.ds-magnaat .companytable td:nth-child(4){display:none;}
+.ds-magnaat .econrules{columns:1;}
+.ds-magnaat .forecastgrid{grid-template-columns:repeat(2,1fr);}
+.ds-magnaat .indicatorchecks,.ds-magnaat .ratios{grid-template-columns:repeat(2,1fr);}
+.ds-magnaat .ratio{border-block-end:1px solid var(--ds-lijnkleur);}
+.ds-magnaat .ctlhead{align-items:start;flex-direction:column;}
+.ds-magnaat .ctlgrid{grid-template-columns:1fr;}
+.ds-magnaat .ctlpoint{border-inline-end:0;}
+.ds-magnaat .ctlsummary{grid-template-columns:repeat(2,1fr);}
+.ds-magnaat .ctltools{grid-template-columns:1fr;}
+.ds-magnaat .taskrow{grid-template-columns:1fr;}
+}
+@media (max-width:700px){
+.ds-magnaat .vn-agenda{grid-template-columns:1fr 1fr;}
+.ds-magnaat .vn-drie{grid-template-columns:1fr;}
+.ds-magnaat .vn-twee{grid-template-columns:1fr;}
+.ds-magnaat .vn-kop{flex-direction:column;align-items:start;}
+.ds-magnaat .nav-meer{display:flex;}
+}
+}

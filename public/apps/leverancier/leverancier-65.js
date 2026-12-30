@@ -22,7 +22,7 @@
       c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
       cb(c.toDataURL('image/jpeg', 0.7));
-    }; img.src = r.result; };
+    }; leverancierFotoBron(img, r.result); };
     r.readAsDataURL(file);
   }
   async function laadHuren(){

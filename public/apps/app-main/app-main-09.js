@@ -17,7 +17,7 @@
     let d; try { d = await API.call('/api/member/snap/view', { id }); } catch(e){ toast(e.message); return; }
     const ov = snapOverlay();
     ov.querySelector('#snapOvVan').textContent = 'Snap van ' + d.van;
-    ov.querySelector('#snapOvImg').src = d.foto;
+    ledenFotoBron(ov.querySelector('#snapOvImg'), d.foto);
     ov.querySelector('#snapOvTxt').textContent = d.tekst || '';
     ov.querySelector('#snapOvNote').textContent = T('snap.weg','Deze snap verdwijnt zodra je sluit.');
     ov.style.display='flex';
@@ -26,7 +26,7 @@
     let d; try { d = await API.call('/member/story/view', { id }); } catch(e){ toast(e.message); return; }
     const ov = snapOverlay();
     ov.querySelector('#snapOvVan').textContent = 'Verhaal van ' + d.van;
-    ov.querySelector('#snapOvImg').src = d.foto;
+    ledenFotoBron(ov.querySelector('#snapOvImg'), d.foto);
     ov.querySelector('#snapOvTxt').textContent = d.tekst || '';
     ov.querySelector('#snapOvNote').textContent = '';
     ov.style.display='flex';

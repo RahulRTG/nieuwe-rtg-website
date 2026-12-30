@@ -1,4 +1,3 @@
-  /* ---------- de Toestelkluis: eigen kopieen op het eigen toestel ----------
      Elke download (factuur, overzicht) krijgt stil een kopie in de prive
      browseropslag van dit toestel; hier ziet het lid ze, opent of wist ze.
      De server houdt alleen het gezaghebbende record. */
@@ -19,7 +18,7 @@
     kaart.querySelectorAll('.js-klopen').forEach(b => b.addEventListener('click', async () => {
       const f = await Toestelkluis.haal(b.dataset.k); if (!f) return;
       const url = URL.createObjectURL(f);
-      const a = document.createElement('a'); a.href = url; a.download = b.dataset.k; document.body.appendChild(a); a.click(); a.remove();
+      const a = document.createElement('a'); ledenLinkDoel(a, url); a.download = b.dataset.k; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 2000);
     }));
     kaart.querySelectorAll('.js-klwis').forEach(b => b.addEventListener('click', async () => {
@@ -93,3 +92,4 @@
     }
 
     // weergave: RTG en Lifestyle kunnen tussen het pas-thema en klassiek donker
+/* het thema van de vaste pas */

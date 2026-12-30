@@ -1853,6 +1853,12 @@ async function edgeBediening(page, naam, actieId) {
    van de vijf vloeiende standen en draagt daarna over aan het beveiligde
    gesprek. Tests nemen dezelfde zichtbare route als een gebruiker. */
 async function edgeRahul(page) {
+  if (await page.locator('html[data-ds] .ds-edge__ontvouw').count()) {
+    const ingang=page.locator('.ds-edge__ontvouw');
+    if(await ingang.isVisible())await ingang.click();
+    await page.locator('.ds-edgewerk__invoer textarea').waitFor({state:'visible'});
+    return;
+  }
   const command = await persoonlijkCommandocentrum(page);
   if (command) {
     await command.getByRole('button', { name: 'Vraag Rahul', exact: true }).click();
@@ -1937,6 +1943,12 @@ async function bankDeur(page, naam, opties) {
   /* Tijdens login wordt de gesloten Command-root door de echte werktafel
      vervangen. Een kort zichtbare gesloten root is nog geen bedienbare deur. */
   await page.waitForSelector('#rtgCommand[data-stand="open"]', { state: 'visible', timeout: 10000 });
+  if (await page.locator('html[data-ds] .ds-edge__ontvouw').count()) {
+    if (naam==='Rahul') await edgeRahul(page);
+    else if (naam==='Instellingen') { const toegang=page.locator('.rnd-toets.ds-randen-toets'); await toegang.focus(); await toegang.press('Enter'); }
+    else throw new Error('Onbekende bankdeur: '+naam);
+    return;
+  }
   const command = page.locator('.ds-edge-command__nav');
   if (await command.isVisible()) {
     if (naam === 'Rahul') await edgeRahul(page);

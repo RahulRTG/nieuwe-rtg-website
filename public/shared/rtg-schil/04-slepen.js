@@ -1,5 +1,21 @@
 /* verplaatsen: een surface aan zijn gouden greep verslepen */
   function sleep(s, ev) {
+    if (d.body.classList.contains('ds-ruimte')) {
+      maakActief(s);
+      d.addEventListener('pointerup', function verwissel(e) {
+        var doel = schil.surfaces.find(function (x) {
+          if (x === s || x.el.hidden) return false;
+          var r = x.el.getBoundingClientRect();
+          return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+        });
+        if (doel) {
+          var a = schil.surfaces.indexOf(s), b = schil.surfaces.indexOf(doel);
+          schil.surfaces[a] = doel; schil.surfaces[b] = s;
+          schik(); tekenConsole(); tekenTabs();
+        }
+      }, { once: true });
+      return;
+    }
     var m = meet();
     var start = s.el.getBoundingClientRect();
     var vakR = schil.vak.getBoundingClientRect();

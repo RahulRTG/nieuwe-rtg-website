@@ -1,4 +1,3 @@
-  /* De post-voorstellen: datums die zichzelf aandienen.
 
      Afgesplitst van 53b, en de snede loopt langs een echte grens: 53b toont wat
      er AL vaststaat, dit toont wat er nog niet vaststaat en wat u kunt
@@ -65,3 +64,4 @@
       catch(e){ if (typeof toast === 'function') toast(e.message); }
     }));
   }
+  /* ---------- de Toestelkluis: eigen kopieen op het eigen toestel ----------

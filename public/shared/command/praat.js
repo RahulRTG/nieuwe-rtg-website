@@ -28,6 +28,8 @@
    hem twee keer. */
 (function(w,d){
   'use strict';
+  function laadCommandMond(commandMondPad,klaar){var commandMondScript=document.createElement('script');commandMondScript.src=commandMondPad;commandMondScript.onload=klaar;document.head.appendChild(commandMondScript);}
+
   w.RTGCommandPraat=function(o){
     var root=o.root,mond=null,strip=null,veld=null,gespiegeld=null,kijker=null;
 
@@ -41,7 +43,7 @@
       if(w.RTGEdgeBrand){knop.innerHTML=w.RTGEdgeBrand.html();return;}
       function zet(){if(!w.RTGMond)return false;mond=w.RTGMond.fab(knop,20);return true}
       if(zet())return;
-      var s=d.createElement('script');s.src='/shared/mond.js';s.onload=zet;d.head.appendChild(s);
+      laadCommandMond('/shared/mond.js',zet);
     }
 
     function regel(tekst,vanMij){

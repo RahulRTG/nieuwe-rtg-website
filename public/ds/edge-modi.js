@@ -13,7 +13,7 @@
       return !x.closest('.ds-edge') && !x.disabled && x.getAttribute('aria-disabled') !== 'true' && !x.closest('[hidden]') &&
         !x.closest('dialog:not([open])') && (x.getClientRects().length > 0 || x.hasAttribute('data-rtg-edge-bar'));
     }).map(function (x) {
-      return { id: x.getAttribute('data-ds-actie-id') || x.id || '',
+      return { current: x.getAttribute('aria-current'), id: x.getAttribute('data-ds-actie-id') || x.id || '',
         /* Een pictogramknop heeft soms bewust geen zichtbare tekst. Dezelfde
            toegankelijke naam die de knop zelf bezit is dan ook de naam in de
            Edge. Zonder deze stap verschenen Vorige en Volgende als losse

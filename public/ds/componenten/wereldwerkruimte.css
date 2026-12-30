@@ -85,3 +85,9 @@
     .ds-wereldwerkruimte .wd-focus-head h2 { font-size: var(--ds-maat-tekst); }
   }
 }
+
+@layer rtg.component {
+ /* Leesvlakken op de fotografische vloer behouden in elk thema contrast. */
+ .ds-wereldwerkruimte :is(.wd-people,.wd-favorites) {padding:var(--ds-ruimte-4);background:color-mix(in srgb,var(--ds-oppervlak) 94%,transparent);color:var(--ds-inkt);border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-inhoud);backdrop-filter:blur(18px);}
+ .ds-wereldwerkruimte .wd-greeting {padding:var(--ds-ruimte-4);background:color-mix(in srgb,var(--ds-oppervlak) 94%,transparent);color:var(--ds-inkt);border-radius:var(--ds-radius-inhoud);}
+}

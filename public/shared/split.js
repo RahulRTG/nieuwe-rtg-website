@@ -46,7 +46,7 @@
       if (a.url === url) o.selected = true; s.appendChild(o);
     });
     s.setAttribute('aria-label', 'Kies de app voor ' + (kant === 'a' ? 'de linkerkant' : 'de rechterkant'));
-    s.addEventListener('change', function () { staat[kant] = s.value; bewaar(staat); frame(kant).src = s.value; });
+    s.addEventListener('change', function () { staat[kant] = s.value; bewaar(staat); splitFrameBron(frame(kant), s.value); });
     return s;
   }
   function frame(kant) { return ov.querySelector('.sp-paneel[data-kant="' + kant + '"] iframe'); }
@@ -56,7 +56,7 @@
     var kop = d.createElement('div'); kop.className = 'sp-kop'; kop.appendChild(kies(staat[kant], kant));
     var f = d.createElement('iframe');
     window.RTGMedia.kader(f);   // camera/microfoon doorgeven; tekst in shared/media.js
-    f.src = staat[kant];
+    splitFrameBron(f, staat[kant]);
     f.setAttribute('title', kant === 'a' ? 'Linkerscherm' : 'Rechterscherm');
     p.appendChild(kop); p.appendChild(f);
     return p;
@@ -143,3 +143,8 @@
 
   w.RTGSplit = { open: open, sluit: sluit };
 })(window, document);
+
+function splitFrameBron(splitKader,splitBron){
+ if (!(splitKader instanceof HTMLIFrameElement)) return;
+ splitKader.src=splitBron;
+}

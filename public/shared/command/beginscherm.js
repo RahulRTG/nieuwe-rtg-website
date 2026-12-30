@@ -92,12 +92,12 @@
             sleutel.indexOf('travel')>-1||sleutel.indexOf('reiz')>-1?'travel':'foundation';
           var naam=d.createElement('strong');naam.textContent=x.naam;
           var uitleg=d.createElement('small');uitleg.textContent=omschrijvingen[wereld];
-          var beeld=d.createElement('img');beeld.className='cmd-wereldbeeld';beeld.src=beelden[wereld];beeld.alt='';
-          beeld.loading=index===0?'eager':'lazy';beeld.decoding='async';if(index===0)beeld.fetchPriority='high';
+          var wereldBeeld=document.createElement('img');wereldBeeld.className='cmd-wereldbeeld';wereldBeeld.src=beelden[wereld];wereldBeeld.alt='';
+          wereldBeeld.loading=index===0?'eager':'lazy';wereldBeeld.decoding='async';if(index===0)wereldBeeld.fetchPriority='high';
           var signaal=d.createElement('span');signaal.className='cmd-wereldsignaal';signaal.setAttribute('aria-hidden','true');
           var pijl=d.createElement('span');pijl.className='cmd-wereldpijl';pijl.setAttribute('aria-hidden','true');pijl.textContent='\u2192';
           var tekst=d.createElement('span');tekst.className='cmd-wereldtekst';tekst.appendChild(naam);tekst.appendChild(uitleg);
-          b.dataset.url=x.url;b.dataset.world=wereld;b.appendChild(beeld);b.appendChild(signaal);b.appendChild(tekst);b.appendChild(pijl);
+          b.dataset.url=x.url;b.dataset.world=wereld;b.appendChild(wereldBeeld);b.appendChild(signaal);b.appendChild(tekst);b.appendChild(pijl);
           b.onclick=function(){o.open(x.url,x.naam)};
           nav.appendChild(b);});
         m.appendChild(nav);

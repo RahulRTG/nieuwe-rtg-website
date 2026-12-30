@@ -42,7 +42,7 @@ test('alle toegangsschermen bewegen mee zonder invoer, voortgang of akkoord te v
       await page.locator('#rtg-lang-zoek').fill('English');
       await page.locator('#rtg-lang-hint[data-lang="en"]').click();
       assert.equal(await page.locator('#rtg-lang-modal').isVisible(),false);
-      assert.notEqual(await page.locator('.rtg-edge-chrome').evaluate(el=>getComputedStyle(el).display),'none');
+      assert.notEqual(await page.locator('.ds-edge').evaluate(el=>getComputedStyle(el).display),'none');
       assert.equal(await page.locator('#agLanguage').innerText(),'EN');
       assert.match(await page.locator('#agTitle').innerText(),/Welcome/);
       assert.equal(await page.locator('#agNieuw').innerText(),'Create your RTG');
@@ -91,7 +91,7 @@ test('alle toegangsschermen bewegen mee zonder invoer, voortgang of akkoord te v
           const number=new Intl.NumberFormat(code),date=new Intl.DateTimeFormat(code,{timeZone:'UTC'});
           return {code,lang:document.documentElement.lang,dir:getComputedStyle(document.documentElement).direction,
             input:input.value,focus:document.activeElement.id,view:document.getElementById('gate').dataset.accessView,
-            edge:getComputedStyle(document.querySelector('.rtg-edge-chrome')).display==='none'?'HIDDEN_BEFORE_ACCESS':'VISIBLE',
+            edge:getComputedStyle(document.querySelector('.ds-edge')).display==='none'?'HIDDEN_BEFORE_ACCESS':'VISIBLE',
             title:title.textContent,overflow:document.documentElement.scrollWidth>innerWidth,
             formatting:{number:number.format(12345.67),numberLocale:number.resolvedOptions().locale,
               date:date.format(new Date('2026-09-17T00:00:00Z')),dateLocale:date.resolvedOptions().locale},
@@ -159,8 +159,8 @@ test('alle toegangsschermen bewegen mee zonder invoer, voortgang of akkoord te v
          van de server, en overslaan sluit hem. */
       await page.waitForSelector('#kanaalVraag',{state:'visible'});
       assert.equal(await page.locator('#kanaalVraag [data-kanaal]:not([data-kanaal=""])').count(),6);
-      const dicht=page.waitForResponse(r=>r.url().endsWith('/api/auth/aanmeldkanaal') && r.status()===200);
-      await page.locator('#kanaalVraag [data-kanaal=""]').click();await dicht;
+      const dicht=page.waitForResponse(r=>r.url().endsWith('/api/auth/aanmeldkanaal'));
+      await page.locator('#kanaalVraag [data-kanaal=""]').click();const kanaalAntwoord=await dicht;assert.equal(kanaalAntwoord.status(),200,await kanaalAntwoord.text());
       await page.waitForSelector('#kanaalVraag',{state:'detached'});
     });
     await t.test('herstel en wachtwoord hebben dezelfde taalroute',async()=>{

@@ -6,8 +6,7 @@
    1. HIJ DRAAGT ZIJN EIGEN ZWEVENDE DINGEN MEE. Rahuls knop rechtsonder, de
       magazine-blokken, de cookiemelding: allemaal position:fixed, allemaal boven
       op de balk van de werktafel die er al is. Twee Rahuls op een scherm is geen
-      dubbele hulp maar een fout. Ze gaan hier uit met een stijlregel IN dat
-      document -- niet weggehaald, want het is hun pagina, alleen niet zichtbaar
+      dubbele hulp maar een fout. Ze gaan hier uit met een klasse en het centrale DS-stijlblad -- niet weggehaald, want het is hun pagina, alleen niet zichtbaar
       zolang hij een blad is.
 
       #rtg-cookie staat er op ID en niet op klasse: het aria-label is vertaald,
@@ -30,27 +29,10 @@
    Levert window.RTGCommandBladhaak(p, klein). */
 (function (w, d) {
   'use strict';
-  var VERBERG = '#rahulFab,.rahulfab,.rahulsheet,.mgz-blok,.mgz-ruimte,.amn-knop,#rtg-cookie' +
-    '{display:none!important}body{padding-bottom:0!important}' +
-    /* EEN WERELD IN DE MOBIELE WERKTAFEL DRAAGT DE SCHIL NIET NOG EENS MEE.
-       De wereldbank en de onderbalk bestaan al in het bovendocument. TravelOS
-       biedt zijn vier lokale tabs via de adaptieve brug aan die ene onderbalk
-       aan; daarom mogen zowel de wereldwisselaar als de lokale kopie daar weg.
-       --nav wordt nul, anders blijft onder de verborgen balk 78px lege ruimte. */
-    'html.rtg-command-mobiel .os-switcher,' +
-    'html.rtg-command-mobiel body[data-rtg-world="travel"] .hoofdtabs,' +
-    'html.rtg-command-mobiel .tos-nav' +
-    '{display:none!important}' +
-    /* Een werkblad tekent nooit een tweede Edge in zijn eigen scrollbaan.
-       De ouder oogst de knoppen uit deze balk en biedt ze in zijn ene Edge
-       aan; de functies verdwijnen dus niet wanneer de lokale kopie verdwijnt. */
-    'html.rtg-command-blad [data-rtg-edge-bar]{display:none!important}' +
-    'html.rtg-command-blad body[data-rtg-world="travel"] .hoofdtabs{display:none!important}' +
-    'html.rtg-command-blad:has(body[data-rtg-world="travel"]){--nav:0px!important}' +
-    'html.rtg-command-blad:has(body.travel-os){--tos-bottom:0px!important;--tos-rail:0px!important}';
+  // De lokale schermen dragen commandblad.css via hun eigen DS-root.
   w.RTGCommandBladhaak = function (p, klein, breed, verander, activeer) {
     try {
-      var doc = p.frame.contentDocument, st = doc.createElement('style');
+      var doc = p.frame.contentDocument;
       /* The active surface owns the shared actions. Set it before the child
          handles a pointer/key event, not after a potentially sensitive action. */
       if (activeer) {
@@ -80,14 +62,14 @@
       ['pushState','replaceState'].forEach(function(naam){var oud=hist[naam];hist[naam]=function(){var r=oud.apply(hist,arguments);route(true);return r}});
       p.frame.contentWindow.addEventListener('hashchange',function(){route(true)});
       p.frame.contentWindow.addEventListener('popstate',function(){route(true)});
-      doc.documentElement.classList.add('rtg-command-blad');
+      doc.documentElement.classList.add('rtg-command-blad','ds-command-blad');
       function vorm(isBreed) {
         breed = !!isBreed;
         doc.documentElement.classList.toggle('rtg-command-mobiel', !isBreed);
+        doc.documentElement.classList.toggle('ds-command-mobiel', !isBreed);
       }
       vorm(!!breed);
-      st.textContent = VERBERG;
-      doc.head.appendChild(st);
+
       /* Een teruglink naar app.html mag IN een werkblad geen tweede app-schil
          in dat frame bouwen. RTG opent daar zijn universele interfacelaag; de
          actieve taak blijft erachter staan en standalone houdt zijn href. */

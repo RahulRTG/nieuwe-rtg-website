@@ -24,10 +24,8 @@ async function api(base, pad, body) {
 }
 
 async function openVolledigePda(page, tab) {
-  await require('./helper').edgeActies(page);
-  await page.locator('.rtg-adaptive-controls [data-rtg-adaptive-source="trmMeer"]').click();
-  await require('./helper').edgeActies(page);
-  await page.click('.rtg-adaptive-controls [data-rtg-adaptive-tab="' + tab + '"]');
+  await page.locator('#trmMeer').click();
+  await page.locator('.tabbar [data-tab="'+tab+'"]').click();
 }
 
 test('PDA in de browser: trainingskaart rendert, tips klappen uit, gelezen-voortgang werkt',

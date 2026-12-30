@@ -1,0 +1,232 @@
+/* Ledenwerkruimte command: bestaande functies binnen de native schil. */
+@layer rtg.component {
+.ds-ledenapp.rtg-command{display:block;background:var(--onyx-glans,var(--ds-oppervlak-zacht));overflow:hidden;}
+.ds-ledenapp.rtg-command #shell{position:relative;z-index:240;margin-inline:auto;background:none;border:0;box-shadow:var(--ds-schaduw-inhoud);pointer-events:none;}
+.ds-ledenapp.rtg-command #shell #app{background:none;}
+.ds-ledenapp.rtg-command #shell #app:not(.os-open) > .topbar,.ds-ledenapp.rtg-command #shell #app:not(.os-open) > #content{display:none;}
+.ds-ledenapp.rtg-command #shell #app.os-open{pointer-events:auto;background:var(--ds-grond);}
+@media (max-width:999px){
+.ds-ledenapp.rtg-command #shell:has(>#app.active.os-open){position:fixed;inset:var(--cmd-shell-inset,calc(var(--edge-top,44px) + env(safe-area-inset-top,0px)) 0 var(--rtg-adaptive-inset,96px));inline-size:100vw;block-size:auto;min-block-size:0;max-block-size:none;padding:0;aspect-ratio:auto;}
+.ds-ledenapp.rtg-command #shell #app.os-open{block-size:100%;min-block-size:0;overflow:hidden;}
+.ds-ledenapp.rtg-command #shell #app.os-open>.content{min-block-size:0;}
+}
+.ds-ledenapp.rtg-command #shell .os-scrim,.ds-ledenapp.rtg-command #shell .notif-scrim,.ds-ledenapp.rtg-command #shell .notif-panel{pointer-events:auto;}
+.ds-ledenapp #rtgCommand{position:fixed;inset:0;z-index:210;display:grid;grid-template-columns:minmax(0,1fr);box-sizing:border-box;color:var(--rtg-txt,var(--ds-inkt));font-family:var(--ds-letter-tekst);background:radial-gradient(90% 70% at 72% -20%,var(--ds-detail-rood-vlak),transparent 58%),var(--onyx-glans,var(--ds-oppervlak-zacht));}
+.ds-ledenapp .cmd-bank{min-inline-size:0;background:linear-gradient(180deg,var(--ds-oppervlak-zacht),var(--ds-oppervlak-zacht) 75%);display:flex;flex-direction:column;padding:1.35rem .55rem 1rem;position:fixed;inset-inline-start:0;inset-inline-end:0;inset-block-end:0;z-index:24;max-block-size:min(68vh,520px);overflow-y:auto;border-block-start:1px solid var(--ds-lijnkleur);border-start-start-radius:var(--ds-radius-inhoud);border-start-end-radius:var(--ds-radius-inhoud);box-shadow:var(--ds-schaduw-inhoud);transform:translateY(101%);transition:transform 280ms var(--rtg-veer);padding-block-end:calc(1rem + env(safe-area-inset-bottom,0px));}
+.ds-ledenapp #rtgCommand.bank-open .cmd-bank{transform:none;}
+.ds-ledenapp .cmd-bank::before{content:"";position:sticky;inset-block-start:0;align-self:center;inline-size:38px;block-size:4px;flex:none;margin:-0.55rem 0 .7rem;border-radius:0;background:var(--ds-lijnkleur);}
+.ds-ledenapp .cmd-adem{block-size:1.2rem;flex:none;display:none;}
+.ds-ledenapp .cmd-nav{display:flex;flex-direction:column;gap:.22rem;flex:1;}
+.ds-ledenapp .cmd-nav button,.ds-ledenapp .cmd-bankvoet button{inline-size:100%;min-block-size:48px;border:0;border-inline-start:2px solid transparent;border-radius:0;color:var(--ds-inkt-zacht);background:transparent;text-align:start;padding:.55rem .72rem;font:500 .76rem/1.2 var(--rtg-interface);cursor:pointer;display:flex;align-items:center;gap:.7rem;transition:background 140ms,color 140ms,border-color 140ms;}
+.ds-ledenapp .cmd-nav button:hover,.ds-ledenapp .cmd-bankvoet button:hover{color:var(--ds-inkt);background:var(--ds-oppervlak-zacht);}
+.ds-ledenapp .cmd-nav button.actief{color:var(--ds-inkt);border-inline-start-color:var(--ds-lijnkleur);background:linear-gradient(90deg,var(--ds-detail-rood-vlak),var(--ds-detail-rood-vlak));}
+.ds-ledenapp .cmd-nav svg,.ds-ledenapp .cmd-bankvoet svg{inline-size:19px;block-size:19px;flex:none;stroke:currentColor;}
+.ds-ledenapp .cmd-kop{margin:.9rem .72rem .3rem;flex:none;pointer-events:none;font:600 .56rem/1 var(--rtg-interface);letter-spacing:.22em;text-transform:uppercase;color:var(--ds-inkt-zacht);}
+.ds-ledenapp .cmd-kop:first-child{margin-block-start:.15rem;}
+.ds-ledenapp .cmd-glyf{inline-size:19px;block-size:19px;flex:none;display:grid;place-items:center;color:var(--gold-tekst,var(--ds-detail-goud));}
+.ds-ledenapp .cmd-glyf svg{inline-size:100%;block-size:100%;}
+.ds-ledenapp .cmd-bankvoet{border-block-start:1px solid var(--ds-lijnkleur);padding-block-start:.55rem;}
+.ds-ledenapp .cmd-bank span{white-space:nowrap;overflow:hidden;opacity:1;transition:opacity 180ms var(--rtg-veer);}
+.ds-ledenapp .cmd-mondknop{flex:0 0 auto;inline-size:60px;border:0;border-inline-start:1px solid var(--ds-lijnkleur);background:transparent;display:grid;place-items:center;cursor:pointer;padding:0;opacity:.78;transition:opacity 140ms ease;}
+.ds-ledenapp .cmd-mondknop canvas{display:block;inline-size:44px;block-size:auto;pointer-events:none;}
+.ds-ledenapp .cmd-mondknop:hover{opacity:1;}
+.ds-ledenapp .cmd-balk.vraagt .cmd-mondknop{opacity:1;}
+.ds-ledenapp .cmd-vraagvorm{display:none;flex:1 1 auto;min-inline-size:0;align-items:stretch;margin:0;}
+.ds-ledenapp .cmd-balk.vraagt .cmd-vraagvorm{display:flex;}
+.ds-ledenapp .cmd-balk.vraagt .cmd-balkbladen,.ds-ledenapp .cmd-balk.vraagt .cmd-balksluit{display:none;}
+.ds-ledenapp .cmd-vraagveld{flex:1 1 auto;min-inline-size:0;block-size:auto;padding:0 .9rem;background:none;border:0;border-radius:0;box-shadow:var(--ds-schaduw-inhoud);color:var(--ds-inkt);font:400 .82rem var(--rtg-interface);}
+.ds-ledenapp .cmd-vraagveld::placeholder{color:var(--ds-inkt-zacht);}
+.ds-ledenapp .cmd-vraagveld:focus-visible{outline:0;}
+.ds-ledenapp .cmd-vraagstuur{flex:0 0 auto;inline-size:48px;border:0;border-inline-start:1px solid var(--ds-lijnkleur);background:transparent;color:var(--gold-tekst,var(--ds-detail-goud));display:grid;place-items:center;cursor:pointer;padding:0;transition:background 140ms ease;}
+.ds-ledenapp .cmd-vraagstuur:hover{background:var(--ds-oppervlak-zacht);}
+.ds-ledenapp .cmd-vraagstuur svg{inline-size:18px;block-size:18px;stroke:currentColor;fill:none;}
+.ds-ledenapp.rtg-command,.ds-ledenapp #rtgCommand,.ds-ledenapp #rtg-cookie{--cmd-balk-hoogte:calc(48px + var(--rtg-command-safe-bottom,env(safe-area-inset-bottom,0px)));}
+.ds-ledenapp .cmd-praat{position:absolute;inset-inline-start:0;inset-inline-end:0;inset-block-end:var(--cmd-balk-hoogte);z-index:22;max-block-size:34vh;overflow-y:auto;overscroll-behavior:contain;background:var(--ds-oppervlak-zacht);border-block-start:1px solid var(--ds-lijnkleur);backdrop-filter:blur(18px) saturate(1.05);-webkit-backdrop-filter:blur(18px) saturate(1.05);}
+.ds-ledenapp .cmd-praat[hidden]{display:none;}
+.ds-ledenapp .cmd-praatregel{margin:0;padding:.65rem .9rem;font:400 .8rem/1.55 var(--rtg-interface);color:var(--ds-inkt-zacht);border-block-end:1px solid var(--ds-lijnkleur);}
+.ds-ledenapp .cmd-praatregel:last-child{border-block-end:0;}
+.ds-ledenapp .cmd-praatregel.mij{color:var(--ds-inkt-zacht);}
+.ds-ledenapp .cmd-praatwie{display:block;margin-block-end:.3rem;font:600 .56rem/1 var(--rtg-interface);letter-spacing:.22em;text-transform:uppercase;color:var(--ds-inkt-zacht);}
+@media (min-width:1000px){
+.ds-ledenapp .cmd-balk.vraagt{display:flex;align-items:stretch;position:fixed;z-index:243;inset-inline-end:24px;inset-block-end:24px;inline-size:min(560px,calc(100% - 3rem));block-size:52px;border:1px solid var(--ds-lijnkleur);background:var(--ds-oppervlak-zacht);backdrop-filter:blur(24px) saturate(1.05);-webkit-backdrop-filter:blur(24px) saturate(1.05);box-shadow:var(--ds-schaduw-inhoud);}
+.ds-ledenapp .cmd-balk.vraagt .cmd-lade{display:none;}
+.ds-ledenapp .cmd-balk.vraagt .cmd-vraagveld{padding-inline-start:1rem;}
+.ds-ledenapp .cmd-praat{position:fixed;z-index:243;inset-inline-start:auto;inset-inline-end:24px;inset-block-end:76px;inline-size:min(560px,calc(100% - 3rem));border:1px solid var(--ds-lijnkleur);box-shadow:var(--ds-schaduw-inhoud);}
+}
+.ds-ledenapp.rtg-stijl main.cmd-werk,.ds-ledenapp .cmd-werk{min-inline-size:0;min-block-size:0;inline-size:auto;max-inline-size:none;margin:0;padding:0;display:grid;grid-template-rows:56px minmax(0,1fr);position:relative;}
+.ds-ledenapp .cmd-tabs{display:flex;align-items:stretch;overflow-x:auto;border-block-end:1px solid var(--ds-lijnkleur);background:var(--ds-oppervlak-zacht);scrollbar-width:none;padding-inline-end:3rem;padding-block-start:env(safe-area-inset-top,0px);}
+.ds-ledenapp .cmd-tab{flex:0 0 auto;min-inline-size:130px;max-inline-size:260px;border:0;border-inline-end:1px solid var(--ds-lijnkleur);border-block-end:2px solid transparent;background:transparent;color:var(--ds-inkt-zacht);padding:.7rem 1rem;display:flex;align-items:center;gap:.65rem;font:500 .78rem var(--rtg-interface);cursor:pointer;}
+.ds-ledenapp .cmd-tab.actief{color:var(--ds-inkt);border-block-end-color:var(--ds-lijnkleur);background:linear-gradient(180deg,var(--ds-detail-rood-vlak),var(--ds-detail-rood-vlak));}
+.ds-ledenapp .cmd-tab span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.ds-ledenapp .cmd-tab i{margin-inline-start:auto;color:var(--ds-inkt-zacht);font-style:normal;font-size:1rem;}
+.ds-ledenapp .cmd-toevoeg{position:absolute;inset-inline-end:.7rem;inset-block-start:calc(env(safe-area-inset-top,0px) + .5rem);inline-size:38px;block-size:38px;border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-cirkel);background:var(--ds-oppervlak-zacht);color:var(--ds-inkt-zacht);z-index:2;cursor:pointer;}
+.ds-ledenapp .cmd-balk{display:none;}
+.ds-ledenapp .cmd-panes{min-inline-size:0;min-block-size:0;display:flex;gap:0;background:var(--ds-grond);padding-block-end:82px;position:relative;}
+.ds-ledenapp .cmd-pane{min-inline-size:0;min-block-size:0;flex:1 1 0;background:var(--ds-grond);position:relative;overflow:hidden;animation:cmdBinnen 360ms var(--rtg-veer) both;transition:flex-basis 340ms var(--rtg-veer),opacity 220ms,transform 300ms var(--rtg-veer);}
+.ds-ledenapp .cmd-pane.sluit{opacity:0;transform:translateX(18px);pointer-events:none;}
+@keyframes cmdBinnen{
+from{opacity:0;transform:translateX(22px);}
+to{opacity:1;transform:none;}
+}
+.ds-ledenapp .cmd-pane iframe{inline-size:100%;block-size:100%;border:0;background:var(--ds-grond);display:block;}
+.ds-ledenapp .cmd-pane.actief{box-shadow:var(--ds-schaduw-inhoud);}
+.ds-ledenapp .cmd-pane:not(.actief){display:none;}
+.ds-ledenapp .cmd-split{flex:0 0 9px;cursor:col-resize;position:relative;background:var(--onyx-diep,var(--ds-oppervlak-zacht));touch-action:none;z-index:4;}
+.ds-ledenapp .cmd-split::after{content:"";position:absolute;inset-inline-start:4px;inset-block-start:0;inset-block-end:0;inline-size:1px;background:color-mix(in srgb,var(--gold-tekst,var(--ds-detail-goud-vlak)) 28%,var(--ds-lijnkleur));transition:background 160ms;}
+.ds-ledenapp .cmd-split:hover::after,.ds-ledenapp .cmd-split.sleept::after{background:var(--gold-tekst,var(--ds-detail-goud-vlak));}
+.ds-ledenapp .cmd-split i{position:absolute;inset-inline-start:50%;inset-block-start:50%;inline-size:5px;block-size:32px;transform:translate(-50%,-50%);border-radius:0;background:var(--gold-tekst,var(--ds-detail-goud-vlak));opacity:.35;}
+.ds-ledenapp .cmd-leeg{flex:1 1 auto;min-inline-size:0;background:var(--ds-grond);display:grid;place-items:center;color:var(--ds-inkt-zacht);font-size:.85rem;padding:2rem;}
+.ds-ledenapp .cmd-leeg span{max-inline-size:34ch;text-align:center;line-height:1.6;}
+.ds-ledenapp .cmd-leeg{align-content:center;}
+.ds-ledenapp .cmd-groet{margin:0 0 .25rem;font-family:var(--ds-letter-display);font-size:clamp(1.6rem,6vw,2.2rem);line-height:1.15;color:var(--ds-inkt);text-align:center;}
+.ds-ledenapp .cmd-intentie{display:block;inline-size:min(34ch,100%);margin:0 auto 2.25rem;padding:.85rem 1.1rem;border:1px solid var(--ds-lijnkleur);border-radius:0;background:transparent;color:var(--ds-inkt-zacht);font:400 .95rem var(--rtg-interface,"Inter",sans-serif);text-align:start;cursor:pointer;transition:border-color 140ms ease,color 140ms ease;}
+.ds-ledenapp .cmd-intentie:hover,.ds-ledenapp .cmd-intentie:focus-visible{border-color:var(--ds-inkt);color:var(--ds-inkt);}
+.ds-ledenapp .cmd-startwerelden{display:flex;flex-direction:column;gap:0;inline-size:min(34ch,100%);margin:0 auto;}
+.ds-ledenapp .cmd-startwereld{display:block;inline-size:100%;padding:.95rem .25rem;border:0;border-block-start:1px solid var(--ds-lijnkleur);background:transparent;color:var(--ds-inkt);font:400 1.05rem var(--rtg-interface,"Inter",sans-serif);text-align:start;cursor:pointer;transition:color 140ms ease,padding-left 140ms ease;}
+.ds-ledenapp .cmd-startwereld:last-child{border-block-end:1px solid var(--ds-lijnkleur);}
+.ds-ledenapp .cmd-startwereld:hover,.ds-ledenapp .cmd-startwereld:focus-visible{padding-inline-start:.7rem;}
+.ds-ledenapp .cmd-leegreden{max-inline-size:34ch;text-align:center;line-height:1.6;}
+@media (prefers-reduced-motion:reduce){
+.ds-ledenapp .cmd-intentie,.ds-ledenapp .cmd-startwereld{transition:none;}
+}
+.ds-ledenapp .cmd-console{position:absolute;z-index:20;inset-inline-start:12px;inset-block-end:calc(12px + env(safe-area-inset-bottom,0px));transform:none;inline-size:calc(100% - 24px);block-size:58px;border:1px solid color-mix(in srgb,var(--gold-tekst,var(--ds-lijnkleur)) 24%,var(--ds-lijnkleur));border-radius:0;background:linear-gradient(145deg,var(--ds-oppervlak-zacht),var(--ds-oppervlak-zacht));backdrop-filter:blur(30px) saturate(1.08);-webkit-backdrop-filter:blur(30px) saturate(1.08);box-shadow:var(--ds-schaduw-inhoud);transition:width 240ms var(--rtg-veer),height 240ms var(--rtg-veer),opacity 180ms,background 180ms,border-color 180ms;overflow:hidden;}
+.ds-ledenapp .cmd-console.scroll{inline-size:72px;block-size:36px;opacity:.38;pointer-events:none;border-color:var(--ds-lijnkleur);background:var(--ds-oppervlak-zacht);box-shadow:var(--ds-schaduw-inhoud);}
+.ds-ledenapp .cmd-console.open{block-size:min(350px,44vh);inline-size:calc(100% - 24px);opacity:1;background:linear-gradient(145deg,var(--ds-oppervlak-zacht),var(--ds-oppervlak-zacht));}
+.ds-ledenapp .cmd-console-bladen{block-size:58px;display:flex;inline-size:400%;transition:transform 190ms var(--rtg-veer);}
+.ds-ledenapp .cmd-console.scroll .cmd-console-bladen{block-size:36px;}
+.ds-ledenapp .cmd-console.open .cmd-console-bladen{position:absolute;inset-inline-start:0;inset-inline-end:0;inset-block-end:0;block-size:62px;}
+.ds-ledenapp .cmd-console[data-blad="0"] .cmd-console-bladen{transform:translateX(0);}
+.ds-ledenapp .cmd-console[data-blad="1"] .cmd-console-bladen{transform:translateX(-25%);}
+.ds-ledenapp .cmd-console[data-blad="2"] .cmd-console-bladen{transform:translateX(-50%);}
+.ds-ledenapp .cmd-console[data-blad="3"] .cmd-console-bladen{transform:translateX(-75%);}
+.ds-ledenapp .cmd-blad{inline-size:25%;flex:none;display:flex;align-items:center;justify-content:center;gap:.35rem;padding:.4rem .65rem;}
+.ds-ledenapp .cmd-blad button{block-size:42px;min-inline-size:44px;border:0;border-radius:0;background:transparent;color:var(--ds-inkt-zacht);cursor:pointer;font:500 .76rem var(--rtg-interface);}
+.ds-ledenapp .cmd-blad button:hover{color:var(--ds-inkt);background:var(--ds-oppervlak-zacht);}
+.ds-ledenapp .cmd-blad svg{inline-size:20px;block-size:20px;stroke:currentColor;fill:none;}
+.ds-ledenapp .cmd-mond{inline-size:56px;}
+.ds-ledenapp .cmd-mond canvas{display:block;inline-size:45px;block-size:auto;margin:auto;pointer-events:none;}
+.ds-ledenapp .cmd-console.scroll .cmd-blad:first-child>button:not(.cmd-mond),.ds-ledenapp .cmd-console.scroll .cmd-verberg-scroll{display:none;}
+.ds-ledenapp .cmd-console.scroll .cmd-blad{padding:0;gap:0;}
+.ds-ledenapp .cmd-console.scroll .cmd-mond{block-size:36px;inline-size:72px;}
+.ds-ledenapp .cmd-console.scroll .cmd-mond canvas{inline-size:34px;}
+.ds-ledenapp .cmd-ai-in{flex:1;min-inline-size:0;block-size:42px;border:1px solid var(--ds-lijnkleur);background:var(--ds-oppervlak-zacht);color:var(--ds-inkt);border-radius:0;padding:0 .9rem;font:400 .84rem var(--rtg-interface);box-shadow:var(--ds-schaduw-inhoud);}
+.ds-ledenapp .cmd-media-tekst{flex:1;min-inline-size:0;text-align:center;}
+.ds-ledenapp .cmd-media-tekst b,.ds-ledenapp .cmd-media-tekst small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.ds-ledenapp .cmd-media-tekst b{font:400 1rem var(--rtg-display);}
+.ds-ledenapp .cmd-media-tekst small{color:var(--ds-inkt-zacht);font-size:.65rem;}
+.ds-ledenapp .cmd-punten{position:absolute;inset-block-end:5px;inset-inline-start:50%;transform:translateX(-50%);display:flex;gap:5px;}
+.ds-ledenapp .cmd-punten i{inline-size:4px;block-size:4px;border-radius:var(--ds-radius-cirkel);background:var(--ds-lijnkleur);}
+.ds-ledenapp .cmd-punten i.aan{background:var(--gold-tekst,var(--ds-detail-goud-vlak));}
+.ds-ledenapp .cmd-uitklap{position:absolute;inset:0 0 62px;padding:1.25rem 1.35rem 1rem;display:none;overflow:auto;}
+.ds-ledenapp .cmd-console.open .cmd-uitklap{display:block;}
+.ds-ledenapp .cmd-uitklap h2{font:500 1.15rem var(--rtg-display);margin:0 0 .3rem;}
+.ds-ledenapp .cmd-contextzin{color:var(--ds-inkt-zacht);font-size:.82rem;margin:0 0 1rem;}
+.ds-ledenapp .cmd-chatlog{display:flex;flex-direction:column;gap:.7rem;}
+.ds-ledenapp .cmd-chatregel{font-size:.82rem;line-height:1.5;padding:.65rem .8rem;border-inline-start:2px solid var(--ds-lijnkleur);}
+.ds-ledenapp .cmd-chatregel.mij{border-inline-start-color:var(--ds-lijnkleur);color:var(--ds-inkt);}
+.ds-ledenapp .cmd-instellingen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;}
+.ds-ledenapp .cmd-instellingen button{border:1px solid var(--ds-lijnkleur);background:var(--ds-oppervlak);color:var(--ds-inkt-zacht);border-radius:0;padding:.75rem;text-align:start;cursor:pointer;}
+.ds-ledenapp .cmd-kiezer{position:absolute;z-index:30;inset-inline-end:.75rem;inset-block-start:58px;inline-size:230px;padding:.55rem;border:1px solid var(--ds-lijnkleur);border-radius:0;background:color-mix(in srgb,var(--onyx-basis,var(--ds-oppervlak-zacht)) 92%,transparent);backdrop-filter:blur(22px);box-shadow:var(--ds-schaduw-inhoud);}
+.ds-ledenapp .cmd-kiezer[hidden]{display:none;}
+.ds-ledenapp .cmd-kiezer button{inline-size:100%;border:0;border-radius:0;background:transparent;color:var(--ds-inkt-zacht);padding:.7rem .75rem;text-align:start;font:500 .78rem var(--rtg-interface);cursor:pointer;}
+.ds-ledenapp .cmd-kiezer button:hover{color:var(--ds-inkt);background:var(--ds-oppervlak-zacht);}
+@media (max-width:999px){
+.ds-ledenapp #rtgCommand[data-stand="open"]{padding-block-start:var(--rtg-command-safe-top,env(safe-area-inset-top,0px));}
+.ds-ledenapp .cmd-tabs{display:none;}
+.ds-ledenapp .cmd-toevoeg{display:none;}
+.ds-ledenapp.rtg-stijl main.cmd-werk,.ds-ledenapp .cmd-werk{grid-template-rows:minmax(0,1fr) auto var(--cmd-balk-hoogte);}
+.ds-ledenapp .cmd-panes{grid-row:1;}
+.ds-ledenapp .cmd-rail{grid-row:2;}
+.ds-ledenapp .cmd-balk{grid-row:3;}
+.ds-ledenapp .cmd-balk{display:flex;align-items:stretch;block-size:var(--cmd-balk-hoogte);padding-block-end:var(--rtg-command-safe-bottom,env(safe-area-inset-bottom,0px));border-block-start:1px solid var(--ds-lijnkleur);background:var(--ds-oppervlak-zacht);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);}
+.ds-ledenapp .cmd-balk .cmd-lade,.ds-ledenapp .cmd-balksluit{flex:0 0 auto;inline-size:48px;border:0;background:transparent;color:var(--ds-inkt-zacht);display:grid;place-items:center;cursor:pointer;padding:0;position:static;block-size:auto;transition:color 140ms ease,background 140ms ease;}
+.ds-ledenapp .cmd-balk .cmd-lade svg,.ds-ledenapp .cmd-balksluit svg{inline-size:20px;block-size:20px;stroke:currentColor;fill:none;}
+.ds-ledenapp .cmd-balk .cmd-lade:hover,.ds-ledenapp .cmd-balksluit:hover{color:var(--ds-inkt);background:var(--ds-oppervlak-zacht);}
+.ds-ledenapp .cmd-balk .cmd-lade[aria-expanded="true"]{color:var(--gold-tekst,var(--ds-detail-goud));background:var(--ds-oppervlak-zacht);}
+.ds-ledenapp .cmd-balksluit[hidden]{display:none;}
+.ds-ledenapp .cmd-balkbladen{flex:1 1 auto;min-inline-size:0;display:flex;align-items:stretch;gap:0;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;border-inline-start:1px solid var(--ds-lijnkleur);border-inline-end:1px solid var(--ds-lijnkleur);}
+.ds-ledenapp .cmd-balkbladen::-webkit-scrollbar{display:none;}
+.ds-ledenapp .cmd-balkblad{flex:0 0 auto;max-inline-size:min(50vw,220px);border:0;border-block-end:2px solid transparent;background:transparent;color:var(--ds-inkt-zacht);padding:0 1rem;cursor:pointer;font:500 .78rem var(--rtg-interface);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color 140ms ease,border-color 140ms ease,background 140ms ease;}
+.ds-ledenapp .cmd-balkblad:hover{color:var(--ds-inkt);}
+.ds-ledenapp .cmd-balkblad.actief{color:var(--ds-inkt);border-block-end-color:var(--ds-lijnkleur);background:linear-gradient(180deg,var(--ds-detail-rood-vlak),var(--ds-detail-rood-vlak));}
+.ds-ledenapp.rtg-command #rtg-cookie{inset-block-end:var(--cmd-balk-hoogte);inset-inline-start:0;inset-inline-end:0;transform:none;inline-size:auto;max-inline-size:none;padding:.45rem .8rem;background:var(--ds-oppervlak-zacht);border-block-start:1px solid var(--ds-lijnkleur);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);}
+.ds-ledenapp.rtg-command.rtg-edge-host #rtg-cookie{--rtg-command-safe-bottom:0px;inset-block-end:calc(var(--edge-bottom) + env(safe-area-inset-bottom,0px) + var(--cmd-balk-hoogte));}
+.ds-ledenapp .cmd-balkbladen:empty::after{content:"Kies een wereld";align-self:center;padding:0 1rem;color:var(--ds-inkt-zacht);font:400 .76rem var(--rtg-interface);}
+.ds-ledenapp .cmd-panes{padding-block-end:0;}
+}
+.ds-ledenapp #rtgCommand[data-stand="gesloten"] .cmd-tabs{display:none;}
+.ds-ledenapp #rtgCommand[data-stand="gesloten"] .cmd-toevoeg{display:none;}
+.ds-ledenapp #rtgCommand[data-stand="gesloten"] .cmd-werk{grid-template-rows:minmax(0,1fr);}
+.ds-ledenapp #rtgCommand[data-stand="gesloten"] .cmd-lade{inset-block-start:calc(env(safe-area-inset-top,0px) + .5rem);block-size:44px;border-inline-end:0;background:transparent;}
+.ds-ledenapp #rtgCommand[data-stand="gesloten"] #gate{flex:1 1 auto;min-inline-size:0;}
+.ds-ledenapp #rtgCommand[data-stand="gesloten"] .cmd-nav button{opacity:.72;}
+.ds-ledenapp #rtgCommand[data-stand="gesloten"] .cmd-nav button:hover{opacity:1;}
+@media (min-width:1000px){
+.ds-ledenapp #rtgCommand{grid-template-columns:156px minmax(0,1fr);transition:grid-template-columns 340ms var(--rtg-veer);}
+.ds-ledenapp #rtgCommand.bank-klein{grid-template-columns:70px minmax(0,1fr);}
+.ds-ledenapp #rtgCommand.bank-klein:has(.cmd-bank:hover),.ds-ledenapp #rtgCommand.bank-klein:has(.cmd-bank:focus-within){grid-template-columns:156px minmax(0,1fr);}
+.ds-ledenapp .cmd-bank{position:static;max-block-size:none;overflow:hidden;min-block-size:0;transform:none;border-block-start:0;border-radius:0;box-shadow:var(--ds-schaduw-inhoud);border-inline-end:1px solid var(--ds-lijnkleur);padding-block-end:1rem;}
+.ds-ledenapp .cmd-nav{overflow-y:auto;min-block-size:0;scrollbar-width:thin;}
+.ds-ledenapp .cmd-bank::before{display:none;}
+.ds-ledenapp .cmd-adem{display:block;}
+.ds-ledenapp #rtgCommand.bank-klein:not(:has(.cmd-bank:hover)):not(:has(.cmd-bank:focus-within)) .cmd-bank span{opacity:0;inline-size:0;}
+.ds-ledenapp .cmd-werk{grid-template-rows:64px minmax(0,1fr);}
+.ds-ledenapp .cmd-tab{min-inline-size:170px;}
+.ds-ledenapp .cmd-toevoeg{inset-block-start:.75rem;}
+.ds-ledenapp .cmd-pane{min-inline-size:280px;}
+.ds-ledenapp .cmd-pane:not(.actief){display:block;}
+.ds-ledenapp .cmd-console{inset-inline-start:22px;inset-block-end:18px;inline-size:min(650px,calc(100% - 44px));}
+.ds-ledenapp .cmd-console.open{inline-size:min(780px,calc(100% - 4rem));}
+.ds-ledenapp .cmd-lade{display:none;}
+.ds-ledenapp .cmd-tabs{padding-inline-start:0;}
+.ds-ledenapp .cmd-toevoeg{display:block;}
+}
+@media (prefers-reduced-motion:reduce){
+.ds-ledenapp #rtgCommand,.ds-ledenapp .cmd-bank,.ds-ledenapp .cmd-bank span,.ds-ledenapp .cmd-pane,.ds-ledenapp .cmd-console,.ds-ledenapp .cmd-console-bladen{animation:none;transition:none;}
+}
+}
+
+@layer rtg.component {
+ .ds-ledenapp.rtg-command #shell:has(#app.active.os-open) {position:fixed;inset-block:var(--ds-ruimte-4) calc(var(--ds-edge-hoogte) + var(--ds-ruimte-4) + env(safe-area-inset-bottom,0px));inset-inline:var(--ds-goot);inline-size:auto;block-size:auto;min-block-size:0;max-block-size:none;aspect-ratio:auto;max-inline-size:60rem;}
+ .ds-ledenapp.rtg-command #shell #app.os-open {block-size:100%;min-block-size:0;overflow:hidden;}
+ .ds-ledenapp.rtg-command #shell #app.os-open > .content {min-block-size:0;}
+}
+
+@layer rtg.scherm {
+ .ds-ledenapp .cmd-leeg {align-content:start;place-items:stretch;padding:clamp(1rem,3vw,3rem);padding-block-end:calc(var(--ds-edge-hoogte) + var(--ds-ruimte-8));overflow:auto;background:var(--ds-grond);}
+ .ds-ledenapp .cmd-leeg .cmd-startwerelden {inline-size:100%;max-inline-size:80rem;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ds-ruimte-4);}
+ .ds-ledenapp .cmd-leeg .cmd-startwereld {position:relative;display:grid;align-content:end;isolation:isolate;min-block-size:20rem;padding:var(--ds-ruimte-6);overflow:hidden;border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-inhoud);color:var(--ds-cover-inkt);background:var(--ds-cover-grond);text-align:start;}
+ .ds-ledenapp .cmd-startwereld::after {content:"";position:absolute;inset:0;z-index:-1;background:var(--ds-cover-sluier);}
+ .ds-ledenapp .cmd-startwereld .cmd-wereldbeeld {position:absolute;inset:0;inline-size:100%;block-size:100%;object-fit:cover;z-index:-2;}
+ .ds-ledenapp .cmd-startwereld .cmd-wereldtekst {display:grid;gap:var(--ds-ruimte-2);max-inline-size:100%;text-align:start;}
+ .ds-ledenapp .cmd-wereldtekst strong {font:400 clamp(1.8rem,3vw,2.8rem)/1.1 var(--ds-letter-display);}
+ .ds-ledenapp .cmd-wereldtekst small {font-size:var(--ds-maat-klein);line-height:1.5;}
+ .ds-ledenapp .cmd-startwereld .cmd-wereldpijl {position:absolute;inset-inline-end:var(--ds-ruimte-4);inset-block-start:var(--ds-ruimte-4);}
+ .ds-ledenapp .cmd-intentie {color:var(--ds-inkt);background:var(--ds-oppervlak);min-block-size:var(--ds-doel);font:inherit;}
+ @media(max-width:700px){.ds-ledenapp .cmd-leeg .cmd-startwerelden {grid-template-columns:1fr;}.ds-ledenapp .cmd-leeg .cmd-startwereld {min-block-size:15rem;}}
+}
+
+@layer rtg.scherm {
+ .ds-ledenapp #rtgCommand.rtg-interface-second-screen.rtg-ss-peek {grid-template-columns:minmax(0,1fr);}
+ .ds-ledenapp #rtgCommand.rtg-ss-peek .cmd-bank {position:fixed;visibility:hidden;pointer-events:none;}
+ .ds-ledenapp #rtgCommand.rtg-ss-peek .ds-command-main {grid-column:1;}
+ .ds-ledenapp #rtgCommand:not(:has(.ds-command-pane)) .ds-command-main {grid-template-rows:minmax(0,1fr);}
+ .ds-ledenapp #rtgCommand:not(:has(.ds-command-pane)) .ds-command-tabs {display:none;}
+ .ds-ledenapp #rtgCommand .cmd-leeg .cmd-startwereld {min-block-size:clamp(15rem,34vh,26rem);}
+ .ds-ledenapp #rtgCommand .cmd-leeg .cmd-wereldtekst strong {font-size:clamp(1.7rem,3vw,2.7rem);overflow-wrap:anywhere;}
+ .ds-ledenapp #rtgCommand .cmd-leeg .cmd-startwerelden {max-inline-size:80rem;}
+ .ds-ledenapp .rtg-ss-header,.ds-ledenapp .rtg-ss-worlds,.ds-ledenapp .rtg-ss-profile {background:var(--ds-oppervlak);color:var(--ds-inkt);}
+}
+
+@layer rtg.scherm {
+ .ds-ledenapp #rtgCommand:not(:has(.ds-command-pane)) .cmd-toevoeg {display:none;}
+ .ds-ledenapp #rtgCommand.rtg-interface-second-screen {--rtg-ss-bg:var(--ds-oppervlak);--rtg-ss-card:var(--ds-oppervlak-zacht);--rtg-ss-line:var(--ds-lijnkleur);--rtg-ss-muted:var(--ds-inkt-zacht);}
+}
+
+@layer rtg.scherm { .ds-ledenapp #rtgCommand > .cmd-lade {display:none;} }
+
+@layer rtg.scherm { .ds-ledenapp #rtgCommand .rtg-ss-close {display:grid;min-inline-size:var(--ds-doel);min-block-size:var(--ds-doel);} }
+
+@layer rtg.scherm { .ds-ledenapp #kanaalVraag {inset-block-end:calc(var(--ds-edge-hoogte) + var(--ds-ruimte-4) + env(safe-area-inset-bottom,0px));max-block-size:calc(100dvh - var(--ds-edge-hoogte) - var(--ds-ruimte-8));overflow:auto;} }
+
+@layer rtg.scherm { .ds-ledenapp #rtgCommand .cmd-balk {display:none;} }

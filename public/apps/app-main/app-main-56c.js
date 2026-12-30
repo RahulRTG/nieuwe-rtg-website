@@ -1,4 +1,3 @@
-/* De Salon: de etalage van een partner en de tijdlijn. Stond in ./app-main-56.js,
    samen met het zegel en de scanknop -- drie onderwerpen in een bestand, wat de
    omvangregel van de keuring aanwees zodra RTG Scan er inhoud bij kreeg. */
   /* ---------- salon ---------- */
@@ -65,3 +64,4 @@
     const isGuest = user && user.tier === 'guest';
     // RTG Zakelijk: de ingang staat aan voor de Lifestyle en Business Pass
     const zakL = $('#zakLauncher');
+  /* Een Salon-code is een sleutel, geen profielveld. Zij staat daarom alleen

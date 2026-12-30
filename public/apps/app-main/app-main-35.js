@@ -1,4 +1,3 @@
-/* betalen met Face ID vanuit een rekeningregel */
     document.querySelectorAll('.js-rpay').forEach(b => b.addEventListener('click', () => {
       const bedrag = eur(Number(b.dataset.rq));
       payWithFaceId(bedrag, async () => {
@@ -129,3 +128,4 @@
         [1,2,3,4,5,6,8,10].map(n => '<option' + (n===2?' selected':'') + '>' + n + '</option>').join('') + '</select>' +
         '<button class="vbtn" id="rsvGo">' + T('erv.reserveer','Reserveer') + '</button></div>';
     }
+/* een verblijf tonen: foto's en kamers */

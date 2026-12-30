@@ -1,0 +1,136 @@
+/* Magnaat voorzijde: bestaande scenario-owner, centrale presentatie. */
+@layer rtg.component {
+.ds-magnaat.magnaat-voorzijde-actief,.ds-magnaat.magnaat-voorzijde-actief.rtg-edge-host{overflow-x:hidden;background:var(--ds-grond);padding:0;}
+.ds-magnaat.magnaat-voorzijde-actief .app{display:none;}
+.ds-magnaat.magnaat-voorzijde-actief>#rtgGanglijn{display:none;}
+.ds-magnaat .magnaat-voorzijde[hidden]{display:none;}
+.ds-magnaat .magnaat-voorzijde{min-block-size:100dvh;padding:var(--ds-ruimte-4) var(--ds-goot) calc(var(--ds-edge-hoogte) + var(--ds-ruimte-12));background:radial-gradient(circle at 50% -8rem,var(--ds-detail-blauw-vlak),transparent 32rem),
+    linear-gradient(180deg,var(--ds-grond),var(--ds-grond));color:var(--ds-inkt);font-family:var(--ds-letter-tekst);}
+.ds-magnaat .magnaat-voorzijde main{min-inline-size:0;padding:0;}
+.ds-magnaat .magnaat-voorzijde *{box-sizing:border-box;}
+.ds-magnaat .magnaat-voorzijde button,.ds-magnaat .magnaat-voorzijde a{-webkit-tap-highlight-color:transparent;}
+.ds-magnaat .mv-binnen{padding-block-end:calc(var(--ds-edge-hoogte) + 7rem);inline-size:min(100%,46rem);margin:0 auto;padding:env(safe-area-inset-top) .9rem 2rem;}
+.ds-magnaat .mv-kop{block-size:5.3rem;display:flex;align-items:center;gap:.75rem;padding:.75rem .25rem;border-block-end:1px solid var(--ds-lijnkleur);}
+.ds-magnaat .mv-merk{display:flex;align-items:baseline;gap:.8rem;color:var(--ds-inkt);text-decoration:none;white-space:nowrap;}
+.ds-magnaat .mv-merk b{font:500 2rem/1 "Bodoni Moda",var(--ds-letter-display);color:var(--ds-accent);}
+.ds-magnaat .mv-merk span{font-size:1rem;}
+.ds-magnaat .mv-kopruimte{flex:1;}
+.ds-magnaat .mv-profiel{inline-size:2.55rem;block-size:2.55rem;display:grid;place-items:center;border:1px solid var(--ds-accent);border-radius:var(--ds-radius-cirkel);color:var(--ds-inkt);text-decoration:none;background:var(--ds-detail-goud-vlak);font-size:.78rem;font-weight:700;}
+.ds-magnaat .mv-scherm{animation:mv-in .24s ease;}
+.ds-magnaat .mv-scherm[hidden]{display:none;}
+@keyframes mv-in{
+from{opacity:0;transform:translateY(.35rem);}
+to{opacity:1;transform:none;}
+}
+.ds-magnaat .mv-veilig{inline-size:max-content;max-inline-size:100%;display:flex;align-items:center;gap:.45rem;margin:1.05rem 0 .9rem;padding:.42rem .65rem;border:1px solid var(--ds-lijnkleur);border-radius:0;color:var(--ds-inkt);background:var(--ds-oppervlak-zacht);font-size:.62rem;font-weight:750;letter-spacing:.1em;text-transform:uppercase;}
+.ds-magnaat .mv-veilig:before{content:"✓";inline-size:1.15rem;block-size:1.15rem;display:grid;place-items:center;border:1px solid currentColor;border-radius:var(--ds-radius-cirkel);font-size:.65rem;}
+.ds-magnaat .mv-hero h1,.ds-magnaat .mv-titel,.ds-magnaat .mv-resultaatkop,.ds-magnaat .mv-kaart h2,.ds-magnaat .mv-sectie h2{font-family:var(--ds-letter-display);font-weight:500;letter-spacing:-.035em;}
+.ds-magnaat .mv-hero h1{max-inline-size:11ch;margin:.3rem 0 .55rem;font-size:clamp(2rem,5cqi,3.8rem);line-height:.92;}
+.ds-magnaat .mv-hero>p{max-inline-size:38rem;margin:0 0 1rem;color:var(--ds-inkt-zacht);font-size:.87rem;line-height:1.5;}
+.ds-magnaat .mv-fotokaart{color:var(--ds-cover-inkt);position:relative;isolation:isolate;min-block-size:18rem;margin:1.2rem 0 1.1rem;padding:1rem;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;border:1px solid var(--ds-lijnkleur);background:var(--ds-oppervlak-zacht);box-shadow:var(--ds-schaduw-inhoud);}
+.ds-magnaat .mv-fotokaart:before{content:"";position:absolute;inset:0;z-index:-2;background:url("/images/travelos/hotel-executive.jpg") center/cover no-repeat;filter:saturate(.82) brightness(.72);}
+.ds-magnaat .mv-fotokaart:after{content:"";position:absolute;inset:0;z-index:-1;background:var(--ds-cover-sluier);}
+.ds-magnaat .mv-kaartlabel{position:absolute;inset-inline-start:.9rem;inset-block-start:.9rem;display:flex;align-items:center;gap:.42rem;padding:.4rem .62rem;border:1px solid var(--ds-lijnkleur);border-radius:0;background:var(--ds-oppervlak-zacht);color:var(--ds-inkt);font-size:.65rem;font-weight:700;backdrop-filter:blur(8px);}
+.ds-magnaat .mv-fotokaart h2{margin:0;font-size:1.75rem;line-height:1.03;text-shadow:0 2px 18px var(--ds-lijnkleur);}
+.ds-magnaat .mv-fotokaart>p{margin:.35rem 0 .7rem;color:var(--ds-cover-inkt);font-size:.75rem;}
+.ds-magnaat .mv-voortgang{display:grid;grid-template-columns:1fr auto;gap:.8rem;align-items:center;}
+.ds-magnaat .mv-meter{block-size:3px;background:var(--ds-oppervlak-zacht);overflow:hidden;}
+.ds-magnaat .mv-meter i{display:block;inline-size:40%;block-size:100%;background:linear-gradient(90deg,var(--ds-detail-groen),var(--ds-accent));}
+.ds-magnaat .mv-voortgang small{color:var(--ds-inkt-zacht);font-size:.68rem;}
+.ds-magnaat .mv-knop{min-block-size:3.15rem;border:1px solid var(--ds-lijnkleur);border-radius:0;padding:.72rem 1rem;display:flex;align-items:center;justify-content:center;gap:.55rem;background:transparent;color:var(--ds-inkt);font:700 .82rem/1 Inter,sans-serif;text-decoration:none;cursor:pointer;}
+.ds-magnaat .mv-knop--goud{background:linear-gradient(135deg,var(--ds-detail-goud-vlak),var(--ds-detail-goud-vlak));border-color:var(--ds-lijnkleur);color:var(--ds-inkt-zacht);box-shadow:var(--ds-schaduw-inhoud);}
+.ds-magnaat .mv-knop--wijn{border-color:var(--ds-lijnkleur);color:var(--ds-inkt);background:var(--ds-detail-rood-vlak);}
+.ds-magnaat .mv-knop:focus-visible,.ds-magnaat .mv-keuze:focus-visible,.ds-magnaat .mv-navigatie button:focus-visible,.ds-magnaat .mv-terug:focus-visible{outline:2px solid var(--ds-lijnkleur);outline-offset:3px;}
+.ds-magnaat .mv-fotokaart .mv-knop{margin-block-start:.75rem;align-self:flex-end;min-inline-size:9.5rem;}
+.ds-magnaat .mv-sectiekop{display:flex;align-items:end;justify-content:space-between;gap:1rem;margin:.95rem .15rem .55rem;}
+.ds-magnaat .mv-sectiekop h2{margin:0;font:500 1.15rem/1.15 "Bodoni Moda",var(--ds-letter-display);}
+.ds-magnaat .mv-sectiekop button{border:0;background:transparent;color:var(--ds-accent);font-size:.68rem;cursor:pointer;}
+.ds-magnaat .mv-uitdagingen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;}
+.ds-magnaat .mv-uitdaging{min-inline-size:0;min-block-size:8rem;padding:.8rem;text-align:start;border:1px solid var(--ds-lijnkleur);border-radius:0;background:linear-gradient(145deg,var(--ds-oppervlak-zacht),var(--ds-oppervlak-zacht));color:var(--ds-inkt);cursor:pointer;}
+.ds-magnaat .mv-uitdaging i{inline-size:2.15rem;block-size:2.15rem;display:grid;place-items:center;margin-block-end:.55rem;border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-cirkel);color:var(--ds-accent);font-style:normal;}
+.ds-magnaat .mv-uitdaging b{display:block;font-size:.8rem;line-height:1.25;}
+.ds-magnaat .mv-uitdaging small{display:block;margin-block-start:.3rem;color:var(--ds-inkt-zacht);font-size:.62rem;line-height:1.35;}
+.ds-magnaat .mv-uitdaging em{display:block;inline-size:max-content;margin-block-start:.6rem;padding:.2rem .42rem;border:1px solid var(--ds-lijnkleur);border-radius:0;color:var(--ds-inkt);font:normal .56rem/1.2 Inter,sans-serif;}
+.ds-magnaat .mv-cijfers{display:grid;grid-template-columns:repeat(3,1fr);margin-block-start:.7rem;border:1px solid var(--ds-lijnkleur);background:var(--ds-oppervlak-zacht);}
+.ds-magnaat .mv-cijfer{min-inline-size:0;padding:.75rem .35rem;text-align:center;border-inline-end:1px solid var(--ds-lijnkleur);}
+.ds-magnaat .mv-cijfer:last-child{border:0;}
+.ds-magnaat .mv-cijfer small{display:block;color:var(--ds-inkt-zacht);font-size:.56rem;}
+.ds-magnaat .mv-cijfer b{display:block;margin-block-start:.25rem;color:var(--ds-inkt);font:500 1.18rem/1.1 "Bodoni Moda",var(--ds-letter-display);}
+.ds-magnaat .mv-cijfer em{display:block;margin-block-start:.2rem;color:var(--ds-accent);font:normal .48rem/1 Inter,sans-serif;}
+.ds-magnaat .mv-verdieping{inline-size:100%;margin-block-start:.75rem;}
+.ds-magnaat .mv-boven{display:flex;align-items:center;gap:.65rem;min-block-size:4.4rem;border-block-end:1px solid var(--ds-lijnkleur);}
+.ds-magnaat .mv-terug{inline-size:2.5rem;block-size:2.5rem;border:0;background:transparent;color:var(--ds-inkt);font-size:1.5rem;cursor:pointer;}
+.ds-magnaat .mv-boventitel{flex:1;text-align:center;font-family:var(--ds-letter-display);font-size:1.08rem;}
+.ds-magnaat .mv-meer{inline-size:2.5rem;block-size:2.5rem;border:0;background:transparent;color:var(--ds-inkt);font-size:1.25rem;cursor:pointer;}
+.ds-magnaat .mv-oog{display:block;margin:1.2rem 0 .45rem;color:var(--ds-accent);font-size:.66rem;font-weight:750;letter-spacing:.13em;text-transform:uppercase;}
+.ds-magnaat .mv-titel{max-inline-size:13ch;margin:0 0 .9rem;font-size:clamp(2.35rem,10vw,4rem);line-height:.94;}
+.ds-magnaat .mv-bericht{display:grid;grid-template-columns:2.7rem 1fr;gap:.65rem;padding:.8rem;border:1px solid var(--ds-lijnkleur);background:linear-gradient(145deg,var(--ds-oppervlak-zacht),var(--ds-oppervlak-zacht));}
+.ds-magnaat .mv-avatar{inline-size:2.7rem;block-size:2.7rem;display:grid;place-items:center;border:1px solid var(--ds-accent);border-radius:var(--ds-radius-cirkel);color:var(--ds-inkt);background:var(--ds-detail-goud-vlak);font-size:.72rem;font-weight:750;}
+.ds-magnaat .mv-bericht b{display:block;font-size:.8rem;}
+.ds-magnaat .mv-bericht small{display:block;margin:.12rem 0 .3rem;color:var(--ds-inkt-zacht);font-size:.63rem;}
+.ds-magnaat .mv-bericht p{margin:0;color:var(--ds-inkt);font-size:.74rem;line-height:1.42;}
+.ds-magnaat .mv-sectie{margin-block-start:1rem;}
+.ds-magnaat .mv-sectie h2{margin:0 0 .55rem;font-size:1.15rem;}
+.ds-magnaat .mv-speelruimte{display:grid;grid-template-columns:repeat(3,1fr);gap:.45rem;}
+.ds-magnaat .mv-feit{padding:.6rem .4rem;border:1px solid var(--ds-lijnkleur);text-align:center;background:var(--ds-oppervlak-zacht);}
+.ds-magnaat .mv-feit small{display:block;color:var(--ds-inkt-zacht);font-size:.53rem;}
+.ds-magnaat .mv-feit b{display:block;margin-block-start:.2rem;font-size:.75rem;font-weight:600;}
+.ds-magnaat .mv-keuzes{display:grid;gap:.48rem;}
+.ds-magnaat .mv-keuze{inline-size:100%;min-block-size:4rem;padding:.7rem;display:grid;grid-template-columns:2rem 1fr auto;gap:.6rem;align-items:center;text-align:start;border:1px solid var(--ds-lijnkleur);border-radius:0;background:var(--ds-oppervlak-zacht);color:var(--ds-inkt);cursor:pointer;}
+.ds-magnaat .mv-keuze:before{content:"";inline-size:1.1rem;block-size:1.1rem;margin:auto;border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-cirkel);}
+.ds-magnaat .mv-keuze[aria-pressed="true"]{border-color:var(--ds-accent);background:linear-gradient(90deg,var(--ds-detail-goud-vlak),var(--ds-oppervlak-zacht));}
+.ds-magnaat .mv-keuze[aria-pressed="true"]:before{background:var(--ds-accent);box-shadow:var(--ds-schaduw-inhoud);border-color:var(--ds-accent);}
+.ds-magnaat .mv-keuze b{display:block;font-size:.78rem;}
+.ds-magnaat .mv-keuze small{display:block;margin-block-start:.18rem;color:var(--ds-inkt-zacht);font-size:.62rem;}
+.ds-magnaat .mv-keuze i{color:var(--ds-accent);font-style:normal;}
+.ds-magnaat .mv-grens{display:flex;gap:.55rem;align-items:flex-start;margin:.72rem 0;padding:.7rem;border:1px solid var(--ds-lijnkleur);color:var(--ds-inkt);background:var(--ds-oppervlak-zacht);font-size:.62rem;line-height:1.42;}
+.ds-magnaat .mv-grens:before{content:"✓";flex:0 0 auto;color:var(--ds-inkt);}
+.ds-magnaat .mv-acties{display:grid;gap:.5rem;margin-block-start:.7rem;}
+.ds-magnaat .mv-resultaatkop{max-inline-size:12ch;margin:1.25rem 0 1rem;font-size:clamp(2.35rem,10vw,4rem);line-height:.94;}
+.ds-magnaat .mv-score{display:flex;align-items:center;gap:1rem;padding-block-end:1rem;border-block-end:1px solid var(--ds-lijnkleur);}
+.ds-magnaat .mv-score-ring{inline-size:5.4rem;block-size:5.4rem;flex:0 0 auto;display:grid;place-items:center;border:6px solid var(--ds-detail-groen);border-inline-start-color:var(--ds-lijnkleur);border-radius:var(--ds-radius-cirkel);font:500 2rem/1 "Bodoni Moda",var(--ds-letter-display);}
+.ds-magnaat .mv-score b{display:block;font-family:var(--ds-letter-display);font-size:1.25rem;font-weight:500;}
+.ds-magnaat .mv-score small{display:block;margin-block-start:.2rem;color:var(--ds-inkt-zacht);font-size:.68rem;}
+.ds-magnaat .mv-impact{border:1px solid var(--ds-lijnkleur);background:var(--ds-oppervlak-zacht);}
+.ds-magnaat .mv-impactregel{display:grid;grid-template-columns:1fr auto;gap:.65rem;padding:.8rem;border-block-end:1px solid var(--ds-lijnkleur);font-size:.72rem;}
+.ds-magnaat .mv-impactregel:last-child{border:0;}
+.ds-magnaat .mv-impactregel b{font-weight:600;}
+.ds-magnaat .mv-impactregel span{color:var(--ds-detail-groen);text-align:end;}
+.ds-magnaat .mv-impactregel span.is-kost{color:var(--ds-detail-rood);}
+.ds-magnaat .mv-uitleg{margin:.65rem 0 0;color:var(--ds-inkt);font-size:.76rem;line-height:1.55;}
+.ds-magnaat .mv-leren{display:grid;gap:.45rem;}
+.ds-magnaat .mv-leerregel{display:flex;gap:.6rem;align-items:center;padding:.68rem;border:1px solid var(--ds-lijnkleur);font-size:.7rem;background:var(--ds-oppervlak-zacht);}
+.ds-magnaat .mv-leerregel:before{content:"✓";inline-size:1.45rem;block-size:1.45rem;display:grid;place-items:center;border:1px solid var(--ds-detail-groen);border-radius:var(--ds-radius-cirkel);color:var(--ds-inkt);font-size:.7rem;}
+.ds-magnaat .mv-open-diep{inline-size:100%;margin-block-start:1rem;}
+.ds-magnaat .mv-navigatie{position:fixed;z-index:45;inset-inline:var(--ds-goot);margin-inline:auto;inset-block-end:calc(var(--ds-edge-hoogte) + var(--ds-ruimte-3));inline-size:min(calc(100% - 1rem),42rem);display:grid;grid-template-columns:repeat(4,1fr);padding:.5rem;border:1px solid var(--ds-lijnkleur);background:var(--ds-oppervlak-zacht);box-shadow:var(--ds-schaduw-inhoud);backdrop-filter:blur(16px);}
+
+.ds-magnaat .mv-navigatie button{min-inline-size:0;min-block-size:3.25rem;border:0;background:transparent;color:var(--ds-inkt-zacht);display:grid;place-items:center;gap:.22rem;cursor:pointer;font-size:.58rem;}
+.ds-magnaat .mv-navigatie button i{font:normal 1.05rem/1 Inter,sans-serif;color:var(--ds-accent);}
+.ds-magnaat .mv-navigatie button[aria-current="page"]{color:var(--ds-inkt);}
+.ds-magnaat .mv-navigatie button[aria-current="page"]:after{content:"";inline-size:1.2rem;block-size:2px;background:var(--ds-accent);}
+.ds-magnaat .mv-terugknop{display:flex;align-items:center;gap:.55rem;inline-size:max-content;margin:.6rem 0 0;border:0;background:transparent;color:var(--ds-inkt);font-size:.72rem;cursor:pointer;}
+@media (min-width:700px){
+.ds-magnaat .mv-binnen{padding-block-end:calc(var(--ds-edge-hoogte) + 7rem);padding-inline-start:1.5rem;padding-inline-end:1.5rem;}
+.ds-magnaat .mv-fotokaart{color:var(--ds-cover-inkt);min-block-size:23rem;}
+.ds-magnaat .mv-fotokaart h2{font-size:2.25rem;}
+.ds-magnaat .mv-uitdagingen{grid-template-columns:repeat(3,1fr);}
+.ds-magnaat .mv-uitdaging[data-mv-uitdaging="2"]{display:block;}
+.ds-magnaat .mv-acties{grid-template-columns:1fr 1fr;}
+.ds-magnaat .mv-resultaat-layout{display:grid;grid-template-columns:.86fr 1.14fr;gap:1rem;align-items:start;}
+.ds-magnaat .mv-resultaat-layout .mv-sectie:first-child{margin-block-start:0;}
+}
+@media (max-width:699px){
+.ds-magnaat .mv-uitdaging[data-mv-uitdaging="2"]{display:none;}
+}
+@media (prefers-reduced-motion:reduce){
+.ds-magnaat .mv-scherm{animation:none;}
+.ds-magnaat .magnaat-voorzijde *{scroll-behavior:auto;transition:none;}
+}
+
+.ds-magnaat .mv-fotokaart :is(.mv-kaartlabel,.mv-voortgang small) { color:var(--ds-cover-inkt); }
+.ds-magnaat :is(.mv-knop--goud,.mv-knop--wijn) { background:var(--ds-accent); color:var(--ds-accent-inkt); }
+.ds-magnaat .mv-fotokaart .mv-knop { color:var(--ds-accent-inkt); }
+.ds-magnaat :is(.mv-acties,.mv-speelruimte,.mv-sectiekop) { flex-wrap:wrap; }
+.ds-magnaat :is(.mv-keuze,.mv-uitdaging,.mv-feit) { min-inline-size:0; overflow-wrap:anywhere; }
+.ds-magnaat .mv-navigatie button { min-block-size:var(--ds-doel); }
+}

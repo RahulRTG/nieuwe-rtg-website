@@ -1,0 +1,74 @@
+/* Ledenwerkruimte communicatie: bestaande functies binnen de native schil. */
+@layer rtg.component {
+.ds-ledenapp.rtg-social-messages{--comm-ink:var(--ds-inkt-zacht);--comm-ivory:var(--ds-inkt);--comm-soft:var(--ds-inkt);--comm-gold:var(--ds-detail-goud);--comm-line:var(--ds-detail-goud);}
+.ds-ledenapp.rtg-social-messages .draad{color:var(--comm-ivory);background:linear-gradient(180deg,var(--ds-oppervlak-zacht),var(--ds-oppervlak-zacht) 38%,var(--ds-oppervlak-zacht)),url("/images/world-homes/living-canal.webp") center/cover;}
+.ds-ledenapp.rtg-social-messages .draad::before,.ds-ledenapp.rtg-social-messages .draad::after{display:none;}
+.ds-ledenapp.rtg-social-messages .draad-kop{min-block-size:90px;padding:16px 20px;gap:12px;color:var(--comm-ivory);background:linear-gradient(180deg,var(--ds-oppervlak-zacht),var(--ds-oppervlak-zacht));border-block-end:0;backdrop-filter:none;}
+.ds-ledenapp.rtg-social-messages .draad-kop .wie b{font:400 28px/1.15 "Bodoni Moda",var(--ds-letter-display);letter-spacing:-.025em;}
+.ds-ledenapp.rtg-social-messages .draad-kop .wie span{color:var(--ds-inkt);font-size:12px;margin-block-start:5px;}
+.ds-ledenapp.rtg-social-messages .draad-kop :is(.terug,.kopknop){inline-size:36px;block-size:44px;min-inline-size:36px;display:grid;place-items:center;border:0;border-radius:var(--ds-radius-cirkel);background:transparent;color:var(--ds-inkt);}
+.ds-ledenapp.rtg-social-messages .draad-kop .terug{font-size:30px;}
+.ds-ledenapp.rtg-social-messages .draad-kop .kopknop svg{inline-size:21px;block-size:21px;stroke-width:1.5;}
+.ds-ledenapp.rtg-social-messages .bubbels{background:transparent;padding:24px 20px 16px;gap:10px;}
+.ds-ledenapp.rtg-social-messages .bub{max-inline-size:min(34rem,86%);padding:12px 15px;border-radius:var(--ds-radius-inhoud);box-shadow:var(--ds-schaduw-inhoud);font:400 15px/1.5 Inter,system-ui,sans-serif;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);}
+.ds-ledenapp.rtg-social-messages .bub.van-mij{background:linear-gradient(125deg,var(--ds-detail-rood-vlak),var(--ds-detail-rood-vlak));border:1px solid var(--ds-lijnkleur);color:var(--ds-inkt);border-end-end-radius:var(--ds-radius-inhoud);}
+.ds-ledenapp.rtg-social-messages .bub.van-ander{background:linear-gradient(130deg,var(--ds-oppervlak-zacht),var(--ds-oppervlak-zacht));border:1px solid var(--ds-lijnkleur);color:var(--ds-inkt);border-end-start-radius:var(--ds-radius-inhoud);}
+.ds-ledenapp.rtg-social-messages .bub .onder{justify-content:flex-end;margin-block-start:5px;font-size:10px;color:var(--ds-inkt);}
+.ds-ledenapp.rtg-social-messages .bub .reacties:empty{display:none;}
+.ds-ledenapp.rtg-social-messages .bub .acties{gap:14px;block-size:0;max-block-size:0;min-block-size:0;overflow:hidden;margin:0;opacity:0;flex-wrap:wrap;}
+.ds-ledenapp.rtg-social-messages .bub:is(:hover,:focus-within) .acties{block-size:auto;max-block-size:none;overflow:visible;margin-block-start:6px;opacity:1;}
+.ds-ledenapp.rtg-social-messages .bub .acties button{color:var(--ds-detail-goud);font-size:11px;line-height:1.5;padding:4px 0;}
+.ds-ledenapp.rtg-social-messages .bub .citaat{color:var(--ds-detail-goud);border-color:var(--comm-gold);}
+.ds-ledenapp.rtg-social-messages .bub .reacties button{border-radius:var(--ds-radius-inhoud);padding:4px 8px;}
+.ds-ledenapp.rtg-social-messages .dagscheiding{color:var(--ds-inkt);background:var(--ds-oppervlak-zacht);padding:5px 11px;border-radius:var(--ds-radius-inhoud);font-size:10px;letter-spacing:.08em;}
+.ds-ledenapp.rtg-social-messages[data-pane="lijst"] .bubbels::before,.ds-ledenapp.rtg-social-messages[data-pane="lijst"] .bubbels::after{color:var(--ds-inkt);border-color:var(--ds-lijnkleur);}
+.ds-ledenapp.rtg-social-messages .zoekrij input{border-radius:var(--ds-radius-inhoud);border-color:var(--ds-lijnkleur);font-weight:400;}
+.ds-ledenapp.rtg-social-messages .blad{border-radius:var(--ds-radius-inhoud);border-color:var(--comm-line);}
+.ds-ledenapp.rtg-social-messages .blad h2{font-size:28px;}
+.ds-ledenapp.rtg-social-messages .blad .sluit{border-radius:var(--ds-radius-inhoud);min-block-size:44px;}
+.ds-ledenapp[data-rtg-communication="chat"] .invoer{display:none;}
+.ds-ledenapp[data-rtg-communication="chat"] .comm{inset-block-end:calc(var(--rtg-adaptive-inset) + var(--rtg-edge-keyboard,0px));}
+.ds-ledenapp[data-rtg-communication] .rtg-adaptive-edge{--edge-bar-bg:var(--ds-inkt-zacht);--edge-bar-copy:var(--ds-inkt);--edge-bar-dim:var(--ds-detail-goud);--edge-bar-accent:var(--ds-detail-goud);--edge-bar-line:var(--ds-detail-goud);}
+.ds-ledenapp[data-rtg-communication] .rtg-adaptive-surface .rtg-communication-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-inline-size:0;flex:1;}
+.ds-ledenapp[data-rtg-communication] .rtg-adaptive-surface #invoerrij{display:flex;flex:1 0 100%;align-items:center;gap:4px;min-block-size:0;margin:0;padding:0;background:transparent;border:0;box-shadow:var(--ds-schaduw-inhoud);}
+.ds-ledenapp[data-rtg-communication] .rtg-adaptive-surface .invoerrij textarea{flex:1;min-inline-size:0;inline-size:auto;resize:none;border:0;border-radius:0;background:transparent;color:var(--ds-inkt);min-block-size:44px;max-block-size:120px;padding:12px 6px;font:400 16px/1.35 Inter,system-ui,sans-serif;box-shadow:var(--ds-schaduw-inhoud);outline-offset:-2px;}
+.ds-ledenapp[data-rtg-communication] .rtg-adaptive-surface .invoerrij textarea::placeholder{color:var(--ds-inkt);opacity:1;}
+.ds-ledenapp[data-rtg-communication] .rtg-adaptive-surface .stuurknop{inline-size:44px;min-inline-size:44px;block-size:44px;border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-cirkel);background:linear-gradient(145deg,var(--ds-detail-rood-vlak),var(--ds-detail-rood-vlak));color:var(--ds-inkt);box-shadow:var(--ds-schaduw-inhoud);}
+.ds-ledenapp[data-rtg-communication] .rtg-adaptive-surface .stuurknop svg{stroke:currentColor;}
+.ds-ledenapp[data-rtg-communication] .rtg-adaptive-surface .antwoordop{flex:1 0 100%;color:var(--ds-detail-goud);background:transparent;border-block-end:1px solid var(--ds-lijnkleur);font-size:12px;padding:6px;}
+.ds-ledenapp[data-rtg-communication] .rtg-adaptive-surface .antwoordop[hidden]{display:none;}
+.ds-ledenapp .rtg-adaptive-surface .cs-top{position:static;display:flex;flex:1;min-inline-size:0;padding:0;flex-direction:column;align-items:flex-start;gap:3px;color:var(--edge-bar-copy);background:transparent;font-size:13px;}
+.ds-ledenapp .rtg-adaptive-surface #csNaam{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-inline-size:100%;}
+.ds-ledenapp .rtg-adaptive-surface #csTijd{font-size:11px;color:var(--edge-bar-dim);font-variant-numeric:tabular-nums;}
+.ds-ledenapp .rtg-adaptive-surface .cs-foot{position:static;display:flex;gap:4px;padding:0;background:none;}
+.ds-ledenapp .rtg-adaptive-surface .cs-foot button{inline-size:44px;block-size:44px;min-block-size:44px;border-radius:var(--ds-radius-cirkel);border:1px solid transparent;background:transparent;color:var(--ds-inkt);}
+.ds-ledenapp .rtg-adaptive-surface .cs-foot #csWeg{border-color:var(--ds-lijnkleur);background:linear-gradient(145deg,var(--ds-detail-rood-vlak),var(--ds-detail-rood-vlak));color:var(--ds-inkt);}
+.ds-ledenapp .rtg-adaptive-surface .cs-foot .dicht{background:var(--ds-detail-goud-vlak);border-color:var(--edge-bar-line);}
+.ds-ledenapp[data-rtg-communication="call"] #callScreen.open{border:0;border-radius:0;background:var(--ds-oppervlak-zacht);}
+.ds-ledenapp[data-rtg-communication="call"] #csAudioOnly{background:radial-gradient(ellipse at 72% 18%,var(--ds-detail-goud-vlak),transparent 60%),linear-gradient(155deg,var(--ds-oppervlak-zacht),var(--ds-oppervlak-zacht) 70%);padding:32px 28px 52px;justify-content:flex-end;align-items:flex-start;}
+.ds-ledenapp[data-rtg-communication="call"] #csAudioOnly .cs-avatar{position:absolute;inset-inline-start:50%;inset-block-start:42%;transform:translate(-50%,-50%);inline-size:min(42vw,190px);block-size:min(42vw,190px);border:1px solid var(--ds-lijnkleur);background:linear-gradient(145deg,var(--ds-detail-goud-vlak),var(--ds-detail-goud-vlak));color:var(--ds-detail-goud);font:400 clamp(48px,16vw,84px)/1 "Bodoni Moda",var(--ds-letter-display);}
+.ds-ledenapp[data-rtg-communication="call"] #csNaam2{color:var(--ds-inkt);font:400 clamp(40px,12vw,64px)/1 "Bodoni Moda",var(--ds-letter-display);letter-spacing:-.035em;overflow-wrap:anywhere;}
+.ds-ledenapp[data-rtg-communication="call"] #csLocal{border-radius:var(--ds-radius-inhoud);border-color:var(--ds-lijnkleur);}
+.ds-ledenapp[data-rtg-communication="call"] #callScreen .rtg-meelezen{pointer-events:auto;}
+@media (max-width:999px){
+.ds-ledenapp.rtg-social-messages .lijst-kop{min-block-size:250px;padding-block-start:5rem;}
+.ds-ledenapp.rtg-social-messages .draad-kop{padding:12px 14px;gap:8px;}
+.ds-ledenapp.rtg-social-messages .draad-kop .wie b{font-size:26px;}
+.ds-ledenapp.rtg-social-messages .bubbels{padding:22px 16px 12px;}
+.ds-ledenapp.rtg-social-messages .laden button{font-size:11px;letter-spacing:.08em;}
+}
+@media (prefers-contrast:more){
+.ds-ledenapp.rtg-social-messages .bub{background:var(--ds-oppervlak-zacht);border-color:var(--ds-lijnkleur);backdrop-filter:none;}
+.ds-ledenapp.rtg-social-messages .draad-kop{background:var(--ds-oppervlak-zacht);}
+}
+@media (max-width:999px){
+.ds-ledenapp.rtg-social-messages[data-pane="draad"][data-rtg-skin][data-rtg-layout]{background:linear-gradient(180deg,var(--ds-oppervlak-zacht),var(--ds-oppervlak-zacht) 40%,var(--ds-oppervlak-zacht)),url("/images/world-homes/living-canal.webp") center/cover fixed;}
+.ds-ledenapp.rtg-social-messages[data-pane="draad"] .comm,.ds-ledenapp.rtg-social-messages[data-pane="draad"] .draad{background:transparent;}
+.ds-ledenapp.rtg-social-messages[data-rtg-skin][data-rtg-world][data-rtg-screen]:not([data-rtg-desktop]) .comm[data-rtg-screen-root]{padding:0;min-block-size:0;}
+.ds-ledenapp.rtg-social-messages[data-pane="draad"] #draad{padding-block-start:calc(var(--edge-top,64px) + env(safe-area-inset-top,0px));}
+.ds-ledenapp.rtg-social-messages[data-pane="draad"] .draad-kop{min-block-size:80px;margin:0;padding:10px 16px;background:linear-gradient(180deg,var(--ds-oppervlak-zacht),transparent);border-block-end:1px solid var(--ds-lijnkleur);}
+.ds-ledenapp.rtg-social-messages .draad-kop :is(.terug,.kopknop){inline-size:44px;min-inline-size:44px;block-size:44px;flex-shrink:0;}
+.ds-ledenapp.rtg-social-messages .draad-kop .wie{flex:1;min-inline-size:0;}
+.ds-ledenapp.rtg-social-messages .draad-kop .wie b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;text-overflow:clip;overflow-wrap:normal;word-break:normal;font:600 16px/1.3 Inter,system-ui,sans-serif;letter-spacing:0;}
+}
+}

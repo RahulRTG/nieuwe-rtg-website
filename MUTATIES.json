@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-30T11:22:42.648Z",
-    "commit": "9edc83c1",
+    "op": "2026-12-30T11:52:23.402Z",
+    "commit": "03eaa497",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -19188,7 +19188,7 @@
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
-      "gezakt": 1,
+      "gezakt": 3,
       "scherp": "gezakt"
     },
     "prijsmelding.test.js": {
@@ -21208,8 +21208,8 @@
       "soort": "puur",
       "staat": "gezakt",
       "module": "server/kern/commercie/ronde.js",
-      "operator": "===->!==#0",
-      "gezakt": 1,
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 2,
       "geprobeerd": 1
     },
     "rondepr.test.js": {
@@ -25919,6 +25919,11 @@
       "gezakt": 3,
       "geprobeerd": 2
     },
+    "telefoontegels.e2e.js": {
+      "soort": "server",
+      "staat": "overleefd",
+      "operator": "liegpoort /api/"
+    },
     "tenant-ondertekenaar.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -27583,7 +27588,7 @@
       "staat": "gezakt",
       "module": "server/kern/commercie/commissiematrix.js",
       "operator": "voorwaarde-omkeren#0",
-      "gezakt": 12,
+      "gezakt": 14,
       "geprobeerd": 1
     },
     "verraad.test.js": {

@@ -469,10 +469,10 @@ test('een ronde vervangt de vorige, na de uitkomst blijft er niets staan, en zon
 });
 
 /* Een ronde kan zelf ook weer botsen, voordat zij bij haar eigen keuring kwam. */
-test('botst een ronde die al over een nieuwere keuze heen ging, dan komt er geen volgende; na een betaling wel', () => {
+test('botst een ronde die al over een nieuwere keuze heen ging, dan komt er geen volgende; na een betaling of bij een wissing wel', () => {
   const over = () => { const vak = maakVak('schrift', true, { a: 'nieuw' }); vak.waarde.a = 'oud'; return { opslaan: true, vakken: new Map([['schrift', vak]]) }; };
   const metWerk = new Map([['accounts', { fase: 'open', heeftWerk: () => true }]]), betaald = { stappen: new Set(['betaling']) };
-  for (const [ctx, verwacht] of [[over(), true], [{ ...over(), ...betaald }, false]]) {
+  for (const [ctx, verwacht] of [[over(), true], [{ ...over(), ...betaald }, false], [{ ...over(), wissing: { key: 'k' } }, false]]) {
     const req = kwam('lid-r');
     assert.equal(volgorde.wijkt({ req, ctx: nepCtx() }, {}), false);
     assert.equal(volgorde.wijkt({ req, ctx }, {}), verwacht);
@@ -492,6 +492,8 @@ test('elke collectie wordt met zichzelf vergeleken; een die er de vorige keer ni
   const w = (sleutel, was, wordt) => ({ sleutel, basisJson: JSON.stringify({ a: was }), waardeJson: JSON.stringify({ a: wordt }) });
   assert.equal(volgorde.rondeIngehaald(ronde, [w('kaft', 'nieuw', 'oud')]), false);
   assert.equal(volgorde.rondeIngehaald(ronde, [w('schrift', 'nieuw', 'oud')]), true);
+  ronde.wissing = { key: 'k' };
+  assert.equal(volgorde.rondeIngehaald(ronde, [w('schrift', 'nieuw', 'oud')]), false, 'een wissing gaat altijd door');
 });
 
 test('een accountwijziging is niet te vergelijken, en blijft dus een nee', () => {

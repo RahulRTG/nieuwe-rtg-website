@@ -14,6 +14,9 @@
    deze regel het niet meer om wat een ander schreef: afgeschreven geld zonder bestelling is erger dan een veld dat twee
    keer verandert. Voor die stap weigert hij wel.
 
+   WIE ZIJN GEGEVENS WIST, KRIJGT NOOIT "LAAD OPNIEUW" om wat een ander schreef: een wissing heeft in de opslag haar eigen
+   regels voor wat er naast landt (../pg/verzoekmerge-wissing.js).
+
    WIE VAN DEZELFDE AFZENDER HET LAATST KWAM gaat verder. Wie twee keer achter elkaar bewaart, wil dat het laatste blijft
    staan (nalezing van 29 december 2026). Is er niets om te vergelijken, dan wijkt het oudere verzoek: bij een account,
    dat naast de collecties loopt, en bij een stap die het nog wil vastleggen terwijl niet te zien is wat erna komt.
@@ -105,6 +108,8 @@ const ingehaald = (r, wijzigingen) => geraakt(r, wijzigingen).length > 0;
 
 const ligtVast = ctx => !!(ctx.stappen || ctx.eerdereStappen || ctx.achter);
 
+const verdringt = (k, ctx, nu) => !!k && !!k.vorige && !ctx.wissing && nu.some(w => ronde.verdringt(k.vorige, w));
+
 /* Een ronde botste met fout `e`: is een nieuwe zinloos? Zo niet, dan blijft staan waarmee de volgende te vergelijken is.
    Zonder plek om dat te bewaren komt er geen nieuwe ronde, behalve voor wie iets heeft af te maken. */
 function wijkt(r, e) {
@@ -113,7 +118,7 @@ function wijkt(r, e) {
   if (!k) return false;
   const nu = context.onbevestigdeWijzigingen(r.ctx).filter(w => !LOGBOEK.has(w.sleutel));
   const raakt = geraakt(r, nu), mag = ligtVast(r.ctx);
-  if (!mag && (raakt.includes(ACCOUNTS) || (k.vorige && nu.some(w => ronde.verdringt(k.vorige, w))))) return true;
+  if (!mag && (raakt.includes(ACCOUNTS) || verdringt(k, r.ctx, nu))) return true;
   if (!nu.length) return false;
   k.naast = raakt.length > 0 || (!!van(r.req) && looptLater(k));
   k.vorige = ronde.bewaar(nu, k.vorige);
@@ -130,7 +135,7 @@ function rondeIngehaald(ctx, wijzigingen, voorStap = false) {
   if (ligtVast(ctx)) return false;
   const k = kwam.get(ctx.req), nu = wijzigingen || context.onbevestigdeWijzigingen(ctx), later = geraakt({ req: ctx.req, ctx }, nu);
   if (later.includes(ACCOUNTS) || (later.length && (!k.vorige || (voorStap && !k.naast)))) return true;
-  return !!k && !!k.vorige && nu.some(w => ronde.verdringt(k.vorige, w));
+  return verdringt(k, ctx, nu);
 }
 const botsing = () => Object.assign(new Error('Een later verzoek van dezelfde afzender ligt al vast.'), { code: 'PG_REQUEST_CONFLICT', ingehaald: true });
 

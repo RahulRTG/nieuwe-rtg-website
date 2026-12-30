@@ -266,14 +266,21 @@ test('routevarianten en canvaskeuzes zijn volledig herleidbaar tot het centrale 
   }
   for (const route of Object.keys(registry.canvas)) {
     const html = lees('public' + route), body = html.match(/<body\b[^>]*>/i)[0];
-    /* Een canvas op het RTG Design System kent geen Edge 2 meer: zijn Edge
-       komt van /ds/edge.js en opent nooit vanzelf. Wat hier bewaakt werd (het
-       vlak krijgt de ruimte) is daar het schermtype Canvas, met dezelfde
-       vlakken die het register noemt. */
+    /* Het register benoemt canvasDELEN. Een taak of collectie kan zo'n deel
+       bevatten zonder zelf het schermtype Canvas te worden. Elk geregistreerd
+       deel blijft bestaan en de DS-route houdt zijn eigen browsercontract. */
     if (/class="[^"]*\bds-scherm\b/.test(body)) {
-      assert.match(body, /data-ds-schermtype="canvas"/, route + ': een canvas op het Design System is een Canvas-scherm');
-      for (const id of registry.canvas[route].split(',').map(s => s.trim()).filter(s => s.startsWith('#'))) {
-        assert.ok(html.includes('id="' + id.slice(1) + '"'), route + ': het vlak ' + id + ' uit het register bestaat');
+      const bewijs = JSON.parse(lees('public/ds/contract.json')).bewijs['public' + route];
+      assert.ok(bewijs && fs.existsSync(path.join(ROOT, bewijs)), route + ': DS-canvas heeft een eigen browsercontract');
+      for (const selector of registry.canvas[route].split(',').map(s => s.trim())) {
+        const match = selector.match(/^(\w+)?(?:([.#])([\w-]+))?$/);
+        assert.ok(match, route + ': ongekende canvasselector ' + selector);
+        const [, tag, soort, naam] = match;
+        const elementen = html.match(new RegExp('<' + (tag || '[a-z][a-z0-9-]*') + '\\b[^>]*>', 'gi')) || [];
+        assert.ok(elementen.some(el => !soort || (soort === '#'
+          ? el.includes('id="' + naam + '"')
+          : ((el.match(/class="([^"]*)"/) || [,''])[1].split(/\s+/).includes(naam)))),
+        route + ': het geregistreerde canvasdeel bestaat: ' + selector);
       }
       continue;
     }

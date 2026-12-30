@@ -3,7 +3,7 @@
  "uitleg": "Welk bestand in public/ noemt welk API-pad. Gelezen met de lexer (dus zonder commentaar) zodat ook de bundeldelen meetellen, die niet parsen. De bewering per vondst is \"dit bestand noemt dit pad\" -- niet \"roept het aan\".",
  "stempel": {
   "op": "2026-12-30",
-  "commit": "1ddfd4e28",
+  "commit": "cfc2efef7",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -2407,8 +2407,8 @@
  "gemetenTegen": {
   "register": "ROUTEBRON.json",
   "stempel": {
-   "op": "2026-12-30T00:25:24.443Z",
-   "commit": "938b3d3d5",
+   "op": "2026-12-30T00:39:35.725Z",
+   "commit": "f3e84f631",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -3257,13 +3257,28 @@
      "server/kern/berichten/vergeten.js",
      "server/kern/beroepenbieb/data.js",
      "server/kern/beroepenbieb/index.js",
+     "server/kern/beroepenbieb/lessen-afbouw.js",
      "server/kern/beroepenbieb/lessen-bouw.js",
+     "server/kern/beroepenbieb/lessen-dieren.js",
+     "server/kern/beroepenbieb/lessen-gasten.js",
      "server/kern/beroepenbieb/lessen-geld-mensen.js",
+     "server/kern/beroepenbieb/lessen-geldzaken.js",
+     "server/kern/beroepenbieb/lessen-grens.js",
      "server/kern/beroepenbieb/lessen-groen.js",
      "server/kern/beroepenbieb/lessen-handel-advies.js",
+     "server/kern/beroepenbieb/lessen-hout-energie.js",
+     "server/kern/beroepenbieb/lessen-infra.js",
      "server/kern/beroepenbieb/lessen-installatie.js",
+     "server/kern/beroepenbieb/lessen-land.js",
+     "server/kern/beroepenbieb/lessen-leiden.js",
+     "server/kern/beroepenbieb/lessen-media.js",
      "server/kern/beroepenbieb/lessen-metaal.js",
      "server/kern/beroepenbieb/lessen-ondernemen.js",
+     "server/kern/beroepenbieb/lessen-online.js",
+     "server/kern/beroepenbieb/lessen-raad.js",
+     "server/kern/beroepenbieb/lessen-techniek.js",
+     "server/kern/beroepenbieb/lessen-voertuigen.js",
+     "server/kern/beroepenbieb/lessen-zaak.js",
      "server/kern/beschermstand-lijst.js",
      "server/kern/beschermstand.js",
      "server/kern/beschermzaak/deurstand.js",
@@ -5132,6 +5147,9 @@
      "server/kern/objectlaag/persoon.js",
      "server/kern/objectlaag/samen.js",
      "server/kern/ochtendkaart.js",
+     "server/kern/oefenbedrijf-beeld.js",
+     "server/kern/oefenbedrijf-soorten.js",
+     "server/kern/oefenbedrijf.js",
      "server/kern/office.js",
      "server/kern/office/basis.js",
      "server/kern/office/delen.js",
@@ -6859,6 +6877,7 @@
      "server/lib/mutatiecontracten-neiging.js",
      "server/lib/mutatiecontracten-network.js",
      "server/lib/mutatiecontracten-objectronde.js",
+     "server/lib/mutatiecontracten-oefenbedrijf.js",
      "server/lib/mutatiecontracten-officeformaten.js",
      "server/lib/mutatiecontracten-onderwijs.js",
      "server/lib/mutatiecontracten-ontmoeting-sos.js",
@@ -8085,6 +8104,8 @@
      "server/school/lesmateriaal.js",
      "server/school/lestekst.js",
      "server/school/machtiging.js",
+     "server/school/oefenbedrijf-leerling.js",
+     "server/school/oefenbedrijf.js",
      "server/school/omroep.js",
      "server/school/opdracht-bijlage-toon.js",
      "server/school/opdracht-bijlage.js",
@@ -9594,7 +9615,7 @@
     "nodeHoofdversie": 24
    }
   },
-  "bekendePaden": 5844
+  "bekendePaden": 5855
  },
  "gemeten": {
   "schermenMetPad": 563,

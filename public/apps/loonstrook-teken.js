@@ -7,7 +7,7 @@
   window.RTGLoonrunTeken = function({ wortel, api, esc }){
     let code = '', run = null, melding = '';
     const ALS = { eigenaar: 'eigenaar', accountant: 'accountant' };
-    const geld = c => { try { return new Intl.NumberFormat('nl-NL', { style: 'currency', currency: run.valuta || 'EUR' }).format((c || 0) / (run.valuta === 'JPY' ? 1 : 100)); } catch (e) { return String((c || 0) / 100); } };
+    const geld = c => { try { return new Intl.NumberFormat(document.documentElement.lang || 'nl', { style: 'currency', currency: run.valuta || 'EUR' }).format((c || 0) / (run.valuta === 'JPY' ? 1 : 100)); } catch (e) { return String((c || 0) / 100); } };
     const rij = (l, r, dik) => '<div class="rij' + (dik ? ' dik' : '') + '"><span class="lbl">' + esc(l) + '</span><span>' + esc(r) + '</span></div>';
 
     const veld = (id, label, max) => '<label class="ds-veld h-mt70"><span></span><span><span class="ds-veld__label">' + label + '</span><input class="ds-veld__invoer" id="' + id + '" autocomplete="off" maxlength="' + max + '"></span></label>';

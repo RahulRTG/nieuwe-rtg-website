@@ -83,7 +83,32 @@ race-, sessie-, opslag- en herstelasserties blijven behouden. De Social-proef
 toetst nu zowel uitsluiting van legacy CSS op DS als de bestaande legacyfallback.
 Camera heeft zijn ontbrekende render-blocking overgangsobserver terug. Deze
 acht gerichte bestanden slagen 129/129 zonder skips (`bronfixtures.log`);
-Camera-browsercontrole moet nog volgen. Geen algemene vrijgaveclaim.
+Camera-browsercontrole is daarna geslaagd in de hieronder genoemde 9/9 ronde. Geen algemene vrijgaveclaim.
+
+
+Op `61b5163bb` zijn negen aanvullende gerichte themaproeven groen vóór en na
+herstel en rood op de bedoelde fout. De tweede algemene unitronde heeft 78
+bestanden onderzocht: 29 detecteren een fout, drie overleven de aangeboden
+operatoren, 26 hebben geen gevonden module, vier geen bruikbare mutatie, één
+muteert zichzelf en vijftien zijn al rood. De laatste groepen tellen niet als
+gemeten. Geen generieke ronde krijgt achteraf een verzonnen TAP-drieluik.
+Gecontroleerde registers, uitvoer, selectie en bronbinding staan onder
+`../bronnen/mutatie-vm-extra-61b5163bb` en `../bronnen/mutatie-herstel-61b5163bb`;
+het samenvoegmanifest heet `mutatie-vervolg-samenvoeging.json`. De voorraad
+ongemeten bestanden is nu 307; de norm 282 blijft staan. Nieuwe bronreparaties
+maken deze historische metingen niet automatisch bewijs voor de nieuwe kandidaat.
+
+De bestaande presentatiecontracten volgen nu de werkelijk gemigreerde DS-eigenaar
+voor Work, Mall en Foundation. Alleen de canoniek aangewezen hulpruimten hebben
+hun strikte neutrale contract zonder persoonlijke shell; een ontbrekende uitgang
+of toegevoegde persoonlijke shell faalt. Twee ontbrekende lettertypelinks zijn
+hersteld. Het Foundation-homeblad is zonder wijziging van regelinhoud of volgorde
+gesplitst in 8360 en 3993 bytes, beide onder 10 KiB. De foto blijft afkomstig van
+de bestaande gedeelde world-home-owner. De 18 bronproeven en negen browserscenario's
+(Camera, Beroepen, Schoolbieb en Foundation-home) slagen op Node 26.15.1 zonder
+skips: `presentatiecontracten.log`, `presentatie-browser.log` en
+`foundation-blad-splitsing.json`. Dit is gericht integratiebewijs, geen algemene
+kwalificatie. Oude mislukte ronden zijn bewaard.
 
 
 Zes zaakrouters (Alpine, Marina, Gebouw, Clubs, Planners en Verzorging) ontvangen

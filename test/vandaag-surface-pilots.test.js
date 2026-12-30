@@ -45,8 +45,10 @@ test('Agenda gebruikt de editorial kamer; Reisboek en Projecten behouden hun wer
   assert.doesNotMatch(REISBOEK, /rtg-vandaag-luxe\.(?:css|js)|data-rtg-world-dashboard=/);
   assert.match(WORK, /<body[^>]+data-rtg-world="work"[^>]+data-rtg-vandaag-surface="projecten"/);
   for (const html of [WORK]) {
-    assert.equal((html.match(/\/shared\/rtg-vandaag-luxe\.css/g) || []).length, 1);
-    assert.equal((html.match(/\/shared\/rtg-vandaag-luxe\.js/g) || []).length, 1);
+    assert.equal((html.match(/\/ds\/rtg-ds\.css/g) || []).length, 1);
+    assert.match(html, /\/ds\/shell\.js/);assert.match(html, /\bds-werktafel\b/);
+    assert.ok(lees('public/ds/rtg-ds.css').includes('componenten/werktafel.css'));
+    assert.doesNotMatch(html, /rtg-vandaag-luxe\.(?:css|js)/);
     assert.doesNotMatch(html, /data-rtg-world-dashboard=/);
   }
 });

@@ -269,9 +269,9 @@ een REISbestemming, en een tweede betekenis op de centrale naam van een
 reisbedrijf is de `VERMOGENS`-botsing uit `SEMANTIEK.json`.
 
 Dit is de **primitief en niet de migratie**. Van de
-<!--getal:doorbelasting.geldvormen-->325<!--/getal--> geldvormen in dit huis
-dragen er <!--getal:doorbelasting.volgbaar-->93<!--/getal--> een aantoonbare
-herkomst; die andere <!--getal:doorbelasting.nietVolgbaar-->232<!--/getal-->
+<!--getal:doorbelasting.geldvormen-->321<!--/getal--> geldvormen in dit huis
+dragen er <!--getal:doorbelasting.volgbaar-->92<!--/getal--> een aantoonbare
+herkomst; die andere <!--getal:doorbelasting.nietVolgbaar-->229<!--/getal-->
 gaan hier niet vanzelf op over. Wat de module levert is de VORM waarin een
 geldrij het wél kan dragen, plus het oordeel of een gegeven rij te volgen is. De
 ratel eromheen — volgbaar alleen omhoog, niet-volgbaar alleen omlaag — maakt daar

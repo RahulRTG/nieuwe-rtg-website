@@ -38,7 +38,7 @@
 
     // de baan zelf: status van de greenkeeper
     h += '<div class="st-sec h-mt100">'+esc(d.naam)+' · '+d.holes+' holes · par '+d.par+'</div>'+
-      '<div class="row-gap s-18e5kwn"><span class="sub h-flex1">'+T('golf.baan','Baanstatus')+': <b>'+esc(d.baanStatus)+'</b> · greenfee '+eur(d.greenfee)+' '+T('golf.pp','p.p.')+'</span>'+
+      '<div class="row-gap s-18e5kwn"><span class="sub h-flex1">'+T('golf.baan','Baanstatus')+': <b>'+esc(d.baanStatus)+'</b> · greenfee '+inEur(d.greenfee)+' '+T('golf.pp','p.p.')+'</span>'+
       ['open','onderhoud','gesloten'].filter(s=>s!==d.baanStatus).map(s=>clKnop('data-gfbaan', s, s)).join(' ')+'</div>';
 
     // teetimes: een flight boeken zonder dubbele starttijden

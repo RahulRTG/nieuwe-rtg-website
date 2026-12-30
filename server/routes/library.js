@@ -33,6 +33,7 @@ module.exports = ({ app, auth, library }) => {
   app.post('/api/library/feedback/decide', auth, command('feedback.decide'));
   app.post('/api/library/feedback/resolve', auth, command('feedback.resolve'));
   app.post('/api/library/education/release', auth, command('education.release'));
+  app.post('/api/library/education/release-school', auth, command('education.release-school'));
   app.post('/api/library/education/withdraw', auth, command('education.withdraw'));
   app.post('/api/library/education/get', auth, read('education-release'));
   const readerCommand = action => async (req, res) => send(res,

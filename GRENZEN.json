@@ -474,6 +474,9 @@
       "toegankelijkZet"
     ],
     "ik-workspace-rechten": [],
+    "inrichting": [
+      "managerOnly"
+    ],
     "instant-reality": [
       "instantGet",
       "instantMutate"
@@ -966,6 +969,7 @@
       "idGeverifieerd",
       "jarigVan",
       "kantoorIntrekking",
+      "keyVanCodenaam",
       "keylessToegang",
       "kijk",
       "koopTicketVoor",
@@ -985,6 +989,7 @@
       "lifestyleOverzicht",
       "lifestyleVoorkeuren",
       "lifestyleVoorkeurenZet",
+      "liveCodename",
       "liveStateFor",
       "locDeel",
       "locMijn",
@@ -994,6 +999,7 @@
       "magBezorgen",
       "mail",
       "mall",
+      "managerOnly",
       "media",
       "memberSays",
       "memberTemplate",
@@ -1519,6 +1525,10 @@
     ],
     "reis-opgave": [
       "reisgezelschap"
+    ],
+    "reispolis": [
+      "reisoverzicht",
+      "reispolis"
     ],
     "rtfbieb": [
       "leerGezinsbieb",
@@ -2279,6 +2289,11 @@
     "vakschema": [
       "vakschemaLid"
     ],
+    "vakschema-zaak": [
+      "app",
+      "supplierAuth",
+      "vakschemaVakman"
+    ],
     "veiligheid": [
       "veiligheidRoutes"
     ],
@@ -2453,20 +2468,11 @@
       "sociaalNetwerk",
       "werkNetwerk"
     ],
-    "reispolis": [
-      "reisoverzicht",
-      "reispolis"
-    ],
     "zorgwallet": [
       "onboarding",
       "status",
       "wallet",
       "zorgpolis"
-    ],
-    "vakschema-zaak": [
-      "app",
-      "supplierAuth",
-      "vakschemaVakman"
     ]
   }
 }

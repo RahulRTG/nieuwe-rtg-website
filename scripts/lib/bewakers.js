@@ -21,7 +21,7 @@
      106  objectpoort      -- vraagt een IDOR-proef, niet deze
       63  lichaamssleutel  -- de sleutel zit in het lichaam; kruisen meet niets
       51  geenBewaker      -- helemaal geen deur, alleen een rem of cache
-       1  omgeving         -- de opstelling beslist, niet de bezoeker
+       2  omgeving         -- de opstelling beslist, niet de bezoeker
 
    Die getallen gaan over ALLE 4191 routes die de router kent. De vier proeven
    kijken naar een smallere populatie (niet-GET onder /api/, 4115 routes) en
@@ -231,6 +231,8 @@ const KAART = new Map([
     'het ontvangstbewijs tegen dubbel verwerken bij toestemmingen (server/routes/consent.js); de identiteit komt uit auth ervoor']],
 
   // ---- omgeving: de opstelling beslist, niet de bezoeker ----
+  ['rijkPoort', ['omgeving', null,
+    'de overheidsloketten nemen alleen in de demostand iets aan (kern/loketaansluiting.js); auth ervoor stelt vast wie er klopt']],
   ['meetpoort', ['omgeving', null, 'RTG_METRICS_TOKEN en het interne net beslissen; zie scripts/poortwacht.js']]
 ]);
 

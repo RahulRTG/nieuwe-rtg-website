@@ -1,102 +1,57 @@
-/* De Rijks-Bibliotheek: voor ELKE afdeling van de overheid 10.000
-   professionele werk-apps, inbegrepen voor rijksambtenaren. Twaalf
-   afdelingen x 10.000 = 120.000 apps, deterministisch samengesteld
-   (20 taken x 25 merken x 20 edities per afdeling); alleen installaties
-   worden bewaard, per ambtenaar. Zelfde motorpatroon als de School- en
-   Reis-Bibliotheek: het nummer bepaalt de app, RAM blijft leeg. */
+/* De Rijks-Bibliotheek: de wegwijzer voor rijksambtenaren. Elk onderdeel bestaat
+   en opent op zijn eigen plek (./rijksbieb-data.js). Hier stonden 120.000
+   werk-apps uit een formule, met sterren en een winkelwaarde; geen ervan deed
+   iets. Alleen wat een ambtenaar bewaart, wordt vastgelegd. */
 
-// de naamdelen (afdelingen/merken/edities) staan in ./rijksbieb-data.js
-const { AFDELINGEN, MERKEN, EDITIES } = require('./rijksbieb-data');
+const { AFDELINGEN } = require('./rijksbieb-data');
 
-const PER_TAAK = MERKEN.length * EDITIES.length;                  // 500
-const PER_AFDELING = 20 * PER_TAAK;                               // 10.000
-const TOTAAL = AFDELINGEN.length * PER_AFDELING;                  // 120.000
-
-function appVan(i) {
-  if (!Number.isInteger(i) || i < 0 || i >= TOTAAL) return null;
-  const a = Math.floor(i / PER_AFDELING);
-  const rest = i % PER_AFDELING;
-  const t = Math.floor(rest / PER_TAAK);
-  const m = Math.floor((rest % PER_TAAK) / EDITIES.length);
-  const e = rest % EDITIES.length;
-  const afd = AFDELINGEN[a];
-  const waarde = 49900 + ((i * 7919) % 90) * 1000;                // 499 .. 1.388: professioneel werkgereedschap
-  return {
-    id: 'rijk-' + i, nr: i,
-    naam: MERKEN[m] + ' ' + afd.taken[t] + ' ' + EDITIES[e],
-    afdeling: afd.id, afdelingLabel: afd.label, taak: afd.taken[t], icon: afd.icon,
-    winkelwaardeCenten: waarde, ambtenaarprijsCenten: 0,
-    sterren: (41 + ((i * 31) % 9)) / 10, versie: (3 + (i % 5)) + '.' + ((i * 13) % 10), grootteMB: 40 + ((i * 97) % 420),
-    uitleg: afd.taken[t] + ' voor ' + afd.label + ': professioneel, veilig en AVG-proof, gebouwd voor de dagelijkse praktijk. ' +
-      'Winkelwaarde EUR ' + (waarde / 100).toFixed(2).replace('.', ',') + '; voor rijksambtenaren inbegrepen.'
-  };
-}
-
-let SOM_WAARDE = 0;
-for (let i = 0; i < TOTAAL; i++) SOM_WAARDE += 49900 + ((i * 7919) % 90) * 1000;
+const WERK = AFDELINGEN.flatMap(a => a.werk.map(([id, naam, uitleg, scherm, deel]) => ({
+  id: 'rijk-' + id, naam, uitleg, scherm, deel, afdeling: a.id, afdelingLabel: a.label, icon: a.icon
+})));
+const WERK_OP_ID = new Map(WERK.map(w => [w.id, w]));
+const TOTAAL = WERK.length;
 
 function maakRijksBieb({ db, save }) {
   const eigen = require('./eigencollectie')({ db, domein: 'kern/rijksbieb', bezit: { rijksInstallaties: 'kaart' } });
-  const rij = (key) => {
-    const alle = eigen.bak('rijksInstallaties');
-    if (!Array.isArray(alle[key])) alle[key] = [];
-    return alle[key];
+  // oude nummers van de verzonnen apps vallen bij het lezen vanzelf weg
+  const bewaard = (key) => {
+    const v = eigen.kijk('rijksInstallaties')[key];
+    return Array.isArray(v) ? v.filter(id => WERK_OP_ID.has(id)) : [];
   };
+  const leg = (key, ids) => { eigen.bak('rijksInstallaties')[key] = ids; save(); };
 
   function overzicht() {
-    return { totaal: TOTAAL, perAfdeling: PER_AFDELING, totaleWinkelwaardeCenten: SOM_WAARDE,
-      afdelingen: AFDELINGEN.map(a => ({ id: a.id, label: a.label, icon: a.icon, aantal: PER_AFDELING, taken: a.taken })) };
+    return { totaal: TOTAAL, afdelingen: AFDELINGEN.map(a => ({ id: a.id, label: a.label, icon: a.icon, aantal: a.werk.length })) };
   }
 
-  // bladeren: kies een afdeling en/of taak, of zoek in de naam-bouwstenen
-  function catalogus({ afdeling, taak, zoek, pagina, per } = {}) {
-    const p = Math.max(1, Math.min(5000, Number(pagina) || 1));
-    const n = Math.max(1, Math.min(48, Number(per) || 24));
+  function catalogus({ afdeling, zoek } = {}) {
     const q = String(zoek || '').toLowerCase().trim().slice(0, 60);
-    let A = AFDELINGEN.map((_, ix) => ix);
-    if (afdeling) A = A.filter(ix => AFDELINGEN[ix].id === String(afdeling));
-    const treffers = [];                                          // [afdIx, taakIx]
-    for (const ix of A) {
-      AFDELINGEN[ix].taken.forEach((tk, ti) => {
-        if (taak && tk !== String(taak)) return;
-        if (q && !tk.toLowerCase().includes(q) && !AFDELINGEN[ix].label.toLowerCase().includes(q)) return;
-        treffers.push([ix, ti]);
-      });
-    }
-    if (!treffers.length) return { items: [], totaal: 0, pagina: 1, paginas: 1, hint: 'Zoek op een afdeling (bijv. RDW) of een taak (bijv. dossierscan).' };
-    const totaal = treffers.length * PER_TAAK;
-    const start = (p - 1) * n;
-    const items = [];
-    for (let k = start; k < Math.min(start + n, totaal); k++) {
-      const [aIx, tIx] = treffers[Math.floor(k / PER_TAAK)];
-      items.push(appVan(aIx * PER_AFDELING + tIx * PER_TAAK + (k % PER_TAAK)));
-    }
-    return { items, totaal, pagina: p, paginas: Math.max(1, Math.ceil(totaal / n)) };
+    const items = WERK.filter(w => (!afdeling || w.afdeling === String(afdeling)) &&
+      (!q || (w.naam + ' ' + w.uitleg + ' ' + w.afdelingLabel).toLowerCase().includes(q)));
+    return { items, totaal: items.length, pagina: 1, paginas: 1,
+      hint: items.length ? undefined : 'Niets gevonden. Zoek bijvoorbeeld op bezwaar of zitting.' };
   }
 
   function installeer(key, id) {
-    const nr = Number(String(id || '').replace(/^rijk-/, ''));
-    const app = appVan(nr);
-    if (!app) return { status: 404, error: 'Deze app bestaat niet in de Rijks-Bibliotheek.' };
-    const mijn = rij(key);
-    if (mijn.includes(nr)) return { status: 200, ok: true, app, alGeinstalleerd: true, aantal: mijn.length };
-    if (mijn.length >= 300) return { status: 400, error: 'Het maximum van 300 werk-apps is bereikt; ruim eerst op.' };
-    mijn.push(nr); save();
-    return { status: 200, ok: true, app, aantal: mijn.length };
+    const app = WERK_OP_ID.get(String(id || ''));
+    if (!app) return { status: 404, error: 'Dit onderdeel bestaat niet in de Rijks-Bibliotheek.' };
+    const mijn = bewaard(key);
+    if (mijn.includes(app.id)) return { status: 200, ok: true, app, alGeinstalleerd: true, aantal: mijn.length };
+    leg(key, [app.id, ...mijn]);
+    return { status: 200, ok: true, app, aantal: mijn.length + 1 };
   }
 
   function verwijder(key, id) {
-    const nr = Number(String(id || '').replace(/^rijk-/, ''));
-    const mijn = rij(key);
-    const ix = mijn.indexOf(nr);
-    if (ix < 0) return { status: 404, error: 'Deze app staat niet bij uw werk-apps.' };
-    mijn.splice(ix, 1); save();
-    return { status: 200, ok: true, aantal: mijn.length };
+    const mijn = bewaard(key);
+    if (!mijn.includes(String(id || ''))) return { status: 404, error: 'Dit onderdeel staat niet bij uw bewaarde werk.' };
+    const over = mijn.filter(x => x !== String(id));
+    leg(key, over);
+    return { status: 200, ok: true, aantal: over.length };
   }
 
-  const mijnApps = (key) => rij(key).map(appVan).filter(Boolean);
+  const mijnApps = (key) => bewaard(key).map(id => WERK_OP_ID.get(id));
 
-  return { rijksbieb: { overzicht, catalogus, installeer, verwijder, mijnApps, appVan, TOTAAL } };
+  return { rijksbieb: { overzicht, catalogus, installeer, verwijder, mijnApps, TOTAAL } };
 }
 
 module.exports = { maakRijksBieb, TOTAAL };

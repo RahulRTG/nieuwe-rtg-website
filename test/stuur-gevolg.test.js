@@ -170,10 +170,12 @@ test('8. een leeg of afgewezen plan levert een lege maar eerlijke voorspelling',
    ------------------------------------------------------------------------- */
 const vp = require('../server/kern/stuur/gevolgcontract/voorspelling');
 
+const { ONGEMETEN: BLIND } = require('./lib/ongemetenpad');
+
 test('9. de twee assen staan APART en worden nooit opgeteld', () => {
   const plan = compileer({ doel: 'gemengd', stappen: [
     { id: 'a', capability: '/api/bank/sepa' },
-    { id: 'b', capability: '/api/agenda/bewaar' }
+    { id: 'b', capability: BLIND }
   ] }, 'member');
   const u = vp.voorspelMet(plan);
   for (const s of u.stappen) {
@@ -198,8 +200,8 @@ test('9. de twee assen staan APART en worden nooit opgeteld', () => {
      geinjecteerd. Een verklaring mag een meting AANVULLEN en nooit VERVANGEN: wie
      hier `gemeten` gaat schrijven omdat iemand het heeft opgeschreven, heeft het
      stempel van de proef aan een mens gegeven. */
-  const blindMetContract = { '/api/agenda/bewaar': {
-    capability: '/api/agenda/bewaar',
+  const blindMetContract = { [BLIND]: {
+    capability: BLIND,
     gevolgen: [
       { soort: 'direct', graad: 'vermoed', wat: 'de agenda krijgt een item', reden: 'gelezen in de route' },
       { soort: 'afgeleid', graad: 'vermoed', wat: 'de dag raakt voller', reden: 'volgt eruit' },
@@ -209,7 +211,7 @@ test('9. de twee assen staan APART en worden nooit opgeteld', () => {
     nagekeken: 'de toets'
   } };
   const m = vp.voorspelMet(compileer({ doel: 'y',
-    stappen: [{ id: 'a', capability: '/api/agenda/bewaar' }] }, 'member'), blindMetContract);
+    stappen: [{ id: 'a', capability: BLIND }] }, 'member'), blindMetContract);
   assert.equal(m.stappen[0].verklaring.stand, 'VOLLEDIG', 'de geinjecteerde verklaring hoort te gelden');
   assert.equal(m.stappen[0].graad, 'onbekend',
     'een volledige verklaring heeft de METING opgewaardeerd -- zij vult aan, zij vervangt niet');
@@ -220,7 +222,7 @@ test('9. de twee assen staan APART en worden nooit opgeteld', () => {
 
 test('10. DE SCHADUWREGEL WEIGERT NIETS, en noemt de paden erbij', () => {
   const plan = compileer({ doel: 'blind', stappen: [
-    { id: 'a', capability: '/api/agenda/bewaar' },
+    { id: 'a', capability: BLIND },
     { id: 'b', capability: '/api/bank/sepa' }
   ] }, 'member');
   const u = vp.voorspelMet(plan);
@@ -229,7 +231,7 @@ test('10. DE SCHADUWREGEL WEIGERT NIETS, en noemt de paden erbij', () => {
   assert.equal(u.verklaring.zouAfwijzen, 1);
   /* Een AANTAL alleen laat een SWAP door: een pad dat blind wordt en een dat
      bekend wordt, geeft hetzelfde getal. Vandaar de paden. */
-  assert.deepEqual(u.verklaring.paden, ['/api/agenda/bewaar']);
+  assert.deepEqual(u.verklaring.paden, [BLIND]);
   assert.ok(u.verklaring.waarom.length > 30, 'de schaduw zegt waarom, niet alleen hoeveel');
 });
 

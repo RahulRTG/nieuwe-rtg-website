@@ -26,9 +26,11 @@ window.SPart.opdrachten = function () {
       '<input class="veld" id="opdDoel" maxlength="80" placeholder="Leerdoel (mag leeg)" aria-label="Leerdoel uit de leerlijn">' +
       '<label class="stil">Inleverdag <input class="veld" id="opdDag" type="date"></label>' +
       '<label class="stil">Weging <input class="veld" id="opdWeging" type="number" min="1" max="10" value="1"></label></div>' +
-      '<div class="rij h-mt50"><label class="stil"><input type="checkbox" id="opdAnoniem"> Anoniem beoordelen</label>' +
-      '<label class="stil"><input type="checkbox" id="opdBijlagen"> Foto of pdf inleveren mag</label>' +
+      '<div class="rij h-mt50"><label class="stil ds-schoolkeuze"><input type="checkbox" id="opdAnoniem"> Anoniem beoordelen</label>' +
+      '<label class="stil ds-schoolkeuze"><input type="checkbox" id="opdBijlagen"> Foto of pdf inleveren mag</label>' +
+      '<label class="stil">Opname <select class="veld" id="opdOpname"><option value="">Geen</option><option value="geluid">Geluid</option><option value="video">Geluid en video</option></select></label>' +
       '<button class="knop" id="opdConcept" type="button">Begin met een voorbeeldrubric</button></div>' +
+      '<p class="stil">Aan een stem of gezicht herkent u een leerling. Zet een opname alleen aan als de opdracht erom vraagt; samen met anoniem beoordelen kan niet.</p>' +
       '<p class="stil" id="opdLet"></p>' +
       '<textarea class="ds-schoolschrijf veld h-mt50" id="opdRubric" rows="4" maxlength="12000" placeholder="Rubric (mag leeg). Een criterium per regel: De bron klopt | nee=0, deels=1, ja=2" aria-label="Rubric"></textarea>' +
       '<details class="h-mt50"><summary class="stil">In groepen laten werken</summary>' +
@@ -45,7 +47,7 @@ window.SPart.opdrachten = function () {
       });
       kl('/school/opdracht/maak', { titel: q('opdTitel').value, uitleg: q('opdUitleg').value, vak: q('opdVak').value,
         doel: q('opdDoel').value.trim(), deadline: q('opdDag').value, weging: Number(q('opdWeging').value) || 1,
-        anoniem: q('opdAnoniem').checked, magBijlagen: q('opdBijlagen').checked, rubric: P.naarRubric(q('opdRubric').value),
+        anoniem: q('opdAnoniem').checked, magBijlagen: q('opdBijlagen').checked, magOpname: q('opdOpname').value, rubric: P.naarRubric(q('opdRubric').value),
         groepen: Object.keys(groepen).map(function (n) { return groepen[n]; }) })
         .then(function (r) {
           if (r.body.error) return meld(r.body.error);
@@ -79,7 +81,7 @@ window.SPart.opdrachten = function () {
             '<button class="knop" data-uitstel="' + esc(o.id) + '">Geef uitstel</button></div>' : '') +
           '<div data-werkvak="' + esc(o.id) + '"></div></div>';
       }).join('') || '<p class="stil">Nog geen opdrachten.</p>';
-      bind();
+      bind(); P.opdrachtreacties();
       if (OPEN) lees(OPEN[0], OPEN[1]);
     });
   }

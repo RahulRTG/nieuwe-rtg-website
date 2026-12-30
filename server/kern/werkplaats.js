@@ -110,8 +110,8 @@ function maakWerkplaats({ db, save, crypto, anthropic, schoon }) {
     return {
       id: ref, naam: scho(o.naam, 120) || 'RTG Werkplaats-app',
       plank, uitleg: scho(uitleg, 260),
-      icon: 'ster', sterren: 4.6, versie: '1.0', grootteMB: 60,
-      winkelwaardeCenten: 0, bron: 'werkplaats', werkplaatsId: o.id, at: nu()
+      icon: 'ster', versie: '1.0',
+      bron: 'werkplaats', werkplaatsId: o.id, at: nu()
     };
   }
   function publiceer(i) {

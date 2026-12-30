@@ -5,7 +5,7 @@
 const { MAX_LIJST, TIJD, DATUM, maakHulp } = require('../genrehulp');
 
 module.exports = ({ db, save, crypto, schoon }) => {
-  const { nu, vandaag, id, cap, bak } = maakHulp({ db, save, crypto });
+  const { nu, vandaag, id, cap, zaakbak } = maakHulp({ db, save, crypto, schoon });
 
   function demoGolf() {
     const over7 = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
@@ -21,7 +21,7 @@ module.exports = ({ db, save, crypto, schoon }) => {
       teetimes: [], lessen: []
     };
   }
-  const golfVan = bak('golfclub', demoGolf);
+  const { zaakVan: golfVan, inrichting } = zaakbak('golfclub', 'golf', demoGolf);
 
   function golfOverzicht(code) {
     const c = golfVan(code);
@@ -42,6 +42,7 @@ module.exports = ({ db, save, crypto, schoon }) => {
   function teeBoek(code, b) {
     const c = golfVan(code);
     if (c.baanStatus !== 'open') return { status: 409, error: 'De baan is nu ' + c.baanStatus + '; er kan geen teetime bij.' };
+    if (c.greenfee == null) return { status: 409, error: 'Vul eerst de greenfee in bij Inrichting.' };
     const naam = schoon(b.naam, 60);
     const datum = String(b.datum || '').slice(0, 10), tijd = String(b.tijd || '');
     const spelers = Math.round(Number(b.spelers));
@@ -104,5 +105,5 @@ module.exports = ({ db, save, crypto, schoon }) => {
     return { ok: true, baanStatus: c.baanStatus };
   }
 
-  return { golfclub: { overzicht: golfOverzicht, teeBoek, teeWeg, les: golfLes, lesKlaar: golfLesKlaar, wedstrijdIn, baanZet } };
+  return { golfclub: { inrichting, overzicht: golfOverzicht, teeBoek, teeWeg, les: golfLes, lesKlaar: golfLesKlaar, wedstrijdIn, baanZet } };
 };

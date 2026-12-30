@@ -124,7 +124,7 @@ test('DE TWEE ASSEN WORDEN NOOIT OPGETELD: een onbekende meting blokkeert geen v
      die twee assen meten verschillende dingen. Wat zo'n contract NIET mag, is
      ergens `gemeten` claimen; dat vangt de poort hierboven. Zonder dit onderscheid
      zou het werk aan de verklaring wachten op een proef die er niet komt. */
-  const blind = '/api/agenda/bewaar';
+  const { ONGEMETEN: blind } = require('./lib/ongemetenpad');
   assert.strictEqual(gevolg.gevolgVan(blind).graad, 'onbekend', 'dit pad hoort ongemeten te zijn');
   const c = {
     capability: blind,

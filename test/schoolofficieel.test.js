@@ -85,6 +85,23 @@ test('een nieuwe uitgave wijst de geraakte activiteiten aan en laat de oude staa
   assert.deepEqual(verschil(U, hernummerd).nieuw, [], 'een hernummerde eis is dezelfde eis');
 });
 
+test('overgaan naar de nieuwe reeks: wat kan mee, wat past nergens en wat ontbreekt', () => {
+  const kijk = (k, keuze) => naast([k], DAG, null, Object.assign({ vak: 'rekenen' }, keuze));
+  const k = vol(); k.naam = '3A';
+  k.modules.push({ id: 'c', titel: 'Concept', zichtbaar: false, stukken: [{ soort: 'doel', ref: DOEL, titel: 'x' }] });
+  k.opdrachten.push({ id: 'los', titel: 'Zonder doel', doel: null });
+  const o = kijk(k, { uitgave: U.id }).overstap;
+  assert.equal(kijk(k).overstap, null, 'wie de nieuwste reeks bekijkt, hoeft nergens heen');
+  assert.deepEqual(o.mee.map(x => x.titel).sort(), ['Les', 'SO', 'Werk', 'Werk'], 'een les staat er een keer, een concept niet');
+  assert.ok(o.mee.every(x => x.klas === '3A' && x.eisen.length && x.eisen.every(c => /^\d\d[AB]$/.test(c) || /1[0-8]/.test(c))));
+  assert.ok(o.open.length > 0 && o.open.every(e => !['aangeboden', 'voor-school', 'ander-jaar'].includes(e.stand)));
+  // een leerdoel dat in de nieuwe reeks nergens bij hoort, wordt gemeld en niet verzwegen
+  const { overstapNaar } = require('../server/kern/leerplan-overstap');
+  const leeg = { id: 'proef', eisen: [] };
+  const los = overstapNaar([k], DAG, U, leeg, { eisen: [] });
+  assert.equal(los.mee.length, 0); assert.equal(los.los.length, 4); assert.ok(los.los.every(x => x.zonder.length));
+});
+
 test('een recht dat afloopt of wordt ingetrokken sluit het stuk en telt niet meer mee', () => {
   const k = (g) => { const x = vol(); x.modules[0].stukken = [{ soort: 'link', titel: 'Boek', url: 'https://voorbeeld.nl/', doel: DOEL, gebruik: recht(g) }]; return x; };
   assert.equal(gebruikDicht({ gebruik: recht({ tot: DAG }) }, DAG), null, 'de laatste dag mag nog');

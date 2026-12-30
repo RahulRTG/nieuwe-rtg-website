@@ -23,6 +23,7 @@
    opschaalt hoort de keten hetzelfde beeld te zien als de boardroom.
    Krijgt de gedeelde ctx van kern/stadsweefsel/index.js. */
 const { schoon } = require('../util');
+const { demoAan } = require('../demostand');
 
 /* De meetsoorten van deze laag, met hun eenheid en de drempels rustig ->
    verhoogd -> kritiek. Ze staan hier en niet bij de acht domeinen van RTG Stad,
@@ -61,7 +62,7 @@ module.exports = (ctx) => {
      staat het als vastgelegde eigenschap, zodat de rest van de laag iets heeft
      om op te rekenen in plaats van te gokken. */
   function zorgKenmerken() {
-    if (Object.keys(kenmerken()).length) return;
+    if (Object.keys(kenmerken()).length || !demoAan()) return;
     const zet = (naam, lijst) => { const g = geo.opNaam(naam, 'zone'); if (g) kenmerken()[g.id] = lijst; };
     zet('Marina', ['kade', 'laag']);
     zet('Boulevard', ['kade', 'laag']);

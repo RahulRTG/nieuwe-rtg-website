@@ -56,8 +56,12 @@
     });
     window.SPart.toetslijst();
     if (window.SPart.opdrachten) window.SPart.opdrachten();
+    if (window.SPart.oefenbedrijf) window.SPart.oefenbedrijf();
     if (window.SPart.lesmodules) window.SPart.lesmodules();
+    if (window.SPart.meelezen) window.SPart.meelezen();
+    if (window.SPart.leerlijnMaak) window.SPart.leerlijnMaak();
     if (window.SPart.invoer) window.SPart.invoer();
+    if (window.SPart.vragenbank) window.SPart.vragenbank();
     if (window.SPart.leerplan) window.SPart.leerplan();
     if (window.SPart.presentie) window.SPart.presentie();
     if (window.SPart.rapport) window.SPart.rapport();

@@ -1,11 +1,11 @@
 /* School (deelmodule): bestaand lesmateriaal lezen -- van een bestand naar een
    VOORSTEL voor lesmodules. Hoort bij ./invoer.js. Dit bestand schrijft niets.
 
-   Twee soorten bestanden, omdat die samen het meeste dekken en niets over
-   leerlingen horen te bevatten:
+   Deze bestanden, omdat ze samen het meeste dekken en niets over leerlingen
+   horen te bevatten:
    - Common Cartridge (.imscc of .zip), de open uitwisselvorm die Canvas,
      Blackboard en Moodle kunnen maken;
-   - Word (.docx).
+   - Word (.docx), PowerPoint (.pptx) en pdf met leesbare tekst.
    Een volledige reservekopie van zo'n systeem wordt geweigerd: daar kunnen
    namen en werk van leerlingen in zitten.
 
@@ -16,6 +16,8 @@ const { lees } = require('../kern/office/zip');
 const { leesLink, MAX_STUKKEN } = require('../kern/lesroute');
 const { fout, alsTekst, boom, kinderen, eerste, tekstVan, htmlTekst } = require('./invoer-xml');
 const { leesWord } = require('./invoer-word');
+const { leesPdf } = require('./invoer-pdf');
+const { leesPowerPoint } = require('./invoer-powerpoint');
 
 const GRENS = { perBestand: 4 * 1024 * 1024, totaal: 12 * 1024 * 1024, aantal: 3000 };
 const MAX_TEKST = 8000, MAX_MODULES = 40;
@@ -82,7 +84,7 @@ function leesCartridge(delen, sleutel) {
     const type = String(r.attr.type || '').toLowerCase();
     const href = r.attr.href || (kinderen(r, 'file')[0] || { attr: {} }).attr.href;
     const naam = titel || TITEL(pad(href).split('/').pop());
-    if (/qti/.test(type)) { mist.bij('Toetsen en vraagbanken', naam); return []; }
+    if (/qti/.test(type)) { mist.bij('Toetsen en vraagbanken (voer die in bij Vragenbank)', naam); return []; }
     if (/imsdt/.test(type)) { mist.bij('Discussies', naam); return []; }
     if (/lti/.test(type)) { mist.bij('Koppelingen met een ander programma', naam); return []; }
     if (/assignment/.test(type)) { mist.bij('Opdrachten', naam); return []; }
@@ -131,20 +133,19 @@ function leesCartridge(delen, sleutel) {
    en een zin voor de docent. `naam` is de bestandsnaam, alleen als titel. */
 function leesBestand(buf, naam) {
   if (buf.length > 1 && buf[0] === 0x1F && buf[1] === 0x8B) throw fout('Dit lijkt een reservekopie van Moodle. Daar kunnen gegevens van leerlingen in zitten. Kies in Moodle voor IMS Common Cartridge.');
+  const kort = TITEL(String(naam || '').replace(/\.[a-z0-9]{2,5}$/i, ''));
+  const hoofdstukken = (soort, st, mist) => ({ soort, rechten: '', nietMee: mist.klaar(),
+    modules: verdeel([{ titel: kort || 'Ingevoerd document', stukken: [].concat(...st.map(x => uitleg(TITEL(x.titel) || 'Inleiding', x.tekst))) }]) });
+  if (buf.subarray(0, 1024).includes('%PDF-')) { const mist = verslag(); return hoofdstukken('Pdf', leesPdf(buf, mist), mist); }
   let delen;
   try { delen = lees(buf, GRENS); } catch (e) { if (e.zipFout) throw fout(e.message.replace('RTG Office', 'RTG School')); throw e; }
   if (Object.keys(delen).some(k => /(^|\/)moodle_backup\.xml$/i.test(k))) throw fout('Dit is een reservekopie van Moodle. Daar kunnen gegevens van leerlingen in zitten. Kies in Moodle voor IMS Common Cartridge.');
-  const kort = TITEL(String(naam || '').replace(/\.[a-z0-9]{2,5}$/i, ''));
-  let uit;
-  if (delen['word/document.xml']) {
-    const mist = verslag();
-    const w = leesWord(delen, mist);
-    uit = { soort: 'Word', rechten: '', modules: [{ titel: kort || 'Ingevoerd document', stukken: [].concat(...w.map(x => uitleg(TITEL(x.titel) || 'Inleiding', x.tekst))) }], nietMee: mist.klaar() };
-  } else {
-    const sleutel = Object.keys(delen).filter(k => /(^|\/)imsmanifest\.xml$/i.test(k)).sort((a, b) => a.length - b.length)[0];
-    if (!sleutel) throw fout('Dit is geen Word-bestand en geen Common Cartridge. Andere bestanden kunnen wij nog niet invoeren.');
-    uit = leesCartridge(delen, sleutel);
-  }
+  const mist = verslag();
+  if (delen['word/document.xml']) return hoofdstukken('Word', leesWord(delen, mist), mist);
+  if (delen['ppt/presentation.xml']) return hoofdstukken('PowerPoint', leesPowerPoint(delen, mist), mist);
+  const sleutel = Object.keys(delen).filter(k => /(^|\/)imsmanifest\.xml$/i.test(k)).sort((a, b) => a.length - b.length)[0];
+  if (!sleutel) throw fout('Dit bestand kennen wij niet. U kunt Word, PowerPoint, pdf en Common Cartridge invoeren.');
+  const uit = leesCartridge(delen, sleutel);
   return Object.assign(uit, { modules: verdeel(uit.modules) });
 }
 

@@ -3,6 +3,7 @@
    het eigen wegennet + A*-route, de bocht-voor-bocht en ETA per vervoerwijze, en
    de koppeling aan leveranciers/OV/loketten/tank/laad + Flits. Geen externe kaart.
    Draai los: node --test test/navigatie.test.js */
+process.env.RTG_MAGNAAT_TEST = '1';   // deze toets rekent op de voorbeeldwereld
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

@@ -86,7 +86,7 @@
   <div><div class="ey">Uw huis, één bediening</div><h1 class="s-hfkoqo">RTG Home Kit</h1></div>
 </header>
 <main id="main" role="main">
-  <p class="stil">Geregistreerde demoapparaten per kamer. Deze bediening bevestigt geen fysieke aansturing. Kies een vaste scène; u bekijkt, bewaart en start altijd zelf. Sloten bedient u altijd los van scènes.</p>
+  <p class="stil">Hier staan de apparaten van de merken die u verbindt. RTG onthoudt de stand die u kiest, maar kan niet bevestigen dat het apparaat zelf ook reageert. Kies een vaste scène; u bekijkt, bewaart en start altijd zelf. Sloten bedient u altijd los van scènes.</p>
 
   <div class="deel">Scènes</div>
   <div class="kop2"><h2>✶ Scènes</h2><span class="n">één tik, heel het huis</span><button class="knop stil2 s-7myv37" id="allesUit">Alles uit</button></div>
@@ -156,6 +156,7 @@ if (window.RTGUitvoer) RTGUitvoer.bron(function(){
 async function laad(){
   try { HUIS = await api('/api/home'); } catch(e){ $('#kamers').innerHTML = '<p class="stil">'+esc(e.message)+'</p>'; return; }
   try { MERKEN = (await api('/api/home/merken')).merken; } catch(e){ MERKEN = []; }
+  $('#maak').disabled = !HUIS.kamers.length;
   tekenScenes(); tekenMerken(); tekenKamers();
 }
 function tekenMerken(){
@@ -186,6 +187,7 @@ function staatTekst(a){
   return delen.join(' · ');
 }
 function tekenKamers(){
+  if (!HUIS.kamers.length) { $('#kamers').innerHTML = '<p class="stil s-rykahu">Er is nog geen apparaat. Zodra u een merk verbindt, verschijnen zijn apparaten hier per kamer.</p>'; return; }
   $('#kamers').innerHTML = HUIS.kamers.map(k =>
     '<div class="kop2"><h2>'+esc(k.kamer)+'</h2><span class="n">'+k.apparaten.length+' apparaten</span></div>'+
     '<div class="apparaten">'+k.apparaten.map(a => {
@@ -227,6 +229,7 @@ function tekenScenes(){
     '<div class="scene"><b>'+esc(s.naam)+'</b><small>'+esc(s.uitleg||'')+' ('+s.aantal+' apparaten)</small>'+
     '<div class="rij h-mt30"><button class="knop scstart" data-id="'+esc(s.id)+'">Start</button>'+
     '<button class="knop stil2 scweg" data-id="'+esc(s.id)+'">Weg</button></div></div>').join('')
+    : !HUIS.kamers.length ? '<span class="stil">' + (MERKEN.length ? 'Er is nog geen apparaat. Verbind eerst een merk onder Merken.' : 'Er is nog geen merk dat met RTG Home Kit werkt, dus er valt nu niets te bedienen.') + '</span>'
     : '<span class="stil">Nog geen scènes. Kies hieronder een vast sjabloon of stel de standen zelf samen.</span>';
   $('#scenes').querySelectorAll('.scstart').forEach(b => b.addEventListener('click', async () => {
     try { const r = await api('/api/home/scene/start', { id: b.dataset.id }); meld('Scène "'+r.naam+'" gestart ('+r.gezet+' apparaten).'); laad(); } catch(e){ meld(e.message); }

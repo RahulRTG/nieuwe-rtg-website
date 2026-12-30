@@ -26,6 +26,7 @@ const { duiding, andersUitgelegd } = require('./leerstof-denkfout');
 /* De Daily Learning Guarantee: wat staat er vandaag klaar. Brengt bij elkaar
    wat er al is en bewaart zelf niets -- zie de kop van ./leerstof-dag.js. */
 const { maakDag } = require('./leerstof-dag');
+const { maakPeiling } = require('./leerstof-peiling'); // "kijk wat ik al kan"
 const { maakLijn } = require('./leerstof-lijn');
 const { DENKFOUTEN } = require('./leerstof-denkfout-lijst');
 const pad = (doelId, behaald) => fabricPad(doelId, behaald, DOELEN);
@@ -55,6 +56,8 @@ function maakLeerstof({ db, save, onderwijs }) {
   const { herhaalLijst, herhaalStart, herhaalKlaar } =
     maakHerhalen({ onderwijs, sessies, save, opgave, DOELEN, nu });
 
+  const peiling = maakPeiling({ onderwijs, sessies, sessieVan, save, opgave, DOELEN, nu, norm });
+
   /* ---- oefenen: vijf verse opgaven, een tegelijk, antwoorden op de server ---- */
   function oefenStart(key, d) {
     const doel = DOELEN[String(d && d.doel || '')];
@@ -71,7 +74,7 @@ function maakLeerstof({ db, save, onderwijs }) {
 
   function oefenAntwoord(key, d) {
     const s = sessieVan(key);
-    if (!s) return { status: 400, error: 'Begin eerst een oefensessie.' };
+    if (!s || s.peiling) return { status: 400, error: 'Begin eerst een oefensessie.' };
     const vraag = s.vragen[s.ix];
     if (!vraag) return { status: 400, error: 'Deze sessie is al klaar; begin een nieuwe.' };
     const goed = norm(d && d.antwoord) === norm(vraag.a);
@@ -140,7 +143,7 @@ function maakLeerstof({ db, save, onderwijs }) {
 
   return { leerstofVakken: vakken, leerstofLes: les, leerstofOefenStart: oefenStart, leerstofOefenAntwoord: oefenAntwoord,
     leerstofHerhalen: herhaalLijst, leerstofHerhaalStart: herhaalStart, leerstofDag: dagplan,
-    leerstofPad,
+    leerstofPad, leerstofPeilStart: peiling.leerstofPeilStart, leerstofPeilAntwoord: peiling.leerstofPeilAntwoord,
     DOELEN };
 }
 

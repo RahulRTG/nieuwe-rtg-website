@@ -26,7 +26,7 @@ for (const width of [390, 1440]) test('Home Kit ' + width + ': modelvrij voorste
       await page.addInitScript(t => { localStorage.setItem('rtg_member_token', t); localStorage.setItem('rtg_lang', 'nl');
         localStorage.setItem('rtg_cookieinfo_v1', '1'); }, lid.token);
       await page.goto(srv.base + '/apps/home.html', { waitUntil: 'networkidle' });
-      assert.match(await page.locator('#main').textContent(), /geen fysieke aansturing/);
+      assert.match(await page.locator('#main').textContent(), /kan niet bevestigen dat het apparaat zelf ook reageert/);
       const voorstel = async id => {
         await page.locator('#wens').selectOption(id);
         const response = page.waitForResponse(r => r.url().endsWith('/scene/ai'));

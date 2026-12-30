@@ -40,6 +40,8 @@ app.post('/api/rtf/social/call', (req, res) => {
   if (!['ring', 'accept', 'offer', 'answer', 'ice', 'hangup', 'decline', 'busy'].includes(kind))
     return res.status(400).json({ error: 'Onbekend signaal.' });
   sseToCustomer(ander, 'call', { kind, from: s.handle, codename: s.codenaam, video: !!req.body.video, payload: req.body.payload || null });
+  const gemist = kern.sociaalRoutes.belSpoor(s.handle, ander, kind);
+  if (gemist) kern.notify(gemist.naar, gemist.note);
   res.json({ ok: true });
 });
 

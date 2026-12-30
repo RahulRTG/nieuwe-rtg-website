@@ -171,6 +171,8 @@ function maakComm({ db, save, crypto, codenaamVan, naamVan, sein, sseToCustomer,
     SOORTEN, LADEN,
     // voor andere modules: dit is de hele koppelvlakte
     gesprekMaak, tussen, bericht, gesprekVan, gesprekMetSleutel, magErin,
+    // wie blijft ziet meteen dat er een deelnemer minder is
+    verlaat: (key, gid) => { seinNaarDeRest(gespr.verlaat(gid, key), key, 'deelnemers', { gesprekId: gid }); return true; },
     berichtenVan, leesZet, tegenover: gespr.tegenover, controleerContext: gespr.controleerContext,
     // voor de app -- de leeskant uit ./tonen.js, de handelingen uit ./deelnemer.js
     inbox: tonen.inbox, gesprek: tonen.gesprek, zoek: tonen.zoek, draad: tonen.draad,

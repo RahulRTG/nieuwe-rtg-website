@@ -997,6 +997,7 @@ try {
   .dm-m:not(.mine) .dm-post{border-color:var(--line);}
   .dm-post b{display:block;font-size:0.7rem;}
   .dm-call{display:flex;gap:0.5rem;}
+  .ms-head:has(.dm-call){flex-wrap:wrap;gap:0.6rem;}
   .dm-call button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:1rem;}
 
   .cs-scrim{position:absolute;inset:0;z-index:120;background:rgba(10,10,9,0.94);display:none;align-items:center;justify-content:center;flex-direction:column;gap:1.2rem;}
@@ -2807,7 +2808,7 @@ try {
       <div class="dm-call">
         <button id="dmBel" title="Bellen"></button>
         <button id="dmVideo" title="Videobellen"></button>
-        <button id="dmBlok" title="Blokkeren of melden"></button>
+        <button id="dmBlok" title="Vriendschap beëindigen, blokkeren of melden"></button>
         <button id="dmKlets" title="Laat de Rahuls kletsen">RR</button>
         <button class="ms-close" id="dmClose" aria-label="Sluiten">✕</button>
       </div>
@@ -3360,7 +3361,7 @@ window.I18N = { en: {
   'snap.weg':'This snap disappears as soon as you close it.',
   // --- Salon sociaal ---
   'sal.belmislukt':'Connection failed. On a strict network, calling sometimes does not work.',
-  'sal.gemeld':'Thanks, your report has been passed on.', 'sal.geblokkeerd':'Blocked.',
+  'sal.gemeld':'Thanks, your report has been passed on.', 'sal.geblokkeerd':'Blocked.', 'sal.ontvriend':'You are no longer connected.',
   // --- Tickets / activiteiten ---
   'tk.ticket':'Ticket', 'tk.gebruikt':'Admitted; checked in by ', 'tk.laatzien':'Show this code at the door',
   'tk.tr':'Transfer', 'tk.tr.betalen':'still to pay', 'tk.tr.aangevraagd':'requested', 'tk.tr.geacc':'confirmed',

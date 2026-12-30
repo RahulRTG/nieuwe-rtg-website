@@ -20,6 +20,8 @@
     try { await API.call('/api/member/call', { toKey: wie.from, kind: 'accept' }); return call === eigenaar; }
     catch(e){ belFout(e, eigenaar); return false; }
   }
+  // deze drie knoppen waren leeg: alleen een title, en die zie je op een telefoon niet
+  [['#dmBel', 'bellen'], ['#dmVideo', 'videobellen'], ['#dmBlok', 'schild']].forEach(([k, g]) => { $(k).innerHTML = RTGGlyf.svgHTML(g, { klasse: 'gl-inline ds-icoon' }); $(k).setAttribute('aria-label', $(k).title); });
   $('#ciJa').addEventListener('click', neemOp);
   $('#ciNee').addEventListener('click', () => {
     $('#callIncoming').classList.remove('open');

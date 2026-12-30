@@ -25,6 +25,7 @@ const { volgendId } = require('../../lib/volgendid');
 module.exports = ({ db, save, codenaamVan, keyVanCodenaam, liveCodename, notify, zijnVrienden, toelating }) => {
   // ./drager-regels.js zegt wie NIET in een gedragen groep komt
   const weiger = (gr, key, ander) => (typeof toelating === 'function' ? toelating(gr, key, ander) : null);
+  const blokkade = require('../sociaal/blokkade')({ db });
   const NAAM_MAX = 70, OVER_MAX = 600, REGELS_MAX = 800;
   const MAX_PER_LID = 60;          // genootschappen waar je in kunt zitten
   const MAX_LEDEN = 500;
@@ -104,11 +105,13 @@ module.exports = ({ db, save, codenaamVan, keyVanCodenaam, liveCodename, notify,
     if (!isLid(gr, sess.key)) return { error: 'Je bent hier geen lid van.' };
     if (gr.soort !== 'openbaar' && !isBeheer(gr, sess.key)) return { error: 'In dit genootschap nodigt een beheerder uit.' };
     const doel = await keyVan(wie);
-    if (!doel) return { error: 'Dit lid ken ik niet.' };
+    // een blokkade verklapt zichzelf niet: hetzelfde antwoord als een onbekende codenaam
+    if (!doel || blokkade.tussen(sess.key, doel)) return { error: 'Dit lid ken ik niet.' };
     if (isLid(gr, doel)) return { error: 'Dit lid zit er al in.' };
     if ((gr.leden || []).length >= MAX_LEDEN) return { error: 'Dit genootschap is vol.' };
     const w = weiger(gr, doel, true); if (w) return { error: w };
-    if (!gr.uitnodigingen.includes(doel)) gr.uitnodigingen.push(doel);
+    if (gr.uitnodigingen.includes(doel)) return { ok: true, al: true, uitgenodigd: codenaamVan(doel) }; // hij heeft al bericht
+    gr.uitnodigingen.push(doel);
     save();
     try { if (notify) notify(doel, { title: 'Genootschap', body: 'Je bent uitgenodigd voor een genootschap: ' + gr.naam }); } catch (e) {}
     return { ok: true, uitgenodigd: codenaamVan(doel) };
@@ -128,27 +131,7 @@ module.exports = ({ db, save, codenaamVan, keyVanCodenaam, liveCodename, notify,
     return { ok: true, groep: publiek(gr, sess.key) };
   }
 
-  /* Vertrekken. De laatste beheerder kan niet weg zonder eerst iemand anders
-     beheerder te maken -- anders blijft er een groep achter die niemand meer
-     kan opruimen. */
-  function vertrek(sess, id) {
-    const gr = groepMet(id);
-    if (!gr) return { error: 'Dit genootschap bestaat niet.' };
-    if (!isLid(gr, sess.key)) return { error: 'Je bent hier geen lid van.' };
-    const beheerders = (gr.leden || []).filter(l => l.rol === 'beheerder');
-    if (beheerders.length === 1 && beheerders[0].key === sess.key && gr.leden.length > 1) {
-      return { error: 'Je bent de enige beheerder. Maak eerst iemand anders beheerder.' };
-    }
-    gr.leden = (gr.leden || []).filter(l => l.key !== sess.key);
-    if (!gr.leden.length) {
-      const g = S();
-      g.groepen = g.groepen.filter(x => x.id !== gr.id);
-      delete g.prikbord[gr.id];
-      delete g.bijeenkomst[gr.id];
-    }
-    save();
-    return { ok: true };
-  }
+  const { vertrek, slaAf, haalEruit } = require('./uittreden')({ S, groepMet, isLid, save, codenaamVan, notify });
 
   // Wat een lid van een genootschap ziet. Codenamen, nooit sleutels.
   function publiek(gr, key) {
@@ -195,5 +178,5 @@ module.exports = ({ db, save, codenaamVan, keyVanCodenaam, liveCodename, notify,
   }
 
   return { S, groepMet, isLid, isBeheer, lidRegel, publiek, mijne,
-    richtOp, pasAan, nodigUit, tredBinnen, vertrek, mijn, zoek, SOORTEN, MAX_LEDEN };
+    richtOp, pasAan, nodigUit, tredBinnen, vertrek, slaAf, haalEruit, mijn, zoek, SOORTEN, MAX_LEDEN };
 };

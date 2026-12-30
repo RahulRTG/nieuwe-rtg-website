@@ -28,6 +28,15 @@ const CONTRACTEN = {
     'test/podium-lus.test.js: een geldig kaartje is 409, een tweede keer ook.'),
   'POST /api/supplier/salon/weg': eens('supplier.salon.weg',
     'Alleen management, en alleen een post van de eigen zaak; een andere is 404.',
-    'test/salon-reactie-lus.test.js: een tweede keer is 404 en een open code blijft in te wisselen.')
+    'test/salon-reactie-lus.test.js: een tweede keer is 404 en een open code blijft in te wisselen.'),
+  'POST /api/genootschap/weiger': eens('genootschap.weiger',
+    'Alleen de eigen uitnodiging; wie er geen heeft leest 404 en leert niet of de groep bestaat.',
+    'test/groepen-lus.test.js: een tweede keer is 404 en de beheerder krijgt een bericht.'),
+  'POST /api/comm/verlaat': eens('comm.verlaat',
+    'Alleen een groepsgesprek waar de sessie zelf in zit.',
+    'test/groepen-lus.test.js: een tweede keer is een fout en de anderen houden hun gesprek.'),
+  'POST /api/member/connect/beeindig': eens('member.connect.beeindig',
+    'Alleen de eigen vriendschap; voor een beschermd kind doet een ouder dit.',
+    'test/groepen-lus.test.js: een tweede keer is 404 en de ander krijgt geen bericht.')
 };
 module.exports = { CONTRACTEN };

@@ -12,6 +12,7 @@ module.exports = (kern) => {
   // veiligeFout: laat de melding staan, haalt er alleen ons bestandssysteem uit
   const fout = (res, e) => res.status(400).json({ error: veiligeFout(e) });
   const uit = (res, r) => r && r.error ? res.status(400).json(r) : res.json(r);
+  const metStatus = (res, r) => r && r.error ? res.status(r.status || 400).json(r) : res.json(r);
   const id = (req) => req.body.groep;
 
   // ---- de genootschappen zelf ----
@@ -45,6 +46,11 @@ module.exports = (kern) => {
     try { uit(res, genootschap.tredBinnen(req.session, id(req))); } catch (e) { fout(res, e); }
   });
 
+  app.post('/api/genootschap/weiger', auth, (req, res) => {
+    if (geenGast(req, res)) return;
+    try { metStatus(res, genootschap.slaAf(req.session, id(req))); } catch (e) { fout(res, e); }
+  });
+
   app.post('/api/genootschap/vertrek', auth, (req, res) => {
     if (geenGast(req, res)) return;
     try { uit(res, genootschap.vertrek(req.session, id(req))); } catch (e) { fout(res, e); }
@@ -65,7 +71,6 @@ module.exports = (kern) => {
      Vragen en losmaken doet een beheerder met zijn eigen sessie; erkennen doet de
      organisatie langs haar eigen deur (routes/rtfos/portalen.js). De actor komt
      uit de sessie, nooit uit het lijf. */
-  const metStatus = (res, r) => r && r.error ? res.status(r.status || 400).json(r) : res.json(r);
   app.post('/api/genootschap/drager/vraag', auth, (req, res) => {
     if (geenGast(req, res)) return;
     try { metStatus(res, genootschapDrager.vraag(req.session, id(req), req.body || {})); } catch (e) { fout(res, e); }

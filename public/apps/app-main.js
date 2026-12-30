@@ -2305,12 +2305,13 @@ var RTG_BOUW = '2d29e27b';
   $('#dmVideo').addEventListener('click', () => beginGesprek(true));
   $('#dmBlok').addEventListener('click', async () => {
     if (!dmWith) return;
-    const keuze = prompt('Wat wil je doen met ' + dmNaam + '?\n\n1 = Blokkeren\n2 = Melden\n3 = Blokkeren en melden', '1');
-    if (keuze === null) return;
+    const keuze = prompt('Wat wil je doen met ' + dmNaam + '?\n\n1 = Blokkeren\n2 = Melden\n3 = Blokkeren en melden\n4 = Vriendschap beëindigen (zonder bericht aan de ander)', '');
+    if (!['1', '2', '3', '4'].includes(keuze)) return;
     try {
       if (keuze === '2' || keuze === '3') { const reden = prompt('Wat is er aan de hand?', '') || ''; await API.call('/api/member/report', { key: dmWith, reden }); }
-      if (keuze === '1' || keuze === '3') { await API.call('/api/member/block', { key: dmWith }); $('#dm-sheet').classList.remove('open'); loadSocial(); }
-      toast(keuze === '2' ? T('sal.gemeld', 'Bedankt, je melding is doorgegeven.') : T('sal.geblokkeerd', 'Geblokkeerd.'));
+      if (keuze === '1' || keuze === '3') { await API.call('/api/member/block', { key: dmWith }); dmDicht(); loadSocial(); }
+      if (keuze === '4') { await API.call('/api/member/connect/beeindig', { key: dmWith }); dmDicht(); loadSocial(); }
+      toast(keuze === '4' ? T('sal.ontvriend', 'Jullie zijn niet meer verbonden.') : keuze === '2' ? T('sal.gemeld', 'Bedankt, je melding is doorgegeven.') : T('sal.geblokkeerd', 'Geblokkeerd.'));
     } catch (e) { toast(e.message); }
   });
 /* OPNEMEN, OPRUIMEN EN DE BELSIGNALEN; -11 gaat verder in opBelsignaal. */
@@ -2335,6 +2336,8 @@ var RTG_BOUW = '2d29e27b';
     try { await API.call('/api/member/call', { toKey: wie.from, kind: 'accept' }); return call === eigenaar; }
     catch(e){ belFout(e, eigenaar); return false; }
   }
+  // deze drie knoppen waren leeg: alleen een title, en die zie je op een telefoon niet
+  [['#dmBel', 'bellen'], ['#dmVideo', 'videobellen'], ['#dmBlok', 'schild']].forEach(([k, g]) => { $(k).innerHTML = RTGGlyf.svgHTML(g, { klasse: 'gl-inline ds-icoon' }); $(k).setAttribute('aria-label', $(k).title); });
   $('#ciJa').addEventListener('click', neemOp);
   $('#ciNee').addEventListener('click', () => {
     $('#callIncoming').classList.remove('open');

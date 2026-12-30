@@ -331,7 +331,7 @@
           // Alleen bevestigde bronhandelingen maken de projectie ongeldig.
           // Concepten, typen en AI-opstellen veranderen geen widgetuitkomst.
           if (d.ok === true && ['/api/comm/begin', '/api/comm/stuur', '/api/comm/wijzig',
-              '/api/comm/wis', '/api/comm/reactie', '/api/comm/lees', '/api/comm/vlag'].indexOf(pad) !== -1)
+              '/api/comm/wis', '/api/comm/reactie', '/api/comm/lees', '/api/comm/vlag', '/api/comm/verlaat'].indexOf(pad) !== -1)
             document.dispatchEvent(new CustomEvent('rtg-widget-changed', { detail: { id: 'comm' } }));
           return d;
         }); });
@@ -757,22 +757,34 @@
       items.push({ label: g.vast ? 'Niet meer bovenaan' : 'Bovenaan houden', doe: function () { zetVlag('vast'); } });
       items.push({ label: g.stil ? 'Meldingen weer aan' : 'Meldingen uit', doe: function () { zetVlag('stil'); } });
       items.push({ label: g.weg ? 'Terug in de lijst' : 'Uit de lijst halen', doe: function () { zetVlag('weg'); } });
+      if (g.verlaatbaar) items.push({ label: 'Groep verlaten', doe: vraagVerlaten });
       items.push({ label: 'Stel een antwoord op', doe: function () { document.querySelector('[data-ai="concept"]').click(); } });
       items.push({ label: 'Wat is er afgesproken?', doe: function () { document.querySelector('[data-ai="afspraken"]').click(); } });
       items.push({ label: 'Vat dit gesprek samen', doe: function () { document.querySelector('[data-ai="samenvat"]').click(); } });
     }
     RTGAppMenu.zet(items);
   }
+  function sluitDraad() {
+    staat.open = null; staat.gesprek = null;
+    $('#draad').hidden = true;
+    document.body.setAttribute('data-pane', 'lijst');
+    return laadInbox().then(vulAppMenu);
+  }
+  function vraagVerlaten() {
+    var id = staat.open;
+    blad('<h2>Groep verlaten</h2><p class="uit">Je leest en schrijft hier dan niet meer mee. Wat je schreef blijft staan voor de anderen.</p>' +
+      '<button class="contact" type="button" id="verlaatJa">Verlaat deze groep</button>');
+    $('#verlaatJa').addEventListener('click', function () {
+      this.disabled = true;
+      api('/api/comm/verlaat', { id: id }).then(function () { sluitBlad(); return sluitDraad(); })
+        .catch(function (e) { sluitBlad(); alert(e.message); });
+    });
+  }
   function zetVlag(v) {
     var g = staat.gesprek;
     if (!g) return;
     api('/api/comm/vlag', { id: staat.open, vlag: v, aan: !g[v] }).then(function () {
-      if (v === 'weg') {
-        staat.open = null; staat.gesprek = null;
-        $('#draad').hidden = true;
-        document.body.setAttribute('data-pane', 'lijst');
-        return laadInbox().then(vulAppMenu);
-      }
+      if (v === 'weg') return sluitDraad();
       return laadGesprek();
     });
   }

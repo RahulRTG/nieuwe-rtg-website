@@ -151,7 +151,7 @@
     var html = '';
     if ((d.uitnodigingen||[]).length) {
       html += '<div class="kaart"><h2>Uitnodigingen</h2>'+
-        d.uitnodigingen.map(function(g){ return groepRij(g, '<button class="mini" data-binnen="'+g.id+'">binnentreden</button>'); }).join('')+
+        d.uitnodigingen.map(function(g){ return groepRij(g, '<button class="mini" data-binnen="'+g.id+'">binnentreden</button><button class="mini" data-weiger="'+g.id+'">niet aannemen</button>'); }).join('')+
         '<p class="s-1hpvyfa">Een uitnodiging is nog geen lidmaatschap: je zegt zelf ja.</p></div>';
     }
     html += (d.groepen||[]).length ? '<div class="kaart"><h2>Mijn genootschappen</h2>'+
@@ -442,6 +442,9 @@
     var bi = ev.target.closest('[data-binnen]');
     if (bi) return api('/genootschap/binnen', { groep:bi.getAttribute('data-binnen') })
       .then(function(d){ melding(d.error||'Welkom.'); if(!d.error){ TAB='mijn'; laad(); } });
+    var wg = ev.target.closest('[data-weiger]');
+    if (wg) return api('/genootschap/weiger', { groep:wg.getAttribute('data-weiger') })
+      .then(function(d){ melding(d.error||'De uitnodiging is niet aangenomen.'); laad(); });
     var aw = ev.target.closest('[data-antw]');
     if (aw) return api('/genootschap/antwoord', { groep:OPEN, id:aw.getAttribute('data-antw'), antwoord:aw.getAttribute('data-w') })
       .then(function(d){ if(d.error) return melding(d.error); openGroep(OPEN); });

@@ -92,5 +92,10 @@
       try { await API.call('/supplier/apply/decide', { id: b.dataset.kno, action: 'afwijzen' }); await refresh(); } catch(e){ toast(e.message); }
     }));
     el.querySelectorAll('[data-kdel]').forEach(b => b.addEventListener('click', async () => {
-      try { await API.call('/supplier/staff/remove', { staffId: b.dataset.kdel }); await refresh(); } catch(e){ toast(e.message); }
+      if (!confirm(T('kt.ontslagvraag','Deze persoon kan dan niet meer bij uw zaak. Loonstroken blijven leesbaar. Doorgaan?'))) return;
+      try {
+        const r = await API.call('/supplier/staff/remove', { staffId: b.dataset.kdel });
+        toast(r.dienstverband ? T('kt.dienstloopt','Toegang gesloten. Het dienstverband loopt nog: de werkgever beëindigt het in RTG Concern.') : T('kt.ontslagok','Toegang gesloten.'));
+        await refresh();
+      } catch(e){ toast(e.message); }
     }));

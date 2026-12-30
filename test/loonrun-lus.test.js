@@ -82,3 +82,22 @@ test('een correctie stelt de server zelf samen, en betaalt en boekt alleen het v
   assert.notEqual((await goed('/api/office/payroll/aangifte/aansluiting', { id: a.id }, kantoor)).klopt, false);
   assert.equal((await api('/api/office/payroll/run/corrigeer', { runId: run.id, reden: 'nog een keer' }, kantoor)).status, 409, 'corrigeer dan de correctie');
 });
+
+test('uit dienst sluit de zaak en niet de eigen loonstroken', async () => {
+  const login = 'loon-oud@example.test', password = 'Test-werkgever-123!';
+  const lid = (await goed('/api/auth/register', { name: 'Lien Oud', email: login, password, phone: '0612345678',
+    geboortedatum: '1985-01-01', tier: 'rtg', pasApp: 'rtg' })).token;
+  const u = await goed('/api/supplier/staff/invite', { name: 'Lien Oud', role: 'staff', func: 'Balie' }, mgr);
+  await goed('/api/supplier/staff/join', { bedrijf: u.bedrijf, kassacode: u.invite.kassacode, login, password });
+  const lien = (await goed('/api/supplier/roster', { code: ZAAK })).staff.find(x => x.name === 'Lien Oud');
+  await goed('/api/office/payroll/contract', { code: ZAAK, staffId: lien.id, vanaf: '2026-01-01', soort: 'vast', uurloonCenten: 1700, urenPerWeek: 32 }, kantoor);
+  const r = (await goed('/api/office/payroll/run/open', { code: ZAAK, periode: '2026-04' }, kantoor)).run;
+  await tekenAlles(r.id);
+  await goed('/api/office/payroll/run/definitief', { runId: r.id }, kantoor);
+  const stroken = async () => (await goed('/api/member/loonstroken', {}, lid)).stroken.length;
+  assert.equal(await stroken(), 1);
+  await goed('/api/supplier/staff/remove', { staffId: lien.id }, mgr);
+  assert.equal(await stroken(), 1, 'weg bij de zaak, en zijn loonstrook leest hij nog');
+  assert.equal((await api('/api/member/dossier', { runId: r.id }, lid)).status, 200);
+  assert.equal((await api('/api/supplier/roster', { code: ZAAK })).body.staff.some(x => x.id === lien.id), false);
+});

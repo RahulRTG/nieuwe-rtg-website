@@ -26,6 +26,12 @@
       try { await API.call('/supplier/contract/teken', { ref: b.dataset.ctteken, naam, akkoord: true }); toast(T('pd.ct.tekenok','Ondertekend.')); await laadZaken(); renderHulp(); }
       catch(e){ toast(e.message); }
     }));
+    document.querySelectorAll('[data-ctweiger]').forEach(b => b.addEventListener('click', async () => {
+      const reden = prompt(T('pd.ct.weigervraag','Dit contract weigeren? U mag erbij zetten waarom.'));
+      if (reden === null) return;
+      try { await API.call('/supplier/contract/weiger', { ref: b.dataset.ctweiger, reden }); toast(T('pd.ct.weigerok','Geweigerd. Uw manager krijgt bericht.')); await laadZaken(); renderHulp(); }
+      catch(e){ toast(e.message); }
+    }));
     const ea = document.getElementById('ehboAlarm');
     if (ea) ea.addEventListener('click', () => sendSOS('EHBO nodig', ''+T('pd.eh.gestuurd','EHBO-alarm verstuurd. Het team is gealarmeerd.')));
     const ts = document.getElementById('tpSend');

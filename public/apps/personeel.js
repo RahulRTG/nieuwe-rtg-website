@@ -1835,7 +1835,7 @@
           return '<div class="task s-116qcbx"><div class="t"><b>'+esc(c.titel)+'</b><span>'+T('pd.ct.'+c.soort, c.soort)+' \u00B7 '+(zaakGetekend?'\u2705':'\u25CB')+' '+T('pd.ct.zaak','zaak')+' / '+(ikGetekend?'\u2705':'\u25CB')+' '+T('pd.ct.ik','ik')+'</span></div>'+
           (c.velden && c.velden.length ? '<div class="s-114a5um">'+c.velden.map(v=>esc(v.label)+': '+esc(v.waarde)).join(' \u00B7 ')+'</div>' : '')+
           '<details class="h-mt30"><summary class="s-1mwt7yy">'+T('pd.ct.lees','Voorwaarden')+'</summary><div class="s-879nso">'+esc(c.tekst)+'</div></details>'+
-          (!ikGetekend && c.status !== 'geweigerd' ? '<button class="abtn h-mt50" data-ctteken="'+c.ref+'">'+T('pd.ct.teken','Ondertekenen')+'</button>' : (ikGetekend ? '<div class="s-w6x99n">\u2705 '+T('pd.ct.getekend','U tekende dit contract.')+'</div>' : ''))+
+          (!ikGetekend && c.status === 'wacht' ? '<button class="abtn h-mt50" data-ctteken="'+c.ref+'">'+T('pd.ct.teken','Ondertekenen')+'</button> <button class="abtn h-mt50" data-ctweiger="'+c.ref+'">'+T('pd.ct.weiger','Weigeren')+'</button>' : !ikGetekend ? '<div class="s-w6x99n">'+({ geweigerd: T('pd.ct.nee','U weigerde dit contract.'), ingetrokken: T('pd.ct.weg','De zaak trok dit contract in.'), verlopen: T('pd.ct.oud','Dit contract is verlopen.') }[c.status]||'')+'</div>' : (ikGetekend ? '<div class="s-w6x99n">\u2705 '+T('pd.ct.getekend','U tekende dit contract.')+'</div>' : ''))+
           '</div>';
         }).join('')+'</div>' : '';
       })();
@@ -1908,6 +1908,12 @@
       const naam = prompt(T('pd.ct.tekenvraag','Typ uw naam om digitaal te ondertekenen:'));
       if (!naam) return;
       try { await API.call('/supplier/contract/teken', { ref: b.dataset.ctteken, naam, akkoord: true }); toast(T('pd.ct.tekenok','Ondertekend.')); await laadZaken(); renderHulp(); }
+      catch(e){ toast(e.message); }
+    }));
+    document.querySelectorAll('[data-ctweiger]').forEach(b => b.addEventListener('click', async () => {
+      const reden = prompt(T('pd.ct.weigervraag','Dit contract weigeren? U mag erbij zetten waarom.'));
+      if (reden === null) return;
+      try { await API.call('/supplier/contract/weiger', { ref: b.dataset.ctweiger, reden }); toast(T('pd.ct.weigerok','Geweigerd. Uw manager krijgt bericht.')); await laadZaken(); renderHulp(); }
       catch(e){ toast(e.message); }
     }));
     const ea = document.getElementById('ehboAlarm');

@@ -25,6 +25,24 @@ const CONTRACTEN = {
     'test/loonrun-lus.test.js: een tweede keer terugsturen is 409 en een definitieve run ook.'),
   'POST /api/office/payroll/run/vervallen': eens('office.payroll.run.vervallen',
     'officeAuth, zoals het openen van de run.',
-    'test/loonrun-lus.test.js: een run die al vervallen is, is 409.')
+    'test/loonrun-lus.test.js: een run die al vervallen is, is 409.'),
+  'POST /api/supplier/contract/weiger': eens('supplier.contract.weiger',
+    'Alleen het personeelslid aan wie het contract gericht is; ieder ander leest 404.',
+    'test/zaakcontract-lus.test.js: een tweede weigering is 409 en de zaak krijgt een bericht.'),
+  'POST /api/supplier/contract/intrek': eens('supplier.contract.intrek',
+    'managerOnly, binnen de eigen zaak, en niet als de ontvanger al tekende.',
+    'test/zaakcontract-lus.test.js: een tweede keer intrekken is 409 en de ontvanger krijgt een bericht.'),
+  'POST /api/concern/toegang/intrek': eens('concern.toegang.intrek',
+    'De eigenaar van de entiteit, alleen voor wie daar uit dienst is op een zaak die hij nu beheert, en nooit voor zichzelf.',
+    'test/uit-dienst-lus.test.js: alleen die ene plek gaat dicht; daarna staat de persoon er niet meer en is het 409.'),
+  'POST /api/member/apply/intrek': eens('member.apply.intrek',
+    'Alleen de eigen sollicitatie: de sleutel komt uit de sessie, een andere is 404.',
+    'test/sollicitatie-lus.test.js: een tweede keer is 409 en de zaak krijgt een bericht.'),
+  'POST /api/rtf/solliciteer/intrek': eens('rtf.solliciteer.intrek',
+    'Het gezinstoken bepaalt het profiel; alleen de eigen sollicitatie, anders 404.',
+    'test/sollicitatie-lus.test.js: een tweede keer is 409.'),
+  'POST /api/aanmelding/bewijs/weiger': eens('aanmelding.bewijs.weiger',
+    'officeAuth, en op naam: zonder herleidbaar persoon is het 400.',
+    'test/lidmaatschap-lus.test.js: een tweede besluit over hetzelfde stuk is 409 en de aanvrager krijgt een bericht.')
 };
 module.exports = { CONTRACTEN };

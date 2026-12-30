@@ -257,14 +257,23 @@
       "auth",
       "beheertZaak",
       "concern",
+      "doosSleutels",
       "entiteitRekening",
       "entiteitRekeningOpen",
       "entiteitRekeningStand",
+      "findSupplier",
+      "keyVanCodenaam",
+      "logActivity",
+      "meldEinde",
       "mijn",
       "mijnVestiging",
       "nietGevonden",
+      "notify",
       "ondernemingVind",
-      "stuur"
+      "personeelVan",
+      "personeelsUitnodiging",
+      "stuur",
+      "werkmail"
     ],
     "connect": [
       "connect"
@@ -1928,6 +1937,7 @@
       "codebewijsZaak",
       "commerce",
       "communicatieZaak",
+      "concernDienstLoopt",
       "controleerSom",
       "creator",
       "dagen",

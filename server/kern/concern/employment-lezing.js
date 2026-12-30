@@ -1,13 +1,15 @@
 /* Dienstverbanden lezen naar persoon, organisatie, vestiging en datum.
    De mutaties en identiteitstoets blijven bij de bestaande eigenaren. */
 'use strict';
-module.exports = ({ tijdVandaag, entiteitVind, vestigingVind, SOORTEN, DATUM, loopt, wie, bak }) => {
+module.exports = ({ tijdVandaag, entiteitVind, vestigingVind, SOORTEN, DATUM, loopt, wie, bak, codenaamVan }) => {
   /* ---- lezen ---- */
+  // Wat een mens op het scherm leest: de codenaam, en nooit een kale ledensleutel als het anders kan.
+  const roepnaam = (p) => { try { return (codenaamVan && codenaamVan(p)) || p; } catch (e) { return p; } };
   function beeld(e) {
     const d = tijdVandaag();
     const ent = entiteitVind(e.entiteit);
     const v = e.vestiging ? vestigingVind(e.vestiging) : null;
-    return { id: e.id, persoon: e.persoon,
+    return { id: e.id, persoon: e.persoon, naam: roepnaam(e.persoon),
       entiteit: e.entiteit, vestiging: e.vestiging,
       vestigingNaam: v ? v.naam : null,
       afdeling: e.afdeling, rol: e.rol,

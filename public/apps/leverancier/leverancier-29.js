@@ -27,13 +27,16 @@
       (contracten.length ? contracten.map(c => {
         const ontv = c.partij.kind === 'lid' ? c.partij.codename : c.partij.naam;
         const zaakGetekend = !!c.tekenZaak, partijGetekend = !!c.tekenPartij;
-        const magZaakTekenen = canEdit && !zaakGetekend && c.status !== 'geweigerd';
-        const magIkTekenen = !partijGetekend && c.partij.kind === 'staff' && c.status !== 'geweigerd' && !canEdit;
+        const magZaakTekenen = canEdit && !zaakGetekend && c.status === 'wacht';
+        const magIkTekenen = !partijGetekend && c.partij.kind === 'staff' && c.status === 'wacht' && !canEdit;
         return '<div class="mitem"><div class="r1"><span class="nm">'+esc(c.titel)+'</span><span class="pr s-pao10c">'+T('ct.st.'+c.status, CON_ST[c.status]||c.status)+'</span></div>'+
           '<div class="ds">'+T('ct.soort.'+c.soort, c.soort)+' \u00B7 '+esc(ontv)+' \u00B7 '+(zaakGetekend?'\u2705':'\u25CB')+' '+T('ct.zaak','zaak')+' / '+(partijGetekend?'\u2705':'\u25CB')+' '+T('ct.partij','ontvanger')+'</div>'+
           (c.velden && c.velden.length ? '<div class="ds">'+c.velden.map(v=>esc(v.label)+': '+esc(v.waarde)).join(' \u00B7 ')+'</div>' : '')+
           '<details class="h-mt30"><summary class="s-1e3zego">'+T('ct.tekst','Voorwaarden')+'</summary><div class="s-17ktn50">'+esc(c.tekst)+'</div></details>'+
           ((magZaakTekenen||magIkTekenen)?'<div class="h-mt50"><button class="obtn primary" data-cteken="'+c.ref+'">'+T('ct.teken','Onderteken')+'</button></div>':'')+
+          (canEdit && c.status === 'wacht' && !partijGetekend ? '<div class="h-mt50"><button class="obtn" data-ctintrek="'+c.ref+'">'+T('ct.intrek','Intrekken')+'</button></div>' : '')+
+          (c.status === 'wacht' && c.verloopt ? '<div class="ds">'+T('ct.tot','Verloopt op')+' '+new Date(c.verloopt).toLocaleDateString('nl-NL')+'</div>' : '')+
+          (c.gesloten && c.gesloten.reden ? '<div class="ds">'+T('ct.reden','Reden')+': '+esc(c.gesloten.reden)+'</div>' : '')+
           '</div>';
       }).join('') : '<div class="empty">'+T('ct.geen','Nog geen contracten.')+'</div>')+'</div>';
     if (canEdit){
@@ -52,10 +55,14 @@
       if (!naam) return;
       try { await API.call('/supplier/contract/teken', { ref: k.dataset.cteken, naam, akkoord: true }); toast(T('ct.tekenok','Ondertekend.')); await laadContracten(); openTab('contract'); } catch(e){ toast(e.message); }
     }));
+    document.querySelectorAll('[data-ctintrek]').forEach(k => k.addEventListener('click', async () => {
+      if (!confirm(T('ct.intrekvraag','Dit contract intrekken? De ontvanger krijgt bericht en kan niet meer tekenen.'))) return;
+      try { await API.call('/supplier/contract/intrek', { ref: k.dataset.ctintrek }); toast(T('ct.intrekok','Ingetrokken.')); await laadContracten(); openTab('contract'); } catch(e){ toast(e.message); }
+    }));
     const ontvSel = document.getElementById('ctOntv');
     if (ontvSel){
       const staffSel = document.getElementById('ctStaff');
-      if (staffSel) staffSel.innerHTML = (Array.isArray(state.team) ? state.team : []).map(m => '<option value="'+m.id+'">'+esc(m.name)+' ('+esc(m.func||m.role||'')+')</option>').join('');
+      if (staffSel) staffSel.innerHTML = (Array.isArray(state.staff) ? state.staff : []).map(m => '<option value="'+m.id+'">'+esc(m.name)+' ('+esc(m.func||m.role||'')+')</option>').join('');
       ontvSel.addEventListener('change', () => {
         document.getElementById('ctLidVeld').style.display = ontvSel.value === 'lid' ? '' : 'none';
         document.getElementById('ctStaffVeld').style.display = ontvSel.value === 'staff' ? '' : 'none';

@@ -50,7 +50,7 @@ const dagVoor = (d) => {
 module.exports = ({ opslag, save, crypto, vandaag }) => {
 
   const nu = () => new Date().toISOString();
-  const dag = () => (typeof vandaag === 'function' ? vandaag() : new Date().toISOString().slice(0, 10));
+  const dag = () => (typeof vandaag === 'function' ? vandaag() : require('../../lib/klok').datum().toISOString().slice(0, 10));
 
   function bak() {
     return opslag.tak('feiten');

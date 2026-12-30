@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-30T08:15:15.308Z",
-    "commit": "1b0e53bf16",
+    "op": "2026-12-30T08:46:26.159Z",
+    "commit": "54d2e180ec",
     "boomVuil": false,
-    "boomAnders": 9,
+    "boomAnders": 6,
     "instrument": "scripts/verstrengeling.js",
     "node": "v26.15.1"
   },
@@ -15,7 +15,7 @@
   "primitiefVanaf": 3,
   "knopen": 1320,
   "randen": 3514,
-  "randenBinnenKnoop": 5878,
+  "randenBinnenKnoop": 5887,
   "randenBuitenBereik": 26,
   "perSoort": {
     "GEDEELDE_PRIMITIEF": 1140,
@@ -72010,7 +72010,7 @@
       "naar": "motor:db",
       "soort": "DOMEINRELATIE",
       "grond": "verklaard: de tegenrichting: pg/sync.js r.49 leest TX_SOORT uit het grootboek om te weten welke tabellen gedekt zijn. Wederkerig, en dat is hier de bedoeling: het protocol moet weten wat de opslag boekt",
-      "gewicht": 23,
+      "gewicht": 25,
       "omhoog": false,
       "lek": false,
       "wederkerig": true

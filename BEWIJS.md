@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4065 bestanden en 28203 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4065 bestanden en 28206 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -13,7 +13,7 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | | Aantal |
 |---|---|
 | toetsbestanden | 4065 |
-| losse beweringen (`test(...)`) | 28203 |
+| losse beweringen (`test(...)`) | 28206 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 927 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3705 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3502 bestanden, 27076 beweringen.
+3502 bestanden, 27079 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -606,7 +606,7 @@ toets omvalt.
 | `collectie-meervoudig.pg.test.js` | 2 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `collectie-meervoudig.test.js` | 30 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `collectie-snelpad.test.js` | 35 | gezakt op `===->!==#0` | HET EXACTE SNELPAD VAN DE COLLECTIEPOORT (server/db/collectie-snelpad.js) De betaalketen ververst betaalWaarheid met een bewerker die niets doet. Voor precies die aanroep heeft de SQLite-poort een snelpad. |
-| `collectie-transactie-sqlite.test.js` | 1 | gezakt op `===->!==#0` | De collectie-transactie tegen twee ECHTE processen op dezelfde SQLite-WAL. Eén verwachte revisie mag precies één keer winnen; een gooiende callback mag geen gewijzigde RAM- of schijfstaat achterlaten. |
+| `collectie-transactie-sqlite.test.js` | 3 | gezakt op `===->!==#0` | De collectie-transactie tegen twee ECHTE processen op dezelfde SQLite-WAL. Eén verwachte revisie mag precies één keer winnen; een gooiende callback mag geen gewijzigde RAM- of schijfstaat achterlaten. |
 | `collectie-voorvoegsel.test.js` | 7 | gezakt op `voorwaarde-omkeren#0` | HET VOORVOEGSEL VAN HET SNELPAD (server/db/collectie-snelpad-bewijs.js) De betaalketen ververst betaalWaarheid na elke nieuwe betaling. Vaak is de levende collectie dan letterlijk de laatst vastgelegde tekst plus een... |
 | `collega-namen.test.js` | 4 | gezakt op `liegpoort /api/` | De namenregel op de werkvloer: COLLEGA'S zien elkaar overal met de echte naam: het eigen rooster en team, het personeelsnetwerk tussen zaken van elk genre, en de ketenchat van de hulpdiensten. KLANTEN blijven op... |
 | `collegachat-presentatie.test.js` | 3 | gezakt op `===->!==#3` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
@@ -1157,7 +1157,7 @@ toets omvalt.
 | `golive-uitgangen.test.js` | 6 | gezakt op `!==->===#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `golive.test.js` | 7 | gezakt op `&&->||#0` | De generale repetitie voor live gaan: start de server ECHT in productiestand en bewijs dat hij zich dan ook zo gedraagt (demo dicht, geen dev-lekken, registreren en de technische pagina werken), dat een onveilige... |
 | `graafas.test.js` | 9 | gezakt op `===->!==#0` | DE GRAFEN EN HUN AS -- de meter die beslist of de aandachtlaag EEN laag wordt. WAAROM DEZE TOETS ZWAAR WEEGT. |
-| `grafsteen.pg.test.js` | 8 | slaat zichzelf over | DE GRAFSTEEN: EEN GEWISTE COLLECTIE BLIJFT GEWIST (TAKEN.md 4.38). HET GAT DAT DIT DICHT Elke node houdt een lokale snapshot als warme cache. |
+| `grafsteen.pg.test.js` | 9 | slaat zichzelf over | DE GRAFSTEEN: EEN GEWISTE COLLECTIE BLIJFT GEWIST (TAKEN.md 4.38). HET GAT DAT DIT DICHT Elke node houdt een lokale snapshot als warme cache. |
 | `grammatica.test.js` | 24 | gezakt op `===->!==#0` | DE RTG MOBILE INTERACTION GRAMMAR, machinaal gehandhaafd. De regels staan in GRAMMATICA.md; test/adaptief.test.js meet de laag eronder. |
 | `grand-integratie.pg.test.js` | 1 | gezakt op `liegpoort /api/` | De zwaarste integratietest tot nu toe: TWEE server-instances (A en B) die één echte PostgreSQL-store én één Redis-bus delen, en samen een volledige, gelijktijdige reis over meerdere genres afhandelen. Bewijst in één... |
 | `gratis-ondernemer.test.js` | 6 | gezakt op `liegpoort /api/` | De hele weg van een gratis ondernemer over de echte server: een gratis account meldt een zaak aan, RTG keurt haar goed, en zij gaat pas online nadat zij de verkoopafspraak met 15% commissie heeft aanvaard (PRIJZEN.md... |

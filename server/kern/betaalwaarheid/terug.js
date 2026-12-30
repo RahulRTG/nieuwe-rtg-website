@@ -98,15 +98,14 @@ module.exports = function teruglaag(ctx) {
     op.bezigSinds = nuIso(); op.naarBankAt = kende || op.bezigSinds; save(); // zo weet ook een andere server het (./gesprek.js)
     // Ook waar een verzoek pas aan het eind bewaart, staat het bedrag vast voordat de rail wordt gebeld, en de
     // uitkomst erna, wat de aanroeper ook zegt (./start.js). Na het vastleggen geldt de verse rij. Ging er
-    // intussen elders iets terug dat dit verzoek niet zag, dan klopt zijn sommetje niet en gaat er niets.
+    // intussen elders iets terug dat dit verzoek niet zag, dan klopt zijn sommetje niet en gaat er niets. Botste het
+    // al bij de opslag, dan net zo: een tweede kans (../../db/herkans.js) zag die ander wel, en betaalde alsnog terug.
     const gezien = new Set(opdrachten(r).map(x => x.id));
-    const keur = kaart => {
-      if (opdrachten(kaart.betaalWaarheid[id]).every(x => gezien.has(x.id))) return;
-      throw Object.assign(new Error('Er ging net al iets terug op deze betaling. Kijk eerst hoeveel er nog openstaat.'),
-        { code: 'TERUGBETALING_INGEHAALD', status: 409, nietVerstuurd: true });
-    };
+    const ingehaald = () => Object.assign(new Error('Op deze betaling veranderde net iets. Kijk eerst hoeveel er nog openstaat.'),
+      { code: 'TERUGBETALING_INGEHAALD', status: 409, nietVerstuurd: true });
+    const keur = kaart => { if (!opdrachten(kaart.betaalWaarheid[id]).every(x => gezien.has(x.id))) throw ingehaald(); };
     const nuVast = nee => Promise.resolve(vast && vast(nee));
-    const werk = nuVast(keur).then(() => {
+    const werk = nuVast(keur).catch(e => { throw e && e.code === 'PG_REQUEST_CONFLICT' ? ingehaald() : e; }).then(() => {
       const vers = doos()[id], deze = opdrachten(vers).find(x => x.id === op.id);
       return voerTerugbetaling({ r: vers, op: deze, centen, sleutel, invoer, betaal, nuIso, save, gebeurtenis, zetControle, boek, publiek })
         .catch(e => { if (e && e.nietVerstuurd === true) deze.naarBankAt = kende; throw e; })

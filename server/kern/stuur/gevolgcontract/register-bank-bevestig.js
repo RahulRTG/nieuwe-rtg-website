@@ -16,11 +16,12 @@ const BANK_BEVESTIG = Object.freeze({
     /* DE WERKWOORDEN GELDEN VOOR ALLE gedelegeerde handelingen -- anders is de
        lijst onwaar zodra een andere wordt bevestigd. Nagelezen (11 oktober 2026): de
        incassoronde en de reisteruggave boeken via boekAsync, de afstemming zet een
-       betaalopdracht op uitgevoerd of boekt hem terug, en bank.rood zet een limiet. De twee
+       betaalopdracht op uitgevoerd of boekt hem terug, bank.rood zet een limiet, en bank.krediet
+       stort de hoofdsom via boekAsync (30 december 2026). De twee
        stadshandelingen (30 december 2026) schrijven alleen in het stadsweefsel. Geen
        ervan bericht iemand of laadt code van buiten; het `seintje` van kern/pay na een
        teruggave is een SSE-signaal aan de eigen app van het lid en geen bericht. Een
-       ACHTSTE handeling laat de uitkomsttoets zakken. */
+       NEGENDE handeling laat de uitkomsttoets zakken. */
     veroorzaakt: ['GELD_BEWEGEN', 'SCHRIJVEN_ANDERMANS'],
     nooit: ['EXTERN_BEREIKEN', 'DERDENCODE_UITVOEREN', 'ONVERTROUWDE_BYTES'],
     voorwaarden: [
@@ -36,9 +37,9 @@ const BANK_BEVESTIG = Object.freeze({
           'want de tweede mens kan geen script zijn' },
       { soort: 'afgeleid', graad: 'vermoed',
         wat: 'de aangevraagde handeling (geld, of een opdracht in de stad) wordt uitgevoerd, met het lijf dat bij de AANVRAAG is bevroren',
-        uitkomsten: ['bank.afstemming', 'bank.incasso', 'bank.rood', 'connect.afrekening', 'reisbureau.teruggave',
+        uitkomsten: ['bank.afstemming', 'bank.incasso', 'bank.krediet', 'bank.rood', 'connect.afrekening', 'reisbureau.teruggave',
           'stad.energie', 'stad.onderhoud'],
-        reden: 'uitvoerders.get(a.actie) -- een gesloten set van zeven geregistreerde handelingen ' +
+        reden: 'uitvoerders.get(a.actie) -- een gesloten set van acht geregistreerde handelingen ' +
           '(routes/kantoren/bank-tweedehand.js, bank-afstemming.js, connect.js, reisteruggave.js en weefsel-vierogen.js). Wat elk ' +
           'daarvan veroorzaakt, staat in HUN contract en niet in dit; deze route bezit dat gevolg niet' },
       { soort: 'afgeleid', graad: 'vermoed',

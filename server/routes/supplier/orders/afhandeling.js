@@ -2,9 +2,9 @@
    een bon, de orderstatusketen en de terugbetaling. Krijgt de gedeelde
    kern een keer bij het opstarten vanuit routes/supplier/orders.js. */
 const { overgang } = require('../../../kern/horeca/bezorgovergang');
-const { bonTerug, terugTekst, nogTerugEuro, terugVelden } = require('../../../kern/pay/bonterug');
+const { nogTerugEuro } = require('../../../kern/pay/bonterug');
 module.exports = (kern) => {
-  const { app, broadcastSync, logActivity, managerOnly, notify, save, sectiesForOrder, sseToOffice, sseToSupplier, stationsForOrder, supplierAuth } = kern;
+  const { app, broadcastSync, logActivity, notify, save, sectiesForOrder, sseToOffice, sseToSupplier, stationsForOrder, supplierAuth } = kern;
   const { afhaalcode } = kern.codebewijsZaak;
   const { orderMetRef } = kern.transactiesZaak;
   /* Sluit de zaak een bestelling af, weigert of stort terug, dan gaat de
@@ -15,16 +15,8 @@ module.exports = (kern) => {
     try { await afhaalcode.sluit({ order: o, actor: 'zaak:' + req.supplier.code, reden }); return true; }
     catch (e) { return false; }
   };
-  /* Weigeren of terugstorten van een betaalde bon: eerst het geld, dan de stand.
-     Lukt het terugboeken niet, dan verandert er niets aan de bon. */
-  const stortTerug = async (o, req, oms) => {
-    const r = await bonTerug(kern.pay, o, oms);
-    if (r.error) return r;
-    Object.assign(o, terugVelden(new Date().toISOString()));
-    o.terugbetaling = { bedrag: o.total, op: o.refundedAt, door: (req.actor && req.actor.id) || null };
-    return r;
-  };
   const CODE_DICHT = ['geserveerd', 'geweigerd', 'opgehaald', 'bezorgd'];
+  const { stortTerug, euro, boekTerug } = require('./terugstorten')(kern, sluitCode);
 app.post('/api/supplier/order/sectie', supplierAuth, (req, res) => {
   const o = (x => x && x.supplierCode === req.supplier.code ? x : undefined)(orderMetRef(req.body.ref));
   if (!o) return res.status(404).json({ error: 'Bestelling niet gevonden.' });
@@ -101,10 +93,12 @@ app.post('/api/supplier/order/status', supplierAuth, async (req, res) => {
   if (mag.error) return res.status(mag.status).json({ error: mag.error, code: mag.code });
   if (CODE_DICHT.includes(status) && !(await sluitCode(o, req, 'bestelling ' + status)))
     return res.status(503).json({ error: 'De afhaalcode kon niet worden ingetrokken; de status is niet veranderd.' });
-  let retour = null;
+  // een BETAALDE bon weigeren is een terugbetaling: eerst het geld, dan de stand
+  let terugGeweigerd = null;
   if (status === 'geweigerd' && o.paid && !o.refunded) {
-    retour = await stortTerug(o, req, 'Bestelling geweigerd');
-    if (retour.error) return res.status(retour.status || 409).json({ error: retour.error, code: retour.code });
+    terugGeweigerd = await stortTerug(o, 'Bestelling geweigerd');
+    if (terugGeweigerd.error) return res.status(terugGeweigerd.status || 409).json({ error: terugGeweigerd.error, code: terugGeweigerd.code });
+    boekTerug(o, req, terugGeweigerd);
   }
   o.status = status;
   // een eindstand laat geen bezorgpunt achter; het adres blijft (NAVIGATIE.md N20)
@@ -112,38 +106,11 @@ app.post('/api/supplier/order/status', supplierAuth, async (req, res) => {
   save();
   broadcastSync([o.customerTier], 'orders');
   sseToOffice('sync', { scope: 'orders' });
-  if (o.customerKey) (notify.alleenMelding || notify)(o.customerKey, { icon: 'horeca', title: req.supplier.name, body: 'Uw bestelling is nu: ' + status + '.' + (retour ? ' ' + terugTekst(retour) : ''), scope: 'orders' });
+  if (o.customerKey) (notify.alleenMelding || notify)(o.customerKey, { icon: 'horeca', title: req.supplier.name, body: 'Uw bestelling is nu: ' + status + '.' +
+    (terugGeweigerd ? (terugGeweigerd.overgeslagen ? ' De zaak betaalt u ' + euro(nogTerugEuro(o, o.total)) + ' zelf terug.' : ' ' + euro(nogTerugEuro(o, o.total)) + ' staat terug op uw RTG Pay-saldo.') : ''), scope: 'orders' });
   (logActivity.alleenActiviteit || logActivity)(req.supplier.code, req.actor, 'zette ' + o.ref + ' op "' + status + '"');
   res.json({ ok: true, order: o });
 });
 
 // tafelreservering bevestigen of weigeren (elke medewerker, op eigen naam)
-
-app.post('/api/supplier/refund', supplierAuth, async (req, res) => {
-  if (!managerOnly(req, res)) return; // geld terugstorten is een management-handeling
-  const o = (x => x && x.supplierCode === req.supplier.code ? x : undefined)(orderMetRef(req.body.ref));
-  if (!o) return res.status(404).json({ error: 'Bestelling niet gevonden.' });
-  if (!o.paid) return res.status(409).json({ error: 'Deze bestelling is niet betaald.' });
-  /* DE GRENDEL HANGT AAN `refunded` EN NIET MEER AAN `paid`. Hieronder blijft
-     `paid` namelijk staan, dus zonder deze regel kon dezelfde bon twee keer
-     worden teruggestort -- en dan gaat er twee keer geld terug. */
-  if (o.refunded) return res.status(409).json({ error: 'Deze bestelling is al teruggestort.' });
-  /* EEN TERUGSTORTING IS EEN TWEEDE GEBEURTENIS, GEEN WISSER VAN DE EERSTE. `paid`
-     blijft dus staan (er IS betaald) en `refunded` zegt dat het geld niet meer bij de
-     zaak ligt, met een eigen datum. Anders verandert de omzet van een afgesloten maand
-     met terugwerkende kracht; gemeten met scripts/omzetproef.js: 45,00 -> 0,00. */
-  if (!(await sluitCode(o, req, 'bestelling teruggestort')))
-    return res.status(503).json({ error: 'De afhaalcode kon niet worden ingetrokken; er is niets teruggestort.' });
-  const retour = await stortTerug(o, req, 'Bestelling teruggestort');
-  if (retour.error) return res.status(retour.status || 409).json({ error: retour.error, code: retour.code });
-  o.status = 'terugbetaald';
-  if (o.geo) o.geo = null;   // er wordt niets meer bezorgd, dus ook geen punt meer (NAVIGATIE.md N20)
-  save();
-  (logActivity.alleenActiviteit || logActivity)(req.supplier.code, req.actor, 'stortte € ' + nogTerugEuro(o, o.total) + ' terug (' + o.ref + ')');
-  broadcastSync([o.customerTier], 'orders');
-  sseToOffice('sync', { scope: 'orders' });
-  (notify.alleenMelding || notify)(o.customerKey, { icon: 'betalen', title: req.supplier.name + ', terugstorting', body: terugTekst(retour), scope: 'orders' });
-  res.json({ ok: true, order: o });
-});
-
 };

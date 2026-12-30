@@ -8,7 +8,7 @@
    als de code, bewijst 100% weinig.
 
    Deze meter draait het om. Hij GENEREERT een vraag voor elk pad dat een rol mag
-   bedienen -- vandaag 176 -- en vraagt of dat pad in het werkveld overleeft. Het
+   bedienen, en vraagt of dat pad in het werkveld overleeft. Het
    corpus groeit dus mee met het platform: een nieuwe route brengt zijn eigen
    proef mee, en niemand hoeft een lijst bij te werken.
 
@@ -38,11 +38,12 @@
 const fs = require('fs');
 const path = require('path');
 const { stempel, eisSchoneBoom, magSchrijven } = require('./lib/stempel');
-const { toegestanePaden } = require('../server/kern/stuur/beleid');
+const { toegestanePaden, LEZEN } = require('../server/kern/stuur/beleid');
+const { alleRoutes } = require('./lib/routes');
 const { resolveer } = require('../server/kern/stuur/resolver');
 const { SYNONIEMEN } = require('../server/kern/stuur/resolver-woorden');
 
-const ROLLEN = ['member', 'supplier', 'staff'];
+const ROLLEN = Object.keys(LEZEN);
 const WORTEL = path.join(__dirname, '..');
 
 /* De omgekeerde brug: van het woord dat in een pad staat naar het woord dat een
@@ -70,19 +71,18 @@ const VORMEN = {
     woordenVan(p).slice(-2).map(mens).join(' van ') + ' zou kunnen doen voor mij vandaag'
 };
 
-function routesUitRegister() {
-  let reg;
-  try { reg = require('../IDEMPROEF.json'); } catch (e) { if (!e || (e.code !== 'ENOENT' && e.code !== 'MODULE_NOT_FOUND')) throw e; return null; }
-  return [...new Set((reg.perRoute || [])
-    .filter(r => r && r.methode === 'POST' && typeof r.pad === 'string').map(r => r.pad))].sort();
-}
-
-function bouw() {
-  const alle = routesUitRegister();
-  if (!alle || !alle.length) return { fout: 'IDEMPROEF.json ontbreekt of is leeg -- draai eerst: npm run idemproef' };
+function bouw(opties = {}) {
+  let routes;
+  try { routes = Object.hasOwn(opties, 'routes') ? opties.routes : alleRoutes(); }
+  catch (e) { return { fout: 'De actuele router kon niet worden gemeten: ' + e.message }; }
+  if (!Array.isArray(routes) || routes.some(r => !r || typeof r.pad !== 'string' || typeof r.methode !== 'string'))
+    return { fout: 'De actuele router heeft geen geldige routelijst.' };
+  const alle = [...new Set(routes.filter(r => r.methode === 'POST').map(r => r.pad))].sort();
+  if (!alle.length) return { fout: 'De actuele router bevat geen POST-routes.' };
   const perRol = {};
   for (const rol of ROLLEN) perRol[rol] = toegestanePaden(alle, rol);
   const paden = ROLLEN.flatMap(rol => perRol[rol].map(pad => ({ rol, pad })));
+  if (!paden.length) return { fout: 'Geen toegestane routerpaden gemeten; dekking is onbekend, niet 100%.' };
   const vormen = {};
   for (const [naam, maak] of Object.entries(VORMEN)) {
     let gevonden = 0, versmald = 0, veldSom = 0;
@@ -103,7 +103,9 @@ function bouw() {
     };
   }
   const laagste = Math.min(...Object.values(vormen).map(v => v.dekking));
-  return { paden: paden.length, perRol: Object.fromEntries(ROLLEN.map(r => [r, perRol[r].length])), vormen, laagste };
+  return { routebasis: { bron: 'scripts/lib/routes.js', aangebodenPost: alle.length,
+    grens: 'Actuele router en rolbeleid; vindbaarheid is geen autorisatie, uitvoering of effectbewijs.' },
+    paden: paden.length, perRol: Object.fromEntries(ROLLEN.map(r => [r, perRol[r].length])), vormen, laagste };
 }
 
 function main() {
@@ -135,4 +137,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { bouw, VORMEN, woordenVan };
+module.exports = { bouw, VORMEN, woordenVan, ROLLEN };

@@ -99,7 +99,8 @@ module.exports = sctx => {
         const huidig = bevoegd(g, antwoord, true, uitBronnen(waarden)); if (!huidig) return fout;
         // PostgreSQL: de bestaande kas- en bonfuncties wijzigen uitsluitend
         // deze werkkopie; hun save hoort bij de omliggende collectiecommit.
-        return require('../db/verzoekcontext').eigenWerk(() => wijzig(huidig, b));
+        const verzoek = require('../db/verzoekcontext'), h = verzoek.huidige();
+        return verzoek.eigenWerk(() => wijzig(huidig, b), h && h.naCommit);
       });
       return res.status(uit.body.status || uit.status).json(uit.body);
     }

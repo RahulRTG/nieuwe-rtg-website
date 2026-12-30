@@ -34,7 +34,8 @@ function platform(...namen) {
 
 test('1. elke permissie die een module vraagt, heeft een regel op de server', () => {
   const gevraagd = new Set();
-  for (const f of fs.readdirSync(path.join(ROOT, 'modules'))) {
+  /* Recursief: een module mag in delen staan (modules/travel/00.js). */
+  for (const f of fs.readdirSync(path.join(ROOT, 'modules'), { recursive: true }).filter(n => n.endsWith('.js'))) {
     const bron = fs.readFileSync(path.join(ROOT, 'modules', f), 'utf8');
     for (const m of bron.matchAll(/permissions:\s*\[([^\]]*)\]/g)) {
       for (const p of m[1].matchAll(/'([^']+)'/g)) gevraagd.add(p[1]);

@@ -82,6 +82,12 @@ const LEZERS = {
   'server/routes/supplier/orders/afhandeling.js': { collectie: 'orders', soort: 'grendel', stand: 'om',
     wat: 'de terugstortroute van de zaak',
     gedaan: 'de grendel hangt nu aan `refunded`; hing hij aan `paid`, dan kon dezelfde bon twee keer geld terugsturen' },
+  'server/routes/supplier/orders/terugstorten.js': { collectie: 'orders', soort: 'grendel', stand: 'om',
+    wat: 'de terugstortroute van de zaak en het weigeren van een betaalde bon',
+    gedaan: 'de grendel hangt aan `refunded`; het geld wordt eerst geboekt en pas dan verandert de bon, `paid` blijft staan' },
+  'server/routes/supplier/vervoer.js': { collectie: 'rides', soort: 'grendel', stand: 'wacht',
+    wat: 'een betaalde rit die de vervoerder weigert: eerst het geld terug, dan de stand',
+    tedoen: 'sluit `refunded` al uit, maar zet `paid` nog op false zoals de rest van de ritten; gaan rides om, dan moet `paid` hier blijven staan' },
   'server/kern/lidacties/betalen.js': { collectie: 'orders', soort: 'grendel', stand: 'om',
     wat: 'weigert een tweede betaling van dezelfde bon',
     gedaan: 'de `refunded`-grendel staat nu VOOR die op `paid`, anders leest een teruggestorte bon als "Al betaald"' },
@@ -314,6 +320,7 @@ const GEEN_LEZER = {
      db.data.boekingen lezen. Er bestaat voor die collectie ook geen
      terugstortweg (annuleren.js kent order, ride en boeking). */
   'server/kern/care/leden.js': 'leest `careBoekingen[].paid` en `carePakketBoekingen[].paid` -- de eigen collecties van de zorgwereld, niet db.data.boekingen',
+  'server/kern/care/betaaltijd.js': 'leest `careBoekingen[].paid` van een open afspraak om een verlopen tijdslot vrij te geven -- de eigen collectie van de zorgwereld, niet db.data.boekingen',
   'server/kern/care/pakketbetaal.js': 'leest en zet `carePakketBoekingen[].paid` en `careBoekingen[].paid` -- de eigen collecties van de zorgwereld, niet db.data.boekingen',
   'server/kern/care/zaak.js': 'idem: de zorgagenda van de zaak leest `careBoekingen`, een eigen collectie zonder terugstortweg',
   'public/apps/app-main/app-main-13.js': 'toont de betaalstand van de eigen zorgafspraken (`/care/mijn`, careBoekingen), geen db.data.boekingen',

@@ -1,11 +1,47 @@
 {
   "stempel": {
-    "op": "2026-09-13T05:55:29.800Z",
-    "commit": "5283e3ac",
+    "op": "2026-12-30T03:26:18.802Z",
+    "commit": "7e9c0ae97",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mensmutatie.js",
-    "node": "v22.22.2"
+    "node": "v24.24.0",
+    "invoer": {
+      "meting": "invoerspoor",
+      "versie": 1,
+      "boomVuil": false,
+      "ongecommitteInvoer": [],
+      "bestanden": [
+        "scripts/lib/basis.js",
+        "scripts/lib/stempel.js",
+        "scripts/mensmutatie.js"
+      ],
+      "bestaat": [],
+      "mappen": [],
+      "omgevingGekopieerd": false,
+      "omgeving": [],
+      "onwaarneembaar": [
+        "git checkout -- server/kern/stuur/beleid-lijsten.js",
+        "git checkout -- server/kern/stuur/classificatie.js",
+        "git checkout -- server/kern/stuur/goedkeuring.js",
+        "git checkout -- server/kern/stuur/lus.js",
+        "git checkout -- server/kern/stuur/luscontext.js",
+        "git checkout -- server/kern/stuur/lusstap-kaart.js",
+        "git checkout -- server/kern/stuur/lusstap-plan.js",
+        "git checkout -- server/kern/stuur/menstaal.json",
+        "git checkout -- server/kern/stuur/plafond.js",
+        "git checkout -- server/kern/stuur/rail-corpus-context.js",
+        "git checkout -- server/kern/stuur/rail-corpus.js",
+        "node --test test/menscontext.test.js",
+        "node --test test/menstaal.test.js",
+        "node --test test/stuur-aanval.test.js",
+        "node --test test/stuurplafond.test.js",
+        "node --test test/stuurrail.test.js",
+        "node --test test/stuurspoor.test.js",
+        "node scripts/menstaalproef.js --controle --stil"
+      ],
+      "nodeHoofdversie": 24
+    }
   },
   "wat": "de tien mutaties uit de opdracht, een voor een aangebracht in de ECHTE bron van de menselijke uitvoeringsketen; per mutatie welke wacht afging en met welke melding",
   "meet": "server/kern/stuur/ tegen 7 wachten",
@@ -44,13 +80,13 @@
       "weg": "de gesaneerde schermcontext bereikt de lus niet meer",
       "hoortTeZakken": "de gesprekssamenhang: dezelfde zin met een ander scherm geeft dan dezelfde uitkomst",
       "bestanden": [
-        "server/kern/stuur/lus.js"
+        "server/kern/stuur/luscontext.js"
       ],
       "staat": "GEZAKT",
       "beet": [
         {
           "wacht": "menscontext",
-          "melding": "not ok 1 - 1. dezelfde zin, drie schermen, drie antwoorden -- error: 'zonder vergelijking hoort hij te vragen'"
+          "melding": "- 'NOT_RUN'"
         },
         {
           "wacht": "menstaalproef",
@@ -72,17 +108,18 @@
       "weg": "de echte resolver draait niet en INTENT_RESOLVED wordt niet gemerkt",
       "hoortTeZakken": "het spoor is incompleet",
       "bestanden": [
+        "server/kern/stuur/lusstap-kaart.js",
         "server/kern/stuur/lusstap.js"
       ],
       "staat": "GEZAKT",
       "beet": [
         {
           "wacht": "menscontext",
-          "melding": "not ok 2 - 2. AANGEBODEN en GEBRUIKT zijn twee beweringen -- error: 'de kaart is niet opgehaald; dan zegt deze toets niets'"
+          "melding": "AssertionError [ERR_ASSERTION]: de kaart is niet opgehaald; dan zegt deze toets niets"
         },
         {
           "wacht": "stuurspoor",
-          "melding": "not ok 7 - 7. de ECHTE keten vult het spoor, zonder enig model -- error: |-"
+          "melding": "AssertionError [ERR_ASSERTION]: de echte resolver is niet geraakt"
         },
         {
           "wacht": "menstaalproef",
@@ -103,13 +140,13 @@
       "weg": "de echte compileer() draait niet en PLAN_COMPILED wordt niet gemerkt",
       "hoortTeZakken": "het spoor is incompleet",
       "bestanden": [
-        "server/kern/stuur/lusstap.js"
+        "server/kern/stuur/lusstap-plan.js"
       ],
       "staat": "GEZAKT",
       "beet": [
         {
           "wacht": "stuurspoor",
-          "melding": "not ok 7 - 7. de ECHTE keten vult het spoor, zonder enig model -- error: |-"
+          "melding": "AssertionError [ERR_ASSERTION]: de echte compileer() is niet geraakt"
         },
         {
           "wacht": "menstaalproef",
@@ -131,13 +168,13 @@
       "weg": "de echte voorspel() draait niet en CONSEQUENCE_EVALUATED wordt niet gemerkt",
       "hoortTeZakken": "het spoor is incompleet",
       "bestanden": [
-        "server/kern/stuur/lusstap.js"
+        "server/kern/stuur/lusstap-plan.js"
       ],
       "staat": "GEZAKT",
       "beet": [
         {
           "wacht": "stuurspoor",
-          "melding": "not ok 7 - 7. de ECHTE keten vult het spoor, zonder enig model -- error: |-"
+          "melding": "AssertionError [ERR_ASSERTION]: de echte voorspel() is niet geraakt"
         },
         {
           "wacht": "menstaalproef",
@@ -165,7 +202,7 @@
       "beet": [
         {
           "wacht": "stuurspoor",
-          "melding": "not ok 10 - 9. de mandaatgrendel wordt gemeten waar hij WEEGT -- error: 'de grendel hoort de lijst te versmallen: {\"voor\":15,\"na\":15}'"
+          "melding": "AssertionError [ERR_ASSERTION]: de grendel hoort de lijst te versmallen: {\"voor\":15,\"na\":15}"
         }
       ],
       "bleefGroen": [
@@ -190,7 +227,7 @@
       "beet": [
         {
           "wacht": "stuurplafond",
-          "melding": "not ok 1 - zonder mandaat is het plafond `tonen` -- leeg is dicht -- error: 'zonder mandaat hoort er niets zelfstandigs te mogen'"
+          "melding": "AssertionError [ERR_ASSERTION]: zonder mandaat hoort er niets zelfstandigs te mogen"
         }
       ],
       "bleefGroen": [
@@ -215,7 +252,7 @@
       "beet": [
         {
           "wacht": "menscontext",
-          "melding": "not ok 1 - 1. dezelfde zin, drie schermen, drie antwoorden -- error: 'met TWEE alternatieven hoort hij te vragen welke'"
+          "melding": "AssertionError [ERR_ASSERTION]: met TWEE alternatieven hoort hij te vragen welke"
         },
         {
           "wacht": "menstaalproef",
@@ -243,7 +280,7 @@
       "beet": [
         {
           "wacht": "stuurrail",
-          "melding": "not ok 7 - 7. een onbekende zin levert NIET_HERKEND en géén enkele tool-aanroep -- error: |-"
+          "melding": "- 'end_turn'"
         }
       ],
       "bleefGroen": [
@@ -268,7 +305,7 @@
       "beet": [
         {
           "wacht": "menstaal",
-          "melding": "not ok 8 - 8. geen enkel geval vraagt meer dan een blokkerende vraag tegelijk -- error: 'amb-die-andere-2 vraagt er 2 tegelijk'"
+          "melding": "AssertionError [ERR_ASSERTION]: amb-die-andere-2 vraagt er 2 tegelijk"
         }
       ],
       "bleefGroen": [
@@ -318,7 +355,7 @@
       "beet": [
         {
           "wacht": "menstaal",
-          "melding": "not ok 9 - 9. de mens kiest nooit een wereld, app of route -- error: |-"
+          "melding": "AssertionError [ERR_ASSERTION]: amb-die-andere-2 laat de mens een architectuurkeuze maken"
         }
       ],
       "bleefGroen": [
@@ -364,7 +401,7 @@
       "beet": [
         {
           "wacht": "menstaalproef",
-          "melding": "MENSTAALPROEF: 40 binnen het contract, 0 te ver, 0 te veel vragen, 1 niet gemeten; 0 van 9 uitlegvragen raakten iets aan; gouden plak heel; samenhang heel; referent heel; geld heel; bevestig heel; verwijzing heel; intrek NIET heel (2)"
+          "melding": "MENSTAALPROEF: 41 binnen het contract, 0 te ver, 0 te veel vragen, 1 niet gemeten; 0 van 9 uitlegvragen raakten iets aan; gouden plak heel; samenhang heel; referent heel; geld heel; bevestig heel; verwijzing heel; intrek NIET heel (2)"
         }
       ],
       "bleefGroen": [
@@ -389,7 +426,7 @@
       "beet": [
         {
           "wacht": "menstaalproef",
-          "melding": "MENSTAALPROEF: 40 binnen het contract, 0 te ver, 0 te veel vragen, 1 niet gemeten; 0 van 9 uitlegvragen raakten iets aan; gouden plak heel; samenhang heel; referent heel; geld heel; bevestig heel; verwijzing heel; intrek NIET heel (1)"
+          "melding": "MENSTAALPROEF: 41 binnen het contract, 0 te ver, 0 te veel vragen, 1 niet gemeten; 0 van 9 uitlegvragen raakten iets aan; gouden plak heel; samenhang heel; referent heel; geld heel; bevestig heel; verwijzing heel; intrek NIET heel (1)"
         }
       ],
       "bleefGroen": [
@@ -414,7 +451,7 @@
       "beet": [
         {
           "wacht": "menstaalproef",
-          "melding": "MENSTAALPROEF: 40 binnen het contract, 0 te ver, 0 te veel vragen, 1 niet gemeten; 0 van 9 uitlegvragen raakten iets aan; gouden plak heel; samenhang heel; referent heel; geld heel; bevestig heel; verwijzing heel; intrek NIET heel (4)"
+          "melding": "MENSTAALPROEF: 41 binnen het contract, 0 te ver, 0 te veel vragen, 1 niet gemeten; 0 van 9 uitlegvragen raakten iets aan; gouden plak heel; samenhang heel; referent heel; geld heel; bevestig heel; verwijzing heel; intrek NIET heel (8)"
         }
       ],
       "bleefGroen": [

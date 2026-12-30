@@ -51,6 +51,14 @@
         await laadZaken(); renderHulp(); openTab('hulp');
       } catch(e){ toast(e.message); renderHulp(); }
     });
+    const bb = document.getElementById('beterBtn');
+    if (bb) bb.addEventListener('click', async () => {
+      try {
+        await API.call('/staff/leave/beter', {});
+        toast(''+T('pd.ad.beterok','Je bent beter gemeld. Welkom terug!'));
+        await laadZaken(); renderHulp(); openTab('hulp');
+      } catch(e){ toast(e.message); }
+    });
     const vg = document.getElementById('vlGo');
     if (vg) vg.addEventListener('click', async () => {
       const van = document.getElementById('vlVan').value, tot = document.getElementById('vlTot').value;

@@ -11,7 +11,7 @@ const source = html.slice(html.indexOf('  var GEEN_ANTWOORD ='), html.indexOf(' 
 function harness() {
   const nodes = {}, requests = [], pending = {}, timers = [], rendered = [];
   const node = id => nodes[id] || (nodes[id] = {value: '', hidden: false, focus() {}, addEventListener(type, fn) { this[type] = fn; }});
-  const context = {$: node, veld: node('#veld'), staat: {}, document: {body: {setAttribute() {}}},
+  const context = {window: {}, $: node, veld: node('#veld'), staat: {}, document: {body: {setAttribute() {}}},
     api(url, body) {
       requests.push({url, body});
       if (url === '/api/comm/gesprek') return (pending[body.id] ||= deferred()).promise;

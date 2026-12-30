@@ -72,20 +72,37 @@
   /* De weergave (Licht, Donker, RTG Bordeaux): een voorkeur van dit toestel,
      hier in de <head> gezet zodat het scherm niet eerst licht opflitst. Zonder
      keuze blijft het attribuut weg en geldt de standaard uit tokens.css. */
-  var WEERGAVEN = ['licht', 'donker', 'rtg'];
+  var WEERGAVEN = ['licht', 'donker', 'rtg'], voorkeur = 'rtg.ds.weergave', oud = 'rtg_ds_weergave';
+  function stand(v) { return v === 'bordeaux' ? 'rtg' : WEERGAVEN.indexOf(v) >= 0 ? v : null; }
+  var gekozen = stand(!gast && d.documentElement.getAttribute('data-ds-weergave')) || 'licht';
+  try {
+    var bewaard = stand(w.localStorage.getItem(voorkeur)), eerder = stand(w.localStorage.getItem(oud));
+    gekozen = bewaard || eerder || gekozen;
+    if (!bewaard && eerder) w.localStorage.setItem(voorkeur, eerder === 'rtg' ? 'bordeaux' : eerder);
+    if (bewaard || eerder) w.localStorage.removeItem(oud);
+  } catch (e) { /* Bij geweigerde opslag blijven oude voorkeur en sessiekeuze behouden. */ }
   function weergave(kies) {
-    var v = kies;
-    try {
-      if (kies && WEERGAVEN.indexOf(kies) >= 0) w.localStorage.setItem('rtg_ds_weergave', kies);
-      else v = w.localStorage.getItem('rtg_ds_weergave');
-    } catch (e) {}
-    /* Bij een gast kleurt de keuze de vlakken die hij noemt (edge-gast.js); de
-       rest van dat document heeft nog zijn eigen weergave. */
-    var goed = WEERGAVEN.indexOf(v) >= 0;
-    (gast ? gast.vlakken() : [d.documentElement]).forEach(function (n) { if (goed) n.setAttribute('data-ds-weergave', v); });
-    return goed ? v : (!gast && d.documentElement.getAttribute('data-ds-weergave')) || 'licht';
+    var v = stand(kies);
+    if (v) {
+      gekozen = v;
+      try { w.localStorage.setItem(voorkeur, v === 'rtg' ? 'bordeaux' : v); }
+      catch (e) { /* De actuele keuze blijft bruikbaar zonder blijvende opslag. */ }
+    }
+    /* Een gast kleurt alleen zijn eigen DS-vlakken, nooit de legacyhost. */
+    (gast ? gast.vlakken() : [d.documentElement]).forEach(function (n) { n.setAttribute('data-ds-weergave', gekozen); });
+    Array.prototype.forEach.call(d.querySelectorAll('[data-ds-weergave-kies]'), function (knop) {
+      knop.setAttribute('aria-pressed', String(stand(knop.getAttribute('data-ds-weergave-kies')) === gekozen));
+    });
+    return gekozen;
   }
+  weergave.zet = weergave;
   weergave();
+  /* Ook open werkbladen en andere tabs volgen dezelfde voorkeur, zonder terugschrijven. */
+  w.addEventListener('storage', function (ev) {
+    if (ev.storageArea !== w.localStorage || (ev.key !== voorkeur && ev.key !== null)) return;
+    var v = ev.newValue === null ? 'licht' : stand(ev.newValue);
+    if (v) { gekozen = v; weergave(); }
+  });
   /* Waar het lid mee bezig was: alleen pad en titel van de schermen in dit
      tabblad, zodat de Edge ernaar terug kan vegen. Geen inhoud, geen query. */
   function bezig() {
@@ -125,6 +142,10 @@
   laadScript('/shared/edge/actiestaat.js');
   laadScript('/shared/edge/blikveld-hoofdactie.js');
   laadScript('/shared/edge/blikveld.js');
+  laadScript('/shared/edge/rahulzicht.js');
+  laadScript('/shared/edge/conceptwerk.js');
+  laadScript('/shared/rahul-tab/reisbewaren.js');
+  laadScript('/shared/edge/concepthost.js');
   laadScript('/ds/edge.js');
   laadScript('/ds/edge-modi.js');
   laadScript('/shared/rahul-tab/brengen.js');

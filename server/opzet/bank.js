@@ -7,7 +7,8 @@ module.exports = (kern, ctx) => {
    een schakelaar met DRIE standen (partner -> hybride -> eigen) die bepaalt hoe
    RTG Bank clearet: via de externe kaart-naad, als eigen emissie, of allebei.
    Eerst gemount zodat de bank en de kantoor-routes dezelfde regie delen. */
-const bankregie = require('../kern/bankregie').maakBankregie({ db, save, bijeen });
+const bankregie = require('../kern/bankregie').maakBankregie({ db, save, bijeen,
+  tegoed: () => kern.pay.ledentegoed() });
 Object.assign(kern, bankregie);
 /* De BEVOEGDHEID (kern/bevoegdheid.js): de zesde as naast de vijf van de
    functieschakelaars. Die vijf gaan over wie de gebruiker is en wat de beheerder
@@ -18,7 +19,8 @@ const bevoegd = require('../kern/bevoegdheid').maakBevoegdheid({
   vergunning: bankregie.bankVergunning,
   partnerRails: bankregie.bankPartnerRails,
   clearing: bankregie.bankClearing,
-  /* De terugstortstand bepaalt WELK GEZICHT de vermogens WALLET_SALDO en
+  /* De terugstortstand volgt uit het geldmodel (kern/bankregie/geldmodel.js)
+     en bepaalt WELK GEZICHT de vermogens WALLET_SALDO en
      LID_UITBETALING hebben: gesloten circuit (een besluit, beperkt netwerk) of
      inwisselbaar saldo (een rail met een e-geldvergunning). Een schakelaar die
      de juridische positie verandert, hoort die verandering ook meteen in de
@@ -39,6 +41,8 @@ kern.bevoegd = bevoegd;
    kern/pay/terug.js elke terugstorting -- dat is de veilige kant, maar het is
    niet de bedoeling. Late binding, want bevoegdheid wordt na pay gemount. */
 if (kern.pay && kern.pay.koppelBevoegdTerug) kern.pay.koppelBevoegdTerug(id => bevoegd.mag(id));
+// in geldmodel B komt er geen nieuw saldo bij (kern/pay/vrijgavepoort.js)
+if (kern.pay && kern.pay.vrijgavePoort) kern.pay.vrijgavePoort.koppelGeldmodel(bankregie.bankNieuwSaldoDicht);
 /* EN DE RUGDEKKING AANSLUITEN. Zonder deze regel valt kern/rugdekking/beurs.js
    terug op zijn eigen schakelaar en weegt niemand de RAIL mee: dan legt het
    kantoor een beurs vast die RTG niet kan uitbetalen. Dezelfde late binding en

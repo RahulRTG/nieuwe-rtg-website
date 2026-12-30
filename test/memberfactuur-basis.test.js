@@ -28,7 +28,7 @@ function zaaiBestaandeDossiers() {
     accounts.init();
     const uit = {};
     for (const [naam, tier] of [
-      ['gratis', 'guest'], ['ander', 'rtg'], ['terug', 'rtg'], ['verlopen', 'rtg']
+      ['gratis', 'guest'], ['ander', 'rtg'], ['terug', 'rtg'], ['verlopen', 'rtg'], ['afgebroken', 'rtg']
     ]) {
       const email = 'factuur-basis-' + naam + '@example.test';
       const user = accounts.createUserSync({
@@ -105,6 +105,14 @@ async function pdf(pad, body, token) {
   const tekst = Buffer.from(await r.arrayBuffer()).toString('latin1');
   assert.ok(tekst.startsWith('%PDF-1.4'));
   return tekst;
+}
+
+// een ondertekende melding van de bank over deze betaling
+async function meldt(type, p) {
+  const body = JSON.stringify({ id: 'evt_' + type + '_' + p.id, type, data: { object: p } }), t = Math.floor(Date.now() / 1000);
+  const r = await fetch(base + '/api/betaal/webhook', { method: 'POST', headers: { 'Content-Type': 'application/json',
+    'stripe-signature': 't=' + t + ',v1=' + crypto.createHmac('sha256', secret).update(t + '.' + body).digest('hex') }, body });
+  assert.equal(r.status, 200, await r.text());
 }
 
 async function betaalEigen(lid) {
@@ -210,6 +218,22 @@ test('na vrijwillige downgrade blijven eigen factuur en betaling bereikbaar', as
   assert.ok((await pdf('/api/factuur', { invoiceId: lid.invoice.id }, lid.token)).includes(lid.invoice.id));
   assert.ok((await pdf('/api/facturen/overzicht', {}, lid.token)).includes(lid.invoice.id));
   await betaalEigen(lid);
+});
+
+test('brak de bank de betaling af, dan betaalt het lid dezelfde factuur met dezelfde knop alsnog, en een keer', async () => {
+  const lid = await bestaandLid('afgebroken'), voor = gestart;
+  const tik = async () => { const r = await json('/api/pay', { invoiceId: lid.invoice.id }, lid.token); assert.equal(r.status, 200, JSON.stringify(r.body)); return r.body.intents[0].betalingId; };
+  const bijBank = id => [...intents.values()].find(p => p.metadata.referentie === id);
+  const eerste = await tik();
+  Object.assign(bijBank(eerste), { status: 'canceled' }); await meldt('payment_intent.canceled', bijBank(eerste));
+  const tweede = await tik();
+  assert.notEqual(tweede, eerste, 'de afgebroken poging is af');
+  assert.deepEqual([await tik(), gestart], [tweede, voor + 2], 'en de nieuwe loopt: nog een tik begint er geen derde');
+  const p = Object.assign(bijBank(tweede), { status: 'succeeded' }); p.amount_received = p.amount;
+  await meldt('payment_intent.succeeded', p);
+  const factuur = (await json('/api/state', {}, lid.token)).body.state.invoices[0];
+  assert.deepEqual([factuur.status, factuur.betaalBewijzen.length], ['paid', 1]);
+  assert.equal((await api('/api/pay', { invoiceId: lid.invoice.id }, lid.token)).status, 409);
 });
 
 test('anonieme en demo-gastsessies houden geen factuur- of betaaltoegang', async () => {

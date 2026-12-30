@@ -44,7 +44,8 @@ const api = (pad, body, token) => fetch(base + '/api/' + pad, {
   body: JSON.stringify(body || {})
 }).then(async r => ({ status: r.status, body: await r.json().catch(() => ({})) }));
 
-const zet = (stand) => api('office/bank/terugstorting', { stand }, office);
+const MODEL = { open: 'partner', gesloten: 'gesloten' };   // de stand volgt uit het geldmodel
+const zet = (stand) => api('office/bank/terugstorting', { model: MODEL[stand] || stand, tegoedGezien: true }, office);
 const matrix = () => api('office/bank/bevoegdheid', {}, office).then(r => r.body);
 const regel = (m, id) => m.regels.find(x => x.id === id);
 

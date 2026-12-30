@@ -12,6 +12,9 @@ const S = '../../server/';
 // drie bellers kiezen hun host niet zelf: een vast adres, of alleen het eigen netwerk
 const HOST = { handelsbron: 'www.kvk.nl', kvk: 'api.kvk.nl', spraak: 'spraak.local', opname: 'opname.local' };
 const naam = kort => HOST[kort] || kort + '.bel.example';
+/* De SSO-ophaler weigert een naam die naar binnen wijst. De doos staat op deze machine, dus noemt
+   deze opstelling die twee hosts, net als een instelling met een provider op haar eigen netwerk. */
+process.env.RTG_SSO_INTERN_HOSTS = [naam('idp'), naam('idptoken')].join(',');
 const web = (kort, p) => 'https://' + naam(kort) + ':' + p.web + '/';
 
 /* Voor wie alleen een uitslag teruggeeft: een mislukking is hier een fout. */

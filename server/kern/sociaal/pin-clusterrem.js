@@ -14,6 +14,7 @@
    bestaande relaties blijven werken. */
 'use strict';
 const { normaliseer } = require('./pin-formaat');
+const { eenTel } = require('../../db/terugdraaien');   // een verzoek telt een keer, ook als de server het zelf opnieuw begint
 
 module.exports = ({ crypto }) => {
   const url = process.env.REDIS_URL;
@@ -39,9 +40,7 @@ module.exports = ({ crypto }) => {
     }
     return verbinding;
   }
-  async function tel(c, sleutel, vensterMs) {
-    return Number(await c.eval(script, [sleutel], [vensterMs]));
-  }
+  const tel = (c, sleutel, vensterMs) => eenTel(script, sleutel, async () => Number(await c.eval(script, [sleutel], [vensterMs])));
   async function voor({ actor, bron }) {
     if (!url) return verplicht
       ? { ok: false, status: 503, error: 'De gedeelde PIN-beveiliging is verplicht maar niet beschikbaar.' }

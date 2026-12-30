@@ -69,6 +69,19 @@ module.exports = (ctx) => {
     return { status: 200, ok: true };
   }
 
+  // Alleen identificatie en actuele domeinstatus: geen volledig dossier voor
+  // het vinden van een zaak. De detailroute blijft eigenaar van de inhoud.
+  function lusZaken(key, offset = 0) {
+    if (!Number.isSafeInteger(offset) || offset < 0)
+      return { status: 400, error: 'De positie in de zakenlijst is ongeldig.' };
+    const alle = (caseLijst(key) || []).filter(c => c.werkwijze === 'voorstel');
+    const zaken = alle.slice(offset, offset + 50).map(c => ({
+      id: c.id, titel: c.titel, status: c.status
+    }));
+    return { status: 200, zaken,
+      volgendeOffset: offset + zaken.length < alle.length ? offset + zaken.length : null };
+  }
+
   function lusLid(key, id) {
     const { c, fout } = vind(key, id);
     if (fout) return fout;
@@ -81,5 +94,5 @@ module.exports = (ctx) => {
       tijdlijn: R.tijdlijn(c).map(r => ({ wat: r.wat, van: r.van, tot: r.tot })) };
   }
 
-  return { lusIntake, lusToelichting, lusVerrassing, lusLid };
+  return { lusIntake, lusToelichting, lusVerrassing, lusLid, lusZaken };
 };

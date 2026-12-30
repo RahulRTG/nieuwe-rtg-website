@@ -185,9 +185,21 @@ test('2. het bord van de chauffeur: de eigen vloot, en een rit die nog op de mar
     'maar deze aanvraag rijdt nog niet: hij is van niemand');
   assert.equal(na.body.open.concat(na.body.lopend).filter(o => o.ref === ref).length, 1,
     'de aanvraag staat precies één keer op het bord');
+  /* De markt is voor wie kan rijden (kern/mobiliteit/dispatch.js). Zonder wagen
+     ziet de buurzaak de rit niet; met een eigen wagen wel, en dan zonder te
+     weten wie de reiziger is. Beide kanten, anders slaagt ook een leeg bord. */
+  const zonderVloot = await api('/api/staff/mob/mijn', {}, ovPda);
+  assert.deepEqual(zonderVloot.body.vloot, [], 'de vloot van MKKX is niet die van de buurzaak');
+  assert.equal(zonderVloot.body.open.some(o => o.ref === ref), false, 'zonder eigen wagen blijft de markt dicht');
+  const wagen = await api('/api/supplier/mob/voertuig', { categorie: 'taxi', naam: 'Buurwagen',
+    loc: { lat: 38.9087, lng: 1.4327 }, energieNiveau: 80, bestuurder: 'chauffeur-buur' }, ovBaas);
+  assert.equal(wagen.status, 200, wagen.body.error || '');
   const buur = await api('/api/staff/mob/mijn', {}, ovPda);
-  assert.ok(buur.body.open.some(o => o.ref === ref), 'de markt is voor elke vervoerder in dezelfde stad');
-  assert.deepEqual(buur.body.vloot, [], 'maar de vloot van MKKX is niet die van de buurzaak');
+  assert.deepEqual(buur.body.vloot.map(a => a.id), [wagen.body.asset.id], 'alleen de eigen wagen op het eigen bord');
+  const opMarkt = buur.body.open.find(o => o.ref === ref);
+  assert.ok(opMarkt, 'met een eigen wagen ziet de vervoerder in dezelfde stad de vrije rit');
+  assert.equal(opMarkt.opDeMarkt, true);
+  assert.equal(opMarkt.reizigerCodenaam, null, 'maar niet wie de reiziger is');
 });
 
 test('3. de positieprik: alleen op de eigen rit, en alleen met een echt punt', async () => {

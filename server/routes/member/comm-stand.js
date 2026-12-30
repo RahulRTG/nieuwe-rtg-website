@@ -11,36 +11,36 @@
    Net zo dun als de andere helft: auth, doorgeven aan kern/comm, antwoord
    terug. Elke regel staat in de kern, want daar komt ook elke andere module
    langs. */
-module.exports = ({ app, auth, geenGast, comm, commAi, fout, mij, poort }) => {
+module.exports = ({ app, auth, geenGast, comm, commAi, fout, mij, poort, contextVoor }) => {
   app.post('/api/comm/wijzig', auth, (req, res) => {
     if (geenGast(req, res)) return;
-    try { poort.schrijf(mij(req), req.body.id, req.body.tekst); comm.wijzig(mij(req), req.body.id, req.body.berichtId, req.body.tekst); res.json({ ok: true }); }
+    try { contextVoor(req); poort.schrijf(mij(req), req.body.id, req.body.tekst); comm.wijzig(mij(req), req.body.id, req.body.berichtId, req.body.tekst); res.json({ ok: true }); }
     catch (e) { fout(res, e); }
   });
   app.post('/api/comm/wis', auth, (req, res) => {
     if (geenGast(req, res)) return;
-    try { comm.wis(mij(req), req.body.id, req.body.berichtId); res.json({ ok: true }); }
+    try { contextVoor(req); comm.wis(mij(req), req.body.id, req.body.berichtId); res.json({ ok: true }); }
     catch (e) { fout(res, e); }
   });
   app.post('/api/comm/reactie', auth, (req, res) => {
     if (geenGast(req, res)) return;
-    try { poort.schrijf(mij(req), req.body.id); res.json({ ok: true, reacties: comm.reactie(mij(req), req.body.id, req.body.berichtId, req.body.teken) }); }
+    try { contextVoor(req); poort.schrijf(mij(req), req.body.id); res.json({ ok: true, reacties: comm.reactie(mij(req), req.body.id, req.body.berichtId, req.body.teken) }); }
     catch (e) { fout(res, e); }
   });
 
   app.post('/api/comm/lees', auth, (req, res) => {
     if (geenGast(req, res)) return;
-    try { res.json({ ok: true, stand: comm.lees(mij(req), req.body.id) }); }
+    try { contextVoor(req); res.json({ ok: true, stand: comm.lees(mij(req), req.body.id) }); }
     catch (e) { fout(res, e); }
   });
   app.post('/api/comm/vlag', auth, (req, res) => {
     if (geenGast(req, res)) return;
-    try { res.json({ ok: true, stand: comm.vlag(mij(req), req.body.id, req.body.vlag, !!req.body.aan) }); }
+    try { contextVoor(req); res.json({ ok: true, stand: comm.vlag(mij(req), req.body.id, req.body.vlag, !!req.body.aan) }); }
     catch (e) { fout(res, e); }
   });
   app.post('/api/comm/concept', auth, (req, res) => {
     if (geenGast(req, res)) return;
-    try { res.json({ ok: true, stand: comm.concept(mij(req), req.body.id, req.body.tekst) }); }
+    try { contextVoor(req); res.json({ ok: true, stand: comm.concept(mij(req), req.body.id, req.body.tekst) }); }
     catch (e) { fout(res, e); }
   });
 
@@ -49,7 +49,7 @@ module.exports = ({ app, auth, geenGast, comm, commAi, fout, mij, poort }) => {
      te kosten. */
   app.post('/api/comm/typt', auth, (req, res) => {
     if (geenGast(req, res)) return;
-    try { poort.schrijf(mij(req), req.body.id); comm.typtNu(mij(req), req.body.id); res.json({ ok: true }); }
+    try { contextVoor(req); poort.schrijf(mij(req), req.body.id); comm.typtNu(mij(req), req.body.id); res.json({ ok: true }); }
     catch (e) { fout(res, e); }
   });
 
@@ -58,13 +58,14 @@ module.exports = ({ app, auth, geenGast, comm, commAi, fout, mij, poort }) => {
      de kern, zodat hij ook geldt als een module hem aanroept. */
   app.post('/api/comm/por', auth, (req, res) => {
     if (geenGast(req, res)) return;
-    try { poort.schrijf(mij(req), req.body.id); comm.nudge(mij(req), req.body.id); res.json({ ok: true }); }
+    try { contextVoor(req); poort.schrijf(mij(req), req.body.id); comm.nudge(mij(req), req.body.id); res.json({ ok: true }); }
     catch (e) { fout(res, e); }
   });
 
   app.post('/api/comm/zoek', auth, (req, res) => {
     if (geenGast(req, res)) return;
-    try { res.json({ ok: true, ...comm.zoek(mij(req), req.body.vraag) }); }
+    try { res.json({ ok: true, ...comm.zoek(mij(req), req.body.vraag,
+      { levenscontext: req.body.levenscontext, zicht: poort.zicht(mij(req)) }) }); }
     catch (e) { fout(res, e); }
   });
 
@@ -77,9 +78,10 @@ module.exports = ({ app, auth, geenGast, comm, commAi, fout, mij, poort }) => {
     if (!commAi) return res.status(503).json({ error: 'De AI is nu niet bereikbaar.' });
     try {
       const taak = String(req.body.taak || 'samenvat');
-      const uit = taak === 'concept' ? await commAi.concept(mij(req), req.body.id, req.body.wens)
-        : taak === 'afspraken' ? await commAi.afspraken(mij(req), req.body.id)
-          : await commAi.samenvat(mij(req), req.body.id);
+      const opties = { levenscontext: req.body.levenscontext };
+      const uit = taak === 'concept' ? await commAi.concept(mij(req), req.body.id, req.body.wens, opties)
+        : taak === 'afspraken' ? await commAi.afspraken(mij(req), req.body.id, opties)
+          : await commAi.samenvat(mij(req), req.body.id, opties);
       if (!uit.ok) return res.status(uit.status || 503).json({ error: uit.reden });
       res.json(uit);
     } catch (e) { fout(res, e); }

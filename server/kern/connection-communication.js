@@ -1,6 +1,7 @@
 'use strict';
 
 const Consent = require('./connection-consent');
+const { eenTel } = require('../db/terugdraaien');   // een verzoek telt een keer, ook als de server het zelf opnieuw begint
 const CALL_TYPES = Object.freeze({ voice: 'connection.voice', video: 'connection.video' });
 
 module.exports = function maakConnectionCommunication({ product, db, save, crypto, media, schoon,
@@ -33,10 +34,12 @@ module.exports = function maakConnectionCommunication({ product, db, save, crypt
     binding(actor, c.counterpart, c.scope, capability), now());
 
   function limit(actor, kind, maximum, ms) {
-    const k = actor + ':' + kind, t = Date.now();
-    const xs = (rates.get(k) || []).filter(x => x > t - ms);
-    if (xs.length >= maximum) return false;
-    xs.push(t); rates.set(k, xs); return true;
+    const k = actor + ':' + kind;
+    return eenTel(rates, k, () => {
+      const t = Date.now(), xs = (rates.get(k) || []).filter(x => x > t - ms);
+      if (xs.length >= maximum) return false;
+      xs.push(t); rates.set(k, xs); return true;
+    });
   }
   const mediaService = require('./connection-communication-media')({ product, root, media, crypto,
     ticketSecret, context, isBlocked, limit, save, id, now });

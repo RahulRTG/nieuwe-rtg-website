@@ -1,9 +1,11 @@
 /* Care (deelmodule): de ledenkant: de veilige intake-deling (vervalt
    vanzelf), het aanbod, boeken, betalen en mijn behandelingen.
    Krijgt de gedeelde context een keer bij het opstarten vanuit kern/care.js. */
+const hoogstens = require('../../db/hoogstens');
+
 module.exports = (ctx) => {
   const { save, crypto, schoon, notify, zorgVoor, zorgMee,
-    nu, vandaag, eur, INTAKE_DAGEN, lijsten, aanbiederVan, behandelingVan, intakeActief } = ctx;
+    nu, vandaag, INTAKE_DAGEN, lijsten, aanbiederVan, behandelingVan, intakeActief } = ctx;
   const C = ctx.opslag || require('./opslag')(ctx); // ./opslag.js, gebouwd in ../care.js
   const kluisje = ctx.intakesleutel || require('./intakesleutel')(); // art. 9: per veld, gebonden aan de rij
   const intakebron = require('./intakebron')({ intakeActief, intakesleutel: kluisje, healthVault: ctx.healthVault });
@@ -11,6 +13,7 @@ module.exports = (ctx) => {
     intakes: () => C.bak('careIntake'), save, crypto, schoon, notify, nu,
     boekingen: () => C.bak('careBoekingen'), vandaag, INTAKE_DAGEN, lijsten, aanbiederVan, intakeActief, kluisje, healthVault: ctx.healthVault
   });
+  const { BETAALTIJD_MS, verlopenOnbetaald } = require('./betaaltijd');
 
   // annuleren en terugbetalen; de deelbestanden delen dit ene exemplaar via ctx
   const annuleren = ctx.annuleren = ctx.annuleren || require('./annuleren')(ctx);
@@ -49,9 +52,9 @@ module.exports = (ctx) => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(datum) || datum < vandaag()) return { status: 400, error: 'Kies een dag vanaf vandaag.' };
     if (!(b.tijden || []).includes(tijd)) return { status: 400, error: 'Kies een tijdslot van deze behandeling.' };
     // de behandelaar kan maar een gezelschap per slot hebben
-    const bezet = C.bak('careBoekingen').find(x => x.aanbiederId === a.id && x.behandelaarId === b.behandelaarId &&
-      x.datum === datum && x.tijd === tijd && !['geannuleerd'].includes(x.status));
-    if (bezet) return { status: 409, error: 'Dat tijdslot is al bezet. Kies een ander moment.' };
+    const ditSlot = x => x.aanbiederId === a.id && x.behandelaarId === b.behandelaarId &&
+      x.datum === datum && x.tijd === tijd && x.status !== 'geannuleerd' && !verlopenOnbetaald(x);
+    if (C.bak('careBoekingen').some(ditSlot)) return { status: 409, error: 'Dat tijdslot is al bezet. Kies een ander moment.' };
     const zorg = zorgMee(sess.key, { zaak: 'care:' + a.id, reden: 'zorgprofiel gedeeld bij een zorgboeking' });
     const boeking = {
       id: crypto.randomBytes(4).toString('hex'),
@@ -74,6 +77,7 @@ module.exports = (ctx) => {
     }
     C.bak('careBoekingen').unshift(boeking);
     C.zetBak('careBoekingen', C.bak('careBoekingen').slice(0, 200000));
+    hoogstens('careBoekingen', ditSlot, 1);
     save();
     // Een eenmalige eigen projectie; de boekingsopslag bevat geen medische inhoud.
     return { ok: true, boeking: Object.assign({}, boeking, { intake: tekst || null, zorg }) };
@@ -94,7 +98,7 @@ module.exports = (ctx) => {
     if (!bk) return { status: 404, error: 'Boeking niet gevonden.' };
     if (bk.status === 'geannuleerd') return { status: 409, error: 'Deze afspraak is geannuleerd. Er is niets afgeschreven.' };
     if (bk.paid) return { status: 409, error: 'Al betaald.' };
-    if (Date.now() - Date.parse(bk.at) > 30 * 60000) return { status: 410, error: 'Deze boeking is verlopen. Boek opnieuw.' };
+    if (Date.now() - Date.parse(bk.at) > BETAALTIJD_MS) return { status: 410, error: 'Deze boeking is verlopen. Boek opnieuw.' };
     const a = aanbiederVan(bk.aanbiederId);
     if (!a || !a.supplierCode) return { status: 409, error: 'Deze aanbieder kan nog geen betaling ontvangen. Er is niets afgeschreven.' };
     if (typeof ctx.betaalZaak !== 'function') return { status: 503, error: 'RTG Pay is niet aangesloten; er is niets afgeschreven.' };

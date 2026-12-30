@@ -13,6 +13,7 @@ const vertaler = require('../translate');
 const { NL2EN } = require('../translate/woordenboek');
 
 const { legInlogVast } = require('../kern/identiteit/inlogherkomst');
+const { eenTel } = require('../db/terugdraaien');   // een verzoek telt een keer, ook als de server het zelf opnieuw begint
 
 module.exports = (kern) => {
   const { app, intakeStart, intakeZeg, accounts, stateFor, tweefactor, logInlog } = kern;
@@ -27,7 +28,7 @@ module.exports = (kern) => {
 
   // klein slot per IP: hooguit 40 berichten per minuut (een mens haalt dat niet)
   const tempo = new Map();
-  function teSnel(ip) {
+  const teSnel = ip => eenTel(tempo, ip, () => {
     const nu = Date.now();
     const t = tempo.get(ip) || { n: 0, tot: nu + 60000 };
     if (nu > t.tot) { t.n = 0; t.tot = nu + 60000; }
@@ -35,7 +36,7 @@ module.exports = (kern) => {
     tempo.set(ip, t);
     if (tempo.size > 5000) tempo.clear(); // vangnet tegen geheugengroei
     return t.n > 40;
-  }
+  });
 
   /* Rahuls zin naar het Engels, met de zorg die de poort verdient: eerst de
      hele tekst exact in het woordenboek (de vaste ballotage- en entreezinnen

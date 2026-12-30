@@ -37,9 +37,11 @@ const SCHERMEN = ['office', 'app', 'bestanden', 'reizen-veilig', 'reizen',
   'avond', 'belastingkantoor', 'browser', 'clips', 'concern', 'defensie', 'galerij', 'gemeenteloket', 'gemeentepda',
   'genootschap', 'home', 'klankwerk', 'labpas', 'lesmaker', 'luchthaven', 'mall', 'marechaussee', 'media', 'muziek',
   'onderneming', 'ov', 'overheidspda', 'partner-worden', 'passkeys', 'podium', 'rechtbank', 'rijksloket', 'rtgid',
-  'rtgschool', 'scanner', 'sitemaker', 'sportclub', 'techniek', 'theater', 'thuis', 'websitestudio',
+  'rtgschool', 'scanner', 'sitemaker', 'sportclub', 'table', 'techniek', 'theater', 'thuis', 'websitestudio',
   'boardroom', 'boeken', 'foodcourt', 'hotels', 'mijn-post', 'nieuws', 'reisboek', 'rtmail', 'salon',
-  'sport', 'uitgaan', 'vluchten', 'wonen', 'zaal', 'kantoor-geld', 'kantoor-stad'];
+  'sport', 'uitgaan', 'vluchten', 'wonen', 'zaal',
+  /* Sinds 29 december 2026: het Privékantoor (gekozen zaak) en de training. */
+  'lifestyle', 'training', 'kantoor-geld', 'kantoor-stad'];
 /* De volgorde die het register eist: eerst de leer, dan de delen, dan het register.
    De objectpoort (shared/objectverwijzing.js, stap 20) is zo'n deel: het register
    pakt hem bij het laden, en zonder poort gaat er geen object door. */

@@ -1,30 +1,30 @@
 {
  "stempel": {
-  "op": "2026-12-30T13:30:47.857Z",
-  "commit": "f47b8fcb9",
+  "op": "2026-12-30T16:55:51.886Z",
+  "commit": "79e9c84f2",
   "boomVuil": false,
-  "boomAnders": 2,
+  "boomAnders": 11,
   "instrument": "scripts/refundmigratie.js",
-  "node": "v22.24.0"
+  "node": "v24.24.0"
  },
  "soort": "meting",
  "uitleg": "Welke lezer van een betaalstand (`paid`) kan mee naar de tegenboeking. Orders zijn om; rides, tickets en boekingen niet. Dit telt de lezers en wijst ze aan; het VERKLAART ze niet -- een lezer staat op onbekend tot iemand hem met de hand heeft ingedeeld.",
  "grens": "De toewijzing van een bestand aan een collectie is lexicaal en dus een BOVENgrens: een bestand dat twee collecties noemt, staat bij allebei. Elke rij draagt daarom zijn `leesbreedte` -- `venster` is toegewezen uit vijftien regels rond de treffer en is scherp, `bestand` uit het hele bestand en is ruim. Het zegt ook niets over of een verklaring KLOPT -- alleen dat de plek nog bestaat. En het ziet geen lezer die de betaalstand via een hulpfunctie leest zonder `.paid` te noemen; dat is een ONDERgrens die naast de bovengrens staat en er niet tegen wegvalt.",
  "perCollectie": {
   "orders": {
-   "verklaard": 38,
+   "verklaard": 39,
    "onbekend": 0,
-   "om": 19,
+   "om": 20,
    "geenWerk": 19,
    "wacht": 0,
    "scherm": 7
   },
   "rides": {
-   "verklaard": 4,
+   "verklaard": 5,
    "onbekend": 0,
    "om": 1,
    "geenWerk": 1,
-   "wacht": 2,
+   "wacht": 3,
    "scherm": 0
   },
   "tickets": {
@@ -146,7 +146,7 @@
   },
   {
    "bestand": "server/kern/ervaring/leden/annuleren.js",
-   "treffers": 3,
+   "treffers": 4,
    "laag": "server",
    "leesbreedte": "venster",
    "collectie": "orders",
@@ -190,7 +190,7 @@
   },
   {
    "bestand": "server/kern/fiscaal/omzetposten.js",
-   "treffers": 3,
+   "treffers": 2,
    "laag": "server",
    "leesbreedte": "venster",
    "collectie": "orders",
@@ -584,7 +584,7 @@
   },
   {
    "bestand": "server/routes/supplier/orders/afhandeling.js",
-   "treffers": 2,
+   "treffers": 1,
    "laag": "server",
    "leesbreedte": "venster",
    "collectie": "orders",
@@ -592,6 +592,17 @@
    "stand": "om",
    "wat": "de terugstortroute van de zaak",
    "gedaan": "de grendel hangt nu aan `refunded`; hing hij aan `paid`, dan kon dezelfde bon twee keer geld terugsturen"
+  },
+  {
+   "bestand": "server/routes/supplier/orders/terugstorten.js",
+   "treffers": 3,
+   "laag": "server",
+   "leesbreedte": "venster",
+   "collectie": "orders",
+   "soort": "grendel",
+   "stand": "om",
+   "wat": "de terugstortroute van de zaak en het weigeren van een betaalde bon",
+   "gedaan": "de grendel hangt aan `refunded`; het geld wordt eerst geboekt en pas dan verandert de bon, `paid` blijft staan"
   },
   {
    "bestand": "server/routes/supplier/pda/vloer.js",
@@ -664,6 +675,17 @@
    "stand": "wacht",
    "wat": "het huuroverzicht van de verhuurder (lopend, of vandaag afgerond)",
    "tedoen": "idem als het charteroverzicht hierboven"
+  },
+  {
+   "bestand": "server/routes/supplier/vervoer.js",
+   "treffers": 2,
+   "laag": "server",
+   "leesbreedte": "venster",
+   "collectie": "rides",
+   "soort": "grendel",
+   "stand": "wacht",
+   "wat": "een betaalde rit die de vervoerder weigert: eerst het geld terug, dan de stand",
+   "tedoen": "sluit `refunded` al uit, maar zet `paid` nog op false zoals de rest van de ritten; gaan rides om, dan moet `paid` hier blijven staan"
   },
   {
    "bestand": "public/apps/app-main/app-main-20.js",
@@ -757,13 +779,13 @@
  "onbekend": [],
  "verdwenen": [],
  "telling": {
-  "bestanden": 70,
-  "verklaard": 62,
+  "bestanden": 73,
+  "verklaard": 64,
   "onbekend": 0,
   "verdwenen": 0,
-  "server": 54,
+  "server": 56,
   "scherm": 8,
-  "scherp": 58,
+  "scherp": 60,
   "ruim": 4
  }
 }

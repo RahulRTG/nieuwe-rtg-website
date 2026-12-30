@@ -824,6 +824,7 @@
     $('#station').classList.remove('on');
     // Verbergen alleen houdt oude dossiers en pending reishosts verbonden.
     $('#stBody').replaceChildren();
+    RTGApp.meldAf([API.token]); // ook op de server uit, alleen dit toestel
     API.token = null; state = null; S = null; notifs = [];
     try { localStorage.removeItem('rtg_sup_token'); localStorage.removeItem('rtg_sup_station'); } catch(e){}
     $('#app').classList.remove('active');
@@ -5574,7 +5575,7 @@
       try { await API.call('/supplier/mode/bezorg/setup', { aan: $('#mbAan').checked, kosten:$('#mbKosten').value, gratisVanaf:$('#mbGratis').value, waardegrensId:$('#mbId').value }); toast(T('mb.opgeslagen','Bezorgdienst bijgewerkt.')); renderModeBezorg(); } catch(e){ toast(e.message); }
     });
     el.querySelectorAll('[data-mbneem]').forEach(b => b.addEventListener('click', async () => { try { await API.call('/supplier/mode/bezorg/neem', { ref:b.dataset.mbneem }); renderModeBezorg(); } catch(e){ toast(e.message); } }));
-    el.querySelectorAll('[data-mbretour]').forEach(b => b.addEventListener('click', async () => { const r = prompt(T('mb.retourreden','Reden van retour?'),'Past niet'); if (r===null) return; try { await API.call('/supplier/mode/bezorg/retour', { ref:b.dataset.mbretour, reden:r }); renderModeBezorg(); } catch(e){ toast(e.message); } }));
+    el.querySelectorAll('[data-mbretour]').forEach(b => b.addEventListener('click', async () => { const r = prompt(T('mb.retourreden','Reden van retour?'),'Past niet'); if (r===null) return; try { const t = await API.call('/supplier/mode/bezorg/retour', { ref:b.dataset.mbretour, reden:r }); if (t.terugCenten) toast(T('mb.terug','Terugbetaald aan het lid:')+' '+eur(t.terugCenten/100)); renderModeBezorg(); } catch(e){ toast(e.message); } }));
     el.querySelectorAll('[data-mbaf]').forEach(b => b.addEventListener('click', async () => {
       const code = prompt(T('mb.vraagcode','Bezorgcode van de klant (uit de app):')); if (!code) return;
       try { await API.call('/supplier/mode/bezorg/overhandig', { ref:b.dataset.mbaf, bezorgcode:code.trim(), idOk:true }); toast(''+T('mb.afgeleverd','Veilig afgeleverd.')); renderModeBezorg(); } catch(e){ toast(e.message); }
@@ -5584,7 +5585,7 @@
     const done = ['afgeleverd','retour','geannuleerd'].includes(b.status);
     return '<div class="' + (b.status==='onderweg' ? 's-18tbc4' : 's-1aizwhk') + '">'+
       '<div class="s-1x93s7l"><b class="s-1q6kbkp">'+esc(b.codenaam)+' · '+eur(b.waarde)+(b.kosten?' + '+eur(b.kosten):'')+'</b>'+
-      '<span class="sub">'+esc(b.status)+(b.idVereist?' · ':'')+'</span></div>'+
+      '<span class="sub">'+esc(b.status)+(b.betaald?' · '+T('mb.betaald','betaald'):'')+'</span></div>'+
       '<div class="sub">'+b.items.map(i=>i.aantal+'× '+esc(i.naam)+(i.maat?' ('+esc(i.maat)+')':'')).join(', ')+' · '+esc(b.adres)+'</div>'+
       (b.koerier?'<div class="sub">'+T('mb.koerier','koerier')+': '+esc(b.koerier)+'</div>':'')+
       (!done ? '<div class="s-1e47xc3">'+
@@ -7441,8 +7442,8 @@
 /* een tafel afrekenen */
     wrap.querySelectorAll('[data-tafelrek]').forEach(el => {
       const rekenAf = async (extra) => {
+        const body = Object.assign({ room: el.dataset.tafelrek }, extra);
         try {
-          const body = Object.assign({ room: el.dataset.tafelrek }, extra);
           if (body.method === 'rtgpay'){
             /* Met de kaart erbij (leverancier-61.js). Zonder bedrag: bij het
              uitchecken telt de SERVER de open posten op, dus wat deze bon
@@ -7456,8 +7457,9 @@
           if (d.gesplitst) boodschap += ' · '+T('res.gesplitst','gesplitst met')+' '+d.gesplitst.vrienden+' ('+eur(d.gesplitst.perPersoon/100)+' p.p.)';
           if (d.splitsFout) boodschap += ' · '+d.splitsFout;
           toast(boodschap);
+          if (d.melding) window.alert(d.melding);
           await refresh(); renderReserveringen();
-        } catch(e){ toast(e.message); }
+        } catch(e){ betaalFout(body, e); }
       };
       el.querySelectorAll('.js-rekpay').forEach(b => b.addEventListener('click', () => rekenAf({ method: b.dataset.method })));
       // splitsen: een gast betaalt het geheel met RTG Pay, de tafelgenoten
@@ -7705,6 +7707,13 @@
     return c ? c.trim().toUpperCase() : null;
   }
 
+  /* WAT DE KASSA OVER EEN BETALING ZEGT, blijft staan tot het gelezen is. Kwam er geen antwoord, dan weet dit scherm niet of
+     er betaald is; dezelfde bon nog eens afrekenen kan altijd, want de server herkent hem. */
+  function betaalFout(body, e){
+    if (!body.payCode){ toast(e.message); return; }
+    window.alert(e.status ? e.message : T('pos.onzeker','Er kwam geen antwoord, dus het is niet zeker of er betaald is. Reken zo nog eens af; de klant betaalt niet twee keer.'));
+  }
+
   /* DE ENE WEG WAARLANGS EEN BETAALCODE VAN EEN GAST BINNENKOMT. Het
      bedoelingsscherm stond eerst alleen in de POS-verkoop; de andere drie
      kassa-ingangen (uitchecken van een kamer of tafel, en de winkelvloer) namen
@@ -7936,8 +7945,8 @@
     });
     const codeInp = $('#posCode'); if (codeInp) codeInp.addEventListener('keydown', e => { if (e.key==='Enter') redeemCode(); });
     document.querySelectorAll('.js-checkout').forEach(b => b.addEventListener('click', async () => {
+      const body = { room: b.dataset.room, method: b.dataset.method };
       try {
-        const body = { room: b.dataset.room, method: b.dataset.method };
         if (body.method === 'rtgpay'){
           /* Met de kaart erbij (leverancier-61.js). Zonder bedrag: bij het
              uitchecken telt de SERVER de open posten op, dus wat deze bon
@@ -7948,8 +7957,9 @@
         }
         const d = await API.call('/supplier/pos/checkout', body);
         toast(T('pos.checkedout','Uitgecheckt:')+' '+b.dataset.room+', '+eur(d.sale.total)+' ('+methodLabel(d.sale.method)+')');
+        if (d.melding) window.alert(d.melding);
         await refresh(); openTab('kassa');
-      } catch(e){ toast(e.message); }
+      } catch(e){ betaalFout(body, e); }
     }));
   }
 
@@ -7993,10 +8003,9 @@
       if (!(body.total>0)){ toast(T('pos.fillamount','Vul een bedrag in.')); return; }
     }
     if (method === 'rtgpay'){
-      /* De kaart zit in payCodeMetKaart (leverancier-61.js) en stond hier: alle
-         vier de kassa-ingangen delen hem nu, in plaats van deze ene. */
+      // de kaart zit in payCodeMetKaart (leverancier-61.js)
       body.payCode = await payCodeMetKaart(body.total); if (!body.payCode) return;
-      body.idem = RTGIdem('pos');
+      body.idem = RTGIdemBon('pos', body);
     }
     /* Cadeaukaart: de bon draagt de omzet en trekt het saldo af, in EEN
        handeling. Daarom hoort de code hier en niet in het boekhoudscherm --
@@ -8007,12 +8016,13 @@
     }
     try {
       const d = await API.call('/supplier/pos/sale', body);
-      bon = {};
+      bon = {}; RTGIdemBon.klaar('pos');
       toast(T('pos.done','Afgerekend:')+' '+eur(d.sale.total)+' ('+methodLabel(d.sale.method)+'), '+T('pos.bonnr','bon')+' '+d.sale.bon+
         (d.sale.kaartId ? ' · '+T('pos.gcrest','restsaldo')+' '+eur(d.sale.gcRest) : '')+
         (d.sale.betaaldienstKosten ? ' · '+T('pos.kosten','betaaldienst')+' '+eur(d.sale.betaaldienstKosten/100)+' '+T('pos.kostendirect','direct verrekend') : ''));
+      if (d.melding) window.alert(d.melding);
       await refresh(); openTab('kassa');
-    } catch(e){ toast(e.message); }
+    } catch(e){ betaalFout(body, e); }
   }
 
   // ---- kamers (hotel/appartement): beschikbaarheid + housekeeping ----
@@ -8392,12 +8402,15 @@
       (prods.length ? prods.map(p =>
         '<div class="mitem"><div class="r1"><span class="nm">'+esc(p.name)+'</span><span class="row-mid-gap"><span class="pr">'+eur(p.price)+'</span>'+
         (canEdit?'<button class="rr-del" data-bzdel="'+p.id+'">\u2715</button>':'')+'</span></div>'+
-        (p.desc?'<div class="ds">'+esc(p.desc)+'</div>':'')+'</div>'
+        (p.desc?'<div class="ds">'+esc(p.desc)+'</div>':'')+
+        ((p.alcohol||(p.allergens&&p.allergens.length))?'<div class="ds">'+esc([p.alcohol?T('bz.alcohol','bevat alcohol'):'',(p.allergens||[]).join(', ')].filter(Boolean).join(' \u00B7 '))+'</div>':'')+'</div>'
       ).join('') : '<div class="empty">'+T('bz.leeg','Nog geen producten. Voeg ze hieronder toe; dan kan de dienst open.')+'</div>')+
       (canEdit ? '<div class="h-mt100">'+
         '<div class="field"><label>'+T('bz.f.naam','Product')+'</label><input id="bzName" placeholder="'+T('bz.f.naamph','Bijv. paella om mee te nemen')+'"></div>'+
         '<div class="row-gap"><div class="field h-flex2"><label>'+T('bz.f.desc','Omschrijving')+'</label><input id="bzDesc" placeholder="'+T('bz.f.descph','Kort en duidelijk')+'"></div>'+
         '<div class="field h-flex1"><label>'+T('bz.f.prijs','Prijs (\u20AC)')+'</label><input id="bzPrice" type="number" inputmode="decimal" placeholder="24"></div></div>'+
+        '<div class="field"><label>'+T('bz.f.allerg','Allergenen (met komma\u2019s)')+'</label><input id="bzAllergenen" placeholder="'+T('bz.f.allergph','Bijv. gluten, noten, melk')+'"></div>'+
+        '<label class="field s-hakdr6"><input type="checkbox" id="bzAlcohol" class="s-mcabm6"> '+T('bz.f.alcohol','Bevat alcohol (alleen voor leden met een geverifieerde leeftijd)')+'</label>'+
         '<button class="obtn primary" id="bzAdd">'+T('bz.f.voeg','Toevoegen')+'</button></div>' : '')+'</div>';
     el.innerHTML = html;
     // acties
@@ -8419,7 +8432,8 @@
     const voeg = document.getElementById('bzAdd');
     if (voeg) voeg.addEventListener('click', async () => {
       try {
-        await API.call('/supplier/bezorg/product', { name: $('#bzName').value, desc: $('#bzDesc').value, price: Number($('#bzPrice').value) });
+        await API.call('/supplier/bezorg/product', { name: $('#bzName').value, desc: $('#bzDesc').value, price: Number($('#bzPrice').value),
+          alcohol: $('#bzAlcohol').checked, allergens: $('#bzAllergenen').value });
         toast(T('bz.f.ok','Het product staat in het assortiment.'));
         await refresh(); openTab('bezorg');
       } catch(e){ toast(e.message); }

@@ -2,23 +2,23 @@
   "uitleg": "Gemeten met scripts/commerce.js; de vraag en de methode staan in de kop van dat bestand en in COMMERCE.md par. 1. De meting is met opzet royaal: zij maakt Koopbaar rijker dan hij is, zodat een negatieve uitslag zwaar weegt. Een gedeelde NAAM is geen gedeelde BETEKENIS.",
   "vastgelegd": "2026-12-30",
   "gemeten": {
-    "bestanden": 3863,
-    "domeinenTotaal": 917,
-    "koopbareVormen": 710,
-    "koopbareDomeinen": 148,
+    "bestanden": 3907,
+    "domeinenTotaal": 925,
+    "koopbareVormen": 720,
+    "koopbareDomeinen": 150,
     "envelopDrempel": 9,
     "envelop": 41,
-    "veldenDomeineigen": 865,
-    "veldenNietEnvelop": 1184,
+    "veldenDomeineigen": 872,
+    "veldenNietEnvelop": 1194,
     "gelijkendeVormparen": 20,
     "werkwoordenVolledig": 4,
     "werkwoordenOveral": 0,
-    "werkwoordCombinaties": 47,
+    "werkwoordCombinaties": 48,
     "wagenVormen": 39,
     "wagenVormenUniek": 36,
     "wagenDomeinen": 22,
     "optellingen": 152,
-    "optelDomeinen": 70,
+    "optelDomeinen": 71,
     "optelCenten": 79,
     "optelEuro": 5,
     "optelGemengd": 0,
@@ -68,14 +68,14 @@
     "zaak"
   ],
   "perWerkwoord": {
-    "toon": 102,
-    "prijs": 52,
-    "beschikbaarheid": 63,
-    "reserveer": 41,
-    "bevestig": 72,
-    "lever": 29,
+    "toon": 103,
+    "prijs": 53,
+    "beschikbaarheid": 64,
+    "reserveer": 42,
+    "bevestig": 74,
+    "lever": 30,
     "annuleer": 41,
-    "retour": 12
+    "retour": 13
   },
   "overalAanwezig": [],
   "matrix": [
@@ -623,6 +623,27 @@
       "telt": 6
     },
     {
+      "domein": "kern/betaalwaarheid",
+      "heeft": {
+        "toon": true,
+        "prijs": false,
+        "beschikbaarheid": true,
+        "reserveer": true,
+        "bevestig": true,
+        "lever": false,
+        "annuleer": false,
+        "retour": true
+      },
+      "bewijs": {
+        "toon": "publiek",
+        "beschikbaarheid": "eisVrij",
+        "reserveer": "onthoudAfgehandeld",
+        "bevestig": "boek",
+        "retour": "providerTerugboeking"
+      },
+      "telt": 5
+    },
+    {
       "domein": "kern/bureau",
       "heeft": {
         "toon": true,
@@ -770,6 +791,27 @@
       "telt": 5
     },
     {
+      "domein": "kern/modebezorg",
+      "heeft": {
+        "toon": true,
+        "prijs": false,
+        "beschikbaarheid": false,
+        "reserveer": true,
+        "bevestig": true,
+        "lever": true,
+        "annuleer": false,
+        "retour": true
+      },
+      "bewijs": {
+        "toon": "klantBeeld",
+        "reserveer": "claim",
+        "bevestig": "boekFactuur",
+        "lever": "bezorging",
+        "retour": "retour"
+      },
+      "telt": 5
+    },
+    {
       "domein": "kern/onderneming",
       "heeft": {
         "toon": true,
@@ -875,6 +917,27 @@
       "telt": 5
     },
     {
+      "domein": "kern/verblijf",
+      "heeft": {
+        "toon": true,
+        "prijs": false,
+        "beschikbaarheid": true,
+        "reserveer": true,
+        "bevestig": true,
+        "lever": false,
+        "annuleer": true,
+        "retour": false
+      },
+      "bewijs": {
+        "toon": "lijst",
+        "beschikbaarheid": "lopend",
+        "reserveer": "houdKamer",
+        "bevestig": "boek",
+        "annuleer": "annuleer"
+      },
+      "telt": 5
+    },
+    {
       "domein": "kern/assets",
       "heeft": {
         "toon": true,
@@ -915,6 +978,26 @@
       "telt": 4
     },
     {
+      "domein": "kern/bankingos",
+      "heeft": {
+        "toon": true,
+        "prijs": true,
+        "beschikbaarheid": true,
+        "reserveer": false,
+        "bevestig": true,
+        "lever": false,
+        "annuleer": false,
+        "retour": false
+      },
+      "bewijs": {
+        "toon": "beeld",
+        "prijs": "berekenPeriode",
+        "beschikbaarheid": "open",
+        "bevestig": "boek"
+      },
+      "telt": 4
+    },
+    {
       "domein": "kern/betaalopdracht",
       "heeft": {
         "toon": true,
@@ -931,26 +1014,6 @@
         "beschikbaarheid": "haakOpen",
         "bevestig": "bevestig",
         "retour": "terugboeken"
-      },
-      "telt": 4
-    },
-    {
-      "domein": "kern/betaalwaarheid",
-      "heeft": {
-        "toon": true,
-        "prijs": false,
-        "beschikbaarheid": true,
-        "reserveer": true,
-        "bevestig": true,
-        "lever": false,
-        "annuleer": false,
-        "retour": false
-      },
-      "bewijs": {
-        "toon": "publiek",
-        "beschikbaarheid": "eisVrij",
-        "reserveer": "onthoudAfgehandeld",
-        "bevestig": "boek"
       },
       "telt": 4
     },
@@ -1115,26 +1178,6 @@
       "telt": 4
     },
     {
-      "domein": "kern/modebezorg",
-      "heeft": {
-        "toon": true,
-        "prijs": false,
-        "beschikbaarheid": false,
-        "reserveer": true,
-        "bevestig": false,
-        "lever": true,
-        "annuleer": false,
-        "retour": true
-      },
-      "bewijs": {
-        "toon": "klantBeeld",
-        "reserveer": "claim",
-        "lever": "bezorging",
-        "retour": "retour"
-      },
-      "telt": 4
-    },
-    {
       "domein": "kern/office",
       "heeft": {
         "toon": true,
@@ -1191,26 +1234,6 @@
         "beschikbaarheid": "open",
         "bevestig": "terugboeken",
         "retour": "maakTeruggave"
-      },
-      "telt": 4
-    },
-    {
-      "domein": "kern/verblijf",
-      "heeft": {
-        "toon": true,
-        "prijs": false,
-        "beschikbaarheid": true,
-        "reserveer": false,
-        "bevestig": true,
-        "lever": false,
-        "annuleer": true,
-        "retour": false
-      },
-      "bewijs": {
-        "toon": "lijst",
-        "beschikbaarheid": "lopend",
-        "bevestig": "boek",
-        "annuleer": "annuleer"
       },
       "telt": 4
     },
@@ -1384,6 +1407,25 @@
         "beschikbaarheid": "ticketsVoorSlot",
         "bevestig": "logboekVoor",
         "lever": "bezorgtNu"
+      },
+      "telt": 3
+    },
+    {
+      "domein": "kern/lidacties",
+      "heeft": {
+        "toon": false,
+        "prijs": false,
+        "beschikbaarheid": true,
+        "reserveer": false,
+        "bevestig": true,
+        "lever": true,
+        "annuleer": false,
+        "retour": false
+      },
+      "bewijs": {
+        "beschikbaarheid": "lopendeBonnen",
+        "bevestig": "betaalBoekingVoor",
+        "lever": "bezorgAlcohol"
       },
       "telt": 3
     },
@@ -1660,24 +1702,6 @@
       "bewijs": {
         "toon": "beeld",
         "beschikbaarheid": "openbaar"
-      },
-      "telt": 2
-    },
-    {
-      "domein": "kern/lidacties",
-      "heeft": {
-        "toon": false,
-        "prijs": false,
-        "beschikbaarheid": true,
-        "reserveer": false,
-        "bevestig": true,
-        "lever": false,
-        "annuleer": false,
-        "retour": false
-      },
-      "bewijs": {
-        "beschikbaarheid": "lopendeBonnen",
-        "bevestig": "betaalBoekingVoor"
       },
       "telt": 2
     },
@@ -2789,6 +2813,21 @@
       "telt": 0
     },
     {
+      "domein": "kern/settlement-oplading",
+      "heeft": {
+        "toon": false,
+        "prijs": false,
+        "beschikbaarheid": false,
+        "reserveer": false,
+        "bevestig": false,
+        "lever": false,
+        "annuleer": false,
+        "retour": false
+      },
+      "bewijs": {},
+      "telt": 0
+    },
+    {
       "domein": "kern/webplatform-taal",
       "heeft": {
         "toon": false,
@@ -3182,16 +3221,6 @@
   ],
   "optelling": [
     {
-      "domein": "kern/commercie",
-      "plekken": 8,
-      "waar": [
-        "server/kern/commercie/allocatie/regels.js",
-        "server/kern/commercie/fee.js",
-        "server/kern/commercie/prijsbon.js",
-        "server/kern/commercie/prijsverschil.js"
-      ]
-    },
-    {
       "domein": "kern/mobiliteit",
       "plekken": 8,
       "waar": [
@@ -3209,6 +3238,16 @@
         "server/kern/onderneming/debiteuren.js",
         "server/kern/onderneming/kas.js",
         "server/kern/onderneming/klussen.js"
+      ]
+    },
+    {
+      "domein": "kern/commercie",
+      "plekken": 6,
+      "waar": [
+        "server/kern/commercie/allocatie/regels.js",
+        "server/kern/commercie/fee.js",
+        "server/kern/commercie/prijsbon.js",
+        "server/kern/commercie/reisverkopen.js"
       ]
     },
     {
@@ -3347,6 +3386,14 @@
       ]
     },
     {
+      "domein": "kern/bankingos",
+      "plekken": 2,
+      "waar": [
+        "server/kern/bankingos/bankbestand.js",
+        "server/kern/bankingos/camt053.js"
+      ]
+    },
+    {
       "domein": "kern/command",
       "plekken": 2,
       "waar": [
@@ -3400,14 +3447,6 @@
       "waar": [
         "server/kern/livinglab/impact.js",
         "server/kern/livinglab/ledger.js"
-      ]
-    },
-    {
-      "domein": "kern/mall",
-      "plekken": 2,
-      "waar": [
-        "server/kern/mall/bestellingen.js",
-        "server/kern/mall/catalogus.js"
       ]
     }
   ]

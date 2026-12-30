@@ -40,6 +40,7 @@
 'use strict';
 
 const { accountSleutel } = require('./identiteit/wachtwoordrem');
+const { houdRij } = require('../db/terugdraaien');
 
 const PER_KEER = 3;             // per inlog gebruik je er drie van de vier
 const UITDAAG_TTL = 3 * 60000;  // een uitdaging leeft drie minuten
@@ -97,6 +98,7 @@ function maakUitdaging({ crypto, accounts, herken, teLang, slot }) {
      daarop. Alleen de goede opening schreef niets, en was zo aan een enkel
      antwoord te herkennen. */
   async function swZeg(id, tekst, noteer = () => {}) {
+    houdRij(uitdagingen, id);
     const c = uitdagingen.get(id);
     if (!c) return { status: 410, error: 'Deze inlogpoging ken ik niet meer; begin gerust opnieuw.' };
     if (Date.now() - c.at > UITDAAG_TTL) { uitdagingen.delete(id); return { status: 410, error: 'De inlogpoging verliep; begin opnieuw.' }; }

@@ -194,3 +194,41 @@ test('12. het tweede argument bepaalt of iets samenstelt of doorgeeft', () => {
   assert.equal(meter.argumentNa('publish(k, Object.assign({ a: 1 }, x))', 'publish(k, '.length),
     'Object.assign({ a: 1 }, x)');
 });
+
+/* De classificatie van de envelop is geen ontvangersfilter. De echte
+   Rahul-afzender moet persoonlijke voortgang zelf persoonlijk adresseren. */
+test('Rahul-voortgang bereikt alleen het eigen lid, niet een ander met dezelfde pas', async () => {
+  const bus = maakBus(), sse = maakSse({ bus });
+  const eigen = [], tweedeToestel = [], ander = [], kantoor = [];
+  for (const [key, tier, regels] of [['lid-a', 'rtg', eigen], ['lid-a', 'rtg', tweedeToestel],
+    ['lid-b', 'rtg', ander], [undefined, 'rtg', kantoor]]) {
+    sse.sseClients.push({ key, tier, res: { write: s => regels.push(s) } });
+  }
+  const lus = require('../server/routes/member/persoonlijk-rahul-stuur')({ bus,
+    liveCodename: () => 'Reiziger Zeven',
+    stuurLus: async (req, opties) => {
+      opties.opStap({ stap: 1, totaal: 4, bericht: 'Persoonlijk reisplan', klaar: false });
+      opties.opStap({ stap: 2, totaal: 4, bericht: 'Ronde beëindigd', klaar: true });
+      return { tekst: 'antwoord' };
+    } });
+  const uit = await lus({ session: { key: 'lid-a', tier: 'rtg' },
+    body: { q: 'Plan mijn reis', key: 'lid-b', tier: 'business' } }, {});
+  assert.equal(uit.tekst, 'antwoord');
+  assert.equal(ander.length, 0, 'Voortgang mag niet bij een ander lid met dezelfde pas aankomen.');
+  assert.equal(kantoor.length, 0);
+  assert.equal(eigen.length, 2); assert.deepEqual(tweedeToestel, eigen);
+  assert.match(eigen[0], /Persoonlijk reisplan/); assert.match(eigen[1], /"klaar":true/);
+  assert.doesNotMatch(eigen.join(''), /lid-a|Reiziger Zeven|persoonsgegeven|envelop/);
+  assert.equal(sse.sseBuffer.size, 0, 'Vluchtige voortgang krijgt geen nieuwe replayopslag.');
+});
+
+test('Rahul publiceert geen voortgang zonder geldige persoonlijke ontvangerssleutel', async () => {
+  for (const key of [undefined, null, '', '  ', 42, {}, []]) {
+    const berichten = [];
+    const lus = require('../server/routes/member/persoonlijk-rahul-stuur')({
+      bus: { publish: (kanaal, bericht) => berichten.push(bericht) }, liveCodename: () => 'Reiziger Zeven',
+      stuurLus: async (req, opties) => { opties.opStap({ stap: 1, bericht: 'Privé' }); return { tekst: 'antwoord' }; } });
+    await lus({ session: { key, tier: 'rtg' }, body: { q: 'vraag', key: 'lid-a' } }, {});
+    assert.equal(berichten.length, 0, 'Geen geldige sessiesleutel betekent geen persoonlijke publicatie.');
+  }
+});

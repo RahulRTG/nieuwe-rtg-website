@@ -39,6 +39,10 @@
    grendel `link.capability_aanvaarden` is daarom weg, hier en in de HTTP-poort. */
 const euro = (centen) => '€ ' + (Math.round(Number(centen)) / 100).toFixed(2).replace('.', ',');
 
+/* De bon van de gewone kassa (../kassa/betaalbon.js) reist met de code mee tot in de betaling. Een Symbol en geen naam: wat een
+   zaak zelf in haar verzoek zet, komt hier dus nooit als bon binnen. */
+const STUK = Symbol('het stuk van de kassa');
+
 module.exports = ({ pay, schoon }) => ({
   id: 'geld.kassa',
   wat: 'Afrekenen aan de kassa',
@@ -89,18 +93,19 @@ module.exports = ({ pay, schoon }) => ({
     const centen = Math.round(Number(invoer && invoer.centen));
     if (!Number.isFinite(centen) || centen <= 0) return { status: 400, error: 'Vul het bedrag in.' };
     const bon = schoon(invoer && invoer.bon, 40);   // bij welke bon van de kassa dit hoort (./kas-bezit.js)
-    return { centen, oms: schoon(invoer && invoer.oms, 80) || 'Kassa', ...(bon ? { bon } : {}) };
+    return { centen, oms: schoon(invoer && invoer.oms, 80) || 'Kassa', ...(bon ? { bon } : {}), ...(invoer[STUK] ? { stuk: invoer[STUK] } : {}) };
   },
 
   /* Bleef een betaling hangen, dan maakt dezelfde kassa haar later af met dezelfde code. Maar alleen voor DEZELFDE
      verkoop: een code die hing bij een andere bon of een ander bedrag, betaalt deze niet, en betaalt die ook niet alsnog
      omdat er nu iets anders op de kassa ligt. */
   anders: (toen, nu) => (toen.centen === nu.centen && (toen.bon || null) === (nu.bon || null) ? null :
-    { status: 409, code: 'KASCODE_ANDERE_VERKOOP', error: 'Met deze code liep al een betaling van ' + euro(toen.centen) +
-      ' voor een andere verkoop. Deze verkoop is niet betaald; vraag de klant om een nieuwe code.' }),
+    { status: 409, code: 'KASCODE_ANDERE_VERKOOP', ...(toen.bon ? { bon: toen.bon } : {}), error: 'Met deze code liep al een betaling van ' +
+      euro(toen.centen) + ' voor een andere verkoop. Deze verkoop is niet betaald; vraag de klant om een nieuwe code.' }),
 
   doe({ opdracht, invoer, aanvaarder, idem }) {
     return pay.kasInt({ supplierCode: aanvaarder.code, code: opdracht.code,
-      centen: invoer.centen, oms: invoer.oms, idem, bon: invoer.bon });
+      centen: invoer.centen, oms: invoer.oms, idem, bon: invoer.bon, stuk: invoer.stuk });
   }
 });
+module.exports.STUK = STUK;

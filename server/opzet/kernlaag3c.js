@@ -42,8 +42,7 @@ Object.assign(kern, (() => {
     boekAsync: (b) => kern.pay.boekAsync(b), prijsmeldingen, allocatie,
     rekLid: kern.pay.rekLid, rekPartner: kern.pay.rekPartner, facturatie: () => kern.facturatie,
     teruggestort: (ref) => require('../kern/commercie/prijsbon')(kern.transactiesLid).teruggestort(ref) });
-  /* Het abonnement van een ZAAK; zonder dit dwingt het capability-profiel niets af
-     (waarom de terugval `business` is en telbaar blijft: kern/commercie/zaakabonnement.js). */
+  // waarom een zaak zonder vastgelegd abonnement op `business` terugvalt: zie zaakabonnement.js
   const zaakAbonnement = require('../kern/commercie/zaakabonnement').maakZaakabonnement({ db, save });
   const ronde = maakRonde({
     fees: kern.pay.fees, contracten: kern.aanmeldingen && kern.aanmeldingen.contracten,

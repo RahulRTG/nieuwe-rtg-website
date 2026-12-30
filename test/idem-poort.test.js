@@ -279,6 +279,24 @@ test('twee gelijktijdige dubbeltikken: de tweede wacht en doet het werk niet nog
   assert.equal(rb.res.verzonden.herhaald, true);
 });
 
+test('mislukt de eerste van drie dubbeltikken, dan doet er een het werk over en krijgt de ander zijn antwoord', async () => {
+  const poort = maakIdemPoort();
+  let keer = 0, laatDoor;
+  const traag = new Promise(r => { laatDoor = r; });
+  const route = async (req, res) => {
+    const mijn = ++keer;
+    if (mijn > 1) return res.status(200).json({ ok: true, id: 'concern-' + mijn });
+    await traag;
+    return res.status(503).json({ error: 'druk' });
+  };
+  const tikken = [1, 2, 3].map(() => doe(poort, nepReq({ body: { naam: 'RTG' }, sleutel: 'k1' }), route));
+  laatDoor();
+  const uit = await Promise.all(tikken);
+  assert.deepEqual(uit.map(r => r.res.statusCode), [503, 200, 200]);
+  assert.equal(keer, 2, 'na de mislukte poging nog een keer, en niet per wachter');
+  assert.deepEqual(uit.slice(1).map(r => r.res.verzonden), [{ ok: true, id: 'concern-2' }, { ok: true, id: 'concern-2', herhaald: true }]);
+});
+
 test('de sleutel van iemand anders geeft NOOIT jouw antwoord', async () => {
   const poort = maakIdemPoort();
   let keer = 0;

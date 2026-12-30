@@ -26,8 +26,8 @@
 
    Taxi bouwt dus geen berichtenbackend. Horeca ook niet. School ook niet.
 
-   HET SOORT IS DE CONTEXT, en dat is meer dan een etiket: het bepaalt in welke
-   la van de inbox het gesprek valt en welke regels erop staan. De twaalf staan
+   HET GESPREKSTYPE BEPAALT DE LA van de inbox. Het is geen levenscontext en
+   verleent geen leesrecht. De twaalf gesprekstypen staan
    in SOORTEN hieronder en zijn bewust een gesloten lijst -- een vrij tekstveld
    was binnen een maand een verzameling spelfouten geweest.
 
@@ -63,7 +63,7 @@
    ================================================================ */
 'use strict';
 
-/* De twaalf contexten. Een gesprek hoort bij precies een van deze, en de
+/* De twaalf gesprekstypen. Een gesprek hoort bij precies een van deze, en de
    inbox groepeert erop. `personal` en `group` zijn de gewone menselijke
    gesprekken; de rest komt uit een module en draagt in meta.bron mee waar
    vandaan. */
@@ -94,7 +94,7 @@ const { maakDeelnemer } = require('./deelnemer');
 const { maakGesprek } = require('./gesprek');
 const { maakBericht } = require('./bericht');
 
-function maakComm({ db, save, crypto, codenaamVan, naamVan, sein, sseToCustomer }) {
+function maakComm({ db, save, crypto, codenaamVan, naamVan, sein, sseToCustomer, zichtVoor }) {
   const nu = () => new Date().toISOString();
   const id = (p) => p + '_' + crypto.randomBytes(8).toString('hex');
 
@@ -114,6 +114,15 @@ function maakComm({ db, save, crypto, codenaamVan, naamVan, sein, sseToCustomer 
   const { G, B, standVan, standZet, gesprekVan, magErin, eis,
     gesprekMaak, gesprekMetSleutel, tussen } = gespr;
 
+  /* De bron levert het actuele groepsbeleid, ook voor lezers buiten de routes.
+     Een extra weergavefilter kan die grens alleen verkleinen. Deelnemerschap
+     blijft een afzonderlijke poort; een blokkade wist geen persoonlijke historie. */
+  function magBerichtZien(g, mij, van, extra) {
+    if (g.soort !== 'group') return true;
+    const zicht = zichtVoor && zichtVoor(mij);
+    return (!zicht || zicht(van)) && (!extra || extra(van));
+  }
+
   /* Iedereen behalve de afzender krijgt het sein. Wie het gesprek stil heeft
      gezet krijgt het OOK -- stil gaat over meldingen, niet over of het scherm
      bijwerkt; een gesprek dat pas na een verversing verandert voelt kapot.
@@ -131,6 +140,7 @@ function maakComm({ db, save, crypto, codenaamVan, naamVan, sein, sseToCustomer 
     if (!stuurSein) return;
     for (const d of g.deelnemers) {
       if (d === behalve) continue;
+      if (!magBerichtZien(g, d, behalve)) continue;
       try { stuurSein(d, 'comm', Object.assign({ soort: event }, data), g); } catch (e) {}
     }
   }
@@ -142,12 +152,12 @@ function maakComm({ db, save, crypto, codenaamVan, naamVan, sein, sseToCustomer 
      "wie is er online" en "wie typt er" horen bij de handelingen en niet bij de
      weergave, maar de weergave laat ze wel zien. */
   const deelnemer = maakDeelnemer({
-    B, eis, nu, save, seinNaarDeRest, standZet, standVan, noem, MAX_TEKST
+    B, eis, nu, save, seinNaarDeRest, standZet, standVan, noem, MAX_TEKST, magBerichtZien
   });
   const tonen = maakTonen({
     G: gespr.GKijk, B: gespr.BKijk, standVan, magErin, eis, noem,
     isAanwezig: deelnemer.isAanwezig, wieTypt: deelnemer.wieTypt,
-    LADEN, MAX_GESPREKKEN
+    LADEN, MAX_GESPREKKEN, magBerichtZien
   });
   /* ./bericht.js als laatste, want een nieuw bericht gaat als sein de deur uit
      in de vorm die ./tonen.js ervan maakt -- en dan moet die er zijn. */
@@ -161,7 +171,7 @@ function maakComm({ db, save, crypto, codenaamVan, naamVan, sein, sseToCustomer 
     SOORTEN, LADEN,
     // voor andere modules: dit is de hele koppelvlakte
     gesprekMaak, tussen, bericht, gesprekVan, gesprekMetSleutel, magErin,
-    berichtenVan, leesZet, tegenover: gespr.tegenover,
+    berichtenVan, leesZet, tegenover: gespr.tegenover, controleerContext: gespr.controleerContext,
     // voor de app -- de leeskant uit ./tonen.js, de handelingen uit ./deelnemer.js
     inbox: tonen.inbox, gesprek: tonen.gesprek, zoek: tonen.zoek, draad: tonen.draad,
     lees: deelnemer.lees, vlag: deelnemer.vlag, concept: deelnemer.concept,

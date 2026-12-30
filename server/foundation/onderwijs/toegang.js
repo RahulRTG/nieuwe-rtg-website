@@ -41,15 +41,15 @@ module.exports = ({ db, crypto, bewerkCollectie, productie = process.env.NODE_EN
   const afdruk = w => crypto.createHash('sha256').update(String(w)).digest('hex');
 
   /* Zonder collectietransactie is een claim over twee instances niet atomair;
-     in productie weigert deze laag dan liever dan terug te vallen. */
-  function transactie(werk) {
+     in productie weigert deze laag dan liever. */
+  function transactie(werk, opties) {
     if (typeof bewerkCollectie === 'function')
       return Promise.resolve(bewerkCollectie(COLLECTIE, lessen => {
         if (!lessen || typeof lessen !== 'object' || Array.isArray(lessen))
           throw new Error(COLLECTIE + ' hoort een kaart te zijn');
         ruim(lessen);
         return werk(lessen);
-      }));
+      }, opties));
     if (productie) return Promise.reject(new Error('foundation-les: geen collectietransactie in productie'));
     kaart();
     const lessen = eigen.bak(COLLECTIE);
@@ -57,8 +57,8 @@ module.exports = ({ db, crypto, bewerkCollectie, productie = process.env.NODE_EN
     return Promise.resolve(werk(lessen));
   }
 
-  /* Een verlopen les bewaart zijn hashes nog dertig dagen (zodat een oude code
-     "afgelopen" zegt en niet "onbekend"), daarna verdwijnen ze. */
+  /* Een verlopen les bewaart zijn hashes nog dertig dagen: een oude code zegt
+     dan "afgelopen" en niet "onbekend". */
   function ruim(lessen) {
     const grens = Date.parse(nu()) - BEWAAR_MS;
     for (const [id, l] of Object.entries(lessen))
@@ -77,7 +77,7 @@ module.exports = ({ db, crypto, bewerkCollectie, productie = process.env.NODE_EN
   const kaal = code => String(code == null ? '' : code).replace(/\s+/g, '');
   const dicht = les => !!(les.gesloten_at || !(Date.parse(les.expires_at) > Date.parse(nu())));
 
-  /* Een nieuwe les: een lescode en een leraarssleutel, kaal alleen in dit antwoord. */
+  // Een lescode en een leraarssleutel, kaal alleen in dit antwoord.
   function nieuweLes({ idem } = {}) {
     const idemHash = idem ? afdruk('les-maak|' + String(idem).slice(0, 200)) : null;
     return transactie(lessen => {
@@ -96,7 +96,7 @@ module.exports = ({ db, crypto, bewerkCollectie, productie = process.env.NODE_EN
       les.lescode = lescode.toegang; les.leraar = leraar.toegang;
       lessen[id] = les;
       return { ok: true, lesId: id, lescode: lescode.code, token: leraar.code, expires_at: les.expires_at };
-    });
+    }, { metVerzoek: { plek: l => l.maak_idem_hash } });
   }
 
   /* Meedoen: DE claim. Zoeken over alle lessen zonder vroege uitgang, en het

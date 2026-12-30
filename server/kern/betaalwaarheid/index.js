@@ -4,7 +4,7 @@
    provider-id's en idempotentiesleutels blijven blijvend vindbaar. */
 'use strict';
 
-const { STATUS, providerStatus, mag, definitiefBetaald } = require('./staten');
+const { STATUS, providerStatus, mag, definitiefBetaald, stapVan } = require('./staten');
 const { eigenVeld } = require('../util');
 const beeld = require('./beeld');
 const { datum: klokDatum } = require('../../lib/klok');
@@ -53,8 +53,14 @@ module.exports = function maakBetaalWaarheid({ d, save, crypto, betaal, nu, log,
     return true;
   }
 
-  // De uitkomst van de bank staat vast voordat het domein eraan begint (waarom: ./start.js).
-  const leg = async () => { save(); if (vast) await vast(); };
+  /* De uitkomst van de bank staat vast voordat het domein eraan begint (waarom: ./start.js), en haar bewijs ligt
+     in dezelfde vastlegging. Weigert het bewijsvlak, dan staat de uitkomst er toch en krijgt de aanroeper dat nee. */
+  const leg = async (r, bewijzen) => {
+    let nee = null; save();
+    if (bewijzen) try { bewijzen(); } catch (e) { nee = e; }
+    if (vast) await vast(null, stapVan(r));
+    if (nee) throw nee;
+  };
   async function pasProviderToe(r, p, eventId, gebeurtenisType, providerProof) {
     if (!r) return null;
     const actueel = anker(r);
@@ -66,13 +72,13 @@ module.exports = function maakBetaalWaarheid({ d, save, crypto, betaal, nu, log,
       r.blokkade = 'bedrag-wijkt-af';
       naar(r, STATUS.CONTROLE_NODIG, { bron: p.aanbieder, providerEventId: eventId,
         verwachtCenten: r.centen, ontvangenCenten: Math.round(p.bedrag) });
-      await leg();
+      await leg(r);
       return publiek(actueel());
     }
     if (p.valuta && String(p.valuta).toLowerCase() !== r.valuta) {
       r.blokkade = 'valuta-wijkt-af';
       naar(r, STATUS.CONTROLE_NODIG, { bron: p.aanbieder, providerEventId: eventId });
-      await leg();
+      await leg(r);
       return publiek(actueel());
     }
     r.provider = p.aanbieder || r.provider;
@@ -84,9 +90,8 @@ module.exports = function maakBetaalWaarheid({ d, save, crypto, betaal, nu, log,
     r.providerStatus = p.status || r.providerStatus;
     naar(r, providerStatus(r.provider, r.providerStatus, gebeurtenisType), {
       bron: r.provider, providerEventId: eventId || null, providerStatus: r.providerStatus });
-    await leg();
+    await leg(r, definitiefBetaald(r.status) && (() => bewijs.confirmed(r, eventId, providerProof, p)));
     r = actueel();
-    if (definitiefBetaald(r.status)) bewijs.confirmed(r, eventId, providerProof, p);
     await afhandeling.handelAf(r);
     return publiek(actueel());
   }
@@ -102,6 +107,9 @@ module.exports = function maakBetaalWaarheid({ d, save, crypto, betaal, nu, log,
 
   function van(id) { return eigenVeld(doos(), id) || null; }
   const lopendVoor = (soort, bronRef, gekend) => require('./bron').lopend(doos(), soort, String(bronRef), gekend) || null;
+  /* De betaling die nu onder deze sleutel staat, of null: een herhaling herkent zo haar eigen werk, voor de toetsen
+     op saldo, plafond of "er loopt al iets" die dat werk zelf heeft veranderd. */
+  const opSleutel = (actor, idem) => van(maak.pogingVan(String(actor), String(idem)));
   function vanActor(id, actor) { const r = van(id); return r && r.actor === String(actor || '') ? r : null; }
   const herstel = require('./klantactie')({ vanActor, anker, betaal });
   function registreerAfhandeling(soort, fn) { afhandelaars.set(String(soort), fn); }
@@ -126,9 +134,12 @@ module.exports = function maakBetaalWaarheid({ d, save, crypto, betaal, nu, log,
   const openstaand = () => Object.assign(veeg.openstaand(), terugveeg.openstaand());
   // een betaling op controle afronden: alleen een mens op naam (./controle.js)
   const controle = require('./controle')({ doos, save, nuIso, gebeurtenis, STATUS });
+  // de bank haalt geld terug: chargeback of geschil (./terugboeking.js)
+  const terugboeking = require('./terugboeking')({ d, doos, save, nuIso, gebeurtenis, naar, STATUS, log });
 
-  return { STATUS, maak, bereidVoor: veeg.bereidVoor, begin, herstel, publiek, van, vanActor, lopendVoor, providerMelding,
+  return { STATUS, maak, bereidVoor: veeg.bereidVoor, begin, herstel, publiek, van, opSleutel, vanActor, lopendVoor, providerMelding,
     terugbetalen: terug.terugbetalen, terugLoopt: gesprek.bezig, terugVrij: (id, op) => terug.vrij(van(id), op), providerTerugbetaling: terug.providerTerugbetaling,
     registreerAfhandeling, registreerStartcontrole, ronde, openstaand, definitiefBetaald,
-    terugAfhandelen: terugveeg.terugAfhandelen, controleAfronden: controle.controleAfronden };
+    terugAfhandelen: terugveeg.terugAfhandelen, controleAfronden: controle.controleAfronden,
+    providerTerugboeking: terugboeking.providerTerugboeking, terugboekingen: terugboeking.terugboekingen };
 };

@@ -110,17 +110,8 @@
      wijziging gaat met de eigen sessie naar de server. Een nieuw concept
      vervangt het vorige; er staat er een tegelijk. */
   function werk(d, page, auth) {
-    var c = d && d.taak && d.taak.concept, W = window.RTGEdgeConceptwerk;
-    if (!c || !c.id || !c.bewerkbaar || !W || !page || !auth) return null;
-    var oud = page.querySelector('.rtg-conceptwerk');
-    if (oud) oud.remove();
-    var k = W.maak(c, document, { verstuur: function (body) {
-      return fetch('/api/fluister/concept', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + auth },
-        body: JSON.stringify(body) }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (b) { return { status: r.status, body: b }; }); });
-    } });
-    var form = page.querySelector('.rtg-command-form');
-    if (form && form.parentNode) form.parentNode.insertBefore(k.element, form);
-    return k;
+    var H = window.RTGEdgeConcepthost, form = page && page.querySelector('.rtg-command-form');
+    return H && H.toon ? H.toon(d, form && form.parentNode || page, auth, form) : null;
   }
   /* Een nieuwe vraag neemt geen uitvoerbaar voorstel of uitkomst over. Het
      niet-uitvoerbare werkconcept blijft staan: het is de actieve context van

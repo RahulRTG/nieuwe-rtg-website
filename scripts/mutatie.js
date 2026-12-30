@@ -585,9 +585,24 @@ function draaiToets(bestand, env, wacht, forceer, logPrefix) {
    De tien andere staan nog open; dat is een geteld gat in TAKEN.md en geen
    vergeten hoekje. */
 const EIGEN_MODULE = new Map([
+  /* De widgettoetsen van #830 laden browsermodules als tekst in een VM of een kale
+     pagina en starten geen server, dus de liegpoort zegt niets over ze. */
+  ['widget-coordination-sources.test.js', ['public/shared/interface/modules/coordination.js']],
+  ['widget-edge-binding.e2e.js', ['public/shared/edge/blikveld.js', 'public/shared/interface/workspace-runtime.js']],
+  ['widget-native-close.e2e.js', ['public/shared/interface/workspace-runtime.js']],
+  ['widget-native-instances.e2e.js', ['public/shared/interface/workspace-runtime.js']],
   // Deze toetsen draaien hun onderwerp in een kindproces, met een eigen omgeving
   // en sleutelring. De heuristiek ziet dan geen module of alleen de liegpoort.
   ['haal.test.js', ['server/lib/haal.js']],
+  // De tweede kans op PostgreSQL draait op een echte HTTP-server met een nagespeelde database (test/lib/verzoekdeur.js).
+  // Daar is geen serverkind waar de liegpoort in kan; het onderwerp is de opslaglaag zelf.
+  ['tweede-kans.test.js', ['server/lib/antwoord-einde.js', 'server/db/blijvend.js', 'server/db/herkans.js']],
+  ['volgorde.test.js', ['server/db/overschrijft.js', 'server/db/volgorde.js']],
+  ['terugdraaien.test.js', ['server/db/terugdraaien.js']],
+  ['onbesliste-commit.test.js', ['server/db/terugdraaien.js', 'server/kern/bestanden-bytes.js']],
+  ['codes-alles-of-niets.test.js', ['server/kern/eten/kortingscode.js', 'server/db/metverzoek.js']],
+  ['metverzoek.test.js', ['server/db/metverzoek.js']],
+  ['kassabon-betaalcode.test.js', ['server/kern/kassa/herhaling.js', 'server/kern/kassa/betaalbon.js']],
   ['kluis-ring.test.js', ['server/kluis.js']],
   ['kluisring-dicht.test.js', ['server/accounts/ringbestand.js']],
   ['imap-plat.test.js', ['server/imap-server.js']],
@@ -621,6 +636,8 @@ const EIGEN_MODULE = new Map([
   ['werkos-sessiegrens.test.js', ['server/bedrijf/praktijk-delen.js']],
   ['werkos-rollengrens.test.js', ['server/bedrijf/rollen.js']],
   ['werkkeuzes.test.js', ['server/bedrijf/keuzes.js']],
+  /* De weergavekeuze leeft in de browser: een liegende API raakt haar niet. */
+  ['ds-weergave.e2e.js', ['public/ds/shell.js', 'public/ds/edge-voet.js']],
   ['werkhandelingen.e2e.js', ['public/apps/werk/kiezers.js', 'public/apps/werk/antwoorden.js']],
   // Bouwt de keten zaak <- onderneming <- entiteit <- werkruimte langs de echte
   // routes en vraagt daarna wat de afdelingen van de zaak uit Werk OS zien. Het
@@ -1049,6 +1066,8 @@ const EIGEN_MODULE = new Map([
      bevestigingscontrole weghalen, het recht niet opnieuw rekenen bij de
      uitvoering, en een plan van een ander uitvoerbaar maken. Alle drie raak. */
   ['werkhandeling.test.js', ['server/bedrijf/handeling.js']],
+  // eigen-instelling.e2e.js -> de inlogkant op het scherm; de poort zelf zit in eigen-instelling.test.js
+  ['eigen-instelling.e2e.js', ['public/apps/werk/instelling.js']],
   /* werkgevolg.test.js: nagetrokken met vijf mutaties, alle vijf raak -- de
      wachtende taken van anderen weglaten (toets 2), het rechtenhek op de
      servicekant weghalen (toets 3), een bijwerking in de simulatie zetten
@@ -1589,6 +1608,15 @@ const EIGEN_MODULE = new Map([
    Elke reden noemt hoeveel mutaties er zijn geprobeerd, want een reden zonder
    poging is een vermoeden. */
 const GEEN_BRONMUTATIE = new Map([
+  /* Toetsen die een stuk schermbron als tekst knippen en uitvoeren. De motor
+     vindt daar geen bruikbare plek; op 29 december 2026 met de hand gemuteerd in een
+     aparte werkboom en teruggezet, en elke wijziging liet de toets zakken. */
+  ['widget-comm-bronsignaal.test.js', 'de bron staat in public/apps/comm.html; d.ok === true omkeren laat een toets zakken, /api/comm/wis uit de lijst halen ook'],
+  ['widget-notitie-bronsignaal.test.js', 'app-01.js is een deelbestand dat los niet ontleedt; b.ok === true omkeren laat 2 toetsen zakken, de sessiecontrole altijd waar maken 1'],
+  ['uitloggen-werksleutels.test.js', 'voert de uitlogfunctie uit het scherm uit tegen een nagemaakte opslag; ' +
+    'de bron is een rij sleutelnamen en geen operator raakt die. Met de hand driemaal raak: rtg_pda_token en ' +
+    'rtg_werk_sessie in de deelbron laten elk toets 1 zakken, rtg_pda_token in de bundel laat toets 2 zakken. Op 29 december 2026: ' +
+    'meldAf uit de uitlogfunctie laat toets 1 zakken, de afmeldregel uit server/opzet/lid-auth.js laat toets 3 zakken'],
   /* Het onderwerp is een shellscript, en de operatoren kennen alleen JavaScript. Op
      27 december 2026 met de hand gemuteerd en teruggezet. */
   ['livebeheer.test.js', 'scripts/docker/live.sh is een shellscript; ieder script toelaten bij `beheer` laat toets 2 zakken, de opdracht stop-app hernoemen laat 3 en 4 zakken'],

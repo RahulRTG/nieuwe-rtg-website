@@ -7,6 +7,8 @@
 'use strict';
 const { blijvend } = require('../../db/blijvend');
 
+const LAATSTE = 50;   // zoveel treffers blijven staan; twee verzoeken tegelijk: ../../pg/verzoekscanner.js
+
 module.exports = ({ stand, save, beveilig, wacht }) => function legVast(r, meta) {
   meta = meta || {};
   const at = new Date().toISOString();
@@ -17,7 +19,7 @@ module.exports = ({ stand, save, beveilig, wacht }) => function legVast(r, meta)
     if (r.verdict !== 'schoon') {
       s.laatste.unshift({ at, naam: meta.naam || '(upload)', verdict: r.verdict,
         redenen: r.redenen.slice(0, 4), sha256: r.sha256.slice(0, 16), bron: meta.bron || '' });
-      if (s.laatste.length > 50) s.laatste.length = 50;
+      if (s.laatste.length > LAATSTE) s.laatste.length = LAATSTE;
     }
     save();
   };
@@ -38,3 +40,4 @@ module.exports = ({ stand, save, beveilig, wacht }) => function legVast(r, meta)
   }
   return r;
 };
+module.exports.LAATSTE = LAATSTE;

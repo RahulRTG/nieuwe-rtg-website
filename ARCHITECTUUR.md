@@ -9,7 +9,7 @@ Er staat met opzet **geen datum** in dit bestand: een tijdstempel zou de control
 elke dag laten zakken, en dan wordt de regel binnen een week uitgezet. Wanneer de
 kaart voor het laatst is bijgewerkt, staat in de git-historie.
 
-Waarom dit bestaat: 1253 servermodules en 5867 endpoints houdt niemand in zijn hoofd.
+Waarom dit bestaat: 1253 servermodules en 5878 endpoints houdt niemand in zijn hoofd.
 Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 
 ---
@@ -18,14 +18,14 @@ Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 
 | Wat | Aantal |
 |---|---|
-| API-endpoints | 5867 |
-| servermodules (`server/**/*.js`) | 5799 |
-| routebestanden (`server/routes/**`) | 731 |
-| kernmodules (`server/kern/**`) | 3642 |
-| schermen (`public/**/*.html`) | 332 |
-| gedeelde browsermodules (`public/shared/*.js`) | 512 |
-| toetsbestanden (`test/*.test.js`) | 3498 |
-| schermtoetsen (`test/*.e2e.js`) | 584 |
+| API-endpoints | 5878 |
+| servermodules (`server/**/*.js`) | 5875 |
+| routebestanden (`server/routes/**`) | 736 |
+| kernmodules (`server/kern/**`) | 3684 |
+| schermen (`public/**/*.html`) | 331 |
+| gedeelde browsermodules (`public/shared/*.js`) | 528 |
+| toetsbestanden (`test/*.test.js`) | 3568 |
+| schermtoetsen (`test/*.e2e.js`) | 623 |
 
 ## 2. De weg van een verzoek
 
@@ -118,6 +118,7 @@ backup
 vergeetrest
 opslagstart
 onderhoud
+herstelrondes
 bewaarveger
 startcontrole
 luister
@@ -133,10 +134,10 @@ zie §5 -- er zijn nog 193 kern-namen die meer dan één domein aanraakt.
 | Domein | Endpoints | Routebestanden | Zonder bewaker | Bereik in kern |
 |---|---|---|---|---|
 | `auth` | 21 | 6 | 8 | 54 |
-| `member` | 785 | 82 | 15 | 332 |
-| `supplier` | 698 | 146 | 5 | 260 |
+| `member` | 786 | 82 | 15 | 332 |
+| `supplier` | 698 | 148 | 5 | 260 |
 | `office` | 95 | 22 | 3 | 93 |
-| `staff` | 27 | 10 | 0 | 44 |
+| `staff` | 28 | 11 | 0 | 44 |
 | `social` | 79 | 12 | 30 | 41 |
 | `techniek` | 80 | 20 | 1 | 64 |
 | `zakelijk` | 13 | 2 | 0 | 0 |
@@ -150,7 +151,7 @@ lessen en schoolborden van de RTFoundation bijvoorbeeld) en hebben dus geen
 bewakerslaag. Regel 28 van de keuring eist per route een poort **of** een plek op de
 publieke lijst met reden. Deze kolom is een wegwijzer, geen verdict.
 
-Daarnaast 4039 `/api/`-endpoints buiten deze acht: de infra (health, stream, push,
+Daarnaast 4048 `/api/`-endpoints buiten deze acht: de infra (health, stream, push,
 cluster, translate), de foundation-mount, SSO, SCIM, onboarding en de losse takken
 (school, bank, pay, bestanden, agenda). Die draaien altijd mee.
 
@@ -180,7 +181,7 @@ payrollOS(10) rtmail(10) kern(9) gegevensStop(9) sseToOffice(9) onboarding(8)
 loginFails(8) stuur(8) logActivity(8) resolveSession(8) mail(7) naamAuth(7)
 sseToSupplier(7) logInlog(6) zwaarbewijs(6) veilig(6) notifySupplier(6) talen(6)
 tweefactor(5) sessieregister(5) kluisAuth(5) tenant(5) afdelingen(5) boardroomBaas(5)
-overheid(5) sseToCustomer(5)
+notify(5) overheid(5) sseToCustomer(5)
 ```
 
 **De breedste routebestanden** -- hier zou je beginnen:

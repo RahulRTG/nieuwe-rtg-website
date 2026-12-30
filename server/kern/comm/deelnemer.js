@@ -20,6 +20,7 @@
 'use strict';
 const klok = require('../../lib/klok');
 const { kanSleutel } = require('../util');
+const { zetVolgend } = require('../../db/terugdraaien');
 
 const VLAGGEN = ['vast', 'stil', 'weg'];
 const WIJZIG_MS = 15 * 60000;   // een correctie mag een kwartier lang
@@ -28,7 +29,7 @@ const AANWEZIG_MS = 45000;      // zo lang geldt een teken van leven als online
 const NUDGE_MS = 60000;         // een por per minuut per gesprek
 
 function maakDeelnemer(binnen) {
-  const { B, eis, nu, save, seinNaarDeRest, standZet, standVan, noem, MAX_TEKST } = binnen;
+  const { B, eis, nu, save, seinNaarDeRest, standZet, standVan, noem, MAX_TEKST, magBerichtZien } = binnen;
 
   /* Aanwezigheid en "typt..." staan MET OPZET NIET in de database. Ze zijn
      seconden geldig en zouden bij elke toetsaanslag een schrijfronde kosten;
@@ -132,12 +133,14 @@ function maakDeelnemer(binnen) {
     return true;
   }
   function wieTypt(gesprekId, behalve) {
+    const g = eis(gesprekId, behalve);
     const m = typt.get(gesprekId);
     if (!m) return [];
     const uit = [];
     for (const [key, t] of m) {
       if (klok.nu() - t > TYPT_MS) { m.delete(key); continue; }
       if (key === behalve) continue;
+      if (!magBerichtZien(g, behalve, key)) continue;
       uit.push(noem(key));
     }
     return uit.filter(Boolean);
@@ -155,7 +158,7 @@ function maakDeelnemer(binnen) {
     if (klok.nu() - laatst < NUDGE_MS) {
       throw new Error('Even wachten -- een por mag een keer per minuut.');
     }
-    nudges.set(s, klok.nu());
+    zetVolgend(nudges, s, klok.nu());
     seinNaarDeRest(g, key, 'nudge', { gesprekId: g.id, wie: noem(key) });
     return true;
   }

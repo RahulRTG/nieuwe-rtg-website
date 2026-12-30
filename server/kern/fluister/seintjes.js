@@ -2,6 +2,7 @@
    minuut), de seintjesindex voor de sweep, de proactieve seintjes, de
    push, het profiel en de actuele stand van het lid. Krijgt de gedeelde
    context een keer bij het opstarten vanuit kern/fluister.js. */
+const { eenTel } = require('../../db/terugdraaien');   // een verzoek telt een keer, ook als de server het zelf opnieuw begint
 module.exports = (ctx) => {
   const { db, save, schoon, anthropic, notify, reserveerTafel, annuleerReservering, assetGebruik, zorgVoor, pay, acties,
     nu, wieBen, lijsten, van, kijk, topFocus, MAANDEN, vandaag, datumUit, dagenTot, plusDagen, wanneer, eur, datumInZin } = ctx;
@@ -9,7 +10,7 @@ module.exports = (ctx) => {
      Beschermt de AI-kosten en de doe-laag tegen scripts en vastlopende
      spraak-loops; een mens merkt er niets van. ---- */
   const rem = new Map();
-  function teSnel(key) {
+  const teSnel = key => eenTel(rem, key, () => {
     const t = Date.now();
     if (rem.size > 50000) rem.clear(); // nooit onbegrensd geheugen
     const b = rem.get(key) || { vanaf: t, n: 0 };
@@ -17,7 +18,7 @@ module.exports = (ctx) => {
     b.n += 1;
     rem.set(key, b);
     return b.n > 60;
-  }
+  });
 
   /* ---- de bronnen voor seintjes: per gebruiker los (de route), of uit
      een vooraf gebouwde index (de halfuurlijkse sweep), zodat die ronde

@@ -75,9 +75,10 @@ function etikettenVan(wortel, url) {
 function handelingenVan(wortel, url) {
   const pad = path.join(wortel, 'public', String(url || '').split('?')[0].split('#')[0]);
   if (!url || !fs.existsSync(pad)) return [];
-  const html = fs.readFileSync(pad, 'utf8');
+  const schermbron = require('./schermbron'), SCRIPTGRENS = schermbron.GRENS;
+  const html = schermbron(wortel, pad);
   const uit = [];
-  let dicht = [];
+  let dicht = [], grens = Infinity;
   const zie = new Set();
   const neem = (x) => {
     let t = String(x.tekst || '').replace(/\s+/g, ' ').trim();
@@ -88,7 +89,7 @@ function handelingenVan(wortel, url) {
     if (zie.has(sleutel) || STOP.has(sleutel)) return;
     zie.add(sleutel);
     const id = /\sid\s*=\s*["']([A-Za-z][\w-]*)["']/.exec(x.tag);
-    uit.push({ label: t, knop: id ? id[1] : '', later: dicht.some((d) => x.van > d.van && x.tot < d.tot) });
+    uit.push({ label: t, knop: id ? id[1] : '', later: dicht.some((d) => x.van > d.van && x.tot < d.tot), ...(x.van > grens ? { los: 1 } : {}) });
   };
   /* HET GEGENEREERDE WERELDROOSTER TELT NIET MEE. Dat blok bevat de NAMEN van
      andere apps (scripts/wereldrooster.js schrijft ze in het huis van hun
@@ -106,10 +107,13 @@ function handelingenVan(wortel, url) {
     if (b < 0) break;
     schoon = schoon.slice(0, a) + ' ' + schoon.slice(b + '<!-- /WERELDROOSTER -->'.length);
   }
+  /* Gedeelde code die het scherm zelf noemt, telt als het scherm en staat dus voor de grens. */
+  const plek = schoon.indexOf(SCRIPTGRENS), gedeeld = gedeeldVan(pad, html);
+  schoon = plek < 0 ? schoon + gedeeld : schoon.slice(0, plek) + gedeeld + schoon.slice(plek);
+  if (plek >= 0) grens = plek + gedeeld.length;
   /* LATER: de knop staat in een dialoog of een verborgen deel, dus hij is er pas als de
      mens eerst iets anders kiest ("Ik kom" bij een uitnodiging). Vindbaar, maar geen
      handeling om iemand uit zichzelf voor te stellen. */
-  schoon += gedeeldVan(pad, html);
   dicht = ontleed.elementenMetTag(schoon, ['dialog', 'div', 'section', 'aside', 'form', 'article', 'main'], 400,
     (tag) => /^<dialog/i.test(tag) || /\shidden(?=[\s=>])|role\s*=\s*"(?:alert)?dialog"|aria-hidden\s*=\s*"true"|class\s*=\s*"[^"]*\b(?:scrim|hide|verborgen)\b/i.test(tag));
   const knoppen = ontleed.elementenMetTag(schoon, ['button'], 200);

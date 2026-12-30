@@ -24,6 +24,14 @@ const PUB = path.join(__dirname, '..', 'public');
 // gesorteerd samengevoegd (vandaar de NN- prefix), en rauw aaneengeplakt zodat
 // het resultaat exact de oorspronkelijke bron is.
 const bundels = {
+  'apps/lifestyle-lus.js': 'apps/lifestyle-lus',
+  'shared/interface/modules/travel.js': 'shared/interface/modules/travel',
+  'shared/edge/rahulzicht.js': 'shared/edge/rahulzicht',
+  'shared/interface/world-widget-surfaces.js': 'shared/interface/world-widget-surfaces',
+  'shared/edge/blikveld.js': 'shared/edge/blikveld',
+  'shared/interface/workspace-composer.js': 'shared/interface/workspace-composer',
+  'shared/interface/workspace-continuity.js': 'shared/interface/workspace-continuity',
+  'shared/interface/workspace-runtime.js': 'shared/interface/workspace-runtime',
   // Grote browserowners blijven één bestand aan de clientkant; hun bron volgt
   // de bestaande gesloten scope in leesbare delen onder de 10 kB-grens.
   'apps/reizen-veilig.js': 'apps/reizen-veilig',
@@ -122,6 +130,8 @@ const bundels = {
   // daarmee over de 10 KB-lat; opgeknipt precies langs die grens
   'shared/uitvoer.js': 'shared/uitvoer',
   'apps/notities/app.js': 'apps/notities/app',
+  'apps/agenda/app.js': 'apps/agenda/app',
+  'apps/bestanden/paneel.js': 'apps/bestanden/paneel',
   'apps/bestanden/app.js': 'apps/bestanden/app',
   // LibraryOS Studio + Reader delen één gesloten UI-staat; de browser krijgt
   // één bestand, de bron blijft langs de Reader-naad onder de modulegrens.

@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-12-30T13:37:16.758Z",
-    "commit": "e0661ef30",
+    "op": "2026-12-30T19:36:22.353Z",
+    "commit": "8a96e3c08e",
     "boomVuil": false,
-    "boomAnders": 1,
+    "boomAnders": 7,
     "instrument": "scripts/doorbelasting.js",
-    "node": "v22.24.0"
+    "node": "v26.15.1"
   },
   "graad": "gemeten",
   "wat": "of de doorbelasting van RTG aantoonbaar te classificeren is: per vorm en per euro",
@@ -21,23 +21,25 @@
   ],
   "regel": "onbekend is een uitkomst en nooit een aanname: een bedrag zonder aantoonbare herkomst wordt niet naar rtgEigen of derdePartij geduwd, want beide fouten zijn onzichtbaar en komen allebei iemand goed uit",
   "vorm": {
-    "vormenTotaal": 2411,
-    "geldvormen": 324,
-    "volgbaar": 93,
+    "vormenTotaal": 2422,
+    "geldvormen": 325,
+    "volgbaar": 95,
     "perHerkomstveld": {
-      "bron": 66,
+      "bron": 67,
+      "herkomst": 8,
       "provider": 2,
-      "herkomst": 7,
       "aanbieder": 19,
       "leverancier": 11,
       "economischeHerkomst": 4
     },
-    "nietVolgbaar": 231,
+    "nietVolgbaar": 230,
     "volgbareModules": [
       "server/bedrijf/praktijk-werk.js",
       "server/bedrijf/praktijk-werk.js",
       "server/kern/appbieb.js",
       "server/kern/bank/afstembron.js",
+      "server/kern/bankingos/afrekening.js",
+      "server/kern/bankingos/invoer.js",
       "server/kern/bestemmingsaanbod.js",
       "server/kern/bestemmingsaanbod.js",
       "server/kern/bestemmingsaanbod.js",
@@ -157,6 +159,10 @@
         "geldvormen": 9,
         "volgbaar": 1
       },
+      "server/kern/bankingos": {
+        "geldvormen": 3,
+        "volgbaar": 2
+      },
       "server/kern/bestemmingsaanbod.js": {
         "geldvormen": 4,
         "volgbaar": 4
@@ -218,7 +224,7 @@
         "volgbaar": 3
       },
       "server/kern/commercie": {
-        "geldvormen": 12,
+        "geldvormen": 11,
         "volgbaar": 0
       },
       "server/kern/eten": {
@@ -390,7 +396,7 @@
         "volgbaar": 0
       },
       "server/kern/podium": {
-        "geldvormen": 6,
+        "geldvormen": 5,
         "volgbaar": 0
       },
       "server/kern/rechterhand": {

@@ -82,13 +82,14 @@ function naarClaude(data) {
   const content = [];
   if (bericht.content) content.push({ type: 'text', text: String(bericht.content) });
   for (const call of bericht.tool_calls || []) {
-    let input = {}; try { input = JSON.parse(call.function.arguments || '{}'); } catch (e) {}
+    let input = null; try { if (typeof call.function.arguments === 'string') input = JSON.parse(call.function.arguments); } catch (e) {}
     content.push({ type: 'tool_use', id: call.id, name: call.function.name, input });
   }
   const heeftTool = (bericht.tool_calls || []).length > 0;
   return {
     content: content.length ? content : [{ type: 'text', text: '' }],
-    stop_reason: heeftTool ? 'tool_use' : (keuze.finish_reason === 'length' ? 'max_tokens' : 'end_turn'),
+    stop_reason: keuze.finish_reason === 'length' ? 'max_tokens'
+      : ['stop', 'tool_calls'].includes(keuze.finish_reason) ? (heeftTool ? 'tool_use' : 'end_turn') : 'incomplete',
     usage: usageVan(data.usage),
     model: data.model, _via: 'openai'
   };

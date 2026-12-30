@@ -388,6 +388,21 @@ Botst een functie met een grens, dan **vervalt de functie**.
    bij `WALLET_SALDO` de rail (die kan weigeren, een besluit nooit), bij
    `LID_UITBETALING` juist `gesloten`.
 
+   **Sinds 29 december 2026 is dit één knop met drie geldmodellen**
+   (`kern/bankregie/geldmodel.js`, boardroom → RTG Rekening). De stand hierboven
+   volgt uit het model en wordt niet apart bewaard.
+
+   | Model | Terugstorten | Opladen | Gevolg |
+   |---|---|---|---|
+   | A · partner bewaart het geld | `open` | aan | partner of vergunning nodig |
+   | B · direct naar de zaak | `open` | uit | bestaand saldo loopt leeg; betalen vraagt gekoppelde partneraccounts |
+   | C · alleen binnen RTG | `gesloten` | aan | leden kunnen saldo niet terugvragen |
+
+   Naar C met tegoed van leden vraagt een uitdrukkelijke bevestiging van dat
+   bedrag. De RTG Rekening voor leden kan alleen in A live staan. De knop levert
+   geen contract of vergunning: `kern/bevoegdheid` en `kern/vrijgave` blijven
+   erachter staan en kunnen alleen weigeren.
+
    Eén route hangt er bewust **niet** aan: `/api/pay/terugstand`, dat uitlegt
    wáárom het niet kan. Een deur mag op slot; het bordje ernaast hoort leesbaar
    te blijven.

@@ -9,7 +9,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 
 function wereld(pay, extra = {}) {
-  const db = { data: {} }, berichten = [];
+  // een eigen object: de drie voorbeelden bestaan sinds #839 alleen nog in Magnaat Test
+  const db = { data: { sharedAssets: [{ id: 'proef-villa', naam: 'Proefvilla', soort: 'villa', icon: 'parasol', waarde: 6000000 }] } }, berichten = [];
   const m = require('../server/kern/assets')({ db, save() {}, crypto: require('node:crypto'),
     schoon: x => String(x || ''), notify: (key, b) => berichten.push([key, b.title]), pay, ...extra });
   m.assetsOverzicht('verkoper');

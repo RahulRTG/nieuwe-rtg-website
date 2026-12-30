@@ -99,8 +99,8 @@
     });
     const codeInp = $('#posCode'); if (codeInp) codeInp.addEventListener('keydown', e => { if (e.key==='Enter') redeemCode(); });
     document.querySelectorAll('.js-checkout').forEach(b => b.addEventListener('click', async () => {
+      const body = { room: b.dataset.room, method: b.dataset.method };
       try {
-        const body = { room: b.dataset.room, method: b.dataset.method };
         if (body.method === 'rtgpay'){
           /* Met de kaart erbij (leverancier-61.js). Zonder bedrag: bij het
              uitchecken telt de SERVER de open posten op, dus wat deze bon
@@ -111,8 +111,9 @@
         }
         const d = await API.call('/supplier/pos/checkout', body);
         toast(T('pos.checkedout','Uitgecheckt:')+' '+b.dataset.room+', '+eur(d.sale.total)+' ('+methodLabel(d.sale.method)+')');
+        if (d.melding) window.alert(d.melding);
         await refresh(); openTab('kassa');
-      } catch(e){ toast(e.message); }
+      } catch(e){ betaalFout(body, e); }
     }));
   }
 

@@ -1,7 +1,7 @@
-/* Kantoren, deel "bank-tweedehand": de twee bankhandelingen die een TWEEDE MENS
+/* Kantoren, deel "bank-tweedehand": de drie bankhandelingen die een TWEEDE MENS
    vragen, en het loket waar die tweede mens tekent.
 
-   WAAROM DEZE TWEE EN NIET MEER. `scripts/overleving.js` had één rij die met
+   WAAROM DEZE. `scripts/overleving.js` had één rij die met
    zoveel woorden `nee` zei -- *een medewerker handelt te kwader trouw, in zijn
    eentje* -- en de grond eronder was gemeten: een medewerker op naam kon in zijn
    eentje rood-staan-ruimte geven en een incassoronde starten, en
@@ -12,6 +12,8 @@
      de incasso   int bij leden, van veel rekeningen tegelijk, en is niet met een
                   knop terug te draaien: elke uitgevoerde betaling is een eigen
                   boeking.
+     een lening   stort geld van de bank bij een lid (besluit eigenaar,
+                  30 december 2026). Afwijzen beweegt niets en kan alleen.
 
    BEVRIEZEN STAAT ER MET OPZET NIET BIJ, en dat is een besluit van de eigenaar
    (9 september 2026) en geen vergeetachtigheid. Bevriezen is omkeerbaar EN het
@@ -41,6 +43,16 @@ module.exports = (ctx) => {
     voerUit: (lijf) => {
       const r = bank.rekeningRoodZet(String(lijf.iban || ''), lijf.euro);
       if (r.ok) { afdelingen.audit('tweede handtekening', 'Rood-staan-ruimte op ' + r.iban + ' gezet op € ' + (r.roodLimiet / 100).toFixed(2)); sync(); }
+      return r;
+    }
+  });
+
+  tweedeHand.registreer('bank.krediet', {
+    wat: 'een lening goedkeuren en storten', geld: true,
+    voerUit: async (lijf, wie) => {
+      const r = await bank.bankKredietBesluit({ id: String(lijf.id || ''), akkoord: true,
+        door: [wie.aangevraagdDoor, wie.bevestigdDoor] });
+      if (r.ok) { afdelingen.audit('tweede handtekening', 'Kredietaanvraag ' + r.krediet.id + ' goedgekeurd (€ ' + (r.krediet.bedragCenten / 100).toFixed(2) + ')'); sync(); }
       return r;
     }
   });

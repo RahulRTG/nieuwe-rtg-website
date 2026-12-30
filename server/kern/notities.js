@@ -76,7 +76,17 @@ function maakNotities({ db, save, bijeen, inBundel, crypto, schoon, keyVanCodena
         gedeeldMet: [], gemaakt: nu() };
       nieuw = true;
     }
+    let geweigerd;
     const mis = await vastleggen(async () => {
+      if (!nieuw) {
+        const actueel = vind(key, data.id);
+        if (!actueel.n) { geweigerd = { status: 404, error: 'Notitie niet gevonden.' }; return; }
+        n = actueel.n; eigenaar = actueel.eigenaar;
+        if (data.revisie !== undefined && (!Number.isSafeInteger(data.revisie) || data.revisie !== (n.revisie || 0))) {
+          geweigerd = { status: 409, error: 'Deze notitie is elders gewijzigd. Uw invoer blijft hier staan. Kopieer wat u wilt behouden en open de actuele notitie opnieuw.' }; return;
+        }
+      }
+      n.revisie = (n.revisie || 0) + 1;
       if (nieuw) ruw('lid:' + key, true).push(n);
       if (data.titel != null) n.titel = scho(data.titel, 120);
       if (n.soort === 'notitie' && data.tekst != null) n.tekst = scho(data.tekst, 4000);
@@ -98,31 +108,17 @@ function maakNotities({ db, save, bijeen, inBundel, crypto, schoon, keyVanCodena
       }
       n.gewijzigd = nu();
     });
+    if (geweigerd) return geweigerd;
     if (mis) return mis;
     // het seintje pas NA de commit: melden wat niet vastligt is een leugen
     for (const mk of [...(n.gedeeldMet || []), eigenaar]) {
       if (mk === key) continue;
       try { sseToCustomer(mk, 'notities', { kind: 'gewijzigd', id: n.id }); } catch (e) {}
     }
-    return { status: 200, ok: true, id: n.id };
+    return { status: 200, ok: true, id: n.id, revisie: n.revisie };
   }
 
-  async function vink(key, id, index, af) {
-    const { n } = vind(key, id);
-    if (!n) return { status: 404, error: 'Lijst niet gevonden.' };
-    /* De index moet echt een getal zijn. Number(null), Number(''), Number([]) en
-       Number(false) zijn allemaal 0, dus een verzoek zonder bruikbare index
-       vinkte stilzwijgend het EERSTE punt van de lijst af -- en de controle
-       hieronder ving dat niet, want dat item bestaat. Alleen een weggelaten veld
-       gaf NaN en dus netjes een 404. */
-    const i = (typeof index === 'number' || (typeof index === 'string' && index.trim() !== '')) ? Number(index) : NaN;
-    if (!Number.isInteger(i) || i < 0) return { status: 400, error: 'Welk punt bedoelt u?' };
-    const item = (n.items || [])[i];
-    if (!item) return { status: 404, error: 'Dit punt staat niet (meer) op de lijst.' };
-    const mis = await vastleggen(() => { item.af = af !== false; n.gewijzigd = nu(); });
-    if (mis) return mis;
-    return { status: 200, ok: true };
-  }
+  const vink = require('./notities-vink')({ vind, vastleggen, nu });
 
   async function deel(key, id, codenaam, aan) {
     const n = alleVan(key).find(x => x.id === id);

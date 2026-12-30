@@ -2,6 +2,9 @@
 // WorkOS herleest actuele bevoegdheid en bron bij elke aanvraag, ook bij herhaling.
 // Domeinbonnen of eenmalige overgangen bewaken mutaties; grootboeklezingen blijven actueel.
 module.exports = Object.freeze([
+  'POST /api/bedrijf/bankingos/beeld',
+  'POST /api/bedrijf/bankingos/doe',
+  'POST /api/bedrijf/bankingos/uitvoer',
   'POST /api/bedrijf/contract/beheer/beeld',
   'POST /api/bedrijf/contract/beheer/zet',
   'POST /api/bedrijf/uitgave/beoordeling',

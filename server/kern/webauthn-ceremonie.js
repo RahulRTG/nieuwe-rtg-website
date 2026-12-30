@@ -9,6 +9,7 @@
    accountlogica, zodat de beveiligingsrand zelfstandig leesbaar en toetsbaar
    blijft. */
 
+const { houdRij } = require('../db/terugdraaien');
 const CHALLENGE_TTL_MS = 5 * 60 * 1000;
 const CHALLENGE_MAX = 5000;
 
@@ -37,6 +38,7 @@ function maakCeremonieOpslag({ max = CHALLENGE_MAX, ttlMs = CHALLENGE_TTL_MS, nu
     const tijd = nu();
     ruimVerlopen(tijd);
     const waarde = waarden.get(sleutel);
+    houdRij(waarden, sleutel);
     waarden.delete(sleutel);             // ook een foute/late poging is eenmalig
     return waarde && waarde.tot > tijd ? waarde : null;
   }

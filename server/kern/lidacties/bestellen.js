@@ -18,6 +18,7 @@ module.exports = (ctx) => {
     liveCodename, haversine, pushLive,
     notifySupplier, sseToSupplier, sseToOffice, zorgVoor, zorgContact, keuken,
     ordersVoegToe, boekingMetRef, boekingenVoegToe, openLijnVoor } = ctx;
+const veiligheid = require('./bestelveiligheid');
 function plaatsOrderVoor(session, body) {
   // betalen bij partners mag ook zonder pas (gratis gebruiker)
   const s = findSupplier(body.supplierCode);
@@ -51,36 +52,23 @@ function plaatsOrderVoor(session, body) {
   // het land van de zaak; de partner ziet enkel dat de leeftijd geverifieerd is.
   // Zonder RTG-geverifieerd ID geldt de STANDAARD "onder de 18": een onbekende
   // of ongeverifieerde leeftijd telt dus als te jong, nooit als volwassen.
-  const lft = idGeverifieerd(session) ? leeftijdVan(geborenVan(session)) : null;
   /* `m.alcohol` en niet `m.station`: de werkplek zegt waar iets wordt gemaakt,
      niet wat erin zit. Zie kern/supplierdefaults.js -- in een bar of club kreeg
-     elk item de werkplek 'bar', en dan telde een Virgin Colada 0% als alcohol. */
+     elk item de werkplek 'bar', en dan telde een Virgin Colada 0% als alcohol.
+     De regel zelf staat in ./bestelveiligheid.js, samen met de allergiecontrole:
+     de bezorgdienst past precies dezelfde twee toe. */
   const metAlcohol = items.some(it => { const m = (s.menu || []).find(x => x.id === it.id); return !!(m && m.alcohol); });
-  if (metAlcohol) {
-    const a = alcoholGrensVan(s);
-    if (lft == null) return { status: 403, error: 'Zonder geverifieerde leeftijd geldt de standaard "onder de 18": alcohol kan niet. Laat uw identiteit verifieren, of kies iets zonder alcohol.' };
-    if (lft < a.grens) return { status: 403, error: 'Alcohol is in ' + a.land + ' vanaf ' + a.grens + ' jaar; je leeftijd is via je paspoort geverifieerd. Kies iets zonder alcohol.' };
-  }
+  const leeftijd = veiligheid.alcoholWeigering({ session, zaak: s, metAlcohol, idGeverifieerd, leeftijdVan, geborenVan });
+  if (leeftijd.weigering) return leeftijd.weigering;
+  const lft = leeftijd.lft;
   // zorg-/allergieveiligheid: keur gerechten af die botsen met het allergieprofiel
-  // van het lid (een allergeen van het gerecht staat in de eigen allergenenlijst),
-  // tenzij het lid bewust doorzet. De menukaart, de kassa EN Rahul roepen dezelfde
-  // /api/order, dus ze weigeren dit allemaal automatisch. Dieet en medische
-  // aandachtspunten reizen als context mee naar de keuken.
+  // van het lid, tenzij het lid bewust doorzet. De menukaart, de kassa EN Rahul
+  // roepen dezelfde /api/order, dus ze weigeren dit allemaal automatisch. Dieet
+  // en medische aandachtspunten reizen als context mee naar de keuken.
   const zorg = zorgVoor(session.key);
-  if (zorg && (zorg.allergenen || []).length && !body.allergieAkkoord) {
-    const eigen = zorg.allergenen.map(a => String(a).toLowerCase());
-    const botsers = [];
-    for (const it of items) {
-      const m = (s.menu || []).find(x => x.id === it.id);
-      const raak = ((m && m.allergens) || []).filter(a => eigen.includes(String(a).toLowerCase()));
-      if (raak.length) botsers.push({ id: it.id, naam: it.name, allergenen: raak });
-    }
-    if (botsers.length) return {
-      status: 409,
-      error: 'Dit botst met je allergieprofiel: ' + botsers.map(b => b.naam + ' (' + b.allergenen.join(', ') + ')').join('; ') + '. Kies iets anders, of bevestig bewust dat je het toch wilt.',
-      allergieBotsing: botsers
-    };
-  }
+  const botsing = veiligheid.allergieWeigering({ zorg, items, akkoord: body.allergieAkkoord,
+    allergenenVan: it => ((s.menu || []).find(x => x.id === it.id) || {}).allergens });
+  if (botsing) return botsing;
   // de zaak kiest het betaalmoment: vooraf (standaard, pas zichtbaar na
   // afrekenen) of achteraf (direct zichtbaar, betalen via de app volgt);
   // jeugdleden (15-17) betalen altijd vooraf, ook bij een achteraf-zaak.

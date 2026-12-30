@@ -60,7 +60,8 @@ function keurCommunicatie(env, fouten, waarschuwingen, priveBeta) {
      publieke release mag die acties dus niet projecteren terwijl TURN slechts
      een waarschuwing is. Private/lokale beta blijft bruikbaar voor een directe
      netwerkproef, maar publieke productie faalt hier dicht. */
-  if (!priveBeta) {
+  // Op een installatie van een instelling bestaat bellen niet (../middleware/eigen-instelling.js).
+  if (!priveBeta && !require('./eigen-instelling').org(env)) {
     const stun = turn.projecteerStun(env, { publiekeProductie:true });
     if (!stun.urls || stun.fouten.length) {
       fouten.push('STUN-configuratie is niet veilig voor publieke productie: gebruik een geldig stun:/stuns:-adres met expliciete poort op exact STUN_PUBLIC_HOST (of de APP_URL-host); geen lege items, externe host, testnaam of lokaal/privaat adres (' +

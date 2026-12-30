@@ -44,6 +44,7 @@ const { scriptbundel, PAD: scriptbundelPad } = require('../middleware/scriptbund
   // inlogrem ook op een aantoonbaar openbaar adres, niet alleen bij NODE_ENV=production (blocker 3)
   remOpDeDeur(app, PRODUCTION || process.env.RTG_RATELIMIT === '1' || require('../config/openbaar').isOpenbaar());
   app.use(opslagPoort(opslagKlaar));
+  app.use(require('../middleware/eigen-instelling')());
   app.use(hoofdzekering({ db, accounts, eigenaar }));
   // de kleine degraded mode van de noodrem-ladder: alleen de inlogpaden
   app.use(inlogpauzePoort({ db }));
@@ -101,6 +102,9 @@ const { scriptbundel, PAD: scriptbundelPad } = require('../middleware/scriptbund
      ./auditspoor.js voor wat er wel en niet in een regel staat. */
   const auditspoor = maakAuditspoor({ db, save, sessionFor: (t) => sessionFor(t) });
   app.use(auditspoor.middleware());
+
+  // DE TWEEDE KANS (../db/herkans.js): vanaf hier kan een verzoek dat botst nog een keer lopen; wat hierboven staat niet
+  app.use(require('../db/herkans').terugpunt);
 
   let scanNet = null;
   app.use((req, res, next) => (scanNet ? scanNet(req, res, next) : next()));

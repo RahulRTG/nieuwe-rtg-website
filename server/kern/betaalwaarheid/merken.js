@@ -46,11 +46,11 @@ module.exports = ({ vast, doos, save, gebeurtenis }) => {
     save();
   }
 
-  async function zonderMerk(keur) {
+  async function zonderMerk(keur, stap) {
     const s = lopend() && perVerzoek.get(lopend());
-    if (!s) return vast(keur);
+    if (!s) return vast(keur, stap);
     if (!s.bezig++) merkEraf(s.merken);
-    try { return await vast(keur); } finally { if (!--s.bezig) zetTerug(s.merken); }
+    try { return await vast(keur, stap); } finally { if (!--s.bezig) zetTerug(s.merken); }
   }
 
   return { vast: vast && zonderMerk, onthoudAfgehandeld, isGemerkt };

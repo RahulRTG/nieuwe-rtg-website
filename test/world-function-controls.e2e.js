@@ -112,7 +112,7 @@ test('mobile messages send to the intended test recipient and retain the convers
     page.once('dialog',dialog=>dialog.dismiss());
     const requested = page.waitForRequest(r=>r.url().endsWith('/api/comm/ai'));
     await control.click();
-    assert.deepEqual((await requested).postDataJSON(),{id:conversation,taak:'afspraken',wens:''},
+    assert.deepEqual((await requested).postDataJSON(),{id:conversation,taak:'afspraken',wens:'',levenscontext:'prive'},
       'the visible action reaches the original handler for this conversation');
   } finally { await ctx.close(); }
 });

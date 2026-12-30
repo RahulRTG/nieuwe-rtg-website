@@ -20,6 +20,7 @@ const REACTIES_MAX = 200;
 function maakClips({ db, save, crypto, schoon, codenaamVan, sseToCustomer, sseToOffice, eigenTrack, nieuwWerk }) {
   const id = () => 'c' + crypto.randomBytes(5).toString('hex');
   const nu = () => new Date().toISOString();
+  const blokkade = require('./sociaal/blokkade')({ db });
   const aanwezigheid = new Map();     // clipId -> ts van de laatste hartslag
 
   const { eigenVeld } = require('./util');
@@ -87,7 +88,8 @@ function maakClips({ db, save, crypto, schoon, codenaamVan, sseToCustomer, sseTo
     lijsten();
     const o = opties || {};
     const volgSet = new Set(eigen.bak('clipsVolg')[key] || []);
-    let rijen = [...eigen.bak('clips')].sort((a, b) => String(b.at).localeCompare(String(a.at)));
+    // wie je blokkeerde, of wie jou blokkeerde, staat niet in je selectie (kern/sociaal/blokkade.js)
+    let rijen = [...eigen.bak('clips')].filter(c => !blokkade.tussen(key, c.key)).sort((a, b) => String(b.at).localeCompare(String(a.at)));
     const mijne = rijen.filter(c => c.key === key);
     if (o.alleenOndertiteld) rijen = rijen.filter(c => (c.ondertitels || []).length > 0);
     const eerst = rijen.filter(c => volgSet.has(c.key) && c.key !== key);
@@ -108,6 +110,7 @@ function maakClips({ db, save, crypto, schoon, codenaamVan, sseToCustomer, sseTo
     lijsten();
     if (!makerKey) return { status: 404, error: 'Maker niet gevonden.' };
     if (makerKey === key) return { status: 400, error: 'Uzelf volgen hoeft niet.' };
+    if (aan !== false && blokkade.tussen(key, makerKey)) return { status: 404, error: 'Maker niet gevonden.' };
     const volgBak = eigen.bak('clipsVolg');
     const rij = (volgBak[key] = volgBak[key] || []).filter(k => k !== makerKey);
     if (aan !== false) rij.push(makerKey);
@@ -125,12 +128,12 @@ function maakClips({ db, save, crypto, schoon, codenaamVan, sseToCustomer, sseTo
      eigen muziekstuk als geluid dragen, hoeveel volgers een maker heeft)
      staan in ./clips-lezers.js -- een eigen onderwerp, en dit bestand blijft
      er onder de omvangregel van de keuring mee. */
-  const lezers = require('./clips-lezers')({ eigen, lijsten, beeld });
+  const lezers = require('./clips-lezers')({ eigen, lijsten, beeld, blokkade });
 
   /* ---- reacties en melden (op codenaam, begrensd) ---- */
   function reactie(key, cid, tekst) {
     lijsten();
-    const c = clipMet(cid); if (!c) return { status: 404, error: 'Clip niet gevonden.' };
+    const c = clipMet(cid); if (!c || blokkade.tussen(key, c.key)) return { status: 404, error: 'Clip niet gevonden.' };
     tekst = schoon(tekst, 300); if (!tekst) return { status: 400, error: 'Lege reactie.' };
     const reactieBak = eigen.bak('clipsReacties');
     const rij = reactieBak[c.id] = reactieBak[c.id] || [];

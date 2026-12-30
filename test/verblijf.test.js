@@ -105,6 +105,21 @@ test('check-in: de kamer gaat op bezet en de logies staan als kamerlast klaar', 
   assert.equal(bord.bezetting.bezet >= 1, true);
 });
 
+test('een open kamerlast valt niet van de kaslijst, hoe druk de kassa ook is', async () => {
+  /* De kaslijst hield de laatste 300 bonnen; de logies van hierboven zijn er
+     een van. Na 300 nieuwere bonnen was de kamerlast weg, zei de check-out
+     "niets open" en vertrok de gast zonder te betalen. */
+  for (let i = 0; i < 305; i++) {
+    const r = await api('supplier/pos/sale', { total: 1, method: 'contant', desc: 'Koffie ' + i, idem: 'druk-' + i }, hotel);
+    assert.equal(r.status, 200, JSON.stringify(r.body).slice(0, 160));
+  }
+  const gast = (await api('supplier/receptie', {}, hotel)).body.inHuis.find(v => v.id === vid);
+  // ZAKT OP: met een kale .slice(0, 300) op de kaslijst is openLast hier 0
+  assert.equal(gast.openLast, gast.totaal, 'de logies staan nog steeds open');
+  const dicht = await api('supplier/verblijf/checkout', { id: vid }, hotel);
+  assert.equal(dicht.status, 409, 'en uitchecken zonder betalen kan nog steeds niet');
+});
+
 test('check-out kan pas als de rekening leeg is; de kassa int alles in een keer', async () => {
   // roomservice erbij: nog een kamerlast
   await api('supplier/pos/sale', { total: 24, method: 'kamer', room: kamer.name, desc: 'Roomservice ontbijt' }, hotel);

@@ -30,6 +30,7 @@ const { veiligeWebhookUrl } = require('../kern/ssrf');
 const { log } = require('../log');
 const beleid = require('../lib/tls-beleid');
 const { klokbeurt } = require('../lib/klokbeurt');
+const { pasAlsVast } = require('../db/terugdraaien');
 
 const POGINGEN = 3;                 // een keer proberen, twee keer opnieuw
 const WACHT = [250, 1500];          // oplopend, in ms
@@ -117,13 +118,16 @@ module.exports = (sctx) => {
 
   /* De meldweg voor de rest van de schoollaag: nooit awaiten, nooit een
      verzoek ophouden. Een webhook die traag is, mag een leraar niet laten
-     wachten met het zetten van zijn presentielijst. */
+     wachten met het zetten van zijn presentielijst. Hij gaat pas de deur uit
+     als de handeling vaststaat: een factuur die er niet kwam wordt niet
+     gemeld, en een verzoek dat de server opnieuw begint meldt een keer. */
   function meld(sch, gebeurtenis, data) {
     if (!sch || !Array.isArray(sch.webhooks)) return 0;
     const doel = sch.webhooks.filter(w => w.status !== 'uit' && w.status !== 'stil'
       && (w.gebeurtenissen || []).includes(gebeurtenis));
-    for (const w of doel) bezorgLos(sch.code, w.id, w, gebeurtenis, data)
-      .catch(e => log.warn('school-webhook niet verstuurd', { school: sch.code, webhook: w.id, fout: e && e.message }));
+    const code = sch.code;
+    for (const { id, url, geheim } of doel) pasAlsVast(() => bezorgLos(code, id, { url, geheim }, gebeurtenis, data)
+      .catch(e => log.warn('school-webhook niet verstuurd', { school: code, webhook: id, fout: e && e.message })));
     return doel.length;
   }
   sctx.meld = meld;

@@ -1102,7 +1102,8 @@ De doorsnede komt in drie stappen, elk afzonderlijk te beoordelen:
    nep-modelserver toont wat het model werkelijk ontvangt, en de extra latentie
    is gemeten.
 2. **Plan op de Edge.** Rahul levert een gevalideerd plan; de Edge toont elke
-   stap met zijn echte actiestaat. Een plan is geen toestemming.
+   stap met zijn beleidsoordeel en toont werkelijke aanroepen afzonderlijk. Een
+   gelijk routepad bewijst geen binding aan een planstap. Een plan is geen toestemming.
 3. **De werkruimte.** Het lid past het plan op het scherm aan, en Rahul en de
    Edge verwerken die wijziging.
 

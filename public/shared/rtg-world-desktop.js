@@ -61,6 +61,7 @@
       laadScript('/shared/interface/world-widget-data.js'),
       laadScript('/shared/interface/world-widget-geld.js'),
       laadScript('/shared/interface/world-widget-surfaces.js'),
+      laadScript('/shared/interface/world-widget-tripbook.js'),
       laadScript('/shared/interface/world-widget-live.js'),
       laadScript('/shared/interface/world-widget-nodig.js'),
       laadScript('/shared/interface/world-desktop-cards.js'),

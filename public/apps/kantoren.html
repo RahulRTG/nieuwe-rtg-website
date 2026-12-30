@@ -1182,6 +1182,17 @@
     <h3 class="sec">De knop: van de kaart-rails naar het eigen huis</h3>
     <div class="kaart" id="bankKnop"></div>
 
+    <h3 class="sec">Geldmodel: wie bewaart het geld?</h3>
+    <div class="kaart" id="bankGeldmodel"></div>
+
+    <h3 class="sec">BankingOS: externe instellingen</h3>
+    <p class="deck bk-krap">Een instelling betaalt alleen een afgesproken deel van de nettobesparing die zij zelf heeft gemeten, gecontroleerd en goedgekeurd. Geen besparing is geen vergoeding.</p>
+    <div class="kaart" id="bankingosKamer"></div>
+
+    <h3 class="sec">Hoofdboek: RTG Pay en RTG Rekening samen</h3>
+    <p class="deck bk-krap">Wat van klanten is en wat van RTG, over beide boeken heen. Dit komt uit de eigen boeken en is geen saldo-opgave van een betaalpartner.</p>
+    <div class="kaart" id="bankHoofdboek"></div>
+
     <h3 class="sec">Bank-gezondheid</h3>
     <div class="kpis" id="bankGezond"></div>
 
@@ -1213,7 +1224,7 @@
       </div>
     </div>
 
-    <h3 class="sec">Openstaande kredietaanvragen (een mens beslist)</h3>
+    <h3 class="sec">Openstaande kredietaanvragen (goedkeuren doen twee mensen)</h3>
     <div class="kaart lijst" id="bankKrediet"><div class="leeg">Geen aanvragen.</div></div>
 
     <h3 class="sec">Salarisrun uit de klokuren</h3>
@@ -1314,6 +1325,10 @@
       <p class="stil s-8v4t78" id="balDichtTekst"></p>
     </div>
 
+    <h3 class="sec">Meldingen van leden</h3>
+    <p class="stil">Wat leden melden in De Salon, in Pulse of over een persoon. Een bericht dat door meldingen verborgen is, blijft verborgen tot u hier beslist.</p>
+    <div id="balModeratie"></div>
+
     <div id="balWerk">
       <h3 class="sec">Zoeken op codenaam of steuncode</h3>
       <div class="kaart s-1fw8npy">
@@ -1404,7 +1419,10 @@
 <script src="/apps/kantoren-reisuitnodiging.js"></script>
 <script src="/apps/kantoren-reisteruggave.js"></script>
 <script src="/apps/kantoren-terugbetaling.js"></script>
+<script src="/apps/kantoren-moderatie.js"></script>
 <script src="/apps/kantoren-commissie.js"></script>
+<script src="/apps/kantoren-hoofdboek.js"></script>
+<script src="/apps/kantoren-bankingos.js"></script>
 <script src="/apps/reisprogramma-velden.js"></script>
 <script src="/apps/reisprogramma-weergave.js"></script>
 <script src="/apps/reisprogramma-editor.js"></script>
@@ -2987,8 +3005,8 @@ async function bankVervers(){
       api('bank/bevoegdheid'), api('bank/opdrachten', { limit: 8 })]);
     api('bank/handtekening/open').then(h => bankRenderTweedeHand(h.aanvragen))
       .catch(() => bankRenderTweedeHand([]));
-    bankRenderKnop(o.regie); bankRenderGezond(o.gezondheid); bankRenderInstel(o.regie); bankRenderRegels(rg);
-    bankRenderRail(o.gezondheid, op); bankRenderVergunning(bv); bankRenderBevoegd(bv);
+    bankRenderKnop(o.regie); bankRenderGezond(o.gezondheid); RTGHoofdboek.teken(o.gezondheid.hoofdboek); bankRenderInstel(o.regie); bankRenderRegels(rg);
+    bankRenderRail(o.gezondheid, op); bankRenderVergunning(bv); bankRenderBevoegd(bv); bankRenderGeldmodel(o.regie.geldmodel); RTGBankingosKamer.laad(api, meld);
     bankRenderKrediet(k.aanvragen); bankRenderSalaris(o.rekeningen); bankRenderRekOpen(); bankRenderRek(o.rekeningen);
   } catch (e) { meld(e.message); }
 }
@@ -3079,6 +3097,25 @@ function bankRenderKnop(r){
   if ($('#bankHerstel')) $('#bankHerstel').addEventListener('click', async () => { try { await api('bank/herstel', {}); meld('Hersteld.'); bankVervers(); } catch (err) { meld(err.message); } });
   if ($('#bankBevestig')) $('#bankBevestig').addEventListener('click', async () => { try { const d = await api('bank/autoriseer/bevestig', { id: a.id }); meld(d.error ? d.error : 'Bevestigd: stand ' + d.modus); bankVervers(); } catch (err) { meld(err.message); } });
   if ($('#bankIntrek')) $('#bankIntrek').addEventListener('click', async () => { try { await api('bank/autoriseer/annuleer', {}); meld('Ingetrokken.'); bankVervers(); } catch (err) { meld(err.message); } });
+}
+/* Het geldmodel (server/kern/bankregie/geldmodel.js): A, B of C. De knop kiest;
+   of een model ook echt draait, hangt af van de partner en de vergunning eronder. */
+function bankRenderGeldmodel(g){
+  const nu = g.modellen.find(m => m.id === g.stand), staat = g.tegoed.centen > 0;
+  $('#bankGeldmodel').innerHTML =
+    '<div class="bk-velden" role="group" aria-label="Geldmodel">' + g.modellen.map(m =>
+      '<button type="button" class="knop' + (m.id === g.stand ? '' : ' stil') + '" data-geldmodel="' + m.id + '" aria-pressed="' + (m.id === g.stand) + '">' + esc(m.letter + ' · ' + m.naam) + '</button>').join('') + '</div>' +
+    '<p class="deck bk-krap">Nu: <strong>' + esc(nu.letter + ' · ' + nu.naam) + '</strong>. ' + esc(nu.uitleg) + '</p>' +
+    '<p class="bk-lab">Tegoed van leden: ' + bkEuro(g.tegoed.centen) + '. De knop regelt geen contract of vergunning; zonder die twee blijft echt geld dicht.</p>' +
+    (staat && g.stand !== 'gesloten' ? '<label><input type="checkbox" id="bankTegoedGezien"> Ik zet C aan en weet dat leden deze ' + bkEuro(g.tegoed.centen) + ' dan niet meer kunnen terugvragen</label>' : '');
+  $('#bankGeldmodel').querySelectorAll('[data-geldmodel]').forEach(b => b.addEventListener('click', async () => {
+    const vink = $('#bankTegoedGezien');
+    try {
+      const r = await metVinger('bank/terugstorting', { model: b.dataset.geldmodel, tegoedGezien: !!(vink && vink.checked) });
+      meld(r.ongewijzigd ? 'Geen wijziging.' : 'Geldmodel omgezet. ' + r.uitleg);
+      bankVervers();
+    } catch (e) { meld(e.message); }
+  }));
 }
 function bankRenderGezond(g){
   const tegels = [['Deposito', bkEuro(g.depositoCenten)], ['In omloop (eigen huis)', bkEuro(g.inOmloopCenten)], ['Krediet uit', bkEuro(g.kredietCenten)], ['Rente betaald', bkEuro(g.renteBetaaldCenten)], ['Reserve', bkEuro(g.reserveCenten)], ['Naar de foundation', bkEuro(g.foundationCenten)], ['Rekeningen', String(g.aantalRekeningen)], ['Sluitcontrole', g.sluit.klopt ? '✓ klopt' : '✗ ' + g.sluit.som]];
@@ -3320,8 +3357,8 @@ function bankRenderRegels(s){
     catch (e) { meld(e.message); }
   });
 }
-/* WACHT OP EEN TWEEDE HANDTEKENING. Rood-staan-ruimte geven en een incassoronde
-   draaien vragen twee verschillende mensen (kern/kantoor/tweedehandtekening.js).
+/* WACHT OP EEN TWEEDE HANDTEKENING. Rood-staan-ruimte geven, een lening goedkeuren en
+   een incassoronde draaien vragen twee verschillende mensen (kern/kantoor/tweedehandtekening.js).
    Zonder dit paneel is de aanvraag onzichtbaar: er staat dan iets klaar dat
    niemand kan afmaken, en dat leest als een knop die niet werkt.
 
@@ -3366,7 +3403,7 @@ function bankRenderKrediet(rij){
   $('#bankKrediet').querySelectorAll('[data-afwijs]').forEach(b => b.addEventListener('click', () => bankBesluit(b.dataset.afwijs, false)));
 }
 async function bankBesluit(id, akkoord){
-  try { await api('bank/krediet/besluit', { id, akkoord }); meld(akkoord ? 'Goedgekeurd en gestort.' : 'Afgewezen.'); bankVervers(); } catch (e) { meld(e.message); }
+  try { await api('bank/krediet/besluit', { id, akkoord }); meld(akkoord ? 'Aangevraagd. Een collega bevestigt bij de tweede handtekening.' : 'Afgewezen.'); bankVervers(); } catch (e) { meld(e.message); }
 }
 /* TWEE DINGEN DIE HIER VROEGER EEN KNOP WAREN.
 
@@ -3698,6 +3735,7 @@ async function openBalie(){
      komt er wel uit. Zo staat de uitleg er al voordat iemand voor niets een
      codenaam intypt; een 400 ("vul iets in") negeren we hier bewust. */
   try { await balieApi('zoek', {}); } catch (e) {}
+  RTGModeratie({ api, meld, esc }).laad($('#balModeratie'));
 }
 $('#balTerug').addEventListener('click', () => laadKamers());
 

@@ -1253,7 +1253,7 @@ const LAGEN = [
      los een tautologie (scripts/lib/werkstroom.js). En de node van .nvmrc: elke
      rij hier komt uit een job die hem met setup-node zet (werkstroom.js nodeVoor),
      en op een andere node is het een ander experiment. webkit: de mobiele
-     inhoud en de kernroutes in WebKit (desktop-standard.yml:56 en :107)
+     inhoud en de kernroutes in WebKit (desktop-standard.yml:58 en :186)
      draaien op een pull request, dus in deze ronde, en zonder webkit meldde
      ci-lokaal ze NIET GEDRAAID met exit 0. De toets van deze lijst rekende op
      een profiel waar deze eisen zelf al in zaten, en zag dat niet; nu rekent

@@ -68,6 +68,7 @@
 'use strict';
 
 const crypto = require('crypto');
+const verzoekcontext = require('../db/verzoekcontext');
 const { bewaarBijEind } = require('./eindstatus');   // N11: pas bij de eindstatus
 const { VENSTER_MS } = require('./idemsleutels');
 const { isEenmalig } = require('./eenmalig-geheim-routes');
@@ -149,7 +150,7 @@ function maakIdemPoort(opties) {
       return bezig.belofte.then(r => {
         if (!bevoegd(req)) return weiger(res);
         if (!mag()) return geweigerd();
-        if (!r) return next();
+        if (!r) return middleware(req, res, next, toegang);   // weer door de poort: er kunnen er meer wachten
         res.status(r.status).json(herhaal(r.lijf));
       });
     }
@@ -158,10 +159,11 @@ function maakIdemPoort(opties) {
     const echteJson = res.json.bind(res);
 
     // jsonGzip meldt grote antwoorden via idemZie.
-    let gezien = false;
+    let gezien = null;
     const zie = (lijf) => {
-      if (gezien) return;
-      gezien = true;
+      const ronde = verzoekcontext.huidige() || rond;   // een tweede kans (../db/herkans.js) antwoordt opnieuw
+      if (gezien === ronde) return;
+      gezien = ronde;
       const status = res.statusCode || 200;
       /* De kast beslist zelf of dit bewaard mag worden (alleen een geslaagd
          antwoord) en snoeit meteen daarna. Levert hij false, dan is er niets
@@ -178,8 +180,7 @@ function maakIdemPoort(opties) {
       return echteJson(lijf);
     };
     /* Een verzoek dat nooit bij res.json komt (crash, stream, afgebroken
-       verbinding) mag de vlucht niet laten hangen; dan wacht een tweede
-       verzoek eeuwig. */
+       verbinding) mag de vlucht niet laten hangen. */
     res.on('close', () => rond(null));
     naAntwoord(res, () => rond(null));
 

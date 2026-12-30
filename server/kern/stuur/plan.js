@@ -63,12 +63,22 @@ function leesStappen(ruw) {
     if (gezien.has(id)) { fouten.push({ id, reden: 'twee stappen dragen hetzelfde kenmerk' }); return; }
     gezien.add(id);
     const capability = String((s && s.capability) || '').trim();
-    let invoer = (s && s.invoer) || {};
+    const invoer = (s && s.invoer) ?? {};
     let tekst = '';
-    try { tekst = JSON.stringify(invoer); } catch (e) { invoer = {}; tekst = '{}'; }
+    try {
+      if (typeof invoer !== 'object' || Array.isArray(invoer)) throw new Error('invoervorm');
+      tekst = JSON.stringify(invoer);
+      if (typeof tekst !== 'string' || !tekst.startsWith('{')) throw new Error('invoervorm');
+    } catch (e) {
+      fouten.push({ id, reden: 'de invoer van deze stap moet een geldig JSON-object zijn' }); return;
+    }
     if (tekst.length > MAX_INVOER) { fouten.push({ id, reden: 'de invoer van deze stap is te groot' }); return; }
+    const afhankelijkVan = (s && s.afhankelijkVan) ?? [];
+    if (!Array.isArray(afhankelijkVan) || afhankelijkVan.some(d => typeof d !== 'string')) {
+      fouten.push({ id, reden: 'de afhankelijkheden moeten een lijst met stapkenmerken zijn' }); return;
+    }
     stappen.push({ id, capability, invoer,
-      afhankelijkVan: Array.isArray(s && s.afhankelijkVan) ? s.afhankelijkVan.map(String) : [],
+      afhankelijkVan: afhankelijkVan.slice(),
       uitkomst: String((s && s.uitkomst) || '').slice(0, 200) });
   });
   return { stappen, fouten };
@@ -78,15 +88,15 @@ function leesStappen(ruw) {
    mens); `wereld` is de rol waarvoor het zou draaien. Geeft een gewogen plan of
    een afwijzing, en nooit een effect. */
 function compileer(plan, wereld, opties) {
-  const o = opties || {};
   const doel = String((plan && plan.doel) || '').slice(0, 300);
+  // Begrens het aangeleverde plan vóór inhoud wordt gelezen of stappen wegvallen.
+  if (Array.isArray(plan && plan.stappen) && plan.stappen.length > MAX_STAPPEN)
+    return afwijzing(doel, [{ reden: 'een plan van meer dan ' + MAX_STAPPEN + ' stappen wordt niet gewogen; ' +
+      'splits het op, zodat een mens het nog kan lezen' }]);
   const { stappen, fouten } = leesStappen(plan && plan.stappen);
   const bezwaren = fouten.slice();
 
   if (!stappen.length) return afwijzing(doel, bezwaren.concat([{ reden: 'een plan zonder stappen is geen plan' }]));
-  if (stappen.length > MAX_STAPPEN)
-    return afwijzing(doel, bezwaren.concat([{ reden: 'een plan van meer dan ' + MAX_STAPPEN + ' stappen wordt niet gewogen; ' +
-      'splits het op, zodat een mens het nog kan lezen' }]));
 
   const bekend = new Set(stappen.map(s => s.id));
   const afhankelijk = new Map();
@@ -97,7 +107,12 @@ function compileer(plan, wereld, opties) {
     afhankelijk.set(s.id, s.afhankelijkVan.filter(d => bekend.has(d)));
   }
 
-  /* De weging per stap. Alles hier komt uit beleid.js; er wordt niets bedacht. */
+  // Het optionele werkveld versmalt het beleid voor een concrete opdracht.
+  // Een ontbrekende/ongeldige lijst in die context verleent geen mogelijkheden.
+  const werkveld = opties && Object.hasOwn(opties, 'toegestanePaden')
+    ? new Set(Array.isArray(opties.toegestanePaden) ? opties.toegestanePaden : []) : null;
+
+  /* De weging per stap. Het niveau blijft eigendom van beleid.js. */
   const gewogen = stappen.map(s => {
     const b = beleidVoor(s.capability, wereld);
     const rij = { id: s.id, capability: s.capability, uitkomst: s.uitkomst,
@@ -105,8 +120,10 @@ function compileer(plan, wereld, opties) {
     if (b.vervalstaat) rij.bewijs = b.vervalstaat;
     if (b.niveau === NIVEAUS.verboden) {
       rij.bezwaar = b.reden || 'deze capability bestaat niet voor deze rol';
-      bezwaren.push({ id: s.id, reden: rij.bezwaar });
+    } else if (werkveld && !werkveld.has(s.capability)) {
+      rij.bezwaar = 'deze capability is nu niet beschikbaar binnen deze opdracht';
     }
+    if (rij.bezwaar) bezwaren.push({ id: s.id, reden: rij.bezwaar });
     rij.bevestigingNodig = b.niveau === NIVEAUS.voorstel;
     return rij;
   });

@@ -70,7 +70,7 @@ module.exports = ({ product, root, media, crypto, ticketSecret, context, isBlock
       to: c.counterpart, kind: kind === 'voice' ? 'voice' : 'image', mediaId: item.id,
       idempotencyKey: token, at: now() };
     root().media.push(item); root().messages.push(message);
-    try { save(); } catch (e) { media.verwijder(item.ref); throw e; }
+    try { save(); } catch (e) { media.verwijder(item.ref, { nu: true }); throw e; }
     return { status: 200, ok: true, message: projectMessage(message, actor) };
   }
   async function deliver(token) {

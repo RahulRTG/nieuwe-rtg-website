@@ -17,6 +17,7 @@
 'use strict';
 const net = require('net');
 const tls = require('tls');
+const { losVanVerzoek } = require('./lib/losvanverzoek');
 /* SNI alleen bij een NAAM -- zie de kop van ./lib/sni.js. */
 const { sniVan } = require('./lib/sni');
 const beleid = require('./lib/tls-beleid');
@@ -134,8 +135,9 @@ function createClient(opts) {
     if (waakTimer.unref) waakTimer.unref();
   }
 
+  // Los van het verzoek dat toevallig als eerste verbindt: de lijn is van het hele proces.
   function open() {
-    return new Promise((resolve, reject) => {
+    return losVanVerzoek(() => new Promise((resolve, reject) => {
       const klaar = async () => {
         beleid.meldKlassiek(host, sock);   // over rediss:; op een kale lijn is er niets te melden
         try {
@@ -160,7 +162,7 @@ function createClient(opts) {
           if (t.unref) t.unref();
         } // auto-herstel + her-abonneren, ook als Redis bij de eerste poging nog niet op was
       });
-    });
+    }));
   }
 
   return {

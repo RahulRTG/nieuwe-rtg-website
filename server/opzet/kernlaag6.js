@@ -124,8 +124,10 @@ Object.assign(kern, require('../kern/stuur').maakStuur({ log, anthropic, app, cr
 /* De opzoekers achter de verwijzingsketen (kern/stuur/menscontext-opzoek.js,
    EDGE.md par. 14.4): elk domein meldt zijn EIGEN soort; de rest blijft ONOPGELOST. */
 kern.contextDomeinen = require('../kern/stuur/menscontext-opzoek').maakContextDomeinen();
+if (kern.agenda && kern.agenda.contextDomein) kern.contextDomeinen.meld(kern.agenda.contextDomein);
 if (kern.reisbureau && kern.reisbureau.contextDomein) kern.contextDomeinen.meld(kern.reisbureau.contextDomein);
 if (kern.fluister && kern.fluister.conceptDomein) kern.contextDomeinen.meld(kern.fluister.conceptDomein);
+if (kern.rechterhandDossier) kern.contextDomeinen.meld(kern.rechterhandDossier.reisboekContext);
 /* Passkeys (kern/webauthn.js): inloggen met vingerafdruk/gezicht/sleutel.
    De verificatie draait op de eigen WebAuthn-laag (server/webauthn.js) op Node's
    crypto; wij bewaren alleen publieke sleutels per account, challenges leven kort

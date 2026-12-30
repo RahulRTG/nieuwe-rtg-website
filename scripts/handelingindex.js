@@ -79,8 +79,11 @@ function bouw() {
   for (const item of doelen) {
     /* Wat er al een naam had, houdt die: een knop raakt niet zoek omdat een ander scherm
        hetzelfde woord gaat gebruiken of het scherm er knoppen bij krijgt. */
-    const kan = ruw.get(item), oudje = (e) => bekend.has(contract.identiteit(item.url, e));
-    /* `vast`: het scherm noemt deze handeling zelf in zijn lijst; die telt niet mee voor de grens. */
+    const oudje = (e) => bekend.has(contract.identiteit(item.url, e));
+    /* Een knop uit een los script (`los`) blijft staan als hij al een naam had: zijn code verhuisde,
+       de knop niet. Nieuwe namen komen alleen uit de pagina zelf.
+       `vast`: het scherm noemt deze handeling zelf in zijn lijst; die telt niet mee voor de grens. */
+    const kan = ruw.get(item).filter((e) => !e.los || oudje(e));
     const eigen = kan.filter((e) => oudje(e) || e.vast).concat(kan.filter((e) => !oudje(e) && !e.vast && telling.get(e.label.toLowerCase()) <= DREMPEL)
       .slice(0, Math.max(0, PER_SCHERM - kan.filter(oudje).length)));
     const voor = contract.voorWie(item.url, perScherm);

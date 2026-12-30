@@ -46,6 +46,10 @@
    "reden": "alleen buiten productie: daar is het lidmaatschap vast aan het RTG-account gebonden (409)"
   }
  ],
+ "gelijkluidend": [
+  { "route": "POST /api/office/bank/afstemming/opties", "reden": "het woord 'afstemming' staat op schermen als kostenmodule en als formulier; geen scherm roept deze route aan" },
+  { "route": "POST /api/office/bank/opdrachten/afstemming", "reden": "het woord 'afstemming' staat op schermen als kostenmodule en als formulier; geen scherm roept deze route aan" }
+ ],
  "open": [
   "DELETE /api/techniek/sso/scimsleutel/:org",
   "GET /api/claims",
@@ -252,8 +256,6 @@
   "POST /api/office/aanmeldkanaal",
   "POST /api/office/anker/post/reken",
   "POST /api/office/anker/reken",
-  "POST /api/office/bank/afstemming/opties",
-  "POST /api/office/bank/opdrachten/afstemming",
   "POST /api/office/bank/partnerrail",
   "POST /api/office/bank/regels/zzp/update",
   "POST /api/office/bankpositie",

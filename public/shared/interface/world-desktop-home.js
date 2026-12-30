@@ -5,8 +5,8 @@
     if (d.querySelector('.wd-shell')) return;
     var home = w.RTGDesktopSurface.prepare(), world = d.body.dataset.rtgWorld, U = w.RTGDesktopUI;
     if (!home) throw new Error('desktop-content-missing');
-    // De bestaande runtime houdt ook native canvassen; DS draagt hun begrensde
-    // presentatie. Wereldbeginschermen volgen hun afzonderlijke migratie.
+    // De runtime houdt ook native canvassen; DS draagt hun presentatie.
+    // Beginschermen migreren apart.
     if (d.documentElement.hasAttribute('data-ds') && !d.body.dataset.worldHome) {
       d.body.classList.add('ds-wereldwerkruimte');
     }
@@ -19,7 +19,7 @@
       home.before(root); home.classList.add('wd-home');
       if (d.body.classList.contains('ds-wereldwerkruimte')) {
         // Eén leesvolgorde: de hoofdtaak vóór ondersteuning. Alleen bij de
-        // eerste constructie; schermkeuze en formaat verhuizen geen live frames.
+        // eerste opbouw; later verhuizen er geen live frames.
         w.RTGDesktopSurface.move(root, home); root.appendChild(surface);
         root.appendChild(people); root.appendChild(favorites); root.appendChild(library); root.appendChild(announcement);
       } else {
@@ -62,6 +62,8 @@
       var greeting = U.el('header', 'wd-greeting'), welcome = U.el('h1'), calendar = U.el('time'), name = '';
       greeting.appendChild(welcome); greeting.appendChild(calendar); greeting.appendChild(U.copy(U.el('p'), world === 'foundation' ? 'free' : 'tagline'));
       loadingHeader.replaceWith(greeting);
+      /* Werkstukken bij de kop. */
+      if (!d.body.classList.contains('ds-wereldwerkruimte')) greeting.append(root.querySelector('.wd-workpieces'));
       library.removeAttribute('aria-busy');
       function greet() {
         welcome.textContent = ''; welcome.appendChild(U.copy(U.el('span'), 'greeting'));
@@ -80,7 +82,17 @@
         work: ['agenda', 'notities'], foundation: ['foundation-agenda', 'foundation-leren'] };
       var cards = w.RTGDesktopCards({ world: world, apps: apps, favorites: favorites, library: library, runtime: runtime,
         defaults: defaults[world].filter(function (id) { return w.RTGWidgetData.previewAvailable(id) && apps.some(function (a) { return a.id === id; }); }),
-        open: function (app, trigger, action) { runtime.navigation.open(app.url, app.name, 'desktop-catalog'); if (action) frame.prepare(action); } });
+        open: function (app, trigger, action) {
+          var id8 = /^[a-f0-9]{8}$/, targets = { reisboek: ['reisId', 'reis', id8], notities: ['noteId', 'notitie', /^nt[a-f0-9]{8}$/],
+            bestanden: ['fileId', 'bestand', /^b[a-f0-9]{12}$/], agenda: ['appointmentId', 'afspraak', /^ag[a-f0-9]{8}$/],
+            comm: ['conversationId', 'gesprek', /^gsp_[a-f0-9]{16}$/], training: ['trainingId', 'training', id8],
+            foodcourt: ['restaurantCode', 'zaak', /^[a-zA-Z0-9_-]{1,100}$/],
+            table: ['occasionId', 'gelegenheid', id8], attenties: ['relationId', 'relatie', id8] };
+          var target = targets[app.id], value = target && action && typeof action === 'object' && action[target[0]];
+          var chosen = typeof value === 'string' && target[2].test(value);
+          if (runtime.navigation.open(app.url + (chosen ? '?' + target[1] + '=' + value : ''), app.name, 'desktop-catalog') !== false &&
+              (typeof action === 'string' || chosen && ['notities', 'bestanden', 'agenda'].includes(app.id))) frame.prepare(action);
+        } });
       w.RTGWidgetNodig({ apps: all, runtime: runtime, world: world,
         open: function (app, action) { runtime.navigation.open(app.url, app.name, 'desktop-catalog'); if (action) frame.prepare(action); } });
       d.body.dataset.rtgDesktopState = 'ready';
@@ -96,7 +108,7 @@
         if (activeLabel && activeLabel.textContent !== activeTitle) activeLabel.textContent = activeTitle;
       }
       edge();
-      // Home hangt aan window en niet aan het model van de Edge: dat begint bij elke start leeg.
+      // Home hangt aan window: het Edge-model begint bij elke start leeg.
       w.addEventListener('rtg-edge-home', function (e) {
         root.dataset.mobilePanel = 'home';
         root.querySelectorAll('.wp-tabs button').forEach(function (b, i) { b.setAttribute('aria-expanded', String(i === 0)); });

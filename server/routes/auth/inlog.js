@@ -107,6 +107,8 @@ app.post('/api/auth/login', async (req, res) => {
     logInlog('account', false, user.id, req);
     return res.status(403).json({ error: 'Dit account is door uw organisatie op non-actief gezet. Neem contact op met uw beheerder.' });
   }
+  const eigen = accounts.lokaalGeweigerd && accounts.lokaalGeweigerd(user);
+  if (eigen) { logInlog('account', false, user.id, req); return res.status(403).json(eigen); }
   // juiste gegevens, maar de verkeerde pas-app: netjes doorverwijzen. De
   // eigenaar mag in alle drie de apps; zie de uitleg bij pasAppOk hierboven.
   if (!isBaas(user) && !pasAppOk(String(req.body.pasApp || ''), user.tier)) {

@@ -60,6 +60,10 @@
     "knop",
     "icoon",
     "kaart",
+    "tafel",
+    "aandacht",
+    "persoonlijk",
+    "training",
     "veld",
     "lijst",
     "chip",
@@ -138,7 +142,8 @@
     "rahulpoort",
     "uitstap",
     "geld",
-    "presentatierol"
+    "presentatierol",
+    "uiteten"
   ],
   "themabaar": [
     "--ds-grond",
@@ -237,6 +242,9 @@
     "public/apps/reizen-veilig.html": "test/reizen-veilig-ds.e2e.js",
     "public/apps/reisbureau.html": "test/reisbureau-ds.e2e.js",
     "public/apps/vluchten.html": "test/vluchten-ds.e2e.js",
+    "public/apps/table.html": "test/table-ds.e2e.js",
+    "public/apps/attenties.html": "test/aandacht-ds.e2e.js",
+    "public/apps/training.html": "test/training-ds.e2e.js",
     "public/apps/reisboek.html": "test/reisboek-ds.e2e.js",
     "public/apps/residentie.html": "test/residentie-ds.e2e.js",
     "public/apps/boeken.html": "test/boeken-ds.e2e.js",
@@ -317,6 +325,7 @@
     "public/apps/foundation/mediawijs.html": "test/foundation-coach-kind-ds.e2e.js",
     "public/apps/agenda.html": "test/daily-rooms.e2e.js",
     "public/apps/bestanden.html": "test/daily-rooms.e2e.js",
-    "public/apps/pulse.html": "test/daily-rooms.e2e.js"
+    "public/apps/pulse.html": "test/daily-rooms.e2e.js",
+    "public/apps/foodcourt.html": "test/foodcourt-ds.e2e.js"
   }
 }

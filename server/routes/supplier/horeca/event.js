@@ -27,10 +27,11 @@ module.exports = (kern) => {
 
   const E = (code) => { const h = H(code); if (!h.events) h.events = {}; return h.events; };
   const postSom = (posten) => posten.reduce((t, p) => t + p.centen * p.aantal, 0);
-  const publiek = (e) => Object.assign({}, e, {
-    totaalCenten: postSom(e.posten || []),
-    aanbetaald: (e.aanbetalingen || []).reduce((t, a) => t + a.centen, 0),
-    openstaand: postSom(e.posten || []) - (e.aanbetalingen || []).reduce((t, a) => t + a.centen, 0) });
+  const aanbetaald = (e) => (e.aanbetalingen || []).reduce((t, a) => t + a.centen, 0);
+  const publiek = (e) => { const t = postSom(e.posten || []), al = aanbetaald(e);
+    return Object.assign({}, e, { totaalCenten: t, aanbetaald: al, openstaand: t - al }); };
+  // ook tegelijk: akkoord op deze versie, en niet te veel aanbetaald
+  require('../../../db/samenhang')('horeca.events', (e) => (e.status !== 'bevestigd' || e.akkoord.versie === e.versie) && aanbetaald(e) <= postSom(e.posten));
 
   const leesPosten = (lijst) => (Array.isArray(lijst) ? lijst : []).slice(0, 100).map(p => ({
     id: id(3), omschrijving: schoon(p && p.omschrijving, 100) || 'Post',
@@ -99,8 +100,7 @@ module.exports = (kern) => {
     if (e.status === 'offerte') return res.status(409).json({ error: 'Er is nog geen akkoord; een aanbetaling op een offerte zonder opdracht hoort niet.' });
     const bedrag = req.body.bedrag != null ? uitEuro(req.body.bedrag) : heleCenten(req.body.centen);
     if (!bedrag) return res.status(400).json({ error: 'Welk bedrag is er aanbetaald?' });
-    const totaal = postSom(e.posten);
-    const al = (e.aanbetalingen || []).reduce((t, a) => t + a.centen, 0);
+    const totaal = postSom(e.posten), al = aanbetaald(e);
     if (al + bedrag > totaal) return res.status(400).json({ error: 'Dat is meer dan het totaal van de opdracht (' + (totaal / 100).toFixed(2) + ').' });
     e.aanbetalingen.push({ id: id(3), centen: bedrag, wijze: schoon(req.body.wijze, 20) || 'overboeking', at: nu(), door: req.actor.name });
     save();
@@ -144,7 +144,7 @@ module.exports = (kern) => {
       .filter(e => !req.body.status || e.status === String(req.body.status))
       .sort((a, b) => String(a.datum || '~').localeCompare(String(b.datum || '~')))
       .map(e => ({ id: e.id, naam: e.naam, datum: e.datum, gasten: e.gasten, status: e.status, versie: e.versie,
-        totaalCenten: postSom(e.posten), aanbetaald: (e.aanbetalingen || []).reduce((t, a) => t + a.centen, 0) }));
+        totaalCenten: postSom(e.posten), aanbetaald: aanbetaald(e) }));
     res.json({ ok: true, aantal: rijen.length, events: rijen.slice(0, 200) });
   });
 };

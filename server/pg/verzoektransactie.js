@@ -7,11 +7,13 @@
    de bestaande flush/economische banen en voorkomt een kruisdeadlock. */
 'use strict';
 
-const { voegVeilig } = require('./verzoekmerge');
+const { voegVeilig, conflict } = require('./verzoekmerge');
 const { voegWissingSamen } = require('./verzoekmerge-wissing');
-const { telling } = require('./verzoektelling');
+const { telling, dubbelBeslist } = require('./verzoektelling');
 const { voegBijzonderSamen } = require('./verzoekbijzonder');
 const { bekendeBasis } = require('./verzoekbasis');
+const { teVeel } = require('../db/hoogstens');
+const { commitFout } = require('../db/terugdraaien');
 const deelnemerProtocol = require('../db/deelnemers');
 
 module.exports = (ctx) => {
@@ -57,10 +59,15 @@ module.exports = (ctx) => {
     if (!dbBestaat && w.basisBestaat)
       throw fout('PG_REQUEST_DRIFT', 'De lokale collectie ontbreekt in PostgreSQL; herstel is vereist.');
     const bijzonder = !dbBestaat ? null
-      : voegBijzonderSamen(w.sleutel, las, ons, hun);
-    const gewoon = () => (w.wissing ? voegWissingSamen(basis(), ons, hun, w.sleutel, w.wissing)
-      : voegVeilig(basis(), ons, hun, w.sleutel, telling(w)));
+      : voegBijzonderSamen(w.sleutel, las, ons, hun, basis);
+    const gewoon = () => {
+      const rij = w.strikt ? dubbelBeslist(basis(), ons, hun, w.strikt) : null;
+      if (rij !== null) return conflict(w.sleutel + '.' + rij);
+      return w.wissing ? voegWissingSamen(basis(), ons, hun, w.sleutel, w.wissing)
+        : voegVeilig(basis(), ons, hun, w.sleutel, telling(w));
+    };
     const waarde = bijzonder === null ? (dbBestaat ? gewoon() : ons) : bijzonder;
+    if (w.hoogstens && teVeel(w.hoogstens, waarde, ons)) return conflict(w.sleutel + ' (vol)');
     return { bestaat: true, waarde, dbJson: JSON.stringify(waarde) };
   }
 
@@ -89,6 +96,7 @@ module.exports = (ctx) => {
       gecommit = true;
     } catch (e) {
       if (!gecommit) try { await client.query('ROLLBACK'); } catch (x) {}
+      commitFout(e, commitVerstuurd);
       deelnemerProtocol.annuleer(mee, commitVerstuurd);
       throw e;
     } finally { client.release(); }

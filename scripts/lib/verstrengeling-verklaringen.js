@@ -4,6 +4,12 @@
    alleen een melding onderdrukken is onvoldoende. LEGACY betekent: bekend,
    fout en nog niet opgelost. Noem zo'n relatie geen DOMEINRELATIE. */
 module.exports = [
+  { van: 'domein:rechterhand', naar: 'domein:fluister', soort: 'DOMEINRELATIE',
+    reden: 'Reisboek bewaart een expliciet gekozen Rahul-reisconcept via de pure voorBewaren-lezer van fluister/reis/reisconcept.js. Die toetst eigenaar, termijn, versie en toegestane velden op de meegegeven collectie onder dezelfde opslaggrendel; Reisboek bezit reis en ontvangst. Geen tweede conceptvalidator of boekingsbevoegdheid.' },
+  { van: 'domein:reisbureau-aanvraag', naar: 'domein:rechterhand', soort: 'DOMEINRELATIE',
+    reden: 'De aanvraag laat rechterhand/reisboek-aanvraagbron.js de eigen voorbereiding toetsen op sessie, actuele pas en eigendom binnen dezelfde collectiegrendel. Alleen soort en reis-id gaan mee; documenten en notities blijven bij Reisboek. Aanbod, aanvraag en ontvangst blijven bij Reisbureau.' },
+  { van: 'domein:verblijf', naar: 'domein:kassa', soort: 'GEDEELDE_PRIMITIEF',
+    reden: 'De check-in zet het logies als kamerbon op de kassalijst met dezelfde pure regel als de kassa (kassa/bonlade.js): een open kamerbon valt nooit weg, alleen afgeronde bonnen. De bonlade leest en schrijft daarbij zelf niets; de kassalijst en de bon blijven van de zaak.' },
   { van: 'domein:consent-lezers', naar: 'domein:care', soort: 'DOMEINRELATIE',
     reden: 'Het toestemmingsoverzicht van het lid toont zorgdelingen via de projectie die Zorg zelf bezit (care/consentprojectie.js). Die zet alleen het al opgehaalde zorgoverzicht om in overzichtsregels; zij opent geen kluis of opslag, en delen en intrekken blijven bij Zorg' },
   { van: 'domein:experience', naar: 'domein:webplatform-recepten', soort: 'DOMEINRELATIE',
@@ -278,6 +284,8 @@ module.exports = [
   /* ---- DOMEINEN DIE ELKAAR ECHT NODIG HEBBEN ---- */
   { van: 'domein:bedrijf', naar: 'domein:werkcommand', soort: 'DOMEINRELATIE',
     reden: 'bedrijf/geheugen.js r.44 gebruikt maakWerkRegister: het zakelijke geheugen leest wat er te doen staat, en dat register woont in werkcommand' },
+  { van: 'domein:bedrijf', naar: 'domein:bankingos', soort: 'DOMEINRELATIE',
+    reden: 'bedrijf/bankingos.js is de deur van de instelling: de overeenkomst en metingen wonen in haar werkruimte, het rekenwerk en de regels in kern/bankingos (BANKINGOS.md par. 5)' },
   { van: 'domein:bedrijf', naar: 'domein:zaakregie-context', soort: 'DOMEINRELATIE',
     reden: 'bedrijf/zaakregie.js projecteert een expliciet gekozen, reeds door WorkOS en het brondomein gebonden zaak via de read-only contextadapter; de adapter verleent geen recht en de bedrijfsroute herhaalt account-, lidmaatschaps-, tenant- en broneigendomcontrole' },
   { van: 'domein:foundation', naar: 'domein:school', soort: 'DOMEINRELATIE',
@@ -581,6 +589,8 @@ module.exports = [
     reden: 'papieren/huidig.js r.15 leest STANDAARD: welke termijn standaard geldt staat bij de veger die hem uitvoert' },
   { van: 'motor:pg', naar: 'motor:pgwire', soort: 'EIGEN_DATA',
     reden: 'pg/index.js r.28: pgwire is het draadprotocol onder de eigen PostgreSQL-client; een onderwerp, twee lagen' },
+  { van: 'motor:pg', naar: 'domein:antivirus', soort: 'DOMEINRELATIE',
+    reden: 'pg/verzoekscanner.js voegt de tellers van de virusscanner samen als twee verzoeken tegelijk een foto bewaren, en leest LAATSTE uit kern/antivirus/melden.js: hoeveel treffers er blijven staan beslist de scanner en niet de opslag. Een eigen getal hier zou na de eerste wijziging uiteenlopen' },
   { van: 'motor:pgaccounts', naar: 'motor:pgwire', soort: 'DOMEINRELATIE',
     reden: 'pgaccounts.js r.49: de identiteitskluis gebruikt hetzelfde draadprotocol' },
   { van: 'motor:seed', naar: 'domein:muziek-stijlen', soort: 'DOMEINRELATIE',

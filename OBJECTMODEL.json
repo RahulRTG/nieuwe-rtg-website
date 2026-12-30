@@ -2,15 +2,15 @@
   "uitleg": "Gemeten met scripts/objectmodel.js; de vraag en de methode staan in de kop van dat bestand en in DEVELOPERCLOUD.md par. 2. Een gedeelde NAAM is geen gedeelde BETEKENIS: dit wijst kandidaten aan, een mens beslist.",
   "vastgelegd": "2026-12-30",
   "gemeten": {
-    "bestanden": 3863,
-    "vormen": 2411,
-    "velden": 3166,
-    "modules": 1291,
-    "domeinen": 394,
+    "bestanden": 3907,
+    "vormen": 2422,
+    "velden": 3181,
+    "modules": 1299,
+    "domeinen": 396,
     "envelopDrempel": 24,
     "envelop": 35,
-    "veldenDomeineigen": 2094,
-    "veldenGedeeldVanafVier": 355,
+    "veldenDomeineigen": 2104,
+    "veldenGedeeldVanafVier": 359,
     "gelijkendeVormparen": 90
   },
   "envelop": [
@@ -64,6 +64,18 @@
       ]
     },
     {
+      "veld": "sinds",
+      "domeinen": 22,
+      "waar": [
+        "bedrijf",
+        "kern/afdelingen",
+        "kern/care",
+        "kern/clubs",
+        "kern/command",
+        "kern/commercie"
+      ]
+    },
+    {
       "veld": "key",
       "domeinen": 22,
       "waar": [
@@ -73,18 +85,6 @@
         "kern/commercie",
         "kern/ervaring",
         "kern/gemeente"
-      ]
-    },
-    {
-      "veld": "sinds",
-      "domeinen": 21,
-      "waar": [
-        "bedrijf",
-        "kern/afdelingen",
-        "kern/care",
-        "kern/clubs",
-        "kern/command",
-        "kern/commercie"
       ]
     },
     {
@@ -148,18 +148,6 @@
       ]
     },
     {
-      "veld": "op",
-      "domeinen": 19,
-      "waar": [
-        "bedrijf",
-        "kern/appstore",
-        "kern/bestanden",
-        "kern/bureau",
-        "kern/carriereledger",
-        "kern/comm"
-      ]
-    },
-    {
       "veld": "toegang",
       "domeinen": 19,
       "waar": [
@@ -181,6 +169,18 @@
         "kern/commercie",
         "kern/horeca",
         "kern/invoer-bevestiging"
+      ]
+    },
+    {
+      "veld": "op",
+      "domeinen": 18,
+      "waar": [
+        "bedrijf",
+        "kern/appstore",
+        "kern/bestanden",
+        "kern/bureau",
+        "kern/carriereledger",
+        "kern/comm"
       ]
     },
     {
@@ -328,6 +328,18 @@
       ]
     },
     {
+      "veld": "bestemming",
+      "domeinen": 16,
+      "waar": [
+        "kern/bank",
+        "kern/betaalopdracht",
+        "kern/invoer-bevestiging",
+        "kern/invoer-onderdelen",
+        "kern/luchthaven",
+        "kern/rechterhand"
+      ]
+    },
+    {
       "veld": "kanaal",
       "domeinen": 16,
       "waar": [
@@ -337,6 +349,18 @@
         "kern/eten",
         "kern/facturatie",
         "kern/horeca"
+      ]
+    },
+    {
+      "veld": "besluit",
+      "domeinen": 15,
+      "waar": [
+        "kern/aanmeldingen",
+        "kern/appstore",
+        "kern/bankingos",
+        "kern/command",
+        "kern/commerce",
+        "kern/commercie"
       ]
     },
     {
@@ -400,15 +424,15 @@
       ]
     },
     {
-      "veld": "bestemming",
+      "veld": "herkomst",
       "domeinen": 15,
       "waar": [
-        "kern/bank",
-        "kern/betaalopdracht",
-        "kern/invoer-bevestiging",
-        "kern/invoer-onderdelen",
-        "kern/luchthaven",
-        "kern/reisaanbod"
+        "bedrijf",
+        "kern/bankingos",
+        "kern/bedrijfsmaat",
+        "kern/bureau",
+        "kern/cadeaukaart",
+        "kern/carriereledger"
       ]
     },
     {
@@ -472,18 +496,6 @@
       ]
     },
     {
-      "veld": "besluit",
-      "domeinen": 14,
-      "waar": [
-        "kern/aanmeldingen",
-        "kern/appstore",
-        "kern/command",
-        "kern/commerce",
-        "kern/commercie",
-        "kern/gemeente"
-      ]
-    },
-    {
       "veld": "regels",
       "domeinen": 14,
       "waar": [
@@ -517,18 +529,6 @@
         "kern/command",
         "kern/concern",
         "kern/leerhuis"
-      ]
-    },
-    {
-      "veld": "nummer",
-      "domeinen": 14,
-      "waar": [
-        "bedrijf",
-        "kern/appstore",
-        "kern/bank",
-        "kern/commercie",
-        "kern/facturatie",
-        "kern/kosten"
       ]
     }
   ],

@@ -1,25 +1,85 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2026-12-30T08:18:18.264Z",
-    "commit": "828b68057ae7b9bb483223a8cc52f4eef9ded7a0",
+    "op": "2026-12-30T16:54:30.486Z",
+    "commit": "339bd99ffc902d2634b151064413e4cdd533af96",
     "broncommit": null,
-    "routesToen": 5867
+    "routesToen": 5878
   },
   "herkomst": {
     "soort": "geimporteerde-waarnemingsunie",
     "broncommitStatus": "onbekend",
-    "aantalBestanden": 2,
+    "aantalBestanden": 14,
     "bestanden": [
       {
-        "pad": "dekking-bestaand.lijst",
-        "bytes": 190432,
-        "sha256": "1be1f6f67efabbfe2cad0b424ddd7f0a0f5136457d15c8593fa85b778f51be4d"
+        "pad": "route0",
+        "bytes": 189203,
+        "sha256": "e6b3a141a5057f318c58b23ddee0b2c0bf9125821d4963ed1c00a5f169d572b7"
       },
       {
-        "pad": "dekking-commissie.lijst",
-        "bytes": 48516,
-        "sha256": "808a565e25fd3c0b7f2734595a78b1d120c2f17fcec08d48943c6864dd889976"
+        "pad": "route1",
+        "bytes": 15608,
+        "sha256": "2a3423d19cd8567b1630eb3742fd537759395c3db09df3bdb2d497971982628a"
+      },
+      {
+        "pad": "route2",
+        "bytes": 19873,
+        "sha256": "934fab536bb6e729e1cce3ce8a417a1e46a881de3f1c60ca5302a329fd3e09df"
+      },
+      {
+        "pad": "route3",
+        "bytes": 9707,
+        "sha256": "8cfd2b69d26f170a9f7fda72711a79e427e7f0b4bdea218ed6cdedb19d8dcdb8"
+      },
+      {
+        "pad": "route4",
+        "bytes": 2807,
+        "sha256": "adc712587fb94fa1cb83771d03ec0da51ba5dcbb01080ff46975a78decc1fdbb"
+      },
+      {
+        "pad": "route5",
+        "bytes": 3095,
+        "sha256": "e246e7f80286035be044462948b92c88b9733adcbe4baece7c0bc9bcfac3e5be"
+      },
+      {
+        "pad": "route6",
+        "bytes": 27154,
+        "sha256": "3681009822c24b99c582bbebc1ce42e222fdc7a20e8853833ed76cbcf0d73b54"
+      },
+      {
+        "pad": "route7",
+        "bytes": 28921,
+        "sha256": "eaa7577469eff2899d38cce8e08c4a5a850847587f15749cc17b88f30b2ff23a"
+      },
+      {
+        "pad": "route8",
+        "bytes": 154334,
+        "sha256": "f55853194a7f406b89698bfffe2477eda15377c3238564e69eed6187c3dbe404"
+      },
+      {
+        "pad": "route9",
+        "bytes": 63209,
+        "sha256": "9cc8f7f492fe51e8c609a3f9bf87a1347bdd5dce6b886e696a8d1e470efedb2f"
+      },
+      {
+        "pad": "route10",
+        "bytes": 56026,
+        "sha256": "f6f7ad6226412d0c0054384ae3cd7e8e1e2a52ec127fe5060d05abd7eb050953"
+      },
+      {
+        "pad": "route11",
+        "bytes": 58737,
+        "sha256": "6edf664d3859b636a44c963e674d874281b7cb8ddba6c86ad556e7b76d29d190"
+      },
+      {
+        "pad": "route12",
+        "bytes": 43676,
+        "sha256": "bfec5b4a51037284a63fe5081e921b3d0f6a104add0ef8705a202c7c402908ee"
+      },
+      {
+        "pad": "route13",
+        "bytes": 31725,
+        "sha256": "2b1e12170f05d87769d6571071a5c640bec759ab88658b705392f6b87bc75f05"
       }
     ],
     "suiteStatus": null
@@ -229,6 +289,9 @@
     "POST /api/bedrijf/apparaat/uitgeven",
     "POST /api/bedrijf/apparaat/zet",
     "POST /api/bedrijf/apparaten",
+    "POST /api/bedrijf/bankingos/beeld",
+    "POST /api/bedrijf/bankingos/doe",
+    "POST /api/bedrijf/bankingos/uitvoer",
     "POST /api/bedrijf/bedrijfsprofiel",
     "POST /api/bedrijf/beeld",
     "POST /api/bedrijf/besluit/advies",
@@ -1948,6 +2011,7 @@
     "POST /api/member/bureau/lus/toelichting",
     "POST /api/member/bureau/lus/verrassing",
     "POST /api/member/bureau/lus/zaak",
+    "POST /api/member/bureau/lus/zaken",
     "POST /api/member/bureau/nu",
     "POST /api/member/bureau/overzicht",
     "POST /api/member/bureau/raakvlak",
@@ -2629,6 +2693,9 @@
     "POST /api/office/bank/salaris/voorstel",
     "POST /api/office/bank/terugstorting",
     "POST /api/office/bank/vergunning",
+    "POST /api/office/bankingos",
+    "POST /api/office/bankingos/afrekenen",
+    "POST /api/office/bankingos/voorstel",
     "POST /api/office/bankpositie",
     "POST /api/office/bankpositie/zet",
     "POST /api/office/bedrijfsmaat",
@@ -2861,6 +2928,8 @@
     "POST /api/office/mob/overeenkomst",
     "POST /api/office/mob/proef",
     "POST /api/office/mob/storing",
+    "POST /api/office/moderatie",
+    "POST /api/office/moderatie/beslis",
     "POST /api/office/muziek",
     "POST /api/office/muziek/beslis",
     "POST /api/office/nudge",
@@ -4296,6 +4365,7 @@
     "POST /api/sport/veld/zet",
     "POST /api/sport/velden",
     "POST /api/sport/wedstrijd/maak",
+    "GET /api/sso/instelling",
     "POST /api/sso/saml/acs",
     "GET /api/sso/saml/metadata",
     "GET /api/sso/saml/start",
@@ -4335,6 +4405,7 @@
     "POST /api/staff/inzetbaarheid",
     "POST /api/staff/klok/correctie",
     "POST /api/staff/klok/overzicht",
+    "POST /api/staff/leave/beter",
     "POST /api/staff/leave/request",
     "POST /api/staff/mine",
     "POST /api/staff/mob/cdt/aanmelden",

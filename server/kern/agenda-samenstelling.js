@@ -4,5 +4,6 @@
 'use strict';
 module.exports = deps => Object.assign(
   require('./agenda').maakAgenda(deps),
-  require('./agenda-pro').maakAgendaPro(deps)
+  require('./agenda-pro').maakAgendaPro(deps),
+  { contextDomein: require('./agenda-context')(deps) }
 );

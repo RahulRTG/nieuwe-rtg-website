@@ -144,7 +144,7 @@ test('leverancier kan er ook op verkopen, met een zaak-badge, zichtbaar voor gez
   assert.ok(mijn.ads.some(a => a.id === r.ad.id));
 });
 
-test('veilig samen betalen: pas als de GPS bij elkaar is komt de factuur vrij en betaalt de koper via Apple Pay', async () => {
+test('veilig samen betalen: pas als de GPS bij elkaar is komt de factuur vrij en bevestigt de verkoper dat hij het geld heeft', async () => {
   // gezin 1 plaatst iets, gezin 2 reageert -> chat
   const ad = await json(await rtf('/api/foundation/markt/plaats', { code, token: volwToken, akkoord: true, titel: 'Vintage bureaustoel', beschrijving: 'Fijne stoel, weinig gebruikt.', categorie: 'wonen', staat: 'zgan', prijs: 40, plaats: 'Ibiza' }));
   const adId = ad.ad.id;
@@ -153,32 +153,33 @@ test('veilig samen betalen: pas als de GPS bij elkaar is komt de factuur vrij en
   // prijs afspreken (de verkoper zet de prijs)
   const deal = await json(await rtf('/api/foundation/markt/deal/voorstel', { code, token: volwToken, chatId, bedrag: 40 }));
   assert.equal(deal.chat.deal.status, 'afgesproken');
-  // betalen kan NOG NIET (niet samen)
-  assert.equal((await rtf('/api/foundation/markt/deal/betaal', { code: code2, token: volw2Token, chatId })).status, 409);
+  // bevestigen kan NOG NIET (niet samen)
+  assert.equal((await rtf('/api/foundation/markt/deal/betaal', { code, token: volwToken, chatId })).status, 409);
   // alleen de koper is er: nog niet samen
-  const stap1 = await json(await rtf('/api/foundation/markt/deal/hier', { code: code2, token: volw2Token, chatId, lat: 38.9080, lng: 1.4320 }));
+  const stap1 = await json(await rtf('/api/foundation/markt/deal/hier', { code: code2, token: volw2Token, chatId, lat: 38.9080, lng: 1.4320, bedrag: 40 }));
   assert.equal(stap1.samen, false, 'met één locatie zijn ze nog niet samen');
   // de verkoper is ver weg: nog steeds niet samen (buiten de straal)
-  const ver = await json(await rtf('/api/foundation/markt/deal/hier', { code, token: volwToken, chatId, lat: 39.5000, lng: 2.6500 }));
+  const ver = await json(await rtf('/api/foundation/markt/deal/hier', { code, token: volwToken, chatId, lat: 39.5000, lng: 2.6500, bedrag: 40 }));
   assert.equal(ver.samen, false, 'te ver uit elkaar telt niet als samen');
-  assert.equal((await rtf('/api/foundation/markt/deal/betaal', { code: code2, token: volw2Token, chatId })).status, 409);
+  assert.equal((await rtf('/api/foundation/markt/deal/betaal', { code, token: volwToken, chatId })).status, 409);
   // nu is de verkoper vlakbij de koper (paar meter): samen -> factuur klaar
-  const samen = await json(await rtf('/api/foundation/markt/deal/hier', { code, token: volwToken, chatId, lat: 38.9081, lng: 1.4321 }));
+  const samen = await json(await rtf('/api/foundation/markt/deal/hier', { code, token: volwToken, chatId, lat: 38.9081, lng: 1.4321, bedrag: 40 }));
   assert.equal(samen.samen, true, 'dichtbij en vers = samen');
   assert.ok(samen.chat.deal.factuur && /^SAL-\d{4}-\d{6}$/.test(samen.chat.deal.factuur.nummer), 'er is een factuur');
   assert.equal(samen.chat.deal.factuur.bedrag, 40);
-  // de verkoper mag NIET betalen (alleen de koper)
-  assert.equal((await rtf('/api/foundation/markt/deal/betaal', { code, token: volwToken, chatId })).status, 403);
-  // de koper betaalt via Apple Pay
-  const betaald = await json(await rtf('/api/foundation/markt/deal/betaal', { code: code2, token: volw2Token, chatId, methode: 'apple-pay' }));
+  // RTG int niets: de koper betaalt de verkoper zelf en kan hier niets afrekenen
+  const zelf = await rtf('/api/foundation/markt/deal/betaal', { code: code2, token: volw2Token, chatId });
+  assert.equal(zelf.status, 403); assert.match((await json(zelf)).error, /verkoper zelf/);
+  // de verkoper bevestigt dat het geld er is
+  const betaald = await json(await rtf('/api/foundation/markt/deal/betaal', { code, token: volwToken, chatId }));
   assert.ok(betaald.betaald, 'betaald');
-  assert.equal(betaald.chat.deal.methode, 'apple-pay');
+  assert.equal(betaald.chat.deal.methode, 'onderling');
   assert.ok(betaald.factuur && betaald.factuur.nummer);
   // de advertentie staat nu op verkocht
   const mijn = await json(await rtf('/api/foundation/markt/mijn', { code, token: volwToken }));
   assert.equal((mijn.ads.find(a => a.id === adId) || {}).status, 'verkocht');
-  // dubbel betalen kan niet
-  assert.equal((await rtf('/api/foundation/markt/deal/betaal', { code: code2, token: volw2Token, chatId })).status, 409);
+  // twee keer bevestigen kan niet
+  assert.equal((await rtf('/api/foundation/markt/deal/betaal', { code, token: volwToken, chatId })).status, 409);
 });
 
 test('verkoper kan de status op verkocht zetten; dan verdwijnt hij uit de lijst', async () => {

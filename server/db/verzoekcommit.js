@@ -9,6 +9,8 @@
 
 const context = require('./verzoekcontext');
 const { foutAntwoord } = require('./opslagfout');
+const { voorrang } = require('./herkans');
+const volgorde = require('./volgorde');
 const GEEN_STORING = new Set(['PG_REQUEST_CONFLICT', 'PG_AUDIT_KETEN_GEBROKEN']);
 
 module.exports = function maakVerzoekCommit({ motor, slot, state, gezond, reden, ongezond }) {
@@ -17,6 +19,7 @@ module.exports = function maakVerzoekCommit({ motor, slot, state, gezond, reden,
   }
 
   async function commit(ctx) {
+    await voorrang(ctx);
     if (!gezond()) throw Object.assign(new Error(reden() || 'PostgreSQL is niet schrijfgezond.'), { code: 'PG_ONGEZOND' });
     const p = motor();
     if (!p || typeof p.commitVerzoek !== 'function')
@@ -27,6 +30,7 @@ module.exports = function maakVerzoekCommit({ motor, slot, state, gezond, reden,
       if (ctx.wissing) for (const x of w) x.wissing = ctx.wissing;
       return w;
     };
+    ctx.legtVast = true;   // een stap die nu nog komt, gaat niet meer mee (./metverzoek.js)
     let w = lees();
     const d = context.deelnemersMetWerk(ctx), vroeg = ctx.vroeg;
     if (!w.length && !d.length) return { geschreven: 0 };
@@ -37,8 +41,12 @@ module.exports = function maakVerzoekCommit({ motor, slot, state, gezond, reden,
            (./verzoekwijziging.js) en is dit er minder. En staat het verzoek vast, dan geldt dat meteen:
            een vroege commit die hierna aan de beurt is, biedt het niet nog een keer aan. */
         if (ctx.vroeg !== vroeg) w = lees();
+        /* Een nieuwe ronde die intussen is ingehaald, legt niets meer vast (./volgorde.js). Hier, binnen het
+           slot: het latere verzoek meldt zich op dezelfde plek, dus er zit niets tussen. */
+        if (volgorde.rondeIngehaald(ctx, w)) throw volgorde.botsing();
         const uit = await p.commitVerzoek(state.getRuweData(), w, d, lezingen);
         ctx.verzoekGecommit = true;
+        volgorde.legdeVast(ctx, w, d.length > 0);
         return uit;
       });
     }

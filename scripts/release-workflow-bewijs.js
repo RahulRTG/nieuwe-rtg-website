@@ -32,7 +32,7 @@ const VEREISTEN = Object.freeze([
   Object.freeze({ naam:'prestatie-4k-17g', workflow:'ronde.yml', events:Object.freeze(['schedule', 'workflow_dispatch']),
     maxLeeftijdUur:24, artifacts:Object.freeze(['beproeving']) }),
   Object.freeze({ naam:'desktop-mobiel', workflow:'desktop-standard.yml', events:Object.freeze(['push', 'workflow_dispatch']),
-    maxLeeftijdUur:72, artifacts:Object.freeze(['desktop-standard-1440', 'desktop-standard-390']) }),
+    maxLeeftijdUur:72, artifacts:Object.freeze(['desktop-standard-1440', 'desktop-standard-390', 'experience-bewijs']) }),
   Object.freeze({ naam:'codeql', workflow:'codeql.yml', events:Object.freeze(['push', 'schedule', 'workflow_dispatch']),
     maxLeeftijdUur:72, artifacts:Object.freeze(['codeql-verdict']) })
 ]);

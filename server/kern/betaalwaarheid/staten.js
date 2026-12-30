@@ -80,4 +80,8 @@ function mag(van, naar) {
 const definitiefBetaald = (s) => s === STATUS.BEVESTIGD ||
   s === STATUS.TERUGBETALING_WACHT || s === STATUS.GEDEELTELIJK_TERUGBETAALD || s === STATUS.TERUGBETAALD;
 
-module.exports = { STATUS, OVERGANGEN, providerStatus, mag, definitiefBetaald };
+/* Een betaling is EEN stap van het verzoek dat haar start, hoe vaak dat verzoek ook opnieuw begint: zelfde id, zelfde
+   sleutel bij de bank (./start.js, ../../db/vroegestap.js). */
+const stapVan = r => 'betaling:' + r.id;
+
+module.exports = { STATUS, OVERGANGEN, providerStatus, mag, definitiefBetaald, stapVan };

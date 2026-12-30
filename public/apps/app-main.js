@@ -13,7 +13,7 @@
    zodat een blijvend verschil (een proxy die niets doorlaat) geen herlaadlus
    wordt maar gewoon doorgaat. Doorgaan met een mismatch is nog altijd beter
    dan een zwart scherm, en de melding in de console zegt dan wat er speelt. */
-var RTG_BOUW = '2b8643de';
+var RTG_BOUW = '427b7fad';
 (function bouwWacht(){
   try {
     var m = document.querySelector('meta[name="rtg-bouw"]');
@@ -679,10 +679,23 @@ var RTG_BOUW = '2b8643de';
     try { localStorage.removeItem('rtg_member_token'); } catch(e){}
     try { localStorage.removeItem('rtg_actieve_tab'); } catch(e){} // de volgende gast begint op het beginscherm
     try { localStorage.removeItem('rtg_werktafel_pas'); } catch(e){} // en zijn pas reist niet mee naar de volgende
-    /* En zijn werktafel staat leeg. Sinds WERELD.md hervat de werktafel je
-       laatste bladen (shared/command/geheugen.js); zonder deze regel zou de
-       volgende mens op een gedeeld toestel de titels van de vorige zien. */
+    /* En zijn werktafel staat leeg. De werktafel hervat (WERELD.md) je
+       laatste bladen (shared/command/geheugen.js); die titels zijn niet voor de
+       volgende mens op dit toestel. */
     try { localStorage.removeItem('rtg_cmd_bladen'); } catch(e){}
+    /* EN ZIJN WERK GAAT MEE DE DEUR UIT. Eerst wiste dit alleen de ledensleutel.
+       Wie ook in de kassa, de leveranciersapp, het kantoor
+       of de werkruimte was ingelogd, liet die sessies staan voor de volgende
+       mens op dat toestel. De lijst:  shared/adaptief/register.js; de test
+       test/uitloggen-werksleutels.test.js houdt de twee gelijk. */
+    // ook op de server uit, alleen dit toestel (shared/appshell.js)
+    try {
+      const lees = k => localStorage.getItem(k);
+      await RTGApp.meldAf([lees('rtg_pda_token'), lees('rtg_sup_token'), lees('rtg_office_token'),
+        (JSON.parse(lees('rtg_werk_sessie') || '{}') || {}).lidToken]);
+    } catch(e){}
+    ['rtg_pda_token', 'rtg_pda_code', 'rtg_sup_token', 'rtg_sup_station', 'rtg_office_token', 'rtg_werk_sessie']
+      .forEach(function(k){ try { localStorage.removeItem(k); } catch(e){} });
     location.reload();
   }
 
@@ -7604,9 +7617,9 @@ var RTG_BOUW = '2b8643de';
     if (apart.length) html += '<div class="s-vheoej"><div class="s-q9kr8e">' + T('rt.m.apart','Voor u apart gelegd') + '</div>' +
       apart.map(a => '<div class="s-cjhok5">' + esc(a.artikelNaam) + ' · ' + esc(a.kleur) + ', ' + esc(a.maat) + ' <span class="s-1pv2lmv">(' + T('rt.m.tot','tot') + ' ' + esc(a.tot) + ')</span></div>').join('') +
       '<button class="rt-bezorg s-1m7x24a">' + T('mb.laat','Veilig laten bezorgen') + '</button>' +
-      '<div class="s-1p5q1dn">' + T('mb.veiliguitleg','Met bezorgcode, live volgen en pas-aan-de-deur. Dure stukken: ID aan de deur.') + '</div></div>';
+      '<div class="s-1p5q1dn">' + T('mb.veiliguitleg','U betaalt vooraf met RTG Pay. Met bezorgcode, live volgen en pas-aan-de-deur. Dure stukken: ID aan de deur.') + '</div></div>';
     // lopende bezorgingen van deze winkel
-    const bez = (menuState.modeBezorg || []).filter(b => b.supplierName === r.supplier.name && !['afgeleverd','retour','geannuleerd'].includes(b.status));
+    const bez = (menuState.modeBezorg || []).filter(b => b.supplierName === r.supplier.name && !['afgeleverd','retour','geannuleerd','wacht-op-betaling'].includes(b.status));
     if (bez.length) html += bez.map(b => '<div class="s-1klloxj"><div class="s-q9kr8e">' + T('mb.onderweg','Bezorging') + ' · ' + esc(b.status) + '</div>' +
       '<button data-mbcode="' + esc(b.ref) + '" class="s-wsds8w">' + T('mb.toon','Nieuwe bezorgcode') + '</button>' +
       '<div class="s-12gyt3u">' + (b.koerier ? T('mb.koerieris','Koerier') + ': ' + esc(b.koerier) + (b.etaMin != null ? ' · ETA ' + b.etaMin + ' min' : '') : T('mb.geefcode','Geef deze code alleen aan de RTG-koerier aan de deur.')) + '</div></div>').join('');
@@ -7647,15 +7660,24 @@ var RTG_BOUW = '2b8643de';
     if (bezBtn) bezBtn.addEventListener('click', async () => {
       const mijn = menuState.retailMijn || { apart: [] };
       const items = (mijn.apart || []).filter(a => a.supplierName === menuState.supplier.name)
-        .map(a => ({ naam: a.artikelNaam, maat: a.maat, kleur: a.kleur, prijs: a.price || 0, aantal: 1 }));
+        .map(a => ({ apartId: a.id }));
       if (!items.length) return toast(T('mb.geenitems','Geen apart-gelegde stukken om te bezorgen.'));
       const adres = prompt(T('mb.vraagadres','Op welk adres bezorgen we?'));
       if (!adres || !adres.trim()) return;
+      const vraag = totaal => API.call('/mode/bezorg/aanvraag', { supplierCode: code, adres: adres.trim(), items, totaal });
       try {
-        const r = await API.call('/mode/bezorg/aanvraag', { supplierCode: code, adres: adres.trim(), items });
+        let r;
+        // de server noemt het bedrag met bezorgkosten; pas na het akkoord wordt er betaald
+        try { r = await vraag(); }
+        catch(e){
+          if (!e.data || e.data.code !== 'BEVESTIG_BEDRAG') throw e;
+          if (!confirm(T('mb.betaal','Nu betalen met RTG Pay, inclusief bezorging:') + ' € ' + e.data.totaal.toFixed(2).replace('.', ',') + '. ' +
+            T('mb.betaaluitleg','Neemt de koerier het stuk mee terug, dan staat het hele bedrag weer op uw RTG Pay-saldo.'))) return;
+          r = await vraag(e.data.totaal);
+        }
         // de bezorgcode komt uit een eigen uitgifte (eenmalig getoond), niet uit de aanvraag
         const c = await API.call('/mode/bezorg/code', { ref: r.bezorging.ref });
-        toast('' + T('mb.aangevraagd','Bezorging aangevraagd. Bezorgcode:') + ' ' + c.bezorgcode);
+        toast('' + T('mb.aangevraagd','Betaald en aangevraagd. Bezorgcode:') + ' ' + c.bezorgcode);
         try { menuState.modeBezorg = (await API.call('/mode/bezorg/mijn', {})).bezorgingen || []; } catch(e){}
         renderMenuSheet();
       } catch(e){ toast(e.message); }

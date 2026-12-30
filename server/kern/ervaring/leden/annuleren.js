@@ -85,5 +85,11 @@ module.exports = (ctx) => {
 
   const annuleerBoeking = require('./boeking-annuleren')({ ...ctx, meldWachtlijst });
 
-  return { annuleerItem, zetOpWachtlijst, mijnWachtlijst, meldWachtlijst, rsvpAnnuleer, uitjesVergeet };
+  /* De zaak gebruikt DEZELFDE terugweg (terugstorten, een betaalde bon of rit
+     weigeren). Daar stond tot 29 december 2026 alleen een vlag en een bericht:
+     "U ontvangt € x retour", zonder boeking. Een tweede terugweg zou weer een
+     plek zijn die het geld kan vergeten; daarom deze ene, onder een eigen naam. */
+  const stortTerugNaarLid = geldTerug;
+
+  return { stortTerugNaarLid, annuleerItem, zetOpWachtlijst, mijnWachtlijst, meldWachtlijst, rsvpAnnuleer, uitjesVergeet };
 };

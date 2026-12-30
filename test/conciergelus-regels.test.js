@@ -69,6 +69,20 @@ test('"alles is geregeld" alleen als het waar is', () => {
   assert.equal(R.gastBericht(heel).tekst, 'Wij hebben het programma iets aangepast. Alles is geregeld.');
 });
 
+test('een ingetrokken opdracht belooft geen uitvoering of automatische externe annulering', () => {
+  for (const onderdelen of [[], [{ wat: 'Diner', stand: 'gepland' }],
+    [{ wat: 'Diner', stand: 'bevestigd' }], [{ wat: 'Diner', stand: 'geleverd' }]]) {
+    const c = { status: 'ingetrokken', onderdelen };
+    const voor = JSON.stringify(c);
+    const bericht = R.gastBericht(c);
+    assert.equal(bericht.alles, false);
+    assert.match(bericht.tekst, /ingetrokken/);
+    assert.match(bericht.tekst, /niet automatisch geannuleerd/);
+    assert.doesNotMatch(bericht.tekst, /Alles is geregeld|Wij zijn ermee bezig|Nog bezig/);
+    assert.equal(JSON.stringify(c), voor);
+  }
+});
+
 test('een vertraging schuift door en zet per deelnemer een bericht klaar, niet voor wie niet verschuift', () => {
   const c = { onderdelen: [
     { id: 'boot', wat: 'Boot', van: '19:00', duurMin: 90, vertragingMin: 25, deelnemer: { soort: 'zaak', code: 'ESVEDRA' } },

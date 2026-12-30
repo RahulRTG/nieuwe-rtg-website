@@ -10,7 +10,9 @@
                                     -> GERESERVEERD, en verder niets
 
    Dat was met opzet: die lagen horen geen grootboek te kennen (zie hun koppen).
-   Maar een verplichting die niemand oppakt, blijft een zin op een scherm.
+   Maar een verplichting die nooit door iets wordt opgepakt, is een boekhouding
+   met een wachtkamer waar niemand de deur van opent -- en dan is de belofte
+   alsnog een zin op een scherm.
 
    DIT BESTAND IS DIE DEUR. Het kent de verplichtingen en krijgt een boekfunctie
    mee; het rekent zelf niets uit. Dat onderscheid is het punt: gaat het bedrag
@@ -32,7 +34,9 @@
 
    EN HET BOEKT NOOIT TWEE KEER. Elke bron draagt zijn eigen stempel zodra hij is
    verrekend (`voordeelOpbouw.status`, `verrekenRef`, de allocatie-status); een
-   ronde die opnieuw draait, vindt niets meer. */
+   ronde die twee keer draait, vindt de tweede keer niets. Dat is geen
+   optimalisatie maar de enige bescherming: een ronde die per ongeluk twee keer
+   loopt, zou anders twee keer betalen. */
 'use strict';
 
 /* Tijd komt uit de tijdmachine en niet van het besturingssysteem: alleen zo is

@@ -58,6 +58,7 @@
       een tweede verbinding en een tweede faalwijze kosten, voor een precisie die
       dit budget niet vraagt. */
 'use strict';
+const { eenTel } = require('../../db/terugdraaien');   // een verzoek telt een keer, ook als de server het zelf opnieuw begint
 
 const VENSTER = 60 * 1000;
 const MIS_PER_MINUUT = 120;
@@ -83,7 +84,8 @@ function tel() {
   budget.n++;
 }
 
-function misserGeteld() {
+const misserGeteld = () => eenTel(budget, 'misser', telEnMeld);
+function telEnMeld() {
   tel();
   /* Eerst tellen, dan pas melden -- en het melden mag stuk zijn. */
   /* De envelop zegt hoe gevoelig dit bericht is (regel van main, 27 augustus

@@ -17,6 +17,7 @@
    blijft daar; dit bestand voegt alleen de dag toe die de eigenaar vroeg. */
 'use strict';
 
+const { alsNietVast } = require('../db/terugdraaien');
 const BEWAAR_DAGEN = 395;
 
 /* DE LATE BINDING. De ledengids (kern/gids.js) wordt eerder gebouwd dan deze
@@ -49,10 +50,13 @@ function maakAanwezigheid({ db, save, bewerkCollectie, nu }) {
     if (!codenaam) return false;
     const cn = String(codenaam), dag = dagNu();
     if (gezien.has(cn)) return false;
-    const r = eigen.kijk(NAAM)[cn];
+    const r = eigen.kijk(NAAM)[cn], dagset = gezien, wisset = gewist;
     gezien.add(cn);
     if (Array.isArray(r) && r[0] && r[0].dag === dag) return false;
-    schrijf(kaart => { if (!gewist.has(cn)) kaart[cn] = [{ dag }]; });
+    // Staat hij er straks toch niet, dan schrijft zijn volgende verzoek hem op. Anders miste hij deze dag.
+    const nogNiet = () => { dagset.delete(cn); };
+    alsNietVast(nogNiet);
+    schrijf(kaart => { if (!wisset.has(cn)) kaart[cn] = [{ dag }]; }, nogNiet);
     return true;
   }
 
@@ -76,8 +80,10 @@ function maakAanwezigheid({ db, save, bewerkCollectie, nu }) {
      niet, en dat van de wissing zelf niet als dat zijn eerste van de dag is. */
   function vergeet(codenaam) {
     if (!codenaam) return false;
-    const cn = String(codenaam);
-    dagNu(); gezien.add(cn); gewist.add(cn);
+    const cn = String(codenaam); dagNu();
+    const dagset = gezien, wisset = gewist, had = gezien.has(cn);
+    gezien.add(cn); gewist.add(cn);
+    alsNietVast(() => { wisset.delete(cn); if (!had) dagset.delete(cn); });   // de wissing ging niet door: hij is er nog
     if (cn in eigen.kijk(NAAM)) delete eigen.bak(NAAM)[cn];
     return true;
   }

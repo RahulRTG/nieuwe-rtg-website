@@ -37,12 +37,14 @@ test('four worlds share the drawn desktop and mobile composition, and editor sav
   await ctx.addInitScript(token=>{localStorage.setItem('rtg_lang','nl');localStorage.setItem('rtg_cookieinfo_v1','1');localStorage.setItem('rtg_member_token',token);},first);
   const page=await ctx.newPage(), errors=[];letOpFouten(page,errors);
   try {
-    for (const [world,route] of [['living','rtg'],['work','kantoor'],['foundation','foundation/os-publiek']]) {
+    for (const [world,route,lead] of [['living','rtg','.wh-living-hero'],['work','kantoor','.wh-work-hero'],['foundation','foundation/os-publiek','.wh-foundation-public']]) {
       await page.setViewportSize({width:1440,height:1040});await page.goto(srv.base+'/apps/'+route+'.html',{waitUntil:'domcontentloaded'});
-      await page.waitForSelector('body[data-rtg-desktop-state="ready"]');await page.waitForSelector('.rtg-adaptive-bar');await page.evaluate(()=>document.fonts.ready);
-      assert.equal(await page.locator('.wp-photo').count(),1,world);
+      await page.waitForSelector('body[data-rtg-desktop-state="ready"]');await page.waitForSelector('.ds-edge__balk',{state:'attached'});await page.evaluate(()=>document.fonts.ready);
+      assert.equal(await page.locator(lead+' > img').count(),1,world);
+      await page.waitForFunction(selector=>{const i=document.querySelector(selector+' > img');return i.complete&&i.naturalWidth>0;},lead);
+      if(world!=='foundation') assert.equal(await page.evaluate(({world,lead})=>RTGPersonalImages.list().some(r=>r.id===world+'/hoofd'&&r.nodes.includes(document.querySelector(lead+' > img'))),{world,lead}),true,world+' retains its existing personal head image slot');
       await page.screenshot({path:path.join(out,world+'-desktop.png')});
-      fs.writeFileSync(path.join(out,world+'-geometry.json'),JSON.stringify(await page.evaluate(()=>Object.fromEntries(['body','.wd-shell','.wd-greeting','.wd-home','.wd-favorites','.wp-scene','.wp-heading','.wp-atmosphere','.rtg-edge-top','.rtg-edge-chrome'].map(s=>{const e=document.querySelector(s),c=getComputedStyle(e),r=e.getBoundingClientRect();return [s,{y:r.y,height:r.height,display:c.display,rows:c.gridTemplateRows,background:c.background,position:c.position,margin:c.margin,padding:c.padding}]}))),null,2));
+      fs.writeFileSync(path.join(out,world+'-geometry.json'),JSON.stringify(await page.evaluate(()=>Object.fromEntries(['body','.wd-shell','.wd-greeting','.wd-home','.wd-favorites','.wh-photo','.wp-atmosphere','.ds-edge'].map(s=>{const e=document.querySelector(s),c=getComputedStyle(e),r=e.getBoundingClientRect();return [s,{y:r.y,height:r.height,display:c.display,rows:c.gridTemplateRows,background:c.background,position:c.position,margin:c.margin,padding:c.padding}]}))),null,2));
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,world+' desktop overflow');
       for(const width of [320,390,430]) {
         await page.setViewportSize({width,height:932});
@@ -52,7 +54,8 @@ test('four worlds share the drawn desktop and mobile composition, and editor sav
           return r.width>120&&r.height>120&&s.display!=='none'&&s.visibility!=='hidden'&&
             (el.tagName==='IMG'&&!!el.currentSrc||el.querySelector('img')||s.backgroundImage!=='none');
         })),true,world+' '+width+' keeps a visible photographic V4 lead');
-        assert.equal(await page.locator('.rtg-adaptive-bar:visible').count(),1);
+        assert.equal(await page.locator('.ds-edge__mond:visible,.ds-edge__balk:visible').count(),1);
+        assert.equal(await page.locator('.rtg-adaptive-bar,.rtg-edge-chrome').count(),0,'one current Edge owner');
         assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,world+' '+width+' overflow');
         if(width===430)await page.screenshot({path:path.join(out,world+'-mobile.png')});
       }
@@ -78,13 +81,13 @@ test('four worlds share the drawn desktop and mobile composition, and editor sav
       if(width===1440||width===430)await page.screenshot({path:path.join(out,'travel-'+(width===1440?'desktop':'mobile')+'.png')});
     }
     await page.goto(srv.base+'/apps/rtg.html');await page.waitForSelector('body[data-rtg-desktop-state="ready"]');
-    await page.waitForFunction(()=>document.querySelector('.wp-photo img').src.startsWith('data:'));
+    await page.waitForFunction(()=>document.querySelector('.wh-living-hero img')?.src.startsWith('data:'));
     await edgeBediening(page,'Beelden aanpassen');await page.waitForSelector('.pi-editor[open]');
     await page.getByRole('button',{name:'Mobiel',exact:true}).click();
     await page.getByLabel('Horizontaal',{exact:true}).fill('65');await page.getByLabel('Vergroten',{exact:true}).fill('1.5');
     await page.screenshot({path:path.join(out,'editor-mobile.png')});await page.getByRole('button',{name:'Opslaan',exact:true}).click();await page.waitForSelector('.pi-editor',{state:'detached'});
     assert.equal((await api('/api/ik/beelden')).body.images['living/hoofd'].mobile.x,65);
-    await page.reload();await page.waitForFunction(()=>document.querySelector('.wp-photo img')?.style.transform==='scale(1.5)');
+    await page.reload();await page.waitForFunction(()=>document.querySelector('.wh-living-hero img')?.style.transform==='scale(1.5)');
     await edgeBediening(page,'Beelden aanpassen');await page.getByRole('button',{name:'Herstel RTG-beeld',exact:true}).click();await page.getByRole('button',{name:'Opslaan',exact:true}).click();await page.waitForSelector('.pi-editor',{state:'detached'});
     assert.equal((await api('/api/ik/beelden')).body.images['living/hoofd'],undefined);
     assert.deepEqual(errors,[]);

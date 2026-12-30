@@ -35,7 +35,8 @@ test('family widgets use the selected profile: parent without lesson preview, ch
     // magazineschil. Hun brondata blijft wel actief en moet dezelfde
     // tenant-/profielisolatie behouden.
     await page.waitForSelector('.wd-favorites [data-widget="foundation-agenda"] [data-state="ready"]', { state: 'attached' });
-    assert.match(await page.locator('.wd-greeting').innerText(), /Ouder/);
+    await page.locator('#rtfVoorNaam').filter({hasText:'Ouder'}).waitFor();
+    assert.match(await page.locator('#rtfVoorNaam').innerText(), /Ouder/);
     assert.equal(await page.locator('.wd-favorites [data-widget="foundation-leren"]').count(), 0,
       'ouder krijgt geen automatische leerlingpreview');
     assert.equal(lessonRequests.length, 0, 'de ouderagenda is klaar zonder een leerlingverzoek');
@@ -64,7 +65,8 @@ test('family widgets use the selected profile: parent without lesson preview, ch
     assert.ok(Array.isArray((await lesson.json()).stukken), 'echte leerlinginhoud, geen gemockt succes');
     await page.waitForSelector('.wd-favorites [data-widget="foundation-leren"] [data-state="ready"]', { state: 'attached' });
     await page.waitForSelector('.wd-favorites [data-widget="foundation-agenda"] [data-state="ready"]', { state: 'attached' });
-    assert.match(await page.locator('.wd-greeting').innerText(), /Milan/);
+    await page.locator('#rtfVoorNaam').filter({hasText:'Milan'}).waitFor();
+    assert.match(await page.locator('#rtfVoorNaam').innerText(), /Milan/);
     assert.ok(lessonRequests.length > 0);
     assert.ok(lessonRequests.every(r => r.postDataJSON().token === f.kind.token), 'alle leerlingverzoeken dragen het geselecteerde kindprofiel');
 
@@ -74,8 +76,9 @@ test('family widgets use the selected profile: parent without lesson preview, ch
     }, { code: f.code, token: f.token, profiel: f.profiel });
     await page.waitForFunction(() => !window.__oldDesktop && !!document.body?.dataset.rtgDesktop);
     await page.waitForSelector('.wd-favorites [data-widget="foundation-agenda"] [data-state="ready"]', { state: 'attached' });
-    assert.match(await page.locator('.wd-greeting').innerText(), /Ouder/);
-    assert.doesNotMatch(await page.locator('.wd-greeting').innerText(), /Milan/);
+    await page.locator('#rtfVoorNaam').filter({hasText:'Ouder'}).waitFor();
+    assert.match(await page.locator('#rtfVoorNaam').innerText(), /Ouder/);
+    assert.doesNotMatch(await page.locator('#rtfVoorNaam').innerText(), /Milan/);
     assert.equal(await page.locator('.wd-favorites [data-widget="foundation-leren"]').count(), 0, 'geen kindpreview na terugwisselen');
     assert.equal(lessonRequests.length, beforeParent, 'ouderwissel hergebruikt geen kindaanvraag');
     assert.equal(await page.locator('.wd-library [data-widget="geld"]').count(), 0);
@@ -84,7 +87,8 @@ test('family widgets use the selected profile: parent without lesson preview, ch
     await page.evaluate(() => { window.__oldDesktop = true; window.Sessie.uitloggen(); });
     await page.waitForFunction(() => !window.__oldDesktop && !!document.body?.dataset.rtgDesktop);
     await page.waitForSelector('.wd-favorites [data-widget="foundation-agenda"] [data-state="guest"]', { state: 'attached' });
-    assert.doesNotMatch(await page.locator('.wd-greeting').innerText(), /Milan|Ouder account/);
+    await page.locator('#vWelkom').waitFor();
+    assert.equal(await page.locator('#rtfVoorNaam:visible').count(),0,'signed-out view exposes no previous profile');
     assert.deepEqual(memberRequests, []); assert.deepEqual(errors, []);
   } finally { if (browser) await browser.close(); await stop(srv.child); }
 });

@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-30T06:26:02.683Z",
-  "commit": "9bdd6685a4",
+  "op": "2026-12-30T06:44:02.317Z",
+  "commit": "45432c8901",
   "boomVuil": false,
   "boomAnders": 8,
   "instrument": "scripts/handlerwacht.js",
@@ -336,6 +336,7 @@
     "server/db/hoogstens.js",
     "server/db/index.js",
     "server/db/keuze.js",
+    "server/db/kv-delen.js",
     "server/db/ledengids-zoek.js",
     "server/db/ledengids.js",
     "server/db/legebak.js",
@@ -357,6 +358,7 @@
     "server/db/samenhang.js",
     "server/db/snapshot.js",
     "server/db/sqlite-barriere.js",
+    "server/db/sqlite-blokken.js",
     "server/db/sqlite-bron.js",
     "server/db/sqlite-checkpoint.js",
     "server/db/sqlite-duurzaam.js",
@@ -4810,6 +4812,7 @@
     "server/papieren/index.js",
     "server/papieren/opslag.js",
     "server/papieren/vragen.js",
+    "server/pg/blokken.js",
     "server/pg/collectietransactie.js",
     "server/pg/collectiewerk.js",
     "server/pg/economische-boeking.js",

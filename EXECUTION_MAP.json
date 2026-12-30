@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-30T06:27:15.688Z",
-   "commit": "9bdd6685a4",
+   "op": "2026-12-30T06:45:14.802Z",
+   "commit": "45432c8901",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -335,6 +335,7 @@
      "server/db/hoogstens.js",
      "server/db/index.js",
      "server/db/keuze.js",
+     "server/db/kv-delen.js",
      "server/db/ledengids-zoek.js",
      "server/db/ledengids.js",
      "server/db/legebak.js",
@@ -356,6 +357,7 @@
      "server/db/samenhang.js",
      "server/db/snapshot.js",
      "server/db/sqlite-barriere.js",
+     "server/db/sqlite-blokken.js",
      "server/db/sqlite-bron.js",
      "server/db/sqlite-checkpoint.js",
      "server/db/sqlite-duurzaam.js",
@@ -4809,6 +4811,7 @@
      "server/papieren/index.js",
      "server/papieren/opslag.js",
      "server/papieren/vragen.js",
+     "server/pg/blokken.js",
      "server/pg/collectietransactie.js",
      "server/pg/collectiewerk.js",
      "server/pg/economische-boeking.js",
@@ -7144,7 +7147,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "9a7994d9e29138e7",
+  "ROUTEBRON.json": "2420d1d29d8a94cc",
   "IDEMPROEF.json": "efc157569f27aec1",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "9fc436fd198d7b81",

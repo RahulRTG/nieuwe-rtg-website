@@ -5748,7 +5748,6 @@
       "server/kern/aanmeldingen/bedrijf-automatisch.js",
       "server/kern/aanmeldingen/bedrijf.js",
       "server/kern/aanmeldingen/lidabonnement-opzeg.js",
-      "server/kern/aanmeldingen/naargast.js",
       "server/kern/agenda-idempotentie.js",
       "server/kern/ai/substitutie.js",
       "server/kern/algpin-herstel.js",

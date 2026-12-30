@@ -19,9 +19,9 @@ Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 | Wat | Aantal |
 |---|---|
 | API-endpoints | 5997 |
-| servermodules (`server/**/*.js`) | 6024 |
+| servermodules (`server/**/*.js`) | 6031 |
 | routebestanden (`server/routes/**`) | 764 |
-| kernmodules (`server/kern/**`) | 3790 |
+| kernmodules (`server/kern/**`) | 3797 |
 | schermen (`public/**/*.html`) | 331 |
 | gedeelde browsermodules (`public/shared/*.js`) | 534 |
 | toetsbestanden (`test/*.test.js`) | 3603 |
@@ -128,12 +128,12 @@ luister
 Acht domeinen, uit `server/opzet/routes.js`. Met `RTG_DOMAINS=member,social` draait
 een proces alleen die domeinen; een gateway (`server/poort.js`) stuurt de
 padvoorvoegsels dan naar het juiste proces. **Die belofte is nog niet waargemaakt:**
-zie §5 -- er zijn nog 194 kern-namen die meer dan één domein aanraakt.
+zie §5 -- er zijn nog 193 kern-namen die meer dan één domein aanraakt.
 
 | Domein | Endpoints | Routebestanden | Zonder bewaker | Bereik in kern |
 |---|---|---|---|---|
 | `auth` | 21 | 6 | 8 | 54 |
-| `member` | 797 | 84 | 16 | 333 |
+| `member` | 797 | 84 | 16 | 332 |
 | `supplier` | 724 | 154 | 5 | 261 |
 | `office` | 98 | 23 | 3 | 95 |
 | `staff` | 30 | 12 | 0 | 44 |
@@ -158,9 +158,9 @@ cluster, translate), de foundation-mount, SSO, SCIM, onboarding en de losse takk
 
 | Meting | Nu |
 |---|---|
-| kern-namen die routes aanraken | 1323 |
-| daarvan door **meer dan één** domein (de echte koppeling) | 194 |
-| daarvan door precies één domein | 1129 |
+| kern-namen die routes aanraken | 1318 |
+| daarvan door **meer dan één** domein (de echte koppeling) | 193 |
+| daarvan door precies één domein | 1125 |
 | breedste enkele routebestand | 44 namen |
 | gepakt uit kern en nergens gebruikt | 0 |
 

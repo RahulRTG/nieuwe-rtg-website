@@ -13,7 +13,7 @@
   },
   "telling": {
     "bestanden": 26,
-    "treffers": 44,
+    "treffers": 43,
     "schrijver": 2,
     "stand": 10,
     "historie": 10,
@@ -27,7 +27,7 @@
     "schrijver": [
       {
         "bestand": "server/kern/lidacties/ritten.js",
-        "treffers": 4,
+        "treffers": 3,
         "wat": "maakt de rit (unshift), geeft bestaande referenties door aan de pure botsingscontrole en zoekt hem terug om te betalen",
         "naOmzetting": "de opdracht eerst, de rit-rij als afgeleide; ook historische betaalde referenties blijven nodig om een dubbele object- en betaalidentiteit uit te sluiten"
       },

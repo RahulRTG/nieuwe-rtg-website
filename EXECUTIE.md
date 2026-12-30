@@ -227,11 +227,11 @@ bestaat. Daarom: eerst schaduw, dan tanden.
 
 | | aantal |
 |---|---|
-| routes met een rol | <!--getal:idem.routesMetRol-->4890<!--/getal--> |
-| beoordeeld | <!--getal:idem.beoordeeld-->1925<!--/getal--> |
-| beschermd | <!--getal:idem.beschermd-->1917<!--/getal--> |
-| onbeschermd | **<!--getal:idem.onbeschermd-->8<!--/getal-->** |
-| ongemeten | <!--getal:idem.ongemeten-->3904<!--/getal--> |
+| routes met een rol | <!--getal:idem.routesMetRol-->4913<!--/getal--> |
+| beoordeeld | <!--getal:idem.beoordeeld-->2268<!--/getal--> |
+| beschermd | <!--getal:idem.beschermd-->2259<!--/getal--> |
+| onbeschermd | **<!--getal:idem.onbeschermd-->9<!--/getal-->** |
+| ongemeten | <!--getal:idem.ongemeten-->3585<!--/getal--> |
 
 Dit staat er beter voor dan `CLAUDE.md` beweert (dat noemt nog 115 gemeten; dat
 cijfer is verouderd). Van alles wat beoordeeld is, is niets onbeschermd. De

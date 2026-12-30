@@ -160,3 +160,23 @@ opgeslagen afspraak en takenlijst. Dit zijn testgegevens, geen klantgegevens.
 De bestaande werkblad-, vierstanden-, widget-, communicatie- en mobiele
 browserproeven blijven afzonderlijk nodig voor de functionele verbindingen.
 Dit is geen volledige toegankelijkheids- of productiekwalificatie.
+
+
+## Modulair werkblad en informatiedichtheid — 30 december 2026
+
+Aanvullend eigenaarsbesluit: compactere modulaire widgets, verfijnde velden,
+natuurlijk geïntegreerde kunst, onderscheid tussen interactieve/actieve/inactieve
+onderdelen en een dichtheidskeuze. De Edge biedt Ruim, Gebalanceerd (standaard)
+en Compact. De keuze blijft per browser bewaard, los van het kleurthema.
+
+Het rooster past het aantal kolommen aan de beschikbare ruimte aan. Een vergrote
+widget beslaat de volle roosterbreedte; de overige widgets houden hun eigen
+inhoud en eigenaar. Mobiel blijft één kolom houden, met aangepaste tussenruimte.
+Dichtheid verbergt geen gegevens en verkleint geen klikdoelen. Widgetbediening
+blijft minstens 44px. De vrije penseelhorizon wordt volledig getoond zonder de
+rechthoekige uitsnede. Selecties, focus, hover en uitgeschakelde bediening krijgen
+onderscheid; actieve navigatie heeft naast kleur ook een onderstreping.
+
+`test/edge-dichtheid.e2e.js` meet de kolommen, overloop, klikdoelen, vergroten,
+widgetselectie, invoerbehoud, lokale voorkeur en RTL op desktop en mobiel, met
+opgeslagen testgegevens. De kleurthema- en functionele ketenproeven blijven gelden.

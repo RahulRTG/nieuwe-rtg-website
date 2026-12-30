@@ -35,7 +35,7 @@ jobs:
         env:
           CI: 'true'
           RTG_EIS_INFRA: browser
-        run: node --test test/edge-atelier-themas.e2e.js test/edge-velocity.test.js test/edge-vier-standen.e2e.js test/edge-mobiel.e2e.js test/edge-werkblad.e2e.js test/edge-communicatie.e2e.js test/edge-werkruimte.e2e.js test/workspace-voorkeur.test.js test/ds-shell-laden.test.js test/communication-controls.e2e.js test/communication-call-owner.test.js test/comm.e2e.js test/ds-edge-appmenu.test.js test/ds-edge-rahul.test.js test/ds-schermen-edge.e2e.js
+        run: node --test test/edge-dichtheid.e2e.js test/edge-atelier-themas.e2e.js test/edge-velocity.test.js test/edge-vier-standen.e2e.js test/edge-mobiel.e2e.js test/edge-werkblad.e2e.js test/edge-communicatie.e2e.js test/edge-werkruimte.e2e.js test/workspace-voorkeur.test.js test/ds-shell-laden.test.js test/communication-controls.e2e.js test/communication-call-owner.test.js test/comm.e2e.js test/ds-edge-appmenu.test.js test/ds-edge-rahul.test.js test/ds-schermen-edge.e2e.js
       - name: Alle native schermhosts en hun bestaande werkstromen
         env:
           CI: 'true'

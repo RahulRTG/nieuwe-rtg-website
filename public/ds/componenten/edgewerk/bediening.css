@@ -1,0 +1,52 @@
+/* Dichtheid verandert de compositie, niet de inhoud of de klikdoelen. */
+@layer rtg.component {
+  .ds-edgewerk:where([data-ds-dichtheid="ruim"] *) { --ds-edge-widget-min: 23rem; --ds-edge-widget-padding: var(--ds-ruimte-6); --ds-edge-widget-gap: var(--ds-ruimte-4); }
+  .ds-edgewerk:where([data-ds-dichtheid="compact"] *) { --ds-edge-widget-min: 14rem; --ds-edge-widget-padding: var(--ds-ruimte-3); --ds-edge-widget-gap: var(--ds-ruimte-2); }
+  .ds-edgewerk {
+    --ds-edge-veld-lijn: color-mix(in srgb, var(--ds-edge-atelier-inkt) 45%, transparent);
+    --ds-edge-interactie: color-mix(in srgb, var(--ds-edge-atelier-actie) 9%, transparent);
+  }
+  .ds-edgewerk :is(select,input:not([type="checkbox"]),textarea) { border: 1px solid var(--ds-edge-veld-lijn); border-radius: var(--ds-radius-knop); padding: var(--ds-ruimte-2) var(--ds-ruimte-3); font: 400 var(--ds-maat-klein)/1.5 var(--ds-letter-tekst); color: var(--ds-edge-papierinkt); background: var(--ds-edge-papierlicht); }
+  .ds-edgewerk select { cursor: pointer; min-block-size: var(--ds-doel); }
+  .ds-edgewerk select option { color: var(--ds-edge-papierinkt); background: var(--ds-edge-papierlicht); }
+  .ds-edgewerk :is(select,input,textarea):focus-visible { outline: 2px solid var(--ds-edge-atelier-actie); outline-offset: 2px; }
+  .ds-edgewerk .ds-edgewerk__invoer { border-color: var(--ds-edge-veld-lijn); }
+  .ds-edgewerk .ds-edgewerk__invoer:focus-within { outline: 2px solid var(--ds-edge-atelier-actie); outline-offset: 2px; }
+  .ds-edgewerk .ds-edgewerk__invoer textarea { border: 0; background: transparent; outline: none; }
+  .ds-edgewerk .ds-edgewerk__ontvanger select { border-color: transparent; background: transparent; }
+  .ds-edgewerk :is(button,a,summary) { transition: background-color var(--ds-duur-kort), border-color var(--ds-duur-kort); }
+  .ds-edgewerk :is(button,a,summary):focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+  .ds-edgewerk :is(button:disabled,select:disabled,input:disabled,[aria-disabled="true"]) { opacity: .45; cursor: not-allowed; box-shadow: none; }
+  .ds-edgewerk :is(.ds-edgewerk__knop,.wd-primary,.wd-text-button)[aria-pressed="true"] { background: var(--ds-edge-atelier-actie); color: var(--ds-edge-atelier-actie-inkt); box-shadow: inset 0 -2px currentColor; }
+  .ds-edgewerk input[type="checkbox"] { accent-color: var(--ds-edge-atelier-actie); cursor: pointer; }
+  .ds-edgewerk .ds-edgewerk__kiezer { gap: var(--ds-ruimte-2); border: 1px solid var(--ds-edge-lijn); border-radius: var(--ds-radius-beeld); }
+  .ds-edgewerk .ds-edgewerk__kiezer label { padding-inline: var(--ds-ruimte-2); border: 1px solid transparent; border-radius: var(--ds-radius-knop); }
+  .ds-edgewerk .ds-edgewerk__kiezer label:has(input:checked) { background: var(--ds-edge-interactie); border-color: var(--ds-edge-atelier-actie); }
+  .ds-edgewerk .ds-edgewerk__kiezer label:focus-within { outline: 2px solid var(--ds-edge-atelier-actie); outline-offset: -2px; }
+  .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewerk__widgettools { inset-inline-end: var(--ds-ruimte-1); inset-block-start: var(--ds-ruimte-1); }
+  .ds-edgewerk .ds-edgewerk__widgettools .ds-edgewerk__knop { min-inline-size: 44px; min-block-size: 44px; }
+  .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewerk__bron { padding-inline-end: 9.5rem; min-block-size: 2rem; margin-block-end: 0; }
+  .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewerk__widget > .ds-edgewerk__knop { gap: var(--ds-ruimte-2); }
+  .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewerk__widget > .ds-edgewerk__knop::after { content: '→'; margin-inline-start: auto; color: var(--ds-edge-atelier-actie); }
+  .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewerk__widget[data-widget="agenda"] .wd-widget-content { display: flex; flex-direction: column; align-items: stretch; gap: var(--ds-ruimte-1); }
+  .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewerk__widget .wd-date-hero { padding-block: var(--ds-ruimte-2); }
+  .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewerk__widget .wd-date-tile { flex: 0 0 5.25rem; }
+  .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewerk__widget .wd-date-tile b { font-size: 1.8rem; white-space: nowrap; }
+  .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewerk__widget .wd-date-hero > div { min-inline-size: 0; }
+  .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewerk__widget .wd-date-hero p { margin: 0; }
+  .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewerk__widget .wd-widget-updated { margin-block-start: var(--ds-ruimte-2); }
+  .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewerk__widget .wd-data-row { padding-block: var(--ds-ruimte-2); }
+  .ds-edgewerk .ds-edgewereld__links [aria-current="page"], .ds-edgewerk .ds-edgewereld__zij [aria-current="page"] { font-weight: 600; text-decoration: underline; text-underline-offset: .3em; }
+  @media (hover: hover) and (pointer: fine) {
+    .ds-edgewerk :is(button:not(:disabled):not(.ds-edgewerk__stuur):not([aria-pressed="true"]):not([aria-current="page"]),a,summary):hover { background-color: var(--ds-edge-interactie); }
+    .ds-edgewerk :is(select,input:not([type="checkbox"])):not(:disabled):hover { border-color: var(--ds-edge-atelier-actie); }
+    .ds-edgewerk .ds-edgewerk__widgettools { opacity: .7; }
+    .ds-edgewerk .ds-edgewerk__widget:is(:hover,:focus-within) .ds-edgewerk__widgettools { opacity: 1; }
+  }
+  @media (max-width: 40rem) {
+    .ds-edgewerk__dichtheid { max-inline-size: 10rem; }
+    .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewerk__rooster { grid-template-columns: minmax(0, 1fr); }
+    .ds-edgewerk .ds-edgewerk__kiezer { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) { .ds-edgewerk :is(button,a,summary) { transition: none; } }
+}

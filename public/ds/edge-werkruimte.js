@@ -20,6 +20,7 @@
     function toonThema() { sfeer.value = d.documentElement.dataset.dsWeergave || 'licht'; }
     toonThema(); w.addEventListener('rtg-weergave', toonThema);
     sfeer.addEventListener('change', function () { if (R.weergave) R.weergave.zet(sfeer.value); }); kop.appendChild(sfeer);
+    R.weergave.dichtheidskeuze(kop);
     var inhoud = el('div', 'ds-edgewerk__inhoud'), widgets = el('section', 'ds-edgewerk__widgets ds-wereldwerkruimte', { 'aria-label': 'Uw widgets' });
     var widgetkop = el('div', 'ds-edgewerk__widgetkop'), wt = el('h3'); wt.textContent = 'Uw widgets';
     var wijzig = knop('Wijzig widgets', 'Wijzig', function () { kiezer.hidden = !kiezer.hidden; wijzig.setAttribute('aria-expanded', String(!kiezer.hidden)); });

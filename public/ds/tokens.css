@@ -205,6 +205,11 @@
     --ds-radius-systeem: 24px;
     /* Goedgekeurde Edge, 30 december: zachte widgetvlakken en gesprek op glas. */
     --ds-radius-widget: 24px;
+    --ds-edge-widget-min: 18rem;
+    --ds-edge-widget-padding: var(--ds-ruimte-4);
+    --ds-edge-widget-gap: var(--ds-ruimte-3);
+    --ds-edge-veld-lijn: color-mix(in srgb, var(--ds-edge-atelier-inkt) 45%, transparent);
+    --ds-edge-interactie: color-mix(in srgb, var(--ds-edge-atelier-actie) 9%, transparent);
     /* Atelier: goedgekeurde lichte, donkere en bordeaux werkruimte. */
     --ds-edge-atelier-grond: var(--ds-p-ivoor-licht);
     --ds-edge-atelier-vlak: var(--ds-p-ivoor);

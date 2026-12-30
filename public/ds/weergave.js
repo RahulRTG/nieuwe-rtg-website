@@ -1,7 +1,7 @@
 /* Alleen een weergavevoorkeur, nooit persoonlijke context of bevoegdheden. */
 (function (w, d) {
   'use strict';
-  var R = w.RTGDs, standen = ['licht', 'donker', 'bordeaux'], sleutel = 'rtg.ds.weergave';
+  var R = w.RTGDs, standen = ['licht', 'donker', 'bordeaux'], sleutel = 'rtg.ds.weergave', dichtheden = ['ruim', 'gebalanceerd', 'compact'], dichtheidsleutel = 'rtg.ds.dichtheid';
   if (!R) return;
   function pas(stand) {
     if (standen.indexOf(stand) < 0) return;
@@ -9,13 +9,28 @@
     if (d.body) d.body.dataset.dsWeergave = stand;
     w.dispatchEvent(new CustomEvent('rtg-weergave', { detail: { stand: stand } }));
   }
+  function pasDichtheid(waarde) {
+    if (dichtheden.indexOf(waarde) < 0) return;
+    d.documentElement.dataset.dsDichtheid = waarde;
+    w.dispatchEvent(new CustomEvent('rtg-dichtheid', { detail: { waarde: waarde } }));
+  }
   function herstel() {
-    try { pas(w.localStorage.getItem(sleutel)); } catch (e) { /* privébrowser */ }
+    try { pas(w.localStorage.getItem(sleutel)); pasDichtheid(w.localStorage.getItem(dichtheidsleutel)); } catch (e) { /* privébrowser */ }
   }
   herstel();
   if (!d.body) d.addEventListener('DOMContentLoaded', herstel, { once: true });
-  w.addEventListener('storage', function (e) { if (e.key === sleutel) pas(e.newValue); });
+  w.addEventListener('storage', function (e) { if (e.key === sleutel) pas(e.newValue); if (e.key === dichtheidsleutel) pasDichtheid(e.newValue || 'gebalanceerd'); });
   R.weergave = {
+    dichtheidskeuze: function (host) {
+      var keuze = R.hulp.el('select', 'ds-edgewerk__dichtheid', { 'aria-label': 'Informatiedichtheid' });
+      dichtheden.forEach(function (waarde) { var optie = R.hulp.el('option', '', { value: waarde }); optie.textContent = { ruim: 'Ruim', gebalanceerd: 'Gebalanceerd', compact: 'Compact' }[waarde]; keuze.appendChild(optie); });
+      function toon() { keuze.value = d.documentElement.dataset.dsDichtheid || 'gebalanceerd'; }
+      toon(); w.addEventListener('rtg-dichtheid', toon);
+      keuze.addEventListener('change', function () {
+        pasDichtheid(keuze.value);
+        try { w.localStorage.setItem(dichtheidsleutel, keuze.value); } catch (e) { /* Lokale keuze blijft bruikbaar. */ }
+      }); host.appendChild(keuze);
+    },
     zet: function (stand) {
       pas(stand);
       if (standen.indexOf(stand) >= 0) try { w.localStorage.setItem(sleutel, stand); } catch (e) { /* sessie blijft bruikbaar */ }

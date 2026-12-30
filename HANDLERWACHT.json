@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-30T11:58:00.431Z",
-  "commit": "9770b6c1",
+  "op": "2026-12-30T12:12:46.347Z",
+  "commit": "3d5254ba",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/handlerwacht.js",
@@ -1236,8 +1236,10 @@
     "server/kern/commercie/organisatieabonnement.js",
     "server/kern/commercie/overgang.js",
     "server/kern/commercie/prijsbon.js",
+    "server/kern/commercie/prijscredit.js",
     "server/kern/commercie/prijsmelding.js",
     "server/kern/commercie/prijsverrekening.js",
+    "server/kern/commercie/prijsverschil.js",
     "server/kern/commercie/rechten.js",
     "server/kern/commercie/reisverkopen.js",
     "server/kern/commercie/risicouitzondering.js",

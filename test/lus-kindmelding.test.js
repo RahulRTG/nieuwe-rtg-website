@@ -97,8 +97,10 @@ test('3. raakt het een volwassene uit het gezin, dan geen bericht maar een taak 
   assert.equal((await beslis('gezin', een[1].id, 'geenbericht', f.een)).status, 200);
   assert.equal((await beslis('gezin', een[1].id, 'bericht', f.een)).status, 409, 'de taak is klaar');
   assert.equal((await post(vinkje.ouder)).length, 0);
-  const r = await Promise.all([1, 2].map(() => beslis('gezin', twee[1].id, 'bericht', f.twee)));
+  const r = await Promise.all([1, 2].map(() => beslis('gezin', twee[1].id, 'bericht', f.twee, { reden: 'Uw kind plaatste iets kwetsends.' })));
   assert.deepEqual(r.map(x => x.status).sort(), [200, 409]);
   assert.equal((await post(binnen.ouder)).length, 1);
+  const lees = (await f.ok('/api/bezwaar/stand', { soort: 'gezin', id: twee[1].id }, binnen.ouder.token)).besluit;
+  assert.equal(lees.reden, 'Uw kind plaatste iets kwetsends.', 'nooit de eerste reden: daarin kan staan waarom dit een taak werd');
   assert.equal((await beslis('gezin', vier[1].id, 'bericht', f.een)).status, 409, 'over een volwassene gaat geen bericht als over een kind');
 });

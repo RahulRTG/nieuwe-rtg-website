@@ -67,7 +67,9 @@ module.exports = ({ save, bericht, nu, kort, sociaal, reports, idVan, maatregel,
     const k = kring(m);
     if (besluit === 'bericht' && !(k && k.kind && k.ouder)) return { status: 409, error: 'Er is geen ouder met een eigen account om te berichten. Kies "Geen bericht".' };
     Object.assign(m.gezin, { door, reden, beslistAt: nu() });
-    if (besluit === 'bericht') vertel(m, k); else { m.gezin.stand = 'geenbericht'; save(); }
+    /* De ouder leest de reden van NU. In de eerste kan staan waarom dit een taak werd, en juist dat
+       mag thuis niemand lezen. */
+    if (besluit === 'bericht') { m.gezin.eersteReden = m.dossier.reden; m.dossier.reden = reden; vertel(m, k); } else { m.gezin.stand = 'geenbericht'; save(); }
     return { status: 200, ok: true, soort: 'gezin', id: idVan(m), besluit };
   }
 

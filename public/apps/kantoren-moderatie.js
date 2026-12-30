@@ -18,8 +18,8 @@ window.RTGModeratie = function (o) {
   const { api, meld, esc } = o;
   const NAAM = { salon: 'De Salon', pulse: 'Pulse', persoon: 'Persoon gemeld' };
 
-  const REDEN = k => '<input class="veld" maxlength="300" data-modreden="' + k + '" aria-label="Reden van uw besluit" ' +
-    'placeholder="Uw reden; het lid leest dit bij weghalen of een maatregel">';
+  const REDEN = (k, tekst) => '<input class="veld" maxlength="300" data-modreden="' + k + '" aria-label="Reden van uw besluit" ' +
+    'placeholder="' + (tekst || 'Uw reden; het lid leest dit bij weghalen of een maatregel') + '">';
 
   /* Wat er met het lid gebeurt, los van de inhoud. Bij een gezinsprofiel kan dit niet. */
   const GELDT = { waarschuwing: 'waarschuwing', schorsing: 'sociale deel dicht', beeindigen: 'wordt opgezegd' };
@@ -46,7 +46,7 @@ window.RTGModeratie = function (o) {
   // geen automatisch bericht aan de ouder: een mens kiest
   function gezinstaak(m, k, kop) {
     return '<div class="betaal-waarschuwing">' + kop + '<p class="stil">De melding is gegrond' + (m.weggehaald ? ' en het verhaal is weggehaald' : '') + '. De ouder weet nog van niets.</p>' +
-      m.waarom.map(w => '<p class="stil">' + esc(w) + '</p>').join('') + '<p class="stil">Eerste besluit: ' + esc(m.eersteReden) + '</p>' + REDEN(k) +
+      m.waarom.map(w => '<p class="stil">' + esc(w) + '</p>').join('') + '<p class="stil">Eerste besluit: ' + esc(m.eersteReden) + '</p><p class="stil">Stuurt u bericht, dan leest de ouder alleen de reden die u nu schrijft.</p>' + REDEN(k, 'Uw reden') +
       '<div class="taakrij"><button class="knop" type="button" data-mod="' + k + '" data-besluit="geenbericht">Geen bericht</button>' +
       '<button class="knop stil" type="button" data-mod="' + k + '" data-besluit="bericht">Ouder bericht sturen</button></div></div>';
   }

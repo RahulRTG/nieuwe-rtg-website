@@ -249,7 +249,7 @@ public/apps/rechtbank.html,app,foundation,taak,2-taak,niet visueel beoordeeld,te
 public/apps/redactie-pda.html,app,work,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
 public/apps/redactie.html,app,work,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
 public/apps/redactiekantoor.html,app,work,taak,2-taak,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
-public/apps/reisboek.html,app,travel,detail,1-pilot,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
+public/apps/reisboek.html,app,travel,detail,1-referentie,gebouwd; eigenaarsreview open,reisboek-beheer.js en bestaande domein-APIs,,docs/ontwerp/reisboek-referentie/mobiel-bordeaux.png,test/reisdetail-reference.e2e.js,
 public/apps/reisbureau.html,app,travel,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
 public/apps/reisuitnodiging.html,app,travel,detail,2-detail,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,
 public/apps/reizen-veilig.html,app,travel,collectie,2-collectie,niet visueel beoordeeld,te koppelen aan SCHERMEIGENAAR.json,,,,

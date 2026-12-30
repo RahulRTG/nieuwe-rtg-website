@@ -73,3 +73,23 @@
     .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewerk__kop h2 { font-size: 1.25rem; }
   }
 }
+/* Het zijpaneel is een compacte begeleider met een bereikbare composer. */
+@layer rtg.component {
+ .ds-edge[data-ds-edge-stand="paneel"] { inset-block-start:var(--ds-ruimte-3); inset-block-end:var(--ds-ruimte-3); }
+ .ds-edge[data-ds-edge-stand="paneel"] .ds-edgewerk { block-size:100%; padding:var(--ds-ruimte-4); }
+ .ds-edge[data-ds-edge-stand="paneel"] .ds-edgewerk__kop h2 { font-size:1.75rem; }
+ .ds-edge[data-ds-edge-stand="paneel"] .ds-edgewerk__widgets { max-block-size:32dvh; }
+ .ds-edge[data-ds-edge-stand="paneel"] .ds-edgewerk__widget { position:relative; padding:var(--ds-ruimte-3); }
+ .ds-edge[data-ds-edge-stand="paneel"] .ds-edgewerk__widgettools { inset-inline-end:var(--ds-ruimte-2); inset-block-start:var(--ds-ruimte-2); }
+ .ds-edge[data-ds-edge-stand="paneel"] .ds-edgewerk__gesprek { min-block-size:0; flex:1; }
+ .ds-edge[data-ds-edge-stand="paneel"] .ds-edgewerk__welkom h3 { font-size:1.65rem; margin-block:var(--ds-ruimte-3); }
+ .ds-edge[data-ds-edge-stand="paneel"] .ds-edgewerk__welkom { margin-block:var(--ds-ruimte-2); }
+ .ds-edge[data-ds-edge-stand="paneel"] .ds-edgewerk__voorstel { padding:var(--ds-ruimte-3); }
+}
+@layer rtg.component {
+ .ds-edge[data-ds-edge-stand="paneel"] .ds-edgewerk__widget :is(.wd-date-controls,.wd-widget-updated) { display:none; }
+ .ds-edge[data-ds-edge-stand="paneel"] .ds-edgewerk__widget .wd-date-hero { display:flex; flex-direction:column; align-items:start; gap:var(--ds-ruimte-2); }
+ .ds-edge[data-ds-edge-stand="paneel"] .ds-edgewerk__widget .wd-date-hero > div { border:0; padding:0; }
+ .ds-edge[data-ds-edge-stand="paneel"] .ds-edgewerk__widget .wd-date-tile { flex-basis:auto; }
+ .ds-edge[data-ds-edge-stand="paneel"] .ds-edgewerk__log { min-block-size:0; }
+}

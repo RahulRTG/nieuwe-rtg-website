@@ -28,7 +28,14 @@
       acties = acties.concat(w.RTGDesktopFrame.actions());
     }
     acties = R.edgeContext(acties);
-    return voegAppmenuActiesToe(acties, 'functies');
+    return voegAppmenuActiesToe(acties, 'functies').map(function (actie) {
+      var doe = actie.doe;
+      if (doe) actie.doe = function () {
+        if (R.edgePresentatie && R.edgePresentatie.sluit) R.edgePresentatie.sluit();
+        return doe();
+      };
+      return actie;
+    });
   }
 
   /* Appmenu ontdekt de actuele handelingen en bezit hun uitvoeringscontract.

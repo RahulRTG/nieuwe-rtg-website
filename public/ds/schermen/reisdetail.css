@@ -1,0 +1,129 @@
+/* Eerste gebouwde referentie van RTG-ONTWERPCONTRACT.md; uitsluitend Reisboek. */
+@layer rtg.scherm {
+ .ds-reisdetail { --ds-reis-lucht: var(--ds-ruimte-6); --ds-reis-rij: var(--ds-ruimte-3); }
+ .ds-reisdetail:where([data-ds-dichtheid="compact"] *) { --ds-reis-lucht: var(--ds-ruimte-4); --ds-reis-rij: var(--ds-ruimte-2); }
+ .ds-reisdetail:where([data-ds-dichtheid="ruim"] *) { --ds-reis-lucht: var(--ds-ruimte-8); --ds-reis-rij: var(--ds-ruimte-4); }
+ .ds-reisdetail .ds-reisdetail__kop { display:flex; position:static; gap:var(--ds-ruimte-8); background:var(--ds-reis-kop); color:var(--ds-reis-kopinkt); padding:var(--ds-ruimte-2) clamp(1rem,4vw,4rem); border-block-end:1px solid var(--ds-reis-koplijn); min-block-size:3.75rem; }
+ .ds-reisdetail__merk { font:500 1.8rem/1.2 var(--ds-letter-display); color:inherit; text-decoration:none; }
+ .ds-reisdetail__kop nav { display:flex; gap:var(--ds-ruimte-6); margin-inline:auto; }
+ .ds-reisdetail__kop nav a { display:grid; place-items:center; min-block-size:var(--ds-doel); color:inherit; text-decoration:none; font-size:var(--ds-maat-klein); border-block-end:2px solid transparent; }
+ .ds-reisdetail__kop nav a[aria-current] { border-block-end-color:var(--ds-reis-koplijn); font-weight:600; }
+ .ds-reisdetail__kop .ds-kop__actie { color:inherit; }
+ .ds-reisdetail #main { max-inline-size:84rem; padding:var(--ds-reis-lucht) clamp(1rem,4vw,4rem) 6rem; margin-inline:auto; container: reis / inline-size; }
+ .ds-reisdetail__terug { display:inline-flex; align-items:center; min-block-size:var(--ds-doel); color:var(--ds-inkt); text-decoration:none; font-size:var(--ds-maat-klein); }
+ .ds-reisdetail .ds-collectie__kop { display:block; position:relative; margin:0; max-inline-size:none; padding-block:var(--ds-ruimte-2) var(--ds-reis-lucht); padding-inline-end:0; }
+ .ds-reisdetail #rbEy { display:none; font-size:var(--ds-maat-meta); letter-spacing:.12em; margin:0 0 var(--ds-ruimte-2); }
+ .ds-reisdetail #rbTitel { margin:0; font:500 clamp(2rem,4.2cqi,3.8rem)/1.12 var(--ds-letter-display); max-inline-size:24ch; overflow-wrap:anywhere; }
+ .ds-reisdetail #rbIntro { margin:var(--ds-ruimte-3) 0 0; max-inline-size:65ch; color:var(--ds-inkt-zacht); font-size:var(--ds-maat-klein); line-height:1.6; }
+ .ds-reisdetail__handelingen { position:absolute; inset-inline-end:0; inset-block-end:var(--ds-reis-lucht); }
+ .ds-reisdetail__handelingen::before { content:''; display:block; inline-size:10rem; block-size:2rem; margin-block-end:var(--ds-ruimte-4); background:url('/images/brand/rtg-painted-horizon.webp') center / contain no-repeat; }
+ .ds-reisdetail__handelingen:empty { display:none; }
+ .ds-reisdetail__beeld { margin:0; position:relative; }
+ .ds-reisdetail__beeld .ds-detail__beeld { display:block; inline-size:100%; block-size:clamp(10rem,18cqi,14rem); object-fit:cover; object-position:center 55%; border-radius:var(--ds-radius-beeld); }
+ .ds-reisdetail__beeld figcaption { position:absolute; inset-inline-end:var(--ds-ruimte-3); inset-block-end:var(--ds-ruimte-2); background:var(--ds-reis-kop); color:var(--ds-reis-kopinkt); padding:var(--ds-ruimte-1) var(--ds-ruimte-2); font-size:var(--ds-maat-meta); }
+ .ds-reisdetail .ds-tabs { margin-block:var(--ds-ruimte-2) var(--ds-reis-lucht); border-block-end:1px solid var(--ds-lijnkleur); gap:var(--ds-ruimte-6); }
+ .ds-reisdetail .ds-tab { min-block-size:var(--ds-doel); padding-inline:var(--ds-ruimte-2); font-family:var(--ds-letter-tekst); font-size:var(--ds-maat-klein); }
+ .ds-reisdetail__raster { display:grid; grid-template-columns:minmax(0,2fr) minmax(14rem,1fr); gap:var(--ds-reis-lucht); align-items:start; }
+ .ds-reisdetail .ds-reisdetail__programma { border:0; background:transparent; padding:0; }
+ .ds-reisdetail__sectiekop { display:flex; justify-content:space-between; align-items:center; gap:var(--ds-ruimte-3); margin-block-end:var(--ds-ruimte-3); }
+ .ds-reisdetail__raster h2 { font:500 1.4rem/1.3 var(--ds-letter-display); margin:0; }
+ .ds-reisdetail__raster .ds-knop { font-size:var(--ds-maat-klein); }
+ .ds-reisdetail__lijst { list-style:none; padding:0; margin:0; display:grid; gap:var(--ds-ruimte-2); }
+ .ds-reisdetail__lijst > li { border:1px solid var(--ds-lijnkleur); border-radius:var(--ds-radius-beeld); background:var(--ds-oppervlak); overflow:hidden; }
+ .ds-reisdetail__lijst > li[aria-current] { border-inline-start:2px solid var(--ds-metaal); }
+ .ds-reisdetail__rij { display:flex; align-items:center; gap:var(--ds-ruimte-4); padding:var(--ds-reis-rij); text-decoration:none; color:inherit; min-block-size:var(--ds-doel); }
+ .ds-reisdetail__datum { flex:0 0 3rem; padding-block:var(--ds-ruimte-1); display:grid; justify-items:center; border-inline-end:1px solid var(--ds-lijnkleur); line-height:1.15; }
+ .ds-reisdetail__datum span { font-size:var(--ds-maat-meta); }
+ .ds-reisdetail__datum strong { font:500 1.65rem/1.1 var(--ds-letter-display); }
+ .ds-reisdetail__moment { min-inline-size:0; flex:1; }
+ .ds-reisdetail__moment > strong { display:block; font:500 1.2rem/1.35 var(--ds-letter-display); overflow-wrap:anywhere; }
+ .ds-reisdetail__moment > span { display:flex; gap:var(--ds-ruimte-2); align-items:center; margin-block-start:var(--ds-ruimte-1); color:var(--ds-inkt-zacht); font-size:var(--ds-maat-meta); overflow-wrap:anywhere; }
+ .ds-reisdetail__raster svg { inline-size:1.2rem; block-size:1.2rem; flex-shrink:0; }
+ .ds-reisdetail__zij { display:grid; gap:var(--ds-reis-lucht); }
+ .ds-reisdetail__paneel { border:1px solid var(--ds-lijnkleur); border-radius:var(--ds-radius-beeld); padding:var(--ds-ruimte-4); }
+ .ds-reisdetail__paneel ul { list-style:none; margin:var(--ds-ruimte-2) 0 0; padding:0; }
+ .ds-reisdetail__paneel li + li { border-block-start:1px solid var(--ds-lijnkleur); }
+ .ds-reisdetail__paneel li > :is(button,div) { display:flex; align-items:center; gap:var(--ds-ruimte-3); inline-size:100%; min-block-size:var(--ds-doel); padding:var(--ds-reis-rij) 0; background:transparent; color:inherit; border:0; text-align:start; }
+ .ds-reisdetail__paneel li span { flex:1; min-inline-size:0; }
+ .ds-reisdetail__paneel strong,.ds-reisdetail__paneel small { display:block; font-size:var(--ds-maat-meta); overflow-wrap:anywhere; }
+ .ds-reisdetail__paneel small { margin-block-start:var(--ds-ruimte-1); color:var(--ds-inkt-zacht); }
+ .ds-reisdetail__bron { font-size:var(--ds-maat-meta); color:var(--ds-inkt-zacht); border-block-start:1px solid var(--ds-lijnkleur); padding-block-start:var(--ds-ruimte-3); margin-block-end:0; }
+ .ds-reisdetail__hulp { display:flex; gap:var(--ds-ruimte-3); padding:var(--ds-ruimte-4); border-block-start:1px solid var(--ds-metaal); }
+ .ds-reisdetail__monogram { display:grid; place-items:center; flex:0 0 2.5rem; block-size:2.5rem; border-radius:var(--ds-radius-capsule); background:var(--ds-accent); color:var(--ds-accent-inkt); font:500 1.5rem var(--ds-letter-display); }
+ .ds-reisdetail__hulp p,.ds-reisdetail__leeg { font-size:var(--ds-maat-klein); color:var(--ds-inkt-zacht); line-height:1.6; }
+ .ds-reisdetail .ds-chips { margin-block-start:var(--ds-ruimte-8); }
+ .ds-reisdetail :is(a,button):focus-visible { outline:2px solid var(--ds-focus); outline-offset:3px; }
+ @media(hover:hover) { .ds-reisdetail__rij:is(a):hover,.ds-reisdetail__paneel button:hover { background:var(--ds-oppervlak-zacht); } }
+ @media(min-width:70rem) {
+  .ds-reisdetail:has(.ds-edge[data-ds-edge-stand="paneel"]) { padding-inline-end:33rem; }
+  .ds-reisdetail:has(.ds-edge[data-ds-edge-stand="paneel"]) #main { padding-inline:var(--ds-ruimte-6); }
+ }
+ @container reis (max-width:45rem) {
+  .ds-reisdetail__raster { grid-template-columns:minmax(0,1fr); }
+  .ds-reisdetail__zij { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .ds-reisdetail__hulp { grid-column:1 / -1; }
+ }
+ @container reis (max-width:29rem) {
+  .ds-reisdetail .ds-collectie__kop { padding-inline-end:0; }
+  .ds-reisdetail__handelingen { position:static; margin-block-start:var(--ds-ruimte-3); display:flex; align-items:center; justify-content:space-between; }
+  .ds-reisdetail__handelingen::before { order:1; inline-size:6rem; margin:0; }
+  .ds-reisdetail__zij { grid-template-columns:minmax(0,1fr); }
+  .ds-reisdetail__sectiekop { flex-wrap:wrap; }
+  .ds-reisdetail .ds-tabs { gap:var(--ds-ruimte-2); }
+ }
+ @media(max-width:40rem) {
+  .ds-reisdetail .ds-reisdetail__kop { gap:var(--ds-ruimte-3); padding-inline:var(--ds-ruimte-4); }
+  .ds-reisdetail__kop nav { gap:var(--ds-ruimte-3); }
+  .ds-reisdetail__kop nav a:last-child { display:none; }
+  .ds-reisdetail__merk { font-size:1.4rem; }
+ }
+}
+@layer rtg.scherm {
+ .ds-reisdetail__opties { position:relative; }
+ .ds-reisdetail__opties > summary { cursor:pointer; display:grid; place-items:center; min-inline-size:var(--ds-doel); min-block-size:var(--ds-doel); list-style:none; }
+ .ds-reisdetail__opties > summary::-webkit-details-marker { display:none; }
+ .ds-reisdetail__menu { position:absolute; z-index:5; inset-inline-end:0; background:var(--ds-oppervlak); color:var(--ds-inkt); padding:var(--ds-ruimte-3); border:1px solid var(--ds-lijnkleur); }
+}
+/* Moment, tijdlijn en mobiele systeemruimte delen dezelfde thematokens. */
+@layer rtg.scherm {
+ .ds-reisdetail__volgend { display:flex; align-items:center; justify-content:space-between; gap:var(--ds-ruimte-4); background:var(--ds-edge-papier); color:var(--ds-edge-papierinkt); border:1px solid var(--ds-metaal); border-radius:var(--ds-radius-beeld); padding:var(--ds-ruimte-6); margin-block-end:var(--ds-reis-lucht); }
+ .ds-reisdetail__volgend p { margin:0; font-size:var(--ds-maat-klein); }
+ .ds-reisdetail__volgend #rbVolgend { font-size:var(--ds-maat-meta); letter-spacing:.08em; text-transform:uppercase; }
+ .ds-reisdetail__volgend h2 { font:500 1.65rem/1.2 var(--ds-letter-display); margin-block:var(--ds-ruimte-2); }
+ .ds-reisdetail__volgend .ds-reisdetail__wanneer { margin-block-start:var(--ds-ruimte-3); }
+ .ds-reisdetail__wanneer strong { font:500 1.75rem/1 var(--ds-letter-display); }
+ .ds-reisdetail__volgend a { display:grid; place-items:center; flex:0 0 var(--ds-doel); min-block-size:var(--ds-doel); color:inherit; }
+ .ds-reisdetail__volgend svg { inline-size:1.5rem; block-size:1.5rem; }
+ .ds-reisdetail__lijst { gap:0; }
+ .ds-reisdetail__lijst > li { position:relative; border:0; border-radius:0; background:transparent; overflow:visible; }
+ .ds-reisdetail__lijst > li::before { content:''; position:absolute; inset-inline-start:1.5rem; inset-block:0; inline-size:1px; background:var(--ds-metaal); opacity:.5; }
+ .ds-reisdetail__lijst > li:last-child::before { inset-block-end:50%; }
+ .ds-reisdetail__lijst > li:first-child::before { inset-block-start:50%; }
+ .ds-reisdetail__rij { position:relative; padding:var(--ds-reis-rij) 0; gap:var(--ds-ruimte-3); }
+ .ds-reisdetail__datum { border:0; background:var(--ds-grond); text-transform:uppercase; }
+ .ds-reisdetail__moment { border:1px solid var(--ds-lijnkleur); background:var(--ds-oppervlak); border-radius:var(--ds-radius-beeld); padding:var(--ds-reis-rij) var(--ds-ruimte-3); }
+ .ds-reisdetail__moment > span { margin:0 0 var(--ds-ruimte-1); }
+ .ds-reisdetail__lijst > li[aria-current] .ds-reisdetail__moment { border-color:var(--ds-metaal); }
+ .ds-reisdetail__beeld figcaption { position:static; background:transparent; color:var(--ds-inkt-zacht); padding-inline:0; font-size:.65rem; }
+ .ds-reisdetail__beeld figcaption a { color:inherit; }
+ .ds-reisdetail__menu { min-inline-size:12rem; }
+ .ds-reisdetail__menu button { inline-size:100%; }
+ @media(max-width:40rem) {
+  .ds-reisdetail:has(.ds-edge) { block-size:100dvh; overflow:hidden; display:grid; grid-template-rows:auto minmax(0,1fr) calc(3.75rem + env(safe-area-inset-bottom)); }
+  .ds-reisdetail:has(.ds-edge) #main { grid-row:2; min-block-size:0; overflow-y:auto; overscroll-behavior-y:contain; inline-size:100%; padding-block-end:var(--ds-ruimte-6); scroll-padding-block:var(--ds-ruimte-4); }
+  .ds-reisdetail:has(.ds-edge) > footer { display:none; }
+  .ds-reisdetail .ds-edge[data-ds-edge-stand="gesloten"] { inset-inline:0; inset-block-end:0; inline-size:100%; max-inline-size:none; block-size:calc(3.75rem + env(safe-area-inset-bottom)); padding-block-end:env(safe-area-inset-bottom); display:flex; align-items:center; justify-content:center; background:var(--ds-grond); border:0; }
+  .ds-reisdetail .ds-edge__ontvouw { color:var(--ds-inkt); display:flex; align-items:center; gap:var(--ds-ruimte-3); inline-size:auto; padding-inline:var(--ds-ruimte-4); }
+  .ds-reisdetail .ds-edge__ontvouw::after { content:none; }
+  .ds-reisdetail__kop [data-ds-zoek] { display:none; }
+  .ds-reisdetail__volgend { padding:var(--ds-ruimte-4); }
+ }
+}
+@layer rtg.scherm {
+ .ds-reisdetail__bereik { margin:var(--ds-ruimte-1) 0 0; font-size:var(--ds-maat-meta); color:var(--ds-inkt-zacht); }
+}
+@layer rtg.scherm {
+ .ds-reisdetail .ds-collectie__kop { isolation:isolate; overflow:hidden; }
+ .ds-reisdetail .ds-collectie__kop::after { content:''; position:absolute; z-index:-1; inset-inline-end:-5rem; inset-block-start:-2rem; inline-size:23rem; block-size:11rem; background:url('/images/brand/rtg-painted-horizon.webp') center / 100% auto no-repeat; opacity:.13; transform:rotate(-18deg); mask-image:linear-gradient(to left, transparent, var(--ds-inkt) 30%, transparent 85%); pointer-events:none; }
+ .ds-reisdetail #rbIntro { padding-inline-end:0; }
+}

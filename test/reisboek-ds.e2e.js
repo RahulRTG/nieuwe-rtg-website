@@ -40,7 +40,7 @@ async function open(breedte, hoogte, taal = 'nl', lid = token) {
   const page = await ctx.newPage();
   const fouten = letOpFouten(page, []);
   await page.goto(srv.base + '/apps/reisboek.html', { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]');
+  await page.getByRole('button', { name: 'Open Edge', exact: true }).waitFor();
   await page.waitForSelector('#main .ds-kaart, #main .ds-status__titel');
   await page.evaluate(() => document.fonts.ready);
   return { ctx, page, fouten };
@@ -133,7 +133,7 @@ test('een reis vastleggen en een document toevoegen loopt over de echte kern', {
   assert.equal(boek.reizen.length, 1, 'de server heeft de reis');
   assert.equal(boek.reizen[0].documenten[0].soort, 'Paspoort');
   await page.locator('[data-beheer-sluit]').click();
-  await page.waitForSelector('#inhoud .ds-detail__beeld');
+  await page.waitForSelector('#rbBeeld .ds-detail__beeld');
   assert.equal(await page.locator('body').getAttribute('data-ds-schermtype'), 'detail');
   assert.match(await page.locator('#inhoud').textContent(), /Lissabon/);
   await beeld(page, '390');

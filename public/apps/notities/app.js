@@ -63,9 +63,9 @@
   function kaart(n) {
     var lijf = n.soort === 'lijst'
       ? (n.items || []).slice(0, 6).map(function (x, i) {
-          return '<span class="taak' + (x.af ? ' af' : '') + ' ds-dag-taak">' +
+          return '<label class="taak' + (x.af ? ' af' : '') + ' ds-dag-taak">' +
             '<input type="checkbox" data-vink="' + n.id + ':' + i + '"' + (x.af ? ' checked' : '') +
-            ' aria-label="' + esc(x.t) + '"> <span data-user-content>' + esc(x.t) + '</span></span>';
+            ' aria-label="' + esc(x.t) + '"> <span data-user-content>' + esc(x.t) + '</span></label>';
         }).join('') + ((n.items || []).length > 6 ? '<span class="meta ds-dag-meta">nog ' + (n.items.length - 6) + ' punten</span>' : '')
       : '<p data-user-content>' + esc(n.tekst || '') + '</p>';
     var meta = n.gewijzigd ? ['<span translate="no">' + esc(window.RTGDailyCopy.date(n.gewijzigd)) + '</span>'] : [];
@@ -96,7 +96,8 @@
     $('#gedeeldKop').hidden = !gedeeld.length;
     $('#gedeeldBord').innerHTML = gedeeld.map(kaart).join('');
     Array.prototype.forEach.call(document.querySelectorAll('[data-open]'), function (el) {
-      el.addEventListener('click', function () { toon(el.dataset.open); });
+      el.addEventListener('click', function (e) { if (!e.target.closest('.ds-dag-taak')) toon(el.dataset.open); });
+      el.addEventListener('keydown', function (e) { if (e.target === el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toon(el.dataset.open); } });
     });
     // een vinkje op de kaart zelf: direct door, zonder de editor te openen
     Array.prototype.forEach.call(document.querySelectorAll('[data-vink]'), function (el) {

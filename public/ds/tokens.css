@@ -199,6 +199,10 @@
 
     /* Geometrie (eigenaarsbesluit 19 oktober 2026): inhoud vrijwel recht,
        systeemlagen herkenbaar rond, een knop mag een capsule zijn. */
+    /* TravelOS-reference: vaste merkkop boven drie taakmaterialen. */
+    --ds-reis-kop: var(--ds-p-wijn);
+    --ds-reis-kopinkt: var(--ds-p-ivoor-licht);
+    --ds-reis-koplijn: var(--ds-p-champagne-licht);
     --ds-radius-inhoud: 2px;
     --ds-radius-beeld: 4px;
     --ds-radius-edge-widget: 8px;

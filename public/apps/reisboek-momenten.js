@@ -21,18 +21,8 @@ const ICOON='<svg class="ds-lijst__icoon" viewBox="0 0 24 24" aria-hidden="true"
 /* Een rij; met een adres is de hele rij de link (ds-lijst__rij als <a>). */
 function lijstrij(tijd,titel,tekst,eind,attr,link){const binnen='<span class="ds-lijst__tijd">'+tijd+'</span><span><span class="ds-lijst__titel">'+titel+'</span><span class="ds-lijst__tekst">'+tekst+'</span></span><span class="ds-lijst__tijd">'+(eind||'')+'</span>';return link?'<li'+(attr||'')+'><a class="ds-lijst__rij" href="'+link+'">'+binnen+'</a></li>':'<li class="ds-lijst__rij"'+(attr||'')+'>'+binnen+'</li>'}
 function vandaag(c){
-  const reis=c.actieveReis(),boekreis=c.actieveBoekreis(),lijn=c.tijdlijn(reis,boekreis),volgende=c.volgende(lijn);
-  if(!reis&&!boekreis){leeg(c,'Uw reisboek','Begin met de reis die voor u ligt.','Zet een reis in uw eigen boek. Daarna krijgen planning en documenten samen een rustige plek.',knop('Voeg een reis toe','data-beheer data-ds-actie="Voeg een reis toe"'));c.bindBeheer();return}
-  const bestemming=(reis&&reis.bestemming)||(boekreis&&boekreis.bestemming)||(boekreis&&boekreis.naam)||'Uw reis';
-  const periode=c.periode(reis?reis.venster:{van:boekreis&&boekreis.van,tot:boekreis&&boekreis.tot});
-  const momenten=lijn.length?'<ol class="ds-lijst">'+lijn.map(x=>lijstrij(c.esc(x.tijd||c.korteDatum(x.datum)||'-'),c.esc(x.titel),c.esc(x.sub||''),'',volgende===x?' aria-current="step"':'',x.link?c.esc(x.link):'')).join('')+'</ol>':'<p class="ds-meta">Voor deze reis staan nog geen momenten met een datum in het boek.</p>';
-  const nu=volgende?'<p class="ds-detail__status">Volgende: '+c.esc(volgende.titel)+(volgende.tijd?' om '+c.esc(volgende.tijd):'')+'</p>':'';
-  const actie=volgende&&volgende.link?'<a class="ds-knop ds-knop--primair ds-knop--breed" href="'+c.esc(volgende.link)+'" data-ds-actie="Open '+c.esc(volgende.actie||'dit reismoment')+'">Open '+c.esc(volgende.actie||'dit reismoment')+'</a>':'<button class="ds-knop ds-knop--primair ds-knop--breed" type="button" data-beheer data-ds-actie="Werk mijn reis bij">Werk mijn reis bij</button>';
-  const boeken=(c.boek().reizen||[]).map(r=>'<button class="ds-veld" type="button" data-open-reis="'+c.esc(r.id)+'"><span></span><span><span class="ds-veld__label">'+c.esc(r.naam)+'</span><span class="ds-veld__waarde">'+c.esc([r.bestemming,c.periode(r)].filter(Boolean).join(' · ')||'Open het draaiboek')+'</span></span><svg class="ds-veld__pijl" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>').join('');
-  c.$('#inhoud').innerHTML='<div class="ds-collectie__raster"><article class="ds-kaart"><img class="ds-detail__beeld" src="'+BEELD+'" alt=""><div class="ds-detail__inhoud"><p class="ds-label">Uw reis</p><h2 class="ds-titel">'+c.esc(bestemming)+'</h2><p class="ds-meta">'+c.esc(periode||'De periode is nog niet ingevuld')+'</p><div><a class="ds-chip" href="/apps/reizen.html">Alles bekijken</a></div>'+nu+momenten+actie+'</div></article>'+
-    '<section class="ds-kaart"><div class="ds-kaart__inhoud"><p class="ds-label">Uw eigen draaiboek</p><h2 class="ds-kaart__titel">Alles blijft bij elkaar.</h2><p class="ds-meta">Ook wat u zelf toevoegt, reist mee in hetzelfde boek.</p><div class="ds-velden">'+(boeken||'<p class="ds-meta">Nog geen eigen reis toegevoegd.</p>')+'</div><div><button class="ds-knop ds-knop--stil" type="button" data-beheer>Reis toevoegen of beheren</button></div></div></section></div>';
-  hoofd(c,'#inhoud .ds-detail__inhoud [data-ds-actie]');
-  c.bindBeheer();
+  if(w.RTGReisboekDetail.render(c))return;
+  leeg(c,'Uw reisboek','Begin met de reis die voor u ligt.','Zet een reis in uw eigen boek. Daarna krijgen planning en documenten samen een rustige plek.',knop('Voeg een reis toe','data-beheer data-ds-actie="Voeg een reis toe"'));c.bindBeheer();
 }
 function documenten(c){
   const docs=w.RTGReisboekDocumenten.lijst(c),aandacht=docs.filter(x=>x.klasse==='fout'||x.klasse==='aandacht').length;

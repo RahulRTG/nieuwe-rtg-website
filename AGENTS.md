@@ -1,5 +1,7 @@
 # Rahul Travel Group — projectregels voor elke agent
 
+**Ontwerpcontract 31 december 2026:** [RTG — moeiteloos, sensueel, eigenzinnig](docs/ontwerp/RTG-ONTWERPCONTRACT.md) is leidend voor schermcompositie, kunst, Edge/Rahul, mobiel en visuele acceptatie. Bouw eerst één complete referentie; technische tests zijn geen visuele goedkeuring.
+
 Dit is de ene bron voor alle agents: Codex leest hem rechtstreeks en Claude Code via `CLAUDE.md`.
 
 ## Wat dit project is

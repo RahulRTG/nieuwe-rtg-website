@@ -1,5 +1,7 @@
 # Het RTG Design System: één afdwingbare visuele architectuur
 
+**Ontwerpcontract 31 december 2026:** [RTG — moeiteloos, sensueel, eigenzinnig](docs/ontwerp/RTG-ONTWERPCONTRACT.md) is leidend voor schermcompositie, kunst, Edge/Rahul, mobiel en visuele acceptatie. Bouw eerst één complete referentie; technische tests zijn geen visuele goedkeuring.
+
 *Eigenaarsbesluit van 19 oktober 2026. Dit document zegt waarom RTG zijn
 vormgeving niet nog een keer bijwerkt maar vervangt, hoe het nieuwe systeem in
 elkaar zit, en welke machine voorkomt dat het oude probleem terugkomt. Het

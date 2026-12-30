@@ -4,7 +4,7 @@
   var R = w.RTGDs;
   R.edgeMobiel = function (root, werelden, knop) {
     var bar = R.hulp.el('nav', 'ds-edgewerk__mobiel', { 'aria-label': 'Edge onderdelen' });
-    var buttons = {}, gekozen = 'wereld';
+    var buttons = {}, gekozen = 'widgets';
     var iconen = {
       wereld: '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/>',
       widgets: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
@@ -19,6 +19,6 @@
       var b = knop('Toon ' + x[1], R.hulp.svg(iconen[x[0]]), function () { kies(x[0]); }); var label = R.hulp.el('span'); label.textContent = x[1]; b.appendChild(label); buttons[x[0]] = b; bar.appendChild(b);
     });
     root.appendChild(bar); kies(gekozen);
-    return { kies: kies, reset: function () { kies('wereld'); } };
+    return { kies: kies, reset: function () { kies('widgets'); } };
   };
 })(window, document);

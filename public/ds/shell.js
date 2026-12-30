@@ -19,6 +19,12 @@
   'use strict';
   if (w.RTGDs) return;
   if (!d.documentElement.hasAttribute('data-ds')) return;
+  /* Herstel het materiaal vóór de eerste paint; de weergave-owner beheert wijzigingen. */
+  try {
+    var materiaal = w.localStorage.getItem('rtg.ds.weergave'), dichtheid = w.localStorage.getItem('rtg.ds.dichtheid');
+    if (['licht', 'donker', 'bordeaux'].indexOf(materiaal) >= 0) d.documentElement.dataset.dsWeergave = materiaal;
+    if (['compact', 'gebalanceerd', 'ruim'].indexOf(dichtheid) >= 0) d.documentElement.dataset.dsDichtheid = dichtheid;
+  } catch (e) { /* Zonder opslag blijven de standaardtokens geldig. */ }
   /* Ingebed (een blad van de werktafel, een iframe, ?embed=1): de buitenste
      schil heeft al een Edge en een kop; dit scherm tekent er dan geen tweede
      (EDGE.md, zelfde regel als rtg-edge-system.js). Vroeg gezet, zodat de kop

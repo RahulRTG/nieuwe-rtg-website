@@ -1780,7 +1780,8 @@ async function edgeActies(page) {
       if (await page.locator('.ds-edge__ontvouw').isVisible()) await page.locator('.ds-edge__ontvouw').click();
       try {
         if (await page.locator('.ds-edgewerk').isVisible()) {
-          await page.locator('.ds-edgewerk__kop').getByRole('button', { name: 'Menu', exact: true }).click();
+          await require('./edge-weergave-helper').openEdgeMenu(page);
+          await page.getByRole('button', { name: 'Meer mogelijkheden', exact: true }).click();
           await blad.getByRole('button', { name: 'Acties op dit scherm', exact: true }).click();
         } else await page.locator('.ds-edge__balk [data-ds-edge="acties"]').click({ timeout: 2000 });
       } catch (fout) {

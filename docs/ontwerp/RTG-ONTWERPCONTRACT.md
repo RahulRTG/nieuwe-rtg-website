@@ -1,0 +1,89 @@
+# RTG — moeiteloos, sensueel, eigenzinnig
+
+Eigenaarsbesluit, 31 december 2026. Vastgelegd op verzoek van de eigenaar na afwijzing van de brede pilotronde. Dit is het contract voor nieuwe en aangepaste schermen. Het vult ONTWERPSYSTEEM.md en HERITAGE.md aan. De goedgekeurde referenties staan in `edge-definitief/`; een technische controle vervangt de visuele beoordeling niet.
+
+## 1. De bedoeling
+
+RTG is moeiteloos te gebruiken en herkenbaar als RTG. De door de eigenaar genoemde eenvoud van Apple is een ambitie voor begrijpelijkheid en afwerking, geen opdracht om diens vormgeving te kopiëren. RTG draagt sensualiteit, kunst, stedelijke energie en eigenzinnigheid. De bediening geeft vertrouwen; de uitstraling wekt verlangen.
+
+Vijf toetsbare eigenschappen:
+
+| Eigenschap | Ontwerpbesluit | Afwijzen wanneer |
+|---|---|---|
+| Moeiteloos | Eén zichtbare hoofdtaak, contextbehoud, hergebruik van bekende gegevens waar toegestaan | De gebruiker dezelfde informatie opnieuw moet zoeken of invoeren |
+| Sensueel | Warm materiaal, krachtige serif, tactiel beeld en subtiele reactie | Goud, schaduw en lege ruimte alleen als versiering worden gestapeld |
+| Eigenzinnig | Eén dominant expressief gebaar per compositie | Elk paneel een eigen effect krijgt of kunst slechts een rechthoekige sticker is |
+| Beheerst | Een vaste hiërarchie met duidelijke actieve, interactieve en inactieve toestanden | Alles even groot, even opvallend of even klikbaar lijkt |
+| Menselijk | Heldere taal, herstel en zichtbare grenzen van assistentie | De interface zekerheid, uitvoering of toegang suggereert zonder bewijs |
+
+## 2. Drie niveaus, één systeem
+
+1. Fundament: semantische kleuren, Bodoni Moda/Inter, ruimte, contrast, geometrie en beweging in public/ds.
+2. Componentcontracten: kop, actierij, formuliergroep, registerrij, widget, selectie, contextkeuze, feedback en navigatie.
+3. Compositiecontracten: overzicht, detail, taak, gesprek, canvas en status. Leg plaats, verhouding, volgorde en samenwerking met Edge vast. Losse correcte componenten maken nog geen goed scherm.
+
+Geen route-eigen kleuren, fonts, inline-stijlen of extra stylesheet buiten public/ds. Bestaande componenten worden vervangen of hergebruikt; geen onbeperkte stapeling van correctielagen. Elke nieuwe gedeelde compositie begint bij één begrensde route.
+
+## 3. Eenvoud is minder inspanning
+
+Meet per taak: zoeken, begrijpen, invoeren, beslissen en herstellen. De primaire handeling blijft zichtbaar. Een optiemenu bevat aanvullende handelingen, thema, dichtheid en schermstand. Verbergen is geen vereenvoudiging als de hoofdtaak daardoor moeilijker wordt.
+
+Bewaar formulierinvoer en gesprekconcepten bij fouten en presentatie-wissels. Toon wat opgeslagen is en wat nog niet. Gebruik bestaande gegevens en bevoegdheden; vraag alleen wat ontbreekt. Automatiseer geen geld-, toestemmings- of uitvoeringsbesluit als vormgevingswijziging.
+
+## 4. Sensualiteit, rebellie en kunst
+
+Sensualiteit ontstaat uit spanning tussen serif en precieze bediening, donker materiaal en warm papier, expressief beeld en een beheerst register. Champagne is een accent met betekenis, geen rand om alles. Witruimte groepeert, benadrukt of laat beeld ademen; onbenutte hoogte is geen luxe.
+
+Het rebelse zit in uitgesproken uitsneden, kunst, culturele inhoud, makers, architectuur, mode en gecontroleerde asymmetrie. Bedieningspatronen blijven voorspelbaar. Geen kunstmatige urgentie of aandachtstrucs.
+
+Kunst heeft vier mogelijke rollen: merkaccent, binnenkomst, redactionele inhoud en rustmoment. Leg per asset uitsnede, schaal, achtergrond, mobiele toepassing en contrast vast. Gebruik bestaande eigen of aangeleverde assets. Een sfeerbeeld wordt als sfeerbeeld benoemd en nooit als foto van een geboekt hotel of bestemming voorgesteld. In een drukke taak mag kunst afwezig zijn.
+
+## 5. Scherm, Edge en Rahul
+
+Het scherm bezit de taak en gegevens. Edge bezit de continuïteit van widgets, werelden en gesprekken. Rahul helpt begrijpen en voorbereiden via de bestaande gesprekseigenaar. Geen tweede datamodel, boekingsmotor of verborgen contexttransport voor het ontwerp.
+
+De detailcompositie: terugweg → objecttitel en echte metadata → panoramisch sfeer- of objectbeeld → taaknavigatie → programma met compacte regels en een ondersteunend detailvlak. De hoofdhandeling hoort bij het object. Een Edge-zijpaneel verkleint het beschikbare werkvlak; het mag de taak niet bedekken. Een vanuit Edge gestarte appactie geeft het werkvlak terug.
+
+Context delen is expliciet. De huidige Edge deelt gekozen appnamen en toelichting, geen automatische uitlezing van een reis. Toon die grens. Een voorbereide vraag blijft een bewerkbaar concept tot de gebruiker verzendt; overschrijf geen bestaand concept. Geen verzonnen restaurantvoorstel, bevestiging of beschikbaarheid.
+
+## 6. Mobiel is een eigen compositie
+
+Eén rustige header. Geen geperste desktopkolommen. Prioriteit op taak en eerstvolgende stap. Edge houdt zijn vaste onderste navigatie met lijniconen en tekst. Inhoud scrolt boven die navigatie; toetsenbord en veilige schermranden mogen invoer niet bedekken. Herstel focus en plaats na sluiten.
+
+Aanraakdoelen ten minste 44px; kleine selectievakken krijgen een groot gekoppeld label. Zichtbare focus, reduced motion, RTL en grotere tekst zijn onderdeel van de taak. Compact verandert ruimte en zichtbare informatiedichtheid, niet de leesbaarheid of de aanraakbaarheid.
+
+## 7. Drie materialen
+
+Licht: warm papier en redactionele helderheid. Donker: inkt en concentratie. Bordeaux: uitgesproken RTG met warme accenten. Per materiaal kloppen oppervlakken, lijnen, focus, selectie en kunst. De structuur en betekenis blijven gelijk. Dichtheid is een onafhankelijke voorkeur.
+
+Geen thema geldt als af omdat alleen de achtergrond verandert. Gewone tekst haalt 4,5:1; grote tekst en noodzakelijke bedieningsgrenzen 3:1. Selectie heeft naast kleur ook vorm, tekst of een toegankelijke toestand.
+
+## 8. Bewijs en stopregel
+
+Vier beoordelingen: uitstraling, gebruik, gedrag en samenhang. Een technisch werkend scherm dat visueel afwijkt is niet klaar.
+
+Per referentiescherm bewaren we:
+- echte applicatiebeelden op 390px en desktop, plus reflow op 320px en 200% zoom;
+- alle drie materialen en werkelijk gemeten compact/ruim;
+- hoofdtaak, opslag/herladen, geen toegang, leeg, fout/herstel, lange inhoud en toetsenbord;
+- Edge gesloten, zijpaneel en volledig scherm, met behoud van concepten;
+- vergelijking met de door de eigenaar goedgekeurde referentie;
+- bronbestanden, testcommando's, exacte commit en expliciete open punten.
+
+Screenshotvergelijking signaleert verandering; menselijke beoordeling bepaalt kwaliteit. Pas na beoordeling van de eerste complete ervaring volgt een tweede inhoudelijk ander scherm. Geen automatische uitrol naar honderden routes. Geen releaseclaim zonder de bestaande releasepoorten.
+
+## 9. Bouwvolgorde en status
+
+Eerst Reisboek + bestaande Edge/Rahul: zelfstandig, zijpaneel, volledig scherm en mobiel. Daarna Berichten als tweede bewijs van herbruikbaarheid. Daarna batches per compositie volgens `edge-definitief/SCHERMMIGRATIE.md`.
+
+De afgewezen brede pilotronde is geen referentie. Deze tekst legt de standaard vast; hij verklaart geen scherm of platform bij voorbaat voltooid. De eigenaar beoordeelt het getoonde resultaat voordat de volgende route wordt uitgebreid.
+
+## Reisboek: mobiele verfijning
+
+De eerstvolgende activiteit krijgt een ivoorkleurig vlak; de datum en eventuele tijd komen uit het eigen reisboek. Verstreken activiteiten worden nooit als volgend getoond. Zonder volgend moment blijft het programma beschikbaar met een eerlijke lege melding. De tijdlijn maakt datum, tijd/type en titel afzonderlijk leesbaar. Bewerkhandelingen zitten in Reisopties; toevoegen blijft direct naast de programmatitel bereikbaar.
+
+Mobiel heeft het document een eigen scrollgebied boven een vaste Edge-ruimte, inclusief safe area. De systeemdeur ligt nooit op de tekst. Licht, donker en bordeaux behouden dezelfde hiërarchie. Bestemmingsfotografie krijgt een herleidbare bron, gebruikslicentie en zichtbare credit. Een sfeerbeeld wordt niet als feitelijke bestemming gepresenteerd.
+
+Kunst in een taakscherm is geen los miniatuur naast de titel: gebruik een ruime, gedeeltelijke uitsnede die zacht in het achtergrondmateriaal verdwijnt. Houd tekst en bediening volledig leesbaar; de volledige merkhandtekening hoort alleen op een bewuste merkplek.
+
+De ingeklapte mobiele Edge heeft alleen het herkenbare beeldmerk: geen zichtbaar tekstlabel en geen harde scheidingslijn. De toegankelijke naam en de ruime aanraakzone blijven bestaan.

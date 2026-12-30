@@ -32,15 +32,15 @@
   .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewereld__tools > p { grid-column: 1 / -1; }
   .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewerk__widgets { background: transparent; padding: 0; padding-inline-end: var(--ds-ruimte-2); border: 0; border-radius: 0; }
   .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewerk__rooster { grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--ds-edge-widget-min)), 1fr)); gap: var(--ds-edge-widget-gap); align-items: start; }
-  .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewerk__widget {
+  .ds-edge:is([data-ds-edge-stand="werkruimte"],[data-ds-edge-stand="paneel"]) .ds-edgewerk__widget {
     --ds-inkt: var(--ds-edge-atelier-inkt); --ds-inkt-zacht: var(--ds-edge-atelier-zacht);
     --ds-accent: var(--ds-edge-atelier-actie); --ds-metaal: var(--ds-edge-atelier-actie);
     background: var(--ds-edge-atelier-vlak); color: var(--ds-edge-atelier-inkt); border: 1px solid var(--ds-edge-lijn); border-radius: var(--ds-radius-beeld); padding: var(--ds-edge-widget-padding);
   }
-  .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewerk__widget[data-widget="agenda"] { background: var(--ds-edge-atelier-vlak); grid-column: auto; }
-  .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewerk__widget[data-groot] { grid-column: 1 / -1; border-color: var(--ds-edge-atelier-actie); }
-  .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewerk__widget > .ds-edgewerk__knop { justify-content: start; padding-inline: 0; font: 500 1rem/1.5 var(--ds-letter-tekst); color: var(--ds-edge-atelier-inkt); }
-  .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewerk__widget .wd-widget-content { padding: 0; }
+  .ds-edge:is([data-ds-edge-stand="werkruimte"],[data-ds-edge-stand="paneel"]) .ds-edgewerk__widget[data-widget="agenda"] { background: var(--ds-edge-atelier-vlak); grid-column: auto; }
+  .ds-edge:is([data-ds-edge-stand="werkruimte"],[data-ds-edge-stand="paneel"]) .ds-edgewerk__widget[data-groot] { grid-column: 1 / -1; border-color: var(--ds-edge-atelier-actie); }
+  .ds-edge:is([data-ds-edge-stand="werkruimte"],[data-ds-edge-stand="paneel"]) .ds-edgewerk__widget > .ds-edgewerk__knop { justify-content: start; padding-inline: 0; font: 500 1rem/1.5 var(--ds-letter-tekst); color: var(--ds-edge-atelier-inkt); }
+  .ds-edge:is([data-ds-edge-stand="werkruimte"],[data-ds-edge-stand="paneel"]) .ds-edgewerk__widget .wd-widget-content { padding: 0; }
   .ds-edge[data-ds-edge-stand="werkruimte"] .ds-edgewerk__gesprek { background: var(--ds-edge-atelier-vlak); color: var(--ds-edge-atelier-inkt); border: 1px solid var(--ds-edge-lijn); padding: var(--ds-ruimte-4); }
   .ds-edgewerk .ds-edgewerk__ontvanger { padding-inline: 0; background: transparent; }
   .ds-edgewerk :is(.ds-edgewerk__avatar,.ds-edgewerk__stuur,.ds-edgewerk__bericht--eigen) { background: var(--ds-edge-atelier-actie); color: var(--ds-edge-atelier-actie-inkt); }

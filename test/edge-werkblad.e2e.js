@@ -9,7 +9,7 @@ async function post(path, body, token) { const r = await fetch(srv.base + path, 
 test('werkblad verbindt echte widgets, twee apps, accountindeling en een waarheidsgetrouw actiespoor', { skip }, async () => {
   const stamp = Date.now(), reg = await post('/api/auth/register', { name: 'Werkblad proef', email: 'blad' + stamp + '@e.test', phone: '06' + String(stamp).slice(-8), password: 'geheim123', geboortedatum: '1986-04-04', tier: 'rtg' });
   assert.ok(reg.token);
-  const datum = new Date().toISOString().slice(0, 10);
+  const datum = new Date().toLocaleDateString('sv-SE');
   await post('/api/agenda/bewaar', { titel: 'Vertrek voorbereiden', datum, tijd: '15:30', locatie: 'Gezamenlijke planning' }, reg.token);
   const note = await post('/api/notities/bewaar', { soort: 'lijst', titel: 'Voor vertrek', items: [{ t: 'Overdracht afronden', af: false }, { t: 'Reisdocumenten verzamelen', af: false }] }, reg.token);
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 1000 }, serviceWorkers: 'block', reducedMotion: 'reduce' });

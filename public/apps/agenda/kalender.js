@@ -118,6 +118,7 @@
         e.stopPropagation();
         opDag.item(alles[+el.dataset.klik]);
       });
+      el.addEventListener('keydown', function (e) { if (e.target === el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); opDag.item(alles[+el.dataset.klik]); } });
     });
     Array.prototype.forEach.call(host.querySelectorAll('[data-dag]'), function (el) {
       el.addEventListener('click', function () { opDag.dag(el.dataset.dag); });

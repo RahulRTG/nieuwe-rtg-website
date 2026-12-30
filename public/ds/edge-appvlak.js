@@ -2,6 +2,12 @@
 (function (w, d) {
   'use strict';
   var R = w.RTGDs, el = R.hulp.el;
+  R.edgeToonAppvlak = function (vlak, actief, beheer, wereld, key, fout) {
+    Array.prototype.forEach.call(vlak.children, function (x) { x.hidden = x !== actief; });
+    beheer.inspect().forEach(function (e) {
+      if (e.key.startsWith(wereld + ':') && e.key !== key) beheer.set(e.key, 'ingeklapt').catch(fout);
+    });
+  };
   R.edgeAppvlak = function (app, wereldnaam, beheer, key, knop) {
     var doel = new URL(app.url, w.location.origin), wrap = el('div', 'ds-edgewereld__app');
     var card = el('div', 'ds-edgewereld__start'), label = el('small'), title = el('h5'), uitleg = el('p');

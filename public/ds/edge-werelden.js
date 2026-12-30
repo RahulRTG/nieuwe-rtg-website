@@ -77,18 +77,14 @@
 
     mobiel.addEventListener('change', function () { zetFocus(focus); });
     function frameOpen(app, id, vlak) {
-      if (!app) {
-        Array.prototype.forEach.call(vlak.children, function (x) { x.hidden = true; });
-        beheer.inspect().forEach(function (e) { if (e.key.startsWith(id + ':')) beheer.set(e.key, 'ingeklapt').catch(function () { status.textContent = 'Een onderdeel kon niet pauzeren.'; }); });
-        delete huidig[id]; gekozen[id] = false; versie++; selecties(); return;
+      if (app) {
+        var doel = new URL(app.url, w.location.origin);
+        if (doel.origin !== w.location.origin || !doel.pathname.startsWith('/apps/')) return;
       }
-      var doel = new URL(app.url, w.location.origin);
-      if (doel.origin !== w.location.origin || !doel.pathname.startsWith('/apps/')) return;
-      var key = id + ':' + app.id;
-      if (!frames[key]) { frames[key] = R.edgeAppvlak(app, namen[werelden.indexOf(id)], beheer, key, knop); vlak.appendChild(frames[key]); }
-      Array.prototype.forEach.call(vlak.children, function (x) { x.hidden = x !== frames[key]; });
-      beheer.inspect().forEach(function (e) { if (e.key.startsWith(id + ':') && e.key !== key) beheer.set(e.key, 'ingeklapt').catch(function () { status.textContent = 'Een onderdeel kon niet pauzeren.'; }); });
-      huidig[id] = app;
+      var key = app ? id + ':' + app.id : '';
+      if (app && !frames[key]) { frames[key] = R.edgeAppvlak(app, namen[werelden.indexOf(id)], beheer, key, knop); vlak.appendChild(frames[key]); }
+      R.edgeToonAppvlak(vlak, frames[key] || null, beheer, id, key, function () { status.textContent = 'Een onderdeel kon niet pauzeren.'; });
+      if (app) huidig[id] = app; else delete huidig[id];
       gekozen[id] = false; versie++; selecties();
     }
     function start() {

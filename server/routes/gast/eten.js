@@ -73,7 +73,12 @@ module.exports = (kern) => {
     const uit = verzoeklaag.vraag(x.s.code, x.rek, (x.rek.deelnemers || [])[0], {
       soort:'hulp', tekst:schoon((req.body || {}).tekst, 140) || 'Er is iets niet goed met deze bestelling.' });
     if (uit.error) return res.status(uit.status || 400).json({ error:uit.error, code:uit.code });
-    x.rek.incident = { status:'open', verzoekId:uit.verzoek.id, at:klok.datum().toISOString() };
+    const al = x.rek.incident;
+    if (!al || al.opgelostAt) { // een tweede melding over dezelfde open klacht maakt er geen tweede van
+      if (al) x.rek.incidentEerder = (x.rek.incidentEerder || []).concat([al]).slice(-10);
+      x.rek.incident = { status:'open', verzoekId:uit.verzoek.id, tekst:uit.verzoek.tekst, at:klok.datum().toISOString() };
+      kern.etenLus.meldZaak(x.s.code, 'RTG Eten: klacht over een bestelling', uit.verzoek.tekst);
+    }
     save();
     if (sseToSupplier) sseToSupplier(x.s.code, 'sync', { scope:'eten' });
     res.json(uit);

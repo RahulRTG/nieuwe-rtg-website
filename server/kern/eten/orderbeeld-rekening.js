@@ -31,7 +31,7 @@ module.exports = function projecteerRekening({ zaakcode, zaak, rekening, horecaD
       prijsversie:r.prijsversie || (rek.prijsversie && rek.prijsversie.id) || null,
       opties:Array.isArray(r.opties) ? r.opties : [], ingredienten:Array.isArray(r.ingredienten) ? r.ingredienten : [],
       allergenen:Array.isArray(r.allergenen) ? r.allergenen : [], allergie:r.allergie || null,
-      notitie:r.notitie || null, station:r.station || 'keuken', stand:r.stand,
+      notitie:r.notitie || null, station:r.station || 'keuken', stand:r.stand, gecorrigeerd:!!r.gecorrigeerd,
       besteldAt:r.at, startAt:r.startAt || null, klaarAt:r.klaarAt || null, uitAt:r.uitAt || null
     })),
     prijs:{ versie:rek.prijsversie || null, ...t }, betaling:{ status:assen.betaling, voorkeur:rek.betaalVoorkeur || null },
@@ -45,7 +45,7 @@ module.exports = function projecteerRekening({ zaakcode, zaak, rekening, horecaD
     gestopt:rek.geannuleerd || rek.stopt ? { door:(rek.geannuleerd || rek.stopt).door, reden:(rek.geannuleerd || rek.stopt).reden,
       at:(rek.geannuleerd || rek.stopt).at, geldNogBezig:!!rek.stopt,
       terugCenten:(rek.terugbetalingen || []).reduce((n, x) => n + (x.stand === 'uitgevoerd' ? x.centen : 0), 0) } : null,
-    wachtOpZaak:!!rek.wachtOpZaak,
+    wachtOpZaak:!!rek.wachtOpZaak, herstel:b.herstelVan(rek),
     tijdlijn:b.tijdlijnVan(rek, assen, fase), allergieControle:regels.some(r => r.bevestiging === 'wacht'),
     wijzigingen:(rek.audit || []).slice(-60),
     acties:{ opnieuw:true, annuleren:magAnnuleren(rek, assen), weigeren:magWeigeren(rek), probleem:fase !== 'geannuleerd', beoordelen:fase === 'geleverd', factuur:t.betaald > 0 },

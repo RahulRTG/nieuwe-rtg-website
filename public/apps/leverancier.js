@@ -10343,6 +10343,16 @@
     }
     if (o.wachtOpZaak) uit.push('<div class="eten-alert">'+esc(T('eten.wacht','De gast heeft betaald en wacht op uw antwoord.'))+'</div>');
     if (a.weigeren) uit.push(knop('weiger', T('eten.weiger','Weigeren'), 'warn'));
+    const h = o.herstel || {}, k = h.klacht;
+    if (k && !k.opgelostAt){
+      uit.push('<div class="eten-alert"><b>'+esc(T('eten.klacht','Klacht'))+'</b> · '+esc(k.tekst || '')+'</div>');
+      (o.producten || []).filter(p => !p.gecorrigeerd).forEach(p =>
+        uit.push('<button class="obtn" data-eten-lus="correctie" data-eten-rekening="'+id+'" data-eten-regel="'+esc(p.id)+'">'+esc(p.naam)+' '+esc(T('eten.eraf','van de rekening'))+'</button>'));
+    }
+    (h.correcties || []).filter(c => c.openCenten > 0).forEach(c =>
+      uit.push('<button class="obtn primary" data-eten-lus="geldterug" data-eten-rekening="'+id+'" data-eten-regel="'+esc(c.id)+'">'+etenBedrag(c.openCenten)+' '+esc(T('eten.geldterug','teruggeven voor'))+' '+esc(c.naam)+'</button>'));
+    if (k && !k.opgelostAt) uit.push(knop('klacht', T('eten.antwoord','Klacht beantwoorden'), 'primary'));
+    if (k && k.opgelostAt) uit.push('<p class="eten-perfect"><b>'+esc(T('eten.klachtdicht','Klacht beantwoord'))+'</b> · '+esc(k.antwoord || '')+'</p>');
     return uit.length ? '<div class="eten-filters">'+uit.join('')+'</div>' : '';
   }
 
@@ -10358,6 +10368,27 @@
       weiger(b, o){
         const reden = o.gestopt ? o.gestopt.reden : (window.prompt(T('eten.waarom','Waarom gaat deze bestelling niet door? De gast leest dit.')) || '').trim();
         if (reden) return doe(b, '/supplier/eten/weiger', { rekeningId:o.rekeningId, reden }, T('eten.geweigerd','De bestelling is gestopt en de gast heeft bericht.'));
+      },
+      correctie(b, o){
+        const reden = (window.prompt(T('eten.watmis','Wat ging er mis met dit gerecht? De gast leest dit.')) || '').trim();
+        if (reden) return doe(b, '/supplier/horeca/rekening/regel/corrigeer', { rekeningId:o.rekeningId, regelId:b.dataset.etenRegel,
+          grond:'verkeerd-bereid', reden }, T('eten.isaf','Het gerecht staat niet meer op de rekening.'));
+      },
+      async geldterug(b, o){
+        // het geld gaat terug langs de betaling waarlangs het binnenkwam; bij twee betalingen eerst langs de eerste
+        const c = o.herstel.correcties.find(x => x.id === b.dataset.etenRegel), betaling = o.herstel.betalingen.find(x => x.over > 0);
+        if (!c || !betaling) return;
+        const centen = Math.min(c.openCenten, betaling.over);
+        if (!window.confirm(etenBedrag(centen)+' '+T('eten.zeker','teruggeven aan de gast?'))) return;
+        await doe(b, '/supplier/horeca/teruggave', { rekeningId:o.rekeningId, correctieId:c.id, betalingId:betaling.id, centen,
+          reden:'Klacht: '+c.reden, idem:'klacht:'+c.id+':'+betaling.id+':'+c.openCenten }, T('eten.isterug','Het geld gaat terug naar de gast.'));
+      },
+      klacht(b, o){
+        const tekst = (window.prompt(T('eten.watzeg','Wat wilt u de gast antwoorden?')) || '').trim(); if (!tekst) return;
+        const terug = o.herstel.correcties.length > 0;
+        return doe(b, '/supplier/eten/klacht', { rekeningId:o.rekeningId, antwoord:tekst, uitkomst: terug ? 'teruggave'
+          : window.confirm(T('eten.opnieuw','Heeft u het gerecht opnieuw gemaakt? Kies Annuleren als u alleen uitleg geeft.')) ? 'vervangen' : 'uitleg' },
+        T('eten.klachtok','De gast heeft uw antwoord.'));
       }
     };
     el.querySelectorAll('[data-eten-lus]').forEach(b => b.addEventListener('click', () => {

@@ -66,3 +66,29 @@ test('de zaak weigert met een reden, en de gast leest die reden', { skip, timeou
   const g = await gast(lid);
   try { await mijnBestellingen(g.page); await g.page.getByText('De vis is op.').waitFor(); } finally { await g.context.close(); }
 });
+
+test('een klacht: de zaak haalt het gerecht eraf, geeft het geld terug en antwoordt; de gast leest de uitkomst', { skip, timeout: 120000 }, async () => {
+  const lid = await o.lid(), id = await o.bestel(lid, { betalingWijze: 'online' });
+  await o.betaalOnline(lid, id);
+  const g = await gast(lid, 'De soep was koud');
+  try {
+    await mijnBestellingen(g.page);
+    await g.page.locator('[data-live="probleem"]').click();
+    await g.page.locator('#lopendLijst').getByText('Je melding ligt bij de zaak.').waitFor();
+    const z = await zaak(o.MGR, 'Soep was koud', 'Excuses, het geld is terug');
+    try {
+      await werkblad(z.page);
+      const k = kaart(z.page, id), tik = async (doe) => k.locator('[data-eten-lus="' + doe + '"]').first().click();
+      await k.getByText('De soep was koud').waitFor();
+      await tik('correctie'); await k.locator('[data-eten-lus="geldterug"]').waitFor();
+      await tik('geldterug'); await k.locator('[data-eten-lus="geldterug"]').waitFor({ state: 'detached' });
+      await tik('klacht'); await k.getByText('Excuses, het geld is terug').waitFor();
+      assert.deepEqual(z.fouten, []);
+    } finally { await z.context.close(); }
+    await g.page.reload({ waitUntil: 'domcontentloaded' });
+    await mijnBestellingen(g.page);
+    await g.page.locator('#lopendLijst').getByText('Antwoord van de zaak op je melding: Excuses, het geld is terug').waitFor();
+    await g.page.locator('#lopendLijst').getByText(/staat niet meer op je rekening: Soep was koud\. .* is terugbetaald/).waitFor();
+    await pastErin(g.page); assert.deepEqual(g.fouten, []);
+  } finally { await g.context.close(); }
+});

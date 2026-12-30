@@ -114,5 +114,22 @@ function resterendeMinuten(h, regels, menu) {
   return Math.max(0, Math.ceil(totaal / Math.max(1, Number((h.instel || {}).kokken) || 3)));
 }
 
-module.exports = { OPEN_KANALEN, REGEL_STAND, totalen, productieVan, acceptatieVan,
+/* Wat van een teruggaverecht nog niet terugging en ook niet onderweg is. */
+const openTerug = (rek, c) => Math.max(0, c.teruggave.centen - (rek.terugbetalingen || []).reduce((n, t) =>
+  t.correctieId === c.id && ['uitgevoerd','bij-provider','controle'].includes(t.stand) ? n + bedrag(t.centen) : n, 0));
+
+/* De klacht en de correcties zoals gast en zaak ze allebei zien. Wie van de zaak
+   iets deed staat er niet bij: dat is niets voor de gast (HORECA.md). */
+function herstelVan(rek) {
+  const i = rek.incident;
+  return { klacht:i ? { tekst:i.tekst || null, at:i.at, opgelostAt:i.opgelostAt || null,
+    uitkomst:i.uitkomst || null, antwoord:i.antwoord || null } : null,
+  correcties:(rek.correcties || []).filter(c => !c.heleBestelling).map(c => ({ id:c.id, regelId:c.regelId, naam:c.naam, reden:c.reden, centen:c.centen,
+    terugCenten:c.teruggave ? c.teruggave.centen : 0, openCenten:c.teruggave ? openTerug(rek, c) : 0,
+    uitgevoerd:!!(c.teruggave && c.teruggave.uitgevoerd) })),
+  betalingen:(rek.betalingen || []).map(x => ({ id:x.id, wijze:x.wijze, centen:x.centen,
+    over:x.centen - (rek.terugbetalingen || []).reduce((n, t) => t.betalingId === x.id && ['uitgevoerd','bij-provider','controle'].includes(t.stand) ? n + bedrag(t.centen) : n, 0) })) };
+}
+
+module.exports = { openTerug, herstelVan, OPEN_KANALEN, REGEL_STAND, totalen, productieVan, acceptatieVan,
   betalingVan, fulfillmentVan, incidentVan, hoofdfase, FASE_TEKST, tijdlijnVan, resterendeMinuten };

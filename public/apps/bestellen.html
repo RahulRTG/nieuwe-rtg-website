@@ -1131,6 +1131,12 @@
     if (g) uit.push((g.door === 'gast' ? 'Je hebt deze bestelling geannuleerd.' : g.reden + '.') +
       (g.terugCenten ? ' ' + euro(g.terugCenten) + ' is terugbetaald.' : g.geldNogBezig || order.betaling.status === 'terugbetaling-loopt' ? ' Je geld is nog onderweg terug.' : ''));
     else if (order && order.wachtOpZaak) uit.push('De zaak heeft nog niet geantwoord. Je kunt de bestelling annuleren; dan krijg je je geld terug.');
+    var h = order && order.herstel || {}, k = h.klacht;
+    (h.correcties || []).forEach(function (c) {
+      uit.push(c.naam + ' staat niet meer op je rekening: ' + c.reden + '.' + (c.terugCenten ? ' ' + euro(c.terugCenten) +
+        (c.uitgevoerd ? ' is terugbetaald.' : c.openCenten ? ' krijg je terug van de zaak.' : ' is onderweg terug naar je.') : ''));
+    });
+    if (k) uit.push(k.opgelostAt ? 'Antwoord van de zaak op je melding: ' + (k.antwoord || 'afgehandeld') : 'Je melding ligt bij de zaak. Je krijgt bericht zodra er een antwoord is.');
     return uit.map(function (t) { return '<p class="ds">' + esc(t) + '</p>'; }).join('');
   }
 

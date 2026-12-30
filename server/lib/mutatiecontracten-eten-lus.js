@@ -22,7 +22,10 @@ const CONTRACTEN = {
     'geven het keukenslot en de voorraad een keer terug.'),
   'POST /api/supplier/eten/weiger': contract('supplier.eten.weiger',
     'zonder reden 400; een betaalde bestelling door een medewerker zonder managerrol 403; de manager weigert, het ' +
-    'geld gaat een keer terug, en een tweede tik verandert niets.')
+    'geld gaat een keer terug, en een tweede tik verandert niets.'),
+  'POST /api/supplier/eten/klacht': contract('supplier.eten.klacht',
+    'zonder antwoord 400; "geld terug" zolang het geld niet terug is 409; daarna een antwoord aan de gast, en een ' +
+    'tweede tik geeft hetzelfde antwoord zonder tweede melding.')
 };
 
 module.exports = { CONTRACTEN };

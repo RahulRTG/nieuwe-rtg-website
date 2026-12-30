@@ -78,7 +78,7 @@ test('3. geen antwoord: na vier uur een herinnering, na een dag vervallen; een s
   const z = await zaak(), r = await vraagAan(z, 1);
   const stand = async id => (await K('opvang/voorzieningen', { stad: f.stad })).reserveringen.find(x => x.id === id);
   assert.equal((await stand(rd.id)).status, 'ingetrokken');
-  const wacht = async (wie, titel) => { for (let i = 0; i < 24; i++) { const x = await f.berichten(wie, titel); if (x.length) return x; await new Promise(k => setTimeout(k, 250)); } return []; };
+  const wacht = (wie, titel) => require('./helper').wachtOpWaarde(async () => { const x = await f.berichten(wie, titel); return x.length && x; }, { ms: 10000, stap: 100, wat: 'bericht ' + titel });
   await f.herstart({ RTG_KLOK: '+5u' });
   assert.equal((await wacht(partner, 'Een opvangaanvraag wacht')).length, 1);
   assert.equal((await wacht(f.coord, 'Opvang antwoordt nog niet')).length, 1);

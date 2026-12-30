@@ -4,7 +4,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs'), os = require('os'), path = require('path');
-const { startServer, kantoorAlsPersoon, stop, letOpFouten, laadPlaywright, browserOpties, geenBrowser } = require('./helper');
+const { startServer, kantoorAlsPersoon, stop, letOpFouten, laadPlaywright, browserOpties, geenBrowser, wachtOpWaarde } = require('./helper');
 const pw = laadPlaywright(), FOTO = process.env.FOTO_MAP;
 
 test('de medewerker geeft zijn eindtijd door, de manager kijkt na en tekent de loonrun, het kantoor corrigeert', { skip: geenBrowser(pw), timeout: 240000 }, async () => {
@@ -28,8 +28,9 @@ test('de medewerker geeft zijn eindtijd door, de manager kijkt na en tekent de l
 
     // de medewerker klokt in en vergeet uit; de manager ziet de open dienst
     await post('/api/staff/clock', { action: 'in' }, wer);
-    const id = (await post('/api/staff/mine', {}, wer)).herstel[0].id;
-    await new Promise(r => setTimeout(r, 1100));
+    const sinds = Date.now(), id = (await post('/api/staff/mine', {}, wer)).herstel[0].id;
+    // een dienst duurt minstens een seconde
+    await wachtOpWaarde(() => Date.now() - sinds > 1000, { wat: 'een dienst van een seconde' });
     await post('/api/staff/klok/voorstel', { id, uit: new Date().toISOString() }, wer);
 
     const m = await pagina({ rtg_sup_token: mgr, rtg_sup_station: 'kantoor' });

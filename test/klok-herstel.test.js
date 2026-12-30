@@ -7,7 +7,9 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs'), os = require('os'), path = require('path');
-const { startServer, stop } = require('./helper');
+const { startServer, stop, wachtOpWaarde } = require('./helper');
+// een dienst duurt minstens een seconde; de server weigert een eindtijd op het begin
+const eenSeconde = (sinds = Date.now()) => wachtOpWaarde(() => Date.now() - sinds > 1000, { wat: 'een dienst van een seconde' });
 
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-klokherstel-'));
 let srv, mgr, a, b;
@@ -35,7 +37,7 @@ test('de medewerker geeft zijn eindtijd door, de manager kijkt na, en ieder hoor
   assert.equal((await api('/api/staff/clock', { action: 'in' }, a.tok)).status, 200);
   const open = (await mijn(a.tok)).herstel.find(e => e.stand === 'open');
   assert.ok(open, 'de open dienst staat bij de medewerker');
-  await new Promise(r => setTimeout(r, 1100));
+  await eenSeconde();
   const uit = new Date().toISOString();
 
   assert.equal((await api('/api/staff/klok/voorstel', { id: open.id, uit }, b.tok)).status, 404, 'een collega geeft niets door over een ander');
@@ -66,7 +68,7 @@ test('de medewerker geeft zijn eindtijd door, de manager kijkt na, en ieder hoor
 
 test('de manager sluit een open dienst af of boekt bij; twee keer klikken boekt niet dubbel', async () => {
   await api('/api/staff/clock', { action: 'in' }, b.tok);
-  await new Promise(r => setTimeout(r, 1100));
+  await eenSeconde();
   const rij = (await api('/api/staff/klok/overzicht', {}, mgr)).body.rows.find(r => r.id === b.id);
   assert.ok(rij.openDienst);
   assert.equal((await api('/api/staff/klok/correctie', { staffId: a.id, klokId: rij.openDienst.id, uit: new Date().toISOString() }, mgr)).status, 404, 'niet op naam van een ander');

@@ -10,6 +10,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const fixture = require('./lib/ondernemen'), verkoper = require('./lib/ondernemen-verkoper');
 const { account, wordBeheerder, haalWeg, WACHTWOORD } = require('./lib/beheerders');
+const { wachtOpWaarde } = require('./helper');
 const ZAAK = 'KIKUNOI';
 
 test('beide richtingen: het verschil is zichtbaar, elke stap is een eigen knop, en de medewerker hoort het', { timeout: 240000 }, async () => {
@@ -36,13 +37,16 @@ test('beide richtingen: het verschil is zichtbaar, elke stap is een eigen knop, 
     v.supplier = (await f.api('/api/supplier/login', { username: 'rahul', password: 'Imran' })).body.token;
     // de uurronde draait ook bij het starten: de eigenaar hoort het een keer, zonder naam, en er sluit niets
     const bericht = async () => (await bel(v.token)).filter(t => /Uit dienst, maar nog toegang/.test(t));
-    for (let i = 0; i < 50 && !(await bericht()).length; i++) await new Promise(r => setTimeout(r, 100));
+    await wachtOpWaarde(async () => (await bericht()).length, { ms: 10000, stap: 100, wat: 'het bericht van de uurronde' });
     assert.equal((await bericht()).length, 1); assert.doesNotMatch((await bericht())[0], /Anna/);
     await f.herstart({ RTG_KLOK: '+3d' });
     v.token = (await f.api('/api/auth/login', { login: v.login, password: WACHTWOORD })).body.token;
     v.supplier = (await f.api('/api/supplier/login', { username: 'rahul', password: 'Imran' })).body.token;
-    await new Promise(r => setTimeout(r, 1500));
-    assert.equal((await bericht()).length, 1, 'een tweede ronde meldt het niet nog eens');
+    // de ronde draait vlak na de start: al die tijd blijft het er een
+    for (const tot = Date.now() + 1500; Date.now() < tot;) {
+      assert.equal((await bericht()).length, 1, 'een tweede ronde meldt het niet nog eens');
+      await new Promise(r => setTimeout(r, 100));
+    }
     const open = (await stand()).nogToegang;
     assert.deepEqual(open.map(x => [x.naam, x.code, x.zelf]), [['Anna Kras', ZAAK, false]], 'uit dienst, en de deur staat nog open');
     const dicht = () => f.api('/api/concern/toegang/intrek', { entiteit: v.entiteit, code: ZAAK, staffId: open[0].staffId }, v.token);

@@ -2,10 +2,10 @@
    en een gemeld aanbod komt bij een mens. Via de echte routes, elke stap twee keer. */
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict');
-const rtflus = require('./lib/rtflus-fixture');
+const rtflus = require('./lib/rtflus-fixture'), { wachtOpWaarde } = require('./helper');
 let f, ander;
 const REDEN = 'Dit hoort niet in de buurtruil.';
-const wacht = async (wie, titel, n = 1) => { let b = []; for (let i = 0; i < 24; i++) { b = await f.berichten(wie, titel); if (b.length >= n) break; await new Promise(k => setTimeout(k, 250)); } return b; };
+const wacht = (wie, titel, n = 1) => wachtOpWaarde(async () => { const b = await f.berichten(wie, titel); return b.length >= n && b; }, { ms: 10000, stap: 100, wat: 'bericht ' + titel });
 const saldo = async l => (await f.ok('/api/pay/overzicht', {}, l.token)).saldo;
 const rij = async (soort, id, t) => (await f.ok('/api/office/moderatie', {}, t || f.land)).wachtrij.find(x => x.soort === soort && x.id === id);
 const beslis = (soort, id, besluit, t) => f.post('/api/office/moderatie/beslis', { soort, id, besluit, reden: REDEN }, t || f.land);

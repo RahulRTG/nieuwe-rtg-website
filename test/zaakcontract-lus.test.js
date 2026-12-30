@@ -4,7 +4,7 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('fs'), os = require('os'), path = require('path');
-const { startServer, stop, stopHard } = require('./helper');
+const { startServer, stop, stopNet } = require('./helper');
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-zaakcontract-')), ZAAK = 'MERIDIAAN';
 const env = { SMTP_URL: '', RTG_DATA_DIR: TMP };
 let srv, mgr, wer, lid;
@@ -59,8 +59,7 @@ test('een contract waar niemand op reageert, verloopt; het lid kan dan niet meer
   assert.ok(lid.codenaam, 'het lid heeft een codenaam');
   const vanLid = await maak('Voor het lid', { codenaam: lid.codenaam });
   assert.equal((await goed('/api/contracten/mijn', {}, lid.tok)).contracten[0].status, 'wacht');
-  await new Promise(r => setTimeout(r, 1500));
-  await stopHard(srv.child);
+  await stopNet(srv.child); // netjes stoppen legt alles vast
   srv = await startServer({ env: { ...env, RTG_KLOK: '+31d' } });
   mgr = await managers();
   assert.equal((await stand(ref, mgr)).status, 'verlopen');

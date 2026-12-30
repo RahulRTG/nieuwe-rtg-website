@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path');
 const opzet = require('./aankoop-helper');
 const session = require('../public/shared/rahul-tab/session');
-const { laadPlaywright, browserOpties, geenBrowser } = require('./helper');
+const { laadPlaywright, browserOpties, geenBrowser, wachtOpWaarde } = require('./helper');
 
 const APPS = path.join(__dirname, '..', 'public/apps');
 const pw = laadPlaywright(), skip = geenBrowser(pw);
@@ -55,7 +55,7 @@ for (const [pad, verwacht] of [['/apps/leverancier.html', 'zaak'], ['/apps/zakel
       await page.evaluate(() => window.RTGDs.edge.modus('rahul'));
       const veld = page.getByLabel('Vraag Rahul'); await veld.fill('Hoeveel omzet hadden we vandaag?'); await veld.press('Enter');
     }
-    for (let i = 0; i < 100 && !vragen.length; i++) await page.waitForTimeout(100);
+    await wachtOpWaarde(() => vragen.length, { ms: 10000, wat: 'de vraag aan de assistent' });
     assert.deepEqual(vragen[0], verwacht === 'zaak' ? ['/api/supplier/ai', 'Bearer ' + zaak] : ['/api/fluister', 'Bearer ' + lid.token]);
     assert.equal(vragen.length, 1);
     await ctx.close();

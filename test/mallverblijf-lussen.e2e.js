@@ -5,7 +5,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), os = require('node:os');
-const { startServer, stop, laadPlaywright, browserOpties, geenBrowser, letOpFouten, maakBetaaldRtgTestaccount, kantoorAlsPersoon } = require('./helper');
+const { startServer, stop, laadPlaywright, browserOpties, geenBrowser, letOpFouten, maakBetaaldRtgTestaccount, kantoorAlsPersoon, wachtOpWaarde } = require('./helper');
 const pw = laadPlaywright(), skip = geenBrowser(pw);
 let srv, browser, lid, boer, office, dataDir;
 
@@ -164,7 +164,7 @@ test('inkoop: grens zetten, medewerker bestelt, manager keurt goed, levering wor
   const alle = async () => (await post('/api/supplier/inkoop/mijn', {}, baas)).bestellingen;
   const b = await zaakscherm(baas, 'inkoop', '#inkGrensZet');
   await b.page.fill('#inkGrens', '50'); await b.page.click('#inkGrensZet');
-  for (let i = 0; i < 40 && (await post('/api/supplier/inkoop/mijn', {}, baas)).akkoordVanaf !== 5000; i++) await b.page.waitForTimeout(100);
+  await wachtOpWaarde(async () => (await post('/api/supplier/inkoop/mijn', {}, baas)).akkoordVanaf === 5000, { ms: 8000, stap: 100, wat: 'de inkoopgrens' });
   const k = await zaakscherm(kok, 'inkoop', '.js-inkq[data-pid="' + p.id + '"]');
   await k.page.fill('.js-inkq[data-pid="' + p.id + '"]', '6'); await k.page.locator('.js-inkbestel[data-code="MERCABIZA"]').dblclick();
   await k.page.getByText('wacht op akkoord van een manager').first().waitFor();

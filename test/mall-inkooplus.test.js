@@ -6,7 +6,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), os = require('node:os');
-const { startServer, stop } = require('./helper');
+const { startServer, stop, wachtOpWaarde } = require('./helper');
 
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-inkooplus-'));
 const env = { SMTP_URL: '', RTG_AI_UIT: '1', RTG_DEMO: '1', RTG_DATA_DIR: TMP };
@@ -27,7 +27,7 @@ const voorraad = async () => (await goed('groothandel/overzicht', {}, gh)).produ
 const bestel = async (aantal, idem, t = kok) => (await goed('inkoop/bestel', { groothandelCode: 'MERCABIZA', regels: [{ productId: P.id, aantal }], idem }, t)).order;
 const mijn = async ref => (await goed('inkoop/mijn', {}, baas)).bestellingen.find(o => o.ref === ref);
 const lever = async ref => { for (const van of ['aangevraagd', 'bevestigd', 'onderweg']) await goed('groothandel/order/status', { ref, actie: 'verder', van }, gh); };
-const uur = async klaar => { for (let i = 0; i < 40 && !(await klaar()); i++) await new Promise(r => setTimeout(r, 500)); };
+const uur = klaar => wachtOpWaarde(klaar, { ms: 20000, stap: 100, wat: 'de uurronde' });
 test.before(async () => { srv = await startServer({ env }); await inloggen();
   P = (await goed('groothandel/product', { naam: 'Lustomaat', eenheid: 'kist', inkoopPrijs: 10, voorraad: 200, minBestel: 1 }, gh)).product; });
 test.after(async () => { if (srv) await stop(srv.child); fs.rmSync(TMP, { recursive: true, force: true }); });

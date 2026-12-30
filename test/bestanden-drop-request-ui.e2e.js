@@ -64,10 +64,13 @@ test('REQUEST UI separates asking, acknowledging and a doubly confirmed COPY ans
   await a.page.locator('#dropRows').getByText(/OFFERED/).waitFor();
   /* Een trage lijst: een knop die er staat, moet ook werken. Verversen haalde de lijst
      twee keer op en negeerde tussen die twee in elke klik zonder iets te zeggen. */
+  let keer = 0, laatLijstDoor; const lijstMag = new Promise(r => { laatLijstDoor = r; });
   await b.page.route('**/api/bestanden/drop/list', async route => {
-    await new Promise(klaar => setTimeout(klaar, 1500)); await route.continue(); });
+    if (++keer > 1) await lijstMag; // een tweede keer ophalen blijft hangen tot na de klik
+    await route.continue(); });
   await b.page.locator('#dropRefresh').click();
   await b.page.getByRole('button', { name: 'Bekijken en bevestigen', exact: true }).click();
+  laatLijstDoor();
   await b.page.unroute('**/api/bestanden/drop/list');
   await b.page.getByRole('button', { name: 'Verzoek aannemen zonder gegevensverstrekking', exact: true }).click();
   await b.page.locator('#dropRows').getByText(/COMPLETED/).waitFor();

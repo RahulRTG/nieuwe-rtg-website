@@ -116,7 +116,7 @@ const MUTATIES = [
     bewaakt: 'CONTEXT_SANITIZED',
     weg: 'de gesaneerde schermcontext bereikt de lus niet meer',
     hoortTeZakken: 'de gesprekssamenhang: dezelfde zin met een ander scherm geeft dan dezelfde uitkomst',
-    tekst: [{ bestand: L,
+    tekst: [{ bestand: 'server/kern/stuur/luscontext.js',
       van: 'menscontext.saneer(opties && opties.context, opties && opties.opzoeking)',
       naar: 'menscontext.saneer(null)' }] },
 
@@ -125,7 +125,7 @@ const MUTATIES = [
     weg: 'de echte resolver draait niet en INTENT_RESOLVED wordt niet gemerkt',
     hoortTeZakken: 'het spoor is incompleet',
     tekst: [
-      { bestand: LS, van: ': resolveer(kaartVraag, toegestaan);',
+      { bestand: 'server/kern/stuur/lusstap-kaart.js', van: ': resolveer(zoek === undefined ? kaartVraag : zoek, toegestaan);',
         naar: ": { paden: toegestaan, versmald: false, reden: 'BYPASS' };" },
       { bestand: LS, van: "spoor && spoor.mark('INTENT_RESOLVED', 'PASS',",
         naar: "false && spoor.mark('INTENT_RESOLVED', 'PASS'," }] },
@@ -135,7 +135,7 @@ const MUTATIES = [
     weg: 'de echte compileer() draait niet en PLAN_COMPILED wordt niet gemerkt',
     hoortTeZakken: 'het spoor is incompleet',
     tekst: [
-      { bestand: LSP, van: 'const gewogen = compileer(t.input || {}, wereld);',
+      { bestand: LSP, van: 'const gewogen = compileer(t.input || {}, wereld, { toegestanePaden: toegestaan });',
         naar: 'const gewogen = { uitvoerbaar: true, bezwaren: [], stappen: [] };' },
       { bestand: LSP, van: "spoor && spoor.mark('PLAN_COMPILED', 'PASS',",
         naar: "false && spoor.mark('PLAN_COMPILED', 'PASS'," }] },

@@ -11,6 +11,43 @@ branch `codex/rahul-universal-intelligence`. Naburige werkboom
 Node v24.18.0, macOS arm64. Op verzoek voortgezet in draft-PR #831;
 geen merge of productieactie.
 
+### Remote regressies na capabilitypaginering — vervolg op 4a249a273
+
+CI-run 52633925606 op 4a249a273 faalde in drie unitscherven en schermschijf 1.
+De drie bronvoorbereidingen, lokale kwalificatie, CodeQL, adversarial toets,
+PostgreSQL/wettenbewijs, desktop en mobiel waren groen. Dit is geen geslaagde
+volledige CI. Ruwe foutlog: .release/rahul-universal/ci-4a249-failed.log.
+
+Vijf lokaal gereproduceerde fouten hersteld zonder productrechten of normen
+te wijzigen: de context-, resolver- en planmutaties grijpen de huidige eigenaren
+en bronaanroepen weer aan; de crashfixture levert het vereiste bevestigde eigen
+servicedossier; de documentproef verwacht dezelfde 404 en antwoordinhoud voor
+een vreemd en een onbekend voorstel; de planproef verwacht expliciete onderbreking
+bij te grote uitvoer, precies één modelbeurt en geen gespreksfallback, met behoud
+van alle bestaande plan-, taakbeeld- en niet-uitvoeringasserties; getallen in
+CODE.md zijn via de bestaande generator gelijkgetrokken met het routeregister.
+
+Nulmeting: 58/63 groen, vijf fouten. Na herstel 63/63 groen, nul skips, met echte
+lokale servers voor de document- en taakbeeldproeven. De crashvorm blijft een
+synthetische contractfixture, geen crash-/herstartbewijs. Mutatieankers passen
+weer; dat op zichzelf is geen nieuwe uitvoering van de gehele semantische
+mutatiemotor. Logs ci-herstel-voor.log en ci-herstel-na.log.
+
+Twee remote bevindingen blijven afzonderlijk open: de kalendergebonden
+payroll-proef vereist een geverifieerde opvolger van de NL-jaargang die tot
+2026-12-31 geldt; geen fictieve jaargang of andere datum ingebouwd. De Living
+Lab-browserproef vond in CI tijdelijk geen interviewoptie. De ongewijzigde
+browserreeks slaagt lokaal 2/2, nul skips, met Playwright 1.62.1 en lokaal
+Chromium 161; dit is geen reproductie of herstelbewijs voor de CI-browserversie.
+Log ci-livinglab-voor.log. Geen timeout verhoogd, test overgeslagen of poort
+versoepeld. De oorzaak van de remote schermfout blijft te onderzoeken.
+
+CURE: achterlopende controleankers en testcontracten hersteld. Consolidatie:
+bestaande mutatiemotor, domeinfixtures en getallengenerator hergebruikt.
+Retirement: geen capability of veiligheidscontrole verwijderd. De grote
+planuitvoer wordt nog bewust onderbroken; een compacte volledige planprojectie
+is aanvullend functioneel werk. Volledige CI en de masteropdracht blijven open.
+
 ### Grote capabilitykaarten in pagina's lezen — vervolg op fa8421b76
 
 De eerdere gerichte zoekvraag hielp bij herkenbare intenties, maar een grote

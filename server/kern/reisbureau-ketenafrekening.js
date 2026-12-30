@@ -2,8 +2,10 @@
    geen allocatieboeking, geen Connect-aanvraag en geen afsluitbevoegdheid. */
 'use strict';
 const C = require('./reisbureau-ketencontract');
+const { verschuldigd } = require('./reisbureau-ketenscenario');
+const { VERSIE } = require('./commercie/commissiematrix');
 const { maakSleutel } = require('../db/economische-identiteit');
-module.exports = ({ O, payVan, toegang, nu }) => {
+module.exports = ({ O, payVan, toegang, nu, commissie, terug }) => {
   const uitkomst = (status, centen = null) => ({ status, ontvangenCenten: centen });
   async function inning(a) {
     const k = a.keten, p = k.betaling, o = k.offerte;
@@ -54,24 +56,27 @@ module.exports = ({ O, payVan, toegang, nu }) => {
     if (!zaak || zaak.error || zaak.org !== actor.org || (zaak.supplierCode || null) !== (actor.supplierCode || null))
       return C.fout(403, 'De verkoper is niet meer bevoegd om deze afrekening te lezen.');
     if (C.hash(tweede.reis.keten) !== C.hash(k)) return C.fout(409, 'De financiële bron is tijdens de controle veranderd. Controleer opnieuw.');
-    const regels = o.onderdelen.map(p => ({ id: p.id, wat: p.wat, supplierCode: p.supplierCode, naam: p.naam,
-      verkoopCenten: p.centen, leverancierCenten: p.verschuldigdCenten,
-      verkopersVerschilCenten: p.centen - p.verschuldigdCenten,
-      levering: (k.leveringen.find(x => x.id === p.id) || {}).status || 'niet-uitgezet',
+    const nazorg = terug.metKantoor(C.kopie(C.lidbeeld(a))).nazorg;
+    const som = lijst => lijst.reduce((s, v) => s + v.teruggave.centen, 0), rechten = nazorg.filter(v => v.teruggave && v.teruggave.status !== 'afgewezen');
+    const terugbetaaldCenten = som(rechten.filter(v => v.teruggave.status === 'terugbetaald'));
+    const regels = o.onderdelen.map(p => ({ p, l: k.leveringen.find(x => x.id === p.id) })).map(({ p, l }) => ({ id: p.id, wat: p.wat, supplierCode: p.supplierCode, naam: p.naam,
+      verkoopCenten: p.centen, leverancierCenten: verschuldigd(l || p),
+      verkopersVerschilCenten: p.centen - verschuldigd(l || p),
+      levering: (l || {}).status || 'niet-uitgezet',
       gedektDoorInningCenten: betaling.status === 'bevestigd' ? p.centen : null,
       uitbetaaldCenten: null, settlement: 'niet-aangesloten' }));
     const leveranciersCenten = regels.reduce((s, p) => s + p.leverancierCenten, 0);
     return { ok: true, afrekening: { ref: a.ref, versie: k.versie, offerteHash: o.hash, gelezenOp: nu(), valuta: 'EUR',
       status: 'niet-afgewikkeld', betaling, regels, verkoopCenten: o.totaalCenten, leveranciersCenten,
-      verkopersVerschilCenten: o.totaalCenten - leveranciersCenten,
-      pspKostenCenten: null, terugbetaaldCenten: null, uitbetaaldCenten: null,
-      beleid: { bron: 'PRIJZEN.md §9.3', versie: '2026-11-12.1', providerkeuze: 'Stripe Payments / Connect',
-        commissie: k.verkoper.supplierCode ? 'niet-uit-accountstatus-afleiden' : 'geen-commissie-aan-zichzelf' },
+      verkopersVerschilCenten: o.totaalCenten - leveranciersCenten - som(rechten), terugTeBetalenCenten: som(rechten) - terugbetaaldCenten,
+      pspKostenCenten: null, terugbetaaldCenten, uitbetaaldCenten: null,
+      beleid: { bron: 'PRIJZEN.md §9.3', versie: VERSIE, providerkeuze: 'Stripe Payments / Connect' },
+      commissie: commissie.beeld(a),
       blokkades: [
         ...(betaling.status !== 'bevestigd' ? ['Inning is niet volledig aangesloten op contract en grootboek.'] : []),
-        'Ordergebonden transfer, payout en refund zijn niet aangesloten op deze contractketen.',
+        'Ordergebonden transfer en payout zijn niet aangesloten op deze contractketen.',
         'Contractscope, fiscale grondslag, rechten op het acceptatiemoment en werkelijke providerkosten zijn nog niet gekwalificeerd.'
-      ], uitleg: 'Momentcontrole van het interne Pay-grootboek, geen bankbewijs. Verkoop minus leveranciers is geen nettowinst of vrij uitbetaalbaar saldo. Onbekende kosten en uitbetalingen zijn geen nul. Voorstellen wijzigen deze afrekening niet.' } };
+      ], uitleg: 'Momentcontrole van het interne Pay-grootboek, geen bankbewijs. Verkoop min leveranciers en terugbetalingen is geen nettowinst of vrij uitbetaalbaar saldo. Onbekende kosten en uitbetalingen zijn geen nul. Voorstellen wijzigen deze afrekening niet.' } };
   }
   return { lees };
 };

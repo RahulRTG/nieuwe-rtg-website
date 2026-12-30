@@ -44,6 +44,7 @@ module.exports = (kern) => {
       ref: 'RTG-B-' + crypto.randomBytes(3).toString('hex').toUpperCase(),
       supplierCode: s.code, supplierName: s.name,
       customerTier: req.session.tier, customerKey: req.session.key, customerCodename: codename,
+      ...(req.session.contractOnbekend ? { koperOnbekend: true } : {}),
       service: { id: dienst.id, name: dienst.name, soort: dienst.soort || 'dienst', duurMin: dienst.duurMin || null },
       price: prijs, ...voordeel.merk(s, dienst.price, prijs),
       wanneer, note: schoon(req.body.note, 140),

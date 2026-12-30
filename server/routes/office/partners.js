@@ -3,6 +3,7 @@
 const { datum: klokDatum } = require('../../lib/klok');
 const { idVanKey } = require('../../lib/lidsleutel');
 const toelatingscontrole = require('../../kern/bedrijfscontrole');
+const capaciteiten = require('../../kern/commercie/capaciteiten');
 
 module.exports = (octx) => {
   const { kern } = octx;
@@ -55,21 +56,16 @@ app.post('/api/office/partner/decide', boardroomAuth, async (req, res) => {
        inmiddels altijd nul (kern/commercie/vergoeding.js), dus er bewoog niets
        -- maar een veld dat 0.12 zegt terwijl het huis 0% belooft, is precies de
        tegenspraak die deze hele ronde heeft opgeruimd. Nul is wat het is. */
-    const s = { code, name: a.company, type: a.type, city: a.city, loc: null, rate: 0, menu: [], online: false };
+    const s = { code, name: a.company, type: a.type, city: a.city, loc: null, rate: 0, menu: [], online: false, afspraakVereist: true };
     ensureSupplierDefaults(s);
     db.data.suppliers.push(s);
 
-    /* HET ABONNEMENT VAN DE ZAAK. Zonder dit weet niemand na vandaag waar deze
-       zaak op zit, en kan het capability-profiel niets afdwingen. De trede komt
-       van de aanvraag zelf -- de pas waarmee is aangevraagd. Ontbreekt hij (een
-       aanvraag van voor deze wijziging), dan wordt er niets vastgelegd en valt de
-       zaak op de gedocumenteerde terugval, telbaar in `zonderAbonnement()`. */
-    try {
-      // uit het bewijs hierboven, in welke van de twee vormen het ook staat:
-      // `pas.tier` is de huidige, `businessPass.pas` de vorm van voor 20 augustus.
-      const trede = (bewijs && bewijs.tier) || (a.businessPass && a.businessPass.pas);
-      if (trede && kern.zaakAbonnement) kern.zaakAbonnement.zet(code, trede, 'partner-goedkeuring');
-    } catch (e) { /* een abonnement dat niet landt, mag de goedkeuring niet blokkeren */ }
+    /* HET ABONNEMENT VAN DE ZAAK volgt uit de pas waarmee is aangevraagd: een zakelijke
+       pas neemt haar trede mee, ieder ander lid begint gratis. Zonder vastgelegde trede
+       valt een zaak terug op het ruimste abonnement, dus dit mag niet stil mislukken. */
+    const pas = bewijs.tier || (a.businessPass && a.businessPass.pas);
+    const abo = pas ? kern.zaakAbonnement.zet(code, capaciteiten.zaaktrede(pas), 'partner-goedkeuring')
+      : { error: 'De pas op deze oude aanvraag is onbekend. Leg het abonnement vast bij de geld-regie.' };
     const pin = legacyPin ? accounts.makePin() : null;
     if (legacyPin) {
       await accounts.createStaff({ supplierCode: code, name: a.contactName, role: 'manager',
@@ -88,12 +84,12 @@ app.post('/api/office/partner/decide', boardroomAuth, async (req, res) => {
       'Open de partner-app op ' + url + '/apps/leverancier.html en log in met hetzelfde persoonlijke RTG-account waarmee u de aanvraag indiende. ' +
       'Uw managementwerkplek staat daar direct klaar.\n\n' +
       'Uw zaak staat nog offline. Loop eerst even de ondernemer-poort door: vul uw ' +
-      'Salon-pagina (een bio en een foto) en volg de korte rondleidingen door de kassa ' +
-      'en de werk-apps. Daarna zet u uw zaak zelf online en bent u zichtbaar voor leden.\n\n' +
+      'Salon-pagina (een bio en een foto), volg de korte rondleiding en lees de verkoopafspraak ' +
+      'met de commissie op verkopen via RTG. Daarna zet u uw zaak zelf online en bent u zichtbaar voor leden.\n\n' +
       'Uw bedrijfsaccount op De Salon is direct aangemaakt; dit is een vast onderdeel van elk RTG-partnerschap. ' +
       'Via Kantoor, Marketing stelt u uw profiel in, plaatst u berichten, aanbiedingen en polls, en ziet u uw volgers en cijfers.\n\nRahul Travel Group');
     sseToOffice('sync', { scope: 'team' });
-    return res.json({ ok: true, code, ...(legacyPin ? { pin } : {}),
+    return res.json({ ok: true, code, abonnement: abo.error ? null : abo.pas, ...(abo.error ? { letOp: abo.error } : {}), ...(legacyPin ? { pin } : {}),
       toegang: 'persoonlijk-rtg-account' });
   }
   a.status = 'afgewezen';

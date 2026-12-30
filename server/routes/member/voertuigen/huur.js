@@ -63,6 +63,7 @@ app.post('/api/huur/boek', auth, (req, res) => {
     ref: 'RTG-H-' + crypto.randomBytes(3).toString('hex').toUpperCase(),
     kind: 'huur', supplierCode: s.code, supplierName: s.name,
     customerTier: req.session.tier, customerKey: req.session.key, customerCodename: codename,
+    ...(req.session.contractOnbekend ? { koperOnbekend: true } : {}),
     autoId: auto.id, autoNaam: auto.name, kenteken: auto.plate || null,
     van, tot, dagen,
     zorg: zorgMee(req.session.key, { zaak: s.code, reden: 'zorgprofiel meegegeven bij autohuur' }),

@@ -852,9 +852,10 @@
         <span class="stil s-1gpodpu" id="gPasNu"></span>
       </div>
       <div class="rij s-xs4amk">
-        <div class="s-tuzshu">Partnervergoeding over omzet</div>
+        <div class="s-tuzshu">Commissie en vergoedingen van partners</div>
         <div id="gVergoeding" class="stil s-ohzj7x"></div>
       </div>
+      <div id="gCommissie"></div>
       <div id="gStand" class="stil s-1fw1euv"></div>
     </div>
 
@@ -1403,6 +1404,7 @@
 <script src="/apps/kantoren-reisuitnodiging.js"></script>
 <script src="/apps/kantoren-reisteruggave.js"></script>
 <script src="/apps/kantoren-terugbetaling.js"></script>
+<script src="/apps/kantoren-commissie.js"></script>
 <script src="/apps/reisprogramma-velden.js"></script>
 <script src="/apps/reisprogramma-weergave.js"></script>
 <script src="/apps/reisprogramma-editor.js"></script>
@@ -1414,6 +1416,7 @@
 <script src="/apps/reisketen-programma.js"></script>
 <script src="/apps/reisketen-programmabeeld.js"></script>
 <script src="/apps/reisketen-bronkeuze.js"></script>
+<script src="/apps/reisketen-commissie.js"></script>
 <script src="/apps/reisketen-offerte.js"></script>
 <script src="/apps/reisketen-werktafel.js"></script>
 <script>
@@ -4365,9 +4368,9 @@ async function laadGeld(){
     const kort = d.ledenvoordeel.map(z => z.naam + ' ' + z.pct + '%').join(', ');
     $('#gStand').textContent = 'Ledenvoordeel kiest en betaalt elke zaak zelf. Nu: ' + (kort || 'nog geen zaak doet mee') + '.';
     // de partnervergoeding is nul en er valt niets te zetten; wel te lezen wat er WEL in rekening komt
+    if (window.rtgCommissie) window.rtgCommissie($('#gCommissie'), { api, esc, meld });
     const v = d.partnervergoeding || {};
-    $('#gVergoeding').innerHTML = '<b>' + ((v.overOmzet || 0) * 100).toFixed(0) + '%</b> over de omzet van een partner. ' +
-      esc(v.uitleg || '') + '<br><span class="s-1pv2lmv">' +
+    $('#gVergoeding').innerHTML = esc(v.uitleg || '') + '<br><span class="s-1pv2lmv">' +
       (d.vergoedingssoorten || []).map(x => '<b>' + esc(x.label) + '</b>: ' + esc(x.grondslag)).join('<br>') + '</span>';
   } catch (e) { $('#gStand').textContent = e.message; }
 }

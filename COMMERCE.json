@@ -13,9 +13,9 @@
     "gelijkendeVormparen": 20,
     "werkwoordenVolledig": 4,
     "werkwoordenOveral": 0,
-    "werkwoordCombinaties": 46,
-    "wagenVormen": 38,
-    "wagenVormenUniek": 35,
+    "werkwoordCombinaties": 47,
+    "wagenVormen": 39,
+    "wagenVormenUniek": 36,
     "wagenDomeinen": 22,
     "optellingen": 148,
     "optelDomeinen": 69,
@@ -68,14 +68,14 @@
     "zaak"
   ],
   "perWerkwoord": {
-    "toon": 101,
-    "prijs": 51,
+    "toon": 102,
+    "prijs": 52,
     "beschikbaarheid": 62,
     "reserveer": 41,
-    "bevestig": 71,
-    "lever": 28,
+    "bevestig": 72,
+    "lever": 29,
     "annuleer": 41,
-    "retour": 11
+    "retour": 12
   },
   "overalAanwezig": [],
   "matrix": [

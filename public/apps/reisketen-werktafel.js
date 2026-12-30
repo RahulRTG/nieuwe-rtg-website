@@ -10,7 +10,7 @@
   function mount(host, api) {
     if (!host) return;
     var generatie = (host._reisGeneratie || 0) + 1; host._reisGeneratie = generatie;
-    var leesGeneratie = 0, mutatieBezig = false, controleNodig = false, concepten = new Map(), hergebruikOpties = [], aanbod = null;
+    var leesGeneratie = 0, mutatieBezig = false, controleNodig = false, concepten = new Map(), hergebruikOpties = [], aanbod = null, commissieregel = null;
     var staat = node('p', 'Reiscontracten laden…', 'ds-meta'); staat.setAttribute('role', 'status');
     var bedrijf = node('div');
     var lijst = node('div'); host.replaceChildren(node('h3', 'Reiscontracten', 'ds-titel'),
@@ -30,7 +30,7 @@
         b.disabled = aan || controleNodig || !!b.closest('form[data-alleen-lezen], [data-programma-uit]');
       });
     }
-    function wis() { concepten.clear(); hergebruikOpties = []; aanbod = null; lijst.replaceChildren(); bedrijf.replaceChildren(); }
+    function wis() { concepten.clear(); hergebruikOpties = []; aanbod = null; commissieregel = null; lijst.replaceChildren(); bedrijf.replaceChildren(); }
     // Een leveranciers-sync mag een geopend concept niet door een nieuwe
     // mount vervangen. Controleer wel opnieuw via dezelfde serverpoort;
     // dit antwoord tekent niets en kan geen lopende mutatie overschrijven.
@@ -66,7 +66,7 @@
         if (r.error) throw new Error(r.error);
         onthoud(); controleNodig = false; lijst.replaceChildren();
         window.RTGReisBedrijfsbeeld.teken(bedrijf, r.bedrijfsoverzicht);
-        aanbod = r.aanbod || null;
+        aanbod = r.aanbod || null; commissieregel = r.commissieregel || null;
         var ontvangen = false, refs = new Set((r.reizen || []).map(function (reis) { return reis.ref; }));
         concepten.forEach(function (c, ref) { if (!refs.has(ref)) concepten.delete(ref); });
         hergebruikOpties = (r.reizen || []).filter(function (reis) { return !!reis.herbruikbaarProgramma; })
@@ -107,7 +107,7 @@
     }
     function teken(reis) {
       reis.hergebruikOpties = hergebruikOpties;
-      reis.aanbod = aanbod;
+      reis.aanbod = aanbod; reis.commissieregel = commissieregel;
       var vak = node('section', null, 'ds-velden'), concept = concepten.get(reis.ref);
       vak.dataset.reisref = reis.ref;
       vak.appendChild(node('h4', reis.titel, 'ds-titel'));

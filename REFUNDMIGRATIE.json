@@ -12,9 +12,9 @@
  "grens": "De toewijzing van een bestand aan een collectie is lexicaal en dus een BOVENgrens: een bestand dat twee collecties noemt, staat bij allebei. Elke rij draagt daarom zijn `leesbreedte` -- `venster` is toegewezen uit vijftien regels rond de treffer en is scherp, `bestand` uit het hele bestand en is ruim. Het zegt ook niets over of een verklaring KLOPT -- alleen dat de plek nog bestaat. En het ziet geen lezer die de betaalstand via een hulpfunctie leest zonder `.paid` te noemen; dat is een ONDERgrens die naast de bovengrens staat en er niet tegen wegvalt.",
  "perCollectie": {
   "orders": {
-   "verklaard": 37,
+   "verklaard": 38,
    "onbekend": 0,
-   "om": 18,
+   "om": 19,
    "geenWerk": 19,
    "wacht": 0,
    "scherm": 7
@@ -753,6 +753,6 @@
   "server": 53,
   "scherm": 8,
   "scherp": 58,
-  "ruim": 3
+  "ruim": 4
  }
 }

@@ -278,6 +278,7 @@ omlaag.
 | `leverancier-12a1.js` | de btw-aangifte, deel 2: HET DETAIL van een aangifte |
 | `leverancier-12a2.js` | "Waarom?" -- de bewijsketen op het scherm (server: kern/fiscaal/herkomst.js) |
 | `leverancier-12a3.js` | de afsluiting van de periode en de pre-flight |
+| `leverancier-12a4.js` | de verkoopafspraak en de commissie (server: kern/commercie/verkoopafspraak.js) |
 | `leverancier-12b.js` | het vakwerk-dashboard (dienstverlenende genres): vandaag-bord, aanvragen, KPI's en AI |
 | `leverancier-13.js` | de secties van een taxi- of jetzaak |
 | `leverancier-14.js` | de eigen backoffice van de zaak |
@@ -542,7 +543,7 @@ omlaag.
 
 ## `apps/rtgschool/leer.js`
 
-`public/apps/rtgschool/leer/` -- 4 delen, 394 regels in de delen
+`public/apps/rtgschool/leer/` -- 4 delen, 401 regels in de delen
 
 | deel | onderwerp |
 |---|---|

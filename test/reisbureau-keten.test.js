@@ -139,7 +139,8 @@ test('afrekening sluit per onderdeel op de echte interne inning, zonder geld of 
     assert.equal(a.leveranciersCenten, 28000); assert.equal(a.verkopersVerschilCenten, 7000);
     assert.equal(a.regels.reduce((s, p) => s + p.gedektDoorInningCenten, 0), 35000);
     assert.equal(a.verkoopCenten, a.leveranciersCenten + a.verkopersVerschilCenten);
-    for (const key of ['pspKostenCenten', 'terugbetaaldCenten', 'uitbetaaldCenten']) assert.equal(a[key], null, key + ' is niet nul');
+    for (const key of ['pspKostenCenten', 'uitbetaaldCenten']) assert.equal(a[key], null, key + ' is niet nul');
+    assert.equal(a.terugbetaaldCenten, 0);
     assert.equal(a.status, 'niet-afgewikkeld');
     assert.equal(JSON.stringify(a).includes('user-17'), false);
     assert.equal(JSON.stringify(a).includes('lid:reiziger'), false);

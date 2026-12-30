@@ -410,8 +410,8 @@
         "volgbaar": 2
       },
       "server/kern/reisbureau-keten.js": {
-        "geldvormen": 2,
-        "volgbaar": 2
+        "geldvormen": 1,
+        "volgbaar": 1
       },
       "server/kern/reisbureau-ketenafrekening.js": {
         "geldvormen": 1,
@@ -556,6 +556,10 @@
       "server/papieren/index.js": {
         "geldvormen": 1,
         "volgbaar": 0
+      },
+      "server/kern/reisbureau-ketenopdracht.js": {
+        "geldvormen": 1,
+        "volgbaar": 1
       }
     },
     "grens": "Dit telt of een VORM een bedrag en een herkomst naast elkaar draagt. Het zegt niet dat die herkomst juist is ingevuld, en het volgt geen verwijzing: een rij die via een id naar een andere rij met een herkomst wijst, telt hier als NIET volgbaar. Dat is een ondergrens en met opzet -- een keten die je niet in een rij ziet, kun je bij een geschil ook niet in een rij tonen."

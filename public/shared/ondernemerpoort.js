@@ -1,8 +1,8 @@
 /* De ondernemer-poort in de partner-app: een nieuwe zaak loopt eerst de basis
    door voordat de deuren opengaan. Zolang de zaak offline staat, ziet de
    ondernemer een rustige melding bovenin met een knop naar de poort. In de
-   poort staan drie stappen -- de Salon-pagina vullen en de rondleidingen door
-   de kassa en de werk-apps -- en pas als alles klaar is, kan de zaak online.
+   poort staan de stappen die bij de zaak horen -- Salon-pagina, rondleidingen en
+   voor een nieuwe zaak de verkoopafspraak -- en pas als alles klaar is, kan de zaak online.
 
    Bestaande zaken staan al online, dus dan is er niets te zien. Zelfstandig:
    alleen actief op de partner-app (leverancier.html) met een zaak-inlog. */
@@ -24,6 +24,8 @@
       .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); });
   }
 
+  // waar een stap gedaan wordt: de kantoorkamers uit leverancier-03.js
+  var KAMER = { salon: ['#pr-kamer', 'Vul in'], afspraak: ['#boekhouding', 'Lees en aanvaard'] };
   var band, waas, kaart, laatste = null, focusVoorOpen = null;
 
   function render(d) {
@@ -32,7 +34,8 @@
     if (!kaart) return;
     var stappen = (d.stappen || []).map(function (x) {
       return '<div class="p-stap' + (x.klaar ? ' klaar' : '') + '"><div class="p-vink">' + (x.klaar ? '✓' : '') + '</div>' +
-        '<div class="p-tk"><b>' + esc(x.naam) + '</b><span>' + esc(x.tekst) + '</span></div></div>';
+        '<div class="p-tk"><b>' + esc(x.naam) + '</b><span>' + esc(x.tekst) + '</span></div>' +
+        (KAMER[x.id] && !x.klaar ? '<button class="p-doe" type="button" data-kamer="' + KAMER[x.id][0] + '" aria-label="' + esc(KAMER[x.id][1] + ': ' + x.naam) + '">' + KAMER[x.id][1] + '</button>' : '') + '</div>';
     }).join('');
     var ronden = (d.rondleidingen || []).map(function (r) {
       return '<div class="p-rond"><h3>' + esc(r.naam) + (r.klaar ? ' ✓' : '') + '</h3>' +
@@ -61,7 +64,11 @@
       if (eerste) eerste.focus();
     });
   }
+  /* Gezien telt pas bij weggaan. Bij openen ging het mis: de app springt na de inlog door
+     naar de eigen sector-app, en dan was de poort al afgevinkt zonder dat iemand hem zag. */
+  function gezien() { try { sessionStorage.setItem('rtg_poort_gezien', '1'); } catch (e) {} }
   function sluit() {
+    gezien();
     if (waas) waas.hidden = true;
     var terug = focusVoorOpen; focusVoorOpen = null;
     if (terug && terug.isConnected && typeof terug.focus === 'function') terug.focus();
@@ -71,6 +78,7 @@
   function klik(e) {
     var t = e.target;
     if (t.matches('[data-sluit]')) return sluit();
+    if (t.matches('[data-kamer]')) { gezien(); location.hash = t.getAttribute('data-kamer'); return location.reload(); }
     if (t.matches('[data-rond]')) {
       var id = t.getAttribute('data-rond'); t.disabled = true;
       return api('/rondleiding', { id: id }).then(function (r) { if (r.ok) render(r.d); else { meld(r.d && r.d.error); t.disabled = false; } });
@@ -104,7 +112,7 @@
     // de eerste stand ophalen; bij offline meteen de poort tonen (eenmaal per sessie)
     api('', {}).then(function (r) {
       render(r.d);
-      if (!r.d.online) { var al = sessionStorage.getItem('rtg_poort_gezien'); if (!al) { try { sessionStorage.setItem('rtg_poort_gezien', '1'); } catch (e) {} open(); } }
+      if (!r.d.online) { var al = sessionStorage.getItem('rtg_poort_gezien'); if (!al) open(); }
     }).catch(function () {});
   }
 

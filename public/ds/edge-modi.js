@@ -25,6 +25,7 @@
     if (w.RTGDesktopFrame && typeof w.RTGDesktopFrame.actions === 'function') {
       acties = acties.concat(w.RTGDesktopFrame.actions());
     }
+    if (typeof R.edgeContext === 'function') acties = R.edgeContext(acties);
     return voegAppmenuActiesToe(acties, 'functies');
   }
 

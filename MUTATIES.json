@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-12-30T05:04:13.375Z",
-    "commit": "034e5a5f9",
+    "op": "2026-12-30T05:42:05.821Z",
+    "commit": "99b5ee580",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
-    "node": "v22.24.0"
+    "node": "v26.15.1"
   },
   "uitleg": "Per toetsbestand: kan hij zakken? Pure toetsen krijgen een bronmutatie in de module die ze laden; servertoetsen krijgen de liegpoort (RTG_LIEG). scherp = de deuren bleven open, dus hij zakte op de INHOUD en niet op de inlog.",
   "grens": "een toets die zakt is bewezen GEVOELIG, niet bewezen GOED -- hij kan op de verkeerde reden zakken. Een toets die groen blijft is niet bewezen waardeloos: de operatoren zijn mechanisch en er zijn fouten die ze niet maken.",
@@ -18939,16 +18939,16 @@
     "pr-voorbereiding.test.js": {
       "soort": "gericht",
       "staat": "gezakt",
-      "module": "scripts/lib/voorbereidingsslot.js",
+      "module": "scripts/lib/voorbereidingsrapport.js",
       "operator": "expliciete bronmutatie",
-      "gezakt": 1,
+      "gezakt": 3,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/backend-agent-mutatiebewijs-2026-12-16/pr-voorbereiding.test.js.evidence.json",
-        "sha256": "6e8bf64ad46c7c831a9a64dd90fa564da6ead9aab6ffed51e0d5bc0de9a7bdf5",
-        "commit": "1a17a798b382b10b7f2f662cc935d62f05b423d8",
-        "sourceSha256": "5642933cc4ebfe5b5ab936947e6acabfb18036917e3c8e552802909d1dd01cc3",
-        "testSha256": "62dfea99d2a465ae8f0d3ddf0c27d6457f3a7759117f86d7d198fb0fbd86c510"
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-preparation-path-proof/pr-voorbereiding.test.js.evidence.json",
+        "sha256": "38fe3d1abbe7a12269456c296ab45f6ee8e442a78065cef3c7f766ac4074cf8f",
+        "commit": "99b5ee5800f939a659c5fe09fbd89d78fc1ab425",
+        "sourceSha256": "1e8e46d18bed6749634dfb1663f08a34b154fce84d972ec4f3dd2c2365cd02b5",
+        "testSha256": "be6ca1a9fcd9e0092fbbc0c5f70b0d7efed05c8bc63b3e0254c6ddf1c7c29bd0"
       }
     },
     "pragmavolgorde.test.js": {

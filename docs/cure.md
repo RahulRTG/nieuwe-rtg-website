@@ -1757,3 +1757,12 @@ falen op de oude bron. Dit bindt de zoekpadwaarde, niet alle binaire bestanden
 op dat pad, overige omgevingsvariabelen of externe diensten. Onafhankelijke
 kwalificatie en algemene runtime-attestatie blijven open; geen productcode
 is binnen deze reparatie verwijderd.
+
+Kwalificatie van deze reparatie: 51 gecombineerde voorbereidings-, protocol-
+en workflowtests slagen. De gerichte bronmutatie op `99b5ee580` geeft
+29 groen / drie rode tegenproeven / 29 groen, zonder overslagen of timeouts.
+De aanvankelijke gecombineerde ronde faalde op een verkeerd geplaatste
+nieuwe workflowtest; die proef is gecorrigeerd en de mislukte uitvoer bewaard.
+Bewijs: `.release/cure/preparation-path-*` en
+`../cure-preparation-path-proof/`. Deze lokale proeven zijn geen volledige
+CURE-kwalificatie of productiegoedkeuring.

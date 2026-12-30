@@ -328,7 +328,7 @@ test('7. van de schoolbibliotheek naar de les: lezen, bewaren en oefenen',
          schil intussen het schuivende deel wisselt, en de balk mag de kop niet bedekken. */
       await wachtTot(page, () => {
         const les = document.getElementById('lesKaart').getBoundingClientRect().top;
-        return les >= document.querySelector('.school-boven').getBoundingClientRect().bottom && les < innerHeight / 2;
+        return les >= document.querySelector('.school-boven').getBoundingClientRect().bottom && les < window.innerHeight / 2;
       }, null, { wat: 'de les in beeld onder de bovenbalk' });
       await wachtOpVloeiend(page);
       await klikEnWacht(page, '#lesOefen', '/leerling/oefen');

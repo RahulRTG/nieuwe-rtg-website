@@ -141,7 +141,7 @@ module.exports = (ctx) => {
         'Gekocht: ' + o.naam + (o.aantal > 1 ? ' (' + o.aantal + 'x)' : '') + ' voor € ' + euro(o.centen).toFixed(2).replace('.', ',') + '.',
         /* DE GRENS, EN NIET IN DE KLEINE LETTERTJES. */
         'Dit is een aankoop en geen gift: er staat iets tegenover, dus je krijgt hiervoor geen giftbewijs en het is niet aftrekbaar.',
-        'De stichting zet klaar wat je hebt gekocht. Je krijgt bericht als het klaarligt. Tot je het ophaalt, kun je annuleren.'
+        'De stichting zet klaar wat je hebt gekocht. Wanneer het verstuurd of klaargelegd is, zet een mens van de stichting dat hier. Je krijgt dan bericht. Tot het ophalen of versturen kun je annuleren.'
       ] });
 
   function mijn(codenaam) {

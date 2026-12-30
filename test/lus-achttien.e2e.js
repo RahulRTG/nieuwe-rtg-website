@@ -51,6 +51,7 @@ test('de overgang gaat via de knoppen', { skip: h.geenBrowser(pw) }, async () =>
     const herladen = j.page.waitForEvent('load');
     await j.page.locator('#aIDoe').click();
     await herladen;
+    await j.page.waitForFunction(() => window.Sessie && window.Sessie.huidig());
     const s = await j.page.evaluate(() => { const x = window.Sessie.huidig(); return { code: x.code, token: x.token, naam: x.profiel.naam }; });
     assert.equal(s.naam, 'Noor');
     const dag = await post('/api/rtf/welzijn/dagboek', { code: s.code, token: s.token });

@@ -159,8 +159,9 @@ test('Winkel: de deur, de etalage zegt "geen giftbewijs", zonder positie geen ko
       assert.ok(koopLijven.length >= 1, 'er is geen koopverzoek gezien');
       for (const lijf of koopLijven) {
         const gestuurd = JSON.parse(lijf);
-        assert.deepEqual(Object.keys(gestuurd).sort(), ['aantal', 'artikelId'],
-          'het scherm stuurde meer dan (artikelId, aantal) mee: ' + lijf);
+        // `idem` is de herhaalsleutel van deze koop (30 december 2026): een dubbele tik koopt een keer
+        assert.deepEqual(Object.keys(gestuurd).sort(), ['aantal', 'artikelId', 'idem'],
+          'het scherm stuurde meer dan (artikelId, aantal, idem) mee: ' + lijf);
       }
       assert.equal(koopLijf.meegestuurd, null, 'de server meldde een meegestuurd bedrag');
       /* De zin komt van de server (kern/rtfos/winkel.js) en zegt het bedrag

@@ -240,7 +240,7 @@ async function mijnDossiers() {
     (vrij.length ? '<div class="rij ruimte"><select class="veld" id="wStad" aria-label="Uw stad"><option value="">Kies uw stad</option>' +
         vrij.map(s => '<option value="' + esc(s.id) + '">' + esc(s.naam) + '</option>').join('') + '</select></div>' +
       '<div class="rij"><textarea class="veld" id="wWaarom" rows="3" maxlength="400" placeholder="Wat wilt u doen?" aria-label="Wat wilt u doen?"></textarea></div>' +
-      '<div class="dag" id="wDagen">' + r.dagdelen.map(d => '<button data-dag="' + esc(d) + '">' + esc(DAGNAAM[d] || d) + '</button>').join('') + '</div>' +
+      '<div class="dag" id="wDagen">' + r.dagdelen.map(d => '<button data-wdag="' + esc(d) + '">' + esc(DAGNAAM[d] || d) + '</button>').join('') + '</div>' +
       '<div class="rij ruimte"><button class="knop hoofd" id="wDoe">Aanmelden</button></div>' +
       '<div class="uitleg">De afdeling ziet uw codenaam, niet uw naam. Aanmelden kan vanaf ' + esc(r.vanaf) + ' jaar.</div>'
       : r.dossiers.length ? '' : '<div class="leeg">Er is nu geen stad die vrijwilligers zoekt.</div>');
@@ -249,10 +249,10 @@ async function mijnDossiers() {
     if (w) w.addEventListener('click', () => { DOSSIER = d.id; MIJ = d.werk; teken(); });
     if (i) stopKnop(i, rij.querySelector('[data-vraag]'), () => mijnApi('/stop', { id: d.id }).then(mijnDossiers));
   });
-  $('#mijn').querySelectorAll('[data-dag]').forEach(b => b.addEventListener('click', () => b.classList.toggle('aan')));
+  $('#mijn').querySelectorAll('[data-wdag]').forEach(b => b.addEventListener('click', () => b.classList.toggle('aan')));
   const doe = $('#wDoe');
   if (doe) doe.addEventListener('click', () => { doe.disabled = true;
-    mijnApi('/aanmelden', { stad: $('#wStad').value, waarom: $('#wWaarom').value, beschikbaar: Array.from($('#wDagen').querySelectorAll('.aan')).map(b => b.dataset.dag) })
+    mijnApi('/aanmelden', { stad: $('#wStad').value, waarom: $('#wWaarom').value, beschikbaar: Array.from($('#wDagen').querySelectorAll('.aan')).map(b => b.dataset.wdag) })
       .then(mijnDossiers).then(() => melding('Uw aanmelding is binnen. U krijgt bericht zodra een medewerker beslist.', true))
       .catch(e => { doe.disabled = false; melding(e.message, false); }); });
 }

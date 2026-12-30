@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-30T11:52:56.501Z",
-    "commit": "e0021ded0",
+    "op": "2026-12-30T17:17:15.879Z",
+    "commit": "c5a404a20",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/plaatsvorm.js",
@@ -61,10 +61,10 @@
         "school"
       ],
       "vorm": {
-        "velden": 306,
+        "velden": 308,
         "inAlleDomeinen": [],
         "inMinstensHelft": 0,
-        "inEenDomeinPct": 86.6
+        "inEenDomeinPct": 86.7
       },
       "woordenschat": {
         "varianten": [

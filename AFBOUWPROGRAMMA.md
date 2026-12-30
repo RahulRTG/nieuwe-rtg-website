@@ -11,6 +11,49 @@ branch `codex/rahul-universal-intelligence`. Naburige werkboom
 Node v24.18.0, macOS arm64. Op verzoek voortgezet in draft-PR #831;
 geen merge naar main of productieactie.
 
+### Tegenstrijdige modelstatus stopt de opdracht — vervolg op f847da6e8
+
+Basis f847da6e814f02c1663ee924f41c2b38eb32ba69 is volledig lokaal
+VOORBEREID, ronde dbf29caf-f375-4f7c-9234-1120c8629b8a: achttien
+broncontroles en alle geselecteerde registertests groen. Impact 1086 unit- en
+19 browserbestanden; CI_FULL_REQUIRED. PR #831 is MERGEABLE, remote checks
+staan bij aanvang van deze doorsnede nog in de wachtrij. Geen main-merge.
+
+De bestaande modelantwoordpoort accepteerde een tool_use-status zonder tools,
+of een expliciete eindstatus naast tools. Daardoor kon de lus een beurt stil
+als afgerond teruggeven; de planner kon doorgaan en de synthese kon een geldig
+deelantwoord vervangen door onbevestigde succeswoorden. De gedeelde controle
+in luspakket.js toetst nu ook de samenhang tussen expliciete eindstatus en
+werkelijke toolblokken. Dezelfde MODELANTWOORD_ONVOLLEDIG-onderbreking geldt;
+geen nieuwe validator, fallback of autorisatie. Oudere interne rails zonder
+expliciete status behouden hun bestaande contract. Provideradapters zijn niet
+gewijzigd: deze proef kwalificeert de genormaliseerde rail, geen volledige
+providerprotocolvalidatie.
+
+Nulmeting: vier nieuwe regressies rood, 21/25 groen. Na herstel 98/98 gerichte
+en aansluitende toetsen groen, nul skips. De echte lokale HTTP-route controleert
+nul nieuwe aanroepen bij de tegenstrijdigheid, behoud van eerdere uitkomsten,
+geen plannerfallback of vervolgende deeltaak en behoud van het oorspronkelijke
+deelantwoord bij een ongeldige synthese. Provider, sessie en domeinantwoord
+zijn fixtures; geen live-provider- of productieauthenticatiebewijs. Logs
+modelconsistentie-voor.log en modelconsistentie-volledig.log onder
+.release/rahul-universal; Node v24.18.0, macOS arm64.
+
+CURE-schuldreductie: stilzwijgende acceptatie van tegenstrijdige modelstatus
+verwijderd en met negatieve regressies bewaakt. Consolidatie: dezelfde
+antwoordpoort wordt door lus, planner en synthese gebruikt. Retirement:
+het impliciete succespad bij deze combinatie vervalt; geen andere component,
+handmatige bediening, opslag of provider verwijderd. Volledige taakannulering,
+duurzame opdrachten en onafhankelijke uitvoeringsverificatie blijven open.
+
+Onderzoek naar compacte plannen bevestigt een afzonderlijke lacune: twee
+leesstappen (/api/agenda/mijn en /api/pay/saldo, doel 'Bereid voor') leveren
+7171 JSON-tekens via de echte plantool op deze baseline, boven de bestaande
+6000-tekenlimiet. Gevolg en Plan Twin bevatten deels dubbele maar ook unieke
+voorwaarden en onzekerheden. Geen velden stil verwijderd of limiet verhoogd;
+een expliciet compact antwoordcontract met behoud van die grenzen blijft open.
+Dit is een payloadmeting, geen latency- of kostenkwalificatie.
+
 ### Integratie met actuele main — 30 december 2026
 
 De volledige lokale voorbereiding op 35f10bc7519842172d09cfa7342e6dae167703ba

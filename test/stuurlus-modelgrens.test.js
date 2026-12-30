@@ -284,3 +284,42 @@ test('geldige nevenblokken en expliciet lege tekst behouden hun bestaande gedrag
   assert.equal(uit.tekst, 'De bron is gelezen.');
   assert.deepEqual(o.telling(), { httpCalls: 1, modelCalls: 2 });
 });
+
+test('tegenstrijdige toolstatus is geen eindantwoord en start geen domeinaanroep', async t => {
+  const antwoorden = [tekst('Alles geregeld.', 'tool_use'), { stop_reason: 'tool_use', content: [] },
+    ...['end_turn', 'stop_sequence'].map(stop_reason => ({ stop_reason,
+      content: [{ type: 'text', text: 'Alles geregeld.' }, schrijf] }))];
+  for (const antwoord of antwoorden) {
+    const o = await omgeving(t, () => antwoord, SCHRIJF);
+    const uit = await o.run();
+    assert.equal(uit?.onderbroken, true, 'Tegenstrijdige eindstatus en tools mogen niet stil afronden.');
+    assert.deepEqual(o.telling(), { httpCalls: 0, modelCalls: 1 });
+    assert.deepEqual(uit.acties, []); assert.doesNotMatch(uit.tekst, /Alles geregeld/);
+  }
+});
+
+test('tegenstrijdige plannerstatus start geen fallbackdeeltaak', async t => {
+  const o = await omgeving(t, n => n === 1 ? tekst('["Lees agenda"]', 'tool_use') : tools);
+  const uit = await o.run('Plan een complete reis voor 4 personen');
+  assert.equal(uit?.onderbroken, true);
+  assert.deepEqual(o.telling(), { httpCalls: 0, modelCalls: 1 });
+});
+
+test('tegenstrijdige vervolgstatus behoudt eerdere uitvoering en stopt volgende deeltaken', async t => {
+  const o = await omgeving(t, n => n === 1 ? tekst('["Lees agenda", "Bekijk reis"]')
+    : n === 2 ? tools : tekst('Alles geregeld.', 'tool_use'));
+  const uit = await o.run('Plan een complete reis voor 4 personen');
+  assert.equal(uit?.onderbroken, true);
+  assert.deepEqual(o.telling(), { httpCalls: 1, modelCalls: 3 });
+  assert.equal(uit.acties.length, 1); assert.equal(uit.acties[0].pad, PAD);
+  assert.equal(uit.acties[0].status, 200); assert.doesNotMatch(uit.tekst, /Alles geregeld/);
+});
+
+test('tegenstrijdige synthese vervangt geen bevestigd deelantwoord', async t => {
+  const o = await omgeving(t, n => n === 1 ? tekst('["Lees agenda"]') : n === 2 ? tools
+    : n === 3 ? tekst('De bron bevat geen afspraken.') : tekst('Alles geregeld.', 'tool_use'));
+  const uit = await o.run('Plan een complete reis voor 4 personen');
+  assert.match(uit.tekst, /De bron bevat geen afspraken/);
+  assert.doesNotMatch(uit.tekst, /Alles geregeld/);
+  assert.deepEqual(o.telling(), { httpCalls: 1, modelCalls: 4 });
+});

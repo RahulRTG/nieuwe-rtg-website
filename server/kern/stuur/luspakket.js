@@ -49,7 +49,12 @@ function modelAntwoord(antwoord) {
     ids.add(c.id);
     return !c.input || typeof c.input !== 'object' || Array.isArray(c.input);
   });
-  if (ongeldigeInvoer || (antwoord && ![undefined, 'end_turn', 'stop_sequence', 'tool_use'].includes(antwoord.stop_reason)))
+  // Een expliciete toolstatus vereist tools, een eindstatus juist niet.
+  // Anders verdwijnen opdrachten stil of wordt een onafgemaakte beurt 'klaar'.
+  // Oudere interne rails zonder status behouden hun bestaande contract.
+  const tegenstrijdig = antwoord && antwoord.stop_reason !== undefined
+    && (antwoord.stop_reason === 'tool_use') !== (ids.size > 0);
+  if (ongeldigeInvoer || tegenstrijdig || (antwoord && ![undefined, 'end_turn', 'stop_sequence', 'tool_use'].includes(antwoord.stop_reason)))
     throw Object.assign(new Error('Modelantwoord niet volledig afgerond.'), { code: 'MODELANTWOORD_ONVOLLEDIG' });
   return antwoord;
 }

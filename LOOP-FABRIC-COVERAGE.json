@@ -12,8 +12,8 @@
   },
   "measured": {
     "capabilities": 229,
-    "routes": 5873,
-    "mutationContracts": 5743,
+    "routes": 5874,
+    "mutationContracts": 5744,
     "screens": 331
   },
   "classifications": [
@@ -941,6 +941,7 @@
       "server/bedrijf/inzicht-graaf.js",
       "server/bedrijf/it.js",
       "server/bedrijf/kennis.js",
+      "server/bedrijf/keuzes.js",
       "server/bedrijf/klant-contacten.js",
       "server/bedrijf/klant.js",
       "server/bedrijf/leden.js",
@@ -2979,6 +2980,7 @@
       "server/kern/stuur/herkomstschakelaar.js",
       "server/kern/stuur/isolatiefilter.js",
       "server/kern/stuur/luscontext.js",
+      "server/kern/stuur/luspakket.js",
       "server/kern/stuur/lusstap.js",
       "server/kern/stuur/menscontext-opzoek.js",
       "server/kern/stuur/menscontext-ref.js",
@@ -8921,6 +8923,7 @@
       "server/routes/member/onderweg.js",
       "server/routes/member/partneraanmelding-aanvraag.js",
       "server/routes/member/partneraanmelding.js",
+      "server/routes/member/persoonlijk-rahul-stuur.js",
       "server/routes/member/persoonlijk-rahul.js",
       "server/routes/member/persoonlijk.js",
       "server/routes/member/privacy.js",
@@ -19331,12 +19334,12 @@
         "/api/werk-leverancier"
       ],
       "behaviourEvidence": {
-        "routeCount": 166,
-        "mutationRoutes": 166,
-        "declaredMutationSemantics": 99,
-        "sourceFileCount": 63,
-        "kernelDependencyCount": 215,
-        "screenCount": 1,
+        "routeCount": 167,
+        "mutationRoutes": 167,
+        "declaredMutationSemantics": 100,
+        "sourceFileCount": 64,
+        "kernelDependencyCount": 216,
+        "screenCount": 2,
         "sourceFiles": [
           "server/bedrijf/aansluiting.js",
           "server/bedrijf/bankingos.js",
@@ -19355,7 +19358,7 @@
           "server/bedrijf/gevolg.js",
           "server/bedrijf/gezondheid.js"
         ],
-        "sourceFilesOmitted": 47,
+        "sourceFilesOmitted": 48,
         "kernelDependencies": [
           "server/bedrijf/aansluiting.js",
           "server/bedrijf/bankingos.js",
@@ -19382,8 +19385,9 @@
           "server/bedrijf/gebeurtenis-lezen.js",
           "server/bedrijf/gebeurtenis-veld.js"
         ],
-        "kernelDependenciesOmitted": 191,
+        "kernelDependenciesOmitted": 192,
         "screens": [
+          "public/apps/rtmail.html",
           "public/apps/werk.html"
         ],
         "screensOmitted": 0,

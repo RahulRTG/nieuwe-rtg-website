@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-30T05:43:05.247Z",
-  "commit": "1c52ecf96",
+  "op": "2026-12-30T07:32:09.953Z",
+  "commit": "753d04654",
   "boomVuil": false,
-  "boomAnders": 3,
+  "boomAnders": 6,
   "instrument": "scripts/mutatiecontract.js",
   "node": "v24.24.0",
   "invoer": {
@@ -134,6 +134,7 @@
     "server/bedrijf/inzicht.js",
     "server/bedrijf/it.js",
     "server/bedrijf/kennis.js",
+    "server/bedrijf/keuzes.js",
     "server/bedrijf/klant-contacten.js",
     "server/bedrijf/klant-pijplijn.js",
     "server/bedrijf/klant.js",
@@ -7220,20 +7221,20 @@
  "uitleg": "Per schrijfroute vijf assen: semantiek (kern/mutatie.js), duplicaatgedrag (lib/idemsleutels.js), bewijs (IDEMPROEF.json), toegang en stand (kern/mutatiecontract.js). Afgeleid uit die bronnen; alleen de BEDOELING komt uit server/lib/mutatiecontracten.js, want die is geen waarneming.",
  "grens": "Een stand wordt nooit afgeleid uit bewijs. Het bewijs draagt hooguit een VOORSTEL; de stand komt uit een verklaring van een mens. Zonder die regel staat dit register binnen een uur op 100% en weet niemand meer wat dat betekent.",
  "gemeten": {
-  "totaal": 5743,
-  "geclassificeerd": 5743,
+  "totaal": 5744,
+  "geclassificeerd": 5744,
   "perStand": {
    "BLOCKED_BY_TEST_FIXTURE": 3129,
-   "NOT_APPLICABLE": 1428,
+   "NOT_APPLICABLE": 1429,
    "PROTECTED": 906,
    "INTENTIONALLY_NON_IDEMPOTENT": 280
   },
-  "vastgesteldDoorMens": 2687,
+  "vastgesteldDoorMens": 2688,
   "afgeleidDoorScript": 3056,
   "toegangWaargenomen": {
    "AUTHENTICATED": 4720,
    "PUBLIC": 87,
-   "OBJECT_SCOPED": 855,
+   "OBJECT_SCOPED": 856,
    "(niet af te leiden -- vraagt een verklaring)": 65,
    "SERVICE_TO_SERVICE": 15,
    "SYSTEM_INTERNAL": 1
@@ -7242,7 +7243,7 @@
    "kale ronde: beschermd": 172,
    "kale ronde: onbeschermd": 128,
    "kale ronde: geen uitspraak": 5384,
-   "niet gemeten": 59
+   "niet gemeten": 60
   },
   "voorstellen": {},
   "metingVan": "2026-12-29T07:54:46.019Z"
@@ -14896,6 +14897,25 @@
    },
    "stand": "BLOCKED_BY_TEST_FIXTURE",
    "herkomst": "afgeleid",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "bedrijf.keuzes",
+   "route": "POST /api/bedrijf/keuzes",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": null,
+   "toegang": {
+    "waargenomen": "OBJECT_SCOPED",
+    "uitHandler": "object: werkruimte",
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": []
+   },
+   "bewijs": null,
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },

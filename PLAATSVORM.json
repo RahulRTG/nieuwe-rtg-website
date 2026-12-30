@@ -1,16 +1,18 @@
 {
   "stempel": {
-    "op": "2026-12-30T05:43:42.208Z",
-    "commit": "1c52ecf96",
+    "op": "2026-12-30T07:32:32.029Z",
+    "commit": "753d04654",
     "boomVuil": false,
-    "boomAnders": 10,
+    "boomAnders": 20,
     "instrument": "scripts/plaatsvorm.js",
     "node": "v24.24.0",
     "invoer": {
       "meting": "invoerspoor",
       "versie": 1,
       "boomVuil": false,
-      "ongecommitteInvoer": [],
+      "ongecommitteInvoer": [
+        "OBJECTMODEL.json"
+      ],
       "bestanden": [
         ".release/afbouw-slot/eigenaar.json",
         "OBJECTMODEL.json",
@@ -72,6 +74,7 @@
         "server/bedrijf/inzicht.js",
         "server/bedrijf/it.js",
         "server/bedrijf/kennis.js",
+        "server/bedrijf/keuzes.js",
         "server/bedrijf/klant-contacten.js",
         "server/bedrijf/klant-pijplijn.js",
         "server/bedrijf/klant.js",

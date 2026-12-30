@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-30T05:42:39.995Z",
-  "commit": "1c52ecf96",
+  "op": "2026-12-30T07:31:57.268Z",
+  "commit": "753d04654",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -126,6 +126,7 @@
     "server/bedrijf/inzicht.js",
     "server/bedrijf/it.js",
     "server/bedrijf/kennis.js",
+    "server/bedrijf/keuzes.js",
     "server/bedrijf/klant-contacten.js",
     "server/bedrijf/klant-pijplijn.js",
     "server/bedrijf/klant.js",
@@ -7224,9 +7225,9 @@
  },
  "grens": "Een verschil is pas een TEGENSPRAAK als beide betrokken bestanden stilstaan sinds het stempel van het andere register. Verschilt de leeftijd, dan vergelijk je twee momenten -- dat wordt hier apart geteld en nooit als tegenspraak gepresenteerd.",
  "gemeten": {
-  "routerRoutes": 5877,
+  "routerRoutes": 5878,
   "routerRoutesZonderBestand": 4,
-  "routerRoutesMetBestand": 5873,
+  "routerRoutesMetBestand": 5874,
   "bronRoutesMetBestand": 5360,
   "beideKennen": 5025,
   "gelijk": 5015,
@@ -7234,9 +7235,9 @@
   "waarvanVerouderd": 10,
   "waarvanTegenspraak": 0,
   "waarvanNietVastTeStellen": 0,
-  "alleenRouter": 848,
+  "alleenRouter": 849,
   "alleenBron": 335,
-  "toetsbaarPct": 85.6
+  "toetsbaarPct": 85.5
  },
  "verschillen": [
   {
@@ -7375,6 +7376,7 @@
   "POST /api/bedrijf/bankingos/beeld",
   "POST /api/bedrijf/bankingos/doe",
   "POST /api/bedrijf/bankingos/uitvoer",
+  "POST /api/bedrijf/keuzes",
   "POST /api/bedrijf/werkruimte/zaakafdelingen",
   "POST /api/bestanden/drop/accept",
   "POST /api/bestanden/drop/inspect",
@@ -7389,8 +7391,7 @@
   "POST /api/concern/entiteit/werkruimte/los",
   "GET /api/connection/rendezvous/message-media/delivery/:ticket",
   "GET /api/connection/vonk/message-media/delivery/:ticket",
-  "GET /api/doos/kloon",
-  "GET /api/doos/rapport"
+  "GET /api/doos/kloon"
  ],
  "alleenBronVoorbeeld": [
   "POST /gezin/chat",
@@ -7771,6 +7772,7 @@
   "POST /api/bedrijf/kennis/zoek",
   "POST /api/bedrijf/keur",
   "POST /api/bedrijf/keuring",
+  "POST /api/bedrijf/keuzes",
   "POST /api/bedrijf/klant",
   "POST /api/bedrijf/klant/contacten/beeld",
   "POST /api/bedrijf/klant/contacten/zet",
@@ -14777,6 +14779,12 @@
    "samengesteld": false
   },
   {
+   "route": "POST /api/bedrijf/keuzes",
+   "bestand": "server/bedrijf/keuzes.js",
+   "regel": 32,
+   "samengesteld": false
+  },
+  {
    "route": "POST /api/bedrijf/klant",
    "bestand": "server/bedrijf/klant.js",
    "regel": 88,
@@ -14815,7 +14823,7 @@
   {
    "route": "POST /api/bedrijf/leden",
    "bestand": "server/bedrijf/leden.js",
-   "regel": 116,
+   "regel": 120,
    "samengesteld": false
   },
   {
@@ -15013,7 +15021,7 @@
   {
    "route": "POST /api/bedrijf/post/context",
    "bestand": "server/bedrijf/postbrug.js",
-   "regel": 135,
+   "regel": 139,
    "samengesteld": false
   },
   {
@@ -15181,13 +15189,13 @@
   {
    "route": "POST /api/bedrijf/sleutel/intrek",
    "bestand": "server/bedrijf/leden.js",
-   "regel": 108,
+   "regel": 112,
    "samengesteld": false
   },
   {
    "route": "POST /api/bedrijf/sleutel/roteer",
    "bestand": "server/bedrijf/leden.js",
-   "regel": 100,
+   "regel": 104,
    "samengesteld": false
   },
   {

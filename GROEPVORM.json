@@ -1,16 +1,18 @@
 {
   "stempel": {
-    "op": "2026-12-30T05:43:36.504Z",
-    "commit": "1c52ecf96",
+    "op": "2026-12-30T07:32:28.844Z",
+    "commit": "753d04654",
     "boomVuil": false,
-    "boomAnders": 9,
+    "boomAnders": 19,
     "instrument": "scripts/groepvorm.js",
     "node": "v24.24.0",
     "invoer": {
       "meting": "invoerspoor",
       "versie": 1,
       "boomVuil": false,
-      "ongecommitteInvoer": [],
+      "ongecommitteInvoer": [
+        "OBJECTMODEL.json"
+      ],
       "bestanden": [
         "OBJECTMODEL.json",
         "scripts/ast/lexer.js",
@@ -70,6 +72,7 @@
         "server/bedrijf/inzicht.js",
         "server/bedrijf/it.js",
         "server/bedrijf/kennis.js",
+        "server/bedrijf/keuzes.js",
         "server/bedrijf/klant-contacten.js",
         "server/bedrijf/klant-pijplijn.js",
         "server/bedrijf/klant.js",

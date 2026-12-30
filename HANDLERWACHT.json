@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-30T05:42:52.888Z",
-  "commit": "1c52ecf96",
+  "op": "2026-12-30T07:32:03.496Z",
+  "commit": "753d04654",
   "boomVuil": false,
-  "boomAnders": 1,
+  "boomAnders": 5,
   "instrument": "scripts/handlerwacht.js",
   "node": "v24.24.0",
   "invoer": {
@@ -129,6 +129,7 @@
     "server/bedrijf/inzicht.js",
     "server/bedrijf/it.js",
     "server/bedrijf/kennis.js",
+    "server/bedrijf/keuzes.js",
     "server/bedrijf/klant-contacten.js",
     "server/bedrijf/klant-pijplijn.js",
     "server/bedrijf/klant.js",
@@ -6241,28 +6242,28 @@
      "pad": "server/data/backups"
     },
     {
-     "pad": "server/data/backups/.weg-1798603646518-2026-12-30"
-    },
-    {
-     "pad": "server/data/backups/.weg-1798603646518-2026-12-30/journaal"
-    },
-    {
-     "pad": "server/data/backups/.weg-1798605053875-2026-12-30"
-    },
-    {
-     "pad": "server/data/backups/.weg-1798605053875-2026-12-30/journaal"
-    },
-    {
-     "pad": "server/data/backups/.weg-1798605986682-2026-12-30"
-    },
-    {
-     "pad": "server/data/backups/.weg-1798605986682-2026-12-30/journaal"
-    },
-    {
      "pad": "server/data/backups/.weg-1798608686511-2026-12-30"
     },
     {
      "pad": "server/data/backups/.weg-1798608686511-2026-12-30/journaal"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798611386533-2026-12-30"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798611386533-2026-12-30/journaal"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798612301011-2026-12-30"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798612301011-2026-12-30/journaal"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798615692467-2026-12-30"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798615692467-2026-12-30/journaal"
     },
     {
      "pad": "server/data/backups/2026-12-28"
@@ -7277,8 +7278,8 @@
  },
  "uitleg": "Per schrijfroute ZONDER bewakerslaag: roept de handler een bekende gezagsfunctie aan, en gebeurt dat voor het eerste antwoord? Dit is geen oordeel over de controle zelf -- alleen of er een staat. Zie de kop van scripts/handlerwacht.js voor de drie uitkomsten en waarom nietGelezen apart telt.",
  "gemeten": {
-  "zonderBewakerslaag": 748,
-  "bewaakt": 660,
+  "zonderBewakerslaag": 749,
+  "bewaakt": 661,
   "openbaarMetReden": 45,
   "eigenControle": 26,
   "sleutelDoorgegeven": 10,
@@ -7320,7 +7321,7 @@
   },
   {
    "naam": "werkPoort",
-   "aantal": 108
+   "aantal": 109
   },
   {
    "naam": "klasVan",
@@ -7961,6 +7962,12 @@
    "wacht": "werkPoort"
   },
   {
+   "sleutel": "POST /api/bedrijf/keuzes",
+   "bestand": "server/bedrijf/keuzes.js:32",
+   "staat": "bewaakt",
+   "wacht": "werkPoort"
+  },
+  {
    "sleutel": "POST /api/bedrijf/klant",
    "bestand": "server/bedrijf/klant.js:88",
    "staat": "bewaakt",
@@ -7998,7 +8005,7 @@
   },
   {
    "sleutel": "POST /api/bedrijf/leden",
-   "bestand": "server/bedrijf/leden.js:116",
+   "bestand": "server/bedrijf/leden.js:120",
    "staat": "bewaakt",
    "wacht": "beheerVan"
   },
@@ -8322,13 +8329,13 @@
   },
   {
    "sleutel": "POST /api/bedrijf/sleutel/intrek",
-   "bestand": "server/bedrijf/leden.js:108",
+   "bestand": "server/bedrijf/leden.js:112",
    "staat": "bewaakt",
    "wacht": "beheerVan"
   },
   {
    "sleutel": "POST /api/bedrijf/sleutel/roteer",
-   "bestand": "server/bedrijf/leden.js:100",
+   "bestand": "server/bedrijf/leden.js:104",
    "staat": "bewaakt",
    "wacht": "beheerVan"
   },

@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-30T05:42:39.995Z",
-   "commit": "1c52ecf96",
+   "op": "2026-12-30T07:31:57.268Z",
+   "commit": "753d04654",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -128,6 +128,7 @@
      "server/bedrijf/inzicht.js",
      "server/bedrijf/it.js",
      "server/bedrijf/kennis.js",
+     "server/bedrijf/keuzes.js",
      "server/bedrijf/klant-contacten.js",
      "server/bedrijf/klant-pijplijn.js",
      "server/bedrijf/klant.js",
@@ -7216,7 +7217,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "19d521946fa688dc",
+  "ROUTEBRON.json": "33384b9dd42884da",
   "IDEMPROEF.json": "efc157569f27aec1",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "9fc436fd198d7b81",
@@ -7300,10 +7301,10 @@
   }
  },
  "telling": {
-  "capabilities": 5765,
+  "capabilities": 5766,
   "bereikbaarPerRol": 191,
   "conflicten": 0,
-  "zonderHerhaalproef": 81,
+  "zonderHerhaalproef": 82,
   "zonderBronregistratie": 0,
   "historischNietAangeboden": 0,
   "metBesluit": 171,
@@ -10795,6 +10796,19 @@
    "bereik": "verboden"
   },
   {
+   "pad": "/api/bedrijf/keuzes",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/bedrijf/keuzes.js",
+    "regel": 32,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
+   "bereik": "verboden"
+  },
+  {
    "pad": "/api/bedrijf/klant",
    "rol": "",
    "bronregistratie": {
@@ -10877,7 +10891,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/bedrijf/leden.js",
-    "regel": 116,
+    "regel": 120,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -11309,7 +11323,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/bedrijf/postbrug.js",
-    "regel": 135,
+    "regel": 139,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -11673,7 +11687,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/bedrijf/leden.js",
-    "regel": 108,
+    "regel": 112,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -11686,7 +11700,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/bedrijf/leden.js",
-    "regel": 100,
+    "regel": 104,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

@@ -42,7 +42,7 @@
   },
   "semanticSurfaces": {
     "evidenceLevel": "STATIC_SOURCE_CANDIDATE_NOT_LEARNING_PROOF",
-    "kernelFiles": 3622,
+    "kernelFiles": 3623,
     "kernelGroups": [
       {
         "group": "_root",
@@ -742,7 +742,7 @@
       },
       {
         "group": "stuur",
-        "files": 76
+        "files": 77
       },
       {
         "group": "systeemwetten",
@@ -6720,6 +6720,7 @@
       "server/kern/stuur/luspakket.js",
       "server/kern/stuur/lusregels.js",
       "server/kern/stuur/lusstap-herkomst.js",
+      "server/kern/stuur/lusstap-kaart.js",
       "server/kern/stuur/lusstap-plan.js",
       "server/kern/stuur/lusstap.js",
       "server/kern/stuur/mandaatpoort.js",
@@ -9441,7 +9442,7 @@
         "mutationRoutes": 485,
         "declaredMutationSemantics": 207,
         "sourceFileCount": 45,
-        "kernelDependencyCount": 370,
+        "kernelDependencyCount": 371,
         "screenCount": 28,
         "sourceFiles": [
           "server/routes/borden.js",
@@ -9488,7 +9489,7 @@
           "server/kern/ai/contextpakket.js",
           "server/kern/ai/demoantwoorden.js"
         ],
-        "kernelDependenciesOmitted": 346,
+        "kernelDependenciesOmitted": 347,
         "screens": [
           "public/apps/app.html",
           "public/apps/attenties.html",
@@ -17510,7 +17511,7 @@
         "mutationRoutes": 1090,
         "declaredMutationSemantics": 401,
         "sourceFileCount": 213,
-        "kernelDependencyCount": 282,
+        "kernelDependencyCount": 283,
         "screenCount": 41,
         "sourceFiles": [
           "server/opzet/aanwezigheidsroutes.js",
@@ -17557,7 +17558,7 @@
           "server/kern/bedrijfscontrole-catalogus.js",
           "server/kern/bedrijfscontrole.js"
         ],
-        "kernelDependenciesOmitted": 258,
+        "kernelDependenciesOmitted": 259,
         "screens": [
           "public/apps/belastingkantoor.html",
           "public/apps/chauffeur.html",
@@ -18562,7 +18563,7 @@
         "mutationRoutes": 688,
         "declaredMutationSemantics": 421,
         "sourceFileCount": 118,
-        "kernelDependencyCount": 211,
+        "kernelDependencyCount": 216,
         "screenCount": 21,
         "sourceFiles": [
           "server/routes/atelierweb.js",
@@ -18609,7 +18610,7 @@
           "server/kern/appgids-data/deel2b.js",
           "server/kern/appgids-data/deel3.js"
         ],
-        "kernelDependenciesOmitted": 187,
+        "kernelDependenciesOmitted": 192,
         "screens": [
           "public/apps/backoffice.html",
           "public/apps/boardroom.html",
@@ -19902,7 +19903,7 @@
         "mutationRoutes": 56,
         "declaredMutationSemantics": 14,
         "sourceFileCount": 19,
-        "kernelDependencyCount": 44,
+        "kernelDependencyCount": 45,
         "screenCount": 4,
         "sourceFiles": [
           "server/routes/balans.js",
@@ -19949,7 +19950,7 @@
           "server/kern/leverancier/beschermdesoorten.js",
           "server/kern/leverancier/logboekzicht.js"
         ],
-        "kernelDependenciesOmitted": 20,
+        "kernelDependenciesOmitted": 21,
         "screens": [
           "public/apps/chauffeur.html",
           "public/apps/oog.html",
@@ -20188,7 +20189,7 @@
         "mutationRoutes": 9,
         "declaredMutationSemantics": 2,
         "sourceFileCount": 1,
-        "kernelDependencyCount": 15,
+        "kernelDependencyCount": 20,
         "screenCount": 3,
         "sourceFiles": [
           "server/routes/stuur.js"
@@ -20199,6 +20200,7 @@
           "server/kern/auditboek/sleutels.js",
           "server/kern/bewijsvlak/canon.js",
           "server/kern/bewijsvlak/retry.js",
+          "server/kern/frictie/bodem.js",
           "server/kern/intreksignaal-gedeeld.js",
           "server/kern/intreksignaal-vorm.js",
           "server/kern/intreksignaal.js",
@@ -20206,6 +20208,10 @@
           "server/kern/isolatie/sessiedragers.js",
           "server/kern/sessies.js",
           "server/kern/ssrf.js",
+          "server/kern/stuur/beleid-lezen.js",
+          "server/kern/stuur/beleid-lijsten.js",
+          "server/kern/stuur/beleid.js",
+          "server/kern/stuur/bon.js",
           "server/kern/tijdzone-format.js",
           "server/kern/tijdzone-instant.js",
           "server/kern/tijdzone.js",
@@ -23183,7 +23189,7 @@
         "mutationRoutes": 6,
         "declaredMutationSemantics": 3,
         "sourceFileCount": 3,
-        "kernelDependencyCount": 39,
+        "kernelDependencyCount": 40,
         "screenCount": 9,
         "sourceFiles": [
           "server/routes/member/persoonlijk-concept.js",
@@ -23217,7 +23223,7 @@
           "server/kern/onvervreemdbaar.js",
           "server/kern/rahul-fases.js"
         ],
-        "kernelDependenciesOmitted": 15,
+        "kernelDependenciesOmitted": 16,
         "screens": [
           "public/apps/app.html",
           "public/apps/camera.html",
@@ -29328,7 +29334,7 @@
         "mutationRoutes": 23,
         "declaredMutationSemantics": 13,
         "sourceFileCount": 5,
-        "kernelDependencyCount": 373,
+        "kernelDependencyCount": 374,
         "screenCount": 4,
         "sourceFiles": [
           "server/routes/ik-workspace-continuity.js",
@@ -29364,7 +29370,7 @@
           "server/kern/ai/contextpakket.js",
           "server/kern/ai/demoantwoorden.js"
         ],
-        "kernelDependenciesOmitted": 349,
+        "kernelDependenciesOmitted": 350,
         "screens": [
           "public/apps/app.html",
           "public/apps/geld.html",
@@ -30024,7 +30030,7 @@
         "mutationRoutes": 3,
         "declaredMutationSemantics": 1,
         "sourceFileCount": 1,
-        "kernelDependencyCount": 39,
+        "kernelDependencyCount": 40,
         "screenCount": 1,
         "sourceFiles": [
           "server/routes/member/persoonlijk.js"
@@ -30056,7 +30062,7 @@
           "server/kern/onvervreemdbaar.js",
           "server/kern/rahul-fases.js"
         ],
-        "kernelDependenciesOmitted": 15,
+        "kernelDependenciesOmitted": 16,
         "screens": [
           "public/apps/app.html"
         ],
@@ -33066,7 +33072,7 @@
         "mutationRoutes": 2,
         "declaredMutationSemantics": 1,
         "sourceFileCount": 1,
-        "kernelDependencyCount": 39,
+        "kernelDependencyCount": 40,
         "screenCount": 1,
         "sourceFiles": [
           "server/routes/member/persoonlijk.js"
@@ -33098,7 +33104,7 @@
           "server/kern/onvervreemdbaar.js",
           "server/kern/rahul-fases.js"
         ],
-        "kernelDependenciesOmitted": 15,
+        "kernelDependenciesOmitted": 16,
         "screens": [
           "public/apps/app.html"
         ],

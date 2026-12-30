@@ -50,13 +50,7 @@
       "url": "/apps/appstore-dossier.html"
     },
     {
-      "label": "Alle relaties",
-      "app": "Attenties",
-      "wereld": "LivingOS",
-      "url": "/apps/attenties.html"
-    },
-    {
-      "label": "Wijzigingen bewaren",
+      "label": "Gift noteren",
       "app": "Attenties",
       "wereld": "LivingOS",
       "url": "/apps/attenties.html"
@@ -1160,12 +1154,6 @@
       "url": "/apps/mall.html"
     },
     {
-      "label": "Mijn gedeelde inhoud",
-      "app": "Mall",
-      "wereld": "LivingOS",
-      "url": "/apps/mall.html"
-    },
-    {
       "label": "Mijn geschiedenis",
       "app": "Mall",
       "wereld": "LivingOS",
@@ -1233,6 +1221,12 @@
     },
     {
       "label": "Verwijder",
+      "app": "Mall",
+      "wereld": "LivingOS",
+      "url": "/apps/mall.html"
+    },
+    {
+      "label": "Verwijderen",
       "app": "Mall",
       "wereld": "LivingOS",
       "url": "/apps/mall.html"
@@ -2000,12 +1994,6 @@
       "url": "/apps/reizen-veilig.html"
     },
     {
-      "label": "Aanpassen",
-      "app": "Rendez-vous",
-      "wereld": "LivingOS",
-      "url": "/apps/rendezvous.html"
-    },
-    {
       "label": "Accept",
       "app": "Rendez-vous",
       "wereld": "LivingOS",
@@ -2139,6 +2127,12 @@
     },
     {
       "label": "Veiligheid",
+      "app": "Rendez-vous",
+      "wereld": "LivingOS",
+      "url": "/apps/rendezvous.html"
+    },
+    {
+      "label": "Verwijderen",
       "app": "Rendez-vous",
       "wereld": "LivingOS",
       "url": "/apps/rendezvous.html"
@@ -2529,6 +2523,12 @@
     },
     {
       "label": "Nieuwe intentie",
+      "app": "RTG One",
+      "wereld": "WorkOS",
+      "url": "/apps/rtgone.html"
+    },
+    {
+      "label": "Opdracht kiezen",
       "app": "RTG One",
       "wereld": "WorkOS",
       "url": "/apps/rtgone.html"
@@ -3165,6 +3165,12 @@
     },
     {
       "label": "Aanmaken",
+      "app": "Table",
+      "wereld": "LivingOS",
+      "url": "/apps/table.html"
+    },
+    {
+      "label": "Verwijderen",
       "app": "Table",
       "wereld": "LivingOS",
       "url": "/apps/table.html"

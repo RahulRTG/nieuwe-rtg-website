@@ -55,6 +55,17 @@ De eerste volledige voorbereiding op `726051c16` vond een overgeërfde,
 verouderde CURE-kandidaatbinding, vuile herkomst van AFGELEID/STILLEZING en een
 achterlopende BUNDELS-index. De oorspronkelijke foutlogs blijven behouden.
 Bronbinding is een inspectieverantwoording, nooit onafhankelijke goedkeuring.
+De bundelindex is herleid en AFGELEID/STILLEZING opnieuw op afzonderlijke
+schone commits gemeten. De combinatiebrowserronde (dagelijkse werkplekken,
+reisconcept, reisboekinvoer, RTG One en terugwegen) slaagt voor 33 tests, nul
+skips; dit overlapt de eerdere groepen en wordt niet opgeteld.
+De registerronde onderzocht 902 tests: 898 groen, vier achterlopende projecties
+(EXPERIENCEWERKT, beide Loop Fabric-projecties en handelingindex), nul skips.
+Deze zijn met hun bestaande generatoren bijgewerkt; geen norm of toets verlaagd.
+De definitieve voorbereidingsuitkomst staat kandidaatgebonden in
+`.release/pr-voorbereiding/rapport.json`; een bijgewerkt register alleen bewijst
+niet dat die voorbereiding of volledige CI slaagt. Alle uitvoer blijft lokaal;
+er is nog geen nieuwe cloudronde gestart.
 
 Open: resterende Schermen/EAP-integratie en alle open bouwvereisten uit de vier
 bronopdrachten. Volledige actuele CI, performance en productieachtige kwalificatie

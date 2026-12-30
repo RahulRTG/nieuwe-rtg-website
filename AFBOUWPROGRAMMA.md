@@ -45,8 +45,16 @@ hergebruik van de bestaande uitkomstsemantiek, geen tweede statusregister,
 taakopslag of orkestrator. Dit is stoppen tussen deeltaken, geen duurzame
 pauze/hervatting, algemene annulering of afhankelijkheidsbewaking tussen alle
 tools binnen één deeltaak. Een routeantwoord blijft onderscheiden van bewezen
-domeinuitvoering. Die bredere masteronderdelen blijven open. Gerichte mutatie,
-canonieke projecties, normen en volledige voorbereiding volgen op de broncommit.
+domeinuitvoering. Die bredere masteronderdelen blijven open.
+
+Gerichte bronmutatie op 6e1e3dd86d9f5799be482fd8e4f502169fcccbaa gevangen:
+weglaten van de stop laat de drie nieuwe regressies falen. Begin en herstel
+11/11 groen, nul skips; bronbinding in MUTATIES.json en
+../rahul-mutation-evidence-deelpoort. Alleen de betreffende toetsregel is
+inhoudelijk vernieuwd. Canonieke projecties bijgewerkt en normcontrole groen
+zonder normwijziging (deelpoort-norm.log). De volgende bewijscommit verandert
+alleen projecties en verslag en krijgt een nieuwe volledige voorbereiding.
+Remote CI en onafhankelijke releasekwalificatie blijven vereist.
 
 ### Compact plantransport met behoud van betekenis — vervolg op 862a74de8
 

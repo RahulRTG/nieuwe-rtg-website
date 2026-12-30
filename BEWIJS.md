@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4019 bestanden en 27413 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4020 bestanden en 27414 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 4019 |
-| losse beweringen (`test(...)`) | 27413 |
+| toetsbestanden | 4020 |
+| losse beweringen (`test(...)`) | 27414 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 938 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3427 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 198 |
 | alleen in de kop *genoemd*, nog niet gemeten | 35 |
-| niets van beide | 359 |
+| niets van beide | 360 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -3483,7 +3483,7 @@ toets omvalt.
 
 ## Schermtoetsen (`npm run e2e`, met een browser)
 
-576 bestanden, 1137 beweringen.
+577 bestanden, 1138 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -4027,6 +4027,7 @@ toets omvalt.
 | `widget-reisaanvraag.e2e.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `widget-reisboek-antwoordverlies.e2e.js` | 1 | genoemd | Een verloren schrijfantwoord herstelt uitsluitend via dezelfde eigen bron. Echte opslag, uitgestelde opslag en een ontbrekende bron geven geen tweede schrijfverzoek; vervolgwerk blijft staan en een lege bron is geen... |
 | `widget-reisboek-bewerkingen.e2e.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `widget-reisboek-heropenen.e2e.js` | 1 | -- | Een verloren schrijfantwoord herstelt uitsluitend via dezelfde eigen bron. Echte opslag, uitgestelde opslag en een ontbrekende bron geven geen tweede schrijfverzoek; vervolgwerk blijft staan en een lege bron is geen... |
 | `widget-reisboek-invoer.e2e.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `widget-reisconcept.e2e.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `widget-reiswijzer.e2e.js` | 1 | -- | Een laat bronantwoord mag het inmiddels gekozen aanbod niet overschrijven. |

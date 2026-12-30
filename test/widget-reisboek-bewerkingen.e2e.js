@@ -25,7 +25,11 @@ test('Reisboek bindt aanmaken en verwijderen aan bevestiging, herlezing en dezel
   assert.equal(await page.evaluate(()=>RTGAdaptief.context().object.id),a.id);
   await page.unroute('**/api/member/rechterhand/reis/zet');
   await page.locator('[data-terug-beheer]').click();
+  assert.equal(await newForm.locator('[type="submit"]').isDisabled(),true);
   await newForm.locator('[name="naam"]').fill('Parijs');
+  await page.getByRole('button',{name:'Opnieuw ophalen',exact:true}).click();
+  await page.locator('[data-beheer-reis]').filter({hasText:'Milaan'}).waitFor();
+  assert.equal(await newForm.locator('[name="naam"]').inputValue(),'Parijs');
   let writes=0;page.on('request',r=>{if(/\/reis\/(zet|weg|item\/weg)$/.test(new URL(r.url()).pathname))writes++});
   await page.route('**/api/member/rechterhand/reisboek',r=>r.fulfill({json:{reizen:[a],attenties:[]}}));
   await newForm.locator('[type="submit"]').click();const retry=page.getByRole('button',{name:'Opnieuw ophalen',exact:true});await retry.waitFor();

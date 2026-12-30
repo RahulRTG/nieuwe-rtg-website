@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-30T00:25:37.124Z",
-  "commit": "938b3d3d5",
+  "op": "2026-12-30T00:39:48.041Z",
+  "commit": "f3e84f631",
   "boomVuil": false,
-  "boomAnders": 2,
+  "boomAnders": 7,
   "instrument": "scripts/mutatiecontract.js",
   "node": "v24.24.0",
   "invoer": {
@@ -860,13 +860,28 @@
     "server/kern/berichten/vergeten.js",
     "server/kern/beroepenbieb/data.js",
     "server/kern/beroepenbieb/index.js",
+    "server/kern/beroepenbieb/lessen-afbouw.js",
     "server/kern/beroepenbieb/lessen-bouw.js",
+    "server/kern/beroepenbieb/lessen-dieren.js",
+    "server/kern/beroepenbieb/lessen-gasten.js",
     "server/kern/beroepenbieb/lessen-geld-mensen.js",
+    "server/kern/beroepenbieb/lessen-geldzaken.js",
+    "server/kern/beroepenbieb/lessen-grens.js",
     "server/kern/beroepenbieb/lessen-groen.js",
     "server/kern/beroepenbieb/lessen-handel-advies.js",
+    "server/kern/beroepenbieb/lessen-hout-energie.js",
+    "server/kern/beroepenbieb/lessen-infra.js",
     "server/kern/beroepenbieb/lessen-installatie.js",
+    "server/kern/beroepenbieb/lessen-land.js",
+    "server/kern/beroepenbieb/lessen-leiden.js",
+    "server/kern/beroepenbieb/lessen-media.js",
     "server/kern/beroepenbieb/lessen-metaal.js",
     "server/kern/beroepenbieb/lessen-ondernemen.js",
+    "server/kern/beroepenbieb/lessen-online.js",
+    "server/kern/beroepenbieb/lessen-raad.js",
+    "server/kern/beroepenbieb/lessen-techniek.js",
+    "server/kern/beroepenbieb/lessen-voertuigen.js",
+    "server/kern/beroepenbieb/lessen-zaak.js",
     "server/kern/beschermstand-lijst.js",
     "server/kern/beschermstand.js",
     "server/kern/beschermzaak/deurstand.js",
@@ -2735,6 +2750,9 @@
     "server/kern/objectlaag/persoon.js",
     "server/kern/objectlaag/samen.js",
     "server/kern/ochtendkaart.js",
+    "server/kern/oefenbedrijf-beeld.js",
+    "server/kern/oefenbedrijf-soorten.js",
+    "server/kern/oefenbedrijf.js",
     "server/kern/office.js",
     "server/kern/office/basis.js",
     "server/kern/office/delen.js",
@@ -4463,6 +4481,7 @@
     "server/lib/mutatiecontracten-neiging.js",
     "server/lib/mutatiecontracten-network.js",
     "server/lib/mutatiecontracten-objectronde.js",
+    "server/lib/mutatiecontracten-oefenbedrijf.js",
     "server/lib/mutatiecontracten-officeformaten.js",
     "server/lib/mutatiecontracten-onderwijs.js",
     "server/lib/mutatiecontracten-ontmoeting-sos.js",
@@ -5689,6 +5708,8 @@
     "server/school/lesmateriaal.js",
     "server/school/lestekst.js",
     "server/school/machtiging.js",
+    "server/school/oefenbedrijf-leerling.js",
+    "server/school/oefenbedrijf.js",
     "server/school/omroep.js",
     "server/school/opdracht-bijlage-toon.js",
     "server/school/opdracht-bijlage.js",
@@ -7198,21 +7219,21 @@
  "uitleg": "Per schrijfroute vijf assen: semantiek (kern/mutatie.js), duplicaatgedrag (lib/idemsleutels.js), bewijs (IDEMPROEF.json), toegang en stand (kern/mutatiecontract.js). Afgeleid uit die bronnen; alleen de BEDOELING komt uit server/lib/mutatiecontracten.js, want die is geen waarneming.",
  "grens": "Een stand wordt nooit afgeleid uit bewijs. Het bewijs draagt hooguit een VOORSTEL; de stand komt uit een verklaring van een mens. Zonder die regel staat dit register binnen een uur op 100% en weet niemand meer wat dat betekent.",
  "gemeten": {
-  "totaal": 5732,
-  "geclassificeerd": 5732,
+  "totaal": 5743,
+  "geclassificeerd": 5743,
   "perStand": {
    "BLOCKED_BY_TEST_FIXTURE": 3129,
-   "NOT_APPLICABLE": 1425,
-   "PROTECTED": 898,
+   "NOT_APPLICABLE": 1428,
+   "PROTECTED": 906,
    "INTENTIONALLY_NON_IDEMPOTENT": 280
   },
-  "vastgesteldDoorMens": 2676,
+  "vastgesteldDoorMens": 2687,
   "afgeleidDoorScript": 3056,
   "toegangWaargenomen": {
    "AUTHENTICATED": 4720,
    "PUBLIC": 87,
-   "OBJECT_SCOPED": 852,
-   "(niet af te leiden -- vraagt een verklaring)": 57,
+   "OBJECT_SCOPED": 855,
+   "(niet af te leiden -- vraagt een verklaring)": 65,
    "SERVICE_TO_SERVICE": 15,
    "SYSTEM_INTERNAL": 1
   },
@@ -7220,7 +7241,7 @@
    "kale ronde: beschermd": 172,
    "kale ronde: onbeschermd": 128,
    "kale ronde: geen uitspraak": 5384,
-   "niet gemeten": 48
+   "niet gemeten": 59
   },
   "voorstellen": {},
   "metingVan": "2026-12-29T07:54:46.019Z"
@@ -37632,6 +37653,215 @@
     "hindernis": null
    },
    "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "foundation.school.oefenbedrijf.bedrijf",
+   "route": "POST /api/foundation/school/oefenbedrijf/bedrijf",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "leest",
+   "toegang": {
+    "waargenomen": null,
+    "uitHandler": null,
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": []
+   },
+   "bewijs": null,
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "foundation.school.oefenbedrijf.begin",
+   "route": "POST /api/foundation/school/oefenbedrijf/begin",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "nietIdempotent",
+   "toegang": {
+    "waargenomen": null,
+    "uitHandler": null,
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": []
+   },
+   "bewijs": null,
+   "stand": "PROTECTED",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "foundation.school.oefenbedrijf.leen",
+   "route": "POST /api/foundation/school/oefenbedrijf/leen",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "nietIdempotent",
+   "toegang": {
+    "waargenomen": null,
+    "uitHandler": null,
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": []
+   },
+   "bewijs": null,
+   "stand": "PROTECTED",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "foundation.school.oefenbedrijf.lijst",
+   "route": "POST /api/foundation/school/oefenbedrijf/lijst",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "leest",
+   "toegang": {
+    "waargenomen": "OBJECT_SCOPED",
+    "uitHandler": "object: klasCode",
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": []
+   },
+   "bewijs": null,
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "foundation.school.oefenbedrijf.maak",
+   "route": "POST /api/foundation/school/oefenbedrijf/maak",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "zelfdeVerzoek",
+   "toegang": {
+    "waargenomen": "OBJECT_SCOPED",
+    "uitHandler": "object: klasCode",
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": []
+   },
+   "bewijs": null,
+   "stand": "PROTECTED",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "foundation.school.oefenbedrijf.mijn",
+   "route": "POST /api/foundation/school/oefenbedrijf/mijn",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "leest",
+   "toegang": {
+    "waargenomen": null,
+    "uitHandler": null,
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": []
+   },
+   "bewijs": null,
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "foundation.school.oefenbedrijf.reken",
+   "route": "POST /api/foundation/school/oefenbedrijf/reken",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "nietIdempotent",
+   "toegang": {
+    "waargenomen": null,
+    "uitHandler": null,
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": []
+   },
+   "bewijs": null,
+   "stand": "PROTECTED",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "foundation.school.oefenbedrijf.stel",
+   "route": "POST /api/foundation/school/oefenbedrijf/stel",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "nietIdempotent",
+   "toegang": {
+    "waargenomen": null,
+    "uitHandler": null,
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": []
+   },
+   "bewijs": null,
+   "stand": "PROTECTED",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "foundation.school.oefenbedrijf.terugblik",
+   "route": "POST /api/foundation/school/oefenbedrijf/terugblik",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "nietIdempotent",
+   "toegang": {
+    "waargenomen": null,
+    "uitHandler": null,
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": []
+   },
+   "bewijs": null,
+   "stand": "PROTECTED",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "foundation.school.oefenbedrijf.week",
+   "route": "POST /api/foundation/school/oefenbedrijf/week",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "nietIdempotent",
+   "toegang": {
+    "waargenomen": null,
+    "uitHandler": null,
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": []
+   },
+   "bewijs": null,
+   "stand": "PROTECTED",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "foundation.school.oefenbedrijf.weg",
+   "route": "POST /api/foundation/school/oefenbedrijf/weg",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "nietIdempotent",
+   "toegang": {
+    "waargenomen": "OBJECT_SCOPED",
+    "uitHandler": "object: klasCode",
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": []
+   },
+   "bewijs": null,
+   "stand": "PROTECTED",
    "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null

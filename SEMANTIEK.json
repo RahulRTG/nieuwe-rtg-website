@@ -1,12 +1,12 @@
 {
   "grens": "Telt alleen benoemde catalogi (een hoofdletterconstante met een gesloten verzameling ids) onder server/; een begrip dat anders wordt vastgelegd ziet hij niet. Een naam in twee domeinen met weinig gedeelde leden is een KANDIDAAT-botsing, geen bewezen misverstand: of het hetzelfde ding hoort te zijn, beslist een mens.",
-  "catalogi": 1350,
-  "verschillendeNamen": 815,
+  "catalogi": 1353,
+  "verschillendeNamen": 817,
   "namenInMeerDomeinen": 147,
   "woordenMetMeerBetekenissen": 128,
-  "betekenissenTotaal": 488,
+  "betekenissenTotaal": 489,
   "ergsteWoord": "SOORTEN",
-  "ergsteAantal": 50,
+  "ergsteAantal": 51,
   "dubbelingen": 40,
   "dubbelingLijst": [
     {
@@ -304,7 +304,7 @@
     },
     {
       "naam": "SOORTEN",
-      "betekenissenVanDitWoord": 50,
+      "betekenissenVanDitWoord": 51,
       "waar": [
         "server/kern/avond/plan.js",
         "server/kern/invoer.js"
@@ -575,7 +575,7 @@
     },
     {
       "naam": "SOORTEN",
-      "betekenissenVanDitWoord": 50,
+      "betekenissenVanDitWoord": 51,
       "waar": [
         "server/kern/bank/index.js",
         "server/kern/koppel.js"
@@ -936,8 +936,8 @@
   "top": [
     {
       "naam": "SOORTEN",
-      "domeinen": 52,
-      "betekenissen": 50,
+      "domeinen": 53,
+      "betekenissen": 51,
       "hoogsteOverlap": 0.2,
       "soort": "gemengd",
       "waar": [
@@ -1321,6 +1321,17 @@
             "ander",
             "beschikbaar",
             "pauze"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/oefenbedrijf-soorten.js"
+          ],
+          "leden": 3,
+          "voorbeeld": [
+            "lunchroom",
+            "webwinkel",
+            "reparatie"
           ]
         },
         {
@@ -4004,5 +4015,5 @@
       ]
     }
   ],
-  "bestanden": 5797
+  "bestanden": 5818
 }

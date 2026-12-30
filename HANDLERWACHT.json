@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-30T00:25:31.215Z",
-  "commit": "938b3d3d5",
+  "op": "2026-12-30T00:39:42.317Z",
+  "commit": "f3e84f631",
   "boomVuil": false,
-  "boomAnders": 1,
+  "boomAnders": 6,
   "instrument": "scripts/handlerwacht.js",
   "node": "v24.24.0",
   "invoer": {
@@ -855,13 +855,28 @@
     "server/kern/berichten/vergeten.js",
     "server/kern/beroepenbieb/data.js",
     "server/kern/beroepenbieb/index.js",
+    "server/kern/beroepenbieb/lessen-afbouw.js",
     "server/kern/beroepenbieb/lessen-bouw.js",
+    "server/kern/beroepenbieb/lessen-dieren.js",
+    "server/kern/beroepenbieb/lessen-gasten.js",
     "server/kern/beroepenbieb/lessen-geld-mensen.js",
+    "server/kern/beroepenbieb/lessen-geldzaken.js",
+    "server/kern/beroepenbieb/lessen-grens.js",
     "server/kern/beroepenbieb/lessen-groen.js",
     "server/kern/beroepenbieb/lessen-handel-advies.js",
+    "server/kern/beroepenbieb/lessen-hout-energie.js",
+    "server/kern/beroepenbieb/lessen-infra.js",
     "server/kern/beroepenbieb/lessen-installatie.js",
+    "server/kern/beroepenbieb/lessen-land.js",
+    "server/kern/beroepenbieb/lessen-leiden.js",
+    "server/kern/beroepenbieb/lessen-media.js",
     "server/kern/beroepenbieb/lessen-metaal.js",
     "server/kern/beroepenbieb/lessen-ondernemen.js",
+    "server/kern/beroepenbieb/lessen-online.js",
+    "server/kern/beroepenbieb/lessen-raad.js",
+    "server/kern/beroepenbieb/lessen-techniek.js",
+    "server/kern/beroepenbieb/lessen-voertuigen.js",
+    "server/kern/beroepenbieb/lessen-zaak.js",
     "server/kern/beschermstand-lijst.js",
     "server/kern/beschermstand.js",
     "server/kern/beschermzaak/deurstand.js",
@@ -2730,6 +2745,9 @@
     "server/kern/objectlaag/persoon.js",
     "server/kern/objectlaag/samen.js",
     "server/kern/ochtendkaart.js",
+    "server/kern/oefenbedrijf-beeld.js",
+    "server/kern/oefenbedrijf-soorten.js",
+    "server/kern/oefenbedrijf.js",
     "server/kern/office.js",
     "server/kern/office/basis.js",
     "server/kern/office/delen.js",
@@ -4457,6 +4475,7 @@
     "server/lib/mutatiecontracten-neiging.js",
     "server/lib/mutatiecontracten-network.js",
     "server/lib/mutatiecontracten-objectronde.js",
+    "server/lib/mutatiecontracten-oefenbedrijf.js",
     "server/lib/mutatiecontracten-officeformaten.js",
     "server/lib/mutatiecontracten-onderwijs.js",
     "server/lib/mutatiecontracten-ontmoeting-sos.js",
@@ -5683,6 +5702,8 @@
     "server/school/lesmateriaal.js",
     "server/school/lestekst.js",
     "server/school/machtiging.js",
+    "server/school/oefenbedrijf-leerling.js",
+    "server/school/oefenbedrijf.js",
     "server/school/omroep.js",
     "server/school/opdracht-bijlage-toon.js",
     "server/school/opdracht-bijlage.js",
@@ -6219,12 +6240,6 @@
      "pad": "server/data/backups"
     },
     {
-     "pad": "server/data/backups/.weg-1798582811960-2026-12-29"
-    },
-    {
-     "pad": "server/data/backups/.weg-1798582811960-2026-12-29/journaal"
-    },
-    {
      "pad": "server/data/backups/.weg-1798587404441-2026-12-29"
     },
     {
@@ -6247,6 +6262,12 @@
     },
     {
      "pad": "server/data/backups/2026-12-29/journaal"
+    },
+    {
+     "pad": "server/data/backups/2026-12-30"
+    },
+    {
+     "pad": "server/data/backups/2026-12-30/journaal"
     },
     {
      "pad": "server/data/journaal"
@@ -7243,8 +7264,8 @@
  },
  "uitleg": "Per schrijfroute ZONDER bewakerslaag: roept de handler een bekende gezagsfunctie aan, en gebeurt dat voor het eerste antwoord? Dit is geen oordeel over de controle zelf -- alleen of er een staat. Zie de kop van scripts/handlerwacht.js voor de drie uitkomsten en waarom nietGelezen apart telt.",
  "gemeten": {
-  "zonderBewakerslaag": 737,
-  "bewaakt": 649,
+  "zonderBewakerslaag": 748,
+  "bewaakt": 660,
   "openbaarMetReden": 45,
   "eigenControle": 26,
   "sleutelDoorgegeven": 10,
@@ -7290,7 +7311,7 @@
   },
   {
    "naam": "klasVan",
-   "aantal": 91
+   "aantal": 97
   },
   {
    "naam": "familieVan",
@@ -7334,7 +7355,7 @@
   },
   {
    "naam": "klasLeerling",
-   "aantal": 10
+   "aantal": 11
   },
   {
    "naam": "viaBeheerOfDirectie",
@@ -7370,6 +7391,10 @@
   },
   {
    "naam": "maker -> poort",
+   "aantal": 4
+  },
+  {
+   "naam": "werk -> klasLeerling",
    "aantal": 4
   },
   {
@@ -10131,6 +10156,72 @@
    "wacht": "poort"
   },
   {
+   "sleutel": "POST /api/foundation/school/oefenbedrijf/bedrijf",
+   "bestand": "server/school/oefenbedrijf.js:71",
+   "staat": "bewaakt",
+   "wacht": "klasVan"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/oefenbedrijf/begin",
+   "bestand": "server/school/oefenbedrijf-leerling.js:36",
+   "staat": "bewaakt",
+   "wacht": "werk -> klasLeerling"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/oefenbedrijf/leen",
+   "bestand": "server/school/oefenbedrijf.js:91",
+   "staat": "bewaakt",
+   "wacht": "klasVan"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/oefenbedrijf/lijst",
+   "bestand": "server/school/oefenbedrijf.js:47",
+   "staat": "bewaakt",
+   "wacht": "klasVan"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/oefenbedrijf/maak",
+   "bestand": "server/school/oefenbedrijf.js:55",
+   "staat": "bewaakt",
+   "wacht": "klasVan"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/oefenbedrijf/mijn",
+   "bestand": "server/school/oefenbedrijf-leerling.js:31",
+   "staat": "bewaakt",
+   "wacht": "klasLeerling"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/oefenbedrijf/reken",
+   "bestand": "server/school/oefenbedrijf-leerling.js:65",
+   "staat": "bewaakt",
+   "wacht": "werk -> klasLeerling"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/oefenbedrijf/stel",
+   "bestand": "server/school/oefenbedrijf.js:79",
+   "staat": "bewaakt",
+   "wacht": "klasVan"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/oefenbedrijf/terugblik",
+   "bestand": "server/school/oefenbedrijf-leerling.js:73",
+   "staat": "bewaakt",
+   "wacht": "werk -> klasLeerling"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/oefenbedrijf/week",
+   "bestand": "server/school/oefenbedrijf-leerling.js:46",
+   "staat": "bewaakt",
+   "wacht": "werk -> klasLeerling"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/oefenbedrijf/weg",
+   "bestand": "server/school/oefenbedrijf.js:99",
+   "staat": "bewaakt",
+   "wacht": "klasVan"
+  },
+  {
    "sleutel": "POST /api/foundation/school/ontruiming",
    "bestand": "server/school/veiligheid-incident.js:93",
    "staat": "bewaakt",
@@ -10186,13 +10277,13 @@
   },
   {
    "sleutel": "POST /api/foundation/school/opdracht/inzending",
-   "bestand": "server/school/opdracht.js:109",
+   "bestand": "server/school/opdracht.js:106",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/opdracht/lijst",
-   "bestand": "server/school/opdracht.js:98",
+   "bestand": "server/school/opdracht.js:95",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
@@ -10264,13 +10355,13 @@
   },
   {
    "sleutel": "POST /api/foundation/school/opdracht/sluit",
-   "bestand": "server/school/opdracht.js:137",
+   "bestand": "server/school/opdracht.js:134",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/opdracht/uitstel",
-   "bestand": "server/school/opdracht.js:124",
+   "bestand": "server/school/opdracht.js:121",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },

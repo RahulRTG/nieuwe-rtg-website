@@ -11,6 +11,45 @@ branch `codex/rahul-universal-intelligence`. Naburige werkboom
 Node v24.18.0, macOS arm64. Op verzoek voortgezet in draft-PR #831;
 geen merge of productieactie.
 
+### Living Lab: wachten op werkelijk vernieuwde dossierinhoud — vervolg op 2a197a564
+
+Basis: 2a197a564e2af0818f6710ae8425ef21aff172de. De browserproef wachtte
+na een handeling op een HTTP-antwoord en schermrust. Fetch kan al bij headers
+klaar zijn terwijl de JSON-body nog niet is verwerkt; een tijdelijk leeg of oud
+blad is dan geen gereed dossier. De lokale actiehelper wacht nu op een blad dat
+niet vóór de actie bestond. De eenmalige labpas blijft volgens de domeineigenaar
+in hetzelfde blad: daarvoor wordt gewijzigde inhoud afgewacht. Geweigerde
+handelingen blijven op het bestaande blad. Geen productcode, bevoegdheid,
+herhaalbeleid of timeout aangepast.
+
+De bewijscontrole leest nu de conclusie zonder select-, input- en knopelementen
+en controleert zowel het toegenomen aantal dragers als de gekoppelde soort.
+Een interviewoptie in de keuzelijst kan daardoor niet langer als gekoppeld
+interviewbewijs tellen.
+
+Gerichte tegenproef: de echte `/api/lab2/studie`-body wordt na ontvangst
+tegengehouden tot de toets hem vrijgeeft. Het oude blad is dan verwijderd en
+het scherm stil, maar de actie moet nog wachten. Met de oorspronkelijke helper
+faalt precies die assertie (1/2 groen); met het herstel slagen beide volledige
+browserproeven (2/2, nul skips). De bestaande 400/403/404/409-weigeringsscenario's
+blijven uitgevoerd. Logs: .release/rahul-universal/livinglab-studie-voor.log en
+livinglab-studie-na.log. Node v24.18.0, macOS arm64, Playwright 1.62.1 en lokaal
+Chromium 161; geen kwalificatie van de CI-browserversie of productie.
+
+Onderzoeksrondes blijven in livinglab-race-*.log bewaard. De eerste injectie op
+app/lijst hield ook een achtergrondpaneel tegen en was geen geldig bewijs voor
+de dossierhertekening. Een tussentijdse helper miste de inline-labpasuitzondering.
+Twee gelijktijdige rustmetingen deelden bovendien meetstaat; de negatieve proef
+heeft daarom eigen meetstaat. Alleen de genoemde studie-voor/na-vergelijking
+telt als het uiteindelijke gerichte herstelbewijs. Dit sluit een reproduceerbare
+wachtrace; nieuwe remote CI blijft nodig voor de eerder waargenomen schermfout.
+
+CURE: twee blinde vlekken in dezelfde bestaande schermtoets gerepareerd
+(te vroege gereedmelding en keuzelijst als schijnbewijs). Consolidatie: dezelfde
+actiehelper en domeinschermen blijven eigenaar, geen nieuwe testinfrastructuur.
+Retirement: de zwakke bewijsasserties vervangen, geen capability verwijderd.
+De kalendergebonden loonregelopvolging en de overige masteropdracht blijven open.
+
 ### Remote regressies na capabilitypaginering — vervolg op 4a249a273
 
 CI-run 52633925606 op 4a249a273 faalde in drie unitscherven en schermschijf 1.

@@ -3,8 +3,8 @@
  "uitleg": "Per wortelartefact: is het BRON, AFGELEID, FRAGMENTEN, MOMENTOPNAME of ONBESLIST, en wie is de enige generator die het opnieuw mag afleiden. Afgeleid uit de drie verklaringen die al bestonden (EIGENAAR en detecteer() in scripts/lib/registereigenaar.js, en de opdrachtenlijst in scripts/versheid.js) plus het artefact zelf. Geen vierde lijst.",
  "grens": "De detectie is een ONDERGRENS: een generator die zijn pad over meerdere regels opbouwt of via een helper schrijft, valt erbuiten. Daarom is de VERKLARING leidend en de meting de controle erop. `afgeleidZonderEigenaar` hoort nul te zijn en `onbeslist` hoort te dalen doordat er verklaringen bijkomen -- nooit doordat het bereik krimpt.",
  "stempel": {
-  "op": "2026-12-30T18:35:19.635Z",
-  "commit": "5317aaa93",
+  "op": "2026-12-30T20:59:22.236Z",
+  "commit": "ecfd3666d",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/afgeleid.js",
@@ -12,13 +12,13 @@
  },
  "gemeten": {
   "artefacten": 412,
-  "bron": 69,
+  "bron": 70,
   "afgeleid": 211,
-  "fragmenten": 29,
+  "fragmenten": 28,
   "momentopname": 1,
   "onbeslist": 102,
   "afgeleidZonderEigenaar": 0,
-  "metEigenaar": 241,
+  "metEigenaar": 240,
   "afgeleidEigenaarHard": 211,
   "afgeleidGrendelt": 72,
   "metStempel": 133,
@@ -344,6 +344,18 @@
    "stempelAnders": false,
    "versheidOpdracht": null,
    "grendelt": false,
+   "botsingVerklaard": null
+  },
+  {
+   "naam": "BANKINGOS.md",
+   "soort": "BRON",
+   "eigenaar": null,
+   "graad": null,
+   "schrijvers": [],
+   "stempelInstrument": null,
+   "stempelAnders": false,
+   "versheidOpdracht": null,
+   "grendelt": null,
    "botsingVerklaard": null
   },
   {
@@ -5246,18 +5258,6 @@
    "schrijvers": [
     "scripts/wetwacht.js"
    ],
-   "stempelInstrument": null,
-   "stempelAnders": false,
-   "versheidOpdracht": null,
-   "grendelt": false,
-   "botsingVerklaard": null
-  },
-  {
-   "naam": "WIDGET-INVENTARIS.json",
-   "soort": "FRAGMENTEN",
-   "eigenaar": "scripts/widget-afbouw.js",
-   "graad": "verklaard",
-   "schrijvers": [],
    "stempelInstrument": null,
    "stempelAnders": false,
    "versheidOpdracht": null,

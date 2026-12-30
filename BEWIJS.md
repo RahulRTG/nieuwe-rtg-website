@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4044 bestanden en 27946 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4044 bestanden en 27948 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -13,7 +13,7 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | | Aantal |
 |---|---|
 | toetsbestanden | 4044 |
-| losse beweringen (`test(...)`) | 27946 |
+| losse beweringen (`test(...)`) | 27948 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 932 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3684 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3487 bestanden, 26827 beweringen.
+3487 bestanden, 26829 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -2923,7 +2923,7 @@ toets omvalt.
 | `stuur-niveaus.test.js` | 10 | gezakt op `===->!==#0` | DE SPLITSING VAN `direct` IN `lezen` EN `klein` (server/kern/stuur/beleid.js). AANLEIDING. |
 | `stuur-omleiding.test.js` | 2 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `stuur-ontvangst.test.js` | 8 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `stuur-plan.test.js` | 17 | gezakt op `expliciete bronmutatie` | DE PLANCOMPILER (server/kern/stuur/plan.js, EXECUTIE.md blok 3). De sprong van dit blok is dat een keten van handelingen een OBJECT wordt dat je kunt wegen voordat er iets gebeurt. |
+| `stuur-plan.test.js` | 18 | gezakt op `expliciete bronmutatie` | DE PLANCOMPILER (server/kern/stuur/plan.js, EXECUTIE.md blok 3). De sprong van dit blok is dat een keten van handelingen een OBJECT wordt dat je kunt wegen voordat er iets gebeurt. |
 | `stuur-resolver-taal.test.js` | 7 | gezakt op `===->!==#0` | DE TAALSUITE VAN DE CAPABILITY-RESOLVER -- de veiligheidskant. test/stuur-resolver.test.js bewijst de GRENS: er komt nooit een pad bij. |
 | `stuur-resolver.test.js` | 15 | gezakt op `===->!==#0` | DE CAPABILITY-RESOLVER (server/kern/stuur/resolver.js, EXECUTIE.md blok 0). Wat hier bewezen moet worden is niet "hij kiest goed" maar iets hardere: hij kan de bevoegdheid niet veranderen. |
 | `stuur-service.test.js` | 4 | gezakt op `expliciete bronmutatie` | Eigen hulpvragen via Rahul: echte domeinlezingen, accountisolatie en de klantprojectie blijven gelijk aan handmatige bediening. Een werkelijk kantoorantwoord blijft na nette herstart leesbaar. |
@@ -2931,7 +2931,7 @@ toets omvalt.
 | `stuur.test.js` | 12 | gezakt op `expliciete bronmutatie` | Het AI-stuur: Rahul voert acties uit op elk toegestaan API-pad via een interne aanroep met de eigen inlog van de gebruiker. Dezelfde rechten en dezelfde schakelkast als de app-knoppen; infrastructuur is verboden... |
 | `stuurlus-antwoordgrens.test.js` | 5 | gezakt op `expliciete bronmutatie` | Nieuwe toolantwoorden gaan volledig naar het model of stoppen de taak. Echte HTTP toetst geen vervolgaanroep; bronuitkomsten en menselijke voorstellen blijven intact. |
 | `stuurlus-grenzen.test.js` | 9 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `stuurlus-modelgrens.test.js` | 25 | gezakt op `expliciete bronmutatie` | Afgebroken modeluitvoer mag geen tool of voltooiingsclaim worden. Echte stuurlus en HTTP; providerantwoorden, sessie en domeinantwoord zijn fixtures. |
+| `stuurlus-modelgrens.test.js` | 26 | gezakt op `expliciete bronmutatie` | Afgebroken modeluitvoer mag geen tool of voltooiingsclaim worden. Echte stuurlus en HTTP; providerantwoorden, sessie en domeinantwoord zijn fixtures. |
 | `stuurlus-voltooiing.test.js` | 7 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `stuurplafond.test.js` | 9 | gezakt op `===->!==#0` | HET UITVOERINGSPLAFOND (server/kern/stuur/plafond.js). Dit bestand bewaakt de regel waarop de hele omlegging van de vraagbalk rust: geen enkele bestaande vraag mag door een routewissel automatisch een side effect... |
 | `stuurrail.test.js` | 14 | gezakt op `===->!==#0` | DE INTERPRETATIERAIL -- is hij werkelijk vervangbaar, en grendelt hij dicht? Dit bestand bewaakt één belofte: de RTG-keten (resolver -> plan -> gevolg -> plafond -> capability) moet te beproeven zijn ZONDER extern... |

@@ -48,8 +48,16 @@ waarden te verwijderen. Consolidatie blijft in de bestaande plantool; alleen
 het modeltransport deelt tekst, de domeinbronnen blijven eigenaar. Geen
 component retirement of generieke compressie-infrastructuur. Zeer grote
 plannen blijven expliciet onderbroken; live-modelevaluatie en volledige
-kwalificatie blijven open. Gerichte mutatie en canonieke projecties volgen
-op de broncommit; de masteropdracht is niet voltooid.
+kwalificatie blijven open. Twee gerichte bronmutaties op
+401e0defc416385fdb2addb4eff24200733f928a zijn gevangen: weglaten van de
+compacte lusaanroep en beschadigen van gedeelde waarden. Baseline en herstelde
+bron 26/26 respectievelijk 18/18 groen, nul skips; bronbinding in MUTATIES.json
+en ../rahul-mutation-evidence-compactplan. Alleen die twee toetsregels zijn
+inhoudelijk vernieuwd; eerdere uitslagen blijven via hun broncommits vindbaar.
+Canonieke projecties bijgewerkt en normcontrole groen zonder normwijziging
+(compactplan-norm.log). De bewijscommit verandert alleen projecties en verslag.
+Volledige voorbereiding van die kandidaat en remote CI blijven vereist;
+de masteropdracht is niet voltooid.
 
 ### Tegenstrijdige modelstatus stopt de opdracht — vervolg op f847da6e8
 

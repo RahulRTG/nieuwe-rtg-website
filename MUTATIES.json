@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-30T06:53:41.903Z",
-    "commit": "2a6073598",
+    "op": "2026-12-30T07:28:49.441Z",
+    "commit": "401e0defc",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -25288,16 +25288,16 @@
     "stuur-plan.test.js": {
       "soort": "gericht",
       "staat": "gezakt",
-      "module": "server/kern/stuur/plan.js",
+      "module": "server/kern/stuur/lusstap-plan.js",
       "operator": "expliciete bronmutatie",
-      "gezakt": 2,
+      "gezakt": 1,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-29/github-nieuwe-rtg-website-2/rahul-mutation-evidence-planwerkveld/stuur-plan.test.js.evidence.json",
-        "sha256": "9f53fc6836ea6943150d94402aba5aa7000e56804bc1a7cbc55b522d907b0eac",
-        "commit": "0e270f98420eb7583192c83eaf3c11a73f1e5d8c",
-        "sourceSha256": "4ce9c3b1d9a769a9caac59367cc351457a8acdd9a96a10a22204daabde662a4c",
-        "testSha256": "fb4f99be3dd197949fd72affd90cc82c813d9f15ed3a17c8b7165291d29d7b04"
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-29/github-nieuwe-rtg-website-2/rahul-mutation-evidence-compactplan/stuur-plan.test.js.evidence.json",
+        "sha256": "2e7e602bd14a28557c30d4a14cbd319687289ff9fc520a4b3ed78bf0336e2f4d",
+        "commit": "401e0defc416385fdb2addb4eff24200733f928a",
+        "sourceSha256": "8c1ba108b5fc87b6c139b23355b4abd561cea133c3ea253442c7daa0a76d92f1",
+        "testSha256": "6415404e47ec27c2da8150e40ecfe914a00b5330232ac2be4cd96b423e95769d"
       }
     },
     "stuur-resolver-taal.test.js": {
@@ -25394,16 +25394,16 @@
     "stuurlus-modelgrens.test.js": {
       "soort": "gericht",
       "staat": "gezakt",
-      "module": "server/kern/stuur/luspakket.js",
+      "module": "server/kern/stuur/lus.js",
       "operator": "expliciete bronmutatie",
-      "gezakt": 4,
+      "gezakt": 1,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-29/github-nieuwe-rtg-website-2/rahul-mutation-evidence-modelconsistentie/stuurlus-modelgrens.test.js.evidence.json",
-        "sha256": "a0df1651c61a239790f467378ef5eab67a3091456cb4c1e994fffc185044b331",
-        "commit": "2a60735982e181454458575ac9f7c03adc3ffbec",
-        "sourceSha256": "d426559e67ae4bc6014331eb00a09c2ca430be4ec8bffcf08aae27eeaeca2927",
-        "testSha256": "dd4baacbf33a87ead194b97690de13ed3519bdda5c21438d2a10fbc45d752637"
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-29/github-nieuwe-rtg-website-2/rahul-mutation-evidence-compactplan/stuurlus-modelgrens.test.js.evidence.json",
+        "sha256": "4cc7ed53d03a1603995ba5df5c8f7edc88d9a05c76e50b1458863789f5bd0fd9",
+        "commit": "401e0defc416385fdb2addb4eff24200733f928a",
+        "sourceSha256": "4be1262752498aa96db1de4338e7975db7e5cae7cfd0e05732c087010db5b737",
+        "testSha256": "14e1a426eb6d7a516329ed9132b4b0bb35ac3491c614564d254073b9def4e568"
       }
     },
     "stuurlus-voltooiing.test.js": {

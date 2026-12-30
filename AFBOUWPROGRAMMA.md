@@ -13362,3 +13362,20 @@ het native dialoogvenster zelf, niet op een verdwenen CSS-klasse. Alle 42 toetse
 slagen, zonder skips. De aansluitende volledige normcontrole slaagt.
 Bewijs: `../bronnen/main-0b95-integratie/register-dialoog-manifest.json`.
 Dit is lokale norm- en gedragscontrole, geen volledige kandidaatkwalificatie.
+
+### Gezamenlijke integratie: eerste bezoek, instellingen en vrije onderruimte
+
+Op basis van `5cb0fd09c` gebruikt de eerste-bezoekproef de huidige DS-menu's,
+met behoud van alle echte domeinasserties, taalwisseling, RTL, beeld en breedtes.
+De proef vond ontbrekende instellingen in de Salon: de bestaande Appmenu- en
+Bediening-eigenaren worden nu geladen. Galerij declareert Appmenu expliciet.
+Een tweede echte fout bleek uit de CSSOM: de inactieve Handenvrijlaag zette
+de door Genootschap gereserveerde onderruimte op nul. De inactieve laag
+declareert nu geen padding; haar actieve mobiele bediening behoudt haar ruimte.
+De eerder bedekte oprichtknop werkt zonder force-click, extra scrollstap of
+timeoutverruiming. Alle 43 toetsen slagen zonder skips: vier eerste bezoeken
+met echte acties en storingsherstel, basis/Tab-focus, muisvrije bediening,
+presentatiecontract en het gehele DS-contract. Geometrie, mislukte rondes en
+de eindmeting staan in `../bronnen/main-0b95-integratie/eerste-bezoek-manifest.json`.
+Geen nieuwe stijllaag of tweede menu-eigenaar; bredere kandidaatkwalificatie
+en overige browserbevindingen blijven afzonderlijk open.

@@ -44,7 +44,7 @@ module.exports = [
     betekenis: 'Zaken die zich aanmelden en waar ze staan in de toelating, en hoe lang een besluit duurt.',
     berekening: 'aanmeldingen met een bedrijf per stand; mediane dagen van aanvraag tot besluit over de besluiten van de maand',
     actualiteit: 'live', privacy: 'zaken', minGroep: 5, eigenaar: 'kern/bedrijfsmaat', graad: 'gemeten', afhankelijk: [],
-    bron: [c('server/kern/aanmeldingen/bewijs.js', 'function bewijsIndien')], definitie: [c('server/kern/bedrijfsmaat/definities-later.js', 'toelating: d30(20')],
+    bron: [c('server/kern/aanmeldingen/bewijsdaden.js', 'function bewijsIndien')], definitie: [c('server/kern/bedrijfsmaat/definities-later.js', 'toelating: d30(20')],
     projectie: [c('server/kern/bedrijfsmaat/stand-toelating.js', 'function toelating()')], bewijs: [c('server/kern/bedrijfsmaat/stand-toelating.js', "niet('Het aanmeldregister is niet beschikbaar.')")],
     groepsgrens: [c('server/kern/bedrijfsmaat/stand-toelating.js', 'groepeer(rijen, { grens: KLASSEN.zaken.grens, benoemd: true })')], waarom: {} }
 ];

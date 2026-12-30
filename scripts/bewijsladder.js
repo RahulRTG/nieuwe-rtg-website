@@ -115,7 +115,7 @@ const LADDER = [
     patronen: [/beproeving\.js$/, /prestaties\.js$/, /toetsduur\.js$/, /gewichtdrift\.js$/, /gewichtvoorstel\.js$/,
       /dekkingsvloer\.js$/, /dekking\.js$/, /performance-debt\.js$/, /beproeving-ci-bewijs\.js$/] },
   { id: 'scherm', naam: 'Scherm, toegankelijkheid en browser', wat: 'de schermsuite, de a11y-scan en het oordeel erover',
-    patronen: [/e2e\.js$/, /a11y\.js$/, /a11y-oordeel\.js$/, /schermen\.js$/, /schermmutatie\.js$/,
+    patronen: [/e2e\.js$/, /a11y\.js$/, /a11y-oordeel\.js$/, /experience-a11y-deel\.js$/, /schermen\.js$/, /schermmutatie\.js$/,
       /desktop-audit\.js$/,
       /* EXPERIENCEWERKT inventariseert alle apps, schermen en toepasselijke
          ervaringsdimensies. Het is de fail-closed schermpoort vóór visuele,

@@ -130,7 +130,7 @@ module.exports = (ctx) => {
     rijtje.termijnen = rijtje.termijnen.concat(extra);
     save();
     return { ok: true, contract: contracten.publiek(c), erbij: extra.length,
-      prijsNu: leeg ? null : '€ ' + euro.toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), einde: contracten.eindeVerbintenis(c) };
+      prijsNu: leeg ? null : require('../pasladder').euro(Math.round(euro * 100)), einde: contracten.eindeVerbintenis(c) };
   }
 
   const zegOpLidmaatschap = require('./betaalschema-opzeg')({ db, save, nu, bewerkCollectie });

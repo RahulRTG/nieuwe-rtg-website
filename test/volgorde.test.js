@@ -557,3 +557,9 @@ test('de regel kijkt in het lijf van het verzoek zelf', () => {
     volgorde.klaar(req);
   }
 });
+test('kwam er eerst alleen een rij bij en is er nu een weg, dan telt dat alleen met een lijst uit het verzoek', () => {
+  const ronde = require('../server/db/vorigeronde'), a = '[{"id":"a"}]', ab = '[{"id":"a"},{"id":"b"}]';
+  const v = ronde.bewaar([{ sleutel: 'x', basisJson: a, waardeJson: ab }]), nu = { sleutel: 'x', basisJson: ab, waardeJson: '[{"id":"b"}]' };
+  assert.deepEqual([ronde.verdringt(v, nu, true), ronde.verdringt(v, nu, false)], [true, false]);
+  ronde.laatGaan(v);
+});

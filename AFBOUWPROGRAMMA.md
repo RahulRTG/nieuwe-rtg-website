@@ -2,6 +2,17 @@
 
 ## Gezamenlijke afbouw — 30 december 2026, in uitvoering
 
+De eigenaar vraagt zelfstandig door te bouwen tot de volledige opdracht is
+uitgevoerd; de oorspronkelijke scope en bewijsgrenzen blijven gelden. De vorige
+kandidaat `228b171d1` haalde alle twintig lokale voorbereidingsstappen;
+`CI_FULL_REQUIRED` bleef terecht open. Die uitslag geldt alleen voor die bron.
+Actuele main `d9e6f5fad` brengt nieuwere payroll-jaargang en twee bestaande toetsen.
+Deze zijn behouden; 23 gerichte payrolltests groen, nul skips. Twaalf conflicten
+betroffen afgeleide registers. De gewijzigde payroll-mutatieregel is naast de
+bestaande regels behouden; bewijsstempels worden geen nieuwe kwalificatie.
+Bronstages staan onder `.release/gezamenlijk/vervolg/main-stages`; gezamenlijke
+hergeneratie volgt na de inhoudelijke Schermen-integratie.
+
 De eigenaar bundelt Schermen (#821), Widgets (#830), Agents (#831) en Cure
 (#827) in één opdracht. Volledige bronopdrachten en de hoofdopdracht staan in
 de bovenliggende werkmap. Deze sectie is de bestaande afbouwregistratie voor

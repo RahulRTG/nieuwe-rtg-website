@@ -3,7 +3,7 @@
  "uitleg": "Welk bestand in public/ noemt welk API-pad. Gelezen met de lexer (dus zonder commentaar) zodat ook de bundeldelen meetellen, die niet parsen. De bewering per vondst is \"dit bestand noemt dit pad\" -- niet \"roept het aan\".",
  "stempel": {
   "op": "2026-12-30",
-  "commit": "5c24addca",
+  "commit": "80fc7b71f",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -2419,8 +2419,8 @@
  "gemetenTegen": {
   "register": "ROUTEBRON.json",
   "stempel": {
-   "op": "2026-12-30T05:42:39.995Z",
-   "commit": "1c52ecf96",
+   "op": "2026-12-30T07:31:57.268Z",
+   "commit": "753d04654",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -2543,6 +2543,7 @@
      "server/bedrijf/inzicht.js",
      "server/bedrijf/it.js",
      "server/bedrijf/kennis.js",
+     "server/bedrijf/keuzes.js",
      "server/bedrijf/klant-contacten.js",
      "server/bedrijf/klant-pijplijn.js",
      "server/bedrijf/klant.js",
@@ -9628,7 +9629,7 @@
     "nodeHoofdversie": 24
    }
   },
-  "bekendePaden": 5855
+  "bekendePaden": 5856
  },
  "gemeten": {
   "schermenMetPad": 572,
@@ -9637,20 +9638,15 @@
   "verwijzingen": 2387,
   "voorvoegsels": 101,
   "basisPaden": 3,
-  "doodPad": 1,
-  "doodPadVerwijzingen": 1
+  "doodPad": 0,
+  "doodPadVerwijzingen": 0
  },
  "basisPadLijst": [
   "/api/appstore",
   "/api/appstore/kantoor",
   "/api/foundation"
  ],
- "doodPad": [
-  {
-   "pad": "/api/bedrijf/keuzes",
-   "scherm": "public/apps/werk/kiezers.js"
-  }
- ],
+ "doodPad": [],
  "nietGelezen": [],
  "perPad": [
   {

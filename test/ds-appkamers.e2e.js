@@ -1,6 +1,7 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs');
+const { bladen } = require('./lib/ds-toets');
 const { startServer, stop, laadPlaywright, browserOpties, geenBrowser, letOpFouten } = require('./helper');
 const pw = laadPlaywright(), skip = geenBrowser(pw);
 let srv, browser;
@@ -21,19 +22,22 @@ for (const route of ['/apps/comm.html', '/apps/rtmail.html', '/apps/mall.html', 
     await page.waitForFunction(() => window.RTGDs?.edge && document.querySelector('.ds-edge__balk button'));
     for (const width of [390, 820, 1440]) {
       await page.setViewportSize({ width, height: 900 });
+      const kleuren = new Set();
       for (const theme of ['licht', 'donker', 'bordeaux']) {
         await page.evaluate(t => RTGDs.weergave.zet(t), theme);
-        assert.equal(await page.locator('body').getAttribute('data-ds-weergave'), theme);
+        assert.equal(await page.locator('html').getAttribute('data-ds-weergave'), theme === 'bordeaux' ? 'rtg' : theme);
+        kleuren.add(await page.evaluate(() => getComputedStyle(document.body).backgroundColor));
         const overflow = await page.evaluate(() => [...document.querySelectorAll('body *')].filter(e => e.getBoundingClientRect().right > innerWidth + 1 && getComputedStyle(e).position !== 'fixed').slice(0,8).map(e => e.className));
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), route + ' ' + width + ' ' + theme + JSON.stringify(overflow));
       }
+      assert.equal(kleuren.size, 3, 'de drie modi veranderen de werkelijke schermkleur');
       if (process.env.RTG_DS_SCREENSHOTS) { fs.mkdirSync('.review/appkamers', { recursive: true }); await page.screenshot({ path: '.review/appkamers/' + route.split('/').pop() + '-' + width + '.png', fullPage: true }); }
     }
     await page.evaluate(() => document.documentElement.dir = 'rtl');
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'RTL past');
-    const sheets = await page.evaluate(() => [...document.styleSheets].map(s => s.href).filter(Boolean));
-    assert.ok(sheets.some(s => new URL(s).pathname === '/ds/rtg-ds.css'));
-    assert.deepEqual(sheets.filter(s => !s.includes('/ds/') && !s.includes('fonts.googleapis.com') && !s.includes('/fonts/')), [], 'geen oude stijlbladen');
+    const sheets = await bladen(page);
+    assert.ok(sheets.includes('/ds/rtg-ds.css'));
+    assert.deepEqual(sheets.filter(s => !/^\/(ds|fonts)\//.test(s)), [], 'geen oude stijlbladen, ook niet in een bundel of import');
     assert.equal(await page.locator('.ds-edge').count(), 1);
     assert.equal(await page.locator('.rtg-adaptive-edge').count(), 0);
     assert.deepEqual(errors, [], 'geen browserfouten');

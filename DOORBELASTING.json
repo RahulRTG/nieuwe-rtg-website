@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-30T07:45:22.206Z",
-    "commit": "b0679aa9",
+    "op": "2026-12-30T08:03:20.866Z",
+    "commit": "276d909d",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/doorbelasting.js",
@@ -21,7 +21,7 @@
   ],
   "regel": "onbekend is een uitkomst en nooit een aanname: een bedrag zonder aantoonbare herkomst wordt niet naar rtgEigen of derdePartij geduwd, want beide fouten zijn onzichtbaar en komen allebei iemand goed uit",
   "vorm": {
-    "vormenTotaal": 2408,
+    "vormenTotaal": 2409,
     "geldvormen": 323,
     "volgbaar": 93,
     "perHerkomstveld": {
@@ -111,9 +111,9 @@
       "server/kern/reisbureau-betalingsrijen.js",
       "server/kern/reisbureau-betalingsrijen.js",
       "server/kern/reisbureau-keten.js",
-      "server/kern/reisbureau-keten.js",
       "server/kern/reisbureau-ketencontract.js",
       "server/kern/reisbureau-ketencontract.js",
+      "server/kern/reisbureau-ketenopdracht.js",
       "server/kern/reisbureau-teruggave.js",
       "server/kern/reisbureau-teruggave.js",
       "server/kern/reisoverzicht-vlucht.js",
@@ -421,6 +421,10 @@
         "geldvormen": 2,
         "volgbaar": 2
       },
+      "server/kern/reisbureau-ketenopdracht.js": {
+        "geldvormen": 1,
+        "volgbaar": 1
+      },
       "server/kern/reisbureau-teruggave.js": {
         "geldvormen": 2,
         "volgbaar": 2
@@ -556,10 +560,6 @@
       "server/papieren/index.js": {
         "geldvormen": 1,
         "volgbaar": 0
-      },
-      "server/kern/reisbureau-ketenopdracht.js": {
-        "geldvormen": 1,
-        "volgbaar": 1
       }
     },
     "grens": "Dit telt of een VORM een bedrag en een herkomst naast elkaar draagt. Het zegt niet dat die herkomst juist is ingevuld, en het volgt geen verwijzing: een rij die via een id naar een andere rij met een herkomst wijst, telt hier als NIET volgbaar. Dat is een ondergrens en met opzet -- een keten die je niet in een rij ziet, kun je bij een geschil ook niet in een rij tonen."

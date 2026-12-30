@@ -18,12 +18,18 @@ module.exports = ({ tijd, regelpakket, landenMetWerk }) => {
     const grens = new Date(nuDag + d * 86400000).toISOString().slice(0, 10);
     const uit = [];
     for (const w of landenMetWerk()) {
-      const p = regelpakket.opDatum(w.land, String(peildatum || tijd()).slice(0, 10));
+      let p = regelpakket.opDatum(w.land, String(peildatum || tijd()).slice(0, 10));
+      /* DE HELE KETEN AF, en niet alleen het pakket van vandaag. Ligt er een
+         opvolger, dan telt wanneer DIE afloopt: valt dat ook binnen de horizon
+         en komt er niets achteraan, dan is dat hetzelfde gat. Elke stap begint
+         na het vorige einde, dus dit houdt vanzelf op. */
+      while (p && p.geldigTot && p.geldigTot <= grens) {
+        const dagErna = new Date(new Date(p.geldigTot + 'T00:00:00Z').getTime() + 86400000).toISOString().slice(0, 10);
+        const opvolger = regelpakket.opDatum(w.land, dagErna);
+        if (!opvolger) break;
+        p = opvolger;
+      }
       if (!p || !p.geldigTot || p.geldigTot > grens) continue;
-      // is er al een opvolger die ingaat op de dag na het verval?
-      const dagErna = new Date(new Date(p.geldigTot + 'T00:00:00Z').getTime() + 86400000).toISOString().slice(0, 10);
-      const opvolger = regelpakket.opDatum(w.land, dagErna);
-      if (opvolger) continue;
       uit.push({ land: w.land, versie: p.versie, geldigTot: p.geldigTot,
         personeel: w.personeel, zaken: w.zaken,
         uitleg: 'Na ' + p.geldigTot + ' ligt er geen regelpakket voor ' + w.land +

@@ -877,7 +877,7 @@
     }
   ],
   "schermen": {
-    "ds/sjablonen/lab-dossier.html": {"capability": "onderzoek.dossier-afdruk", "rol": "eigenaar", "doelgroep": "onderzoeker", "doel": "Het bestaande Onderzoeksdossier afdrukbaar presenteren. Leeg HTML-sjabloon, uitsluitend ingevuld door public/apps/lab-dossier.js met de gegevens van het gekozen labproject; geen tweede projectadministratie."},
+    "ds/sjablonen/lab-dossier.html": {"capability": "onderzoek.dossier-afdruk", "rol": "eigenaar", "doelgroep": "onderzoeker", "doel": "Het bestaande Onderzoeksdossier afdrukbaar presenteren. HTML-sjabloon met algemene uitleg en een ingang naar het Onderzoekslab; uitsluitend public/apps/lab-dossier.js vervangt die uitleg met de gegevens van het gekozen labproject; geen tweede projectadministratie."},
     "ds/atelier.html": {"capability": "ontwerp.reisreview", "rol": "eigenaar", "doelgroep": "ontwikkelaar", "doel": "Fictieve TravelOS-reisregie in negen panelen, drie formaten en drie weergaven beoordelen; alleen lokale voorbeeldinvoer, geen boekingen of live reisgegevens."},
     "apps/living-world.html": {
       "afbouw": {"workPackages":["P0","P1","P2","P4","P5","P6","P7"],"workFunctions":[],"sceneFamily":"Journey","riskClass":"sensitive","scenarioFamilies":["travel","content"],"rationale":"Bestaande wereld.ervaringslus laat plekken, blueprints, plannen en bijdragen bekijken en via preview/bevestiging vastleggen; geen115e ingang maken."},

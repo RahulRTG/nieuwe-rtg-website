@@ -1,5 +1,6 @@
 /* Loketwerk: bestaande dossiers en besluiten, centraal gepresenteerd. */
 @layer rtg.component {
+ .ds-loket :is(a[href="/apps/belastingkantoor.html"],a[href="/apps/rechtbank.html"],a[href="/apps/overheidspda.html"]) { display:inline-flex; align-items:center; min-block-size:var(--ds-doel); min-inline-size:var(--ds-doel); max-inline-size:100%; overflow-wrap:anywhere; }
  .ds-loket { background:var(--ds-grond);color:var(--ds-inkt);overflow-wrap:anywhere; }
  .ds-loket .loket-kop { display:flex;flex-wrap:wrap;align-items:center;gap:var(--ds-ruimte-4);padding:var(--ds-ruimte-6);border-block-end:1px solid var(--ds-lijnkleur); }
  .ds-loket main { max-inline-size:64rem;margin-inline:auto;padding:var(--ds-ruimte-6);padding-block-end:calc(var(--ds-edge-hoogte) + 5rem); }

@@ -1,5 +1,6 @@
 /* Redactie en lokale schouw: bronbediening blijft bij de vakapp. */
 @layer rtg.component {
+ .ds-redactie .inlog a { display:inline-flex; align-items:center; min-block-size:var(--ds-doel); min-inline-size:var(--ds-doel); max-inline-size:100%; overflow-wrap:anywhere; }
  .ds-werktools .ds-skip { position:absolute; inset-inline-start:1rem; inset-block-start:0; transform:translateY(-200%); z-index:100; background:var(--ds-grond); padding:var(--ds-ruimte-4); }
  .ds-werktools .ds-skip:focus { transform:none; }
  .ds-werktools > header { max-inline-size:76rem; margin-inline:auto; padding:var(--ds-ruimte-6); border-block-end:1px solid var(--ds-lijnkleur); }

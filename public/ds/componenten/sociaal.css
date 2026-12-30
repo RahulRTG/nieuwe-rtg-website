@@ -1,5 +1,6 @@
 /* Het sociale overzicht houdt bronapps eigenaar. Context opent op verzoek. */
 @layer rtg.component {
+ .ds-sociaal a.sociaal-kringactie { display:inline-flex; align-items:center; min-block-size:var(--ds-doel); min-inline-size:var(--ds-doel); max-inline-size:100%; overflow-wrap:anywhere; }
  .ds-sociaal { background:var(--ds-grond);color:var(--ds-inkt);font-family:var(--ds-letter-tekst);overflow-wrap:anywhere;padding-block-end:calc(8rem + env(safe-area-inset-bottom)); }
  .ds-sociaal .sociaal-kop { display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.25rem clamp(1.25rem,4vw,4rem);border-block-end:1px solid var(--ds-lijnkleur); }
  .ds-sociaal .sociaal-kop a:first-child { font:400 1.8rem var(--ds-letter-display);text-decoration:none; }

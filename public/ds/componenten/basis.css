@@ -1,6 +1,7 @@
 /* Presentatie van de bestaande basis-owner: verbinding, springlink en hulp.
    Profielkeuzes blijven bij toegankelijk.js; er is geen tweede instellingenlaag. */
 @layer rtg.component {
+ .ds-scherm a.terug { display:inline-flex; align-items:center; min-block-size:var(--ds-doel); min-inline-size:var(--ds-doel); max-inline-size:100%; overflow-wrap:anywhere; }
   .ds-scherm[data-ds-weergave="licht"] { color-scheme: light; }
   .ds-scherm[data-ds-weergave="donker"], .ds-scherm[data-ds-weergave="bordeaux"] { color-scheme: dark; }
 

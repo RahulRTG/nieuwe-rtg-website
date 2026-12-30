@@ -66,3 +66,27 @@ test('atelier slaat de reviewbediening over naar het huidige paneel',async()=>{
     assert.deepEqual(scan.overtredingen,[]);
   }finally{await p.close();}
 });
+
+for (const [naam, selector, aantal, lid] of [
+  ['rijksloket', 'a[href="/apps/belastingkantoor.html"],a[href="/apps/rechtbank.html"],a[href="/apps/overheidspda.html"]', 3, false],
+  ...['rtgone','werkplek','decision-room','project-room','rtgkantoor'].map(n=>[n,'a.terug',1,false]),
+  ['meet','a[data-ds-actie="Privéruimtes openen"]',1,false],
+  ['redactie','#hoofd .inlog a',1,false],
+  ['sociaal','a.sociaal-kringactie',1,true]
+]) test('zelfstandige navigatie heeft een volledig aanraakdoel: '+naam,async()=>{
+  const p=await open('/apps/'+naam+'.html',lid);
+  try {
+    await p.locator(selector).first().waitFor();
+    assert.equal(await p.locator(selector).count(),aantal);
+    for (const width of [390,768]) {
+      await p.setViewportSize({width,height:1024});
+      for (const a of await p.locator(selector).all()) {
+        await a.scrollIntoViewIfNeeded();
+        const r=await a.boundingBox();
+        assert.ok(r && r.width>=48 && r.height>=48,JSON.stringify({naam,width,r}));
+        assert.ok(r.x>=0 && r.x+r.width<=width+1,JSON.stringify({naam,width,r}));
+        assert.equal(await a.evaluate(e=>{const r=e.getBoundingClientRect();return e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),true,'de link is werkelijk aanraakbaar');
+      }
+    }
+  } finally {await p.close();}
+});

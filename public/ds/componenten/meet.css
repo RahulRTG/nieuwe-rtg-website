@@ -1,5 +1,6 @@
 /* Gesprek en lobby delen de centrale kleuren en één Edge. */
 @layer rtg.component {
+ .ds-meet a[data-ds-actie="Privéruimtes openen"] { display:inline-flex; align-items:center; min-block-size:var(--ds-doel); min-inline-size:var(--ds-doel); max-inline-size:100%; overflow-wrap:anywhere; }
  .ds-meet main a { color:var(--ds-inkt); text-decoration-color:var(--ds-detail-goud); text-underline-offset:.2em; }
  .ds-meet .kop { margin-block:var(--ds-ruimte-6) var(--ds-ruimte-3); color:var(--ds-inkt-zacht); }
  .ds-meet .rij input { flex:1 1 12rem; }

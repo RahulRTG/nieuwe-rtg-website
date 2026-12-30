@@ -129,3 +129,34 @@ De echte browserbeelden hieronder bevatten uitsluitend geïsoleerde testgegevens
 - [Werkend mobiel contactgesprek](edge-gesprek-gebouwd.png)
 
 Deze beelden zijn implementatievoorbeelden, geen platformbrede productiekwalificatie.
+
+## Leidend: verfijnd atelier in drie thema's — 30 december 2026
+
+De eigenaar koos [de drie uitvoeringen](atelier-drie-themas.png) expliciet:
+“Ik wil het zo”. Dit vervangt de fotografische werkruimte als visuele richting.
+Licht, donker en bordeaux delen dezelfde indeling en bediening. De bestaande
+kleurkeuze is bereikbaar in de Edge-kop en blijft lokaal bewaard.
+
+De schilderkunst is een compact, veelkleurig accent in de kop. Functionele tekst
+staat op egale vlakken. Het centrale werkblad toont een rustig register met de
+echte widgetinhoud; de lege ingangen uit het ontwerpbeeld vervangen geen levende
+agenda, taken of documenten. Wereldnavigatie staat links en Rahul/contacten rechts.
+Mobiel behoudt de bestaande bereikbare wissels en toont de kunst bij de widgets.
+De gesloten lippen, domeineigenaren en bevoegdheden blijven behouden.
+
+De implementatie gebruikt de bestaande penseelhorizon en centrale thematokens.
+De referentie is een ontwerpbeeld, geen screenshot of bewijs van live gegevens.
+Browsercontroles moeten de drie paletten, leesbaarheid, conceptbehoud en de
+bestaande widget-/gespreksketens afzonderlijk bewijzen.
+
+
+### Lokale verificatie van het atelier
+
+De browserproef `test/edge-atelier-themas.e2e.js` controleert alle drie thema's
+op 1440 en 390 pixels, gemeten tekst-/actiecontrast op het gesprek, behoud van
+een concept bij themawissels, lokale voorkeur na herladen en de schermgrenzen
+in RTL. De beelden gebruiken een afzonderlijk testaccount met een werkelijk
+opgeslagen afspraak en takenlijst. Dit zijn testgegevens, geen klantgegevens.
+De bestaande werkblad-, vierstanden-, widget-, communicatie- en mobiele
+browserproeven blijven afzonderlijk nodig voor de functionele verbindingen.
+Dit is geen volledige toegankelijkheids- of productiekwalificatie.

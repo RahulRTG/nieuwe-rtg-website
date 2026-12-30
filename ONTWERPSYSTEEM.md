@@ -317,10 +317,13 @@ tot Werelden, Widgets en Rahul/contacten. De wereldwisselaar wisselt tussen de v
 werelden. Apps kunnen ter plekke openen; een afzonderlijk tabblad is optioneel.
 
 `componenten/edgewerk.css` en zijn widgetdeel vormen één centraal component.
-De afgeronde widgets binnen deze systeemlaag gebruiken `--ds-radius-widget`
-(24px); dit verruimt niet de vormregels voor gewone inhoudskaarten buiten
-Edge. Gerookte transparantie, ivoor, bordeaux, Bodoni Moda en Inter komen uit
-de bestaande tokenlaag. Bij verminderde transparantie wordt de laag ondoorzichtig.
+Het gekozen verfijnde atelier toont widgets op het volledige werkblad als
+register met scheidingslijnen en behoudt hun echte inhoud. De systeemlaag en
+gespreksbediening blijven afgerond; dit verruimt niet de vormregels van gewone
+inhoudskaarten. Licht, donker en bordeaux komen uit centrale thematokens en
+zijn bereikbaar via Kleurthema in de Edge-kop. Een compacte veelkleurige
+penseelhorizon staat buiten de functionele tekst; alle werkvlakken zijn egaal
+en ondoorzichtig. Bodoni Moda en Inter blijven de bestaande lettertypen.
 Meldingen blijven bij de Edge onderaan en openen de werkruimte niet vanzelf.
 
 Edge presenteert bestaande widgetowners, de Action Broker en de bestaande

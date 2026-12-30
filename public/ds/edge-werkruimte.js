@@ -15,6 +15,11 @@
     var standen = el('select', 'ds-edgewerk__standen', { 'aria-label': 'Edge stand' });
     [['balk', 'Horizontale balk'], ['paneel', 'Zijpaneel'], ['werkruimte', 'Volledig scherm']].forEach(function (x) { var o = el('option', '', { value: x[0] }); o.textContent = x[1]; standen.appendChild(o); });
     standen.addEventListener('change', function () { R.edgePresentatie.open(standen.value); }); kop.appendChild(standen);
+    var sfeer = el('select', 'ds-edgewerk__thema', { 'aria-label': 'Kleurthema' });
+    [['licht', 'Licht'], ['donker', 'Donker'], ['bordeaux', 'Bordeaux']].forEach(function (x) { var o = el('option', '', { value: x[0] }); o.textContent = x[1]; sfeer.appendChild(o); });
+    function toonThema() { sfeer.value = d.documentElement.dataset.dsWeergave || 'licht'; }
+    toonThema(); w.addEventListener('rtg-weergave', toonThema);
+    sfeer.addEventListener('change', function () { if (R.weergave) R.weergave.zet(sfeer.value); }); kop.appendChild(sfeer);
     var inhoud = el('div', 'ds-edgewerk__inhoud'), widgets = el('section', 'ds-edgewerk__widgets ds-wereldwerkruimte', { 'aria-label': 'Uw widgets' });
     var widgetkop = el('div', 'ds-edgewerk__widgetkop'), wt = el('h3'); wt.textContent = 'Uw widgets';
     var wijzig = knop('Wijzig widgets', 'Wijzig', function () { kiezer.hidden = !kiezer.hidden; wijzig.setAttribute('aria-expanded', String(!kiezer.hidden)); });

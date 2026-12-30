@@ -205,6 +205,16 @@
     --ds-radius-systeem: 24px;
     /* Goedgekeurde Edge, 30 december: zachte widgetvlakken en gesprek op glas. */
     --ds-radius-widget: 24px;
+    /* Atelier: goedgekeurde lichte, donkere en bordeaux werkruimte. */
+    --ds-edge-atelier-grond: var(--ds-p-ivoor-licht);
+    --ds-edge-atelier-vlak: var(--ds-p-ivoor);
+    --ds-edge-atelier-inkt: var(--ds-p-zwart);
+    --ds-edge-atelier-zacht: var(--ds-p-grijs);
+    --ds-edge-atelier-lijn: var(--ds-p-lijn);
+    --ds-edge-atelier-actie: var(--ds-p-bordeaux);
+    --ds-edge-atelier-actie-inkt: var(--ds-p-ivoor-licht);
+    --ds-edge-atelier-nav: var(--ds-p-zwart);
+    --ds-edge-atelier-navinkt: var(--ds-p-ivoor-licht);
     --ds-edge-foto: url('/images/world-homes/living.webp');
     --ds-edge-fotosluier: linear-gradient(110deg, rgba(12, 12, 11, .65), rgba(12, 12, 11, .18) 60%, rgba(12, 12, 11, .38));
     --ds-edge-glaslicht: rgba(248, 243, 234, .91);

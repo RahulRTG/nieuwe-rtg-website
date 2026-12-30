@@ -294,7 +294,16 @@
     "--ds-detail-groen",
     "--ds-detail-groen-vlak",
     "--ds-detail-blauw",
-    "--ds-detail-blauw-vlak"
+    "--ds-detail-blauw-vlak",
+    "--ds-edge-atelier-grond",
+    "--ds-edge-atelier-vlak",
+    "--ds-edge-atelier-inkt",
+    "--ds-edge-atelier-zacht",
+    "--ds-edge-atelier-lijn",
+    "--ds-edge-atelier-actie",
+    "--ds-edge-atelier-actie-inkt",
+    "--ds-edge-atelier-nav",
+    "--ds-edge-atelier-navinkt"
   ],
   "talen": [
     "nl",

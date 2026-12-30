@@ -7,6 +7,7 @@
     if (standen.indexOf(stand) < 0) return;
     d.documentElement.dataset.dsWeergave = stand;
     if (d.body) d.body.dataset.dsWeergave = stand;
+    w.dispatchEvent(new CustomEvent('rtg-weergave', { detail: { stand: stand } }));
   }
   function herstel() {
     try { pas(w.localStorage.getItem(sleutel)); } catch (e) { /* privébrowser */ }

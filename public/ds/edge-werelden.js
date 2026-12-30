@@ -18,6 +18,7 @@
     var werelden = ['living', 'travel', 'work', 'foundation'], namen = ['LivingOS', 'TravelOS', 'WorkOS', 'FoundationOS'];
     var root = el('section', 'ds-edgewereld', { 'aria-label': 'Verbonden werelden' }), tools = el('div', 'ds-edgewereld__tools'), grid = el('div', 'ds-edgewereld__grid');
     var kop = el('h3'); kop.textContent = 'Mijn werkblad'; tools.appendChild(kop);
+    var kunst = el('span', 'ds-edgewereld__kunst', { 'aria-hidden': 'true' }); tools.appendChild(kunst);
     var focuskeuze = el('select', '', { 'aria-label': 'Focus op wereld' });
     var o = el('option', '', { value: '' }); o.textContent = 'Mijn werkblad'; focuskeuze.appendChild(o);
     werelden.forEach(function (id, i) { var opt = el('option', '', { value: id }); opt.textContent = namen[i]; focuskeuze.appendChild(opt); });

@@ -1,0 +1,35 @@
+{
+  "_let_op": "ONGECONTROLEERD. Deze cijfers zijn NIET tegen het Handboek Loonheffingen gelegd en zijn niet geschikt voor een definitieve loonrun. De loonheffing en de werkgeverspremies zijn een vlakke plaatshouder. Wie dit pakket in gebruik neemt, legt het eerst naast de officiele tabellen van de Belastingdienst en merkt het daarna aan.",
+  "_bronnen": [
+    "Minimumuurloon per 1 januari 2027: 15,29 euro, jeugdlonen als percentage daarvan. Gelezen op 30 december 2026 in zoekuitslagen van rijksoverheid.nl en werkgeverslijn.nl; de pagina zelf kon niet worden geopend.",
+    "Werkgeversheffing Zvw 2027: 6,27 procent. Gelezen op 30 december 2026 in zoekuitslagen van Randstad, Rendement en Roes Fiscaal Advies, die naar de Staatscourant verwijzen; de Staatscourant zelf is niet gelezen.",
+    "Eerste schijf 2027: 35,84 procent. Gelezen op 30 december 2026 in zoekuitslagen van meerdere salarissites; de tabel van de Belastingdienst zelf is niet gelezen."
+  ],
+  "_vlak_tarief": "loonheffing.tarief is hier EEN vlak percentage, dat van de eerste schijf. Zo werkt de Nederlandse loonbelasting niet (schijven, heffingskortingen, bijzonder tarief, tabelkeuze). Een gecontroleerde jaargang vervangt dit veld door de tabellen, zonder dat de motor verandert.",
+  "_geldigheid": "Het pakket stopt op 30 juni 2027, omdat het minimumloon per 1 juli opnieuw wordt vastgesteld. Zo meldt het kantoor vooraf dat er een nieuw pakket moet komen, in plaats van een half jaar met een oud bedrag te rekenen.",
+  "land": "NL",
+  "versie": "nl-2027.0-ongecontroleerd",
+  "geldigVan": "2027-01-01",
+  "geldigTot": "2027-06-30",
+  "regels": {
+    "minimumUurloon": {
+      "21+": 1529,
+      "20": 1338,
+      "19": 1147,
+      "18": 956,
+      "17": 765,
+      "16": 612,
+      "15": 459
+    },
+    "loonheffing": {
+      "tarief": 0.3584,
+      "_toelichting": "plaatshouder: het percentage van de eerste schijf, zonder verdere schijven en heffingskortingen"
+    },
+    "premies": {
+      "tarief": 0.2,
+      "_toelichting": "plaatshouder voor de werknemersverzekeringen (AWf, Aof, Whk), geen officieel percentage; werkgeverslast"
+    },
+    "zvw": 0.0627,
+    "vakantiegeld": 0.08
+  }
+}

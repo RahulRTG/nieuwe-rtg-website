@@ -1,8 +1,8 @@
 {
   "stempel": {
-    "op": "2026-12-30T18:19:32.100Z",
-    "commit": "02b603e49",
-    "boomVuil": true,
+    "op": "2026-12-30T18:19:58.695Z",
+    "commit": "6e5c72a07",
+    "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
     "node": "v22.24.0"
@@ -31851,7 +31851,11 @@
     },
     "zaakpay-dubbeltik.test.js": {
       "soort": "puur",
-      "staat": "geen module gevonden"
+      "staat": "gezakt",
+      "module": "public/apps/zaakpay.html",
+      "operator": "api-actie-weg#6",
+      "gezakt": 1,
+      "geprobeerd": 38
     },
     "zaakpay.e2e.js": {
       "soort": "server",

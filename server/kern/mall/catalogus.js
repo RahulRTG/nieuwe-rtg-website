@@ -9,7 +9,8 @@ const { eigenVeld } = require('../util');
 module.exports = (ctx) => {
   const { db, winkelCatalogus, ETAGE_IDS, isBoer, farmTeKoop } = ctx;
 
-  ctx.boerVan = code => (db.data.suppliers || []).find(x => x.code === String(code || '') && isBoer(x));
+  ctx.zaakMet = code => (db.data.suppliers || []).find(x => x && x.code === String(code || ''));
+  ctx.boerVan = code => { const s = ctx.zaakMet(code); return s && isBoer(s) ? s : undefined; };
   function vanafPrijs(s) {
     const prijzen = (s.artikelen || []).map(a => Math.max(0, Number(a.publiekePrijs || a.price) || 0)).filter(Boolean);
     return prijzen.length ? Math.min(...prijzen) : null;

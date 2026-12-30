@@ -40,7 +40,7 @@ module.exports = (ctx) => {
   function ritKostenBeeld(o) {
     const k = o.ritKosten, a = o.ritAfspraak || null;
     if (!a && !k) return null;
-    return { voorwaarden: a ? A.voorwaarden(a, !!o.vertrekWens) : null, annulerenNu: k ? 0 : A.annuleerCenten(o, klok()),
+    return { voorwaarden: a ? A.ritvoorwaarden(a, !!o.vertrekWens) : null, annulerenNu: k ? 0 : A.annuleerCenten(o, klok()),
       stand: k ? k.stand : null, soort: k ? k.soort : null, centen: k ? k.centen : 0,
       openCenten: k && k.stand === 'open' && !o.uitApp ? k.centen : null, klacht: k ? klachtLink(o.ref) : null };
   }
@@ -58,7 +58,7 @@ module.exports = (ctx) => {
 
   const ontving = (o, p) => !!(p && ctx.pay && ctx.pay.ontvangstZaak &&
     ctx.pay.ontvangstZaak({ codenaam: p.codenaam, supplierCode: o.vervoerder, idem: 'mobritkosten:' + o.ref, ref: o.ref }));
-  function zetBetaald(o, codenaam) {
+  function legRitBetaald(o, codenaam) {
     Object.assign(o.ritKosten, { stand: 'betaald', codenaam, betaaldAt: nu() }); delete o.ritKosten.poging; save();
     ctx.vervoerderHoort(o.vervoerder, 'Kosten betaald', o.ref + ': ' + A.euro(o.ritKosten.centen) + ' voor ' + WAAROM[o.ritKosten.soort] + ' via RTG Pay.');
   }
@@ -81,12 +81,12 @@ module.exports = (ctx) => {
     } catch (e) { return { status: 503, error: 'De betaling kon niet worden bevestigd. Probeer het opnieuw; u betaalt nooit dubbel.' }; }
     o = opdrachtMet(o.ref);
     if (r.error) { if (r.status < 500 && o.ritKosten) { delete o.ritKosten.poging; save(); } return { status: r.status || 402, error: r.error, code: r.code }; }
-    if (o.ritKosten.stand === 'open') zetBetaald(o, codenaam);
+    if (o.ritKosten.stand === 'open') legRitBetaald(o, codenaam);
     return { ok: true, betaald: true, opdracht: ctx.opdrachtBeeld(o, true), bijgeladen: r.bijgeladen || 0 };
   }
 
   /* De afloop (./ritkosten-einde.js) deelt het bewijs van de betaling. */
-  const einde = require('./ritkosten-einde')(ctx, { ontving, zetBetaald, klok });
+  const einde = require('./ritkosten-einde')(ctx, { ontving, legRitBetaald, klok });
   return { ritAfspraakVoor, ritAfspraakNaar, ritKostenBeeld, ritKostenZet, ritKostenBetaal, ...einde };
 };
 module.exports.klachtLink = klachtLink;

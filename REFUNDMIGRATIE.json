@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-30T17:15:10.268Z",
-  "commit": "69c3cca84",
+  "op": "2026-12-30T18:35:24.552Z",
+  "commit": "0ca1e965a",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/refundmigratie.js",
@@ -2265,6 +2265,7 @@
     "server/kern/aanmeldingen/lidabonnement.js",
     "server/kern/aanmeldingen/mijn.js",
     "server/kern/aanmeldingen/naargast-bericht.js",
+    "server/kern/aanmeldingen/naargast-regels.js",
     "server/kern/aanmeldingen/naargast-ronde.js",
     "server/kern/aanmeldingen/naargast.js",
     "server/kern/aanmeldkanaal.js",
@@ -2981,6 +2982,7 @@
     "server/kern/commercie/commissierekening.js",
     "server/kern/commercie/contract.js",
     "server/kern/commercie/contract/abonnement.js",
+    "server/kern/commercie/contract/opzeggen.js",
     "server/kern/commercie/contract/verplichting.js",
     "server/kern/commercie/contract/vorm.js",
     "server/kern/commercie/fee.js",
@@ -3003,6 +3005,7 @@
     "server/kern/commercie/routepoort.js",
     "server/kern/commercie/schaduw.js",
     "server/kern/commercie/schaduw/rijpheid.js",
+    "server/kern/commercie/tariefdefinities.js",
     "server/kern/commercie/tarieven.js",
     "server/kern/commercie/tegenfeit.js",
     "server/kern/commercie/tegoed.js",
@@ -3194,6 +3197,7 @@
     "server/kern/ervaring/tafel-aanbetaling.js",
     "server/kern/ervaring/tafel-afzegging.js",
     "server/kern/ervaring/tafel-bericht.js",
+    "server/kern/ervaring/tafel-beschikbaar.js",
     "server/kern/ervaring/tafel-einde.js",
     "server/kern/ervaring/tafel-geldterug.js",
     "server/kern/ervaring/tafel-verrekenen.js",
@@ -3527,6 +3531,7 @@
     "server/kern/horeca/gezelschap.js",
     "server/kern/horeca/happy.js",
     "server/kern/horeca/kaart.js",
+    "server/kern/horeca/kamerbetaling.js",
     "server/kern/horeca/keukenlaag.js",
     "server/kern/horeca/navraag.js",
     "server/kern/horeca/nietthuis.js",
@@ -3979,6 +3984,7 @@
     "server/kern/lidacties/factuur.js",
     "server/kern/lidacties/kosteloze-boeking.js",
     "server/kern/lidacties/rekening.js",
+    "server/kern/lidacties/ritbetalen.js",
     "server/kern/lidacties/ritreferentie.js",
     "server/kern/lidacties/ritten.js",
     "server/kern/lidboard/bord.js",
@@ -4816,6 +4822,7 @@
     "server/kern/payroll/uren.js",
     "server/kern/payroll/valuta.js",
     "server/kern/payroll/vervangtekenaar-mens.js",
+    "server/kern/payroll/vervangtekenaar-rtg.js",
     "server/kern/payroll/vervangtekenaar.js",
     "server/kern/payroll/verzuim-sluit.js",
     "server/kern/payroll/verzuim.js",
@@ -10960,10 +10967,10 @@
    "gedaan": "zoekt `!o.paid`; een teruggestorte bon is niet open en hoort er niet in"
   },
   {
-   "bestand": "server/kern/lidacties/ritten.js",
+   "bestand": "server/kern/lidacties/ritbetalen.js",
    "treffers": 1,
    "laag": "server",
-   "leesbreedte": "venster",
+   "leesbreedte": "bestand",
    "collectie": "rides",
    "soort": "grendel",
    "stand": "wacht",
@@ -11431,7 +11438,7 @@
   "verdwenen": 0,
   "server": 58,
   "scherm": 8,
-  "scherp": 62,
-  "ruim": 4
+  "scherp": 61,
+  "ruim": 5
  }
 }

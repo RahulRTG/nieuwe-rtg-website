@@ -14,6 +14,7 @@ module.exports = (ctx) => {
     bewijsHospitalityBesluit } = ctx;
 
   const { observe, metricTimer, finish } = require('./trust-meting')(trustPlane);
+  const isBeschikbaar = require('./tafel-beschikbaar')({ observe, metricTimer, finish });
   const vindVonkMatch = reservationId => {
     const matches = db.data.vonk && Array.isArray(db.data.vonk.matches) ? db.data.vonk.matches : [];
     return matches.find(m => m.reserveringId === reservationId);
@@ -74,23 +75,7 @@ module.exports = (ctx) => {
       r.datum === datum && r.tijd === tijd && ['aangevraagd', 'bevestigd', 'wacht-op-betaling'].includes(r.status) && !betaalVerlopen(r)))
       return { status: 409, error: 'U heeft hier al een reservering voor dit moment.' };
     // Beschikbaarheid opnieuw beoordelen bij uitvoering, niet alleen bij tonen.
-    const capacityTimer = metricTimer({ capability: 'hospitality.availability.check',
-      boundary: 'supplier:' + s.code });
-    let beschikbaar;
-    try {
-      beschikbaar = capaciteit.past(s,db.data.reserveringen,datum,tijd,personen);
-      finish(capacityTimer, { outcome: 'SUCCEEDED', domainOutcome: beschikbaar ? 'AVAILABLE' : 'FULL',
-        measurementKey: body.idempotencyKey ? 'availability:' + body.idempotencyKey : null });
-    } catch (e) {
-      finish(capacityTimer, { outcome: 'FAILED', domainOutcome: 'CAPACITY_CHECK_FAILED',
-        errorClass: e.code || 'CAPACITY_EXCEPTION' });
-      throw e;
-    }
-    observe({ capability: 'hospitality.availability.check', boundary: 'supplier:' + s.code,
-      subjectRef: { domain: 'hospitality', type: 'availability-window', id: s.code + ':' + datum + ':' + tijd },
-      predicate: 'hospitality.capacity.available', value: { available: beschikbaar },
-      evidence: { available: beschikbaar, requestedSeats: personen, source: 'reservation-capacity' },
-      policy: { id: 'hospitality-policy', version: 1, decision: 'SHADOW' } });
+    const beschikbaar = isBeschikbaar(s, db.data.reserveringen, { datum, tijd, personen, sleutel: body.idempotencyKey });
     if (!beschikbaar)
       return {status:409,error:'Dit tijdstip is inmiddels vol. Kies een andere tijd.'};
     // het gedeelde reserverings-beleid: 24u bedenktijd (of last-minute/per-direct)

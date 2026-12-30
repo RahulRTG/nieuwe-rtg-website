@@ -73,7 +73,9 @@ test('de kijker krijgt de prijs van nu, uitverkocht en verdwenen producten zegge
 
 test('een gewoon bericht draagt geen producten', async () => {
   const r = await post('/api/supplier/salon/post', { text: 'Gewoon een groet' }, zaak);
-  assert.deepEqual((await inFeed(r.body.postId)).producten, []);
+  const p = await inFeed(r.body.postId);
+  assert.ok(p && p.text.length > 0, 'het bericht staat in de feed');
+  assert.deepEqual(p.producten, []);
 });
 
 /* De andere soorten: zelfde leeslaag, per soort de eigen bestelplek. */
@@ -81,8 +83,8 @@ test('oogst, winkelartikel en dienst wijzen naar hun eigen plek in de Mall', () 
   const zaken = { B: { caps: ['boerderij'], boerderij: { producten: [{ id: 'h', naam: 'Honing', eenheid: 'pot', prijs: 9, voorraad: 2 }, { id: 'o', naam: 'Olie', prijs: 18, voorraad: 0 }, { id: 'x', naam: 'Niet te koop', prijs: 0, voorraad: 5 }] } },
     W: { caps: ['retail'], artikelen: [{ id: 't', naam: 'Tas', price: 250, varianten: [{ voorraad: 0 }] }] }, D: { caps: ['services'], services: [{ id: 'm', name: 'Massage', price: 0, duurMin: 60 }] },
     V: { caps: ['boerderij'], mall: { verborgen: true }, boerderij: { producten: [{ id: 'h', naam: 'Honing', prijs: 9, voorraad: 2 }] } } };
-  const db = { data: { suppliers: Object.entries(zaken).map(([code, z]) => ({ code, ...z })) }, capsVan: s => s.caps };
-  const { zaakProducten } = require('../server/kern/mall/zaakproducten')({ db, isBoer: s => s.caps.includes('boerderij'), isRetail: s => s.caps.includes('retail'),
+  const db = { capsVan: s => s.caps }, zaakMet = code => zaken[code] && { code, ...zaken[code] };
+  const { zaakProducten } = require('../server/kern/mall/zaakproducten')({ db, zaakMet, isBoer: s => s.caps.includes('boerderij'), isRetail: s => s.caps.includes('retail'),
     verborgen: s => !!(s.mall && s.mall.verborgen), haalZaakKaart: () => [], stand: { voorraad: v => ({ uit: !v.some(x => x.voorraad) }) } });
   const kort = code => zaakProducten(code).map(p => [p.soort, p.naam, p.centen, p.uitverkocht, p.pagina]);
   assert.deepEqual(kort('B'), [['oogst', 'Honing', 900, false, '/apps/mall.html?zaak=B&product=h'], ['oogst', 'Olie', 1800, true, '/apps/mall.html?zaak=B&product=o']]);

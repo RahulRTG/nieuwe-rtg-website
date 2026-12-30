@@ -6,9 +6,8 @@
    - drie leden melden een SALON-post: hij verdwijnt voor iedereen "tot het
      kantoor kijkt" (kern/salon/reacties.js) -- en het kantoor kon niet kijken;
    - drie leden melden een PULSE-bericht: zelfde regel, zelfde gat.
-   Het gevolg had twee kanten. Een echte melding van misbruik bereikte niemand.
-   En drie accounts konden samen elke post van elk lid laten verdwijnen, voor
-   altijd, zonder dat de schrijver het hoorde of iemand het kon terugdraaien.
+   Een echte melding bereikte dus niemand, en drie accounts samen konden elke
+   post voorgoed laten verdwijnen zonder dat de schrijver het hoorde.
 
    Dit is de ene plek waar het kantoor ze leest en beslist. Twee regels:
    - een mens OP NAAM beslist, met een reden, en de schrijver hoort de uitkomst;

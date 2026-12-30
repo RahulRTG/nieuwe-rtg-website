@@ -4,9 +4,9 @@
    kantoor-inlog, want een mens beslist wie mag uitzenden. */
 module.exports = (kern) => {
   const { app, auth, officeAuth, podiumKanalen, podiumKanaalMaak, podiumKanaalZet, podiumMijn,
-    podiumLiveZet, podiumKijk, podiumWeg, podiumSignaal, podiumChatStuur, podiumMeld,
+    podiumLiveZet, podiumKijk, podiumWeg, podiumSignaal, podiumZaal,
     podiumOfficeLijst, podiumOfficeBeslis,
-    podiumWaarZet, podiumKoop, podiumToegang, podiumSteun, podiumEvenement } = kern;
+    podiumWaarZet, podiumKoop, podiumToegang, podiumEvenement } = kern;
   /* Bij een weigering gaat er meer mee dan de tekst: `mag` (mag ik in deze
      wereld), `kaartje` (het ligt aan een kaartje en niet aan de deur) en de
      zonelijst. Zonder die velden moet het scherm de reden uit de zin raden, en
@@ -63,15 +63,15 @@ module.exports = (kern) => {
   // de kanaalchat, cadeautjes en het maandabonnement (RTG Pay, idempotent)
   app.post('/api/podium/chat', auth, (req, res) => {
     if (geenGast(req, res)) return;
-    stuur(res, podiumChatStuur(req.session.key, String(req.body.id || ''), req.body.tekst, req.body.idem));
+    stuur(res, podiumZaal.chat(req.session.key, String(req.body.id || ''), req.body.tekst, req.body.idem));
   });
   app.post('/api/podium/cadeau', auth, async (req, res) => {
     if (geenGast(req, res)) return;
-    stuur(res, await podiumSteun.cadeau(req.session.key, String(req.body.id || ''), String(req.body.cadeau || ''), req.body.idem));
+    stuur(res, await podiumZaal.cadeau(req.session.key, String(req.body.id || ''), String(req.body.cadeau || ''), req.body.idem));
   });
   app.post('/api/podium/abonneer', auth, async (req, res) => {
     if (geenGast(req, res)) return;
-    stuur(res, await podiumSteun.abonneer(req.session.key, String(req.body.id || ''), req.body.idem));
+    stuur(res, await podiumZaal.abonneer(req.session.key, String(req.body.id || ''), req.body.idem));
   });
   /* Een kaartje voor een evenement: eenmalig, via RTG Pay, en het loopt vanzelf
      af. Geen abonnement dat doorloopt -- dat is een andere knop in een andere
@@ -123,7 +123,7 @@ module.exports = (kern) => {
   });
   app.post('/api/podium/meld', auth, (req, res) => {
     if (geenGast(req, res)) return;
-    stuur(res, podiumMeld(req.session.key, String(req.body.id || ''), req.body.reden));
+    stuur(res, podiumZaal.meld(req.session.key, String(req.body.id || ''), req.body.reden));
   });
 
   // de kantoorkant: wachtende kanalen goedkeuren of weigeren, meldingen zien

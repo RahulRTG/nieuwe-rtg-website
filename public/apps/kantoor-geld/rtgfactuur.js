@@ -16,7 +16,7 @@
     $('rtgGevolg').textContent = !f ? '' : terug
       ? 'Afgeboekt door ' + f.voldaan.door + ', betaald op ' + f.voldaan.datum + ', kenmerk ' + f.voldaan.kenmerk + '. Was dat een vergissing, dan staat de factuur hierna weer open.'
       : f.waarvoor + '. ' + K.euro(f.openCenten) + ' staat open' + (f.uiterlijk ? ', te betalen uiterlijk ' + f.uiterlijk : '') + '.' +
-        (f.gemeldOp ? ' De zaak meldt dat er is betaald.' : '');
+        (f.gemeldOp ? ' De zaak heeft een betaling gemeld; controleer of die binnen is.' : '');
   }
   function laad() {
     return K.api('pay/rtgfactuur/open', {}).then(function (r) {

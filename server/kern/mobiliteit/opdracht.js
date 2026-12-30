@@ -40,7 +40,7 @@ const RITSOORT_MODULE = {
 const RITSOORTEN = Object.keys(RITSOORT_MODULE).concat('charter');
 
 
-const { magDoor, voorwaarden } = require('./ritafspraak');
+const { magDoor, ritvoorwaarden } = require('./ritafspraak');
 module.exports = (ctx) => {
   const { db, save, id, schoon, nu, haversine, etaMinutes, modAan, plekBepaal,
     findSupplier, codenaamVan, opslag } = ctx;
@@ -120,7 +120,7 @@ module.exports = (ctx) => {
        het zag en ja zei; wie dat niet kan (telefoon, pendel, hele reis), betaalt niets. */
     const ritAfspraak = actor.vraagtAkkoord ? ctx.ritAfspraakVoor({ vervoerder: waar.vervoerder, prijs, stad: waar.stad, categorie, ritsoort }) : null;
     if (!magDoor(ritAfspraak, body.ritkosten)) return { status: 409, code: 'BEVESTIG_RITKOSTEN', ritkosten: ritAfspraak, prijs,
-      error: voorwaarden(ritAfspraak, !!body.vertrek) };
+      error: ritvoorwaarden(ritAfspraak, !!body.vertrek) };
 
     const o = {
       ref: 'RTG-M-' + ctx.crypto.randomBytes(3).toString('hex').toUpperCase(),

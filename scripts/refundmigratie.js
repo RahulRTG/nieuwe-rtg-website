@@ -190,7 +190,7 @@ const LEZERS = {
     gedaan: 'liet een teruggestorte bon doorvallen naar "in de keuken" -- `paid` blijft immers staan; een terugstorting is nu een eigen eindtoestand met een eigen zin' },
 
   /* --- rides en tickets: GELEZEN, maar hun collectie is nog niet om --- */
-  'server/kern/lidacties/ritten.js': { collectie: 'rides', soort: 'grendel', stand: 'wacht',
+  'server/kern/lidacties/ritbetalen.js': { collectie: 'rides', soort: 'grendel', stand: 'wacht',
     wat: 'weigert een tweede betaling van dezelfde rit',
     tedoen: 'de `refunded`-grendel staat NA die op `paid` en leunt er uitdrukkelijk op dat annuleren `paid` ' +
       'weer op false zet; gaan ritten om, dan leest een teruggestorte rit als "Al betaald." en moet die ' +

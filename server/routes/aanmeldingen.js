@@ -12,10 +12,8 @@ module.exports = (kern) => {
      hij niet soms maar ALTIJD terug op 'RTG-personeel'. Elk pasbesluit ooit
      genomen draagt die naam, en dat is geen naam.
 
-     Het wrange is dat de kern het al eist: beslis() weigert een `door` van
-     minder dan twee tekens met "een besluit draagt altijd de naam van de mens
-     die beslist". Die grendel stond er dus, en werd verslagen door een terugval
-     die altijd slaagt.
+     De kern eist een naam (beslis() weigert een lege `door`), maar die grendel
+     werd verslagen door een terugval die altijd slaagt.
 
      boardroomWie geeft de sleutel van wie er echt achter zit: het lid-account
      dat aan de backoffice gekoppeld is, of de eigenaar met zijn eigen inlog.

@@ -51,9 +51,9 @@ function omzetmaand(zaak, bronnen, wanneer, sinds) {
 /* De bronnen van een zaak, met het moment vanaf waar ze samen compleet zijn. */
 function maakOmzetVan({ db, ordersVanZaak, boekingenVanZaak }) {
   const { volledigSinds } = require('../kassa/bonlade');
-  const { omzetbronnen } = require('../fiscaal'), { mallomzet } = require('../mall/verkoopvorm');
+  const { omzetbronnen } = require('../fiscaal');
   return (zaak, wanneer) => {
-    const bronnen = { ...omzetbronnen(db, zaak), orders: ordersVanZaak(zaak.code).concat(mallomzet(db.data.winkelBestellingen, zaak.code)), boekingen: boekingenVanZaak(zaak.code) };
+    const bronnen = { ...omzetbronnen(db, zaak, ordersVanZaak(zaak.code)), boekingen: boekingenVanZaak(zaak.code) };
     const archief = new Date(bronnen.archief).toISOString(), lade = volledigSinds(bronnen.kassabonnen);
     return omzetmaand(zaak, bronnen, wanneer, lade && lade > archief ? lade : archief);
   };

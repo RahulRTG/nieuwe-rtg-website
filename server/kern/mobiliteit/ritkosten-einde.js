@@ -6,7 +6,7 @@ const A = require('./ritafspraak');
 const DAG = 86400000, HERINNER = 7 * DAG, STOP = 30 * DAG, POGING_MS = 120000;
 const WAAROM = { annuleren: 'te laat annuleren', noshow: 'niet komen opdagen' };
 
-module.exports = (ctx, { ontving, zetBetaald, klok }) => {
+module.exports = (ctx, { ontving, legRitBetaald, klok }) => {
   const { opslag, nu, save, schoon, findSupplier, opdrachtMet, logActivity } = ctx;
   const rijen = () => opslag.lees('mobOpdrachten');
 
@@ -19,7 +19,7 @@ module.exports = (ctx, { ontving, zetBetaald, klok }) => {
     if (!reden) return { status: 400, error: 'Schrijf op waarom. De reiziger leest dit.' };
     if (k.stand === 'rekening' && o.factuur) return { status: 409, error: 'Deze kosten staan op factuur ' + o.factuur.nummer + '. Maak bij die factuur een creditnota.' };
     if (k.stand === 'open' && k.poging) {
-      if (ontving(o, k.poging)) zetBetaald(o, k.poging.codenaam);
+      if (ontving(o, k.poging)) legRitBetaald(o, k.poging.codenaam);
       else if (klok() - Date.parse(k.poging.at) < POGING_MS) return { status: 409, error: 'De reiziger betaalt op dit moment. Probeer het over twee minuten opnieuw.' };
     }
     if (k.stand === 'betaald') {
@@ -47,7 +47,7 @@ module.exports = (ctx, { ontving, zetBetaald, klok }) => {
     for (const o of rijen()) {
       const wat = aanZet(o); if (!wat) continue;
       const k = o.ritKosten; n++;
-      if (k.poging && ontving(o, k.poging)) { zetBetaald(o, k.poging.codenaam); continue; }
+      if (k.poging && ontving(o, k.poging)) { legRitBetaald(o, k.poging.codenaam); continue; }
       if (wat === 'herinner') { k.herinnerdAt = nu(); ctx.reizigerHoort(o, 'no-show', 'Bij uw rit van ' + ctx.ritRoute(o) + ' staat nog ' + A.euro(k.centen) + ' open voor ' + WAAROM[k.soort] + '. Klopt het niet, dien dan een klacht in bij de rit.'); }
       else { k.stand = 'verlopen'; k.klaarAt = nu(); ctx.vervoerderHoort(o.vervoerder, 'Kosten niet betaald', o.ref + ': de reiziger betaalde ' + A.euro(k.centen) + ' niet binnen dertig dagen. RTG vraagt er niet meer om.'); }
       save();
@@ -67,7 +67,7 @@ module.exports = (ctx, { ontving, zetBetaald, klok }) => {
     }
     const k = (zaak.settings && zaak.settings.ritKosten) || null;
     return { ok: true, instelling: k || { annuleerCenten: 0, noshowCenten: 0, termijnMin: 0 }, aan: !!k,
-      leest: A.voorwaarden(k, true), let: 'Geldt voor ritten die hierna worden geboekt, en nooit meer dan de prijs van de rit. Bij zorgritten en schoolritten rekent RTG niets. Ritten uit de ledenapp: alleen als de reiziger vooraf betaalt.' };
+      leest: A.ritvoorwaarden(k, true), let: 'Geldt voor ritten die hierna worden geboekt, en nooit meer dan de prijs van de rit. Bij zorgritten en schoolritten rekent RTG niets. Ritten uit de ledenapp: alleen als de reiziger vooraf betaalt.' };
   }
   return { ritKostenVervalt, ritKostenRonde, ritKostenNodig: () => rijen().some(aanZet), ritKostenInstelling };
 };

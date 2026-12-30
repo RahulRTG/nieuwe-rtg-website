@@ -18,9 +18,8 @@
      het adres van het lid zelf, dat de balie niet te zien krijgt;
    - geen pas toekennen: een voorstel voor Lifestyle of Business blijft een
      voorstel; het besluit is een mens, via /api/aanmelding/beslis.
-   Deze routes reiken de vraag aan en geven het antwoord van de kern door. Een
-   tweede oordeel hier zou op den duur van het eerste gaan afwijken, en dan is
-   niet meer te zeggen welke van de twee de regel is. */
+   Deze routes geven het antwoord van de kern door; een tweede oordeel hier zou
+   op den duur van het eerste gaan afwijken. */
 module.exports = (kern) => {
   const { app, officeAuth, boardroomAuth, boardroomWie, magBalie, afdelingen, beleidsmotor,
           balieZetels, balieZetelZet, balieZetelWeg, balieZoek, balieDossier,

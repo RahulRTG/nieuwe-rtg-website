@@ -7,12 +7,12 @@ const { aanbodVoorLid } = require('../ledenvoordeel');
 const { naarCenten } = require('../geld/eenheid');
 
 module.exports = (ctx) => {
-  const { db, isBoer, isRetail, verborgen, haalZaakKaart } = ctx;
+  const { db, isBoer, isRetail, verborgen, haalZaakKaart, zaakMet } = ctx;
   const prijsCenten = euro => naarCenten(Math.max(0, Number(euro) || 0));
   const pagina = (weg, s, id) => weg + '?zaak=' + encodeURIComponent(s.code) + '&product=' + encodeURIComponent(id);
 
   function zaakProducten(code) {
-    const s = (db.data.suppliers || []).find(x => x && x.code === String(code || ''));
+    const s = zaakMet(code);
     if (!s) return [];
     const uit = [], caps = db.capsVan(s) || [];
     // een rij uit de zaak zelf: soort, pagina, id, naam, bedrag, en wat er verder bij hoort

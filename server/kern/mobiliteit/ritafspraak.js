@@ -50,7 +50,7 @@ function krapste(beloofd, eigen) {
 }
 const magDoor = (a, akkoord) => !a || !!(akkoord && ['annuleerCenten', 'noshowCenten', 'termijnMin'].every(v => Number(akkoord[v]) >= a[v]));
 
-function voorwaarden(a, gepland) {
+function ritvoorwaarden(a, gepland) {
   if (!a) return 'Annuleren en niet komen opdagen kosten u bij deze rit niets.';
   const op = a.hooguit ? 'hooguit ' : '';
   return [a.annuleerCenten ? (gepland
@@ -90,4 +90,4 @@ function noShow(o, nu) {
 /* Een rit waar nooit kosten bij horen. */
 const zorgrit = ritsoort => ['medisch', 'school'].includes(ritsoort);
 
-module.exports = { euro, klok, keurRitKosten, afspraakVan, hoogste, krapste, magDoor, voorwaarden, annuleerCenten, noShow, vervoerderTeLaat, zorgrit, BEDENK_MIN };
+module.exports = { euro, klok, keurRitKosten, afspraakVan, hoogste, krapste, magDoor, ritvoorwaarden, annuleerCenten, noShow, vervoerderTeLaat, zorgrit, BEDENK_MIN };

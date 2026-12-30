@@ -49,7 +49,7 @@ module.exports = ({ deps, beleid, fout, nu, alles, lidVan }) => {
     return s === 'geen' || s === 'verlopen' || (['nee', 'ingetrokken'].includes(s) && ouder(r.at, NEE_DAGEN));
   }
   /* De weigering bij het kopen zelf, of null. De tekst zegt wat de medewerker wel kan. */
-  function weigering(verkoper, org) {
+  function rekeningWeigering(verkoper, org) {
     const s = rekeningstand(verkoper, org), v = naam(verkoper), o = naam(org);
     if (s === 'ja') return null;
     return { ...fout(409, s === 'gevraagd' ? v + ' besliste nog niet of ' + o + ' op rekening mag kopen. U kunt nu wel prive kopen.'
@@ -89,7 +89,7 @@ module.exports = ({ deps, beleid, fout, nu, alles, lidVan }) => {
   }
 
   /* Wat de verkoper ziet: wie het vraagt, wie het mag en wie niet meer. */
-  function bedrijven(verkoper) {
+  function rekeningBedrijven(verkoper) {
     const uit = new Map(), k = eigen.kijk('opRekening')[verkoper] || {};
     for (const org of Object.keys(k)) uit.set(org, k[org].at);
     for (const [b, r] of alles()) if (b.verkoper(r) === verkoper && !uit.has(r.zakelijk.org)) uit.set(r.zakelijk.org, r.zakelijk.sinds);
@@ -111,5 +111,5 @@ module.exports = ({ deps, beleid, fout, nu, alles, lidVan }) => {
     return n;
   }
 
-  return { rekeningstand, kanVragen, weigering, vraagAan, beslisRekening, bedrijven, sluitVragen };
+  return { rekeningstand, kanVragen, rekeningWeigering, vraagAan, beslisRekening, rekeningBedrijven, sluitVragen };
 };

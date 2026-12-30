@@ -4,9 +4,7 @@
    zorg, gasten, berichten, sollicitaties, marktplaats); de gedeelde
    primitieven staan in foundation/basis.js en de onderwijslaag (lessen, bord,
    schrift, opgaven, AI-bijles) in foundation/onderwijs.js.
-
-   Alles staat onder db.data.foundation, zodat het meelift op het atomische
-   wegschrijven en de dagelijkse back-up van de hoofdserver. */
+   Alles staat onder db.data.foundation en lift mee op de back-up van de server. */
 const ctx = require('./foundation/basis')();
 const { db, save, eigenVeld, crypto,
   encS, decS, teVaak, misluktePoging, goedePoging, ipVan, anthropic, tokenUit,

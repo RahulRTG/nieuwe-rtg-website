@@ -11,6 +11,17 @@ const path = require('path');
 const { startServer } = require('./helper');
 
 /* ---------- 1. de rekensom, puur (kern-fabriek met een stub-db) ---------- */
+test('buiten de testwereld bestaat de voorbeeldrun niet: niemand krijgt een bedachte loonstrook', () => {
+  delete process.env.RTG_MAGNAAT_TEST; delete process.env.RTG_DEMO;
+  const db = { data: { payrollRuns: { ZAAK: [{ periode: '2026-01', stroken: [{ staffId: 'm1' }] }] } } };
+  const { payroll } = require('../server/kern/payroll')({ db, save() {}, crypto: require('crypto'), accounts: {}, LANDEN: {}, klokVan: () => ({}), openVacatures: () => [], findSupplier: () => ({ code: 'ZAAK' }) });
+  const r = payroll.loonrun('ZAAK', '2026-02', 'test');
+  assert.equal(r.status, 409); assert.match(r.error, /Loonrun \(OS\)/);
+  assert.equal(db.data.payrollRuns.ZAAK.length, 1, 'er is niets bijgeschreven');
+  assert.deepEqual(payroll.runsVan('ZAAK'), [], 'een oude voorbeeldrun toont hij niet meer');
+  process.env.RTG_MAGNAAT_TEST = '1';
+});
+
 test('de loonrun rekent: geklokte uren x uurloon + vakantiegeld - loonheffing, nooit onder het minimumloon', () => {
   const periode = '2026-07';
   const db = { data: {
@@ -83,7 +94,7 @@ test('het kantoor ziet wie waar werkt (met past-signaal) en draait een loonrun p
   const periode = new Date().toISOString().slice(0, 7);
   const run = await json(await api('/api/office/payroll/loonrun', { code: 'KIKUNOI', periode }, officeToken));
   assert.ok(run.run.regels.length > 0, 'elke medewerker een loonstrook-regel');
-  assert.match(run.run.status, /RTG Pay/);
+  assert.match(run.run.status, /niet uitbetaald/);
   assert.equal((await api('/api/office/payroll/loonrun', { code: 'KIKUNOI', periode }, officeToken)).status, 409);
   // de medewerker ziet zijn eigen strook in de personeels-app
   const stroken = await json(await api('/api/supplier/payroll/stroken', {}, kikunoiStaf));

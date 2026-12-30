@@ -214,6 +214,15 @@ test('de meegeleverde jaargang komt door de eigen keuring, en staat ongecontrole
   const uit = os.laadMeegeleverd();
   assert.ok(uit.every(x => x.ok), 'de eigen jaargang hoort door de eigen keuring te komen: ' + JSON.stringify(uit));
   const pakketten = os.regels.alle('NL');
-  assert.deepEqual(pakketten.map(p => p.geldigVan), ['2026-01-01', '2027-01-01']);
-  assert.ok(pakketten.every(p => p.stand === 'ongecontroleerd' && p.waarschuwing), 'en niet zomaar in gebruik');
+  assert.deepEqual(pakketten.map(p => p.versie), ['nl-2026.0-ongecontroleerd', 'nl-2027.1-ongecontroleerd']);
+  for (const p of pakketten) {
+    assert.equal(p.stand, 'ongecontroleerd', 'en niet zomaar in gebruik');
+    assert.match(p.waarschuwing, /ONGECONTROLEERD|NOG NIET DOOR EEN VAKMENS GECONTROLEERD/, 'het pakket zegt het zelf');
+  }
+  // de jaarwisseling: op de ene dag het oude pakket, op de volgende het nieuwe
+  assert.equal(os.regels.opDatum('NL', '2026-12-31').versie, 'nl-2026.0-ongecontroleerd');
+  const nieuw = os.regels.opDatum('NL', '2027-01-01');
+  assert.equal(nieuw.versie, 'nl-2027.1-ongecontroleerd');
+  assert.equal(nieuw.regels.minimumUurloon['21+'], 1529);
+  assert.equal(os.regels.opDatum('NL', '2027-07-01'), null, 'het minimumloon wijzigt op 1 juli; daarna rekent dit pakket niet door');
 });

@@ -26,6 +26,7 @@
       mijn = (await API.call('/api/asset/mijn')).posities || [];
     } catch(e){ el.innerHTML = ''; return; }
     const posVan = id => mijn.find(p => p.assetId === id);
+    if (!d.assets.length){ el.innerHTML = '<div class="live-start h-mt80"><div class="ld">' + T('as.leeg','Er is nu geen gedeeld bezit beschikbaar.') + '</div></div>'; return; }
     el.innerHTML = d.assets.map(a => {
       const p = posVan(a.id);
       const vol = a.beschikbaar === 0;

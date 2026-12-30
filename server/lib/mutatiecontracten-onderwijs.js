@@ -4,4 +4,5 @@
 const leerhuis = require('./mutatiecontracten-leerhuis').CONTRACTEN;
 const lesruimte = require('./mutatiecontracten-schoollesruimte').CONTRACTEN;
 const nakijken = require('./mutatiecontracten-leerstofnakijk').CONTRACTEN; // het nakijkscherm voor vakspecialisten
-module.exports = { CONTRACTEN: Object.assign({}, leerhuis, lesruimte, nakijken) };
+const oefenbedrijf = require('./mutatiecontracten-oefenbedrijf').CONTRACTEN;
+module.exports = { CONTRACTEN: Object.assign({}, leerhuis, lesruimte, nakijken, oefenbedrijf) };

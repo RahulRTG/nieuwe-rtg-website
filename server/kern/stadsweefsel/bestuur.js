@@ -32,6 +32,7 @@
    meerderheid uit te rekenen.
 
    Krijgt de gedeelde ctx van kern/stadsweefsel/index.js. */
+const { demoAan } = require('../demostand');
 const ORGAANSOORT = { __proto__: null,
   raad: { label: 'Gemeenteraad', besluit: true, uitleg: 'stelt vast en controleert' },
   college: { label: 'College van B&W', besluit: true, uitleg: 'bestuurt binnen wat is vastgesteld' },
@@ -63,7 +64,8 @@ module.exports = (ctx) => {
     if (organen().length) return;
     geo.zorgGeografie();
     const zet = (id, soort, naam, extra) => organen().push({ id, soort, naam, ...(extra || {}), at: nu() });
-    zet('raad', 'raad', 'Gemeenteraad', { zetels: 27, fracties: [
+    // de fracties zijn bedacht: buiten Magnaat Test vult de stad ze zelf in
+    zet('raad', 'raad', 'Gemeenteraad', !demoAan() ? { zetels: 0, fracties: [] } : { vast: true, zetels: 27, fracties: [
       { naam: 'Stadsbelang', zetels: 8 }, { naam: 'Groen & Water', zetels: 6 },
       { naam: 'Ondernemend', zetels: 5 }, { naam: 'Sociaal', zetels: 5 }, { naam: 'Onafhankelijk', zetels: 3 }
     ] });

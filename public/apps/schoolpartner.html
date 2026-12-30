@@ -142,7 +142,7 @@ body.rtg-stijl .kpi b.schoolgeld-samenvatting{font-size:1.05rem;}
   <a class="school-toplink verberg-smal" href="/apps/foundation/campus.html">Campus</a>
   <button class="knop" id="uitlog" type="button" hidden>Uitloggen</button>
 </header>
-<main>
+<main class="ds-schoolkader">
   <!-- de poort -->
   <div id="vPoort">
     <section class="enterprise-hero">
@@ -268,7 +268,7 @@ body.rtg-stijl .kpi b.schoolgeld-samenvatting{font-size:1.05rem;}
       <div class="deel">Toetsen</div>
       <div class="kaart">
         <div class="kop">Toets uit de leerlijn</div>
-        <p class="stil">Vink leerdoelen aan, kies de vorm, klaar. Elke leerling krijgt verse opgaven; de motor kijkt na en het cijfervoorstel blijft een advies.</p>
+        <p class="stil">Vink leerdoelen aan, kies de vorm, klaar. Elke leerling krijgt verse opgaven, of vragen uit de vragenbank; de motor kijkt na en het cijfervoorstel blijft een advies.</p>
         <div class="rij h-my50">
           <select class="veld s-1tri4u1" id="tSoort" aria-label="Toetsvorm">
             <option value="so">SO</option><option value="proefwerk">Proefwerk</option>
@@ -278,14 +278,21 @@ body.rtg-stijl .kpi b.schoolgeld-samenvatting{font-size:1.05rem;}
           <input class="veld" id="tNaam" placeholder="Naam (mag leeg)" aria-label="Naam van de toets">
         </div>
         <div class="rij h-my50">
+          <label class="stil">Vragen <select class="veld" id="tBron"><option value="">Verse opgaven</option><option value="bank">Mijn vragenbank</option><option value="school">Mijn vragenbank en die van de school</option></select></label>
           <label class="stil">Minuten <input class="veld h-kolom9" id="tMinuten" type="number" min="0" max="240" placeholder="geen limiet"></label>
           <label class="stil">Pogingen <input class="veld h-kolom9" id="tPogingen" type="number" min="1" max="5" value="1"></label>
         </div>
         <div class="doelkies" id="tDoelen" role="group" aria-label="Leerdoelen"></div>
+        <div id="tMatrijs"></div>
         <div class="rij">
           <button class="knop p" id="tMaak" type="button">Zet de toets klaar</button>
           <span class="stil">Ook als huiswerk: <button class="knop" id="hwMaak" type="button">geef 1 doel als oefen-huiswerk</button></span>
         </div>
+      </div>
+      <div class="kaart">
+        <div class="kop">Vragenbank</div>
+        <p class="stil">Uw eigen toetsvragen, per leerdoel. U kunt ze delen met uw school. Kies bij het maken van een toets voor de vragenbank; elke leerling krijgt dan een eigen loting. Een vraag met een afbeelding of formule kan nog niet mee.</p>
+        <div id="vbVak"></div>
       </div>
       <div class="kaart">
         <div class="kop">Toetsen en uitslagen</div>
@@ -295,6 +302,7 @@ body.rtg-stijl .kpi b.schoolgeld-samenvatting{font-size:1.05rem;}
       <div class="kaart">
         <div class="kop">Lesmodule maken</div>
         <p class="stil">Zet uitleg, links, leerdoelen, opdrachten en toetsen in de volgorde waarin de klas ze doorloopt. Een module is een concept tot u hem zichtbaar maakt.</p>
+        <details class="h-mb50"><summary>Laat AI een les voorbereiden</summary><div id="modAi"></div></details>
         <div id="modVorm"></div>
       </div>
       <div class="kaart">
@@ -302,8 +310,23 @@ body.rtg-stijl .kpi b.schoolgeld-samenvatting{font-size:1.05rem;}
         <div id="modLijst"></div>
       </div>
       <div class="kaart">
+        <div class="kop">Meelezen met een collega</div>
+        <p class="stil">Lesmodules van collega's op uw school die nog iemand zoeken om mee te lezen. Uw oordeel gaat over de les zoals hij er nu staat; na een wijziging vervalt het.</p>
+        <div id="mlVak"></div>
+      </div>
+      <div class="kaart">
+        <div class="kop">Leerlijnen en cursussen in deze klas</div>
+        <p class="stil">Zet een vastgestelde leerlijn van uw school in deze klas. De lessen komen als concept; u opent ze zelf.</p>
+        <div id="llKlas"></div>
+      </div>
+      <div class="kaart">
+        <div class="kop">Leerlijnen en cursussen van uw school</div>
+        <p class="stil">Stel met collega's een leerlijn of cursus samen uit lessen die u al gebruikt. Er gaat niets van een leerling mee.</p>
+        <div id="llMaak"></div>
+      </div>
+      <div class="kaart">
         <div class="kop">Bestaand lesmateriaal invoeren</div>
-        <p class="stil">Een Word-bestand, of een cursus uit Canvas, Blackboard of Moodle als Common Cartridge. U ziet eerst een voorstel. Beeld en geluid blijven op uw computer, en het bestand zelf bewaren wij niet.</p>
+        <p class="stil">Word, PowerPoint, een pdf met leesbare tekst, of een cursus uit Canvas, Blackboard of Moodle als Common Cartridge. U ziet eerst een voorstel en kunt dat verbeteren. Beeld en geluid blijven op uw computer, en het bestand zelf bewaren wij niet.</p>
         <div id="invVak"></div>
       </div>
       <div class="kaart">
@@ -323,6 +346,17 @@ body.rtg-stijl .kpi b.schoolgeld-samenvatting{font-size:1.05rem;}
       <div class="kaart">
         <div class="kop">Ingeleverd werk</div>
         <div id="opdLijst"></div>
+      </div>
+      <div class="kaart">
+        <div class="kop">Reacties bij een opdracht</div>
+        <p class="stil">Zet het aan waar u een gesprek wilt. U leest elke reactie voordat de klas hem ziet, en u kunt hem later weer weghalen.</p>
+        <div id="opdReacties"></div>
+      </div>
+      <div class="kaart">
+        <div class="kop">Oefenbedrijf</div>
+        <p class="stil">Leerlingen runnen een verzonnen zaak: inkopen, inroosteren, een prijs kiezen en zelf de winst uitrekenen. Er is geen echte klant en geen echt geld. Er komt geen cijfer uit en u ziet geen ranglijst.</p>
+        <div id="obLijst"></div>
+        <details class="h-mt50"><summary>Een oefenbedrijf klaarzetten</summary><div id="obVorm"></div></details>
       </div>
       <div class="kaart">
         <div class="kop">Thuistaal per vak</div>
@@ -510,13 +544,31 @@ body.rtg-stijl .kpi b.schoolgeld-samenvatting{font-size:1.05rem;}
 <script src="/apps/schoolpartner/toegang.js"></script>
 <script src="/apps/schoolpartner/toetsen.js"></script>
 <script src="/shared/schoolbijlage-toon.js"></script>
+<script src="/shared/schoolopname.js"></script>
+<script src="/apps/schoolpartner/gesproken.js"></script>
 <script src="/apps/schoolpartner/opdrachtwerk.js"></script>
 <script src="/apps/schoolpartner/opdrachtrubric.js"></script>
+<script src="/apps/schoolpartner/opdrachtreacties.js"></script>
 <script src="/apps/schoolpartner/opdrachten.js"></script>
+<script src="/apps/schoolpartner/oefenzaak.js"></script>
+<script src="/apps/schoolpartner/oefenbedrijf.js"></script>
+<script src="/apps/schoolpartner/ai-concept.js"></script>
 <script src="/apps/schoolpartner/lesmodule-herkomst.js"></script>
+<script src="/apps/schoolpartner/meelezen.js"></script>
+<script src="/apps/schoolpartner/lesmodule-overnemen.js"></script>
+<script src="/apps/schoolpartner/lesmodule-casus.js"></script>
+<script src="/apps/schoolpartner/lesmodule-lijst.js"></script>
 <script src="/apps/schoolpartner/lesmodules.js"></script>
+<script src="/apps/schoolpartner/leerlijn-deel.js"></script>
+<script src="/apps/schoolpartner/leerlijn-bouw.js"></script>
+<script src="/apps/schoolpartner/leerlijnen.js"></script>
 <script src="/apps/schoolpartner/invoer-pakket.js"></script>
+<script src="/apps/schoolpartner/invoer-pdf.js"></script>
 <script src="/apps/schoolpartner/invoer.js"></script>
+<script src="/apps/schoolpartner/vragenbank-invoer.js"></script>
+<script src="/apps/schoolpartner/vragenbank-school.js"></script>
+<script src="/apps/schoolpartner/vragenbank.js"></script>
+<script src="/apps/schoolpartner/toetsmatrijs.js"></script>
 <script src="/apps/schoolpartner/leerplan-officieel.js"></script>
 <script src="/apps/schoolpartner/leerplan.js"></script>
 <script src="/apps/schoolpartner/presentie.js"></script>
@@ -537,6 +589,7 @@ body.rtg-stijl .kpi b.schoolgeld-samenvatting{font-size:1.05rem;}
 <script src="/apps/schoolpartner/hulplijn.js"></script>
 <script src="/apps/schoolpartner/excursie.js"></script>
 <script src="/apps/schoolpartner/bijlagetermijn.js"></script>
+<script src="/apps/schoolpartner/watals.js"></script>
 <script src="/apps/schoolpartner/directie.js"></script>
 <script src="/apps/schoolpartner/directie-personeel.js"></script>
 <script src="/apps/schoolpartner/enterprise.js"></script>

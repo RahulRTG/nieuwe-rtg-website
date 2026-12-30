@@ -116,8 +116,9 @@ test('een jaargang die afloopt zonder opvolger wordt vooraf gemeld', () => {
   assert.equal(k.dekking.verlooptBinnen(60, '2026-11-15').length, 0,
     'met een opvolger klaar is het geen bevinding meer');
 
-  // maar wie verder kijkt, ziet dat ook de opvolger afloopt
-  assert.deepEqual(k.dekking.verlooptBinnen(500, '2026-11-15').map(v => v.versie), ['nl-2027.1']);
+  // maar ook de opvolger loopt af, en wie verder vooruitkijkt hoort dat
+  const ver = k.dekking.verlooptBinnen(500, '2026-11-15');
+  assert.deepEqual(ver.map(v => [v.versie, v.geldigTot]), [['nl-2027.1', '2027-12-31']]);
 });
 
 test('een bron is een https-adres per land, en niets anders', () => {

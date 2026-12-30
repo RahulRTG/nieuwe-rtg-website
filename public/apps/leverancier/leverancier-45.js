@@ -35,7 +35,7 @@
         .map(x=>'<div class="s-1fk9glc"><b class="s-123kxff">'+x[0]+'</b><span class="sub">'+x[1]+'</span></div>').join('')+'</div>';
 
     // de stapeling: huurders per verdieping, van boven naar beneden
-    h += '<div class="st-sec h-mt100">'+T('gb.toren',(d.naam||'De toren')+' · '+d.vloeren+' verdiepingen')+'</div>';
+    h += '<div class="st-sec h-mt100">'+T('gb.toren',(d.naam||'De toren')+(d.vloeren ? ' · '+d.vloeren+' verdiepingen' : ''))+'</div>';
     h += d.huurders.map(x => '<div class="s-15d06p3">'+
       '<span class="sub" style="flex:0 0 5.5rem;">'+T('gb.verd','verdieping')+' '+x.verdiepingen.join(' + ')+'</span><b class="s-1q6kbkp">'+esc(x.naam)+'</b><span class="sub">'+x.badges+' '+T('gb.passen','passen')+'</span></div>').join('');
 
@@ -58,7 +58,7 @@
     // facilitair: meldingen door het gebouw
     h += '<div class="st-sec h-mt100">'+T('gb.fac','Facilitair · meldingen')+'</div>'+
       '<div class="row-gap"><select id="gbMSoort" class="st-in h-flex1">'+Object.keys(GB_MELD).map(s=>'<option value="'+s+'">'+GB_MELD[s]+'</option>').join('')+'</select>'+
-      '<input id="gbMVerd" class="st-in s-12b8eiu" type="number" min="1" max="'+d.vloeren+'" placeholder="'+T('gb.m.verd','Verd.')+'"><input id="gbMTekst" class="st-in s-1dzu8du" placeholder="'+T('gb.m.tekst','Wat is er nodig?')+'" maxlength="160"><button id="gbMeld" class="s-ytc7pj">'+T('gb.m.meld','Meld')+'</button></div>';
+      '<input id="gbMVerd" class="st-in s-12b8eiu" type="number" min="1" max="'+(d.vloeren||1)+'" placeholder="'+T('gb.m.verd','Verd.')+'"><input id="gbMTekst" class="st-in s-1dzu8du" placeholder="'+T('gb.m.tekst','Wat is er nodig?')+'" maxlength="160"><button id="gbMeld" class="s-ytc7pj">'+T('gb.m.meld','Meld')+'</button></div>';
     h += (d.meldingen||[]).filter(m=>m.status!=='klaar').map(m=>'<div class="s-57bs1i">'+
       '<span class="sub" style="flex:0 0 7rem;">'+GB_MELD[m.soort]+' · vd '+m.verdieping+'</span><b class="s-1q6iem4">'+esc(m.tekst)+'</b><span class="sub">'+esc(m.status)+'</span>'+
       (m.status==='open'?gbKnop('data-gbmb', m.id, T('gb.m.pak','Oppakken'), true):gbKnop('data-gbmk', m.id, T('gb.m.klaar','Klaar'), true))+'</div>').join('') || '<p class="sub">'+T('gb.m.geen','Geen open meldingen; het huis is op orde.')+'</p>';

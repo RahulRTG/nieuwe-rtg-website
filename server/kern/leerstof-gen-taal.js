@@ -114,7 +114,7 @@ const GENT = {
   // woordenschat: hetzelfde of juist het tegenovergestelde
   woordpaar(g) {
     const [woord, goed] = kies(g.paren);
-    const anderen = g.paren.filter(p => p[0] !== woord).map(p => p[1]);
+    const anderen = [...new Set(g.paren.filter(p => p[0] !== woord && p[1] !== goed).map(p => p[1]))];
     const vraag = g.soortVraag === 'tegenstelling'
       ? 'Wat is het tegenovergestelde van "' + woord + '"?'
       : 'Welk woord betekent ongeveer hetzelfde als "' + woord + '"?';

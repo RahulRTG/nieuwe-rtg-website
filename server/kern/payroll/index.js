@@ -97,14 +97,14 @@ function maakPayrollOS({ db, save, crypto, accounts, nu, inzagelog, notify, logA
   const samenstellen = maakSamenstellen({ contracten, uren, verzuim });
   const controles = maakControles({ opslag, save, nu });
 
-  /* De meegeleverde jaargangen een keer binnenhalen. Ze komen binnen langs
+  /* De meegeleverde jaargang een keer binnenhalen. Hij komt binnen langs
      dezelfde keuring als elk ander pakket -- geen achterdeur voor "onze eigen"
-     tarieven -- en staan daarna als ongecontroleerd klaar. Zie
+     tarieven -- en staat daarna als ongecontroleerd klaar. Zie
      ./jaargangen/nl-2026.json voor waarom dat zo hoort te blijven tot iemand
      hem tegen het Handboek Loonheffingen heeft gelegd. */
   function laadMeegeleverd() {
     const uit = [];
-    for (const naam of ['nl-2026', 'nl-2027-1']) {
+    for (const naam of ['nl-2026', 'nl-2027']) {
       try {
         const pakket = require('./jaargangen/' + naam + '.json');
         uit.push(regels.neemOp(pakket, { soort: 'meegeleverd', naam: naam + '.json' }));

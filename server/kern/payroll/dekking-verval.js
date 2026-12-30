@@ -18,10 +18,11 @@ module.exports = ({ tijd, regelpakket, landenMetWerk }) => {
     const grens = new Date(nuDag + d * 86400000).toISOString().slice(0, 10);
     const uit = [];
     for (const w of landenMetWerk()) {
-      /* Loop de rij opvolgers af tot het laatste pakket dat aansluit. Wie alleen naar het
-         pakket van vandaag kijkt, zwijgt zodra er een opvolger ligt, ook als die zelf
-         binnen de termijn afloopt. */
       let p = regelpakket.opDatum(w.land, String(peildatum || tijd()).slice(0, 10));
+      /* DE HELE KETEN AF, en niet alleen het pakket van vandaag. Ligt er een
+         opvolger, dan telt wanneer DIE afloopt: valt dat ook binnen de horizon
+         en komt er niets achteraan, dan is dat hetzelfde gat. Elke stap begint
+         na het vorige einde, dus dit houdt vanzelf op. */
       while (p && p.geldigTot && p.geldigTot <= grens) {
         const dagErna = new Date(new Date(p.geldigTot + 'T00:00:00Z').getTime() + 86400000).toISOString().slice(0, 10);
         const opvolger = regelpakket.opDatum(w.land, dagErna);

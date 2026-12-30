@@ -28,7 +28,7 @@
       }
       html += '<div class="st-sec">'+T('ch.vandaag','Vandaag')+'</div>'+
         '<div class="tkc"><div class="tkc-top"><span class="s-12h62uq">'+klaarVandaag.length+' '+T('ch.ritten','rit(ten) afgerond')+'</span>'+
-        '<span class="tkc-code">'+eur(omzet)+'</span></div><div class="tkc-who">'+T('ch.netto','Volledig voor de zaak: RTG rekent 0% commissie.')+'</div></div>';
+        '<span class="tkc-code">'+eur(omzet)+'</span></div><div class="tkc-who">'+T('ch.netto','RTG rekent 0% commissie; bij RTG Pay gaat alleen het tarief van de betaaldienst eraf.')+'</div></div>';
     } else if (stationMode === 'agenda'){
       // de agenda van de zelfstandige professional: aanvragen bevestigen,
       // leveren en afronden, met de verdiensten van vandaag eronder
@@ -56,7 +56,7 @@
         : '<div class="st-empty">'+T('ag.geenkomend','Nog niets bevestigd.')+'</div>';
       html += '<div class="st-sec">'+T('ch.vandaag','Vandaag')+'</div>'+
         '<div class="tkc"><div class="tkc-top"><span class="s-12h62uq">'+klaarB.length+' '+T('ag.klaar','afspraak/afspraken afgerond')+'</span>'+
-        '<span class="tkc-code">'+eur(omzetB)+'</span></div><div class="tkc-who">'+T('ch.netto','Volledig voor de zaak: RTG rekent 0% commissie.')+'</div></div>';
+        '<span class="tkc-code">'+eur(omzetB)+'</span></div><div class="tkc-who">'+T('ch.netto','RTG rekent 0% commissie; bij RTG Pay gaat alleen het tarief van de betaaldienst eraf.')+'</div></div>';
     } else {
       const st = stationMode;
       if (st === 'keuken'){

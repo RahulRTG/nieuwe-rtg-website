@@ -32,8 +32,8 @@
 
   B.akkoordVraag = function () {
     return '<div class="kaart s-1opwjnf"><strong>Open je RTG Rekening</strong>' +
-      '<p class="stil h-mt50">Je eigen rekening binnen RTG: een echt IBAN, met tegoedrente van ' +
-      w.Geld.esc(String(B.ov.spaarrentePct)) + '%, passen en meer. Gebouwd op hetzelfde grootboek als RTG Pay. ' +
+      '<p class="stil h-mt50">Je eigen rekening binnen RTG: een intern RTG-rekeningnummer, dus geld van een andere bank kan hier niet op aankomen, met tegoedrente van ' +
+      w.Geld.esc(String(B.ov.spaarrentePct)) + '%. Gebouwd op hetzelfde grootboek als RTG Pay. ' +
       'Alle premium functies zijn inbegrepen, gratis. Heb je de Business Pass, dan komt je zakelijke rekening er ' +
       'automatisch bij. Ga je akkoord, dan openen we meteen je betaalrekening.</p>' +
       '<button class="knop hoofd h-mt100" id="bkAkk">Ik ga akkoord en open mijn rekening</button></div>';
@@ -52,11 +52,11 @@
     return '<div class="bk-rek"><div>' +
       '<div class="bk-sald">' + Geld.euro(r.saldoCenten) + '</div>' +
       '<div class="bk-soort">' + Geld.esc(r.soortLabel || r.soort) + (r.bevroren ? ' · bevroren' : '') + '</div>' +
-      '<div class="bk-iban">' + Geld.esc(r.iban) + '</div></div>' +
+      '<div class="bk-iban">Intern nummer ' + Geld.esc(r.iban) + '</div></div>' +
       '<div class="bk-rij">' +
         '<button class="knop bk-mini" data-bkstort="' + Geld.esc(r.iban) + '">Storten</button>' +
         '<button class="knop bk-mini" data-bkwallet="' + Geld.esc(r.iban) + '">Naar wallet</button>' +
-        '<button class="knop bk-mini" data-bkpas="' + Geld.esc(r.iban) + '">Pas</button>' +
+        (B.ov && B.ov.pasUitgever ? '<button class="knop bk-mini" data-bkpas="' + Geld.esc(r.iban) + '">Pas</button>' : '') +
         (r.soort === 'spaar' ? '<button class="knop bk-mini" data-bkdoel="' + Geld.esc(r.iban) + '">Spaardoel</button>' : '') +
         '<button class="knop bk-mini" data-bkaf="' + Geld.esc(r.iban) + '">Afschrift</button>' +
         '<button class="knop bk-mini" data-bkcsv="' + Geld.esc(r.iban) + '" title="Download het afschrift als CSV-bestand">CSV</button>' +

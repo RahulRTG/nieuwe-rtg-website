@@ -18,6 +18,7 @@
    server getoetst is, is op de plek waar hij echt draait ongetoetst.
 
    Draai: npm test */
+process.env.RTG_MAGNAAT_TEST = '1';   // deze toets rekent op de voorbeeldwereld
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('crypto');

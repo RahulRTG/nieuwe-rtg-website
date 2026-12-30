@@ -13,6 +13,16 @@ const inzendingen = (o) => Object.values(o.werk || {});
 const inzendingVan = (o, sleutel) => inzendingen(o).find(w => w.leden.includes(sleutel)) || null;
 const groepVan = (o, sleutel) => (o.groepen || []).find(g => g.includes(sleutel)) || [sleutel];
 
+/* Groepen zoals de leraar ze invult: een leerling zit in hoogstens een groep, en
+   alleen leerlingen van deze klas. Een groep van een is geen groep. */
+function leesGroepen(ruw, leerlingen) {
+  const groepen = (Array.isArray(ruw) ? ruw : []).map(g => [...new Set((Array.isArray(g) ? g : []).map(String))]).filter(g => g.length > 1);
+  const alle = groepen.flat();
+  if (new Set(alle).size !== alle.length) return { error: 'Een leerling zit in hoogstens een groep.' };
+  if (alle.some(s => !(leerlingen || []).some(l => l.sleutel === s))) return { error: 'Een van deze leerlingen zit niet in jouw klas.' };
+  return { groepen };
+}
+
 /* De inleverdag voor deze leerling: zijn uitstel, anders die van de klas. */
 const deadlineVoor = (o, sleutel) =>
   (o.uitstel && Object.hasOwn(o.uitstel, sleutel) && o.uitstel[sleutel]) || o.deadline || null;
@@ -52,5 +62,5 @@ function verdeel(o, aantal, schud) {
   return uit;
 }
 
-module.exports = { opdrachtenVan, inzendingen, inzendingVan, groepVan, deadlineVoor, kanInleveren,
+module.exports = { leesGroepen, opdrachtenVan, inzendingen, inzendingVan, groepVan, deadlineVoor, kanInleveren,
   staatOpen, openVoor, teBeoordelen, verdeel, MINIMUM_PEER };

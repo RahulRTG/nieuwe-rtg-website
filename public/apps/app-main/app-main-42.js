@@ -82,7 +82,7 @@
          E('button', { class: 'go', dataset: { goto: 'betalen' } }, T('app.paynow', 'Nu betalen') + ' →')]
       : invoices.length
         ? [E('div', { class: 'label' }, T('app.payments.cap', 'Betalingen')),
-           E('div', { class: 'big', style: { color: 'var(--green)' } }, T('app.allsettled', 'Alles voldaan')),
+           E('div', { class: 'big', style: { color: 'var(--rtg-leesgroen,var(--green))' } }, T('app.allsettled', 'Alles voldaan')),
            E('div', { class: 'meta' }, T('app.nothingopen', 'Er staat niets open.'))]
         // nog nooit een factuur: zeg wat hier komt te staan in plaats van
         // "alles voldaan" over een lijst die niet bestaat

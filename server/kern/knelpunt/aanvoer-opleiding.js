@@ -11,10 +11,8 @@
    VIER DINGEN WAARIN HIJ VERSCHILT VAN DE WERKBRON, en ze zijn geen van alle
    cosmetisch:
 
-     1. Er is GEEN LIJST. kern/beroepenbieb/ slaat niets op: hij REKENT
-        2 x 1.000.000 combinaties uit een beroep, een soort, een editie en een
-        niveau. `openVacatures` geeft je een rij die je kunt aflopen; hier is er
-        niets om af te lopen.
+     1. De lijst is VAST. kern/beroepenbieb/ houdt per beroep een les bij die
+        voor iedereen gelijk is. `openVacatures` verandert per dag en per plaats.
      2. Er is GEEN AANBIEDER. Een vacature heeft een bedrijf, een plaats en een
         werkgever die ja of nee zegt. Leerstof is van dit huis zelf en van
         niemand anders.
@@ -24,8 +22,8 @@
 
    EN DAAROM WERKT DE SELECTIE ANDERS -- dit is de kern van deze module. De
    werkbron neemt de eerste MAX van een eindige lijst. Dat kan hier niet: de
-   eerste 25 van twee miljoen zijn niet "de eerste 25", ze zijn willekeur met
-   een net randje. Er MOET dus gezocht worden, en zoeken kan alleen op een woord.
+   eerste 25 beroepen op de lijst zijn geen antwoord op wat iemand mist. Er MOET
+   dus gezocht worden, en zoeken kan alleen op een woord.
 
    HET WOORD KOMT UIT DE RANDVOORWAARDE EN NERGENS ANDERS. Dat is het verschil
    tussen matchen op het PROBLEEM en matchen op de PERSOON, en alleen het eerste
@@ -47,7 +45,7 @@ const { terreinenVan, KAART } = require('./openingen');
 const MAX = 25;
 
 /* Woorden die nooit als zoekterm dienen. Ze staan in vrijwel elke
-   randvoorwaarde en matchen in een bibliotheek van twee miljoen altijd wel
+   randvoorwaarde en matchen in een bibliotheek altijd wel
    IETS -- en een treffer op "werk" of "een" is ruis die er als een vondst
    uitziet. De lijst is kort en met opzet niet slim: wie hem uitbreidt tot een
    stoplijst van honderd woorden, bouwt een taalmodel in een zoekveld. */
@@ -92,9 +90,7 @@ function maakOpleidingbron(beroepenbiebVan) {
        zakelijk is -- en kiezen zou hier hetzelfde zijn als raden. */
     const uit = [];
     /* Het GEVONDEN totaal komt uit de bibliotheek zelf (`totaal` per zoekterm)
-       en wordt niet geschat. Zonder dat getal leest "24 leerpaden" als "er zijn
-       er 24", terwijl er duizenden kunnen zijn -- zie de kop van
-       ./aanvoer-bronnen.js. */
+       en wordt niet geschat -- zie de kop van ./aanvoer-bronnen.js. */
     let gevonden = 0;
     for (const term of termen) {
       for (const wereld of ['techniek', 'zaken']) {
@@ -104,8 +100,7 @@ function maakOpleidingbron(beroepenbiebVan) {
           if (uit.length >= MAX) return { gevonden, vondsten: uit };
           uit.push({
             terrein: 'opleiding',
-            wat: [app.titel || app.naam, app.beroep, app.soort, app.niveau && ('niveau ' + app.niveau)]
-              .filter(Boolean).join(' - '),
+            wat: 'Kennismaken met het vak: ' + app.naam + ' - ' + app.sector,
             ingang: kaart.ingang,
             /* De dektNiet van de KAART: dit is leerSTOF en geen inschrijving,
                en het levert geen diploma op. Die zin hoort overal hetzelfde te

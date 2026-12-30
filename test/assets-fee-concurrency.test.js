@@ -1,4 +1,5 @@
 'use strict';
+process.env.RTG_MAGNAAT_TEST = '1';   // de voorbeeldobjecten bestaan alleen in Magnaat Test
 const test=require('node:test'),assert=require('node:assert/strict');
 const kantoor=require('../server/kern/assets/kantoor');
 const tijdzone=require('../server/kern/tijdzone');

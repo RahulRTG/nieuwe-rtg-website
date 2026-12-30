@@ -24,8 +24,9 @@ module.exports = function weefselDraden(kern, hulp) {
   bedrijven: () => (db.data.suppliers || []).map(s => ({ code: s.code, naam: s.name, type: s.type || null, loc: s.loc })),
   beroepen: () => {
     const bb = require('../kern/beroepenbieb/data');
-    return [...bb.TECHNIEK_BEROEPEN.map(b => ({ beroep: b, wereld: 'techniek', wereldLabel: 'Technisch & agrarisch' })),
-      ...bb.ZAKEN_BEROEPEN.map(b => ({ beroep: b, wereld: 'zaken', wereldLabel: 'Bedrijfsleven' }))];
+    const { metLes } = require('../kern/beroepenbieb');
+    return [...bb.TECHNIEK_BEROEPEN.map(b => ({ beroep: b, wereld: 'techniek', wereldLabel: 'Technisch & agrarisch', les: metLes(b) })),
+      ...bb.ZAKEN_BEROEPEN.map(b => ({ beroep: b, wereld: 'zaken', wereldLabel: 'Bedrijfsleven', les: metLes(b) }))];
   },
   // vierde bron: waar in de Mall naar is gezocht en niets gevonden. Een vacature
   // zegt "hier is werk", een lege zoekopdracht "hier is een markt". Per woord

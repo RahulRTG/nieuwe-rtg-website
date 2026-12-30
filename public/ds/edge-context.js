@@ -105,10 +105,8 @@
   }
   function plan() { if (!wacht) wacht = w.requestAnimationFrame(meld); }
 
-  /* De slimme knop (HERITAGE.md par. 6, de Continue Key): de hoofdactie van
-     het deel in beeld, boven de balk, alleen zolang de knop van het scherm
-     zelf buiten beeld staat. Een tik klikt die knop aan. De vaste knoppen,
-     ook "Acties", houden op elk scherm hun plaats en betekenis. */
+  /* Continue Key: de schermhoofdactie zolang haar bronknop buiten beeld staat.
+     De vaste balkknoppen behouden hun plaats en betekenis. */
   var verder = null, hoofdNu = null;
   function inBeeld(x) {
     var b = x.getBoundingClientRect(), balk = R.edge.delen.balk();
@@ -167,10 +165,24 @@
   volg(d);
   if (R.gast) w.addEventListener('rtg-command-surfacechange', plan);
 
-  R.edgeContext = {
+  /* Eén presentatiecontract voor contextacties en schermwerkbladen.
+     Het register bezit de actuele binding, rechten en bevestiging. */
+  function contextActies(acties) {
+    var A = w.RTGAdaptief;
+    if (!A || typeof A.voorNu !== 'function') return acties;
+    var contextueel = A.voorNu().filter(function (item) { return !item.verhinderd; }).map(function (item) {
+      return { id: item.id, label: item.naam, doe: function () {
+        if (!item.binding || !item.binding.geldig()) return false;
+        return A.doe(item.id);
+      } };
+    });
+    var labels = contextueel.map(function (item) { return item.label; });
+    return contextueel.concat(acties.filter(function (item) { return labels.indexOf(item.label) < 0; }));
+  }
+  R.edgeContext = Object.assign(contextActies, {
     lees: lees, toon: toon, ververs: plan,
     gebracht: function (x) { hier = x; plan(); if (x.el) x.el.addEventListener('blur', function () { hier = null; plan(); }, { once: true }); },
     bij: function (fn) { luisteraars.push(fn); fn(lees()); }
-  };
+  });
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', plan, { once: true }); else plan();
 }(window, document));

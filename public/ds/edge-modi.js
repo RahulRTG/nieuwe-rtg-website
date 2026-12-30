@@ -24,6 +24,7 @@
     if (w.RTGDesktopFrame && typeof w.RTGDesktopFrame.actions === 'function') {
       acties = acties.concat(w.RTGDesktopFrame.actions());
     }
+    if (typeof R.edgeContext === 'function') acties = R.edgeContext(acties);
     return voegAppmenuActiesToe(acties, 'functies');
   }
 
@@ -55,6 +56,7 @@
   }
   function systeemActies() {
     var acties = [];
+    if (R.weergave && R.weergave.open) acties.push({ label: 'Weergave', doe: R.weergave.open });
     if (w.RTGSprong && typeof w.RTGSprong.open === 'function') {
       acties.push({ label: 'Alle functies', doe: function () { w.RTGSprong.open(); } });
     }
@@ -67,7 +69,6 @@
     return voegAppmenuActiesToe(acties, 'systeemfuncties');
   }
 
-  /* Ook voor /ds/edge-context.js. */
   D.schermActies = schermActies;
 
   E.registreer('navigatie', function () {
@@ -169,7 +170,7 @@
     setTimeout(function () { veld.focus(); }, 0);
   });
 
-  /* Objectacties: een scherm geeft het object en zijn handelingen mee. */
+  /* Objectacties blijven van het scherm. */
   E.registreer('object', function (opties) {
     opties = opties || {};
     var balk = D.balk();

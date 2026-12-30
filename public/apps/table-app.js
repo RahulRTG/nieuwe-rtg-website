@@ -53,7 +53,7 @@ async function laad(submitted){
   }
   let h=$('#tableNieuwe').innerHTML;
   h+='<div class="deel">Gelegenheden</div>';
-  h+= d.events.length ? d.events.map(e=>'<div class="kaart ev" data-id="'+e.id+'"><div class="nm">'+esc(e.naam)+'</div><div class="meta">'+[e.datum?dt(e.datum):'',esc(e.tijd),esc(e.locatie),e.gastenAantal+' gasten'].filter(Boolean).join(' · ')+'</div></div>').join('') : '<div class="kaart"><div class="leeg">Nog geen gelegenheden.</div></div>';
+  h+= d.events.length ? d.events.map(e=>'<button type="button" class="kaart ev" data-id="'+e.id+'"><span class="nm">'+esc(e.naam)+'</span><span class="meta">'+[e.datum?dt(e.datum):'',esc(e.tijd),esc(e.locatie),e.gastenAantal+' gasten'].filter(Boolean).join(' · ')+'</span></button>').join('') : '<div class="kaart"><div class="leeg">Nog geen gelegenheden.</div></div>';
   h+='<div class="deel">De maître</div>'+AIBOX();
   $('#main').innerHTML=h;
   $('#nDoe').onclick=async()=>{ const naam=$('#nN').value.trim(); if(!naam) return meld('Geef de gelegenheid een naam.'); await schrijf('table/zet',{naam,datum:$('#nD').value,tijd:$('#nT').value,locatie:$('#nL').value},['nN','nD','nT','nL']); };
@@ -61,11 +61,11 @@ async function laad(submitted){
   bindAi('table'); W.restore(kept); painted=open; return true;
 }
 function detail(e){
-  let h='<div class="kaart"><div class="nm s-11a745m">'+esc(e.naam)+'</div><div class="meta">'+[e.datum?dt(e.datum):'',esc(e.tijd),esc(e.locatie)].filter(Boolean).join(' · ')+'</div>'+$('#tableNavigatie').innerHTML+'</div>';
-  h+='<div class="kaart"><h2>Gasten</h2>'+((e.gasten||[]).length?e.gasten.map(g=>'<div class="item"><div class="b"><b>'+esc(g.naam)+'</b> <small>'+[g.tafel?'tafel '+esc(g.tafel):'',esc(g.dieet),esc(g.notitie)].filter(Boolean).join(' · ')+'</small></div><button class="weg" data-gast="'+g.id+'">×</button></div>').join(''):'<div class="leeg">Nog geen gasten.</div>')
-    +'<div class="rij h-mt60"><input class="veld" id="gN" placeholder="naam"><input class="veld" id="gT" placeholder="tafel"><input class="veld" id="gDi" placeholder="dieet"></div><div class="h-mt50"><button class="knop stil" id="gAdd">+ gast</button></div></div>';
-  h+='<div class="kaart"><h2>Menu</h2>'+((e.menu||[]).length?e.menu.map(m=>'<div class="item"><div class="b"><small>'+esc(m.gang)+'</small> <b>'+esc(m.gerecht)+'</b>'+(m.wijn?' <small>· '+esc(m.wijn)+'</small>':'')+'</div><button class="weg" data-menu="'+m.id+'">×</button></div>').join(''):'<div class="leeg">Nog geen menu.</div>')
-    +'<div class="rij h-mt60"><input class="veld" id="mG" placeholder="gang"><input class="veld" id="mGe" placeholder="gerecht"><input class="veld" id="mW" placeholder="wijn"></div><div class="h-mt50"><button class="knop stil" id="mAdd">+ gerecht</button></div></div>';
+  let h='<div class="kaart"><div class="nm tafel-naam">'+esc(e.naam)+'</div><div class="meta">'+[e.datum?dt(e.datum):'',esc(e.tijd),esc(e.locatie)].filter(Boolean).join(' · ')+'</div>'+$('#tableNavigatie').innerHTML+'</div>';
+  h+='<div class="kaart"><h2>Gasten</h2>'+((e.gasten||[]).length?e.gasten.map(g=>'<div class="item"><div class="b"><b>'+esc(g.naam)+'</b> <small>'+[g.tafel?'tafel '+esc(g.tafel):'',esc(g.dieet),esc(g.notitie)].filter(Boolean).join(' · ')+'</small></div><button class="weg" aria-label="Gast verwijderen" data-gast="'+g.id+'">×</button></div>').join(''):'<div class="leeg">Nog geen gasten.</div>')
+    +'<div class="rij tafel-acties"><input class="veld" id="gN" aria-label="Naam gast" placeholder="naam"><input class="veld" id="gT" aria-label="Tafel" placeholder="tafel"><input class="veld" id="gDi" aria-label="Dieet" placeholder="dieet"></div><div class="tafel-acties"><button class="knop stil" id="gAdd" data-ds-actie="Gast toevoegen">Gast toevoegen</button></div></div>';
+  h+='<div class="kaart"><h2>Menu</h2>'+((e.menu||[]).length?e.menu.map(m=>'<div class="item"><div class="b"><small>'+esc(m.gang)+'</small> <b>'+esc(m.gerecht)+'</b>'+(m.wijn?' <small>· '+esc(m.wijn)+'</small>':'')+'</div><button class="weg" aria-label="Gerecht verwijderen" data-menu="'+m.id+'">×</button></div>').join(''):'<div class="leeg">Nog geen menu.</div>')
+    +'<div class="rij tafel-acties"><input class="veld" id="mG" aria-label="Gang" placeholder="gang"><input class="veld" id="mGe" aria-label="Gerecht" placeholder="gerecht"><input class="veld" id="mW" aria-label="Wijn" placeholder="wijn"></div><div class="tafel-acties"><button class="knop stil" id="mAdd" data-ds-actie="Gerecht noteren">Gerecht noteren</button></div></div>';
   $('#main').innerHTML=h;
   $('#terug').onclick=()=>{ kies(null); };
   $('#evWeg').onclick=async()=>{ if(!confirm('Deze gelegenheid verwijderen?'))return; await schrijf('table/weg',{id:e.id},[],true); };

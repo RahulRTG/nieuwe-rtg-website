@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl" data-rtg-thema="bordeaux">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -7,64 +7,11 @@
 <title>Table · Lifestyle Pass</title>
 <link rel="icon" href="/icons/partners.svg">
 <link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  :root{ --bg:var(--rtg-bg); --card:var(--rtg-card); --card2:var(--rtg-card2); --line:var(--rtg-line);
-    --txt:var(--rtg-txt); --muted:var(--rtg-muted); --soft:var(--rtg-soft); --burgundy:#C23A5E; --gold:#A98F1C; }
-  *{margin:0;padding:0;box-sizing:border-box;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;padding-bottom:3rem;}
-  h1,h2{font-family:'Bodoni Moda',serif;font-weight:500;letter-spacing:-.01em;}
-  header{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 86%,transparent));backdrop-filter:blur(8px);padding:1rem 1.1rem .7rem;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:.8rem;}
-  header .ey{font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));}
-  header h1{font-size:1.35rem;}
-  .terug{margin-left:auto;background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:0;padding:.4rem .7rem;font:inherit;font-size:.8rem;cursor:pointer;}
-  main{padding:1.1rem;max-width:760px;margin:0 auto;}
-  .kaart{background:var(--card);border:1px solid var(--line);border-radius:0;padding:1rem 1.1rem;margin-bottom:.9rem;}
-  .kaart h2{font-size:1.05rem;margin-bottom:.5rem;}
-  .ev{cursor:pointer;transition:border-color .2s;}
-  .ev:hover{border-color:var(--gold);}
-  .ev .nm{font-weight:600;font-size:1.05rem;}
-  .ev .meta{font-size:.82rem;color:var(--soft);margin-top:.2rem;}
-  .lbl{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);margin:.5rem 0 .25rem;display:block;}
-  /* markeringen voor het deelmenu: staat het menu er, dan haalt het ze weg;
-     staat het er (nog) niet, dan blijft er een rustige sectiekop staan */
-  .deel{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);margin:1.2rem 0 .5rem;}
-  .veld{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:0;color:var(--txt);font:inherit;font-size:.9rem;padding:.5rem .7rem;}
-  .rij{display:flex;gap:.5rem;flex-wrap:wrap;}
-  .rij>*{flex:1;min-width:6rem;}
-  .knop{background:var(--gold);color:#000;border:none;border-radius:0;font:inherit;font-weight:600;font-size:.85rem;padding:.5rem 1rem;cursor:pointer;}
-  .knop.stil{background:transparent;color:var(--txt);border:1px solid var(--line);font-weight:400;}
-  .item{border-top:1px solid var(--line);padding:.5rem 0;display:flex;gap:.6rem;align-items:flex-start;font-size:.9rem;}
-  .item:first-child{border-top:0;}
-  .item .b{flex:1;min-width:0;}
-  .item .b small{color:var(--soft);}
-  .weg{background:transparent;border:1px solid var(--line);color:var(--soft);border-radius:0;width:1.8rem;height:1.8rem;cursor:pointer;flex-shrink:0;}
-  .weg:hover{border-color:var(--gold);color:var(--txt);}
-  .leeg{color:var(--soft);font-size:.86rem;padding:.4rem 0;}
-  .melding{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);background:var(--card2);border:1px solid var(--line);border-radius:0;padding:.6rem 1rem;font-size:.85rem;opacity:0;transition:opacity .3s;z-index:30;pointer-events:none;}
-  .inlog{text-align:center;padding:2.5rem 1rem;}
-</style>
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/dagkleur.css" rel="stylesheet">
 <script src="/shared/seizoen.js" defer></script>
-<link href="/shared/ios.css" rel="stylesheet">
-<link href="/shared/rtg-worlds-2026.css" rel="stylesheet">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-11a745m:not(#_#_#_){font-size:1.2rem;font-family:Bodoni Moda,serif}
-.s-1ruj7wa:not(#_#_#_){color:var(--burgundy);border-color:var(--burgundy)}
-.s-44g4pt:not(#_#_#_){margin-top:0.5rem;font-size:.92rem;line-height:1.55;color:var(--muted)}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
+<script src="/shared/rtg-world-desktop.js" defer></script>
+<script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 <script src="/shared/adaptief.js" defer></script>
 <script src="/shared/adaptief/grammatica.js" defer></script>
 <script src="/shared/objectverwijzing.js" defer></script>
@@ -72,27 +19,15 @@
 <script src="/shared/adaptief/register.js" defer></script>
 <script src="/shared/adaptief/brug.js" defer></script>
 <script src="/shared/edge/blikveld.js" defer></script>
-<script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
-<script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
-<div class="os-switcher" role="navigation" aria-label="De vier RTG-werelden">
-  <a class="os-switcher__brand" href="/apps/app.html"><b>RTG</b><span>Vier werelden &middot; één kern</span></a>
-  <div class="os-switcher__links">
-    <a href="/apps/rtg.html" aria-current="page"><span>01</span>LivingOS</a>
-    <a href="/apps/kantoor.html"><span>02</span>WorkOS</a>
-    <a href="/apps/reizen.html"><span>03</span>TravelOS</a>
-    <a href="/apps/foundation/os-publiek.html"><span>04</span>FoundationOS</a>
-  </div>
-  <span class="os-switcher__state">Kern verbonden</span>
-</div>
-<header><div><div class="ey">Lifestyle Pass</div><h1>Table</h1></div><a class="terug" href="/apps/lifestyle.html">&#8592; kantoor</a></header>
-<template id="tableNieuwe"><div class="deel">Nieuwe gelegenheid</div><div class="kaart"><h2>Nieuwe gelegenheid</h2><span class="lbl">Naam</span><input class="veld" id="nN" placeholder="Bijv. Zomerdiner"><div class="rij h-mt40"><input class="veld" id="nD" type="date"><input class="veld" id="nT" type="time"><input class="veld" id="nL" placeholder="locatie"></div><div class="h-mt60"><button class="knop" id="nDoe">Aanmaken</button></div></div></template>
-<template id="tableNavigatie"><div style="margin-top:0.75rem;display:flex;gap:.5rem;"><button class="knop stil" id="terug">← alle gelegenheden</button><button class="knop stil s-1ruj7wa" id="evWeg">Verwijderen</button></div></template>
-<template id="tableAi"><div class="kaart"><h2>Vraag de maître</h2><div style="display:flex;gap:.5rem;"><input class="veld h-flex1" id="aiV" placeholder="Bijv. stel een menu voor zes gasten voor"><button class="knop" id="aiK">Vraag</button></div><div id="aiA" class="s-44g4pt"></div></div></template>
+<body class="ds-scherm ds-tafel" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
+<header class="ds-kop"><a class="ds-knop ds-knop--stil" href="/apps/lifestyle.html">← Privékantoor</a><a class="ds-kop__merk" href="/apps/home.html" aria-label="RTG Home">RTG</a></header>
+<header class="ds-tafel__kop" data-rtg-menu-host><p class="ds-label">Samen aan tafel</p><h1>Table</h1><p class="ds-meta">Een gelegenheid voorbereiden, met aandacht voor uw gasten.</p><nav aria-label="Uw planning"><a href="/apps/agenda.html">Agenda</a><a href="/apps/attenties.html">Aandacht</a></nav></header>
+<template id="tableNieuwe"><div class="deel">Nieuwe gelegenheid</div><div class="kaart"><h2>Nieuwe gelegenheid</h2><label class="lbl" for="nN">Naam gelegenheid</label><input class="veld" id="nN" placeholder="Bijv. Zomerdiner"><div class="rij"><input class="veld" id="nD" aria-label="Datum" type="date"><input class="veld" id="nT" aria-label="Tijd" type="time"><input class="veld" id="nL" aria-label="Locatie" placeholder="locatie"></div><div class="tafel-acties"><button class="knop" id="nDoe" data-ds-actie="Gelegenheid aanmaken">Aanmaken</button></div></div></template>
+<template id="tableNavigatie"><div class="rij tafel-acties"><button class="knop stil" id="terug" data-ds-actie="Alle gelegenheden">← alle gelegenheden</button><button class="knop stil" id="evWeg" data-ds-actie="Gelegenheid verwijderen">Verwijderen</button></div></template>
+<template id="tableAi"><div class="kaart"><h2>Vraag de maître</h2><div class="rij"><input class="veld tafel-vraag" id="aiV" aria-label="Vraag aan de maître" placeholder="Bijv. stel een menu voor zes gasten voor"><button class="knop" id="aiK" data-ds-actie="Vraag de maître">Vraag</button></div><div id="aiA" class="tafel-antwoord"></div></div></template>
 <main id="main"><div class="leeg">Laden…</div></main>
-<div class="melding" id="melding"></div>
+<div class="melding" id="melding" role="status" aria-live="polite" aria-atomic="true"></div>
 <script src="/shared/deur.js"></script>
 <script src="/shared/uitvoer.js"></script>
 <script src="/apps/table-werkstuk.js"></script>

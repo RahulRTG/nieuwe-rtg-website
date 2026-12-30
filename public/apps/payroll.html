@@ -177,6 +177,7 @@
       <div class="h-mt60" id="osStroken"></div>
       <div class="rij h-mt60">
         <button class="knop" id="osKeur">Goedkeuren als administrateur</button>
+        <button class="knop" id="osNamens" hidden>Tekenen namens de zaak</button>
         <button class="knop" id="osDef">Definitief maken</button>
         <button class="knop" id="osJournaal">Loonjournaal</button>
         <button class="knop" id="osAangifte">Loonaangifte</button>
@@ -599,9 +600,11 @@ function toonOsRun(run, bevindingen){
   const dicht = run.stand === 'definitief', weg = run.stand === 'vervallen';
   $('#osKeur').hidden = $('#osDef').hidden = dicht || weg;
   $('#osCorrigeer').hidden = !dicht; $('#osVervalt').hidden = dicht || weg; $('#osReden').hidden = weg;
-  const tekens = (run.goedkeuringen || []).map(g => g.rol).join(' + ') || 'nog niemand';
+  const zaakTekende = (run.goedkeuringen || []).some(g => g.rol === 'manager'), v = run.vervanger;
+  $('#osNamens').hidden = dicht || weg || zaakTekende || !v || v.soort !== 'rtg';
+  const tekens = (run.goedkeuringen || []).map(g => g.rol + (g.namens ? ' (' + g.namens + ')' : '')).join(' + ') || 'nog niemand';
   $('#osRunTitel').textContent = 'Loonrun ' + run.periode + ' · ' + run.zaak + ' · ' + run.stand +
-    ' · getekend door: ' + tekens;
+    ' · getekend door: ' + tekens + (v && !zaakTekende && !weg ? ' · ' + VRAAGT[v.soort] : '');
 
   const hoogOpen = bevindingen.filter(b => b.ernst === 'hoog' && b.status === 'open');
   $('#osBevindingen').innerHTML = bevindingen.length
@@ -639,12 +642,13 @@ function toonOsRun(run, bevindingen){
 
 /* De loonruns van de gekozen zaak: een run die al bestaat was na het verversen van
    de pagina niet meer te openen, en een teruggestuurde run was onzichtbaar. */
+const VRAAGT = { rtg: 'de zaak vraagt RTG om te tekenen', eigenaar: 'wacht op de eigenaar', accountant: 'wacht op de accountant van de zaak' };
 const RUNSTAND = { concept: 'wacht op beide handtekeningen', manager: 'zaak heeft getekend', administrateur: 'wacht op de manager van de zaak',
   definitief: 'definitief', vervallen: 'vervallen' };
 async function toonRuns(){
   const d = await api('run/lijst', { code: $('#osZaak').value });
   $('#osRuns').innerHTML = d.runs.length ? d.runs.slice(0, 24).map(r =>
-    '<div class="regel"><b>' + esc(r.periode) + (r.correctieVan ? ' · correctie' : '') + '</b><span class="kpi">' + esc(RUNSTAND[r.stand] || r.stand) +
+    '<div class="regel"><b>' + esc(r.periode) + (r.correctieVan ? ' · correctie' : '') + '</b><span class="kpi">' + esc(RUNSTAND[r.stand] || r.stand) + (r.vervanger && ['concept', 'administrateur'].includes(r.stand) ? ' · ' + VRAAGT[r.vervanger.soort] : '') +
     ' · sinds ' + esc(String(r.at).slice(0, 10)) + (r.vervallen ? ' · ' + (r.vervallen.rol === 'manager' ? 'teruggestuurd door de zaak: ' : '') + esc(r.vervallen.reden) : '') +
     '</span><span class="r"><button class="knop" data-osrun="' + esc(r.id) + '">Open</button></span></div>').join('') : '<div class="leeg">Nog geen loonrun voor deze zaak.</div>';
   $('#osRuns').querySelectorAll('[data-osrun]').forEach(b => b.addEventListener('click', () => openRun(b.dataset.osrun).catch(e => meld(e.message))));
@@ -671,6 +675,13 @@ $('#osKeur').addEventListener('click', async () => {
   if (!OSRUN) return;
   try { await api('run/keur', { runId: OSRUN.id }); const d = await api('run/een', { runId: OSRUN.id });
     OSRUN = d.run; toonOsRun(d.run, d.bevindingen); meld('Getekend als administrateur.'); }
+  catch (e) { meld(e.message); }
+});
+
+$('#osNamens').addEventListener('click', async () => {
+  if (!OSRUN) return;
+  try { const r = await api('run/namens', { runId: OSRUN.id }); await openRun(OSRUN.id);
+    meld('Getekend namens de zaak.' + (r.factuur ? ' Factuur ' + r.factuur.nummer + ' staat bij de zaak.' : '') + ' Een collega tekent als administrateur.'); }
   catch (e) { meld(e.message); }
 });
 

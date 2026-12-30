@@ -1477,10 +1477,12 @@
     "payroll-os": [
       "codenaamVan",
       "dienstverbandToets",
+      "facturatie",
       "findSupplier",
       "naamAuth",
       "notifySupplier",
-      "payrollOS"
+      "payrollOS",
+      "zaakAbonnement"
     ],
     "payroll-os-dekking": [
       "payrollOS"

@@ -22,10 +22,8 @@
    met een tweede tabblad omheen te lopen. En niemand keurt zijn eigen
    salariswijziging goed: wie in de run staat, keurt de run niet.
 
-   WAAROM ELKE RUN ZIJN REGELVERSIE VASTHOUDT. Overdoen moet tot op de cent
-   hetzelfde opleveren, ook een jaar later, ook nadat de tarieven drie keer zijn
-   bijgewerkt. De run bewaart daarom de versie waarmee hij is gerekend en de
-   motor krijgt bij een herberekening precies dat pakket terug. */
+   ELKE RUN HOUDT ZIJN REGELVERSIE VAST. Overdoen moet tot op de cent hetzelfde
+   opleveren, ook nadat de tarieven zijn bijgewerkt. */
 'use strict';
 
 /* DE OMVANG MELDEN. Een loonrun is EEN rij met vierhonderd stroken erin, en
@@ -90,9 +88,15 @@ function maakRun({ opslag, save, nu, crypto, motor, regelpakket, componenten }) 
   }
 
   /* ---------- goedkeuren ---------- */
-  function keurGoed(runId, rol, door, wieBenIk) {
+  /* `namens`: wie er voor de zaak tekende als dat geen manager was (./vervangtekenaar.js). */
+  function keurGoed(runId, rol, door, wieBenIk, namens) {
     const run = vind(runId);
     if (!run) return { status: 404, error: 'Deze loonrun kennen we niet.' };
+    const r = zetHandtekening(run, rol, door, wieBenIk, namens);
+    if (r.ok) save();
+    return r;
+  }
+  function zetHandtekening(run, rol, door, wieBenIk, namens) {
     if (run.stand === 'definitief') return { status: 409, error: 'Deze loonrun is definitief; maak een correctierun.' };
     if (run.stand === 'vervallen') return { status: 409, error: 'Deze loonrun is vervallen.' };
     if (!door) return { status: 400, error: 'Noteer wie goedkeurt.' };
@@ -110,10 +114,9 @@ function maakRun({ opslag, save, nu, crypto, motor, regelpakket, componenten }) 
     if (run.goedkeuringen.some(g => g.door === door))
       return { status: 403, error: 'De tweede goedkeuring moet van iemand anders komen.' };
 
-    run.goedkeuringen.push({ rol, door, at: tijd() });
+    run.goedkeuringen.push({ rol, door, at: tijd(), ...(namens ? { namens } : {}) });
     run.stand = rol === 'manager' ? 'manager' : 'administrateur';
-    stempel(run, 'goedgekeurd', door, { rol });
-    save();
+    stempel(run, 'goedgekeurd', door, { rol, ...(namens ? { namens } : {}) });
     return { ok: true, stand: run.stand, goedkeuringen: run.goedkeuringen };
   }
 
@@ -165,7 +168,7 @@ function maakRun({ opslag, save, nu, crypto, motor, regelpakket, componenten }) 
   const { corrigeer, laatVervallen } = require('./correctie').maakCorrectie({ save, nu, crypto, motor, regelpakket,
     componenten, vind, bak, kort, stempel });
 
-  return { open, keurGoed, maakDefinitief, corrigeer, laatVervallen, lijst, haal: haalRun, strokenVan, STANDEN };
+  return { open, keurGoed, zetHandtekening, maakDefinitief, corrigeer, laatVervallen, lijst, haal: haalRun, strokenVan, STANDEN };
 }
 
 module.exports = { maakRun, STANDEN };

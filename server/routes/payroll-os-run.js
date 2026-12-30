@@ -68,12 +68,13 @@ module.exports = (kern) => {
   });
 
   app.post('/api/office/payroll/run/lijst', officeAuth, (req, res) =>
-    res.json({ ok: true, runs: payrollOS.run.lijst((req.body || {}).code) }));
+    res.json({ ok: true, runs: payrollOS.run.lijst((req.body || {}).code).map(r => ({ ...r,
+      vervanger: payrollOS.vervanger.beeld(payrollOS.run.haal(r.id)) })) }));
 
   app.post('/api/office/payroll/run/een', officeAuth, (req, res) => {
     const r = payrollOS.run.haal(String((req.body || {}).runId || ''));
     if (!r) return res.status(404).json({ error: 'Deze loonrun kennen we niet.' });
-    res.json({ ok: true, run: r, bevindingen: payrollOS.controles.van(r.id) });
+    res.json({ ok: true, run: { ...r, vervanger: payrollOS.vervanger.beeld(r) }, bevindingen: payrollOS.controles.van(r.id) });
   });
 
   /* Goedkeuren: de administrateur tekent hier, de manager aan de zaakkant. */
@@ -128,5 +129,6 @@ module.exports = (kern) => {
      en de loonaangifte -- staan in ./payroll-os-uitgang.js. Ze horen bij elkaar
      (ze moeten alle drie hetzelfde zeggen) en dit bestand ging over de 10 KB. */
   require('./payroll-os-uitgang')(kern);
+  require('./payroll-os-vervanger')(kern, { antwoord, tekenaar, invoer });
 
 };

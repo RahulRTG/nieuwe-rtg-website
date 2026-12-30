@@ -96,7 +96,7 @@ De belangrijkste vondst van dit document, en hij stuurt de volgorde.
 | een eerlijke verdeling | `kern/beveiliging/rooster/aanvragen.js` | sorteert op de minste uren: op wat iemand TOEKOMT, niet op wat hij waard is |
 | rust over middernacht | `kern/beveiliging/rooster/rust.js` | te weinig rust is een waarschuwing, geen verbod (ARBEID.md par. 4) |
 | dienstverband | `kern/concern/employment.js`, `kern/concern/aanname.js` | aan de entiteit, op codenaam |
-| loon | `kern/payroll/` | de loonrun leest het dienstverband |
+| loon | `kern/payroll/` | de loonrun leest het dienstverband; staat de enige manager er zelf in, dan tekent de eigenaar, een aangewezen accountant of RTG (`vervangtekenaar.js`, besluit van 30 december 2026) |
 | loopbaanbewijs | `kern/carriereledger/` | er komt alleen iets bij; intrekken wist niets |
 
 **RTG's eigen kantoor heeft hier niets van.** Een RTG-medewerker komt binnen

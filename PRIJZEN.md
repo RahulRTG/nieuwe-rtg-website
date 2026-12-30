@@ -2065,3 +2065,13 @@ automatisch aanvullen met maandmaximum).
    **niet-leden** met een eigen machtiging waarvan nog niets wordt geïnd. Open
    blijft: het incassocontract van de stichting en de koppeling met haar bank.
 3. **Serviceprofielen** per pas (§7.3) blijven open.
+
+### 10.6 RTG tekent een loonrun namens een zaak — VASTGESTELD 30 december 2026
+
+Staat de enige manager zelf in de loonrun, dan mag hij hem niet tekenen. De eigenaar of een
+accountant tekent zonder kosten. Tekent een medewerker van RTG, dan kost dat **€ 5 per keer**,
+zonder btw (€ 6,05 met 21%). Het bedrag staat in `kern/commercie/tarieven.js` als
+`payroll.handtekening_centen`; geen scherm kent het zelf. De manager ziet het vooraf en
+bevestigt het, en de factuur ontstaat samen met de handtekening
+(`kern/payroll/vervangtekenaar.js`). Voor een zaak buiten Nederland zonder vastgestelde btw
+kan RTG niet tekenen; dan blijven de eigenaar en de accountant over.

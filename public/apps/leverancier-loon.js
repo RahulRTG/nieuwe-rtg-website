@@ -3,19 +3,18 @@
    Twee stapels die op een mens wachten:
      uren     wie vergat uit te klokken (routes/staff/klok-herstel.js): een
               doorgegeven eindtijd nakijken, of zelf een dienst afsluiten/bijboeken
-     loonrun  de handtekening van de manager (routes/payroll-os-zaak.js); de
-              tweede zet het loonkantoor. Klopt er iets niet: terug, met een reden.
+     loonrun  de handtekening van de manager; de tweede zet het loonkantoor. Staat hij
+              er zelf in, dan tekent een ander (leverancier-loon-teken.js).
 
-   Los script naast de bundel, zoals leverancier-hr.js: deel 16z zet de
-   wortel neer, deel 22a geeft de context door. */
+   Los script naast de bundel: deel 16z zet de wortel neer, deel 22a de context. */
 (function(){
   'use strict';
-  let ctx = null, uren = null, runs = null, bev = {}, open = null, bezig = false, fout = '';
+  let ctx = null, uren = null, runs = null, bev = {}, tek = {}, open = null, bezig = false, fout = '';
   const T = (k, nl) => (ctx && ctx.T) ? ctx.T(k, nl) : nl;
   const esc = s => ctx.esc(s == null ? '' : s);
   const op = iso => new Date(iso).toLocaleString(document.documentElement.lang || undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   const geld = (centen, munt) => { try { return new Intl.NumberFormat(document.documentElement.lang || undefined, { style: 'currency', currency: munt || 'EUR' }).format((centen || 0) / (munt === 'JPY' ? 1 : 100)); } catch(e){ return String((centen || 0) / 100); } };
-  // een datumveld toont de klok van dit toestel, niet UTC
+  // de klok van dit toestel, niet UTC
   const lokaal = iso => { const d = new Date(iso); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
   const veld = id => { const e = document.getElementById(id); return e ? e.value.trim() : ''; };
   const alsIso = v => { const d = new Date(v); return isNaN(d) ? '' : d.toISOString(); };
@@ -76,7 +75,7 @@
         (open === r.id ? '<div class="st-form">' +
           (lijst.length ? lijst.map(b => '<div class="tkc-who">' + esc(b.uitleg) + (b.status !== 'open' ? ' (' + esc(b.verklaring || b.status) + ')' : '') + '</div>').join('')
             : '<div class="tkc-who">' + T('hl.geenbev', 'Er zijn geen bijzonderheden gevonden.') + '</div>') +
-          (magKeur ? '<div class="tkc-who">' + T('hl.vierogen', 'U tekent voor de zaak. Het loonkantoor zet de tweede handtekening; daarna is de loonrun definitief.') + '</div>' +
+          (magKeur && tek[r.id] && tek[r.id].zelfInRun ? window.RTGLoonTeken.kaart(r, tek[r.id], T, esc, geld) : magKeur ? '<div class="tkc-who">' + T('hl.vierogen', 'U tekent voor de zaak. Het loonkantoor zet de tweede handtekening; daarna is de loonrun definitief.') + '</div>' +
             '<button class="obtn primary" data-hlkeur="' + esc(r.id) + '">' + T('hl.keur', 'Goedkeuren') + '</button>' : '') +
           (magKeur || getekend ? '<label>' + T('hl.watmis', 'Klopt er iets niet? Schrijf wat.') + '<input class="st-in" id="hlTerug" maxlength="300"></label>' +
             '<button class="obtn" data-hlterug="' + esc(r.id) + '">' + T('hl.terug', 'Terugsturen') + '</button>' : '') + '</div>' : '');
@@ -97,13 +96,16 @@
     catch(e){ knop.disabled = false; ctx.toast(e.message); }
   }
 
+  async function bekijk(id){ const r = await ctx.api('/supplier/payroll/bevindingen', { runId: id }); bev[id] = r.bevindingen || []; tek[id] = r.tekenen; }
+
   async function klik(e){
     const b = e.target.closest('button'); if (!b) return;
     const d = b.dataset;
+    if (d.hlwie) return window.RTGLoonTeken.klik(b, tek[open], ctx, T, () => bekijk(open).then(teken));
     if (d.hlopen){ open = open === d.hlopen ? null : d.hlopen; return teken(); }
     if (d.hlrun){
       if (open === d.hlrun){ open = null; return teken(); }
-      try { bev[d.hlrun] = (await ctx.api('/supplier/payroll/bevindingen', { runId: d.hlrun })).bevindingen || []; open = d.hlrun; } catch(err){ ctx.toast(err.message); }
+      try { await bekijk(d.hlrun); open = d.hlrun; } catch(err){ ctx.toast(err.message); }
       return teken();
     }
     if (d.hlgoed) return doe(b, '/staff/klok/beoordeel', { id: d.hlgoed, besluit: 'goed' }, T('hl.ok', 'Goedgekeurd. De medewerker krijgt bericht.'));

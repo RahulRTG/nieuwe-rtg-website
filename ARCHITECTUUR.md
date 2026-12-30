@@ -172,7 +172,7 @@ domein. Alle vijf getallen staan in `NORM.json` aan een ratel en mogen alleen za
 domein van buiten nodig heeft, en dus wat er zou moeten overblijven:
 
 ```
-app(218) auth(136) supplierAuth(69) officeAuth(51) db(44) liveCodename(36) status(33)
+app(218) auth(136) supplierAuth(69) officeAuth(51) db(38) liveCodename(36) status(33)
 accounts(31) schoon(23) rtf(23) boardroomWie(22) managerOnly(22) codenaamVan(21)
 save(20) tooManyTries(14) geenGast(14) express(14) boardroomAuth(14) findSupplier(13)
 crypto(12) keyVanCodenaam(12) appUrl(11) pay(11) anthropic(11) noteFailedTry(10)

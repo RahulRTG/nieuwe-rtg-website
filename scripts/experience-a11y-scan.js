@@ -15,6 +15,10 @@
    30-secondennavigatietime-outs. Drie houdt dezelfde routevoorraad en hetzelfde
    eindoordeel, met voldoende ruimte voor een expliciete fail-closed uitslag.
 
+   In CI meet elk deel op een eigen machine (experience-a11y-deel.js) en leest de proef de
+   drie enveloppen uit RTG_EXPERIENCE_A11Y_DELEN; zie lib/experience/a11y-delen.js.
+   Zonder die map meet deze adapter zelf, zoals voorheen.
+
    Dit is geen tweede meter. Een ontbrekend deel, dubbele route, afwijkende
    browser, schermgat of globale budgetoverschrijding laat het oordeel zakken en
    er wordt dan geen samengevoegde Experience-meting geschreven. */
@@ -24,6 +28,7 @@ const path = require('node:path');
 const cp = require('node:child_process');
 const { kringVan, zelfdeProces } = require('./lib/afbouw-afloop');
 const processen = require('./lib/experience/a11y-processes');
+const aanlevering = require('./lib/experience/a11y-delen');
 
 const ROOT = path.join(__dirname, '..');
 const DELEN = 3;
@@ -36,11 +41,12 @@ function staart(bestand, regels = 80) {
   catch (_) { return ''; }
 }
 
-async function scan({ metingUit, root = ROOT, timeoutMs = BUDGET_MS }) {
+async function scan({ metingUit, root = ROOT, timeoutMs = BUDGET_MS, alleen = null, aangeleverd = null, kandidaat = {} }) {
   if (!metingUit) throw new Error('--meting=<bestand> is verplicht.');
   if (!Number.isInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > BUDGET_MS) {
     throw new Error('Ongeldig Experience-a11y-procesbudget.');
   }
+  if (alleen !== null && (!Number.isInteger(alleen) || alleen < 1 || alleen > DELEN)) throw new Error('Onbekend a11y-deel.');
   if (process.platform === 'win32') throw new Error('Experience-a11y vereist geïsoleerde POSIX-procesgroepen.');
   const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-experience-a11y-delen-'));
   const kinderen = new Set(), afsluitingen = new Map(), journals = new Map(), logs = [];
@@ -142,7 +148,18 @@ async function scan({ metingUit, root = ROOT, timeoutMs = BUDGET_MS }) {
   try {
     // Alleen deze nieuwe ronde kan een meting opleveren, nooit een oud bestand.
     fs.rmSync(metingUit, { force: true });
-    const resultaten = await Promise.all(Array.from({ length: DELEN }, (_, i) => meet(i + 1)));
+    let resultaten;
+    if (aangeleverd !== null) {
+      try {
+        resultaten = aanlevering.lees(aangeleverd, { delen: DELEN, ...kandidaat }).map(({ nummer, meting: inhoud }) => {
+          const meting = path.join(map, `deel-${nummer}.json`);
+          fs.writeFileSync(meting, JSON.stringify(inhoud));
+          return { nummer, status: 0, meting };
+        });
+      } catch (fout) { return { status: 1, log: '[experience-a11y] aangeleverde delen geweigerd: ' + fout.message }; }
+    } else {
+      resultaten = await Promise.all((alleen ? [alleen] : Array.from({ length: DELEN }, (_, i) => i + 1)).map(meet));
+    }
     const mislukt = resultaten.filter(resultaat => resultaat.status !== 0 || !fs.existsSync(resultaat.meting));
     if (onderbroken || opruimfout || mislukt.length) {
       meld('[experience-a11y] onvolledig: ' + (onderbroken || (opruimfout ? 'opruimen mislukt' : 'deel mislukt')));
@@ -155,6 +172,11 @@ async function scan({ metingUit, root = ROOT, timeoutMs = BUDGET_MS }) {
       return { status: 1, log: logs.join('\n') };
     }
 
+    // Een los deel velt geen oordeel; het levert alleen zijn ruwe meting af.
+    if (alleen) {
+      fs.copyFileSync(resultaten[0].meting, metingUit);
+      return { status: 0, log: staart(resultaten[0].log) };
+    }
     const oordeel = cp.spawnSync(process.execPath,
       ['scripts/a11y-oordeel.js', map, `--delen=${DELEN}`, `--meting=${metingUit}`], {
         cwd: root, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024,
@@ -185,4 +207,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { scan, BUDGET_MS };
+module.exports = { scan, BUDGET_MS, DELEN };

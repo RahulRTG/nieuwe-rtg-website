@@ -3,8 +3,8 @@
  "uitleg": "Lezers van bewijs- en gezagsstate die een ONLEESBAAR bestand als een AFWEZIG bestand behandelen. Bewijs kent drie toestanden (bestaat+geldig, bestaat+ongeldig, bestaat niet) en een catch die op null valt, maakt van de tweede de derde -- en leeg betekent in dit huis bijna overal \"geen beperking\". De spiegel van STILSPOOR.json: die meet schrijvers wier falen wordt opgegeten, deze meet lezers die het onderscheid verliezen. Nooit optellen.",
  "grens": "Lexicaal, dus een ONDERGRENS: de werkelijke schuld is minstens dit. server/ en scripts/ worden nooit opgeteld -- daar staat een handeling tegenover een meting. `smeltSamen` mag alleen dalen, `bewijslezingen` alleen stijgen: een schuld die daalt doordat de meter blind wordt, is de gevaarlijkste vorm van vooruitgang.",
  "stempel": {
-  "op": "2026-12-30T07:49:14.239Z",
-  "commit": "ebde9f7db",
+  "op": "2026-12-30T07:56:26.580Z",
+  "commit": "eec4eae88",
   "boomVuil": false,
   "boomAnders": 6,
   "instrument": "scripts/stillezing.js",
@@ -486,6 +486,7 @@
     "scripts/lib/schermbron-hash.js",
     "scripts/lib/schermbron.js",
     "scripts/lib/schermbronnen.js",
+    "scripts/lib/schermkopie.js",
     "scripts/lib/schermleugen.js",
     "scripts/lib/schermroutepaden.js",
     "scripts/lib/schermsuite-bewijs.js",
@@ -8000,7 +8001,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 3175,
+    "regel": 3173,
     "leest": [
      "BELOFTE.json"
     ],
@@ -8008,7 +8009,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 3389,
+    "regel": 3387,
     "leest": [
      "APPWERKT.json"
     ],
@@ -8016,7 +8017,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 3502,
+    "regel": 3500,
     "leest": [
      "SLO.json"
     ],
@@ -8024,7 +8025,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 4985,
+    "regel": 4983,
     "leest": [
      "MUTATIECONTRACT.json"
     ],
@@ -8032,7 +8033,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 5489,
+    "regel": 5487,
     "leest": [
      "APPWERKT.json",
      "MUTATIECONTRACT.json"
@@ -8041,7 +8042,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 5760,
+    "regel": 5758,
     "leest": [
      "TEKSTOPPERVLAK.json"
     ],
@@ -8049,7 +8050,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 5936,
+    "regel": 5934,
     "leest": [
      "EERSTEMINUUT.json"
     ],
@@ -8057,7 +8058,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 5949,
+    "regel": 5947,
     "leest": [
      "NORM.json"
     ],
@@ -8065,7 +8066,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 6164,
+    "regel": 6162,
     "leest": [
      "APPWERKT.json"
     ],

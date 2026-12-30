@@ -14,7 +14,7 @@ module.exports = {
       { id: kort(lijf(req).id, 40), tekst: kort(lijf(req).tekst, 4000) })));
     app.post('/api/service/klachten', auth, (req, res) => veilig(res, () => klacht.lidKlachten(req.session.key)));
   },
-  kantoor(app, poorten, veilig, klacht) {
-    app.post('/api/office/service/klachten', ...poorten, (req, res) => veilig(res, () => klacht.balieKlachtRij(req.balieKey)));
+  kantoor(app, { officeAuth, balieAuth }, veilig, klacht) {
+    app.post('/api/office/service/klachten', officeAuth, balieAuth, (req, res) => veilig(res, () => klacht.balieKlachtRij(req.balieKey)));
   }
 };

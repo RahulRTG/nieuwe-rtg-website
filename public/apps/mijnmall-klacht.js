@@ -13,7 +13,7 @@ let klachtBestellingen = [];
 
 function klachtFormulier(box, uitleg, label, verstuur) {
   if (box.querySelector('form')) { box.querySelector('textarea').focus(); return; }
-  const id = 'klachtTekst' + Math.random().toString(36).slice(2, 8);
+  const id = RTGId('klachtTekst');
   box.insertAdjacentHTML('beforeend', '<form data-klachtvorm><p class="oms">' + esc(uitleg) + '</p>' +
     '<label class="meta" for="' + id + '">Uw uitleg</label>' +
     '<textarea class="veld" id="' + id + '" rows="4" maxlength="1000" required></textarea>' +
@@ -39,7 +39,7 @@ const klachtOver = (box, soort, ref) => klachtFormulier(box, 'Wat ging er mis? E
   (tekst) => api('/api/service/klacht', { soort, ref, tekst }));
 
 function klachtKaart(k) {
-  const datum = (v) => new Date(v).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' });
+  const datum = (v) => new Date(v).toLocaleDateString(document.documentElement.lang || undefined, { day: 'numeric', month: 'long' });
   return '<div class="kaart" data-klacht="' + esc(k.id) + '" tabindex="-1"><h3>' + esc(k.over ? k.over.titel : 'Klacht') + '</h3>' +
     '<p class="meta">' + esc(KLACHT_STAND[k.status] || k.status) + ' &middot; ingediend op ' + esc(datum(k.at)) + '</p>' +
     '<p class="oms">' + esc(k.tekst) + '</p>' +

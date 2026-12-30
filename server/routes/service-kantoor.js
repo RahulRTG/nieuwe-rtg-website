@@ -38,7 +38,7 @@ module.exports = (kern) => {
     next();
   }
 
-  require('./service-klacht').kantoor(app, [officeAuth, balieAuth], veilig, kern.hulpBalie.serviceKlacht);
+  require('./service-klacht').kantoor(app, { officeAuth, balieAuth }, veilig, kern.hulpBalie.serviceKlacht);
   /* Wie er meldt als het geen lid is, en wat er van die zaak open staat, komt
      uit ./service-kantoor-zaakbeeld.js. De naad ligt op een echte grens: dat
      bestand is het enige dat de LEVERANCIERSlaag aanraakt, en het draagt de

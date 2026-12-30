@@ -66,7 +66,8 @@ function werker(vensters) {
   const luisteraars = {}, geopend = [], getoond = [];
   const self = { addEventListener: (n, f) => { luisteraars[n] = f; }, RTGPassAssets() {}, registration: { showNotification: (t, o) => { getoond.push(o); return Promise.resolve(); } },
     clients: { matchAll: async () => vensters, openWindow: async u => { geopend.push(u); } } };
-  vm.runInNewContext(lees('public/sw.js'), { self, importScripts() {}, caches: {}, location: { origin: 'https://x' }, URL, Response, Request, fetch() {}, console });
+  const wereld = vm.createContext({ self, importScripts: (...p) => p.filter(x => x.endsWith('sw-push.js')).forEach(x => vm.runInContext(lees('public' + x), wereld)), caches: {}, location: { origin: 'https://x' }, URL, Response, Request, fetch() {}, console });
+  vm.runInContext(lees('public/sw.js'), wereld);
   const roep = async (naam, e) => { let p; e.waitUntil = x => { p = x; }; luisteraars[naam](e); await p; };
   return { geopend, getoond, tik: async payload => {
     await roep('push', { data: { json: () => payload } });

@@ -13635,3 +13635,16 @@ gewijzigd. Bewijs: `../bronnen/main-7abc-integratie/experience-ingang-export/man
 Volledige nieuwe CI blijft vereist. Voorbereiding op tussenbron `e85a2d143`
 stopte correct bij een achterhaalde Experience-projectie (19/20 stappen groen);
 projecties worden na deze samenhangende reparaties opnieuw afgeleid.
+
+### Gezamenlijke integratie: mail- en Office-bediening
+
+Remote schermdeel 5 op `f0e447f1d` vond vervangen mailselectoren en een Office-
+meting die de zichtbare DS-lippen niet kende. Mailketens openen Alle post nu
+via de bestaande DS-actiehelper. Office meet dezelfde laatste documentactie
+tegen de werkelijk zichtbare Edge, inclusief haar ruststand. Alle drie hele
+browserbestanden slagen 14/14 zonder skips: campagnelinks en klikprivacy,
+mailinstellingen, alle documentsoorten, autosave, oude antwoorden en geweigerde
+verwijdering blijven getoetst. Schuldreductie: verouderde testingangen hersteld.
+Consolidatie: bestaande DS-helper en geometriecontrole. Retirement: oude
+selectoren vervangen; geen productcode of inhoudelijke assertie verwijderd.
+Bewijs: `../bronnen/main-7abc-integratie/mail-office/manifest.json`.

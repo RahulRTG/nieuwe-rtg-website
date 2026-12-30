@@ -12,7 +12,7 @@
    Draai: npm run e2e */
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { startServer, letOpFouten, laadPlaywright, browserOpties, geenBrowser, edgeActies } = require('./helper');
+const { startServer, letOpFouten, laadPlaywright, browserOpties, geenBrowser } = require('./helper');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -51,8 +51,7 @@ test('instellingen op het scherm: handtekening, afwezigheid, alias en regel doen
     letOpFouten(page, fouten);
     await page.addInitScript((tok) => { localStorage.setItem('rtg_member_token', tok); }, aTok);
     await page.goto(base + '/apps/rtmail.html', { waitUntil: 'domcontentloaded' });
-    await edgeActies(page);
-    await page.locator('.rtg-adaptive-controls').getByRole('button', { name: /Alle post$/i }).click();
+    await require('./lib/persoonlijk-ds').openActie(page, /Alle post$/i);
     await page.waitForSelector('#instKnp', { timeout: 15000 });
     assert.equal(await page.evaluate(() => document.body.scrollWidth <= document.body.clientWidth), true,
       'zoeken en instellingen blijven binnen het mobiele postvak');

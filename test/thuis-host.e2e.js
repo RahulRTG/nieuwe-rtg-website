@@ -55,8 +55,8 @@ for (const [wat, slepen, vinger] of [['met de muis komt de tik aan', 0], ['met d
     try {
       await ctx.addInitScript((t) => { localStorage.setItem('rtg_member_token', t); localStorage.setItem('rtg_lang', 'nl'); localStorage.setItem('rtg_cookieinfo_v1', '1'); }, host.token);
       const page = await ctx.newPage(), fouten = letOpFouten(page, []);
-      let laat; const wacht = new Promise((r) => { laat = r; });
-      await page.route('**/shared/interface/world-desktop-surface.js*', async (r) => { await wacht; await r.continue(); });
+      let laat, gevraagd; const wacht = new Promise((r) => { laat = r; }), kaderKomt = new Promise((r) => { gevraagd = r; });
+      await page.route('**/shared/interface/world-desktop-surface.js*', async (r) => { gevraagd(); await wacht; await r.continue(); });
       await page.goto(srv.base + '/apps/thuis.html', { waitUntil: 'domcontentloaded' });
       const knop = page.locator('#tabHost'), stil = () => page.evaluate(() => new Promise((klaar) => {
         /* Een halve seconde op dezelfde plek: dan staat de knop stil. */
@@ -65,6 +65,7 @@ for (const [wat, slepen, vinger] of [['met de muis komt de tik aan', 0], ['met d
           if (t !== top) { top = t; sinds = nu; } if (nu - sinds > 500) klaar(); else requestAnimationFrame(kijk); };
         requestAnimationFrame(kijk);
       }));
+      await kaderKomt; // vanaf hier luistert rtg-world-desktop.js, en ligt de verhuizing stil
       await stil();
       const vak = await knop.boundingBox(), x = vak.x + vak.width / 2, y = vak.y + vak.height / 2;
       const cdp = await ctx.newCDPSession(page);
@@ -73,7 +74,14 @@ for (const [wat, slepen, vinger] of [['met de muis komt de tik aan', 0], ['met d
       else { await page.mouse.move(x, y); await page.mouse.down(); }
       laat();
       await page.waitForSelector('body[data-rtg-desktop-state="ready"]');
+      /* Hoever het kader de knop zelf verplaatst, hangt af van wat er al geladen was (gemeten: van 5px
+         tot ver weg). Ligt hij nog onder de vinger, dan komt er 200px bij. */
       await stil();
+      const los = await knop.boundingBox();
+      if (y >= los.y && y <= los.y + los.height) {
+        await page.evaluate(() => { const b = document.createElement('div'); b.style.height = '200px'; document.querySelector('#tabHost').parentElement.before(b); });
+        await stil();
+      }
       const na = await knop.boundingBox();
       assert.ok(y < na.y || y > na.y + na.height, 'de proef klopt: de knop ligt niet meer onder de vinger (' + vak.y + ' naar ' + na.y + ')');
       if (slepen) await (vinger ? raak('touchMove', { x, y: y + slepen }) : page.mouse.move(x, y + slepen));

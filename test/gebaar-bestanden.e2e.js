@@ -229,6 +229,14 @@ test('een veeg zet een bestand in de prullenbak, en de weg terug haalt het eruit
        lade blijft open. Echt scrollen sluit hem wel. */
     await page.evaluate(() => window.dispatchEvent(new Event('scroll')));
     assert.equal(await page.locator('#lijst .gb-lade').count(), 1, 'de lade blijft open zolang de regel op zijn plek staat');
+    /* Ook als de pagina eerst 40px bijschoof en je daarna precies 40px terugscrolt. */
+    await page.evaluate(async () => {
+      const beeld = () => new Promise((k) => requestAnimationFrame(() => requestAnimationFrame(k)));
+      const blok = document.createElement('div'); blok.style.height = '40px'; blok.style.overflowAnchor = 'none';
+      document.querySelector('#lijst').before(blok); window.scrollBy({ top: 40, behavior: 'instant' });
+      await beeld();
+    });
+    assert.equal(await page.locator('#lijst .gb-lade').count(), 1, 'bijschuiven sluit de lade niet');
     await page.evaluate(() => window.scrollBy({ top: -40, behavior: 'instant' }));
     await page.waitForFunction(() => !document.querySelector('#lijst .gb-lade'), null, { timeout: 5000 });
     await page.keyboard.press('Escape');

@@ -105,7 +105,7 @@
       px(h.lade, '--gb-duur', rustig() ? '0ms' : 'var(--rtg-tijd-paneel,180ms)');
       px(h.rij, '--gb-x', (h.kant === 'rechts' ? -h.breed : h.breed) + 'px');
       px(h.lade, '--gb-lade', h.breed + 'px');
-      openLade = { rij: h.rij, kant: h.kant, top: h.rij.getBoundingClientRect().top };
+      openLade = { rij: h.rij, kant: h.kant, top: h.rij.getBoundingClientRect().top, scrol: scrolStand(h.rij), weg: 0 };
       return;
     }
     sluit(h.rij);

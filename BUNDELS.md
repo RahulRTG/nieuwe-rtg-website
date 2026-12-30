@@ -799,7 +799,7 @@ omlaag.
 
 ## `shared/gebaar.js`
 
-`public/shared/gebaar/` -- 8 delen, 1112 regels in de delen
+`public/shared/gebaar/` -- 8 delen, 1129 regels in de delen
 
 | deel | onderwerp |
 |---|---|

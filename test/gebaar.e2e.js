@@ -90,8 +90,12 @@ async function veeg(page, doos, px, losLaten) {
    verandert -- en vlak na een veeg is het nog stil omdat de lade nog moet
    opengaan. Dan meet de bewering erna een scherm dat nog niets heeft gedaan.
    Deze twee wachten op de toestand die de toets daarna beweert. */
-const ladeOpen = (page) => page.waitForFunction(
-  () => !!document.querySelector('#werkdag .gb-lade'), null, { timeout: 15000 });
+/* HELEMAAL open: zolang hij nog opengaat zijn de knoppen half verborgen. Playwright scrolt dan de pagina
+   om de knop in beeld te brengen, en scrollen sluit de lade terecht. */
+const ladeOpen = (page) => page.waitForFunction(() => {
+  const l = document.querySelector('#werkdag .gb-lade');
+  return !!l && l.offsetWidth >= Math.round(parseFloat(l.style.getPropertyValue('--gb-vol')));
+}, null, { timeout: 15000 });
 const ladeDicht = (page) => page.waitForFunction(
   () => !document.querySelector('#werkdag .gb-lade'), null, { timeout: 15000 });
 
@@ -168,6 +172,36 @@ test('de twee laden onder een regel: openen, uitvoeren en de weg terug',
     assert.match(page.url(), /kantoor\.html/,
       'een tik in de lade mag niet doorlekken naar de link waar de regel zelf op zit');
     assert.equal(await laden(page), null, 'na een tik hoort de lade opgeruimd te zijn');
+
+    /* 3b. DE PAGINA LAADT NOG BIJ EN SCHUIFT OP. De lade zelf meldt een scroll zodra de browser een actie
+       in beeld brengt; samen met een verschoven regel leek dat op scrollen, en de lade ging dicht vlak
+       voor de tik. Die viel dan op de regel, en die volgde zijn link. */
+    await veeg(page, await maat(rij), -140, true);
+    await ladeOpen(page);
+    await page.evaluate(() => {
+      const blok = document.createElement('div'); blok.id = 'proefblok'; blok.style.height = '60px';
+      document.querySelector('#werkdag').prepend(blok);
+      document.querySelector('#werkdag .gb-lade').dispatchEvent(new Event('scroll'));
+    });
+    assert.ok(await laden(page), 'een verschoven pagina is geen scrollen: de lade blijft open');
+    // 3c. een tik op de open regel zelf sluit de lade en volgt de link niet
+    const open = await rij.boundingBox();
+    await page.mouse.click(open.x + open.width * 0.3, open.y + open.height / 2);
+    await ladeDicht(page);
+    await page.evaluate(() => { document.querySelector('#proefblok').remove(); return new Promise((k) => setTimeout(k, 300)); });
+    assert.match(page.url(), /kantoor\.html/, 'een tik op een open regel sluit alleen de lade');
+
+    /* 3d. en verhuist de pagina TIJDENS de tik op een actie, dan geldt die actie en niet de link eromheen */
+    await veeg(page, await maat(rij), -140, true);
+    await ladeOpen(page);
+    const actie = await page.locator('#werkdag .gb-lade .gb-doe').nth(1).boundingBox();
+    await page.mouse.move(actie.x + actie.width / 2, actie.y + actie.height / 2);
+    await page.mouse.down();
+    await page.evaluate(() => { const b = document.createElement('div'); b.id = 'proefblok'; b.style.height = '200px'; document.querySelector('#werkdag').prepend(b); });
+    await page.mouse.up();
+    await ladeDicht(page);
+    await page.evaluate(() => { document.querySelector('#proefblok').remove(); return new Promise((k) => setTimeout(k, 300)); });
+    assert.match(page.url(), /kantoor\.html/, 'een verschoven tik op een actie opent de link van de regel niet');
 
     // 4. de andere kant draagt andere acties -- dat is de hele afspraak
     await veeg(page, await maat(rij), 140, true);

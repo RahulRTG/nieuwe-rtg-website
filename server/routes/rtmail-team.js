@@ -2,10 +2,8 @@
    (kern/rtmail-team.js). Staat los van routes/rtmail.js omdat het een eigen
    begrip is -- daar gaat het over JOUW postvak, hier over dat van een functie. */
 module.exports = (kern) => {
-  const { app, auth, rtmail, rtmailTeam, rtmailDossier, rtmailSla, codenaamVan, db, keyVanCodenaam } = kern;
-  const lidCodenaam = req => (req.session.account && req.session.account.codename) || (codenaamVan ? codenaamVan(req.session.key) : null);
-  const lidSoort = (req) => rtmail.soortVoor({ tier: req.session.tier,
-    rollen: ((db && db.data && db.data.accountRollen) || {})[req.session.key] || [] });
+  const { app, auth, rtmail, rtmailTeam, rtmailDossier, rtmailSla, keyVanCodenaam, rtmailIdentiteit } = kern;
+  const { lidCodenaam, lidSoort } = rtmailIdentiteit;
 
   /* ---- teams: een adres dat je samen leest (kern/rtmail-team.js) ----
      Een receptie, een keuken, een boekhouding. De sessie die de kern in gaat

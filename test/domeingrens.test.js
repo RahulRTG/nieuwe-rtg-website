@@ -25,6 +25,57 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { maakDoorkijk } = require('../server/opzet/domeingrens');
 
+test('postidentiteit volgt alleen de actuele sessie en geeft geen opslag of rollenlijst prijs', () => {
+  const db = { data: { accountRollen: { lid: [] } } };
+  const rtmail = require('../server/kern/rtmail-adres');
+  let terugval = 'Stille Vos';
+  const wie = require('../server/kern/rtmail-wie')({ db, rtmail, codenaamVan: key => key === 'lid' ? terugval : null });
+  assert.equal(Object.isFrozen(wie), true);
+  assert.deepEqual(Object.keys(wie).sort(), ['lidAdres', 'lidCodenaam', 'lidSoort', 'zaakAdres']);
+  const req = { session: { key: 'lid', tier: 'rtg', account: { codename: 'Gouden Panter' } },
+    supplier: { code: 'EIGEN' }, body: { key: 'ander', codename: 'Vreemde Naam', rollen: ['kantoor'], code: 'ANDEREZAAK' } };
+  assert.equal(wie.lidAdres(req), 'gouden-panter@rtgpass.rtg');
+  assert.equal(wie.zaakAdres(req), 'eigen@partner.rtg');
+  db.data.accountRollen.lid = ['personeel'];
+  assert.equal(wie.lidSoort(req), 'personeel');
+  assert.equal(wie.lidAdres(req), 'gouden-panter@rahultravelgroup.rtg');
+  db.data = { accountRollen: { lid: [] } };
+  assert.equal(wie.lidAdres(req), 'gouden-panter@rtgpass.rtg', 'intrekking en vervangen opslag worden opnieuw gelezen');
+  delete req.session.account;
+  assert.equal(wie.lidAdres(req), 'stille-vos@rtgpass.rtg');
+  terugval = 'Blauwe Vogel';
+  assert.equal(wie.lidAdres(req), 'blauwe-vogel@rtgpass.rtg', 'geen gecachte codenaam');
+  req.session.key = 'onbekend';
+  assert.equal(wie.lidAdres(req), null, 'de body maakt geen ontbrekende identiteit');
+  assert.equal(Reflect.set(wie, 'lidAdres', () => 'ander@rtgpass.rtg'), false);
+});
+
+test('postidentiteit vervangt brede opslagrechten in alle vijf postrouters', async t => {
+  for (const naam of ['rtmail', 'rtmail-vak', 'rtmail-schrijf', 'rtmail-bestuur', 'rtmail-team']) await t.test(naam, () => {
+    const routes = [], db = { data: {} }, rtmail = require('../server/kern/rtmail-adres');
+    const kern = { db, save() {}, codenaamVan: () => 'Gouden Panter', rtmail, accounts: {},
+      app: { post: (pad, ...handlers) => routes.push({ pad, handlers }) }, auth() {}, supplierAuth() {}, boardroomAuth() {} };
+    kern.rtmailIdentiteit = require('../server/kern/rtmail-wie')(kern);
+    const context = require('../server/opzet/domeingrens').maakVoor(kern)(naam);
+    for (const verboden of ['db', 'save', 'codenaamVan']) {
+      assert.equal(verboden in context, false, naam + ': geen ' + verboden);
+      assert.equal(Reflect.ownKeys(context).includes(verboden), false);
+      assert.throws(() => context[verboden], /domeingrens/);
+      assert.throws(() => { context[verboden] = {}; }, /domeingrens/);
+    }
+    assert.equal(context.rtmailIdentiteit, kern.rtmailIdentiteit);
+    assert.equal(Object.isFrozen(context.rtmailIdentiteit), true);
+    require('../server/routes/' + naam)(context);
+    assert.ok(routes.length > 5, 'de werkelijke router en zijn submodules zijn gemonteerd');
+    for (const { pad, handlers } of routes) {
+      const poort = pad.startsWith('/api/supplier/') ? kern.supplierAuth
+        : pad.startsWith('/api/office/') ? kern.boardroomAuth : kern.auth;
+      assert.equal(handlers[0], poort, pad + ': bestaande authenticatie blijft');
+    }
+    assert.deepEqual(db.data, {}, 'montage schrijft geen postgegevens');
+  });
+});
+
 test('zaakrouters hebben alleen hun actuele werkvormvraag, geen opslagrecht', async t => {
   const gevallen = [['vracht', 'vracht', 403, 8], ['journalistiek', 'redactie', 409, 13], ['reispolis', 'polis', 403, 3], ['zorgwallet', 'polis', 403, 6]];
   for (const [naam, cap, verboden, aantal] of gevallen) await t.test(naam, async () => {

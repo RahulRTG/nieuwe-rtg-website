@@ -34,5 +34,5 @@ module.exports = ({ db, rtmail, codenaamVan }) => {
   // een zaak handelt onder haar eigen code op partner.rtg
   const zaakAdres = (req) => rtmail.adresVoor('zaak', (req.supplier && req.supplier.code) || '');
 
-  return { lidCodenaam, lidSoort, lidAdres, zaakAdres };
+  return Object.freeze({ lidCodenaam, lidSoort, lidAdres, zaakAdres });
 };

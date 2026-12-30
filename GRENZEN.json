@@ -2152,12 +2152,11 @@
       "app",
       "auth",
       "automatisering",
-      "codenaamVan",
-      "db",
       "facturatie",
       "geenGast",
       "leren",
       "rtmail",
+      "rtmailIdentiteit",
       "supplierAuth"
     ],
     "rtmail-bestuur": [
@@ -2165,10 +2164,9 @@
       "auth",
       "boardroomAuth",
       "boardroomWie",
-      "codenaamVan",
-      "db",
       "rtmail",
       "rtmailBewaar",
+      "rtmailIdentiteit",
       "rtmailRecht",
       "supplierAuth",
       "zwaarbewijs"
@@ -2186,10 +2184,9 @@
     "rtmail-schrijf": [
       "app",
       "auth",
-      "codenaamVan",
-      "db",
       "mailSleutel",
       "rtmail",
+      "rtmailIdentiteit",
       "rtmailRegels",
       "rtmailSchrijf",
       "supplierAuth"
@@ -2197,22 +2194,20 @@
     "rtmail-team": [
       "app",
       "auth",
-      "codenaamVan",
-      "db",
       "keyVanCodenaam",
       "rtmail",
       "rtmailDossier",
+      "rtmailIdentiteit",
       "rtmailSla",
       "rtmailTeam"
     ],
     "rtmail-vak": [
       "app",
       "auth",
-      "codenaamVan",
-      "db",
       "rtmail",
       "rtmailAi",
       "rtmailDraad",
+      "rtmailIdentiteit",
       "rtmailVak",
       "supplierAuth"
     ],

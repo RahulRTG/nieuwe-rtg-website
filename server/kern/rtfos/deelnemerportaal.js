@@ -96,7 +96,7 @@ module.exports = (ctx, eigen) => {
 
   function portaal(c) {
     return volg(vindCode(c, SCOPE.lezen), deur => deur.fout
-      ? deur.fout : { ok: true, hulpvraag: beeld(deur.rij, deur.staat) });
+      ? deur.fout : { ok: true, dossier: deur.rij.id, hulpvraag: beeld(deur.rij, deur.staat) });
   }
 
   /* Toestemming intrekken, door de hulpvrager zelf. Dit is dezelfde handeling
@@ -117,6 +117,7 @@ module.exports = (ctx, eigen) => {
           ? { status: 400, error: 'Er staat op dit moment geen toestemming van u vastgelegd. Er wordt dus niets met uw gegevens gedeeld.' }
           : r;
       }
+      if (ctx.casusBericht) ctx.casusBericht.ingetrokken(rij);
       return { ok: true, hulpvraag: beeld(rij, staat),
         melding: 'Uw toestemming is ingetrokken. Wat er al is gedaan blijft in het dossier staan -- dat wissen zou het ' +
           'onbetrouwbaar maken, ook voor u -- maar er gaat niets meer naar een partner en het werk gaat niet verder. ' +

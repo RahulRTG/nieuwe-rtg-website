@@ -88,6 +88,9 @@ module.exports = (state) => {
 
   const vrijwilligerportaal = require('./vrijwilligerportaal')(ctx);
   const deelnemerportaal = require('./deelnemerportaal')(ctx, { toestemmingWegDirect: casus.toestemmingWegDirect });
+  ctx.casusBericht = require('./casusbericht')(ctx, { zichtbaar: deelnemerportaal.OPEN_STAPPEN, UITLEG: deelnemerportaal.UITLEG });
+  // een gemeld aanbod in de wachtrij van het kantoor
+  require('../moderatie-bronnen').inschrijven(db, state.meldLid).set('ruil', ruil.bron);
   const publiek = require('./publiek')(ctx);
   /* De laatste twee ingangen: de medewerker die op pad is (alleen wat aan hem
      is toegewezen) en de gever (alleen zijn eigen giften). Beide leunen op iets
@@ -113,7 +116,7 @@ module.exports = (state) => {
     netwerk, inkoop, uitwisseling, campagnes, koppeling,
     bestuur, beleid, jaarverslag, risico, herkomst, meldcode, beschermzaak, opvang,
     vrijwilligerportaal, deelnemerportaal, publiek,
-    ...require('./vergeet')({ gift, aanmelding: vrijwilligerportaal.aanmelding }),
+    ...require('./vergeet')({ gift, ruil, winkel, aanmelding: vrijwilligerportaal.aanmelding }), hulpvraagRonde: () => ctx.casusBericht.ronde(),
     veld, donateur, codeRoteren: require('./coderoteer')(ctx, { partners, gemeente, ondernemers }),
     VLAGGEN: ctx.VLAGGEN, ROLLEN: ctx.ROLLEN
   } };

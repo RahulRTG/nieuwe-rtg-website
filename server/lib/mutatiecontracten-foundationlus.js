@@ -15,6 +15,7 @@ const ACHTTIEN = 'test/lus-achttien.test.js: de overgang via de echte routes, du
 const VRIJWILLIGER = 'test/lus-vrijwilliger.test.js: aanmelden, besluit, uren, stoppen, verloop en wissen via de echte routes, elke stap twee keer';
 const OPVANG = 'test/lus-opvang.test.js: aanvragen, weigeren, toezeggen, terugnemen, afronden en verloop via de echte routes, elke stap twee keer';
 const GIFTPLAN = 'test/lus-giftplan.test.js: vastleggen, weigeren, stoppen en verloop via de echte routes, elk twee keer';
+const WINKEL = 'test/lus-foundationmeldingen.test.js: kopen, klaarleggen, annuleren en terugbetalen via de echte routes, elk twee keer, met het saldo erbij';
 const CONTRACTEN = {
   'POST /api/rtf/eigen-ingang/uitnodig': {
     mutatieId: 'foundation.ingang.uitnodigen', herkomst: 'mens', semantiek: { klasse: 'nietHerhaalbaar' },
@@ -34,6 +35,8 @@ const CONTRACTEN = {
   'POST /api/rtfos/vrijwilliger/uren-weiger': stap('foundation.vrijwilliger.uren.weigeren', 'officeAuth', 'meldingId', VRIJWILLIGER),
   'POST /api/rtfos/gift/plan/vastleggen': stap('foundation.giftplan.vastleggen', 'officeAuth', 'id', GIFTPLAN),
   'POST /api/rtfos/gift/plan/afwijzen': stap('foundation.giftplan.weigeren', 'officeAuth', 'id', GIFTPLAN),
+  'POST /api/rtfos/winkel/annuleer': stap('foundation.winkel.annuleren', 'auth', 'id', WINKEL),
+  'POST /api/rtfos/winkel/stand': stap('foundation.winkel.stand', 'officeAuth', 'id', WINKEL),
   'POST /api/rtfos/opvang/intrek': stap('foundation.opvang.intrekken', 'officeAuth', 'id', OPVANG),
   'POST /api/rtfos/opvang/afronden': stap('foundation.opvang.afronden', 'officeAuth', 'id', OPVANG),
   'POST /api/rtfos/portaal/partner/opvang/terug': stap('foundation.opvang.terugnemen', 'auth', 'code', OPVANG)

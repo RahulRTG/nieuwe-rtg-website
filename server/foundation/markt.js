@@ -2,11 +2,16 @@
    kern/markt.js, ook gebruikt door leveranciers). Veiligheid ingebouwd:
    kinderprofielen (beschermd) mogen alleen kijken, niet plaatsen of chatten.
    Gemount vanuit foundation.js op de gedeelde context. */
+const { eigenVeld } = require('../kern/util');
 module.exports = (ctx) => {
   const { router, familieVan, isBeschermd } = ctx;
 
   let markt = null;
-  function setMarkt(m) { markt = m; }
+  function setMarkt(m) {
+    markt = m;
+    // een bericht aan een gezin gaat naar het account waar het aan hangt (gezinseigenaar.js)
+    if (m && m.setGezinKey) m.setGezinKey(code => { const g = ctx.G ? eigenVeld(ctx.G(), code) : null; return g && g.eigenaar && g.eigenaar.userId != null ? 'user-' + g.eigenaar.userId : null; });
+  }
   function marktKlaar(res) { if (!markt) { res.status(503).json({ error: 'De marktplaats is nu even niet beschikbaar.' }); return false; } return true; }
   function marktPartij(s) {
     return { soort: 'rtf', id: s.g.code + ':' + s.p.id, naam: s.p.codenaam || s.p.naam, badge: 'gezin', magVerkopen: !isBeschermd(s.p) };

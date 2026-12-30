@@ -133,7 +133,7 @@ module.exports = (kern) => {
      De STAND van een bestelling zet een MENS -- software die zelf "verstuurd"
      aanvinkt, liegt over de enige stap die telt. */
   app.post('/api/rtfos/winkel/artikelen', officeAuth,
-    (req, res) => veilig(res, () => rtfos.winkel.etalage()));
+    (req, res) => veilig(res, () => rtfos.winkel.etalage(true)));
   app.post('/api/rtfos/winkel/artikel/zet', officeAuth,
     (req, res) => veilig(res, () => rtfos.winkel.artikelZet(req.body, kern.boardroomWie && kern.boardroomWie(req))));
   app.post('/api/rtfos/winkel/bestellingen', officeAuth,

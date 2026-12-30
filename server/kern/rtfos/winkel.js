@@ -68,8 +68,8 @@ module.exports = (ctx) => {
     open: a.open !== false && a.voorraad > 0 });
 
   /* ---------- de winkel, voor iedereen die kijkt ---------- */
-  function etalage() {
-    const rijen = A().filter(a => a.open !== false).map(artikelBeeld);
+  function etalage(kantoor) {
+    const rijen = A().filter(a => kantoor === true || a.open !== false).map(a => Object.assign(artikelBeeld(a), kantoor === true ? { teKoop: a.open !== false } : {}));
     return { ok: true, aantal: rijen.length, artikelen: rijen,
       /* DE ZIN DIE HET VERSCHIL MAAKT, en die hoort in de etalage en niet in de
          kleine lettertjes onder de knop. */
@@ -78,7 +78,9 @@ module.exports = (ctx) => {
         'De opbrengst gaat naar het werk van de stichting.' };
   }
 
-  const { artikelZet, bestellingen, standZet } = require("./winkelbeheer")({ schoon, naarCenten, A, B, rid, nu, audit, euro, save, artikelBeeld, STANDEN });
+  const { artikelZet, bestellingen } = require("./winkelbeheer")({ schoon, naarCenten, A, B, rid, nu, audit, euro, save, artikelBeeld });
+  // klaarleggen, annuleren met geld terug, de ronde en het wissen: ./winkel-orders.js
+  const orders = require('./winkel-orders')(ctx, { A, B, STANDEN });
 
   /* ---------- kopen ---------- */
   async function koop(b) {
@@ -86,6 +88,11 @@ module.exports = (ctx) => {
     const codenaam = schoon(b.codenaam, 40);
     if (!codenaam) return { status: 401, error: 'Hiervoor is een eigen RTG-account nodig.' };
     const a = A().find(x => x.id === String(b.artikelId || ''));
+    /* DEZELFDE KOOP: Pay betaalt op deze sleutel een keer, dus er hoort ook een keer een
+       bestelling te staan en een keer iets van de voorraad te gaan. */
+    const eigenIdem = schoon(b.idem, 60) || null;
+    const eerder = sleutel => sleutel && B().find(o => o.codenaam === codenaam && o.idem === sleutel);
+    if (eigenIdem && eerder(eigenIdem)) return gekocht(eerder(eigenIdem), { herhaald: true });
     if (!a || a.open === false) return { status: 404, error: 'Dit artikel staat niet te koop.' };
     const aantal = Math.max(1, Math.min(20, Math.round(Number(b.aantal) || 1)));
     /* GRENDEL 1 */
@@ -107,35 +114,40 @@ module.exports = (ctx) => {
     if (!pay || typeof pay.partnerIn !== 'function') {
       return { status: 503, error: 'RTG Pay is nu niet bereikbaar. Er is niets afgeschreven; probeer het straks opnieuw.' };
     }
-    const idem = schoon(b.idem, 60) || ('winkel-' + codenaam + '-' + a.id + '-' + aantal + '-' + nu().slice(0, 10));
+    // zonder sleutel telt een geannuleerde koop mee: wie daarna opnieuw koopt, betaalt opnieuw
+    const terug = B().filter(o => o.codenaam === codenaam && o.artikelId === a.id && o.stand === 'geannuleerd').length;
+    const idem = eigenIdem || ('winkel-' + codenaam + '-' + a.id + '-' + aantal + '-' + nu().slice(0, 10) + (terug ? '-' + terug : ''));
     const betaald = await pay.partnerIn({ supplierCode: ontvanger, codenaam, centen,
       oms: 'RTFoundation winkel -- ' + a.naam, soort: 'winkel', idem });
     if (!betaald || betaald.error) return betaald || { status: 502, error: 'De betaling is niet gelukt.' };
 
+    if (eerder(idem)) return gekocht(eerder(idem), { herhaald: true }); // de tweede tik van dezelfde koop
     a.voorraad -= aantal;
-    const o = { id: rid(), codenaam, artikelId: a.id, naam: a.naam, aantal, centen,
+    const o = { id: rid(), codenaam, key: b.key || null, idem, ontvanger, artikelId: a.id, naam: a.naam, aantal, centen,
       stand: 'klaar', at: nu(), bron: null };
     B().push(o);
     audit(codenaam, 'winkel.koop', o.id, a.naam + ' x' + aantal + ', ' + euro(centen));
     save();
-    return { ok: true, bestelling: { id: o.id, artikel: a.naam, aantal, euro: euro(centen), stand: o.stand },
-      kosten: betaald.kosten || 0, meegestuurd,
+    return gekocht(o, { kosten: betaald.kosten || 0, meegestuurd });
+  }
+
+  const gekocht = (o, extra) => ({ ok: true, bestelling: { id: o.id, artikel: o.naam, aantal: o.aantal, euro: euro(o.centen), stand: o.stand },
+      kosten: 0, meegestuurd: null, ...extra,
       zegt: [
         /* het bedrag zoals de kaart het zegt ("€ 12,50"), niet als kaal getal (12.5) */
-        'Gekocht: ' + a.naam + (aantal > 1 ? ' (' + aantal + 'x)' : '') + ' voor € ' + euro(centen).toFixed(2).replace('.', ',') + '.',
+        'Gekocht: ' + o.naam + (o.aantal > 1 ? ' (' + o.aantal + 'x)' : '') + ' voor € ' + euro(o.centen).toFixed(2).replace('.', ',') + '.',
         /* DE GRENS, EN NIET IN DE KLEINE LETTERTJES. */
         'Dit is een aankoop en geen gift: er staat iets tegenover, dus je krijgt hiervoor geen giftbewijs en het is niet aftrekbaar.',
-        'De stichting zet klaar wat je hebt gekocht. Wanneer het verstuurd of klaargelegd is, zet een mens van de stichting dat hier.'
-      ] };
-  }
+        'De stichting zet klaar wat je hebt gekocht. Je krijgt bericht als het klaarligt. Tot je het ophaalt, kun je annuleren.'
+      ] });
 
   function mijn(codenaam) {
     const ik = schoon(codenaam, 40);
     if (!ik) return { status: 401, error: 'Hiervoor is een eigen RTG-account nodig.' };
     return { ok: true, bestellingen: B().filter(o => o.codenaam === ik).slice(-50).reverse()
-      .map(o => ({ id: o.id, artikel: o.naam, aantal: o.aantal, euro: euro(o.centen), stand: o.stand, at: o.at })) };
+      .map(orders.beeld) };
   }
 
-  return { etalage, artikelZet, bestellingen, standZet, koop, mijn, STANDEN };
+  return { etalage, artikelZet, bestellingen, standZet: orders.standZet, annuleer: orders.annuleerZelf, ronde: orders.ronde, vergeet: orders.vergeet, uitvoer: orders.uitvoer, koop, mijn, STANDEN };
 };
 module.exports.STANDEN = STANDEN;

@@ -284,7 +284,7 @@ test('geld beweegt in precies EEN bestand, en de giftlaag blijft binnen het eige
      op te schrijven dat er geen incasso is. Een woordverbod is daar het
      verkeerde instrument. Wat er wel voor geldt, staat in de lus erna: het mag
      de betaallaag niet AANROEPEN. Dat is de invariant die ertoe doet. */
-  const delen = ['gift.js', 'gift-voornemen.js', 'gift-vormen.js', 'gift-periodiek.js'];
+  const delen = ['gift.js', 'gift-voornemen.js', 'gift-vormen.js', 'gift-periodiek.js', 'gift-periodiek-kantoor.js'];
   for (const deel of delen) {
     const code = fs.readFileSync(path.join(__dirname, '..', 'server', 'kern', 'rtfos', deel), 'utf8')
       .replace(/\/\*[\s\S]*?\*\//g, ' ')
@@ -319,8 +319,9 @@ test('geld beweegt in precies EEN bestand, en de giftlaag blijft binnen het eige
          naam opleveren -- wat SEMANTIEK.json duur noemt. Het is een REGELmodule
          zonder opslag, zonder routes en zonder sessie; de opslag blijft van elk
          domein zelf. */
+      /* ../../lib/klok is de tijd van het huis: een voorstel verloopt na zestig dagen. */
       /* ../../iban is de controle op het incassant-ID: een rekenproef, geen opslag. */
-      assert.match(pad, /^(\.\/(gift-vormen|gift-voornemen|gift-betalen|gift-periodiek|gift-machtiging|gift-maand|gift-maand-termijn|gift-maand-zinnen|gift-maand-herhaling|gift-projecten|herkomst)|\.\.\/machtiging|\.\.\/\.\.\/iban)$/,
+      assert.match(pad, /^(\.\/(gift-vormen|gift-voornemen|gift-betalen|gift-periodiek|gift-periodiek-kantoor|gift-machtiging|gift-maand|gift-maand-termijn|gift-maand-zinnen|gift-maand-herhaling|gift-projecten|herkomst)|\.\.\/machtiging|\.\.\/\.\.\/lib\/klok|\.\.\/\.\.\/iban)$/,
         deel + ' haalt ' + pad + ' binnen; de giftlaag hoort binnen kern/rtfos te blijven -- de betaallaag komt via de ctx en niet via een require');
     }
   }

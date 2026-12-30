@@ -43,14 +43,14 @@
 
 /* De standen van een aanbod. `verborgen` is geen verwijdering: de rij blijft
    staan zodat een mens van de stichting kan zien waarover het ging. */
-const STANDEN = ['open', 'weg', 'ingetrokken', 'verborgen'];
+const STANDEN = ['open', 'weg', 'ingetrokken', 'verborgen', 'weggehaald'];
 const SOORTEN = [
   { soort: 'geef', naam: 'Ik geef weg' },
   { soort: 'zoek', naam: 'Ik zoek' }
 ];
 /* Twee meldingen van VERSCHILLENDE leden. Een is te weinig (dan is elke ruzie
    een verwijderknop) en vijf is te veel (dan staat er een week iets fouts). */
-const MELDGRENS = 2;
+const { MELDGRENS } = require('./ruil-toezicht');
 
 module.exports = (ctx) => {
   const { nu, rid, schoon, S, audit, stadVan } = ctx;
@@ -93,10 +93,13 @@ module.exports = (ctx) => {
     const rijen = S().ruil.filter(r => r.codenaam === ik)
       .sort((x, y) => String(y.at).localeCompare(String(x.at)))
       .slice(0, 100).map(r => pub(r, true));
-    return { ok: true, ruil: rijen };
+    // waar ik belangstelling voor toonde, met hoe het afliep: zo hoeft niemand te gissen
+    const gevolgd = S().ruil.filter(r => r.interesse.includes(ik) && r.status !== 'weggehaald').slice(-50).reverse()
+      .map(r => Object.assign(pub(r, false), { gevolgd: true, status: r.status === 'open' ? 'open' : 'weg' }));
+    return { ok: true, ruil: rijen, gevolgd };
   }
 
-  function plaats(codenaam, b) {
+  function plaats(codenaam, b, key) {
     b = b || {};
     const ik = schoon(codenaam, 60);
     if (!ik) return { status: 401, error: 'Hiervoor is een eigen RTG-account nodig.' };
@@ -120,7 +123,7 @@ module.exports = (ctx) => {
       return { status: 429, error: 'Je hebt er twintig openstaan. Sluit er eerst een voordat je een nieuwe plaatst.' };
     }
 
-    const rij = { id: rid(), stad: stad.id, codenaam: ik, soort: b.soort, titel,
+    const rij = { id: rid(), stad: stad.id, codenaam: ik, key: key || null, soort: b.soort, titel,
       wat, staat: schoon(b.staat, 40), status: 'open',
       interesse: [], meldingen: [], idem, at: nu() };
     S().ruil.push(rij);
@@ -134,7 +137,8 @@ module.exports = (ctx) => {
     const rij = S().ruil.find(r => r.id === String(b.id || ''));
     if (!rij) return { status: 404, error: 'Dit aanbod bestaat niet (meer).' };
     if (!ik || rij.codenaam !== ik) return { status: 403, error: 'Dit is niet van jou.' };
-    const stand = STANDEN.includes(b.status) && b.status !== 'open' && b.status !== 'verborgen'
+    if (rij.status === 'weggehaald') return { status: 409, error: 'Dit aanbod is door een medewerker weggehaald.' };
+    const stand = ['weg', 'ingetrokken'].includes(b.status)
       ? b.status : 'weg';
     rij.status = stand;
     rij.dichtAt = nu();
@@ -149,6 +153,11 @@ module.exports = (ctx) => {
     if (!ik) return { status: 401, error: 'Hiervoor is een eigen RTG-account nodig.' };
     const rij = S().ruil.find(r => r.id === String(b.id || ''));
     if (!rij) return { status: 404, error: 'Dit aanbod bestaat niet (meer).' };
+    if (b.weg === true) { // de weg terug: geen belangstelling meer
+      rij.interesse = rij.interesse.filter(c => c !== ik);
+      audit(ik, 'ruil.interesse-weg', rij.id, '');
+      return { ok: true, ruil: pub(rij, false) };
+    }
     if (rij.status !== 'open') return { status: 409, error: 'Dit aanbod staat niet meer open.' };
     if (rij.codenaam === ik) return { status: 400, error: 'Dit is je eigen aanbod.' };
     if (rij.interesse.includes(ik)) return { status: 409, error: 'Je liet al weten dat je belangstelling hebt.' };
@@ -158,43 +167,10 @@ module.exports = (ctx) => {
     return { ok: true, ruil: pub(rij, false) };
   }
 
-  /* Melden verbergt en oordeelt niet. Zie grendel 3. */
-  function meld(codenaam, b) {
-    b = b || {};
-    const ik = schoon(codenaam, 60);
-    if (!ik) return { status: 401, error: 'Hiervoor is een eigen RTG-account nodig.' };
-    const rij = S().ruil.find(r => r.id === String(b.id || ''));
-    if (!rij) return { status: 404, error: 'Dit aanbod bestaat niet (meer).' };
-    if (rij.codenaam === ik) return { status: 400, error: 'Dit is je eigen aanbod; je kunt het intrekken.' };
-    if (rij.meldingen.some(m => m.door === ik)) return { status: 409, error: 'Je hebt dit al gemeld.' };
-    rij.meldingen.push({ door: ik, reden: schoon(b.reden, 200), at: nu() });
-    let verborgen = false;
-    if (rij.meldingen.length >= MELDGRENS && rij.status === 'open') {
-      rij.status = 'verborgen';
-      verborgen = true;
-    }
-    audit(ik, 'ruil.meld', rij.id, verborgen ? 'verborgen na ' + rij.meldingen.length : String(rij.meldingen.length));
-    return { ok: true, verborgen,
-      /* Wat ER GEBEURDE en geen dankwoord: onder de grens gebeurt er nog niets,
-         en dat hoort de melder te weten. */
-      bericht: verborgen
-        ? 'Dit aanbod staat niet meer in de lijst. Iemand van de stichting kijkt ernaar.'
-        : 'Genoteerd. Er is nog niets verborgen: daar is meer dan een melding voor nodig.' };
-  }
+  // melden, de wachtrij, de ronde en het wissen: ./ruil-toezicht.js
+  const { meld, gemeld, bron, ronde, vergeet, uitvoer } = require('./ruil-toezicht')(ctx);
 
-  /* De werkvoorraad van de stichting; de poort staat op de route. */
-  function gemeld(stadId) {
-    const stad = stadVan(stadId);
-    if (!stad) return { status: 404, error: 'Deze stadsafdeling kennen we niet.' };
-    const rijen = S().ruil.filter(r => r.stad === stad.id && r.meldingen.length)
-      .sort((x, y) => y.meldingen.length - x.meldingen.length)
-      .slice(0, 200)
-      .map(r => ({ id: r.id, titel: r.titel, wat: r.wat, van: r.codenaam, status: r.status,
-        meldingen: r.meldingen.map(m => ({ reden: m.reden, at: m.at })) }));
-    return { ok: true, stad: { id: stad.id, naam: stad.naam }, gemeld: rijen };
-  }
-
-  return { lijst, mijn, plaats, sluit, interesse, meld, gemeld, SOORTEN, STANDEN, MELDGRENS };
+  return { lijst, mijn, plaats, sluit, interesse, meld, gemeld, bron, ronde, vergeet, uitvoer, SOORTEN, STANDEN, MELDGRENS };
 };
 module.exports.SOORTEN = SOORTEN;
 module.exports.MELDGRENS = MELDGRENS;

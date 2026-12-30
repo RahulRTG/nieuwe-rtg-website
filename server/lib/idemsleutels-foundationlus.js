@@ -18,6 +18,9 @@ const SLEUTELS = {
   // de meerjarige gift (kern/rtfos/gift-periodiek-kantoor.js)
   'POST /api/rtfos/gift/plan/vastleggen': stand('hetzelfde kenmerk en dezelfde datum geven dezelfde stand terug en melden niets meer'),
   'POST /api/rtfos/gift/plan/afwijzen': stand('een geweigerd voorstel geeft dezelfde stand terug en meldt niets meer'),
+  // de winkel (kern/rtfos/winkel-orders.js): Pay betaalt terug op een vaste sleutel per bestelling
+  'POST /api/rtfos/winkel/annuleer': stand('een geannuleerde bestelling geeft dezelfde stand terug; de terugbetaling heeft een sleutel per bestelling'),
+  'POST /api/rtfos/winkel/stand': stand('dezelfde stand geeft dezelfde uitkomst; annuleren betaalt een keer terug'),
   // opvang (kern/rtfos/opvang-lus.js)
   'POST /api/rtfos/opvang/intrek': stand('een ingetrokken aanvraag geeft dezelfde stand terug en meldt niets meer'),
   'POST /api/rtfos/opvang/afronden': stand('een afgeronde opvang geeft dezelfde stand terug'),

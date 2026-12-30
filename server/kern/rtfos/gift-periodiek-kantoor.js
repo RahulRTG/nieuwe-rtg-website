@@ -13,7 +13,7 @@ const klok = require('../../lib/klok');
 const DAG = 86400000, SLUIT = 60;
 
 module.exports = (ctx, { lijstVan, beeld, jaarVan }) => {
-  const { schoon, audit, euro, save, meld } = ctx;
+  const { schoon, audit, euro, save, meld = () => {} } = ctx;
   const nu = () => new Date(klok.nu()).toISOString();
   const vind = id => lijstVan().find(x => x.id === String(id || '')) || null;
   const zeg = (p, title, body) => meld(p.key, { icon: 'foundation', title, body, link: '/apps/foundation/geven.html' });

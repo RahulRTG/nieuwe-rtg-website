@@ -3,7 +3,7 @@
  "uitleg": "Welk bestand in public/ noemt welk API-pad. Gelezen met de lexer (dus zonder commentaar) zodat ook de bundeldelen meetellen, die niet parsen. De bewering per vondst is \"dit bestand noemt dit pad\" -- niet \"roept het aan\".",
  "stempel": {
   "op": "2026-12-30",
-  "commit": "82d96f60e",
+  "commit": "5c24addca",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -1011,6 +1011,7 @@
     "public/apps/reisboek-bewerkingen.js",
     "public/apps/reisboek-context.js",
     "public/apps/reisboek-documenten.js",
+    "public/apps/reisboek-herstel.js",
     "public/apps/reisboek-momenten.js",
     "public/apps/reisboek.html",
     "public/apps/reisboek.js",
@@ -1118,6 +1119,7 @@
     "public/apps/rtmail-instellingen.js",
     "public/apps/rtmail-voorzijde-gesprek.js",
     "public/apps/rtmail-voorzijde-werk.js",
+    "public/apps/rtmail-voorzijde-werkos.js",
     "public/apps/rtmail-voorzijde.js",
     "public/apps/rtmail.html",
     "public/apps/rtmail/gebaren.js",
@@ -1283,6 +1285,8 @@
     "public/apps/werk.html",
     "public/apps/werk/acties.js",
     "public/apps/werk/ai-toggle.js",
+    "public/apps/werk/antwoorden-samenhang.js",
+    "public/apps/werk/antwoorden.js",
     "public/apps/werk/app.js",
     "public/apps/werk/bedrijfsprofiel.js",
     "public/apps/werk/besparing-beeld.js",
@@ -1294,11 +1298,16 @@
     "public/apps/werk/command-entry.js",
     "public/apps/werk/command-herstel.js",
     "public/apps/werk/command.js",
+    "public/apps/werk/concern.js",
     "public/apps/werk/contract-beheer.js",
+    "public/apps/werk/handelingen-samenhang.js",
+    "public/apps/werk/handelingen.js",
     "public/apps/werk/instelling.js",
     "public/apps/werk/kern.js",
+    "public/apps/werk/kiezers.js",
     "public/apps/werk/klant-contacten.js",
     "public/apps/werk/merk.js",
+    "public/apps/werk/mijnwerk.js",
     "public/apps/werk/module-context.js",
     "public/apps/werk/modules.js",
     "public/apps/werk/object-entry.js",
@@ -1310,6 +1319,7 @@
     "public/apps/werk/ondernemen-factuur.js",
     "public/apps/werk/ondernemen-financien.js",
     "public/apps/werk/ondernemen-formulieren.js",
+    "public/apps/werk/ondernemen-grootboek.js",
     "public/apps/werk/ondernemen-herinnering.js",
     "public/apps/werk/ondernemen-milieu.js",
     "public/apps/werk/ondernemen-ui.js",
@@ -1327,6 +1337,7 @@
     "public/apps/werk/praktijk-ui.js",
     "public/apps/werk/praktijk.js",
     "public/apps/werk/regels.js",
+    "public/apps/werk/samenhang.js",
     "public/apps/werk/start.js",
     "public/apps/werk/startacties.js",
     "public/apps/werk/status.js",
@@ -2408,8 +2419,8 @@
  "gemetenTegen": {
   "register": "ROUTEBRON.json",
   "stempel": {
-   "op": "2026-12-30T05:27:11.716Z",
-   "commit": "f28e8c377",
+   "op": "2026-12-30T05:42:39.995Z",
+   "commit": "1c52ecf96",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -9620,21 +9631,26 @@
   "bekendePaden": 5855
  },
  "gemeten": {
-  "schermenMetPad": 563,
+  "schermenMetPad": 572,
   "nietGelezen": 0,
-  "exactePaden": 1985,
-  "verwijzingen": 2350,
+  "exactePaden": 2021,
+  "verwijzingen": 2387,
   "voorvoegsels": 101,
   "basisPaden": 3,
-  "doodPad": 0,
-  "doodPadVerwijzingen": 0
+  "doodPad": 1,
+  "doodPadVerwijzingen": 1
  },
  "basisPadLijst": [
   "/api/appstore",
   "/api/appstore/kantoor",
   "/api/foundation"
  ],
- "doodPad": [],
+ "doodPad": [
+  {
+   "pad": "/api/bedrijf/keuzes",
+   "scherm": "public/apps/werk/kiezers.js"
+  }
+ ],
  "nietGelezen": [],
  "perPad": [
   {
@@ -11475,6 +11491,14 @@
    "schermen": [
     "public/apps/vluchten-net.js",
     "public/apps/vluchten-overzicht.js"
+   ],
+   "aantal": 2
+  },
+  {
+   "pad": "/api/bedrijf/taak/maak",
+   "schermen": [
+    "public/apps/werk/acties.js",
+    "public/apps/werk/handelingen.js"
    ],
    "aantal": 2
   },
@@ -21238,6 +21262,41 @@
    "aantal": 1
   },
   {
+   "pad": "/api/bedrijf/koppeling",
+   "schermen": [
+    "public/apps/rtmail-voorzijde-werkos.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/lid/koppel",
+   "schermen": [
+    "public/apps/rtmail-voorzijde-werkos.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/post/context",
+   "schermen": [
+    "public/apps/rtmail-voorzijde-werkos.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/post/herkomst",
+   "schermen": [
+    "public/apps/rtmail-voorzijde-werkos.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/post/omzetten",
+   "schermen": [
+    "public/apps/rtmail-voorzijde-werkos.js"
+   ],
+   "aantal": 1
+  },
+  {
    "pad": "/api/salon/ai/bijschrift",
    "schermen": [
     "public/apps/salon.html"
@@ -22967,13 +23026,6 @@
    "aantal": 1
   },
   {
-   "pad": "/api/bedrijf/taak/maak",
-   "schermen": [
-    "public/apps/werk/acties.js"
-   ],
-   "aantal": 1
-  },
-  {
    "pad": "/api/bedrijf/bankingos/beeld",
    "schermen": [
     "public/apps/werk/besparing.js"
@@ -22995,6 +23047,174 @@
    "aantal": 1
   },
   {
+   "pad": "/api/bedrijf/geconsolideerd",
+   "schermen": [
+    "public/apps/werk/concern.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/werkruimte",
+   "schermen": [
+    "public/apps/werk/concern.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/werkruimte/maak",
+   "schermen": [
+    "public/apps/werk/concern.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/besluit/raakt-terug",
+   "schermen": [
+    "public/apps/werk/handelingen-samenhang.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/herkomst/open",
+   "schermen": [
+    "public/apps/werk/handelingen-samenhang.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/herkomst/zet",
+   "schermen": [
+    "public/apps/werk/handelingen-samenhang.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/toen/object",
+   "schermen": [
+    "public/apps/werk/handelingen-samenhang.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/wandel",
+   "schermen": [
+    "public/apps/werk/handelingen-samenhang.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/besluit/raakt",
+   "schermen": [
+    "public/apps/werk/handelingen.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/besluiten/zonder-koppeling",
+   "schermen": [
+    "public/apps/werk/handelingen.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/issue/stand",
+   "schermen": [
+    "public/apps/werk/handelingen.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/licentie/zet",
+   "schermen": [
+    "public/apps/werk/handelingen.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/project/mijlpaal",
+   "schermen": [
+    "public/apps/werk/handelingen.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/project/risico",
+   "schermen": [
+    "public/apps/werk/handelingen.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/project/waarom",
+   "schermen": [
+    "public/apps/werk/handelingen.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/release/terug",
+   "schermen": [
+    "public/apps/werk/handelingen.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/repo/zet",
+   "schermen": [
+    "public/apps/werk/handelingen.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/storing/evalueer",
+   "schermen": [
+    "public/apps/werk/handelingen.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/storing/koppel",
+   "schermen": [
+    "public/apps/werk/handelingen.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/storing/meld",
+   "schermen": [
+    "public/apps/werk/handelingen.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/taak/wacht-op",
+   "schermen": [
+    "public/apps/werk/handelingen.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/ticket/waardeer",
+   "schermen": [
+    "public/apps/werk/handelingen.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/uitval",
+   "schermen": [
+    "public/apps/werk/handelingen.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/vlag/weg",
+   "schermen": [
+    "public/apps/werk/handelingen.js"
+   ],
+   "aantal": 1
+  },
+  {
    "pad": "/api/sso/instelling",
    "schermen": [
     "public/apps/werk/instelling.js"
@@ -23005,6 +23225,20 @@
    "pad": "/api/sso/wissel",
    "schermen": [
     "public/apps/werk/instelling.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/besluit/geheugen",
+   "schermen": [
+    "public/apps/werk/kiezers.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/keuzes",
+   "schermen": [
+    "public/apps/werk/kiezers.js"
    ],
    "aantal": 1
   },
@@ -23033,6 +23267,20 @@
    "pad": "/api/tenant/bootstrap",
    "schermen": [
     "public/apps/werk/merk.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/mijnwerk",
+   "schermen": [
+    "public/apps/werk/mijnwerk.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/licenties",
+   "schermen": [
+    "public/apps/werk/modules.js"
    ],
    "aantal": 1
   },
@@ -23068,6 +23316,13 @@
    "pad": "/api/bedrijf/ondernemen/kassaldo",
    "schermen": [
     "public/apps/werk/ondernemen-financien.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/ondernemen/grootboek/beeld",
+   "schermen": [
+    "public/apps/werk/ondernemen-grootboek.js"
    ],
    "aantal": 1
   },
@@ -23131,6 +23386,20 @@
    "pad": "/api/bedrijf/overdracht/wijzig",
    "schermen": [
     "public/apps/werk/overdracht.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/lid/uit-dienst",
+   "schermen": [
+    "public/apps/werk/praktijk-team.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bedrijf/samenhang",
+   "schermen": [
+    "public/apps/werk/samenhang.js"
    ],
    "aantal": 1
   },
@@ -28752,6 +29021,17 @@
    "voorvoegsels": []
   },
   {
+   "bestand": "public/apps/rtmail-voorzijde-werkos.js",
+   "exact": [
+    "/api/bedrijf/koppeling",
+    "/api/bedrijf/lid/koppel",
+    "/api/bedrijf/post/context",
+    "/api/bedrijf/post/herkomst",
+    "/api/bedrijf/post/omzetten"
+   ],
+   "voorvoegsels": []
+  },
+  {
    "bestand": "public/apps/rtmail.html",
    "exact": [],
    "voorvoegsels": [
@@ -29541,6 +29821,49 @@
    "voorvoegsels": []
   },
   {
+   "bestand": "public/apps/werk/concern.js",
+   "exact": [
+    "/api/bedrijf/geconsolideerd",
+    "/api/bedrijf/werkruimte",
+    "/api/bedrijf/werkruimte/maak"
+   ],
+   "voorvoegsels": []
+  },
+  {
+   "bestand": "public/apps/werk/handelingen-samenhang.js",
+   "exact": [
+    "/api/bedrijf/besluit/raakt-terug",
+    "/api/bedrijf/herkomst/open",
+    "/api/bedrijf/herkomst/zet",
+    "/api/bedrijf/toen/object",
+    "/api/bedrijf/wandel"
+   ],
+   "voorvoegsels": []
+  },
+  {
+   "bestand": "public/apps/werk/handelingen.js",
+   "exact": [
+    "/api/bedrijf/besluit/raakt",
+    "/api/bedrijf/besluiten/zonder-koppeling",
+    "/api/bedrijf/issue/stand",
+    "/api/bedrijf/licentie/zet",
+    "/api/bedrijf/project/mijlpaal",
+    "/api/bedrijf/project/risico",
+    "/api/bedrijf/project/waarom",
+    "/api/bedrijf/release/terug",
+    "/api/bedrijf/repo/zet",
+    "/api/bedrijf/storing/evalueer",
+    "/api/bedrijf/storing/koppel",
+    "/api/bedrijf/storing/meld",
+    "/api/bedrijf/taak/maak",
+    "/api/bedrijf/taak/wacht-op",
+    "/api/bedrijf/ticket/waardeer",
+    "/api/bedrijf/uitval",
+    "/api/bedrijf/vlag/weg"
+   ],
+   "voorvoegsels": []
+  },
+  {
    "bestand": "public/apps/werk/instelling.js",
    "exact": [
     "/api/logout",
@@ -29560,6 +29883,14 @@
    ]
   },
   {
+   "bestand": "public/apps/werk/kiezers.js",
+   "exact": [
+    "/api/bedrijf/besluit/geheugen",
+    "/api/bedrijf/keuzes"
+   ],
+   "voorvoegsels": []
+  },
+  {
    "bestand": "public/apps/werk/klant-contacten.js",
    "exact": [
     "/api/bedrijf/klant",
@@ -29576,8 +29907,16 @@
    "voorvoegsels": []
   },
   {
+   "bestand": "public/apps/werk/mijnwerk.js",
+   "exact": [
+    "/api/bedrijf/mijnwerk"
+   ],
+   "voorvoegsels": []
+  },
+  {
    "bestand": "public/apps/werk/modules.js",
    "exact": [
+    "/api/bedrijf/licenties",
     "/api/bedrijf/taken"
    ],
    "voorvoegsels": []
@@ -29639,6 +29978,13 @@
    "voorvoegsels": []
   },
   {
+   "bestand": "public/apps/werk/ondernemen-grootboek.js",
+   "exact": [
+    "/api/bedrijf/ondernemen/grootboek/beeld"
+   ],
+   "voorvoegsels": []
+  },
+  {
    "bestand": "public/apps/werk/ondernemen-herinnering.js",
    "exact": [
     "/api/bedrijf/ondernemen/factuur/herinnering/verstuur",
@@ -29686,6 +30032,20 @@
    "voorvoegsels": [
     "/api/werk-leverancier/"
    ]
+  },
+  {
+   "bestand": "public/apps/werk/praktijk-team.js",
+   "exact": [
+    "/api/bedrijf/lid/uit-dienst"
+   ],
+   "voorvoegsels": []
+  },
+  {
+   "bestand": "public/apps/werk/samenhang.js",
+   "exact": [
+    "/api/bedrijf/samenhang"
+   ],
+   "voorvoegsels": []
   },
   {
    "bestand": "public/apps/werk/start.js",

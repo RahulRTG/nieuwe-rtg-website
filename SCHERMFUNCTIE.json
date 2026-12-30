@@ -3,12 +3,12 @@
   "uitleg": "Feiten per scherm (paden, domeinen, rol, wereld, inkomende links, alias) en de paren schermen die dezelfde API-paden raken. Het oordeel over die paren staat in SCHERMEIGENAAR.json; dit register stelt niets vast behalve wat er gemeten is.",
   "stempel": {
     "op": "2026-12-30",
-    "commit": "82d96f60e"
+    "commit": "5c24addca"
   },
   "bronnen": {
     "schermroutes": {
       "op": "2026-12-30",
-      "commit": "82d96f60e",
+      "commit": "5c24addca",
       "invoer": {
         "meting": "invoerspoor",
         "versie": 1,
@@ -1016,6 +1016,7 @@
           "public/apps/reisboek-bewerkingen.js",
           "public/apps/reisboek-context.js",
           "public/apps/reisboek-documenten.js",
+          "public/apps/reisboek-herstel.js",
           "public/apps/reisboek-momenten.js",
           "public/apps/reisboek.html",
           "public/apps/reisboek.js",
@@ -1123,6 +1124,7 @@
           "public/apps/rtmail-instellingen.js",
           "public/apps/rtmail-voorzijde-gesprek.js",
           "public/apps/rtmail-voorzijde-werk.js",
+          "public/apps/rtmail-voorzijde-werkos.js",
           "public/apps/rtmail-voorzijde.js",
           "public/apps/rtmail.html",
           "public/apps/rtmail/gebaren.js",
@@ -1288,6 +1290,8 @@
           "public/apps/werk.html",
           "public/apps/werk/acties.js",
           "public/apps/werk/ai-toggle.js",
+          "public/apps/werk/antwoorden-samenhang.js",
+          "public/apps/werk/antwoorden.js",
           "public/apps/werk/app.js",
           "public/apps/werk/bedrijfsprofiel.js",
           "public/apps/werk/besparing-beeld.js",
@@ -1299,11 +1303,16 @@
           "public/apps/werk/command-entry.js",
           "public/apps/werk/command-herstel.js",
           "public/apps/werk/command.js",
+          "public/apps/werk/concern.js",
           "public/apps/werk/contract-beheer.js",
+          "public/apps/werk/handelingen-samenhang.js",
+          "public/apps/werk/handelingen.js",
           "public/apps/werk/instelling.js",
           "public/apps/werk/kern.js",
+          "public/apps/werk/kiezers.js",
           "public/apps/werk/klant-contacten.js",
           "public/apps/werk/merk.js",
+          "public/apps/werk/mijnwerk.js",
           "public/apps/werk/module-context.js",
           "public/apps/werk/modules.js",
           "public/apps/werk/object-entry.js",
@@ -1315,6 +1324,7 @@
           "public/apps/werk/ondernemen-factuur.js",
           "public/apps/werk/ondernemen-financien.js",
           "public/apps/werk/ondernemen-formulieren.js",
+          "public/apps/werk/ondernemen-grootboek.js",
           "public/apps/werk/ondernemen-herinnering.js",
           "public/apps/werk/ondernemen-milieu.js",
           "public/apps/werk/ondernemen-ui.js",
@@ -1332,6 +1342,7 @@
           "public/apps/werk/praktijk-ui.js",
           "public/apps/werk/praktijk.js",
           "public/apps/werk/regels.js",
+          "public/apps/werk/samenhang.js",
           "public/apps/werk/start.js",
           "public/apps/werk/startacties.js",
           "public/apps/werk/status.js",
@@ -2483,7 +2494,7 @@
     },
     {
       "script": "public/ds/shell.js",
-      "schermen": 70
+      "schermen": 71
     },
     {
       "script": "public/shared/adaptief/grammatica.js",
@@ -2923,7 +2934,7 @@
       "a": "public/apps/living-world.html",
       "b": "public/apps/werk.html",
       "gedeeld": 2,
-      "jaccard": 0.04,
+      "jaccard": 0.02,
       "omvatting": 0.5,
       "voorbeeld": [
         "/api/experience/intent/execute",
@@ -2966,7 +2977,7 @@
         "/api/meet"
       ],
       "zonderServer": false,
-      "inkomend": 34,
+      "inkomend": 35,
       "inIndex": 7,
       "inkomendVan": [
         "public/apps/attenties.html",
@@ -3200,7 +3211,7 @@
         "/api/zorgprofiel"
       ],
       "zonderServer": false,
-      "inkomend": 220,
+      "inkomend": 219,
       "inIndex": 5,
       "inkomendVan": [
         "public/apps/agenda.html",
@@ -3454,13 +3465,14 @@
         "/api/member"
       ],
       "zonderServer": false,
-      "inkomend": 10,
+      "inkomend": 11,
       "inIndex": 7,
       "inkomendVan": [
         "public/apps/app-main/app-main-24.js",
         "public/apps/lifestyle.html",
         "public/apps/rtg.html",
         "public/apps/sociaal-prive.html",
+        "public/apps/table.html",
         "public/shared/rosapps.js",
         "public/shared/social-intelligence.js",
         "public/shared/social-suite.js",
@@ -6785,7 +6797,7 @@
         "/api/rtfos"
       ],
       "zonderServer": false,
-      "inkomend": 50,
+      "inkomend": 49,
       "inIndex": 9,
       "inkomendVan": [
         "public/apps/app-main/app-main-04.js",
@@ -8781,10 +8793,11 @@
         "/api/home"
       ],
       "zonderServer": false,
-      "inkomend": 6,
+      "inkomend": 7,
       "inIndex": 3,
       "inkomendVan": [
         "public/apps/lifestyle.html",
+        "public/apps/table.html",
         "public/apps/wonen.html",
         "public/apps/wonen.js",
         "public/apps/woningdossier.html",
@@ -9470,7 +9483,7 @@
         "/api/kantoor"
       ],
       "zonderServer": false,
-      "inkomend": 75,
+      "inkomend": 74,
       "inIndex": 7,
       "inkomendVan": [
         "public/apps/app-main/app-main-24a2.js",
@@ -13207,7 +13220,7 @@
         "/api/reis"
       ],
       "zonderServer": false,
-      "inkomend": 85,
+      "inkomend": 84,
       "inIndex": 8,
       "inkomendVan": [
         "public/apps/app-main/app-main-24a2b.js",
@@ -13584,7 +13597,7 @@
         "/api/stream"
       ],
       "zonderServer": false,
-      "inkomend": 56,
+      "inkomend": 55,
       "inIndex": 8,
       "inkomendVan": [
         "public/apps/app-main/app-main-23a.js",
@@ -13849,11 +13862,17 @@
         "public/apps/schermcontext.js"
       ],
       "paden": [
+        "/api/bedrijf/koppeling",
+        "/api/bedrijf/lid/koppel",
+        "/api/bedrijf/post/context",
+        "/api/bedrijf/post/herkomst",
+        "/api/bedrijf/post/omzetten",
         "/api/member/rtmail/",
         "/api/rtgone/project/van-mail"
       ],
       "schilPaden": [],
       "domeinen": [
+        "/api/bedrijf",
         "/api/member",
         "/api/rtgone"
       ],
@@ -14578,7 +14597,9 @@
         "member"
       ],
       "schrijft": "onbekend",
-      "schil": [],
+      "schil": [
+        "public/ds/shell.js"
+      ],
       "paden": [
         "/api/member/rechterhand/"
       ],
@@ -14588,7 +14609,7 @@
       ],
       "zonderServer": false,
       "inkomend": 10,
-      "inIndex": 8,
+      "inIndex": 9,
       "inkomendVan": [
         "public/apps/app-main/app-main-24.js",
         "public/apps/leven.html",
@@ -15537,15 +15558,28 @@
         "/api/bedrijf/bankingos/beeld",
         "/api/bedrijf/bankingos/doe",
         "/api/bedrijf/bankingos/uitvoer",
+        "/api/bedrijf/besluit/geheugen",
+        "/api/bedrijf/besluit/raakt",
+        "/api/bedrijf/besluit/raakt-terug",
         "/api/bedrijf/besluiten",
+        "/api/bedrijf/besluiten/zonder-koppeling",
         "/api/bedrijf/contracten",
+        "/api/bedrijf/geconsolideerd",
+        "/api/bedrijf/herkomst/open",
+        "/api/bedrijf/herkomst/zet",
         "/api/bedrijf/indienst",
+        "/api/bedrijf/issue/stand",
         "/api/bedrijf/kennis/lees",
         "/api/bedrijf/kennis/zoek",
+        "/api/bedrijf/keuzes",
         "/api/bedrijf/klant",
         "/api/bedrijf/klant/contacten/beeld",
         "/api/bedrijf/klant/contacten/zet",
+        "/api/bedrijf/licentie/zet",
+        "/api/bedrijf/licenties",
+        "/api/bedrijf/lid/uit-dienst",
         "/api/bedrijf/mijn",
+        "/api/bedrijf/mijnwerk",
         "/api/bedrijf/ondernemen",
         "/api/bedrijf/ondernemen/factuur/afwikkelen",
         "/api/bedrijf/ondernemen/factuur/beeld",
@@ -15555,6 +15589,7 @@
         "/api/bedrijf/ondernemen/factuur/pdf",
         "/api/bedrijf/ondernemen/factuur/voorbeeld",
         "/api/bedrijf/ondernemen/financien",
+        "/api/bedrijf/ondernemen/grootboek/beeld",
         "/api/bedrijf/ondernemen/kassaldo",
         "/api/bedrijf/ondernemen/scenario",
         "/api/bedrijf/overdracht/beeld",
@@ -15562,15 +15597,32 @@
         "/api/bedrijf/pijplijn",
         "/api/bedrijf/praktijk/stap",
         "/api/bedrijf/project",
+        "/api/bedrijf/project/mijlpaal",
+        "/api/bedrijf/project/risico",
+        "/api/bedrijf/project/waarom",
+        "/api/bedrijf/release/terug",
         "/api/bedrijf/releases",
+        "/api/bedrijf/repo/zet",
+        "/api/bedrijf/samenhang",
         "/api/bedrijf/service/beeld",
         "/api/bedrijf/start",
+        "/api/bedrijf/storing/evalueer",
+        "/api/bedrijf/storing/koppel",
+        "/api/bedrijf/storing/meld",
         "/api/bedrijf/taak/maak",
+        "/api/bedrijf/taak/wacht-op",
         "/api/bedrijf/taken",
+        "/api/bedrijf/ticket/waardeer",
+        "/api/bedrijf/toen/object",
         "/api/bedrijf/uitgave/maak",
         "/api/bedrijf/uitgaven",
+        "/api/bedrijf/uitval",
         "/api/bedrijf/uren/",
         "/api/bedrijf/uren/beeld",
+        "/api/bedrijf/vlag/weg",
+        "/api/bedrijf/wandel",
+        "/api/bedrijf/werkruimte",
+        "/api/bedrijf/werkruimte/maak",
         "/api/experience/intent/execute",
         "/api/experience/intent/preview",
         "/api/sso/instelling",

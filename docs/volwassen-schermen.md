@@ -4706,3 +4706,58 @@ repositorycontroles slagen. Logs: `.review/sound-media-ds-build-final.log`,
 `.review/sound-media-ds-images-final.log` en
 `.review/sound-media-ds-check-final.log`. De 912 verlopen APPWERKT-bewijzen
 blijven open; deze lokale batch maakt ze niet opnieuw geldig.
+
+## Sociaal en De Salon op het centrale DS — 30 december 2026
+
+`/apps/sociaal.html` en `/apps/salon.html` laden uitsluitend de centrale
+DS-root. De productinventaris staat op **323/330 routes; 7 resteren**. Drie
+DS-voorbeelden blijven buiten de producttelling. Drie lokale stijlblokken
+zijn verwijderd; de vormgeving leeft in twee afgebakende DS-componenten.
+
+Sociaal omvat het overzicht, filters, kring, tijdlijn, bronobjecten en de vier
+contextpanelen Overzicht, Voorkeuren, Rahul en Geschiedenis. Het contextpaneel
+is een native modaal venster met focusbegrenzing en Escape. De bestaande
+contextdeclaratie blijft eigenaar: een Edge-tik loopt eenmaal door het
+actieregister; een verhinderde handeling krijgt geen tweede bronknop die de
+blokkade omzeilt. Herladen maakt de declaratie opnieuw beschikbaar. De
+technische grafiek en statusstrook worden niet als tweede systeemrand getoond.
+
+De Salon behoudt Feed, Ontdekken, Plaatsen, Bewaard, Inzicht en Mijn profiel,
+plus archief en reacties. De tabbladen en actuele formulierhandelingen zijn
+via Edge bereikbaar. De broncontrollers blijven eigenaar van publicatie,
+zichtbaarheid, media-upload, ondertitels, archivering en herstel. De eventuele
+Rahul-invoer staat in de documentstroom. Het eerste bezoek houdt zijn eigen
+inhoud zonder een dubbele introductiekop. Dit is een schermmigratie, geen
+nieuwe EAP-aansluiting of kwalificatie van sociale publicaties.
+
+Lokale gebruikersproeven:
+
+- Zes browserketens slagen samen, zonder skips: Sociaal DS, contextregister en
+  blokkade, bronobjectpaneel, Salon DS, bestaande foto-/videopublicatie en
+  reacties, en echt archiveren/bewaren/terugdraaien via gebaren.
+- Beide DS-proeven meten Licht/Donker/Bordeaux op 390/820/1440 pixels, RTL,
+  vergrote tekst, één Edge en uitsluitend DS-bladen. De extra Salon-proef
+  controleert ook het gastscherm: aanmelden blijft nodig om te plaatsen.
+- De sociale domein-/contractreeks slaagt met 79 controles; de Salon-reeks met
+  40 controles. Deze reeksen overlappen en worden niet opgeteld.
+- De objectproef gebruikt een echte kring en bijeenkomst. De Salon-proef
+  publiceert expliciet via de bronroute; voorbereiden en herladen plaatsen
+  niets opnieuw. Bestaande foto-/videoproeven gebruiken lokale fixtures.
+
+Bewijs: `.review/sociale-schermen-browser-final.log`,
+`.review/salon-ds-guest-final.log`, `.review/sociaal-ds-domain.log` en
+`.review/salon-ds-domain.log`. Mobiele feeds, contextvoorkeuren en eerste bezoek
+zijn visueel beoordeeld. De oorspronkelijke EAP/Trust Anchor-afsluitcriteria,
+volledige platformkwalificatie, CI/staging en onafhankelijke beoordeling
+blijven open. Geen merge of deployment.
+
+De definitieve build, websitebeeldcontrole en DS-controle slagen; de
+repositorycontrole meldt alle 78 controles in orde. De taalbewijsreeks slaagt
+met 27 controles en houdt volledige productiepariteit expliciet onwaar.
+De contextdialoog is aanvullend getest op één toegankelijke dialoognaam en
+focusbegrenzing; beide sociale browserproeven slagen opnieuw. Logs:
+`.review/sociale-schermen-build-final.log`,
+`.review/sociale-schermen-beelden-final.log`,
+`.review/sociale-schermen-check-final.log`, `.review/sociale-schermen-taal.log`
+en `.review/sociaal-ds-dialog-final.log`. De 912 verlopen APPWERKT-bewijzen
+blijven zichtbaar en zijn niet door deze schermcontrole gekwalificeerd.

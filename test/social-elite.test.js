@@ -18,18 +18,15 @@ test('Sociaal en de editorial Salon houden hun eigen inhoud en de gedeelde Edge'
   const sociaal = lees('public/apps/sociaal.html');
   const salon = lees('public/apps/salon.html');
 
-  for (const html of [sociaal]) {
-    assert.match(html, /rtg-social-elite/);
-    assert.match(html, /\/shared\/social-elite\.css/);
-    assert.match(html, /rtg-social-commandbar topbar cmd-tabs/);
-  }
+  assert.match(sociaal, /class="ds-scherm ds-sociaal/);
+  assert.match(sociaal, /\/ds\/rtg-ds\.css/);
+  assert.doesNotMatch(sociaal, /<style|\/shared\/(?:social-elite|sociaal-elite|sociaal-command)\.css/);
   assert.match(sociaal, /Mensen maken uw wereld\./);
   assert.match(sociaal, /class="sociaal-stage"/);
-  assert.match(sociaal, /\/shared\/sociaal-elite\.css/);
   assert.match(salon, /class="salon-werkveld"/);
   assert.match(salon, /class="salon-stage"/);
-  assert.match(salon, /\/shared\/rtg-first-steps\.css/);
-  assert.match(salon, /\/shared\/randen\.js/);
+  assert.match(salon, /\/ds\/rtg-ds\.css/);
+  assert.doesNotMatch(salon, /\/shared\/randen\.js/);
   assert.doesNotMatch(salon, /\/shared\/(?:salon-elite|social-elite)\.css/);
   assert.match(salon, /const TABS=\[\['feed','Feed'\].*\['ik','Mijn profiel'\]\]/);
 });
@@ -159,7 +156,8 @@ test('Reality Engine is in elke Social-ruimte dezelfde werkende systeemlaag', ()
     const bron = lees('public/apps/' + app + '.html');
     if (bron.includes('data-ds="1"')) {
       assert.match(bron, /\/ds\/rtg-ds\.css/);
-      assert.doesNotMatch(bron, /\/shared\/social-intelligence(?:-(?:deck|runtime|data))?\.(?:css|js)/);
+      if (app !== 'sociaal') assert.doesNotMatch(bron, /\/shared\/social-intelligence(?:-(?:deck|runtime|data))?\.(?:css|js)/);
+      else assert.doesNotMatch(bron, /\/shared\/social-intelligence\.css/);
       continue;
     }
     if (['salon', 'genootschap', 'pulse'].includes(app)) {

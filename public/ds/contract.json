@@ -254,7 +254,9 @@
     "wereld-feed",
     "studio",
     "sound",
-    "mediastudio"
+    "mediastudio",
+    "sociaal",
+    "salon"
   ],
   "themabaar": [
     "--ds-grond",
@@ -660,6 +662,8 @@
     "public/apps/wereld.html": "test/wereld-ds.e2e.js",
     "public/apps/klankwerk.html": "test/studio-ds.e2e.js",
     "public/apps/muziek.html": "test/sound-ds.e2e.js",
-    "public/apps/media.html": "test/media-ds.e2e.js"
+    "public/apps/media.html": "test/media-ds.e2e.js",
+    "public/apps/sociaal.html": "test/sociaal-ds.e2e.js",
+    "public/apps/salon.html": "test/salon-ds.e2e.js"
   }
 }

@@ -29,12 +29,13 @@ module.exports = ({ save, zaakVan, personeelskosten }) => {
     const budget = o.personeelsbudget && Number.isFinite(o.personeelsbudget.bedrag) ? o.personeelsbudget.bedrag : null;
     const k = typeof personeelskosten === 'function' ? personeelskosten(zaak) : null;
     if (!k || !(k.uren > 0)) return { gemeten: false, budget, reden: 'Deze maand zijn nog geen uren geklokt.' };
+    if (!k.uurloon) return { gemeten: false, budget, uren: k.uren, reden: 'U koos nog geen uurloon, dus personeelskosten kan ik niet noemen. Er zijn deze maand ' + String(k.uren).replace('.', ',') + ' uren geklokt.' };
     return { gemeten: true, budget, gebruikt: k.totaal, uren: k.uren, uurloon: k.uurloon,
       procent: budget ? Math.round(k.totaal / budget * 1000) / 10 : null,
       over: budget ? rond(budget - k.totaal) : null,
       grondslag: 'Berekend: ' + String(k.uren).replace('.', ',') + ' geklokte uren maal € ' + String(k.uurloon).replace('.', ',') +
         ', plus werkgeverslasten en vakantiegeld. Geen loonadministratie; wie niet klokt, telt niet mee.' +
-        (k.uurloonGezet ? '' : ' U koos nog geen uurloon, dus dit rekent met het standaardbedrag.') };
+        (k.uurloonGezet ? '' : ' U koos nog geen uurloon, dus dit rekent met het voorbeeld van Magnaat Test.') };
   }
 
   return { personeelsbudget, personeelsbudgetZet };

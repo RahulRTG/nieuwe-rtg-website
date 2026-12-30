@@ -292,7 +292,6 @@ function geenGemeente(){
   $('#main').innerHTML = '<div class="kaart"><h3>Er is nog geen gemeente aangesloten</h3>'+
     '<p>Een melding, afspraak of aanvraag via RTG zou nu nergens aankomen. Neem dus zelf contact op met je gemeente. Zodra jouw gemeente meedoet, opent dit loket vanzelf.</p>'+
     '<p><a href="https://www.officielebekendmakingen.nl" target="_blank" rel="noopener noreferrer">Bekendmakingen bij jou in de buurt</a></p></div>';
-  ['#rahulFab','#rahulSheet'].forEach(s => { const el = $(s); if (el) el.remove(); });
 }
 async function laadMijnMeldingen(){
   let d; try { d = await api('/api/gemeente/meldingen/mijn'); } catch(e){ return; }

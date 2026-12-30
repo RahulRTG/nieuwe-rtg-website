@@ -879,6 +879,9 @@ const EIGEN_MODULE = new Map([
   ['spraak-ds.e2e.js', ['public/shared/spraak.js']],
   // Rahuls antwoord is hier nagespeeld; wat telt is of de bevestigknop verschijnt en niets doet.
   ['rahul-een-ingang.e2e.js', ['public/shared/rahul-tab/approval.js']],
+  // De dialoog krijgt zijn API-functies van de toets, en de lezer draait in een vm-context.
+  ['blokkeerdialoog.e2e.js', ['public/shared/blokkeerdialoog.js']],
+  ['postlezer.test.js', ['public/shared/postlezer.js']],
   /* De grendel op een openbare Magnaat Test-installatie draait VOOR er ook maar
      een route bestaat: server/config.js weigert de start. Tien van de twaalf
      rijen doen daarom nooit een verzoek, en de twee die wel een proces starten

@@ -90,8 +90,8 @@ het voorstel voorlopig een oplossing voor een probleem dat niemand heeft.
 
 `scripts/symbolen.js` → `SYMBOLEN.json` (`npm run symbolen`):
 
-**<!--getal:symbolen.gelezen-->7071<!--/getal--> bestanden gelezen, <!--getal:symbolen.totaal-->34678<!--/getal--> benoemde symbolen met een regelnummer,
-<!--getal:symbolen.kanten-->11389<!--/getal--> require-kanten** — heen (waar hang ik van af) én terug (wie hangt van
+**<!--getal:symbolen.gelezen-->7073<!--/getal--> bestanden gelezen, <!--getal:symbolen.totaal-->34688<!--/getal--> benoemde symbolen met een regelnummer,
+<!--getal:symbolen.kanten-->11397<!--/getal--> require-kanten** — heen (waar hang ik van af) én terug (wie hangt van
 mij af). Die tweede richting is de dure kant om met de hand te zoeken, en precies
 wat een impactvraag nodig heeft.
 
@@ -207,7 +207,7 @@ Nul dode paden is hier geen lege controle: <!--getal:schermroutes.paden-->2000<!
 
 `scripts/aanroepgraaf.js` → `AANROEPGRAAF.json` (`npm run aanroepgraaf`) legt de
 laatste twee schakels: **wie roept wie aan**, en **welk symbool handelt deze
-route af**. <!--getal:graaf.kanten-->39951<!--/getal--> kanten, <!--getal:graaf.aanroepers-->16161<!--/getal--> symbolen waarvan bekend is wie ze
+route af**. <!--getal:graaf.kanten-->39965<!--/getal--> kanten, <!--getal:graaf.aanroepers-->16167<!--/getal--> symbolen waarvan bekend is wie ze
 aanroept, en <!--getal:graaf.routesMetSymbool-->3548<!--/getal--> routes met minstens één afgehandeld symbool.
 
 Daarmee loopt de keten van scherm tot functie, uit registers alleen:
@@ -227,7 +227,7 @@ uit een `require` komt, **én** het doelbestand dat symbool ook echt kent.
 
 #### Een kwart opgelost is hier geen tekort
 
-Van de <!--getal:graaf.aanroepen-->221773<!--/getal--> aanroepen is <!--getal:graaf.opgelostPct-->27.1<!--/getal-->% naar een symbool te herleiden (18,1%
+Van de <!--getal:graaf.aanroepen-->221832<!--/getal--> aanroepen is <!--getal:graaf.opgelostPct-->27.1<!--/getal-->% naar een symbool te herleiden (18,1%
 toen deze meter werd gebouwd; §0.7 bracht de rest). Dat getal zonder indeling
 nodigt uit tot de verkeerde reparatie — iemand gaat de resolver "verbeteren" tot
 hij `res.json` aan een bestand knoopt. Daarom staat de rest ingedeeld:
@@ -239,7 +239,7 @@ hij `res.json` aan een bestand knoopt. Daarom staat de rest ingedeeld:
 | contextobject | <!--getal:graaf.contextobject-->22514<!--/getal--> | `k.instantMutate()` — zie hieronder (was 20.961 vóór §0.7) |
 | lokale waarde | 20.218 | `uit.push()` op iets dat hier is verklaard |
 | methode op waarde | 30.250 | `iets().nogwat()` — geen naam om op te lossen |
-| **overig** | **<!--getal:graaf.overig-->1419<!--/getal-->** | de echte restbak: 2,3% van alle aanroepen |
+| **overig** | **<!--getal:graaf.overig-->1420<!--/getal-->** | de echte restbak: 2,3% van alle aanroepen |
 
 De post `contextobject` is een **architectuurfeit en geen meetfout**. Dit huis
 geeft zijn modules vaak niet via `require` door maar via een contextobject dat in
@@ -272,7 +272,7 @@ lessen die elders net zo gelden:
    of lokale verklaring zijn, vallen daarom uit de bindingen. Grof, en met
    opzet.
 
-Wat na die vier overblijft is <!--getal:graaf.doelOnbekend-->0<!--/getal-->. Dat is hier geen lege controle: <!--getal:graaf.kanten-->39951<!--/getal-->
+Wat na die vier overblijft is <!--getal:graaf.doelOnbekend-->0<!--/getal-->. Dat is hier geen lege controle: <!--getal:graaf.kanten-->39965<!--/getal-->
 kanten zijn tegen de symbooltabel van hun doelbestand gehouden.
 
 Sinds 20 september 2026 staat er een **vijfde** soort naast die vier, en die
@@ -468,7 +468,7 @@ geen uitvoer van de fabriek.
 
 | | vóór §0.7 | na |
 |---|---|---|
-| aanroepkanten | 17.596 | <!--getal:graaf.kanten-->39951<!--/getal--> |
+| aanroepkanten | 17.596 | <!--getal:graaf.kanten-->39965<!--/getal--> |
 | aanroepen herleid | 18,1% | <!--getal:graaf.opgelostPct-->27.1<!--/getal-->% |
 | routes met een symbool | 2346 | <!--getal:graaf.routesMetSymbool-->3548<!--/getal--> |
 | post `contextobject` | 20.961 | <!--getal:graaf.contextobject-->22514<!--/getal--> |
@@ -521,9 +521,9 @@ herkomst ging van 16 naar **0** — alle dubbelingen waren doorgeefposten.
 
 ### 0.8 De restbak doorgelopen (3 september 2026)
 
-Na §0.7 stond er dat de restbak van de aanroepgraaf — <!--getal:graaf.overig-->1419<!--/getal--> aanroepen — "klein
+Na §0.7 stond er dat de restbak van de aanroepgraaf — <!--getal:graaf.overig-->1420<!--/getal--> aanroepen — "klein
 genoeg is om met de hand door te lopen, en groot genoeg om er iets in te vinden".
-Dat is gedaan. Hij begon op **3071** en staat nu op <!--getal:graaf.overig-->1419<!--/getal--> (0,27% van alle
+Dat is gedaan. Hij begon op **3071** en staat nu op <!--getal:graaf.overig-->1420<!--/getal--> (0,27% van alle
 aanroepen).
 
 Er zat geen enkel raadsel in. Wat erin zat waren **vijf bekende vormen die de
@@ -559,7 +559,7 @@ eerst door de bestaanscontrole en produceerden **303 "bevindingen"** — de mete
 beschuldigde de code van een ontbrekend symbool dat hij zelf niet had ingevuld.
 `doelOnbekend` staat weer op <!--getal:graaf.doelOnbekend-->0<!--/getal-->.
 
-Eindstand van de graaf na §0.7 en §0.8: <!--getal:graaf.kanten-->39951<!--/getal--> kanten,
+Eindstand van de graaf na §0.7 en §0.8: <!--getal:graaf.kanten-->39965<!--/getal--> kanten,
 <!--getal:graaf.opgelostPct-->27.1<!--/getal-->% herleid, <!--getal:graaf.routesMetSymbool-->3548<!--/getal--> routes met een symbool.
 
 **Een huisregel die twee keer moest worden geleerd:** zet geen voorbeeld met een
@@ -856,7 +856,7 @@ Wat er ná deze ronde nog ligt, in volgorde van wat het waard is:
   niet worden bijgewerkt en staat op 20 augustus. Dat is de eerstvolgende
   concrete klus: de acht proeven op deze boom draaien, dán vastleggen. Pas
   daarna zegt het register wat de code van vandaag waard is.
-- **De restbak van de aanroepgraaf** is nu <!--getal:graaf.overig-->1419<!--/getal--> aanroepen (2,3%). Dat is klein
+- **De restbak van de aanroepgraaf** is nu <!--getal:graaf.overig-->1420<!--/getal--> aanroepen (2,3%). Dat is klein
   genoeg om met de hand door te lopen, en groot genoeg om er iets in te vinden.
 - **De 32 onopgeloste vulplekken** van `KERNHERKOMST.json`: drie spreads en een
   handvol fabrieken zonder letterlijk return-object.

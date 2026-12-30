@@ -3,8 +3,8 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-30",
-  "commit": "1a78f6f0",
-  "seconden": 8.6,
+  "commit": "91d6f57e",
+  "seconden": 9.9,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -2853,8 +2853,10 @@
     "server/kern/commercie/organisatieabonnement.js",
     "server/kern/commercie/overgang.js",
     "server/kern/commercie/prijsbon.js",
+    "server/kern/commercie/prijscredit.js",
     "server/kern/commercie/prijsmelding.js",
     "server/kern/commercie/prijsverrekening.js",
+    "server/kern/commercie/prijsverschil.js",
     "server/kern/commercie/rechten.js",
     "server/kern/commercie/reisverkopen.js",
     "server/kern/commercie/risicouitzondering.js",
@@ -9055,18 +9057,18 @@
  },
  "grens": "Dit register kent GEEN symbool-naar-symboolaanroepen: een naam in aanroeppositie is geen verwijzing. De kanten hier zijn require-kanten, en die wijzen naar een bestand dat bestaat.",
  "gemeten": {
-  "bestandenGezien": 7415,
-  "gelezen": 7071,
+  "bestandenGezien": 7417,
+  "gelezen": 7073,
   "nietGelezen": 344,
   "waarvanBundeldeel": 344,
   "waarvanParsefout": 0,
-  "symbolen": 34678,
-  "bestandenMetUitvoer": 5868,
-  "uitvoerMetNamen": 2661,
+  "symbolen": 34688,
+  "bestandenMetUitvoer": 5870,
+  "uitvoerMetNamen": 2663,
   "uitvoerOnvolledig": 13,
   "uitvoerZonderNamen": 3194,
   "zonderUitvoer": 1203,
-  "requireKanten": 11389
+  "requireKanten": 11397
  },
  "nietGelezen": [
   {
@@ -68205,55 +68207,55 @@
     {
      "naam": "maakCommissierekening",
      "soort": "functie",
-     "lijn": 40,
+     "lijn": 41,
      "geexporteerd": true
     },
     {
      "naam": "boekregel",
      "soort": "pijl",
-     "lijn": 44,
+     "lijn": 45,
      "geexporteerd": false
     },
     {
      "naam": "probeer",
      "soort": "pijl",
-     "lijn": 47,
+     "lijn": 48,
      "geexporteerd": false
     },
     {
      "naam": "geboekt",
      "soort": "pijl",
-     "lijn": 48,
+     "lijn": 49,
      "geexporteerd": false
     },
     {
      "naam": "terugDoel",
      "soort": "functie",
-     "lijn": 53,
+     "lijn": 54,
      "geexporteerd": false
     },
     {
      "naam": "terugboeken",
      "soort": "functie",
-     "lijn": 64,
+     "lijn": 65,
      "geexporteerd": false
     },
     {
      "naam": "beslisCommissie",
      "soort": "functie",
-     "lijn": 86,
+     "lijn": 87,
      "geexporteerd": false
     },
     {
      "naam": "verrekenCommissie",
      "soort": "functie",
-     "lijn": 105,
+     "lijn": 106,
      "geexporteerd": false
     },
     {
      "naam": "reisCommissie",
      "soort": "functie",
-     "lijn": 137,
+     "lijn": 138,
      "geexporteerd": false
     }
    ],
@@ -68268,6 +68270,7 @@
     "server/db/economische-identiteit.js",
     "server/kern/commercie/commissiebeoordeling.js",
     "server/kern/commercie/commissieoverzicht.js",
+    "server/kern/commercie/prijsverschil.js",
     "server/kern/geld/eenheid.js",
     "server/lib/klok.js"
    ],
@@ -69065,102 +69068,134 @@
    ]
   },
   {
+   "bestand": "server/kern/commercie/prijscredit.js",
+   "symbolen": [
+    {
+     "naam": "hoortBij",
+     "soort": "pijl",
+     "lijn": 21,
+     "geexporteerd": false
+    },
+    {
+     "naam": "maakPrijscredit",
+     "soort": "functie",
+     "lijn": 24,
+     "geexporteerd": true
+    },
+    {
+     "naam": "boek",
+     "soort": "functie",
+     "lijn": 25,
+     "geexporteerd": false
+    },
+    {
+     "naam": "crediteer",
+     "soort": "functie",
+     "lijn": 53,
+     "geexporteerd": false
+    }
+   ],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "maakPrijscredit"
+    ]
+   },
+   "requires": [
+    "server/kern/facturatie/afwikkeling.js",
+    "server/kern/facturatie/creditnota.js",
+    "server/kern/tijdzone.js"
+   ],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/commercie/verrekening.js"
+   ]
+  },
+  {
    "bestand": "server/kern/commercie/prijsmelding.js",
    "symbolen": [
     {
      "naam": "maakPrijsmeldingen",
      "soort": "functie",
-     "lijn": 50,
+     "lijn": 51,
      "geexporteerd": true
     },
     {
      "naam": "rij",
      "soort": "functie",
-     "lijn": 53,
+     "lijn": 54,
      "geexporteerd": false
     },
     {
      "naam": "vind",
      "soort": "pijl",
-     "lijn": 54,
+     "lijn": 55,
      "geexporteerd": false
     },
     {
      "naam": "zet",
      "soort": "functie",
-     "lijn": 56,
+     "lijn": 57,
      "geexporteerd": false
     },
     {
      "naam": "meld",
      "soort": "functie",
-     "lijn": 69,
+     "lijn": 70,
      "geexporteerd": false
     },
     {
      "naam": "erken",
      "soort": "functie",
-     "lijn": 104,
+     "lijn": 105,
      "geexporteerd": false
     },
     {
      "naam": "betwist",
      "soort": "functie",
-     "lijn": 112,
+     "lijn": 113,
      "geexporteerd": false
     },
     {
      "naam": "zetRecht",
      "soort": "functie",
-     "lijn": 124,
+     "lijn": 125,
      "geexporteerd": false
     },
     {
      "naam": "wijsAf",
      "soort": "functie",
-     "lijn": 131,
+     "lijn": 132,
      "geexporteerd": false
     },
     {
      "naam": "publiek",
      "soort": "functie",
-     "lijn": 139,
+     "lijn": 140,
      "geexporteerd": false
     },
     {
      "naam": "lijst",
      "soort": "functie",
-     "lijn": 148,
-     "geexporteerd": false
-    },
-    {
-     "naam": "teBetalen",
-     "soort": "pijl",
-     "lijn": 158,
-     "geexporteerd": false
-    },
-    {
-     "naam": "betaaldOp",
-     "soort": "pijl",
-     "lijn": 162,
+     "lijn": 149,
      "geexporteerd": false
     },
     {
      "naam": "stand",
      "soort": "functie",
-     "lijn": 165,
+     "lijn": 161,
      "geexporteerd": false
     },
     {
      "naam": "vergeet",
      "soort": "functie",
-     "lijn": 178,
+     "lijn": 174,
      "geexporteerd": false
     },
     {
      "naam": "vanHem",
      "soort": "pijl",
-     "lijn": 179,
+     "lijn": 175,
      "geexporteerd": false
     }
    ],
@@ -69176,6 +69211,7 @@
    },
    "requires": [
     "server/kern/commercie/overgang.js",
+    "server/kern/commercie/prijsverschil.js",
     "server/kern/eigencollectie.js",
     "server/lib/klok.js"
    ],
@@ -69193,25 +69229,25 @@
     {
      "naam": "maakPrijsverrekening",
      "soort": "functie",
-     "lijn": 21,
+     "lijn": 23,
      "geexporteerd": true
     },
     {
      "naam": "open",
      "soort": "pijl",
-     "lijn": 22,
+     "lijn": 24,
      "geexporteerd": false
     },
     {
      "naam": "opVerkoop",
      "soort": "functie",
-     "lijn": 25,
+     "lijn": 27,
      "geexporteerd": false
     },
     {
      "naam": "verreken",
      "soort": "functie",
-     "lijn": 30,
+     "lijn": 32,
      "geexporteerd": false
     }
    ],
@@ -69227,6 +69263,63 @@
    "extern": [],
    "gebruiktDoor": [
     "server/kern/commercie/verrekening.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/commercie/prijsverschil.js",
+   "symbolen": [
+    {
+     "naam": "prijsverschillen",
+     "soort": "pijl",
+     "lijn": 6,
+     "geexporteerd": true
+    },
+    {
+     "naam": "prijsverschilCenten",
+     "soort": "pijl",
+     "lijn": 7,
+     "geexporteerd": true
+    },
+    {
+     "naam": "naGoedkeuring",
+     "soort": "functie",
+     "lijn": 10,
+     "geexporteerd": true
+    },
+    {
+     "naam": "teBetalen",
+     "soort": "pijl",
+     "lijn": 12,
+     "geexporteerd": false
+    },
+    {
+     "naam": "betaaldOp",
+     "soort": "pijl",
+     "lijn": 15,
+     "geexporteerd": false
+    },
+    {
+     "naam": "teCrediteren",
+     "soort": "pijl",
+     "lijn": 18,
+     "geexporteerd": false
+    }
+   ],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "naGoedkeuring",
+     "prijsverschilCenten",
+     "prijsverschillen"
+    ]
+   },
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/commercie/commissierekening.js",
+    "server/kern/commercie/prijsmelding.js",
+    "server/kern/fiscaal/omzetposten.js",
+    "server/kern/pay/bonterug.js"
    ]
   },
   {
@@ -70238,37 +70331,43 @@
     {
      "naam": "maakVerrekening",
      "soort": "functie",
-     "lijn": 48,
+     "lijn": 49,
      "geexporteerd": true
     },
     {
      "naam": "orders",
      "soort": "functie",
-     "lijn": 52,
+     "lijn": 53,
      "geexporteerd": false
     },
     {
      "naam": "verkopenVia",
      "soort": "pijl",
-     "lijn": 54,
+     "lijn": 55,
      "geexporteerd": false
     },
     {
      "naam": "sluitLedenvoordeel",
      "soort": "functie",
-     "lijn": 65,
+     "lijn": 66,
+     "geexporteerd": false
+    },
+    {
+     "naam": "verkoopVan",
+     "soort": "pijl",
+     "lijn": 83,
      "geexporteerd": false
     },
     {
      "naam": "maakSociaalBetaalbaar",
      "soort": "functie",
-     "lijn": 94,
+     "lijn": 97,
      "geexporteerd": false
     },
     {
      "naam": "openstaand",
      "soort": "functie",
-     "lijn": 109,
+     "lijn": 112,
      "geexporteerd": false
     }
    ],
@@ -70280,6 +70379,7 @@
     ]
    },
    "requires": [
+    "server/kern/commercie/prijscredit.js",
     "server/kern/commercie/prijsverrekening.js",
     "server/lib/klok.js"
    ],
@@ -81496,6 +81596,7 @@
    "extern": [],
    "gebruiktDoor": [
     "server/kern/commercie/commissiefactuur.js",
+    "server/kern/commercie/prijscredit.js",
     "server/kern/facturatie.js",
     "server/kern/facturatie/betaalregeling-beeld.js",
     "server/kern/facturatie/betaalregeling.js",
@@ -81701,6 +81802,7 @@
    "extern": [],
    "gebruiktDoor": [
     "server/kern/commercie/commissiefactuur.js",
+    "server/kern/commercie/prijscredit.js",
     "server/kern/facturatie.js"
    ]
   },
@@ -85565,15 +85667,21 @@
    "bestand": "server/kern/fiscaal/omzetposten.js",
    "symbolen": [
     {
+     "naam": "verschilposten",
+     "soort": "functie",
+     "lijn": 35,
+     "geexporteerd": false
+    },
+    {
      "naam": "omzetposten",
      "soort": "functie",
-     "lijn": 28,
+     "lijn": 42,
      "geexporteerd": true
     },
     {
      "naam": "regel",
      "soort": "pijl",
-     "lijn": 31,
+     "lijn": 45,
      "geexporteerd": false
     }
    ],
@@ -85584,6 +85692,7 @@
     ]
    },
    "requires": [
+    "server/kern/commercie/prijsverschil.js",
     "server/kern/kassa/bonregels.js"
    ],
    "extern": [],
@@ -152445,25 +152554,25 @@
     {
      "naam": "nogTerugCenten",
      "soort": "pijl",
-     "lijn": 20,
+     "lijn": 21,
      "geexporteerd": true
     },
     {
      "naam": "nogTerugEuro",
      "soort": "pijl",
-     "lijn": 22,
+     "lijn": 23,
      "geexporteerd": true
     },
     {
      "naam": "bonTerug",
      "soort": "functie",
-     "lijn": 24,
+     "lijn": 25,
      "geexporteerd": true
     },
     {
      "naam": "terugTekst",
      "soort": "pijl",
-     "lijn": 41,
+     "lijn": 42,
      "geexporteerd": true
     }
    ],
@@ -152476,7 +152585,9 @@
      "terugTekst"
     ]
    },
-   "requires": [],
+   "requires": [
+    "server/kern/commercie/prijsverschil.js"
+   ],
    "extern": [],
    "gebruiktDoor": [
     "server/kern/ervaring/leden/annuleren.js",
@@ -196988,6 +197099,7 @@
     "server/kern/carriereledger/regels.js",
     "server/kern/commercie/commissiefactuur.js",
     "server/kern/commercie/commissieoverzicht.js",
+    "server/kern/commercie/prijscredit.js",
     "server/kern/context.js",
     "server/kern/eenaccount/startspoor.js",
     "server/kern/facturatie/afwikkeling.js",

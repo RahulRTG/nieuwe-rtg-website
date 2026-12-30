@@ -3,7 +3,7 @@
  "uitleg": "De symbool-naar-symboolgraaf van server/: welke functie roept welke functie aan. Elke kant draagt HOE hij is afgeleid (lokaal, ingevoerd, lid). Wat niet af te leiden viel staat als onopgelost in de uitslag, met aantallen -- niet weggelaten.",
  "stempel": {
   "op": "2026-12-30",
-  "commit": "1a78f6f0",
+  "commit": "91d6f57e",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -1231,8 +1231,10 @@
     "server/kern/commercie/organisatieabonnement.js",
     "server/kern/commercie/overgang.js",
     "server/kern/commercie/prijsbon.js",
+    "server/kern/commercie/prijscredit.js",
     "server/kern/commercie/prijsmelding.js",
     "server/kern/commercie/prijsverrekening.js",
+    "server/kern/commercie/prijsverschil.js",
     "server/kern/commercie/rechten.js",
     "server/kern/commercie/reisverkopen.js",
     "server/kern/commercie/risicouitzondering.js",
@@ -6868,12 +6870,12 @@
  },
  "grens": "Liever geen kant dan een verzonnen kant. Er wordt geen kant gelegd op naamgelijkenis alleen: een aanroep telt pas als de naam lokaal bestaat of aantoonbaar uit een require komt, EN het doelbestand dat symbool ook echt kent.",
  "gemeten": {
-  "bestanden": 5794,
+  "bestanden": 5796,
   "nietGelezen": 0,
-  "aanroepen": 221773,
-  "kanten": 39951,
-  "kantenLokaal": 24203,
-  "kantenIngevoerd": 4920,
+  "aanroepen": 221832,
+  "kanten": 39965,
+  "kantenLokaal": 24207,
+  "kantenIngevoerd": 4930,
   "kantenLid": 4135,
   "kantenViaKern": 5325,
   "kantenModuleAlsFunctie": 353,
@@ -6881,23 +6883,23 @@
   "kantenUitFabriek": 613,
   "kantenViaKernZonderSymbool": 4779,
   "kernherkomstGelezen": 1137,
-  "onopgelosteAanroepen": 161773,
-  "onopgelosteNamen": 16982,
+  "onopgelosteAanroepen": 161815,
+  "onopgelosteNamen": 16985,
   "onopgelostNaarSoort": {
-   "ingebouwd": 45001,
+   "ingebouwd": 45013,
    "externeModule": 1268,
    "kader": 13519,
    "contextobject": 22514,
    "uitgepaktObject": 1842,
-   "lokaleWaarde": 30413,
-   "methodeOpWaarde": 45797,
-   "overig": 1419
+   "lokaleWaarde": 30433,
+   "methodeOpWaarde": 45806,
+   "overig": 1420
   },
   "opgelostPct": 27.1,
   "doelOnbekend": 0,
   "bewaakteVooruitwijzing": 0,
   "doelNietVastTeStellen": 125,
-  "symbolenMetAanroeper": 16161,
+  "symbolenMetAanroeper": 16167,
   "routesMetSymbool": 3548,
   "routeSymboolKanten": 7699
  },
@@ -35893,15 +35895,15 @@
  "onopgelostTop": [
   {
    "naam": "MemberExpression",
-   "aantal": 41939
+   "aantal": 41948
   },
   {
    "naam": "require",
-   "aantal": 12217
+   "aantal": 12225
   },
   {
    "naam": "String",
-   "aantal": 9958
+   "aantal": 9959
   },
   {
    "naam": "app.post",
@@ -35929,7 +35931,7 @@
   },
   {
    "naam": "Array.isArray",
-   "aantal": 2530
+   "aantal": 2531
   },
   {
    "naam": "nu",
@@ -35941,7 +35943,7 @@
   },
   {
    "naam": "Math.max",
-   "aantal": 1271
+   "aantal": 1272
   },
   {
    "naam": "Object.keys",
@@ -35969,7 +35971,7 @@
   },
   {
    "naam": "Math.min",
-   "aantal": 799
+   "aantal": 800
   },
   {
    "naam": "JSON.stringify",
@@ -36001,7 +36003,7 @@
   },
   {
    "naam": "save",
-   "aantal": 413
+   "aantal": 414
   },
   {
    "naam": "router.post",
@@ -36058,11 +36060,11 @@
    "namen": [
     {
      "naam": "require",
-     "aantal": 12217
+     "aantal": 12225
     },
     {
      "naam": "String",
-     "aantal": 9958
+     "aantal": 9959
     },
     {
      "naam": "Number",
@@ -36074,7 +36076,7 @@
     },
     {
      "naam": "Array.isArray",
-     "aantal": 2530
+     "aantal": 2531
     },
     {
      "naam": "Math.round",
@@ -36082,7 +36084,7 @@
     },
     {
      "naam": "Math.max",
-     "aantal": 1271
+     "aantal": 1272
     },
     {
      "naam": "Object.keys",
@@ -36106,7 +36108,7 @@
     },
     {
      "naam": "Math.min",
-     "aantal": 799
+     "aantal": 800
     },
     {
      "naam": "JSON.stringify",
@@ -36123,7 +36125,7 @@
    "namen": [
     {
      "naam": "MemberExpression",
-     "aantal": 41914
+     "aantal": 41923
     },
     {
      "naam": "CallExpression",
@@ -36159,12 +36161,12 @@
      "aantal": 964
     },
     {
-     "naam": "eigen.bak",
+     "naam": "save",
      "aantal": 347
     },
     {
-     "naam": "save",
-     "aantal": 346
+     "naam": "eigen.bak",
+     "aantal": 347
     },
     {
      "naam": "next",
@@ -36172,7 +36174,7 @@
     },
     {
      "naam": "eigen.kijk",
-     "aantal": 241
+     "aantal": 240
     },
     {
      "naam": "rijen.filter",
@@ -36200,7 +36202,7 @@
     },
     {
      "naam": "tijd",
-     "aantal": 164
+     "aantal": 165
     },
     {
      "naam": "nu",
@@ -101799,7 +101801,7 @@
    "naarBestand": "server/kern/commercie/commissiebeoordeling.js",
    "naar": null,
    "hoe": "moduleAlsFunctie",
-   "lijn": 43
+   "lijn": 44
   },
   {
    "vanBestand": "server/kern/commercie/commissierekening.js",
@@ -101807,7 +101809,7 @@
    "naarBestand": "server/db/economische-identiteit.js",
    "naar": "maakSleutel",
    "hoe": "ingevoerd",
-   "lijn": 46
+   "lijn": 47
   },
   {
    "vanBestand": "server/kern/commercie/commissierekening.js",
@@ -101815,29 +101817,21 @@
    "naarBestand": "server/kern/geld/eenheid.js",
    "naar": "naarCenten",
    "hoe": "ingevoerd",
-   "lijn": 54
+   "lijn": 55
+  },
+  {
+   "vanBestand": "server/kern/commercie/commissierekening.js",
+   "van": "terugDoel",
+   "naarBestand": "server/kern/commercie/prijsverschil.js",
+   "naar": "prijsverschilCenten",
+   "hoe": "ingevoerd",
+   "lijn": 57
   },
   {
    "vanBestand": "server/kern/commercie/commissierekening.js",
    "van": "terugboeken",
    "naarBestand": "server/kern/commercie/commissierekening.js",
    "naar": "probeer",
-   "hoe": "lokaal",
-   "lijn": 68
-  },
-  {
-   "vanBestand": "server/kern/commercie/commissierekening.js",
-   "van": "terugboeken",
-   "naarBestand": "server/kern/commercie/commissierekening.js",
-   "naar": "boekregel",
-   "hoe": "lokaal",
-   "lijn": 68
-  },
-  {
-   "vanBestand": "server/kern/commercie/commissierekening.js",
-   "van": "terugboeken",
-   "naarBestand": "server/kern/commercie/commissierekening.js",
-   "naar": "geboekt",
    "hoe": "lokaal",
    "lijn": 69
   },
@@ -101845,9 +101839,25 @@
    "vanBestand": "server/kern/commercie/commissierekening.js",
    "van": "terugboeken",
    "naarBestand": "server/kern/commercie/commissierekening.js",
+   "naar": "boekregel",
+   "hoe": "lokaal",
+   "lijn": 69
+  },
+  {
+   "vanBestand": "server/kern/commercie/commissierekening.js",
+   "van": "terugboeken",
+   "naarBestand": "server/kern/commercie/commissierekening.js",
+   "naar": "geboekt",
+   "hoe": "lokaal",
+   "lijn": 70
+  },
+  {
+   "vanBestand": "server/kern/commercie/commissierekening.js",
+   "van": "terugboeken",
+   "naarBestand": "server/kern/commercie/commissierekening.js",
    "naar": "terugDoel",
    "hoe": "lokaal",
-   "lijn": 73
+   "lijn": 74
   },
   {
    "vanBestand": "server/kern/commercie/commissierekening.js",
@@ -101855,7 +101865,7 @@
    "naarBestand": "server/db/economische-identiteit.js",
    "naar": "maakSleutel",
    "hoe": "ingevoerd",
-   "lijn": 78
+   "lijn": 79
   },
   {
    "vanBestand": "server/kern/commercie/commissierekening.js",
@@ -101863,7 +101873,15 @@
    "naarBestand": "server/kern/commercie/commissierekening.js",
    "naar": "terugboeken",
    "hoe": "lokaal",
-   "lijn": 113
+   "lijn": 114
+  },
+  {
+   "vanBestand": "server/kern/commercie/commissierekening.js",
+   "van": "verrekenCommissie",
+   "naarBestand": "server/kern/commercie/prijsverschil.js",
+   "naar": "prijsverschilCenten",
+   "hoe": "ingevoerd",
+   "lijn": 115
   },
   {
    "vanBestand": "server/kern/commercie/commissierekening.js",
@@ -101871,7 +101889,7 @@
    "naarBestand": "server/kern/commercie/commissierekening.js",
    "naar": "probeer",
    "hoe": "lokaal",
-   "lijn": 126
+   "lijn": 127
   },
   {
    "vanBestand": "server/kern/commercie/commissierekening.js",
@@ -101879,7 +101897,7 @@
    "naarBestand": "server/kern/commercie/commissierekening.js",
    "naar": "boekregel",
    "hoe": "lokaal",
-   "lijn": 126
+   "lijn": 127
   },
   {
    "vanBestand": "server/kern/commercie/commissierekening.js",
@@ -101887,7 +101905,7 @@
    "naarBestand": "server/kern/commercie/commissierekening.js",
    "naar": "geboekt",
    "hoe": "lokaal",
-   "lijn": 127
+   "lijn": 128
   },
   {
    "vanBestand": "server/kern/commercie/contract/abonnement.js",
@@ -102762,12 +102780,60 @@
    "lijn": 46
   },
   {
+   "vanBestand": "server/kern/commercie/prijscredit.js",
+   "van": "boek",
+   "naarBestand": "server/kern/commercie/prijscredit.js",
+   "naar": "hoortBij",
+   "hoe": "lokaal",
+   "lijn": 30
+  },
+  {
+   "vanBestand": "server/kern/commercie/prijscredit.js",
+   "van": "boek",
+   "naarBestand": "server/kern/facturatie/creditnota.js",
+   "naar": "creditruimte",
+   "hoe": "ingevoerd",
+   "lijn": 30
+  },
+  {
+   "vanBestand": "server/kern/commercie/prijscredit.js",
+   "van": "boek",
+   "naarBestand": "server/kern/tijdzone.js",
+   "naar": "datumIn",
+   "hoe": "ingevoerd",
+   "lijn": 34
+  },
+  {
+   "vanBestand": "server/kern/commercie/prijscredit.js",
+   "van": "boek",
+   "naarBestand": "server/kern/facturatie/afwikkeling.js",
+   "naar": "saldo",
+   "hoe": "ingevoerd",
+   "lijn": 45
+  },
+  {
+   "vanBestand": "server/kern/commercie/prijscredit.js",
+   "van": "crediteer",
+   "naarBestand": "server/kern/commercie/prijscredit.js",
+   "naar": "hoortBij",
+   "hoe": "lokaal",
+   "lijn": 57
+  },
+  {
+   "vanBestand": "server/kern/commercie/prijscredit.js",
+   "van": "crediteer",
+   "naarBestand": "server/kern/commercie/prijscredit.js",
+   "naar": "boek",
+   "hoe": "lokaal",
+   "lijn": 61
+  },
+  {
    "vanBestand": "server/kern/commercie/prijsmelding.js",
    "van": "vind",
    "naarBestand": "server/kern/commercie/prijsmelding.js",
    "naar": "rij",
    "hoe": "lokaal",
-   "lijn": 54
+   "lijn": 55
   },
   {
    "vanBestand": "server/kern/commercie/prijsmelding.js",
@@ -102775,7 +102841,7 @@
    "naarBestand": "server/kern/commercie/prijsmelding.js",
    "naar": "publiek",
    "hoe": "lokaal",
-   "lijn": 63
+   "lijn": 64
   },
   {
    "vanBestand": "server/kern/commercie/prijsmelding.js",
@@ -102783,15 +102849,7 @@
    "naarBestand": "server/kern/commercie/prijsmelding.js",
    "naar": "rij",
    "hoe": "lokaal",
-   "lijn": 80
-  },
-  {
-   "vanBestand": "server/kern/commercie/prijsmelding.js",
-   "van": "meld",
-   "naarBestand": "server/kern/commercie/prijsmelding.js",
-   "naar": "teBetalen",
-   "hoe": "lokaal",
-   "lijn": 96
+   "lijn": 81
   },
   {
    "vanBestand": "server/kern/commercie/prijsmelding.js",
@@ -102799,7 +102857,7 @@
    "naarBestand": "server/kern/commercie/prijsmelding.js",
    "naar": "publiek",
    "hoe": "lokaal",
-   "lijn": 100
+   "lijn": 101
   },
   {
    "vanBestand": "server/kern/commercie/prijsmelding.js",
@@ -102807,7 +102865,7 @@
    "naarBestand": "server/kern/commercie/prijsmelding.js",
    "naar": "vind",
    "hoe": "lokaal",
-   "lijn": 105
+   "lijn": 106
   },
   {
    "vanBestand": "server/kern/commercie/prijsmelding.js",
@@ -102815,7 +102873,7 @@
    "naarBestand": "server/kern/commercie/prijsmelding.js",
    "naar": "zet",
    "hoe": "lokaal",
-   "lijn": 107
+   "lijn": 108
   },
   {
    "vanBestand": "server/kern/commercie/prijsmelding.js",
@@ -102823,7 +102881,7 @@
    "naarBestand": "server/kern/commercie/prijsmelding.js",
    "naar": "vind",
    "hoe": "lokaal",
-   "lijn": 113
+   "lijn": 114
   },
   {
    "vanBestand": "server/kern/commercie/prijsmelding.js",
@@ -102831,7 +102889,7 @@
    "naarBestand": "server/kern/commercie/prijsmelding.js",
    "naar": "zet",
    "hoe": "lokaal",
-   "lijn": 116
+   "lijn": 117
   },
   {
    "vanBestand": "server/kern/commercie/prijsmelding.js",
@@ -102839,7 +102897,7 @@
    "naarBestand": "server/kern/commercie/prijsmelding.js",
    "naar": "vind",
    "hoe": "lokaal",
-   "lijn": 125
+   "lijn": 126
   },
   {
    "vanBestand": "server/kern/commercie/prijsmelding.js",
@@ -102847,7 +102905,7 @@
    "naarBestand": "server/kern/commercie/prijsmelding.js",
    "naar": "zet",
    "hoe": "lokaal",
-   "lijn": 127
+   "lijn": 128
   },
   {
    "vanBestand": "server/kern/commercie/prijsmelding.js",
@@ -102855,7 +102913,7 @@
    "naarBestand": "server/kern/commercie/prijsmelding.js",
    "naar": "vind",
    "hoe": "lokaal",
-   "lijn": 132
+   "lijn": 133
   },
   {
    "vanBestand": "server/kern/commercie/prijsmelding.js",
@@ -102863,7 +102921,7 @@
    "naarBestand": "server/kern/commercie/prijsmelding.js",
    "naar": "zet",
    "hoe": "lokaal",
-   "lijn": 135
+   "lijn": 136
   },
   {
    "vanBestand": "server/kern/commercie/prijsmelding.js",
@@ -102871,7 +102929,15 @@
    "naarBestand": "server/kern/commercie/prijsmelding.js",
    "naar": "rij",
    "hoe": "lokaal",
-   "lijn": 150
+   "lijn": 151
+  },
+  {
+   "vanBestand": "server/kern/commercie/prijsmelding.js",
+   "van": "maakPrijsmeldingen",
+   "naarBestand": "server/kern/commercie/prijsverschil.js",
+   "naar": "naGoedkeuring",
+   "hoe": "ingevoerd",
+   "lijn": 159
   },
   {
    "vanBestand": "server/kern/commercie/prijsmelding.js",
@@ -102879,7 +102945,7 @@
    "naarBestand": "server/kern/commercie/prijsmelding.js",
    "naar": "rij",
    "hoe": "lokaal",
-   "lijn": 166
+   "lijn": 162
   },
   {
    "vanBestand": "server/kern/commercie/prijsmelding.js",
@@ -102887,7 +102953,7 @@
    "naarBestand": "server/kern/commercie/prijsmelding.js",
    "naar": "vanHem",
    "hoe": "lokaal",
-   "lijn": 180
+   "lijn": 176
   },
   {
    "vanBestand": "server/kern/commercie/prijsverrekening.js",
@@ -102895,7 +102961,7 @@
    "naarBestand": "server/kern/commercie/prijsverrekening.js",
    "naar": "open",
    "hoe": "lokaal",
-   "lijn": 32
+   "lijn": 34
   },
   {
    "vanBestand": "server/kern/commercie/prijsverrekening.js",
@@ -102903,7 +102969,7 @@
    "naarBestand": "server/db/economische-identiteit.js",
    "naar": "maakSleutel",
    "hoe": "ingevoerd",
-   "lijn": 43
+   "lijn": 45
   },
   {
    "vanBestand": "server/kern/commercie/prijsverrekening.js",
@@ -102911,7 +102977,15 @@
    "naarBestand": "server/kern/commercie/prijsverrekening.js",
    "naar": "opVerkoop",
    "hoe": "lokaal",
-   "lijn": 49
+   "lijn": 51
+  },
+  {
+   "vanBestand": "server/kern/commercie/prijsverschil.js",
+   "van": "prijsverschilCenten",
+   "naarBestand": "server/kern/commercie/prijsverschil.js",
+   "naar": "prijsverschillen",
+   "hoe": "lokaal",
+   "lijn": 7
   },
   {
    "vanBestand": "server/kern/commercie/rechten.js",
@@ -103815,7 +103889,15 @@
    "naarBestand": "server/kern/commercie/verrekening.js",
    "naar": "orders",
    "hoe": "lokaal",
-   "lijn": 67
+   "lijn": 68
+  },
+  {
+   "vanBestand": "server/kern/commercie/verrekening.js",
+   "van": "verkoopVan",
+   "naarBestand": "server/kern/commercie/verrekening.js",
+   "naar": "verkopenVia",
+   "hoe": "lokaal",
+   "lijn": 83
   },
   {
    "vanBestand": "server/kern/commercie/verrekening.js",
@@ -103823,15 +103905,15 @@
    "naarBestand": "server/kern/commercie/prijsverrekening.js",
    "naar": "maakPrijsverrekening",
    "hoe": "ingevoerd",
-   "lijn": 83
+   "lijn": 86
   },
   {
    "vanBestand": "server/kern/commercie/verrekening.js",
    "van": "maakVerrekening",
-   "naarBestand": "server/kern/commercie/verrekening.js",
-   "naar": "verkopenVia",
-   "hoe": "lokaal",
-   "lijn": 84
+   "naarBestand": "server/kern/commercie/prijscredit.js",
+   "naar": "maakPrijscredit",
+   "hoe": "ingevoerd",
+   "lijn": 87
   },
   {
    "vanBestand": "server/kern/commercie/verrekening.js",
@@ -103839,7 +103921,7 @@
    "naarBestand": "server/kern/commercie/verrekening.js",
    "naar": "orders",
    "hoe": "lokaal",
-   "lijn": 110
+   "lijn": 113
   },
   {
    "vanBestand": "server/kern/commercie/voornemen/keuring.js",
@@ -119603,11 +119685,27 @@
   },
   {
    "vanBestand": "server/kern/fiscaal/omzetposten.js",
+   "van": "verschilposten",
+   "naarBestand": "server/kern/commercie/prijsverschil.js",
+   "naar": "prijsverschillen",
+   "hoe": "ingevoerd",
+   "lijn": 36
+  },
+  {
+   "vanBestand": "server/kern/fiscaal/omzetposten.js",
    "van": "omzetposten",
    "naarBestand": "server/kern/fiscaal/omzetposten.js",
    "naar": "regel",
    "hoe": "lokaal",
-   "lijn": 33
+   "lijn": 47
+  },
+  {
+   "vanBestand": "server/kern/fiscaal/omzetposten.js",
+   "van": "omzetposten",
+   "naarBestand": "server/kern/fiscaal/omzetposten.js",
+   "naar": "verschilposten",
+   "hoe": "lokaal",
+   "lijn": 49
   },
   {
    "vanBestand": "server/kern/fiscaal/omzetposten.js",
@@ -119615,7 +119713,7 @@
    "naarBestand": "server/kern/kassa/bonregels.js",
    "naar": "bonomzet",
    "hoe": "ingevoerd",
-   "lijn": 38
+   "lijn": 53
   },
   {
    "vanBestand": "server/kern/fiscaal/preflight.js",
@@ -197571,11 +197669,27 @@
   },
   {
    "vanBestand": "server/kern/pay/bonterug.js",
+   "van": "nogTerugCenten",
+   "naarBestand": "server/kern/commercie/prijsverschil.js",
+   "naar": "prijsverschilCenten",
+   "hoe": "ingevoerd",
+   "lijn": 21
+  },
+  {
+   "vanBestand": "server/kern/pay/bonterug.js",
+   "van": "nogTerugEuro",
+   "naarBestand": "server/kern/commercie/prijsverschil.js",
+   "naar": "prijsverschilCenten",
+   "hoe": "ingevoerd",
+   "lijn": 23
+  },
+  {
+   "vanBestand": "server/kern/pay/bonterug.js",
    "van": "bonTerug",
    "naarBestand": "server/kern/pay/bonterug.js",
    "naar": "nogTerugCenten",
    "hoe": "lokaal",
-   "lijn": 29
+   "lijn": 30
   },
   {
    "vanBestand": "server/kern/pay/budget.js",

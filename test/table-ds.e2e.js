@@ -31,8 +31,8 @@ test('DS-scherm voert bestaande Table-hoofdtaak uit via toetsenbord en Edge', { 
   const { ctx, page, fouten } = await open();
   try {
     await page.locator('#nN').waitFor(); assert.equal(await page.locator('html[data-ds]').count(), 1);
-    const urls = await page.locator('link[rel="stylesheet"]').evaluateAll(ns => ns.map(n => new URL(n.href).pathname));
-    const bladen = urls.flatMap(p => p.startsWith(PAD) ? decodeer(p.slice(PAD.length, -4)) : [p]);
+    const urls = await page.locator('link[rel="stylesheet"]').evaluateAll(ns => ns.map(n => n.href));
+    const bladen = urls.flatMap(h => { const u = new URL(h); return u.pathname === PAD ? decodeer(u.searchParams.get('f')) : [u.pathname]; });
     assert.ok(bladen.includes('/ds/rtg-ds.css'));
     for (const p of bladen) assert.match(p, /^\/(ds|fonts)\//, p);
     await page.getByLabel('Naam gelegenheid', { exact: true }).fill('DS diner');

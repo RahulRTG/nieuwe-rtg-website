@@ -87,8 +87,8 @@ test('ingebedde Training gebruikt alleen DS en blijft bruikbaar in thema en RTL'
     assert.equal(await page.locator('html[data-ds]').count(), 1);
     assert.equal(await page.locator('.ds-edge').count(), 0); assert.equal(await page.locator('.ds-kop').isVisible(), false);
     await page.locator('.ds-persoonlijk__kop .ds-appmenu__knop').waitFor();
-    const urls = await page.locator('link[rel="stylesheet"]').evaluateAll(ns => ns.map(n => new URL(n.href).pathname));
-    const bladen = urls.flatMap(p => p.startsWith(PAD) ? decodeer(p.slice(PAD.length, -4)) : [p]);
+    const urls = await page.locator('link[rel="stylesheet"]').evaluateAll(ns => ns.map(n => n.href));
+    const bladen = urls.flatMap(h => { const u = new URL(h); return u.pathname === PAD ? decodeer(u.searchParams.get('f')) : [u.pathname]; });
     assert.ok(bladen.includes('/ds/rtg-ds.css')); for (const p of bladen) assert.match(p, /^\/(ds|fonts)\//, p);
     const gronden = new Set();
     for (const [breedte, thema, richting] of [[320, 'licht', 'ltr'], [390, 'donker', 'rtl'], [820, 'rtg', 'ltr'], [1440, 'licht', 'ltr']]) {

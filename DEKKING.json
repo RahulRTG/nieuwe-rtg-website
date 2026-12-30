@@ -1,10 +1,10 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2026-12-29T23:00:58.361Z",
-    "commit": "34f41bc5aa1138e09c2a097f7d5a0cf5ee8c6c5f",
+    "op": "2026-12-30T05:39:23.433Z",
+    "commit": "91e7c6584e16ef963fc507edf6fa59b705fe7900",
     "broncommit": null,
-    "routesToen": 5846
+    "routesToen": 5853
   },
   "herkomst": {
     "soort": "geimporteerde-waarnemingsunie",
@@ -12,9 +12,9 @@
     "aantalBestanden": 1,
     "bestanden": [
       {
-        "pad": "dek2.txt",
-        "bytes": 193583,
-        "sha256": "4e8c607f92db3ceb5332e248a24473d502e57a16a81d7daeb4c2f51a556a8c83"
+        "pad": "unie.lijst",
+        "bytes": 190178,
+        "sha256": "eaf04b0014a8c5541d06e719ac409102b0605752ba755078f2a7abf90fd3740d"
       }
     ],
     "suiteStatus": null
@@ -224,6 +224,9 @@
     "POST /api/bedrijf/apparaat/uitgeven",
     "POST /api/bedrijf/apparaat/zet",
     "POST /api/bedrijf/apparaten",
+    "POST /api/bedrijf/bankingos/beeld",
+    "POST /api/bedrijf/bankingos/doe",
+    "POST /api/bedrijf/bankingos/uitvoer",
     "POST /api/bedrijf/bedrijfsprofiel",
     "POST /api/bedrijf/beeld",
     "POST /api/bedrijf/besluit/advies",
@@ -2618,6 +2621,9 @@
     "POST /api/office/bank/salaris/voorstel",
     "POST /api/office/bank/terugstorting",
     "POST /api/office/bank/vergunning",
+    "POST /api/office/bankingos",
+    "POST /api/office/bankingos/afrekenen",
+    "POST /api/office/bankingos/voorstel",
     "POST /api/office/bankpositie",
     "POST /api/office/bankpositie/zet",
     "POST /api/office/bedrijfsmaat",
@@ -4276,6 +4282,7 @@
     "POST /api/sport/veld/zet",
     "POST /api/sport/velden",
     "POST /api/sport/wedstrijd/maak",
+    "GET /api/sso/instelling",
     "POST /api/sso/saml/acs",
     "GET /api/sso/saml/metadata",
     "GET /api/sso/saml/start",

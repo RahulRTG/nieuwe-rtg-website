@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-30T11:46:27.583Z",
-  "commit": "4a472338f",
+  "op": "2026-12-30T17:14:41.650Z",
+  "commit": "3481e6a88",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/handlerwacht.js",
@@ -9,8 +9,8 @@
  },
  "uitleg": "Per schrijfroute ZONDER bewakerslaag: roept de handler een bekende gezagsfunctie aan, en gebeurt dat voor het eerste antwoord? Dit is geen oordeel over de controle zelf -- alleen of er een staat. Zie de kop van scripts/handlerwacht.js voor de drie uitkomsten en waarom nietGelezen apart telt.",
  "gemeten": {
-  "zonderBewakerslaag": 750,
-  "bewaakt": 662,
+  "zonderBewakerslaag": 751,
+  "bewaakt": 663,
   "openbaarMetReden": 45,
   "eigenControle": 26,
   "sleutelDoorgegeven": 10,
@@ -68,7 +68,7 @@
   },
   {
    "naam": "gezinSessie",
-   "aantal": 37
+   "aantal": 38
   },
   {
    "naam": "profiel",
@@ -361,7 +361,7 @@
   },
   {
    "sleutel": "POST /api/aanmelding/bewijs",
-   "bestand": "server/routes/aanmeldingen.js:118",
+   "bestand": "server/routes/aanmeldingen.js:123",
    "staat": "openbaar",
    "reden": "hoort bij de aanvraag zelf; de aanvrager heeft nog geen sessie, en aftekenen zit wel achter het kantoor"
   },
@@ -2243,7 +2243,7 @@
   },
   {
    "sleutel": "POST /api/foundation/school/debiteuren",
-   "bestand": "server/school/financien.js:97",
+   "bestand": "server/school/financien.js:98",
    "staat": "bewaakt",
    "wacht": "poort"
   },
@@ -2363,19 +2363,19 @@
   },
   {
    "sleutel": "POST /api/foundation/school/factuur/boek",
-   "bestand": "server/school/financien.js:74",
+   "bestand": "server/school/financien.js:75",
    "staat": "bewaakt",
    "wacht": "poort"
   },
   {
    "sleutel": "POST /api/foundation/school/factuur/herinner",
-   "bestand": "server/school/financien.js:110",
+   "bestand": "server/school/financien.js:112",
    "staat": "bewaakt",
    "wacht": "poort"
   },
   {
    "sleutel": "POST /api/foundation/school/factuur/maak",
-   "bestand": "server/school/financien.js:39",
+   "bestand": "server/school/financien.js:40",
    "staat": "bewaakt",
    "wacht": "poort"
   },
@@ -2641,6 +2641,12 @@
    "bestand": "server/school/koppelingen.js:55",
    "staat": "bewaakt",
    "wacht": "poort"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/kosten/betaler",
+   "bestand": "server/school/betaler.js:38",
+   "staat": "bewaakt",
+   "wacht": "gezinSessie"
   },
   {
    "sleutel": "POST /api/foundation/school/leerlijn/klas",

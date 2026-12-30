@@ -4,8 +4,8 @@
     "server/kern/gastzorg-profiel.js"
   ],
   "stempel": {
-    "op": "2026-12-30T11:46:27.957Z",
-    "commit": "4a472338f",
+    "op": "2026-12-30T17:14:42.046Z",
+    "commit": "3481e6a88",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/doorwerking.js",
@@ -27,7 +27,7 @@
   "gestempeld": [
     "server/kern/fluister/bevestig.js:117",
     "server/kern/fluister/gegevens.js:47",
-    "server/kern/lidacties/ritten.js:78",
+    "server/kern/lidacties/ritten.js:85",
     "server/kern/lidacties.js:69",
     "server/routes/member/kopen/bezorg.js:102",
     "server/routes/member/kopen/tickets.js:95",
@@ -97,7 +97,7 @@
     },
     {
       "plek": "server/kern/lidacties/ritten.js",
-      "regel": 78,
+      "regel": 85,
       "benoemd": true,
       "bewaard": true,
       "gestempeld": true,

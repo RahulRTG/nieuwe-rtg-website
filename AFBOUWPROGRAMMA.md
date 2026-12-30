@@ -75,7 +75,15 @@ gevangen: zonder compact transport faalt de acceptatie. Begin en herstel
 7/7 groen, nul skips; ../rahul-mutation-evidence-compactplan-http en
 MUTATIES.json. Canonieke projecties opnieuw bijgewerkt; ook de herhaalde
 normcontrole is groen zonder normwijziging (compactplan-http-norm.log).
-De volgende bewijscommit wordt opnieuw volledig voorbereid.
+Volledige voorbereiding van bewijscommit 74b4d8388799a3e4a367bd46f2c8be189a850ef6
+kon niet starten: het gedeelde hostslot was eigendom van een actieve andere
+werkboom. Na een begrensde wachttijd van zes minuten bleef het bezet; geen
+slot verwijderd, lease overgenomen of proces van de andere werkboom gestopt.
+Log compactplan-ready-herhaling.log. Deze kandidaat is dus NIET volledig
+VOORBEREID. De concept-PR wordt met dit expliciete open punt bijgewerkt.
+Eerstvolgende stap: volledige voorbereiding op de uiteindelijke PR-kop zodra
+het slot vrij is, daarna remote CI en resterende masterdoorsneden. Geen merge
+naar main, deployment of productie-readinessclaim.
 
 ### Tegenstrijdige modelstatus stopt de opdracht — vervolg op f847da6e8
 

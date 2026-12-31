@@ -1,8 +1,9 @@
 'use strict';
 const { edgeUit } = require('./lib/edge-uit');
+const { openActie } = require('./lib/persoonlijk-ds');
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
-const { startServer, stopHard, maakBetaaldRtgTestaccount, laadPlaywright, browserOpties, geenBrowser, letOpFouten } = require('./helper');
+const { startServer, stopHard, maakBetaaldRtgTestaccount, laadPlaywright, browserOpties, geenBrowser, letOpFouten, edgeActies } = require('./helper');
 const pw = laadPlaywright(), skip = geenBrowser(pw);
 const { haalSessies, opslagVoor } = require('../scripts/lib/proefsessies');
 let srv, browser, member, other, composer, conversation, TMP;
@@ -20,9 +21,9 @@ async function pageFor(token = member.token) {
 }
 async function open(page, route) {
   await page.goto(srv.base + route, { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('body[data-rtg-adaptive-ready="true"]');
+  await page.waitForSelector('.ds-edge__balk', { state: 'attached' });
 }
-async function actions(page) { await page.locator('.rtg-adaptive-bar [data-rtg-adaptive-action="context"]').click(); }
+async function actions(page) { await edgeActies(page); }
 test.before(async () => {
   if (skip) return;
   TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-world-controls-'));
@@ -30,8 +31,10 @@ test.before(async () => {
   browser = await pw.chromium.launch(browserOpties(pw, { args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] }));
   const stamp = Date.now();
   async function register(n) { return post('/api/auth/register', { name: 'Controls test ' + n, email: 'controls-' + stamp + '-' + n + '@e.test',
-    phone: '06' + String(stamp + n).slice(-8), password: 'geheim123', geboortedatum: '1985-01-01', tier: 'rtg' }); }
+    phone: '06' + String(stamp + n).slice(-8), password: 'geheim123', geboortedatum: '1985-01-01', tier: 'rtg', pasApp: 'rtg' }); }
   member = await register(1); other = await register(2);
+  const onboarding = await post('/api/onboarding/status', {}, member.token);
+  await post('/api/onboarding/teken', { naam: 'Controls test 1', akkoord: true, contractVersion: onboarding.contract.versie }, member.token);
   assert.equal(member.state.user.tier, 'guest', 'camera en berichten blijven met een gratis account getest');
   assert.equal(other.state.user.tier, 'guest', 'de ontvanger van berichten blijft gratis');
   composer = await register(3);
@@ -56,7 +59,7 @@ test('mobile camera controls remain reachable through the standard Edge', { skip
     assert.equal(await page.locator('#openKnop svg').isVisible(), true);
     assert.equal(await page.locator('#flitsKnop[hidden]').isVisible(), false);
     await actions(page);
-    const swap = page.locator('.rtg-adaptive-controls [data-rtg-adaptive-source="wisselKnop"]');
+    const swap = page.locator('#dsEdgeBlad').getByRole('button', { name: 'Camera wisselen', exact: true });
     assert.equal(await swap.count(), 1, 'the hidden overflow camera switch must remain in Edge actions');
     await swap.click();
     await page.waitForFunction(() => !document.querySelector('#sluiter').disabled);
@@ -69,12 +72,12 @@ test('mobile camera controls remain reachable through the standard Edge', { skip
 test('mobile Klankwerk can save a real composition from the Edge', { skip }, async () => {
   const { ctx, page } = await pageFor(composer.token);
   try {
-    await open(page, '/apps/klankwerk.html'); await page.locator('#nieuw').click();
+    await open(page, '/apps/klankwerk.html'); await openActie(page, 'Nieuw stuk');
     await page.waitForSelector('#rack .kanaal');
     await page.locator('#tNaam').fill('Mobiele compositie');
     await page.locator('#tNaam').press('Tab');
     await actions(page);
-    const save = page.locator('.rtg-adaptive-controls [data-rtg-adaptive-source="bewaar"]');
+    const save = page.locator('#dsEdgeBlad').getByRole('button', { name: 'Bewaren', exact: true });
     assert.equal(await save.count(), 1, 'the mobile save action must not disappear with the old menu');
     await save.click();
     await page.waitForFunction(() => /Bewaard/.test(document.querySelector('#melding').textContent));
@@ -94,13 +97,13 @@ test('mobile messages send to the intended test recipient and retain the convers
     assert.equal(read.gesprek.berichten.filter(b => b.tekst === 'Bericht via de mobiele bediening.').length, 1);
     await page.reload(); await page.locator('#veld').waitFor();
     await page.locator('#bubbels .bub').filter({ hasText: 'Bericht via de mobiele bediening.' }).waitFor();
-    await page.locator('.rtg-adaptive-surface [aria-label="Bediening openen"]').click();
-    const control = page.locator('.rtg-adaptive-controls').getByRole('button',{name:'Wat is er afgesproken?',exact:true});
+    await actions(page);
+    const control = page.locator('#dsEdgeBlad').getByRole('button',{name:'Wat is er afgesproken?',exact:true});
     await control.waitFor({state:'visible'});
     // Scrollen en de raaktoets in een stap, herhaald tot hij klopt: de balk mag zich
     // tussendoor herbouwen, maar de echte knop moet dan nog steeds zijn eigen bovenste element zijn.
     const reachable = await page.waitForFunction(() => {
-      const e = [...document.querySelectorAll('.rtg-adaptive-controls button')]
+      const e = [...document.querySelectorAll('#dsEdgeBlad button')]
         .find(b => b.textContent.trim() === 'Wat is er afgesproken?');
       if (!e) return false;
       e.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -123,20 +126,22 @@ test('switching worlds reaches their current homes through the visible Edge', { 
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   try {
     await open(page, '/apps/kantoor.html');
-    for (const [name, route] of [['LivingOS', '/apps/wereld.html'], ['TravelOS', '/apps/reizen.html'],
-      ['FoundationOS', '/apps/foundation/index.html'], ['WorkOS', '/apps/kantoor.html']]) {
-      /* Op een ds-wereld (TravelOS) is "Werelden" in de ds-Edge de weg naar
-         de werelden; daar kiest het lid verder met dezelfde zichtbare Edge. */
-      if (await page.locator('html[data-ds]').count()) {
-        await edgeUit(page); await page.locator('.ds-edge__balk a[href="/apps/wereld.html"]').click();
-        await page.waitForURL(srv.base + '/apps/wereld.html');
-        await page.waitForSelector('body[data-rtg-adaptive-ready="true"]');
-      }
-      await page.locator('.rtg-adaptive-bar [data-rtg-adaptive-action="worlds"]').click();
-      await page.locator('.rtg-edge-worlds a').filter({ hasText: name }).click();
-      await page.waitForURL(srv.base + route);
-      await page.waitForSelector('body[data-rtg-adaptive-ready="true"], html[data-ds] .ds-edge__balk', { state: 'attached' });
-      assert.equal(await page.locator(await page.locator('html[data-ds]').count() ? '.ds-edge' : '.rtg-adaptive-bar').count(), 1);
+    await edgeUit(page);
+    await page.locator('.ds-edge__balk [data-ds-edge="home"]').click();
+    await page.locator('.ds-edge--gast').waitFor({ state: 'attached' });
+    for (const [name, route] of [['LivingOS', '/apps/rtg.html'], ['TravelOS', '/apps/reizen.html'],
+      ['FoundationOS', '/apps/foundation/os-publiek.html'], ['WorkOS', '/apps/kantoor.html']]) {
+      await edgeUit(page);
+      await page.locator('.ds-edge--gast [data-ds-edge="werelden"]').click();
+      await page.locator('#dsEdgeBlad').getByRole('button', { name, exact: true }).click();
+      const frame = page.locator('.ds-command-main-selected iframe');
+      await page.waitForFunction(route => {
+        const f = document.querySelector('.ds-command-main-selected iframe');
+        return f && new URL(f.src).pathname === route;
+      }, route);
+      await frame.contentFrame().locator('html[data-ds]').waitFor({ state: 'attached' });
+      assert.equal(await page.locator('.ds-edge:visible, .rtg-adaptive-bar:visible').count(), 1,
+        name + ': precies één zichtbare Edge blijft eigenaar van de wereldwissel');
     }
     assert.deepEqual(errors, [], 'world switches preserve working navigation without application errors');
   } finally { await ctx.close(); }

@@ -13740,3 +13740,17 @@ Schuldreductie: oude ingang/selectoraannames. Consolidatie: bestaande DS-openers
 zoekindex en domeinbediening. Retirement: geen controller vervangen of norm
 versoepeld; legacygedrag blijft op de leverancierhost beproefd. Bewijs en rode
 ronden: `../bronnen/main-7abc-integratie/edge-zoek-mobiel/manifest.json`.
+
+### Paneelnamen en mobiele wereldbediening
+
+De twee volledige browserbestanden slagen 6/6 zonder skips. De backofficekoppen
+hebben nu een eigen vertaalbare titelspan: vertalen neemt de decoratieve
+focuspijl niet meer op in de naam. Unieke acties, paneelfocus en reisbladen
+blijven op telefoon en desktop beproefd. Cameraopname, compositie bewaren en
+herladen, exacte berichtontvanger en gesprekstaak blijven echte ketens.
+Wereldwissels lopen vanaf de zichtbare Home-knop via de accountgebonden
+wereldkiezer naar de vier actuele huizen, met precies één zichtbare Edge.
+Schuldreductie: oude bediening- en routeaannames; consolidatie: dezelfde
+DS-helpers en wereldgids; retirement: geen domeinregels of grenzen verwijderd.
+Bewijs inclusief de rode eerste ronde (4/6):
+`../bronnen/main-7abc-integratie/wereldbediening/manifest.json`.

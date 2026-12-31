@@ -23,7 +23,7 @@ test('de Edge biedt elke backoffice- en reisactie eenmaal en voert de juiste han
    assert.equal(await actions.getByRole('button',{name,exact:true}).count(),1,width+': één '+name+'; aangeboden: '+JSON.stringify(await actions.locator('button').allTextContents()));
   }
   await actions.getByRole('button',{name:'Partnerprestaties',exact:true}).click();
-  await page.waitForFunction(()=>document.activeElement?.matches('#app .panel h2[data-i18n="panel.perf"]'));
+  await page.waitForFunction(()=>document.activeElement?.matches('#app .panel h2:has([data-i18n="panel.perf"])'));
   assert.equal(await page.locator('#backofficePanelen').isVisible(),false);
   assert.notEqual(await page.locator('#app .panel h2').filter({hasText:'Partnerprestaties'}).getAttribute('aria-expanded'),'false');
   /* Reizen & Veilig staat op het Design System (TRAVELOS-MIGRATIE.md batch 4):

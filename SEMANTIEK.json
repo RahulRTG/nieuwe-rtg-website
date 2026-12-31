@@ -1,13 +1,13 @@
 {
   "grens": "Telt alleen benoemde catalogi (een hoofdletterconstante met een gesloten verzameling ids) onder server/; een begrip dat anders wordt vastgelegd ziet hij niet. Een naam in twee domeinen met weinig gedeelde leden is een KANDIDAAT-botsing, geen bewezen misverstand: of het hetzelfde ding hoort te zijn, beslist een mens.",
-  "catalogi": 1384,
+  "catalogi": 1385,
   "verschillendeNamen": 826,
-  "namenInMeerDomeinen": 153,
+  "namenInMeerDomeinen": 154,
   "woordenMetMeerBetekenissen": 132,
   "betekenissenTotaal": 509,
   "ergsteWoord": "SOORTEN",
   "ergsteAantal": 52,
-  "dubbelingen": 40,
+  "dubbelingen": 41,
   "dubbelingLijst": [
     {
       "naam": "PALET",
@@ -517,6 +517,20 @@
         "oneens",
         "onbekend",
         "gebruik"
+      ]
+    },
+    {
+      "naam": "BEZIG",
+      "betekenissenVanDitWoord": 1,
+      "waar": [
+        "server/kern/ervaring/tafel-verrekenen.js",
+        "server/kern/kassa/bonzinnen.js"
+      ],
+      "leden": 3,
+      "voorbeeld": [
+        "status",
+        "code",
+        "error"
       ]
     },
     {

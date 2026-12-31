@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-30T23:35:28.596Z",
-  "commit": "5c0c75450",
+  "op": "2026-12-31T00:04:26.047Z",
+  "commit": "609e06fce",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -18511,7 +18511,7 @@
   {
    "route": "POST /api/doos/buurmelding",
    "bestand": "server/routes/doos.js",
-   "regel": 105,
+   "regel": 108,
    "samengesteld": false
   },
   {
@@ -40075,7 +40075,7 @@
   {
    "route": "POST /api/staff/clock",
    "bestand": "server/routes/staff/dienst-klok.js",
-   "regel": 52,
+   "regel": 58,
    "samengesteld": false
   },
   {
@@ -40357,7 +40357,7 @@
   {
    "route": "POST /api/staff/pauze",
    "bestand": "server/routes/staff/dienst-klok.js",
-   "regel": 84,
+   "regel": 91,
    "samengesteld": false
   },
   {
@@ -42937,7 +42937,7 @@
   {
    "route": "POST /api/supplier/horeca/oninbaar",
    "bestand": "server/routes/supplier/horeca/betalen.js",
-   "regel": 125,
+   "regel": 126,
    "samengesteld": false
   },
   {
@@ -44857,25 +44857,25 @@
   {
    "route": "POST /api/supplier/pay/budget/lijst",
    "bestand": "server/routes/pay-zaak.js",
-   "regel": 70,
+   "regel": 72,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/pay/graaf",
    "bestand": "server/routes/pay-zaak.js",
-   "regel": 80,
+   "regel": 82,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/pay/in",
    "bestand": "server/routes/pay-zaak.js",
-   "regel": 112,
+   "regel": 114,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/pay/overzicht",
    "bestand": "server/routes/pay-zaak.js",
-   "regel": 122,
+   "regel": 124,
    "samengesteld": false
   },
   {
@@ -44893,25 +44893,25 @@
   {
    "route": "POST /api/supplier/pay/tegoed",
    "bestand": "server/routes/pay-zaak.js",
-   "regel": 95,
+   "regel": 97,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/pay/tegoed/roteer",
    "bestand": "server/routes/pay-zaak.js",
-   "regel": 107,
+   "regel": 109,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/pay/tegoed/terug",
    "bestand": "server/routes/pay-zaak.js",
-   "regel": 102,
+   "regel": 104,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/pay/tegoed/zet",
    "bestand": "server/routes/pay-zaak.js",
-   "regel": 98,
+   "regel": 100,
    "samengesteld": false
   },
   {

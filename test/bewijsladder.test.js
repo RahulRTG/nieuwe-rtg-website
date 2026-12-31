@@ -1863,6 +1863,7 @@ test('de telling op het referentieprofiel: welke mechanismen alleen in de keten 
     'scripts/samenhang.js',
     'scripts/sonde.js',
     'scripts/staging-ci-bewijs.js',
+    'scripts/staging-repetitie.js',
     'scripts/takken.js',
     'scripts/toetsduur.js',
     'scripts/toetsroutes.js',
@@ -1891,10 +1892,14 @@ test('de telling op het referentieprofiel: welke mechanismen alleen in de keten 
   const dienstproef = m.sporten.find(s => s.id === 'eenheid').mechanismen.find(x => x.doel === 'scripts/openbao-proef.js');
   assert.ok(dienstproef, 'de nieuwe Transit-proef verklaart het extra mechanisme');
   assert.equal(dienstproef.uitvoeringsbewijs.stand, 'onbekend', 'een geregistreerde opdracht bewijst nog geen uitvoering');
+  const staging = m.sporten.flatMap(s => s.mechanismen).find(x => x.doel === 'scripts/staging-repetitie.js');
+  assert.deepEqual(staging.keten, ['ronde.yml']);
+  assert.equal(staging.lokaal, false, 'de stagingjob gebruikt nu een PostgreSQL-service; geen stil lokaal jobreplay');
+  assert.equal(staging.uitvoeringsbewijs.stand, 'onbekend', 'de bronplanregistratie bewijst geen geslaagde staging');
   const t = m.telling;
   assert.deepEqual([t.mechanismen, t.alleenKeten, t.ketenEigen, t.alleenKetenTotaal, t.vermeldingenAlleenKeten, t.vermeldingenKetenEigen, t.vermeldingenAlleenKetenTotaal, t.deelsLokaal, t.deelsLokaalRijen, t.deelsLokaalRedenen, t.herleid],
-    [87, 30, 10, 30, 31, 10, 31, 36, 53, 62, 1], 'mechanismen, alleenKeten, ketenEigen, alleenKetenTotaal, vermeldingenAlleenKeten, vermeldingenKetenEigen, vermeldingenAlleenKetenTotaal, deelsLokaal, deelsLokaalRijen, deelsLokaalRedenen, herleid');
-  assert.deepEqual([t.alleenKetenGewoneRonde, t.vermeldingenAlleenKetenGewoneRonde], [50, 51], 'het strengere getal: alleen de keten-stap van de Slotsuite');
+    [88, 31, 10, 31, 32, 10, 32, 37, 54, 63, 1], 'mechanismen, alleenKeten, ketenEigen, alleenKetenTotaal, vermeldingenAlleenKeten, vermeldingenKetenEigen, vermeldingenAlleenKetenTotaal, deelsLokaal, deelsLokaalRijen, deelsLokaalRedenen, herleid');
+  assert.deepEqual([t.alleenKetenGewoneRonde, t.vermeldingenAlleenKetenGewoneRonde], [51, 52], 'het strengere getal: alleen de keten-stap van de Slotsuite');
   assert.deepEqual([t.staat, t.stap, t.staatGewoneRonde, t.stapGewoneRonde], [0, 12, 0, 12], 'een bronplan is op beide maten geen uitvoeringsbewijs');
   assert.deepEqual(m.sporten.filter(s => s.stand !== s.standGewoneRonde).map(s => [s.id, s.stand, s.standGewoneRonde]),
     [], 'geen bronplan promoveert een sport tot uitgevoerd bewijs');

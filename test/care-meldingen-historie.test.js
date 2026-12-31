@@ -6,7 +6,7 @@ const { maakSse } = require('../server/kern/sse');
 const projecteer = require('../server/opzet/meldingsprojectie');
 const geheim = scope => ({ id: 'a1234567', read: false, at: '2026-01-03T11:00:00Z', scope,
   title: 'PRIVE-TITEL', body: 'PRIVE-INHOUD', soort: 'PRIVE-SOORT', url: '/PRIVE-LINK',
-  tag: 'PRIVE-TAG', extra: { tekst: 'PRIVE-EXTRA' } });
+  link: '/apps/app.html#PRIVE-LINK', tag: 'PRIVE-TAG', extra: { tekst: 'PRIVE-EXTRA' } });
 function veilig(n, scope) {
   assert.equal(n.scope, scope);
   assert.doesNotMatch(JSON.stringify(n), /PRIVE-/);
@@ -16,7 +16,9 @@ function veilig(n, scope) {
      die hier al stond, en is voor elke melding van die scope dezelfde vaste tekst; de
      url en andere velden van het oude record komen er nog steeds niet doorheen. */
   assert.equal(n.link, { care: '/apps/app.html#tab=zorg', fluister: '/apps/app.html#tab=ai' }[scope]);
-  assert.deepEqual(Object.keys(n).sort(), ['at', 'body', 'icon', 'id', 'link', 'read', 'scope', 'title']);
+  const velden = ['at', 'body', 'icon', 'id', 'read', 'scope', 'title'];
+  if (scope === 'care' || scope === 'fluister') velden.push('link');
+  assert.deepEqual(Object.keys(n).sort(), velden.sort());
 }
 function stroom() {
   const s = maakSse({ bus: { subscribe() {} } }); const writes = [];

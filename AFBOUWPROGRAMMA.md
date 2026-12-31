@@ -13479,3 +13479,12 @@ zonder skips; andere iD-attributen zijn hiermee niet platformbreed gekwalificeer
 De volledige PostgreSQL-ronde op 5d9c9f310 is afgerond: alle 111 bestanden slagen.
 Dit bewijs hoort bij die kandidaat; de latere wijzigingen moeten afzonderlijk
 worden meegenomen in de uiteindelijke kandidaatkwalificatie.
+
+### Historische meldingen: exacte metadatagrens (31 december 2026)
+
+De brede suite vond vijf testverwachtingen die voor identiteit een `link`-veld
+eisten, hoewel daarvoor geen vaste bestemming bestaat. De proef verlangt nu
+precies de bedoelde velden per scope en levert ook een oude interne privélink
+aan om te bewijzen dat die niet terugkomt. Productieprojectie blijft gelijk.
+Historische leesprojectie, buffer, replay, veiligheidskanaal en push zijn samen
+met de doelbindingsproeven 42/42 groen, zonder skips.

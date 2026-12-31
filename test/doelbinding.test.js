@@ -259,4 +259,3 @@ test('werkgeversdoel: ontbrekende, storende of niet-expliciete toestemming opent
   assert.equal(p.mag('user-1', 'werkgever-naam', 'naam', { code: 'ANDERE' }).mag, false);
   assert.equal(p.mag('user-1', 'werkgever-naam', 'email', { code: 'ZAAK' }).mag, false);
 });
-

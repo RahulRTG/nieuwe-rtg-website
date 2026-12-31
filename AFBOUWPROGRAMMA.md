@@ -13577,3 +13577,18 @@ proeven, inclusief intrekking tijdens wachten. De oude cache gaf een gewijzigd
 verzoek nog 200. Dit kwalificeert nog geen meervoudige PostgreSQL-processen:
 de bestaande gesprekstorage moet daarvoor dezelfde actuele transactiegrens
 krijgen als andere privacy-eigenaren. Die garantie blijft open en releaseblokkerend.
+
+### Bijles: wissen van een leeg gesprek tussen PostgreSQL-processen (31 december 2026)
+
+De echte PostgreSQL-verzoekcommit hield een late bijlesbeurt na wissen van een
+gevuld gesprek al tegen. Dezelfde proef met een lege bron en een onafhankelijk
+Node-proces vond wel een fout: beide handelingen konden hetzelfde volgende
+volgnummer krijgen; het oude antwoord kwam met 200 terug. Iedere schrijf- en
+wisstap krijgt nu ook een unieke revisie. De bestaande PostgreSQL-conflictpoort
+weigert de oude commit met 409, zonder nieuwe opslag- of autorisatiemotor.
+
+Vijf PostgreSQL-proeven slagen op eigen tijdelijke PostgreSQL/Redis-diensten:
+leeg en gevuld, andere HTTP-aanvraag en onafhankelijk Node-proces, met controle
+van antwoord én opgeslagen gesprek/ontvangsten. De 37 bijles/AI-regressies
+slagen eveneens zonder skips. Deze PG-fixture bewijst de gesprekcommit; de
+actor is synthetisch en bewijst geen volledige meervoudige schoolautorisatie.

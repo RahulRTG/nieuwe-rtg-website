@@ -11,7 +11,7 @@
    sleutel of netwerkadres. */
 
 const MAX_BEURTEN = 40;
-const { createHash } = require('node:crypto');
+const { createHash, randomUUID } = require('node:crypto');
 const hash = v => createHash('sha256').update(JSON.stringify(v)).digest('hex');
 const kopie = v => JSON.parse(JSON.stringify(v));
 const conflict = () => Object.assign(new Error('Deze bijlesherhaling hoort bij een andere of gewiste vraag.'), { status: 409 });
@@ -96,12 +96,12 @@ function maakBijles({ winkel, save, schoon, anthropic }) {
     if (isAiVrij() || !anthropic) return handmatigeBijles(niveau);
     // Bouw de modelvraag los van de opslag. Een fout of leeg modelantwoord
     // levert een werkkaart op en mag ook in het geheugen niets achterlaten.
-    const bestaand = winkel()[sleutel], versie = bestaand?.versie || 0;
+    const bestaand = winkel()[sleutel], versie = bestaand?.versie || 0, revisie = bestaand?.revisie;
     const historie = JSON.stringify(bestaand?.beurten || []);
     const controle = () => {
       bevoegd();
       const huidig = winkel()[sleutel];
-      if ((huidig?.versie || 0) !== versie || JSON.stringify(huidig?.beurten || []) !== historie)
+      if (huidig?.revisie !== revisie || (huidig?.versie || 0) !== versie || JSON.stringify(huidig?.beurten || []) !== historie)
         throw Object.assign(new Error('Het bijlesgesprek is gewijzigd. Probeer opnieuw.'),
           { code: 'AI_CONTEXT_GEWIJZIGD', status: 409 });
     };
@@ -123,6 +123,7 @@ function maakBijles({ winkel, save, schoon, anthropic }) {
     controle();
     const g = gesprekVan(sleutel);
     g.versie = versie + 1;
+    g.revisie = randomUUID(); // twee processen mogen nooit dezelfde nieuwe versie voorstellen
     g.beurten.push(vraagBeurt, { rol: 'rahul', tekst: uit.text, at: new Date().toISOString() });
     if (g.beurten.length > MAX_BEURTEN) g.beurten.splice(0, g.beurten.length - MAX_BEURTEN);
     g.at = new Date().toISOString();
@@ -144,7 +145,7 @@ function maakBijles({ winkel, save, schoon, anthropic }) {
   const wisGesprek = sleutel => {
     const w = winkel();
     // Alleen een revisie blijft: geen inhoud, zodat een wachtend antwoord niets herstelt.
-    w[sleutel] = { versie: (w[sleutel]?.versie || 0) + 1, beurten: [], at: null };
+    w[sleutel] = { versie: (w[sleutel]?.versie || 0) + 1, revisie: randomUUID(), beurten: [], at: null };
     save();
   };
 

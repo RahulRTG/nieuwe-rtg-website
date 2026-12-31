@@ -14607,3 +14607,22 @@ proef groen, bedoelde assertiefout onder de terugmutatie en opnieuw groen na
 herstel, zonder skips. De originele bronbytes zijn gecontroleerd hersteld.
 De kwalificatie hoort bij deze vier reparaties, niet bij volledige appdekking.
 Bewijs: `../bronnen/vervolg-browser-herstel/gerichte-mutaties/`.
+
+### Vonk-proefcontext en eigen fragmentnavigatie
+
+De appmeter gebruikt voor Vonk een afzonderlijk synthetisch volwassen proeflid,
+via de bestaande kantoorverificatie. Het gewone lid en de minderjarigengrens
+blijven gesloten; mislukte voorbereiding valt niet terug op een andere sessie.
+De meter doorloopt eigen fragmentstanden en onderscheidt gelijknamige links
+naar verschillende doelen. Algemene overslaan-links blijven gedeelde schil.
+
+Die uitgebreidere proef vond een echte Vonk-fout: een profielanker verving
+het formulier door Vandaag. De bestaande router herkent nu de zes profielankers
+en behoudt invoer bij ankerklik en Terug. Echte opslag plus heropenen via een
+profielanker zijn in de browser getoetst. Elf volledige bestanden slagen50/50,
+zonder skips; de oorspronkelijke Vonk-meter slaagt binnen dezelfde tijdgrens.
+Een eerdere ronde met timeout is onderbroken en blijft als onvolledige diagnose
+bewaard. Schuldreductie: foutieve proefcontext en verloren profielinvoer;
+consolidatie: bestaande verificatie en router; retirement: geen toegangsgrens,
+tijdgrens of bewijsnorm vervalt. Gerichte mutaties volgen afzonderlijk.
+Bewijs: `../bronnen/proefcontext-hashstanden-herstel/manifest.json`.

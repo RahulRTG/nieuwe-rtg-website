@@ -124,6 +124,26 @@ async function haalLifestyleLid(basis, kantoorToken) {
   return { ok: true, token: uit.token, userId: uit.userId, tier: uit.tier, stappen: uit.stappen || [] };
 }
 
+/* Alleen een afzonderlijk lid in de expliciete eigen testdatabase. De
+   gewone browserpersona blijft pending; deze synthetische keuring is geen
+   verificatie van een werkelijke persoon en kent geen productiebevoegdheid toe. */
+async function haalGekeurdProeflid(basis, opties = {}) {
+  if (!opties.betaaldeTestDatamap) return { ok: false, reden: 'geen expliciete eigen testdatabase voor het gekeurde proeflid' };
+  try {
+    const { sessies, overgeslagen } = await haalSessies(basis, ['lid'], opties);
+    if (!sessies.lid) return { ok: false, reden: overgeslagen.map(r => r.reden).join('; ') };
+    const sessie = sessies.lid;
+    const me = await postAls(basis + '/api/auth/me', {}, sessie.waarde);
+    const codenaam = me.data && me.data.user && me.data.user.codename;
+    if (me.status !== 200 || !codenaam) throw new Error('het proeflid heeft geen eigen codenaam');
+    await require('../../test/helper').keurLidGoed(basis, sessie.waarde, codenaam, '1985-05-05');
+    const status = await postAls(basis + '/api/verify/status', {}, sessie.waarde);
+    if (status.status !== 200 || status.data.status !== 'verified')
+      throw new Error('de server bevestigt de proefkeuring niet');
+    return { ok: true, sessie };
+  } catch (e) { return { ok: false, reden: String(e && e.message || e) }; }
+}
+
 const { verbindProeflid, verbindGezinProeflid } = require('./proefverbinding')({ ROLLEN, post, postAls });
 
 /* Haalt de gevraagde rollen op (standaard allemaal) tegen een draaiende
@@ -163,5 +183,5 @@ function opslagVoor(sessies) {
   return uit;
 }
 
-module.exports = { ROLLEN, haalSessies, haalLifestyleLid, opslagVoor,
+module.exports = { ROLLEN, haalSessies, haalLifestyleLid, haalGekeurdProeflid, opslagVoor,
   verbindProeflid, verbindGezinProeflid, rondLidAf };

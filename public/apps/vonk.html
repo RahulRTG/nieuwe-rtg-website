@@ -146,7 +146,15 @@
   }
   $('#candidateDialog').addEventListener('cancel',e=>{e.preventDefault();sluitCandidate();});
   $('#candidateDialog').addEventListener('click',e=>{if(e.target===$('#candidateDialog'))sluitCandidate();});
-  addEventListener('popstate',()=>{const route=Experience.leesHash(location.hash);tab=route.tab;if(connectionEdge)connectionEdge.setRoot();render();if(route.kandidaat)openCandidate(route.kandidaat,false);else sluitCandidate(false);});
+  addEventListener('popstate',()=>{
+    const route=Experience.leesHash(location.hash);
+    // Een onderdeelanker verandert de scrollpositie, niet het formulier.
+    // Ook Terug naar dezelfde tab moet de nog niet bewaarde invoer behouden.
+    if(document.getElementById(location.hash.slice(1)) ||
+      (route.tab===tab&&!route.kandidaat&&!$('#candidateDialog').open))return;
+    tab=route.tab;if(connectionEdge)connectionEdge.setRoot();render();
+    if(route.kandidaat)openCandidate(route.kandidaat,false);else sluitCandidate(false);
+  });
   addEventListener('offline',()=>{meld('U bent offline. Er is niets verstuurd.');render();});
   addEventListener('online',()=>{meld('Weer verbonden. Vonk wordt bijgewerkt.');laad();});
   function tekenTabs() {

@@ -187,7 +187,7 @@ const MAXHERSTELTOTAAL = 128;
 function herstelgrens(resterend) {
   return Math.min(MAXHERSTELTOTAAL, MAXHERSTELZONDERNIEUW * Math.max(1, Number(resterend) || 0));
 }
-const BEDIENINGSSELECTOR = 'button,[role=button],[data-tab],[data-stand],input[type=button],input[type=submit],input[type=reset]';
+const BEDIENINGSSELECTOR = 'a[href*="#"],button,[role=button],[data-tab],[data-stand],input[type=button],input[type=submit],input[type=reset]';
 
 /* Gedeelde bediening bewijst het scherm niet. Naast de generieke Edge en
    Command hebben gemigreerde Design-Systemschermen hun eigen .ds-edge en
@@ -196,7 +196,7 @@ const BEDIENINGSSELECTOR = 'button,[role=button],[data-tab],[data-stand],input[t
    appmeter die eerst aantikt, blijft de sprong over de app liggen en lijken
    alle volgende appknoppen onbereikbaar. Deze oppervlakken hebben eigen
    browsercontracten; APPWERKT telt en bedient uitsluitend het actieve scherm. */
-const GEDEELDE_SCHIL = '.rtg-edge-chrome, .rnd-toets, .ios-thuis, .rtg-edge-2-edge-reveal, #rtgCommand, .ds-edge, [data-ds-zoek], #osMenuBtn, .rtgsprong, .rtgsprong-greep, .rtg-rahul-tab, .rtg-rahul-page, .wd-people, .wd-favorites, .wd-library, .wd-greeting, .wd-announcement';
+const GEDEELDE_SCHIL = 'a.skip, a.skip-link, a.wd-skip, .rtg-edge-chrome, .rnd-toets, .ios-thuis, .rtg-edge-2-edge-reveal, #rtgCommand, .ds-edge, [data-ds-zoek], #osMenuBtn, .rtgsprong, .rtgsprong-greep, .rtg-rahul-tab, .rtg-rahul-page, .wd-people, .wd-favorites, .wd-library, .wd-greeting, .wd-announcement';
 
 /* Risicovolle namen worden als laatste bediend op de lokale wegwerpserver en
    afzonderlijk verantwoord. Een browserbevestiging wordt afgebroken en een
@@ -349,6 +349,10 @@ async function meet(lijst = rijen()) {
     uitleg: 'een door een kantoormens op naam goedgekeurd en geverifieerd Lifestyle-lid'
   };
   else overgeslagen.push({ rol: 'lifestyle', reden: lifestyle.reden });
+  const meetVonk = lijst.some(r => r.functie === 'link:vonk');
+  const gekeurdLid = meetVonk
+    ? await require('./lib/proefsessies').haalGekeurdProeflid(base, proefOpties) : null;
+  if (gekeurdLid && !gekeurdLid.ok) overgeslagen.push({ rol: 'vonk-proeflid', reden: gekeurdLid.reden });
   const contact = await verbindProeflid(base, proefOpties);
   if (!contact.ok) overgeslagen.push({ rol: 'lid-contact', reden: contact.reden });
   const gezinLid = await verbindGezinProeflid(base, proefOpties);
@@ -384,6 +388,8 @@ async function meet(lijst = rijen()) {
        verbinding die Bellen en Snaps nodig hebben mag de staat van de gewone
        lidmeting niet wijzigen; anders verandert bijvoorbeeld de knopnoemer
        van Bestellen door deze fixture. */
+    if (meetVonk) persoonlijk['link:vonk'] = gekeurdLid.ok
+      ? await maakContext(browser, opslagVoor({ lid: gekeurdLid.sessie })) : null;
     if (contact.ok) persoonlijk.adapterLid = await maakContext(browser,
       opslagVoor({ lid: { ...sessies.lid, waarde: contact.token } }));
     if (gezinLid.ok) persoonlijk['tab:gezin'] = await maakContext(browser,
@@ -395,10 +401,15 @@ async function meet(lijst = rijen()) {
     while (true) {
       const i = n++; if (i >= lijst.length) break;
       const rij = lijst[i];
-      uit.push(await meetRij(rij, base, persoonlijk, Object.keys(sessies)));
+      const gemeten = await meetRij(rij, base, persoonlijk, Object.keys(sessies));
+      if (rij.functie === 'link:vonk' && gekeurdLid.ok) gemeten.proefcontext = {
+        soort: 'afzonderlijk gekeurd volwassen proeflid', synthetisch: true,
+        grens: 'Alleen de eigen wegwerpserver; geen verificatie van een werkelijke persoon bewezen.'
+      };
+      uit.push(gemeten);
       if (uit.length % 10 === 0) log('  ' + uit.length + '/' + lijst.length);
     }
-    for (const ctx of Object.values(persoonlijk)) await ctx.close();
+    for (const ctx of Object.values(persoonlijk)) if (ctx) await ctx.close();
   }
   await Promise.all(Array.from({ length: PAR }, werker));
   await browser.close();
@@ -462,7 +473,7 @@ async function meetRij(rij, base, persoonlijk, rollen) {
   r.personaAfwijking = personaAfwijking(rij.persona, meet.bestemming, SCHERMREGISTER());
 
   // ---- bewijs 1: bereikbaar voor de persona van deze wereld ----
-  const eigen = persoonlijk[rij.functie] || (meet.adapter && rij.persona === 'lid' && persoonlijk.adapterLid
+  const eigen = Object.hasOwn(persoonlijk, rij.functie) ? persoonlijk[rij.functie] : (meet.adapter && rij.persona === 'lid' && persoonlijk.adapterLid
     ? persoonlijk.adapterLid
     : persoonlijk[rij.persona]);
   if (!eigen) {
@@ -751,6 +762,7 @@ async function wachtOpBekendeBediening(page, ontbrekendeMerken) {
         .replace(/^([^\p{L}\p{N}]+)\s+/u, '$1');
       let bron = el.id || el.getAttribute('data-rtg-adaptive-source') || '';
       if (bron.startsWith('control:')) bron = '';
+      if (!bron && el.tagName === 'A') bron = el.getAttribute('href') || '';
       return bron ? [el.tagName, bron].join('|') : [el.tagName, '', naam.slice(0, 60)].join('|');
     };
     const zichtbaar = (el) => {
@@ -792,6 +804,7 @@ async function markeerOpnieuwGetekendeBediening(page, doelMerk, bereik) {
         .replace(/^([^\p{L}\p{N}]+)\s+/u, '$1');
       let bron = el.id || el.getAttribute('data-rtg-adaptive-source') || '';
       if (bron.startsWith('control:')) bron = '';
+      if (!bron && el.tagName === 'A') bron = el.getAttribute('href') || '';
       return bron ? [el.tagName, bron].join('|') : [el.tagName, '', naam.slice(0, 60)].join('|');
     };
     const wortel = bereik ? document.querySelector(bereik) : document;
@@ -1789,6 +1802,7 @@ async function openAppBedieningInEdge(page, gehad, herstel) {
           .replace(/^([^\p{L}\p{N}]+)\s+/u, '$1');
         let bron = el.id || el.getAttribute('data-rtg-adaptive-source') || '';
         if (bron.startsWith('control:')) bron = '';
+      if (!bron && el.tagName === 'A') bron = el.getAttribute('href') || '';
         return bron ? [el.tagName, bron].join('|') : [el.tagName, '', naam.slice(0, 60)].join('|');
       };
       const oppervlak = [...document.querySelectorAll('[data-rtg-adaptive-surface-owner="app"] button,'
@@ -1859,6 +1873,7 @@ async function markeerBekendeDialoogopener(page, openerMerk, voortgang) {
         .replace(/^([^\p{L}\p{N}]+)\s+/u, '$1');
       let bron = el.id || el.getAttribute('data-rtg-adaptive-source') || '';
       if (bron.startsWith('control:')) bron = '';
+      if (!bron && el.tagName === 'A') bron = el.getAttribute('href') || '';
       return bron ? [el.tagName, bron].join('|') : [el.tagName, '', naam.slice(0, 60)].join('|');
     };
     const doel = [...document.querySelectorAll('[aria-haspopup="dialog"]')]
@@ -2011,6 +2026,7 @@ async function kijkRonde(page, gehad, bereik, herhaald = new Set(), magHerhalen 
         .replace(/^([^\p{L}\p{N}]+)\s+/u, '$1');
       let bron = el.id || el.getAttribute('data-rtg-adaptive-source') || '';
       if (bron.startsWith('control:')) bron = '';
+      if (!bron && el.tagName === 'A') bron = el.getAttribute('href') || '';
       return bron ? [el.tagName, bron].join('|') : [el.tagName, '', naam.slice(0, 60)].join('|');
     };
     /* De taalkeuze wordt niet aangetikt: een taal kiezen verandert de persona
@@ -2026,9 +2042,20 @@ async function kijkRonde(page, gehad, bereik, herhaald = new Set(), magHerhalen 
     const modaal = [...document.querySelectorAll('dialog[open], [role="dialog"]')]
       .find((el) => zie(el) && wortel.contains(el));
     const actiefWortel = modaal || wortel;
+    // Een hashstand wisselt binnen hetzelfde document. Andere pagina's,
+    // zoekopdrachten, downloads en nieuwe vensters horen bij de linkmeting.
+    const eigenHashstand = (el) => {
+      if (el.tagName !== 'A' || el.hasAttribute('download') ||
+          !['', '_self'].includes((el.getAttribute('target') || '').toLowerCase())) return false;
+      try {
+        const doel = new URL(el.getAttribute('href'), document.baseURI);
+        return !!doel.hash && doel.origin === location.origin &&
+          doel.pathname === location.pathname && doel.search === location.search;
+      } catch (e) { return false; }
+    };
     const kandidaten = Array.from(actiefWortel.querySelectorAll(bediening))
       .filter(zie).filter((el) => el.getAttribute('aria-disabled') !== 'true')
-      .filter((el) => !el.getAttribute('href') && !el.getAttribute('data-url'))
+      .filter((el) => eigenHashstand(el) || (!el.getAttribute('href') && !el.getAttribute('data-url')))
       .filter((el) => !el.closest('#rtg-lang-modal'));
     /* DE SCHIL IS NIET DIT SCHERM. De Edge (.rtg-edge-chrome) en de toetsknop
        van het veeggebaar (.rnd-toets, randen.js) staan op ELK scherm en worden
@@ -2088,7 +2115,7 @@ async function kijkRonde(page, gehad, bereik, herhaald = new Set(), magHerhalen 
        inbox -> berichtweergave. Bij een schone replay moeten deze routes vóór
        willekeurige taakacties terugkeren, anders blijven bedieningselementen
        achter hun tweede scherm ten onrechte onaangeraakt. */
-    const standNavigatie = (el) => el.matches('[role="tab"],[data-tab],[data-stand],[data-open],[data-i],[aria-controls],'
+    const standNavigatie = (el) => eigenHashstand(el) || el.matches('[role="tab"],[data-tab],[data-stand],[data-open],[data-i],[aria-controls],'
       + '[data-rtd-open],[data-rtd-diep],[data-rtm-open],[data-rtm-diep],[data-rtm-compose],'
       + '[data-mv-nav],[data-mv-diep],[data-saloon-edge],[data-rtg-adaptive-route],'
       + '#paginabar button,#blokkies button,'

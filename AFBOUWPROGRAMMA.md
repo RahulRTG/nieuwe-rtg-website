@@ -15139,3 +15139,15 @@ slagen vervolgens in 47 tests zonder skips. Deze aantallen overlappen.
 Vastgehouden objecten behouden hun identiteit en alle 4096 rijwaarden blijven
 bytegelijk. Dit is herstel van cacheboekhouding, geen bewijs dat de volledige
 geheugenhelling of de overige prestatiegrenzen nu slagen.
+
+Beide gerichte bronmutaties zijn formeel onderschept: zonder opruiming blijft
+de dode verwijzing staan; zonder actualiteitscontrole wist een late callback
+de nieuwere verwijzing. Baseline en herstelde bron slagen beide. De gelijke
+4096-rijendiagnose telt na herstel 513 levende en nul dode verwijzingen,
+met dezelfde vastgehouden rij. Bewijs: bronnen/audit-rijcache.
+
+De vervolgmeter leest alleen collectielengtes, geen rijwaarden of heapsnapshots.
+Na vier korte belastingsblokken is heapUsed 171090416, 158709280, 160095616
+en 160268952 bytes. Deze diagnose heeft de eerder genoemde beperkte routemix;
+zij bewijst geen vlak geheugen en is niet rechtstreeks vergelijkbaar met de
+vorige, ingrijpendere meetmethode. De volledige performancepoort blijft open.

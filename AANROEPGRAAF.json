@@ -3,7 +3,7 @@
  "uitleg": "De symbool-naar-symboolgraaf van server/: welke functie roept welke functie aan. Elke kant draagt HOE hij is afgeleid (lokaal, ingevoerd, lid). Wat niet af te leiden viel staat als onopgelost in de uitslag, met aantallen -- niet weggelaten.",
  "stempel": {
   "op": "2026-12-31",
-  "commit": "65413476f",
+  "commit": "ea80835e4",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -297,6 +297,7 @@
     "server/db/audit-poort.js",
     "server/db/audit-projectie.js",
     "server/db/audit-publicatie.js",
+    "server/db/audit-rijreferenties.js",
     "server/db/audit-sqlite.js",
     "server/db/audit-stage.js",
     "server/db/audit-stukken.js",
@@ -7211,11 +7212,11 @@
  },
  "grens": "Liever geen kant dan een verzonnen kant. Er wordt geen kant gelegd op naamgelijkenis alleen: een aanroep telt pas als de naam lokaal bestaat of aantoonbaar uit een require komt, EN het doelbestand dat symbool ook echt kent.",
  "gemeten": {
-  "bestanden": 6127,
+  "bestanden": 6128,
   "nietGelezen": 0,
-  "aanroepen": 234950,
-  "kanten": 43126,
-  "kantenLokaal": 26034,
+  "aanroepen": 234972,
+  "kanten": 43127,
+  "kantenLokaal": 26035,
   "kantenIngevoerd": 5448,
   "kantenLid": 4454,
   "kantenViaKern": 5688,
@@ -7224,23 +7225,23 @@
   "kantenUitFabriek": 690,
   "kantenViaKernZonderSymbool": 5119,
   "kernherkomstGelezen": 1149,
-  "onopgelosteAanroepen": 170055,
-  "onopgelosteNamen": 17901,
+  "onopgelosteAanroepen": 170076,
+  "onopgelosteNamen": 17909,
   "onopgelostNaarSoort": {
-   "ingebouwd": 47267,
+   "ingebouwd": 47270,
    "externeModule": 1339,
    "kader": 13850,
    "contextobject": 24185,
    "uitgepaktObject": 1916,
-   "lokaleWaarde": 31849,
-   "methodeOpWaarde": 48174,
+   "lokaleWaarde": 31866,
+   "methodeOpWaarde": 48175,
    "overig": 1475
   },
   "opgelostPct": 27.6,
   "doelOnbekend": 0,
   "bewaakteVooruitwijzing": 0,
   "doelNietVastTeStellen": 132,
-  "symbolenMetAanroeper": 17391,
+  "symbolenMetAanroeper": 17392,
   "routesMetSymbool": 3663,
   "routeSymboolKanten": 8046
  },
@@ -37277,7 +37278,7 @@
   },
   {
    "naam": "require",
-   "aantal": 13189
+   "aantal": 13190
   },
   {
    "naam": "String",
@@ -37293,7 +37294,7 @@
   },
   {
    "naam": "CallExpression",
-   "aantal": 4044
+   "aantal": 4045
   },
   {
    "naam": "Number",
@@ -37309,7 +37310,7 @@
   },
   {
    "naam": "Array.isArray",
-   "aantal": 2616
+   "aantal": 2617
   },
   {
    "naam": "nu",
@@ -37365,7 +37366,7 @@
   },
   {
    "naam": "Object.entries",
-   "aantal": 586
+   "aantal": 587
   },
   {
    "naam": "veilig",
@@ -37438,7 +37439,7 @@
    "namen": [
     {
      "naam": "require",
-     "aantal": 13189
+     "aantal": 13190
     },
     {
      "naam": "String",
@@ -37454,7 +37455,7 @@
     },
     {
      "naam": "Array.isArray",
-     "aantal": 2616
+     "aantal": 2617
     },
     {
      "naam": "Math.round",
@@ -37507,7 +37508,7 @@
     },
     {
      "naam": "CallExpression",
-     "aantal": 4044
+     "aantal": 4045
     },
     {
      "naam": "ArrowFunctionExpression",
@@ -55157,7 +55158,7 @@
    "naarBestand": "server/db/audit-vorm.js",
    "naar": "heel",
    "hoe": "ingevoerd",
-   "lijn": 57
+   "lijn": 58
   },
   {
    "vanBestand": "server/db/audit-projectie.js",
@@ -55165,7 +55166,7 @@
    "naarBestand": "server/db/audit-projectie.js",
    "naar": "sha",
    "hoe": "lokaal",
-   "lijn": 57
+   "lijn": 58
   },
   {
    "vanBestand": "server/db/audit-projectie.js",
@@ -55173,7 +55174,7 @@
    "naarBestand": "server/db/audit-projectie.js",
    "naar": "sha",
    "hoe": "lokaal",
-   "lijn": 60
+   "lijn": 61
   },
   {
    "vanBestand": "server/db/audit-projectie.js",
@@ -55181,7 +55182,7 @@
    "naarBestand": "server/db/audit-projectie.js",
    "naar": "vers",
    "hoe": "lokaal",
-   "lijn": 67
+   "lijn": 68
   },
   {
    "vanBestand": "server/db/audit-projectie.js",
@@ -55189,7 +55190,7 @@
    "naarBestand": "server/db/audit-vorm.js",
    "naar": "abVan",
    "hoe": "ingevoerd",
-   "lijn": 83
+   "lijn": 88
   },
   {
    "vanBestand": "server/db/audit-projectie.js",
@@ -55197,7 +55198,7 @@
    "naarBestand": "server/db/audit-projectie.js",
    "naar": "sha",
    "hoe": "lokaal",
-   "lijn": 84
+   "lijn": 89
   },
   {
    "vanBestand": "server/db/audit-projectie.js",
@@ -55205,7 +55206,7 @@
    "naarBestand": "server/db/audit-projectie.js",
    "naar": "beginVan",
    "hoe": "lokaal",
-   "lijn": 92
+   "lijn": 99
   },
   {
    "vanBestand": "server/db/audit-projectie.js",
@@ -55213,7 +55214,7 @@
    "naarBestand": "server/db/audit-projectie.js",
    "naar": "blijft",
    "hoe": "lokaal",
-   "lijn": 95
+   "lijn": 102
   },
   {
    "vanBestand": "server/db/audit-projectie.js",
@@ -55221,7 +55222,7 @@
    "naarBestand": "server/db/audit-projectie.js",
    "naar": "pagina",
    "hoe": "lokaal",
-   "lijn": 106
+   "lijn": 113
   },
   {
    "vanBestand": "server/db/audit-projectie.js",
@@ -55229,7 +55230,7 @@
    "naarBestand": "server/db/audit-projectie.js",
    "naar": "afdruk",
    "hoe": "lokaal",
-   "lijn": 122
+   "lijn": 129
   },
   {
    "vanBestand": "server/db/audit-projectie.js",
@@ -55237,7 +55238,7 @@
    "naarBestand": "server/db/audit-vorm.js",
    "naar": "ongemoeid",
    "hoe": "ingevoerd",
-   "lijn": 125
+   "lijn": 132
   },
   {
    "vanBestand": "server/db/audit-projectie.js",
@@ -55245,7 +55246,7 @@
    "naarBestand": "server/db/audit-projectie.js",
    "naar": "vers",
    "hoe": "lokaal",
-   "lijn": 126
+   "lijn": 133
   },
   {
    "vanBestand": "server/db/audit-projectie.js",
@@ -55253,7 +55254,7 @@
    "naarBestand": "server/db/audit-projectie.js",
    "naar": "beginVan",
    "hoe": "lokaal",
-   "lijn": 141
+   "lijn": 148
   },
   {
    "vanBestand": "server/db/audit-projectie.js",
@@ -55261,7 +55262,7 @@
    "naarBestand": "server/db/audit-projectie.js",
    "naar": "afgeleid",
    "hoe": "lokaal",
-   "lijn": 143
+   "lijn": 150
   },
   {
    "vanBestand": "server/db/audit-projectie.js",
@@ -55269,7 +55270,7 @@
    "naarBestand": "server/db/audit-projectie.js",
    "naar": "waarden",
    "hoe": "lokaal",
-   "lijn": 148
+   "lijn": 155
   },
   {
    "vanBestand": "server/db/audit-projectie.js",
@@ -55277,7 +55278,7 @@
    "naarBestand": "server/db/audit-projectie.js",
    "naar": "index",
    "hoe": "lokaal",
-   "lijn": 152
+   "lijn": 159
   },
   {
    "vanBestand": "server/db/audit-projectie.js",
@@ -55285,7 +55286,7 @@
    "naarBestand": "server/db/audit-projectie.js",
    "naar": "lees",
    "hoe": "lokaal",
-   "lijn": 152
+   "lijn": 159
   },
   {
    "vanBestand": "server/db/audit-projectie.js",
@@ -55293,7 +55294,7 @@
    "naarBestand": "server/db/audit-vorm.js",
    "naar": "zet",
    "hoe": "ingevoerd",
-   "lijn": 163
+   "lijn": 170
   },
   {
    "vanBestand": "server/db/audit-publicatie.js",
@@ -55358,6 +55359,14 @@
    "naar": "bereidResultaat",
    "hoe": "lokaal",
    "lijn": 150
+  },
+  {
+   "vanBestand": "server/db/audit-rijreferenties.js",
+   "van": "sluit",
+   "naarBestand": "server/db/audit-rijreferenties.js",
+   "naar": "volg",
+   "hoe": "lokaal",
+   "lijn": 26
   },
   {
    "vanBestand": "server/db/audit-sqlite.js",
@@ -284133,7 +284142,7 @@
    "naarBestand": "server/kern/werkvormen.js",
    "naar": "typeCaps",
    "hoe": "lokaal",
-   "lijn": 63
+   "lijn": 64
   },
   {
    "vanBestand": "server/kern/werkvormen.js",
@@ -284141,7 +284150,7 @@
    "naarBestand": "server/kern/werkvormen.js",
    "naar": "hulpSignalen",
    "hoe": "lokaal",
-   "lijn": 64
+   "lijn": 65
   },
   {
    "vanBestand": "server/kern/werkvormen.js",
@@ -284149,7 +284158,7 @@
    "naarBestand": "server/kern/werkvormen.js",
    "naar": "vormenVan",
    "hoe": "lokaal",
-   "lijn": 76
+   "lijn": 77
   },
   {
    "vanBestand": "server/kern/werkvormen.js",
@@ -284157,7 +284166,7 @@
    "naarBestand": "server/kern/werkvormen.js",
    "naar": "profielUit",
    "hoe": "lokaal",
-   "lijn": 77
+   "lijn": 78
   },
   {
    "vanBestand": "server/kern/werkvormen.js",
@@ -284165,23 +284174,23 @@
    "naarBestand": "server/kern/werkvormen.js",
    "naar": "capsUit",
    "hoe": "lokaal",
-   "lijn": 77
+   "lijn": 78
   },
   {
    "vanBestand": "server/kern/werkvormen.js",
    "van": "capsVan",
    "naarBestand": "server/kern/werkvormen.js",
-   "naar": "capsUit",
+   "naar": "typeCaps",
    "hoe": "lokaal",
-   "lijn": 92
+   "lijn": 95
   },
   {
    "vanBestand": "server/kern/werkvormen.js",
    "van": "capsVan",
    "naarBestand": "server/kern/werkvormen.js",
-   "naar": "vormenVan",
+   "naar": "hulpSignalen",
    "hoe": "lokaal",
-   "lijn": 92
+   "lijn": 95
   },
   {
    "vanBestand": "server/kern/werkvormen.js",
@@ -284189,7 +284198,7 @@
    "naarBestand": "server/kern/werkvormen.js",
    "naar": "typeCaps",
    "hoe": "lokaal",
-   "lijn": 96
+   "lijn": 107
   },
   {
    "vanBestand": "server/kern/werkvormen.js",
@@ -284197,37 +284206,21 @@
    "naarBestand": "server/kern/werkvormen.js",
    "naar": "capsVan",
    "hoe": "lokaal",
-   "lijn": 103
+   "lijn": 114
   },
   {
    "vanBestand": "server/kern/werkvormen.js",
    "van": "haakAan",
    "naarBestand": "server/kern/werkvormen.js",
    "naar": "capsVan",
-   "hoe": "lokaal",
-   "lijn": 109
-  },
-  {
-   "vanBestand": "server/kern/werkvormen.js",
-   "van": "haakAan",
-   "naarBestand": "server/kern/werkvormen.js",
-   "naar": "vormenVan",
-   "hoe": "lokaal",
-   "lijn": 110
-  },
-  {
-   "vanBestand": "server/kern/werkvormen.js",
-   "van": "(module)",
-   "naarBestand": "server/kern/werkvormen.js",
-   "naar": "vormenVan",
    "hoe": "lokaal",
    "lijn": 120
   },
   {
    "vanBestand": "server/kern/werkvormen.js",
-   "van": "(module)",
+   "van": "haakAan",
    "naarBestand": "server/kern/werkvormen.js",
-   "naar": "capsVan",
+   "naar": "vormenVan",
    "hoe": "lokaal",
    "lijn": 121
   },
@@ -284235,9 +284228,25 @@
    "vanBestand": "server/kern/werkvormen.js",
    "van": "(module)",
    "naarBestand": "server/kern/werkvormen.js",
+   "naar": "vormenVan",
+   "hoe": "lokaal",
+   "lijn": 131
+  },
+  {
+   "vanBestand": "server/kern/werkvormen.js",
+   "van": "(module)",
+   "naarBestand": "server/kern/werkvormen.js",
+   "naar": "capsVan",
+   "hoe": "lokaal",
+   "lijn": 132
+  },
+  {
+   "vanBestand": "server/kern/werkvormen.js",
+   "van": "(module)",
+   "naarBestand": "server/kern/werkvormen.js",
    "naar": "heeft",
    "hoe": "lokaal",
-   "lijn": 122
+   "lijn": 133
   },
   {
    "vanBestand": "server/kern/werkvormen.js",
@@ -284245,7 +284254,7 @@
    "naarBestand": "server/kern/werkvormen.js",
    "naar": "capsUit",
    "hoe": "lokaal",
-   "lijn": 125
+   "lijn": 136
   },
   {
    "vanBestand": "server/kern/werkvormen.js",
@@ -284253,7 +284262,7 @@
    "naarBestand": "server/kern/werkvormen.js",
    "naar": "profielUit",
    "hoe": "lokaal",
-   "lijn": 127
+   "lijn": 138
   },
   {
    "vanBestand": "server/kern/woningonderhoud.js",

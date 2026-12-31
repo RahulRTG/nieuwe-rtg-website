@@ -3,8 +3,8 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-31",
-  "commit": "65413476f",
-  "seconden": 6.4,
+  "commit": "ea80835e4",
+  "seconden": 5.7,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -2045,6 +2045,7 @@
     "server/db/audit-poort.js",
     "server/db/audit-projectie.js",
     "server/db/audit-publicatie.js",
+    "server/db/audit-rijreferenties.js",
     "server/db/audit-sqlite.js",
     "server/db/audit-stage.js",
     "server/db/audit-stukken.js",
@@ -9581,18 +9582,18 @@
  },
  "grens": "Dit register kent GEEN symbool-naar-symboolaanroepen: een naam in aanroeppositie is geen verwijzing. De kanten hier zijn require-kanten, en die wijzen naar een bestand dat bestaat.",
  "gemeten": {
-  "bestandenGezien": 7874,
-  "gelezen": 7508,
+  "bestandenGezien": 7875,
+  "gelezen": 7509,
   "nietGelezen": 366,
   "waarvanBundeldeel": 366,
   "waarvanParsefout": 0,
-  "symbolen": 37030,
-  "bestandenMetUitvoer": 6203,
+  "symbolen": 37032,
+  "bestandenMetUitvoer": 6204,
   "uitvoerMetNamen": 2789,
   "uitvoerOnvolledig": 12,
-  "uitvoerZonderNamen": 3402,
+  "uitvoerZonderNamen": 3403,
   "zonderUitvoer": 1305,
-  "requireKanten": 12313
+  "requireKanten": 12314
  },
  "nietGelezen": [
   {
@@ -24007,79 +24008,79 @@
     {
      "naam": "beginVan",
      "soort": "pijl",
-     "lijn": 53,
+     "lijn": 54,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "vers",
      "soort": "pijl",
-     "lijn": 54,
+     "lijn": 55,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "afdruk",
      "soort": "pijl",
-     "lijn": 60,
+     "lijn": 61,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "waarden",
      "soort": "functie",
-     "lijn": 61,
+     "lijn": 62,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "pagina",
      "soort": "functie",
-     "lijn": 78,
+     "lijn": 83,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "volgende",
      "soort": "functie",
-     "lijn": 90,
+     "lijn": 97,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "blijft",
      "soort": "pijl",
-     "lijn": 94,
+     "lijn": 101,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "houd",
      "soort": "pijl",
-     "lijn": 103,
+     "lijn": 110,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "afgeleid",
      "soort": "functie",
-     "lijn": 115,
+     "lijn": 122,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "lijst",
      "soort": "functie",
-     "lijn": 140,
+     "lijn": 147,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "leid",
      "soort": "pijl",
-     "lijn": 143,
+     "lijn": 150,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "index",
      "soort": "pijl",
-     "lijn": 144,
+     "lijn": 151,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "lees",
      "soort": "functie",
-     "lijn": 146,
+     "lijn": 153,
      "geexporteerd": "onbekend"
     }
    ],
@@ -24088,6 +24089,7 @@
     "namen": null
    },
    "requires": [
+    "server/db/audit-rijreferenties.js",
     "server/db/audit-vallen.js",
     "server/db/audit-vorm.js"
    ],
@@ -24168,6 +24170,32 @@
    ],
    "gebruiktDoor": [
     "server/db/audit-sqlite.js"
+   ]
+  },
+  {
+   "bestand": "server/db/audit-rijreferenties.js",
+   "symbolen": [
+    {
+     "naam": "volg",
+     "soort": "functie",
+     "lijn": 18,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "sluit",
+     "soort": "functie",
+     "lijn": 23,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": {
+    "vorm": "functie",
+    "namen": null
+   },
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/db/audit-projectie.js"
    ]
   },
   {
@@ -225073,61 +225101,61 @@
     {
      "naam": "hulpSignalen",
      "soort": "functie",
-     "lijn": 48,
+     "lijn": 49,
      "geexporteerd": false
     },
     {
      "naam": "typeCaps",
      "soort": "pijl",
-     "lijn": 58,
+     "lijn": 59,
      "geexporteerd": false
     },
     {
      "naam": "vormenVan",
      "soort": "functie",
-     "lijn": 61,
+     "lijn": 62,
      "geexporteerd": true
     },
     {
      "naam": "werkvormProfielVan",
      "soort": "functie",
-     "lijn": 74,
+     "lijn": 75,
      "geexporteerd": false
     },
     {
      "naam": "profielUit",
      "soort": "functie",
-     "lijn": 79,
+     "lijn": 80,
      "geexporteerd": false
     },
     {
      "naam": "capsVan",
      "soort": "functie",
-     "lijn": 90,
+     "lijn": 91,
      "geexporteerd": true
     },
     {
      "naam": "capsUit",
      "soort": "functie",
-     "lijn": 94,
+     "lijn": 105,
      "geexporteerd": false
     },
     {
      "naam": "heeft",
      "soort": "pijl",
-     "lijn": 103,
+     "lijn": 114,
      "geexporteerd": true
     },
     {
      "naam": "haakAan",
      "soort": "functie",
-     "lijn": 107,
+     "lijn": 118,
      "geexporteerd": true
     },
     {
      "naam": "naamBijCode",
      "soort": "uitvoerfunctie",
-     "lijn": 138,
+     "lijn": 149,
      "geexporteerd": true
     }
    ],

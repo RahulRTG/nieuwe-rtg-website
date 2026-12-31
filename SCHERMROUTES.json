@@ -3,14 +3,14 @@
  "uitleg": "Welk bestand in public/ noemt welk API-pad. Gelezen met de lexer (dus zonder commentaar) zodat ook de bundeldelen meetellen, die niet parsen. De bewering per vondst is \"dit bestand noemt dit pad\" -- niet \"roept het aan\".",
  "stempel": {
   "op": "2026-12-31",
-  "commit": "65413476f"
+  "commit": "ea80835e4"
  },
  "grens": "Een voorvoegsel uit een sjabloon met een gat is GEEN route en wordt nooit tegen de routelijst gelegd. Exacte paden wel: een exact pad dat niet bestaat, is een dood pad.",
  "gemetenTegen": {
   "register": "ROUTEBRON.json",
   "stempel": {
-   "op": "2026-12-31T22:03:34.141Z",
-   "commit": "65413476f",
+   "op": "2026-12-31T23:12:25.547Z",
+   "commit": "ea80835e4",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -306,6 +306,7 @@
      "server/db/audit-poort.js",
      "server/db/audit-projectie.js",
      "server/db/audit-publicatie.js",
+     "server/db/audit-rijreferenties.js",
      "server/db/audit-sqlite.js",
      "server/db/audit-stage.js",
      "server/db/audit-stukken.js",
